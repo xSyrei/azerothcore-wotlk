@@ -1236,8 +1236,8 @@ namespace
     // Scarlet Benediction's modifiers: slot (0 Echo, 1 Bloom, 2 Benediction) x 5 + choice.
     enum ScarletModifier : uint8
     {
-        MOD_VERDANT_EMBRACE, MOD_RESONANT_ECHO, MOD_ECHO_CHAMBER, MOD_HOLY_RESONANCE, MOD_PRAYERFUL_ECHO,
-        MOD_REVERSION, MOD_SCARLET_BLOOM, MOD_LIFEBINDERS_VOW, MOD_LINGERING_LIGHT, MOD_CIRCLE_OF_PETALS,
+        MOD_VERDANT_EMBRACE, MOD_RESONANT_ECHO, MOD_SCARLET_BLOOM, MOD_HOLY_RESONANCE, MOD_PRAYERFUL_ECHO,
+        MOD_REVERSION, MOD_ECHO_CHAMBER, MOD_LIFEBINDERS_VOW, MOD_LINGERING_LIGHT, MOD_CIRCLE_OF_PETALS,
         MOD_DREAM_BREATH, MOD_SPIRITBLOOM, MOD_TEMPORAL_ANOMALY, MOD_STASIS, MOD_CRIMSON_ABSOLUTION,
     };
 
@@ -13446,7 +13446,7 @@ class spell_titan_rune_extended_hit : public SpellScript
                 TrueshotCharge(player, first);
         }
         if (player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION))
-            ScarletHit(player, target, first, GetSpell(), float(GetHitHeal()), _opened);
+            ScarletHit(player, target, first, GetSpell(), _castHeal, _opened);
         if (player->HasAura(SPELL_RUNE_EVERGROVE) && player->IsFriendlyTo(target))
         {
             if (first == SPELL_REJUVENATION)
@@ -13557,6 +13557,8 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (player && target && GetHitHeal() > 0 && player->HasAura(SPELL_RUNE_EVERGROVE))
             SetHitHeal(int32(GroveHealing(player, target, GetSpellInfo()->GetFirstRankSpell()->Id,
                 float(GetHitHeal()))));
+        // The heal as cast, before a crit (by AfterHit the core keeps only what it healed: nothing on a full ally).
+        _castHeal = float(std::max(0, GetHitHeal()));
         if (!player || !target || GetHitDamage() <= 0)
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
@@ -13624,6 +13626,7 @@ class spell_titan_rune_extended_hit : public SpellScript
 
     uint8 _cones = 0;
     uint8 _opened = 0;                              // Blooms opened, allies grown, by this cast
+    float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
     uint8 _groveBefore = 0;
     bool _groveFull = false;
 };

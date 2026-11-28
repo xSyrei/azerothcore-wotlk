@@ -1958,9 +1958,9 @@ STEADY_SHOT, HUNTER_FAMILY = 56641, 9
 SCARLET_ICON, GROVE_ICON, IRON_ICON = ('Ability_Rune_ScarletBenediction', 'Ability_Rune_Evergrove',
                                        'Ability_Rune_IronReckoning')
 EXTENDED_MODIFIERS = [
-    (93401, SCARLET_ICON, [('Verdant Embrace', 'Resonant Echo', 'Echo Chamber', 'Holy Resonance',
+    (93401, SCARLET_ICON, [('Verdant Embrace', 'Resonant Echo', 'Scarlet Bloom', 'Holy Resonance',
                             'Prayerful Echo'),
-                           ('Reversion', 'Scarlet Bloom', "Lifebinder's Vow", 'Lingering Light', 'Circle of Petals'),
+                           ('Reversion', 'Echo Chamber', "Lifebinder's Vow", 'Lingering Light', 'Circle of Petals'),
                            ('Dream Breath', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
     (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', "Regrowth's Root", 'Nourishing Grove', 'Thorned Grove'),
                          ('Wild Seeding', 'Gentle Seeking', 'Lifebound', 'Tranquil Grove', 'Swift Grove'),
@@ -2506,7 +2506,11 @@ for _spell in SPELLS:
 # spells/EVO_VerdantEmbrace): both exports are particles only (no mesh), so they are rebuilt from their own textures:
 # green smoke puffs (a 2x2 set), a mint glow, green motes and a flare. Hung on the spell once the redesign is built.
 VERDANT = 'EVO_VerdantEmbrace'
-VERDANT_GREEN, VERDANT_MINT, VERDANT_MOTE = (0.45, 1.0, 0.55), (0.6, 1.0, 0.8), (0.85, 1.0, 0.85)
+# Every Scarlet Benediction look in the rune's reds (the Evoker's greens, teals and bronzes recolored): a deep crimson
+# smoke, a scarlet glow, a pale rose for the flares and motes. The retail meshes are recolored the same (tint).
+SCARLET_CRIMSON, SCARLET_RED, SCARLET_ROSE = (0.85, 0.06, 0.08), (1.0, 0.22, 0.18), (1.0, 0.62, 0.58)
+SCARLET_TINT = {'tint': SCARLET_RED, 'brightness': 1.25}
+VERDANT_GREEN, VERDANT_MINT, VERDANT_MOTE = SCARLET_CRIMSON, SCARLET_RED, SCARLET_ROSE
 
 
 def puffs(count, out, up, across, step=0.0):
@@ -2550,13 +2554,15 @@ EFFECTS.update({
 # animation (the clock-face burst; the fan of tendrils, 27 yards long in retail, scaled to our 15 yard cone); the
 # rest are particles only in their exports, rebuilt from their textures.
 BREATH = 'EVO_DreamBreath'
-BREATH_GREEN, BREATH_TEAL = (0.4, 1.0, 0.6), (0.55, 1.0, 0.85)
+BREATH_GREEN, BREATH_TEAL = SCARLET_CRIMSON, SCARLET_RED
 EFFECTS.update({
     'ReversionImpact': {'model': 'EVO_ReversionImpact', 'effect': 7181, 'shape': 'retail', 'textures': (),
-                        'options': {'export': 'EVO_Reversion/cfx_evoker_reversion_impact.gltf', 'scale': 0.35,
+                        'options': {**SCARLET_TINT,
+                                    'export': 'EVO_Reversion/cfx_evoker_reversion_impact.gltf', 'scale': 0.35,
                                     'lift': 1.0}},
     'DreamBreathCone': {'model': 'EVO_DreamBreathCone', 'effect': 7182, 'shape': 'retail', 'textures': (),
-                        'options': {'export': f'{BREATH}/cfx_evoker_dreambreath_cast.gltf', 'scale': 0.55,
+                        'options': {**SCARLET_TINT,
+                                    'export': f'{BREATH}/cfx_evoker_dreambreath_cast.gltf', 'scale': 0.55,
                                     'lift': 1.2}},
     # The breath gathering in the hands: a blue-green glow, a prism flare and a ring of light flaring out, 0.9 sec.
     'DreamBreathHands': {'model': 'EVO_DreamBreathHands', 'effect': 7183, 'shape': 'mist',
@@ -2597,24 +2603,27 @@ EFFECTS.update({
 # retail's 2.6 yards across, grown to about 6.5. Reversion's heal over time has no glow of its own in retail: ours,
 # from its impact's textures, is a bronze light breathing at the chest, a ring turning about it and golden wisps.
 BLOOM, ANOMALY, REVERSION = 'EVO_Spiritbloom', 'EVO_TemporalAnomaly', 'EVO_Reversion'
-BRONZE, PALE_BRONZE = (1.0, 0.75, 0.35), (1.0, 0.88, 0.6)
+BRONZE, PALE_BRONZE = SCARLET_RED, SCARLET_ROSE
 EFFECTS.update({
     'SpiritbloomCast': {'model': 'EVO_SpiritbloomCast', 'effect': 7186, 'shape': 'retail', 'textures': (),
-                        'options': {'export': f'{BLOOM}/cfx_evoker_spiritbloom_cast.gltf'}},
+                        'options': {**SCARLET_TINT, 'export': f'{BLOOM}/cfx_evoker_spiritbloom_cast.gltf'}},
     'SpiritbloomChannel': {'model': 'EVO_SpiritbloomChannel', 'effect': 7187, 'shape': 'retail', 'textures': (),
-                           'options': {'export': f'{BLOOM}/cfx_evoker_spiritbloom_channel.gltf',
+                           'options': {**SCARLET_TINT, 'export': f'{BLOOM}/cfx_evoker_spiritbloom_channel.gltf',
                                        'meshes': (0, 1, 2, 5, 6, 7)}},
     'SpiritbloomImpact': {'model': 'EVO_SpiritbloomImpact', 'effect': 7188, 'shape': 'retail', 'textures': (),
-                          'options': {'export': f'{BLOOM}/cfx_evoker_spiritbloom_impact.gltf', 'lift': 1.0}},
+                          'options': {**SCARLET_TINT,
+                                      'export': f'{BLOOM}/cfx_evoker_spiritbloom_impact.gltf', 'lift': 1.0}},
     'TemporalAnomalyPrecast': {'model': 'EVO_TemporalAnomalyPrecast', 'effect': 7189, 'shape': 'retail',
                                'textures': (),
-                               'options': {'export': f'{ANOMALY}/cfx_evoker_temporalanomaly_precast.gltf'}},
+                               'options': {**SCARLET_TINT,
+                                           'export': f'{ANOMALY}/cfx_evoker_temporalanomaly_precast.gltf'}},
     'TemporalAnomaly': {'model': 'EVO_TemporalAnomaly', 'effect': 7190, 'shape': 'retail', 'textures': (),
-                        'options': {'export': f'{ANOMALY}/cfx_evoker_temporalanomaly.gltf', 'scale': 2.5,
+                        'options': {**SCARLET_TINT,
+                                    'export': f'{ANOMALY}/cfx_evoker_temporalanomaly.gltf', 'scale': 2.5,
                                     'center': True, 'lift': 1.5}},
     'TemporalAnomalyImpact': {'model': 'EVO_TemporalAnomalyImpact', 'effect': 7191, 'shape': 'retail',
                               'textures': (),
-                              'options': {'export': f'{ANOMALY}/cfx_evoker_temporalanomaly_impact.gltf',
+                              'options': {**SCARLET_TINT, 'export': f'{ANOMALY}/cfx_evoker_temporalanomaly_impact.gltf',
                                           'lift': 1.0}},
     'ReversionState': {'model': 'EVO_ReversionState', 'effect': 7192, 'shape': 'mist',
                        'textures': (f'{REVERSION}/7fx_alphamask_glow_yelloworange',

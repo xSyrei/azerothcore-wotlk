@@ -735,7 +735,12 @@ utility or a tradeoff) take one pick each, from three.
     `spell_titan_rune_scarlet_ability`); Spiritbloom's heal is 93397 (as Greater Heal) or 93422 (as Holy Light), counted
     as its base (`MendAs`). Temporal Anomaly's bubble is 910157 (`LaunchAnomaly`, `AnomalyTick`); Stasis is 93398 and
     93421 (one family each, kept in step by `SpendStasis`). Its looks are the Evoker's (spells/EVO_*,
-    icons/spells/Ability_Evoker_*); its shares are a third of what the game shows (`RUNE_THIRD`: rune healing x3). The
+    icons/spells/Ability_Evoker_*), recolored the rune's reds (patch_runes `SCARLET_CRIMSON`, `SCARLET_RED`,
+    `SCARLET_ROSE`; the retail meshes by `SCARLET_TINT`); its shares are a third of what the game shows (`RUNE_THIRD`:
+    rune healing x3). A direct heal's amount is the one cast (`_castHeal`, taken in the extended hit's OnHit): by
+    AfterHit the core keeps only what it healed, nothing on a full ally, which spent no Echo and built no Benediction.
+    Scarlet Bloom is in the Echo slot and Echo Chamber in the Bloom slot, so Scarlet Bloom goes with Reversion (the
+    picks that were either cleared once by `titan_runes_zz_extended_reset9.sql`). The
     Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, as much as the Hero's
     Rejuvenation ticks); `GrowStack`, `GroveRejuvenation` (its stacks and health taken in the extended hit's BeforeHit),
     `GroveSeek`; Lifebloom's bloom has its own script (its druid the original caster). Iron Reckoning's bulwark (93466)

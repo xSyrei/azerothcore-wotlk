@@ -4,6 +4,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-27: The Firepit Ignites
 
+- **Scarlet Benediction fixed**: healing an Echoed ally who was full or nearly full no longer fails to spend the
+  Echo, so Benediction now builds to 5 and releases its Crimson Burst. Echo repeats and the Burst are sized from your
+  heal as cast, not what was left after overhealing.
+- **Scarlet Benediction: Scarlet Bloom and Echo Chamber trade places**, so Scarlet Bloom can be taken with Reversion
+  (it was in Reversion's own slot, so the pair could never be combined). If you had picked either, choose again.
+- **Scarlet Benediction's effects are all red now**: Verdant Embrace, Reversion, Dream Breath, Spiritbloom, Temporal
+  Anomaly, Stasis and the Echo glow in the rune's crimson instead of the Evoker's greens and bronzes.
 - **A new Firepit loading screen**: the arena's gate opening on a packed, burning ring.
 - **The cache is the only loot**: enemies and bosses in the Firepit no longer drop items, coin or skins; everything
   you earn waits in the end-of-run cache.

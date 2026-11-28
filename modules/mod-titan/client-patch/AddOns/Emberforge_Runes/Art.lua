@@ -2114,11 +2114,11 @@ EmberforgeRunesArt = {
             abilities = {
                 "Replaces",
                 "70%",
-                "Jump",
+                "Bloom",
                 "Holy Shock",
                 "Prayer of Mending",
                 "Replaces",
-                "Bloom",
+                "Jump",
                 "Beacon",
                 "Heal over time",
                 "Circle of Healing",
@@ -2132,14 +2132,14 @@ EmberforgeRunesArt = {
                 "Binding Heal or Divine Favor becomes Verdant Embrace: leap to an ally, " ..
                         "heal and Echo them.",
                 "Echoes heal again for 70% instead of 50%.",
-                "A spent Echo jumps to the most injured ally within 15 yards who has " ..
-                        "none.",
+                "Renew or Reversion plants a Bloom; your next direct heal there heals " ..
+                        "the most injured ally nearby.",
                 "Holy Shock Echoes its target and your Beacon of Light's ally.",
                 "Each ally your Prayer of Mending lands on is Echoed.",
                 "Renew becomes Reversion: a heal over time that ticks twice below half " ..
                         "health.",
-                "Renew or Reversion plants a Bloom; your next direct heal there heals " ..
-                        "the most injured ally nearby.",
+                "A spent Echo jumps to the most injured ally within 15 yards who has " ..
+                        "none.",
                 "Echoes on your Beacon of Light's ally heal again in full.",
                 "An Echo's repeat also heals 20% more of itself over 4 sec.",
                 "Circle of Healing Echoes up to 2 of the allies it heals.",
