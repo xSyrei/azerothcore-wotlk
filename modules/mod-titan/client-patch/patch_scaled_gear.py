@@ -18,6 +18,7 @@ from patch_items import Dbc
 
 HERE = Path(__file__).resolve().parent
 SUFFIX_FIELDS = 29        # ID, Name_Lang[16] + mask, InternalName, Enchantment[5], AllocationPct[5]
+GREEN = '|cff00ff00'      # the tooltip's Equip: lines' green, for the Fireforged effects' lines
 ENCHANT_FIELDS = 38       # SpellItemEnchantment: ID, Charges, Effect, Min, Max, Arg (3 each), Name_Lang[16]...
 LANG_MASK = 16712190
 
@@ -53,7 +54,7 @@ def main():
         row[2] = effect                         # Effect[0]
         row[5] = row[8] = amount                # EffectPointsMin[0], Max[0]: a combat spell's chance on hit
         row[11] = spell                         # EffectArg[0]
-        row[14] = enchants.add_string(name)     # Name_Lang enUS
+        row[14] = enchants.add_string(f'{GREEN}{name}|r')  # Name_Lang enUS, green as an Equip: line is
         row[30] = LANG_MASK
         enchants.rows[enchant_id] = tuple(row)
     enchants.save(out / 'SpellItemEnchantment.dbc')
