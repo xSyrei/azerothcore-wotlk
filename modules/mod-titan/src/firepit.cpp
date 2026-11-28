@@ -50,6 +50,7 @@
 #include <random>
 #include "WorldSession.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <map>
 #include <mutex>
@@ -109,9 +110,9 @@ namespace
         GO_FIRE_RIFT = 910147,                          // a Searing Nova's warning, under the boss
     };
     // The area decals (client-patch build_firepit_decals.py): each shape's outline (a faint fill, a bright rim)
-    // and its timer (the fill that grows to the edge as the blow comes: LayTimers), a yard of radius (a line's piece:
-    // a yard either side of its axis, 2 yards long), scaled to the area; in six colours, 16 objects a colour (its 8
-    // outlines, then its 8 timers). Danger: get out. Safe: stand here. Soak: share it. Heal:
+    // and its timer (GO_TIMER_FIRST: the fill that grows to the edge as the blow comes), a yard of radius (a line's
+    // piece: a yard either side of its axis, 2 yards long), scaled to the area; in six colours, 16 objects a colour
+    // (its 8 outlines, then 8 old timers no longer laid). Danger: get out. Safe: stand here. Soak: share it. Heal:
     // a helpful area. Arcane: magic, something special. Frost: slowing, frozen ground.
     enum Decal : uint8
     {
@@ -134,11 +135,12 @@ namespace
     constexpr float DECAL_LARGE = 15.0f;                // beyond: the large cuts' thinner rims
     constexpr float DECAL_LIFT = 0.15f;                 // yards above the floor (the models lie at their origin)
     constexpr uint32 TIMER_EVERY_MS = 100;
-    // The timers (the fill that grows to the edge as the blow comes): the client draws an object at the size it was
-    // first sent with (a later change it takes unreliably), so a timer grows by being laid again, bigger, each time
-    // it has grown this much (yards, or this share of its full size if more); a line's fills piece by piece from
-    // its source, all of it this share of the way through its warning.
-    constexpr float TIMER_LEAST = 0.08f, TIMER_STEP_YARDS = 0.5f, TIMER_STEP_SHARE = 0.04f, LINE_FILLED = 0.9f;
+    // The timers (the fill that grows to the edge as the blow comes): each grows smoothly in its own model, over one
+    // of these wind-ups (48 objects each, 8 a colour, from GO_TIMER_FIRST); a blast's is the longest that fits its
+    // warning, laid (once, at its full size) when that much of the warning is left.
+    constexpr uint32 GO_TIMER_FIRST = 910450, TIMER_OBJECTS = 48;
+    constexpr std::array<uint32, 11> TIMER_WIND_UPS_MS = { 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000,
+        10000, 12000 };
     struct Ring
     {
         uint32 entry;
@@ -721,15 +723,12 @@ namespace
         uint32 novaMs;
         bool enraged;
     };
-    // A blast's timer: its object and where, its full size, the one shown (and its size); a line's piece's, how far
-    // through the warning it is laid (else: below 0, it grows).
+    // A blast's timer waiting to be laid: its object (of its wind-up's 48) and where, at what size.
     struct TimerSpot
     {
         uint32 entry;
         Position at;
-        float facing, scale, along;
-        ObjectGuid shown;
-        float shownScale = 0.0f;
+        float facing, scale;
     };
     struct Blast
     {
@@ -746,7 +745,8 @@ namespace
         bool physical = false;                          // a Physical blow, else Fire
         bool release = false;                           // its boss let go of its wind-up as it lands
         std::vector<ObjectGuid> markers;                // its decals (deleted as it lands)
-        std::vector<TimerSpot> timers;                  // its timers (LayTimers)
+        std::vector<TimerSpot> timers;                  // its timers (LayTimers), till they are laid
+        uint8 timerWindUp = 0;                          // its timers' TIMER_WIND_UPS_MS index
         uint32 total = 0;                               // its warning's ms in all
         uint8 colour = 0;                               // its decals' DecalColour
         int8 style = -1;                                // its decals' DecalStyle (STYLE_AUTO: StyleOf)
@@ -1986,9 +1986,9 @@ private:
     // for a half or a third of the arena, across it).
     // A decal (and its timer) of the blast's on the floor: at `at`, facing `facing`, `scale` yards of radius, in
     // `colour` (DECAL_DANGER unless said).
-    // A line's piece's timer laid `along` (0 to 1) of the way through the warning (below 0: it grows); untimed, none.
+    // Untimed: no timer.
     void Decal(Blast& blast, uint8 decal, Position const& at, float facing, float scale,
-        uint8 colour = DECAL_DANGER, int8 style = STYLE_PLAIN, float along = -1.0f, bool timed = true)
+        uint8 colour = DECAL_DANGER, int8 style = STYLE_PLAIN, bool timed = true)
     {
         float z = FloorAt(at.GetPositionX(), at.GetPositionY()) + DECAL_LIFT;
         std::vector<uint32> entries = { GO_DECAL_FIRST + colour * DECALS_A_COLOUR + decal };
@@ -1999,8 +1999,7 @@ private:
             if (GameObject* go = Lay(entry, spot, facing, scale))
                 blast.markers.push_back(go->GetGUID());
         if (timed)
-            blast.timers.push_back({ GO_DECAL_FIRST + colour * DECALS_A_COLOUR + DECAL_SHAPES + decal, spot, facing,
-                scale, along });
+            blast.timers.push_back({ colour * DECAL_SHAPES + uint32(decal), spot, facing, scale });
     }
 
     // A floor decal laid at its size: set before it joins the map, as the client draws it at the size first sent.
@@ -2124,6 +2123,10 @@ private:
     void Telegraph(Blast& blast)
     {
         blast.total = std::max<uint32>(1, blast.ms);
+        blast.timerWindUp = 0;
+        while (blast.timerWindUp + 1u < TIMER_WIND_UPS_MS.size()
+            && TIMER_WIND_UPS_MS[blast.timerWindUp + 1] <= blast.ms)
+            ++blast.timerWindUp;
         uint8 colour = blast.colour;
         int8 style = StyleOf(blast);
         switch (blast.shape)
@@ -2134,7 +2137,7 @@ private:
             case SHAPE_RING:                            // its middle marked safe
                 Decal(blast, DECAL_RING, blast.at, 0.0f, blast.radius, colour, style);
                 if (blast.inner > 1.0f)
-                    Decal(blast, DECAL_CIRCLE, blast.at, 0.0f, blast.inner * 0.9f, DECAL_SAFE, STYLE_PLAIN, -1.0f,
+                    Decal(blast, DECAL_CIRCLE, blast.at, 0.0f, blast.inner * 0.9f, DECAL_SAFE, STYLE_PLAIN,
                         false);
                 break;
             case SHAPE_CONE:
@@ -2164,12 +2167,11 @@ private:
                 for (std::size_t i = 0; i < pieces.size(); ++i)
                 {
                     bool first = i == 0, last = i + 1 == pieces.size();
-                    float along = LINE_FILLED * float(i) / float(pieces.size());
                     if (first || last)
                         Decal(blast, DECAL_LINE_CAP, pieces[i], first && !last ? blast.facing + float(M_PI)
-                            : blast.facing, width, colour, style, along);
+                            : blast.facing, width, colour, style);
                     else
-                        Decal(blast, DECAL_LINE_MID, pieces[i], blast.facing, width, colour, style, along);
+                        Decal(blast, DECAL_LINE_MID, pieces[i], blast.facing, width, colour, style);
                 }
                 break;
             }
@@ -2179,36 +2181,17 @@ private:
         LayTimers(blast);
     }
 
-    // A blast's timers as far through its warning as it is: each grown (laid again, bigger, the smaller deleted)
-    // from the middle (a cone's apex) to the edge; a line's pieces laid whole as the fill reaches them from its source.
+    // A blast's timers laid once its warning has no more left than their wind-up: each grows (in its model) from
+    // the middle (a cone's apex; a line's axis, across only) to the edge just as the blow lands.
     void LayTimers(Blast& blast)
     {
-        float done = std::clamp(1.0f - float(blast.ms) / float(std::max<uint32>(1, blast.total)), 0.0f, 1.0f);
-        for (TimerSpot& spot : blast.timers)
-        {
-            if (spot.along >= 0.0f)
-            {
-                if (spot.shown.IsEmpty() && done >= spot.along)
-                    if (GameObject* go = Lay(spot.entry, spot.at, spot.facing, spot.scale))
-                    {
-                        spot.shown = go->GetGUID();
-                        blast.markers.push_back(spot.shown);
-                    }
-                continue;
-            }
-            float size = spot.scale * (TIMER_LEAST + (1.0f - TIMER_LEAST) * done);
-            if (!spot.shown.IsEmpty()
-                && size - spot.shownScale < std::max(TIMER_STEP_YARDS, spot.scale * TIMER_STEP_SHARE))
-                continue;
-            GameObject* go = Lay(spot.entry, spot.at, spot.facing, size);
-            if (!go)
-                continue;
-            if (GameObject* old = instance->GetGameObject(spot.shown))
-                old->Delete();
-            spot.shown = go->GetGUID();
-            spot.shownScale = size;
-            blast.markers.push_back(spot.shown);
-        }
+        if (blast.timers.empty() || blast.ms > TIMER_WIND_UPS_MS[blast.timerWindUp] + TIMER_EVERY_MS / 2)
+            return;
+        uint32 first = GO_TIMER_FIRST + uint32(blast.timerWindUp) * TIMER_OBJECTS;
+        for (TimerSpot const& spot : blast.timers)
+            if (GameObject* go = Lay(first + spot.entry, spot.at, spot.facing, spot.scale))
+                blast.markers.push_back(go->GetGUID());
+        blast.timers.clear();
     }
 
     void GrowTimers(uint32 diff)

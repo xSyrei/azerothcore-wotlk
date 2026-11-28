@@ -1175,10 +1175,13 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Creature textures** (`creature_gltf_to_m2.MAX_TEXTURE`): a glTF creature's textures are shrunk to 1024 pixels a
   side at most; the 3.3.5 client crashes loading a larger (uncompressed, palettized) BLP. Decals sit on the arena's
   floor as `FloorAt` finds it, probed from just above the centre's height (never the stands or the rim's fences).
-- **Decal sizes and timers** (`Lay`, `LayTimers`): a decal object is sized before it joins the map (the client draws
-  a game object at the size it is first sent with, and takes a later change unreliably). A timer grows by being laid
-  again bigger (every 0.5 yd or 4%, the smaller deleted); a line's timer pieces are laid whole as the fill reaches
-  them from its source (all of it 90% of the way through the warning).
+- **Decal sizes and timers** (`Lay`, `LayTimers`, `TIMER_WIND_UPS_MS`): a decal object is sized before it joins
+  the map (AddToMap sends it at once; the client draws it at the size first sent, and takes a later change
+  unreliably). Each timer grows in its own model (ground_zone `grow`: a Stand of the wind-up plus a 2 minute hold, a
+  bone scale from 6% to all; a line's piece across only), over the longest of 11 wind-ups (1 to 12 sec; GO 910450
+  + 48 x wind-up + 8 x colour + shape, displays 9989 on) that fits the warning, laid when that much is left. A
+  line's pieces are cut to their 2 yards in the model (`x_range`), their textures running on past it, so they meet
+  at hard edges (a texture's faded end blurs into a dark seam at a distance).
 - **Disconnects and restarts**: an arena with no run in it (a restart; a run ended while away) sends a Hero who
   enters it home and unbound (`OnPlayerEnterAll`, STRANDED). Records are saved at every cleared wave (`SaveRecords`).
   A Hero logging out mid-run gets their earned spoils mailed (`MailSpoils`), or their unclaimed ones after the end.

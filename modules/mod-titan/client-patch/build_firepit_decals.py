@@ -8,7 +8,7 @@ with PALETTES (danger, safe, soak, heal, arcane, frost), so six colours cost no 
 - <shape>_fill: the area's faint fill, a touch stronger toward its edge;
 - <shape>_core and <shape>_glow: its rim (drawn additive), a pale-hot core in the colour's glow;
 - <shape>_timer: the fill that grows from the middle (a cone's apex, a line's axis) to the edge as the blow comes
-  (the server scales it), with a brighter front;
+  (in its model: patch_runes FirepitTimer<ms>), with a bright front;
 - <shape>_<style>: a texture laid over the fill (STYLES: runic, a sigil of rune rings and spokes; cracked, molten
   cracks; hazard, warning stripes; swirl, a smoky spiral), drawn additive in the colour's glow, kept off the rim.
 
@@ -154,10 +154,6 @@ def styled(kind, rim, style):
     x, y = grid()
     d = inside(kind, x, y)
     keep = smooth((d - rim * 1.5) / (rim * 2.5))
-    if kind == 'line_mid':
-        keep = keep * (np.abs(x) <= 1.0)
-    elif kind == 'line_cap':
-        keep = keep * (x >= -1.0)
     return rgba(WHITE, pattern(style, x, y, kind in ('line_mid', 'line_cap')) * keep)
 
 
@@ -166,12 +162,9 @@ def build(kind, rim):
     d = inside(kind, x, y)
     pixel = 2.0 / SIZE / REACH                  # a pixel's yards, for edges a pixel soft
     covered = smooth(d / pixel + 0.5)
-    # A line's pieces lie end to end 2 yards apart: nothing of theirs past that, or the seams would double up.
+    # A line's pieces lie end to end 2 yards apart, their models cut there (patch_runes x_range): their textures run
+    # on to the edge, so no faded end (blurred wider at a distance) darkens the seams.
     cut = np.ones_like(d)
-    if kind == 'line_mid':
-        cut = smooth((1.0 - np.abs(x)) / pixel + 0.5)
-    elif kind == 'line_cap':
-        cut = smooth((x + 1.0) / pixel + 0.5)
     covered = covered * cut
     band = smooth(1.0 - d / (rim * 4.0))        # toward the edge
     fill = rgba(WHITE, covered * (0.16 + 0.18 * band))
@@ -179,8 +172,8 @@ def build(kind, rim):
     glow = np.exp(-(d / (rim * 2.5)) ** 2) * np.where(d > 0, 0.35, 0.22)
     core_image = rgba(WHITE, np.clip(core, 0, 1) * cut)
     glow_image = rgba(WHITE, np.clip(glow, 0, 1) * cut)
-    front = smooth(1.0 - d / (rim * 2.5))
-    timer = rgba(WHITE, covered * (0.30 + 0.30 * front))
+    front = np.exp(-(d / (rim * 3.0)) ** 2)    # its growing edge: a bright band, plain against the fill
+    timer = rgba(WHITE, covered * np.clip(0.38 + 0.6 * front, 0, 1))
     return fill, core_image, glow_image, timer
 
 
