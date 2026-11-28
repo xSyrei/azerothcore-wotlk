@@ -50,10 +50,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Fixed**: a client crash during the Ashfleet Captain's fight (an Ashfleet Deckhand's texture was too large).
 - Floor warnings no longer float over the arena's walls and fences, the powder keg's hazard stripes are thinner and
   softer, and exploding kegs and cannon lines no longer flood the screen in white.
-- **Floor warnings now count down properly**: the inner fill grows from the middle (a cone's tip, a line's centre)
-  to the edge and fills it exactly as the blow lands. Lines stay in one piece as they fill. Cannonball circles are
-  bigger (6 yards, 7 in the Captain's Final Stand), and the powder keg's warning is a plain circle that fills as its
-  fuse burns.
+- **Floor warnings now show at their real size every time** (they sometimes appeared tiny, or visibly stretched
+  out), and their fill counts down properly: it grows from the middle (a cone's tip) to the edge as the blow comes,
+  and a line fills piece by piece from where it starts. Cannonball circles are bigger (6 yards, 7 in the Captain's
+  Final Stand), and the powder keg's warning is a plain circle that fills as its fuse burns.
+- **Disconnects and restarts no longer strand you in the Firepit**: logging back in to an arena whose run has ended
+  sends you home. Your best wave is saved as each wave is cleared, not only at the end, and if you log out mid-run,
+  the spoils you had earned (or hadn't taken from the chest yet) are mailed to you.
 - Fireforged bonus effects show in green on item tooltips, like an item's Equip: lines.
 - **Titanforged** pieces now carry a **prismatic socket** instead of doubled stats. Old Fireforged pieces keep what they
   have; the old famous-proc modifiers no longer roll.
