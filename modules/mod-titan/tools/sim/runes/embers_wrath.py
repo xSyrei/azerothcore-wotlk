@@ -12,7 +12,7 @@ Baseline: Mangle (Cat) kept up (bleeds 30% more), Rake kept up, Rip at 5 points 
 (it eats up to 30 more Energy), Shred (one target) or Swipe (Cat) (the pack) otherwise. Fire Blast and Flame Shock
 are refused in Cat Form without the rune (CatFormGate).
 With the rune: Fire Blast on cooldown once the target bleeds from the Hero's Rake or Rip (the ignition), Flame Shock
-on cooldown (its own damage too) for the kindled strike: Claw (Blazing Strike) or Swipe (Fiery Explosion), the
+on cooldown (its own damage too) for the kindled strike (after Mangle and a bleed for the ignition): Claw (Blazing Strike) or Swipe (Fiery Explosion), the
 better of the two for the picks (each run both ways, the higher kept: a player learns which).
 
 Approximations: hits and procs are expected values; combo points and Energy deterministic. Pack: 5 enemies close
@@ -333,10 +333,12 @@ def play(sim, picks, kindled_swipe):
                 return lambda: sim.use('Flame Shock', flame_shock, cooldown=D.cooldown(FLAME_SHOCK))
             if pick(0, 'Frozen Embers') and st['ff_until'] <= t:
                 return lambda: sim.use('Icy Touch', icy_touch)
-            if st['kindled_until'] > t:
-                return strike(SWIPE, 'Swipe (Cat)', swipe) if kindled_swipe else strike(CLAW, 'Claw', claw)
         if st['mangle_until'] <= t + 1.0:
             return strike(MANGLE, 'Mangle (Cat)', mangle)
+        if rune and not bleeding():
+            return strike(RAKE, 'Rake', rake_cast)
+        if rune and st['kindled_until'] > t:
+            return strike(SWIPE, 'Swipe (Cat)', swipe) if kindled_swipe else strike(CLAW, 'Claw', claw)
         if st['cp'] >= 5:
             if not rip.up():
                 return strike(RIP, 'Rip', rip_cast)

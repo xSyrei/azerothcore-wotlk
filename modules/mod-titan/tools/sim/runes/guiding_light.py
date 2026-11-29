@@ -111,14 +111,15 @@ def simulate(sim, picks):
 
     def place(ally):
         st['gen'] += 1
+        st['placed'] = st.get('placed', 0) + 1
         st.update(bearer=ally, until=sim.t + STAR_S, travelling=False, focus=0, pulses=0, moved_at=-99.0)
         schedule_pulse()
-        gen = st['gen']
-        sim.at(STAR_S, lambda s: farewell(gen))
+        placed = st['placed']
+        sim.at(STAR_S, lambda s: farewell(placed))
 
-    def farewell(gen):
+    def farewell(placed):
         """StarFarewell (runes.cpp:8828), at the star's natural end (not replaced by a new prayer)."""
-        if st['bearer'] is None or abs(sim.t - st['until']) > 1e-6 or gen > st['gen'] + 1000:
+        if st['bearer'] is None or placed != st['placed']:
             return
         b = st['bearer']
         if pick(2, 'Final Benediction'):
