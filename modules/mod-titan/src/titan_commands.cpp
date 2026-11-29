@@ -74,6 +74,7 @@ public:
             { "unbindrune", HandleUnbindRune, SEC_PLAYER, Console::No },
             { "runedebug", HandleRuneDebug, SEC_PLAYER, Console::No },
             { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
+            { "critinfo", HandleCritInfo, SEC_GAMEMASTER, Console::No },
             { "ees", HandleEffectSuite, SEC_ADMINISTRATOR, Console::No },
         };
         return commandTable;
@@ -243,6 +244,30 @@ public:
         handler->PSendSysMessage("Core multipliers: items x{:.2f}, all x{:.2f}",
             target->GetPctModifierValue(UNIT_MOD_ARMOR, BASE_PCT),
             target->GetPctModifierValue(UNIT_MOD_ARMOR, TOTAL_PCT));
+        return true;
+    }
+
+    // .critinfo: the selected Hero's (or your own) melee crit, as Player::UpdateCritPercentage adds it up: Agility's
+    // (by class and level), the crit auras', rating's, and the weapon skill's difference from the level's maximum
+    // (0.04% a point), with the weapon and its skill.
+    static bool HandleCritInfo(ChatHandler* handler)
+    {
+        Player* target = handler->getSelectedPlayerOrSelf();
+        if (!target)
+            return false;
+        Item* weapon = target->GetWeaponForAttack(BASE_ATTACK, true);
+        uint32 skill = weapon ? weapon->GetSkill() : uint32(SKILL_UNARMED);
+        int32 weaponSkill = int32(target->GetWeaponSkillValue(BASE_ATTACK));
+        int32 most = int32(target->GetMaxSkillValueForLevel());
+        handler->PSendSysMessage("|cffff7f2aMelee crit of {}:|r {:.2f}% (class {}, level {}, in a feral form: {})",
+            target->GetName(), target->GetFloatValue(PLAYER_CRIT_PERCENTAGE), target->getClass(), target->GetLevel(),
+            target->IsInFeralForm() ? "yes" : "no");
+        handler->PSendSysMessage("Agility's: {:.2f}%  auras' (flat): {:.2f}%  base pct: {:.2f}%  rating's: {:.2f}%",
+            target->GetMeleeCritFromAgility(), target->GetBaseModValue(CRIT_PERCENTAGE, FLAT_MOD),
+            target->GetBaseModValue(CRIT_PERCENTAGE, PCT_MOD), target->GetRatingBonusValue(CR_CRIT_MELEE));
+        handler->PSendSysMessage("Weapon: {} (skill {}: {} of {}, the max {}) -> {:+.2f}%",
+            weapon ? weapon->GetTemplate()->Name1 : std::string("none"), skill, target->GetSkillValue(skill),
+            target->GetMaxSkillValue(skill), most, (weaponSkill - most) * 0.04f);
         return true;
     }
 

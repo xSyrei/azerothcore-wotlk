@@ -865,6 +865,8 @@ utility or a tradeoff) take one pick each, from three.
       Warlock's, Challenge the Warrior's (`patch_runes.SPELL_CLASSES`).
   - `.armorinfo` (GM) lists where the selected Hero's armor comes from: item armor and its cloth and leather share,
     each "armor from items" percentage, Agility's, each flat bonus and each percentage on all of it, by spell.
+  - `.critinfo` (GM): the selected Hero's melee crit piece by piece (Agility's, auras', rating's, the weapon skill's
+    difference from the level's maximum) with their weapon and its skill.
   - `.runedebug` (anyone) tells the Splintered Crown's and Phoenix Wake's steps in chat (Icicle formed and loosed,
     the Ember placed, Fire Blast on its host, the phoenix summoned, its strike, why it went), to find where one stops.
 - A Hero's buff on their own pet or summon lands whatever its level (`hero_resources.cpp`): the core drops a positive
