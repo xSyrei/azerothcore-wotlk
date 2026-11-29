@@ -82,6 +82,17 @@ GAMEOBJECTS = [
       for c, colour in enumerate(('danger', 'safe', 'soak', 'heal', 'arcane', 'frost'))
       for i, shape in enumerate(('circle', 'ring', 'cone90', 'cone180', 'cone180L', 'cone120L', 'line_mid',
                                  'line_cap'))],
+    # The long lines (patch_runes.FIREPIT_LINES: 33 lengths), each one model: outlines from 10600, their styles from
+    # 10650 (33 a style), their timers from 10800 (33 a wind-up). Long boxes along +X (the line's start at the origin).
+    *[(10600 + i, f'Spells\\Emberforge\\FP_Line{length}.mdx', 10, (-0.2, -1.1, 0.0, length + 0.2, 1.1, 0.3))
+      for i, length in enumerate(range(6, 72, 2))],
+    *[(10650 + 33 * st + i, f'Spells\\Emberforge\\FP_LineStyle_{style}{length}.mdx', 10,
+       (-0.2, -1.1, 0.0, length + 0.2, 1.1, 0.3))
+      for st, style in enumerate(('runic', 'cracked', 'hazard', 'swirl')) for i, length in enumerate(range(6, 72, 2))],
+    *[(10800 + 33 * w + i, f'Spells\\Emberforge\\FP_LineTimer{ms}_{length}.mdx', 10,
+       (-0.2, -1.1, 0.0, length + 0.2, 1.1, 0.3))
+      for w, ms in enumerate((1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000))
+      for i, length in enumerate(range(6, 72, 2))],
 ]
 
 # (display id, a Blizzard display of the race and sex to copy (its model and sounds), bake_npc.NPCS's name, bounding

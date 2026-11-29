@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **The Firepit's floor effects, redone** to look like the game's own: soft smoky fills that thicken to the edge,
+  ragged glowing rims that breathe, molten cracks that split the ground (broken, uneven fissures with heat bleeding
+  out), claw gashes for physical blows, painted runic sigils and curling smoke. Two colours only for now: red for
+  danger, light blue for everything else.
+- **Lines are one effect**, not pieces laid end to end: each line (Powder Line, Crushing Line, Cinder Winds and its
+  wall of fire) is drawn whole, its timer growing across all of it. Client patch: update it.
 - **The level-up letters come once:** Learn to Ride (Randal Hunter and the others), Learn to Fly (Hargen
   Bronzewing) and the rest no longer arrive again after you prestige.
 - **Tanks deal 15% more damage** to creatures while holding a tank rune (Echoing Thunder, Ursoc's Champion, Red

@@ -2777,7 +2777,8 @@ EFFECTS.update({
                             'pulse': 1.4, 'cards': puffs(4, 0.55, 0.5, 0.5, 0.25)})}},
 })
 # The Firepit's area decals (src/firepit.cpp Telegraph; build_firepit_decals.py), in six colours (danger, safe, soak,
-# heal, arcane, frost: build_firepit_decals.PALETTES): each shape's outline (its faint fill, and its rim's glow and
+# heal, arcane, frost: build_firepit_decals.PALETTES; for now red and light blue only, danger the red), their glows
+# breathing (PULSE): each shape's outline (its faint fill, and its rim's glow and
 # pale core, drawn additive) and its timer (the fill the server grows to the edge as the blow comes), flat on the
 # floor and drawn over it (never cut by its bumps or hidden by props; the server lifts each a touch, as their height
 # would grow with their size); a 1 yard radius at 92% of the square (a line's piece: 1 yard either side of its axis,
@@ -2798,7 +2799,7 @@ for _c, (_colour, (_fill, _timer, _core, _glow)) in enumerate(build_firepit_deca
                 {'texture': 0, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 2, 'tint': _tint(_fill),
                  'blp': f'FP_Decal_{_shape}_fill'},
                 {'texture': 1, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4, 'tint': _tint(_glow),
-                 'blp': f'FP_Decal_{_shape}_glow'},
+                 'pulse': build_firepit_decals.PULSE, 'blp': f'FP_Decal_{_shape}_glow'},
                 {'texture': 2, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4, 'tint': _tint(_core),
                  'blp': f'FP_Decal_{_shape}_core'})}}
         EFFECTS[f'FirepitTimer_{_colour}_{_shape}'] = {
@@ -2832,8 +2833,9 @@ for _s, _style in enumerate(DECAL_STYLES):
                 'model': f'FP_Style_{_style}_{_colour}_{_shape}', 'effect': 7289 + _s * 48 + _c * 8 + _i,
                 'shape': 'zone', 'textures': (f'FP_Decals/{_shape}_{_style}',),
                 'options': {'layers': ({'texture': 0, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4,
-                                        'tint': tuple(round(v / 255.0 * (0.4 if _style == 'hazard' else 0.75), 3)
+                                        'tint': tuple(round(v / 255.0 * (0.6 if _style == 'hazard' else 0.8), 3)
                                                      for v in _glow), 'turn': _turn,
+                                        'pulse': build_firepit_decals.PULSE,
                                         'blp': f'FP_Decal_{_shape}_{_style}'},)}}
 # A line's pieces lie end to end, 2 yards apart: each cut to its length (and a cap past it on its end), so they meet
 # at hard edges, not the textures' faded ones (blurred into dark seams at a distance).
@@ -2842,6 +2844,54 @@ for _key, _effect in EFFECTS.items():
         _span = (-1.0, 1.0) if _key.endswith('_line_mid') else (-1.0, DECAL_SQUARE / 2)
         for _layer in _effect['options']['layers']:
             _layer['x_range'] = _span
+# The long lines (src/firepit.cpp LayLine): each one model, not pieces laid end to end. A line of an even number of
+# yards of a 1 yard half-width (FIREPIT_LINES; the server picks the nearest and scales it to the line's half-width),
+# drawn from its start (the model's origin) along +X: its start (line_start_*), its middle the strip repeating every
+# 8 (line_strip_*, its texture's U running on past 1), its end (line_end<phase>_*, the phase where the strip stops).
+# Red (danger) only. Outlines (effects 8200 on, displays 10600 on), their styles (runic, cracked, hazard, swirl:
+# 8240 on, 10650 on, 33 a style) and timers growing across over each wind-up (8380 on, 10800 on, 33 a wind-up).
+FIREPIT_LINES = tuple(range(6, 72, 2))
+_S = DECAL_SQUARE / 2
+
+
+def line_layers(length, part, **options):
+    """A line's three pieces (start, middle, end) of one of its textures (part: fill, glow, core, timer, a style)."""
+    phase = (length - 4) % 8
+    pieces = ((f'line_start_{part}', (1 - _S, 2.0, 0.0, (1 + _S) / (2 * _S))),
+              (f'line_strip_{part}', (2.0, length - 2.0, 0.0, (length - 4) / 8.0)),
+              (f'line_end{phase}_{part}', (length - 2.0, length - 1 + _S, (_S - 1) / (2 * _S), 1.0)))
+    return [{'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'quad': quad, 'blp': f'FP_{name}',
+             'texture_name': f'FP_Decals/{name}', **options} for name, quad in pieces]
+
+
+def line_effect(model, effect, layers):
+    textures = []
+    for layer in layers:
+        name = layer.pop('texture_name')
+        if name not in textures:
+            textures.append(name)
+        layer['texture'] = textures.index(name)
+    return {'model': model, 'effect': effect, 'shape': 'zone', 'textures': tuple(textures),
+            'options': {'layers': tuple(layers)}}
+
+
+_fill, _timer, _core, _glow = (tuple(round(v / 255.0, 3) for v in c) for c in build_firepit_decals.RED)
+for _i, _length in enumerate(FIREPIT_LINES):
+    EFFECTS[f'FirepitLine{_length}'] = line_effect(
+        f'FP_Line{_length}', 8200 + _i,
+        line_layers(_length, 'fill', blend=2, tint=_fill)
+        + line_layers(_length, 'glow', blend=4, tint=_glow, pulse=build_firepit_decals.PULSE)
+        + line_layers(_length, 'core', blend=4, tint=_core))
+    for _s, _style in enumerate(DECAL_STYLES):
+        _scale = 0.6 if _style == 'hazard' else 0.8
+        EFFECTS[f'FirepitLineStyle_{_style}{_length}'] = line_effect(
+            f'FP_LineStyle_{_style}{_length}', 8240 + _s * 33 + _i,
+            line_layers(_length, _style, blend=4, tint=tuple(round(v * _scale, 3) for v in _glow),
+                        pulse=build_firepit_decals.PULSE))
+    for _w, _ms in enumerate(FIREPIT_WIND_UPS_MS):
+        EFFECTS[f'FirepitLineTimer{_ms}_{_length}'] = line_effect(
+            f'FP_LineTimer{_ms}_{_length}', 8380 + _w * 33 + _i,
+            line_layers(_length, 'timer', blend=2, tint=_timer, grow=(_ms, True)))
 # Scarlet Benediction's abilities in their bases' places (Verdant Embrace: Binding Heal or Divine Favor; Reversion:
 # Renew; Dream Breath: Prayer of Healing; Spiritbloom: Greater Heal or Holy Light), each its base's copy and cost, its
 # effect a dummy the script does (runes.cpp). Spiritbloom's heal twice over: as the Priest's Greater Heal and as the

@@ -561,7 +561,10 @@ def ground_zone(*args, layers=()):
       then held (the Stand lasts GROW_HOLD_MS more, longer than any use of it); across: only across (Y), as a line's
       piece fills from its axis, its length kept (so its pieces stay joined);
     - x_range: (from, to) yards along X the square is cut to (its texture cut with it): a hard edge, where a texture's
-      own fading edge would blur into a seam at a distance (a line's pieces end to end).
+      own fading edge would blur into a seam at a distance (a line's pieces end to end);
+    - pulse: (seconds, least) its opacity breathing, from all of it down to `least` of it and back, every `seconds`;
+    - quad: (x from, x to, u from, u to) yards along X the layer lies over and its texture's U across them, in place
+      of the square's own (a long line's strip and its ends, one model: U past 0 to 1 repeats the texture).
 
     All unlit. Called as ground_zone(texture, ..., out_dir, name, client_dir,
     layers=...); one looping Stand. Writes <name>.m2, <name>00.skin and its BLPs into out_dir.
@@ -585,15 +588,22 @@ def ground_zone(*args, layers=()):
         half, z = layer['size'] / 2, layer.get('height', 0.1)
         first, start = len(vertices) // 48, len(triangles)
         lo, hi = layer.get('x_range', (-half, half))
-        for x, u in ((lo, (lo + half) / (2 * half)), (hi, (hi + half) / (2 * half))):
+        corners = ((lo, (lo + half) / (2 * half)), (hi, (hi + half) / (2 * half)))
+        if layer.get('quad'):
+            x0, x1, u0, u1 = layer['quad']
+            corners = ((x0, u0), (x1, u1))
+        for x, u in corners:
             for y, v in ((-half, 1.0), (half, 0.0)):
                 vertices += struct.pack('<3f4B4B3f2f2f', x, y, z, 255, 0, 0, 0, bone, 0, 0, 0, 0.0, 0.0, 1.0,
                                         u, v, 0.0, 0.0)
         triangles += [first, first + 1, first + 2, first + 2, first + 1, first + 3]
-        sections.append((first, start, half, z))
+        middle, reach_x = (corners[0][0] + corners[1][0]) / 2, abs(corners[1][0] - corners[0][0]) / 2
+        sections.append((first, start, max(half, reach_x), z, middle))
     vertex_count = len(vertices) // 48
+    xs = [x for layer in layers for x in (layer['quad'][:2] if layer.get('quad') else
+                                          layer.get('x_range', (-layer['size'] / 2, layer['size'] / 2)))]
     reach = max(layer['size'] for layer in layers) / 2
-    lo, hi = (-reach, -reach, 0.0), (reach, reach, 3.0)
+    lo, hi = (min(xs + [-reach]), -reach, 0.0), (max(xs + [reach]), reach, 3.0)
     radius = math.dist(lo, hi) / 2
     growing = [layer['grow'][0] for layer in layers if layer.get('grow')]
     duration = max(growing) + GROW_HOLD_MS if growing else 1000
@@ -601,7 +611,9 @@ def ground_zone(*args, layers=()):
     blob = Blob(0x130)
     name_ref = blob.add(name.encode() + b'\0', len(name) + 1)
     turning = [layer for layer in layers if layer.get('turn')]
-    globals_ref = blob.array('I', [int(abs(layer['turn']) * 1000) for layer in turning])
+    pulsing = [layer for layer in layers if layer.get('pulse')]
+    globals_ref = blob.array('I', [int(abs(layer['turn']) * 1000) for layer in turning]
+                             + [int(layer['pulse'][0] * 1000) for layer in pulsing])
     sequences = blob.add(struct.pack('<HHIfIhHIII6ffhH', ANIM_STAND, 0, duration, 0.0, SEQUENCE_IN_MODEL, 0x7FFF,
                                      0, 0, 0, 0, *lo, *hi, radius, -1, 0), 1)
 
@@ -629,13 +641,24 @@ def ground_zone(*args, layers=()):
     colors = b''
     for layer in layers:
         colors += track(blob, 0, [([0], [tuple(map(float, layer.get('tint', (1.0, 1.0, 1.0))))])], '3f')
-        colors += track(blob, 0, [([0], [round(layer.get('alpha', 1.0) * 0x7FFF)])], 'h')
+        full = round(layer.get('alpha', 1.0) * 0x7FFF)
+        if layer.get('pulse'):
+            seconds, least = layer['pulse']
+            period = int(seconds * 1000)
+            keys = [period * i // 8 for i in range(9)]
+            values = [round(full * (least + (1 - least) * (0.5 + 0.5 * math.cos(2 * math.pi * i / 8))))
+                      for i in range(9)]
+            breathing = track(blob, 1, [(keys, values)], 'h')
+            colors += breathing[:2] + struct.pack('<h', len(turning) + pulsing.index(layer)) + breathing[4:]
+        else:
+            colors += track(blob, 0, [([0], [full])], 'h')
     colors_ref = blob.add(colors, len(layers))
     textures_blob = b''
-    for blp_name in images:
+    for blp_name, layer in zip(images, layers):
         path = f'{client_dir}\\{blp_name}.blp'
         ref = blob.add(path.encode() + b'\0', len(path) + 1)
-        textures_blob += struct.pack('<II2I', 0, 0, *ref)
+        wraps = layer.get('quad') and (min(layer['quad'][2:]) < 0.0 or max(layer['quad'][2:]) > 1.0)
+        textures_blob += struct.pack('<II2I', 0, 1 if wraps else 0, *ref)
     textures_ref = blob.add(textures_blob, len(images))
     weights = blob.add(track(blob, 0, [([0], [0x7FFF])], 'h'), 1)
     replaceable_lookup = blob.array('h', [-1])
@@ -676,9 +699,9 @@ def ground_zone(*args, layers=()):
     tris = skin.array('H', triangles)
     props = skin.add(b'\0' * 4 * vertex_count, vertex_count)
     section_data, batch_data = b'', b''
-    for i, (first, start, half, z) in enumerate(sections):
-        section_data += struct.pack('<10H3f3ff', 0, 0, first, 4, start, 6, 1, i, 1, i, 0.0, 0.0, z, 0.0, 0.0, z,
-                                    half * 1.5)
+    for i, (first, start, half, z, middle) in enumerate(sections):
+        section_data += struct.pack('<10H3f3ff', 0, 0, first, 4, start, 6, 1, i, 1, i, middle, 0.0, z, middle, 0.0,
+                                    z, half * 1.5)
         batch_data += struct.pack('<Bb11H', 16, i, 0, i, i, i, i, 0, 1, i, 0, 0, 0)
     sections_ref = skin.add(section_data, len(sections))
     batches_ref = skin.add(batch_data, len(sections))

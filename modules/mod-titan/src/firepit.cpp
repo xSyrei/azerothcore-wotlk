@@ -133,6 +133,13 @@ namespace
         STYLE_PLAIN, STYLE_RUNIC, STYLE_CRACKED, STYLE_HAZARD, STYLE_SWIRL,
     };
     constexpr uint32 GO_STYLE_FIRST = 910256, STYLE_OBJECTS = 48, DECAL_SHAPES = 8;
+    // The long lines (LayLine): each one model (client-patch patch_runes FIREPIT_LINES), red, 33 lengths from 6 to 70
+    // yards of a 1 yard half-width by 2 (the nearest picked, scaled to the line's half-width): outlines from
+    // GO_LINE_FIRST, their styles (33 a style) from GO_LINE_STYLE_FIRST, their timers (33 a wind-up) from
+    // GO_LINE_TIMER_FIRST; each lies from its start along its facing.
+    constexpr uint32 GO_LINE_FIRST = 911000, GO_LINE_STYLE_FIRST = 911050, GO_LINE_TIMER_FIRST = 911200;
+    constexpr uint32 LINE_LENGTHS = 33;
+    constexpr float LINE_SHORTEST = 6.0f, LINE_STEP = 2.0f;
     constexpr float DECAL_LARGE = 15.0f;                // beyond: the large cuts' thinner rims
     constexpr float DECAL_LIFT = 0.15f;                 // yards above the floor (the models lie at their origin)
     constexpr uint32 TIMER_EVERY_MS = 100;
@@ -756,6 +763,7 @@ namespace
         uint32 entry;
         Position at;
         float facing, scale;
+        bool line = false;                              // a long line's (entry: its length's index)
     };
     struct Blast
     {
@@ -2054,6 +2062,11 @@ private:
     void ZoneLine(std::vector<ObjectGuid>& into, Position const& from, float facing, float length, float width,
         uint8 colour, int8 style = STYLE_PLAIN)
     {
+        if (colour == DECAL_DANGER)
+        {
+            LayLine(into, nullptr, from, facing, length, width, style);
+            return;
+        }
         std::vector<Position> pieces;
         for (float along = width; along - width < length; along += width * 2.0f)
         {
@@ -2073,6 +2086,45 @@ private:
             Zone(into, first || last ? DECAL_LINE_CAP : DECAL_LINE_MID, pieces[i],
                 first && !last ? facing + float(M_PI) : facing, width, colour, style);
         }
+    }
+
+    // A red line as one decal: from `from` along `facing` for `length` yards, `width` either side of its axis, cut to
+    // the arena (from where it comes in to where it leaves): its outline and style laid into `into`, and its timer
+    // (blast: a warning's, laid with its others by LayTimers; none: a lasting zone, untimed). Its model's length the
+    // nearest the cut line's in its half-widths.
+    void LayLine(std::vector<ObjectGuid>& into, Blast* blast, Position const& from, float facing, float length,
+        float width, int8 style)
+    {
+        float in = -1.0f, out = -1.0f;
+        for (float along = 0.0f; along <= length; along += 0.5f)
+        {
+            Position point(from.GetPositionX() + along * std::cos(facing), from.GetPositionY() + along
+                * std::sin(facing), from.GetPositionZ());
+            if (point.GetExactDist2d(&CENTER) > ARENA_RADIUS)
+            {
+                if (in >= 0.0f)
+                    break;
+                continue;
+            }
+            if (in < 0.0f)
+                in = along;
+            out = along;
+        }
+        if (in < 0.0f || out <= in)
+            return;
+        float halves = (out - in) / width;
+        uint32 index = uint32(std::clamp(std::lround((halves - LINE_SHORTEST) / LINE_STEP), 0L,
+            long(LINE_LENGTHS - 1)));
+        Position start(from.GetPositionX() + in * std::cos(facing), from.GetPositionY() + in * std::sin(facing), 0.0f);
+        start.m_positionZ = FloorAt(start.GetPositionX(), start.GetPositionY()) + DECAL_LIFT;
+        std::vector<uint32> entries = { GO_LINE_FIRST + index };
+        if (style > STYLE_PLAIN)
+            entries.push_back(GO_LINE_STYLE_FIRST + uint32(style - 1) * LINE_LENGTHS + index);
+        for (uint32 entry : entries)
+            if (GameObject* go = Lay(entry, start, facing, width))
+                into.push_back(go->GetGUID());
+        if (blast)
+            blast->timers.push_back({ index, start, facing, width, true });
     }
 
     void DeleteAll(std::vector<ObjectGuid> const& objects)
@@ -2162,6 +2214,11 @@ private:
             case SHAPE_LINE:
             {
                 float width = std::max(0.5f, blast.radius), step = width * 2.0f;
+                if (colour == DECAL_DANGER)
+                {
+                    LayLine(blast.markers, &blast, blast.at, blast.facing, blast.length, width, style);
+                    break;
+                }
                 std::vector<Position> pieces;
                 for (float along = width; along - width < blast.length; along += step)
                 {
@@ -2199,8 +2256,9 @@ private:
         if (blast.timers.empty() || blast.ms > TIMER_WIND_UPS_MS[blast.timerWindUp] + TIMER_EVERY_MS / 2)
             return;
         uint32 first = GO_TIMER_FIRST + uint32(blast.timerWindUp) * TIMER_OBJECTS;
+        uint32 lineFirst = GO_LINE_TIMER_FIRST + uint32(blast.timerWindUp) * LINE_LENGTHS;
         for (TimerSpot const& spot : blast.timers)
-            if (GameObject* go = Lay(first + spot.entry, spot.at, spot.facing, spot.scale))
+            if (GameObject* go = Lay((spot.line ? lineFirst : first) + spot.entry, spot.at, spot.facing, spot.scale))
                 blast.markers.push_back(go->GetGUID());
         blast.timers.clear();
     }
