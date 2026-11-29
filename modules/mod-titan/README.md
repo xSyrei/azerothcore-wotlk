@@ -526,15 +526,17 @@ utility or a tradeoff) take one pick each, from three.
   the aura (retail's flipping snowflake), embers and sparks, a crown of light above the head, a golden shockwave and
   flash as it turns on (90749); Seat's sigil and the footsteps' glyphs are ours (`client-patch/build_paragon_art.py`).
 - **The Rune of the Stormbound Conduit** (rune 23; DPS; needs Lightning Bolt, Lightning Shield and Earth Shock; its
-  second redesign). A caster's rune, a hybrid's through Maelstrom Weapon. Lightning Bolt adds a Lightning Shield charge
-  (2 cast instantly), Chain Lightning one an enemy it hits; the shield holds 9 (Overflow 12). Earth Shock releases every
-  charge above 3 as Fulmination (93240): 25% of the higher of Nature spell power and attack power each. Lightning Bolt
-  arcs 30% of its hit to another enemy (90752, its bolt 90753); a full shield makes the next Earth Shock free (Full
-  Charge 93246). Its options: Ball Lightning (Lightning Bolt's place, 93241: an orb, creature 910128, zapping 93242 on
-  its way and bursting 93243), Overload, Forked Conduit, Supercharge, Maelstrom Conduit; Static Field, Reflux, Shared
-  Current, Galvanize (93248, a stack a charge over 3), Charged Blades; Storm Lance (Earth Shock's place, 93244, its hits
-  93245), Chain Fulmination, Thunderstorm Release (slow 93249), Overflow, Static Surge (93247, the next Lightning Bolt
-  instant).
+  second redesign, then the rework: charge, then dump). A caster's rune, a hybrid's through Maelstrom Weapon.
+  Lightning Bolt adds a Lightning Shield charge (2 cast instantly), Chain Lightning 2 a cast; the shield holds 9
+  (Overflow 12). Earth Shock releases every charge above 3 as Fulmination (93240): 25% of the higher of Nature spell
+  power and attack power each, the strike 8% stronger a charge released, 50% more from a full shield (Overflow 75%).
+  Lightning Bolt arcs 20% of its hit to another enemy (90752, its bolt 90753); a full shield makes the next Earth Shock
+  free (Full Charge 93246). Its options: Ball Lightning (Lightning Bolt's place, 93241: an orb, creature 910128,
+  zapping 93242 on its way and bursting 93243, half on the others), Overload, Forked Conduit, Supercharge, Maelstrom
+  Conduit; Static Field, Reflux (charges past full struck at the Hero's target), Lightning Rod (95460), Galvanize
+  (93248, 3% a charge over 3), Storm Battery; Storm Lance (Earth Shock's place, 93244, its hits 93245; it holds the
+  charges), Chain Fulmination, Aftershock (95461, its tick 95462), Overflow, Static Surge (93247, the next Lightning
+  Bolt instant). Shared Current, Charged Blades and Thunderstorm Release (93249) are gone.
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Thunder Clap and Shield Slam, and a shield). Thunder Clap
   charges the Hero (90772, 8 sec, a small storm about them); the next Shield Slam releases a **Thunder Echo** (90774):
   30% of its damage before mitigation as Nature damage to up to 5 enemies within 6 yards of its target (Thunder
@@ -631,14 +633,14 @@ utility or a tradeoff) take one pick each, from three.
   - **Astral Convergence** (40; Ranged; Wrath and Starfire; its rework made it the druid family's AoE rune):
     Wrath's Sunlight (91321), Starfire's collision (91323, 100% of Arcane spell power, 90% of it on up to 4 more
     within 8 yards: `Collide`) and Moonlight (91322), Wrath's flare (91324, 40% of Nature spell power, 75% of it on
-    up to 4 more within 8 yards) and fresh Sunlight; 5 enemies marked at most. The spell power is never less than the known Starfire rank's average damage
-    (`ConvergencePower`), with the school's damage done bonuses. The first rune with its **Extended Options**: 5
+    up to 4 more within 8 yards) and fresh Sunlight; 5 enemies marked at most. The spell power is never less than
+    the known Starfire rank's average damage (`ConvergencePower`), with the school's damage done bonuses. The first rune with its **Extended Options**: 5
     choices a slot (`RuneDef::Choices`), markers 91600 + slot * 5 + choice (91330-91338 retired; the old three stay
     first in each slot, so saved picks keep their meaning), new spells 91615 (Flame Eclipse) and 91619 (Lunar
     Aftershock; 91616-91618, Frozen Eclipse, Insect Renewal's haste and Astral Ward, retired with the rework, Lunar
     Aftershock and Total Eclipse in their slots). Eventide's fields overlap (`EventideField`, 4 at most); Total
-    Eclipse counts flares (`ConvergenceFlares`). Always-on interactions: a collision on the Hero's Moonfire target hits one more
-    within 8 yd for 40%; a flare extends their Insect Swarm 2 sec (6 sec an application, from
+    Eclipse counts flares (`ConvergenceFlares`). Always-on interactions: a collision on the Hero's Moonfire target
+    hits one more within 8 yd for 40%; a flare extends their Insect Swarm 2 sec (6 sec an application, from
     `GetMaxDuration - CalcMaxDuration`, `ExtendAura`); Lightning Bolt (`spell_titan_rune_extended_hit`) spends
     Moonlight for a 75% flare, no Sunlight, 6 sec a target. Astral Rupture: a flare deals the rupture's next tick at
     once and shortens it a tick. Steady Orbit makes the next Wrath or Starfire 40% faster (91327).

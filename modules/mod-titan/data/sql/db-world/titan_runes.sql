@@ -74,14 +74,13 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90737, 0, 0, 0, 0, 'Sanctified Paragon - Shelter of the Paragon');
 
 -- The Rune of the Stormbound Conduit: its aura reads Lightning Bolt and Chain Lightning hits; Lightning Shield's
--- script (every rank) does nothing now; its retaliations (every rank, and the rune's own) arc.
+-- script (every rank) keeps the Stormreaver's charges. Its retaliations answer nothing since the rework (Reflux
+-- strikes as the charges come).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_stormbound_conduit',
     'spell_titan_rune_lightning_shield', 'spell_titan_rune_lightning_shield_damage');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90750, 'spell_titan_rune_stormbound_conduit'),
-(-324, 'spell_titan_rune_lightning_shield'),
-(-26364, 'spell_titan_rune_lightning_shield_damage'),
-(90754, 'spell_titan_rune_lightning_shield_damage');
+(-324, 'spell_titan_rune_lightning_shield');
 
 -- Its procs: harmful spells that hit (normal, crit or absorbed); the script picks Lightning Bolt and Chain Lightning.
 DELETE FROM `spell_proc` WHERE `SpellId` = 90750;
@@ -817,6 +816,15 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93242, 0, 0, 0, 0, 'Ball Lightning - zap'),
 (93243, 0, 0, 0, 0, 'Ball Lightning - burst'),
 (93245, 0, 0, 0, 0, 'Storm Lance - hit');
+
+-- The Stormbound Conduit's rework: Aftershock, Fulmination's damage over time (95461; its tick 95462, a share of
+-- the Fulmination, no bonuses of its own).
+DELETE FROM `spell_script_names` WHERE `spell_id` = 95461 AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(95461, 'spell_titan_rune_dot');
+DELETE FROM `spell_bonus_data` WHERE `entry` = 95462;
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(95462, 0, 0, 0, 0, 'Stormbound Conduit - Aftershock tick');
 
 -- Scarlet Benediction's redesign: Verdant Embrace, Reversion, Dream Breath and Spiritbloom (the abilities it teaches in
 -- Binding Heal's or Divine Favor's, Renew's, Prayer of Healing's and Greater Heal's or Holy Light's places) and

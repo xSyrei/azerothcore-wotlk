@@ -155,55 +155,63 @@ EmberforgeRunesCatalog = {
       builtFrom = "Lightning Bolt, Chain Lightning",
       spentWith = "Earth Shock",
       resource = "Lightning Shield charges, up to 9",
-      core = "Charging: Lightning Bolt adds a charge to your Lightning Shield, 2 when cast instantly (5 stacks of " ..
-          "Maelstrom Weapon); Chain Lightning adds one for each enemy it hits. The shield holds up to 9. " ..
-          "Fulmination: Earth Shock releases every charge above 3, each 25% of your power (the higher of your spell " ..
-          "power and attack power) as Nature damage. Conduit: Lightning Bolt arcs 30% of its damage to another " ..
-          "enemy within 10 yards. Full Charge: at 9 charges your next Earth Shock is free.",
+      core = "Charging: Lightning Bolt adds a charge to your Lightning Shield, 2 when cast instantly; Chain " ..
+          "Lightning adds 2. The shield holds up to 9. Fulmination: Earth Shock releases every charge above 3 at " ..
+          "its target, each 25% of your power (the higher of your spell power and attack power) as Nature damage, " ..
+          "and the strike is 8% stronger for each charge released (6 charges: 6 x 25% x 1.48 = 222% of your " ..
+          "power). Full Charge: at 9 charges your next Earth Shock is free and its Fulmination deals 50% more. " ..
+          "Conduit: Lightning Bolt arcs 20% of its damage to another enemy within 10 yards. Lightning Shield: the " ..
+          "charges live on it (3 of its own); no shield, no charging. Maelstrom Weapon: a Lightning Bolt cast " ..
+          "instantly by it adds 2 charges.",
       loop = "Bolt (or Maelstrom Weapon instant bolts) to fill the shield, Earth Shock to release it.",
       mods = {
         { name = "Ball Lightning",
-          text = "Lightning Bolt becomes Ball Lightning: a slow orb that zaps the nearest enemy within 8 yards " ..
-              "every 0.5 sec on its way, then bursts on every enemy within 8 yards of its target. It adds 2 " ..
-              "charges." },
+          text = "Lightning Bolt becomes Ball Lightning: a slow orb that zaps the nearest enemy within 8 yards for " ..
+              "10% of your power every 0.5 sec on its way, then bursts for 38% of your power on its target and " ..
+              "half that on every other enemy within 8 yards. It adds 2 charges." },
         { name = "Overload",
           text = "Lightning Bolt has a 25% chance to strike its target again for half its damage, adding a charge." },
         { name = "Forked Conduit",
-          text = "Lightning Bolt's arc strikes 2 enemies for 40% of its damage each." },
+          text = "Lightning Bolt deals 20% more, and its arc strikes 2 enemies for 40% each." },
         { name = "Supercharge",
-          text = "Chain Lightning adds 2 charges for each enemy it hits." },
+          text = "Chain Lightning adds 1 more charge for each enemy it hits." },
         { name = "Maelstrom Conduit",
-          text = "Each stack of Maelstrom Weapon a Lightning Bolt spends adds a charge." },
+          text = "Lightning Bolt adds 2 charges (4 cast instantly); each stack of Maelstrom Weapon it spends adds " ..
+              "one more." },
         { name = "Static Field",
           text = "At 6 charges or more, your Lightning Shield zaps an enemy within 10 yards every 2 sec in combat " ..
               "for 30% of your power, spending nothing." },
         { name = "Reflux",
-          text = "Struck while your shield is full, you release a Fulmination at every enemy within 8 yards." },
-        { name = "Shared Current",
-          text = "The Stormreaver's Static Strikes spend none of your charges." },
+          text = "A charge gained while your shield is full is released at once at your target, for 40% of your " ..
+              "power." },
+        { name = "Lightning Rod",
+          text = "Earth Shock (or Storm Lance) leaves a Lightning Rod on its target for 6 sec: your Lightning " ..
+              "Bolts at it add 1 more charge." },
         { name = "Galvanize",
-          text = "Each charge above 3 gives you 2% more Nature damage." },
-        { name = "Charged Blades",
-          text = "Your melee swings have a 10% chance to add a charge." },
+          text = "Each charge above 3 gives you 3% more Nature damage." },
+        { name = "Storm Battery",
+          text = "In combat, your shield gains a charge every 3 sec." },
         { name = "Storm Lance",
-          text = "Earth Shock becomes Storm Lance: a lance 30 yards through up to 5 enemies in its line for 30% of " ..
-              "your power, 10% more for each charge you hold. It releases your charges above 3." },
+          text = "Earth Shock becomes Storm Lance: a lance 30 yards long that strikes its target for 20% of your " ..
+              "power plus 10% for each charge you hold, and up to 4 others in its line for a quarter of that. It " ..
+              "spends no charges." },
         { name = "Chain Fulmination",
-          text = "Fulmination arcs to 2 more enemies within 10 yards for half its damage." },
-        { name = "Thunderstorm Release",
-          text = "Fulmination knocks back every enemy within 10 yards of you and slows them by 40% for 4 sec." },
+          text = "Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards for 30% of it." },
+        { name = "Aftershock",
+          text = "Fulmination leaves 40% of its damage again as Nature damage over 6 sec on its target." },
         { name = "Overflow",
-          text = "Your Lightning Shield holds up to 12 charges." },
+          text = "Your Lightning Shield holds up to 12 charges, and Full Charge's Fulmination deals 75% more " ..
+              "instead of 50%." },
         { name = "Static Surge",
-          text = "Releasing 5 charges or more makes your next Lightning Bolt instant." },
+          text = "Releasing 5 charges or more makes your next Lightning Bolt instant (2 charges)." },
       },
       builds = {
         { name = "The Storm Caller", mods = { "Ball Lightning", "Static Field", "Storm Lance" },
           text = "Lightning everywhere at once." },
         { name = "The Battery", mods = { "Overload", "Galvanize", "Static Surge" },
           text = "Charge, release, charge again." },
-        { name = "The Stormblade", mods = { "Maelstrom Conduit", "Charged Blades", "Chain Fulmination" },
-          text = "A hybrid, charged by the blade." },
+        { name = "The Stormblade", mods = { "Maelstrom Conduit", "Storm Battery", "Chain Fulmination" },
+          text = "A hybrid, charged by the storm." },
       },
     },
     { id = 24,

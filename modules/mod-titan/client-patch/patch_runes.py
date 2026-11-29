@@ -422,8 +422,8 @@ EFFECTS = {
 # The Rune of the Stormbound Conduit (90750 on; runes.cpp's Stormbound Conduit section).
 STORM_RUNE = buff(90750, 'Rune of the Stormbound Conduit', STORM_ICON,
                   'Lightning Bolt and Chain Lightning charge your Lightning Shield, up to 9 charges; Earth Shock '
-                  'releases every charge above 3 as Fulmination. Lightning Bolt arcs 30% of its damage to another '
-                  'enemy.',
+                  'releases every charge above 3 as Fulmination, 8% stronger for each charge released. Lightning '
+                  'Bolt arcs 20% of its damage to another enemy.',
                   DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})
 # Its procs: Lightning Bolt and Chain Lightning land as harmful spells; the script picks them out.
 STORM_RUNE['set'] = {**STORM_RUNE['set'], 'ProcFlags': PROC_DONE_MAGIC_SPELL_NEGATIVE, 'ProcChance': 101}
@@ -2058,8 +2058,8 @@ EXTENDED_MODIFIERS = [
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
                             'Revenge of the Storm', 'Tidal Shield')]),
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
-                         ('Static Field', 'Reflux', 'Shared Current', 'Galvanize', 'Charged Blades'),
-                         ('Storm Lance', 'Chain Fulmination', 'Thunderstorm Release', 'Overflow', 'Static Surge')]),
+                         ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
+                         ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
     (93250, SUN_ICON, [('Twin Suns', 'Orbiting Sun', 'Solar Anchor', 'Lunar Shard', 'Storm Shard'),
                        ('Splinterstorm', 'Solar Lance', 'Scalding Ground', 'Frozen Flash', 'Flame Burst'),
                        ('Implosion', 'Chain Reaction', 'Second Sunrise', 'Shattering Lance', 'Icy Shelter')]),
@@ -2269,14 +2269,20 @@ SPELLS += [
     strike(93242, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
     strike(93243, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST, modifiers=True),
     strike(93245, 'Storm Lance', 'Ability_ThunderBolt', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
-    family_mod(93246, 'Full Charge', 'Spell_Nature_LightningShield', 'Your next Earth Shock is free.',
+    family_mod(93246, 'Full Charge', 'Spell_Nature_LightningShield',
+               'Your next Earth Shock is free, and its Fulmination deals 50% more.',
                DURATION_30S, SHAMAN_FAMILY, (0x100000, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
     family_mod(93247, 'Static Surge', 'Spell_Shaman_StaticShock', 'Your next Lightning Bolt is instant.',
                DURATION_10S, SHAMAN_FAMILY, (0x1, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
-    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 2% a stack.',
-         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, NATURE)}, stacks=12),
-    harmful(93249, 'Thunderstorm Release', 'Spell_Shaman_ThunderStorm', 'Movement speed reduced by 40%.',
-            DURATION_4S, aura(AURA_MOD_DECREASE_SPEED, -40, 0), NATURE),
+    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 3% a stack.',
+         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, NATURE)}, stacks=12),
+    # 93249: Thunderstorm Release's slow, retired by the rework; its new spells, 95460 on (the block was full):
+    # Lightning Rod's mark, Aftershock's damage over time and its tick.
+    harmful(95460, 'Lightning Rod', 'Spell_Nature_Lightning',
+            'Lightning Bolts at this target add 1 more charge to their caster\'s Lightning Shield.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0), NATURE),
+    dot(95461, 'Aftershock', 'Spell_Nature_EarthShock', NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(95462, 'Aftershock', 'Spell_Nature_EarthShock', NATURE, modifiers=True),
     # The Shattered Sun.
     harmful(93265, 'Broken Core', 'Ability_Mage_FrostFireBolt', 'Your next Fireball here collapses it.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FROSTFIRE),
@@ -2379,8 +2385,9 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
          'its target, it bursts on every enemy within 8 yards. Adds 2 charges to your Lightning Shield.', (0x1, 0, 0),
          {'CastingTimeIndex': 19, 'Speed': 0.0, 'ManaCost': 0, 'ManaCostPercentage': 10}, TARGET_UNIT_TARGET_ENEMY),
         (93244, EARTH_SHOCK_SPELL, 'Storm Lance', 'Ability_ThunderBolt',
-         'Hurl a lance of lightning 30 yards through up to 5 enemies in its line, 10% stronger for each Lightning '
-         'Shield charge you hold, releasing every charge above 3.', (0x100000, 0, 0),
+         'Hurl a lance of lightning 30 yards long: 20% of your power plus 10% for each Lightning Shield charge you '
+         'hold to its target, and a quarter of that to up to 4 others in its line. It spends no charges.',
+         (0x100000, 0, 0),
          {'ManaCost': 0, 'ManaCostPercentage': 18}, TARGET_UNIT_TARGET_ENEMY)):
     SPELLS.append({'id': _id, 'copy': _copy, 'name': _name, 'icon': _icon, 'description': _text, 'tooltip': '',
                    'set': {'SpellFamilyName': SHAMAN_FAMILY, 'SpellFamilyFlags0': _flags[0],
@@ -2869,7 +2876,7 @@ for _spell in SPELLS:
                         93292):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91885, 91886, 91912, 91914, 91919):
+    if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
     if _spell['id'] in (91615, 91619, 91636, 91637, 91638, 91639, 91660, 91661, 91662, 91688, 91689, 91736, 91737,

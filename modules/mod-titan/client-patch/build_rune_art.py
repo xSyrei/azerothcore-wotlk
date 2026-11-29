@@ -318,28 +318,33 @@ BUILT = {
     },
     23: {
         'core': '**Lightning Bolt** and **Chain Lightning** charge your **Lightning Shield** (up to 9); **Earth '
-                'Shock** releases every charge above 3 as **Fulmination**. Lightning Bolt arcs to a second enemy.',
+                'Shock** releases every charge above 3 as **Fulmination**, stronger for each one. Lightning Bolt arcs '
+                'to a second enemy.',
         'slots': ['Bolt', 'Shield', 'Release'],
         'asks': ['How the bolt charges', 'What the shield holds', 'How it is released'],
         'texts': [
-            'Lightning Bolt becomes Ball Lightning: a slow orb that zaps the nearest enemy within 8 yards every 0.5 '
-            'sec on its way, then bursts on every enemy within 8 yards of its target. It adds 2 charges.',
+            'Lightning Bolt becomes Ball Lightning: a slow orb that zaps the nearest enemy within 8 yards for 10% of '
+            'your power every 0.5 sec on its way, then bursts for 38% of your power on its target and half that on '
+            'every other enemy within 8 yards. It adds 2 charges.',
             'Lightning Bolt has a 25% chance to strike its target again for half its damage, adding a charge.',
-            "Lightning Bolt's arc strikes 2 enemies for 40% of its damage each.",
-            'Chain Lightning adds 2 charges for each enemy it hits.',
-            'Each stack of Maelstrom Weapon a Lightning Bolt spends adds a charge.',
+            'Lightning Bolt deals 20% more, and its arc strikes 2 enemies for 40% each.',
+            'Chain Lightning adds 1 more charge for each enemy it hits.',
+            'Lightning Bolt adds 2 charges (4 cast instantly); each stack of Maelstrom Weapon it spends adds one more.',
             'At 6 charges or more, your Lightning Shield zaps an enemy within 10 yards every 2 sec in combat for 30% '
             'of your power, spending nothing.',
-            'Struck while your shield is full, you release a Fulmination at every enemy within 8 yards.',
-            "The Stormreaver's Static Strikes spend none of your charges.",
-            'Each charge above 3 gives you 2% more Nature damage.',
-            'Your melee swings have a 10% chance to add a charge.',
-            'Earth Shock becomes Storm Lance: a lance 30 yards through up to 5 enemies in its line for 30% of your '
-            'power, 10% more for each charge you hold. It releases your charges above 3.',
-            'Fulmination arcs to 2 more enemies within 10 yards for half its damage.',
-            'Fulmination knocks back every enemy within 10 yards of you and slows them by 40% for 4 sec.',
-            'Your Lightning Shield holds up to 12 charges.',
-            'Releasing 5 charges or more makes your next Lightning Bolt instant.',
+            'A charge gained while your shield is full is released at once at your target, for 40% of your power.',
+            'Earth Shock (or Storm Lance) leaves a Lightning Rod on its target for 6 sec: your Lightning Bolts at it '
+            'add 1 more charge.',
+            'Each charge above 3 gives you 3% more Nature damage.',
+            'In combat, your shield gains a charge every 3 sec.',
+            'Earth Shock becomes Storm Lance: a lance 30 yards long that strikes its target for 20% of your power plus '
+            '10% for each charge you hold, and up to 4 others in its line for a quarter of that. It spends no '
+            'charges.',
+            'Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards for 30% of it.',
+            'Fulmination leaves 40% of its damage again as Nature damage over 6 sec on its target.',
+            "Your Lightning Shield holds up to 12 charges, and Full Charge's Fulmination deals 75% more instead of "
+            '50%.',
+            'Releasing 5 charges or more makes your next Lightning Bolt instant (2 charges).',
         ],
         'abilities': [
             'Replaces',
@@ -349,12 +354,12 @@ BUILT = {
             'Maelstrom',
             '6 charges',
             'Full',
-            'Stormreaver',
+            'Rod',
             'Nature',
-            'Melee',
+            'Battery',
             'Replaces',
             '2 more',
-            'Knockback',
+            'Aftershock',
             '12 charges',
             'Instant',
         ],
@@ -366,12 +371,12 @@ BUILT = {
             'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
             'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 4v4l3-2',
+            'M12 2v14M9 5h6M12 16l-4 6M12 16l4 6',
             'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M11 11h.01',
-            'M4 12h14M14 7l5 5-5 5',
+            'M7 4h10v17H7ZM10 2h4M10 11l3-3v3l-3 3',
             'M4 12h14M14 7l5 5-5 5',
             'M12 3v8M12 11 5 21M12 11l7 10',
-            'M5 5l3 3M16 16l3 3M12 2v4M12 18v4',
+            'M3 18c3-4 5-4 9 0s6 4 9 0M7 12l2-4 2 4 2-4 2 4',
             'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
         ],
