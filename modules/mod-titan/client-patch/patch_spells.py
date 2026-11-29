@@ -1576,6 +1576,28 @@ def lava_lash_any_weapon(spells):
     spells.rows[LAVA_LASH] = tuple(row)
 
 
+# Ranged weapon ranges (SpellRange.dbc, flagged ranged: the client refuses a shot inside melee range, "Target too
+# close") -> the same reach unflagged; Auto Shot, Shoot, Throw and the wand's Shoot.
+POINT_BLANK_RANGES = {114: 35, 74: 4, 155: 36}
+RANGED_WEAPON_SPELLS = {75, 3018, 2764, 5019}
+
+
+def point_blank(spells):
+    """No dead zone: a Hero's shots (the Hunter's, Auto Shot, Shoot, Throw) can be fired at a target in melee range.
+    The server does the same (hero_resources.cpp, PointBlank)."""
+    changed = 0
+    for key, row in spells.rows.items():
+        if row[FIELDS['RangeIndex']] not in POINT_BLANK_RANGES or (
+                row[FIELDS['SpellFamilyName']] in NON_CLASS_FAMILIES and key not in OWN_SPELLS
+                and key not in RANGED_WEAPON_SPELLS):
+            continue
+        row = list(row)
+        row[FIELDS['RangeIndex']] = POINT_BLANK_RANGES[row[FIELDS['RangeIndex']]]
+        spells.rows[key] = tuple(row)
+        changed += 1
+    return changed
+
+
 def hero_tuning(spells):
     """Thunder Clap (every rank) costs 10 Rage, not 20; Sinister Strike 30 Energy, not 45; the Hearthstone cools down
     in 5 minutes, not 30. The server does the same (hero_resources.cpp, titan_runic_power_to_rage)."""
@@ -1793,6 +1815,7 @@ def main():
     forms = physical_forms(spells)
     rune_usability(spells)
     hero_tuning(spells)
+    point_blank(spells)
     lava_lash_any_weapon(spells)
     buffs = buff_durations(spells, source)
     overpower_reactive(spells)

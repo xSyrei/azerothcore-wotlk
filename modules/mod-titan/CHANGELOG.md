@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **No more dead zone for shots:** Auto Shot, the Hunter's shots and stings, Shoot and Throw can now be fired at an
+  enemy in melee range (they needed you at least 5 yards away). Client patch: update it.
 - **Fixed: the stable master did not work** with your pet out: the stable window took a Hero's tamed beast for a
   demon and showed no pets and no slot to buy. It now works as a hunter's (client patch: update it).
 - **New ability: Poisons** (Rogue, level 20), rolled or slotted as a card once you know any Rogue ability: buy the

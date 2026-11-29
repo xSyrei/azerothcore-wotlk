@@ -252,6 +252,13 @@ static uint32 ManaShare(uint32 cost)
 // Fortitude, the Blessings, Gift of the Wild...). Not Feign Death, Lesser Invisibility nor the QA spell. The client
 // patch does the same (patch_spells.py, buff_durations).
 constexpr uint32 BUFF_DURATION_INDEX = 30;          // SpellDuration.dbc: 30 min
+// Ranged weapon ranges (SpellRange.dbc, flagged ranged: no shot inside melee range) -> the same reach unflagged.
+constexpr std::array<std::pair<uint32, uint32>, 3> POINT_BLANK_RANGES = { {
+    { 114, 35 },                                    // Hunter Range, 35 yd (Auto Shot, the shots and stings)
+    { 74, 4 },                                      // Ranged Weapon, 30 yd (Shoot, Throw)
+    { 155, 36 },                                    // Hunter Range (Long), 45 yd
+} };
+constexpr std::array<uint32, 4> RANGED_WEAPON_SPELLS = { 75, 3018, 2764, 5019 };   // Auto Shot, Shoot, Throw, Shoot
 constexpr int32 BUFF_SHORTEST_MS = 2 * MINUTE * IN_MILLISECONDS, BUFF_LONGEST_MS = HOUR * IN_MILLISECONDS;
 constexpr uint32 BUFF_MOST_COOLDOWN_MS = 30 * IN_MILLISECONDS;
 constexpr std::array<uint32, 3> NOT_BUFFS = { 5384, 7870, 45659 };
@@ -394,6 +401,26 @@ public:
         spellInfo->AttributesEx2 |= SPELL_ATTR2_ALLOW_WHILE_NOT_SHAPESHIFTED;
     }
 
+    // No dead zone: a Hero's shots (the Hunter's, Auto Shot, Shoot, Throw) can be fired at a target in melee range,
+    // the ranged weapon's minimum range (a ranged-flagged range adds the melee reach to it, Spell::CheckRange) gone.
+    // The client patch does the same (patch_spells.py, point_blank).
+    static void PointBlank(SpellInfo* spellInfo)
+    {
+        constexpr uint32 OWN_FIRST = 90000, OWN_END = 94000;
+        bool own = spellInfo->Id >= OWN_FIRST && spellInfo->Id < OWN_END;
+        bool weapon = std::find(RANGED_WEAPON_SPELLS.begin(), RANGED_WEAPON_SPELLS.end(), spellInfo->Id)
+            != RANGED_WEAPON_SPELLS.end();
+        if (!spellInfo->RangeEntry || (!IsClassFamily(spellInfo->SpellFamilyName) && !own && !weapon))
+            return;
+        for (auto const& [ranged, unflagged] : POINT_BLANK_RANGES)
+            if (spellInfo->RangeEntry->ID == ranged)
+            {
+                if (SpellRangeEntry const* range = sSpellRangeStore.LookupEntry(unflagged))
+                    spellInfo->RangeEntry = range;
+                return;
+            }
+    }
+
     void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
     {
         if (IsClassFamily(spellInfo->SpellFamilyName))
@@ -443,6 +470,7 @@ public:
         }
 
         PhysicalForms(spellInfo);
+        PointBlank(spellInfo);
 
         if (IsClassBuff(spellInfo))
             if (SpellDurationEntry const* thirtyMinutes = sSpellDurationStore.LookupEntry(BUFF_DURATION_INDEX))
