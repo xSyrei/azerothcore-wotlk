@@ -10,7 +10,7 @@ starting with '_' is not a rune: run.py skips it).
 - The runes' strikes (client-patch/patch_runes.py:634 strike()): SPELL_ATTR3_ALWAYS_HIT and IGNORE_CASTER_MODIFIERS
   (no spell power added: Unit.cpp:10118), they can crit unless patch_runes.py:2869-2876 gives them
   SPELL_ATTR2_CANT_CRIT; their crit chance is their caster's (Spell.cpp:8781-8794): the Hero's, or the original
-  caster's when one is passed (the Orb), else a creature's base 5% (Unit.cpp:418, :8923: a Hollow Echo).
+  caster's when one is passed (the Orb, a Hollow Echo: the Hero's).
 - RuneDot: the runes' damage over time (runes.cpp:7286 AddDot, :12450 spell_titan_rune_dot): a tick a second on its
   own timer; a new application keeps what is left of the old one, up to twice a fresh one, over the new duration.
 """
@@ -18,9 +18,6 @@ starting with '_' is not a rune: run.py skips it).
 import math
 
 from engine import Sim
-
-CREATURE_CRIT = 0.05         # Unit.cpp:418 m_baseSpellCritChance (a summon casting on its own)
-
 
 def core(sim, source, amount, school='arcane', targets=1, kind='spell'):
     """A core spell's hit (not one of the runes': the engine's 1.3 on it). Returns the expected damage dealt to each
@@ -39,7 +36,8 @@ def power(sim, base, coef):
 
 
 class RuneDot:
-    """runes.cpp:7286 AddDot over :7275 DotLeft: a rune damage over time on a target (key), ticking each second."""
+    """runes.cpp:7286 AddDot over :7275 DotLeft: a rune damage over time on a target (key), ticking each second
+    (add's most: AddDot's other cap, else twice the fresh one)."""
 
     def __init__(self, sim, source, school, crit=None, can_crit=True):
         self.sim, self.source, self.school, self.crit, self.can_crit = sim, source, school, crit, can_crit
@@ -51,8 +49,8 @@ class RuneDot:
             return 0.0
         return s[0] * math.floor((s[1] - self.sim.t) + 1e-6)
 
-    def add(self, key, fresh, seconds, targets=1):
-        total = min(self.left(key) + fresh, 2.0 * fresh)
+    def add(self, key, fresh, seconds, targets=1, most=None):
+        total = min(self.left(key) + fresh, 2.0 * fresh if most is None else most)
         tick = total / max(1, int(seconds))
         s = self.state.get(key)
         running = s is not None and s[3] and s[1] > self.sim.t + 1e-9

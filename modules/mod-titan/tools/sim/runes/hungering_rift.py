@@ -8,18 +8,20 @@ spell power is too low for a spell damage rune.
 The Hero plays an Affliction kit at 60: Corruption, Curse of Agony, Unstable Affliction (rank 2) and Immolate kept
 up, Haunt (rank 1: the ranged capstone at 60, wildcard.cpp:252) on cooldown, Death Coil on cooldown, Shadow Bolt the
 filler (the baseline: the same, no rune). With the rune, Shadow Bolt on the Corruption target opens the Rift (6 sec,
-a lash every 2 sec); Death Coil is held to renew it as it ends. Painful Anchoring adds Shadow Word: Pain (a level-1
-ability) to the kit. In the pack, the damage over time effects go on all 5, on Corruption and Curse of Agony only, or
-on the main target only: each combination is run with every candidate rotation and the best kept.
+a lash every 2 sec) and, on its host, renews it (RiftHit) with the next lash's split pending; Death Coil is held to
+renew it as it ends (Necrotic Appetite: 2 sec more on top of the renewal, once a Rift). Painful Anchoring adds
+Shadow Word: Pain (a level-1 ability) to the kit. In the pack, the damage over time effects go on all 5, on
+Corruption and Curse of Agony only, or on the main target only: each combination is run with every candidate
+rotation and the best kept.
 
 Approximations:
 - Rune power: Rift Lash (93317), Lingering Torment's tick (93319), Last Gasp (93320), Hellmaw (93321) and Doom Echo
   (93322) are on rune_power.h's damage list: doubled; they can crit (not in patch_runes.py's cannot-crit lists) and
   always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34): engine.hit
   applies both. RunePower: spell power (2681, above Shadow Bolt's average).
-- A Rift lashes 3 times: RiftHit opens it inside the Hero's Unit::Update, and RiftTick (OnPlayerUpdate, later in the
-  same update) already adds that update's diff to its timer, so the lashes come one update early (2, 4 and 6 sec less
-  one update, the 3rd just before the 6 sec end). Modelled 0.01 sec early.
+- The lashes are timed from the opening (RiftTick: LashAt, game time), 2, 4 and 6 sec after it, the one on the
+  Rift's last moment still landing: a 6 sec Rift lashes 3 times whatever the update order; a renewal keeps their
+  rhythm. Every third lash (Last Gasp, Doom Echo) counts them.
 - Haunt's 20% more damage over time: the Hero's warlock damage over time effects on its target only.
 - Distance 25 yards: Shadow Bolt and Haunt 1.25 sec in flight, Death Coil 1.04.
 - Pack: all 5 within 8 yards of the host (Many Tongues, the pending lash, Painful Anchoring, Last Gasp); Black Breath's
@@ -55,7 +57,6 @@ HAUNTED_MAW_SEC, HAUNTED_MAW_MOST, APPETITE_SEC, APPETITE_MOST = 1.0, 4.0, 1.0, 
 TORMENT_SEC, NECROTIC_SEC = 6.0, 2.0                    # runes.cpp:1159
 AT_YOUR_BACK_EVERY = 4.0                                # runes.cpp:1160
 BLACK_BREATH_IN_CONE = 2                                # assumed (docstring)
-EARLY = 0.01                                            # a lash one update early (docstring)
 HAUNT_DOTS = 1.2                                        # Haunt (48181) effect 2: +20% (Spell.dbc)
 
 DISTANCE = 25.0
@@ -243,7 +244,7 @@ def play(sim, picks, policy):
                 strike('Doom Echo', sp * DOOM_ECHO_POWER)
 
     def rift_tick(s, gen):
-        if gen != rift['gen'] or s.t >= rift['until'] - 1e-9:
+        if gen != rift['gen'] or s.t > rift['until'] + 1e-9:
             return
         lash(rift['host'], 1.0)
         s.at(LASH_SEC, rift_tick, gen)
@@ -254,7 +255,7 @@ def play(sim, picks, policy):
             return
         rift.update(gen=rift['gen'] + 1, until=sim.t + RIFT_SEC, host=host, lashes=0, pending=False, inrow=0,
                     extended=False, back_at=-99.0)
-        sim.at(LASH_SEC - EARLY, rift_tick, rift['gen'])
+        sim.at(LASH_SEC, rift_tick, rift['gen'])
 
     def follow(e):
         """At Your Back (RiftTick): the Rift onto the Hero's selected Corruption target; a new one, a half lash."""
@@ -271,19 +272,20 @@ def play(sim, picks, policy):
             return
         if rift_on(e):
             rift['pending'] = True
-        elif dot_active('Corruption', e):
+        if dot_active('Corruption', e):
             open_rift(e)
 
     def death_coil_lands(s, e):
         core('Death Coil', D.effect(DEATH_COIL, 0) + coef(DEATH_COIL) * sp)
         if not rune:
             return
-        if rift_on(e) and has('Necrotic Appetite') and not rift['extended']:
+        if not dot_active('Corruption', e):
+            return
+        on_host = rift_on(e)
+        open_rift(e)
+        if on_host and has('Necrotic Appetite') and not rift['extended']:
             rift['extended'] = True
             rift['until'] += NECROTIC_SEC
-            return
-        if dot_active('Corruption', e):
-            open_rift(e)
 
     # ---- the rotation ----------------------------------------------------------------------------------------------
     spread = policy.get('spread', 'main')

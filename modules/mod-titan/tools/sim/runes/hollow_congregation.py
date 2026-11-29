@@ -15,9 +15,10 @@ tick, 0.4 sec apart; a barrage ending on the Hero's SW:P target leaves a patch (
 3 enemies, 3 sec, renewed).
 
 Approximations and findings:
-- The echoes are creatures casting on their own (no original caster): their channel ticks and bolts crit at a
-  creature's base 5% (Unit.cpp:418, :8923; Spell.cpp:8781-8794), not the Hero's 23%. Rune power doubles them
-  (90834, 90923-90925, 91786-91788 are in rune_power.h's list); 1.3 on the Hero's own spells (rune_power.cpp:34).
+- The echoes cast with the Hero as original caster (EchoStrike; spell_titan_rune_dot's tick for a summon's dot):
+  their channel ticks, bolts, screams and Last Word crit at the Hero's spell crit (Spell.cpp:8781-8794). Rune power
+  doubles them (90834, 90923-90925, 91786-91788 are in rune_power.h's list); 1.3 on the Hero's own spells
+  (rune_power.cpp:34).
 - The echo's channel: tried every 0.5 sec from 0.2 sec after it appears (:12536-12540), a 3 sec channel of 3 ticks
   (Hollow Flay 90922: 1 sec amplitude), the next one at the next try after it ends (3 ticks every 3.5 sec); quiet
   1.5 sec after a command (:5036; its channel interrupted, :5029); its tick fixed as each channel starts (DotsOn).
@@ -27,9 +28,8 @@ Approximations and findings:
 - Pack: 5 enemies clumped; Accusation's scream (a 2 yard half-width line from the echo through its victim and 3
   yards on) hits 2 of them; the patch 3. The Hero flays and blasts one target; their dots are on it alone, so the
   Corruption split (another Corruption target) and Dissonance (other SW:P targets) find nobody.
-- Possession (CallEcho :4864-4872): a new echo on the same enemy replaces the one already there, and every echo
-  takes the Hero's target (Target() :12583), so on one target there is only ever 1 echo (a bug in effect: the option
-  costs two thirds of the rune).
+- Possession (CallEcho, Target()): each echo keeps to the enemy it was called for (not the Hero's target) and
+  follows it; a fourth replaces the oldest as without it, so on one target 3 echoes, 20% more each.
 - Last Word fires 9.6 sec after an echo appears (:12542) only if it was not replaced first: with Mind Flay as the
   filler a fourth echo replaces the oldest at about 3 Mind Flays (~8-10 sec), so it often never fires.
 - Not modelled (no such spell in the kit, or nothing for damage): Moonlit Congregation (Moonfire), Devouring Command
@@ -38,7 +38,7 @@ Approximations and findings:
 """
 
 import data as D
-from runes._batch_d_caster import CREATURE_CRIT, core, power, rune
+from runes._batch_d_caster import core, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 30, 'Hollow Congregation', 'damage', 'healer'
 SLOTS = [
@@ -117,17 +117,14 @@ def simulate(sim, picks):
         chan, amount = e['chan'], echo_tick_amount()
         for i in (1, 2, 3):
             sim.at(float(i), lambda s, c=chan: alive(e) and e['chan'] == c
-                   and rune(s, 'Hollow Flay', amount, 'shadow', crit=CREATURE_CRIT))
+                   and rune(s, 'Hollow Flay', amount, 'shadow'))
 
     def last_word(sim, e):
         if alive(e) and pick(2, 'Last Word'):
-            rune(sim, 'Last Word', hollow_tick * HOLLOW_SHARE * LAST_WORD_TICKS, 'shadow', crit=CREATURE_CRIT)
+            rune(sim, 'Last Word', hollow_tick * HOLLOW_SHARE * LAST_WORD_TICKS, 'shadow')
 
     def call_echo():
         echoes = live()
-        if pick(0, 'Possession') and echoes:                   # :4864-4872: the one on this enemy goes
-            echoes[0]['alive'] = False
-            echoes = live()
         if len(echoes) >= MAX_HOLLOW_ECHOES:
             echoes[0]['alive'] = False
         st['serial'] += 1
@@ -161,7 +158,7 @@ def simulate(sim, picks):
                 def scream(s, e=e):
                     if alive(e):
                         rune(s, 'Accusation', hollow_tick * BARRAGE_SHARE * SCREAM_SHARE, 'shadow',
-                             targets=PACK_SCREAM if pack else 1, crit=CREATURE_CRIT)
+                             targets=PACK_SCREAM if pack else 1)
                         barrage_done(s)
                 sim.at(offset, scream)
                 continue
@@ -171,7 +168,7 @@ def simulate(sim, picks):
                         return
                     amount = bolt * (PROCESSION if b == 0 and pick(2, 'Procession') else 1.0)
                     amount *= PLAGUE_SERMON if pick(0, 'Plague Sermon') and corrupted else 1.0
-                    rune(s, 'Hollow Barrage', amount, 'shadow', crit=CREATURE_CRIT)
+                    rune(s, 'Hollow Barrage', amount, 'shadow')
                     if b + 1 == BARRAGE_BOLTS:
                         barrage_done(s)
                 sim.at(b * BARRAGE_SPACING_S + offset, fire)
