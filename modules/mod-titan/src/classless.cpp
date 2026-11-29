@@ -188,10 +188,16 @@ namespace
             std::string entry = Acore::StringFormat("{}.{}.{}.{}", ability.ClassId, ability.SkillLine,
                 ability.Ranks.front().Level, ability.Ranks.front().SpellId);
             // Its requirements: groups (+) of givers (/). The combo point group leads with a 0 (the window names it
-            // "an ability that awards combo points" instead of listing every builder).
+            // "an ability that awards combo points" instead of listing every builder); a class's group (Poisons: any
+            // Rogue ability) is c<class> alone, the window knowing every ability's class.
             for (std::size_t group = 0; group < ability.Requires.size(); ++group)
             {
                 entry += group ? '+' : '.';
+                if (int(group) == ability.ClassGroup)
+                {
+                    entry += "c" + std::to_string(ability.ClassId);
+                    continue;
+                }
                 if (int(group) == ability.ComboGroup)
                     entry += "0/";
                 for (std::size_t i = 0; i < ability.Requires[group].size(); ++i)

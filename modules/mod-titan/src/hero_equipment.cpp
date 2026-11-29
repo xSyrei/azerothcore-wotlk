@@ -39,6 +39,18 @@
 namespace
 {
     constexpr uint32 SPELL_DUAL_WIELD = 674;
+    // Wildcard's Poisons (wildcard.cpp, client-patch/patch_player.py): a Hero coats weapons with the rogues' poisons.
+    constexpr uint32 SPELL_POISONS = 90610;
+    constexpr int32 CLASSMASK_ROGUE_AND_HERO = (1 << (CLASS_ROGUE - 1)) | (1 << (CLASS_PALADIN - 1));
+
+    // The rogues' poisons (Instant, Deadly, Wound, Crippling, Mind-numbing, Anesthetic): consumables ("other") only a
+    // Rogue could use by their item. hero_class.sql lets the Hero (the Paladin) use them too, so the client's own
+    // check and the core's class check pass; the Hero needs Poisons for them (OnPlayerCanUseItem).
+    bool IsRoguePoison(ItemTemplate const* proto)
+    {
+        return proto->Class == ITEM_CLASS_CONSUMABLE && proto->SubClass == ITEM_SUBCLASS_CONSUMABLE_OTHER
+            && proto->AllowableClass == CLASSMASK_ROGUE_AND_HERO;
+    }
 
     struct Proficiency
     {
@@ -350,8 +362,18 @@ public:
         PLAYERHOOK_ON_EQUIP,
         PLAYERHOOK_ON_APPLY_AMMO_BONUSES,
         PLAYERHOOK_ON_UPDATE,
-        PLAYERHOOK_ON_LOGOUT
+        PLAYERHOOK_ON_LOGOUT,
+        PLAYERHOOK_CAN_USE_ITEM
     }) { }
+
+    // A poison without Poisons: "You do not have the required proficiency for that item".
+    bool OnPlayerCanUseItem(Player* player, ItemTemplate const* proto, InventoryResult& result) override
+    {
+        if (!IsHero(player) || !IsRoguePoison(proto) || player->HasSpell(SPELL_POISONS))
+            return true;
+        result = EQUIP_ERR_NO_REQUIRED_PROFICIENCY;
+        return false;
+    }
 
     // The ammo topped up as it is shot.
     void OnPlayerUpdate(Player* player, uint32 diff) override

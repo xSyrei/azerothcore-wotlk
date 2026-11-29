@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **Fixed: the stable master did not work** with your pet out: the stable window took a Hero's tamed beast for a
+  demon and showed no pets and no slot to buy. It now works as a hunter's (client patch: update it).
+- **New ability: Poisons** (Rogue, level 20), rolled or slotted as a card once you know any Rogue ability: buy the
+  rogues' poisons (Instant, Deadly, Wound, Crippling, Mind-numbing) from poison vendors and coat your weapons with
+  them. Envenom now comes once you have Poisons.
 - **Fixed: Judgements came without a Seal.** Judgement of Light, Wisdom and Justice are now only rolled or given by
   a card once you know a Seal (any of them).
 - **Fixed: Focused Rage cut only the Warrior's abilities.** It now also makes Bear Form's (Maul, Swipe, Mangle,

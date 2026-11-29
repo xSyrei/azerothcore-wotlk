@@ -331,6 +331,12 @@ apart: Pillow's RGBA resize blackened the color wherever the specular alpha was 
 installed beside patch-enUS-4.MPQ. Run it only when `textures/` changes: the main patch's rebuilds leave it
 alone.
 
+## Stable window
+
+`interface/FrameXML/PetStable.lua` (the 3.3.5a original, patched): the client's `HasPetUI` tells a hunter's pet by
+the player's class, and a Hero is a Paladin to it, so the stable took a Hero's tamed beast for a warlock's demon
+and showed no pets, no current pet and no slot to buy. It counts a pet using Focus (a tamed beast) as a hunter's.
+
 ## Spellbook class tabs
 
 A Hero learns every class's abilities but none of their skill lines, so the client files them all under

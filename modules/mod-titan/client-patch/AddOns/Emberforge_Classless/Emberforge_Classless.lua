@@ -10,7 +10,8 @@
 --   to server     LIST, PICK,<spell id>, ROLE,<role> (1 Melee, 2 Ranged, 3 Healer, 4 Tank), CANCEL,<spell id> (leave a
 --                 stance, presence or form)
 --   from server   B / T,<class>,<skill line>,<name> / A,<class>.<skill line>.<level>.<spell id>[.<needs>];...
---                   (needs: groups by '+', each one of its spell ids by '/': a form, stealth or pet first)
+--                   (needs: groups by '+', each one of its spell ids by '/': a form, stealth or pet first; a group
+--                   c<class>: any other ability of that class, Poisons' any Rogue ability)
 --                 U,<class>,<tree order>,<tab id>
 --                 N,<tab>.<talent>.<row>.<col>.<rank1>+<rank2>....<requires talent>.<its rank>;...
 --                 Q,<ability>.<talent>.<capstone roles>;... (talents learned as abilities; capstones: level 60, the
@@ -179,13 +180,28 @@ local function Knows(id)
     return data.known[id] or IsSpellKnown(id)
 end
 
+-- A group of needs met: one of its abilities known, or (a class's group) any other ability of that class.
+local function NeedMet(givers, ability)
+    if givers.class then
+        for id in pairs(data.known) do
+            local other = data.abilities[id]
+            if other and other.class == givers.class and id ~= ability.id then
+                return true
+            end
+        end
+        return false
+    end
+    local met = false
+    for _, giver in ipairs(givers) do
+        met = met or Knows(giver)
+    end
+    return met
+end
+
 -- The first group of an ability's needs with nothing known, or nil when all are met.
 local function MissingNeed(ability)
     for _, givers in ipairs(ability.requires or {}) do
-        local met = false
-        for _, giver in ipairs(givers) do
-            met = met or Knows(giver)
-        end
+        local met = NeedMet(givers, ability)
         if not met then
             return givers
         end
@@ -355,8 +371,12 @@ local function OnServerMessage(message)
                 requires = {}
                 for group in needs:gmatch("[^+]+") do
                     local givers = {}
-                    for giver in group:gmatch("%d+") do
-                        givers[#givers + 1] = tonumber(giver)
+                    if group:sub(1, 1) == "c" then
+                        givers.class = tonumber(group:sub(2))
+                    else
+                        for giver in group:gmatch("%d+") do
+                            givers[#givers + 1] = tonumber(giver)
+                        end
                     end
                     requires[#requires + 1] = givers
                 end
@@ -974,6 +994,10 @@ local function OnCellEnter(self)
         local text = #names > 0 and ("Requires " .. table.concat(names, " or ")) or "Requires a form no ability gives"
         if combo then
             text = "Requires an ability that awards combo points"
+        elseif givers.class then
+            local class = CLASS_NAMES[givers.class] or "class"
+            text = "Requires " .. (class:find("^[AEIOU]") and "an " or "a ") .. class .. " ability"
+            met = NeedMet(givers, self.ability)
         end
         if met then
             GameTooltip:AddLine(text, 0.7, 0.7, 0.7, true)

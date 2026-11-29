@@ -598,6 +598,32 @@ check(needLine and needLine.text == "Requires an ability that awards combo point
 EmberforgeClasslessSearch.text = ""
 EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
 
+-- Poisons needs any other Rogue ability: the server sends the group as c4 (not every Rogue ability), the tooltip
+-- says "Requires a Rogue ability", red until one is known, then grey.
+SPELLS[90610] = "Poisons"
+server("A,4.253.20.90610.c4")
+local function poisonsNeed()
+    EmberforgeClasslessSearch.text = "Poisons"
+    EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
+    local cell = grid.cells[1]
+    cell.scripts.OnEnter(cell)
+    for _, line in ipairs(GameTooltip.lines) do
+        if line.text:find("^Requires") then
+            return line
+        end
+    end
+end
+local poisonsLine = poisonsNeed()
+check(poisonsLine and poisonsLine.text == "Requires a Rogue ability" and poisonsLine.r == 1,
+    "Poisons asks for a Rogue ability, in red while none is known")
+server("K,2098")
+poisonsLine = poisonsNeed()
+check(poisonsLine and poisonsLine.r ~= 1, "a known Rogue ability meets it")
+server("K0")
+server("KE")
+EmberforgeClasslessSearch.text = ""
+EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
+
 -- A talent learned as an ability (the server's Q list: Crusader Strike, Mortal Strike...) is lit on its tree but is
 -- not one of the Hero's talents: the Talents list and the points leave it out.
 local ownedTalents = upvalues(up.RefreshList).OwnedTalents

@@ -62,3 +62,8 @@ DELETE FROM `spell_script_names` WHERE `spell_id` IN (-30143, -29787)
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-30143, 'spell_titan_demonic_aegis'),
 (-29787, 'spell_titan_focused_rage');
+
+-- The rogues' poisons (Instant, Deadly, Wound, Crippling, Mind-numbing, Anesthetic: every rank) are the Hero's too,
+-- with Wildcard's Poisons ability (90610): the Rogue alone could use them (their item's class), on the server and in
+-- the client, which reads it from the item. src/hero_equipment.cpp refuses them to a Hero without Poisons.
+UPDATE `item_template` SET `AllowableClass` = 10 WHERE `class` = 0 AND `subclass` = 8 AND `AllowableClass` = 8;

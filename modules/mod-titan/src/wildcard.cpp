@@ -331,7 +331,8 @@ namespace
     constexpr char const* DISEASES[] = { "Icy Touch", "Plague Strike" };
     constexpr char const* HEALS_OVER_TIME[] = { "Rejuvenation", "Regrowth" };
     constexpr char const* FLAME_SHOCK[] = { "Flame Shock" };
-    constexpr char const* POISONS[] = { "Deadly Poison" };
+    // Envenom spends the Deadly Poison on the target: the Poisons ability gives it (Deadly Poison is an item's spell).
+    constexpr char const* POISONS[] = { "Poisons" };
     constexpr char const* CORRUPTIONS[] = { "Corruption", "Unstable Affliction" };
     constexpr char const* SHADOW_WORD_PAIN[] = { "Shadow Word: Pain" };
     // Fire Nova bursts from the shaman's fire totem: none down, it does nothing.
@@ -351,6 +352,10 @@ namespace
         { "Mind Flay", SHADOW_WORD_PAIN }, { "Fire Nova", FIRE_TOTEMS }, { "Savage Roar", CAT_FORM },
         { "Judgement of Light", SEALS }, { "Judgement of Wisdom", SEALS }, { "Judgement of Justice", SEALS },
     };
+
+    // Abilities that belong with their class's others: rolled once the Hero knows any other ability of their class
+    // (Poisons: a Rogue ability). The Classless window says "Requires a Rogue ability" (Ability::ClassGroup).
+    constexpr char const* CLASS_ABILITIES[] = { "Poisons" };
 
     // A pet targeted by a class's ability: that class's pets.
     std::span<char const* const> ClassPets(uint8 classId)
@@ -776,6 +781,9 @@ namespace
         { 90323, CLASS_MONK, SKILL_WINDWALKER, 30 },        // Fists of Fury
         { 90327, CLASS_MONK, SKILL_WINDWALKER, 44 },        // Whirling Dragon Punch
         { 90329, CLASS_MONK, SKILL_WINDWALKER, 60 },        // Storm, Earth, and Fire (the capstone)
+        // Poisons (passive, client-patch/patch_player.py): the rogues' poisons are the Hero's (hero_equipment.cpp). No
+        // trainer teaches it since poisons came from vendors (3.1): it is ours. Level 20, as the poisons'.
+        { 90610, CLASS_ROGUE, SKILL_ASSASSINATION, 20 },
     };
     constexpr std::pair<uint32, char const*> CUSTOM_SKILL_LINES[] = {
         { SKILL_HAVOC, "Havoc" },
@@ -2049,6 +2057,17 @@ namespace Wildcard
                 for (NeedsPet const& pair : PAIRED_ABILITIES)
                     if (hasName(ability, pair.Name))
                         ability.Requires.push_back(byNames(pair.Pets));
+                for (char const* name : CLASS_ABILITIES)
+                    if (hasName(ability, name))
+                    {
+                        std::vector<uint32> givers;
+                        for (Ability const& other : result)
+                            if (&other != &ability && other.ClassId == ability.ClassId && other.Offered && !other.Banned
+                                && !other.Companion)
+                                givers.push_back(other.Ranks.front().SpellId);
+                        ability.ClassGroup = int8(ability.Requires.size());
+                        ability.Requires.push_back(std::move(givers));
+                    }
 
                 // A finisher (it spends combo points): only with an ability awarding them.
                 auto named = [&](auto const& names)

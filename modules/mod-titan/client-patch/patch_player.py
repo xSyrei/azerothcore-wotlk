@@ -17,6 +17,8 @@ Roles (90603-90606), chosen in the Classless window (wildcard.cpp): a buff each,
 has 5% more armor. The Healer heals 30% less (the role's healing was too strong); no role has spell haste.
 
 Prestigious (90607): the buff of a prestige run, until level 60 (prestige.cpp).
+
+Poisons (90610): a passive, Wildcard's ability letting a Hero use the rogues' poisons (hero_equipment.cpp).
 """
 
 EFFECT_APPLY_AURA = 6
@@ -165,4 +167,24 @@ SPELLS.append({
                 2: aura(AURA_MOD_HEALING_DONE, 1, 0)},
 })
 
-ICONS = [ICON] + [icon for _, _, icon, _ in ROLES] + [PRESTIGE_ICON]
+# Poisons (90610): Wildcard's ability (wildcard.cpp), for a Hero knowing any Rogue ability: the rogues' poisons
+# (their items name the Rogue alone) become the Hero's (hero_class.sql, hero_equipment.cpp). A passive (Dual Wield's
+# row: shown in the spellbook as a passive) whose aura does nothing; the server checks for the spell.
+DUAL_WIELD = 674
+SPELL_ATTR0_IS_ABILITY, SPELL_ATTR0_PASSIVE = 0x10, 0x40
+POISONS_ICON = 'Trade_BrewPoison'       # the game's own Poisons skill's
+SPELLS.append({
+    'id': 90610, 'copy': DUAL_WIELD, 'name': 'Poisons', 'rank': 'Passive', 'icon': POISONS_ICON,
+    'description': 'Lets you coat your weapons with the rogues\' poisons: Instant, Deadly, Wound, Crippling, '
+                   'Mind-numbing and Anesthetic Poison, sold by poison vendors.',
+    'tooltip': '',
+    'set': {**OWN, 'Attributes': SPELL_ATTR0_IS_ABILITY | SPELL_ATTR0_PASSIVE, 'AttributesEx': 0,
+            'AttributesEx3': SPELL_ATTR3_ALLOW_AURA_WHILE_DEAD, 'BaseLevel': 20, 'SpellLevel': 20},
+    'clear': [1, 2, 3],
+    'effects': {1: aura(AURA_DUMMY, 1, 0)},
+})
+
+# The spellbook's class tab (interface/spell_classes.py, build_patch.py).
+SPELL_CLASSES = {90610: 'ROGUE'}
+
+ICONS = [ICON] + [icon for _, _, icon, _ in ROLES] + [PRESTIGE_ICON, POISONS_ICON]

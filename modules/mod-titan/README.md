@@ -124,7 +124,7 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   the Hero's abilities already deal (+25% a matching ability, up to 4) and the resources they spend (+40%).
   Abilities that only work with another wait for it (`PAIRED_ABILITIES`: Conflagrate for Immolate, Ice Lance for a
   Frost chill, Obliterate and Scourge Strike for a disease, Swiftmend for a heal over time, the Judgements for any
-  Seal...).
+  Seal, Envenom for Poisons...), and Poisons for any Rogue ability (`CLASS_ABILITIES`).
 - **Talents**: about 70% of the talent rolls improve an ability the Hero knows (one its class masks modify; a
   scripted talent: one of its class's abilities), the rest are talents for everyone suiting the role (stats, all
   damage or healing, armor and avoidance, talents teaching an ability for the role); either pool stands in for the
@@ -167,7 +167,13 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
     and Feral Charge. Everything else unlocks at its trainer level.
   - Tame Beast also teaches Call Pet, Dismiss Pet, Revive Pet, Mend Pet and Feed Pet (all at level 1;
     unlearning Tame Beast unlearns them), and Heroes count as Hunters for pets (taming, resummoning, stables;
-    `src/hero_resources.cpp`).
+    `src/hero_resources.cpp`). The stable window is the client's, which took a Hero's beast for a warlock's demon
+    (`HasPetUI` asks the player's class): `client-patch/interface/FrameXML/PetStable.lua` counts a pet using Focus.
+  - **Poisons** (90610, a passive, level 20; `client-patch/patch_player.py`): Wildcard's own Rogue ability, for a
+    Hero knowing any other Rogue ability (no trainer teaches it: poisons come from vendors since 3.1). The rogues'
+    poisons (Instant, Deadly, Wound, Crippling, Mind-numbing, Anesthetic) are made the Hero's too
+    (`hero_class.sql`: their items name the Rogue alone), and `src/hero_equipment.cpp` refuses them to a Hero
+    without Poisons ("required proficiency"). Poison vendors sell to anyone.
   - A Hero's pets and demons know all their abilities from level 1 (each one's first rank; later ranks at their
     levels; `src/pets.cpp`). Unlearning or rerolling the ability that summoned a pet dismisses it (a tamed beast
     once Call Pet is gone; it stays in the stable).
