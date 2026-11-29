@@ -15016,6 +15016,10 @@ namespace
     void HostStrike(Player* player, Unit* target, uint32 first)
     {
         State& state = StateOf(player);
+        if (first == SPELL_SCOURGE_STRIKE)
+            Trace(player, Acore::StringFormat("Scourge Strike landed: Frost Fever {}, Blood Plague {}",
+                target->HasAura(SPELL_FROST_FEVER, player->GetGUID()) ? "yes" : "no",
+                target->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()) ? "yes" : "no"));
         if (first == SPELL_SCOURGE_STRIKE && !Diseased(player, target))
             Trace(player, "Scourge Strike: no Frost Fever or Blood Plague of yours on it, no Husk");
         if (first == SPELL_SCOURGE_STRIKE && Diseased(player, target))
@@ -15661,7 +15665,9 @@ namespace
         SpellInfo const* info = spell->GetSpellInfo();
         uint32 first = LegendaryRunes::CountsAs(info);
         bool original = LegendaryRunes::IsOriginal(spell);
-        if (target == player || !player->IsHostileTo(target))
+        // Any enemy the Hero may attack: a training dummy is attackable but not hostile (its faction neutral), and
+        // took nothing from these runes.
+        if (target == player || !player->IsValidAttackTarget(target))
             return;
         if (player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
         {
