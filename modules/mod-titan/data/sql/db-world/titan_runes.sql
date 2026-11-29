@@ -153,10 +153,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-45477, 'spell_titan_rune_grave_strike'),
 (-45462, 'spell_titan_rune_grave_strike'),
 (-45902, 'spell_titan_rune_grave_strike'),
--- Unbroken Onslaught: Mortal Strike and Bloodthirst (every rank) cut the wake; the rune's aura reads every other
--- melee ability.
-(-12294, 'spell_titan_rune_wake_cut'),
-(-23881, 'spell_titan_rune_wake_cut'),
+-- Unbroken Onslaught (retired): its aura read every other melee ability (Mortal Strike and Bloodthirst cut its wake:
+-- the Crimson Tempo's now, below).
 (90860, 'spell_titan_rune_unbroken_onslaught'),
 -- The Dawnbound Crusader: Crusader Strike's, Holy Shock's and (Judgment's Echo) the Judgements' echoes; Dawn
 -- Vow's script does nothing (the first draft's action, unlearned).
@@ -839,3 +837,124 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (48111, 'spell_titan_rune_extended_hit'),
 (93397, 'spell_titan_rune_extended_hit'),
 (93422, 'spell_titan_rune_extended_hit');
+
+-- The striker runes (the Crimson Tempo, the Festering Host, the Returning Glaive, the Condemned, the Final Verdict,
+-- the Rising Dragon; src/runes.cpp): the Festering Husk (913560, Raise Dead's ghoul at 0.8 scale, undead so Death Pact
+-- can take it; out of reach, passive: its swings are the rune's strikes), and their classes' abilities to the runes
+-- (every rank).
+SET @FESTERING_HUSK := 913560;
+DELETE FROM `creature_template` WHERE `entry` = @FESTERING_HUSK;
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@FESTERING_HUSK, 0, 0, 0, 0, 0, 'Festering Husk', 'Festering Host', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+    0, 5, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` = @FESTERING_HUSK;
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@FESTERING_HUSK, 0, 24994, 0.8, 1, 0);
+
+-- Their abilities' hits and casts: the Warrior's (the Tempo's Beats, the Condemned's Wounds and Sentence), the Death
+-- Knight's (the Husks), the Demon Hunter's (the glaive's Charges and recalls), the Paladin's (Zeal, the Verdict) and
+-- the Monk's Windwalker strikes (the Coils, the dragon).
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_extended_hit' AND `spell_id` IN (-12294,
+    -23881, -1464, 1680, -5308, 20647, -772, 1715, -78, -845, 34428, 46924, 50622, 18499, 7384, -55090, -45902, 50842,
+    -49158, 90101, 90103, 90106, 90107, 90108, 90109, 90112, 90117, 90122, 35395, 53385, -879, -24275, 25742, -90320,
+    -90321, -90322, 90323, 90324, 90325, 90327, 90328);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-12294, 'spell_titan_rune_extended_hit'),
+(-23881, 'spell_titan_rune_extended_hit'),
+(-1464, 'spell_titan_rune_extended_hit'),
+(1680, 'spell_titan_rune_extended_hit'),
+(-5308, 'spell_titan_rune_extended_hit'),
+(20647, 'spell_titan_rune_extended_hit'),
+(-772, 'spell_titan_rune_extended_hit'),
+(1715, 'spell_titan_rune_extended_hit'),
+(-78, 'spell_titan_rune_extended_hit'),
+(-845, 'spell_titan_rune_extended_hit'),
+(34428, 'spell_titan_rune_extended_hit'),
+(46924, 'spell_titan_rune_extended_hit'),
+(50622, 'spell_titan_rune_extended_hit'),
+(18499, 'spell_titan_rune_extended_hit'),
+(7384, 'spell_titan_rune_extended_hit'),
+(-55090, 'spell_titan_rune_extended_hit'),
+(-45902, 'spell_titan_rune_extended_hit'),
+(50842, 'spell_titan_rune_extended_hit'),
+(-49158, 'spell_titan_rune_extended_hit'),
+(90101, 'spell_titan_rune_extended_hit'),
+(90103, 'spell_titan_rune_extended_hit'),
+(90106, 'spell_titan_rune_extended_hit'),
+(90107, 'spell_titan_rune_extended_hit'),
+(90108, 'spell_titan_rune_extended_hit'),
+(90109, 'spell_titan_rune_extended_hit'),
+(90112, 'spell_titan_rune_extended_hit'),
+(90117, 'spell_titan_rune_extended_hit'),
+(90122, 'spell_titan_rune_extended_hit'),
+(35395, 'spell_titan_rune_extended_hit'),
+(53385, 'spell_titan_rune_extended_hit'),
+(-879, 'spell_titan_rune_extended_hit'),
+(-24275, 'spell_titan_rune_extended_hit'),
+(25742, 'spell_titan_rune_extended_hit'),
+(-90320, 'spell_titan_rune_extended_hit'),
+(-90321, 'spell_titan_rune_extended_hit'),
+(-90322, 'spell_titan_rune_extended_hit'),
+(90323, 'spell_titan_rune_extended_hit'),
+(90324, 'spell_titan_rune_extended_hit'),
+(90325, 'spell_titan_rune_extended_hit'),
+(90327, 'spell_titan_rune_extended_hit'),
+(90328, 'spell_titan_rune_extended_hit');
+
+-- Recall Glaive, the Anchored glaive (its end recalls it), the Host's minions' strikes (the ghoul's Claw, Gargoyle
+-- Strike), Death Pact (a Husk with its option, never without), the damage over time of theirs, and the Earth and Fire
+-- spirits echoing the Rising Dragon.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_recall_glaive', 'spell_titan_rune_anchored',
+    'spell_titan_rune_host_minion', 'spell_titan_rune_death_pact');
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (93619, 93650, 93680, 93709, 93741, 93858)
+    AND `ScriptName` = 'spell_titan_rune_dot';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 93857 AND `ScriptName` = 'spell_titan_monk_sef_echo';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(93676, 'spell_titan_rune_recall_glaive'),
+(93677, 'spell_titan_rune_anchored'),
+(47468, 'spell_titan_rune_host_minion'),
+(51963, 'spell_titan_rune_host_minion'),
+(48743, 'spell_titan_rune_death_pact'),
+(93619, 'spell_titan_rune_dot'),
+(93650, 'spell_titan_rune_dot'),
+(93680, 'spell_titan_rune_dot'),
+(93709, 'spell_titan_rune_dot'),
+(93741, 'spell_titan_rune_dot'),
+(93858, 'spell_titan_rune_dot'),
+(93857, 'spell_titan_monk_sef_echo');
+
+-- Their strikes, heals and shields: the script's amounts (shares of the Hero's power and hits), no bonuses of their
+-- own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (93618, 93620, 93621, 93622, 93646, 93647, 93651, 93654, 93678,
+    93679, 93681, 93708, 93710, 93711, 93737, 93738, 93744, 93857, 93859, 93862);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(93618, 0, 0, 0, 0, 'Crimson Tempo - Crescendo Wave'),
+(93620, 0, 0, 0, 0, 'Crimson Tempo - Bloodied Crescendo tick'),
+(93621, 0, 0, 0, 0, 'Crimson Tempo - Sweeping Rhythm'),
+(93622, 0, 0, 0, 0, 'Crimson Tempo - Second Wind'),
+(93646, 0, 0, 0, 0, 'Festering Host - Husk swing'),
+(93647, 0, 0, 0, 0, 'Festering Host - Husk burst'),
+(93651, 0, 0, 0, 0, 'Festering Host - Blighted Burst tick'),
+(93654, 0, 0, 0, 0, 'Festering Host - Anti-Magic Feast'),
+(93678, 0, 0, 0, 0, 'Returning Glaive - recall'),
+(93679, 0, 0, 0, 0, 'Returning Glaive - Searing Anchor'),
+(93681, 0, 0, 0, 0, 'Returning Glaive - Rending Recall tick'),
+(93708, 0, 0, 0, 0, 'Condemned - the Sentence''s axe'),
+(93710, 0, 0, 0, 0, 'Condemned - Bleeding Sentence tick'),
+(93711, 0, 0, 0, 0, 'Condemned - Grim Resolve'),
+(93737, 0, 0, 0, 0, 'Final Verdict - the Verdict'),
+(93738, 0, 0, 0, 0, 'Final Verdict - Crusader Verdict'),
+(93744, 0, 0, 0, 0, 'Final Verdict - Burning Sentence tick'),
+(93857, 0, 0, 0, 0, 'Rising Dragon - the dragon'),
+(93859, 0, 0, 0, 0, 'Rising Dragon - Dragon''s Breath'),
+(93862, 0, 0, 0, 0, 'Rising Dragon - Coiling Dragon tick');

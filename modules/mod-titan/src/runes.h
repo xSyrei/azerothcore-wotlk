@@ -55,6 +55,9 @@ namespace LegendaryRunes
     void CountHitAs(uint32 spellId, uint32 base);
     // The first rank a spell's hit stands for: the base while it counts as one, else its own first rank.
     uint32 CountsAs(SpellInfo const* spellInfo);
+    // Execute at any health on the target: Executioner's Crescendo (the Crimson Tempo) on the Hero, or the target
+    // their Condemned with the Wounds the Sentence needs.
+    bool FreesExecute(Player* player, Unit* target);
     // An original cast (not triggered), or a replacement's hit counting as its base.
     bool IsOriginal(Spell const* spell);
 }
