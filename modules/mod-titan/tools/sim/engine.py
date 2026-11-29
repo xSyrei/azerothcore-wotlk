@@ -1,0 +1,322 @@
+"""A deterministic, expected-value combat simulator for the Legendary Runes (tools/sim/README.md).
+
+Time moves from event to event: casts and the global cooldown keep the Hero busy, cooldowns and buffs expire, damage
+and heals over time tick, auto attacks swing. Every hit is its expected value (the chance to land, to crit, the
+armor it goes through), never a dice roll, so a run is exact and repeatable; procs are their chance times what they
+do. Each rune module (tools/sim/runes/) plays its own rotation on it.
+"""
+
+import heapq
+import math
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+# Rune power (src/rune_power.cpp): the runes' own spells' damage, healing and shields.
+RUNE_DAMAGE, RUNE_HEALING, RUNE_SHIELD = 2.0, 3.0, 3.0
+# A tank's incoming damage, for their score: this share of maximum health a second before mitigation (a Firepit pack).
+TANK_INCOMING_PCT = 5.0
+GCD = 1.5
+MELEE_CRIT_MULT, SPELL_CRIT_MULT, HEAL_CRIT_MULT = 2.0, 1.5, 1.5
+
+
+@dataclass
+class Profile:
+    """A Hero's character sheet (the numbers it shows already include their gear, buffs and talents)."""
+    name: str
+    level: int = 60
+    strength: float = 0
+    agility: float = 0
+    stamina: float = 0
+    intellect: float = 0
+    spirit: float = 0
+    armor: float = 0
+    attack_power: float = 0
+    ranged_attack_power: float = 0
+    weapon: tuple = (0, 0, 0)           # main hand: min, max damage (the sheet's, attack power included), speed
+    offhand: tuple = None               # (min, max, speed), or None
+    ranged: tuple = None
+    spell_power: float = 0              # Bonus Damage
+    healing_power: float = 0            # Bonus Healing
+    melee_crit: float = 0.05            # fractions
+    spell_crit: float = 0.05
+    haste: float = 0.0                  # from rating, melee and spell alike
+    hit: float = 0.0                    # hit chance bonus (fraction)
+    expertise: float = 0.0              # dodge and parry chance removed (fraction)
+    max_health: float = 10000
+    max_mana: float = 10000
+    healing_done: float = 1.0           # the healing-done multiplier on core heals (the Healer role's -30%: 0.7)
+    notes: list = field(default_factory=list)
+
+
+@dataclass
+class Target:
+    """The enemies: their count, level (to the Hero's: 0 a same-level enemy, 3 a boss) and armor."""
+    count: int = 1
+    level_diff: int = 0
+    armor: float = 3750.0               # a level 60 warrior creature's (creature_classlevelstats)
+    behind: bool = True                 # melee from behind: no dodge, parry or block
+
+
+class Sim:
+    def __init__(self, profile, target=None, duration=180.0):
+        self.p = profile
+        self.target = target or Target()
+        self.duration = duration
+        self.t = 0.0
+        self.busy_until = 0.0
+        self.events = []
+        self._seq = 0
+        self.cooldowns = {}
+        self.auras = {}                 # name -> {'until': t, 'stacks': n, ...}
+        self.damage = defaultdict(float)
+        self.healing = defaultdict(float)
+        self.absorbs = defaultdict(float)
+        self.reductions = defaultdict(float)  # source -> fraction-seconds of damage taken reduced
+        self.counts = defaultdict(int)
+        self.resources = {}             # name -> [value, max, regen per sec]
+        self.on_swing = []              # callbacks(sim, hand) after each auto attack
+        self.state = {}                 # the rune module's own
+
+    # ---- time ---------------------------------------------------------------------------------------------------
+    def at(self, delay, fn, *args):
+        """fn(sim, *args) in delay seconds."""
+        self._seq += 1
+        heapq.heappush(self.events, (self.t + max(0.0, delay), self._seq, fn, args))
+
+    def every(self, period, fn, until=None, first=None):
+        """fn(sim) every period sec (first after `first`, default period) until `until` (absolute) or the end."""
+        def tick(sim):
+            if until is not None and sim.t > until + 1e-6:
+                return
+            fn(sim)
+            sim.at(period, tick)
+        self.at(period if first is None else first, tick)
+
+    def run(self, rotation):
+        """rotation(sim) -> None, or a callable doing the next action (it should call use() or cast())."""
+        while self.t < self.duration:
+            while self.events and self.events[0][0] <= self.t + 1e-9:
+                _, _, fn, args = heapq.heappop(self.events)
+                fn(self, *args)
+            self._regen_to(self.t)
+            if self.t + 1e-9 >= self.busy_until:
+                action = rotation(self)
+                if action:
+                    before = self.busy_until
+                    action()
+                    if self.busy_until > before:
+                        continue
+            nxt = min([self.events[0][0]] if self.events else [self.duration])
+            if self.busy_until > self.t:
+                nxt = min(nxt, self.busy_until)
+            else:
+                nxt = min(nxt, self.t + 0.1)
+            self._advance(max(nxt, self.t + 1e-6))
+        return self
+
+    def _advance(self, t):
+        self._regen_to(t)
+        self.t = min(t, self.duration)
+
+    _last_regen = 0.0
+
+    def _regen_to(self, t):
+        dt = t - self._last_regen
+        if dt > 0:
+            for res in self.resources.values():
+                res[0] = min(res[1], res[0] + res[2] * dt)
+            self._last_regen = t
+
+    # ---- the Hero's actions ---------------------------------------------------------------------------------------
+    def hasted(self, seconds):
+        return seconds / (1.0 + self.p.haste)
+
+    def gcd(self, base=GCD):
+        return max(1.0, self.hasted(base)) if base else 0.0
+
+    def ready(self, name):
+        return self.cooldowns.get(name, 0.0) <= self.t + 1e-9
+
+    def cooldown_left(self, name):
+        return max(0.0, self.cooldowns.get(name, 0.0) - self.t)
+
+    def start_cooldown(self, name, seconds):
+        self.cooldowns[name] = self.t + seconds
+
+    def reduce_cooldown(self, name, seconds):
+        if name in self.cooldowns:
+            self.cooldowns[name] -= seconds
+
+    def use(self, name, effect=None, cast=0.0, cooldown=0.0, gcd=GCD, hasted_cast=True):
+        """Use an ability: busy for its cast (hasted) or the global cooldown, whichever is longer; its effect
+        (effect(sim)) lands as the cast ends; its cooldown starts at once."""
+        cast_time = self.hasted(cast) if hasted_cast else cast
+        self.busy_until = self.t + max(cast_time, self.gcd(gcd) if gcd else 0.0)
+        if cooldown:
+            self.start_cooldown(name, cooldown)
+        self.counts[name] += 1
+        if effect:
+            if cast_time > 0:
+                self.at(cast_time, effect)
+            else:
+                effect(self)
+
+    def channel(self, name, seconds, ticks, on_tick, cooldown=0.0):
+        """A channel: busy for its (hasted) length, on_tick(sim) at each of its ticks."""
+        length = self.hasted(seconds)
+        self.busy_until = self.t + max(length, self.gcd())
+        if cooldown:
+            self.start_cooldown(name, cooldown)
+        self.counts[name] += 1
+        for i in range(1, ticks + 1):
+            self.at(length * i / ticks, on_tick)
+
+    # ---- resources ------------------------------------------------------------------------------------------------
+    def resource(self, name, start, most, regen):
+        self.resources[name] = [float(start), float(most), float(regen)]
+
+    def has(self, name, amount):
+        return self.resources[name][0] + 1e-9 >= amount
+
+    def spend(self, name, amount):
+        self.resources[name][0] -= amount
+
+    def gain(self, name, amount):
+        res = self.resources[name]
+        res[0] = min(res[1], res[0] + amount)
+
+    # ---- buffs ----------------------------------------------------------------------------------------------------
+    def aura(self, name):
+        a = self.auras.get(name)
+        return a if a and a['until'] > self.t + 1e-9 else None
+
+    def apply(self, name, seconds, stacks=1, most=None, **data):
+        a = self.aura(name)
+        if a and most:
+            a['stacks'] = min(most, a['stacks'] + stacks)
+            a['until'] = self.t + seconds
+            a.update(data)
+            return a
+        self.auras[name] = {'until': self.t + seconds, 'stacks': stacks, **data}
+        return self.auras[name]
+
+    def remove(self, name):
+        self.auras.pop(name, None)
+
+    def stacks(self, name):
+        a = self.aura(name)
+        return a['stacks'] if a else 0
+
+    # ---- hits ----------------------------------------------------------------------------------------------------
+    def melee_land(self, special=False):
+        """Expected share of melee attacks that land (miss, and dodge and parry unless from behind)."""
+        miss = max(0.0, 0.05 + 0.01 * self.target.level_diff - self.p.hit)
+        if not special and self.p.offhand:
+            miss = max(0.0, 0.24 + 0.01 * self.target.level_diff - self.p.hit)       # dual wield's autos
+        avoid = 0.0 if self.target.behind else max(0.0, 0.065 - self.p.expertise) + max(0.0, 0.14 - self.p.expertise)
+        return max(0.0, 1.0 - miss - avoid)
+
+    def spell_land(self):
+        return max(0.0, 1.0 - max(0.0, 0.04 + 0.01 * self.target.level_diff - self.p.hit))
+
+    def armor_factor(self):
+        """Physical damage left after the target's armor (Unit::CalcArmorReducedDamage, attacker at the Hero's
+        level)."""
+        level = self.p.level
+        if level > 59:
+            level += 4.5 * (level - 59)
+        k = 85.0 * level + 400.0
+        reduction = min(0.75, self.target.armor / (self.target.armor + k))
+        return 1.0 - reduction
+
+    def weapon(self, hand='main'):
+        w = self.p.weapon if hand == 'main' else self.p.offhand
+        return (w[0] + w[1]) / 2.0
+
+    def normalized(self, hand='main', speed=3.3):
+        """A normalized weapon hit's base (weapon damage at its own speed, attack power at a fixed one)."""
+        w = self.p.weapon if hand == 'main' else self.p.offhand
+        bare = self.weapon(hand) - self.p.attack_power / 14.0 * w[2]
+        return bare + self.p.attack_power / 14.0 * speed
+
+    def hit(self, source, amount, school='physical', kind='spell', targets=1, crit=None, rune=False,
+            can_crit=True, landed=None):
+        """Damage to `targets` enemies: amount each before armor (physical) and crits. kind: melee (a special),
+        auto, ranged, spell or dot (ticks: spell or physical by school, never miss). Returns the expected damage."""
+        targets = max(0, min(targets, self.target.count))
+        if not targets or amount <= 0:
+            return 0.0
+        if landed is None:
+            landed = {'melee': self.melee_land(True), 'auto': self.melee_land(False), 'ranged': self.melee_land(True),
+                      'spell': self.spell_land(), 'dot': 1.0}[kind]
+        physical = school == 'physical'
+        if crit is None:
+            crit = self.p.melee_crit if kind in ('melee', 'auto', 'ranged') else self.p.spell_crit
+        mult = (MELEE_CRIT_MULT if kind in ('melee', 'auto', 'ranged') else SPELL_CRIT_MULT)
+        crit_factor = 1.0 + (crit * (mult - 1.0) if can_crit and kind != 'dot' else 0.0)
+        if kind == 'auto':
+            crit_factor -= 0.10 * 0.05                       # glancing blows (same level)
+        value = amount * landed * crit_factor * (self.armor_factor() if physical else 1.0) * targets
+        if rune:
+            value *= RUNE_DAMAGE
+        self.damage[source] += value
+        return value / targets if targets else 0.0
+
+    def heal(self, source, amount, targets=1, crit=None, rune=False, modifiers=True, can_crit=True):
+        """Healing to `targets` allies (raw: overhealing not taken out). modifiers: the Hero's healing-done
+        multiplier applies (a rune's own heal ignores caster modifiers: False)."""
+        if amount <= 0 or targets <= 0:
+            return 0.0
+        crit = self.p.spell_crit if crit is None else crit
+        value = amount * (1.0 + (crit * (HEAL_CRIT_MULT - 1.0) if can_crit else 0.0)) * targets
+        if modifiers:
+            value *= self.p.healing_done
+        if rune:
+            value *= RUNE_HEALING
+        self.healing[source] += value
+        return value / targets
+
+    def shield(self, source, amount, rune=False):
+        value = amount * (RUNE_SHIELD if rune else 1.0)
+        self.absorbs[source] += value
+        return value
+
+    def reduce(self, source, fraction, seconds):
+        """Damage taken reduced by fraction for seconds (from now; clipped at the fight's end)."""
+        self.reductions[source] += fraction * max(0.0, min(seconds, self.duration - self.t))
+
+    # ---- autos ----------------------------------------------------------------------------------------------------
+    def start_autos(self, school='physical'):
+        def swing(sim, hand):
+            w = self.p.weapon if hand == 'main' else self.p.offhand
+            self.hit('Auto attack', self.weapon(hand) * (0.5 if hand == 'off' else 1.0), school, 'auto')
+            for cb in self.on_swing:
+                cb(self, hand)
+            self.at(self.hasted(w[2]), swing, hand)
+        self.at(0.0, swing, 'main')
+        if self.p.offhand:
+            self.at(0.2, swing, 'off')
+
+    # ---- results --------------------------------------------------------------------------------------------------
+    def result(self):
+        d = max(1e-9, self.duration)
+        kept = 1.0
+        for v in self.reductions.values():
+            kept *= 1.0 - min(0.95, v / d)
+        reduction = 1.0 - kept
+        sustain = 100.0 * (sum(self.healing.values()) + sum(self.absorbs.values())) / d / max(1.0, self.p.max_health)
+        return {
+            'reduction': reduction,
+            'reductions': {k: v / d for k, v in self.reductions.items()},
+            # A tank's score: the share of maximum health a second their rune keeps off them (healed, absorbed, or
+            # not taken from TANK_INCOMING_PCT incoming).
+            'mitigated_pct': sustain + TANK_INCOMING_PCT * reduction,
+            'dps': sum(self.damage.values()) / d,
+            'hps': sum(self.healing.values()) / d,
+            'aps': sum(self.absorbs.values()) / d,
+            'sustain_pct': sustain,
+            'damage': {k: v / d for k, v in sorted(self.damage.items(), key=lambda kv: -kv[1])},
+            'healing': {k: v / d for k, v in sorted(self.healing.items(), key=lambda kv: -kv[1])},
+            'absorbs': {k: v / d for k, v in sorted(self.absorbs.items(), key=lambda kv: -kv[1])},
+            'casts': dict(self.counts),
+        }
