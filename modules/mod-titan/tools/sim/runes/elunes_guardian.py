@@ -43,7 +43,7 @@ RUNE, NAME, ROLE, PROFILE = 39, "Elune's Guardian", 'damage', 'healer'
 SLOTS = [
     ['Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'],
     ['Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'],
-    ['Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Winter's Blessing"],
+    ['Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen"],
 ]
 
 MAX_OWLS = 3                                            # runes.cpp:1694
@@ -63,6 +63,19 @@ COMMAND_POWER, SUN_AND_MOON_POWER = 0.25, 0.15          # runes.cpp:1720
 EXPOSED_POWER, MOONFROST = 0.25, 1.2                    # runes.cpp:1720
 FEATHER_TARGETS, SUN_AND_MOON_TARGETS = 2, 4            # runes.cpp:1721
 SWIFT_SPEED, BUFF_SEC = 0.10, 5.0                       # patch_runes.py:1427-1431 (91304, 91306: 5 sec, 1 charge)
+# ---- the rework (rune-rework/39_ElunesGuardian.md): NEW / CHANGED ----
+OWL_SHARE = 0.75                                        # CHANGED (37.5% today)
+CLEAVE_SHARE, CLEAVE_TARGETS = 0.3, 2                   # NEW core: a dive also strikes 2 others within 6 yards
+RETURN_POWER = 0.3                                      # CHANGED (20% today)
+PATIENT_VIGIL = 1.2                                     # CHANGED (30% today)
+MOONPIERCER = 1.2                                       # CHANGED (40% today)
+FROST_ECHO = 0.2                                        # CHANGED Frostfeather: a second, Frost strike 1 sec later
+TWILIGHT_OWL = 0.65                                     # CHANGED Twilight Hunt: Wrath on Moonlit Prey calls an owl
+EXPOSED_POWER = 0.5                                     # CHANGED Hunter's Pursuit (25% today)
+CHOSEN_EVERY = 2                                        # NEW Elune's Chosen: every second owl dives twice
+LUNAR_WOUND_SHARE = 0.6                                 # CHANGED (as much again today)
+SILVER_SHARE = 0.35                                     # CHANGED (half today)
+EXPOSED_STARFIRE = 1.25                                 # CHANGED Hunter's Pursuit: Exposed Prey, next Starfire 25% more
 
 DISTANCE = 25.0
 STARFIRE, WRATH, MOONFIRE, SWARM = D.rank_at(2912), D.rank_at(5176), D.rank_at(8921), D.rank_at(5570)
@@ -224,10 +237,13 @@ def play(sim, picks, policy):
         if first and has('Frostfeather'):
             rune_strike('Lunar Owl', own / 2.0)
             rune_strike('Frostfeather', own / 2.0, 'frost')
+            sim.at(1.0, lambda s2, a=own: rune_strike('Frostfeather', a * FROST_ECHO, 'frost'))
         else:
             rune_strike('Lunar Owl', own)
         if has('Silver Wings') and first:
             rune_strike('Silver Wings', amount * SILVER_SHARE, targets=min(SILVER_TARGETS, len(others)))
+        elif not has('Silver Wings'):                    # every strike (a flock's 3, a Sentinel's 3)
+            rune_strike('Lunar Owl (cleave)', amount * CLEAVE_SHARE, targets=min(CLEAVE_TARGETS, len(others)))
         if first:
             lay('Moonlit Prey', victim, MOONLIT_PREY_SEC)
             if moon:
@@ -257,6 +273,10 @@ def play(sim, picks, policy):
                                                                      FLOCK_ATTACKS))
         else:
             owl_strike(victim, owl, True, pierce)
+        if has("Elune's Chosen"):
+            st['chosen'] = st.get('chosen', 0) + 1
+            if st['chosen'] % CHOSEN_EVERY == 0:
+                sim.at(0.5, lambda s2: owl_strike(victim, owl, True, pierce))
         owl_summoned()
 
     def sentinel_attack(s, gen, owl, attack):
@@ -302,6 +322,9 @@ def play(sim, picks, policy):
     # ---- the casts -------------------------------------------------------------------------------------------------
     def starfire(s):
         raw = starfire_raw()
+        if rune and has("Hunter's Pursuit") and debuff('Exposed Prey', 0):
+            strip('Exposed Prey', 0)
+            raw *= EXPOSED_STARFIRE
         core('Starfire', raw)
         if rune:
             call_owl(0, raw)
@@ -311,9 +334,13 @@ def play(sim, picks, policy):
         if debuff('Twilight Hunt', 0):
             strip('Twilight Hunt', 0)
             mult = TWILIGHT_HUNT
-        core('Wrath', (D.effect(WRATH, 0) + coef(WRATH) * sp) * mult, 'nature')
+        raw = (D.effect(WRATH, 0) + coef(WRATH) * sp) * mult
+        core('Wrath', raw, 'nature')
         if rune:
+            prey = debuff('Moonlit Prey', 0)
             owl_return(0)
+            if prey and has('Twilight Hunt'):
+                call_owl(0, raw * TWILIGHT_OWL / OWL_SHARE)
 
     def arcane_shot_lands(s):
         ranged = sim.melee_land(True)

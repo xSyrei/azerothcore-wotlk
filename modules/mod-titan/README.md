@@ -673,11 +673,14 @@ utility or a tradeoff) take one pick each, from three.
       with Fatal Opening (was Quick Death), 91743 (builders -10: Sinister Strike, Backstab, Hemorrhage, Ghostly
       Strike); Phantom Wound 91735 on a Shadow Word: Pain target (`PhantomAftermath`). Patient Killer is Perfect
       Ambush.
-    - Elune's Guardian: owls 37.5% of the Starfire (was 30%); the first strike lays Moonlit Prey 91760, which a
-      Wrath spends for the return strike 91761 (`OwlReturn`; Twilight Hunt now from it); Moonfire 2 sec longer;
-      Hunter's Mark 20% more. Watchful Flight is Lunar Flock; Moonlit Pursuit gave way to Lunar Guidance. Sentinel
-      (`SentinelAttack`, a generation number ends the last), Frostfeather (`Feathers`: an enemy's owls and bursts),
-      Command the Hunt and Hunter's Pursuit (`OwlShot`), Winter's Blessing (Moonfrost 91763, `OwlFrostboltDamage`).
+    - Elune's Guardian (its rework): owls 75% of the Starfire, every strike cleaving 30% to 2 more within 6 yards
+      (Silver Wings: 35% to 4, the first strike); the first strike lays Moonlit Prey 91760, which a Wrath spends for
+      the return strike 91761, 30% of spell power (`OwlReturn`; Twilight Hunt's owl, 65% of the Wrath, from it);
+      Moonfire 2 sec longer; Hunter's Mark 20% more. Watchful Flight is Lunar Flock; Moonlit Pursuit gave way to
+      Lunar Guidance. Sentinel (`SentinelAttack`, a generation number ends the last), Frostfeather (`Feathers`: an
+      enemy's owls and bursts; a second Frost strike 1 sec on), Command the Hunt and Hunter's Pursuit (`OwlShot`;
+      Exposed Prey also spent by Starfire for 25% more), Elune's Chosen (`OwlDive`: every second owl again 0.5 sec
+      on) in Winter's Blessing's place (Moonfrost 91763 retired).
     - Hollow Congregation (a redesign): 5% more an echo tick for each distinct damage over time of the Hero's on its
       target (5 at most); Shadow Word: Pain patch 91785-91786 at a barrage's end (`BarrageDone`), Corruption split on
       the first bolt (`HollowBolt`). Gathering, Lasting Echoes, Fervor, Shadow Mend and Swift Command are gone; Last

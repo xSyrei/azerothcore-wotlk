@@ -1289,42 +1289,45 @@ BUILT = {
     },
     39: {
         'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on the same enemy for '
-            "**37.5%** of the Starfire's damage; **Wrath** on its prey calls it back.",
+            "**75%** of the Starfire's damage and strikes 2 more nearby; **Wrath** on its prey calls it back.",
         'slots': ['Guardian', 'Descent', 'Blessing'],
         'asks': ['What the owl is', 'When it dives', 'What it leaves behind'],
         'texts': [
-            "Owls deal 40% more damage to their target: 52.5% of the Starfire's damage.",
-            'Each dive also hits up to 4 other enemies within 6 yards for half its damage.',
-            'Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all), laying Moonlit Prey '
-            'once. The last strike makes your next Starfire cost 20% less mana.',
+            "Owls deal 20% more damage to their target: 90% of the Starfire's damage.",
+            "Each dive strikes up to 4 other enemies within 6 yards for 35% of its damage (instead of the core's 2 at "
+            '30%).',
+            "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all), each strike with the "
+            "core's cleave, laying Moonlit Prey once. The last strike makes your next Starfire cost 20% less mana.",
             "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead: it strikes your marked target at "
             "once, after 3 sec and after 6 sec, for 45% of an owl's damage each, following your mark. Starfire "
             "while it hunts calls an owl as usual.",
-            "Half of each owl's dive is Frost damage. A Frostbolt hit on an owl's target before it dives bursts for "
-            "25% of your spell power on it and up to 2 other enemies within 6 yards, once for each owl.",
+            "Half of each owl's dive is Frost damage, and 1 sec later it strikes again for 20% as Frost. A Frostbolt "
+            "hit on an owl's target before it dives bursts for 25% of your spell power on it and up to 2 other "
+            'enemies within 6 yards, once for each owl.',
             'Owls dive 0.1 sec after Starfire instead of 1. Each dive makes your next Starfire cast 10% faster.',
-            'Owls wait 3 sec, then dive for 30% more damage.',
+            'Owls wait 3 sec, then dive for 20% more damage.',
             'Owls deal 15% more damage to your Moonfire target and extend that Moonfire by 4 sec instead of 2, up to 8 '
             'sec for each cast.',
             "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl or Sentinel is out, commands it "
             "to strike that target for 25% of your spell power, once every 6 sec.",
             'The return strike also deals 15% of your spell power as Nature damage to up to 4 other enemies within 6 '
             'yards.',
-            "An owl's strike wounds its target for as much again over 6 sec. A new wound keeps what is left of the "
+            "An owl's strike wounds its target for 60% of it again over 6 sec. A new wound keeps what is left of the "
             'last.',
             'Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
-            'The return strike makes your next Wrath on that target within 5 sec deal 25% more damage.',
+            "Your Wrath on Moonlit Prey also calls an owl (for 65% of the Wrath's damage), and the return strike makes "
+            'your next Wrath on that target within 5 sec deal 25% more.',
             "An owl or Sentinel striking your Hunter's Mark target lays Exposed Prey (6 sec, once every 4 sec): your "
-            "next Arcane Shot, Aimed Shot or Steady Shot on it deals 25% of your spell power more.",
-            'An owl diving on a target slowed by your Frostbolt lays Moonfrost (6 sec): your next Frostbolt on it '
-            'deals 20% more damage and extends your Moonfire there by 2 sec.',
+            'next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or Steady Shot on it deals 50% '
+            'of your spell power more.',
+            'Every second owl dives twice, the second dive 0.5 sec after the first.',
         ],
         'abilities': [
             'Pierce',
             'Wings',
             'Flock',
             "Hunter's Mark",
-            'Frostbolt',
+            'Feather',
             'Swift',
             'Vigil',
             'Moonfire',
@@ -1334,7 +1337,7 @@ BUILT = {
             'Guide',
             'Wrath',
             "Hunter's Mark",
-            'Frostbolt',
+            'Chosen',
         ],
         'icons': [
             'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
@@ -1351,7 +1354,7 @@ BUILT = {
             'M4 12h14M14 7l5 5-5 5',
             'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
-            'M4 18c4-10 12-10 16-12M16 4l4 2-2 4',
+            'M3 9c3-4 7-4 9 0 2-4 6-4 9 0M3 17c3-4 7-4 9 0 2-4 6-4 9 0',
         ],
     },
     40: {

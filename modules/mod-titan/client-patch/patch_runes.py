@@ -1419,8 +1419,9 @@ def druid_mod(spell_id, name, icon, text, duration, flag, mods, charges=0):
 SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
-         'A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 30% of the Starfire\'s '
-         'damage. Up to 3 wait at once.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire\'s '
+         'damage and strikes up to 2 others nearby for 30% of that. Up to 3 wait at once.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
     dot(91302, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91303, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE),
@@ -2001,7 +2002,7 @@ EXTENDED_MODIFIERS = [
                           'Bleeding Follow-Through')]),
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'),
                          ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
-                         ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Winter's Blessing")]),
+                         ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
     (91795, CROWN_ICON, [('Glacial Spear', 'Twin Fangs', 'Frozen Volley', 'Hailstorm Crown', 'Splintering Ice'),
                          ('Cold Snap', 'Brittle Impact', 'Gathering Blizzard', 'Frostfire Fracture', 'Runic Rime'),
                          ('Deep Freeze', 'Glacial Wound', 'Permafrost', 'Whiteout', 'Cold Front')]),
@@ -2145,9 +2146,9 @@ SPELLS += [
             DURATION_8S, aura(AURA_DUMMY, 1, 0), ARCANE),
     strike(91761, "Owl's Return", 'Ability_Hunter_Pet_Owl', NATURE, VISUAL_SOLAR_ECLIPSE),
     strike(91762, 'Frostfeather', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
-    harmful(91763, 'Moonfrost', 'Spell_Frost_ChillingBlast', 'Your next Frostbolt on this target deals 20% more.',
-            DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
-    harmful(91764, 'Exposed Prey', 'Ability_Hunter_SniperShot', 'Your next shot on this target spends it.',
+    # 91763: Winter's Blessing's Moonfrost, retired.
+    harmful(91764, 'Exposed Prey', 'Ability_Hunter_SniperShot',
+            'Your next Starfire or shot on this target spends it.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # The Hollow Congregation.
     ground(91785, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', 'GraveDiseasedPatch', DURATION_4S),
