@@ -21,6 +21,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
+#include <array>
 #include <unordered_set>
 
 // The Heroes' power. The Legendary Runes' own output, raised across the board (they were too weak to build around):
@@ -33,6 +34,22 @@ namespace
 {
     constexpr float RUNE_DAMAGE_POWER = 2.0f, RUNE_HEALING_POWER = 3.0f, RUNE_SHIELD_POWER = 3.0f;
     constexpr float PLAYER_DAMAGE_POWER = 1.3f;
+    // A tank's runes deal 12% more on top (the rework left their damage a little short): the Hero holding one of the
+    // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
+    // Black Covenant, Iron Reckoning, the Sworn Aegis, the Soul Reliquary).
+    constexpr float TANK_RUNE_DAMAGE = 1.12f;
+    constexpr std::array<uint32, 8> TANK_RUNES = { 90770, 91340, 91490, 91510, 91530, 93450, 93750, 93870 };
+
+    bool HoldsTankRune(Unit* attacker)
+    {
+        Player* player = attacker ? attacker->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (!player)
+            return false;
+        for (uint32 rune : TANK_RUNES)
+            if (player->HasAura(rune))
+                return true;
+        return false;
+    }
 
     std::unordered_set<uint32> const DAMAGE(std::begin(RunePower::DAMAGE), std::end(RunePower::DAMAGE));
     std::unordered_set<uint32> const HEALING(std::begin(RunePower::HEALING), std::end(RunePower::HEALING));
@@ -53,7 +70,8 @@ namespace
     float DamagePower(Unit* target, Unit* attacker, SpellInfo const* spellInfo)
     {
         if (spellInfo && DAMAGE.count(spellInfo->Id))
-            return PlayersOwn(attacker) ? RUNE_DAMAGE_POWER : 1.0f;
+            return PlayersOwn(attacker) ? RUNE_DAMAGE_POWER * (HoldsTankRune(attacker) ? TANK_RUNE_DAMAGE : 1.0f)
+                : 1.0f;
         if (spellInfo && spellInfo->IsPositive())
             return 1.0f;
         return OnCreature(target, attacker) ? PLAYER_DAMAGE_POWER : 1.0f;
