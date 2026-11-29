@@ -1,27 +1,27 @@
-"""Rune of the Duelist (42), rogue (Combat): src/runes.cpp SabreBonus (9713), SabreSlash (9733), FirePistol (9767),
-DuelistEviscerate (9866), SabreRankBonus (9877), FireBroadside (9892), TeachDuelist (9929); scripts
-spell_titan_rune_sinister_strike (13779), the Pistol Shot and Broadside scripts after it, titan_runes_duelist_finisher
-(13963); constants runes.cpp:1791-1808.
+"""Rune of the Duelist (42), rogue (Combat): src/runes.cpp SabreBonus (9727), SabreSlash (9748), FirePistol (9781),
+DuelistEviscerate (9882), SabreRankBonus (9893), FireBroadside (9908), TeachDuelist (9945); scripts
+spell_titan_rune_sinister_strike (13804), the Pistol Shot and Broadside scripts after it, titan_runes_duelist_finisher
+(14030); constants runes.cpp:1791-1808.
 
 The Hero (level 60) keeps Dixecups' two-hander (Sinister Strike takes any weapon; 3.3 normalized). Arcane Shot (and
 Pistol Shot in its place) wants a ranged weapon: a 2.8 sec one is assumed in the slot (its damage unused; ranged attack
 power = attack power, 1028). Fire Blast is the Hero's in both runs (the powder explosion reads it).
 Baseline: Sinister Strike (30 Energy for a Hero) to 5 points; Slice and Dice at 5 points when it has under 2 sec left,
-else Eviscerate; Arcane Shot and Fire Blast on cooldown. With the rune: Sabre Slash (45 Energy: its own spell 91370
-is not in hero_resources.cpp's 30-Energy list), Pistol Shot whenever Opening Shot is ready (Eviscerate first at 5
-points, for Dead Aim), Broadside at 5 points when ready (before Slice and Dice and Eviscerate), Fire Blast on
-cooldown.
+else Eviscerate; Arcane Shot and Fire Blast on cooldown. With the rune: Sabre Slash (30 Energy, as Sinister Strike:
+hero_resources.cpp:357, SABRE_SLASH), Pistol Shot whenever Opening Shot is ready (Eviscerate first at 5 points, for
+Dead Aim), Broadside at 5 points when ready (before Slice and Dice and Eviscerate), Fire Blast on cooldown.
 
 Approximations: hits and procs are expected values, combo points and Energy deterministic. Pack: 5 enemies close
 together: Loaded Steel's splash finds one, Broadside all 5, the powder 3 (5), Scattershot's 45-degree cone 2 of the 4
-others. Loaded Steel's splash (91399, Physical) takes 40% of the Sabre Slash as dealt (after armor) and goes through
-armor again. The rune's Physical spells (Pistol Shot, the splash) cannot crit: a player's spell crit chance for
-the Physical school is 0 (Player::UpdateSpellCritChance). Enablers kept up only when their option is picked:
-Lightning Shield (Storm Pistol) and Hunter's Mark
-(Marked Shot) are on before the pull (free); Icy Touch and Frost Fever for Frozen Powder (its damage counted, as
-'(enabler)'). Rogue talents and poisons not modelled; mana not modelled.
-Options that do nothing here: Cut and Run (speed), Healing Powder (a heal), Arcane Powder (Arcane Shot is Pistol Shot
-while the rune is bound: TeachDuelist, so it can never be cast).
+others. Loaded Steel's splash (91399, Physical) takes 40% of the Sabre Slash as dealt (after armor) and ignores
+armor (hero_resources.cpp:360, MITIGATED_SHARES). The rune's Physical spells (Pistol Shot, the splash) cannot crit:
+a player's spell crit chance for the Physical school is 0 (Player::UpdateSpellCritChance). Enablers kept up only
+when their option is picked: Lightning Shield (Storm Pistol) and Hunter's Mark (Marked Shot) are on before the pull
+(free); Icy Touch and Frost Fever for Frozen Powder (its damage counted, as '(enabler)'). Rogue talents and poisons
+not modelled; mana not modelled.
+Arcane Powder: each Pistol Shot makes the next within 8 sec 25% more (FirePistol: spent as the shot is fired, renewed
+after it).
+Options that do nothing here: Cut and Run (speed), Healing Powder (a heal).
 """
 
 import data as D
@@ -34,7 +34,7 @@ SLOTS = [
 ]
 
 PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
-ROGUE_SHARE = 1.3               # hero_resources.cpp:550 (Sabre Slash 91370 is a Rogue spell too)
+ROGUE_SHARE = 1.3               # hero_resources.cpp:570 (Sabre Slash 91370 is a Rogue spell too)
 TWO_HAND_NORMALIZED = 3.3
 
 # runes.cpp:1791-1808
@@ -45,6 +45,7 @@ LOADED_STEEL, POWDER_AND_STEEL, LOADED_STEEL_SPLASH, MARKED_SHOT = 1.15, 1.3, 0.
 EVISCERATE_STEP, EVISCERATE_MOST, EYES_STEP, EYES_MOST = 0.1, 0.5, 0.15, 0.75
 POWDER_AP, POWDER_SP, FLAME_PISTOL, LOADED_POWDER = 0.2, 0.2, 1.35, 1.25
 STORM_PISTOL_POWER, FROZEN_POWDER_AP = 0.25, 0.2
+ARCANE_POWDER, ARCANE_POWDER_SECONDS = 1.25, 8.0    # runes.cpp:1799; 91843 lasts 8 sec (patch_runes.py)
 POWDER_TARGETS, LOADED_POWDER_TARGETS, FROZEN_POWDER_TARGETS = 3, 5, 3
 SCATTER_IN_CONE = 2             # of the 4 others (approximation)
 BROADSIDE_BLASTS, BROADSIDE_AP, BROADSIDE_AP_PER_POINT, BROADSIDE_TARGETS = 3, 0.3, 0.05, 8
@@ -53,8 +54,8 @@ BUFF_SECONDS = 6.0              # Loaded Steel 91835, Marked Shot 91839; Loaded 
 SS, EVIS, SND, ARCANE, FIRE_BLAST = (D.rank_at(1752), D.rank_at(2098), D.rank_at(5171), D.rank_at(3044),
                                      D.rank_at(2136))
 IT, FROST_FEVER = D.rank_at(45477), 55095
-SABRE, PISTOL, BROADSIDE = 91370, 91382, 91371
-ENERGY = {'ss': 30, 'sabre': D.row(SABRE)[D.F['ManaCost']], 'evis': D.row(EVIS)[D.F['ManaCost']],
+PISTOL, BROADSIDE = 91382, 91371
+ENERGY = {'ss': 30, 'sabre': 30, 'evis': D.row(EVIS)[D.F['ManaCost']],        # hero_resources.cpp:355-357
           'snd': D.row(SND)[D.F['ManaCost']], 'pistol': D.row(PISTOL)[D.F['ManaCost']],
           'broadside': D.row(BROADSIDE)[D.F['ManaCost']]}
 SND_HASTE = D.effect(SND, 1) / 100.0
@@ -68,7 +69,8 @@ def simulate(sim, picks):
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     st = sim.state
     st.update(cp=0, snd_until=-1.0, hits=0, opening_until=-1.0, steel_until=-1.0, marked_until=-1.0,
-              aim_until=-1.0, aim=0.0, powder_until=-1.0, frozen_at=-99.0, efficient_at=-99.0, ff_until=-1.0)
+              aim_until=-1.0, aim=0.0, powder_until=-1.0, frozen_at=-99.0, efficient_at=-99.0, ff_until=-1.0,
+              arcane_until=-1.0)
     sim.resource('energy', 100, 100, 10)
     others = sim.target.count - 1
     ff_gen = [0]
@@ -113,7 +115,9 @@ def simulate(sim, picks):
             st['hits'] = 0
             st['opening_until'] = sim.t + OPENING_SECONDS
         if steel and others:
-            sim.hit('Sabre Slash (Loaded Steel)', dealt * LOADED_STEEL_SPLASH, 'physical', 'spell', rune=True, crit=0.0)
+            # A share of the hit as dealt, armor in it: 91399 ignores armor (the engine's taken back out).
+            sim.hit('Sabre Slash (Loaded Steel)', dealt * LOADED_STEEL_SPLASH / sim.armor_factor(), 'physical',
+                    'spell', rune=True, crit=0.0)
 
     # ---- the pistol ----------------------------------------------------------------------------------------------
     def pistol(sim):
@@ -122,6 +126,9 @@ def simulate(sim, picks):
         if st['aim_until'] > sim.t:
             shot *= 1.0 + st['aim']
         st['aim_until'] = -1.0
+        if st['arcane_until'] > sim.t:
+            shot *= ARCANE_POWDER
+        st['arcane_until'] = -1.0
         if pick(0, 'Gunslinger'):
             sim.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True, crit=0.0)
             sim.at(0.25, lambda s: s.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True,
@@ -151,6 +158,8 @@ def simulate(sim, picks):
         if pick(2, 'Efficient Duelist') and sim.t - st['efficient_at'] >= EFFICIENT_EVERY:
             st['efficient_at'] = sim.t
             sim.gain('energy', PISTOL_COST)
+        if pick(2, 'Arcane Powder'):
+            st['arcane_until'] = sim.t + ARCANE_POWDER_SECONDS
         st['cp'] = min(5, st['cp'] + 1)
 
     # ---- finishers -----------------------------------------------------------------------------------------------

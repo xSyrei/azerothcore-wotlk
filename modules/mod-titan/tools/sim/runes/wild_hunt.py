@@ -1,12 +1,12 @@
-"""Rune of the Wild Hunt (33), hunter with a pet: src/runes.cpp Unleash (7085), KillCommand (7117), HuntArcane
-(7128), HuntStorm (7142), HuntCharge (7158), BestialWrath (7178), WrathTick (7187); the Spectral Beast's AI
-npc_titan_rune_spectral_beast (14415: its bite 14433, Bite 14499, Farewell 14554, SetData 14442); constants
+"""Rune of the Wild Hunt (33), hunter with a pet: src/runes.cpp Unleash (7087), KillCommand (7119), HuntArcane
+(7130), HuntStorm (7144), HuntCharge (7160), BestialWrath (7180), WrathTick (7189); the Spectral Beast's AI
+npc_titan_rune_spectral_beast (14481: its bite 14499, Bite 14565, Farewell 14620, SetData 14508); constants
 runes.cpp:1484-1502.
 
-LEVEL 60: Kill Command's trainer level is 66 (trainer_spell 34026), and wildcard.cpp's abilities keep their trainer
-levels (only LEVEL_ONE_ABILITIES come at 1), so a level 60 Hero has no Kill Command: the beasts come from Bestial
-Wrath alone (a beast a second while it lasts: 10 of them, 4 sec each, every 2 min). KILL_COMMAND = True plays a Hero
-who has it (a beast for 10 sec on its 60 sec cooldown, 5 sec in Bestial Wrath), for comparison.
+LEVEL 60: Kill Command's trainer level is 66 (trainer_spell 34026), but a Hero's ability first learned past 60 comes
+at 40 + its level past 60 (wildcard.cpp:843, Reachable): Kill Command from 46, so a level 60 Hero has it (a beast for
+10 sec on its 60 sec cooldown, 5 sec in Bestial Wrath) besides Bestial Wrath's (a beast a second while it lasts: 10
+of them, 4 sec each, every 2 min). KILL_COMMAND = False plays a Hero who has not rolled it, for comparison.
 
 The Hero: a local copy of Dixecups with a 2.8 sec bow (the two-hander's bare damage a second), ranged attack power =
 attack power (1028); no ammo. The pet (a level 60 hunter pet, AC Pet::InitStatsForLevel and Guardian::
@@ -38,7 +38,7 @@ SLOTS = [
     ['Fixed Prey', "Hunter's Command", 'Blood Scent', 'Arcane Hunt', 'Storm Hunt'],
     ['Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Marked Finale', 'Healing Companion'],
 ]
-KILL_COMMAND = False            # trainer level 66: not a level 60 Hero's
+KILL_COMMAND = True             # trainer level 66, a Hero's from 46 (wildcard.cpp:843, Reachable)
 
 _AP_PART = DIXECUPS.attack_power / 14.0
 HUNTER = dataclasses.replace(DIXECUPS, name='Dixecups (bow)', ranged_attack_power=DIXECUPS.attack_power,
@@ -65,7 +65,7 @@ BITE_CRIT = 0.05                                # a creature's spell crit (appro
 ARCANE, STEADY, MULTI, SERPENT = D.rank_at(3044), D.rank_at(56641), D.rank_at(2643), D.rank_at(1978)
 BESTIAL_WRATH, RAPID_FIRE, LIGHTNING_BOLT, IT, FROST_FEVER = (D.rank_at(19574), D.rank_at(3045), D.rank_at(403),
                                                               D.rank_at(45477), 55095)
-SERPENT_TICK_RAP = 0.04         # spell_bonus_data 1978 (its comment's parentheses hide it from data.py)
+SERPENT_TICK_RAP = D.coefficient(SERPENT, 'ap_dot')       # spell_bonus_data 1978: 0.04
 
 
 def simulate(sim, picks):
@@ -121,7 +121,7 @@ def simulate(sim, picks):
                 if st['ghost_until'] < s.t - 1e-6:
                     st['ghost_running'] = False
                     return
-                s.hit('Ghostfang', st['ghost_tick'], 'bleed', 'dot', rune=True)       # 91134: bleed, no armor
+                s.hit('Ghostfang', st['ghost_tick'], 'bleed', 'dot', rune=True)       # 91134 ignores armor
                 if st['ghost_until'] > s.t + 1e-6:
                     s.at(1.0, tick_fn)
                 else:

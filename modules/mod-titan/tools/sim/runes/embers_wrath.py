@@ -1,29 +1,33 @@
-"""Rune of Ember's Wrath (44), Cat Form: src/runes.cpp CinderFresh (10627), SpreadCinder (10654), CatFireBlast
-(10675), CinderSwipe (10722), EmberClawHit (10738), EmberBite (10760), EmpoweredClaw (10938), EmpoweredSwipe
-(10985), CatFormGate (11045), ExtendAura (7240), AddDot (7290); scripts spell_titan_rune_embers_fire_blast (13869),
-spell_titan_rune_cat_shock (13911), spell_titan_rune_cat_strike (13996), spell_titan_rune_ferocious_bite (14039),
-spell_titan_rune_cat_swipe (14064), the dot's Phoenix Scar (spell_titan_rune_dot); constants runes.cpp:1868-1915.
+"""Rune of Ember's Wrath (44), Cat Form: src/runes.cpp CinderFresh (10643), SpreadCinder (10670), CatFireBlast
+(10691), CinderSwipe (10741), EmberClawHit (10757), EmberBite (10779), EmberPyroblast (10800), EmpoweredClaw
+(10957), EmpoweredSwipe (11004), CatFormGate (11065), ExtendAura (7251), AddDot (7304); scripts
+spell_titan_rune_embers_fire_blast (13894), spell_titan_rune_pyroblast_ember (13195), spell_titan_rune_cat_shock
+(13936), spell_titan_rune_cat_cast (13973), spell_titan_rune_cat_strike (14071), spell_titan_rune_ferocious_bite,
+spell_titan_rune_cat_swipe, the dot's Phoenix Scar (spell_titan_rune_dot); constants runes.cpp:1868-1915.
 
 The Hero (level 60) in Cat Form: Dixecups' two-hander becomes the cat's paws (Player::CalculateMinMaxDamage: the
 weapon's bare damage over its speed, a 1.0 sec swing, attack power at 1.0: the same damage a second); 1028 attack
-power, 1797 spell power. Feral abilities 87.5% more (hero_resources.cpp:550), everything a player's 30% more
+power, 1797 spell power. Feral abilities 87.5% more (hero_resources.cpp:570), everything a player's 30% more
 (rune_power.cpp:35). Energy 10 a second, 100 most; combo points one a builder.
 Baseline: Mangle (Cat) kept up (bleeds 30% more), Rake kept up, Rip at 5 points when it is down, else Ferocious Bite
 (it eats up to 30 more Energy), Shred (one target) or Swipe (Cat) (the pack) otherwise. Fire Blast and Flame Shock
 are refused in Cat Form without the rune (CatFormGate).
 With the rune: Fire Blast on cooldown once the target bleeds from the Hero's Rake or Rip (the ignition), Flame Shock
 on cooldown (its own damage too) for the kindled strike (after Mangle and a bleed for the ignition): Claw (Blazing
-Strike) or Swipe (Fiery Explosion), the
-better of the two for the picks (each run both ways, the higher kept: a player learns which).
+Strike) or Swipe (Fiery Explosion), the better of the two for the picks (each run both ways, the higher kept: a player
+learns which). Phoenix Claws: Pyroblast (castable in Cat Form with the option: spell_titan_rune_cat_cast) on the
+Cinder Wound target whenever its burst is ready (8 sec), its own damage too; played with and without it, the higher
+kept (a 5 sec cast in a cat's rotation).
 
 Approximations: hits and procs are expected values; combo points and Energy deterministic. Pack: 5 enemies close
-together (every reach of 5 or 8 yards finds them). Blazing Bleed's tick (91466, Physical, no bleed mechanic) goes
-through armor; Rake, Rip and the rune's Fire and Frost do not. Ferocious Bite's extension of a Cinder Wound: up to 5 sec
-over the aura's own duration (CalcMaxDuration: Spell.dbc's 10 sec, not the 6 sec the wound is given), so up to 9 sec
-the first time (modelled). Frost Fever for Frozen Embers: Icy Touch (castable in Cat Form) kept up when picked, its
-damage counted as '(enabler)'. Tiger's Fury, feral talents and Savage Roar not modelled; mana not modelled.
-Options that do nothing here: Phoenix Claws (Pyroblast cannot be cast in Cat Form: NOT_SHAPESHIFTED, not among
-CatFormGate's freed spells), Healing Flame (a heal), Ember Rush's speed (its Energy back is modelled).
+together (every reach of 5 or 8 yards finds them). Blazing Bleed's tick (91466) is a bleed: no armor
+(hero_resources.cpp, BLEED_TICKS), Mangle's 30% on it (its bleed mechanic), as on Rake and Rip (taken as the tick is
+laid); the rune's Fire and Frost take no armor either. Ferocious Bite's extension of a Cinder Wound: up to 5 sec over
+the 6 sec the wound is given (EmberBite passes CinderMs); a new ignition starts it again (CatFireBlast resets the
+wound's maximum). Frost Fever for Frozen Embers: Icy Touch (castable in Cat Form) kept up when picked, its damage
+counted as '(enabler)'. Melee swings go on through Pyroblast's cast. Tiger's Fury, feral talents and Savage Roar not
+modelled; mana not modelled.
+Options that do nothing here: Healing Flame (a heal), Ember Rush's speed (its Energy back is modelled).
 """
 
 import dataclasses
@@ -44,7 +48,7 @@ CAT = dataclasses.replace(DIXECUPS, name='Dixecups (Cat Form)', weapon=tuple(
     [(v - _AP_PART * DIXECUPS.weapon[2]) / DIXECUPS.weapon[2] + _AP_PART for v in DIXECUPS.weapon[:2]] + [1.0]))
 
 PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
-FERAL = 1.25 * 1.5              # hero_resources.cpp:550 FERAL_SHARE
+FERAL = 1.25 * 1.5              # hero_resources.cpp:570 FERAL_SHARE
 MANGLE_BLEED = 1.3              # Mangle (Cat) 33982 effect 1: bleeds 30% more
 
 # runes.cpp:1868-1882, 1912-1915
@@ -60,13 +64,14 @@ WILDFIRE_CLAWS_TARGETS, FIRESTORM_TARGETS = 2, 3
 EMPOWER_SECONDS, CLAW_DOT_SECONDS = 10.0, 6.0
 CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, FIERY_WOUND_SHARE, NOVA_TARGETS = 1.0, 1.0, 0.75, 0.5, 8
 BURNING_RAKE_SECONDS = 6.0      # 91865
-CINDER_DBC_SECONDS = D.duration(91421)          # 10: ExtendAura's base (CalcMaxDuration)
+PHOENIX_CLAWS_EVERY, PHOENIX_CLAWS_POWER = 8.0, 0.4
 
 MANGLE, SHRED, RAKE, RIP, BITE, CLAW, SWIPE = (D.rank_at(33876), D.rank_at(5221), D.rank_at(1822), D.rank_at(1079),
                                               D.rank_at(22568), D.rank_at(1082), D.rank_at(62078))
 FIRE_BLAST, FLAME_SHOCK, IT, FROST_FEVER = D.rank_at(2136), D.rank_at(8050), D.rank_at(45477), 55095
+PYROBLAST = D.rank_at(11366)
 COST = {s: D.row(s)[D.F['ManaCost']] for s in (MANGLE, SHRED, RAKE, RIP, BITE, CLAW, SWIPE)}
-RAKE_AP, RAKE_TICK_AP = 0.01, 0.06            # spell_bonus_data 1822 (its comment's parentheses hide it from data.py)
+RAKE_AP, RAKE_TICK_AP = D.coefficient(RAKE, 'ap'), D.coefficient(RAKE, 'ap_dot')       # spell_bonus_data 1822
 RIP_PER_POINT = D._float(D.row(RIP)[D.E['ComboPoints']])
 BITE_PER_POINT = D._float(D.row(BITE)[D.E['ComboPoints']])
 BITE_ENERGY_MULT = D._float(D.row(BITE)[D.E['DamageMultiplier']])     # SpellEffects.cpp:495: ($f1 + AP/410) an Energy
@@ -95,12 +100,13 @@ class Dot:
             self.running = True
             self.sim.at(self.period, self._tick)
 
-    def add(self, fresh, seconds):
+    def add(self, fresh, seconds, mult=1.0):
         total = min(self.left() + fresh, 2.0 * fresh)
-        self.set(total / max(1, int(seconds / self.period + 1e-6)), seconds)
+        self.set(total / max(1, int(seconds / self.period + 1e-6)), seconds, mult)
 
-    def extend(self, seconds, most, base):
-        more = min(seconds, most - (self.max_dur - base))
+    def extend(self, seconds, most, given):
+        """ExtendAura with the duration the script gave it (none extended yet when the aura is shorter)."""
+        more = min(seconds, most - max(0.0, self.max_dur - given))
         if more > 0 and self.up():
             self.max_dur += more
             self.until += more
@@ -131,14 +137,14 @@ class Dot:
                 self.on_expire(sim)
 
 
-def play(sim, picks, kindled_swipe):
+def play(sim, picks, kindled_swipe, pyroblast=False):
     sim.p = CAT
     p = sim.p
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     st = sim.state
     st.update(cp=0, mangle_until=-1.0, kindled_until=-1.0, rush_until=-1.0, burning_until=-1.0, shred_at=-99.0,
-              spread_at=-99.0, frozen_at=-99.0, swipe_at=-99.0, ashen_at=-99.0, ff_until=-1.0)
+              spread_at=-99.0, frozen_at=-99.0, swipe_at=-99.0, ashen_at=-99.0, ff_until=-1.0, claws_at=-99.0)
     sim.resource('energy', 100, 100, 10)
     pack = sim.target.count > 1
     others = sim.target.count - 1
@@ -163,8 +169,8 @@ def play(sim, picks, kindled_swipe):
     wound = Dot(sim, 'Cinder Wound', 'fire', 2.0, on_expire=phoenix_scar(1))                   # 91421 on the target
     spread_main = Dot(sim, 'Cinder Wound', 'fire', 2.0, on_expire=phoenix_scar(1))             # 91423 on the target
     spread_others = Dot(sim, 'Cinder Wound', 'fire', 2.0, targets=others, on_expire=phoenix_scar(others))
-    blazing = Dot(sim, 'Blazing Bleed', 'physical', 1.0)                                       # 91466: armor
-    blazing_others = Dot(sim, 'Blazing Bleed', 'physical', 1.0, targets=others)
+    blazing = Dot(sim, 'Blazing Bleed', 'bleed', 1.0)                                          # 91466: a bleed
+    blazing_others = Dot(sim, 'Blazing Bleed', 'bleed', 1.0, targets=others)
     ff_gen = [0]
 
     def bleed_mult():
@@ -221,7 +227,7 @@ def play(sim, picks, kindled_swipe):
         if rune:
             target = wound if wound.up() else spread_main
             if target.up():
-                target.extend(BITE_EXTEND * points, BITE_EXTEND_MOST, CINDER_DBC_SECONDS)
+                target.extend(BITE_EXTEND * points, BITE_EXTEND_MOST, CINDER_SECONDS)
                 if pick(1, 'Smoldering Bite'):
                     target.now()
 
@@ -245,10 +251,10 @@ def play(sim, picks, kindled_swipe):
                         'spell', targets=seconds, rune=True)
             elif wildfire:
                 sim.hit('Blazing Strike', dealt * WILDFIRE_ALONE, 'fire', 'spell', rune=True)
-            blazing.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS)
+            blazing.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS, bleed_mult())
             if seconds:
                 blazing_others.targets = seconds
-                blazing_others.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS)
+                blazing_others.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS, bleed_mult())
 
     def swipe(sim):
         feral('Swipe (Cat)', sim.weapon() * D.effect(SWIPE, 0) / 100.0, targets=sim.target.count)
@@ -284,6 +290,7 @@ def play(sim, picks, kindled_swipe):
             spread_others.add(source.left(), source.until - sim.t)
         if bleeding():
             wound.add(cinder_fresh(), CINDER_SECONDS)
+            wound.max_dur = CINDER_SECONDS              # a new wound: Ferocious Bite's 5 sec its own again
             if pick(2, 'Ashen Renewal') and sim.t - st['ashen_at'] >= ASHEN_EVERY:
                 st['ashen_at'] = sim.t
                 sim.gain('energy', ASHEN_ENERGY)
@@ -299,6 +306,19 @@ def play(sim, picks, kindled_swipe):
         for i in range(1, 7):
             sim.at(3.0 * i, lambda s: fs_gen[0] == gen and s.hit('Flame Shock', tick * PLAYER_POWER, 'fire', 'dot'))
         st['kindled_until'] = sim.t + EMPOWER_SECONDS
+
+    py_gen = [0]
+
+    def pyroblast_cast(sim):
+        sim.hit('Pyroblast', (D.effect(PYROBLAST, 0) + D.coefficient(PYROBLAST) * sp) * PLAYER_POWER, 'fire', 'spell')
+        py_gen[0] += 1
+        gen = py_gen[0]
+        tick = D.effect(PYROBLAST, 1) + D.coefficient(PYROBLAST, 'dot') * sp
+        for i in range(1, int(D.duration(PYROBLAST) / 3.0) + 1):
+            sim.at(3.0 * i, lambda s: py_gen[0] == gen and s.hit('Pyroblast', tick * PLAYER_POWER, 'fire', 'dot'))
+        if has_wound() and sim.t - st['claws_at'] >= PHOENIX_CLAWS_EVERY:
+            st['claws_at'] = sim.t
+            sim.hit('Phoenix Claws', sp * PHOENIX_CLAWS_POWER, 'fire', 'spell', rune=True)
 
     def icy_touch(sim):
         st['ff_until'] = sim.t + D.duration(FROST_FEVER)
@@ -334,6 +354,9 @@ def play(sim, picks, kindled_swipe):
                 return lambda: sim.use('Flame Shock', flame_shock, cooldown=D.cooldown(FLAME_SHOCK))
             if pick(0, 'Frozen Embers') and st['ff_until'] <= t:
                 return lambda: sim.use('Icy Touch', icy_touch)
+            if (pyroblast and pick(1, 'Phoenix Claws') and has_wound()
+                    and t + D.cast_time(PYROBLAST) - st['claws_at'] >= PHOENIX_CLAWS_EVERY):
+                return lambda: sim.use('Pyroblast', pyroblast_cast, cast=D.cast_time(PYROBLAST))
         if st['mangle_until'] <= t + 1.0:
             return strike(MANGLE, 'Mangle (Cat)', mangle)
         if rune and not bleeding():
@@ -355,11 +378,13 @@ def simulate(sim, picks):
     if picks is None:
         play(sim, None, False)
         return
-    best = max((False, True), key=lambda way: _trial(sim, picks, way))
-    play(sim, picks, best)
+    ways = [(swipe, pyro) for swipe in (False, True)
+            for pyro in ((False, True) if SLOTS[1][picks[1]] == 'Phoenix Claws' else (False,))]
+    best = max(ways, key=lambda way: _trial(sim, picks, way))
+    play(sim, picks, *best)
 
 
 def _trial(sim, picks, way):
     trial = Sim(sim.p, sim.target, sim.duration)
-    play(trial, picks, way)
+    play(trial, picks, *way)
     return trial.result()['dps']

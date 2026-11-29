@@ -3156,7 +3156,7 @@ namespace
     void Mend(Player* player, Unit* ally, uint32 spellId, float amount);
     AuraEffect* RankedEffect(Unit* unit, uint32 firstRank, ObjectGuid caster);
     void Ward(Player* player, Unit* unit, uint32 spellId, float amount);
-    void ExtendAura(Aura* aura, int32 ms, int32 most);
+    void ExtendAura(Aura* aura, int32 ms, int32 most, int32 given = 0);
     float SchoolBonus(Player* player, SpellSchoolMask school);
 
     // A heal over time's tick made from healing the Hero's healing done bonuses are already in (a share of a heal
@@ -5960,7 +5960,9 @@ namespace
         return state.TrueshotPendingUntil && Now() < state.TrueshotPendingUntil;
     }
 
-    // Trueshot's Aimed Shot landing (its damage dealt): the pierce, the mark, the charges, the recovery.
+    // Trueshot's Aimed Shot landing (its damage dealt, after its target's armor): the pierce, the mark, the charges,
+    // the recovery. The pierce and Marked Ricochet are shares of it, armor not taken again (93379 ignores it,
+    // hero_resources.cpp).
     void TrueshotLanded(Player* player, Unit* target, float hit)
     {
         State& state = StateOf(player);
@@ -7264,10 +7266,14 @@ namespace
         return player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, school);
     }
 
-    // An aura ms longer, at most `most` over its application's own duration (a new cast starts again).
-    void ExtendAura(Aura* aura, int32 ms, int32 most)
+    // An aura ms longer, at most `most` over its application's own duration (a new cast starts again): its spell's
+    // duration, or `given` for an aura the script gave its own (a rune's wound, 6 sec where its spell says 10).
+    void ExtendAura(Aura* aura, int32 ms, int32 most, int32 given)
     {
-        int32 more = std::min(ms, most - (aura->GetMaxDuration() - aura->CalcMaxDuration()));
+        int32 extended = aura->GetMaxDuration() - (given ? given : aura->CalcMaxDuration());
+        if (given)
+            extended = std::max(0, extended);       // given less (a spread wound, its source's time left): none yet
+        int32 more = std::min(ms, most - extended);
         if (more <= 0)
             return;
         aura->SetMaxDuration(aura->GetMaxDuration() + more);
@@ -9778,8 +9784,9 @@ namespace
         return bonus;
     }
 
-    // A Sabre Slash that hit (damage, its target's): every third (Quick Draw: second) readies Opening Shot; Loaded
-    // Steel's, one more enemy within 5 yards for 40%.
+    // A Sabre Slash that hit (damage, its target's, after its armor): every third (Quick Draw: second) readies
+    // Opening Shot; Loaded Steel's, one more enemy within 5 yards for 40% (armor not taken again: 91399 ignores it,
+    // hero_resources.cpp).
     void SabreSlash(Player* player, Unit* target, float damage)
     {
         State& state = StateOf(player);
@@ -9801,19 +9808,18 @@ namespace
         }
     }
 
-    // A Fire Blast hit: Loaded Powder, the next Pistol Shot within 8 sec explodes. An Arcane Shot hit: Arcane
-    // Powder's 25% more.
+    // A Fire Blast hit: Loaded Powder, the next Pistol Shot within 8 sec explodes. (Arcane Powder answers Pistol
+    // Shot itself, Arcane Shot's button while the rune is bound: FirePistol.)
     void DuelistStrike(Player* player, uint32 firstRank)
     {
         if (firstRank == SPELL_FIRE_BLAST)
             Renew(player, SPELL_LOADED_POWDER);
-        if (firstRank == SPELL_ARCANE_SHOT && HasDuelistMarker(player, MOD_ARCANE_POWDER))
-            Renew(player, SPELL_ARCANE_POWDER);
     }
 
     // Pistol Shot on its target: 60% of attack power (Heavy Caliber 40% more; Dead Aim, Arcane Powder) and a combo
     // point; Gunslinger, twice at 65%; Scattershot, a 10-yard cone, up to 3 more for half. Then Loaded Steel, the
-    // powder's explosion, Storm Pistol, Marked Shot, Frozen Powder, Cut and Run, Efficient Duelist, Healing Powder.
+    // powder's explosion, Storm Pistol, Marked Shot, Frozen Powder, Cut and Run, Efficient Duelist, Healing Powder,
+    // Arcane Powder (the next Pistol Shot within 8 sec 25% more).
     void FirePistol(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -9907,6 +9913,8 @@ namespace
             Report(player, SPELL_HEALING_POWDER, 'H', heal);
             player->CastCustomSpell(player, SPELL_HEALING_POWDER, &heal, nullptr, nullptr, true);
         }
+        if (HasDuelistMarker(player, MOD_ARCANE_POWDER))
+            Renew(player, SPELL_ARCANE_POWDER);
         if (target->IsAlive())
             player->AddComboPoints(target, 1);
     }
@@ -10759,6 +10767,9 @@ namespace
             return;
         float fresh = CinderFresh(player);
         AddDot(player, target, SPELL_CINDER_WOUND, fresh, CinderMs(player));
+        // A new wound, Ferocious Bite's 5 sec its own again (a refreshed aura keeps its longer maximum: Lasting).
+        if (Aura* wound = target->GetAura(SPELL_CINDER_WOUND, me))
+            wound->SetMaxDuration(CinderMs(player));
         Trace(player, Acore::StringFormat("Cinder Wound: {} over {} sec", int32(fresh), CinderMs(player) / 1000));
         if (HasEmbersMarker(player, MOD_ASHEN_RENEWAL) && Ready(state.AshenRenewalAt, ASHEN_EVERY_MS))
         {
@@ -10812,7 +10823,7 @@ namespace
         Aura* wound = CinderAura(player, target);
         if (!wound)
             return;
-        ExtendAura(wound, BITE_EXTEND_MS * int32(points), BITE_EXTEND_MOST_MS);
+        ExtendAura(wound, BITE_EXTEND_MS * int32(points), BITE_EXTEND_MOST_MS, CinderMs(player));
         if (!HasEmbersMarker(player, MOD_SMOLDERING_BITE))
             return;
         auto tick = dotTicks.find({ target->GetGUID(), wound->GetId(), player->GetGUID() });
@@ -11089,10 +11100,11 @@ namespace
         unit->m_Events.AddEventAtOffset([unit]() { SetCatLook(unit); }, 100ms);
     }
 
-    // A spell a Cat may cast with its rune (Fire Blast, Flame Shock: Ember's Wrath; Frost Shock: Whitefang): its "not
-    // while shapeshifted" rule is gone from both copies so the client lets it be tried; here it holds for anyone in
-    // a form but a Cat with the rune (a stance never had it).
-    SpellCastResult CatFormGate(Unit* caster, uint32 runeAura)
+    // A spell a Cat may cast with its rune (Fire Blast, Flame Shock: Ember's Wrath; Frost Shock: Whitefang) or its
+    // rune's option (Pyroblast: Phoenix Claws; Frostbolt: Predator's Chill, Clawing Cold; Flame Shock: Flamefang):
+    // its "not while shapeshifted" rule is gone from both copies so the client lets it be tried; here it holds for
+    // anyone in a form but a Cat that may (catMay; a stance never had it).
+    SpellCastResult CatFormGate(Unit* caster, bool catMay)
     {
         ShapeshiftForm form = caster->GetShapeshiftForm();
         if (form == FORM_NONE)
@@ -11100,7 +11112,13 @@ namespace
         SpellShapeshiftFormEntry const* shape = sSpellShapeshiftFormStore.LookupEntry(form);
         if (shape && (shape->flags1 & SHAPESHIFT_FLAG_STANCE))
             return SPELL_CAST_OK;
-        return form == FORM_CAT && caster->HasAura(runeAura) ? SPELL_CAST_OK : SPELL_FAILED_NOT_SHAPESHIFT;
+        return form == FORM_CAT && catMay ? SPELL_CAST_OK : SPELL_FAILED_NOT_SHAPESHIFT;
+    }
+
+    // The rune is bound and its option chosen (a Cat may cast the spell the option answers).
+    bool CatOption(Unit* caster, uint32 runeAura, uint32 firstMarker, uint8 modifier)
+    {
+        return caster->HasAura(runeAura) && Marked(caster, firstMarker, modifier);
     }
 
     // The Cat Form copies the runes first taught (Fire Blast 91420, Icy Touch 91440) are gone: a Hero who learned one
@@ -13623,8 +13641,6 @@ class spell_titan_rune_extended_hit : public SpellScript
                     HuntArcane(player, target);
                 if (horizon)
                     HorizonStrike(player, target, first);
-                if (player->HasAura(SPELL_RUNE_DUELIST))
-                    DuelistStrike(player, first);
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
                     OwlShot(player, target, first);
                 break;
@@ -13948,7 +13964,7 @@ class spell_titan_rune_embers_fire_blast : public SpellScript
 
     SpellCastResult Check()
     {
-        return CatFormGate(GetCaster(), SPELL_RUNE_EMBERS_WRATH);
+        return CatFormGate(GetCaster(), GetCaster()->HasAura(SPELL_RUNE_EMBERS_WRATH));
     }
 
     void Ignite()
@@ -13982,8 +13998,8 @@ class spell_titan_rune_cat_form : public AuraScript
     }
 };
 
-// Flame Shock and Frost Shock (every rank): in Cat Form with their rune (Ember's Wrath, Whitefang), and the next Claw
-// or Swipe empowered: Kindled, Frostbitten.
+// Flame Shock and Frost Shock (every rank): in Cat Form with their rune (Ember's Wrath, Whitefang; Flame Shock with
+// Whitefang's Flamefang too, for its shatter), and the next Claw or Swipe empowered: Kindled, Frostbitten.
 class spell_titan_rune_cat_shock : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_cat_shock);
@@ -13992,7 +14008,11 @@ class spell_titan_rune_cat_shock : public SpellScript
 
     SpellCastResult Check()
     {
-        return CatFormGate(GetCaster(), Fire() ? SPELL_RUNE_EMBERS_WRATH : SPELL_RUNE_WHITEFANG);
+        Unit* caster = GetCaster();
+        if (!Fire())
+            return CatFormGate(caster, caster->HasAura(SPELL_RUNE_WHITEFANG));
+        return CatFormGate(caster, caster->HasAura(SPELL_RUNE_EMBERS_WRATH)
+            || CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_FLAMEFANG));
     }
 
     void Empower()
@@ -14010,6 +14030,43 @@ class spell_titan_rune_cat_shock : public SpellScript
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_cat_shock::Check);
         AfterHit += SpellHitFn(spell_titan_rune_cat_shock::Empower);
+    }
+};
+
+// Pyroblast, Frostbolt and Moonfire (every rank): in Cat Form only with the rune option that uses them there (Ember's
+// Wrath's Phoenix Claws; Whitefang's Predator's Chill or Clawing Cold; Whitefang's Moonfrost). Pyroblast and
+// Frostbolt lose their "not while shapeshifted" rule at load, Moonfire gains Cat Form among its forms (Moonkin's);
+// out of Cat Form each is as ever.
+class spell_titan_rune_cat_cast : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_cat_cast);
+
+    SpellCastResult Check()
+    {
+        Unit* caster = GetCaster();
+        switch (FirstRank(GetSpellInfo()))
+        {
+            case SPELL_PYROBLAST:
+                return CatFormGate(caster,
+                    CatOption(caster, SPELL_RUNE_EMBERS_WRATH, SPELL_EMBERS_MODIFIER_FIRST, MOD_PHOENIX_CLAWS));
+            case SPELL_FROSTBOLT:
+                return CatFormGate(caster,
+                    CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_PREDATORS_CHILL)
+                    || CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_CLAWING_COLD));
+            case SPELL_MOONFIRE:
+                // Its other forms are the core's to judge (Moonkin Form yes, the rest no).
+                if (caster->GetShapeshiftForm() != FORM_CAT
+                    || CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_MOONFROST_FANG))
+                    return SPELL_CAST_OK;
+                return SPELL_FAILED_NOT_SHAPESHIFT;
+            default:
+                return SPELL_CAST_OK;
+        }
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_cat_cast::Check);
     }
 };
 
@@ -14031,9 +14088,10 @@ class spell_titan_rune_whitefang_icy_touch : public SpellScript
     }
 };
 
-// Fire Blast's, Flame Shock's and Frost Shock's ranks (the player's): no "not while shapeshifted" rule at load (the
-// runes' scripts keep it for everyone but a Cat with the rune: CatFormGate), as the client patch does
-// (patch_spells.py, RUNE_FREED).
+// Fire Blast's, Flame Shock's, Frost Shock's, Pyroblast's and Frostbolt's ranks (the player's): no "not while
+// shapeshifted" rule at load; Moonfire's may be cast in Cat Form (the runes' scripts keep them for everyone but a Cat
+// with the rune or its option: CatFormGate, spell_titan_rune_cat_cast), as the client patch does (patch_spells.py,
+// RUNE_FREED).
 // The Duelist's Eviscerate with Opening Shot ready: its combo points counted as the cast starts, for the next
 // Pistol Shot (DuelistEviscerate).
 class titan_runes_duelist_finisher : public PlayerScript
@@ -14058,12 +14116,20 @@ public:
 
     void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
     {
-        static constexpr std::array<uint32, 27> FREED = { 2136, 2137, 2138, 8412, 8413, 10197, 10199, 27078, 27079,
+        static constexpr std::array<uint32, 55> FREED = { 2136, 2137, 2138, 8412, 8413, 10197, 10199, 27078, 27079,
             42872, 42873,                                                               // Fire Blast
             8050, 8052, 8053, 10447, 10448, 29228, 25457, 49232, 49233,                 // Flame Shock
-            8056, 8058, 10472, 10473, 25464, 49235, 49236 };                            // Frost Shock
+            8056, 8058, 10472, 10473, 25464, 49235, 49236,                              // Frost Shock
+            11366, 12505, 12522, 12523, 12524, 12525, 12526, 18809, 27132, 33938, 42890, 42891,     // Pyroblast
+            116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304, 27071, 27072, 38697, 42841,
+            42842 };                                                                    // Frostbolt
+        static constexpr std::array<uint32, 14> MOONFIRE = { 8921, 8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834,
+            9835, 26987, 26988, 48462, 48463 };
         if (std::find(FREED.begin(), FREED.end(), spellInfo->Id) != FREED.end())
             spellInfo->Attributes &= ~SPELL_ATTR0_NOT_SHAPESHIFTED;
+        // Moonfire keeps its rule for the other forms: Cat Form joins Moonkin Form among those it may be cast in.
+        if (std::find(MOONFIRE.begin(), MOONFIRE.end(), spellInfo->Id) != MOONFIRE.end())
+            spellInfo->Stances |= 1 << (FORM_CAT - 1);
     }
 };
 
@@ -14750,6 +14816,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_embers_fire_blast);
     RegisterSpellScript(spell_titan_rune_whitefang_icy_touch);
     RegisterSpellScript(spell_titan_rune_cat_shock);
+    RegisterSpellScript(spell_titan_rune_cat_cast);
     new titan_runes_load();
     new titan_runes_duelist_finisher();
     RegisterSpellScript(spell_titan_rune_cat_strike);

@@ -353,6 +353,17 @@ public:
     static constexpr std::array<uint32, 12> SINISTER_STRIKE = { 1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294,
         26861, 26862, 48637, 48638 };
     static constexpr uint32 SINISTER_STRIKE_ENERGY = 30;
+    // The Duelist's Sabre Slash (Sinister Strike's copy, in its place while the rune is bound) costs the same 30.
+    static constexpr uint32 SABRE_SLASH = 91370;
+    // Hits dealt as a share of a hit that armor already reduced (Trueshot's pierce and Marked Ricochet, the Duelist's
+    // Loaded Steel strike): armor doesn't reduce them again.
+    static constexpr std::array<uint32, 2> MITIGATED_SHARES = { 93379, 91399 };
+    // The runes' bleeds' ticks (Ember's Wrath's Blazing Bleed, the Wild Hunt's Ghostfang, the Spectral Blade's Open
+    // Wound): bleeds like Rake's and Rip's, armor never reduces them. Each is the direct damage spell the script deals
+    // every second, which armor reduces whatever its mechanic (Unit::IsDamageReducedByArmor checks the bleed only for
+    // an aura's own tick), so it ignores armor.
+    static constexpr uint32 BLAZING_BLEED_TICK = 91466;
+    static constexpr std::array<uint32, 3> BLEED_TICKS = { BLAZING_BLEED_TICK, 91134, 90984 };
     static constexpr uint32 HEARTHSTONE = 8690;
     static constexpr uint32 HEARTHSTONE_COOLDOWN_MS = 5 * MINUTE * IN_MILLISECONDS;
     // Maelstrom Weapon's talent ranks (51528-51532).
@@ -424,11 +435,20 @@ public:
                 spellInfo->DurationEntry = thirtyMinutes;
 
         // Thunder Clap (every rank) costs 10 Rage, not 20; Sinister Strike 30 Energy, not 45; the Hearthstone cools
-        // down in 5 minutes, not 30. The client patch does the same (patch_spells.py, hero_tuning).
+        // down in 5 minutes, not 30. The client patch does the same (patch_spells.py, hero_tuning; Sabre Slash's in
+        // patch_runes.py).
         if (std::find(THUNDER_CLAP.begin(), THUNDER_CLAP.end(), spellInfo->Id) != THUNDER_CLAP.end())
             spellInfo->ManaCost = THUNDER_CLAP_RAGE;
-        if (std::find(SINISTER_STRIKE.begin(), SINISTER_STRIKE.end(), spellInfo->Id) != SINISTER_STRIKE.end())
+        if (std::find(SINISTER_STRIKE.begin(), SINISTER_STRIKE.end(), spellInfo->Id) != SINISTER_STRIKE.end()
+            || spellInfo->Id == SABRE_SLASH)
             spellInfo->ManaCost = SINISTER_STRIKE_ENERGY;
+        if (std::find(MITIGATED_SHARES.begin(), MITIGATED_SHARES.end(), spellInfo->Id) != MITIGATED_SHARES.end()
+            || std::find(BLEED_TICKS.begin(), BLEED_TICKS.end(), spellInfo->Id) != BLEED_TICKS.end())
+            spellInfo->AttributesCu |= SPELL_ATTR0_CU_IGNORE_ARMOR;
+        // Blazing Bleed's tick is a bleed (shown so, and raised by what raises bleeds: Mangle, Trauma), as Ghostfang's
+        // and Open Wound's are; patch_runes.py's copy has it too.
+        if (spellInfo->Id == BLAZING_BLEED_TICK)
+            spellInfo->_GetEffect(EFFECT_0).Mechanic = MECHANIC_BLEED;
         if (spellInfo->Id == HEARTHSTONE)
             spellInfo->CategoryRecoveryTime = HEARTHSTONE_COOLDOWN_MS;
 

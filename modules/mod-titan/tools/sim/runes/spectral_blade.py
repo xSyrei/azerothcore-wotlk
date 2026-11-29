@@ -44,7 +44,7 @@ DAGGER_NORMALIZED = 1.7
 USE_SND = True           # the baseline's Slice and Dice (the rune's rotation spends every finisher on Eviscerate)
 
 PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
-ROGUE_SHARE = 1.3               # hero_resources.cpp:550: every Rogue ability 30% more
+ROGUE_SHARE = 1.3               # hero_resources.cpp:570: every Rogue ability 30% more
 
 # runes.cpp:1451-1471
 PHANTOM_RUSH = 4.0
@@ -133,7 +133,7 @@ def simulate(sim, picks):
     swp = {'until': -1.0}
     phantom_wound = Dot(sim, 'Phantom Wound', 'shadow')
     corrupted = Dot(sim, 'Corrupted Blade', 'shadow')
-    open_wounds = Dot(sim, 'Open Wound', 'bleed')               # 90984: bleed mechanic, no armor
+    open_wounds = Dot(sim, 'Open Wound', 'bleed')               # 90984 ignores armor (hero_resources.cpp)
     open_cleave = Dot(sim, 'Open Wound', 'bleed', targets=min(CLEAVE_TARGETS, others))
     open_marked = Dot(sim, 'Open Wound', 'bleed', targets=min(1, others))
     enab = {'ff': -1.0, 'fs': -1.0, 'corr': -1.0, 'rend': -1.0}
