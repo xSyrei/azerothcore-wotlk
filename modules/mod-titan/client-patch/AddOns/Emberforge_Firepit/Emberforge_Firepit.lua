@@ -142,9 +142,15 @@ end
 
 -- The wave tracker ------------------------------------------------------------------------------------------------
 -- On the right, under the minimap (as a dungeon's objectives): the wave, its time running out on a bar, the enemies
--- alive, the Heroes standing, and the run's news (a boss coming, the last one falling). Drag it anywhere.
+-- alive, the Heroes standing, the enemy forces by kind, the affixes, and the run's news (a boss coming, the last one
+-- falling). Drawn large, on the Firepit's painting; drag it anywhere, /firepit scale to size it.
 
-local HUD_W, HUD_H = 236, 196
+local HUD_W, HUD_H, HUD_PAD = 320, 286, 16
+local SCALE_DEFAULT, SCALE_MIN, SCALE_MAX = 1, 0.6, 2
+local RESULTS_SCALE = 1.2                       -- the recap: a window of its own, as the queue's
+local FORCE_ICON = 20                           -- the enemy forces' kind icons
+
+local ApplyScale
 local hud = CreateFrame("Frame", "EmberforgeFirepitHud", UIParent)
 hud:SetWidth(HUD_W)
 hud:SetHeight(HUD_H)
@@ -152,61 +158,83 @@ hud:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -24, -250)
 hud:SetFrameStrata("MEDIUM")
 Movable(hud)
 hud:Hide()
-hud.shade = hud:CreateTexture(nil, "BACKGROUND")
-hud.shade:SetAllPoints()
-hud.shade:SetTexture(1, 1, 1, 1)
-if hud.shade.SetGradientAlpha then
-    hud.shade:SetGradientAlpha("HORIZONTAL", 0.04, 0.02, 0.015, 0, 0.04, 0.02, 0.015, 0.85)
+Dress(hud, 0.74)
+-- The ember glow along the top, under the header.
+hud.glow = hud:CreateTexture(nil, "ARTWORK")
+hud.glow:SetPoint("TOPLEFT", 1, -1)
+hud.glow:SetPoint("TOPRIGHT", -1, -1)
+hud.glow:SetHeight(44)
+hud.glow:SetTexture(1, 1, 1, 1)
+if hud.glow.SetGradientAlpha then
+    hud.glow:SetGradientAlpha("VERTICAL", 1, 0.4, 0.1, 0, 1, 0.4, 0.1, 0.22)
 end
 
-hud.title = Label(hud, 11, CREAM)
-hud.title:SetPoint("TOPLEFT", 12, -8)
+hud.icon = hud:CreateTexture(nil, "ARTWORK")
+hud.icon:SetWidth(24)
+hud.icon:SetHeight(24)
+hud.icon:SetPoint("TOPLEFT", HUD_PAD - 2, -11)
+hud.icon:SetTexture(ICON)
+hud.title = Label(hud, 15, CREAM)
+hud.title:SetPoint("LEFT", hud.icon, "RIGHT", 8, 0)
 hud.title:SetText("THE FIREPIT")
-hud.boss = Label(hud, 10, { 1, 0.3, 0.22 })
-hud.boss:SetPoint("TOPRIGHT", -12, -9)
-Line(hud, 12, 24, HUD_W - 24, 1, true)
+hud.boss = Label(hud, 14, { 1, 0.3, 0.22 })
+hud.boss:SetPoint("TOPRIGHT", -HUD_PAD, -16)
+Line(hud, HUD_PAD, 42, HUD_W - HUD_PAD * 2, 2, true)
 
-hud.wave = Label(hud, 20, BODY)
-hud.wave:SetPoint("TOPLEFT", 12, -31)
-hud.timer = Label(hud, 13, CREAM)
-hud.timer:SetPoint("TOPRIGHT", -12, -36)
+hud.wave = Label(hud, 32, BODY)
+hud.wave:SetPoint("TOPLEFT", HUD_PAD, -52)
+hud.timer = Label(hud, 24, CREAM)
+hud.timer:SetPoint("TOPRIGHT", -HUD_PAD, -58)
 
 hud.bar = CreateFrame("StatusBar", nil, hud)
-hud.bar:SetPoint("TOPLEFT", 12, -58)
-hud.bar:SetWidth(HUD_W - 24)
-hud.bar:SetHeight(8)
+hud.bar:SetPoint("TOPLEFT", HUD_PAD, -94)
+hud.bar:SetWidth(HUD_W - HUD_PAD * 2)
+hud.bar:SetHeight(14)
 hud.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
 hud.bar:SetStatusBarColor(1, 0.45, 0.12)
 hud.bar:SetMinMaxValues(0, 60)
 hud.bar.back = hud.bar:CreateTexture(nil, "BACKGROUND")
 hud.bar.back:SetAllPoints()
-hud.bar.back:SetTexture(0, 0, 0, 0.6)
+hud.bar.back:SetTexture(0, 0, 0, 0.7)
+for _, edge in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+    { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false } }) do
+    local line = hud.bar:CreateTexture(nil, "OVERLAY")
+    line:SetTexture(BRONZE[1], BRONZE[2], BRONZE[3], 0.9)
+    line:SetPoint(edge[1])
+    line:SetPoint(edge[2])
+    if edge[3] then
+        line:SetHeight(1)
+    else
+        line:SetWidth(1)
+    end
+end
 
 local function Row(y, name)
-    local label = Label(hud, 11, PALE)
-    label:SetPoint("TOPLEFT", 12, -y)
+    local label = Label(hud, 15, PALE)
+    label:SetPoint("TOPLEFT", HUD_PAD, -y)
     label:SetText(name)
-    local value = Label(hud, 12, BODY)
-    value:SetPoint("TOPRIGHT", -12, -y)
+    local value = Label(hud, 18, BODY)
+    value:SetPoint("TOPRIGHT", -HUD_PAD, -(y - 2))
     return value
 end
-hud.enemies = Row(76, "Enemies")
-hud.standing = Row(94, "Standing")
-Line(hud, 12, 114, HUD_W - 24, 1)
-hud.event = Label(hud, 10, { 1, 0.62, 0.3 })
-hud.event:SetPoint("TOPLEFT", 12, -120)
-hud.event:SetWidth(HUD_W - 24)
-hud.event:SetJustifyH("LEFT")
--- The Enemy Forces (F): the living enemies by role, the reinforcements apart, the priority badges.
-hud.forces = Label(hud, 10, BODY)
-hud.forces:SetPoint("BOTTOMLEFT", 12, 26)
-hud.forces:SetWidth(HUD_W - 24)
+hud.enemies = Row(122, "Enemies")
+hud.standing = Row(148, "Heroes standing")
+Line(hud, HUD_PAD, 174, HUD_W - HUD_PAD * 2, 1)
+-- The Enemy Forces (F): the living enemies by kind, the reinforcements apart, the priority badges.
+hud.forces = Label(hud, 14, BODY)
+hud.forces:SetPoint("TOPLEFT", HUD_PAD, -184)
+hud.forces:SetWidth(HUD_W - HUD_PAD * 2)
 hud.forces:SetJustifyH("LEFT")
 hud.forces:SetText("")
+-- The run's news (A).
+hud.event = Label(hud, 14, { 1, 0.62, 0.3 })
+hud.event:SetPoint("TOPLEFT", HUD_PAD, -212)
+hud.event:SetWidth(HUD_W - HUD_PAD * 2)
+hud.event:SetJustifyH("LEFT")
 -- The world affixes active now (X), at the bottom.
-hud.affixes = Label(hud, 10, { 1, 0.78, 0.45 })
-hud.affixes:SetPoint("BOTTOMLEFT", 12, 8)
-hud.affixes:SetWidth(HUD_W - 24)
+hud.affixes = Label(hud, 13, { 1, 0.78, 0.45 })
+hud.affixes:SetPoint("BOTTOMLEFT", HUD_PAD, 12)
+hud.affixes:SetWidth(HUD_W - HUD_PAD * 2)
 hud.affixes:SetJustifyH("LEFT")
 hud.affixes:SetText("")
 
@@ -1212,11 +1240,11 @@ local function OnMessage(message)
             local count = n(i + 1)
             total = total + count
             if count > 0 then
-                parts[#parts + 1] = "|T" .. ART .. icon .. ":14:14:0:-1|t" .. count
+                parts[#parts + 1] = "|T" .. ART .. icon .. ":" .. FORCE_ICON .. ":" .. FORCE_ICON .. ":0:-2|t" .. count
             end
         end
         local queued = n(8)
-        local text = "ENEMY FORCES " .. total .. (#parts > 0 and ("  " .. table.concat(parts, "  ")) or "")
+        local text = "ENEMY FORCES " .. total .. (#parts > 0 and ("    " .. table.concat(parts, "   ")) or "")
         if queued > 0 then
             text = text .. (total == 0 and " |cffffd060INCOMING " or " |cffffd060Queued ") .. queued .. "|r"
         end
@@ -1255,6 +1283,18 @@ local function OnMessage(message)
     end
 end
 
+-- The Firepit's windows sized together: the tracker, the recap and the queue (each from its own size), kept per
+-- character (/firepit scale).
+ApplyScale = function(scale)
+    scale = tonumber(scale) or SCALE_DEFAULT
+    scale = math.max(SCALE_MIN, math.min(SCALE_MAX, scale))
+    EmberforgeFirepitScale = scale
+    hud:SetScale(scale)
+    results:SetScale(RESULTS_SCALE * scale)
+    finder:SetScale(FINDER_SCALE * scale)
+    return scale
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("CHAT_MSG_ADDON")
 events:RegisterEvent("ADDON_LOADED")
@@ -1267,13 +1307,29 @@ events:SetScript("OnEvent", function(_, event, prefix, message)
         if prefix == "Emberforge_Firepit" and EmberforgeFirepitLast then
             run = EmberforgeFirepitLast
         end
+        if prefix == "Emberforge_Firepit" then
+            ApplyScale(EmberforgeFirepitScale)
+        end
     elseif prefix == PREFIX and message then
         OnMessage(message)
     end
 end)
 
 SLASH_EMBERFORGEFIREPIT1 = "/firepit"
-SlashCmdList.EMBERFORGEFIREPIT = function()
+SlashCmdList.EMBERFORGEFIREPIT = function(input)
+    local word, value = (input or ""):match("^%s*(%a*)%s*(.-)%s*$")
+    if word == "scale" then
+        if value == "" then
+            DEFAULT_CHAT_FRAME:AddMessage("|cffff7f2aThe Firepit:|r its windows are at " .. EmberforgeFirepitScale
+                .. "; /firepit scale <" .. SCALE_MIN .. " to " .. SCALE_MAX .. "> to change it.")
+            return
+        end
+        local scale = ApplyScale(value)
+        hud:Show()
+        hudState.seen = GetTime()
+        DEFAULT_CHAT_FRAME:AddMessage("|cffff7f2aThe Firepit:|r windows at " .. scale .. ".")
+        return
+    end
     if #run.players == 0 then
         DEFAULT_CHAT_FRAME:AddMessage("|cffff7f2aThe Firepit:|r no run yet. Find the Firepit Keeper beside Silas "
             .. "Darkmoon in Stormwind or Orgrimmar.")

@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **The Firepit's wave tracker is bigger and clearer:** on the Firepit's painting, the wave and its clock in large
+  type, a thicker timer bar, the enemies and Heroes standing, the enemy forces with larger icons, the news and the
+  affixes. The results window is larger too. `/firepit scale <0.6 to 2>` sizes all the Firepit's windows (kept per
+  character).
 - **Fixed: talents skipped the runes' replacement abilities.** The abilities a rune puts in another's place now count
   as that ability for your talents, rune tiers and their effects:
   - **Trueshot** is Aimed Shot: Barrage, Improved Barrage, Marked for Death, Mortal Shots, Piercing Shots and the

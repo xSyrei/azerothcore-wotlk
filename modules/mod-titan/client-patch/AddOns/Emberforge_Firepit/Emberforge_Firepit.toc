@@ -2,5 +2,5 @@
 ## Title: Emberforge Firepit
 ## Notes: The Firepit: the wave bar during a run, and the full results after it.
 ## Author: Project Emberforge
-## SavedVariablesPerCharacter: EmberforgeFirepitLast
+## SavedVariablesPerCharacter: EmberforgeFirepitLast, EmberforgeFirepitScale
 Emberforge_Firepit.lua
