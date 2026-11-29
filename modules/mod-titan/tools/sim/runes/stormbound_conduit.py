@@ -123,7 +123,8 @@ def _play(sim, picks, threshold):
             return
         if n > 1:
             forked = has('Forked Conduit')
-            strike('Stormbound Arc', hit * (FORKED_ARC if forked else CONDUIT_ARC), targets=min(n - 1, 2 if forked else 1))
+            strike('Stormbound Arc', hit * (FORKED_ARC if forked else CONDUIT_ARC),
+                   targets=min(n - 1, 2 if forked else 1))
         if has('Overload'):
             strike('Overload', hit * OVERLOAD_SHARE * OVERLOAD_CHANCE)
             add(OVERLOAD_CHANCE)
@@ -155,7 +156,8 @@ def _play(sim, picks, threshold):
         if released <= 0:
             return
         full = st['full']
-        hit = power * FULM_POWER * released * (1.0 + FULM_STEP * released) * ((OVERFLOW_FULL if has('Overflow') else FULL_CHARGE) if full else 1.0)
+        full_more = (OVERFLOW_FULL if has('Overflow') else FULL_CHARGE) if full else 1.0
+        hit = power * FULM_POWER * released * (1.0 + FULM_STEP * released) * full_more
         hit *= galvanize() * land
         if has('Chain Fulmination'):
             hit *= CHAIN_BONUS

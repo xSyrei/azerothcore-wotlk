@@ -641,20 +641,20 @@ utility or a tradeoff) take one pick each, from three.
     Wrath's Sunlight (91321), Starfire's collision (91323, 100% of Arcane spell power, 90% of it on up to 4 more
     within 8 yards: `Collide`) and Moonlight (91322), Wrath's flare (91324, 40% of Nature spell power, 75% of it on
     up to 4 more within 8 yards) and fresh Sunlight; 5 enemies marked at most. The spell power is never less than
-    the known Starfire rank's average damage (`ConvergencePower`), with the school's damage done bonuses. The first rune with its **Extended Options**: 5
-    choices a slot (`RuneDef::Choices`), markers 91600 + slot * 5 + choice (91330-91338 retired; the old three stay
-    first in each slot, so saved picks keep their meaning), new spells 91615 (Flame Eclipse) and 91619 (Lunar
-    Aftershock; 91616-91618, Frozen Eclipse, Insect Renewal's haste and Astral Ward, retired with the rework, Lunar
-    Aftershock and Total Eclipse in their slots). Eventide's fields overlap (`EventideField`, 4 at most); Total
-    Eclipse counts flares (`ConvergenceFlares`). Always-on interactions: a collision on the Hero's Moonfire target
-    hits one more within 8 yd for 40%; a flare extends their Insect Swarm 2 sec (6 sec an application, from
-    `GetMaxDuration - CalcMaxDuration`, `ExtendAura`); Lightning Bolt (`spell_titan_rune_extended_hit`) spends
-    Moonlight for a 75% flare, no Sunlight, 6 sec a target. Astral Rupture: a flare deals the rupture's next tick at
-    once and shortens it a tick. Steady Orbit makes the next Wrath or Starfire 40% faster (91327).
-  - **Extended Options, Arcane Mind, Phoenix Wake, Astral Horizon, Guiding Light**: markers 91670 (Mind), 91620
-    (Phoenix), 91645 (Horizon), 91695 (Guiding), each + slot * 5 + choice (their first nine blocks retired), and
-    their new spells after them (25 ids a rune). The rule: cores take the document's numbers where they raise
-    ours (Phoenix host 55%, Guiding arrival two pulses, Horizon's two-bolt launch; Arcane Mind's 40% missiles stay
+    the known Starfire rank's average damage (`ConvergencePower`), with the school's damage done bonuses. The first
+    rune with its **Extended Options**: 5 choices a slot (`RuneDef::Choices`), markers 91600 + slot * 5 + choice
+    (91330-91338 retired; the old three stay first in each slot, so saved picks keep their meaning), new spells 91615
+    (Flame Eclipse) and 91619 (Lunar Aftershock; 91616-91618, Frozen Eclipse, Insect Renewal's haste and Astral Ward,
+    retired with the rework, Lunar Aftershock and Total Eclipse in their slots). Eventide's fields overlap
+    (`EventideField`, 4 at most); Total Eclipse counts flares (`ConvergenceFlares`). Always-on interactions: a collision
+    on the Hero's Moonfire target hits one more within 8 yd for 40%; a flare extends their Insect Swarm 2 sec (6 sec an
+    application, from `GetMaxDuration - CalcMaxDuration`, `ExtendAura`); Lightning Bolt
+    (`spell_titan_rune_extended_hit`) spends Moonlight for a 75% flare, no Sunlight, 6 sec a target. Astral Rupture: a
+    flare deals the rupture's next tick at once and shortens it a tick. Steady Orbit makes the next Wrath or Starfire
+  40% faster (91327). - **Extended Options, Arcane Mind, Phoenix Wake, Astral Horizon, Guiding Light**: markers 91670
+    (Mind), 91620 (Phoenix), 91645 (Horizon), 91695 (Guiding), each + slot * 5 + choice (their first nine blocks
+    retired), and their new spells after them (25 ids a rune). The rule: cores take the document's numbers where they
+    raise ours (Phoenix host 55%, Guiding arrival two pulses, Horizon's two-bolt launch; Arcane Mind's 40% missiles stay
     above its 30%); the nine first options keep their tuning; the interactions and new options follow the
     document, a "% spell power" through `RunePower` (spell power, never less than the core spell's known rank's
     average; the school's damage bonuses), or as a share of the rune's own pulse or bolt where it has one.
@@ -745,9 +745,9 @@ utility or a tradeoff) take one pick each, from three.
     Hero's Corruption on every enemy it strikes and opens a Rift on the seeded one; Collapsing Rift 93324 (Siphon
     Conduit's heal 93323 retired). Howling North (`NorthHit`,
     `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341; Trueshot (93376, 1.5 sec, 93377 with Steady
-    Aim; Steady Shot's copy) is taught in Aimed Shot's place (`TeachTrueshot`); Steady Shot and Arcane Shot give Aim (93383,
-    `TrueshotAimShot`), and its script looses the rune's own ranged shot (93382, `ReleaseTrueshot`; Deadeye's crit
-    93385 worn for its cast), its pierce in `TrueshotLanded` (`spell_titan_rune_trueshot_shot`).
+    Aim; Steady Shot's copy) is taught in Aimed Shot's place (`TeachTrueshot`); Steady Shot and Arcane Shot give
+    Aim (93383, `TrueshotAimShot`), and its script looses the rune's own ranged shot (93382, `ReleaseTrueshot`;
+    Deadeye's crit 93385 worn for its cast), its pierce in `TrueshotLanded` (`spell_titan_rune_trueshot_shot`).
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
     (53; Healer; Rejuvenation; Emberforge's own design), **Iron Reckoning** (54; Tank; Shield Block, Shield Slam):
     blocks 93400, 93425 and 93450, their own icons (icons/spells/Ability_Rune_ScarletBenediction, _Evergrove,
@@ -824,8 +824,8 @@ utility or a tradeoff) take one pick each, from three.
   - **Duelist** (42; Melee; Sinister Strike): the rune teaches Sabre Slash (91370, Sinister Strike rank 1's copy;
     the server adds the known rank's bonus; Sinister Strike's buttons become it, and back when unbound), Pistol Shot
     (91382; it needs Opening Shot, 91381, every third Sabre Slash hit): 110% AP (91383) and a combo point; and
-    Broadside (91371, a finishing move, 12 sec): 3 blasts (91372) of 45% AP plus 7% per combo point. All three in the Rogue tab
-    (patch_runes.SPELL_CLASSES).
+    Broadside (91371, a finishing move, 12 sec): 3 blasts (91372) of 45% AP plus 7% per combo point. All three in the
+    Rogue tab (patch_runes.SPELL_CLASSES).
     Its slots: Sabre, Pistol, Cannon-Fire. Rapid Shots (Pistol) and Quick Reload (Cannon-Fire) act on every finishing
     move that spends combo points (`titan_runes_duelist_finisher`, a moment after the cast): each point a 10% chance
     to reset Pistol Shot, ready Opening Shot and grant Rapid Shots (91386, 10 sec: the next shot gives its 20 Energy

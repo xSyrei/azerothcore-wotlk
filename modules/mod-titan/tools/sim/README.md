@@ -10,9 +10,9 @@ TITAN_SIM_DBC=<patched Spell.dbc folder> TITAN_SIM_STOCK_DBC=<stock DBC folder> 
 
 `TITAN_SIM_OUT=<file>` writes `out/<file>` instead of `out/results.json`. Tanks use the pack model
 (`engine.TANK_PACK_GROWTH`: each enemy past the first adds 10% of a lone enemy's damage, a pack of 5 dealing 1.4x,
-and reductions are scored at that incoming, `Sim.tank_incoming`); `TITAN_SIM_PACK=0` turns it off. `TITAN_SIM_PROFILE=<profile>` plays every
-damage rune on that profile (`equal`: Dixecups at the healer's gear budget; `striker`: that budget as attack power),
-to compare them on one Hero.
+and reductions are scored at that incoming, `Sim.tank_incoming`); `TITAN_SIM_PACK=0` turns it off.
+`TITAN_SIM_PROFILE=<profile>` plays every damage rune on that profile (`equal`: Dixecups at the healer's gear budget;
+`striker`: that budget as attack power), to compare them on one Hero.
 
 `TITAN_SIM_EFFECTIVE=1` scores the healers on effective healing instead of raw: the group (5 allies, 12,000 health
 each) takes `TITAN_SIM_DTPS` damage a second (default 8,000; the tank 40%, the other four 15% each), and a heal fills

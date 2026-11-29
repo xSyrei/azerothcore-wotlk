@@ -555,8 +555,8 @@ BUILT = {
         ],
     },
     26: {
-        'core': 'Every heal of yours on your **Soothing Mist** target spills over: a **Wandering Mist** heals your most '
-                'injured ally nearby for 60% of it.',
+        'core': 'Every heal of yours on your **Soothing Mist** target spills over: a **Wandering Mist** heals your '
+                'most injured ally nearby for 60% of it.',
         'slots': ['Mistflow', 'Technique', 'Approach'],
         'asks': ['Where your mist wanders', 'What you weave into it', 'What the mist leaves'],
         'texts': [
@@ -706,8 +706,8 @@ BUILT = {
             'The echo heals for 155% of your power.',
             'The echo strikes your mark for 100% of your power and heals for 105%.',
             'Echoes take turns: a 155% heal with the 15% strike, then a 90% heal with a 100% strike.',
-            'While your Earth Shield is on your vow, the echo heals for 140% of your power and shields your vow for 25% '
-            'for 4 sec.',
+            'While your Earth Shield is on your vow, the echo heals for 140% of your power and shields your vow for '
+            '25% for 4 sec.',
             'The echo strikes your mark for 80% of your power (50% more as Fire on your Flame Shock) and heals for '
             '105%.',
             'The echo travels from your vow toward your mark, touching up to 3 on the way for 70% each.',
