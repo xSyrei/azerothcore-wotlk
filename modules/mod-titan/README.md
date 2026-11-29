@@ -542,19 +542,18 @@ utility or a tradeoff) take one pick each, from three.
   Focused Peal (the target alone, 60% more), Distant Rumble (10 yards), Deafening Impact (30% slow, 3 sec, 90777);
   Sheltering Reverberation (3% health absorb per enemy, up to 15%, 6 sec, 90776), Battle Rhythm (2 rage per enemy),
   Rolling Thunder (1 sec off Thunder Clap per enemy).
-- **The Rune of the Wellspring** (rune 25; Healers; needs Chain Heal). Every Chain Heal jumps once more from its
-  last target (90792, its bolt 90795) to the most injured ally within 12.5 yards it did not heal, for 40% of its first
-  heal, and heals the Hero's Earth Shield wearer 20% more. Split Tributary (2 allies, 25% each), Deep Current (40% more
-  below half health), Concentrated Current (20% more); Flowing Waters (Earth Shield's heals flow on, half), Bedrock
-  (40% on the wearer), Renewed Shield (a charge back; the three need Earth Shield); Tidal Shelter (an absorb, 90793),
-  Renewing Current (over 4 sec, 90794), Long Reach (20 yards).
-- **The Rune of the Wandering Mist** (rune 26; Healers; Soothing Mist). Every Soothing Mist tick sends a **Wandering
-  Mist** (90811) to the most injured ally within 20 yards of its target for 25% of the tick; Enveloping Mist and
-  Vivify on the channel target are cast at once and keep the channel. Flowing Currents (30 yards), Drifting Mist (2
-  allies, 15% each), Jade Shelter (an absorb of 10%, 90814); Comforting Veil (a lesser Enveloping Mist, 30%, 90812),
-  Vivacious Flow (Vivify: 30% to that ally), Peaceful Focus (Soothing Mist 15% more with Enveloping Mist); Effortless
-  Breathing (25% less mana), Lingering Mist (the channel's end: 2 ticks over 4 sec, 90813), Deep Breath (0.3% mana
-  per Wandering Mist).
+- **The Rune of the Wellspring** (rune 25; Healers; Chain Heal and Riptide; reworked). Riptide places the Hero's
+  **Wellspring** (93190) on its target for 20 sec (renewed by Riptide there, moved by Riptide on another ally, what it
+  holds with it). Every heal of theirs on the bearer fills it with 60% of what it healed (no overhealing; up to 300%
+  of spell power; out of combat it runs dry). Chain Heal on the bearer heals them 20% more and releases it to the most
+  injured other allies within 12.5 yards (90792), at most 150% of spell power each, up to 3; the rest stays. Its
+  options in `WellFill`, `ReleaseWell`, `WellHeal`, `WellTouch`, `WellTick`; Jade Current weaves two Chain Heals a
+  Soothing Mist (`spell_titan_rune_chain_heal`). Earth Shield is no longer part of it.
+- **The Rune of the Wandering Mist** (rune 26; Healers; Soothing Mist; reworked). Every heal of the Hero's on their
+  Soothing Mist target while they channel it (its ticks, Vivify and Enveloping Mist woven into it, anything) spills
+  over: a **Wandering Mist** (90811) heals the most injured other ally within 20 yards for 60% of it (`Wander`, from
+  titan_runes_unit's heal hook; `MistHeal` its follow-ups). Holy Thread and Chain of Jade weave Holy Shock and Chain
+  Heal into the channel (`MistWeave` in the extended hit's check); Lingering Mist is 93143.
 - **Changing a rune:** `.unbindrune [1|2]` (any player, out of combat; a GM's with a Hero selected does it for them)
   lets go of the active specialization's runes (1 the first, 2 the second, none given both) and their modifiers and
   opens the panel to bind again.
@@ -570,13 +569,10 @@ utility or a tradeoff) take one pick each, from three.
   swing to each enemy in it (up to 6), the first 25% more, 0.6 sec later. Executioner's Cut, Whirling Steel, Raking
   Passage; Overpowering Echo, Bloodletting (30% of the hit a second for 4 sec, a bleed: no armor), Aftershock;
   Relentless, Battlefield Claim, Second Wind (1% health per enemy hit, 90865).
-- **The Rune of the Dawnbound Crusader** (rune 29; Healer or Melee DPS; Crusader Strike or Holy Shock). Each sends a
-  **Dawn Echo** 0.75 sec later: half of its damage again on the same enemy, or half of Holy Shock's healing on the most
-  injured ally within 15 yards (a Healer's Crusader Strike echoes as a heal). Sunburst (40% to 5 more within 8
-  yards), Focused Dawn (40% more), Communion (both, 35% each); Sacred Ground, Steadfast (Holy Shock echoes twice),
-  Judgment's Echo (a Judgement echoes level x 5 + power); Dawn's Mercy (20% of echo damage heals the Hero), Swift Dawn
-  (0.5 sec off both cooldowns per echo), Radiant Ward (25% as an absorb, 90900). The first draft's Dawn Vow is
-  unlearned at login.
+- **The Rune of the Dawnbound Crusader** (rune 29; Healer or Melee DPS; reworked). Dawn Vow (90891) in Beacon of
+  Light's place; Judgment marks its enemy (93290) and sends a **Dawn Echo**; Crusader Strike on the mark or Holy Shock
+  sends one too (3 sec apart). Every echo heals the most injured ally near the vow (90894: 140% of power) and strikes
+  the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`); Dawnfire (93292) took Frostfire Dawn's place.
 - **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay and Mind Blast). Mind Flay calls a **Hollow
   Echo** (creature 910122) to the Hero's side for 10 sec, 3 at most: it follows them and flays their target (40% of a
   tick); Mind Blast turns every echo on its target in a barrage (3 bolts, 60% of a tick each). Gathering (4), Lasting
@@ -621,9 +617,10 @@ utility or a tradeoff) take one pick each, from three.
     Orb; once every 12 sec): 6 sec, a bolt a second (91262, cast by the Orb, the Hero's) for 20% of the Barrage.
     Satellite: no creature; the Hero wears the Orb circling them (91268, its look turning 4 yards out, the client's
     own animation) and its bolts fly from them.
-  - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal): Prayer of Mending places the
-    Guiding Star (91281) instead of its prayer: a pulse every 2 sec (half a Prayer of Mending); Flash Heal or
-    Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
+  - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
+    Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
+    Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
+    `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
   - Astral Horizon's Orb flies at 20 yards a second until an enemy is within 3 yards, then drifts at 1.5 (Event
     Horizon: stops), always 0.5 yard over the ground (`OrbFly`).
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
@@ -661,7 +658,8 @@ utility or a tradeoff) take one pick each, from three.
     - Astral Horizon: the launch 91660 (2 bolts), Arcane Blast's 35% empower, Arcane Explosion's pulse 91661,
       Starfire's split. Orbital Lightning 91662, Starward Satellite, Shattering Orbit, Distant Spark, Evoked Remnant
       (its summon lives 2 sec longer to allow it), Astral Shelter 91663.
-    - Guiding Light: the Renew trail 91710 (every 2 sec), Greater Heal's ward 91711, Earth Shield arrival heal.
+    - Guiding Light: Greater Heal's ward 91711, Earth Shield arrival heal (the Renew trail 91710 unused since the
+      rework).
       Earthen Star, Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell, Renewed Farewell.
   - **Extended Options, Spectral Blade, Elune's Guardian, Hollow Congregation**: markers 91720 (Blade), 91745
     (Elune), 91770 (Hollow), new spells after each block (Blade 91735-91744, Elune 91760-91764, Hollow 91785-91788;
@@ -741,8 +739,9 @@ utility or a tradeoff) take one pick each, from three.
     AfterHit the core keeps only what it healed, nothing on a full ally, which spent no Echo and built no Benediction.
     Scarlet Bloom is in the Echo slot and Echo Chamber in the Bloom slot, so Scarlet Bloom goes with Reversion (the
     picks that were either cleared once by `titan_runes_zz_extended_reset9.sql`). The
-    Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, as much as the Hero's
-    Rejuvenation ticks); `GrowStack`, `GroveRejuvenation` (its stacks and health taken in the extended hit's BeforeHit),
+    Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, half again as much as the
+    Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks and
+    health taken in the extended hit's BeforeHit),
     `GroveSeek`; Lifebloom's bloom has its own script (its druid the original caster). Iron Reckoning's bulwark (93466)
     has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as
     it ends); the impact in `IronImpact`, the interactions in `IronAbility`.
@@ -757,8 +756,8 @@ utility or a tradeoff) take one pick each, from three.
     over time ticks and the ground's ticks stay without one (their aura or ground shows).
   - **Extended Options, the redesigns (Wellspring, Echoing Thunder, Stormbound Conduit, Shattered Sun, Dawnbound
     Crusader)**: markers 93175, 93200, 93225, 93250, 93275 (their 3-choice blocks retired); every pick cleared once by
-    `titan_runes_zz_extended_reset5.sql`. The Wellspring: its mark 93190 on the Earth Shield bearer (`LayWell`,
-    `ReleaseWell`, `WellTouch`, `WellShield`). Echoing Thunder: the Thunderfield ground 93215 (or the small storm
+    `titan_runes_zz_extended_reset5.sql`. The Wellspring: its mark 93190 on the Riptide target (`PlaceWell`,
+    `ReleaseWell`, `WellTouch`, `WellFill`). Echoing Thunder: the Thunderfield ground 93215 (or the small storm
     about the Hero, 90772, when it follows them; `ChargeThunder`, `InThunderfield`, `ThunderEcho`,
     `ThunderAbility`). The Stormbound Conduit: Conductive 93240 holds the bolt's hit (`ConduitHit`, `ChainArc`,
     `ShieldArc`); its aura no longer procs. The Shattered Sun: shards kept in the Hero's state (`Embed`, `Fracture`,
@@ -778,8 +777,8 @@ utility or a tradeoff) take one pick each, from three.
     cleared once by `titan_runes_zz_extended_reset4.sql`. Black Covenant: Blood Pact and Earthen Pact through
     `TankAbility`, the Siphon's options in `SiphonTick` (Soul Siphon's own range is 30 yards; without Unfettered
     Drain the channel ends beyond 25), Blood Intercession through the Blood Boil script. Wandering Mist: `MistHeal`
-    (each Mist's follow-ups), Holy Thread and Chain of Jade through the extended hit script (`MistWatch` remembers
-    the channel's target when they begin, as they end the channel); Rolling Mist (90813, once Lingering Mist) on a
+    (each Mist's follow-ups), Holy Thread and Chain of Jade woven through the extended hit script (`MistWeave`);
+    Rolling Mist (90813, once Lingering Mist) on a
     channel begun on another ally within a second. Wild Hunt: Arcane Shot's and Storm Hunt's charges
     (`HuntArcane`, `HuntStorm`) spent by the beast's next bite.
   - **Ursoc's Champion** (41; Tank; Bear Form, Barkskin, Maul): Barkskin in Bear Form raises Ursoc's Guard (91341,

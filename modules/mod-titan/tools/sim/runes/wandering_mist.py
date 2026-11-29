@@ -1,4 +1,16 @@
-"""Rune of the Wandering Mist (26), healer: src/runes.cpp MistChannelTarget, SecondaryAlly, MistHeal, Wander, MistWatch,
+"""Rune of the Wandering Mist (26), healer, after the rework (.agents/plans/rune-rework/26_WanderingMist.md).
+Code: src/runes.cpp MistHeal, MistOwnHeal, Wander (titan_runes_unit's heal hook), MistWeave (the extended hit's
+Watch), spell_titan_rune_soothing_mist / _mist_technique; constants after the MistModifier enum. Every heal of the
+Hero's on their Soothing Mist target (its ticks, the woven Vivify and Enveloping Mist ticks, Holy Shock or Chain Heal
+woven with Holy Thread / Chain of Jade) spills over: a Wandering Mist of WANDER_SHARE of it to the most injured other
+ally. Vivacious Flow, Peaceful Focus, Holy Thread, Chain of Jade, Flowing Currents, Gathering Mists, Lingering Mist
+(Effortless Breathing's place), Jade Shelter, Renewing Breath and Earthen Cocoon are new or changed. The stored
+shares are the tooltip's; rune power triples them. The most injured ally is the one the engine's deficits say (in
+turn while none is hurt); heals name their ally for the effective-healing cap.
+
+Before the rework (the model it grew from; its approximations hold where the above does not change them):
+
+Rune of the Wandering Mist (26), healer: src/runes.cpp MistChannelTarget, SecondaryAlly, MistHeal, Wander, MistWatch,
 MistTechnique (runes.cpp:3944-4058), spell_titan_rune_soothing_mist / _mist_technique (runes.cpp:12135-12273),
 Peaceful Focus (runes.cpp:13012-13018), the extended hit's MistTechnique call (runes.cpp:13483-13485); constants at
 runes.cpp:1001-1026; the Monk's spells in src/monk.cpp. Rune power triples its heals (rune_power.h HEALING: 90811,
@@ -41,29 +53,32 @@ RUNE, NAME, ROLE, PROFILE = 26, 'Wandering Mist', 'heal', 'healer'
 SLOTS = [
     ['Flowing Currents', 'Drifting Mist', 'Gathering Mists', 'Renewing Mist', 'Tidal Mist'],
     ['Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Holy Thread', 'Chain of Jade'],
-    ['Effortless Breathing', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath', 'Earthen Cocoon'],
+    ['Lingering Mist', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath', 'Earthen Cocoon'],
 ]
-FIXED = os.environ.get('TITAN_SIM_MIST_FIXED', '1') == '1'   # the scripts bind every rank now (titan_runes.sql)
 ONCE = os.environ.get('TITAN_SIM_ONCE', '1') == '1'          # the splash pays healing done once (monk.cpp)
+_e = lambda k, v: float(os.environ.get(k, v))
 
-# runes.cpp:1011-1025
-WANDER_SHARE, DRIFTING_SHARE, VEIL_SHARE, VIVACIOUS_SHARE = 0.25, 0.15, 0.3, 0.3
-JADE_SHELTER_SHARE, PEACEFUL_PCT, SOOTHING_MIST_TICKS, ROLLING_TICKS = 0.3, 15.0, 8, 2
-MIST_RENEW, GATHERING_MISTS, TIDAL_MIST_SHARE, HOLY_THREAD_SHARE, CHAIN_OF_JADE_SHARE = 1.15, 1.25, 0.4, 0.25, 0.3
+# runes.cpp:1011-1025, then the rework's (WM_* to tune)
+WANDER_SHARE = _e('WM_SHARE', '0.6')        # of each heal on the mist target (a tick: its aura amount)
+FLOWING_SHARE = _e('WM_FLOWING', '0.2')     # Flowing Currents: the mist jumps on to one more for this much of it
+DRIFTING_SHARE = _e('WM_DRIFT', '0.6')      # Drifting Mist: two allies, this much each
+GATHERING_MISTS = _e('WM_GATHER', '1.6')    # below half health
+VEIL_SHARE, VIVACIOUS_MORE, PEACEFUL_PCT = 0.3, _e('WM_VIV', '1.15'), _e('WM_PEACE', '60')
+JADE_SHELTER_SHARE = _e('WM_SHELTER', '0.15')     # of every Wandering Mist (no cooldown now)
+LINGERING_SHARE, LINGERING_TICKS = _e('WM_LINGER', '0.15'), 4
+COCOON_SHARE = _e('WM_COCOON', '0.6')       # Earthen Cocoon: below half health, a shield of this much of it
+SOOTHING_MIST_TICKS, ROLLING_TICKS = 8, int(_e('WM_ROLL', '4'))
+MIST_RENEW, BREATH_RENEW = 1.15, _e('WM_BREATH', '1.6')
+HOLY_THREAD = _e('WM_THREAD', '2.0')        # Holy Thread: its Wandering Mist this much bigger
+TIDAL_MIST_SHARE = _e('WM_TIDAL', '1.5')
 MIST_RENEW_S, MIST_RENEW_MOST_S, ROLLING_SWITCH_S = 2.0, 6.0, 1.0
-RENEWING_MIST_EVERY, TIDAL_MIST_EVERY, HOLY_THREAD_EVERY, CHAIN_OF_JADE_EVERY = 6.0, 6.0, 8.0, 8.0
-ROLLING_EVERY, JADE_SHELTER_EVERY, RENEWING_BREATH_TICK = 12.0, 8.0, 3
+RENEWING_MIST_EVERY, TIDAL_MIST_EVERY, CHAIN_OF_JADE_EVERY = _e('WM_RENEW_EVERY', '3'), 6.0, 8.0
+ROLLING_EVERY = 12.0
 ENVELOPING_PCT, SPLASH_PCT = 0.3, 0.5                  # monk.cpp:648, 152
 
 ALLIES, TANK, OTHERS = 5, 0, [1, 2, 3, 4]
 BELOW_HALF, RENEW_EVERY = 0.25, 5.0
-# The upkeep (its instants end the channel) after every second channel only: the best of every 1-4 channels (a pick
-# that does nothing averaged 3117 hps with the upkeep after each, 3219 every second, 3192 every third).
 UPKEEP_EVERY = 2
-# Holy Thread / Chain of Jade need Holy Shock / Chain Heal begun during the channel (MistWatch, runes.cpp:3997),
-# ending it: worth less than the channel they end (2912 / 2951 hps on average against 3135 for Peaceful Focus), so
-# a good player never does it and the options never fire.
-BREAK_FOR_THREAD = BREAK_FOR_JADE = False
 
 SOOTHING_MIST, VIVIFY, RENEWING_MIST, ENVELOPING_MIST = (D.rank_at(90300), D.rank_at(90301), D.rank_at(90302),
                                                          D.rank_at(90303))
@@ -79,7 +94,7 @@ def coef(spell_id, kind='direct'):
 
 
 def simulate(sim, picks):
-    rune = picks is not None and FIXED
+    rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     hp = sim.p.healing_power
     st = sim.state
@@ -102,10 +117,14 @@ def simulate(sim, picks):
     def channelling():
         return sim.t < st['channel_until'] - 1e-9
 
-    def next_other():
+    def next_other(skip=None):
+        """The most injured other ally (the engine's deficits), in turn while none is hurt."""
+        sim._bleed()
         a = OTHERS[st['turn'] % 4]
         st['turn'] += 1
-        return a
+        pool = [x for x in OTHERS if x != skip]
+        worst = max(pool, key=lambda x: sim.deficit[x])
+        return worst if sim.deficit[worst] > 0 else (a if a != skip else pool[0])
 
     def extend_renew(a, more):
         r = st['renew'][a]
@@ -114,42 +133,51 @@ def simulate(sim, picks):
             if more > 0:
                 r[0] += more
                 r[1] += more
-                sim.heal('Renew (extended)', st['renew_tick'] * more / 3.0, can_crit=False)
+                sim.heal('Renew (extended)', st['renew_tick'] * more / 3.0, can_crit=False, ally=a)
 
-    def mist_heal(ally, amount):
-        """MistHeal (runes.cpp:3938): 90811 (can't crit, no caster modifiers)."""
-        sim.heal('Wandering Mist', amount, rune=True, modifiers=False, can_crit=False)
+    def mist_heal(ally, amount, source='Wandering Mist'):
+        """MistHeal (runes.cpp:3965): 90811 (can't crit, no caster modifiers)."""
+        sim.heal(source, amount, rune=True, modifiers=False, can_crit=False, ally=ally)
         if pick(0, 'Renewing Mist') and ready('renewing', RENEWING_MIST_EVERY) and sim.t < st['renew'][ally][0]:
             stamp('renewing')
             extend_renew(ally, MIST_RENEW_S)
         if pick(0, 'Tidal Mist') and sim.t < st['riptide'][ally] and ready('tidal', TIDAL_MIST_EVERY):
             stamp('tidal')
             sim.heal('Tidal Mist', amount * TIDAL_MIST_SHARE, rune=True, modifiers=False)
-        if pick(2, 'Jade Shelter') and ready('shelter', JADE_SHELTER_EVERY):
-            stamp('shelter')
+        if pick(2, 'Jade Shelter'):
             sim.shield('Jade Shelter', amount * JADE_SHELTER_SHARE, rune=True)
+        if pick(2, 'Lingering Mist'):
+            tick = amount * LINGERING_SHARE / LINGERING_TICKS / sim.p.healing_done      # paid once
+            for i in range(1, LINGERING_TICKS + 1):
+                sim.at(float(i), lambda s: s.heal('Lingering Mist', tick, rune=True, can_crit=False, ally=ally))
+        if pick(2, 'Earthen Cocoon'):
+            sim.shield('Earthen Cocoon', amount * COCOON_SHARE * BELOW_HALF, rune=True)
 
-    def wander(tick):
-        """Wander (runes.cpp:3980): the tick's aura amount (no healing done in it)."""
+    def spill(heal):
+        """The rework's Wander: a heal on the mist target (as it landed, before its crit) spills over."""
+        if not (rune and channelling()) or heal <= 0:
+            return
         drifting = pick(0, 'Drifting Mist')
+        first = None
         for _ in range(2 if drifting else 1):
-            ally = next_other()
-            amount = tick * (DRIFTING_SHARE if drifting else WANDER_SHARE)
+            ally = next_other(skip=first)
+            first = ally
+            amount = heal * WANDER_SHARE * (DRIFTING_SHARE if drifting else 1.0)
             if sim.t < st['renew'][ally][0]:
-                amount *= MIST_RENEW
+                amount *= BREATH_RENEW if pick(2, 'Renewing Breath') else MIST_RENEW
             if pick(0, 'Gathering Mists'):
                 amount *= 1.0 + BELOW_HALF * (GATHERING_MISTS - 1.0)
             mist_heal(ally, amount)
+            if pick(0, 'Flowing Currents'):
+                mist_heal(next_other(skip=ally), amount * FLOWING_SHARE)
 
     def soothing_tick(sim, n):
         tick = D.effect(SOOTHING_MIST, 0) + coef(SOOTHING_MIST, 'dot') * hp
         heal = on_tank(tick)
         if pick(1, 'Peaceful Focus') and enveloped():
             heal *= 1.0 + PEACEFUL_PCT / 100.0
-        sim.heal('Soothing Mist', heal, can_crit=False)
-        if pick(2, 'Renewing Breath') and n == RENEWING_BREATH_TICK:
-            extend_renew(TANK, MIST_RENEW_S)
-        wander(tick)
+        sim.heal('Soothing Mist', heal, can_crit=False, ally=TANK)
+        spill(heal)
 
     def soothing(sim):
         if pick(2, 'Rolling Mist') and sim.t - st['last_end'] <= ROLLING_SWITCH_S + 1e-9 \
@@ -158,7 +186,7 @@ def simulate(sim, picks):
             tick = D.effect(SOOTHING_MIST, 0) + coef(SOOTHING_MIST, 'dot') * hp
             for i in range(1, 5):
                 sim.at(float(i), lambda s: s.heal('Rolling Mist', tick * ROLLING_TICKS / 4, rune=True,
-                                                   can_crit=False))
+                                                   can_crit=False, ally=TANK))
         length = sim.hasted(D.duration(SOOTHING_MIST))
         st['channel_gen'] += 1
         gen = st['channel_gen']
@@ -173,32 +201,37 @@ def simulate(sim, picks):
         st['last_end'] = sim.t
         st['channel_gen'] += 1
 
-    def break_channel():
-        if channelling():
-            end_channel()
-
     def rm_count():
         st['rm'] = [u for u in st['rm'] if u > sim.t + 1e-9]
         return len(st['rm'])
 
     def vivify(sim):
         cast = (D.effect(VIVIFY, 0) + coef(VIVIFY) * hp) * sim.p.healing_done       # _castHeal
-        sim.heal('Vivify', on_tank(cast), modifiers=False)
+        if pick(1, 'Vivacious Flow') and channelling():
+            cast *= VIVACIOUS_MORE
+        landed = on_tank(cast)
+        sim.heal('Vivify', landed, modifiers=False, ally=TANK)
         splash = cast * SPLASH_PCT / (sim.p.healing_done if ONCE else 1.0)              # 0.7 again on landing
         sim.heal('Vivify (splash)', splash, targets=rm_count())
-        if pick(1, 'Vivacious Flow') and channelling():
-            sim.heal('Wandering Mist (Vivacious Flow)', cast * VIVACIOUS_SHARE, rune=True, modifiers=False,
-                     can_crit=False)
+        spill(landed)
 
     def enveloping(sim):
         st['env_until'] = sim.t + D.duration(ENVELOPING_MIST)
         tick = D.effect(ENVELOPING_MIST, 0) + coef(ENVELOPING_MIST, 'dot') * hp
+        woven = channelling()
+
+        def env_tick(s):
+            heal = on_tank(tick)
+            s.heal('Enveloping Mist', heal, can_crit=False, ally=TANK)
+            if woven:
+                spill(heal)
         for i in range(1, int(D.duration(ENVELOPING_MIST)) + 1):
-            sim.at(float(i), lambda s: s.heal('Enveloping Mist', on_tank(tick), can_crit=False))
+            sim.at(float(i), env_tick)
         if pick(1, 'Comforting Veil') and channelling():
+            veil = next_other()
             for i in range(1, 7):
                 sim.at(float(i), lambda s: s.heal('Lesser Enveloping Mist', tick * VEIL_SHARE, rune=True,
-                                                   can_crit=False))
+                                                   can_crit=False, ally=veil))
 
     def renewing_mist(sim):
         tick = D.effect(RENEWING_MIST, 0) + coef(RENEWING_MIST, 'dot') * hp
@@ -213,44 +246,41 @@ def simulate(sim, picks):
         st['renew_tick'] = tick
         st['renew'][ally] = [sim.t + D.duration(RENEW), 0.0]
         for i in range(1, 6):
-            sim.at(3.0 * i, lambda s: s.heal('Renew', tick, can_crit=False))
+            sim.at(3.0 * i, lambda s: s.heal('Renew', tick, can_crit=False, ally=ally))
 
     def riptide(sim):
         ally = next_other() if pick(0, 'Tidal Mist') else TANK
         heal = D.effect(RIPTIDE, 0) + coef(RIPTIDE) * hp
-        sim.heal('Riptide', on_tank(heal) if ally == TANK else heal)
+        sim.heal('Riptide', on_tank(heal) if ally == TANK else heal, ally=ally)
         tick = D.effect(RIPTIDE, 1) + coef(RIPTIDE, 'dot') * hp
         for i in range(1, 6):
-            sim.at(3.0 * i, lambda s: s.heal('Riptide', on_tank(tick) if ally == TANK else tick, can_crit=False))
+            sim.at(3.0 * i, lambda s: s.heal('Riptide', on_tank(tick) if ally == TANK else tick, can_crit=False,
+                                             ally=ally))
         st['riptide'][ally] = sim.t + D.duration(RIPTIDE)
 
-    def holy_shock(watched):
-        def land(sim):
-            cast = (D.effect(HOLY_SHOCK_HEAL, 0) + coef(HOLY_SHOCK_HEAL) * hp) * sim.p.healing_done
-            sim.heal('Holy Shock', on_tank(cast), modifiers=False)
-            if watched and pick(1, 'Holy Thread') and ready('thread', HOLY_THREAD_EVERY):
-                stamp('thread')
-                sim.heal('Holy Thread', cast * HOLY_THREAD_SHARE, rune=True, modifiers=False)
-        return land
+    def holy_shock(sim):
+        cast = (D.effect(HOLY_SHOCK_HEAL, 0) + coef(HOLY_SHOCK_HEAL) * hp) * sim.p.healing_done
+        landed = on_tank(cast)
+        sim.heal('Holy Shock', landed, modifiers=False, ally=TANK)
+        spill(landed * (HOLY_THREAD if pick(1, 'Holy Thread') else 1.0))   # woven (Holy Thread) only
 
     def chain_heal(sim):
         primary = (D.effect(CHAIN_HEAL, 0) + coef(CHAIN_HEAL) * hp) * sim.p.healing_done
-        for n in range(CHAIN_TARGETS):
-            sim.heal('Chain Heal', on_tank(primary) if n == 0 else primary * CHAIN_JUMP ** n, modifiers=False)
-        if pick(1, 'Chain of Jade') and ready('jade', CHAIN_OF_JADE_EVERY):
-            stamp('jade')
-            mist_heal(next_other(), primary * CHAIN_OF_JADE_SHARE)
+        landed = on_tank(primary)
+        sim.heal('Chain Heal', landed, modifiers=False, ally=TANK)
+        for n in range(1, CHAIN_TARGETS):
+            sim.heal('Chain Heal', primary * CHAIN_JUMP ** n, modifiers=False)
+        spill(landed)
 
     def rotation(sim):
         weaving = rune and channelling()
         if weaving:
-            if BREAK_FOR_THREAD and pick(1, 'Holy Thread') and sim.ready('Holy Shock') \
-                    and ready('thread', HOLY_THREAD_EVERY):
-                break_channel()
-                return lambda: sim.use('Holy Shock', holy_shock(True), cooldown=D.cooldown(HOLY_SHOCK))
-            if BREAK_FOR_JADE and pick(1, 'Chain of Jade') and ready('jade', CHAIN_OF_JADE_EVERY):
-                break_channel()
-                return lambda: sim.use('Chain Heal', chain_heal, cast=D.cast_time(CHAIN_HEAL))
+            # Holy Thread / Chain of Jade (the rework): woven into the channel at once, the channel kept.
+            if pick(1, 'Holy Thread') and sim.ready('Holy Shock'):
+                return lambda: sim.use('Holy Shock', holy_shock, cooldown=D.cooldown(HOLY_SHOCK))
+            if pick(1, 'Chain of Jade') and ready('jade', CHAIN_OF_JADE_EVERY):
+                stamp('jade')
+                return lambda: sim.use('Chain Heal', chain_heal)
             if not enveloped():
                 return lambda: sim.use('Enveloping Mist', enveloping)
             return lambda: sim.use('Vivify', vivify)
@@ -260,8 +290,8 @@ def simulate(sim, picks):
             return lambda: sim.use('Soothing Mist', soothing)
         if sim.ready('Renewing Mist'):
             return lambda: sim.use('Renewing Mist', renewing_mist, cooldown=D.cooldown(RENEWING_MIST))
-        if sim.ready('Holy Shock'):
-            return lambda: sim.use('Holy Shock', holy_shock(False), cooldown=D.cooldown(HOLY_SHOCK))
+        if sim.ready('Holy Shock') and not pick(1, 'Holy Thread'):
+            return lambda: sim.use('Holy Shock', holy_shock, cooldown=D.cooldown(HOLY_SHOCK))
         if sim.ready('Riptide'):
             return lambda: sim.use('Riptide', riptide, cooldown=D.cooldown(RIPTIDE))
         if sim.ready('Renew'):
