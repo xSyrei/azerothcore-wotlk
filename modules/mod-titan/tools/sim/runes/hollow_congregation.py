@@ -50,8 +50,11 @@ SLOTS = [
 # runes.cpp:1374-1395
 HOLLOW_ECHO_S, BARRAGE_SPACING_S, MAX_HOLLOW_ECHOES, BARRAGE_BOLTS = 10.0, 0.4, 3, 3
 HOLLOW_SHARE, BARRAGE_SHARE, UNISON_BARRAGE, SCREAM_SHARE = 0.4, 0.6, 1.2, 1.5
+# ---- the light touch (rune-rework/30_HollowCongregation.md) ----
+HOLLOW_SHARE = 0.45                                        # CHANGED (40% today)
+CORRUPTION_SHARE, SPLIT_EVERY_BOLT = 0.5, False            # KEPT: the first bolt splits (runes.cpp:4934)
 LAST_WORD_TICKS = 3.0
-PATCH_S, PATCH_POWER = 3.0, 0.1
+PATCH_S, PATCH_POWER = 4.0, 0.18                           # CHANGED (3 sec, 10% today)
 DOT_STEP, MAX_DOTS = 0.05, 5
 FOLLOWING, HAUNTED, POSSESSION, PLAGUE_SERMON, PROCESSION = 1.15, 1.2, 1.2, 1.2, 1.3
 PATCH_TARGETS, SCREAM_TARGETS = 3, 5
@@ -60,13 +63,24 @@ FIRST_TRY_S, TRY_EVERY_S, LAST_WORD_AT_S = 0.2, 0.5, HOLLOW_ECHO_S - 0.4     # r
 ECHO_STAGGER_S = 0.15                                      # runes.cpp:5053, :5065 (150 ms an echo, unless Unison)
 FLAY_POWER = 0.257                                         # runes.cpp:4830 (the Mind Flay tick's spell_bonus_data)
 # Pack geometry (docstring).
-PACK_SCREAM, PACK_PATCH = 2, 3
+PACK_SCREAM, PACK_PATCH = 2, 5                             # PATCH_TARGETS CHANGED: 5 (3 today)
 
 MIND_FLAY, MIND_BLAST = D.rank_at(15407), D.rank_at(8092)
 SWP, CORRUPTION = D.rank_at(589), D.rank_at(172)
 
 
 def simulate(sim, picks):
+    from engine import Sim
+    if sim.target.count > 1:
+        best = max((False, True), key=lambda split: _play(Sim(sim.p, sim.target, sim.duration), picks, split)
+                   .result()['dps'])
+        _play(sim, picks, best)
+        sim.state['split'] = best
+        return sim
+    return _play(sim, picks, False)
+
+
+def _play(sim, picks, split):
     rune_on = picks is not None
     pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
     pack = sim.target.count > 1
@@ -87,7 +101,8 @@ def simulate(sim, picks):
             sim.at(period * i, lambda s: core(s, name, per_tick * land, 'shadow', kind='dot'))
 
     def dots_up():
-        return min(MAX_DOTS, sum(1 for until in st['dots'].values() if until > sim.t + 1e-9))
+        return min(MAX_DOTS, sum(1 for name, until in st['dots'].items()
+                                 if until > sim.t + 1e-9 and '(other)' not in name))
 
     # ---- the echoes ------------------------------------------------------------------------------------------
     def alive(e):
@@ -142,13 +157,14 @@ def simulate(sim, picks):
         if st['dots'].get('Shadow Word: Pain', 0) > sim.t:     # :4926: their SW:P target
             st['patch'] += 1
             serial = st['patch']
-            sim.at(1.0, patch_tick, serial)
-            sim.at(2.0, patch_tick, serial)
+            for i in range(1, int(PATCH_S)):                  # ticks 1 sec apart, gone at PATCH_S
+                sim.at(float(i), patch_tick, serial)
 
     def command():
         unison, accusation = pick(1, 'Unison'), pick(1, 'Accusation')
         bolt = hollow_tick * BARRAGE_SHARE * (UNISON_BARRAGE if unison else 1.0)
         corrupted = st['dots'].get('Corruption', 0) > sim.t
+        other = st['dots'].get('Corruption (other)', 0) > sim.t
         for i, e in enumerate(live()):
             e['chan'] += 1                                      # interrupted
             e['chan_until'] = sim.t
@@ -169,6 +185,8 @@ def simulate(sim, picks):
                     amount = bolt * (PROCESSION if b == 0 and pick(2, 'Procession') else 1.0)
                     amount *= PLAGUE_SERMON if pick(0, 'Plague Sermon') and corrupted else 1.0
                     rune(s, 'Hollow Barrage', amount, 'shadow')
+                    if other and (SPLIT_EVERY_BOLT or b == 0):
+                        rune(s, 'Hollow Barrage (Corruption split)', amount * CORRUPTION_SHARE, 'shadow')
                     if b + 1 == BARRAGE_BOLTS:
                         barrage_done(s)
                 sim.at(b * BARRAGE_SPACING_S + offset, fire)
@@ -190,9 +208,12 @@ def simulate(sim, picks):
             return lambda: sim.use('Shadow Word: Pain', lambda s: dot('Shadow Word: Pain', SWP))
         if st['dots'].get('Corruption', 0) <= sim.t + 1e-9:
             return lambda: sim.use('Corruption', lambda s: dot('Corruption', CORRUPTION))
+        if split and st['dots'].get('Corruption (other)', 0) <= sim.t + 1e-9:
+            return lambda: sim.use('Corruption', lambda s: dot('Corruption (other)', CORRUPTION))
         if sim.ready('Mind Blast'):
             return lambda: sim.use('Mind Blast', mind_blast, cast=D.cast_time(MIND_BLAST),
                                    cooldown=D.cooldown(MIND_BLAST))
         return mind_flay
 
     sim.run(rotation)
+    return sim

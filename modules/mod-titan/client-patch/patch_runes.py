@@ -2150,7 +2150,7 @@ SPELLS += [
     harmful(91764, 'Exposed Prey', 'Ability_Hunter_SniperShot', 'Your next shot on this target spends it.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # The Hollow Congregation.
-    ground(91785, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', 'GraveDiseasedPatch', DURATION_3S),
+    ground(91785, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', 'GraveDiseasedPatch', DURATION_4S),
     strike(91786, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', SHADOW),
     strike(91787, 'Moonlit Congregation', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_HIT),
     strike(91788, 'Devouring Command', 'Spell_Shadow_ShadowBolt', SHADOW, VISUAL_SHADOW_BOLT),

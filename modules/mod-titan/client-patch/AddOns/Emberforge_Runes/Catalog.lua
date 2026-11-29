@@ -570,10 +570,10 @@ EmberforgeRunesCatalog = {
       spentWith = "Mind Blast",
       resource = "Hollow Echoes, up to 3",
       core = "Mind Flay calls a Hollow Echo to your side for 10 sec (3 at most): it follows you and channels a " ..
-          "weaker Mind Flay on your target (40% of a tick), 5% more for each of your damage over time effects on " ..
+          "weaker Mind Flay on your target (45% of a tick), 5% more for each of your damage over time effects on " ..
           "that target (up to 5). Mind Blast turns every echo on its target in a barrage of 3 bolts, 60% of a tick " ..
-          "each. Shadow Word: Pain: a barrage ending on your Pain target leaves a patch dealing 10% of your spell " ..
-          "power each second to up to 3 enemies for 3 sec. Corruption: the first bolt of each barrage also strikes " ..
+          "each. Shadow Word: Pain: a barrage ending on your Pain target leaves a patch dealing 18% of your spell " ..
+          "power each second to up to 5 enemies for 4 sec. Corruption: the first bolt of each barrage also strikes " ..
           "another enemy with your Corruption within 8 yards for half.",
       loop = "Flay to gather your echoes, then Mind Blast to unleash them.",
       mods = {

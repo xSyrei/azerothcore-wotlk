@@ -1368,18 +1368,18 @@ namespace
         MOD_LAST_WORD, MOD_PROCESSION, MOD_SILENT_WITNESS, MOD_FEEDING_THE_VOID, MOD_RENEWED_WITNESS,
     };
 
-    // The Hollow Congregation's tuning: an echo's channel ticks for 40% of the Hero's Mind Flay tick; a barrage is 3
+    // The Hollow Congregation's tuning: an echo's channel ticks for 45% of the Hero's Mind Flay tick; a barrage is 3
     // bolts each, 0.4 sec apart, 60% of a tick each.
     constexpr uint32 HOLLOW_ECHO_MS = 10000, BARRAGE_SPACING_MS = 400;
     constexpr std::size_t MAX_HOLLOW_ECHOES = 3;
     constexpr uint32 BARRAGE_BOLTS = 3;
-    constexpr float HOLLOW_SHARE = 0.4f, BARRAGE_SHARE = 0.6f, UNISON_BARRAGE = 1.2f, SCREAM_SHARE = 1.5f;
+    constexpr float HOLLOW_SHARE = 0.45f, BARRAGE_SHARE = 0.6f, UNISON_BARRAGE = 1.2f, SCREAM_SHARE = 1.5f;
     constexpr float HOLLOW_RANGE = 40.0f, SCREAM_WIDTH = 2.0f;
     constexpr float LAST_WORD_TICKS = 3.0f;
     constexpr std::size_t SCREAM_TARGETS = 5;
     // The Extended Options: each distinct damage over time of the Hero's on an echo's target, 5% more (5 at most).
-    // Its interactions: a barrage ending on their Shadow Word: Pain target leaves a patch, 10% of spell power a
-    // second to up to 3 enemies for 3 sec (renewed); one barrage bolt of each echo also strikes another of their
+    // Its interactions: a barrage ending on their Shadow Word: Pain target leaves a patch, 18% of spell power a
+    // second to up to 5 enemies for 4 sec (renewed); one barrage bolt of each echo also strikes another of their
     // Corruption targets within 8 yards for half. New options: Following Shadows 15% more (the echoes follow the
     // Hero), Haunted Ground 20% more and 10 yards farther (they stay), Possession 20% more (each keeps to and follows
     // its own target), Plague Sermon (barrage bolts on their Corruption target 20% more), Moonlit Congregation (a
@@ -1388,12 +1388,12 @@ namespace
     // more within 8 yards for half), Procession (Mind Blast: the echoes beside its target, the first bolt 30% more),
     // Silent Witness (the Hero moving: 25% more), Feeding the Void (their Drain Soul on the target: 20% more),
     // Renewed Witness (a barrage done in their Renew: 30% of spell power healed, 8 sec apart).
-    constexpr uint32 PATCH_MS = 3000, PATCH_TICK_MS = 1000, DEVOURING_EVERY_MS = 8000, WITNESS_EVERY_MS = 8000;
-    constexpr float DOT_STEP = 0.05f, PATCH_POWER = 0.1f, CORRUPTION_SHARE = 0.5f, SPLIT_RANGE_HOLLOW = 8.0f;
+    constexpr uint32 PATCH_MS = 4000, PATCH_TICK_MS = 1000, DEVOURING_EVERY_MS = 8000, WITNESS_EVERY_MS = 8000;
+    constexpr float DOT_STEP = 0.05f, PATCH_POWER = 0.18f, CORRUPTION_SHARE = 0.5f, SPLIT_RANGE_HOLLOW = 8.0f;
     constexpr float FOLLOWING = 1.15f, HAUNTED = 1.2f, HAUNTED_RANGE = 10.0f, POSSESSION = 1.2f, PLAGUE_SERMON = 1.2f;
     constexpr float MOONLIT_POWER = 0.1f, DEVOURING_POWER = 0.3f, FROSTBOUND_SHARE = 0.5f, PROCESSION = 1.3f;
     constexpr float SILENT_WITNESS = 1.25f, FEEDING = 1.2f, WITNESS_POWER = 0.3f, PATCH_RADIUS = 6.0f;
-    constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = 3;
+    constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = 5;
 
     // The Shattered Sun's modifiers: slot (0 Formation, 1 Fracture, 2 Collapse) x 3 + choice.
     enum SunModifier : uint8
@@ -4942,7 +4942,7 @@ namespace
                 }
     }
 
-    // A barrage over on its victim: on the Hero's Shadow Word: Pain target, a patch (3 sec, renewed); Renewed
+    // A barrage over on its victim: on the Hero's Shadow Word: Pain target, a patch (4 sec, renewed); Renewed
     // Witness, in their Renew, 30% of spell power healed (8 sec apart).
     void BarrageDone(Player* player, Unit* victim)
     {
@@ -4970,7 +4970,7 @@ namespace
         }
     }
 
-    // The Shadow Word: Pain patch: 10% of spell power a second to up to 3 enemies in it.
+    // The Shadow Word: Pain patch: 18% of spell power a second to up to 5 enemies in it.
     void HollowPatchTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);

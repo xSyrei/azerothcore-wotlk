@@ -578,7 +578,7 @@ utility or a tradeoff) take one pick each, from three.
   (0.5 sec off both cooldowns per echo), Radiant Ward (25% as an absorb, 90900). The first draft's Dawn Vow is
   unlearned at login.
 - **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay and Mind Blast). Mind Flay calls a **Hollow
-  Echo** (creature 910122) to the Hero's side for 10 sec, 3 at most: it follows them and flays their target (40% of a
+  Echo** (creature 910122) to the Hero's side for 10 sec, 3 at most: it follows them and flays their target (45% of a
   tick); Mind Blast turns every echo on its target in a barrage (3 bolts, 60% of a tick each). Gathering (4), Lasting
   Echoes (15 sec), Last Word; Unison, Dissonance, Accusation; Fervor (25% more while flaying), Shadow Mend (10% back
   as healing, 90926), Swift Command (Mind Blast 0.5 sec sooner per echo).
