@@ -41,6 +41,8 @@ float4 FogColour : register(c25);    // the game's fog colour (its D3DRS_FOGCOLO
 float4 SunDirection : register(c26); // toward the sun
 float4 Highlight : register(c27);    // the glint's colour
 float4 Shallow : register(c28);      // how much the water tints the bottom through shallow water
+float4 Rings : register(c29);        // rings where the water meets what stands in it: strength, spacing (yards),
+                                     // speed, reach (yards)
 
 struct Input
 {
@@ -235,6 +237,17 @@ float4 main(Input i) : COLOR
         }
         float depth = max(bottom - p.z, 0.0);
         bool seeThrough = Screen.w > 1.5;
+        // Rings where the water meets what stands in it (a rock, a shore, a Hero's legs): where the bottom rises
+        // steeply to the surface, thin bright rings drift outward from where they meet. The water's height there
+        // is its depth straight down; how far from the contact, that height over the bottom's slope. A flat
+        // shallow pool (a gentle slope) stays calm.
+        float straight = max(Distance(uv) - p.z, 0.0) * abs(v.z);
+        float slope = length(float2(ddx(straight), ddy(straight))) / footprint;
+        float away = straight / max(slope, 0.12);
+        float spacing = max(Rings.y, 0.05);
+        float wave = 0.5 + 0.5 * cos(6.2831853 * (away / spacing - Screen.z * Rings.z));
+        float ring = pow(wave, 10.0) * exp(-away / max(Rings.w, 0.1)) * smoothstep(0.12, 0.6, slope)
+                     * saturate(away * 6.0) * Rings.x;
         // The bottom without the waterfalls and foam drawn before the water (they go on top, below).
         float3 below = tex2Dlod(ClearS, float4(ruv, 0, 0)).rgb;
         // Even a shallow pool tints what is under it toward the water's own hue (reds go first), and dims it a
@@ -249,6 +262,9 @@ float4 main(Input i) : COLOR
         float3 surface = (body * murk * (1.0 - share) + mirrored * share) / max(cover, 1e-4) + glint;
         surface = lerp(FogColour.rgb, surface, i.fog);
         result = float4(lerp(below, surface, cover), 1.0);
+        // The rings catch the sky and the sun (in the fog's colour, faded with it).
+        float3 ringLight = lerp(FogColour.rgb, max(sky, 0.25) * 0.8 + Highlight.rgb * 0.25, i.fog);
+        result.rgb = lerp(result.rgb, ringLight, saturate(ring));
         if (seeThrough)
         {
             // What the see-through draws added to the scene, laid over the water where they were drawn. Blended

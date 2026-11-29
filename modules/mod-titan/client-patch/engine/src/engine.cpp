@@ -42,7 +42,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.25"
+#define EMBERFORGE_ENGINE_VERSION "0.26"
 
 namespace
 {
@@ -191,6 +191,9 @@ namespace
         // Shallow water: how much the water tints the bottom seen through it (a pool a foot deep still reads as
         // water, not as the sunlit ground under it), and the least of its reflection there.
         float shallows = 0.45f;
+        // Rings where the water meets what stands in it (rocks, shores, a Hero's legs): how bright, how far apart
+        // (yards), how fast they drift out, how far they reach (yards).
+        float rings = 0.55f, ringSpacing = 0.35f, ringSpeed = 0.45f, ringReach = 1.4f;
         // The atmosphere: the whole world's light, haze and colour (src/atmosphere.hlsl), alike in every direction
         // (nothing follows the sun or the moon). Its keys are new (atmosphere_*), so an older Emberforge.ini's
         // light-shaft settings are left behind.
@@ -264,7 +267,9 @@ namespace
                 {"reflect_distortion", &distortion}, {"sky_brightness", &skyBrightness}, {"sparkle", &sparkle},
                 {"sparkle_size", &sparkleSize}, {"sun_azimuth", &sunAzimuth}, {"sun_height", &sunHeight},
                 {"wave_shading", &shading}, {"refraction", &refraction},
-                {"opacity", &opacity}, {"water_shallows", &shallows}, {"atmosphere_paused", nullptr, &atmosphere},
+                {"opacity", &opacity}, {"water_shallows", &shallows}, {"water_rings", &rings},
+                {"water_ring_spacing", &ringSpacing}, {"water_ring_speed", &ringSpeed},
+                {"water_ring_reach", &ringReach}, {"atmosphere_paused", nullptr, &atmosphere},
                 {"atmosphere_bloom", &bloom}, {"atmosphere_bloom_threshold", &bloomThreshold},
                 {"atmosphere_bloom_threshold_night", &bloomNightThreshold}, {"atmosphere_bloom_knee", &bloomKnee},
                 {"atmosphere_bloom_sky", &bloomSky}, {"atmosphere_bloom_colour", &bloomColour},
@@ -378,7 +383,7 @@ namespace
     constexpr UINT kPassConstants = 34;                       // the pixel constants it sets (c0-c33)
     constexpr int kLights = 8;                                // point lights a frame (src/atmosphere.hlsl)
     constexpr float kLampGain = 9.0f;                         // the scene's lamps' light, as gathered (calibrated)
-    constexpr UINT kWaterConstants = 12, kWaterConstantCount = 17;   // the water shader's c12-c28 (src/water.hlsl)
+    constexpr UINT kWaterConstants = 12, kWaterConstantCount = 18;   // the water shader's c12-c29 (src/water.hlsl)
     // Render states an engine pass turns off (and puts back after).
     const D3DRENDERSTATETYPE kPassStates[] = {
         D3DRS_ZENABLE, D3DRS_ZWRITEENABLE, D3DRS_ALPHABLENDENABLE, D3DRS_ALPHATESTENABLE, D3DRS_STENCILENABLE,
@@ -1076,6 +1081,8 @@ namespace
             memcpy(constants[13], sun, sizeof(sun));
             const float shallow[4] = {s.shallows, 0.0f, 0.0f, 0.0f};
             memcpy(constants[16], shallow, sizeof(shallow));
+            const float rings[4] = {s.rings, s.ringSpacing, s.ringSpeed, s.ringReach};
+            memcpy(constants[17], rings, sizeof(rings));
             real->SetPixelShader(m_waterPs);
             real->SetPixelShaderConstantF(kWaterConstants, constants[0], kWaterConstantCount);
             if (m_waterCopied)
@@ -2123,6 +2130,11 @@ namespace
             ImGui::SliderFloat("Murkiness", &s.murk, 0.0f, 3.0f, "%.2f per yard");
             ImGui::SliderFloat("Wave shading", &s.shading, 0.0f, 1.0f);
             ImGui::SliderFloat("Shallow water", &s.shallows, 0.0f, 1.0f);
+            ImGui::SeparatorText("Rings (rocks, shores, you)");
+            ImGui::SliderFloat("Rings", &s.rings, 0.0f, 1.0f);
+            ImGui::SliderFloat("Ring spacing", &s.ringSpacing, 0.1f, 1.5f, "%.2f yards");
+            ImGui::SliderFloat("Ring speed", &s.ringSpeed, 0.0f, 2.0f);
+            ImGui::SliderFloat("Ring reach", &s.ringReach, 0.2f, 5.0f, "%.1f yards");
             ImGui::SeparatorText("Waves");
             ImGui::SliderFloat("Wave size", &s.waveSize, 0.5f, 20.0f, "%.1f yards");
             ImGui::SliderFloat("Wave height", &s.waveHeight, 0.0f, 1.0f);

@@ -484,6 +484,10 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
   The water is drawn opaque over the copy: the bottom shows through shallow water and fades into the water's colour
   (graded: tint, hue, saturation, brightness) as it deepens (murkiness); even shallow water tints the bottom toward its
   own hue and keeps some of its reflection (*Shallow water*: a sunlit pool a foot deep read as ground);
+  rings form where the water meets what stands in it (rocks, shores, a Hero's legs): where the bottom rises steeply
+  to the surface (its height straight down, over its slope from the screen's derivatives: a flat shallow pool stays
+  calm), thin bright lines drift outward from the contact, catching the sky and the sun (*Rings*: strength, spacing,
+  speed, reach);
   waterfalls, their foam and spray are drawn before the water, blended and without depth, so the scene is also copied
   as those see-through draws begin (the first after the last draw that wrote depth, on frames after one with water):
   the water shows the bottom from that copy and lays what they added on top of itself (`B - A` and its estimated
