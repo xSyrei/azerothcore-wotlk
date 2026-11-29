@@ -42,7 +42,15 @@ TEXTURES = {
     'WaterFoamLoop3': ('foam', 45),
     'WaterFoamLoopMask': ('foam', 46),
     'WaterFoamLoop2': ('pool', 47),
+    # Sholazar Basin's own falls (WaterFalls_Set2_*: WaterChop and WaterChop5 are their sheets; the Dirty ones the
+    # same in murkier water): the shape across the flow from the painted ones (their alpha by row).
+    'WaterChop': ('falls', 51, 'scholazar'),
+    'WaterChop5': ('falls', 52, 'scholazar'),
+    'WaterChopDirty': ('falls', 53, 'scholazar'),
+    'WaterChopDirty2': ('falls', 54, 'scholazar'),
 }
+SHOLAZAR = 'World\\Expansion02\\Doodads\\Scholazar\\Waterfalls\\'
+FOLDERS = {'': FOLDER, 'scholazar': SHOLAZAR}
 
 # Foam's colour: white with a little of the water's blue (the models are lit: the scene's light tints it).
 FOAM = np.array([236.0, 244.0, 252.0])
@@ -50,8 +58,10 @@ FOAM = np.array([236.0, 244.0, 252.0])
 
 def stats(source):
     """Each original's alpha mean by row (64 samples, across the flow), from its BLP."""
-    out = {}
+    out = json.loads(STATS_FILE.read_text()) if STATS_FILE.exists() else {}
     for name in TEXTURES:
+        if len(TEXTURES[name]) > 2:
+            continue                      # Sholazar's: from the painted ones (kept as they are)
         matches = [p for p in Path(source).iterdir() if p.stem.lower() == name.lower()]
         if not matches:
             sys.exit(f'{name}.blp not found in {source}')
@@ -95,9 +105,12 @@ def profile(name):
 
 
 def make(name):
-    kind, seed = TEXTURES[name]
+    kind, seed = TEXTURES[name][:2]
     rng = np.random.default_rng(seed)
     shape = profile(name)
+    if len(TEXTURES[name]) > 2:
+        # The painted ones are faint: their shape, as solid as a fall's sheet.
+        shape = shape / max(float(shape.max()), 1e-3) * 0.92
     # Streaks along u (the flow) over finer churn.
     streaks = tileable(rng, 3, 120, 1.3, (0.18, 1.0))
     churn = tileable(rng, 12, 240, 1.1, (0.5, 1.0))
@@ -150,7 +163,8 @@ def main():
             water = Image.new('RGBA', image.size, (28, 70, 80, 255))
             Image.alpha_composite(water, image).convert('RGB').save(out / f'{name}.png')
             continue
-        path = out / (FOLDER + name + '.blp').replace('\\', '/')
+        folder = FOLDERS[TEXTURES[name][2] if len(TEXTURES[name]) > 2 else '']
+        path = out / (folder + name + '.blp').replace('\\', '/')
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(blp.encode_dxt(image))
         print(f'{name}: {SIZE}x{SIZE}')

@@ -394,7 +394,9 @@ folder) and the Hero's water effects in `Spells\` (`ShockwaveWater1`: the ripple
 is nothing; `WaterWake3`, `WaterWakeAnim`: the wake); `build_hd.py` encodes them (`painted`). Sholazar Basin's own waterfalls (the `WaterFalls_Set2_*`
 models' textures, in Blizzard's `World\Expansion02\Doodads\Scholazar\Waterfalls\`) are painted in
 `hd/art/water/scholazar/` (`WaterChop*`, `WaterCascade_*`, `WaterFall_Color*`, `WaterSmooth`; the `_Color` ones are
-the masks the models multiply into their sheets). The client's water files to paint, every zone and expansion, come
+the masks the models multiply into their sheets); their falls' sheets `WaterChop`, `WaterChop5`, `WaterChopDirty`,
+`WaterChopDirty2` are made by `make_waterfalls.py` as torn falling sheets (painted as ripples, they read as a tilted
+lake), their shape across the flow from the painted ones. The client's water files to paint, every zone and expansion, come
 out with `tools/extract`'s `patterns/water.txt`.
 
 ## Reflective water (patch-enUS-7.MPQ)
