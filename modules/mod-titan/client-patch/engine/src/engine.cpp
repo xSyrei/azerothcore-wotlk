@@ -42,7 +42,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.24"
+#define EMBERFORGE_ENGINE_VERSION "0.25"
 
 namespace
 {
@@ -188,6 +188,9 @@ namespace
         float skyBrightness = 2.2f, sparkle = 0.397f, sparkleSize = 0.093f;
         float sunAzimuth = 6.2134f, sunHeight = 0.4712f;
         float shading = 1.0f, refraction = 3.0f, opacity = 0.85f;
+        // Shallow water: how much the water tints the bottom seen through it (a pool a foot deep still reads as
+        // water, not as the sunlit ground under it), and the least of its reflection there.
+        float shallows = 0.45f;
         // The atmosphere: the whole world's light, haze and colour (src/atmosphere.hlsl), alike in every direction
         // (nothing follows the sun or the moon). Its keys are new (atmosphere_*), so an older Emberforge.ini's
         // light-shaft settings are left behind.
@@ -261,7 +264,7 @@ namespace
                 {"reflect_distortion", &distortion}, {"sky_brightness", &skyBrightness}, {"sparkle", &sparkle},
                 {"sparkle_size", &sparkleSize}, {"sun_azimuth", &sunAzimuth}, {"sun_height", &sunHeight},
                 {"wave_shading", &shading}, {"refraction", &refraction},
-                {"opacity", &opacity}, {"atmosphere_paused", nullptr, &atmosphere},
+                {"opacity", &opacity}, {"water_shallows", &shallows}, {"atmosphere_paused", nullptr, &atmosphere},
                 {"atmosphere_bloom", &bloom}, {"atmosphere_bloom_threshold", &bloomThreshold},
                 {"atmosphere_bloom_threshold_night", &bloomNightThreshold}, {"atmosphere_bloom_knee", &bloomKnee},
                 {"atmosphere_bloom_sky", &bloomSky}, {"atmosphere_bloom_colour", &bloomColour},
@@ -375,7 +378,7 @@ namespace
     constexpr UINT kPassConstants = 34;                       // the pixel constants it sets (c0-c33)
     constexpr int kLights = 8;                                // point lights a frame (src/atmosphere.hlsl)
     constexpr float kLampGain = 9.0f;                         // the scene's lamps' light, as gathered (calibrated)
-    constexpr UINT kWaterConstants = 12, kWaterConstantCount = 16;   // the water shader's c12-c27 (src/water.hlsl)
+    constexpr UINT kWaterConstants = 12, kWaterConstantCount = 17;   // the water shader's c12-c28 (src/water.hlsl)
     // Render states an engine pass turns off (and puts back after).
     const D3DRENDERSTATETYPE kPassStates[] = {
         D3DRS_ZENABLE, D3DRS_ZWRITEENABLE, D3DRS_ALPHABLENDENABLE, D3DRS_ALPHATESTENABLE, D3DRS_STENCILENABLE,
@@ -893,6 +896,9 @@ namespace
             if (FAILED(real->CreateTexture(desc.Width, desc.Height, 1, D3DUSAGE_RENDERTARGET, desc.Format,
                                            D3DPOOL_DEFAULT, &m_scene, nullptr)))
                 m_scene = nullptr;
+            if (FAILED(real->CreateTexture(desc.Width, desc.Height, 1, D3DUSAGE_RENDERTARGET, desc.Format,
+                                           D3DPOOL_DEFAULT, &m_clear, nullptr)))
+                m_clear = nullptr;
             if (FAILED(real->CreateTexture(desc.Width, desc.Height, 1, D3DUSAGE_RENDERTARGET, D3DFMT_R32F,
                                            D3DPOOL_DEFAULT, &m_distance, nullptr)))
                 m_distance = nullptr;
@@ -963,7 +969,7 @@ namespace
                 m_intzSurface->Release();
                 m_intzSurface = nullptr;
             }
-            for (IDirect3DTexture9 **texture : {&m_intz, &m_scene, &m_distance, &m_emit, &m_where, &m_gather})
+            for (IDirect3DTexture9 **texture : {&m_intz, &m_scene, &m_clear, &m_distance, &m_emit, &m_where, &m_gather})
             {
                 if (*texture)
                     (*texture)->Release();
@@ -1043,7 +1049,8 @@ namespace
             memcpy(constants[4], projection, sizeof(projection));
             float seconds = static_cast<float>(std::fmod(Seconds() - m_epoch, 3600.0));
             const Settings &s = m_settings;
-            float screen[4] = {1.0f / m_width, 1.0f / m_height, seconds, m_waterCopied ? 1.0f : 0.0f};
+            bool clear = m_waterCopied && m_clearCopied;
+            float screen[4] = {1.0f / m_width, 1.0f / m_height, seconds, m_waterCopied ? (clear ? 2.0f : 1.0f) : 0.0f};
             float rows[8][4] = {
                 {s.tint[0], s.tint[1], s.tint[2], s.tintAmount},
                 {s.hue, s.saturation, s.brightness, s.murk},
@@ -1067,13 +1074,16 @@ namespace
                 {day * (0.8f + 0.2f * fr), day * (0.8f + 0.2f * fg), day * (0.8f + 0.2f * fb), 1.0f},
             };
             memcpy(constants[13], sun, sizeof(sun));
+            const float shallow[4] = {s.shallows, 0.0f, 0.0f, 0.0f};
+            memcpy(constants[16], shallow, sizeof(shallow));
             real->SetPixelShader(m_waterPs);
             real->SetPixelShaderConstantF(kWaterConstants, constants[0], kWaterConstantCount);
             if (m_waterCopied)
             {
                 real->SetTexture(12, m_distance);
                 real->SetTexture(13, m_scene);
-                for (DWORD sampler : {12u, 13u})
+                real->SetTexture(14, clear ? m_clear : m_scene);
+                for (DWORD sampler : {12u, 13u, 14u})
                 {
                     DWORD filter = sampler == 12 ? D3DTEXF_POINT : D3DTEXF_LINEAR;
                     real->SetSamplerState(sampler, D3DSAMP_MINFILTER, filter);
@@ -1097,6 +1107,7 @@ namespace
             {
                 real->SetTexture(12, nullptr);
                 real->SetTexture(13, nullptr);
+                real->SetTexture(14, nullptr);
             }
         }
 
@@ -1293,6 +1304,7 @@ namespace
             bool screen = m_rt0Width == m_width && m_rt0Height == m_height && m_width != 0;
             if (!screen)
                 return;
+            WatchSeeThrough();
             if (m_rs[D3DRS_ZFUNC] == D3DCMP_ALWAYS)
             {
                 if (!m_worldDrawn)
@@ -1324,6 +1336,32 @@ namespace
             // Kept from frame to frame (indoors no sky is drawn).
             if (m_rs[D3DRS_FOGENABLE] && !m_rs[D3DRS_ALPHABLENDENABLE])
                 m_worldFog = m_rs[D3DRS_FOGCOLOR];
+        }
+
+        // Waterfalls and their foam are drawn before the water, blended and without depth: in the scene the water
+        // copies, they would sink under it (bent by the waves, tinted like the bottom) and vanish from its surface.
+        // So the scene is also copied as the see-through draws begin (the first one after the last draw that wrote
+        // depth), while the frame before had water: the water shows the bottom from that copy and lays what those
+        // draws added on top of itself.
+        void WatchSeeThrough()
+        {
+            if (m_waterPrepared || !m_clear || !m_rt[0] || m_ds != m_intzSurface || !m_rs[D3DRS_ZENABLE] ||
+                m_last.waterDraws == 0)
+                return;
+            if (m_rs[D3DRS_ZWRITEENABLE])
+            {
+                m_afterOpaque = true;
+                return;
+            }
+            if (!m_rs[D3DRS_ALPHABLENDENABLE] || !m_afterOpaque)
+                return;
+            m_afterOpaque = false;
+            IDirect3DSurface9 *clear = nullptr;
+            if (SUCCEEDED(m_clear->GetSurfaceLevel(0, &clear)) && clear)
+            {
+                m_clearCopied = SUCCEEDED(real->StretchRect(m_rt[0], nullptr, clear, nullptr, D3DTEXF_NONE));
+                clear->Release();
+            }
         }
 
         bool LevelsReady() const
@@ -1826,6 +1864,7 @@ namespace
                 m_atmosphereWhy = "not drawn: the scene copy failed";
             m_frame = Counters();
             m_waterPrepared = false;
+            m_afterOpaque = m_clearCopied = false;
             m_worldDrawn = m_atmosphereDone = m_cameraSeen = false;
             m_skySeen = false;
         }
@@ -2083,6 +2122,7 @@ namespace
             ImGui::SliderFloat("Brightness", &s.brightness, 0.0f, 2.0f);
             ImGui::SliderFloat("Murkiness", &s.murk, 0.0f, 3.0f, "%.2f per yard");
             ImGui::SliderFloat("Wave shading", &s.shading, 0.0f, 1.0f);
+            ImGui::SliderFloat("Shallow water", &s.shallows, 0.0f, 1.0f);
             ImGui::SeparatorText("Waves");
             ImGui::SliderFloat("Wave size", &s.waveSize, 0.5f, 20.0f, "%.1f yards");
             ImGui::SliderFloat("Wave height", &s.waveHeight, 0.0f, 1.0f);
@@ -2140,11 +2180,14 @@ namespace
         Settings m_settings;
         bool m_settingsSaved = false;
         IDirect3DSurface9 *m_autoDepth = nullptr;            // the game's automatic depth buffer (no reference kept)
-        IDirect3DTexture9 *m_intz = nullptr, *m_scene = nullptr, *m_distance = nullptr;
+        IDirect3DTexture9 *m_intz = nullptr, *m_scene = nullptr, *m_clear = nullptr, *m_distance = nullptr;
         IDirect3DSurface9 *m_intzSurface = nullptr;
         IDirect3DPixelShader9 *m_waterPs = nullptr, *m_distancePs = nullptr;
         UINT m_width = 0, m_height = 0;
         bool m_waterPrepared = false, m_waterCopied = false, m_waterLogged = false;
+        // The see-through draws before the water (waterfalls, foam, spray): the scene copied as they begin (after the
+        // last draw that wrote depth), so the water knows what they added.
+        bool m_afterOpaque = false, m_clearCopied = false;
         double m_epoch = Seconds();
         IDirect3DPixelShader9 *m_brightPs = nullptr, *m_downPs = nullptr, *m_upPs = nullptr, *m_finalPs = nullptr;
         IDirect3DPixelShader9 *m_emitPs = nullptr, *m_wherePs = nullptr, *m_gatherPs = nullptr;

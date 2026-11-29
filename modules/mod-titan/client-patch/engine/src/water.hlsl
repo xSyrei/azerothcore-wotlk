@@ -5,19 +5,22 @@
 // ps_2_0 one): the world position (TEXCOORD3), the depth colour's coordinates (TEXCOORD2.xy), the fog factor (FOG);
 // from its textures: the sky cube (s1), the depth colour and opacity ramp (s2), the wave normal map (s4).
 // From the engine: the scene behind the water (s13) and its distance from the eye in yards (s12), both copied just
-// before the first water draw; the camera (c12-c16); the screen and time (c17); the panel's sliders (c18-c24); the
-// game's fog colour, the sun and its glint's colour (c25-c27). The game's own pixel constants are not read: the 2.0
+// before the first water draw; the scene as the see-through draws (waterfalls, foam) began (s14); the camera
+// (c12-c16); the screen and time (c17); the panel's sliders (c18-c24, c28); the game's fog colour, the sun and its
+// glint's colour (c25-c27). The game's own pixel constants are not read: the 2.0
 // and 3.0 water shaders lay them out differently.
 //
 // The water is drawn opaque over the copied scene: the bottom shows through shallow water and fades into the water's
-// own colour as it deepens, the sky and the city (marched through the depth) are mirrored by the Fresnel, waves of the
-// panel's size, height and speed move over the world position, and the sun glints on them.
+// own colour as it deepens (tinted by it even where shallow), the sky and the city (marched through the depth) are
+// mirrored by the Fresnel, waves of the panel's size, height and speed move over the world position, and the sun
+// glints on them. Waterfalls and foam drawn before the water lie on top of it, not under it.
 
 samplerCUBE SkyS : register(s1);
 sampler2D DepthColourS : register(s2);
 sampler2D WaveS : register(s4);
 sampler2D DistanceS : register(s12);
 sampler2D SceneS : register(s13);
+sampler2D ClearS : register(s14);    // the scene before the see-through draws (the same as s13 when not copied)
 
 
 float4 ViewX : register(c12);        // the view matrix's rows (a world point times it: x, y, z, 1)
@@ -25,7 +28,8 @@ float4 ViewY : register(c13);
 float4 ViewZ : register(c14);
 float4 ViewT : register(c15);
 float4 Projection : register(c16);   // x scale, y scale, near plane, the camera is known (1) or not (0)
-float4 Screen : register(c17);       // 1 / width, 1 / height, seconds, the scene and depth are copied (1) or not (0)
+float4 Screen : register(c17);       // 1 / width, 1 / height, seconds, copied: 0 nothing, 1 the scene and depth,
+                                     // 2 also the scene before the see-through draws
 float4 Tint : register(c18);         // tint colour, tint amount
 float4 Grade : register(c19);        // hue (radians), saturation, brightness, murkiness (per yard)
 float4 WaveA : register(c20);        // size (yards), height, speed, wind (radians)
@@ -36,6 +40,7 @@ float4 Other : register(c24);        // wave shading, refraction, opacity withou
 float4 FogColour : register(c25);    // the game's fog colour (its D3DRS_FOGCOLOR)
 float4 SunDirection : register(c26); // toward the sun
 float4 Highlight : register(c27);    // the glint's colour
+float4 Shallow : register(c28);      // how much the water tints the bottom through shallow water
 
 struct Input
 {
@@ -229,13 +234,34 @@ float4 main(Input i) : COLOR
             bottom = Distance(uv);
         }
         float depth = max(bottom - p.z, 0.0);
-        float3 below = tex2Dlod(SceneS, float4(ruv, 0, 0)).rgb;
+        bool seeThrough = Screen.w > 1.5;
+        // The bottom without the waterfalls and foam drawn before the water (they go on top, below).
+        float3 below = tex2Dlod(ClearS, float4(ruv, 0, 0)).rgb;
+        // Even a shallow pool tints what is under it toward the water's own hue (reds go first), and dims it a
+        // little: the sunlit ground under a foot of water reads as water, not as ground.
+        float3 hue = saturate(body / max(max(body.r, max(body.g, body.b)), 0.02));
+        float tinted = Shallow.x * saturate(0.35 + depth);
+        below *= lerp(1.0, hue * 0.85, tinted);
         float murk = 1.0 - exp(-depth * Grade.w);
-        share *= saturate(depth * 2.0);                    // the shore's edge is not a hard line
+        // The shore's edge is not a hard line, but past it the sky shows on shallow water too.
+        share *= max(saturate(depth * 2.0), Shallow.x * 0.6 * saturate(depth * 8.0));
         float cover = 1.0 - (1.0 - murk) * (1.0 - share);
         float3 surface = (body * murk * (1.0 - share) + mirrored * share) / max(cover, 1e-4) + glint;
         surface = lerp(FogColour.rgb, surface, i.fog);
         result = float4(lerp(below, surface, cover), 1.0);
+        if (seeThrough)
+        {
+            // What the see-through draws added to the scene, laid over the water where they were drawn. Blended
+            // over the scene A as B = a * f + (1 - a) * A; over the water W it is W + (B - A) + a * (A - W), a
+            // estimated from how far B moved toward white (foam, spray) or black (smoke).
+            float3 before = tex2Dlod(ClearS, float4(uv, 0, 0)).rgb;
+            float3 after = tex2Dlod(SceneS, float4(uv, 0, 0)).rgb;
+            float3 added = after - before;
+            float lighter = dot(max(added, 0.0), 1.0) / max(dot(1.0 - before, 1.0), 0.05);
+            float darker = dot(max(-added, 0.0), 1.0) / max(dot(before, 1.0), 0.05);
+            float a = saturate(max(lighter, darker));
+            result.rgb = saturate(result.rgb + added + a * (before - result.rgb));
+        }
     }
     else
     {

@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-27: The Firepit Ignites
 
+- **Waterfalls on the high-quality water** (Lighting on, Emberforge Engine 0.25): a waterfall's foam and spray now
+  sit on top of the water instead of sinking under it as a pale, rippled stain, and even shallow water tints the
+  ground under it and keeps a little of its reflection, so a sunlit pool a foot deep reads as water (*Shallow water*
+  in the engine's panel).
 - **Rune fixes found by the combat simulator** (tools/sim):
   - **Lava Lash works with any weapon**: a two-hander, or a one-hander and a shield (it strikes with the main hand,
     Flametongue's bonus kept). Primal Worldwarden's Worldguard and its Lash options now work together.

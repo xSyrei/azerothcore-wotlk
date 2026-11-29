@@ -470,7 +470,12 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
   with its own pixel shader (`src/water.hlsl`) in place of the game's, with the game's inputs (world position, fog,
   sky cube, the zone's water colour, its wave map) plus the copies in s12/s13 and the camera and sliders in c12-c24.
   The water is drawn opaque over the copy: the bottom shows through shallow water and fades into the water's colour
-  (graded: tint, hue, saturation, brightness) as it deepens (murkiness); waves of the panel's size, height, speed and
+  (graded: tint, hue, saturation, brightness) as it deepens (murkiness); even shallow water tints the bottom toward its
+  own hue and keeps some of its reflection (*Shallow water*: a sunlit pool a foot deep read as ground);
+  waterfalls, their foam and spray are drawn before the water, blended and without depth, so the scene is also copied
+  as those see-through draws begin (the first after the last draw that wrote depth, on frames after one with water):
+  the water shows the bottom from that copy and lays what they added on top of itself (`B - A` and its estimated
+  opacity), so the foam sits on the water instead of sinking under it (Sholazar's waterfalls); waves of the panel's size, height, speed and
   wind direction move over the world position, with the game's wave map as finer texture; the Fresnel mirrors the sky
   (in the hour's fog colour) and the city, found by marching the reflected ray through the distances and bent by the
   waves; the sun glints in the game's highlight colour. The water is recognised by its shader's declarations (cube
@@ -534,7 +539,9 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
   *Show* draws one part alone (bloom, haze, the night's darkening, the spill, the point lights, the occlusion). Its settings' keys are `atmosphere_*` and `light*` in `Emberforge.ini`.
 - The shaders are compiled ahead (`src/shaders.h`, committed) by `tools/compile_shaders.sh` with Microsoft's
   `d3dcompiler_47.dll` under Wine (any 64-bit copy, e.g. an Electron app's: Wine's own compiler cannot build shader
-  model 3): `D3DCOMPILER=/path/to/d3dcompiler_47.dll sh build.sh`. Players need no compiler. Wine 9 needs
+  model 3): `D3DCOMPILER=/path/to/d3dcompiler_47.dll sh build.sh`. Without one at hand, the PyQt5-Qt5 Windows wheel carries one
+  (`pip download --no-deps --only-binary=:all: --platform win_amd64 PyQt5-Qt5==5.15.2`, unzip `*d3dcompiler_47.dll`):
+  an older compiler (6.3), so take only the shader you changed from its output and keep the others' committed bytes. Players need no compiler. Wine 9 needs
   `$XDG_RUNTIME_DIR` (`/run/user/<uid>`) to exist; without it every Wine program aborts (`free(): invalid pointer`).
 - Tested under Wine (Linux players run it so) with a scene shaped like the game's (pure device, automatic D24X8 depth,
   depth range 0-0.94, the water shader from `hd/`, a wall behind the water): the wall is mirrored and bent by the
