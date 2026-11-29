@@ -1,42 +1,33 @@
-"""Rune of Arcane Mind (34), ranged spell damage: src/runes.cpp GainInsight (:7347), BlastInsight (:7368),
-FireInsight (:7411), MindComplete (:7470), Empower (:7571); constants at runes.cpp:1504-1538; spell scripts
-spell_titan_rune_arcane_blast (:13022), _arcane_explosion (:13049), _arcane_missiles (:13084, OnCast at 4 Insight
-or more), _arcane_missiles_channel (:13127, an empowered channel completed), _arcane_barrage (:13236).
+"""Rune of Arcane Mind (34), ranged spell damage, single target (its rework: .agents/plans/rune-rework/
+34_ArcaneMind.md): src/runes.cpp GainInsight (:7488), BlastInsight (:7510), FireInsight (:7547), MindComplete
+(:7605), MindExplosion (:7695), MindFireBlast (:7710), Empower (:7746); constants at runes.cpp:1525-1566; spell
+scripts spell_titan_rune_arcane_blast, _arcane_explosion, _arcane_missiles, _arcane_missiles_channel and
+_arcane_missile (an empowered channel's own missiles as the rune's 91208).
 
-Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60): the right shape for a caster. Level 60.
+Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
 
-The kit (the same with and without the rune): the rune's abilities (Arcane Blast, Arcane Missiles: runes.cpp:2052),
-Arcane Barrage (the rune answers it) and, in a pack, Arcane Explosion (its options name it, :2313-2325). Arcane Blast
-is a Burning Crusade spell (64): a Hero learns its first rank (30451) at 44 (wildcard.cpp:840-848 Reachable), Arcane
-Barrage (44425) a talent ability from 59; Arcane Missiles 25345 and Arcane Explosion 10202 are their level 60 ranks.
-Arcane Blast's own buff (36032: 15% Arcane damage done a stack, 4 at most, 6 sec; spell_proc removes it as Arcane
-Missiles or Barrage is cast) raises every Arcane spell while it lasts.
+The kit (with and without the rune): Arcane Blast (30451, a Hero's first rank from 44), Arcane Missiles (25345),
+Arcane Barrage (44425) and, in a pack, Arcane Explosion (10202). Arcane Blast's buff (36032: 15% Arcane damage a
+stack, 4, 6 sec) goes as Missiles or Barrage is cast. Without the rune: 4 Arcane Blasts, then Barrage or Missiles
+(the better, by trial); in a pack Arcane Explosion spam. Mana is not modelled.
 
-Without the rune: 4 Arcane Blasts, then a reset (Arcane Barrage or Arcane Missiles, the better: picked by trial);
-mana is not modelled, so the reset after 4 stacks stands in for the mana that forces it. With the rune: Arcane Blast
-grants Insight (1, 15 sec, 4 at most); at 4 Arcane Missiles spends it all: 5 Insight missiles fly with the channel,
-each 40% of one of its own (DirectDamage of 25346: 230 and 0.2857 of spell power), and the channel completed makes
-the next Arcane Blast instant (Mind Flow 91685, 6 sec). Pack: that loop, or Arcane Explosion spam (5 enemies about
-the Hero), with or without Arcane Missiles whenever Insight allows (the best of the four picked by trial).
+The rune (its rework's numbers):
+- Arcane Blast grants 1 Insight (15 sec, up to 4). At 3 or more, Arcane Missiles spends it all: free, and its
+  Insight volley flies with the channel: 2 Insight missiles for each Insight spent (3: 6, 4: 8), each 75% of an
+  Arcane Missile (was: at 4, 5 missiles at 40%). Arcane Missiles' own missiles of an empowered channel are the
+  rune's too (rune power's 2.0, not the 1.3).
+- Finishing an empowered channel: the next Arcane Blast instant (6 sec) (kept).
+- Arcane Explosion that hits 3 or more enemies grants 1 Insight, once a cast (new: Expanding Intellect's half).
+- Arcane Barrage spends up to 2 Insight (kept); Lightning Bolt grants Insight 8 sec apart (kept).
+Options: SLOTS below; each modelled, other classes' spells woven into the rotation where an option needs them.
 
-Approximations and findings:
-- Rune power doubles the Insight missiles (91202), Arcane Echo's ticks (91204) and Arcane Charge (91688); the core
-  spells take rune_power.cpp's 1.3, the rune's DirectDamage shares do not.
-- The volley's missiles are timed on the hasted channel (ChannelMs: Arcane Missiles' duration, its mods, then haste,
-  as Spell::handle_immediate times it): at 0.1, 0.3, ... 0.9 of it, all 5 within it. Overclocked Intellect and Unbound
-  Mind are not channelled.
-- Unbound Mind (Empower): Arcane Missiles without its channel (a global cooldown); its own 5 missiles (91207) fly
-  0.5 sec apart, always hitting, as the Hero's Arcane Missiles: rune power's 1.3 for a player's own spell, not the
-  runes' 2.0 (tools/runes/rune_power.py leaves 91207 out of the list).
-- Lingering Equation (FireInsight): each missile adds 30% of itself to what the echo still holds (DotLeft), over 6 sec
-  from then; an echo already there kept up to twice the volley's 30% so far: the volley's 30% paid once, however
-  the ticks fall. Its ticks cannot crit (91204: patch_runes.py:1306).
-- Patient Calculation: the Hero waits for 6 Insight (two more Arcane Blasts at 4 stacks; mana not modelled).
-- Pack: Fractured Thought and Missile Shards' splits find the others (clumped within 8 yards); Arcane Barrage's
-  splash with spent Insight 2 of them.
-- Not modelled (no such spell in the kit, or mana only): Storm Conduit (Lightning Bolt), Starfall Equation
-  (Starfire), Missile Shards (Frostbolt), Shocking Clarity (Lightning Shield), Mental Reserves and Evocative Mind
-  (mana).
+Approximations:
+- Insight missiles at 0.1, 0.3 .. 0.9 of the hasted channel (as today); Overclocked's all at the start, Unbound's
+  on their own 0.3 sec apart (no channel: a global cooldown).
+- Fractional procs (Expanding Intellect's crits) by an accumulator: every 1/crit Arcane Blasts one more Insight.
+- Pack: 5 enemies clumped within 8 yards; Fractured Thought / Missile Shards / Barrage find the others.
+- Lightning Shield is assumed up (Shocking Clarity); Lightning Bolt, Starfire, Frostbolt, Fire Blast are cast when
+  their option asks for them (the Hero has learned them), at their level 60 ranks.
 """
 
 import data as D
@@ -46,30 +37,51 @@ RUNE, NAME, ROLE, PROFILE = 34, 'Arcane Mind', 'damage', 'healer'
 SLOTS = [
     ['Accelerated Thought', 'Expanding Intellect', 'Patient Calculation', 'Storm Conduit', 'Starfall Equation'],
     ['Focused Intention', 'Fractured Thought', 'Lingering Equation', 'Missile Shards', 'Arcane Charge'],
-    ['Unbound Mind', 'Mental Reserves', 'Overclocked Intellect', 'Evocative Mind', 'Shocking Clarity'],
+    ['Unbound Mind', 'Mental Reserves', 'Overclocked Intellect', 'Kindled Thought', 'Shocking Clarity'],
 ]
 
-# runes.cpp:1514-1538
-INSIGHT_THRESHOLD, MAX_INSIGHT, PATIENT_INSIGHT, ACCELERATED_EVERY = 4, 4, 6, 3
-INSIGHT_MISSILES, UNBOUND_SPACING_S, OVERCLOCK_SPACING_S = 5, 0.5, 0.15
-INSIGHT_SHARE, PATIENT_STEP, FOCUSED_INTENTION, OVERCLOCKED = 0.4, 0.15, 1.4, 1.2
-FRACTURED_SHARE, FRACTURED_TARGETS, ARCANE_ECHO_SHARE, ARCANE_ECHO_S = 0.35, 2, 0.3, 6.0
-EXPANDING_ENEMIES, BARRAGE_INSIGHT, BARRAGE_STEP, BARRAGE_SPLASH = 3, 2, 0.15, 0.3
-ARCANE_CHARGE_S, ARCANE_CHARGE_POWER, ARCANE_CHARGE_TARGETS = 6.0, 0.25, 5
-INSIGHT_S, MIND_FLOW_S = 15.0, 6.0                          # 91201 / 91685 (Spell.dbc: 15 and 6 sec)
-# Arcane Blast's buff (36032, Spell.dbc): 15% Arcane damage done a stack (aura 79), 4 stacks, 6 sec.
+# ---- the core (rework) ---------------------------------------------------------------------------------------
+INSIGHT_THRESHOLD, MAX_INSIGHT, INSIGHT_S, MIND_FLOW_S = 3, 4, 15.0, 6.0
+MISSILES_PER_INSIGHT, INSIGHT_SHARE = 2, 0.75
+OWN_MISSILES_RUNE = True                     # the empowered channel's own missiles are the rune's (2.0)
+AE_INSIGHT_ENEMIES = 3                       # Arcane Explosion on 3+: 1 Insight
+BARRAGE_INSIGHT, BARRAGE_STEP, BARRAGE_SPLASH = 2, 0.15, 0.3
+BOLT_INSIGHT_EVERY_S = 8.0
+# ---- the options ---------------------------------------------------------------------------------------------
+ACCELERATED_EVERY = 3
+EXPANDING_CRIT = 2                           # a critical Arcane Blast 2 more Insight; a critical Explosion 1
+PATIENT_INSIGHT, PATIENT_STEP = 6, 0.3       # max 6; 8 missiles at most, each 30% more an Insight above 4
+STORM_CONDUIT = 1.5                          # Lightning Bolt on an Arcane Blasted enemy: next volley 50% more
+STARFALL_EVERY_S, STARFALL_BLAST, STARFALL_INSIGHT = 6.0, 1.5, 2   # Starfire: 2 Insight, next Blast 50%
+FOCUSED_INTENTION = 1.25
+FRACTURED_SHARE, FRACTURED_TARGETS, FRACTURED_ALONE = 0.35, 2, 1.25   # alone: 25% more
+ARCANE_ECHO_SHARE, ARCANE_ECHO_S = 0.4, 6.0
+# Missile Shards: Frostbolt grants 1 Insight (8 sec apart) and readies the next volley: 4 more missiles, the first
+# also at 2 others for half
+SHARDS_EXTRA, SHARDS_SPLIT, SHARDS_TARGETS, SHARDS_READY_S, SHARDS_INSIGHT_EVERY_S = 4, 0.5, 2, 15.0, 8.0
+CHARGE_S, CHARGE_BLAST_POWER, CHARGE_AE_POWER, CHARGE_TARGETS = 6.0, 0.6, 0.3, 5   # next Blast / Explosion
+UNBOUND_SPACING_S, UNBOUND_OWN = 0.3, False  # Unbound: only the Insight missiles fly, on their own
+UNBOUND_BONUS = 1.1
+RESERVES_S, RESERVES_BLAST = 6.0, 1.3        # after a volley: 3% mana, Arcane Blast 30% more 6 sec
+OVERCLOCK_SPACING_S, OVERCLOCKED = 0.15, 1.2
+KINDLED_S, KINDLED_MISSILES = 6.0, 4          # Fire Blast within 6 sec of a volley: 4 Insight missiles
+CLARITY_POWER = 0.2                          # a Nature bolt for each Insight spent
+
 BLAST_STEP, BLAST_STACKS, BLAST_S = 0.15, 4, 6.0
-RESET_STACKS = 4                                            # the baseline's reset (mana; docstring)
+RESET_STACKS = 4
 
 ARCANE_BLAST, ARCANE_MISSILES, ARCANE_BARRAGE = D.rank_at(30451), D.rank_at(5143), D.rank_at(44425)
 ARCANE_EXPLOSION = D.rank_at(1449)
-MISSILE = D.row(ARCANE_MISSILES)[D.E['Trigger'] + 1]                     # 25346, Arcane Missiles' own missile
-MISSILE_BASE_S = D.duration(ARCANE_MISSILES)                             # 5 sec (hasted by the channel)
+LIGHTNING_BOLT, STARFIRE, FROSTBOLT, FIRE_BLAST = D.rank_at(403), D.rank_at(2912), D.rank_at(116), D.rank_at(2136)
+MISSILE = D.row(ARCANE_MISSILES)[D.E['Trigger'] + 1]                     # 25346
+MISSILE_BASE_S = D.duration(ARCANE_MISSILES)
 MISSILE_COUNT = int(round(MISSILE_BASE_S / (D.amplitude(ARCANE_MISSILES, 1) / 1000.0)))
 
 
 def simulate(sim, picks):
     strategies = ['barrage', 'missiles'] + (['explosion', 'explosion only'] if sim.target.count > 1 else [])
+    if picks is not None:
+        strategies = ['loop'] + (['explosion', 'explosion only'] if sim.target.count > 1 else [])
     best_of(sim, strategies, lambda s, strategy: play(s, picks, strategy))
 
 
@@ -79,11 +91,15 @@ def play(sim, picks, strategy):
     n = sim.target.count
     pack = n > 1
     st = sim.state
-    st.update(insight=0, insight_until=0.0, blasts=0, empowered_at=-99.0)
+    st.update(insight=0, insight_until=0.0, blasts=0, crit_acc=0.0, empowered_at=-99.0, bolt_at=-99.0,
+              star_at=-99.0, storm=False, star=False, shards_at=-99.0, charge_until=0.0, reserves_until=0.0,
+              kindled_until=0.0, frost_at=-99.0)
     echo = RuneDot(sim, 'Arcane Echo', 'arcane', can_crit=False)
-    missile = power(sim, D.effect(MISSILE, 0), D.coefficient(MISSILE))       # DirectDamage (:7211)
-    most = PATIENT_INSIGHT if pick(0, 'Patient Calculation') else MAX_INSIGHT
-    wait_for = PATIENT_INSIGHT if pick(0, 'Patient Calculation') else INSIGHT_THRESHOLD
+    missile = power(sim, D.effect(MISSILE, 0), D.coefficient(MISSILE))
+    sp = sim.p.spell_power
+    patient = pick(0, 'Patient Calculation')
+    most = PATIENT_INSIGHT if patient else MAX_INSIGHT
+    wait_for = PATIENT_INSIGHT if patient else INSIGHT_THRESHOLD
 
     def blast_mult():
         return 1.0 + BLAST_STEP * sim.stacks('Arcane Blast')
@@ -97,31 +113,81 @@ def play(sim, picks, strategy):
 
     # ---- the Hero's spells -------------------------------------------------------------------------------------
     def arcane_blast(sim):
-        core(sim, 'Arcane Blast', power(sim, D.effect(ARCANE_BLAST, 0), D.coefficient(ARCANE_BLAST)) * blast_mult())
-        sim.apply('Arcane Blast', BLAST_S, 1, most=BLAST_STACKS)
+        amount = power(sim, D.effect(ARCANE_BLAST, 0), D.coefficient(ARCANE_BLAST)) * blast_mult()
         if rune_on:
-            count = 1
-            if pick(0, 'Accelerated Thought'):
-                st['blasts'] += 1
-                if st['blasts'] >= ACCELERATED_EVERY:
-                    st['blasts'] = 0
-                    count += 1
-            gain(count)
+            if st['star']:
+                st['star'] = False
+                amount *= STARFALL_BLAST
+            if st['reserves_until'] > sim.t:
+                amount *= RESERVES_BLAST
+        core(sim, 'Arcane Blast', amount)
+        sim.apply('Arcane Blast', BLAST_S, 1, most=BLAST_STACKS)
+        if not rune_on:
+            return
+        count = 1
+        if pick(0, 'Accelerated Thought'):
+            st['blasts'] += 1
+            if st['blasts'] >= ACCELERATED_EVERY:
+                st['blasts'] = 0
+                count += 1
+        if pick(0, 'Expanding Intellect'):
+            st['crit_acc'] += sim.p.spell_crit * sim.spell_land()
+            if st['crit_acc'] >= 1.0:
+                st['crit_acc'] -= 1.0
+                count += EXPANDING_CRIT
+        gain(count)
+        if pick(1, 'Arcane Charge') and st['charge_until'] > sim.t:
+            st['charge_until'] = 0.0
+            rune(sim, 'Arcane Charge', sp * CHARGE_BLAST_POWER)
 
     def arcane_explosion(sim):
         core(sim, 'Arcane Explosion', power(sim, D.effect(ARCANE_EXPLOSION, 0), D.coefficient(ARCANE_EXPLOSION))
              * blast_mult(), targets=n)
         if not rune_on:
             return
-        if pick(1, 'Arcane Charge') and sim.t - st['empowered_at'] <= ARCANE_CHARGE_S:
-            st['empowered_at'] = -99.0
-            rune(sim, 'Arcane Charge', sim.p.spell_power * ARCANE_CHARGE_POWER, targets=min(ARCANE_CHARGE_TARGETS, n),
-                 can_crit=False)
-        if pick(0, 'Expanding Intellect'):
-            gain(2 if n >= EXPANDING_ENEMIES else 1)
+        if pick(1, 'Arcane Charge') and st['charge_until'] > sim.t:
+            st['charge_until'] = 0.0
+            rune(sim, 'Arcane Charge', sp * CHARGE_AE_POWER, targets=min(CHARGE_TARGETS, n))
+        if n >= AE_INSIGHT_ENEMIES:
+            count = 1
+            if pick(0, 'Expanding Intellect'):
+                st['crit_acc'] += sim.p.spell_crit
+                if st['crit_acc'] >= 1.0:
+                    st['crit_acc'] -= 1.0
+                    count += 1
+            gain(count)
+
+    def lightning_bolt(sim):
+        core(sim, 'Lightning Bolt', power(sim, D.effect(LIGHTNING_BOLT, 0), D.coefficient(LIGHTNING_BOLT)), 'nature')
+        if sim.t - st['bolt_at'] >= BOLT_INSIGHT_EVERY_S:
+            st['bolt_at'] = sim.t
+            gain(1)
+        st['storm'] = True
+
+    def starfire(sim):
+        core(sim, 'Starfire', power(sim, D.effect(STARFIRE, 0), D.coefficient(STARFIRE)))
+        if sim.t - st['star_at'] >= STARFALL_EVERY_S:
+            st['star_at'] = sim.t
+            gain(STARFALL_INSIGHT)
+            st['star'] = True
+
+    def frostbolt(sim):
+        core(sim, 'Frostbolt', power(sim, D.effect(FROSTBOLT, 1), D.coefficient(FROSTBOLT)), 'frost')
+        st['shards_at'] = sim.t
+        if sim.t - st['frost_at'] >= SHARDS_INSIGHT_EVERY_S:
+            st['frost_at'] = sim.t
+            gain(1)
+
+    def fire_blast(sim):
+        core(sim, 'Fire Blast', power(sim, D.effect(FIRE_BLAST, 0), D.coefficient(FIRE_BLAST)), 'fire')
+        if st['kindled_until'] > sim.t:
+            st['kindled_until'] = 0.0
+            for i in range(KINDLED_MISSILES):
+                sim.at(0.2 * i, lambda s: fire_insight(s, {'bonus': 1.0, 'channelled': False, 'ends': 0, 'echo': 0.0,
+                                                           'split': False}))
 
     def arcane_barrage(sim):
-        sim.remove('Arcane Blast')                          # spell_proc 36032: gone as it is cast
+        sim.remove('Arcane Blast')
         spent = min(BARRAGE_INSIGHT, insight()) if rune_on else 0
         if spent:
             st['insight'] -= spent
@@ -130,58 +196,88 @@ def play(sim, picks, strategy):
         if spent and pack:
             rune(sim, 'Insight Missile (barrage)', dealt * BARRAGE_SPLASH, targets=min(spent, n - 1))
 
-    def complete(sim):
+    def complete(sim, spent):
         st['empowered_at'] = sim.t
         sim.apply('Mind Flow', MIND_FLOW_S)
+        if pick(1, 'Arcane Charge'):
+            st['charge_until'] = sim.t + CHARGE_S
+        if pick(2, 'Mental Reserves'):
+            st['reserves_until'] = sim.t + RESERVES_S
+        if pick(2, 'Kindled Thought'):
+            st['kindled_until'] = sim.t + KINDLED_S
+        if pick(2, 'Shocking Clarity'):
+            rune(sim, 'Shocking Clarity', sp * CLARITY_POWER * spent, 'nature')
 
-    def fire_insight(sim, volley, i):
+    def fire_insight(sim, volley):
         if volley['channelled'] and sim.t > volley['ends'] + 1e-9:
-            return                                          # :7414-7417: the channel is over, the missile lost
+            return
         base = missile * INSIGHT_SHARE * volley['bonus']
         hit = base * (FOCUSED_INTENTION if pick(1, 'Focused Intention') else 1.0)
+        if pick(1, 'Fractured Thought'):
+            if pack:
+                rune(sim, 'Insight Missile (fractured)', base * FRACTURED_SHARE,
+                     targets=min(FRACTURED_TARGETS, n - 1))
+            else:
+                hit *= FRACTURED_ALONE
         rune(sim, 'Insight Missile', hit)
-        if pick(1, 'Fractured Thought') and pack:
-            rune(sim, 'Insight Missile (fractured)', base * FRACTURED_SHARE, targets=min(FRACTURED_TARGETS, n - 1))
+        if volley.get('split'):
+            volley['split'] = False
+            if pack:
+                rune(sim, 'Insight Missile (shards)', hit * SHARDS_SPLIT, targets=min(SHARDS_TARGETS, n - 1))
         if pick(1, 'Lingering Equation'):
-            volley['echo'] += hit
-            total = min(echo.left('A') + hit * ARCANE_ECHO_SHARE, 2.0 * volley['echo'] * ARCANE_ECHO_SHARE)
-            echo.set('A', total / ARCANE_ECHO_S, ARCANE_ECHO_S)
+            echo.add('A', hit * ARCANE_ECHO_SHARE, ARCANE_ECHO_S, most=10 * hit)
 
     def missiles(sim):
-        sim.remove('Arcane Blast')                          # spell_proc 36032: gone as it is cast
-        own = lambda s: core(s, 'Arcane Missiles', missile)
+        sim.remove('Arcane Blast')
+        own_hit = lambda s: core(s, 'Arcane Missiles', missile)
         if not (rune_on and insight() >= INSIGHT_THRESHOLD):
-            sim.channel('Arcane Missiles', MISSILE_BASE_S, MISSILE_COUNT, own)
+            sim.channel('Arcane Missiles', MISSILE_BASE_S, MISSILE_COUNT, own_hit)
             return
         spent = insight()
         st['insight'] = 0
+        count = MISSILES_PER_INSIGHT * min(spent, MAX_INSIGHT)
         bonus = 1.0
-        if pick(0, 'Patient Calculation') and spent > INSIGHT_THRESHOLD:
-            bonus += PATIENT_STEP * (spent - INSIGHT_THRESHOLD)
+        if patient and spent > MAX_INSIGHT:
+            bonus += PATIENT_STEP * (spent - MAX_INSIGHT)
+        if st['storm'] and pick(0, 'Storm Conduit'):
+            bonus *= STORM_CONDUIT
+        st['storm'] = False
+        split = False
+        if pick(1, 'Missile Shards') and sim.t - st['shards_at'] <= SHARDS_READY_S:
+            st['shards_at'] = -99.0
+            count += SHARDS_EXTRA
+            split = True
         unbound, overclocked = pick(2, 'Unbound Mind'), pick(2, 'Overclocked Intellect')
         if overclocked:
             bonus *= OVERCLOCKED
+        if unbound:
+            bonus *= UNBOUND_BONUS
         length = sim.hasted(MISSILE_BASE_S)
         volley = {'bonus': bonus, 'channelled': not unbound and not overclocked, 'ends': sim.t + length,
-                  'echo': 0.0}
-        for i in range(INSIGHT_MISSILES):
+                  'split': split}
+        for i in range(count):
             at = (i * UNBOUND_SPACING_S if unbound else i * OVERCLOCK_SPACING_S if overclocked
-                  else length * (2 * i + 1) / (2 * INSIGHT_MISSILES))
-            sim.at(at, fire_insight, volley, i)
+                  else length * (2 * i + 1) / (2 * count))
+            sim.at(at, fire_insight, volley)
+        own = (lambda s: rune(s, 'Arcane Missiles (empowered)', missile * s.spell_land())) if OWN_MISSILES_RUNE \
+            else own_hit
         if unbound:
-            sim.use('Arcane Missiles')                      # no channel: a global cooldown
-            for i in range(MISSILE_COUNT):
-                sim.at(i * UNBOUND_SPACING_S, lambda s: s.hit('Unbound Missile', missile, 'arcane', 'spell',
-                                                              landed=1.0))
-            sim.at(max(MISSILE_COUNT, INSIGHT_MISSILES) * UNBOUND_SPACING_S, complete)
+            sim.use('Arcane Missiles')
+            if UNBOUND_OWN:
+                for i in range(MISSILE_COUNT):
+                    sim.at(i * UNBOUND_SPACING_S, own)
+            sim.at(count * UNBOUND_SPACING_S, complete, spent)
             return
         sim.channel('Arcane Missiles', MISSILE_BASE_S, MISSILE_COUNT, own)
-        sim.at(length, complete)
+        sim.at(length, complete, spent)
 
     def rotation(sim):
+        explode = strategy in ('explosion', 'explosion only')
         if rune_on and insight() >= wait_for and strategy != 'explosion only':
             return lambda: missiles(sim)
-        if strategy in ('explosion', 'explosion only'):
+        if rune_on and pick(2, 'Kindled Thought') and st['kindled_until'] > sim.t and sim.ready('Fire Blast'):
+            return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
+        if explode:
             return lambda: sim.use('Arcane Explosion', arcane_explosion)
         if not rune_on and sim.stacks('Arcane Blast') >= RESET_STACKS:
             if strategy == 'barrage' and sim.ready('Arcane Barrage'):
@@ -191,6 +287,12 @@ def play(sim, picks, strategy):
         if sim.aura('Mind Flow'):
             sim.remove('Mind Flow')
             return lambda: sim.use('Arcane Blast', arcane_blast)
+        if rune_on and pick(1, 'Missile Shards') and sim.t - st['frost_at'] >= SHARDS_INSIGHT_EVERY_S:
+            return lambda: sim.use('Frostbolt', frostbolt, cast=D.cast_time(FROSTBOLT))
+        if rune_on and pick(0, 'Storm Conduit') and not st['storm']:
+            return lambda: sim.use('Lightning Bolt', lightning_bolt, cast=D.cast_time(LIGHTNING_BOLT))
+        if rune_on and pick(0, 'Starfall Equation') and sim.t - st['star_at'] >= STARFALL_EVERY_S:
+            return lambda: sim.use('Starfire', starfire, cast=D.cast_time(STARFIRE))
         return lambda: sim.use('Arcane Blast', arcane_blast, cast=D.cast_time(ARCANE_BLAST))
 
     sim.run(rotation)

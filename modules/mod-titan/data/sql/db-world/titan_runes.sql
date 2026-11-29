@@ -171,7 +171,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-15407, 'spell_titan_rune_mind_flay'),
 (-8092, 'spell_titan_rune_mind_blast'),
 -- The Shattered Sun: its fire spells (Fireball, Pyroblast, Fire Blast, Scorch) and frost spells (Frostbolt, Ice
--- Lance, Frost Nova, Cone of Cold), every rank.
+-- Lance, Frost Nova, Cone of Cold), Chain Lightning (Storm Shard) and Frostfire Bolt (Frostfire Collapse), every
+-- rank.
 (-133, 'spell_titan_rune_shattered_sun'),
 (-11366, 'spell_titan_rune_shattered_sun'),
 (-2136, 'spell_titan_rune_shattered_sun'),
@@ -179,7 +180,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-116, 'spell_titan_rune_shattered_sun'),
 (-30455, 'spell_titan_rune_shattered_sun'),
 (-122, 'spell_titan_rune_shattered_sun'),
-(-120, 'spell_titan_rune_shattered_sun');
+(-120, 'spell_titan_rune_shattered_sun'),
+(-421, 'spell_titan_rune_shattered_sun'),
+(-44614, 'spell_titan_rune_shattered_sun');
 
 -- Unbroken Onslaught's procs: melee abilities that hit (normal, crit or absorbed); the script picks the ones that
 -- reopen the wake.
@@ -290,18 +293,21 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@RUNE_BALL_LIGHTNING, 0, 11686, 1, 1, 0),
 (@RUNE_TEMPORAL_ANOMALY, 0, 11686, 1, 1, 0);
 
--- Arcane Blast and Arcane Explosion grant Insight, Arcane Missiles spends it (its channel's end: Mental Reserves);
--- Frostbolt forms the Icicles; Pyroblast leaves the Ember, Fire Blast wakes the phoenix; Arcane Barrage sets the
--- Orb loose; Prayer of Mending places the Guiding Star, Flash Heal and Greater Heal move it (every rank).
+-- Arcane Blast and Arcane Explosion grant Insight, Arcane Missiles spends it (its channel's end: the volley
+-- completed; its own missile: an empowered channel's are the rune's, Astral Horizon's Arcane Resonance); Frostbolt
+-- forms the Icicles; Pyroblast leaves the Ember, Fire Blast wakes the phoenix; Arcane Barrage sets the Orb loose;
+-- Prayer of Mending places the Guiding Star, Flash Heal and Greater Heal move it (every rank).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_arcane_blast',
     'spell_titan_rune_arcane_explosion', 'spell_titan_rune_arcane_missiles', 'spell_titan_rune_arcane_missiles_channel',
-    'spell_titan_rune_frostbolt_icicle', 'spell_titan_rune_pyroblast_ember', 'spell_titan_rune_fire_blast_phoenix',
-    'spell_titan_rune_arcane_barrage', 'spell_titan_rune_prayer_of_mending', 'spell_titan_rune_guiding_heal');
+    'spell_titan_rune_arcane_missile', 'spell_titan_rune_frostbolt_icicle', 'spell_titan_rune_pyroblast_ember',
+    'spell_titan_rune_fire_blast_phoenix', 'spell_titan_rune_arcane_barrage', 'spell_titan_rune_prayer_of_mending',
+    'spell_titan_rune_guiding_heal');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-30451, 'spell_titan_rune_arcane_blast'),
 (-1449, 'spell_titan_rune_arcane_explosion'),
 (-5143, 'spell_titan_rune_arcane_missiles'),
 (-5143, 'spell_titan_rune_arcane_missiles_channel'),
+(-7268, 'spell_titan_rune_arcane_missile'),
 (-116, 'spell_titan_rune_frostbolt_icicle'),
 (-11366, 'spell_titan_rune_pyroblast_ember'),
 (-2136, 'spell_titan_rune_fire_blast_phoenix'),
@@ -318,12 +324,13 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (91246, 'spell_titan_rune_dot');
 
 -- Their strikes, heals and absorbs are shares of the Hero's own hits and heals: no bonuses of their own.
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (91202, 91204, 91207, 91221, 91225, 91228, 91242, 91245, 91247, 91248,
-    91262, 91263, 91264, 91265, 91267, 91282, 91283, 91285, 91286, 91287, 91288);
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (91202, 91204, 91207, 91208, 91221, 91225, 91228, 91242, 91245, 91247,
+    91248, 91262, 91263, 91264, 91265, 91267, 91282, 91283, 91285, 91286, 91287, 91288);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (91202, 0, 0, 0, 0, 'Arcane Mind - Insight Missile'),
 (91204, 0, 0, 0, 0, 'Arcane Mind - Arcane Echo tick'),
 (91207, 0, 0, 0, 0, 'Arcane Mind - Unbound Mind missile'),
+(91208, 0, 0, 0, 0, 'Arcane Mind - Insight Missile (the channel)'),
 (91221, 0, 0, 0, 0, 'Splintered Crown - Icicle'),
 (91225, 0, 0, 0, 0, 'Splintered Crown - Frost Wound tick'),
 (91228, 0, 0, 0, 0, 'Splintered Crown - Ice Splinter'),
@@ -355,8 +362,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-6807, 'spell_titan_rune_maul');
 
 -- The Extended Options' other abilities, every rank: Lightning Bolt, Frostbolt, Lava Burst, Scorch, Arcane Shot,
--- Chain Heal and Holy Shock (their hits and heals, to the runes that answer them); Evocation (Arcane Mind, Astral
--- Horizon). The first, Astral Convergence's, was spell_titan_rune_convergence_hit.
+-- Chain Heal and Holy Shock (their hits and heals, to the runes that answer them). Evocation's (Arcane Mind's
+-- and Astral Horizon's options, retired) is gone. The first, Astral Convergence's, was
+-- spell_titan_rune_convergence_hit.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_convergence_hit',
     'spell_titan_rune_extended_hit', 'spell_titan_rune_evocation');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -422,8 +430,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (2565, 'spell_titan_rune_extended_hit'),
 (-20243, 'spell_titan_rune_extended_hit'),
 (46968, 'spell_titan_rune_extended_hit'),
-(12809, 'spell_titan_rune_extended_hit'),
-(12051, 'spell_titan_rune_evocation');
+(12809, 'spell_titan_rune_extended_hit');
 
 -- Blizzard's damage (every rank's) with the Splintered Crown: Hailstorm's victims.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_blizzard_hit';
