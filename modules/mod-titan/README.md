@@ -611,7 +611,7 @@ utility or a tradeoff) take one pick each, from three.
   keeps its effect and unleashes a **Spectral Beast** (910123: the pet's look, Ghost Visual, no threat) on the pet's
   target (else the Hero's) for 10 sec, and Multi-Shot one at each enemy it hits (`HuntMultiShot`); each bites every
   1.5 sec for 11% of the Hero's ranged attack power (Spectral Bite 91132) and tears up to 2 other enemies within 5
-  yards for 90% as much; its prey dead, it hunts on (the Hero's target, else the nearest enemy); 8 out at most (the
+  yards for 90% as much (raised by what raises the pet's damage and not the Hero's: `PetBonus`); its prey dead, it hunts on (the Hero's target, else the nearest enemy); 8 out at most (the
   oldest goes). During **Bestial Wrath** (on the pet), Kill Command recovers in 5 sec and a 4 sec beast joins every
   second. Alpha Predator (25% more), Pack Ravager (the tear 3 at 80%), Ghostfang (a refreshing bleed on each bitten
   and torn, 91133); Fixed Prey, Long Hunt (14 sec, Bestial Wrath's 6), Scattering Volley (its marker 93157 also gives
@@ -828,7 +828,12 @@ utility or a tradeoff) take one pick each, from three.
   - **Taught abilities replace the Hero's own** (`LegendaryRunes::ReplaceAbility`, runes.h): each is taught only
     while the Hero knows its base (any rank), whose buttons become it; unbound or the base forgotten, it goes and the
     buttons are the base's again. Learning or forgetting a base (`IsReplacedBase`) teaches again
-    (`titan_runes_player`). Sabre Slash for Sinister Strike, Pistol Shot for Arcane Shot, Broadside for Rapid Fire;
+    (`titan_runes_player`). A replacement stands for its base (`LegendaryRunes::StandsFor`, `TaughtFor`, the
+    `STAND_INS` list, with its hits on one target): the rune tiers' modifiers, bonuses and effects (rune_tiers.cpp,
+    rune_effects.cpp `First`, `CutCooldown`) treat it as the base; its client spells carry the base's family where
+    the base's talents should raise it (Trueshot and its shot 93382 Aimed Shot's, raw power the core raises;
+    Verdant Embrace's, Reversion's and Dream Breath's heals Binding Heal's, Renew's, Prayer of Healing's). Sabre Slash
+    for Sinister Strike, Pistol Shot for Arcane Shot, Broadside for Rapid Fire;
     Sanguine Recall for Death Strike, the Worldheart Totem for Stoneskin Totem (also the Worldwarden's need), Place
     Worldheart for Totemic Recall, Dark Intercession for Shadow Ward, Challenge for a taunt (Taunt, Growl, Dark
     Command, Righteous Defense), Bind: Voidwalker for Summon Voidwalker (forgotten: unbound, and it fails without

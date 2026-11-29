@@ -4,6 +4,18 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **Fixed: talents skipped the runes' replacement abilities.** The abilities a rune puts in another's place now count
+  as that ability for your talents, rune tiers and their effects:
+  - **Trueshot** is Aimed Shot: Barrage, Improved Barrage, Marked for Death, Mortal Shots, Piercing Shots and the
+    rest raise it (its pierce too), and Aimed Shot's cost and cooldown cuts (Master Marksman, the Glyph, rune
+    tiers) apply.
+  - **Verdant Embrace, Reversion and Dream Breath** are Binding Heal, Renew and Prayer of Healing: Spiritual
+    Healing, Improved Renew, Divine Providence and the like raise them.
+  - Every replacement (Trueshot, Pistol Shot, Sabre Slash, Broadside, Ball Lightning, Storm Lance, Thunderbomb,
+    Magma Breaker, the Scarlet Benediction's, Seraphic Flare, Dawn Vow, Recall Glaive) takes its base's rune tier
+    bonuses and effects ("Aimed Shot cools down faster", "Steady Shot crits cut Aimed Shot's cooldown"...).
+- **Wild Hunt's Spectral Beasts** now hit harder with whatever raises your pet's damage (Unleashed Fury, Kindred
+  Spirits, Bestial Wrath, your pet's own talents).
 - **No more dead zone for shots:** Auto Shot, the Hunter's shots and stings, Shoot and Throw can now be fired at an
   enemy in melee range (they needed you at least 5 yards away). Client patch: update it.
 - **Fixed: the stable master did not work** with your pet out: the stable window took a Hero's tamed beast for a

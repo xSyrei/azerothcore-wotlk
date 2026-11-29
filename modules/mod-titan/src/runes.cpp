@@ -7268,9 +7268,9 @@ namespace
     }
 
     // Trueshot released: the rune's shot at its target, all the Aim spent in it. 100% of the ranged weapon's damage
-    // (ranged attack power in it) plus 70% of ranged attack power, plus 25% of it an Aim (Steady Aim 45%); Perfect
-    // Shot, Executioner; Deadeye's crit, worn for the shot's cast only (the crit is rolled as it is loosed). Its
-    // landing: TrueshotLanded.
+    // (ranged attack power in it) plus 70% of ranged attack power, plus 25% of it an Aim (Steady Aim 45%), raised as
+    // Aimed Shot is (the Hero's damage bonuses, Aimed Shot's talents); Perfect Shot, Executioner; Deadeye's crit,
+    // worn for the shot's cast only (the crit is rolled as it is loosed). Its landing: TrueshotLanded.
     void ReleaseTrueshot(Player* player, Unit* target)
     {
         if (!target)
@@ -7280,14 +7280,17 @@ namespace
         float rap = player->GetTotalAttackPowerValue(RANGED_ATTACK);
         float weapon = (player->GetFloatValue(UNIT_FIELD_MINRANGEDDAMAGE)
             + player->GetFloatValue(UNIT_FIELD_MAXRANGEDDAMAGE)) / 2.0f;
-        float shot = (weapon * TRUESHOT_WEAPON + rap * (TRUESHOT_RAP
-            + (HasTrueshotMarker(player, MOD_STEADY_AIM) ? STEADY_AIM_RAP : AIM_RAP) * float(aim)))
-            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
+        float shot = weapon * TRUESHOT_WEAPON + rap * (TRUESHOT_RAP
+            + (HasTrueshotMarker(player, MOD_STEADY_AIM) ? STEADY_AIM_RAP : AIM_RAP) * float(aim));
         if (HasTrueshotMarker(player, MOD_PERFECT_SHOT))
             shot *= PERFECT_SHOT;
         if (HasTrueshotMarker(player, MOD_TRUESHOT_EXECUTIONER) && target->HealthBelowPct(EXECUTIONER_BELOW_PCT))
             shot *= EXECUTIONER_MORE;
-        StateOf(player).TrueshotShot = shot;
+        // The shot is Aimed Shot: the core raises it by the Hero's damage bonuses and Aimed Shot's talents as it
+        // lands; the pierce's share is of the shot with them.
+        SpellInfo const* shotInfo = sSpellMgr->GetSpellInfo(SPELL_TRUESHOT_SHOT);
+        StateOf(player).TrueshotShot = shotInfo ? float(player->SpellDamageBonusDone(target, shotInfo, uint32(shot),
+            SPELL_DIRECT_DAMAGE, EFFECT_0)) : shot;
         bool deadeye = aim && HasTrueshotMarker(player, MOD_DEADEYE);
         if (deadeye)
         {
@@ -7807,7 +7810,9 @@ namespace
         LegendaryRunes::CountHitAs(0, 0);
     }
 
-    // Verdant Embrace (Binding Heal's or Divine Favor's place): a leap to the ally, 350% of spell power, Echoed.
+    // Verdant Embrace (Binding Heal's or Divine Favor's place): a leap to the ally, 350% of spell power, Echoed. Its
+    // heal, Reversion's and Dream Breath's are their bases' (Binding Heal, Renew, Prayer of Healing): raw spell power,
+    // the core adding the Hero's healing bonuses and the talents for the base.
     void VerdantEmbrace(Player* player, Unit* ally)
     {
         if (ally != player)
@@ -7816,7 +7821,8 @@ namespace
             Position to = Toward(ally->GetPosition(), angle, VERDANT_LEAP_STOP);
             player->GetMotionMaster()->MoveJump(to, VERDANT_LEAP_SPEED, VERDANT_LEAP_HEIGHT);
         }
-        Mend(player, ally, SPELL_VERDANT_EMBRACE_HEAL, RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * VERDANT_POWER);
+        Mend(player, ally, SPELL_VERDANT_EMBRACE_HEAL,
+            float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * VERDANT_POWER);
         AddEcho(player, ally);
     }
 
@@ -7835,10 +7841,9 @@ namespace
     void DreamBreath(Player* player)
     {
         bool spent = SpendBenediction(player);
-        float heal = RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * DREAM_BREATH_POWER
+        float heal = float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * DREAM_BREATH_POWER
             * (spent ? DREAM_BREATH_SPENT : 1.0f);
-        int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
-            heal * DREAM_BREATH_HOT / float(DREAM_BREATH_HOT_MS / IN_MILLISECONDS))));
+        int32 tick = std::max<int32>(1, int32(heal * DREAM_BREATH_HOT / float(DREAM_BREATH_HOT_MS / IN_MILLISECONDS)));
         std::size_t healed = 0;
         for (Unit* ally : MostInjured(player, DREAM_BREATH_RANGE))
         {
@@ -16522,6 +16527,51 @@ namespace LegendaryRunes
             player->SendActionButtons(1);
     }
 
+    // The replacements (taught: the ability on the bar) and their hits on one target, each with the base it stands
+    // for. A replacement of two bases stands for the first. AoE hits that count as their base on their main target
+    // only (Thunderbomb's blast, Magma Breaker's, Ball Lightning's burst, Storm Lance's, Spiritbloom's heals) and
+    // the ones that strike several (Pistol Shot's) are left out: CountHitAs does theirs.
+    struct StandIn
+    {
+        uint32 Spell;
+        uint32 Base;
+        bool Taught;
+    };
+    constexpr std::array<StandIn, 25> STAND_INS = { {
+        { SPELL_TRUESHOT, SPELL_AIMED_SHOT, true }, { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
+        { SPELL_TRUESHOT_SHOT, SPELL_AIMED_SHOT, false },
+        { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
+        { SPELL_SABRE_SLASH, SPELL_SINISTER_STRIKE, true }, { SPELL_BROADSIDE, SPELL_RAPID_FIRE, true },
+        { SPELL_BALL_LIGHTNING, SPELL_LIGHTNING_BOLT, true }, { SPELL_STORM_LANCE, TankRunes::SPELL_EARTH_SHOCK, true },
+        { SPELL_THUNDERBOMB, SPELL_STORMSTRIKE, true }, { SPELL_MAGMA_BREAKER, SPELL_LAVA_LASH, true },
+        { SPELL_VERDANT_EMBRACE, SPELL_BINDING_HEAL, true }, { SPELL_VERDANT_EMBRACE, SPELL_DIVINE_FAVOR, true },
+        { SPELL_VERDANT_EMBRACE_HEAL, SPELL_BINDING_HEAL, false },
+        { SPELL_REVERSION, SPELL_RENEW, true }, { SPELL_REVERSION_HOT, SPELL_RENEW, false },
+        { SPELL_REVERSION_SURGE, SPELL_RENEW, false },
+        { SPELL_DREAM_BREATH, SPELL_PRAYER_OF_HEALING, true },
+        { SPELL_DREAM_BREATH_HEAL, SPELL_PRAYER_OF_HEALING, false },
+        { SPELL_DREAM_BREATH_HOT, SPELL_PRAYER_OF_HEALING, false },
+        { SPELL_SPIRITBLOOM, SPELL_GREATER_HEAL, true }, { SPELL_SPIRITBLOOM, SPELL_HOLY_LIGHT, true },
+        { SPELL_SERAPHIC_FLARE, SPELL_GUARDIAN_SPIRIT, true }, { SPELL_SERAPHIC_LOOK, SPELL_TREE_OF_LIFE, true },
+        { SPELL_DAWN_VOW, SPELL_BEACON_OF_LIGHT, true }, { SPELL_RECALL_GLAIVE, SPELL_THROW_GLAIVE, true },
+    } };
+
+    uint32 StandsFor(uint32 spellId)
+    {
+        for (StandIn const& in : STAND_INS)
+            if (in.Spell == spellId)
+                return in.Base;
+        return sSpellMgr->GetFirstSpellInChain(spellId);
+    }
+
+    uint32 TaughtFor(Player* player, uint32 firstRank)
+    {
+        for (StandIn const& in : STAND_INS)
+            if (in.Taught && in.Base == firstRank && player->HasSpell(in.Spell))
+                return in.Spell;
+        return 0;
+    }
+
     bool IsReplacedBase(uint32 firstRank)
     {
         return firstRank == SPELL_SINISTER_STRIKE || firstRank == SPELL_ARCANE_SHOT || firstRank == SPELL_RAPID_FIRE
@@ -20340,13 +20390,24 @@ class spell_titan_rune_kill_command : public SpellScript
 
 // The Wild Hunt's Spectral Beast (910123): the Hero's pet's look, ghostly, no threat; for 10 sec (Kill Command's,
 // Multi-Shot's) or 4 (Bestial Wrath's) it chases its prey and bites every 1.5 sec for 11% of the Hero's ranged
-// attack power, tearing up to 2 other enemies within 5 yards for 90% as much (Alpha Predator 25% more; Pack
+// attack power (raised as the pet is), tearing up to 2 other enemies within 5 yards for 90% as much (Alpha Predator 25% more; Pack
 // Ravager: 3 for 80%; Ghostfang: a refreshing bleed of a tenth of each a second). Its prey dead, it hunts on: the
 // Hero's target, else the nearest enemy. As it fades: Final Pounce (a bite at 150%), Frenzied Farewell (4 quick
 // bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Marked Finale or Healing Companion.
 struct npc_titan_rune_spectral_beast : public ScriptedAI
 {
     npc_titan_rune_spectral_beast(Creature* creature) : ScriptedAI(creature) { }
+
+    // What raises the pet's damage and not the Hero's (Unleashed Fury, Kindred Spirits, Bestial Wrath, the pet's own
+    // talents) raises the beast's bites as well.
+    static float PetBonus(Player* hero, Unit* pet)
+    {
+        float bonus = 1.0f;
+        for (AuraEffect const* effect : pet->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
+            if ((effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL) && !hero->HasAura(effect->GetId()))
+                AddPct(bonus, effect->GetAmount());
+        return std::max(0.0f, bonus);
+    }
 
     void IsSummonedBy(WorldObject* summoner) override
     {
@@ -20361,7 +20422,7 @@ struct npc_titan_rune_spectral_beast : public ScriptedAI
         me->AddAura(SPELL_SPECTRAL_BEAST, me);
         me->SetReactState(REACT_PASSIVE);
         _bite = std::max(1.0f, owner->GetTotalAttackPowerValue(RANGED_ATTACK) * BITE_RAP
-            * SchoolBonus(owner, SPELL_SCHOOL_MASK_NORMAL));
+            * SchoolBonus(owner, SPELL_SCHOOL_MASK_NORMAL) * PetBonus(owner, pet));
         scheduler.Schedule(300ms, [this](TaskContext bite)
         {
             Hunt();

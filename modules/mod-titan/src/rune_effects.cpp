@@ -184,9 +184,11 @@ namespace
         return effects[player->GetGUID().GetCounter()];
     }
 
+    // The ability a spell is for the runes' tiers: its first rank, or the base a rune's replacement stands for
+    // (Trueshot and its shot: Aimed Shot), so the base's effects come with it.
     uint32 First(uint32 spellId)
     {
-        return sSpellMgr->GetFirstSpellInChain(spellId);
+        return LegendaryRunes::StandsFor(spellId);
     }
 
     bool IsAbility(SpellInfo const* spellInfo, uint32 first)
@@ -284,10 +286,11 @@ namespace
                 aura->RefreshDuration();
     }
 
+    // The ability's cooldown ms shorter, and its rune replacement's (Trueshot's for Aimed Shot).
     void CutCooldown(Player* player, uint32 first, int32 ms)
     {
-        if (uint32 known = KnownRank(player, first))
-            if (player->GetSpellCooldownDelay(known))
+        for (uint32 known : { KnownRank(player, first), LegendaryRunes::TaughtFor(player, first) })
+            if (known && player->GetSpellCooldownDelay(known))
                 player->ModifySpellCooldown(known, -ms);
     }
 
@@ -461,7 +464,7 @@ public:
 
     void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
     {
-        switch (First(spellInfo->Id))
+        switch (sSpellMgr->GetFirstSpellInChain(spellInfo->Id))
         {
             case SPELL_REVENGE:
                 spellInfo->CasterAuraState = 0;
@@ -505,7 +508,10 @@ class spell_titan_rune_tier_hit : public SpellScript
         auto has = [player](uint32 rune) { return RuneTiers::Has(player, rune); };
         _hit.insert(target->GetGUID());
         _heal = std::max(_heal, heal);
-        switch (LegendaryRunes::CountsAs(GetSpellInfo()))     // a replacement's main hit: its base
+        uint32 as = LegendaryRunes::CountsAs(GetSpellInfo());     // a replacement's main hit: its base
+        if (as == GetSpellInfo()->GetFirstRankSpell()->Id)
+            as = First(as);
+        switch (as)
         {
             case SPELL_OVERPOWER:
                 if (has(RUNE_OPEN_GUARD))

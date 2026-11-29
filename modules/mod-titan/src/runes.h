@@ -60,6 +60,12 @@ namespace LegendaryRunes
     bool FreesExecute(Player* player, Unit* target);
     // An original cast (not triggered), or a replacement's hit counting as its base.
     bool IsOriginal(Spell const* spell);
+    // The ability (first rank) a spell stands for: a rune's replacement ability, and its own hit on one target, the
+    // ability it replaces (Trueshot and its shot Aimed Shot, Reversion and its heals Renew...); else its own first
+    // rank. What raises or reacts to the base (the runes' tiers and their effects) does the same to them.
+    uint32 StandsFor(uint32 spellId);
+    // The rune's replacement the Hero is taught for a base (first rank), else 0.
+    uint32 TaughtFor(Player* player, uint32 firstRank);
 }
 
 #endif

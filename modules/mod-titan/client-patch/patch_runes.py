@@ -2036,6 +2036,9 @@ RIFT_ICON, NORTH_ICON, TRUESHOT_ICON = ('Ability_Rune_HungeringRift', 'Ability_R
                                        'Ability_Rune_Trueshot')
 STEADY_SHOT, HUNTER_FAMILY = 56641, 9
 ARCANE_SHOT_SPELL, AIMED_SHOT_VISUAL, CAST_1_5S = 3044, 7955, 16
+# Aimed Shot's family: what the Hero's Aimed Shot talents touch.
+AIMED_SHOT_FAMILY = {'SpellFamilyName': HUNTER_FAMILY, 'SpellFamilyFlags0': 0x20000, 'SpellFamilyFlags1': 0,
+                     'SpellFamilyFlags2': 0}
 AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71
 # The healer and tank runes after them: their own icons too.
 SCARLET_ICON, GROVE_ICON, IRON_ICON = ('Ability_Rune_ScarletBenediction', 'Ability_Rune_Evergrove',
@@ -2452,11 +2455,13 @@ SPELLS += [
     strike(93380, 'Silenced Payload', 'Ability_TheBlackArrow', ARCANE),
     strike(93381, 'Venom Arrow', 'Ability_Hunter_Quickshot', NATURE),
     # The shot itself (93382, once Concussive Pierce): Arcane Shot's copy, a ranged attack (the Hero's ranged crit,
-    # armor applies; its amount the script's), Aimed Shot's arrow.
+    # armor applies; its amount the script's), Aimed Shot's arrow. It is Aimed Shot (its family), so the Hero's
+    # talents for Aimed Shot raise it (Barrage, Improved Barrage, Marked for Death, Piercing Shots...), and their
+    # damage bonuses as the core applies them.
     {'id': 93382, 'copy': ARCANE_SHOT_SPELL, 'name': 'Trueshot', 'icon': TRUESHOT_ICON, 'description': '',
      'tooltip': '',
-     'set': {**FREE, **NO_FAMILY, 'SchoolMask': PHYSICAL, 'SpellVisual': AIMED_SHOT_VISUAL, 'RangeIndex': RANGE_VISION,
-             'DurationIndex': 0, 'ProcFlags': 0, 'AttributesEx3': SPELL_ATTR3_IGNORE_CASTER_MODIFIERS,
+     'set': {**FREE, **AIMED_SHOT_FAMILY, 'SchoolMask': PHYSICAL, 'SpellVisual': AIMED_SHOT_VISUAL,
+             'RangeIndex': RANGE_VISION, 'DurationIndex': 0, 'ProcFlags': 0, 'AttributesEx3': 0,
              'AttributesEx4': SPELL_ATTR4_NO_PARTIAL_IMMUNITY | SPELL_ATTR4_CANNOT_BE_RESISTED},
      'effects': {1: {'Effect': EFFECT_SCHOOL_DAMAGE, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
                      'ChainTarget': 0, 'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
@@ -2473,14 +2478,15 @@ SPELLS += [
 ]
 next(spell for spell in SPELLS if spell['id'] == 93384)['set']['ProcCharges'] = 2
 # Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
-# Aimed Shot's cooldown and cost; released, the script looses the rune's shot (93382).
+# Aimed Shot's cooldown, cost and family (its talents' cost and cooldown cuts); released, the script looses the
+# rune's shot (93382).
 for _id, _cast, _text in ((93376, CAST_1_5S, '1.5 sec'), (93377, 19, '2.5 sec')):
     SPELLS.append({'id': _id, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRUESHOT_ICON,
                    'description': 'Wind up for ' + _text + ', standing still, and loose a shot for 100% of your '
                                   'ranged weapon damage plus 70% of your ranged attack power, plus '
                                   + ('45' if _id == 93377 else '25') + '% of it for each Aim you spend, piercing up '
                                   'to 4 enemies behind its target.', 'tooltip': '',
-                   'set': {**NO_FAMILY, 'CastingTimeIndex': _cast, 'RecoveryTime': 10000, 'ManaCost': 0,
+                   'set': {**AIMED_SHOT_FAMILY, 'CastingTimeIndex': _cast, 'RecoveryTime': 10000, 'ManaCost': 0,
                            'ManaCostPercentage': 8, 'SpellVisual': 0, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
                    'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1,
                                    'RealPointsPerLevel': 0.0, 'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
@@ -2953,6 +2959,14 @@ SPELLS += [
                'Your next 2 Holy Light, Flash of Light, Flash Heal or Greater Heal are instant.', DURATION_10S,
                PALADIN_FAMILY, (0xC0000000, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
 ]
+# Their heals are their bases' (the Priest's family: Binding Heal, Renew, Prayer of Healing), so the Hero's talents
+# for them raise them (Spiritual Healing, Improved Renew, Divine Providence...), with the Hero's healing bonuses as
+# the core applies them (the script's amounts are raw spell power).
+for _spell in SPELLS:
+    _flags = {93390: (0, 0x4, 0), 93392: (0x40, 0, 0x400), 93394: (0x200, 0, 0), 93395: (0x200, 0, 0)}.get(_spell['id'])
+    if _flags:
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY, 'SpellFamilyFlags0': _flags[0],
+                         'SpellFamilyFlags1': _flags[1], 'SpellFamilyFlags2': _flags[2], 'AttributesEx3': 0}
 for _spell in SPELLS:
     if _spell['id'] in (93398, 93421):
         _spell['set'] = {**_spell['set'], 'ProcCharges': 2}

@@ -16,6 +16,7 @@
  */
 
 #include "rune_tiers.h"
+#include "runes.h"
 #include "wildcard.h"
 #include "Chat.h"
 #include "Containers.h"
@@ -407,7 +408,7 @@ namespace
     {
         if (!spellInfo)
             return 1.0f;
-        uint32 first = sSpellMgr->GetFirstSpellInChain(spellInfo->Id);
+        uint32 first = LegendaryRunes::StandsFor(spellInfo->Id);    // a rune's replacement: its base's
         float factor = state.Resonant.count(first) ? RESONANCE : 1.0f;
         if (heal ? state.Mending.count(first) : state.Aggressive.count(first))
             factor *= heal ? MENDING : AGGRESSIVE;
@@ -778,7 +779,7 @@ public:
         if (!state || state->Refreshing.empty() || spell->IsTriggered())
             return;
         uint32 spellId = spell->GetSpellInfo()->Id;
-        if (!state->Refreshing.count(sSpellMgr->GetFirstSpellInChain(spellId)))
+        if (!state->Refreshing.count(LegendaryRunes::StandsFor(spellId)))
             return;
         ObjectGuid guid = player->GetGUID();
         player->m_Events.AddEventAtOffset([player, guid, spellId]()
@@ -852,7 +853,7 @@ public:
         if (affectSpell->Id != SPELL_RUNE_MODIFIERS)
             return true;
         auto itr = modAbility.find(mod);
-        return itr == modAbility.end() || sSpellMgr->GetFirstSpellInChain(checkSpell->Id) != itr->second;
+        return itr == modAbility.end() || LegendaryRunes::StandsFor(checkSpell->Id) != itr->second;
     }
 };
 
