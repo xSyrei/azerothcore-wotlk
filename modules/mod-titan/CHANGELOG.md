@@ -4,6 +4,25 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-27: The Firepit Ignites
 
+- **Rune fixes found by the combat simulator** (tools/sim):
+  - **Lava Lash works with any weapon**: a two-hander, or a one-hander and a shield (it strikes with the main hand,
+    Flametongue's bonus kept). Primal Worldwarden's Worldguard and its Lash options now work together.
+  - **Options that could never work**: Earthshock Roar (Earth Shock can be cast in Bear Form with Ursoc's Champion),
+    Rending Maul (now needs Mangle), Lifebloom Hide (now needs Regrowth), Phoenix Claws, Predator's Chill, Clawing
+    Cold, Moonfrost and Flamefang (their spells in Cat Form), Resonant Strikes (Lava Lash echoes too), Jade Current
+    (Chain Heal woven into Soothing Mist, instant) and Arcane Powder (now Pistol Shot to Pistol Shot).
+  - **Tanks**: Ursoc's guard and Black Covenant's Siphoning Ward count their shields right; Shockwave Reckoning gets
+    its Shield Slam share.
+  - **Healers**: Renewing Current, Guiding Trail, Afterglow, Reversion, Dream Breath, Lingering Light and Vivify's
+    splash no longer take the Healer role's 30% twice; Guiding Light's star heals when placed.
+  - **Casters**: Hollow Congregation's echoes crit with the Hero's chance, and with Possession keep to their own
+    enemy; Arcane Mind's Unbound Mind missiles are no longer doubled, Lingering Equation pays its 30% once and the
+    Insight volley follows the hasted channel; Shadow Bolt renews the Hungering Rift, every third lash (and
+    Eventide's fourth tick) always lands, Necrotic Appetite adds to Death Coil's renew; Splinterstorm adds its cone
+    to the splash; Satellite reaches 40 yards; Elune's Guardian's Lunar Flock wound, Sentinel and Moonpiercer fixed;
+    Sanctified Paragon's Judgment bonus fires; Ball Lightning arcs for the Stormbound Conduit.
+  - **Physical**: Sabre Slash costs 30 Energy; Trueshot's pierce and Ricochet, Loaded Steel and the Blazing Bleed,
+    Ghostfang and Open Wound ticks no longer take armor twice; Ferocious Bite extends Cinder Wound up to its 6 sec.
 - **Fixed: the Rune of the Wandering Mist did nothing past level 10.** Its effects only answered the first rank of
   Soothing Mist, Vivify and Enveloping Mist; they now work with every rank.
 - **Firepit scaling**: enemies now hit harder as the waves climb (from wave 30, and much faster after 45), and groups
