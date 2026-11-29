@@ -1,5 +1,5 @@
-"""Rune of the Wellspring (25), healer: src/runes.cpp WellTouch, WellShield, WellHeal, ReleaseWell (runes.cpp:3786-3925),
-spell_titan_rune_chain_heal (runes.cpp:12042-12068), spell_titan_rune_earth_shield_heal (runes.cpp:12071-12088);
+"""Rune of the Wellspring (25), healer: src/runes.cpp WellTouch, WellShield, WellHeal, ReleaseWell
+(runes.cpp:3786-3925), spell_titan_rune_chain_heal (runes.cpp:12042-12068), spell_titan_rune_earth_shield_heal (runes.cpp:12071-12088);
 constants at runes.cpp:965-998. The stored shares are the tooltip's; rune power (rune_power.h HEALING: 90792, 90794,
 93191-93194; SHIELDS: 90793, 93195) triples them.
 
@@ -79,7 +79,8 @@ def simulate(sim, picks):
     st = sim.state
     st.update(well_until=-1.0, riptide_charge=-1.0, renew_charge=False, guided=-1.0, flowing_at=-99.0,
               spring_at=-99.0, next_other=0, es_charges=0, renew_turn=0, shield_turn=0, riptide_turn=0,
-              riptide_tick=0.0, shield_until={a: -1.0 for a in range(ALLIES)}, riptide={a: [-1.0, 0.0] for a in range(ALLIES)})
+              riptide_tick=0.0, shield_until={a: -1.0 for a in range(ALLIES)},
+              riptide={a: [-1.0, 0.0] for a in range(ALLIES)})
 
     def well_on():
         return rune and sim.t < st['well_until'] - 1e-9

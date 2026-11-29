@@ -62,8 +62,8 @@ BELOW_HALF, RENEW_EVERY = 0.25, 5.0
 # that does nothing averaged 3117 hps with the upkeep after each, 3219 every second, 3192 every third).
 UPKEEP_EVERY = 2
 # Holy Thread / Chain of Jade need Holy Shock / Chain Heal begun during the channel (MistWatch, runes.cpp:3997),
-# ending it: worth less than the channel they end (2912 / 2951 hps on average against 3135 for Peaceful Focus), so a good
-# player never does it and the options never fire.
+# ending it: worth less than the channel they end (2912 / 2951 hps on average against 3135 for Peaceful Focus), so
+# a good player never does it and the options never fire.
 BREAK_FOR_THREAD = BREAK_FOR_JADE = False
 
 SOOTHING_MIST, VIVIFY, RENEWING_MIST, ENVELOPING_MIST = (D.rank_at(90300), D.rank_at(90301), D.rank_at(90302),
@@ -244,7 +244,8 @@ def simulate(sim, picks):
     def rotation(sim):
         weaving = rune and channelling()
         if weaving:
-            if BREAK_FOR_THREAD and pick(1, 'Holy Thread') and sim.ready('Holy Shock') and ready('thread', HOLY_THREAD_EVERY):
+            if BREAK_FOR_THREAD and pick(1, 'Holy Thread') and sim.ready('Holy Shock') \
+                    and ready('thread', HOLY_THREAD_EVERY):
                 break_channel()
                 return lambda: sim.use('Holy Shock', holy_shock(True), cooldown=D.cooldown(HOLY_SHOCK))
             if BREAK_FOR_JADE and pick(1, 'Chain of Jade') and ready('jade', CHAIN_OF_JADE_EVERY):

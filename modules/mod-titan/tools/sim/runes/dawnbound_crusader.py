@@ -1,5 +1,6 @@
 """Rune of the Dawnbound Crusader (29), its healing side: src/runes.cpp DawnPower, SwearVow, DawnEcho, SendEcho,
-DawnAbility, DawnTick (runes.cpp:4545-4812), spell_titan_rune_dawn_vow / _judgement / _dawn_echo (runes.cpp:12311-12367);
+DawnAbility, DawnTick (runes.cpp:4545-4812), spell_titan_rune_dawn_vow / _judgement / _dawn_echo
+(runes.cpp:12311-12367);
 constants at runes.cpp:1083-1118. The echo's share is the tooltip's (35% of power); rune power triples its heal
 (rune_power.h HEALING: 90894) and shield (SHIELDS: 90900), doubles its strikes (DAMAGE: 90895, 93291, 93292).
 
