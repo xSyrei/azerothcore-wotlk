@@ -744,31 +744,53 @@ public:
     }
 };
 
-// A Hero's armor stops where it already reaches the 75% damage reduction cap against an enemy 3 levels above them
-// (about 50,000 at level 80): past it armor reduces nothing more, and only fed what converts armor into more (Bladed
-// Armor's and Armored to the Teeth's attack power, the runes' armor-scaled effects): stacked runes and talents took
-// a tank past 100,000.
-class titan_hero_armor_cap : public PlayerScript
+// A Hero's armor from items, as the classes' talents meant it. The core multiplies every "armor from items" bonus
+// together (SPELL_AURA_MOD_BASE_RESISTANCE_PCT), and the forms' bonuses apply to all of a druid's item armor (a druid
+// wore cloth and leather only): a Hero in Dire Bear Form (370%) with Frost Presence (60%), every Toughness (10% each)
+// and Thick Hide (10%) wore about 11 times their plate's armor, over 100,000. Here the bonuses add together, and the
+// Bear and Dire Bear Forms' count on the armor of cloth and leather pieces only, as their tooltips say (a leather
+// bear keeps about what a druid had; a plate one about twice its items' armor).
+class titan_hero_item_armor : public PlayerScript
 {
 public:
-    titan_hero_armor_cap() : PlayerScript("titan_hero_armor_cap", { PLAYERHOOK_ON_AFTER_UPDATE_ARMOR }) { }
+    titan_hero_item_armor() : PlayerScript("titan_hero_item_armor", { PLAYERHOOK_ON_AFTER_UPDATE_ARMOR }) { }
 
-    static constexpr float ARMOR_CAP_LEVELS_ABOVE = 3.0f, ARMOR_CAP_REDUCTION = 0.75f;
+    // The Bear and Dire Bear Forms' armor (their passives).
+    static constexpr uint32 BEAR_FORM_ARMOR = 1178, DIRE_BEAR_FORM_ARMOR = 9635;
 
-    // The armor that reaches the cap (Unit::CalcArmorReducedDamage: armor / (armor + 85 L' + 400), where L' is the
-    // attacker's level, raised by 4.5 a level past 59).
-    static float ArmorCap(uint8 level)
+    // The share of the Hero's item armor on cloth and leather pieces (the cloak included): 1 if none has armor.
+    static float SoftShare(Player* player)
     {
-        float attacker = float(level) + ARMOR_CAP_LEVELS_ABOVE;
-        if (attacker > 59.0f)
-            attacker += 4.5f * (attacker - 59.0f);
-        float k = 85.0f * attacker + 400.0f;
-        return k * ARMOR_CAP_REDUCTION / (1.0f - ARMOR_CAP_REDUCTION);
+        float soft = 0.0f, all = 0.0f;
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+            if (Item* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            {
+                ItemTemplate const* proto = item->GetTemplate();
+                if (proto->Class != ITEM_CLASS_ARMOR || !proto->Armor)
+                    continue;
+                all += float(proto->Armor);
+                if (proto->SubClass == ITEM_SUBCLASS_ARMOR_CLOTH || proto->SubClass == ITEM_SUBCLASS_ARMOR_LEATHER)
+                    soft += float(proto->Armor);
+            }
+        return all > 0.0f ? soft / all : 1.0f;
     }
 
     void OnPlayerAfterUpdateArmor(Player* player, float& value) override
     {
-        value = std::min(value, ArmorCap(player->GetLevel()));
+        float items = player->GetFlatModifierValue(UNIT_MOD_ARMOR, BASE_VALUE);
+        if (items <= 0.0f)
+            return;
+        float everything = 0.0f, forms = 0.0f;              // percent: on all item armor, on cloth and leather's
+        for (AuraEffect const* effect : player->GetAuraEffectsByType(SPELL_AURA_MOD_BASE_RESISTANCE_PCT))
+        {
+            if (!(effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL))
+                continue;
+            uint32 id = effect->GetId();
+            (id == BEAR_FORM_ARMOR || id == DIRE_BEAR_FORM_ARMOR ? forms : everything) += float(effect->GetAmount());
+        }
+        float wanted = items * std::max(0.0f, 1.0f + everything / 100.0f) + items * SoftShare(player) * forms / 100.0f;
+        float core = items * player->GetPctModifierValue(UNIT_MOD_ARMOR, BASE_PCT);
+        value = std::max(0.0f, value + (wanted - core) * player->GetPctModifierValue(UNIT_MOD_ARMOR, TOTAL_PCT));
     }
 };
 
@@ -812,7 +834,7 @@ class spell_titan_fel_armor_healing : public AuraScript
 void AddSC_hero_resources()
 {
     RegisterSpellScript(spell_titan_fel_armor_healing);
-    new titan_hero_armor_cap();
+    new titan_hero_item_armor();
     new hero_resources();
     new hero_emberforged();
     new titan_runic_power_to_rage();

@@ -7,8 +7,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Firepit scaling**: enemies now hit harder as the waves climb (from wave 30, and much faster after 45), and groups
   face a steeper curve: each extra Hero adds 80% enemy health (was 55%) and 10% enemy damage. Alone the curve stays
   gentle until wave 45.
-- **Armor is capped** where it already reaches the 75% damage reduction limit (about 50,000 at level 80): more armor
-  reduced nothing, and only fed armor-to-attack-power talents and runes.
+- **Armor fixed at its source**: "armor from items" bonuses from different classes (Frost Presence, every Toughness,
+  Thick Hide) now add together instead of multiplying, and Bear and Dire Bear Form's armor bonus counts only the
+  armor of your cloth and leather pieces, as its tooltip says. A plate tank in Dire Bear Form with every bonus had
+  about 11 times their items' armor (over 100,000); now about twice. A leather bear keeps what a druid has.
 - **Primal Worldwarden**: the Earthen Command shield no longer grows without limit when refreshed (it tripled what
   was left each time).
 - **Storm Lance** (Stormbound Conduit): now strikes up to 5 enemies for 30% of your power, 10% more a charge held

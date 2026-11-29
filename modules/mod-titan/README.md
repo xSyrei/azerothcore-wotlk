@@ -1200,6 +1200,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   boss's spoils, a major's fight), and a boss waiting there holds the waves; spoils earned are mailed on any leave.
 - **Heals as cast**: the rune and Monk scripts that answer a heal in AfterHit take its amount in OnHit
   (`_castHeal`), as by AfterHit the core keeps only what it healed (nothing on a full ally).
+- **Item armor** (`hero_resources.cpp`, `titan_hero_item_armor`, on a core hook `OnPlayerAfterUpdateArmor` in
+  `Player::UpdateArmor`): the "armor from items" percentages (`SPELL_AURA_MOD_BASE_RESISTANCE_PCT`), which the core
+  multiplies, add together; the Bear and Dire Bear Forms' (1178, 9635) count the cloth and leather pieces' share of
+  item armor only.
 - **Class fixes** (`hero_resources.cpp`): Maelstrom Weapon (51528-51532) needs no weapon type; Fel Armor keeps a
   hidden healing aura (90609, `spell_titan_fel_armor_healing`) of its Spirit share and flat bonus; Magma Breaker
   drops Lava Lash's off-hand need; Berserker Stance, Summon Succubus and Summon Felhunter (quest spells, no trainer)
