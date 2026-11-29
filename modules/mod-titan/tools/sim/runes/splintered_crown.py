@@ -10,7 +10,7 @@ The kit (the same with and without the rune): the rune's ability (Frostbolt 2530
 options name (:2463-2475): Ice Lance (30455, a Hero's first rank from 46: wildcard.cpp:840-848), Cone of Cold
 (10161), Blizzard (10187, its ticks 42213) and Fire Blast (10199). Each rotation the trial picks (a good player's
 best): Frostbolt the filler; Ice Lance the filler (Frostbolt only when Cold Front makes it instant); and in a pack
-Cone of Cold on cooldown and Blizzard (Ice Lance after a full Gathering Blizzard). Fire Blast on cooldown in each.
+Cone of Cold on cooldown and Blizzard (with or without an Ice Lance after a full Gathering Blizzard). Fire Blast on cooldown in each.
 
 The rune: a direct Frostbolt hit forms an Icicle, 30% of the Frostbolt's damage dealt (crit and rune_power.cpp's 1.3
 in it), loosed 1 sec later at it; Ice Lance looses 2 (20% of spell power each, 0.2 sec apart), Cone of Cold one at
@@ -59,7 +59,7 @@ FIRE_BLAST = D.rank_at(2136)
 
 
 def simulate(sim, picks):
-    strategies = ['frostbolt', 'ice lance'] + (['aoe'] if sim.target.count > 1 else [])
+    strategies = ['frostbolt', 'ice lance'] + (['aoe', 'aoe+lance'] if sim.target.count > 1 else [])
     best_of(sim, strategies, lambda s, strategy: play(s, picks, strategy))
 
 
@@ -195,10 +195,10 @@ def play(sim, picks, strategy):
     def rotation(sim):
         if sim.ready('Fire Blast'):
             return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
-        if strategy == 'aoe':
+        if strategy in ('aoe', 'aoe+lance'):
             if sim.ready('Cone of Cold'):
                 return lambda: sim.use('Cone of Cold', cone, cooldown=D.cooldown(CONE))
-            if st['gathering'] >= GATHERING_STACKS and st['gathering_until'] > sim.t:
+            if strategy == 'aoe+lance' and st['gathering'] >= GATHERING_STACKS and st['gathering_until'] > sim.t:
                 return lambda: sim.use('Ice Lance', ice_lance)
             return blizzard
         if strategy == 'ice lance' and not sim.aura('Cold Front'):

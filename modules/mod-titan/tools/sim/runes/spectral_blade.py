@@ -43,7 +43,7 @@ ROGUE = dataclasses.replace(DIXECUPS, name='Dixecups (daggers)', weapon=(_BARE[0
 DAGGER_NORMALIZED = 1.7
 USE_SND = True           # the baseline's Slice and Dice (the rune's rotation spends every finisher on Eviscerate)
 
-PLAYER_POWER = 1.3              # rune_power.cpp:35 PLAYER_DAMAGE_POWER: every non-rune hit of a player's
+PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
 ROGUE_SHARE = 1.3               # hero_resources.cpp:550: every Rogue ability 30% more
 
 # runes.cpp:1451-1471

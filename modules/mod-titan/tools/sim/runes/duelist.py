@@ -15,7 +15,8 @@ cooldown.
 Approximations: hits and procs are expected values, combo points and Energy deterministic. Pack: 5 enemies close
 together: Loaded Steel's splash finds one, Broadside all 5, the powder 3 (5), Scattershot's 45-degree cone 2 of the 4
 others. Loaded Steel's splash (91399, Physical) takes 40% of the Sabre Slash as dealt (after armor) and goes through
-armor again. Enablers kept up only when their option is picked: Lightning Shield (Storm Pistol) and Hunter's Mark
+armor again. The rune's Physical spells (Pistol Shot, the splash) cannot crit: a player's spell crit chance for
+the Physical school is 0 (Player::UpdateSpellCritChance). Enablers kept up only when their option is picked: Lightning Shield (Storm Pistol) and Hunter's Mark
 (Marked Shot) are on before the pull (free); Icy Touch and Frost Fever for Frozen Powder (its damage counted, as
 '(enabler)'). Rogue talents and poisons not modelled; mana not modelled.
 Options that do nothing here: Cut and Run (speed), Healing Powder (a heal), Arcane Powder (Arcane Shot is Pistol Shot
@@ -32,7 +33,7 @@ SLOTS = [
     ['Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Healing Powder', 'Arcane Powder'],
 ]
 
-PLAYER_POWER = 1.3              # rune_power.cpp:35 PLAYER_DAMAGE_POWER
+PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
 ROGUE_SHARE = 1.3               # hero_resources.cpp:550 (Sabre Slash 91370 is a Rogue spell too)
 TWO_HAND_NORMALIZED = 3.3
 
@@ -112,7 +113,7 @@ def simulate(sim, picks):
             st['hits'] = 0
             st['opening_until'] = sim.t + OPENING_SECONDS
         if steel and others:
-            sim.hit('Sabre Slash (Loaded Steel)', dealt * LOADED_STEEL_SPLASH, 'physical', 'spell', rune=True)
+            sim.hit('Sabre Slash (Loaded Steel)', dealt * LOADED_STEEL_SPLASH, 'physical', 'spell', rune=True, crit=0.0)
 
     # ---- the pistol ----------------------------------------------------------------------------------------------
     def pistol(sim):
@@ -122,13 +123,13 @@ def simulate(sim, picks):
             shot *= 1.0 + st['aim']
         st['aim_until'] = -1.0
         if pick(0, 'Gunslinger'):
-            sim.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True)
-            sim.at(0.25, lambda s: s.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True))
+            sim.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True, crit=0.0)
+            sim.at(0.25, lambda s: s.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True, crit=0.0))
         else:
-            sim.hit('Pistol Shot', shot, 'physical', 'spell', rune=True)
+            sim.hit('Pistol Shot', shot, 'physical', 'spell', rune=True, crit=0.0)
         if pick(0, 'Scattershot'):
             sim.hit('Pistol Shot (Scattershot)', shot * SCATTER_SHARE, 'physical', 'spell',
-                    targets=min(SCATTER_IN_CONE, others), rune=True)
+                    targets=min(SCATTER_IN_CONE, others), rune=True, crit=0.0)
         st['steel_until'] = sim.t + BUFF_SECONDS
         if st['powder_until'] > sim.t:
             st['powder_until'] = -1.0

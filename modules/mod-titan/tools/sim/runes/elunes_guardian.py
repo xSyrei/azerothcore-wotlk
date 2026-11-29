@@ -10,13 +10,13 @@ The Hero plays a Balance kit at 60: Moonfire and Insect Swarm kept up (on all 5 
 (the baseline: the same, no rune). With the rune, Hunter's Mark (a level-1 ability) is put on the main target first:
 the owl's first strike there is 20% more and the return strike splits (runes.cpp:8977, 9131). A direct Starfire hit
 calls an owl that dives 1 sec later for 37.5% of the Starfire's hit damage (GetHitDamage: before its crit and before
-rune power's 1.3 for players' own spells). Options that need another kit's spell (Arcane Shot, Frostbolt, Wrath
+rune power's 1.3 for players' own spells, applied later in ModifySpellDamageTaken). Options that need another kit's spell (Arcane Shot, Frostbolt, Wrath
 weaving) are played only when they gain: each combination is run with every candidate rotation and the best kept.
 
 Approximations:
 - Rune power: the owl's spells (91301, 91303, 91761, 91762) are on rune_power.h's damage list: doubled; they
   cannot crit (patch_runes.py:1479, 2874) and always hit. The Hero's own spells take rune_power.cpp's
-  PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34), which engine.hit does not apply: applied here.
+  PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34): engine.hit applies both.
 - A Starfire that misses calls no owl: the owl, the return strike and Command the Hunt are scaled by the chance to
   land (expected value), their state changes are not.
 - Distance 25 yards: Wrath 1.25 sec in flight, Frostbolt 0.89, Arcane Shot 0.63 (Spell.dbc speeds); Starfire hits
@@ -38,7 +38,6 @@ SLOTS = [
     ['Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Winter's Blessing"],
 ]
 
-PLAYER_POWER = 1.3                                      # rune_power.cpp:34 PLAYER_DAMAGE_POWER
 MAX_OWLS = 3                                            # runes.cpp:1694
 OWL_DELAY, SWIFT_DELAY, VIGIL_DELAY, FLOCK_SPACING = 1.0, 0.1, 3.0, 1.0   # runes.cpp:1695
 FLOCK_ATTACKS = 3                                       # runes.cpp:1696 WATCHFUL_ATTACKS
@@ -172,7 +171,7 @@ def play(sim, picks, policy):
 
     # ---- the Hero's own spells ------------------------------------------------------------------------------------
     def core(source, amount, school='arcane', kind='spell', targets=1):
-        return sim.hit(source, amount * PLAYER_POWER, school, kind, targets=targets)
+        return sim.hit(source, amount, school, kind, targets=targets)
 
     def rune_strike(source, amount, school='arcane', targets=1):
         if amount > 0 and targets > 0:
@@ -184,14 +183,14 @@ def play(sim, picks, policy):
     def moonfire(enemy):
         def effect(s):
             core('Moonfire', D.effect(MOONFIRE, 1) + coef(MOONFIRE) * sp)
-            tick = (D.effect(MOONFIRE, 0) + coef(MOONFIRE, 'dot') * sp) * PLAYER_POWER
+            tick = (D.effect(MOONFIRE, 0) + coef(MOONFIRE, 'dot') * sp)
             dot_apply('Moonfire (over time)', enemy, tick, D.amplitude(MOONFIRE, 0) / 1000.0, D.duration(MOONFIRE),
                       'arcane')
         return effect
 
     def swarm(enemy):
         def effect(s):
-            tick = (D.effect(SWARM, 0) + coef(SWARM, 'dot') * sp) * PLAYER_POWER
+            tick = (D.effect(SWARM, 0) + coef(SWARM, 'dot') * sp)
             dot_apply('Insect Swarm', enemy, tick, D.amplitude(SWARM, 0) / 1000.0, D.duration(SWARM), 'nature')
         return effect
 

@@ -15,8 +15,8 @@ on the main target only: each combination is run with every candidate rotation a
 Approximations:
 - Rune power: Rift Lash (93317), Lingering Torment's tick (93319), Last Gasp (93320), Hellmaw (93321) and Doom Echo
   (93322) are on rune_power.h's damage list: doubled; they can crit (not in patch_runes.py's cannot-crit lists) and
-  always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34), which
-  engine.hit does not apply: applied here. RunePower: spell power (2681, above Shadow Bolt's average).
+  always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34): engine.hit
+  applies both. RunePower: spell power (2681, above Shadow Bolt's average).
 - A Rift lashes 3 times: RiftHit opens it inside the Hero's Unit::Update, and RiftTick (OnPlayerUpdate, later in the
   same update) already adds that update's diff to its timer, so the lashes come one update early (2, 4 and 6 sec less
   one update, the 3rd just before the 6 sec end). Modelled 0.01 sec early.
@@ -40,7 +40,6 @@ SLOTS = [
     ['Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Necrotic Appetite'],
 ]
 
-PLAYER_POWER = 1.3                                      # rune_power.cpp:34 PLAYER_DAMAGE_POWER
 RIFT_SEC, LASH_SEC = 6.0, 2.0                           # runes.cpp:1133-1134
 LASH_POWER, LASH_PER_DOT, RIFT_PENDING_SHARE = 0.25, 0.05, 0.5          # runes.cpp:1135
 LASH_MOST_DOTS = 5                                      # runes.cpp:1136
@@ -162,7 +161,7 @@ def play(sim, picks, policy):
 
     # ---- the Hero's spells ----------------------------------------------------------------------------------------
     def core(source, amount, school='shadow'):
-        return sim.hit(source, amount * PLAYER_POWER, school, 'spell')
+        return sim.hit(source, amount, school, 'spell')
 
     def strike(source, amount, school='shadow', targets=1):
         if amount > 0 and targets > 0:
@@ -171,7 +170,7 @@ def play(sim, picks, policy):
     def dot_spell(name, enemy):
         spell = DOTS[name]
         index = 0
-        tick = (D.effect(spell, index) + coef(spell, 'dot') * sp) * PLAYER_POWER
+        tick = (D.effect(spell, index) + coef(spell, 'dot') * sp)
         period = D.amplitude(spell, index) / 1000.0
         school = 'fire' if spell == IMMOLATE else 'shadow'
 

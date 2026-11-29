@@ -42,7 +42,7 @@ _AP_PART = DIXECUPS.attack_power / 14.0
 CAT = dataclasses.replace(DIXECUPS, name='Dixecups (Cat Form)', weapon=tuple(
     [(v - _AP_PART * DIXECUPS.weapon[2]) / DIXECUPS.weapon[2] + _AP_PART for v in DIXECUPS.weapon[:2]] + [1.0]))
 
-PLAYER_POWER = 1.3              # rune_power.cpp:35
+PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
 FERAL = 1.25 * 1.5              # hero_resources.cpp:550 FERAL_SHARE
 MANGLE_BLEED = 1.3              # Mangle (Cat) 33982 effect 1: bleeds 30% more
 

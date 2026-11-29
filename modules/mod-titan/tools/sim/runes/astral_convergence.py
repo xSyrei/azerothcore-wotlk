@@ -16,8 +16,8 @@ rotation and the best kept.
 Approximations:
 - Rune power: Lunar Collision (91323), Solar Flare (91324), Astral Rupture's tick (91326), Eventide (91339) and
   Flame Eclipse (91615) are on rune_power.h's damage list: doubled; they cannot crit (patch_runes.py:1479, 2874) and
-  always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34), which
-  engine.hit does not apply: applied here. ConvergencePower: spell power (2681, above Starfire's average).
+  always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34): engine.hit
+  applies both. ConvergencePower: spell power (2681, above Starfire's average).
 - A Wrath or Starfire that misses leaves no mark: the rune's damage is scaled by the chance to land, the marks are
   not.
 - Distance 25 yards: Wrath and Lightning Bolt 1.25 sec in flight, Frostbolt 0.89; Starfire hits as it is cast.
@@ -37,7 +37,6 @@ SLOTS = [
     ['Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Astral Ward'],
 ]
 
-PLAYER_POWER = 1.3                                      # rune_power.cpp:34 PLAYER_DAMAGE_POWER
 MARK_SEC, LONG_TWILIGHT_SEC, RUPTURE_SEC = 18.0, 22.0, 6.0              # runes.cpp:1737
 SWARM_EXTEND, SWARM_EXTEND_MOST = 2.0, 6.0             # runes.cpp:1738
 EVENTIDE_SEC, EVENTIDE_TICK, TWILIGHT_STEP_SEC, BOLT_FLARE_EVERY = 4.0, 1.0, 2.0, 6.0   # runes.cpp:1739
@@ -153,14 +152,14 @@ def play(sim, picks, policy):
 
     # ---- hits -----------------------------------------------------------------------------------------------------
     def core(source, amount, school='arcane'):
-        return sim.hit(source, amount * PLAYER_POWER, school, 'spell')
+        return sim.hit(source, amount, school, 'spell')
 
     def rune_strike(source, amount, school='arcane', targets=1):
         if amount > 0 and targets > 0:
             sim.hit(source, amount, school, 'spell', targets=targets, rune=True, can_crit=False, landed=1.0)
 
     def moonfire_tick():
-        return (D.effect(MOONFIRE, 0) + coef(MOONFIRE, 'dot') * sp) * PLAYER_POWER
+        return (D.effect(MOONFIRE, 0) + coef(MOONFIRE, 'dot') * sp)
 
     def moonfire(enemy):
         def effect(s):
@@ -171,13 +170,13 @@ def play(sim, picks, policy):
 
     def swarm(enemy):
         def effect(s):
-            tick = (D.effect(SWARM, 0) + coef(SWARM, 'dot') * sp) * PLAYER_POWER
+            tick = (D.effect(SWARM, 0) + coef(SWARM, 'dot') * sp)
             dot_apply('Insect Swarm', enemy, tick, D.amplitude(SWARM, 0) / 1000.0, D.duration(SWARM), 'nature')
         return effect
 
     def flame_shock(s):
         core('Flame Shock', D.effect(FLAME_SHOCK, 0) + coef(FLAME_SHOCK) * sp, 'fire')
-        tick = (D.effect(FLAME_SHOCK, 1) + coef(FLAME_SHOCK, 'dot') * sp) * PLAYER_POWER
+        tick = (D.effect(FLAME_SHOCK, 1) + coef(FLAME_SHOCK, 'dot') * sp)
         dot_apply('Flame Shock (over time)', 0, tick, D.amplitude(FLAME_SHOCK, 1) / 1000.0, D.duration(FLAME_SHOCK),
                   'fire')
 
