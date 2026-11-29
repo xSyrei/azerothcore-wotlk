@@ -1130,3 +1130,48 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93950, 0, 0, 0, 0, 'Seraphic Form - Divine Presence'),
 (93955, 0, 0, 0, 0, 'Seraphic Form - Seraphic Flare'),
 (93956, 0, 0, 0, 0, 'Seraphic Form - Guardian Seraph');
+
+-- The second batch's new runes (runes.cpp). The Spirit Triad: the Monk's Spinning Crane Kick strikes (its echoes) and
+-- Storm, Earth, and Fire (Spirits Embodied) to the striker runes' script, the other Windwalker strikes bound already;
+-- Burning Spirit's damage over time. The Void Knight: its aura hears the Hero's swings that land (normal or
+-- critical); the Priest's shadow spells (every rank) and Void Lash; Lingering Void's damage over time.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (90326, 90329) AND `ScriptName` = 'spell_titan_rune_extended_hit';
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (94474, 94503) AND `ScriptName` = 'spell_titan_rune_dot';
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_void_knight',
+    'spell_titan_rune_void_knight_spell');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(90326, 'spell_titan_rune_extended_hit'),
+(90329, 'spell_titan_rune_extended_hit'),
+(94474, 'spell_titan_rune_dot'),
+(94503, 'spell_titan_rune_dot'),
+(94480, 'spell_titan_rune_void_knight'),
+(-8092, 'spell_titan_rune_void_knight_spell'),
+(-589, 'spell_titan_rune_void_knight_spell'),
+(-2944, 'spell_titan_rune_void_knight_spell'),
+(-34914, 'spell_titan_rune_void_knight_spell'),
+(-32379, 'spell_titan_rune_void_knight_spell'),
+(94507, 'spell_titan_rune_void_knight_spell');
+
+DELETE FROM `spell_proc` WHERE `SpellId` = 94480;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(94480, 0, 0, 0, 0, 0, 4, 0, 0, 3, 0, 0, 0, 100, 0, 0);
+
+-- Their strikes carry the Hero's power already (runes.cpp): none of their own. Void Lash's blow is the Hero's Mind
+-- Flay (three ticks' share of spell power, its bonuses and talents the core's).
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94469, 94470, 94471, 94472, 94475, 94497, 94499, 94501, 94502,
+    94504, 94505, 94508);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94469, 0, 0, 0, 0, 'Spirit Triad - Fire spirit echo'),
+(94470, 0, 0, 0, 0, 'Spirit Triad - Storm spirit echo'),
+(94471, 0, 0, 0, 0, 'Spirit Triad - Earth spirit echo'),
+(94472, 0, 0, 0, 0, 'Spirit Triad - the Triad'),
+(94475, 0, 0, 0, 0, 'Spirit Triad - Burning Spirit tick'),
+(94497, 0, 0, 0, 0, 'Void Knight - Void Edge'),
+(94499, 0, 0, 0, 0, 'Void Knight - void-charged swing'),
+(94501, 0, 0, 0, 0, 'Void Knight - Void Rend'),
+(94502, 0, 0, 0, 0, 'Void Knight - Void Rend''s tear'),
+(94504, 0, 0, 0, 0, 'Void Knight - Lingering Void tick'),
+(94505, 0, 0, 0, 0, 'Void Knight - Void Shroud'),
+(94508, 0.771, 0, 0, 0, 'Void Knight - Void Lash (three Mind Flay ticks)');

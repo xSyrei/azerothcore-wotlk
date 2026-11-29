@@ -3575,3 +3575,121 @@ ICONS += [SWORN_ICON, PYRE_ICON, SILVER_ICON, RELIQUARY_ICON, WHISPERS_ICON, SER
           'Spell_Shadow_Dispersion',
           'Spell_Shadow_ShadowWordPain', 'Spell_Holy_GuardianSpirit', 'Spell_Shaman_AncestralAwakening',
           'Spell_Holy_InnerFire', 'Ability_Druid_TreeofLife', 'Spell_Holy_CircleOfRenewal']
+
+
+# ---- The second batch's new runes (94000 on: 30 ids a rune, 94000 + (rune - 67) x 30; their visuals 16850 + (rune -
+# 67) x 12, kits 15800 + (rune - 67) x 12). Existing icons for now (the rune art comes later).
+# The Spirit Triad (82, 94450 on): the Windwalker's AoE strikes call the spirits of Fire, Storm and Earth.
+TRIAD_ICON = 'Spell_Shaman_ElementalOath'
+VISUAL_FIRE_SHIELD, VISUAL_LIGHTNING_SHIELD, VISUAL_EARTH_SHIELD, VISUAL_EARTH_SHOCK = 107, 37, 7362, 3444
+VISUAL_FLAME_SHOCK = 3445
+# The Void Knight (83, 94480 on): swings ready the Priest's shadow spells, the spells charge the swings.
+KNIGHT_ICON = 'Spell_Shadow_ShadowFury'
+VISUAL_SHADOW_WORD_DEATH, VISUAL_PSYCHIC_SCREAM, VISUAL_SHADOW_WORD_PAIN = 8069, 247, 71
+FX_SHADOW_STRIKES_HAND = 3097           # spells\\shadow_strikes_state_hand: shadow wreathing the hands
+WEAVE_SPELL_FLAGS = (0x2000, 0x400, 0)  # Mind Blast and Vampiric Touch: the weave's spells with a cast time
+MIND_FLAY_HIT_FLAGS = (0x800000, 0, 0)  # Mind Flay's damage (58381): the talents raising Mind Flay
+SHADOW_WORD_DEATH = 32379
+RANGE_MELEE = 2                          # SpellRange: combat range
+SECOND_BATCH_MODIFIERS = [
+    (94451, TRIAD_ICON, [('Lasting Spirits', 'Rising Earth', 'Kindled Palm', 'Spirits Embodied', "Crane's Call"),
+                         ('Fierce Spirits', 'Burning Spirit', 'Spirit Fists', 'Raging Storm', 'Earthen Resonance'),
+                         ('Greater Triad', 'Triad Harmony', 'Triad Flow', 'Crane Triad', 'Triad Echo')]),
+    (94481, KNIGHT_ICON, [('Keen Edge', 'Twin Edge', 'Deep Charge', 'Vampiric Edge', 'Devouring Edge'),
+                          ('Greater Rend', 'Lingering Void', 'Void Cleave', "Death's Rend", 'Collapsing Void'),
+                          ('Unending Pain', 'Plague Spread', 'Unbroken Weave', 'Void Shroud', 'Tormented Wound')]),
+]
+SECOND_BATCH_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE,
+                            {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                       for first, icon, modifiers in SECOND_BATCH_MODIFIERS
+                       for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+SECOND_BATCH_SPELLS += [
+    # The Spirit Triad.
+    buff(94450, 'Rune of the Spirit Triad', TRIAD_ICON,
+         'Fists of Fury calls the Fire spirit, Spinning Crane Kick the Storm spirit and Whirling Dragon Punch the '
+         'Earth spirit; they echo your AoE strikes, and the third to arrive sets off the Triad.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94466, 'Fire Spirit', 'Spell_Fire_SealOfFire', 'The Fire spirit echoes your AoE strikes.', DURATION_15S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94467, 'Storm Spirit', 'Spell_Nature_LightningShield', 'The Storm spirit echoes your AoE strikes.',
+         DURATION_15S, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94468, 'Earth Spirit', 'Spell_Nature_StoneSkinTotem', 'The Earth spirit echoes your AoE strikes.',
+         DURATION_15S, {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(94469, 'Fire Spirit', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
+    strike(94470, 'Storm Spirit', 'Spell_Nature_Lightning', NATURE, VISUAL_THUNDER_HIT),
+    strike(94471, 'Earth Spirit', 'Spell_Nature_EarthShock', NATURE, VISUAL_EARTH_SHOCK),
+    melee_strike(94472, 'Triad', 'Spell_Nature_ElementalPrecision_2', NATURE, VISUAL_THUNDER_HIT),
+    look(94473, 'Triad', TRIAD_ICON, VISUAL_THUNDER_BURST),
+    dot(94474, 'Burning Spirit', 'Spell_Fire_FlameShock', FIRE, DURATION_6S, 'Fire damage every second.'),
+    strike(94475, 'Burning Spirit', 'Spell_Fire_FlameShock', FIRE),
+    buff(94476, 'Triad Harmony', TRIAD_ICON, "Your spirits' echoes deal 50% more.", DURATION_8S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    # The Void Knight.
+    buff(94480, 'Rune of the Void Knight', KNIGHT_ICON,
+         'Each swing readies your next shadow spell: instant, through your weapon, a Weave. Each shadow spell '
+         'charges your next 2 swings. Mind Blast at 5 Weaves is Void Rend.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    {**buff(94496, 'Void Edge', 'Spell_Shadow_RitualOfSacrifice',
+            'Your next Mind Blast, Shadow Word: Pain, Devouring Plague, Vampiric Touch, Shadow Word: Death or Void '
+            'Lash is instant and strikes through your weapon.', DURATION_10S,
+            {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': WEAVE_SPELL_FLAGS}}, stacks=2),
+     'visual': 'VoidEdge'},
+    melee_strike(94497, 'Void Edge', KNIGHT_ICON, SHADOW, VISUAL_SHADOW_BOLT_HIT),
+    buff(94498, 'Void Charge', 'Spell_Shadow_GatherShadows', 'Your next swings strike with the void.', DURATION_15S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
+    strike(94499, 'Void-Charged Swing', 'Spell_Shadow_UnholyStrength', SHADOW, VISUAL_SHADOW_BOLT_HIT),
+    {**buff(94500, 'Weave', 'Spell_Shadow_Twilight', 'At 5, your Mind Blast is Void Rend.', DURATION_20S,
+            {1: aura(AURA_DUMMY, 1, 0)}, stacks=5), 'visual': 'Weave'},
+    melee_strike(94501, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_SHADOW_WORD_DEATH),
+    melee_strike(94502, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_MIND_BLAST),
+    dot(94503, 'Lingering Void', 'Spell_Shadow_CurseOfMannoroth', SHADOW, DURATION_6S, 'Shadow damage every second.'),
+    strike(94504, 'Lingering Void', 'Spell_Shadow_CurseOfMannoroth', SHADOW),
+    absorb(94505, 'Void Shroud', 'Spell_Shadow_AntiShadow', DURATION_10S),
+    harmful(94506, 'Tormented Wound', 'Spell_Shadow_ShadowWordPain',
+            "The Void Knight's Shadow Word: Pain deals 60% more here.", DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    {'id': 94507, 'copy': SHADOW_WORD_DEATH, 'name': 'Void Lash', 'icon': 'Spell_Shadow_SiphonMana',
+     'description': 'Lash the enemy with the void: your Mind Flay\'s whole channel at once, in one blow. Instant, '
+                    'melee range.',
+     'tooltip': '', 'set': {**NO_FAMILY, 'RecoveryTime': 3000, 'Category': 0, 'CategoryRecoveryTime': 0,
+                            'RangeIndex': RANGE_MELEE, 'ManaCostPercentage': 9, 'SpellVisual': 0,
+                            'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500},
+     'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                     'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
+     'clear': [2, 3]},
+    strike(94508, 'Void Lash', 'Spell_Shadow_SiphonMana', SHADOW, VISUAL_SHADOW_BOLT_HIT, modifiers=True),
+    look(94509, 'Void Rend', KNIGHT_ICON, VISUAL_PSYCHIC_SCREAM),
+]
+for _spell in SECOND_BATCH_SPELLS:
+    _id = _spell['id']
+    if _id in (94450, 94480):                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _id == 94496:                                # the Priest's family: Void Edge's modifier its spells'
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY}
+    if _id == 94508:                                # Mind Flay's damage flags: its talents raise Void Lash
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY,
+                         'SpellFamilyFlags0': MIND_FLAY_HIT_FLAGS[0], 'SpellFamilyFlags1': MIND_FLAY_HIT_FLAGS[1],
+                         'SpellFamilyFlags2': MIND_FLAY_HIT_FLAGS[2]}
+    if _id != 94507:
+        _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+for _visual, _ids in ((VISUAL_FIRE_SHIELD, (94466,)), (VISUAL_LIGHTNING_SHIELD, (94467,)),
+                      (VISUAL_EARTH_SHIELD, (94468,)), (VISUAL_FLAME_SHOCK, (94474,)),
+                      (VISUAL_SHADOW_WORD_PAIN, (94503, 94506))):
+    for _spell in SECOND_BATCH_SPELLS:
+        if _spell['id'] in _ids:
+            _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+SPELL_CLASSES.update({94507: 'PRIEST'})
+SPELLS += SECOND_BATCH_SPELLS
+# Void Edge's look: shadow wreathing the weapon hands; the Weaves': Shadow Dance's violet wisps about the body.
+VISUALS.update({
+    'VoidEdge': {'copy': 32, 'id': 17042, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (15992, {KIT_HEAD: 0, KIT_CHEST: 0, KIT_BASE: 0, KIT_LEFT_HAND: FX_SHADOW_STRIKES_HAND,
+                          KIT_RIGHT_HAND: FX_SHADOW_STRIKES_HAND, 'sound': None, 'procs': False})}},
+    'Weave': {'copy': 32, 'id': 17043, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (15993, {KIT_HEAD: 0, KIT_CHEST: FX_SHADOW_DANCE, KIT_BASE: 0, 'sound': None, 'procs': False})}},
+})
+ICONS += [TRIAD_ICON, KNIGHT_ICON, 'Spell_Fire_SealOfFire', 'Spell_Nature_LightningShield',
+          'Spell_Nature_StoneSkinTotem', 'Spell_Fire_FlameShock', 'Spell_Nature_Lightning', 'Spell_Nature_EarthShock',
+          'Spell_Nature_ElementalPrecision_2', 'Spell_Shadow_RitualOfSacrifice', 'Spell_Shadow_GatherShadows',
+          'Spell_Shadow_UnholyStrength', 'Spell_Shadow_Twilight', 'Spell_Shadow_PainSpike',
+          'Spell_Shadow_CurseOfMannoroth', 'Spell_Shadow_AntiShadow', 'Spell_Shadow_ShadowWordPain',
+          'Spell_Shadow_SiphonMana']
