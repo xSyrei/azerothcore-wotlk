@@ -4,6 +4,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **Immolation Aura** (Demon Hunter) deals half as much: 10% of your attack power a pulse (was 20%).
 - **The look of the world is locked in** (Emberforge Engine 0.27): the water, rings, waves, lighting, haze and
   colour are set for everyone, the engine's atmosphere is on, and the engine's settings panel (Home) is for Game
   Masters only.

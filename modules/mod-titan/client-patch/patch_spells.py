@@ -716,7 +716,7 @@ SPELLS = [
         # immunity), and 20 Fury (effect 2).
         'id': 90119, 'copy': 50589, 'name': 'Immolation Aura', 'icon': 'Spell_Fire_Incinerate',
         'visual': 'ImmolationAura',
-        'description': 'Engulf yourself in flames for $d, dealing 20% of your attack power as Fire damage to '
+        'description': 'Engulf yourself in flames for $d, dealing 10% of your attack power as Fire damage to '
                        'enemies within 8 yards at once and every sec. Generates 20 Rage.',
         'tooltip': 'Burning nearby enemies every sec.',
         'set': {'RecoveryTime': 15000, 'DurationIndex': DURATION_6S, 'PowerType': 0, 'ManaCost': 0,

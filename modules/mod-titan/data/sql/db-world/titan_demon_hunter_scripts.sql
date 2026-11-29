@@ -85,7 +85,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (90117, 90120);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (90117, 0, 0, 0.5, 0, 'Felblade'),
-(90120, 0, 0, 0.2, 0, 'Immolation Aura - pulse');
+(90120, 0, 0, 0.1, 0, 'Immolation Aura - pulse');
 
 -- Fel Barrage: both weapons needed; its Fury drain (spell_titan_dh_fel_barrage); each pulse's share of attack
 -- power, and the fel balls raining down with it (spell_titan_dh_fel_barrage_pulse).
