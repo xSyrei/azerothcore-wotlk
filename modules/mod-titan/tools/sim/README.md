@@ -34,7 +34,8 @@ def simulate(sim, picks):                     # picks None: no rune (the class k
   lands as the cast ends), `sim.channel(...)`, or anything that moves `sim.busy_until`.
 - Damage: `sim.hit(source, amount, school, kind, targets=, rune=)`. `amount` is per target, before armor and crits.
   kind: `melee` (a special), `auto`, `ranged`, `spell`, `dot` (never misses or crits). `rune=True` for the rune's own
-  spells that rune power doubles: those in `src/rune_power.h`'s damage list (check).
+  spells that rune power doubles: those in `src/rune_power.h`'s damage list (check); everything else the Hero deals
+  takes PLAYER_DAMAGE (1.3) instead, as on the server (the engine applies both).
 - Healing: `sim.heal(source, amount, targets=, rune=, modifiers=)`. `modifiers=False` for a rune spell with
   SPELL_ATTR3_IGNORE_CASTER_MODIFIERS (most rune heals); core heals keep the Healer's -30% (`modifiers=True`).
   `rune=True` triples it (rune power's healing list).

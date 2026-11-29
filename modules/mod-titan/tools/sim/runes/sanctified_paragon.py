@@ -76,8 +76,8 @@ def simulate(sim, picks):
         seal(sim)
 
     def judgement(sim):
-        sim.hit('Judgement of Righteousness', D.effect(JOR, 0) + D.coefficient(JOR) * sp + D.coefficient(JOR, 'ap') * ap,
-                'holy', 'spell')
+        amount = D.effect(JOR, 0) + D.coefficient(JOR) * sp + D.coefficient(JOR, 'ap') * ap
+        sim.hit('Judgement of Righteousness', amount, 'holy', 'spell')
         # ParagonJudgment never runs (bug, runes.cpp:13425): nothing more.
 
     def crusader(sim):

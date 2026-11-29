@@ -4,7 +4,9 @@ spell_titan_rune_marked_strike (14344); constants runes.cpp:1451-1471.
 
 The Hero (level 60) duel-wields daggers (Backstab needs one): a local copy of Dixecups, same 1028 attack power, the
 two-hander's bare damage per second on each 1.8 sec dagger (241.7-330.0 with attack power), dual wield's 24% miss on
-swings. Rotation: Slice and Dice when it is down (2+ points), Shadow Word: Pain kept up (the core's Phantom Wound reads it; in the
+swings. Rotation: the baseline Slice and Dice at 5 points when it has under 2 sec left (else Eviscerate); with the rune
+every finisher is Eviscerate (Energy-starved without talents: one finisher in ~20 sec, and the phantom makes it worth
+far more than Slice and Dice's 40% swing speed); Shadow Word: Pain kept up (the core's Phantom Wound reads it; in the
 baseline too), Sinister Strike to 5 combo points (with the rune: Backstab as the 5th, to mark for the phantom),
 Eviscerate at 5. Energy 10 a second, 100 most; combo points one a builder.
 
@@ -39,6 +41,7 @@ _BARE = [(v - DIXECUPS.attack_power / 14.0 * 3.3) * 1.8 / 3.3 + DIXECUPS.attack_
 ROGUE = dataclasses.replace(DIXECUPS, name='Dixecups (daggers)', weapon=(_BARE[0], _BARE[1], 1.8),
                             offhand=(_BARE[0], _BARE[1], 1.8))
 DAGGER_NORMALIZED = 1.7
+USE_SND = True           # the baseline's Slice and Dice (the rune's rotation spends every finisher on Eviscerate)
 
 PLAYER_POWER = 1.3              # rune_power.cpp:35 PLAYER_DAMAGE_POWER: every non-rune hit of a player's
 ROGUE_SHARE = 1.3               # hero_resources.cpp:550: every Rogue ability 30% more
@@ -135,10 +138,18 @@ def simulate(sim, picks):
     open_marked = Dot(sim, 'Open Wound', 'bleed', targets=min(1, others))
     enab = {'ff': -1.0, 'fs': -1.0, 'corr': -1.0, 'rend': -1.0}
 
+    gens = {}
+
+    def ticking(key, source, tick, ticks, period, school):
+        """A core damage over time (re)cast: its ticks from now, the earlier cast's left ones gone."""
+        gens[key] = gens.get(key, 0) + 1
+        gen = gens[key]
+        for i in range(1, ticks + 1):
+            sim.at(period * i, lambda s: gens[key] == gen and s.hit(source, tick * PLAYER_POWER, school, 'dot'))
+
     def cast_swp(sim):
         swp['until'] = sim.t + D.duration(SWP)
-        for i in range(1, 7):
-            sim.at(3.0 * i, lambda s: s.hit('Shadow Word: Pain', swp_tick * PLAYER_POWER, 'shadow', 'dot'))
+        ticking('swp', 'Shadow Word: Pain', swp_tick, 6, 3.0, 'shadow')
 
     # ---- the phantom ---------------------------------------------------------------------------------------------
     def blow(sim, amount, targets=1, dot=None):
@@ -263,44 +274,37 @@ def simulate(sim, picks):
         sim.hit('Icy Touch (enabler)', (D.effect(IT, 0) + D.coefficient(IT, 'ap') * p.attack_power) * PLAYER_POWER,
                 'frost', 'spell')
         tick = D.effect(FROST_FEVER, 0) + 0.06325 * p.attack_power      # spell_bonus_data 55095: 0.06325 AP a tick
-        for i in range(1, 6):
-            sim.at(3.0 * i, lambda s: s.hit('Frost Fever (enabler)', tick * PLAYER_POWER, 'frost', 'dot'))
+        ticking('ff', 'Frost Fever (enabler)', tick, 5, 3.0, 'frost')
 
     def flame_shock(sim):
         sim.hit('Flame Shock (enabler)', (D.effect(FS, 0) + D.coefficient(FS) * p.spell_power) * PLAYER_POWER,
                 'fire', 'spell')
         tick = D.effect(FS, 1) + D.coefficient(FS, 'dot') * p.spell_power
-        for i in range(1, 7):
-            sim.at(3.0 * i, lambda s: s.hit('Flame Shock (enabler)', tick * PLAYER_POWER, 'fire', 'dot'))
+        ticking('fs', 'Flame Shock (enabler)', tick, 6, 3.0, 'fire')
 
     def corruption(sim):
         tick = D.effect(CORR, 0) + D.coefficient(CORR, 'dot') * p.spell_power
-        for i in range(1, 7):
-            sim.at(3.0 * i, lambda s: s.hit('Corruption (enabler)', tick * PLAYER_POWER, 'shadow', 'dot'))
+        ticking('corr', 'Corruption (enabler)', tick, 6, 3.0, 'shadow')
 
     def rend(sim):
-        tick = D.effect(REND, 0)
-        for i in range(1, 6):
-            sim.at(3.0 * i, lambda s: s.hit('Rend (enabler)', tick * PLAYER_POWER, 'bleed', 'dot'))
+        ticking('rend', 'Rend (enabler)', D.effect(REND, 0), 5, 3.0, 'bleed')
 
     def rotation(sim):
         t = sim.t
-        if swp['until'] <= t + 0.5:
+        if swp['until'] <= t:
             return lambda: (cast_swp(sim), sim.use('Shadow Word: Pain'))
-        if pick(0, 'Frost Phantom') and enab['ff'] <= t + 0.5 and sim.ready('Icy Touch'):
+        if pick(0, 'Frost Phantom') and enab['ff'] <= t and sim.ready('Icy Touch'):
             return lambda: (enabler('Icy Touch', 'ff', D.duration(FROST_FEVER), icy_touch)(),
                             sim.start_cooldown('Icy Touch', 5.0))
-        if pick(0, 'Flame Phantom') and enab['fs'] <= t + 0.5 and sim.ready('Flame Shock'):
+        if pick(0, 'Flame Phantom') and enab['fs'] <= t and sim.ready('Flame Shock'):
             return lambda: (enabler('Flame Shock', 'fs', D.duration(FS), flame_shock)(),
                             sim.start_cooldown('Flame Shock', D.cooldown(FS)))
-        if pick(1, 'Corrupted Blade') and enab['corr'] <= t + 0.5:
+        if pick(1, 'Corrupted Blade') and enab['corr'] <= t:
             return enabler('Corruption', 'corr', D.duration(CORR), corruption)
-        if pick(2, 'Bleeding Follow-Through') and enab['rend'] <= t + 0.5:
+        if pick(2, 'Bleeding Follow-Through') and enab['rend'] <= t:
             return enabler('Rend', 'rend', D.duration(REND), rend)
-        if st['snd_until'] <= t and st['cp'] >= 2:
-            return slice_and_dice()
         if st['cp'] >= 5:
-            return eviscerate()
+            return slice_and_dice() if USE_SND and not rune and st['snd_until'] <= t + 2.0 else eviscerate()
         if rune and st['cp'] == 4 and st['opening_until'] <= t and st['fatal_until'] <= t:
             return builder(BS)
         return builder(SS)

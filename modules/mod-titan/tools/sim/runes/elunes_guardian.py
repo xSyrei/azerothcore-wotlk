@@ -76,10 +76,12 @@ def coef(spell_id, kind='direct'):
     return D.default_coefficient(spell_id) if c is None else c
 
 
-def candidates(picks):
-    """The rotations a good player would weigh for these options (each run; the best kept)."""
+def candidates(picks, count):
+    """The rotations a good player would weigh for these options (each run; the best kept). In the pack: Moonfire
+    and Insect Swarm on all 5, Insect Swarm only, or neither (the main target only)."""
+    spread = ((True, True), (False, True), (False, False)) if count > 1 else ((True, True),)
     if picks is None:
-        return [{}]
+        return [{'moonfire_all': m, 'swarm_all': w} for m, w in spread]
     names = {SLOTS[s][picks[s]] for s in range(3)}
     out = []
     for wrath in (False, True, 'twilight'):
@@ -87,18 +89,19 @@ def candidates(picks):
             continue
         for shots in ((False, True) if names & {'Command the Hunt', "Hunter's Pursuit"} else (False,)):
             for frost in ((False, True) if names & {'Frostfeather', "Winter's Blessing"} else (False,)):
-                out.append({'wrath': wrath, 'shots': shots, 'frost': frost})
+                for m in spread:
+                    out.append({'wrath': wrath, 'shots': shots, 'frost': frost, 'moonfire_all': m[0],
+                                'swarm_all': m[1]})
     return out
 
 
 def simulate(sim, picks):
-    options = candidates(picks)
+    options = candidates(picks, sim.target.count)
     best = options[0]
     if len(options) > 1:
         best = max(options, key=lambda pol: play(Sim(sim.p, sim.target, sim.duration), picks, pol).result()['dps'])
     play(sim, picks, best)
-    if picks is not None:
-        sim.state['policy'] = best
+    sim.state['policy'] = best
 
 
 def play(sim, picks, policy):
@@ -334,10 +337,10 @@ def play(sim, picks, policy):
             def mark(s):
                 st['marked'] = True
             return lambda: sim.use("Hunter's Mark", mark)
-        for enemy in enemies:
+        for enemy in (enemies if policy.get('moonfire_all', True) else enemies[:1]):
             if dot_left('Moonfire (over time)', enemy) < 1.0:
                 return lambda e=enemy: sim.use('Moonfire', moonfire(e))
-        for enemy in enemies:
+        for enemy in (enemies if policy.get('swarm_all', True) else enemies[:1]):
             if dot_left('Insect Swarm', enemy) < 1.0:
                 return lambda e=enemy: sim.use('Insect Swarm', swarm(e))
         if policy.get('shots') and sim.ready('Arcane Shot'):

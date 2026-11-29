@@ -100,3 +100,45 @@ def best_of(sim, strategies, play):
     play(sim, best)
     sim.state['strategy'] = best
     return best
+
+
+# ---- a fire mage's kit (Living Bomb, Flamestrike, Fire Blast, Fireball), the same with or without the rune --------
+def _rank(first):
+    import data as D
+    return D.rank_at(first)
+
+
+def periodic(sim, source, spell_id, index, school, targets=1, coef_kind='dot', extra=1.0):
+    """A core spell's damage over time (effect index): its ticks as the game data has them, each landing as the
+    cast did (the land chance once, no crits). Returns when it ends."""
+    import data as D
+    per_tick = power(sim, D.effect(spell_id, index), D.coefficient(spell_id, coef_kind) or 0.0) * extra
+    period = D.amplitude(spell_id, index) / 1000.0
+    ticks = int(round(D.duration(spell_id) / period))
+    land = sim.spell_land()
+    for i in range(1, ticks + 1):
+        sim.at(period * i, lambda s: core(s, source, per_tick * land, school, targets=targets, kind='dot'))
+    return sim.t + period * ticks
+
+
+def living_bomb(sim, targets_hit):
+    """Living Bomb (44457, a talent ability: from level 60, wildcard.cpp TALENT_ABILITIES): 4 ticks over 12 sec,
+    then its blast (44461) on every enemy about the target (targets_hit). Returns when it ends."""
+    import data as D
+    bomb = _rank(44457)
+    ends = periodic(sim, 'Living Bomb', bomb, 0, 'fire')
+    blast = power(sim, D.effect(44461, 0), D.coefficient(44461))
+    sim.at(ends - sim.t, lambda s: core(s, 'Living Bomb (blast)', blast, 'fire', targets=targets_hit))
+    return ends
+
+
+FLAMESTRIKE_SHARE = 1.15     # src/hero_resources.cpp:551-552 (titan_hero_damage_tuning: Flamestrike 15% more)
+
+
+def flamestrike(sim, targets):
+    """Flamestrike at 60 (10216): its blast and its burning ground, 15% more for a Hero. Returns when it ends."""
+    import data as D
+    fs = _rank(2120)
+    core(sim, 'Flamestrike', power(sim, D.effect(fs, 0), D.coefficient(fs)) * FLAMESTRIKE_SHARE, 'fire',
+         targets=targets)
+    return periodic(sim, 'Flamestrike', fs, 1, 'fire', targets=targets, extra=FLAMESTRIKE_SHARE)

@@ -51,7 +51,7 @@ class Tank:
     def __init__(self, sim):
         self.sim = sim
         self.hp = sim.p.max_health
-        self.shields = {}           # name -> [left, until]
+        self.shields = {}           # name -> [left, until, share of the incoming it can take]
         self.reductions = {}        # name -> [fraction of all incoming, until]
         self.missing = 0.0
         self.on_absorb = {}         # name -> fn(amount)
@@ -62,12 +62,13 @@ class Tank:
         share = {'all': 1.0, 'physical': PHYSICAL_SHARE, 'magic': 1.0 - PHYSICAL_SHARE}[school]
         self.reductions[name] = [fraction * share, self.sim.t + seconds]
 
-    def shield(self, name, amount, seconds, keep_larger=False):
-        """An absorb as it lands (rune power already in), replacing the last of its name."""
+    def shield(self, name, amount, seconds, keep_larger=False, share=1.0):
+        """An absorb as it lands (rune power already in), replacing the last of its name; share: the part of the
+        incoming its school covers."""
         old = self.shields.get(name)
         if keep_larger and old and old[1] > self.sim.t:
             amount = max(amount, old[0])
-        self.shields[name] = [amount, self.sim.t + seconds]
+        self.shields[name] = [amount, self.sim.t + seconds, share]
 
     def left(self, name):
         s = self.shields.get(name)
@@ -88,14 +89,14 @@ class Tank:
                 continue
             sim.reduce(name, fraction, TICK)
             kept *= 1.0 - fraction
-        damage = INCOMING * self.hp * TICK * kept
+        raw = damage = INCOMING * self.hp * TICK * kept
         for name, s in sorted(self.shields.items(), key=lambda kv: kv[1][1]):
             if s[1] <= t - 1e-9:
                 del self.shields[name]
                 if name in self.on_gone:
                     self.on_gone[name]()
                 continue
-            used = min(s[0], damage)
+            used = min(s[0], damage, raw * s[2])
             if used > 0:
                 s[0] -= used
                 damage -= used

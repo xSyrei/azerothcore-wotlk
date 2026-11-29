@@ -20,7 +20,8 @@ the Hero's target the one Sovereign Bond covers (a fifth of the pack's damage); 
 the kit's damage rough (weapon strikes from data.py's base points, no Death Knight level tuning, no 1.3 player
 damage power) and only there for threat context. Thorned Communion's Mangle (Bear) needs Bear Form: the Hero is in
 it then (Blood Strike and Blood Boil allowed in it, patch_spells.py physical_forms; Holy Shock is not, so Holy
-Communion does nothing with it). Blood Strike's 1 sec more Corruption (Corrupt Communion's) is left out. Death's Recall's Death Coil is the Death Knight's (Rage for a Hero). The
+Communion does nothing with it). Blood Strike's 1 sec more Corruption (Corrupt Communion's) is left out. Death's
+Recall's Death Coil is the Death Knight's (Rage for a Hero). The
 abilities an option needs (Rend, Earth Shield, Holy Shock, Corruption) cost their global cooldowns; their own
 effects are left out of both runs. Bear Form's armor is left out of both.
 """
@@ -49,7 +50,7 @@ class Tank:
     def __init__(self, sim):
         self.sim = sim
         self.hp = sim.p.max_health
-        self.shields = {}           # name -> [left, until]
+        self.shields = {}           # name -> [left, until, share of the incoming it can take]
         self.reductions = {}        # name -> [fraction of all incoming, until]
         self.missing = 0.0
         self.on_absorb = {}         # name -> fn(amount)
@@ -60,12 +61,13 @@ class Tank:
         share = {'all': 1.0, 'physical': PHYSICAL_SHARE, 'magic': 1.0 - PHYSICAL_SHARE}[school]
         self.reductions[name] = [fraction * share, self.sim.t + seconds]
 
-    def shield(self, name, amount, seconds, keep_larger=False):
-        """An absorb as it lands (rune power already in), replacing the last of its name."""
+    def shield(self, name, amount, seconds, keep_larger=False, share=1.0):
+        """An absorb as it lands (rune power already in), replacing the last of its name; share: the part of the
+        incoming its school covers."""
         old = self.shields.get(name)
         if keep_larger and old and old[1] > self.sim.t:
             amount = max(amount, old[0])
-        self.shields[name] = [amount, self.sim.t + seconds]
+        self.shields[name] = [amount, self.sim.t + seconds, share]
 
     def left(self, name):
         s = self.shields.get(name)
@@ -86,14 +88,14 @@ class Tank:
                 continue
             sim.reduce(name, fraction, TICK)
             kept *= 1.0 - fraction
-        damage = INCOMING * self.hp * TICK * kept
+        raw = damage = INCOMING * self.hp * TICK * kept
         for name, s in sorted(self.shields.items(), key=lambda kv: kv[1][1]):
             if s[1] <= t - 1e-9:
                 del self.shields[name]
                 if name in self.on_gone:
                     self.on_gone[name]()
                 continue
-            used = min(s[0], damage)
+            used = min(s[0], damage, raw * s[2])
             if used > 0:
                 s[0] -= used
                 damage -= used

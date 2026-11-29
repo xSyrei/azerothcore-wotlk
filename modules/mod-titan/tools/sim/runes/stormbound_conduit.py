@@ -1,10 +1,10 @@
 """Rune of the Stormbound Conduit (23), damage: src/runes.cpp ConduitPower, AddCharges, ConduitCast, ConduitBolt,
 Fulminate, LoosenBall / BallTick, ConduitTick, ConduitHit (runes.cpp:9936-10227; constants at runes.cpp:882-922).
 
-Played on the `healer` profile (2681 spell power): the rune is "a caster's rune, a hybrid's through Maelstrom Weapon"
-(runes.cpp:891) and its power is the higher of Nature spell power and attack power; its loop is Lightning Bolt and
-Chain Lightning casts and Earth Shock, so its intended Hero is a caster. Dixecups (1098 spell power, 1028 attack
-power, no Maelstrom Weapon) would play the same loop at 41% of the power.
+Played on Dixecups (the coordinator's pick: a hybrid, 1797 spell power, 1028 attack power): the rune is "a caster's
+rune, a hybrid's through Maelstrom Weapon" (runes.cpp:891) and its power is the higher of Nature spell power and attack
+power (his spell power). He plays its caster loop from range: Lightning Bolt, Chain Lightning, Earth Shock. With no
+Maelstrom Weapon (a talent he lacks) and no melee swings while casting, Maelstrom Conduit and Charged Blades do nothing.
 
 The kit: Lightning Shield up (cast at the start), Chain Lightning on cooldown, Earth Shock (the shock, 6 sec), Lightning
 Bolt as filler (2.5 sec cast, hasted). Baseline: Earth Shock on cooldown. With the rune, Earth Shock (or Storm Lance)
@@ -34,7 +34,7 @@ Approximations:
 import data as D
 from engine import Sim
 
-RUNE, NAME, ROLE, PROFILE = 23, 'Stormbound Conduit', 'damage', 'healer'
+RUNE, NAME, ROLE, PROFILE = 23, 'Stormbound Conduit', 'damage', 'dixecups'
 SLOTS = [
     ['Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'],
     ['Static Field', 'Reflux', 'Shared Current', 'Galvanize', 'Charged Blades'],

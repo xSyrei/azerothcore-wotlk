@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 
 # Rune power (src/rune_power.cpp): the runes' own spells' damage, healing and shields.
 RUNE_DAMAGE, RUNE_HEALING, RUNE_SHIELD = 2.0, 3.0, 3.0
+# Everything else a player deals to a creature (their abilities, swings, pets): rune_power.cpp PLAYER_DAMAGE_POWER.
+PLAYER_DAMAGE = 1.3
 # A tank's incoming damage, for their score: this share of maximum health a second before mitigation (a Firepit pack).
 TANK_INCOMING_PCT = 5.0
 GCD = 1.5
@@ -257,8 +259,7 @@ class Sim:
         if kind == 'auto':
             crit_factor -= 0.10 * 0.05                       # glancing blows (same level)
         value = amount * landed * crit_factor * (self.armor_factor() if physical else 1.0) * targets
-        if rune:
-            value *= RUNE_DAMAGE
+        value *= RUNE_DAMAGE if rune else PLAYER_DAMAGE
         self.damage[source] += value
         return value / targets if targets else 0.0
 
