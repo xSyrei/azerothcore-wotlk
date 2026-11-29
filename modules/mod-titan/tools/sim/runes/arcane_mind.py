@@ -1,5 +1,5 @@
 """Rune of Arcane Mind (34), ranged spell damage: src/runes.cpp GainInsight (:7347), BlastInsight (:7368),
-FireInsight (:7410), MindComplete (:7466), Empower (:7557); constants at runes.cpp:1504-1538; spell scripts
+FireInsight (:7411), MindComplete (:7470), Empower (:7571); constants at runes.cpp:1504-1538; spell scripts
 spell_titan_rune_arcane_blast (:13022), _arcane_explosion (:13049), _arcane_missiles (:13084, OnCast at 4 Insight
 or more), _arcane_missiles_channel (:13127, an empowered channel completed), _arcane_barrage (:13236).
 
@@ -22,14 +22,14 @@ the Hero), with or without Arcane Missiles whenever Insight allows (the best of 
 Approximations and findings:
 - Rune power doubles the Insight missiles (91202), Arcane Echo's ticks (91204), Unbound Mind's missiles (91207) and
   Arcane Charge (91688); the core spells take rune_power.cpp's 1.3, the rune's DirectDamage shares do not.
-- Bug (runes.cpp:7589-7590 with :7412-7417): the volley's missiles are timed on Arcane Missiles' base duration
+- Bug (runes.cpp:7600-7603 with :7414-7419): the volley's missiles are timed on Arcane Missiles' base duration
   (GetDuration(): 5 sec, at 0.5, 1.5, ... 4.5 sec) and each is lost if the channel is over; the channel is hasted,
   so above 11.1% haste the 5th missile never flies (the 'healer' sheet's 16%: 4.31 sec, 4 missiles). Overclocked
   Intellect and Unbound Mind are not channelled and lose none.
-- Unbound Mind (:7593-7616): Arcane Missiles without its channel (a global cooldown), and its own 5 missiles fly as
+- Unbound Mind (:7593-7623): Arcane Missiles without its channel (a global cooldown), and its own 5 missiles fly as
   rune strikes (91207, in rune power's list): the Hero's own spell's damage doubled, and freed from its 4.3 sec
   channel. Probably not meant (a rune strike standing in for a core spell would usually not be doubled).
-- Lingering Equation (:7445-7452): each missile re-sets the echo to 30% of the volley so far over 6 sec, and the echo
+- Lingering Equation (:7449-7458): each missile re-sets the echo to 30% of the volley so far over 6 sec, and the echo
   ticks on its own timer in between: about 2.0 the volley's 30% is paid, not 1.0 (one tick of each earlier total
   before the last one's 6). Its ticks can crit (91204 is not in patch_runes.py's CANT_CRIT list).
 - Patient Calculation: the Hero waits for 6 Insight (two more Arcane Blasts at 4 stacks; mana not modelled).

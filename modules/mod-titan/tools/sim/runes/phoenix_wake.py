@@ -1,5 +1,5 @@
 """Rune of Phoenix Wake (36), ranged spell damage: src/runes.cpp PlaceEmber (:7886), PhoenixStrike (:7901),
-FlightHit (:7933), ReleasePhoenix (:7946), PhoenixLands (:8010), ScorchTick (:8061), FlightTick (:8096); constants
+FlightHit (:7934), ReleasePhoenix (:7946), PhoenixLands (:8005), ScorchTick (:8049), FlightTick (:8086); constants
 at runes.cpp:1567-1602; spell scripts spell_titan_rune_pyroblast_ember (:13168: 15% on a Phoenix Burn target, the
 Ember holding the hit's damage dealt) and spell_titan_rune_fire_blast_phoenix (:13207: Fire Blast on the Ember's
 host releases the phoenix).
@@ -20,7 +20,7 @@ Approximations and findings:
   Phoenix Burn (91636: cannot crit), the eruption, Flamekeeper and Blazing Path (91637-91639: cannot crit); the
   core spells take rune_power.cpp's 1.3, and the Ember holds the Pyroblast's damage dealt (crit and 1.3 in it), the
   phoenix's hits then crit again.
-- Geometry: the Hero 30 yards from the host; the phoenix appears 2 yards behind and 8 above them (:1585) and dives
+- Geometry: the Hero 30 yards from the host; the phoenix appears 2 yards behind and 8 above them (:1588) and dives
   at 20 yards a second (Homeward Flame 40): about 1.6 sec (0.8). Pack: 5 enemies clumped within 6 yards of the host;
   its path crosses 1 of the others (Broadwing's wider path 2; Ashen Flock's birds, 2 yards apart, 1 each); Wild Flight
   visits 2; Rebirth (where it lands) finds 5 (4 after Wild Flight's visits); Scorched Earth's trail (patches every 4
@@ -166,7 +166,7 @@ def play(sim, picks, strategy):
         cast = D.cast_time(PYROBLAST)
         if st['flock_until'] > sim.t and st['flock']:
             cast *= 1.0 - FLOCK_STEP * st['flock']
-        st['flock'], st['flock_until'] = 0, 0.0              # spent by the cast (:13196 AfterCast)
+        st['flock'], st['flock_until'] = 0, 0.0              # spent by the cast (:13202 AfterCast)
         return cast
 
     def rotation(sim):

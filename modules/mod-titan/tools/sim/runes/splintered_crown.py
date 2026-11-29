@@ -1,8 +1,8 @@
-"""Rune of the Splintered Crown (35), ranged spell damage: src/runes.cpp IcicleStrike (:7660), LoosenIcicle
-(:7683), FormIcicle (:7710), CrownIceLance (:7742), CrownCone (:7766), CrownStrike (:7782), HailTick (:7806),
-CrownBoltDamage (:7860); constants at runes.cpp:1540-1565; spell scripts spell_titan_rune_frostbolt_icicle (:13149,
-AfterHit: the Frostbolt's damage dealt), spell_titan_rune_extended_hit (:13501 Ice Lance, :13505 Cone of Cold, :13512
-Fire Blast; :13574 CrownBoltDamage in its OnHit), spell_titan_rune_blizzard_hit (:13691).
+"""Rune of the Splintered Crown (35), ranged spell damage: src/runes.cpp IcicleStrike (:7662), LoosenIcicle
+(:7685), FormIcicle (:7714), CrownIceLance (:7750), CrownCone (:7774), CrownStrike (:7788), HailTick (:7812),
+CrownBoltDamage (:7865); constants at runes.cpp:1540-1565; spell scripts spell_titan_rune_frostbolt_icicle (:13149,
+AfterHit: the Frostbolt's damage dealt), spell_titan_rune_extended_hit (:13501 Ice Lance, :13505 Cone of Cold, :13513
+Fire Blast; :13583 CrownBoltDamage in its OnHit), spell_titan_rune_blizzard_hit (:13691).
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60): the right shape for a caster. Level 60.
 
@@ -15,7 +15,7 @@ Cone of Cold on cooldown and Blizzard (with or without an Ice Lance after a full
 The rune: a direct Frostbolt hit forms an Icicle, 30% of the Frostbolt's damage dealt (crit and rune_power.cpp's 1.3
 in it), loosed 1 sec later at it; Ice Lance looses 2 (20% of spell power each, 0.2 sec apart), Cone of Cold one at
 each enemy it hit (15%), Blizzard one each 2 sec of its channel (20%); every Icicle leaves Frostbite (6 sec):
-Frostbolt and Ice Lance 8% more there. CrownPower (:7650) is Frost spell power (no bonuses on the sheet).
+Frostbolt and Ice Lance 8% more there. CrownPower (:7649) is Frost spell power (no bonuses on the sheet).
 
 Approximations and findings:
 - Rune power doubles the Icicles (91221), the wound ticks (91225) and the splinters (91228); all three can crit.

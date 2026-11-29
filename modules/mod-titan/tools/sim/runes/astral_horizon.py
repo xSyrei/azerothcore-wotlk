@@ -1,6 +1,6 @@
-"""Rune of Astral Horizon (37), ranged spell damage: src/runes.cpp OrbStrike (:8285), OrbLaunched (:8312),
-HorizonBlast (:8336), HorizonExplosion (:8366), LaunchOrb (:8409), OrbVolley (:8455), OrbEnding (:8512),
-RemnantTick (:8560), OrbTick (:8581); constants at runes.cpp:1604-1645; spell scripts
+"""Rune of Astral Horizon (37), ranged spell damage: src/runes.cpp OrbStrike (:8283), OrbLaunched (:8309),
+HorizonBlast (:8330), HorizonExplosion (:8362), LaunchOrb (:8407), OrbVolley (:8456), OrbEnding (:8519),
+RemnantTick (:8561), OrbTick (:8582); constants at runes.cpp:1604-1645; spell scripts
 spell_titan_rune_arcane_barrage (:13236, AfterHit: the Orb from the Barrage's damage dealt),
 spell_titan_rune_arcane_blast (:13022) and spell_titan_rune_arcane_explosion (:13049).
 
@@ -19,7 +19,7 @@ Arcane Blast on its victim makes the next bolt 35% more; Arcane Explosion within
 about it (4 sec apart).
 
 Approximations and findings:
-- The Orb casts with the Hero as original caster (:8309): its bolts crit at the Hero's chance (Spell.cpp:8787) and
+- The Orb casts with the Hero as original caster (:8304): its bolts crit at the Hero's chance (Spell.cpp:8787) and
   rune power doubles them (91262-91265, 91267, 91660-91662); the launch, the pulse and Orbital Lightning cannot crit
   (patch_runes.py:2873).
 - Geometry: the Hero 30 yards off (12 with Satellite, whose bolts reach only 15 yards from the Hero: :8458); the Orb
