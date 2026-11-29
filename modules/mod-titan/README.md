@@ -863,6 +863,8 @@ utility or a tradeoff) take one pick each, from three.
       by 6%. No Challenge: its Hero's taunt comes from Wildcard.
     - Spellbook tabs: Sanguine Recall the Death Knight's, the Worldheart's two the Shaman's, the Covenant's the
       Warlock's, Challenge the Warrior's (`patch_runes.SPELL_CLASSES`).
+  - `.armorinfo` (GM) lists where the selected Hero's armor comes from: item armor and its cloth and leather share,
+    each "armor from items" percentage, Agility's, each flat bonus and each percentage on all of it, by spell.
   - `.runedebug` (anyone) tells the Splintered Crown's and Phoenix Wake's steps in chat (Icicle formed and loosed,
     the Ember placed, Fire Blast on its host, the phoenix summoned, its strike, why it went), to find where one stops.
 - A Hero's buff on their own pet or summon lands whatever its level (`hero_resources.cpp`): the core drops a positive

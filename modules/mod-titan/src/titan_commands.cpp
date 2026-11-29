@@ -27,6 +27,7 @@
 #include "DBCStores.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 
@@ -72,6 +73,7 @@ public:
             { "runeoffer", HandleRuneOffer, SEC_GAMEMASTER, Console::No },
             { "unbindrune", HandleUnbindRune, SEC_PLAYER, Console::No },
             { "runedebug", HandleRuneDebug, SEC_PLAYER, Console::No },
+            { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
             { "ees", HandleEffectSuite, SEC_ADMINISTRATOR, Console::No },
         };
         return commandTable;
@@ -195,6 +197,52 @@ public:
         handler->SendSysMessage(LegendaryRunes::ToggleDebug(player)
             ? "Rune debug on: the Splintered Crown's and Phoenix Wake's steps show here. .runedebug again to stop."
             : "Rune debug off.");
+        return true;
+    }
+
+    // .armorinfo: where the selected Hero's (or your own) armor comes from, every source by spell: their items' armor
+    // (and how much of it is cloth and leather), the "armor from items" percentages, Agility's, the flat bonuses and
+    // the percentages on all of it, as Player::UpdateArmor and titan_hero_item_armor add them up.
+    static bool HandleArmorInfo(ChatHandler* handler)
+    {
+        Player* target = handler->getSelectedPlayerOrSelf();
+        if (!target)
+            return false;
+        LocaleConstant locale = handler->GetSessionDbcLocale();
+        auto name = [locale](AuraEffect const* effect)
+        {
+            char const* spell = effect->GetSpellInfo()->SpellName[locale];
+            return Acore::StringFormat("{} ({})", spell && *spell ? spell : "?", effect->GetId());
+        };
+        float soft = 0.0f, all = 0.0f;
+        for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+            if (Item* item = target->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                if (ItemTemplate const* proto = item->GetTemplate(); proto->Class == ITEM_CLASS_ARMOR && proto->Armor)
+                {
+                    all += float(proto->Armor);
+                    if (proto->SubClass == ITEM_SUBCLASS_ARMOR_CLOTH || proto->SubClass == ITEM_SUBCLASS_ARMOR_LEATHER)
+                        soft += float(proto->Armor);
+                }
+        handler->PSendSysMessage("|cffff7f2aArmor of {}:|r {}", target->GetName(), target->GetArmor());
+        handler->PSendSysMessage("Items: {} ({}% of it cloth and leather)",
+            int32(target->GetFlatModifierValue(UNIT_MOD_ARMOR, BASE_VALUE)), all > 0.0f ? int32(soft * 100 / all) : 0);
+        for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_MOD_BASE_RESISTANCE_PCT))
+            if (effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL)
+                handler->PSendSysMessage("  items +{}%: {}", effect->GetAmount(), name(effect));
+        handler->PSendSysMessage("Agility: +{}", int32(target->GetStat(STAT_AGILITY) * 2.0f));
+        for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_MOD_RESISTANCE))
+            if (effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL)
+                handler->PSendSysMessage("  flat {:+}: {}", effect->GetAmount(), name(effect));
+        for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT))
+            if (effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL)
+                handler->PSendSysMessage("  {}% of a stat: {}", effect->GetAmount(), name(effect));
+        handler->PSendSysMessage("Flat in all: {}", int32(target->GetFlatModifierValue(UNIT_MOD_ARMOR, TOTAL_VALUE)));
+        for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_MOD_RESISTANCE_PCT))
+            if (effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL)
+                handler->PSendSysMessage("  all {:+}%: {}", effect->GetAmount(), name(effect));
+        handler->PSendSysMessage("Core multipliers: items x{:.2f}, all x{:.2f}",
+            target->GetPctModifierValue(UNIT_MOD_ARMOR, BASE_PCT),
+            target->GetPctModifierValue(UNIT_MOD_ARMOR, TOTAL_PCT));
         return true;
     }
 
