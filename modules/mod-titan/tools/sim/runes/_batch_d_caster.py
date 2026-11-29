@@ -1,0 +1,102 @@
+"""Shared helpers for batch D's caster runes (30, 31, 34, 35, 36, 37): kept out of engine.py on purpose (a module
+starting with '_' is not a rune: run.py skips it).
+
+- PLAYER_POWER: src/rune_power.cpp:34 (PLAYER_DAMAGE_POWER 1.3) and :49-54 (DamagePower): every damage spell of a
+  player's on a creature that is not one of the runes' own (rune_power.h's DAMAGE list) is raised 1.3 times; the
+  runes' own are raised RUNE_DAMAGE_POWER (2.0, engine.RUNE_DAMAGE) instead, never both. The engine does not apply the
+  1.3, so the core spells here do (core()).
+- The hook runs in Unit::CalculateSpellDamageTaken (Unit.cpp:1518) before the crit, and a spell script's AfterHit
+  GetHitDamage() is the damage dealt (Spell.cpp:2973: crit, the 1.3 and everything in it): a rune share of a hit
+  (an Icicle of a Frostbolt, the Ember of a Pyroblast, the Orb of an Arcane Barrage) is a share of that.
+- The runes' strikes (client-patch/patch_runes.py:634 strike()): SPELL_ATTR3_ALWAYS_HIT and IGNORE_CASTER_MODIFIERS
+  (no spell power added: Unit.cpp:10118), they can crit unless patch_runes.py:2869-2876 gives them
+  SPELL_ATTR2_CANT_CRIT; their crit chance is their caster's (Spell.cpp:8781-8794): the Hero's, or the original
+  caster's when one is passed (the Orb), else a creature's base 5% (Unit.cpp:418, :8923: a Hollow Echo).
+- RuneDot: the runes' damage over time (runes.cpp:7286 AddDot, :12450 spell_titan_rune_dot): a tick a second on its
+  own timer; a new application keeps what is left of the old one, up to twice a fresh one, over the new duration.
+"""
+
+import math
+
+from engine import Sim
+
+PLAYER_POWER = 1.3           # src/rune_power.cpp:34
+CREATURE_CRIT = 0.05         # Unit.cpp:418 m_baseSpellCritChance (a summon casting on its own)
+
+
+def core(sim, source, amount, school='arcane', targets=1, kind='spell'):
+    """A core spell's hit (not one of the runes'): the 1.3 of rune_power.cpp on it. Returns the expected damage
+    dealt to each target (miss and crit in it): what a rune's share of the hit is taken from."""
+    return sim.hit(source, amount * PLAYER_POWER, school, kind, targets=targets)
+
+
+def rune(sim, source, amount, school='arcane', targets=1, crit=None, can_crit=True):
+    """A rune strike (always hits; rune power's 2.0 in the engine). Returns the expected damage to each target."""
+    return sim.hit(source, amount, school, 'spell', targets=targets, crit=crit, rune=True, can_crit=can_crit,
+                   landed=1.0)
+
+
+def power(sim, base, coef):
+    return base + coef * sim.p.spell_power
+
+
+class RuneDot:
+    """runes.cpp:7286 AddDot over :7275 DotLeft: a rune damage over time on a target (key), ticking each second."""
+
+    def __init__(self, sim, source, school, crit=None, can_crit=True):
+        self.sim, self.source, self.school, self.crit, self.can_crit = sim, source, school, crit, can_crit
+        self.state = {}             # key -> [tick, until, targets, running]
+
+    def left(self, key):
+        s = self.state.get(key)
+        if not s or s[1] <= self.sim.t + 1e-9:
+            return 0.0
+        return s[0] * math.floor((s[1] - self.sim.t) + 1e-6)
+
+    def add(self, key, fresh, seconds, targets=1):
+        total = min(self.left(key) + fresh, 2.0 * fresh)
+        tick = total / max(1, int(seconds))
+        s = self.state.get(key)
+        running = s is not None and s[3] and s[1] > self.sim.t + 1e-9
+        self.state[key] = [tick, self.sim.t + seconds, targets, running]
+        if not running:
+            self.state[key][3] = True
+            self.sim.at(1.0, self._tick, key)
+
+    def set(self, key, tick, seconds, targets=1):
+        """runes.cpp Lasting with an amount: the tick set outright (Lingering Equation), the timer kept."""
+        s = self.state.get(key)
+        running = s is not None and s[3] and s[1] > self.sim.t + 1e-9
+        self.state[key] = [tick, self.sim.t + seconds, targets, running]
+        if not running:
+            self.state[key][3] = True
+            self.sim.at(1.0, self._tick, key)
+
+    def _tick(self, sim, key):
+        s = self.state[key]
+        if sim.t > s[1] + 1e-6:
+            s[3] = False
+            return
+        rune(sim, self.source, s[0], self.school, targets=s[2], crit=self.crit, can_crit=self.can_crit)
+        if sim.t + 1.0 <= s[1] + 1e-6:
+            sim.at(1.0, self._tick, key)
+        else:
+            s[3] = False
+
+
+def best_of(sim, strategies, play):
+    """A good player's pick: each strategy played on a trial fight like this one, the best (by damage) played on
+    sim. play(sim, strategy) sets up and runs the fight."""
+    if len(strategies) == 1:
+        play(sim, strategies[0])
+        return strategies[0]
+    best, value = None, -1.0
+    for strategy in strategies:
+        trial = Sim(sim.p, sim.target, sim.duration)
+        play(trial, strategy)
+        dps = trial.result()['dps']
+        if dps > value:
+            best, value = strategy, dps
+    play(sim, best)
+    sim.state['strategy'] = best
+    return best
