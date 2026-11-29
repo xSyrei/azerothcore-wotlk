@@ -535,13 +535,15 @@ utility or a tradeoff) take one pick each, from three.
   Current, Galvanize (93248, a stack a charge over 3), Charged Blades; Storm Lance (Earth Shock's place, 93244, its hits
   93245), Chain Fulmination, Thunderstorm Release (slow 93249), Overflow, Static Surge (93247, the next Lightning Bolt
   instant).
-- **The Rune of Echoing Thunder** (rune 24; Tanks; Thunder Clap and Shield Slam, and a shield). Thunder Clap
-  charges the Hero (90772, 8 sec, a small storm about them); the next Shield Slam releases a **Thunder Echo** (90774):
-  30% of its damage before mitigation as Nature damage to up to 5 enemies within 6 yards of its target (Thunder
-  Clap's look, 90775). Double Charge (2 echoes), Lingering Charge (20 sec), Commanding Thunder (twice the threat);
-  Focused Peal (the target alone, 60% more), Distant Rumble (10 yards), Deafening Impact (30% slow, 3 sec, 90777);
-  Sheltering Reverberation (3% health absorb per enemy, up to 15%, 6 sec, 90776), Battle Rhythm (2 rage per enemy),
-  Rolling Thunder (1 sec off Thunder Clap per enemy).
+- **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
+  avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block
+  13% (40% as much from enemies other than their target; the rune's aura 90770 procs on them, `ThunderAvoided`);
+  Thunder holds 20% of maximum health (30% in the Thunderfield), shown as stacks of 90771. While it holds any,
+  Stormstep (90773): the Hero's dodge and parry against their target's swings 3% higher (the roll's
+  `OnBeforeRollMeleeOutcomeAgainst` hook). Revenge releases it all as Thunder Ward (90776, tripled by rune power,
+  10 sec, what is left added) with a Thunder Strike on its target (90774: 50% AP + 50% of the Thunder); Thunder
+  Clap releases it the same way, its strike on up to 5 enemies about the Hero (25% + 25%), and lays the
+  Thunderfield (93215, 16 sec). Shield Slam is not the rune's. Deafening Peal 90777, Commanding Thunder 90778.
 - **The Rune of the Wellspring** (rune 25; Healers; needs Chain Heal). Every Chain Heal jumps once more from its
   last target (90792, its bolt 90795) to the most injured ally within 12.5 yards it did not heal, for 40% of its first
   heal, and heals the Hero's Earth Shield wearer 20% more. Split Tributary (2 allies, 25% each), Deep Current (40% more
@@ -745,7 +747,8 @@ utility or a tradeoff) take one pick each, from three.
     Rejuvenation ticks); `GrowStack`, `GroveRejuvenation` (its stacks and health taken in the extended hit's BeforeHit),
     `GroveSeek`; Lifebloom's bloom has its own script (its druid the original caster). Iron Reckoning's bulwark (93466)
     has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as
-    it ends); the impact in `IronImpact`, the interactions in `IronAbility`.
+    it ends); the impact in `IronImpact`, the interactions in `IronAbility`; the rune's aura 93450 procs on the
+    Hero's blocks (`IronBlocked`: 0.4% of maximum health mended in the bulwark, no limit); Commanding Force 93473.
   - **School bonuses**: a rune strike ignores the Hero's damage modifiers (the share of a hit it repeats already
     carries them), so a strike from raw attack power or spell power is multiplied by `SchoolBonus` of its school at
     its source (tank_runes: `AttackPower` and `SpellPower` take the school); `RunePower` includes it already.
@@ -758,9 +761,9 @@ utility or a tradeoff) take one pick each, from three.
   - **Extended Options, the redesigns (Wellspring, Echoing Thunder, Stormbound Conduit, Shattered Sun, Dawnbound
     Crusader)**: markers 93175, 93200, 93225, 93250, 93275 (their 3-choice blocks retired); every pick cleared once by
     `titan_runes_zz_extended_reset5.sql`. The Wellspring: its mark 93190 on the Earth Shield bearer (`LayWell`,
-    `ReleaseWell`, `WellTouch`, `WellShield`). Echoing Thunder: the Thunderfield ground 93215 (or the small storm
-    about the Hero, 90772, when it follows them; `ChargeThunder`, `InThunderfield`, `ThunderEcho`,
-    `ThunderAbility`). The Stormbound Conduit: Conductive 93240 holds the bolt's hit (`ConduitHit`, `ChainArc`,
+    `ReleaseWell`, `WellTouch`, `WellShield`). Echoing Thunder (redesigned again: the avoidance tank, above):
+    `ChargeThunder`, `ThunderAvoided`, `StormstepChance`, `ReleaseThunder`, `ThunderStrike`, `ThunderClap`,
+    `ThunderAbility`, `ThunderTakenShare` (the Thunderfield ground 93215; 90772 unused). The Stormbound Conduit: Conductive 93240 holds the bolt's hit (`ConduitHit`, `ChainArc`,
     `ShieldArc`); its aura no longer procs. The Shattered Sun: shards kept in the Hero's state (`Embed`, `Fracture`,
     `Collapse`, `SunSpell`), Broken Core 93265, Solar Anchor's ground 93271. The Dawnbound Crusader: Dawn Vow 90891
     taught in Beacon of Light's place (`TeachDawn`), the vow 90892, Judgment's mark 93290 (`DawnAbility`,
@@ -783,8 +786,11 @@ utility or a tradeoff) take one pick each, from three.
     channel begun on another ally within a second. Wild Hunt: Arcane Shot's and Storm Hunt's charges
     (`HuntArcane`, `HuntStorm`) spent by the beast's next bite.
   - **Ursoc's Champion** (41; Tank; Bear Form, Barkskin, Maul): Barkskin in Bear Form raises Ursoc's Guard (91341,
-    30% of maximum health, 6 sec; Barkskin's cooldown 30 sec shorter, each Maul in Bear Form 3 sec more); Maul
-    releases it (91342, a 10-yard cone): 75% AP plus all it absorbed (that part at most 250% AP).
+    16% of maximum health, 16 sec; Barkskin's cooldown 30 sec shorter, each main-hand swing in Bear Form 3 sec more:
+    the rune's aura 91340 procs on the Hero's swings, Maul's through its script); Swipe (and Earthshock Roar) grow
+    it (`GrowGuard`); Maul releases the impact once a guard (91342, a 10-yard cone, 3 enemies): 75% AP plus all it
+    absorbed (that part at most 40% of maximum health), and the guard stays. Mangle's mark (91910, 6 sec) has its
+    target deal the Hero 5% less (`UrsocTakenShare`, the `titan_runes_taken` hooks).
   - **Duelist** (42; Melee; Sinister Strike): the rune teaches Sabre Slash (91370, Sinister Strike rank 1's copy;
     the server adds the known rank's bonus; Sinister Strike's buttons become it, and back when unbound), Pistol Shot
     (91382; it needs Opening Shot, 91381, every third Sabre Slash hit): 60% AP (91383) and a combo point; and
@@ -837,30 +843,35 @@ utility or a tradeoff) take one pick each, from three.
     Each wears Tank Foundation (91543: NPC attacks never critically strike) while bound; Red Communion and the
     Primal Worldwarden also teach Challenge (91542: a free 30-yard taunt off the global cooldown, 8 sec).
     - **Red Communion** (46; Tank; Blood Boil): Blood Boil links up to 5 enemies (Crimson Link 91480, 10 sec; the
-      selected enemy first, the oldest other link replaced). An original Blood Strike on a link heals 1.5% of maximum
-      health + 0.15% a further link (2.1% cap; 91485) and pulses 20% AP Shadow to the others (91481), once every 2
-      sec. Sanguine Recall (91482, taught; 18 sec): 30% AP to each link in range (91483), an absorb of 3% + 0.5% a
-      further link (5% cap; 91484, 5 sec). Shared Weakness 91486, Arterial Echo 91487 (its unpaid damage carried,
-      200% cap). Blood Boil (91544, taught; its buttons swapped): 20 Rage, 6 sec, casting the Hero's own rank of
-      Blood Boil paid for (the client checks a Blood rune itself, so the real one would say "Not enough runes").
+      selected enemy first, the oldest other link replaced). Blood Reclamation is a leech: 7.5% of all the damage the
+      Hero deals their links (`UnitScript::OnDamage`, after absorbs) heals them once a second through 91485 (rune
+      power triples it), at most 3% of maximum health a second before rune power (what the cap holds back waits,
+      one second's worth at most; `LeechDamage`, `LeechTick`). An original Blood Strike on a link deals Crimson Strike
+      (91488, 55% AP Shadow) and pulses 30% AP Shadow to the others (91481), once every 2 sec. Sanguine Recall
+      (91482, taught; 18 sec): 30% AP to each link in range (91483), an absorb of 3% + 0.5% a further link (5% cap;
+      91484, 5 sec). Shared Weakness 91486, Arterial Echo 91487 (its unpaid damage carried, 200% cap). Blood Boil
+      (91544, taught; its buttons swapped): 20 Rage, 6 sec, casting the Hero's own rank of Blood Boil paid for (the
+      client checks a Blood rune itself, so the real one would say "Not enough runes").
     - **Primal Worldwarden** (47; Tank; Earth, Flame or Frost Shock): Worldheart Totem (91500, taught; creature
       910127, follows 4 yards behind, teleported back past 30) gives Worldguard (91502: +200% threat, 8% less damage)
-      while a shield is on. Original Shocks command it: Earth an absorb (91503, the larger kept), Flame 25% AP to 5
-      enemies within 8 yards of it (91504), Frost a 35% slow (91505) and 6% less damage to the Hero (kept server-side,
-      the strongest). Stormstrike repeats the last command (10 sec) at 60%, once every 6 sec; Lava Lash lays a
-      magma line to the totem (91507 looks, 91506 ticks: 10% AP to 5 enemies within 1.5 yards, 4 sec). Place
-      Worldheart (91501, taught) anchors it at the target within 20 yards for 6 sec.
+      while a shield is on. Original Shocks command it: Frost a hold on up to 8 enemies within 10 yards of it for 12
+      sec (91505, a 35% slow; 6% less damage to the Hero plus 1% an enemy held, 6% more at most, kept server-side as
+      it was set), Earth an absorb (91503, the larger kept), Flame 40% AP to 5 enemies within 8 yards of it (91504).
+      Stormstrike repeats the last command (10 sec) at 60%, once every 6 sec; Lava Lash lays a magma line to the
+      totem (91507 looks, 91506 ticks: 20% AP to 5 enemies within 1.5 yards, 4 sec). Place Worldheart (91501,
+      taught) anchors it at the target within 20 yards for 6 sec.
     - **Black Covenant** (48; Tank; Summon Voidwalker, Searing Pain): Summon Voidwalker's buttons become Bind:
       Voidwalker's (91520, taught; 2 sec cast), which binds a Voidwalker as Covenant Armor (a pet out is
       dismissed; 91521: +50% armor (a flat amount the script keeps at half the armor before percentages, so it
-      never multiplies other bonuses), +15% health, 6% less damage, Shadowform's look tinted purple with Shadow
-      Dance's wisps, visual 16808 / kit 15747; 91522: +200% threat), health share kept; cast again, or a pet
-      summoned, unbinds. While bound Searing Pain's buttons are Covenant Lash (91523: 8% of base mana, 100% SP
-      Shadowflame 91524, its threat doubled; Lashing Rhythm: 1 sec off Soul Siphon a Lash) and, for a Hero who knows
-      Drain Life, Drain Life's Soul Siphon (91525: 3 sec channel while moving at 70%, 15 sec, 25% SP (Ravenous 40%)
-      and 1.5% health (Deep Extraction 2.5%) a tick). Dark Intercession (91529, taught; 91540 15% less damage, the
-      Lash's cleave). The Hero's Curses of Weakness and Tongues cut their victims' Physical and magic damage to them
-      by 6%. No Challenge: its Hero's taunt comes from Wildcard.
+      never multiplies other bonuses), +15% health, Shadowform's look tinted purple with Shadow Dance's wisps, visual
+      16808 / kit 15747; 91522: +200% threat and 2,500 armor at 60), health share kept; cast again, or a pet
+      summoned, unbinds. Armor past the 75% cap (against the attacker's level) takes 0.8% a 1,000 more off physical
+      damage, 10% at most (`OvercapShare`). While bound Searing Pain's buttons are Covenant Lash (91523: 8% of base
+      mana, 80% SP Shadowflame 91524, its threat doubled) and, for a Hero who knows Drain Life, Drain Life's Soul
+      Siphon (91525: 3 sec channel while moving at 70%, 15 sec, 45% SP and 1.25% health (Deep Extraction 2.25%) a
+      tick; its victim Hollowed, 93119, 15 sec: 16% less damage to the Hero). Dark Intercession (91529, taught; 91540
+      15% less damage, the Lash's cleave). The Hero's Curses of Weakness and Tongues cut their victims' Physical and
+      magic damage to them by 6%. No Challenge: its Hero's taunt comes from Wildcard.
     - Spellbook tabs: Sanguine Recall the Death Knight's, the Worldheart's two the Shaman's, the Covenant's the
       Warlock's, Challenge the Warrior's (`patch_runes.SPELL_CLASSES`).
   - `.armorinfo` (GM) lists where the selected Hero's armor comes from: item armor and its cloth and leather share,

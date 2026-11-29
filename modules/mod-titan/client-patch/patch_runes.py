@@ -50,12 +50,16 @@ The Rune of the Stormbound Conduit (the "Rune of the Stormbound Conduit" concept
 
 The Rune of Echoing Thunder (the "Rune of Echoing Thunder" concept doc), 90770 on:
 
-- 90770 the rune: a buff the Hero wears while their active specialization's rune is Echoing Thunder;
-- 90772 Thunder Charge: Thunder Clap's charge on the Hero (a small storm about them; the script sets its time);
-- 90774 Thunder Echo: Nature damage (its amount set by the script, never a critical strike of its own);
-- 90775 its burst about the Shield Slam target: Thunder Clap's look, cast by the target (no effect);
-- 90776 Sheltering Reverberation: an absorb (its amount and time set by the script);
-- 90777 Deafening Impact: movement speed 30% slower (the script sets its time);
+- 90770 the rune: a buff the Hero wears while their active specialization's rune is Echoing Thunder; its procs
+  (the Hero's dodges, parries and blocks) charge Thunder (runes.cpp);
+- 90771 Thunder: the Thunder held, a stack for each 1% of maximum health (30 at most);
+- 90772 Thunder Charge: the first design's storm about the Hero (unused since the redesign);
+- 90773 Stormstep: shown while Thunder holds any (the dodge and parry are the script's);
+- 90774 Thunder Strike: the releases' Nature damage (its amount set by the script, never a critical strike);
+- 90775 Thunder Clap's release about the Hero: Thunder Clap's look (no effect);
+- 90776 Thunder Ward: the released Thunder, an absorb (its amount and time set by the script);
+- 90777 Deafening Peal: attack speed 4% slower for 6 sec;
+- 90778 Commanding Thunder: Revenge's target deals the Hero 3% less (the script's), 6 sec;
 - 90780-90788 its nine modifiers' markers (Charge, Echo, Resonance: 3 each), hidden.
 
 The Rune of the Wellspring (the "Rune of the Wellspring" concept doc), 90790 on:
@@ -122,6 +126,7 @@ TARGET_UNIT_TARGET_ENEMY = 6
 DURATION_10S, DURATION_20S, DURATION_3S, DURATION_INFINITE = 1, 18, 27, 21
 RANGE_VISION = 6                                    # 100 yards: a bolt flies to whoever the script names
 PROC_DONE_MELEE_SPELL, PROC_DONE_MAGIC_SPELL_NEGATIVE = 0x10, 0x10000
+PROC_DONE_MELEE_AUTO_ATTACK, PROC_TAKEN_MELEE_ATTACKS = 0x4, 0x8 | 0x20     # swings; swings and melee abilities
 
 CHAOS_BOLT = 50796
 NPC_WHIRLWIND = 15578                               # weapon damage to enemies around the caster
@@ -475,10 +480,17 @@ SPELLS += [
 THUNDER = 'WAR_EchoingThunder'
 STORM_BLUE, PALE_BLUE = (0.45, 0.7, 1.0), (0.75, 0.88, 1.0)
 SPELLS += [
-    buff(90770, 'Rune of Echoing Thunder', THUNDER_ICON,
-         'Thunder Clap lays a Thunderfield. Standing in it, Shield Slam releases a Thunder Echo: 42% of its damage '
-         'to up to 5 enemies in a cone toward its target.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    {
+        **buff(90770, 'Rune of Echoing Thunder', THUNDER_ICON,
+               'Attacks you dodge, parry or block charge Thunder; Revenge and Thunder Clap release it as Thunder Ward '
+               'and a Thunder Strike.',
+               DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    },
+    buff(90771, 'Thunder', 'Spell_Nature_ThunderClap',
+         'Thunder held: 1% of your maximum health a stack. Revenge and Thunder Clap release it as Thunder Ward.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=30),
+    buff(90773, 'Stormstep', THUNDER_ICON,
+         'You dodge and parry your target\'s attacks more often.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         **buff(90772, 'Thunder Charge', 'Spell_Nature_ThunderClap',
                'Charged: your next Shield Slam releases a Thunder Echo.', DURATION_INFINITE,
@@ -486,8 +498,8 @@ SPELLS += [
         'visual': 'ThunderfieldMarch',
     },
     {
-        'id': 90774, 'copy': LIGHTNING_BOLT, 'name': 'Thunder Echo', 'icon': 'Spell_Nature_ThunderClap',
-        'description': 'A shockwave of thunder.', 'tooltip': '',
+        'id': 90774, 'copy': LIGHTNING_BOLT, 'name': 'Thunder Strike', 'icon': 'Spell_Nature_ThunderClap',
+        'description': 'The thunder released.', 'tooltip': '',
         'set': {**HARMFUL, 'Speed': 0.0, 'SchoolMask': NATURE, 'SpellVisual': VISUAL_THUNDER_HIT,
                 'AttributesEx2': SPELL_ATTR2_CANT_CRIT,
                 'AttributesEx3': SPELL_ATTR3_ALWAYS_HIT | SPELL_ATTR3_IGNORE_CASTER_MODIFIERS,
@@ -497,7 +509,7 @@ SPELLS += [
         'clear': [2, 3],
     },
     {
-        'id': 90775, 'copy': SELF_TEMPLATE, 'name': 'Thunder Echo', 'icon': 'Spell_Nature_ThunderClap',
+        'id': 90775, 'copy': SELF_TEMPLATE, 'name': 'Thunder Strike', 'icon': 'Spell_Nature_ThunderClap',
         'description': '', 'tooltip': '',
         'set': {**HIDDEN, 'Attributes': SPELL_ATTR0_ALLOW_CAST_WHILE_DEAD, 'SpellVisual': VISUAL_THUNDER_BURST,
                 'DurationIndex': 0},
@@ -506,23 +518,34 @@ SPELLS += [
         'clear': [2, 3],
     },
     {
-        'id': 90776, 'copy': POWER_WORD_SHIELD, 'name': 'Sheltering Reverberation',
-        'icon': 'Ability_Warrior_ShieldWall',
+        'id': 90776, 'copy': POWER_WORD_SHIELD, 'name': 'Thunder Ward',
+        'icon': THUNDER_ICON,
         'description': 'Absorbs damage.', 'tooltip': 'Absorbs damage.',
         'set': {**FREE, 'SpellFamilyName': 0, 'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0,
-                'RangeIndex': 1, 'DurationIndex': DURATION_3S, 'SchoolMask': 1},
+                'RangeIndex': 1, 'DurationIndex': DURATION_10S, 'SchoolMask': 1},
         'effects': {1: {'Effect': 6, 'Aura': AURA_SCHOOL_ABSORB, 'BasePoints': 0, 'DieSides': 1,
                         'RealPointsPerLevel': 0.0, 'MiscValue': ALL_SCHOOLS, 'TargetA': 1, 'TargetB': 0}},
         'clear': [2, 3],
     },
     {
-        'id': 90777, 'copy': CRIPPLING_POISON, 'name': 'Deafening Impact', 'icon': 'Spell_Nature_ThunderClap',
-        'description': 'Movement speed reduced by 30%.', 'tooltip': 'Movement speed reduced by $s1%.',
+        'id': 90777, 'copy': CRIPPLING_POISON, 'name': 'Deafening Peal', 'icon': 'Spell_Nature_ThunderClap',
+        'description': 'Attack speed reduced by 4%.', 'tooltip': 'Attack speed reduced by 4%.',
         'set': {**HARMFUL, 'DurationIndex': DURATION_6S_INDEX, 'SchoolMask': NATURE},
-        'effects': {1: {**aura(AURA_MOD_DECREASE_SPEED, -30, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
+        'effects': {1: {**aura(AURA_MOD_MELEE_HASTE, -4, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
+        'clear': [2, 3],
+    },
+    {
+        'id': 90778, 'copy': CRIPPLING_POISON, 'name': 'Commanding Thunder', 'icon': 'Spell_Nature_ThunderClap',
+        'description': 'Damage dealt to the warrior reduced by 3%.',
+        'tooltip': 'Damage dealt to the warrior reduced by 3%.',
+        'set': {**HARMFUL, 'DurationIndex': DURATION_6S_INDEX, 'SchoolMask': NATURE},
+        'effects': {1: {**aura(AURA_DUMMY, 1, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
         'clear': [2, 3],
     },
 ]
+# The rune's procs: melee attacks on the Hero; the script keeps the dodged, parried and blocked (spell_proc).
+SPELLS[[_s['id'] for _s in SPELLS].index(90770)]['set'].update({'ProcFlags': PROC_TAKEN_MELEE_ATTACKS,
+                                                                 'ProcChance': 101})
 # Echoing Thunder's markers: the Extended Options' block (93200, below); 90780-90788 retired.
 
 # The Rune of the Wellspring (90790 on) and of the Wandering Mist (90810 on; runes.cpp's sections of theirs).
@@ -1456,11 +1479,14 @@ SPELLS += [
     strike(91339, 'Eventide', 'Spell_Arcane_StarFire', ARCANE),
     look(91360, 'Astral Rupture', 'Ability_Druid_Eclipse', VISUAL_LUNAR_ECLIPSE),
     # Ursoc's Champion.
-    buff(91340, "Rune of Ursoc's Champion", URSOC_ICON,
-         'Barkskin in Bear Form adds Ursoc\'s Guard: an absorb of 30% of your maximum health for 6 sec, and comes '
-         'back 30 sec sooner. Maul in it releases a blow of 75% of your attack power and all it absorbed.',
-         DURATION_INFINITE,
-         {1: aura(AURA_DUMMY, 1, 0)}),
+    {**buff(91340, "Rune of Ursoc's Champion", URSOC_ICON,
+            'Barkskin in Bear Form raises Ursoc\'s Guard: an absorb of 16% of your maximum health for 16 sec; each '
+            'swing in Bear Form brings Barkskin back sooner. Maul in it releases the impact: 75% of your attack '
+            'power and all the guard absorbed, and the guard stays.',
+            DURATION_INFINITE,
+            {1: aura(AURA_DUMMY, 1, 0)}),
+     # Its procs: the Hero's swings (the script brings Barkskin back sooner in Bear Form).
+     'procs': PROC_DONE_MELEE_AUTO_ATTACK},
     absorb(91341, "Ursoc's Guard", URSOC_ICON, DURATION_6S),
     {**strike(91342, "Ursoc's Blow", 'Ability_Druid_Maul', PHYSICAL), 'visual': 'WakeAftershockLook'},
     look(91343, "Ursoc's Blow", URSOC_ICON, VISUAL_SHOCKWAVE),
@@ -1815,14 +1841,15 @@ SPELLS += [
             DURATION_4S, aura(AURA_DUMMY, 1, 0), SHADOW),
     harmful(91487, 'Arterial Echo', 'Spell_DeathKnight_BloodPlague', 'Shadow damage every second.', DURATION_4S,
             {**aura(AURA_PERIODIC_DAMAGE, 0, 0), 'Amplitude': 1000}, SHADOW),
+    strike(91488, 'Crimson Strike', 'Spell_Deathknight_BloodPresence', SHADOW, VISUAL_SHADOW_BOLT_HIT),
     # Blood Boil while bound: the client checks a Blood rune itself ("Not enough runes") whatever the server
     # waives, so the rune puts this in its place: Rage and a cooldown, the script casting the Hero's Blood Boil.
     tank_action(91544, 'Blood Boil', 'Spell_DeathKnight_BloodBoil',
                 'Boils the blood of all enemies within 10 yards (your Blood Boil), linking up to 5 of them to you. '
                 'Costs Rage instead of a Blood rune.', 6000, gcd=True),
     buff(91490, 'Rune of Red Communion', COMMUNION_ICON,
-         'Blood Boil links up to 5 enemies to you; Blood Strike on a linked enemy heals you and pulses to the rest. '
-         'Death Strike becomes Sanguine Recall.',
+         'Blood Boil links up to 5 enemies to you; 7.5% of all the damage you deal to them heals you. Blood Strike '
+         'on a linked enemy strikes it and pulses to the rest. Death Strike becomes Sanguine Recall.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     # Primal Worldwarden: the totem and its anchor, Worldguard, the three commands, Magma Lash, Striding Heart and
     # Stoneblood Lash.
@@ -1839,7 +1866,7 @@ SPELLS += [
     absorb(91503, 'Earthen Command', 'Spell_Nature_EarthShock', DURATION_4S),
     strike(91504, 'Flame Command', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_NOVA),
     harmful(91505, 'Frost Command', 'Spell_Frost_FrostShock', 'Movement slowed; damage to the warden reduced.',
-            DURATION_4S, aura(AURA_MOD_DECREASE_SPEED, -35, 0), FROST),
+            DURATION_12S, aura(AURA_MOD_DECREASE_SPEED, -35, 0), FROST),
     strike(91506, 'Magma Lash', 'Ability_Shaman_LavaLash', FIRE, VISUAL_SCORCH),
     {**buff(91508, 'Striding Heart', 'Spell_Nature_EarthBindTotem', 'Movement speed increased by 25%.', DURATION_3S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 25, 0)}),
@@ -1852,26 +1879,27 @@ SPELLS += [
     # Black Covenant: Bind Guardian, Covenant Armor and its pact, Covenant Lash, Soul Siphon, its ward and slow,
     # Dark Intercession.
     tank_action(91520, 'Bind: Voidwalker', 'Spell_Shadow_SummonVoidWalker',
-                'Binds a Voidwalker to you as Covenant Armor until you cast this again: 50% more armor, '
-                '15% more maximum health, 200% more threat, 6% less damage taken. Searing Pain becomes Covenant Lash '
-                'and Drain Life Soul Siphon.', 10000, cast=CAST_2S),
+                'Binds a Voidwalker to you as Covenant Armor until you cast this again: 50% more armor plus 2,500, '
+                '15% more maximum health, 200% more threat; armor past the cap lowers physical damage taken. Searing '
+                'Pain becomes Covenant Lash and Drain Life Soul Siphon.', 10000, cast=CAST_2S),
     {**buff(91521, 'Covenant Armor', COVENANT_ICON,
-            'Armor, maximum health and threat increased; damage taken reduced.', DURATION_INFINITE,
-            # 1: 50% of the Hero's armor, flat (the script's amount).
-            {1: aura(AURA_MOD_RESISTANCE, 0, 1), 2: aura(AURA_MOD_INCREASE_HEALTH_PERCENT, 15, 0),
-             3: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -6, ALL_SCHOOLS)}),
+            'Armor, maximum health and threat increased.', DURATION_INFINITE,
+            # 1: 50% of the Hero's armor, flat (the script's amount). The first design's 6% less damage taken went
+            # (armor past the cap, the script's, took its place).
+            {1: aura(AURA_MOD_RESISTANCE, 0, 1), 2: aura(AURA_MOD_INCREASE_HEALTH_PERCENT, 15, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_INFINITE}},
     buff(91522, 'Covenant Pact', COVENANT_ICON, '', DURATION_INFINITE,
          {1: aura(AURA_MOD_THREAT, 200, ALL_SCHOOLS), 2: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, 0, MAGIC_SCHOOLS),
-          3: aura(AURA_MOD_RESISTANCE, 0, 1)},          # Voidforged Plate's armor (the script's amount)
+          3: aura(AURA_MOD_RESISTANCE, 0, 1)},          # the pact's 2,500 armor at 60 (the script's amount)
          hidden=True),
     tank_action(91523, 'Covenant Lash', LASH_ICON,
-                'An instant lash: 100% of your spell power as Shadowflame damage, with 100% more threat.', 0,
+                'An instant lash: 80% of your spell power as Shadowflame damage, with 100% more threat.', 0,
                 gcd=True, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_10),
     strike(91524, 'Covenant Lash', LASH_ICON, SHADOWFLAME, VISUAL_SHADOW_BOLT_HIT),
     {'id': 91525, 'copy': DRAIN_LIFE, 'name': 'Soul Siphon', 'icon': SIPHON_ICON,
-     'description': 'Channels for 3 sec, moving at 70% speed: each second 25% of your spell power as Shadow damage '
-                    'and a heal of 1.5% of your maximum health.', 'tooltip': '',
+     'description': 'Channels for 3 sec, moving at 70% speed: each second 45% of your spell power as Shadow damage '
+                    'and a heal of 1.25% of your maximum health. Its victim is Hollowed for 15 sec, dealing you 16% '
+                    'less damage.', 'tooltip': '',
      'set': {**NO_FAMILY, 'DurationIndex': DURATION_3S, 'RangeIndex': RANGE_30, 'RecoveryTime': 15000,
              'ManaCost': 0, 'ManaCostPercentage': 6, 'ChannelInterruptFlags': 0,
              'AttributesEx5': SPELL_ATTR5_ALLOW_ACTION_DURING_CHANNEL, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
@@ -1910,7 +1938,7 @@ _magma.pop('visual')
 _magma['set']['SpellVisual'] = FX_FLAMESTRIKE_GROUND
 SPELLS.append(_magma)
 for _spell in SPELLS:
-    if _spell['id'] in (91481, 91483, 91504, 91506, 91524, 91526):
+    if _spell['id'] in (91481, 91483, 91488, 91504, 91506, 91524, 91526):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
     if _spell['id'] == 91544:       # 20 Rage (tenths)
         _spell['set'] = {**_spell['set'], 'PowerType': 1, 'ManaCost': 200}
@@ -2012,7 +2040,7 @@ EXTENDED_MODIFIERS = [
                              ('Frozen Wound', 'Cold Blood', "Predator's Chill", 'Marked Prey', 'Moonfrost'),
                              ('Swift Hunt', "Winter's Recovery", 'Lingering Frost', 'Mending Fang', 'Clawing Cold')]),
     (91895, URSOC_ICON, [('Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Stoneguard', 'Thunderbear'),
-                         ('Long Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Earthshock Roar'),
+                         ('Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Earthshock Roar'),
                          ('Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Lifebloom Hide', 'Shielding Roots')]),
     (93000, COMMUNION_ICON, [('Sovereign Bond', 'Bloodbound Court', 'Long Veins', 'Corrupt Communion',
                               'Thorned Communion'),
@@ -2032,7 +2060,7 @@ EXTENDED_MODIFIERS = [
                             'Healing Light'),
                            ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward',
                             "Paragon's Aegis")]),
-    (93100, COVENANT_ICON, [('Voidforged Plate', 'Nether Insulation', 'Hungry Covenant', 'Blood Pact', 'Earthen Pact'),
+    (93100, COVENANT_ICON, [('Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Blood Pact', 'Earthen Pact'),
                             ('Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Corrupted Drain',
                              'Frostbound Siphon'),
                             ('Guardian Manifest', "Legion's Rebuke", 'Frequent Petition', 'Judgment of the Void',
@@ -2050,9 +2078,9 @@ EXTENDED_MODIFIERS = [
                                 'Guided Current'),
                                ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Jade Current',
                                 'Shielded Spring')]),
-    (93200, THUNDER_ICON, [('Lingering Thunder', 'March of the Storm', 'Rolling Front', 'Stormheart',
+    (93200, THUNDER_ICON, [('Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Stormheart',
                             'Consecrated Storm'),
-                           ('Reverberating Impact', 'Focused Peal', 'Distant Rumble', 'Flame Echo', 'Frost Echo'),
+                           ('Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Flame Echo', 'Frost Echo'),
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
                             'Revenge of the Storm', 'Tidal Shield')]),
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
@@ -2196,7 +2224,8 @@ SPELLS += [
                DURATION_6S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
     heal(91889, 'Mending Fang', 'Spell_Nature_Rejuvenation', 'The hunt mends you.'),
     # Ursoc's Champion.
-    harmful(91910, "Ursoc's Mark", 'Ability_Druid_Mangle2', 'Ursoc\'s impact here strikes those near it too.',
+    harmful(91910, "Ursoc's Mark", 'Ability_Druid_Mangle2',
+            'Deals the druid 5% less damage; Ursoc\'s impact here strikes those near it too.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), PHYSICAL),
     dot(91911, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(91912, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL),
@@ -2207,8 +2236,7 @@ SPELLS += [
                DRUID_FAMILY, MAUL_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
     heal(91916, "Ursoc's Mend", URSOC_ICON, 'The impact mends you.'),
     absorb(91917, 'Shielding Roots', 'Spell_Nature_StoneClawTotem', DURATION_4S),
-    harmful(91918, "Ursoc's Challenge", 'Ability_Druid_ChallangingRoar', 'Damage done reduced by 15%.', DURATION_3S,
-            aura(AURA_MOD_DAMAGE_PERCENT_DONE, -15, ALL_SCHOOLS), PHYSICAL),
+    # 91918 (Ursoc's Challenge's -15% damage done) went: the mark's own cut is the script's.
     strike(91919, "Ursoc's Impact", URSOC_ICON, NATURE),
     # Red Communion.
     strike(93015, 'Rending Communion', 'Ability_Gouge', PHYSICAL),
@@ -2239,6 +2267,8 @@ SPELLS += [
     absorb(93116, 'Earthen Pact', 'Spell_Nature_SkinofEarth', DURATION_4S),
     strike(93117, 'Frostbound Siphon', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
     absorb(93118, 'Blood Intercession', 'Spell_Shadow_AntiShadow', DURATION_4S),
+    harmful(93119, 'Hollowed', SIPHON_ICON, 'Damage dealt to the warlock reduced.', DURATION_15S,
+            aura(AURA_DUMMY, 1, 0), SHADOW),
     # The Wandering Mist.
     heal(93140, 'Tidal Mist', 'Spell_Nature_HealingWaveGreater', 'The tide carries the mist.'),
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
@@ -2257,14 +2287,13 @@ SPELLS += [
     absorb(93195, 'Shielded Spring', 'Spell_Holy_PowerWordShield', DURATION_4S),
     # Echoing Thunder.
     ground(93215, 'Thunderfield', 'Spell_Nature_ThunderClap', 'Thunderfield', DURATION_10S),
-    strike(93216, 'Thunder Burst', 'Spell_Nature_EarthShock', NATURE, VISUAL_THUNDER_HIT),
-    strike(93217, 'Stormheart', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
+    # 93216 (Thunder Burst) and 93217 (Stormheart's strike) went with the echo.
     dot(93218, 'Flame Echo', 'Spell_Fire_FlameShock', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(93219, 'Flame Echo', 'Spell_Fire_FlameShock', FIRE),
     strike(93220, 'Frost Echo', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
     harmful(93221, 'Frost Echo', 'Spell_DeathKnight_IceTouch', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
-    absorb(93222, 'Tidal Shield', 'Spell_Nature_SkinofEarth', DURATION_4S),
+    # 93222 (Tidal Shield's absorb) went with the echo: Tidal Shield charges Thunder.
     # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it teaches, below).
     strike(93240, 'Fulmination', 'Spell_Nature_EarthShock', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
     strike(93242, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
@@ -2840,9 +2869,12 @@ SPELLS += [
     absorb(93444, 'Grove Shelter', 'Spell_Nature_ProtectionformNature', DURATION_6S),
     heal(93445, 'Overgrowth', 'Ability_Druid_Flourish', 'The grove overflows.'),
     # Iron Reckoning.
-    buff(93450, 'Rune of Iron Reckoning', IRON_ICON,
-         'Shield Block raises an Iron Bulwark before you; Shield Slam releases what it held as an Iron impact.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    {**buff(93450, 'Rune of Iron Reckoning', IRON_ICON,
+            'Shield Block raises an Iron Bulwark about you; each attack you block in it mends you, and Shield Slam '
+            'releases what it held as an Iron impact that mends you for each enemy it hits.',
+            DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+     # Its procs: melee attacks on the Hero (the script keeps the blocked).
+     'procs': PROC_TAKEN_MELEE_ATTACKS},
     absorb(93466, 'Iron Bulwark', IRON_ICON, DURATION_4S),
     strike(93467, 'Iron Reckoning', IRON_ICON, PHYSICAL),
     dot(93468, 'Rending Impact', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
@@ -2850,7 +2882,9 @@ SPELLS += [
     {**buff(93470, 'Shielded Advance', 'Ability_Warrior_ShieldWall', 'Movement speed increased by 20%.',
             DURATION_4S, {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
     absorb(93471, 'Shielded Advance', 'Ability_Warrior_ShieldWall', DURATION_4S),
-    heal(93472, 'Wall of Iron', 'Ability_Warrior_ShieldWall', 'The bulwark mends you.'),
+    heal(93472, 'Iron Mending', 'Ability_Warrior_ShieldWall', 'The bulwark mends you.'),
+    harmful(93473, 'Commanding Force', 'Ability_Warrior_ShieldWall', 'Damage dealt to the warrior reduced by 4%.',
+            DURATION_6S, aura(AURA_DUMMY, 1, 0), PHYSICAL),
 ]
 for _spell in SPELLS:
     if 93441 <= _spell['id'] <= 93443:              # as Rejuvenation: every 3 sec
@@ -2869,6 +2903,9 @@ for _spell in SPELLS:
     if _spell['id'] in (93015, 93065, 93117, 93165, 93166, 93216, 93217, 93219, 93220, 93266, 93267, 93268, 93291,
                         93292):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+for _spell in SPELLS:                               # the runes' procs (spell_proc has their rules)
+    if 'procs' in _spell:
+        _spell['set'] = {**_spell['set'], 'ProcFlags': _spell.pop('procs'), 'ProcChance': 101}
 for _spell in SPELLS:
     if _spell['id'] in (91885, 91886, 91912, 91914, 91919):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
@@ -2901,7 +2938,7 @@ BORROWED_VISUALS = {
            93293),
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90844, 90865, 90926, 91178),  # Flash Heal: heals
-    3239: (90733, 91308, 91322, 91347, 91760, 91764, 91910, 91918, 93290),  # Hunter's Mark: marks
+    3239: (90733, 91308, 91322, 91347, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
     3444: (91919,),  # Earth Shock: Nature hits
     3445: (91246, 91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
     4599: (90705, 91182),  # Death Wish: damage done

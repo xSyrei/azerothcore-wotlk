@@ -13223,7 +13223,8 @@ public:
 };
 
 // The damage enemies deal a Hero with these runes: Ursoc's Champion's mark, Echoing Thunder's Commanding Thunder
-// and Deafening Impact, Iron Reckoning's Commanding Force. Echoing Thunder's Stormstep: the Hero's dodge and parry against their target.
+// and Deafening Impact, Iron Reckoning's Commanding Force. Echoing Thunder's Stormstep: the Hero's dodge and parry
+// against their target.
 class titan_runes_taken : public UnitScript
 {
 public:
