@@ -40,6 +40,8 @@ namespace LegendaryRunes
     // .runedebug: the newest runes' steps (Icicles, the Ember, the phoenix) told to the Hero in chat, or no more.
     // true: now on.
     bool ToggleDebug(Player* player);
+    // Whether .runedebug is on for the Hero.
+    bool IsDebugging(Player* player);
     // Fel Rift (Fel Commandment): the enemy Fel Rush carries the Hero to, for 3 sec after a volley; else nullptr.
     Unit* FelRiftTarget(Player* player);
     // A rune's taught ability in place of one the Hero knows (bases: first ranks, any one of them): taught while on

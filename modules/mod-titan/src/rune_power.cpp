@@ -16,6 +16,8 @@
  */
 
 #include "rune_power.h"
+#include "runes.h"
+#include "Chat.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
@@ -118,10 +120,24 @@ public:
             Raise(damage, PLAYER_DAMAGE_POWER * TankPower(target, attacker));
     }
 
-    void ModifyHealReceived(Unit* /*target*/, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
+    void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
-        if (heal && spellInfo && HEALING.count(spellInfo->Id) && PlayersOwn(healer))
+        bool rune = heal && spellInfo && HEALING.count(spellInfo->Id) && PlayersOwn(healer);
+        if (rune)
             Raise(heal, RUNE_HEALING_POWER);
+        TraceHeal(target, healer, heal, spellInfo, rune);
+    }
+
+    // .runedebug: every heal of the Hero's (or what is theirs) worth a tenth of its target's health or more, told to
+    // the Hero: its spell, its amount, and whether the runes' power raised it (3 times).
+    static void TraceHeal(Unit* target, Unit* healer, uint32 heal, SpellInfo const* spellInfo, bool raised)
+    {
+        Player* player = healer ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (!player || !target || !spellInfo || !LegendaryRunes::IsDebugging(player)
+            || heal * 10 < target->GetMaxHealth())
+            return;
+        ChatHandler(player->GetSession()).PSendSysMessage("|cff66ff66[heal]|r {} ({}) on {}: {}{}",
+            spellInfo->SpellName[0], spellInfo->Id, target->GetName(), heal, raised ? " (rune power x3)" : "");
     }
 
     // A shield of the runes', as it is made (or made again: the core recalculates its amount before this).

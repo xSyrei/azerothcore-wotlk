@@ -16629,6 +16629,11 @@ namespace LegendaryRunes
         Apply(player);
     }
 
+    bool IsDebugging(Player* player)
+    {
+        return StateOf(player).Debug;
+    }
+
     bool ToggleDebug(Player* player)
     {
         bool& debug = StateOf(player).Debug;
