@@ -25,8 +25,8 @@ AURA_PERIODIC_DAMAGE, AURA_PERIODIC_HEAL, AURA_SCHOOL_ABSORB = 3, 8, 69
 
 # The Hero's own abilities in a rune's dress, not the rune's output: Unbound Mind's Arcane Missiles (91207, the
 # channel's own missiles flown on their own) deal what the Hero's Arcane Missiles would; Searing Whispers' half tick
-# (93925) is the Hero's own Mind Sear on its target.
-HEROS_OWN = {91207, 93925}
+# (93925) is the Hero's own Mind Sear on its target; Void Lash's blow (94508) is the Hero's own Mind Flay, at once.
+HEROS_OWN = {91207, 93925, 94508}
 
 
 def kinds():

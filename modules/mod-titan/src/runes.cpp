@@ -158,6 +158,8 @@ namespace
     constexpr uint8 RUNE_SOUL_RELIQUARY = 64;
     constexpr uint8 RUNE_THOUSAND_WHISPERS = 65;
     constexpr uint8 RUNE_SERAPHIC_FORM = 66;
+    constexpr uint8 RUNE_SPIRIT_TRIAD = 82;         // the second batch's (67-83), each its own doc
+    constexpr uint8 RUNE_VOID_KNIGHT = 83;
 
     enum Spells : uint32
     {
@@ -767,6 +769,38 @@ namespace
         SPELL_BLACKOUT_STRIKE           = 93860,    // the next 2 Blackout Kicks 100% more
         SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 50% more
         SPELL_COILING_DRAGON_TICK       = 93862,
+        // The second batch's new runes (94000 on, 30 ids a rune: 94000 + (rune - 67) x 30). The Spirit Triad.
+        SPELL_RUNE_SPIRIT_TRIAD         = 94450,
+        SPELL_TRIAD_MODIFIER_FIRST      = 94451,
+        SPELL_FIRE_SPIRIT               = 94466,    // the spirits at the Monk's side
+        SPELL_STORM_SPIRIT              = 94467,
+        SPELL_EARTH_SPIRIT              = 94468,
+        SPELL_FIRE_SPIRIT_ECHO          = 94469,
+        SPELL_STORM_SPIRIT_ECHO         = 94470,
+        SPELL_EARTH_SPIRIT_ECHO         = 94471,
+        SPELL_TRIAD                     = 94472,
+        SPELL_TRIAD_LOOK                = 94473,
+        SPELL_BURNING_SPIRIT            = 94474,    // its tick 94475
+        SPELL_BURNING_SPIRIT_TICK       = 94475,
+        SPELL_TRIAD_HARMONY             = 94476,
+        // The Void Knight.
+        SPELL_RUNE_VOID_KNIGHT          = 94480,    // its proc: the Hero's swings that land
+        SPELL_KNIGHT_MODIFIER_FIRST     = 94481,
+        SPELL_VOID_EDGE                 = 94496,    // the next shadow spell instant, through the weapon
+        SPELL_VOID_EDGE_STRIKE          = 94497,
+        SPELL_VOID_CHARGE               = 94498,    // the next swings charged
+        SPELL_VOID_CHARGED_SWING        = 94499,
+        SPELL_WEAVE                     = 94500,
+        SPELL_VOID_REND                 = 94501,
+        SPELL_VOID_REND_TEAR            = 94502,
+        SPELL_LINGERING_VOID            = 94503,    // its tick 94504
+        SPELL_LINGERING_VOID_TICK       = 94504,
+        SPELL_VOID_SHROUD               = 94505,
+        SPELL_TORMENTED_WOUND           = 94506,
+        SPELL_VOID_LASH                 = 94507,    // taught in Mind Flay's place
+        SPELL_VOID_LASH_HIT             = 94508,
+        SPELL_VOID_REND_LOOK            = 94509,
+        SPELL_SPINNING_CRANE_STRIKE     = 90326,
         // Their classes' own abilities (first ranks).
         SPELL_OVERPOWER                 = 7384,
         SPELL_SLAM                      = 1464,
@@ -1861,6 +1895,65 @@ namespace
     constexpr float ANCIENT_BELOW_PCT = 35.0f;
     constexpr int32 COILING_MS = 6000, STORM_DRAGON_SOONER_MS = 10000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
     constexpr uint32 TWIN_DRAGON_MS = 1000, SERPENT_SPIN_MS = 1500;
+
+    // The Spirit Triad's modifiers: slot (0 Call, 1 Echo, 2 Triad) x 5 + choice.
+    enum TriadModifier : uint8
+    {
+        MOD_TRIAD_LASTING, MOD_TRIAD_RISING_EARTH, MOD_TRIAD_KINDLED_PALM, MOD_TRIAD_EMBODIED, MOD_TRIAD_CRANES_CALL,
+        MOD_TRIAD_FIERCE, MOD_TRIAD_BURNING, MOD_TRIAD_SPIRIT_FISTS, MOD_TRIAD_RAGING_STORM, MOD_TRIAD_RESONANCE,
+        MOD_TRIAD_GREATER, MOD_TRIAD_HARMONY, MOD_TRIAD_FLOW, MOD_TRIAD_CRANE, MOD_TRIAD_ECHO,
+    };
+
+    // The Spirit Triad's tuning: Fists of Fury calls the Fire spirit, Spinning Crane Kick the Storm spirit, Whirling
+    // Dragon Punch the Earth spirit, 15 sec each (a call renews). Each spirit at the Monk's side echoes every hit of
+    // those three for 11% of it as dealt (rune power doubles it). A call bringing the third (it was away, the other
+    // two there) is the Triad: 30% of attack power as Nature on every enemy within 8 yards of the Monk, a melee strike.
+    constexpr int32 SPIRIT_MS = 15000, LASTING_SPIRIT_MS = 20000;
+    constexpr int32 SPIRIT_ECHO_PCT = 11;
+    constexpr float TRIAD_AP = 0.30f, TRIAD_RANGE = 8.0f;
+    // Its options: Lasting Spirits (20 sec), Rising Earth (Rising Sun Kick calls Earth), Kindled Palm (Tiger Palm
+    // Fire), Spirits Embodied (Storm, Earth, and Fire calls all three: a Triad), Crane's Call (a 5-point Spinning Crane
+    // Kick calls an away spirit, Fire first); Fierce Spirits (echoes 30% more), Burning Spirit (Fire's echoes burn 50%
+    // of them over 6 sec), Spirit Fists (Tiger Palm, Blackout Kick and Rising Sun Kick echoed at half), Raging Storm
+    // (Storm's echoes double), Earthen Resonance (the AoE strikes 4% more a spirit); Greater Triad (60% more), Triad
+    // Harmony (echoes 50% more for 8 sec), Triad Flow (10 sec off Fists of Fury), Crane Triad (5 combo points), Triad
+    // Echo (again for half 3 sec later).
+    constexpr float FIERCE_SPIRITS = 1.3f, BURNING_SPIRIT_SHARE = 0.5f, SPIRIT_FISTS_SHARE = 0.5f, RAGING_STORM = 2.0f;
+    constexpr float RESONANCE_PER_SPIRIT = 0.04f, GREATER_TRIAD = 1.6f, TRIAD_HARMONY = 1.5f, TRIAD_ECHO_SHARE = 0.5f;
+    constexpr int32 BURNING_SPIRIT_MS = 6000, TRIAD_HARMONY_MS = 8000, TRIAD_FLOW_SOONER_MS = 10000;
+    constexpr int8 CRANE_TRIAD_POINTS = 5;
+    constexpr uint32 TRIAD_ECHO_MS = 3000;
+
+    // The Void Knight's modifiers: slot (0 Edge, 1 Rend, 2 Pain) x 5 + choice.
+    enum KnightModifier : uint8
+    {
+        MOD_KNIGHT_KEEN, MOD_KNIGHT_TWIN, MOD_KNIGHT_DEEP, MOD_KNIGHT_VAMPIRIC, MOD_KNIGHT_DEVOURING,
+        MOD_KNIGHT_GREATER, MOD_KNIGHT_LINGERING, MOD_KNIGHT_CLEAVE, MOD_KNIGHT_DEATHS_REND, MOD_KNIGHT_COLLAPSING,
+        MOD_KNIGHT_UNENDING, MOD_KNIGHT_PLAGUE, MOD_KNIGHT_UNBROKEN, MOD_KNIGHT_SHROUD, MOD_KNIGHT_TORMENTED,
+    };
+
+    // The Void Knight's tuning: a swing that lands puts a Void Edge on the blade (one); the next shadow spell takes it,
+    // instant and through the weapon (50% of a swing as Shadow), weaving a Weave (5 at most, 20 sec). Every shadow
+    // spell charges the next 2 swings (30% of Shadow spell power each). Mind Blast at 5 Weaves is Void Rend: 66% of
+    // spell power a Weave as Shadow, a melee strike, its tear 15% of it on every other enemy within 8 yards, the
+    // Hero's Shadow Word: Pain spread to them. Mind Flay is Void Lash: its three ticks in one blow.
+    constexpr uint8 EDGES = 1, TWIN_EDGES = 2, WEAVES = 5, VOID_CHARGES = 2, DEATHS_REND_WEAVES = 3;
+    constexpr float EDGE_SWING = 0.5f, KEEN_EDGE_SWING = 1.0f, VOID_CHARGE_POWER = 0.3f, REND_POWER = 0.66f;
+    constexpr float REND_TEAR = 0.15f, VOID_CLEAVE_TEAR = 0.45f, REND_RANGE = 8.0f;
+    constexpr int32 VOID_EDGE_MS = 10000, VOID_CHARGE_MS = 15000, WEAVE_MS = 20000;
+    constexpr uint8 LASH_TICKS = 3;
+    // Its options: Keen Edge (a whole swing), Twin Edge (2 Edges, a critical swing both), Deep Charge (charged swings
+    // 50% more), Vampiric Edge (every third Vampiric Touch tick an Edge), Devouring Edge (every second Devouring Plague
+    // tick on the target a Weave); Greater Rend (30% more), Lingering Void (40% again over 6 sec), Void Cleave (the
+    // tear 45%), Death's Rend (Shadow Word: Death with an Edge weaves 3), Collapsing Void (60% more below 35%);
+    // Unending Pain (the Rend renews Pain everywhere it reaches, Pain 20% more), Plague Spread (Devouring Plague
+    // spread too), Unbroken Weave (1 Weave left), Void Shroud (15% of the Rend as an absorb), Tormented Wound (Pain
+    // 60% more on the Rend's target for 8 sec).
+    constexpr float DEEP_CHARGE = 1.5f, GREATER_REND = 1.3f, LINGERING_VOID_SHARE = 0.4f, COLLAPSING_VOID = 1.6f;
+    constexpr float COLLAPSING_BELOW_PCT = 35.0f, UNENDING_PAIN = 1.2f, VOID_SHROUD_SHARE = 0.15f;
+    constexpr float TORMENTED_WOUND = 1.6f, REND_DEALT = 2.0f;      // REND_DEALT: rune power's damage (rune_power.cpp)
+    constexpr uint8 VAMPIRIC_EDGE_EVERY = 3, DEVOURING_EDGE_EVERY = 2, UNBROKEN_WEAVES = 1;
+    constexpr int32 LINGERING_VOID_MS = 6000, TORMENTED_WOUND_MS = 8000, VOID_SHROUD_MS = 10000;
 
     // The Sworn Aegis's modifiers: slot (0 Burden, 1 Aegis, 2 Vow) x 5 + choice.
     enum SwornModifier : uint8
@@ -2979,6 +3072,14 @@ namespace
             { RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_GUARDIAN_SPIRIT, SPELL_TREE_OF_LIFE } }, SPELL_RUNE_SERAPHIC_FORM,
               SPELL_SERAPH_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: the Windwalker's AoE strikes call the spirits of Fire, Storm and Earth; the third, the Triad.
+            { RUNE_SPIRIT_TRIAD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_FISTS_OF_FURY }, { SPELL_SPINNING_CRANE_KICK }, { SPELL_WHIRLING_DRAGON_PUNCH } },
+              SPELL_RUNE_SPIRIT_TRIAD, SPELL_TRIAD_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: swings ready the Priest's shadow spells, the spells charge the swings; Mind Blast rends.
+            { RUNE_VOID_KNIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_MIND_BLAST }, { SPELL_SHADOW_WORD_PAIN } }, SPELL_RUNE_VOID_KNIGHT, SPELL_KNIGHT_MODIFIER_FIRST,
+              MAX_CHOICES },
         };
         return runes;
     }
@@ -3195,6 +3296,24 @@ namespace
                 case MOD_PLAGUE_WHISPERS: case MOD_DEVOURING_MADNESS: return { { SPELL_DEVOURING_PLAGUE } };
                 case MOD_SEARING_WHISPERS: case MOD_SEARING_MADNESS: return { { SPELL_MIND_SEAR } };
                 case MOD_DEATHLY_TIDE: return { { SPELL_SHADOW_WORD_DEATH } };
+                default: return {};
+            }
+        if (rune == RUNE_SPIRIT_TRIAD)
+            switch (modifier)
+            {
+                case MOD_TRIAD_RISING_EARTH: return { { SPELL_RISING_SUN_KICK } };
+                case MOD_TRIAD_KINDLED_PALM: return { { SPELL_TIGER_PALM } };
+                case MOD_TRIAD_EMBODIED: return { { SPELL_STORM_EARTH_AND_FIRE } };
+                case MOD_TRIAD_SPIRIT_FISTS:
+                    return { { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK, SPELL_RISING_SUN_KICK } };
+                default: return {};
+            }
+        if (rune == RUNE_VOID_KNIGHT)
+            switch (modifier)
+            {
+                case MOD_KNIGHT_VAMPIRIC: return { { SPELL_VAMPIRIC_TOUCH } };
+                case MOD_KNIGHT_DEVOURING: case MOD_KNIGHT_PLAGUE: return { { SPELL_DEVOURING_PLAGUE } };
+                case MOD_KNIGHT_DEATHS_REND: return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
             }
         if (rune == RUNE_SERAPHIC_FORM)
@@ -3702,6 +3821,8 @@ namespace
         bool VerdictSealing = false;
         // The Rising Dragon: the last Windwalker strike (a first rank); Serpent's Wake's spin (game ms).
         uint32 DragonLast = 0, SerpentUntil = 0;
+        // The Void Knight: its Vampiric Touch's and Devouring Plague's ticks (Vampiric Edge's, Devouring Edge's count).
+        uint8 KnightTouchTicks = 0, KnightPlagueTicks = 0;
 
         // The Sworn Aegis: the Burden held (health), the Sworn ally, the Oath's check, Consecrated Burden's tick.
         float Burden = 0.0f;
@@ -4217,6 +4338,7 @@ namespace
     void Ward(Player* player, Unit* unit, uint32 spellId, float amount);
     void ExtendAura(Aura* aura, int32 ms, int32 most, int32 given = 0);
     float SchoolBonus(Player* player, SpellSchoolMask school);
+    void KnightTick(Player* player, Unit* target, uint32 firstRank, uint32& damage);
 
     // A heal over time's tick made from healing the Hero's healing done bonuses are already in (a share of a heal
     // they did, or RuneHealing): the core gives each of their ticks those bonuses again as it lands (the Healer's
@@ -5396,6 +5518,8 @@ namespace
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
+            case SPELL_BURNING_SPIRIT: return SPELL_BURNING_SPIRIT_TICK;
+            case SPELL_LINGERING_VOID: return SPELL_LINGERING_VOID_TICK;
             default: return 0;
         }
     }
@@ -10126,6 +10250,8 @@ namespace
         if (first == SPELL_CONSECRATION && player->HasAura(SPELL_RUNE_SWORN_AEGIS)
             && HasSwornMarker(player, MOD_CONSECRATED_BURDEN))
             ConsecratedBurden(player);
+        if (player->HasAura(SPELL_RUNE_VOID_KNIGHT))
+            KnightTick(player, target, first, damage);
     }
 
     // A direct hit (spell, or a swing: spellInfo null) of a player's: Undertow's 10% more Shadow, Ashen Brand's 40%
@@ -13146,6 +13272,12 @@ namespace
             ClearVow(player);
     }
 
+    // The Void Knight teaches Void Lash in Mind Flay's place while it is bound.
+    void TeachKnight(Player* player, bool bound)
+    {
+        LegendaryRunes::ReplaceAbility(player, SPELL_VOID_LASH, { SPELL_MIND_FLAY }, bound);
+    }
+
     void TeachDuelist(Player* player, bool bound)
     {
         LegendaryRunes::ReplaceAbility(player, SPELL_SABRE_SLASH, { SPELL_SINISTER_STRIKE }, bound);
@@ -15650,6 +15782,307 @@ namespace
         return 1.0f;
     }
 
+    // ---- The Spirit Triad --------------------------------------------------------------------------------------
+
+    bool HasTriadMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_TRIAD_MODIFIER_FIRST, modifier);
+    }
+
+    // A spirit at the Monk's side: its own, or (Earth, Fire) Storm, Earth, and Fire's spirits out.
+    bool SpiritOut(Player* player, uint32 spirit)
+    {
+        return player->HasAura(spirit)
+            || (spirit != SPELL_STORM_SPIRIT && player->HasAura(SPELL_STORM_EARTH_AND_FIRE));
+    }
+
+    uint8 SpiritsOut(Player* player)
+    {
+        uint8 out = 0;
+        for (uint32 spirit : { SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT })
+            out += SpiritOut(player, spirit) ? 1 : 0;
+        return out;
+    }
+
+    // The three together: a burst on every enemy within 8 yards of the Monk (share: Triad Echo's half).
+    void TriadStrike(Player* player, float share)
+    {
+        float amount = AttackPower(player) * TRIAD_AP * share * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
+        if (HasTriadMarker(player, MOD_TRIAD_GREATER))
+            amount *= GREATER_TRIAD;
+        for (Unit* enemy : EnemiesAround(player, player, TRIAD_RANGE))
+            Strike(player, enemy, SPELL_TRIAD, amount);
+    }
+
+    // The Triad: its burst, its look, its options.
+    void TriadBurst(Player* player)
+    {
+        player->CastSpell(player, SPELL_TRIAD_LOOK, true);
+        TriadStrike(player, 1.0f);
+        if (HasTriadMarker(player, MOD_TRIAD_HARMONY))
+            Lasting(player, player, SPELL_TRIAD_HARMONY, TRIAD_HARMONY_MS);
+        if (HasTriadMarker(player, MOD_TRIAD_FLOW))
+            Sooner(player, SPELL_FISTS_OF_FURY, TRIAD_FLOW_SOONER_MS);
+        if (HasTriadMarker(player, MOD_TRIAD_CRANE))
+            if (Unit* victim = player->GetVictim() ? player->GetVictim() : player->GetSelectedUnit())
+                player->AddComboPoints(victim, CRANE_TRIAD_POINTS);
+        if (HasTriadMarker(player, MOD_TRIAD_ECHO))
+        {
+            ObjectGuid guid = player->GetGUID();
+            player->m_Events.AddEventAtOffset([player, guid]()
+            {
+                if (player->IsInWorld() && player->GetGUID() == guid && player->IsAlive())
+                    TriadStrike(player, TRIAD_ECHO_SHARE);
+            }, Milliseconds(TRIAD_ECHO_MS));
+        }
+        Trace(player, "Triad");
+    }
+
+    // Spirits called to the Monk's side (renewed if there). One that was away bringing the third: the Triad.
+    void TriadCall(Player* player, std::initializer_list<uint32> spirits)
+    {
+        int32 ms = HasTriadMarker(player, MOD_TRIAD_LASTING) ? LASTING_SPIRIT_MS : SPIRIT_MS;
+        bool arrived = false;
+        for (uint32 spirit : spirits)
+        {
+            arrived |= !SpiritOut(player, spirit);
+            Lasting(player, player, spirit, ms);
+        }
+        Trace(player, Acore::StringFormat("Spirits at your side: {}", SpiritsOut(player)));
+        if (arrived && SpiritsOut(player) == 3)
+            TriadBurst(player);
+    }
+
+    // A hit of the Monk's AoE strikes (Spirit Fists: their single-target strikes too, half) echoed by each spirit at
+    // their side, on the same enemy: a share of the hit as dealt.
+    void TriadEcho(Player* player, Unit* target, float damage, bool aoe)
+    {
+        float share = float(SPIRIT_ECHO_PCT) / 100.0f * (aoe ? 1.0f : SPIRIT_FISTS_SHARE);
+        if (HasTriadMarker(player, MOD_TRIAD_FIERCE))
+            share *= FIERCE_SPIRITS;
+        if (player->HasAura(SPELL_TRIAD_HARMONY))
+            share *= TRIAD_HARMONY;
+        struct Echo
+        {
+            uint32 Spirit, Strike;
+        };
+        for (Echo const& echo : { Echo{ SPELL_FIRE_SPIRIT, SPELL_FIRE_SPIRIT_ECHO },
+                                  Echo{ SPELL_STORM_SPIRIT, SPELL_STORM_SPIRIT_ECHO },
+                                  Echo{ SPELL_EARTH_SPIRIT, SPELL_EARTH_SPIRIT_ECHO } })
+        {
+            if (!SpiritOut(player, echo.Spirit) || !Valid(player, target))
+                continue;
+            float amount = damage * share;
+            if (echo.Spirit == SPELL_STORM_SPIRIT && HasTriadMarker(player, MOD_TRIAD_RAGING_STORM))
+                amount *= RAGING_STORM;
+            Strike(player, target, echo.Strike, amount);
+            if (echo.Spirit == SPELL_FIRE_SPIRIT && HasTriadMarker(player, MOD_TRIAD_BURNING) && target->IsAlive())
+                AddDot(player, target, SPELL_BURNING_SPIRIT, amount * BURNING_SPIRIT_SHARE, BURNING_SPIRIT_MS);
+        }
+    }
+
+    bool IsTriadStrike(uint32 spellId)
+    {
+        return spellId == SPELL_FISTS_OF_FURY_STRIKE || spellId == SPELL_SPINNING_CRANE_STRIKE
+            || spellId == SPELL_WHIRLING_DRAGON_STRIKE;
+    }
+
+    // A cast of the Monk's (AfterCast, an original one): the spirits it calls.
+    void TriadCast(Player* player, uint32 first)
+    {
+        switch (first)
+        {
+            case SPELL_FISTS_OF_FURY:
+                TriadCall(player, { SPELL_FIRE_SPIRIT });
+                break;
+            case SPELL_WHIRLING_DRAGON_PUNCH:
+                TriadCall(player, { SPELL_EARTH_SPIRIT });
+                break;
+            case SPELL_SPINNING_CRANE_KICK:
+            {
+                AuraEffect const* points = player->GetAuraEffect(SPELL_SPINNING_CRANE_KICK, EFFECT_0);
+                bool full = points && points->GetAmount() >= 5;
+                uint32 away = !SpiritOut(player, SPELL_FIRE_SPIRIT) ? uint32(SPELL_FIRE_SPIRIT)
+                    : !SpiritOut(player, SPELL_EARTH_SPIRIT) ? uint32(SPELL_EARTH_SPIRIT) : 0;
+                if (full && away && HasTriadMarker(player, MOD_TRIAD_CRANES_CALL))
+                    TriadCall(player, { SPELL_STORM_SPIRIT, away });
+                else
+                    TriadCall(player, { SPELL_STORM_SPIRIT });
+                break;
+            }
+            case SPELL_RISING_SUN_KICK:
+                if (HasTriadMarker(player, MOD_TRIAD_RISING_EARTH))
+                    TriadCall(player, { SPELL_EARTH_SPIRIT });
+                break;
+            case SPELL_TIGER_PALM:
+                if (HasTriadMarker(player, MOD_TRIAD_KINDLED_PALM))
+                    TriadCall(player, { SPELL_FIRE_SPIRIT });
+                break;
+            case SPELL_STORM_EARTH_AND_FIRE:
+                // Spirits Embodied: all three called at once, and the Triad.
+                if (HasTriadMarker(player, MOD_TRIAD_EMBODIED))
+                {
+                    int32 ms = HasTriadMarker(player, MOD_TRIAD_LASTING) ? LASTING_SPIRIT_MS : SPIRIT_MS;
+                    for (uint32 spirit : { SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT })
+                        Lasting(player, player, spirit, ms);
+                    TriadBurst(player);
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    // ---- The Void Knight ---------------------------------------------------------------------------------------
+
+    bool HasKnightMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_KNIGHT_MODIFIER_FIRST, modifier);
+    }
+
+    // The shadow spells the weave takes (first ranks).
+    bool IsKnightSpell(uint32 first)
+    {
+        return first == SPELL_MIND_BLAST || first == SPELL_SHADOW_WORD_PAIN || first == SPELL_DEVOURING_PLAGUE
+            || first == SPELL_VAMPIRIC_TOUCH || first == SPELL_SHADOW_WORD_DEATH || first == SPELL_VOID_LASH;
+    }
+
+    // The Void Edges on the blade (Twin Edge: 2 at most). Its casting time modifier stays whole whatever the stacks.
+    void SetEdges(Player* player, uint8 edges)
+    {
+        if (Aura* aura = SetStacks(player, player, SPELL_VOID_EDGE, edges, edges ? VOID_EDGE_MS : 0))
+            if (AuraEffect* effect = aura->GetEffect(EFFECT_0))
+                effect->ChangeAmount(-100);
+    }
+
+    void AddWeaves(Player* player, uint8 count)
+    {
+        uint8 weaves = std::min<uint8>(WEAVES, StacksOf(player, player, SPELL_WEAVE) + count);
+        SetStacks(player, player, SPELL_WEAVE, weaves, WEAVE_MS);
+        Trace(player, Acore::StringFormat("Weaves: {}", weaves));
+    }
+
+    // A swing of the Hero's that landed (the rune aura's proc): a charged swing's strike, then a Void Edge (Twin Edge:
+    // both on a crit).
+    void KnightSwing(Player* player, Unit* target, bool crit)
+    {
+        if (uint8 charges = StacksOf(player, player, SPELL_VOID_CHARGE); charges && Valid(player, target))
+        {
+            SetStacks(player, player, SPELL_VOID_CHARGE, charges - 1);
+            float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * VOID_CHARGE_POWER;
+            if (HasKnightMarker(player, MOD_KNIGHT_DEEP))
+                amount *= DEEP_CHARGE;
+            Strike(player, target, SPELL_VOID_CHARGED_SWING, amount);
+        }
+        bool twin = HasKnightMarker(player, MOD_KNIGHT_TWIN);
+        uint8 most = twin ? TWIN_EDGES : EDGES;
+        SetEdges(player, std::min<uint8>(most, StacksOf(player, player, SPELL_VOID_EDGE) + (twin && crit ? 2 : 1)));
+    }
+
+    // Mind Blast at 5 Weaves landed: Void Rend. The Weaves spent; the blade's rend, its tear on the enemies about,
+    // the Hero's Shadow Word: Pain spread to them; the options.
+    void VoidRend(Player* player, Unit* target)
+    {
+        uint8 weaves = StacksOf(player, player, SPELL_WEAVE);
+        SetStacks(player, player, SPELL_WEAVE, HasKnightMarker(player, MOD_KNIGHT_UNBROKEN) ? UNBROKEN_WEAVES : 0,
+            WEAVE_MS);
+        float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * REND_POWER * float(weaves);
+        if (HasKnightMarker(player, MOD_KNIGHT_GREATER))
+            amount *= GREATER_REND;
+        if (HasKnightMarker(player, MOD_KNIGHT_COLLAPSING) && target->GetHealthPct() < COLLAPSING_BELOW_PCT)
+            amount *= COLLAPSING_VOID;
+        Strike(player, target, SPELL_VOID_REND, amount);
+        target->CastSpell(target, SPELL_VOID_REND_LOOK, true);
+        ObjectGuid me = player->GetGUID();
+        bool unending = HasKnightMarker(player, MOD_KNIGHT_UNENDING);
+        bool plague = HasKnightMarker(player, MOD_KNIGHT_PLAGUE)
+            && target->GetAuraOfRankedSpell(SPELL_DEVOURING_PLAGUE, me);
+        float tear = amount * (HasKnightMarker(player, MOD_KNIGHT_CLEAVE) ? VOID_CLEAVE_TEAR : REND_TEAR);
+        for (Unit* enemy : EnemiesAround(player, target, REND_RANGE))
+        {
+            if (enemy == target)
+                continue;
+            Strike(player, enemy, SPELL_VOID_REND_TEAR, tear);
+            if (unending || !enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, me))
+                RenewOwn(player, enemy, SPELL_SHADOW_WORD_PAIN);
+            if (plague && !enemy->GetAuraOfRankedSpell(SPELL_DEVOURING_PLAGUE, me))
+                RenewOwn(player, enemy, SPELL_DEVOURING_PLAGUE);
+        }
+        if (unending && target->IsAlive())
+            RenewOwn(player, target, SPELL_SHADOW_WORD_PAIN);
+        if (HasKnightMarker(player, MOD_KNIGHT_LINGERING) && target->IsAlive())
+            AddDot(player, target, SPELL_LINGERING_VOID, amount * LINGERING_VOID_SHARE, LINGERING_VOID_MS);
+        if (HasKnightMarker(player, MOD_KNIGHT_TORMENTED) && target->IsAlive())
+            Lasting(player, target, SPELL_TORMENTED_WOUND, TORMENTED_WOUND_MS);
+        // Void Shroud: 15% of the Rend as dealt (rune power's damage x2), before the shields' own power.
+        if (HasKnightMarker(player, MOD_KNIGHT_SHROUD))
+        {
+            Ward(player, player, SPELL_VOID_SHROUD, amount * REND_DEALT * VOID_SHROUD_SHARE / RUNE_SHIELD_TIMES);
+            if (Aura* aura = player->GetAura(SPELL_VOID_SHROUD, me))
+            {
+                aura->SetMaxDuration(VOID_SHROUD_MS);
+                aura->SetDuration(VOID_SHROUD_MS);
+            }
+        }
+        Trace(player, Acore::StringFormat("Void Rend: {} Weaves", weaves));
+    }
+
+    // A shadow spell cast (AfterCast; target its explicit one): a Void Edge taken (instant already by its modifier:
+    // the strike through the weapon, a Weave unless the cast rended; Death's Rend 3), the next swings charged.
+    void KnightCast(Player* player, uint32 first, Unit* target, bool rended)
+    {
+        if (uint8 edges = StacksOf(player, player, SPELL_VOID_EDGE))
+        {
+            SetEdges(player, edges - 1);
+            if (Valid(player, target))
+                Strike(player, target, SPELL_VOID_EDGE_STRIKE, WeaponSwing(player)
+                    * (HasKnightMarker(player, MOD_KNIGHT_KEEN) ? KEEN_EDGE_SWING : EDGE_SWING)
+                    * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW));
+            if (!rended)
+                AddWeaves(player, first == SPELL_SHADOW_WORD_DEATH && HasKnightMarker(player, MOD_KNIGHT_DEATHS_REND)
+                    ? DEATHS_REND_WEAVES : 1);
+        }
+        SetStacks(player, player, SPELL_VOID_CHARGE,
+            std::max<uint8>(VOID_CHARGES, StacksOf(player, player, SPELL_VOID_CHARGE)), VOID_CHARGE_MS);
+    }
+
+    // Void Lash's blow: three ticks of the Hero's best Mind Flay rank at once (its bonuses the core's: the blow has
+    // Mind Flay's family flags and three ticks' coefficient), counting as Mind Flay.
+    void VoidLash(Player* player, Unit* target)
+    {
+        SpellInfo const* rank = sSpellMgr->GetSpellInfo(KnownRank(player, SPELL_MIND_FLAY));
+        float tick = rank ? float(std::max(1, rank->Effects[EFFECT_2].CalcValue(player))) : 1.0f;
+        StrikeAs(player, target, SPELL_VOID_LASH_HIT, tick * float(LASH_TICKS), SPELL_MIND_FLAY);
+    }
+
+    // A tick of the Hero's damage over time (ReworkedTick): Unending Pain's 20% and Tormented Wound's 60% on Shadow
+    // Word: Pain; every third Vampiric Touch tick an Edge (Vampiric Edge); every second Devouring Plague tick on the
+    // Hero's target a Weave (Devouring Edge).
+    void KnightTick(Player* player, Unit* target, uint32 firstRank, uint32& damage)
+    {
+        State& state = StateOf(player);
+        if (firstRank == SPELL_SHADOW_WORD_PAIN)
+        {
+            float more = HasKnightMarker(player, MOD_KNIGHT_UNENDING) ? UNENDING_PAIN : 1.0f;
+            if (target->HasAura(SPELL_TORMENTED_WOUND, player->GetGUID()))
+                more *= TORMENTED_WOUND;
+            damage = uint32(float(damage) * more);
+        }
+        else if (firstRank == SPELL_VAMPIRIC_TOUCH && HasKnightMarker(player, MOD_KNIGHT_VAMPIRIC)
+            && ++state.KnightTouchTicks >= VAMPIRIC_EDGE_EVERY)
+        {
+            state.KnightTouchTicks = 0;
+            uint8 most = HasKnightMarker(player, MOD_KNIGHT_TWIN) ? TWIN_EDGES : EDGES;
+            SetEdges(player, std::min<uint8>(most, StacksOf(player, player, SPELL_VOID_EDGE) + 1));
+        }
+        else if (firstRank == SPELL_DEVOURING_PLAGUE && HasKnightMarker(player, MOD_KNIGHT_DEVOURING)
+            && target == player->GetVictim() && ++state.KnightPlagueTicks >= DEVOURING_EDGE_EVERY)
+        {
+            state.KnightPlagueTicks = 0;
+            AddWeaves(player, 1);
+        }
+    }
+
     // ---- Their abilities, to the rune bound (spell_titan_rune_extended_hit) ----------------------------------------
 
     // What one cast of the Hero's has done for these runes (each SpellScript its own).
@@ -15688,6 +16121,10 @@ namespace
                 cast.Dragon = true;
             more *= DragonDamage(player, info->Id, first, original);
         }
+        // Earthen Resonance: the AoE strikes 4% more for each spirit at the Monk's side.
+        if (IsTriadStrike(info->Id) && player->HasAura(SPELL_RUNE_SPIRIT_TRIAD)
+            && HasTriadMarker(player, MOD_TRIAD_RESONANCE))
+            more *= 1.0f + RESONANCE_PER_SPIRIT * float(SpiritsOut(player));
         return more;
     }
 
@@ -15780,6 +16217,13 @@ namespace
             cast.Spent = true;                      // the kick spent the Coils: it adds none
             DragonRise(player, target);
         }
+        if (player->HasAura(SPELL_RUNE_SPIRIT_TRIAD) && damage > 0.0f)
+        {
+            bool aoe = IsTriadStrike(info->Id);
+            if (aoe || (original && HasTriadMarker(player, MOD_TRIAD_SPIRIT_FISTS) && (first == SPELL_TIGER_PALM
+                || first == SPELL_BLACKOUT_KICK || first == SPELL_RISING_SUN_KICK)))
+                TriadEcho(player, target, damage, aoe);
+        }
     }
 
     // A cast done (AfterCast; target: its explicit one).
@@ -15864,6 +16308,8 @@ namespace
                         break;
                 }
         }
+        if (player->HasAura(SPELL_RUNE_SPIRIT_TRIAD) && original)
+            TriadCast(player, first);
     }
 
     // A cast being checked (OnCheckCast): Executioner's Crescendo's free Execute (its Rage kept); the Festering
@@ -15907,7 +16353,9 @@ namespace
         State& state = StateOf(player);
         state.TempoUntil = state.BladeFinaleUntil = 0;
         for (uint32 spell : { SPELL_TEMPO_BEAT, SPELL_EXECUTIONERS_CRESCENDO, SPELL_ZEAL, SPELL_CRUSADER_VERDICT,
-                              SPELL_EXORCIST_VERDICT, SPELL_DRAGON_COIL, SPELL_BLACKOUT_STRIKE, SPELL_SERPENTS_WAKE })
+                              SPELL_EXORCIST_VERDICT, SPELL_DRAGON_COIL, SPELL_BLACKOUT_STRIKE, SPELL_SERPENTS_WAKE,
+                              SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT, SPELL_TRIAD_HARMONY,
+                              SPELL_VOID_EDGE, SPELL_VOID_CHARGE, SPELL_WEAVE })
             player->RemoveAurasDueToSpell(spell);
         if (Unit* condemned = state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget) : nullptr)
         {
@@ -15919,6 +16367,7 @@ namespace
         DismissHusks(player);
         ClearGlaive(player);
         state.DragonLast = state.SerpentUntil = 0;
+        state.KnightTouchTicks = state.KnightPlagueTicks = 0;
         state.VerdictSeals = 0;
     }
 
@@ -15978,6 +16427,7 @@ namespace
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
+        TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TankRunes::Apply(player);
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
         RetireCatCopy(player, SPELL_CAT_ICY_TOUCH, SPELL_ICY_TOUCH);
@@ -16537,7 +16987,7 @@ namespace LegendaryRunes
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 25> STAND_INS = { {
+    constexpr std::array<StandIn, 27> STAND_INS = { {
         { SPELL_TRUESHOT, SPELL_AIMED_SHOT, true }, { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_SHOT, SPELL_AIMED_SHOT, false },
         { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
@@ -16554,6 +17004,7 @@ namespace LegendaryRunes
         { SPELL_SPIRITBLOOM, SPELL_GREATER_HEAL, true }, { SPELL_SPIRITBLOOM, SPELL_HOLY_LIGHT, true },
         { SPELL_SERAPHIC_FLARE, SPELL_GUARDIAN_SPIRIT, true }, { SPELL_SERAPHIC_LOOK, SPELL_TREE_OF_LIFE, true },
         { SPELL_DAWN_VOW, SPELL_BEACON_OF_LIGHT, true }, { SPELL_RECALL_GLAIVE, SPELL_THROW_GLAIVE, true },
+        { SPELL_VOID_LASH, SPELL_MIND_FLAY, true }, { SPELL_VOID_LASH_HIT, SPELL_MIND_FLAY, false },
     } };
 
     uint32 StandsFor(uint32 spellId)
@@ -16580,7 +17031,7 @@ namespace LegendaryRunes
             || firstRank == TankRunes::SPELL_EARTH_SHOCK || firstRank == SPELL_BINDING_HEAL
             || firstRank == SPELL_DIVINE_FAVOR || firstRank == SPELL_RENEW || firstRank == SPELL_PRAYER_OF_HEALING
             || firstRank == SPELL_GREATER_HEAL || firstRank == SPELL_HOLY_LIGHT || firstRank == SPELL_THROW_GLAIVE
-            || firstRank == SPELL_GUARDIAN_SPIRIT || firstRank == SPELL_TREE_OF_LIFE
+            || firstRank == SPELL_GUARDIAN_SPIRIT || firstRank == SPELL_TREE_OF_LIFE || firstRank == SPELL_MIND_FLAY
             || TankRunes::IsReplacedBase(firstRank);
     }
 
@@ -17666,6 +18117,7 @@ public:
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
+        TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TankRunes::Apply(player);
     }
 
@@ -19127,6 +19579,72 @@ class spell_titan_rune_thousand_whispers : public SpellScript
     }
 
     float _tick = 0.0f;
+};
+
+// The Void Knight's aura (94480): a swing of the Hero's that landed (its proc, spell_proc): the charged swing's
+// strike, a Void Edge on the blade.
+class spell_titan_rune_void_knight : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_void_knight);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        Unit* target = eventInfo.GetActionTarget();
+        uint32 hit = eventInfo.GetHitMask();
+        if (player && target && target != player && player->IsValidAttackTarget(target)
+            && (hit & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL)))
+            KnightSwing(player, target, hit & PROC_HIT_CRITICAL);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_void_knight::CheckProc);
+    }
+};
+
+// The Void Knight: the Priest's shadow spells in the weave (Mind Blast, Shadow Word: Pain, Devouring Plague, Vampiric
+// Touch, Shadow Word: Death) and Void Lash. Mind Blast at 5 Weaves rends as it lands; Void Lash's blow; each cast
+// takes a Void Edge and charges the swings.
+class spell_titan_rune_void_knight_spell : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_void_knight_spell);
+
+    void Hit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || target == player || GetSpell()->IsTriggered()
+            || !player->HasAura(SPELL_RUNE_VOID_KNIGHT) || !player->IsValidAttackTarget(target))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_VOID_LASH)
+            VoidLash(player, target);
+        else if (first == SPELL_MIND_BLAST && !_rended && StacksOf(player, player, SPELL_WEAVE) >= WEAVES)
+        {
+            _rended = true;
+            VoidRend(player, target);
+        }
+    }
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_VOID_KNIGHT))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (IsKnightSpell(first))
+            KnightCast(player, first, GetExplTargetUnit(), _rended);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_void_knight_spell::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_void_knight_spell::Cast);
+    }
+
+    bool _rended = false;
 };
 
 // The Silver Aegis: Power Word: Shield, Flash Heal, Binding Heal, Pain Suppression, Renew, Prayer of Mending's cast
@@ -20658,6 +21176,8 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
     RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
     RegisterSpellScript(spell_titan_rune_thousand_whispers);
+    RegisterSpellScript(spell_titan_rune_void_knight);
+    RegisterSpellScript(spell_titan_rune_void_knight_spell);
     RegisterSpellScript(spell_titan_rune_holy_hit);
     RegisterSpellScript(spell_titan_rune_shield_break);
     RegisterSpellScript(spell_titan_rune_penance_channel);
