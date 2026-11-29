@@ -12,6 +12,11 @@ TITAN_SIM_DBC=<patched Spell.dbc folder> TITAN_SIM_STOCK_DBC=<stock DBC folder> 
 damage rune on that profile (`equal`: Dixecups at the healer's gear budget; `striker`: that budget as attack power),
 to compare them on one Hero.
 
+`TITAN_SIM_EFFECTIVE=1` scores the healers on effective healing instead of raw: the group (5 allies, 12,000 health
+each) takes `TITAN_SIM_DTPS` damage a second (default 8,000; the tank 40%, the other four 15% each), and a heal fills
+only what its ally is missing. `sim.heal(..., ally=)` names the ally (0 is the tank, 1-4 the others, or a list); a
+heal without one goes to the most injured. Absorbs count whole. Every result carries `ehps` and `effective` either way.
+
 ## Files
 
 - `engine.py`: `Sim` (time, casts, cooldowns, buffs, resources, hits, heals, shields, reductions, autos) and

@@ -23,6 +23,8 @@ SCENARIOS = {'single': Target(count=1), 'pack': Target(count=5)}
 
 
 def metric(role, result):
+    if role == 'heal' and os.environ.get('TITAN_SIM_EFFECTIVE') == '1':
+        return result['ehps'] + result['aps']
     return {'damage': result['dps'], 'heal': result['hps'] + result['aps'],
             'tank': result['mitigated_pct']}[role]
 
