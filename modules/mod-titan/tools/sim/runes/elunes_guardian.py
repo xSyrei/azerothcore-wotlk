@@ -28,6 +28,12 @@ Approximations:
   assumed equipped. Steady and Aimed Shot are not used (Steady Shot does not trigger Command the Hunt).
 - Starfall and Hurricane (capstone / AoE channel) are not played, neither in the baseline nor with the rune.
 - Mana not modelled: Lunar Flock's 20% cheaper Starfire (Watchful Flight) does nothing here.
+- Moonpiercer (OwlDive, OwlStrike's pierce): 40% more on the owl's own victim, its Lunar Wound following what the
+  victim took; Silver Wings' others take half the unpierced strike.
+- Lunar Flock with Lunar Wound: each of the 3 strikes adds its wound, an old one kept up to twice the whole flock's
+  (AddDot's most), so a flock's wound comes to all 3 strikes' (120% of the owl).
+- Sentinel of the Hunt (CallOwl): a Starfire while a Sentinel still hunts (its 3 attacks, 6 sec) calls an owl as
+  usual; the Sentinel is not replaced.
 """
 
 import data as D
@@ -164,11 +170,11 @@ def play(sim, picks, policy):
             d['ext'] += more
             d['until'] += more
 
-    def rune_dot(name, enemy, fresh, seconds):
-        """AddDot (runes.cpp:7290): what is left kept, up to twice a fresh one; a tick a second (DotPeriod)."""
+    def rune_dot(name, enemy, fresh, seconds, most=None):
+        """AddDot (runes.cpp:7290): what is left kept, up to twice a fresh one (or most); a tick a second."""
         d = dots.get((name, enemy))
         left = d['tick'] * int(dot_left(name, enemy) + 1e-6) if d and dot_active(name, enemy) else 0.0
-        total = min(left + fresh, 2.0 * fresh)
+        total = min(left + fresh, 2.0 * fresh if most is None else most)
         dot_apply(name, enemy, total / seconds, 1.0, seconds, 'arcane', rune_dot=True)
 
     # ---- the Hero's own spells ------------------------------------------------------------------------------------
@@ -206,7 +212,7 @@ def play(sim, picks, policy):
                 st['owl_count'] = 0
                 sim.apply('Guiding Wings', BUFF_SEC)
 
-    def owl_strike(victim, amount, first):
+    def owl_strike(victim, amount, first, pierce=1.0, strikes=1):
         marked = st['marked'] and victim == 0
         moon = dot_active('Moonfire (over time)', victim)
         guidance = has('Lunar Guidance')
@@ -214,11 +220,12 @@ def play(sim, picks, policy):
             amount *= MARKED_OWL
         if first and moon and guidance:
             amount *= GUIDANCE
+        own = amount * pierce
         if first and has('Frostfeather'):
-            rune_strike('Lunar Owl', amount / 2.0)
-            rune_strike('Frostfeather', amount / 2.0, 'frost')
+            rune_strike('Lunar Owl', own / 2.0)
+            rune_strike('Frostfeather', own / 2.0, 'frost')
         else:
-            rune_strike('Lunar Owl', amount)
+            rune_strike('Lunar Owl', own)
         if has('Silver Wings') and first:
             rune_strike('Silver Wings', amount * SILVER_SHARE, targets=min(SILVER_TARGETS, len(others)))
         if first:
@@ -229,7 +236,8 @@ def play(sim, picks, policy):
             if has("Winter's Blessing") and debuff('Frostbolt', victim):
                 lay('Moonfrost', victim, MOONFROST_SEC)
         if has('Lunar Wound'):
-            rune_dot('Lunar Wound', victim, amount * LUNAR_WOUND_SHARE, LUNAR_WOUND_SEC)
+            rune_dot('Lunar Wound', victim, own * LUNAR_WOUND_SHARE, LUNAR_WOUND_SEC,
+                     2.0 * own * LUNAR_WOUND_SHARE * strikes)
         if has("Hunter's Pursuit") and marked and sim.t - st['exposed_at'] >= EXPOSED_EVERY - 1e-9:
             st['exposed_at'] = sim.t
             lay('Exposed Prey', victim, EXPOSED_SEC)
@@ -242,13 +250,13 @@ def play(sim, picks, policy):
             f[1] = min(f[1], f[0])
             if not f[0]:
                 del st['feathers'][victim]
-        if has('Moonpiercer'):
-            owl *= MOONPIERCER
+        pierce = MOONPIERCER if has('Moonpiercer') else 1.0
         if has('Lunar Flock'):
             for i in range(FLOCK_ATTACKS):
-                sim.at(i * FLOCK_SPACING, lambda s2, i=i: owl_strike(victim, owl * FLOCK_SHARE, i == 0))
+                sim.at(i * FLOCK_SPACING, lambda s2, i=i: owl_strike(victim, owl * FLOCK_SHARE, i == 0, pierce,
+                                                                     FLOCK_ATTACKS))
         else:
-            owl_strike(victim, owl, True)
+            owl_strike(victim, owl, True, pierce)
         owl_summoned()
 
     def sentinel_attack(s, gen, owl, attack):
@@ -263,7 +271,8 @@ def play(sim, picks, policy):
 
     def call_owl(victim, starfire):
         owl = starfire * OWL_SHARE * (PATIENT_VIGIL if has('Patient Vigil') else 1.0) * land
-        if has('Sentinel of the Hunt') and st['marked']:
+        hunting = sim.t < st['sentinel_until'] - 1e-9
+        if has('Sentinel of the Hunt') and st['marked'] and not hunting:
             st['sentinel_gen'] += 1
             st['sentinel_until'] = sim.t + SENTINEL_EVERY * SENTINEL_ATTACKS
             owl_summoned()

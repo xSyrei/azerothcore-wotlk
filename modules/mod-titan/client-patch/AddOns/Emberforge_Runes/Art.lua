@@ -611,9 +611,8 @@ EmberforgeRunesArt = {
                 "Your echoes follow you, and their Mind Flay deals 15% more damage.",
                 "Your echoes stay where they were called, reach 10 yards farther (50 " ..
                         "yards), and their Mind Flay deals 20% more damage.",
-                "Your echoes follow their target, and their Mind Flay deals 20% more " ..
-                        "damage. One echo for each enemy: a new one on the same enemy replaces " ..
-                        "it.",
+                "Each echo keeps to the enemy it was called for and follows it, and " ..
+                        "their Mind Flay deals 20% more damage.",
                 "Barrage bolts deal 20% more damage to your Corruption target.",
                 "An echo's Mind Flay on your Moonfire target also deals 10% of your " ..
                         "spell power as Arcane damage, once every 2 sec for each echo.",
@@ -686,8 +685,8 @@ EmberforgeRunesArt = {
                         "deals 25% of your spell power as Arcane damage to its host.",
                 "Lightning Bolt embeds a Sunshard too, once every 8 sec; its fracture " ..
                         "also deals 20% of your spell power as Nature damage to its host.",
-                "A fracture bursts in a 12-yard cone away from you instead: up to 5 " ..
-                        "enemies, the others taking half the host's damage.",
+                "A fracture also bursts in a 12-yard cone away from you: up to 4 other " ..
+                        "enemies in it take half the host's damage.",
                 "A fracture also pierces up to 3 enemies behind its host within 15 " ..
                         "yards for 60% of the host's damage.",
                 "A fracture leaves scalding ground 6 yards wide for 4 sec: 10% of your " ..
@@ -1107,7 +1106,7 @@ EmberforgeRunesArt = {
                 "The Orb flies to its target's position and stays there. Its bolts deal " ..
                         "50% more damage to enemies within 5 yards of it.",
                 "The Orb circles you, 4 yards out, for 8 sec instead of 6, and its " ..
-                        "bolts reach 15 yards instead of 10.",
+                        "bolts reach 40 yards instead of 10.",
                 "A Lightning Bolt hit on the Orb's target commands an extra bolt of " ..
                         "Nature damage, once every 4 sec.",
                 "The Orb's bolts deal 20% more damage to your Moonfire target, and " ..
@@ -1258,8 +1257,8 @@ EmberforgeRunesArt = {
                         "next Starfire cost 20% less mana.",
                 "With your Hunter's Mark on an enemy, Starfire calls a Sentinel " ..
                         "instead: it strikes your marked target at once, after 3 sec and after " ..
-                        "6 sec, for 45% of an owl's damage each, following your mark. A new " ..
-                        "Starfire replaces it.",
+                        "6 sec, for 45% of an owl's damage each, following your mark. Starfire " ..
+                        "while it hunts calls an owl as usual.",
                 "Half of each owl's dive is Frost damage. A Frostbolt hit on an owl's " ..
                         "target before it dives bursts for 25% of your spell power on it and up " ..
                         "to 2 other enemies within 6 yards, once for each owl.",

@@ -20,18 +20,17 @@ the next Arcane Blast instant (Mind Flow 91685, 6 sec). Pack: that loop, or Arca
 the Hero), with or without Arcane Missiles whenever Insight allows (the best of the four picked by trial).
 
 Approximations and findings:
-- Rune power doubles the Insight missiles (91202), Arcane Echo's ticks (91204), Unbound Mind's missiles (91207) and
-  Arcane Charge (91688); the core spells take rune_power.cpp's 1.3, the rune's DirectDamage shares do not.
-- Bug (runes.cpp:7600-7603 with :7414-7419): the volley's missiles are timed on Arcane Missiles' base duration
-  (GetDuration(): 5 sec, at 0.5, 1.5, ... 4.5 sec) and each is lost if the channel is over; the channel is hasted,
-  so above 11.1% haste the 5th missile never flies (the 'healer' sheet's 16%: 4.31 sec, 4 missiles). Overclocked
-  Intellect and Unbound Mind are not channelled and lose none.
-- Unbound Mind (:7593-7623): Arcane Missiles without its channel (a global cooldown), and its own 5 missiles fly as
-  rune strikes (91207, in rune power's list): the Hero's own spell's damage doubled, and freed from its 4.3 sec
-  channel. Probably not meant (a rune strike standing in for a core spell would usually not be doubled).
-- Lingering Equation (:7449-7458): each missile re-sets the echo to 30% of the volley so far over 6 sec, and the echo
-  ticks on its own timer in between: about 2.0 the volley's 30% is paid, not 1.0 (one tick of each earlier total
-  before the last one's 6). Its ticks can crit (91204 is not in patch_runes.py's CANT_CRIT list).
+- Rune power doubles the Insight missiles (91202), Arcane Echo's ticks (91204) and Arcane Charge (91688); the core
+  spells take rune_power.cpp's 1.3, the rune's DirectDamage shares do not.
+- The volley's missiles are timed on the hasted channel (ChannelMs: Arcane Missiles' duration, its mods, then haste,
+  as Spell::handle_immediate times it): at 0.1, 0.3, ... 0.9 of it, all 5 within it. Overclocked Intellect and Unbound
+  Mind are not channelled.
+- Unbound Mind (Empower): Arcane Missiles without its channel (a global cooldown); its own 5 missiles (91207) fly
+  0.5 sec apart, always hitting, as the Hero's Arcane Missiles: rune power's 1.3 for a player's own spell, not the
+  runes' 2.0 (tools/runes/rune_power.py leaves 91207 out of the list).
+- Lingering Equation (FireInsight): each missile adds 30% of itself to what the echo still holds (DotLeft), over 6 sec
+  from then; an echo already there kept up to twice the volley's 30% so far: the volley's 30% paid once, however
+  the ticks fall. Its ticks cannot crit (91204: patch_runes.py:1306).
 - Patient Calculation: the Hero waits for 6 Insight (two more Arcane Blasts at 4 stacks; mana not modelled).
 - Pack: Fractured Thought and Missile Shards' splits find the others (clumped within 8 yards); Arcane Barrage's
   splash with spent Insight 2 of them.
@@ -65,7 +64,7 @@ RESET_STACKS = 4                                            # the baseline's res
 ARCANE_BLAST, ARCANE_MISSILES, ARCANE_BARRAGE = D.rank_at(30451), D.rank_at(5143), D.rank_at(44425)
 ARCANE_EXPLOSION = D.rank_at(1449)
 MISSILE = D.row(ARCANE_MISSILES)[D.E['Trigger'] + 1]                     # 25346, Arcane Missiles' own missile
-MISSILE_BASE_S = D.duration(ARCANE_MISSILES)                             # 5 sec (GetDuration: unhasted)
+MISSILE_BASE_S = D.duration(ARCANE_MISSILES)                             # 5 sec (hasted by the channel)
 MISSILE_COUNT = int(round(MISSILE_BASE_S / (D.amplitude(ARCANE_MISSILES, 1) / 1000.0)))
 
 
@@ -81,7 +80,7 @@ def play(sim, picks, strategy):
     pack = n > 1
     st = sim.state
     st.update(insight=0, insight_until=0.0, blasts=0, empowered_at=-99.0)
-    echo = RuneDot(sim, 'Arcane Echo', 'arcane')
+    echo = RuneDot(sim, 'Arcane Echo', 'arcane', can_crit=False)
     missile = power(sim, D.effect(MISSILE, 0), D.coefficient(MISSILE))       # DirectDamage (:7211)
     most = PATIENT_INSIGHT if pick(0, 'Patient Calculation') else MAX_INSIGHT
     wait_for = PATIENT_INSIGHT if pick(0, 'Patient Calculation') else INSIGHT_THRESHOLD
@@ -144,11 +143,8 @@ def play(sim, picks, strategy):
         if pick(1, 'Fractured Thought') and pack:
             rune(sim, 'Insight Missile (fractured)', base * FRACTURED_SHARE, targets=min(FRACTURED_TARGETS, n - 1))
         if pick(1, 'Lingering Equation'):
-            if volley['carry'] is None:
-                volley['carry'] = echo.left('A')
             volley['echo'] += hit
-            fresh = volley['echo'] * ARCANE_ECHO_SHARE
-            total = min(volley['carry'] + fresh, 2.0 * fresh)
+            total = min(echo.left('A') + hit * ARCANE_ECHO_SHARE, 2.0 * volley['echo'] * ARCANE_ECHO_SHARE)
             echo.set('A', total / ARCANE_ECHO_S, ARCANE_ECHO_S)
 
     def missiles(sim):
@@ -167,15 +163,16 @@ def play(sim, picks, strategy):
             bonus *= OVERCLOCKED
         length = sim.hasted(MISSILE_BASE_S)
         volley = {'bonus': bonus, 'channelled': not unbound and not overclocked, 'ends': sim.t + length,
-                  'echo': 0.0, 'carry': None}
+                  'echo': 0.0}
         for i in range(INSIGHT_MISSILES):
             at = (i * UNBOUND_SPACING_S if unbound else i * OVERCLOCK_SPACING_S if overclocked
-                  else MISSILE_BASE_S * (2 * i + 1) / (2 * INSIGHT_MISSILES))
+                  else length * (2 * i + 1) / (2 * INSIGHT_MISSILES))
             sim.at(at, fire_insight, volley, i)
         if unbound:
             sim.use('Arcane Missiles')                      # no channel: a global cooldown
             for i in range(MISSILE_COUNT):
-                sim.at(i * UNBOUND_SPACING_S, lambda s: rune(s, 'Unbound Missile', missile))
+                sim.at(i * UNBOUND_SPACING_S, lambda s: s.hit('Unbound Missile', missile, 'arcane', 'spell',
+                                                              landed=1.0))
             sim.at(max(MISSILE_COUNT, INSIGHT_MISSILES) * UNBOUND_SPACING_S, complete)
             return
         sim.channel('Arcane Missiles', MISSILE_BASE_S, MISSILE_COUNT, own)

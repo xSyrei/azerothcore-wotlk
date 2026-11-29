@@ -20,7 +20,7 @@ The Core hit, Lunar and Storm Shard cannot crit (patch_runes.py:2869-2872); Frac
 
 Approximations and findings:
 - Pack: 5 enemies clumped within 6 yards of the host: the default splash finds all 4 others; Splinterstorm's
-  12 yard cone (90 degrees) away from the Hero 2 of them (and it replaces the splash: worse in a pack, :5160-5182);
+  12 yard cone (90 degrees) away from the Hero 2 of them, on top of the splash (Fracture);
   Solar Lance's line behind the host 1; Scalding Ground (3 ticks: its timer resets at each tick, :5376) and Second
   Sunrise reach all they may.
 - Chain Reaction (pack only): the player keeps a second shard on a neighbour (a Fireball there) for the collapse to
@@ -101,12 +101,11 @@ def simulate(sim, picks):
         if pick(0, 'Solar Anchor'):
             main *= SOLAR_ANCHOR
         rune(sim, 'Fracture', main, 'frost')
-        if pick(1, 'Splinterstorm'):
-            if pack:
-                rune(sim, 'Fracture (splinters)', main * SPLINTER_SHARE, 'frost', targets=min(PACK_CONE, n - 1))
-        elif pack:
+        if pack:
             rune(sim, 'Fracture (splash)', sp * FRACTURE_SPLASH * scale, 'frost',
                  targets=min(FRACTURE_TARGETS, n - 1))
+        if pick(1, 'Splinterstorm') and pack:
+            rune(sim, 'Fracture (splinters)', main * SPLINTER_SHARE, 'frost', targets=min(PACK_CONE, n - 1))
         if pick(1, 'Solar Lance') and pack:
             rune(sim, 'Fracture (lance)', main * SOLAR_LANCE_SHARE, 'frost', targets=min(PACK_LANCE, n - 1))
         if pick(0, 'Orbiting Sun') and key != selected:

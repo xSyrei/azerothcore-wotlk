@@ -583,8 +583,8 @@ EmberforgeRunesCatalog = {
           text = "Your echoes stay where they were called, reach 10 yards farther (50 yards), and their Mind Flay " ..
               "deals 20% more damage." },
         { name = "Possession",
-          text = "Your echoes follow their target, and their Mind Flay deals 20% more damage. One echo for each " ..
-              "enemy: a new one on the same enemy replaces it." },
+          text = "Each echo keeps to the enemy it was called for and follows it, and their Mind Flay deals 20% " ..
+              "more damage." },
         { name = "Plague Sermon",
           text = "Barrage bolts deal 20% more damage to your Corruption target." },
         { name = "Moonlit Congregation",
@@ -660,8 +660,8 @@ EmberforgeRunesCatalog = {
           text = "Lightning Bolt embeds a Sunshard too, once every 8 sec; its fracture also deals 20% of your spell " ..
               "power as Nature damage to its host." },
         { name = "Splinterstorm",
-          text = "A fracture bursts in a 12-yard cone away from you instead: up to 5 enemies, the others taking " ..
-              "half the host's damage." },
+          text = "A fracture also bursts in a 12-yard cone away from you: up to 4 other enemies in it take half " ..
+              "the host's damage." },
         { name = "Solar Lance",
           text = "A fracture also pierces up to 3 enemies behind its host within 15 yards for 60% of the host's " ..
               "damage." },
@@ -1060,7 +1060,7 @@ EmberforgeRunesCatalog = {
           text = "The Orb flies to its target's position and stays there. Its bolts deal 50% more damage to enemies " ..
               "within 5 yards of it." },
         { name = "Satellite",
-          text = "The Orb circles you, 4 yards out, for 8 sec instead of 6, and its bolts reach 15 yards instead of " ..
+          text = "The Orb circles you, 4 yards out, for 8 sec instead of 6, and its bolts reach 40 yards instead of " ..
               "10." },
         { name = "Orbital Lightning",
           text = "A Lightning Bolt hit on the Orb's target commands an extra bolt of Nature damage, once every 4 " ..
@@ -1203,8 +1203,8 @@ EmberforgeRunesCatalog = {
               "Prey once. The last strike makes your next Starfire cost 20% less mana." },
         { name = "Sentinel of the Hunt",
           text = "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead: it strikes your marked " ..
-              "target at once, after 3 sec and after 6 sec, for 45% of an owl's damage each, following your mark. A " ..
-              "new Starfire replaces it." },
+              "target at once, after 3 sec and after 6 sec, for 45% of an owl's damage each, following your mark. " ..
+              "Starfire while it hunts calls an owl as usual." },
         { name = "Frostfeather",
           text = "Half of each owl's dive is Frost damage. A Frostbolt hit on an owl's target before it dives " ..
               "bursts for 25% of your spell power on it and up to 2 other enemies within 6 yards, once for each " ..

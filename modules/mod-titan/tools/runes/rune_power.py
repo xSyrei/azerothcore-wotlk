@@ -23,10 +23,17 @@ EFFECT_SCHOOL_DAMAGE, EFFECT_HEAL, EFFECT_APPLY_AURA = 2, 10, 6
 AURA_PERIODIC_DAMAGE, AURA_PERIODIC_HEAL, AURA_SCHOOL_ABSORB = 3, 8, 69
 
 
+# The Hero's own abilities in a rune's dress, not the rune's output: Unbound Mind's Arcane Missiles (91207, the
+# channel's own missiles flown on their own) deal what the Hero's Arcane Missiles would.
+HEROS_OWN = {91207}
+
+
 def kinds():
     damage, healing, shields = set(), set(), set()
     for spell in patch_runes.SPELLS:
         if 93500 <= spell['id'] < 93600:      # the Fireforged effects': the gear's, not a rune's
+            continue
+        if spell['id'] in HEROS_OWN:
             continue
         for effect in spell.get('effects', {}).values():
             kind, aura = effect.get('Effect'), effect.get('Aura')
