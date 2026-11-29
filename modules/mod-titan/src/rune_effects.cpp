@@ -428,7 +428,8 @@ public:
                     res = SPELL_FAILED_CASTER_AURASTATE;
                 break;
             case SPELL_EXECUTE:
-                if (target && target->GetHealthPct() > 20.0f && !(has(RUNE_HEADSMAN) && target->GetHealthPct() < 35.0f))
+                if (target && target->GetHealthPct() > 20.0f && !(has(RUNE_HEADSMAN) && target->GetHealthPct() < 35.0f)
+                    && !LegendaryRunes::FreesExecute(hero, target))
                     res = SPELL_FAILED_TARGET_AURASTATE;
                 break;
             case SPELL_HAMMER_OF_WRATH:

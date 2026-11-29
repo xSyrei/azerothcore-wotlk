@@ -146,6 +146,12 @@ namespace
     constexpr uint8 RUNE_SCARLET_BENEDICTION = 52;  // the updated compendium's
     constexpr uint8 RUNE_EVERGROVE = 53;            // Emberforge's own (Restoration)
     constexpr uint8 RUNE_IRON_RECKONING = 54;       // the updated compendium's
+    constexpr uint8 RUNE_CRIMSON_TEMPO = 55;        // the 55-57 dossiers' (in the retired 28's, 27's and 21's places)
+    constexpr uint8 RUNE_FESTERING_HOST = 56;
+    constexpr uint8 RUNE_RETURNING_GLAIVE = 57;
+    constexpr uint8 RUNE_CONDEMNED = 58;            // new: a family's first rune
+    constexpr uint8 RUNE_FINAL_VERDICT = 59;
+    constexpr uint8 RUNE_RISING_DRAGON = 63;
 
     enum Spells : uint32
     {
@@ -683,6 +689,126 @@ namespace
         SPELL_SHIELDED_ADVANCE_WARD     = 93471,
         SPELL_IRON_MENDING              = 93472,
         SPELL_COMMANDING_FORCE          = 93473,    // the impact's enemies deal the Hero 4% less
+        // The new runes (93600 on, 30 ids a rune by its number: its aura, its 15 markers, its spells).
+        // The Crimson Tempo.
+        SPELL_RUNE_CRIMSON_TEMPO        = 93600,
+        SPELL_TEMPO_MODIFIER_FIRST      = 93601,
+        SPELL_TEMPO_BEAT                = 93616,    // the Hero's Beats: 5% Physical damage a stack
+        SPELL_TEMPO_REPEAT              = 93617,    // a repeat's red flash
+        SPELL_CRESCENDO_WAVE            = 93618,
+        SPELL_BLOODIED_CRESCENDO        = 93619,    // its tick 93620
+        SPELL_BLOODIED_CRESCENDO_TICK   = 93620,
+        SPELL_SWEEPING_RHYTHM           = 93621,
+        SPELL_TEMPO_SECOND_WIND         = 93622,
+        SPELL_CRESCENDO_RING            = 93623,    // Thunder Clap's ring as the Crescendo lands
+        SPELL_EXECUTIONERS_CRESCENDO    = 93624,    // the next Execute at any health, free, 80% more
+        // The Festering Host.
+        SPELL_RUNE_FESTERING_HOST       = 93630,
+        SPELL_HOST_MODIFIER_FIRST       = 93631,
+        SPELL_HUSK_SWING                = 93646,
+        SPELL_HUSK_BURST                = 93647,
+        SPELL_HUSK_FORM                 = 93648,    // on the Husk: its plague tint
+        SPELL_HUSK_CLOUD                = 93649,    // the burst's cloud
+        SPELL_BLIGHTED_BURST            = 93650,    // its tick 93651
+        SPELL_BLIGHTED_BURST_TICK       = 93651,
+        SPELL_EBON_PLAGUE               = 93652,
+        SPELL_HUSK_COUNT                = 93653,    // on the Hero: a stack a Husk
+        SPELL_ANTI_MAGIC_FEAST          = 93654,
+        // The Returning Glaive.
+        SPELL_RUNE_RETURNING_GLAIVE     = 93660,
+        SPELL_GLAIVE_MODIFIER_FIRST     = 93661,
+        SPELL_RECALL_GLAIVE             = 93676,    // in Throw Glaive's place while a glaive is buried
+        SPELL_ANCHORED                  = 93677,    // on the enemy: a stack a Charge
+        SPELL_GLAIVE_RECALL             = 93678,
+        SPELL_SEARING_ANCHOR            = 93679,
+        SPELL_RENDING_RECALL            = 93680,    // its tick 93681
+        SPELL_RENDING_RECALL_TICK       = 93681,
+        SPELL_NOVA_RECALL               = 93682,    // the recall's stun
+        // The Condemned.
+        SPELL_RUNE_CONDEMNED            = 93690,
+        SPELL_CONDEMNED_MODIFIER_FIRST  = 93691,
+        SPELL_CONDEMNED                 = 93706,    // the mark
+        SPELL_CONDEMNED_WOUND           = 93707,    // on the Condemned: a stack a Wound
+        SPELL_CONDEMNED_AXE             = 93708,
+        SPELL_BLEEDING_SENTENCE         = 93709,    // its tick 93710
+        SPELL_BLEEDING_SENTENCE_TICK    = 93710,
+        SPELL_GRIM_RESOLVE              = 93711,
+        SPELL_SENTENCE_LOOK             = 93712,
+        // The Final Verdict.
+        SPELL_RUNE_FINAL_VERDICT        = 93720,
+        SPELL_VERDICT_MODIFIER_FIRST    = 93721,
+        SPELL_ZEAL                      = 93736,
+        SPELL_VERDICT                   = 93737,
+        SPELL_CRUSADER_VERDICT_HIT      = 93738,
+        SPELL_CRUSADER_VERDICT          = 93739,    // the next Crusader Strike's rider
+        SPELL_VERDICT_SENTENCE          = 93740,
+        SPELL_BURNING_SENTENCE          = 93741,    // its tick 93744
+        SPELL_ZEALOUS_MOMENTUM          = 93742,
+        SPELL_EXORCIST_VERDICT          = 93743,    // the next Exorcism instant
+        SPELL_BURNING_SENTENCE_TICK     = 93744,
+        // The Rising Dragon.
+        SPELL_RUNE_RISING_DRAGON        = 93840,
+        SPELL_DRAGON_MODIFIER_FIRST     = 93841,
+        SPELL_DRAGON_COIL               = 93856,    // the Windwalker strikes 2% more a stack
+        SPELL_RISING_DRAGON             = 93857,
+        SPELL_COILING_DRAGON            = 93858,    // its tick 93862
+        SPELL_DRAGONS_BREATH            = 93859,
+        SPELL_BLACKOUT_STRIKE           = 93860,    // the next 2 Blackout Kicks 100% more
+        SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 50% more
+        SPELL_COILING_DRAGON_TICK       = 93862,
+        // Their classes' own abilities (first ranks).
+        SPELL_OVERPOWER                 = 7384,
+        SPELL_SLAM                      = 1464,
+        SPELL_WHIRLWIND                 = 1680,
+        SPELL_EXECUTE                   = 5308,
+        SPELL_EXECUTE_DAMAGE            = 20647,
+        SPELL_HEROIC_STRIKE             = 78,
+        SPELL_CLEAVE                    = 845,
+        SPELL_HAMSTRING                 = 1715,
+        SPELL_VICTORY_RUSH              = 34428,
+        SPELL_VICTORIOUS                = 32216,
+        SPELL_SWEEPING_STRIKES          = 12328,
+        SPELL_BLADESTORM                = 46924,
+        SPELL_BLADESTORM_SPIN           = 50622,
+        SPELL_DEATH_WISH                = 12292,
+        SPELL_BERSERKER_RAGE            = 18499,
+        SPELL_SCOURGE_STRIKE            = 55090,
+        SPELL_PESTILENCE                = 50842,
+        SPELL_CORPSE_EXPLOSION          = 49158,
+        SPELL_RAISE_DEAD                = 46584,
+        SPELL_BONE_SHIELD               = 49222,
+        SPELL_UNHOLY_BLIGHT             = 49194,
+        SPELL_DEATH_PACT                = 48743,
+        SPELL_SUMMON_GARGOYLE           = 49206,
+        SPELL_GARGOYLE_STRIKE           = 51963,
+        SPELL_GHOUL_CLAW                = 47468,
+        SPELL_ANTI_MAGIC_SHELL          = 48707,
+        SPELL_FEL_RUSH                  = 90103,
+        SPELL_EYE_BEAM_TICK             = 90106,
+        SPELL_BLADE_DANCE_STRIKE        = 90107,
+        SPELL_BLADE_DANCE_FINAL         = 90108,
+        SPELL_VENGEFUL_RETREAT          = 90109,
+        SPELL_CHAOS_NOVA                = 90112,
+        SPELL_BLUR                      = 90113,
+        SPELL_FELBLADE                  = 90117,
+        SPELL_FEL_BARRAGE               = 90121,
+        SPELL_FEL_BARRAGE_PULSE         = 90122,
+        SPELL_EYE_BEAM                  = 90105,
+        SPELL_DIVINE_STORM              = 53385,
+        SPELL_EXORCISM                  = 879,
+        SPELL_HAMMER_OF_WRATH           = 24275,
+        SPELL_SEAL_OF_RIGHTEOUSNESS     = 21084,
+        SPELL_SEAL_OF_RIGHTEOUSNESS_HIT = 25742,
+        SPELL_AVENGING_WRATH            = 31884,
+        SPELL_TIGER_PALM                = 90320,
+        SPELL_BLACKOUT_KICK             = 90321,
+        SPELL_RISING_SUN_KICK           = 90322,
+        SPELL_FISTS_OF_FURY             = 90323,
+        SPELL_FISTS_OF_FURY_STRIKE      = 90324,
+        SPELL_SPINNING_CRANE_KICK       = 90325,
+        SPELL_WHIRLING_DRAGON_PUNCH     = 90327,
+        SPELL_WHIRLING_DRAGON_STRIKE    = 90328,
+        SPELL_STORM_EARTH_AND_FIRE      = 90329,
         SPELL_PRAYER_OF_HEALING         = 596,
         SPELL_BINDING_HEAL              = 32546,
         SPELL_PRAYER_OF_MENDING_BUFF    = 41635,    // its ranks 48110, 48111
@@ -1416,6 +1542,205 @@ namespace
     constexpr int32 RENDING_IMPACT_MS = 6000, SHIELDED_ADVANCE_MS = 4000, COMMANDING_FORCE_MS = 6000;
     constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000;
     constexpr float WIDE_RECKONING = 1.3f;
+
+    // The Crimson Tempo's modifiers: slot (0 Rhythm, 1 Crescendo, 2 Cadence) x 5 + choice.
+    enum TempoModifier : uint8
+    {
+        MOD_TEMPO_QUICKENED, MOD_TEMPO_FORGIVING, MOD_TEMPO_FIFTH_BEAT, MOD_TEMPO_RENDING, MOD_TEMPO_SWEEPING,
+        MOD_TEMPO_THUNDERING, MOD_TEMPO_BLOODIED, MOD_TEMPO_EXECUTIONERS, MOD_TEMPO_BLADESTORM, MOD_TEMPO_OVERPOWERING,
+        MOD_TEMPO_BATTLE_TRANCE, MOD_TEMPO_SECOND_WIND, MOD_TEMPO_LINGERING, MOD_TEMPO_ENRAGED, MOD_TEMPO_VICTORIOUS,
+    };
+
+    // The Crimson Tempo's tuning: Mortal Strike or Bloodthirst opens a Tempo for 8 sec (renewed by each). In it, each
+    // of the Hero's melee abilities unlike the one before it adds a Beat (4 at most; 5% Physical damage each), a repeat
+    // loses one. At 4 Beats Mortal Strike or Bloodthirst is a Crescendo: 150% more, and a Crescendo Wave of 57% of
+    // attack power for each Beat spent, to its target and up to 4 other enemies within 8 yards. Overpower's first in a
+    // Tempo adds 2 Beats; Whirlwind's first makes it 2 sec longer; Execute at 4 Beats releases the Wave at 50%.
+    constexpr uint32 TEMPO_MS = 8000, QUICK_TEMPO_MS = 10000, TEMPO_WHIRL_MS = 2000, TEMPO_CHECK_MS = 500;
+    constexpr uint8 TEMPO_BEATS = 4, FIFTH_BEATS = 5, OVERPOWER_BEATS = 2;
+    constexpr int32 BEAT_PCT = 5, ENRAGED_BEAT_PCT = 6;
+    constexpr float CRESCENDO = 2.5f, FIFTH_CRESCENDO = 2.9f, WAVE_AP = 0.57f, WAVE_RANGE = 8.0f;
+    constexpr float EXECUTE_WAVE = 0.5f;
+    constexpr std::size_t WAVE_OTHERS = 4, THUNDERING_OTHERS = 8;
+    // Its options: Quickened Tempo (10 sec), Forgiving Rhythm (a repeat adds a Beat), Fifth Beat (5 Beats, 190%
+    // more), Rending Beat (Rend 2 Beats, its ticks 20% harder in Tempo), Sweeping Rhythm (in Sweeping Strikes, each
+    // Beat strikes another enemy for 40% of a weapon swing); Thundering Crescendo (8 others, 20% more to them),
+    // Bloodied Crescendo (60% of the hit over 6 sec), Executioner's Crescendo (the next Execute within 5 sec at any
+    // health, free, 80% more), Bladestorm Finale (Bladestorm at full Beats spends them: each spin 25% more and a Wave
+    // at 40%), Overpowering Crescendo (Overpower ready, as after a dodge); Battle Trance (20 Rage), Second Wind (3% of
+    // maximum health), Lingering Tempo (1 Beat left, 15 sec apart), Enraged Cadence (6% a Beat in Death Wish, 15 sec
+    // off its cooldown a Crescendo), Victorious Cadence (Victory Rush for 10 sec).
+    constexpr float RENDING_BEAT = 1.2f, SWEEPING_SHARE = 0.4f, SWEEPING_RANGE = 8.0f, THUNDERING_MORE = 1.2f;
+    constexpr float BLOODIED_SHARE = 0.6f, EXECUTIONERS_MORE = 1.8f, BLADESTORM_MORE = 1.25f, BLADESTORM_WAVE = 0.4f;
+    constexpr float TEMPO_SECOND_WIND_PCT = 3.0f * RUNE_THIRD;    // rune power triples it
+    constexpr int32 BLOODIED_MS = 6000, EXECUTIONERS_MS = 5000, BATTLE_TRANCE_RAGE = 200, VICTORIOUS_MS = 10000;
+    constexpr int32 ENRAGED_SOONER_MS = 15000;
+    constexpr uint32 LINGERING_EVERY_MS = 15000, BLADESTORM_FINALE_MS = 6500;
+
+    // The Condemned's modifiers: slot (0 Cut, 1 Sentence, 2 Oath) x 5 + choice.
+    enum CondemnedModifier : uint8
+    {
+        MOD_CONDEMNED_DEEP_CUTS, MOD_CONDEMNED_PATIENT, MOD_CONDEMNED_RENDING, MOD_CONDEMNED_MEASURED,
+        MOD_CONDEMNED_CRUEL,
+        MOD_CONDEMNED_HEAVY, MOD_CONDEMNED_PUBLIC, MOD_CONDEMNED_BLEEDING, MOD_CONDEMNED_STEEL, MOD_CONDEMNED_FINAL,
+        MOD_CONDEMNED_BLOOD_PRICE, MOD_CONDEMNED_GRIM, MOD_CONDEMNED_OPEN_WOUNDS, MOD_CONDEMNED_BERSERKER,
+        MOD_CONDEMNED_WRATHFUL,
+    };
+
+    // The Condemned's tuning: Rend condemns its target for 30 sec (one at a time). Mortal Strike (2 Wounds), Slam,
+    // Overpower (2) and Whirlwind striking it carve Wounds, 5 at most, each 3% more Physical damage from the Hero to
+    // it. At 5 (3 below 20% health) Execute there at any health is the Sentence: the axe falls with it, 70% of attack
+    // power a Wound spent, as Physical.
+    constexpr int32 CONDEMNED_MS = 30000;
+    constexpr uint8 CONDEMNED_WOUNDS = 5, PATIENT_WOUNDS = 7, EXECUTE_RANGE_LESS = 2;
+    constexpr float WOUND_PCT = 3.0f, DEEP_CUTS_PCT = 5.0f, AXE_AP = 0.7f, CONDEMNED_EXECUTE_PCT = 20.0f;
+    // Its options: Deep Cuts (5% a Wound), Patient Blade (7, 5 below 20%), Rending Cuts (Rend 15% harder a Wound),
+    // Measured Slam (Slam 2), Cruel Strikes (Heroic Strike and Cleave a Wound and 5 Rage back); Heavy Sentence (30%
+    // more), Public Execution (10% more, 25% of it to up to 4 others within 8 yards), Bleeding Sentence (15% over 6
+    // sec), Sentence of Steel (Bladestorm's spins carve, a Sentence 30 sec off its cooldown), Final Sentence (60% more
+    // below 35% health); Blood Price (20 Rage), Grim Resolve (4% of maximum health), Open Wounds (1 Wound left),
+    // Berserker's Oath (Berserker Rage 2 Wounds and 10 Rage), Wrathful Oath (Mortal Strike 3 in Death Wish, a Sentence
+    // 10 sec off its cooldown).
+    constexpr float RENDING_CUTS = 0.15f, HEAVY_SENTENCE = 1.3f, PUBLIC_EXECUTION = 1.1f, PUBLIC_SHARE = 0.25f;
+    constexpr float PUBLIC_RANGE = 8.0f, BLEEDING_SENTENCE_SHARE = 0.15f, FINAL_SENTENCE = 1.6f;
+    constexpr float FINAL_BELOW_PCT = 35.0f;
+    constexpr float GRIM_RESOLVE_PCT = 4.0f * RUNE_THIRD;
+    constexpr int32 BLEEDING_SENTENCE_MS = 6000, CRUEL_RAGE = 50, BLOOD_PRICE_RAGE = 200, BERSERKER_RAGE_GAIN = 100;
+    constexpr int32 STEEL_SOONER_MS = 30000, WRATHFUL_OATH_SOONER_MS = 10000;
+    constexpr uint8 BERSERKER_WOUNDS = 2, WRATHFUL_WOUNDS = 3;
+    constexpr std::size_t PUBLIC_TARGETS = 4;
+
+    // The Festering Host's modifiers: slot (0 Rot, 1 Burst, 2 Plague) x 5 + choice.
+    enum HostModifier : uint8
+    {
+        MOD_HOST_SWOLLEN, MOD_HOST_HORDE, MOD_HOST_ENDURING, MOD_HOST_GNAWING, MOD_HOST_BONE,
+        MOD_HOST_CORPSE_ECHO, MOD_HOST_DEFILING, MOD_HOST_PLAGUE_BURST, MOD_HOST_CORPSE_EXPLOSION, MOD_HOST_BLIGHTED,
+        MOD_HOST_VIRULENCE, MOD_HOST_EBON_PLAGUE, MOD_HOST_DEATH_PACT, MOD_HOST_GARGOYLE, MOD_HOST_FEAST,
+    };
+
+    // The Festering Host's tuning: Scourge Strike on an enemy with both the Hero's diseases raises a Festering Husk
+    // by it for 15 sec (3 at most, a 4th replacing the oldest), swinging every 2 sec for 16% of attack power as Shadow.
+    // Death Coil bursts every Husk within 10 yards of its target: each 31% of attack power for every Husk bursting, to
+    // the enemy it attacked, a tenth of that to the other enemies within 6 yards of it, giving them the diseases. The
+    // ghoul's Claw on a Husk's enemy: the Husks 20% faster for 6 sec; a Husk in the Hero's Death and Decay bursts 50%
+    // more; Pestilence bursts them at 70%.
+    constexpr uint32 HUSK_MS = 15000, ENDURING_HUSK_MS = 20000, HUSK_SWING_MS = 2000, HUSK_HASTE_MS = 6000;
+    constexpr std::size_t HUSKS = 3, HORDE_HUSKS = 5;
+    constexpr float HUSK_SWING_AP = 0.16f, HUSK_BURST_AP = 0.31f, HUSK_SPLASH = 0.1f, HUSK_SPLASH_RANGE = 6.0f;
+    constexpr float HUSK_BURST_RANGE = 10.0f, HUSK_HASTE = 1.2f, HUSK_DND = 1.5f, HUSK_PESTILENCE = 0.7f;
+    constexpr uint32 NPC_FESTERING_HUSK = 913560, NPC_DK_GHOUL = 26125;
+    // Its options: Swollen Husks (40% more), Shambling Horde (5, and Blood Strike raises one, 30 sec apart), Enduring
+    // Husks (20 sec, 15% harder swings), Gnawing Husks (25% more to the ghoul's target, 10 sec off Raise Dead a Husk),
+    // Bone Husks (a Bone Shield charge back a Husk, 3 every 20 sec; 35% more while it holds); Corpse Echo (20% a
+    // Husk: another where it burst), Defiling Burst (250% more in Death and Decay), Plague Burst (Pestilence 130%),
+    // Corpse Explosion (bursts every Husk for 130%, no corpse needed), Blighted Burst (15% over 10 sec); Virulence
+    // (the diseases 2 sec longer), Ebon Plague (15% more Shadow damage for 8 sec), Death Pact (on a Husk: 20% of
+    // maximum health), Gargoyle's Host (Gargoyle Strike raises one, 8 sec apart), Anti-Magic Feast (2% of maximum
+    // health absorbed a Husk in Anti-Magic Shell).
+    constexpr float SWOLLEN_HUSKS = 1.4f, ENDURING_SWING = 1.15f, GNAWING_HUSKS = 1.25f, BONE_HUSKS = 1.35f;
+    constexpr float CORPSE_ECHO_CHANCE = 20.0f, DEFILING_BURST = 3.5f, PLAGUE_BURST = 1.3f, CORPSE_BURST = 1.3f;
+    constexpr float BLIGHTED_SHARE = 0.15f, EBON_PLAGUE_PCT = 15.0f, HOST_PACT_PCT = 20.0f;
+    constexpr float FEAST_PCT = 2.0f * RUNE_THIRD, CORPSE_EXPLOSION_REACH = 30.0f;
+    constexpr int32 GNAWING_SOONER_MS = 10000, BLIGHTED_MS = 10000, EBON_PLAGUE_MS = 8000, VIRULENCE_MS = 2000;
+    constexpr int32 FEAST_MS = 10000;
+    constexpr uint32 HORDE_EVERY_MS = 30000, BONE_HUSK_EVERY_MS = 20000, GARGOYLE_HUSK_EVERY_MS = 8000;
+    constexpr uint8 BONE_HUSK_CHARGES = 3;
+
+    // The Returning Glaive's modifiers: slot (0 Anchor, 1 Recall, 2 Fury) x 5 + choice.
+    enum GlaiveModifier : uint8
+    {
+        MOD_GLAIVE_DEEP_ANCHOR, MOD_GLAIVE_TWIN, MOD_GLAIVE_SEARING, MOD_GLAIVE_DEMONIC, MOD_GLAIVE_FELBLADE,
+        MOD_GLAIVE_WIDE, MOD_GLAIVE_RENDING, MOD_GLAIVE_FEL_RUSH, MOD_GLAIVE_NOVA, MOD_GLAIVE_EYE,
+        MOD_GLAIVE_HUNGERING, MOD_GLAIVE_MOMENTUM, MOD_GLAIVE_BLURRED, MOD_GLAIVE_VENGEFUL, MOD_GLAIVE_BARRAGE,
+    };
+
+    // The Returning Glaive's tuning: Throw Glaive buries the glaive in its first target for 10 sec (Anchored), Recall
+    // Glaive in its place. Chaos Strike there deals 5% more a Charge, then adds one (5 at most); Blade Dance adds one
+    // (once a dance), Eye Beam one every 0.5 sec. The recall (Recall Glaive, or the glaive running out) cuts every
+    // enemy on the line between them and the Hero (1.5 yards either side) for 10% of attack power plus 7% a Charge as
+    // Shadow, the Anchored double. Fel Rush through it recalls it at 60%, the dash its line.
+    constexpr int32 ANCHOR_MS = 10000, DEEP_ANCHOR_MS = 15000;
+    constexpr uint8 GLAIVE_CHARGES = 5, DEEP_CHARGES = 7, FULL_CATCH = 5;
+    constexpr float GLAIVE_STRIKE_MORE = 0.05f, RECALL_AP = 0.10f, RECALL_CHARGE_AP = 0.07f, RECALL_ANCHORED = 2.0f;
+    constexpr float RECALL_HALF_WIDTH = 1.5f, FEL_RUSH_RECALL = 0.6f;
+    constexpr uint32 EYE_CHARGE_MS = 500, DANCE_CHARGE_MS = 1500, FEL_RUSH_DASH_MS = 200;
+    // Its options: Deep Anchor (15 sec, 7 Charges), Twin Glaives (a second in the ricochet target: its Charges the
+    // first's, 30% of its recall), Searing Anchor (4% of attack power as Shadow a second), Demonic Anchor (Chaos
+    // Strike 2 in Metamorphosis), Felblade Anchor (Felblade 3); Wide Recall (3 yards), Rending Recall (20% of the hit
+    // over 6 sec), Fel Rush Recall (100%), Nova Recall (Chaos Nova within 8 yards: 3 Charges, then the recall, its cut
+    // stunning 1 sec), Eye of the Glaive (a Charge every 0.2 sec); Hungering Glaive (5 Rage a Charge), Glaive Momentum
+    // (5 or more: 4 sec off Throw Glaive), Blurred Catch (5 or more: Blur for 4 sec, Chaos Strike 25% more while it
+    // lasts), Vengeful Catch (Vengeful Retreat recalls it in full), Barrage Glaive (Fel Barrage within 8 yards a Charge
+    // every 0.25 sec).
+    constexpr float TWIN_SHARE = 0.3f, SEARING_AP = 0.04f, GLAIVE_WIDE_HALF_WIDTH = 3.0f, RENDING_RECALL_SHARE = 0.2f;
+    constexpr float GLAIVE_NEAR = 8.0f, BLURRED_MORE = 1.25f;
+    constexpr int32 RENDING_RECALL_MS = 6000, NOVA_STUN_MS = 1000, HUNGERING_RAGE = 50, MOMENTUM_SOONER_MS = 4000;
+    constexpr int32 BLURRED_MS = 4000;
+    constexpr uint32 EYE_OF_THE_GLAIVE_MS = 200, BARRAGE_CHARGE_MS = 250, SEARING_EVERY_MS = 1000;
+    constexpr uint8 DEMONIC_CHARGES = 2, FELBLADE_CHARGES = 3, NOVA_CHARGES = 3;
+
+    // The Final Verdict's modifiers: slot (0 Zeal, 1 Verdict, 2 Sentence) x 5 + choice.
+    enum VerdictModifier : uint8
+    {
+        MOD_VERDICT_FERVENT, MOD_VERDICT_EXORCIST_ZEAL, MOD_VERDICT_CADENCE, MOD_VERDICT_STORM, MOD_VERDICT_SWIFT,
+        MOD_VERDICT_HEAVY, MOD_VERDICT_ECHOING, MOD_VERDICT_CONSECRATED, MOD_VERDICT_EXORCIST, MOD_VERDICT_CRUSADER,
+        MOD_VERDICT_SENTENCE, MOD_VERDICT_FINAL, MOD_VERDICT_BURNING, MOD_VERDICT_MOMENTUM, MOD_VERDICT_WRATHFUL,
+    };
+
+    // The Final Verdict's tuning: Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath each grant a Zeal (5 at
+    // most, 20 sec, renewed). Judgement spends it all on the Verdict: 40% of the Hero's power plus 45% a Zeal, Holy, a
+    // melee strike (it crits); power: the higher of Holy spell power and half the attack power. In Avenging Wrath,
+    // Crusader Strike grants one more; with Seal of Righteousness the Verdict strikes with the seal once a Zeal; on an
+    // enemy below 20% it readies Hammer of Wrath.
+    constexpr uint8 ZEAL_MOST = 5, CADENCE_SEALS = 4, STORM_ZEAL_MOST = 3, STORM_ZEAL_LONE = 2, MOMENTUM_ZEAL = 4;
+    constexpr int32 ZEAL_MS = 20000;
+    constexpr float VERDICT_POWER = 0.4f, VERDICT_ZEAL = 0.45f, VERDICT_HAMMER_PCT = 20.0f;
+    constexpr float SEAL_AP = 0.022f, SEAL_SP = 0.044f;      // Seal of Righteousness' own (spell_paladin.cpp)
+    // Its options: Fervent Strikes (Crusader Strike 2), Exorcist Zeal (Exorcism 2, cast 50% faster: its marker's spell
+    // modifier), Righteous Cadence (every 4th seal hit one), Storm of Zeal (Divine Storm one an enemy, 3 at most, 2 on
+    // a lone one), Swift Judgement (8 sec: its marker's); Heavy Hammer (25% more), Echoing Verdict (30% again 1.5 sec
+    // later), Consecrated Verdict (in their Consecration 30% more, 20% of it to the others there), Exorcist Verdict
+    // (Exorcism ready and instant; Exorcism a lesser Verdict at 50%, spending none), Crusader Verdict (Crusader Strike
+    // ready, and its next hit 80% of power more as Holy); Sentence (15% more Holy damage from them for 10 sec), Final
+    // Judgement (60% more below 35%), Burning Sentence (25% over 6 sec), Zealous Momentum (4 or more: 25% faster for 6
+    // sec), Wrathful Verdict (4 sec off Avenging Wrath a Zeal).
+    constexpr float HEAVY_HAMMER = 1.25f, ECHOING_VERDICT_SHARE = 0.3f, CONSECRATED_VERDICT = 1.3f;
+    constexpr float CONSECRATED_SHARE = 0.2f;
+    constexpr float EXORCIST_SHARE = 0.5f, CRUSADER_VERDICT_POWER = 0.8f, VERDICT_SENTENCE_PCT = 15.0f;
+    constexpr float FINAL_JUDGEMENT = 1.6f, FINAL_JUDGEMENT_BELOW_PCT = 35.0f, BURNING_SENTENCE_SHARE = 0.25f;
+    constexpr int32 VERDICT_SENTENCE_MS = 10000, BURNING_SENTENCE_MS = 6000, ZEALOUS_MOMENTUM_MS = 6000;
+    constexpr int32 CRUSADER_VERDICT_MS = 10000, WRATHFUL_VERDICT_SOONER_MS = 4000;
+    constexpr uint32 ECHOING_VERDICT_MS = 1500;
+    constexpr float VERDICT_GROUND_REACH = 30.0f;    // Consecrated Verdict: the enemies looked for in the ground
+
+    // The Rising Dragon's modifiers: slot (0 Flow, 1 Dragon, 2 Spirit) x 5 + choice.
+    enum DragonModifier : uint8
+    {
+        MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_BLACKOUT_COMBO, MOD_DRAGON_FISTS, MOD_DRAGON_CRANE_FLOW, MOD_DRAGON_UNBROKEN,
+        MOD_DRAGON_GREATER, MOD_DRAGON_TWIN, MOD_DRAGON_COILING, MOD_DRAGON_BREATH, MOD_DRAGON_SERPENTS_WAKE,
+        MOD_DRAGON_STORM, MOD_DRAGON_INNER_PEACE, MOD_DRAGON_BLACKOUT_STRIKE, MOD_DRAGON_COMBO, MOD_DRAGON_ANCIENT,
+    };
+
+    // The Rising Dragon's tuning: each Windwalker strike unlike the last adds a Dragon Coil (5 at most, 15 sec,
+    // renewed), 2% more Windwalker damage each (Coil's spell modifier). Rising Sun Kick at 5 is Rising Dragon: the
+    // Coils spent, a jade dragon bursts from its target for 75% of attack power as Nature, a melee strike (it crits).
+    constexpr uint8 DRAGON_COILS = 5;
+    constexpr int32 DRAGON_COIL_MS = 15000, COIL_PCT = 2, UNBROKEN_COIL_PCT = 3;
+    constexpr float DRAGON_AP = 0.75f;
+    // Its options: Tiger Flow (Tiger Palm 2), Blackout Combo (Blackout Kick after Tiger Palm 2), Fists of the Dragon (a
+    // Coil a Fists of Fury strike), Crane Flow (Spinning Crane Kick a Coil a point past 2), Unbroken Flow (repeats too,
+    // 3% a Coil); Greater Dragon (35% more), Twin Dragons (35% again 1 sec later), Coiling Dragon (40% over 6 sec),
+    // Dragon's Breath (25% to every enemy within 8 yards of the target, itself too), Serpent's Wake (Whirling Dragon
+    // Punch ready, its next 50% more); Storm Dragon (10 sec off Storm, Earth, and Fire), Inner Peace (40 Energy),
+    // Blackout Strike (Blackout Kick ready, its next 2 100% more), Dragon Combo (3 combo points), Ancient Dragon (60%
+    // more below 35%).
+    constexpr uint8 TIGER_FLOW_COILS = 2, BLACKOUT_COMBO_COILS = 2, CRANE_FLOW_PAST = 2, BLACKOUT_STRIKES = 2;
+    constexpr int8 DRAGON_COMBO_POINTS = 3;
+    constexpr float GREATER_DRAGON = 1.35f, TWIN_DRAGON_SHARE = 0.35f, COILING_SHARE = 0.4f, BREATH_SHARE = 0.25f;
+    constexpr float BREATH_RANGE = 8.0f, SERPENTS_WAKE = 1.5f, BLACKOUT_STRIKE_MORE = 2.0f, ANCIENT_DRAGON = 1.6f;
+    constexpr float ANCIENT_BELOW_PCT = 35.0f;
+    constexpr int32 COILING_MS = 6000, STORM_DRAGON_SOONER_MS = 10000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
+    constexpr uint32 TWIN_DRAGON_MS = 1000, SERPENT_SPIN_MS = 1500;
 
     // The Hollow Congregation's modifiers (its Extended Options, a redesign): slot (0 Congregation, 1 Sermon, 2
     // Command) x 5 + choice. The Sermon's first three are the ones it had; the other two slots are new (their picks
@@ -2265,6 +2590,32 @@ namespace
             { RUNE_IRON_RECKONING, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_SHIELD_BLOCK }, { SPELL_SHIELD_SLAM } }, SPELL_RUNE_IRON_RECKONING, SPELL_IRON_MODIFIER_FIRST,
               MAX_CHOICES },
+            // Melee DPS: Mortal Strike or Bloodthirst opens the Tempo, and is its Crescendo.
+            { RUNE_CRIMSON_TEMPO, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_MORTAL_STRIKE, SPELL_BLOODTHIRST } }, SPELL_RUNE_CRIMSON_TEMPO, SPELL_TEMPO_MODIFIER_FIRST,
+              MAX_CHOICES },
+            // Melee DPS: Scourge Strike raises the Husks, Death Coil bursts them.
+            { RUNE_FESTERING_HOST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_SCOURGE_STRIKE }, { SPELL_DEATH_COIL_DK } }, SPELL_RUNE_FESTERING_HOST,
+              SPELL_HOST_MODIFIER_FIRST, MAX_CHOICES },
+            // DPS: Throw Glaive buries the glaive, Chaos Strike charges it (the recall needs no melee).
+            { RUNE_RETURNING_GLAIVE,
+              uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_THROW_GLAIVE }, { SPELL_CHAOS_STRIKE } }, SPELL_RUNE_RETURNING_GLAIVE,
+              SPELL_GLAIVE_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: Rend condemns, Mortal Strike or Slam carves, Execute passes the Sentence.
+            { RUNE_CONDEMNED, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_REND }, { SPELL_EXECUTE }, { SPELL_MORTAL_STRIKE, SPELL_SLAM } }, SPELL_RUNE_CONDEMNED,
+              SPELL_CONDEMNED_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: the Paladin's strikes build Zeal, Judgement calls the Verdict.
+            { RUNE_FINAL_VERDICT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE },
+                { SPELL_CRUSADER_STRIKE, SPELL_DIVINE_STORM, SPELL_EXORCISM, SPELL_HAMMER_OF_WRATH } },
+              SPELL_RUNE_FINAL_VERDICT, SPELL_VERDICT_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: every new Windwalker strike coils the dragon, Rising Sun Kick sets it loose.
+            { RUNE_RISING_DRAGON, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_RISING_SUN_KICK }, { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK } }, SPELL_RUNE_RISING_DRAGON,
+              SPELL_DRAGON_MODIFIER_FIRST, MAX_CHOICES },
         };
         return runes;
     }
@@ -2354,6 +2705,77 @@ namespace
                 case MOD_IRON_LAST_BASTION: return { { SPELL_REVENGE } };
                 case MOD_IRON_WALL_OF_IRON: return { { SPELL_SHIELD_WALL } };
                 default: break;
+            }
+        if (rune == RUNE_CRIMSON_TEMPO)
+            switch (modifier)
+            {
+                case MOD_TEMPO_RENDING: return { { SPELL_REND } };
+                case MOD_TEMPO_SWEEPING: return { { SPELL_SWEEPING_STRIKES } };
+                case MOD_TEMPO_EXECUTIONERS: return { { SPELL_EXECUTE } };
+                case MOD_TEMPO_BLADESTORM: return { { SPELL_BLADESTORM } };
+                case MOD_TEMPO_OVERPOWERING: return { { SPELL_OVERPOWER } };
+                case MOD_TEMPO_ENRAGED: return { { SPELL_DEATH_WISH } };
+                case MOD_TEMPO_VICTORIOUS: return { { SPELL_VICTORY_RUSH } };
+                default: return {};
+            }
+        if (rune == RUNE_FESTERING_HOST)
+            switch (modifier)
+            {
+                case MOD_HOST_GNAWING: return { { SPELL_RAISE_DEAD } };
+                case MOD_HOST_BONE: return { { SPELL_BONE_SHIELD } };
+                case MOD_HOST_DEFILING: return { { SPELL_DEATH_AND_DECAY } };
+                case MOD_HOST_PLAGUE_BURST: return { { SPELL_PESTILENCE } };
+                case MOD_HOST_CORPSE_EXPLOSION: return { { SPELL_CORPSE_EXPLOSION } };
+                case MOD_HOST_BLIGHTED: return { { SPELL_UNHOLY_BLIGHT } };
+                case MOD_HOST_DEATH_PACT: return { { SPELL_DEATH_PACT } };
+                case MOD_HOST_GARGOYLE: return { { SPELL_SUMMON_GARGOYLE } };
+                case MOD_HOST_FEAST: return { { SPELL_ANTI_MAGIC_SHELL } };
+                default: return {};
+            }
+        if (rune == RUNE_RETURNING_GLAIVE)
+            switch (modifier)
+            {
+                case MOD_GLAIVE_DEMONIC: return { { SPELL_METAMORPHOSIS_DH } };
+                case MOD_GLAIVE_FELBLADE: return { { SPELL_FELBLADE } };
+                case MOD_GLAIVE_FEL_RUSH: return { { SPELL_FEL_RUSH } };
+                case MOD_GLAIVE_NOVA: return { { SPELL_CHAOS_NOVA } };
+                case MOD_GLAIVE_EYE: return { { SPELL_EYE_BEAM } };
+                case MOD_GLAIVE_BLURRED: return { { SPELL_BLUR } };
+                case MOD_GLAIVE_VENGEFUL: return { { SPELL_VENGEFUL_RETREAT } };
+                case MOD_GLAIVE_BARRAGE: return { { SPELL_FEL_BARRAGE } };
+                default: return {};
+            }
+        if (rune == RUNE_CONDEMNED)
+            switch (modifier)
+            {
+                case MOD_CONDEMNED_MEASURED: return { { SPELL_SLAM } };
+                case MOD_CONDEMNED_CRUEL: return { { SPELL_HEROIC_STRIKE, SPELL_CLEAVE } };
+                case MOD_CONDEMNED_STEEL: return { { SPELL_BLADESTORM } };
+                case MOD_CONDEMNED_BERSERKER: return { { SPELL_BERSERKER_RAGE } };
+                case MOD_CONDEMNED_WRATHFUL: return { { SPELL_DEATH_WISH } };
+                default: return {};
+            }
+        if (rune == RUNE_FINAL_VERDICT)
+            switch (modifier)
+            {
+                case MOD_VERDICT_FERVENT: case MOD_VERDICT_CRUSADER: return { { SPELL_CRUSADER_STRIKE } };
+                case MOD_VERDICT_EXORCIST_ZEAL: case MOD_VERDICT_EXORCIST: return { { SPELL_EXORCISM } };
+                case MOD_VERDICT_CADENCE: return { { SPELL_SEAL_OF_RIGHTEOUSNESS } };
+                case MOD_VERDICT_STORM: return { { SPELL_DIVINE_STORM } };
+                case MOD_VERDICT_CONSECRATED: return { { SPELL_CONSECRATION } };
+                case MOD_VERDICT_WRATHFUL: return { { SPELL_AVENGING_WRATH } };
+                default: return {};
+            }
+        if (rune == RUNE_RISING_DRAGON)
+            switch (modifier)
+            {
+                case MOD_DRAGON_TIGER_FLOW: case MOD_DRAGON_INNER_PEACE: return { { SPELL_TIGER_PALM } };
+                case MOD_DRAGON_BLACKOUT_COMBO: case MOD_DRAGON_BLACKOUT_STRIKE: return { { SPELL_BLACKOUT_KICK } };
+                case MOD_DRAGON_FISTS: return { { SPELL_FISTS_OF_FURY } };
+                case MOD_DRAGON_CRANE_FLOW: case MOD_DRAGON_COMBO: return { { SPELL_SPINNING_CRANE_KICK } };
+                case MOD_DRAGON_SERPENTS_WAKE: return { { SPELL_WHIRLING_DRAGON_PUNCH } };
+                case MOD_DRAGON_STORM: return { { SPELL_STORM_EARTH_AND_FIRE } };
+                default: return {};
             }
         if (rune == RUNE_TRUESHOT)
             switch (modifier)
@@ -2819,6 +3241,35 @@ namespace
         bool IronReleased = false, IronShockwave = false, IronRevenge = false, IronCircle = false;
         bool IronDevastate = false, IronConcussive = false, IronVengeful = false;
 
+        // The Crimson Tempo: the Tempo's end and its last ability (a first rank), what it has had (game ms).
+        uint32 TempoUntil = 0, TempoAbility = 0, TempoLingerAt = 0, TempoCheck = 0, BladeFinaleUntil = 0;
+        uint8 BladeFinaleBeats = 0;
+        bool TempoOverpowered = false, TempoWhirled = false;
+        // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence).
+        ObjectGuid CondemnedTarget;
+        uint8 SentenceWounds = 0;
+        // The Festering Host: its Husks (oldest first), each with the enemy it attacks; the options' times (game ms).
+        struct Husk
+        {
+            ObjectGuid Body, Enemy;
+            uint32 Until = 0, SwingAt = 0;
+        };
+        std::vector<Husk> Husks;
+        uint32 HostHordeAt = 0, HostBoneAt = 0, HostGargoyleAt = 0, HostHasteUntil = 0;
+        uint8 HostBoneCharges = 0;
+        bool HostPactHusk = false;                  // Death Pact is taking a Husk
+        // The Returning Glaive: the enemy holding it (and Twin Glaives' second), its Charges, where it lies.
+        ObjectGuid GlaiveTarget, GlaiveTwin;
+        Position GlaiveAt;
+        uint8 GlaiveCharges = 0;
+        bool GlaiveRecalling = false;
+        uint32 GlaiveEyeAt = 0, GlaiveDanceAt = 0, GlaiveBarrageAt = 0, GlaiveSearAt = 0, GlaiveBlurUntil = 0;
+        // The Final Verdict: Righteous Cadence's seal hits; the Verdict's own seal strikes (not counted).
+        uint8 VerdictSeals = 0;
+        bool VerdictSealing = false;
+        // The Rising Dragon: the last Windwalker strike (a first rank); Serpent's Wake's spin (game ms).
+        uint32 DragonLast = 0, SerpentUntil = 0;
+
         // The Dawnbound Crusader: the vow, the mark, the echo's time and charges (game ms), Communion's turn,
         // Shared Pilgrimage's places.
         ObjectGuid Vow, DawnMark;
@@ -3181,6 +3632,7 @@ namespace
     void ClearLegends(Player* player);
     void DismissBeast(Player* player);
     void ClearNewest(Player* player);
+    void ClearStrikers(Player* player);
 
     // Stacks, the Felguard and the imps gone (death, prestige, a spec or modifier change).
     void ClearCombat(Player* player)
@@ -4449,6 +4901,12 @@ namespace
             case SPELL_WINTER_WOUND: return SPELL_WINTER_WOUND_TICK;
             case SPELL_BLAZING_BLEED: return SPELL_BLAZING_BLEED_TICK;
             case SPELL_FROSTBITE: return SPELL_FROSTBITE_TICK;
+            case SPELL_BLOODIED_CRESCENDO: return SPELL_BLOODIED_CRESCENDO_TICK;
+            case SPELL_BLIGHTED_BURST: return SPELL_BLIGHTED_BURST_TICK;
+            case SPELL_RENDING_RECALL: return SPELL_RENDING_RECALL_TICK;
+            case SPELL_BLEEDING_SENTENCE: return SPELL_BLEEDING_SENTENCE_TICK;
+            case SPELL_BURNING_SENTENCE: return SPELL_BURNING_SENTENCE_TICK;
+            case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             default: return 0;
         }
     }
@@ -7423,6 +7881,7 @@ namespace
         player->RemoveDynObject(SPELL_SCALDING_GROUND);
         DismissBeast(player);
         ClearNewest(player);
+        ClearStrikers(player);
     }
 
     // At each login and rune change: what earlier drafts taught or left on the Hero, gone.
@@ -12190,6 +12649,1506 @@ namespace
         ClearDuelists(player);
     }
 
+    // ---- Shared by the striker runes (the Crimson Tempo, the Festering Host, the Returning Glaive, the Condemned,
+    // the Final Verdict, the Rising Dragon) --------------------------------------------------------------------------
+
+    // A stacking aura of the Hero's on the unit at count stacks (0: gone), for ms (0: its time left); per: its amount
+    // a stack where the script sets it (0: the spell's own).
+    Aura* SetStacks(Player* player, Unit* unit, uint32 spellId, uint8 count, int32 ms = 0, int32 per = 0)
+    {
+        if (!unit)
+            return nullptr;
+        if (!count)
+        {
+            unit->RemoveAurasDueToSpell(spellId, player->GetGUID());
+            return nullptr;
+        }
+        Aura* aura = unit->GetAura(spellId, player->GetGUID());
+        if (!aura)
+            aura = player->AddAura(spellId, unit);
+        if (!aura)
+            return nullptr;
+        if (aura->GetStackAmount() != count)
+            aura->SetStackAmount(count);
+        if (ms > 0)
+        {
+            aura->SetMaxDuration(ms);
+            aura->SetDuration(ms);
+        }
+        if (per)
+            if (AuraEffect* effect = aura->GetEffect(EFFECT_0))
+                effect->ChangeAmount(per * count);
+        return aura;
+    }
+
+    uint8 StacksOf(Player* player, Unit* unit, uint32 spellId)
+    {
+        Aura* aura = unit ? unit->GetAura(spellId, player->GetGUID()) : nullptr;
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    float AttackPower(Player* player)
+    {
+        return player->GetTotalAttackPowerValue(BASE_ATTACK);
+    }
+
+    // A main-hand swing's average (its bonuses in it).
+    float WeaponSwing(Player* player)
+    {
+        return (player->GetFloatValue(UNIT_FIELD_MINDAMAGE) + player->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2.0f;
+    }
+
+    // The Hero's ground of a spell (any rank) with the object in its radius.
+    bool InOwnGround(Player* player, uint32 firstRank, WorldObject* object)
+    {
+        for (uint32 id = firstRank; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (DynamicObject* ground = player->GetDynObject(id))
+                return ground->GetMapId() == object->GetMapId()
+                    && ground->GetExactDist(object) <= ground->GetRadius();
+        return false;
+    }
+
+    // A cooldown of the Hero's (the rank they know) shortened by ms, or finished (ms 0).
+    void Sooner(Player* player, uint32 firstRank, int32 ms)
+    {
+        uint32 known = KnownRank(player, firstRank);
+        if (!known)
+            return;
+        if (ms)
+            player->ModifySpellCooldown(known, -ms);
+        else
+            player->RemoveSpellCooldown(known, true);
+    }
+
+    // ---- The Crimson Tempo -------------------------------------------------------------------------------------
+
+    bool HasTempoMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_TEMPO_MODIFIER_FIRST, modifier);
+    }
+
+    bool InTempo(Player* player)
+    {
+        uint32 until = StateOf(player).TempoUntil;
+        return until && Now() < until;
+    }
+
+    uint8 TempoBeats(Player* player)
+    {
+        return InTempo(player) ? StacksOf(player, player, SPELL_TEMPO_BEAT) : 0;
+    }
+
+    uint8 TempoMost(Player* player)
+    {
+        return HasTempoMarker(player, MOD_TEMPO_FIFTH_BEAT) ? FIFTH_BEATS : TEMPO_BEATS;
+    }
+
+    // The Beats at count for what is left of the Tempo (5% each; 6% in Death Wish with Enraged Cadence).
+    void SetBeats(Player* player, uint8 count)
+    {
+        State& state = StateOf(player);
+        int32 left = InTempo(player) ? int32(state.TempoUntil - Now()) : 0;
+        int32 per = HasTempoMarker(player, MOD_TEMPO_ENRAGED) && player->HasAura(SPELL_DEATH_WISH) ? ENRAGED_BEAT_PCT
+            : BEAT_PCT;
+        SetStacks(player, player, SPELL_TEMPO_BEAT, left ? count : 0, left, per);
+    }
+
+    int32 TempoLength(Player* player)
+    {
+        return int32(HasTempoMarker(player, MOD_TEMPO_QUICKENED) ? QUICK_TEMPO_MS : TEMPO_MS);
+    }
+
+    // A Tempo opened (none running, or one a Crescendo just spent): its 8 sec, its Overpower and Whirlwind unused.
+    void OpenTempo(Player* player, uint32 first, uint8 beats)
+    {
+        State& state = StateOf(player);
+        state.TempoUntil = Now() + uint32(TempoLength(player));
+        state.TempoAbility = first;
+        state.TempoOverpowered = state.TempoWhirled = false;
+        SetBeats(player, beats);
+    }
+
+    // Mortal Strike or Bloodthirst without a Crescendo: the Tempo opened, or renewed (its Beats kept).
+    void RenewTempo(Player* player, uint32 first)
+    {
+        if (!InTempo(player))
+        {
+            OpenTempo(player, first, 0);
+            return;
+        }
+        State& state = StateOf(player);
+        uint8 beats = TempoBeats(player);
+        state.TempoUntil = Now() + uint32(TempoLength(player));
+        state.TempoAbility = first;
+        SetBeats(player, beats);
+    }
+
+    // The Crescendo Wave: 57% of attack power a Beat, to the primary and up to 4 other enemies within 8 yards of it
+    // (Thundering Crescendo: 8, 20% more to them); the Physical bonuses and the Beats raise it.
+    void CrescendoWave(Player* player, Unit* primary, uint8 beats, float share)
+    {
+        float amount = AttackPower(player) * WAVE_AP * float(beats) * share;
+        if (amount < 1.0f)
+            return;
+        bool thundering = HasTempoMarker(player, MOD_TEMPO_THUNDERING);
+        std::size_t others = thundering ? THUNDERING_OTHERS : WAVE_OTHERS;
+        WorldObject* center = primary ? static_cast<WorldObject*>(primary) : static_cast<WorldObject*>(player);
+        if (Valid(player, primary))
+            Strike(player, primary, SPELL_CRESCENDO_WAVE, amount);
+        std::size_t struck = 0;
+        for (Unit* enemy : EnemiesAround(player, center, WAVE_RANGE))
+        {
+            if (enemy == primary)
+                continue;
+            if (struck++ >= others)
+                break;
+            Strike(player, enemy, SPELL_CRESCENDO_WAVE, amount * (thundering ? THUNDERING_MORE : 1.0f));
+        }
+    }
+
+    // One of the Beats' abilities cast in the Tempo: a Beat if unlike the last (Overpower's first 2, Rend 2 with
+    // Rending Beat), one lost on a repeat (Forgiving Rhythm: gained instead).
+    void TempoBeat(Player* player, uint32 first, Unit* target)
+    {
+        if (!InTempo(player))
+            return;
+        State& state = StateOf(player);
+        uint8 beats = TempoBeats(player);
+        int32 gain = 1;
+        if (first == state.TempoAbility && !HasTempoMarker(player, MOD_TEMPO_FORGIVING))
+            gain = -1;
+        else if (first == SPELL_OVERPOWER && !state.TempoOverpowered)
+        {
+            state.TempoOverpowered = true;
+            gain = OVERPOWER_BEATS;
+        }
+        else if (first == SPELL_REND && HasTempoMarker(player, MOD_TEMPO_RENDING))
+            gain = 2;
+        state.TempoAbility = first;
+        if (first == SPELL_WHIRLWIND && !state.TempoWhirled)
+        {
+            state.TempoWhirled = true;
+            state.TempoUntil += TEMPO_WHIRL_MS;
+        }
+        uint8 after = uint8(std::clamp<int32>(int32(beats) + gain, 0, TempoMost(player)));
+        if (gain < 0)
+            player->CastSpell(player, SPELL_TEMPO_REPEAT, true);
+        // Sweeping Rhythm: each Beat strikes a second enemy beside the target for 40% of a swing.
+        else if (HasTempoMarker(player, MOD_TEMPO_SWEEPING) && player->HasAura(SPELL_SWEEPING_STRIKES) && target)
+            for (Unit* enemy : EnemiesAround(player, target, SWEEPING_RANGE))
+                if (enemy != target)
+                {
+                    for (int32 beat = 0; beat < gain; ++beat)
+                        Strike(player, enemy, SPELL_SWEEPING_RHYTHM, WeaponSwing(player) * SWEEPING_SHARE);
+                    break;
+                }
+        SetBeats(player, after);
+        Trace(player, Acore::StringFormat("Tempo: {} Beats", after));
+    }
+
+    // Mortal Strike's or Bloodthirst's damage at full Beats: the Crescendo, 150% more (Fifth Beat: 190%).
+    float TempoDamage(Player* player)
+    {
+        if (TempoBeats(player) < TempoMost(player))
+            return 1.0f;
+        return HasTempoMarker(player, MOD_TEMPO_FIFTH_BEAT) ? FIFTH_CRESCENDO : CRESCENDO;
+    }
+
+    // The Crescendo landed: the Wave (before the Beats go: they raise it), the ring, its options, a new Tempo.
+    void TempoCrescendo(Player* player, Unit* target, uint32 first, float hit)
+    {
+        State& state = StateOf(player);
+        uint8 beats = TempoBeats(player);
+        CrescendoWave(player, target, beats, 1.0f);
+        player->CastSpell(target, SPELL_CRESCENDO_RING, true);
+        if (HasTempoMarker(player, MOD_TEMPO_BLOODIED) && target->IsAlive())
+            AddDot(player, target, SPELL_BLOODIED_CRESCENDO, hit * BLOODIED_SHARE, BLOODIED_MS);
+        if (HasTempoMarker(player, MOD_TEMPO_EXECUTIONERS))
+            Lasting(player, player, SPELL_EXECUTIONERS_CRESCENDO, EXECUTIONERS_MS);
+        if (HasTempoMarker(player, MOD_TEMPO_OVERPOWERING))
+        {
+            player->ModifyAuraState(AuraStateType(6), true);       // Overpower's, as after a dodge (rune_effects.cpp)
+            player->StartReactiveTimer(REACTIVE_OVERPOWER);
+        }
+        if (HasTempoMarker(player, MOD_TEMPO_BATTLE_TRANCE))
+            player->ModifyPower(POWER_RAGE, BATTLE_TRANCE_RAGE);
+        if (HasTempoMarker(player, MOD_TEMPO_SECOND_WIND))
+            Mend(player, player, SPELL_TEMPO_SECOND_WIND,
+                float(player->GetMaxHealth()) * TEMPO_SECOND_WIND_PCT / 100.0f);
+        if (HasTempoMarker(player, MOD_TEMPO_ENRAGED))
+            Sooner(player, SPELL_DEATH_WISH, ENRAGED_SOONER_MS);
+        if (HasTempoMarker(player, MOD_TEMPO_VICTORIOUS))
+            Lasting(player, player, SPELL_VICTORIOUS, VICTORIOUS_MS);
+        uint8 left = 0;
+        if (HasTempoMarker(player, MOD_TEMPO_LINGERING) && Ready(state.TempoLingerAt, LINGERING_EVERY_MS))
+        {
+            state.TempoLingerAt = Now();
+            left = 1;
+        }
+        OpenTempo(player, first, left);
+        Trace(player, Acore::StringFormat("Crescendo: {} Beats", beats));
+    }
+
+    // Execute at full Beats: the Wave at 50%, the Beats kept.
+    void TempoExecute(Player* player, Unit* target)
+    {
+        uint8 beats = TempoBeats(player);
+        if (beats >= TempoMost(player))
+            CrescendoWave(player, target, beats, EXECUTE_WAVE);
+    }
+
+    // Bladestorm Finale: Bladestorm at full Beats spends them on its spins.
+    void TempoBladestorm(Player* player)
+    {
+        uint8 beats = TempoBeats(player);
+        if (!HasTempoMarker(player, MOD_TEMPO_BLADESTORM) || beats < TempoMost(player))
+            return;
+        State& state = StateOf(player);
+        state.BladeFinaleUntil = Now() + BLADESTORM_FINALE_MS;
+        state.BladeFinaleBeats = beats;
+        SetBeats(player, 0);
+    }
+
+    bool InBladeFinale(Player* player)
+    {
+        uint32 until = StateOf(player).BladeFinaleUntil;
+        return until && Now() < until;
+    }
+
+    // The Tempo run out: its Beats gone. Enraged Cadence's 6% follows Death Wish on and off.
+    void TempoTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (!state.TempoUntil || Now() >= state.TempoUntil)
+        {
+            state.TempoUntil = 0;
+            player->RemoveAurasDueToSpell(SPELL_TEMPO_BEAT);
+            return;
+        }
+        state.TempoCheck += diff;
+        if (state.TempoCheck < TEMPO_CHECK_MS || !HasTempoMarker(player, MOD_TEMPO_ENRAGED))
+            return;
+        state.TempoCheck = 0;
+        if (uint8 beats = TempoBeats(player))
+            SetBeats(player, beats);
+    }
+
+    // ---- The Condemned -----------------------------------------------------------------------------------------
+
+    bool HasCondemnedMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_CONDEMNED_MODIFIER_FIRST, modifier);
+    }
+
+    // This is the Hero's Condemned.
+    bool IsCondemned(Player* player, Unit* unit)
+    {
+        return unit && StateOf(player).CondemnedTarget == unit->GetGUID()
+            && unit->HasAura(SPELL_CONDEMNED, player->GetGUID());
+    }
+
+    uint8 CondemnedWounds(Player* player, Unit* unit)
+    {
+        return IsCondemned(player, unit) ? StacksOf(player, unit, SPELL_CONDEMNED_WOUND) : 0;
+    }
+
+    uint8 WoundsMost(Player* player)
+    {
+        return HasCondemnedMarker(player, MOD_CONDEMNED_PATIENT) ? PATIENT_WOUNDS : CONDEMNED_WOUNDS;
+    }
+
+    // The Wounds a Sentence needs: 5 (Patient Blade 7), 2 fewer below 20% health.
+    uint8 WoundsNeeded(Player* player, Unit* unit)
+    {
+        uint8 need = WoundsMost(player);
+        return unit->GetHealthPct() < CONDEMNED_EXECUTE_PCT ? need - EXECUTE_RANGE_LESS : need;
+    }
+
+    // Rend: its target Condemned for 30 sec, the last one's mark and Wounds gone.
+    void CondemnedMark(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        uint8 wounds = 0;
+        if (state.CondemnedTarget != target->GetGUID())
+        {
+            if (Unit* old = state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget) : nullptr)
+            {
+                old->RemoveAurasDueToSpell(SPELL_CONDEMNED, player->GetGUID());
+                old->RemoveAurasDueToSpell(SPELL_CONDEMNED_WOUND, player->GetGUID());
+            }
+        }
+        else
+            wounds = CondemnedWounds(player, target);
+        state.CondemnedTarget = target->GetGUID();
+        Lasting(player, target, SPELL_CONDEMNED, CONDEMNED_MS);
+        if (wounds)
+            SetStacks(player, target, SPELL_CONDEMNED_WOUND, wounds, CONDEMNED_MS);
+    }
+
+    // Wounds carved into the Condemned, for as long as its mark lasts.
+    void CondemnedCarve(Player* player, Unit* target, uint8 count)
+    {
+        if (!count || !IsCondemned(player, target))
+            return;
+        Aura* mark = target->GetAura(SPELL_CONDEMNED, player->GetGUID());
+        uint8 wounds = std::min<uint8>(WoundsMost(player), CondemnedWounds(player, target) + count);
+        SetStacks(player, target, SPELL_CONDEMNED_WOUND, wounds, mark ? mark->GetDuration() : CONDEMNED_MS);
+        Trace(player, Acore::StringFormat("Condemned: {} Wounds", wounds));
+    }
+
+    // Execute begun on the Condemned with the Wounds it needs: the Sentence, its Wounds taken as it is cast.
+    void CondemnedExecute(Player* player, Unit* target)
+    {
+        uint8 wounds = CondemnedWounds(player, target);
+        if (!wounds || wounds < WoundsNeeded(player, target))
+            return;
+        StateOf(player).SentenceWounds = wounds;
+        target->RemoveAurasDueToSpell(SPELL_CONDEMNED_WOUND, player->GetGUID());
+    }
+
+    // Execute is free of its health rule on the Condemned at the Wounds the Sentence needs.
+    bool CondemnedFrees(Player* player, Unit* target)
+    {
+        return player->HasAura(SPELL_RUNE_CONDEMNED) && CondemnedWounds(player, target)
+            && CondemnedWounds(player, target) >= WoundsNeeded(player, target);
+    }
+
+    // The Sentence's axe as Execute lands: 70% of attack power a Wound, and its options.
+    void CondemnedSentence(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        uint8 wounds = state.SentenceWounds;
+        state.SentenceWounds = 0;
+        if (!wounds)
+            return;
+        float amount = AttackPower(player) * AXE_AP * float(wounds);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_HEAVY))
+            amount *= HEAVY_SENTENCE;
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_PUBLIC))
+            amount *= PUBLIC_EXECUTION;
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_FINAL) && target->GetHealthPct() < FINAL_BELOW_PCT)
+            amount *= FINAL_SENTENCE;
+        player->CastSpell(target, SPELL_SENTENCE_LOOK, true);
+        Strike(player, target, SPELL_CONDEMNED_AXE, amount);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_PUBLIC))
+        {
+            std::size_t struck = 0;
+            for (Unit* enemy : EnemiesAround(player, target, PUBLIC_RANGE))
+                if (enemy != target && struck++ < PUBLIC_TARGETS)
+                    Strike(player, enemy, SPELL_CONDEMNED_AXE, amount * PUBLIC_SHARE);
+        }
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_BLEEDING) && target->IsAlive())
+            AddDot(player, target, SPELL_BLEEDING_SENTENCE, amount * BLEEDING_SENTENCE_SHARE, BLEEDING_SENTENCE_MS);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_STEEL))
+            Sooner(player, SPELL_BLADESTORM, STEEL_SOONER_MS);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_BLOOD_PRICE))
+            player->ModifyPower(POWER_RAGE, BLOOD_PRICE_RAGE);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_GRIM))
+            Mend(player, player, SPELL_GRIM_RESOLVE, float(player->GetMaxHealth()) * GRIM_RESOLVE_PCT / 100.0f);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_WRATHFUL))
+            Sooner(player, SPELL_DEATH_WISH, WRATHFUL_OATH_SOONER_MS);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_OPEN_WOUNDS) && target->IsAlive())
+            CondemnedCarve(player, target, 1);
+        Trace(player, Acore::StringFormat("Sentence: {} Wounds", wounds));
+    }
+
+    // The Wounds on the Hero's Physical damage to the Condemned: 3% each (Deep Cuts 5%).
+    float WoundsMore(Player* player, Unit* target)
+    {
+        uint8 wounds = CondemnedWounds(player, target);
+        float pct = HasCondemnedMarker(player, MOD_CONDEMNED_DEEP_CUTS) ? DEEP_CUTS_PCT : WOUND_PCT;
+        return 1.0f + pct * float(wounds) / 100.0f;
+    }
+
+    // ---- The Festering Host ------------------------------------------------------------------------------------
+
+    bool HasHostMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_HOST_MODIFIER_FIRST, modifier);
+    }
+
+    bool Diseased(Player* player, Unit* enemy)
+    {
+        return enemy->HasAura(SPELL_FROST_FEVER, player->GetGUID())
+            && enemy->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID());
+    }
+
+    // The Hero's ghoul (Raise Dead's, a pet or a guardian), if out.
+    Unit* HostGhoul(Player* player)
+    {
+        for (Unit* controlled : player->m_Controlled)
+            if (controlled->IsAlive() && controlled->GetEntry() == NPC_DK_GHOUL)
+                return controlled;
+        return nullptr;
+    }
+
+    bool IsHusk(Unit* unit)
+    {
+        return unit && unit->GetEntry() == NPC_FESTERING_HUSK;
+    }
+
+    void ShowHusks(Player* player)
+    {
+        SetStacks(player, player, SPELL_HUSK_COUNT, uint8(StateOf(player).Husks.size()));
+    }
+
+    void DespawnHusk(Player* player, State::Husk const& husk)
+    {
+        if (Creature* body = ObjectAccessor::GetCreature(*player, husk.Body))
+            if (TempSummon* summon = body->ToTempSummon())
+                summon->UnSummon();
+    }
+
+    void DismissHusks(Player* player)
+    {
+        State& state = StateOf(player);
+        for (State::Husk const& husk : state.Husks)
+            DespawnHusk(player, husk);
+        state.Husks.clear();
+        player->RemoveAurasDueToSpell(SPELL_HUSK_COUNT);
+    }
+
+    // The Husks deal more: on the ghoul's enemy (Gnawing Husks), under Bone Shield (Bone Husks).
+    float HuskMore(Player* player, Unit* enemy)
+    {
+        float more = 1.0f;
+        if (HasHostMarker(player, MOD_HOST_GNAWING))
+            if (Unit* ghoul = HostGhoul(player); ghoul && ghoul->GetVictim() == enemy)
+                more *= GNAWING_HUSKS;
+        if (HasHostMarker(player, MOD_HOST_BONE) && player->HasAura(SPELL_BONE_SHIELD))
+            more *= BONE_HUSKS;
+        return more;
+    }
+
+    // A Festering Husk by the enemy: 15 sec (Enduring Husks 20), 3 at most (Shambling Horde 5), the oldest going.
+    void RaiseHusk(Player* player, Unit* enemy)
+    {
+        if (!Valid(player, enemy))
+            return;
+        State& state = StateOf(player);
+        std::size_t most = HasHostMarker(player, MOD_HOST_HORDE) ? HORDE_HUSKS : HUSKS;
+        while (state.Husks.size() >= most)
+        {
+            DespawnHusk(player, state.Husks.front());
+            state.Husks.erase(state.Husks.begin());
+        }
+        uint32 life = HasHostMarker(player, MOD_HOST_ENDURING) ? ENDURING_HUSK_MS : HUSK_MS;
+        float angle = enemy->GetRelativeAngle(player) + frand(-1.5f, 1.5f);
+        Position pos = enemy->GetNearPosition(enemy->GetCombatReach() + 0.5f, angle);
+        TempSummon* body = player->GetMap()->SummonCreature(NPC_FESTERING_HUSK, pos,
+            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), life, player);
+        if (!body)
+            return;
+        body->SetFaction(player->GetFaction());
+        body->SetReactState(REACT_PASSIVE);
+        body->AddAura(SPELL_HUSK_FORM, body);
+        body->GetMotionMaster()->MoveFollow(enemy, enemy->GetCombatReach() + 0.5f, angle);
+        state.Husks.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, Now() + HUSK_SWING_MS });
+        ShowHusks(player);
+        if (HasHostMarker(player, MOD_HOST_GNAWING))
+            Sooner(player, SPELL_RAISE_DEAD, GNAWING_SOONER_MS);
+        if (HasHostMarker(player, MOD_HOST_BONE))
+            if (Aura* bone = player->GetAura(SPELL_BONE_SHIELD))
+            {
+                if (Ready(state.HostBoneAt, BONE_HUSK_EVERY_MS))
+                {
+                    state.HostBoneAt = Now();
+                    state.HostBoneCharges = 0;
+                }
+                if (state.HostBoneCharges < BONE_HUSK_CHARGES && bone->GetCharges() < bone->CalcMaxCharges())
+                {
+                    ++state.HostBoneCharges;
+                    bone->SetCharges(bone->GetCharges() + 1);
+                }
+            }
+        Trace(player, Acore::StringFormat("Husk raised: {}", state.Husks.size()));
+    }
+
+    // The Husks' swings (16% of attack power every 2 sec; 20% faster after the ghoul's Claw), and their ends.
+    void HostTick(Player* player)
+    {
+        State& state = StateOf(player);
+        std::size_t before = state.Husks.size();
+        uint32 now = Now();
+        for (auto itr = state.Husks.begin(); itr != state.Husks.end();)
+        {
+            Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
+            Unit* enemy = ObjectAccessor::GetUnit(*player, itr->Enemy);
+            if (!body || !body->IsAlive() || now >= itr->Until || !Valid(player, enemy))
+            {
+                DespawnHusk(player, *itr);
+                itr = state.Husks.erase(itr);
+                continue;
+            }
+            if (now >= itr->SwingAt)
+            {
+                float swing = AttackPower(player) * HUSK_SWING_AP * HuskMore(player, enemy);
+                if (HasHostMarker(player, MOD_HOST_ENDURING))
+                    swing *= ENDURING_SWING;
+                body->SetFacingToObject(enemy);
+                body->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
+                Strike(player, enemy, SPELL_HUSK_SWING, swing);
+                bool hasted = state.HostHasteUntil && now < state.HostHasteUntil;
+                itr->SwingAt = now + uint32(float(HUSK_SWING_MS) / (hasted ? HUSK_HASTE : 1.0f));
+            }
+            ++itr;
+        }
+        if (state.Husks.size() != before)
+            ShowHusks(player);
+    }
+
+    // The Husks within 10 yards of center burst (center nullptr: every one): each 31% of attack power for every Husk
+    // bursting with it, to its enemy, a tenth of that to the others within 6 yards of it (the diseases given them),
+    // and the options.
+    void HostBurst(Player* player, Unit* center, float share)
+    {
+        State& state = StateOf(player);
+        std::vector<State::Husk> bursting;
+        std::vector<Creature*> bodies;
+        for (auto itr = state.Husks.begin(); itr != state.Husks.end();)
+        {
+            Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
+            if (body && body->IsAlive() && (!center || (body->GetMapId() == center->GetMapId()
+                && body->GetExactDist(center) <= HUSK_BURST_RANGE)))
+            {
+                bursting.push_back(*itr);
+                bodies.push_back(body);
+                itr = state.Husks.erase(itr);
+            }
+            else
+                ++itr;
+        }
+        if (bursting.empty())
+            return;
+        float count = float(bursting.size());
+        float feast = 0.0f;
+        std::vector<ObjectGuid> echoes;
+        for (std::size_t i = 0; i < bursting.size(); ++i)
+        {
+            Creature* body = bodies[i];
+            Unit* enemy = ObjectAccessor::GetUnit(*player, bursting[i].Enemy);
+            if (Valid(player, enemy))
+            {
+                float each = AttackPower(player) * HUSK_BURST_AP * count * share * HuskMore(player, enemy);
+                if (HasHostMarker(player, MOD_HOST_SWOLLEN))
+                    each *= SWOLLEN_HUSKS;
+                if (InOwnGround(player, SPELL_DEATH_AND_DECAY, body))
+                    each *= HasHostMarker(player, MOD_HOST_DEFILING) ? DEFILING_BURST : HUSK_DND;
+                std::vector<std::pair<Unit*, float>> struck = { { enemy, each } };
+                for (Unit* other : EnemiesAround(player, body, HUSK_SPLASH_RANGE))
+                    if (other != enemy)
+                        struck.emplace_back(other, each * HUSK_SPLASH);
+                player->CastSpell(enemy, SPELL_HUSK_CLOUD, true);
+                for (auto const& [victim, amount] : struck)
+                {
+                    Strike(player, victim, SPELL_HUSK_BURST, amount);
+                    if (victim != enemy && victim->IsAlive())
+                    {
+                        player->CastSpell(victim, SPELL_FROST_FEVER, true);
+                        player->CastSpell(victim, SPELL_BLOOD_PLAGUE, true);
+                    }
+                    if (HasHostMarker(player, MOD_HOST_VIRULENCE))
+                        for (uint32 disease : { uint32(SPELL_FROST_FEVER), uint32(SPELL_BLOOD_PLAGUE) })
+                            if (Aura* aura = victim->GetAura(disease, player->GetGUID()))
+                            {
+                                aura->SetMaxDuration(std::max(aura->GetMaxDuration(),
+                                    aura->GetDuration() + VIRULENCE_MS));
+                                aura->SetDuration(aura->GetDuration() + VIRULENCE_MS);
+                            }
+                    if (HasHostMarker(player, MOD_HOST_EBON_PLAGUE) && victim->IsAlive())
+                        Lasting(player, victim, SPELL_EBON_PLAGUE, EBON_PLAGUE_MS);
+                    if (HasHostMarker(player, MOD_HOST_BLIGHTED) && victim->IsAlive())
+                        AddDot(player, victim, SPELL_BLIGHTED_BURST, amount * BLIGHTED_SHARE, BLIGHTED_MS);
+                }
+                if (HasHostMarker(player, MOD_HOST_CORPSE_ECHO) && roll_chance_f(CORPSE_ECHO_CHANCE))
+                    echoes.push_back(enemy->GetGUID());
+            }
+            if (HasHostMarker(player, MOD_HOST_FEAST) && player->HasAura(SPELL_ANTI_MAGIC_SHELL))
+                feast += float(player->GetMaxHealth()) * FEAST_PCT / 100.0f;
+            DespawnHusk(player, bursting[i]);
+        }
+        ShowHusks(player);
+        if (feast > 0.0f)
+        {
+            if (AuraEffect const* shield = player->GetAuraEffect(SPELL_ANTI_MAGIC_FEAST, EFFECT_0))
+                feast += float(shield->GetAmount());
+            Ward(player, player, SPELL_ANTI_MAGIC_FEAST, feast);
+        }
+        for (ObjectGuid guid : echoes)
+            RaiseHusk(player, ObjectAccessor::GetUnit(*player, guid));
+        Trace(player, Acore::StringFormat("Husks burst: {}", bursting.size()));
+    }
+
+    // Scourge Strike on an enemy with both diseases raises a Husk; Shambling Horde's Blood Strike too (30 sec apart).
+    void HostStrike(Player* player, Unit* target, uint32 first)
+    {
+        State& state = StateOf(player);
+        if (first == SPELL_SCOURGE_STRIKE && Diseased(player, target))
+            RaiseHusk(player, target);
+        else if (first == SPELL_BLOOD_STRIKE && HasHostMarker(player, MOD_HOST_HORDE) && Diseased(player, target)
+            && Ready(state.HostHordeAt, HORDE_EVERY_MS))
+        {
+            state.HostHordeAt = Now();
+            RaiseHusk(player, target);
+        }
+    }
+
+    // A minion of the Hero's struck: the ghoul's Claw on a Husk's enemy, the Gargoyle's strike (Gargoyle's Host).
+    void HostMinion(Player* player, Unit* target, uint32 spellId)
+    {
+        State& state = StateOf(player);
+        if (spellId == SPELL_GHOUL_CLAW)
+        {
+            for (State::Husk const& husk : state.Husks)
+                if (husk.Enemy == target->GetGUID())
+                {
+                    state.HostHasteUntil = Now() + HUSK_HASTE_MS;
+                    return;
+                }
+        }
+        else if (spellId == SPELL_GARGOYLE_STRIKE && HasHostMarker(player, MOD_HOST_GARGOYLE)
+            && Ready(state.HostGargoyleAt, GARGOYLE_HUSK_EVERY_MS))
+        {
+            state.HostGargoyleAt = Now();
+            RaiseHusk(player, target);
+        }
+    }
+
+    // Corpse Explosion (the option) with a Husk of the Hero's within 30 yards: every Husk bursts at 130%, no corpse
+    // needed; the cast paid for and done here (true: it ends).
+    bool HostCorpseExplosion(Player* player, SpellInfo const* spellInfo)
+    {
+        if (!HasHostMarker(player, MOD_HOST_CORPSE_EXPLOSION))
+            return false;
+        bool near = false;
+        for (State::Husk const& husk : StateOf(player).Husks)
+            if (Creature* body = ObjectAccessor::GetCreature(*player, husk.Body);
+                body && body->IsWithinDistInMap(player, CORPSE_EXPLOSION_REACH))
+                near = true;
+        if (!near)
+            return false;
+        int32 cost = spellInfo->CalcPowerCost(player, spellInfo->GetSchoolMask());
+        if (spellInfo->PowerType < MAX_POWERS)
+        {
+            if (int32(player->GetPower(Powers(spellInfo->PowerType))) < cost)
+                return false;
+            if (cost > 0)
+                player->ModifyPower(Powers(spellInfo->PowerType), -cost);
+        }
+        player->AddSpellAndCategoryCooldowns(spellInfo, 0);
+        player->GetGlobalCooldownMgr().AddGlobalCooldown(spellInfo, 1500);
+        HostBurst(player, nullptr, CORPSE_BURST);
+        return true;
+    }
+
+    // ---- The Returning Glaive ----------------------------------------------------------------------------------
+
+    bool HasGlaiveMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_GLAIVE_MODIFIER_FIRST, modifier);
+    }
+
+    Unit* GlaiveHost(Player* player)
+    {
+        State& state = StateOf(player);
+        return state.GlaiveTarget ? ObjectAccessor::GetUnit(*player, state.GlaiveTarget) : nullptr;
+    }
+
+    // Recall Glaive in Throw Glaive's place while a glaive is buried.
+    void TeachGlaive(Player* player)
+    {
+        bool on = player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && !StateOf(player).GlaiveTarget.IsEmpty();
+        if (on != player->HasSpell(SPELL_RECALL_GLAIVE))
+            LegendaryRunes::ReplaceAbility(player, SPELL_RECALL_GLAIVE, { SPELL_THROW_GLAIVE }, on);
+    }
+
+    // The Charges shown on the glaives' enemies (the Anchored stacks; the stack 1 at none).
+    void ShowCharges(Player* player)
+    {
+        State& state = StateOf(player);
+        for (ObjectGuid guid : { state.GlaiveTarget, state.GlaiveTwin })
+            if (Unit* host = guid ? ObjectAccessor::GetUnit(*player, guid) : nullptr)
+                SetStacks(player, host, SPELL_ANCHORED, std::max<uint8>(1, state.GlaiveCharges));
+    }
+
+    // The glaives gone from their enemies (their auras taken off quietly), Throw Glaive back.
+    void ClearGlaive(Player* player)
+    {
+        State& state = StateOf(player);
+        state.GlaiveRecalling = true;
+        for (ObjectGuid guid : { state.GlaiveTarget, state.GlaiveTwin })
+            if (Unit* host = guid ? ObjectAccessor::GetUnit(*player, guid) : nullptr)
+                host->RemoveAurasDueToSpell(SPELL_ANCHORED, player->GetGUID());
+        state.GlaiveRecalling = false;
+        state.GlaiveTarget.Clear();
+        state.GlaiveTwin.Clear();
+        state.GlaiveCharges = 0;
+        TeachGlaive(player);
+    }
+
+    int32 AnchorLength(Player* player)
+    {
+        return HasGlaiveMarker(player, MOD_GLAIVE_DEEP_ANCHOR) ? DEEP_ANCHOR_MS : ANCHOR_MS;
+    }
+
+    // Throw Glaive's first target: the glaive buried there for 10 sec (Deep Anchor 15), Recall Glaive in its place.
+    void GlaiveAnchor(Player* player, Unit* target)
+    {
+        ClearGlaive(player);
+        State& state = StateOf(player);
+        state.GlaiveTarget = target->GetGUID();
+        state.GlaiveAt = target->GetPosition();
+        Lasting(player, target, SPELL_ANCHORED, AnchorLength(player));
+        TeachGlaive(player);
+        Trace(player, "Glaive anchored");
+    }
+
+    // Twin Glaives: the second glaive in the ricochet target (none: the first's), its Charges the first's.
+    void GlaiveTwin(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        if (!HasGlaiveMarker(player, MOD_GLAIVE_TWIN) || !state.GlaiveTarget || state.GlaiveTwin)
+            return;
+        state.GlaiveTwin = target->GetGUID();
+        if (target->GetGUID() != state.GlaiveTarget)
+            Lasting(player, target, SPELL_ANCHORED, AnchorLength(player));
+    }
+
+    // Charges added on the Anchored enemy (5 at most; Deep Anchor 7).
+    void GlaiveCharge(Player* player, Unit* target, uint8 count)
+    {
+        State& state = StateOf(player);
+        if (!target || target->GetGUID() != state.GlaiveTarget)
+            return;
+        uint8 most = HasGlaiveMarker(player, MOD_GLAIVE_DEEP_ANCHOR) ? DEEP_CHARGES : GLAIVE_CHARGES;
+        state.GlaiveCharges = std::min<uint8>(most, state.GlaiveCharges + count);
+        ShowCharges(player);
+    }
+
+    // One glaive's cut from `from` to `to`: every enemy within 1.5 yards of the line (Wide Recall 3), its own enemy
+    // double.
+    void GlaiveCut(Player* player, Position const& from, Position const& to, Unit* host, float hit,
+        std::vector<Unit*>* cut = nullptr)
+    {
+        float halfWidth = HasGlaiveMarker(player, MOD_GLAIVE_WIDE) ? GLAIVE_WIDE_HALF_WIDTH : RECALL_HALF_WIDTH;
+        std::vector<std::pair<Unit*, float>> struck;
+        if (Valid(player, host))
+            struck.emplace_back(host, hit * RECALL_ANCHORED);
+        for (Unit* enemy : EnemiesAround(player, player, from.GetExactDist2d(&to) + halfWidth + 5.0f))
+            if (enemy != host && SegmentDist(enemy->GetPosition(), from, to) <= halfWidth + enemy->GetCombatReach())
+                struck.emplace_back(enemy, hit);
+        for (auto const& [enemy, amount] : struck)
+        {
+            Strike(player, enemy, SPELL_GLAIVE_RECALL, amount);
+            if (HasGlaiveMarker(player, MOD_GLAIVE_RENDING) && enemy->IsAlive())
+                AddDot(player, enemy, SPELL_RENDING_RECALL, amount * RENDING_RECALL_SHARE, RENDING_RECALL_MS);
+            if (cut)
+                cut->push_back(enemy);
+        }
+    }
+
+    // The recall (share of it: Fel Rush's 60%), along the line from `from` (the Hero; Fel Rush: the dash's start) to
+    // `to` (none given: where the glaive lies): 10% of attack power plus 7% a Charge, the Hero's Shadow bonuses in it;
+    // the catch's options; Throw Glaive back.
+    void GlaiveRecall(Player* player, float share, Position const& from, Position const* to = nullptr,
+        bool stun = false)
+    {
+        State& state = StateOf(player);
+        if (!state.GlaiveTarget || state.GlaiveRecalling)
+            return;
+        state.GlaiveRecalling = true;
+        Unit* host = GlaiveHost(player);
+        if (host && host->IsInMap(player))
+            state.GlaiveAt = host->GetPosition();
+        uint8 charges = state.GlaiveCharges;
+        float hit = AttackPower(player) * (RECALL_AP + RECALL_CHARGE_AP * float(charges))
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW) * share;
+        Position end = to ? *to : state.GlaiveAt;
+        std::vector<Unit*> cut;
+        GlaiveCut(player, from, end, host, hit, &cut);
+        if (Unit* twin = state.GlaiveTwin ? ObjectAccessor::GetUnit(*player, state.GlaiveTwin) : nullptr)
+        {
+            if (twin == host)
+                Strike(player, twin, SPELL_GLAIVE_RECALL, hit * RECALL_ANCHORED * TWIN_SHARE);
+            else if (twin->IsInMap(player))
+                GlaiveCut(player, from, twin->GetPosition(), twin, hit * TWIN_SHARE, &cut);
+        }
+        if (stun)
+            for (Unit* enemy : cut)
+                if (enemy->IsAlive())
+                    Lasting(player, enemy, SPELL_NOVA_RECALL, NOVA_STUN_MS);
+        if (HasGlaiveMarker(player, MOD_GLAIVE_HUNGERING))
+            player->ModifyPower(POWER_RAGE, HUNGERING_RAGE * int32(charges));
+        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_MOMENTUM))
+            player->ModifySpellCooldown(SPELL_THROW_GLAIVE, -MOMENTUM_SOONER_MS);
+        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_BLURRED))
+        {
+            Lasting(player, player, SPELL_BLUR, BLURRED_MS);
+            state.GlaiveBlurUntil = Now() + BLURRED_MS;
+        }
+        state.GlaiveRecalling = false;
+        ClearGlaive(player);
+        Trace(player, Acore::StringFormat("Glaive recalled: {} Charges", charges));
+    }
+
+    // Chaos Strike: 5% more a Charge on the Anchored enemy (Blurred Catch: 25% more on any while it lasts).
+    float GlaiveStrikeDamage(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        float more = 1.0f;
+        if (state.GlaiveTarget && target->GetGUID() == state.GlaiveTarget)
+            more += GLAIVE_STRIKE_MORE * float(state.GlaiveCharges);
+        if (state.GlaiveBlurUntil && Now() < state.GlaiveBlurUntil)
+            more *= BLURRED_MORE;
+        return more;
+    }
+
+    // The Demon Hunter's hits on the Anchored enemy: Chaos Strike (1; Demonic Anchor 2 in Metamorphosis), Blade
+    // Dance (1 a dance), Eye Beam (1 every 0.5 sec; Eye of the Glaive 0.2), Felblade (Felblade Anchor 3).
+    void GlaiveHit(Player* player, Unit* target, uint32 first, bool original)
+    {
+        State& state = StateOf(player);
+        if (!state.GlaiveTarget || target->GetGUID() != state.GlaiveTarget)
+            return;
+        switch (first)
+        {
+            case SPELL_CHAOS_STRIKE:
+                if (original)
+                    GlaiveCharge(player, target, HasGlaiveMarker(player, MOD_GLAIVE_DEMONIC)
+                        && player->HasAura(SPELL_METAMORPHOSIS_DH) ? DEMONIC_CHARGES : 1);
+                break;
+            case SPELL_BLADE_DANCE_STRIKE:
+            case SPELL_BLADE_DANCE_FINAL:
+                if (Ready(state.GlaiveDanceAt, DANCE_CHARGE_MS))
+                {
+                    state.GlaiveDanceAt = Now();
+                    GlaiveCharge(player, target, 1);
+                }
+                break;
+            case SPELL_EYE_BEAM_TICK:
+                if (Ready(state.GlaiveEyeAt, HasGlaiveMarker(player, MOD_GLAIVE_EYE) ? EYE_OF_THE_GLAIVE_MS
+                    : EYE_CHARGE_MS))
+                {
+                    state.GlaiveEyeAt = Now();
+                    GlaiveCharge(player, target, 1);
+                }
+                break;
+            case SPELL_FELBLADE:
+                if (original && HasGlaiveMarker(player, MOD_GLAIVE_FELBLADE))
+                    GlaiveCharge(player, target, FELBLADE_CHARGES);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Fel Rush begun: once the dash is done (a snap), through the Anchored enemy it recalls the glaive at 60% (Fel
+    // Rush Recall 100%), the dash the recall's line.
+    void GlaiveRush(Player* player)
+    {
+        ObjectGuid guid = player->GetGUID();
+        Position from = player->GetPosition();
+        player->m_Events.AddEventAtOffset([player, guid, from]()
+        {
+            if (!player->IsInWorld() || player->GetGUID() != guid)
+                return;
+            Unit* host = GlaiveHost(player);
+            Position to = player->GetPosition();
+            float halfWidth = HasGlaiveMarker(player, MOD_GLAIVE_WIDE) ? GLAIVE_WIDE_HALF_WIDTH : RECALL_HALF_WIDTH;
+            if (!host || !host->IsInMap(player)
+                || SegmentDist(host->GetPosition(), from, to) > halfWidth + host->GetCombatReach())
+                return;
+            GlaiveRecall(player, HasGlaiveMarker(player, MOD_GLAIVE_FEL_RUSH) ? 1.0f : FEL_RUSH_RECALL, from, &to);
+        }, Milliseconds(FEL_RUSH_DASH_MS));
+    }
+
+    // The Demon Hunter's casts with the glaive buried: Chaos Nova (Nova Recall: 3 Charges within 8 yards, then the
+    // recall, stunning), Fel Barrage's pulses (Barrage Glaive), Vengeful Retreat (Vengeful Catch), Fel Rush.
+    void GlaiveCast(Player* player, uint32 first)
+    {
+        State& state = StateOf(player);
+        if (!state.GlaiveTarget)
+            return;
+        Unit* host = GlaiveHost(player);
+        bool near = host && host->IsWithinDistInMap(player, GLAIVE_NEAR);
+        switch (first)
+        {
+            case SPELL_CHAOS_NOVA:
+                if (HasGlaiveMarker(player, MOD_GLAIVE_NOVA) && near)
+                {
+                    GlaiveCharge(player, host, NOVA_CHARGES);
+                    GlaiveRecall(player, 1.0f, player->GetPosition(), nullptr, true);
+                }
+                break;
+            case SPELL_FEL_BARRAGE_PULSE:
+                if (HasGlaiveMarker(player, MOD_GLAIVE_BARRAGE) && near
+                    && Ready(state.GlaiveBarrageAt, BARRAGE_CHARGE_MS))
+                {
+                    state.GlaiveBarrageAt = Now();
+                    GlaiveCharge(player, host, 1);
+                }
+                break;
+            case SPELL_VENGEFUL_RETREAT:
+                if (HasGlaiveMarker(player, MOD_GLAIVE_VENGEFUL))
+                    GlaiveRecall(player, 1.0f, player->GetPosition());
+                break;
+            case SPELL_FEL_RUSH:
+                GlaiveRush(player);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Searing Anchor's burn (4% of attack power as Shadow a second); a glaive whose enemy is gone comes back.
+    void GlaiveTick(Player* player)
+    {
+        State& state = StateOf(player);
+        Unit* host = GlaiveHost(player);
+        if (!host || !host->IsInMap(player))
+        {
+            GlaiveRecall(player, 1.0f, player->GetPosition());
+            return;
+        }
+        state.GlaiveAt = host->GetPosition();
+        if (HasGlaiveMarker(player, MOD_GLAIVE_SEARING) && Valid(player, host)
+            && Ready(state.GlaiveSearAt, SEARING_EVERY_MS))
+        {
+            state.GlaiveSearAt = Now();
+            Strike(player, host, SPELL_SEARING_ANCHOR, AttackPower(player) * SEARING_AP
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW));
+        }
+    }
+
+    // ---- The Final Verdict -------------------------------------------------------------------------------------
+
+    bool HasVerdictMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_VERDICT_MODIFIER_FIRST, modifier);
+    }
+
+    // The Verdict's power: the higher of Holy spell power and half the attack power.
+    float VerdictPower(Player* player)
+    {
+        return std::max(float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)), AttackPower(player) / 2.0f);
+    }
+
+    uint8 HeroZeal(Player* player)
+    {
+        return StacksOf(player, player, SPELL_ZEAL);
+    }
+
+    void GainZeal(Player* player, uint8 count)
+    {
+        if (count)
+            SetStacks(player, player, SPELL_ZEAL, std::min<uint8>(ZEAL_MOST, HeroZeal(player) + count), ZEAL_MS);
+    }
+
+    // A Verdict of zeal on the enemy: 40% of power plus 45% a Zeal, the Holy bonuses, and the options raising it
+    // (Heavy Hammer, Consecrated Verdict, Final Judgement).
+    float VerdictAmount(Player* player, Unit* target, uint8 zeal)
+    {
+        float amount = VerdictPower(player) * (VERDICT_POWER + VERDICT_ZEAL * float(zeal))
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
+        if (HasVerdictMarker(player, MOD_VERDICT_HEAVY))
+            amount *= HEAVY_HAMMER;
+        if (HasVerdictMarker(player, MOD_VERDICT_CONSECRATED) && InOwnGround(player, SPELL_CONSECRATION, target))
+            amount *= CONSECRATED_VERDICT;
+        if (HasVerdictMarker(player, MOD_VERDICT_FINAL) && target->GetHealthPct() < FINAL_JUDGEMENT_BELOW_PCT)
+            amount *= FINAL_JUDGEMENT;
+        return amount;
+    }
+
+    // Seal of Righteousness' strike as the seal deals it (2.2% of attack power plus 4.4% of Holy spell power, times
+    // the weapon's speed): the Verdict's own (Righteous Cadence leaves them out).
+    void VerdictSeal(Player* player, Unit* target)
+    {
+        float holy = float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)
+            + target->SpellBaseDamageBonusTaken(SPELL_SCHOOL_MASK_HOLY));
+        int32 bp = std::max<int32>(0, int32((AttackPower(player) * SEAL_AP + SEAL_SP * holy)
+            * float(player->GetAttackTime(BASE_ATTACK)) / 1000.0f));
+        State& state = StateOf(player);
+        state.VerdictSealing = true;
+        player->CastCustomSpell(SPELL_SEAL_OF_RIGHTEOUSNESS_HIT, SPELLVALUE_BASE_POINT0, bp, target, true);
+        state.VerdictSealing = false;
+    }
+
+    // Judgement landing on an enemy: all the Zeal spent on the Verdict, its seal strikes, its options.
+    void VerdictJudged(Player* player, Unit* target)
+    {
+        uint8 zeal = HeroZeal(player);
+        player->RemoveAurasDueToSpell(SPELL_ZEAL);
+        float amount = VerdictAmount(player, target, zeal);
+        bool consecrated = HasVerdictMarker(player, MOD_VERDICT_CONSECRATED)
+            && InOwnGround(player, SPELL_CONSECRATION, target);
+        if (HasVerdictMarker(player, MOD_VERDICT_SENTENCE))
+            Lasting(player, target, SPELL_VERDICT_SENTENCE, VERDICT_SENTENCE_MS);    // the Verdict in its 15% too
+        Strike(player, target, SPELL_VERDICT, amount);
+        if (consecrated)
+            for (Unit* enemy : EnemiesAround(player, player, VERDICT_GROUND_REACH))
+                if (enemy != target && InOwnGround(player, SPELL_CONSECRATION, enemy))
+                    Strike(player, enemy, SPELL_VERDICT, amount * CONSECRATED_SHARE);
+        if (player->HasAura(SPELL_SEAL_OF_RIGHTEOUSNESS))
+            for (uint8 i = 0; i < zeal && target->IsAlive(); ++i)
+                VerdictSeal(player, target);
+        if (target->IsAlive() && target->GetHealthPct() < VERDICT_HAMMER_PCT)
+            Sooner(player, SPELL_HAMMER_OF_WRATH, 0);
+        if (HasVerdictMarker(player, MOD_VERDICT_ECHOING))
+        {
+            ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
+            float echo = amount * ECHOING_VERDICT_SHARE;
+            player->m_Events.AddEventAtOffset([player, guid, victim, echo]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != guid)
+                    return;
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, victim); Valid(player, enemy))
+                    Strike(player, enemy, SPELL_VERDICT, echo);
+            }, Milliseconds(ECHOING_VERDICT_MS));
+        }
+        if (HasVerdictMarker(player, MOD_VERDICT_EXORCIST))
+        {
+            Sooner(player, SPELL_EXORCISM, 0);
+            Renew(player, SPELL_EXORCIST_VERDICT);
+        }
+        if (HasVerdictMarker(player, MOD_VERDICT_CRUSADER))
+        {
+            Sooner(player, SPELL_CRUSADER_STRIKE, 0);
+            Lasting(player, player, SPELL_CRUSADER_VERDICT, CRUSADER_VERDICT_MS);
+        }
+        if (HasVerdictMarker(player, MOD_VERDICT_BURNING) && target->IsAlive())
+            AddDot(player, target, SPELL_BURNING_SENTENCE, amount * BURNING_SENTENCE_SHARE, BURNING_SENTENCE_MS);
+        if (HasVerdictMarker(player, MOD_VERDICT_MOMENTUM) && zeal >= MOMENTUM_ZEAL)
+            Lasting(player, player, SPELL_ZEALOUS_MOMENTUM, ZEALOUS_MOMENTUM_MS);
+        if (HasVerdictMarker(player, MOD_VERDICT_WRATHFUL) && zeal)
+            Sooner(player, SPELL_AVENGING_WRATH, WRATHFUL_VERDICT_SOONER_MS * int32(zeal));
+        Trace(player, Acore::StringFormat("Verdict: {} Zeal", zeal));
+    }
+
+    // The Zeal sources cast (struck: the enemies a Divine Storm struck): Crusader Strike (Fervent Strikes 2, 1 more
+    // in Avenging Wrath), Divine Storm (Storm of Zeal: one an enemy, 3 at most, 2 on a lone one), Exorcism (Exorcist
+    // Zeal 2; Exorcist Verdict's lesser Verdict), Hammer of Wrath.
+    void VerdictZeal(Player* player, uint32 first, Unit* target, uint8 struck)
+    {
+        switch (first)
+        {
+            case SPELL_CRUSADER_STRIKE:
+                GainZeal(player, (HasVerdictMarker(player, MOD_VERDICT_FERVENT) ? 2 : 1)
+                    + (player->HasAura(SPELL_AVENGING_WRATH) ? 1 : 0));
+                break;
+            case SPELL_DIVINE_STORM:
+                GainZeal(player, !HasVerdictMarker(player, MOD_VERDICT_STORM) ? 1 : struck <= 1 ? STORM_ZEAL_LONE
+                    : std::min(struck, STORM_ZEAL_MOST));
+                break;
+            case SPELL_EXORCISM:
+                GainZeal(player, HasVerdictMarker(player, MOD_VERDICT_EXORCIST_ZEAL) ? 2 : 1);
+                if (HasVerdictMarker(player, MOD_VERDICT_EXORCIST) && Valid(player, target))
+                    Strike(player, target, SPELL_VERDICT, VerdictAmount(player, target, HeroZeal(player))
+                        * EXORCIST_SHARE);
+                break;
+            case SPELL_HAMMER_OF_WRATH:
+                GainZeal(player, 1);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // The Verdict's riders on the Paladin's hits: Crusader Verdict's (the next Crusader Strike 80% of power more as
+    // Holy), Righteous Cadence (every 4th seal strike a Zeal).
+    void VerdictHit(Player* player, Unit* target, uint32 first, bool original)
+    {
+        State& state = StateOf(player);
+        if (first == SPELL_CRUSADER_STRIKE && original && player->HasAura(SPELL_CRUSADER_VERDICT))
+        {
+            player->RemoveAurasDueToSpell(SPELL_CRUSADER_VERDICT);
+            Strike(player, target, SPELL_CRUSADER_VERDICT_HIT, VerdictPower(player) * CRUSADER_VERDICT_POWER
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY));
+        }
+        if (first == SPELL_SEAL_OF_RIGHTEOUSNESS_HIT && !state.VerdictSealing
+            && HasVerdictMarker(player, MOD_VERDICT_CADENCE) && ++state.VerdictSeals >= CADENCE_SEALS)
+        {
+            state.VerdictSeals = 0;
+            GainZeal(player, 1);
+        }
+    }
+
+    // ---- The Rising Dragon -------------------------------------------------------------------------------------
+
+    bool HasDragonMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_DRAGON_MODIFIER_FIRST, modifier);
+    }
+
+    uint8 DragonCoils(Player* player)
+    {
+        return StacksOf(player, player, SPELL_DRAGON_COIL);
+    }
+
+    void AddCoils(Player* player, uint8 count)
+    {
+        if (!count)
+            return;
+        uint8 coils = std::min<uint8>(DRAGON_COILS, DragonCoils(player) + count);
+        SetStacks(player, player, SPELL_DRAGON_COIL, coils, DRAGON_COIL_MS,
+            HasDragonMarker(player, MOD_DRAGON_UNBROKEN) ? UNBROKEN_COIL_PCT : COIL_PCT);
+        Trace(player, Acore::StringFormat("Dragon Coils: {}", coils));
+    }
+
+    // A Windwalker strike cast (points: Spinning Crane Kick's combo points): a Coil if unlike the last (Unbroken
+    // Flow: always), Tiger Flow's, Blackout Combo's and Crane Flow's more.
+    void DragonStrike(Player* player, uint32 first, uint8 points)
+    {
+        State& state = StateOf(player);
+        uint32 last = state.DragonLast;
+        state.DragonLast = first;
+        if (first == last && !HasDragonMarker(player, MOD_DRAGON_UNBROKEN))
+            return;
+        uint8 coils = 1;
+        if (first == SPELL_TIGER_PALM && HasDragonMarker(player, MOD_DRAGON_TIGER_FLOW))
+            coils = TIGER_FLOW_COILS;
+        else if (first == SPELL_BLACKOUT_KICK && last == SPELL_TIGER_PALM
+            && HasDragonMarker(player, MOD_DRAGON_BLACKOUT_COMBO))
+            coils = BLACKOUT_COMBO_COILS;
+        else if (first == SPELL_SPINNING_CRANE_KICK && HasDragonMarker(player, MOD_DRAGON_CRANE_FLOW)
+            && points > CRANE_FLOW_PAST)
+            coils += points - CRANE_FLOW_PAST;
+        AddCoils(player, coils);
+    }
+
+    // Rising Sun Kick at 5 Coils landed: Rising Dragon. The Coils spent; the dragon (75% of attack power as Nature, a
+    // melee strike); its options.
+    void DragonRise(Player* player, Unit* target)
+    {
+        player->RemoveAurasDueToSpell(SPELL_DRAGON_COIL);
+        StateOf(player).DragonLast = SPELL_RISING_SUN_KICK;
+        float amount = AttackPower(player) * DRAGON_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
+        if (HasDragonMarker(player, MOD_DRAGON_GREATER))
+            amount *= GREATER_DRAGON;
+        if (HasDragonMarker(player, MOD_DRAGON_ANCIENT) && target->GetHealthPct() < ANCIENT_BELOW_PCT)
+            amount *= ANCIENT_DRAGON;
+        Strike(player, target, SPELL_RISING_DRAGON, amount);
+        if (HasDragonMarker(player, MOD_DRAGON_BREATH))
+            for (Unit* enemy : EnemiesAround(player, target, BREATH_RANGE))
+                Strike(player, enemy, SPELL_DRAGONS_BREATH, amount * BREATH_SHARE);
+        if (HasDragonMarker(player, MOD_DRAGON_TWIN))
+        {
+            ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
+            float twin = amount * TWIN_DRAGON_SHARE;
+            player->m_Events.AddEventAtOffset([player, guid, victim, twin]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != guid)
+                    return;
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, victim); Valid(player, enemy))
+                    Strike(player, enemy, SPELL_RISING_DRAGON, twin);
+            }, Milliseconds(TWIN_DRAGON_MS));
+        }
+        if (HasDragonMarker(player, MOD_DRAGON_COILING) && target->IsAlive())
+            AddDot(player, target, SPELL_COILING_DRAGON, amount * COILING_SHARE, COILING_MS);
+        if (HasDragonMarker(player, MOD_DRAGON_SERPENTS_WAKE))
+        {
+            Sooner(player, SPELL_WHIRLING_DRAGON_PUNCH, 0);
+            Lasting(player, player, SPELL_SERPENTS_WAKE, SERPENT_MS);
+        }
+        if (HasDragonMarker(player, MOD_DRAGON_STORM))
+            Sooner(player, SPELL_STORM_EARTH_AND_FIRE, STORM_DRAGON_SOONER_MS);
+        if (HasDragonMarker(player, MOD_DRAGON_INNER_PEACE))
+            player->EnergizeBySpell(player, SPELL_RISING_DRAGON, INNER_PEACE_ENERGY, POWER_ENERGY);
+        if (HasDragonMarker(player, MOD_DRAGON_BLACKOUT_STRIKE))
+        {
+            Sooner(player, SPELL_BLACKOUT_KICK, 0);
+            SetStacks(player, player, SPELL_BLACKOUT_STRIKE, BLACKOUT_STRIKES, SERPENT_MS);
+        }
+        if (HasDragonMarker(player, MOD_DRAGON_COMBO))
+            player->AddComboPoints(target, DRAGON_COMBO_POINTS);
+        Trace(player, "Rising Dragon");
+    }
+
+    // Blackout Strike (the next 2 Blackout Kicks 100% more) and Serpent's Wake (the next Whirling Dragon Punch 50%
+    // more) on those strikes' damage.
+    float DragonDamage(Player* player, uint32 spellId, uint32 first, bool original)
+    {
+        if (first == SPELL_BLACKOUT_KICK && original)
+            if (uint8 strikes = StacksOf(player, player, SPELL_BLACKOUT_STRIKE))
+            {
+                SetStacks(player, player, SPELL_BLACKOUT_STRIKE, strikes - 1);
+                return BLACKOUT_STRIKE_MORE;
+            }
+        uint32 until = StateOf(player).SerpentUntil;
+        if (spellId == SPELL_WHIRLING_DRAGON_STRIKE && until && Now() < until)
+            return SERPENTS_WAKE;
+        return 1.0f;
+    }
+
+    // ---- Their abilities, to the rune bound (spell_titan_rune_extended_hit) ----------------------------------------
+
+    // What one cast of the Hero's has done for these runes (each SpellScript its own).
+    struct StrikerSpell
+    {
+        bool Crescendo = false, Dragon = false, Spent = false, Carved = false;
+        uint8 Struck = 0;                           // the enemies a Divine Storm struck
+        int32 Rage = -1;                            // Executioner's Crescendo: the Rage before its free Execute
+    };
+
+    // A hit about to land (OnHit): what these runes make of its damage.
+    float StrikerDamage(Player* player, Unit* target, Spell const* spell, StrikerSpell& cast)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 first = LegendaryRunes::CountsAs(info);
+        bool original = LegendaryRunes::IsOriginal(spell);
+        float more = 1.0f;
+        if (player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
+        {
+            if ((first == SPELL_MORTAL_STRIKE || first == SPELL_BLOODTHIRST) && original && !cast.Spent)
+            {
+                float crescendo = TempoDamage(player);
+                cast.Crescendo = crescendo > 1.0f;
+                more *= crescendo;
+            }
+            if (info->Id == SPELL_EXECUTE_DAMAGE && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO))
+                more *= EXECUTIONERS_MORE;
+            if (info->Id == SPELL_BLADESTORM_SPIN && InBladeFinale(player))
+                more *= BLADESTORM_MORE;
+        }
+        if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && first == SPELL_CHAOS_STRIKE && original)
+            more *= GlaiveStrikeDamage(player, target);
+        if (player->HasAura(SPELL_RUNE_RISING_DRAGON))
+        {
+            if (first == SPELL_RISING_SUN_KICK && original && !cast.Spent && DragonCoils(player) >= DRAGON_COILS)
+                cast.Dragon = true;
+            more *= DragonDamage(player, info->Id, first, original);
+        }
+        return more;
+    }
+
+    // A hit landed (AfterHit).
+    void StrikerHit(Player* player, Unit* target, Spell const* spell, float damage, StrikerSpell& cast)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 first = LegendaryRunes::CountsAs(info);
+        bool original = LegendaryRunes::IsOriginal(spell);
+        if (target == player || !player->IsHostileTo(target))
+            return;
+        if (player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
+        {
+            if (cast.Crescendo)
+            {
+                cast.Crescendo = false;
+                cast.Spent = true;                  // the Crescendo opened the next Tempo: the cast renews nothing
+                TempoCrescendo(player, target, first, damage);
+            }
+            if (info->Id == SPELL_EXECUTE_DAMAGE)
+                TempoExecute(player, target);
+        }
+        if (player->HasAura(SPELL_RUNE_CONDEMNED))
+        {
+            if (first == SPELL_REND && original)
+                CondemnedMark(player, target);
+            else if (info->Id == SPELL_EXECUTE_DAMAGE && IsCondemned(player, target))
+                CondemnedSentence(player, target);
+            else if (info->Id == SPELL_BLADESTORM_SPIN && HasCondemnedMarker(player, MOD_CONDEMNED_STEEL))
+                CondemnedCarve(player, target, 1);
+            else if (original && !cast.Carved && IsCondemned(player, target))
+            {
+                uint8 wounds = 0;
+                switch (first)
+                {
+                    case SPELL_MORTAL_STRIKE:
+                        wounds = HasCondemnedMarker(player, MOD_CONDEMNED_WRATHFUL)
+                            && player->HasAura(SPELL_DEATH_WISH) ? WRATHFUL_WOUNDS : 2;
+                        break;
+                    case SPELL_SLAM:
+                        wounds = HasCondemnedMarker(player, MOD_CONDEMNED_MEASURED) ? 2 : 1;
+                        break;
+                    case SPELL_OVERPOWER:
+                        wounds = 2;
+                        break;
+                    case SPELL_WHIRLWIND:
+                        wounds = 1;
+                        break;
+                    case SPELL_HEROIC_STRIKE:
+                    case SPELL_CLEAVE:
+                        if (HasCondemnedMarker(player, MOD_CONDEMNED_CRUEL))
+                        {
+                            wounds = 1;
+                            player->ModifyPower(POWER_RAGE, CRUEL_RAGE);
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                if (wounds)
+                {
+                    cast.Carved = true;             // one ability, once (Whirlwind and Cleave strike several)
+                    CondemnedCarve(player, target, wounds);
+                }
+            }
+        }
+        if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original)
+        {
+            if (first == SPELL_SCOURGE_STRIKE || first == SPELL_BLOOD_STRIKE)
+                HostStrike(player, target, first);
+            else if (first == SPELL_DEATH_COIL_DK)
+                HostBurst(player, target, 1.0f);
+        }
+        if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE))
+            GlaiveHit(player, target, first, original);
+        if (player->HasAura(SPELL_RUNE_FINAL_VERDICT))
+        {
+            if ((first == SPELL_JUDGEMENT_OF_LIGHT || first == SPELL_JUDGEMENT_OF_WISDOM
+                || first == SPELL_JUDGEMENT_OF_JUSTICE) && original && player->IsValidAttackTarget(target))
+                VerdictJudged(player, target);
+            if (first == SPELL_DIVINE_STORM && original)
+                ++cast.Struck;
+            VerdictHit(player, target, first, original);
+        }
+        if (player->HasAura(SPELL_RUNE_RISING_DRAGON) && cast.Dragon)
+        {
+            cast.Dragon = false;
+            cast.Spent = true;                      // the kick spent the Coils: it adds none
+            DragonRise(player, target);
+        }
+    }
+
+    // A cast done (AfterCast; target: its explicit one).
+    void StrikerCast(Player* player, Spell const* spell, Unit* target, StrikerSpell& cast)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 first = info->GetFirstRankSpell()->Id;
+        bool original = !spell->IsTriggered();
+        if (player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
+        {
+            if (info->Id == SPELL_BLADESTORM_SPIN && InBladeFinale(player))
+                CrescendoWave(player, player->GetVictim(), StateOf(player).BladeFinaleBeats, BLADESTORM_WAVE);
+            if (original)
+                switch (first)
+                {
+                    case SPELL_MORTAL_STRIKE:
+                    case SPELL_BLOODTHIRST:
+                        if (!cast.Spent)
+                            RenewTempo(player, first);
+                        break;
+                    case SPELL_BLADESTORM:
+                        TempoBladestorm(player);
+                        break;
+                    case SPELL_EXECUTE:
+                        if (cast.Rage >= 0)
+                        {
+                            player->RemoveAurasDueToSpell(SPELL_EXECUTIONERS_CRESCENDO);
+                            player->SetPower(POWER_RAGE, std::max<uint32>(player->GetPower(POWER_RAGE),
+                                uint32(cast.Rage)));
+                        }
+                        TempoBeat(player, first, target);
+                        break;
+                    case SPELL_OVERPOWER: case SPELL_SLAM: case SPELL_WHIRLWIND: case SPELL_HEROIC_STRIKE:
+                    case SPELL_CLEAVE: case SPELL_REND: case SPELL_HAMSTRING: case SPELL_VICTORY_RUSH:
+                        TempoBeat(player, first, target);
+                        break;
+                    default:
+                        break;
+                }
+        }
+        if (player->HasAura(SPELL_RUNE_CONDEMNED) && original)
+        {
+            if (first == SPELL_EXECUTE)
+                StateOf(player).SentenceWounds = 0;     // a Sentence whose Execute never landed
+            if (first == SPELL_BERSERKER_RAGE && HasCondemnedMarker(player, MOD_CONDEMNED_BERSERKER))
+            {
+                State& state = StateOf(player);
+                CondemnedCarve(player, state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget)
+                    : nullptr, BERSERKER_WOUNDS);
+                player->ModifyPower(POWER_RAGE, BERSERKER_RAGE_GAIN);
+            }
+        }
+        if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original && first == SPELL_PESTILENCE && target)
+            HostBurst(player, target, HasHostMarker(player, MOD_HOST_PLAGUE_BURST) ? PLAGUE_BURST : HUSK_PESTILENCE);
+        if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && (original || first == SPELL_FEL_BARRAGE_PULSE))
+            GlaiveCast(player, first);
+        if (player->HasAura(SPELL_RUNE_FINAL_VERDICT) && original)
+            VerdictZeal(player, first, target, cast.Struck);
+        if (player->HasAura(SPELL_RUNE_RISING_DRAGON))
+        {
+            if (first == SPELL_FISTS_OF_FURY_STRIKE && HasDragonMarker(player, MOD_DRAGON_FISTS))
+                AddCoils(player, 1);
+            if (original && first == SPELL_WHIRLING_DRAGON_PUNCH && player->HasAura(SPELL_SERPENTS_WAKE))
+            {
+                player->RemoveAurasDueToSpell(SPELL_SERPENTS_WAKE);
+                StateOf(player).SerpentUntil = Now() + SERPENT_SPIN_MS;
+            }
+            if (original && !cast.Spent)
+                switch (first)
+                {
+                    case SPELL_SPINNING_CRANE_KICK:
+                    {
+                        AuraEffect const* points = player->GetAuraEffect(SPELL_SPINNING_CRANE_KICK, EFFECT_0);
+                        DragonStrike(player, first, points ? uint8(std::clamp<int32>(points->GetAmount(), 1, 5)) : 1);
+                        break;
+                    }
+                    case SPELL_TIGER_PALM: case SPELL_BLACKOUT_KICK: case SPELL_RISING_SUN_KICK:
+                    case SPELL_FISTS_OF_FURY: case SPELL_WHIRLING_DRAGON_PUNCH:
+                        DragonStrike(player, first, 0);
+                        break;
+                    default:
+                        break;
+                }
+        }
+    }
+
+    // A cast being checked (OnCheckCast): Executioner's Crescendo's free Execute (its Rage kept); the Festering
+    // Host's Corpse Explosion (done here: true ends the cast).
+    bool StrikerCheck(Player* player, Spell const* spell, StrikerSpell& cast)
+    {
+        if (spell->IsTriggered())
+            return false;
+        uint32 first = spell->GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_EXECUTE && player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
+            && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO))
+            cast.Rage = int32(player->GetPower(POWER_RAGE));
+        if (first == SPELL_CORPSE_EXPLOSION && player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            return HostCorpseExplosion(player, spell->GetSpellInfo());
+        return false;
+    }
+
+    // A cast beginning (BeforeCast): the Condemned's Sentence takes its Wounds.
+    void StrikerBefore(Player* player, Spell const* spell, Unit* target)
+    {
+        if (target && !spell->IsTriggered() && spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_EXECUTE
+            && player->HasAura(SPELL_RUNE_CONDEMNED))
+            CondemnedExecute(player, target);
+    }
+
+    // Their timers (OnPlayerUpdate).
+    void StrikerTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (state.TempoUntil || player->HasAura(SPELL_TEMPO_BEAT))
+            TempoTick(player, diff);
+        if (!state.Husks.empty())
+            HostTick(player);
+        if (state.GlaiveTarget)
+            GlaiveTick(player);
+    }
+
+    // What they leave (death, logout, a rune or spec change).
+    void ClearStrikers(Player* player)
+    {
+        State& state = StateOf(player);
+        state.TempoUntil = state.BladeFinaleUntil = 0;
+        for (uint32 spell : { SPELL_TEMPO_BEAT, SPELL_EXECUTIONERS_CRESCENDO, SPELL_ZEAL, SPELL_CRUSADER_VERDICT,
+                              SPELL_EXORCIST_VERDICT, SPELL_DRAGON_COIL, SPELL_BLACKOUT_STRIKE, SPELL_SERPENTS_WAKE })
+            player->RemoveAurasDueToSpell(spell);
+        if (Unit* condemned = state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget) : nullptr)
+        {
+            condemned->RemoveAurasDueToSpell(SPELL_CONDEMNED, player->GetGUID());
+            condemned->RemoveAurasDueToSpell(SPELL_CONDEMNED_WOUND, player->GetGUID());
+        }
+        state.CondemnedTarget.Clear();
+        state.SentenceWounds = 0;
+        DismissHusks(player);
+        ClearGlaive(player);
+        state.DragonLast = state.SerpentUntil = 0;
+        state.VerdictSeals = 0;
+    }
+
     // ---- The rune's auras ------------------------------------------------------------------------------------
 
     std::vector<uint32> RuneAuras()
@@ -12243,6 +14202,7 @@ namespace
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
+        TeachGlaive(player);
         TankRunes::Apply(player);
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
         RetireCatCopy(player, SPELL_CAT_ICY_TOUCH, SPELL_ICY_TOUCH);
@@ -12750,6 +14710,12 @@ namespace LegendaryRunes
         return countingSpell && spellInfo->Id == countingSpell ? countingAs : spellInfo->GetFirstRankSpell()->Id;
     }
 
+    bool FreesExecute(Player* player, Unit* target)
+    {
+        return player && target && ((player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
+            && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO)) || CondemnedFrees(player, target));
+    }
+
     bool IsOriginal(Spell const* spell)
     {
         return spell && (!spell->IsTriggered() || (countingSpell && spell->GetSpellInfo()->Id == countingSpell));
@@ -12793,7 +14759,8 @@ namespace LegendaryRunes
             || firstRank == SPELL_STORMSTRIKE || firstRank == SPELL_LAVA_LASH || firstRank == SPELL_LIGHTNING_BOLT
             || firstRank == TankRunes::SPELL_EARTH_SHOCK || firstRank == SPELL_BINDING_HEAL
             || firstRank == SPELL_DIVINE_FAVOR || firstRank == SPELL_RENEW || firstRank == SPELL_PRAYER_OF_HEALING
-            || firstRank == SPELL_GREATER_HEAL || firstRank == SPELL_HOLY_LIGHT || TankRunes::IsReplacedBase(firstRank);
+            || firstRank == SPELL_GREATER_HEAL || firstRank == SPELL_HOLY_LIGHT || firstRank == SPELL_THROW_GLAIVE
+            || TankRunes::IsReplacedBase(firstRank);
     }
 
     void OnSpecChanged(Player* player)
@@ -12933,10 +14900,34 @@ class spell_titan_rune_throw_glaive : public SpellScript
             FireVolley(player, target);
     }
 
+    // The Returning Glaive: buried in its first target; Twin Glaives' second in the ricochet's (or the first's).
+    void Bury()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_RETURNING_GLAIVE)
+            || !player->IsValidAttackTarget(target))
+            return;
+        if (target == GetExplTargetUnit())
+            GlaiveAnchor(player, target);
+        else
+            GlaiveTwin(player, target);
+    }
+
+    void Thrown()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_RETURNING_GLAIVE))
+            if (Unit* host = GlaiveHost(player))
+                GlaiveTwin(player, host);
+    }
+
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_throw_glaive::CheckTarget);
         AfterCast += SpellCastFn(spell_titan_rune_throw_glaive::Volley);
+        AfterHit += SpellHitFn(spell_titan_rune_throw_glaive::Bury);
+        AfterCast += SpellCastFn(spell_titan_rune_throw_glaive::Thrown);
     }
 };
 
@@ -13843,6 +15834,7 @@ public:
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
+        TeachGlaive(player);
         TankRunes::Apply(player);
     }
 
@@ -13980,6 +15972,7 @@ public:
             GuardTick(player);
         if (player->HasAura(SPELL_RUNE_STORMREAVER) || StateOf(player).StormfrontTimer)
             StormfrontTick(player, diff);
+        StrikerTick(player, diff);
         if (!player->HasAura(SPELL_RUNE_FEL_COMMANDMENT))
             return;
         State& state = StateOf(player);
@@ -14674,6 +16667,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         }
         if (!GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
             IronAbility(player, target, first, float(GetHitDamage()));
+        StrikerHit(player, target, GetSpell(), float(GetHitDamage()), _striker);
         if (first == SPELL_CHAIN_HEAL || first == SPELL_HOLY_SHOCK)
         {
             if (player->IsFriendlyTo(target) && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
@@ -14773,7 +16767,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
         if (first == SPELL_REVENGE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
             SetHitDamage(int32(IronDamage(player, first, float(GetHitDamage()))));
-        float damage = float(GetHitDamage());
+        float damage = float(GetHitDamage()) * StrikerDamage(player, target, GetSpell(), _striker);
         if ((first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE) && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
             damage = CrownBoltDamage(player, target, first, damage);
         if (GetSpellInfo()->Id == SPELL_LAVA_LASH)
@@ -14807,21 +16801,33 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (Player* player = GetCaster()->ToPlayer(); player && first == SPELL_LIGHTNING_BOLT
             && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
             ConduitWatch(player);
+        if (Player* player = GetCaster()->ToPlayer(); player && StrikerCheck(player, GetSpell(), _striker))
+            return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;
     }
 
     // Lightning Bolt cast with the Stormbound Conduit: its charge (ConduitCast); Chain Lightning: its 2, once a
-    // cast however many it hits.
+    // cast however many it hits. The striker runes' casts (StrikerCast).
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
+        if (!player)
+            return;
+        StrikerCast(player, GetSpell(), GetExplTargetUnit(), _striker);
+        if (GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
         if (first == SPELL_LIGHTNING_BOLT)
             ConduitCast(player, GetSpell(), 1);
         else if (first == SPELL_CHAIN_LIGHTNING)
             AddCharges(player, CHAIN_CHARGES);
+    }
+
+    // The Condemned's Sentence: Execute takes the Wounds as it is cast.
+    void Begin()
+    {
+        if (Player* player = GetCaster()->ToPlayer())
+            StrikerBefore(player, GetSpell(), GetExplTargetUnit());
     }
 
     // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before, and whether the ally was
@@ -14845,6 +16851,7 @@ class spell_titan_rune_extended_hit : public SpellScript
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_extended_hit::Watch);
         AfterCast += SpellCastFn(spell_titan_rune_extended_hit::Cast);
+        BeforeCast += SpellCastFn(spell_titan_rune_extended_hit::Begin);
         BeforeHit += BeforeSpellHitFn(spell_titan_rune_extended_hit::Before);
         OnHit += SpellHitFn(spell_titan_rune_extended_hit::Damage);
         AfterHit += SpellHitFn(spell_titan_rune_extended_hit::Hit);
@@ -14856,6 +16863,188 @@ class spell_titan_rune_extended_hit : public SpellScript
     uint8 _groveBefore = 0;
     bool _groveFull = false;
     int32 _groveOwnMs = 0;
+    StrikerSpell _striker;
+};
+
+// Recall Glaive (the Returning Glaive's, in Throw Glaive's place while a glaive is buried): the glaive back along the
+// line from the Hero.
+class spell_titan_rune_recall_glaive : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_recall_glaive);
+
+    SpellCastResult Buried()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        return player && StateOf(player).GlaiveTarget ? SPELL_CAST_OK : SPELL_FAILED_DONT_REPORT;
+    }
+
+    void Recall()
+    {
+        if (Player* player = GetCaster()->ToPlayer())
+            GlaiveRecall(player, 1.0f, player->GetPosition());
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_recall_glaive::Buried);
+        AfterCast += SpellCastFn(spell_titan_rune_recall_glaive::Recall);
+    }
+};
+
+// Anchored (the buried glaive, on its enemy): the glaive running out (or its enemy dying) tears it back.
+class spell_titan_rune_anchored : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_anchored);
+
+    void Gone(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        State& state = StateOf(player);
+        if (!state.GlaiveRecalling && state.GlaiveTarget == GetTarget()->GetGUID())
+            GlaiveRecall(player, 1.0f, player->GetPosition());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_anchored::Gone, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// The Festering Host's minions' strikes (the ghoul's Claw, the Gargoyle's strike), to their Hero's rune.
+class spell_titan_rune_host_minion : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_host_minion);
+
+    void Hit()
+    {
+        Unit* minion = GetCaster();
+        Player* player = minion ? minion->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (player && player != minion && GetHitUnit() && player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            HostMinion(player, GetHitUnit(), GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_host_minion::Hit);
+    }
+};
+
+// Death Pact with the Festering Host: never a Husk (the ghoul is taken), unless with Death Pact (the option) a Husk
+// stands: it is taken instead, healing 20% of maximum health.
+class spell_titan_rune_death_pact : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_death_pact);
+
+    // The minion the Pact takes: a Husk with the option, else the ghoul (an undead minion not a Husk).
+    Unit* Chosen()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return nullptr;
+        Unit* ghoul = nullptr;
+        Unit* husk = nullptr;
+        for (Unit* controlled : player->m_Controlled)
+        {
+            if (!controlled->IsAlive() || controlled->GetCreatureType() != CREATURE_TYPE_UNDEAD
+                || !controlled->IsWithinDist(player, 100.0f, false))
+                continue;
+            if (IsHusk(controlled))
+                husk = husk ? husk : controlled;
+            else
+                ghoul = ghoul ? ghoul : controlled;
+        }
+        if (husk && player->HasAura(SPELL_RUNE_FESTERING_HOST) && HasHostMarker(player, MOD_HOST_DEATH_PACT))
+            return husk;
+        return ghoul;
+    }
+
+    SpellCastResult CheckMinion()
+    {
+        return !GetCaster()->ToPlayer() || Chosen() ? SPELL_CAST_OK : SPELL_FAILED_NO_PET;
+    }
+
+    void Choose(std::list<WorldObject*>& targets)
+    {
+        Unit* chosen = Chosen();
+        targets.clear();
+        if (!chosen)
+            return;
+        targets.push_back(chosen);
+        if (Player* player = GetCaster()->ToPlayer(); player && IsHusk(chosen))
+            StateOf(player).HostPactHusk = true;
+    }
+
+    void Heal(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !StateOf(player).HostPactHusk)
+            return;
+        StateOf(player).HostPactHusk = false;
+        SetEffectValue(int32(HOST_PACT_PCT));
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_death_pact::CheckMinion);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_titan_rune_death_pact::Choose, EFFECT_1,
+            TARGET_UNIT_DEST_AREA_ALLY);
+        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_death_pact::Heal, EFFECT_2, SPELL_EFFECT_HEAL);
+    }
+};
+
+// The striker runes on the Hero's damage: the Condemned's Wounds (their Physical damage to it; Rending Cuts on Rend),
+// Ebon Plague (their Shadow), the Final Verdict's Sentence (their Holy), Rending Beat (Rend in the Tempo).
+class titan_runes_striker_unit : public UnitScript
+{
+public:
+    titan_runes_striker_unit() : UnitScript("titan_runes_striker_unit", true, { UNITHOOK_MODIFY_MELEE_DAMAGE,
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    static float More(Unit* target, Unit* attacker, SpellSchoolMask school, SpellInfo const* spellInfo)
+    {
+        Player* player = attacker ? attacker->ToPlayer() : nullptr;
+        if (!player || !target || target == player)
+            return 1.0f;
+        float more = 1.0f;
+        ObjectGuid me = player->GetGUID();
+        if ((school & SPELL_SCHOOL_MASK_NORMAL) && player->HasAura(SPELL_RUNE_CONDEMNED))
+            more *= WoundsMore(player, target);
+        if ((school & SPELL_SCHOOL_MASK_SHADOW) && target->HasAura(SPELL_EBON_PLAGUE, me))
+            more *= 1.0f + EBON_PLAGUE_PCT / 100.0f;
+        if ((school & SPELL_SCHOOL_MASK_HOLY) && target->HasAura(SPELL_VERDICT_SENTENCE, me))
+            more *= 1.0f + VERDICT_SENTENCE_PCT / 100.0f;
+        if (spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_REND)
+        {
+            if (HasTempoMarker(player, MOD_TEMPO_RENDING) && player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
+                && InTempo(player))
+                more *= RENDING_BEAT;
+            if (HasCondemnedMarker(player, MOD_CONDEMNED_RENDING) && player->HasAura(SPELL_RUNE_CONDEMNED))
+                more *= 1.0f + RENDING_CUTS * float(CondemnedWounds(player, target));
+        }
+        return more;
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        if (damage)
+            damage = uint32(float(damage) * More(target, attacker, SPELL_SCHOOL_MASK_NORMAL, nullptr));
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage > 0 && spellInfo)
+            damage = int32(float(damage) * More(target, attacker, spellInfo->GetSchoolMask(), nullptr));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
+        override
+    {
+        if (damage && spellInfo)
+            damage = uint32(float(damage) * More(target, attacker, spellInfo->GetSchoolMask(), spellInfo));
+    }
 };
 
 // Lifebloom's bloom (cast by its ally on itself, the druid its original caster): Lifebound grows a Rejuvenation.
@@ -15986,6 +18175,11 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_seed_detonation);
     RegisterSpellScript(spell_titan_rune_lifebloom_bloom);
     RegisterSpellScript(spell_titan_rune_iron_bulwark);
+    RegisterSpellScript(spell_titan_rune_recall_glaive);
+    RegisterSpellScript(spell_titan_rune_anchored);
+    RegisterSpellScript(spell_titan_rune_host_minion);
+    RegisterSpellScript(spell_titan_rune_death_pact);
+    new titan_runes_striker_unit();
     RegisterCreatureAI(npc_titan_rune_hollow_echo);
     RegisterCreatureAI(npc_titan_rune_phantom_assassin);
     RegisterCreatureAI(npc_titan_rune_felguard);

@@ -3053,3 +3053,193 @@ ICONS += ['Spell_Nature_InsectSwarm', 'Spell_Fire_SoulBurn', 'Spell_Fire_FireArm
           'Spell_Nature_SkinofEarth', 'Spell_Holy_SearingLight', 'Spell_Deathknight_BloodPresence',
           'Spell_Holy_InnerFire', 'Spell_Shadow_DeathCoil', 'Spell_Holy_RighteousFury',
           'Ability_Paladin_ShieldofVengeance']
+
+
+# ---- The new runes (93600 on: 30 ids a rune by its number, 93600 + (rune - 55) x 30): the aura, the 15 markers, the
+# spells (src/runes.cpp's striker runes). Each its own icon (icons/spells/).
+TEMPO_ICON, HOST_ICON, GLAIVE_ICON = ('Ability_Rune_CrimsonTempo', 'Ability_Rune_FesteringHost',
+                                      'Ability_Rune_ReturningGlaive')
+CONDEMNED_ICON, VERDICT_ICON, DRAGON_ICON = ('Ability_Rune_Condemned', 'Ability_Rune_FinalVerdict',
+                                             'Ability_Rune_RisingDragon')
+STRIKER_MODIFIERS = [
+    (93601, TEMPO_ICON, [('Quickened Tempo', 'Forgiving Rhythm', 'Fifth Beat', 'Rending Beat', 'Sweeping Rhythm'),
+                         ('Thundering Crescendo', 'Bloodied Crescendo', "Executioner's Crescendo",
+                          'Bladestorm Finale', 'Overpowering Crescendo'),
+                         ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Enraged Cadence',
+                          'Victorious Cadence')]),
+    (93631, HOST_ICON, [('Swollen Husks', 'Shambling Horde', 'Enduring Husks', 'Gnawing Husks', 'Bone Husks'),
+                        ('Corpse Echo', 'Defiling Burst', 'Plague Burst', 'Corpse Explosion', 'Blighted Burst'),
+                        ('Virulence', 'Ebon Plague', 'Death Pact', "Gargoyle's Host", 'Anti-Magic Feast')]),
+    (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Demonic Anchor', 'Felblade Anchor'),
+                          ('Wide Recall', 'Rending Recall', 'Fel Rush Recall', 'Nova Recall', 'Eye of the Glaive'),
+                          ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Vengeful Catch',
+                           'Barrage Glaive')]),
+    (93691, CONDEMNED_ICON, [('Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'),
+                             ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', 'Sentence of Steel',
+                              'Final Sentence'),
+                             ('Blood Price', 'Grim Resolve', 'Open Wounds', "Berserker's Oath", 'Wrathful Oath')]),
+    (93721, VERDICT_ICON, [('Fervent Strikes', 'Exorcist Zeal', 'Righteous Cadence', 'Storm of Zeal',
+                            'Swift Judgement'),
+                           ('Heavy Hammer', 'Echoing Verdict', 'Consecrated Verdict', 'Exorcist Verdict',
+                            'Crusader Verdict'),
+                           ('Sentence', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
+                            'Wrathful Verdict')]),
+    (93841, DRAGON_ICON, [('Tiger Flow', 'Blackout Combo', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'),
+                          ('Greater Dragon', 'Twin Dragons', 'Coiling Dragon', "Dragon's Breath", "Serpent's Wake"),
+                          ('Storm Dragon', 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon')]),
+]
+STRIKER_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                       hidden=True)
+                  for first, icon, modifiers in STRIKER_MODIFIERS
+                  for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+AURA_ADD_FLAT_MODIFIER_, SPELLMOD_COOLDOWN, AURA_MOD_STUN = 107, 11, 12
+DMG_CLASS_MELEE_STRIKE = 2
+MONK_FAMILY = 16
+JUDGEMENT_FLAGS, EXORCISM_FLAGS = (0x800000, 0, 0x8), (0, 0x2, 0)
+WINDWALKER_FLAGS = 0xFF8000                          # Tiger Palm to Whirling Dragon Punch's strikes (patch_monk.py)
+
+
+def melee_strike(spell_id, name, icon, school, visual=0):
+    """A strike of the script's amount that is a melee blow: the Hero's melee crit, crits doubling."""
+    spell = strike(spell_id, name, icon, school, visual)
+    spell['set'] = {**spell['set'], 'DmgClass': DMG_CLASS_MELEE_STRIKE}
+    return spell
+
+
+def stacked(spell_id, name, icon, text, duration, effect, stacks):
+    return buff(spell_id, name, icon, text, duration, {1: effect}, stacks=stacks)
+
+
+STRIKER_SPELLS += [
+    # The Crimson Tempo.
+    buff(93600, 'Rune of the Crimson Tempo', TEMPO_ICON,
+         'Mortal Strike or Bloodthirst opens a Tempo; each different melee ability in it is a Beat. At 4 Beats your '
+         'next one is a Crescendo that breaks over the pack.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    stacked(93616, 'Beat', 'Ability_Warrior_BattleShout', 'Physical damage done increased by 5% a Beat.',
+            DURATION_10S, aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, PHYSICAL), 5),
+    look(93617, 'Lost Beat', TEMPO_ICON, 0),
+    strike(93618, 'Crescendo Wave', TEMPO_ICON, PHYSICAL, VISUAL_SHOCKWAVE, modifiers=True),
+    dot(93619, 'Bloodied Crescendo', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    strike(93620, 'Bloodied Crescendo', 'Ability_Gouge', PHYSICAL),
+    strike(93621, 'Sweeping Rhythm', 'Ability_Rogue_SliceDice', PHYSICAL),
+    heal(93622, 'Second Wind', 'Ability_Warrior_SecondWind', 'The Crescendo mends you.'),
+    look(93623, 'Crescendo', TEMPO_ICON, VISUAL_THUNDER_BURST, TARGET_UNIT_TARGET_ANY),
+    buff(93624, "Executioner's Crescendo", 'Inv_Sword_48',
+         'Your next Execute can be used at any health, costs no Rage and deals 80% more.', DURATION_5S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    # The Festering Host.
+    buff(93630, 'Rune of the Festering Host', HOST_ICON,
+         'Scourge Strike on an enemy with both your diseases raises a Festering Husk; Death Coil bursts every Husk '
+         'near its target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(93646, 'Festering Husk', HOST_ICON, SHADOW, modifiers=True),
+    strike(93647, 'Husk Burst', 'Spell_Shadow_AbominationExplosion', SHADOW, modifiers=True),
+    buff(93648, 'Festering Husk', HOST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
+    look(93649, 'Husk Burst', HOST_ICON, 0, TARGET_UNIT_TARGET_ANY),
+    dot(93650, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW, DURATION_10S, 'Shadow damage every second.'),
+    strike(93651, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW),
+    harmful(93652, 'Ebon Plague', 'Spell_Shadow_UnholyStrength', 'Shadow damage taken from the Death Knight increased '
+            'by 15%.', DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    buff(93653, 'Festering Husks', HOST_ICON, 'A Festering Husk a stack. Death Coil bursts them.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    absorb(93654, 'Anti-Magic Feast', 'Spell_Shadow_AntiMagicShell', DURATION_10S),
+    # The Returning Glaive.
+    buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
+         'Throw Glaive buries your glaive in its target; Chaos Strike charges it; Recall Glaive tears it back through '
+         'everything in between.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    {**action(93676, 'Recall Glaive', 'Ability_DemonHunter_ThrowGlaive',
+              'Tear your buried glaive back to your hand: every enemy on the line between takes Shadow damage, more '
+              'for each Charge, and the Anchored enemy double.', 0)},
+    harmful(93677, 'Anchored', GLAIVE_ICON, "A glaive is buried here; each stack a Charge of its recall.",
+            DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    melee_strike(93678, 'Recall Glaive', GLAIVE_ICON, SHADOW),
+    strike(93679, 'Searing Anchor', 'Spell_Fire_FelFireNova', SHADOW),
+    dot(93680, 'Rending Recall', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every 2 sec.'),
+    strike(93681, 'Rending Recall', 'Ability_Gouge', PHYSICAL),
+    harmful(93682, 'Nova Recall', 'Spell_Fire_FelFireNova', 'Stunned.', DURATION_3S, aura(AURA_MOD_STUN, 1, 0),
+            SHADOW),
+    # The Condemned.
+    buff(93690, 'Rune of the Condemned', CONDEMNED_ICON,
+         'Rend condemns its target; Mortal Strike and Slam carve Wounds into it; at 5, Execute passes the Sentence '
+         'at any health.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    harmful(93706, 'Condemned', CONDEMNED_ICON, 'Condemned: Wounds carved here end in the Sentence.', DURATION_30S,
+            aura(AURA_DUMMY, 1, 0), PHYSICAL),
+    {**harmful(93707, 'Wound', 'Ability_Gouge', "Physical damage taken from the Condemner increased by 3% a Wound.",
+               DURATION_30S, aura(AURA_DUMMY, 1, 0), PHYSICAL)},
+    strike(93708, 'Sentence', CONDEMNED_ICON, PHYSICAL, VISUAL_SHOCKWAVE, modifiers=True),
+    dot(93709, 'Bleeding Sentence', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    strike(93710, 'Bleeding Sentence', 'Ability_Gouge', PHYSICAL),
+    heal(93711, 'Grim Resolve', 'Ability_Warrior_SecondWind', 'The Sentence mends you.'),
+    look(93712, 'Sentence', CONDEMNED_ICON, VISUAL_THUNDER_BURST, TARGET_UNIT_TARGET_ANY),
+    # The Final Verdict.
+    buff(93720, 'Rune of the Final Verdict', VERDICT_ICON,
+         'Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath grant Zeal; Judgement spends it all on the '
+         'Verdict.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(93736, 'Zeal', 'Spell_Holy_HolySmite', 'Your next Judgement calls the Verdict: more for each Zeal.',
+         DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    melee_strike(93737, 'Verdict', VERDICT_ICON, HOLY, VISUAL_HOLY_SHOCK),
+    melee_strike(93738, 'Crusader Verdict', 'Spell_Holy_CrusaderStrike', HOLY, VISUAL_HOLY_SHOCK),
+    buff(93739, 'Crusader Verdict', 'Spell_Holy_CrusaderStrike', 'Your next Crusader Strike strikes with the Light.',
+         DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
+    harmful(93740, 'Sentence', VERDICT_ICON, 'Holy damage taken from the Paladin increased by 15%.', DURATION_10S,
+            aura(AURA_DUMMY, 1, 0), HOLY),
+    dot(93741, 'Burning Sentence', 'Spell_Holy_SearingLight', HOLY, DURATION_6S, 'Holy damage every second.'),
+    {**buff(93742, 'Zealous Momentum', 'Spell_Holy_FanaticWrath', 'Attack and casting speed increased by 25%.',
+            DURATION_6S, {1: aura(AURA_MOD_MELEE_HASTE, 25, 0), 2: aura(AURA_MOD_CASTING_SPEED, 25, 0)})},
+    family_mod(93743, 'Exorcist Verdict', 'Spell_Holy_Excorcism_02', 'Your next Exorcism is instant.', DURATION_10S,
+               PALADIN_FAMILY, EXORCISM_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
+    strike(93744, 'Burning Sentence', 'Spell_Holy_SearingLight', HOLY),
+    # The Rising Dragon.
+    buff(93840, 'Rune of the Rising Dragon', DRAGON_ICON,
+         'Each Windwalker strike unlike your last adds a Dragon Coil; Rising Sun Kick at 5 sets the dragon loose.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    {**buff(93856, 'Dragon Coil', 'Spell_Nature_LightningShield', 'Windwalker strikes deal 2% more damage a Coil.',
+            DURATION_15S, {1: {**aura(AURA_ADD_PCT_MODIFIER, 2, SPELLMOD_DAMAGE), 'Mask': WINDWALKER_FLAGS}},
+            stacks=5)},
+    melee_strike(93857, 'Rising Dragon', DRAGON_ICON, NATURE, VISUAL_THUNDER_HIT),
+    dot(93858, 'Coiling Dragon', DRAGON_ICON, NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(93859, "Dragon's Breath", DRAGON_ICON, NATURE, VISUAL_THUNDER_HIT),
+    buff(93860, 'Blackout Strike', 'Ability_Monk_RoundhouseKick', 'Your next Blackout Kick deals 100% more a stack.',
+         DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
+    buff(93861, "Serpent's Wake", 'Ability_Monk_HurricaneStrike',
+         'Your next Whirling Dragon Punch deals 50% more.', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(93862, 'Coiling Dragon', DRAGON_ICON, NATURE),
+]
+for _spell in STRIKER_SPELLS:
+    _id = _spell['id']
+    if _id in (93600, 93630, 93660, 93690, 93720, 93840):   # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _id == 93856:                                # the Monk's spells' family: their flags its modifier's
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': MONK_FAMILY}
+    if _id == 93676:                                # Recall Glaive: on the global cooldown
+        _spell['set'] = {**_spell['set'], 'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}
+    if _id == 93677:                                # a stack a Charge (7 with Deep Anchor)
+        _spell['set'] = {**_spell['set'], 'StackAmount': 7}
+    if _id == 93707:                                # Wounds: 7 with Patient Blade
+        _spell['set'] = {**_spell['set'], 'StackAmount': 7}
+    if _id == 93680:                                # 3 ticks over 6 sec
+        _spell['effects'][1]['Amplitude'] = 2000
+    if _id not in SPELL_CLASSES and _id != 93676:
+        _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+# Swift Judgement (the Judgements' cooldown 2 sec shorter) and Exorcist Zeal (Exorcism 50% faster) are their markers'
+# own spell modifiers (the Paladin's family: the engine makes the client honour a Hero's).
+for _spell in STRIKER_SPELLS:
+    _change = {93725: (JUDGEMENT_FLAGS, AURA_ADD_FLAT_MODIFIER_, SPELLMOD_COOLDOWN, -2000),
+               93722: (EXORCISM_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)}.get(_spell['id'])
+    if _change:
+        _flags, _type, _op, _value = _change
+        _spell['effects'] = {1: {**aura(_type, _value, _op), 'Mask': _flags}}
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': PALADIN_FAMILY}
+for _visual, _ids in ((4599, (93616,)), (5119, (93620, 93621, 93710, 93681)), (250, (93619, 93707, 93709, 93680)),
+                      (3077, (93622, 93711)), (2736, (93624, 93736, 93739, 93743, 93856, 93860, 93861)),
+                      (3057, (93646, 93647, 93651, 93678, 93679)), (8629, (93648, 93650, 93677)),
+                      (785, (93649, 93652, 93682)), (11956, (93654,)), (3239, (93706, 93740)),
+                      (280, (93741, 93744)), (6, (93742,)), (7660, (93858, 93862))):
+    for _spell in STRIKER_SPELLS:
+        if _spell['id'] in _ids:
+            _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+SPELLS += STRIKER_SPELLS
+ICONS += [TEMPO_ICON, HOST_ICON, GLAIVE_ICON, CONDEMNED_ICON, VERDICT_ICON, DRAGON_ICON,
+          'Ability_Warrior_BattleShout', 'Ability_Rogue_SliceDice', 'Ability_Warrior_SecondWind', 'Inv_Sword_48',
+          'Spell_Shadow_PlagueCloud', 'Spell_Shadow_UnholyStrength', 'Spell_Shadow_AntiMagicShell',
+          'Spell_Holy_HolySmite', 'Spell_Holy_CrusaderStrike', 'Spell_Holy_FanaticWrath', 'Spell_Holy_Excorcism_02',
+          'Ability_Monk_RoundhouseKick', 'Ability_Monk_HurricaneStrike']
