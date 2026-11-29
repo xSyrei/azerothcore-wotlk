@@ -36,7 +36,11 @@ def painted(out):
     folders = {'': make_waterfalls.FOLDER, 'scholazar': SHOLAZAR}
     for png in sorted((HERE / 'art' / 'water').rglob('*.png')):
         folder = png.parent.relative_to(HERE / 'art' / 'water').as_posix().replace('.', '')
-        target = PAINTED_SPELLS.get(png.stem, folders[folder] + png.stem)
+        if folder == 'game' or folder.startswith('game/'):
+            # Under game/: its path is the game's own (any zone's water).
+            target = png.relative_to(HERE / 'art' / 'water' / 'game').with_suffix('').as_posix().replace('/', '\\')
+        else:
+            target = PAINTED_SPELLS.get(png.stem, folders[folder] + png.stem)
         path = out / (target + '.blp').replace('\\', '/')
         path.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(png) as image:

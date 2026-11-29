@@ -397,7 +397,10 @@ models' textures, in Blizzard's `World\Expansion02\Doodads\Scholazar\Waterfalls\
 the masks the models multiply into their sheets); their falls' sheets `WaterChop`, `WaterChop5`, `WaterChopDirty`,
 `WaterChopDirty2` are made by `make_waterfalls.py` as torn falling sheets (painted as ripples, they read as a tilted
 lake), their shape across the flow from the painted ones. The client's water files to paint, every zone and expansion, come
-out with `tools/extract`'s `patterns/water.txt`.
+out with `tools/extract`'s `patterns/water.txt`. Painted water of every zone and expansion sits in `hd/art/water/game/` under the game's own
+paths (`<path>.png` replaces `<path>.blp`): falls, foam, sprays, drops, ripples and streams; not the models' fade masks
+(left as Blizzard made them), nor textures many spells and creatures share (glows, dust), nor the stone, statues and
+props the water models also use.
 
 ## Reflective water (patch-enUS-7.MPQ)
 
