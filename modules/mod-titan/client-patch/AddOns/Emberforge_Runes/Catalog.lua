@@ -186,8 +186,8 @@ EmberforgeRunesCatalog = {
         { name = "Charged Blades",
           text = "Your melee swings have a 10% chance to add a charge." },
         { name = "Storm Lance",
-          text = "Earth Shock becomes Storm Lance: a lance 30 yards through every enemy in its line for 60% of your " ..
-              "power, 20% more for each charge you hold. It releases your charges above 3." },
+          text = "Earth Shock becomes Storm Lance: a lance 30 yards through up to 5 enemies in its line for 30% of " ..
+              "your power, 10% more for each charge you hold. It releases your charges above 3." },
         { name = "Chain Fulmination",
           text = "Fulmination arcs to 2 more enemies within 10 yards for half its damage." },
         { name = "Thunderstorm Release",

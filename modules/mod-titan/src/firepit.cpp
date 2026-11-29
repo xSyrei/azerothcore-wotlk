@@ -460,10 +460,16 @@ namespace
     constexpr float REVIVE_SHARE = 0.5f;
     constexpr uint32 SPAWN_SPREAD_MS = 4000, TICK_MS = 1000, END_DELAY_MS = 4000, CORPSE_MS = 3000;
     constexpr uint32 WAVE_BASE = 3, WAVE_MOST = 12, WAVE_MOST_ALL = 20;
-    // Health: H(n) = 0.70 + 0.05 (n - 1) + 0.0008 (n - 1)^2 of a level-scaled dungeon enemy's (wave 15 1.56, 45 4.45,
-    // 90 11.48), 55% more for each Hero past the first; the waves never raise their damage (bosses and Pressure do).
+    // The waves' scaling, of a level-scaled dungeon enemy's (n the wave, g the Heroes in the run):
+    // - health: 0.70 + S (0.05 (n - 1) + 0.0008 (n - 1)^2 + 0.003 max(0, n - 45)^2), times 1 + 0.8 (g - 1);
+    // - damage: 1 + S (0.015 clamp(n - 30, 0, 15) + 0.03 max(0, n - 45)), times 1 + 0.1 (g - 1);
+    // - S, the curve's steepness: 1 + 0.12 (g - 1) (a group's climbs faster: 1.48 for five).
+    // Alone: gentle until wave 45 (health 4.45, damage 1.23), hard after (65: 8.4 and 1.83; 90: 17.6 and 2.58). Five
+    // Heroes: wave 45 26.2 health and 1.87 damage, 65 50.7 and 3.1.
     constexpr float WAVE_HEALTH_BASE = 0.70f, WAVE_HEALTH_LINEAR = 0.05f, WAVE_HEALTH_SQUARE = 0.0008f;
-    constexpr float GROUP_HEALTH = 0.55f;
+    constexpr float WAVE_HEALTH_LATE = 0.003f, WAVE_DAMAGE_MID = 0.015f, WAVE_DAMAGE_LATE = 0.03f;
+    constexpr uint32 WAVE_DAMAGE_FROM = 30, WAVE_LATE_FROM = 45;
+    constexpr float GROUP_HEALTH = 0.8f, GROUP_DAMAGE = 0.1f, GROUP_STEEPNESS = 0.12f;
     constexpr uint32 BOSS_EVERY = 5, LOOT_EVERY = 15;
     constexpr float TANK_THREAT = 500.0f, TANK_LEAD = 1.5f;        // tank priority (Prioritize)
     // The field's cap: 8 enemies alive and 4 more for each Hero (the run's own size). Those past it wait in the
@@ -687,10 +693,29 @@ namespace
         return text;
     }
 
-    float WaveFactor(uint32 wave)
+    float Steepness(uint32 group)
+    {
+        return 1.0f + GROUP_STEEPNESS * float(std::max<uint32>(group, 1) - 1);
+    }
+
+    // The wave's enemies' health, for a run of `group` Heroes.
+    float WaveHealth(uint32 wave, uint32 group)
     {
         float n = float(std::max<uint32>(wave, 1) - 1);
-        return WAVE_HEALTH_BASE + WAVE_HEALTH_LINEAR * n + WAVE_HEALTH_SQUARE * n * n;
+        float late = float(wave > WAVE_LATE_FROM ? wave - WAVE_LATE_FROM : 0);
+        float curve = WAVE_HEALTH_LINEAR * n + WAVE_HEALTH_SQUARE * n * n + WAVE_HEALTH_LATE * late * late;
+        return (WAVE_HEALTH_BASE + Steepness(group) * curve)
+            * (1.0f + GROUP_HEALTH * float(std::max<uint32>(group, 1) - 1));
+    }
+
+    // The wave's enemies' damage, for a run of `group` Heroes.
+    float WaveDamage(uint32 wave, uint32 group)
+    {
+        float mid = float(std::min<uint32>(wave > WAVE_DAMAGE_FROM ? wave - WAVE_DAMAGE_FROM : 0,
+            WAVE_LATE_FROM - WAVE_DAMAGE_FROM));
+        float late = float(wave > WAVE_LATE_FROM ? wave - WAVE_LATE_FROM : 0);
+        return (1.0f + Steepness(group) * (WAVE_DAMAGE_MID * mid + WAVE_DAMAGE_LATE * late))
+            * (1.0f + GROUP_DAMAGE * float(std::max<uint32>(group, 1) - 1));
     }
 
     // One Hero's run.
@@ -1711,9 +1736,8 @@ private:
         if (!enemy)
             return;
         Enemy* own = enemy->CustomData.GetDefault<Enemy>("titan_firepit");
-        float factor = WaveFactor(wave);
-        own->health = factor * (1.0f + GROUP_HEALTH * float(_groupSize - 1));
-        own->damage = 1.0f;
+        own->health = WaveHealth(wave, _groupSize);
+        own->damage = WaveDamage(wave, _groupSize);
         own->pressure = 1.0f + PRESSURE_DAMAGE * float(_pressure);
         own->wave = wave;
         own->boss = spawn.boss;
@@ -2762,7 +2786,7 @@ private:
                 anchor->SetReactState(REACT_PASSIVE);
                 anchor->SetControlled(true, UNIT_STATE_ROOT);
                 Enemy* own = anchor->CustomData.GetDefault<Enemy>("titan_firepit");
-                own->health = WaveFactor(_wave) * (1.0f + GROUP_HEALTH * float(_groupSize - 1)) * 0.2f;
+                own->health = WaveHealth(_wave, _groupSize) * 0.2f;
                 own->wave = _wave;
                 DungeonScaling::ApplyHealth(anchor);
                 anchor->SetFullHealth();

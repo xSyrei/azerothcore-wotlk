@@ -334,8 +334,8 @@ BUILT = {
             "The Stormreaver's Static Strikes spend none of your charges.",
             'Each charge above 3 gives you 2% more Nature damage.',
             'Your melee swings have a 10% chance to add a charge.',
-            'Earth Shock becomes Storm Lance: a lance 30 yards through every enemy in its line for 60% of your power, '
-            '20% more for each charge you hold. It releases your charges above 3.',
+            'Earth Shock becomes Storm Lance: a lance 30 yards through up to 5 enemies in its line for 30% of your '
+            'power, 10% more for each charge you hold. It releases your charges above 3.',
             'Fulmination arcs to 2 more enemies within 10 yards for half its damage.',
             'Fulmination knocks back every enemy within 10 yards of you and slows them by 40% for 4 sec.',
             'Your Lightning Shield holds up to 12 charges.',

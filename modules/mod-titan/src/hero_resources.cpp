@@ -744,6 +744,34 @@ public:
     }
 };
 
+// A Hero's armor stops where it already reaches the 75% damage reduction cap against an enemy 3 levels above them
+// (about 50,000 at level 80): past it armor reduces nothing more, and only fed what converts armor into more (Bladed
+// Armor's and Armored to the Teeth's attack power, the runes' armor-scaled effects): stacked runes and talents took
+// a tank past 100,000.
+class titan_hero_armor_cap : public PlayerScript
+{
+public:
+    titan_hero_armor_cap() : PlayerScript("titan_hero_armor_cap", { PLAYERHOOK_ON_AFTER_UPDATE_ARMOR }) { }
+
+    static constexpr float ARMOR_CAP_LEVELS_ABOVE = 3.0f, ARMOR_CAP_REDUCTION = 0.75f;
+
+    // The armor that reaches the cap (Unit::CalcArmorReducedDamage: armor / (armor + 85 L' + 400), where L' is the
+    // attacker's level, raised by 4.5 a level past 59).
+    static float ArmorCap(uint8 level)
+    {
+        float attacker = float(level) + ARMOR_CAP_LEVELS_ABOVE;
+        if (attacker > 59.0f)
+            attacker += 4.5f * (attacker - 59.0f);
+        float k = 85.0f * attacker + 400.0f;
+        return k * ARMOR_CAP_REDUCTION / (1.0f - ARMOR_CAP_REDUCTION);
+    }
+
+    void OnPlayerAfterUpdateArmor(Player* player, float& value) override
+    {
+        value = std::min(value, ArmorCap(player->GetLevel()));
+    }
+};
+
 // Fel Armor (every rank) adds spell damage only (its share of Spirit and its flat bonus), though its tooltip says
 // spell power: a hidden aura (90609, client-patch/patch_player.py) adds as much healing while it lasts.
 class spell_titan_fel_armor_healing : public AuraScript
@@ -784,6 +812,7 @@ class spell_titan_fel_armor_healing : public AuraScript
 void AddSC_hero_resources()
 {
     RegisterSpellScript(spell_titan_fel_armor_healing);
+    new titan_hero_armor_cap();
     new hero_resources();
     new hero_emberforged();
     new titan_runic_power_to_rage();

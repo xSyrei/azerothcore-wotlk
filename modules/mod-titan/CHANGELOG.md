@@ -4,6 +4,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-27: The Firepit Ignites
 
+- **Firepit scaling**: enemies now hit harder as the waves climb (from wave 30, and much faster after 45), and groups
+  face a steeper curve: each extra Hero adds 80% enemy health (was 55%) and 10% enemy damage. Alone the curve stays
+  gentle until wave 45.
+- **Armor is capped** where it already reaches the 75% damage reduction limit (about 50,000 at level 80): more armor
+  reduced nothing, and only fed armor-to-attack-power talents and runes.
+- **Storm Lance** (Stormbound Conduit): now strikes up to 5 enemies for 30% of your power, 10% more a charge held
+  (was every enemy in its line, 60% and 20%).
 - **Heals work on full-health allies**: rune effects and talents that follow your heals (Echoes, Mists, the Paragon,
   Thunder, the Evergrove, Vivify's splash and more) now trigger and scale from the heal you cast, even when it
   overheals.

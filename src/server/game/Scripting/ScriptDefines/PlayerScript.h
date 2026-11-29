@@ -235,6 +235,7 @@ enum PlayerHook
     PLAYERHOOK_ON_BEFORE_RECEIVE_SPELL_LIST_FROM_TRAINER,
     PLAYERHOOK_ON_GET_TRAINER_SPELL_STATE,
     PLAYERHOOK_ON_AFTER_TRAIN_SPELL,
+    PLAYERHOOK_ON_AFTER_UPDATE_ARMOR,
     PLAYERHOOK_END
 };
 
@@ -499,6 +500,9 @@ public:
     virtual void OnPlayerAfterUpdateMaxPower(Player* /*player*/, Powers& /*power*/, float& /*value*/) { }
 
     virtual void OnPlayerAfterUpdateMaxHealth(Player* /*player*/, float& /*value*/) { }
+
+    // The armor just computed (Player::UpdateArmor), before it is set: scripts may change it.
+    virtual void OnPlayerAfterUpdateArmor(Player* /*player*/, float& /*value*/) { }
 
     virtual void OnPlayerBeforeUpdateAttackPowerAndDamage(Player* /*player*/, float& /*level*/, float& /*val2*/, bool /*ranged*/) { }
     virtual void OnPlayerAfterUpdateAttackPowerAndDamage(Player* /*player*/, float& /*level*/, float& /*base_attPower*/, float& /*attPowerMod*/, float& /*attPowerMultiplier*/, bool /*ranged*/) { }

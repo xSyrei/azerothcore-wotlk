@@ -904,19 +904,20 @@ namespace
     // spent), Reflux (struck at a full shield: a Fulmination at every enemy within 8 yards), Shared Current (the
     // Stormreaver's Static Strikes spend nothing), Galvanize (2% more Nature damage a charge over 3), Charged Blades
     // (a melee swing's 10% chance of a charge). The Release: Storm Lance (Earth Shock's place: a lance 30 yards
-    // through every enemy in its line, 60% of power and 20% more a charge held, the Fulmination in it), Chain
+    // through up to 5 enemies in its line, 30% of power and 10% more a charge held, the Fulmination in it), Chain
     // Fulmination (half again to 2 more within 10 yards), Thunderstorm Release (a Fulmination knocks back and slows
     // the enemies within 10 yards by 40% for 4 sec), Overflow (12 charges), Static Surge (5 charges or more released:
     // the next Lightning Bolt instant).
     constexpr float BALL_ZAP = 0.1f, BALL_BURST = 0.6f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f, BALL_HEIGHT = 1.5f;
     constexpr float BALL_REACHED = 2.0f, OVERLOAD_CHANCE = 25.0f, OVERLOAD_SHARE = 0.5f, FORKED_ARC = 0.4f;
     constexpr float STATIC_FIELD_POWER = 0.3f, STATIC_FIELD_RANGE = 10.0f, REFLUX_RADIUS = 8.0f;
-    constexpr float GALVANIZE_PCT = 2.0f, CHARGED_BLADES_CHANCE = 10.0f, LANCE_POWER = 0.6f, LANCE_A_CHARGE = 0.2f;
+    constexpr float GALVANIZE_PCT = 2.0f, CHARGED_BLADES_CHANCE = 10.0f, LANCE_POWER = 0.3f, LANCE_A_CHARGE = 0.1f;
     constexpr float LANCE_LENGTH = 30.0f, STORM_LANCE_HALF_WIDTH = 2.0f, CHAIN_FULMINATION_SHARE = 0.5f;
     constexpr float RELEASE_RADIUS = 10.0f, RELEASE_SPEED_XY = 12.0f, RELEASE_SPEED_Z = 6.0f;
     constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000;
     constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 2, STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5;
-    constexpr std::size_t BALL_TARGETS = 8, STORM_LANCE_TARGETS = 10, REFLUX_TARGETS = 5, CHAIN_FULMINATION_ARCS = 2;
+    constexpr std::size_t BALL_TARGETS = 8, STORM_LANCE_TARGETS = 5, REFLUX_TARGETS = 5, CHAIN_FULMINATION_ARCS = 2;
+    constexpr std::size_t RELEASE_TARGETS = 10;
     constexpr uint32 NPC_BALL_LIGHTNING = 910128;
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
     constexpr uint32 LIGHTNING_SHIELD_FAMILY_FLAG = 0x400;      // SpellFamilyFlags0
@@ -10098,7 +10099,7 @@ namespace
                 }
         }
         if (HasStormMarker(player, MOD_THUNDERSTORM_RELEASE))
-            for (Unit* enemy : EnemiesIn(player, Circle(player->GetPosition(), RELEASE_RADIUS), STORM_LANCE_TARGETS))
+            for (Unit* enemy : EnemiesIn(player, Circle(player->GetPosition(), RELEASE_RADIUS), RELEASE_TARGETS))
             {
                 player->CastSpell(enemy, SPELL_THUNDERSTORM_SLOW, true);
                 Creature* creature = enemy->ToCreature();

@@ -2378,8 +2378,8 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
          'its target, it bursts on every enemy within 8 yards. Adds 2 charges to your Lightning Shield.', (0x1, 0, 0),
          {'CastingTimeIndex': 19, 'Speed': 0.0, 'ManaCost': 0, 'ManaCostPercentage': 10}, TARGET_UNIT_TARGET_ENEMY),
         (93244, EARTH_SHOCK_SPELL, 'Storm Lance', 'Ability_ThunderBolt',
-         'Hurl a lance of lightning 30 yards through every enemy in its line, 20% stronger for each Lightning Shield '
-         'charge you hold, releasing every charge above 3.', (0x100000, 0, 0),
+         'Hurl a lance of lightning 30 yards through up to 5 enemies in its line, 10% stronger for each Lightning '
+         'Shield charge you hold, releasing every charge above 3.', (0x100000, 0, 0),
          {'ManaCost': 0, 'ManaCostPercentage': 18}, TARGET_UNIT_TARGET_ENEMY)):
     SPELLS.append({'id': _id, 'copy': _copy, 'name': _name, 'icon': _icon, 'description': _text, 'tooltip': '',
                    'set': {'SpellFamilyName': SHAMAN_FAMILY, 'SpellFamilyFlags0': _flags[0],

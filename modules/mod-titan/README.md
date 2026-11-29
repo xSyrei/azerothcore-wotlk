@@ -1142,9 +1142,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   dungeon in leveling order, Ragefire Chasm to the Halls of Reflection (49 dungeons, 189 kinds, waves 1-245; past it,
   the last's), each bringing up to 4 of its most common ordinary enemies (no C++ script, no boss, trigger, civilian,
   vendor, vehicle, critter or totem, nothing unattackable), one a wave, the newest six in a wave; its first wave's news
-  names it. Healers (by name) come one a wave at most, two alive at once at most (`IsHealer`). Health H(n) = 0.70 + 0.05
-  (n-1) + 0.0008 (n-1)^2 of a level-scaled dungeon enemy's (`WaveFactor`), 55% more for each Hero past the first; waves
-  never raise enemy damage. Every 5th wave is one boss alone (`BOSSES`), 2.0x health and 1.1x damage at waves 5-25, 2.2x
+  names it. Healers (by name) come one a wave at most, two alive at once at most (`IsHealer`). Health (`WaveHealth`) is
+  0.70 + S (0.05 (n-1) + 0.0008 (n-1)^2 + 0.003 max(0, n-45)^2) of a level-scaled dungeon enemy's, 80% more for each
+  Hero past the first; damage (`WaveDamage`) 1 + S (0.015 a wave from 30 to 45, 0.03 a wave after), 10% more a Hero;
+  S = 1 + 0.12 a Hero past the first (a group's curve is steeper). Alone wave 45 is 4.4x health and 1.23x damage, 65
+  8.4x and 1.82x; five Heroes at 65 50.7x and 3.11x. Every 5th wave is one boss alone (`BOSSES`), 2.0x health and 1.1x damage at waves 5-25, 2.2x
   and 1.15x at 30-40, 2.5x and 1.2x from 45 (`BossHealth`, `BossDamage`); the waves' timer waits while it lives, 20 sec
   after it falls. Survivors stay. At the field's cap (8 alive and 4 more a Hero: `MostAlive`) the rest wait as
   **reinforcements**, one entering 3 sec after room opens; and **Pressure** builds: the cap full 30 sec running, enemies

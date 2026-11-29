@@ -285,6 +285,8 @@ void Player::UpdateArmor()
 
     value *= GetPctModifierValue(unitMod, TOTAL_PCT);
 
+    sScriptMgr->OnPlayerAfterUpdateArmor(this, value);
+
     SetArmor(int32(value));
 
     UpdateAttackPowerAndDamage();                           // armor dependent auras update for SPELL_AURA_MOD_ATTACK_POWER_OF_ARMOR
