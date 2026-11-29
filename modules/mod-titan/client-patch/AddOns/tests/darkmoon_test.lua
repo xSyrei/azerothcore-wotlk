@@ -403,5 +403,21 @@ t.tabs[1]:Click()
 check(t.pages[1]:IsShown() and not t.pages[4]:IsShown(), "Specializations again")
 check(t.editCards.label.text == "View Cards", "a locked spec's button views its cards")
 
+-- The specializations: an owned one's icon in its numeral's place; the window opens on the active one.
+specs("P,3,3,1")
+specs("S,2,1,0,1,0,,Specialization III")
+specs("S,3,1,0,1,0,Ability_Hunter_BeastCall,Beast Master")
+specs("PE")
+frame:Hide()
+t.view.tab = 1
+frame:Show()
+check(t.view.spec == 4, "the window opens on the active specialization (IV)")
+check(t.specItems[4].icon:IsShown() and t.specItems[4].icon.texture == "Interface\\Icons\\Ability_Hunter_BeastCall"
+    and not t.specItems[4].numeral:IsShown(), "a specialization with an icon shows it, not its numeral")
+check(t.specItems[3].numeral:IsShown() and not t.specItems[3].icon:IsShown(), "one without keeps its numeral")
+t.specItems[3]:Click()
+specs("P,3,3,1")
+check(t.view.spec == 3, "a specialization picked stays picked while the list updates")
+
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

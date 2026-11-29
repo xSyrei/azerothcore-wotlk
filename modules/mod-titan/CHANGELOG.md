@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **Specializations show their icons:** an owned specialization with an icon chosen shows it in place of its
+  numeral (I to IV), in the list and on its page; and the page opens on your active specialization.
 - **The Firepit's wave tracker is bigger and clearer:** on the Firepit's painting, the wave and its clock in large
   type, a thicker timer bar, the enemies and Heroes standing, the enemy forces with larger icons, the news and the
   affixes. The results window is larger too. `/firepit scale <0.6 to 2>` sizes all the Firepit's windows (kept per

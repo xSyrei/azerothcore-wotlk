@@ -729,6 +729,13 @@ for index, spec in ipairs(SPECS) do
     item.numeral = Text(item, 22, GOLD_HI, DISPLAY_FONT)
     item.numeral:SetPoint("CENTER", item, "LEFT", 24, 0)
     item.numeral:SetText(ROMAN[index])
+    -- An owned specialization's icon (chosen in the Classless window) in the numeral's place.
+    item.icon = item:CreateTexture(nil, "ARTWORK")
+    item.icon:SetWidth(32)
+    item.icon:SetHeight(32)
+    item.icon:SetPoint("CENTER", item, "LEFT", 24, 0)
+    item.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    item.icon:Hide()
     item.name = Text(item, 12, GOLD_HI, DISPLAY_FONT)
     item.name:SetPoint("TOPLEFT", 52, -9)
     item.name:SetText(spec.name)
@@ -741,6 +748,7 @@ for index, spec in ipairs(SPECS) do
     hover:SetAllPoints()
     item:SetScript("OnClick", function()
         view.spec = index
+        view.specPicked = true
         Refresh()
     end)
     specItems[index] = item
@@ -754,6 +762,12 @@ specHint:SetText("Each specialization keeps its own abilities, talents and slott
 local specView = Panel(specPage, "PanelGold", 237, 0, PAGE_WIDTH - 237, PAGE_HEIGHT - 181)
 local svNumeral = Text(specView, 48, GOLD_HI, DISPLAY_FONT)
 svNumeral:SetPoint("TOPLEFT", 26, -16)
+local svIcon = specView:CreateTexture(nil, "ARTWORK")
+svIcon:SetWidth(56)
+svIcon:SetHeight(56)
+svIcon:SetPoint("TOPLEFT", 28, -18)
+svIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+svIcon:Hide()
 local svName = Text(specView, 21, GOLD_HI, DISPLAY_FONT)
 svName:SetPoint("TOPLEFT", 110, -20)
 local svTag = Text(specView, 10, GREEN, BODY_FONT)
@@ -1009,6 +1023,25 @@ local buyEyes = Button(shop, 225, 32, "", function(self)
 end, "ButtonHot", 13)
 buyEyes:SetPoint("RIGHT", -14, 0)
 
+-- A specialization's icon: set and owned, else nil (its numeral shows).
+local function SpecIcon(index)
+    local mine = mySpecs[index]
+    local owned = mine and mine.owned or index <= 2
+    return owned and mine and mine.icon and mine.icon ~= "" and ("Interface\\Icons\\" .. mine.icon) or nil
+end
+
+-- One or the other: the icon if it has one, else the numeral.
+local function IconOrNumeral(icon, numeral, path)
+    if path then
+        icon:SetTexture(path)
+        icon:Show()
+        numeral:Hide()
+    else
+        icon:Hide()
+        numeral:Show()
+    end
+end
+
 local function RefreshSpecs()
     for index, item in ipairs(specItems) do
         local mine = mySpecs[index]
@@ -1024,12 +1057,14 @@ local function RefreshSpecs()
         item.sub:SetTextColor(unpack(active and GREEN or owned and GOLD or MUTED))
         local dim = owned and 1 or 0.55
         item.numeral:SetTextColor(GOLD_HI[1] * dim, GOLD_HI[2] * dim, GOLD_HI[3] * dim)
+        IconOrNumeral(item.icon, item.numeral, SpecIcon(index))
         item.name:SetTextColor(GOLD_HI[1] * dim, GOLD_HI[2] * dim, GOLD_HI[3] * dim)
     end
     local spec, mine = SPECS[view.spec], mySpecs[view.spec]
     local owned = mine and mine.owned or view.spec <= 2
     local active = view.spec == mySpecs.active
     svNumeral:SetText(ROMAN[view.spec])
+    IconOrNumeral(svIcon, svNumeral, SpecIcon(view.spec))
     svName:SetText(mine and mine.name or spec.name)
     svTag:SetText(active and "ACTIVE" or owned and "OWNED" or "NOT YET YOURS")
     svTag:SetTextColor(unpack(active and GREEN or owned and GOLD or { 0.85, 0.64, 0.42 }))
@@ -3444,6 +3479,9 @@ frame:SetScript("OnShow", function()
         Send("LIST")
     end
     SendAddonMessage(SPEC_PREFIX, "LIST", "WHISPER", UnitName("player"))
+    -- Opened on the active specialization (until another is picked; the list's answer may move it).
+    view.spec = mySpecs.active or 1
+    view.specPicked = false
     PlaySound("igCharacterInfoOpen")
     ShowTab(view.tab)
 end)
@@ -3611,13 +3649,16 @@ events:SetScript("OnEvent", function(_, event, prefix, message, _, sender)
                 wipe(specCards)
                 wipe(cardsLocked)
                 mySpecs.active = (tonumber(body:match("^(%d+)")) or 0) + 1
+                if not view.specPicked then
+                    view.spec = mySpecs.active
+                end
                 mySpecs.capped = body:match("^%d+,%d+,(%d)") == "1"
             elseif kind == "S" then
-                local index, owned, locked, _, price, _, name =
+                local index, owned, locked, _, price, icon, name =
                     body:match("^(%d+),(%d+),(%d+),(%d+),(%d+),([^,]*),(.*)$")
                 if index then
                     mySpecs[tonumber(index) + 1] = { owned = owned == "1", locked = locked == "1",
-                        price = tonumber(price) or 0, name = name }
+                        price = tonumber(price) or 0, icon = icon, name = name }
                 end
             elseif kind == "C" then
                 local spec, locked, items = body:match("^(%d+),(%d),(.*)$")
@@ -3657,4 +3698,4 @@ EmberforgeDarkmoon_State = { state = state, eyes = eyes, catalog = catalog, view
     revealCards = revealCards, resultItems = resultItems, gems = gems,
     pages = pages, claimButton = claimButton, buyEyes = buyEyes, mass = function() return mass end, chip = chip,
     doneButton = doneButton, editCards = specView.editCards, specSlots = specView.slots, editor = editor,
-    specCards = specCards, mySpecs = mySpecs, cardsLocked = cardsLocked, slotting = Slotting, keywords = Search }
+    specCards = specCards, mySpecs = mySpecs, specItems = specItems, cardsLocked = cardsLocked, slotting = Slotting, keywords = Search }
