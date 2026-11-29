@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **The level-up letters come once:** Learn to Ride (Randal Hunter and the others), Learn to Fly (Hargen
+  Bronzewing) and the rest no longer arrive again after you prestige.
 - **Tanks deal 15% more damage** to creatures while holding a tank rune (Echoing Thunder, Ursoc's Champion, Red
   Communion, the Primal Worldwarden, the Black Covenant, Iron Reckoning, the Sworn Aegis, the Soul Reliquary):
   everything they and their pets deal (abilities, swings and runes), as most of a tank's damage is their own

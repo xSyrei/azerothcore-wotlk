@@ -616,8 +616,16 @@ public:
         PLAYERHOOK_ON_GIVE_EXP,
         PLAYERHOOK_ON_LOGOUT,
         PLAYERHOOK_CAN_PLAYER_USE_PRIVATE_CHAT,
-        PLAYERHOOK_CAN_EQUIP_ITEM
+        PLAYERHOOK_CAN_EQUIP_ITEM,
+        PLAYERHOOK_CAN_GIVE_MAIL_REWARD_AT_GIVE_LEVEL
     }) { }
+
+    // The letters a level brings (Learn to Ride from Randal Hunter, Learn to Fly from Hargen Bronzewing...) come
+    // once: a Hero who has reached the cap or prestiged has had every one of them.
+    bool OnPlayerCanGiveMailRewardAtGiveLevel(Player* player, uint8 /*level*/) override
+    {
+        return !Get(player, SETTING_REACHED_CAP) && !Get(player, SETTING_RANK);
+    }
 
     // A Hero cannot put on gear above their level (Prestige::EquipLevel: also gear with no required level).
     bool OnPlayerCanEquipItem(Player* player, uint8 /*slot*/, uint16& /*dest*/, Item* item, bool /*swap*/,
