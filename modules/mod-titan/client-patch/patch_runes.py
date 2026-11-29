@@ -1438,8 +1438,9 @@ SPELLS += [
             'Your next Wrath on this target deals 25% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
-         'Wrath leaves Sunlight; Starfire on it collides for 80% of your spell power and leaves Moonlight; Wrath on '
-         'that flares for 40% and leaves Sunlight again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Wrath leaves Sunlight; Starfire on it collides for 100% of your spell power, and 90% of that on up to 4 '
+         'others nearby, and leaves Moonlight; Wrath on that flares for 40%, and 75% of that on up to 4 others, and '
+         'leaves Sunlight again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91321, 'Sunlight', 'Ability_Druid_EclipseOrange', 'Your Starfire on this target collides with it.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), NATURE),
     harmful(91322, 'Moonlight', 'Ability_Druid_Eclipse', 'Your Wrath on this target flares.', DURATION_8S,
@@ -1448,11 +1449,11 @@ SPELLS += [
     strike(91324, 'Solar Flare', 'Ability_Druid_EclipseOrange', NATURE, VISUAL_SOLAR_ECLIPSE),
     dot(91325, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91326, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE),
-    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire is instant.', DURATION_5S,
-              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 100)], charges=1),
+    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire casts 40% faster.', DURATION_5S,
+              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 40)], charges=1),
     druid_mod(91328, 'Lunar Dominance', CONVERGENCE_ICON,
-              'Your next Starfire casts 20% faster and costs 20% less mana.', DURATION_5S, STARFIRE_FLAG,
-              [(SPELLMOD_CASTING_TIME, 20), (SPELLMOD_COST, 20)], charges=1),
+              'Your next Starfire casts 50% faster and costs 20% less mana.', DURATION_5S, STARFIRE_FLAG,
+              [(SPELLMOD_CASTING_TIME, 50), (SPELLMOD_COST, 20)], charges=1),
     ground(91329, 'Eventide', 'Spell_Arcane_StarFire', 'AstralRemnant', DURATION_4S),
     strike(91339, 'Eventide', 'Spell_Arcane_StarFire', ARCANE),
     look(91360, 'Astral Rupture', 'Ability_Druid_Eclipse', VISUAL_LUNAR_ECLIPSE),
@@ -1976,9 +1977,9 @@ EXTENDED_MODIFIERS = [
                         ('Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion',
                          'Wall of Iron')]),
     (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse',
-                                'Frozen Eclipse'),
+                                'Lunar Aftershock'),
                                ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'),
-                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Astral Ward')]),
+                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse')]),
     (91620, PHOENIX_ICON, [('Sun Talon', 'Broadwing', 'Ashen Flock', 'Flamekeeper', 'Lava Flock'),
                            ('Homeward Flame', 'Death Spiral', 'Wild Flight', 'Blazing Path', 'Hot Pursuit'),
                            ('Scorched Earth', 'Clinging Embers', 'Rebirth', 'Wildfire Return', 'Emberguard')]),
@@ -2095,11 +2096,8 @@ SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1
 SPELLS += [
     # Astral Convergence.
     strike(91615, 'Flame Eclipse', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
-    buff(91616, 'Frozen Eclipse', 'Spell_Frost_FrostBolt02', 'Your next Lunar Collision deals 25% more damage.',
-         DURATION_12S, {1: aura(AURA_DUMMY, 1, 0)}),
-    druid_mod(91617, 'Insect Renewal', 'Spell_Nature_InsectSwarm', 'Your next Wrath casts 15% faster.', DURATION_5S,
-              WRATH_FLAG, [(SPELLMOD_CASTING_TIME, 15)], charges=1),
-    absorb(91618, 'Astral Ward', 'Spell_Nature_StoneClawTotem', DURATION_6S),
+    # 91616-91618 (Frozen Eclipse's buff, Insect Renewal's haste, Astral Ward's absorb): retired by the rework.
+    strike(91619, 'Lunar Aftershock', 'Spell_Arcane_StarFire', ARCANE, VISUAL_LUNAR_ECLIPSE),
     # Phoenix Wake.
     dot(91635, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91636, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE),
@@ -2874,8 +2872,9 @@ for _spell in SPELLS:
     if _spell['id'] in (91885, 91886, 91912, 91914, 91919):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91615, 91636, 91637, 91638, 91639, 91660, 91661, 91662, 91688, 91689, 91736, 91737, 91738,
-                        91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862, 91863):
+    if _spell['id'] in (91615, 91619, 91636, 91637, 91638, 91639, 91660, 91661, 91662, 91688, 91689, 91736, 91737,
+                        91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
+                        91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
     if _spell['id'] == 91687:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY, 'ProcCharges': 1}
@@ -2897,7 +2896,7 @@ BORROWED_VISUALS = {
     1263: (91203, 91302, 91325),  # Moonfire: Arcane damage over time
     # Clearcasting: empowerments
     2736: (90701, 90707, 90987, 91180, 91201, 91206, 91223, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381,
-           91386, 91428, 91448, 91462, 91463, 91468, 91616, 91617, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
+           91386, 91428, 91448, 91462, 91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
            91811, 91812, 91835, 91836, 91839, 91843, 91844, 91865, 91887, 91888, 91913, 91915, 93090, 93095, 93269,
            93293),
     3057: (91175,),  # Mind Blast: Shadow hits

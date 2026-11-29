@@ -628,18 +628,20 @@ utility or a tradeoff) take one pick each, from three.
     Horizon: stops), always 0.5 yard over the ground (`OrbFly`).
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
     dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303).
-  - **Astral Convergence** (40; Ranged; Wrath and Starfire): Wrath's Sunlight (91321), Starfire's collision (91323,
-    80% of Arcane spell power) and Moonlight (91322), Wrath's flare (91324, 40% of Nature spell power) and fresh
-    Sunlight; 5 enemies marked at most. The spell power is never less than the known Starfire rank's average damage
+  - **Astral Convergence** (40; Ranged; Wrath and Starfire; its rework made it the druid family's AoE rune):
+    Wrath's Sunlight (91321), Starfire's collision (91323, 100% of Arcane spell power, 90% of it on up to 4 more
+    within 8 yards: `Collide`) and Moonlight (91322), Wrath's flare (91324, 40% of Nature spell power, 75% of it on
+    up to 4 more within 8 yards) and fresh Sunlight; 5 enemies marked at most. The spell power is never less than the known Starfire rank's average damage
     (`ConvergencePower`), with the school's damage done bonuses. The first rune with its **Extended Options**: 5
     choices a slot (`RuneDef::Choices`), markers 91600 + slot * 5 + choice (91330-91338 retired; the old three stay
-    first in each slot, so saved picks keep their meaning), new spells 91615-91618 (Flame Eclipse, Frozen Eclipse,
-    Insect Renewal, Astral Ward). Always-on interactions: a collision on the Hero's Moonfire target hits one more
+    first in each slot, so saved picks keep their meaning), new spells 91615 (Flame Eclipse) and 91619 (Lunar
+    Aftershock; 91616-91618, Frozen Eclipse, Insect Renewal's haste and Astral Ward, retired with the rework, Lunar
+    Aftershock and Total Eclipse in their slots). Eventide's fields overlap (`EventideField`, 4 at most); Total
+    Eclipse counts flares (`ConvergenceFlares`). Always-on interactions: a collision on the Hero's Moonfire target hits one more
     within 8 yd for 40%; a flare extends their Insect Swarm 2 sec (6 sec an application, from
-    `GetMaxDuration - CalcMaxDuration`, `ExtendAura`); Lightning Bolt (`spell_titan_rune_extended_hit`, with
-    Frostbolt for Frozen Eclipse) spends Moonlight for a 75% flare, no Sunlight, 6 sec a target. Astral Rupture: a flare deals the
-    rupture's next tick at once and shortens it a tick. Steady Orbit stays "instant" (the dossier's "castable while
-    moving and 15% faster": the client has no cast-while-moving aura).
+    `GetMaxDuration - CalcMaxDuration`, `ExtendAura`); Lightning Bolt (`spell_titan_rune_extended_hit`) spends
+    Moonlight for a 75% flare, no Sunlight, 6 sec a target. Astral Rupture: a flare deals the rupture's next tick at
+    once and shortens it a tick. Steady Orbit makes the next Wrath or Starfire 40% faster (91327).
   - **Extended Options, Arcane Mind, Phoenix Wake, Astral Horizon, Guiding Light**: markers 91670 (Mind), 91620
     (Phoenix), 91645 (Horizon), 91695 (Guiding), each + slot * 5 + choice (their first nine blocks retired), and
     their new spells after them (25 ids a rune). The rule: cores take the document's numbers where they raise

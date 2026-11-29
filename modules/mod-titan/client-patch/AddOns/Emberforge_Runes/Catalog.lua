@@ -1255,57 +1255,58 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralConvergence",
       keywords = "druid balance moonkin wrath starfire sun moon eclipse sunlight moonlight moonfire insect swarm " ..
-          "lightning bolt flame shock frostbolt barkskin",
+          "lightning bolt flame shock splash aftershock eclipse",
       slots = { "Collision", "Alignment", "Flare" },
       builtFrom = "Wrath",
       spentWith = "Starfire, then Wrath",
       resource = "Sunlight and Moonlight, 5 enemies",
-      core = "Wrath leaves Sunlight on its target for 18 sec. Starfire on it collides with it for 80% of your " ..
-          "Arcane spell power, and leaves Moonlight for 18 sec. Your next Wrath on it flares for 40% of your Nature " ..
-          "spell power and leaves fresh Sunlight. Up to 5 enemies carry your marks. Moonfire: a collision on your " ..
-          "Moonfire target also hits one other enemy within 8 yards for 40% of it. Insect Swarm: each flare on its " ..
-          "target extends it by 2 sec, up to 6 sec per cast. Lightning Bolt: on Moonlight, it flares for 75% " ..
-          "without leaving Sunlight, once every 6 sec per enemy.",
+      core = "Wrath leaves Sunlight on its target for 18 sec. Starfire on it collides with it for 100% of your " ..
+          "Arcane spell power, and for 90% of that on up to 4 other enemies within 8 yards, and leaves Moonlight " ..
+          "for 18 sec. Your next Wrath on it flares for 40% of your Nature spell power, and for 75% of that on up " ..
+          "to 4 other enemies within 8 yards, and leaves fresh Sunlight. Up to 5 enemies carry your marks. " ..
+          "Moonfire: a collision on your Moonfire target also hits one other enemy within 8 yards for 40% of it. " ..
+          "Insect Swarm: each flare on its target extends it by 2 sec, up to 6 sec per cast. Lightning Bolt: on " ..
+          "Moonlight, it flares for 75% without leaving Sunlight, once every 6 sec per enemy.",
       loop = "Wrath, Starfire, Wrath on the same enemy: the last Wrath starts it again.",
       mods = {
         { name = "Perfect Alignment",
-          text = "The collision deals 40% more damage: 112% of your Arcane spell power." },
+          text = "The collision deals 40% more damage: 140% of your Arcane spell power." },
         { name = "Converging Skies",
-          text = "The collision also hits up to 4 other enemies within 6 yards for half its damage." },
+          text = "The collision's and the flare's splashes deal 30% more and reach 12 yards." },
         { name = "Astral Rupture",
-          text = "Instead of a hit, the collision ruptures its target for 150% of its damage over 6 sec. A new " ..
-              "rupture keeps what is left of the last. A flare on it deals its next tick at once, without adding " ..
-              "a tick." },
+          text = "Instead of a hit, the collision ruptures every enemy it strikes for 150% of its damage over 6 " ..
+              "sec. A new rupture keeps what is left of the last; a flare on it deals its next tick at once." },
         { name = "Flame Eclipse",
-          text = "A collision on your Flame Shock target also deals 25% of your Fire spell power as Fire damage." },
-        { name = "Frozen Eclipse",
-          text = "A Frostbolt hit on your Sunlight target makes your next collision deal 25% more damage, once " ..
-              "per Sunlight." },
+          text = "A collision on your Flame Shock target also deals 45% of your Fire spell power as Fire damage to " ..
+              "every enemy it strikes." },
+        { name = "Lunar Aftershock",
+          text = "2 sec after a collision, an aftershock strikes up to 5 enemies near its target for 30% of it." },
         { name = "Long Twilight",
-          text = "Your marks last 22 sec instead of 18. Each 2 sec Sunlight was on its target adds 5% to the " ..
-              "collision, up to 20%." },
+          text = "Your marks last 22 sec instead of 18. Each second Sunlight was on its target adds 5% to the " ..
+              "collision, up to 25%." },
         { name = "Crossed Horizons",
-          text = "A collision also strikes up to 3 other enemies within 12 yards that carry your Moonlight, for 35% " ..
-              "of its damage. Their marks stay." },
+          text = "The collision's splash leaves Moonlight on the enemies it strikes for 6 sec; your flare's splash " ..
+              "on a Moonlit enemy deals 80% more and spends it." },
         { name = "Steady Orbit",
-          text = "Each flare makes your next Wrath or Starfire within 5 sec instant." },
+          text = "Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster." },
         { name = "Tidal Flare",
-          text = "A flare from your Lightning Bolt also hits one other enemy within 8 yards for half its damage." },
+          text = "Lightning Bolt's flare deals 100% instead of 75% and leaves Sunlight." },
         { name = "Twin Moons",
-          text = "A collision on your Moonfire target spreads that Moonfire, for what is left of it, to one other " ..
-              "enemy within 8 yards, once every 8 sec." },
+          text = "A collision on your Moonfire target spreads that Moonfire, for what is left of it, to every enemy " ..
+              "its splash strikes that lacks it." },
         { name = "Solar Return",
-          text = "The flare deals 60% more damage: 64% of your Nature spell power." },
+          text = "The flare deals 80% more damage: 72% of your Nature spell power." },
         { name = "Lunar Dominance",
-          text = "Each flare makes your next Starfire within 5 sec cast 20% faster and cost 20% less mana." },
+          text = "Each flare makes your next Starfire within 5 sec cast 50% faster and cost 20% less mana." },
         { name = "Eventide",
-          text = "Each flare leaves a field 6 yards wide for 4 sec: every second, 10% of your Arcane spell power " ..
-              "to up to 5 enemies in it." },
+          text = "Each flare leaves a field 6 yards wide for 4 sec: every second, 12% of your Arcane spell power " ..
+              "to up to 5 enemies in it. Fields overlap." },
         { name = "Insect Renewal",
-          text = "A flare on your Insect Swarm target makes your next Wrath within 5 sec cast 15% faster." },
-        { name = "Astral Ward",
-          text = "A flare while Barkskin is up shields you for 40% of your spell power for 6 sec, once every " ..
-              "12 sec." },
+          text = "Flares on your Insect Swarm target deal 40% more, and spread that Insect Swarm, for what is left " ..
+              "of it, to up to 4 enemies within 8 yards that lack it." },
+        { name = "Total Eclipse",
+          text = "Every third flare also collides on its target (the splash included), without spending or " ..
+              "leaving marks." },
       },
       builds = {
         { name = "The Eclipse", mods = { "Perfect Alignment", "Long Twilight", "Solar Return" },

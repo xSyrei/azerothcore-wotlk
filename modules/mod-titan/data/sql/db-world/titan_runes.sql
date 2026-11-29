@@ -604,7 +604,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- Their strikes and shields are shares of the Hero's own hits, health, attack and spell power: no bonuses of their
 -- own.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (91301, 91303, 91323, 91324, 91326, 91339, 91341, 91342, 91346, 91615,
-    91618);
+    91618, 91619);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (91301, 0, 0, 0, 0, 'Elune''s Guardian - Lunar Owl'),
 (91303, 0, 0, 0, 0, 'Elune''s Guardian - Lunar Wound tick'),
@@ -613,7 +613,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91326, 0, 0, 0, 0, 'Astral Convergence - Astral Rupture tick'),
 (91339, 0, 0, 0, 0, 'Astral Convergence - Eventide'),
 (91615, 0, 0, 0, 0, 'Astral Convergence - Flame Eclipse'),
-(91618, 0, 0, 0, 0, 'Astral Convergence - Astral Ward'),
+(91619, 0, 0, 0, 0, 'Astral Convergence - Lunar Aftershock'),
 (91341, 0, 0, 0, 0, 'Ursoc''s Champion - Ursoc''s Guard'),
 (91342, 0, 0, 0, 0, 'Ursoc''s Champion - Ursoc''s Blow'),
 (91346, 0, 0, 0, 0, 'Ursoc''s Champion - Enduring Champion');

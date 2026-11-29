@@ -32,9 +32,9 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 40, 'Astral Convergence', 'damage', 'healer'
 SLOTS = [
-    ['Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse', 'Frozen Eclipse'],
+    ['Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse', 'Lunar Aftershock'],
     ['Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'],
-    ['Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Astral Ward'],
+    ['Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse'],
 ]
 
 MARK_SEC, LONG_TWILIGHT_SEC, RUPTURE_SEC = 18.0, 22.0, 6.0              # runes.cpp:1737
@@ -46,6 +46,24 @@ RUPTURE_SHARE, TWILIGHT_STEP, TWILIGHT_MOST, CROSSED_SHARE = 1.5, 0.05, 0.2, 0.3
 SOLAR_RETURN, EVENTIDE_POWER, MOONFIRE_SHARE, BOLT_FLARE = 1.6, 0.1, 0.4, 0.75          # runes.cpp:1743
 FLAME_ECLIPSE_POWER, FROZEN_ECLIPSE, TIDAL_SHARE = 0.25, 1.25, 0.5                      # runes.cpp:1744
 CONVERGING_TARGETS, CROSSED_TARGETS, EVENTIDE_TARGETS = 4, 3, 5                         # runes.cpp:1746
+# ---- the rework (rune-rework/40_AstralConvergence.md): NEW / CHANGED constants ----
+COLLISION_POWER = 1.0                                   # CHANGED (80% today)
+SPLASH_SHARE, SPLASH_TARGETS = 0.9, 4                   # NEW core: the collision on up to 4 others within 8 yards
+FLARE_SPLASH, FLARE_TARGETS = 0.75, 4                   # NEW core: the flare on up to 4 others within 8 yards
+CONVERGING = 1.3                                        # CHANGED: Converging Skies, both splashes 30% more, 12 yards
+EVENTIDE_POWER = 0.12                                   # CHANGED (10% today); fields overlap (one per flare)
+FROZEN_ECLIPSE = 1.8                                    # CHANGED (25% today)
+FLAME_ECLIPSE_POWER = 0.45                              # CHANGED: every enemy the collision strikes
+TWILIGHT_STEP_SEC, TWILIGHT_MOST = 1.0, 0.25            # CHANGED: 5% a second of Sunlight (2 sec today), 25% at most
+CROSSED_MOON_SEC, CROSSED = 6.0, 1.8                    # CHANGED: splash leaves Moonlight; flare splash on it x1.8
+STEADY_SPEED = 0.4                                      # CHANGED: Steady Orbit 40% faster (instant today)
+TIDAL_BOLT_FLARE = 1.0                                  # CHANGED: Lightning Bolt's flare 100%, leaves Sunlight
+LUNAR_DOMINANCE_SPEED = 0.5                             # CHANGED (20% today)
+INSECT_RENEWAL = 1.4                                    # CHANGED: flares on Insect Swarm targets 40% more, it spreads
+SOLAR_RETURN = 1.8                                      # CHANGED (60% today)
+AFTERSHOCK_SEC, AFTERSHOCK_SHARE, AFTERSHOCK_TARGETS = 2.0, 0.3, 5   # NEW (replaces Frozen Eclipse)
+TOTAL_ECLIPSE_EVERY = 3                                 # NEW: every third flare also collides (replaces Astral Ward)
+
 EVENTIDE_TICKS = 4                                      # EventideTick (runes.cpp:9434): see the docstring
 BUFF_SEC, FROZEN_SEC = 5.0, 12.0                        # patch_runes.py:1450-1453, 2095-2097
 LUNAR_DOMINANCE_SPEED, INSECT_RENEWAL_SPEED = 0.20, 0.15  # patch_runes.py:1452, 2097
@@ -201,17 +219,32 @@ def play(sim, picks, policy):
             d['until'] -= 1.0
 
     def eventide_tick(s, field):
-        if st['eventide'] == field:
+        if True:                                        # CHANGED: fields overlap
             rune_strike('Eventide', sp * EVENTIDE_POWER, targets=min(EVENTIDE_TARGETS, len(enemies)))
 
     def solar_flare(e, scale, bolt):
         marks[e]['moon'] = -1.0
         flare = sp * FLARE_POWER * scale * (SOLAR_RETURN if has('Solar Return') else 1.0)
+        if has('Insect Renewal') and dot_active('Insect Swarm', e):
+            flare *= INSECT_RENEWAL
         rune_strike('Solar Flare', flare * land, 'nature')
-        if bolt and has('Tidal Flare') and others(e):
-            rune_strike('Tidal Flare', flare * TIDAL_SHARE * land, 'nature')
-        if extend('Insect Swarm', e, SWARM_EXTEND, SWARM_EXTEND_MOST) and has('Insect Renewal'):
-            sim.apply('Insect Renewal', BUFF_SEC)
+        fshare = FLARE_SPLASH * (CONVERGING if has('Converging Skies') else 1.0)
+        for o in others(e)[:FLARE_TARGETS]:
+            boost = CROSSED if has('Crossed Horizons') and marks[o]['moon'] > sim.t + 1e-9 else 1.0
+            if boost > 1.0:
+                marks[o]['moon'] = -1.0
+            rune_strike('Solar Flare (splash)', flare * fshare * boost * land, 'nature')
+        if has('Total Eclipse'):
+            st['flares'] = st.get('flares', 0) + 1
+            if st['flares'] % TOTAL_ECLIPSE_EVERY == 0:
+                collide(e, marks_change=False)
+        if has('Insect Renewal') and dot_active('Insect Swarm', e):
+            left = dot_left('Insect Swarm', e)
+            for o in others(e)[:4]:
+                if not dot_active('Insect Swarm', o):
+                    dot_apply('Insect Swarm', o, (D.effect(SWARM, 0) + coef(SWARM, 'dot') * sp),
+                              D.amplitude(SWARM, 0) / 1000.0, left, 'nature')
+        extend('Insect Swarm', e, SWARM_EXTEND, SWARM_EXTEND_MOST)
         advance_rupture(e)
         if has('Lunar Dominance'):
             sim.apply('Lunar Dominance', BUFF_SEC)
@@ -236,7 +269,9 @@ def play(sim, picks, policy):
         if not moonlit(e) or sim.t - st['bolt_at'].get(e, -99.0) < BOLT_FLARE_EVERY - 1e-9:
             return
         st['bolt_at'][e] = sim.t
-        solar_flare(e, BOLT_FLARE, True)
+        solar_flare(e, TIDAL_BOLT_FLARE if has('Tidal Flare') else BOLT_FLARE, True)
+        if has('Tidal Flare'):
+            mark_sun(e)
 
     def frostbolt_lands(s, e):
         core('Frostbolt', D.effect(FROSTBOLT, 1) + coef(FROSTBOLT) * sp, 'frost')
@@ -244,38 +279,46 @@ def play(sim, picks, policy):
             st['frozen_used'].add(e)
             sim.apply('Frozen Eclipse', FROZEN_SEC)
 
-    def collide(e):
+    def collide(e, marks_change=True):
         bonus = 1.0
-        if has('Long Twilight'):
+        if has('Long Twilight') and marks_change:
             held = sim.t - marks[e]['sun_start']
             bonus += min(TWILIGHT_MOST, TWILIGHT_STEP * int(held / TWILIGHT_STEP_SEC + 1e-9))
-        marks[e]['sun'] = -1.0
-        if sim.aura('Frozen Eclipse'):
+        if marks_change:
+            marks[e]['sun'] = -1.0
+        if marks_change and sim.aura('Frozen Eclipse'):
             sim.remove('Frozen Eclipse')
             bonus *= FROZEN_ECLIPSE
         collision = sp * COLLISION_POWER * bonus * (PERFECT_ALIGNMENT if has('Perfect Alignment') else 1.0) * land
-        crossed = [o for o in others(e) if moonlit(o)][:CROSSED_TARGETS] if has('Crossed Horizons') else []
+        share = SPLASH_SHARE * (CONVERGING if has('Converging Skies') else 1.0)
+        splashed = others(e)[:SPLASH_TARGETS]
         if has('Astral Rupture'):
             rune_dot('Astral Rupture', e, collision * RUPTURE_SHARE, RUPTURE_SEC)
+            for o in splashed:
+                rune_dot('Astral Rupture', o, collision * share * RUPTURE_SHARE, RUPTURE_SEC)
         else:
             rune_strike('Lunar Collision', collision)
-        if has('Converging Skies'):
-            rune_strike('Converging Skies', collision * CONVERGING_SHARE,
-                        targets=min(CONVERGING_TARGETS, len(others(e))))
-        rune_strike('Crossed Horizons', collision * CROSSED_SHARE, targets=len(crossed))
+            rune_strike('Lunar Collision (splash)', collision * share, targets=len(splashed))
+        if has('Crossed Horizons'):
+            for o in splashed:
+                if not sunlit(o):
+                    marks[o]['moon'] = sim.t + CROSSED_MOON_SEC
         if dot_active('Moonfire (over time)', e):
             if others(e):
                 rune_strike('Lunar Collision (Moonfire echo)', collision * MOONFIRE_SHARE)
-            if has('Twin Moons') and sim.t - st['twin_at'] >= TWIN_MOONS_EVERY - 1e-9:
-                fresh = [o for o in others(e) if not dot_active('Moonfire (over time)', o)]
-                if fresh:
-                    st['twin_at'] = sim.t
-                    left = dot_left('Moonfire (over time)', e)
-                    dot_apply('Moonfire (over time)', fresh[0], moonfire_tick(), D.amplitude(MOONFIRE, 0) / 1000.0,
-                              left, 'arcane')
+            if has('Twin Moons'):                       # CHANGED: to every enemy splashed, no 8 sec wait
+                left = dot_left('Moonfire (over time)', e)
+                for o in splashed:
+                    if not dot_active('Moonfire (over time)', o):
+                        dot_apply('Moonfire (over time)', o, moonfire_tick(), D.amplitude(MOONFIRE, 0) / 1000.0,
+                                  left, 'arcane')
+        if has('Lunar Aftershock'):
+            sim.at(AFTERSHOCK_SEC, lambda s2, c=collision: rune_strike('Lunar Aftershock', c * AFTERSHOCK_SHARE,
+                                                                     targets=min(AFTERSHOCK_TARGETS, len(enemies))))
         if has('Flame Eclipse') and dot_active('Flame Shock (over time)', e):
-            rune_strike('Flame Eclipse', sp * FLAME_ECLIPSE_POWER * land, 'fire')
-        marks[e]['moon'] = sim.t + mark_ms()
+            rune_strike('Flame Eclipse', sp * FLAME_ECLIPSE_POWER * land, 'fire', targets=1 + len(splashed))
+        if marks_change:
+            marks[e]['moon'] = sim.t + mark_ms()
 
     def starfire(e):
         def effect(s):
@@ -290,7 +333,7 @@ def play(sim, picks, policy):
         (Wrath 15% faster): spent as the cast begins."""
         base = D.cast_time(STARFIRE if spell == 'Starfire' else WRATH)
         if sim.aura('Steady Orbit'):
-            return 0.0, 'Steady Orbit'
+            return base * (1 - STEADY_SPEED), 'Steady Orbit'
         if spell == 'Starfire' and sim.aura('Lunar Dominance'):
             return base * (1 - LUNAR_DOMINANCE_SPEED), 'Lunar Dominance'
         if spell == 'Wrath' and sim.aura('Insect Renewal'):
