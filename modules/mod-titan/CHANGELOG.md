@@ -14,6 +14,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   hostile): Crimson Tempo, Festering Host, Returning Glaive, Condemned, Final Verdict and Rising Dragon.
 - **Clearer rune summaries** for the new melee runes (what to do, in order: the Festering Host now says it needs
   your Frost Fever or Blood Plague on the enemy), and the Festering Husk's name is just "Festering Husk".
+- **Fixed: the Sanctified Paragon's storm wall stayed 8 yards wide** whatever its reach: it now matches it (4 yards
+  with Hallowed Footsteps, 12 with Boundless Sanctity, and 4 more for a moment after Consecrated Charge), embers and
+  all; the crown of light stays over your head.
 Every Legendary Rune was redesigned with the combat simulator, and twelve new ones join them. **Your rune options
 were reset: pick them again.**
 

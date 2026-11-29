@@ -22,8 +22,8 @@ The Rune of the Sanctified Paragon (the "Rune of the Sanctified Paragon" concept
 
 - 90730 the rune: a buff the Hero wears while their active specialization's rune is the Sanctified Paragon;
 - 90731 Sanctified Paragon: Consecration as a lasting aura around the Hero (cast Consecration to turn it on, again
-  to turn it off), a tick every second (runes.cpp: the AuraScript deals it); its look: retail's Remorseless Winter
-  (spells/PAL_SanctifiedParagon: its meshes, gold and see-through) with a gold ring of glyphs and embers rising;
+  to turn it off), a tick every second (runes.cpp: the AuraScript deals it); its look: a crown of light, the rest in
+  its ring (90740-90743);
 - 90732 Consecration: a tick's Holy damage (its amount the script's: the Hero's Consecration rank's with its power
   and bonuses, and the aura's own share of spell power; the Hero's modifiers not again);
 - 90733 Condemnation (Sanctified Condemnation): 3% a stack, up to 5, on an enemy, 2 sec;
@@ -33,7 +33,9 @@ The Rune of the Sanctified Paragon (the "Rune of the Sanctified Paragon" concept
 - 90737 Shelter of the Paragon: an absorb (its amount set by the script), 6 sec;
 - 90738 Seat of the Paragon: 10% more output from the aura while still (a larger sigil beneath you);
 - 90739 Hallowed Footsteps: a patch of sanctified ground left behind (fading glyphs), 2 sec;
-- 90740-90748 its nine modifiers' markers (Presence, Manifestation, Covenant: 3 each), hidden;
+- 90740-90743 its ring, one a reach (4, 8, 12, 16 yards; runes.cpp keeps the one for the aura's reach on), hidden:
+  retail's Remorseless Winter (spells/PAL_SanctifiedParagon: its meshes, gold and see-through) as a storm wall at the
+  aura's edge, embers rising within; 90744-90748 retired (with 90740-90743, its first nine markers);
 - 90749 its waking: the shockwave and flash as the aura turns on (a hidden 3 sec aura, its look only).
 
 The Rune of the Stormbound Conduit (the "Rune of the Stormbound Conduit" concept doc), 90750 on:
@@ -339,7 +341,12 @@ PARAGON_MODIFIERS = [
     ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon'),
     ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion'),
 ]
-# Its markers: the Extended Options' block (93050, below); 90740-90748 retired.
+# Its markers: the Extended Options' block (93050, below); 90740-90748 retired (90740-90743 its rings since).
+# Its ring, one a reach (runes.cpp's ParagonRing): the storm wall and embers (EFFECTS below), hidden.
+PARAGON_REACHES = (4, 8, 12, 16)                    # yards: Hallowed Footsteps, the aura, Boundless Sanctity; + Charge
+SPELLS += [{**buff(90740 + i, 'Sanctified Paragon', 'Spell_Holy_InnerFire', '', DURATION_INFINITE,
+                   {1: aura(AURA_DUMMY, 1, 0)}, hidden=True), 'visual': f'SanctifiedParagonRing{reach}'}
+           for i, reach in enumerate(PARAGON_REACHES)]
 
 # Its look (patch_spells.EFFECTS / VISUALS): a storm of Holy light about the Hero, from two retail Remorseless Winter
 # exports (spells/PAL_SanctifiedParagon, wow.export glTFs; every texture made gray so the tint is the color):
@@ -349,7 +356,8 @@ PARAGON_MODIFIERS = [
 # stretch: the Hero and what is about them stay in sight), faint as a mist; flakes of light tumbling up through the
 # aura (retail's flipping snowflake, an 8-frame flipbook), embers and sparks; a crown of light above the head; a
 # shockwave and flash as it wakes (90749). No floor. The sigil and glyph of Seat of the Paragon and Hallowed Footsteps
-# are ours (build_paragon_art.py).
+# are ours (build_paragon_art.py). The storm and the embers are built for 8 yards and copied at each reach (its rings,
+# 90740-90743: paragon_ring below); the crown is 90731's own.
 PARAGON = 'PAL_SanctifiedParagon'
 GOLD, PALE_GOLD, WHITE_GOLD = (1.0, 0.72, 0.25), (1.0, 0.86, 0.5), (1.0, 0.96, 0.82)
 DEEP_GOLD = (1.0, 0.55, 0.12)                       # the mist's warmest: vibrant, not white (additive)
@@ -425,6 +433,35 @@ EFFECTS = {
                               {'texture': 0, 'size': 8.0, 'height': 0.1, 'tint': GOLD, 'alpha': 0.5, 'turn': 18.0,
                                'blend': 4},)}},
 }
+
+
+def paragon_ring(key, reach, effect):
+    """EFFECTS[key] (built for the aura's 8 yards) at another reach: the storm's stretch across (x, y) times reach / 8
+    (hollow and soft are yards before stretch, so the clear middle grows with it; the wall's height, z, kept); the
+    embers' cards that much farther out (their size and height kept), as many more or fewer as keeps them as close
+    together about the ring."""
+    k = reach / 8.0
+    spec = EFFECTS[key]
+    layers = []
+    for layer in spec['options']['layers']:
+        layer = dict(layer)
+        if 'stretch' in layer:
+            x, y, z = layer['stretch']
+            layer['stretch'] = (round(x * k, 3), round(y * k, 3), z)
+        if 'cards' in layer:
+            cards = layer['cards']
+            count = max(4, round(len(cards) * k))
+            layer['cards'] = tuple((round(cards[i % len(cards)][0] * k, 3), *cards[i % len(cards)][1:])
+                                   for i in range(count))
+        layers.append(layer)
+    return {**spec, 'model': f'{spec["model"]}{reach}', 'effect': effect,
+            'options': {**spec['options'], 'layers': tuple(layers)}}
+
+
+# The rings' own copies (8 yards: the two above), effects 8100-8105.
+for _i, _reach in enumerate(r for r in PARAGON_REACHES if r != 8):
+    EFFECTS[f'SanctifiedParagon{_reach}'] = paragon_ring('SanctifiedParagon', _reach, 8100 + _i * 2)
+    EFFECTS[f'SanctifiedParagonEmbers{_reach}'] = paragon_ring('SanctifiedParagonEmbers', _reach, 8101 + _i * 2)
 # The Rune of the Stormbound Conduit (90750 on; runes.cpp's Stormbound Conduit section).
 STORM_RUNE = buff(90750, 'Rune of the Stormbound Conduit', STORM_ICON,
                   'Lightning Bolt and Chain Lightning charge your Lightning Shield, up to 9 charges; Earth Shock '
@@ -1061,9 +1098,15 @@ FX_CLEAVE_ARC = 1643                # Spells\\Cleave_Cast_Base: Cleave's swing, 
 FX_SHOCKWAVE_IMPACT = 4057          # spells\\warrior_shockwave_impact: Shockwave's hit at the feet
 FX_SLAM_IMPACT = 1034               # Spells\\Slam_Impact_Chest: Slam's hit
 VISUALS = {
+    # 90731's crown; its storm wall and embers its ring's (90740-90743, a reach each: visuals 16830-16833).
     'SanctifiedParagon': {'copy': 32, 'id': 16759, 'clear': ('precast', 'cast', 'impact'), 'kits': {
-        'state': (15708, {KIT_BASE: 'SanctifiedParagon', KIT_CHEST: 'SanctifiedParagonEmbers',
-                          KIT_HEAD: 'SanctifiedParagonCrown', 'sound': None, 'procs': False})}},
+        'state': (15708, {KIT_BASE: 0, KIT_CHEST: 0, KIT_HEAD: 'SanctifiedParagonCrown', 'sound': None,
+                          'procs': False})}},
+    **{f'SanctifiedParagonRing{reach}': {'copy': 32, 'id': 16830 + i, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (15770 + i, {KIT_BASE: 'SanctifiedParagon' + ('' if reach == 8 else str(reach)),
+                              KIT_CHEST: 'SanctifiedParagonEmbers' + ('' if reach == 8 else str(reach)),
+                              'sound': None, 'procs': False})}}
+       for i, reach in enumerate(PARAGON_REACHES)},
     'SanctifiedParagonAwaken': {'copy': 58, 'id': 16762, 'clear': ('precast', 'cast'), 'kits': {
         'impact': (15711, {KIT_BASE: 'SanctifiedParagonAwaken', KIT_CHEST: 0, 'sound': None})}},
     'SeatOfTheParagon': {'copy': 32, 'id': 16760, 'clear': ('precast', 'cast', 'impact'), 'kits': {

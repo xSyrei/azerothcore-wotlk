@@ -183,7 +183,12 @@ namespace
         SPELL_SHELTER_OF_THE_PARAGON    = 90737,
         SPELL_SEAT_OF_THE_PARAGON       = 90738,
         SPELL_HALLOWED_FOOTSTEPS        = 90739,
-        // 90740-90748: its first 9 markers, retired (the Extended Options' block, 93050)
+        // 90740-90748: its first 9 markers, retired (the Extended Options' block, 93050); 90740-90743 its ring since:
+        // the storm wall and embers at a reach each (ParagonRing), hidden; 90744-90748 free.
+        SPELL_PARAGON_RING_4            = 90740,    // Hallowed Footsteps
+        SPELL_PARAGON_RING_8            = 90741,    // the aura's own (Hallowed Footsteps and Consecrated Charge)
+        SPELL_PARAGON_RING_12           = 90742,    // Boundless Sanctity, or Consecrated Charge
+        SPELL_PARAGON_RING_16           = 90743,    // Boundless Sanctity and Consecrated Charge
         SPELL_PARAGON_AWAKEN            = 90749,    // its look as it turns on (a shockwave and a flash)
 
         SPELL_RUNE_STORMBOUND_CONDUIT   = 90750,
@@ -4300,6 +4305,27 @@ namespace
         return radius + (Now() < StateOf(player).ChargeUntil ? CHARGE_RADIUS : 0.0f);
     }
 
+    // The aura's look at its reach: one ring (the storm wall and embers, a model a size) while it is on, none without
+    // it (gone: the aura going, whatever HasAura says while it does); swapped only when the reach's size changes (the
+    // new one on before the old one goes: no flicker).
+    void ParagonRing(Player* player, bool gone = false)
+    {
+        static constexpr std::array<uint32, 4> RINGS = { SPELL_PARAGON_RING_4, SPELL_PARAGON_RING_8,
+            SPELL_PARAGON_RING_12, SPELL_PARAGON_RING_16 };
+        uint32 ring = 0;
+        if (!gone && player->HasAura(SPELL_SANCTIFIED_PARAGON))
+        {
+            float radius = ParagonRadius(player);
+            ring = radius <= FOOTSTEPS_RADIUS ? SPELL_PARAGON_RING_4 : radius <= PARAGON_RADIUS ? SPELL_PARAGON_RING_8
+                : radius <= BOUNDLESS_RADIUS ? SPELL_PARAGON_RING_12 : SPELL_PARAGON_RING_16;
+            if (!player->HasAura(ring))
+                player->AddAura(ring, player);
+        }
+        for (uint32 other : RINGS)
+            if (other != ring)
+                player->RemoveAurasDueToSpell(other);
+    }
+
     // The aura on, and the unit within it.
     bool InParagon(Player* player, Unit* unit)
     {
@@ -4372,6 +4398,7 @@ namespace
             state.ConsecratedChargeAt = Now();
             state.ChargeUntil = Now() + PARAGON_CHARGE_MS;
             state.ChargeTick = true;
+            ParagonRing(player);                    // 4 yards more: its ring with it (the tick after it ends, back)
         }
         if (firstRank == SPELL_DIVINE_SHIELD && HasParagonMarker(player, MOD_SANCTUARY_MARCH)
             && player->HasAura(SPELL_SANCTIFIED_PARAGON) && Ready(state.MarchAt, MARCH_EVERY_MS))
@@ -15937,6 +15964,7 @@ namespace
             ClearCombat(player);
         if (!paragon)
             player->RemoveAurasDueToSpell(SPELL_SANCTIFIED_PARAGON);
+        ParagonRing(player);                        // its reach as its markers now have it (none if it is off)
         TeachDuelist(player, duelist);
         TeachDawn(player, dawn);
         TeachTrueshot(player, trueshot);
@@ -16696,6 +16724,8 @@ class spell_titan_rune_consecration : public SpellScript
             return;
         PreventHitDefaultEffect(effIndex);
         caster->AddAura(SPELL_SANCTIFIED_PARAGON, caster);
+        if (Player* player = caster->ToPlayer())
+            ParagonRing(player);
         caster->CastSpell(caster, SPELL_PARAGON_AWAKEN, true);
     }
 
@@ -16718,6 +16748,7 @@ class spell_titan_rune_sanctified_paragon : public AuraScript
         {
             if (!player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON) || !SanctifiedGround(player))
                 return Remove();
+            ParagonRing(player);                    // its reach this tick (Consecrated Charge's ending, a relog)
         }
     }
 
@@ -16728,6 +16759,7 @@ class spell_titan_rune_sanctified_paragon : public AuraScript
         target->RemoveAurasDueToSpell(SPELL_BASTION_OF_FAITH);
         if (Player* player = target->ToPlayer())
         {
+            ParagonRing(player, true);              // the aura gone: its ring too
             State& state = StateOf(player);
             state.Trail.clear();
             state.HasLastPosition = false;
