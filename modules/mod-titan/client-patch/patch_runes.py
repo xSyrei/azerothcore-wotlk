@@ -95,7 +95,7 @@ The five after them (their own concept docs), each with its markers 20 on from i
   strikes 91171-91177, heal 91178, Grasping Mind 91179, Phoenix 91180, Quick Recovery 91181, Alpha 91182, Hunter's
   Leap 91183, Earthen Grip 91184;
 - the Wild Hunt, 91130: the Spectral Beast's look 91131, Spectral Bite 91132, Ghostfang 91133 and its tick 91134,
-  Parting Howl (on the Hero's pet) 91135, Final Pounce 91136; markers 91150-91158 retired (now 93150-93164);
+  Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
 - five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Insight 91201, Insight
   Missile 91202, Arcane Echo 91203-91204, Mind Unbound 91205, Mental Reserves 91206, Unbound Mind's missile 91207),
   the Splintered Crown 91220 (Icicle 91221, the crown 91222, Splinter Volley 91223, Frost Wound 91224-91225, Winter's
@@ -828,8 +828,9 @@ VISUAL_GHOSTLY_STRIKE, VISUAL_GHOST, VISUAL_KILL_COMMAND, VISUAL_DASH = 4159, 88
 VISUAL_VANISH = 255                         # Vanish: its puff of smoke (the cast kit)
 SPELLS += [
     buff(90980, 'Rune of the Spectral Blade', BLADE_ICON,
-         'Eviscerate calls a phantom assassin behind its victim: a moment later it strikes for 200% of '
-         'Eviscerate\'s damage, and your Energy regenerates 100% faster for 4 sec.', DURATION_INFINITE,
+         'Eviscerate calls a phantom assassin behind its victim: a moment later it strikes for 290% of '
+         'Eviscerate\'s damage, sweeping up to 2 other enemies within 8 yards for 30% of it, and your Energy '
+         'regenerates 100% faster for 8 sec.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**strike(90981, 'Phantom Strike', 'Ability_Rogue_Eviscerate', SHADOW, VISUAL_GHOSTLY_STRIKE),
      'visual': 'PhantomStrikeLook'},
@@ -841,25 +842,23 @@ SPELLS += [
             {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_3S, 'SpellVisual': VISUAL_DASH}},
     {**buff(90987, 'Phantom Rush', 'Ability_Rogue_Eviscerate', 'Energy regeneration increased by 100%.',
-            DURATION_4S, {1: aura(AURA_MOD_POWER_REGEN_PERCENT, 100, POWER_ENERGY)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
+            DURATION_8S, {1: aura(AURA_MOD_POWER_REGEN_PERCENT, 100, POWER_ENERGY)}),
+     'set': {**SHOWN, 'DurationIndex': DURATION_8S}},
     harmful(90986, 'Marked for Murder', 'Ability_Rogue_FindWeakness',
             'Your next phantom on this target deals more damage.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), SHADOW),
 
     buff(91130, 'Rune of the Wild Hunt', HUNT_ICON,
-         'Kill Command unleashes a Spectral Beast in your pet\'s likeness on its target for 10 sec: it bites for '
-         'part of your pet\'s damage. During Bestial Wrath, Kill Command recovers in 5 sec and a beast joins the '
-         'hunt every second.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Kill Command unleashes a Spectral Beast in your pet\'s likeness on its target for 10 sec, and Multi-Shot '
+         'one at each enemy it hits: each bites for 11% of your ranged attack power and tears up to 2 other '
+         'enemies nearby for 90% as much. During Bestial Wrath, Kill Command recovers in 5 sec and a beast joins '
+         'the hunt every second.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91131, 'Spectral Beast', HUNT_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**HIDDEN, 'DurationIndex': DURATION_INFINITE, 'SpellVisual': VISUAL_GHOST}},
     strike(91132, 'Spectral Bite', 'Ability_Hunter_KillCommand', PHYSICAL),
     dot(91133, 'Ghostfang', 'Ability_Druid_Rake', PHYSICAL, DURATION_4S, 'Bleeding every second.'),
     strike(91134, 'Ghostfang', 'Ability_Druid_Rake', PHYSICAL),
-    {**buff(91135, 'Parting Howl', 'Ability_Hunter_KillCommand', 'Damage done increased by 30%.', DURATION_6S,
-            {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 30, ALL_SCHOOLS)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_6S, 'SpellVisual': VISUAL_KILL_COMMAND}},
     strike(91136, 'Final Pounce', 'Ability_Hunter_KillCommand', PHYSICAL, VISUAL_KILL_COMMAND),
 ]
 next(spell for spell in SPELLS if spell['id'] == 90981)['set']['AttributesEx2'] = SPELL_ATTR2_CANT_CRIT
@@ -1532,7 +1531,7 @@ VISUAL_GUNSHOT, VISUAL_SINISTER_STRIKE, VISUAL_THUNDERSTORM, VISUAL_LIGHTNING_BO
 RANGE_20, GCD_CATEGORY = 3, 133
 PISTOL_ICON = 'Ability_Rogue_PistolShot'
 PISTOL_SHOT = action(91382, 'Pistol Shot', PISTOL_ICON,
-                   'Fire a conjured pistol at an enemy within 20 yards: 60% of your attack power as Physical damage '
+                   'Fire a conjured pistol at an enemy within 20 yards: 110% of your attack power as Physical damage '
                    'and 1 combo point. Needs Opening Shot (every third Sabre Slash).', 6000,
                    target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
 PISTOL_SHOT['set'] = {**PISTOL_SHOT['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 10,
@@ -1541,14 +1540,14 @@ PISTOL_SHOT['tooltip'] = PISTOL_SHOT['description']
 PISTOL_SHOT['unset'] = {'Attributes': 0x10000}      # Evasion's "not while shapeshifted": usable in stealth or a form
 BROADSIDE = action(91371, 'Broadside', 'INV_Weapon_Rifle_01',
                    'Finishing move: three pistol blasts explode on an enemy within 20 yards, each dealing Fire damage '
-                   '(30% of your attack power, plus 5% per combo point) to it and up to 7 other enemies within 8 '
+                   '(45% of your attack power, plus 7% per combo point) to it and up to 7 other enemies within 8 '
                    'yards. A blast deals:\r\n'
-                   '   1 point  : ${$AP*35/100} damage\r\n'
-                   '   2 points: ${$AP*40/100} damage\r\n'
-                   '   3 points: ${$AP*45/100} damage\r\n'
-                   '   4 points: ${$AP*50/100} damage\r\n'
-                   '   5 points: ${$AP*55/100} damage',
-                   20000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
+                   '   1 point  : ${$AP*52/100} damage\r\n'
+                   '   2 points: ${$AP*59/100} damage\r\n'
+                   '   3 points: ${$AP*66/100} damage\r\n'
+                   '   4 points: ${$AP*73/100} damage\r\n'
+                   '   5 points: ${$AP*80/100} damage',
+                   12000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
 BROADSIDE['set'] = {**BROADSIDE['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 35,
                     'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
                     'AttributesEx': SPELL_ATTR1_FINISHING_MOVE_DAMAGE}
@@ -1569,7 +1568,7 @@ SPELLS += [
     # The Duelist.
     buff(91380, 'Rune of the Duelist', DUELIST_ICON,
          'Sinister Strike becomes Sabre Slash, Arcane Shot Pistol Shot and Rapid Fire Broadside. Every third Sabre '
-         'Slash that hits readies Opening Shot: your Pistol Shot, 60% of your attack power and a combo point. '
+         'Slash that hits readies Opening Shot: your Pistol Shot, 110% of your attack power and a combo point. '
          'Broadside spends combo points in pistol blasts.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(91381, 'Opening Shot', PISTOL_ICON, 'Pistol Shot is ready.', DURATION_8S,
@@ -1957,6 +1956,8 @@ def family_mod(spell_id, name, icon, text, duration, family, flag, aura_type, op
 RIFT_ICON, NORTH_ICON, TRUESHOT_ICON = ('Ability_Rune_HungeringRift', 'Ability_Rune_HowlingNorth',
                                        'Ability_Rune_Trueshot')
 STEADY_SHOT, HUNTER_FAMILY = 56641, 9
+ARCANE_SHOT_SPELL, AIMED_SHOT_VISUAL, CAST_1_5S = 3044, 7955, 16
+AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71
 # The healer and tank runes after them: their own icons too.
 SCARLET_ICON, GROVE_ICON, IRON_ICON = ('Ability_Rune_ScarletBenediction', 'Ability_Rune_Evergrove',
                                        'Ability_Rune_IronReckoning')
@@ -2042,7 +2043,7 @@ EXTENDED_MODIFIERS = [
                         ('Effortless Breathing', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath',
                          'Earthen Cocoon')]),
     (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Marked Alpha', 'Frostfang'),
-                        ('Fixed Prey', "Hunter's Command", 'Blood Scent', 'Arcane Hunt', 'Storm Hunt'),
+                        ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Arcane Hunt', 'Storm Hunt'),
                         ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Marked Finale', 'Healing Companion')]),
     (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Riptide Spring',
                                 'Renewing Spring'),
@@ -2067,11 +2068,10 @@ EXTENDED_MODIFIERS = [
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Shattering Cold', 'Plaguewind'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
                          ('Northern Endurance', 'Icy Wound', 'Cold Recovery', "Winter's Mending", 'Glacial Flow')]),
-    (93361, TRUESHOT_ICON, [('Perfect Shot', 'Piercing Shot', 'Steady Aim', 'Venom Arrow', 'Concussive Pierce'),
-                            ('Marked Weakness', 'Wide Trajectory', 'Arcane Arrow', 'Arcane Calibration',
-                             'Marked Ricochet'),
-                            ('Quick Recovery', "Hunter's Mobility", 'Follow-Up Shot', 'Steady Recovery',
-                             'Mending Aim')]),
+    (93361, TRUESHOT_ICON, [('Piercing Shot', 'Wide Trajectory', 'Marked Ricochet', 'Scattered Aim',
+                             'Arcane Calibration'),
+                            ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Steady Aim'),
+                            ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Earthen Oath', "Crusader's Flame"),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Frostfire Dawn', 'Chain of Grace'),
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Renewed Oath', 'Searing Vow')]),
@@ -2091,6 +2091,13 @@ SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1
                 hidden=True)
            for first, icon, modifiers in EXTENDED_MODIFIERS
            for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+# The Wild Hunt's Scattering Volley (93157): its marker also lets Multi-Shot (the Hunter's, its family flag) hit one
+# more enemy.
+SPELLMOD_JUMP_TARGETS, MULTI_SHOT_FLAG = 17, 0x1000
+_volley = next(spell for spell in SPELLS if spell['id'] == 93157)
+_volley['effects'] = {**_volley['effects'],
+                      2: {**aura(AURA_ADD_FLAT_MODIFIER, 1, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
+_volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
     # Astral Convergence.
     strike(91615, 'Flame Eclipse', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
@@ -2176,7 +2183,7 @@ SPELLS += [
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
     heal(91842, 'Healing Powder', 'Spell_Holy_Renew', 'Your powder mends you.'),
     buff(91843, 'Arcane Powder', 'Spell_Arcane_StarFire', 'Your next Pistol Shot deals 25% more damage.',
-         DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}),
+         DURATION_12S, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(91844, 'Dead Aim', PISTOL_ICON, 'Your next Pistol Shot deals 5% more damage a stack.', DURATION_8S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
     # Ember's Wrath.
@@ -2334,7 +2341,8 @@ SPELLS += [
     heal(93354, "Winter's Mending", 'Spell_Deathknight_Butcher2', 'Winter mends you.'),  # unused: Death Strike's grows
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
-         'Aimed Shot becomes Trueshot: a 2 sec windup for 45% more, piercing up to 4 enemies behind its target.',
+         'Aimed Shot becomes Trueshot: a 1.5 sec windup that spends your Aim, built by Steady Shot and Arcane Shot, '
+         'piercing up to 4 enemies behind its target.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93378, 'Exposed Target', 'Ability_Hunter_SniperShot',
             'Your next Arcane Shot or Chimera Shot here deals more damage.', DURATION_6S, aura(AURA_DUMMY, 1, 0),
@@ -2342,19 +2350,35 @@ SPELLS += [
     strike(93379, 'Trueshot', TRUESHOT_ICON, PHYSICAL),
     strike(93380, 'Silenced Payload', 'Ability_TheBlackArrow', ARCANE),
     strike(93381, 'Venom Arrow', 'Ability_Hunter_Quickshot', NATURE),
-    strike(93382, 'Concussive Pierce', 'Spell_Frost_Stun', PHYSICAL),
-    {**buff(93383, "Hunter's Mobility", 'Ability_Rogue_Sprint', 'Movement speed increased by 25%.', DURATION_6S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 25, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
-    family_mod(93384, 'Steady Recovery', 'Ability_Hunter_SteadyShot', 'Your next Steady Shot casts 20% faster.',
-               DURATION_6S, HUNTER_FAMILY, (0, 0x1, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -20),
-    heal(93385, 'Mending Aim', 'Ability_Hunter_MendPet', 'Your shot mends your pet.'),
+    # The shot itself (93382, once Concussive Pierce): Arcane Shot's copy, a ranged attack (the Hero's ranged crit,
+    # armor applies; its amount the script's), Aimed Shot's arrow.
+    {'id': 93382, 'copy': ARCANE_SHOT_SPELL, 'name': 'Trueshot', 'icon': TRUESHOT_ICON, 'description': '',
+     'tooltip': '',
+     'set': {**FREE, **NO_FAMILY, 'SchoolMask': PHYSICAL, 'SpellVisual': AIMED_SHOT_VISUAL, 'RangeIndex': RANGE_VISION,
+             'DurationIndex': 0, 'ProcFlags': 0, 'AttributesEx3': SPELL_ATTR3_IGNORE_CASTER_MODIFIERS,
+             'AttributesEx4': SPELL_ATTR4_NO_PARTIAL_IMMUNITY | SPELL_ATTR4_CANNOT_BE_RESISTED},
+     'effects': {1: {'Effect': EFFECT_SCHOOL_DAMAGE, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                     'ChainTarget': 0, 'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
+     'clear': [2, 3]},
+    # Aim (93383, once Hunter's Mobility): Steady Shot's and Arcane Shot's, spent by Trueshot.
+    buff(93383, 'Aim', 'Ability_Hunter_FocusedAim',
+         'Your next Trueshot deals 25% of your ranged attack power more for each Aim.', DURATION_20S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
+    {**family_mod(93384, 'Steady Recovery', 'Ability_Hunter_SteadyShot', 'Your next 2 Steady Shots cast 50% faster.',
+                  DURATION_15S, HUNTER_FAMILY, (0, 0x1, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)},
+    # Deadeye (93385, once Mending Aim's heal): the shot's crit chance, on the Hero for its cast only.
+    buff(93385, 'Deadeye', TRUESHOT_ICON, '', DURATION_3S,
+         {1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 1, PHYSICAL)}, hidden=True),
 ]
-# Trueshot in Aimed Shot's place: Steady Shot's windup (2 sec; 2.5 with Steady Aim), Aimed Shot's cooldown and cost;
-# released, the script fires the Hero's own Aimed Shot.
-for _id, _cast, _text in ((93376, CAST_2S, '2 sec'), (93377, 19, '2.5 sec')):
+next(spell for spell in SPELLS if spell['id'] == 93384)['set']['ProcCharges'] = 2
+# Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
+# Aimed Shot's cooldown and cost; released, the script looses the rune's shot (93382).
+for _id, _cast, _text in ((93376, CAST_1_5S, '1.5 sec'), (93377, 19, '2.5 sec')):
     SPELLS.append({'id': _id, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRUESHOT_ICON,
-                   'description': 'Wind up for ' + _text + ', standing still, and loose your Aimed Shot for 45% more '
-                                  'damage, piercing up to 4 enemies behind its target.', 'tooltip': '',
+                   'description': 'Wind up for ' + _text + ', standing still, and loose a shot for 100% of your '
+                                  'ranged weapon damage plus 70% of your ranged attack power, plus '
+                                  + ('45' if _id == 93377 else '25') + '% of it for each Aim you spend, piercing up '
+                                  'to 4 enemies behind its target.', 'tooltip': '',
                    'set': {**NO_FAMILY, 'CastingTimeIndex': _cast, 'RecoveryTime': 10000, 'ManaCost': 0,
                            'ManaCostPercentage': 8, 'SpellVisual': 0, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
                    'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1,
@@ -2923,8 +2947,8 @@ BORROWED_VISUALS.update({
     3759: (93344,),  # Frost Trap: the Northern Field
 })
 for _visual, _ids in ((3057, (93317, 93320, 93322)), (7906, (93343, 93347, 93348)), (8629, (93318, 93349)),
-                      (12328, (93341, 93346, 93351)), (143, (93321,)), (3179, (93381,)), (5119, (93382,)),
-                      (6, (93353, 93383)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
+                      (12328, (93341, 93346, 93351)), (143, (93321,)), (3179, (93381,)),
+                      (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
                       (32, (93441, 93442, 93443)), (5119, (93467,)), (250, (93468,)), (6, (93470,))):
     BORROWED_VISUALS[_visual] = tuple(BORROWED_VISUALS.get(_visual, ())) + _ids
@@ -2939,7 +2963,7 @@ ICONS += [RIFT_ICON, NORTH_ICON, TRUESHOT_ICON, 'Spell_Shadow_Twilight', 'Abilit
           'Ability_Hunter_SteadyShot', 'Spell_Frost_ArcticWinds', 'Ability_Hunter_SniperShot',
           'Spell_Frost_ChillingBlast', 'Spell_Shadow_LifeDrain02', 'Spell_Fire_Immolation', 'Inv_Staff_15',
           'Inv_Misc_Horn_02', 'Spell_Shadow_DeathAndDecay', 'Spell_Deathknight_Butcher2', 'Ability_Hunter_Quickshot',
-          'Spell_Frost_Stun', 'Ability_Hunter_MendPet', 'Ability_TheBlackArrow']
+          'Spell_Frost_Stun', 'Ability_Hunter_MendPet', 'Ability_TheBlackArrow', 'Ability_Hunter_FocusedAim']
 ICONS += ['Spell_Nature_InsectSwarm', 'Spell_Fire_SoulBurn', 'Spell_Fire_FireArmor', 'Spell_Arcane_Arcane04',
           'Spell_Nature_WispSplode', 'Spell_Nature_Lightning', 'Spell_Nature_LightningShield',
           'Spell_Shadow_AbominationExplosion', 'Spell_Frost_ChillingBlast', 'Ability_Hunter_SniperShot',

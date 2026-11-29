@@ -1,7 +1,8 @@
-"""Rune of the Duelist (42), rogue (Combat): src/runes.cpp SabreBonus (9727), SabreSlash (9748), FirePistol (9781),
-DuelistEviscerate (9882), SabreRankBonus (9893), FireBroadside (9908), TeachDuelist (9945); scripts
-spell_titan_rune_sinister_strike (13804), the Pistol Shot and Broadside scripts after it, titan_runes_duelist_finisher
-(14030); constants runes.cpp:1791-1808.
+"""Rune of the Duelist (42), rogue (Combat), after its light touch (Pistol Shot 110%, Broadside 45% + 7% a point
+on a 12 sec cooldown, Arcane Powder 12 sec; marked "rework" below): src/runes.cpp SabreBonus (9727), SabreSlash
+(9748), FirePistol (9781), DuelistEviscerate (9882), SabreRankBonus (9893), FireBroadside (9908), TeachDuelist
+(9945); scripts spell_titan_rune_sinister_strike (13804), the Pistol Shot and Broadside scripts after it,
+titan_runes_duelist_finisher (14030); constants runes.cpp:1791-1808.
 
 The Hero (level 60) keeps Dixecups' two-hander (Sinister Strike takes any weapon; 3.3 normalized). Arcane Shot (and
 Pistol Shot in its place) wants a ranged weapon: a 2.8 sec one is assumed in the slot (its damage unused; ranged attack
@@ -19,8 +20,9 @@ a player's spell crit chance for the Physical school is 0 (Player::UpdateSpellCr
 when their option is picked: Lightning Shield (Storm Pistol) and Hunter's Mark (Marked Shot) are on before the pull
 (free); Icy Touch and Frost Fever for Frozen Powder (its damage counted, as '(enabler)'). Rogue talents and poisons
 not modelled; mana not modelled.
-Arcane Powder: each Pistol Shot makes the next within 8 sec 25% more (FirePistol: spent as the shot is fired, renewed
+Arcane Powder: each Pistol Shot makes the next within 12 sec 25% more (FirePistol: spent as the shot is fired, renewed
 after it).
+In a pack the rogue holds 5 combo points for Broadside when it is less than 4 sec away.
 Options that do nothing here: Cut and Run (speed), Healing Powder (a heal).
 """
 
@@ -40,15 +42,17 @@ TWO_HAND_NORMALIZED = 3.3
 # runes.cpp:1791-1808
 OPENING_EVERY, QUICK_DRAW_EVERY, OPENING_SECONDS, PISTOL_COST = 3, 2, 8.0, 10
 FROZEN_POWDER_EVERY, EFFICIENT_EVERY = 8.0, 6.0
-PISTOL_AP, HEAVY_CALIBER, GUNSLINGER_SHARE, SCATTER_SHARE = 0.6, 1.4, 0.65, 0.5
+PISTOL_AP, HEAVY_CALIBER, GUNSLINGER_SHARE, SCATTER_SHARE = 1.1, 1.4, 0.65, 0.5     # rework: 0.6 -> 1.1
 LOADED_STEEL, POWDER_AND_STEEL, LOADED_STEEL_SPLASH, MARKED_SHOT = 1.15, 1.3, 0.4, 1.25
 EVISCERATE_STEP, EVISCERATE_MOST, EYES_STEP, EYES_MOST = 0.1, 0.5, 0.15, 0.75
 POWDER_AP, POWDER_SP, FLAME_PISTOL, LOADED_POWDER = 0.2, 0.2, 1.35, 1.25
 STORM_PISTOL_POWER, FROZEN_POWDER_AP = 0.25, 0.2
-ARCANE_POWDER, ARCANE_POWDER_SECONDS = 1.25, 8.0    # runes.cpp:1799; 91843 lasts 8 sec (patch_runes.py)
+ARCANE_POWDER, ARCANE_POWDER_SECONDS = 1.25, 12.0   # runes.cpp:1801; 91843 lasts 12 sec (patch_runes.py)
 POWDER_TARGETS, LOADED_POWDER_TARGETS, FROZEN_POWDER_TARGETS = 3, 5, 3
 SCATTER_IN_CONE = 2             # of the 4 others (approximation)
-BROADSIDE_BLASTS, BROADSIDE_AP, BROADSIDE_AP_PER_POINT, BROADSIDE_TARGETS = 3, 0.3, 0.05, 8
+BROADSIDE_BLASTS, BROADSIDE_AP, BROADSIDE_AP_PER_POINT, BROADSIDE_TARGETS = 3, 0.45, 0.07, 8   # rework: 0.3, 0.05
+BROADSIDE_COOLDOWN = 12.0       # 91371's (patch_runes.py); rework: 20
+POOL_FOR_BROADSIDE = 4.0        # the rotation holds 5 points for Broadside this close (a pack)
 BUFF_SECONDS = 6.0              # Loaded Steel 91835, Marked Shot 91839; Loaded Powder 91836 and Dead Aim 91844: 8
 
 SS, EVIS, SND, ARCANE, FIRE_BLAST = (D.rank_at(1752), D.rank_at(2098), D.rank_at(5171), D.rank_at(3044),
@@ -224,14 +228,16 @@ def simulate(sim, picks):
             if st['cp'] >= 5:
                 if sim.ready('Broadside'):
                     return strike(ENERGY['broadside'], 'Broadside',
-                                  lambda s: (broadside(s), s.start_cooldown('Broadside', D.cooldown(BROADSIDE))))
+                                  lambda s: (broadside(s), s.start_cooldown('Broadside', BROADSIDE_COOLDOWN)))
                 return strike(ENERGY['evis'], 'Eviscerate', eviscerate)
             return strike(ENERGY['pistol'], 'Pistol Shot',
                           lambda s: (pistol(s), s.start_cooldown('Pistol Shot', D.cooldown(PISTOL))))
         if st['cp'] >= 5:
             if sim.ready('Broadside'):
                 return strike(ENERGY['broadside'], 'Broadside',
-                              lambda s: (broadside(s), s.start_cooldown('Broadside', D.cooldown(BROADSIDE))))
+                              lambda s: (broadside(s), s.start_cooldown('Broadside', BROADSIDE_COOLDOWN)))
+            if sim.cooldown_left('Broadside') < POOL_FOR_BROADSIDE and sim.target.count > 1:
+                return None                                         # rework's rotation: pool for Broadside
             if st['snd_until'] <= t + 2.0:
                 return strike(ENERGY['snd'], 'Slice and Dice', slice_and_dice)
             return strike(ENERGY['evis'], 'Eviscerate', eviscerate)

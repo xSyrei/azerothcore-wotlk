@@ -1,4 +1,5 @@
-"""Rune of the Spectral Blade (32), rogue: src/runes.cpp QueuePhantom (6993), Phantom (6935), PhantomBlow (6877),
+"""Rune of the Spectral Blade (32), rogue, after its light touch (the phantom 290%, its sweep, Phantom Rush 8 sec;
+marked "rework"): src/runes.cpp QueuePhantom (6993), Phantom (6935), PhantomBlow (6877),
 PhantomAftermath (6892); Eviscerate's script spell_titan_rune_eviscerate (14324), Backstab's mark
 spell_titan_rune_marked_strike (14344); constants runes.cpp:1451-1471.
 
@@ -10,9 +11,10 @@ far more than Slice and Dice's 40% swing speed); Shadow Word: Pain kept up (the 
 baseline too), Sinister Strike to 5 combo points (with the rune: Backstab as the 5th, to mark for the phantom),
 Eviscerate at 5. Energy 10 a second, 100 most; combo points one a builder.
 
-The phantom: 2x Eviscerate's damage as dealt (GetHitDamage in AfterHit: after armor, crit and the Hero's 1.3 and
-1.3; runes.cpp:14332), Shadow (90981: no armor), it cannot crit, then rune power doubles it. Phantom Rush: Energy
-regenerating twice as fast for 4 sec on every phantom.
+The phantom: 2.9x Eviscerate's damage as dealt (GetHitDamage in AfterHit: after armor, crit and the Hero's 1.3 and
+1.3; runes.cpp:14332), Shadow (90981: no armor), it cannot crit, then rune power doubles it. Its sweep: up to 2
+others within 8 yards for 30% of it (PhantomSweep; Shadow Cleave 3 for 40%; Thousand Cuts sweeps a third with each
+cut, modelled as one sweep). Phantom Rush: Energy regenerating twice as fast for 8 sec on every phantom.
 
 Approximations: hits and procs are expected values; combo points and Energy are deterministic (a missed builder
 still gives its point). Enablers of the cross-class options are kept up only when that option is picked (their own
@@ -47,12 +49,13 @@ PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune
 ROGUE_SHARE = 1.3               # hero_resources.cpp:570: every Rogue ability 30% more
 
 # runes.cpp:1451-1471
-PHANTOM_RUSH = 4.0
-PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS, CLEAVE_SHARE = 2.0, 1.4, 1.15, 0.5
-PATIENT_KILLER, OPEN_WOUND = 1.4, 1.2
+PHANTOM_RUSH = 8.0              # rework: 4
+PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS, CLEAVE_SHARE = 2.9, 1.3, 1.15, 0.4    # rework: 2.0, 1.4, 0.5
+CORE_CLEAVE_SHARE, CORE_CLEAVE_TARGETS = 0.3, 2  # rework: the phantom's sweep (new, core)
+PATIENT_KILLER, OPEN_WOUND = 1.3, 1.2          # rework: 1.4
 PHANTOM_DELAY, QUICK_DEATH, PATIENT_KILLER_DELAY, CUT_SPACING, CUTS = 0.6, 0.1, 2.0, 0.2, 3
 OPEN_WOUND_SECONDS, OPEN_WOUND_TICKS = 4.0, 4
-CLEAVE_TARGETS = 3
+CLEAVE_TARGETS = 3              # rework: (Shadow Cleave: 3 others for 40%, instead of the core's 2 for 30%)
 BACKSTAB_MARK_SECONDS, PHANTOM_DOT_SECONDS = 6.0, 6.0
 BACKSTAB_MARK, MARKED_FOR_MURDER, PHANTOM_WOUND_SHARE, FROST_PHANTOM = 1.25, 1.4, 0.2, 0.2
 FLAME_PHANTOM, MARKED_EXECUTION, CORRUPTED_SHARE = 0.2, 0.5, 0.25
@@ -135,6 +138,7 @@ def simulate(sim, picks):
     corrupted = Dot(sim, 'Corrupted Blade', 'shadow')
     open_wounds = Dot(sim, 'Open Wound', 'bleed')               # 90984 ignores armor (hero_resources.cpp)
     open_cleave = Dot(sim, 'Open Wound', 'bleed', targets=min(CLEAVE_TARGETS, others))
+    open_core = Dot(sim, 'Open Wound', 'bleed', targets=min(CORE_CLEAVE_TARGETS, others))
     open_marked = Dot(sim, 'Open Wound', 'bleed', targets=min(1, others))
     enab = {'ff': -1.0, 'fs': -1.0, 'corr': -1.0, 'rend': -1.0}
 
@@ -176,6 +180,8 @@ def simulate(sim, picks):
             blow(sim, amount)
         if pick(0, 'Shadow Cleave'):
             blow(sim, amount * CLEAVE_SHARE, min(CLEAVE_TARGETS, others), open_cleave)
+        elif others:
+            blow(sim, amount * CORE_CLEAVE_SHARE, min(CORE_CLEAVE_TARGETS, others), open_core)
         st['rush_until'] = sim.t + PHANTOM_RUSH
         regen(sim)
         sim.at(PHANTOM_RUSH + 1e-6, regen)
