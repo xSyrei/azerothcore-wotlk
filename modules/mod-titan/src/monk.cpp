@@ -159,7 +159,7 @@ class spell_titan_monk_vivify : public SpellScript
     void Splash()
     {
         Unit* caster = GetCaster();
-        int32 amount = CalculatePct(GetHitHeal(), SPLASH_PCT);
+        int32 amount = CalculatePct(_castHeal, SPLASH_PCT);
         if (amount <= 0)
             return;
 
@@ -176,8 +176,17 @@ class spell_titan_monk_vivify : public SpellScript
 
     void Register() override
     {
+        OnHit += SpellHitFn(spell_titan_monk_vivify::Cast);
         AfterHit += SpellHitFn(spell_titan_monk_vivify::Splash);
     }
+
+    // The heal as cast (by AfterHit the core keeps only what it healed: nothing on a full ally).
+    void Cast()
+    {
+        _castHeal = std::max(0, GetHitHeal());
+    }
+
+    int32 _castHeal = 0;
 };
 
 // Renewing Mist (90302): once its target is at full health, the mist (what is left of it) jumps to the most

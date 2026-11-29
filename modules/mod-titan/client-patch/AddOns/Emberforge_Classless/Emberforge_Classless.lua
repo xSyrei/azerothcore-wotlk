@@ -250,8 +250,25 @@ local function ByLevelThenName(a, b)
     return SpellName(a.id) < SpellName(b.id)
 end
 
+-- A table's contents replaced by another's (the table kept: others hold it).
+local function Replace(into, from)
+    if not from then
+        return
+    end
+    wipe(into)
+    for key, value in pairs(from) do
+        into[key] = value
+    end
+end
+
+-- By name: a talent's first rank's (its id is the talent's, not a spell's), an ability's own.
 local function ByName(a, b)
-    return SpellName(a.id or a.ranks[1]) < SpellName(b.id or b.ranks[1])
+    return SpellName(a.ranks and a.ranks[1] or a.id) < SpellName(b.ranks and b.ranks[1] or b.id)
+end
+
+-- Hidden while Hide locked is on: an entry the Hero locked (kind "0" an ability, "1" a talent).
+local function HiddenLocked(kind, id)
+    return EmberforgeClasslessDB and EmberforgeClasslessDB.hideLocked and data.locks[kind .. "." .. id]
 end
 
 -- What the ability grid shows for the current view, search and filter.
@@ -280,7 +297,7 @@ end
 local function KnownAbilities()
     local list = {}
     for id in pairs(data.known) do
-        if data.abilities[id] then
+        if data.abilities[id] and not HiddenLocked("0", id) then
             list[#list + 1] = data.abilities[id]
         end
     end
@@ -294,7 +311,8 @@ local function OwnedTalents()
     local list = {}
     for _, talents in pairs(data.talents) do
         for _, talent in ipairs(talents) do
-            if (data.talentRanks[talent.id] or 0) > 0 and not data.talentAbilities[talent.id] then
+            if (data.talentRanks[talent.id] or 0) > 0 and not data.talentAbilities[talent.id]
+                    and not HiddenLocked("1", talent.id) then
                 list[#list + 1] = talent
             end
         end
@@ -378,21 +396,36 @@ local function OnServerMessage(message)
     elseif message == "E" then
         data.loaded, data.loading = true, false
         Refresh()
+    -- The known abilities and the talents' ranks come in batches (K0 or R0, then K or R, then KE or RE): gathered
+    -- aside and shown once whole, so a reroll's list does not empty and refill (its rows jumping about).
     elseif message == "K0" then
-        wipe(data.known)
-    elseif kind == "K" then
-        for id in message:sub(3):gmatch("%d+") do
-            data.known[tonumber(id)] = true
-        end
+        data.knownNext = {}
+    elseif message == "KE" then
+        Replace(data.known, data.knownNext)
+        data.knownNext = nil
         Refresh()
+    elseif kind == "K" then
+        local into = data.knownNext or data.known
+        for id in message:sub(3):gmatch("%d+") do
+            into[tonumber(id)] = true
+        end
+        if not data.knownNext then
+            Refresh()                   -- one more on its own: shown at once
+        end
     elseif message == "R0" then
-        wipe(data.talentRanks)
+        data.ranksNext = {}
+    elseif message == "RE" then
+        Replace(data.talentRanks, data.ranksNext)
+        data.ranksNext = nil
         Refresh()
     elseif kind == "R" then
+        local into = data.ranksNext or data.talentRanks
         for id, rank in message:sub(3):gmatch("(%d+):(%d+)") do
-            data.talentRanks[tonumber(id)] = tonumber(rank)
+            into[tonumber(id)] = tonumber(rank)
         end
-        Refresh()
+        if not data.ranksNext then
+            Refresh()
+        end
     elseif kind == "S" then
         local _, picks, locked, lockLevel, role = strsplit(",", message)
         data.picks, data.locked, data.lockLevel = tonumber(picks) or 0, locked == "1", tonumber(lockLevel) or 8
@@ -1363,6 +1396,25 @@ learnable:SetScript("OnClick", function(self)
     Refresh()
 end)
 
+-- Hide locked: the locked abilities and talents left out of the lists. Kept per character.
+do
+    local hide = CreateFrame("CheckButton", "EmberforgeClasslessHideLocked", frame)
+    hide:SetWidth(18)
+    hide:SetHeight(18)
+    hide:SetPoint("LEFT", learnableText, "RIGHT", 18, 0)
+    Box(hide, { 0, 0, 0, 0.7 }, CELL_EDGE, true)
+    hide:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    hide:SetHighlightTexture(ART .. "RingHover", "ADD")
+    local text = hide:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    text:SetPoint("LEFT", hide, "RIGHT", 8, 0)
+    text:SetText("Hide locked")
+    hide:SetScript("OnClick", function(self)
+        EmberforgeClasslessDB.hideLocked = self:GetChecked() and true or false
+        ResetScrolls()
+        Refresh()
+    end)
+end
+
 -- Instant rolls: the Wildcard roll opens straight on the prize. Kept per character.
 do
     local instant = CreateFrame("CheckButton", "EmberforgeClasslessInstant", frame)
@@ -2031,6 +2083,7 @@ frame:SetScript("OnShow", function(self)
         Send("LIST")
     end
     EmberforgeClasslessInstant:SetChecked(EmberforgeClasslessDB and EmberforgeClasslessDB.instantRolls)
+    EmberforgeClasslessHideLocked:SetChecked(EmberforgeClasslessDB and EmberforgeClasslessDB.hideLocked)
     Refresh()
 end)
 

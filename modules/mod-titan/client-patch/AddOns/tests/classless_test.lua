@@ -242,8 +242,10 @@ server("U,8,2,61")
 server("N,41.34.0.1.11069+12338.0.0;41.36.0.2.11078.0.0;61.38.0.0.16462.0.0;61.39.1.0.11071.38.1")
 server("E")
 server("K0")
+server("KE")
 server("R0")
 server("R,34:1")
+server("RE")
 server("S,4,0,9")
 
 local refresh = upvalues(frame.scripts.OnShow).Refresh
@@ -317,6 +319,7 @@ server("R,38:1")
 check(tree.arrowheads[1].vertex[1] == 1 and tree.branches[1].texture == 1, "and gold once Deflection is owned")
 server("R0")
 server("R,34:1")
+server("RE")
 
 -- Picking: Frostbolt (level 4) is not pickable at level 1, Fireball is.
 popup = nil
@@ -329,6 +332,7 @@ StaticPopupDialogs.EMBERFORGE_CLASSLESS_PICK.OnAccept(nil, popup.data)
 check(lastSent() == "PICK,133", "accepting sends PICK,133")
 server("K0")
 server("K,133")
+server("KE")
 server("S,3,0,9")
 check(grid.cells[1].sub.text == "Known" and not grid.cells[1].icon.desaturated, "Fireball now shows as known")
 check(list.listRows[1].shown and list.listRows[1].name.text == "Fireball" and not list.listRows[2].shown,

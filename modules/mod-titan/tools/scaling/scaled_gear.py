@@ -80,8 +80,9 @@ RANGED_RANGE = 100
 AMMO_TYPE = {2: 2, 3: 3, 18: 2}
 DAMAGE_SPREAD = 0.3             # minimum and maximum damage: the average less and plus this share
 
+# Plate takes Owl too (Spirit: a plate healer's; the cache scores each suffix by role, so others never pick it).
 ARMOR_MIXES = {'cloth': ['Owl', 'Sorcerer'], 'leather': ['Monkey', 'Owl'],
-               'mail': ['Hunt', 'Elder', 'Monkey', 'Bear'], 'plate': ['Bear', 'Champion', 'Sorcerer']}
+               'mail': ['Hunt', 'Elder', 'Monkey', 'Bear'], 'plate': ['Bear', 'Champion', 'Sorcerer', 'Owl']}
 ARMOR_SUBCLASS = {'cloth': 1, 'leather': 2, 'mail': 3, 'plate': 4}
 
 # The armor sets: (inventory type, name), the look of a Blizzard green family's piece (entry, displayid, material,

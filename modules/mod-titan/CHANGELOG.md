@@ -4,6 +4,26 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-27: The Firepit Ignites
 
+- **Heals work on full-health allies**: rune effects and talents that follow your heals (Echoes, Mists, the Paragon,
+  Thunder, the Evergrove, Vivify's splash and more) now trigger and scale from the heal you cast, even when it
+  overheals.
+- **Healer balance**: the Healer role heals 30% less, and the Ranged and Healer roles no longer get 60% spell haste.
+- **Faster casting rolls more often**: talents that cut the cast time of an ability you know, or add spell haste,
+  are three times as likely to roll.
+- **Prestige is per specialization**: it resets only the runes of the specialization you prestige, and only that
+  specialization's locked abilities and talents stop you.
+- **Class fixes**: Magma Breaker works with a two-handed weapon; Maelstrom Weapon stacks with any weapon; Berserker
+  Stance, Summon Succubus and Summon Felhunter can be rolled; Fel Armor now adds healing as well as spell damage; the
+  Demon Hunter's Metamorphosis is now **Fel Metamorphosis**, so it no longer replaces the Warlock's.
+- **Gear**: healer gear can roll Spirit (Firepit and Emberforge Cache, plate included), and every Firepit and Cache
+  piece now carries a small green Equip: bonus for your role (spell or attack power, critical strike, haste, defense,
+  dodge, armor penetration, mana and more). Epic Firepit pieces keep their bonus effect as well.
+- **Classless window**: a **Hide locked** box hides locked abilities and talents; talents are sorted alphabetically;
+  rerolling a talent no longer empties and reshuffles the whole list.
+- **One auction house for both factions.**
+- **Firepit spoils fixed**: a loot wave's boss that waited for room to spawn no longer loses its spoils, a wave no
+  longer moves on while such a boss is still to come, spoils you earned are mailed if you leave the run before its
+  end, and a long run's spoils are never cut short.
 - **Scarlet Benediction fixed**: healing an Echoed ally who was full or nearly full no longer fails to spend the
   Echo, so Benediction now builds to 5 and releases its Crimson Burst. Echo repeats and the Burst are sized from your
   heal as cast, not what was left after overhealing.

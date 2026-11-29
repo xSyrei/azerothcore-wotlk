@@ -767,19 +767,18 @@ namespace
 
 namespace Specs
 {
+    // Locks in the specialization a prestige is for (the active one): the others' keep their builds, locks and all.
     bool HasLocks(Player* player)
     {
         Loadouts* data = Loaded(player);
         if (!data)
             return true;
-        for (Spec const& spec : data->Specs)
-        {
-            if (spec.Locked)
+        Spec const& spec = data->Specs[ActiveSpec(player)];
+        if (spec.Locked)
+            return true;
+        for (auto const& [key, entry] : spec.Entries)
+            if (entry.Locked)
                 return true;
-            for (auto const& [key, entry] : spec.Entries)
-                if (entry.Locked)
-                    return true;
-        }
         return false;
     }
 

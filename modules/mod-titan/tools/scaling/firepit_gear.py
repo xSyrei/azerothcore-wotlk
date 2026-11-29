@@ -113,13 +113,22 @@ def modifiers():
 
 
 def effect_enchants():
-    """The bonus effects' enchantments: one per effect and tier, naming the effect with its numbers."""
+    """The bonus effects' enchantments: one per effect and tier, naming the effect with its numbers; and the minor
+    effects' (a steady stat's at MINOR_SHARE of its numbers), an Equip: line."""
+    assert (effects.ENCHANT_FIRST_LEVEL, effects.ENCHANT_LEVEL_STEP, effects.ENCHANT_TIERS) == \
+        (FIRST_ITEM_LEVEL, ITEM_LEVEL_STEP, TIERS)
     rows = []
     for i, effect in enumerate(effects.EFFECTS):
         for tier in range(TIERS):
             rows.append({'id': effects.ENCHANT_FIRST + i * TIERS + tier, 'type': EQUIP_SPELL, 'amount': 0,
                          'spell': effects.EQUIP_SPELL_FIRST + i,
                          'name': f'{effect[0]}: {effects.text(effect, item_level(tier))}'})
+    for i, effect in enumerate(effects.EFFECTS):
+        if effects.minor(effect):
+            for tier in range(TIERS):
+                rows.append({'id': effects.MINOR_ENCHANT_FIRST + i * TIERS + tier, 'type': EQUIP_SPELL,
+                             'amount': 0, 'spell': effects.EQUIP_SPELL_FIRST + i,
+                             'name': f'Equip: {effects.text(effect, item_level(tier), effects.MINOR_SHARE)}'})
     return rows
 
 
@@ -242,7 +251,7 @@ def write_sql(templates, titan):
         '-- The modifiers: famous procs as enchantments (their name is the item\'s; the client shows it on the piece),',
         '-- no longer rolled (pieces made before keep them); and the bonus effects (tools/scaling/firepit_effects.py),',
         '-- one per effect and item level tier, its words its numbers.',
-        f'DELETE FROM `spellitemenchantment_dbc` WHERE `ID` BETWEEN {MODIFIER_FIRST} AND {MODIFIER_FIRST + 2999};',
+        f'DELETE FROM `spellitemenchantment_dbc` WHERE `ID` BETWEEN {MODIFIER_FIRST} AND {MODIFIER_FIRST + 5999};',
         'INSERT INTO `spellitemenchantment_dbc` (`ID`, `Charges`, `Effect_1`, `EffectPointsMin_1`,',
         '    `EffectPointsMax_1`, `EffectArg_1`, `Name_Lang_enUS`, `Name_Lang_Mask`) VALUES',
         ',\n'.join(f"({x['id']}, 0, {x['type']}, {x['amount']}, {x['amount']}, {x['spell']}, "

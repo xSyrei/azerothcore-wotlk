@@ -102,6 +102,8 @@ services:
       AC_ALLOW_TWO_SIDE_INTERACTION_GUILD: "1"
       # The World channel (Emberforge_Resources joins it) talks across factions.
       AC_ALLOW_TWO_SIDE_INTERACTION_CHANNEL: "1"
+      # One auction house for both factions: every auctioneer lists the same auctions.
+      AC_ALLOW_TWO_SIDE_INTERACTION_AUCTION: "1"
       # Ammo is never spent (a Hero needs none: hero_equipment.cpp).
       AC_INFINITE_AMMO_ENABLED: "1"
       # Energy regenerates 25% faster (players only: every player is a Hero).

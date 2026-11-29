@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "fireforged.h"
 #include "wildcard.h"
 #include "item_use.h"
 #include "scaled_gear.h"
@@ -383,6 +384,22 @@ namespace
     }
 }
 
+// A minor effect on the piece (a small steady stat of the Hero's role: a green Equip: line; fireforged.cpp), in the
+// enchantment slot after its suffix's three.
+static void AddMinorEffect(Player* player, Item* item)
+{
+    Wildcard::Role role = Wildcard::GetRole(player);
+    float intellect = player->GetStat(STAT_INTELLECT);
+    bool caster = role == Wildcard::ROLE_HEALER || ((role == Wildcard::ROLE_RANGED || role == Wildcard::ROLE_NONE)
+        && intellect >= player->GetStat(STAT_STRENGTH) && intellect >= player->GetStat(STAT_AGILITY));
+    uint32 tier = Fireforged::TierOf(item->GetTemplate()->ItemLevel);
+    if (uint32 enchant = Fireforged::RollEffect(player, uint8(role), caster, tier, true))
+    {
+        item->SetEnchantment(EnchantmentSlot(PROP_ENCHANTMENT_SLOT_0 + 3), enchant, 0, 0);
+        item->SetState(ITEM_CHANGED, player);
+    }
+}
+
 class item_titan_smoldering_cache : public ItemScript
 {
 public:
@@ -419,6 +436,7 @@ public:
         player->DestroyItemCount(item, one, true);
         if (Item* gearItem = player->StoreNewItem(dest, pick->Proto->ItemId, true, pick->RandomPropertyId))
         {
+            AddMinorEffect(player, gearItem);
             gearItem->SetBinding(true);     // soulbound, as the cache it came from
             gearItem->SetState(ITEM_CHANGED, player);
             player->SendNewItem(gearItem, 1, true, false);

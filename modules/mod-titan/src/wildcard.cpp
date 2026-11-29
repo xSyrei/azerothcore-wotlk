@@ -170,10 +170,10 @@ namespace
         "Stormstrike", "Healing Wave",
         // Warlock
         "Corruption", "Curse of Weakness", "Drain Soul", "Life Tap", "Fear", "Immolate", "Shadow Bolt",
-        "Demon Skin", "Summon Imp", "Summon Voidwalker", "Create Healthstone",
+        "Demon Skin", "Summon Imp", "Summon Voidwalker", "Summon Succubus", "Summon Felhunter", "Create Healthstone",
         // Warrior
         "Heroic Strike", "Charge", "Rend", "Hamstring", "Battle Stance", "Thunder Clap", "Battle Shout",
-        "Victory Rush", "Defensive Stance", "Taunt", "Shield Block", "Bloodrage", "Sunder Armor",
+        "Victory Rush", "Defensive Stance", "Berserker Stance", "Taunt", "Shield Block", "Bloodrage", "Sunder Armor",
     };
 
     // Names in LEVEL_ONE_ABILITIES another class's ability shares: only this class's comes at level 1 (the Warlock's
@@ -739,7 +739,7 @@ namespace
         { 90113, CLASS_DEMON_HUNTER, SKILL_HAVOC, 28 },     // Blur
         { 90112, CLASS_DEMON_HUNTER, SKILL_HAVOC, 30 },     // Chaos Nova
         { 90105, CLASS_DEMON_HUNTER, SKILL_HAVOC, 34 },     // Eye Beam
-        { 90116, CLASS_DEMON_HUNTER, SKILL_HAVOC, 50 },     // Metamorphosis
+        { 90116, CLASS_DEMON_HUNTER, SKILL_HAVOC, 50 },     // Fel Metamorphosis
         { 90121, CLASS_DEMON_HUNTER, SKILL_HAVOC, 60 },     // Fel Barrage
         { 90119, CLASS_DEMON_HUNTER, SKILL_VENGEANCE, 1 },  // Immolation Aura
         { 90124, CLASS_DEMON_HUNTER, SKILL_VENGEANCE, 1 },  // Shear
@@ -1105,6 +1105,32 @@ namespace
     // ability of (a scripted talent of another kind): reports had the Demon Hunter's barely ever rolling, lost
     // among every class's.
     constexpr uint32 SPECIFIC_WEIGHT = 4;
+    // And a talent quickening an ability the Hero knows (its cast time cut, or spell haste), this many times as likely
+    // again: casting faster is what Heroes asked for most.
+    constexpr uint32 SPEED_WEIGHT = 3;
+
+    // A talent quickening casts: a cast time cut (a spell modifier) or spell haste.
+    bool SpeedTalent(SpellInfo const* spellInfo)
+    {
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if ((effect.ApplyAuraName == SPELL_AURA_ADD_FLAT_MODIFIER
+                || effect.ApplyAuraName == SPELL_AURA_ADD_PCT_MODIFIER) && effect.MiscValue == SPELLMOD_CASTING_TIME)
+                return true;
+            if (effect.ApplyAuraName == SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK
+                || effect.ApplyAuraName == SPELL_AURA_HASTE_SPELLS)
+                return true;
+        }
+        return false;
+    }
+
+    uint32 TalentWeight(TalentEntry const* talentInfo, int kind)
+    {
+        if (kind != 3)
+            return 1;
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(talentInfo->RankID[0]);
+        return SPECIFIC_WEIGHT * (spellInfo && SpeedTalent(spellInfo) ? SPEED_WEIGHT : 1);
+    }
 
     // Learns a random talent from any class tree at its top rank, the way Player::LearnTalent does once its checks
     // pass; with reveal the player's Classless window spins for it. A talent another builds on comes first.
@@ -1263,7 +1289,7 @@ namespace
             if (kind >= 2)
             {
                 candidates.emplace_back(talentInfo, top);
-                weights.push_back(kind == 3 ? SPECIFIC_WEIGHT : 1);
+                weights.push_back(TalentWeight(talentInfo, kind));
             }
             else if (kind == 1)
                 generic.emplace_back(talentInfo, top);
@@ -1294,14 +1320,31 @@ namespace
                 }
                 return false;
             };
+            // Each as likely, but one quickening a heal the Hero knows SPEED_WEIGHT times as likely.
             std::vector<std::pair<TalentEntry const*, uint8>> heals;
-            for (auto const* pool : { &candidates, &generic })
-                for (auto const& entry : *pool)
-                    if (healing(entry.first))
-                        heals.push_back(entry);
+            std::vector<uint32> healWeights;
+            uint32 healTotal = 0;
+            for (std::size_t i = 0; i < candidates.size(); ++i)
+                if (healing(candidates[i].first))
+                {
+                    heals.push_back(candidates[i]);
+                    healWeights.push_back(weights[i] == SPECIFIC_WEIGHT * SPEED_WEIGHT ? SPEED_WEIGHT : 1);
+                    healTotal += healWeights.back();
+                }
+            for (auto const& entry : generic)
+                if (healing(entry.first))
+                {
+                    heals.push_back(entry);
+                    healWeights.push_back(1);
+                    healTotal += 1;
+                }
             if (!heals.empty())
             {
-                auto [talentInfo, currentRank] = heals[urand(0, uint32(heals.size() - 1))];
+                uint32 roll = urand(1, healTotal);
+                std::size_t chosen = 0;
+                for (; chosen + 1 < heals.size() && roll > healWeights[chosen]; ++chosen)
+                    roll -= healWeights[chosen];
+                auto [talentInfo, currentRank] = heals[chosen];
                 LOG_DEBUG("module", "Wildcard: {} rolled talent {} (healer's healing, {} of them)", player->GetName(),
                     FirstRankName(talentInfo->RankID[0]), heals.size());
                 return LearnTalentRank(player, talentInfo, currentRank, reveal, rollLevel);

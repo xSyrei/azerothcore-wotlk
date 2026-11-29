@@ -8,6 +8,9 @@ namespace FireforgedEffects
 {
     constexpr uint32 EQUIP_SPELL_FIRST = 93500, BUFF_FIRST = 93560;
     constexpr uint32 STRIKE_SPELL = 93595, ENCHANT_FIRST = 40100;
+    constexpr uint32 MINOR_ENCHANT_FIRST = 43000;
+    constexpr float MINOR_SHARE = 0.35f;
+    constexpr uint32 ENCHANT_FIRST_LEVEL = 12, ENCHANT_LEVEL_STEP = 3, ENCHANT_TIERS = 37;
     enum Pool : uint8 { POOL_TANK = 1, POOL_HEALER = 2, POOL_MELEE = 4, POOL_RANGED = 8, POOL_HYBRID = 16 };
     enum Need : uint16
     {
@@ -135,6 +138,11 @@ namespace FireforgedEffects
         { 93555, 93580, 16, 2048, 10, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'P', 1.0f }, { 'P', 1.0f } } },   // Adaptive Surge
         { 93556, 93581, 16, 4096, 10, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'A', 1.0f }, { 'A', 1.0f } } },   // Adaptive Surge
         { 93557, 93582, 16, 1024, 9, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'R', 2.5f }, { 'C', 0.0f } } },   // Reinforced Recovery
+    };
+    // The effects with a minor version (MINOR_ENCHANT_FIRST).
+    constexpr uint32 MINOR_EFFECTS[] = {
+        1, 2, 3, 4, 5, 12, 13, 14, 15, 24, 25, 26, 27, 36, 37, 38,
+        39, 48, 49, 50, 51,
     };
 }
 

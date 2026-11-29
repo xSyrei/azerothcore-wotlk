@@ -135,7 +135,8 @@ namespace
         if (player->GetMap()->Instanceable() || player->InBattlegroundQueue())
             return "Leave your dungeon, battleground or queue first.";
         if (Specs::HasLocks(player))
-            return "Unlock your locked specializations and abilities first (Classless window: right-click them).";
+            return "Unlock this specialization and its locked abilities and talents first (Classless window: "
+                "right-click them).";
         return {};
     }
 

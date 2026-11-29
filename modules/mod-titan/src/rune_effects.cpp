@@ -499,7 +499,7 @@ class spell_titan_rune_tier_hit : public SpellScript
         Unit* target = GetHitUnit();
         if (!player || !target)
             return;
-        float damage = float(GetHitDamage()), heal = float(GetHitHeal());
+        float damage = float(GetHitDamage()), heal = _castHeal;
         bool crit = HitWasCrit(GetSpell(), target);
         auto has = [player](uint32 rune) { return RuneTiers::Has(player, rune); };
         _hit.insert(target->GetGUID());
@@ -831,6 +831,7 @@ class spell_titan_rune_tier_hit : public SpellScript
     void Register() override
     {
         BeforeHit += BeforeSpellHitFn(spell_titan_rune_tier_hit::SnapshotOnHit);
+        OnHit += SpellHitFn(spell_titan_rune_tier_hit::CastHeal);
         AfterHit += SpellHitFn(spell_titan_rune_tier_hit::AfterHitEffects);
         AfterCast += SpellCastFn(spell_titan_rune_tier_hit::AfterCastEffects);
     }
@@ -841,10 +842,16 @@ class spell_titan_rune_tier_hit : public SpellScript
             Snapshot();
     }
 
+    // The heal as cast (by AfterHit the core keeps only what it healed: nothing on a full ally).
+    void CastHeal()
+    {
+        _castHeal = float(std::max(0, GetHitHeal()));
+    }
+
 private:
     std::vector<std::pair<uint32, int32>> _kept;
     uint32 _cleaved = 0;
-    float _heal = 0.0f;
+    float _heal = 0.0f, _castHeal = 0.0f;
     std::unordered_set<ObjectGuid> _hit;
 };
 

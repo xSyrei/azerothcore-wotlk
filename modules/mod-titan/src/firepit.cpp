@@ -17,6 +17,7 @@
 
 #include "firepit.h"
 #include "firepit_gear.h"
+#include "fireforged.h"
 #include "fireforged_effects.h"
 #include "firepit_roster.h"
 #include "wildcard.h"
@@ -713,6 +714,7 @@ namespace
         bool boss;
         uint32 dueMs;
         uint8 role = 0;                             // an affix's chosen (SPAWN_*)
+        uint32 wave = 0;                            // the wave it belongs to (0: the current one)
     };
     enum : uint8 { SPAWN_BOLSTERED = 1, SPAWN_CINDER_SHIELD = 2, SPAWN_FLAMEBOUND = 4 };
 
@@ -927,7 +929,7 @@ namespace
                 return profile.primary == PRIMARY_INTELLECT ? std::vector<Mix>{ MIX_SORCERER }
                     : std::vector<Mix>{ MIX_HUNT };
             case Wildcard::ROLE_HEALER:
-                return { MIX_SORCERER, MIX_ELDER };
+                return { MIX_OWL, MIX_SORCERER, MIX_ELDER };     // Owl: Spirit
             default:
                 break;
         }
@@ -1076,47 +1078,11 @@ namespace
 
     // An Epic piece's one bonus effect (The Firepit Ignites): from the Hero's loot pool (their role's) and the
     // Hybrid pool, only those their build can use; its enchantment for the piece's tier (its words its numbers).
-    uint32 RollEffect(Player* player, Profile const& profile, uint32 tier)
+    // A bonus effect's enchantment for the Hero's piece (minor: a minor effect's; except: an effect it may not be).
+    uint32 RollEffect(Player* player, Profile const& profile, uint32 tier, bool minor, int32 except = -1)
     {
-        using namespace FireforgedEffects;
-        uint8 pool = POOL_HYBRID;
-        switch (profile.role)
-        {
-            case Wildcard::ROLE_TANK: pool |= POOL_TANK; break;
-            case Wildcard::ROLE_HEALER: pool |= POOL_HEALER; break;
-            case Wildcard::ROLE_RANGED: pool |= POOL_RANGED; break;
-            default: pool |= profile.primary == PRIMARY_INTELLECT ? POOL_RANGED : POOL_MELEE; break;
-        }
         bool caster = profile.primary == PRIMARY_INTELLECT || profile.role == Wildcard::ROLE_HEALER;
-        Item* ranged = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED);
-        uint16 has = 0;
-        if (player->CanBlock())
-            has |= NEED_BLOCK;
-        if (player->CanParry())
-            has |= NEED_PARRY;
-        if (player->GetShield())
-            has |= NEED_SHIELD;
-        if (player->GetMaxPower(POWER_MANA) > 0)
-            has |= NEED_MANA;
-        if (player->GetMaxPower(POWER_ENERGY) > 0)
-            has |= NEED_ENERGY;
-        if (profile.role == Wildcard::ROLE_HEALER)
-            has |= NEED_HEAL;
-        if (caster)
-            has |= NEED_SPELL | NEED_CASTER_PICK;
-        else
-            has |= NEED_PHYSICAL | NEED_PHYSICAL_PICK;
-        if (ranged && ranged->GetTemplate()->SubClass != ITEM_SUBCLASS_WEAPON_WAND)
-            has |= NEED_RANGED;
-        if (profile.role == Wildcard::ROLE_TANK)
-            has |= NEED_TANK;
-        std::vector<uint32> eligible;
-        for (uint32 i = 0; i < std::size(EFFECTS); ++i)
-            if ((EFFECTS[i].Pool & pool) && (EFFECTS[i].Needs & has) == EFFECTS[i].Needs)
-                eligible.push_back(i);
-        if (eligible.empty())
-            return 0;
-        return ENCHANT_FIRST + eligible[urand(0, uint32(eligible.size()) - 1)] * TIERS + tier;
+        return Fireforged::RollEffect(player, uint8(profile.role), caster, tier, minor, except);
     }
 
     // A Hero's spoils: a piece for each wave earned at, each in another of their weakest slots.
@@ -1147,8 +1113,13 @@ namespace
         }
         std::vector<Spoil> spoils;
         uint32 const baseline = player->GetLevel() + DUNGEON_OVER_LEVEL;
-        while (spoils.size() < count && !candidates.empty())
+        // More spoils than slots: the slots again (a second piece for one). Bounded, should no piece be found at all.
+        std::vector<Candidate> const all = candidates;
+        std::size_t tries = count * 4 + all.size();
+        while (spoils.size() < count && !all.empty() && tries--)
         {
+            if (candidates.empty())
+                candidates = all;
             uint32 const wave = waves[spoils.size()];
             uint32 const cap = player->GetLevel() + FIREFORGED_CAP_OVER_LEVEL
                 + FIREFORGED_CAP_A_LOOT_WAVE * (wave / LOOT_EVERY > 1 ? wave / LOOT_EVERY - 1 : 0);
@@ -1177,12 +1148,24 @@ namespace
             bool epic = wave >= EPIC_FROM;
             titan = titan && epic;
             uint32 entry = PIECES[chosen.piece].First + tier + (titan ? TITAN_OFFSET : epic ? 0 : RARE_OFFSET);
+            if (titan && !sObjectMgr->GetItemTemplate(entry))
+            {
+                titan = false;                          // no Titanforged one there: the Epic
+                entry = PIECES[chosen.piece].First + tier;
+            }
             if (!sObjectMgr->GetItemTemplate(entry))
                 continue;
+            // Every piece a minor effect (a small steady stat); an Epic one its bonus effect too.
             std::vector<uint32> effect;
+            int32 major = -1;
             if (epic)
-                if (uint32 enchant = RollEffect(player, profile, tier))
+                if (uint32 enchant = RollEffect(player, profile, tier, false))
+                {
                     effect.push_back(enchant);
+                    major = Fireforged::EffectOfEnchant(enchant);
+                }
+            if (uint32 enchant = RollEffect(player, profile, tier, true, major))
+                effect.push_back(enchant);
             spoils.push_back({ entry, -int32(SUFFIX[mix]), titan, effect });
         }
         return spoils;
@@ -1245,9 +1228,8 @@ public:
             record->second.left = true;
             if (_phase == Phase::RUNNING && !record->second.down)
                 FellNow(record->second, "left the Firepit");
-            // Logging out (a disconnect, a restart) before the run's chest reaches them, or before they take from
-            // it: what they earned mailed to them instead.
-            if (player->GetSession() && player->GetSession()->PlayerLogout())
+            // Leaving (by the eye, on foot, a disconnect, a restart) before the run's chest reaches them, or before
+            // they take from it: what they earned mailed to them instead.
             {
                 if (_phase != Phase::DONE && !record->second.lootWaves.empty())
                 {
@@ -1710,9 +1692,14 @@ private:
     void SpawnOne(Spawn const& spawn, Position const* place = nullptr)
     {
         // Too many alive: this one waits with the reinforcements, coming 3 sec after room opens.
+        // Its own wave: one waiting with the reinforcements keeps it (a loot wave's boss earns its spoils, a major
+        // starts its fight, as they would have).
+        uint32 const wave = spawn.wave ? spawn.wave : _wave;
         if (_enemies.size() >= MostAlive())
         {
-            _reinforcements.push_back(spawn);
+            Spawn later = spawn;
+            later.wave = wave;
+            _reinforcements.push_back(later);
             return;
         }
         float angle = frand(0.0f, 2.0f * float(M_PI));
@@ -1724,30 +1711,30 @@ private:
         if (!enemy)
             return;
         Enemy* own = enemy->CustomData.GetDefault<Enemy>("titan_firepit");
-        float factor = WaveFactor(_wave);
+        float factor = WaveFactor(wave);
         own->health = factor * (1.0f + GROUP_HEALTH * float(_groupSize - 1));
         own->damage = 1.0f;
         own->pressure = 1.0f + PRESSURE_DAMAGE * float(_pressure);
-        own->wave = _wave;
+        own->wave = wave;
         own->boss = spawn.boss;
         own->role = RoleOf(spawn.entry, spawn.boss);
         own->look = LookOf(spawn.entry, spawn.boss);
         if (spawn.boss && enemy->GetScriptName().rfind("boss_", 0) != 0
             && enemy->GetCreatureTemplate()->rank != CREATURE_ELITE_WORLDBOSS)
         {
-            own->health *= BossHealth(_wave);
-            own->damage *= BossDamage(_wave);
+            own->health *= BossHealth(wave);
+            own->damage *= BossDamage(wave);
         }
-        if (spawn.boss && MajorAt(_wave))
+        if (spawn.boss && MajorAt(wave))
         {
-            StartMajor(enemy, MajorAt(_wave));
-            enemy->Yell(MAJOR_LINES[MajorAt(_wave)].Enter[urand(0, 1)], LANG_UNIVERSAL);
+            StartMajor(enemy, MajorAt(wave));
+            enemy->Yell(MAJOR_LINES[MajorAt(wave)].Enter[urand(0, 1)], LANG_UNIVERSAL);
         }
         else if (spawn.boss)
         {
             if (LadderLines const* lines = LadderLinesOf(spawn.entry))
                 enemy->Yell(lines->Enter, LANG_UNIVERSAL);
-            if (_wave >= MECHANICS_FROM)
+            if (wave >= MECHANICS_FROM)
                 _bosses[enemy->GetGUID()] = { urand(5000, ERUPTION_EVERY_MS),
                     urand(NOVA_EVERY_MS / 2, NOVA_EVERY_MS), false };
         }
@@ -1760,10 +1747,10 @@ private:
             enemy->ForceValuesUpdateAtIndex(index);
         _enemies.push_back(enemy->GetGUID());
         // A 15th wave's boss: its fall earns the run a piece of spoils (not the wave the run started at).
-        if (spawn.boss && _wave % LOOT_EVERY == 0 && _wave > _setup.startWave)
+        if (spawn.boss && wave % LOOT_EVERY == 0 && wave > _setup.startWave)
         {
             _lootBosses.push_back(enemy->GetGUID());
-            _lootWave = _wave;
+            _lootWave = wave;
         }
         ApplyRole(enemy, spawn.role);
         Engage(enemy);
@@ -4167,6 +4154,8 @@ private:
             if (Creature* enemy = instance->GetCreature(guid))
                 if (Enemy const* own = enemy->CustomData.Get<Enemy>("titan_firepit"); own && own->boss)
                     bossAlive = true;
+        for (Spawn const& waiting : _reinforcements)
+            bossAlive |= waiting.boss;              // a boss still to come (past the cap): the waves wait for it too
         if (bossAlive || (_wave % BOSS_EVERY == 0 && !_queue.empty()))
             _waveMs = std::max<uint32>(_waveMs, BOSS_BREATHER_MS);
         bool clear = _enemies.empty() && _queue.empty() && _reinforcements.empty();

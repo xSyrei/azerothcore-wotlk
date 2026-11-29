@@ -664,7 +664,7 @@ SPELLS = [
         # The warlock's Metamorphosis, without the shapeshift: the demon shape (effect 1, a dummy aura the
         # server's spell_titan_dh_demon_form turns into the model), 25% haste (effect 2, instead of its
         # armor) and its 20% damage (effect 3).
-        'id': 90116, 'copy': 47241, 'name': 'Metamorphosis', 'icon': 'Ability_DemonHunter_Metamorphosis',
+        'id': 90116, 'copy': 47241, 'name': 'Fel Metamorphosis', 'icon': 'Ability_DemonHunter_Metamorphosis',
         'visual': 'Metamorphosis',
         'description': 'Transform into a demon for $d, increasing your attack speed by $s2% and all damage '
                        'you deal by $s3%.',

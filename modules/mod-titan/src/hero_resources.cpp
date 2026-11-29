@@ -19,6 +19,8 @@
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
+#include "SpellAuraEffects.h"
+#include "SpellScript.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "Unit.h"
@@ -353,6 +355,8 @@ public:
     static constexpr uint32 SINISTER_STRIKE_ENERGY = 30;
     static constexpr uint32 HEARTHSTONE = 8690;
     static constexpr uint32 HEARTHSTONE_COOLDOWN_MS = 5 * MINUTE * IN_MILLISECONDS;
+    // Maelstrom Weapon's talent ranks (51528-51532).
+    static constexpr uint32 MAELSTROM_WEAPON_FIRST = 51528, MAELSTROM_WEAPON_LAST = 51532;
 
     // A Hero in Cat Form uses any class's Energy abilities (a Rogue's, a Monk's), in Bear or Dire Bear Form any class's
     // Rage abilities (a Warrior's, a Death Knight's, Runic Power being Rage): those the game keeps out of every form
@@ -401,6 +405,17 @@ public:
 
         if (spellInfo->PowerType == POWER_RUNIC_POWER)
             spellInfo->PowerType = POWER_RAGE;
+
+        // Maelstrom Weapon (every rank) with any weapon: the talent asks for the Shaman's own (no two-handed sword,
+        // polearm...), and a Hero wields what they like. Passive, so the core would neither apply nor proc it
+        // otherwise.
+        if (spellInfo->Id >= MAELSTROM_WEAPON_FIRST && spellInfo->Id <= MAELSTROM_WEAPON_LAST)
+        {
+            spellInfo->EquippedItemClass = -1;
+            spellInfo->EquippedItemSubClassMask = 0;
+            spellInfo->EquippedItemInventoryTypeMask = 0;
+            spellInfo->AttributesEx3 |= SPELL_ATTR3_NO_PROC_EQUIP_REQUIREMENT;
+        }
 
         PhysicalForms(spellInfo);
 
@@ -729,8 +744,46 @@ public:
     }
 };
 
+// Fel Armor (every rank) adds spell damage only (its share of Spirit and its flat bonus), though its tooltip says
+// spell power: a hidden aura (90609, client-patch/patch_player.py) adds as much healing while it lasts.
+class spell_titan_fel_armor_healing : public AuraScript
+{
+    PrepareAuraScript(spell_titan_fel_armor_healing);
+
+    static constexpr uint32 SPELL_FEL_ARMOR_HEALING = 90609;
+
+    void Apply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        target->RemoveAurasDueToSpell(SPELL_FEL_ARMOR_HEALING);
+        Aura* healing = target->AddAura(SPELL_FEL_ARMOR_HEALING, target);
+        if (!healing)
+            return;
+        AuraEffect const* spirit = GetAura()->GetEffect(EFFECT_0);
+        AuraEffect const* flat = GetAura()->GetEffect(EFFECT_2);
+        if (AuraEffect* share = healing->GetEffect(EFFECT_0); share && spirit)
+            share->ChangeAmount(spirit->GetAmount());
+        if (AuraEffect* bonus = healing->GetEffect(EFFECT_1); bonus && flat)
+            bonus->ChangeAmount(flat->GetAmount());
+    }
+
+    void Remove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_FEL_ARMOR_HEALING);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_fel_armor_healing::Apply, EFFECT_0,
+            SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_fel_armor_healing::Remove, EFFECT_0,
+            SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 void AddSC_hero_resources()
 {
+    RegisterSpellScript(spell_titan_fel_armor_healing);
     new hero_resources();
     new hero_emberforged();
     new titan_runic_power_to_rage();

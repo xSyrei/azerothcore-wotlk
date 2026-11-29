@@ -21,13 +21,18 @@
 //   A = 335 L attack power, R = 160 L rating (the equip aura's amounts set here, from the aura's item).
 // - Percentage effects (direct heals, heals over time, melee abilities, auto-attacks, direct spells, ranged
 //   abilities, spells over time) raise those hits here.
+// - The minor effects (every Firepit and Emberforge Cache piece's, a steady stat): the same equip spell at
+//   MINOR_SHARE of its numbers, known by its enchantment (MINOR_ENCHANT_FIRST on) on the aura's piece.
 // - Procs: 15% on their event, 30 sec apart for each Hero and effect, at most one roll a cast (a roll per effect
 //   every 0.25 sec); their buff at the same scale. Item effects never set each other off (their own spells are left
 //   out).
 
+#include "fireforged.h"
 #include "fireforged_effects.h"
+#include "wildcard.h"
 #include "Item.h"
 #include "Player.h"
+#include "Random.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -35,7 +40,9 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "GameTime.h"
+#include <algorithm>
 #include <map>
+#include <vector>
 
 using namespace FireforgedEffects;
 
@@ -69,6 +76,21 @@ namespace
             case 'L': return int32(std::lround(L * value.Multiplier));
             default: return int32(std::lround(value.Multiplier));
         }
+    }
+
+    // The aura's piece carries the effect as a minor one (its enchantment in the minor block).
+    bool MinorOn(Player* player, Aura const* aura, int32 effect)
+    {
+        Item* item = player->GetItemByGuid(aura->GetCastItemGUID());
+        if (!item)
+            return false;
+        for (uint8 slot = PROP_ENCHANTMENT_SLOT_0; slot < MAX_ENCHANTMENT_SLOT; ++slot)
+        {
+            uint32 enchant = item->GetEnchantmentId(EnchantmentSlot(slot));
+            if (enchant >= MINOR_ENCHANT_FIRST && Fireforged::EffectOfEnchant(enchant) == effect)
+                return true;
+        }
+        return false;
     }
 
     // The item level of the piece an equip aura comes from (90 if it cannot be told).
@@ -197,9 +219,12 @@ class spell_titan_fireforged_equip : public AuraScript
         Player* player = GetUnitOwner() ? GetUnitOwner()->ToPlayer() : nullptr;
         if (effect < 0 || !player || aurEff->GetEffIndex() > EFFECT_1)
             return;
-        Value const& value = EFFECTS[effect].Equip[aurEff->GetEffIndex()];
-        if (value.Multiplier > 0.0f)
-            amount = Amount(value, ItemLevelOf(player, GetAura()));
+        Value value = EFFECTS[effect].Equip[aurEff->GetEffIndex()];
+        if (value.Multiplier <= 0.0f)
+            return;
+        if (MinorOn(player, GetAura(), effect))
+            value.Multiplier *= MINOR_SHARE;
+        amount = Amount(value, ItemLevelOf(player, GetAura()));
     }
 
     void Register() override
@@ -293,6 +318,77 @@ public:
         damage = uint32(float(damage) * Percent(player, heal ? SPECIAL_PERIODIC_HEAL : SPECIAL_PERIODIC_SPELL));
     }
 };
+
+namespace Fireforged
+{
+    uint32 TierOf(uint32 itemLevel)
+    {
+        uint32 above = itemLevel > ENCHANT_FIRST_LEVEL ? itemLevel - ENCHANT_FIRST_LEVEL : 0;
+        return std::min<uint32>(ENCHANT_TIERS - 1, (above + ENCHANT_LEVEL_STEP / 2) / ENCHANT_LEVEL_STEP);
+    }
+
+    int32 EffectOfEnchant(uint32 enchant)
+    {
+        uint32 first = enchant >= MINOR_ENCHANT_FIRST ? MINOR_ENCHANT_FIRST : ENCHANT_FIRST;
+        if (enchant < first || enchant >= first + EFFECT_COUNT * ENCHANT_TIERS)
+            return -1;
+        return int32((enchant - first) / ENCHANT_TIERS);
+    }
+
+    uint32 RollEffect(Player* player, uint8 role, bool caster, uint32 tier, bool minor, int32 except)
+    {
+        uint8 pool = POOL_HYBRID;
+        switch (role)
+        {
+            case Wildcard::ROLE_TANK: pool |= POOL_TANK; break;
+            case Wildcard::ROLE_HEALER: pool |= POOL_HEALER; break;
+            case Wildcard::ROLE_RANGED: pool |= POOL_RANGED; break;
+            default: pool |= caster ? POOL_RANGED : POOL_MELEE; break;
+        }
+        Item* ranged = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED);
+        uint16 has = 0;
+        if (player->CanBlock())
+            has |= NEED_BLOCK;
+        if (player->CanParry())
+            has |= NEED_PARRY;
+        if (player->GetShield())
+            has |= NEED_SHIELD;
+        if (player->GetMaxPower(POWER_MANA) > 0)
+            has |= NEED_MANA;
+        if (player->GetMaxPower(POWER_ENERGY) > 0)
+            has |= NEED_ENERGY;
+        if (role == Wildcard::ROLE_HEALER)
+            has |= NEED_HEAL;
+        if (caster)
+            has |= NEED_SPELL | NEED_CASTER_PICK;
+        else
+            has |= NEED_PHYSICAL | NEED_PHYSICAL_PICK;
+        if (ranged && ranged->GetTemplate()->SubClass != ITEM_SUBCLASS_WEAPON_WAND)
+            has |= NEED_RANGED;
+        if (role == Wildcard::ROLE_TANK)
+            has |= NEED_TANK;
+        auto fits = [&](uint32 i)
+        {
+            return int32(i) != except && (EFFECTS[i].Pool & pool) && (EFFECTS[i].Needs & has) == EFFECTS[i].Needs;
+        };
+        std::vector<uint32> eligible;
+        if (minor)
+        {
+            for (uint32 i : MINOR_EFFECTS)
+                if (fits(i))
+                    eligible.push_back(i);
+        }
+        else
+            for (uint32 i = 0; i < EFFECT_COUNT; ++i)
+                if (fits(i))
+                    eligible.push_back(i);
+        if (eligible.empty())
+            return 0;
+        tier = std::min<uint32>(tier, ENCHANT_TIERS - 1);
+        return (minor ? MINOR_ENCHANT_FIRST : ENCHANT_FIRST)
+            + eligible[urand(0, uint32(eligible.size()) - 1)] * ENCHANT_TIERS + tier;
+    }
+}
 
 void AddSC_fireforged()
 {

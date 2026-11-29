@@ -195,7 +195,7 @@ namespace
         "Unbreakable Armor",
         // Emberforge's own: the Demon Hunter's Metamorphosis, Eye Beam and Fiery Brand, the Monk's Revival, Rising Sun
         // Kick, Fists of Fury and Essence Font.
-        "Metamorphosis", "Eye Beam", "Fiery Brand", "Revival", "Rising Sun Kick", "Fists of Fury", "Essence Font",
+        "Fel Metamorphosis", "Eye Beam", "Fiery Brand", "Revival", "Rising Sun Kick", "Fists of Fury", "Essence Font",
     };
     constexpr char const* EPIC_SKILLS[] = {
         // Cooldowns and defensives no talent teaches.

@@ -165,8 +165,10 @@ namespace
                     }
             }
 
+        // R0, the batches, RE: the addon shows the ranks once they are all in (Emberforge_Classless).
         SendAddon(player, "R0");
         SendBatched(player, "R,", owned, ',');
+        SendAddon(player, "RE");
     }
 
     void SendList(Player* player)
@@ -336,8 +338,10 @@ namespace Classless
             if (ability.Offered && Wildcard::KnownRank(player, ability) >= 0)
                 known.push_back(std::to_string(ability.Ranks.front().SpellId));
 
+        // K0, the batches, KE: the addon shows them once they are all in.
         SendAddon(player, "K0");
         SendBatched(player, "K,", known, ',');
+        SendAddon(player, "KE");
         SendTalentRanks(player);
     }
 

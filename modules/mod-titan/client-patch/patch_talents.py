@@ -57,7 +57,7 @@ FAMILY_FLAGS = {
     90112: 0x200,       # Chaos Nova
     90113: 0x400,       # Blur
     90114: 0x800,       # Consume Magic
-    90116: 0x1000,      # Metamorphosis
+    90116: 0x1000,      # Fel Metamorphosis
     90117: 0x2000,      # Felblade
     90118: 0x4000,      # Darkness
     90119: 0x8000,      # Immolation Aura
@@ -196,7 +196,7 @@ HAVOC = [
                '4 sec.',
      lambda r: {1: dummy(20 * r)}, {}),
     ('Soul Rending', 8, 0, 'Spell_Shadow_LifeDrain', None, 3,
-     lambda r: f'You heal for {4 * r}% of the damage you deal, twice as much in Metamorphosis.',
+     lambda r: f'You heal for {4 * r}% of the damage you deal, twice as much in Fel Metamorphosis.',
      lambda r: {1: dummy(4 * r)}, {'ProcFlags': PROC_FLAGS_DONE_DAMAGE, 'ProcChance': 100}),
     ('Know Your Enemy', 8, 2, 'Ability_Hunter_MasterMarksman', None, 2,
      lambda r: f'Your Demon Hunter abilities deal {10 * r}% more damage with critical strikes.',
@@ -205,7 +205,7 @@ HAVOC = [
      lambda r: f'Immolation Aura makes your next Fel Rush within 20 sec deal {25 * r}% more damage.',
      lambda r: {1: dummy(25 * r)}, {}),
     ('Demonic', 9, 1, 'Spell_Shadow_DemonForm', 'Cycle of Hatred', 1,
-     lambda r: 'Eye Beam transforms you into Metamorphosis for 8 sec after it ends, if you are not in it.',
+     lambda r: 'Eye Beam transforms you into Fel Metamorphosis for 8 sec after it ends, if you are not in it.',
      lambda r: {1: dummy(8)}, {}),
     # Follow-ups: a talent's power split with the one it leads to.
     ('Looks Can Kill', 1, 1, 'Spell_Shadow_Charm', 'Blind Fury', 2,

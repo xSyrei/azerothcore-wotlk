@@ -127,6 +127,7 @@ CHAOS_BOLT = 50796
 NPC_WHIRLWIND = 15578                               # weapon damage to enemies around the caster
 FIREBOLT = 3110
 SPELL_ATTR3_ALWAYS_HIT, SPELL_ATTR3_IGNORE_CASTER_MODIFIERS = 0x40000, 0x20000000
+SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON = 0x01000000
 SPELL_ATTR4_CANNOT_BE_RESISTED, SPELL_ATTR4_NO_PARTIAL_IMMUNITY = 0x1, 0x800
 
 RUNE_ICON = 'Ability_Rune_FelCommandment'          # icons/spells/: the rune's own
@@ -2370,7 +2371,8 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
         (93093, LAVA_LASH_SPELL, 'Magma Breaker', 'Spell_Shaman_LavaFlow',
          'Break the ground before you: 120% of your weapon damage as Fire damage to up to 8 enemies in a 10 yard '
          'cone, spreading your Flame Shock to every one of them.', (0, 0, 0x4),
-         {'RangeIndex': 1, 'FacingCasterFlags': 0}, TARGET_UNIT_CASTER),
+         {'RangeIndex': 1, 'FacingCasterFlags': 0, 'EquippedItemClass': -1, 'EquippedItemSubClassMask': 0,
+          'EquippedItemInventoryTypeMask': 0}, TARGET_UNIT_CASTER),
         (93241, LIGHTNING_BOLT, 'Ball Lightning', 'Spell_Nature_StormReach',
          'Loose a slow orb of lightning at an enemy. On its way it zaps the nearest enemy every 0.5 sec; reaching '
          'its target, it bursts on every enemy within 8 yards. Adds 2 charges to your Lightning Shield.', (0x1, 0, 0),
@@ -2386,6 +2388,9 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
                    'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1,
                                    'RealPointsPerLevel': 0.0, 'TargetA': _target, 'TargetB': 0}},
                    'clear': [2, 3]})
+    # Magma Breaker with any weapon (Lava Lash's copy asks for one in the off hand: never with a two-hander).
+    if _id == 93093:
+        SPELLS[-1]['unset'] = {'AttributesEx3': SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON}
     SPELL_CLASSES[_id] = 'SHAMAN'
 ICONS += [THUNDERBOMB_ICON, 'Spell_Shaman_LavaFlow', 'Spell_Nature_StormReach', 'Ability_ThunderBolt',
           'Ability_Warlock_MoltenCore', 'Ability_Shaman_Stormstrike', 'Spell_Nature_UnleashedRage',

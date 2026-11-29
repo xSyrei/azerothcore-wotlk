@@ -19,6 +19,12 @@ HEADER = HERE.parents[1] / 'src' / 'fireforged_effects.h'
 
 EQUIP_SPELL_FIRST, BUFF_FIRST, STRIKE_SPELL = 93500, 93560, 93595
 ENCHANT_FIRST = 40100
+# The minor effects: a small steady stat (spell or attack power, a rating, mana) on every Firepit and Emberforge Cache
+# piece, as a green Equip: line; the effect's own equip spell at MINOR_SHARE of its numbers, through enchantments of
+# their own (MINOR_ENCHANT_FIRST + index * ENCHANT_TIERS + tier) the server knows the share by (src/fireforged.cpp).
+MINOR_ENCHANT_FIRST, MINOR_SHARE = 43000, 0.35
+# The enchantments' item level tiers (tools/scaling/firepit_gear.py: FIRST_ITEM_LEVEL, ITEM_LEVEL_STEP, TIERS).
+ENCHANT_FIRST_LEVEL, ENCHANT_LEVEL_STEP, ENCHANT_TIERS = 12, 3, 37
 
 # Aura types and their misc values.
 MOD_RESISTANCE, MOD_DAMAGE_DONE, SCHOOL_ABSORB, MOD_POWER_REGEN, MOD_ATTACK_POWER = 22, 13, 69, 85, 99
@@ -181,13 +187,19 @@ def value(kind, multiplier, item_level):
     return round(round(base) * multiplier) if kind in 'PAR' else round(base * multiplier)
 
 
-def text(effect, item_level):
-    """The effect's words for a piece of the item level: its numbers its own."""
+def minor(effect):
+    """An effect that has a minor version: a steady stat (no proc, nothing special), its numbers by item level."""
+    _, _, _, _, equip, trigger, _, _, special, _ = effect
+    return bool(equip) and not trigger and not special and all(v[0] in 'PAR' for _, _, v in equip)
+
+
+def text(effect, item_level, share=1.0):
+    """The effect's words for a piece of the item level (at share of its numbers: a minor's): its numbers its own."""
     words = effect[3]
     for key, kind, mult in (('{P}', 'P', 1), ('{P250}', 'P', 2.5), ('{P75}', 'P', 0.75), ('{A}', 'A', 1),
                             ('{A250}', 'A', 2.5), ('{A150}', 'A', 1.5), ('{R}', 'R', 1), ('{R250}', 'R', 2.5),
                             ('{R75}', 'R', 0.75), ('{R50}', 'R', 0.5), ('{R20}', 'R', 0.2), ('{L200}', 'L', 200)):
-        words = words.replace(key, str(value(kind, mult, item_level)))
+        words = words.replace(key, str(value(kind, mult * share, item_level)))
     return words
 
 
@@ -214,6 +226,10 @@ def write_header():
         '{',
         f'    constexpr uint32 EQUIP_SPELL_FIRST = {EQUIP_SPELL_FIRST}, BUFF_FIRST = {BUFF_FIRST};',
         f'    constexpr uint32 STRIKE_SPELL = {STRIKE_SPELL}, ENCHANT_FIRST = {ENCHANT_FIRST};',
+        f'    constexpr uint32 MINOR_ENCHANT_FIRST = {MINOR_ENCHANT_FIRST};',
+        f'    constexpr float MINOR_SHARE = {MINOR_SHARE}f;',
+        f'    constexpr uint32 ENCHANT_FIRST_LEVEL = {ENCHANT_FIRST_LEVEL}, ENCHANT_LEVEL_STEP = {ENCHANT_LEVEL_STEP}, '
+        f'ENCHANT_TIERS = {ENCHANT_TIERS};',
         '    enum Pool : uint8 { ' + ', '.join(f'POOL_{k} = {v}' for k, v in
                                          (('TANK', 1), ('HEALER', 2), ('MELEE', 4), ('RANGED', 8), ('HYBRID', 16)))
         + ' };',
@@ -259,6 +275,10 @@ def write_header():
         lines.append(f"        {{ {EQUIP_SPELL_FIRST + i}, {buffs.get(i, 0)}, {POOLS[pool]}, "
                      f"{sum(NEEDS[n] for n in needs)}, {TRIGGERS[trigger]}, {SPECIALS[special]}, "
                      f"{float(special_value)}f, {{ {eq[0]}, {eq[1]} }}, {{ {pr[0]}, {pr[1]} }} }},   // {name}")
+    minors = [str(i) for i, e in enumerate(EFFECTS) if minor(e)]
+    lines += ['    };', '    // The effects with a minor version (MINOR_ENCHANT_FIRST).',
+              '    constexpr uint32 MINOR_EFFECTS[] = {']
+    lines += ['        ' + ', '.join(minors[k:k + 16]) + ',' for k in range(0, len(minors), 16)]
     lines += ['    };', '}', '', '#endif', '']
     HEADER.write_text('\n'.join(lines))
     print(f'{len(EFFECTS)} effects, {len(buffs)} buffs: {HEADER.name}')

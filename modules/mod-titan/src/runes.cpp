@@ -11762,13 +11762,15 @@ namespace LegendaryRunes
         return true;
     }
 
+    // A prestige is the active specialization's: its runes go, the other specializations keep theirs.
     void OnPrestige(Player* player)
     {
+        uint8 spec = Specs::ActiveSpec(player);
         for (uint8 runeSlot = 0; runeSlot < RUNE_SLOTS; ++runeSlot)
-            CharacterDatabase.Execute(Acore::StringFormat("DELETE FROM `{}` WHERE `guid` = {}", RuneTable(runeSlot),
-                player->GetGUID().GetCounter()));
+            CharacterDatabase.Execute(Acore::StringFormat("DELETE FROM `{}` WHERE `guid` = {} AND `spec` = {}",
+                RuneTable(runeSlot), player->GetGUID().GetCounter(), spec));
         State& state = StateOf(player);
-        state.Choices = {};
+        state.Choices[spec] = {};
         ClearCombat(player);
         Apply(player);
     }
@@ -12204,7 +12206,7 @@ class spell_titan_rune_mist_technique : public SpellScript
         }
         else if (first == SPELL_VIVIFY && HasMistMarker(player, MOD_VIVACIOUS_FLOW))
         {
-            int32 heal = std::max<int32>(1, int32(GetHitHeal() * VIVACIOUS_SHARE));
+            int32 heal = std::max<int32>(1, int32(_castHeal * VIVACIOUS_SHARE));
             player->CastCustomSpell(ally, SPELL_WANDERING_MIST, &heal, nullptr, nullptr, true);
         }
     }
@@ -12212,8 +12214,17 @@ class spell_titan_rune_mist_technique : public SpellScript
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_mist_technique::Weave);
+        OnHit += SpellHitFn(spell_titan_rune_mist_technique::Cast);
         AfterHit += SpellHitFn(spell_titan_rune_mist_technique::Share);
     }
+
+    // The heal as cast (by AfterHit the core keeps only what it healed: nothing on a full ally).
+    void Cast()
+    {
+        _castHeal = float(std::max(0, GetHitHeal()));
+    }
+
+    float _castHeal = 0.0f;
 };
 
 // Icy Touch, Plague Strike and Blood Strike (every rank) with the Threefold Grave: their Grave.
@@ -13407,9 +13418,9 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON))
         {
             if (first == SPELL_CHARGE || first == SPELL_DIVINE_SHIELD || first == SPELL_FLASH_HEAL)
-                ParagonAbility(player, target, first, float(GetHitHeal()));
+                ParagonAbility(player, target, first, _castHeal);
             if (first == SPELL_HOLY_SHOCK_HEAL)
-                ParagonHolyShock(player, target, float(GetHitHeal()));
+                ParagonHolyShock(player, target, _castHeal);
             if (GetHitDamage() > 0 && (first == SPELL_JUDGEMENT_OF_LIGHT || first == SPELL_JUDGEMENT_OF_WISDOM
                 || first == SPELL_JUDGEMENT_OF_JUSTICE))
                 ParagonJudgment(player, target);
@@ -13419,13 +13430,13 @@ class spell_titan_rune_extended_hit : public SpellScript
         if ((first == SPELL_REVENGE || first == TankRunes::SPELL_EARTH_SHOCK || first == SPELL_EARTH_SHIELD_HEAL)
             && (first == SPELL_EARTH_SHIELD_HEAL || LegendaryRunes::IsOriginal(GetSpell()))
             && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
-            ThunderAbility(player, target, first, GetHitHeal());
+            ThunderAbility(player, target, first, int32(_castHeal));
         if ((first == SPELL_RIPTIDE || first == SPELL_RENEW || first == SPELL_HOLY_SHOCK_HEAL)
             && (first == SPELL_HOLY_SHOCK_HEAL || !GetSpell()->IsTriggered()) && player->HasAura(SPELL_RUNE_WELLSPRING))
             WellTouch(player, target, first);
         if ((first == SPELL_HOLY_SHOCK_HEAL || (first == SPELL_CHAIN_HEAL && target == GetExplTargetUnit()))
             && player->HasAura(SPELL_RUNE_WANDERING_MIST))
-            MistTechnique(player, target, first, float(GetHitHeal()));
+            MistTechnique(player, target, first, _castHeal);
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && !GetSpell()->IsTriggered())
             ConduitHit(player, target, first, float(GetHitDamage()));
         if ((first == SPELL_FROSTBOLT || first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
@@ -13455,7 +13466,7 @@ class spell_titan_rune_extended_hit : public SpellScript
                     GroveRejuvenation(player, target, _groveBefore, _groveFull);
             }
             else if (first == SPELL_SWIFTMEND)
-                GroveOvergrowth(player, target, float(GetHitHeal()));
+                GroveOvergrowth(player, target, _castHeal);
             else
                 GroveHeal(player, target, first, _opened);
         }

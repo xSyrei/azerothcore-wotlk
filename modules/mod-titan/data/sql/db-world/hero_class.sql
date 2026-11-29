@@ -47,3 +47,9 @@ INSERT INTO `playercreateinfo_item` (`race`, `class`, `itemid`, `amount`, `Note`
 (8, @HERO, 40, 1, 'Hero starter kit: Recruit''s Boots'),
 (8, @HERO, 36, 1, 'Hero starter kit: Worn Mace'),
 (8, @HERO, 6948, 1, 'Hero starter kit: Hearthstone');
+
+-- Fel Armor (every rank) adds spell damage only, though its tooltip says spell power: its script keeps a hidden aura
+-- (90609) on with it that adds as much healing (src/hero_resources.cpp, spell_titan_fel_armor_healing).
+DELETE FROM `spell_script_names` WHERE `spell_id` = -28176 AND `ScriptName` = 'spell_titan_fel_armor_healing';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-28176, 'spell_titan_fel_armor_healing');

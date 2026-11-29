@@ -997,8 +997,8 @@ delayed by 0.05 sec a hit instead of 0.5, a channel loses 2.5% of its time inste
 off and hit often; the full pushback left casters unable to finish a spell.
 
 The role chosen in the Classless window puts on its own buff (90603-90606, `client-patch/patch_player.py`): threat
--50% (Melee, Ranged), unchanged (Healer) or +200% (Tank, with 5% less damage taken and 5% more armor). The casters,
-Ranged and Healer, also have 60% spell haste: cast times are 1 / 1.6 of the usual (a 3 sec Fireball casts in 1.9).
+-50% (Melee, Ranged), unchanged (Healer, with 30% less healing done: aura 136) or +200% (Tank, with 5% less damage
+taken and 5% more armor). The casters' 60% spell haste is gone (cast times are the usual again).
 
 ## Dungeon Journal
 `/journal` or `/dj` (the `Emberforge_Journal` addon, `client-patch/AddOns/`; server side `src/journal.cpp`, addon
@@ -1190,6 +1190,22 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Disconnects and restarts**: an arena with no run in it (a restart; a run ended while away) sends a Hero who
   enters it home and unbound (`OnPlayerEnterAll`, STRANDED). Records are saved at every cleared wave (`SaveRecords`).
   A Hero logging out mid-run gets their earned spoils mailed (`MailSpoils`), or their unclaimed ones after the end.
+- **Minor effects** (`firepit_effects.py` `MINOR_*`, `Fireforged::RollEffect`): every Firepit piece and every
+  Emberforge Cache piece (`smoldering_cache.cpp` `AddMinorEffect`, enchantment slot after the suffix's three) carries
+  a steady-stat effect of the Hero's role at 35% of its numbers: its own enchantments (43000 + effect x 37 + tier,
+  named "Equip: ..."), the effect's equip spell, its amount cut by `MinorOn` (fireforged.cpp). Healers roll Owl
+  (Spirit) too; plate takes Owl. A spawn waiting with the reinforcements keeps its wave (`Spawn::wave`: a loot
+  boss's spoils, a major's fight), and a boss waiting there holds the waves; spoils earned are mailed on any leave.
+- **Heals as cast**: the rune and Monk scripts that answer a heal in AfterHit take its amount in OnHit
+  (`_castHeal`), as by AfterHit the core keeps only what it healed (nothing on a full ally).
+- **Class fixes** (`hero_resources.cpp`): Maelstrom Weapon (51528-51532) needs no weapon type; Fel Armor keeps a
+  hidden healing aura (90609, `spell_titan_fel_armor_healing`) of its Spirit share and flat bonus; Magma Breaker
+  drops Lava Lash's off-hand need; Berserker Stance, Summon Succubus and Summon Felhunter (quest spells, no trainer)
+  are in `LEVEL_ONE_ABILITIES`; the Demon Hunter's 90116 is Fel Metamorphosis (one name, one spell in the client).
+- **Prestige per specialization**: `LegendaryRunes::OnPrestige` and `Specs::HasLocks` take the active
+  specialization's only. Talent rolls weight a cast-time or spell haste talent for a known ability x3
+  (`SPEED_WEIGHT`). The Classless window's known abilities and talent ranks come as K0/R0, batches, KE/RE (shown
+  once whole); Hide locked (`EmberforgeClasslessDB.hideLocked`); talents sorted by their first rank's name.
 - **The Ashfleet Captain's fight** (wave 45; `RunOutTheGuns`, `CannonShot`, `LaunchCannonballs`, `Volley`): six
   cannons (910448) and kegs (910449) round the rim; cannonballs (93492) fired from the nearest so they land as their
   warnings fill. Lit Powder Kegs (creature 910159, display 26252; `RollKeg`): a 12 sec fuse as a danger decal, its
@@ -1289,10 +1305,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   normal dungeon can be queued for from level 10 to the cap and every heroic at 60, in one Random Dungeon and one
   Random Heroic Dungeon (raids keep their levels; the retired dungeons stay closed); `zzz_titan_dungeon_finder.sql`
   opens their entrances the same, with no gear score. Both factions queue together (`AllowTwoSide.Interaction.Group`).
-- Both factions as one: chat, channels and groups across factions are settings (`AllowTwoSide.Interaction.*`,
-  `docker-compose.yml`); mail, `/who`, friends and trade across factions are RBAC permissions, which the stock data
-  gives only to staff, so `data/sql/db-auth/titan_two_side.sql` links them (27, 28, 29, 51) to the Player role (199).
-  The client's own level filters are lifted by `Emberforge_Journal/MicroMenu.lua`. Finishing a random dungeon gives
+- Both factions as one: chat, channels, groups and the auction house (one for both) across factions are settings
+  (`AllowTwoSide.Interaction.*`, `docker-compose.yml`); mail, `/who`, friends and trade across factions are RBAC
+  permissions, which the stock data gives only to staff, so `data/sql/db-auth/titan_two_side.sql` links them (27,
+  28, 29, 51) to the Player role (199). The client's own level filters are lifted by
+  `Emberforge_Journal/MicroMenu.lua`. Finishing a random dungeon gives
   100 Emberspark (500 for a heroic), and its experience is a quarter of what the Hero's level takes, times
   `Rate.XP.Quest`
   (`src/dungeon_rewards.cpp`; `LFGHandler.cpp` shows the dungeon finder that amount, asking the quest experience
