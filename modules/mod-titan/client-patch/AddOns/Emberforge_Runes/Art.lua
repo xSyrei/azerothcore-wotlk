@@ -720,8 +720,8 @@ EmberforgeRunesArt = {
             inner = { 0.941, 0.89, 1 },
             built = true,
             core = "**Eviscerate** calls a **phantom assassin**: 0.6 sec later it strikes " ..
-                    "for **200%** of Eviscerate's damage, and your Energy regenerates 100% " ..
-                    "faster for 4 sec.",
+                    "for **290%** of Eviscerate's damage, sweeping 2 more enemies, and your " ..
+                    "Energy regenerates 100% faster for 8 sec.",
             asks = {
                 "How the phantom strikes",
                 "When the phantom strikes",
@@ -745,11 +745,11 @@ EmberforgeRunesArt = {
                 "Rend",
             },
             texts = {
-                "The phantom deals 40% more damage: 280% of Eviscerate's damage.",
-                "The phantom strikes 3 times, 0.2 sec apart, for 230% of Eviscerate's " ..
-                        "damage in all.",
-                "The phantom also strikes up to 3 other enemies within 8 yards for 100% " ..
-                        "of Eviscerate's damage each.",
+                "The phantom deals 30% more damage: 377% of Eviscerate's damage.",
+                "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's " ..
+                        "damage in all (each sweeping).",
+                "The phantom's sweep reaches up to 3 other enemies for 40% of its " ..
+                        "strike instead of 2 for 30%.",
                 "The phantom on your Frost Fever target also deals 20% of your attack " ..
                         "power as Frost damage.",
                 "The phantom on your Flame Shock target also deals 20% of your spell " ..
@@ -757,9 +757,10 @@ EmberforgeRunesArt = {
                 "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and your " ..
                         "next Sinister Strike, Backstab, Hemorrhage or Ghostly Strike within 6 " ..
                         "sec costs 10 less Energy.",
-                "The phantom waits 2 sec, then strikes for 280% of Eviscerate's damage.",
-                "The phantom leaves a bleed instead: 240% of Eviscerate's damage over 4 " ..
-                        "sec. Refreshed, never stacked.",
+                "The phantom waits 2 sec, then strikes 30% harder: 377% of Eviscerate's " ..
+                        "damage.",
+                "The phantom leaves a bleed instead: 348% of Eviscerate's damage over 4 " ..
+                        "sec (its sweep too). Refreshed, never stacked.",
                 "The phantom on your Hunter's Mark target also strikes one other enemy " ..
                         "within 8 yards for half its damage.",
                 "The phantom on your Corruption target leaves 25% of its damage as " ..
@@ -788,9 +789,9 @@ EmberforgeRunesArt = {
             hue = { 0.561, 1, 0.604 },
             inner = { 0.898, 0.976, 0.906 },
             built = true,
-            core = "**Kill Command** unleashes a **Spectral Beast** in your pet's " ..
-                    "likeness. During **Bestial Wrath**, Kill Command recovers in 5 sec and " ..
-                    "a beast joins the hunt every second.",
+            core = "**Kill Command** and **Multi-Shot** unleash **Spectral Beasts** in " ..
+                    "your pet's likeness: each bites for 11% of your ranged attack power " ..
+                    "and tears 2 enemies nearby.",
             asks = {
                 "How the beasts bite",
                 "How the pack hunts",
@@ -803,44 +804,42 @@ EmberforgeRunesArt = {
                 "Hunter's Mark",
                 "Icy Touch",
                 "Fixed",
-                "Command",
-                "Scent",
+                "Long Hunt",
+                "Multi-Shot",
                 "Arcane Shot",
                 "Lightning Bolt",
                 "Pounce",
                 "Flurry",
-                "Howl",
+                "Multi-Shot",
                 "Hunter's Mark",
                 "Mend Pet",
             },
             texts = {
-                "Spectral Beasts bite for 78% of your pet's attack instead of 60%.",
-                "Each Spectral Beast bite also hits up to 2 other enemies within 5 " ..
-                        "yards for 30% of your pet's attack.",
-                "Each bite makes its target bleed for 15% of your pet's attack every " ..
-                        "second for 4 sec. Refreshed, never stacked.",
-                "A bite on your marked target also bites one other enemy within 5 yards " ..
-                        "for 50% as much.",
-                "Bites on your Frost Fever target also deal 10% of your ranged attack " ..
+                "Spectral Beasts bite and tear 25% harder.",
+                "A beast's tear reaches up to 3 other enemies, for 80% of its bite.",
+                "Each bite and tear makes its target bleed for 10% of it every second " ..
+                        "for 4 sec. Refreshed, never stacked.",
+                "Beasts deal 50% more to your marked target instead of 15%.",
+                "Bites on your Frost Fever target also deal 2.5% of your ranged attack " ..
                         "power as Frost damage.",
-                "Spectral Beasts hold to their first prey and bite it for 20% more.",
-                "Your Spectral Beasts switch to whatever enemy you target.",
-                "When its prey dies, a Spectral Beast hunts on: your target, else the " ..
-                        "nearest enemy.",
-                "Arcane Shot's empowered bite deals 40% more instead of 20%.",
-                "Lightning Bolt sends your Spectral Beasts to its target, their next " ..
-                        "bite adding 20% of your spell power as Nature damage, once every 6 " ..
-                        "sec.",
-                "As a Spectral Beast fades, it pounces for 120% of your pet's attack.",
-                "As a Spectral Beast fades, it bites 4 times in a flurry, 36% of your " ..
-                        "pet's attack each.",
-                "As a Spectral Beast fades, your pet deals 30% more damage for 6 sec.",
-                "As a Spectral Beast fades, it pounces your marked target for 35% of " ..
-                        "your ranged attack power, and up to 2 enemies within 5 yards for 40% " ..
+                "Spectral Beasts bite their first prey 20% harder (they hunt on when it " ..
+                        "dies).",
+                "Spectral Beasts hunt for 14 sec instead of 10 (Bestial Wrath's for 6 " ..
+                        "instead of 4).",
+                "Multi-Shot hits up to 4 enemies, a beast at each.",
+                "Arcane Shot's empowered bite deals 80% more instead of 20%.",
+                "Lightning Bolt sends your beasts to its target, their next bite adding " ..
+                        "20% of your spell power as Nature damage, once every 6 sec.",
+                "As a Spectral Beast fades, it pounces for 150% of a bite (and tears).",
+                "As a Spectral Beast fades, it bites 4 times in a flurry, 40% of a bite " ..
+                        "each (each tearing).",
+                "As a Spectral Beast fades, Multi-Shot comes back 1 sec sooner.",
+                "As a Spectral Beast fades, it pounces your marked target for 45% of " ..
+                        "your ranged attack power, and up to 2 enemies within 5 yards for half " ..
                         "of that.",
                 "As a Spectral Beast fades with your Mend Pet on your pet, it heals " ..
-                        "your pet for 5% of its health and bites for 25% of your ranged attack " ..
-                        "power.",
+                        "your pet for 5% of its health and bites for 40% of your ranged attack " ..
+                        "power (tearing).",
             },
             slots = {
                 "Spectral Beast",
@@ -1483,7 +1482,7 @@ EmberforgeRunesArt = {
                 "Pistol Shot gives its 10 Energy back when it hits, once every 6 sec.",
                 "Pistol Shot while your Renew is on you heals you for 30% of your spell " ..
                         "power, once every 10 sec.",
-                "Pistol Shot makes your next Pistol Shot within 8 sec deal 25% more " ..
+                "Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more " ..
                         "damage.",
             },
             slots = {
@@ -2041,7 +2040,8 @@ EmberforgeRunesArt = {
             hue = { 1, 0.957, 0.561 },
             inner = { 0.988, 0.961, 0.898 },
             built = true,
-            core = "**Aimed Shot** becomes **Trueshot**: a 2 sec windup for 45% more, " ..
+            core = "**Steady Shot** and **Arcane Shot** build **Aim**; **Aimed Shot** " ..
+                    "becomes **Trueshot**, a 1.5 sec windup that spends it all in one shot, " ..
                     "piercing up to 4 enemies behind its target.",
             asks = {
                 "How the shot lands",
@@ -2049,46 +2049,50 @@ EmberforgeRunesArt = {
                 "What follows the shot",
             },
             abilities = {
-                "Harder",
                 "Pierce",
-                "2.5 sec",
-                "Serpent Sting",
-                "Concussive Shot",
+                "Wide",
                 "Hunter's Mark",
                 "Multi-Shot",
                 "Silencing Shot",
-                "Silencing Shot",
+                "Harder",
                 "Hunter's Mark",
-                "Arcane Shot",
-                "Speed",
+                "Silencing Shot",
+                "Serpent Sting",
+                "2.5 sec",
+                "Deadeye",
+                "Execute",
                 "Arcane Shot",
                 "Steady Shot",
-                "Mend Pet",
+                "Arcane Shot",
             },
             texts = {
-                "Trueshot deals 30% more damage to its target.",
-                "Trueshot's pierce deals 65% of its hit instead of 40%.",
-                "Trueshot winds up for 2.5 sec instead, and deals 30% more to its " ..
-                        "target and 20% more to the pierced.",
-                "Trueshot on your Serpent Sting target also deals 25% of your ranged " ..
+                "Trueshot's pierce deals 40% of its hit instead of 20%.",
+                "Trueshot always flies the wide line (as after Multi-Shot), pierces up " ..
+                        "to 6, and the pierced take 50% more.",
+                "Trueshot on your marked target also bounces to 2 enemies within 8 " ..
+                        "yards for 30% of its hit.",
+                "Multi-Shot gives 2 Aim for each enemy it hits past the first (4 at " ..
+                        "most), and Aim holds up to 7.",
+                "Silencing Shot's payload also strikes every pierced enemy for 75% of " ..
+                        "your ranged attack power as Arcane damage.",
+                "Trueshot deals 25% more to its target.",
+                "Exposed Target makes your next 2 Arcane Shots or Chimera Shots there " ..
+                        "deal 60% more instead of one 20%.",
+                "Silencing Shot's payload deals 110% of your ranged attack power " ..
+                        "instead of 30%.",
+                "Trueshot on your Serpent Sting target also deals 40% of your ranged " ..
                         "attack power as Nature damage.",
-                "Trueshot on your Concussive Shot target also deals 25% of your ranged " ..
-                        "attack power.",
-                "Exposed Target makes your next Arcane Shot or Chimera Shot deal 35% " ..
-                        "more instead of 20%.",
-                "After Multi-Shot, Trueshot pierces up to 2 more enemies.",
-                "Silencing Shot's payload deals 50% of your ranged attack power instead " ..
-                        "of 30%.",
-                "Silencing Shot's payload also strikes up to 2 pierced enemies for 40% " ..
-                        "of it.",
-                "Trueshot on your marked target also strikes one enemy within 8 yards " ..
-                        "for 25% of its hit.",
-                "Trueshot brings Arcane Shot back 2 sec sooner.",
-                "After Trueshot you move 25% faster for 4 sec.",
-                "After Trueshot, your next Arcane Shot within 6 sec deals 20% more.",
-                "After Trueshot, your next Steady Shot within 6 sec casts 20% faster.",
-                "Trueshot while your Mend Pet is on your pet heals it for 5% of its " ..
-                        "health, once every 10 sec.",
+                "Trueshot winds up for 2.5 sec instead, but each Aim adds 45% of your " ..
+                        "ranged attack power instead of 25%.",
+                "Trueshot has 6% more critical strike chance for each Aim it spends " ..
+                        "(30% at 5).",
+                "Trueshot deals 50% more to an enemy below 35% health.",
+                "After Trueshot, your next Arcane Shot within 6 sec deals 35% more and " ..
+                        "gives 2 more Aim.",
+                "After Trueshot, your next 2 Steady Shots cast 50% faster and each " ..
+                        "takes 2 sec off Trueshot's cooldown instead of 1.",
+                "Trueshot finishes Arcane Shot's cooldown, and Arcane Shot gives 2 Aim " ..
+                        "instead of 1.",
             },
             slots = {
                 "Shot",

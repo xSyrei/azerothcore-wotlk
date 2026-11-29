@@ -448,11 +448,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93351, 'spell_titan_rune_dot'),
 (93468, 'spell_titan_rune_dot');
 
--- Trueshot (both windups): released, the Hero's Aimed Shot.
-DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_trueshot';
+-- Trueshot (both windups): released, the rune's shot; the shot's landing (its pierce, the mark, the charges).
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_trueshot', 'spell_titan_rune_trueshot_shot');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93376, 'spell_titan_rune_trueshot'),
-(93377, 'spell_titan_rune_trueshot');
+(93377, 'spell_titan_rune_trueshot'),
+(93382, 'spell_titan_rune_trueshot_shot');
 
 -- The Evergrove's Lifebound (Lifebloom's bloom, its druid the original caster); Iron Reckoning's bulwark.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_lifebloom_bloom',
@@ -468,7 +469,7 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (91636, 91637, 91638, 91639, 916
     93016, 93017, 93040, 93041, 93042, 93065, 93066, 93067, 93068, 93092, 93093, 93094, 93115, 93116, 93117, 93118,
     93140, 93141, 93142, 93165, 93166, 93167, 93191, 93192, 93193, 93194, 93195, 93216, 93217, 93219, 93220, 93222,
     93241, 93242, 93266, 93267, 93268, 93270, 93291, 93292, 93317, 93319, 93320, 93321, 93322, 93323, 93342, 93343,
-    93345, 93347, 93348, 93350, 93352, 93354, 93379, 93380, 93381, 93382, 93385, 93388, 93390, 93392, 93394,
+    93345, 93347, 93348, 93350, 93352, 93354, 93379, 93380, 93381, 93382, 93388, 93390, 93392, 93394,
     93395, 93397, 93399, 93417, 93418, 93419, 93422, 93423, 93441, 93442, 93443, 93444, 93445, 93466, 93467, 93469,
     93471, 93472);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
@@ -569,9 +570,8 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93354, 0, 0, 0, 0, 'Howling North - Winter''s Renewal'),
 (93379, 0, 0, 0, 0, 'Trueshot - pierce'),
 (93380, 0, 0, 0, 0, 'Trueshot - Arcane payload'),
-(93381, 0, 0, 0, 0, 'Trueshot - Flame Arrow'),
-(93382, 0, 0, 0, 0, 'Trueshot - Frostpiercer'),
-(93385, 0, 0, 0, 0, 'Trueshot - Renewed Aim'),
+(93381, 0, 0, 0, 0, 'Trueshot - Venom Arrow'),
+(93382, 0, 0, 0, 0, 'Trueshot - the shot'),
 (93388, 0, 0, 0, 0, 'Scarlet Benediction - Crimson Burst'),
 (93390, 0, 0, 0, 0, 'Scarlet Benediction - Verdant Embrace'),
 (93392, 0, 0, 0, 0, 'Scarlet Benediction - Reversion'),

@@ -355,9 +355,9 @@ public:
     static constexpr uint32 SINISTER_STRIKE_ENERGY = 30;
     // The Duelist's Sabre Slash (Sinister Strike's copy, in its place while the rune is bound) costs the same 30.
     static constexpr uint32 SABRE_SLASH = 91370;
-    // Hits dealt as a share of a hit that armor already reduced (Trueshot's pierce and Marked Ricochet, the Duelist's
-    // Loaded Steel strike): armor doesn't reduce them again.
-    static constexpr std::array<uint32, 2> MITIGATED_SHARES = { 93379, 91399 };
+    // Hits dealt as a share of a hit that armor already reduced (the Duelist's Loaded Steel strike): armor doesn't
+    // reduce them again. (Trueshot's pierce, 93379, is a share of its shot before armor: armor reduces it.)
+    static constexpr std::array<uint32, 1> MITIGATED_SHARES = { 91399 };
     // The runes' bleeds' ticks (Ember's Wrath's Blazing Bleed, the Wild Hunt's Ghostfang, the Spectral Blade's Open
     // Wound): bleeds like Rake's and Rip's, armor never reduces them. Each is the direct damage spell the script deals
     // every second, which armor reduces whatever its mechanic (Unit::IsDamageReducedByArmor checks the bleed only for

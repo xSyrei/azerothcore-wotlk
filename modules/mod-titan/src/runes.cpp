@@ -306,7 +306,7 @@ namespace
         SPELL_OPEN_WOUND_TICK           = 90984,
         SPELL_VANISHING_ACT             = 90985,
         SPELL_MARKED_FOR_MURDER         = 90986,
-        SPELL_PHANTOM_RUSH              = 90987,    // Energy regenerating twice as fast, 4 sec
+        SPELL_PHANTOM_RUSH              = 90987,    // Energy regenerating twice as fast, 8 sec
         SPELL_PHANTOM_FORM              = 90988,    // on the phantom: Shadow Dance's wisps, a shadow at its feet
         SPELL_PHANTOM_VANISH            = 90989,    // the phantom arriving and leaving: Vanish's puff
         // 91120-91128: its first 9 markers, retired (the Extended Options' block, below)
@@ -316,7 +316,6 @@ namespace
         SPELL_SPECTRAL_BITE             = 91132,
         SPELL_GHOSTFANG                 = 91133,
         SPELL_GHOSTFANG_TICK            = 91134,
-        SPELL_PARTING_HOWL              = 91135,    // on the Hero's pet
         SPELL_FINAL_POUNCE              = 91136,
         SPELL_HUNT_MODIFIER_FIRST       = 93150,    // + slot * 5 + choice (91150-91158 retired)
         SPELL_FROSTFANG                 = 93165,
@@ -614,16 +613,16 @@ namespace
         // Trueshot (93360 on).
         SPELL_RUNE_TRUESHOT             = 93360,
         SPELL_TRUESHOT_MODIFIER_FIRST   = 93361,
-        SPELL_TRUESHOT                  = 93376,    // in Aimed Shot's place, 2 sec
+        SPELL_TRUESHOT                  = 93376,    // in Aimed Shot's place, 1.5 sec
         SPELL_TRUESHOT_STEADY           = 93377,    // Steady Aim's, 2.5 sec
         SPELL_EXPOSED_TARGET            = 93378,
-        SPELL_TRUESHOT_PIERCE           = 93379,
+        SPELL_TRUESHOT_PIERCE           = 93379,    // the pierce and Marked Ricochet's bounces
         SPELL_ARCANE_PAYLOAD            = 93380,
         SPELL_VENOM_ARROW               = 93381,
-        SPELL_CONCUSSIVE_PIERCE         = 93382,
-        SPELL_HUNTERS_MOBILITY          = 93383,
+        SPELL_TRUESHOT_SHOT             = 93382,    // the shot itself (ranged: the Hero's crit, armor); once Concussive
+        SPELL_AIM                       = 93383,    // stacks; once Hunter's Mobility
         SPELL_STEADY_RECOVERY           = 93384,
-        SPELL_MENDING_AIM               = 93385,    // the pet's heal
+        SPELL_DEADEYE                   = 93385,    // the shot's crit, for its cast; once Mending Aim's heal
         // Scarlet Benediction (93400 on; its redesign's 93386-93399 and 93420-93423).
         SPELL_RUNE_SCARLET_BENEDICTION  = 93400,
         SPELL_SCARLET_MODIFIER_FIRST    = 93401,
@@ -702,7 +701,6 @@ namespace
         SPELL_DEATH_STRIKE              = 49998,
         SPELL_DEATH_STRIKE_HEAL         = 45470,
         SPELL_SERPENT_STING             = 1978,
-        SPELL_CONCUSSIVE_SHOT           = 5116,
         SPELL_SILENCING_SHOT            = 34490,
         SPELL_CURSE_OF_AGONY            = 980,
         SPELL_HOWLING_BLAST             = 49184,
@@ -1200,40 +1198,48 @@ namespace
     constexpr int32 COLD_RECOVERY_MS = 1000, WINTERS_MENDING_MS = 6000;
     constexpr uint32 COLD_RECOVERY_EVERY_MS = 8000;
 
-    // Trueshot's modifiers: slot (0 Shot, 1 Mark, 2 Recovery) x 5 + choice.
+    // Trueshot's modifiers (its redesign): slot (0 Shot, 1 Mark, 2 Recovery) x 5 + choice.
     enum TrueshotModifier : uint8
     {
-        MOD_PERFECT_SHOT, MOD_PIERCING_SHOT, MOD_STEADY_AIM, MOD_VENOM_ARROW, MOD_CONCUSSIVE_PIERCE,
-        MOD_MARKED_WEAKNESS, MOD_WIDE_TRAJECTORY, MOD_ARCANE_ARROW, MOD_ARCANE_CALIBRATION, MOD_MARKED_RICOCHET,
-        MOD_QUICK_RECOVERY, MOD_HUNTERS_MOBILITY, MOD_FOLLOW_UP_SHOT, MOD_STEADY_RECOVERY, MOD_MENDING_AIM,
+        MOD_PIERCING_SHOT, MOD_WIDE_TRAJECTORY, MOD_MARKED_RICOCHET, MOD_SCATTERED_AIM, MOD_ARCANE_CALIBRATION,
+        MOD_PERFECT_SHOT, MOD_MARKED_WEAKNESS, MOD_ARCANE_ARROW, MOD_VENOM_ARROW, MOD_STEADY_AIM,
+        MOD_DEADEYE, MOD_TRUESHOT_EXECUTIONER, MOD_FOLLOW_UP_SHOT, MOD_STEADY_RECOVERY, MOD_QUICK_RECOVERY,
     };
 
-    // Trueshot's tuning: Aimed Shot becomes Trueshot (a 2 sec stationary windup, its cooldown and cost): the Hero's
-    // Aimed Shot for 45% more, piercing up to 4 enemies behind its target (15 yards) for 40% of its hit. Its hit on
-    // their Hunter's Mark target leaves Exposed Target (6 sec): their next Arcane Shot or Chimera Shot 20% more.
-    // Multi-Shot: the next Trueshot within 8 sec a wider line and 20% more to the others. Silencing Shot: the
-    // next within 8 sec 30% of ranged attack power as Arcane to its target.
-    constexpr float TRUESHOT_MORE = 1.45f, TRUESHOT_PIERCE_SHARE = 0.4f, TRUESHOT_LINE = 15.0f;
+    // Trueshot's tuning: Aimed Shot becomes Trueshot (a 1.5 sec stationary windup, hasted; its cooldown and cost).
+    // Each Steady Shot and Arcane Shot that hits gives 1 Aim (5 at most, 20 sec, renewed by each); each Steady Shot
+    // also takes 1 sec off Trueshot's cooldown. Trueshot spends all the Aim: the rune's own shot (ranged: the Hero's
+    // crit, armor applies) for 100% of the ranged weapon's damage plus 70% of ranged attack power plus 25% of it an
+    // Aim, piercing up to 4 enemies behind its target (15 yards) for 20% of its hit. Its hit on their Hunter's Mark
+    // target leaves Exposed Target (6 sec): their next Arcane Shot or Chimera Shot 20% more. Multi-Shot: the next
+    // Trueshot within 8 sec a wider line and 20% more to the pierced. Silencing Shot: the next within 8 sec 30% of
+    // ranged attack power as Arcane to its target.
+    constexpr float TRUESHOT_WEAPON = 1.0f, TRUESHOT_RAP = 0.7f, AIM_RAP = 0.25f;
+    constexpr float TRUESHOT_PIERCE_SHARE = 0.2f, TRUESHOT_LINE = 15.0f, TRUESHOT_CRIT = 2.0f;
     constexpr float TRUESHOT_HALF_WIDTH = 1.5f, WIDE_HALF_WIDTH = 3.0f, MULTI_PIERCE_MORE = 1.2f, EXPOSED_MORE = 1.2f;
     constexpr float ARCANE_PAYLOAD_POWER = 0.3f;
     constexpr std::size_t TRUESHOT_PIERCES = 4;
-    constexpr int32 TRUESHOT_EXPOSED_MS = 6000;
-    constexpr uint32 TRUESHOT_CHARGE_MS = 8000, TRUESHOT_PENDING_MS = 3000;
-    // Its options: Perfect Shot (30% more), Piercing Shot (the others 65%), Steady Aim (2.5 sec; 30% more, the others
-    // 20% more), Venom Arrow (their Serpent Sting target: 25% of ranged attack power as Nature), Concussive Pierce
-    // (their Concussive Shot's slow on it: 25% of ranged attack power); Marked Weakness (Exposed Target 35%), Wide
-    // Trajectory (Multi-Shot's line 2 more), Arcane Arrow (the payload 50%), Arcane Calibration (the payload 40% on
-    // up to 2 pierced), Marked Ricochet (their marked target: one more within 8 yards, 25%); Quick Recovery (Arcane
-    // Shot 2 sec sooner), Hunter's Mobility (25% faster for 4 sec), Follow-Up Shot (the next Arcane Shot within 6 sec
-    // 20% more), Steady Recovery (the next Steady Shot 20% quicker), Mending Aim (their Mend Pet on their pet: 5% of
-    // its health, 10 sec apart).
-    constexpr float PERFECT_SHOT = 1.3f, PIERCING_SHARE = 0.65f, STEADY_AIM_MORE = 1.3f, STEADY_AIM_PIERCE = 1.2f;
-    constexpr float VENOM_ARROW_RAP = 0.25f, CONCUSSIVE_RAP = 0.25f, MARKED_WEAKNESS = 1.35f;
-    constexpr float ARCANE_ARROW_POWER = 0.5f, CALIBRATION_SHARE = 0.4f, RICOCHET_SHARE = 0.25f, RICOCHET_RANGE = 8.0f;
-    constexpr float FOLLOW_UP_MORE = 1.2f, MENDING_AIM_PCT = 5.0f;
-    constexpr std::size_t WIDE_MORE_PIERCES = 2, CALIBRATION_TARGETS = 2;
-    constexpr int32 QUICK_RECOVERY_MS = 2000, FOLLOW_UP_MS = 6000;
-    constexpr uint32 MENDING_AIM_EVERY_MS = 10000;
+    constexpr uint8 AIM_MOST = 5;
+    constexpr int32 TRUESHOT_EXPOSED_MS = 6000, AIM_MS = 20000, STEADY_CUT_MS = 1000;
+    constexpr uint32 TRUESHOT_CHARGE_MS = 8000;
+    // Its options: Piercing Shot (the pierce 40%), Wide Trajectory (always the wide line, up to 6, the pierced 50%
+    // more), Marked Ricochet (their marked target: 2 more within 8 yards, 30% of the hit), Scattered Aim (Multi-Shot
+    // 2 Aim an enemy past the first, 4 at most; 7 held), Arcane Calibration (the payload also on every pierced enemy,
+    // 75% of ranged attack power); Perfect Shot (25% more to its target), Marked Weakness (Exposed Target: the next 2
+    // shots there 60% more), Arcane Arrow (the payload 110%), Venom Arrow (their Serpent Sting target: 40% of ranged
+    // attack power as Nature), Steady Aim (2.5 sec; an Aim 45%); Deadeye (6% more crit chance an Aim spent),
+    // Executioner (50% more below 35% health), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more and 2 more
+    // Aim), Steady Recovery (the next 2 Steady Shots 50% faster, 2 sec off each), Quick Recovery (Arcane Shot ready,
+    // and 2 Aim from it).
+    constexpr float PIERCING_SHARE = 0.4f, WIDE_MORE = 1.5f, RICOCHET_SHARE = 0.3f, RICOCHET_RANGE = 8.0f;
+    constexpr float CALIBRATION_RAP = 0.75f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f, ARCANE_ARROW_POWER = 1.1f;
+    constexpr float VENOM_ARROW_RAP = 0.4f, STEADY_AIM_RAP = 0.45f, DEADEYE_PER_AIM = 6.0f, EXECUTIONER_MORE = 1.5f;
+    constexpr float FOLLOW_UP_MORE = 1.35f;
+    constexpr std::size_t WIDE_PIERCES = 6, RICOCHETS = 2;
+    constexpr uint8 SCATTERED_AIM_EACH = 2, SCATTERED_AIM_MOST = 7, WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2;
+    constexpr uint8 QUICK_RECOVERY_AIM = 2, STEADY_RECOVERY_SHOTS = 2;
+    constexpr int32 FOLLOW_UP_MS = 6000, STEADY_RECOVERY_CUT_MS = 2000, STEADY_RECOVERY_MS = 15000;
+    constexpr int32 EXECUTIONER_BELOW_PCT = 35;
 
     // Scarlet Benediction's modifiers: slot (0 Echo, 1 Bloom, 2 Benediction) x 5 + choice.
     enum ScarletModifier : uint8
@@ -1447,17 +1453,18 @@ namespace
         MOD_DEATH_FOLLOWS, MOD_VANISHING_ACT, MOD_MARKED_FOR_MURDER, MOD_RESTORING_PHANTOM, MOD_BLEEDING_FOLLOW,
     };
 
-    // The Spectral Blade's tuning: Eviscerate's phantom strikes for twice its damage, 0.6 sec later; it cannot crit
-    // and triggers nothing (a spell of its own). Each phantom's strike: Phantom Rush, Energy regenerating twice as
-    // fast for 4 sec (its own spell data).
-    constexpr uint32 PHANTOM_RUSH_MS = 4000;
-    constexpr float PHANTOM_SHARE = 2.0f, EXECUTIONER = 1.4f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.5f;
-    constexpr float PATIENT_KILLER = 1.4f, OPEN_WOUND = 1.2f;
+    // The Spectral Blade's tuning: Eviscerate's phantom strikes for 290% of its damage, 0.6 sec later; it cannot
+    // crit and triggers nothing (a spell of its own). Its strike sweeps up to 2 other enemies within 8 yards for 30%
+    // of it (Shadow Cleave: 3 for 40%). Each phantom's strike: Phantom Rush, Energy regenerating twice as fast for
+    // 8 sec.
+    constexpr uint32 PHANTOM_RUSH_MS = 8000;
+    constexpr float PHANTOM_SHARE = 2.9f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.4f;
+    constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.3f;
     constexpr float CLEAVE_RADIUS = 8.0f, FOLLOW_RANGE = 10.0f;
     constexpr uint32 PHANTOM_DELAY_MS = 600, QUICK_DEATH_MS = 100, PATIENT_KILLER_MS = 2000, CUT_SPACING_MS = 200;
     constexpr uint32 CUTS = 3;
     constexpr int32 OPEN_WOUND_MS = 4000, OPEN_WOUND_TICKS = 4, VANISHING_ACT_MS = 3000;
-    constexpr std::size_t CLEAVE_TARGETS = 3;
+    constexpr std::size_t CLEAVE_TARGETS = 3, SWEEP_TARGETS = 2;
     // Its interactions: a Backstab hit marks its target for 6 sec, the phantom spending it for 25% more (Marked for
     // Murder 40%); the phantom's hit makes the next Sinister Strike 10 Energy cheaper (6 sec); on the Hero's Shadow
     // Word: Pain target, Phantom Wound: 20% of it over 6 sec. New options: Frost Phantom (their Frost Fever target:
@@ -1472,35 +1479,45 @@ namespace
     constexpr float FLAME_PHANTOM = 0.2f, MARKED_EXECUTION = 0.5f, MARKED_EXECUTION_RANGE = 8.0f;
     constexpr float CORRUPTED_SHARE = 0.25f, RESTORING_POWER = 0.3f;
 
-    // The Wild Hunt's modifiers: slot (0 Spectral Beast, 1 Hunting Behavior, 2 Final Attack) x 3 + choice.
+    // The Wild Hunt's modifiers: slot (0 Spectral Beast, 1 Hunting Behavior, 2 Final Attack) x 5 + choice.
     enum HuntModifier : uint8
     {
         MOD_ALPHA_PREDATOR, MOD_PACK_RAVAGER, MOD_GHOSTFANG, MOD_MARKED_ALPHA, MOD_FROSTFANG,
-        MOD_FIXED_PREY, MOD_HUNTERS_COMMAND, MOD_BLOOD_SCENT, MOD_ARCANE_HUNT, MOD_STORM_HUNT,
+        MOD_FIXED_PREY, MOD_LONG_HUNT, MOD_SCATTERING_VOLLEY, MOD_ARCANE_HUNT, MOD_STORM_HUNT,
         MOD_FINAL_POUNCE, MOD_FRENZIED_FAREWELL, MOD_PARTING_HOWL, MOD_MARKED_FINALE, MOD_HEALING_COMPANION,
     };
 
-    // The Wild Hunt's tuning: a Spectral Beast bites every 1.5 sec for 60% of the Hero's pet's swing, for 10 sec (a
-    // Kill Command's) or 4 sec (Bestial Wrath's: one a second for 10 sec); 8 out at most. In Bestial Wrath, Kill
-    // Command comes back in 5 sec.
+    // The Wild Hunt's tuning: a Spectral Beast bites its prey every 1.5 sec for 11% of the Hero's ranged attack
+    // power and tears up to 2 other enemies within 5 yards of it for 90% as much, for 10 sec (a Kill Command's or
+    // a Multi-Shot's, one at each enemy it hits) or 4 sec (Bestial Wrath's: one a second while it lasts); 8 out at
+    // most. Its prey dead, it hunts on: the Hero's target, else the nearest enemy. In Bestial Wrath, Kill Command
+    // comes back in 5 sec.
     constexpr uint32 BEAST_MS = 10000, WRATH_BEAST_MS = 4000, WRATH_CALL_MS = 1000, WRATH_KILL_COMMAND_MS = 5000;
     constexpr std::size_t MAX_BEASTS = 8;
     constexpr uint32 BITE_MS = 1500, FAREWELL_SPACING_MS = 150;
     constexpr uint32 FAREWELL_BITES = 4;
-    constexpr float BITE_SHARE = 0.6f, ALPHA_PREDATOR = 1.3f, RAVAGER_SHARE = 0.5f, GHOSTFANG_SHARE = 0.25f;
-    constexpr float POUNCE = 2.0f, FAREWELL_SHARE = 0.6f, BEAST_RANGE = 40.0f, RAVAGER_RADIUS = 5.0f;
-    constexpr int32 GHOSTFANG_MS = 4000;
+    constexpr float BITE_RAP = 0.11f, RAVAGER_SHARE = 0.9f, BEAST_RANGE = 40.0f, RAVAGER_RADIUS = 5.0f;
     constexpr std::size_t RAVAGER_TARGETS = 2;
-    // Its interactions and Extended Options (Unending Wrath gone): the beasts 15% more on the Hero's marked target;
-    // Arcane Shot on a beast's target, its next bite 20% more (Arcane Hunt 40%; one charge, 6 sec). Marked Alpha
-    // (there, one more enemy nearby for 50%), Frostfang (their Frost Fever target: 10% of ranged attack power as
-    // Frost); Fixed Prey (20% more), Storm Hunt (Lightning Bolt: the beasts on its target, the next bite 20% of spell
-    // power as Nature, 6 sec apart); Marked Finale (the end: 35% of ranged attack power on the marked target, 40% of
-    // it to 2 nearby), Healing Companion (the end, their Mend Pet on the pet: 5% of its health, 25% of ranged attack
-    // power to the prey).
-    constexpr float HUNT_MARK = 1.15f, ARCANE_CHARGE = 1.2f, ARCANE_HUNT = 1.4f, MARKED_ALPHA_SHARE = 0.5f;
-    constexpr float FROSTFANG_RAP = 0.1f, FIXED_PREY = 1.2f, STORM_HUNT_SP = 0.2f, MARKED_FINALE_RAP = 0.35f;
-    constexpr float MARKED_FINALE_SHARE = 0.4f, COMPANION_HEAL_PCT = 5.0f, COMPANION_RAP = 0.25f;
+    // Its options: Alpha Predator (bites and tears 25% harder), Pack Ravager (the tear up to 3 for 80%), Ghostfang
+    // (each bite and tear a refreshing bleed of 10% of it a second, 4 sec), Marked Alpha (the marked target 50% more
+    // instead of 15%), Frostfang (their Frost Fever target: 2.5% of ranged attack power as Frost a bite); Fixed Prey
+    // (the first prey 20% more), Long Hunt (14 sec; Bestial Wrath's 6), Scattering Volley (Multi-Shot up to 4: its
+    // marker's spell modifier), Arcane Hunt, Storm Hunt; and as a beast fades, Final Pounce (a bite at 150%, its tear
+    // too), Frenzied Farewell (4 quick bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Marked Finale, Healing
+    // Companion.
+    constexpr float ALPHA_PREDATOR = 1.25f, PACK_RAVAGER_SHARE = 0.8f, GHOSTFANG_SHARE = 0.1f, MARKED_ALPHA = 1.5f;
+    constexpr float POUNCE = 1.5f, FAREWELL_SHARE = 0.4f;
+    constexpr std::size_t PACK_RAVAGER_TARGETS = 3;
+    constexpr int32 GHOSTFANG_MS = 4000, PARTING_MULTI_MS = 1000;
+    constexpr uint32 LONG_HUNT_MS = 14000, LONG_WRATH_MS = 6000;
+    // Its interactions: the beasts 15% more on the Hero's marked target; Arcane Shot on a beast's target, its next
+    // bite there 20% more (Arcane Hunt 80%; one charge, 6 sec). Frostfang; Fixed Prey; Storm Hunt (Lightning Bolt:
+    // the beasts on its target, the next bite 20% of spell power as Nature, 6 sec apart); Marked Finale (the end: 45%
+    // of ranged attack power on the marked target, half of it to 2 nearby), Healing Companion (the end, their Mend
+    // Pet on the pet: 5% of its health, 40% of ranged attack power to the prey, torn as a bite).
+    constexpr float HUNT_MARK = 1.15f, ARCANE_CHARGE = 1.2f, ARCANE_HUNT = 1.8f;
+    constexpr float FROSTFANG_RAP = 0.025f, FIXED_PREY = 1.2f, STORM_HUNT_SP = 0.2f, MARKED_FINALE_RAP = 0.45f;
+    constexpr float MARKED_FINALE_SHARE = 0.5f, COMPANION_HEAL_PCT = 5.0f, COMPANION_RAP = 0.4f;
     constexpr uint32 HUNT_CHARGE_MS = 6000, STORM_HUNT_EVERY_MS = 6000;
 
     // Arcane Mind's modifiers (its Extended Options): slot (0 Invocation, 1 Manifestation, 2 Adaptation) x 5 +
@@ -1784,8 +1801,8 @@ namespace
     };
 
     // The Duelist's tuning: every third direct Sabre Slash hit readies Opening Shot (8 sec, one held; Quick Draw:
-    // every second); Pistol Shot spends it (10 Energy, 6 sec cooldown, 20 yards): 60% of attack power and a combo
-    // point (the Extended Options' cadence and cost; our 60% kept over its 45%). Its interactions: after a Pistol
+    // every second); Pistol Shot spends it (10 Energy, 6 sec cooldown, 20 yards): 110% of attack power and a combo
+    // point (the Extended Options' cadence and cost; our 110% over its 45%). Its interactions: after a Pistol
     // Shot, the next Sabre Slash within 6 sec 15% more and one more enemy within 5 yards for 40% (Loaded Steel);
     // Eviscerate with Opening Shot ready, the next Pistol Shot 10% more a combo point (50% at most); a Fire Blast
     // hit, the next Pistol Shot within 8 sec explodes for 20% of attack power plus 20% of spell power as Fire on up
@@ -1793,7 +1810,7 @@ namespace
     constexpr uint8 OPENING_EVERY = 3, QUICK_DRAW_EVERY = 2;
     constexpr int32 OPENING_MS = 8000, PISTOL_COST = 10;
     constexpr uint32 FROZEN_POWDER_EVERY_MS = 8000, EFFICIENT_EVERY_MS = 6000, HEALING_POWDER_EVERY_MS = 10000;
-    constexpr float PISTOL_AP = 0.6f, HEAVY_CALIBER = 1.4f, GUNSLINGER_SHARE = 0.65f, SCATTER_SHARE = 0.5f;
+    constexpr float PISTOL_AP = 1.1f, HEAVY_CALIBER = 1.4f, GUNSLINGER_SHARE = 0.65f, SCATTER_SHARE = 0.5f;
     constexpr float LOADED_STEEL = 1.15f, POWDER_AND_STEEL = 1.3f, LOADED_STEEL_SPLASH = 0.4f, MARKED_SHOT = 1.25f;
     constexpr float EVISCERATE_STEP = 0.1f, EVISCERATE_MOST = 0.5f, EYES_STEP = 0.15f, EYES_MOST = 0.75f;
     constexpr float POWDER_AP = 0.2f, POWDER_SP = 0.2f, FLAME_PISTOL = 1.35f, LOADED_POWDER = 1.25f;
@@ -1803,10 +1820,10 @@ namespace
     constexpr float POWDER_RADIUS = 8.0f, FROZEN_POWDER_RADIUS = 6.0f;
     constexpr std::size_t SCATTER_TARGETS = 3, POWDER_TARGETS = 3, LOADED_POWDER_TARGETS = 5;
     constexpr std::size_t FROZEN_POWDER_TARGETS = 3;
-    // Broadside (35 Energy, 20 sec, a finishing move): 3 pistol blasts 0.25 sec apart, each 30% of attack power
-    // plus 5% a combo point to its target and up to 7 more within 8 yards (its tooltip shows each point's).
+    // Broadside (35 Energy, 12 sec, a finishing move): 3 pistol blasts 0.25 sec apart, each 45% of attack power
+    // plus 7% a combo point to its target and up to 7 more within 8 yards (its tooltip shows each point's).
     constexpr uint32 BROADSIDE_BLASTS = 3, BROADSIDE_SPACING_MS = 250;
-    constexpr float BROADSIDE_AP = 0.3f, BROADSIDE_AP_PER_POINT = 0.05f, BROADSIDE_RADIUS = 8.0f;
+    constexpr float BROADSIDE_AP = 0.45f, BROADSIDE_AP_PER_POINT = 0.07f, BROADSIDE_RADIUS = 8.0f;
     constexpr std::size_t BROADSIDE_TARGETS = 8;
 
     // The Stormreaver's modifiers (its redesign): slot (0 Stormstrike, 1 Lava Lash, 2 the Storm) x 5 + choice; its
@@ -2044,10 +2061,10 @@ namespace
             // Melee DPS: Eviscerate's phantom.
             { RUNE_SPECTRAL_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_EVISCERATE } }, SPELL_RUNE_SPECTRAL_BLADE, SPELL_BLADE_MODIFIER_FIRST, MAX_CHOICES },
-            // DPS: Kill Command or Bestial Wrath (a pet's) unleashes the beasts.
+            // DPS: Kill Command, Bestial Wrath or Multi-Shot (with a pet) unleashes the beasts.
             { RUNE_WILD_HUNT,
               uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_KILL_COMMAND, SPELL_BESTIAL_WRATH } }, SPELL_RUNE_WILD_HUNT, SPELL_HUNT_MODIFIER_FIRST,
+              { { SPELL_KILL_COMMAND, SPELL_BESTIAL_WRATH, SPELL_MULTI_SHOT } }, SPELL_RUNE_WILD_HUNT, SPELL_HUNT_MODIFIER_FIRST,
               MAX_CHOICES },
             // Ranged DPS: Arcane Blast builds the Insight, Arcane Missiles spends it.
             { RUNE_ARCANE_MIND, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
@@ -2228,14 +2245,12 @@ namespace
         if (rune == RUNE_TRUESHOT)
             switch (modifier)
             {
-                case MOD_VENOM_ARROW: return { { SPELL_SERPENT_STING } };
-                case MOD_CONCUSSIVE_PIERCE: return { { SPELL_CONCUSSIVE_SHOT } };
-                case MOD_WIDE_TRAJECTORY: return { { SPELL_MULTI_SHOT } };
+                case MOD_SCATTERED_AIM: return { { SPELL_MULTI_SHOT } };
                 case MOD_ARCANE_ARROW: case MOD_ARCANE_CALIBRATION: return { { SPELL_SILENCING_SHOT } };
-                case MOD_MARKED_RICOCHET: return { { SPELL_HUNTERS_MARK } };
+                case MOD_MARKED_WEAKNESS: return { { SPELL_HUNTERS_MARK } };
+                case MOD_VENOM_ARROW: return { { SPELL_SERPENT_STING } };
                 case MOD_QUICK_RECOVERY: case MOD_FOLLOW_UP_SHOT: return { { SPELL_ARCANE_SHOT } };
                 case MOD_STEADY_RECOVERY: return { { SPELL_STEADY_SHOT } };
-                case MOD_MENDING_AIM: return { { SPELL_MEND_PET } };
                 default: break;
             }
         if (rune == RUNE_SHATTERED_SUN)
@@ -2307,6 +2322,7 @@ namespace
             {
                 case MOD_MARKED_ALPHA: case MOD_MARKED_FINALE: return { { SPELL_HUNTERS_MARK } };
                 case MOD_FROSTFANG: return { { SPELL_ICY_TOUCH } };
+                case MOD_SCATTERING_VOLLEY: return { { SPELL_MULTI_SHOT } };
                 case MOD_ARCANE_HUNT: return { { SPELL_ARCANE_SHOT } };
                 case MOD_STORM_HUNT: return { { SPELL_LIGHTNING_BOLT } };
                 case MOD_HEALING_COMPANION: return { { SPELL_MEND_PET } };
@@ -2664,10 +2680,13 @@ namespace
         float FollowStrikeMore = 1.0f;
         Position NorthFieldAt;
         uint32 NorthFieldMap = 0, NorthFieldUntil = 0, NorthFieldTimer = 0;
-        // Trueshot: its pending Aimed Shot, the charges (game ms).
+        // Trueshot: its shot in flight (before armor), the charges (game ms), Exposed Target's and Steady
+        // Recovery's shots left, Follow-Up Shot's Aim to give.
         ObjectGuid ExposedTarget;
-        uint32 TrueshotPendingUntil = 0, MultiChargeUntil = 0, ArcaneChargeUntil = 0, FollowUpUntil = 0;
-        uint32 RenewedAimAt = 0;
+        float TrueshotShot = 0.0f;
+        uint32 MultiChargeUntil = 0, ArcaneChargeUntil = 0, FollowUpUntil = 0, SteadyRecoveryUntil = 0;
+        uint8 ExposedShots = 0, SteadyRecoveryShots = 0;
+        bool FollowUpAim = false;
         // Scarlet Benediction: the allies the Hero's Echoes are on (oldest first); Temporal Anomaly's bubbles (each
         // its end, its touch's timer and the allies it touched; game ms).
         std::deque<ObjectGuid> Echoes;
@@ -5914,76 +5933,108 @@ namespace
         return Marked(unit, SPELL_TRUESHOT_MODIFIER_FIRST, modifier);
     }
 
-    // Trueshot released: the Hero's Aimed Shot (its own known rank, free of cost and cooldown: Trueshot paid them),
-    // made 45% stronger when it lands (TrueshotDamage).
-    void ReleaseTrueshot(Player* player, Unit* target)
+    // The Hero's Aim (0 none).
+    uint8 AimOf(Player* player)
     {
-        uint32 aimed = KnownRank(player, SPELL_AIMED_SHOT);
-        if (!aimed || !target)
-            return;
-        StateOf(player).TrueshotPendingUntil = Now() + TRUESHOT_PENDING_MS;
-        player->CastSpell(target, aimed, TRIGGERED_FULL_MASK);
+        Aura* aim = player->GetAura(SPELL_AIM);
+        return aim ? aim->GetStackAmount() : 0;
     }
 
-    // Aimed Shot's damage, Trueshot's (spent), and Arcane Shot's or Chimera Shot's (Exposed Target, Follow-Up Shot).
+    // n more Aim (5 at most; Scattered Aim 7), 20 sec from now.
+    void GiveAim(Player* player, uint8 n)
+    {
+        uint8 most = HasTrueshotMarker(player, MOD_SCATTERED_AIM) ? SCATTERED_AIM_MOST : AIM_MOST;
+        uint8 held = AimOf(player);
+        Aura* aim = player->GetAura(SPELL_AIM);
+        if (!aim && !(aim = player->AddAura(SPELL_AIM, player)))
+            return;
+        aim->SetStackAmount(std::min<uint8>(most, held + n));
+        aim->SetMaxDuration(AIM_MS);
+        aim->SetDuration(AIM_MS);
+    }
+
+    // Trueshot released: the rune's shot at its target, all the Aim spent in it. 100% of the ranged weapon's damage
+    // (ranged attack power in it) plus 70% of ranged attack power, plus 25% of it an Aim (Steady Aim 45%); Perfect
+    // Shot, Executioner; Deadeye's crit, worn for the shot's cast only (the crit is rolled as it is loosed). Its
+    // landing: TrueshotLanded.
+    void ReleaseTrueshot(Player* player, Unit* target)
+    {
+        if (!target)
+            return;
+        uint8 aim = AimOf(player);
+        player->RemoveAurasDueToSpell(SPELL_AIM);
+        float rap = player->GetTotalAttackPowerValue(RANGED_ATTACK);
+        float weapon = (player->GetFloatValue(UNIT_FIELD_MINRANGEDDAMAGE)
+            + player->GetFloatValue(UNIT_FIELD_MAXRANGEDDAMAGE)) / 2.0f;
+        float shot = (weapon * TRUESHOT_WEAPON + rap * (TRUESHOT_RAP
+            + (HasTrueshotMarker(player, MOD_STEADY_AIM) ? STEADY_AIM_RAP : AIM_RAP) * float(aim)))
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
+        if (HasTrueshotMarker(player, MOD_PERFECT_SHOT))
+            shot *= PERFECT_SHOT;
+        if (HasTrueshotMarker(player, MOD_TRUESHOT_EXECUTIONER) && target->HealthBelowPct(EXECUTIONER_BELOW_PCT))
+            shot *= EXECUTIONER_MORE;
+        StateOf(player).TrueshotShot = shot;
+        bool deadeye = aim && HasTrueshotMarker(player, MOD_DEADEYE);
+        if (deadeye)
+        {
+            int32 crit = int32(DEADEYE_PER_AIM * float(aim));
+            player->CastCustomSpell(player, SPELL_DEADEYE, &crit, nullptr, nullptr, true);
+        }
+        Strike(player, target, SPELL_TRUESHOT_SHOT, shot);
+        if (deadeye)
+            player->RemoveAurasDueToSpell(SPELL_DEADEYE);
+    }
+
+    // Arcane Shot's or Chimera Shot's damage: Exposed Target (one shot 20% more; Marked Weakness two 60%), Follow-Up
+    // Shot (the next Arcane Shot within 6 sec 35% more, and 2 more Aim from it).
     float TrueshotDamage(Player* player, Unit* target, uint32 firstRank, float damage, bool triggered)
     {
         State& state = StateOf(player);
-        if (firstRank == SPELL_AIMED_SHOT && triggered && state.TrueshotPendingUntil
-            && Now() < state.TrueshotPendingUntil)
-        {
-            damage *= TRUESHOT_MORE;
-            if (HasTrueshotMarker(player, MOD_PERFECT_SHOT))
-                damage *= PERFECT_SHOT;
-            if (HasTrueshotMarker(player, MOD_STEADY_AIM))
-                damage *= STEADY_AIM_MORE;
+        if ((firstRank != SPELL_ARCANE_SHOT && firstRank != SPELL_CHIMERA_SHOT) || triggered)
             return damage;
-        }
-        if ((firstRank == SPELL_ARCANE_SHOT || firstRank == SPELL_CHIMERA_SHOT) && !triggered)
+        if (state.ExposedTarget == target->GetGUID() && state.ExposedShots
+            && target->GetAura(SPELL_EXPOSED_TARGET, player->GetGUID()))
         {
-            if (state.ExposedTarget == target->GetGUID() && target->GetAura(SPELL_EXPOSED_TARGET, player->GetGUID()))
+            damage *= HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? MARKED_WEAKNESS : EXPOSED_MORE;
+            if (!--state.ExposedShots)
             {
-                damage *= HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? MARKED_WEAKNESS : EXPOSED_MORE;
                 target->RemoveAurasDueToSpell(SPELL_EXPOSED_TARGET, player->GetGUID());
                 state.ExposedTarget.Clear();
             }
-            if (firstRank == SPELL_ARCANE_SHOT && state.FollowUpUntil)
+        }
+        if (firstRank == SPELL_ARCANE_SHOT && state.FollowUpUntil)
+        {
+            if (Now() < state.FollowUpUntil)
             {
-                if (Now() < state.FollowUpUntil)
-                    damage *= FOLLOW_UP_MORE;
-                state.FollowUpUntil = 0;
+                damage *= FOLLOW_UP_MORE;
+                state.FollowUpAim = true;
             }
+            state.FollowUpUntil = 0;
         }
         return damage;
     }
 
-    bool TrueshotPending(Player* player)
-    {
-        State& state = StateOf(player);
-        return state.TrueshotPendingUntil && Now() < state.TrueshotPendingUntil;
-    }
-
-    // Trueshot's Aimed Shot landing (its damage dealt, after its target's armor): the pierce, the mark, the charges,
-    // the recovery. The pierce and Marked Ricochet are shares of it, armor not taken again (93379 ignores it,
-    // hero_resources.cpp).
-    void TrueshotLanded(Player* player, Unit* target, float hit)
+    // Trueshot's shot landing (crit: it critically struck): the pierce, the mark, the charges, the recovery. The
+    // pierce and Marked Ricochet's bounces are shares of the shot before armor (each enemy's armor reduces its own).
+    void TrueshotLanded(Player* player, Unit* target, bool crit)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
-        state.TrueshotPendingUntil = 0;
+        float hit = state.TrueshotShot * (crit ? TRUESHOT_CRIT : 1.0f);
+        state.TrueshotShot = 0.0f;
         bool multi = state.MultiChargeUntil && Now() < state.MultiChargeUntil;
         state.MultiChargeUntil = 0;
         bool arcane = state.ArcaneChargeUntil && Now() < state.ArcaneChargeUntil;
         state.ArcaneChargeUntil = 0;
-        // The pierce behind the target.
+        // The pierce behind the target (Wide Trajectory: always the wide line).
+        bool wide = HasTrueshotMarker(player, MOD_WIDE_TRAJECTORY);
         float share = HasTrueshotMarker(player, MOD_PIERCING_SHOT) ? PIERCING_SHARE : TRUESHOT_PIERCE_SHARE;
-        if (HasTrueshotMarker(player, MOD_STEADY_AIM))
-            share *= STEADY_AIM_PIERCE;
         if (multi)
             share *= MULTI_PIERCE_MORE;
-        std::size_t most = TRUESHOT_PIERCES
-            + (multi && HasTrueshotMarker(player, MOD_WIDE_TRAJECTORY) ? WIDE_MORE_PIERCES : 0);
-        float width = multi ? WIDE_HALF_WIDTH : TRUESHOT_HALF_WIDTH;
+        if (wide)
+            share *= WIDE_MORE;
+        std::size_t most = wide ? WIDE_PIERCES : TRUESHOT_PIERCES;
+        float width = multi || wide ? WIDE_HALF_WIDTH : TRUESHOT_HALF_WIDTH;
         Position from = target->GetPosition();
         Position end = Toward(from, player->GetAngle(target), TRUESHOT_LINE);
         std::vector<Unit*> pierced;
@@ -5991,70 +6042,92 @@ namespace
             if (enemy != target && pierced.size() < most && SegmentDist(enemy->GetPosition(), from, end) <= width
                 && player->GetExactDist2d(enemy) > player->GetExactDist2d(target))
                 pierced.push_back(enemy);
-        for (Unit* enemy : pierced)
-            Strike(player, enemy, SPELL_TRUESHOT_PIERCE, hit * share);
-        bool marked = target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me);
-        if (marked)
+        if (hit > 0.0f)
+            for (Unit* enemy : pierced)
+                Strike(player, enemy, SPELL_TRUESHOT_PIERCE, hit * share);
+        if (target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
         {
             state.ExposedTarget = target->GetGUID();
+            state.ExposedShots = HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? WEAKNESS_SHOTS : 1;
             Lasting(player, target, SPELL_EXPOSED_TARGET, TRUESHOT_EXPOSED_MS);
-            if (HasTrueshotMarker(player, MOD_MARKED_RICOCHET))
+            if (HasTrueshotMarker(player, MOD_MARKED_RICOCHET) && hit > 0.0f)
+            {
+                std::size_t count = 0;
                 for (Unit* enemy : EnemiesAround(player, target, RICOCHET_RANGE))
-                    if (enemy != target)
-                    {
+                    if (enemy != target && count++ < RICOCHETS)
                         Strike(player, enemy, SPELL_TRUESHOT_PIERCE, hit * RICOCHET_SHARE);
-                        break;
-                    }
-        }
-        if (arcane)
-        {
-            float payload = player->GetTotalAttackPowerValue(RANGED_ATTACK)
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_ARCANE)
-                * (HasTrueshotMarker(player, MOD_ARCANE_ARROW) ? ARCANE_ARROW_POWER : ARCANE_PAYLOAD_POWER);
-            Strike(player, target, SPELL_ARCANE_PAYLOAD, payload);
-            if (HasTrueshotMarker(player, MOD_ARCANE_CALIBRATION))
-                for (std::size_t i = 0; i < pierced.size() && i < CALIBRATION_TARGETS; ++i)
-                    Strike(player, pierced[i], SPELL_ARCANE_PAYLOAD, payload * CALIBRATION_SHARE);
+            }
         }
         float rap = player->GetTotalAttackPowerValue(RANGED_ATTACK);
+        if (arcane)
+        {
+            float bonus = SchoolBonus(player, SPELL_SCHOOL_MASK_ARCANE);
+            Strike(player, target, SPELL_ARCANE_PAYLOAD, rap * bonus
+                * (HasTrueshotMarker(player, MOD_ARCANE_ARROW) ? ARCANE_ARROW_POWER : ARCANE_PAYLOAD_POWER));
+            if (HasTrueshotMarker(player, MOD_ARCANE_CALIBRATION))
+                for (Unit* enemy : pierced)
+                    Strike(player, enemy, SPELL_ARCANE_PAYLOAD, rap * bonus * CALIBRATION_RAP);
+        }
         if (HasTrueshotMarker(player, MOD_VENOM_ARROW) && target->GetAuraOfRankedSpell(SPELL_SERPENT_STING, me))
             Strike(player, target, SPELL_VENOM_ARROW,
                 rap * VENOM_ARROW_RAP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
-        if (HasTrueshotMarker(player, MOD_CONCUSSIVE_PIERCE) && target->GetAura(SPELL_CONCUSSIVE_SHOT, me))
-            Strike(player, target, SPELL_CONCUSSIVE_PIERCE,
-                rap * CONCUSSIVE_RAP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL));
         if (HasTrueshotMarker(player, MOD_QUICK_RECOVERY))
             for (uint32 id = SPELL_ARCANE_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
                 if (player->HasSpell(id))
-                    player->ModifySpellCooldown(id, -QUICK_RECOVERY_MS);
-        if (HasTrueshotMarker(player, MOD_HUNTERS_MOBILITY))
-            Lasting(player, player, SPELL_HUNTERS_MOBILITY, 4000);
+                    player->RemoveSpellCooldown(id, true);
         if (HasTrueshotMarker(player, MOD_FOLLOW_UP_SHOT))
             state.FollowUpUntil = Now() + FOLLOW_UP_MS;
         if (HasTrueshotMarker(player, MOD_STEADY_RECOVERY))
         {
+            state.SteadyRecoveryShots = STEADY_RECOVERY_SHOTS;
+            state.SteadyRecoveryUntil = Now() + STEADY_RECOVERY_MS;
             player->RemoveAurasDueToSpell(SPELL_STEADY_RECOVERY);
             player->CastSpell(player, SPELL_STEADY_RECOVERY, true);
         }
-        if (HasTrueshotMarker(player, MOD_MENDING_AIM) && Ready(state.RenewedAimAt, MENDING_AIM_EVERY_MS))
-            if (Pet* pet = player->GetPet(); pet && pet->IsAlive() && pet->GetAuraOfRankedSpell(SPELL_MEND_PET, me))
-            {
-                state.RenewedAimAt = Now();
-                Mend(player, pet, SPELL_MENDING_AIM, float(pet->GetMaxHealth()) * MENDING_AIM_PCT / 100.0f);
-            }
     }
 
-    // Trueshot's charges: Multi-Shot (a wider line), Silencing Shot (the payload).
-    void TrueshotCharge(Player* player, uint32 firstRank)
+    // Trueshot's charges: Multi-Shot (a wider line; Scattered Aim: 2 Aim for each enemy it hits past its target),
+    // Silencing Shot (the payload).
+    void TrueshotCharge(Player* player, uint32 firstRank, Unit* target, Unit* aimed)
     {
         State& state = StateOf(player);
         if (firstRank == SPELL_MULTI_SHOT)
+        {
             state.MultiChargeUntil = Now() + TRUESHOT_CHARGE_MS;
+            if (target != aimed && HasTrueshotMarker(player, MOD_SCATTERED_AIM))
+                GiveAim(player, SCATTERED_AIM_EACH);
+        }
         else if (firstRank == SPELL_SILENCING_SHOT)
             state.ArcaneChargeUntil = Now() + TRUESHOT_CHARGE_MS;
     }
 
-    // Trueshot (2 sec; Steady Aim's 2.5) in Aimed Shot's place while the rune is bound.
+    // Steady Shot's or Arcane Shot's hit: its Aim (Quick Recovery: Arcane Shot's 2; Follow-Up Shot's 2 more). Steady
+    // Shot's also 1 sec off Trueshot's cooldown (Steady Recovery's two: 2 sec), the bound windup's.
+    void TrueshotAimShot(Player* player, uint32 firstRank)
+    {
+        State& state = StateOf(player);
+        if (firstRank == SPELL_ARCANE_SHOT)
+        {
+            uint8 aim = HasTrueshotMarker(player, MOD_QUICK_RECOVERY) ? QUICK_RECOVERY_AIM : 1;
+            if (state.FollowUpAim)
+                aim += FOLLOW_UP_AIM;
+            state.FollowUpAim = false;
+            GiveAim(player, aim);
+            return;
+        }
+        GiveAim(player, 1);
+        int32 cut = STEADY_CUT_MS;
+        if (state.SteadyRecoveryShots && Now() < state.SteadyRecoveryUntil)
+        {
+            --state.SteadyRecoveryShots;
+            cut = STEADY_RECOVERY_CUT_MS;
+        }
+        for (uint32 id : { SPELL_TRUESHOT, SPELL_TRUESHOT_STEADY })
+            if (player->HasSpell(id))
+                player->ModifySpellCooldown(id, -cut);
+    }
+
+    // Trueshot (1.5 sec; Steady Aim's 2.5) in Aimed Shot's place while the rune is bound.
     void TeachTrueshot(Player* player, bool bound)
     {
         bool steady = bound && HasTrueshotMarker(player, MOD_STEADY_AIM);
@@ -6062,6 +6135,8 @@ namespace
             false);
         LegendaryRunes::ReplaceAbility(player, steady ? SPELL_TRUESHOT_STEADY : SPELL_TRUESHOT, { SPELL_AIMED_SHOT },
             bound);
+        if (!bound)
+            player->RemoveAurasDueToSpell(SPELL_AIM);
     }
 
     // ---- Scarlet Benediction -----------------------------------------------------------------------------------
@@ -6917,6 +6992,18 @@ namespace
             player->CastCustomSpell(enemy, SPELL_PHANTOM_STRIKE, &points, nullptr, nullptr, true);
     }
 
+    // The phantom's sweep: up to 2 other enemies within 8 yards of its victim for 30% of its strike (Shadow Cleave:
+    // 3 for 40%), struck or (Open Wound) bleeding as the victim does.
+    void PhantomSweep(Player* player, Unit* victim, float amount)
+    {
+        bool cleave = HasBladeMarker(player, MOD_SHADOW_CLEAVE);
+        std::size_t most = cleave ? CLEAVE_TARGETS : SWEEP_TARGETS, count = 0;
+        float sweep = amount * (cleave ? CLEAVE_SHARE : SWEEP_SHARE);
+        for (Unit* enemy : EnemiesAround(player, victim, CLEAVE_RADIUS))
+            if (enemy != victim && count++ < most)
+                PhantomBlow(player, enemy, sweep);
+    }
+
     // After the phantom's hit: the next Sinister Strike 10 Energy cheaper (Fatal Opening: the next builder too);
     // on the Hero's Shadow Word: Pain target, Phantom Wound; Frost Phantom, Flame Phantom, Marked Execution,
     // Corrupted Blade, Restoring Phantom, Bleeding Follow-Through on theirs.
@@ -6961,8 +7048,8 @@ namespace
     }
 
     // The phantom arriving: on its victim (Death Follows: the nearest enemy within 10 yards if it died first, once),
-    // all of it at once (Executioner 40% more), in 3 quick cuts (Thousand Cuts, 15% more; one bleed with Open Wound)
-    // or with up to 3 more enemies within 8 yards at half (Shadow Cleave). Then the aftermath.
+    // all of it at once (Executioner 30% more) or in 3 quick cuts (Thousand Cuts, 15% more, each sweeping a third;
+    // one bleed with Open Wound), with its sweep (of the strike before the option). Then the aftermath.
     void Phantom(Player* player, ObjectGuid victimGuid, Position at, float amount)
     {
         Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
@@ -6992,35 +7079,32 @@ namespace
             PhantomBlow(player, victim, amount * EXECUTIONER);
         else if (HasBladeMarker(player, MOD_THOUSAND_CUTS) && !HasBladeMarker(player, MOD_OPEN_WOUND))
         {
-            float cut = amount * THOUSAND_CUTS / CUTS;
+            float cut = amount * THOUSAND_CUTS / CUTS, swept = amount / CUTS;
             ObjectGuid target = victim->GetGUID();
             for (uint32 i = 0; i < CUTS; ++i)
-                player->m_Events.AddEventAtOffset([player, target, cut]()
+                player->m_Events.AddEventAtOffset([player, target, cut, swept]()
                 {
                     Unit* unit = ObjectAccessor::GetUnit(*player, target);
-                    if (player->IsInWorld() && Valid(player, unit))
-                        PhantomBlow(player, unit, cut);
+                    if (!player->IsInWorld() || !Valid(player, unit))
+                        return;
+                    PhantomBlow(player, unit, cut);
+                    PhantomSweep(player, unit, swept);
                 }, Milliseconds(i * CUT_SPACING_MS));
         }
         else if (HasBladeMarker(player, MOD_THOUSAND_CUTS))
             PhantomBlow(player, victim, amount * THOUSAND_CUTS);
         else
             PhantomBlow(player, victim, amount);
-        if (HasBladeMarker(player, MOD_SHADOW_CLEAVE))
-        {
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(player, victim, CLEAVE_RADIUS))
-                if (enemy != victim && count++ < CLEAVE_TARGETS)
-                    PhantomBlow(player, enemy, amount * CLEAVE_SHARE);
-        }
+        if (!HasBladeMarker(player, MOD_THOUSAND_CUTS) || HasBladeMarker(player, MOD_OPEN_WOUND))
+            PhantomSweep(player, victim, amount);
         Lasting(player, player, SPELL_PHANTOM_RUSH, PHANTOM_RUSH_MS);
         if (HasBladeMarker(player, MOD_VANISHING_ACT))
             Lasting(player, player, SPELL_VANISHING_ACT, VANISHING_ACT_MS);
         PhantomAftermath(player, victim, amount);
     }
 
-    // Eviscerate's hit: the phantom, twice it, 0.6 sec later (0.1 with Quick Death; 2 sec and 40% more with
-    // Patient Killer; 20% more as Open Wound's bleed).
+    // Eviscerate's hit: the phantom, 290% of it, 0.6 sec later (0.1 with Fatal Opening; 2 sec and 30% more with
+    // Perfect Ambush; 20% more as Open Wound's bleed).
     void QueuePhantom(Player* player, Unit* victim, float damage)
     {
         if (damage <= 0.0f)
@@ -7103,18 +7187,22 @@ namespace
         return pet && pet->IsAlive() && pet->HasAura(SPELL_BESTIAL_WRATH, player->GetGUID());
     }
 
-    // A Spectral Beast for ms on the pet's enemy (else the Hero's target), at its side; 8 at most (the oldest simply
-    // goes, no farewell). Needs a living pet and an enemy.
-    void Unleash(Player* player, uint32 ms)
+    // A Spectral Beast for ms (Long Hunt: 14 sec, Bestial Wrath's 6) on the enemy given, else the pet's enemy, else
+    // the Hero's target, at its side; 8 at most (the oldest simply goes, no farewell). Needs a living pet and an
+    // enemy.
+    void Unleash(Player* player, uint32 ms, Unit* target = nullptr)
     {
         Pet* pet = player->GetPet();
         if (!pet || !pet->IsAlive())
             return;
-        Unit* target = pet->GetVictim();
+        if (!Valid(player, target))
+            target = pet->GetVictim();
         if (!Valid(player, target))
             target = player->GetSelectedUnit();
         if (!Valid(player, target) || !player->IsWithinDistInMap(target, BEAST_RANGE))
             return;
+        if (HasHuntMarker(player, MOD_LONG_HUNT))
+            ms = ms >= BEAST_MS ? LONG_HUNT_MS : LONG_WRATH_MS;
         std::vector<Creature*> beasts = LiveBeasts(player);
         State& state = StateOf(player);
         if (beasts.size() >= MAX_BEASTS)
@@ -7147,7 +7235,13 @@ namespace
                 int32(WRATH_KILL_COMMAND_MS) - int32(player->GetSpellCooldownDelay(SPELL_KILL_COMMAND)));
     }
 
-    // Arcane Shot on a beast's target: its next bite there 20% more (Arcane Hunt 40%; one charge, 6 sec).
+    // Multi-Shot: a beast at each enemy it hits (3; Scattering Volley 4), for 10 sec.
+    void HuntMultiShot(Player* player, Unit* target)
+    {
+        Unleash(player, BEAST_MS, target);
+    }
+
+    // Arcane Shot on a beast's target: its next bite there 20% more (Arcane Hunt 80%; one charge, 6 sec).
     void HuntArcane(Player* player, Unit* target)
     {
         for (Creature* beast : LiveBeasts(player))
@@ -9821,10 +9915,10 @@ namespace
             Renew(player, SPELL_LOADED_POWDER);
     }
 
-    // Pistol Shot on its target: 60% of attack power (Heavy Caliber 40% more; Dead Aim, Arcane Powder) and a combo
+    // Pistol Shot on its target: 110% of attack power (Heavy Caliber 40% more; Dead Aim, Arcane Powder) and a combo
     // point; Gunslinger, twice at 65%; Scattershot, a 10-yard cone, up to 3 more for half. Then Loaded Steel, the
     // powder's explosion, Storm Pistol, Marked Shot, Frozen Powder, Cut and Run, Efficient Duelist, Healing Powder,
-    // Arcane Powder (the next Pistol Shot within 8 sec 25% more).
+    // Arcane Powder (the next Pistol Shot within 12 sec 25% more).
     void FirePistol(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -9949,9 +10043,8 @@ namespace
         return 0;
     }
 
-    // Broadside: 3 blasts at its target (30% of attack power plus 5% a combo point, to it and up to 7 within 8 yards
-    // each),
-    // the last a great explosion.
+    // Broadside: 3 blasts at its target (45% of attack power plus 7% a combo point, to it and up to 7 within 8 yards
+    // each), the last a great explosion.
     void FireBroadside(Player* player, Unit* target, uint8 points)
     {
         float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * (BROADSIDE_AP + BROADSIDE_AP_PER_POINT * points)
@@ -12536,7 +12629,7 @@ class spell_titan_rune_shattered_sun : public SpellScript
     }
 };
 
-// Trueshot (both windups): released, the Hero's Aimed Shot at its target (ReleaseTrueshot).
+// Trueshot (both windups): released, the rune's shot at its target (ReleaseTrueshot).
 class spell_titan_rune_trueshot : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_trueshot);
@@ -12551,6 +12644,32 @@ class spell_titan_rune_trueshot : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_titan_rune_trueshot::Release, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Trueshot's shot landing: its pierce, the mark, the charges and the recovery (TrueshotLanded); nothing if it missed.
+class spell_titan_rune_trueshot_shot : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_trueshot_shot);
+
+    void Landed()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->HasAura(SPELL_RUNE_TRUESHOT))
+            return;
+        bool crit = false;
+        for (TargetInfo const& info : *GetSpell()->GetUniqueTargetInfo())
+            if (info.targetGUID == target->GetGUID())
+                crit = info.crit;
+        if (GetHitDamage() <= 0)
+            StateOf(player).TrueshotShot = 0.0f;
+        TrueshotLanded(player, target, crit);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_trueshot_shot::Landed);
     }
 };
 
@@ -13573,12 +13692,16 @@ class spell_titan_rune_extended_hit : public SpellScript
             RiftHit(player, target, first);
         if (hostile && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
             NorthHit(player, target, first);
+        if (hostile && first == SPELL_MULTI_SHOT && !GetSpell()->IsTriggered()
+            && player->HasAura(SPELL_RUNE_WILD_HUNT))
+            HuntMultiShot(player, target);
         if (hostile && player->HasAura(SPELL_RUNE_TRUESHOT))
         {
-            if (first == SPELL_AIMED_SHOT && GetSpell()->IsTriggered() && TrueshotPending(player))
-                TrueshotLanded(player, target, float(GetHitDamage()));
-            else if ((first == SPELL_MULTI_SHOT || first == SPELL_SILENCING_SHOT) && !GetSpell()->IsTriggered())
-                TrueshotCharge(player, first);
+            if ((first == SPELL_MULTI_SHOT || first == SPELL_SILENCING_SHOT) && !GetSpell()->IsTriggered())
+                TrueshotCharge(player, first, target, GetExplTargetUnit());
+            else if ((first == SPELL_STEADY_SHOT || first == SPELL_ARCANE_SHOT) && !GetSpell()->IsTriggered()
+                && GetHitDamage() > 0)
+                TrueshotAimShot(player, first);
         }
         if (player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION))
             ScarletHit(player, target, first, GetSpell(), _castHeal, _opened);
@@ -13708,8 +13831,7 @@ class spell_titan_rune_extended_hit : public SpellScript
             damage *= LavaLashMultiplier(player);
         if (first == SPELL_FROST_STRIKE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
             damage = NorthStrikeDamage(player, damage);
-        if ((first == SPELL_AIMED_SHOT || first == SPELL_ARCANE_SHOT || first == SPELL_CHIMERA_SHOT)
-            && player->HasAura(SPELL_RUNE_TRUESHOT))
+        if ((first == SPELL_ARCANE_SHOT || first == SPELL_CHIMERA_SHOT) && player->HasAura(SPELL_RUNE_TRUESHOT))
             damage = TrueshotDamage(player, target, first, damage, GetSpell()->IsTriggered());
         SetHitDamage(int32(damage));
     }
@@ -14586,13 +14708,12 @@ class spell_titan_rune_kill_command : public SpellScript
     }
 };
 
-// The Wild Hunt's Spectral Beast (910123): the Hero's pet's look, ghostly, no threat; for 10 sec (Kill Command's)
-// or 4 (Bestial Wrath's) it chases its prey and bites every 1.5 sec for 60% of the pet's swing (Alpha Predator 30%
-// more; Pack Ravager: 2 more enemies within 5 yards at half; Ghostfang: a refreshing bleed of a quarter of a bite a
-// second).
-// Its prey dead, it goes (Blood Scent: on to the Hero's target, else the nearest enemy); Hunter's Command: it turns
-// to the Hero's target. Its natural end: Final Pounce (a bite at 200%), Frenzied Farewell (4 quick bites at 60%)
-// or Parting Howl (the Hero's pet 30% stronger for 6 sec).
+// The Wild Hunt's Spectral Beast (910123): the Hero's pet's look, ghostly, no threat; for 10 sec (Kill Command's,
+// Multi-Shot's) or 4 (Bestial Wrath's) it chases its prey and bites every 1.5 sec for 11% of the Hero's ranged
+// attack power, tearing up to 2 other enemies within 5 yards for 90% as much (Alpha Predator 25% more; Pack
+// Ravager: 3 for 80%; Ghostfang: a refreshing bleed of a tenth of each a second). Its prey dead, it hunts on: the
+// Hero's target, else the nearest enemy. As it fades: Final Pounce (a bite at 150%), Frenzied Farewell (4 quick
+// bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Marked Finale or Healing Companion.
 struct npc_titan_rune_spectral_beast : public ScriptedAI
 {
     npc_titan_rune_spectral_beast(Creature* creature) : ScriptedAI(creature) { }
@@ -14609,9 +14730,8 @@ struct npc_titan_rune_spectral_beast : public ScriptedAI
         me->SetObjectScale(pet->GetObjectScale());
         me->AddAura(SPELL_SPECTRAL_BEAST, me);
         me->SetReactState(REACT_PASSIVE);
-        float swing = (pet->GetFloatValue(UNIT_FIELD_MINDAMAGE) + pet->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2.0f
-            * pet->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_NORMAL);
-        _bite = std::max(swing, 2.0f * owner->GetLevel()) * BITE_SHARE;
+        _bite = std::max(1.0f, owner->GetTotalAttackPowerValue(RANGED_ATTACK) * BITE_RAP
+            * SchoolBonus(owner, SPELL_SCHOOL_MASK_NORMAL));
         scheduler.Schedule(300ms, [this](TaskContext bite)
         {
             Hunt();
@@ -14628,8 +14748,11 @@ struct npc_titan_rune_spectral_beast : public ScriptedAI
         });
     }
 
+    // Its prey (Unleash, Storm Hunt): the first is the one Fixed Prey bites harder.
     void SetGUID(ObjectGuid const& guid, int32 /*id*/) override
     {
+        if (!_first)
+            _first = guid;
         _prey = guid;
     }
 
@@ -14646,19 +14769,12 @@ private:
         return ObjectAccessor::GetPlayer(*me, _owner);
     }
 
+    // Its prey, else (dead or gone) the Hero's target, else the nearest enemy.
     Unit* Prey(Player* hero)
     {
         auto fits = [&](Unit* unit) { return Valid(hero, unit) && me->IsWithinDistInMap(unit, BEAST_RANGE); };
-        if (HasHuntMarker(hero, MOD_HUNTERS_COMMAND))
-            if (Unit* chosen = hero->GetSelectedUnit(); fits(chosen))
-            {
-                _prey = chosen->GetGUID();
-                return chosen;
-            }
         if (Unit* prey = _prey ? ObjectAccessor::GetUnit(*me, _prey) : nullptr; fits(prey))
             return prey;
-        if (!HasHuntMarker(hero, MOD_BLOOD_SCENT))
-            return nullptr;
         Unit* next = hero->GetSelectedUnit();
         if (!fits(next))
         {
@@ -14677,40 +14793,49 @@ private:
         me->CastCustomSpell(prey, spellId, &damage, nullptr, nullptr, true);
     }
 
+    // The tear: up to 2 other enemies within 5 yards of the prey for 90% (Pack Ravager: 3 for 80%), each bleeding
+    // with Ghostfang.
+    void Tear(Player* hero, Unit* prey, float amount, uint32 spellId)
+    {
+        bool ravager = HasHuntMarker(hero, MOD_PACK_RAVAGER);
+        std::size_t most = ravager ? PACK_RAVAGER_TARGETS : RAVAGER_TARGETS, count = 0;
+        float torn = amount * (ravager ? PACK_RAVAGER_SHARE : RAVAGER_SHARE);
+        bool ghostfang = HasHuntMarker(hero, MOD_GHOSTFANG);
+        for (Unit* enemy : EnemiesAround(hero, prey, RAVAGER_RADIUS))
+            if (enemy != prey && count++ < most)
+            {
+                Smite(enemy, spellId, torn);
+                if (ghostfang)
+                {
+                    int32 tick = std::max<int32>(1, int32(torn * GHOSTFANG_SHARE));
+                    Lasting(hero, enemy, SPELL_GHOSTFANG, GHOSTFANG_MS, &tick);
+                }
+            }
+    }
+
+    // A bite of share (a farewell's), and its tear. The marked target 15% more (Marked Alpha 50%), Arcane Shot's
+    // charge, Storm Hunt's Nature and Frostfang on the prey only.
     void Bite(Player* hero, Unit* prey, float share, uint32 spellId = SPELL_SPECTRAL_BITE)
     {
-        bool marked = prey->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, hero->GetGUID()) != nullptr;
         float amount = _bite * share * (HasHuntMarker(hero, MOD_ALPHA_PREDATOR) ? ALPHA_PREDATOR : 1.0f)
-            * (HasHuntMarker(hero, MOD_FIXED_PREY) ? FIXED_PREY : 1.0f) * (marked ? HUNT_MARK : 1.0f)
-            * HuntCharge(hero, prey);
+            * (HasHuntMarker(hero, MOD_FIXED_PREY) && prey->GetGUID() == _first ? FIXED_PREY : 1.0f);
+        float bitten = amount * HuntCharge(hero, prey);
+        if (prey->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, hero->GetGUID()))
+            bitten *= HasHuntMarker(hero, MOD_MARKED_ALPHA) ? MARKED_ALPHA : HUNT_MARK;
         me->SetFacingToObject(prey);
         me->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
-        Smite(prey, spellId, amount);
+        Smite(prey, spellId, bitten);
         if (float nature = HuntStormCharge(hero); nature > 0.0f)
             Smite(prey, SPELL_STORM_HUNT, nature);
         if (HasHuntMarker(hero, MOD_FROSTFANG) && prey->HasAura(SPELL_FROST_FEVER, hero->GetGUID()))
             Smite(prey, SPELL_FROSTFANG, hero->GetTotalAttackPowerValue(RANGED_ATTACK) * FROSTFANG_RAP
                 * SchoolBonus(hero, SPELL_SCHOOL_MASK_FROST));
-        if (marked && HasHuntMarker(hero, MOD_MARKED_ALPHA))
-            for (Unit* enemy : EnemiesAround(hero, prey, RAVAGER_RADIUS))
-                if (enemy != prey)
-                {
-                    Smite(enemy, SPELL_SPECTRAL_BITE, amount * MARKED_ALPHA_SHARE);
-                    break;
-                }
-        if (HasHuntMarker(hero, MOD_PACK_RAVAGER))
-        {
-            int32 cleave = std::max<int32>(1, int32(amount * RAVAGER_SHARE));
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(hero, prey, RAVAGER_RADIUS))
-                if (enemy != prey && count++ < RAVAGER_TARGETS)
-                    me->CastCustomSpell(enemy, SPELL_SPECTRAL_BITE, &cleave, nullptr, nullptr, true);
-        }
         if (HasHuntMarker(hero, MOD_GHOSTFANG))
         {
-            int32 tick = std::max<int32>(1, int32(amount * GHOSTFANG_SHARE));
+            int32 tick = std::max<int32>(1, int32(bitten * GHOSTFANG_SHARE));
             Lasting(hero, prey, SPELL_GHOSTFANG, GHOSTFANG_MS, &tick);
         }
+        Tear(hero, prey, amount, spellId);
     }
 
     void Hunt()
@@ -14739,14 +14864,13 @@ private:
             return;
         if (HasHuntMarker(hero, MOD_PARTING_HOWL))
         {
-            if (Pet* pet = hero->GetPet(); pet && pet->IsAlive())
-            {
-                pet->RemoveAurasDueToSpell(SPELL_PARTING_HOWL);
-                pet->CastSpell(pet, SPELL_PARTING_HOWL, true);
-            }
+            for (uint32 id = SPELL_MULTI_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
+                if (hero->HasSpell(id))
+                    hero->ModifySpellCooldown(id, -PARTING_MULTI_MS);
             return;
         }
         Unit* prey = Prey(hero);
+        float rap = hero->GetTotalAttackPowerValue(RANGED_ATTACK) * SchoolBonus(hero, SPELL_SCHOOL_MASK_NORMAL);
         if (HasHuntMarker(hero, MOD_MARKED_FINALE))
         {
             Unit* marked = prey && prey->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, hero->GetGUID()) ? prey
@@ -14754,14 +14878,13 @@ private:
             if (!Valid(hero, marked) || !marked->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, hero->GetGUID())
                 || !me->IsWithinDistInMap(marked, BEAST_RANGE))
                 return;
-            float pounce = hero->GetTotalAttackPowerValue(RANGED_ATTACK) * MARKED_FINALE_RAP
-                * SchoolBonus(hero, SPELL_SCHOOL_MASK_NORMAL);
+            float pounce = rap * MARKED_FINALE_RAP;
             me->SetFacingToObject(marked);
             Smite(marked, SPELL_FINAL_POUNCE, pounce);
             std::size_t count = 0;
             for (Unit* enemy : EnemiesAround(hero, marked, RAVAGER_RADIUS))
                 if (enemy != marked && count++ < RAVAGER_TARGETS)
-                    Smite(enemy, SPELL_SPECTRAL_BITE, pounce * MARKED_FINALE_SHARE);
+                    Smite(enemy, SPELL_FINAL_POUNCE, pounce * MARKED_FINALE_SHARE);
             return;
         }
         if (HasHuntMarker(hero, MOD_HEALING_COMPANION))
@@ -14772,8 +14895,10 @@ private:
             int32 heal = std::max<int32>(1, int32(pet->CountPctFromMaxHealth(int32(COMPANION_HEAL_PCT))));
             hero->CastCustomSpell(pet, SPELL_HEALING_COMPANION, &heal, nullptr, nullptr, true);
             if (prey)
-                Smite(prey, SPELL_SPECTRAL_BITE, hero->GetTotalAttackPowerValue(RANGED_ATTACK) * COMPANION_RAP
-                    * SchoolBonus(hero, SPELL_SCHOOL_MASK_NORMAL));
+            {
+                Smite(prey, SPELL_SPECTRAL_BITE, rap * COMPANION_RAP);
+                Tear(hero, prey, rap * COMPANION_RAP, SPELL_SPECTRAL_BITE);
+            }
             return;
         }
         if (!prey)
@@ -14790,7 +14915,7 @@ private:
                 });
     }
 
-    ObjectGuid _owner, _prey, _chasing;
+    ObjectGuid _owner, _prey, _first, _chasing;
     float _bite = 1.0f;
 };
 
@@ -14821,6 +14946,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_mind_blast);
     RegisterSpellScript(spell_titan_rune_shattered_sun);
     RegisterSpellScript(spell_titan_rune_trueshot);
+    RegisterSpellScript(spell_titan_rune_trueshot_shot);
     RegisterSpellScript(spell_titan_rune_stormstrike_hit);
     RegisterSpellScript(spell_titan_rune_thunderbomb);
     RegisterSpellScript(spell_titan_rune_scarlet_ability);

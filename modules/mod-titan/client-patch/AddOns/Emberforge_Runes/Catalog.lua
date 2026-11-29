@@ -705,21 +705,23 @@ EmberforgeRunesCatalog = {
       builtFrom = "Your combo points",
       spentWith = "Eviscerate",
       resource = "Phantom strikes",
-      core = "Eviscerate calls a phantom assassin behind its victim. 0.6 sec later it strikes for 200% of " ..
-          "Eviscerate's damage, and your Energy regenerates 100% faster for 4 sec. The phantom cannot critically " ..
-          "strike and triggers nothing, poisons included. More combo points, a bigger Eviscerate, a bigger phantom. " ..
-          "Backstab marks its target for 6 sec: the phantom spends the mark for 25% more damage. After the phantom " ..
-          "strikes, your next Sinister Strike within 6 sec costs 10 less Energy. Shadow Word: Pain: the phantom on " ..
+      core = "Eviscerate calls a phantom assassin behind its victim. 0.6 sec later it strikes for 290% of " ..
+          "Eviscerate's damage, and your Energy regenerates 100% faster for 8 sec. Its strike also sweeps up to 2 " ..
+          "other enemies within 8 yards for 30% of it. The phantom cannot critically strike and triggers nothing, " ..
+          "poisons included. More combo points, a bigger Eviscerate, a bigger phantom. Backstab marks its target " ..
+          "for 6 sec: the phantom spends the mark for 25% more damage. After the phantom strikes, your next " ..
+          "Sinister Strike within 6 sec costs 10 less Energy. Shadow Word: Pain: the phantom on " ..
           "your Pain target leaves Phantom Wound, 20% of its damage over 6 sec.",
       loop = "Build combo points, then Eviscerate: your blow, then the phantom's.",
       mods = {
         { name = "Executioner",
-          text = "The phantom deals 40% more damage: 280% of Eviscerate's damage." },
+          text = "The phantom deals 30% more damage: 377% of Eviscerate's damage." },
         { name = "Thousand Cuts",
-          text = "The phantom strikes 3 times, 0.2 sec apart, for 230% of Eviscerate's damage in all." },
+          text = "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's damage in all (each " ..
+              "sweeping)." },
         { name = "Shadow Cleave",
-          text = "The phantom also strikes up to 3 other enemies within 8 yards for 100% of Eviscerate's " ..
-              "damage each." },
+          text = "The phantom's sweep reaches up to 3 other enemies for 40% of its strike (116% of Eviscerate's " ..
+              "damage each) instead of 2 for 30%." },
         { name = "Frost Phantom",
           text = "The phantom on your Frost Fever target also deals 20% of your attack power as Frost damage." },
         { name = "Flame Phantom",
@@ -728,10 +730,10 @@ EmberforgeRunesCatalog = {
           text = "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and your next Sinister Strike, " ..
               "Backstab, Hemorrhage or Ghostly Strike within 6 sec costs 10 less Energy." },
         { name = "Perfect Ambush",
-          text = "The phantom waits 2 sec, then strikes for 280% of Eviscerate's damage." },
+          text = "The phantom waits 2 sec, then strikes 30% harder: 377% of Eviscerate's damage." },
         { name = "Open Wound",
-          text = "The phantom leaves a bleed instead: 240% of Eviscerate's damage over 4 sec. Refreshed, " ..
-              "never stacked." },
+          text = "The phantom leaves a bleed instead: 348% of Eviscerate's damage over 4 sec (its sweep too). " ..
+              "Refreshed, never stacked." },
         { name = "Marked Execution",
           text = "The phantom on your Hunter's Mark target also strikes one other enemy within 8 yards for half its " ..
               "damage." },
@@ -764,62 +766,64 @@ EmberforgeRunesCatalog = {
       role = "DPS (Hunter, with a pet)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_WildHunt",
-      keywords = "hunter pet beast spectral wolf companion summon kill command bleed physical hunter's mark arcane " ..
-          "shot icy touch frost fever lightning bolt mend pet",
+      keywords = "hunter pet beast spectral wolf companion summon kill command multi-shot bleed physical hunter's " ..
+          "mark arcane shot icy touch frost fever lightning bolt mend pet",
       slots = { "Spectral Beast", "The Hunt", "Final Attack" },
       builtFrom = "Your pet",
-      spentWith = "Kill Command, Bestial Wrath",
+      spentWith = "Kill Command, Bestial Wrath, Multi-Shot",
       resource = "Spectral Beasts, up to 8",
       core = "Kill Command unleashes a Spectral Beast in your pet's likeness on its target for 10 sec, as well as " ..
-          "empowering your pet. Each beast bites every 1.5 sec for 60% of your pet's attack and goes when its prey " ..
-          "dies; up to 8 hunt at once. During Bestial Wrath, Kill Command recovers in 5 sec and a beast joins the " ..
-          "hunt every second for 4 sec. Needs a living pet and an enemy. Hunter's Mark: beasts deal 15% more to " ..
-          "your marked target. Arcane Shot on a beast's target makes the next bite there deal 20% more (6 sec).",
-      loop = "Kill Command whenever it is ready; Bestial Wrath to unleash the whole pack, Kill Command every 5 sec.",
+          "empowering your pet. Multi-Shot looses a Spectral Beast at each enemy it hits (10 sec). Each beast bites " ..
+          "its prey every 1.5 sec for 11% of your ranged attack power and tears up to 2 other enemies within 5 " ..
+          "yards of it for 90% as much. Up to 8 hunt at once (a new one sends the oldest away). When its prey dies, " ..
+          "a beast hunts on: your target, else the nearest enemy. During Bestial Wrath, Kill Command recovers in 5 " ..
+          "sec and a beast joins the hunt every second for 4 sec. Needs a living pet and an enemy. Hunter's Mark: " ..
+          "beasts deal 15% more to your marked target. Arcane Shot on a beast's prey makes the next bite there deal " ..
+          "20% more (6 sec).",
+      loop = "Multi-Shot and Kill Command whenever they are ready; Bestial Wrath to unleash the whole pack.",
       mods = {
         { name = "Alpha Predator",
-          text = "Spectral Beasts bite for 78% of your pet's attack instead of 60%." },
+          text = "Spectral Beasts bite and tear 25% harder." },
         { name = "Pack Ravager",
-          text = "Each Spectral Beast bite also hits up to 2 other enemies within 5 yards for 30% of your " ..
-              "pet's attack." },
+          text = "A beast's tear reaches up to 3 other enemies, for 80% of its bite." },
         { name = "Ghostfang",
-          text = "Each bite makes its target bleed for 15% of your pet's attack every second for 4 sec. " ..
-              "Refreshed, never stacked." },
+          text = "Each bite and tear makes its target bleed for 10% of it every second for 4 sec. Refreshed, never " ..
+              "stacked." },
         { name = "Marked Alpha",
-          text = "A bite on your marked target also bites one other enemy within 5 yards for 50% as much." },
+          text = "Beasts deal 50% more to your marked target instead of 15%." },
         { name = "Frostfang",
-          text = "Bites on your Frost Fever target also deal 10% of your ranged attack power as Frost damage." },
+          text = "Bites on your Frost Fever target also deal 2.5% of your ranged attack power as Frost damage." },
         { name = "Fixed Prey",
-          text = "Spectral Beasts hold to their first prey and bite it for 20% more." },
-        { name = "Hunter's Command",
-          text = "Your Spectral Beasts switch to whatever enemy you target." },
-        { name = "Blood Scent",
-          text = "When its prey dies, a Spectral Beast hunts on: your target, else the nearest enemy." },
+          text = "Spectral Beasts bite their first prey 20% harder (they hunt on when it dies)." },
+        { name = "Long Hunt",
+          text = "Spectral Beasts hunt for 14 sec instead of 10 (Bestial Wrath's for 6 instead of 4)." },
+        { name = "Scattering Volley",
+          text = "Multi-Shot hits up to 4 enemies, a beast at each." },
         { name = "Arcane Hunt",
-          text = "Arcane Shot's empowered bite deals 40% more instead of 20%." },
+          text = "Arcane Shot's empowered bite deals 80% more instead of 20%." },
         { name = "Storm Hunt",
-          text = "Lightning Bolt sends your Spectral Beasts to its target, their next bite adding 20% of your spell " ..
-              "power as Nature damage, once every 6 sec." },
+          text = "Lightning Bolt sends your beasts to its target, their next bite adding 20% of your spell power as " ..
+              "Nature damage, once every 6 sec." },
         { name = "Final Pounce",
-          text = "As a Spectral Beast fades, it pounces for 120% of your pet's attack." },
+          text = "As a Spectral Beast fades, it pounces for 150% of a bite (and tears)." },
         { name = "Frenzied Farewell",
-          text = "As a Spectral Beast fades, it bites 4 times in a flurry, 36% of your pet's attack each." },
+          text = "As a Spectral Beast fades, it bites 4 times in a flurry, 40% of a bite each (each tearing)." },
         { name = "Parting Howl",
-          text = "As a Spectral Beast fades, your pet deals 30% more damage for 6 sec." },
+          text = "As a Spectral Beast fades, Multi-Shot comes back 1 sec sooner." },
         { name = "Marked Finale",
-          text = "As a Spectral Beast fades, it pounces your marked target for 35% of your ranged attack power, and " ..
-              "up to 2 enemies within 5 yards for 40% of that." },
+          text = "As a Spectral Beast fades, it pounces your marked target for 45% of your ranged attack power, and " ..
+              "up to 2 enemies within 5 yards for half of that." },
         { name = "Healing Companion",
           text = "As a Spectral Beast fades with your Mend Pet on your pet, it heals your pet for 5% of its health " ..
-              "and bites for 25% of your ranged attack power." },
+              "and bites for 40% of your ranged attack power (tearing)." },
       },
       builds = {
         { name = "The Alpha", mods = { "Alpha Predator", "Fixed Prey", "Final Pounce" },
           text = "One prey, torn apart." },
-        { name = "The Pack", mods = { "Pack Ravager", "Blood Scent", "Frenzied Farewell" },
+        { name = "The Pack", mods = { "Pack Ravager", "Scattering Volley", "Frenzied Farewell" },
           text = "Tear through every enemy near." },
-        { name = "The Huntmaster", mods = { "Ghostfang", "Hunter's Command", "Parting Howl" },
-          text = "The beast follows your lead." },
+        { name = "The Huntmaster", mods = { "Ghostfang", "Long Hunt", "Parting Howl" },
+          text = "A longer hunt, a faster volley." },
       },
     },
     { id = 34,
@@ -1391,12 +1395,12 @@ EmberforgeRunesCatalog = {
       resource = "Opening Shot, one held",
       core = "Sinister Strike becomes Sabre Slash: its damage and combo point, a sabre's look. Every third Sabre " ..
           "Slash that hits readies Opening Shot for 8 sec (one held), for Pistol Shot: 10 Energy, 6 sec cooldown, " ..
-          "an enemy within 20 yards, 60% of your attack power as Physical damage and 1 combo point. After a Pistol " ..
+          "an enemy within 20 yards, 110% of your attack power as Physical damage and 1 combo point. After a Pistol " ..
           "Shot, your next Sabre Slash within 6 sec deals 15% more and also strikes one enemy nearby for 40%. " ..
           "Eviscerate while Opening Shot is ready makes your next Pistol Shot deal 10% more for each combo point " ..
           "(50% at most). Fire Blast: a hit makes your next Pistol Shot within 8 sec explode for 20% of your attack " ..
           "power plus 20% of your spell power as Fire on up to 3 enemies. Broadside, a finishing move (35 Energy, " ..
-          "20 sec cooldown): three pistol blasts, each 30% of your attack power plus 5% per combo point, to its " ..
+          "12 sec cooldown): three pistol blasts, each 45% of your attack power plus 7% per combo point, to its " ..
           "target and up to 7 enemies within 8 yards. Arcane Shot becomes Pistol Shot and Rapid Fire becomes " ..
           "Broadside: each is yours only while you know the ability it replaces. The pistol is conjured.",
       loop = "Sabre Slash three times, Pistol Shot; Eviscerate first for a bigger shot.",
@@ -1435,7 +1439,7 @@ EmberforgeRunesCatalog = {
         { name = "Healing Powder",
           text = "Pistol Shot while your Renew is on you heals you for 30% of your spell power, once every 10 sec." },
         { name = "Arcane Powder",
-          text = "Pistol Shot makes your next Pistol Shot within 8 sec deal 25% more damage." },
+          text = "Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more damage." },
       },
       builds = {
         { name = "The Gunslinger", mods = { "Gunslinger", "Powder and Steel", "Quick Draw" },
@@ -2052,59 +2056,67 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Hunter, Marksmanship)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Trueshot",
-      keywords = "hunter marksmanship aimed shot trueshot pierce hunters mark arcane shot chimera shot multi shot " ..
-          "silencing shot serpent sting concussive shot steady shot mend pet",
+      keywords = "hunter marksmanship aimed shot trueshot aim pierce hunters mark arcane shot chimera shot multi " ..
+          "shot silencing shot serpent sting steady shot execute",
       slots = { "Shot", "Mark", "Recovery" },
-      builtFrom = "Trueshot (in Aimed Shot's place)",
-      spentWith = "Trueshot",
-      resource = "None",
-      core = "Aimed Shot becomes Trueshot: a 2 sec windup standing still (moving cancels it, at no cost), then your " ..
-          "Aimed Shot for 45% more, piercing up to 4 enemies behind its target for 40% of its hit. Its cost and " ..
-          "cooldown are Aimed Shot's. On your Hunter's Mark target it leaves Exposed Target for 6 sec: your next " ..
-          "Arcane Shot or Chimera Shot there deals 20% more. Multi-Shot makes your next Trueshot within 8 sec " ..
-          "pierce wider and 20% harder; Silencing Shot makes it also deal 30% of your ranged attack power as Arcane " ..
-          "damage to its target.",
-      loop = "Hunter's Mark, then Trueshot from a standstill; Arcane Shot or Chimera Shot to spend Exposed Target.",
+      builtFrom = "Steady Shot and Arcane Shot (Aim)",
+      spentWith = "Trueshot (in Aimed Shot's place)",
+      resource = "Aim, up to 5",
+      core = "Aimed Shot becomes Trueshot: a 1.5 sec windup standing still (haste shortens it; moving cancels it at " ..
+          "no cost), on Aimed Shot's cost and 10 sec cooldown. Aim: each Steady Shot and Arcane Shot that hits " ..
+          "gives you 1 Aim (up to 5; 20 sec, renewed by each). Each Steady Shot also takes 1 sec off Trueshot's " ..
+          "cooldown. Trueshot spends all your Aim: a shot for 100% of your ranged weapon damage plus 70% of your " ..
+          "ranged attack power, plus 25% of your ranged attack power for each Aim spent, as Physical damage (it " ..
+          "can critically strike; armor applies). It pierces up to 4 enemies behind its target for 20% of its hit. " ..
+          "On your Hunter's Mark target it leaves Exposed Target for 6 sec: your next Arcane Shot or Chimera Shot " ..
+          "there deals 20% more. Multi-Shot makes your next Trueshot within 8 sec fly a wider line and its pierce " ..
+          "deal 20% more; Silencing Shot makes it also deal 30% of your ranged attack power as Arcane damage to its " ..
+          "target.",
+      loop = "Steady Shot and Arcane Shot build Aim; Trueshot from a standstill whenever it is ready.",
       mods = {
-        { name = "Perfect Shot",
-          text = "Trueshot deals 30% more damage to its target." },
         { name = "Piercing Shot",
-          text = "Trueshot's pierce deals 65% of its hit instead of 40%." },
-        { name = "Steady Aim",
-          text = "Trueshot winds up for 2.5 sec instead, and deals 30% more to its target and 20% more to the " ..
-              "pierced." },
-        { name = "Venom Arrow",
-          text = "Trueshot on your Serpent Sting target also deals 25% of your ranged attack power as Nature " ..
-              "damage." },
-        { name = "Concussive Pierce",
-          text = "Trueshot on your Concussive Shot target also deals 25% of your ranged attack power." },
-        { name = "Marked Weakness",
-          text = "Exposed Target makes your next Arcane Shot or Chimera Shot deal 35% more instead of 20%." },
+          text = "Trueshot's pierce deals 40% of its hit instead of 20%." },
         { name = "Wide Trajectory",
-          text = "After Multi-Shot, Trueshot pierces up to 2 more enemies." },
-        { name = "Arcane Arrow",
-          text = "Silencing Shot's payload deals 50% of your ranged attack power instead of 30%." },
-        { name = "Arcane Calibration",
-          text = "Silencing Shot's payload also strikes up to 2 pierced enemies for 40% of it." },
+          text = "Trueshot always flies the wide line (as after Multi-Shot), pierces up to 6, and the pierced take " ..
+              "50% more." },
         { name = "Marked Ricochet",
-          text = "Trueshot on your marked target also strikes one enemy within 8 yards for 25% of its hit." },
-        { name = "Quick Recovery",
-          text = "Trueshot brings Arcane Shot back 2 sec sooner." },
-        { name = "Hunter's Mobility",
-          text = "After Trueshot you move 25% faster for 4 sec." },
+          text = "Trueshot on your marked target also bounces to 2 enemies within 8 yards for 30% of its hit." },
+        { name = "Scattered Aim",
+          text = "Multi-Shot gives 2 Aim for each enemy it hits past the first (4 at most), and Aim holds up to 7." },
+        { name = "Arcane Calibration",
+          text = "Silencing Shot's payload also strikes every pierced enemy for 75% of your ranged attack power as " ..
+              "Arcane damage." },
+        { name = "Perfect Shot",
+          text = "Trueshot deals 25% more to its target." },
+        { name = "Marked Weakness",
+          text = "Exposed Target makes your next 2 Arcane Shots or Chimera Shots there deal 60% more instead of one " ..
+              "20%." },
+        { name = "Arcane Arrow",
+          text = "Silencing Shot's payload deals 110% of your ranged attack power instead of 30%." },
+        { name = "Venom Arrow",
+          text = "Trueshot on your Serpent Sting target also deals 40% of your ranged attack power as Nature " ..
+              "damage." },
+        { name = "Steady Aim",
+          text = "Trueshot winds up for 2.5 sec instead, but each Aim adds 45% of your ranged attack power instead " ..
+              "of 25%." },
+        { name = "Deadeye",
+          text = "Trueshot has 6% more critical strike chance for each Aim it spends (30% at 5)." },
+        { name = "Executioner",
+          text = "Trueshot deals 50% more to an enemy below 35% health." },
         { name = "Follow-Up Shot",
-          text = "After Trueshot, your next Arcane Shot within 6 sec deals 20% more." },
+          text = "After Trueshot, your next Arcane Shot within 6 sec deals 35% more and gives 2 more Aim." },
         { name = "Steady Recovery",
-          text = "After Trueshot, your next Steady Shot within 6 sec casts 20% faster." },
-        { name = "Mending Aim",
-          text = "Trueshot while your Mend Pet is on your pet heals it for 5% of its health, once every 10 sec." },
+          text = "After Trueshot, your next 2 Steady Shots cast 50% faster and each takes 2 sec off Trueshot's " ..
+              "cooldown instead of 1." },
+        { name = "Quick Recovery",
+          text = "Trueshot finishes Arcane Shot's cooldown, and Arcane Shot gives 2 Aim instead of 1." },
       },
       builds = {
-        { name = "The Sniper", mods = { "Perfect Shot", "Marked Weakness", "Follow-Up Shot" },
-          text = "Mark, wind up, and finish it." },
-        { name = "The Line Breaker", mods = { "Piercing Shot", "Wide Trajectory", "Hunter's Mobility" },
+        { name = "The Sniper", mods = { "Marked Ricochet", "Perfect Shot", "Follow-Up Shot" },
+          text = "Build the Aim, then one great shot." },
+        { name = "The Line Breaker", mods = { "Piercing Shot", "Steady Aim", "Deadeye" },
           text = "Everything in the line goes down." },
-        { name = "The Arcane Marksman", mods = { "Steady Aim", "Arcane Arrow", "Quick Recovery" },
+        { name = "The Arcane Marksman", mods = { "Arcane Calibration", "Arcane Arrow", "Quick Recovery" },
           text = "Silencing Shot loads the shot." },
       },
     },

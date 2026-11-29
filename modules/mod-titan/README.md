@@ -590,21 +590,23 @@ utility or a tradeoff) take one pick each, from three.
   (shards within 10 yards shatter at half); Implosion (40% more to the target), Second Sunrise (again at 40%, 2 sec
   on), Frozen Core (40% slow, 90952).
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
-  and calls a phantom behind its victim: 0.6 sec later it strikes for 50% of Eviscerate's damage (Phantom Strike
-  90981: Shadow, cannot crit, triggers no poisons). Executioner (40% more), Thousand Cuts (3 cuts, 15% more in all),
-  Shadow Cleave (3 more within 8 yards at half); Quick Death (0.1 sec), Patient Killer (2 sec, 40% more), Open Wound
-  (a refreshing bleed instead, 20% more over 4 sec, 90983); Death Follows (the nearest enemy within 10 yards if the
-  victim died), Vanishing Act (30% speed, 3 sec, 90985), Marked for Murder (next Sinister Strike, Backstab or
-  Hemorrhage on it 30% more, 90986).
-- **The Rune of the Wild Hunt** (rune 33; DPS with a pet; Kill Command or Bestial Wrath). Kill Command keeps its
-  effect and unleashes a **Spectral Beast** (910123: the pet's look, Ghost Visual, no threat) on the pet's target
-  (else the Hero's) for 10 sec; each bites every 1.5 sec for 60% of the pet's swing (Spectral Bite 91132) and leaves
-  when its prey dies; 8 out at most (the oldest goes). During **Bestial Wrath** (on the pet), Kill Command recovers in
-  5 sec and a 4 sec beast joins every second. Alpha Predator (30% more), Pack Ravager (2 more within 5 yards at half),
-  Ghostfang (a refreshing bleed, 91133); Unending Wrath (each Kill Command in Bestial Wrath adds 2 sec to it, 10 at
-  most), Hunter's Command (turns to the Hero's target), Blood Scent (hunts on after a kill); and on a beast's natural
-  end Final Pounce (a bite at 200%), Frenzied Farewell (4 bites at 60%) or Parting Howl (the pet 30% stronger for 6
-  sec, 91135).
+  and calls a phantom behind its victim: 0.6 sec later it strikes for 290% of Eviscerate's damage (Phantom Strike
+  90981: Shadow, cannot crit, triggers no poisons), sweeping up to 2 other enemies within 8 yards for 30% of it
+  (`PhantomSweep`), and Phantom Rush (90987) doubles Energy regeneration for 8 sec. Executioner (30% more), Thousand
+  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep 3 enemies at 40%); Fatal Opening
+  (0.1 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20% more over 4 sec, 90983, the
+  swept too); Death Follows (the nearest enemy within 10 yards if the victim died), Vanishing Act (30% speed, 3 sec,
+  90985), Marked for Murder (Backstab's mark 40% instead of 25%, 90986).
+- **The Rune of the Wild Hunt** (rune 33; DPS with a pet; Kill Command, Bestial Wrath or Multi-Shot). Kill Command
+  keeps its effect and unleashes a **Spectral Beast** (910123: the pet's look, Ghost Visual, no threat) on the pet's
+  target (else the Hero's) for 10 sec, and Multi-Shot one at each enemy it hits (`HuntMultiShot`); each bites every
+  1.5 sec for 11% of the Hero's ranged attack power (Spectral Bite 91132) and tears up to 2 other enemies within 5
+  yards for 90% as much; its prey dead, it hunts on (the Hero's target, else the nearest enemy); 8 out at most (the
+  oldest goes). During **Bestial Wrath** (on the pet), Kill Command recovers in 5 sec and a 4 sec beast joins every
+  second. Alpha Predator (25% more), Pack Ravager (the tear 3 at 80%), Ghostfang (a refreshing bleed on each bitten
+  and torn, 91133); Fixed Prey, Long Hunt (14 sec, Bestial Wrath's 6), Scattering Volley (its marker 93157 also gives
+  Multi-Shot one more target: a spell modifier); and as a beast fades Final Pounce (a bite at 150%), Frenzied Farewell
+  (4 bites at 40%) or Parting Howl (Multi-Shot 1 sec sooner; 91135, its old aura on the pet, retired).
 - **Five from their own dossiers** (runes 34 to 38; spells 91200 to 91298, each rune's markers 10 on from its
   first). Their numbers are shares of the ability that drives them (the dossiers' % spell power, kept in ratio);
   `.agents/plans/new-lres/` has the redesign notes.
@@ -721,9 +723,10 @@ utility or a tradeoff) take one pick each, from three.
     rune, its 15 markers, its spells), their own icons (icons/spells/Ability_Rune_HungeringRift, _HowlingNorth,
     _Trueshot, and large/). The Rift (`OpenRift`, `RiftTick`,
     `Lash`, `RiftHit`) lives in the Hero's state with its aura 93316 on the host; Howling North (`NorthHit`,
-    `FrostBlade`, `NorthTick`) marks with Northwind 93341; Trueshot (93376, 93377 with Steady Aim; Steady Shot's
-    copy) is taught in Aimed Shot's place (`TeachTrueshot`) and its script fires the Hero's own Aimed Shot
-    (`ReleaseTrueshot`, made stronger in `TrueshotDamage`, its pierce in `TrueshotLanded`).
+    `FrostBlade`, `NorthTick`) marks with Northwind 93341; Trueshot (93376, 1.5 sec, 93377 with Steady Aim; Steady
+    Shot's copy) is taught in Aimed Shot's place (`TeachTrueshot`); Steady Shot and Arcane Shot give Aim (93383,
+    `TrueshotAimShot`), and its script looses the rune's own ranged shot (93382, `ReleaseTrueshot`; Deadeye's crit
+    93385 worn for its cast), its pierce in `TrueshotLanded` (`spell_titan_rune_trueshot_shot`).
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
     (53; Healer; Rejuvenation; Emberforge's own design), **Iron Reckoning** (54; Tank; Shield Block, Shield Slam):
     blocks 93400, 93425 and 93450, their own icons (icons/spells/Ability_Rune_ScarletBenediction, _Evergrove,
@@ -787,8 +790,8 @@ utility or a tradeoff) take one pick each, from three.
     releases it (91342, a 10-yard cone): 75% AP plus all it absorbed (that part at most 250% AP).
   - **Duelist** (42; Melee; Sinister Strike): the rune teaches Sabre Slash (91370, Sinister Strike rank 1's copy;
     the server adds the known rank's bonus; Sinister Strike's buttons become it, and back when unbound), Pistol Shot
-    (91382; it needs Opening Shot, 91381, every third Sabre Slash hit): 60% AP (91383) and a combo point; and
-    Broadside (91371, a finishing move): 3 blasts (91372) of 30% AP per combo point. All three in the Rogue tab
+    (91382; it needs Opening Shot, 91381, every third Sabre Slash hit): 110% AP (91383) and a combo point; and
+    Broadside (91371, a finishing move, 12 sec): 3 blasts (91372) of 45% AP plus 7% per combo point. All three in the Rogue tab
     (patch_runes.SPELL_CLASSES).
     Its slots: Sabre, Pistol, Cannon-Fire. Rapid Shots (Pistol) and Quick Reload (Cannon-Fire) act on every finishing
     move that spends combo points (`titan_runes_duelist_finisher`, a moment after the cast): each point a 10% chance
