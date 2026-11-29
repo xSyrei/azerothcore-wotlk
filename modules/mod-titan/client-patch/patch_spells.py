@@ -1396,12 +1396,14 @@ RUNE_FREED = {('Revenge', SPELLFAMILY_WARRIOR): CASTER_AURA_STATE, ('Execute', S
               ('Hammer of Wrath', 10): TARGET_AURA_STATE, ('Deep Freeze', 3): TARGET_AURA_STATE,
               ('Ambush', 8): None,
               ('Fire Blast', 3): 'form', ('Flame Shock', 11): 'form',     # Ember's Wrath: in Cat Form
-              ('Frost Shock', 11): 'form'}                                # Whitefang (src/runes.cpp, CatFormGate)
+              ('Frost Shock', 11): 'form',                                # Whitefang (src/runes.cpp, CatFormGate)
+              ('Earth Shock', 11): 'form'}                                # Ursoc's Champion (BearShockGate)
 
 
 def rune_usability(spells):
     """Revenge without a block or dodge, Execute and Hammer of Wrath above 20% health, Deep Freeze on a target not
-    frozen, Ambush out of Stealth, Fire Blast in a form: allowed here (the server says no without the rune)."""
+    frozen, Ambush out of Stealth, Fire Blast or a Shock in a form: allowed here (the server says no without the
+    rune)."""
     freed = 0
     for key, row in spells.rows.items():
         name = spells.string(row[NAME])
@@ -1550,6 +1552,20 @@ def bake_talent_glyphs(spells):
 THUNDER_CLAP = (6343, 8198, 8204, 8205, 11580, 11581, 25264, 47501, 47502)
 SINISTER_STRIKE = (1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294, 26861, 26862, 48637, 48638)
 HEARTHSTONE = 8690
+
+
+LAVA_LASH = 60103
+SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON = 0x01000000
+
+
+def lava_lash_any_weapon(spells):
+    """Lava Lash with any weapon, as Stormstrike: a two-hander, or one weapon and a shield (no off-hand weapon
+    needed; it strikes with the main hand). The server does the same (hero_resources.cpp,
+    titan_runic_power_to_rage)."""
+    row = list(spells.rows[LAVA_LASH])
+    row[FIELDS['AttributesEx3']] &= ~SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON
+    row[FIELDS['EquippedItemInventoryTypeMask']] = 0
+    spells.rows[LAVA_LASH] = tuple(row)
 
 
 def hero_tuning(spells):
@@ -1769,6 +1785,7 @@ def main():
     forms = physical_forms(spells)
     rune_usability(spells)
     hero_tuning(spells)
+    lava_lash_any_weapon(spells)
     buffs = buff_durations(spells, source)
     overpower_reactive(spells)
     bake_talent_glyphs(spells)

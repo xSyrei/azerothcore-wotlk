@@ -61,8 +61,9 @@
 //   Worldheart (taught; 8 sec, off the global cooldown) anchors the totem at the Hero's target (or the Hero) within
 //   20 yards for 6 sec. Modifiers: Earthen Command (5%, the echo 3%), Flame Dominion (40%, the echo 24%), Winter
 //   Command (45% slow and 9% less, the echo 27% and 5.4%); Deepstone Heart (11%), Wide Communion (12 yards, Flame 8
-//   targets, Frost 8), Striding Heart (5 sec, 25% speed for 3 sec after); Resonant Strikes (an echo every 4 sec),
-//   Molten Causeway (16%, 2.5 yards each side), Stoneblood Lash (Lava Lash heals 1.5%, once every 4 sec).
+//   targets, Frost 8), Striding Heart (5 sec, 25% speed for 3 sec after); Resonant Strikes (Lava Lash echoes too,
+//   an echo every 4 sec), Molten Causeway (16%, 2.5 yards each side), Stoneblood Lash (Lava Lash heals 1.5%, once
+//   every 4 sec).
 // - Black Covenant (48): Summon Voidwalker's buttons become Bind: Voidwalker's (taught; 2 sec cast, 10 sec), which
 //   binds a Voidwalker to the Hero as Covenant Armor until cast again (a Voidwalker out is dismissed into it; any pet
 //   summoned meanwhile ends it): 50% more armor (see ARMOR_SHARE), 15% more maximum health (its share kept), 200% more
@@ -404,12 +405,13 @@ namespace
         return std::max<int32>(1, int32(float(player->GetMaxHealth()) * pct / 100.0f));
     }
 
+    constexpr float SHIELD_POWER = 3.0f;        // rune_power.cpp's RUNE_SHIELD_POWER
+
     // An absorb of the Hero's for ms: amount, or (keepLarger) the larger of it and what is left of the last. What is
     // left is already raised by rune power (rune_power.cpp, RUNE_SHIELD_POWER), which the new one gets as it lands:
     // compared, and carried over, before it (else each refresh tripled what was left, and it grew without end).
     void Shield(Player* player, uint32 spellId, int32 amount, int32 ms, bool keepLarger)
     {
-        constexpr float SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER
         if (keepLarger)
             if (AuraEffect* left = player->GetAuraEffect(spellId, EFFECT_0, player->GetGUID()))
                 amount = std::max(amount, int32(float(left->GetAmount()) / SHIELD_POWER));
@@ -831,10 +833,13 @@ namespace
         Command(player, state.Command, ECHO_SHARE, true);
     }
 
-    // Lava Lash with the totem out: the magma line (replacing the last) and Stoneblood Lash's heal.
+    // Lava Lash with the totem out: the magma line (replacing the last) and Stoneblood Lash's heal; Resonant
+    // Strikes, the last command's echo too (Stormstrike's alone, 8 sec apart, never needed its 4 sec).
     void LavaLash(Player* player)
     {
         TankState& state = StateOf(player);
+        if (Worldwarden(player, MOD_RESONANT_STRIKES))
+            Echo(player);
         if (Worldwarden(player, MOD_STONEBLOOD_LASH) && Now() - state.LastStoneblood >= STONEBLOOD_EVERY_MS)
         {
             state.LastStoneblood = Now();
@@ -1268,9 +1273,10 @@ namespace
         player->CastCustomSpell(player, SPELL_SIPHON_HEAL, &heal, nullptr, nullptr, true);
         if (Covenant(player, MOD_SIPHONING_WARD))
         {
+            // What is left, carried over before rune power (as Shield's keepLarger), the cap on the fresh amount.
             int32 ward = PctOfHealth(player, SIPHON_WARD_PCT);
             if (AuraEffect* left = player->GetAuraEffect(SPELL_SIPHONING_WARD, EFFECT_0, player->GetGUID()))
-                ward += left->GetAmount();
+                ward += int32(float(left->GetAmount()) / SHIELD_POWER);
             Shield(player, SPELL_SIPHONING_WARD, std::min(ward, PctOfHealth(player, SIPHON_WARD_CAP)), SIPHON_WARD_MS,
                 false);
         }

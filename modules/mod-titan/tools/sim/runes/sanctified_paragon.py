@@ -21,9 +21,10 @@ Approximations:
 - Sanctuary March (Divine Shield: free upkeep), Measured Devotion's cheaper upkeep: mana is not modelled. The upkeep
   (1% of base mana a second: 15 mana at 60) is assumed paid all fight.
 - Bastion of Faith (threat), Weight of the Unworthy (a slow): no damage.
-- Judgment's bonus in the aura (and Radiant Judgment) never fires in the code (bug, runes.cpp:13425: the check is
-  on Judgement of Light's own hit damage, which is 0: its damage is a separate spell, 20187 / 54158, cast by
-  spell_pal_judgement), so it is modelled as nothing.
+- Judgment's bonus in the aura (ParagonJudgment): Judgement of Light landing on its enemy (in the aura: melee), a
+  Holy hit of half the aura's last tick (Radiant Judgment a whole one; the tick before Consecrated Charge's 15%),
+  6 sec apart; none with a healing or shielding Manifestation. Not raised by Sanctified Condemnation (its stacks
+  are on the aura's own tick only).
 - Seal of Righteousness' proc (25742): spell crit, no miss (triggered); on autos, Crusader Strike and Divine Storm.
 - The players' 1.3x on their own damage to creatures (rune_power.cpp PLAYER_DAMAGE_POWER) is not in the engine:
   neither the baseline's nor the rune's core abilities take it (rune spells' 2x do).
@@ -45,6 +46,8 @@ SEAT_MS, SEAT_OUTPUT = 3.0, 1.1  # runes.cpp:1927-1928
 CONDEMNATION_PCT, CONDEMNATION_STACKS = 0.02, 5  # runes.cpp:1929
 DEVOTION_OUTPUT = 0.9           # runes.cpp:1935
 CHARGE_TICK = 1.15              # runes.cpp:880
+PARAGON_JUDGMENT, RADIANT_JUDGMENT = 0.5, 1.0   # runes.cpp:878
+PARAGON_JUDGMENT_EVERY = 6.0    # runes.cpp:874
 TICK_EVERY = 1.0                # 90731's period (patch_runes.py:260-262)
 NO_DAMAGE = {'Merciful Ground', 'Shelter of the Paragon', 'Healing Light'}   # runes.cpp:3383-3416: they return first
 
@@ -60,7 +63,7 @@ def simulate(sim, picks):
     p, n = sim.p, sim.target.count
     sp, ap = p.spell_power, p.attack_power
     st = sim.state
-    st.update(condemned=0, ticks=0)
+    st.update(condemned=0, ticks=0, last_output=0.0, judged_at=-99.0)
 
     # Consecration's tick as the core makes one (its rank, 4% of spell power and of attack power: spell_bonus_data).
     cons_tick = D.effect(CONSECRATION, 0) + D.coefficient(CONSECRATION, 'dot') * sp \
@@ -78,7 +81,13 @@ def simulate(sim, picks):
     def judgement(sim):
         amount = D.effect(JOR, 0) + D.coefficient(JOR) * sp + D.coefficient(JOR, 'ap') * ap
         sim.hit('Judgement of Righteousness', amount, 'holy', 'spell')
-        # ParagonJudgment never runs (bug, runes.cpp:13425): nothing more.
+        # ParagonJudgment: the aura's last tick (state.ParagonOutput), on Judgement's enemy, 6 sec apart.
+        if (not rune or SLOTS[1][picks[1]] in NO_DAMAGE or st['last_output'] <= 0.0
+                or sim.t - st['judged_at'] < PARAGON_JUDGMENT_EVERY - 1e-9):
+            return
+        st['judged_at'] = sim.t
+        share = RADIANT_JUDGMENT if pick(1, 'Radiant Judgment') else PARAGON_JUDGMENT
+        sim.hit('Paragon Judgment', st['last_output'] * share, 'holy', 'spell', rune=True)
 
     def crusader(sim):
         sim.hit('Crusader Strike', sim.normalized() * D.effect(CRUSADER_STRIKE, 1) / 100.0, 'physical', 'melee')
@@ -111,6 +120,7 @@ def simulate(sim, picks):
         amount = output
         if pick(0, 'Seat of the Paragon') and sim.t - first_tick >= SEAT_MS - 1e-6:
             amount *= SEAT_OUTPUT
+        st['last_output'] = amount                                         # ParagonOutput, before the charge
         if st['ticks'] == 1 and pick(0, 'Consecrated Charge'):
             amount *= CHARGE_TICK
         if rune and SLOTS[1][picks[1]] in NO_DAMAGE:

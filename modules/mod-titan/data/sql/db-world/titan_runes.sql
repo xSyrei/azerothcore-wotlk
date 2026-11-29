@@ -700,6 +700,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (62078, 'spell_titan_rune_cat_swipe'),
 (768, 'spell_titan_rune_cat_form');
 
+-- Ursoc's Champion: the Hero's Earth Shock in Bear or Dire Bear Form too (its guard ends with the form).
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_bear_shock';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-8042, 'spell_titan_rune_bear_shock');
+
 -- Their damage over time: Cinder Wound (and its spread), Winter Wound, Blazing Bleed, Frostbite.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (91421, 91423, 91444, 91465, 91470)
     AND `ScriptName` = 'spell_titan_rune_dot';

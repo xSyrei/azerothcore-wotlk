@@ -10,10 +10,10 @@ rank at 60, 640 armor: 15924 -> 16564 armor against a level 60 attacker, Unit::C
 physical damage) and the same Shocks and strikes.
 
 Worldguard (8% less damage taken) needs a shield in the off-hand (WorldwardenTick: Player::GetShield(true)); Lava
-Lash needs an off-hand weapon (Spell.dbc 60103: SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON). They never go together: the
-Hero carries a shield (Worldguard on, no Lava Lash) unless their Enhancement pick is Molten Causeway or Stoneblood
-Lash (then two weapons: Lava Lash on cooldown, no Worldguard). Dixecups' sheet shows a two-hander: its numbers are
-kept for the weapon either way.
+Lash takes any weapon (hero_resources.cpp OnLoadSpellCustomAttr drops its off-hand requirement: it strikes with the
+main hand), so the Hero carries a weapon and a shield: Worldguard on and Lava Lash on cooldown, whatever the picks
+(the baseline casts Lava Lash too). Dixecups' sheet shows a two-hander: its numbers are kept for the weapon.
+Resonant Strikes: Lava Lash echoes the last command too (Echo, on the same timer as Stormstrike's), 4 sec apart.
 
 Tank model: see red_communion.py (the same block): 5% of maximum health a second raw, 80% physical; reductions,
 shields drained by it (a shield replaced or run out loses the rest), self-heals only into missing health.
@@ -160,8 +160,7 @@ def simulate(sim, picks):
     st.update(command=0, command_at=-1e9, echo_at=-1e9, stoneblood_at=-1e9, earth_at=-1e9, bloodstone_spent=True,
               elements_at=-1e9, consecrated_at=-1e9, communion_at=-1e9, communion_until=-1e9, renewal_at=-1e9,
               frost_pct=0.0, frost_until=-1e9, anchor_until=-1e9, consecration_until=-1e9)
-    two_weapons = rune and SLOTS[2][picks[2]] in ('Molten Causeway', 'Stoneblood Lash')
-    guard = rune and not two_weapons
+    guard = rune                                # a shield on: Worldguard (Lava Lash takes any weapon)
     shock = (FLAME_SHOCK if pick(0, 'Flame Dominion') else FROST_SHOCK if pick(0, 'Winter Command')
              else EARTH_SHOCK)
     sim.resource('blood', 2, 2, 2 / RUNE_BACK)
@@ -216,17 +215,23 @@ def simulate(sim, picks):
         if rune:
             command({EARTH_SHOCK: 1, FLAME_SHOCK: 2, FROST_SHOCK: 3}[shock], 1.0, False)
 
-    def stormstrike(sim):
-        sim.hit('Stormstrike', sim.weapon(), 'physical', 'melee')
+    def echo():
+        """Echo (tank_runes.cpp): the last command at 60%, 6 sec apart (Resonant Strikes 4)."""
         every = RESONANT_EVERY if pick(2, 'Resonant Strikes') else ECHO_EVERY
         if rune and remembered() and sim.t - st['echo_at'] >= every - 1e-9:
             st['echo_at'] = sim.t
             command(st['command'], ECHO_SHARE, True)
 
+    def stormstrike(sim):
+        sim.hit('Stormstrike', sim.weapon(), 'physical', 'melee')
+        echo()
+
     def lava_lash(sim):
         sim.hit('Lava Lash', sim.weapon(), 'fire', 'melee')
         if not rune:
             return
+        if pick(2, 'Resonant Strikes'):         # LavaLash: Lava Lash echoes too
+            echo()
         if pick(2, 'Stoneblood Lash') and sim.t - st['stoneblood_at'] >= STONEBLOOD_EVERY - 1e-9:
             st['stoneblood_at'] = sim.t
             tank.heal('Stoneblood Lash', pct(STONEBLOOD_PCT) * RUNE_HEALING)
@@ -300,7 +305,7 @@ def simulate(sim, picks):
             return lambda: sim.use('Shock', shock_hit, cooldown=D.cooldown(shock))
         if sim.ready('Stormstrike'):
             return lambda: sim.use('Stormstrike', stormstrike, cooldown=D.cooldown(STORMSTRIKE))
-        if (two_weapons or not rune) and sim.ready('Lava Lash'):
+        if sim.ready('Lava Lash'):
             return lambda: sim.use('Lava Lash', lava_lash, cooldown=D.cooldown(LAVA_LASH))
         if pick(0, 'Bloodstone Command') and not st['bloodstone_spent'] and sim.has('blood', 1):
             sim.spend('blood', 1)

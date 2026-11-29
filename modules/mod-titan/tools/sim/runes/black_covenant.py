@@ -200,8 +200,9 @@ def simulate(sim, picks):
             heal += FROSTBOUND_HEAL
         tank.heal('Soul Siphon', pct(heal) * RUNE_HEALING)
         if pick(1, 'Siphoning Ward'):
-            # What is left is the aura's amount, already tripled: added to a fresh 1% before the cap (:1271-1275).
-            ward = min(pct(SIPHON_WARD_PCT) + tank.left('Siphoning Ward'), pct(SIPHON_WARD_CAP))
+            # What is left (the aura's amount, tripled) taken back before rune power, added to a fresh 1% before
+            # the cap (SiphonTick, as Shield's keepLarger).
+            ward = min(pct(SIPHON_WARD_PCT) + tank.left('Siphoning Ward') / RUNE_SHIELD, pct(SIPHON_WARD_CAP))
             tank.shield('Siphoning Ward', ward * RUNE_SHIELD, SIPHON_WARD_SEC)
 
     def intercession(sim):

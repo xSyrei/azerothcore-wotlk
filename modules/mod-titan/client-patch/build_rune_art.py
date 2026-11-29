@@ -1431,12 +1431,12 @@ BUILT = {
             'The guard lasts 2 sec longer; Swipe no longer lengthens it.',
             'The guard absorbs 20% more.',
             "Mangle's mark also makes its target deal 15% less damage for 3 sec.",
-            "The impact on your Rake target makes it bleed for 30% of the impact's damage over 6 sec.",
+            "The impact on your Mangle target makes it bleed for 30% of the impact's damage over 6 sec.",
             "Earth Shock's empowering also makes the guard last 1 sec longer, once for each guard.",
             'The impact generates 50% more threat.',
             'The impact heals you for 20% of its damage, up to 3% of your maximum health.',
             'After the impact, your next Maul within 6 sec deals 20% more damage.',
-            'The impact while your Lifebloom is on you heals you for 40% of your spell power, up to 3% of your maximum '
+            'The impact while your Regrowth is on you heals you for 40% of your spell power, up to 3% of your maximum '
             'health.',
             'Barkskin while your Rejuvenation is on you also shields you for 3% of your maximum health for 4 sec.',
         ],
@@ -1449,12 +1449,12 @@ BUILT = {
             'Swipe',
             'Hide',
             'Mangle',
-            'Rake',
+            'Mangle',
             'Earth Shock',
             'Roar',
             'Force',
             'Maul',
-            'Lifebloom',
+            'Regrowth',
             'Rejuvenation',
         ],
         'icons': [
@@ -1787,7 +1787,7 @@ BUILT.update({
             'once every 8 sec.',
             'Your Earth Shield healing you with Worldguard up makes your next Shock command within 6 sec 20% stronger, '
             'once every 8 sec.',
-            "Stormstrike's command echo can come every 4 sec.",
+            'Lava Lash also repeats your last Shock command at 60% strength, and an echo can come every 4 sec.',
             "Magma Lash's line deals 16% of your attack power a tick and is 5 yards wide.",
             'Lava Lash also heals you for 1.5% of your maximum health, once every 4 sec.',
             'Thunder Clap repeats your last Shock command (within 10 sec) at half strength, once every 8 sec.',

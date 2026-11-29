@@ -4,11 +4,10 @@ StormfrontTick (runes.cpp:10229-10585; constants at runes.cpp:1810-1853) and its
 13584, 14087-14320).
 
 Dixecups (two-hander, 1028 attack power, 1797 spell power) plays an Enhancement kit: Lightning Shield up, Stormstrike
-on cooldown, Flame Shock kept up and Earth Shock otherwise (the shocks share 6 sec), auto attacks. Lava Lash
-(60103) needs an off-hand weapon (EquippedItemInventoryTypeMask: off-hand weapon, SPELL_ATTR3_REQUIRES_OFFHAND_WEAPON):
-Dixecups cannot cast it, in the baseline or with the rune. So Molten Charge and Eruption only come through Magma
-Breaker (93093: no weapon requirement), and Molten Spread, White-Hot, Hot Hand and Cinder Echo (all on Lava Lash's
-own hit, or its reset) do nothing for him; Tempo needs Lava Lash or Magma Breaker between Stormstrikes.
+on cooldown, Lava Lash (or Magma Breaker) on cooldown, Flame Shock kept up and Earth Shock otherwise (the shocks
+share 6 sec), auto attacks. Lava Lash (60103) takes any weapon (hero_resources.cpp OnLoadSpellCustomAttr drops its
+off-hand requirement): with no off-hand weapon it strikes with the main hand (the core's BASE_ATTACK), 100% of
+weapon damage as Fire.
 
 Approximations:
 - Procs are expected values on accumulators: a reset when the chance a swing (or Flame Shock tick) built up while the
@@ -23,7 +22,10 @@ Approximations:
   Weapon talent: only the option's stacks).
 - Thunderbomb: LastStormstrike is its raw blast (before armor and crit, runes.cpp:10473), Echoing Strike repeats 30%
   of that; Stormstrike's is its landed hits (GetHitDamage). Tempo (93096, 5% damage done a stack) on everything.
-- Windfury / Flametongue weapons are not modelled; the players' 1.3x (rune_power.cpp) is not in the engine.
+- Windfury / Flametongue weapons are not modelled (Lava Lash's Flametongue bonus: none); the players' 1.3x
+  (rune_power.cpp) is not in the engine.
+- Molten Spread: Lava Lash on a Flame Shocked target spreads it to the pack (up to 4) for the time it has left.
+  White-Hot: 100% of attack power over 6 sec, a fresh burn each Lava Lash (its 6 sec cooldown: no overlap).
 """
 
 import data as D
@@ -47,6 +49,7 @@ GROUNDING_SHARE, GROUNDING_TARGETS = 0.5, 3                     # runes.cpp:1845
 RIDE_HASTE, RIDE_S = 0.2, 4.0                                   # 91408 (20% melee haste), runes.cpp:1847
 THUNDERBOMB_FUSE, ECHOING_EVERY, ECHOING_STRIKES = 1.0, 1.0, 2  # runes.cpp:1848
 LAVA_RESET_EVERY = 1.5                                          # runes.cpp:1849
+HOT_HAND_CHANCE, HOT_HAND, WHITE_HOT_AP, CINDER_SHARE = 0.5, 1.25, 1.0, 0.5   # runes.cpp:1844-1845
 STATIC_STRIKES, TEMPO_MOST, MAELSTROM_STACKS = 3, 5, 2          # runes.cpp:1851
 TEMPO_PCT, TEMPO_S = 0.05, 10.0                                 # 93096 (patch_runes.py:2231)
 THUNDERBOMB_TARGETS = 10                                        # runes.cpp:1852
@@ -55,6 +58,7 @@ STORMSTRIKE_DEBUFF = 0.2                                        # 17364 effect 0
 STORMSTRIKE, LIGHTNING_SHIELD = D.rank_at(17364), D.rank_at(324)
 FLAME_SHOCK, EARTH_SHOCK, LIGHTNING_BOLT = D.rank_at(8050), D.rank_at(8042), D.rank_at(403)
 DISCHARGE_RANK = D.rank_at(26364)                               # the shield's rank's damage (26363 at 60)
+LAVA_LASH = D.rank_at(60103)
 THUNDERBOMB, MAGMA_BREAKER = 93091, 93093
 
 
@@ -66,8 +70,9 @@ def simulate(sim, picks):
     st = sim.state
     st.update(charges=0, last_discharge=-99.0, storm_acc=0.0, lava_acc=0.0, lava_reset_at=-99.0, tempo_last=0,
               last_ss=0.0, ss_at=-99.0, fs_until=-1.0, fs_spread_until=-1.0, maelstrom=0, stormfront_until=-1.0,
-              molten=-99.0, ss_debuff=-99.0)
+              molten=-99.0, ss_debuff=-99.0, hot=False)
     ss_name = 'Thunderbomb' if pick(0, 'Thunderbomb') else 'Stormstrike'
+    lash_name = 'Magma Breaker' if pick(1, 'Magma Breaker') else 'Lava Lash'
 
     def tempo():
         return 1.0 + TEMPO_PCT * sim.stacks('Tempo')
@@ -179,6 +184,32 @@ def simulate(sim, picks):
         if sim.t - st['ss_at'] < STORMSTRUCK:                   # Eruption
             strike('Eruption', ap * ERUPTION_AP, 'nature', targets=min(n, 10), crit=False)
 
+    # ---- Lava Lash ----------------------------------------------------------------------------------------------
+    def lava_lash(sim):
+        melee_ability(sim)
+        more = 1.0
+        if rune:                                                # LavaLashMultiplier: Molten Charge, Hot Hand
+            more = MOLTEN_CHARGE if sim.t - st['molten'] < MOLTEN_CHARGE_S else 1.0
+            st['molten'] = -99.0
+            if st['hot']:
+                st['hot'] = False
+                more *= HOT_HAND
+        sim.hit('Lava Lash', sim.weapon() * D.effect(LAVA_LASH, 0) / 100.0 * more * tempo(), 'fire', 'melee')
+        if not rune:
+            return
+        # LavaLashed: Tempo, the Stormfront, Eruption; at its target Molten Spread, White-Hot, Cinder Echo.
+        tempo_step(2)
+        if pick(2, 'Stormfront'):
+            raise_stormfront(sim)
+        if sim.t - st['ss_at'] < STORMSTRUCK:
+            strike('Eruption', ap * ERUPTION_AP, 'nature', targets=min(n, 10), crit=False)
+        if pick(1, 'Molten Spread') and sim.t < st['fs_until'] and n > 1:
+            st['fs_spread_until'] = max(st['fs_spread_until'], st['fs_until'])
+        if pick(1, 'White-Hot'):
+            strike('White-Hot', ap * WHITE_HOT_AP, 'fire', kind='dot', crit=False)
+        if pick(1, 'Cinder Echo') and st['last_ss'] > 0:
+            strike('Cinder Echo', st['last_ss'] * CINDER_SHARE, 'fire', crit=False, mods=False)
+
     # ---- Stormfront ---------------------------------------------------------------------------------------------
     def raise_stormfront(sim):
         fresh = sim.t >= st['stormfront_until']
@@ -210,15 +241,16 @@ def simulate(sim, picks):
             return                                              # refreshed: the new one ticks
         others = n - 1 if sim.t <= st['fs_spread_until'] + 1e-6 else 0
         sim.hit('Flame Shock', fs_tick * tempo(), 'fire', 'dot', targets=1 + others)
-        if rune and pick(1, 'Magma Breaker') and not sim.ready('Magma Breaker') \
-                and sim.t - st['lava_reset_at'] >= LAVA_RESET_EVERY - 1e-9:
-            # LavaReset: Lava Lash (cannot cool: never cast) or Magma Breaker. Each tick of a spread Flame Shock
-            # rolls too, all at once: one reset at most (1.5 sec apart).
-            st['lava_acc'] += 1.0 - (1.0 - LAVA_RESET_CHANCE) ** (1 + others)
+        if rune and not sim.ready(lash_name) and sim.t - st['lava_reset_at'] >= LAVA_RESET_EVERY - 1e-9:
+            # LavaReset: Lava Lash or Magma Breaker. Each tick of a spread Flame Shock rolls too, all at once: one
+            # reset at most (1.5 sec apart). Hot Hand: 50%, the reset one 25% more.
+            chance = HOT_HAND_CHANCE if pick(1, 'Hot Hand') else LAVA_RESET_CHANCE
+            st['lava_acc'] += 1.0 - (1.0 - chance) ** (1 + others)
             if st['lava_acc'] >= 1.0:
                 st['lava_acc'] -= 1.0
                 st['lava_reset_at'] = sim.t
-                sim.cooldowns['Magma Breaker'] = sim.t
+                sim.cooldowns[lash_name] = sim.t
+                st['hot'] = pick(1, 'Hot Hand')
                 storm_reset(sim)
 
     def earth_shock(sim):
@@ -247,6 +279,8 @@ def simulate(sim, picks):
             return lambda: sim.use(ss_name, thunderbomb if ss_name == 'Thunderbomb' else stormstrike, cooldown=ss_cd)
         if pick(1, 'Magma Breaker') and sim.ready('Magma Breaker'):
             return lambda: sim.use('Magma Breaker', magma, cooldown=D.cooldown(MAGMA_BREAKER))
+        if lash_name == 'Lava Lash' and sim.ready('Lava Lash'):
+            return lambda: sim.use('Lava Lash', lava_lash, cooldown=D.cooldown(LAVA_LASH))
         if st['maelstrom'] >= 5:
             return lambda: sim.use('Lightning Bolt', bolt)
         if sim.ready('Shock'):

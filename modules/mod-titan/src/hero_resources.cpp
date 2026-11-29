@@ -357,6 +357,7 @@ public:
     static constexpr uint32 HEARTHSTONE_COOLDOWN_MS = 5 * MINUTE * IN_MILLISECONDS;
     // Maelstrom Weapon's talent ranks (51528-51532).
     static constexpr uint32 MAELSTROM_WEAPON_FIRST = 51528, MAELSTROM_WEAPON_LAST = 51532;
+    static constexpr uint32 LAVA_LASH = 60103;
 
     // A Hero in Cat Form uses any class's Energy abilities (a Rogue's, a Monk's), in Bear or Dire Bear Form any class's
     // Rage abilities (a Warrior's, a Death Knight's, Runic Power being Rage): those the game keeps out of every form
@@ -415,6 +416,15 @@ public:
             spellInfo->EquippedItemSubClassMask = 0;
             spellInfo->EquippedItemInventoryTypeMask = 0;
             spellInfo->AttributesEx3 |= SPELL_ATTR3_NO_PROC_EQUIP_REQUIREMENT;
+        }
+
+        // Lava Lash with any weapon, as Stormstrike: a two-hander, or one weapon and a shield. No off-hand weapon
+        // needed, so it strikes with the main hand (the core's attack type without the attribute). The client patch
+        // does the same (patch_spells.py, lava_lash_any_weapon).
+        if (spellInfo->Id == LAVA_LASH)
+        {
+            spellInfo->AttributesEx3 &= ~SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON;
+            spellInfo->EquippedItemInventoryTypeMask = 0;
         }
 
         PhysicalForms(spellInfo);
