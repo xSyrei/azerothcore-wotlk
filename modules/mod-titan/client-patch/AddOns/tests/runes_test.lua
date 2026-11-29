@@ -232,7 +232,7 @@ local convergence, convergenceArt = ById(40), EmberforgeRunesArt.runes[40]
 check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceArt.abilities == 15
     and convergence.mods[1].name == "Perfect Alignment" and convergence.mods[4].name == "Flame Eclipse"
     and convergence.mods[6].name == "Long Twilight" and convergence.mods[11].name == "Solar Return"
-    and convergence.mods[15].name == "Astral Ward", "Astral Convergence: its 15 Extended Options, by slot")
+    and convergence.mods[15].name == "Total Eclipse", "Astral Convergence: its 15 Extended Options, by slot")
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
 -- builds naming real options.
 for id, firsts in pairs({ [34] = { "Accelerated Thought", "Focused Intention", "Unbound Mind" },
@@ -258,7 +258,7 @@ for id, firsts in pairs({ [34] = { "Accelerated Thought", "Focused Intention", "
     [25] = { "Flowing Waters", "Deep Current", "Tidal Shelter" },
     [29] = { "Mercy", "Dawnwave", "Steadfast" },
     [31] = { "Twin Suns", "Splinterstorm", "Implosion" },
-    [49] = { "Devouring Maw", "Haunting Rift", "Lingering Torment" },
+    [49] = { "Devouring Maw", "Lingering Rift", "Lingering Torment" },
     [50] = { "Glacial Edge", "Sharpened Wind", "Northern Endurance" },
     [51] = { "Piercing Shot", "Perfect Shot", "Deadeye" },
     [52] = { "Verdant Embrace", "Reversion", "Dream Breath" },

@@ -157,55 +157,63 @@ EmberforgeRunesCatalog = {
       builtFrom = "Lightning Bolt, Chain Lightning",
       spentWith = "Earth Shock",
       resource = "Lightning Shield charges, up to 9",
-      core = "Charging: Lightning Bolt adds a charge to your Lightning Shield, 2 when cast instantly (5 stacks of " ..
-          "Maelstrom Weapon); Chain Lightning adds one for each enemy it hits. The shield holds up to 9. " ..
-          "Fulmination: Earth Shock releases every charge above 3, each 25% of your power (the higher of your spell " ..
-          "power and attack power) as Nature damage. Conduit: Lightning Bolt arcs 30% of its damage to another " ..
-          "enemy within 10 yards. Full Charge: at 9 charges your next Earth Shock is free.",
+      core = "Charging: Lightning Bolt adds a charge to your Lightning Shield, 2 when cast instantly; Chain " ..
+          "Lightning adds 2. The shield holds up to 9. Fulmination: Earth Shock releases every charge above 3 at " ..
+          "its target, each 25% of your power (the higher of your spell power and attack power) as Nature damage, " ..
+          "and the strike is 8% stronger for each charge released (6 charges: 6 x 25% x 1.48 = 222% of your " ..
+          "power). Full Charge: at 9 charges your next Earth Shock is free and its Fulmination deals 50% more. " ..
+          "Conduit: Lightning Bolt arcs 20% of its damage to another enemy within 10 yards. Lightning Shield: the " ..
+          "charges live on it (3 of its own); no shield, no charging. Maelstrom Weapon: a Lightning Bolt cast " ..
+          "instantly by it adds 2 charges.",
       loop = "Bolt (or Maelstrom Weapon instant bolts) to fill the shield, Earth Shock to release it.",
       mods = {
         { name = "Ball Lightning",
-          text = "Lightning Bolt becomes Ball Lightning: a slow orb that zaps the nearest enemy within 8 yards " ..
-              "every 0.5 sec on its way, then bursts on every enemy within 8 yards of its target. It adds 2 " ..
-              "charges." },
+          text = "Lightning Bolt becomes Ball Lightning: a slow orb that zaps the nearest enemy within 8 yards for " ..
+              "10% of your power every 0.5 sec on its way, then bursts for 38% of your power on its target and " ..
+              "half that on every other enemy within 8 yards. It adds 2 charges." },
         { name = "Overload",
           text = "Lightning Bolt has a 25% chance to strike its target again for half its damage, adding a charge." },
         { name = "Forked Conduit",
-          text = "Lightning Bolt's arc strikes 2 enemies for 40% of its damage each." },
+          text = "Lightning Bolt deals 20% more, and its arc strikes 2 enemies for 40% each." },
         { name = "Supercharge",
-          text = "Chain Lightning adds 2 charges for each enemy it hits." },
+          text = "Chain Lightning adds 1 more charge for each enemy it hits." },
         { name = "Maelstrom Conduit",
-          text = "Each stack of Maelstrom Weapon a Lightning Bolt spends adds a charge." },
+          text = "Lightning Bolt adds 2 charges (4 cast instantly); each stack of Maelstrom Weapon it spends adds " ..
+              "one more." },
         { name = "Static Field",
           text = "At 6 charges or more, your Lightning Shield zaps an enemy within 10 yards every 2 sec in combat " ..
               "for 30% of your power, spending nothing." },
         { name = "Reflux",
-          text = "Struck while your shield is full, you release a Fulmination at every enemy within 8 yards." },
-        { name = "Shared Current",
-          text = "The Stormreaver's Static Strikes spend none of your charges." },
+          text = "A charge gained while your shield is full is released at once at your target, for 40% of your " ..
+              "power." },
+        { name = "Lightning Rod",
+          text = "Earth Shock (or Storm Lance) leaves a Lightning Rod on its target for 6 sec: your Lightning " ..
+              "Bolts at it add 1 more charge." },
         { name = "Galvanize",
-          text = "Each charge above 3 gives you 2% more Nature damage." },
-        { name = "Charged Blades",
-          text = "Your melee swings have a 10% chance to add a charge." },
+          text = "Each charge above 3 gives you 3% more Nature damage." },
+        { name = "Storm Battery",
+          text = "In combat, your shield gains a charge every 3 sec." },
         { name = "Storm Lance",
-          text = "Earth Shock becomes Storm Lance: a lance 30 yards through up to 5 enemies in its line for 30% of " ..
-              "your power, 10% more for each charge you hold. It releases your charges above 3." },
+          text = "Earth Shock becomes Storm Lance: a lance 30 yards long that strikes its target for 20% of your " ..
+              "power plus 10% for each charge you hold, and up to 4 others in its line for a quarter of that. It " ..
+              "spends no charges." },
         { name = "Chain Fulmination",
-          text = "Fulmination arcs to 2 more enemies within 10 yards for half its damage." },
-        { name = "Thunderstorm Release",
-          text = "Fulmination knocks back every enemy within 10 yards of you and slows them by 40% for 4 sec." },
+          text = "Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards for 30% of it." },
+        { name = "Aftershock",
+          text = "Fulmination leaves 40% of its damage again as Nature damage over 6 sec on its target." },
         { name = "Overflow",
-          text = "Your Lightning Shield holds up to 12 charges." },
+          text = "Your Lightning Shield holds up to 12 charges, and Full Charge's Fulmination deals 75% more " ..
+              "instead of 50%." },
         { name = "Static Surge",
-          text = "Releasing 5 charges or more makes your next Lightning Bolt instant." },
+          text = "Releasing 5 charges or more makes your next Lightning Bolt instant (2 charges)." },
       },
       builds = {
         { name = "The Storm Caller", mods = { "Ball Lightning", "Static Field", "Storm Lance" },
           text = "Lightning everywhere at once." },
         { name = "The Battery", mods = { "Overload", "Galvanize", "Static Surge" },
           text = "Charge, release, charge again." },
-        { name = "The Stormblade", mods = { "Maelstrom Conduit", "Charged Blades", "Chain Fulmination" },
-          text = "A hybrid, charged by the blade." },
+        { name = "The Stormblade", mods = { "Maelstrom Conduit", "Storm Battery", "Chain Fulmination" },
+          text = "A hybrid, charged by the storm." },
       },
     },
     { id = 24,
@@ -572,10 +580,10 @@ EmberforgeRunesCatalog = {
       spentWith = "Mind Blast",
       resource = "Hollow Echoes, up to 3",
       core = "Mind Flay calls a Hollow Echo to your side for 10 sec (3 at most): it follows you and channels a " ..
-          "weaker Mind Flay on your target (40% of a tick), 5% more for each of your damage over time effects on " ..
+          "weaker Mind Flay on your target (45% of a tick), 5% more for each of your damage over time effects on " ..
           "that target (up to 5). Mind Blast turns every echo on its target in a barrage of 3 bolts, 60% of a tick " ..
-          "each. Shadow Word: Pain: a barrage ending on your Pain target leaves a patch dealing 10% of your spell " ..
-          "power each second to up to 3 enemies for 3 sec. Corruption: the first bolt of each barrage also strikes " ..
+          "each. Shadow Word: Pain: a barrage ending on your Pain target leaves a patch dealing 18% of your spell " ..
+          "power each second to up to 5 enemies for 4 sec. Corruption: the first bolt of each barrage also strikes " ..
           "another enemy with your Corruption within 8 yards for half.",
       loop = "Flay to gather your echoes, then Mind Blast to unleash them.",
       mods = {
@@ -1208,33 +1216,36 @@ EmberforgeRunesCatalog = {
       builtFrom = "Starfire",
       spentWith = "The owls dive on their own",
       resource = "Lunar owls, up to 3 waiting",
-      core = "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy from the sky for 37.5% " ..
-          "of that Starfire's damage and lays Moonlit Prey for 8 sec. Up to 3 wait at once; an owl whose target " ..
-          "dies fades. Wrath: your Wrath on Moonlit Prey calls the owl back through it for 20% of your spell power " ..
+      core = "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy from the sky for 75% " ..
+          "of that Starfire's damage, strikes up to 2 other enemies within 6 yards for 30% of that, and lays " ..
+          "Moonlit Prey for 8 sec. Up to 3 wait at once; an owl whose target dies fades. Wrath: your Wrath on " ..
+          "Moonlit Prey calls the owl back through it for 30% of your spell power " ..
           "as Nature damage. Moonfire: a dive on your Moonfire target extends it by 2 sec, up to 6 sec for each " ..
           "cast. Hunter's Mark: owls deal 20% more to your marked target, and the return strike also hits one other " ..
           "enemy within 8 yards for half.",
       loop = "Starfire; the owls dive on their own. Wrath their prey to call them back.",
       mods = {
         { name = "Moonpiercer",
-          text = "Owls deal 40% more damage to their target: 52.5% of the Starfire's damage." },
+          text = "Owls deal 20% more damage to their target: 90% of the Starfire's damage." },
         { name = "Silver Wings",
-          text = "Each dive also hits up to 4 other enemies within 6 yards for half its damage." },
+          text = "Each dive strikes up to 4 other enemies within 6 yards for 35% of its damage (instead of the " ..
+              "core's 2 at 30%)." },
         { name = "Lunar Flock",
-          text = "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all), laying Moonlit " ..
-              "Prey once. The last strike makes your next Starfire cost 20% less mana." },
+          text = "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all), each strike " ..
+              "with the core's cleave, laying Moonlit Prey once. The last strike makes your next Starfire cost 20% " ..
+              "less mana." },
         { name = "Sentinel of the Hunt",
           text = "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead: it strikes your marked " ..
               "target at once, after 3 sec and after 6 sec, for 45% of an owl's damage each, following your mark. " ..
               "Starfire while it hunts calls an owl as usual." },
         { name = "Frostfeather",
-          text = "Half of each owl's dive is Frost damage. A Frostbolt hit on an owl's target before it dives " ..
-              "bursts for 25% of your spell power on it and up to 2 other enemies within 6 yards, once for each " ..
-              "owl." },
+          text = "Half of each owl's dive is Frost damage, and 1 sec later it strikes again for 20% as Frost. A " ..
+              "Frostbolt hit on an owl's target before it dives bursts for 25% of your spell power on it and up to " ..
+              "2 other enemies within 6 yards, once for each owl." },
         { name = "Swift Judgment",
           text = "Owls dive 0.1 sec after Starfire instead of 1. Each dive makes your next Starfire cast 10% faster." },
         { name = "Patient Vigil",
-          text = "Owls wait 3 sec, then dive for 30% more damage." },
+          text = "Owls wait 3 sec, then dive for 20% more damage." },
         { name = "Lunar Guidance",
           text = "Owls deal 15% more damage to your Moonfire target and extend that Moonfire by 4 sec instead of 2, " ..
               "up to 8 sec for each cast." },
@@ -1245,18 +1256,19 @@ EmberforgeRunesCatalog = {
           text = "The return strike also deals 15% of your spell power as Nature damage to up to 4 other enemies " ..
               "within 6 yards." },
         { name = "Lunar Wound",
-          text = "An owl's strike wounds its target for as much again over 6 sec. A new wound keeps what is left of " ..
-              "the last." },
+          text = "An owl's strike wounds its target for 60% of it again over 6 sec. A new wound keeps what is left " ..
+              "of the last." },
         { name = "Guiding Wings",
           text = "Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec." },
         { name = "Twilight Hunt",
-          text = "The return strike makes your next Wrath on that target within 5 sec deal 25% more damage." },
+          text = "Your Wrath on Moonlit Prey also calls an owl (for 65% of the Wrath's damage), and the return " ..
+              "strike makes your next Wrath on that target within 5 sec deal 25% more." },
         { name = "Hunter's Pursuit",
           text = "An owl or Sentinel striking your Hunter's Mark target lays Exposed Prey (6 sec, once every 4 " ..
-              "sec): your next Arcane Shot, Aimed Shot or Steady Shot on it deals 25% of your spell power more." },
-        { name = "Winter's Blessing",
-          text = "An owl diving on a target slowed by your Frostbolt lays Moonfrost (6 sec): your next Frostbolt on " ..
-              "it deals 20% more damage and extends your Moonfire there by 2 sec." },
+              "sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or Steady Shot " ..
+              "on it deals 50% of your spell power more." },
+        { name = "Elune's Chosen",
+          text = "Every second owl dives twice, the second dive 0.5 sec after the first." },
       },
       builds = {
         { name = "The Hunter", mods = { "Moonpiercer", "Swift Judgment", "Lunar Wound" },
@@ -1273,57 +1285,58 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralConvergence",
       keywords = "druid balance moonkin wrath starfire sun moon eclipse sunlight moonlight moonfire insect swarm " ..
-          "lightning bolt flame shock frostbolt barkskin",
+          "lightning bolt flame shock splash aftershock eclipse",
       slots = { "Collision", "Alignment", "Flare" },
       builtFrom = "Wrath",
       spentWith = "Starfire, then Wrath",
       resource = "Sunlight and Moonlight, 5 enemies",
-      core = "Wrath leaves Sunlight on its target for 18 sec. Starfire on it collides with it for 80% of your " ..
-          "Arcane spell power, and leaves Moonlight for 18 sec. Your next Wrath on it flares for 40% of your Nature " ..
-          "spell power and leaves fresh Sunlight. Up to 5 enemies carry your marks. Moonfire: a collision on your " ..
-          "Moonfire target also hits one other enemy within 8 yards for 40% of it. Insect Swarm: each flare on its " ..
-          "target extends it by 2 sec, up to 6 sec per cast. Lightning Bolt: on Moonlight, it flares for 75% " ..
-          "without leaving Sunlight, once every 6 sec per enemy.",
+      core = "Wrath leaves Sunlight on its target for 18 sec. Starfire on it collides with it for 100% of your " ..
+          "Arcane spell power, and for 90% of that on up to 4 other enemies within 8 yards, and leaves Moonlight " ..
+          "for 18 sec. Your next Wrath on it flares for 40% of your Nature spell power, and for 75% of that on up " ..
+          "to 4 other enemies within 8 yards, and leaves fresh Sunlight. Up to 5 enemies carry your marks. " ..
+          "Moonfire: a collision on your Moonfire target also hits one other enemy within 8 yards for 40% of it. " ..
+          "Insect Swarm: each flare on its target extends it by 2 sec, up to 6 sec per cast. Lightning Bolt: on " ..
+          "Moonlight, it flares for 75% without leaving Sunlight, once every 6 sec per enemy.",
       loop = "Wrath, Starfire, Wrath on the same enemy: the last Wrath starts it again.",
       mods = {
         { name = "Perfect Alignment",
-          text = "The collision deals 40% more damage: 112% of your Arcane spell power." },
+          text = "The collision deals 40% more damage: 140% of your Arcane spell power." },
         { name = "Converging Skies",
-          text = "The collision also hits up to 4 other enemies within 6 yards for half its damage." },
+          text = "The collision's and the flare's splashes deal 30% more and reach 12 yards." },
         { name = "Astral Rupture",
-          text = "Instead of a hit, the collision ruptures its target for 150% of its damage over 6 sec. A new " ..
-              "rupture keeps what is left of the last. A flare on it deals its next tick at once, without adding " ..
-              "a tick." },
+          text = "Instead of a hit, the collision ruptures every enemy it strikes for 150% of its damage over 6 " ..
+              "sec. A new rupture keeps what is left of the last; a flare on it deals its next tick at once." },
         { name = "Flame Eclipse",
-          text = "A collision on your Flame Shock target also deals 25% of your Fire spell power as Fire damage." },
-        { name = "Frozen Eclipse",
-          text = "A Frostbolt hit on your Sunlight target makes your next collision deal 25% more damage, once " ..
-              "per Sunlight." },
+          text = "A collision on your Flame Shock target also deals 45% of your Fire spell power as Fire damage to " ..
+              "every enemy it strikes." },
+        { name = "Lunar Aftershock",
+          text = "2 sec after a collision, an aftershock strikes up to 5 enemies near its target for 30% of it." },
         { name = "Long Twilight",
-          text = "Your marks last 22 sec instead of 18. Each 2 sec Sunlight was on its target adds 5% to the " ..
-              "collision, up to 20%." },
+          text = "Your marks last 22 sec instead of 18. Each second Sunlight was on its target adds 5% to the " ..
+              "collision, up to 25%." },
         { name = "Crossed Horizons",
-          text = "A collision also strikes up to 3 other enemies within 12 yards that carry your Moonlight, for 35% " ..
-              "of its damage. Their marks stay." },
+          text = "The collision's splash leaves Moonlight on the enemies it strikes for 6 sec; your flare's splash " ..
+              "on a Moonlit enemy deals 80% more and spends it." },
         { name = "Steady Orbit",
-          text = "Each flare makes your next Wrath or Starfire within 5 sec instant." },
+          text = "Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster." },
         { name = "Tidal Flare",
-          text = "A flare from your Lightning Bolt also hits one other enemy within 8 yards for half its damage." },
+          text = "Lightning Bolt's flare deals 100% instead of 75% and leaves Sunlight." },
         { name = "Twin Moons",
-          text = "A collision on your Moonfire target spreads that Moonfire, for what is left of it, to one other " ..
-              "enemy within 8 yards, once every 8 sec." },
+          text = "A collision on your Moonfire target spreads that Moonfire, for what is left of it, to every enemy " ..
+              "its splash strikes that lacks it." },
         { name = "Solar Return",
-          text = "The flare deals 60% more damage: 64% of your Nature spell power." },
+          text = "The flare deals 80% more damage: 72% of your Nature spell power." },
         { name = "Lunar Dominance",
-          text = "Each flare makes your next Starfire within 5 sec cast 20% faster and cost 20% less mana." },
+          text = "Each flare makes your next Starfire within 5 sec cast 50% faster and cost 20% less mana." },
         { name = "Eventide",
-          text = "Each flare leaves a field 6 yards wide for 4 sec: every second, 10% of your Arcane spell power " ..
-              "to up to 5 enemies in it." },
+          text = "Each flare leaves a field 6 yards wide for 4 sec: every second, 12% of your Arcane spell power " ..
+              "to up to 5 enemies in it. Fields overlap." },
         { name = "Insect Renewal",
-          text = "A flare on your Insect Swarm target makes your next Wrath within 5 sec cast 15% faster." },
-        { name = "Astral Ward",
-          text = "A flare while Barkskin is up shields you for 40% of your spell power for 6 sec, once every " ..
-              "12 sec." },
+          text = "Flares on your Insect Swarm target deal 40% more, and spread that Insect Swarm, for what is left " ..
+              "of it, to up to 4 enemies within 8 yards that lack it." },
+        { name = "Total Eclipse",
+          text = "Every third flare also collides on its target (the splash included), without spending or " ..
+              "leaving marks." },
       },
       builds = {
         { name = "The Eclipse", mods = { "Perfect Alignment", "Long Twilight", "Solar Return" },
@@ -1944,66 +1957,68 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HungeringRift",
       keywords = "warlock affliction shadow bolt corruption rift lash damage over time drain soul death coil " ..
-          "immolate haunt shadow word pain drain life curse of agony",
+          "immolate haunt shadow word pain seed of corruption curse of agony aoe pack",
       slots = { "Maw", "Anchor", "Appetite" },
-      builtFrom = "Shadow Bolt on your Corruption target",
-      spentWith = "The Rift's lashes (automatic)",
-      resource = "The Rift, 6 sec",
-      core = "Shadow Bolt on your Corruption target opens a Hungering Rift on it for 6 sec. Every 2 sec it lashes " ..
-          "the target for 25% of your spell power as Shadow damage, 5% more for each of your damage over time " ..
-          "effects on it (up to 5). Channeling Drain Soul on the target makes it lash every 1.5 sec. Shadow Bolt on " ..
-          "the Rift's target makes the next lash also strike another Corruption target within 8 yards for half. " ..
-          "Death Coil on a Corruption target opens or renews the Rift.",
-      loop = "Corruption and your other damage over time effects, then Shadow Bolt to open the Rift; keep them all " ..
-          "up.",
+      builtFrom = "Shadow Bolt on your Corruption target, Seed of Corruption",
+      spentWith = "The Rifts' lashes (automatic)",
+      resource = "Up to 3 Rifts, 6 sec each",
+      core = "Shadow Bolt on your Corruption target opens a Hungering Rift on it for 6 sec. Up to 3 Rifts can be " ..
+          "open at once, each on a different enemy; a fourth closes the oldest. Every 2 sec each Rift lashes its " ..
+          "host for 25% of your spell power as Shadow damage, and every other enemy with your Corruption within 8 " ..
+          "yards of it for 30% of that, 5% more for each of your damage over time effects on the enemy struck (up " ..
+          "to 5). Shadow Bolt on a Rift's host renews it and makes its next lash deal 20% more. Seed of " ..
+          "Corruption: its detonation opens a Rift on the seeded enemy (renews the one there), and leaves your " ..
+          "Corruption on every enemy it strikes that lacks it. Drain Soul: while you channel it on a Rift's host, " ..
+          "that Rift lashes every 1.5 sec. Death Coil: a hit on a Corruption target opens or renews a Rift there.",
+      loop = "Corruption and your other damage over time effects, then Shadow Bolt to open a Rift; in a pack, Seed " ..
+          "of Corruption on a Rift-less enemy, over and over.",
       mods = {
         { name = "Devouring Maw",
-          text = "The Rift's lashes deal 35% more damage to its target." },
-        { name = "Many Tongues",
-          text = "Each lash also strikes up to 2 other Corruption targets within 8 yards for 60%. Shadow Bolt on " ..
-              "the target makes the next lash 20% stronger instead." },
-        { name = "Black Breath",
-          text = "Each lash also strikes up to 4 enemies in a 12-yard cone beyond the target for half." },
+          text = "Lashes deal 60% more to their host." },
+        { name = "Gaping Maw",
+          text = "Lashes strike the other Corruption targets for 50% instead of 30%, within 12 yards." },
+        { name = "Brood Maw",
+          text = "A Seed of Corruption detonation on a Rift's host makes that Rift lash at once (it keeps its " ..
+              "rhythm)." },
         { name = "Hellmaw",
-          text = "Lashes on your Immolate target also deal 15% of your spell power as Fire damage." },
-        { name = "Haunted Maw",
-          text = "Lashes on your Haunt target deal 20% more and make Haunt last 1 sec longer (up to 4 sec for each " ..
-              "cast)." },
-        { name = "Haunting Rift",
-          text = "Once its target has moved 5 yards, the next lash deals 25% more, once every 3 sec." },
-        { name = "Open Wound",
-          text = "The Rift stays where it opened, reaching its target within 20 yards; each lash in a row deals 10% " ..
-              "more (30% at most)." },
-        { name = "At Your Back",
-          text = "The Rift follows you onto your selected Corruption target within 30 yards; switching targets " ..
-              "lashes once for half, once every 4 sec." },
-        { name = "Painful Anchoring",
-          text = "Lashes on your Shadow Word: Pain target also strike one other Shadow Word: Pain target within 8 " ..
-              "yards for half." },
-        { name = "Siphon Conduit",
-          text = "While you channel Drain Life on the Rift's target, each lash heals you for 25% of its damage (1% " ..
-              "of your maximum health a second at most)." },
-        { name = "Lingering Torment",
-          text = "Each lash leaves 25% of its damage again as Shadow damage over 6 sec." },
-        { name = "Last Gasp",
-          text = "Every third lash erupts for 30% of your spell power on up to 5 enemies near the target; if the " ..
-              "target dies first, it erupts for half." },
-        { name = "Endless Appetite",
-          text = "Lashes make your Corruption last 1 sec longer (up to 4 sec for each cast); when the target dies, " ..
-              "the Rift moves to a Corruption target within 15 yards." },
-        { name = "Doom Echo",
-          text = "Every third lash on your Curse of Agony target also deals 25% of your spell power as Shadow " ..
+          text = "Each enemy a lash strikes that carries your Immolate also takes 20% of your spell power as Fire " ..
               "damage." },
-        { name = "Necrotic Appetite",
-          text = "Death Coil on the Rift's target makes the Rift last 2 sec longer, once for each Rift." },
+        { name = "Haunted Maw",
+          text = "Lashes deal 60% more to a host carrying your Haunt, and make Haunt last 1 sec longer (up to 4 sec " ..
+              "a cast)." },
+        { name = "Lingering Rift",
+          text = "Rifts last 8 sec instead of 6 (a fourth lash)." },
+        { name = "Open Wound",
+          text = "A Rift stays where it opened, reaching its host within 20 yards; each lash in a row deals 15% " ..
+              "more (45% at most)." },
+        { name = "Fourth Mouth",
+          text = "Up to 4 Rifts at once." },
+        { name = "Painful Anchoring",
+          text = "Lashes deal 30% more to enemies carrying your Shadow Word: Pain." },
+        { name = "Seeded Ground",
+          text = "A Rift a Seed of Corruption opens lashes at once." },
+        { name = "Lingering Torment",
+          text = "Each lash leaves 50% of its damage again as Shadow damage over 6 sec on every enemy it strikes." },
+        { name = "Last Gasp",
+          text = "Every third lash of a Rift erupts for 27% of your spell power on up to 5 enemies near its host; " ..
+              "if the host dies first, it erupts for half." },
+        { name = "Endless Appetite",
+          text = "Each lash makes its Rift last 1 sec longer (up to 4 sec a Rift); when the host dies, the Rift " ..
+              "moves to a Corruption target within 15 yards." },
+        { name = "Doom Echo",
+          text = "Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it " ..
+              "strikes that carries your Curse of Agony." },
+        { name = "Collapsing Rift",
+          text = "When a Rift closes (it runs out or a new one replaces it), it collapses for 27% of your spell " ..
+              "power on its host and every Corruption target within 8 yards." },
       },
       builds = {
-        { name = "The Glutton", mods = { "Devouring Maw", "Haunting Rift", "Lingering Torment" },
+        { name = "The Glutton", mods = { "Devouring Maw", "Open Wound", "Lingering Torment" },
           text = "One target, eaten alive." },
-        { name = "The Many-Mouthed", mods = { "Many Tongues", "At Your Back", "Endless Appetite" },
-          text = "Corruption on the pack; the Rift on all of it." },
-        { name = "The Black Breath", mods = { "Black Breath", "Open Wound", "Last Gasp" },
-          text = "A rift that breathes across the crowd." },
+        { name = "The Many-Mouthed", mods = { "Gaping Maw", "Fourth Mouth", "Endless Appetite" },
+          text = "Corruption on the pack; Rifts on all of it." },
+        { name = "The Brood", mods = { "Brood Maw", "Seeded Ground", "Last Gasp" },
+          text = "Seeds that burst into Rifts across the crowd." },
       },
     },
     { id = 50,

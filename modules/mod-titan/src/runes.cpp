@@ -189,8 +189,12 @@ namespace
         SPELL_STORM_LANCE_HIT           = 93245,
         SPELL_FULL_CHARGE               = 93246,    // the next Earth Shock free
         SPELL_STATIC_SURGE              = 93247,    // the next Lightning Bolt instant
-        SPELL_GALVANIZE                 = 93248,    // a stack a charge over 3: 2% more Nature damage each
-        SPELL_THUNDERSTORM_SLOW         = 93249,
+        SPELL_GALVANIZE                 = 93248,    // a stack a charge over 3: 3% more Nature damage each
+        // 93249: Thunderstorm Release's slow, retired (Aftershock in its place). Its rework's own (95460 on: the
+        // Conduit's block was full):
+        SPELL_LIGHTNING_ROD             = 95460,    // Earth Shock's or Storm Lance's mark: bolts at it charge more
+        SPELL_CONDUIT_AFTERSHOCK        = 95461,    // Fulmination's damage over time
+        SPELL_CONDUIT_AFTERSHOCK_TICK   = 95462,
         SPELL_MAELSTROM_WEAPON          = 53817,
 
         SPELL_RUNE_ECHOING_THUNDER      = 90770,
@@ -400,8 +404,8 @@ namespace
         SPELL_SOLAR_FLARE               = 91324,
         SPELL_ASTRAL_RUPTURE            = 91325,
         SPELL_ASTRAL_RUPTURE_TICK       = 91326,
-        SPELL_STEADY_ORBIT              = 91327,    // the next Wrath or Starfire instant
-        SPELL_LUNAR_DOMINANCE           = 91328,    // the next Starfire 20% faster and cheaper
+        SPELL_STEADY_ORBIT              = 91327,    // the next Wrath or Starfire 40% faster
+        SPELL_LUNAR_DOMINANCE           = 91328,    // the next Starfire 50% faster and cheaper
         SPELL_EVENTIDE                  = 91329,
         SPELL_EVENTIDE_TICK             = 91339,    // (91330-91338: its first 9 markers, retired)
 
@@ -421,9 +425,8 @@ namespace
         // Convergence 20 ids, the others 25).
         SPELL_CONVERGENCE_MODIFIER_FIRST = 91600,
         SPELL_FLAME_ECLIPSE             = 91615,    // Flame Eclipse's Fire damage
-        SPELL_FROZEN_ECLIPSE            = 91616,    // the next Lunar Collision 25% more
-        SPELL_INSECT_RENEWAL            = 91617,    // the next Wrath 15% faster
-        SPELL_ASTRAL_WARD               = 91618,    // the absorb
+        // 91616-91618: Frozen Eclipse's buff, Insect Renewal's haste and Astral Ward's absorb, retired
+        SPELL_LUNAR_AFTERSHOCK          = 91619,    // its strike
         SPELL_PHOENIX_MODIFIER_FIRST    = 91620,
         SPELL_PHOENIX_BURN              = 91635,    // its tick 91636
         SPELL_PHOENIX_BURN_TICK         = 91636,
@@ -467,7 +470,7 @@ namespace
         SPELL_MOONLIT_PREY              = 91760,
         SPELL_OWL_RETURN                = 91761,
         SPELL_FROSTFEATHER              = 91762,    // the dive's Frost half, and the burst
-        SPELL_MOONFROST                 = 91763,
+        // 91763: Winter's Blessing's Moonfrost, retired (Elune's Chosen in its place)
         SPELL_EXPOSED_PREY              = 91764,
         SPELL_HOLLOW_MODIFIER_FIRST     = 91770,
         SPELL_CROWN_MODIFIER_FIRST      = 91795,
@@ -600,7 +603,9 @@ namespace
         SPELL_LAST_GASP                 = 93320,
         SPELL_HELLMAW                   = 93321,
         SPELL_DOOM_ECHO                 = 93322,
-        SPELL_SIPHON_CONDUIT            = 93323,
+        // 93323: Siphon Conduit's heal, retired by the rework (Seeded Ground in its place)
+        SPELL_COLLAPSING_RIFT           = 93324,
+        SPELL_SEED_OF_CORRUPTION        = 27243,
         // Howling North (93325 on).
         SPELL_RUNE_HOWLING_NORTH        = 93325,
         SPELL_NORTH_MODIFIER_FIRST      = 93326,
@@ -890,40 +895,45 @@ namespace
     enum StormModifier : uint8
     {
         MOD_BALL_LIGHTNING, MOD_OVERLOAD, MOD_FORKED_CONDUIT, MOD_SUPERCHARGE, MOD_MAELSTROM_CONDUIT,
-        MOD_STATIC_FIELD, MOD_REFLUX, MOD_SHARED_CURRENT, MOD_GALVANIZE, MOD_CHARGED_BLADES,
-        MOD_STORM_LANCE, MOD_CHAIN_FULMINATION, MOD_THUNDERSTORM_RELEASE, MOD_OVERFLOW, MOD_STATIC_SURGE,
+        MOD_STATIC_FIELD, MOD_REFLUX, MOD_LIGHTNING_ROD, MOD_GALVANIZE, MOD_STORM_BATTERY,
+        MOD_STORM_LANCE, MOD_CHAIN_FULMINATION, MOD_CONDUIT_AFTERSHOCK, MOD_OVERFLOW, MOD_STATIC_SURGE,
     };
 
-    // The Stormbound Conduit's tuning: a caster's rune, a hybrid's through Maelstrom Weapon. Charging: Lightning Bolt
-    // adds a Lightning Shield charge (one cast instantly, as 5 Maelstrom Weapon stacks make it, 2), Chain Lightning
-    // one an enemy it hits; the shield holds up to 9. Fulmination: Earth Shock releases every charge above 3, each
-    // 25% of the Hero's power (the higher of their Nature spell power and attack power) as Nature damage. Conduit:
-    // Lightning Bolt arcs 30% of its hit to another enemy within 10 yards. Full charge: at 9, the next Earth Shock is
-    // free.
-    constexpr uint8 CONDUIT_KEPT = 3, CONDUIT_MOST = 9, OVERFLOW_MOST = 12;
-    constexpr float FULMINATION_POWER = 0.25f, ARC_RANGE = 10.0f, CONDUIT_ARC = 0.3f;
+    // The Stormbound Conduit's tuning (its rework: charge, then dump): a caster's rune, a hybrid's through
+    // Maelstrom Weapon. Charging: Lightning Bolt adds a Lightning Shield charge (2 cast instantly, as 5 Maelstrom
+    // Weapon stacks make it), Chain Lightning 2 a cast; the shield holds up to 9. Fulmination: Earth Shock releases
+    // every charge above 3 at its target, each 25% of the Hero's power (the higher of their Nature spell power and
+    // attack power) as Nature damage, the strike 8% stronger for each charge released. Full Charge: at 9, the next
+    // Earth Shock is free and its Fulmination 50% stronger. Conduit: Lightning Bolt arcs 20% of its hit to another
+    // enemy within 10 yards.
+    constexpr uint8 CONDUIT_KEPT = 3, CONDUIT_MOST = 9, OVERFLOW_MOST = 12, CHAIN_CHARGES = 2;
+    constexpr float FULMINATION_POWER = 0.25f, FULMINATION_STEP = 0.08f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.75f;
+    constexpr float ARC_RANGE = 10.0f, CONDUIT_ARC = 0.2f;
     // Its options. The Bolt: Ball Lightning (Lightning Bolt's place: a slow orb, zapping the nearest enemy within 8
-    // yards for 10% of power every 0.5 sec on its way, then bursting for 60% within 8 yards; 2 charges), Overload
-    // (25%: the bolt again at half, a charge more), Forked Conduit (2 arcs, 40% each), Supercharge (Chain Lightning 2
-    // charges an enemy), Maelstrom Conduit (a charge for each Maelstrom Weapon stack a bolt spends). The Shield:
-    // Static Field (6 charges or more: a zap at an enemy within 10 yards every 2 sec in combat, 30% of power, nothing
-    // spent), Reflux (struck at a full shield: a Fulmination at every enemy within 8 yards), Shared Current (the
-    // Stormreaver's Static Strikes spend nothing), Galvanize (2% more Nature damage a charge over 3), Charged Blades
-    // (a melee swing's 10% chance of a charge). The Release: Storm Lance (Earth Shock's place: a lance 30 yards
-    // through up to 5 enemies in its line, 30% of power and 10% more a charge held, the Fulmination in it), Chain
-    // Fulmination (half again to 2 more within 10 yards), Thunderstorm Release (a Fulmination knocks back and slows
-    // the enemies within 10 yards by 40% for 4 sec), Overflow (12 charges), Static Surge (5 charges or more released:
-    // the next Lightning Bolt instant).
-    constexpr float BALL_ZAP = 0.1f, BALL_BURST = 0.6f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f, BALL_HEIGHT = 1.5f;
-    constexpr float BALL_REACHED = 2.0f, OVERLOAD_CHANCE = 25.0f, OVERLOAD_SHARE = 0.5f, FORKED_ARC = 0.4f;
-    constexpr float STATIC_FIELD_POWER = 0.3f, STATIC_FIELD_RANGE = 10.0f, REFLUX_RADIUS = 8.0f;
-    constexpr float GALVANIZE_PCT = 2.0f, CHARGED_BLADES_CHANCE = 10.0f, LANCE_POWER = 0.3f, LANCE_A_CHARGE = 0.1f;
-    constexpr float LANCE_LENGTH = 30.0f, STORM_LANCE_HALF_WIDTH = 2.0f, CHAIN_FULMINATION_SHARE = 0.5f;
-    constexpr float RELEASE_RADIUS = 10.0f, RELEASE_SPEED_XY = 12.0f, RELEASE_SPEED_Z = 6.0f;
-    constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000;
-    constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 2, STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5;
-    constexpr std::size_t BALL_TARGETS = 8, STORM_LANCE_TARGETS = 5, REFLUX_TARGETS = 5, CHAIN_FULMINATION_ARCS = 2;
-    constexpr std::size_t RELEASE_TARGETS = 10;
+    // yards for 10% of power every 0.5 sec on its way, then bursting for 38% on its target and half that on the
+    // others within 8 yards; 2 charges), Overload (25%: the bolt again at half, a charge more), Forked Conduit
+    // (Lightning Bolt 20% more; 2 arcs, 40% each), Supercharge (Chain Lightning 1 more charge an enemy it hits),
+    // Maelstrom Conduit (Lightning Bolt 2 charges, and one for each Maelstrom Weapon stack it spends). The Shield:
+    // Static Field (6 charges or more: a zap at an enemy within 10 yards every 2 sec in combat, 30% of power,
+    // nothing spent), Reflux (each charge gained past full released at once at the Hero's target, 40% of power),
+    // Lightning Rod (Earth Shock or Storm Lance marks its target 6 sec: Lightning Bolts at it 1 charge more),
+    // Galvanize (3% more Nature damage a charge over 3), Storm Battery (a charge every 3 sec in combat). The
+    // Release: Storm Lance (Earth Shock's place: a lance 30 yards long, 20% of power and 10% more of power a charge
+    // held on its target, a quarter of that to up to 4 others in its line; no charges spent), Chain Fulmination (20%
+    // more, and 30% of it to 2 more within 10 yards), Aftershock (40% of the Fulmination again over 6 sec), Overflow
+    // (12 charges; Full Charge 75% more), Static Surge (5 charges or more released: the next Lightning Bolt instant).
+    constexpr float BALL_ZAP = 0.1f, BALL_BURST = 0.38f, BALL_OTHERS = 0.5f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f;
+    constexpr float BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f, OVERLOAD_CHANCE = 25.0f, OVERLOAD_SHARE = 0.5f;
+    constexpr float FORKED_ARC = 0.4f, FORKED_BOLT = 1.2f, STATIC_FIELD_POWER = 0.3f, STATIC_FIELD_RANGE = 10.0f;
+    constexpr float REFLUX_POWER = 0.4f, REFLUX_RANGE = 40.0f, GALVANIZE_PCT = 3.0f, LANCE_POWER = 0.2f;
+    constexpr float LANCE_A_CHARGE = 0.1f;
+    constexpr float LANCE_OTHERS = 0.25f, LANCE_LENGTH = 30.0f, STORM_LANCE_HALF_WIDTH = 2.0f;
+    constexpr float CHAIN_FULMINATION = 1.2f, CHAIN_FULMINATION_SHARE = 0.3f, CONDUIT_AFTERSHOCK_SHARE = 0.4f;
+    constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000, STORM_BATTERY_MS = 3000;
+    constexpr int32 LIGHTNING_ROD_MS = 6000, CONDUIT_AFTERSHOCK_MS = 6000;
+    constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 1, MAELSTROM_CONDUIT_CHARGES = 2, LIGHTNING_ROD_CHARGES = 1;
+    constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5;
+    constexpr std::size_t BALL_TARGETS = 8, STORM_LANCE_TARGETS = 5, CHAIN_FULMINATION_ARCS = 2;
     constexpr uint32 NPC_BALL_LIGHTNING = 910128;
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
     constexpr uint32 LIGHTNING_SHIELD_FAMILY_FLAG = 0x400;      // SpellFamilyFlags0
@@ -1127,44 +1137,42 @@ namespace
     // The Hungering Rift's modifiers: slot (0 Maw, 1 Anchor, 2 Appetite) x 5 + choice.
     enum RiftModifier : uint8
     {
-        MOD_DEVOURING_MAW, MOD_MANY_TONGUES, MOD_BLACK_BREATH, MOD_HELLMAW, MOD_HAUNTED_MAW,
-        MOD_HAUNTING_RIFT, MOD_RIFT_OPEN_WOUND, MOD_AT_YOUR_BACK, MOD_PAINFUL_ANCHORING, MOD_SIPHON_CONDUIT,
-        MOD_LINGERING_TORMENT, MOD_LAST_GASP, MOD_ENDLESS_APPETITE, MOD_DOOM_ECHO, MOD_NECROTIC_APPETITE,
+        MOD_DEVOURING_MAW, MOD_GAPING_MAW, MOD_BROOD_MAW, MOD_HELLMAW, MOD_HAUNTED_MAW,
+        MOD_LINGERING_RIFT, MOD_RIFT_OPEN_WOUND, MOD_FOURTH_MOUTH, MOD_PAINFUL_ANCHORING, MOD_SEEDED_GROUND,
+        MOD_LINGERING_TORMENT, MOD_LAST_GASP, MOD_ENDLESS_APPETITE, MOD_DOOM_ECHO, MOD_COLLAPSING_RIFT,
     };
 
-    // The Hungering Rift's tuning: Shadow Bolt (the Hero's own) on their Corruption target opens a Rift on it for 6
-    // sec: a lash every 2 sec (1.5 while they channel Drain Soul there) for 25% of their Shadow spell power, 5% more
-    // for each of their damage over time effects on the host (5 at most). Shadow Bolt on the host renews it, its next
-    // lash also striking another Corruption target within 8 yards for half. Death Coil on a Corruption target opens
-    // or renews it.
-    constexpr int32 RIFT_MS = 6000;
+    // The Hungering Rift's tuning (its rework, the warlock family's AoE rune): Shadow Bolt (the Hero's own) on
+    // their Corruption target opens a Rift on it for 6 sec, 3 open at most, each on its own enemy (a fourth closes
+    // the oldest): a lash every 2 sec (1.5 while they channel Drain Soul there) for 25% of their Shadow spell power on
+    // the host and 30% of that on every other enemy with their Corruption within 8 yards of it, 5% more for each of
+    // their damage over time effects on the enemy struck (5 at most). Shadow Bolt on the host renews it, its next
+    // lash 20% stronger. Death Coil on a Corruption target opens or renews one; Seed of Corruption's detonation
+    // opens one on the seeded enemy and leaves their Corruption on every enemy it strikes that lacks it.
+    constexpr int32 RIFT_MS = 6000, LINGERING_RIFT_MS = 8000;
     constexpr uint32 LASH_MS = 2000, DRAIN_LASH_MS = 1500;
-    constexpr float LASH_POWER = 0.25f, LASH_PER_DOT = 0.05f, RIFT_REACH = 8.0f, RIFT_PENDING_SHARE = 0.5f;
+    constexpr float LASH_POWER = 0.25f, LASH_PER_DOT = 0.05f, RIFT_REACH = 8.0f, RIFT_PENDING = 1.2f;
+    constexpr float OTHERS_SHARE = 0.3f;
     constexpr uint32 LASH_MOST_DOTS = 5;
-    // Its options: Devouring Maw (35% more), Many Tongues (2 more Corruption targets within 8 yards, 60%; Shadow
-    // Bolt's pending lash 20% more instead), Black Breath (a 12 yard cone beyond the host, 4 more at half), Hellmaw
-    // (their Immolate host: 15% of spell power as Fire), Haunted Maw (their Haunt host: 20% more, Haunt 1 sec
-    // longer, 4 sec an application); Haunting Rift (the host 5 yards on: 25% more, 3 sec apart), Open Wound
-    // (the Rift stays where it opened, reaching 20 yards; 10% more a lash in a row, 30% at most), At Your Back (it
-    // follows the Hero onto their Corruption target within 30 yards; a new target, a 50% lash, 4 sec apart), Painful
-    // Anchoring (their Shadow Word: Pain host: one more Pain target within 8 yards, half), Siphon Conduit (their
-    // Drain Life on the host: 25% of a lash back, 1% of health a second at most); Lingering Torment (25% of a lash
-    // over 6 sec), Last Gasp (every third lash 30% about the host; its death a pending one at half), Endless Appetite
-    // (Corruption 1 sec longer a lash, 4 sec an application; the host's death moves the Rift to a corrupted enemy
-    // within 15 yards), Doom Echo (every third lash on their Curse of Agony host: 25%), Necrotic Appetite (Death Coil
-    // on the host: renewed and 2 sec longer, once a Rift).
-    constexpr float DEVOURING_MAW = 1.35f, MANY_TONGUES_SHARE = 0.6f, MANY_TONGUES_PENDING = 1.2f;
-    constexpr float BLACK_BREATH_RANGE = 12.0f, BLACK_BREATH_SHARE = 0.5f, BLACK_BREATH_HALF_ARC = float(M_PI) / 4;
-    constexpr float HELLMAW_POWER = 0.15f, HAUNTED_MAW = 1.2f, HAUNTING_DISTANCE = 5.0f, HAUNTING_RIFT = 1.25f;
-    constexpr float OPEN_WOUND_REACH = 20.0f, OPEN_WOUND_STEP = 0.1f, OPEN_WOUND_MOST = 0.3f;
-    constexpr float AT_YOUR_BACK_RANGE = 30.0f, AT_YOUR_BACK_SHARE = 0.5f, PAINFUL_SHARE = 0.5f;
-    constexpr float SIPHON_CONDUIT_SHARE = 0.25f, SIPHON_CONDUIT_CAP_PCT = 1.0f, TORMENT_SHARE = 0.25f;
-    constexpr float LAST_GASP_POWER = 0.3f, LAST_GASP_DEATH = 0.5f, LAST_GASP_RADIUS = 8.0f, DOOM_ECHO_POWER = 0.25f;
+    constexpr std::size_t MAX_RIFTS = 3, FOURTH_MOUTH = 4;
+    // Its options: Devouring Maw (60% more on the host), Gaping Maw (the others at 50%, within 12 yards), Brood Maw
+    // (a Seed detonation on a Rift's host: that Rift lashes at once, keeping its rhythm), Hellmaw (each enemy struck
+    // carrying their Immolate: 20% of spell power as Fire), Haunted Maw (their Haunt host: 60% more, Haunt 1 sec
+    // longer, 4 sec an application); Lingering Rift (8 sec), Open Wound (the Rift stays where it opened, reaching 20
+    // yards; 15% more a lash in a row, 45% at most), Fourth Mouth (4 Rifts), Painful Anchoring (30% more on their
+    // Shadow Word: Pain), Seeded Ground (a Rift a Seed opens lashes at once); Lingering Torment (half a lash again
+    // over 6 sec on each enemy struck), Last Gasp (every third lash 27% to up to 5 about the host; its death first,
+    // half), Endless Appetite (the Rift 1 sec longer a lash, 4 sec a Rift; the host's death moves it to a Corruption
+    // target within 15 yards), Doom Echo (every third lash, 60% of spell power on each enemy struck with their Curse
+    // of Agony), Collapsing Rift (run out or replaced, 27% on the host and every Corruption target within 8 yards).
+    constexpr float DEVOURING_MAW = 1.6f, GAPING_SHARE = 0.5f, GAPING_REACH = 12.0f, HELLMAW_POWER = 0.2f;
+    constexpr float HAUNTED_MAW = 1.6f, OPEN_WOUND_REACH = 20.0f, OPEN_WOUND_STEP = 0.15f, OPEN_WOUND_MOST = 0.45f;
+    constexpr float PAINFUL = 1.3f, TORMENT_SHARE = 0.5f, RIFT_COLLAPSE_POWER = 0.27f;
+    constexpr float LAST_GASP_POWER = 0.27f, LAST_GASP_DEATH = 0.5f, LAST_GASP_RADIUS = 8.0f, DOOM_ECHO_POWER = 0.6f;
     constexpr float APPETITE_REACH = 15.0f;
-    constexpr std::size_t MANY_TONGUES_TARGETS = 2, BLACK_BREATH_TARGETS = 4, LAST_GASP_TARGETS = 5;
+    constexpr std::size_t LAST_GASP_TARGETS = 5;
     constexpr int32 HAUNTED_MAW_MS = 1000, HAUNTED_MAW_MOST_MS = 4000, APPETITE_MS = 1000, APPETITE_MOST_MS = 4000;
-    constexpr int32 TORMENT_MS = 6000, NECROTIC_MS = 2000;
-    constexpr uint32 HAUNTING_EVERY_MS = 3000, AT_YOUR_BACK_EVERY_MS = 4000;
+    constexpr int32 TORMENT_MS = 6000;
 
     // Howling North's modifiers: slot (0 Gale, 1 Wind, 2 Winter) x 5 + choice.
     enum NorthModifier : uint8
@@ -1381,18 +1389,18 @@ namespace
         MOD_LAST_WORD, MOD_PROCESSION, MOD_SILENT_WITNESS, MOD_FEEDING_THE_VOID, MOD_RENEWED_WITNESS,
     };
 
-    // The Hollow Congregation's tuning: an echo's channel ticks for 40% of the Hero's Mind Flay tick; a barrage is 3
+    // The Hollow Congregation's tuning: an echo's channel ticks for 45% of the Hero's Mind Flay tick; a barrage is 3
     // bolts each, 0.4 sec apart, 60% of a tick each.
     constexpr uint32 HOLLOW_ECHO_MS = 10000, BARRAGE_SPACING_MS = 400;
     constexpr std::size_t MAX_HOLLOW_ECHOES = 3;
     constexpr uint32 BARRAGE_BOLTS = 3;
-    constexpr float HOLLOW_SHARE = 0.4f, BARRAGE_SHARE = 0.6f, UNISON_BARRAGE = 1.2f, SCREAM_SHARE = 1.5f;
+    constexpr float HOLLOW_SHARE = 0.45f, BARRAGE_SHARE = 0.6f, UNISON_BARRAGE = 1.2f, SCREAM_SHARE = 1.5f;
     constexpr float HOLLOW_RANGE = 40.0f, SCREAM_WIDTH = 2.0f;
     constexpr float LAST_WORD_TICKS = 3.0f;
     constexpr std::size_t SCREAM_TARGETS = 5;
     // The Extended Options: each distinct damage over time of the Hero's on an echo's target, 5% more (5 at most).
-    // Its interactions: a barrage ending on their Shadow Word: Pain target leaves a patch, 10% of spell power a
-    // second to up to 3 enemies for 3 sec (renewed); one barrage bolt of each echo also strikes another of their
+    // Its interactions: a barrage ending on their Shadow Word: Pain target leaves a patch, 18% of spell power a
+    // second to up to 5 enemies for 4 sec (renewed); one barrage bolt of each echo also strikes another of their
     // Corruption targets within 8 yards for half. New options: Following Shadows 15% more (the echoes follow the
     // Hero), Haunted Ground 20% more and 10 yards farther (they stay), Possession 20% more (each keeps to and follows
     // its own target), Plague Sermon (barrage bolts on their Corruption target 20% more), Moonlit Congregation (a
@@ -1401,12 +1409,12 @@ namespace
     // more within 8 yards for half), Procession (Mind Blast: the echoes beside its target, the first bolt 30% more),
     // Silent Witness (the Hero moving: 25% more), Feeding the Void (their Drain Soul on the target: 20% more),
     // Renewed Witness (a barrage done in their Renew: 30% of spell power healed, 8 sec apart).
-    constexpr uint32 PATCH_MS = 3000, PATCH_TICK_MS = 1000, DEVOURING_EVERY_MS = 8000, WITNESS_EVERY_MS = 8000;
-    constexpr float DOT_STEP = 0.05f, PATCH_POWER = 0.1f, CORRUPTION_SHARE = 0.5f, SPLIT_RANGE_HOLLOW = 8.0f;
+    constexpr uint32 PATCH_MS = 4000, PATCH_TICK_MS = 1000, DEVOURING_EVERY_MS = 8000, WITNESS_EVERY_MS = 8000;
+    constexpr float DOT_STEP = 0.05f, PATCH_POWER = 0.18f, CORRUPTION_SHARE = 0.5f, SPLIT_RANGE_HOLLOW = 8.0f;
     constexpr float FOLLOWING = 1.15f, HAUNTED = 1.2f, HAUNTED_RANGE = 10.0f, POSSESSION = 1.2f, PLAGUE_SERMON = 1.2f;
     constexpr float MOONLIT_POWER = 0.1f, DEVOURING_POWER = 0.3f, FROSTBOUND_SHARE = 0.5f, PROCESSION = 1.3f;
     constexpr float SILENT_WITNESS = 1.25f, FEEDING = 1.2f, WITNESS_POWER = 0.3f, PATCH_RADIUS = 6.0f;
-    constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = 3;
+    constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = 5;
 
     // The Shattered Sun's modifiers: slot (0 Sunshard, 1 Fracture, 2 Collapse) x 5 + choice.
     enum SunModifier : uint8
@@ -1738,26 +1746,28 @@ namespace
 
     // Elune's Guardian's modifiers (its Extended Options): slot (0 Guardian, 1 Descent, 2 Blessing) x 5 + choice;
     // each slot's first three are the ones it had (Watchful Flight is Lunar Flock now; Moonlit Pursuit gave way to
-    // Lunar Guidance, its picks reset; Twilight Hunt comes from the return strike).
+    // Lunar Guidance, its picks reset; Twilight Hunt comes from the return strike; the rework's Elune's Chosen took
+    // Winter's Blessing's place).
     enum OwlModifier : uint8
     {
         MOD_MOONPIERCER, MOD_SILVER_WINGS, MOD_LUNAR_FLOCK, MOD_SENTINEL, MOD_FROSTFEATHER,
         MOD_SWIFT_JUDGMENT, MOD_PATIENT_VIGIL, MOD_LUNAR_GUIDANCE, MOD_COMMAND_THE_HUNT, MOD_SUN_AND_MOON,
-        MOD_LUNAR_WOUND, MOD_GUIDING_WINGS, MOD_TWILIGHT_HUNT, MOD_HUNTERS_PURSUIT, MOD_WINTERS_BLESSING,
+        MOD_LUNAR_WOUND, MOD_GUIDING_WINGS, MOD_TWILIGHT_HUNT, MOD_HUNTERS_PURSUIT, MOD_ELUNES_CHOSEN,
     };
 
     // Elune's Guardian's tuning: a direct Starfire hit calls a lunar owl (3 waiting at most) that dives 1 sec later
-    // for 37.5% of that Starfire's damage (the Extended Options' 37.5% spell power, 25% over the first 30%).
-    constexpr uint8 MAX_OWLS = 3, GUIDING_EVERY = 3;
+    // for 75% of that Starfire's damage (the rework's, twice the Extended Options' 37.5%), each strike also at up to
+    // 2 others within 6 yards for 30% of it (the core's cleave; Silver Wings' 4 at 35% instead, the first strike).
+    constexpr uint8 MAX_OWLS = 3, GUIDING_EVERY = 3, CHOSEN_EVERY = 2;
     constexpr uint32 OWL_DELAY_MS = 1000, SWIFT_DELAY_MS = 100, VIGIL_DELAY_MS = 3000, WATCHFUL_SPACING_MS = 1000;
-    constexpr uint32 WATCHFUL_ATTACKS = 3;
-    constexpr float OWL_SHARE = 0.375f, MOONPIERCER = 1.4f, SILVER_WINGS_SHARE = 0.5f, WATCHFUL_SHARE = 0.4f;
-    constexpr float PATIENT_VIGIL = 1.3f, LUNAR_WOUND_SHARE = 1.0f, TWILIGHT_HUNT = 1.25f;
-    constexpr float SILVER_WINGS_RADIUS = 6.0f;
+    constexpr uint32 WATCHFUL_ATTACKS = 3, FEATHER_ECHO_MS = 1000, CHOSEN_DELAY_MS = 500;
+    constexpr float OWL_SHARE = 0.75f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.35f, WATCHFUL_SHARE = 0.4f;
+    constexpr float PATIENT_VIGIL = 1.2f, LUNAR_WOUND_SHARE = 0.6f, TWILIGHT_HUNT = 1.25f, TWILIGHT_OWL = 0.65f;
+    constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.3f, FEATHER_ECHO = 0.2f, EXPOSED_STARFIRE = 1.25f;
     constexpr int32 LUNAR_WOUND_MS = 6000, TWILIGHT_HUNT_MS = 5000;
-    constexpr std::size_t SILVER_WINGS_TARGETS = 4;
+    constexpr std::size_t SILVER_WINGS_TARGETS = 4, OWL_CLEAVE_TARGETS = 2;
     // Its interactions: the dive leaves Moonlit Prey (8 sec); a direct Wrath on it calls the owl back through it,
-    // 20% of spell power as Nature (the return strike); a dive on the Hero's Moonfire target, the Moonfire 2 sec
+    // 30% of spell power as Nature (the return strike); a dive on the Hero's Moonfire target, the Moonfire 2 sec
     // longer (6 sec an application); on their Hunter's Mark target, 20% more, and the return strike also at one more
     // within 8 yards for half. New options: Sentinel of the Hunt (an owl on their Hunter's Mark target at once, at 3
     // and at 6 sec, 45% each; a Starfire while it hunts an owl as usual), Frostfeather (half the dive as Frost; a
@@ -1765,42 +1775,49 @@ namespace
     // Lunar Guidance (on their Moonfire target 15% more, 4 sec longer, 8 at most), Command the Hunt (Arcane Shot or
     // Aimed Shot on the marked target with an owl out: 25% of spell power, 6 sec apart), Sun and Moon (the return
     // strike also 15% to up to 4 within 6 yards), Hunter's Pursuit (an owl on the marked target lays Exposed Prey, 4
-    // sec apart; Arcane, Aimed or Steady Shot spends it for 25% of spell power), Winter's Blessing (a dive on their
-    // Frostbolt's slow lays Moonfrost: the next Frostbolt there 20% more, and their Moonfire 2 sec longer).
+    // sec apart; their next Starfire there spends it for 25% more, or Arcane, Aimed or Steady Shot for 50% of spell
+    // power), Elune's Chosen (every second owl dives twice, 0.5 sec apart). The rework's Frostfeather strikes again
+    // 1 sec later for 20% as Frost; Twilight Hunt's Wrath on Moonlit Prey also calls an owl, 65% of the Wrath.
     constexpr int32 MOONLIT_PREY_MS = 8000, OWL_MOONFIRE_MS = 2000, OWL_MOONFIRE_MOST_MS = 6000, GUIDANCE_MS = 4000;
-    constexpr int32 GUIDANCE_MOST_MS = 8000, EXPOSED_MS = 6000, MOONFROST_MS = 6000;
+    constexpr int32 GUIDANCE_MOST_MS = 8000, EXPOSED_MS = 6000;
     constexpr uint32 SENTINEL_EVERY_MS = 3000, SENTINEL_ATTACKS = 3, COMMAND_EVERY_MS = 6000;
     constexpr uint32 EXPOSED_EVERY_MS = 4000;
-    constexpr float RETURN_POWER = 0.2f, MARKED_OWL = 1.2f, RETURN_SPLIT = 0.5f, RETURN_RANGE = 8.0f;
+    constexpr float RETURN_POWER = 0.3f, MARKED_OWL = 1.2f, RETURN_SPLIT = 0.5f, RETURN_RANGE = 8.0f;
     constexpr float SENTINEL_SHARE = 0.45f, FEATHER_POWER = 0.25f, FEATHER_RADIUS = 6.0f, GUIDANCE = 1.15f;
     constexpr float COMMAND_POWER = 0.25f, SUN_AND_MOON_POWER = 0.15f, SUN_AND_MOON_RADIUS = 6.0f;
-    constexpr float EXPOSED_POWER = 0.25f, MOONFROST = 1.2f, MARK_SEARCH = 60.0f;
+    constexpr float EXPOSED_POWER = 0.5f, MARK_SEARCH = 60.0f;
     constexpr std::size_t FEATHER_TARGETS = 2, SUN_AND_MOON_TARGETS = 4;
 
     // Astral Convergence's modifiers (its Extended Options): slot (0 Collision, 1 Alignment, 2 Flare) x 5 + choice;
-    // each slot's first three are the ones it had, so earlier picks keep their meaning.
+    // each slot's first three are the ones it had, so earlier picks keep their meaning (the rework's Lunar
+    // Aftershock and Total Eclipse took Frozen Eclipse's and Astral Ward's places).
     enum ConvergenceModifier : uint8
     {
-        MOD_PERFECT_ALIGNMENT, MOD_CONVERGING_SKIES, MOD_ASTRAL_RUPTURE, MOD_FLAME_ECLIPSE, MOD_FROZEN_ECLIPSE,
+        MOD_PERFECT_ALIGNMENT, MOD_CONVERGING_SKIES, MOD_ASTRAL_RUPTURE, MOD_FLAME_ECLIPSE, MOD_LUNAR_AFTERSHOCK,
         MOD_LONG_TWILIGHT, MOD_CROSSED_HORIZONS, MOD_STEADY_ORBIT, MOD_TIDAL_FLARE, MOD_TWIN_MOONS,
-        MOD_SOLAR_RETURN, MOD_LUNAR_DOMINANCE, MOD_EVENTIDE, MOD_INSECT_RENEWAL, MOD_ASTRAL_WARD,
+        MOD_SOLAR_RETURN, MOD_LUNAR_DOMINANCE, MOD_EVENTIDE, MOD_INSECT_RENEWAL, MOD_TOTAL_ECLIPSE,
     };
 
-    // Astral Convergence's tuning: Wrath leaves Sunlight (18 sec); Starfire on it collides for 80% of the Hero's
-    // Arcane spell power and leaves Moonlight (18 sec); Wrath on Moonlight flares for 40% of their Nature spell power
-    // and leaves fresh Sunlight. 5 enemies marked at most. Its interactions: a collision on the Hero's Moonfire
-    // target hits one more within 8 yards for 40% of it; a flare extends their Insect Swarm 2 sec (6 sec at most an
-    // application); a Lightning Bolt spends Moonlight for a flare of 75%, no Sunlight after (6 sec a target).
-    constexpr int32 MARK_MS = 18000, LONG_TWILIGHT_MS = 22000, RUPTURE_MS = 6000;
+    // Astral Convergence's tuning (its rework, the druid family's AoE rune): Wrath leaves Sunlight (18 sec);
+    // Starfire on it collides for 100% of the Hero's Arcane spell power, and 90% of that on up to 4 others within 8
+    // yards, and leaves Moonlight (18 sec); Wrath on Moonlight flares for 40% of their Nature spell power, and 75% of
+    // that on up to 4 others within 8 yards, and leaves fresh Sunlight. 5 enemies marked at most. Its interactions:
+    // a collision on the Hero's Moonfire target hits one more within 8 yards for 40% of it; a flare extends their
+    // Insect Swarm 2 sec (6 sec at most an application); a Lightning Bolt spends Moonlight for a flare of 75%, no
+    // Sunlight after (6 sec a target).
+    constexpr int32 MARK_MS = 18000, LONG_TWILIGHT_MS = 22000, RUPTURE_MS = 6000, CROSSED_MOON_MS = 6000;
     constexpr int32 SWARM_EXTEND_MS = 2000, SWARM_EXTEND_MOST_MS = 6000;
-    constexpr uint32 EVENTIDE_MS = 4000, EVENTIDE_TICK_MS = 1000, TWILIGHT_STEP_MS = 2000, BOLT_FLARE_EVERY_MS = 6000;
-    constexpr uint32 TWIN_MOONS_EVERY_MS = 8000, ASTRAL_WARD_EVERY_MS = 12000;
-    constexpr float COLLISION_POWER = 0.8f, FLARE_POWER = 0.4f, PERFECT_ALIGNMENT = 1.4f, CONVERGING_SHARE = 0.5f;
-    constexpr float RUPTURE_SHARE = 1.5f, TWILIGHT_STEP = 0.05f, TWILIGHT_MOST = 0.2f, CROSSED_SHARE = 0.35f;
-    constexpr float SOLAR_RETURN = 1.6f, EVENTIDE_POWER = 0.1f, MOONFIRE_SHARE = 0.4f, BOLT_FLARE = 0.75f;
-    constexpr float FLAME_ECLIPSE_POWER = 0.25f, FROZEN_ECLIPSE = 1.25f, TIDAL_SHARE = 0.5f, ASTRAL_WARD_POWER = 0.4f;
-    constexpr float CONVERGING_RADIUS = 6.0f, CROSSED_RANGE = 12.0f, EVENTIDE_RADIUS = 6.0f, ECHO_RANGE = 8.0f;
-    constexpr std::size_t MAX_MARKED = 5, CONVERGING_TARGETS = 4, CROSSED_TARGETS = 3, EVENTIDE_TARGETS = 5;
+    constexpr uint32 EVENTIDE_MS = 4000, EVENTIDE_TICK_MS = 1000, TWILIGHT_STEP_MS = 1000, BOLT_FLARE_EVERY_MS = 6000;
+    constexpr uint32 LUNAR_SHOCK_MS = 2000, TOTAL_ECLIPSE_EVERY = 3;
+    constexpr float COLLISION_POWER = 1.0f, FLARE_POWER = 0.4f, PERFECT_ALIGNMENT = 1.4f, SPLASH_SHARE = 0.9f;
+    constexpr float FLARE_SPLASH = 0.75f, CONVERGING_SKIES = 1.3f, RUPTURE_SHARE = 1.5f, TWILIGHT_STEP = 0.05f;
+    constexpr float TWILIGHT_MOST = 0.25f, CROSSED_HORIZONS = 1.8f, SOLAR_RETURN = 1.8f, EVENTIDE_POWER = 0.12f;
+    constexpr float MOONFIRE_SHARE = 0.4f, BOLT_FLARE = 0.75f, TIDAL_FLARE = 1.0f, FLAME_ECLIPSE_POWER = 0.45f;
+    constexpr float INSECT_RENEWAL = 1.4f, LUNAR_SHOCK_SHARE = 0.3f;
+    constexpr float SPLASH_RADIUS = 8.0f, CONVERGING_RADIUS = 12.0f, EVENTIDE_RADIUS = 6.0f, ECHO_RANGE = 8.0f;
+    constexpr float LUNAR_SHOCK_RADIUS = 8.0f;
+    constexpr std::size_t MAX_MARKED = 5, SPLASH_TARGETS = 4, EVENTIDE_TARGETS = 5, LUNAR_SHOCK_TARGETS = 5;
+    constexpr std::size_t RENEWAL_TARGETS = 4, MAX_EVENTIDES = 4;
 
     // Ursoc's Champion's modifiers: slot (0 Guard, 1 Answer, 2 Resolve) x 3 + choice.
     // Ursoc's Champion's modifiers (its Extended Options, a redesign): slot (0 Impact, 1 Guard, 2 Resolve) x 5 +
@@ -2228,9 +2245,8 @@ namespace
                 case MOD_HELLMAW: return { { SPELL_IMMOLATE } };
                 case MOD_HAUNTED_MAW: return { { SPELL_HAUNT } };
                 case MOD_PAINFUL_ANCHORING: return { { SPELL_SHADOW_WORD_PAIN } };
-                case MOD_SIPHON_CONDUIT: return { { TankRunes::SPELL_DRAIN_LIFE } };
+                case MOD_BROOD_MAW: case MOD_SEEDED_GROUND: return { { SPELL_SEED_OF_CORRUPTION } };
                 case MOD_DOOM_ECHO: return { { SPELL_CURSE_OF_AGONY } };
-                case MOD_NECROTIC_APPETITE: return { { SPELL_DEATH_COIL_DK, SPELL_DEATH_COIL_WARLOCK } };
                 default: break;
             }
         if (rune == RUNE_HOWLING_NORTH)
@@ -2312,7 +2328,6 @@ namespace
             switch (modifier)
             {
                 case MOD_SUPERCHARGE: return { { SPELL_CHAIN_LIGHTNING } };
-                case MOD_SHARED_CURRENT: return { { SPELL_STORMSTRIKE } };
                 default: break;
             }
         if (rune == RUNE_ECHOING_THUNDER)
@@ -2546,7 +2561,6 @@ namespace
             switch (modifier)
             {
                 case MOD_SENTINEL: return { { SPELL_HUNTERS_MARK } };
-                case MOD_FROSTFEATHER: case MOD_WINTERS_BLESSING: return { { SPELL_FROSTBOLT } };
                 case MOD_LUNAR_GUIDANCE: return { { SPELL_MOONFIRE } };
                 case MOD_COMMAND_THE_HUNT: return { { SPELL_HUNTERS_MARK }, { SPELL_ARCANE_SHOT, SPELL_AIMED_SHOT } };
                 case MOD_SUN_AND_MOON: case MOD_TWILIGHT_HUNT: return { { SPELL_WRATH } };
@@ -2581,11 +2595,9 @@ namespace
             switch (modifier)
             {
                 case MOD_FLAME_ECLIPSE: return { { SPELL_FLAME_SHOCK } };
-                case MOD_FROZEN_ECLIPSE: return { { SPELL_FROSTBOLT } };
                 case MOD_TIDAL_FLARE: return { { SPELL_LIGHTNING_BOLT } };
                 case MOD_TWIN_MOONS: return { { SPELL_MOONFIRE } };
                 case MOD_INSECT_RENEWAL: return { { SPELL_INSECT_SWARM } };
-                case MOD_ASTRAL_WARD: return { { SPELL_BARKSKIN } };
                 default: return {};
             }
         if (rune != RUNE_FEL_COMMANDMENT)
@@ -2625,6 +2637,15 @@ namespace
         Position Last, LastTrail;
     };
 
+    // One of Astral Convergence's Eventide fields: where, on which map, until when, its last tick (game ms) and
+    // each tick's damage.
+    struct EventideField
+    {
+        Position At;
+        uint32 Map = 0, Until = 0, TickAt = 0;
+        float Tick = 0.0f;
+    };
+
     struct State
     {
         std::array<std::array<Choice, RUNE_SLOTS>, MAX_SPECS> Choices;     // [spec][rune slot]
@@ -2652,7 +2673,7 @@ namespace
         std::unordered_map<ObjectGuid, uint8> Weighed;              // enemy -> damaging ticks in a row
 
         // The Stormbound Conduit: Static Field's timer; the Maelstrom Weapon stacks a bolt began with; its orbs.
-        uint32 StaticFieldTimer = 0;
+        uint32 StaticFieldTimer = 0, BatteryTimer = 0;  // Static Field's zap, Storm Battery's charge
         uint8 MaelstromBefore = 0;
         struct Ball
         {
@@ -2705,15 +2726,17 @@ namespace
         Position WakeOffset;                        // Relentless: from its target, as cut
 
         // The Dawnbound Crusader.
-        // The Hungering Rift: its host and times (game ms), where it opened (Open Wound), its lashes.
+        // The Hungering Rift's Rifts (3 at most, Fourth Mouth 4): each its host and times (game ms), where it
+        // opened (Open Wound), its lashes.
         struct RiftState
         {
-            ObjectGuid Host, Target;                // Target: At Your Back's last
-            Position At, HostAt;                    // where it opened; the host at the last lash (Haunting Rift)
-            uint32 Map = 0, Until = 0, LashAt = 0, Lashes = 0, HauntAt = 0, BackAt = 0;   // LashAt: the last's
-            uint32 InRow = 0;                       // Open Wound's lashes in a row
-            bool Pending = false, Extended = false;
-        } Rift;
+            ObjectGuid Host;
+            Position At;                            // where it opened
+            uint32 Map = 0, Born = 0, Until = 0, LashAt = 0, Lashes = 0;  // LashAt: the last's
+            uint32 InRow = 0, Grown = 0;            // Open Wound's lashes in a row; Endless Appetite's ms
+            bool Pending = false;                   // Shadow Bolt on its host: the next lash 20% more
+        };
+        std::vector<RiftState> Rifts;
         // Howling North: Howling Blast's marking (its cast, the enemies it marked), the gale's timer, the storm's
         // windows (Winter's Mending, Northern Endurance), the frozen field (game ms).
         uint32 NorthwindAt = 0, NorthMarks = 0, GaleTimer = 0, MendingUntil = 0, EnduranceUntil = 0;
@@ -2851,18 +2874,16 @@ namespace
 
         // Elune's Guardian.
         uint8 Owls = 0, OwlCount = 0;               // owls waiting to dive; owls since Guiding Wings' last
+        uint8 ChosenCount = 0;                      // Elune's Chosen: owls since its last double dive
         uint32 SentinelGen = 0, SentinelUntil = 0;  // the Sentinel out (a new one's number ends the last); game ms
         std::map<ObjectGuid, std::pair<uint8, uint8>> Feathers;    // Frostfeather: an enemy's owls to dive, bursts
         uint32 CommandAt = 0, ExposedAt = 0;        // game ms
 
         // Astral Convergence.
         std::vector<ObjectGuid> Marked;             // enemies in the Hero's Sunlight or Moonlight, oldest first
-        Position EventideAt;                        // Eventide's field (EventideUntil 0: none)
-        uint32 EventideMap = 0, EventideUntil = 0, EventideTickAt = 0;   // EventideTickAt: its last tick
-        float EventideTick = 0.0f;
+        std::vector<EventideField> Eventides;       // Eventide's fields (they overlap), oldest first
         std::map<ObjectGuid, uint32> BoltFlares;    // a Lightning Bolt's last flare on each enemy (game ms)
-        std::set<ObjectGuid> FrozenSunlight;        // Frozen Eclipse: Sunlight a Frostbolt has empowered from
-        uint32 TwinMoonsAt = 0, AstralWardAt = 0;   // game ms
+        uint32 ConvergenceFlares = 0;               // Total Eclipse: flares since its last collision
 
         // Ursoc's Champion.
         int32 GuardShield = 0;                      // the guard's absorb as raised (0: none up)
@@ -4274,6 +4295,7 @@ namespace
             case SPELL_CLINGING_EMBERS: return SPELL_CLINGING_EMBERS_TICK;
             case SPELL_LUNAR_WOUND: return SPELL_LUNAR_WOUND_TICK;
             case SPELL_ASTRAL_RUPTURE: return SPELL_ASTRAL_RUPTURE_TICK;
+            case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
             case SPELL_FLAME_ECHO: return SPELL_FLAME_ECHO_TICK;
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
@@ -5020,7 +5042,7 @@ namespace
                 }
     }
 
-    // A barrage over on its victim: on the Hero's Shadow Word: Pain target, a patch (3 sec, renewed); Renewed
+    // A barrage over on its victim: on the Hero's Shadow Word: Pain target, a patch (4 sec, renewed); Renewed
     // Witness, in their Renew, 30% of spell power healed (8 sec apart).
     void BarrageDone(Player* player, Unit* victim)
     {
@@ -5048,7 +5070,7 @@ namespace
         }
     }
 
-    // The Shadow Word: Pain patch: 10% of spell power a second to up to 3 enemies in it.
+    // The Shadow Word: Pain patch: 18% of spell power a second to up to 5 enemies in it.
     void HollowPatchTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -5570,43 +5592,100 @@ namespace
         return unit && unit->GetAuraOfRankedSpell(SPELL_CORRUPTION, player->GetGUID());
     }
 
-    // Another enemy within range of the center with the Hero's aura (the chain's first rank), but except, else
-    // nullptr.
-    Unit* OtherAfflicted(Player* player, Unit* center, float range, uint32 firstRank, Unit* except)
+    // How many Rifts the Hero may hold open (Fourth Mouth: 4), and for how long each opens (Lingering Rift: 8 sec).
+    std::size_t MostRifts(Player* player)
     {
-        for (Unit* enemy : EnemiesAround(player, center, range))
-            if (enemy != center && enemy != except && enemy->GetAuraOfRankedSpell(firstRank, player->GetGUID()))
-                return enemy;
+        return HasRiftMarker(player, MOD_FOURTH_MOUTH) ? FOURTH_MOUTH : MAX_RIFTS;
+    }
+
+    int32 RiftMs(Player* player)
+    {
+        return HasRiftMarker(player, MOD_LINGERING_RIFT) ? LINGERING_RIFT_MS : RIFT_MS;
+    }
+
+    // The open Rift on the host (nullptr: none).
+    State::RiftState* RiftOn(Player* player, Unit* host)
+    {
+        for (State::RiftState& rift : StateOf(player).Rifts)
+            if (rift.Host == host->GetGUID() && Now() < rift.Until)
+                return &rift;
         return nullptr;
     }
 
-    // A Rift opened (or renewed: its lashes keep their time) on the host.
-    void OpenRift(Player* player, Unit* host)
+    // Collapsing Rift: a closing Rift's collapse, 27% of spell power on its host and every Corruption target of the
+    // Hero's within 8 yards of it.
+    void CollapseRift(Player* player, Unit* host)
     {
-        State::RiftState& rift = StateOf(player).Rift;
-        bool renew = rift.Until && Now() < rift.Until && rift.Host == host->GetGUID();
-        if (!renew)
-        {
-            if (Unit* old = rift.Host ? ObjectAccessor::GetUnit(*player, rift.Host) : nullptr)
-                old->RemoveAurasDueToSpell(SPELL_HUNGERING_RIFT, player->GetGUID());
-            rift = State::RiftState();
-            rift.Host = host->GetGUID();
-            rift.Target = host->GetGUID();
-            rift.At = host->GetPosition();
-            rift.HostAt = host->GetPosition();
-            rift.Map = player->GetMapId();
-            rift.LashAt = Now();
-        }
-        rift.Until = Now() + RIFT_MS;
-        Lasting(player, host, SPELL_HUNGERING_RIFT, RIFT_MS);
+        float collapse = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_SHADOW_BOLT) * RIFT_COLLAPSE_POWER;
+        std::vector<Unit*> struck = { host };
+        for (Unit* enemy : EnemiesAround(player, host, RIFT_REACH))
+            if (enemy != host && OwnCorruption(player, enemy))
+                struck.push_back(enemy);
+        for (Unit* enemy : struck)
+            if (enemy->IsAlive())
+                Strike(player, enemy, SPELL_COLLAPSING_RIFT, collapse);
     }
 
-    void CloseRift(Player* player)
+    // The Rift at index closes (collapse: it ran out or a new one took its place, Collapsing Rift's collapse).
+    void CloseRift(Player* player, std::size_t index, bool collapse)
     {
-        State::RiftState& rift = StateOf(player).Rift;
-        if (Unit* host = rift.Host ? ObjectAccessor::GetUnit(*player, rift.Host) : nullptr)
-            host->RemoveAurasDueToSpell(SPELL_HUNGERING_RIFT, player->GetGUID());
-        rift = State::RiftState();
+        State& state = StateOf(player);
+        if (index >= state.Rifts.size())
+            return;
+        ObjectGuid guid = state.Rifts[index].Host;
+        state.Rifts.erase(state.Rifts.begin() + index);
+        Unit* host = guid ? ObjectAccessor::GetUnit(*player, guid) : nullptr;
+        if (!host)
+            return;
+        host->RemoveAurasDueToSpell(SPELL_HUNGERING_RIFT, player->GetGUID());
+        if (collapse && HasRiftMarker(player, MOD_COLLAPSING_RIFT) && host->IsInWorld())
+            CollapseRift(player, host);
+    }
+
+    // Every Rift of the Hero's closes, nothing collapsing (a map change, a logout, the rune let go).
+    void CloseRifts(Player* player)
+    {
+        State& state = StateOf(player);
+        while (!state.Rifts.empty())
+            CloseRift(player, state.Rifts.size() - 1, false);
+    }
+
+    // A Rift opened on the host, or the one there renewed (its lashes keep their time); a new one past the most
+    // closes the oldest first. Fresh: whether it is a new one.
+    State::RiftState* OpenRift(Player* player, Unit* host, bool* fresh = nullptr)
+    {
+        State& state = StateOf(player);
+        int32 ms = RiftMs(player);
+        Lasting(player, host, SPELL_HUNGERING_RIFT, ms);
+        if (State::RiftState* rift = RiftOn(player, host))
+        {
+            rift->Until = Now() + ms;
+            rift->Grown = 0;
+            if (fresh)
+                *fresh = false;
+            return rift;
+        }
+        state.Rifts.erase(std::remove_if(state.Rifts.begin(), state.Rifts.end(), [](State::RiftState const& rift)
+        {
+            return Now() >= rift.Until;
+        }), state.Rifts.end());
+        if (state.Rifts.size() >= MostRifts(player))
+        {
+            auto oldest = std::min_element(state.Rifts.begin(), state.Rifts.end(),
+                [](State::RiftState const& a, State::RiftState const& b) { return a.Born < b.Born; });
+            CloseRift(player, std::size_t(oldest - state.Rifts.begin()), true);
+        }
+        State::RiftState rift;
+        rift.Host = host->GetGUID();
+        rift.At = host->GetPosition();
+        rift.Map = player->GetMapId();
+        rift.Born = Now();
+        rift.LashAt = Now();
+        rift.Until = Now() + ms;
+        state.Rifts.push_back(rift);
+        if (fresh)
+            *fresh = true;
+        return &state.Rifts.back();
     }
 
     // Last Gasp's eruption about the unit.
@@ -5619,192 +5698,175 @@ namespace
                 Strike(player, enemy, SPELL_LAST_GASP, burst);
     }
 
-    // One lash (share: At Your Back's extra one) on the host, and what follows it.
-    void Lash(Player* player, Unit* host, float share)
+    // One lash of the Rift: its host, and every other enemy with the Hero's Corruption within 8 yards of it for 30%
+    // (Gaping Maw: 50%, 12 yards), each 5% more for each of the Hero's damage over time effects on it; Shadow Bolt's
+    // pending 20% more. On the host: Devouring Maw, Haunted Maw (60% more each, Haunt there 1 sec longer); on each
+    // enemy struck: Painful Anchoring (30% more on their Shadow Word: Pain), Hellmaw (20% of spell power as Fire on
+    // their Immolate), Lingering Torment (half of it again over 6 sec), and every third lash Doom Echo (60% of spell
+    // power on their Curse of Agony). Open Wound: 15% more a lash in a row (45% at most); Endless Appetite: the Rift
+    // 1 sec longer (4 sec a Rift); Last Gasp: every third lash erupts about the host.
+    void Lash(Player* player, State::RiftState& rift, Unit* host)
     {
-        State& state = StateOf(player);
-        State::RiftState& rift = state.Rift;
         ObjectGuid me = player->GetGUID();
         float power = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_SHADOW_BOLT);
-        float lash = power * LASH_POWER * (1.0f + LASH_PER_DOT * OwnDots(player, host)) * share;
-        if (HasRiftMarker(player, MOD_DEVOURING_MAW))
-            lash *= DEVOURING_MAW;
+        float base = power * LASH_POWER;
+        if (rift.Pending)
+        {
+            base *= RIFT_PENDING;
+            rift.Pending = false;
+        }
         if (HasRiftMarker(player, MOD_RIFT_OPEN_WOUND))
-            lash *= 1.0f + std::min(OPEN_WOUND_MOST, OPEN_WOUND_STEP * float(rift.InRow++));
-        if (HasRiftMarker(player, MOD_HAUNTING_RIFT) && host->GetExactDist2d(&rift.HostAt) >= HAUNTING_DISTANCE
-            && Ready(rift.HauntAt, HAUNTING_EVERY_MS))
-        {
-            rift.HauntAt = Now();
-            lash *= HAUNTING_RIFT;
-        }
-        rift.HostAt = host->GetPosition();
-        Aura* haunt = HasRiftMarker(player, MOD_HAUNTED_MAW) ? host->GetAuraOfRankedSpell(SPELL_HAUNT, me) : nullptr;
-        if (haunt)
-        {
-            lash *= HAUNTED_MAW;
-            ExtendAura(haunt, HAUNTED_MAW_MS, HAUNTED_MAW_MOST_MS);
-        }
-        bool pending = rift.Pending;
-        rift.Pending = false;
-        bool tongues = HasRiftMarker(player, MOD_MANY_TONGUES);
-        if (pending && tongues)
-            lash *= MANY_TONGUES_PENDING;
-        Strike(player, host, SPELL_RIFT_LASH, lash);
-        ++rift.Lashes;
-        // Others: Shadow Bolt's pending one, Many Tongues, Black Breath, Painful Anchoring.
-        std::set<Unit*> struck = { host };
-        auto also = [&](Unit* enemy, float part)
-        {
-            if (enemy && struck.insert(enemy).second)
-                Strike(player, enemy, SPELL_RIFT_LASH, lash * part);
-        };
-        if (pending && !tongues)
-            also(OtherAfflicted(player, host, RIFT_REACH, SPELL_CORRUPTION, nullptr), RIFT_PENDING_SHARE);
-        if (tongues)
-        {
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(player, host, RIFT_REACH))
-                if (enemy != host && count < MANY_TONGUES_TARGETS && OwnCorruption(player, enemy))
-                {
-                    ++count;
-                    also(enemy, MANY_TONGUES_SHARE);
-                }
-        }
-        if (HasRiftMarker(player, MOD_BLACK_BREATH))
-        {
-            float facing = player->GetAngle(host);
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(player, host, BLACK_BREATH_RANGE))
-                if (enemy != host && count < BLACK_BREATH_TARGETS
-                    && InArc(host->GetPosition(), facing, enemy->GetPosition(), BLACK_BREATH_HALF_ARC))
-                {
-                    ++count;
-                    also(enemy, BLACK_BREATH_SHARE);
-                }
-        }
-        if (HasRiftMarker(player, MOD_PAINFUL_ANCHORING) && host->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, me))
-            also(OtherAfflicted(player, host, RIFT_REACH, SPELL_SHADOW_WORD_PAIN, nullptr), PAINFUL_SHARE);
-        // The host's: Hellmaw, Siphon Conduit, Lingering Torment, Endless Appetite, every third lash.
-        if (HasRiftMarker(player, MOD_HELLMAW) && host->GetAuraOfRankedSpell(SPELL_IMMOLATE, me))
-            Strike(player, host, SPELL_HELLMAW, RunePower(player, SPELL_SCHOOL_MASK_FIRE, 0) * HELLMAW_POWER);
-        if (HasRiftMarker(player, MOD_SIPHON_CONDUIT))
-            if (Spell* channel = player->GetCurrentSpell(CURRENT_CHANNELED_SPELL); channel
-                && channel->m_spellInfo->GetFirstRankSpell()->Id == TankRunes::SPELL_DRAIN_LIFE
-                && player->GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT) == host->GetGUID())
+            base *= 1.0f + std::min(OPEN_WOUND_MOST, OPEN_WOUND_STEP * float(rift.InRow++));
+        bool third = ++rift.Lashes % 3 == 0;
+        bool haunted = false;
+        if (HasRiftMarker(player, MOD_HAUNTED_MAW))
+            if (Aura* haunt = host->GetAuraOfRankedSpell(SPELL_HAUNT, me))
             {
-                float cap = float(player->GetMaxHealth()) * SIPHON_CONDUIT_CAP_PCT / 100.0f * LASH_MS / 1000.0f;
-                Mend(player, player, SPELL_SIPHON_CONDUIT, std::min(lash * SIPHON_CONDUIT_SHARE, cap));
+                haunted = true;
+                ExtendAura(haunt, HAUNTED_MAW_MS, HAUNTED_MAW_MOST_MS);
             }
-        if (HasRiftMarker(player, MOD_LINGERING_TORMENT))
-            AddDot(player, host, SPELL_LINGERING_TORMENT, lash * TORMENT_SHARE, TORMENT_MS);
-        if (HasRiftMarker(player, MOD_ENDLESS_APPETITE))
-            if (Aura* corruption = host->GetAuraOfRankedSpell(SPELL_CORRUPTION, me))
-                ExtendAura(corruption, APPETITE_MS, APPETITE_MOST_MS);
-        if (rift.Lashes % 3 == 0)
+        if (HasRiftMarker(player, MOD_ENDLESS_APPETITE) && rift.Grown < uint32(APPETITE_MOST_MS))
         {
-            if (HasRiftMarker(player, MOD_LAST_GASP))
-                RiftEruption(player, host, 1.0f);
-            if (HasRiftMarker(player, MOD_DOOM_ECHO) && host->GetAuraOfRankedSpell(SPELL_CURSE_OF_AGONY, me))
-                Strike(player, host, SPELL_DOOM_ECHO, power * DOOM_ECHO_POWER);
+            uint32 more = std::min<uint32>(APPETITE_MS, APPETITE_MOST_MS - rift.Grown);
+            rift.Grown += more;
+            rift.Until += more;
+            if (Aura* aura = host->GetAura(SPELL_HUNGERING_RIFT, me))
+            {
+                aura->SetMaxDuration(aura->GetMaxDuration() + int32(more));
+                aura->SetDuration(aura->GetDuration() + int32(more));
+            }
         }
+        bool gaping = HasRiftMarker(player, MOD_GAPING_MAW);
+        float share = gaping ? GAPING_SHARE : OTHERS_SHARE;
+        std::vector<Unit*> struck = { host };
+        for (Unit* enemy : EnemiesAround(player, host, gaping ? GAPING_REACH : RIFT_REACH))
+            if (enemy != host && OwnCorruption(player, enemy))
+                struck.push_back(enemy);
+        float fire = RunePower(player, SPELL_SCHOOL_MASK_FIRE, 0) * HELLMAW_POWER;
+        for (Unit* enemy : struck)
+        {
+            if (!enemy->IsAlive())
+                continue;
+            bool onHost = enemy == host;
+            float lash = base * (1.0f + LASH_PER_DOT * float(OwnDots(player, enemy))) * (onHost ? 1.0f : share);
+            if (onHost && HasRiftMarker(player, MOD_DEVOURING_MAW))
+                lash *= DEVOURING_MAW;
+            if (onHost && haunted)
+                lash *= HAUNTED_MAW;
+            if (HasRiftMarker(player, MOD_PAINFUL_ANCHORING) && enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, me))
+                lash *= PAINFUL;
+            bool immolated = HasRiftMarker(player, MOD_HELLMAW) && enemy->GetAuraOfRankedSpell(SPELL_IMMOLATE, me);
+            bool agony = third && HasRiftMarker(player, MOD_DOOM_ECHO)
+                && enemy->GetAuraOfRankedSpell(SPELL_CURSE_OF_AGONY, me);
+            Strike(player, enemy, SPELL_RIFT_LASH, lash);
+            if (immolated && enemy->IsAlive())
+                Strike(player, enemy, SPELL_HELLMAW, fire);
+            if (HasRiftMarker(player, MOD_LINGERING_TORMENT) && enemy->IsAlive())
+                AddDot(player, enemy, SPELL_LINGERING_TORMENT, lash * TORMENT_SHARE, TORMENT_MS);
+            if (agony && enemy->IsAlive())
+                Strike(player, enemy, SPELL_DOOM_ECHO, power * DOOM_ECHO_POWER);
+        }
+        if (third && HasRiftMarker(player, MOD_LAST_GASP))
+            RiftEruption(player, host, 1.0f);
     }
 
-    // The Rift's lashes, timed from its opening (2 sec apart, 1.5 in Drain Soul): a lash falling on its last moment
-    // still lands, so a 6 sec Rift lashes 3 times. Its host's death (Last Gasp, Endless Appetite); At Your Back's
-    // following.
+    // Each Rift's lashes, timed from its opening (2 sec apart, 1.5 in Drain Soul on its host): a lash falling on
+    // its last moment still lands, so a 6 sec Rift lashes 3 times; run out, it collapses (Collapsing Rift). Its
+    // host's death: Last Gasp's half eruption, Endless Appetite's move to a Corruption target within 15 yards.
     void RiftTick(Player* player, uint32 /*diff*/)
     {
-        State::RiftState& rift = StateOf(player).Rift;
-        if (!rift.Until)
-            return;
-        if (rift.Map != player->GetMapId())
+        State& state = StateOf(player);
+        for (std::size_t i = 0; i < state.Rifts.size();)
         {
-            CloseRift(player);
-            return;
-        }
-        bool ending = Now() >= rift.Until;
-        Unit* host = ObjectAccessor::GetUnit(*player, rift.Host);
-        if (!ending && HasRiftMarker(player, MOD_AT_YOUR_BACK))
-        {
-            Unit* chosen = player->GetSelectedUnit();
-            if (Valid(player, chosen) && OwnCorruption(player, chosen)
-                && player->IsWithinDistInMap(chosen, AT_YOUR_BACK_RANGE) && chosen != host)
+            if (state.Rifts[i].Map != player->GetMapId())
             {
-                if (host)
-                    host->RemoveAurasDueToSpell(SPELL_HUNGERING_RIFT, player->GetGUID());
-                host = chosen;
-                rift.Host = chosen->GetGUID();
-                Lasting(player, chosen, SPELL_HUNGERING_RIFT, int32(rift.Until - Now()));
-                if (Ready(rift.BackAt, AT_YOUR_BACK_EVERY_MS))
+                CloseRift(player, i, false);
+                continue;
+            }
+            bool ending = Now() >= state.Rifts[i].Until;
+            Unit* host = ObjectAccessor::GetUnit(*player, state.Rifts[i].Host);
+            if (!host || !host->IsAlive())
+            {
+                if (HasRiftMarker(player, MOD_LAST_GASP) && host && state.Rifts[i].Lashes % 3)
+                    RiftEruption(player, host, LAST_GASP_DEATH);
+                Unit* next = nullptr;
+                if (HasRiftMarker(player, MOD_ENDLESS_APPETITE) && host && !ending)
+                    for (Unit* enemy : EnemiesAround(player, host, APPETITE_REACH))
+                        if (enemy != host && OwnCorruption(player, enemy) && !RiftOn(player, enemy))
+                        {
+                            next = enemy;
+                            break;
+                        }
+                if (!next)
                 {
-                    rift.BackAt = Now();
-                    Lash(player, chosen, AT_YOUR_BACK_SHARE);
+                    CloseRift(player, i, false);
+                    continue;
                 }
+                state.Rifts[i].Host = next->GetGUID();
+                Lasting(player, next, SPELL_HUNGERING_RIFT, int32(state.Rifts[i].Until - Now()));
+                ++i;
+                continue;
             }
-        }
-        if (!host || !host->IsAlive())
-        {
-            if (HasRiftMarker(player, MOD_LAST_GASP) && host && rift.Lashes % 3)
-                RiftEruption(player, host, LAST_GASP_DEATH);
-            Unit* next = HasRiftMarker(player, MOD_ENDLESS_APPETITE) && host
-                ? OtherAfflicted(player, host, APPETITE_REACH, SPELL_CORRUPTION, host) : nullptr;
-            if (!next || ending)
+            State::RiftState& rift = state.Rifts[i];
+            bool reach = !HasRiftMarker(player, MOD_RIFT_OPEN_WOUND)
+                || host->GetExactDist2d(&rift.At) <= OPEN_WOUND_REACH;
+            Spell* channel = player->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+            bool draining = channel && channel->m_spellInfo->GetFirstRankSpell()->Id == SPELL_DRAIN_SOUL
+                && player->GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT) == host->GetGUID();
+            uint32 every = draining ? DRAIN_LASH_MS : LASH_MS, now = std::min(Now(), rift.Until);
+            if (now - rift.LashAt >= every)
             {
-                CloseRift(player);
-                return;
+                // On its time (a late update does not push the next one back), never more than one behind.
+                rift.LashAt = now - rift.LashAt >= 2 * every ? now : rift.LashAt + every;
+                if (reach)
+                    Lash(player, rift, host);
+                else
+                    rift.InRow = 0;
             }
-            rift.Host = next->GetGUID();
-            rift.HostAt = next->GetPosition();
-            Lasting(player, next, SPELL_HUNGERING_RIFT, int32(rift.Until - Now()));
-            return;
+            if (Now() >= state.Rifts[i].Until)
+            {
+                CloseRift(player, i, true);
+                continue;
+            }
+            ++i;
         }
-        bool reach = !HasRiftMarker(player, MOD_RIFT_OPEN_WOUND) || host->GetExactDist2d(&rift.At) <= OPEN_WOUND_REACH;
-        Spell* channel = player->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-        bool draining = channel && channel->m_spellInfo->GetFirstRankSpell()->Id == SPELL_DRAIN_SOUL
-            && player->GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT) == host->GetGUID();
-        uint32 every = draining ? DRAIN_LASH_MS : LASH_MS, now = std::min(Now(), rift.Until);
-        if (now - rift.LashAt >= every)
-        {
-            // On its time (a late update does not push the next one back), never more than one behind.
-            rift.LashAt = now - rift.LashAt >= 2 * every ? now : rift.LashAt + every;
-            if (reach)
-                Lash(player, host, 1.0f);
-            else
-                rift.InRow = 0;
-        }
-        if (ending && rift.Until)
-            CloseRift(player);
     }
 
-    // Shadow Bolt and Death Coil (the Hero's own) with the Hungering Rift.
+    // Shadow Bolt and Death Coil (the Hero's own) with the Hungering Rift: on their Corruption target, a Rift opened
+    // or renewed; Shadow Bolt on a Rift's host makes its next lash 20% stronger.
     void RiftHit(Player* player, Unit* target, uint32 firstRank)
     {
-        State::RiftState& rift = StateOf(player).Rift;
         bool deathCoil = firstRank == SPELL_DEATH_COIL_DK || firstRank == SPELL_DEATH_COIL_WARLOCK;
-        bool onHost = rift.Until && Now() < rift.Until && rift.Host == target->GetGUID();
+        if (firstRank != SPELL_SHADOW_BOLT && !deathCoil)
+            return;
         if (firstRank == SPELL_SHADOW_BOLT)
-        {
-            // On the host (a Corruption target too): renewed, and its next lash splits.
-            if (onHost)
-                rift.Pending = true;
-            if (OwnCorruption(player, target))
-                OpenRift(player, target);
+            if (State::RiftState* rift = RiftOn(player, target))
+                rift->Pending = true;
+        if (OwnCorruption(player, target))
+            OpenRift(player, target);
+    }
+
+    // Seed of Corruption's detonation (the Hero's own) about its seeded enemy: a Rift opened there (renewed); Seeded
+    // Ground, a new one lashes at once; Brood Maw, the one already there lashes at once (keeping its rhythm).
+    void RiftSeed(Player* player, ObjectGuid seeded)
+    {
+        Unit* host = ObjectAccessor::GetUnit(*player, seeded);
+        if (!player->IsInWorld() || !player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || !Valid(player, host))
             return;
-        }
-        if (!deathCoil || !OwnCorruption(player, target))
+        bool fresh = false;
+        State::RiftState* rift = OpenRift(player, host, &fresh);
+        if ((fresh && HasRiftMarker(player, MOD_SEEDED_GROUND)) || (!fresh && HasRiftMarker(player, MOD_BROOD_MAW)))
+            Lash(player, *rift, host);
+    }
+
+    // Seed of Corruption's detonation striking an enemy without the Hero's Corruption: it leaves their Corruption
+    // there (their best rank).
+    void SeedCorruption(Player* player, Unit* enemy)
+    {
+        if (!enemy->IsAlive() || OwnCorruption(player, enemy))
             return;
-        OpenRift(player, target);
-        // Necrotic Appetite: on the host, 2 sec more on top of the renewal (once a Rift).
-        if (onHost && HasRiftMarker(player, MOD_NECROTIC_APPETITE) && !rift.Extended)
-        {
-            rift.Extended = true;
-            rift.Until += NECROTIC_MS;
-            if (Aura* aura = target->GetAura(SPELL_HUNGERING_RIFT, player->GetGUID()))
-            {
-                aura->SetMaxDuration(aura->GetMaxDuration() + NECROTIC_MS);
-                aura->SetDuration(aura->GetDuration() + NECROTIC_MS);
-            }
-        }
+        if (uint32 rank = KnownRank(player, SPELL_CORRUPTION))
+            player->AddAura(rank, enemy);
     }
 
     // ---- Howling North -----------------------------------------------------------------------------------------
@@ -7101,7 +7163,7 @@ namespace
                 host->RemoveAurasDueToSpell(SPELL_SUNSHARD, player->GetGUID());
         state.Shards.clear();
         state.CoreLanced.clear();
-        CloseRift(player);
+        CloseRifts(player);
         state.NorthFieldUntil = 0;
         state.NorthwindAt = state.EnduranceUntil = state.MendingUntil = 0;
         player->RemoveDynObject(SPELL_NORTH_FIELD);
@@ -9488,10 +9550,11 @@ namespace
 
     // One owl strike from the sky on its victim (pierce: Moonpiercer's, on the victim alone; strikes: how many its
     // owl makes, Lunar Flock's 3). Its first (a summon's): on the Hero's Hunter's Mark target 20% more, on their
-    // Moonfire target (Lunar Guidance) 15% more; Frostfeather, half of it as Frost; then Moonlit Prey, their Moonfire
-    // longer, Winter's Blessing's Moonfrost. Silver Wings: half of it (unpierced) to up to 4 others within 6 yards;
-    // Lunar Wound: as much again as the victim took over 6 sec, an old wound kept up to twice the owl's whole;
-    // Hunter's Pursuit: Exposed Prey on the marked target.
+    // Moonfire target (Lunar Guidance) 15% more; Frostfeather, half of it as Frost and 20% again as Frost 1 sec
+    // later; then Moonlit Prey, their Moonfire longer. Every strike cleaves (unpierced): 30% to up to 2 others
+    // within 6 yards, or Silver Wings' 35% to up to 4 on the first; Lunar Wound: 60% of what the victim took again
+    // over 6 sec, an old wound kept up to twice the owl's whole; Hunter's Pursuit: Exposed Prey on the marked
+    // target.
     void OwlStrike(Player* player, Unit* victim, float amount, bool first, float pierce = 1.0f, uint32 strikes = 1)
     {
         ObjectGuid me = player->GetGUID();
@@ -9507,16 +9570,26 @@ namespace
         {
             Strike(player, victim, SPELL_OWL_DIVE, own / 2.0f);
             Strike(player, victim, SPELL_FROSTFEATHER, own / 2.0f);
+            ObjectGuid guid = victim->GetGUID();
+            float echo = own * FEATHER_ECHO;
+            player->m_Events.AddEventAtOffset([player, guid, echo]()
+            {
+                Unit* target = ObjectAccessor::GetUnit(*player, guid);
+                if (player->IsInWorld() && player->IsAlive() && Valid(player, target))
+                    Strike(player, target, SPELL_FROSTFEATHER, echo);
+            }, Milliseconds(FEATHER_ECHO_MS));
         }
         else
             Strike(player, victim, SPELL_OWL_DIVE, own);
-        if (HasOwlMarker(player, MOD_SILVER_WINGS) && first)
+        bool wings = HasOwlMarker(player, MOD_SILVER_WINGS);
+        if (!wings || first)
         {
-            std::size_t count = SILVER_WINGS_TARGETS;
+            std::size_t count = wings ? SILVER_WINGS_TARGETS : OWL_CLEAVE_TARGETS;
+            float cleave = amount * (wings ? SILVER_WINGS_SHARE : OWL_CLEAVE_SHARE);
             for (Unit* enemy : EnemiesAround(player, victim, SILVER_WINGS_RADIUS))
                 if (enemy != victim && count)
                 {
-                    Strike(player, enemy, SPELL_OWL_DIVE, amount * SILVER_WINGS_SHARE);
+                    Strike(player, enemy, SPELL_OWL_DIVE, cleave);
                     --count;
                 }
         }
@@ -9529,8 +9602,6 @@ namespace
             if (moonfire)
                 OwlMoonfire(player, victim, guidance ? GUIDANCE_MS : OWL_MOONFIRE_MS,
                     guidance ? GUIDANCE_MOST_MS : OWL_MOONFIRE_MOST_MS);
-            if (HasOwlMarker(player, MOD_WINTERS_BLESSING) && victim->GetAuraOfRankedSpell(SPELL_FROSTBOLT, me))
-                Lasting(player, victim, SPELL_MOONFROST, MOONFROST_MS);
         }
         if (HasOwlMarker(player, MOD_LUNAR_WOUND))
             AddDot(player, victim, SPELL_LUNAR_WOUND, own * LUNAR_WOUND_SHARE, LUNAR_WOUND_MS,
@@ -9558,7 +9629,8 @@ namespace
     }
 
     // An owl's dive on its victim (gone: it fades). Lunar Flock: 3 strikes 1 sec apart, 40% each, the last making
-    // the next Starfire 20% cheaper; Moonpiercer 40% more on its own victim (not Silver Wings' others).
+    // the next Starfire 20% cheaper; Moonpiercer 20% more on its own victim (not the cleave's others); Elune's
+    // Chosen: every second owl dives again, whole, 0.5 sec later.
     void OwlDive(Player* player, ObjectGuid victimGuid, float owl)
     {
         State& state = StateOf(player);
@@ -9590,6 +9662,16 @@ namespace
                 }, Milliseconds(i * WATCHFUL_SPACING_MS));
         else
             OwlStrike(player, victim, owl, true, pierce);
+        if (HasOwlMarker(player, MOD_ELUNES_CHOSEN) && ++state.ChosenCount >= CHOSEN_EVERY)
+        {
+            state.ChosenCount = 0;
+            player->m_Events.AddEventAtOffset([player, victimGuid, owl, pierce]()
+            {
+                Unit* target = ObjectAccessor::GetUnit(*player, victimGuid);
+                if (player->IsInWorld() && player->IsAlive() && Valid(player, target))
+                    OwlStrike(player, target, owl, true, pierce);
+            }, Milliseconds(CHOSEN_DELAY_MS));
+        }
         OwlSummoned(player);
     }
 
@@ -9612,8 +9694,8 @@ namespace
         }, Milliseconds(SENTINEL_EVERY_MS));
     }
 
-    // A direct Starfire hit calls an owl (3 waiting at most): 37.5% of the Starfire's damage, diving 1 sec later
-    // (Swift Judgment 0.1; Patient Vigil 3, 30% more). Sentinel of the Hunt, with a Hunter's Mark of the Hero's out:
+    // A direct Starfire hit calls an owl (3 waiting at most): 75% of the Starfire's damage, diving 1 sec later
+    // (Swift Judgment 0.1; Patient Vigil 3, 20% more). Sentinel of the Hunt, with a Hunter's Mark of the Hero's out:
     // the Sentinel instead, at once, unless one still hunts (its 3 attacks land; this Starfire's owl as usual).
     void CallOwl(Player* player, Unit* victim, float starfire)
     {
@@ -9644,14 +9726,16 @@ namespace
         }, Milliseconds(delay));
     }
 
-    // A direct Wrath on the Hero's Moonlit Prey: the owl's return strike, 20% of their spell power as Nature (on
+    // A direct Wrath on the Hero's Moonlit Prey: the owl's return strike, 30% of their spell power as Nature (on
     // their Hunter's Mark target, also one more within 8 yards for half; Sun and Moon, 15% to up to 4 within 6
-    // yards); Twilight Hunt, the next Wrath there 25% more.
-    void OwlReturn(Player* player, Unit* enemy)
+    // yards); Twilight Hunt, an owl called for 65% of the Wrath's damage, and the next Wrath there 25% more.
+    void OwlReturn(Player* player, Unit* enemy, float wrath)
     {
         ObjectGuid me = player->GetGUID();
         if (!enemy->HasAura(SPELL_MOONLIT_PREY, me))
             return;
+        if (HasOwlMarker(player, MOD_TWILIGHT_HUNT))
+            CallOwl(player, enemy, wrath * TWILIGHT_OWL / OWL_SHARE);
         enemy->RemoveAurasDueToSpell(SPELL_MOONLIT_PREY, me);
         float strike = RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_STARFIRE) * RETURN_POWER;
         Strike(player, enemy, SPELL_OWL_RETURN, strike);
@@ -9678,7 +9762,8 @@ namespace
     }
 
     // Arcane Shot, Aimed Shot or Steady Shot hitting: Command the Hunt (Arcane or Aimed Shot on the marked target,
-    // an owl or the Sentinel out: 25% of spell power, 6 sec apart); Hunter's Pursuit's Exposed Prey spent.
+    // an owl or the Sentinel out: 25% of spell power, 6 sec apart); Hunter's Pursuit's Exposed Prey spent (50% of
+    // spell power).
     void OwlShot(Player* player, Unit* enemy, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -9698,8 +9783,7 @@ namespace
         }
     }
 
-    // A direct Frostbolt hit: Frostfeather's burst on an owl's victim before it dives (one a summon); Winter's
-    // Blessing's Moonfrost spent: the Moonfire there 2 sec longer (its Frostbolt 20% more: OwlFrostboltDamage).
+    // A direct Frostbolt hit: Frostfeather's burst on an owl's victim before it dives (one a summon).
     void OwlFrostbolt(Player* player, Unit* enemy)
     {
         State& state = StateOf(player);
@@ -9718,19 +9802,6 @@ namespace
                     --count;
                 }
         }
-    }
-
-    // Winter's Blessing: a Frostbolt on the Hero's Moonfrost spends it, 20% more, their Moonfire there 2 sec
-    // longer. The bolt's damage, as it hits.
-    float OwlFrostboltDamage(Player* player, Unit* enemy, float damage)
-    {
-        ObjectGuid me = player->GetGUID();
-        if (!enemy->HasAura(SPELL_MOONFROST, me))
-            return damage;
-        enemy->RemoveAurasDueToSpell(SPELL_MOONFROST, me);
-        bool guidance = HasOwlMarker(player, MOD_LUNAR_GUIDANCE);
-        OwlMoonfire(player, enemy, OWL_MOONFIRE_MS, guidance ? GUIDANCE_MOST_MS : OWL_MOONFIRE_MOST_MS);
-        return damage * MOONFROST;
     }
 
     // ---- Astral Convergence ------------------------------------------------------------------------------------
@@ -9761,9 +9832,9 @@ namespace
         return HasConvergenceMarker(player, MOD_LONG_TWILIGHT) ? LONG_TWILIGHT_MS : MARK_MS;
     }
 
-    // A mark of the Hero's on an enemy (5 enemies marked at most: the longest marked loses theirs). Fresh Sunlight
-    // may be empowered by a Frostbolt again.
-    void Mark(Player* player, Unit* enemy, uint32 spellId)
+    // A mark of the Hero's on an enemy (5 enemies marked at most: the longest marked loses theirs), for its usual
+    // time unless ms says (Crossed Horizons' Moonlight, 6 sec).
+    void Mark(Player* player, Unit* enemy, uint32 spellId, int32 ms = 0)
     {
         State& state = StateOf(player);
         std::vector<ObjectGuid>& marked = state.Marked;
@@ -9784,9 +9855,7 @@ namespace
             marked.erase(marked.begin());
         }
         marked.push_back(enemy->GetGUID());
-        if (spellId == SPELL_SUNLIGHT)
-            state.FrozenSunlight.erase(enemy->GetGUID());
-        Lasting(player, enemy, spellId, MarkMs(player));
+        Lasting(player, enemy, spellId, ms ? ms : MarkMs(player));
     }
 
     // Astral Rupture's next tick on the enemy, now: its damage dealt and its time a tick shorter (no tick added).
@@ -9805,48 +9874,176 @@ namespace
             rupture->SetDuration(rupture->GetDuration() - period);
     }
 
-    // The flare on an enemy in the Hero's Moonlight (the mark spent): 40% of their Nature spell power (Solar Return
-    // 60% more; scale: a Lightning Bolt's 75%), ending the sequence. Their Insect Swarm there 2 sec longer (6 sec an
-    // application at most); Astral Rupture's next tick now; Tidal Flare (a bolt's): half to one more within 8 yards.
-    void SolarFlare(Player* player, Unit* enemy, float scale, bool bolt)
+    // The collision's and the flare's splash: up to 4 other enemies within 8 yards of the target (Converging Skies:
+    // 12), and what it multiplies their share by (Converging Skies: 30% more).
+    std::vector<Unit*> ConvergenceSplash(Player* player, Unit* target)
     {
-        enemy->RemoveAurasDueToSpell(SPELL_MOONLIGHT, player->GetGUID());
+        float radius = HasConvergenceMarker(player, MOD_CONVERGING_SKIES) ? CONVERGING_RADIUS : SPLASH_RADIUS;
+        std::vector<Unit*> splashed;
+        for (Unit* other : EnemiesAround(player, target, radius))
+            if (other != target && splashed.size() < SPLASH_TARGETS)
+                splashed.push_back(other);
+        return splashed;
+    }
+
+    float SplashScale(Player* player)
+    {
+        return HasConvergenceMarker(player, MOD_CONVERGING_SKIES) ? CONVERGING_SKIES : 1.0f;
+    }
+
+    // An aura of the Hero's (their Moonfire or Insect Swarm) spread to another enemy for what is left of it.
+    void SpreadAura(Player* player, Unit* other, uint32 spellId, int32 left)
+    {
+        if (left <= 0 || !other->IsAlive())
+            return;
+        if (Aura* spread = player->AddAura(spellId, other))
+        {
+            spread->SetMaxDuration(left);
+            spread->SetDuration(left);
+        }
+    }
+
+    // The collision's damage: on its target, and 90% of it on the splash (Astral Rupture: 150% of each over 6 sec
+    // instead); Crossed Horizons leaves 6 sec of Moonlight on the splashed (unmarked ones). On the Hero's Moonfire
+    // target, 40% to one more within 8 yards, and Twin Moons spreads that Moonfire to every splashed enemy lacking
+    // it; on their Flame Shock target, Flame Eclipse's 45% of their Fire spell power on every enemy struck; Lunar
+    // Aftershock, 30% of it to up to 5 enemies about the target 2 sec later.
+    void Collide(Player* player, Unit* enemy, float collision)
+    {
+        ObjectGuid me = player->GetGUID();
+        std::vector<Unit*> splashed = ConvergenceSplash(player, enemy);
+        float splash = collision * SPLASH_SHARE * SplashScale(player);
+        Aura* moonfire = enemy->GetAuraOfRankedSpell(SPELL_MOONFIRE, me);
+        uint32 moonfireId = moonfire ? moonfire->GetId() : 0;
+        int32 moonfireLeft = moonfire ? moonfire->GetDuration() : 0;
+        bool flame = HasConvergenceMarker(player, MOD_FLAME_ECLIPSE)
+            && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me);
+        Position at = enemy->GetPosition();
+        if (HasConvergenceMarker(player, MOD_ASTRAL_RUPTURE))
+        {
+            enemy->CastSpell(enemy, SPELL_COLLISION_LOOK, true);
+            AddDot(player, enemy, SPELL_ASTRAL_RUPTURE, collision * RUPTURE_SHARE, RUPTURE_MS);
+            for (Unit* other : splashed)
+                AddDot(player, other, SPELL_ASTRAL_RUPTURE, splash * RUPTURE_SHARE, RUPTURE_MS);
+        }
+        else
+        {
+            Strike(player, enemy, SPELL_LUNAR_COLLISION, collision);
+            for (Unit* other : splashed)
+                Strike(player, other, SPELL_LUNAR_COLLISION, splash);
+        }
+        if (HasConvergenceMarker(player, MOD_CROSSED_HORIZONS))
+            for (Unit* other : splashed)
+                if (other->IsAlive() && !other->HasAura(SPELL_SUNLIGHT, me) && !other->HasAura(SPELL_MOONLIGHT, me))
+                    Mark(player, other, SPELL_MOONLIGHT, CROSSED_MOON_MS);
+        if (moonfireId)
+        {
+            if (Unit* other = OtherEnemy(player, enemy, ECHO_RANGE))
+                Strike(player, other, SPELL_LUNAR_COLLISION, collision * MOONFIRE_SHARE);
+            if (HasConvergenceMarker(player, MOD_TWIN_MOONS))
+                for (Unit* other : splashed)
+                    if (!other->GetAuraOfRankedSpell(SPELL_MOONFIRE, me))
+                        SpreadAura(player, other, moonfireId, moonfireLeft);
+        }
+        if (flame)
+        {
+            float fire = ConvergencePower(player, SPELL_SCHOOL_MASK_FIRE) * FLAME_ECLIPSE_POWER;
+            if (enemy->IsAlive())
+                Strike(player, enemy, SPELL_FLAME_ECLIPSE, fire);
+            for (Unit* other : splashed)
+                if (other->IsAlive())
+                    Strike(player, other, SPELL_FLAME_ECLIPSE, fire);
+        }
+        if (HasConvergenceMarker(player, MOD_LUNAR_AFTERSHOCK))
+        {
+            ObjectGuid guid = enemy->GetGUID();
+            uint32 map = player->GetMapId();
+            float shock = collision * LUNAR_SHOCK_SHARE;
+            player->m_Events.AddEventAtOffset([player, guid, at, map, shock]()
+            {
+                if (!player->IsInWorld() || !player->IsAlive() || player->GetMapId() != map)
+                    return;
+                Unit* target = ObjectAccessor::GetUnit(*player, guid);
+                Position center = target && target->IsAlive() ? target->GetPosition() : at;
+                for (Unit* other : EnemiesIn(player, Circle(center, LUNAR_SHOCK_RADIUS), LUNAR_SHOCK_TARGETS))
+                    Strike(player, other, SPELL_LUNAR_AFTERSHOCK, shock);
+            }, Milliseconds(LUNAR_SHOCK_MS));
+        }
+    }
+
+    // The collision's whole, without the marks: 100% of the Hero's Arcane spell power (Perfect Alignment 40% more),
+    // times bonus.
+    float CollisionDamage(Player* player, float bonus)
+    {
+        return ConvergencePower(player, SPELL_SCHOOL_MASK_ARCANE) * COLLISION_POWER * bonus
+            * (HasConvergenceMarker(player, MOD_PERFECT_ALIGNMENT) ? PERFECT_ALIGNMENT : 1.0f);
+    }
+
+    // The flare on an enemy in the Hero's Moonlight (the mark spent): 40% of their Nature spell power (Solar Return
+    // 80% more; Insect Renewal 40% more on their Insect Swarm target; scale: a Lightning Bolt's 75%, Tidal Flare's
+    // 100%), and 75% of it on the splash (Crossed Horizons: 80% more on a Moonlit one, its Moonlight spent), ending
+    // the sequence. Total Eclipse: every third collides there too, marks untouched. Insect Renewal spreads their
+    // Insect Swarm there to up to 4 within 8 yards lacking it; then it is 2 sec longer (6 sec an application at
+    // most). Astral Rupture's next tick now; Lunar Dominance, Steady Orbit; Eventide's field (they overlap).
+    void SolarFlare(Player* player, Unit* enemy, float scale)
+    {
+        ObjectGuid me = player->GetGUID();
+        State& state = StateOf(player);
+        enemy->RemoveAurasDueToSpell(SPELL_MOONLIGHT, me);
+        bool swarmed = enemy->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me) != nullptr;
+        bool renewal = swarmed && HasConvergenceMarker(player, MOD_INSECT_RENEWAL);
         float flare = ConvergencePower(player, SPELL_SCHOOL_MASK_NATURE) * FLARE_POWER * scale
-            * (HasConvergenceMarker(player, MOD_SOLAR_RETURN) ? SOLAR_RETURN : 1.0f);
+            * (HasConvergenceMarker(player, MOD_SOLAR_RETURN) ? SOLAR_RETURN : 1.0f)
+            * (renewal ? INSECT_RENEWAL : 1.0f);
+        std::vector<Unit*> splashed = ConvergenceSplash(player, enemy);
         Strike(player, enemy, SPELL_SOLAR_FLARE, flare);
         Trace(player, Acore::StringFormat("Solar Flare for {}", int32(flare)));
-        if (bolt && HasConvergenceMarker(player, MOD_TIDAL_FLARE))
-            if (Unit* other = OtherEnemy(player, enemy, ECHO_RANGE))
-                Strike(player, other, SPELL_SOLAR_FLARE, flare * TIDAL_SHARE);
-        if (Aura* swarm = enemy->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, player->GetGUID()))
+        bool crossed = HasConvergenceMarker(player, MOD_CROSSED_HORIZONS);
+        for (Unit* other : splashed)
         {
+            float hit = flare * FLARE_SPLASH * SplashScale(player);
+            if (crossed && other->HasAura(SPELL_MOONLIGHT, me))
+            {
+                other->RemoveAurasDueToSpell(SPELL_MOONLIGHT, me);
+                hit *= CROSSED_HORIZONS;
+            }
+            Strike(player, other, SPELL_SOLAR_FLARE, hit);
+        }
+        if (HasConvergenceMarker(player, MOD_TOTAL_ECLIPSE) && ++state.ConvergenceFlares >= TOTAL_ECLIPSE_EVERY)
+        {
+            state.ConvergenceFlares = 0;
+            if (enemy->IsAlive())
+                Collide(player, enemy, CollisionDamage(player, 1.0f));
+        }
+        if (Aura* swarm = enemy->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me))
+        {
+            if (renewal)
+            {
+                std::size_t count = RENEWAL_TARGETS;
+                for (Unit* other : EnemiesAround(player, enemy, ECHO_RANGE))
+                    if (other != enemy && count && !other->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me))
+                    {
+                        SpreadAura(player, other, swarm->GetId(), swarm->GetDuration());
+                        --count;
+                    }
+            }
             ExtendAura(swarm, SWARM_EXTEND_MS, SWARM_EXTEND_MOST_MS);
-            if (HasConvergenceMarker(player, MOD_INSECT_RENEWAL))
-                Renew(player, SPELL_INSECT_RENEWAL);
         }
         AdvanceRupture(player, enemy);
         if (HasConvergenceMarker(player, MOD_LUNAR_DOMINANCE))
             Renew(player, SPELL_LUNAR_DOMINANCE);
         if (HasConvergenceMarker(player, MOD_STEADY_ORBIT))
             Renew(player, SPELL_STEADY_ORBIT);
-        State& state = StateOf(player);
         if (HasConvergenceMarker(player, MOD_EVENTIDE))
         {
+            if (state.Eventides.size() >= MAX_EVENTIDES)
+                state.Eventides.erase(state.Eventides.begin());
             Position at = enemy->GetPosition();
-            state.EventideAt = at;
-            state.EventideMap = player->GetMapId();
-            state.EventideUntil = Now() + EVENTIDE_MS;
-            state.EventideTickAt = Now();
-            state.EventideTick = ConvergencePower(player, SPELL_SCHOOL_MASK_ARCANE) * EVENTIDE_POWER;
-            PlaceDecals(player, SPELL_EVENTIDE, { at });
-        }
-        // Astral Ward: in Barkskin, an absorb of 40% of their spell power (12 sec apart).
-        if (HasConvergenceMarker(player, MOD_ASTRAL_WARD) && player->HasAura(SPELL_BARKSKIN)
-            && (!state.AstralWardAt || Now() - state.AstralWardAt >= ASTRAL_WARD_EVERY_MS))
-        {
-            state.AstralWardAt = Now();
-            Ward(player, player, SPELL_ASTRAL_WARD,
-                ConvergencePower(player, SPELL_SCHOOL_MASK_NATURE, false) * ASTRAL_WARD_POWER);
+            state.Eventides.push_back({ at, player->GetMapId(), Now() + EVENTIDE_MS, Now(),
+                ConvergencePower(player, SPELL_SCHOOL_MASK_ARCANE) * EVENTIDE_POWER });
+            float z = at.GetPositionZ();
+            player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
+            player->CastSpell(at.GetPositionX(), at.GetPositionY(), z, SPELL_EVENTIDE, true);
         }
     }
 
@@ -9854,12 +10051,13 @@ namespace
     void ConvergenceWrath(Player* player, Unit* enemy)
     {
         if (enemy->HasAura(SPELL_MOONLIGHT, player->GetGUID()))
-            SolarFlare(player, enemy, 1.0f, false);
+            SolarFlare(player, enemy, 1.0f);
         if (enemy->IsAlive())
             Mark(player, enemy, SPELL_SUNLIGHT);
     }
 
-    // A Lightning Bolt's direct hit on Moonlight: a flare of 75%, no Sunlight after (6 sec apart on each enemy).
+    // A Lightning Bolt's direct hit on Moonlight: a flare of 75%, no Sunlight after (6 sec apart on each enemy);
+    // Tidal Flare: 100%, and fresh Sunlight.
     void ConvergenceBolt(Player* player, Unit* enemy)
     {
         if (!enemy->HasAura(SPELL_MOONLIGHT, player->GetGUID()))
@@ -9870,25 +10068,14 @@ namespace
         if (flares.contains(enemy->GetGUID()))
             return;
         flares[enemy->GetGUID()] = Now();
-        SolarFlare(player, enemy, BOLT_FLARE, true);
+        bool tidal = HasConvergenceMarker(player, MOD_TIDAL_FLARE);
+        SolarFlare(player, enemy, tidal ? TIDAL_FLARE : BOLT_FLARE);
+        if (tidal && enemy->IsAlive())
+            Mark(player, enemy, SPELL_SUNLIGHT);
     }
 
-    // Frozen Eclipse: a Frostbolt's direct hit on the Hero's Sunlight empowers the next collision (once a Sunlight).
-    void ConvergenceFrostbolt(Player* player, Unit* enemy)
-    {
-        State& state = StateOf(player);
-        if (!HasConvergenceMarker(player, MOD_FROZEN_ECLIPSE) || !enemy->HasAura(SPELL_SUNLIGHT, player->GetGUID())
-            || !state.FrozenSunlight.insert(enemy->GetGUID()).second)
-            return;
-        Renew(player, SPELL_FROZEN_ECLIPSE);
-    }
-
-    // Starfire on Sunlight: the collision (80% of the Hero's Arcane spell power; Perfect Alignment 40% more; Long
-    // Twilight 5% more for each 2 sec the Sunlight was on, up to 20%; Frozen Eclipse 25% more, spent), then
-    // Moonlight. Converging Skies: half to up to 4 more within 6 yards; Astral Rupture: 150% of it over 6 sec
-    // instead; Crossed Horizons: 35% to up to 3 enemies within 12 yards in the Hero's Moonlight. On their Moonfire
-    // target: 40% to one more within 8 yards, and Twin Moons spreads the Moonfire there (8 sec apart); on their
-    // Flame Shock target, Flame Eclipse adds 25% of their Fire spell power.
+    // Starfire on Sunlight: the collision (Long Twilight 5% more for each second the Sunlight was on, up to 25%),
+    // then Moonlight.
     void ConvergenceStarfire(Player* player, Unit* enemy)
     {
         Aura* sunlight = enemy->GetAura(SPELL_SUNLIGHT, player->GetGUID());
@@ -9901,83 +10088,40 @@ namespace
             bonus += std::min(TWILIGHT_MOST, TWILIGHT_STEP * float(held / int32(TWILIGHT_STEP_MS)));
         }
         enemy->RemoveAurasDueToSpell(SPELL_SUNLIGHT, player->GetGUID());
-        if (player->HasAura(SPELL_FROZEN_ECLIPSE))
-        {
-            player->RemoveAurasDueToSpell(SPELL_FROZEN_ECLIPSE);
-            bonus *= FROZEN_ECLIPSE;
-        }
-        float collision = ConvergencePower(player, SPELL_SCHOOL_MASK_ARCANE) * COLLISION_POWER * bonus
-            * (HasConvergenceMarker(player, MOD_PERFECT_ALIGNMENT) ? PERFECT_ALIGNMENT : 1.0f);
+        float collision = CollisionDamage(player, bonus);
         Trace(player, Acore::StringFormat("Lunar Collision for {}", int32(collision)));
-        std::vector<Unit*> crossed;
-        if (HasConvergenceMarker(player, MOD_CROSSED_HORIZONS))
-            for (Unit* other : EnemiesAround(player, enemy, CROSSED_RANGE))
-                if (other != enemy && crossed.size() < CROSSED_TARGETS
-                    && other->HasAura(SPELL_MOONLIGHT, player->GetGUID()))
-                    crossed.push_back(other);
-        if (HasConvergenceMarker(player, MOD_ASTRAL_RUPTURE))
-        {
-            enemy->CastSpell(enemy, SPELL_COLLISION_LOOK, true);
-            AddDot(player, enemy, SPELL_ASTRAL_RUPTURE, collision * RUPTURE_SHARE, RUPTURE_MS);
-        }
-        else
-            Strike(player, enemy, SPELL_LUNAR_COLLISION, collision);
-        if (HasConvergenceMarker(player, MOD_CONVERGING_SKIES))
-        {
-            std::size_t count = CONVERGING_TARGETS;
-            for (Unit* other : EnemiesAround(player, enemy, CONVERGING_RADIUS))
-                if (other != enemy && count)
-                {
-                    Strike(player, other, SPELL_LUNAR_COLLISION, collision * CONVERGING_SHARE);
-                    --count;
-                }
-        }
-        for (Unit* other : crossed)
-            Strike(player, other, SPELL_LUNAR_COLLISION, collision * CROSSED_SHARE);
-        if (Aura* moonfire = enemy->GetAuraOfRankedSpell(SPELL_MOONFIRE, player->GetGUID()))
-        {
-            if (Unit* other = OtherEnemy(player, enemy, ECHO_RANGE))
-                Strike(player, other, SPELL_LUNAR_COLLISION, collision * MOONFIRE_SHARE);
-            State& state = StateOf(player);
-            if (HasConvergenceMarker(player, MOD_TWIN_MOONS)
-                && (!state.TwinMoonsAt || Now() - state.TwinMoonsAt >= TWIN_MOONS_EVERY_MS))
-                if (Unit* other = OtherEnemy(player, enemy, ECHO_RANGE, SPELL_MOONFIRE))
-                    if (Aura* spread = player->AddAura(moonfire->GetId(), other))
-                    {
-                        state.TwinMoonsAt = Now();
-                        spread->SetMaxDuration(moonfire->GetDuration());
-                        spread->SetDuration(moonfire->GetDuration());
-                    }
-        }
-        if (HasConvergenceMarker(player, MOD_FLAME_ECLIPSE)
-            && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
-            Strike(player, enemy, SPELL_FLAME_ECLIPSE,
-                ConvergencePower(player, SPELL_SCHOOL_MASK_FIRE) * FLAME_ECLIPSE_POWER);
+        Collide(player, enemy, collision);
         if (enemy->IsAlive())
             Mark(player, enemy, SPELL_MOONLIGHT);
     }
 
-    // Eventide's field: 10% of the Hero's Arcane spell power every second to up to 5 enemies within 6 yards, 4 sec:
-    // its ticks timed from when it was laid, the one on its last moment still landing (4 in all).
+    // Eventide's fields (they overlap): 12% of the Hero's Arcane spell power every second to up to 5 enemies within
+    // 6 yards, 4 sec each: its ticks timed from when it was laid, the one on its last moment still landing (4 in
+    // all).
     void EventideTick(Player* player, uint32 /*diff*/)
     {
         State& state = StateOf(player);
-        if (!state.EventideUntil)
+        if (state.Eventides.empty())
             return;
-        bool ending = Now() >= state.EventideUntil;
-        uint32 now = std::min(Now(), state.EventideUntil);
-        if (player->GetMapId() == state.EventideMap && now - state.EventideTickAt >= EVENTIDE_TICK_MS)
+        for (std::size_t i = 0; i < state.Eventides.size(); ++i)
         {
-            state.EventideTickAt = now - state.EventideTickAt >= 2 * EVENTIDE_TICK_MS ? now
-                : state.EventideTickAt + EVENTIDE_TICK_MS;
-            for (Unit* enemy : EnemiesIn(player, Circle(state.EventideAt, EVENTIDE_RADIUS), EVENTIDE_TARGETS))
-                Strike(player, enemy, SPELL_EVENTIDE_TICK, state.EventideTick);
+            EventideField& field = state.Eventides[i];
+            uint32 now = std::min(Now(), field.Until);
+            if (player->GetMapId() != field.Map || now - field.TickAt < EVENTIDE_TICK_MS)
+                continue;
+            field.TickAt = now - field.TickAt >= 2 * EVENTIDE_TICK_MS ? now : field.TickAt + EVENTIDE_TICK_MS;
+            Position at = field.At;
+            float tick = field.Tick;
+            for (Unit* enemy : EnemiesIn(player, Circle(at, EVENTIDE_RADIUS), EVENTIDE_TARGETS))
+                Strike(player, enemy, SPELL_EVENTIDE_TICK, tick);
         }
-        if (ending || player->GetMapId() != state.EventideMap)
+        uint32 map = player->GetMapId();
+        std::erase_if(state.Eventides, [map](EventideField const& field)
         {
-            state.EventideUntil = 0;
+            return Now() >= field.Until || field.Map != map;
+        });
+        if (state.Eventides.empty())
             player->RemoveDynObject(SPELL_EVENTIDE);
-        }
     }
 
     // ---- Ursoc's Champion --------------------------------------------------------------------------------------
@@ -10200,14 +10344,13 @@ namespace
         State& state = StateOf(player);
         state.Owls = 0;
         state.OwlCount = 0;
+        state.ChosenCount = 0;
         ++state.SentinelGen;                        // ends a Sentinel's attacks
         state.SentinelUntil = 0;
         state.Feathers.clear();
         for (uint32 spell : { SPELL_SWIFT_JUDGMENT, SPELL_WATCHFUL_FLIGHT, SPELL_GUIDING_WINGS,
                               SPELL_GUIDING_WINGS_SPEED, SPELL_STEADY_ORBIT, SPELL_LUNAR_DOMINANCE,
-                              SPELL_EARTHEN_FURY, SPELL_BEARS_MOMENTUM, SPELL_SHIELDING_ROOTS,
-                              SPELL_FROZEN_ECLIPSE, SPELL_INSECT_RENEWAL,
-                              SPELL_ASTRAL_WARD })
+                              SPELL_EARTHEN_FURY, SPELL_BEARS_MOMENTUM, SPELL_SHIELDING_ROOTS })
             player->RemoveAurasDueToSpell(spell);
         for (ObjectGuid guid : state.Marked)
             if (Unit* unit = ObjectAccessor::GetUnit(*player, guid))
@@ -10217,8 +10360,8 @@ namespace
             }
         state.Marked.clear();
         state.BoltFlares.clear();
-        state.FrozenSunlight.clear();
-        state.EventideUntil = 0;
+        state.ConvergenceFlares = 0;
+        state.Eventides.clear();
         player->RemoveDynObject(SPELL_EVENTIDE);
         EndGuard(player);
     }
@@ -10510,7 +10653,18 @@ namespace
             aura->SetStackAmount(over);
     }
 
-    // Charges onto the Hero's Lightning Shield, up to 9 (Overflow 12); full, the next Earth Shock is free.
+    // The enemy the Hero has selected (else the one they fight), if it can be struck: Reflux's mark.
+    Unit* ConduitTarget(Player* player)
+    {
+        for (Unit* target : { player->GetSelectedUnit(), player->GetVictim() })
+            if (target && target->IsAlive() && player->IsValidAttackTarget(target)
+                && player->IsWithinDistInMap(target, REFLUX_RANGE))
+                return target;
+        return nullptr;
+    }
+
+    // Charges onto the Hero's Lightning Shield, up to 9 (Overflow 12); full, the next Earth Shock is free. Reflux:
+    // each charge gained past full, 40% of their power at their target at once.
     void AddCharges(Player* player, uint8 count)
     {
         AuraEffect* shield = Shield(player);
@@ -10518,13 +10672,18 @@ namespace
             return;
         Aura* aura = shield->GetBase();
         uint8 most = ConduitMost(player);
-        uint8 charges = uint8(std::min<uint32>(most, uint32(aura->GetCharges()) + count));
-        if (charges > aura->GetCharges())
+        uint32 before = aura->GetCharges(), total = before + count;
+        uint8 charges = uint8(std::min<uint32>(most, total));
+        if (charges > before)
         {
             aura->SetCharges(charges);
             if (charges >= most)
                 Renew(player, SPELL_FULL_CHARGE);
         }
+        uint32 past = total > most ? total - std::max<uint32>(before, most) : 0;
+        if (past && HasStormMarker(player, MOD_REFLUX))
+            if (Unit* target = ConduitTarget(player))
+                Strike(player, target, SPELL_FULMINATION, ConduitPower(player, false) * REFLUX_POWER * float(past));
         Galvanize(player);
     }
 
@@ -10545,17 +10704,25 @@ namespace
         StateOf(player).MaelstromBefore = maelstrom ? maelstrom->GetStackAmount() : 0;
     }
 
-    // Lightning Bolt cast (or Ball Lightning): its charges, twice as many cast instantly; Maelstrom Conduit, one for
-    // each Maelstrom Weapon stack it spent.
+    // Lightning Bolt cast (or Ball Lightning): its charges (Maelstrom Conduit: a Lightning Bolt's 2; Lightning Rod:
+    // one more at a rodded target), twice as many cast instantly; Maelstrom Conduit, one more for each Maelstrom
+    // Weapon stack it spent.
     void ConduitCast(Player* player, Spell const* spell, uint8 charges)
     {
         State& state = StateOf(player);
+        bool maelstrom = HasStormMarker(player, MOD_MAELSTROM_CONDUIT);
+        if (maelstrom && spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT)
+            charges = MAELSTROM_CONDUIT_CHARGES;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (target && HasStormMarker(player, MOD_LIGHTNING_ROD)
+            && target->HasAura(SPELL_LIGHTNING_ROD, player->GetGUID()))
+            charges += LIGHTNING_ROD_CHARGES;
         if (!spell->GetCastTime())
             charges *= 2;
-        if (HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
+        if (maelstrom)
         {
-            Aura* maelstrom = player->GetAura(SPELL_MAELSTROM_WEAPON);
-            uint8 left = maelstrom ? maelstrom->GetStackAmount() : 0;
+            Aura* stacks = player->GetAura(SPELL_MAELSTROM_WEAPON);
+            uint8 left = stacks ? stacks->GetStackAmount() : 0;
             if (left < state.MaelstromBefore)
                 charges += state.MaelstromBefore - left;
         }
@@ -10563,7 +10730,8 @@ namespace
         AddCharges(player, charges);
     }
 
-    // Lightning Bolt's hit: the Conduit's arc to another enemy within 10 yards (Forked Conduit: 2), Overload.
+    // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: 2 at 40%),
+    // Overload.
     void ConduitBolt(Player* player, Unit* target, float hit)
     {
         bool forked = HasStormMarker(player, MOD_FORKED_CONDUIT);
@@ -10581,67 +10749,67 @@ namespace
         }
     }
 
-    // Fulmination: Earth Shock (target) releases every charge over 3 at it; Storm Lance (lance) is a lance through
-    // every enemy in its line, stronger for every charge held, the release in it; Reflux (no target) at every enemy
-    // around the Hero. A release: Chain Fulmination, Thunderstorm Release, Static Surge.
+    // Lightning Rod: Earth Shock's or Storm Lance's target marked for 6 sec.
+    void LightningRod(Player* player, Unit* target)
+    {
+        if (HasStormMarker(player, MOD_LIGHTNING_ROD) && target->IsAlive())
+            Lasting(player, target, SPELL_LIGHTNING_ROD, LIGHTNING_ROD_MS);
+    }
+
+    // Fulmination: Earth Shock releases every charge over 3 at its target, 25% of the Hero's power each, the strike
+    // 8% stronger for each charge released; from a full shield (Full Charge) 50% more (Overflow 75%). Chain
+    // Fulmination: 20% more, and 30% of it to 2 more within 10 yards; Aftershock: 40% of it again over 6 sec on its
+    // target; Static Surge. Storm Lance (lance) holds the charges: 20% of power and 10% of power a charge held on
+    // its target, a quarter of that to the others in its line (up to 4), nothing released.
     void Fulminate(Player* player, Unit* target, bool lance)
     {
+        if (!target)
+            return;
         AuraEffect* shield = Shield(player);
         uint8 held = shield ? shield->GetBase()->GetCharges() : 0;
-        uint8 released = held > CONDUIT_KEPT ? held - CONDUIT_KEPT : 0;
         float power = ConduitPower(player, false);
-        float hit = power * FULMINATION_POWER * released;
-        std::vector<Unit*> struck;
-        if (lance && target)
+        if (lance)
         {
-            hit = power * LANCE_POWER * (1.0f + LANCE_A_CHARGE * held);
+            float hit = power * (LANCE_POWER + LANCE_A_CHARGE * float(held));
             Shape line;
             line.From = player->GetPosition();
             line.To = Toward(line.From, player->GetAngle(target), LANCE_LENGTH);
             line.HalfWidth = STORM_LANCE_HALF_WIDTH;
-            struck = EnemiesIn(player, line, STORM_LANCE_TARGETS);
+            std::vector<Unit*> struck = EnemiesIn(player, line, STORM_LANCE_TARGETS);
             struck.erase(std::remove(struck.begin(), struck.end(), target), struck.end());
-            struck.insert(struck.begin(), target);
+            if (struck.size() >= STORM_LANCE_TARGETS)
+                struck.pop_back();
+            StrikeAs(player, target, SPELL_STORM_LANCE_HIT, hit, TankRunes::SPELL_EARTH_SHOCK);
             for (Unit* enemy : struck)
-                if (enemy == target)
-                    StrikeAs(player, enemy, SPELL_STORM_LANCE_HIT, hit, TankRunes::SPELL_EARTH_SHOCK);
-                else
-                    Strike(player, enemy, SPELL_STORM_LANCE_HIT, hit);
+                Strike(player, enemy, SPELL_STORM_LANCE_HIT, hit * LANCE_OTHERS);
+            LightningRod(player, target);
+            return;
         }
+        uint8 released = held > CONDUIT_KEPT ? held - CONDUIT_KEPT : 0;
         if (!released)
             return;
-        if (!lance)
-        {
-            if (target)
-                struck = { target };
-            else
-                struck = EnemiesIn(player, Circle(player->GetPosition(), REFLUX_RADIUS), REFLUX_TARGETS);
-            for (Unit* enemy : struck)
-                Strike(player, enemy, SPELL_FULMINATION, hit);
-        }
-        shield->GetBase()->SetCharges(CONDUIT_KEPT);
+        float full = held >= ConduitMost(player) ? (HasStormMarker(player, MOD_OVERFLOW) ? OVERFLOW_FULL : FULL_CHARGE)
+            : 1.0f;
+        bool chain = HasStormMarker(player, MOD_CHAIN_FULMINATION);
+        float hit = power * FULMINATION_POWER * float(released) * (1.0f + FULMINATION_STEP * float(released)) * full
+            * (chain ? CHAIN_FULMINATION : 1.0f);
+        Strike(player, target, SPELL_FULMINATION, hit);
+        if (AuraEffect* kept = Shield(player))
+            kept->GetBase()->SetCharges(CONDUIT_KEPT);
         Galvanize(player);
         Trace(player, Acore::StringFormat("Fulmination releases {} charges for {}", released, int32(hit)));
-        if (HasStormMarker(player, MOD_CHAIN_FULMINATION) && !struck.empty())
+        if (chain)
         {
-            Unit* host = struck.front();
             std::size_t count = CHAIN_FULMINATION_ARCS;
-            for (Unit* enemy : EnemiesAround(player, host, ARC_RANGE))
-                if (count && std::find(struck.begin(), struck.end(), enemy) == struck.end())
+            for (Unit* enemy : EnemiesAround(player, target, ARC_RANGE))
+                if (count && enemy != target)
                 {
-                    ArcTo(player, host, enemy, SPELL_FULMINATION, hit * CHAIN_FULMINATION_SHARE);
+                    ArcTo(player, target, enemy, SPELL_FULMINATION, hit * CHAIN_FULMINATION_SHARE);
                     --count;
                 }
         }
-        if (HasStormMarker(player, MOD_THUNDERSTORM_RELEASE))
-            for (Unit* enemy : EnemiesIn(player, Circle(player->GetPosition(), RELEASE_RADIUS), RELEASE_TARGETS))
-            {
-                player->CastSpell(enemy, SPELL_THUNDERSTORM_SLOW, true);
-                Creature* creature = enemy->ToCreature();
-                if (!creature || (!creature->isWorldBoss() && !creature->IsDungeonBoss()))
-                    enemy->KnockbackFrom(player->GetPositionX(), player->GetPositionY(), RELEASE_SPEED_XY,
-                        RELEASE_SPEED_Z);
-            }
+        if (HasStormMarker(player, MOD_CONDUIT_AFTERSHOCK) && target->IsAlive())
+            AddDot(player, target, SPELL_CONDUIT_AFTERSHOCK, hit * CONDUIT_AFTERSHOCK_SHARE, CONDUIT_AFTERSHOCK_MS);
         if (HasStormMarker(player, MOD_STATIC_SURGE) && released >= STATIC_SURGE_CHARGES)
             Renew(player, SPELL_STATIC_SURGE);
     }
@@ -10674,7 +10842,7 @@ namespace
     }
 
     // Each orb: a zap every 0.5 sec at the nearest enemy within 8 yards of it; reaching its victim (or its time up,
-    // or the victim gone), it bursts on every enemy within 8 yards.
+    // or the victim gone), it bursts on it and, for half, on every other enemy within 8 yards.
     void BallTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -10701,7 +10869,7 @@ namespace
                         StrikeAs(player, enemy, SPELL_BALL_LIGHTNING_BURST, itr->Power * BALL_BURST,
                             SPELL_LIGHTNING_BOLT);
                     else
-                        Strike(player, enemy, SPELL_BALL_LIGHTNING_BURST, itr->Power * BALL_BURST);
+                        Strike(player, enemy, SPELL_BALL_LIGHTNING_BURST, itr->Power * BALL_BURST * BALL_OTHERS);
                 Dismiss(player, itr->Orb);
                 itr = state.Balls.erase(itr);
                 continue;
@@ -10719,13 +10887,23 @@ namespace
         }
     }
 
-    // Every update with the rune: Galvanize kept to the charges; Static Field's zap.
+    // Every update with the rune: Galvanize kept to the charges; Storm Battery's charge every 3 sec in combat;
+    // Static Field's zap.
     void ConduitTick(Player* player, uint32 diff)
     {
         Galvanize(player);
+        State& state = StateOf(player);
+        if (HasStormMarker(player, MOD_STORM_BATTERY))
+        {
+            state.BatteryTimer = player->IsInCombat() ? state.BatteryTimer + diff : 0;
+            if (state.BatteryTimer >= STORM_BATTERY_MS)
+            {
+                state.BatteryTimer -= STORM_BATTERY_MS;
+                AddCharges(player, 1);
+            }
+        }
         if (!HasStormMarker(player, MOD_STATIC_FIELD))
             return;
-        State& state = StateOf(player);
         state.StaticFieldTimer += diff;
         if (state.StaticFieldTimer < STATIC_FIELD_MS || Charges(player) < STATIC_FIELD_CHARGES
             || !player->IsInCombat())
@@ -10738,18 +10916,21 @@ namespace
         }
     }
 
-    // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Chain Lightning (its charges), Earth
-    // Shock (Fulmination).
+    // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Chain Lightning (Supercharge, a charge
+    // an enemy it hits; its own 2 come as it is cast), Earth Shock (Lightning Rod, Fulmination).
     void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage)
     {
         if (!player->IsValidAttackTarget(target))
             return;
         if (firstRank == SPELL_LIGHTNING_BOLT && damage > 0.0f)
             ConduitBolt(player, target, damage);
-        else if (firstRank == SPELL_CHAIN_LIGHTNING)
-            AddCharges(player, HasStormMarker(player, MOD_SUPERCHARGE) ? SUPERCHARGE_CHARGES : 1);
+        else if (firstRank == SPELL_CHAIN_LIGHTNING && HasStormMarker(player, MOD_SUPERCHARGE))
+            AddCharges(player, SUPERCHARGE_CHARGES);
         else if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
+        {
+            LightningRod(player, target);
             Fulminate(player, target, false);
+        }
     }
 
     // Ball Lightning and Storm Lance in Lightning Bolt's and Earth Shock's places while the rune is bound with them.
@@ -10850,19 +11031,17 @@ namespace
         Discharge(player, target, shield);
     }
 
-    // Static Strikes: up to 3 of the shield's charges, never its last, each a discharge (the Conduit's Shared
-    // Current: none spent).
+    // Static Strikes: up to 3 of the shield's charges, never its last, each a discharge.
     void StaticStrikes(Player* player, Unit* target)
     {
         AuraEffect* shield = Shield(player);
         if (!shield)
             return;
-        bool shared = HasStormMarker(player, MOD_SHARED_CURRENT) && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT);
         uint8 charges = shield->GetBase()->GetCharges();
-        uint8 count = shared ? STATIC_STRIKES : std::min<uint8>(STATIC_STRIKES, charges > 1 ? charges - 1 : 0);
+        uint8 count = std::min<uint8>(STATIC_STRIKES, charges > 1 ? charges - 1 : 0);
         for (uint8 i = 0; i < count && target->IsAlive(); ++i)
             Discharge(player, target, shield);
-        if (!shared && count)
+        if (count)
         {
             shield->GetBase()->SetCharges(charges - count);
             Galvanize(player);
@@ -12540,26 +12719,6 @@ class spell_titan_rune_lightning_shield : public AuraScript
     }
 };
 
-// A Lightning Shield retaliation (its damage, every rank) with the Stormbound Conduit: Reflux, struck at a full
-// shield (the charge this one took counted), a Fulmination at every enemy around the Hero.
-class spell_titan_rune_lightning_shield_damage : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_lightning_shield_damage);
-
-    void Strike()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (player && GetHitUnit() && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
-            && HasStormMarker(player, MOD_REFLUX) && Charges(player) + 1 >= ConduitMost(player))
-            Fulminate(player, nullptr, false);
-    }
-
-    void Register() override
-    {
-        OnHit += SpellHitFn(spell_titan_rune_lightning_shield_damage::Strike);
-    }
-};
-
 // Thunder Clap (every rank) with Echoing Thunder: the charge (ChargeThunder).
 class spell_titan_rune_thunder_clap : public SpellScript
 {
@@ -13507,7 +13666,7 @@ public:
             DawnTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SHATTERED_SUN))
             SunTick(player, diff);
-        if (player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || StateOf(player).Rift.Until)
+        if (player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || !StateOf(player).Rifts.empty())
             RiftTick(player, diff);
         if (player->HasAura(SPELL_RUNE_HOWLING_NORTH) || StateOf(player).NorthFieldUntil)
             NorthTick(player, diff);
@@ -13519,7 +13678,7 @@ public:
             OrbTick(player, diff);
         if (player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
             StarTick(player, diff);
-        if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE) || StateOf(player).EventideUntil)
+        if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE) || !StateOf(player).Eventides.empty())
             EventideTick(player, diff);
         if (StateOf(player).PatchUntil)
             HollowPatchTick(player, diff);
@@ -13556,7 +13715,7 @@ public:
     titan_runes_unit() : UnitScript("titan_runes_unit", true, { UNITHOOK_ON_DAMAGE, UNITHOOK_ON_AURA_APPLY,
         UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_MELEE_DAMAGE, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
 
-    // A melee swing (Windfury's too): the Stormreaver's Stormbringer; the Conduit's Charged Blades.
+    // A melee swing (Windfury's too): the Stormreaver's Stormbringer.
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
@@ -13564,9 +13723,6 @@ public:
             return;
         if (player->HasAura(SPELL_RUNE_STORMREAVER))
             Stormbringer(player);
-        if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && HasStormMarker(player, MOD_CHARGED_BLADES)
-            && roll_chance_f(CHARGED_BLADES_CHANCE))
-            AddCharges(player, 1);
     }
 
     // A tick of the Hero's Flame Shock with the Stormreaver: Lava Lash's reset.
@@ -13980,11 +14136,22 @@ struct npc_titan_rune_flier : public ScriptedAI
     void UpdateAI(uint32 /*diff*/) override { }
 };
 
-// Starfire (every rank, direct hits): Elune's Guardian's owl, Astral Convergence's collision, Arcane Mind's
-// Starfall Equation.
+// Starfire (every rank, direct hits): Elune's Guardian's owl (Hunter's Pursuit's Exposed Prey spent for 25% more
+// first, the owl taking the bigger hit), Astral Convergence's collision, Arcane Mind's Starfall Equation.
 class spell_titan_rune_starfire : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_starfire);
+
+    void Exposed()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || GetHitDamage() <= 0 || !player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN)
+            || !target->HasAura(SPELL_EXPOSED_PREY, player->GetGUID()))
+            return;
+        target->RemoveAurasDueToSpell(SPELL_EXPOSED_PREY, player->GetGUID());
+        SetHitDamage(int32(GetHitDamage() * EXPOSED_STARFIRE));
+    }
 
     void Hit()
     {
@@ -14002,12 +14169,13 @@ class spell_titan_rune_starfire : public SpellScript
 
     void Register() override
     {
+        OnHit += SpellHitFn(spell_titan_rune_starfire::Exposed);
         AfterHit += SpellHitFn(spell_titan_rune_starfire::Hit);
     }
 };
 
 // Wrath (every rank): Twilight Hunt's 25% more on its marked target (the mark spent); Elune's Guardian's return
-// strike on Moonlit Prey; Astral Convergence's Sunlight or flare.
+// strike on Moonlit Prey (and Twilight Hunt's owl); Astral Convergence's Sunlight or flare.
 class spell_titan_rune_wrath : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_wrath);
@@ -14029,7 +14197,7 @@ class spell_titan_rune_wrath : public SpellScript
         if (!player || !target || GetHitDamage() <= 0)
             return;
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            OwlReturn(player, target);
+            OwlReturn(player, target, float(GetHitDamage()));
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE))
             ConvergenceWrath(player, target);
     }
@@ -14043,7 +14211,7 @@ class spell_titan_rune_wrath : public SpellScript
 
 // The Extended Options' other abilities (every rank): their direct hits and heals, to the runes that answer them.
 // Lightning Bolt (Astral Convergence's lesser flare; Arcane Mind's Insight, Storm Conduit; Astral Horizon's
-// Orbital Lightning), Frostbolt (Frozen Eclipse, Missile Shards, Frostfeather, Winter's Blessing, Frostbound Sermon),
+// Orbital Lightning), Frostbolt (Missile Shards, Frostfeather, Frostbound Sermon),
 // Shadow Bolt (Devouring Command), Lava Burst and Scorch (Phoenix Wake's Lava Flock, Hot Pursuit), Arcane Shot,
 // Aimed Shot and Steady Shot (Distant Spark, Command the Hunt, Hunter's Pursuit), Chain Heal and Holy Shock on an
 // ally (Guiding Light's Chain Guidance, Holy Passage).
@@ -14176,8 +14344,6 @@ class spell_titan_rune_extended_hit : public SpellScript
                     HorizonStrike(player, target, first);
                 break;
             case SPELL_FROSTBOLT:
-                if (convergence)
-                    ConvergenceFrostbolt(player, target);
                 if (mind)
                     MindFrostbolt(player);
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
@@ -14212,9 +14378,8 @@ class spell_titan_rune_extended_hit : public SpellScript
         }
     }
 
-    // Winter's Blessing: a Frostbolt on Moonfrost, 20% more. The Splintered Crown's Frostbite: a Frostbolt or Ice
-    // Lance 20% more (and Brittle Impact's, Deep Freeze's Frostbolt). Lava Lash's Flametongue bonus without an
-    // off-hand item.
+    // The Splintered Crown's Frostbite: a Frostbolt or Ice Lance 20% more (and Brittle Impact's, Deep Freeze's
+    // Frostbolt). Lava Lash's Flametongue bonus without an off-hand item.
     void Damage()
     {
         Player* player = GetCaster()->ToPlayer();
@@ -14233,8 +14398,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (first == SPELL_REVENGE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
             SetHitDamage(int32(IronDamage(player, first, float(GetHitDamage()))));
         float damage = float(GetHitDamage());
-        if (first == SPELL_FROSTBOLT && player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            damage = OwlFrostboltDamage(player, target, damage);
         if ((first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE) && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
             damage = CrownBoltDamage(player, target, first, damage);
         if (GetSpellInfo()->Id == SPELL_LAVA_LASH)
@@ -14243,6 +14406,9 @@ class spell_titan_rune_extended_hit : public SpellScript
             damage *= LavaLashMultiplier(player);
         if (first == SPELL_FROST_STRIKE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
             damage = NorthStrikeDamage(player, damage);
+        if (first == SPELL_LIGHTNING_BOLT && !GetSpell()->IsTriggered()
+            && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && HasStormMarker(player, MOD_FORKED_CONDUIT))
+            damage *= FORKED_BOLT;
         if ((first == SPELL_ARCANE_SHOT || first == SPELL_CHIMERA_SHOT) && player->HasAura(SPELL_RUNE_TRUESHOT))
             damage = TrueshotDamage(player, target, first, damage, GetSpell()->IsTriggered());
         SetHitDamage(int32(damage));
@@ -14261,13 +14427,18 @@ class spell_titan_rune_extended_hit : public SpellScript
         return SPELL_CAST_OK;
     }
 
-    // Lightning Bolt cast with the Stormbound Conduit: its charge (ConduitCast).
+    // Lightning Bolt cast with the Stormbound Conduit: its charge (ConduitCast); Chain Lightning: its 2, once a
+    // cast however many it hits.
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (player && !GetSpell()->IsTriggered() && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT
-            && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
+        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_LIGHTNING_BOLT)
             ConduitCast(player, GetSpell(), 1);
+        else if (first == SPELL_CHAIN_LIGHTNING)
+            AddCharges(player, CHAIN_CHARGES);
     }
 
     // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before, and whether the ally was
@@ -14995,6 +15166,34 @@ class spell_titan_rune_storm_lance : public SpellScript
     }
 };
 
+// Seed of Corruption's detonation (every rank) with the Hungering Rift, the Hero's own: their Corruption on every
+// enemy it strikes that lacks it, and, once every hit is in, a Rift on the seeded enemy (RiftSeed).
+class spell_titan_rune_seed_detonation : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_seed_detonation);
+
+    void Hit()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || !player->IsValidAttackTarget(target))
+            return;
+        SeedCorruption(player, target);
+        if (target != GetExplTargetUnit())
+            return;
+        ObjectGuid seeded = target->GetGUID();
+        player->m_Events.AddEventAtOffset([player, seeded]()
+        {
+            RiftSeed(player, seeded);
+        }, Milliseconds(1));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_seed_detonation::Hit);
+    }
+};
+
 // The Stormreaver's aura: a melee ability's hit (not the rune's own) discharges Lightning Shield at its target.
 class spell_titan_rune_stormreaver : public AuraScript
 {
@@ -15313,7 +15512,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_sanctified_paragon);
     RegisterSpellScript(spell_titan_rune_stormbound_conduit);
     RegisterSpellScript(spell_titan_rune_lightning_shield);
-    RegisterSpellScript(spell_titan_rune_lightning_shield_damage);
     RegisterSpellScript(spell_titan_rune_thunder_clap);
     RegisterSpellScript(spell_titan_rune_shield_slam);
     RegisterSpellScript(spell_titan_rune_chain_heal);
@@ -15340,6 +15538,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_magma_breaker);
     RegisterSpellScript(spell_titan_rune_ball_lightning);
     RegisterSpellScript(spell_titan_rune_storm_lance);
+    RegisterSpellScript(spell_titan_rune_seed_detonation);
     RegisterSpellScript(spell_titan_rune_lifebloom_bloom);
     RegisterSpellScript(spell_titan_rune_iron_bulwark);
     RegisterCreatureAI(npc_titan_rune_hollow_echo);

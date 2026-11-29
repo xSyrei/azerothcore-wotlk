@@ -423,8 +423,8 @@ EFFECTS = {
 # The Rune of the Stormbound Conduit (90750 on; runes.cpp's Stormbound Conduit section).
 STORM_RUNE = buff(90750, 'Rune of the Stormbound Conduit', STORM_ICON,
                   'Lightning Bolt and Chain Lightning charge your Lightning Shield, up to 9 charges; Earth Shock '
-                  'releases every charge above 3 as Fulmination. Lightning Bolt arcs 30% of its damage to another '
-                  'enemy.',
+                  'releases every charge above 3 as Fulmination, 8% stronger for each charge released. Lightning '
+                  'Bolt arcs 20% of its damage to another enemy.',
                   DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})
 # Its procs: Lightning Bolt and Chain Lightning land as harmful spells; the script picks them out.
 STORM_RUNE['set'] = {**STORM_RUNE['set'], 'ProcFlags': PROC_DONE_MAGIC_SPELL_NEGATIVE, 'ProcChance': 101}
@@ -1422,8 +1422,9 @@ def druid_mod(spell_id, name, icon, text, duration, flag, mods, charges=0):
 SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
-         'A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 30% of the Starfire\'s '
-         'damage. Up to 3 wait at once.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire\'s '
+         'damage and strikes up to 2 others nearby for 30% of that. Up to 3 wait at once.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
     dot(91302, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91303, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE),
@@ -1440,8 +1441,9 @@ SPELLS += [
             'Your next Wrath on this target deals 25% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
-         'Wrath leaves Sunlight; Starfire on it collides for 80% of your spell power and leaves Moonlight; Wrath on '
-         'that flares for 40% and leaves Sunlight again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Wrath leaves Sunlight; Starfire on it collides for 100% of your spell power, and 90% of that on up to 4 '
+         'others nearby, and leaves Moonlight; Wrath on that flares for 40%, and 75% of that on up to 4 others, and '
+         'leaves Sunlight again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91321, 'Sunlight', 'Ability_Druid_EclipseOrange', 'Your Starfire on this target collides with it.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), NATURE),
     harmful(91322, 'Moonlight', 'Ability_Druid_Eclipse', 'Your Wrath on this target flares.', DURATION_8S,
@@ -1450,11 +1452,11 @@ SPELLS += [
     strike(91324, 'Solar Flare', 'Ability_Druid_EclipseOrange', NATURE, VISUAL_SOLAR_ECLIPSE),
     dot(91325, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91326, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE),
-    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire is instant.', DURATION_5S,
-              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 100)], charges=1),
+    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire casts 40% faster.', DURATION_5S,
+              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 40)], charges=1),
     druid_mod(91328, 'Lunar Dominance', CONVERGENCE_ICON,
-              'Your next Starfire casts 20% faster and costs 20% less mana.', DURATION_5S, STARFIRE_FLAG,
-              [(SPELLMOD_CASTING_TIME, 20), (SPELLMOD_COST, 20)], charges=1),
+              'Your next Starfire casts 50% faster and costs 20% less mana.', DURATION_5S, STARFIRE_FLAG,
+              [(SPELLMOD_CASTING_TIME, 50), (SPELLMOD_COST, 20)], charges=1),
     ground(91329, 'Eventide', 'Spell_Arcane_StarFire', 'AstralRemnant', DURATION_4S),
     strike(91339, 'Eventide', 'Spell_Arcane_StarFire', ARCANE),
     look(91360, 'Astral Rupture', 'Ability_Druid_Eclipse', VISUAL_LUNAR_ECLIPSE),
@@ -1981,9 +1983,9 @@ EXTENDED_MODIFIERS = [
                         ('Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion',
                          'Wall of Iron')]),
     (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse',
-                                'Frozen Eclipse'),
+                                'Lunar Aftershock'),
                                ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'),
-                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Astral Ward')]),
+                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse')]),
     (91620, PHOENIX_ICON, [('Sun Talon', 'Broadwing', 'Ashen Flock', 'Flamekeeper', 'Lava Flock'),
                            ('Homeward Flame', 'Death Spiral', 'Wild Flight', 'Blazing Path', 'Hot Pursuit'),
                            ('Scorched Earth', 'Clinging Embers', 'Rebirth', 'Wildfire Return', 'Phoenix Nest')]),
@@ -2007,7 +2009,7 @@ EXTENDED_MODIFIERS = [
                           'Bleeding Follow-Through')]),
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'),
                          ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
-                         ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Winter's Blessing")]),
+                         ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
     (91795, CROWN_ICON, [('Glacial Spear', 'Twin Fangs', 'Frozen Volley', 'Hailstorm Crown', 'Splintering Ice'),
                          ('Cold Snap', 'Brittle Impact', 'Gathering Blizzard', 'Frostfire Fracture', 'Runic Rime'),
                          ('Deep Freeze', 'Glacial Wound', 'Permafrost', 'Whiteout', 'Cold Front')]),
@@ -2063,15 +2065,15 @@ EXTENDED_MODIFIERS = [
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
                             'Revenge of the Storm', 'Tidal Shield')]),
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
-                         ('Static Field', 'Reflux', 'Shared Current', 'Galvanize', 'Charged Blades'),
-                         ('Storm Lance', 'Chain Fulmination', 'Thunderstorm Release', 'Overflow', 'Static Surge')]),
+                         ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
+                         ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
     (93250, SUN_ICON, [('Twin Suns', 'Orbiting Sun', 'Solar Anchor', 'Lunar Shard', 'Storm Shard'),
                        ('Splinterstorm', 'Solar Lance', 'Scalding Ground', 'Frozen Flash', 'Flame Burst'),
                        ('Implosion', 'Chain Reaction', 'Second Sunrise', 'Shattering Lance',
                         'Frostfire Collapse')]),
-    (93301, RIFT_ICON, [('Devouring Maw', 'Many Tongues', 'Black Breath', 'Hellmaw', 'Haunted Maw'),
-                        ('Haunting Rift', 'Open Wound', 'At Your Back', 'Painful Anchoring', 'Siphon Conduit'),
-                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Necrotic Appetite')]),
+    (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Hellmaw', 'Haunted Maw'),
+                        ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'),
+                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
                          ('Northern Endurance', 'Icy Wound', 'Cold Recovery', "Winter's Mending", 'Glacial Flow')]),
@@ -2108,11 +2110,8 @@ _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
     # Astral Convergence.
     strike(91615, 'Flame Eclipse', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
-    buff(91616, 'Frozen Eclipse', 'Spell_Frost_FrostBolt02', 'Your next Lunar Collision deals 25% more damage.',
-         DURATION_12S, {1: aura(AURA_DUMMY, 1, 0)}),
-    druid_mod(91617, 'Insect Renewal', 'Spell_Nature_InsectSwarm', 'Your next Wrath casts 15% faster.', DURATION_5S,
-              WRATH_FLAG, [(SPELLMOD_CASTING_TIME, 15)], charges=1),
-    absorb(91618, 'Astral Ward', 'Spell_Nature_StoneClawTotem', DURATION_6S),
+    # 91616-91618 (Frozen Eclipse's buff, Insect Renewal's haste, Astral Ward's absorb): retired by the rework.
+    strike(91619, 'Lunar Aftershock', 'Spell_Arcane_StarFire', ARCANE, VISUAL_LUNAR_ECLIPSE),
     # Phoenix Wake.
     dot(91635, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91636, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE),
@@ -2167,12 +2166,12 @@ SPELLS += [
             DURATION_8S, aura(AURA_DUMMY, 1, 0), ARCANE),
     strike(91761, "Owl's Return", 'Ability_Hunter_Pet_Owl', NATURE, VISUAL_SOLAR_ECLIPSE),
     strike(91762, 'Frostfeather', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
-    harmful(91763, 'Moonfrost', 'Spell_Frost_ChillingBlast', 'Your next Frostbolt on this target deals 20% more.',
-            DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
-    harmful(91764, 'Exposed Prey', 'Ability_Hunter_SniperShot', 'Your next shot on this target spends it.',
+    # 91763: Winter's Blessing's Moonfrost, retired.
+    harmful(91764, 'Exposed Prey', 'Ability_Hunter_SniperShot',
+            'Your next Starfire or shot on this target spends it.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # The Hollow Congregation.
-    ground(91785, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', 'GraveDiseasedPatch', DURATION_3S),
+    ground(91785, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', 'GraveDiseasedPatch', DURATION_4S),
     strike(91786, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', SHADOW),
     strike(91787, 'Moonlit Congregation', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_HIT),
     strike(91788, 'Devouring Command', 'Spell_Shadow_ShadowBolt', SHADOW, VISUAL_SHADOW_BOLT),
@@ -2294,14 +2293,20 @@ SPELLS += [
     strike(93242, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
     strike(93243, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST, modifiers=True),
     strike(93245, 'Storm Lance', 'Ability_ThunderBolt', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
-    family_mod(93246, 'Full Charge', 'Spell_Nature_LightningShield', 'Your next Earth Shock is free.',
+    family_mod(93246, 'Full Charge', 'Spell_Nature_LightningShield',
+               'Your next Earth Shock is free, and its Fulmination deals 50% more.',
                DURATION_30S, SHAMAN_FAMILY, (0x100000, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
     family_mod(93247, 'Static Surge', 'Spell_Shaman_StaticShock', 'Your next Lightning Bolt is instant.',
                DURATION_10S, SHAMAN_FAMILY, (0x1, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
-    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 2% a stack.',
-         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, NATURE)}, stacks=12),
-    harmful(93249, 'Thunderstorm Release', 'Spell_Shaman_ThunderStorm', 'Movement speed reduced by 40%.',
-            DURATION_4S, aura(AURA_MOD_DECREASE_SPEED, -40, 0), NATURE),
+    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 3% a stack.',
+         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, NATURE)}, stacks=12),
+    # 93249: Thunderstorm Release's slow, retired by the rework; its new spells, 95460 on (the block was full):
+    # Lightning Rod's mark, Aftershock's damage over time and its tick.
+    harmful(95460, 'Lightning Rod', 'Spell_Nature_Lightning',
+            'Lightning Bolts at this target add 1 more charge to their caster\'s Lightning Shield.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0), NATURE),
+    dot(95461, 'Aftershock', 'Spell_Nature_EarthShock', NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(95462, 'Aftershock', 'Spell_Nature_EarthShock', NATURE, modifiers=True),
     # The Shattered Sun.
     harmful(93265, 'Broken Core', 'Ability_Mage_FrostFireBolt', 'Your next Fireball here collapses it.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FROSTFIRE),
@@ -2321,17 +2326,20 @@ SPELLS += [
              DURATION_6S), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     # The Hungering Rift.
     buff(93300, 'Rune of the Hungering Rift', RIFT_ICON,
-         'Shadow Bolt on your Corruption target opens a Hungering Rift that lashes it every 2 sec.',
+         'Shadow Bolt on your Corruption target, or your Seed of Corruption bursting, opens a Hungering Rift '
+         '(3 at most) that lashes it and your Corruption targets near it every 2 sec.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    harmful(93316, 'Hungering Rift', RIFT_ICON, 'A rift hungers here.', DURATION_12S, aura(AURA_DUMMY, 1, 0),
-            SHADOW),
+    harmful(93316, 'Hungering Rift', RIFT_ICON,
+            'A rift hungers here, lashing this enemy and its caster\'s Corruption targets near it.', DURATION_12S,
+            aura(AURA_DUMMY, 1, 0), SHADOW),
     strike(93317, 'Rift Lash', RIFT_ICON, SHADOW),
     dot(93318, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(93319, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW),
     strike(93320, 'Last Gasp', 'Spell_Shadow_AbominationExplosion', SHADOW),
     strike(93321, 'Hellmaw', 'Spell_Fire_Immolation', FIRE),
     strike(93322, 'Doom Echo', 'Spell_Shadow_ShadowWordPain', SHADOW),
-    heal(93323, 'Siphon Conduit', 'Spell_Shadow_LifeDrain02', 'The rift feeds you.'),
+    # 93323: Siphon Conduit's heal, retired by the rework.
+    strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
     # Howling North.
     buff(93325, 'Rune of Howling North', NORTH_ICON,
          'Howling Blast calls the Northwind gale about its enemies; Obliterate and Frost Strike whip it up, and '
@@ -2422,8 +2430,9 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
          'its target, it bursts on every enemy within 8 yards. Adds 2 charges to your Lightning Shield.', (0x1, 0, 0),
          {'CastingTimeIndex': 19, 'Speed': 0.0, 'ManaCost': 0, 'ManaCostPercentage': 10}, TARGET_UNIT_TARGET_ENEMY),
         (93244, EARTH_SHOCK_SPELL, 'Storm Lance', 'Ability_ThunderBolt',
-         'Hurl a lance of lightning 30 yards through up to 5 enemies in its line, 10% stronger for each Lightning '
-         'Shield charge you hold, releasing every charge above 3.', (0x100000, 0, 0),
+         'Hurl a lance of lightning 30 yards long: 20% of your power plus 10% for each Lightning Shield charge you '
+         'hold to its target, and a quarter of that to up to 4 others in its line. It spends no charges.',
+         (0x100000, 0, 0),
          {'ManaCost': 0, 'ManaCostPercentage': 18}, TARGET_UNIT_TARGET_ENEMY)):
     SPELLS.append({'id': _id, 'copy': _copy, 'name': _name, 'icon': _icon, 'description': _text, 'tooltip': '',
                    'set': {'SpellFamilyName': SHAMAN_FAMILY, 'SpellFamilyFlags0': _flags[0],
@@ -2912,11 +2921,12 @@ for _spell in SPELLS:
                         93292):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91885, 91886, 91912, 91914, 91919):
+    if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91615, 91636, 91637, 91638, 91639, 91660, 91661, 91662, 91688, 91689, 91736, 91737, 91738,
-                        91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862, 91863):
+    if _spell['id'] in (91615, 91619, 91636, 91637, 91638, 91639, 91660, 91661, 91662, 91688, 91689, 91736, 91737,
+                        91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
+                        91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
     if _spell['id'] == 91687:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY, 'ProcCharges': 1}
@@ -2938,7 +2948,7 @@ BORROWED_VISUALS = {
     1263: (91203, 91302, 91325),  # Moonfire: Arcane damage over time
     # Clearcasting: empowerments
     2736: (90701, 90707, 90987, 91180, 91201, 91206, 91223, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381,
-           91386, 91428, 91448, 91462, 91463, 91468, 91616, 91617, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
+           91386, 91428, 91448, 91462, 91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
            91811, 91812, 91835, 91836, 91839, 91843, 91844, 91865, 91887, 91888, 91913, 91915, 93090, 93095, 93269,
            93293),
     3057: (91175,),  # Mind Blast: Shadow hits
@@ -2970,7 +2980,7 @@ BORROWED_VISUALS.update({
     11151: (93354,),
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93322)), (7906, (93343, 93347, 93348)), (8629, (93318,)),
+for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347, 93348)), (8629, (93318,)),
                       (12328, (93346, 93351)), (143, (93321,)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
