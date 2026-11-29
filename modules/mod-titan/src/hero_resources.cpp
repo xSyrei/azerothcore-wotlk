@@ -387,7 +387,7 @@ public:
     // (patch_spells.py, physical_forms).
     static void PhysicalForms(SpellInfo* spellInfo)
     {
-        constexpr uint32 OWN_FIRST = 90000, OWN_END = 94000;            // Emberforge's own (the Monk's, the DH's...)
+        constexpr uint32 OWN_FIRST = 90000, OWN_END = 95000;            // Emberforge's own (the Monk's, the DH's...)
         bool own = spellInfo->Id >= OWN_FIRST && spellInfo->Id < OWN_END;
         if ((!IsClassFamily(spellInfo->SpellFamilyName) && !own) || spellInfo->SpellFamilyName == SPELLFAMILY_DRUID
             || spellInfo->IsPassive() || !spellInfo->HasAttribute(SPELL_ATTR0_NOT_SHAPESHIFTED))
@@ -406,7 +406,7 @@ public:
     // The client patch does the same (patch_spells.py, point_blank).
     static void PointBlank(SpellInfo* spellInfo)
     {
-        constexpr uint32 OWN_FIRST = 90000, OWN_END = 94000;
+        constexpr uint32 OWN_FIRST = 90000, OWN_END = 95000;
         bool own = spellInfo->Id >= OWN_FIRST && spellInfo->Id < OWN_END;
         bool weapon = std::find(RANGED_WEAPON_SPELLS.begin(), RANGED_WEAPON_SPELLS.end(), spellInfo->Id)
             != RANGED_WEAPON_SPELLS.end();
