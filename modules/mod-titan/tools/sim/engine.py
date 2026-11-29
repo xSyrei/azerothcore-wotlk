@@ -24,6 +24,12 @@ TANK_INCOMING_PCT = 15.0
 # TITAN_SIM_PACK=0 turns it off (every enemy count takes TANK_INCOMING_PCT, as before the rune rework).
 TANK_PACK_GROWTH = 0.0 if os.environ.get('TITAN_SIM_PACK', '1') == '0' else 0.10
 GCD = 1.5
+# Effective healing (TITAN_SIM_EFFECTIVE=1 scores healers by it; raw hps otherwise): a 5-ally group takes GROUP_DTPS
+# damage a second (TITAN_SIM_DTPS; the tank TANK_SHARE of it, the others the rest evenly), and a heal fills only what
+# its ally is missing (at most ALLY_HEALTH). A heal naming its ally (ally=: 0 is the tank) goes there; one that does
+# not goes to the most injured (a smart heal: kind to it). Absorbs still count whole.
+GROUP_DTPS = float(os.environ.get('TITAN_SIM_DTPS', '8000'))
+TANK_SHARE, GROUP, ALLY_HEALTH = 0.4, 5, 12000.0
 MELEE_CRIT_MULT, SPELL_CRIT_MULT, HEAL_CRIT_MULT = 2.0, 1.5, 1.5
 
 
@@ -84,6 +90,9 @@ class Sim:
         self.resources = {}             # name -> [value, max, regen per sec]
         self.on_swing = []              # callbacks(sim, hand) after each auto attack
         self.state = {}                 # the rune module's own
+        self.effective = defaultdict(float)
+        self.deficit = [0.0] * GROUP
+        self._dmg_t = 0.0
 
     # ---- time ---------------------------------------------------------------------------------------------------
     def at(self, delay, fn, *args):
@@ -269,7 +278,28 @@ class Sim:
         self.damage[source] += value
         return value / targets if targets else 0.0
 
-    def heal(self, source, amount, targets=1, crit=None, rune=False, modifiers=True, can_crit=True):
+    def _bleed(self):
+        dt = self.t - self._dmg_t
+        if dt > 0:
+            for a in range(GROUP):
+                rate = GROUP_DTPS * (TANK_SHARE if a == 0 else (1 - TANK_SHARE) / (GROUP - 1))
+                self.deficit[a] = min(ALLY_HEALTH, self.deficit[a] + rate * dt)
+            self._dmg_t = self.t
+
+    def _land(self, source, each, targets, ally):
+        self._bleed()
+        if ally is None:
+            allies = sorted(range(GROUP), key=lambda a: -self.deficit[a])[:targets]
+        elif isinstance(ally, int):
+            allies = [ally] * targets
+        else:
+            allies = list(ally)[:targets]
+        for a in allies:
+            got = min(each, self.deficit[a])
+            self.deficit[a] -= got
+            self.effective[source] += got
+
+    def heal(self, source, amount, targets=1, crit=None, rune=False, modifiers=True, can_crit=True, ally=None):
         """Healing to `targets` allies (raw: overhealing not taken out). modifiers: the Hero's healing-done
         multiplier applies (a rune's own heal ignores caster modifiers: False)."""
         if amount <= 0 or targets <= 0:
@@ -281,6 +311,7 @@ class Sim:
         if rune:
             value *= RUNE_HEALING
         self.healing[source] += value
+        self._land(source, value / targets, targets, ally)
         return value / targets
 
     def shield(self, source, amount, rune=False):
@@ -324,6 +355,8 @@ class Sim:
             'mitigated_pct': sustain + 100.0 * self.tank_incoming() * reduction,
             'dps': sum(self.damage.values()) / d,
             'hps': sum(self.healing.values()) / d,
+            'ehps': sum(self.effective.values()) / d,
+            'effective': {k: v / d for k, v in sorted(self.effective.items(), key=lambda kv: -kv[1])},
             'aps': sum(self.absorbs.values()) / d,
             'sustain_pct': sustain,
             'damage': {k: v / d for k, v in sorted(self.damage.items(), key=lambda kv: -kv[1])},

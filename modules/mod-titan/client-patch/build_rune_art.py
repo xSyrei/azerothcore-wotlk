@@ -85,11 +85,11 @@ RUNES = [
      'Thunder Clap and Shield Slam',
      'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6ZM13 7l-4 6h4l-2 5'),
     (25, (70, 215, 210), 'Restoration · Wellspring',
-     'Chain Heal always reaches one more ally.',
-     'Chain Heal and Earth Shield',
+     'Your heals on the tank fill a Wellspring; Chain Heal pours it out.',
+     'Chain Heal and Riptide',
      'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10ZM8 14c2 2 6 2 8 0'),
     (26, (90, 225, 140), 'Mistweaver · Jade Mist',
-     'Soothing Mist always reaches a second ally.',
+     'Every heal you weave into Soothing Mist spills to the next ally.',
      'Soothing Mist',
      'M4 9c3-3 6-3 8 0s5 3 8 0M4 15c3-3 6-3 8 0s5 3 8 0'),
     (27, (150, 200, 235), 'Frost, Unholy & Blood · Grave',
@@ -102,7 +102,7 @@ RUNES = [
      'Mortal Strike or Bloodthirst',
      'M4 20 20 4M14 4h6v6M4 14l6 6M7 11l6 6'),
     (29, (255, 200, 90), 'Holy & Retribution · Dawn',
-     'Crusader Strike and Holy Shock land twice.',
+     'Every echo of your strikes heals beside your vow and burns your mark.',
      'Crusader Strike and Holy Shock',
      'M3 18h18M6 18a6 6 0 0 1 12 0M12 6V3M5.6 9.6 3.5 7.5M18.4 9.6l2.1-2.1M12 12v3'),
     (30, (170, 110, 235), 'Shadow · Congregation',
@@ -138,7 +138,7 @@ RUNES = [
      'Arcane Barrage',
      'M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M2 15c6-5 14-9 20-5'),
     (38, (255, 205, 110), 'Holy · Guiding Light',
-     'Prayer of Mending places a healing star you move with your heals.',
+     'Prayer of Mending places a healing star that grows on the tank.',
      'Prayer of Mending, Flash Heal and Greater Heal',
      'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z'),
     (39, (150, 160, 255), "Arcane · Elune's Guardian",
@@ -194,7 +194,7 @@ RUNES = [
      'Aimed Shot, Steady Shot and Arcane Shot',
      'M3 12h18M17 8l4 4-4 4M8 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0'),
     (52, (225, 70, 80), 'Holy · Scarlet Benediction',
-     'Your Echoes make your heals land twice; every fifth, a Crimson Burst.',
+     'One big heal releases every Echo at once; every fifth, a Crimson Burst.',
      'Holy Shock, Power Word: Shield, Renew and your direct heals',
      'M12 20v-6M12 14c-4 0-6-3-6-7 3 0 6 2 6 5 0-3 3-5 6-5 0 4-2 7-6 7z'),
     (53, (110, 220, 120), 'Restoration · Evergrove',
@@ -443,43 +443,42 @@ BUILT = {
         ],
     },
     25: {
-        'core': '**Chain Heal** on your **Earth Shield** bearer lays a **Wellspring**; your next Chain Heal there '
-                'releases 40% of it to another ally.',
+        'core': '**Riptide** places your **Wellspring**; your heals there fill it, and **Chain Heal** there pours it '
+                'onto the most injured allies nearby.',
         'slots': ['Spring', 'Current', 'Undertow'],
         'asks': ['How the spring holds', 'Where the current runs', 'What the undertow leaves'],
         'texts': [
-            'When Earth Shield renews the Wellspring, it also heals the most injured ally within 8 yards of the bearer '
-            'for 20% of your healing power, once every 6 sec.',
-            'The Wellspring lasts 22 sec and its release heals 10% more.',
-            'The release reaches 18 yards, and its ally also heals for 10% of your healing power over 6 sec.',
-            'Riptide on the bearer renews the Wellspring and heals another injured ally within 10 yards for 25% of '
-            'your healing power, once every 8 sec.',
-            'Renew on the bearer renews the Wellspring and makes its next release heal 20% more.',
+            'Every 6 sec the Wellspring heals the most injured ally within 8 yards of its bearer for 20% of your '
+            'healing power.',
+            'The Wellspring holds 30% more (390% of your spell power).',
+            'The release reaches 18 yards, and each ally it heals also heals for 10% of your healing power over 6 sec.',
+            'Riptide on the bearer also heals another injured ally within 10 yards for 25% of your healing power, '
+            'once every 8 sec.',
+            'Your Renew on the bearer fills the Wellspring three times as much.',
             'The release heals 40% more on an ally below half health, 10% more otherwise.',
-            'The release heals 2 injured allies for 65% each (one alone gets it all).',
-            'The release heals one ally for 30% more.',
-            'The release heals an ally with your Riptide 30% more and makes it last 2 sec longer (up to 6 sec for each '
-            'cast).',
-            'Holy Shock healing the bearer makes the next release within 8 sec also heal one more ally for 40% as '
+            'The release heals 30% more, but no ally takes more than half of it.',
+            'The first ally the release reaches is healed 30% more.',
+            'Healing the full Wellspring cannot hold heals the most injured other ally at once for 70% of it.',
+            'Holy Shock healing the bearer makes the next release within 8 sec also heal one more ally for 25% as '
             'much.',
-            'The release also shields its ally for 25% of its healing for 4 sec.',
-            'The release reaches 20 yards and heals 10% more.',
-            'The release also heals its ally for 25% of its healing over 4 sec.',
-            "If your Soothing Mist is on the release's ally, it also heals them for 25% of a Soothing Mist tick. "
-            'Chain Heal cast while you channel Soothing Mist is instant and keeps the channel.',
-            "If your Power Word: Shield is on the release's ally, it also shields them for 15% of its healing for 4 "
+            'The release also shields each ally it heals for 25% of it for 4 sec.',
+            'The release reaches 20 yards and heals 20% more.',
+            'The release also heals each ally for 25% of it over 4 sec.',
+            'Your Soothing Mist on the bearer fills the Wellspring; your first two Chain Heals on its target while '
+            'channelling it are instant and keep the channel.',
+            "If your Power Word: Shield is on the release's ally, it also shields them for 30% of the release for 4 "
             "sec.",
         ],
         'abilities': [
-            'Earth Shield',
-            '12 sec',
+            'Every 6 sec',
+            '30% more',
             '18 yards',
             'Riptide',
             'Renew',
             'Low health',
-            '2 allies',
-            'One ally',
-            'Riptide',
+            'Split',
+            'First ally',
+            'Overflow',
             'Holy Shock',
             'Shield',
             '20 yards',
@@ -506,34 +505,31 @@ BUILT = {
         ],
     },
     26: {
-        'core': 'Each **Soothing Mist** tick also sends a **Wandering Mist** to your most injured ally nearby, for '
-                '25% of the tick.',
+        'core': 'Every heal of yours on your **Soothing Mist** target spills over: a **Wandering Mist** heals your most '
+                'injured ally nearby for 60% of it.',
         'slots': ['Mistflow', 'Technique', 'Approach'],
-        'asks': ['Where your mist wanders', 'How your techniques share', 'How you sustain it'],
+        'asks': ['Where your mist wanders', 'What you weave into it', 'What the mist leaves'],
         'texts': [
-            'Wandering Mist reaches allies up to 30 yards from your Soothing Mist target instead of 20.',
-            "Each Soothing Mist tick sends Wandering Mist to 2 allies, healing 15% of the tick's healing each, instead "
-            "of 25% to one.",
-            'Wandering Mist heals allies below half health for 25% more.',
-            'Wandering Mist on your Renew target makes it last 2 sec longer (up to 6 sec for each cast), once every 6 '
+            'Wandering Mist reaches 30 yards, and each one jumps on to one more injured ally for 20% of it.',
+            'Each Wandering Mist goes to 2 allies, healing 60% as much each.',
+            'Wandering Mist heals allies below half health for 60% more.',
+            'Wandering Mist on your Renew target makes it last 2 sec longer (up to 6 sec for each cast), once every 3 '
             'sec.',
-            'Wandering Mist on your Riptide target also heals another injured ally within 8 yards for 40% of it, once '
-            'every 6 sec.',
-            'Enveloping Mist also wraps your most injured nearby ally in a Lesser Enveloping Mist that heals 30% as '
-            'much.',
-            'Vivify also heals your most injured nearby ally for 30% of its heal.',
-            'Soothing Mist heals 15% more on a target with your Enveloping Mist.',
-            'Holy Shock healing your Soothing Mist target also heals your most injured nearby ally for 25% of it, once '
-            'every 8 sec.',
-            'Chain Heal on your Soothing Mist target also sends a Wandering Mist to your most injured nearby ally for '
-            '30% of its first heal, once every 8 sec.',
-            'Soothing Mist costs 25% less mana.',
-            'Moving your Soothing Mist to another ally leaves 2 more ticks over 4 sec on the last one, once every 12 '
+            'Wandering Mist on your Riptide target also heals another injured ally within 8 yards for 150% of it, '
+            'once every 6 sec.',
+            'Enveloping Mist woven into the channel also wraps your most injured nearby ally in a Lesser Enveloping '
+            'Mist that heals 30% as much.',
+            'Vivify woven into the channel heals 15% more.',
+            'Soothing Mist heals 60% more on a target with your Enveloping Mist.',
+            'Holy Shock on your Soothing Mist target is cast at once and keeps the channel; its Wandering Mist heals '
+            'twice as much.',
+            'Chain Heal on your Soothing Mist target is cast at once and keeps the channel, once every 8 sec.',
+            'Wandering Mist also heals its ally for 15% of it over 4 sec.',
+            'Moving your Soothing Mist to another ally leaves 4 more ticks over 4 sec on the last one, once every 12 '
             'sec.',
-            'Wandering Mist also shields its ally for 30% of its healing for 4 sec, once every 8 sec.',
-            'The third tick of each Soothing Mist makes your Renew on its target last 2 sec longer.',
-            "Wandering Mist on your Earth Shield's bearer also shields them for 25% of its healing for 4 sec, once "
-            "every 8 sec.",
+            'Every Wandering Mist also shields its ally for 15% of its healing for 4 sec.',
+            'Wandering Mist on your Renew target heals 60% more instead of 15%.',
+            'Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec.',
         ],
         'abilities': [
             '30 yards',
@@ -546,11 +542,11 @@ BUILT = {
             'Enveloping Mist',
             'Holy Shock',
             'Chain Heal',
-            'Mana',
+            'Over time',
             'Rolling',
             'Shield',
             'Renew',
-            'Earth Shield',
+            'Below half',
         ],
         'icons': [
             'M5 19 19 5M9 5h10v10',
@@ -652,26 +648,25 @@ BUILT = {
         ],
     },
     29: {
-        'core': "**Dawn Vow** takes Beacon of Light's place; **Crusader Strike** on your **Judgment** target, or "
-                "**Holy Shock**, sends a **Dawn Echo** from your vowed ally.",
+        'core': "**Dawn Vow** takes Beacon of Light's place; **Judgment**, **Crusader Strike** on your mark, or "
+                "**Holy Shock** sends a **Dawn Echo** from your vow: it heals and it strikes.",
         'slots': ['Doctrine', 'Dawn', 'Pilgrimage'],
         'asks': ['What the echo does', 'How the dawn spreads', 'What the vow carries'],
         'texts': [
-            'The echo heals the most injured ally within 10 yards of your vow for 50% of your power.',
-            'The echo strikes your marked enemy within 20 yards of your vow for 45% of your power as Holy damage.',
-            'Echoes take turns: a heal for 35% of your power, then a strike for 30%.',
-            'While your Earth Shield is on your vow, the echo heals for 40% of your power and shields your vow for 10% '
+            'The echo heals for 155% of your power.',
+            'The echo strikes your mark for 100% of your power and heals for 105%.',
+            'Echoes take turns: a 155% heal with the 15% strike, then a 90% heal with a 100% strike.',
+            'While your Earth Shield is on your vow, the echo heals for 140% of your power and shields your vow for 25% '
             'for 4 sec.',
-            'The echo strikes your marked enemy for 35% of your power as Holy damage, and 15% as Fire if your Flame '
-            'Shock is on it.',
-            'The echo travels from your vow toward your marked enemy, touching up to 3 on the way for half each.',
-            'The echo also touches up to 2 more nearby for 40% each.',
+            'The echo strikes your mark for 80% of your power (50% more as Fire on your Flame Shock) and heals for '
+            '105%.',
+            'The echo travels from your vow toward your mark, touching up to 3 on the way for 70% each.',
+            'The echo also heals up to 2 more allies near your vow for 25% each.',
             'The echo leaves holy ground 4 yards wide at your vow for 4 sec: each second it heals one injured ally in '
             'it for 10% of your power.',
-            'Frostbolt on your marked enemy makes your next striking echo within 6 sec also deal 20% of your power as '
-            'Frost damage.',
-            'Chain Heal on your vow makes your next healing echo within 6 sec also heal one more ally for 40%.',
-            'Holy Shock leaves an afterimage on your vow for 6 sec: its next echo strikes again at 30%.',
+            "The echo's strike deals 50% more and heals the most injured ally near your vow for all it dealt.",
+            'Chain Heal on your vow makes your next echo within 6 sec also heal one more ally for 40%.',
+            'Holy Shock leaves an afterimage on your vow for 6 sec: its next echo goes off again at 30%.',
             'Moving your Dawn Vow to another ally heals them for 30% of your power.',
             'Once you or your vow move 8 yards, the next echo touches one more for 40%.',
             'An echo while your Renew is on your vow makes it last 2 sec longer (up to 6 sec for each cast), once '
@@ -687,7 +682,7 @@ BUILT = {
             'Path',
             '2 more',
             'Ground',
-            'Frostbolt',
+            'Dawnfire',
             'Chain Heal',
             'Holy Shock',
             'Vow',
@@ -1241,33 +1236,29 @@ BUILT = {
         ],
     },
     38: {
-        'core': '**Prayer of Mending** places a **Guiding Star**: every 2 sec it heals its bearer for half a Prayer '
-            'of Mending. **Flash Heal** or **Greater Heal** moves it.',
+        'core': '**Prayer of Mending** places a **Guiding Star**: every 2 sec it heals its bearer, **growing** on the '
+            'same ally. Only **Greater Heal** moves it.',
         'slots': ['Radiance', 'Guidance', 'Farewell'],
-        'asks': ['How the star heals', 'How it travels', 'How it says farewell'],
+        'asks': ['How the star heals', 'How it serves its bearer', 'How it says farewell'],
         'texts': [
-            'The star heals its bearer for 50% more: 75% of a Prayer of Mending every 2 sec.',
-            'Each pulse also heals the most injured other ally within 10 yards of the bearer for 75% of it.',
-            "Instead of healing on arrival, the star shields its new bearer for twice a pulse's healing, for 6 sec. A "
-            'new shield replaces the last.',
+            "The star's pulses heal 30% more.",
+            'Each pulse also heals the most injured other ally within 10 yards for 50% of it.',
+            'Once the star has grown in full, each pulse and arrival also shields its bearer for 50% of its healing.',
             'Each pulse on your Earth Shield target also heals one injured ally within 10 yards for 25% of your spell '
             'power. No Earth Shield charge is used.',
-            'Each pulse on your Rejuvenation target makes that Rejuvenation last 1 sec longer, up to 4 sec for each '
-            'cast.',
-            'As it travels, the star heals up to 3 injured allies along its way for half a pulse each.',
-            'Only Greater Heal moves the star. Each pulse on the same bearer heals 10% more than the last, up to 30%; '
-            'moving the star starts over.',
+            'Pulses on your Rejuvenation target heal 35% more and make that Rejuvenation last 1 sec longer.',
+            'The star grows up to 60% instead of 30%.',
+            "Flash Heal on the star's bearer makes it pulse at once, once every 4 sec.",
             'Every third pulse also heals the most injured ally within 15 yards of the bearer for a pulse. If the '
             'bearer dies, the star moves on to that ally.',
-            'Your Chain Heal on another ally moves the star there, with its arrival heal (at most once every 3 sec).',
-            'Your Holy Shock on another ally moves the star there, with its arrival heal (at most once every 3 sec).',
-            "When the star's 12 sec end, it heals its bearer for 2.5 pulses at once.",
-            "When the star's 12 sec end, it leaves Afterglow on its bearer: 3.25 pulses of healing over 8 sec.",
-            "When the star's 12 sec end, it shields its bearer for 2 pulses (6 sec), and they move 30% faster for 3 "
-            'sec.',
-            'When the star fades, if its bearer has your Riptide, it heals them for 60% of your spell power.',
-            'When the star fades, your Renew on its bearer lasts 4 sec longer (up to 6 sec for each cast), and they '
-            'are healed for 30% of your spell power.',
+            "Chain Heal on the star's bearer carries its light: each ally it jumps to is healed for 75% of a pulse.",
+            "Holy Shock on the star's bearer makes it pulse at once for 90%.",
+            "When the star's 12 sec end, it heals its bearer for 2.5 grown pulses at once.",
+            "When the star's 12 sec end, it leaves Afterglow on its bearer: 3.25 grown pulses over 8 sec.",
+            "When the star's 12 sec end, it shields its bearer for 2.5 grown pulses, and they move 30% faster.",
+            "When the star's 12 sec end, if its bearer has your Riptide, it heals them for 2.5 grown pulses.",
+            "When the star's 12 sec end, your Renew on its bearer lasts 4 sec longer, and they are healed for 2 grown "
+            'pulses.',
         ],
         'abilities': [
             'Steady',
@@ -1275,8 +1266,8 @@ BUILT = {
             'Shelter',
             'Earth Shield',
             'Rejuvenation',
-            'Passage',
-            'Guardian',
+            'Rising',
+            'Flash Heal',
             'Seeking',
             'Chain Heal',
             'Holy Shock',
@@ -2029,35 +2020,35 @@ BUILT.update({
         'icons': [],
     },
     52: {
-        'core': '**Holy Shock**, **Power Word: Shield** and **Renew** place an **Echo**; your next direct heal there '
-            'heals again, and every 5 Echoes spent release a **Crimson Burst**.',
+        'core': '**Holy Shock**, **Power Word: Shield** and **Renew** place an **Echo**; your next direct heal '
+            'releases them all, and every 5 Echoes released charge a **Crimson Burst**.',
         'slots': ['Echo', 'Bloom', 'Benediction'],
         'asks': ['How your Echoes spread', 'What your heals leave behind', 'What the fifth Benediction does'],
         'texts': [
             'Binding Heal or Divine Favor becomes Verdant Embrace: leap to an ally, heal and Echo them.',
-            'Echoes heal again for 70% instead of 50%.',
+            'Echoes heal for 60% of the releasing heal instead of 45%.',
             'Renew or Reversion plants a Bloom; your next direct heal there heals the most injured ally nearby.',
             "Holy Shock Echoes its target and your Beacon of Light's ally.",
             'Each ally your Prayer of Mending lands on is Echoed.',
             'Renew becomes Reversion: a heal over time that ticks twice below half health.',
-            'A spent Echo jumps to the most injured ally within 15 yards who has none.',
-            "Echoes on your Beacon of Light's ally heal again in full.",
-            "An Echo's repeat also heals 20% more of itself over 4 sec.",
+            'Releasing your Echoes leaves one of them in place, once every 8 sec.',
+            "An Echo on your Beacon of Light's ally heals for 90% instead of 45%.",
+            "An Echo's heal also heals 20% more of itself over 4 sec.",
             'Circle of Healing Echoes up to 2 of the allies it heals.',
             'Prayer of Healing becomes Dream Breath: a cone of healing that spends 5 Benediction to Echo everyone.',
             'Greater Heal or Holy Light becomes Spiritbloom: a heal that splits to the 3 most injured nearby.',
-            'Your 5th Benediction sends a bubble ahead of you, shielding and Echoing allies it touches.',
-            'Your 5th Benediction makes your next 3 direct heals instant.',
-            'The Crimson Burst also cleanses a magic effect or disease from each ally it heals.',
+            'Your 5th Benediction sends a bubble ahead of you, shielding allies it touches and Echoing the first.',
+            'Your 5th Benediction makes your next 2 direct heals instant.',
+            'The Crimson Burst heals 25% more and cleanses a magic effect or disease from each ally it heals.',
         ],
         'abilities': [
             'Replaces',
-            '70%',
+            '60%',
             'Bloom',
             'Holy Shock',
             'Prayer of Mending',
             'Replaces',
-            'Jump',
+            'Kept',
             'Beacon',
             'Heal over time',
             'Circle of Healing',
@@ -2070,42 +2061,42 @@ BUILT.update({
         'icons': [],
     },
     53: {
-        'core': '**Rejuvenation** stacks up to 3 times on one ally, and on a healthy or full ally it **seeks** the '
-            'most injured instead.',
+        'core': '**Rejuvenation** stacks up to 3 times on one ally, each extra one half again as strong, and above 90% '
+            'health or on a full stack it **seeks** the most injured instead.',
         'slots': ['Grove', 'Seeking', 'Bloom'],
         'asks': ['How deep the grove grows', 'How it seeks the injured', 'What the full grove does'],
         'texts': [
             'Your extra Rejuvenations heal 20% more.',
             'Rejuvenation stacks up to 4 times.',
-            'Regrowth on an ally with your Rejuvenation grows a stack.',
-            'Nourish heals 8% more for each of your Rejuvenations on its target.',
+            'Your own Rejuvenation heals 25% more for each extra Rejuvenation on its ally.',
+            'Nourish on a full stack renews all its Rejuvenations, and heals 8% more for each of them.',
             'Your extra Rejuvenations on an ally with your Thorns heal 25% more.',
             'Wild Growth grows a stack on up to 4 allies instead of 2.',
-            'Rejuvenation seeks from allies above 90% health, not only full ones.',
-            "Lifebloom's bloom grows a stack on its ally, or plants your Rejuvenation there.",
+            'Your Rejuvenations, your own and the extra ones, last 18 sec instead of 15.',
+            "Lifebloom's bloom renews the full stack on its ally, or grows a stack there.",
             'Tranquility grows a stack on each ally it heals that carries your Rejuvenation, once every 8 sec.',
-            "Rejuvenation while Nature's Swiftness is on you grows the full stack at once, spending it.",
+            'Swiftmend on a full stack does not consume your Rejuvenation there.',
             'Swiftmend heals 40% more for each extra Rejuvenation instead of 20%.',
-            'Swiftmend on a full stack also heals up to 3 injured allies within 10 yards for 30% of its heal.',
-            'An ally reaching the full stack is shielded for 40% of your spell power for 6 sec.',
-            'Healing Touch on an ally with your Rejuvenation renews its extra Rejuvenations.',
+            'Swiftmend on a full stack also heals up to 4 injured allies within 10 yards for 50% of its heal.',
+            'A stack grown full or renewed in full shields its ally for 60% of your spell power for 6 sec.',
+            'Wild Growth heals 15% more on an ally for each of your Rejuvenations on them.',
             'Innervate on an ally with your Rejuvenation grows it to the full stack.',
         ],
         'abilities': [
             'Stronger',
             'Four',
-            'Regrowth',
+            'Heartwood',
             'Nourish',
             'Thorns',
             'Wild Growth',
-            '90% health',
+            '18 sec',
             'Lifebloom',
             'Tranquility',
-            "Nature's Swiftness",
+            'Swiftmend',
             'Swiftmend',
             'Swiftmend',
             'Shield',
-            'Healing Touch',
+            'Wild Growth',
             'Innervate',
         ],
         'icons': [],

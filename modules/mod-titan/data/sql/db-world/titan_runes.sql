@@ -119,13 +119,12 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90774, 0, 0, 0, 0, 'Echoing Thunder - Thunder Strike'),
 (90776, 0, 0, 0, 0, 'Echoing Thunder - Thunder Ward');
 
--- The Rune of the Wellspring: Chain Heal (every rank) jumps once more and favors the Earth Shield wearer; Earth
--- Shield's heal flows on (Flowing Waters).
+-- The Rune of the Wellspring: Chain Heal (every rank) on the Wellspring's bearer releases it (Earth Shield's heal
+-- script is gone: the rune no longer answers it).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_chain_heal',
     'spell_titan_rune_earth_shield_heal');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(-1064, 'spell_titan_rune_chain_heal'),
-(379, 'spell_titan_rune_earth_shield_heal');
+(-1064, 'spell_titan_rune_chain_heal');
 
 -- The Rune of the Wandering Mist: Soothing Mist's cast and ticks; Enveloping Mist and Vivify woven into the channel.
 -- Every rank (negative ids: the Monk's spells have ranks, client-patch/patch_ranks.py; the first rank's alone left the
@@ -495,15 +494,15 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (93450, 0, 0, 0, 0, 0, 40, 7, 0, 8256, 0, 0, 0, 100, 0, 0);
 
 -- The Extended Options' strikes, heals and shields: shares of the Hero's power and hits, no bonuses of their own.
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (91636, 91637, 91638, 91639, 91641, 91660, 91661, 91662, 91663,
-    91688, 91689, 91710, 91711, 91736, 91737, 91738, 91740, 91741, 91761, 91762, 91786, 91787, 91788, 91837, 91838,
-    91840, 91842, 91860, 91861, 91862, 91863, 91864, 91885, 91886, 91889, 91912, 91914, 91916, 91917, 91919, 93015,
-    93016, 93017, 93040, 93041, 93042, 93065, 93066, 93067, 93068, 93092, 93093, 93094, 93115, 93116, 93117, 93118,
-    93140, 93141, 93142, 93165, 93166, 93167, 93191, 93192, 93193, 93194, 93195, 93216, 93217, 93219, 93220, 93222,
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (91636, 91637, 91638, 91639, 91641, 91660, 91661, 91662, 91663, 91688,
+    91689, 91710, 91711, 91736, 91737, 91738, 91740, 91741, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840,
+    91842, 91860, 91861, 91862, 91863, 91864, 91885, 91886, 91889, 91912, 91914, 91916, 91917, 91919, 93015, 93016,
+    93017, 93040, 93041, 93042, 93065, 93066, 93067, 93068, 93092, 93093, 93094, 93115, 93116, 93117, 93118, 93140,
+    93141, 93142, 93143, 93165, 93166, 93167, 93191, 93192, 93193, 93194, 93195, 93216, 93217, 93219, 93220, 93222,
     93241, 93242, 93266, 93267, 93268, 93270, 93291, 93292, 93317, 93319, 93320, 93321, 93322, 93323, 93324, 93342,
-    93343, 93345, 93347, 93348, 93350, 93352, 93354, 93379, 93380, 93381, 93382, 93388, 93390, 93392, 93394,
-    93395, 93397, 93399, 93417, 93418, 93419, 93422, 93423, 93441, 93442, 93443, 93444, 93445, 93466, 93467, 93469,
-    93471, 93472);
+    93343, 93345, 93347, 93348, 93350, 93352, 93354, 93379, 93380, 93381, 93382, 93388, 93390, 93392, 93394, 93395,
+    93397, 93399, 93417, 93418, 93419, 93422, 93423, 93441, 93442, 93443, 93444, 93445, 93466, 93467, 93469, 93471,
+    93472);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (91636, 0, 0, 0, 0, 'Phoenix Wake - Phoenix Burn tick'),
 (91637, 0, 0, 0, 0, 'Phoenix Wake - Phoenix Eruption'),
@@ -565,6 +564,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93140, 0, 0, 0, 0, 'Wandering Mist - Tidal Mist'),
 (93141, 0, 0, 0, 0, 'Wandering Mist - Holy Thread'),
 (93142, 0, 0, 0, 0, 'Wandering Mist - Earthen Cocoon'),
+(93143, 0, 0, 0, 0, 'Wandering Mist - Lingering Mist'),
 (93165, 0, 0, 0, 0, 'Wild Hunt - Frostfang'),
 (93166, 0, 0, 0, 0, 'Wild Hunt - Storm Hunt'),
 (93167, 0, 0, 0, 0, 'Wild Hunt - Healing Companion'),

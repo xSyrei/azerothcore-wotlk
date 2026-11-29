@@ -1,4 +1,19 @@
-"""Rune of the Wellspring (25), healer: src/runes.cpp WellTouch, WellShield, WellHeal, ReleaseWell
+"""Rune of the Wellspring (25), healer, after the rework (.agents/plans/rune-rework/25_Wellspring.md). Code:
+src/runes.cpp WellBearer, WellMost, PlaceWell, WellHeal, WellFill (titan_runes_unit's heal hook), WellTouch, WellTick,
+ReleaseWell, spell_titan_rune_chain_heal; constants after the WellspringModifier enum. The Wellspring is a reservoir
+on the Hero's Riptide target now (20 sec, renewed by each Riptide there, moved by a Riptide on another ally; not
+Earth Shield's bearer: its charges are gone in seconds on a tank). Every heal of the Hero's on the bearer fills it
+with WELL_FILL of what it healed (up to WELL_MOST of spell power), and Chain Heal on the bearer releases it: to the
+most injured other allies, at most FLOW_EACH of spell power each, the rest kept. Jade Current: the first two Chain
+Heals of each Soothing Mist, cast on the mist's own target, are woven (instant, the channel kept). Flowing Waters
+(its own 6 sec pulse), Lasting Spring, Renewing Spring and Overflow (replacing Tidal Surge) are new or changed. The
+model's Riptide is always on the tank, so the bearer never moves; the kit's Earth Shield heals there fill it like any
+heal (WS_EARTH_SHIELD=0: a Hero without it). The stored shares are the tooltip's; rune power triples them. Heals
+name their ally for the effective-healing cap (engine.py, TITAN_SIM_EFFECTIVE=1).
+
+Before the rework (the model it grew from; its approximations hold where the above does not change them):
+
+Rune of the Wellspring (25), healer: src/runes.cpp WellTouch, WellShield, WellHeal, ReleaseWell
 (runes.cpp:3805-3935), spell_titan_rune_chain_heal (runes.cpp:12070-12112), spell_titan_rune_earth_shield_heal
 (runes.cpp:12115-12132); constants at runes.cpp:966-999. The stored shares are the tooltip's; rune power
 (rune_power.h HEALING: 90792, 90794, 93191-93194; SHIELDS: 90793, 93195) triples them.
@@ -39,32 +54,41 @@ import data as D
 RUNE, NAME, ROLE, PROFILE = 25, 'Wellspring', 'heal', 'healer'
 SLOTS = [
     ['Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Riptide Spring', 'Renewing Spring'],
-    ['Deep Current', 'Split Tributary', 'Concentrated Current', 'Tidal Surge', 'Guided Current'],
+    ['Deep Current', 'Split Tributary', 'Concentrated Current', 'Overflow', 'Guided Current'],
     ['Tidal Shelter', 'Long Reach', 'Renewing Current', 'Jade Current', 'Shielded Spring'],
 ]
+_e = lambda k, v: float(os.environ.get(k, v))
 
-# runes.cpp:979-999
-WELLSPRING_SHARE, BEARER_SHARE, WEARER_BONUS, WELL_RIPTIDE = 0.4, 0.2, 1.2, 1.2
-WELL_MS, LASTING_WELL_MS, WELL_CHARGE_MS = 18.0, 22.0, 8.0
-FLOWING_POWER, LASTING_SPRING, WIDENING_POWER = 0.2, 1.1, 0.1
-RIPTIDE_SPRING_POWER, RENEWING_SPRING = 0.25, 1.2
+# runes.cpp:979-999, then the rework's (WS_* to tune). Tooltip shares; rune power triples the heals.
+WELL_FILL = _e('WS_FILL', '0.6')          # of each heal on the bearer, into the Wellspring
+WELL_MOST = _e('WS_MOST', '3.0')           # it holds up to this much of spell power (x3 when released)
+BEARER_SHARE, WEARER_BONUS, WELL_RIPTIDE = 0.2, 1.2, 1.2
+WELL_CHARGE_MS = 8.0
+FLOWING_POWER, WIDENING_POWER = 0.2, 0.1
+LASTING_MOST = _e('WS_LASTING', '1.3')     # Lasting Spring: it holds this much more
+RIPTIDE_SPRING_POWER, RENEWING_FILL = 0.25, _e('WS_RENEWING', '3.0')
 DEEP_CURRENT, DEEP_CURRENT_ABOVE = 1.4, 1.1
-SPLIT_SHARE, CONCENTRATED_CURRENT, TIDAL_SURGE, GUIDED_SHARE = 0.65, 1.3, 1.3, 0.4
-UNDERTOW_SHARE, LONG_REACH_MORE, SHIELDED_SHARE = 0.25, 1.1, 0.15
-UNDERTOW_TICKS, WIDENING_TICKS, TIDAL_SURGE_S, TIDAL_SURGE_MOST_S = 4, 6, 2.0, 6.0
+SPLIT_MORE, CONCENTRATED_CURRENT, GUIDED_SHARE = _e('WS_SPLIT', '1.3'), 1.3, _e('WS_GUIDED', '0.25')
+FLOW_ALLIES = 3
+FLOW_EACH = _e('WS_EACH', '1.5')   # the rework: each ally the release reaches takes at most this much of spell power
+FLOW_ALL = os.environ.get('WS_FLOW', '1') == '1'   # the rework's flow (0: all to one ally, as before)
+OVERFLOW_SHARE = _e('WS_OVERFLOW', '0.7')  # Overflow: what it can't hold, at once to the most injured other ally
+UNDERTOW_SHARE, LONG_REACH_MORE, SHIELDED_SHARE = 0.25, _e('WS_LONG', '1.2'), _e('WS_SHIELDED', '0.3')
+UNDERTOW_TICKS, WIDENING_TICKS = 4, 6
 FLOWING_EVERY, RIPTIDE_SPRING_EVERY, GUIDED_S = 6.0, 8.0, 8.0
 
 ALLIES, TANK = 5, 0
 OTHERS = [1, 2, 3, 4]
 BELOW_HALF = 0.25
 ES_EVERY = 3.0
-# Tidal Surge needs the release's ally to wear Riptide; Riptide on the others (in turn) instead of the tank loses the
-# release's 20% Riptide charge, worth more (see the docstring): False, Riptide stays on the tank.
-TIDAL_ON_OTHERS = False
 SHIELD_EVERY, RENEW_EVERY, SHIELD_HELD = 6.0, 5.0, 12.0
-JADE_CURRENT_SHARE, SOOTHING_MIST_TICKS = 0.25, 8                   # runes.cpp:996; Soothing Mist's 8 ticks
-JADE_WEAVE = os.environ.get('TITAN_SIM_JADE_WEAVE', '1') == '1'     # Chain Heal woven into Soothing Mist
+SOOTHING_MIST_TICKS = 8
 ONCE = os.environ.get('TITAN_SIM_ONCE', '1') == '1'                 # healing done paid once on Renewing Current
+# Jade Current before the rework: every Chain Heal woven (instant) while channelling, on any ally.
+JADE_ANY = os.environ.get('WS_JADE_ANY', '0') == '1'
+# The rune does not need Earth Shield (WS_EARTH_SHIELD=0: the Hero with the rune never casts it).
+WITH_EARTH_SHIELD = os.environ.get('WS_EARTH_SHIELD', '1') == '1'
+JADE_WEAVES = int(_e('WS_WEAVES', '2'))       # the rework: Chain Heals woven a channel, on its own target
 
 CHAIN_HEAL, EARTH_SHIELD, RIPTIDE = D.rank_at(1064), D.rank_at(974), D.rank_at(61295)
 HOLY_SHOCK, HOLY_SHOCK_HEAL = D.rank_at(20473), D.rank_at(25914)
@@ -90,86 +114,96 @@ def simulate(sim, picks):
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     power = sim.p.healing_power          # WellPower: SpellBaseHealingBonusDone, no multiplier (runes.cpp:3793)
     st = sim.state
-    st.update(well_until=-1.0, riptide_charge=-1.0, renew_charge=False, guided=-1.0, flowing_at=-99.0,
-              spring_at=-99.0, next_other=0, es_charges=0, renew_turn=0, shield_turn=0, riptide_turn=0,
-              riptide_tick=0.0, shield_until={a: -1.0 for a in range(ALLIES)},
-              riptide={a: [-1.0, 0.0] for a in range(ALLIES)}, channel_until=-1.0, channel_gen=0,
-              mist_ally=-1, mist_turn=0)
-    jade = JADE_WEAVE and pick(2, 'Jade Current')
+    most = power * WELL_MOST * (LASTING_MOST if pick(0, 'Lasting Spring') else 1.0)
+    st.update(well=0.0, riptide_charge=-1.0, guided=-1.0, flowing_at=-99.0, spring_at=-99.0, next_other=0,
+              es_charges=0, renew_turn=0, shield_turn=0, shield_until={a: -1.0 for a in range(ALLIES)},
+              channel_until=-1.0, channel_gen=0, woven=False)
+    jade = pick(2, 'Jade Current')
     mist_tick = D.effect(SOOTHING_MIST, 0) + coef(SOOTHING_MIST, 'dot') * power      # the aura's amount
 
     def channelling():
         return sim.t < st['channel_until'] - 1e-9
 
-    def well_on():
-        return rune and sim.t < st['well_until'] - 1e-9
-
-    def lay_well():
-        st['well_until'] = sim.t + (LASTING_WELL_MS if pick(0, 'Lasting Spring') else WELL_MS)
-
     def next_other():
+        """The most injured other ally (the engine's deficits; in turn while none is hurt)."""
+        sim._bleed()
         ally = OTHERS[st['next_other'] % len(OTHERS)]
         st['next_other'] += 1
-        return ally
+        worst = max(OTHERS, key=lambda a: sim.deficit[a])
+        return worst if sim.deficit[worst] > 0 else ally
 
-    def hot(source, tick, ticks, every, rune_spell=False):
-        # A heal over time: the Hero's healing done is applied each tick even to a rune's own (SpellAuraEffects.cpp:
-        # 6636, whatever its attributes), so modifiers=True for theirs too.
+    def fill(landed, share=1.0):
+        """The rework: a heal of the Hero's landed on the bearer (landed: as it healed) fills the Wellspring."""
+        if not rune:
+            return
+        more = landed * WELL_FILL * share
+        room = most - st['well']
+        st['well'] += min(more, room)
+        if more > room and pick(1, 'Overflow'):
+            well_heal(next_other(), (more - room) * OVERFLOW_SHARE, 'Overflow')
+
+    def hot(source, tick, ticks, every, rune_spell=False, ally=None, bearer=False, share=1.0):
         for i in range(1, ticks + 1):
-            sim.at(every * i, lambda s: s.heal(source, tick, rune=rune_spell, can_crit=False))
+            def land(s):
+                got = s.heal(source, tick, rune=rune_spell, can_crit=False, ally=ally)
+                if bearer:
+                    fill(got, share)
+            sim.at(every * i, land)
 
-    def well_heal(ally, amount):
-        """WellHeal (runes.cpp:3866): Deep Current, Tidal Surge, the heal (90792: can't crit), Undertow."""
+    def well_heal(ally, amount, source='Wellspring'):
+        """WellHeal (runes.cpp:3870): Deep Current, the heal (90792: can't crit), Undertow."""
         if pick(1, 'Deep Current'):
             amount *= BELOW_HALF * DEEP_CURRENT + (1 - BELOW_HALF) * DEEP_CURRENT_ABOVE
-        if pick(1, 'Tidal Surge'):
-            rip = st['riptide'][ally]
-            if sim.t < rip[0] - 1e-9:
-                amount *= TIDAL_SURGE
-                more = min(TIDAL_SURGE_S, TIDAL_SURGE_MOST_S - rip[1])      # ExtendAura (runes.cpp:7264)
-                if more > 0:
-                    rip[0] += more
-                    rip[1] += more
-                    # Riptide's heal over time 2 sec longer: two thirds of a 3 sec tick
-                    sim.heal('Riptide (Tidal Surge)', st['riptide_tick'] * more / 3.0, can_crit=False)
-        sim.heal('Wellspring', amount, rune=True, modifiers=False, can_crit=False)
+        sim.heal(source, amount, rune=True, modifiers=False, can_crit=False, ally=ally)
         if pick(0, 'Widening Waters'):
-            hot('Widening Waters', power * WIDENING_POWER / WIDENING_TICKS, WIDENING_TICKS, 1.0, True)
-        effective = amount                   # the 1x heal (runes.cpp:3878): no overhealing in the model
+            hot('Widening Waters', power * WIDENING_POWER / WIDENING_TICKS, WIDENING_TICKS, 1.0, True, ally=ally)
+        effective = amount
         if pick(2, 'Tidal Shelter'):
             sim.shield('Tidal Shelter', effective * UNDERTOW_SHARE, rune=True)
-        if jade and channelling() and ally == st['mist_ally']:
-            # 93194 ignores caster modifiers: the healing done goes on in the code (WellHeal)
-            sim.heal('Jade Current', mist_tick * JADE_CURRENT_SHARE * sim.p.healing_done, rune=True,
-                     modifiers=False, can_crit=False)
         if pick(2, 'Renewing Current'):
             tick = effective * UNDERTOW_SHARE / UNDERTOW_TICKS
             if ONCE:
                 tick /= sim.p.healing_done        # TickBeforeHealingDone (WellHeal)
-            hot('Renewing Current', tick, UNDERTOW_TICKS, 1.0, True)
+            hot('Renewing Current', tick, UNDERTOW_TICKS, 1.0, True, ally=ally)
         if pick(2, 'Shielded Spring') and sim.t < st['shield_until'][ally] - 1e-9:
             sim.shield('Shielded Spring', effective * SHIELDED_SHARE, rune=True)
 
-    def release(received):
-        """ReleaseWell (runes.cpp:3903)."""
-        amount = received * WELLSPRING_SHARE
-        if pick(0, 'Lasting Spring'):
-            amount *= LASTING_SPRING
+    def release():
+        """ReleaseWell, the rework: the Wellspring's store, not a share of the Chain Heal."""
+        amount = st['well']
+        st['well'] = 0.0
+        if amount <= 0:
+            return
         if pick(2, 'Long Reach'):
             amount *= LONG_REACH_MORE
-        if pick(1, 'Concentrated Current'):
-            amount *= CONCENTRATED_CURRENT
         if st['riptide_charge'] > 0 and sim.t < st['riptide_charge']:
             amount *= WELL_RIPTIDE
         st['riptide_charge'] = -1.0
-        if st['renew_charge']:
-            amount *= RENEWING_SPRING
-        st['renew_charge'] = False
         split = pick(1, 'Split Tributary')
+        if split:
+            amount *= SPLIT_MORE
+        each = power * FLOW_EACH
         guided = st['guided'] > 0 and sim.t < st['guided']
         st['guided'] = -1.0
-        for _ in range(2 if split else 1):
-            well_heal(next_other(), amount * (SPLIT_SHARE if split else 1.0))
+        # The rework: it flows to the most injured other ally, at most FLOW_EACH of spell power each, the rest on to
+        # the next most injured (up to FLOW_ALLIES); what is left goes back into the Wellspring.
+        sim._bleed()
+        left = amount
+        order = sorted(OTHERS, key=lambda a: -sim.deficit[a])
+        if not FLOW_ALL:                                   # before: all of it to one (Split: two halves)
+            order = order[:2] if split else order[:1]
+        for i, ally in enumerate(order[:FLOW_ALLIES]):
+            if left <= 1e-6:
+                break
+            give = min(left, each) if FLOW_ALL else left / (len(order) - i)
+            if split and FLOW_ALL:
+                give = min(give, amount / 2.0)                 # Split Tributary: at most half on one
+            if give > 1e-6:
+                more = CONCENTRATED_CURRENT if pick(1, 'Concentrated Current') and i == 0 else 1.0
+                well_heal(ally, give * more)
+                left -= give
+        if FLOW_ALL and left > 1e-6:
+            st['well'] = min(most, st['well'] + left)
         if guided:
             well_heal(next_other(), amount * GUIDED_SHARE)
 
@@ -177,58 +211,50 @@ def simulate(sim, picks):
         primary = direct(sim, CHAIN_HEAL) * sim.p.healing_done        # GetHitHeal (before crit)
         if rune:
             primary *= WEARER_BONUS                                     # runes.cpp:12096
-        sim.heal('Chain Heal', primary, modifiers=False)
+        landed = sim.heal('Chain Heal', primary, modifiers=False, ally=TANK)
         jump = primary / (WEARER_BONUS if rune else 1.0)
         for n in range(1, CHAIN_TARGETS):
             sim.heal('Chain Heal', jump * CHAIN_JUMP ** n, modifiers=False)
         if rune:
-            if well_on():
-                release(primary)
-            lay_well()
+            release()
+            fill(landed)                       # its own heal fills the next one
 
     def es_tick(sim):
         if st['es_charges'] <= 0:
             return
         st['es_charges'] -= 1
-        sim.heal('Earth Shield', D.effect(EARTH_SHIELD, 0) + coef(EARTH_SHIELD) * power)
-        if well_on():                                                 # WellShield (runes.cpp:3849)
-            lay_well()
-            if pick(0, 'Flowing Waters') and sim.t - st['flowing_at'] >= FLOWING_EVERY - 1e-9:
-                st['flowing_at'] = sim.t
-                sim.heal('Flowing Waters', power * FLOWING_POWER, rune=True, modifiers=False)
+        landed = sim.heal('Earth Shield', D.effect(EARTH_SHIELD, 0) + coef(EARTH_SHIELD) * power, ally=TANK)
+        fill(landed)                          # a heal of the Hero's on the bearer like any other
+
+    def flowing(sim):
+        """Flowing Waters: every 6 sec the Wellspring heals the most injured ally within 8 yards of its bearer."""
+        sim.heal('Flowing Waters', power * FLOWING_POWER, rune=True, modifiers=False, ally=next_other())
 
     def earth_shield(sim):
         st['es_charges'] = ES_CHARGES
 
     def riptide(sim):
-        on_others = TIDAL_ON_OTHERS and pick(1, 'Tidal Surge')
-        ally = OTHERS[st['riptide_turn'] % 4] if on_others else TANK
-        st['riptide_turn'] += 1
-        sim.heal('Riptide', direct(sim, RIPTIDE))
+        landed = sim.heal('Riptide', direct(sim, RIPTIDE), ally=TANK)
+        fill(landed)
         tick = D.effect(RIPTIDE, 1) + coef(RIPTIDE, 'dot') * power
-        st['riptide_tick'] = tick
-        hot('Riptide', tick, 5, 3.0)
-        st['riptide'][ally] = [sim.t + D.duration(RIPTIDE), 0.0]
-        if ally == TANK and well_on():                                # WellTouch (runes.cpp:3820)
+        hot('Riptide', tick, 5, 3.0, ally=TANK, bearer=True)
+        if rune:                                                      # WellTouch (runes.cpp:3824)
             st['riptide_charge'] = sim.t + WELL_CHARGE_MS
-            if pick(0, 'Riptide Spring'):
-                lay_well()
-                if sim.t - st['spring_at'] >= RIPTIDE_SPRING_EVERY - 1e-9:
-                    st['spring_at'] = sim.t
-                    sim.heal('Riptide Spring', power * RIPTIDE_SPRING_POWER, rune=True, modifiers=False)
+            if pick(0, 'Riptide Spring') and sim.t - st['spring_at'] >= RIPTIDE_SPRING_EVERY - 1e-9:
+                st['spring_at'] = sim.t
+                sim.heal('Riptide Spring', power * RIPTIDE_SPRING_POWER, rune=True, modifiers=False)
 
     def holy_shock(sim):
-        sim.heal('Holy Shock', direct(sim, HOLY_SHOCK_HEAL))
-        if well_on() and pick(1, 'Guided Current'):
+        landed = sim.heal('Holy Shock', direct(sim, HOLY_SHOCK_HEAL), ally=TANK)
+        fill(landed)
+        if rune and pick(1, 'Guided Current'):
             st['guided'] = sim.t + GUIDED_S
 
     def renew(sim):
         ally = [TANK, 1, 2][st['renew_turn'] % 3]
         st['renew_turn'] += 1
-        hot('Renew', D.effect(RENEW, 0) + coef(RENEW, 'dot') * power, 5, 3.0)     # 0.376 a tick
-        if ally == TANK and well_on() and pick(0, 'Renewing Spring'):
-            lay_well()
-            st['renew_charge'] = True
+        hot('Renew', D.effect(RENEW, 0) + coef(RENEW, 'dot') * power, 5, 3.0, ally=ally, bearer=ally == TANK,
+            share=RENEWING_FILL if pick(0, 'Renewing Spring') else 1.0)
 
     def shield(sim):
         ally = OTHERS[st['shield_turn'] % 4]
@@ -237,22 +263,38 @@ def simulate(sim, picks):
         st['shield_until'][ally] = sim.t + SHIELD_HELD
 
     sim.every(ES_EVERY, es_tick)
+    if pick(0, 'Flowing Waters'):
+        sim.every(FLOWING_EVERY, flowing)
 
     def soothing(sim):
-        st['mist_ally'] = OTHERS[st['mist_turn'] % len(OTHERS)]
-        st['mist_turn'] += 1
+        """Soothing Mist on the bearer (Jade Current): JADE_WEAVES Chain Heals woven into it (instant, a global
+        cooldown each, the channel kept), then the channel is let go; its ticks till then fill the Wellspring."""
         length = sim.hasted(D.duration(SOOTHING_MIST))
+        g = sim.gcd()
+        weaves = 99 if JADE_ANY else JADE_WEAVES
+        held = min(length, g * (1 + weaves))
         st['channel_gen'] += 1
         gen = st['channel_gen']
-        st['channel_until'] = sim.t + length
+        st['channel_until'] = sim.t + held
+        sim.busy_until = sim.t + held
+        sim.counts['Soothing Mist'] += 1
+
+        def tick(s):
+            if gen == st['channel_gen'] and s.t <= st['channel_until'] + 1e-6:
+                fill(s.heal('Soothing Mist', mist_tick, can_crit=False, ally=TANK))
         for i in range(1, SOOTHING_MIST_TICKS + 1):
-            sim.at(length * i / SOOTHING_MIST_TICKS,
-                   lambda s: gen == st['channel_gen'] and s.heal('Soothing Mist', mist_tick, can_crit=False))
+            sim.at(length * i / SOOTHING_MIST_TICKS, tick)
+        for k in range(1, weaves + 1):
+            if g * k < held - 1e-6:
+                sim.at(g * k, lambda s: gen == st['channel_gen'] and weave())
+
+    def weave():
+        """Chain Heal woven into the channel (instant, the channel kept)."""
+        sim.counts['Chain Heal'] += 1
+        chain_heal(sim)
 
     def rotation(sim):
-        if jade and channelling():
-            return lambda: sim.use('Chain Heal', chain_heal)                  # woven: instant, a global cooldown
-        if st['es_charges'] <= 0 and sim.ready('Earth Shield'):
+        if st['es_charges'] <= 0 and sim.ready('Earth Shield') and (not rune or WITH_EARTH_SHIELD):
             return lambda: sim.use('Earth Shield', earth_shield, cooldown=ES_EVERY)
         if sim.ready('Riptide'):
             return lambda: sim.use('Riptide', riptide, cooldown=D.cooldown(RIPTIDE))
@@ -262,8 +304,10 @@ def simulate(sim, picks):
             return lambda: sim.use('Power Word: Shield', shield, cooldown=SHIELD_EVERY)
         if sim.ready('Renew'):
             return lambda: sim.use('Renew', renew, cooldown=RENEW_EVERY)
-        if jade:
-            return lambda: sim.use('Soothing Mist', soothing)
+        if jade and st.get('mist_next', True):
+            st['mist_next'] = False
+            return lambda: soothing(sim)
+        st['mist_next'] = True
         return lambda: sim.use('Chain Heal', chain_heal, cast=D.cast_time(CHAIN_HEAL))
 
     sim.run(rotation)

@@ -579,8 +579,8 @@ def absorb(spell_id, name, icon, duration):
 
 SPELLS += [
     buff(90790, 'Rune of the Wellspring', WELLSPRING_ICON,
-         'Chain Heal on your Earth Shield bearer lays a Wellspring on them; your next Chain Heal there releases 40% '
-         'of it to another ally.',
+         'Riptide places your Wellspring on its target; your heals there fill it, and Chain Heal there releases it '
+         'to the most injured allies nearby.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         'id': 90792, 'copy': LESSER_HEAL, 'name': 'Wellspring', 'icon': 'Spell_Nature_HealingWaveGreater',
@@ -604,9 +604,9 @@ SPELLS += [
         'clear': [2, 3],
     },
     buff(90810, 'Rune of the Wandering Mist', MIST_ICON,
-         'Each Soothing Mist tick also sends a Wandering Mist to your most injured ally within 20 yards of its target, '
-         'healing for 25% of the tick. Enveloping Mist and Vivify on your Soothing Mist target are cast at once, '
-         'without breaking the channel.',
+         'Every heal of yours on your Soothing Mist target while you channel it spills over: a Wandering Mist heals '
+         'your most injured other ally within 20 yards for 60% of it. Enveloping Mist and Vivify on your Soothing '
+         'Mist target are cast at once, without breaking the channel.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         'id': 90811, 'copy': LESSER_HEAL, 'name': 'Wandering Mist', 'icon': 'Ability_Monk_SoothingMists',
@@ -782,7 +782,8 @@ SPELLS += [
      'clear': [3]},
 
     buff(90890, 'Rune of the Dawnbound Crusader', DAWN_ICON,
-         'Crusader Strike on your Judgment target, or Holy Shock, sends a Dawn Echo from your vowed ally.',
+         'Judgment, Crusader Strike on your Judgment target, or Holy Shock sends a Dawn Echo from your vowed '
+         'ally: it heals the most injured ally near them and strikes your marked enemy.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     action(90891, 'Dawn Vow', 'Ability_Paladin_BeaconofLight',
            'Swear your Dawn Vow to an ally, or yourself: your Dawn Echoes rise from them.', 6000,
@@ -1309,8 +1310,8 @@ SPELLS += [
     look(91269, 'Supernova', 'Spell_Arcane_Blast', 0),
     # Guiding Light.
     buff(91280, 'Rune of Guiding Light', GUIDING_ICON,
-         'Prayer of Mending places a Guiding Star on its target instead: for 12 sec it heals its bearer every 2 sec. '
-         'Flash Heal or Greater Heal on another ally moves it there.', DURATION_INFINITE,
+         'Prayer of Mending places a Guiding Star on its target instead: for 12 sec it heals its bearer every 2 sec, '
+         'growing on the same bearer. Greater Heal on another ally moves it there.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91281, 'Guiding Star', GUIDING_ICON, 'Healed every 2 sec by a Guiding Star.', DURATION_12S,
              key='GuidingStar'),
@@ -2001,9 +2002,9 @@ EXTENDED_MODIFIERS = [
                             'Prayerful Echo'),
                            ('Reversion', 'Echo Chamber', "Lifebinder's Vow", 'Lingering Light', 'Circle of Petals'),
                            ('Dream Breath', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
-    (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', "Regrowth's Root", 'Nourishing Grove', 'Thorned Grove'),
-                         ('Wild Seeding', 'Gentle Seeking', 'Lifebound', 'Tranquil Grove', 'Swift Grove'),
-                         ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Rooted Touch', 'Innervating Grove')]),
+    (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Nourishing Grove', 'Thorned Grove'),
+                         ('Wild Seeding', 'Evergreen', 'Lifebound', 'Tranquil Grove', 'Quickening Grove'),
+                         ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Wild Bloom', 'Innervating Grove')]),
     (93451, IRON_ICON, [('Crushing Reprisal', 'Wide Reckoning', 'Immovable', 'Shockwave Reckoning',
                          'Concussive Reckoning'),
                         ('Retaliation', 'Shaking Ground', 'Sundering Force', 'Vengeful Devastation',
@@ -2028,7 +2029,7 @@ EXTENDED_MODIFIERS = [
                         ('Unbound Mind', 'Mental Reserves', 'Overclocked Intellect', 'Kindled Thought',
                          'Shocking Clarity')]),
     (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Earthen Star', 'Moonlit Star'),
-                           ('Gentle Passage', 'Guardian Star', 'Seeking Light', 'Chain Guidance', 'Holy Passage'),
+                           ('Rising Star', 'Quickened Light', 'Seeking Light', 'Chain Guidance', 'Holy Passage'),
                            ('Final Benediction', 'Afterglow', 'Parting Grace', 'Tidal Farewell',
                             'Renewed Farewell')]),
     (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Frost Phantom', 'Flame Phantom'),
@@ -2076,14 +2077,14 @@ EXTENDED_MODIFIERS = [
                              'Blood Intercession')]),
     (93125, MIST_ICON, [('Flowing Currents', 'Drifting Mist', 'Gathering Mists', 'Renewing Mist', 'Tidal Mist'),
                         ('Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Holy Thread', 'Chain of Jade'),
-                        ('Effortless Breathing', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath',
+                        ('Lingering Mist', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath',
                          'Earthen Cocoon')]),
     (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Marked Alpha', 'Frostfang'),
                         ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Arcane Hunt', 'Storm Hunt'),
                         ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Marked Finale', 'Healing Companion')]),
     (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Riptide Spring',
                                 'Renewing Spring'),
-                               ('Deep Current', 'Split Tributary', 'Concentrated Current', 'Tidal Surge',
+                               ('Deep Current', 'Split Tributary', 'Concentrated Current', 'Overflow',
                                 'Guided Current'),
                                ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Jade Current',
                                 'Shielded Spring')]),
@@ -2110,7 +2111,7 @@ EXTENDED_MODIFIERS = [
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Steady Aim'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Earthen Oath', "Crusader's Flame"),
-                        ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Frostfire Dawn', 'Chain of Grace'),
+                        ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Chain of Grace'),
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Renewed Oath', 'Searing Vow')]),
     (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
                                 'Overcharge'),
@@ -2296,13 +2297,15 @@ SPELLS += [
     heal(93140, 'Tidal Mist', 'Spell_Nature_HealingWaveGreater', 'The tide carries the mist.'),
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
     absorb(93142, 'Earthen Cocoon', 'Spell_Nature_SkinofEarth', DURATION_4S),
+    periodic_heal(93143, 'Lingering Mist', 'Ability_Monk_SoothingMists', 'The mist lingers.', DURATION_4S),
     # The Wild Hunt.
     strike(93165, 'Frostfang', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
     strike(93166, 'Storm Hunt', 'Spell_Nature_Lightning', NATURE, VISUAL_LIGHTNING_BOLT),
     heal(93167, 'Healing Companion', HUNT_ICON, 'The spectral beast mends your pet.'),
     # The Wellspring.
-    {**shown(93190, 'Wellspring', 'Spell_Nature_HealingWaveGreater', 'Your Chain Heal here releases a Wellspring.',
-             DURATION_12S), 'set': {**SHOWN, 'DurationIndex': DURATION_12S}},
+    {**shown(93190, 'Wellspring', 'Spell_Nature_HealingWaveGreater',
+             "Your caster's heals here fill a Wellspring; their Chain Heal here releases it.", DURATION_20S),
+     'set': {**SHOWN, 'DurationIndex': DURATION_20S}},
     heal(93191, 'Flowing Waters', 'Spell_Nature_HealingWaveGreater', 'The waters flow on.'),
     periodic_heal(93192, 'Widening Waters', 'Spell_Nature_Rejuvenation', 'Healing every second.', DURATION_6S),
     heal(93193, 'Riptide Spring', 'Spell_Nature_HealingWaveGreater', 'The spring rises.'),
@@ -2350,7 +2353,7 @@ SPELLS += [
     harmful(93290, 'Dawn Mark', 'Spell_Holy_SearingLight', 'Marked by the dawn.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), HOLY),
     strike(93291, "Crusader's Flame", 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
-    strike(93292, 'Frostfire Dawn', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
+    strike(93292, 'Dawnfire', 'Spell_Holy_SearingLight', HOLY),
     {**shown(93293, 'Dawn Afterimage', 'Spell_Holy_SearingLight', 'Your next Dawn Echo strikes again.',
              DURATION_6S), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     # The Hungering Rift.
@@ -2799,19 +2802,20 @@ BINDING_HEAL_SPELL, RENEW_SPELL, PRAYER_OF_HEALING_SPELL, GREATER_HEAL_SPELL = 3
 CAST_2S, CAST_2_5S = 5, 19
 for _id, _copy, _name, _icon, _text, _set, _target in (
         (93389, BINDING_HEAL_SPELL, 'Verdant Embrace', 'Ability_Evoker_VerdantEmbrace',
-         'Leap to an ally and heal them for 120% of your spell power, Echoing them.',
+         'Leap to an ally and heal them for 350% of your spell power, Echoing them.',
          {'CastingTimeIndex': 1, 'RecoveryTime': 12000, 'RangeIndex': RANGE_30}, TARGET_UNIT_TARGET_ALLY),
         (93391, RENEW_SPELL, 'Reversion', 'Ability_Evoker_Reversion',
-         'Heal an ally for 15% of your spell power every 2 sec for 12 sec, twice as often while they are below half '
+         'Heal an ally for 25% of your spell power every 2 sec for 12 sec, twice as often while they are below half '
          'health. Counts as Renew for Scarlet Benediction.', {'CastingTimeIndex': 1, 'DurationIndex': 0},
          TARGET_UNIT_TARGET_ALLY),
         (93393, PRAYER_OF_HEALING_SPELL, 'Dream Breath', 'Ability_Evoker_DreamBreath',
          'Breathe a 15 yard cone of life before you: up to 5 allies healed for 80% of your spell power and 30% more '
-         'over 6 sec. With 5 Benediction, spends them: 50% more, and Echoes everyone it heals.',
+         'over 6 sec. With 5 Benediction, spends them: 4.5 times as much, and Echoes everyone it heals.',
          {'CastingTimeIndex': CAST_2S, 'RangeIndex': 1}, TARGET_UNIT_CASTER),
         (93396, GREATER_HEAL_SPELL, 'Spiritbloom', 'Ability_Evoker_Spiritbloom',
-         'Heal an ally for 150% of your spell power and each of the 3 most injured allies within 15 yards for half '
-         'of it. With 5 Benediction, spends them: the others healed in full.', {'CastingTimeIndex': CAST_2_5S},
+         'Heal an ally for 200% of your spell power and each of the 3 most injured allies within 15 yards for half '
+         'of it. With 5 Benediction, the others are healed in full and the Crimson Burst still goes off.',
+         {'CastingTimeIndex': CAST_2_5S},
          TARGET_UNIT_TARGET_ALLY)):
     SPELLS.append({'id': _id, 'copy': _copy, 'name': _name, 'icon': _icon, 'description': _text, 'tooltip': '',
                    'set': {**NO_FAMILY, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0, 'SpellVisual': 0, **_set},
@@ -2867,8 +2871,8 @@ SPELLS += [
     # Scarlet Benediction (its redesign: the Preservation Evoker's Echo; the abilities it teaches below).
     buff(93400, 'Rune of Scarlet Benediction', SCARLET_ICON,
          'Holy Shock, Power Word: Shield and Renew Echo their target. Your next Holy Light, Flash of Light, Flash '
-         'Heal or Greater Heal there heals again for 50% and grants a Benediction; at 5, your next releases a '
-         'Crimson Burst.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Heal or Greater Heal releases every Echo: each Echoed ally healed for 45% of it, a Benediction each; at 5, '
+         'your next releases a Crimson Burst.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(93416, 'Scarlet Bloom', SCARLET_ICON,
              'Your next direct heal here opens the Bloom, healing the most injured ally nearby.', DURATION_15S),
      'set': {**SHOWN, 'DurationIndex': DURATION_15S}},
@@ -2877,7 +2881,7 @@ SPELLS += [
      'visual': 'TemporalAnomalyShield'},
     periodic_heal(93419, 'Lingering Light', 'Spell_Holy_Renew', 'Healing every second.', DURATION_6S),
     {**shown(93386, 'Scarlet Echo', SCARLET_ICON,
-             "Your caster's next Holy Light, Flash of Light, Flash Heal or Greater Heal here heals again.",
+             "Your caster's next Holy Light, Flash of Light, Flash Heal or Greater Heal heals you again.",
              DURATION_15S), 'visual': 'ScarletEchoState'},
     buff(93387, 'Benediction', 'Spell_Holy_Restoration',
          'At 5, your next Holy Light, Flash of Light, Flash Heal or Greater Heal releases a Crimson Burst.',
@@ -2896,23 +2900,23 @@ SPELLS += [
      'set': {**HIDDEN, 'DurationIndex': DURATION_INFINITE, 'RangeIndex': RANGE_VISION},
      'effects': {1: aura(AURA_DUMMY, 1, 0)}},
     heal(93423, 'Reversion', 'Ability_Evoker_Reversion', ''),
-    # Stasis: Holy Light, Flash of Light, Flash Heal and Greater Heal instant, 3 casts (the server keeps the two in
+    # Stasis: Holy Light, Flash of Light, Flash Heal and Greater Heal instant, 2 casts (the server keeps the two in
     # step).
     {**family_mod(93398, 'Stasis', 'Ability_Evoker_TemporalAnomaly',
-                  'Your next 3 Holy Light, Flash of Light, Flash Heal or Greater Heal are instant.', DURATION_10S,
+                  'Your next 2 Holy Light, Flash of Light, Flash Heal or Greater Heal are instant.', DURATION_10S,
                   PRIEST_FAMILY, (0x1800, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
      'visual': 'StasisState'},
     family_mod(93421, 'Stasis', 'Ability_Evoker_TemporalAnomaly',
-               'Your next 3 Holy Light, Flash of Light, Flash Heal or Greater Heal are instant.', DURATION_10S,
+               'Your next 2 Holy Light, Flash of Light, Flash Heal or Greater Heal are instant.', DURATION_10S,
                PALADIN_FAMILY, (0xC0000000, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
 ]
 for _spell in SPELLS:
     if _spell['id'] in (93398, 93421):
-        _spell['set'] = {**_spell['set'], 'ProcCharges': 3}
+        _spell['set'] = {**_spell['set'], 'ProcCharges': 2}
 SPELLS += [
     # The Evergrove: Rejuvenation's extra stacks, each its own heal over time.
     buff(93425, 'Rune of the Evergrove', GROVE_ICON,
-         'Rejuvenation stacks up to 3 times on one ally; on an ally at full health or a full stack, it seeks the '
+         'Rejuvenation stacks up to 3 times on one ally; on an ally above 90% health or a full stack, it seeks the '
          'most injured ally instead.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     *[{**periodic_heal(93441 + extra, name + ' Rejuvenation', 'Spell_Nature_Rejuvenation',
                        'Heals every 3 sec.', DURATION_15S)}
@@ -2974,7 +2978,7 @@ for _spell in SPELLS:
 # hits by school, damage and healing over time, slows, marks on enemies and buffs on the Hero.
 BORROWED_VISUALS = {
     6: (91183, 91307, 91345, 91408, 91427, 91446, 91508, 91841),  # Sprint: speed
-    32: (90794, 90813, 93192),  # Rejuvenation: Nature heals over time
+    32: (90794, 90813, 93143, 93192),  # Rejuvenation: Nature heals over time
     280: (91287, 91710),  # Renew: Holy heals over time
     68: (90736, 90777, 91184),  # Earthbind: slows
     128: (90895, 91176),  # Holy Shock: Holy hits

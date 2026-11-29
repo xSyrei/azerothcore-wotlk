@@ -238,7 +238,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
 for id, firsts in pairs({ [34] = { "Accelerated Thought", "Focused Intention", "Unbound Mind" },
     [36] = { "Sun Talon", "Homeward Flame", "Scorched Earth" },
     [37] = { "Wandering Star", "Astral Focus", "Supernova" },
-    [38] = { "Steady Light", "Gentle Passage", "Final Benediction" },
+    [38] = { "Steady Light", "Rising Star", "Final Benediction" },
     [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },
     [30] = { "Following Shadows", "Unison", "Last Word" },
     [32] = { "Executioner", "Fatal Opening", "Death Follows" },
@@ -264,7 +264,7 @@ for id, firsts in pairs({ [34] = { "Accelerated Thought", "Focused Intention", "
     [52] = { "Verdant Embrace", "Reversion", "Dream Breath" },
     [53] = { "Deep Roots", "Wild Seeding", "Verdant Swiftmend" },
     [54] = { "Crushing Reprisal", "Retaliation", "Fortified Bulwark" },
-    [26] = { "Flowing Currents", "Comforting Veil", "Effortless Breathing" },
+    [26] = { "Flowing Currents", "Comforting Veil", "Lingering Mist" },
     [33] = { "Alpha Predator", "Fixed Prey", "Final Pounce" } }) do
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
     check(#rune.mods == 15 and #entry.texts == 15 and #entry.abilities == 15 and rune.mods[1].name == firsts[1]

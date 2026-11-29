@@ -220,7 +220,7 @@ namespace
         SPELL_RENEWING_CURRENT          = 90794,
         SPELL_WELLSPRING_JUMP           = 90795,    // the jump's bolt, its look
         SPELL_WELLSPRING_MODIFIER_FIRST = 93175,    // + slot * 5 + choice (90800-90808 retired)
-        SPELL_WELLSPRING_MARK           = 93190,    // the Wellspring on the Hero's Earth Shield bearer
+        SPELL_WELLSPRING_MARK           = 93190,    // the Wellspring on the Hero's Riptide target
         SPELL_FLOWING_WATERS            = 93191,
         SPELL_WIDENING_WATERS           = 93192,
         SPELL_RIPTIDE_SPRING            = 93193,
@@ -235,6 +235,7 @@ namespace
         SPELL_TIDAL_MIST                = 93140,
         SPELL_HOLY_THREAD               = 93141,
         SPELL_EARTHEN_COCOON            = 93142,
+        SPELL_LINGERING_MIST            = 93143,    // the rework's: 15% of a Wandering Mist again over 4 sec
 
         SPELL_RUNE_THREEFOLD_GRAVE      = 90830,
         SPELL_SHARED_BURIAL             = 90831,    // on an enemy in two Graves or more
@@ -274,7 +275,7 @@ namespace
         SPELL_DAWN_MODIFIER_FIRST       = 93275,    // + slot * 5 + choice (90910-90918 retired)
         SPELL_DAWN_MARK                 = 93290,    // Judgment's mark
         SPELL_CRUSADERS_FLAME           = 93291,
-        SPELL_FROSTFIRE_DAWN            = 93292,
+        SPELL_DAWNFIRE                  = 93292,    // Frostfire Dawn's id, its strike Holy now
         SPELL_DAWN_AFTERIMAGE           = 93293,    // Steadfast, on the vowed ally
         SPELL_BEACON_OF_LIGHT           = 53563,
 
@@ -834,6 +835,7 @@ namespace
         SPELL_SOOTHING_MIST         = 90300,        // the Monk's (patch_monk.py)
         SPELL_VIVIFY                = 90301,
         SPELL_ENVELOPING_MIST       = 90303,
+        SPELL_VIVIFY_SPLASH         = 90310,        // Vivify's on Renewing Mist's allies (monk.cpp)
         SPELL_THUNDER_CLAP          = 6343,         // first ranks
         SPELL_SHIELD_SLAM           = 23922,
         SPELL_REVENGE               = 6572,
@@ -985,71 +987,78 @@ namespace
     constexpr uint32 STORMHEART_EVERY_MS = 3000, STORM_REVENGE_EVERY_MS = 8000, TIDAL_SHIELD_EVERY_MS = 6000;
 
     // The Wellspring's modifiers (its Extended Options, a redesign): slot (0 Spring, 1 Current, 2 Undertow) x 5 +
-    // choice.
+    // choice (the rework: Overflow took Tidal Surge's place).
     enum WellspringModifier : uint8
     {
         MOD_FLOWING_WATERS, MOD_LASTING_SPRING, MOD_WIDENING_WATERS, MOD_RIPTIDE_SPRING, MOD_RENEWING_SPRING,
-        MOD_DEEP_CURRENT, MOD_SPLIT_TRIBUTARY, MOD_CONCENTRATED_CURRENT, MOD_TIDAL_SURGE, MOD_GUIDED_CURRENT,
+        MOD_DEEP_CURRENT, MOD_SPLIT_TRIBUTARY, MOD_CONCENTRATED_CURRENT, MOD_WELL_OVERFLOW, MOD_GUIDED_CURRENT,
         MOD_TIDAL_SHELTER, MOD_LONG_REACH, MOD_RENEWING_CURRENT, MOD_JADE_CURRENT, MOD_SHIELDED_SPRING,
     };
 
-    // The Wellspring's tuning: Chain Heal (the Hero's own cast) healing their Earth Shield bearer lays a Wellspring
-    // on them for 18 sec; a later Chain Heal reaching it releases one more heal, 40% of what the bearer was healed
-    // (before overhealing), to the most injured other ally within 12.5 yards (none: 20% to the bearer); once a cast,
-    // never the Wellspring it just laid. Chain Heal heals the bearer 20% more. Earth Shield's heal on the bearer
-    // renews the Wellspring; a Riptide heal on them makes the next release 20% stronger (8 sec).
-    constexpr float WELLSPRING_SHARE = 0.4f, BEARER_SHARE = 0.2f, WEARER_BONUS = 1.2f, WELL_RIPTIDE = 1.2f;
-    constexpr float WELL_RANGE = 12.5f, WIDENING_RANGE = 18.0f, LONG_REACH = 20.0f;
-    constexpr int32 WELL_MS = 18000, LASTING_WELL_MS = 22000, WELL_CHARGE_MS = 8000;
-    // Its options: Flowing Waters (the shield's renewal: 20% of healing power to the most injured within 8 yards, 6
-    // sec apart), Lasting Spring (22 sec, 10% more), Widening Waters (18 yards, and 10% of healing power over 6 sec),
-    // Riptide Spring (Riptide on the bearer renews it and heals another within 10 yards for 25%, 8 sec apart),
-    // Renewing Spring (Renew on the bearer renews it, the next release 20% more); Deep Current (40% more below half
-    // health, else 10%), Split Tributary (2 allies, 65% each), Concentrated Current (one, 30% more), Tidal Surge (on
-    // their Riptide: 30% more, Riptide 2 sec longer, 6 sec an application), Guided Current (Holy Shock's heal on the
-    // bearer: the next release within 8 sec one more ally for 40%); Tidal Shelter (25% as a 4 sec absorb), Long Reach
-    // (20 yards, 10% more), Renewing Current (25% over 4 sec), Jade Current (their Soothing Mist there: 25% of a
-    // tick; Chain Heal is cast into the channel at once, keeping it), Shielded Spring (their Power Word: Shield
-    // there: 15% as a 4 sec absorb).
-    constexpr float FLOWING_POWER = 0.2f, FLOWING_RANGE_WELL = 8.0f, LASTING_SPRING = 1.1f, WIDENING_POWER = 0.1f;
-    constexpr float RIPTIDE_SPRING_POWER = 0.25f, RIPTIDE_SPRING_RANGE = 10.0f, RENEWING_SPRING = 1.2f;
+    // The Wellspring's tuning (the rework: a reservoir). The Hero's Riptide places their Wellspring on its target
+    // for 20 sec (renewed by their next Riptide there; Riptide on another ally moves it, what it holds with it).
+    // Every heal of theirs on the bearer fills it with 60% of what it healed (no overhealing), up to 300% of their
+    // spell power. Chain Heal on the bearer heals them 20% more and releases it: it flows to the most injured other
+    // ally within 12.5 yards, at most 150% of spell power each, then on to the next, up to 3 allies; what is left
+    // stays (no one injured: nothing spent). Riptide on the bearer makes the next release 20% stronger (8 sec). Out
+    // of combat it drains. The shares are the tooltip's: rune power triples the release.
+    constexpr float WELL_FILL = 0.6f, WELL_MOST_POWER = 3.0f, WELL_FLOW_EACH = 1.5f, WEARER_BONUS = 1.2f;
+    constexpr float WELL_RIPTIDE = 1.2f, WELL_RANGE = 12.5f, WIDENING_RANGE = 18.0f, LONG_REACH = 20.0f;
+    constexpr int32 WELL_MS = 20000, WELL_CHARGE_MS = 8000;
+    constexpr std::size_t WELL_FLOW_ALLIES = 3;
+    // Its options: Flowing Waters (every 6 sec, 20% of healing power to the most injured within 8 yards of the
+    // bearer), Lasting Spring (it holds 30% more), Widening Waters (18 yards, and 10% of healing power over 6 sec),
+    // Riptide Spring (Riptide on the bearer heals another within 10 yards for 25%, 8 sec apart), Renewing Spring
+    // (Renew on the bearer fills it three times as much); Deep Current (40% more below half health, else 10%), Split
+    // Tributary (30% more, no ally more than half), Concentrated Current (the first ally 30% more), Overflow (what it
+    // cannot hold: 70% of it to the most injured other ally at once), Guided Current (Holy Shock's heal on the
+    // bearer: the next release within 8 sec one more ally for 25%); Tidal Shelter (25% as a 4 sec absorb), Long
+    // Reach (20 yards, 20% more), Renewing Current (25% over 4 sec), Jade Current (their Soothing Mist fills it; the
+    // first two Chain Heals cast on the mist's own target while channelling it are cast at once into the channel),
+    // Shielded Spring (their Power Word: Shield there: 30% as a 4 sec absorb).
+    constexpr float FLOWING_POWER = 0.2f, FLOWING_RANGE_WELL = 8.0f, LASTING_MOST = 1.3f, WIDENING_POWER = 0.1f;
+    constexpr float RIPTIDE_SPRING_POWER = 0.25f, RIPTIDE_SPRING_RANGE = 10.0f, RENEWING_FILL = 3.0f;
     constexpr float DEEP_CURRENT = 1.4f, DEEP_CURRENT_ABOVE = 1.1f, DEEP_CURRENT_BELOW_PCT = 50.0f;
-    constexpr float SPLIT_SHARE = 0.65f, CONCENTRATED_CURRENT = 1.3f, TIDAL_SURGE = 1.3f, GUIDED_SHARE = 0.4f;
-    constexpr float UNDERTOW_SHARE = 0.25f, LONG_REACH_MORE = 1.1f, JADE_CURRENT_SHARE = 0.25f, SHIELDED_SHARE = 0.15f;
-    constexpr std::size_t SPLIT_ALLIES = 2;
-    constexpr int32 UNDERTOW_TICKS = 4, WIDENING_TICKS = 6, TIDAL_SURGE_MS = 2000, TIDAL_SURGE_MOST_MS = 6000;
+    constexpr float SPLIT_MORE = 1.3f, CONCENTRATED_CURRENT = 1.3f, OVERFLOW_SHARE = 0.7f, GUIDED_SHARE = 0.25f;
+    constexpr float UNDERTOW_SHARE = 0.25f, LONG_REACH_MORE = 1.2f, SHIELDED_SHARE = 0.3f;
+    constexpr int32 UNDERTOW_TICKS = 4, WIDENING_TICKS = 6;
     constexpr uint32 FLOWING_EVERY_MS = 6000, RIPTIDE_SPRING_EVERY_MS = 8000, GUIDED_MS = 8000;
+    constexpr uint8 JADE_WEAVES = 2;
 
     // The Wandering Mist's modifiers: slot (0 Mistflow, 1 Technique, 2 Approach) x 5 + choice (its Extended Options:
-    // Jade Shelter moved to the third slot, Lingering Mist and Deep Breath gone).
+    // Jade Shelter moved to the third slot, Lingering Mist and Deep Breath gone; the rework: Lingering Mist back in
+    // Effortless Breathing's place).
     enum MistModifier : uint8
     {
         MOD_FLOWING_CURRENTS, MOD_DRIFTING_MIST, MOD_GATHERING_MISTS, MOD_RENEWING_MIST, MOD_TIDAL_MIST,
         MOD_COMFORTING_VEIL, MOD_VIVACIOUS_FLOW, MOD_PEACEFUL_FOCUS, MOD_HOLY_THREAD, MOD_CHAIN_OF_JADE,
-        MOD_EFFORTLESS_BREATHING, MOD_ROLLING_MIST, MOD_JADE_SHELTER, MOD_RENEWING_BREATH, MOD_EARTHEN_COCOON,
+        MOD_LINGERING_MIST, MOD_ROLLING_MIST, MOD_JADE_SHELTER, MOD_RENEWING_BREATH, MOD_EARTHEN_COCOON,
     };
 
-    // The Wandering Mist's tuning: each Soothing Mist tick also heals the most injured ally within 20 yards of its
-    // target for 25% of it.
-    constexpr float WANDER_SHARE = 0.25f, DRIFTING_SHARE = 0.15f, WANDER_RANGE = 20.0f, FLOWING_RANGE = 30.0f;
-    constexpr float JADE_SHELTER_SHARE = 0.3f, VEIL_SHARE = 0.3f, VIVACIOUS_SHARE = 0.3f, SECONDARY_RANGE = 20.0f;
-    constexpr float PEACEFUL_PCT = 15.0f, EFFORTLESS_SHARE = 0.25f;
-    constexpr int32 SOOTHING_MIST_TICKS = 8, ROLLING_TICKS = 2;
-    // Its interaction and Extended Options: a Mist on the Hero's Renew target 15% more; Gathering Mists (below half
-    // health: 25% more), Renewing Mist (their Renew 2 sec longer, 6 sec an application, 6 sec apart), Tidal Mist
-    // (their Riptide target: 40% of its healing to another injured ally within 8 yards, 6 sec apart); Holy Thread
-    // (Holy Shock's heal on the channel target: 25% to the Mist's ally, 8 sec apart), Chain of Jade (Chain Heal's
-    // first: a Mist of 30% of it, 8 sec apart); Rolling Mist (a switch leaves two ticks over 4 sec on the last
-    // target, 12 sec apart), Jade Shelter (30% of a Mist as a 4 sec absorb, 8 sec apart), Renewing Breath (the
-    // channel's third tick: their Renew there 2 sec longer), Earthen Cocoon (their Earth Shield's bearer: 25% as an
-    // absorb, 8 sec apart).
-    constexpr float MIST_RENEW = 1.15f, GATHERING_MISTS = 1.25f, GATHERING_BELOW_PCT = 50.0f, TIDAL_MIST_SHARE = 0.4f;
-    constexpr float TIDAL_MIST_RANGE = 8.0f, HOLY_THREAD_SHARE = 0.25f, CHAIN_OF_JADE_SHARE = 0.3f;
-    constexpr float EARTHEN_COCOON_SHARE = 0.25f;
-    constexpr int32 MIST_RENEW_MS = 2000, MIST_RENEW_MOST_MS = 6000, MIST_WATCH_MS = 4000, ROLLING_SWITCH_MS = 1000;
-    constexpr uint32 RENEWING_MIST_EVERY_MS = 6000, TIDAL_MIST_EVERY_MS = 6000, HOLY_THREAD_EVERY_MS = 8000;
-    constexpr uint32 CHAIN_OF_JADE_EVERY_MS = 8000, ROLLING_EVERY_MS = 12000, JADE_SHELTER_EVERY_MS = 8000;
-    constexpr uint32 EARTHEN_COCOON_EVERY_MS = 8000, RENEWING_BREATH_TICK = 3;
+    // The Wandering Mist's tuning (the rework): every heal of the Hero's on their Soothing Mist target while they
+    // channel it (the mist's ticks, Vivify and Enveloping Mist woven into it, anything) spills over: a Wandering Mist
+    // heals the most injured other ally within 20 yards of the target for 60% of it (rune power triples it).
+    constexpr float WANDER_SHARE = 0.6f, DRIFTING_SHARE = 0.6f, WANDER_RANGE = 20.0f, FLOWING_RANGE = 30.0f;
+    constexpr float FLOWING_JUMP = 0.2f, JADE_SHELTER_SHARE = 0.15f, VEIL_SHARE = 0.3f, VIVACIOUS_MORE = 1.15f;
+    constexpr float SECONDARY_RANGE = 20.0f, PEACEFUL_PCT = 60.0f, MIST_LINGERING_SHARE = 0.15f;
+    constexpr int32 SOOTHING_MIST_TICKS = 8, ROLLING_TICKS = 4, MIST_LINGERING_TICKS = 4;
+    // Its interaction and Extended Options: a Mist on the Hero's Renew target 15% more; Flowing Currents (30 yards,
+    // and each Mist jumps on to one more injured ally for 20% of it), Drifting Mist (2 allies, 60% each), Gathering
+    // Mists (below half health: 60% more), Renewing Mist (their Renew 2 sec longer, 6 sec an application, 3 sec
+    // apart), Tidal Mist (their Riptide target: 150% of it to another injured ally within 8 yards, 6 sec apart);
+    // Comforting Veil (woven Enveloping Mist: a lesser one on the most injured ally nearby, 30%), Vivacious Flow
+    // (woven Vivify 15% more), Peaceful Focus (Soothing Mist 60% more on their Enveloping Mist's target), Holy Thread
+    // (Holy Shock on the channel target woven, its Mist twice as much), Chain of Jade (Chain Heal on it woven, 8 sec
+    // apart); Lingering Mist (15% of each Mist again over 4 sec), Rolling Mist (a switch leaves four ticks over 4 sec
+    // on the last target, 12 sec apart), Jade Shelter (15% of every Mist as a 4 sec absorb), Renewing Breath (a Mist
+    // on their Renew target 60% more instead), Earthen Cocoon (a Mist on an ally below half health: 60% as an
+    // absorb, 4 sec).
+    constexpr float MIST_RENEW = 1.15f, BREATH_RENEW = 1.6f, GATHERING_MISTS = 1.6f, GATHERING_BELOW_PCT = 50.0f;
+    constexpr float TIDAL_MIST_SHARE = 1.5f, TIDAL_MIST_RANGE = 8.0f, HOLY_THREAD_MORE = 2.0f;
+    constexpr float EARTHEN_COCOON_SHARE = 0.6f, COCOON_BELOW_PCT = 50.0f;
+    constexpr int32 MIST_RENEW_MS = 2000, MIST_RENEW_MOST_MS = 6000, ROLLING_SWITCH_MS = 1000;
+    constexpr uint32 RENEWING_MIST_EVERY_MS = 3000, TIDAL_MIST_EVERY_MS = 6000, CHAIN_OF_JADE_EVERY_MS = 8000;
+    constexpr uint32 ROLLING_EVERY_MS = 12000;
 
     // The Threefold Grave's modifiers: slot (0 Burial Grounds, 1 Gravekeeper, 2 Shared Burial) x 3 + choice.
     enum GraveModifier : uint8
@@ -1103,39 +1112,47 @@ namespace
     constexpr std::size_t WAKE_TARGETS = 6;
     constexpr float SECOND_WIND_PCT = 1.0f;                     // of maximum health, an enemy the wake hits
 
-    // The Dawnbound Crusader's modifiers: slot (0 Echo, 1 Light, 2 Grace) x 3 + choice.
+    // The Dawnbound Crusader's modifiers: slot (0 Echo, 1 Light, 2 Grace) x 5 + choice (the rework: Dawnfire took
+    // Frostfire Dawn's place, its picks reset).
     enum DawnModifier : uint8
     {
         MOD_MERCY, MOD_RETRIBUTION, MOD_COMMUNION, MOD_EARTHEN_OATH, MOD_CRUSADERS_FLAME,
-        MOD_DAWNWAVE, MOD_SUNBURST, MOD_SACRED_GROUND, MOD_FROSTFIRE_DAWN, MOD_CHAIN_OF_GRACE,
+        MOD_DAWNWAVE, MOD_SUNBURST, MOD_SACRED_GROUND, MOD_DAWNFIRE, MOD_CHAIN_OF_GRACE,
         MOD_STEADFAST, MOD_PASSING_THE_TORCH, MOD_SHARED_PILGRIMAGE, MOD_RENEWED_OATH, MOD_SEARING_VOW,
     };
 
-    // The Dawnbound Crusader's tuning (its Extended Options, a redesign): Dawn Vow (in Beacon of Light's place; 6
-    // sec) vows the Hero or an ally within 40 yards (none: the Hero). Judgment marks its enemy for 10 sec. Crusader
-    // Strike on the marked enemy, or Holy Shock, sends a Dawn Echo from the vowed ally (3 sec apart): it heals the
-    // most injured ally within 10 yards of them for 35% of the Hero's power (the higher of their Holy spell power
-    // and half their attack power), unless a Doctrine (the first slot) says otherwise. An echo never echoes.
-    constexpr float DAWN_POWER = 0.35f, DAWN_REACH = 10.0f, DAWN_STRIKE_REACH = 20.0f;
+    // The Dawnbound Crusader's tuning (its Extended Options, a redesign; the rework: every echo heals and strikes):
+    // Dawn Vow (in Beacon of Light's place; 6 sec) vows the Hero or an ally within 40 yards (none: the Hero).
+    // Judgment marks its enemy for 10 sec and sends a Dawn Echo; Crusader Strike on the marked enemy, or Holy Shock,
+    // sends one from the vowed ally (3 sec apart): it heals the most injured ally within 10 yards of them for 140% of
+    // the Hero's power (the higher of their Holy spell power and half their attack power) and strikes the marked
+    // enemy within 20 yards of them for 15% as Holy damage, in the Doctrine's (the first slot's) mix. An echo never
+    // echoes. The shares are the tooltip's: rune power triples the heals and doubles the strikes.
+    constexpr float DAWN_POWER = 1.4f, DAWN_STRIKE = 0.15f, DAWN_REACH = 10.0f, DAWN_STRIKE_REACH = 20.0f;
     constexpr int32 DAWN_MARK_MS = 10000;
     constexpr uint32 DAWN_EVERY_MS = 3000;
-    // Its options: Mercy (heals 50%), Retribution (strikes the marked enemy within 20 yards of the vow for 45%),
-    // Communion (by turns a 35% heal and a 30% strike), Earthen Oath (their Earth Shield on the vow: heals 40% and
-    // shields the vow for 10%, 4 sec), Crusader's Flame (strikes the marked enemy for 35%; their Flame Shock on it,
-    // 15% as Fire too); Dawnwave (from the vow toward the marked enemy: up to 3 on the way, half each), Sunburst (2
-    // more within 8 yards of the vow, 40%), Sacred Ground (4 yards at the vow, 4 sec: one injured ally healed for 10%
-    // a second), Frostfire Dawn (Frostbolt on the marked enemy: the next strike 20% as Frost, 6 sec), Chain of Grace
-    // (Chain Heal on the vow: the next heal one more ally for 40%, 6 sec); Steadfast (Holy Shock: the vow's
-    // afterimage, 6 sec: their next echo again at 30%), Passing the Torch (a new vow healed for 30%), Shared
-    // Pilgrimage (the Hero or the vow 8 yards on: the next echo one more for 40%), Renewed Oath (an echo with their
-    // Renew on the vow: 2 sec longer, 6 sec an application, 6 sec apart), Searing Vow (Lava Lash on the marked enemy
-    // sends an echo).
-    constexpr float MERCY_POWER = 0.5f, RETRIBUTION_POWER = 0.45f, COMMUNION_HEAL = 0.35f, COMMUNION_STRIKE = 0.3f;
-    constexpr float EARTHEN_OATH_POWER = 0.4f, EARTHEN_OATH_WARD = 0.1f, CRUSADERS_FLAME_POWER = 0.35f;
-    constexpr float CRUSADERS_FIRE_POWER = 0.15f, DAWNWAVE_SHARE = 0.5f, DAWNWAVE_HALF_WIDTH = 3.0f;
-    constexpr float SUNBURST_RADIUS = 8.0f, SUNBURST_SHARE = 0.4f, SACRED_RADIUS = 4.0f, SACRED_POWER = 0.1f;
-    constexpr float FROSTFIRE_DAWN_POWER = 0.2f, DAWN_GRACE_SHARE = 0.4f, STEADFAST_SHARE = 0.3f, TORCH_POWER = 0.3f;
+    // Its options: Mercy (heals 155%), Retribution (strikes 100%, heals 105%), Communion (by turns a 155% heal with
+    // the 15% strike, then a 90% heal with a 100% strike), Earthen Oath (their Earth Shield on the vow: heals 140%
+    // and shields the vow for 25%, 4 sec), Crusader's Flame (strikes 80%, their Flame Shock on it 50% as Fire too;
+    // heals 105%); Dawnwave (from the vow toward the marked enemy: up to 3 on the way, 70% each, allies healed and
+    // enemies struck), Sunburst (2 more allies near the vow, 25% each), Sacred Ground (4 yards at the vow, 4 sec: one
+    // injured ally healed for 10% a second), Dawnfire (the strike 50% more, and the most injured ally near the vow
+    // healed for what that dealt), Chain of Grace (Chain Heal on the vow: the next echo one more ally for 40%, 6
+    // sec); Steadfast (Holy Shock: the vow's afterimage, 6 sec: their next echo again at 30%), Passing the Torch (a
+    // new vow healed for 30%), Shared Pilgrimage (the Hero or the vow 8 yards on: the next echo one more for 40%),
+    // Renewed Oath (an echo with their Renew on the vow: 2 sec longer, 6 sec an application, 6 sec apart), Searing
+    // Vow (Lava Lash on the marked enemy sends an echo).
+    constexpr float MERCY_POWER = 1.55f, RETRIBUTION_POWER = 1.0f, RETRIBUTION_HEAL = 1.05f, COMMUNION_HEAL = 1.55f;
+    constexpr float COMMUNION_LOW = 0.9f, COMMUNION_STRIKE = 1.0f, EARTHEN_OATH_POWER = 1.4f;
+    constexpr float EARTHEN_OATH_WARD = 0.25f;
+    constexpr float CRUSADERS_FLAME_POWER = 0.8f, CRUSADERS_FIRE_POWER = 0.5f, FLAME_HEAL = 1.05f;
+    constexpr float DAWNWAVE_SHARE = 0.7f, DAWNWAVE_HALF_WIDTH = 3.0f, SUNBURST_RADIUS = 8.0f, SUNBURST_SHARE = 0.25f;
+    constexpr float SACRED_RADIUS = 4.0f, SACRED_POWER = 0.1f, DAWNFIRE_MORE = 0.5f, DAWNFIRE_SHARE = 1.0f;
+    constexpr float DAWN_GRACE_SHARE = 0.4f, STEADFAST_SHARE = 0.3f, TORCH_POWER = 0.3f;
     constexpr float PILGRIMAGE_SHARE = 0.4f, PILGRIMAGE_DISTANCE = 8.0f;
+    // Dawnfire's strike as it lands (rune power doubles it); the heal of what it dealt is in rune power's healing
+    // list (tripled), so it is stored as a third.
+    constexpr float DAWNFIRE_DEALT = 2.0f;
     constexpr std::size_t DAWNWAVE_TARGETS = 3, SUNBURST_TARGETS = 2;
     constexpr int32 EARTHEN_OATH_MS = 4000, AFTERIMAGE_MS = 6000, OATH_MS = 2000, OATH_MOST_MS = 6000;
     constexpr uint32 SACRED_MS = 4000, DAWN_CHARGE_MS = 6000, OATH_EVERY_MS = 6000;
@@ -1270,80 +1287,89 @@ namespace
         MOD_DREAM_BREATH, MOD_SPIRITBLOOM, MOD_TEMPORAL_ANOMALY, MOD_STASIS, MOD_CRIMSON_ABSOLUTION,
     };
 
-    // Scarlet Benediction's tuning (its redesign: the Preservation Evoker's Echo). Holy Shock, Power Word: Shield and
-    // Renew Echo their target for 15 sec (4 Echoes of the Hero's at most: a fifth takes the oldest's place). The
-    // Hero's next Holy Light, Flash of Light, Flash Heal or Greater Heal there spends it and heals again for 50%,
-    // gaining a Benediction (5 at most); at 5, their next of those releases a Crimson Burst on up to 5 injured allies
-    // within 15 yards of its target, 60% of it. Judgement Echoes their Beacon of Light's ally.
+    // Scarlet Benediction's tuning (its redesign: the Preservation Evoker's Echo; the rework: a direct heal releases
+    // every Echo). Holy Shock, Power Word: Shield and Renew Echo their target for 15 sec (4 Echoes of the Hero's at
+    // most: a fifth takes the oldest's place). The Hero's next Holy Light, Flash of Light, Flash Heal or Greater Heal
+    // releases every Echo they placed (within 40 yards): each Echoed ally healed for 45% of it, a Benediction each (5
+    // at most); at 5, their next of those releases a Crimson Burst on up to 5 injured allies within 15 yards of its
+    // target, 120% of it. Judgement Echoes their Beacon of Light's ally.
     // Every share here is a third of what the game shows: the rune's healing and shields are raised 3 times
     // (rune_power.cpp).
     constexpr float RUNE_THIRD = 1.0f / 3.0f;
-    constexpr float SCARLET_ECHO_SHARE = 0.5f * RUNE_THIRD, CRIMSON_BURST_SHARE = 0.6f * RUNE_THIRD;
-    constexpr float CRIMSON_BURST_RANGE = 15.0f;
+    constexpr float SCARLET_ECHO_SHARE = 0.45f * RUNE_THIRD, CRIMSON_BURST_SHARE = 1.2f * RUNE_THIRD;
+    constexpr float CRIMSON_BURST_RANGE = 15.0f, SCARLET_RELEASE_RANGE = 40.0f;
     constexpr int32 SCARLET_ECHO_MS = 15000, BENEDICTION_MS = 30000;
     constexpr uint8 SCARLET_ECHOES = 4, BENEDICTION_MOST = 5;
     constexpr std::size_t CRIMSON_BURST_ALLIES = 5;
-    // Its options. The Echo: Verdant Embrace (leap to an ally, 120% of spell power, Echoing them; 12 sec), Resonant
-    // Echo (70%), Echo Chamber (a spent Echo jumps to the most injured un-Echoed ally within 15 yards), Holy Resonance
-    // (Holy Shock Echoes the Beacon's ally too), Prayerful Echo (Prayer of Mending Echoes where it lands). The Bloom:
-    // Reversion (Renew's place: 15% of spell power every 2 sec for 12 sec, twice below half health), Scarlet Bloom
-    // (Renew plants a Bloom; a direct heal there opens it on the most injured other ally within 10 yards, 60% of spell
-    // power), Lifebinder's Vow (Echoes on the Beacon's ally whole), Lingering Light (a repeat 20% more over 4 sec),
-    // Circle of Petals (Circle of Healing Echoes 2 it heals). The Benediction: Dream Breath (Prayer of Healing's
-    // place: a 15 yard cone, up to 5 allies, 80% of spell power and 30% of that over 6 sec; with 5 Benediction, spent:
-    // 50% more and all Echoed), Spiritbloom (Greater Heal's or Holy Light's place: 150% of spell power, half of it to
-    // each of the 3 most injured allies within 15 yards; with 5, spent: whole), Temporal Anomaly (the 5th Benediction
-    // sends a bubble 20 yards ahead over 6 sec: allies it touches shielded for 40% of spell power and Echoed), Stasis
-    // (the 5th makes the next 3 direct heals within 10 sec instant), Crimson Absolution (the Burst cleanses a magic
-    // effect or disease from each ally it heals).
-    constexpr float VERDANT_POWER = 1.2f * RUNE_THIRD, RESONANT_ECHO_SHARE = 0.7f * RUNE_THIRD;
-    constexpr float LIFEBINDER_SHARE = 1.0f * RUNE_THIRD, ECHO_CHAMBER_RANGE = 15.0f;
+    // Its options. The Echo: Verdant Embrace (leap to an ally, 350% of spell power, Echoing them; 12 sec), Resonant
+    // Echo (60%), Scarlet Bloom (Renew plants a Bloom; a direct heal there opens it on the most injured other ally
+    // within 10 yards, 100% of spell power), Holy Resonance (Holy Shock Echoes the Beacon's ally too), Prayerful Echo
+    // (Prayer of Mending Echoes where it lands). The Bloom: Reversion (Renew's place: 25% of spell power every 2 sec
+    // for 12 sec, twice below half health), Echo Chamber (a release leaves its last Echo in place, once every 8 sec),
+    // Lifebinder's Vow (an Echo on the Beacon's ally 90%), Lingering Light (a repeat 20% more over 4 sec), Circle of
+    // Petals (Circle of Healing Echoes 2 it heals). The Benediction: Dream Breath (Prayer of Healing's place: a 15
+    // yard cone, up to 5 allies, 80% of spell power and 30% of that over 6 sec; with 5 Benediction, spent: 4.5 times
+    // as much and all Echoed), Spiritbloom (Greater Heal's or Holy Light's place: 200% of spell power, half of it to
+    // each of the 3 most injured allies within 15 yards; with 5, the others whole and the Crimson Burst still goes
+    // off), Temporal Anomaly (the 5th Benediction sends a bubble 20 yards ahead over 6 sec: allies it touches
+    // shielded for 20% of spell power, the first Echoed), Stasis (the 5th makes the next 2 direct heals within 10 sec
+    // instant), Crimson Absolution (the Burst 25% more, and it cleanses a magic effect or disease from each ally it
+    // heals).
+    constexpr float VERDANT_POWER = 3.5f * RUNE_THIRD, RESONANT_ECHO_SHARE = 0.6f * RUNE_THIRD;
+    constexpr float LIFEBINDER_SHARE = 0.9f * RUNE_THIRD, ABSOLUTION_MORE = 1.25f;
     constexpr float VERDANT_LEAP_SPEED = 30.0f, VERDANT_LEAP_HEIGHT = 6.0f, VERDANT_LEAP_STOP = 2.0f;
-    constexpr float REVERSION_TICK = 0.15f * RUNE_THIRD, SCARLET_BLOOM_POWER = 0.6f * RUNE_THIRD;
+    constexpr float REVERSION_TICK = 0.25f * RUNE_THIRD, SCARLET_BLOOM_POWER = 1.0f * RUNE_THIRD;
     constexpr float SCARLET_BLOOM_RANGE = 10.0f, LINGERING_SHARE = 0.2f, REVERSION_LOW_PCT = 50.0f;
-    constexpr float DREAM_BREATH_POWER = 0.8f * RUNE_THIRD, DREAM_BREATH_HOT = 0.3f, DREAM_BREATH_SPENT = 1.5f;
+    constexpr float DREAM_BREATH_POWER = 0.8f * RUNE_THIRD, DREAM_BREATH_HOT = 0.3f, DREAM_BREATH_SPENT = 4.5f;
     constexpr float DREAM_BREATH_RANGE = 15.0f, DREAM_BREATH_ARC = float(M_PI) / 2.0f;
-    constexpr float SPIRITBLOOM_POWER = 1.5f * RUNE_THIRD, SPIRITBLOOM_SPLIT = 0.5f, SPIRITBLOOM_RANGE = 15.0f;
-    constexpr float ANOMALY_SHIELD_POWER = 0.4f * RUNE_THIRD, ANOMALY_DISTANCE = 20.0f, ANOMALY_REACH = 4.0f;
+    constexpr float SPIRITBLOOM_POWER = 2.0f * RUNE_THIRD, SPIRITBLOOM_SPLIT = 0.5f, SPIRITBLOOM_RANGE = 15.0f;
+    constexpr float ANOMALY_SHIELD_POWER = 0.2f * RUNE_THIRD, ANOMALY_DISTANCE = 20.0f, ANOMALY_REACH = 4.0f;
     constexpr float ANOMALY_HEIGHT = 1.0f;
     constexpr int32 REVERSION_MS = 12000, LINGERING_LIGHT_MS = 4000;
     constexpr int32 DREAM_BREATH_HOT_MS = 6000, STASIS_MS = 10000;
-    constexpr uint32 ANOMALY_MS = 6000, ANOMALY_TOUCH_MS = 500;
-    constexpr uint8 STASIS_CHARGES = 3;
+    constexpr uint32 ANOMALY_MS = 6000, ANOMALY_TOUCH_MS = 500, ECHO_CHAMBER_EVERY_MS = 8000;
+    constexpr uint8 STASIS_CHARGES = 2;
     constexpr std::size_t CIRCLE_PETALS = 2, DREAM_BREATH_ALLIES = 5, SPIRITBLOOM_ALLIES = 3;
     constexpr uint32 NPC_TEMPORAL_ANOMALY = 910157;
 
-    // The Evergrove's modifiers: slot (0 Grove, 1 Seeking, 2 Bloom) x 5 + choice.
+    // The Evergrove's modifiers: slot (0 Grove, 1 Seeking, 2 Bloom) x 5 + choice (the rework: Heartwood, Evergreen,
+    // Quickening Grove and Wild Bloom took Regrowth's Root's, Gentle Seeking's, Swift Grove's and Rooted Touch's
+    // places, their picks reset).
     enum GroveModifier : uint8
     {
-        MOD_GROVE_DEEP_ROOTS, MOD_GROVE_FOURFOLD, MOD_GROVE_REGROWTHS_ROOT, MOD_GROVE_NOURISHING, MOD_GROVE_THORNED,
-        MOD_GROVE_WILD_SEEDING, MOD_GROVE_GENTLE_SEEKING, MOD_GROVE_LIFEBOUND, MOD_GROVE_TRANQUIL, MOD_GROVE_SWIFT,
-        MOD_GROVE_VERDANT_SWIFTMEND, MOD_GROVE_OVERGROWTH, MOD_GROVE_SHELTER, MOD_GROVE_ROOTED_TOUCH,
+        MOD_GROVE_DEEP_ROOTS, MOD_GROVE_FOURFOLD, MOD_GROVE_HEARTWOOD, MOD_GROVE_NOURISHING, MOD_GROVE_THORNED,
+        MOD_GROVE_WILD_SEEDING, MOD_GROVE_EVERGREEN, MOD_GROVE_LIFEBOUND, MOD_GROVE_TRANQUIL, MOD_GROVE_QUICKENING,
+        MOD_GROVE_VERDANT_SWIFTMEND, MOD_GROVE_OVERGROWTH, MOD_GROVE_SHELTER, MOD_GROVE_WILD_BLOOM,
         MOD_GROVE_INNERVATING,
     };
 
     // The Evergrove's tuning: Rejuvenation stacks. Cast on the Hero's own Rejuvenation it grows a Second, then a Third
-    // Rejuvenation (each its own heal over time, as much as their Rejuvenation's every 3 sec for 15 sec); cast on a
-    // full stack, it renews them all. Smart: on an ally at full health or a full stack, it seeks the most injured ally
-    // within 30 yards without a full stack instead and grows there. Swiftmend 20% more for each extra Rejuvenation on
-    // its target (they stay). Wild Growth grows a stack on up to 2 of the allies it heals with their Rejuvenation.
+    // Rejuvenation (each its own heal over time, half again as much as their Rejuvenation every 3 sec for 15 sec: the
+    // share stored as a third, rune power triples it); cast on a full stack, it renews them all. It seeks: on an ally
+    // at 90% health or more, or on a full stack, it grows on the most injured ally within 30 yards without a full
+    // stack instead. Swiftmend 20% more for each extra Rejuvenation on its target (they stay). Wild Growth grows a
+    // stack on up to 2 of the allies it heals with their Rejuvenation.
     constexpr uint8 GROVE_STACK = 3;
-    constexpr float GROVE_SEEK_RANGE = 30.0f, GROVE_SWIFTMEND = 0.2f;
+    constexpr float GROVE_ECHO_SHARE = 1.5f * RUNE_THIRD, GROVE_SEEK_RANGE = 30.0f, GROVE_SWIFTMEND = 0.2f;
+    constexpr float GROVE_SEEK_PCT = 90.0f;
     constexpr int32 GROVE_ECHO_MS = 15000;
     constexpr std::size_t GROVE_WILD_GROWTHS = 2;
-    // Its options: Deep Roots (the extra ones 20% more), Fourfold Grove (up to 4), Regrowth's Root (Regrowth on their
-    // Rejuvenation grows it), Nourishing Grove (Nourish 8% more a Rejuvenation), Thorned Grove (their Thorns on the
-    // ally: the extra ones 25% more); Wild Seeding (Wild Growth up to 4), Gentle Seeking (seeks from 90% health on),
-    // Lifebound (Lifebloom's bloom grows it), Tranquil Grove (Tranquility grows it, once an ally every 8 sec), Swift
-    // Grove (Nature's Swiftness: the full stack at once, spent); Verdant Swiftmend (40% a stack), Overgrowth
-    // (Swiftmend on a full stack: 30% of it to up to 3 within 10 yards), Grove Shelter (a full stack shields the ally
-    // for 40% of spell power, 6 sec), Rooted Touch (Healing Touch on it renews them), Innervating Grove (Innervate on
-    // an ally grows their Rejuvenation there to the full stack).
-    constexpr float DEEP_ROOTS = 1.2f, NOURISHING_GROVE = 0.08f, THORNED_GROVE = 1.25f, GENTLE_SEEKING_PCT = 90.0f;
-    constexpr float VERDANT_SWIFTMEND = 0.4f, OVERGROWTH_SHARE = 0.3f, OVERGROWTH_RANGE = 10.0f, GROVE_SHELTER = 0.4f;
-    constexpr int32 GROVE_SHELTER_MS = 6000;
-    constexpr uint32 TRANQUIL_GROVE_MS = 8000;
-    constexpr std::size_t WILD_SEEDING_GROWTHS = 4, OVERGROWTH_ALLIES = 3;
+    // Its options: Deep Roots (the extra ones 20% more), Fourfold Grove (up to 4), Heartwood (their own Rejuvenation
+    // 25% more for each extra one on its ally), Nourishing Grove (Nourish 8% more a Rejuvenation; on a full stack it
+    // renews them all), Thorned Grove (their Thorns on the ally: the extra ones 25% more); Wild Seeding (Wild Growth
+    // up to 4), Evergreen (their own and the extra ones 18 sec), Lifebound (Lifebloom's bloom renews the full stack,
+    // their own too, or grows it), Tranquil Grove (Tranquility grows it, once an ally every 8 sec), Quickening Grove
+    // (Swiftmend on a full stack keeps their own Rejuvenation); Verdant Swiftmend (40% a stack), Overgrowth
+    // (Swiftmend on a full stack: 50% of it to up to 4 within 10 yards), Grove Shelter (a stack grown full or renewed
+    // in full shields the ally for 60% of spell power, 6 sec, once an ally every 12 sec), Wild Bloom (Wild Growth 15%
+    // more a Rejuvenation on its ally), Innervating Grove (Innervate on an ally grows their Rejuvenation there to the
+    // full stack). Overgrowth's and Grove Shelter's shares are stored as thirds too.
+    constexpr float DEEP_ROOTS = 1.2f, NOURISHING_GROVE = 0.08f, THORNED_GROVE = 1.25f, HEARTWOOD = 0.25f;
+    constexpr float VERDANT_SWIFTMEND = 0.4f, OVERGROWTH_SHARE = 0.5f * RUNE_THIRD, OVERGROWTH_RANGE = 10.0f;
+    constexpr float GROVE_SHELTER = 0.6f * RUNE_THIRD, WILD_BLOOM = 0.15f;
+    constexpr int32 GROVE_SHELTER_MS = 6000, EVERGREEN_MS = 18000;
+    constexpr uint32 TRANQUIL_GROVE_MS = 8000, GROVE_SHELTER_EVERY_MS = 12000;
+    constexpr std::size_t WILD_SEEDING_GROWTHS = 4, OVERGROWTH_ALLIES = 4;
 
     // Iron Reckoning's modifiers: slot (0 Impact, 1 Empowerment, 2 Hold) x 5 + choice.
     enum IronModifier : uint8
@@ -1723,37 +1749,47 @@ namespace
     constexpr std::size_t ORB_PULSE_TARGETS = 5;
 
     // Guiding Light's modifiers (its Extended Options): slot (0 Radiance, 1 Guidance, 2 Farewell) x 5 + choice;
-    // each slot's first three are the ones it had.
+    // each slot's first three are the ones it had (the rework: Rising Star and Quickened Light took Gentle
+    // Passage's and Guardian Star's places, now the core; Chain Guidance and Holy Passage are about the bearer).
     enum GuidingModifier : uint8
     {
         MOD_STEADY_LIGHT, MOD_SHARED_LIGHT, MOD_SHELTERING_LIGHT, MOD_EARTHEN_STAR, MOD_MOONLIT_STAR,
-        MOD_GENTLE_PASSAGE, MOD_GUARDIAN_STAR, MOD_SEEKING_LIGHT, MOD_CHAIN_GUIDANCE, MOD_HOLY_PASSAGE,
+        MOD_RISING_STAR, MOD_QUICKENED_LIGHT, MOD_SEEKING_LIGHT, MOD_CHAIN_GUIDANCE, MOD_HOLY_PASSAGE,
         MOD_FINAL_BENEDICTION, MOD_AFTERGLOW, MOD_PARTING_GRACE, MOD_TIDAL_FAREWELL, MOD_RENEWED_FAREWELL,
     };
 
-    // Guiding Light's tuning: the star lasts 12 sec and heals its bearer every 2 sec for half a Prayer of Mending;
-    // it arrives with a whole one, twice a pulse (the Extended Options' 80% to the 40%; moved at most once every 3
-    // sec, 0.5 sec on the way). Its options keep the dossier's ratios to a pulse.
+    // Guiding Light's tuning (the rework: a tank healer's). The star lasts 12 sec and heals its bearer every 2 sec
+    // for 45% of a Prayer of Mending; each pulse on the same bearer heals 10% more than the last, up to 30% more,
+    // and a new star placed on that ally keeps what it has grown. It arrives with two pulses. Only Greater Heal on
+    // another party member moves it (at most once every 3 sec, 0.5 sec on the way), and moving it starts the growth
+    // over. The shares are the tooltip's: rune power triples them.
     constexpr uint32 STAR_MS = 12000, STAR_PULSE_MS = 2000, STAR_MOVE_MS = 3000, STAR_TRAVEL_MS = 500;
     constexpr int32 AFTERGLOW_MS = 8000;
-    constexpr float STAR_PULSE_SHARE = 0.5f, ARRIVAL_SHARE = 2.0f, STEADY_LIGHT = 1.5f, SHARED_SHARE = 0.75f;
-    constexpr float SHELTER_SHARE = 2.0f, PASSAGE_SHARE = 0.5f, GUARDIAN_STEP = 0.1f, BENEDICTION_SHARE = 2.5f;
-    constexpr float AFTERGLOW_SHARE = 3.25f, GRACE_SHARE = 2.0f;
-    constexpr float STAR_RANGE = 40.0f, SHARED_RANGE = 10.0f, SEEKING_STAR_RANGE = 15.0f, PASSAGE_HALF_WIDTH = 3.0f;
-    constexpr uint8 GUARDIAN_STEPS = 3;
+    constexpr float STAR_PULSE_SHARE = 0.45f, ARRIVAL_SHARE = 2.0f, GUARDIAN_STEP = 0.1f, RENEW_PULSE = 1.15f;
+    constexpr float STAR_RANGE = 40.0f, SHARED_RANGE = 10.0f, SEEKING_STAR_RANGE = 15.0f;
+    constexpr uint8 GUARDIAN_STEPS = 3, RISING_STEPS = 6;
     constexpr uint32 SEEKING_EVERY = 3;
-    constexpr std::size_t PASSAGE_ALLIES = 3;
-    // Its interactions (a pulse is 40% of spell power): the star leaving the Hero's Renew target leaves a trail of
-    // 15% every 2 sec for 6 sec; Greater Heal's redirect, an absorb of 30% on the new bearer (6 sec); arriving on
-    // their Earth Shield bearer, 30% to one injured ally within 10 yards. New options: Earthen Star (each pulse on
-    // the Earth Shield bearer, 25% to one injured ally within 10 yards), Moonlit Star (each pulse on their
-    // Rejuvenation bearer: 1 sec longer, 4 sec an application), Chain Guidance (a Chain Heal on another ally moves
-    // it), Holy Passage (Holy Shock on another ally moves it), Tidal Farewell (their Riptide on the bearer: 60%),
-    // Renewed Farewell (their Renew on the bearer 4 sec longer, 6 sec an application, and 30%).
+    // Its options: Steady Light (the pulses 30% more), Shared Light (each pulse 50% of it to the most injured other
+    // ally within 10 yards), Sheltering Light (grown in full: each pulse and arrival also shields the bearer for 50%
+    // of its healing, 6 sec), Earthen Star (each pulse on the Earth Shield bearer, 25% of spell power to one injured
+    // ally within 10 yards), Moonlit Star (pulses on the Rejuvenation bearer 35% more, and the Rejuvenation 1 sec
+    // longer, 4 sec an application); Rising Star (growth up to 60%), Quickened Light (Flash Heal on the bearer: a
+    // pulse at once, its timer kept, once every 4 sec), Seeking Light (every third pulse also a pulse to the most
+    // injured within 15 yards; a fallen bearer's star moves on to them), Chain Guidance (Chain Heal on the bearer:
+    // each ally it jumps to 75% of a pulse), Holy Passage (Holy Shock on the bearer: a pulse at once, 90%); the
+    // farewells at its natural end, of the grown pulse: Final Benediction (2.5 pulses), Afterglow (3.25 over 8 sec),
+    // Parting Grace (an absorb of 2.5, 6 sec; 30% speed 3 sec), Tidal Farewell (their Riptide on the bearer: 2.5),
+    // Renewed Farewell (their Renew on the bearer 4 sec longer, 6 sec an application, and 2).
+    constexpr float STEADY_LIGHT = 1.3f, SHARED_SHARE = 0.5f, SHELTER_SHARE = 0.5f, MOONLIT_PULSE = 1.35f;
+    constexpr float CHAIN_GUIDANCE_SHARE = 0.75f, HOLY_PASSAGE_SHARE = 0.9f, BENEDICTION_SHARE = 2.5f;
+    constexpr float AFTERGLOW_SHARE = 3.25f, GRACE_SHARE = 2.5f;
+    constexpr uint32 QUICKENED_EVERY_MS = 4000;
+    // Its interactions (a pulse is 40% of spell power): Greater Heal's move, an absorb of 30% on the new bearer (6
+    // sec); arriving on their Earth Shield bearer, 30% to one injured ally within 10 yards.
     constexpr int32 MOONLIT_EXTEND_MS = 1000, MOONLIT_MOST_MS = 4000, RENEWED_EXTEND_MS = 4000;
     constexpr int32 RENEWED_MOST_MS = 6000;
-    constexpr float TRAIL_SHARE = 0.375f, GUIDING_WARD_SHARE = 0.75f, EARTH_ARRIVAL_SHARE = 0.75f;
-    constexpr float EARTHEN_SHARE = 0.625f, TIDAL_FAREWELL_SHARE = 1.5f, RENEWED_FAREWELL_SHARE = 0.75f;
+    constexpr float GUIDING_WARD_SHARE = 0.75f, EARTH_ARRIVAL_SHARE = 0.75f;
+    constexpr float EARTHEN_SHARE = 0.625f, TIDAL_FAREWELL_SHARE = 2.5f, RENEWED_FAREWELL_SHARE = 2.0f;
     constexpr float EARTH_RANGE = 10.0f;
 
     // Elune's Guardian's modifiers (its Extended Options): slot (0 Guardian, 1 Descent, 2 Blessing) x 5 + choice;
@@ -2111,9 +2147,9 @@ namespace
             { RUNE_ECHOING_THUNDER, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_THUNDER_CLAP }, { SPELL_REVENGE } }, SPELL_RUNE_ECHOING_THUNDER,
               SPELL_THUNDER_MODIFIER_FIRST, MAX_CHOICES },
-            // Healers: Chain Heal through the Earth Shield bearer's Wellspring; Soothing Mist's channel.
+            // Healers: Chain Heal releases the Wellspring Riptide places; Soothing Mist's channel.
             { RUNE_WELLSPRING, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
-              { { SPELL_CHAIN_HEAL }, { SPELL_EARTH_SHIELD } }, SPELL_RUNE_WELLSPRING,
+              { { SPELL_CHAIN_HEAL }, { SPELL_RIPTIDE } }, SPELL_RUNE_WELLSPRING,
               SPELL_WELLSPRING_MODIFIER_FIRST, MAX_CHOICES },
             { RUNE_WANDERING_MIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_SOOTHING_MIST } }, SPELL_RUNE_WANDERING_MIST, SPELL_MIST_MODIFIER_FIRST,
@@ -2295,15 +2331,13 @@ namespace
         if (rune == RUNE_EVERGROVE)
             switch (modifier)
             {
-                case MOD_GROVE_REGROWTHS_ROOT: return { { SPELL_REGROWTH } };
                 case MOD_GROVE_NOURISHING: return { { SPELL_NOURISH } };
                 case MOD_GROVE_THORNED: return { { SPELL_THORNS } };
-                case MOD_GROVE_WILD_SEEDING: return { { SPELL_WILD_GROWTH } };
+                case MOD_GROVE_WILD_SEEDING: case MOD_GROVE_WILD_BLOOM: return { { SPELL_WILD_GROWTH } };
                 case MOD_GROVE_LIFEBOUND: return { { SPELL_LIFEBLOOM } };
                 case MOD_GROVE_TRANQUIL: return { { SPELL_TRANQUILITY } };
-                case MOD_GROVE_SWIFT: return { { SPELL_NATURES_SWIFTNESS_DRUID } };
-                case MOD_GROVE_VERDANT_SWIFTMEND: case MOD_GROVE_OVERGROWTH: return { { SPELL_SWIFTMEND } };
-                case MOD_GROVE_ROOTED_TOUCH: return { { SPELL_HEALING_TOUCH } };
+                case MOD_GROVE_QUICKENING: case MOD_GROVE_VERDANT_SWIFTMEND: case MOD_GROVE_OVERGROWTH:
+                    return { { SPELL_SWIFTMEND } };
                 case MOD_GROVE_INNERVATING: return { { SPELL_INNERVATE } };
                 default: break;
             }
@@ -2361,7 +2395,6 @@ namespace
         if (rune == RUNE_WELLSPRING)
             switch (modifier)
             {
-                case MOD_RIPTIDE_SPRING: case MOD_TIDAL_SURGE: return { { SPELL_RIPTIDE } };
                 case MOD_RENEWING_SPRING: return { { SPELL_RENEW } };
                 case MOD_GUIDED_CURRENT: return { { SPELL_HOLY_SHOCK } };
                 case MOD_JADE_CURRENT: return { { SPELL_SOOTHING_MIST } };
@@ -2377,7 +2410,6 @@ namespace
                 case MOD_TIDAL_MIST: return { { SPELL_RIPTIDE } };
                 case MOD_HOLY_THREAD: return { { SPELL_HOLY_SHOCK } };
                 case MOD_CHAIN_OF_JADE: return { { SPELL_CHAIN_HEAL } };
-                case MOD_EARTHEN_COCOON: return { { SPELL_EARTH_SHIELD } };
                 default: break;
             }
         if (rune == RUNE_DAWNBOUND_CRUSADER)
@@ -2385,7 +2417,6 @@ namespace
             {
                 case MOD_EARTHEN_OATH: return { { SPELL_EARTH_SHIELD } };
                 case MOD_CRUSADERS_FLAME: return { { SPELL_FLAME_SHOCK } };
-                case MOD_FROSTFIRE_DAWN: return { { SPELL_FROSTBOLT } };
                 case MOD_CHAIN_OF_GRACE: return { { SPELL_CHAIN_HEAL } };
                 case MOD_STEADFAST: return { { SPELL_HOLY_SHOCK } };
                 case MOD_RENEWED_OATH: return { { SPELL_RENEW } };
@@ -2405,8 +2436,8 @@ namespace
                 case MOD_HEALING_COMPANION: return { { SPELL_MEND_PET } };
                 default: break;
             }
-        if (rune == RUNE_GUIDING_LIGHT && modifier == MOD_GUARDIAN_STAR)
-            return { { SPELL_GREATER_HEAL } };
+        if (rune == RUNE_GUIDING_LIGHT && modifier == MOD_QUICKENED_LIGHT)
+            return { { SPELL_FLASH_HEAL } };
         if (rune == RUNE_ELUNES_GUARDIAN && modifier == MOD_TWILIGHT_HUNT)
             return { { SPELL_WRATH } };
         if (rune == RUNE_ARCANE_MIND)
@@ -2709,14 +2740,16 @@ namespace
         // The Wandering Mist.
         int32 MistTickAmount = 0;                   // Soothing Mist's last tick (Rolling Mist)
         ObjectGuid LesserTarget;                    // the lesser Enveloping Mist's (Comforting Veil)
-        // The Wellspring: Riptide's charge (until), Renewing Spring's, Guided Current's (until); game ms.
+        // The Wellspring: its bearer and what it holds; Riptide's charge (until), Guided Current's (until), Flowing
+        // Waters' and Riptide Spring's last (game ms); Jade Current's Chain Heals woven into this channel.
+        ObjectGuid WellBearer;
+        float WellStored = 0.0f;
         uint32 WellRiptideUntil = 0, GuidedUntil = 0, FlowingAt = 0, RiptideSpringAt = 0;
-        bool WellRenewCharge = false;
+        uint8 WellWoven = 0;
         bool WellWeaving = false;                   // Jade Current: their Chain Heal cast into Soothing Mist now
-        ObjectGuid MistLast, MistWatched;           // the last channel's target; Holy Shock's or Chain Heal's
-        uint32 MistGoneAt = 0, MistWatchedAt = 0;   // game ms
-        uint32 RenewingMistAt = 0, TidalMistAt = 0, HolyThreadAt = 0, ChainOfJadeAt = 0, RollingAt = 0;
-        uint32 JadeShelterAt = 0, EarthenCocoonAt = 0;
+        ObjectGuid MistLast;                        // the last channel's target
+        uint32 MistGoneAt = 0;                      // game ms
+        uint32 RenewingMistAt = 0, TidalMistAt = 0, ChainOfJadeAt = 0, RollingAt = 0;
 
         // The Threefold Grave: each Grave a circle at From (Until 0: none).
         struct GraveAt
@@ -2765,17 +2798,20 @@ namespace
         uint8 ExposedShots = 0, SteadyRecoveryShots = 0;
         bool FollowUpAim = false;
         // Scarlet Benediction: the allies the Hero's Echoes are on (oldest first); Temporal Anomaly's bubbles (each
-        // its end, its touch's timer and the allies it touched; game ms).
+        // its end, its touch's timer, the allies it touched and whether it Echoed one yet; game ms); Echo Chamber's
+        // last kept Echo (game ms).
         std::deque<ObjectGuid> Echoes;
         struct Anomaly
         {
             ObjectGuid Bubble;
             uint32 Until = 0, Timer = 0;
             std::set<ObjectGuid> Touched;
+            bool Echoed = false;
         };
         std::vector<Anomaly> Anomalies;
-        // The Evergrove: Tranquil Grove's last growth on each ally (game ms).
-        std::map<ObjectGuid, uint32> TranquilAt;
+        uint32 EchoChamberAt = 0;
+        // The Evergrove: Tranquil Grove's last growth and Grove Shelter's last shield on each ally (game ms).
+        std::map<ObjectGuid, uint32> TranquilAt, GroveShelterAt;
         // Iron Reckoning: the bulwark's window and what it holds (game ms).
         uint32 IronUntil = 0, IronMendAt = 0;
         float IronAbsorbed = 0.0f, IronSlamHit = 0.0f;
@@ -2786,7 +2822,7 @@ namespace
         // The Dawnbound Crusader: the vow, the mark, the echo's time and charges (game ms), Communion's turn,
         // Shared Pilgrimage's places.
         ObjectGuid Vow, DawnMark;
-        uint32 DawnEchoAt = 0, FrostDawnUntil = 0, GraceUntil = 0, OathAt = 0;
+        uint32 DawnEchoAt = 0, GraceUntil = 0, OathAt = 0;
         bool CommunionStrike = false, PilgrimCharge = false;
         Position PilgrimHero, PilgrimVow;
         Position SacredAt;                          // Sacred Ground's patch (SacredUntil 0: none)
@@ -2884,7 +2920,9 @@ namespace
         // Guiding Light.
         ObjectGuid StarBearer;
         uint32 StarUntil = 0, StarPulseTimer = 0, StarMovedAt = 0, StarArriveAt = 0, StarPulses = 0;
-        uint8 StarFocus = 0;                        // Guardian Star: pulses in a row on its bearer
+        uint8 StarFocus = 0;                        // the growth: pulses in a row on StarGrownOn
+        ObjectGuid StarGrownOn;
+        uint32 StarQuickAt = 0;                     // Quickened Light's last pulse (game ms)
         bool StarTravelling = false;
 
         // Elune's Guardian.
@@ -3963,79 +4001,54 @@ namespace
         return ally ? ally->GetAura(SPELL_WELLSPRING_MARK, player->GetGUID()) : nullptr;
     }
 
-    // A Wellspring laid on the bearer, or renewed (18 sec; Lasting Spring 22).
-    void LayWell(Player* player, Unit* bearer)
+    // The Wellspring's bearer while it lasts, else nullptr.
+    Unit* WellBearer(Player* player)
     {
-        int32 ms = HasWellMarker(player, MOD_LASTING_SPRING) ? LASTING_WELL_MS : WELL_MS;
-        Aura* well = WellOn(player, bearer);
+        State& state = StateOf(player);
+        Unit* bearer = state.WellBearer ? ObjectAccessor::GetUnit(*player, state.WellBearer) : nullptr;
+        return bearer && bearer->IsInMap(player) && WellOn(player, bearer) ? bearer : nullptr;
+    }
+
+    // The most the Wellspring holds: 300% of spell power (Lasting Spring: 30% more).
+    float WellMost(Player* player)
+    {
+        return WellPower(player) * WELL_MOST_POWER
+            * (HasWellMarker(player, MOD_LASTING_SPRING) ? LASTING_MOST : 1.0f);
+    }
+
+    // What the Wellspring holds, shown on its mark (the dummy's amount).
+    void ShowWell(Player* player)
+    {
+        if (Aura* well = WellOn(player, WellBearer(player)))
+            if (AuraEffect* effect = well->GetEffect(EFFECT_0))
+                effect->ChangeAmount(int32(StateOf(player).WellStored));
+    }
+
+    // Riptide on an ally: the Wellspring there for 20 sec (renewed), moved off its last bearer with what it holds.
+    void PlaceWell(Player* player, Unit* ally)
+    {
+        State& state = StateOf(player);
+        if (Unit* old = state.WellBearer ? ObjectAccessor::GetUnit(*player, state.WellBearer) : nullptr; old != ally)
+            if (old)
+                old->RemoveAurasDueToSpell(SPELL_WELLSPRING_MARK, player->GetGUID());
+        Aura* well = WellOn(player, ally);
         if (!well)
-            well = player->AddAura(SPELL_WELLSPRING_MARK, bearer);
-        if (well)
-        {
-            well->SetMaxDuration(ms);
-            well->SetDuration(ms);
-        }
+            well = player->AddAura(SPELL_WELLSPRING_MARK, ally);
+        if (!well)
+            return;
+        well->SetMaxDuration(WELL_MS);
+        well->SetDuration(WELL_MS);
+        state.WellBearer = ally->GetGUID();
+        ShowWell(player);
     }
 
-    // A Riptide or Renew of the Hero's on the bearer with their Wellspring (direct): Riptide's charge (the
-    // interaction), Riptide Spring, Renewing Spring.
-    void WellTouch(Player* player, Unit* bearer, uint32 firstRank)
-    {
-        if (!WellOn(player, bearer))
-            return;
-        State& state = StateOf(player);
-        if (firstRank == SPELL_RIPTIDE)
-        {
-            state.WellRiptideUntil = Now() + WELL_CHARGE_MS;
-            if (HasWellMarker(player, MOD_RIPTIDE_SPRING))
-            {
-                LayWell(player, bearer);
-                std::vector<Unit*> others = InjuredAllies(player, bearer, RIPTIDE_SPRING_RANGE, bearer);
-                if (!others.empty() && Ready(state.RiptideSpringAt, RIPTIDE_SPRING_EVERY_MS))
-                {
-                    state.RiptideSpringAt = Now();
-                    Mend(player, others.front(), SPELL_RIPTIDE_SPRING, WellPower(player) * RIPTIDE_SPRING_POWER);
-                }
-            }
-        }
-        else if (firstRank == SPELL_RENEW && HasWellMarker(player, MOD_RENEWING_SPRING))
-        {
-            LayWell(player, bearer);
-            state.WellRenewCharge = true;
-        }
-        else if (firstRank == SPELL_HOLY_SHOCK_HEAL && HasWellMarker(player, MOD_GUIDED_CURRENT))
-            state.GuidedUntil = Now() + GUIDED_MS;
-    }
-
-    // Earth Shield's heal on the bearer: their Wellspring renewed; Flowing Waters.
-    void WellShield(Player* player, Unit* bearer)
-    {
-        if (!WellOn(player, bearer))
-            return;
-        LayWell(player, bearer);
-        State& state = StateOf(player);
-        if (!HasWellMarker(player, MOD_FLOWING_WATERS) || !Ready(state.FlowingAt, FLOWING_EVERY_MS))
-            return;
-        std::vector<Unit*> allies = InjuredAllies(player, bearer, FLOWING_RANGE_WELL, bearer);
-        if (allies.empty())
-            return;
-        state.FlowingAt = Now();
-        Mend(player, allies.front(), SPELL_FLOWING_WATERS, WellPower(player) * FLOWING_POWER);
-    }
-
-    // One release's heal on an ally and its Undertow (Tidal Shelter, Renewing Current, Jade Current, Shielded
-    // Spring) and Widening Waters.
+    // One release's heal on an ally and its Undertow (Tidal Shelter, Renewing Current, Shielded Spring), Deep
+    // Current and Widening Waters.
     void WellHeal(Player* player, Unit* from, Unit* ally, float amount)
     {
         ObjectGuid me = player->GetGUID();
         if (HasWellMarker(player, MOD_DEEP_CURRENT))
             amount *= ally->GetHealthPct() < DEEP_CURRENT_BELOW_PCT ? DEEP_CURRENT : DEEP_CURRENT_ABOVE;
-        if (HasWellMarker(player, MOD_TIDAL_SURGE))
-            if (Aura* riptide = ally->GetAuraOfRankedSpell(SPELL_RIPTIDE, me))
-            {
-                amount *= TIDAL_SURGE;
-                ExtendAura(riptide, TIDAL_SURGE_MS, TIDAL_SURGE_MOST_MS);
-            }
         int32 heal = std::max<int32>(1, int32(amount));
         int32 effective = Effective(ally, heal);
         if (from != ally)
@@ -4044,12 +4057,6 @@ namespace
         if (HasWellMarker(player, MOD_WIDENING_WATERS))
             Refresh(player, ally, SPELL_WIDENING_WATERS,
                 std::max<int32>(1, int32(WellPower(player) * WIDENING_POWER / WIDENING_TICKS)));
-        // Jade Current: a share of the mist's tick, which gets the Hero's healing done bonuses only as it lands (its
-        // amount is without them): the heal ignores their modifiers, so they go on here (paid once).
-        if (HasWellMarker(player, MOD_JADE_CURRENT))
-            if (AuraEffect const* mist = RankedEffect(ally, SPELL_SOOTHING_MIST, me))
-                Mend(player, ally, SPELL_JADE_CURRENT, mist->GetAmount() * JADE_CURRENT_SHARE
-                    * player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT));
         if (effective <= 0)
             return;
         if (HasWellMarker(player, MOD_TIDAL_SHELTER))
@@ -4061,39 +4068,124 @@ namespace
             Refresh(player, ally, SPELL_SHIELDED_SPRING, int32(effective * SHIELDED_SHARE));
     }
 
-    // The bearer's Wellspring released by a Chain Heal that healed them for received (before overhealing).
-    void ReleaseWell(Player* player, Unit* bearer, float received)
+    // The Wellspring's own heals (they never fill it).
+    bool WellOwnHeal(uint32 spellId)
+    {
+        return spellId == SPELL_WELLSPRING_HEAL || spellId == SPELL_RENEWING_CURRENT
+            || spellId == SPELL_FLOWING_WATERS || spellId == SPELL_WIDENING_WATERS || spellId == SPELL_RIPTIDE_SPRING;
+    }
+
+    // A heal of the Hero's on the bearer (healed: what it healed, no overhealing) fills the Wellspring with 60% of
+    // it (Renewing Spring: their Renew three times as much). Overflow: what it cannot hold, 70% of it to the most
+    // injured other ally at once.
+    void WellFill(Player* player, Unit* bearer, uint32 firstRank, float healed)
+    {
+        if (healed <= 0.0f)
+            return;
+        float more = healed * WELL_FILL;
+        if (firstRank == SPELL_RENEW && HasWellMarker(player, MOD_RENEWING_SPRING))
+            more *= RENEWING_FILL;
+        State& state = StateOf(player);
+        float room = std::max(0.0f, WellMost(player) - state.WellStored);
+        state.WellStored += std::min(more, room);
+        ShowWell(player);
+        if (more > room && HasWellMarker(player, MOD_WELL_OVERFLOW))
+        {
+            std::vector<Unit*> others = InjuredAllies(player, bearer, WELL_RANGE, bearer);
+            if (!others.empty())
+                WellHeal(player, bearer, others.front(), (more - room) * OVERFLOW_SHARE);
+        }
+    }
+
+    // A Riptide or Holy Shock of the Hero's (direct): Riptide places the Wellspring there, charges the next release
+    // and Riptide Spring; Holy Shock's heal on the bearer, Guided Current.
+    void WellTouch(Player* player, Unit* ally, uint32 firstRank)
+    {
+        State& state = StateOf(player);
+        if (firstRank == SPELL_RIPTIDE)
+        {
+            PlaceWell(player, ally);
+            if (!WellOn(player, ally))
+                return;
+            state.WellRiptideUntil = Now() + WELL_CHARGE_MS;
+            if (HasWellMarker(player, MOD_RIPTIDE_SPRING) && Ready(state.RiptideSpringAt, RIPTIDE_SPRING_EVERY_MS))
+            {
+                std::vector<Unit*> others = InjuredAllies(player, ally, RIPTIDE_SPRING_RANGE, ally);
+                if (!others.empty())
+                {
+                    state.RiptideSpringAt = Now();
+                    Mend(player, others.front(), SPELL_RIPTIDE_SPRING, WellPower(player) * RIPTIDE_SPRING_POWER);
+                }
+            }
+        }
+        else if (firstRank == SPELL_HOLY_SHOCK_HEAL && ally == WellBearer(player)
+            && HasWellMarker(player, MOD_GUIDED_CURRENT))
+            state.GuidedUntil = Now() + GUIDED_MS;
+    }
+
+    // Each tick of the Hero with the Wellspring: Flowing Waters every 6 sec; out of combat the store drains.
+    void WellTick(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!player->IsInCombat() && state.WellStored > 0.0f)
+        {
+            state.WellStored = 0.0f;
+            ShowWell(player);
+        }
+        Unit* bearer = WellBearer(player);
+        if (!bearer || !HasWellMarker(player, MOD_FLOWING_WATERS) || !player->IsInCombat()
+            || !Ready(state.FlowingAt, FLOWING_EVERY_MS))
+            return;
+        std::vector<Unit*> allies = InjuredAllies(player, bearer, FLOWING_RANGE_WELL, bearer);
+        if (allies.empty())
+            return;
+        state.FlowingAt = Now();
+        Mend(player, allies.front(), SPELL_FLOWING_WATERS, WellPower(player) * FLOWING_POWER);
+    }
+
+    // Chain Heal on the bearer releases the Wellspring: to the most injured other ally within 12.5 yards (Widening
+    // Waters 18, Long Reach 20), at most 150% of spell power each, then on to the next, up to 3; what is left stays
+    // (no one injured: nothing spent). Riptide's charge 20% more; Long Reach 20% more; Split Tributary 30% more, no
+    // ally more than half; Concentrated Current the first 30% more; Guided Current one more ally for 25%.
+    void ReleaseWell(Player* player, Unit* bearer)
     {
         State& state = StateOf(player);
         float range = HasWellMarker(player, MOD_LONG_REACH) ? LONG_REACH
             : HasWellMarker(player, MOD_WIDENING_WATERS) ? WIDENING_RANGE : WELL_RANGE;
-        float amount = received * WELLSPRING_SHARE;
-        if (HasWellMarker(player, MOD_LASTING_SPRING))
-            amount *= LASTING_SPRING;
+        std::vector<Unit*> allies = InjuredAllies(player, bearer, range, bearer);
+        if (allies.empty() || state.WellStored <= 0.0f)
+            return;
+        float amount = state.WellStored;
+        state.WellStored = 0.0f;
         if (HasWellMarker(player, MOD_LONG_REACH))
             amount *= LONG_REACH_MORE;
-        if (HasWellMarker(player, MOD_CONCENTRATED_CURRENT))
-            amount *= CONCENTRATED_CURRENT;
         if (state.WellRiptideUntil && Now() < state.WellRiptideUntil)
             amount *= WELL_RIPTIDE;
         state.WellRiptideUntil = 0;
-        if (state.WellRenewCharge)
-            amount *= RENEWING_SPRING;
-        state.WellRenewCharge = false;
-        std::vector<Unit*> allies = InjuredAllies(player, bearer, range, bearer);
-        if (allies.empty())
-        {
-            WellHeal(player, bearer, bearer, received * BEARER_SHARE);
-            return;
-        }
-        bool split = HasWellMarker(player, MOD_SPLIT_TRIBUTARY) && allies.size() >= SPLIT_ALLIES;
+        bool split = HasWellMarker(player, MOD_SPLIT_TRIBUTARY);
+        if (split)
+            amount *= SPLIT_MORE;
         bool guided = state.GuidedUntil && Now() < state.GuidedUntil;
         state.GuidedUntil = 0;
-        std::size_t count = split ? SPLIT_ALLIES : 1;
-        for (std::size_t i = 0; i < count; ++i)
-            WellHeal(player, bearer, allies[i], amount * (split ? SPLIT_SHARE : 1.0f));
-        if (guided && allies.size() > count)
-            WellHeal(player, bearer, allies[count], amount * GUIDED_SHARE);
+        float each = WellPower(player) * WELL_FLOW_EACH;
+        float left = amount;
+        std::size_t reached = 0;
+        for (Unit* ally : allies)
+        {
+            if (reached >= WELL_FLOW_ALLIES || left <= 0.0f)
+                break;
+            float give = std::min(left, each);
+            if (split)
+                give = std::min(give, amount / 2.0f);
+            bool first = reached == 0 && HasWellMarker(player, MOD_CONCENTRATED_CURRENT);
+            WellHeal(player, bearer, ally, give * (first ? CONCENTRATED_CURRENT : 1.0f));
+            left -= give;
+            ++reached;
+        }
+        state.WellStored = std::min(WellMost(player), std::max(0.0f, left));
+        if (guided && allies.size() > reached)
+            WellHeal(player, bearer, allies[reached], amount * GUIDED_SHARE);
+        ShowWell(player);
     }
 
     // The first effect of any rank of a spell's aura of the caster's on the unit (the Monk's spells have ranks).
@@ -4119,14 +4211,15 @@ namespace
         return allies.empty() ? nullptr : allies.front();
     }
 
-    // One Wandering Mist's heal on the ally, and what follows it: Renewing Mist, Tidal Mist, Jade Shelter, Earthen
-    // Cocoon.
+    // One Wandering Mist's heal on the ally, and what follows it: Renewing Mist, Tidal Mist, Lingering Mist, Jade
+    // Shelter, Earthen Cocoon.
     void MistHeal(Player* player, Unit* ally, float raw)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
         int32 amount = std::max<int32>(1, int32(raw));
         int32 effective = Effective(ally, amount);
+        bool low = ally->GetHealthPct() < COCOON_BELOW_PCT;
         player->CastCustomSpell(ally, SPELL_WANDERING_MIST, &amount, nullptr, nullptr, true);
         if (HasMistMarker(player, MOD_RENEWING_MIST) && Ready(state.RenewingMistAt, RENEWING_MIST_EVERY_MS))
             if (Aura* renew = ally->GetAuraOfRankedSpell(SPELL_RENEW, me))
@@ -4134,6 +4227,9 @@ namespace
                 state.RenewingMistAt = Now();
                 ExtendAura(renew, MIST_RENEW_MS, MIST_RENEW_MOST_MS);
             }
+        if (HasMistMarker(player, MOD_LINGERING_MIST))
+            Refresh(player, ally, SPELL_LINGERING_MIST, std::max<int32>(1,
+                int32(TickBeforeHealingDone(player, raw * MIST_LINGERING_SHARE / MIST_LINGERING_TICKS))));
         if (effective <= 0)
             return;
         if (HasMistMarker(player, MOD_TIDAL_MIST) && ally->GetAuraOfRankedSpell(SPELL_RIPTIDE, me)
@@ -4147,76 +4243,62 @@ namespace
                 player->CastCustomSpell(others.front(), SPELL_TIDAL_MIST, &heal, nullptr, nullptr, true);
             }
         }
-        if (HasMistMarker(player, MOD_JADE_SHELTER) && Ready(state.JadeShelterAt, JADE_SHELTER_EVERY_MS))
-        {
-            state.JadeShelterAt = Now();
+        if (HasMistMarker(player, MOD_JADE_SHELTER))
             Refresh(player, ally, SPELL_JADE_SHELTER, std::max<int32>(1, int32(effective * JADE_SHELTER_SHARE)));
-        }
-        if (HasMistMarker(player, MOD_EARTHEN_COCOON) && HasEarthShield(player, ally)
-            && Ready(state.EarthenCocoonAt, EARTHEN_COCOON_EVERY_MS))
-        {
-            state.EarthenCocoonAt = Now();
+        if (HasMistMarker(player, MOD_EARTHEN_COCOON) && low)
             Refresh(player, ally, SPELL_EARTHEN_COCOON, std::max<int32>(1, int32(effective * EARTHEN_COCOON_SHARE)));
-        }
     }
 
-    // A Wandering Mist: to the most injured ally within 20 yards of the channel target (30 with Flowing Currents), or
-    // to two at 15% each (Drifting Mist); 15% more on the Hero's Renew target, 25% more below half health (Gathering
-    // Mists).
-    void Wander(Player* player, Unit* channelTarget, float tick)
+    // The Wandering Mist's own heals, and Vivify's splash (they never spill).
+    bool MistOwnHeal(uint32 spellId)
     {
-        float range = HasMistMarker(player, MOD_FLOWING_CURRENTS) ? FLOWING_RANGE : WANDER_RANGE;
-        std::vector<Unit*> allies = InjuredAllies(player, channelTarget, range, channelTarget);
+        return spellId == SPELL_WANDERING_MIST || spellId == SPELL_LESSER_ENVELOPING_MIST
+            || spellId == SPELL_ROLLING_MIST || spellId == SPELL_TIDAL_MIST || spellId == SPELL_LINGERING_MIST
+            || spellId == SPELL_VIVIFY_SPLASH;
+    }
+
+    // A heal of the Hero's on their Soothing Mist target while they channel it (heal: as it landed, before
+    // overhealing) spills over: a Wandering Mist of 60% of it to the most injured other ally within 20 yards of the
+    // target (Flowing Currents: 30, and on to one more for 20%; Drifting Mist: 2 allies, 60% each); 15% more on the
+    // Hero's Renew target (Renewing Breath: 60%), 60% more below half health (Gathering Mists); Holy Thread's Holy
+    // Shock twice as much.
+    void Wander(Player* player, Unit* channelTarget, uint32 firstRank, float heal)
+    {
+        if (firstRank == SPELL_HOLY_SHOCK_HEAL && HasMistMarker(player, MOD_HOLY_THREAD))
+            heal *= HOLY_THREAD_MORE;
+        bool flowing = HasMistMarker(player, MOD_FLOWING_CURRENTS);
+        std::vector<Unit*> allies = InjuredAllies(player, channelTarget, flowing ? FLOWING_RANGE : WANDER_RANGE,
+            channelTarget);
         bool drifting = HasMistMarker(player, MOD_DRIFTING_MIST);
-        if (allies.size() > (drifting ? 2u : 1u))
-            allies.resize(drifting ? 2 : 1);
-        for (Unit* ally : allies)
+        std::size_t reach = drifting ? 2 : 1;
+        for (std::size_t i = 0; i < allies.size() && i < reach; ++i)
         {
-            float amount = tick * (drifting ? DRIFTING_SHARE : WANDER_SHARE);
+            Unit* ally = allies[i];
+            float amount = heal * WANDER_SHARE * (drifting ? DRIFTING_SHARE : 1.0f);
             if (ally->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
-                amount *= MIST_RENEW;
+                amount *= HasMistMarker(player, MOD_RENEWING_BREATH) ? BREATH_RENEW : MIST_RENEW;
             if (HasMistMarker(player, MOD_GATHERING_MISTS) && ally->GetHealthPct() < GATHERING_BELOW_PCT)
                 amount *= GATHERING_MISTS;
             MistHeal(player, ally, amount);
+            if (flowing && allies.size() > reach + i)
+                MistHeal(player, allies[reach + i], amount * FLOWING_JUMP);
         }
     }
 
-    // Holy Shock or Chain Heal begun on the Soothing Mist target (the channel then ends): their heal there still
-    // counts as on the channel target (Holy Thread, Chain of Jade).
-    void MistWatch(Player* player)
+    // Holy Shock (Holy Thread) or Chain Heal (Chain of Jade, once every 8 sec) begun on the Soothing Mist target:
+    // woven into the channel (true: cast at once, the channel kept).
+    bool MistWeave(Player* player, Unit* target, uint32 firstRank)
     {
-        if (Unit* target = MistChannelTarget(player))
-        {
-            State& state = StateOf(player);
-            state.MistWatched = target->GetGUID();
-            state.MistWatchedAt = Now();
-        }
-    }
-
-    // Holy Shock's heal or Chain Heal's first on the channel target: Holy Thread, Chain of Jade.
-    void MistTechnique(Player* player, Unit* target, uint32 firstRank, float heal)
-    {
+        if (!target || target != MistChannelTarget(player))
+            return false;
+        if (firstRank == SPELL_HOLY_SHOCK)
+            return HasMistMarker(player, MOD_HOLY_THREAD);
         State& state = StateOf(player);
-        bool watched = target == MistChannelTarget(player)
-            || (target->GetGUID() == state.MistWatched && Now() - state.MistWatchedAt <= uint32(MIST_WATCH_MS));
-        if (!watched || heal <= 0.0f)
-            return;
-        Unit* ally = SecondaryAlly(player, target);
-        if (!ally)
-            return;
-        if (firstRank == SPELL_HOLY_SHOCK_HEAL && HasMistMarker(player, MOD_HOLY_THREAD)
-            && Ready(state.HolyThreadAt, HOLY_THREAD_EVERY_MS))
-        {
-            state.HolyThreadAt = Now();
-            int32 amount = std::max<int32>(1, int32(heal * HOLY_THREAD_SHARE));
-            player->CastCustomSpell(ally, SPELL_HOLY_THREAD, &amount, nullptr, nullptr, true);
-        }
-        else if (firstRank == SPELL_CHAIN_HEAL && HasMistMarker(player, MOD_CHAIN_OF_JADE)
-            && Ready(state.ChainOfJadeAt, CHAIN_OF_JADE_EVERY_MS))
-        {
-            state.ChainOfJadeAt = Now();
-            MistHeal(player, ally, heal * CHAIN_OF_JADE_SHARE);
-        }
+        if (firstRank != SPELL_CHAIN_HEAL || !HasMistMarker(player, MOD_CHAIN_OF_JADE)
+            || !Ready(state.ChainOfJadeAt, CHAIN_OF_JADE_EVERY_MS))
+            return false;
+        state.ChainOfJadeAt = Now();
+        return true;
     }
 
     // ---- Shared by the runes below ----------------------------------------------------------------------------
@@ -4780,8 +4862,7 @@ namespace
         return Valid(player, mark) && mark->GetAura(SPELL_DAWN_MARK, player->GetGUID()) ? mark : nullptr;
     }
 
-    // One echo's effect on a unit from the vow: a heal (Chain of Grace) or a strike (Frostfire Dawn, Crusader's
-    // Flame).
+    // One echo's touch on a unit from the vow: a heal, or a strike (Crusader's Flame: Fire too on their Flame Shock).
     void DawnTouch(Player* player, Unit* from, Unit* unit, float amount, bool heal)
     {
         ObjectGuid me = player->GetGUID();
@@ -4797,29 +4878,30 @@ namespace
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
     }
 
-    // A Dawn Echo from the vow (scale: Steadfast's again); the Doctrine, its shape and what follows.
+    // A Dawn Echo from the vow (scale: Steadfast's again): it heals the most injured ally within 10 yards of the vow
+    // and strikes the marked enemy within 20 yards of them, in the Doctrine's mix; its shape and what follows.
     void DawnEcho(Player* player, float scale)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
         Unit* vow = VowOf(player);
         float power = DawnPower(player) * scale;
-        // The Doctrine: a heal (and how much) or a strike.
-        bool heal = true;
-        float amount = power * DAWN_POWER;
+        // The Doctrine: the heal's share and the strike's.
+        float healPart = DAWN_POWER, strikePart = DAWN_STRIKE;
         if (HasDawnMarker(player, MOD_MERCY))
-            amount = power * MERCY_POWER;
+            healPart = MERCY_POWER;
         else if (HasDawnMarker(player, MOD_RETRIBUTION))
-            heal = false, amount = power * RETRIBUTION_POWER;
+            healPart = RETRIBUTION_HEAL, strikePart = RETRIBUTION_POWER;
         else if (HasDawnMarker(player, MOD_COMMUNION))
         {
-            heal = !state.CommunionStrike;
-            state.CommunionStrike = !state.CommunionStrike;
-            amount = power * (heal ? COMMUNION_HEAL : COMMUNION_STRIKE);
+            bool striking = state.CommunionStrike;
+            state.CommunionStrike = !striking;
+            healPart = striking ? COMMUNION_LOW : COMMUNION_HEAL;
+            strikePart = striking ? COMMUNION_STRIKE : DAWN_STRIKE;
         }
         else if (HasDawnMarker(player, MOD_EARTHEN_OATH) && vow->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, me))
         {
-            amount = power * EARTHEN_OATH_POWER;
+            healPart = EARTHEN_OATH_POWER;
             Ward(player, vow, SPELL_RADIANT_WARD, power * EARTHEN_OATH_WARD);
             if (Aura* ward = vow->GetAura(SPELL_RADIANT_WARD, me))
             {
@@ -4828,64 +4910,74 @@ namespace
             }
         }
         else if (HasDawnMarker(player, MOD_CRUSADERS_FLAME))
-            heal = false, amount = power * CRUSADERS_FLAME_POWER;
-        // The targets: the most injured allies within 10 yards of the vow, or the marked enemy within 20.
-        std::vector<Unit*> targets;
+            healPart = FLAME_HEAL, strikePart = CRUSADERS_FLAME_POWER;
+        float heal = power * healPart, strike = power * strikePart;
         Unit* mark = DawnMarked(player);
-        if (heal)
-            targets = InjuredAllies(player, vow, DAWN_REACH, nullptr);
-        else if (mark && mark->IsWithinDistInMap(vow, DAWN_STRIKE_REACH))
+        if (mark && !mark->IsWithinDistInMap(vow, DAWN_STRIKE_REACH))
+            mark = nullptr;
+        // The allies healed: the most injured within 10 yards of the vow; Dawnwave, up to 3 on the way from the vow
+        // toward the mark (no mark: near the vow), 70% each. The enemies struck: the mark; Dawnwave, up to 3 on the
+        // way, 70% each (the mark alone: in full).
+        std::vector<Unit*> allies = InjuredAllies(player, vow, DAWN_REACH, nullptr);
+        std::vector<Unit*> enemies;
+        if (mark)
+            enemies.push_back(mark);
+        std::size_t healed = std::min<std::size_t>(1, allies.size());
+        float healShare = 1.0f, strikeShare = 1.0f;
+        if (HasDawnMarker(player, MOD_DAWNWAVE))
         {
-            targets.push_back(mark);
-            for (Unit* enemy : EnemiesAround(player, mark, SUNBURST_RADIUS))
-                if (enemy != mark)
-                    targets.push_back(enemy);
-        }
-        if (targets.empty())
-            return;
-        if (!heal && state.FrostDawnUntil && Now() < state.FrostDawnUntil)
-        {
-            state.FrostDawnUntil = 0;
-            Strike(player, targets.front(), SPELL_FROSTFIRE_DAWN, power * FROSTFIRE_DAWN_POWER);
-        }
-        std::size_t count = 1;
-        float share = 1.0f;
-        if (HasDawnMarker(player, MOD_DAWNWAVE) && mark)
-        {
-            // From the vow toward the marked enemy: up to 3 on the way, half each.
-            std::vector<Unit*> path;
-            std::vector<Unit*> pool = heal ? InjuredAllies(player, vow, vow->GetExactDist2d(mark) + DAWN_REACH, nullptr)
-                : EnemiesAround(player, vow, vow->GetExactDist2d(mark) + DAWN_REACH);
-            for (Unit* unit : pool)
-                if (path.size() < DAWNWAVE_TARGETS
-                    && SegmentDist(unit->GetPosition(), vow->GetPosition(), mark->GetPosition()) <= DAWNWAVE_HALF_WIDTH)
-                    path.push_back(unit);
-            if (!path.empty())
+            healShare = DAWNWAVE_SHARE;
+            if (mark)
             {
-                targets = path;
-                count = path.size();
-                share = DAWNWAVE_SHARE;
+                float reach = vow->GetExactDist2d(mark) + DAWN_REACH;
+                auto onPath = [&](Unit* unit)
+                {
+                    return SegmentDist(unit->GetPosition(), vow->GetPosition(), mark->GetPosition())
+                        <= DAWNWAVE_HALF_WIDTH;
+                };
+                std::vector<Unit*> path;
+                for (Unit* ally : InjuredAllies(player, vow, reach, nullptr))
+                    if (path.size() < DAWNWAVE_TARGETS && onPath(ally))
+                        path.push_back(ally);
+                if (!path.empty())
+                    allies = path;
+                for (Unit* enemy : EnemiesAround(player, vow, reach))
+                    if (enemy != mark && enemies.size() < DAWNWAVE_TARGETS && onPath(enemy))
+                        enemies.push_back(enemy);
+                if (enemies.size() > 1)
+                    strikeShare = DAWNWAVE_SHARE;
+            }
+            healed = std::min(DAWNWAVE_TARGETS, allies.size());
+        }
+        for (std::size_t i = 0; i < healed; ++i)
+            DawnTouch(player, vow, allies[i], heal * healShare, true);
+        float dealt = 0.0f;
+        for (Unit* enemy : enemies)
+        {
+            DawnTouch(player, vow, enemy, strike * strikeShare, false);
+            // Dawnfire: the strike 50% more, and what that dealt heals the most injured ally near the vow.
+            if (HasDawnMarker(player, MOD_DAWNFIRE))
+            {
+                float more = strike * strikeShare * DAWNFIRE_MORE * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
+                Strike(player, enemy, SPELL_DAWNFIRE, more);
+                dealt += more * DAWNFIRE_DEALT;
             }
         }
-        else if (HasDawnMarker(player, MOD_DAWNWAVE))
-            count = std::min<std::size_t>(DAWNWAVE_TARGETS, targets.size()), share = DAWNWAVE_SHARE;
-        count = std::min(count, targets.size());
-        for (std::size_t i = 0; i < count; ++i)
-            DawnTouch(player, vow, targets[i], amount * share, heal);
-        std::size_t next = count;
+        if (dealt > 0.0f && !allies.empty())
+            Mend(player, allies.front(), SPELL_DAWN_ECHO_HEAL, dealt * DAWNFIRE_SHARE * RUNE_THIRD);
+        std::size_t next = healed;
         auto more = [&](float part)
         {
-            if (next < targets.size())
-                DawnTouch(player, vow, targets[next++], amount * part, heal);
+            if (next < allies.size())
+                DawnTouch(player, vow, allies[next++], heal * part, true);
         };
         if (HasDawnMarker(player, MOD_SUNBURST))
         {
             vow->CastSpell(vow, SPELL_SUNBURST, true);
             for (std::size_t i = 0; i < SUNBURST_TARGETS; ++i)
-                if (next < targets.size() && targets[next]->IsWithinDist2d(vow, SUNBURST_RADIUS + DAWN_REACH))
-                    more(SUNBURST_SHARE);
+                more(SUNBURST_SHARE);
         }
-        if (heal && state.GraceUntil && Now() < state.GraceUntil)
+        if (state.GraceUntil && Now() < state.GraceUntil)
         {
             state.GraceUntil = 0;
             more(DAWN_GRACE_SHARE);
@@ -4920,7 +5012,7 @@ namespace
         }
     }
 
-    // Crusader Strike on the marked enemy, Holy Shock, Searing Vow's Lava Lash: an echo (3 sec apart).
+    // Judgment, Crusader Strike on the marked enemy, Holy Shock, Searing Vow's Lava Lash: an echo (3 sec apart).
     void SendEcho(Player* player)
     {
         State& state = StateOf(player);
@@ -4930,9 +5022,9 @@ namespace
         DawnEcho(player, 1.0f);
     }
 
-    // The Dawnbound Crusader's other abilities (the Hero's own): Judgment marks; Crusader Strike on the mark, Holy
-    // Shock (Steadfast's afterimage first) and Lava Lash on it (Searing Vow) echo; Frostbolt on it (Frostfire Dawn),
-    // Chain Heal on the vow (Chain of Grace).
+    // The Dawnbound Crusader's other abilities (the Hero's own): Judgment marks and echoes; Crusader Strike on the
+    // mark, Holy Shock (Steadfast's afterimage first) and Lava Lash on it (Searing Vow) echo; Chain Heal on the vow
+    // (Chain of Grace).
     void DawnAbility(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -4945,6 +5037,7 @@ namespace
                 old->RemoveAurasDueToSpell(SPELL_DAWN_MARK, me);
             state.DawnMark = target->GetGUID();
             Lasting(player, target, SPELL_DAWN_MARK, DAWN_MARK_MS);
+            SendEcho(player);
             return;
         }
         Unit* mark = DawnMarked(player);
@@ -4958,8 +5051,6 @@ namespace
         }
         else if (firstRank == SPELL_LAVA_LASH && target == mark && HasDawnMarker(player, MOD_SEARING_VOW))
             SendEcho(player);
-        else if (firstRank == SPELL_FROSTBOLT && target == mark && HasDawnMarker(player, MOD_FROSTFIRE_DAWN))
-            state.FrostDawnUntil = Now() + DAWN_CHARGE_MS;
         else if (firstRank == SPELL_CHAIN_HEAL && target == VowOf(player) && HasDawnMarker(player, MOD_CHAIN_OF_GRACE))
             state.GraceUntil = Now() + DAWN_CHARGE_MS;
     }
@@ -6517,7 +6608,7 @@ namespace
         StateOf(player).Anomalies.push_back(anomaly);
     }
 
-    // Each bubble: every 0.5 sec, the allies within 4 yards of it it has not touched yet shielded and Echoed.
+    // Each bubble: every 0.5 sec, the allies within 4 yards of it it has not touched yet shielded; the first Echoed.
     void AnomalyTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -6541,14 +6632,18 @@ namespace
                     {
                         Ward(player, ally, SPELL_ANOMALY_SHIELD,
                             RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * ANOMALY_SHIELD_POWER);
-                        AddEcho(player, ally);
+                        if (!itr->Echoed)
+                        {
+                            itr->Echoed = true;
+                            AddEcho(player, ally);
+                        }
                     }
             }
             ++itr;
         }
     }
 
-    // Stasis: Holy Light, Flash of Light, Flash Heal and Greater Heal instant, 3 casts in all (one aura for the
+    // Stasis: Holy Light, Flash of Light, Flash Heal and Greater Heal instant, 2 casts in all (one aura for the
     // Paladin's heals, one for the Priest's; each cast spends a charge of both).
     void EnterStasis(Player* player)
     {
@@ -6611,16 +6706,18 @@ namespace
         }
     }
 
-    // The Crimson Burst: up to 5 injured allies within 15 yards of the heal's target, 60% of it.
+    // The Crimson Burst: up to 5 injured allies within 15 yards of the heal's target, 120% of it (Crimson
+    // Absolution: 25% more, and a cleanse).
     void CrimsonBurst(Player* player, Unit* target, float heal)
     {
         std::vector<Unit*> allies = InjuredAllies(player, target, CRIMSON_BURST_RANGE, nullptr);
         if (allies.size() > CRIMSON_BURST_ALLIES)
             allies.resize(CRIMSON_BURST_ALLIES);
         bool absolve = HasScarletMarker(player, MOD_CRIMSON_ABSOLUTION);
+        float burst = heal * CRIMSON_BURST_SHARE * (absolve ? ABSOLUTION_MORE : 1.0f);
         for (Unit* ally : allies)
         {
-            Mend(player, ally, SPELL_CRIMSON_BURST, heal * CRIMSON_BURST_SHARE);
+            Mend(player, ally, SPELL_CRIMSON_BURST, burst);
             if (absolve)
                 CleanseOne(ally);
         }
@@ -6641,35 +6738,49 @@ namespace
     }
 
     // A direct heal of the Hero's (Holy Light, Flash of Light, Flash Heal, Greater Heal, or what counts as one) on an
-    // ally: at 5 Benediction, the Crimson Burst; their Echo there spent for the repeat and a Benediction; their Bloom
-    // there opened.
+    // ally: at 5 Benediction, the Crimson Burst; then every Echo of theirs within 40 yards released (each Echoed ally
+    // healed for 45% of the heal, a Benediction each; Echo Chamber keeps the last in place, once every 8 sec); their
+    // Bloom there opened.
     void ScarletDirectHeal(Player* player, Unit* target, uint32 firstRank, float heal)
     {
         if (player->HasAura(SPELL_STASIS_PRIEST) || player->HasAura(SPELL_STASIS_PALADIN))
             SpendStasis(player, firstRank);
         if (SpendBenediction(player))
             CrimsonBurst(player, target, heal);
-        if (TakeEcho(player, target))
+        State& state = StateOf(player);
+        Unit* beacon = HasScarletMarker(player, MOD_LIFEBINDERS_VOW) ? BeaconOf(player) : nullptr;
+        float share = HasScarletMarker(player, MOD_RESONANT_ECHO) ? RESONANT_ECHO_SHARE : SCARLET_ECHO_SHARE;
+        std::vector<Unit*> released;
+        for (ObjectGuid const& guid : std::vector<ObjectGuid>(state.Echoes.begin(), state.Echoes.end()))
         {
-            Unit* beacon = HasScarletMarker(player, MOD_LIFEBINDERS_VOW) ? BeaconOf(player) : nullptr;
-            float share = beacon == target ? LIFEBINDER_SHARE
-                : HasScarletMarker(player, MOD_RESONANT_ECHO) ? RESONANT_ECHO_SHARE : SCARLET_ECHO_SHARE;
-            float repeat = heal * share;
-            Mend(player, target, SPELL_SCARLET_ECHO_HEAL, repeat);
+            Unit* ally = ObjectAccessor::GetUnit(*player, guid);
+            if (!ally || !ally->IsAlive() || !ally->IsInMap(player)
+                || !player->IsWithinDistInMap(ally, SCARLET_RELEASE_RANGE))
+                continue;                                   // out of reach: kept for the next heal
+            if (!Echoed(player, ally))
+            {
+                TakeEcho(player, ally);
+                continue;
+            }
+            released.push_back(ally);
+        }
+        bool chamber = !released.empty() && HasScarletMarker(player, MOD_ECHO_CHAMBER)
+            && Ready(state.EchoChamberAt, ECHO_CHAMBER_EVERY_MS);
+        if (chamber)
+            state.EchoChamberAt = Now();
+        for (Unit* ally : released)
+        {
+            if (!(chamber && ally == released.back()))
+                TakeEcho(player, ally);
+            float repeat = heal * (ally == beacon ? LIFEBINDER_SHARE : share);
+            Mend(player, ally, SPELL_SCARLET_ECHO_HEAL, repeat);
             if (HasScarletMarker(player, MOD_LINGERING_LIGHT))
             {
                 int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
                     repeat * LINGERING_SHARE / float(LINGERING_LIGHT_MS / IN_MILLISECONDS))));
-                Lasting(player, target, SPELL_LINGERING_LIGHT, LINGERING_LIGHT_MS, &tick);
+                Lasting(player, ally, SPELL_LINGERING_LIGHT, LINGERING_LIGHT_MS, &tick);
             }
             GainBenediction(player);
-            if (HasScarletMarker(player, MOD_ECHO_CHAMBER))
-                for (Unit* ally : InjuredAllies(player, target, ECHO_CHAMBER_RANGE, target))
-                    if (!Echoed(player, ally))
-                    {
-                        AddEcho(player, ally);
-                        break;
-                    }
         }
         if (target->HasAura(SPELL_SCARLET_BLOOM, player->GetGUID()))
         {
@@ -6731,6 +6842,10 @@ namespace
                 }
                 break;
             default:
+                // Spiritbloom's heal (it counts as the heal it replaces) is a rune heal: its Echoes and burst repeat
+                // what it heals, rune power in.
+                if (id == SPELL_SPIRITBLOOM_PRIEST || id == SPELL_SPIRITBLOOM_PALADIN)
+                    heal /= RUNE_THIRD;
                 if (original && heal > 0.0f && DirectHeal(firstRank))
                     ScarletDirectHeal(player, target, firstRank, heal);
                 break;
@@ -6745,7 +6860,7 @@ namespace
         LegendaryRunes::CountHitAs(0, 0);
     }
 
-    // Verdant Embrace (Binding Heal's or Divine Favor's place): a leap to the ally, 120% of spell power, Echoed.
+    // Verdant Embrace (Binding Heal's or Divine Favor's place): a leap to the ally, 350% of spell power, Echoed.
     void VerdantEmbrace(Player* player, Unit* ally)
     {
         if (ally != player)
@@ -6758,7 +6873,7 @@ namespace
         AddEcho(player, ally);
     }
 
-    // Reversion (Renew's place): 15% of spell power every 2 sec for 12 sec; counts as Renew for the rune.
+    // Reversion (Renew's place): 25% of spell power every 2 sec for 12 sec; counts as Renew for the rune.
     void Reversion(Player* player, Unit* ally)
     {
         int32 tick = std::max<int32>(1,
@@ -6768,7 +6883,8 @@ namespace
     }
 
     // Dream Breath (Prayer of Healing's place): up to 5 allies in a 15 yard cone before the Hero, most injured first,
-    // 80% of spell power and 30% of it over 6 sec; with 5 Benediction, spent: 50% more and every one Echoed.
+    // 80% of spell power and 30% of it over 6 sec; with 5 Benediction, spent: 4.5 times as much and every one
+    // Echoed.
     void DreamBreath(Player* player)
     {
         bool spent = SpendBenediction(player);
@@ -6790,12 +6906,13 @@ namespace
         }
     }
 
-    // Spiritbloom (Greater Heal's or Holy Light's place): 150% of spell power on the ally, counting as the heal it
-    // replaces, and half of it on each of the 3 most injured other allies within 15 yards; with 5 Benediction,
-    // spent: whole. Its heals are the Priest's Greater Heal or the Paladin's Holy Light (their talents raise them).
+    // Spiritbloom (Greater Heal's or Holy Light's place): 200% of spell power on the ally, counting as the heal it
+    // replaces, and half of it on each of the 3 most injured other allies within 15 yards; with 5 Benediction, the
+    // others whole (the direct heal spends them for the Crimson Burst). Its heals are the Priest's Greater Heal or the
+    // Paladin's Holy Light (their talents raise them).
     void Spiritbloom(Player* player, Unit* ally)
     {
-        bool spent = SpendBenediction(player);
+        bool spent = Benediction(player) >= BENEDICTION_MOST;
         bool priest = KnownRank(player, SPELL_GREATER_HEAL) != 0;
         uint32 healSpell = priest ? SPELL_SPIRITBLOOM_PRIEST : SPELL_SPIRITBLOOM_PALADIN;
         float heal = float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * SPIRITBLOOM_POWER;
@@ -6856,24 +6973,55 @@ namespace
         return extras;
     }
 
-    // An extra Rejuvenation (15 sec): each 3 sec as much as the Hero's own Rejuvenation on the ally heals.
+    // How long the Hero's Rejuvenations last: 15 sec, 18 with Evergreen.
+    int32 GroveLasts(Player* player)
+    {
+        return HasGroveMarker(player, MOD_GROVE_EVERGREEN) ? EVERGREEN_MS : GROVE_ECHO_MS;
+    }
+
+    // The Hero's own Rejuvenation on the ally renewed to its full length (Evergreen: 18 sec), its tick kept.
+    void GroveRenewOwn(Player* player, Unit* ally)
+    {
+        if (Aura* own = ally->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
+        {
+            if (HasGroveMarker(player, MOD_GROVE_EVERGREEN))
+                own->SetMaxDuration(EVERGREEN_MS);
+            own->SetDuration(own->GetMaxDuration());
+        }
+    }
+
+    // An extra Rejuvenation (15 sec; Evergreen 18): each 3 sec half again as much as the Hero's own Rejuvenation on
+    // the ally heals (its aura's amount: Heartwood's bonus is added on its ticks, not in it).
     void GrowExtra(Player* player, Unit* ally, uint32 spellId)
     {
         Aura* own = ally->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID());
         AuraEffect const* effect = own ? own->GetEffect(EFFECT_0) : nullptr;
         if (!effect)
             return;
-        float tick = float(effect->GetAmount());
+        float tick = float(effect->GetAmount()) * GROVE_ECHO_SHARE;
         if (HasGroveMarker(player, MOD_GROVE_DEEP_ROOTS))
             tick *= DEEP_ROOTS;
         if (HasGroveMarker(player, MOD_GROVE_THORNED) && ally->GetAuraOfRankedSpell(SPELL_THORNS, player->GetGUID()))
             tick *= THORNED_GROVE;
         int32 points = std::max<int32>(1, int32(tick));
-        Lasting(player, ally, spellId, GROVE_ECHO_MS, &points);
+        Lasting(player, ally, spellId, GroveLasts(player), &points);
+    }
+
+    // Grove Shelter: an ally whose stack is grown full or renewed in full is shielded for 60% of spell power (6
+    // sec), once every 12 sec for each ally.
+    void GroveShelter(Player* player, Unit* ally)
+    {
+        if (!HasGroveMarker(player, MOD_GROVE_SHELTER))
+            return;
+        uint32& at = StateOf(player).GroveShelterAt[ally->GetGUID()];
+        if (!Ready(at, GROVE_SHELTER_EVERY_MS))
+            return;
+        at = Now();
+        Ward(player, ally, SPELL_GROVE_SHELTER, RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * GROVE_SHELTER);
     }
 
     // One more Rejuvenation on the ally: their own if it had none (the Hero's known rank, free), else the next
-    // extra one; at the full stack, every extra one renewed. Grove Shelter: reaching the full stack shields it.
+    // extra one; at the full stack, every extra one renewed. Grove Shelter: reaching or renewing the full stack.
     void GrowStack(Player* player, Unit* ally)
     {
         ObjectGuid me = player->GetGUID();
@@ -6889,6 +7037,7 @@ namespace
         {
             for (uint32 extra = 0; extra + 1 < most; ++extra)
                 GrowExtra(player, ally, SPELL_SECOND_REJUVENATION + extra);
+            GroveShelter(player, ally);
             return;
         }
         for (uint32 extra = 0; extra + 1 < most; ++extra)
@@ -6897,11 +7046,18 @@ namespace
                 GrowExtra(player, ally, SPELL_SECOND_REJUVENATION + extra);
                 break;
             }
-        if (stacks + 1 >= most && HasGroveMarker(player, MOD_GROVE_SHELTER))
-            Ward(player, ally, SPELL_GROVE_SHELTER, RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * GROVE_SHELTER);
+        if (stacks + 1 >= most)
+            GroveShelter(player, ally);
     }
 
-    // The ally grown to the full stack (Swift Grove, Innervating Grove).
+    // A full stack renewed in full, their own Rejuvenation too (Nourishing Grove, Lifebound).
+    void GroveRenewAll(Player* player, Unit* ally)
+    {
+        GroveRenewOwn(player, ally);
+        GrowStack(player, ally);
+    }
+
+    // The ally grown to the full stack (Innervating Grove).
     void GrowFull(Player* player, Unit* ally)
     {
         for (uint8 grown = 0; grown < GROVE_STACK + 1 && GroveStacks(player, ally) < GroveMost(player); ++grown)
@@ -6917,9 +7073,9 @@ namespace
         return nullptr;
     }
 
-    // The Hero's own Rejuvenation landed on the target (before: the stacks it had then; full: it was at full health
-    // then). On their Rejuvenation it grows a stack; at full health or on a full stack it seeks the most injured ally
-    // instead (taken back off the target if it had none). Nature's Swiftness (Swift Grove): the full stack, spent.
+    // The Hero's own Rejuvenation landed on the target (before: the stacks it had then; full: it was at 90% health
+    // or more then). On their Rejuvenation it grows a stack; above 90% health or on a full stack it seeks the most
+    // injured ally instead (taken back off the target if it had none).
     void GroveRejuvenation(Player* player, Unit* target, uint8 before, bool full)
     {
         uint8 most = GroveMost(player);
@@ -6936,24 +7092,18 @@ namespace
                     GrowStack(player, target);              // a full stack there: renewed all the same
                 grows = seeker;
             }
-        bool swift = HasGroveMarker(player, MOD_GROVE_SWIFT) && player->HasAura(SPELL_NATURES_SWIFTNESS_DRUID);
-        if (swift)
-        {
-            player->RemoveAurasDueToSpell(SPELL_NATURES_SWIFTNESS_DRUID);
-            GrowFull(player, grows);
-            return;
-        }
         if (grows != target || before)
             GrowStack(player, grows);
     }
 
-    // The Evergrove's other heals: Wild Growth (grown counts its allies a cast), Regrowth's Root, Lifebound's bloom,
-    // Tranquil Grove, Rooted Touch, Innervating Grove.
+    // The Evergrove's other heals: Wild Growth (grown counts its allies a cast), Nourishing Grove, Lifebound's
+    // bloom, Tranquil Grove, Innervating Grove.
     void GroveHeal(Player* player, Unit* target, uint32 firstRank, uint8& grown)
     {
         if (!player->IsFriendlyTo(target))
             return;
-        bool has = GroveStacks(player, target) > 0;
+        uint8 stacks = GroveStacks(player, target);
+        bool has = stacks > 0;
         switch (firstRank)
         {
             case SPELL_WILD_GROWTH:
@@ -6964,12 +7114,16 @@ namespace
                     GrowStack(player, target);
                 }
                 break;
-            case SPELL_REGROWTH:
-                if (has && HasGroveMarker(player, MOD_GROVE_REGROWTHS_ROOT))
-                    GrowStack(player, target);
+            case SPELL_NOURISH:
+                if (stacks >= GroveMost(player) && HasGroveMarker(player, MOD_GROVE_NOURISHING))
+                    GroveRenewAll(player, target);
                 break;
             case SPELL_LIFEBLOOM_BLOOM:
-                if (HasGroveMarker(player, MOD_GROVE_LIFEBOUND))
+                if (!HasGroveMarker(player, MOD_GROVE_LIFEBOUND))
+                    break;
+                if (stacks >= GroveMost(player))
+                    GroveRenewAll(player, target);
+                else
                     GrowStack(player, target);
                 break;
             case SPELL_TRANQUILITY_HEAL:
@@ -6979,12 +7133,6 @@ namespace
                         at = Now();
                         GrowStack(player, target);
                     }
-                break;
-            case SPELL_HEALING_TOUCH:
-                if (has && HasGroveMarker(player, MOD_GROVE_ROOTED_TOUCH))
-                    for (uint32 extra = 0; extra < GROVE_STACK; ++extra)
-                        if (target->HasAura(SPELL_SECOND_REJUVENATION + extra, player->GetGUID()))
-                            GrowExtra(player, target, SPELL_SECOND_REJUVENATION + extra);
                 break;
             case SPELL_INNERVATE:
                 if (has && HasGroveMarker(player, MOD_GROVE_INNERVATING))
@@ -7007,10 +7155,33 @@ namespace
         return heal;
     }
 
-    // Overgrowth: Swiftmend on a full stack, 30% of its heal to up to 3 injured allies within 10 yards.
-    void GroveOvergrowth(Player* player, Unit* target, float heal)
+    // A tick of the Hero's heals over time on the ally: Heartwood (their own Rejuvenation 25% more for each extra
+    // one there), Wild Bloom (Wild Growth 15% more for each of their Rejuvenations there).
+    float GroveTick(Player* player, Unit* ally, uint32 firstRank, float heal)
     {
-        if (!HasGroveMarker(player, MOD_GROVE_OVERGROWTH) || GroveExtras(player, target) + 1 < GroveMost(player))
+        if (firstRank == SPELL_REJUVENATION && HasGroveMarker(player, MOD_GROVE_HEARTWOOD))
+            return heal * (1.0f + HEARTWOOD * float(GroveExtras(player, ally)));
+        if (firstRank == SPELL_WILD_GROWTH && HasGroveMarker(player, MOD_GROVE_WILD_BLOOM))
+            return heal * (1.0f + WILD_BLOOM * float(GroveStacks(player, ally)));
+        return heal;
+    }
+
+    // Swiftmend landed on what was a full stack (before: the stacks then; ownMs: their own Rejuvenation's time left
+    // then). Quickening Grove: the core ate their own Rejuvenation; it comes back with the time it had. Overgrowth:
+    // 50% of its heal to up to 4 injured allies within 10 yards.
+    void GroveSwiftmend(Player* player, Unit* target, float heal, uint8 before, int32 ownMs)
+    {
+        if (before < GroveMost(player))
+            return;
+        if (HasGroveMarker(player, MOD_GROVE_QUICKENING) && ownMs > 0
+            && !target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
+            if (uint32 rank = KnownRank(player, SPELL_REJUVENATION))
+            {
+                player->CastSpell(target, rank, true);
+                if (Aura* own = target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
+                    own->SetDuration(std::min(ownMs, own->GetMaxDuration()));
+            }
+        if (!HasGroveMarker(player, MOD_GROVE_OVERGROWTH))
             return;
         std::vector<Unit*> allies = InjuredAllies(player, target, OVERGROWTH_RANGE, target);
         if (allies.size() > OVERGROWTH_ALLIES)
@@ -9323,11 +9494,51 @@ namespace
         return float(player->SpellHealingBonusDone(ally, heal, uint32(base), HEAL, EFFECT_0));
     }
 
-    // A pulse's heal on the bearer: half a Prayer of Mending (Steady Light: 75%).
+    // A pulse's base on the bearer: 45% of a Prayer of Mending (Steady Light: 30% more).
     float StarPulse(Player* player, Unit* bearer)
     {
         return PrayerHeal(player, bearer) * STAR_PULSE_SHARE
             * (HasGuidingMarker(player, MOD_STEADY_LIGHT) ? STEADY_LIGHT : 1.0f);
+    }
+
+    // How far the growth goes: 3 steps of 10% (Rising Star: 6).
+    uint8 StarSteps(Player* player)
+    {
+        return HasGuidingMarker(player, MOD_RISING_STAR) ? RISING_STEPS : GUARDIAN_STEPS;
+    }
+
+    // The bearer's pulse as it has grown: 10% more a pulse in a row on them; on the Hero's Renew target 15% more;
+    // Moonlit Star, on their Rejuvenation target 35% more.
+    float GrownPulse(Player* player, Unit* bearer)
+    {
+        State& state = StateOf(player);
+        ObjectGuid me = player->GetGUID();
+        float heal = StarPulse(player, bearer);
+        if (state.StarGrownOn == bearer->GetGUID())
+            heal *= 1.0f + GUARDIAN_STEP * float(state.StarFocus);
+        if (bearer->GetAuraOfRankedSpell(SPELL_RENEW, me))
+            heal *= RENEW_PULSE;
+        if (HasGuidingMarker(player, MOD_MOONLIT_STAR) && bearer->GetAuraOfRankedSpell(SPELL_REJUVENATION, me))
+            heal *= MOONLIT_PULSE;
+        return heal;
+    }
+
+    // Grown in full: the growth at its ceiling on this bearer.
+    bool StarGrownFull(Player* player, Unit* bearer)
+    {
+        State& state = StateOf(player);
+        return state.StarGrownOn == bearer->GetGUID() && state.StarFocus >= StarSteps(player);
+    }
+
+    // Sheltering Light: grown in full, an absorb of half the heal on the bearer (6 sec, renewed).
+    void StarShelter(Player* player, Unit* bearer, float heal)
+    {
+        if (!HasGuidingMarker(player, MOD_SHELTERING_LIGHT) || !StarGrownFull(player, bearer))
+            return;
+        int32 shield = std::max<int32>(1, int32(heal * SHELTER_SHARE));
+        bearer->RemoveAurasDueToSpell(SPELL_SHELTERING_LIGHT, player->GetGUID());
+        Report(player, SPELL_SHELTERING_LIGHT, 'A', shield);
+        player->CastCustomSpell(bearer, SPELL_SHELTERING_LIGHT, &shield, nullptr, nullptr, true);
     }
 
     // A bearer: the Hero or one of their party or raid, alive, within 40 yards.
@@ -9378,8 +9589,7 @@ namespace
         }
     }
 
-    // The star leaves its bearer for another (0.5 sec on the way; its lifetime runs on). Gentle Passage: up to 3
-    // injured allies along the way healed for half a pulse, once.
+    // The star leaves its bearer for another (0.5 sec on the way; its lifetime runs on): the growth starts over.
     void MoveStar(Player* player, Unit* from, Unit* to)
     {
         State& state = StateOf(player);
@@ -9387,71 +9597,49 @@ namespace
         {
             from->RemoveAurasDueToSpell(SPELL_GUIDING_STAR, player->GetGUID());
             from->CastSpell(to, SPELL_STAR_FLIGHT, true);
-            // Leaving the Hero's Renew target: a trail, 15% of spell power every 2 sec for 6 sec (renewed).
-            if (from->IsAlive() && from->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
-            {
-                int32 tick = std::max<int32>(1,
-                    int32(TickBeforeHealingDone(player, StarPulse(player, from) * TRAIL_SHARE)));
-                from->RemoveAurasDueToSpell(SPELL_GUIDING_TRAIL, player->GetGUID());
-                Report(player, SPELL_GUIDING_TRAIL, 'H', tick);
-                player->CastCustomSpell(from, SPELL_GUIDING_TRAIL, &tick, nullptr, nullptr, true);
-            }
-        }
-        if (from && HasGuidingMarker(player, MOD_GENTLE_PASSAGE))
-        {
-            float half = StarPulse(player, to) * PASSAGE_SHARE;
-            std::size_t count = PASSAGE_ALLIES;
-            for (Unit* ally : MostInjured(player, STAR_RANGE))
-                if (count && ally != from && ally != to && !ally->IsFullHealth()
-                    && SegmentDist(ally->GetPosition(), from->GetPosition(), to->GetPosition()) <= PASSAGE_HALF_WIDTH)
-                {
-                    Mend(player, ally, SPELL_GENTLE_PASSAGE, half);
-                    --count;
-                }
         }
         state.StarBearer = to->GetGUID();
         state.StarTravelling = true;
         state.StarArriveAt = Now() + STAR_TRAVEL_MS;
         state.StarMovedAt = Now();
         state.StarFocus = 0;
+        state.StarGrownOn = to->GetGUID();
     }
 
-    // Its arrival: 75% of a Prayer of Mending (Sheltering Light: an absorb of a pulse twice over, 6 sec, renewed).
+    // Its arrival: two pulses as grown (Sheltering Light: grown in full, a shield of half of it too).
     void StarArrive(Player* player, Unit* bearer)
     {
         State& state = StateOf(player);
         state.StarTravelling = false;
         state.StarPulseTimer = 0;
         WearStar(player, bearer);
-        float pulse = StarPulse(player, bearer);
-        if (HasGuidingMarker(player, MOD_SHELTERING_LIGHT))
-        {
-            int32 shield = std::max<int32>(1, int32(pulse * SHELTER_SHARE));
-            bearer->RemoveAurasDueToSpell(SPELL_SHELTERING_LIGHT, player->GetGUID());
-            Report(player, SPELL_SHELTERING_LIGHT, 'A', shield);
-            player->CastCustomSpell(bearer, SPELL_SHELTERING_LIGHT, &shield, nullptr, nullptr, true);
-        }
-        else
-            Mend(player, bearer, SPELL_STAR_ARRIVAL, pulse * ARRIVAL_SHARE);
+        float arrival = GrownPulse(player, bearer) * ARRIVAL_SHARE;
+        Mend(player, bearer, SPELL_STAR_ARRIVAL, arrival);
+        StarShelter(player, bearer, arrival);
         // On the Hero's Earth Shield bearer: 30% of spell power to one injured ally within 10 yards (no charge).
         if (bearer->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, player->GetGUID()))
             for (Unit* ally : InjuredNear(player, bearer, EARTH_RANGE))
                 if (ally != bearer && !ally->IsFullHealth())
                 {
-                    Mend(player, ally, SPELL_STAR_PULSE, pulse * EARTH_ARRIVAL_SHARE);
+                    Mend(player, ally, SPELL_STAR_PULSE, StarPulse(player, bearer) * EARTH_ARRIVAL_SHARE);
                     break;
                 }
     }
 
     // Prayer of Mending: the star on its target, 12 sec (a new one replaces it, no farewell), arriving there at once
-    // (its arrival's heal, Sheltering Light, the Earth Shield bearer's).
+    // (its arrival's heal, Sheltering Light, the Earth Shield bearer's). On the ally it last grew on, it keeps what
+    // it has grown; on another, the growth starts over.
     void PlaceStar(Player* player, Unit* ally)
     {
         ClearStar(player);
         State& state = StateOf(player);
         state.StarBearer = ally->GetGUID();
         state.StarUntil = Now() + STAR_MS;
-        state.StarFocus = 0;
+        if (state.StarGrownOn != ally->GetGUID())
+        {
+            state.StarGrownOn = ally->GetGUID();
+            state.StarFocus = 0;
+        }
         state.StarPulses = 0;
         state.StarMovedAt = 0;
         if (ally != player)
@@ -9459,36 +9647,64 @@ namespace
         StarArrive(player, ally);
     }
 
-    // Flash Heal or Greater Heal on another ally (Guardian Star: Greater Heal only) moves the star there, at most
-    // once every 3 sec.
-    void RedirectStar(Player* player, Unit* ally, bool greater)
+    // Greater Heal on another party member moves the star there, at most once every 3 sec; the new bearer is
+    // shielded for 30% of spell power (6 sec).
+    void RedirectStar(Player* player, Unit* ally)
     {
         State& state = StateOf(player);
         if (!state.StarBearer || state.StarTravelling || ally->GetGUID() == state.StarBearer || !CanBear(player, ally))
             return;
-        if (HasGuidingMarker(player, MOD_GUARDIAN_STAR) && !greater)
-            return;
         if (state.StarMovedAt && Now() - state.StarMovedAt < STAR_MOVE_MS)
             return;
         MoveStar(player, ObjectAccessor::GetUnit(*player, state.StarBearer), ally);
-        // Greater Heal's redirect: an absorb of 30% of spell power on the new bearer (6 sec).
-        if (greater)
-            Ward(player, ally, SPELL_GUIDING_WARD, StarPulse(player, ally) * GUIDING_WARD_SHARE);
+        Ward(player, ally, SPELL_GUIDING_WARD, StarPulse(player, ally) * GUIDING_WARD_SHARE);
     }
 
-    // Chain Guidance (Chain Heal) and Holy Passage (Holy Shock): their heal on another ally moves the star.
-    void GuidingHeal(Player* player, Unit* ally, uint32 firstRank)
+    // The star's bearer now (arrived, within reach), else nullptr.
+    Unit* StarBearerOf(Player* player)
     {
-        if ((firstRank == SPELL_CHAIN_HEAL && HasGuidingMarker(player, MOD_CHAIN_GUIDANCE))
-            || (firstRank == SPELL_HOLY_SHOCK && HasGuidingMarker(player, MOD_HOLY_PASSAGE)))
-            RedirectStar(player, ally, false);
+        State& state = StateOf(player);
+        if (!state.StarBearer || state.StarTravelling || Now() >= state.StarUntil)
+            return nullptr;
+        Unit* bearer = ObjectAccessor::GetUnit(*player, state.StarBearer);
+        return CanBear(player, bearer) ? bearer : nullptr;
     }
 
-    // Its natural end on its bearer. Final Benediction: a heal of 2.5 pulses; Afterglow: 3.25 pulses over 8 sec;
-    // Parting Grace: an absorb of 2 pulses (6 sec) and 30% speed (3 sec).
+    void StarPulseNow(Player* player, Unit* bearer, float scale);
+
+    // The Hero's heals answering the star: Flash Heal on the bearer (Quickened Light: a pulse at once, every 4
+    // sec), Holy Shock on the bearer (Holy Passage: a pulse at once for 90%), Chain Heal begun on the bearer (Chain
+    // Guidance: each ally it jumps to healed for 75% of a pulse); Greater Heal on another ally moves the star.
+    void GuidingHeal(Player* player, Unit* ally, uint32 firstRank, Unit* primary)
+    {
+        Unit* bearer = StarBearerOf(player);
+        if (firstRank == SPELL_GREATER_HEAL)
+        {
+            if (ally != bearer)
+                RedirectStar(player, ally);
+            return;
+        }
+        if (!bearer)
+            return;
+        State& state = StateOf(player);
+        if (firstRank == SPELL_FLASH_HEAL && ally == bearer && HasGuidingMarker(player, MOD_QUICKENED_LIGHT)
+            && Ready(state.StarQuickAt, QUICKENED_EVERY_MS))
+        {
+            state.StarQuickAt = Now();
+            StarPulseNow(player, bearer, 1.0f);
+        }
+        else if (firstRank == SPELL_HOLY_SHOCK && ally == bearer && HasGuidingMarker(player, MOD_HOLY_PASSAGE))
+            StarPulseNow(player, bearer, HOLY_PASSAGE_SHARE);
+        else if (firstRank == SPELL_CHAIN_HEAL && primary == bearer && ally != bearer
+            && HasGuidingMarker(player, MOD_CHAIN_GUIDANCE))
+            Mend(player, ally, SPELL_STAR_PULSE, GrownPulse(player, bearer) * CHAIN_GUIDANCE_SHARE);
+    }
+
+    // Its natural end on its bearer, of the pulse as grown. Final Benediction: a heal of 2.5 pulses; Afterglow: 3.25
+    // pulses over 8 sec; Parting Grace: an absorb of 2.5 pulses (6 sec) and 30% speed (3 sec).
     void StarFarewell(Player* player, Unit* bearer)
     {
-        float pulse = StarPulse(player, bearer);
+        float pulse = GrownPulse(player, bearer);
         if (HasGuidingMarker(player, MOD_FINAL_BENEDICTION))
             Mend(player, bearer, SPELL_STAR_PULSE, pulse * BENEDICTION_SHARE);
         if (HasGuidingMarker(player, MOD_AFTERGLOW))
@@ -9507,8 +9723,8 @@ namespace
             player->CastCustomSpell(bearer, SPELL_PARTING_GRACE, &shield, nullptr, nullptr, true);
             player->AddAura(SPELL_PARTING_GRACE_SPEED, bearer);
         }
-        // Tidal Farewell: the Hero's Riptide on the bearer, 60% of spell power. Renewed Farewell: their Renew 4 sec
-        // longer (6 sec an application), and 30%.
+        // Tidal Farewell: the Hero's Riptide on the bearer, 2.5 pulses. Renewed Farewell: their Renew 4 sec longer
+        // (6 sec an application), and 2 pulses.
         if (HasGuidingMarker(player, MOD_TIDAL_FAREWELL)
             && bearer->GetAuraOfRankedSpell(SPELL_RIPTIDE, player->GetGUID()))
             Mend(player, bearer, SPELL_STAR_PULSE, pulse * TIDAL_FAREWELL_SHARE);
@@ -9520,10 +9736,52 @@ namespace
             }
     }
 
-    // A pulse every 2 sec on its bearer while within reach (out of reach: paused). Guardian Star: 10% more a pulse
-    // in a row on one bearer, up to 30%. Shared Light: the most injured other ally within 10 yards of the bearer
-    // healed for 75% of it. Seeking Light: every third, the lowest ally within 15 yards for a pulse; a fallen
-    // bearer's star moves on to them (else it fades).
+    // One pulse on the bearer (scale: Holy Passage's 90%), and the next one grows (10% a pulse, 30% at most; Rising
+    // Star 60%). Sheltering Light: grown in full, a shield of half of it. Earthen Star: on the Hero's Earth Shield
+    // bearer, 25% of spell power to one injured ally within 10 yards. Moonlit Star: their Rejuvenation 1 sec
+    // longer. Shared Light: the most injured other ally within 10 yards healed for 50% of it. Seeking Light: every
+    // third, the lowest ally within 15 yards for a pulse.
+    void StarPulseNow(Player* player, Unit* bearer, float scale)
+    {
+        State& state = StateOf(player);
+        float base = StarPulse(player, bearer);
+        float heal = GrownPulse(player, bearer) * scale;
+        Mend(player, bearer, SPELL_STAR_PULSE, heal);
+        StarShelter(player, bearer, heal);
+        if (HasGuidingMarker(player, MOD_EARTHEN_STAR)
+            && bearer->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, player->GetGUID()))
+            for (Unit* ally : InjuredNear(player, bearer, EARTH_RANGE))
+                if (ally != bearer && !ally->IsFullHealth())
+                {
+                    Mend(player, ally, SPELL_STAR_PULSE, base * EARTHEN_SHARE);
+                    break;
+                }
+        if (HasGuidingMarker(player, MOD_MOONLIT_STAR))
+            if (Aura* rejuvenation = bearer->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
+                ExtendAura(rejuvenation, MOONLIT_EXTEND_MS, MOONLIT_MOST_MS);
+        if (HasGuidingMarker(player, MOD_SHARED_LIGHT))
+            for (Unit* ally : InjuredNear(player, bearer, SHARED_RANGE))
+                if (ally != bearer && !ally->IsFullHealth())
+                {
+                    Mend(player, ally, SPELL_STAR_PULSE, heal * SHARED_SHARE);
+                    break;
+                }
+        if (HasGuidingMarker(player, MOD_SEEKING_LIGHT) && ++state.StarPulses % SEEKING_EVERY == 0)
+        {
+            std::vector<Unit*> allies = InjuredNear(player, bearer, SEEKING_STAR_RANGE);
+            if (!allies.empty())
+                Mend(player, allies.front(), SPELL_STAR_PULSE, heal);
+        }
+        if (state.StarGrownOn != bearer->GetGUID())
+        {
+            state.StarGrownOn = bearer->GetGUID();
+            state.StarFocus = 0;
+        }
+        state.StarFocus = std::min<uint8>(StarSteps(player), state.StarFocus + 1);
+    }
+
+    // A pulse every 2 sec on its bearer while within reach (out of reach: paused); a fallen bearer's star moves on
+    // with Seeking Light to the lowest ally within 15 yards (else it fades).
     void StarTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -9566,42 +9824,8 @@ namespace
         if (state.StarPulseTimer < STAR_PULSE_MS)
             return;
         state.StarPulseTimer -= STAR_PULSE_MS;
-        if (!CanBear(player, bearer))
-            return;
-        float pulse = StarPulse(player, bearer);
-        float heal = pulse;
-        if (HasGuidingMarker(player, MOD_GUARDIAN_STAR))
-        {
-            heal *= 1.0f + GUARDIAN_STEP * float(state.StarFocus);
-            state.StarFocus = std::min<uint8>(GUARDIAN_STEPS, state.StarFocus + 1);
-        }
-        Mend(player, bearer, SPELL_STAR_PULSE, heal);
-        // Earthen Star: on the Hero's Earth Shield bearer, 25% of spell power to one injured ally within 10 yards.
-        if (HasGuidingMarker(player, MOD_EARTHEN_STAR)
-            && bearer->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, player->GetGUID()))
-            for (Unit* ally : InjuredNear(player, bearer, EARTH_RANGE))
-                if (ally != bearer && !ally->IsFullHealth())
-                {
-                    Mend(player, ally, SPELL_STAR_PULSE, pulse * EARTHEN_SHARE);
-                    break;
-                }
-        // Moonlit Star: their Rejuvenation on the bearer 1 sec longer (4 sec an application).
-        if (HasGuidingMarker(player, MOD_MOONLIT_STAR))
-            if (Aura* rejuvenation = bearer->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
-                ExtendAura(rejuvenation, MOONLIT_EXTEND_MS, MOONLIT_MOST_MS);
-        if (HasGuidingMarker(player, MOD_SHARED_LIGHT))
-            for (Unit* ally : InjuredNear(player, bearer, SHARED_RANGE))
-                if (ally != bearer && !ally->IsFullHealth())
-                {
-                    Mend(player, ally, SPELL_STAR_PULSE, heal * SHARED_SHARE);
-                    break;
-                }
-        if (HasGuidingMarker(player, MOD_SEEKING_LIGHT) && ++state.StarPulses % SEEKING_EVERY == 0)
-        {
-            std::vector<Unit*> allies = InjuredNear(player, bearer, SEEKING_STAR_RANGE);
-            if (!allies.empty())
-                Mend(player, allies.front(), SPELL_STAR_PULSE, pulse);
-        }
+        if (CanBear(player, bearer))
+            StarPulseNow(player, bearer, 1.0f);
     }
 
     // ---- Elune's Guardian --------------------------------------------------------------------------------------
@@ -12843,10 +13067,10 @@ class spell_titan_rune_thunder_clap : public SpellScript
     }
 };
 
-// Chain Heal (every rank) with the Wellspring, the Hero's own cast: 20% more on their Earth Shield bearer; there it
-// releases the bearer's Wellspring (once a cast, not one it laid) and then lays or renews it. Jade Current: cast
-// while the Hero channels Soothing Mist, it is cast at once (its mana as ever) without breaking the channel, so the
-// mist can still be on the release's ally.
+// Chain Heal (every rank) with the Wellspring, the Hero's own cast: 20% more on their Wellspring's bearer; there it
+// releases the Wellspring first (once a cast; its own heal fills it again as it lands). Jade Current: the first two
+// cast on the Hero's Soothing Mist target while they channel it are cast at once (their mana as ever) without
+// breaking the channel.
 class spell_titan_rune_chain_heal : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_chain_heal);
@@ -12856,9 +13080,12 @@ class spell_titan_rune_chain_heal : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetExplTargetUnit();
         if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_WELLSPRING)
-            || !HasWellMarker(player, MOD_JADE_CURRENT) || !MistChannelTarget(player))
+            || !HasWellMarker(player, MOD_JADE_CURRENT) || target != MistChannelTarget(player))
             return SPELL_CAST_OK;
         State& state = StateOf(player);
+        if (state.WellWoven >= JADE_WEAVES)
+            return SPELL_CAST_OK;
+        ++state.WellWoven;
         state.WellWeaving = true;
         player->CastSpell(target, GetSpellInfo()->Id, TriggerCastFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS
             | TRIGGERED_CAST_DIRECTLY));
@@ -12871,15 +13098,14 @@ class spell_titan_rune_chain_heal : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (!player || !target || (GetSpell()->IsTriggered() && !StateOf(player).WellWeaving)
-            || !player->HasAura(SPELL_RUNE_WELLSPRING) || !HasEarthShield(player, target))
+            || !player->HasAura(SPELL_RUNE_WELLSPRING) || target != WellBearer(player))
             return;
         SetHitHeal(int32(GetHitHeal() * WEARER_BONUS));
-        if (!_released && WellOn(player, target))
+        if (!_released)
         {
             _released = true;
-            ReleaseWell(player, target, float(GetHitHeal()));
+            ReleaseWell(player, target);
         }
-        LayWell(player, target);
     }
 
     void Register() override
@@ -12891,37 +13117,25 @@ class spell_titan_rune_chain_heal : public SpellScript
     bool _released = false;
 };
 
-// Earth Shield's heal (every rank) with the Wellspring: on its bearer, their Wellspring renewed (Flowing Waters).
-class spell_titan_rune_earth_shield_heal : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_earth_shield_heal);
-
-    void Flow()
-    {
-        Unit* origin = GetOriginalCaster() ? GetOriginalCaster() : GetCaster();
-        Player* player = origin ? origin->ToPlayer() : nullptr;
-        Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_WELLSPRING))
-            WellShield(player, target);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_earth_shield_heal::Flow);
-    }
-};
-
-// Soothing Mist's cast with the Wandering Mist: nothing more now (the first draft's Rolling Mist was here).
+// Soothing Mist's cast: a new channel for the Wellspring's Jade Current (two Chain Heals woven into it).
 class spell_titan_rune_soothing_mist_cast : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_soothing_mist_cast);
 
-    void Register() override { }
+    void Cast()
+    {
+        if (Player* player = GetCaster()->ToPlayer(); player && player->HasAura(SPELL_RUNE_WELLSPRING))
+            StateOf(player).WellWoven = 0;
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_soothing_mist_cast::Cast);
+    }
 };
 
-// Soothing Mist's ticks with the Wandering Mist: a Wandering Mist each tick, 25% of it; Effortless Breathing: 25%
-// of a tick's mana back; Renewing Breath: the third tick, the Hero's Renew on the target 2 sec longer. Rolling Mist:
-// a channel begun on another ally within a second of the last one's end leaves two ticks over 4 sec on the last
+// Soothing Mist's ticks with the Wandering Mist (their spill is the heal hook's: titan_runes_unit). Rolling Mist: a
+// channel begun on another ally within a second of the last one's end leaves four ticks over 4 sec on the last
 // target (12 sec apart).
 class spell_titan_rune_soothing_mist : public AuraScript
 {
@@ -12931,20 +13145,9 @@ class spell_titan_rune_soothing_mist : public AuraScript
     {
         Unit* caster = GetCaster();
         Player* player = caster ? caster->ToPlayer() : nullptr;
-        Unit* target = GetTarget();
         if (!player || !player->HasAura(SPELL_RUNE_WANDERING_MIST))
             return;
         StateOf(player).MistTickAmount = aurEff->GetAmount();
-        if (HasMistMarker(player, MOD_EFFORTLESS_BREATHING))
-        {
-            int32 cost = int32(GetSpellInfo()->ManaCostPercentage * player->GetCreateMana() / 100);
-            if (int32 back = int32(cost * EFFORTLESS_SHARE / SOOTHING_MIST_TICKS); back > 0)
-                player->ModifyPower(POWER_MANA, back);
-        }
-        if (HasMistMarker(player, MOD_RENEWING_BREATH) && aurEff->GetTickNumber() == RENEWING_BREATH_TICK)
-            if (Aura* renew = target->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
-                ExtendAura(renew, MIST_RENEW_MS, MIST_RENEW_MOST_MS);
-        Wander(player, target, float(aurEff->GetAmount()));
     }
 
     void Begun(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -12988,8 +13191,9 @@ class spell_titan_rune_soothing_mist : public AuraScript
 };
 
 // Enveloping Mist and Vivify with the Wandering Mist: on the Soothing Mist target, cast at once (their mana and
-// cooldowns as ever) without breaking the channel; then Comforting Veil (Enveloping Mist: a lesser one on the most
-// injured ally near the target, 30% of it) or Vivacious Flow (Vivify: 30% of its healing to that ally).
+// cooldowns as ever) without breaking the channel (their heals spill: the heal hook); then Comforting Veil
+// (Enveloping Mist: a lesser one on the most injured ally near the target, 30% of it). Vivacious Flow: Vivify woven
+// so heals 15% more.
 class spell_titan_rune_mist_technique : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_mist_technique);
@@ -13029,11 +13233,6 @@ class spell_titan_rune_mist_technique : public SpellScript
             Refresh(player, ally, SPELL_LESSER_ENVELOPING_MIST,
                 std::max<int32>(1, int32(mist->GetAmount() * VEIL_SHARE)));
         }
-        else if (first == SPELL_VIVIFY && HasMistMarker(player, MOD_VIVACIOUS_FLOW))
-        {
-            int32 heal = std::max<int32>(1, int32(_castHeal * VIVACIOUS_SHARE));
-            player->CastCustomSpell(ally, SPELL_WANDERING_MIST, &heal, nullptr, nullptr, true);
-        }
     }
 
     void Register() override
@@ -13043,13 +13242,16 @@ class spell_titan_rune_mist_technique : public SpellScript
         AfterHit += SpellHitFn(spell_titan_rune_mist_technique::Share);
     }
 
-    // The heal as cast (by AfterHit the core keeps only what it healed: nothing on a full ally).
+    // Vivacious Flow: Vivify woven into the channel heals 15% more.
     void Cast()
     {
-        _castHeal = float(std::max(0, GetHitHeal()));
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (player && target && GetHitHeal() > 0 && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_VIVIFY
+            && player->HasAura(SPELL_RUNE_WANDERING_MIST) && HasMistMarker(player, MOD_VIVACIOUS_FLOW)
+            && MistChannelTarget(player) == target)
+            SetHitHeal(int32(GetHitHeal() * VIVACIOUS_MORE));
     }
-
-    float _castHeal = 0.0f;
 };
 
 // Icy Touch, Plague Strike and Blood Strike (every rank) with the Threefold Grave: their Grave.
@@ -13766,6 +13968,8 @@ public:
             OrbTick(player, diff);
         if (player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
             StarTick(player, diff);
+        if (player->HasAura(SPELL_RUNE_WELLSPRING))
+            WellTick(player);
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE) || !StateOf(player).Eventides.empty())
             EventideTick(player, diff);
         if (StateOf(player).PatchUntil)
@@ -13823,14 +14027,27 @@ public:
             LavaReset(player);
     }
 
-    // Peaceful Focus (the Wandering Mist): Soothing Mist 15% stronger on a target wearing the Hero's Enveloping Mist.
+    // Peaceful Focus (the Wandering Mist): Soothing Mist 60% stronger on a target wearing the Hero's Enveloping Mist.
+    // The Evergrove's Heartwood and Wild Bloom on the ticks of their Rejuvenation and Wild Growth. Every heal of the
+    // Hero's on their Wellspring's bearer fills it (what it heals, no overhealing).
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
+        if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
+            && player->HasAura(SPELL_RUNE_EVERGROVE))
+            heal = uint32(GroveTick(player, target, spellInfo->GetFirstRankSpell()->Id, float(heal)));
+        if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
+            && !WellOwnHeal(spellInfo->Id) && player->HasAura(SPELL_RUNE_WELLSPRING) && target == WellBearer(player))
+            WellFill(player, target, spellInfo->GetFirstRankSpell()->Id, float(Effective(target, int32(heal))));
         if (target && healer && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_SOOTHING_MIST
             && healer->IsPlayer()
             && HasMistMarker(healer, MOD_PEACEFUL_FOCUS) && healer->HasAura(SPELL_RUNE_WANDERING_MIST)
             && target->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, healer->GetGUID()))
             heal = uint32(heal * (1.0f + PEACEFUL_PCT / 100.0f));
+        // The Wandering Mist: a heal of the Hero's on their channel target spills over.
+        if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
+            && !MistOwnHeal(spellInfo->Id) && player->HasAura(SPELL_RUNE_WANDERING_MIST)
+            && target == MistChannelTarget(player))
+            Wander(player, target, spellInfo->GetFirstRankSpell()->Id, float(heal));
     }
 
     void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
@@ -14264,7 +14481,8 @@ class spell_titan_rune_prayer_of_mending : public SpellScript
     }
 };
 
-// Flash Heal and Greater Heal (every rank) with Guiding Light: the star moves to their target.
+// Flash Heal and Greater Heal (every rank) with Guiding Light: Greater Heal moves the star to its target; Flash Heal
+// on the bearer, Quickened Light.
 class spell_titan_rune_guiding_heal : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_guiding_heal);
@@ -14273,8 +14491,8 @@ class spell_titan_rune_guiding_heal : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* ally = GetHitUnit();
-        if (player && ally && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
-            RedirectStar(player, ally, GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_GREATER_HEAL);
+        if (player && ally && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
+            GuidingHeal(player, ally, GetSpellInfo()->GetFirstRankSpell()->Id, nullptr);
     }
 
     void Register() override
@@ -14409,18 +14627,15 @@ class spell_titan_rune_extended_hit : public SpellScript
             && (first == SPELL_EARTH_SHIELD_HEAL || LegendaryRunes::IsOriginal(GetSpell()))
             && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
             ThunderAbility(player, target, first, int32(_castHeal));
-        if ((first == SPELL_RIPTIDE || first == SPELL_RENEW || first == SPELL_HOLY_SHOCK_HEAL)
+        if ((first == SPELL_RIPTIDE || first == SPELL_HOLY_SHOCK_HEAL)
             && (first == SPELL_HOLY_SHOCK_HEAL || !GetSpell()->IsTriggered()) && player->HasAura(SPELL_RUNE_WELLSPRING))
             WellTouch(player, target, first);
-        if ((first == SPELL_HOLY_SHOCK_HEAL || (first == SPELL_CHAIN_HEAL && target == GetExplTargetUnit()))
-            && player->HasAura(SPELL_RUNE_WANDERING_MIST))
-            MistTechnique(player, target, first, _castHeal);
         // Ball Lightning's burst on its victim is Lightning Bolt's hit (its arcs and Overload); Storm Lance's
         // Fulmination is in its own hit.
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
             && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
             ConduitHit(player, target, first, float(GetHitDamage()));
-        if ((first == SPELL_FROSTBOLT || first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
+        if ((first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
             && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
             DawnAbility(player, target, first);
         bool hostile = player->IsValidAttackTarget(target);
@@ -14447,11 +14662,13 @@ class spell_titan_rune_extended_hit : public SpellScript
         {
             if (first == SPELL_REJUVENATION)
             {
+                if (HasGroveMarker(player, MOD_GROVE_EVERGREEN))
+                    GroveRenewOwn(player, target);          // Evergreen: 18 sec
                 if (!GetSpell()->IsTriggered())
                     GroveRejuvenation(player, target, _groveBefore, _groveFull);
             }
             else if (first == SPELL_SWIFTMEND)
-                GroveOvergrowth(player, target, _castHeal);
+                GroveSwiftmend(player, target, _castHeal, _groveBefore, _groveOwnMs);
             else
                 GroveHeal(player, target, first, _opened);
         }
@@ -14459,8 +14676,8 @@ class spell_titan_rune_extended_hit : public SpellScript
             IronAbility(player, target, first, float(GetHitDamage()));
         if (first == SPELL_CHAIN_HEAL || first == SPELL_HOLY_SHOCK)
         {
-            if (target != player && player->IsFriendlyTo(target) && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
-                GuidingHeal(player, target, first);
+            if (player->IsFriendlyTo(target) && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
+                GuidingHeal(player, target, first, GetExplTargetUnit());
             return;
         }
         if (GetHitDamage() <= 0)
@@ -14577,9 +14794,16 @@ class spell_titan_rune_extended_hit : public SpellScript
     SpellCastResult Watch()
     {
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        // The Wandering Mist: Holy Shock (Holy Thread) or Chain Heal (Chain of Jade) on the channel target, cast at
+        // once (its mana and cooldown as ever) without breaking the channel.
         if (Player* player = GetCaster()->ToPlayer(); player && (first == SPELL_HOLY_SHOCK || first == SPELL_CHAIN_HEAL)
-            && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WANDERING_MIST))
-            MistWatch(player);
+            && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WANDERING_MIST)
+            && MistWeave(player, GetExplTargetUnit(), first))
+        {
+            player->CastSpell(GetExplTargetUnit(), GetSpellInfo()->Id,
+                TriggerCastFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_CAST_DIRECTLY));
+            return SPELL_FAILED_DONT_REPORT;
+        }
         if (Player* player = GetCaster()->ToPlayer(); player && first == SPELL_LIGHTNING_BOLT
             && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
             ConduitWatch(player);
@@ -14601,17 +14825,20 @@ class spell_titan_rune_extended_hit : public SpellScript
     }
 
     // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before, and whether the ally was
-    // at full health: 90% with Gentle Seeking).
+    // at 90% health or more); Swiftmend about to land (the stacks before, and their own Rejuvenation's time left:
+    // the core eats it).
     void Before(SpellMissInfo /*missInfo*/)
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
         if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_EVERGROVE)
-            || GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_REJUVENATION)
+            || (first != SPELL_REJUVENATION && first != SPELL_SWIFTMEND))
             return;
         _groveBefore = GroveStacks(player, target);
-        _groveFull = HasGroveMarker(player, MOD_GROVE_GENTLE_SEEKING)
-            ? target->GetHealthPct() >= GENTLE_SEEKING_PCT : target->IsFullHealth();
+        _groveFull = target->GetHealthPct() >= GROVE_SEEK_PCT;
+        Aura* own = target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID());
+        _groveOwnMs = own ? own->GetDuration() : 0;
     }
 
     void Register() override
@@ -14628,6 +14855,7 @@ class spell_titan_rune_extended_hit : public SpellScript
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
     uint8 _groveBefore = 0;
     bool _groveFull = false;
+    int32 _groveOwnMs = 0;
 };
 
 // Lifebloom's bloom (cast by its ally on itself, the druid its original caster): Lifebound grows a Rejuvenation.
@@ -15733,7 +15961,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_lightning_shield);
     RegisterSpellScript(spell_titan_rune_thunder_clap);
     RegisterSpellScript(spell_titan_rune_chain_heal);
-    RegisterSpellScript(spell_titan_rune_earth_shield_heal);
     RegisterSpellScript(spell_titan_rune_soothing_mist_cast);
     RegisterSpellScript(spell_titan_rune_soothing_mist);
     RegisterSpellScript(spell_titan_rune_mist_technique);
