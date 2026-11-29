@@ -24,8 +24,9 @@ were reset: pick them again.**
 - **Rings on the water** (Lighting on, Emberforge Engine 0.26): thin rings drift out from rocks, shores and your
   own legs where they meet the water (*Rings* in the engine's panel: strength, spacing, speed, reach).
 - **Waterfalls redrawn for the high-quality water**: Northrend's waterfalls (Sholazar's among them) get new
-  textures: clean white falling water and foam instead of grey blotches, and the foam at a fall's foot is light
-  crests over the water instead of a tan mat hiding it.
+  painted textures: clean white falling water and foam instead of grey blotches, and the foam at a fall's foot is light
+  crests over the water instead of a tan mat hiding it. The ripple ring and wake around you in water are
+  redrawn too.
 
 ## 2026-11-27: The Firepit Ignites
 

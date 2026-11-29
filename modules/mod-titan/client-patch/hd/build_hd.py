@@ -16,9 +16,28 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import make_liquids  # noqa: E402
 import make_waterfalls  # noqa: E402
+import blp  # noqa: E402
+from PIL import Image  # noqa: E402
 import make_mpq  # noqa: E402
 
 OUT = HERE.parent / 'dist' / 'patch-enUS-6.MPQ'
+
+
+# Painted water textures (art/water/<name>.png): they take the place of the made ones of the same name, and of the
+# game's own. The waterfalls' in their folder (make_waterfalls.FOLDER, the same spelling, so they replace the made
+# ones), the Hero's ripple ring and wake in Spells\\.
+PAINTED_SPELLS = {'shockwavewater1': 'Spells\\ShockwaveWater1', 'waterwake3': 'Spells\\WaterWake3',
+                  'waterwakeanim': 'Spells\\WaterWakeAnim'}
+
+
+def painted(out):
+    for png in sorted((HERE / 'art' / 'water').glob('*.png')):
+        target = PAINTED_SPELLS.get(png.stem, make_waterfalls.FOLDER + png.stem)
+        path = out / (target + '.blp').replace('\\', '/')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(png) as image:
+            path.write_bytes(blp.encode_dxt(image.convert('RGBA')))
+        print(f'painted: {target}.blp')
 
 
 def main():
@@ -28,6 +47,7 @@ def main():
         make_liquids.main()
         sys.argv = ['make_waterfalls.py', str(tmp)]
         make_waterfalls.main()
+        painted(tmp)
         if (HERE / 'make_skies.py').exists():
             import make_skies
             make_skies.build(tmp)

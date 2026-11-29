@@ -388,7 +388,10 @@ see-through gaps (ribbons across the fall that thicken and thin along it, their 
 white water, clean white-blue,
 512x512; each keeps its original's alpha by row across the flow (`hd/waterfall_stats.json`, 64 values each: the
 falls' edges fade where they did); the pool's foam is sparse crests over a clear surface. `--stats <dir>` rebuilds
-the profiles from the original BLPs.
+the profiles from the original BLPs. Painted textures (`hd/art/water/<name>.png`) take the place of the made ones of the same
+name, and of the game's: the waterfalls' (`WaterCascade_*`, `WaterFoamLoop*`, `WaterMist_Spiral`, in the waterfalls'
+folder) and the Hero's water effects in `Spells\` (`ShockwaveWater1`: the ripple ring, added over the scene, so black
+is nothing; `WaterWake3`, `WaterWakeAnim`: the wake); `build_hd.py` encodes them (`painted`).
 
 ## Reflective water (patch-enUS-7.MPQ)
 
