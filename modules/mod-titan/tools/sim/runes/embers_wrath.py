@@ -1,4 +1,6 @@
-"""Rune of Ember's Wrath (44), Cat Form: src/runes.cpp CinderFresh (10643), SpreadCinder (10670), CatFireBlast
+"""Rune of Ember's Wrath (44), after its trim (.agents/plans/rune-rework/44_EmbersWrath.md): today's module with the
+trimmed numbers (marked "rework"); the baseline (picks None) unchanged.
+Rune of Ember's Wrath (44), Cat Form: src/runes.cpp CinderFresh (10643), SpreadCinder (10670), CatFireBlast
 (10691), CinderSwipe (10741), EmberClawHit (10757), EmberBite (10779), EmberPyroblast (10800), EmpoweredClaw
 (10957), EmpoweredSwipe (11004), CatFormGate (11065), ExtendAura (7251), AddDot (7304); scripts
 spell_titan_rune_embers_fire_blast (13894), spell_titan_rune_pyroblast_ember (13195), spell_titan_rune_cat_shock
@@ -56,13 +58,14 @@ CINDER_SECONDS, EMBER_RUSH_REFUND_SECONDS, BITE_EXTEND, BITE_EXTEND_MOST = 6.0, 
 EMBER_REFUND, ASHEN_ENERGY = 10, 10
 SHRED_EMBER_EVERY, FLAME_SPREAD_EVERY, FROZEN_EMBERS_EVERY = 3.0, 8.0, 6.0
 WILDFIRE_SWIPE_EVERY, ASHEN_EVERY = 8.0, 8.0
-CINDER_AP, CINDER_SP, CINDERCLAW, LIVING_FLAME = 1.5, 1.0, 1.4, 1.15
+CINDER_AP, CINDER_SP, CINDERCLAW, LIVING_FLAME = 0.7, 1.0, 1.3, 1.15     # rework: 1.5 AP, Cinderclaw 1.4
 SHRED_EMBER_AP, WILDFIRE_CLAWS_SHARE, WILDFIRE_ALONE, FS_CLAWS = 0.1, 0.5, 0.25, 0.25
-FROZEN_EMBERS_AP, WILDFIRE_SWIPE_SHARE = 0.25, 0.5
-FLAME_TIPPED, PHOENIX_SCAR_AP, BURNING_RAKE = 0.4, 0.25, 0.3
+FROZEN_EMBERS_AP, WILDFIRE_SWIPE_SHARE = 0.2, 0.5      # rework: Frozen Embers 0.25
+FLAME_TIPPED, PHOENIX_SCAR_AP, BURNING_RAKE = 0.4, 0.2, 0.3     # rework: Phoenix Scar 0.25
 WILDFIRE_CLAWS_TARGETS, FIRESTORM_TARGETS = 2, 3
 EMPOWER_SECONDS, CLAW_DOT_SECONDS = 10.0, 6.0
-CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, FIERY_WOUND_SHARE, NOVA_TARGETS = 1.0, 1.0, 0.75, 0.5, 8
+# rework: 1.0, 0.75, 0.5
+CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, FIERY_WOUND_SHARE, NOVA_TARGETS = 1.0, 0.6, 0.55, 1.0, 8
 BURNING_RAKE_SECONDS = 6.0      # 91865
 PHOENIX_CLAWS_EVERY, PHOENIX_CLAWS_POWER = 8.0, 0.4
 

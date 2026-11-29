@@ -26,7 +26,7 @@ The Rune of the Sanctified Paragon (the "Rune of the Sanctified Paragon" concept
   (spells/PAL_SanctifiedParagon: its meshes, gold and see-through) with a gold ring of glyphs and embers rising;
 - 90732 Consecration: a tick's Holy damage (its amount the script's: the Hero's Consecration rank's with its power
   and bonuses, and the aura's own share of spell power; the Hero's modifiers not again);
-- 90733 Condemnation (Sanctified Condemnation): 2% a stack, up to 5, on an enemy, 2 sec;
+- 90733 Condemnation (Sanctified Condemnation): 3% a stack, up to 5, on an enemy, 2 sec;
 - 90734 Merciful Ground: a heal (its amount set by the script);
 - 90735 Bastion of Faith's former damage reduction (no longer given: the revised Bastion is threat only);
 - 90736 Weight of the Unworthy: 15% slower, while the enemy stays in the aura;
@@ -254,7 +254,8 @@ HARMFUL = {**FREE, 'SpellFamilyName': 0, 'SpellFamilyFlags0': 0, 'SpellFamilyFla
 SPELLS += [
     buff(90730, 'Rune of the Sanctified Paragon', PARAGON_ICON,
          'Consecration becomes Sanctified Paragon: an aura that follows you, sanctifying the ground within 8 yards at '
-         '40% of Consecration\'s damage, for 1% of your base mana a second. Cast Consecration to turn it on or off.',
+         'a whole Consecration tick, 5% more for each other enemy in it, for 1% of your base mana a second. Cast '
+         'Consecration to turn it on or off.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         **buff(90731, 'Sanctified Paragon', 'Spell_Holy_InnerFire',
@@ -272,10 +273,10 @@ SPELLS += [
     },
     {
         'id': 90733, 'copy': CRIPPLING_POISON, 'name': 'Condemnation', 'icon': 'Spell_Holy_RighteousFury',
-        'description': 'Taking 2% more damage from Consecration a stack.',
+        'description': 'Taking 3% more damage from Consecration a stack.',
         'tooltip': 'Taking $s1% more damage from the Paragon\'s Consecration a stack.',
         'set': {**HARMFUL, 'DurationIndex': DURATION_2S, 'StackAmount': 5, 'SchoolMask': HOLY},
-        'effects': {1: {**aura(AURA_DUMMY, 2, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
+        'effects': {1: {**aura(AURA_DUMMY, 3, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
         'clear': [2, 3],
     },
     {
@@ -1600,9 +1601,9 @@ SPELLS += [
     dot(91405, 'White-Hot', 'Spell_Fire_Immolation', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91406, 'White-Hot', 'Spell_Fire_Immolation', FIRE),
     strike(91407, 'Lightning Shield', 'Spell_Nature_LightningShield', NATURE, VISUAL_THUNDER_HIT),
-    {**buff(91408, 'Ride the Lightning', 'Spell_Nature_Lightning', 'Melee attack speed increased by 20%.',
-            DURATION_4S, {1: aura(AURA_MOD_MELEE_HASTE, 20, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
+    {**buff(91408, 'Ride the Lightning', 'Spell_Nature_Lightning', 'Melee attack speed increased by 40%.',
+            DURATION_6S, {1: aura(AURA_MOD_MELEE_HASTE, 40, 0)}),
+     'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
 ]
 for _spell in SPELLS:
     if _spell['id'] == 91383:
@@ -1641,7 +1642,7 @@ SPELLS += [
             DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
-         'Your Fire Blast works in Cat Form. On your Rake or Rip victim it ignites Cinder Wound: 150% of your attack '
+         'Your Fire Blast works in Cat Form. On your Rake or Rip victim it ignites Cinder Wound: 70% of your attack '
          'power plus 100% of your spell power as Fire damage over 6 sec.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
@@ -1661,7 +1662,7 @@ SPELLS += [
      'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
     buff(91450, 'Rune of Whitefang', WHITEFANG_ICON,
          'Your Icy Touch, in Cat Form too, lays Frozen Prey: your next Shred or Mangle on the victim shatters it for '
-         '150% of your attack power as Frost damage.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         '200% of your attack power as Frost damage.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91460, 'Frozen Trail', 'Spell_Frost_FrostNova', FROST),
     harmful(91461, 'Frozen Trail', 'Spell_Frost_FrostNova', 'Movement slowed by 30%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
@@ -1683,7 +1684,8 @@ SPELLS += [
     strike(91466, 'Blazing Bleed', 'Ability_Druid_Rake', PHYSICAL),
     strike(91467, 'Fiery Explosion', 'Spell_Fire_SealOfFire', FIRE, VISUAL_SCORCH),
     {**buff(91468, 'Frostbitten', 'Spell_Frost_FrostShock',
-            'Your next Claw is a Frostfang Strike; your next Swipe a Glacial Burst.', DURATION_10S,
+            'Your next Claw is a Frostfang Strike (with Glacial Burst, your next Swipe a Glacial Burst).',
+            DURATION_10S,
             {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_10S}},
     strike(91469, 'Frostfang Strike', 'Spell_Frost_FrostShock', FROST, VISUAL_FROST_SHOCK),
@@ -2012,9 +2014,10 @@ EXTENDED_MODIFIERS = [
     (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Storm Pistol'),
                            ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Marked Shot', 'Frozen Powder'),
                            ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Healing Powder', 'Arcane Powder')]),
-    (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Pack of Winter', 'Glacial Claws', 'Stormfang', 'Flamefang'),
+    (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Stormfang', 'Flamefang'),
                              ('Frozen Wound', 'Cold Blood', "Predator's Chill", 'Marked Prey', 'Moonfrost'),
-                             ('Swift Hunt', "Winter's Recovery", 'Lingering Frost', 'Mending Fang', 'Clawing Cold')]),
+                             ('Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Mending Fang',
+                              'Clawing Cold')]),
     (91895, URSOC_ICON, [('Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Stoneguard', 'Thunderbear'),
                          ('Long Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Earthshock Roar'),
                          ('Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Lifebloom Hide', 'Shielding Roots')]),
@@ -2069,7 +2072,7 @@ EXTENDED_MODIFIERS = [
     (93301, RIFT_ICON, [('Devouring Maw', 'Many Tongues', 'Black Breath', 'Hellmaw', 'Haunted Maw'),
                         ('Haunting Rift', 'Open Wound', 'At Your Back', 'Painful Anchoring', 'Siphon Conduit'),
                         ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Necrotic Appetite')]),
-    (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Shattering Cold', 'Plaguewind'),
+    (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
                          ('Northern Endurance', 'Icy Wound', 'Cold Recovery', "Winter's Mending", 'Glacial Flow')]),
     (93361, TRUESHOT_ICON, [('Piercing Shot', 'Wide Trajectory', 'Marked Ricochet', 'Scattered Aim',
@@ -2211,10 +2214,10 @@ SPELLS += [
     # Whitefang.
     strike(91885, 'Stormfang', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
     strike(91886, 'Flamefang', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
-    family_mod(91887, 'Lingering Frost', 'Spell_Frost_ArcticWinds', 'Your next Shred deals 15% more damage.',
-               DURATION_10S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 15),
-    family_mod(91888, 'Clawing Cold', 'Spell_Frost_ChillingBlast', 'Your next Shred costs 10 less Energy.',
-               DURATION_6S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
+    family_mod(91887, 'Lingering Frost', 'Spell_Frost_ArcticWinds', 'Your next Shred deals 30% more damage.',
+               DURATION_10S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 30),
+    family_mod(91888, 'Clawing Cold', 'Spell_Frost_ChillingBlast', 'Your next Shred costs 5 less Energy.',
+               DURATION_6S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -5),
     heal(91889, 'Mending Fang', 'Spell_Nature_Rejuvenation', 'The hunt mends you.'),
     # Ursoc's Champion.
     harmful(91910, "Ursoc's Mark", 'Ability_Druid_Mangle2', 'Ursoc\'s impact here strikes those near it too.',
@@ -2251,8 +2254,8 @@ SPELLS += [
     strike(93094, 'Magma Breaker', 'Spell_Shaman_LavaFlow', FIRE, VISUAL_FIRE_BLAST, modifiers=True),
     family_mod(93095, 'Stormbringer', 'Ability_Shaman_Stormstrike', 'Stormstrike is ready, and your next one is free.',
                DURATION_10S, SHAMAN_FAMILY, (0, 0x10, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
-    buff(93096, 'Tempo', 'Spell_Nature_UnleashedRage', 'Damage done increased by 5% a stack.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, 127)}, stacks=5),
+    buff(93096, 'Tempo', 'Spell_Nature_UnleashedRage', 'Damage done increased by 4% a stack.', DURATION_10S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, 127)}, stacks=5),
     strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),
     {**look(93098, 'Thunderbomb', THUNDERBOMB_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'ThunderbombBurst'},
     # The Black Covenant.
@@ -2331,28 +2334,29 @@ SPELLS += [
     heal(93323, 'Siphon Conduit', 'Spell_Shadow_LifeDrain02', 'The rift feeds you.'),
     # Howling North.
     buff(93325, 'Rune of Howling North', NORTH_ICON,
-         'Howling Blast marks its enemies with Northwind and readies 2 Frost blades; Obliterate or Frost Strike on a '
-         'marked enemy looses one.',
+         'Howling Blast calls the Northwind gale about its enemies; Obliterate and Frost Strike whip it up, and '
+         'Obliterate at its peak unleashes the Howling Storm.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    harmful(93341, 'Northwind', NORTH_ICON, 'Your next Obliterate here looses a Frost blade.', DURATION_8S,
+    harmful(93341, 'Northwind', NORTH_ICON, 'The Northwind gale shreds this enemy every second.', DURATION_8S,
             aura(AURA_DUMMY, 1, 0), FROST),
-    strike(93342, 'Frost Blade', 'Spell_Frost_FrostBolt02', FROST),
+    strike(93342, 'Rimeblade', 'Spell_Frost_FrostBolt02', FROST),
     strike(93343, 'Howling North', 'Spell_DeathKnight_EmpowerRuneBlade2', FROST),
     {**{key: value for key, value in ground(93344, 'Northern Field', NORTH_ICON, None, DURATION_6S).items()
         if key != 'visual'}},
     strike(93345, 'Northern Field', NORTH_ICON, FROST),
     harmful(93346, 'Frozen Ground', 'Spell_Frost_ChillingBlast', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
-    strike(93347, 'Shattering Cold', 'Inv_Staff_15', FROST),
+    strike(93347, 'Rime Shards', 'Spell_Frost_IceShard', FROST),
     strike(93348, 'Horn of the North', 'Inv_Misc_Horn_02', FROST),
-    dot(93349, 'Decaying Ice', 'Spell_Shadow_DeathAndDecay', SHADOW | FROST, DURATION_6S,
-        'Shadowfrost damage every second.'),
-    strike(93350, 'Decaying Ice', 'Spell_Shadow_DeathAndDecay', SHADOW | FROST),
+    strike(93349, 'Howling Storm', 'Spell_Frost_IceStorm', FROST),
+    strike(93350, 'Northwind Gale', 'Spell_Frost_ArcticWinds', FROST),
     dot(93351, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(93352, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST),
     {**buff(93353, 'Northern Endurance', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 10%.', DURATION_6S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 10, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
-    heal(93354, "Winter's Mending", 'Spell_Deathknight_Butcher2', 'Winter mends you.'),  # unused: Death Strike's grows
+    buff(93354, 'Gale Force', 'Spell_Frost_ArcticWinds',
+         'The Northwind gale howls 8% harder for each stack. At 5, your next Obliterate on a marked enemy unleashes '
+         'the Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
          'Aimed Shot becomes Trueshot: a 1.5 sec windup that spends your Aim, built by Steady Shot and Arcane Shot, '
@@ -2405,11 +2409,11 @@ SPELL_CLASSES.update({93376: 'HUNTER', 93377: 'HUNTER'})
 STORMSTRIKE_SPELL, LAVA_LASH_SPELL, EARTH_SHOCK_SPELL = 17364, 60103, 8042
 for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
         (93091, STORMSTRIKE_SPELL, 'Thunderbomb', THUNDERBOMB_ICON,
-         'Hurl a bomb of lightning at an enemy up to 20 yards away. After 1 sec it bursts for 140% of your weapon '
+         'Hurl a bomb of lightning at an enemy up to 20 yards away. After 1 sec it bursts for 65% of your weapon '
          'damage as Nature damage to every enemy within 8 yards. Stormbringer resets it.', (0, 0x10, 0),
          {'RangeIndex': RANGE_20, 'Speed': THUNDERBOMB_SPEED}, TARGET_UNIT_TARGET_ENEMY),
         (93093, LAVA_LASH_SPELL, 'Magma Breaker', 'Spell_Shaman_LavaFlow',
-         'Break the ground before you: 120% of your weapon damage as Fire damage to up to 8 enemies in a 10 yard '
+         'Break the ground before you: 35% of your weapon damage as Fire damage to up to 8 enemies in a 10 yard '
          'cone, spreading your Flame Shock to every one of them.', (0, 0, 0x4),
          {'RangeIndex': 1, 'FacingCasterFlags': 0, 'EquippedItemClass': -1, 'EquippedItemSubClassMask': 0,
           'EquippedItemInventoryTypeMask': 0}, TARGET_UNIT_CASTER),
@@ -2957,11 +2961,17 @@ BORROWED_VISUALS = {
 # The updated compendium's new runes: Haunt for the Rift, Frost Strike for the blade, Frost Trap for the field.
 BORROWED_VISUALS.update({
     10731: (93316,),  # Haunt: the Hungering Rift on its host
-    11612: (93342,),  # Frost Strike: the Frost blade
+    11612: (93342,),  # Frost Strike: Rimeblade
+    # Howling North's gale: a whirl of driven snow about each marked enemy (Snow Storm State), Arctic Winds' icy
+    # gust for its tick, Howling Blast's frost burst for the storm, the icy winds about the Hero (Icy Winds).
+    12018: (93341,),
+    11378: (93350,),
+    11617: (93349,),
+    11151: (93354,),
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93322)), (7906, (93343, 93347, 93348)), (8629, (93318, 93349)),
-                      (12328, (93341, 93346, 93351)), (143, (93321,)), (3179, (93381,)),
+for _visual, _ids in ((3057, (93317, 93320, 93322)), (7906, (93343, 93347, 93348)), (8629, (93318,)),
+                      (12328, (93346, 93351)), (143, (93321,)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
                       (32, (93441, 93442, 93443)), (5119, (93467,)), (250, (93468,)), (6, (93470,))):

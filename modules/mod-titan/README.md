@@ -733,8 +733,8 @@ utility or a tradeoff) take one pick each, from three.
     rune, its 15 markers, its spells), their own icons (icons/spells/Ability_Rune_HungeringRift, _HowlingNorth,
     _Trueshot, and large/). The Rift (`OpenRift`, `RiftTick`,
     `Lash`, `RiftHit`) lives in the Hero's state with its aura 93316 on the host; Howling North (`NorthHit`,
-    `FrostBlade`, `NorthTick`) marks with Northwind 93341; Trueshot (93376, 1.5 sec, 93377 with Steady Aim; Steady
-    Shot's copy) is taught in Aimed Shot's place (`TeachTrueshot`); Steady Shot and Arcane Shot give Aim (93383,
+    `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341; Trueshot (93376, 1.5 sec, 93377 with Steady
+    Aim; Steady Shot's copy) is taught in Aimed Shot's place (`TeachTrueshot`); Steady Shot and Arcane Shot give Aim (93383,
     `TrueshotAimShot`), and its script looses the rune's own ranged shot (93382, `ReleaseTrueshot`; Deadeye's crit
     93385 worn for its cast), its pierce in `TrueshotLanded` (`spell_titan_rune_trueshot_shot`).
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
@@ -764,7 +764,11 @@ utility or a tradeoff) take one pick each, from three.
     its source (tank_runes: `AttackPower` and `SpellPower` take the school); `RunePower` includes it already.
   - **Howling North** after its first playtest: 2 blades a Howling Blast, loosed by Obliterate (60% AP) or Frost
     Strike (35%), 1.5 sec apart; the three new runes' options use their own classes' abilities (picks cleared once by
-    `titan_runes_zz_extended_reset6.sql`).
+    `titan_runes_zz_extended_reset6.sql`). Its rework, a frost storm: Howling Blast's marks call the Northwind gale
+    (93350 on every marked enemy each second, 7% AP, 8% more a stack of Gale Force 93354, up to 5); Obliterate and
+    Frost Strike on a mark whip it up a stack (Icy Touch 2), Frost Strike's wind 93343 (12% AP); Obliterate at 5
+    unleashes the Howling Storm (93349, 100% AP on every marked enemy) and the gale calms; Chains of Ice freezes the
+    ground at once. Rimeblade 93342, Rime Shards 93347, Horn of the North's gust 93348.
   - **Borrowed visuals** (`patch_runes.BORROWED_VISUALS`): the runes' spells that had no SpellVisual take an
     existing Blizzard spell's, by kind and school (hits, damage and healing over time, slows, marks, buffs); damage
     over time ticks and the ground's ticks stay without one (their aura or ground shows).

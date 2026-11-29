@@ -186,9 +186,9 @@ RUNES = [
      'Shadow Bolt and Corruption',
      'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 11v2'),
     (50, (130, 200, 255), 'Frost · Howling North',
-     'Howling Blast marks the pack; Obliterate and Frost Strike loose Frost blades.',
+     'Howling Blast calls the Northwind gale over the pack; Obliterate at its peak unleashes the Howling Storm.',
      'Howling Blast, Obliterate and Frost Strike',
-     'M3 12h12M3 7h8M3 17h8M15 12l6-6M15 12l6 6'),
+     'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8'),
     (51, (240, 200, 110), 'Marksmanship · Trueshot',
      'Steady Shot and Arcane Shot build Aim; Trueshot spends it in one piercing shot.',
      'Aimed Shot, Steady Shot and Arcane Shot',
@@ -251,33 +251,33 @@ BUILT = {
         ],
     },
     22: {
-        'core': 'Consecration becomes **Sanctified Paragon**: an aura that follows you within 8 yards at 40% of '
-                'Consecration\'s damage, for 1% of your base mana a second. Cast Consecration to turn it on or off.',
+        'core': 'Consecration becomes **Sanctified Paragon**: an aura that follows you within 8 yards at a whole '
+                'Consecration tick, more for each enemy in it, for 1% of your base mana a second. Cast Consecration '
+                'to turn it on or off.',
         'slots': ['Presence', 'Manifestation', 'Covenant'],
         'asks': ['How your sanctuary covers the ground', 'Damage, healing or protection',
                  'Threat, control or upkeep'],
         'texts': [
-            'The aura reaches 12 yards instead of 8, but its damage, healing and shields are 25% lower.',
+            'The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% instead of 5%.',
             'The aura shrinks to 4 yards, but moving leaves sanctified footsteps for 2 sec that tick like the aura. An '
             'enemy is hit once a tick, however many it stands in.',
             "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
             'After Charge, the aura reaches 4 yards farther for 4 sec and its next tick is 15% stronger, once every 12 '
             'sec.',
             'Divine Shield while the aura is on makes its next 3 seconds cost no mana, once every 60 sec.',
-            'Damage: each tick on an enemy raises its damage taken from your aura by 2%, up to 10%. Lost 2 sec after '
+            'Damage: each tick on an enemy raises its damage taken from your aura by 3%, up to 15%. Lost 2 sec after '
             'it leaves the aura.',
             'Healing: the aura no longer deals damage. Each second it heals your most injured party member in range.',
             "Protection: the aura no longer deals damage. Every 5 sec it shields a nearby party member for 5 ticks' "
             "worth. One shield at a time.",
             "Damage: Judgment's bonus in the aura is a whole tick instead of half. The aura keeps dealing damage.",
             'Healing: the aura no longer deals damage; each second it heals your most injured party member in range '
-            'for 45% of a tick, and your Flash Heal on that ally heals 30% more, once every 8 sec.',
+            'for 75% of a support pulse, and your Flash Heal on that ally heals 30% more, once every 8 sec.',
             "The aura's damage generates 50% more threat. Needs a damaging Manifestation (Sanctified Condemnation "
             'or Radiant Judgment).',
             'An enemy hit by 3 ticks in a row has its movement speed reduced by 15% while it stays in the aura. Needs '
             'a damaging Manifestation (Sanctified Condemnation or Radiant Judgment).',
-            'The aura costs 0.75% of your base mana a second instead of 1%, but its damage, healing and shields are '
-            '10% lower.',
+            'The aura costs 0.75% of your base mana a second instead of 1%.',
             "Holy Shock's second heal also shields its ally for 20% of that heal for 4 sec, once every 8 sec.",
             "Shield of Righteousness's shield in the aura is 4% of your maximum health instead of 3%.",
         ],
@@ -1556,25 +1556,26 @@ BUILT = {
         'asks': ['How Stormstrike lands', 'How Lava Lash lands', 'What the storm gives'],
         'texts': [
             'Stormstrike becomes Thunderbomb: a bomb thrown at an enemy up to 20 yards away that bursts after 1 sec '
-            'for 140% of your weapon damage as Nature damage to every enemy within 8 yards. Stormbringer resets it.',
+            'for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Stormbringer resets it.',
             'Stormstrike spends up to 3 of your Lightning Shield charges (never the last), each a discharge at its '
             'target.',
-            'Stormstrike deals 60% more damage when no other enemy is within 8 yards of its target.',
-            'Stormstrike strikes its target twice more over 2 sec, each for 30% of its damage as Nature damage.',
-            "Stormbringer's chance is 35% instead of 20%.",
-            'Lava Lash becomes Magma Breaker: 120% of your weapon damage as Fire damage to up to 8 enemies in a 10 '
+            'Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target.',
+            'Stormstrike strikes its target twice more over 2 sec, each for 40% of its damage as Nature damage.',
+            "Stormbringer's chance is 45% instead of 20%.",
+            'Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to up to 8 enemies in a 10 '
             'yard cone before you, spreading your Flame Shock to every one of them.',
             'Lava Lash spreads your Flame Shock from its target to up to 4 enemies within 8 yards.',
-            'Lava Lash burns its target for 100% of your attack power as Fire damage over 6 sec. A new burn keeps what '
-            'is left of the last.',
-            'Flame Shock resets Lava Lash 50% of the time instead of 25%, and a reset Lava Lash deals 25% more.',
-            "Lava Lash deals 50% of your last Stormstrike's damage again as Fire damage.",
-            'Stormstrike and Lava Lash raise the Stormfront around you for 16 sec: every 2 sec, 15% of your attack '
+            'Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each other enemy '
+            'its Eruption hits for a quarter of that. A new burn keeps what is left of the last.',
+            'Flame Shock resets Lava Lash 60% of the time instead of 25%, and a reset Lava Lash deals 60% more.',
+            "Lava Lash deals 100% of your last Stormstrike's damage again as Fire damage, and 40% of that to each "
+            "other enemy its Eruption hits.",
+            'Stormstrike and Lava Lash raise the Stormfront around you for 16 sec: every 2 sec, 8% of your attack '
             'power as Nature damage to up to 5 enemies within 8 yards.',
-            'Alternating Stormstrike and Lava Lash gives you a stack of Tempo: 5% more damage each, up to 5, for 10 '
+            'Alternating Stormstrike and Lava Lash gives you a stack of Tempo: 4% more damage each, up to 5, for 10 '
             'sec.',
-            'Each reset of Stormstrike or Lava Lash gives you 20% melee haste for 4 sec.',
-            'Each reset of Stormstrike or Lava Lash gives you 2 stacks of Maelstrom Weapon.',
+            'Each reset of Stormstrike or Lava Lash gives you 40% melee haste for 6 sec.',
+            'Each reset of Stormstrike or Lava Lash gives you 3 stacks of Maelstrom Weapon.',
             "Each of the rune's discharges also strikes up to 3 other enemies within 8 yards of its target for half "
             "its damage.",
         ],
@@ -1583,7 +1584,7 @@ BUILT = {
             'Shield',
             'Lone',
             'Echo',
-            '35%',
+            '45%',
             'Replaces',
             'Flame Shock',
             'Burn',
@@ -1615,16 +1616,16 @@ BUILT = {
     },
     44: {
         'core': 'Your **Fire Blast**, in Cat Form too, ignites your **Rake** or **Rip** victim: **Cinder Wound**, '
-            '150% of your attack power plus 100% of your spell power over 6 sec.',
+            '70% of your attack power plus 100% of your spell power over 6 sec.',
         'slots': ['Ignition', 'Claws', 'Instinct'],
         'asks': ['How the wound burns', 'What your claws add', 'What the hunt gives'],
         'texts': [
-            'Cinder Wound deals 40% more damage.',
+            'Cinder Wound deals 30% more damage.',
             'Blazing Strike hits up to 2 other enemies within 5 yards for half its damage; with none near, its target '
             'takes 25% more.',
             'Cinder Wound deals 15% more damage.',
             'Blazing Strike on your Flame Shock target deals 25% more as Fire damage.',
-            'Fire Blast on your Frost Fever target also deals 25% of your attack power as Frost damage, once every 6 '
+            'Fire Blast on your Frost Fever target also deals 20% of your attack power as Frost damage, once every 6 '
             'sec.',
             'Fire Blast makes you move 20% faster for 4 sec, and your next Shred within 6 sec gives 10 Energy back.',
             'Ferocious Bite on your Cinder Wound deals its next tick at once, without adding a tick.',
@@ -1635,7 +1636,7 @@ BUILT = {
             'every 8 sec.',
             'Igniting a Cinder Wound gives you 10 Energy, once every 8 sec.',
             'Blazing Strike deals 40% more damage to its target, as Fire.',
-            'When a Cinder Wound runs out, it deals 25% of your attack power as Fire damage to its target.',
+            'When a Cinder Wound runs out, it deals 20% of your attack power as Fire damage to its target.',
             'Fire Blast on a bleeding enemy while your Rejuvenation is on you heals you for 2% of your maximum health, '
             'once every 10 sec.',
             'Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more damage.',
@@ -1677,31 +1678,31 @@ BUILT = {
     },
     45: {
         'core': 'Your **Icy Touch**, in Cat Form too, lays **Frozen Prey**; your next **Shred** or **Mangle** '
-            'shatters it for 150% of your attack power as Frost damage.',
+            'shatters it for 200% of your attack power as Frost damage.',
         'slots': ['Shatter', 'Hunt', 'Instinct'],
         'asks': ['How the prey shatters', 'How you mark the hunt', 'What the shatter leaves'],
         'texts': [
-            'The shatter deals 40% more damage.',
-            "Shattering lays a half-strength Frozen Prey on one other enemy within 8 yards for 6 sec. It doesn't "
-            "spread again.",
-            'The shatter also hits up to 3 other enemies within 8 yards for half its damage.',
+            'The shatter deals 15% more damage.',
+            'The shatter deals 45% more to an enemy below 35% health.',
+            'The shatter also hits up to 3 other enemies within 8 yards for 40% of its damage.',
             'The shatter while your Lightning Shield is up also deals 20% of your spell power as Nature damage.',
             'The shatter on your Flame Shock target also deals 20% of your spell power as Fire damage.',
-            'Frozen Wound deals 50% more damage.',
-            'Ferocious Bite on your Frozen Wound also deals 10% of your attack power as Frost damage for each combo '
+            'Frozen Wound deals 100% more damage.',
+            'Ferocious Bite on your Frozen Wound also deals 20% of your attack power as Frost damage for each combo '
             'point.',
-            "Frostbolt's empowering makes the shatter deal 40% more instead of 25%.",
+            "Frostbolt's empowering makes the shatter deal 20% more instead of 15%.",
             "The shatter on your Hunter's Mark target also hits one other enemy within 8 yards for half its damage.",
             'The shatter on your Moonfire target extends that Moonfire by 2 sec, up to 6 sec for each cast.',
-            'Shattering makes you move 20% faster for 4 sec.',
-            'Shattering gives you 10 Energy, once every 6 sec.',
-            'Shattering slows the enemy by 30% for 3 sec, and your next Shred deals 15% more damage.',
+            'Frost Shock also chills your next Swipe: it becomes Glacial Burst, 100% of your attack power as Frost '
+            'damage to up to 8 enemies within 8 yards, each slowed 50% for 4 sec. It does not shatter.',
+            'Shattering gives you 8 Energy, once every 9 sec.',
+            'Shattering slows the enemy by 30% for 3 sec, and your next Shred deals 30% more damage.',
             'Shattering while your Rejuvenation is on you heals you for 2% of your maximum health, once every 10 sec.',
-            'Shattering a mark your Frostbolt empowered makes your next Shred within 6 sec cost 10 less Energy.',
+            'Shattering a mark your Frostbolt empowered makes your next Shred within 6 sec cost 5 less Energy.',
         ],
         'abilities': [
             'Fang',
-            'Pack',
+            'Execute',
             'Claws',
             'Lightning Shield',
             'Flame Shock',
@@ -1710,7 +1711,7 @@ BUILT = {
             'Frostbolt',
             "Hunter's Mark",
             'Moonfire',
-            'Swift',
+            'Frost Shock',
             'Recovery',
             'Shred',
             'Rejuvenation',
@@ -1922,34 +1923,36 @@ BUILT.update({
         'icons': [],
     },
     50: {
-        'core': '**Howling Blast** marks the pack and readies 2 **Frost blades**; **Obliterate** or **Frost Strike** '
-            'on a marked enemy looses one.',
-        'slots': ['Blade', 'Wind', 'Winter'],
-        'asks': ['How the blade cuts', 'What the wind carries', 'What winter leaves'],
+        'core': '**Howling Blast** calls the **Northwind gale** about the pack; **Obliterate** and **Frost Strike** '
+            'whip it up, and **Obliterate** at its peak unleashes the **Howling Storm**.',
+        'slots': ['Gale', 'Wind', 'Winter'],
+        'asks': ['How the gale cuts', 'What whips it up', 'What the storm leaves'],
         'texts': [
-            'Your Frost blades deal 40% more damage.',
-            "Each loosed blade becomes 3 blades for 40% each; Frost Strike's follow-up waits for the last.",
-            'Blades pierce up to 4 enemies behind their target for half.',
-            'Blades deal 50% more to enemies frozen by your Hungering Cold.',
-            'A blade on your Blood Plague target also strikes one enemy within 8 yards for half.',
-            'Icy Touch makes the next blade deal 35% more instead of 20%.',
-            'The frozen field deals 50% more damage and slows its enemies by 25%.',
-            "Frost Strike's follow-up deals 25% of your attack power instead of 15%.",
-            'Horn of Winter makes your next blade also deal 25% of your attack power as Frost damage.',
-            'A blade on an enemy in your Death and Decay leaves 30% of its damage again as Shadowfrost damage over 6 '
-            'sec.',
-            'A blade makes you 10% faster for 5 sec, and your next Frost Strike deals 10% more.',
-            'Blades leave 30% of their damage again as Frost damage over 6 sec.',
-            'A blade brings Howling Blast back 1 sec sooner, once every 8 sec.',
-            'After a blade, your next Death Strike within 6 sec heals 30% more.',
-            'A blade on your Frost Fever target makes your next Frost Strike within 6 sec deal 20% more.',
+            'The gale deals 25% more damage.',
+            'Obliterate on a marked enemy tears a rime blade out of the gale: 40% of your attack power as Frost '
+            'damage, piercing up to 2 enemies behind it for half.',
+            'Obliterate and Frost Strike whip the gale up 2 stacks instead of 1.',
+            'The Howling Storm deals 60% more damage.',
+            'Each gale tick chips a rime shard off its enemy into one other enemy within 5 yards for 30% of the tick.',
+            'Icy Touch on a marked enemy whips the gale up 4 stacks instead of 2.',
+            'The frozen ground deals 50% more damage and slows its enemies by 25%.',
+            "Frost Strike's wind deals 24% of your attack power instead of 12%.",
+            'Horn of Winter blows a gust through the gale: 30% of your attack power as Frost damage to every marked '
+            'enemy, and 2 stacks of Gale Force.',
+            'The gale deals 40% more damage to enemies in your Death and Decay.',
+            'The Howling Storm makes you 10% faster for 5 sec, and your next Frost Strike within 6 sec deals 50% '
+            'more.',
+            'The Howling Storm leaves 30% of its damage again on each enemy as Frost damage over 6 sec.',
+            'The gale calms to 1 stack of Gale Force after the storm instead of none.',
+            'After the Howling Storm, your next Death Strike within 6 sec heals 30% more.',
+            'The gale deals 50% more damage to your Frost Fever targets.',
         ],
         'abilities': [
             'Sharper',
-            'Three blades',
-            'Pierce',
-            'Hungering Cold',
-            'Plague Strike',
+            'Rime blade',
+            'Faster',
+            'The storm',
+            'Shards',
             'Icy Touch',
             'Chains of Ice',
             'Frost Strike',
@@ -1957,9 +1960,9 @@ BUILT.update({
             'Death and Decay',
             'Frost Strike',
             'Over time',
-            'Howling Blast',
+            'The calm',
             'Death Strike',
-            'Frost Strike',
+            'Frost Fever',
         ],
         'icons': [],
     },

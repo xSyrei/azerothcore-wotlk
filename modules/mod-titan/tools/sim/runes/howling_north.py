@@ -1,52 +1,55 @@
-"""Rune of Howling North (50), damage: src/runes.cpp FrostBlade, LooseBlade, NorthHit, NorthHorn, NorthStrikeDamage,
-NorthTick (runes.cpp:5647-5876; constants at runes.cpp:1162-1197) and its hooks (runes.cpp:13447-13452, 13586).
+"""Rune of Howling North (50), damage: the Northwind gale (src/runes.cpp NorthGale, NorthStorm, NorthHit, NorthHorn,
+NorthStrikeDamage, NorthTick; constants at runes.cpp "Howling North's tuning"; design:
+.agents/plans/rune-rework/50_HowlingNorth.md). The baseline (picks None) is the Frost kit alone.
 
-Dixecups (two-hander, 1028 attack power, 1797 spell power) plays a Frost Death Knight's kit at 60: six runes (two
-each of Blood, Frost and Unholy, each back 10 sec after it is spent), Runic Power as Rage (hero_resources.cpp:237-240:
-the runes' gains, SpellRuneCost.dbc's, give Rage: 15 a two-rune strike, 10 a one-rune one; Frost Strike costs 40),
-Rage from auto attacks (Unit::RewardRage). Icy Touch and Plague Strike keep the diseases up; Howling Blast
-(Frost + Unholy, 8 sec); Obliterate (Frost + Unholy; it consumes the diseases: no Annihilation); Blood Strike on the
-Blood runes; Frost Strike with the Rage; Horn of Winter on cooldown (Rage). The baseline casts Howling Blast only on
-the pack (Obliterate is the better use of a Frost and Unholy pair on one enemy). With the rune, Howling Blast whenever
-its blades are spent (or its mark is running out), Chains of Ice (a spare Frost rune) on a marked enemy.
+The rune: Howling Blast marks every enemy it hits (up to 5) with Northwind for 18 sec and raises the Northwind gale
+about them: every second ice and wind shred each marked enemy for a share of attack power as Frost damage, 8% more
+for each stack of Gale Force (up to 5). Obliterate and Frost Strike on a marked enemy whip the gale up a stack (Icy
+Touch 2); Frost Strike there also deals 15% of attack power as Frost (the wind behind it). At 5 stacks the next
+Obliterate on a marked enemy unleashes the Howling Storm: a share of attack power as Frost damage to every marked
+enemy, and the gale calms to no stacks (it keeps howling). Chains of Ice on a marked enemy freezes the ground under
+it: 4 sec, 10% of the higher of spell power and attack power a second on up to 3 enemies.
 
-Approximations:
-- The pack stands clumped about the target: Howling Blast marks all 5; a blade's pierce (a line 2 yards either side,
-  beyond the target) finds 2 of the other 4 (Icy Touch's one: 1; Winter's Reach's four: 2); Plaguewind's 8 yards and
-  the field's 6 reach them.
-- Shattering Cold (Hungering Cold's freeze) and Decaying Ice (Death and Decay's ground) need abilities outside this
-  kit: nothing. Winter's Mending (Death Strike's heal) and Northern Endurance's speed are not damage (its next Frost
-  Strike's 10% is).
-- Rimeblade's three blades each take Icy Touch's charge and Horn of the North's strike (both are spent only by the
-  last, runes.cpp:5700, 5714-5715): as the code does.
-- Icy Wound's dot (AddDot: what is left kept, up to twice a fresh one, 6 sec, a tick a second).
-- Weapon strikes: (normalized weapon + the effect's bonus) x its weapon percent; Obliterate and Blood Strike 12.5%
-  more a disease (half their effect 2). The players' 1.3x (rune_power.cpp) is not in the engine.
+The kit: six runes (two each of Blood, Frost and Unholy, each back 10 sec after it is spent), Runic Power as Rage
+(hero_resources.cpp: SpellRuneCost.dbc's gains give Rage: 15 a two-rune strike, 10 a one-rune one; Frost Strike
+costs 40), Rage from auto attacks. Icy Touch and Plague Strike keep the diseases up; Howling Blast (Frost + Unholy,
+8 sec); Obliterate (Frost + Unholy; it consumes the diseases: no Annihilation); Blood Strike on the Blood runes; Frost
+Strike with the Rage; Horn of Winter on cooldown. The baseline casts Howling Blast only on the pack.
+
+Approximations: the pack clumped (every marked enemy in the gale, the Death and Decay and Horn's reach; Rimeblade's
+pierce finds 2 of the other 4, Rime Shards' chip one). Death and Decay (Decaying Ice's enabler) is cast on its
+cooldown only when Decaying Ice is picked; its own damage counted. Winter's Mending (Death Strike's heal) and
+Northern Endurance's speed are not damage. The rotation is played three ways, the best kept.
 """
-
-import math
 
 import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 50, 'Howling North', 'damage', 'dixecups'
 SLOTS = [
-    ['Glacial Edge', 'Rimeblade', "Winter's Reach", 'Shattering Cold', 'Plaguewind'],
+    ['Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'],
     ['Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'],
     ['Northern Endurance', 'Icy Wound', 'Cold Recovery', "Winter's Mending", 'Glacial Flow'],
 ]
 
-NORTHWIND_S, NORTH_FIELD_S, NORTH_FOLLOW_S, NORTH_DOT_S = 18.0, 4.0, 6.0, 6.0   # runes.cpp:1175
-BLADE_EVERY, RIMEBLADE_SPACING, NORTH_BLADES = 1.5, 0.3, 2                     # runes.cpp:1176-1177
-OBLITERATE_BLADE_AP, FROST_STRIKE_BLADE_AP, NORTH_ICY = 0.6, 0.35, 1.2         # runes.cpp:1178
-NORTH_PIERCE_SHARE, NORTH_FOLLOW_AP, NORTH_FIELD_POWER = 0.5, 0.15, 0.1        # runes.cpp:1179-1180
-NORTHWIND_TARGETS, NORTH_FIELD_TARGETS = 5, 3                                  # runes.cpp:1182
-GLACIAL_EDGE, RIMEBLADE_SHARE, RIMEBLADES = 1.4, 0.4, 3                        # runes.cpp:1193, 1199
-PLAGUEWIND_SHARE, SHARPENED_WIND, FROZEN_GROUND_MORE = 0.5, 1.35, 1.5          # runes.cpp:1194-1195
-WINTERS_RETURN_AP, HORN_OF_THE_NORTH_AP = 0.25, 0.25                           # runes.cpp:1195-1196
-ENDURANCE_STRIKE, ICY_WOUND_SHARE, GLACIAL_FLOW = 1.1, 0.3, 1.2                # runes.cpp:1196-1197
-WINTERS_REACH_TARGETS, COLD_RECOVERY, COLD_RECOVERY_EVERY = 4, 1.0, 8.0         # runes.cpp:1199-1201
-PIERCED_ICY, PIERCED_REACH = 1, 2                                              # of the pack (approximation)
+NORTHWIND_S, NORTH_FIELD_S, NORTH_DOT_S, GALE_FORCE_S = 18.0, 4.0, 6.0, 20.0
+GALE_AP, GALE_STACK, GALE_MOST = 0.07, 0.08, 5                # a tick each second; +8% a stack, up to 5
+STORM_AP, NORTH_WIND_AP, NORTH_FIELD_POWER = 1.0, 0.12, 0.1
+NORTHWIND_TARGETS, NORTH_FIELD_TARGETS, ICY_WHIP = 5, 3, 2
+PIERCED = 2                                                     # of the pack's other 4
+# Slot 1
+GLACIAL_EDGE = 1.25
+RIMEBLADE_AP, RIMEBLADE_PIERCE = 0.4, 0.5
+REACH_WHIP = 2                                                  # Winter's Reach: 2 stacks a strike
+EYE_STORM = 1.6                                                 # Eye of the Storm
+SHARD_SHARE = 0.3                                               # Rime Shards: one other enemy
+# Slot 2
+SHARPENED_WHIP, FROZEN_GROUND_MORE = 4, 1.5
+WINTERS_RETURN_AP, HORN_OF_THE_NORTH_AP, HORN_WHIP = 0.24, 0.3, 2
+DECAYING_ICE = 1.4
+# Slot 3
+ENDURANCE_STRIKE, ENDURANCE_S, ICY_WOUND_SHARE, COLD_RECOVERY_KEEP, GLACIAL_FLOW = 1.5, 6.0, 0.3, 1, 1.5
+DND, DND_TICK = 43265, 52212
 
 HOWLING_BLAST, OBLITERATE, FROST_STRIKE = D.rank_at(49184), D.rank_at(49020), D.rank_at(49143)
 ICY_TOUCH, PLAGUE_STRIKE, BLOOD_STRIKE = D.rank_at(45477), D.rank_at(45462), D.rank_at(45902)
@@ -54,10 +57,10 @@ CHAINS_OF_ICE, HORN_OF_WINTER = D.rank_at(45524), D.rank_at(57330)
 FROST_FEVER, BLOOD_PLAGUE = 55095, 55078
 RUNE_CD = 10.0
 # SpellRuneCost.dbc's runic power (Rage here) a cast gives, in whole points.
-GAIN = {'Obliterate': 15, 'Howling Blast': 15, 'Icy Touch': 10, 'Plague Strike': 10, 'Blood Strike': 10,
-        'Chains of Ice': 10, 'Horn of Winter': 10}
-COST = {'Obliterate': 'FU', 'Howling Blast': 'FU', 'Icy Touch': 'F', 'Plague Strike': 'U', 'Blood Strike': 'B',
-        'Chains of Ice': 'F', 'Horn of Winter': ''}
+GAIN = {'Death and Decay': 15, 'Obliterate': 15, 'Howling Blast': 15, 'Icy Touch': 10, 'Plague Strike': 10,
+        'Blood Strike': 10, 'Chains of Ice': 10, 'Horn of Winter': 10}
+COST = {'Death and Decay': 'BFU', 'Obliterate': 'FU', 'Howling Blast': 'FU', 'Icy Touch': 'F', 'Plague Strike': 'U',
+        'Blood Strike': 'B', 'Chains of Ice': 'F', 'Horn of Winter': ''}
 FROST_STRIKE_RAGE = D.row(FROST_STRIKE)[42] / 10.0                             # 400 tenths
 
 
@@ -67,9 +70,10 @@ def _play(sim, picks, eager):
     p, n = sim.p, sim.target.count
     ap, sp = p.attack_power, p.spell_power
     st = sim.state
-    st.update(runes={'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, ff=-1.0, bp=-1.0, blades=0, blade_at=-99.0,
-              marked=-1.0, icy=False, field=False, horn=False, follow=-1.0, more=1.0, more_until=-1.0,
-              cold_at=-99.0, wound_tick=0.0, wound_until=-1.0)
+    most = GALE_MOST
+    st.update(runes={'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, ff=-1.0, bp=-1.0, marked=-1.0, gale=0,
+              dnd=-1.0, field=-1.0, force=-1.0,
+              endurance=-1.0)
     sim.resource('rage', 0, 100, 0)
 
     # ---- runes -----------------------------------------------------------------------------------------------
@@ -112,12 +116,22 @@ def _play(sim, picks, eager):
     def marked():
         return rune and sim.t < st['marked']
 
+    def marks():
+        return min(n, NORTHWIND_TARGETS) if marked() else 0
+
+    def whip(stacks):
+        if marked():
+            st['gale'] = min(most, (st['gale'] if sim.t < st['force'] else 0) + stacks)
+            st['force'] = sim.t + GALE_FORCE_S
+
+    def strike_whip():
+        return REACH_WHIP if pick(0, "Winter's Reach") else 1
+
     def icy_touch(sim):
         sim.hit('Icy Touch', D.effect(ICY_TOUCH, 0) + D.coefficient(ICY_TOUCH, 'ap') * ap, 'frost', 'spell')
         st['ff'] = sim.t + D.duration(FROST_FEVER)
         disease_ticks('Frost Fever', FROST_FEVER, st['ff'])
-        if marked():
-            st['icy'] = True
+        whip(SHARPENED_WHIP if pick(1, 'Sharpened Wind') else ICY_WHIP)
 
     def plague_strike(sim):
         sim.hit('Plague Strike', weapon_strike(PLAGUE_STRIKE), 'physical', 'melee')
@@ -129,107 +143,90 @@ def _play(sim, picks, eager):
                 'spell', targets=n)
         if rune:
             st['marked'] = sim.t + NORTHWIND_S                 # every enemy it hits (up to 5: the pack's 5)
-            st['blades'] = NORTH_BLADES
 
     def obliterate(sim):
         sim.hit('Obliterate', weapon_strike(OBLITERATE) * (1 + D.effect(OBLITERATE, 2) / 200.0 * diseases()),
                 'physical', 'melee')
         st['ff'] = st['bp'] = -1.0                              # consumed (no Annihilation)
-        if rune:
-            loose(sim, OBLITERATE_BLADE_AP)
+        if not marked():
+            return
+        if pick(0, 'Rimeblade'):
+            amount = ap * RIMEBLADE_AP
+            sim.hit('Rimeblade', amount, 'frost', 'spell', landed=1.0, rune=True)
+            sim.hit('Rimeblade (pierce)', amount * RIMEBLADE_PIERCE, 'frost', 'spell', targets=min(n - 1, PIERCED),
+                    landed=1.0, rune=True)
+        if st['gale'] >= most:
+            storm(sim)
+        else:
+            whip(strike_whip())
 
     def blood_strike(sim):
         sim.hit('Blood Strike', weapon_strike(BLOOD_STRIKE) * (1 + D.effect(BLOOD_STRIKE, 2) / 200.0 * diseases()),
                 'physical', 'melee')
 
     def frost_strike(sim):
-        more = 1.0
-        if rune and st['more_until'] > 0:
-            if sim.t < st['more_until']:
-                more = st['more']
-            st['more_until'] = -1.0
+        more = ENDURANCE_STRIKE if sim.t < st['endurance'] else 1.0
+        st['endurance'] = -1.0
         sim.hit('Frost Strike', weapon_strike(FROST_STRIKE) * more, 'frost', 'melee')
-        if not rune:
+        if not marked():
             return
-        if sim.t < st['follow']:
-            st['follow'] = -1.0
-            follow = WINTERS_RETURN_AP if pick(1, "Winter's Return") else NORTH_FOLLOW_AP
-            sim.hit('Howling North (follow-up)', ap * follow, 'frost', 'spell', landed=1.0, rune=True)
-        loose(sim, FROST_STRIKE_BLADE_AP)
+        wind = WINTERS_RETURN_AP if pick(1, "Winter's Return") else NORTH_WIND_AP
+        sim.hit('Howling North (wind)', ap * wind, 'frost', 'spell', landed=1.0, rune=True)
+        whip(strike_whip())
 
     def chains(sim):
-        if marked():
-            st['field'] = True
+        if not marked():
+            return
+        st['field'] = sim.t + NORTH_FIELD_S                    # one field at a time
+        tick = max(sp, ap) * NORTH_FIELD_POWER * (FROZEN_GROUND_MORE if pick(1, 'Frozen Ground') else 1.0)
+        for i in range(1, int(NORTH_FIELD_S) + 1):
+            sim.at(float(i), lambda s: s.hit('Northern Field', tick, 'frost', 'spell',
+                                             targets=min(n, NORTH_FIELD_TARGETS), landed=1.0, rune=True))
+
+    def death_and_decay(sim):
+        st['dnd'] = sim.t + D.duration(DND)
+        tick = D.effect(DND, 0) + D.coefficient(DND_TICK, 'ap') * ap
+        for i in range(1, int(D.duration(DND)) + 1):
+            sim.at(float(i), lambda s: s.hit('Death and Decay (enabler)', tick, 'shadow', 'dot', targets=n))
 
     def horn(sim):
-        if pick(1, 'Horn of the North'):
-            st['horn'] = True
+        if pick(1, 'Horn of the North') and marked():
+            sim.hit('Horn of the North', ap * HORN_OF_THE_NORTH_AP, 'frost', 'spell', targets=marks(), landed=1.0,
+                    rune=True)
+            whip(HORN_WHIP)
 
-    # ---- the blades --------------------------------------------------------------------------------------------
-    def loose(sim, power):
-        if not st['blades'] or not marked() or sim.t - st['blade_at'] < BLADE_EVERY - 1e-9:
+    # ---- the gale and the storm ------------------------------------------------------------------------------------
+    def gale(sim):
+        count = marks()
+        if not count:
             return
-        st['blades'] -= 1
-        st['blade_at'] = sim.t
-        if not pick(0, 'Rimeblade'):
-            blade(sim, power, True)
-            return
-        for i in range(RIMEBLADES):
-            sim.at(i * RIMEBLADE_SPACING, lambda s, last=(i + 1 == RIMEBLADES): blade(s, power * RIMEBLADE_SHARE,
-                                                                                    last))
-
-    def blade(sim, power, last):
-        amount = ap * power
+        if sim.t >= st['force']:
+            st['gale'] = 0
+        tick = ap * GALE_AP * (1.0 + GALE_STACK * st['gale'])
         if pick(0, 'Glacial Edge'):
-            amount *= GLACIAL_EDGE
-        icy = st['icy']
-        if icy:
-            amount *= SHARPENED_WIND if pick(1, 'Sharpened Wind') else NORTH_ICY
-        sim.hit('Frost Blade', amount, 'frost', 'spell', landed=1.0, rune=True)
-        pierces = PIERCED_REACH if pick(0, "Winter's Reach") else PIERCED_ICY if icy else 0
-        if pierces and n > 1:
-            sim.hit('Frost Blade (pierce)', amount * NORTH_PIERCE_SHARE, 'frost', 'spell',
-                    targets=min(n - 1, pierces), landed=1.0, rune=True)
-        if pick(0, 'Plaguewind') and sim.t < st['bp'] and n > 1:
-            sim.hit('Plaguewind', amount * PLAGUEWIND_SHARE, 'frost', 'spell', landed=1.0, rune=True)
-        if st['horn']:
-            sim.hit('Horn of the North', ap * HORN_OF_THE_NORTH_AP, 'frost', 'spell', landed=1.0, rune=True)
+            tick *= GLACIAL_EDGE
+        if pick(1, 'Decaying Ice') and sim.t < st['dnd']:
+            tick *= DECAYING_ICE
+        frozen = 1 if pick(2, 'Glacial Flow') and sim.t < st['ff'] else 0     # the Frost Fever target
+        sim.hit('Northwind Gale', tick, 'frost', 'spell', targets=count - frozen, landed=1.0, rune=True)
+        if frozen:
+            sim.hit('Northwind Gale', tick * GLACIAL_FLOW, 'frost', 'spell', landed=1.0, rune=True)
+        if pick(0, 'Rime Shards') and n > 1:
+            sim.hit('Rime Shards', tick * SHARD_SHARE, 'frost', 'spell', targets=count, landed=1.0, rune=True)
+
+    sim.every(1.0, gale)
+
+    def storm(sim):
+        amount = ap * STORM_AP * (EYE_STORM if pick(0, 'Eye of the Storm') else 1.0)
+        sim.hit('Howling Storm', amount, 'frost', 'spell', targets=marks(), landed=1.0, rune=True)
+        st['gale'] = COLD_RECOVERY_KEEP if pick(2, 'Cold Recovery') else 0
         if pick(2, 'Icy Wound'):
-            add_wound(sim, amount * ICY_WOUND_SHARE)
-        if not last:
-            return
-        st['icy'] = st['horn'] = False
-        if st['field']:
-            st['field'] = False
-            tick = sp * NORTH_FIELD_POWER * (FROZEN_GROUND_MORE if pick(1, 'Frozen Ground') else 1.0)
-            for i in range(1, int(NORTH_FIELD_S) + 1):
-                sim.at(float(i), lambda s: s.hit('Northern Field', tick, 'frost', 'spell',
-                                                 targets=min(n, NORTH_FIELD_TARGETS), landed=1.0, rune=True))
-        st['follow'] = sim.t + NORTH_FOLLOW_S
-        more = 1.0
+            # AddDot on each enemy: 6 sec, a tick a second (a storm every ~15 sec: no overlap kept).
+            for i in range(1, int(NORTH_DOT_S) + 1):
+                sim.at(float(i), lambda s, c=marks(): s.hit('Icy Wound', amount * ICY_WOUND_SHARE / NORTH_DOT_S,
+                                                            'frost', 'dot', targets=c, rune=True))
         if pick(2, 'Northern Endurance'):
-            more *= ENDURANCE_STRIKE
-        if pick(2, 'Glacial Flow') and sim.t < st['ff']:
-            more *= GLACIAL_FLOW
-        st['more'] = more
-        st['more_until'] = sim.t + NORTH_FOLLOW_S if more > 1.0 else -1.0
-        if pick(2, 'Cold Recovery') and sim.t - st['cold_at'] >= COLD_RECOVERY_EVERY - 1e-9:
-            st['cold_at'] = sim.t
-            sim.reduce_cooldown('Howling Blast', COLD_RECOVERY)
-
-    def add_wound(sim, fresh):
-        """AddDot: what is left kept (its ticks to come), up to twice a fresh one; 6 sec again; its timer runs on."""
-        left = st['wound_tick'] * math.ceil(st['wound_until'] - sim.t - 1e-6) if sim.t < st['wound_until'] else 0.0
-        total = min(left + fresh, 2.0 * fresh)
-        st['wound_tick'] = total / NORTH_DOT_S
-        st['wound_until'] = sim.t + NORTH_DOT_S
-
-    def wound(sim):
-        if sim.t <= st['wound_until'] + 1e-6 and st['wound_tick']:
-            sim.hit('Icy Wound', st['wound_tick'], 'frost', 'dot', rune=True)
-
-    if pick(2, 'Icy Wound'):
-        sim.every(1.0, wound)
+            st['endurance'] = sim.t + ENDURANCE_S                   # the next Frost Strike 50% more
 
     # ---- autos and their Rage --------------------------------------------------------------------------------
     level = p.level
@@ -250,19 +247,23 @@ def _play(sim, picks, eager):
     def rotation(sim):
         if sim.ready('Horn of Winter'):
             return lambda: cast('Horn of Winter', horn, cooldown=D.cooldown(HORN_OF_WINTER))
+        if pick(1, 'Decaying Ice') and sim.ready('Death and Decay') and can('Death and Decay') and marked():
+            return lambda: cast('Death and Decay', death_and_decay, cooldown=D.cooldown(DND))
         hb = sim.ready('Howling Blast') and can('Howling Blast')
-        if rune and hb and (st['blades'] == 0 or st['marked'] - sim.t < 3.0):
+        if rune and hb and st['marked'] - sim.t < 3.0:
             return lambda: cast('Howling Blast', howling_blast, cooldown=D.cooldown(HOWLING_BLAST))
+        if eager == 2 and marked() and can('Obliterate'):
+            return lambda: cast('Obliterate', obliterate)
         if sim.t >= st['ff'] and can('Icy Touch'):
             return lambda: cast('Icy Touch', icy_touch)
         if sim.t >= st['bp'] and can('Plague Strike'):
             return lambda: cast('Plague Strike', plague_strike)
         if not rune and n > 1 and hb:
             return lambda: cast('Howling Blast', howling_blast, cooldown=D.cooldown(HOWLING_BLAST))
-        blade_ready = marked() and st['blades'] and sim.t - st['blade_at'] >= BLADE_EVERY - 1e-9
-        if can('Obliterate') and (diseases() == 2 or (eager and blade_ready)):
+        storm_ready = marked() and st['gale'] >= most
+        if can('Obliterate') and (diseases() == 2 or (eager and storm_ready)):
             return lambda: cast('Obliterate', obliterate)
-        if rune and marked() and not st['field'] and rune_ready('F') and not rune_ready('U'):
+        if marked() and sim.t >= st['field'] and rune_ready('F') and not rune_ready('U'):
             return lambda: cast('Chains of Ice', chains)
         if can('Blood Strike'):
             return lambda: cast('Blood Strike', blood_strike)
@@ -277,12 +278,12 @@ def _play(sim, picks, eager):
 
 
 def simulate(sim, picks):
-    """The rune's rotation two ways (Obliterate only on both diseases, or also whenever a blade is ready for it), each
-    a fresh run; the better is played."""
+    """The rune's rotation three ways (Obliterate only on both diseases; also when the storm waits; or before the
+    diseases whenever marked), each a fresh run; the better is played."""
     if picks is None:
-        return _play(sim, None, False)
-    best, value = False, -1.0
-    for eager in (False, True):
+        return _play(sim, None, 0)
+    best, value = 0, -1.0
+    for eager in (0, 1, 2):
         trial = Sim(sim.p, sim.target, sim.duration)
         _play(trial, picks, eager)
         if sum(trial.damage.values()) > value + 1e-6:
