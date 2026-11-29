@@ -383,7 +383,9 @@ archive of its own (29 MB), published with the others.
 `WaterFoamLoop*`, and `WaterFoamLoop2`, the foam the `_Ripples` models lay over the pool at a fall's foot) for the
 reflective water: the originals were grey, low resolution, with dark holes, the pool's foam nearly opaque, and their
 models are lit, so over the new water they read as a tan, blotchy mat (Sholazar). Made, not upscaled: tileable noise
-(the models scroll them one tile a loop along u), streaks along the flow with puffs of white water, clean white-blue,
+(the models scroll them one tile a loop along u): the falls are torn sheets of water, bright crests over dark,
+see-through gaps (ribbons across the fall that thicken and thin along it, their ends ragged), the foam bands puffs of
+white water, clean white-blue,
 512x512; each keeps its original's alpha by row across the flow (`hd/waterfall_stats.json`, 64 values each: the
 falls' edges fade where they did); the pool's foam is sparse crests over a clear surface. `--stats <dir>` rebuilds
 the profiles from the original BLPs.

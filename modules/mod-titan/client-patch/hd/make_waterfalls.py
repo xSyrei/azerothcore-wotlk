@@ -6,8 +6,8 @@ WaterFoamLoop2 on WaterFalls_Set1_*_Ripples), made for the reflective water (pat
 The originals were painted for the old dark, flat water: grey, low resolution, with dark holes, and the pool's foam
 nearly opaque. Over the new water they read as a tan, blotchy mat (their models are lit: Sholazar's dusk light tints
 them) hiding the water under them. These are made, not upscaled: tileable noise (each wave a whole number of times
-across the tile: the models scroll them one tile a loop along u), streaks long along u (the flow), clean white-blue
-foam with no dark holes, at 512x512. Each keeps its original's shape across the flow (its alpha's mean by row,
+across the tile: the models scroll them one tile a loop along u): the falls torn sheets of water, bright crests over
+dark, see-through gaps; the foam clean white-blue with no dark holes; at 512x512. Each keeps its original's shape across the flow (its alpha's mean by row,
 waterfall_stats.json: 64 values each; statistics, not the textures), so the falls' edges fade where they did; the
 pool's foam is made sparse and light (crests over a clear surface) so the water shows through it.
 
@@ -112,9 +112,22 @@ def make(name):
         alpha = np.clip(shape * (0.75 + 0.6 * body ** 1.2), 0, 1)
         light = body
     else:  # falls
-        body = rank(streaks * 0.8 + puffs * 0.6 + churn * 0.35)
-        alpha = np.clip(shape * (0.7 + 0.75 * body ** 1.3), 0, 1)
-        light = body
+        # Long sheets of falling water: ribbons across the fall (each its own brightness), stretched far along the
+        # flow, their ends torn into ragged fingers (the ribbons shifted along the flow by finer noise), bright
+        # crests over dark, see-through gaps between them.
+        ribbons = tileable(rng, 2, 160, 1.3, (0.12, 1.0))
+        gusts = tileable(rng, 2, 40, 1.6, (0.3, 1.0))      # where the sheets thicken and thin along the fall
+        tear = tileable(rng, 6, 120, 1.5, (0.6, 1.0))
+        u = np.arange(SIZE)[None, :]
+        shift = np.round(tear * 18).astype(int)
+        torn = np.take_along_axis(ribbons + gusts * 0.7, (u + shift) % SIZE, axis=1)
+        fine = tileable(rng, 16, 160, 1.3, (0.1, 1.0))
+        sheet = rank(torn + fine * 0.18)
+        alpha = np.clip(shape * (0.16 + 1.1 * smoothstep(0.32, 0.9, sheet)), 0, 1)
+        light = smoothstep(0.5, 1.0, sheet)
+        rgb = FOAM[None, None, :] * (0.62 + 0.38 * light[..., None])
+        rgba = np.dstack([rgb, alpha * 255.0])
+        return Image.fromarray(np.clip(np.round(rgba), 0, 255).astype(np.uint8), 'RGBA')
     rgb = FOAM[None, None, :] * (0.84 + 0.16 * light[..., None])
     rgba = np.dstack([rgb, alpha * 255.0])
     return Image.fromarray(np.clip(np.round(rgba), 0, 255).astype(np.uint8), 'RGBA')
