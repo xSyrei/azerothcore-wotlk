@@ -1320,7 +1320,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_UrsocsChampion",
       keywords = "druid guardian bear tank barkskin maul shield absorb ursoc mangle swipe earth shock earth shield " ..
-          "thunder clap rake lifebloom rejuvenation impact",
+          "thunder clap regrowth rejuvenation impact",
       slots = { "Impact", "Guard", "Resolve" },
       builtFrom = "Barkskin, in Bear Form",
       spentWith = "Maul",
@@ -1330,8 +1330,8 @@ EmberforgeRunesCatalog = {
           "enemies): 75% of your attack power plus all the guard absorbed (that part at most 250% of your attack " ..
           "power). Each Maul in Bear Form brings Barkskin back 3 sec sooner. Leaving Bear Form ends the guard. " ..
           "Mangle in the guard marks its target: the impact there also deals 20% of your attack power to up to 4 " ..
-          "enemies near it, with threat. Swipe in the guard makes it last 1 sec longer, once. Earth Shock: your " ..
-          "next impact deals 15% more, half of it as Nature damage.",
+          "enemies near it, with threat. Swipe in the guard makes it last 1 sec longer, once. Earth Shock (which " ..
+          "you can cast in Bear Form): your next impact deals 15% more, half of it as Nature damage.",
       loop = "Barkskin in Bear Form, Mangle and Swipe, then Maul for the impact.",
       mods = {
         { name = "Crushing Champion",
@@ -1353,7 +1353,7 @@ EmberforgeRunesCatalog = {
         { name = "Ursoc's Challenge",
           text = "Mangle's mark also makes its target deal 15% less damage for 3 sec." },
         { name = "Rending Maul",
-          text = "The impact on your Rake target makes it bleed for 30% of the impact's damage over 6 sec." },
+          text = "The impact on your Mangle target makes it bleed for 30% of the impact's damage over 6 sec." },
         { name = "Earthshock Roar",
           text = "Earth Shock's empowering also makes the guard last 1 sec longer, once for each guard." },
         { name = "Defiant Roar",
@@ -1363,7 +1363,7 @@ EmberforgeRunesCatalog = {
         { name = "Bear's Momentum",
           text = "After the impact, your next Maul within 6 sec deals 20% more damage." },
         { name = "Lifebloom Hide",
-          text = "The impact while your Lifebloom is on you heals you for 40% of your spell power, up to 3% of your " ..
+          text = "The impact while your Regrowth is on you heals you for 40% of your spell power, up to 3% of your " ..
               "maximum health." },
         { name = "Shielding Roots",
           text = "Barkskin while your Rejuvenation is on you also shields you for 3% of your maximum health for 4 " ..
@@ -1816,7 +1816,7 @@ EmberforgeRunesCatalog = {
           text = "Your Earth Shield healing you with Worldguard up makes your next Shock command within 6 sec 20% " ..
               "stronger, once every 8 sec." },
         { name = "Resonant Strikes",
-          text = "Stormstrike's command echo can come every 4 sec." },
+          text = "Lava Lash also repeats your last Shock command at 60% strength, and an echo can come every 4 sec." },
         { name = "Molten Causeway",
           text = "Magma Lash's line deals 16% of your attack power a tick and is 5 yards wide." },
         { name = "Stoneblood Lash",

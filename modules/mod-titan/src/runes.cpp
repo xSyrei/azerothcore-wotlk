@@ -2417,9 +2417,9 @@ namespace
                 case MOD_THUNDERBEAR: return { { SPELL_THUNDER_CLAP } };
                 case MOD_LONG_GUARD: return { { SPELL_SWIPE_BEAR } };
                 case MOD_URSOCS_CHALLENGE: return { { SPELL_MANGLE_BEAR } };
-                case MOD_RENDING_MAUL: return { { SPELL_RAKE } };
+                case MOD_RENDING_MAUL: return { { SPELL_MANGLE_BEAR } };
                 case MOD_EARTHSHOCK_ROAR: return { { TankRunes::SPELL_EARTH_SHOCK } };
-                case MOD_LIFEBLOOM_HIDE: return { { SPELL_LIFEBLOOM } };
+                case MOD_LIFEBLOOM_HIDE: return { { SPELL_REGROWTH } };
                 case MOD_SHIELDING_ROOTS: return { { SPELL_REJUVENATION } };
                 default: return {};
             }
@@ -3253,10 +3253,13 @@ namespace
     }
 
     // Judgment on an enemy in the aura: a Holy hit of half a tick (Radiant Judgment a whole one; Bastion of Faith 50%
-    // more threat), 6 sec apart.
+    // more threat), 6 sec apart. None while a healing or shielding Manifestation keeps the aura from dealing damage.
     void ParagonJudgment(Player* player, Unit* enemy)
     {
         State& state = StateOf(player);
+        if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON)
+            || HasParagonMarker(player, MOD_HEALING_LIGHT))
+            return;
         if (!InParagon(player, enemy) || !Ready(state.ParagonJudgmentAt, PARAGON_JUDGMENT_EVERY_MS))
             return;
         state.ParagonJudgmentAt = Now();
@@ -6786,12 +6789,10 @@ namespace
         switch (firstRank)
         {
             case SPELL_SHIELD_SLAM:
-                if (HasIronMarker(player, MOD_IRON_IMMOVABLE))
-                {
-                    state.IronSlamHit = hit;
-                    state.IronSlamTarget = target->GetGUID();
-                }
-                else if (!state.IronReleased)
+                // Its hit kept for Shockwave Reckoning's second impact and Immovable's.
+                state.IronSlamHit = hit;
+                state.IronSlamTarget = target->GetGUID();
+                if (!HasIronMarker(player, MOD_IRON_IMMOVABLE) && !state.IronReleased)
                 {
                     state.IronReleased = true;
                     IronImpact(player, target, hit, 1.0f);
@@ -9544,8 +9545,9 @@ namespace
         }
     }
 
-    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 30% of maximum health (Earthen Hide 20% more) for 6 sec
-    // (Long Guard 8); Barkskin back 30 sec sooner. Shielding Roots, in the Hero's Rejuvenation: 3% more for 4 sec.
+    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 30% of maximum health (Earthen Hide 20% more) for 16 sec
+    // (Long Guard 18); Barkskin back 30 sec sooner. Shielding Roots, in the Hero's Rejuvenation: 3% more for 4 sec.
+    // What the guard absorbed is measured from its amount as raised (rune power's x3 in it, rune_power.cpp).
     void RaiseGuard(Player* player)
     {
         State& state = StateOf(player);
@@ -9560,6 +9562,8 @@ namespace
             guard->SetMaxDuration(ms);
             guard->SetDuration(ms);
         }
+        if (AuraEffect* guard = GuardEffect(player))
+            shield = std::max(shield, guard->GetAmount());
         state.GuardShield = shield;
         state.GuardBlows = 0;
         if (HasUrsocMarker(player, MOD_SHIELDING_ROOTS)
@@ -9576,7 +9580,8 @@ namespace
     // the guard absorbed (that part at most 250% of attack power; Crushing Champion 30% more, Stoneguard 20% more)
     // in a 10-yard cone in front (up to 5; Packbreaker 8). Earth Shock's empowering: 15% more, half of it Nature.
     // On the Hero's Mangle mark: 20% of attack power to up to 4 near it, and threat. Thunderbear's burst; Rending
-    // Maul's bleed on their Rake target; Defiant Roar's threat; Restoring Force, Lifebloom Hide; Bear's Momentum.
+    // Maul's bleed on their Mangle target; Defiant Roar's threat; Restoring Force, Lifebloom Hide (their own
+    // Regrowth on them); Bear's Momentum.
     void Release(Player* player, int32 left, float scale)
     {
         State& state = StateOf(player);
@@ -9621,7 +9626,7 @@ namespace
                 continue;
             if (HasUrsocMarker(player, MOD_DEFIANT_ROAR))
                 enemy->GetThreatMgr().AddThreat(player, blow * DEFIANT_THREAT);
-            if (HasUrsocMarker(player, MOD_RENDING_MAUL) && enemy->GetAuraOfRankedSpell(SPELL_RAKE, me))
+            if (HasUrsocMarker(player, MOD_RENDING_MAUL) && enemy->GetAuraOfRankedSpell(SPELL_MANGLE_BEAR, me))
                 AddDot(player, enemy, SPELL_RENDING_MAUL, blow * RENDING_SHARE, RENDING_MS);
             if (enemy->HasAura(SPELL_URSOCS_MARK, me))
             {
@@ -9640,7 +9645,7 @@ namespace
         float heal = 0.0f;
         if (HasUrsocMarker(player, MOD_RESTORING_FORCE))
             heal += std::min(dealt * RESTORING_SHARE, cap);
-        if (HasUrsocMarker(player, MOD_LIFEBLOOM_HIDE) && player->GetAuraOfRankedSpell(SPELL_LIFEBLOOM, me))
+        if (HasUrsocMarker(player, MOD_LIFEBLOOM_HIDE) && player->GetAuraOfRankedSpell(SPELL_REGROWTH, me))
             heal += std::min(RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_MAUL, false) * LIFEBLOOM_POWER, cap);
         if (heal >= 1.0f)
         {
@@ -10533,6 +10538,22 @@ namespace
         }, Milliseconds(THUNDERBOMB_FUSE_MS));
     }
 
+    // Lava Lash's Flametongue bonus (25%, its glyph's more) with Flametongue on the Hero's weapon. Lava Lash strikes
+    // with any weapon (the main hand's: hero_resources.cpp), but the core raises it only with something in the
+    // off-hand (spell_sha_lava_lash): without one (a two-hander) the bonus is added here. whole: the bonus whatever
+    // the off-hand holds (Magma Breaker, which the core never raises).
+    float LavaLashFlametongue(Player* player, bool whole)
+    {
+        if (!whole && player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
+            return 1.0f;                            // the core's own
+        SpellInfo const* lash = sSpellMgr->GetSpellInfo(SPELL_LAVA_LASH);
+        if (!lash || !player->GetAuraEffect(SPELL_AURA_DUMMY, SPELLFAMILY_SHAMAN, FLAMETONGUE_FAMILY_FLAG, 0, 0))
+            return 1.0f;
+        int32 more = lash->Effects[EFFECT_1].CalcValue(player);
+        player->ApplySpellMod(SPELL_LAVA_LASH, SPELLMOD_EFFECT2, more);
+        return 1.0f + more / 100.0f;
+    }
+
     // Lava Lash's (or Magma Breaker's) damage: Molten Charge's 40% more, Hot Hand's 25% (each spent).
     float LavaLashMultiplier(Player* player)
     {
@@ -10617,16 +10638,8 @@ namespace
         auto itr = std::find(struck.begin(), struck.end(), player->GetSelectedUnit());
         if (itr != struck.end())
             std::rotate(struck.begin(), itr, itr + 1);
-        float hit = float(player->CalculateDamage(BASE_ATTACK, true, true)) * MAGMA_WEAPON * LavaLashMultiplier(player);
-        // Lava Lash's Flametongue bonus (its off-hand weapon so enchanted: 25%, its glyph's more).
-        if (player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND)
-            && player->GetAuraEffect(SPELL_AURA_DUMMY, SPELLFAMILY_SHAMAN, FLAMETONGUE_FAMILY_FLAG, 0, 0))
-            if (SpellInfo const* lash = sSpellMgr->GetSpellInfo(SPELL_LAVA_LASH))
-            {
-                int32 more = lash->Effects[EFFECT_1].CalcValue(player);
-                player->ApplySpellMod(SPELL_LAVA_LASH, SPELLMOD_EFFECT2, more);
-                AddPct(hit, more);
-            }
+        float hit = float(player->CalculateDamage(BASE_ATTACK, true, true)) * MAGMA_WEAPON * LavaLashMultiplier(player)
+            * LavaLashFlametongue(player, true);
         Aura* shock = nullptr;
         for (Unit* enemy : struck)
         {
@@ -11119,6 +11132,16 @@ namespace
     bool CatOption(Unit* caster, uint32 runeAura, uint32 firstMarker, uint8 modifier)
     {
         return caster->HasAura(runeAura) && Marked(caster, firstMarker, modifier);
+    }
+
+    // Earth Shock the same way, for a Bear (or Dire Bear) with Ursoc's Champion: its guard ends with the form, and
+    // Earth Shock in it empowers the impact (Earthshock Roar: lengthens it).
+    SpellCastResult BearShockGate(Unit* caster)
+    {
+        ShapeshiftForm form = caster->GetShapeshiftForm();
+        if ((form == FORM_BEAR || form == FORM_DIREBEAR) && caster->HasAura(SPELL_RUNE_URSOCS_CHAMPION))
+            return SPELL_CAST_OK;
+        return CatFormGate(caster, 0);
     }
 
     // The Cat Form copies the runes first taught (Fire Blast 91420, Icy Touch 91440) are gone: a Hero who learned one
@@ -13516,8 +13539,11 @@ class spell_titan_rune_extended_hit : public SpellScript
                 ParagonAbility(player, target, first, _castHeal);
             if (first == SPELL_HOLY_SHOCK_HEAL)
                 ParagonHolyShock(player, target, _castHeal);
-            if (GetHitDamage() > 0 && (first == SPELL_JUDGEMENT_OF_LIGHT || first == SPELL_JUDGEMENT_OF_WISDOM
-                || first == SPELL_JUDGEMENT_OF_JUSTICE))
+            // Judgement itself deals nothing (its seal's damage is another spell): the bonus goes with it landing on
+            // an enemy.
+            if ((first == SPELL_JUDGEMENT_OF_LIGHT || first == SPELL_JUDGEMENT_OF_WISDOM
+                || first == SPELL_JUDGEMENT_OF_JUSTICE) && LegendaryRunes::IsOriginal(GetSpell())
+                && player->IsValidAttackTarget(target))
                 ParagonJudgment(player, target);
             if (GetHitDamage() > 0 && first == SPELL_SHIELD_OF_RIGHTEOUSNESS)
                 ParagonRighteous(player, target);
@@ -13532,7 +13558,10 @@ class spell_titan_rune_extended_hit : public SpellScript
         if ((first == SPELL_HOLY_SHOCK_HEAL || (first == SPELL_CHAIN_HEAL && target == GetExplTargetUnit()))
             && player->HasAura(SPELL_RUNE_WANDERING_MIST))
             MistTechnique(player, target, first, _castHeal);
-        if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && !GetSpell()->IsTriggered())
+        // Ball Lightning's burst on its victim is Lightning Bolt's hit (its arcs and Overload); Storm Lance's
+        // Fulmination is in its own hit.
+        if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
+            && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
             ConduitHit(player, target, first, float(GetHitDamage()));
         if ((first == SPELL_FROSTBOLT || first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
             && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
@@ -13650,7 +13679,7 @@ class spell_titan_rune_extended_hit : public SpellScript
     }
 
     // Winter's Blessing: a Frostbolt on Moonfrost, 20% more. The Splintered Crown's Frostbite: a Frostbolt or Ice
-    // Lance 8% more (and Gathering Blizzard's Ice Lance).
+    // Lance 8% more (and Gathering Blizzard's Ice Lance). Lava Lash's Flametongue bonus without an off-hand item.
     void Damage()
     {
         Player* player = GetCaster()->ToPlayer();
@@ -13673,6 +13702,8 @@ class spell_titan_rune_extended_hit : public SpellScript
             damage = OwlFrostboltDamage(player, target, damage);
         if ((first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE) && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
             damage = CrownBoltDamage(player, target, first, damage);
+        if (GetSpellInfo()->Id == SPELL_LAVA_LASH)
+            damage *= LavaLashFlametongue(player, false);
         if (first == SPELL_LAVA_LASH && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_STORMREAVER))
             damage *= LavaLashMultiplier(player);
         if (first == SPELL_FROST_STRIKE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
@@ -14070,6 +14101,22 @@ class spell_titan_rune_cat_cast : public SpellScript
     }
 };
 
+// Earth Shock (every rank): in Bear or Dire Bear Form with Ursoc's Champion (anyone else, in a form, refused).
+class spell_titan_rune_bear_shock : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_bear_shock);
+
+    SpellCastResult Check()
+    {
+        return BearShockGate(GetCaster());
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_bear_shock::Check);
+    }
+};
+
 // Icy Touch (every rank) and Whitefang: Frozen Prey on its victim (its Frost rune and Frost Fever as ever).
 class spell_titan_rune_whitefang_icy_touch : public SpellScript
 {
@@ -14088,10 +14135,10 @@ class spell_titan_rune_whitefang_icy_touch : public SpellScript
     }
 };
 
-// Fire Blast's, Flame Shock's, Frost Shock's, Pyroblast's and Frostbolt's ranks (the player's): no "not while
-// shapeshifted" rule at load; Moonfire's may be cast in Cat Form (the runes' scripts keep them for everyone but a Cat
-// with the rune or its option: CatFormGate, spell_titan_rune_cat_cast), as the client patch does (patch_spells.py,
-// RUNE_FREED).
+// Fire Blast's, Flame Shock's, Frost Shock's, Earth Shock's, Pyroblast's and Frostbolt's ranks (the player's): no
+// "not while shapeshifted" rule at load; Moonfire's may be cast in Cat Form (the runes' scripts keep them for
+// everyone but a Cat with the rune or its option, CatFormGate and spell_titan_rune_cat_cast, or a Bear with
+// Ursoc's Champion, BearShockGate), as the client patch does (patch_spells.py, RUNE_FREED).
 // The Duelist's Eviscerate with Opening Shot ready: its combo points counted as the cast starts, for the next
 // Pistol Shot (DuelistEviscerate).
 class titan_runes_duelist_finisher : public PlayerScript
@@ -14116,10 +14163,11 @@ public:
 
     void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
     {
-        static constexpr std::array<uint32, 55> FREED = { 2136, 2137, 2138, 8412, 8413, 10197, 10199, 27078, 27079,
+        static constexpr std::array<uint32, 65> FREED = { 2136, 2137, 2138, 8412, 8413, 10197, 10199, 27078, 27079,
             42872, 42873,                                                               // Fire Blast
             8050, 8052, 8053, 10447, 10448, 29228, 25457, 49232, 49233,                 // Flame Shock
             8056, 8058, 10472, 10473, 25464, 49235, 49236,                              // Frost Shock
+            8042, 8044, 8045, 8046, 10412, 10413, 10414, 25454, 49230, 49231,               // Earth Shock
             11366, 12505, 12522, 12523, 12524, 12525, 12526, 18809, 27132, 33938, 42890, 42891,     // Pyroblast
             116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180, 10181, 25304, 27071, 27072, 38697, 42841,
             42842 };                                                                    // Frostbolt
@@ -14817,6 +14865,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_whitefang_icy_touch);
     RegisterSpellScript(spell_titan_rune_cat_shock);
     RegisterSpellScript(spell_titan_rune_cat_cast);
+    RegisterSpellScript(spell_titan_rune_bear_shock);
     new titan_runes_load();
     new titan_runes_duelist_finisher();
     RegisterSpellScript(spell_titan_rune_cat_strike);

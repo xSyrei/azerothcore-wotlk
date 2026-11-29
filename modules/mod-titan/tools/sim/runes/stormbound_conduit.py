@@ -19,8 +19,9 @@ Approximations:
   line (2 yards either side, runes.cpp:915) through 3 of them. The Hero casts from 20 yards: Ball Lightning's orb
   (7 yards a second from 1.5 yards out, reaching 2 yards plus the target's reach) zaps at 1.5 and 2.0 sec and
   bursts at 2.14 sec.
-- Ball Lightning's burst counts as Lightning Bolt (StrikeAs) but is a triggered spell, so ConduitHit (runes.cpp:13441,
-  `!IsTriggered()`) never runs on it: no Conduit arc, no Overload, no Forked Conduit with Ball Lightning (bug).
+- Ball Lightning's burst on its victim counts as Lightning Bolt (StrikeAs) and ConduitHit lets it through
+  (spell_titan_rune_extended_hit): the Conduit's arc, 30% of that hit, to another enemy. Overload and Forked Conduit
+  share its slot: never with it.
 - Storm Lance: its lance is all its damage (the released charges add none, runes.cpp:10061-10078); Chain Fulmination
   arcs half the lance's hit.
 - Maelstrom Conduit, Charged Blades (melee swings), Shared Current (the Stormreaver) and Thunderstorm Release (a
@@ -110,8 +111,13 @@ def _play(sim, picks, threshold):
         for at in BALL_ZAPS_AT:
             sim.at(at, lambda s: s.hit('Ball Lightning (zap)', orb * BALL_ZAP * galvanize(), 'nature', 'spell',
                                        landed=1.0, rune=True))
-        sim.at(BALL_BURST_AT, lambda s: s.hit('Ball Lightning', orb * BALL_BURST * galvanize(), 'nature', 'spell',
-                                              targets=n, landed=1.0, rune=True))
+        def burst(s):
+            main = s.hit('Ball Lightning', orb * BALL_BURST * galvanize(), 'nature', 'spell', landed=1.0, rune=True)
+            s.hit('Ball Lightning', orb * BALL_BURST * galvanize(), 'nature', 'spell', targets=n - 1, landed=1.0,
+                  rune=True)
+            if n > 1:                                              # ConduitBolt on the main hit (Lightning Bolt's)
+                s.hit('Stormbound Arc', main * CONDUIT_ARC, 'nature', 'spell', landed=1.0, rune=True)
+        sim.at(BALL_BURST_AT, burst)
 
     def chain(sim):
         hits = min(n, D.row(CHAIN_LIGHTNING)[D.E['ChainTarget']])

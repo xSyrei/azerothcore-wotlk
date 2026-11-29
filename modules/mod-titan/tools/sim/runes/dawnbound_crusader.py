@@ -22,8 +22,10 @@ Approximations:
 - Sacred Ground: the tank (the vow) stands in it; it ticks 1 sec after it is laid, ends 4 sec after.
 - Passing the Torch: re-vowing an ally every 6 sec only for its 30% costs a global cooldown worth less than Chain
   Heal's, so the vow is sworn once: one heal.
-- Searing Vow (Lava Lash needs an off-hand weapon: the Hero has none) and Frostfire Dawn (Frostbolt: strikes only)
-  do nothing for a healer; Retribution and Crusader's Flame turn the echo into a strike (damage, not healing).
+- Searing Vow: Lava Lash (any weapon: hero_resources.cpp drops its off-hand requirement) on the mark sends an
+  echo too; cast as Crusader Strike is, only when the echo is ready and Crusader Strike is cooling (its 100% weapon
+  damage as Fire the only other thing it brings). Frostfire Dawn (Frostbolt: strikes only) does nothing for a
+  healer; Retribution and Crusader's Flame turn the echo into a strike (damage, not healing).
 - Earth Shield's heal: once every 3 sec on the tank, 6 charges. Absorbs count whole; raw healing.
 
 On Dixecups (1797 Holy spell damage, 1028 attack power: the power is 1797) the echoes are 67% of the Healer's
@@ -58,7 +60,7 @@ BEACON_OTHERS, PILGRIM_EVERY, ES_EVERY, RENEW_EVERY = 0.6, 10.0, 3.0, 5.0
 
 HOLY_SHOCK, HOLY_SHOCK_HEAL = D.rank_at(20473), D.rank_at(25914)
 HOLY_LIGHT, CHAIN_HEAL, EARTH_SHIELD, RENEW = D.rank_at(635), D.rank_at(1064), D.rank_at(974), D.rank_at(139)
-JUDGEMENT, CRUSADER_STRIKE = 20271, 35395
+JUDGEMENT, CRUSADER_STRIKE, LAVA_LASH = 20271, 35395, 60103
 ES_CHARGES = D.row(EARTH_SHIELD)[36] or 6
 CHAIN_JUMP = D._float(D.row(CHAIN_HEAL)[D.E['DamageMultiplier']])
 CHAIN_TARGETS = D.row(CHAIN_HEAL)[D.E['ChainTarget']] or 3
@@ -183,6 +185,11 @@ def simulate(sim, picks):
         if sim.t < st['mark_until']:
             send_echo()
 
+    def lava_lash(sim):
+        sim.hit('Lava Lash', sim.weapon() * D.effect(LAVA_LASH, 0) / 100.0, 'fire', 'melee')
+        if sim.t < st['mark_until']:                        # Searing Vow (DawnAbility)
+            send_echo()
+
     def judgement(sim):
         st['mark_until'] = sim.t + DAWN_MARK
 
@@ -240,6 +247,9 @@ def simulate(sim, picks):
             if sim.ready('Crusader Strike') and sim.t < st['mark_until'] \
                     and sim.t - st['echo_at'] >= DAWN_EVERY - 1e-9:
                 return lambda: sim.use('Crusader Strike', crusader_strike, cooldown=D.cooldown(CRUSADER_STRIKE))
+            if pick(2, 'Searing Vow') and sim.ready('Lava Lash') and sim.t < st['mark_until'] \
+                    and sim.t - st['echo_at'] >= DAWN_EVERY - 1e-9:
+                return lambda: sim.use('Lava Lash', lava_lash, cooldown=D.cooldown(LAVA_LASH))
         if st['es_charges'] <= 0 and sim.ready('Earth Shield'):
             return lambda: sim.use('Earth Shield', earth_shield, cooldown=ES_EVERY)
         if sim.ready('Renew'):

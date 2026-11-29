@@ -9,8 +9,8 @@ hit, 10% at most (tripled: 93472). Shockwave on cooldown (held for the bulwark w
 Concussion Blow on cooldown, Last Stand and Shield Wall on cooldown in both runs (their own reductions left out of
 both: only what the rune adds to them is scored). The baseline: the same, Shield Block on its own 60 sec.
 
-Bugs modelled: Shockwave Reckoning's impact uses IronSlamHit, which only Immovable stores (runes.cpp:6759-6763), so
-without Immovable it has no Shield Slam share (only the absorbed part); it still mends.
+Shockwave Reckoning's impact uses IronSlamHit (the bulwark's last Shield Slam, stored whatever the pick): Shockwave
+is held for it until the slam has released the first impact.
 
 Tank model: see red_communion.py (the same block). Iron Reckoning is a runes.cpp rune: no Tank Foundation.
 
@@ -209,9 +209,8 @@ def simulate(sim, picks):
                         SHIELDED_ADVANCE_SEC)
         if not in_bulwark():
             return
-        if immovable:
-            st['slam_hit'] = hit
-        elif not st['released']:
+        st['slam_hit'] = hit                    # IronSlamHit: Immovable's and Shockwave Reckoning's share
+        if not immovable and not st['released']:
             st['released'] = True
             impact(hit, 1.0)
 
@@ -272,7 +271,8 @@ def simulate(sim, picks):
             return lambda: sim.use('Concussion Blow', concussion_blow, cooldown=D.cooldown(CONCUSSION_BLOW))
         if sim.ready('Shield Slam'):
             return lambda: sim.use('Shield Slam', shield_slam, cooldown=D.cooldown(SHIELD_SLAM))
-        if sim.ready('Shockwave') and (not pick(0, 'Shockwave Reckoning') or (in_bulwark() and not st['shockwave'])):
+        if sim.ready('Shockwave') and (not pick(0, 'Shockwave Reckoning')
+                                       or (in_bulwark() and not st['shockwave'] and st['slam_hit'] > 0)):
             return lambda: sim.use('Shockwave', shockwave, cooldown=D.cooldown(SHOCKWAVE))
         if sim.ready('Revenge'):
             return lambda: sim.use('Revenge', revenge, cooldown=D.cooldown(REVENGE))
