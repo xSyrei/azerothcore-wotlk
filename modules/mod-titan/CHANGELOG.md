@@ -4,6 +4,18 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **Fixed: Judgements came without a Seal.** Judgement of Light, Wisdom and Justice are now only rolled or given by
+  a card once you know a Seal (any of them).
+- **Fixed: Focused Rage cut only the Warrior's abilities.** It now also makes Bear Form's (Maul, Swipe, Mangle,
+  Lacerate, Bash, the Roars, Feral Charge), the Death Knight's (Death Coil, Frost Strike, Rune Strike, Mind Freeze,
+  Hungering Cold) and the Demon Hunter's (Chaos Strike, Blade Dance, Eye Beam, Chaos Nova, Fel Barrage) Rage
+  abilities cheaper, and the tooltips show it.
+- **Fixed: the Mangle card taught only Mangle (Cat).** The card now shows the Mangle talent and teaches Mangle (Cat)
+  and Mangle (Bear) together; it comes once you can use either (Cat Form or Dire Bear Form). Cards for an ability with
+  versions now teach every version you can have (both Swipes; Bloodlust or Heroism, your faction's: the Alliance
+  never got it from the card). The Mangle card is Legendary, as it was meant to be.
+- **Fixed: Demonic Aegis did not raise a Demon Armor or Fel Armor already up** (it said 65 spell power, you had 50
+  until it ran out); it now does as it comes, and Fel Armor's healing always matches its spell damage.
 - **Immolation Aura** (Demon Hunter) deals half as much: 10% of your attack power a pulse (was 20%).
 - **The look of the world is locked in** (Emberforge Engine 0.27): the water, rings, waves, lighting, haze and
   colour are set for everyone, the engine's atmosphere is on, and the engine's settings panel (Home) is for Game

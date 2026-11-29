@@ -16,6 +16,7 @@
  */
 
 #include "wildcard.h"
+#include "cards.h"
 #include "specs.h"
 #include "global_talents.h"
 #include "resource_talents.h"
@@ -338,12 +339,17 @@ namespace
         "Totem of Wrath", "Frost Resistance Totem" };
     // Savage Roar is a Cat Form finisher (its data names no form: the client patch freed the stances).
     constexpr char const* CAT_FORM[] = { "Cat Form" };
+    // A Judgement unleashes the Seal on the Paladin: with none up it does nothing. Every Seal a Hero can learn (the
+    // factions' Seal of Vengeance and Corruption, Seal of Blood and of the Martyr).
+    constexpr char const* SEALS[] = { "Seal of Righteousness", "Seal of Justice", "Seal of Light", "Seal of Wisdom",
+        "Seal of Command", "Seal of Vengeance", "Seal of Corruption", "Seal of Blood", "Seal of the Martyr" };
     constexpr NeedsPet PAIRED_ABILITIES[] = {
         { "Conflagrate", IMMOLATES }, { "Ice Lance", FROST_CHILLS }, { "Deep Freeze", FROST_CHILLS },
         { "Obliterate", DISEASES }, { "Scourge Strike", DISEASES },
         { "Pestilence", DISEASES }, { "Heart Strike", DISEASES }, { "Swiftmend", HEALS_OVER_TIME },
         { "Lava Burst", FLAME_SHOCK }, { "Envenom", POISONS }, { "Haunt", CORRUPTIONS },
         { "Mind Flay", SHADOW_WORD_PAIN }, { "Fire Nova", FIRE_TOTEMS }, { "Savage Roar", CAT_FORM },
+        { "Judgement of Light", SEALS }, { "Judgement of Wisdom", SEALS }, { "Judgement of Justice", SEALS },
     };
 
     // A pet targeted by a class's ability: that class's pets.
@@ -1506,25 +1512,44 @@ namespace
 
     // Card slots (specs.cpp): a roll gives the specialization's next slotted card instead of a random one, the earliest
     // unlock level first (slot order among equals): a Skill Card for an ability roll, a Talent Card for a talent roll.
-    // A card the Hero cannot learn yet (its form, stance or pet not known) waits for a later roll.
+    // A card the Hero cannot learn yet (its form, stance or pet not known) waits for a later roll. A Skill Card is
+    // every version of its ability (Cards::Versions): it comes once one can be learned (Mangle for a Hero with Cat
+    // Form or Dire Bear Form, Bloodlust's card as Heroism for the Alliance), unless one is known already, and
+    // teaches every version the Hero's faction and level allow, in whatever form it is cast (as the Mangle talent
+    // teaches Mangle (Cat) and Mangle (Bear)).
     Ability const* GrantSlottedAbility(Player* player, uint8 rollLevel)
     {
         Ability const* chosen = nullptr;
+        std::vector<Ability const*> const* chosenVersions = nullptr;
         uint8 chosenLevel = 0;
         for (auto const& [kind, id] : Specs::SlottedCards(player))
-            if (Ability const* ability = kind == 0 ? FindAbility(id) : nullptr;
-                ability && !ability->Capstone && CanLearn(player, *ability))
-                if (uint8 unlock = AbilityUnlockLevel(*ability); unlock <= rollLevel
-                    && (!chosen || unlock < chosenLevel))
-                {
-                    chosen = ability;
-                    chosenLevel = unlock;
-                }
+        {
+            if (kind != 0)
+                continue;
+            std::vector<Ability const*> const& versions = Cards::Versions(id);
+            if (std::any_of(versions.begin(), versions.end(),
+                [player](Ability const* version) { return KnownRank(player, *version) >= 0; }))
+                continue;
+            for (Ability const* ability : versions)
+                if (!ability->Capstone && CanLearn(player, *ability))
+                    if (uint8 unlock = AbilityUnlockLevel(*ability); unlock <= rollLevel
+                        && (!chosen || unlock < chosenLevel))
+                    {
+                        chosen = ability;
+                        chosenVersions = &versions;
+                        chosenLevel = unlock;
+                    }
+        }
         if (chosen)
         {
             LOG_DEBUG("module", "Wildcard: {} got slotted ability {} at level {}", player->GetName(),
                 FirstRankName(chosen->Ranks.front().SpellId), rollLevel);
             Learn(player, *chosen, "slotted card");
+            for (Ability const* version : *chosenVersions)
+                if (version != chosen && !version->Capstone && KnownRank(player, *version) < 0
+                    && BestRank(player, *version) >= 0 && FitsPlayer(player, *version)
+                    && !PetConflict(player, *version))
+                    Learn(player, *version, "slotted card");
         }
         return chosen;
     }

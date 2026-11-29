@@ -53,3 +53,12 @@ INSERT INTO `playercreateinfo_item` (`race`, `class`, `itemid`, `amount`, `Note`
 DELETE FROM `spell_script_names` WHERE `spell_id` = -28176 AND `ScriptName` = 'spell_titan_fel_armor_healing';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-28176, 'spell_titan_fel_armor_healing');
+
+-- Demonic Aegis (every rank) recalculates the Demon Armor or Fel Armor already up as it comes; Focused Rage (every
+-- rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp, spell_titan_demonic_aegis,
+-- spell_titan_focused_rage). Demonic Aegis keeps the core's spell_warl_demonic_aegis beside it.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (-30143, -29787)
+    AND `ScriptName` IN ('spell_titan_demonic_aegis', 'spell_titan_focused_rage');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-30143, 'spell_titan_demonic_aegis'),
+(-29787, 'spell_titan_focused_rage');

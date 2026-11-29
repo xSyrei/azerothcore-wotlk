@@ -19,8 +19,14 @@
 #define MOD_TITAN_CARDS_H
 
 #include "Define.h"
+#include <vector>
 
 class Player;
+
+namespace Wildcard
+{
+    struct Ability;
+}
 
 // Skill and Talent Cards (cards.cpp): an account's collection, its packs and Silas Darkmoon's shop.
 namespace Cards
@@ -40,6 +46,9 @@ namespace Cards
     // The account owns the card (kind 0 a Skill Card by its first rank, 1 a Talent Card by its talent), its Golden
     // copy when golden; false for a card not in the catalog.
     bool Owns(Player* player, uint8 kind, uint32 id, bool golden);
+    // A Skill Card's abilities (by its first rank): one for most, every version of a talent's (Mangle (Cat) and
+    // (Bear)), a form's (Swipe) or a faction's (Bloodlust and Heroism); none for a card not in the catalog.
+    std::vector<Wildcard::Ability const*> const& Versions(uint32 id);
 }
 
 #endif

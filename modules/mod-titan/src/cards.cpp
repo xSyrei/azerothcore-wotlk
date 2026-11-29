@@ -171,6 +171,8 @@ namespace
         std::vector<Card> cards;
         std::array<std::array<std::vector<uint32>, MAX_RARITIES>, 2> byRarity;   // [kind][rarity] -> card indexes
         std::map<std::pair<uint8, uint32>, uint32> byId;
+        // A Skill Card's versions of its ability (by the card's id, its own first): Mangle (Cat) and (Bear).
+        std::unordered_map<uint32, std::vector<Wildcard::Ability const*>> versions;
     };
 
     // Skill Cards' rarity is their power: the cooldowns that change a fight, the forms and summons that change how a
@@ -231,7 +233,9 @@ namespace
 
     Rarity SkillRarity(Wildcard::Ability const& ability)
     {
+        // A form's version by the ability's own name: Mangle (Cat) is Mangle.
         std::string_view name = FirstRankName(ability);
+        name = name.substr(0, name.find(" ("));
         if (Listed(LEGENDARY_SKILLS, name))
             return RARITY_LEGENDARY;
         if (Listed(COMMON_SKILLS, name))
@@ -321,30 +325,41 @@ namespace
             };
             // Of the versions of one ability, the card is the lowest first rank's (the same on every start).
             std::map<std::string, Wildcard::Ability const*> skills;
+            std::map<std::string, std::vector<Wildcard::Ability const*>> versions;
             for (Wildcard::Ability const& ability : Wildcard::Abilities())
             {
                 if (!ability.Offered || ability.Banned || ability.Companion || ability.Capstone
                     || ability.Ranks.empty())
                     continue;
-                Wildcard::Ability const*& kept = skills[CardKey(ability)];
+                std::string key = CardKey(ability);
+                versions[key].push_back(&ability);
+                Wildcard::Ability const*& kept = skills[key];
                 if (!kept || ability.Ranks.front().SpellId < kept->Ranks.front().SpellId)
                     kept = &ability;
             }
             std::set<uint32> order;
-            std::unordered_map<uint32, Wildcard::Ability const*> byFirst;
+            std::unordered_map<uint32, std::string> keyOf;
             for (auto const& [key, ability] : skills)
             {
                 order.insert(ability->Ranks.front().SpellId);
-                byFirst[ability->Ranks.front().SpellId] = ability;
+                keyOf[ability->Ranks.front().SpellId] = key;
             }
             std::set<std::string, std::less<>> skillNames;
             for (uint32 first : order)
             {
-                Wildcard::Ability const& ability = *byFirst[first];
+                std::string const& key = keyOf[first];
+                Wildcard::Ability const& ability = *skills[key];
                 SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(first);
-                add({ KIND_SKILL, first, first, SkillRarity(ability), 1, ability.Roles,
+                // A talent teaching more than one version shows as the talent (Mangle: "in Cat Form or Dire Bear
+                // Form"), not as one of them.
+                uint32 shown = first;
+                if (TalentEntry const* talent = ability.TalentId && versions[key].size() > 1
+                    ? sTalentStore.LookupEntry(ability.TalentId) : nullptr; talent && talent->RankID[0])
+                    shown = talent->RankID[0];
+                add({ KIND_SKILL, first, shown, SkillRarity(ability), 1, ability.Roles,
                     Wildcard::AbilityUnlockLevel(ability), spellInfo ? spellInfo->SchoolMask : 0u });
                 skillNames.insert(std::string(FirstRankName(ability)));
+                built.versions[first] = std::move(versions[key]);
             }
             for (uint32 i = 0; i < sTalentStore.GetNumRows(); ++i)
             {
@@ -866,6 +881,13 @@ namespace Cards
         if (!collection || kind > KIND_TALENT || !GetCatalog().byId.contains({ kind, id }))
             return false;
         return Owned(*collection, kind + (golden ? 2 : 0), id) > 0;
+    }
+
+    std::vector<Wildcard::Ability const*> const& Versions(uint32 id)
+    {
+        static std::vector<Wildcard::Ability const*> const none;
+        auto itr = GetCatalog().versions.find(id);
+        return itr != GetCatalog().versions.end() ? itr->second : none;
     }
 
     void ResetPrices(Player* player)

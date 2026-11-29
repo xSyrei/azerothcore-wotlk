@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "wildcard.h"
 #include "Chat.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -28,8 +29,11 @@
 #include "WorldPacket.h"
 #include <algorithm>
 #include <array>
+#include <map>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 // Classless Hero: every class resource at once.
 //
@@ -825,18 +829,21 @@ public:
 };
 
 // Fel Armor (every rank) adds spell damage only (its share of Spirit and its flat bonus), though its tooltip says
-// spell power: a hidden aura (90609, client-patch/patch_player.py) adds as much healing while it lasts.
+// spell power: a hidden aura (90609, client-patch/patch_player.py) adds as much healing while it lasts. Kept equal to
+// Fel Armor's own numbers whenever they change, not only when it is cast: a recast over it, or Demonic Aegis coming
+// while it is up (spell_titan_demonic_aegis), raised its spell damage and left the healing at the old numbers.
 class spell_titan_fel_armor_healing : public AuraScript
 {
     PrepareAuraScript(spell_titan_fel_armor_healing);
 
     static constexpr uint32 SPELL_FEL_ARMOR_HEALING = 90609;
 
-    void Apply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    void Sync(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         Unit* target = GetTarget();
-        target->RemoveAurasDueToSpell(SPELL_FEL_ARMOR_HEALING);
-        Aura* healing = target->AddAura(SPELL_FEL_ARMOR_HEALING, target);
+        Aura* healing = target->GetAura(SPELL_FEL_ARMOR_HEALING, target->GetGUID());
+        if (!healing)
+            healing = target->AddAura(SPELL_FEL_ARMOR_HEALING, target);
         if (!healing)
             return;
         AuraEffect const* spirit = GetAura()->GetEffect(EFFECT_0);
@@ -854,16 +861,173 @@ class spell_titan_fel_armor_healing : public AuraScript
 
     void Register() override
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_titan_fel_armor_healing::Apply, EFFECT_0,
-            SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, AURA_EFFECT_HANDLE_REAL);
+        // Cast, recalculated (a modifier changed) or cast again over it.
+        constexpr AuraEffectHandleModes CHANGES = AuraEffectHandleModes(AURA_EFFECT_HANDLE_CHANGE_AMOUNT_MASK
+            | AURA_EFFECT_HANDLE_REAPPLY);
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_fel_armor_healing::Sync, EFFECT_0,
+            SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, CHANGES);
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_fel_armor_healing::Sync, EFFECT_2,
+            SPELL_AURA_MOD_DAMAGE_DONE, CHANGES);
         AfterEffectRemove += AuraEffectRemoveFn(spell_titan_fel_armor_healing::Remove, EFFECT_0,
             SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
+// Demonic Aegis (every rank): Demon Armor and Fel Armor 10/20/30% stronger. Its modifier only reaches an armor cast
+// after it (the core recalculates passive auras alone when a modifier comes), and a Hero's talents come in play, at a
+// level's roll, with the armor up for its 30 minutes and saved over logouts: the tooltip said 65 spell power and the
+// Hero had 50 until the armor ran out. The armors already up are recalculated as it comes. (The core's own script,
+// spell_warl_demonic_aegis, takes them off as it goes.)
+class spell_titan_demonic_aegis : public AuraScript
+{
+    PrepareAuraScript(spell_titan_demonic_aegis);
+
+    void Apply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        flag96 const& armors = aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].SpellClassMask;
+        std::vector<Aura*> affected;
+        for (auto const& [spellId, application] : target->GetAppliedAuras())
+        {
+            Aura* aura = application->GetBase();
+            if (!aura->IsPassive() && aura->GetCasterGUID() == target->GetGUID()
+                && aura->GetSpellInfo()->IsAffected(SPELLFAMILY_WARLOCK, armors))
+                affected.push_back(aura);
+        }
+        for (Aura* aura : affected)
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (AuraEffect* effect = aura->GetEffect(i))
+                    effect->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_demonic_aegis::Apply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Focused Rage (every rank): "reduces the Rage cost of your offensive abilities". Its modifier names the Warrior's
+// abilities only (its class family's flags), and a Hero's other Rage abilities are another class's: Bear Form's, the
+// Death Knight's (their Runic Power is Rage) and the Demon Hunter's kept their full cost, on the server and in the
+// client. For a Hero it cuts theirs as much: one modifier for each of those families, on the flags its offensive Rage
+// abilities carry (FOCUSED_RAGE_ABILITIES; a flag that any other ability of the family with a cost has too is left
+// out, so nothing else gets cheaper). They are real spell modifiers of that family, so the client is told them with
+// the others (Player::SendSpellModifiersByFamily): tooltips, buttons and its own "not enough rage" check agree.
+class spell_titan_focused_rage : public AuraScript
+{
+    PrepareAuraScript(spell_titan_focused_rage);
+
+    // Other classes' offensive Rage abilities (by name, every rank), as the talent's own reach the Warrior's strikes,
+    // shouts on enemies and interrupts; not their cooldown summons (Dancing Rune Weapon, Summon Gargoyle) nor the
+    // defensives (Anti-Magic Shell, Demon Spikes...). Corpse Explosion carries no family flag: it keeps its cost.
+    static constexpr std::array<std::string_view, 18> FOCUSED_RAGE_ABILITIES = {
+        "Maul", "Swipe (Bear)", "Mangle (Bear)", "Lacerate", "Bash", "Demoralizing Roar", "Challenging Roar",
+        "Feral Charge - Bear", "Death Coil", "Frost Strike", "Rune Strike", "Mind Freeze", "Hungering Cold",
+        "Chaos Strike", "Blade Dance", "Eye Beam", "Chaos Nova", "Fel Barrage",
+    };
+
+    struct FamilyMod
+    {
+        uint32 SpellId;     // one of the family's abilities: the modifier's family is its spell's
+        flag96 Mask;
+    };
+
+    static bool Costs(SpellInfo const* spellInfo)
+    {
+        return spellInfo->ManaCost || spellInfo->ManaCostPercentage || spellInfo->ManaCostPerlevel;
+    }
+
+    static std::vector<FamilyMod> const& Families()
+    {
+        static std::vector<FamilyMod> const families = []
+        {
+            std::map<uint32, FamilyMod> reached;           // family -> its abilities' flags
+            std::map<uint32, flag96> others;               // family -> every other ability with a cost's flags
+            for (Wildcard::Ability const& ability : Wildcard::Abilities())
+            {
+                SpellInfo const* first = sSpellMgr->GetSpellInfo(ability.Ranks.front().SpellId);
+                char const* name = first ? first->SpellName[LOCALE_enUS] : nullptr;
+                bool listed = name && std::find(FOCUSED_RAGE_ABILITIES.begin(), FOCUSED_RAGE_ABILITIES.end(),
+                    std::string_view(name)) != FOCUSED_RAGE_ABILITIES.end();
+                for (Wildcard::Rank const& rank : ability.Ranks)
+                {
+                    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(rank.SpellId);
+                    if (!spellInfo || spellInfo->SpellFamilyName == SPELLFAMILY_GENERIC
+                        || spellInfo->SpellFamilyName == SPELLFAMILY_WARRIOR || !Costs(spellInfo))
+                        continue;
+                    if (listed && spellInfo->PowerType == POWER_RAGE)
+                    {
+                        FamilyMod& mod = reached[spellInfo->SpellFamilyName];
+                        if (!mod.SpellId)
+                            mod.SpellId = spellInfo->Id;
+                        mod.Mask |= spellInfo->SpellFamilyFlags;
+                    }
+                    else
+                        others[spellInfo->SpellFamilyName] |= spellInfo->SpellFamilyFlags;
+                }
+            }
+            std::vector<FamilyMod> list;
+            for (auto& [family, mod] : reached)
+            {
+                mod.Mask &= ~others[family];
+                if (mod.Mask)
+                    list.push_back(mod);
+            }
+            LOG_INFO("module", "mod-titan: Focused Rage reaches the offensive Rage abilities of {} other families",
+                list.size());
+            return list;
+        }();
+        return families;
+    }
+
+    void Apply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player || !hero_resources::IsHero(player))
+            return;
+        for (FamilyMod const& family : Families())
+        {
+            SpellModifier* mod = new SpellModifier();
+            mod->op = SPELLMOD_COST;
+            mod->type = SPELLMOD_FLAT;
+            mod->value = aurEff->GetAmount();       // tenths of Rage, as the costs: -10, -20, -30
+            mod->mask = family.Mask;
+            mod->spellId = family.SpellId;
+            player->AddSpellMod(mod, true);
+            _mods.push_back(mod);
+        }
+    }
+
+    void Remove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        for (SpellModifier* mod : _mods)
+        {
+            if (player)
+                player->AddSpellMod(mod, false);    // deletes it (no aura owns it)
+            else
+                delete mod;
+        }
+        _mods.clear();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_focused_rage::Apply, EFFECT_0, SPELL_AURA_ADD_FLAT_MODIFIER,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_focused_rage::Remove, EFFECT_0,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    std::vector<SpellModifier*> _mods;
+};
+
 void AddSC_hero_resources()
 {
     RegisterSpellScript(spell_titan_fel_armor_healing);
+    RegisterSpellScript(spell_titan_demonic_aegis);
+    RegisterSpellScript(spell_titan_focused_rage);
     new titan_hero_item_armor();
     new hero_resources();
     new hero_emberforged();

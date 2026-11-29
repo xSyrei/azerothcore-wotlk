@@ -46,9 +46,12 @@ spell modifier (talents' cost, cooldown, cast time, range cuts) only to its own 
 Paladin to it. The server sends every modifier the player has, totalled by class family, on opcode 0x51A whenever they
 change (`Player::SendSpellModifiersByFamily`), and the Emberforge engine (`client-patch/engine/src/spellmods.cpp`)
 replaces the client's lookup with one by the spell's own family: tooltips, buttons, the client's resource check and
-its cooldowns show the talents. Talents made global on the server ("all means all") are not mirrored. As a fallback
-for clients without the engine, the server tells the client a cooldown once more just after a cast when a talent
-shortened it (`Player.cpp`, `AddSpellAndCategoryCooldowns`). At first login a Hero also finds one of each weapon kind
+its cooldowns show the talents. Talents made global on the server ("all means all") are not mirrored. Focused Rage
+cuts a Hero's other classes' offensive Rage abilities too (Bear Form's, the Death Knight's, the Demon Hunter's) with
+real modifiers of their families, so the client shows those (`hero_resources.cpp`, `spell_titan_focused_rage`). As
+a fallback for clients without the engine, the server tells the client a cooldown once more just after a cast when a
+talent shortened it (`Player.cpp`, `AddSpellAndCategoryCooldowns`).
+At first login a Hero also finds one of each weapon kind
 in the bags: a Battleworn Claymore, two Shortswords and two Worn Daggers (all one-hand, to dual wield either), a Bent Staff, a Worn Wooden Shield,
 a Worn Shortbow. Ammo comes by itself: with a bow, crossbow or gun, the arrows or bullets of the Hero's level are put
 in the ammo slot (Rough, Sharp, Razor, Jagged and Wicked Arrows; Light, Heavy and Solid Shot, Accurate Slugs, Impact
@@ -120,7 +123,8 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   cooldown of 10 sec or more, the next is one to press on repeat; and the pick is weighted toward the damage schools
   the Hero's abilities already deal (+25% a matching ability, up to 4) and the resources they spend (+40%).
   Abilities that only work with another wait for it (`PAIRED_ABILITIES`: Conflagrate for Immolate, Ice Lance for a
-  Frost chill, Obliterate and Scourge Strike for a disease, Swiftmend for a heal over time...).
+  Frost chill, Obliterate and Scourge Strike for a disease, Swiftmend for a heal over time, the Judgements for any
+  Seal...).
 - **Talents**: about 70% of the talent rolls improve an ability the Hero knows (one its class masks modify; a
   scripted talent: one of its class's abilities), the rest are talents for everyone suiting the role (stats, all
   damage or healing, armor and avoidance, talents teaching an ability for the role); either pool stands in for the
@@ -982,8 +986,11 @@ Legendary, Metamorphosis, Icy Veins, Power Infusion, Bloodlust and the like, and
 Bloodthirst, Mortal Strike, Holy Shock...); strong cooldowns, defensives and talent
 abilities Epic; abilities from level 30 Rare. Talent Cards the same way: Legendary the talents a spec is built
 around (Hot Streak, The Art of War, Sudden Death...), the rest by their tree row: 0-2 Common, 3-5 Rare, deeper Epic.
-The lists are in `src/cards.cpp`; a talent that is a Skill Card already is no Talent Card). The versions of one ability are one card: a talent's (Mangle (Cat) and (Bear)), a form's (Swipe), a
-faction's (Bloodlust and Heroism). A card opened is the **account's**
+The lists are in `src/cards.cpp`; a talent that is a Skill Card already is no Talent Card). The versions of one
+ability are one card: a talent's (the Mangle card, shown as the Mangle talent), a form's (Swipe), a faction's
+(Bloodlust and Heroism). Slotted, it comes once the Hero can learn one of them and teaches every version the Hero's
+faction and level allow (`Cards::Versions`: Mangle (Cat) and (Bear) both, Heroism for the Alliance). A card opened is
+the **account's**
 forever, for every character on it (`titan_cards` in the auth database, `data/sql/db-auth/titan_cards.sql`;
 `src/cards.cpp`). Cards are slotted into Specializations' card slots (see Specializations).
 - **Packs** (items: Skill Card Pack 910010, Talent Card Pack 910011, Golden Skill Card Pack 910012, Golden Talent
