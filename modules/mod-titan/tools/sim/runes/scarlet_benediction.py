@@ -1,12 +1,21 @@
 """Rune of Scarlet Benediction (52), healer: src/runes.cpp ScarletHit, ScarletDirectHeal, GainBenediction,
-CrimsonBurst, AddEcho (constants at runes.cpp:1236-1290; RUNE_THIRD: every share is a third, rune power triples it).
+CrimsonBurst, AddEcho (constants at runes.cpp:1239-1287; RUNE_THIRD: every share is a third, rune power triples it).
 
 The Hero heals a 5-ally group: Holy Shock on cooldown, Power Word: Shield and Renew place Echoes (4 at most), the
 direct heal (Flash of Light, or Holy Light / Spiritbloom) goes on an Echoed ally, spending it for a 50% repeat and a
 Benediction; at 5, the next direct heal releases the Crimson Burst (60% of it to 5 allies).
+
+Its heals over time (Reversion, Dream Breath's, Lingering Light) are built from RuneHealing or a repeat of a heal,
+the healing-done multiplier already in them; the core applies it again on each tick (SpellAuraEffects.cpp:6636), so
+the code takes it out of their tick (TickBeforeHealingDone): paid once. Before the fix (TITAN_SIM_ONCE=0) it was paid
+twice.
 """
 
+import os
+
 import data as D
+
+ONCE = os.environ.get('TITAN_SIM_ONCE', '1') == '1'
 
 RUNE, NAME, ROLE, PROFILE = 52, 'Scarlet Benediction', 'heal', 'healer'
 SLOTS = [
@@ -47,6 +56,11 @@ def simulate(sim, picks):
     st = sim.state
     st.update(echoes=0, benediction=0, bloom=0, stasis=0)
 
+    def again():
+        """The healing-done multiplier on a heal over time's tick of the rune's: 1 once it is taken out of the
+        tick (TickBeforeHealingDone), the core's again on landing before the fix."""
+        return 1.0 if ONCE else sim.p.healing_done
+
     def add_echo(n=1):
         if rune:
             st['echoes'] = min(ECHOES_MOST, st['echoes'] + n)
@@ -85,7 +99,7 @@ def simulate(sim, picks):
                 share = (share * (ALLIES - 1) + LIFEBINDER_SHARE) / ALLIES     # the Beacon's ally a fifth of them
             repeat = sim.heal('Scarlet Echo', amount_cast * share, rune=True, modifiers=False)
             if pick(1, 'Lingering Light'):
-                sim.heal('Lingering Light', repeat * LINGERING_SHARE * sim.p.healing_done, modifiers=False)
+                sim.heal('Lingering Light', repeat * LINGERING_SHARE * again(), modifiers=False)
             gain_benediction()
             if pick(1, 'Echo Chamber'):
                 add_echo()
@@ -101,7 +115,7 @@ def simulate(sim, picks):
         if pick(1, 'Reversion'):
             tick = rune_power(sim) * REVERSION_TICK
             for i in range(1, 7):                                       # every 2 sec for 12 (twice below half: 25%)
-                sim.at(2.0 * i, lambda s: s.heal('Reversion', tick * 1.25 * s.p.healing_done, rune=True,
+                sim.at(2.0 * i, lambda s: s.heal('Reversion', tick * 1.25 * again(), rune=True,
                                                  modifiers=False, can_crit=False))
         else:
             per_tick = D.effect(RENEW, 0) + D.coefficient(RENEW, 'dot') * sim.p.healing_power   # dot_bonus is per tick
@@ -135,7 +149,7 @@ def simulate(sim, picks):
         spent = spend_benediction()
         heal = rune_power(sim) * DREAM_POWER * (DREAM_SPENT if spent else 1.0)
         sim.heal('Dream Breath', heal, targets=ALLIES, rune=True, modifiers=False)
-        sim.heal('Dream Breath (over time)', heal * DREAM_HOT * sim.p.healing_done, targets=ALLIES, rune=True,
+        sim.heal('Dream Breath (over time)', heal * DREAM_HOT * again(), targets=ALLIES, rune=True,
                  modifiers=False, can_crit=False)
         if spent:
             add_echo(ALLIES)

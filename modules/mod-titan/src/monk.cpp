@@ -159,7 +159,10 @@ class spell_titan_monk_vivify : public SpellScript
     void Splash()
     {
         Unit* caster = GetCaster();
-        int32 amount = CalculatePct(_castHeal, SPLASH_PCT);
+        // Half of Vivify's heal, its healing done bonuses taken out: the splash gets them again as it lands (it
+        // keeps the caster's modifiers), so it pays them once (the Healer's 30% less among them).
+        float done = caster->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+        int32 amount = int32(CalculatePct(float(_castHeal), SPLASH_PCT) / (done > 0.0f ? done : 1.0f));
         if (amount <= 0)
             return;
 

@@ -333,7 +333,8 @@ EmberforgeRunesArt = {
                 "The release reaches 20 yards and heals 10% more.",
                 "The release also heals its ally for 25% of its healing over 4 sec.",
                 "If your Soothing Mist is on the release's ally, it also heals them for " ..
-                        "25% of a Soothing Mist tick.",
+                        "25% of a Soothing Mist tick. Chain Heal cast while you channel " ..
+                        "Soothing Mist is instant and keeps the channel.",
                 "If your Power Word: Shield is on the release's ally, it also shields " ..
                         "them for 15% of its healing for 4 sec.",
             },

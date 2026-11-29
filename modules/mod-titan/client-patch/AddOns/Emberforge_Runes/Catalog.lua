@@ -320,7 +320,7 @@ EmberforgeRunesCatalog = {
           text = "The release also heals its ally for 25% of its healing over 4 sec." },
         { name = "Jade Current",
           text = "If your Soothing Mist is on the release's ally, it also heals them for 25% of a Soothing Mist " ..
-              "tick." },
+              "tick. Chain Heal cast while you channel Soothing Mist is instant and keeps the channel." },
         { name = "Shielded Spring",
           text = "If your Power Word: Shield is on the release's ally, it also shields them for 15% of its healing " ..
               "for 4 sec." },

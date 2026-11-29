@@ -1,7 +1,7 @@
 """Rune of Guiding Light (38), healer: src/runes.cpp PrayerHeal, StarPulse, PlaceStar, MoveStar, StarArrive,
-RedirectStar, GuidingHeal, StarFarewell, StarTick (runes.cpp:8645-8930), spell_titan_rune_prayer_of_mending /
-_guiding_heal (runes.cpp:13278-13321), the extended hit's GuidingHeal call (runes.cpp:13476-13481); constants at
-runes.cpp:1648-1680. The shares are the tooltip's; rune power triples the star's heals (rune_power.h HEALING: 91282,
+RedirectStar, GuidingHeal, StarFarewell, StarTick (runes.cpp:8677-8967), spell_titan_rune_prayer_of_mending /
+_guiding_heal (runes.cpp:13325-13366), the extended hit's GuidingHeal call (runes.cpp:13519-13524); constants at
+runes.cpp:1651-1681. The shares are the tooltip's; rune power triples the star's heals (rune_power.h HEALING: 91282,
 91283, 91286, 91287, 91710) and shields (SHIELDS: 91285, 91288, 91711).
 
 The Hero heals a 5-ally group (0 the tank, their Earth Shield bearer; 1-4 the others). Prayer of Mending places the
@@ -24,9 +24,15 @@ Approximations:
 - The prayer's jumps without the rune: all 5 within its 10 sec.
 - Moonlit Star: this Hero has no Rejuvenation; the option does nothing.
 - Earth Shield's heal: once every 3 sec on the tank, 6 charges. Absorbs count whole; raw healing.
-- The star's heals over time (the Renew trail, Afterglow) are pulses (the healing done in them) and take the
-  healing-done multiplier again on each tick (SpellAuraEffects.cpp:6636).
+- The star's heals over time (the Renew trail, Afterglow) are pulses (the healing done in them); the core applies
+  the healing-done multiplier again on each tick (SpellAuraEffects.cpp:6636), so the code takes it out of their
+  tick (TickBeforeHealingDone): paid once. Before the fix (TITAN_SIM_ONCE=0) it was paid twice.
+- Prayer of Mending's star arrives where it is placed (PlaceStar calls StarArrive): its arrival heal (Sheltering
+  Light's absorb), and on the Earth Shield bearer the other ally's. Before the fix (TITAN_SIM_PLACE_ARRIVES=0) only
+  a moved star arrived.
 """
+
+import os
 
 import data as D
 
@@ -37,7 +43,7 @@ SLOTS = [
     ['Final Benediction', 'Afterglow', 'Parting Grace', 'Tidal Farewell', 'Renewed Farewell'],
 ]
 
-# runes.cpp:1657-1680
+# runes.cpp:1658-1681
 STAR_S, PULSE_S, MOVE_S, TRAVEL_S, AFTERGLOW_S = 12.0, 2.0, 3.0, 0.5, 8.0
 PULSE_SHARE, ARRIVAL_SHARE, STEADY_LIGHT, SHARED_SHARE = 0.5, 2.0, 1.5, 0.75
 SHELTER_SHARE, PASSAGE_SHARE, GUARDIAN_STEP, BENEDICTION_SHARE = 2.0, 0.5, 0.1, 2.5
@@ -46,6 +52,8 @@ RENEWED_EXTEND_S, RENEWED_MOST_S = 4.0, 6.0
 TRAIL_SHARE, GUIDING_WARD_SHARE, EARTH_ARRIVAL_SHARE = 0.375, 0.75, 0.75
 EARTHEN_SHARE, TIDAL_FAREWELL_SHARE, RENEWED_FAREWELL_SHARE = 0.625, 1.5, 0.75
 TRAIL_TICKS = 3                                        # 91710: 6 sec, every 2
+ONCE = os.environ.get('TITAN_SIM_ONCE', '1') == '1'                     # healing done paid once on its HoTs
+PLACE_ARRIVES = os.environ.get('TITAN_SIM_PLACE_ARRIVES', '1') == '1'   # a placed star arrives
 
 ALLIES, TANK = 5, 0
 PASSAGE_ON_PATH = 1
@@ -74,8 +82,11 @@ def simulate(sim, picks):
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     hp = sim.p.healing_power
-    prayer = (D.effect(POM, 0) + coef(POM_HEAL) * hp) * sim.p.healing_done        # PrayerHeal (runes.cpp:8653)
+    prayer = (D.effect(POM, 0) + coef(POM_HEAL) * hp) * sim.p.healing_done        # PrayerHeal (runes.cpp:8677)
     pulse = prayer * PULSE_SHARE * (STEADY_LIGHT if pick(0, 'Steady Light') else 1.0)
+    # A heal over time's tick from pulses: the healing done in them taken out (TickBeforeHealingDone), the core puts
+    # it back on each tick.
+    hot_pulse = pulse / sim.p.healing_done if ONCE else pulse
     st = sim.state
     st.update(bearer=None, until=-1.0, travelling=False, moved_at=-99.0, focus=0, pulses=0, gen=0, next_ally=1,
               es_charges=0, renew_turn=0, renew={a: [-1.0, 0.0] for a in range(ALLIES)},
@@ -92,7 +103,7 @@ def simulate(sim, picks):
         sim.at(PULSE_S, lambda s: gen == st['gen'] and star_pulse())
 
     def star_pulse():
-        """StarTick's pulse (runes.cpp:8900)."""
+        """StarTick's pulse (runes.cpp:8927)."""
         if st['bearer'] is None or sim.t >= st['until'] - 1e-9:
             return
         heal = pulse
@@ -113,19 +124,22 @@ def simulate(sim, picks):
         st['gen'] += 1
         st['placed'] = st.get('placed', 0) + 1
         st.update(bearer=ally, until=sim.t + STAR_S, travelling=False, focus=0, pulses=0, moved_at=-99.0)
-        schedule_pulse()
+        if PLACE_ARRIVES:
+            arrive()                                    # PlaceStar -> StarArrive: its heal, the pulse timer anew
+        else:
+            schedule_pulse()
         placed = st['placed']
         sim.at(STAR_S, lambda s: farewell(placed))
 
     def farewell(placed):
-        """StarFarewell (runes.cpp:8828), at the star's natural end (not replaced by a new prayer)."""
+        """StarFarewell (runes.cpp:8851), at the star's natural end (not replaced by a new prayer)."""
         if st['bearer'] is None or placed != st['placed']:
             return
         b = st['bearer']
         if pick(2, 'Final Benediction'):
             star_heal('Final Benediction', pulse * BENEDICTION_SHARE)
         if pick(2, 'Afterglow'):
-            tick = pulse * AFTERGLOW_SHARE / AFTERGLOW_S
+            tick = hot_pulse * AFTERGLOW_SHARE / AFTERGLOW_S
             for i in range(1, int(AFTERGLOW_S) + 1):
                 sim.at(float(i), lambda s: s.heal('Afterglow', tick, rune=True, can_crit=False))
         if pick(2, 'Parting Grace'):
@@ -147,13 +161,14 @@ def simulate(sim, picks):
                 and sim.t - st['moved_at'] >= MOVE_S - 1e-9 and sim.t < st['until'] - 1e-9)
 
     def move(to, greater=False):
-        """RedirectStar / MoveStar (runes.cpp:8737, 8801)."""
+        """RedirectStar / MoveStar (runes.cpp:8826, 8745)."""
         if not can_move() or to == st['bearer']:
             return
         frm = st['bearer']
         if sim.t < st['renew'][frm][0]:
             for i in range(1, TRAIL_TICKS + 1):
-                sim.at(2.0 * i, lambda s: s.heal('Guiding Trail', pulse * TRAIL_SHARE, rune=True, can_crit=False))
+                sim.at(2.0 * i, lambda s: s.heal('Guiding Trail', hot_pulse * TRAIL_SHARE, rune=True,
+                                                  can_crit=False))
         if pick(1, 'Gentle Passage'):
             star_heal('Gentle Passage', pulse * PASSAGE_SHARE, PASSAGE_ON_PATH)
         st['gen'] += 1

@@ -1,7 +1,7 @@
 """Rune of the Wandering Mist (26), healer: src/runes.cpp MistChannelTarget, SecondaryAlly, MistHeal, Wander, MistWatch,
-MistTechnique (runes.cpp:3927-4035), spell_titan_rune_soothing_mist / _mist_technique (runes.cpp:12098-12236),
-Peaceful Focus (runes.cpp:12969-12975), the extended hit's MistTechnique call (runes.cpp:13438-13440); constants at
-runes.cpp:1000-1025; the Monk's spells in src/monk.cpp. Rune power triples its heals (rune_power.h HEALING: 90811,
+MistTechnique (runes.cpp:3944-4058), spell_titan_rune_soothing_mist / _mist_technique (runes.cpp:12135-12273),
+Peaceful Focus (runes.cpp:13012-13018), the extended hit's MistTechnique call (runes.cpp:13483-13485); constants at
+runes.cpp:1001-1026; the Monk's spells in src/monk.cpp. Rune power triples its heals (rune_power.h HEALING: 90811,
 90812, 90813, 93140, 93141) and shields (SHIELDS: 90814, 93142).
 
 The rune's scripts were bound to the Monk spells' first ranks only, so past level 10 it did nothing (a level 60
@@ -20,8 +20,9 @@ Approximations:
 - Renewing Mist (the Monk's) never jumps (no ally reaches full health); 2-3 wear it, by its duration.
 - Enveloping Mist's 30% on the tank: every heal of the Hero's there (Vivify, Soothing Mist, Holy Shock, Riptide, the
   tank's Renew ticks, Enveloping's own ticks).
-- Vivify's splash (90310, not ignoring caster modifiers) takes the healing-done multiplier again on what was cast
-  with it (monk.cpp:160-170): modelled so.
+- Vivify's splash (90310, not ignoring caster modifiers) is half of what was cast with the healing-done multiplier
+  taken out (monk.cpp Splash), since it takes it again as it lands: paid once (baseline too). Before the fix
+  (TITAN_SIM_ONCE=0) it was paid twice.
 - Flowing Currents (range), Effortless Breathing (mana) change nothing; Earthen Cocoon needs a Wandering Mist on the
   Earth Shield bearer, the tank: the channel's target, never its Wandering Mist's (and the Hero has no Earth Shield).
 - Rolling Mist: the next channel starts at once on another ally when its 12 sec are ready (the upkeep waits); the
@@ -43,6 +44,7 @@ SLOTS = [
     ['Effortless Breathing', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath', 'Earthen Cocoon'],
 ]
 FIXED = os.environ.get('TITAN_SIM_MIST_FIXED', '1') == '1'   # the scripts bind every rank now (titan_runes.sql)
+ONCE = os.environ.get('TITAN_SIM_ONCE', '1') == '1'          # the splash pays healing done once (monk.cpp)
 
 # runes.cpp:1011-1025
 WANDER_SHARE, DRIFTING_SHARE, VEIL_SHARE, VIVACIOUS_SHARE = 0.25, 0.15, 0.3, 0.3
@@ -182,7 +184,8 @@ def simulate(sim, picks):
     def vivify(sim):
         cast = (D.effect(VIVIFY, 0) + coef(VIVIFY) * hp) * sim.p.healing_done       # _castHeal
         sim.heal('Vivify', on_tank(cast), modifiers=False)
-        sim.heal('Vivify (splash)', cast * SPLASH_PCT, targets=rm_count())               # 0.7 again (90310)
+        splash = cast * SPLASH_PCT / (sim.p.healing_done if ONCE else 1.0)              # 0.7 again on landing
+        sim.heal('Vivify (splash)', splash, targets=rm_count())
         if pick(1, 'Vivacious Flow') and channelling():
             sim.heal('Wandering Mist (Vivacious Flow)', cast * VIVACIOUS_SHARE, rune=True, modifiers=False,
                      can_crit=False)

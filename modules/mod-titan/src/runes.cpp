@@ -980,14 +980,15 @@ namespace
     constexpr float WELL_RANGE = 12.5f, WIDENING_RANGE = 18.0f, LONG_REACH = 20.0f;
     constexpr int32 WELL_MS = 18000, LASTING_WELL_MS = 22000, WELL_CHARGE_MS = 8000;
     // Its options: Flowing Waters (the shield's renewal: 20% of healing power to the most injured within 8 yards, 6
-    // sec apart), Lasting Spring (12 sec, 10% more), Widening Waters (18 yards, and 10% of healing power over 6 sec),
+    // sec apart), Lasting Spring (22 sec, 10% more), Widening Waters (18 yards, and 10% of healing power over 6 sec),
     // Riptide Spring (Riptide on the bearer renews it and heals another within 10 yards for 25%, 8 sec apart),
     // Renewing Spring (Renew on the bearer renews it, the next release 20% more); Deep Current (40% more below half
     // health, else 10%), Split Tributary (2 allies, 65% each), Concentrated Current (one, 30% more), Tidal Surge (on
     // their Riptide: 30% more, Riptide 2 sec longer, 6 sec an application), Guided Current (Holy Shock's heal on the
     // bearer: the next release within 8 sec one more ally for 40%); Tidal Shelter (25% as a 4 sec absorb), Long Reach
     // (20 yards, 10% more), Renewing Current (25% over 4 sec), Jade Current (their Soothing Mist there: 25% of a
-    // tick), Shielded Spring (their Power Word: Shield there: 15% as a 4 sec absorb).
+    // tick; Chain Heal is cast into the channel at once, keeping it), Shielded Spring (their Power Word: Shield
+    // there: 15% as a 4 sec absorb).
     constexpr float FLOWING_POWER = 0.2f, FLOWING_RANGE_WELL = 8.0f, LASTING_SPRING = 1.1f, WIDENING_POWER = 0.1f;
     constexpr float RIPTIDE_SPRING_POWER = 0.25f, RIPTIDE_SPRING_RANGE = 10.0f, RENEWING_SPRING = 1.2f;
     constexpr float DEEP_CURRENT = 1.4f, DEEP_CURRENT_ABOVE = 1.1f, DEEP_CURRENT_BELOW_PCT = 50.0f;
@@ -2615,6 +2616,7 @@ namespace
         // The Wellspring: Riptide's charge (until), Renewing Spring's, Guided Current's (until); game ms.
         uint32 WellRiptideUntil = 0, GuidedUntil = 0, FlowingAt = 0, RiptideSpringAt = 0;
         bool WellRenewCharge = false;
+        bool WellWeaving = false;                   // Jade Current: their Chain Heal cast into Soothing Mist now
         ObjectGuid MistLast, MistWatched;           // the last channel's target; Holy Shock's or Chain Heal's
         uint32 MistGoneAt = 0, MistWatchedAt = 0;   // game ms
         uint32 RenewingMistAt = 0, TidalMistAt = 0, HolyThreadAt = 0, ChainOfJadeAt = 0, RollingAt = 0;
@@ -3155,6 +3157,15 @@ namespace
     void Ward(Player* player, Unit* unit, uint32 spellId, float amount);
     void ExtendAura(Aura* aura, int32 ms, int32 most);
     float SchoolBonus(Player* player, SpellSchoolMask school);
+
+    // A heal over time's tick made from healing the Hero's healing done bonuses are already in (a share of a heal
+    // they did, or RuneHealing): the core gives each of their ticks those bonuses again as it lands (the Healer's
+    // 30% less among them), so they come out of it here and it pays them once.
+    float TickBeforeHealingDone(Player* player, float tick)
+    {
+        float done = player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+        return done > 0.0f ? tick / done : tick;
+    }
 
     // ---- The Sanctified Paragon -------------------------------------------------------------------------------
 
@@ -3790,7 +3801,7 @@ namespace
         return ally ? ally->GetAura(SPELL_WELLSPRING_MARK, player->GetGUID()) : nullptr;
     }
 
-    // A Wellspring laid on the bearer, or renewed (8 sec; Lasting Spring 12).
+    // A Wellspring laid on the bearer, or renewed (18 sec; Lasting Spring 22).
     void LayWell(Player* player, Unit* bearer)
     {
         int32 ms = HasWellMarker(player, MOD_LASTING_SPRING) ? LASTING_WELL_MS : WELL_MS;
@@ -3871,15 +3882,19 @@ namespace
         if (HasWellMarker(player, MOD_WIDENING_WATERS))
             Refresh(player, ally, SPELL_WIDENING_WATERS,
                 std::max<int32>(1, int32(WellPower(player) * WIDENING_POWER / WIDENING_TICKS)));
+        // Jade Current: a share of the mist's tick, which gets the Hero's healing done bonuses only as it lands (its
+        // amount is without them): the heal ignores their modifiers, so they go on here (paid once).
         if (HasWellMarker(player, MOD_JADE_CURRENT))
             if (AuraEffect const* mist = RankedEffect(ally, SPELL_SOOTHING_MIST, me))
-                Mend(player, ally, SPELL_JADE_CURRENT, mist->GetAmount() * JADE_CURRENT_SHARE);
+                Mend(player, ally, SPELL_JADE_CURRENT, mist->GetAmount() * JADE_CURRENT_SHARE
+                    * player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT));
         if (effective <= 0)
             return;
         if (HasWellMarker(player, MOD_TIDAL_SHELTER))
             Refresh(player, ally, SPELL_TIDAL_SHELTER, int32(effective * UNDERTOW_SHARE));
         if (HasWellMarker(player, MOD_RENEWING_CURRENT))
-            Refresh(player, ally, SPELL_RENEWING_CURRENT, int32(effective * UNDERTOW_SHARE / UNDERTOW_TICKS));
+            Refresh(player, ally, SPELL_RENEWING_CURRENT,
+                int32(TickBeforeHealingDone(player, effective * UNDERTOW_SHARE / UNDERTOW_TICKS)));
         if (HasWellMarker(player, MOD_SHIELDED_SPRING) && ally->GetAuraOfRankedSpell(SPELL_POWER_WORD_SHIELD, me))
             Refresh(player, ally, SPELL_SHIELDED_SPRING, int32(effective * SHIELDED_SHARE));
     }
@@ -6283,8 +6298,8 @@ namespace
             Mend(player, target, SPELL_SCARLET_ECHO_HEAL, repeat);
             if (HasScarletMarker(player, MOD_LINGERING_LIGHT))
             {
-                int32 tick = std::max<int32>(1,
-                    int32(repeat * LINGERING_SHARE / float(LINGERING_LIGHT_MS / IN_MILLISECONDS)));
+                int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
+                    repeat * LINGERING_SHARE / float(LINGERING_LIGHT_MS / IN_MILLISECONDS))));
                 Lasting(player, target, SPELL_LINGERING_LIGHT, LINGERING_LIGHT_MS, &tick);
             }
             GainBenediction(player);
@@ -6386,7 +6401,8 @@ namespace
     // Reversion (Renew's place): 15% of spell power every 2 sec for 12 sec; counts as Renew for the rune.
     void Reversion(Player* player, Unit* ally)
     {
-        int32 tick = std::max<int32>(1, int32(RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * REVERSION_TICK));
+        int32 tick = std::max<int32>(1,
+            int32(TickBeforeHealingDone(player, RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * REVERSION_TICK)));
         Lasting(player, ally, SPELL_REVERSION_HOT, REVERSION_MS, &tick);
         ScarletRenew(player, ally, REVERSION_MS);
     }
@@ -6398,8 +6414,8 @@ namespace
         bool spent = SpendBenediction(player);
         float heal = RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * DREAM_BREATH_POWER
             * (spent ? DREAM_BREATH_SPENT : 1.0f);
-        int32 tick = std::max<int32>(1,
-            int32(heal * DREAM_BREATH_HOT / float(DREAM_BREATH_HOT_MS / IN_MILLISECONDS)));
+        int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
+            heal * DREAM_BREATH_HOT / float(DREAM_BREATH_HOT_MS / IN_MILLISECONDS))));
         std::size_t healed = 0;
         for (Unit* ally : MostInjured(player, DREAM_BREATH_RANGE))
         {
@@ -8724,22 +8740,6 @@ namespace
         }
     }
 
-    // Prayer of Mending: the star on its target, 12 sec (a new one replaces it, no farewell).
-    void PlaceStar(Player* player, Unit* ally)
-    {
-        ClearStar(player);
-        State& state = StateOf(player);
-        state.StarBearer = ally->GetGUID();
-        state.StarUntil = Now() + STAR_MS;
-        state.StarPulseTimer = 0;
-        state.StarFocus = 0;
-        state.StarPulses = 0;
-        state.StarMovedAt = 0;
-        WearStar(player, ally);
-        if (ally != player)
-            player->CastSpell(ally, SPELL_STAR_FLIGHT, true);
-    }
-
     // The star leaves its bearer for another (0.5 sec on the way; its lifetime runs on). Gentle Passage: up to 3
     // injured allies along the way healed for half a pulse, once.
     void MoveStar(Player* player, Unit* from, Unit* to)
@@ -8752,7 +8752,8 @@ namespace
             // Leaving the Hero's Renew target: a trail, 15% of spell power every 2 sec for 6 sec (renewed).
             if (from->IsAlive() && from->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
             {
-                int32 tick = std::max<int32>(1, int32(StarPulse(player, from) * TRAIL_SHARE));
+                int32 tick = std::max<int32>(1,
+                    int32(TickBeforeHealingDone(player, StarPulse(player, from) * TRAIL_SHARE)));
                 from->RemoveAurasDueToSpell(SPELL_GUIDING_TRAIL, player->GetGUID());
                 Report(player, SPELL_GUIDING_TRAIL, 'H', tick);
                 player->CastCustomSpell(from, SPELL_GUIDING_TRAIL, &tick, nullptr, nullptr, true);
@@ -8804,6 +8805,22 @@ namespace
                 }
     }
 
+    // Prayer of Mending: the star on its target, 12 sec (a new one replaces it, no farewell), arriving there at once
+    // (its arrival's heal, Sheltering Light, the Earth Shield bearer's).
+    void PlaceStar(Player* player, Unit* ally)
+    {
+        ClearStar(player);
+        State& state = StateOf(player);
+        state.StarBearer = ally->GetGUID();
+        state.StarUntil = Now() + STAR_MS;
+        state.StarFocus = 0;
+        state.StarPulses = 0;
+        state.StarMovedAt = 0;
+        if (ally != player)
+            player->CastSpell(ally, SPELL_STAR_FLIGHT, true);
+        StarArrive(player, ally);
+    }
+
     // Flash Heal or Greater Heal on another ally (Guardian Star: Greater Heal only) moves the star there, at most
     // once every 3 sec.
     void RedirectStar(Player* player, Unit* ally, bool greater)
@@ -8838,7 +8855,8 @@ namespace
             Mend(player, bearer, SPELL_STAR_PULSE, pulse * BENEDICTION_SHARE);
         if (HasGuidingMarker(player, MOD_AFTERGLOW))
         {
-            int32 tick = std::max<int32>(1, int32(pulse * AFTERGLOW_SHARE / float(AFTERGLOW_MS / 1000)));
+            int32 tick = std::max<int32>(1,
+                int32(TickBeforeHealingDone(player, pulse * AFTERGLOW_SHARE / float(AFTERGLOW_MS / 1000))));
             bearer->RemoveAurasDueToSpell(SPELL_AFTERGLOW, player->GetGUID());
             Report(player, SPELL_AFTERGLOW, 'H', tick);
             player->CastCustomSpell(bearer, SPELL_AFTERGLOW, &tick, nullptr, nullptr, true);
@@ -12046,17 +12064,34 @@ class spell_titan_rune_shield_slam : public SpellScript
 };
 
 // Chain Heal (every rank) with the Wellspring, the Hero's own cast: 20% more on their Earth Shield bearer; there it
-// releases the bearer's Wellspring (once a cast, not one it laid) and then lays or renews it.
+// releases the bearer's Wellspring (once a cast, not one it laid) and then lays or renews it. Jade Current: cast
+// while the Hero channels Soothing Mist, it is cast at once (its mana as ever) without breaking the channel, so the
+// mist can still be on the release's ally.
 class spell_titan_rune_chain_heal : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_chain_heal);
+
+    SpellCastResult Weave()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetExplTargetUnit();
+        if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_WELLSPRING)
+            || !HasWellMarker(player, MOD_JADE_CURRENT) || !MistChannelTarget(player))
+            return SPELL_CAST_OK;
+        State& state = StateOf(player);
+        state.WellWeaving = true;
+        player->CastSpell(target, GetSpellInfo()->Id, TriggerCastFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS
+            | TRIGGERED_CAST_DIRECTLY));
+        state.WellWeaving = false;
+        return SPELL_FAILED_DONT_REPORT;
+    }
 
     void Flow()
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_WELLSPRING)
-            || !HasEarthShield(player, target))
+        if (!player || !target || (GetSpell()->IsTriggered() && !StateOf(player).WellWeaving)
+            || !player->HasAura(SPELL_RUNE_WELLSPRING) || !HasEarthShield(player, target))
             return;
         SetHitHeal(int32(GetHitHeal() * WEARER_BONUS));
         if (!_released && WellOn(player, target))
@@ -12069,6 +12104,7 @@ class spell_titan_rune_chain_heal : public SpellScript
 
     void Register() override
     {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_chain_heal::Weave);
         OnHit += SpellHitFn(spell_titan_rune_chain_heal::Flow);
     }
 
@@ -12973,7 +13009,7 @@ public:
             LavaReset(player);
     }
 
-    // Peaceful Focus (the Wandering Mist): Soothing Mist 10% stronger on a target wearing the Hero's Enveloping Mist.
+    // Peaceful Focus (the Wandering Mist): Soothing Mist 15% stronger on a target wearing the Hero's Enveloping Mist.
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
         if (target && healer && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_SOOTHING_MIST
