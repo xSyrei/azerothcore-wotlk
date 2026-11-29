@@ -25,7 +25,7 @@ Hunter's Mobility (speed), Mending Aim (heals the pet).
 import dataclasses
 
 import data as D
-from profiles import DIXECUPS
+from profiles import MELEE as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 51, 'Trueshot', 'damage', 'dixecups'
 SLOTS = [

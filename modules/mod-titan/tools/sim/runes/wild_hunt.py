@@ -30,7 +30,7 @@ heal (its bite is modelled).
 import dataclasses
 
 import data as D
-from profiles import DIXECUPS
+from profiles import MELEE as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 33, 'Wild Hunt', 'damage', 'dixecups'
 SLOTS = [

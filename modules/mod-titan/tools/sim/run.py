@@ -28,7 +28,9 @@ def metric(role, result):
 
 
 def run_module(module):
-    profile = PROFILES[module.PROFILE]
+    # TITAN_SIM_PROFILE: every damage rune on that profile instead of its own (one Hero for all of them).
+    forced = os.environ.get('TITAN_SIM_PROFILE')
+    profile = PROFILES[forced if forced and module.ROLE == 'damage' else module.PROFILE]
     out = {'rune': module.RUNE, 'name': module.NAME, 'role': module.ROLE, 'profile': profile.name,
            'slots': module.SLOTS, 'scenarios': {}}
     for scenario, target in SCENARIOS.items():

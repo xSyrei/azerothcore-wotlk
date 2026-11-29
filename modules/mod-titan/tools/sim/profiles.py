@@ -39,4 +39,32 @@ HEALER = Profile(
     haste=160 / HASTE_RATING / 100, max_health=health(444), max_mana=mana(788), healing_done=0.7,
     weapon=(150, 250, 2.6), notes=['Level 60.'])
 
-PROFILES = {'dixecups': DIXECUPS, 'healer': HEALER}
+# Dixecups geared like the healer, to compare every damage rune on one Hero (TITAN_SIM_PROFILE=equal): the healer's
+# 2681 spell damage is 1.49 times Dixecups' 1797, so his attack power, spell damage, healing and weapon's attack power
+# share scale by that; his melee crit matches the healer's spell crit, and he has the healer's 16% haste.
+EQUAL_SCALE = 2681 / 1797
+_bare = [w - DIXECUPS.attack_power / 14.0 * DIXECUPS.weapon[2] for w in DIXECUPS.weapon[:2]]
+EQUAL = Profile(
+    name='Equal gear', level=LEVEL, strength=229, agility=89, stamina=548, intellect=525, spirit=193,
+    armor=15924, attack_power=DIXECUPS.attack_power * EQUAL_SCALE,
+    weapon=tuple(b + DIXECUPS.attack_power * EQUAL_SCALE / 14.0 * DIXECUPS.weapon[2] for b in _bare)
+    + (DIXECUPS.weapon[2],),
+    spell_power=2681, healing_power=1724 * EQUAL_SCALE, melee_crit=0.2327, spell_crit=0.2327,
+    haste=HEALER.haste, max_health=health(548), max_mana=mana(525),
+    notes=['Level 60.', "Dixecups at the healer's gear budget: every damage rune on one Hero."])
+
+# A pure physical Hero at the same budget (TITAN_SIM_PROFILE=striker): the healer's spell damage as attack power at
+# gear's rate (scaled_gear.py: Hunt's 14532 attack power to Sorcerer's 6153 spell power, about 2.36 a point; 2 here,
+# Wrath's own), no spell damage.
+STRIKER = Profile(
+    name='Striker', level=LEVEL, strength=229, agility=300, stamina=548, intellect=100, spirit=100,
+    armor=15924, attack_power=2681 * 2,
+    weapon=tuple(b + 2681 * 2 / 14.0 * DIXECUPS.weapon[2] for b in _bare) + (DIXECUPS.weapon[2],),
+    spell_power=0, healing_power=0, melee_crit=0.2327, spell_crit=0.10,
+    haste=HEALER.haste, max_health=health(548), max_mana=mana(100),
+    notes=['Level 60.', "The healer's budget as attack power: a pure physical Hero."])
+
+PROFILES = {'dixecups': DIXECUPS, 'healer': HEALER, 'equal': EQUAL, 'striker': STRIKER}
+
+# The melee Hero the physical runes copy (a Cat, a bow, daggers): Dixecups, or the forced profile's.
+MELEE = PROFILES.get(__import__('os').environ.get('TITAN_SIM_PROFILE', ''), DIXECUPS)
