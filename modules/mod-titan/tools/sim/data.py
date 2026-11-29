@@ -76,12 +76,55 @@ def durations():
     return {k: _signed(r[1]) for k, r in Dbc(_dbc_dir('SpellDuration.dbc')).rows.items()}
 
 
+def _rows(block):
+    """The tuples of a VALUES list, quotes respected (a comment may hold parentheses or commas)."""
+    rows, row, value, depth, quoted, i = [], [], '', 0, False, 0
+    while i < len(block):
+        c = block[i]
+        if quoted:
+            if c == '\\' and i + 1 < len(block):
+                value += block[i + 1]
+                i += 1
+            elif c == "'":
+                quoted = False
+            else:
+                value += c
+        elif c == "'":
+            quoted = True
+        elif c == '(':
+            depth += 1
+            if depth == 1:
+                row, value = [], ''
+            else:
+                value += c
+        elif c == ')':
+            depth -= 1
+            if depth == 0:
+                row.append(value.strip())
+                rows.append(tuple(row))
+            else:
+                value += c
+        elif c == ',' and depth == 1:
+            row.append(value.strip())
+            value = ''
+        elif depth >= 1:
+            value += c
+        i += 1
+    return rows
+
+
 def _sql_rows(text, table):
     """Every row of INSERTs into table in text, as tuples of strings (quotes stripped)."""
     out = []
-    for block in re.findall(r'INSERT INTO `' + table + r'`[^;]*?VALUES(.*?);\s*$', text, re.S | re.M):
-        for row in re.findall(r'\(([^()]*)\)', block):
-            out.append(tuple(v.strip().strip("'") for v in re.split(r",(?=(?:[^']*'[^']*')*[^']*$)", row)))
+    for match in re.finditer(r'INSERT INTO `' + table + r'`[^;]*?VALUES', text):
+        rest = text[match.end():]
+        end, quoted = 0, False
+        for end, c in enumerate(rest):
+            if c == "'":
+                quoted = not quoted
+            elif c == ';' and not quoted:
+                break
+        out.extend(_rows(rest[:end]))
     return out
 
 

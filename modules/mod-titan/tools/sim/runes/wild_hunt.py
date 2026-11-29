@@ -84,7 +84,8 @@ def simulate(sim, picks):
 
     # ---- the pet -----------------------------------------------------------------------------------------------
     pet_ap = 2 * PET_STRENGTH - 20 + PET_OWNER_RAP * rap
-    pet_swing = ((PET_LEVEL - PET_LEVEL // 4 + PET_LEVEL + PET_LEVEL // 4) / 2.0 + pet_ap / 14.0 * PET_SPEED) * PET_HAPPY
+    pet_weapon = (PET_LEVEL - PET_LEVEL // 4 + PET_LEVEL + PET_LEVEL // 4) / 2.0      # 45-75 at 60
+    pet_swing = (pet_weapon + pet_ap / 14.0 * PET_SPEED) * PET_HAPPY
 
     def pet_mult():
         return ((1.5 if st['wrath_until'] > sim.t else 1.0)

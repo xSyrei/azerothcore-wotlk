@@ -15,8 +15,9 @@ from dataclasses import dataclass, field
 RUNE_DAMAGE, RUNE_HEALING, RUNE_SHIELD = 2.0, 3.0, 3.0
 # Everything else a player deals to a creature (their abilities, swings, pets): rune_power.cpp PLAYER_DAMAGE_POWER.
 PLAYER_DAMAGE = 1.3
-# A tank's incoming damage, for their score: this share of maximum health a second before mitigation (a Firepit pack).
-TANK_INCOMING_PCT = 5.0
+# A tank's incoming damage, for their score: this share of maximum health a second before mitigation (a hard Firepit
+# pack: 5% left the strong runes all at the ceiling).
+TANK_INCOMING_PCT = 15.0
 GCD = 1.5
 MELEE_CRIT_MULT, SPELL_CRIT_MULT, HEAL_CRIT_MULT = 2.0, 1.5, 1.5
 

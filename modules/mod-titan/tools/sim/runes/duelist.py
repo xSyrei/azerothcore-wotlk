@@ -16,7 +16,8 @@ Approximations: hits and procs are expected values, combo points and Energy dete
 together: Loaded Steel's splash finds one, Broadside all 5, the powder 3 (5), Scattershot's 45-degree cone 2 of the 4
 others. Loaded Steel's splash (91399, Physical) takes 40% of the Sabre Slash as dealt (after armor) and goes through
 armor again. The rune's Physical spells (Pistol Shot, the splash) cannot crit: a player's spell crit chance for
-the Physical school is 0 (Player::UpdateSpellCritChance). Enablers kept up only when their option is picked: Lightning Shield (Storm Pistol) and Hunter's Mark
+the Physical school is 0 (Player::UpdateSpellCritChance). Enablers kept up only when their option is picked:
+Lightning Shield (Storm Pistol) and Hunter's Mark
 (Marked Shot) are on before the pull (free); Icy Touch and Frost Fever for Frozen Powder (its damage counted, as
 '(enabler)'). Rogue talents and poisons not modelled; mana not modelled.
 Options that do nothing here: Cut and Run (speed), Healing Powder (a heal), Arcane Powder (Arcane Shot is Pistol Shot
@@ -24,7 +25,6 @@ while the rune is bound: TeachDuelist, so it can never be cast).
 """
 
 import data as D
-from profiles import DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 42, 'Duelist', 'damage', 'dixecups'
 SLOTS = [
@@ -124,7 +124,8 @@ def simulate(sim, picks):
         st['aim_until'] = -1.0
         if pick(0, 'Gunslinger'):
             sim.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True, crit=0.0)
-            sim.at(0.25, lambda s: s.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True, crit=0.0))
+            sim.at(0.25, lambda s: s.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True,
+                                         crit=0.0))
         else:
             sim.hit('Pistol Shot', shot, 'physical', 'spell', rune=True, crit=0.0)
         if pick(0, 'Scattershot'):
