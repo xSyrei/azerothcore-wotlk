@@ -680,13 +680,14 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 DELETE FROM `spell_dbc` WHERE `ID` IN (91387, 91388, 91389);
 
 -- Ember's Wrath (the Hero's Fire Blast, in Cat Form too, ignites their Rake or Rip: Cinder Wound) and Whitefang
--- (their Icy Touch lays Frozen Prey; Shred or Mangle shatters it): the spells they reach into. The Cat Form copies
--- they first taught (91420, 91440) are gone.
+-- (their Icy Touch lays Frozen Prey; Shred or Mangle shatters it): the spells they reach into; Pyroblast, Frostbolt
+-- and Moonfire in Cat Form for the options that use them (spell_titan_rune_cat_cast). The Cat Form copies they first
+-- taught (91420, 91440) are gone.
 DELETE FROM `spell_dbc` WHERE `ID` IN (91420, 91440);
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_cat_fire_blast',
     'spell_titan_rune_cat_icy_touch', 'spell_titan_rune_embers_fire_blast', 'spell_titan_rune_whitefang_icy_touch',
     'spell_titan_rune_cat_strike', 'spell_titan_rune_ferocious_bite', 'spell_titan_rune_cat_swipe',
-    'spell_titan_rune_cat_shock', 'spell_titan_rune_cat_form');
+    'spell_titan_rune_cat_shock', 'spell_titan_rune_cat_form', 'spell_titan_rune_cat_cast');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-2136, 'spell_titan_rune_embers_fire_blast'),
 (-45477, 'spell_titan_rune_whitefang_icy_touch'),
@@ -698,7 +699,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-5221, 'spell_titan_rune_cat_strike'),
 (-22568, 'spell_titan_rune_ferocious_bite'),
 (62078, 'spell_titan_rune_cat_swipe'),
-(768, 'spell_titan_rune_cat_form');
+(768, 'spell_titan_rune_cat_form'),
+(-11366, 'spell_titan_rune_cat_cast'),
+(-116, 'spell_titan_rune_cat_cast'),
+(-8921, 'spell_titan_rune_cat_cast');
 
 -- Their damage over time: Cinder Wound (and its spread), Winter Wound, Blazing Bleed, Frostbite.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (91421, 91423, 91444, 91465, 91470)

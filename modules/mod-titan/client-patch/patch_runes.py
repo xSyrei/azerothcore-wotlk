@@ -1556,12 +1556,12 @@ BROADSIDE['tooltip'] = BROADSIDE['description']
 BROADSIDE['unset'] = {'Attributes': 0x10000}
 VISUAL_EXPLOSIVE_SHOT, VISUAL_SAPPER_CHARGE, SINISTER_STRIKE = 11828, 2899, 1752
 SPELLS += [
-    # The Duelist: Sabre Slash (Sinister Strike's first rank, its own look; the server adds the known rank's bonus),
-    # Broadside and its blasts.
+    # The Duelist: Sabre Slash (Sinister Strike's first rank, its own look; the server adds the known rank's bonus;
+    # 30 Energy as Sinister Strike's, hero_resources.cpp), Broadside and its blasts.
     {'id': 91370, 'copy': SINISTER_STRIKE, 'name': 'Sabre Slash', 'icon': 'Ability_Rogue_SabreSlash',
      'description': 'A sabre slash: your Sinister Strike\'s damage and 1 combo point. Every third hit readies '
                     'Opening Shot.',
-     'tooltip': '', 'visual': 'SabreSlashHit', 'set': {'SpellFamilyName': ROGUE_FAMILY}},
+     'tooltip': '', 'visual': 'SabreSlashHit', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'ManaCost': 30}},
     BROADSIDE,
     {**strike(91372, 'Broadside', 'INV_Weapon_Rifle_01', FIRE, VISUAL_EXPLOSIVE_SHOT), 'visual': 'BroadsideBlast',
      'set': {**strike(91372, '', '', FIRE, VISUAL_EXPLOSIVE_SHOT)['set'], 'Speed': 30.0}},
@@ -1698,6 +1698,8 @@ SPELLS += [
 for _spell in SPELLS:
     if _spell['id'] in (91464, 91466, 91467, 91469, 91471, 91473):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+# Blazing Bleed's tick is a bleed, as Rake's and Rip's are (the server's copy also ignores armor: hero_resources.cpp).
+next(spell for spell in SPELLS if spell['id'] == 91466)['effects'][1]['Mechanic'] = MECHANIC_BLEED
 ICONS += ['Spell_Fire_FlameShock', 'Spell_Fire_SealOfFire', 'Spell_Frost_FrostArmor', 'Ability_Druid_Rake']
 # The empowered Swipes' looks, designed in the Emberforge Effect Suite (spells/DRUID_CatSwipe: Swipe (Fire Cat),
 # Swipe (Frost Cat)): their flames and bits on each enemy Fiery Explosion or Glacial Burst hits (slot 'chest'), and

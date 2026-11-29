@@ -16,8 +16,8 @@ just before it when Concussive Pierce is picked; the rest as the baseline.
 Approximations: hits are expected values. Auto Shot keeps its timer through casts. Pack: 5 enemies close together
 behind the target: the pierce (1.5 yard half-width) finds 2 of the 4 others, 3 after Multi-Shot (3.0 yards);
 Marked Ricochet finds one. The pierce and the ricochet take a share of the Aimed Shot as dealt (after armor) and
-go through armor again (93379, Physical); Physical rune spells cannot crit (a player's spell crit for the Physical
-school is 0: Player::UpdateSpellCritChance). Mana not modelled.
+ignore armor (93379, Physical: hero_resources.cpp:360, MITIGATED_SHARES); Physical rune spells cannot crit (a
+player's spell crit for the Physical school is 0: Player::UpdateSpellCritChance). Mana not modelled.
 Options that do nothing here: Wide Trajectory (its 2 more pierces past the 4 most are never reached by 4 others),
 Hunter's Mobility (speed), Mending Aim (heals the pet).
 """
@@ -54,7 +54,7 @@ TRUESHOT_CAST, STEADY_AIM_CAST = D.cast_time(93376), D.cast_time(93377)
 AIMED, ARCANE, STEADY, MULTI, SERPENT = (D.rank_at(19434), D.rank_at(3044), D.rank_at(56641), D.rank_at(2643),
                                          D.rank_at(1978))
 CHIMERA, SILENCING, CONCUSSIVE, RAPID_FIRE = D.rank_at(53209), D.rank_at(34490), D.rank_at(5116), D.rank_at(3045)
-SERPENT_TICK_RAP = 0.04         # spell_bonus_data 1978 (its comment's parentheses hide it from data.py)
+SERPENT_TICK_RAP = D.coefficient(SERPENT, 'ap_dot')       # spell_bonus_data 1978: 0.04
 CHIMERA_STING = 0.4             # Chimera Shot on Serpent Sting: 40% of the sting's damage (spell_hunter.cpp)
 
 
@@ -148,6 +148,7 @@ def simulate(sim, picks):
             share *= MULTI_PIERCE_MORE
         most = TRUESHOT_PIERCES + (WIDE_MORE_PIERCES if multi_on and pick(1, 'Wide Trajectory') else 0)
         pierced = min(most, others, PIERCED_WIDE if multi_on else PIERCED)
+        hit /= sim.armor_factor()           # armor is in the hit as dealt: 93379 ignores it (the engine's taken out)
         if pierced:
             sim.hit('Trueshot pierce', hit * share, 'physical', 'spell', targets=pierced, rune=True, crit=0.0)
         st['exposed_until'] = sim.t + EXPOSED_SECONDS                   # the Hunter's Mark target

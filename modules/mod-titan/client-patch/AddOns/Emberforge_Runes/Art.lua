@@ -1483,8 +1483,8 @@ EmberforgeRunesArt = {
                 "Pistol Shot gives its 10 Energy back when it hits, once every 6 sec.",
                 "Pistol Shot while your Renew is on you heals you for 30% of your spell " ..
                         "power, once every 10 sec.",
-                "Your Arcane Shot makes your next Pistol Shot within 8 sec deal 25% " ..
-                        "more damage.",
+                "Pistol Shot makes your next Pistol Shot within 8 sec deal 25% more " ..
+                        "damage.",
             },
             slots = {
                 "Pistol",

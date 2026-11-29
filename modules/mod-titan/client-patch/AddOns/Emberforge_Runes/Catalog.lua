@@ -1435,7 +1435,7 @@ EmberforgeRunesCatalog = {
         { name = "Healing Powder",
           text = "Pistol Shot while your Renew is on you heals you for 30% of your spell power, once every 10 sec." },
         { name = "Arcane Powder",
-          text = "Your Arcane Shot makes your next Pistol Shot within 8 sec deal 25% more damage." },
+          text = "Pistol Shot makes your next Pistol Shot within 8 sec deal 25% more damage." },
       },
       builds = {
         { name = "The Gunslinger", mods = { "Gunslinger", "Powder and Steel", "Quick Draw" },
@@ -1612,7 +1612,7 @@ EmberforgeRunesCatalog = {
       spentWith = "Shred or Mangle",
       resource = "Frozen Prey, 16 sec",
       core = "Your Icy Touch, in Cat Form or not (its Frost rune, damage and Frost Fever as ever), lays Frozen Prey " ..
-          "on the enemy for 6 sec; your next Shred or Mangle on it shatters it for 150% of your attack power as " ..
+          "on the enemy for 16 sec; your next Shred or Mangle on it shatters it for 150% of your attack power as " ..
           "Frost damage. One mark at a time, one shatter a strike. With your Rake on it, the shatter also leaves " ..
           "Frozen Wound: 25% of your attack power as Frost damage over 6 sec; Ferocious Bite on Frozen Wound deals " ..
           "its next tick at once. Frostbolt: a hit on Frozen Prey makes its shatter deal 25% more and the mark last " ..
