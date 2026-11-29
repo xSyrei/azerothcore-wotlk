@@ -378,6 +378,16 @@ dark crust islands in grainy
 glow; slime and orange slime are slow ridged swirls. `hd/build_hd.py` writes them to `dist/patch-enUS-6.MPQ`, an
 archive of its own (29 MB), published with the others.
 
+`hd/make_waterfalls.py` (in the same archive) remakes Northrend's generic waterfalls' textures
+(`World\Expansion02\Doodads\Generic\Waterfalls\`: the falling sheets `WaterCascade_*`, the foam bands
+`WaterFoamLoop*`, and `WaterFoamLoop2`, the foam the `_Ripples` models lay over the pool at a fall's foot) for the
+reflective water: the originals were grey, low resolution, with dark holes, the pool's foam nearly opaque, and their
+models are lit, so over the new water they read as a tan, blotchy mat (Sholazar). Made, not upscaled: tileable noise
+(the models scroll them one tile a loop along u), streaks along the flow with puffs of white water, clean white-blue,
+512x512; each keeps its original's alpha by row across the flow (`hd/waterfall_stats.json`, 64 values each: the
+falls' edges fade where they did); the pool's foam is sparse crests over a clear surface. `--stats <dir>` rebuilds
+the profiles from the original BLPs.
+
 ## Reflective water (patch-enUS-7.MPQ)
 
 The client ships a full procedural water shader it never uses (`psLiquidProcWater` / `vsLiquidProcWater`,

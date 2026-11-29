@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds the HD graphics patch, dist/patch-enUS-6.MPQ: the HD liquids (make_liquids.py) and HD skies
+"""Builds the HD graphics patch, dist/patch-enUS-6.MPQ: the HD liquids (make_liquids.py), the HD waterfalls
+(make_waterfalls.py) and HD skies
 (make_skies.py, when present). Its own archive, beside the gameplay patches (patch-enUS-4/5): rebuilt only when
 these change.
 
@@ -14,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import make_liquids  # noqa: E402
+import make_waterfalls  # noqa: E402
 import make_mpq  # noqa: E402
 
 OUT = HERE.parent / 'dist' / 'patch-enUS-6.MPQ'
@@ -24,6 +26,8 @@ def main():
         tmp = Path(tmp)
         sys.argv = ['make_liquids.py', str(tmp)]
         make_liquids.main()
+        sys.argv = ['make_waterfalls.py', str(tmp)]
+        make_waterfalls.main()
         if (HERE / 'make_skies.py').exists():
             import make_skies
             make_skies.build(tmp)

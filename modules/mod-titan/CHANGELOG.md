@@ -21,6 +21,10 @@ were reset: pick them again.**
   your Riptide target and fills from every heal on them (no Earth Shield); the Hungering Rift opens up to three Rifts
   and Seed of Corruption opens them; Sanctified Paragon's aura deals a full Consecration tick; the Evergrove's extra
   Rejuvenations are no longer three times too strong; Red Communion's leech is capped.
+- **Waterfalls redrawn for the high-quality water**: Northrend's waterfalls (Sholazar's among them) get new
+  textures: clean white falling water and foam instead of grey blotches, and the foam at a fall's foot is light
+  crests over the water instead of a tan mat hiding it.
+
 ## 2026-11-27: The Firepit Ignites
 
 - **Waterfalls on the high-quality water** (Lighting on, Emberforge Engine 0.25): a waterfall's foam and spray now
