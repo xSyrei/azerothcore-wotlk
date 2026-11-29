@@ -2443,10 +2443,10 @@ EmberforgeRunesCatalog = {
           "plague raise dead bone shield death and decay pestilence corpse explosion unholy blight death pact " ..
           "gargoyle anti-magic shell blood strike",
       slots = { "Rot", "Burst", "Plague" },
-      builtFrom = "Scourge Strike on both diseases (a Husk)",
+      builtFrom = "Scourge Strike on your diseases (a Husk)",
       spentWith = "Death Coil (bursts them)",
       resource = "Festering Husks, 1-3",
-      core = "Scourge Strike on an enemy carrying both your Frost Fever and Blood Plague raises a Festering Husk " ..
+      core = "Scourge Strike on an enemy carrying your Frost Fever or Blood Plague raises a Festering Husk " ..
           "beside it for 15 sec: a mindless ghoul attacking that enemy every 2 sec for 16% of your attack power as " ..
           "Shadow damage. Up to 3 at once (a 4th replaces the oldest). Death Coil bursts every Husk within 10 yards " ..
           "of its target. Bursting together they feed each other: each deals 31% of your attack power as Shadow " ..

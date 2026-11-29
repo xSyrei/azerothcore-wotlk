@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **Fixed: the Festering Host raised no Husks** unless the enemy carried both of your diseases; any one of your
+  Frost Fever or Blood Plague now does, and the rune asks for Icy Touch or Plague Strike to bind.
 Every Legendary Rune was redesigned with the combat simulator, and twelve new ones join them. **Your rune options
 were reset: pick them again.**
 

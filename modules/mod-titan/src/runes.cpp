@@ -1733,7 +1733,7 @@ namespace
         MOD_HOST_VIRULENCE, MOD_HOST_EBON_PLAGUE, MOD_HOST_DEATH_PACT, MOD_HOST_GARGOYLE, MOD_HOST_FEAST,
     };
 
-    // The Festering Host's tuning: Scourge Strike on an enemy with both the Hero's diseases raises a Festering Husk
+    // The Festering Host's tuning: Scourge Strike on an enemy with a disease of the Hero's raises a Festering Husk
     // by it for 15 sec (3 at most, a 4th replacing the oldest), swinging every 2 sec for 16% of attack power as Shadow.
     // Death Coil bursts every Husk within 10 yards of its target: each 31% of attack power for every Husk bursting, to
     // the enemy it attacked, a tenth of that to the other enemies within 6 yards of it, giving them the diseases. The
@@ -2929,7 +2929,8 @@ namespace
               MAX_CHOICES },
             // Melee DPS: Scourge Strike raises the Husks, Death Coil bursts them.
             { RUNE_FESTERING_HOST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_SCOURGE_STRIKE }, { SPELL_DEATH_COIL_DK } }, SPELL_RUNE_FESTERING_HOST,
+              { { SPELL_SCOURGE_STRIKE }, { SPELL_DEATH_COIL_DK }, { SPELL_ICY_TOUCH, SPELL_PLAGUE_STRIKE } },
+              SPELL_RUNE_FESTERING_HOST,
               SPELL_HOST_MODIFIER_FIRST, MAX_CHOICES },
             // DPS: Throw Glaive buries the glaive, Chaos Strike charges it (the recall needs no melee).
             { RUNE_RETURNING_GLAIVE,
@@ -14793,10 +14794,12 @@ namespace
         return Marked(unit, SPELL_HOST_MODIFIER_FIRST, modifier);
     }
 
+    // The enemy carries a disease of the Hero's: Frost Fever or Blood Plague (both asked too much: a Hero with only
+    // Icy Touch or only Plague Strike never raised a Husk).
     bool Diseased(Player* player, Unit* enemy)
     {
         return enemy->HasAura(SPELL_FROST_FEVER, player->GetGUID())
-            && enemy->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID());
+            || enemy->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID());
     }
 
     // The Hero's ghoul (Raise Dead's, a pet or a guardian), if out.
@@ -14864,7 +14867,10 @@ namespace
         TempSummon* body = player->GetMap()->SummonCreature(NPC_FESTERING_HUSK, pos,
             sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), life, player);
         if (!body)
+        {
+            Trace(player, "Husk not raised: the Festering Husk creature (913560) is missing from the world database");
             return;
+        }
         body->SetFaction(player->GetFaction());
         body->SetReactState(REACT_PASSIVE);
         body->AddAura(SPELL_HUSK_FORM, body);
@@ -15005,10 +15011,13 @@ namespace
         Trace(player, Acore::StringFormat("Husks burst: {}", bursting.size()));
     }
 
-    // Scourge Strike on an enemy with both diseases raises a Husk; Shambling Horde's Blood Strike too (30 sec apart).
+    // Scourge Strike on an enemy with a disease of the Hero's raises a Husk; Shambling Horde's Blood Strike too (30
+    // sec apart).
     void HostStrike(Player* player, Unit* target, uint32 first)
     {
         State& state = StateOf(player);
+        if (first == SPELL_SCOURGE_STRIKE && !Diseased(player, target))
+            Trace(player, "Scourge Strike: no Frost Fever or Blood Plague of yours on it, no Husk");
         if (first == SPELL_SCOURGE_STRIKE && Diseased(player, target))
             RaiseHusk(player, target);
         else if (first == SPELL_BLOOD_STRIKE && HasHostMarker(player, MOD_HOST_HORDE) && Diseased(player, target)
