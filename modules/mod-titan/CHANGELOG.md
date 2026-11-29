@@ -8,6 +8,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Frost Fever or Blood Plague now does, and the rune asks for Icy Touch or Plague Strike to bind.
 - **Fixed: the new melee runes did nothing on training dummies** (and other attackable enemies that are not
   hostile): Crimson Tempo, Festering Host, Returning Glaive, Condemned, Final Verdict and Rising Dragon.
+- **Clearer rune summaries** for the new melee runes (what to do, in order: the Festering Host now says it needs
+  your Frost Fever or Blood Plague on the enemy), and the Festering Husk's name is just "Festering Husk".
 Every Legendary Rune was redesigned with the combat simulator, and twelve new ones join them. **Your rune options
 were reset: pick them again.**
 

@@ -2388,7 +2388,8 @@ EmberforgeRunesCatalog = {
           "within 8 yards for 57% of your attack power for each Beat spent, as Physical damage. A new Tempo opens. " ..
           "The first Overpower in a Tempo adds 2 Beats, the first Whirlwind makes it 2 sec longer, and Execute at 4 " ..
           "Beats releases the Wave at 50% (the Beats stay).",
-      loop = "Mortal Strike, three or four different abilities, Mortal Strike again: about every 10 sec.",
+      loop = "Mortal Strike (or Bloodthirst) opens the Tempo; use a different ability each time for 4 Beats " ..
+          "(a repeat loses one), then Mortal Strike for the Crescendo wave.",
       mods = {
         { name = "Quickened Tempo",
           text = "Tempo lasts 10 sec instead of 8." },
@@ -2454,7 +2455,8 @@ EmberforgeRunesCatalog = {
           "other enemies within 6 yards of it, giving them your diseases. Your ghoul's Claw on a Husk's enemy makes " ..
           "the Husks attack 20% faster for 6 sec; a Husk in your Death and Decay bursts for 50% more; Pestilence " ..
           "bursts your Husks within 10 yards of its target at 70%.",
-      loop = "Three Scourge Strikes (about 12 sec), then Death Coil.",
+      loop = "Put Frost Fever or Blood Plague on the enemy (Icy Touch, Plague Strike), then Scourge Strike it: " ..
+          "each strike raises a Husk. With 3 out, Death Coil bursts them together.",
       mods = {
         { name = "Swollen Husks",
           text = "Bursts deal 40% more damage." },
@@ -2518,7 +2520,8 @@ EmberforgeRunesCatalog = {
           "hand: every enemy on the line between you takes 10% of your attack power plus 7% a Charge as Shadow " ..
           "damage, the Anchored enemy double. It can critically strike, and grows with your Shadow damage bonuses. " ..
           "Fel Rush through the Anchored enemy recalls it at 60%, the dash its line.",
-      loop = "Throw, Chaos Strike and dance it up to 5 Charges, recall, throw again.",
+      loop = "Throw Glaive buries the glaive in the enemy; Chaos Strike (and Blade Dance) it up to 5 Charges, " ..
+          "then Recall Glaive rips it back through every enemy in the line.",
       mods = {
         { name = "Deep Anchor",
           text = "The glaive stays 15 sec and holds up to 7 Charges." },
@@ -2580,7 +2583,8 @@ EmberforgeRunesCatalog = {
           "Wounds (3 below 20% health), Execute can be used on the Condemned at any health: the Sentence. Execute " ..
           "strikes as usual, and the axe falls with it for 70% of your attack power for each Wound as Physical " ..
           "damage; the Wounds are spent. The axe grows with your Physical damage bonuses.",
-      loop = "Rend, Mortal Strike, Overpower or Slam until five, Execute: about every 9 sec.",
+      loop = "Rend the enemy to mark it, then Mortal Strike, Overpower, Slam or Whirlwind to carve 5 Wounds; " ..
+          "Execute then works at any health and passes the Sentence.",
       mods = {
         { name = "Deep Cuts",
           text = "Each Wound raises your Physical damage to the Condemned by 5% instead of 3%." },
@@ -2642,7 +2646,8 @@ EmberforgeRunesCatalog = {
           "Avenging Wrath, Crusader Strike grants 1 more Zeal; with Seal of Righteousness the Verdict also strikes " ..
           "with your seal once for each Zeal it spends; on an enemy below 20% health it finishes Hammer of Wrath's " ..
           "cooldown.",
-      loop = "Strike, strike, strike, Judgement: every 10 sec.",
+      loop = "Crusader Strike, Divine Storm, Exorcism or Hammer of Wrath each give Zeal (up to 5); Judgement " ..
+          "spends it all on the Verdict.",
       mods = {
         { name = "Fervent Strikes",
           text = "Crusader Strike grants 2 Zeal." },
@@ -2705,7 +2710,8 @@ EmberforgeRunesCatalog = {
           "of Fury's channel counts as one strike. Rising Sun Kick with 5 Coils becomes Rising Dragon: it spends " ..
           "the Coils and kicks as Rising Sun Kick, and a jade dragon bursts from its target for 75% of your attack " ..
           "power as Nature damage. It can critically strike. Your Storm, Earth, and Fire spirits echo it too.",
-      loop = "Never strike the same way twice; Rising Sun Kick at 5 Coils.",
+      loop = "Never use the same strike twice in a row: each different one adds a Coil. At 5 Coils, Rising " ..
+          "Sun Kick releases the jade dragon.",
       mods = {
         { name = "Tiger Flow",
           text = "Tiger Palm adds 2 Coils." },

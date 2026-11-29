@@ -901,7 +901,7 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@FESTERING_HUSK, 0, 0, 0, 0, 0, 'Festering Husk', 'Festering Host', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+(@FESTERING_HUSK, 0, 0, 0, 0, 0, 'Festering Husk', '', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
     0, 5, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
     'npc_titan_rune_flier', 0);
 
