@@ -404,12 +404,15 @@ namespace
         return std::max<int32>(1, int32(float(player->GetMaxHealth()) * pct / 100.0f));
     }
 
-    // An absorb of the Hero's for ms: amount, or (keepLarger) the larger of it and what is left of the last.
+    // An absorb of the Hero's for ms: amount, or (keepLarger) the larger of it and what is left of the last. What is
+    // left is already raised by rune power (rune_power.cpp, RUNE_SHIELD_POWER), which the new one gets as it lands:
+    // compared, and carried over, before it (else each refresh tripled what was left, and it grew without end).
     void Shield(Player* player, uint32 spellId, int32 amount, int32 ms, bool keepLarger)
     {
+        constexpr float SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER
         if (keepLarger)
             if (AuraEffect* left = player->GetAuraEffect(spellId, EFFECT_0, player->GetGUID()))
-                amount = std::max(amount, left->GetAmount());
+                amount = std::max(amount, int32(float(left->GetAmount()) / SHIELD_POWER));
         player->RemoveAurasDueToSpell(spellId, player->GetGUID());
         player->CastCustomSpell(player, spellId, &amount, nullptr, nullptr, true);
         if (Aura* aura = player->GetAura(spellId, player->GetGUID()))

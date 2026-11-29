@@ -9,6 +9,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   gentle until wave 45.
 - **Armor is capped** where it already reaches the 75% damage reduction limit (about 50,000 at level 80): more armor
   reduced nothing, and only fed armor-to-attack-power talents and runes.
+- **Primal Worldwarden**: the Earthen Command shield no longer grows without limit when refreshed (it tripled what
+  was left each time).
 - **Storm Lance** (Stormbound Conduit): now strikes up to 5 enemies for 30% of your power, 10% more a charge held
   (was every enemy in its line, 60% and 20%).
 - **Heals work on full-health allies**: rune effects and talents that follow your heals (Echoes, Mists, the Paragon,
