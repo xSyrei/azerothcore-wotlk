@@ -295,10 +295,10 @@ namespace
         SPELL_LUNAR_SHARD               = 93266,
         SPELL_STORM_SHARD               = 93267,
         SPELL_CORE_LANCE                = 93268,    // Ice Lance on a Broken Core
-        SPELL_SHATTERING_LANCE          = 93269,    // the next Fireball's cast 15% quicker
-        SPELL_ICY_SHELTER               = 93270,
+        SPELL_SHATTERING_LANCE          = 93269,    // the next Fireball's cast 20% quicker
+        // 93270: Icy Shelter's absorb, retired (Frostfire Collapse took its place)
         SPELL_SOLAR_ANCHOR              = 93271,    // the anchored shards' ground
-        SPELL_ICE_BARRIER               = 11426,    // first rank
+        SPELL_FROSTFIRE_BOLT            = 44614,    // first rank (a Hero's from 55)
 
         SPELL_RUNE_SPECTRAL_BLADE       = 90980,
         SPELL_PHANTOM_STRIKE            = 90981,    // cannot crit
@@ -329,9 +329,10 @@ namespace
         SPELL_INSIGHT_MISSILE           = 91202,
         SPELL_ARCANE_ECHO               = 91203,
         SPELL_ARCANE_ECHO_TICK          = 91204,
-        SPELL_MIND_UNBOUND              = 91205,    // Insight 4 or more: its look
-        SPELL_MENTAL_RESERVES           = 91206,
-        SPELL_UNBOUND_MISSILE           = 91207,    // Unbound Mind: an Arcane Missile without its channel
+        SPELL_MIND_UNBOUND              = 91205,    // Insight 3 or more: its look
+        SPELL_MENTAL_RESERVES           = 91206,    // Arcane Blast 30% more
+        // 91207: Unbound Mind's own Arcane Missiles, retired (it fires only its Insight missiles now)
+        SPELL_CHANNEL_INSIGHT           = 91208,    // an empowered channel's own missile: the rune's
         // 91210-91218: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_SPLINTERED_CROWN     = 91220,
@@ -428,21 +429,27 @@ namespace
         SPELL_PHOENIX_BURN              = 91635,    // its tick 91636
         SPELL_PHOENIX_BURN_TICK         = 91636,
         SPELL_PHOENIX_ERUPTION          = 91637,    // crossing the Hero's Flame Shock target
-        SPELL_FLAMEKEEPER               = 91638,
+        // 91638: Flamekeeper's strike, retired (it raises the phoenix's strike now)
         SPELL_BLAZING_PATH              = 91639,
         SPELL_HOT_PURSUIT               = 91640,    // the next phoenix's host hit 25% more
-        SPELL_EMBERGUARD                = 91641,    // the absorb
+        // 91641: Emberguard's absorb, retired (Phoenix Nest took its place)
+        SPELL_PHOENIX_NEST              = 91642,    // the nest's ground
+        SPELL_PHOENIX_NEST_TICK         = 91643,
         SPELL_HORIZON_MODIFIER_FIRST    = 91645,
         SPELL_ORB_LAUNCH                = 91660,    // the Orb's hit as it is set loose
         SPELL_ORB_PULSE                 = 91661,    // Arcane Explosion near it
         SPELL_ORBITAL_LIGHTNING         = 91662,
-        SPELL_ASTRAL_SHELTER            = 91663,    // the absorb
+        // 91663: Astral Shelter's absorb, retired (Binary Star took its place)
+        SPELL_DISTANT_SPARK             = 91664,    // the Orb's flare
+        SPELL_ORB_BURST                 = 91665,    // a bolt bursting about its target
+        SPELL_UNSTABLE_ORB              = 91666,
         SPELL_MIND_MODIFIER_FIRST       = 91670,
         SPELL_MIND_FLOW                 = 91685,    // after an empowered channel: the next Arcane Blast instant
-        SPELL_STORM_CONDUIT_CHARGE      = 91686,    // the next Insight volley 20% more
-        SPELL_STARFALL_EQUATION         = 91687,    // the next Arcane Blast 10% more
+        SPELL_STORM_CONDUIT_CHARGE      = 91686,    // the next Insight volley 50% more
+        SPELL_STARFALL_EQUATION         = 91687,    // the next Arcane Blast 50% more
         SPELL_ARCANE_CHARGE             = 91688,
         SPELL_SHOCKING_CLARITY          = 91689,
+        SPELL_ARCANE_CHARGED            = 91690,    // Arcane Charge: the next Arcane Blast or Explosion strikes too
         SPELL_GUIDING_MODIFIER_FIRST    = 91695,
         SPELL_GUIDING_TRAIL             = 91710,    // the heal over time the star leaves on a Renew target
         SPELL_GUIDING_WARD              = 91711,    // Greater Heal's redirect: the absorb
@@ -466,8 +473,9 @@ namespace
         SPELL_HOLLOW_MODIFIER_FIRST     = 91770,
         SPELL_CROWN_MODIFIER_FIRST      = 91795,
         SPELL_CROWN_FROSTBITE           = 91810,
-        SPELL_COLD_SNAP                 = 91811,    // the next Frostbolt 15% faster
-        SPELL_GATHERING_BLIZZARD        = 91812,    // the next Ice Lance 5% more a stack
+        SPELL_COLD_SNAP                 = 91811,    // the next Frostbolt 25% faster
+        SPELL_GATHERING_BLIZZARD        = 91812,    // the next Ice Lance an Icicle more a stack
+        SPELL_DEEP_FREEZE               = 91813,    // the next Frostbolt 40% more
         SPELL_DUELIST_MODIFIER_FIRST    = 91820,
         SPELL_LOADED_STEEL              = 91835,    // the next Sabre Slash 15% more and a second enemy
         SPELL_LOADED_POWDER             = 91836,    // the next Pistol Shot explodes
@@ -1395,47 +1403,48 @@ namespace
     constexpr float SILENT_WITNESS = 1.25f, FEEDING = 1.2f, WITNESS_POWER = 0.3f, PATCH_RADIUS = 6.0f;
     constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = 3;
 
-    // The Shattered Sun's modifiers: slot (0 Formation, 1 Fracture, 2 Collapse) x 3 + choice.
+    // The Shattered Sun's modifiers: slot (0 Sunshard, 1 Fracture, 2 Collapse) x 5 + choice.
     enum SunModifier : uint8
     {
         MOD_TWIN_SUNS, MOD_ORBITING_SUN, MOD_SOLAR_ANCHOR, MOD_LUNAR_SHARD, MOD_STORM_SHARD,
         MOD_SPLINTERSTORM, MOD_SOLAR_LANCE, MOD_SCALDING_GROUND, MOD_FROZEN_FLASH, MOD_FLAME_BURST,
-        MOD_IMPLOSION, MOD_CHAIN_REACTION, MOD_SECOND_SUNRISE, MOD_SHATTERING_LANCE, MOD_ICY_SHELTER,
+        MOD_IMPLOSION, MOD_CHAIN_REACTION, MOD_SECOND_SUNRISE, MOD_SHATTERING_LANCE, MOD_FROSTFIRE_COLLAPSE,
     };
 
-    // The Shattered Sun's tuning (its Extended Options, a redesign): Fireball (the Hero's own) embeds a Sunshard in
-    // its target for 10 sec, in 2 enemies at most (a new one replaces the oldest). Frostbolt on a shard fractures it:
-    // 45% of the Hero's Fire and Frost spell power (SunPower) to the host, 25% to up to 4 enemies within 6 yards of
-    // it, and the host's Broken Core (8 sec): their next Fireball there collapses it for 40%. Ice Lance on a Broken
-    // Core: 20% as Frost, once a Core; a fracture on their Flame Shock target makes it 2 sec longer (6 sec an
-    // application).
-    constexpr std::size_t SHARD_HOSTS = 2, TWIN_HOSTS = 3, FRACTURE_TARGETS = 4, SUN_TARGETS = 5;
+    // The Shattered Sun's tuning (its rework): Fireball (the Hero's own) embeds a Sunshard in its target for 10 sec,
+    // in 5 enemies at most (a new one replaces the oldest). Frostbolt on a shard fractures it: 90% of the Hero's
+    // Fire and Frost spell power (SunPower) to the host, 55% to every other enemy within 8 yards of it (up to 4),
+    // and the host's Broken Core (8 sec): their next Fireball there collapses it for 60% to it and up to 4 within 6
+    // yards, each taking a new Sunshard. Ice Lance on a Broken Core: 35% as Frost, once a Core; a fracture on their
+    // Flame Shock target makes it 2 sec longer (6 sec an application). "Alone": no other enemy within 8 yards of
+    // the host (the cleaving options' single-target half).
+    constexpr std::size_t SHARD_HOSTS = 5, FRACTURE_TARGETS = 4, COLLAPSE_TARGETS = 4, SUN_TARGETS = 5;
     constexpr int32 SUNSHARD_MS = 10000, BROKEN_CORE_MS = 8000, SUN_FLAME_MS = 2000, SUN_FLAME_MOST_MS = 6000;
-    constexpr float FRACTURE_HOST = 0.45f, FRACTURE_SPLASH = 0.25f, FRACTURE_RADIUS = 6.0f, COLLAPSE_POWER = 0.4f;
-    constexpr float CORE_LANCE_POWER = 0.2f;
-    // Its options: Twin Suns (3 hosts, the host 15% more), Orbiting Sun (their enemy within 15 yards 40% of the
-    // host's), Solar Anchor (the shard stays where its host stood, 10 sec: Frostbolt on any enemy within 6 yards of
-    // it fractures it, the host 20% more), Lunar Shard (Fireball on their Moonfire target: 25% as Arcane to the
-    // host), Storm Shard (Lightning Bolt embeds one too, 8 sec apart: 20% as Nature to the host); Splinterstorm (a
-    // 12 yard cone away from the Hero as well, up to 4 others half the host's), Solar Lance (up to 3 behind the host
-    // within 15 yards, 60% of the host's), Scalding Ground (6 yards, 4 sec, 10% a second to up to 5), Frozen Flash
-    // (Ice Lance fractures too, 8 sec apart), Flame Burst (their Flame Shock spread to one enemy within 8 yards, 8 sec
-    // apart); Implosion (the collapse 50% more), Chain Reaction (the collapse fractures one shard within 8 yards at
-    // half), Second Sunrise (1 sec later half the collapse again on the host and 2 within 6 yards), Shattering Lance
-    // (Ice Lance's Core hit 35%, the next Fireball 15% quicker for 6 sec), Icy Shelter (a collapse with Ice Barrier
-    // up: 40% as a 6 sec absorb, 12 sec apart).
-    constexpr float TWIN_SUNS = 1.15f, ORBITING_SHARE = 0.4f, ORBITING_RANGE = 15.0f, SOLAR_ANCHOR = 1.2f;
-    constexpr float ANCHOR_REACH = 6.0f, LUNAR_POWER = 0.25f, STORM_SHARD_POWER = 0.2f, SPLINTER_RANGE = 12.0f;
-    constexpr float SPLINTER_SHARE = 0.5f, SPLINTER_HALF_ARC = float(M_PI) / 4, SOLAR_LANCE_RANGE = 15.0f;
-    constexpr float SOLAR_LANCE_SHARE = 0.6f, SOLAR_LANCE_HALF_WIDTH = 2.0f;
-    constexpr float SCALDING_RADIUS = 6.0f, SCALDING_POWER = 0.1f;
-    constexpr float FLAME_BURST_RANGE = 8.0f, IMPLOSION = 1.5f, CHAIN_RADIUS = 8.0f, CHAIN_SHARE = 0.5f;
-    constexpr float SUNRISE_SHARE = 0.5f, SUNRISE_RADIUS = 6.0f, SHATTERING_LANCE_POWER = 0.35f;
-    constexpr float ICY_SHELTER_POWER = 0.4f;
-    constexpr std::size_t SOLAR_LANCE_TARGETS = 3, SUNRISE_TARGETS = 2;
-    constexpr uint32 SCALDING_MS = 4000, SUNRISE_DELAY_MS = 1000, STORM_SHARD_EVERY_MS = 8000;
-    constexpr uint32 FROZEN_FLASH_EVERY_MS = 8000, FLAME_BURST_EVERY_MS = 8000, ICY_SHELTER_EVERY_MS = 12000;
-    constexpr int32 ICY_SHELTER_MS = 6000;
+    constexpr float FRACTURE_HOST = 0.9f, FRACTURE_SPLASH = 0.55f, FRACTURE_RADIUS = 8.0f, COLLAPSE_POWER = 0.6f;
+    constexpr float COLLAPSE_RADIUS = 6.0f, CORE_LANCE_POWER = 0.35f;
+    // Its options: Twin Suns (a fracture embeds a shard in every enemy it splashes that holds none; alone the host
+    // 25% more), Orbiting Sun (2 sec later the host again for 35% of its hit), Solar Anchor (the shard stays where
+    // its host stood, 10 sec: Frostbolt on any enemy within 6 yards of it fractures it, the host 30% more), Lunar
+    // Shard (a fracture on their Moonfire target: 45% as Arcane to it and every enemy splashed), Storm Shard (Chain
+    // Lightning embeds in every enemy it strikes: their fractures 65% as Nature to the host); Splinterstorm (a 12
+    // yard cone away from the Hero as well, up to 4 others 60% of the host's; alone the host 25% more), Solar Lance
+    // (up to 3 behind the host within 15 yards, 110% of the host's; alone 25% more), Scalding Ground (6 yards, 4
+    // sec, 11% a second to up to 5), Frozen Flash (Ice Lance fractures too, 6 sec apart), Flame Burst (their Flame
+    // Shock spread to every enemy splashed, 6 sec apart; a host in it 25% more); Implosion (the collapse 50% more),
+    // Chain Reaction (the collapse fractures one shard within 8 yards at half; none, the host for half a
+    // fracture), Second Sunrise (1 sec later 60% of the collapse again on all it hit), Shattering Lance (Ice Lance's
+    // Core hit 70%, to it and 2 within 6 yards, the next Fireball 20% quicker for 6 sec), Frostfire Collapse
+    // (Frostfire Bolt fractures a shard and collapses a Core, each 15% stronger; on neither it embeds).
+    constexpr float TWIN_ALONE = 1.25f, ORBIT_SHARE = 0.35f, SOLAR_ANCHOR = 1.3f, ANCHOR_REACH = 6.0f;
+    constexpr float LUNAR_POWER = 0.45f, STORM_SHARD_POWER = 0.65f, SPLINTER_RANGE = 12.0f, SPLINTER_SHARE = 0.6f;
+    constexpr float SPLINTER_HALF_ARC = float(M_PI) / 4, SPLINTER_ALONE = 1.25f, SOLAR_LANCE_RANGE = 15.0f;
+    constexpr float SOLAR_LANCE_SHARE = 1.1f, SOLAR_LANCE_HALF_WIDTH = 2.0f, SOLAR_LANCE_ALONE = 1.25f;
+    constexpr float SCALDING_RADIUS = 6.0f, SCALDING_POWER = 0.11f, FLAME_BURST_HOST = 1.25f;
+    constexpr float IMPLOSION = 1.5f, CHAIN_RADIUS = 8.0f, CHAIN_SHARE = 0.5f, SUNRISE_SHARE = 0.6f;
+    constexpr float SHATTERING_LANCE_POWER = 0.7f, SHATTERING_RADIUS = 6.0f, FROSTFIRE_SHARE = 1.15f;
+    constexpr std::size_t SOLAR_LANCE_TARGETS = 3, SHATTERING_TARGETS = 2;
+    constexpr uint32 SCALDING_MS = 4000, SUNRISE_DELAY_MS = 1000, ORBIT_DELAY_MS = 2000;
+    constexpr uint32 FROZEN_FLASH_EVERY_MS = 6000, FLAME_BURST_EVERY_MS = 6000;
 
     // The Spectral Blade's modifiers (its Extended Options): slot (0 Execution Style, 1 Timing, 2 Aftermath) x 5 +
     // choice; each slot's first three are the ones it had (Quick Death is Fatal Opening now, Patient Killer Perfect
@@ -1510,34 +1519,42 @@ namespace
         MOD_ACCELERATED_THOUGHT, MOD_EXPANDING_INTELLECT, MOD_PATIENT_CALCULATION, MOD_STORM_CONDUIT,
         MOD_STARFALL_EQUATION,
         MOD_FOCUSED_INTENTION, MOD_FRACTURED_THOUGHT, MOD_LINGERING_EQUATION, MOD_MISSILE_SHARDS, MOD_ARCANE_CHARGE,
-        MOD_UNBOUND_MIND, MOD_MENTAL_RESERVES, MOD_OVERCLOCKED_INTELLECT, MOD_EVOCATIVE_MIND, MOD_SHOCKING_CLARITY,
+        MOD_UNBOUND_MIND, MOD_MENTAL_RESERVES, MOD_OVERCLOCKED_INTELLECT, MOD_KINDLED_THOUGHT, MOD_SHOCKING_CLARITY,
     };
 
-    // Arcane Mind's tuning: Arcane Blast grants Insight (15 sec), up to 4; at 4 or more Arcane Missiles spends it:
-    // free, and 5 Insight missiles fly with it, each 40% of one of its own (the dossier's 20% made worth having).
-    constexpr uint8 INSIGHT_THRESHOLD = 4, MAX_INSIGHT = 4, PATIENT_INSIGHT = 6, ACCELERATED_EVERY = 3;
-    constexpr uint32 INSIGHT_MISSILES = 5, UNBOUND_SPACING_MS = 500, OVERCLOCK_SPACING_MS = 150;
-    constexpr float INSIGHT_SHARE = 0.4f, PATIENT_STEP = 0.15f, FOCUSED_INTENTION = 1.4f, OVERCLOCKED = 1.2f;
-    constexpr float FRACTURED_SHARE = 0.35f, FRACTURED_RADIUS = 8.0f, ARCANE_ECHO_SHARE = 0.3f;
-    constexpr float RESERVES_MANA_PCT = 3.0f;
-    constexpr int32 ARCANE_ECHO_MS = 6000;
-    constexpr std::size_t FRACTURED_TARGETS = 2, EXPANDING_ENEMIES = 3;
+    // Arcane Mind's tuning (its rework): Arcane Blast grants Insight (15 sec), up to 4; at 3 or more Arcane
+    // Missiles spends it: free, and its Insight volley flies with it, 2 Insight missiles an Insight spent (8 at
+    // most), each 75% of one of its own; the channel's own missiles are the rune's too (SPELL_CHANNEL_INSIGHT).
+    constexpr uint8 INSIGHT_THRESHOLD = 3, MAX_INSIGHT = 4, PATIENT_INSIGHT = 6, ACCELERATED_EVERY = 3;
+    constexpr uint32 MISSILES_PER_INSIGHT = 2, UNBOUND_SPACING_MS = 300, OVERCLOCK_SPACING_MS = 150;
+    constexpr uint32 KINDLED_SPACING_MS = 200;
+    constexpr float INSIGHT_SHARE = 0.75f, PATIENT_STEP = 0.3f, FOCUSED_INTENTION = 1.25f, OVERCLOCKED = 1.2f;
+    constexpr float UNBOUND_BONUS = 1.1f, FRACTURED_SHARE = 0.35f, FRACTURED_ALONE = 1.25f, FRACTURED_RADIUS = 8.0f;
+    constexpr float ARCANE_ECHO_SHARE = 0.4f, RESERVES_MANA_PCT = 3.0f;
+    constexpr int32 ARCANE_ECHO_MS = 6000, ARCANE_CHARGE_MS = 6000;
+    constexpr std::size_t FRACTURED_TARGETS = 2;
     // Its interactions: Arcane Barrage spends up to 2 Insight, 15% more each and an enemy within 8 yards each for
     // 30% of its hit; an empowered channel completed makes the next Arcane Blast instant (6 sec); a Lightning Bolt
-    // hit grants Insight (8 sec apart). New options: Storm Conduit 20% more (a Lightning Bolt on an enemy the Hero's
-    // Arcane Blast hit in the last 15 sec), Starfall Equation (Starfire: Insight 8 sec apart, the next Arcane Blast
-    // 10% more), Missile Shards (a Frostbolt in the 15 sec before: the first missile hits 2 more within 8 yards for
-    // half), Arcane Charge (Arcane Explosion within 6 sec of an empowered channel: 25% of spell power to 5 within 8
-    // yards), Evocative Mind (Evocation within 30 sec of one: 2% of maximum mana, 30 sec apart), Shocking Clarity
-    // (with Lightning Shield: a 25%-of-spell-power Nature bolt at its target).
-    constexpr uint8 BARRAGE_INSIGHT = 2;
-    constexpr uint32 BOLT_INSIGHT_EVERY_MS = 8000, STARFALL_EVERY_MS = 8000, BLASTED_MS = 15000;
-    constexpr uint32 SHARDS_READY_MS = 15000, ARCANE_CHARGE_MS = 6000, EVOCATIVE_AFTER_MS = 30000;
-    constexpr uint32 EVOCATIVE_EVERY_MS = 30000;
-    constexpr float BARRAGE_STEP = 0.15f, BARRAGE_SPLASH = 0.3f, BARRAGE_RANGE = 8.0f, STORM_CONDUIT = 1.2f;
-    constexpr float SHARDS_SHARE = 0.5f, SHARDS_RADIUS = 8.0f, ARCANE_CHARGE_POWER = 0.25f;
-    constexpr float ARCANE_CHARGE_RADIUS = 8.0f, EVOCATIVE_MANA_PCT = 2.0f, CLARITY_POWER = 0.25f;
-    constexpr std::size_t SHARDS_TARGETS = 2, ARCANE_CHARGE_TARGETS = 5;
+    // hit grants Insight (8 sec apart); Arcane Explosion hitting 3 or more grants 1 (once a cast). Its options:
+    // Expanding Intellect (a critical Arcane Blast 2 more Insight, a critical Explosion 1 more), Patient
+    // Calculation (6 at most: 5 or 6 spent, still 8 missiles, 30% more each above 4), Storm Conduit 50% more (a
+    // Lightning Bolt on an enemy the Hero's Arcane Blast hit in the last 15 sec), Starfall Equation (Starfire: 2
+    // Insight 6 sec apart, the next Arcane Blast 50% more); Focused Intention 25% more, Fractured Thought (2 more
+    // within 8 yards for 35%; alone 25% more), Lingering Equation 40% over 6 sec, Missile Shards (Frostbolt: an
+    // Insight 8 sec apart, and the next volley 4 more missiles, its first splitting to 2 within 8 yards for half),
+    // Arcane Charge (the channel completed: the next Arcane Blast strikes for 60% of spell power too, or the next
+    // Explosion 30% on 5 within 8 yards); Unbound Mind (no channel: the Insight missiles alone, 0.3 sec apart, 10%
+    // more), Mental Reserves (3% of maximum mana, Arcane Blast 30% more for 6 sec), Kindled Thought (Fire Blast
+    // within 6 sec of the channel's end: 4 Insight missiles at its target), Shocking Clarity (in Lightning Shield:
+    // 20% of spell power as Nature at its target for each Insight spent).
+    constexpr uint8 BARRAGE_INSIGHT = 2, EXPANDING_BLAST = 2, EXPANDING_EXPLOSION = 1, STARFALL_INSIGHT = 2;
+    constexpr uint32 BOLT_INSIGHT_EVERY_MS = 8000, STARFALL_EVERY_MS = 6000, BLASTED_MS = 15000;
+    constexpr uint32 SHARDS_READY_MS = 15000, SHARDS_INSIGHT_EVERY_MS = 8000, KINDLED_AFTER_MS = 6000;
+    constexpr uint32 SHARDS_EXTRA = 4, KINDLED_MISSILES = 4;
+    constexpr float BARRAGE_STEP = 0.15f, BARRAGE_SPLASH = 0.3f, BARRAGE_RANGE = 8.0f, STORM_CONDUIT = 1.5f;
+    constexpr float SHARDS_SHARE = 0.5f, SHARDS_RADIUS = 8.0f, CHARGE_BLAST_POWER = 0.6f, ARCANE_CHARGE_POWER = 0.3f;
+    constexpr float ARCANE_CHARGE_RADIUS = 8.0f, CLARITY_POWER = 0.2f;
+    constexpr std::size_t SHARDS_TARGETS = 2, ARCANE_CHARGE_TARGETS = 5, EXPLOSION_INSIGHT_ENEMIES = 3;
 
     // The Splintered Crown's modifiers: slot (0 Formation, 1 Flight, 2 Aftermath) x 3 + choice.
     // (Its Extended Options, a redesign: slot x 5 + choice; its picks reset, titan_runes_zz_extended_reset2.sql.)
@@ -1548,22 +1565,34 @@ namespace
         MOD_DEEP_FREEZE, MOD_GLACIAL_WOUND, MOD_PERMAFROST, MOD_WHITEOUT, MOD_COLD_FRONT,
     };
 
-    // The Splintered Crown's tuning: a direct Frostbolt hit forms an Icicle (5 waiting at most), loosed 1 sec later
-    // at the same victim for 30% of the Frostbolt's damage. Its options keep the dossier's ratios to an Icicle.
-    constexpr uint8 MAX_ICICLES = 5, AFTERMATH_EVERY = 3, GATHERING_STACKS = 4;
-    constexpr uint32 ICICLE_DELAY_MS = 1000, TWIN_SPACING_MS = 200, RIME_MS = 6000, FRACTURE_EVERY_MS = 8000;
+    // The Splintered Crown's tuning (its rework): a direct Frostbolt hit forms an Icicle (5 waiting at most), loosed
+    // 1 sec later at the same victim for 40% of the Frostbolt's damage. Ice Lance looses 2 Icicles (25% of spell
+    // power each), Cone of Cold one at each enemy it hits (5, 15%), Blizzard one each 2 sec of its channel (20%);
+    // every Icicle leaves Frostbite (6 sec): the Hero's Frostbolt and Ice Lance 20% more there. "Alone": no other
+    // enemy within 8 yards of the Icicle's target (the cleaving options' single-target half).
+    constexpr uint8 MAX_ICICLES = 5, COLD_FRONT_EVERY = 6, DEEP_FREEZE_EVERY = 5, GATHERING_STACKS = 3;
+    constexpr uint8 VOLLEY_ALONE_EVERY = 3, RIME_CHARGES = 2;
+    constexpr uint32 ICICLE_DELAY_MS = 1000, TWIN_SPACING_MS = 200, RIME_MS = 10000, FRACTURE_EVERY_MS = 8000;
     constexpr uint32 HAILSTORM_MS = 2000, HAILSTORM_CROWN_MS = 1000;
-    constexpr float ICICLE_SHARE = 0.3f, GLACIAL_SPEAR = 1.4f, ICICLE_RANGE = 45.0f;
-    // The Extended Options: Ice Lance looses 2 Icicles (20% of spell power each), Cone of Cold one at each enemy it
-    // hits (5, 15%), Blizzard one each 2 sec of its channel (20%); every Icicle leaves Frostbite (6 sec): the Hero's
-    // Frostbolt and Ice Lance 8% more there. Its options as the dossier has them.
+    constexpr float ICICLE_SHARE = 0.4f, GLACIAL_SPEAR = 1.35f, ICICLE_RANGE = 45.0f, CROWN_ALONE_RADIUS = 8.0f;
+    // Its options: Glacial Spear 35% more, Twin Fangs (35% of spell power, the second a wound of 20% over 4 sec),
+    // Frozen Volley (Cone of Cold 2 at each, 15%; alone every third Frostbolt one more Icicle), Hailstorm Crown
+    // (Blizzard's each second, 15%; alone Frostbolt's 25% more), Splintering Ice (2 more within 8 yards for half;
+    // alone 30% more); Cold Snap (the next Frostbolt 25% faster), Brittle Impact (Frostbolt 25% more on the Hero's
+    // Frostbite, Cone of Cold's Icicles 30%), Gathering Blizzard (each Frostbolt or Blizzard Icicle an Icicle more
+    // on the next Ice Lance, 3 at most, 8 sec), Frostfire Fracture (Fire Blast on Frostbite: 60% to it and 2 within
+    // 6 yards, 8 sec apart), Runic Rime (Icy Touch: the next 2 Frostbolts within 10 sec one more Icicle at 70%);
+    // Deep Freeze (every fifth Icicle strike: the next Frostbolt 40% more), Glacial Wound (55% over 6 sec),
+    // Permafrost (every Icicle slows 20% for 3 sec; a Frostbolt Icicle on a slowed enemy 40% more), Whiteout
+    // (Blizzard's and Cone of Cold's 2 more within 6 yards for 40%; alone Frostbolt's 30% more), Cold Front (every
+    // sixth Icicle strike: the next Frostbolt within 5 sec instant).
     constexpr int32 FROSTBITE_MS = 6000, TWIN_WOUND_MS = 4000, GLACIAL_WOUND_MS = 6000, PERMAFROST_MS = 3000;
-    constexpr float TWIN_POWER = 0.2f, TWIN_FANGS_POWER = 0.25f, TWIN_WOUND_POWER = 0.1f, GLACIAL_WOUND_POWER = 0.2f;
-    constexpr float FRONT_POWER = 0.15f, VOLLEY_POWER = 0.1f, BRITTLE_IMPACT = 1.3f, PERMAFROST = 1.25f;
-    constexpr float HAILSTORM_POWER = 0.2f, HAILSTORM_CROWN_POWER = 0.15f, WHITEOUT_SHARE = 0.4f, WHITEOUT_ALONE = 1.2f;
-    constexpr float FROSTBITE_BONUS = 1.08f, GATHERING_STEP = 0.05f, DEEP_FREEZE = 1.2f, RIME_SHARE = 0.5f;
-    constexpr float FRACTURE_POWER = 0.25f, FROSTFIRE_RADIUS = 6.0f, SPLINTERING_SHARE = 0.5f;
-    constexpr float WHITEOUT_RADIUS = 6.0f, SPLINTERING_RADIUS = 8.0f;
+    constexpr float TWIN_POWER = 0.25f, TWIN_FANGS_POWER = 0.35f, TWIN_WOUND_POWER = 0.2f, GLACIAL_WOUND_POWER = 0.55f;
+    constexpr float FRONT_POWER = 0.15f, VOLLEY_POWER = 0.15f, BRITTLE_IMPACT = 1.3f, BRITTLE_BOLT = 1.25f;
+    constexpr float PERMAFROST = 1.4f, HAILSTORM_POWER = 0.2f, HAILSTORM_CROWN_POWER = 0.15f, HAILSTORM_ALONE = 1.25f;
+    constexpr float WHITEOUT_SHARE = 0.4f, WHITEOUT_ALONE = 1.3f, FROSTBITE_BONUS = 1.2f, DEEP_FREEZE_BOLT = 1.4f;
+    constexpr float RIME_SHARE = 0.7f, FRACTURE_POWER = 0.6f, FROSTFIRE_RADIUS = 6.0f, SPLINTERING_SHARE = 0.5f;
+    constexpr float SPLINTERING_ALONE = 1.3f, WHITEOUT_RADIUS = 6.0f, SPLINTERING_RADIUS = 8.0f;
     constexpr std::size_t SPLINTERING_TARGETS = 2, FROSTFIRE_TARGETS = 2, WHITEOUT_TARGETS = 2, CONE_ICICLES = 5;
 
     // Phoenix Wake's modifiers (its Extended Options): slot (0 Phoenix, 1 Flight, 2 Wake) x 5 + choice; each
@@ -1572,79 +1601,89 @@ namespace
     {
         MOD_SUN_TALON, MOD_BROADWING, MOD_ASHEN_FLOCK, MOD_FLAMEKEEPER, MOD_LAVA_FLOCK,
         MOD_HOMEWARD_FLAME, MOD_DEATH_SPIRAL, MOD_WILD_FLIGHT, MOD_BLAZING_PATH, MOD_HOT_PURSUIT,
-        MOD_SCORCHED_EARTH, MOD_CLINGING_EMBERS, MOD_REBIRTH, MOD_WILDFIRE_RETURN, MOD_EMBERGUARD,
+        MOD_SCORCHED_EARTH, MOD_CLINGING_EMBERS, MOD_REBIRTH, MOD_WILDFIRE_RETURN, MOD_PHOENIX_NEST,
     };
 
-    // Phoenix Wake's tuning: the Ember holds its Pyroblast's damage (8 sec); the phoenix dives from 8 yards above
-    // the Hero onto the host at 20 yards a second, burning up to 4 enemies under its path (3 yards wide) for 25%,
-    // and strikes the host for 55% (the Extended Options' 55% to the 25%).
+    // Phoenix Wake's tuning (its rework): the Ember holds its Pyroblast's damage (8 sec); the phoenix dives from 8
+    // yards above the Hero onto the host at 20 yards a second, burning up to 4 enemies under its path (3 yards
+    // wide) for 25%, strikes the host for 50% and its impact every other enemy within 8 yards of it (up to 4) for
+    // 40%. "Alone": no other enemy within 8 yards of the host.
     constexpr int32 EMBER_MS = 8000, CLINGING_MS = 6000;
     constexpr uint32 PHOENIX_MAX_MS = 8000, SPIRAL_MS = 2000, REPATH_MS = 300, HOMEWARD_MS = 2000;
-    constexpr uint32 SCORCH_MS = 4000, SCORCH_TICK_MS = 1000, FLOCK_BIRDS = 3;
-    constexpr float PHOENIX_HOST = 0.55f, PHOENIX_CROSS = 0.25f, SUN_TALON = 1.5f, BROADWING_CROSS = 0.3f;
-    constexpr float SPIRAL_SHARE = 0.25f, CLINGING_SHARE = 0.25f, REBIRTH_SHARE = 0.35f, SCORCH_SHARE = 0.06f;
+    constexpr uint32 SCORCH_MS = 4000, SCORCH_TICK_MS = 1000, FLOCK_BIRDS = 3, NEST_MS = 6000, NEST_TICK_MS = 1000;
+    constexpr float PHOENIX_HOST = 0.5f, PHOENIX_CROSS = 0.25f, IMPACT_SHARE = 0.4f, IMPACT_RADIUS = 8.0f;
+    constexpr float SUN_TALON = 1.35f, BROADWING_CROSS = 0.35f, BROADWING_IMPACT = 0.5f, FLOCK_SHARE = 0.4f;
+    constexpr float SPIRAL_SHARE = 0.35f, CLINGING_SHARE = 0.4f, REBIRTH_SHARE = 0.3f, SCORCH_SHARE = 0.12f;
+    constexpr float WILD_FLIGHT_SHARE = 0.4f, WILD_FLIGHT_ALONE = 1.3f, BLAZING_ALONE = 1.25f;
+    constexpr float NEST_SHARE = 0.06f, NEST_RADIUS = 6.0f, PHOENIX_ALONE_RADIUS = 8.0f;
     constexpr float PHOENIX_HALF_WIDTH = 1.5f, BROADWING_HALF_WIDTH = 3.0f;
     constexpr float PHOENIX_SPEED = 20.0f, HOMEWARD_SPEED = 40.0f, PHOENIX_HEIGHT = 2.0f;
     constexpr float FLOCK_SPREAD = 2.0f, FLOCK_SCALE = 0.6f, SPIRAL_RADIUS = 3.0f;
     constexpr float WILD_FLIGHT_RANGE = 10.0f, VISIT_REACH = 2.0f, STRIKE_REACH = 3.0f, REBIRTH_RADIUS = 6.0f;
     constexpr float PHOENIX_DROP = 8.0f, PHOENIX_BEHIND = 2.0f;     // where it appears: above, behind the Hero
     constexpr float SCORCH_SPACING = 4.0f, SCORCH_HALF_WIDTH = 1.5f, SCORCH_REACH = 60.0f;
-    constexpr std::size_t CROSS_TARGETS = 4, WILD_FLIGHT_VISITS = 2, REBIRTH_TARGETS = 5, SCORCH_TARGETS = 5;
-    // Its interactions: the phoenix burns its host for 30% of spell power over 6 sec (Phoenix Burn); a direct
-    // Pyroblast on a Phoenix Burn target 15% more; crossing the Hero's Flame Shock target erupts for 20% of spell
-    // power to up to 3 within 6 yards (once a phoenix). New options: Flamekeeper 20% on a Flame Shock host, Lava
-    // Flock a bird of 30% more (Lava Burst on the host, one an Ember), Blazing Path 20% to up to 4 in the Hero's
-    // Flamestrike (once a phoenix), Hot Pursuit 25% more (Scorch on the host, 8 sec), Wildfire Return Flame Shock 2
-    // sec longer (6 sec an application), Emberguard an absorb of 40% (in Fire Ward, 12 sec apart).
-    constexpr int32 PHOENIX_BURN_MS = 6000, WILDFIRE_EXTEND_MS = 2000, WILDFIRE_MOST_MS = 6000;
-    constexpr uint32 EMBERGUARD_EVERY_MS = 12000;
+    constexpr std::size_t CROSS_TARGETS = 4, IMPACT_TARGETS = 4, WILD_FLIGHT_VISITS = 2, REBIRTH_TARGETS = 5;
+    constexpr std::size_t SCORCH_TARGETS = 5, NEST_TARGETS = 5;
+    // Its interactions: every enemy the strike or the impact hits burns for 30% of spell power over 6 sec (Phoenix
+    // Burn, once a release); a direct Pyroblast on a Phoenix Burn target 15% more; crossing the Hero's Flame Shock
+    // target erupts for 20% of spell power to up to 3 within 6 yards (once a phoenix). Its options: Sun Talon 35%
+    // more, Broadwing (6 yards, 35%, the impact 50%), Ashen Flock (3 birds of 40%), Flamekeeper (on the Hero's
+    // Flame Shock host 35% more), Lava Flock (Lava Burst on the host: a bird of 60%, one an Ember); Death Spiral
+    // 35%, Wild Flight (2 visits of 40%; alone the strike 30% more), Blazing Path (each bird in the Hero's
+    // Flamestrike once: 40% of spell power to up to 4 in it; alone the strike 25% more), Hot Pursuit (Scorch on the
+    // host: the next phoenix's hits 30% more, 8 sec); Scorched Earth 12% a second, Clinging Embers 40% over 6 sec,
+    // Rebirth 30%, Wildfire Return (Flame Shock spread to up to 4 within 8 yards of the host, the impact 30% more on
+    // the Hero's Flame Shock; alone the strike 35% more there), Phoenix Nest (6 yards, 6 sec, 6% a second to 5).
+    constexpr int32 PHOENIX_BURN_MS = 6000;
     constexpr float PHOENIX_BURN_POWER = 0.3f, BURNING_PYROBLAST = 1.15f, ERUPTION_POWER = 0.2f;
-    constexpr float ERUPTION_RADIUS = 6.0f, FLAMEKEEPER_POWER = 0.2f, LAVA_FLOCK_SHARE = 0.3f;
-    constexpr float BLAZING_PATH_POWER = 0.2f, HOT_PURSUIT = 1.25f, EMBERGUARD_POWER = 0.4f;
-    constexpr std::size_t ERUPTION_TARGETS = 3, BLAZING_PATH_TARGETS = 4;
+    constexpr float ERUPTION_RADIUS = 6.0f, FLAMEKEEPER = 1.35f, LAVA_FLOCK_SHARE = 0.6f, WILDFIRE_RADIUS = 8.0f;
+    constexpr float BLAZING_PATH_POWER = 0.4f, HOT_PURSUIT = 1.3f, WILDFIRE_RETURN_ALONE = 1.35f;
+    constexpr float WILDFIRE_IMPACT = 1.3f;
+    constexpr std::size_t ERUPTION_TARGETS = 3, BLAZING_PATH_TARGETS = 4, WILDFIRE_TARGETS = 4;
 
     // Astral Horizon's modifiers (its Extended Options): slot (0 Orbit, 1 Discharge, 2 Ending) x 5 + choice; each
     // slot's first three are the ones it had.
     enum HorizonModifier : uint8
     {
         MOD_WANDERING_STAR, MOD_EVENT_HORIZON, MOD_SATELLITE, MOD_ORBITAL_LIGHTNING, MOD_STARWARD_SATELLITE,
-        MOD_ASTRAL_FOCUS, MOD_CONSTELLATION, MOD_PRISMATIC_LANCE, MOD_SHATTERING_ORBIT, MOD_DISTANT_SPARK,
-        MOD_SUPERNOVA, MOD_DYING_LIGHT, MOD_ASTRAL_REMNANT, MOD_EVOKED_REMNANT, MOD_ASTRAL_SHELTER,
+        MOD_ASTRAL_FOCUS, MOD_CONSTELLATION, MOD_PRISMATIC_LANCE, MOD_ARCANE_RESONANCE, MOD_DISTANT_SPARK,
+        MOD_SUPERNOVA, MOD_DYING_LIGHT, MOD_ASTRAL_REMNANT, MOD_UNSTABLE_ORB, MOD_BINARY_STAR,
     };
 
-    // Astral Horizon's tuning: Arcane Barrage sets the Orb loose at most once every 12 sec, for 6 sec (Satellite 8):
-    // it flies at 20 yards a second until it first reaches an enemy, then drifts at 1.5; a bolt a second at its
-    // victim within 10 yards for 20% of the Barrage's damage. Its options (the second pass: the weak ones raised):
-    // Wandering Star 2 bolts an enemy passed, Event Horizon 50% more, Satellite 40 yards and 8 sec, Astral Focus 60%
-    // more, Constellation 75%, Prismatic Lance 80%, Supernova 6 bolts, Dying Light 3 of 3 bolts' worth (60% of the
-    // Barrage each), Astral Remnant a bolt a second.
+    // Astral Horizon's tuning (its rework): Arcane Barrage sets the Orb loose at most once every 12 sec, for 6 sec
+    // (Satellite 8): it flies at 20 yards a second until it first reaches an enemy, then drifts at 1.5; a bolt a
+    // second at its victim within 10 yards for 20% of the Barrage's damage, each bursting on every other enemy
+    // within 6 yards of its target (up to 4) for 60% of it. Set loose, it strikes its victim for one bolt. Its
+    // options: Wandering Star 2 bolts an enemy passed, Event Horizon 20% more, Satellite 40 yards and 8 sec, Orbital
+    // Lightning (a Lightning Bolt on its victim: 3 bolts' worth as Nature, 4 sec apart), Starward Satellite (30%
+    // more on the Hero's Moonfire target, its bursts spreading it); Astral Focus 20% more, Constellation 50% (alone
+    // its target again for 35%), Prismatic Lance 80% (alone 15% more), Arcane Resonance (each Arcane Missile on its
+    // victim a bolt, 5 a channel), Distant Spark (Fire Blast on its victim: 2 bolts' worth to every enemy within 8
+    // yards of it, 8 sec apart); Supernova 4.5 bolts, Dying Light 3 of 1.3 bolts (bursting), Astral Remnant 80% of
+    // a bolt a second, Unstable Orb (Arcane Blast on its victim, or Arcane Explosion near it 2 sec apart, a charge,
+    // 5 at most: 1.5 bolts a charge as it ends), Binary Star (4 more bolts at 85%, a smaller Orb).
     constexpr uint32 ORB_COOLDOWN_MS = 12000, ORB_MS = 6000, SATELLITE_MS = 8000, ORB_BOLT_MS = 1000;
-    constexpr uint32 ORB_LINGER_MS = 1000;
+    constexpr uint32 ORB_LINGER_MS = 1000, BINARY_MS = 4000;
     constexpr uint32 REMNANT_MS = 6000, REMNANT_TICK_MS = 1000, DYING_BOLTS = 3, DYING_SPACING_MS = 250;
     constexpr float ORB_BOLT_SHARE = 0.2f, ORB_FAST = 20.0f, ORB_SLOW = 1.5f, ORB_RANGE = 10.0f, ORB_START = 1.5f;
     constexpr float ORB_HEIGHT = 0.5f;                  // over the ground (its look floats a yard higher still)
     constexpr float ORB_CONTACT = 3.0f;                 // an enemy this close: it has reached them, it slows
-    constexpr float EVENT_HORIZON = 1.5f, EVENT_RADIUS = 5.0f, ASTRAL_FOCUS = 1.6f, WANDERING_SHARE = 2.0f;
+    constexpr float EVENT_HORIZON = 1.2f, EVENT_RADIUS = 5.0f, ASTRAL_FOCUS = 1.2f, WANDERING_SHARE = 2.0f;
     constexpr float SATELLITE_RANGE = 40.0f;            // from the Hero: a casting range
-    constexpr float CONSTELLATION_SHARE = 0.75f, LANCE_SHARE = 0.8f, LANCE_REACH = 10.0f, LANCE_HALF_WIDTH = 1.5f;
-    constexpr float WANDERING_HALF_WIDTH = 2.0f, SUPERNOVA_BOLTS = 6.0f, SUPERNOVA_RADIUS = 8.0f, DYING_SHARE = 3.0f;
-    constexpr float REMNANT_RADIUS = 6.0f;
-    constexpr std::size_t CONSTELLATION_TARGETS = 2, LANCE_TARGETS = 3, WANDERING_TARGETS = 5;
-    constexpr std::size_t SUPERNOVA_TARGETS = 5, REMNANT_TARGETS = 5;
-    // The Extended Options: the Orb strikes its victim for two bolts as it is set loose (40% to a bolt's 20%). Its
-    // interactions: Arcane Blast on its victim, the next bolt 35% more; Arcane Explosion within 8 yards of it, a
-    // bolt's worth to up to 5 within 8 yards of it (4 sec apart); Starfire on its victim, the next bolt also at one
-    // more within 8 yards for half. New options: Orbital Lightning (Lightning Bolt on its victim: a Nature bolt, 4
-    // sec apart), Starward Satellite (on the Hero's Moonfire target 20% more, the Moonfire 1 sec longer, 4 sec an
-    // application, 2 sec apart), Shattering Orbit (a bolt on their Frost Nova target: one more in it within 8 yards
-    // for half), Distant Spark (Arcane Shot on its victim: the next bolt in 5 sec pierces one more for half),
-    // Evoked Remnant (Evocation completed: 2 sec longer, once an Orb), Astral Shelter (set loose in their Power
-    // Word: Shield: an absorb of 25% of spell power, 12 sec apart).
-    constexpr uint32 ORB_PULSE_EVERY_MS = 4000, ORBITAL_LIGHTNING_EVERY_MS = 4000, STARWARD_EVERY_MS = 2000;
-    constexpr uint32 DISTANT_SPARK_MS = 5000, EVOKED_MS = 2000, SHELTER_EVERY_MS = 12000;
-    constexpr int32 STARWARD_EXTEND_MS = 1000, STARWARD_MOST_MS = 4000;
-    constexpr float ORB_LAUNCH_SHARE = 2.0f, BLAST_EMPOWER = 1.35f, ORB_PULSE_RANGE = 8.0f, ORB_SPLIT = 0.5f;
-    constexpr float SPLIT_RANGE = 8.0f, STARWARD = 1.2f, SHATTERING_SHARE = 0.5f, SHELTER_POWER = 0.25f;
+    constexpr float CONSTELLATION_SHARE = 0.5f, CONSTELLATION_ALONE = 0.35f, LANCE_SHARE = 0.8f, LANCE_ALONE = 1.15f;
+    constexpr float LANCE_REACH = 10.0f, LANCE_HALF_WIDTH = 1.5f, HORIZON_ALONE_RADIUS = 8.0f;
+    constexpr float WANDERING_HALF_WIDTH = 2.0f, SUPERNOVA_BOLTS = 4.5f, SUPERNOVA_RADIUS = 8.0f, DYING_SHARE = 1.3f;
+    constexpr float REMNANT_RADIUS = 6.0f, REMNANT_SHARE = 0.8f, BINARY_SHARE = 0.85f, BINARY_SCALE = 0.6f;
+    constexpr float BURST_SHARE = 0.6f, BURST_RADIUS = 6.0f, UNSTABLE_SHARE = 1.5f, UNSTABLE_RADIUS = 8.0f;
+    constexpr std::size_t CONSTELLATION_TARGETS = 2, LANCE_TARGETS = 3, WANDERING_TARGETS = 5, BURST_TARGETS = 4;
+    constexpr std::size_t SUPERNOVA_TARGETS = 5, REMNANT_TARGETS = 5, UNSTABLE_TARGETS = 5;
+    // Its interactions: Arcane Blast on its victim, the next bolt 35% more; Arcane Explosion within 8 yards of it, a
+    // bolt's worth to up to 5 within 8 yards of it (4 sec apart).
+    constexpr uint32 ORB_PULSE_EVERY_MS = 4000, ORBITAL_LIGHTNING_EVERY_MS = 4000, SPARK_EVERY_MS = 8000;
+    constexpr uint32 UNSTABLE_EVERY_MS = 2000;
+    constexpr uint8 RESONANCE_MOST = 5, UNSTABLE_MOST = 5;
+    constexpr float ORB_LAUNCH_SHARE = 1.0f, BLAST_EMPOWER = 1.35f, ORB_PULSE_RANGE = 8.0f, STARWARD = 1.3f;
+    constexpr float ORBITAL_BOLTS = 3.0f, SPARK_BOLTS = 2.0f, SPARK_RADIUS = 8.0f;
     constexpr std::size_t ORB_PULSE_TARGETS = 5;
 
     // Guiding Light's modifiers (its Extended Options): slot (0 Radiance, 1 Guidance, 2 Farewell) x 5 + choice;
@@ -2242,10 +2281,10 @@ namespace
             switch (modifier)
             {
                 case MOD_LUNAR_SHARD: return { { SPELL_MOONFIRE } };
-                case MOD_STORM_SHARD: return { { SPELL_LIGHTNING_BOLT } };
+                case MOD_STORM_SHARD: return { { SPELL_CHAIN_LIGHTNING } };
                 case MOD_FROZEN_FLASH: case MOD_SHATTERING_LANCE: return { { SPELL_ICE_LANCE } };
                 case MOD_FLAME_BURST: return { { SPELL_FLAME_SHOCK } };
-                case MOD_ICY_SHELTER: return { { SPELL_ICE_BARRIER } };
+                case MOD_FROSTFIRE_COLLAPSE: return { { SPELL_FROSTFIRE_BOLT } };
                 default: break;
             }
         if (rune == RUNE_STORMBOUND_CONDUIT)
@@ -2312,8 +2351,6 @@ namespace
                 case MOD_HEALING_COMPANION: return { { SPELL_MEND_PET } };
                 default: break;
             }
-        if (rune == RUNE_ARCANE_MIND && modifier == MOD_EXPANDING_INTELLECT)
-            return { { SPELL_ARCANE_EXPLOSION } };
         if (rune == RUNE_GUIDING_LIGHT && modifier == MOD_GUARDIAN_STAR)
             return { { SPELL_GREATER_HEAL } };
         if (rune == RUNE_ELUNES_GUARDIAN && modifier == MOD_TWILIGHT_HUNT)
@@ -2324,8 +2361,7 @@ namespace
                 case MOD_STORM_CONDUIT: return { { SPELL_LIGHTNING_BOLT } };
                 case MOD_STARFALL_EQUATION: return { { SPELL_STARFIRE } };
                 case MOD_MISSILE_SHARDS: return { { SPELL_FROSTBOLT } };
-                case MOD_ARCANE_CHARGE: return { { SPELL_ARCANE_EXPLOSION } };
-                case MOD_EVOCATIVE_MIND: return { { SPELL_EVOCATION } };
+                case MOD_KINDLED_THOUGHT: return { { SPELL_FIRE_BLAST } };
                 case MOD_SHOCKING_CLARITY: return { { SPELL_LIGHTNING_SHIELD } };
                 default: break;
             }
@@ -2336,7 +2372,6 @@ namespace
                 case MOD_LAVA_FLOCK: return { { SPELL_LAVA_BURST } };
                 case MOD_BLAZING_PATH: return { { SPELL_FLAMESTRIKE } };
                 case MOD_HOT_PURSUIT: return { { SPELL_SCORCH } };
-                case MOD_EMBERGUARD: return { { SPELL_FIRE_WARD } };
                 default: return {};
             }
         if (rune == RUNE_ASTRAL_HORIZON)
@@ -2344,10 +2379,8 @@ namespace
             {
                 case MOD_ORBITAL_LIGHTNING: return { { SPELL_LIGHTNING_BOLT } };
                 case MOD_STARWARD_SATELLITE: return { { SPELL_MOONFIRE } };
-                case MOD_SHATTERING_ORBIT: return { { SPELL_FROST_NOVA } };
-                case MOD_DISTANT_SPARK: return { { SPELL_ARCANE_SHOT } };
-                case MOD_EVOKED_REMNANT: return { { SPELL_EVOCATION } };
-                case MOD_ASTRAL_SHELTER: return { { SPELL_POWER_WORD_SHIELD } };
+                case MOD_ARCANE_RESONANCE: return { { SPELL_ARCANE_MISSILES } };
+                case MOD_DISTANT_SPARK: return { { SPELL_FIRE_BLAST } };
                 default: return {};
             }
         // The Tank Collection's (tank_runes.cpp's enums, by number: slot x 5 + choice).
@@ -2553,9 +2586,11 @@ namespace
     {
         ObjectGuid Bird, Host;
         uint32 Release = 0;                 // the release it belongs to (a flock's birds share one)
-        float Share = 1.0f;                 // of the flight's hits (Ashen Flock: a third each)
+        float Share = 1.0f;                 // of the flight's hits (Ashen Flock: 40% each)
         float Pyro = 0.0f;                  // the Pyroblast damage the Ember held
-        float Cross = 0.0f;                 // a crossed or visited enemy's hit, before Share
+        float Cross = 0.0f;                 // a crossed enemy's hit, before Share
+        float Impact = 0.0f;                // an enemy's hit by its impact, before Share
+        float Bonus = 1.0f;                 // Hot Pursuit: all its hits
         float HalfWidth = 0.0f, Speed = 0.0f;
         std::set<ObjectGuid> Hit;           // each enemy once
         std::size_t Crossed = 0;
@@ -2710,11 +2745,11 @@ namespace
             ObjectGuid Host;
             Position At;                            // where its host stood (Solar Anchor)
             uint32 Map = 0, Until = 0;              // game ms
-            bool Lunar = false, Storm = false;
+            bool Storm = false;                     // Storm Shard: Chain Lightning's
         };
         std::vector<Sunshard> Shards;               // oldest first
         std::set<ObjectGuid> CoreLanced;            // Broken Cores Ice Lance has struck
-        uint32 StormShardAt = 0, FrozenFlashAt = 0, FlameBurstAt = 0, IcyShelterAt = 0;
+        uint32 FrozenFlashAt = 0, FlameBurstAt = 0;
         Position ScaldAt;                           // Scalding Ground (ScaldUntil 0: none)
         uint32 ScaldMap = 0, ScaldUntil = 0, ScaldTimer = 0;
         float ScaldTick = 0.0f;
@@ -2730,7 +2765,7 @@ namespace
         // The Spectral Blade, the Hollow Congregation's Extended Options.
         uint32 RestoringAt = 0, DevouringAt = 0, WitnessAt = 0;     // game ms
         std::set<ObjectGuid> Frostbound;            // Frostbound Sermon: echoes whose next barrage splits
-        std::map<ObjectGuid, uint32> RimeOn, BlizzardHit;   // Runic Rime's Icy Touch; Blizzard's victims (game ms)
+        std::map<ObjectGuid, uint32> BlizzardHit;   // Blizzard's victims (game ms)
         bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
         uint32 FrozenPowderAt = 0, EfficientAt = 0, HealingPowderAt = 0;    // game ms
         std::map<ObjectGuid, uint32> ShredEmberAt;  // Ember's Wrath (game ms)
@@ -2743,13 +2778,15 @@ namespace
 
         // Arcane Mind.
         uint8 BlastCount = 0;                       // Accelerated Thought: Arcane Blasts since the last extra
-        bool MindChannel = false;                   // an empowered Arcane Missiles channelling (Mental Reserves)
+        bool MindChannel = false;                   // an empowered Arcane Missiles channelling (its own missiles)
         ObjectGuid MindTarget;                      // the empowered channel's target
+        uint8 MindSpent = 0;                        // the Insight it spent (Shocking Clarity)
         std::map<ObjectGuid, uint32> Blasted;       // Storm Conduit: enemies the Hero's Arcane Blast hit (game ms)
-        uint32 BoltInsightAt = 0, StarfallAt = 0, ShardsAt = 0, EmpoweredAt = 0, EvocativeAt = 0;   // game ms
+        uint32 BoltInsightAt = 0, StarfallAt = 0, ShardsAt = 0, ShardsInsightAt = 0, EmpoweredAt = 0;   // game ms
 
         // The Splintered Crown.
-        uint8 Icicles = 0, IcicleAttacks = 0;
+        uint8 Icicles = 0, IcicleAttacks = 0, FreezeStrikes = 0, CrownBolts = 0, RimeCharges = 0;
+        uint32 RimeUntil = 0;                       // game ms
 
         // Phoenix Wake.
         ObjectGuid EmberHost;
@@ -2760,7 +2797,11 @@ namespace
         uint32 ScorchMap = 0, ScorchTimer = 0;
         float ScorchTick = 0.0f;
         ObjectGuid LavaFlockOn;                     // Lava Flock: the Ember host a Lava Burst hit (one an Ember)
-        uint32 BurnRelease = 0, EmberguardAt = 0;   // the release whose host burns; game ms
+        uint32 BurnRelease = 0;                     // the release whose enemies burn
+        std::set<ObjectGuid> Burned;                // the enemies that release has burnt (once each)
+        Position NestAt;                            // Phoenix Nest (NestUntil 0: none)
+        uint32 NestMap = 0, NestUntil = 0, NestTimer = 0;
+        float NestTick = 0.0f;
 
         // Astral Horizon.
         ObjectGuid Orb, OrbVictim;
@@ -2775,8 +2816,9 @@ namespace
         uint32 RemnantMap = 0, RemnantUntil = 0, RemnantTimer = 0;
         float RemnantTick = 0.0f;
         float OrbEmpower = 1.0f;                    // Arcane Blast on its victim: the next bolt 35% more
-        bool OrbSplit = false, OrbEvoked = false;   // Starfire's split bolt waiting; Evoked Remnant spent
-        uint32 SparkUntil = 0, OrbPulseAt = 0, OrbLightningAt = 0, StarwardAt = 0, ShelterAt = 0;  // game ms
+        bool OrbBinary = false;                     // Binary Star: its smaller Orb's 4 sec under way
+        uint8 OrbCharges = 0, ResonanceBolts = 0;   // Unstable Orb's charges; Arcane Resonance's this channel
+        uint32 SparkAt = 0, OrbPulseAt = 0, OrbLightningAt = 0, UnstableAt = 0;    // game ms
 
         // Guiding Light.
         ObjectGuid StarBearer;
@@ -5117,7 +5159,8 @@ namespace
         PlaceDecals(player, SPELL_SOLAR_ANCHOR, points);
     }
 
-    // A Sunshard in the target for 10 sec (2 hosts at most, 3 with Twin Suns: a new one replaces the oldest).
+    // A Sunshard in the target for 10 sec (5 hosts at most: a new one replaces the oldest). storm: Chain
+    // Lightning's (Storm Shard).
     void Embed(Player* player, Unit* target, bool storm)
     {
         State& state = StateOf(player);
@@ -5126,8 +5169,7 @@ namespace
             [target](State::Sunshard const& shard) { return shard.Host == target->GetGUID(); });
         if (old != state.Shards.end())
             state.Shards.erase(old);
-        std::size_t most = HasSunMarker(player, MOD_TWIN_SUNS) ? TWIN_HOSTS : SHARD_HOSTS;
-        while (state.Shards.size() >= most)
+        while (state.Shards.size() >= SHARD_HOSTS)
         {
             if (Unit* host = ObjectAccessor::GetUnit(*player, state.Shards.front().Host))
                 host->RemoveAurasDueToSpell(SPELL_SUNSHARD, me);
@@ -5138,7 +5180,6 @@ namespace
         shard.At = target->GetPosition();
         shard.Map = player->GetMapId();
         shard.Until = Now() + SUNSHARD_MS;
-        shard.Lunar = HasSunMarker(player, MOD_LUNAR_SHARD) && target->GetAuraOfRankedSpell(SPELL_MOONFIRE, me);
         shard.Storm = storm;
         state.Shards.push_back(shard);
         Lasting(player, target, SPELL_SUNSHARD, SUNSHARD_MS);
@@ -5158,34 +5199,61 @@ namespace
         });
     }
 
-    // A fracture on the host (scale: Chain Reaction's half): Frostfire to it and about it (the options' shapes), its
-    // Broken Core, Flame Shock longer (Flame Burst), Scalding Ground.
+    bool HoldsShard(Player* player, Unit* enemy)
+    {
+        std::vector<State::Sunshard> const& shards = StateOf(player).Shards;
+        return std::any_of(shards.begin(), shards.end(),
+            [enemy](State::Sunshard const& shard) { return shard.Host == enemy->GetGUID(); });
+    }
+
+    // A fracture on the host (scale: Chain Reaction's half, Frostfire Collapse's 15% more): Frostfire to it and its
+    // splash about it (the options' shapes), its Broken Core, their Flame Shock longer, Scalding Ground.
     void Fracture(Player* player, Unit* host, State::Sunshard shard, float scale)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
         if (Unit* old = ObjectAccessor::GetUnit(*player, shard.Host))
             old->RemoveAurasDueToSpell(SPELL_SUNSHARD, me);
+        std::vector<Unit*> others;
+        for (Unit* enemy : EnemiesAround(player, host, FRACTURE_RADIUS))
+            if (enemy != host && others.size() < FRACTURE_TARGETS)
+                others.push_back(enemy);
+        bool alone = others.empty();
+        Aura* flame = host->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me);
         float power = SunPower(player);
         float main = power * FRACTURE_HOST * scale;
-        if (HasSunMarker(player, MOD_TWIN_SUNS))
-            main *= TWIN_SUNS;
+        if (alone && HasSunMarker(player, MOD_TWIN_SUNS))
+            main *= TWIN_ALONE;
         if (HasSunMarker(player, MOD_SOLAR_ANCHOR))
             main *= SOLAR_ANCHOR;
-        float splash = power * FRACTURE_SPLASH * scale;
+        if (alone && HasSunMarker(player, MOD_SPLINTERSTORM))
+            main *= SPLINTER_ALONE;
+        if (alone && HasSunMarker(player, MOD_SOLAR_LANCE))
+            main *= SOLAR_LANCE_ALONE;
+        if (flame && HasSunMarker(player, MOD_FLAME_BURST))
+            main *= FLAME_BURST_HOST;
         Position at = host->GetPosition();
         host->CastSpell(host, SPELL_FRACTURE_LOOK, true);
         Strike(player, host, SPELL_FRACTURE, main);
-        if (shard.Lunar)
-            Strike(player, host, SPELL_LUNAR_SHARD, RunePower(player, SPELL_SCHOOL_MASK_ARCANE, 0) * LUNAR_POWER);
         if (shard.Storm)
             Strike(player, host, SPELL_STORM_SHARD,
                 RunePower(player, SPELL_SCHOOL_MASK_NATURE, 0) * STORM_SHARD_POWER);
-        std::size_t splashed = 0;
-        for (Unit* enemy : EnemiesAround(player, host, FRACTURE_RADIUS))
-            if (enemy != host && splashed++ < FRACTURE_TARGETS)
-                Strike(player, enemy, SPELL_FRACTURE, splash);
-        // Splinterstorm: a burst in a cone away from the Hero too, up to 4 more for half the host's.
+        for (Unit* enemy : others)
+            Strike(player, enemy, SPELL_FRACTURE, power * FRACTURE_SPLASH * scale);
+        // Lunar Shard: on the Hero's Moonfire target, Arcane to it and to every enemy splashed.
+        if (HasSunMarker(player, MOD_LUNAR_SHARD) && host->GetAuraOfRankedSpell(SPELL_MOONFIRE, me))
+        {
+            float lunar = RunePower(player, SPELL_SCHOOL_MASK_ARCANE, 0) * LUNAR_POWER;
+            Strike(player, host, SPELL_LUNAR_SHARD, lunar);
+            for (Unit* enemy : others)
+                Strike(player, enemy, SPELL_LUNAR_SHARD, lunar);
+        }
+        // Twin Suns: a shard in every enemy splashed that holds none (nor a Broken Core).
+        if (HasSunMarker(player, MOD_TWIN_SUNS))
+            for (Unit* enemy : others)
+                if (enemy->IsAlive() && !HoldsShard(player, enemy) && !enemy->GetAura(SPELL_BROKEN_CORE, me))
+                    Embed(player, enemy, false);
+        // Splinterstorm: a burst in a cone away from the Hero too, up to 4 more for 60% of the host's.
         if (HasSunMarker(player, MOD_SPLINTERSTORM))
         {
             float facing = player->GetAngle(host);
@@ -5211,25 +5279,35 @@ namespace
                     Strike(player, enemy, SPELL_FRACTURE, main * SOLAR_LANCE_SHARE);
                 }
         }
+        // Orbiting Sun: 2 sec later the shard swings back, the host again for 35% of its hit.
         if (HasSunMarker(player, MOD_ORBITING_SUN))
-            if (Unit* chosen = player->GetSelectedUnit(); chosen != host && Valid(player, chosen)
-                && player->IsWithinDistInMap(chosen, ORBITING_RANGE))
-                Strike(player, chosen, SPELL_FRACTURE, main * ORBITING_SHARE);
-        if (Aura* flame = host->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
+        {
+            ObjectGuid hostGuid = host->GetGUID();
+            float orbit = main * ORBIT_SHARE;
+            player->m_Events.AddEventAtOffset([player, hostGuid, orbit]()
+            {
+                Unit* target = ObjectAccessor::GetUnit(*player, hostGuid);
+                if (!player->IsInWorld() || !player->IsAlive() || !Valid(player, target))
+                    return;
+                target->CastSpell(target, SPELL_FRACTURE_LOOK, true);
+                Strike(player, target, SPELL_FRACTURE, orbit);
+            }, Milliseconds(ORBIT_DELAY_MS));
+        }
+        if (flame)
         {
             ExtendAura(flame, SUN_FLAME_MS, SUN_FLAME_MOST_MS);
-            if (HasSunMarker(player, MOD_FLAME_BURST) && Ready(state.FlameBurstAt, FLAME_BURST_EVERY_MS))
-                for (Unit* enemy : EnemiesAround(player, host, FLAME_BURST_RANGE))
-                    if (enemy != host && !enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-                    {
-                        state.FlameBurstAt = Now();
+            if (HasSunMarker(player, MOD_FLAME_BURST) && Ready(state.FlameBurstAt, FLAME_BURST_EVERY_MS)
+                && flame->GetDuration() > 0)
+            {
+                state.FlameBurstAt = Now();
+                for (Unit* enemy : others)
+                    if (enemy->IsAlive() && !enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
                         if (Aura* copy = player->AddAura(flame->GetId(), enemy))
                         {
                             copy->SetMaxDuration(flame->GetDuration());
                             copy->SetDuration(flame->GetDuration());
                         }
-                        break;
-                    }
+            }
         }
         if (host->IsAlive())
         {
@@ -5247,8 +5325,9 @@ namespace
         }
     }
 
-    // A frost spell (Frostbolt; Ice Lance with Frozen Flash) on the target: the shard it reaches fractures.
-    void SunFrost(Player* player, Unit* target)
+    // A frost spell (Frostbolt; Ice Lance with Frozen Flash; Frostfire Bolt) on the target: the shard it reaches
+    // fractures.
+    void SunFrost(Player* player, Unit* target, float scale)
     {
         State& state = StateOf(player);
         auto shard = ShardFor(player, target);
@@ -5257,22 +5336,31 @@ namespace
         State::Sunshard taken = *shard;
         state.Shards.erase(shard);
         DrawAnchors(player);
-        Fracture(player, target, taken, 1.0f);
+        Fracture(player, target, taken, scale);
     }
 
-    // Fireball on a Broken Core: the collapse, 40% (Implosion 50% more); Chain Reaction, Second Sunrise, Icy Shelter.
-    void Collapse(Player* player, Unit* host)
+    // Fireball (or Frostfire Bolt: scale) on a Broken Core: the collapse, 60% (Implosion 50% more) to the host and
+    // up to 4 within 6 yards of it, each taking a new Sunshard; Chain Reaction, Second Sunrise. False: no Core.
+    bool Collapse(Player* player, Unit* host, float scale)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
         if (!host->GetAura(SPELL_BROKEN_CORE, me))
-            return;
+            return false;
         host->RemoveAurasDueToSpell(SPELL_BROKEN_CORE, me);
         state.CoreLanced.erase(host->GetGUID());
-        float collapse = SunPower(player) * COLLAPSE_POWER * (HasSunMarker(player, MOD_IMPLOSION) ? IMPLOSION : 1.0f);
+        float power = SunPower(player);
+        float collapse = power * COLLAPSE_POWER * scale * (HasSunMarker(player, MOD_IMPLOSION) ? IMPLOSION : 1.0f);
+        std::vector<Unit*> hit = { host };
+        for (Unit* enemy : EnemiesAround(player, host, COLLAPSE_RADIUS))
+            if (enemy != host && hit.size() <= COLLAPSE_TARGETS)
+                hit.push_back(enemy);
         host->CastSpell(host, SPELL_COLLAPSE_LOOK, true);
-        Strike(player, host, SPELL_COLLAPSE, collapse);
+        for (Unit* enemy : hit)
+            Strike(player, enemy, SPELL_COLLAPSE, collapse);
         if (HasSunMarker(player, MOD_CHAIN_REACTION))
+        {
+            bool chained = false;
             for (Unit* other : EnemiesAround(player, host, CHAIN_RADIUS))
             {
                 auto shard = std::find_if(state.Shards.begin(), state.Shards.end(),
@@ -5283,42 +5371,39 @@ namespace
                 state.Shards.erase(shard);
                 DrawAnchors(player);
                 Fracture(player, other, taken, CHAIN_SHARE);
+                chained = true;
                 break;
             }
+            if (!chained && host->IsAlive())
+                Strike(player, host, SPELL_FRACTURE, power * FRACTURE_HOST * CHAIN_SHARE);
+        }
         if (HasSunMarker(player, MOD_SECOND_SUNRISE))
         {
-            ObjectGuid hostGuid = host->GetGUID();
+            std::vector<ObjectGuid> struck;
+            for (Unit* enemy : hit)
+                struck.push_back(enemy->GetGUID());
             float again = collapse * SUNRISE_SHARE;
-            player->m_Events.AddEventAtOffset([player, hostGuid, again]()
+            player->m_Events.AddEventAtOffset([player, struck, again]()
             {
                 if (!player->IsInWorld() || !player->IsAlive())
                     return;
-                Unit* target = ObjectAccessor::GetUnit(*player, hostGuid);
-                if (!target || !target->IsAlive())
-                    return;
-                target->CastSpell(target, SPELL_COLLAPSE_LOOK, true);
-                Strike(player, target, SPELL_COLLAPSE, again);
-                std::size_t count = 0;
-                for (Unit* enemy : EnemiesAround(player, target, SUNRISE_RADIUS))
-                    if (enemy != target && count++ < SUNRISE_TARGETS)
-                        Strike(player, enemy, SPELL_COLLAPSE, again);
+                for (ObjectGuid const& guid : struck)
+                    if (Unit* target = ObjectAccessor::GetUnit(*player, guid); Valid(player, target))
+                    {
+                        if (guid == struck.front())
+                            target->CastSpell(target, SPELL_COLLAPSE_LOOK, true);
+                        Strike(player, target, SPELL_COLLAPSE, again);
+                    }
             }, Milliseconds(SUNRISE_DELAY_MS));
         }
-        if (HasSunMarker(player, MOD_ICY_SHELTER) && player->GetAuraOfRankedSpell(SPELL_ICE_BARRIER, me)
-            && Ready(state.IcyShelterAt, ICY_SHELTER_EVERY_MS))
-        {
-            state.IcyShelterAt = Now();
-            Ward(player, player, SPELL_ICY_SHELTER, SunPower(player) * ICY_SHELTER_POWER);
-            if (Aura* aura = player->GetAura(SPELL_ICY_SHELTER, me))
-            {
-                aura->SetMaxDuration(ICY_SHELTER_MS);
-                aura->SetDuration(ICY_SHELTER_MS);
-            }
-        }
+        for (Unit* enemy : hit)
+            if (enemy->IsAlive())
+                Embed(player, enemy, false);
+        return true;
     }
 
-    // The Shattered Sun's spells (the Hero's own): Fireball (collapse, then a shard), Frostbolt (a fracture), Ice
-    // Lance (its Core hit; Frozen Flash), Lightning Bolt (Storm Shard).
+    // The Shattered Sun's spells (the Hero's own): Fireball (collapse, else a shard), Frostbolt (a fracture), Ice
+    // Lance (its Core hit; Frozen Flash), Chain Lightning (Storm Shard), Frostfire Bolt (Frostfire Collapse).
     void SunSpell(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -5326,29 +5411,41 @@ namespace
         switch (firstRank)
         {
             case SPELL_FIREBALL:
-                Collapse(player, target);
-                if (target->IsAlive())
+                if (!Collapse(player, target, 1.0f) && target->IsAlive())
                     Embed(player, target, false);
                 break;
-            case SPELL_LIGHTNING_BOLT:
+            case SPELL_FROSTFIRE_BOLT:
+                if (!HasSunMarker(player, MOD_FROSTFIRE_COLLAPSE) || Collapse(player, target, FROSTFIRE_SHARE))
+                    break;
+                if (ShardFor(player, target) != state.Shards.end())
+                    SunFrost(player, target, FROSTFIRE_SHARE);
+                else if (target->IsAlive())
+                    Embed(player, target, false);
+                break;
+            case SPELL_CHAIN_LIGHTNING:
                 if (HasSunMarker(player, MOD_STORM_SHARD) && target->IsAlive()
-                    && Ready(state.StormShardAt, STORM_SHARD_EVERY_MS))
-                {
-                    state.StormShardAt = Now();
+                    && !target->GetAura(SPELL_BROKEN_CORE, me))
                     Embed(player, target, true);
-                }
                 break;
             case SPELL_FROSTBOLT:
-                SunFrost(player, target);
+                SunFrost(player, target, 1.0f);
                 break;
             case SPELL_ICE_LANCE:
                 if (target->GetAura(SPELL_BROKEN_CORE, me) && state.CoreLanced.insert(target->GetGUID()).second)
                 {
                     bool shattering = HasSunMarker(player, MOD_SHATTERING_LANCE);
-                    Strike(player, target, SPELL_CORE_LANCE, RunePower(player, SPELL_SCHOOL_MASK_FROST, 0)
-                        * (shattering ? SHATTERING_LANCE_POWER : CORE_LANCE_POWER));
+                    float lance = RunePower(player, SPELL_SCHOOL_MASK_FROST, 0)
+                        * (shattering ? SHATTERING_LANCE_POWER : CORE_LANCE_POWER);
+                    Strike(player, target, SPELL_CORE_LANCE, lance);
                     if (shattering)
                     {
+                        std::size_t count = SHATTERING_TARGETS;
+                        for (Unit* enemy : EnemiesAround(player, target, SHATTERING_RADIUS))
+                            if (enemy != target && count)
+                            {
+                                Strike(player, enemy, SPELL_CORE_LANCE, lance);
+                                --count;
+                            }
                         player->RemoveAurasDueToSpell(SPELL_SHATTERING_LANCE);
                         player->CastSpell(player, SPELL_SHATTERING_LANCE, true);
                     }
@@ -5357,7 +5454,7 @@ namespace
                     && ShardFor(player, target) != state.Shards.end())
                 {
                     state.FrozenFlashAt = Now();
-                    SunFrost(player, target);
+                    SunFrost(player, target, 1.0f);
                 }
                 break;
             default:
@@ -7378,7 +7475,16 @@ namespace
         return aura ? aura->GetStackAmount() : 0;
     }
 
-    // Insight gained: up to 4 (6 with Patient Calculation), 15 sec, renewed; at 4 or more Mind Unbound shows it.
+    // Whether the spell's hit on the target was critical.
+    bool HitCrit(Spell* spell, Unit* target)
+    {
+        for (TargetInfo const& info : *spell->GetUniqueTargetInfo())
+            if (info.targetGUID == target->GetGUID())
+                return info.crit;
+        return false;
+    }
+
+    // Insight gained: up to 4 (6 with Patient Calculation), 15 sec, renewed; at 3 or more Mind Unbound shows it.
     void GainInsight(Player* player, uint8 count)
     {
         uint8 most = HasMindMarker(player, MOD_PATIENT_CALCULATION) ? PATIENT_INSIGHT : MAX_INSIGHT;
@@ -7399,8 +7505,9 @@ namespace
             unbound->RefreshDuration();
     }
 
-    // A direct Arcane Blast hit: 1 Insight (Accelerated Thought: every third, 2).
-    void BlastInsight(Player* player)
+    // A direct Arcane Blast hit: 1 Insight (Accelerated Thought: every third, 2; Expanding Intellect: a critical
+    // one, 2 more).
+    void BlastInsight(Player* player, bool crit)
     {
         uint8 count = 1;
         State& state = StateOf(player);
@@ -7409,10 +7516,12 @@ namespace
             state.BlastCount = 0;
             ++count;
         }
+        if (crit && HasMindMarker(player, MOD_EXPANDING_INTELLECT))
+            count += EXPANDING_BLAST;
         GainInsight(player, count);
     }
 
-    // Arcane Missiles' own missile and how many it fires (a rank's).
+    // Arcane Missiles' own missile (a rank's).
     uint32 MissileOf(SpellInfo const* missiles)
     {
         for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
@@ -7421,29 +7530,20 @@ namespace
         return 0;
     }
 
-    uint32 MissileCount(SpellInfo const* missiles)
-    {
-        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
-            if (missiles->Effects[i].ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL
-                && missiles->Effects[i].Amplitude > 0)
-                return uint32(std::max<int32>(1, missiles->GetDuration() / int32(missiles->Effects[i].Amplitude)));
-        return INSIGHT_MISSILES;
-    }
-
     struct InsightVolley
     {
         ObjectGuid Primary;
         uint32 Missile = 0;
-        float Bonus = 1.0f;                 // Patient Calculation, Overclocked Intellect
+        float Bonus = 1.0f;                 // Patient Calculation, Storm Conduit, Overclocked Intellect, Unbound Mind
         bool Channelled = true;             // the missiles fly while Arcane Missiles channels
         float Echo = 0.0f;                  // Lingering Equation: the volley's damage so far
         bool Shards = false;                // Missile Shards: the first missile still to split
     };
 
-    // One Insight missile: 40% of one of Arcane Missiles' own (Focused Intention: 40% more); Fractured Thought: 2
-    // more enemies within 8 yards for 35% of it; Lingering Equation: 30% of the missile added to what the Arcane
-    // Echo still holds (an Echo already there kept up to twice the volley's 30% so far), over 6 sec from now: the
-    // volley's Echo pays 30% of it in all, however its ticks fall between the missiles.
+    // One Insight missile: 75% of one of Arcane Missiles' own (Focused Intention: 25% more); Fractured Thought: 2
+    // more enemies within 8 yards for 35% of it, with none near 25% more; Lingering Equation: 40% of the missile
+    // added to what the Arcane Echo still holds (an Echo already there kept up to twice the volley's 40% so far),
+    // over 6 sec from now: the volley's Echo pays 40% of it in all, however its ticks fall between the missiles.
     void FireInsight(Player* player, std::shared_ptr<InsightVolley> volley)
     {
         if (!player->IsInWorld() || !player->IsAlive())
@@ -7459,6 +7559,18 @@ namespace
             return;
         float missile = DirectDamage(player, target, volley->Missile) * INSIGHT_SHARE * volley->Bonus;
         float hit = missile * (HasMindMarker(player, MOD_FOCUSED_INTENTION) ? FOCUSED_INTENTION : 1.0f);
+        if (HasMindMarker(player, MOD_FRACTURED_THOUGHT))
+        {
+            std::size_t count = FRACTURED_TARGETS;
+            for (Unit* enemy : EnemiesAround(player, target, FRACTURED_RADIUS))
+                if (enemy != target && count)
+                {
+                    Strike(player, enemy, SPELL_INSIGHT_MISSILE, missile * FRACTURED_SHARE);
+                    --count;
+                }
+            if (count == FRACTURED_TARGETS)
+                hit *= FRACTURED_ALONE;
+        }
         Strike(player, target, SPELL_INSIGHT_MISSILE, hit);
         if (volley->Shards)
         {
@@ -7471,16 +7583,6 @@ namespace
                     --count;
                 }
         }
-        if (HasMindMarker(player, MOD_FRACTURED_THOUGHT))
-        {
-            std::size_t count = FRACTURED_TARGETS;
-            for (Unit* enemy : EnemiesAround(player, target, FRACTURED_RADIUS))
-                if (enemy != target && count)
-                {
-                    Strike(player, enemy, SPELL_INSIGHT_MISSILE, missile * FRACTURED_SHARE);
-                    --count;
-                }
-        }
         if (!HasMindMarker(player, MOD_LINGERING_EQUATION))
             return;
         volley->Echo += hit;
@@ -7490,17 +7592,16 @@ namespace
         Lasting(player, target, SPELL_ARCANE_ECHO, ARCANE_ECHO_MS, &tick);
     }
 
-    // Mental Reserves: 3% of maximum mana back, Arcane Blast 20% cheaper for 4 sec.
+    // Mental Reserves: 3% of maximum mana back, Arcane Blast 30% more for 6 sec (its spell's).
     void MindReserves(Player* player)
     {
         player->EnergizeBySpell(player, SPELL_MENTAL_RESERVES,
             uint32(player->GetMaxPower(POWER_MANA) * RESERVES_MANA_PCT / 100.0f), POWER_MANA);
-        player->RemoveAurasDueToSpell(SPELL_MENTAL_RESERVES);
-        player->AddAura(SPELL_MENTAL_RESERVES, player);
+        Renew(player, SPELL_MENTAL_RESERVES);
     }
 
-    // An empowered Arcane Missiles completed: the next Arcane Blast instant (6 sec); Mental Reserves; Shocking
-    // Clarity (in Lightning Shield) a Nature bolt at its target.
+    // An empowered Arcane Missiles completed: the next Arcane Blast instant (6 sec); Mental Reserves; Arcane Charge
+    // (6 sec); Shocking Clarity (in Lightning Shield) a Nature bolt at its target for each Insight it spent.
     void MindComplete(Player* player)
     {
         State& state = StateOf(player);
@@ -7508,14 +7609,18 @@ namespace
         Renew(player, SPELL_MIND_FLOW);
         if (HasMindMarker(player, MOD_MENTAL_RESERVES))
             MindReserves(player);
+        if (HasMindMarker(player, MOD_ARCANE_CHARGE))
+            Lasting(player, player, SPELL_ARCANE_CHARGED, ARCANE_CHARGE_MS);
         Unit* target = ObjectAccessor::GetUnit(*player, state.MindTarget);
-        if (HasMindMarker(player, MOD_SHOCKING_CLARITY) && Valid(player, target)
+        if (HasMindMarker(player, MOD_SHOCKING_CLARITY) && state.MindSpent && Valid(player, target)
             && player->GetAuraOfRankedSpell(SPELL_LIGHTNING_SHIELD, player->GetGUID()))
-            Strike(player, target, SPELL_SHOCKING_CLARITY,
-                RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_ARCANE_BLAST) * CLARITY_POWER);
+        {
+            float bolt = RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_ARCANE_BLAST) * CLARITY_POWER;
+            Strike(player, target, SPELL_SHOCKING_CLARITY, bolt * float(state.MindSpent));
+        }
     }
 
-    // Insight spent, count of it (its look gone below 4).
+    // Insight spent, count of it (its look gone below 3).
     void SpendInsight(Player* player, uint8 count)
     {
         Aura* aura = player->GetAura(SPELL_ARCANE_INSIGHT);
@@ -7529,17 +7634,23 @@ namespace
             player->RemoveAurasDueToSpell(SPELL_MIND_UNBOUND);
     }
 
-    // A direct Arcane Blast hit on an enemy: Storm Conduit's mark (15 sec).
+    // A direct Arcane Blast hit on an enemy: Storm Conduit's mark (15 sec); Arcane Charge spent, 60% of spell
+    // power at it.
     void MindBlasted(Player* player, Unit* enemy)
     {
         std::map<ObjectGuid, uint32>& blasted = StateOf(player).Blasted;
         for (auto it = blasted.begin(); it != blasted.end();)
             it = Now() - it->second >= BLASTED_MS ? blasted.erase(it) : std::next(it);
         blasted[enemy->GetGUID()] = Now();
+        if (!player->HasAura(SPELL_ARCANE_CHARGED))
+            return;
+        player->RemoveAurasDueToSpell(SPELL_ARCANE_CHARGED);
+        Strike(player, enemy, SPELL_ARCANE_CHARGE,
+            RunePower(player, SPELL_SCHOOL_MASK_ARCANE, SPELL_ARCANE_BLAST) * CHARGE_BLAST_POWER);
     }
 
     // A direct Lightning Bolt hit: Insight (8 sec apart); Storm Conduit, on an enemy the Hero's Arcane Blast hit,
-    // the next Insight volley 20% more.
+    // the next Insight volley 50% more.
     void MindBolt(Player* player, Unit* enemy)
     {
         State& state = StateOf(player);
@@ -7554,49 +7665,65 @@ namespace
             Renew(player, SPELL_STORM_CONDUIT_CHARGE);
     }
 
-    // Starfall Equation: a direct Starfire hit, Insight and the next Arcane Blast 10% more (8 sec apart).
+    // Starfall Equation: a direct Starfire hit, 2 Insight and the next Arcane Blast 50% more (6 sec apart).
     void MindStarfire(Player* player)
     {
         State& state = StateOf(player);
         if (!HasMindMarker(player, MOD_STARFALL_EQUATION) || !Ready(state.StarfallAt, STARFALL_EVERY_MS))
             return;
         state.StarfallAt = Now();
-        GainInsight(player, 1);
+        GainInsight(player, STARFALL_INSIGHT);
         Renew(player, SPELL_STARFALL_EQUATION);
     }
 
-    // Missile Shards: a direct Frostbolt hit readies the next empowered channel's split (15 sec).
+    // Missile Shards: a direct Frostbolt hit, an Insight (8 sec apart), and the next volley readied (15 sec).
     void MindFrostbolt(Player* player)
     {
-        if (HasMindMarker(player, MOD_MISSILE_SHARDS))
-            StateOf(player).ShardsAt = Now();
+        if (!HasMindMarker(player, MOD_MISSILE_SHARDS))
+            return;
+        State& state = StateOf(player);
+        state.ShardsAt = Now();
+        if (Ready(state.ShardsInsightAt, SHARDS_INSIGHT_EVERY_MS))
+        {
+            state.ShardsInsightAt = Now();
+            GainInsight(player, 1);
+        }
     }
 
-    // Arcane Charge: Arcane Explosion within 6 sec of an empowered channel bursts for 25% of spell power on up to
-    // 5 enemies within 8 yards (once a channel).
-    void MindExplosion(Player* player)
+    // Arcane Explosion cast: on 3 or more enemies 1 Insight (Expanding Intellect: a critical one, 1 more); Arcane
+    // Charge spent, 30% of spell power on up to 5 enemies within 8 yards.
+    void MindExplosion(Player* player, uint32 hits, bool crit)
     {
-        State& state = StateOf(player);
-        if (!HasMindMarker(player, MOD_ARCANE_CHARGE) || !state.EmpoweredAt
-            || Now() - state.EmpoweredAt > ARCANE_CHARGE_MS)
+        if (hits >= EXPLOSION_INSIGHT_ENEMIES)
+            GainInsight(player, 1 + (crit && HasMindMarker(player, MOD_EXPANDING_INTELLECT) ? EXPANDING_EXPLOSION : 0));
+        if (!player->HasAura(SPELL_ARCANE_CHARGED))
             return;
-        state.EmpoweredAt = 0;
+        player->RemoveAurasDueToSpell(SPELL_ARCANE_CHARGED);
         float burst = RunePower(player, SPELL_SCHOOL_MASK_ARCANE, SPELL_ARCANE_BLAST) * ARCANE_CHARGE_POWER;
         for (Unit* enemy : EnemiesIn(player, Circle(player->GetPosition(), ARCANE_CHARGE_RADIUS),
             ARCANE_CHARGE_TARGETS))
             Strike(player, enemy, SPELL_ARCANE_CHARGE, burst);
     }
 
-    // Evocative Mind: Evocation begun within 30 sec of an empowered channel, 2% of maximum mana (30 sec apart).
-    void MindEvocation(Player* player)
+    // Kindled Thought: a direct Fire Blast hit within 6 sec of an empowered channel's end fires 4 Insight missiles
+    // at its target, 0.2 sec apart (once a channel).
+    void MindFireBlast(Player* player, Unit* target)
     {
         State& state = StateOf(player);
-        if (!HasMindMarker(player, MOD_EVOCATIVE_MIND) || !state.EmpoweredAt
-            || Now() - state.EmpoweredAt > EVOCATIVE_AFTER_MS || !Ready(state.EvocativeAt, EVOCATIVE_EVERY_MS))
+        if (!HasMindMarker(player, MOD_KINDLED_THOUGHT) || !state.EmpoweredAt
+            || Now() - state.EmpoweredAt > KINDLED_AFTER_MS)
             return;
-        state.EvocativeAt = Now();
-        player->EnergizeBySpell(player, SPELL_EVOCATION,
-            uint32(player->GetMaxPower(POWER_MANA) * EVOCATIVE_MANA_PCT / 100.0f), POWER_MANA);
+        SpellInfo const* missiles = sSpellMgr->GetSpellInfo(KnownRank(player, SPELL_ARCANE_MISSILES));
+        if (!missiles)
+            return;
+        state.EmpoweredAt = 0;
+        auto volley = std::make_shared<InsightVolley>();
+        volley->Primary = target->GetGUID();
+        volley->Missile = MissileOf(missiles);
+        volley->Channelled = false;
+        for (uint32 i = 0; i < KINDLED_MISSILES; ++i)
+            player->m_Events.AddEventAtOffset([player, volley]() { FireInsight(player, volley); },
+                Milliseconds(i * KINDLED_SPACING_MS));
     }
 
     // How long the Hero's Arcane Missiles channels, as the core times it (Spell::handle_immediate): its duration
@@ -7611,10 +7738,11 @@ namespace
         return duration;
     }
 
-    // Arcane Missiles at 4 Insight or more spends it all: its Insight volley, 5 missiles, flies with the (hasted)
-    // channel (Overclocked Intellect: all as it starts; Unbound Mind: no channel, every missile on its own, 0.5 sec
-    // apart, its own missiles too, as the Hero's Arcane Missiles). The mana comes back after the cast
-    // (spell_titan_rune_arcane_missiles).
+    // Arcane Missiles at 3 Insight or more spends it all: its Insight volley, 2 missiles an Insight (8 at most;
+    // Patient Calculation's 5 or 6, 30% more each above 4; Missile Shards 4 more), flies with the (hasted) channel,
+    // whose own missiles are the rune's while it lasts (spell_titan_rune_arcane_missile). Overclocked Intellect:
+    // all as it starts; Unbound Mind: no channel, the Insight missiles alone, 0.3 sec apart. The mana comes back
+    // after the cast (spell_titan_rune_arcane_missiles).
     void Empower(Player* player, Unit* target, SpellInfo const* missiles)
     {
         uint8 spent = Insight(player);
@@ -7623,8 +7751,9 @@ namespace
         auto volley = std::make_shared<InsightVolley>();
         volley->Primary = target->GetGUID();
         volley->Missile = MissileOf(missiles);
-        if (HasMindMarker(player, MOD_PATIENT_CALCULATION) && spent > INSIGHT_THRESHOLD)
-            volley->Bonus += PATIENT_STEP * float(spent - INSIGHT_THRESHOLD);
+        uint32 count = MISSILES_PER_INSIGHT * std::min(spent, MAX_INSIGHT);
+        if (HasMindMarker(player, MOD_PATIENT_CALCULATION) && spent > MAX_INSIGHT)
+            volley->Bonus += PATIENT_STEP * float(spent - MAX_INSIGHT);
         if (player->HasAura(SPELL_STORM_CONDUIT_CHARGE))
         {
             player->RemoveAurasDueToSpell(SPELL_STORM_CONDUIT_CHARGE);
@@ -7632,42 +7761,35 @@ namespace
         }
         State& state = StateOf(player);
         state.MindTarget = target->GetGUID();
+        state.MindSpent = spent;
         if (HasMindMarker(player, MOD_MISSILE_SHARDS) && state.ShardsAt && Now() - state.ShardsAt <= SHARDS_READY_MS)
         {
             state.ShardsAt = 0;
             volley->Shards = true;
+            count += SHARDS_EXTRA;
         }
         bool unbound = HasMindMarker(player, MOD_UNBOUND_MIND);
         bool overclocked = HasMindMarker(player, MOD_OVERCLOCKED_INTELLECT);
         if (overclocked)
             volley->Bonus *= OVERCLOCKED;
+        if (unbound)
+            volley->Bonus *= UNBOUND_BONUS;
         volley->Channelled = !unbound && !overclocked;
-        StateOf(player).MindChannel = !unbound;
+        state.MindChannel = !unbound;
         uint32 duration = uint32(std::max(1000, ChannelMs(player, missiles)));
-        for (uint32 i = 0; i < INSIGHT_MISSILES; ++i)
+        for (uint32 i = 0; i < count; ++i)
         {
             uint32 at = unbound ? i * UNBOUND_SPACING_MS : overclocked ? i * OVERCLOCK_SPACING_MS
-                : duration * (2 * i + 1) / (2 * INSIGHT_MISSILES);
+                : duration * (2 * i + 1) / (2 * count);
             player->m_Events.AddEventAtOffset([player, volley]() { FireInsight(player, volley); }, Milliseconds(at));
         }
         if (!unbound)
             return;
-        // Its own missiles (the rank's only fly at a channel's target): as much as they would deal, still the
-        // Hero's Arcane Missiles (91207 is not one of the runes' own for rune power: tools/runes/rune_power.py).
-        uint32 missile = volley->Missile, count = MissileCount(missiles);
-        ObjectGuid victim = volley->Primary;
-        for (uint32 i = 0; i < count && missile; ++i)
-            player->m_Events.AddEventAtOffset([player, victim, missile]()
-            {
-                Unit* at = ObjectAccessor::GetUnit(*player, victim);
-                if (player->IsInWorld() && player->IsAlive() && Valid(player, at))
-                    Strike(player, at, SPELL_UNBOUND_MISSILE, DirectDamage(player, at, missile));
-            }, Milliseconds(i * UNBOUND_SPACING_MS));
         player->m_Events.AddEventAtOffset([player]()
         {
             if (player->IsInWorld() && player->IsAlive() && player->HasAura(SPELL_RUNE_ARCANE_MIND))
                 MindComplete(player);
-        }, Milliseconds(std::max(count, INSIGHT_MISSILES) * UNBOUND_SPACING_MS));
+        }, Milliseconds(count * UNBOUND_SPACING_MS));
     }
 
     // ---- The Splintered Crown ----------------------------------------------------------------------------------
@@ -7704,24 +7826,48 @@ namespace
         return enemy->HasAura(SPELL_CROWN_FROSTBITE, player->GetGUID());
     }
 
-    // An Icicle strikes (any of the crown's): Deep Freeze 20% more on the Hero's Frostbite (checked first); a
-    // Frostbolt's on their Permafrost, 25% more (spent). Then Frostbite (6 sec); every third strike, Cold Front's
-    // instant Frostbolt.
-    void IcicleStrike(Player* player, Unit* victim, float amount, bool frostbolt)
+    // No other enemy within 8 yards of the target: the cleaving options' single-target half.
+    bool CrownAlone(Player* player, Unit* target)
+    {
+        for (Unit* enemy : EnemiesAround(player, target, CROWN_ALONE_RADIUS))
+            if (enemy != target)
+                return false;
+        return true;
+    }
+
+    // An Icicle strikes (any of the crown's): a Frostbolt's on their Permafrost slow, 40% more. Then Frostbite (6
+    // sec) and Permafrost's slow (3 sec); Gathering Blizzard's stack (a Frostbolt's or Blizzard's: gather); every
+    // fifth strike, Deep Freeze's 40% on the next Frostbolt; every sixth, Cold Front's instant Frostbolt.
+    void IcicleStrike(Player* player, Unit* victim, float amount, bool frostbolt, bool gather = false)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
-        if (HasCrownMarker(player, MOD_DEEP_FREEZE) && Frostbitten(player, victim))
-            amount *= DEEP_FREEZE;
-        if (frostbolt && victim->HasAura(SPELL_PERMAFROST, me))
-        {
-            victim->RemoveAurasDueToSpell(SPELL_PERMAFROST, me);
+        bool permafrost = HasCrownMarker(player, MOD_PERMAFROST);
+        if (frostbolt && permafrost && victim->HasAura(SPELL_PERMAFROST, me))
             amount *= PERMAFROST;
-        }
         Strike(player, victim, SPELL_ICICLE, amount);
         if (victim->IsAlive())
+        {
             Lasting(player, victim, SPELL_CROWN_FROSTBITE, FROSTBITE_MS);
-        if (HasCrownMarker(player, MOD_COLD_FRONT) && ++state.IcicleAttacks >= AFTERMATH_EVERY)
+            if (permafrost)
+                Lasting(player, victim, SPELL_PERMAFROST, PERMAFROST_MS);
+        }
+        if (gather && HasCrownMarker(player, MOD_GATHERING_BLIZZARD))
+        {
+            Aura* gathering = player->GetAura(SPELL_GATHERING_BLIZZARD);
+            if (!gathering)
+                gathering = player->AddAura(SPELL_GATHERING_BLIZZARD, player);
+            else if (gathering->GetStackAmount() < GATHERING_STACKS)
+                gathering->ModStackAmount(1);
+            if (gathering)
+                gathering->RefreshDuration();
+        }
+        if (HasCrownMarker(player, MOD_DEEP_FREEZE) && ++state.FreezeStrikes >= DEEP_FREEZE_EVERY)
+        {
+            state.FreezeStrikes = 0;
+            Renew(player, SPELL_DEEP_FREEZE);
+        }
+        if (HasCrownMarker(player, MOD_COLD_FRONT) && ++state.IcicleAttacks >= COLD_FRONT_EVERY)
         {
             state.IcicleAttacks = 0;
             Renew(player, SPELL_COLD_FRONT);
@@ -7729,11 +7875,11 @@ namespace
     }
 
     // A Frostbolt's Icicle loosed at its victim (gone or out of reach: it melts). Splintering Ice: half of it to up
-    // to 2 others within 8 yards. crowned: it waited in the crown (Runic Rime's extra one did not).
-    void LoosenIcicle(Player* player, ObjectGuid victimGuid, float icicle, bool crowned = true)
+    // to 2 others within 8 yards, alone 30% more; alone, Hailstorm Crown 25% more and Whiteout 30% more.
+    void LoosenIcicle(Player* player, ObjectGuid victimGuid, float icicle)
     {
         State& state = StateOf(player);
-        if (crowned && state.Icicles)
+        if (state.Icicles)
             --state.Icicles;
         ShowCrown(player);
         Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
@@ -7743,6 +7889,7 @@ namespace
             return;
         }
         Trace(player, Acore::StringFormat("Icicle loosed at {} for {}", victim->GetName(), icicle));
+        bool alone = CrownAlone(player, victim);
         if (HasCrownMarker(player, MOD_SPLINTERING_ICE))
         {
             std::size_t count = SPLINTERING_TARGETS;
@@ -7752,54 +7899,78 @@ namespace
                     Strike(player, enemy, SPELL_ICE_SPLINTER, icicle * SPLINTERING_SHARE);
                     --count;
                 }
+            if (alone)
+                icicle *= SPLINTERING_ALONE;
         }
-        IcicleStrike(player, victim, icicle, true);
+        if (alone && HasCrownMarker(player, MOD_HAILSTORM_CROWN))
+            icicle *= HAILSTORM_ALONE;
+        if (alone && HasCrownMarker(player, MOD_WHITEOUT))
+            icicle *= WHITEOUT_ALONE;
+        IcicleStrike(player, victim, icicle, true, true);
     }
 
-    // A direct Frostbolt hit forms an Icicle (5 waiting at most): 30% of the Frostbolt's damage (Glacial Spear 40%
-    // more), loosed 1 sec later at the same victim. Runic Rime: after the Hero's Icy Touch on it (6 sec), one more
-    // at half, beside the crown.
+    // A direct Frostbolt hit forms an Icicle (5 waiting at most): 40% of the Frostbolt's damage (Glacial Spear 35%
+    // more), loosed 1 sec later at the same victim. Frozen Volley alone: every third Frostbolt one more. Runic Rime:
+    // after the Hero's Icy Touch, the next 2 Frostbolts within 10 sec one more at 70%.
     void FormIcicle(Player* player, Unit* victim, float frostbolt)
     {
         State& state = StateOf(player);
         if (frostbolt <= 0.0f)
             return;
         float icicle = frostbolt * ICICLE_SHARE * (HasCrownMarker(player, MOD_GLACIAL_SPEAR) ? GLACIAL_SPEAR : 1.0f);
+        std::vector<float> icicles = { icicle };
+        if (++state.CrownBolts >= VOLLEY_ALONE_EVERY)
+        {
+            state.CrownBolts = 0;
+            if (HasCrownMarker(player, MOD_FROZEN_VOLLEY) && CrownAlone(player, victim))
+                icicles.push_back(icicle);
+        }
+        if (state.RimeCharges && Now() < state.RimeUntil)
+        {
+            --state.RimeCharges;
+            icicles.push_back(icicle * RIME_SHARE);
+        }
         ObjectGuid guid = victim->GetGUID();
-        auto rime = state.RimeOn.find(guid);
-        if (rime != state.RimeOn.end())
+        for (std::size_t i = 0; i < icicles.size(); ++i)
         {
-            if (Now() - rime->second <= RIME_MS)
-                player->m_Events.AddEventAtOffset([player, guid, icicle]()
-                {
-                    if (player->IsInWorld())
-                        LoosenIcicle(player, guid, icicle * RIME_SHARE, false);
-                }, Milliseconds(ICICLE_DELAY_MS + 200));
-            state.RimeOn.erase(rime);
+            if (state.Icicles >= MAX_ICICLES)
+            {
+                Trace(player, Acore::StringFormat("Frostbolt hit for {}: no Icicle ({} waiting)", frostbolt,
+                    state.Icicles));
+                return;
+            }
+            ++state.Icicles;
+            float each = icicles[i];
+            player->m_Events.AddEventAtOffset([player, guid, each]()
+            {
+                if (player->IsInWorld())
+                    LoosenIcicle(player, guid, each);
+            }, Milliseconds(ICICLE_DELAY_MS + TWIN_SPACING_MS * i));
         }
-        if (state.Icicles >= MAX_ICICLES)
-        {
-            Trace(player, Acore::StringFormat("Frostbolt hit for {}: no Icicle ({} waiting)", frostbolt,
-                state.Icicles));
-            return;
-        }
-        ++state.Icicles;
         ShowCrown(player);
-        player->m_Events.AddEventAtOffset([player, guid, icicle]()
-        {
-            if (player->IsInWorld())
-                LoosenIcicle(player, guid, icicle);
-        }, Milliseconds(ICICLE_DELAY_MS));
     }
 
-    // Twin Icicles: a direct Ice Lance hit looses 2 at its target, 20% of spell power each (Twin Fangs 25%). The
-    // second: Twin Fangs' wound (10% over 4 sec), Glacial Wound (20% over 6 sec), Cold Snap (the next Frostbolt 15%
-    // faster).
+    // Twin Icicles: a direct Ice Lance hit looses 2 at its target, 25% of spell power each (Twin Fangs 35%), and
+    // one more for each stack of Gathering Blizzard (spent). The second: Twin Fangs' wound (20% over 4 sec),
+    // Glacial Wound (55% over 6 sec), Cold Snap (the next Frostbolt 25% faster).
     void CrownIceLance(Player* player, Unit* victim)
     {
         float icicle = CrownPower(player) * (HasCrownMarker(player, MOD_TWIN_FANGS) ? TWIN_FANGS_POWER : TWIN_POWER);
+        uint8 gathered = 0;
+        if (Aura* gathering = player->GetAura(SPELL_GATHERING_BLIZZARD))
+        {
+            gathered = gathering->GetStackAmount();
+            player->RemoveAurasDueToSpell(SPELL_GATHERING_BLIZZARD);
+        }
         IcicleStrike(player, victim, icicle, false);
         ObjectGuid guid = victim->GetGUID();
+        for (uint8 i = 0; i < gathered; ++i)
+            player->m_Events.AddEventAtOffset([player, guid, icicle]()
+            {
+                Unit* target = ObjectAccessor::GetUnit(*player, guid);
+                if (player->IsInWorld() && player->IsAlive() && Valid(player, target))
+                    IcicleStrike(player, target, icicle, false);
+            }, Milliseconds(TWIN_SPACING_MS * (i + 2)));
         player->m_Events.AddEventAtOffset([player, guid, icicle]()
         {
             Unit* target = ObjectAccessor::GetUnit(*player, guid);
@@ -7816,28 +7987,39 @@ namespace
         }, Milliseconds(TWIN_SPACING_MS));
     }
 
-    // Shattered Front: Cone of Cold's Icicle at an enemy it hit (5 a cast), 15% of spell power (Frozen Volley: 2 of
-    // 10%); Brittle Impact 30% more on the Hero's Frostbite; Permafrost: 20% slower for 3 sec, and their next
-    // Frostbolt Icicle there 25% more.
+    // Cone of Cold's Icicle at an enemy it hit (5 a cast), 15% of spell power (Frozen Volley: 2 of 15%); Brittle
+    // Impact 30% more on the Hero's Frostbite; Whiteout: each also at up to 2 within 6 yards for 40%.
     void CrownCone(Player* player, Unit* victim)
     {
         bool volley = HasCrownMarker(player, MOD_FROZEN_VOLLEY);
         float icicle = CrownPower(player) * (volley ? VOLLEY_POWER : FRONT_POWER)
             * (HasCrownMarker(player, MOD_BRITTLE_IMPACT) && Frostbitten(player, victim) ? BRITTLE_IMPACT : 1.0f);
-        IcicleStrike(player, victim, icicle, false);
-        if (volley && victim->IsAlive())
+        for (uint8 i = 0; i < (volley ? 2 : 1) && victim->IsAlive(); ++i)
+        {
+            if (HasCrownMarker(player, MOD_WHITEOUT))
+            {
+                std::size_t count = WHITEOUT_TARGETS;
+                for (Unit* enemy : EnemiesAround(player, victim, WHITEOUT_RADIUS))
+                    if (enemy != victim && count)
+                    {
+                        Strike(player, enemy, SPELL_ICE_SPLINTER, icicle * WHITEOUT_SHARE);
+                        --count;
+                    }
+            }
             IcicleStrike(player, victim, icicle, false);
-        if (HasCrownMarker(player, MOD_PERMAFROST) && victim->IsAlive())
-            Lasting(player, victim, SPELL_PERMAFROST, PERMAFROST_MS);
+        }
     }
 
-    // Frostfire Fracture: a direct Fire Blast on the Hero's Frostbite erupts in an Icicle, 25% of spell power to it
-    // and up to 2 others within 6 yards (8 sec apart). Runic Rime: Icy Touch readies the extra Icicle (6 sec).
+    // Frostfire Fracture: a direct Fire Blast on the Hero's Frostbite erupts in an Icicle, 60% of spell power to it
+    // and up to 2 others within 6 yards (8 sec apart). Runic Rime: Icy Touch readies 2 extra Icicles (10 sec).
     void CrownStrike(Player* player, Unit* victim, uint32 firstRank)
     {
         State& state = StateOf(player);
         if (firstRank == SPELL_ICY_TOUCH && HasCrownMarker(player, MOD_RUNIC_RIME))
-            state.RimeOn[victim->GetGUID()] = Now();
+        {
+            state.RimeCharges = RIME_CHARGES;
+            state.RimeUntil = Now() + RIME_MS;
+        }
         if (firstRank == SPELL_FIRE_BLAST && HasCrownMarker(player, MOD_FROSTFIRE_FRACTURE)
             && Frostbitten(player, victim) && Ready(state.FractureAt, FRACTURE_EVERY_MS))
         {
@@ -7856,7 +8038,7 @@ namespace
 
     // Hailstorm: each 2 sec of Blizzard's channel (Hailstorm Crown: each second), an Icicle at the enemy it damaged
     // in that time with the most health (by share), 20% of spell power (Hailstorm Crown 15%). Whiteout: also up to 2
-    // within 6 yards for 40%, else 20% more. Gathering Blizzard: each, the next Ice Lance 5% more (20% at most).
+    // within 6 yards for 40%. Gathering Blizzard: each, an Icicle more on the next Ice Lance (3 at most).
     void HailTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -7892,34 +8074,26 @@ namespace
                     Strike(player, enemy, SPELL_ICE_SPLINTER, icicle * WHITEOUT_SHARE);
                     --count;
                 }
-            if (count == WHITEOUT_TARGETS)
-                icicle *= WHITEOUT_ALONE;
         }
-        IcicleStrike(player, best, icicle, false);
-        if (HasCrownMarker(player, MOD_GATHERING_BLIZZARD))
-        {
-            Aura* gathering = player->GetAura(SPELL_GATHERING_BLIZZARD);
-            if (!gathering)
-                gathering = player->AddAura(SPELL_GATHERING_BLIZZARD, player);
-            else if (gathering->GetStackAmount() < GATHERING_STACKS)
-                gathering->ModStackAmount(1);
-            if (gathering)
-                gathering->RefreshDuration();
-        }
+        IcicleStrike(player, best, icicle, false, true);
     }
 
-    // A direct Frostbolt or Ice Lance hit's damage: 8% more on the Hero's Frostbite; an Ice Lance spends Gathering
-    // Blizzard (5% more a stack).
+    // A direct Frostbolt or Ice Lance hit's damage: 20% more on the Hero's Frostbite; a Frostbolt there 25% more
+    // with Brittle Impact, and 40% more spending Deep Freeze.
     float CrownBoltDamage(Player* player, Unit* victim, uint32 firstRank, float damage)
     {
-        if (Frostbitten(player, victim))
+        bool bitten = Frostbitten(player, victim);
+        if (bitten)
             damage *= FROSTBITE_BONUS;
-        if (firstRank == SPELL_ICE_LANCE)
-            if (Aura* gathering = player->GetAura(SPELL_GATHERING_BLIZZARD))
-            {
-                damage *= 1.0f + GATHERING_STEP * float(gathering->GetStackAmount());
-                player->RemoveAurasDueToSpell(SPELL_GATHERING_BLIZZARD);
-            }
+        if (firstRank != SPELL_FROSTBOLT)
+            return damage;
+        if (bitten && HasCrownMarker(player, MOD_BRITTLE_IMPACT))
+            damage *= BRITTLE_BOLT;
+        if (player->HasAura(SPELL_DEEP_FREEZE))
+        {
+            player->RemoveAurasDueToSpell(SPELL_DEEP_FREEZE);
+            damage *= DEEP_FREEZE_BOLT;
+        }
         return damage;
     }
 
@@ -7978,7 +8152,7 @@ namespace
         return nullptr;
     }
 
-    // A flight hit (Clinging Embers: 25% more of it over 6 sec).
+    // A flight hit (Clinging Embers: 40% more of it over 6 sec).
     void FlightHit(Player* player, Unit* enemy, float amount)
     {
         Strike(player, enemy, SPELL_PHOENIX_FLIGHT, amount);
@@ -7986,11 +8160,72 @@ namespace
             AddDot(player, enemy, SPELL_CLINGING_EMBERS, amount * CLINGING_SHARE, CLINGING_MS);
     }
 
+    // Phoenix Burn on an enemy the release's strike or impact hit: 30% of spell power over 6 sec, once an enemy a
+    // release (a flock's birds share it).
+    void PhoenixBurn(Player* player, Unit* enemy, uint32 release)
+    {
+        State& state = StateOf(player);
+        if (state.BurnRelease != release)
+        {
+            state.BurnRelease = release;
+            state.Burned.clear();
+        }
+        if (enemy->IsAlive() && state.Burned.insert(enemy->GetGUID()).second)
+            AddDot(player, enemy, SPELL_PHOENIX_BURN,
+                RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST) * PHOENIX_BURN_POWER, PHOENIX_BURN_MS);
+    }
+
+    // No other enemy within 8 yards of the phoenix's host: the cleaving options' single-target half.
+    bool PhoenixAlone(Player* player, Unit* host)
+    {
+        for (Unit* enemy : EnemiesAround(player, host, PHOENIX_ALONE_RADIUS))
+            if (enemy != host)
+                return false;
+        return true;
+    }
+
+    // A phoenix reaches its host: its strike, 50% of the Pyroblast's damage (Sun Talon 35% more; on the Hero's
+    // Flame Shock, Flamekeeper 35% more; alone, Wild Flight 30%, Blazing Path 25% and Wildfire Return 35% there),
+    // and its impact on every other enemy within 8 yards (up to 4: 40%, Broadwing 50%; Wildfire Return 30% more
+    // on the Hero's Flame Shock); each burns (Phoenix Burn).
+    void PhoenixImpact(Player* player, Flight const& flight, Unit* host)
+    {
+        ObjectGuid me = player->GetGUID();
+        bool shocked = host->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me);
+        float bonus = HasPhoenixMarker(player, MOD_SUN_TALON) ? SUN_TALON : 1.0f;
+        if (shocked && HasPhoenixMarker(player, MOD_FLAMEKEEPER))
+            bonus *= FLAMEKEEPER;
+        std::vector<Unit*> others;
+        for (Unit* enemy : EnemiesAround(player, host, IMPACT_RADIUS))
+            if (enemy != host && others.size() < IMPACT_TARGETS)
+                others.push_back(enemy);
+        if (others.empty())
+        {
+            if (HasPhoenixMarker(player, MOD_WILD_FLIGHT))
+                bonus *= WILD_FLIGHT_ALONE;
+            if (HasPhoenixMarker(player, MOD_BLAZING_PATH))
+                bonus *= BLAZING_ALONE;
+            if (shocked && HasPhoenixMarker(player, MOD_WILDFIRE_RETURN))
+                bonus *= WILDFIRE_RETURN_ALONE;
+        }
+        FlightHit(player, host, flight.Pyro * PHOENIX_HOST * flight.Share * flight.Bonus * bonus);
+        PhoenixBurn(player, host, flight.Release);
+        bool wildfire = HasPhoenixMarker(player, MOD_WILDFIRE_RETURN);
+        for (Unit* enemy : others)
+        {
+            float impact = flight.Impact * flight.Share * flight.Bonus;
+            if (wildfire && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
+                impact *= WILDFIRE_IMPACT;
+            FlightHit(player, enemy, impact);
+            PhoenixBurn(player, enemy, flight.Release);
+        }
+    }
+
     // Fire Blast on the Ember's host calls the phoenix: it dives from high above the Hero onto the host at 20 yards
     // a second (Homeward Flame: 40), burning up to 4 enemies under its path for 25% of the Pyroblast's damage
-    // (Broadwing: 30%, a wider path), and strikes the host for 50% (Sun Talon: 75%). Ashen Flock: 3 birds, a third
-    // each. Then Death Spiral circles the host 2 sec and strikes it again; Wild Flight swoops through up to 2 enemies
-    // within 10 yards of it (FlightTick).
+    // (Broadwing: 35%, a wider path), then strikes the host (PhoenixImpact). Ashen Flock: 3 birds of 40% each; Lava
+    // Flock one more of 60%; Hot Pursuit all their hits 30% more. Then Death Spiral circles the host 2 sec and
+    // strikes it again; Wild Flight swoops through up to 2 enemies within 10 yards of it (FlightTick).
     void ReleasePhoenix(Player* player, Unit* host, float pyroblast)
     {
         State& state = StateOf(player);
@@ -8002,12 +8237,13 @@ namespace
             state.ScorchTick = pyroblast * SCORCH_SHARE;
             state.ScorchMap = player->GetMapId();
         }
-        // Flamekeeper: on the Hero's Flame Shock host, 20% of their spell power as it is released.
-        if (HasPhoenixMarker(player, MOD_FLAMEKEEPER)
-            && host->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
-            Strike(player, host, SPELL_FLAMEKEEPER,
-                RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST) * FLAMEKEEPER_POWER);
-        // Lava Flock: a Lava Burst hit this Ember's host, one bird more for 30%.
+        float pursuit = 1.0f;
+        if (player->HasAura(SPELL_HOT_PURSUIT))
+        {
+            player->RemoveAurasDueToSpell(SPELL_HOT_PURSUIT);
+            pursuit = HOT_PURSUIT;
+        }
+        // Lava Flock: a Lava Burst hit this Ember's host, one bird more for 60%.
         bool lava = HasPhoenixMarker(player, MOD_LAVA_FLOCK) && state.LavaFlockOn == host->GetGUID();
         state.LavaFlockOn.Clear();
         uint32 birds = flock ? FLOCK_BIRDS : 1;
@@ -8035,9 +8271,11 @@ namespace
             flight.Bird = bird->GetGUID();
             flight.Host = host->GetGUID();
             flight.Release = release;
-            flight.Share = extra ? LAVA_FLOCK_SHARE : 1.0f / float(birds);
+            flight.Share = extra ? LAVA_FLOCK_SHARE : flock ? FLOCK_SHARE : 1.0f;
             flight.Pyro = pyroblast;
             flight.Cross = pyroblast * (broad ? BROADWING_CROSS : PHOENIX_CROSS);
+            flight.Impact = pyroblast * (broad ? BROADWING_IMPACT : IMPACT_SHARE);
+            flight.Bonus = pursuit;
             flight.HalfWidth = broad ? BROADWING_HALF_WIDTH : PHOENIX_HALF_WIDTH;
             flight.Speed = HasPhoenixMarker(player, MOD_HOMEWARD_FLAME) ? HOMEWARD_SPEED : PHOENIX_SPEED;
             flight.Born = now;
@@ -8048,11 +8286,13 @@ namespace
     }
 
     // A phoenix's flight over. Ashen Flock: each bird, the next Pyroblast 5% faster (up to 15%, 6 sec). Once a
-    // release (a flock's birds share it): Homeward Flame, Fire Blast 2 sec closer; Rebirth, a burst of 35% of the
-    // Pyroblast's damage to up to 5 enemies within 6 yards of where it ends.
+    // release (a flock's birds share it): Homeward Flame, Fire Blast 2 sec closer; Rebirth, a burst of 30% of the
+    // Pyroblast's damage to up to 5 enemies within 6 yards of where it ends; Wildfire Return, the Hero's Flame
+    // Shock on its host spread to up to 4 enemies within 8 yards of it; Phoenix Nest, a nest of fire there.
     void PhoenixLands(Player* player, Flight const& flight, Position const& at)
     {
         State& state = StateOf(player);
+        ObjectGuid me = player->GetGUID();
         if (HasPhoenixMarker(player, MOD_ASHEN_FLOCK))
         {
             if (Aura* flock = player->GetAura(SPELL_ASHEN_FLOCK))
@@ -8066,23 +8306,40 @@ namespace
         if (state.ArrivedRelease == flight.Release)
             return;
         state.ArrivedRelease = flight.Release;
-        // Wildfire Return: Flame Shock on its host 2 sec longer (6 sec an application); Emberguard: in Fire Ward,
-        // an absorb of 40% of spell power (12 sec apart).
         Unit* host = ObjectAccessor::GetUnit(*player, flight.Host);
         if (HasPhoenixMarker(player, MOD_WILDFIRE_RETURN) && host)
-            if (Aura* shock = host->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
-                ExtendAura(shock, WILDFIRE_EXTEND_MS, WILDFIRE_MOST_MS);
-        if (HasPhoenixMarker(player, MOD_EMBERGUARD) && Ready(state.EmberguardAt, EMBERGUARD_EVERY_MS)
-            && player->GetAuraOfRankedSpell(SPELL_FIRE_WARD, player->GetGUID()))
-        {
-            state.EmberguardAt = Now();
-            Ward(player, player, SPELL_EMBERGUARD,
-                RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST, false) * EMBERGUARD_POWER);
-        }
+            if (Aura* shock = host->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me); shock && shock->GetDuration() > 0)
+            {
+                std::size_t spread = 0;
+                for (Unit* enemy : EnemiesAround(player, host, WILDFIRE_RADIUS))
+                {
+                    if (spread >= WILDFIRE_TARGETS)
+                        break;
+                    if (enemy == host || enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
+                        continue;
+                    if (Aura* copy = player->AddAura(shock->GetId(), enemy))
+                    {
+                        copy->SetMaxDuration(shock->GetDuration());
+                        copy->SetDuration(shock->GetDuration());
+                    }
+                    ++spread;
+                }
+            }
         if (HasPhoenixMarker(player, MOD_HOMEWARD_FLAME))
             if (uint32 rank = KnownRank(player, SPELL_FIRE_BLAST); rank && player->GetSpellCooldownDelay(rank))
                 player->ModifySpellCooldown(rank, -int32(std::min<uint32>(HOMEWARD_MS,
                     player->GetSpellCooldownDelay(rank))));
+        if (HasPhoenixMarker(player, MOD_PHOENIX_NEST))
+        {
+            float z = at.GetPositionZ();
+            player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
+            state.NestAt.Relocate(at.GetPositionX(), at.GetPositionY(), z);
+            state.NestMap = player->GetMapId();
+            state.NestUntil = Now() + NEST_MS;
+            state.NestTimer = 0;
+            state.NestTick = flight.Pyro * NEST_SHARE;
+            PlaceDecals(player, SPELL_PHOENIX_NEST, { state.NestAt });
+        }
         if (!HasPhoenixMarker(player, MOD_REBIRTH))
             return;
         std::vector<Unit*> enemies = EnemiesIn(player, Circle(at, REBIRTH_RADIUS), REBIRTH_TARGETS);
@@ -8092,8 +8349,28 @@ namespace
             Strike(player, enemy, SPELL_REBIRTH, flight.Pyro * REBIRTH_SHARE);
     }
 
-    // Scorched Earth's trail: a tick a second (6% of the Pyroblast's damage) to up to 5 enemies on it, once however
-    // many patches they stand on.
+    // Phoenix Nest's ticks: 6% of the Pyroblast's damage each second to up to 5 enemies in it, for 6 sec.
+    void NestTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (!state.NestUntil)
+            return;
+        if (Now() >= state.NestUntil || state.NestMap != player->GetMapId())
+        {
+            state.NestUntil = 0;
+            player->RemoveDynObject(SPELL_PHOENIX_NEST);
+            return;
+        }
+        state.NestTimer += diff;
+        if (state.NestTimer < NEST_TICK_MS)
+            return;
+        state.NestTimer -= NEST_TICK_MS;
+        for (Unit* enemy : EnemiesIn(player, Circle(state.NestAt, NEST_RADIUS), NEST_TARGETS))
+            Strike(player, enemy, SPELL_PHOENIX_NEST_TICK, state.NestTick);
+    }
+
+    // Scorched Earth's trail: a tick a second (12% of the Pyroblast's damage) to up to 5 enemies on it, once
+    // however many patches they stand on.
     void ScorchTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -8158,7 +8435,7 @@ namespace
                 if (enemy->GetGUID() != flight.Host && flight.Crossed < CROSS_TARGETS
                     && flight.Hit.insert(enemy->GetGUID()).second)
                 {
-                    FlightHit(player, enemy, flight.Cross * flight.Share);
+                    FlightHit(player, enemy, flight.Cross * flight.Share * flight.Bonus);
                     PhoenixErupt(player, flight, enemy);
                     ++flight.Crossed;
                 }
@@ -8167,7 +8444,8 @@ namespace
                     area && area->GetExactDist2d(&here) <= area->GetRadius())
                 {
                     flight.Blazed = true;
-                    float blaze = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST) * BLAZING_PATH_POWER;
+                    float blaze = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST) * BLAZING_PATH_POWER
+                        * flight.Share;
                     for (Unit* enemy : EnemiesIn(player, Circle(area->GetPosition(), area->GetRadius()),
                         BLAZING_PATH_TARGETS))
                         Strike(player, enemy, SPELL_BLAZING_PATH, blaze);
@@ -8199,21 +8477,7 @@ namespace
                     flight.Struck = true;
                     flight.Repath = 0;
                     flight.Hit.insert(host->GetGUID());
-                    float bonus = HasPhoenixMarker(player, MOD_SUN_TALON) ? SUN_TALON : 1.0f;
-                    if (player->HasAura(SPELL_HOT_PURSUIT))
-                    {
-                        player->RemoveAurasDueToSpell(SPELL_HOT_PURSUIT);
-                        bonus *= HOT_PURSUIT;
-                    }
-                    FlightHit(player, host, flight.Pyro * PHOENIX_HOST * flight.Share * bonus);
-                    // Phoenix Burn: 30% of spell power over 6 sec on its host (once a release).
-                    if (state.BurnRelease != flight.Release && host->IsAlive())
-                    {
-                        state.BurnRelease = flight.Release;
-                        AddDot(player, host, SPELL_PHOENIX_BURN,
-                            RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST) * PHOENIX_BURN_POWER,
-                            PHOENIX_BURN_MS);
-                    }
+                    PhoenixImpact(player, flight, host);
                     if (HasPhoenixMarker(player, MOD_DEATH_SPIRAL))
                     {
                         flight.SpiralUntil = now + SPIRAL_MS;
@@ -8239,7 +8503,7 @@ namespace
                 }
                 flight.SpiralUntil = 0;
                 if (Valid(player, host))
-                    Strike(player, host, SPELL_PHOENIX_FLIGHT, flight.Pyro * SPIRAL_SHARE * flight.Share);
+                    FlightHit(player, host, flight.Pyro * SPIRAL_SHARE * flight.Share * flight.Bonus);
             }
             else if (!flight.Visits.empty())
             {
@@ -8255,7 +8519,7 @@ namespace
                 {
                     if (flight.Hit.insert(next->GetGUID()).second)
                     {
-                        FlightHit(player, next, flight.Cross * flight.Share);
+                        FlightHit(player, next, flight.Pyro * WILD_FLIGHT_SHARE * flight.Share * flight.Bonus);
                         PhoenixErupt(player, flight, next);
                     }
                     flight.Visits.erase(flight.Visits.begin());
@@ -8284,6 +8548,7 @@ namespace
             ++itr;
         }
         ScorchTick(player, diff);
+        NestTick(player, diff);
     }
 
     void DismissPhoenixes(Player* player)
@@ -8294,6 +8559,8 @@ namespace
         state.Flights.clear();
         state.Scorch.clear();
         player->RemoveDynObject(SPELL_SCORCHED_EARTH);
+        state.NestUntil = 0;
+        player->RemoveDynObject(SPELL_PHOENIX_NEST);
         if (state.EmberHost)
             if (Unit* host = ObjectAccessor::GetUnit(*player, state.EmberHost))
                 host->RemoveAurasDueToSpell(SPELL_PHOENIX_EMBER, player->GetGUID());
@@ -8326,45 +8593,66 @@ namespace
         player->RemoveAurasDueToSpell(SPELL_ORB_SATELLITE);
     }
 
-    // The Orb's bolt (or lance) at an enemy, from the Orb, the Hero's: Event Horizon 50% more within 5 yards of it,
-    // Astral Focus 60% more on its victim.
-    void OrbStrike(Player* player, Unit* orb, Unit* enemy, float share, uint32 spellId)
+    // A hit of the Orb's (cast by the Orb, the Hero's) at an enemy.
+    void OrbCast(Player* player, Unit* orb, Unit* enemy, uint32 spellId, float amount)
+    {
+        int32 points = std::max<int32>(1, int32(amount));
+        orb->CastCustomSpell(enemy, spellId, &points, nullptr, nullptr, true, nullptr, nullptr, player->GetGUID());
+    }
+
+    // The Orb's bolt (or lance, or a share of bolts) at an enemy: Event Horizon 20% more within 5 yards of it,
+    // Starward Satellite 30% more on the Hero's Moonfire target, Astral Focus 20% more on its victim. Returns the
+    // hit before Astral Focus (what its burst takes its share of).
+    float OrbStrike(Player* player, Unit* orb, Unit* enemy, float share, uint32 spellId)
     {
         State& state = StateOf(player);
         float amount = state.OrbBolt * share;
         if (HasHorizonMarker(player, MOD_EVENT_HORIZON) && orb->GetExactDist2d(enemy) <= EVENT_RADIUS)
             amount *= EVENT_HORIZON;
+        if (HasHorizonMarker(player, MOD_STARWARD_SATELLITE)
+            && enemy->GetAuraOfRankedSpell(SPELL_MOONFIRE, player->GetGUID()))
+            amount *= STARWARD;
+        float before = amount;
         if (HasHorizonMarker(player, MOD_ASTRAL_FOCUS) && enemy->GetGUID() == state.OrbVictim)
             amount *= ASTRAL_FOCUS;
-        // Starward Satellite: on the Hero's Moonfire target 20% more, and the Moonfire 1 sec longer (4 sec an
-        // application, 2 sec apart).
-        if (HasHorizonMarker(player, MOD_STARWARD_SATELLITE))
-            if (Aura* moonfire = enemy->GetAuraOfRankedSpell(SPELL_MOONFIRE, player->GetGUID()))
-            {
-                amount *= STARWARD;
-                if (Ready(state.StarwardAt, STARWARD_EVERY_MS))
-                {
-                    state.StarwardAt = Now();
-                    ExtendAura(moonfire, STARWARD_EXTEND_MS, STARWARD_MOST_MS);
-                }
-            }
-        int32 points = std::max<int32>(1, int32(amount));
-        orb->CastCustomSpell(enemy, spellId, &points, nullptr, nullptr, true, nullptr, nullptr, player->GetGUID());
+        OrbCast(player, orb, enemy, spellId, amount);
+        return before;
     }
 
-    // The Orb set loose: two bolts at its victim; Astral Shelter, in the Hero's Power Word: Shield, an absorb of
-    // 25% of their spell power (12 sec apart).
-    void OrbLaunched(Player* player, Unit* from, Unit* victim)
+    // A bolt's burst as it hits: every other enemy within 6 yards of its target (up to 4) takes 60% of it (its own
+    // spell: none of the bolt's bonuses twice). Starward Satellite: the Hero's Moonfire on the target spread to
+    // them (as long as it has left; a shorter one there renewed).
+    void OrbBurst(Player* player, Unit* orb, Unit* target, float bolt)
     {
-        State& state = StateOf(player);
-        OrbStrike(player, from, victim, ORB_LAUNCH_SHARE, SPELL_ORB_LAUNCH);
-        if (HasHorizonMarker(player, MOD_ASTRAL_SHELTER) && Ready(state.ShelterAt, SHELTER_EVERY_MS)
-            && player->GetAuraOfRankedSpell(SPELL_POWER_WORD_SHIELD, player->GetGUID()))
+        ObjectGuid me = player->GetGUID();
+        Aura* moonfire = HasHorizonMarker(player, MOD_STARWARD_SATELLITE)
+            ? target->GetAuraOfRankedSpell(SPELL_MOONFIRE, me) : nullptr;
+        std::size_t count = BURST_TARGETS;
+        for (Unit* enemy : EnemiesAround(player, target, BURST_RADIUS))
         {
-            state.ShelterAt = Now();
-            Ward(player, player, SPELL_ASTRAL_SHELTER,
-                RunePower(player, SPELL_SCHOOL_MASK_ARCANE, SPELL_ARCANE_BARRAGE, false) * SHELTER_POWER);
+            if (enemy == target)
+                continue;
+            if (!count)
+                break;
+            --count;
+            OrbCast(player, orb, enemy, SPELL_ORB_BURST, bolt * BURST_SHARE);
+            if (!moonfire || !enemy->IsAlive() || moonfire->GetDuration() <= 0)
+                continue;
+            Aura* copy = enemy->GetAura(moonfire->GetId(), me);
+            if (!copy)
+                copy = player->AddAura(moonfire->GetId(), enemy);
+            if (copy && copy->GetDuration() < moonfire->GetDuration())
+            {
+                copy->SetMaxDuration(moonfire->GetDuration());
+                copy->SetDuration(moonfire->GetDuration());
+            }
         }
+    }
+
+    // A bolt at the target that bursts about it.
+    void OrbFire(Player* player, Unit* orb, Unit* target, float share, uint32 spellId)
+    {
+        OrbBurst(player, orb, target, OrbStrike(player, orb, target, share, spellId));
     }
 
     // The Orb's victim, while it is out (nullptr: none, or another enemy).
@@ -8374,21 +8662,19 @@ namespace
         return OrbSource(player) && enemy->GetGUID() == state.OrbVictim ? OrbSource(player) : nullptr;
     }
 
-    // Arcane Blast on the Orb's victim: its next bolt 35% more.
+    // Arcane Blast on the Orb's victim: its next bolt 35% more; Unstable Orb a charge (5 at most).
     void HorizonBlast(Player* player, Unit* enemy)
     {
-        if (OrbVictimHit(player, enemy))
-            StateOf(player).OrbEmpower = BLAST_EMPOWER;
+        if (!OrbVictimHit(player, enemy))
+            return;
+        State& state = StateOf(player);
+        state.OrbEmpower = BLAST_EMPOWER;
+        if (HasHorizonMarker(player, MOD_UNSTABLE_ORB) && state.OrbCharges < UNSTABLE_MOST)
+            ++state.OrbCharges;
     }
 
-    // Starfire on the Orb's victim: its next bolt also at one more enemy within 8 yards for half.
-    void HorizonStarfire(Player* player, Unit* enemy)
-    {
-        if (OrbVictimHit(player, enemy))
-            StateOf(player).OrbSplit = true;
-    }
-
-    // Orbital Lightning (Lightning Bolt) and Distant Spark (Arcane Shot) on the Orb's victim.
+    // Orbital Lightning (Lightning Bolt: 3 bolts' worth, bursting, 4 sec apart) and Distant Spark (Fire Blast: the
+    // Orb flares, 2 bolts' worth to every enemy within 8 yards of it, 8 sec apart) on the Orb's victim.
     void HorizonStrike(Player* player, Unit* enemy, uint32 firstRank)
     {
         Unit* orb = OrbVictimHit(player, enemy);
@@ -8399,20 +8685,45 @@ namespace
             && Ready(state.OrbLightningAt, ORBITAL_LIGHTNING_EVERY_MS))
         {
             state.OrbLightningAt = Now();
-            OrbStrike(player, orb, enemy, 1.0f, SPELL_ORBITAL_LIGHTNING);
+            OrbFire(player, orb, enemy, ORBITAL_BOLTS, SPELL_ORBITAL_LIGHTNING);
         }
-        if (firstRank == SPELL_ARCANE_SHOT && HasHorizonMarker(player, MOD_DISTANT_SPARK))
-            state.SparkUntil = Now() + DISTANT_SPARK_MS;
+        if (firstRank == SPELL_FIRE_BLAST && HasHorizonMarker(player, MOD_DISTANT_SPARK)
+            && Ready(state.SparkAt, SPARK_EVERY_MS))
+        {
+            state.SparkAt = Now();
+            for (Unit* each : EnemiesAround(player, orb, SPARK_RADIUS))
+                OrbStrike(player, orb, each, SPARK_BOLTS, SPELL_DISTANT_SPARK);
+        }
     }
 
-    // Arcane Explosion within 8 yards of the Orb: a bolt's worth to up to 5 enemies within 8 yards of it (4 sec
-    // apart).
+    // Arcane Resonance: an Arcane Missile of the Hero's on the Orb's victim, a bolt from the Orb (5 a channel).
+    void HorizonMissile(Player* player, Unit* enemy)
+    {
+        State& state = StateOf(player);
+        if (!HasHorizonMarker(player, MOD_ARCANE_RESONANCE) || state.ResonanceBolts >= RESONANCE_MOST)
+            return;
+        if (Unit* orb = OrbVictimHit(player, enemy))
+        {
+            ++state.ResonanceBolts;
+            OrbFire(player, orb, enemy, 1.0f, SPELL_ORB_BOLT);
+        }
+    }
+
+    // Arcane Explosion within 8 yards of the Orb: Unstable Orb a charge (2 sec apart); a bolt's worth to up to 5
+    // enemies within 8 yards of it (4 sec apart).
     void HorizonExplosion(Player* player)
     {
         State& state = StateOf(player);
         Unit* orb = OrbSource(player);
-        if (!orb || !Ready(state.OrbPulseAt, ORB_PULSE_EVERY_MS)
-            || (orb != player && !player->IsWithinDist(orb, ORB_PULSE_RANGE)))
+        if (!orb || (orb != player && !player->IsWithinDist(orb, ORB_PULSE_RANGE)))
+            return;
+        if (HasHorizonMarker(player, MOD_UNSTABLE_ORB) && state.OrbCharges < UNSTABLE_MOST
+            && Ready(state.UnstableAt, UNSTABLE_EVERY_MS))
+        {
+            state.UnstableAt = Now();
+            ++state.OrbCharges;
+        }
+        if (!Ready(state.OrbPulseAt, ORB_PULSE_EVERY_MS))
             return;
         state.OrbPulseAt = Now();
         std::size_t count = ORB_PULSE_TARGETS;
@@ -8422,21 +8733,6 @@ namespace
                 OrbStrike(player, orb, enemy, 1.0f, SPELL_ORB_PULSE);
                 --count;
             }
-    }
-
-    // Evoked Remnant: Evocation completed while the Orb is out, 2 sec longer (once an Orb).
-    void HorizonEvocation(Player* player)
-    {
-        State& state = StateOf(player);
-        if (!HasHorizonMarker(player, MOD_EVOKED_REMNANT) || !OrbSource(player) || state.OrbEvoked)
-            return;
-        state.OrbEvoked = true;
-        state.OrbUntil += EVOKED_MS;
-        if (Aura* satellite = player->GetAura(SPELL_ORB_SATELLITE))
-        {
-            satellite->SetMaxDuration(satellite->GetMaxDuration() + int32(EVOKED_MS));
-            satellite->SetDuration(satellite->GetDuration() + int32(EVOKED_MS));
-        }
     }
 
     // The Orb's course to a point, its height kept over the ground there.
@@ -8449,9 +8745,10 @@ namespace
     }
 
     // Arcane Barrage sets the Orb loose (at most once every 12 sec; a new one replaces it, no ending): 6 sec, a bolt
-    // a second for 20% of the Barrage's damage. Its course: on through its victim, 20 yards a second until it first
-    // reaches an enemy, then 1.5; Event Horizon, to the victim's place and there it stays. Satellite: no creature;
-    // the Hero wears it, circling them (its aura's look, drawn by the client), and its bolts fly from them.
+    // a second for 20% of the Barrage's damage; one at its victim as it goes. Its course: on through its victim, 20
+    // yards a second until it first reaches an enemy, then 1.5; Event Horizon, to the victim's place and there it
+    // stays. Satellite: no creature; the Hero wears it, circling them (its aura's look, drawn by the client), and
+    // its bolts fly from them.
     void LaunchOrb(Player* player, Unit* victim, float barrage)
     {
         State& state = StateOf(player);
@@ -8466,8 +8763,8 @@ namespace
         state.OrbBolt = barrage * ORB_BOLT_SHARE;
         state.OrbCrossed.clear();
         state.OrbEmpower = 1.0f;
-        state.OrbSplit = state.OrbEvoked = false;
-        state.SparkUntil = 0;
+        state.OrbBinary = false;
+        state.OrbCharges = 0;
         if (HasHorizonMarker(player, MOD_SATELLITE))
         {
             state.OrbSatellite = true;
@@ -8477,19 +8774,19 @@ namespace
                 aura->SetMaxDuration(int32(SATELLITE_MS));
                 aura->SetDuration(int32(SATELLITE_MS));
             }
-            OrbLaunched(player, player, victim);
+            OrbStrike(player, player, victim, ORB_LAUNCH_SHARE, SPELL_ORB_LAUNCH);
             return;
         }
         float angle = player->GetAngle(victim);
         Position at = Toward(player->GetPosition(), angle, ORB_START);
         at.m_positionZ = player->GetPositionZ() + ORB_HEIGHT;
         at.SetOrientation(angle);
-        TempSummon* orb = SummonFlier(player, NPC_RUNE_ARCANE_ORB, at, ORB_MS + EVOKED_MS + ORB_LINGER_MS,
+        TempSummon* orb = SummonFlier(player, NPC_RUNE_ARCANE_ORB, at, ORB_MS + BINARY_MS + ORB_LINGER_MS,
             SPELL_ORB_FORM);
         if (!orb)
             return;
         state.Orb = orb->GetGUID();
-        OrbLaunched(player, orb, victim);
+        OrbStrike(player, orb, victim, ORB_LAUNCH_SHARE, SPELL_ORB_LAUNCH);
         state.OrbLast = at;
         state.OrbHeading = angle;
         state.OrbSlowed = false;
@@ -8498,9 +8795,19 @@ namespace
         OrbFly(player, orb, to, ORB_FAST);
     }
 
+    // No other enemy within 8 yards of the target: the cleaving options' single-target half.
+    bool HorizonAlone(Player* player, Unit* target)
+    {
+        for (Unit* enemy : EnemiesAround(player, target, HORIZON_ALONE_RADIUS))
+            if (enemy != target)
+                return false;
+        return true;
+    }
+
     // A bolt a second at its victim within 10 yards of the Orb (Satellite: 40 of the Hero), else the nearest enemy
-    // there. Constellation: 2 more enemies in range for 75%. Prismatic Lance: a lance through up to 3 enemies behind
-    // its target, 80% each.
+    // there, bursting. Prismatic Lance: a lance through up to 3 enemies behind its target, 80% each (alone 15%
+    // more). Constellation: 2 more enemies in range for 50% (alone its target again for 35%). Binary Star's
+    // smaller Orb: its bolt alone.
     void OrbVolley(Player* player, Unit* orb)
     {
         State& state = StateOf(player);
@@ -8514,9 +8821,15 @@ namespace
         // Arcane Blast's empowering (35% more), spent on this bolt.
         float first = state.OrbEmpower;
         state.OrbEmpower = 1.0f;
+        if (state.OrbBinary)
+        {
+            OrbFire(player, orb, target, first, SPELL_ORB_BOLT);
+            return;
+        }
         if (HasHorizonMarker(player, MOD_PRISMATIC_LANCE))
         {
-            OrbStrike(player, orb, target, first, SPELL_PRISMATIC_LANCE);
+            OrbFire(player, orb, target, first * (HorizonAlone(player, target) ? LANCE_ALONE : 1.0f),
+                SPELL_PRISMATIC_LANCE);
             Shape line;
             line.From = target->GetPosition();
             line.To = Toward(line.From, orb->GetAngle(target), LANCE_REACH);
@@ -8530,27 +8843,8 @@ namespace
                 }
         }
         else
-            OrbStrike(player, orb, target, first, SPELL_ORB_BOLT);
-        // Starfire's split and Distant Spark's pierce (5 sec): one more enemy within 8 yards for half, each.
-        uint32 extra = (state.OrbSplit ? 1 : 0) + (state.SparkUntil && Now() < state.SparkUntil ? 1 : 0);
-        state.OrbSplit = false;
-        state.SparkUntil = 0;
-        for (Unit* enemy : EnemiesAround(player, target, SPLIT_RANGE))
-            if (enemy != target && extra)
-            {
-                OrbStrike(player, orb, enemy, ORB_SPLIT, SPELL_ORB_BOLT);
-                --extra;
-            }
-        // Shattering Orbit: on the Hero's Frost Nova target, one more in their Frost Nova within 8 yards for half.
-        if (HasHorizonMarker(player, MOD_SHATTERING_ORBIT)
-            && target->GetAuraOfRankedSpell(SPELL_FROST_NOVA, player->GetGUID()))
-            for (Unit* enemy : EnemiesAround(player, target, SPLIT_RANGE))
-                if (enemy != target && enemy->GetAuraOfRankedSpell(SPELL_FROST_NOVA, player->GetGUID()))
-                {
-                    OrbStrike(player, orb, enemy, SHATTERING_SHARE, SPELL_ORB_BOLT);
-                    break;
-                }
-        if (!HasHorizonMarker(player, MOD_CONSTELLATION))
+            OrbFire(player, orb, target, first, SPELL_ORB_BOLT);
+        if (!HasHorizonMarker(player, MOD_CONSTELLATION) || !target->IsAlive())
             return;
         std::size_t count = CONSTELLATION_TARGETS;
         for (Unit* enemy : near)
@@ -8559,20 +8853,44 @@ namespace
                 OrbStrike(player, orb, enemy, CONSTELLATION_SHARE, SPELL_ORB_BOLT);
                 --count;
             }
+        if (count == CONSTELLATION_TARGETS)
+            OrbStrike(player, orb, target, CONSTELLATION_ALONE, SPELL_ORB_BOLT);
     }
 
-    // The Orb's natural end. Supernova: 6 bolts' damage to up to 5 enemies within 8 yards; Dying Light: 3 bolts at
-    // the Hero's target (else its victim), three times a bolt each; Astral Remnant: a field of 6 yards for 6 sec, a
-    // bolt's damage every second to up to 5 enemies.
-    void OrbEnding(Player* player, Unit* orb)
+    // The Orb's natural end; false: it lives on (Binary Star's smaller Orb, 4 more bolts at 85%). Supernova: 4.5
+    // bolts' damage to up to 5 enemies within 8 yards; Dying Light: 3 bolts at the Hero's target (else its victim),
+    // 1.3 bolts each, bursting; Astral Remnant: a field of 6 yards for 6 sec, 80% of a bolt every second to up to 5
+    // enemies; Unstable Orb: 1.5 bolts a charge to up to 5 enemies within 8 yards.
+    bool OrbEnding(Player* player, Unit* orb)
     {
         State& state = StateOf(player);
         Position at = orb->GetPosition();
+        if (HasHorizonMarker(player, MOD_BINARY_STAR) && !state.OrbBinary)
+        {
+            state.OrbBinary = true;
+            state.OrbUntil = Now() + BINARY_MS;
+            state.OrbBolt *= BINARY_SHARE;
+            if (Creature* creature = orb->ToCreature())
+                creature->SetObjectScale(creature->GetObjectScale() * BINARY_SCALE);
+            else if (Aura* satellite = player->GetAura(SPELL_ORB_SATELLITE))
+            {
+                satellite->SetMaxDuration(satellite->GetMaxDuration() + int32(BINARY_MS));
+                satellite->SetDuration(satellite->GetDuration() + int32(BINARY_MS));
+            }
+            return false;
+        }
         if (HasHorizonMarker(player, MOD_SUPERNOVA))
         {
             orb->CastSpell(orb, SPELL_SUPERNOVA_LOOK, true);
             for (Unit* enemy : EnemiesIn(player, Circle(at, SUPERNOVA_RADIUS), SUPERNOVA_TARGETS))
                 OrbStrike(player, orb, enemy, SUPERNOVA_BOLTS, SPELL_SUPERNOVA);
+        }
+        if (HasHorizonMarker(player, MOD_UNSTABLE_ORB) && state.OrbCharges)
+        {
+            orb->CastSpell(orb, SPELL_SUPERNOVA_LOOK, true);
+            for (Unit* enemy : EnemiesIn(player, Circle(at, UNSTABLE_RADIUS), UNSTABLE_TARGETS))
+                OrbStrike(player, orb, enemy, UNSTABLE_SHARE * float(state.OrbCharges), SPELL_UNSTABLE_ORB);
+            state.OrbCharges = 0;
         }
         if (HasHorizonMarker(player, MOD_DYING_LIGHT))
         {
@@ -8588,7 +8906,7 @@ namespace
                         Unit* from = ObjectAccessor::GetUnit(*player, orbGuid);
                         Unit* to = ObjectAccessor::GetUnit(*player, targetGuid);
                         if (player->IsInWorld() && from && Valid(player, to))
-                            OrbStrike(player, from, to, DYING_SHARE, SPELL_ORB_BOLT);
+                            OrbFire(player, from, to, DYING_SHARE, SPELL_ORB_BOLT);
                     }, Milliseconds(i * DYING_SPACING_MS));
             }
         }
@@ -8601,9 +8919,10 @@ namespace
             state.RemnantMap = player->GetMapId();
             state.RemnantUntil = Now() + REMNANT_MS;
             state.RemnantTimer = 0;
-            state.RemnantTick = state.OrbBolt;
+            state.RemnantTick = state.OrbBolt * REMNANT_SHARE;
             PlaceDecals(player, SPELL_ASTRAL_REMNANT, { at });
         }
+        return true;
     }
 
     void RemnantTick(Player* player, uint32 diff)
@@ -8625,7 +8944,7 @@ namespace
             Strike(player, enemy, SPELL_ASTRAL_REMNANT_TICK, state.RemnantTick);
     }
 
-    // The Orb out: Wandering Star burns each enemy it passes through once (a bolt's damage, up to 5); a bolt a
+    // The Orb out: Wandering Star burns each enemy it passes through once (2 bolts' damage, up to 5); a bolt a
     // second; its natural end after 6 sec (it lingers a moment for Dying Light's bolts).
     void OrbTick(Player* player, uint32 diff)
     {
@@ -8677,9 +8996,8 @@ namespace
             state.OrbTimer -= ORB_BOLT_MS;
             OrbVolley(player, orb);
         }
-        if (Now() < state.OrbUntil)
+        if (Now() < state.OrbUntil || !OrbEnding(player, orb))
             return;
-        OrbEnding(player, orb);
         if (Creature* creature = orb->ToCreature())
         {
             creature->GetMotionMaster()->Clear();
@@ -11198,12 +11516,12 @@ namespace
         State& state = StateOf(player);
         for (uint32 spell : { SPELL_ARCANE_INSIGHT, SPELL_MIND_UNBOUND, SPELL_MENTAL_RESERVES, SPELL_FROST_CROWN,
                               SPELL_COLD_SNAP, SPELL_COLD_FRONT, SPELL_ASHEN_FLOCK, SPELL_MIND_FLOW,
-                              SPELL_GATHERING_BLIZZARD,
+                              SPELL_GATHERING_BLIZZARD, SPELL_DEEP_FREEZE, SPELL_ARCANE_CHARGED,
                               SPELL_STORM_CONDUIT_CHARGE, SPELL_STARFALL_EQUATION, SPELL_HOT_PURSUIT })
             player->RemoveAurasDueToSpell(spell);
         state.Icicles = 0;
-        state.IcicleAttacks = 0;
-        state.RimeOn.clear();
+        state.IcicleAttacks = state.FreezeStrikes = state.CrownBolts = state.RimeCharges = 0;
+        state.RimeUntil = 0;
         state.BlizzardHit.clear();
         state.BlastCount = 0;
         state.MindChannel = false;
@@ -12514,7 +12832,8 @@ class spell_titan_rune_mind_blast : public SpellScript
 };
 
 // The Shattered Sun's spells (the Hero's own, every rank): Fireball (a collapse, a shard), Frostbolt (a fracture),
-// Ice Lance (SunSpell); the others it was once registered on do nothing now.
+// Ice Lance, Chain Lightning (each enemy it strikes) and Frostfire Bolt (SunSpell); the others it was once
+// registered on do nothing now.
 class spell_titan_rune_shattered_sun : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_shattered_sun);
@@ -12526,7 +12845,8 @@ class spell_titan_rune_shattered_sun : public SpellScript
         if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SHATTERED_SUN))
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_FIREBALL || first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE)
+        if (first == SPELL_FIREBALL || first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE
+            || first == SPELL_CHAIN_LIGHTNING || first == SPELL_FROSTFIRE_BOLT)
             SunSpell(player, target, first);
     }
 
@@ -13134,8 +13454,8 @@ public:
     }
 };
 
-// Arcane Blast (every rank): Arcane Mind's Insight (and Storm Conduit's mark); Astral Horizon, the Orb's victim
-// empowers its next bolt.
+// Arcane Blast (every rank): Arcane Mind's Insight (Expanding Intellect's on a crit, Storm Conduit's mark, Arcane
+// Charge); Astral Horizon, the Orb's victim empowers its next bolt (and charges Unstable Orb).
 class spell_titan_rune_arcane_blast : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_blast);
@@ -13148,7 +13468,7 @@ class spell_titan_rune_arcane_blast : public SpellScript
             return;
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
         {
-            BlastInsight(player);
+            BlastInsight(player, HitCrit(GetSpell(), target));
             MindBlasted(player, target);
         }
         if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON) && GetHitDamage() > 0)
@@ -13161,16 +13481,20 @@ class spell_titan_rune_arcane_blast : public SpellScript
     }
 };
 
-// Arcane Explosion (every rank): Arcane Mind's Expanding Intellect (2 Insight on 3 enemies or more, else 1, once a
-// cast) and Arcane Charge; Astral Horizon, the Orb's pulse.
+// Arcane Explosion (every rank): Arcane Mind's Insight on 3 enemies or more (Expanding Intellect's on a crit) and
+// Arcane Charge, once a cast; Astral Horizon, the Orb's pulse (and Unstable Orb's charge).
 class spell_titan_rune_arcane_explosion : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_explosion);
 
     void Hit()
     {
-        if (GetHitUnit())
-            ++_hits;
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        ++_hits;
+        if (HitCrit(GetSpell(), target))
+            _crit = true;
     }
 
     void Done()
@@ -13180,11 +13504,8 @@ class spell_titan_rune_arcane_explosion : public SpellScript
             return;
         if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
             HorizonExplosion(player);
-        if (!player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            return;
-        MindExplosion(player);
-        if (_hits && HasMindMarker(player, MOD_EXPANDING_INTELLECT))
-            GainInsight(player, _hits >= EXPANDING_ENEMIES ? 2 : 1);
+        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            MindExplosion(player, _hits, _crit);
     }
 
     void Register() override
@@ -13194,10 +13515,12 @@ class spell_titan_rune_arcane_explosion : public SpellScript
     }
 
     uint32 _hits = 0;
+    bool _crit = false;
 };
 
-// Arcane Missiles (every rank) with Arcane Mind at 4 Insight or more: empowered (free, its Insight volley). Unbound
-// Mind: no channel (its auras prevented; the missiles fly on their own).
+// Arcane Missiles (every rank) with Arcane Mind at 3 Insight or more: empowered (free, its Insight volley). Unbound
+// Mind: no channel (its auras prevented; the Insight missiles fly on their own). Astral Horizon: a new channel's
+// Arcane Resonance.
 class spell_titan_rune_arcane_missiles : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_missiles);
@@ -13206,6 +13529,8 @@ class spell_titan_rune_arcane_missiles : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetExplTargetUnit();
+        if (player)
+            StateOf(player).ResonanceBolts = 0;
         if (!player || !target || !player->HasAura(SPELL_RUNE_ARCANE_MIND) || Insight(player) < INSIGHT_THRESHOLD)
             return;
         _empowered = true;
@@ -13259,6 +13584,34 @@ class spell_titan_rune_arcane_missiles_channel : public AuraScript
     {
         AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_arcane_missiles_channel::Gone, EFFECT_1,
             SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Arcane Missiles' own missile (every rank): an empowered channel's are Arcane Mind's (the rune's own strike for as
+// much as the missile, so rune power raises it as the volley's); Astral Horizon's Arcane Resonance, a bolt from the
+// Orb.
+class spell_titan_rune_arcane_missile : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_arcane_missile);
+
+    void Damage(SpellEffIndex effIndex)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!player || !target)
+            return;
+        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
+            HorizonMissile(player, target);
+        if (!StateOf(player).MindChannel || !player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            return;
+        PreventHitDefaultEffect(effIndex);
+        Strike(player, target, SPELL_CHANNEL_INSIGHT, DirectDamage(player, target, GetSpellInfo()->Id));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_arcane_missile::Damage, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -13450,7 +13803,7 @@ struct npc_titan_rune_flier : public ScriptedAI
 };
 
 // Starfire (every rank, direct hits): Elune's Guardian's owl, Astral Convergence's collision, Arcane Mind's
-// Starfall Equation, Astral Horizon's split bolt.
+// Starfall Equation.
 class spell_titan_rune_starfire : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_starfire);
@@ -13467,8 +13820,6 @@ class spell_titan_rune_starfire : public SpellScript
             ConvergenceStarfire(player, target);
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
             MindStarfire(player);
-        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            HorizonStarfire(player, target);
     }
 
     void Register() override
@@ -13610,8 +13961,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         switch (first)
         {
             case SPELL_LIGHTNING_BOLT:
-                if (player->HasAura(SPELL_RUNE_SHATTERED_SUN) && LegendaryRunes::IsOriginal(GetSpell()))
-                    SunSpell(player, target, first);
                 if (player->HasAura(SPELL_RUNE_WILD_HUNT))
                     HuntStorm(player, target);
                 if (convergence)
@@ -13638,6 +13987,10 @@ class spell_titan_rune_extended_hit : public SpellScript
                     CrownStrike(player, target, first);
                 if (first == SPELL_FIRE_BLAST && player->HasAura(SPELL_RUNE_DUELIST))
                     DuelistStrike(player, first);
+                if (first == SPELL_FIRE_BLAST && mind)
+                    MindFireBlast(player, target);
+                if (first == SPELL_FIRE_BLAST && horizon)
+                    HorizonStrike(player, target, first);
                 break;
             case SPELL_FROSTBOLT:
                 if (convergence)
@@ -13668,8 +14021,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             case SPELL_ARCANE_SHOT:
                 if (player->HasAura(SPELL_RUNE_WILD_HUNT))
                     HuntArcane(player, target);
-                if (horizon)
-                    HorizonStrike(player, target, first);
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
                     OwlShot(player, target, first);
                 break;
@@ -13679,7 +14030,8 @@ class spell_titan_rune_extended_hit : public SpellScript
     }
 
     // Winter's Blessing: a Frostbolt on Moonfrost, 20% more. The Splintered Crown's Frostbite: a Frostbolt or Ice
-    // Lance 8% more (and Gathering Blizzard's Ice Lance). Lava Lash's Flametongue bonus without an off-hand item.
+    // Lance 20% more (and Brittle Impact's, Deep Freeze's Frostbolt). Lava Lash's Flametongue bonus without an
+    // off-hand item.
     void Damage()
     {
         Player* player = GetCaster()->ToPlayer();
@@ -13825,34 +14177,6 @@ class spell_titan_rune_blizzard_hit : public SpellScript
     void Register() override
     {
         AfterHit += SpellHitFn(spell_titan_rune_blizzard_hit::Hit);
-    }
-};
-
-// Evocation (Arcane Mind's Evocative Mind as it begins; Astral Horizon's Evoked Remnant as it completes).
-class spell_titan_rune_evocation : public AuraScript
-{
-    PrepareAuraScript(spell_titan_rune_evocation);
-
-    void Begun(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        if (Player* player = GetTarget()->ToPlayer(); player && player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindEvocation(player);
-    }
-
-    void Done(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        Player* player = GetTarget()->ToPlayer();
-        if (player && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE
-            && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            HorizonEvocation(player);
-    }
-
-    void Register() override
-    {
-        AfterEffectApply += AuraEffectApplyFn(spell_titan_rune_evocation::Begun, EFFECT_0, SPELL_AURA_ANY,
-            AURA_EFFECT_HANDLE_REAL);
-        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_evocation::Done, EFFECT_0, SPELL_AURA_ANY,
-            AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -14842,6 +15166,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_arcane_explosion);
     RegisterSpellScript(spell_titan_rune_arcane_missiles);
     RegisterSpellScript(spell_titan_rune_arcane_missiles_channel);
+    RegisterSpellScript(spell_titan_rune_arcane_missile);
     RegisterSpellScript(spell_titan_rune_frostbolt_icicle);
     RegisterSpellScript(spell_titan_rune_pyroblast_ember);
     RegisterSpellScript(spell_titan_rune_fire_blast_phoenix);
@@ -14852,7 +15177,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_wrath);
     RegisterSpellScript(spell_titan_rune_extended_hit);
     RegisterSpellScript(spell_titan_rune_blizzard_hit);
-    RegisterSpellScript(spell_titan_rune_evocation);
     RegisterSpellScript(spell_titan_rune_barkskin);
     RegisterSpellScript(spell_titan_rune_maul);
     RegisterSpellScript(spell_titan_rune_sinister_strike);

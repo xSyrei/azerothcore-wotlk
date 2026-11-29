@@ -608,17 +608,23 @@ utility or a tradeoff) take one pick each, from three.
 - **Five from their own dossiers** (runes 34 to 38; spells 91200 to 91298, each rune's markers 10 on from its
   first). Their numbers are shares of the ability that drives them (the dossiers' % spell power, kept in ratio);
   `.agents/plans/new-lres/` has the redesign notes.
-  - **Arcane Mind** (34; Ranged; Arcane Blast and Arcane Missiles): Arcane Blast grants Arcane Insight (91201, up to
-    4); at 4 Arcane Missiles spends it, free, with 5 Insight missiles (91202) at 40% of one of its own. Unbound Mind
-    drops the channel (its auras prevented; our own missiles, 91207, every 0.5 sec).
-  - **The Splintered Crown** (35; Ranged; Frostbolt): a Frostbolt hit forms an Icicle (the crown 91222 counts them,
-    5 at most), loosed 1 sec later for 30% of its damage (91221; shards and pierces 91228). Cold Front and Splinter
-    Volley are family-3 cast-time modifiers (91227, 91223).
+  - **Arcane Mind** (34; Ranged; Arcane Blast and Arcane Missiles; reworked): Arcane Blast grants Arcane Insight
+    (91201, up to 4); at 3 Arcane Missiles spends it, free, with 2 Insight missiles (91202) an Insight spent (8 at
+    most) at 75% of one of its own; the empowered channel's own missiles are the rune's too
+    (`spell_titan_rune_arcane_missile` on Arcane Missiles' missile strikes 91208 for as much while `MindChannel` is
+    set). Unbound Mind drops the channel (its auras prevented): the Insight missiles alone, every 0.3 sec (91207
+    retired).
+  - **The Splintered Crown** (35; Ranged; Frostbolt; reworked): a Frostbolt hit forms an Icicle (the crown 91222
+    counts them, 5 at most), loosed 1 sec later for 40% of its damage (91221; shards and pierces 91228). Cold Front
+    and Cold Snap are family-3 cast-time modifiers (91227, 91811); the cleaving options' "alone" halves ask
+    `CrownAlone` (no other enemy within 8 yards).
   - **Phoenix Wake** (36; Ranged; Pyroblast and Fire Blast): Pyroblast's Ember (91241) holds its damage; Fire Blast
     on its host calls the phoenix (910125, retail's Phoenix Flames bird): it dives from 8 yards above the Hero onto
-    the host (FlightTick), burning what it passes over, and strikes it for 50%.
+    the host (FlightTick), burning what it passes over, and strikes it for 50%; its impact (`PhoenixImpact`) hits
+    up to 4 others within 8 yards for 40%, and every enemy struck burns (Phoenix Burn, once a release).
   - **Astral Horizon** (37; Ranged; Arcane Barrage): Barrage sets the Arcane Orb loose (910126, retail's Arcane
-    Orb; once every 12 sec): 6 sec, a bolt a second (91262, cast by the Orb, the Hero's) for 20% of the Barrage.
+    Orb; once every 12 sec): 6 sec, a bolt a second (91262, cast by the Orb, the Hero's) for 20% of the Barrage,
+    each bursting on up to 4 others within 6 yards of its target for 60% (`OrbBurst`, 91665).
     Satellite: no creature; the Hero wears the Orb circling them (91268, its look turning 4 yards out, the client's
     own animation) and its bolts fly from them.
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal): Prayer of Mending places the
@@ -648,19 +654,23 @@ utility or a tradeoff) take one pick each, from three.
     document, a "% spell power" through `RunePower` (spell power, never less than the core spell's known rank's
     average; the school's damage bonuses), or as a share of the rune's own pulse or bolt where it has one.
     The other abilities reach them through `spell_titan_rune_extended_hit` (Lightning Bolt, Frostbolt, Lava Burst,
-    Scorch, Arcane Shot, Chain Heal, Holy Shock) and `spell_titan_rune_evocation`; Starfire, Arcane Blast, Arcane
+    Scorch, Arcane Shot, Fire Blast, Chain Heal, Holy Shock; Evocation's script retired); Starfire, Arcane Blast, Arcane
     Explosion, Arcane Barrage and Pyroblast through their rune scripts. "Castable while moving" is instant (Mind
     Flow 91685, the next Arcane Blast).
     - Arcane Mind: Barrage spends up to 2 Insight (15% more each, one enemy within 8 yd each for 30%); an
-      empowered channel completed (`MindComplete`) grants Mind Flow; Lightning Bolt Insight (8 sec apart). Storm
-      Conduit 91686, Starfall Equation 91687, Missile Shards, Arcane Charge 91688, Evocative Mind, Shocking
-      Clarity 91689.
-    - Phoenix Wake: Phoenix Burn 91635-91636 (once a release), Pyroblast 15% more on it, Flame Shock eruption
-      91637 (once a phoenix). Flamekeeper 91638, Lava Flock (a fourth/second bird at 30%), Blazing Path 91639 (the
-      Flamestrike's dynamic object), Hot Pursuit 91640, Wildfire Return, Emberguard 91641.
-    - Astral Horizon: the launch 91660 (2 bolts), Arcane Blast's 35% empower, Arcane Explosion's pulse 91661,
-      Starfire's split. Orbital Lightning 91662, Starward Satellite, Shattering Orbit, Distant Spark, Evoked Remnant
-      (its summon lives 2 sec longer to allow it), Astral Shelter 91663.
+      empowered channel completed (`MindComplete`) grants Mind Flow; Lightning Bolt Insight (8 sec apart); Arcane
+      Explosion on 3 or more, 1 Insight (`MindExplosion`). Storm Conduit 91686, Starfall Equation 91687, Missile
+      Shards, Arcane Charge 91690 (spent as 91688), Mental Reserves 91206 (Arcane Blast 30% more), Kindled Thought
+      (Fire Blast, `MindFireBlast`; Evocative Mind's place), Shocking Clarity 91689 (for each Insight spent).
+    - Phoenix Wake: Phoenix Burn 91635-91636 (once an enemy a release), Pyroblast 15% more on it, Flame Shock
+      eruption 91637 (once a phoenix). Flamekeeper (35% more on the strike; 91638 retired), Lava Flock (a bird at
+      60%), Blazing Path 91639 (the Flamestrike's dynamic object, once a bird), Hot Pursuit 91640 (all the
+      release's hits), Wildfire Return (Flame Shock spread), Phoenix Nest 91642-91643 (Emberguard's place, 91641
+      retired).
+    - Astral Horizon: the launch 91660 (1 bolt), Arcane Blast's 35% empower, Arcane Explosion's pulse 91661.
+      Orbital Lightning 91662 (3 bolts, bursting), Starward Satellite (the bursts spread Moonfire), Arcane
+      Resonance (Shattering Orbit's place; the missile script), Distant Spark 91664 (Fire Blast), Unstable Orb
+      91666 (Evoked Remnant's), Binary Star (Astral Shelter's: the Orb lives 4 sec more at 85%; 91663 retired).
     - Guiding Light: the Renew trail 91710 (every 2 sec), Greater Heal's ward 91711, Earth Shield arrival heal.
       Earthen Star, Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell, Renewed Farewell.
   - **Extended Options, Spectral Blade, Elune's Guardian, Hollow Congregation**: markers 91720 (Blade), 91745
@@ -689,8 +699,8 @@ utility or a tradeoff) take one pick each, from three.
     Cinder Wound's 150% AP + 100% SP); the Duelist takes its cadence (every third Slash) and 10 Energy.
     - Crown: Ice Lance (`CrownIceLance`), Cone of Cold (`CrownCone`, 5 a cast: the extended hit script's counter),
       Blizzard (`spell_titan_rune_blizzard_hit` on its damage spells, `HailTick`); every Icicle through
-      `IcicleStrike` (Frostbite 91810, Deep Freeze, Permafrost 91226, Cold Front). Cold Snap 91811, Gathering
-      Blizzard 91812.
+      `IcicleStrike` (Frostbite 91810, Deep Freeze's count and 91813, Permafrost 91226, Cold Front, Gathering
+      Blizzard 91812: Icicles on the next Ice Lance). Cold Snap 91811.
     - Duelist: Loaded Steel 91835 after a Pistol Shot (`SabreBonus` spends it), Dead Aim 91844 (Eviscerate with
       Opening Shot, `titan_runes_duelist_finisher`), Loaded Powder 91836 (Fire Blast) and its Powder Blast 91837.
       Broadside stays, without options.
@@ -761,8 +771,10 @@ utility or a tradeoff) take one pick each, from three.
     `ReleaseWell`, `WellTouch`, `WellShield`). Echoing Thunder: the Thunderfield ground 93215 (or the small storm
     about the Hero, 90772, when it follows them; `ChargeThunder`, `InThunderfield`, `ThunderEcho`,
     `ThunderAbility`). The Stormbound Conduit: Conductive 93240 holds the bolt's hit (`ConduitHit`, `ChainArc`,
-    `ShieldArc`); its aura no longer procs. The Shattered Sun: shards kept in the Hero's state (`Embed`, `Fracture`,
-    `Collapse`, `SunSpell`), Broken Core 93265, Solar Anchor's ground 93271. The Dawnbound Crusader: Dawn Vow 90891
+    `ShieldArc`); its aura no longer procs. The Shattered Sun (reworked: 5 hosts, the fracture's splash and the
+    collapse's area): shards kept in the Hero's state (`Embed`, `Fracture`, `Collapse`, `SunSpell`; Chain Lightning
+    for Storm Shard, Frostfire Bolt for Frostfire Collapse, Icy Shelter's absorb 93270 retired), Broken Core 93265,
+    Solar Anchor's ground 93271. The Dawnbound Crusader: Dawn Vow 90891
     taught in Beacon of Light's place (`TeachDawn`), the vow 90892, Judgment's mark 93290 (`DawnAbility`,
     `DawnEcho`). Extended hit now also on Riptide, Renew, Revenge, Chain Lightning, Lava Lash and Starfire.
   - **Taught abilities replace the Hero's own** (`LegendaryRunes::ReplaceAbility`, runes.h): each is taught only

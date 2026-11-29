@@ -633,57 +633,61 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ShatteredSun",
       keywords = "mage fire frost arcane shards shatter explosion fireball frostbolt frostfire sunshard fracture " ..
-          "broken core collapse ice lance flame shock moonfire lightning bolt ice barrier",
+          "broken core collapse ice lance flame shock moonfire chain lightning frostfire bolt",
       slots = { "Sunshard", "Fracture", "Collapse" },
       builtFrom = "Fireball",
       spentWith = "Frostbolt, then Fireball",
-      resource = "Sunshards, in up to 2 enemies",
-      core = "Fireball embeds a Sunshard in its target for 10 sec, in up to 2 enemies (a new one replaces the " ..
-          "oldest). Frostbolt on a shard fractures it: 45% of your spell power as Frostfire damage to its host and " ..
-          "25% to up to 4 enemies within 6 yards, and the host's core breaks for 8 sec. Your next Fireball on a " ..
-          "Broken Core collapses it for 40% of your spell power. Ice Lance on a Broken Core also deals 20% of your " ..
-          "spell power as Frost damage, once a core. A fracture on your Flame Shock target makes it last 2 sec " ..
-          "longer (up to 6 sec for each cast).",
-      loop = "Fireball, Frostbolt, Fireball: shard, fracture, collapse.",
+      resource = "Sunshards, in up to 5 enemies",
+      core = "Fireball embeds a Sunshard in its target for 10 sec; up to 5 enemies hold one (a new one replaces " ..
+          "the oldest). Frostbolt on a shard fractures it: 90% of your spell power as Frostfire damage to its host " ..
+          "and 55% to every other enemy within 8 yards (up to 4), and the host's core breaks for 8 sec. Your next " ..
+          "Fireball on a Broken Core collapses it: 60% of your spell power as Fire damage to the host and up to 4 " ..
+          "enemies within 6 yards of it, and every enemy the collapse hits takes a new Sunshard. Ice Lance on a " ..
+          "Broken Core also deals 35% of your spell power as Frost damage, once a core. A fracture on your Flame " ..
+          "Shock target makes it last 2 sec longer (up to 6 sec for each cast).",
+      loop = "Fireball, then Frostbolt at each shard host, then Fireball on a Broken Core to shard them all again.",
       mods = {
         { name = "Twin Suns",
-          text = "Up to 3 enemies hold a Sunshard, and fractures deal 15% more to their host." },
+          text = "A fracture embeds a Sunshard in every enemy it splashes that holds none. Alone, fractures deal " ..
+              "25% more to their host." },
         { name = "Orbiting Sun",
-          text = "A fracture also strikes your selected enemy within 15 yards for 40% of the host's damage." },
+          text = "2 sec after a fracture, its shard swings back and strikes the host again for 35% of its damage." },
         { name = "Solar Anchor",
           text = "A Sunshard stays where its host stood for 10 sec: Frostbolt on any enemy within 6 yards of it " ..
-              "fractures it, for 20% more to the host." },
+              "fractures it, for 30% more to the host." },
         { name = "Lunar Shard",
-          text = "Fireball on your Moonfire target embeds a shard whose fracture also deals 25% of your spell power " ..
-              "as Arcane damage to its host." },
+          text = "A fracture on your Moonfire target also deals 45% of your spell power as Arcane damage to it and " ..
+              "to every enemy the fracture splashes." },
         { name = "Storm Shard",
-          text = "Lightning Bolt embeds a Sunshard too, once every 8 sec; its fracture also deals 20% of your spell " ..
-              "power as Nature damage to its host." },
+          text = "Chain Lightning embeds a Sunshard in every enemy it strikes; their fractures also deal 65% of " ..
+              "your spell power as Nature damage to the host." },
         { name = "Splinterstorm",
-          text = "A fracture also bursts in a 12-yard cone away from you: up to 4 other enemies in it take half " ..
-              "the host's damage." },
+          text = "A fracture also bursts in a 12-yard cone away from you: up to 4 other enemies in it take 60% of " ..
+              "the host's damage. Alone, the host takes 25% more." },
         { name = "Solar Lance",
-          text = "A fracture also pierces up to 3 enemies behind its host within 15 yards for 60% of the host's " ..
-              "damage." },
+          text = "A fracture also pierces up to 3 enemies behind its host within 15 yards for 110% of the host's " ..
+              "damage. Alone, the host takes 25% more." },
         { name = "Scalding Ground",
-          text = "A fracture leaves scalding ground 6 yards wide for 4 sec: 10% of your spell power as Frostfire " ..
+          text = "A fracture leaves scalding ground 6 yards wide for 4 sec: 11% of your spell power as Frostfire " ..
               "damage each second to up to 5 enemies." },
         { name = "Frozen Flash",
-          text = "Ice Lance fractures a Sunshard too, once every 8 sec." },
+          text = "Ice Lance fractures a Sunshard too, once every 6 sec." },
         { name = "Flame Burst",
-          text = "A fracture on your Flame Shock target spreads it to one enemy within 8 yards, once every 8 sec." },
+          text = "A fracture on your Flame Shock target spreads it to every enemy the fracture splashes, once " ..
+              "every 6 sec, and fractures deal 25% more to a host with your Flame Shock." },
         { name = "Implosion",
           text = "The collapse deals 50% more damage." },
         { name = "Chain Reaction",
-          text = "The collapse fractures one other Sunshard within 8 yards, at half damage." },
+          text = "The collapse fractures one other Sunshard within 8 yards, at half damage. With none, it strikes " ..
+              "its host for half a fracture." },
         { name = "Second Sunrise",
-          text = "1 sec after the collapse, it strikes again for half: its host and up to 2 enemies within 6 yards." },
+          text = "1 sec after the collapse, it strikes again for 60% of its damage on every enemy it hit." },
         { name = "Shattering Lance",
-          text = "Ice Lance on a Broken Core deals 35% of your spell power, and your next Fireball within 6 sec " ..
-              "casts 15% faster." },
-        { name = "Icy Shelter",
-          text = "A collapse while your Ice Barrier is up shields you for 40% of your spell power for 6 sec, once " ..
-              "every 12 sec." },
+          text = "Ice Lance on a Broken Core deals 70% of your spell power, and to up to 2 other enemies within 6 " ..
+              "yards; your next Fireball within 6 sec casts 20% faster." },
+        { name = "Frostfire Collapse",
+          text = "Frostfire Bolt does both halves: on a Sunshard it fractures it, on a Broken Core it collapses it " ..
+              "(and embeds), each 15% stronger." },
       },
       builds = {
         { name = "The Twin Suns", mods = { "Twin Suns", "Scalding Ground", "Chain Reaction" },
@@ -828,61 +832,63 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ArcaneMind",
       keywords = "mage arcane blast missiles insight channel mana burst volley lightning bolt starfire frostbolt " ..
-          "explosion evocation barrage",
+          "explosion fire blast barrage",
       slots = { "Invocation", "Manifestation", "Adaptation" },
       builtFrom = "Arcane Blast",
       spentWith = "Arcane Missiles",
       resource = "Arcane Insight, up to 4",
-      core = "Arcane Blast grants 1 Arcane Insight (15 sec, renewed by each one; up to 4). At 4, your next Arcane " ..
-          "Missiles spends it all: it costs no mana and fires 5 Insight missiles with it, each dealing 40% of an " ..
-          "Arcane Missile's damage. Interrupting the channel loses the rest of the volley. Arcane Barrage spends " ..
-          "up to 2 Insight: 15% more damage for each, and one other enemy within 8 yards hit for 30% of it for " ..
-          "each. Finishing an empowered Arcane Missiles makes your next Arcane Blast within 6 sec instant. " ..
+      core = "Arcane Blast grants 1 Arcane Insight (15 sec, renewed by each one; up to 4). At 3 or more, your next " ..
+          "Arcane Missiles spends it all: it costs no mana, and its Insight volley flies with the channel: 2 " ..
+          "Insight missiles for each Insight spent, each dealing 75% of an Arcane Missile's damage. The empowered " ..
+          "channel's own missiles are Insight too. Interrupting the channel loses the rest of the volley. " ..
+          "Finishing an empowered Arcane Missiles makes your next Arcane Blast within 6 sec instant. Arcane " ..
+          "Explosion that hits 3 or more enemies grants 1 Insight (once a cast). Arcane Barrage spends up to 2 " ..
+          "Insight: 15% more damage for each, and one other enemy within 8 yards hit for 30% of it for each. " ..
           "Lightning Bolt: a hit grants 1 Insight, once every 8 sec.",
-      loop = "Arcane Blast until Insight reaches 4, then Arcane Missiles.",
+      loop = "Arcane Blast until Insight reaches 3, then Arcane Missiles.",
       mods = {
         { name = "Accelerated Thought",
           text = "Every third Arcane Blast that hits grants 2 Insight instead of 1." },
         { name = "Expanding Intellect",
-          text = "Arcane Explosion grants Insight too: 2 if it hits 3 or more enemies, else 1. Once a cast." },
+          text = "A critical Arcane Blast grants 2 more Insight; a critical Arcane Explosion 1 more." },
         { name = "Patient Calculation",
-          text = "Insight stacks to 6 instead of 4. Spending 5 or 6 makes the Insight missiles deal 15% more damage " ..
-              "for each one above 4." },
+          text = "Insight stacks to 6. Spending 5 or 6 still fires 8 missiles, but each deals 30% more for each " ..
+              "Insight above 4 (6: 60% more)." },
         { name = "Storm Conduit",
           text = "A Lightning Bolt hit on an enemy your Arcane Blast hit in the last 15 sec makes your next " ..
-              "Insight volley deal 20% more damage (8 sec)." },
+              "Insight volley deal 50% more damage (8 sec)." },
         { name = "Starfall Equation",
-          text = "A Starfire hit grants 1 Insight, once every 8 sec, and makes your next Arcane Blast within 6 sec " ..
-              "deal 10% more damage." },
+          text = "A Starfire hit grants 2 Insight, once every 6 sec, and your next Arcane Blast within 6 sec deals " ..
+              "50% more damage." },
         { name = "Focused Intention",
-          text = "Insight missiles deal 40% more damage to their target: 56% of an Arcane Missile's damage." },
+          text = "Insight missiles deal 25% more damage to their target." },
         { name = "Fractured Thought",
           text = "Each Insight missile also hits up to 2 other enemies within 8 yards of its target for 35% of its " ..
-              "damage." },
+              "damage. With none near, it deals 25% more instead." },
         { name = "Lingering Equation",
-          text = "The Insight missiles leave Arcane Echo on their target: 30% of their damage again, over 6 sec. A " ..
+          text = "The Insight missiles leave Arcane Echo on their target: 40% of their damage again, over 6 sec. A " ..
               "new Echo keeps what is left of the last." },
         { name = "Missile Shards",
-          text = "A Frostbolt hit readies your next empowered Arcane Missiles (within 15 sec): its first Insight " ..
-              "missile also hits 2 other enemies within 8 yards for half its damage." },
+          text = "A Frostbolt hit grants 1 Insight (once every 8 sec) and readies your next volley (15 sec): it " ..
+              "fires 4 more Insight missiles, and its first one also hits 2 other enemies within 8 yards for half." },
         { name = "Arcane Charge",
-          text = "Arcane Explosion within 6 sec of finishing an empowered Arcane Missiles bursts for 25% of your " ..
-              "spell power on up to 5 enemies within 8 yards." },
+          text = "Finishing an empowered Arcane Missiles charges you for 6 sec: your next Arcane Blast also " ..
+              "strikes for 60% of your spell power, or your next Arcane Explosion bursts for 30% of your spell " ..
+              "power on up to 5 enemies within 8 yards." },
         { name = "Unbound Mind",
-          text = "An empowered Arcane Missiles does not channel: its missiles fly from you on their own, one every " ..
-              "0.5 sec, so you can move and keep casting." },
+          text = "An empowered Arcane Missiles does not channel: it fires only its Insight missiles, one every 0.3 " ..
+              "sec, 10% stronger, and you keep casting." },
         { name = "Mental Reserves",
-          text = "When an empowered Arcane Missiles completes, you regain 3% of your maximum mana and Arcane Blast " ..
-              "costs 20% less mana for 4 sec." },
+          text = "Finishing an empowered Arcane Missiles restores 3% of your maximum mana, and your Arcane Blasts " ..
+              "deal 30% more for 6 sec." },
         { name = "Overclocked Intellect",
-          text = "The Insight missiles all fly as the channel starts, 0.15 sec apart, and deal 20% more damage: 48% " ..
-              "of an Arcane Missile's damage." },
-        { name = "Evocative Mind",
-          text = "Evocation begun within 30 sec of an empowered Arcane Missiles restores 2% of your maximum mana " ..
-              "more, once every 30 sec." },
+          text = "The Insight missiles all fly as the channel starts, 0.15 sec apart, and deal 20% more damage." },
+        { name = "Kindled Thought",
+          text = "A Fire Blast within 6 sec of finishing an empowered Arcane Missiles fires 4 Insight missiles at " ..
+              "its target." },
         { name = "Shocking Clarity",
-          text = "Finishing an empowered Arcane Missiles while your Lightning Shield is up sends a bolt of 25% of " ..
-              "your spell power as Nature damage at its target." },
+          text = "Finishing an empowered Arcane Missiles while your Lightning Shield is up sends a bolt of 20% of " ..
+              "your spell power as Nature damage at its target for each Insight spent." },
       },
       builds = {
         { name = "The Focus", mods = { "Accelerated Thought", "Focused Intention", "Unbound Mind" },
@@ -905,51 +911,55 @@ EmberforgeRunesCatalog = {
       spentWith = "The Icicles fire on their own",
       resource = "Icicles, up to 5 waiting",
       core = "A Frostbolt that hits forms an Icicle in the crown above you: 1 sec later it flies at the same enemy " ..
-          "for 30% of that Frostbolt's damage. Up to 5 wait at once; an Icicle whose target dies melts. Ice Lance: " ..
-          "a hit looses 2 Icicles at its target, 20% of your spell power each. Cone of Cold: an Icicle at each " ..
-          "enemy it hits (up to 5), 15% of your spell power. Blizzard: every 2 sec of its channel, an Icicle at the " ..
-          "enemy it damaged with the most health, 20% of your spell power. Every Icicle leaves Frostbite for 6 sec: " ..
-          "your Frostbolt and Ice Lance deal 8% more to that enemy.",
+          "for 40% of that Frostbolt's damage. Up to 5 wait at once; an Icicle whose target dies melts. Every " ..
+          "Icicle leaves Frostbite for 6 sec: your Frostbolt and Ice Lance deal 20% more to that enemy. Ice Lance: " ..
+          "a hit looses 2 Icicles at its target, 25% of your spell power each. Cone of Cold: an Icicle at each " ..
+          "enemy it hits (up to 5), 15% of your spell power. Blizzard: every 2 sec of its channel, an Icicle at " ..
+          "the enemy it damaged with the most health, 20% of your spell power. Alone: no other enemy within 8 " ..
+          "yards of the Icicle's target.",
       loop = "Frostbolt, Ice Lance, Cone of Cold or Blizzard; the Icicles strike on their own.",
       mods = {
         { name = "Glacial Spear",
-          text = "Frostbolt's Icicles deal 40% more damage: 42% of the Frostbolt's damage." },
+          text = "Frostbolt's Icicles deal 35% more: 54% of the Frostbolt's damage." },
         { name = "Twin Fangs",
-          text = "Ice Lance's two Icicles deal 25% of your spell power each instead of 20%. The second also leaves " ..
-              "a Frost wound of 10% of your spell power over 4 sec." },
+          text = "Ice Lance's two Icicles deal 35% of your spell power each instead of 25%. The second also leaves " ..
+              "a Frost wound of 20% of your spell power over 4 sec." },
         { name = "Frozen Volley",
-          text = "Cone of Cold looses 2 Icicles at each enemy it hits (up to 5), 10% of your spell power each." },
+          text = "Cone of Cold looses 2 Icicles at each enemy it hits (up to 5), 15% of your spell power each. " ..
+              "Alone, every third Frostbolt forms one more Icicle." },
         { name = "Hailstorm Crown",
-          text = "Blizzard looses an Icicle every second instead of every 2, each 15% of your spell power instead " ..
-              "of 20%." },
+          text = "Blizzard looses an Icicle every second instead of every 2, each 15% of your spell power. Alone, " ..
+              "Frostbolt's Icicles deal 25% more." },
         { name = "Splintering Ice",
-          text = "Frostbolt's Icicles also hit up to 2 other enemies within 8 yards for half their damage." },
+          text = "Frostbolt's Icicles also hit up to 2 other enemies within 8 yards for half their damage. Alone, " ..
+              "they deal 30% more." },
         { name = "Cold Snap",
-          text = "When both of Ice Lance's Icicles hit, your next Frostbolt within 6 sec casts 15% faster." },
+          text = "When both of Ice Lance's Icicles hit, your next Frostbolt within 6 sec casts 25% faster." },
         { name = "Brittle Impact",
-          text = "Cone of Cold's Icicle deals 30% more damage to an enemy already in your Frostbite." },
+          text = "Your Frostbolt deals 25% more to an enemy in your Frostbite, and Cone of Cold's Icicles 30% more." },
         { name = "Gathering Blizzard",
-          text = "Each Icicle Blizzard looses makes your next Ice Lance deal 5% more damage, up to 20%, for 8 sec." },
+          text = "Each Frostbolt or Blizzard Icicle that strikes adds an Icicle to your next Ice Lance (8 sec, up " ..
+              "to 3 more)." },
         { name = "Frostfire Fracture",
-          text = "Fire Blast on an enemy in your Frostbite erupts in an Icicle: 25% of your spell power to it and " ..
+          text = "Fire Blast on an enemy in your Frostbite erupts in an Icicle: 60% of your spell power to it and " ..
               "up to 2 other enemies within 6 yards, once every 8 sec." },
         { name = "Runic Rime",
-          text = "After your Icy Touch hits an enemy, your next Frostbolt on it within 6 sec forms one more Icicle " ..
-              "at half damage." },
+          text = "After your Icy Touch hits, your next 2 Frostbolts within 10 sec each form one more Icicle at 70% " ..
+              "damage." },
         { name = "Deep Freeze",
-          text = "Your Icicles deal 20% more damage to enemies already in your Frostbite." },
+          text = "Every fifth Icicle that strikes an enemy freezes its heart: your next Frostbolt deals 40% more." },
         { name = "Glacial Wound",
-          text = "Ice Lance's second Icicle leaves Glacial Wound: 20% of your spell power over 6 sec. A new wound " ..
+          text = "Ice Lance's second Icicle leaves Glacial Wound: 55% of your spell power over 6 sec. A new wound " ..
               "keeps what is left of the last." },
         { name = "Permafrost",
-          text = "Cone of Cold's Icicles slow their enemies by 20% for 3 sec; your next Frostbolt Icicle on each in " ..
-              "that time deals 25% more damage." },
+          text = "Your Icicles slow their enemy by 20% for 3 sec; a Frostbolt Icicle on a slowed enemy deals 40% " ..
+              "more." },
         { name = "Whiteout",
-          text = "Blizzard's Icicles also hit up to 2 other enemies within 6 yards for 40% of their damage; with " ..
-              "none near, the Icicle deals 20% more." },
+          text = "Blizzard's and Cone of Cold's Icicles also hit up to 2 other enemies within 6 yards for 40% of " ..
+              "their damage. Alone, Frostbolt's Icicles deal 30% more." },
         { name = "Cold Front",
-          text = "Every third Icicle strike makes your next Frostbolt within 5 sec instant. Ice Lance's two Icicles " ..
-              "count as two." },
+          text = "Every sixth Icicle strike makes your next Frostbolt within 5 sec instant. Ice Lance's two " ..
+              "Icicles count as two." },
       },
       builds = {
         { name = "The Lancer", mods = { "Twin Fangs", "Cold Snap", "Glacial Wound" },
@@ -966,63 +976,66 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_PhoenixWake",
       keywords = "mage fire pyroblast fire blast phoenix ember bird burn trail flock flame shock lava burst " ..
-          "flamestrike scorch fire ward",
+          "flamestrike scorch nest impact",
       slots = { "Phoenix", "Flight", "Wake" },
       builtFrom = "Pyroblast",
       spentWith = "Fire Blast",
       resource = "A Phoenix Ember, 8 sec",
       core = "Pyroblast leaves a Phoenix Ember on its target for 8 sec (one at a time: a new Pyroblast moves it). " ..
-          "Fire Blast on that target calls the phoenix: it dives from the sky above you onto the target at 20 yards " ..
-          "a second, burning up to 4 enemies under its path for 25% of that Pyroblast's damage each, and strikes " ..
-          "the target for 55% and burns it for 30% of your spell power over 6 sec (Phoenix Burn). Pyroblast deals " ..
-          "15% more to a target with your Phoenix Burn. Flame Shock: crossing your Flame Shock target, the " ..
-          "phoenix erupts for 20% of your spell power on up to 3 enemies within 6 yards (once a phoenix).",
-      loop = "Pyroblast, then Fire Blast the same target; the phoenix burns the enemies between you and it.",
+          "Fire Blast on that target calls the phoenix: it dives from the sky above you onto the target at 20 " ..
+          "yards a second, burning up to 4 enemies under its path for 25% of that Pyroblast's damage each. It " ..
+          "strikes the target for 50%, and its impact burns every other enemy within 8 yards (up to 4) for 40%. " ..
+          "Every enemy the strike or the impact hits burns with Phoenix Burn, 30% of your spell power over 6 sec. " ..
+          "Pyroblast deals 15% more to a target with your Phoenix Burn. Flame Shock: crossing your Flame Shock " ..
+          "target, the phoenix erupts for 20% of your spell power on up to 3 enemies within 6 yards (once a " ..
+          "phoenix). Alone: no other enemy within 8 yards of the phoenix's target.",
+      loop = "Pyroblast, then Fire Blast the same target; the phoenix burns the enemies between you and it, and " ..
+          "about it.",
       mods = {
         { name = "Sun Talon",
-          text = "The phoenix strikes the Ember's target for 50% more: 82% of the Pyroblast's damage." },
+          text = "The phoenix strikes the Ember's target for 35% more: 68% of the Pyroblast's damage." },
         { name = "Broadwing",
-          text = "The phoenix's path is 6 yards wide instead of 3, and enemies in it take 30% of the Pyroblast's " ..
-              "damage instead of 25%." },
+          text = "The phoenix's path is 6 yards wide instead of 3; enemies under it take 35% of the Pyroblast's " ..
+              "damage, and its impact 50% instead of 40%." },
         { name = "Ashen Flock",
-          text = "Three phoenixes dive instead, each with a third of the damage. Each one whose flight ends makes " ..
-              "your next Pyroblast cast 5% faster, up to 15%, for 6 sec." },
+          text = "Three phoenixes dive instead, each with 40% of the damage (120% in all). Each one whose flight " ..
+              "ends makes your next Pyroblast cast 5% faster, up to 15%, for 6 sec." },
         { name = "Flamekeeper",
-          text = "Releasing the phoenix on your Flame Shock target also deals 20% of your spell power as Fire " ..
-              "damage to it." },
+          text = "Released on your Flame Shock target, the phoenix strikes it 35% harder." },
         { name = "Lava Flock",
-          text = "A Lava Burst hit on the Ember's target adds one more bird to that phoenix, dealing 30% of its " ..
+          text = "A Lava Burst hit on the Ember's target adds one more bird to that phoenix, with 60% of its " ..
               "damage (one for each Ember)." },
         { name = "Homeward Flame",
           text = "The phoenix dives twice as fast, 40 yards a second. When its flight ends, Fire Blast's cooldown " ..
               "is 2 sec shorter." },
         { name = "Death Spiral",
-          text = "After its strike, the phoenix circles the Ember's target for 2 sec, then strikes it again for 25% " ..
-              "of the Pyroblast's damage." },
+          text = "After its strike, the phoenix circles the Ember's target for 2 sec, then strikes it again for " ..
+              "35% of the Pyroblast's damage." },
         { name = "Wild Flight",
-          text = "After its strike, the phoenix swoops through up to 2 other enemies within 10 yards of the Ember's " ..
-              "target, striking each for 25% of the Pyroblast's damage." },
+          text = "After its strike, the phoenix swoops through up to 2 other enemies within 10 yards of the " ..
+              "Ember's target, striking each for 40% of the Pyroblast's damage. Alone, it strikes its target 30% " ..
+              "harder." },
         { name = "Blazing Path",
-          text = "The first time a phoenix flies through your Flamestrike, it deals 20% of your spell power as " ..
-              "Fire damage to up to 4 enemies in it." },
+          text = "The first time each bird flies through your Flamestrike, it deals 40% of your spell power as " ..
+              "Fire damage to up to 4 enemies in it. Alone, it strikes its target 25% harder." },
         { name = "Hot Pursuit",
-          text = "A Scorch hit on the Ember's target makes your next phoenix strike its target for 25% more damage " ..
-              "(8 sec)." },
+          text = "A Scorch hit on the Ember's target makes all of your next phoenix's hits deal 30% more (8 sec)." },
         { name = "Scorched Earth",
-          text = "The phoenix leaves a trail of fire for 4 sec: up to 5 enemies on it burn for 6% of the " ..
+          text = "The phoenix leaves a trail of fire for 4 sec: up to 5 enemies on it burn for 12% of the " ..
               "Pyroblast's damage every second. Trails don't stack." },
         { name = "Clinging Embers",
-          text = "Enemies the phoenix strikes burn for 25% more of that hit over 6 sec. A new burn keeps what is " ..
+          text = "Enemies the phoenix strikes burn for 40% more of that hit over 6 sec. A new burn keeps what is " ..
               "left of the last." },
         { name = "Rebirth",
-          text = "When the phoenix's flight ends, it bursts for 35% of the Pyroblast's damage to up to 5 enemies " ..
+          text = "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's damage to up to 5 enemies " ..
               "within 6 yards of it. A flock bursts once." },
         { name = "Wildfire Return",
-          text = "When the phoenix's flight ends, your Flame Shock on its target lasts 2 sec longer, up to 6 sec " ..
-              "for each cast." },
-        { name = "Emberguard",
-          text = "When the phoenix's flight ends while your Fire Ward is up, you gain an absorb of 40% of your " ..
-              "spell power for 6 sec, once every 12 sec." },
+          text = "When the phoenix's flight ends, your Flame Shock on its target spreads to up to 4 enemies within " ..
+              "8 yards, and its impact deals 30% more to enemies with your Flame Shock. Alone, it strikes your " ..
+              "Flame Shock target 35% harder." },
+        { name = "Phoenix Nest",
+          text = "When the phoenix's flight ends, it leaves a nest of fire 6 yards wide for 6 sec: every second, " ..
+              "6% of the Pyroblast's damage to up to 5 enemies in it." },
       },
       builds = {
         { name = "The Sun", mods = { "Sun Talon", "Homeward Flame", "Scorched Earth" },
@@ -1039,62 +1052,65 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralHorizon",
       keywords = "mage arcane barrage orb star bolt cleave pierce explosion field arcane blast arcane explosion " ..
-          "starfire lightning bolt moonfire frost nova arcane shot evocation shield",
+          "burst lightning bolt moonfire arcane missiles fire blast unstable binary",
       slots = { "Orbit", "Discharge", "Ending" },
       builtFrom = "Arcane Barrage",
       spentWith = "The Orb fires on its own",
       resource = "One Arcane Orb, 6 sec",
       core = "Arcane Barrage also sets an Arcane Orb loose, at most once every 12 sec. It flies at your target " ..
           "until it reaches an enemy, then drifts on slowly; for 6 sec it fires a bolt every second at that target " ..
-          "(else the nearest enemy) within 10 yards of it, for 20% of the Barrage's damage. As it is set loose it " ..
-          "strikes your target for two bolts. A new Orb replaces the last. Arcane Blast on the Orb's target makes " ..
-          "its next bolt deal 35% more. Arcane Explosion within 8 yards of the Orb pulses for a bolt on up to 5 " ..
-          "enemies near it, once every 4 sec. Starfire on the Orb's target makes its next bolt also hit one other " ..
-          "enemy within 8 yards for half.",
-      loop = "Arcane Barrage whenever the Orb is ready; fight around its path while it fires.",
+          "(else the nearest enemy) within 10 yards of it, for 20% of the Barrage's damage. Each bolt bursts as it " ..
+          "hits: every other enemy within 6 yards of its target (up to 4) takes 60% of the bolt. As it is set " ..
+          "loose it strikes your target for one bolt. A new Orb replaces the last. Arcane Blast on the Orb's " ..
+          "target makes its next bolt deal 35% more. Arcane Explosion within 8 yards of the Orb pulses for a bolt " ..
+          "on up to 5 enemies near it, once every 4 sec.",
+      loop = "Arcane Barrage whenever the Orb is ready; fight around it while its bolts burst through the pack.",
       mods = {
         { name = "Wandering Star",
-          text = "Each enemy the Orb passes through takes two bolts' damage (40% of the Barrage's damage), once (up " ..
-              "to 5)." },
+          text = "Each enemy the Orb passes through takes two bolts' damage (40% of the Barrage's damage), once " ..
+              "(up to 5)." },
         { name = "Event Horizon",
-          text = "The Orb flies to its target's position and stays there. Its bolts deal 50% more damage to enemies " ..
+          text = "The Orb flies to its target's position and stays there. Its bolts deal 20% more to enemies " ..
               "within 5 yards of it." },
         { name = "Satellite",
-          text = "The Orb circles you, 4 yards out, for 8 sec instead of 6, and its bolts reach 40 yards instead of " ..
-              "10." },
+          text = "The Orb circles you, 4 yards out, for 8 sec instead of 6, and its bolts reach 40 yards instead " ..
+              "of 10." },
         { name = "Orbital Lightning",
-          text = "A Lightning Bolt hit on the Orb's target commands an extra bolt of Nature damage, once every 4 " ..
-              "sec." },
+          text = "A Lightning Bolt hit on the Orb's target commands a strike of three bolts' worth of Nature " ..
+              "damage (it bursts like a bolt), once every 4 sec." },
         { name = "Starward Satellite",
-          text = "The Orb's bolts deal 20% more damage to your Moonfire target, and extend that Moonfire by 1 sec " ..
-              "(up to 4 sec for each cast), once every 2 sec." },
+          text = "The Orb's bolts deal 30% more to your Moonfire target, and their bursts spread that Moonfire to " ..
+              "the enemies they hit." },
         { name = "Astral Focus",
-          text = "Bolts deal 60% more damage to the Orb's target: 32% of the Barrage's damage." },
+          text = "Bolts deal 20% more to the Orb's target." },
         { name = "Constellation",
-          text = "Each bolt also strikes up to 2 other enemies in range for 75% of its damage." },
+          text = "Each bolt also strikes up to 2 other enemies in range for 50% of its damage. Alone, it strikes " ..
+              "its target again for 35%." },
         { name = "Prismatic Lance",
           text = "Each bolt becomes a lance that also pierces up to 3 enemies behind its target, for 80% of its " ..
-              "damage." },
-        { name = "Shattering Orbit",
-          text = "A bolt on your Frost Nova target also strikes one other enemy in your Frost Nova within 8 yards " ..
-              "for half its damage." },
+              "damage. Alone, bolts deal 15% more." },
+        { name = "Arcane Resonance",
+          text = "While the Orb is out, each Arcane Missile that hits its target makes the Orb fire a bolt too (up " ..
+              "to 5 a channel)." },
         { name = "Distant Spark",
-          text = "An Arcane Shot hit on the Orb's target makes its next bolt within 5 sec also pierce one more " ..
-              "enemy within 8 yards for half its damage." },
+          text = "A Fire Blast hit on the Orb's target makes the Orb flare: two bolts' worth to every enemy within " ..
+              "8 yards of it, once every 8 sec." },
         { name = "Supernova",
-          text = "When the Orb's time ends, it explodes for 120% of the Barrage's damage (6 bolts) to up to 5 " ..
+          text = "When the Orb's time ends, it explodes for 90% of the Barrage's damage (4.5 bolts) to up to 5 " ..
               "enemies within 8 yards." },
         { name = "Dying Light",
-          text = "When the Orb's time ends, it fires 3 last bolts at your target (else its own), each for 60% of " ..
-              "the Barrage's damage." },
+          text = "When the Orb's time ends, it fires 3 last bolts at your target (else its own), each 26% of the " ..
+              "Barrage's damage, bursting like any bolt." },
         { name = "Astral Remnant",
-          text = "When the Orb's time ends, it leaves a field 6 yards wide for 6 sec: every second, a bolt's damage " ..
-              "to up to 5 enemies in it (120% of the Barrage's damage in all)." },
-        { name = "Evoked Remnant",
-          text = "Finishing Evocation while the Orb is out makes it last 2 sec longer, once for each Orb." },
-        { name = "Astral Shelter",
-          text = "Setting the Orb loose while your Power Word: Shield is on you grants an absorb of 25% of your " ..
-              "spell power for 6 sec, once every 12 sec." },
+          text = "When the Orb's time ends, it leaves a field 6 yards wide for 6 sec: every second, 80% of a " ..
+              "bolt's damage to up to 5 enemies in it." },
+        { name = "Unstable Orb",
+          text = "Each Arcane Blast hit on the Orb's target (and Arcane Explosion near it, at most every 2 sec) " ..
+              "charges it, up to 5. When its time ends, it bursts for 1.5 bolts a charge on up to 5 enemies within " ..
+              "8 yards." },
+        { name = "Binary Star",
+          text = "When the Orb's time ends, a smaller Orb splits off and fires 4 more bolts, one a second, at 85% " ..
+              "(they burst too)." },
       },
       builds = {
         { name = "The Comet", mods = { "Wandering Star", "Astral Focus", "Supernova" },
