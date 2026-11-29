@@ -104,7 +104,7 @@ def simulate(sim, picks):
                 sim.at(2.0 * i, lambda s: s.heal('Reversion', tick * 1.25 * s.p.healing_done, rune=True,
                                                  modifiers=False, can_crit=False))
         else:
-            per_tick = (D.effect(RENEW, 0) + D.coefficient(RENEW, 'dot') * sim.p.healing_power / 5)
+            per_tick = D.effect(RENEW, 0) + D.coefficient(RENEW, 'dot') * sim.p.healing_power   # dot_bonus is per tick
             for i in range(1, 6):
                 sim.at(3.0 * i, lambda s: s.heal('Renew', per_tick, can_crit=False))
         add_echo()

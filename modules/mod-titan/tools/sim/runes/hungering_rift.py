@@ -80,8 +80,11 @@ WARLOCK_DOTS = {'Corruption', 'Curse of Agony', 'Unstable Affliction', 'Immolate
 
 
 def candidates(picks, count):
+    """The rotations a good player would weigh (each run; the best kept): where the damage over time goes in the
+    pack; with Painful Anchoring, Shadow Word: Pain played or not."""
     spreads = ('all', 'corruption', 'main') if count > 1 else ('main',)
-    return [{'spread': s} for s in spreads]
+    pains = (True, False) if picks is not None and SLOTS[1][picks[1]] == 'Painful Anchoring' else (False,)
+    return [{'spread': s, 'pain': p} for s in spreads for p in pains]
 
 
 def simulate(sim, picks):
@@ -285,7 +288,7 @@ def play(sim, picks, policy):
     # ---- the rotation ----------------------------------------------------------------------------------------------
     spread = policy.get('spread', 'main')
     kit = ['Corruption', 'Curse of Agony', 'Unstable Affliction', 'Immolate (over time)']
-    if has('Painful Anchoring'):
+    if policy.get('pain'):
         kit.append('Shadow Word: Pain')
 
     def targets_of(name):

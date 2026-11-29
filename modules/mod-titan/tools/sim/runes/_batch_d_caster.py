@@ -1,10 +1,9 @@
 """Shared helpers for batch D's caster runes (30, 31, 34, 35, 36, 37): kept out of engine.py on purpose (a module
 starting with '_' is not a rune: run.py skips it).
 
-- PLAYER_POWER: src/rune_power.cpp:34 (PLAYER_DAMAGE_POWER 1.3) and :49-54 (DamagePower): every damage spell of a
-  player's on a creature that is not one of the runes' own (rune_power.h's DAMAGE list) is raised 1.3 times; the
-  runes' own are raised RUNE_DAMAGE_POWER (2.0, engine.RUNE_DAMAGE) instead, never both. The engine does not apply the
-  1.3, so the core spells here do (core()).
+- src/rune_power.cpp:34 (PLAYER_DAMAGE_POWER 1.3) and :49-54 (DamagePower): every damage spell of a player's on a
+  creature that is not one of the runes' own (rune_power.h's DAMAGE list) is raised 1.3 times; the runes' own are
+  raised RUNE_DAMAGE_POWER (2.0) instead, never both. The engine applies both (engine.PLAYER_DAMAGE / RUNE_DAMAGE).
 - The hook runs in Unit::CalculateSpellDamageTaken (Unit.cpp:1518) before the crit, and a spell script's AfterHit
   GetHitDamage() is the damage dealt (Spell.cpp:2973: crit, the 1.3 and everything in it): a rune share of a hit
   (an Icicle of a Frostbolt, the Ember of a Pyroblast, the Orb of an Arcane Barrage) is a share of that.
@@ -20,14 +19,13 @@ import math
 
 from engine import Sim
 
-PLAYER_POWER = 1.3           # src/rune_power.cpp:34
 CREATURE_CRIT = 0.05         # Unit.cpp:418 m_baseSpellCritChance (a summon casting on its own)
 
 
 def core(sim, source, amount, school='arcane', targets=1, kind='spell'):
-    """A core spell's hit (not one of the runes'): the 1.3 of rune_power.cpp on it. Returns the expected damage
-    dealt to each target (miss and crit in it): what a rune's share of the hit is taken from."""
-    return sim.hit(source, amount * PLAYER_POWER, school, kind, targets=targets)
+    """A core spell's hit (not one of the runes': the engine's 1.3 on it). Returns the expected damage dealt to each
+    target (miss, crit and the 1.3 in it): what a rune's share of the hit is taken from."""
+    return sim.hit(source, amount, school, kind, targets=targets)
 
 
 def rune(sim, source, amount, school='arcane', targets=1, crit=None, can_crit=True):

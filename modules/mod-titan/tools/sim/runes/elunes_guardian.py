@@ -10,8 +10,10 @@ The Hero plays a Balance kit at 60: Moonfire and Insect Swarm kept up (on all 5 
 (the baseline: the same, no rune). With the rune, Hunter's Mark (a level-1 ability) is put on the main target first:
 the owl's first strike there is 20% more and the return strike splits (runes.cpp:8977, 9131). A direct Starfire hit
 calls an owl that dives 1 sec later for 37.5% of the Starfire's hit damage (GetHitDamage: before its crit and before
-rune power's 1.3 for players' own spells, applied later in ModifySpellDamageTaken). Options that need another kit's spell (Arcane Shot, Frostbolt, Wrath
-weaving) are played only when they gain: each combination is run with every candidate rotation and the best kept.
+rune power's 1.3 for players' own spells, which ModifySpellDamageTaken applies later). Options that need another
+kit's spell (Arcane Shot, Frostbolt, Wrath weaving) are played only when they gain: each combination is run with
+every candidate rotation and the best kept. In the pack, the dots go on all 5, Insect Swarm only, or the main target
+only (the same choice for the baseline).
 
 Approximations:
 - Rune power: the owl's spells (91301, 91303, 91761, 91762) are on rune_power.h's damage list: doubled; they
