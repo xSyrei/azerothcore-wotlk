@@ -3151,6 +3151,7 @@ namespace
     void Strike(Player* player, Unit* target, uint32 spellId, float amount);
     void AddDot(Player* player, Unit* target, uint32 spellId, float fresh, int32 ms);
     void Mend(Player* player, Unit* ally, uint32 spellId, float amount);
+    AuraEffect* RankedEffect(Unit* unit, uint32 firstRank, ObjectGuid caster);
     void Ward(Player* player, Unit* unit, uint32 spellId, float amount);
     void ExtendAura(Aura* aura, int32 ms, int32 most);
     float SchoolBonus(Player* player, SpellSchoolMask school);
@@ -3871,7 +3872,7 @@ namespace
             Refresh(player, ally, SPELL_WIDENING_WATERS,
                 std::max<int32>(1, int32(WellPower(player) * WIDENING_POWER / WIDENING_TICKS)));
         if (HasWellMarker(player, MOD_JADE_CURRENT))
-            if (AuraEffect const* mist = ally->GetAuraEffect(SPELL_SOOTHING_MIST, EFFECT_0, me))
+            if (AuraEffect const* mist = RankedEffect(ally, SPELL_SOOTHING_MIST, me))
                 Mend(player, ally, SPELL_JADE_CURRENT, mist->GetAmount() * JADE_CURRENT_SHARE);
         if (effective <= 0)
             return;
@@ -3918,11 +3919,18 @@ namespace
             WellHeal(player, bearer, allies[count], amount * GUIDED_SHARE);
     }
 
+    // The first effect of any rank of a spell's aura of the caster's on the unit (the Monk's spells have ranks).
+    AuraEffect* RankedEffect(Unit* unit, uint32 firstRank, ObjectGuid caster)
+    {
+        Aura* aura = unit->GetAuraOfRankedSpell(firstRank, caster);
+        return aura ? aura->GetEffect(EFFECT_0) : nullptr;
+    }
+
     // Soothing Mist's channel target, while the Hero channels it.
     Unit* MistChannelTarget(Player* player)
     {
         Spell* channel = player->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-        if (!channel || channel->m_spellInfo->Id != SPELL_SOOTHING_MIST)
+        if (!channel || channel->m_spellInfo->GetFirstRankSpell()->Id != SPELL_SOOTHING_MIST)
             return nullptr;
         return ObjectAccessor::GetUnit(*player, player->GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT));
     }
@@ -12195,7 +12203,7 @@ class spell_titan_rune_mist_technique : public SpellScript
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
         if (first == SPELL_ENVELOPING_MIST && HasMistMarker(player, MOD_COMFORTING_VEIL))
         {
-            AuraEffect const* mist = target->GetAuraEffect(SPELL_ENVELOPING_MIST, EFFECT_0, player->GetGUID());
+            AuraEffect const* mist = RankedEffect(target, SPELL_ENVELOPING_MIST, player->GetGUID());
             if (!mist)
                 return;
             if (state.LesserTarget && state.LesserTarget != ally->GetGUID())
@@ -12968,9 +12976,10 @@ public:
     // Peaceful Focus (the Wandering Mist): Soothing Mist 10% stronger on a target wearing the Hero's Enveloping Mist.
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
-        if (target && healer && spellInfo && spellInfo->Id == SPELL_SOOTHING_MIST && healer->IsPlayer()
+        if (target && healer && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_SOOTHING_MIST
+            && healer->IsPlayer()
             && HasMistMarker(healer, MOD_PEACEFUL_FOCUS) && healer->HasAura(SPELL_RUNE_WANDERING_MIST)
-            && target->HasAura(SPELL_ENVELOPING_MIST, healer->GetGUID()))
+            && target->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, healer->GetGUID()))
             heal = uint32(heal * (1.0f + PEACEFUL_PCT / 100.0f));
     }
 

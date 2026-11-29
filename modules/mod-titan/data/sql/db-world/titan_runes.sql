@@ -121,13 +121,15 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (379, 'spell_titan_rune_earth_shield_heal');
 
 -- The Rune of the Wandering Mist: Soothing Mist's cast and ticks; Enveloping Mist and Vivify woven into the channel.
+-- Every rank (negative ids: the Monk's spells have ranks, client-patch/patch_ranks.py; the first rank's alone left the
+-- rune doing nothing past level 10).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_soothing_mist_cast',
     'spell_titan_rune_soothing_mist', 'spell_titan_rune_mist_technique');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(90300, 'spell_titan_rune_soothing_mist_cast'),
-(90300, 'spell_titan_rune_soothing_mist'),
-(90301, 'spell_titan_rune_mist_technique'),
-(90303, 'spell_titan_rune_mist_technique');
+(-90300, 'spell_titan_rune_soothing_mist_cast'),
+(-90300, 'spell_titan_rune_soothing_mist'),
+(-90301, 'spell_titan_rune_mist_technique'),
+(-90303, 'spell_titan_rune_mist_technique');
 
 -- Their heals, heals over time and absorbs are the scripts' (shares of healing done, power already in it).
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (90792, 90793, 90794, 90811, 90812, 90813, 90814);

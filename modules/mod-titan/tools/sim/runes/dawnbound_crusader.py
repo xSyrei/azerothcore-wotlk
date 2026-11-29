@@ -1,8 +1,8 @@
 """Rune of the Dawnbound Crusader (29), its healing side: src/runes.cpp DawnPower, SwearVow, DawnEcho, SendEcho,
 DawnAbility, DawnTick (runes.cpp:4545-4812), spell_titan_rune_dawn_vow / _judgement / _dawn_echo
-(runes.cpp:12311-12367);
-constants at runes.cpp:1083-1118. The echo's share is the tooltip's (35% of power); rune power triples its heal
-(rune_power.h HEALING: 90894) and shield (SHIELDS: 90900), doubles its strikes (DAMAGE: 90895, 93291, 93292).
+(runes.cpp:12311-12367); constants at runes.cpp:1083-1118. The echo's share is the tooltip's (35% of power); rune
+power triples its heal (rune_power.h HEALING: 90894) and shield (SHIELDS: 90900), doubles its strikes (DAMAGE: 90895,
+93291, 93292).
 
 The Hero heals a 5-ally group (0 the tank, 1-2 melee near them, 3 a ranged ally, 4 the Hero). Without the rune:
 Beacon of Light on the tank (its copies of Holy Light and Holy Shock), Holy Shock on cooldown, Earth Shield on the
@@ -27,7 +27,8 @@ Approximations:
 - Earth Shield's heal: once every 3 sec on the tank, 6 charges. Absorbs count whole; raw healing.
 
 On Dixecups (1797 Holy spell damage, 1028 attack power: the power is 1797) the echoes are 67% of the Healer's
-(TITAN_SIM_DAWN_PROFILE=dixecups runs it so).
+(TITAN_SIM_DAWN_PROFILE=dixecups runs it so): best 3388 hps (x1.05 over its 3241 baseline, Mercy /
+Sunburst / Steadfast), worst 1579 (x0.49).
 """
 
 import os

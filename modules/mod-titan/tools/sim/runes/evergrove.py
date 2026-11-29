@@ -21,8 +21,9 @@ Approximations:
 - Thorned Grove: Thorns is on all five before the pull (30 min). Swift Grove: Nature's Swiftness (3 min) on the first
   stack built. Innervating Grove: Innervate (3 min, a global cooldown) on an ally with only their own Rejuvenation.
 - Lifebound: Lifebloom kept on one ally (it blooms after 7 sec; a global cooldown each), the ally whose stack runs out
-  first, is a weaker Rejuvenation (LIFEBLOOM_ROLLING): never cast, the option does nothing. Regrowth's Root: Regrowth as the filler, on the ally whose stack runs out first (on a full stack its growth
-  renews them all), heals less than Nourish (ROOT_FILLER), so it is never cast: the option does nothing.
+  first, is a weaker Rejuvenation (LIFEBLOOM_ROLLING): never cast, the option does nothing.
+- Regrowth's Root: Regrowth as the filler, on the ally whose stack runs out first (on a full stack its growth renews
+  them all), heals less than Nourish (ROOT_FILLER), so it is never cast: the option does nothing.
 - Rooted Touch: Healing Touch renews only the extra ones, not their own; a Rejuvenation renews both in a global
   cooldown against Healing Touch's 3 sec cast, so it is never cast: it does nothing in the model.
 - Grove Shelter: only when a stack becomes full by a growth; Swiftmend's eaten Rejuvenation comes back with the extra
@@ -49,7 +50,7 @@ ALLIES = 5
 REFRESH_WITHIN = 3.0
 NOURISH_HOT_BONUS = 1.2
 # Regrowth's Root: Regrowth as the filler (renewing the stack that runs out first) heals less than Nourish with the
-# Rejuvenations doing the growing (9946 against 10008 hps on average without it): a good player never casts it, so False.
+# Rejuvenations doing the growing (9946 against 10008 hps on average without it): never cast, so False.
 ROOT_FILLER = False
 # Lifebound: a Lifebloom kept rolling (a global cooldown each, its bloom growing a stack) is a weaker Rejuvenation
 # (10660 against 10891 hps on average for Gentle Seeking, which does nothing): False, never cast.

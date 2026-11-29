@@ -4,12 +4,9 @@ Peaceful Focus (runes.cpp:12969-12975), the extended hit's MistTechnique call (r
 runes.cpp:1000-1025; the Monk's spells in src/monk.cpp. Rune power triples its heals (rune_power.h HEALING: 90811,
 90812, 90813, 93140, 93141) and shields (SHIELDS: 90814, 93142).
 
-THE CODE AT LEVEL 60: NOTHING. The rune's scripts are bound to the Monk spells' first ranks only
-(data/sql/db-world/titan_runes.sql:127-130: 90300, 90301, 90303, not -90300...), and MistChannelTarget, Comforting
-Veil, Jade Current and Peaceful Focus compare the first rank's id (runes.cpp:3920, 12205, 3901, 12971); a level-60
-Hero knows Soothing Mist rank 6 (91034), Vivify and Enveloping Mist's later ranks (wildcard.cpp:937: abilities rank
-up by themselves). No Wandering Mist, no weave: the rune plays as the class kit (every pick = the baseline). Run
-with TITAN_SIM_MIST_FIXED=1 to model it as meant (every rank).
+The rune's scripts were bound to the Monk spells' first ranks only, so past level 10 it did nothing (a level 60
+Hero knows Soothing Mist rank 6); fixed: they bind every rank (titan_runes.sql) and compare first ranks (runes.cpp).
+TITAN_SIM_MIST_FIXED=0 models the old code (every pick = the baseline).
 
 The Hero heals a 5-ally group (0 the tank, 1-4 the others). Both: Renewing Mist (9 sec), Riptide and Holy Shock on
 cooldown, Renew on three others (one every 5 sec); Enveloping Mist kept on the tank (its 30% on the Hero's heals there,
@@ -45,7 +42,7 @@ SLOTS = [
     ['Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Holy Thread', 'Chain of Jade'],
     ['Effortless Breathing', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath', 'Earthen Cocoon'],
 ]
-FIXED = os.environ.get('TITAN_SIM_MIST_FIXED') == '1'
+FIXED = os.environ.get('TITAN_SIM_MIST_FIXED', '1') == '1'   # the scripts bind every rank now (titan_runes.sql)
 
 # runes.cpp:1011-1025
 WANDER_SHARE, DRIFTING_SHARE, VEIL_SHARE, VIVACIOUS_SHARE = 0.25, 0.15, 0.3, 0.3

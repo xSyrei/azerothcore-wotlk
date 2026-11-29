@@ -1,7 +1,7 @@
 """Rune of the Wellspring (25), healer: src/runes.cpp WellTouch, WellShield, WellHeal, ReleaseWell
-(runes.cpp:3786-3925), spell_titan_rune_chain_heal (runes.cpp:12042-12068), spell_titan_rune_earth_shield_heal (runes.cpp:12071-12088);
-constants at runes.cpp:965-998. The stored shares are the tooltip's; rune power (rune_power.h HEALING: 90792, 90794,
-93191-93194; SHIELDS: 90793, 93195) triples them.
+(runes.cpp:3786-3925), spell_titan_rune_chain_heal (runes.cpp:12042-12068), spell_titan_rune_earth_shield_heal
+(runes.cpp:12071-12088); constants at runes.cpp:965-998. The stored shares are the tooltip's; rune power
+(rune_power.h HEALING: 90792, 90794, 93191-93194; SHIELDS: 90793, 93195) triples them.
 
 The Hero heals a 5-ally group (0 the tank, their Earth Shield bearer; 1-3 the others; 4 the Hero): Earth Shield kept
 on the tank, Holy Shock and Riptide on cooldown on the tank, a shield every 6 sec and Renew on three allies (one every

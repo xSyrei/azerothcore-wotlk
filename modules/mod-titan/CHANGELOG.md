@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-27: The Firepit Ignites
 
+- **Fixed: the Rune of the Wandering Mist did nothing past level 10.** Its effects only answered the first rank of
+  Soothing Mist, Vivify and Enveloping Mist; they now work with every rank.
 - **Firepit scaling**: enemies now hit harder as the waves climb (from wave 30, and much faster after 45), and groups
   face a steeper curve: each extra Hero adds 80% enemy health (was 55%) and 10% enemy damage. Alone the curve stays
   gentle until wave 45.
