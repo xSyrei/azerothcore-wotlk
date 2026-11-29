@@ -197,21 +197,22 @@ namespace
         SPELL_CONDUIT_AFTERSHOCK_TICK   = 95462,
         SPELL_MAELSTROM_WEAPON          = 53817,
 
-        SPELL_RUNE_ECHOING_THUNDER      = 90770,
-        SPELL_THUNDERFIELD_MARCH        = 90772,    // the charge: a small storm about the Hero
-        SPELL_THUNDER_ECHO              = 90774,
-        SPELL_THUNDER_ECHO_BURST        = 90775,    // a burst about the Shield Slam target, its look
-        SPELL_SHELTERING_REVERBERATION  = 90776,
-        SPELL_DEAFENING_IMPACT          = 90777,
+        SPELL_RUNE_ECHOING_THUNDER      = 90770,    // its procs: the Hero's dodges, parries and blocks
+        SPELL_THUNDER                   = 90771,    // Thunder held: a stack for each 1% of maximum health
+        SPELL_STORMSTEP                 = 90773,    // while Thunder holds any (the dodge and parry: the roll's hook)
+        SPELL_THUNDER_STRIKE            = 90774,    // the releases' strike (it was the echo)
+        SPELL_THUNDER_STRIKE_BURST      = 90775,    // Thunder Clap's release about the Hero (its look)
+        SPELL_THUNDER_WARD              = 90776,    // the released Thunder (it was Sheltering Reverberation)
+        SPELL_DEAFENING_PEAL            = 90777,    // attack speed 4% slower
+        SPELL_COMMANDING_THUNDER        = 90778,    // Revenge's target deals the Hero 3% less
         SPELL_THUNDER_MODIFIER_FIRST    = 93200,    // + slot * 5 + choice (90780-90788 retired)
         SPELL_THUNDERFIELD              = 93215,    // the field laid on the ground (its look)
-        SPELL_THUNDER_BURST             = 93216,    // Earth Shock in the field
-        SPELL_STORMHEART                = 93217,
+        // 90772 (the field about the Hero), 93216 (Thunder Burst), 93217 (Stormheart's strike) and 93222 (Tidal
+        // Shield's absorb) went with the echo.
         SPELL_FLAME_ECHO                = 93218,    // its tick 93219
         SPELL_FLAME_ECHO_TICK           = 93219,
         SPELL_FROST_ECHO                = 93220,
         SPELL_FROST_ECHO_SLOW           = 93221,
-        SPELL_TIDAL_SHIELD              = 93222,
 
         SPELL_RUNE_WELLSPRING           = 90790,
         SPELL_WELLSPRING_HEAL           = 90792,    // the additional jump
@@ -510,7 +511,7 @@ namespace
         SPELL_BEARS_MOMENTUM            = 91915,    // the next Maul 20% more
         SPELL_URSOC_MEND                = 91916,
         SPELL_SHIELDING_ROOTS           = 91917,
-        SPELL_URSOCS_CHALLENGE          = 91918,
+        // 91918 was Ursoc's Challenge's debuff (the mark's cut, UrsocTakenShare, took its place).
         SPELL_URSOC_NATURE              = 91919,    // the impact's Nature half
         // The Extended Options continue at 93000 (91920 on is full): 25 ids a rune, Red Communion 93000 and the
         // Primal Worldwarden 93025 (tank_runes.cpp), the Sanctified Paragon 93050, the Stormreaver 93075.
@@ -680,6 +681,7 @@ namespace
         SPELL_SHIELDED_ADVANCE          = 93470,
         SPELL_SHIELDED_ADVANCE_WARD     = 93471,
         SPELL_IRON_MENDING              = 93472,
+        SPELL_COMMANDING_FORCE          = 93473,    // the impact's enemies deal the Hero 4% less
         SPELL_PRAYER_OF_HEALING         = 596,
         SPELL_BINDING_HEAL              = 32546,
         SPELL_PRAYER_OF_MENDING_BUFF    = 41635,    // its ranks 48110, 48111
@@ -938,45 +940,49 @@ namespace
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
     constexpr uint32 LIGHTNING_SHIELD_FAMILY_FLAG = 0x400;      // SpellFamilyFlags0
 
-    // Echoing Thunder's modifiers (its Extended Options, a redesign): slot (0 Field, 1 Echo, 2 Resonance) x 5 +
+    // Echoing Thunder's modifiers (its redesign, the avoidance tank): slot (0 Charge, 1 Release, 2 Resonance) x 5 +
     // choice.
     enum ThunderModifier : uint8
     {
-        MOD_LINGERING_THUNDER, MOD_MARCH_OF_THE_STORM, MOD_ROLLING_FRONT, MOD_STORMHEART, MOD_CONSECRATED_STORM,
-        MOD_REVERBERATING_IMPACT, MOD_FOCUSED_PEAL, MOD_DISTANT_RUMBLE, MOD_FLAME_ECHO, MOD_FROST_ECHO,
+        MOD_STORM_REFLEXES, MOD_BULWARK_THUNDER, MOD_ROLLING_FRONT, MOD_STORMHEART, MOD_CONSECRATED_STORM,
+        MOD_REVERBERATING_IMPACT, MOD_FOCUSED_PEAL, MOD_DEAFENING_PEAL, MOD_FLAME_ECHO, MOD_FROST_ECHO,
         MOD_COMMANDING_THUNDER, MOD_SHELTERING_REVERBERATION, MOD_DEAFENING_IMPACT, MOD_REVENGE_OF_THE_STORM,
         MOD_TIDAL_SHIELD,
     };
 
-    // Echoing Thunder's tuning: Thunder Clap lays a Thunderfield where the Hero stands for 16 sec (8 yards about).
-    // Standing in it, Shield Slam releases a Thunder Echo in a 90 degree cone 10 yards toward its target: 42% of the
-    // slam's damage before mitigation, Nature, to up to 5 enemies; 2 sec apart. Revenge in the field: the next echo
-    // 20% more (6 sec); Earth Shock on an enemy in it: 20% of attack power as Nature to up to 4 within 6 yards of
-    // it, 8 sec apart.
-    constexpr int32 THUNDERFIELD_MS = 16000, LINGERING_FIELD_MS = 19000, REVENGE_CHARGE_MS = 6000;
-    constexpr float THUNDERFIELD_RADIUS = 8.0f, ECHO_SHARE = 0.42f, ECHO_CONE = 10.0f, ECHO_HALF_ARC = float(M_PI) / 4;
-    constexpr std::size_t ECHO_TARGETS = 5, THUNDER_BURST_TARGETS = 4;
-    constexpr uint32 ECHO_EVERY_MS = 2000, THUNDER_BURST_EVERY_MS = 8000;
-    constexpr float REVENGE_ECHO = 1.2f, THUNDER_BURST_AP = 0.2f, THUNDER_BURST_RADIUS = 6.0f;
-    // Its options: Lingering Thunder (9 sec, the field's first echo 15% more), March of the Storm (the field goes
-    // with the Hero, 10% more), Rolling Front (laid under their enemy within 10 yards, 20% more), Stormheart (goes
-    // with them; with Lightning Shield, 20% of spell power as Nature to the slam's target), Consecrated Storm (in
-    // their Consecration too: 20% more, 30% more threat); Reverberating Impact (a 6 yard burst about the target),
-    // Focused Peal (the target alone, 60% more), Distant Rumble (15 yards, 30% more beyond 10), Flame Echo (their
-    // Flame Shock target: 30% of it over 6 sec), Frost Echo (their Frost Fever target: 20% of attack power as Frost,
-    // 25% slower for 3 sec); Commanding Thunder (twice the threat, the target 10% more), Sheltering Reverberation (3%
-    // of maximum health an enemy hit, 15% at most, 6 sec), Deafening Impact (30% slower for 3 sec; their Thunder
-    // Clap's victims 20% more), Revenge of the Storm (Revenge's echo 40% more, and 10 Rage, 8 sec apart), Tidal
-    // Shield (their Earth Shield on them: 30% of its last heal as a 4 sec absorb, 8 sec apart).
-    constexpr float LINGERING_ECHO = 1.15f, MARCH_ECHO = 1.1f, ROLLING_FRONT_ECHO = 1.2f, ROLLING_FRONT_RANGE = 10.0f;
-    constexpr float STORMHEART_POWER = 0.2f, CONSECRATED_ECHO = 1.2f, CONSECRATED_THREAT = 0.3f;
-    constexpr float REVERBERATING_RADIUS = 6.0f, FOCUSED_ECHO = 1.6f, DISTANT_CONE = 15.0f, DISTANT_MORE = 1.3f;
-    constexpr float FLAME_ECHO_SHARE = 0.3f, FROST_ECHO_AP = 0.2f, COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
-    constexpr float SHELTERING_PCT = 3.0f, SHELTERING_CAP_PCT = 15.0f, DEAFENED_MORE = 1.2f;
-    constexpr float STORM_REVENGE_ECHO = 1.4f, TIDAL_SHIELD_SHARE = 0.3f;
-    constexpr int32 SHELTERING_MS = 6000, DEAFENING_MS = 3000, FLAME_ECHO_MS = 6000, FROST_ECHO_MS = 3000;
-    constexpr int32 STORM_REVENGE_RAGE = 100, TIDAL_SHIELD_MS = 4000;      // Rage in tenths
-    constexpr uint32 STORM_REVENGE_EVERY_MS = 8000, TIDAL_SHIELD_EVERY_MS = 8000;
+    // Echoing Thunder's tuning: each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one
+    // they block 13% (an enemy other than their target's, 40% as much); Thunder holds up to 20% of maximum health
+    // (30% standing in their Thunderfield). While it holds any, Stormstep: they dodge and parry their target's
+    // attacks 3% more often each. Revenge releases it all as Thunder Ward (an absorb of that much, tripled by rune
+    // power, 10 sec, added to what is left), and the release strikes its target for 50% of attack power plus 50% of
+    // the Thunder released, Nature. Thunder Clap releases it the same way, its strike on every enemy within 8 yards
+    // (up to 5) for 25% and 25%, and lays the Thunderfield where they stand for 16 sec (8 yards).
+    constexpr float CHARGE_AVOIDED = 0.27f, CHARGE_BLOCKED = 0.13f, OTHERS_CHARGE = 0.4f;
+    constexpr float THUNDER_HOLD_PCT = 20.0f, FIELD_HOLD_PCT = 30.0f, THUNDERFIELD_RADIUS = 8.0f;
+    constexpr int32 THUNDERFIELD_MS = 16000, THUNDER_WARD_MS = 10000, STORMSTEP_CHANCE = 300;     // hundredths of %
+    constexpr float STRIKE_AP = 0.5f, STRIKE_SHARE = 0.5f, CLAP_AP = 0.25f, CLAP_SHARE = 0.25f, CLAP_RADIUS = 8.0f;
+    constexpr std::size_t CLAP_TARGETS = 5;
+    constexpr float THUNDER_SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER (90776 is a rune shield)
+    // Its options: Storm Reflexes (Stormstep 5% each), Bulwark Thunder (a block 22%), Rolling Front (Thunder Clap
+    // charges 2% of maximum health before it releases), Stormheart (each Lightning Shield orb an enemy's hit takes:
+    // 1% of maximum health, 3 sec apart), Consecrated Storm (in their Consecration: 30% more); Reverberating Impact
+    // (Thunder Clap's strike 50% of the Thunder, up to 8), Focused Peal (Revenge's ward 15% larger), Deafening Peal
+    // (those a strike hits attack 4% slower for 6 sec), Flame Echo (their Flame Shock target: 40% of the strike over
+    // 6 sec), Frost Echo (their Frost Fever target: 25% of attack power as Frost, 25% slower for 3 sec); Commanding
+    // Thunder (Revenge's strike: twice the threat, 10% more, its target 3% less to the Hero for 6 sec), Sheltering
+    // Reverberation (the ward 15% more), Deafening Impact (their Thunder Clap's victims deal them 4% less physical
+    // damage), Revenge of the Storm (Revenge's ward 35% larger and 10 Rage, 8 sec apart), Tidal Shield (their Earth
+    // Shield healing them charges 8% of the heal, 6 sec apart).
+    constexpr int32 REFLEXES_CHANCE = 500;
+    constexpr float BULWARK_BLOCKED = 0.22f, ROLLING_FRONT_PCT = 2.0f, STORMHEART_PCT = 1.0f, CONSECRATED_MORE = 1.3f;
+    constexpr float REVERBERATING_SHARE = 0.5f, FOCUSED_WARD = 1.15f;
+    constexpr float FLAME_ECHO_SHARE = 0.4f, FROST_ECHO_AP = 0.25f, COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
+    constexpr float COMMANDING_LESS_PCT = 3.0f, SHELTERING_WARD = 1.15f, DEAFENING_IMPACT_LESS_PCT = 4.0f;
+    constexpr float STORM_REVENGE_WARD = 1.35f, TIDAL_SHIELD_SHARE = 0.08f;
+    constexpr std::size_t REVERBERATING_TARGETS = 8;
+    constexpr int32 DEAFENING_PEAL_MS = 6000, FLAME_ECHO_MS = 6000, FROST_ECHO_MS = 3000, COMMANDING_MS = 6000;
+    constexpr int32 STORM_REVENGE_RAGE = 100;       // Rage in tenths
+    constexpr uint32 STORMHEART_EVERY_MS = 3000, STORM_REVENGE_EVERY_MS = 8000, TIDAL_SHIELD_EVERY_MS = 6000;
 
     // The Wellspring's modifiers (its Extended Options, a redesign): slot (0 Spring, 1 Current, 2 Undertow) x 5 +
     // choice.
@@ -1350,32 +1356,38 @@ namespace
         MOD_IRON_WALL_OF_IRON,
     };
 
-    // Iron Reckoning's tuning: Shield Block raises a 14 sec Iron Bulwark about the Hero, absorbing up to 15% of their
-    // maximum health from every side (rune_power.cpp makes it 45%). Shield Slam takes 4 sec off Shield Block's
-    // cooldown, Revenge 2, Devastate 1 (IRON_*_SOONER_MS), so it comes round. Each enemy the impact hits mends the Hero
-    // for 2% of their maximum health, 10% at most (IRON_MEND_*: 6% and 30% with rune_power.cpp's healing). Shield Slam
-    // in it releases an Iron impact once: 20% of Shield Slam's hit plus half of what the bulwark absorbed (that part at
-    // most half their attack power), to every enemy within 8 yards (no limit); the bulwark stays. In the bulwark:
-    // Revenge makes the impact 20% stronger, Thunder Clap reach 10 yards, Devastate 15% stronger (each once).
-    constexpr float IRON_BULWARK_PCT = 15.0f, IRON_SLAM_SHARE = 0.2f, IRON_ABSORBED_SHARE = 0.5f, IRON_AP_CAP = 0.5f;
+    // Iron Reckoning's tuning (its rework: healing for each enemy that hits the shield): Shield Block raises a 14 sec
+    // Iron Bulwark about the Hero, absorbing up to 20% of their maximum health from every side (rune_power.cpp makes
+    // it 60%). Shield Slam takes 5 sec off Shield Block's cooldown, Revenge 3, Devastate 2 (IRON_*_SOONER_MS), so it
+    // comes round. Each attack they block while the bulwark holds mends them for 0.4% of their maximum health (1.2%
+    // with rune power), no limit. Shield Slam in it releases an Iron impact once: 20% of Shield Slam's hit plus all
+    // the bulwark absorbed (that part at most 150% of their attack power), to every enemy within 8 yards (no limit);
+    // the bulwark stays. Each enemy it hits mends them for 3.5% of their maximum health, at least 2 enemies' worth, 8
+    // at most (7% to 28%; 21% to 84% with rune power's healing). In the bulwark: Revenge makes the impact 20%
+    // stronger, Thunder Clap reach 10 yards, Devastate 15% stronger (each once).
+    constexpr float IRON_BULWARK_PCT = 20.0f, IRON_SLAM_SHARE = 0.2f, IRON_ABSORBED_SHARE = 1.0f, IRON_AP_CAP = 1.5f;
     constexpr float IRON_RANGE = 8.0f, IRON_CLAP_RANGE = 10.0f, IRON_REVENGE = 1.2f, IRON_DEVASTATE = 1.15f;
     constexpr uint32 IRON_BULWARK_MS = 14000;
-    constexpr int32 IRON_SLAM_SOONER_MS = 4000, IRON_REVENGE_SOONER_MS = 2000, IRON_DEVASTATE_SOONER_MS = 1000;
-    constexpr float IRON_MEND_PCT = 2.0f, IRON_MEND_MOST_PCT = 10.0f;
+    constexpr int32 IRON_SLAM_SOONER_MS = 5000, IRON_REVENGE_SOONER_MS = 3000, IRON_DEVASTATE_SOONER_MS = 2000;
+    constexpr float IRON_MEND_PCT = 3.5f, IRON_MEND_MOST_PCT = 28.0f, IRON_BLOCK_MEND_PCT = 0.4f;
+    constexpr std::size_t IRON_MEND_FLOOR = 2;      // enemies counted at least
     // Its options: Crushing Reprisal (30% more), Wide Reckoning (30% more to every enemy past the first), Immovable
-    // (released as the bulwark ends instead, 125%), Shockwave Reckoning (Shockwave in it releases it once more, 60%),
-    // Concussive Reckoning (Concussion Blow in it: its first target 25% of attack power more); Retaliation (Revenge
-    // 40%), Shaking Ground (after Thunder Clap, 12 yards), Sundering Force (Devastate 30%), Vengeful Devastation
-    // (Devastate in it: the next Revenge 20% more), Rending Impact (their Rend target: 30% of it over 6 sec); Fortified
-    // Bulwark (20% more), Shielded Advance (Shield Slam: 20% faster and 3% of maximum health absorbed, 4 sec),
-    // Commanding Force (60% more threat), Last Bastion (Last Stand on them: 5% more of maximum health), Wall of Iron
-    // (the impact heals them 2% of maximum health, 5% under Shield Wall, 10 sec apart).
+    // (released as the bulwark ends instead, 125%), Shockwave Reckoning (Shockwave in it releases it once more, 60%,
+    // and a quarter of its mending), Concussive Reckoning (Concussion Blow in it: its first target 25% of attack power
+    // more); Retaliation (Revenge 40%), Shaking Ground (after Thunder Clap, 12 yards), Sundering Force (Devastate
+    // 30%), Vengeful Devastation (Devastate in it: the next Revenge 20% more), Rending Impact (their Rend target: 30%
+    // of it over 6 sec); Fortified Bulwark (20% more), Shielded Advance (Shield Slam: 20% faster and 1.2% of maximum
+    // health absorbed, 4 sec), Commanding Force (60% more threat; its enemies deal them 4% less for 6 sec), Last
+    // Bastion (Revenge in the bulwark mends 0.5% of maximum health for each enemy within 8 yards, 4% at most), Wall
+    // of Iron (the impact heals them 2% of maximum health, 5% under Shield Wall, 10 sec apart).
     constexpr float CRUSHING_REPRISAL = 1.3f, IMMOVABLE_MORE = 1.25f, SHOCKWAVE_RECKONING = 0.6f, CONCUSSIVE_AP = 0.25f;
+    constexpr float SHOCKWAVE_MEND = 0.25f;
     constexpr float RETALIATION = 1.4f, SHAKING_GROUND_RANGE = 12.0f, SUNDERING_FORCE = 1.3f, VENGEFUL_REVENGE = 1.2f;
-    constexpr float RENDING_IMPACT_SHARE = 0.3f, FORTIFIED_BULWARK = 1.2f, SHIELDED_ADVANCE_PCT = 3.0f;
-    constexpr float IRON_COMMANDING_THREAT = 0.6f, LAST_BASTION_PCT = 5.0f;
+    constexpr float RENDING_IMPACT_SHARE = 0.3f, FORTIFIED_BULWARK = 1.2f, SHIELDED_ADVANCE_PCT = 1.2f;
+    constexpr float IRON_COMMANDING_THREAT = 0.6f, COMMANDING_FORCE_LESS_PCT = 4.0f;
+    constexpr float BASTION_PCT = 0.5f, BASTION_MOST_PCT = 4.0f;
     constexpr float WALL_OF_IRON_PCT = 2.0f, WALL_OF_IRON_WALL = 5.0f;
-    constexpr int32 RENDING_IMPACT_MS = 6000, SHIELDED_ADVANCE_MS = 4000;
+    constexpr int32 RENDING_IMPACT_MS = 6000, SHIELDED_ADVANCE_MS = 4000, COMMANDING_FORCE_MS = 6000;
     constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000;
     constexpr float WIDE_RECKONING = 1.3f;
 
@@ -1819,32 +1831,37 @@ namespace
     constexpr std::size_t MAX_MARKED = 5, SPLASH_TARGETS = 4, EVENTIDE_TARGETS = 5, LUNAR_SHOCK_TARGETS = 5;
     constexpr std::size_t RENEWAL_TARGETS = 4, MAX_EVENTIDES = 4;
 
-    // Ursoc's Champion's modifiers: slot (0 Guard, 1 Answer, 2 Resolve) x 3 + choice.
     // Ursoc's Champion's modifiers (its Extended Options, a redesign): slot (0 Impact, 1 Guard, 2 Resolve) x 5 +
-    // choice; its picks reset (titan_runes_zz_extended_reset3.sql).
+    // choice; its picks reset (titan_runes_zz_extended_reset3.sql). Rolling Guard took Long Guard's place.
     enum UrsocModifier : uint8
     {
         MOD_CRUSHING_CHAMPION, MOD_PACKBREAKER, MOD_UNBROKEN_CHAMPION, MOD_STONEGUARD, MOD_THUNDERBEAR,
-        MOD_LONG_GUARD, MOD_EARTHEN_HIDE, MOD_URSOCS_CHALLENGE, MOD_RENDING_MAUL, MOD_EARTHSHOCK_ROAR,
+        MOD_ROLLING_GUARD, MOD_EARTHEN_HIDE, MOD_URSOCS_CHALLENGE, MOD_RENDING_MAUL, MOD_EARTHSHOCK_ROAR,
         MOD_DEFIANT_ROAR, MOD_RESTORING_FORCE, MOD_BEARS_MOMENTUM, MOD_LIFEBLOOM_HIDE, MOD_SHIELDING_ROOTS,
     };
 
-    // Ursoc's Champion's tuning: Barkskin in Bear Form adds Ursoc's Guard (16 sec, an absorb of 30% of maximum
-    // health) and comes back 30 sec sooner; each Maul in Bear Form takes 3 sec more off it. Maul in the guard
-    // releases the impact: 75% of attack power plus all the guard absorbed (that part at most 250% of attack power)
-    // in a 10-yard cone in front (up to 5); ours kept over the Extended Options' 15% guard and 25% blow. Its
-    // interactions: Mangle in the guard marks its target (the impact there: 20% of attack power to up to 4 near it,
-    // and threat); Swipe in it, 1 sec longer (once); Earth Shock, the next impact 15% more, half of it Nature.
-    constexpr int32 GUARD_MS = 16000, LONG_GUARD_MS = 2000, SWIPE_GUARD_MS = 1000, URSOCS_MARK_MS = 6000;
-    constexpr int32 CHALLENGE_MS = 3000, RENDING_MS = 6000, GUARD_END_MS = 150;
-    constexpr int32 BARKSKIN_SOONER_MS = 30000, MAUL_SOONER_MS = 3000;
-    constexpr float GUARD_PCT = 30.0f, EARTHEN_HIDE = 1.2f, ROOTS_PCT = 3.0f, RESTORING_CAP_PCT = 3.0f;
-    constexpr float URSOC_AP = 0.75f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_AP = 2.5f, CRUSHING_CHAMPION = 1.3f;
+    // Ursoc's Champion's tuning (its rework, sized by maximum health): Barkskin in Bear Form adds Ursoc's Guard (16
+    // sec, an absorb of 16% of maximum health) and comes back 30 sec sooner; each main-hand swing in Bear Form, Maul
+    // or not, takes 3 sec more off it. Maul in the guard releases the impact, once a guard: 75% of attack power plus
+    // all the guard absorbed (that part at most 40% of maximum health) in a 10-yard cone in front (up to 3); the guard
+    // stays up after it. Its interactions: Mangle marks its target for 6 sec, in or out of the guard (it deals the
+    // Hero 5% less; the impact there: 20% of attack power to up to 4 near it, and threat); Swipe in the guard adds 3%
+    // of maximum health to it (once); Earth Shock, the next impact 15% more, half of it Nature.
+    constexpr int32 GUARD_MS = 16000, URSOCS_MARK_MS = 6000;
+    constexpr int32 RENDING_MS = 6000, GUARD_END_MS = 150;
+    constexpr int32 BARKSKIN_SOONER_MS = 30000, SWING_SOONER_MS = 3000;
+    constexpr float GUARD_PCT = 16.0f, EARTHEN_HIDE = 1.2f, ROOTS_PCT = 6.0f, RESTORING_CAP_PCT = 3.0f;
+    constexpr float URSOC_AP = 0.75f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_PCT = 40.0f, CRUSHING_CHAMPION = 1.3f;
     constexpr float UNBROKEN_CHAMPION = 1.25f, STONEGUARD = 1.2f, EARTHEN_FURY = 1.15f, THUNDERBEAR_AP = 0.2f;
     constexpr float MARK_AP = 0.2f, MARK_RADIUS = 8.0f, DEFIANT_THREAT = 0.5f, RENDING_SHARE = 0.3f;
-    constexpr float RESTORING_SHARE = 0.2f, LIFEBLOOM_POWER = 0.4f;
+    constexpr float RESTORING_SHARE = 0.2f, LIFEBLOOM_POWER = 0.6f, LIFEBLOOM_CAP_PCT = 6.0f;
+    // The guard's top-ups (Swipe's, 3 times with Rolling Guard; Earthshock Roar's 4%, once), shares of maximum
+    // health before rune power; the mark's cut (Ursoc's Challenge: 11%).
+    constexpr float SWIPE_ADD_PCT = 3.0f, ROAR_ADD_PCT = 4.0f, MARK_LESS_PCT = 5.0f, CHALLENGE_PCT = 11.0f;
+    constexpr float GUARD_SHIELD_POWER = 3.0f;      // rune_power.cpp's RUNE_SHIELD_POWER (91341 is a rune shield)
+    constexpr uint8 SWIPE_TIMES = 1, ROLLING_TIMES = 3;
     constexpr float URSOC_REACH = 10.0f, URSOC_ARC = float(M_PI) / 3.0f;
-    constexpr std::size_t URSOC_TARGETS = 5, PACKBREAKER_TARGETS = 8, MARK_TARGETS = 4;
+    constexpr std::size_t URSOC_TARGETS = 3, PACKBREAKER_TARGETS = 6, MARK_TARGETS = 4;
 
     // The Duelist's modifiers (its Extended Options, a redesign): slot (0 Pistol, 1 Powder, 2 Footwork) x 5 + choice;
     // its picks reset (titan_runes_zz_extended_reset2.sql).
@@ -2089,9 +2106,10 @@ namespace
               { { SPELL_LIGHTNING_BOLT }, { SPELL_LIGHTNING_SHIELD }, { TankRunes::SPELL_EARTH_SHOCK } },
               SPELL_RUNE_STORMBOUND_CONDUIT,
               SPELL_STORM_MODIFIER_FIRST, MAX_CHOICES },
-            // Tanks: Thunder Clap places the storm, Shield Slam echoes it (and needs the shield the rune asks for).
+            // Tanks: avoidance charges Thunder, Revenge and Thunder Clap release it (Thunder Clap also lays the field
+            // it holds more in).
             { RUNE_ECHOING_THUNDER, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
-              { { SPELL_THUNDER_CLAP }, { SPELL_SHIELD_SLAM } }, SPELL_RUNE_ECHOING_THUNDER,
+              { { SPELL_THUNDER_CLAP }, { SPELL_REVENGE } }, SPELL_RUNE_ECHOING_THUNDER,
               SPELL_THUNDER_MODIFIER_FIRST, MAX_CHOICES },
             // Healers: Chain Heal through the Earth Shield bearer's Wellspring; Soothing Mist's channel.
             { RUNE_WELLSPRING, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
@@ -2299,7 +2317,7 @@ namespace
                 case MOD_IRON_SUNDERING_FORCE: return { { SPELL_DEVASTATE } };
                 case MOD_IRON_VENGEFUL_DEVASTATION: return { { SPELL_DEVASTATE }, { SPELL_REVENGE } };
                 case MOD_IRON_RENDING_IMPACT: return { { SPELL_REND } };
-                case MOD_IRON_LAST_BASTION: return { { SPELL_LAST_STAND } };
+                case MOD_IRON_LAST_BASTION: return { { SPELL_REVENGE } };
                 case MOD_IRON_WALL_OF_IRON: return { { SPELL_SHIELD_WALL } };
                 default: break;
             }
@@ -2337,7 +2355,6 @@ namespace
                 case MOD_CONSECRATED_STORM: return { { SPELL_CONSECRATION } };
                 case MOD_FLAME_ECHO: return { { SPELL_FLAME_SHOCK } };
                 case MOD_FROST_ECHO: return { { SPELL_ICY_TOUCH } };
-                case MOD_REVENGE_OF_THE_STORM: return { { SPELL_REVENGE } };
                 case MOD_TIDAL_SHIELD: return { { SPELL_EARTH_SHIELD } };
                 default: break;
             }
@@ -2485,7 +2502,7 @@ namespace
                 case MOD_UNBROKEN_CHAMPION: case MOD_BEARS_MOMENTUM: return { { SPELL_MAUL } };
                 case MOD_STONEGUARD: return { { SPELL_EARTH_SHIELD } };
                 case MOD_THUNDERBEAR: return { { SPELL_THUNDER_CLAP } };
-                case MOD_LONG_GUARD: return { { SPELL_SWIPE_BEAR } };
+                case MOD_ROLLING_GUARD: return { { SPELL_SWIPE_BEAR } };
                 case MOD_URSOCS_CHALLENGE: return { { SPELL_MANGLE_BEAR } };
                 case MOD_RENDING_MAUL: return { { SPELL_MANGLE_BEAR } };
                 case MOD_EARTHSHOCK_ROAR: return { { TankRunes::SPELL_EARTH_SHOCK } };
@@ -2683,12 +2700,10 @@ namespace
         };
         std::vector<Ball> Balls;
 
-        // Echoing Thunder: the field laid (where, until), its first echo, the echo and options' times (game ms).
+        // Echoing Thunder: the Thunder held, the field laid (where, until), the options' times (game ms).
+        float Thunder = 0.0f;
         Position FieldAt;
-        uint32 FieldMap = 0, FieldUntil = 0, EchoAt = 0, RevengeUntil = 0, ThunderBurstAt = 0, StormRageAt = 0;
-        uint32 TidalShieldAt = 0;
-        int32 EarthShieldHeal = 0;                  // the last of their Earth Shield's heals on them
-        bool FieldFirst = false;
+        uint32 FieldMap = 0, FieldUntil = 0, StormheartAt = 0, StormRageAt = 0, TidalShieldAt = 0;
 
 
         // The Wandering Mist.
@@ -2888,7 +2903,10 @@ namespace
         // Ursoc's Champion.
         int32 GuardShield = 0;                      // the guard's absorb as raised (0: none up)
         uint8 GuardBlows = 0;                       // Unbroken's blows from this guard
-        bool GuardSwiped = false, GuardStone = false, GuardThunder = false, GuardShocked = false;
+        uint8 GuardSwipes = 0;                      // Swipe's top-ups of this guard
+        uint32 GuardSwipeAt = 0;                    // the last one (a Swipe's hits all land at once)
+        bool GuardStone = false, GuardThunder = false, GuardShocked = false;
+        bool GuardReleased = false;                 // this guard's impact came (Maul's: the guard stays)
 
         // The Duelist: direct Sinister Strike hits toward Opening Shot.
         uint8 SabreHits = 0;
@@ -3615,225 +3633,265 @@ namespace
     }
 
     bool InArc(Position const& center, float facing, Position const& p, float halfArc);
-    bool Valid(Player* player, Unit* enemy);
     void PlaceDecals(Player* player, uint32 spellId, std::vector<Position> const& points);
-
-    // The field goes with the Hero (March of the Storm, Stormheart: the small storm about them).
-    bool FieldFollows(Player* player)
-    {
-        return HasThunderMarker(player, MOD_MARCH_OF_THE_STORM) || HasThunderMarker(player, MOD_STORMHEART);
-    }
 
     // The unit stands in the Hero's Thunderfield.
     bool InThunderfield(Player* player, Unit* unit)
     {
         State& state = StateOf(player);
-        if (FieldFollows(player))
-            return player->HasAura(SPELL_THUNDERFIELD_MARCH) && unit->IsWithinDist2d(player, THUNDERFIELD_RADIUS);
         return state.FieldUntil && Now() < state.FieldUntil && state.FieldMap == player->GetMapId()
             && unit->GetExactDist2d(&state.FieldAt) <= THUNDERFIELD_RADIUS;
     }
 
-    // Thunder Clap: the Thunderfield, where the Hero stands (Rolling Front: under their enemy within 10 yards), or
-    // about them.
-    void ChargeThunder(Player* player)
+    // The Hero stands in their own Consecration (any rank).
+    bool InOwnConsecration(Player* player)
+    {
+        for (uint32 id = SPELL_CONSECRATION; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (DynamicObject* ground = player->GetDynObject(id);
+                ground && player->GetExactDist2d(ground) <= ground->GetRadius())
+                return true;
+        return false;
+    }
+
+    // Thunder shown as it is: a stack of Thunder for each 1% of maximum health it holds, and Stormstep while it
+    // holds any.
+    void ShowThunder(Player* player)
     {
         State& state = StateOf(player);
-        int32 ms = HasThunderMarker(player, MOD_LINGERING_THUNDER) ? LINGERING_FIELD_MS : THUNDERFIELD_MS;
-        uint32 until = Now() + ms;
-        state.FieldUntil = until;
-        state.FieldFirst = true;
-        state.FieldMap = player->GetMapId();
-        player->RemoveAurasDueToSpell(SPELL_THUNDERFIELD_MARCH);
-        if (FieldFollows(player))
+        uint8 stacks = uint8(std::min(FIELD_HOLD_PCT, state.Thunder * 100.0f / float(player->GetMaxHealth())));
+        if (state.Thunder <= 0.0f)
         {
-            player->RemoveDynObject(SPELL_THUNDERFIELD);
-            if (Aura* aura = player->AddAura(SPELL_THUNDERFIELD_MARCH, player))
-            {
-                aura->SetMaxDuration(ms);
-                aura->SetDuration(ms);
-            }
+            player->RemoveAurasDueToSpell(SPELL_THUNDER);
+            player->RemoveAurasDueToSpell(SPELL_STORMSTEP);
             return;
         }
+        if (!player->HasAura(SPELL_STORMSTEP))
+            player->AddAura(SPELL_STORMSTEP, player);
+        Aura* shown = player->GetAura(SPELL_THUNDER);
+        if (!shown)
+            shown = player->AddAura(SPELL_THUNDER, player);
+        if (shown)
+            shown->SetStackAmount(std::max<uint8>(1, stacks));
+    }
+
+    // Thunder charged by amount, up to 20% of maximum health (30% in the Thunderfield).
+    void ChargeThunder(Player* player, float amount)
+    {
+        if (amount <= 0.0f)
+            return;
+        State& state = StateOf(player);
+        float hold = float(player->GetMaxHealth())
+            * (InThunderfield(player, player) ? FIELD_HOLD_PCT : THUNDER_HOLD_PCT) / 100.0f;
+        state.Thunder = std::min(hold, state.Thunder + amount);
+        ShowThunder(player);
+    }
+
+    void ClearThunder(Player* player)
+    {
+        StateOf(player).Thunder = 0.0f;
+        ShowThunder(player);
+    }
+
+    // The blow of an attack the Hero dodged, parried or blocked: what it dealt with what was blocked or absorbed of
+    // it, or (dodged, parried: nothing dealt) the attacker's swing as their armor would let it through.
+    float ThunderBlow(Player* player, Unit* attacker, DamageInfo* damage)
+    {
+        if (damage)
+            if (uint32 dealt = damage->GetDamage() + damage->GetAbsorb() + damage->GetResist() + damage->GetBlock())
+                return float(dealt);
+        uint32 swing = attacker->CalculateDamage(BASE_ATTACK, false, true);
+        return float(Unit::CalcArmorReducedDamage(attacker, player, swing, nullptr, 0, BASE_ATTACK));
+    }
+
+    // An attack the Hero dodged or parried charges 27% of its blow, one they blocked 13% (Bulwark Thunder 22%); an
+    // enemy other than their target's 40% as much; in their Consecration (Consecrated Storm) 30% more.
+    void ThunderAvoided(Player* player, Unit* attacker, uint32 hitMask, DamageInfo* damage)
+    {
+        float share = 0.0f;
+        if (hitMask & (PROC_HIT_DODGE | PROC_HIT_PARRY))
+            share = CHARGE_AVOIDED;
+        else if (hitMask & (PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK))
+            share = HasThunderMarker(player, MOD_BULWARK_THUNDER) ? BULWARK_BLOCKED : CHARGE_BLOCKED;
+        if (share <= 0.0f || !attacker || attacker == player)
+            return;
+        if (attacker->GetGUID() != player->GetTarget())
+            share *= OTHERS_CHARGE;
+        if (HasThunderMarker(player, MOD_CONSECRATED_STORM) && InOwnConsecration(player))
+            share *= CONSECRATED_MORE;
+        ChargeThunder(player, ThunderBlow(player, attacker, damage) * share);
+    }
+
+    // Stormstep: the Hero's dodge and parry chance against their target's attacks while Thunder holds any (hundredths
+    // of a percent; Storm Reflexes 5% each).
+    int32 StormstepChance(Player* player, Unit const* attacker)
+    {
+        if (StateOf(player).Thunder <= 0.0f || attacker->GetGUID() != player->GetTarget())
+            return 0;
+        return HasThunderMarker(player, MOD_STORM_REFLEXES) ? REFLEXES_CHANCE : STORMSTEP_CHANCE;
+    }
+
+    // The Thunderfield where the Hero stands (16 sec).
+    void LayThunderfield(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 until = Now() + THUNDERFIELD_MS;
+        state.FieldUntil = until;
+        state.FieldMap = player->GetMapId();
         state.FieldAt = player->GetPosition();
-        if (HasThunderMarker(player, MOD_ROLLING_FRONT))
-            if (Unit* enemy = player->GetSelectedUnit(); Valid(player, enemy)
-                && player->IsWithinDistInMap(enemy, ROLLING_FRONT_RANGE))
-                state.FieldAt = enemy->GetPosition();
         PlaceDecals(player, SPELL_THUNDERFIELD, { state.FieldAt });
         if (DynamicObject* field = player->GetDynObject(SPELL_THUNDERFIELD))
-            field->SetDuration(ms);                 // the field's look lasts as long as it does
+            field->SetDuration(THUNDERFIELD_MS);    // the field's look lasts as long as it does
         player->m_Events.AddEventAtOffset([player, until]()
         {
             if (player->IsInWorld() && StateOf(player).FieldUntil == until)
                 player->RemoveDynObject(SPELL_THUNDERFIELD);
-        }, Milliseconds(ms));
+        }, Milliseconds(THUNDERFIELD_MS));
     }
 
-    // Revenge in the field: the next echo 20% more (6 sec). Earth Shock on an enemy in it: 20% of attack power as
-    // Nature to up to 4 within 6 yards of it (8 sec apart). Earth Shield's heal on the Hero: remembered (Tidal
-    // Shield).
+    // All the Thunder released as Thunder Ward (more: Revenge's options; Sheltering Reverberation 15% more), added to
+    // what is left of the last (already tripled by rune power, as the new one is as it lands), 10 sec. Returns the
+    // Thunder released.
+    float ReleaseThunder(Player* player, float more)
+    {
+        State& state = StateOf(player);
+        float thunder = state.Thunder;
+        if (thunder <= 0.0f)
+            return 0.0f;
+        ClearThunder(player);
+        float ward = thunder * more * (HasThunderMarker(player, MOD_SHELTERING_REVERBERATION) ? SHELTERING_WARD : 1.0f);
+        if (AuraEffect* left = player->GetAuraEffect(SPELL_THUNDER_WARD, EFFECT_0, player->GetGUID()))
+            ward += float(left->GetAmount()) / THUNDER_SHIELD_POWER;
+        Ward(player, player, SPELL_THUNDER_WARD, ward);
+        if (Aura* aura = player->GetAura(SPELL_THUNDER_WARD, player->GetGUID()))
+        {
+            aura->SetMaxDuration(THUNDER_WARD_MS);
+            aura->SetDuration(THUNDER_WARD_MS);
+        }
+        return thunder;
+    }
+
+    void ThunderStrike(Player* player, Unit* target, float thunder, bool clap);
+
+    // Revenge releases the Thunder with the strike on its target (Focused Peal: the ward 15% larger; Revenge of the
+    // Storm 35% larger and 10 Rage, 8 sec apart). Earth Shield healing the Hero: Tidal Shield's 8% of it as Thunder
+    // (6 sec apart).
     void ThunderAbility(Player* player, Unit* target, uint32 firstRank, int32 heal)
     {
         State& state = StateOf(player);
         if (firstRank == SPELL_EARTH_SHIELD_HEAL)
         {
-            if (target == player && heal > 0)
-                state.EarthShieldHeal = heal;
+            if (target == player && heal > 0 && HasThunderMarker(player, MOD_TIDAL_SHIELD)
+                && Ready(state.TidalShieldAt, TIDAL_SHIELD_EVERY_MS))
+            {
+                state.TidalShieldAt = Now();
+                ChargeThunder(player, float(heal) * TIDAL_SHIELD_SHARE);
+            }
             return;
         }
-        if (firstRank == SPELL_REVENGE && InThunderfield(player, player))
-            state.RevengeUntil = Now() + REVENGE_CHARGE_MS;
-        if (firstRank == TankRunes::SPELL_EARTH_SHOCK && InThunderfield(player, target)
-            && Ready(state.ThunderBurstAt, THUNDER_BURST_EVERY_MS))
-        {
-            state.ThunderBurstAt = Now();
-            float burst = player->GetTotalAttackPowerValue(BASE_ATTACK) * THUNDER_BURST_AP
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(player, target, THUNDER_BURST_RADIUS))
-                if (count++ < THUNDER_BURST_TARGETS)
-                    Strike(player, enemy, SPELL_THUNDER_BURST, burst);
-        }
-    }
-
-    // Shield Slam standing in the field: the echo, 42% of the slam's damage before mitigation in a 90 degree cone 10
-    // yards toward its target, up to 5 (2 sec apart); the options.
-    void ThunderEcho(Player* player, Unit* target, int32 slamDamage)
-    {
-        State& state = StateOf(player);
-        if (slamDamage <= 0 || !InThunderfield(player, player) || !Ready(state.EchoAt, ECHO_EVERY_MS))
+        if (firstRank != SPELL_REVENGE)
             return;
-        state.EchoAt = Now();
-        ObjectGuid me = player->GetGUID();
-        float damage = slamDamage * ECHO_SHARE;
-        float threat = 0.0f;
-        if (state.FieldFirst && HasThunderMarker(player, MOD_LINGERING_THUNDER))
-            damage *= LINGERING_ECHO;
-        state.FieldFirst = false;
-        if (HasThunderMarker(player, MOD_MARCH_OF_THE_STORM))
-            damage *= MARCH_ECHO;
-        if (HasThunderMarker(player, MOD_ROLLING_FRONT))
-            damage *= ROLLING_FRONT_ECHO;
-        if (HasThunderMarker(player, MOD_CONSECRATED_STORM) && ConsecrationRank(player))
-            for (uint32 id = SPELL_CONSECRATION; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (DynamicObject* ground = player->GetDynObject(id);
-                    ground && player->GetExactDist2d(ground) <= ground->GetRadius())
-                {
-                    damage *= CONSECRATED_ECHO;
-                    threat += CONSECRATED_THREAT;
-                    break;
-                }
-        if (state.RevengeUntil && Now() < state.RevengeUntil)
+        float more = HasThunderMarker(player, MOD_FOCUSED_PEAL) ? FOCUSED_WARD : 1.0f;
+        if (HasThunderMarker(player, MOD_REVENGE_OF_THE_STORM))
         {
-            bool storm = HasThunderMarker(player, MOD_REVENGE_OF_THE_STORM);
-            damage *= storm ? STORM_REVENGE_ECHO : REVENGE_ECHO;
-            if (storm && Ready(state.StormRageAt, STORM_REVENGE_EVERY_MS))
+            more *= STORM_REVENGE_WARD;
+            if (Ready(state.StormRageAt, STORM_REVENGE_EVERY_MS))
             {
                 state.StormRageAt = Now();
                 player->ModifyPower(POWER_RAGE, STORM_REVENGE_RAGE);
             }
         }
-        state.RevengeUntil = 0;
-        if (HasThunderMarker(player, MOD_COMMANDING_THUNDER))
-            threat += COMMANDING_THREAT;
+        ThunderStrike(player, target, ReleaseThunder(player, more), false);
+    }
+
+    // Each Lightning Shield orb an enemy's hit takes (Stormheart): 1% of maximum health of Thunder, 3 sec apart.
+    void ThunderOrb(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!HasThunderMarker(player, MOD_STORMHEART) || !Ready(state.StormheartAt, STORMHEART_EVERY_MS))
+            return;
+        state.StormheartAt = Now();
+        ChargeThunder(player, float(player->GetMaxHealth()) * STORMHEART_PCT / 100.0f);
+    }
+
+    // The release's Thunder Strike, Nature damage: Revenge's on its target, 50% of attack power plus 50% of the
+    // Thunder released (Commanding Thunder: twice the threat, 10% more, and the target deals the Hero 3% less for 6
+    // sec); Thunder Clap's on every enemy within its reach, the Hero's target first, up to 5, 25% plus 25%
+    // (Reverberating Impact: 50% of the Thunder, up to 8). Deafening Peal, Flame Echo and Frost Echo on those struck.
+    void ThunderStrike(Player* player, Unit* target, float thunder, bool clap)
+    {
+        ObjectGuid me = player->GetGUID();
+        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK) * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
+        bool reverberating = clap && HasThunderMarker(player, MOD_REVERBERATING_IMPACT);
+        bool commanding = !clap && HasThunderMarker(player, MOD_COMMANDING_THUNDER);
+        float damage = clap ? ap * CLAP_AP + thunder * (reverberating ? REVERBERATING_SHARE : CLAP_SHARE)
+            : (ap * STRIKE_AP + thunder * STRIKE_SHARE) * (commanding ? COMMANDING_MORE : 1.0f);
 
         std::vector<Unit*> targets;
-        if (target->IsAlive())
-            targets.push_back(target);
-        bool focused = HasThunderMarker(player, MOD_FOCUSED_PEAL);
-        if (focused)
-            damage *= FOCUSED_ECHO;
-        else if (HasThunderMarker(player, MOD_REVERBERATING_IMPACT))
+        if (!clap)
         {
-            for (Unit* enemy : EnemiesAround(player, target, REVERBERATING_RADIUS))
-                if (enemy != target && targets.size() < ECHO_TARGETS)
-                    targets.push_back(enemy);
-            target->CastSpell(target, SPELL_THUNDER_ECHO_BURST, true);
+            if (target && target->IsAlive() && player->IsValidAttackTarget(target))
+                targets.push_back(target);
         }
         else
         {
-            bool distant = HasThunderMarker(player, MOD_DISTANT_RUMBLE);
-            float facing = player->GetAngle(target);
-            for (Unit* enemy : EnemiesAround(player, player, distant ? DISTANT_CONE : ECHO_CONE))
-                if (enemy != target && targets.size() < ECHO_TARGETS
-                    && InArc(player->GetPosition(), facing, enemy->GetPosition(), ECHO_HALF_ARC))
+            std::size_t most = reverberating ? REVERBERATING_TARGETS : CLAP_TARGETS;
+            std::vector<Unit*> around = EnemiesAround(player, player, CLAP_RADIUS);
+            Unit* selected = player->GetSelectedUnit();
+            if (selected && std::find(around.begin(), around.end(), selected) != around.end())
+                targets.push_back(selected);
+            for (Unit* enemy : around)
+                if (enemy != selected && targets.size() < most)
                     targets.push_back(enemy);
-            player->CastSpell(player, SPELL_THUNDER_ECHO_BURST, true);
+            if (thunder > 0.0f)
+                player->CastSpell(player, SPELL_THUNDER_STRIKE_BURST, true);
         }
 
         for (Unit* enemy : targets)
         {
-            float each = damage;
-            if (enemy == target && HasThunderMarker(player, MOD_COMMANDING_THUNDER))
-                each *= COMMANDING_MORE;
-            if (HasThunderMarker(player, MOD_DISTANT_RUMBLE) && !player->IsWithinDist2d(enemy, ECHO_CONE))
-                each *= DISTANT_MORE;
-            if (HasThunderMarker(player, MOD_DEAFENING_IMPACT) && enemy->GetAuraOfRankedSpell(SPELL_THUNDER_CLAP, me))
-                each *= DEAFENED_MORE;
-            int32 points = std::max<int32>(1, int32(each));
-            player->CastCustomSpell(enemy, SPELL_THUNDER_ECHO, &points, nullptr, nullptr, true);
+            int32 points = std::max<int32>(1, int32(damage));
+            player->CastCustomSpell(enemy, SPELL_THUNDER_STRIKE, &points, nullptr, nullptr, true);
             if (!enemy->IsAlive())
                 continue;
-            if (threat > 0.0f && enemy->CanHaveThreatList())
-                enemy->AddThreat(player, float(points) * threat, SPELL_SCHOOL_MASK_NATURE);
-            if (enemy == target)
+            if (commanding)
             {
-                if (HasThunderMarker(player, MOD_STORMHEART)
-                    && player->GetAuraOfRankedSpell(SPELL_LIGHTNING_SHIELD, me))
-                    Strike(player, enemy, SPELL_STORMHEART,
-                        RunePower(player, SPELL_SCHOOL_MASK_NATURE, 0) * STORMHEART_POWER);
-                if (HasThunderMarker(player, MOD_FLAME_ECHO) && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-                    AddDot(player, enemy, SPELL_FLAME_ECHO, float(points) * FLAME_ECHO_SHARE, FLAME_ECHO_MS);
-                if (HasThunderMarker(player, MOD_FROST_ECHO) && enemy->HasAura(SPELL_FROST_FEVER, me))
-                {
-                    Strike(player, enemy, SPELL_FROST_ECHO,
-                        player->GetTotalAttackPowerValue(BASE_ATTACK) * FROST_ECHO_AP
-                            * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
-                    player->CastSpell(enemy, SPELL_FROST_ECHO_SLOW, true);
-                    if (Aura* slow = enemy->GetAura(SPELL_FROST_ECHO_SLOW, me))
-                    {
-                        slow->SetMaxDuration(FROST_ECHO_MS);
-                        slow->SetDuration(FROST_ECHO_MS);
-                    }
-                }
+                if (enemy->CanHaveThreatList())
+                    enemy->AddThreat(player, float(points) * COMMANDING_THREAT, SPELL_SCHOOL_MASK_NATURE);
+                Lasting(player, enemy, SPELL_COMMANDING_THUNDER, COMMANDING_MS, nullptr);
             }
-            if (!HasThunderMarker(player, MOD_DEAFENING_IMPACT))
-                continue;
-            player->CastSpell(enemy, SPELL_DEAFENING_IMPACT, true);
-            if (Aura* slow = enemy->GetAura(SPELL_DEAFENING_IMPACT, me))
+            if (HasThunderMarker(player, MOD_DEAFENING_PEAL))
+                Lasting(player, enemy, SPELL_DEAFENING_PEAL, DEAFENING_PEAL_MS, nullptr);
+            if (HasThunderMarker(player, MOD_FLAME_ECHO) && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
+                AddDot(player, enemy, SPELL_FLAME_ECHO, float(points) * FLAME_ECHO_SHARE, FLAME_ECHO_MS);
+            if (HasThunderMarker(player, MOD_FROST_ECHO) && enemy->HasAura(SPELL_FROST_FEVER, me))
             {
-                slow->SetMaxDuration(DEAFENING_MS);
-                slow->SetDuration(DEAFENING_MS);
+                Strike(player, enemy, SPELL_FROST_ECHO, player->GetTotalAttackPowerValue(BASE_ATTACK)
+                    * FROST_ECHO_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
+                Lasting(player, enemy, SPELL_FROST_ECHO_SLOW, FROST_ECHO_MS, nullptr);
             }
         }
+    }
 
-        float hit = float(targets.size());
-        if (HasThunderMarker(player, MOD_SHELTERING_REVERBERATION) && hit > 0)
-        {
-            player->RemoveAurasDueToSpell(SPELL_SHELTERING_REVERBERATION);
-            int32 absorb = std::max<int32>(1, int32(player->GetMaxHealth()
-                * std::min(SHELTERING_CAP_PCT, SHELTERING_PCT * hit) / 100.0f));
-            player->CastCustomSpell(player, SPELL_SHELTERING_REVERBERATION, &absorb, nullptr, nullptr, true);
-            Report(player, SPELL_SHELTERING_REVERBERATION, 'A', absorb);
-            if (Aura* aura = player->GetAura(SPELL_SHELTERING_REVERBERATION))
-            {
-                aura->SetMaxDuration(SHELTERING_MS);
-                aura->SetDuration(SHELTERING_MS);
-            }
-        }
-        if (HasThunderMarker(player, MOD_TIDAL_SHIELD) && state.EarthShieldHeal > 0
-            && player->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, me)
-            && Ready(state.TidalShieldAt, TIDAL_SHIELD_EVERY_MS))
-        {
-            state.TidalShieldAt = Now();
-            Ward(player, player, SPELL_TIDAL_SHIELD, float(state.EarthShieldHeal) * TIDAL_SHIELD_SHARE);
-            if (Aura* aura = player->GetAura(SPELL_TIDAL_SHIELD, me))
-            {
-                aura->SetMaxDuration(TIDAL_SHIELD_MS);
-                aura->SetDuration(TIDAL_SHIELD_MS);
-            }
-        }
+    // Thunder Clap: Rolling Front's charge, the Thunder released with the strike on those about the Hero, then the
+    // Thunderfield laid.
+    void ThunderClap(Player* player)
+    {
+        if (HasThunderMarker(player, MOD_ROLLING_FRONT))
+            ChargeThunder(player, float(player->GetMaxHealth()) * ROLLING_FRONT_PCT / 100.0f);
+        ThunderStrike(player, nullptr, ReleaseThunder(player, 1.0f), true);
+        LayThunderfield(player);
+    }
+
+    // The share of an enemy's damage the Hero takes: Commanding Thunder's 3% less from Revenge's target, Deafening
+    // Impact's 4% less physical from their Thunder Clap's victims.
+    float ThunderTakenShare(Player* player, Unit* attacker, SpellSchoolMask school)
+    {
+        float share = 1.0f;
+        if (attacker->HasAura(SPELL_COMMANDING_THUNDER, player->GetGUID()))
+            share *= 1.0f - COMMANDING_LESS_PCT / 100.0f;
+        if ((school & SPELL_SCHOOL_MASK_NORMAL) && HasThunderMarker(player, MOD_DEAFENING_IMPACT)
+            && attacker->GetAuraOfRankedSpell(SPELL_THUNDER_CLAP, player->GetGUID()))
+            share *= 1.0f - DEAFENING_IMPACT_LESS_PCT / 100.0f;
+        return share;
     }
 
     // ---- Healing runes: the Wellspring, the Wandering Mist ------------------------------------------------------
@@ -6974,8 +7032,7 @@ namespace
         return until && Now() < until;
     }
 
-    // Shield Block: the Iron Bulwark (14 sec, 15% of maximum health; Fortified 20% more, Last Bastion 5% more under
-    // Last Stand), its window begun again.
+    // Shield Block: the Iron Bulwark (14 sec, 20% of maximum health; Fortified 20% more), its window begun again.
     void RaiseBulwark(Player* player)
     {
         player->RemoveAurasDueToSpell(SPELL_IRON_BULWARK, player->GetGUID());   // the last one ends first
@@ -6986,11 +7043,7 @@ namespace
         state.IronSlamTarget.Clear();
         state.IronReleased = state.IronShockwave = state.IronRevenge = state.IronCircle = false;
         state.IronDevastate = state.IronConcussive = false;
-        float pct = IRON_BULWARK_PCT;
-        if (HasIronMarker(player, MOD_IRON_LAST_BASTION)
-            && (player->HasAura(SPELL_LAST_STAND) || player->HasAura(SPELL_LAST_STAND_AURA)))
-            pct += LAST_BASTION_PCT;
-        float amount = float(player->GetMaxHealth()) * pct / 100.0f;
+        float amount = float(player->GetMaxHealth()) * IRON_BULWARK_PCT / 100.0f;
         if (HasIronMarker(player, MOD_IRON_FORTIFIED_BULWARK))
             amount *= FORTIFIED_BULWARK;
         Ward(player, player, SPELL_IRON_BULWARK, amount);
@@ -7001,9 +7054,10 @@ namespace
         }
     }
 
-    // The Iron impact: 20% of Shield Slam's hit (slamHit) plus half of what the bulwark absorbed (at most half their
-    // attack power), to every enemy around the Hero (8 yards; 10 after Thunder Clap, 12 with Shaking Ground).
-    void IronImpact(Player* player, Unit* primary, float slamHit, float more)
+    // The Iron impact: 20% of Shield Slam's hit (slamHit) plus all the bulwark absorbed (at most 150% of their attack
+    // power), to every enemy around the Hero (8 yards; 10 after Thunder Clap, 12 with Shaking Ground). Its mending a
+    // share (mend) of 3.5% of maximum health an enemy hit (2 at least, 8 at most).
+    void IronImpact(Player* player, Unit* primary, float slamHit, float more, float mend)
     {
         State& state = StateOf(player);
         float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE,
@@ -7039,12 +7093,16 @@ namespace
             if (HasIronMarker(player, MOD_IRON_RENDING_IMPACT) && enemy->GetAuraOfRankedSpell(SPELL_REND,
                 player->GetGUID()))
                 AddDot(player, enemy, SPELL_RENDING_IMPACT, hit * RENDING_IMPACT_SHARE, RENDING_IMPACT_MS);
-            if (HasIronMarker(player, MOD_IRON_COMMANDING_FORCE))
+            if (HasIronMarker(player, MOD_IRON_COMMANDING_FORCE) && enemy->IsAlive())
+            {
                 enemy->AddThreat(player, hit * IRON_COMMANDING_THREAT, SPELL_SCHOOL_MASK_NORMAL);
+                Lasting(player, enemy, SPELL_COMMANDING_FORCE, COMMANDING_FORCE_MS);
+            }
         }
-        if (!enemies.empty())                       // the impact mends the Hero: 2% of their health an enemy hit
-            Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth())
-                * std::min(IRON_MEND_PCT * float(enemies.size()), IRON_MEND_MOST_PCT) / 100.0f);
+        if (!enemies.empty())                       // the impact mends the Hero: 3.5% of their health an enemy hit
+            Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * mend
+                * std::min(IRON_MEND_PCT * float(std::max(enemies.size(), IRON_MEND_FLOOR)), IRON_MEND_MOST_PCT)
+                / 100.0f);
         if (!enemies.empty() && HasIronMarker(player, MOD_IRON_WALL_OF_IRON) && Ready(state.IronMendAt,
             WALL_OF_IRON_EVERY_MS))
         {
@@ -7067,7 +7125,7 @@ namespace
         if (target == player || (!player->IsValidAttackTarget(target) && (target->IsAlive()
             || !player->IsHostileTo(target))))
             return;
-        // Shield Block comes round sooner: Shield Slam 4 sec, Revenge 2, Devastate 1.
+        // Shield Block comes round sooner: Shield Slam 5 sec, Revenge 3, Devastate 2.
         if (int32 sooner = firstRank == SPELL_SHIELD_SLAM ? IRON_SLAM_SOONER_MS : firstRank == SPELL_REVENGE
             ? IRON_REVENGE_SOONER_MS : firstRank == SPELL_DEVASTATE ? IRON_DEVASTATE_SOONER_MS : 0)
             player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -sooner);
@@ -7088,18 +7146,25 @@ namespace
                 if (!HasIronMarker(player, MOD_IRON_IMMOVABLE) && !state.IronReleased)
                 {
                     state.IronReleased = true;
-                    IronImpact(player, target, hit, 1.0f);
+                    IronImpact(player, target, hit, 1.0f, 1.0f);
                 }
                 break;
             case SPELL_SHOCKWAVE:
                 if (HasIronMarker(player, MOD_IRON_SHOCKWAVE) && !state.IronShockwave)
                 {
                     state.IronShockwave = true;
-                    IronImpact(player, target, state.IronSlamHit, SHOCKWAVE_RECKONING);
+                    IronImpact(player, target, state.IronSlamHit, SHOCKWAVE_RECKONING, SHOCKWAVE_MEND);
                 }
                 break;
             case SPELL_REVENGE:
                 state.IronRevenge = true;
+                if (HasIronMarker(player, MOD_IRON_LAST_BASTION))
+                {
+                    std::size_t near = EnemiesAround(player, player, IRON_RANGE).size();
+                    float pct = std::min(BASTION_PCT * float(near), BASTION_MOST_PCT);
+                    if (near)
+                        Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct / 100.0f);
+                }
                 break;
             case SPELL_THUNDER_CLAP:
                 state.IronCircle = true;
@@ -7138,7 +7203,21 @@ namespace
             return;
         state.IronReleased = true;
         Unit* primary = state.IronSlamTarget ? ObjectAccessor::GetUnit(*player, state.IronSlamTarget) : nullptr;
-        IronImpact(player, primary, state.IronSlamHit, IMMOVABLE_MORE);
+        IronImpact(player, primary, state.IronSlamHit, IMMOVABLE_MORE, 1.0f);
+    }
+
+    // An attack the Hero blocks while the bulwark holds: 0.4% of their maximum health mended, no limit.
+    void IronBlocked(Player* player)
+    {
+        if (player->HasAura(SPELL_IRON_BULWARK, player->GetGUID()))
+            Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * IRON_BLOCK_MEND_PCT / 100.0f);
+    }
+
+    // The share of an enemy's damage the Hero takes: Commanding Force's 4% less from the impact's enemies.
+    float IronTakenShare(Player* player, Unit* attacker)
+    {
+        return attacker->HasAura(SPELL_COMMANDING_FORCE, player->GetGUID())
+            ? 1.0f - COMMANDING_FORCE_LESS_PCT / 100.0f : 1.0f;
     }
 
     // What the five leave behind (death, logout, a spec or modifier change): the Graves and their shield, the wake,
@@ -10148,36 +10227,39 @@ namespace
         State& state = StateOf(player);
         state.GuardShield = 0;
         state.GuardBlows = 0;
-        state.GuardSwiped = state.GuardStone = state.GuardThunder = state.GuardShocked = false;
+        state.GuardSwipes = 0;
+        state.GuardStone = state.GuardThunder = state.GuardShocked = state.GuardReleased = false;
         player->RemoveAurasDueToSpell(SPELL_URSOCS_GUARD);
     }
 
-    // The guard ms longer (Swipe's second, Earthshock Roar's).
-    void LengthenGuard(Player* player, int32 ms)
+    // The guard grows by pct of maximum health (Swipe's top-up, Earthshock Roar's), tripled by rune power as its
+    // raise is; what it has absorbed stays counted (GuardShield grows with it). Its time is left as it is.
+    void GrowGuard(Player* player, float pct)
     {
-        if (Aura* guard = player->GetAura(SPELL_URSOCS_GUARD, player->GetGUID()))
-        {
-            guard->SetMaxDuration(guard->GetMaxDuration() + ms);
-            guard->SetDuration(guard->GetDuration() + ms);
-        }
+        AuraEffect* guard = GuardEffect(player);
+        if (!guard)
+            return;
+        int32 more = std::max<int32>(1, int32(float(player->GetMaxHealth()) * pct / 100.0f * GUARD_SHIELD_POWER));
+        guard->ChangeAmount(guard->GetAmount() + more);
+        StateOf(player).GuardShield += more;
+        Report(player, SPELL_URSOCS_GUARD, 'A', more);
     }
 
-    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 30% of maximum health (Earthen Hide 20% more) for 16 sec
-    // (Long Guard 18); Barkskin back 30 sec sooner. Shielding Roots, in the Hero's Rejuvenation: 3% more for 4 sec.
-    // What the guard absorbed is measured from its amount as raised (rune power's x3 in it, rune_power.cpp).
+    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 16% of maximum health (Earthen Hide 20% more) for 16 sec;
+    // Barkskin back 30 sec sooner. Shielding Roots, in the Hero's Rejuvenation: 6% more for 4 sec. What the guard
+    // absorbed is measured from its amount as raised (rune power's x3 in it, rune_power.cpp).
     void RaiseGuard(Player* player)
     {
         State& state = StateOf(player);
         EndGuard(player);
         int32 shield = std::max<int32>(1, int32(player->GetMaxHealth() * GUARD_PCT / 100.0f
             * (HasUrsocMarker(player, MOD_EARTHEN_HIDE) ? EARTHEN_HIDE : 1.0f)));
-        int32 ms = GUARD_MS + (HasUrsocMarker(player, MOD_LONG_GUARD) ? LONG_GUARD_MS : 0);
         Report(player, SPELL_URSOCS_GUARD, 'A', shield);
         player->CastCustomSpell(player, SPELL_URSOCS_GUARD, &shield, nullptr, nullptr, true);
         if (Aura* guard = player->GetAura(SPELL_URSOCS_GUARD, player->GetGUID()))
         {
-            guard->SetMaxDuration(ms);
-            guard->SetDuration(ms);
+            guard->SetMaxDuration(GUARD_MS);
+            guard->SetDuration(GUARD_MS);
         }
         if (AuraEffect* guard = GuardEffect(player))
             shield = std::max(shield, guard->GetAmount());
@@ -10193,19 +10275,21 @@ namespace
         }
     }
 
-    // The impact (Maul in the guard; Unbroken Champion: the guard running out, 125%): 75% of attack power and all
-    // the guard absorbed (that part at most 250% of attack power; Crushing Champion 30% more, Stoneguard 20% more)
-    // in a 10-yard cone in front (up to 5; Packbreaker 8). Earth Shock's empowering: 15% more, half of it Nature.
-    // On the Hero's Mangle mark: 20% of attack power to up to 4 near it, and threat. Thunderbear's burst; Rending
-    // Maul's bleed on their Mangle target; Defiant Roar's threat; Restoring Force, Lifebloom Hide (their own
-    // Regrowth on them); Bear's Momentum.
-    void Release(Player* player, int32 left, float scale)
+    // The impact (Maul in the guard; Unbroken Champion: the guard used up or running out, 125%), once a guard: 75%
+    // of attack power and all the guard absorbed (that part at most 40% of maximum health; Crushing Champion 30%
+    // more, Stoneguard 20% more) in a 10-yard cone in front (up to 3; Packbreaker 6). Earth Shock's empowering: 15%
+    // more, half of it Nature. On the Hero's Mangle mark: 20% of attack power to up to 4 near it, and threat.
+    // Thunderbear's burst; Rending Maul's bleed on their Mangle target; Defiant Roar's threat; Restoring Force,
+    // Lifebloom Hide (their own Regrowth on them); Bear's Momentum. Maul's impact leaves the guard up to absorb on;
+    // Unbroken Champion's ends it.
+    void Release(Player* player, int32 left, float scale, bool ending)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
         float absorbed = float(std::max(0, state.GuardShield - std::max(0, left)));
-        float blow = (ap * URSOC_AP + std::min(absorbed * ABSORBED_SHARE, ap * ABSORBED_MOST_AP)) * scale;
+        float most = float(player->GetMaxHealth()) * ABSORBED_MOST_PCT / 100.0f;
+        float blow = (ap * URSOC_AP + std::min(absorbed * ABSORBED_SHARE, most)) * scale;
         if (HasUrsocMarker(player, MOD_CRUSHING_CHAMPION))
             blow *= CRUSHING_CHAMPION;
         if (state.GuardStone)
@@ -10247,7 +10331,6 @@ namespace
                 AddDot(player, enemy, SPELL_RENDING_MAUL, blow * RENDING_SHARE, RENDING_MS);
             if (enemy->HasAura(SPELL_URSOCS_MARK, me))
             {
-                enemy->RemoveAurasDueToSpell(SPELL_URSOCS_MARK, me);
                 std::size_t count = MARK_TARGETS;
                 for (Unit* other : EnemiesAround(player, enemy, MARK_RADIUS))
                     if (other != enemy && count)
@@ -10258,12 +10341,12 @@ namespace
                     }
             }
         }
-        float cap = float(player->CountPctFromMaxHealth(int32(RESTORING_CAP_PCT)));
         float heal = 0.0f;
         if (HasUrsocMarker(player, MOD_RESTORING_FORCE))
-            heal += std::min(dealt * RESTORING_SHARE, cap);
+            heal += std::min(dealt * RESTORING_SHARE, float(player->CountPctFromMaxHealth(int32(RESTORING_CAP_PCT))));
         if (HasUrsocMarker(player, MOD_LIFEBLOOM_HIDE) && player->GetAuraOfRankedSpell(SPELL_REGROWTH, me))
-            heal += std::min(RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_MAUL, false) * LIFEBLOOM_POWER, cap);
+            heal += std::min(RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_MAUL, false) * LIFEBLOOM_POWER,
+                float(player->CountPctFromMaxHealth(int32(LIFEBLOOM_CAP_PCT))));
         if (heal >= 1.0f)
         {
             int32 points = int32(heal);
@@ -10272,36 +10355,45 @@ namespace
         }
         if (HasUrsocMarker(player, MOD_BEARS_MOMENTUM))
             Renew(player, SPELL_BEARS_MOMENTUM);
-        EndGuard(player);
+        if (ending)
+            EndGuard(player);
+        else
+            state.GuardReleased = true;
     }
 
-    // Maul in the guard: the impact (Unbroken Champion: no, it waits for the guard's end).
+    // Maul in the guard: the impact, once a guard (Unbroken Champion: no, it waits for the guard's end).
     void MaulRelease(Player* player)
     {
         AuraEffect* guard = GuardEffect(player);
-        if (!guard || HasUrsocMarker(player, MOD_UNBROKEN_CHAMPION))
+        if (!guard || StateOf(player).GuardReleased || HasUrsocMarker(player, MOD_UNBROKEN_CHAMPION))
             return;
-        Release(player, guard->GetAmount(), 1.0f);
+        Release(player, guard->GetAmount(), 1.0f, false);
     }
 
-    // Abilities in the guard: Mangle marks its target (6 sec; Ursoc's Challenge: it deals 15% less for 3 sec);
-    // Swipe lengthens the guard 1 sec (once; not with Long Guard); Earth Shock empowers the impact (Earthshock Roar:
-    // the guard 1 sec longer, once); Thunder Clap, Thunderbear's burst. Earth Shield healing the Hero: Stoneguard.
+    // A main-hand swing in Bear Form, Maul's or not: Barkskin back 3 sec sooner.
+    void UrsocSwing(Player* player)
+    {
+        if (InBearForm(player))
+            player->ModifySpellCooldown(SPELL_BARKSKIN, -SWING_SOONER_MS);
+    }
+
+    // Mangle marks its target for 6 sec, in or out of the guard (it deals the Hero 5% less, Ursoc's Challenge 11%:
+    // UrsocTakenShare). In the guard: Swipe adds 3% of maximum health to it (once; Rolling Guard 3 times, each
+    // Swipe once however many it strikes); Earth Shock empowers the impact (Earthshock Roar: 4% of maximum health
+    // more, once); Thunder Clap, Thunderbear's burst. Earth Shield healing the Hero: Stoneguard.
     void UrsocAbility(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
+        if (firstRank == SPELL_MANGLE_BEAR && target && target != player)
+            Lasting(player, target, SPELL_URSOCS_MARK, URSOCS_MARK_MS);
         if (!GuardEffect(player))
             return;
-        if (firstRank == SPELL_MANGLE_BEAR && target)
+        uint8 swipes = HasUrsocMarker(player, MOD_ROLLING_GUARD) ? ROLLING_TIMES : SWIPE_TIMES;
+        if (firstRank == SPELL_SWIPE_BEAR && state.GuardSwipes < swipes && state.GuardSwipeAt != Now())
         {
-            Lasting(player, target, SPELL_URSOCS_MARK, URSOCS_MARK_MS);
-            if (HasUrsocMarker(player, MOD_URSOCS_CHALLENGE))
-                Lasting(player, target, SPELL_URSOCS_CHALLENGE, CHALLENGE_MS);
-        }
-        if (firstRank == SPELL_SWIPE_BEAR && !state.GuardSwiped && !HasUrsocMarker(player, MOD_LONG_GUARD))
-        {
-            state.GuardSwiped = true;
-            LengthenGuard(player, SWIPE_GUARD_MS);
+            ++state.GuardSwipes;
+            state.GuardSwipeAt = Now();
+            GrowGuard(player, SWIPE_ADD_PCT);
         }
         if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
         {
@@ -10309,7 +10401,7 @@ namespace
             if (HasUrsocMarker(player, MOD_EARTHSHOCK_ROAR) && !state.GuardShocked)
             {
                 state.GuardShocked = true;
-                LengthenGuard(player, SWIPE_GUARD_MS);
+                GrowGuard(player, ROAR_ADD_PCT);
             }
         }
         if (firstRank == SPELL_THUNDER_CLAP && HasUrsocMarker(player, MOD_THUNDERBEAR))
@@ -10318,7 +10410,16 @@ namespace
             state.GuardStone = true;
     }
 
-    // The guard out: it ends with Bear Form. Unbroken Champion: its end releases the impact, 125%.
+    // The share of an enemy's damage the Hero takes: their Mangle mark's 5% less (Ursoc's Challenge 11%).
+    float UrsocTakenShare(Player* player, Unit* attacker)
+    {
+        if (!attacker->HasAura(SPELL_URSOCS_MARK, player->GetGUID()))
+            return 1.0f;
+        return 1.0f - (HasUrsocMarker(player, MOD_URSOCS_CHALLENGE) ? CHALLENGE_PCT : MARK_LESS_PCT) / 100.0f;
+    }
+
+    // The guard out: it ends with Bear Form. Unbroken Champion: its end (used up or run out) releases the impact,
+    // 125%.
     void GuardTick(Player* player)
     {
         State& state = StateOf(player);
@@ -10333,8 +10434,8 @@ namespace
         bool ending = !guard || guard->GetBase()->GetDuration() <= GUARD_END_MS;
         if (!ending)
             return;
-        if (HasUrsocMarker(player, MOD_UNBROKEN_CHAMPION))
-            Release(player, guard ? guard->GetAmount() : 0, UNBROKEN_CHAMPION);
+        if (HasUrsocMarker(player, MOD_UNBROKEN_CHAMPION) && !state.GuardReleased)
+            Release(player, guard ? guard->GetAmount() : 0, UNBROKEN_CHAMPION, true);
         else if (!guard)
             EndGuard(player);
     }
@@ -12700,17 +12801,22 @@ class spell_titan_rune_stormbound_conduit : public AuraScript
     }
 };
 
-// Lightning Shield (every rank): the first draft's script (it gave way to Storm Within); nothing now.
+// Lightning Shield (every rank): an orb taken (the Stormreaver keeps it; Echoing Thunder's Stormheart).
 class spell_titan_rune_lightning_shield : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_lightning_shield);
 
-    // The Stormreaver: the shield keeps the charge its proc took.
+    // The Stormreaver: the shield keeps the charge its proc took. Echoing Thunder's Stormheart: an orb an enemy's
+    // hit took charges Thunder.
     void Keep(ProcEventInfo& /*eventInfo*/)
     {
         Unit* caster = GetCaster();
-        if (caster && caster == GetTarget() && caster->HasAura(SPELL_RUNE_STORMREAVER))
+        if (!caster || caster != GetTarget())
+            return;
+        if (caster->HasAura(SPELL_RUNE_STORMREAVER))
             GetAura()->ModCharges(1);
+        if (Player* player = caster->ToPlayer(); player && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
+            ThunderOrb(player);
     }
 
     void Register() override
@@ -12719,7 +12825,7 @@ class spell_titan_rune_lightning_shield : public AuraScript
     }
 };
 
-// Thunder Clap (every rank) with Echoing Thunder: the charge (ChargeThunder).
+// Thunder Clap (every rank) with Echoing Thunder: the release and the Thunderfield (ThunderClap).
 class spell_titan_rune_thunder_clap : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_thunder_clap);
@@ -12728,32 +12834,12 @@ class spell_titan_rune_thunder_clap : public SpellScript
     {
         if (Player* player = GetCaster()->ToPlayer())
             if (player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
-                ChargeThunder(player);
+                ThunderClap(player);
     }
 
     void Register() override
     {
         AfterCast += SpellCastFn(spell_titan_rune_thunder_clap::Storm);
-    }
-};
-
-// Shield Slam (every rank) with Echoing Thunder: while charged, a Thunder Echo (its damage before the target's
-// mitigation).
-class spell_titan_rune_shield_slam : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_shield_slam);
-
-    void Echo()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
-            ThunderEcho(player, target, GetHitDamage());
-    }
-
-    void Register() override
-    {
-        OnHit += SpellHitFn(spell_titan_rune_shield_slam::Echo);
     }
 };
 
@@ -13654,6 +13740,8 @@ public:
             ConduitTick(player, diff);
         else if (player->HasAura(SPELL_GALVANIZE))
             player->RemoveAurasDueToSpell(SPELL_GALVANIZE);
+        if (StateOf(player).Thunder > 0.0f && (!player->IsAlive() || !player->HasAura(SPELL_RUNE_ECHOING_THUNDER)))
+            ClearThunder(player);               // Echoing Thunder's Thunder goes with the rune (and with death)
         if (!StateOf(player).Balls.empty())
             BallTick(player, diff);
         if (!StateOf(player).Anomalies.empty())
@@ -13785,6 +13873,77 @@ public:
         if (Player* player = unit->ToPlayer())
             if (HasMarker(player, MOD_DEMONIC_ASCENSION))
                 Gain(player, MAX_STACKS);
+    }
+};
+
+// The damage enemies deal a Hero with these runes: Ursoc's Champion's mark, Echoing Thunder's Commanding Thunder
+// and Deafening Impact, Iron Reckoning's Commanding Force. Echoing Thunder's Stormstep: the Hero's dodge and parry
+// against their target.
+class titan_runes_taken : public UnitScript
+{
+public:
+    titan_runes_taken() : UnitScript("titan_runes_taken", true, { UNITHOOK_MODIFY_MELEE_DAMAGE,
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK,
+        UNITHOOK_ON_BEFORE_ROLL_MELEE_OUTCOME_AGAINST }) { }
+
+    static float Share(Unit* target, Unit* attacker, SpellSchoolMask school)
+    {
+        Player* player = target ? target->ToPlayer() : nullptr;
+        if (!player || !attacker || attacker == target)
+            return 1.0f;
+        float share = 1.0f;
+        if (player->HasAura(SPELL_RUNE_URSOCS_CHAMPION))
+            share *= UrsocTakenShare(player, attacker);
+        if (player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
+            share *= ThunderTakenShare(player, attacker, school);
+        if (player->HasAura(SPELL_RUNE_IRON_RECKONING))
+            share *= IronTakenShare(player, attacker);
+        return share;
+    }
+
+    void OnBeforeRollMeleeOutcomeAgainst(Unit const* attacker, Unit const* victim, WeaponAttackType /*attType*/,
+        int32& /*attackerMaxSkillValueForLevel*/, int32& /*victimMaxSkillValueForLevel*/,
+        int32& /*attackerWeaponSkill*/, int32& /*victimDefenseSkill*/, int32& /*crit_chance*/,
+        int32& /*miss_chance*/, int32& dodge_chance, int32& parry_chance, int32& /*block_chance*/) override
+    {
+        Player* player = victim ? const_cast<Unit*>(victim)->ToPlayer() : nullptr;
+        if (!player || !attacker || !player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
+            return;
+        if (int32 more = StormstepChance(player, attacker))
+        {
+            if (dodge_chance > 0)
+                dodge_chance += more;
+            if (parry_chance > 0)
+                parry_chance += more;
+        }
+    }
+
+    template <typename T>
+    static void Scale(T& amount, float share)
+    {
+        if (share < 1.0f && amount > 0)
+            amount = std::max<T>(1, T(float(amount) * share + 0.5f));
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        if (target && target->IsPlayer() && attacker)
+            Scale(damage, Share(target, attacker, attacker->GetMeleeDamageSchoolMask()));
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (target && target->IsPlayer() && spellInfo)
+            Scale(damage, Share(target, attacker, spellInfo->GetSchoolMask()));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
+        override
+    {
+        if (!target || !target->IsPlayer() || !spellInfo || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL)
+            || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        Scale(damage, Share(target, attacker, spellInfo->GetSchoolMask()));
     }
 };
 
@@ -14246,7 +14405,7 @@ class spell_titan_rune_extended_hit : public SpellScript
             if (GetHitDamage() > 0 && first == SPELL_SHIELD_OF_RIGHTEOUSNESS)
                 ParagonRighteous(player, target);
         }
-        if ((first == SPELL_REVENGE || first == TankRunes::SPELL_EARTH_SHOCK || first == SPELL_EARTH_SHIELD_HEAL)
+        if ((first == SPELL_REVENGE || first == SPELL_EARTH_SHIELD_HEAL)
             && (first == SPELL_EARTH_SHIELD_HEAL || LegendaryRunes::IsOriginal(GetSpell()))
             && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
             ThunderAbility(player, target, first, int32(_castHeal));
@@ -14553,7 +14712,8 @@ class spell_titan_rune_barkskin : public SpellScript
     }
 };
 
-// Maul (every rank) with Ursoc's Champion: the blow in Ursoc's Guard; in Bear Form, Barkskin 3 sec sooner.
+// Maul (every rank) with Ursoc's Champion: the impact in Ursoc's Guard; in Bear Form, Barkskin 3 sec sooner (its
+// swing's share).
 class spell_titan_rune_maul : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_maul);
@@ -14564,13 +14724,72 @@ class spell_titan_rune_maul : public SpellScript
         if (!player || !player->HasAura(SPELL_RUNE_URSOCS_CHAMPION))
             return;
         MaulRelease(player);
-        if (InBearForm(player))
-            player->ModifySpellCooldown(SPELL_BARKSKIN, -MAUL_SOONER_MS);
+        UrsocSwing(player);
     }
 
     void Register() override
     {
         AfterHit += SpellHitFn(spell_titan_rune_maul::Hit);
+    }
+};
+
+// The Rune of Ursoc's Champion's aura (91340): each main-hand swing of the Hero's (landed or not; Maul's is the
+// Maul script's) brings Barkskin back sooner in Bear Form.
+class spell_titan_rune_ursocs_champion : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_ursocs_champion);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        if (player && eventInfo.GetActor() == player && (!damage || damage->GetAttackType() == BASE_ATTACK))
+            UrsocSwing(player);
+        return false;                               // done here; nothing else to proc
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_ursocs_champion::CheckProc);
+    }
+};
+
+// The Rune of Echoing Thunder's aura (90770): an attack the Hero dodges, parries or blocks charges Thunder.
+class spell_titan_rune_echoing_thunder : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_echoing_thunder);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (player && eventInfo.GetActionTarget() == player)
+            ThunderAvoided(player, eventInfo.GetActor(), eventInfo.GetHitMask(), eventInfo.GetDamageInfo());
+        return false;                               // charged here; nothing else to proc
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_echoing_thunder::CheckProc);
+    }
+};
+
+// The Rune of Iron Reckoning's aura (93450): an attack the Hero blocks in the bulwark mends them.
+class spell_titan_rune_iron_reckoning : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_iron_reckoning);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (player && eventInfo.GetActionTarget() == player
+            && (eventInfo.GetHitMask() & (PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK)))
+            IronBlocked(player);
+        return false;                               // mended here; nothing else to proc
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_iron_reckoning::CheckProc);
     }
 };
 
@@ -15513,7 +15732,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_stormbound_conduit);
     RegisterSpellScript(spell_titan_rune_lightning_shield);
     RegisterSpellScript(spell_titan_rune_thunder_clap);
-    RegisterSpellScript(spell_titan_rune_shield_slam);
     RegisterSpellScript(spell_titan_rune_chain_heal);
     RegisterSpellScript(spell_titan_rune_earth_shield_heal);
     RegisterSpellScript(spell_titan_rune_soothing_mist_cast);
@@ -15566,6 +15784,10 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_blizzard_hit);
     RegisterSpellScript(spell_titan_rune_barkskin);
     RegisterSpellScript(spell_titan_rune_maul);
+    RegisterSpellScript(spell_titan_rune_ursocs_champion);
+    RegisterSpellScript(spell_titan_rune_echoing_thunder);
+    RegisterSpellScript(spell_titan_rune_iron_reckoning);
+    new titan_runes_taken();
     RegisterSpellScript(spell_titan_rune_sinister_strike);
     RegisterSpellScript(spell_titan_rune_pistol_shot);
     RegisterSpellScript(spell_titan_rune_broadside);

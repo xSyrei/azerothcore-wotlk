@@ -8,6 +8,7 @@ do. Each rune module (tools/sim/runes/) plays its own rotation on it.
 
 import heapq
 import math
+import os
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -18,6 +19,10 @@ PLAYER_DAMAGE = 1.3
 # A tank's incoming damage, for their score: this share of maximum health a second before mitigation (a hard Firepit
 # pack: 5% left the strong runes all at the ceiling).
 TANK_INCOMING_PCT = 15.0
+# The tank pack model: each enemy past the first adds this share of a lone enemy's damage (a pack of 5 deals 1.4x, 21%
+# a second), and a tank's damage reductions are scored at that incoming (Sim.tank_incoming). On by default;
+# TITAN_SIM_PACK=0 turns it off (every enemy count takes TANK_INCOMING_PCT, as before the rune rework).
+TANK_PACK_GROWTH = 0.0 if os.environ.get('TITAN_SIM_PACK', '1') == '0' else 0.10
 GCD = 1.5
 MELEE_CRIT_MULT, SPELL_CRIT_MULT, HEAL_CRIT_MULT = 2.0, 1.5, 1.5
 
@@ -283,6 +288,10 @@ class Sim:
         self.absorbs[source] += value
         return value
 
+    def tank_incoming(self):
+        """A tank's raw incoming, a share of maximum health a second: TANK_INCOMING_PCT, grown by the pack model."""
+        return TANK_INCOMING_PCT / 100.0 * (1.0 + TANK_PACK_GROWTH * (self.target.count - 1))
+
     def reduce(self, source, fraction, seconds):
         """Damage taken reduced by fraction for seconds (from now; clipped at the fight's end)."""
         self.reductions[source] += fraction * max(0.0, min(seconds, self.duration - self.t))
@@ -311,8 +320,8 @@ class Sim:
             'reduction': reduction,
             'reductions': {k: v / d for k, v in self.reductions.items()},
             # A tank's score: the share of maximum health a second their rune keeps off them (healed, absorbed, or
-            # not taken from TANK_INCOMING_PCT incoming).
-            'mitigated_pct': sustain + TANK_INCOMING_PCT * reduction,
+            # not taken from their incoming: TANK_INCOMING_PCT, grown by the pack model).
+            'mitigated_pct': sustain + 100.0 * self.tank_incoming() * reduction,
             'dps': sum(self.damage.values()) / d,
             'hps': sum(self.healing.values()) / d,
             'aps': sum(self.absorbs.values()) / d,

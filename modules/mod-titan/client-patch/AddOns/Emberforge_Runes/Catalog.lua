@@ -218,65 +218,66 @@ EmberforgeRunesCatalog = {
     },
     { id = 24,
       name = "Rune of Echoing Thunder",
-      role = "Tank (Thunder Clap, Shield Slam)",
+      role = "Tank (Revenge, Thunder Clap)",
       roles = { "TANK" },
       icon = "Ability_Rune_EchoingThunder",
-      keywords = "warrior protection thunder physical shield aoe thunderfield revenge earth shock lightning shield " ..
-          "consecration flame shock icy touch frost fever earth shield",
-      slots = { "Field", "Echo", "Resonance" },
-      builtFrom = "Thunder Clap (the Thunderfield)",
-      spentWith = "Shield Slam",
-      resource = "The Thunderfield, 16 sec",
-      core = "Thunder Clap lays a Thunderfield where you stand for 16 sec (8 yards about it). Standing in it, Shield " ..
-          "Slam releases a Thunder Echo in a cone 10 yards toward its target: 42% of the slam's damage before armor " ..
-          "as Nature damage to up to 5 enemies, once every 2 sec. Revenge in the field makes the next echo deal 20% " ..
-          "more (6 sec). Earth Shock on an enemy in the field also deals 20% of your attack power as Nature damage " ..
-          "to up to 4 enemies within 6 yards of it, once every 8 sec.",
-      loop = "Thunder Clap where you hold the pack; Shield Slam from inside the field.",
+      keywords = "warrior protection thunder nature shield avoidance dodge parry block revenge thunder clap ward " ..
+          "thunderfield lightning shield consecration flame shock icy touch frost fever earth shield",
+      slots = { "Charge", "Release", "Resonance" },
+      builtFrom = "Attacks you dodge, parry or block",
+      spentWith = "Revenge, Thunder Clap",
+      resource = "Thunder, up to 20% of your health",
+      core = "Each attack you dodge or parry charges Thunder with 27% of the blow; each attack you block, with 13% " ..
+          "of the blow. Attacks from enemies other than your target charge 40% as much. Thunder holds up to 20% of " ..
+          "your maximum health (30% while you stand in your Thunderfield). Stormstep: while Thunder holds any " ..
+          "charge, you dodge and parry your target's attacks 3% more often each. Revenge releases all your Thunder " ..
+          "as Thunder Ward, an absorb of that much for 10 sec, added to what is left of the last one, and strikes " ..
+          "its target for 50% of your attack power plus 50% of the Thunder released as Nature damage. Thunder Clap " ..
+          "releases it the same way, its Thunder Strike hitting every enemy it hits (up to 5) for 25% of your " ..
+          "attack power plus 25% of the Thunder released, and lays a Thunderfield where you stand for 16 sec.",
+      loop = "Dodge, parry and block to charge Thunder; Revenge and Thunder Clap to turn it into a ward.",
       mods = {
-        { name = "Lingering Thunder",
-          text = "Your Thunderfield lasts 19 sec, and its first echo deals 15% more damage." },
-        { name = "March of the Storm",
-          text = "Your Thunderfield goes with you, and the echo deals 10% more damage." },
+        { name = "Storm Reflexes",
+          text = "Stormstep is 5% more dodge and parry each instead of 3%." },
+        { name = "Bulwark Thunder",
+          text = "A blocked attack charges 22% of the blow instead of 13%." },
         { name = "Rolling Front",
-          text = "Thunder Clap lays the field under your enemy within 10 yards instead, and the echo deals 20% more " ..
-              "damage." },
+          text = "Thunder Clap charges Thunder with 2% of your maximum health before it releases." },
         { name = "Stormheart",
-          text = "Your Thunderfield goes with you; with Lightning Shield up, the echo also deals 20% of your spell " ..
-              "power as Nature damage to the slam's target." },
+          text = "Each Lightning Shield orb an enemy's hit takes charges Thunder with 1% of your maximum health, " ..
+              "once every 3 sec." },
         { name = "Consecrated Storm",
-          text = "Standing in your Consecration too, the echo deals 20% more damage and 30% more threat." },
+          text = "Standing in your Consecration, attacks you avoid or block charge 30% more." },
         { name = "Reverberating Impact",
-          text = "The echo bursts about the slam's target instead: up to 5 enemies within 6 yards of it." },
+          text = "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%, and hits up to 8 " ..
+              "enemies." },
         { name = "Focused Peal",
-          text = "The echo strikes only the slam's target, for 60% more damage." },
-        { name = "Distant Rumble",
-          text = "The echo's cone reaches 15 yards, and enemies beyond 10 yards take 30% more." },
+          text = "Revenge's Thunder Ward is 15% larger." },
+        { name = "Deafening Peal",
+          text = "Enemies a Thunder Strike hits attack 4% slower for 6 sec." },
         { name = "Flame Echo",
-          text = "The echo on your Flame Shock target burns it for 30% of the echo's damage over 6 sec." },
+          text = "A Thunder Strike on your Flame Shock target burns it for 40% of the strike's damage over 6 sec." },
         { name = "Frost Echo",
-          text = "The echo on your Frost Fever target also deals 20% of your attack power as Frost damage and slows " ..
-              "it by 25% for 3 sec." },
+          text = "A Thunder Strike on your Frost Fever target also deals 25% of your attack power as Frost damage " ..
+              "and slows it by 25% for 3 sec." },
         { name = "Commanding Thunder",
-          text = "The echo causes twice the threat, and deals 10% more to the slam's target." },
+          text = "Revenge's Thunder Strike causes twice the threat and deals 10% more, and its target deals you 3% " ..
+              "less damage for 6 sec." },
         { name = "Sheltering Reverberation",
-          text = "The echo shields you for 3% of your maximum health for each enemy it hits (15% at most) for 6 " ..
-              "sec." },
+          text = "Thunder Ward absorbs 15% more." },
         { name = "Deafening Impact",
-          text = "The echo slows its enemies by 30% for 3 sec, and deals 20% more to enemies slowed by your Thunder " ..
-              "Clap." },
+          text = "Enemies under your Thunder Clap deal you 4% less physical damage." },
         { name = "Revenge of the Storm",
-          text = "Revenge's echo deals 40% more instead of 20%, and gives you 10 Rage, once every 8 sec." },
+          text = "Revenge's Thunder Ward is 35% larger, and Revenge gives 10 Rage, once every 8 sec." },
         { name = "Tidal Shield",
-          text = "An echo while your Earth Shield is on you shields you for 30% of its last heal for 4 sec, once " ..
-              "every 8 sec." },
+          text = "Your Earth Shield healing you charges Thunder with 8% of the heal, once every 6 sec." },
       },
       builds = {
-        { name = "The Storm Wall", mods = { "March of the Storm", "Reverberating Impact", "Sheltering Reverberation" },
-          text = "The field goes where you hold the line." },
-        { name = "The Hammer", mods = { "Lingering Thunder", "Focused Peal", "Commanding Thunder" },
-          text = "Every echo on the one that matters." },
-        { name = "The Deafening Front", mods = { "Rolling Front", "Distant Rumble", "Deafening Impact" },
+        { name = "The Storm Wall", mods = { "Bulwark Thunder", "Reverberating Impact", "Sheltering Reverberation" },
+          text = "Every block a ward, every Thunder Clap the pack's." },
+        { name = "The Hammer", mods = { "Storm Reflexes", "Focused Peal", "Commanding Thunder" },
+          text = "Slip the boss's blows; Revenge on the one that matters." },
+        { name = "The Deafening Front", mods = { "Rolling Front", "Deafening Peal", "Deafening Impact" },
           text = "Thunder rolls across the whole pack." },
       },
     },
@@ -1360,37 +1361,40 @@ EmberforgeRunesCatalog = {
       builtFrom = "Barkskin, in Bear Form",
       spentWith = "Maul",
       resource = "Ursoc's Guard, 16 sec",
-      core = "Barkskin in Bear Form also raises Ursoc's Guard for 16 sec, an absorb of 30% of your maximum health, " ..
-          "and comes back 30 sec sooner. Maul in it releases the impact in a 10-yard cone in front of you (up to 5 " ..
-          "enemies): 75% of your attack power plus all the guard absorbed (that part at most 250% of your attack " ..
-          "power). Each Maul in Bear Form brings Barkskin back 3 sec sooner. Leaving Bear Form ends the guard. " ..
-          "Mangle in the guard marks its target: the impact there also deals 20% of your attack power to up to 4 " ..
-          "enemies near it, with threat. Swipe in the guard makes it last 1 sec longer, once. Earth Shock (which " ..
-          "you can cast in Bear Form): your next impact deals 15% more, half of it as Nature damage.",
-      loop = "Barkskin in Bear Form, Mangle and Swipe, then Maul for the impact.",
+      core = "Barkskin in Bear Form also raises Ursoc's Guard for 16 sec, an absorb of 16% of your maximum health, " ..
+          "and comes back 30 sec sooner. Each main-hand swing in Bear Form, Maul or not, brings Barkskin back 3 " ..
+          "sec sooner. Swipe in the guard adds 3% of your maximum health to it, once. Maul in the guard releases " ..
+          "the impact in a 10-yard cone in front of you (up to 3 enemies): 75% of your attack power plus all the " ..
+          "guard has absorbed so far (that part at most 40% of your maximum health). The guard stays up after the " ..
+          "impact and keeps absorbing until it is used up or runs out; one impact a guard. Leaving Bear Form ends " ..
+          "the guard. Mangle marks its target for 6 sec: it deals you 5% less damage, and the impact there also " ..
+          "deals 20% of your attack power to up to 4 enemies near it, with threat. Earth Shock (which you can cast " ..
+          "in Bear Form): your next impact deals 15% more, half of it as Nature damage.",
+      loop = "Barkskin in Bear Form, Mangle and Swipe, then Maul for the impact; the guard soaks on.",
       mods = {
         { name = "Crushing Champion",
           text = "The impact deals 30% more damage." },
         { name = "Packbreaker",
-          text = "The impact strikes up to 8 enemies instead of 5." },
+          text = "The impact strikes up to 6 enemies instead of 3." },
         { name = "Unbroken Champion",
-          text = "The impact comes when the guard ends instead of with Maul, for 125% of its damage." },
+          text = "The impact comes when the guard is used up or runs out instead of with Maul, for 125% of its " ..
+              "damage (it counts all the guard absorbed)." },
         { name = "Stoneguard",
           text = "Your Earth Shield healing you during the guard makes the impact deal 20% more. No extra charge is " ..
               "used." },
         { name = "Thunderbear",
           text = "Thunder Clap during the guard makes the impact also deal 20% of your attack power as Nature " ..
               "damage to each enemy it hits." },
-        { name = "Long Guard",
-          text = "The guard lasts 2 sec longer; Swipe no longer lengthens it." },
+        { name = "Rolling Guard",
+          text = "Every Swipe in the guard adds its 3% of your maximum health, up to 3 times a guard." },
         { name = "Earthen Hide",
           text = "The guard absorbs 20% more." },
         { name = "Ursoc's Challenge",
-          text = "Mangle's mark also makes its target deal 15% less damage for 3 sec." },
+          text = "Mangle's mark has its target deal you 11% less instead of 5%." },
         { name = "Rending Maul",
           text = "The impact on your Mangle target makes it bleed for 30% of the impact's damage over 6 sec." },
         { name = "Earthshock Roar",
-          text = "Earth Shock's empowering also makes the guard last 1 sec longer, once for each guard." },
+          text = "Earth Shock in the guard adds 4% of your maximum health to it, once a guard." },
         { name = "Defiant Roar",
           text = "The impact generates 50% more threat." },
         { name = "Restoring Force",
@@ -1398,16 +1402,16 @@ EmberforgeRunesCatalog = {
         { name = "Bear's Momentum",
           text = "After the impact, your next Maul within 6 sec deals 20% more damage." },
         { name = "Lifebloom Hide",
-          text = "The impact while your Regrowth is on you heals you for 40% of your spell power, up to 3% of your " ..
+          text = "The impact while your Regrowth is on you heals you for 60% of your spell power, up to 6% of your " ..
               "maximum health." },
         { name = "Shielding Roots",
-          text = "Barkskin while your Rejuvenation is on you also shields you for 3% of your maximum health for 4 " ..
+          text = "Barkskin while your Rejuvenation is on you also shields you for 6% of your maximum health for 4 " ..
               "sec." },
       },
       builds = {
         { name = "The Bulwark", mods = { "Packbreaker", "Earthen Hide", "Defiant Roar" },
           text = "Hold the pack and hold the line." },
-        { name = "The Breaker", mods = { "Crushing Champion", "Long Guard", "Bear's Momentum" },
+        { name = "The Breaker", mods = { "Crushing Champion", "Rolling Guard", "Bear's Momentum" },
           text = "Soak, then crush." },
         { name = "The Stoneheart", mods = { "Unbroken Champion", "Ursoc's Challenge", "Restoring Force" },
           text = "Let the guard break on its own." },
@@ -1727,48 +1731,48 @@ EmberforgeRunesCatalog = {
       spentWith = "Blood Strike and Sanguine Recall (Death Strike)",
       resource = "Crimson Links, 5 at once",
       core = "Blood Boil becomes Crimson Communion (20 Rage, 6 sec cooldown, no rune): as ever, and it links up to " ..
-          "5 enemies it hits to you for 10 sec (your selected enemy first, then the nearest). Your Blood Strike on " ..
-          "a linked enemy heals you for 1.5% of your maximum health plus 0.15% for each other link within 20 yards " ..
-          "(2.1% at most) and pulses 20% of your attack power as Shadow damage to each other link, once every 2 " ..
-          "sec. Death Strike becomes Sanguine Recall (18 sec, free, off the global cooldown): each link within 20 " ..
-          "yards takes 30% of your attack power as Shadow damage, and you gain an absorb of 3% of your maximum " ..
-          "health plus 0.5% for each further link (5% at most) for 5 sec. As every Tank Collection rune: NPC " ..
-          "attacks never critically strike you, and your taunt (Taunt, Growl, Dark Command or Righteous Defense) " ..
-          "becomes Challenge (free, 30 yards, 8 sec). Corruption: Blood Strike on a linked enemy with your " ..
-          "Corruption makes it last 1 sec longer (up to 4 sec for each cast), once every 2 sec.",
+          "5 enemies it hits to you for 10 sec (your selected enemy first, then the nearest). Blood Reclamation: " ..
+          "7.5% of all the damage you deal to linked enemies heals you, gathered and healed once a second (at most " ..
+          "3% of your maximum health a second). Your Blood Strike on a linked enemy also deals 55% of your attack " ..
+          "power as Shadow damage to it (Crimson Strike) and pulses 30% of your attack power as Shadow damage to " ..
+          "each other link within 20 yards, once every 2 sec. Death Strike becomes Sanguine Recall (18 sec, free, " ..
+          "off the global cooldown): each link within 20 yards takes 30% of your attack power as Shadow damage, and " ..
+          "you gain an absorb of 3% of your maximum health plus 0.5% for each further link (5% at most) for 5 sec. " ..
+          "As every Tank Collection rune: NPC attacks never critically strike you, and your taunt (Taunt, Growl, " ..
+          "Dark Command or Righteous Defense) becomes Challenge (free, 30 yards, 8 sec). Corruption: Blood Strike " ..
+          "on a linked enemy with your Corruption makes it last 1 sec longer (up to 4 sec for each cast), once " ..
+          "every 2 sec.",
       loop = "Blood Boil to link the pull; Blood Strike a linked enemy; Sanguine Recall before a big hit.",
       spells = {
         ["Death Strike"] = "Becomes Sanguine Recall.",
         ["Blood Boil"] = "Crimson Communion: links up to 5 enemies it hits to you for 10 sec. Costs 20 Rage and " ..
             "has a 6 sec cooldown instead of its Blood rune.",
-        ["Blood Strike"] = "On a linked enemy: heals you for 1.5% of your maximum health (more for each other link) " ..
-            "and pulses 20% of your attack power as Shadow damage to the other links, once every 2 sec.",
+        ["Blood Strike"] = "On a linked enemy: Crimson Strike, 55% of your attack power as Shadow damage, and a " ..
+            "pulse of 30% of your attack power as Shadow damage to the other links, once every 2 sec.",
       },
       mods = {
         { name = "Sovereign Bond",
-          text = "Your selected linked enemy deals 8% less damage to you while within 20 yards." },
+          text = "Your selected linked enemy deals 5% less damage to you while within 20 yards." },
         { name = "Bloodbound Court",
-          text = "Up to 8 enemies are linked. The heal and the absorb keep their caps." },
+          text = "Up to 8 enemies are linked, and the rune's own strikes on links deal 12% more." },
         { name = "Long Veins",
-          text = "Links last 15 sec and reach 30 yards." },
+          text = "Links last 15 sec and reach 30 yards, and Crimson Strike deals 80% of your attack power." },
         { name = "Corrupt Communion",
-          text = "Crimson Communion also lays your Corruption on up to 2 enemies it links, once every 12 sec." },
+          text = "Crimson Communion also lays your Corruption on a linked enemy, once every 18 sec." },
         { name = "Thorned Communion",
-          text = "Mangle on a linked enemy also reclaims blood and pulses, as Blood Strike does (sharing its 2 " ..
-              "sec)." },
+          text = "Mangle on a linked enemy also strikes and pulses, as Blood Strike does (sharing its 2 sec)." },
         { name = "Crimson Feast",
-          text = "Blood Reclamation heals 2% of your maximum health, 2.6% at most." },
+          text = "Blood Reclamation heals 9% of the damage." },
         { name = "Arterial Echo",
           text = "Blood Strike also leaves 35% of your attack power as Shadow damage over 4 sec on its linked " ..
               "victim. A refresh keeps what is unpaid." },
         { name = "Shared Weakness",
           text = "Communion pulses make their enemies deal 8% less magic damage to you for 4 sec." },
         { name = "Rending Communion",
-          text = "A reclaiming Blood Strike on your Rend target also deals 25% of your attack power as Physical " ..
-              "damage." },
+          text = "A Blood Strike on your Rend target also deals 25% of your attack power as Physical damage." },
         { name = "Earthbound Blood",
-          text = "Reclaiming while your Earth Shield is on you also shields you for 1% of your maximum health for 4 " ..
-              "sec, once every 6 sec." },
+          text = "Blood Strike on a link while your Earth Shield is on you also shields you for 1% of your maximum " ..
+              "health for 4 sec, once every 6 sec." },
         { name = "Coagulated Throne",
           text = "Sanguine Recall's absorb starts at 5% of your maximum health, 7% at most." },
         { name = "Rapid Recall",
@@ -1805,22 +1809,25 @@ EmberforgeRunesCatalog = {
       resource = "The Worldheart Totem's last command, 10 sec",
       core = "Stoneskin Totem becomes Worldheart Totem (6 sec): a totem follows 4 yards behind you for 30 min. With " ..
           "a shield on, it gives you Worldguard: 8% less damage taken and 200% more threat. Your Shocks command it: " ..
-          "Earth Shock an absorb of 3% of your maximum health for 4 sec; Flame Shock 25% of your attack power as " ..
-          "Fire damage to up to 5 enemies within 8 yards of it; Frost Shock slows up to 5 there by 35% and has them " ..
-          "deal 6% less damage to you for 4 sec. Stormstrike repeats your last command at 60%, once every 6 sec. " ..
-          "Lava Lash becomes Magma Lash: a magma line from you to the totem for 4 sec, 10% of your attack power as " ..
+          "Frost Shock a Frost hold on up to 8 enemies within 10 yards of it for 12 sec: they are slowed by 35% and " ..
+          "deal you 6% less damage, plus 1% for each enemy held (6% more at most); Earth Shock an absorb of 3% of " ..
+          "your maximum health for 4 sec; Flame Shock 40% of your attack power as Fire damage to up to 5 enemies " ..
+          "within 8 yards of it. Play Frost Shock and the other Shock in turn: the hold outlasts the Shock's " ..
+          "cooldown. Stormstrike repeats your last command at 60%, once every 6 sec. Lava Lash becomes Magma Lash: " ..
+          "a magma line from you to the totem for 4 sec, 20% of your attack power as " ..
           "Fire damage each second to up to 5 enemies on it. Totemic Recall becomes Place Worldheart (8 sec), which " ..
           "anchors the totem at your target within 20 yards for 6 sec. NPC attacks never critically strike you, and " ..
           "your taunt becomes Challenge (free, 30 yards, 8 sec).",
-      loop = "Worldheart Totem and a shield; a Shock for the command you need; Stormstrike to repeat it.",
+      loop = "Worldheart Totem and a shield; Frost Shock to hold the pack, the other Shock between; Stormstrike " ..
+          "to repeat it.",
       spells = {
         ["Stoneskin Totem"] = "Becomes Worldheart Totem.",
         ["Totemic Recall"] = "Becomes Place Worldheart.",
         ["Earth Shock"] = "Commands the Worldheart: an absorb of 3% of your maximum health for 4 sec.",
-        ["Flame Shock"] = "Commands the Worldheart: 25% of your attack power as Fire damage to up to 5 enemies " ..
+        ["Flame Shock"] = "Commands the Worldheart: 40% of your attack power as Fire damage to up to 5 enemies " ..
             "within 8 yards of it.",
-        ["Frost Shock"] = "Commands the Worldheart: up to 5 enemies within 8 yards of it slowed 35% and dealing " ..
-            "6% less damage to you for 4 sec.",
+        ["Frost Shock"] = "Commands the Worldheart: up to 8 enemies within 10 yards of it slowed 35% and dealing " ..
+            "you 6% less damage, plus 1% for each enemy held (6% more at most), for 12 sec.",
         ["Stormstrike"] = "Repeats your last Shock command at 60% strength, once every 6 sec.",
         ["Lava Lash"] = "Magma Lash (with the Worldheart out): a magma line from you to the totem for 4 sec.",
       },
@@ -1828,9 +1835,10 @@ EmberforgeRunesCatalog = {
         { name = "Earthen Command",
           text = "Earth Shock's command absorbs 5% of your maximum health; its echo 3%." },
         { name = "Flame Dominion",
-          text = "Flame's command deals 40% of your attack power; its echo 24%." },
+          text = "Flame's command deals 60% of your attack power and heals you for 2% of your maximum health plus " ..
+              "0.5% for each enemy it burns; its echo 60% of that." },
         { name = "Winter Command",
-          text = "Frost's command slows by 45% and reduces damage by 9%; its echo 27% and 5.4%." },
+          text = "The Frost hold starts at 9% instead of 6% (its echo 60% of it), and slows by 45%." },
         { name = "Bloodstone Command",
           text = "Blood Strike within 6 sec of an Earth command shields you for 2% of your maximum health for 4 " ..
               "sec, once for each command." },
@@ -1839,9 +1847,11 @@ EmberforgeRunesCatalog = {
         { name = "Deepstone Heart",
           text = "Worldguard reduces damage taken by 11%. A shield is still needed." },
         { name = "Wide Communion",
-          text = "Flame and Frost commands reach 12 yards and up to 8 enemies; echoes too." },
+          text = "Commands reach 12 yards (Flame up to 8 enemies), and the Frost hold grows 1.6% for each enemy " ..
+              "held instead of 1% (9.6% more at most)." },
         { name = "Striding Heart",
-          text = "Place Worldheart's cooldown is 5 sec, and placing it makes you move 25% faster for 3 sec." },
+          text = "Place Worldheart's cooldown is 5 sec, and placing it makes you move 25% faster for 3 sec: " ..
+              "enemies in your Frost hold deal you 10% less meanwhile." },
         { name = "Consecrated Heart",
           text = "Standing in your Consecration with Worldguard up shields you for 2% of your maximum health for 4 " ..
               "sec, once every 8 sec." },
@@ -1851,7 +1861,7 @@ EmberforgeRunesCatalog = {
         { name = "Resonant Strikes",
           text = "Lava Lash also repeats your last Shock command at 60% strength, and an echo can come every 4 sec." },
         { name = "Molten Causeway",
-          text = "Magma Lash's line deals 16% of your attack power a tick and is 5 yards wide." },
+          text = "Magma Lash's line deals 30% of your attack power a tick and is 5 yards wide." },
         { name = "Stoneblood Lash",
           text = "Lava Lash also heals you for 1.5% of your maximum health, once every 4 sec." },
         { name = "Thunderheart",
@@ -1882,12 +1892,14 @@ EmberforgeRunesCatalog = {
       spentWith = "Covenant Lash, Soul Siphon and Dark Intercession",
       resource = "Covenant Armor, until unbound",
       core = "Summon Voidwalker becomes Bind: Voidwalker (2 sec cast, 10 sec): a Voidwalker binds to you as " ..
-          "Covenant Armor until you cast it again: 50% more armor (added to your other armor bonuses, never " ..
-          "multiplying them), 15% more maximum health, 200% more threat, 6% less damage taken, and a Voidwalker's " ..
-          "purple shadow about you. While bound, Searing Pain becomes Covenant Lash (instant, 10 yards, 8% of base " ..
-          "mana: 100% of your spell power as Shadowflame damage, 100% more threat) and, if you know Drain Life, " ..
-          "Drain Life becomes Soul Siphon (a 3 sec channel at 70% speed, 6% of base mana, 15 sec cooldown: each " ..
-          "second 25% of your spell power as Shadow damage and 1.5% of your maximum health back). Shadow Ward " ..
+          "Covenant Armor until you cast it again: 50% more armor plus 2,500 armor at level 60 (added to your " ..
+          "other armor bonuses, never multiplying them), 15% more maximum health, 200% more threat, and a " ..
+          "Voidwalker's purple shadow about you. Armor past the cap: each 1,000 armor beyond what reaches the 75% " ..
+          "cap makes physical damage taken 0.8% lower (10% at most). While bound, Searing Pain becomes Covenant " ..
+          "Lash (instant, 10 yards, 8% of base mana: 80% of your spell power as Shadowflame damage, 100% more " ..
+          "threat) and, if you know Drain Life, Drain Life becomes Soul Siphon (a 3 sec channel at 70% speed, 6% " ..
+          "of base mana, 15 sec cooldown: each second 45% of your spell power as Shadow damage and 1.25% of your " ..
+          "maximum health back). Its victim is Hollowed for 15 sec: it deals you 16% less damage. Shadow Ward " ..
           "becomes Dark Intercession (30 sec): 15% less damage taken for 6 sec, Covenant Lash meanwhile also " ..
           "hitting up to 4 enemies within 6 yards for 50%. Your Curse of Weakness has its victim deal 6% less " ..
           "Physical damage to you, Curse of Tongues 6% less magic damage. NPC attacks never critically strike you.",
@@ -1896,36 +1908,38 @@ EmberforgeRunesCatalog = {
       spells = {
         ["Shadow Ward"] = "Becomes Dark Intercession.",
         ["Summon Voidwalker"] = "Becomes Bind: Voidwalker: a Voidwalker binds to you as Covenant Armor.",
-        ["Searing Pain"] = "While bound: Covenant Lash, an instant 10-yard lash for 100% of your spell power as " ..
+        ["Searing Pain"] = "While bound: Covenant Lash, an instant 10-yard lash for 80% of your spell power as " ..
             "Shadowflame damage with 100% more threat.",
-        ["Drain Life"] = "While bound: Soul Siphon, a 3 sec channel you can move in (70% speed): 25% of your " ..
-            "spell power and 1.5% of your maximum health back each second.",
+        ["Drain Life"] = "While bound: Soul Siphon, a 3 sec channel you can move in (70% speed): 45% of your " ..
+            "spell power and 1.25% of your maximum health back each second; its victim Hollowed (16% less damage " ..
+            "to you) for 15 sec.",
         ["Curse of Weakness"] = "Its victim deals 6% less Physical damage to you.",
         ["Curse of Tongues"] = "Its victim deals 6% less magic damage to you.",
       },
       mods = {
-        { name = "Voidforged Plate",
-          text = "Covenant Armor also gives 2,500 armor at level 60 (a share of it at lower levels)." },
+        { name = "Abyssal Plate",
+          text = "Armor past the cap counts for more: 1.6% less physical damage for each 1,000 (18% at most)." },
         { name = "Nether Insulation",
-          text = "While bound, magic damage taken is reduced by a further 8%." },
+          text = "While bound, magic damage taken is 18% lower." },
         { name = "Hungry Covenant",
-          text = "Covenant Lash gives back 1% of your base mana, once every 2 sec." },
+          text = "Covenant Lash gives back 1% of your base mana and heals you for 0.5% of your maximum health, once " ..
+              "every 2 sec." },
         { name = "Blood Pact",
           text = "While bound, Blood Strike shields you for 2% of your maximum health for 4 sec, once every 8 sec." },
         { name = "Earthen Pact",
           text = "While bound, your own Earth Shield healing you also shields you for 1% of your maximum health for " ..
               "4 sec, once every 8 sec." },
         { name = "Deep Extraction",
-          text = "Soul Siphon heals 2.5% of your maximum health a tick." },
+          text = "Soul Siphon heals 2.25% of your maximum health a tick." },
         { name = "Siphoning Ward",
           text = "Each Soul Siphon tick also shields you for 1% of your maximum health for 3 sec, adding to what is " ..
               "left, up to 3%." },
         { name = "Unfettered Drain",
-          text = "Soul Siphon no longer slows you, reaches 30 yards instead of 20, and deals 30% of your spell " ..
-              "power a tick." },
+          text = "Soul Siphon no longer slows you and reaches 30 yards, and its victim is Hollowed for 20% instead " ..
+              "of 16%." },
         { name = "Corrupted Drain",
-          text = "Soul Siphon on your Corruption target deals 15% more and makes it last 1 sec longer a tick (up to " ..
-              "6 sec for each cast)." },
+          text = "Soul Siphon on your Corruption target deals 15% more, heals 0.5% more a tick, and makes it last 1 " ..
+              "sec longer a tick (up to 6 sec for each cast)." },
         { name = "Frostbound Siphon",
           text = "Soul Siphon on your Frost Fever target also deals 10% of your spell power as Frost damage and " ..
               "heals 0.25% more a tick." },
@@ -1943,7 +1957,7 @@ EmberforgeRunesCatalog = {
               "maximum health for 4 sec, once every 8 sec." },
       },
       builds = {
-        { name = "Physical Pact", mods = { "Voidforged Plate", "Deep Extraction", "Guardian Manifest" },
+        { name = "Physical Pact", mods = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },
           text = "Armor, deep drains, a stronger defensive." },
         { name = "Magic Endurance", mods = { "Nether Insulation", "Siphoning Ward", "Frequent Petition" },
           text = "Magic mitigation, warding drains, frequent recovery." },
@@ -2296,13 +2310,15 @@ EmberforgeRunesCatalog = {
       builtFrom = "Shield Block (the Iron Bulwark)",
       spentWith = "Shield Slam (the Iron impact)",
       resource = "What the bulwark absorbed, for 14 sec",
-      core = "Shield Block raises an Iron Bulwark about you for 14 sec, absorbing up to 45% of your maximum health " ..
-          "from every side. Shield Slam takes 4 sec off Shield Block's cooldown, Revenge 2 and Devastate 1. Each " ..
-          "enemy the impact hits mends you for 6% of your maximum health, 30% at most. Shield Slam in that time releases an Iron impact once: 20% of Shield " ..
-          "Slam's hit plus half of what the bulwark absorbed (that part at most half your attack power), to every " ..
-          "enemy within 8 yards of you, no limit; the bulwark stays. In the bulwark, Revenge makes the impact 20% " ..
+      core = "Shield Block raises an Iron Bulwark about you for 14 sec, absorbing up to 60% of your maximum health " ..
+          "from every side. Shield Slam takes 5 sec off Shield Block's cooldown, Revenge 3 and Devastate 2. Each " ..
+          "attack you block while the bulwark holds mends you for 1.2% of your maximum health, no limit. Shield " ..
+          "Slam in that time releases an Iron impact once: 20% of Shield Slam's hit plus all the bulwark has " ..
+          "absorbed (that part at most 150% of your attack power), to every enemy within 8 yards of you, no limit; " ..
+          "the bulwark stays. Each enemy the impact hits mends you for 10.5% of your maximum health, at least 2 " ..
+          "enemies' worth, 8 at most (21% to 84%). In the bulwark, Revenge makes the impact 20% " ..
           "stronger, Thunder Clap makes it reach 10 yards, and Devastate makes it 15% stronger.",
-      loop = "Shield Block into the hits, Revenge and Thunder Clap while it holds, then Shield Slam to release it.",
+      loop = "Shield Block into the pull, block and Revenge while it holds, then Shield Slam to release it.",
       mods = {
         { name = "Crushing Reprisal",
           text = "The Iron impact deals 30% more damage." },
@@ -2312,7 +2328,8 @@ EmberforgeRunesCatalog = {
           text = "The impact is released when the bulwark ends instead of on Shield Slam, for 125%; Shield Slam in " ..
               "the bulwark still adds its share." },
         { name = "Shockwave Reckoning",
-          text = "Shockwave in the bulwark releases the impact once more, for 60%." },
+          text = "Shockwave in the bulwark releases the impact once more, for 60% of its damage and 25% of its " ..
+              "mending." },
         { name = "Concussive Reckoning",
           text = "Concussion Blow in the bulwark makes the impact also deal 25% of your attack power to its first " ..
               "target." },
@@ -2329,11 +2346,12 @@ EmberforgeRunesCatalog = {
         { name = "Fortified Bulwark",
           text = "The bulwark absorbs 20% more." },
         { name = "Shielded Advance",
-          text = "Shield Slam makes you 20% faster and absorbs 3% of your maximum health, for 4 sec." },
+          text = "Shield Slam makes you 20% faster and absorbs 3.6% of your maximum health, for 4 sec." },
         { name = "Commanding Force",
-          text = "The impact causes 60% more threat." },
+          text = "The impact causes 60% more threat, and the enemies it hits deal you 4% less damage for 6 sec." },
         { name = "Last Bastion",
-          text = "Shield Block under Last Stand makes the bulwark absorb 5% more of your maximum health." },
+          text = "Revenge in the bulwark mends you for 1.5% of your maximum health for each enemy within 8 yards " ..
+              "(12% at most)." },
         { name = "Wall of Iron",
           text = "The impact heals you for 2% of your maximum health, 5% under Shield Wall, once every 10 sec." },
       },
