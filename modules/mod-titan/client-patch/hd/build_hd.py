@@ -26,13 +26,17 @@ OUT = HERE.parent / 'dist' / 'patch-enUS-6.MPQ'
 # Painted water textures (art/water/<name>.png): they take the place of the made ones of the same name, and of the
 # game's own. The waterfalls' in their folder (make_waterfalls.FOLDER, the same spelling, so they replace the made
 # ones), the Hero's ripple ring and wake in Spells\\.
+# Sholazar Basin's own waterfalls (Blizzard spells the folder Scholazar): art/water/scholazar/.
+SHOLAZAR = 'World\\Expansion02\\Doodads\\Scholazar\\Waterfalls\\'
 PAINTED_SPELLS = {'shockwavewater1': 'Spells\\ShockwaveWater1', 'waterwake3': 'Spells\\WaterWake3',
                   'waterwakeanim': 'Spells\\WaterWakeAnim'}
 
 
 def painted(out):
-    for png in sorted((HERE / 'art' / 'water').glob('*.png')):
-        target = PAINTED_SPELLS.get(png.stem, make_waterfalls.FOLDER + png.stem)
+    folders = {'': make_waterfalls.FOLDER, 'scholazar': SHOLAZAR}
+    for png in sorted((HERE / 'art' / 'water').rglob('*.png')):
+        folder = png.parent.relative_to(HERE / 'art' / 'water').as_posix().replace('.', '')
+        target = PAINTED_SPELLS.get(png.stem, folders[folder] + png.stem)
         path = out / (target + '.blp').replace('\\', '/')
         path.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(png) as image:

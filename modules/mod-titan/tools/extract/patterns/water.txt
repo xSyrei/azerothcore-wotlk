@@ -1,0 +1,198 @@
+# Every water, waterfall, foam, splash, ripple and wake file of the 3.3.5a client, for the HD water
+# (client-patch/hd): EmberforgeExtract.exe <Data> <this file>. Made from the community listfile (files whose names
+# say water, waterfall, foam, splash, ripple, wake, spray, chop, stream, river or fountain); a waterfall folder is
+# taken whole, elsewhere the files by name; the extractor adds every texture the models need, wherever it lives.
+# In order of need: the Hero's own effects, Sholazar, the rest of Northrend, Outland, then Classic.
+
+# The Hero in water: wake, ripple ring, footstep splashes
+particles\footstepspraywater.m2
+particles\footstepspraywaterwalk.m2
+spells\waterfallstylized.blp
+spells\waterfoam.blp
+spells\waterwake3.blp
+spells\waterwakeanim.blp
+Spells\ShockwaveWater1.blp
+Spells\T_VFX_Water_Border.blp
+Spells\T_VFX_Border.blp
+Spells\T_VFX_Dirt.blp
+Spells\WaterWave02.blp
+
+# Sholazar Basin's own waterfalls
+world\expansion02\doodads\scholazar\rocks\sholazar_rockriver.blp
+world\expansion02\doodads\scholazar\waterfalls\*
+
+# Wrath of the Lich King (Northrend)
+world\expansion02\doodads\dalaran\sewer\waterchop7.blp
+world\expansion02\doodads\generic\waterfalls\*
+world\expansion02\doodads\howlingfjord\coastcliff\hfjord_coastcliffwaterfall_01.m2
+world\expansion02\doodads\howlingfjord\coastcliff\hfjord_coastcliffwaterfall_02.m2
+world\expansion02\doodads\howlingfjord\coastcliff\hfjord_coastcliffwaterfall_03.m2
+world\expansion02\doodads\howlingfjord\rocks\hf_waterfall_cap_01.m2
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall1.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall2.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall2_alpha.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall3_alpha.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall4.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall_alpha.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall_connect.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall_connect2.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall_foam.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall_foam2.blp
+world\expansion02\doodads\howlingfjord\titanstatues\cr_statue_waterfall_reflect.blp
+world\expansion02\doodads\howlingfjord\titanstatues\titanhead_waterfall.m2
+world\expansion02\doodads\lakewintergrasp\waterfalls\*
+world\expansion02\doodads\nexus\nexus_blue_ripple_01.blp
+world\expansion02\doodads\nexus\nexus_blue_ripple_02.blp
+world\expansion02\doodads\nexus\nexus_energyfalls_01.blp
+world\expansion02\doodads\nexus\nexus_energyfalls_01.m2
+world\expansion02\doodads\nexus\nexus_energyfalls_alpha.blp
+world\expansion02\doodads\nexus\nexus_orange_ripple_01.blp
+world\expansion02\doodads\nexus\nexus_orange_ripple_02.blp
+world\expansion02\doodads\ulduar\ul_stream01.blp
+world\expansion02\doodads\zuldrak\decorations\waterfalls\*
+
+# The Burning Crusade (Outland, Blood Elf and Draenei lands)
+world\expansion01\doodads\blacktemple\passivedoodads\blueenergy\blacktemple_foam.blp
+world\expansion01\doodads\blacktemple\passivedoodads\blueenergy\blacktemple_waterfall_type1.m2
+world\expansion01\doodads\blacktemple\passivedoodads\sewerwater\bt_cr_coilfang_spray.blp
+world\expansion01\doodads\blacktemple\passivedoodads\sewerwater\bt_cr_coilfang_waterfall1_alpha.blp
+world\expansion01\doodads\blacktemple\passivedoodads\sewerwater\bt_cr_coilfang_waterfall2.blp
+world\expansion01\doodads\blacktemple\passivedoodads\sewerwater\bt_cr_coilfang_waterfall2_alpha.blp
+world\expansion01\doodads\blacktemple\passivedoodads\sewerwater\bt_cr_coilfang_waterfall3.blp
+world\expansion01\doodads\blacktemple\passivedoodads\sewerwater\bt_cr_coilfang_waterfall4.blp
+world\expansion01\doodads\blacktemple\passivedoodads\sewerwater\bt_cr_coilfang_waterfall_speed.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_bridge\cr_coilfang_waterfall1_alpha.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_bridge\cr_coilfang_waterfall1_full.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_bridge\cr_coilfang_waterfall2.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_bridge\cr_coilfang_waterfall2_full.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_bridge\cr_coilfang_waterfall4.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_bridge\splash_greyblue.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_door\cr_coilfang_spray.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_door\cr_coilfang_waterfall2_alpha.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_door\cr_coilfang_waterfall3.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_door\cr_coilfang_waterfall3_alpha.blp
+world\expansion01\doodads\coilfang\activedoodads\raid_door\cr_coilfang_waterfall_speed.blp
+world\expansion01\doodads\coilfang\passivedoodads\steam\waterspray1.blp
+world\expansion01\doodads\coilfang\passivedoodads\steam\waterspray2.blp
+world\expansion01\doodads\coilfang\passivedoodads\waterfalls\*
+world\expansion01\doodads\generic\draenei\fountain\glowywaterstream01.m2
+world\expansion01\doodads\hellfirecitadel\demonwing\passivedoodads\dw_pipes\dropsplash.blp
+world\expansion01\doodads\nagrand\rocks\nagrand_rockfloating_waterfallwater01.blp
+world\expansion01\doodads\nagrand\rocks\nagrand_rockfloating_waterfallwater02.blp
+world\expansion01\doodads\nagrand\rocks\nagrand_rockfloating_waterfallwater03.blp
+world\expansion01\doodads\nagrand\rocks\nagrand_rockfloating_waterfallwater04.blp
+world\expansion01\doodads\nagrand\rocks\nagrand_waterfalls_forfloatingrocks.m2
+world\expansion01\doodads\netherstorm\biodomes\ns_biodome_ripple.blp
+world\expansion01\doodads\netherstorm\collectortop\netherstormstream01.blp
+world\expansion01\doodads\netherstorm\collectortop\netherstormstream03.blp
+world\expansion01\doodads\shadowmoon\volcano\waterfalldrops2.blp
+world\expansion01\doodads\silvermoon\water\*
+world\expansion01\doodads\theexodar\passivedoodads\clothobjects\streamer_banners.blp
+world\expansion01\doodads\theexodar\passivedoodads\clothobjects\streamer_banners2.blp
+world\expansion01\doodads\theexodar\passivedoodads\clothobjects\streamer_banners_pattern_alpha.blp
+world\expansion01\doodads\zangar\fountain\draenei_water02.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain01.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain02.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain03.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain04.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain05.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain06.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain07.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain08.blp
+world\expansion01\doodads\zangar\fountain\draeneichildrenfoutain09.blp
+world\expansion01\doodads\zangar\fountain\zangarfountain01.m2
+world\expansion01\doodads\zangar\mushroom\waterfall02long.blp
+world\expansion01\doodads\zulaman\fountain\basetrim01.blp
+world\expansion01\doodads\zulaman\fountain\foresttrolldungeonfountain.m2
+world\expansion01\doodads\zulaman\waterfalls\*
+world\wmo\outland\floatingrocks\nagrand_rockfloating_waterfalls.wmo
+world\wmo\outland\floatingrocks\nagrand_rockfloating_waterfalls_000.wmo
+
+# Classic (Azeroth and Kalimdor)
+dungeons\buildings\ld_collidabledoodads\ghostlandsfountian\tex\fountainwater_green.blp
+dungeons\textures\sunkentemple\stu_sunken_bronzebacksplash.blp
+dungeons\textures\sunkentemple\waterripple.blp
+dungeons\textures\temp\waterfall.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\arm.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\chest.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\deadleave.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\foundation01.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\hanggrass.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\head.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\lady.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\leg.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\mudwater.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\plan2.blp
+world\azeroth\elwynn\passivedoodads\ruinedfountain\ruinedfountain.m2
+world\azeroth\elwynn\passivedoodads\ruinedfountain\side02.blp
+world\azeroth\elwynn\passivedoodads\waterfall\*
+world\azeroth\stranglethorn\passivedoodads\trolldungeonfountain\bowl01.blp
+world\azeroth\stranglethorn\passivedoodads\trolldungeonfountain\trolldungeonfountain.m2
+world\azeroth\stranglethorn\passivedoodads\waterfall\*
+world\azeroth\westfall\buildings\shed\westfallshed.m2
+world\azeroth\westfall\passivedoodads\scarecrow\westfallscarecrow.m2
+world\azeroth\westfall\passivedoodads\westfall stable\westfallstable01.m2
+world\azeroth\westfall\passivedoodads\westfall stable\westfallstrawroof.blp
+world\azeroth\westfall\passivedoodads\westfallfountain\westfallfountain.m2
+world\azeroth\westfall\passivedoodads\westfallfountain\westfallfountainrock01.blp
+world\azeroth\westfall\passivedoodads\westfallskeleton\battlegladespinelight.blp
+world\azeroth\westfall\passivedoodads\westfallskeleton\westfallskeleton.m2
+world\dreaming\passivedoodads\trees\emeralddreamfountaintree01.m2
+world\dreaming\passivedoodads\trees\emeralddreamfountaintree02.m2
+world\dreaming\passivedoodads\trees\emeralddreamfountaintree03.m2
+world\dreaming\passivedoodads\trees\emeralddreamfountaintree04.m2
+world\dreaming\passivedoodads\trees\emeralddreamfountaintree05.m2
+world\dreaming\passivedoodads\trees\emeralddreamwaterfall.blp
+world\dungeon\scarletmonastery\passivedoodads\fountains\fishfountain.blp
+world\dungeon\scarletmonastery\passivedoodads\fountains\fishfountain.m2
+world\dungeon\scarletmonastery\passivedoodads\fountains\monasteryfalls.blp
+world\dungeon\scarletmonastery\passivedoodads\fountains\monasteryfalls.m2
+world\dungeon\scarletmonastery\passivedoodads\statues\fountain01.blp
+world\dungeon\scarletmonastery\passivedoodads\statues\statuefountain.m2
+world\environment\doodad\winterspringgrove\frozenwaterfall\texture\wintersnow01.blp
+world\environment\doodad\winterspringgrove\frozenwaterfall\texture\wintersnow02.blp
+world\generic\dwarf\passive doodads\tools\screwdriver01.m2
+world\generic\human\passive doodads\cauldrons\waterfallsteam.blp
+world\generic\human\passive doodads\fountains\garden arch01.blp
+world\generic\human\passive doodads\fountains\plaguedfountain.m2
+world\generic\human\passive doodads\fountains\plaguefountain.blp
+world\generic\human\passive doodads\fountains\plaugefountaingrass.blp
+world\generic\human\passive doodads\fountains\snowfountain.m2
+world\generic\human\passive doodads\fountains\stormwindarm.blp
+world\generic\human\passive doodads\fountains\stormwindchest.blp
+world\generic\human\passive doodads\fountains\stormwindfoundation01.blp
+world\generic\human\passive doodads\fountains\stormwindfountain01.m2
+world\generic\human\passive doodads\fountains\stormwindhead.blp
+world\generic\human\passive doodads\fountains\stormwindlady.blp
+world\generic\human\passive doodads\fountains\stormwindleg.blp
+world\generic\human\passive doodads\fountains\stormwindplan2.blp
+world\generic\human\passive doodads\fountains\stormwindside02.blp
+world\generic\human\passive doodads\fountains\tirisfallfountain.m2
+world\generic\human\passive doodads\lamps\tirisfallstreetlamp01.m2
+world\generic\human\passive doodads\mugs\mug_003_foam.blp
+world\generic\human\passive doodads\mugs\mug_004_foam.blp
+world\generic\human\passive doodads\mugs\mugfoam01.m2
+world\generic\nightelf\passive doodads\fountains\elfgate_stone01.blp
+world\generic\nightelf\passive doodads\fountains\elvenfountain.m2
+world\generic\passivedoodads\particleemitters\animsplash01.blp
+world\generic\passivedoodads\particleemitters\fountainparticles.m2
+world\generic\passivedoodads\particleemitters\mountaincaveriver.m2
+world\generic\passivedoodads\waterfall\*
+world\generic\passivedoodads\waterfalls\*
+world\goober\duskwooddirtspray.blp
+world\goober\foambubble.blp
+world\goober\g_waterfallgeo.m2
+world\goober\icorsplash.blp
+world\goober\waterfalldrops.blp
+world\kalimdor\blackfathom\passivedoodads\waterfalls\*
+world\kalimdor\felwood\passivedoodads\waterfall\*
+world\kalimdor\mauradon\passivedoodads\waterfalls\*
+world\kalimdor\orgrimmar\passivedoodads\waterfalls\*
+world\kalimdor\stonetalon\passivedoodads\waterwheel\waterfalldropssmall.blp
+world\kalimdor\wailingcaverns\passivedoodads\waterfalls\*
+world\kalimdor\winterspring\passivedoodads\frozenwaterfalls\*
+world\lordaeron\stratholme\activedoodads\doors\frostwyrm_waterfall.m2
+world\wmo\lorderon\buildings\ghostlands\fountain\ghostlandsfountian.wmo
+world\wmo\lorderon\buildings\ghostlands\fountain\ghostlandsfountian_000.wmo
+world\wmo\lorderon\buildings\zulaman\fountain\zulaman_fountain.wmo
+world\wmo\lorderon\buildings\zulaman\fountain\zulaman_fountain_000.wmo

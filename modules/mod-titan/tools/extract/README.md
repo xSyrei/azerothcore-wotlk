@@ -30,7 +30,10 @@ The archives are read in the client's own order, the newest copy of a file winni
 `patch.MPQ`, letters above numbers), then the rest (`lichking` above `expansion` above `common`); Mists of Pandaria's
 update archives are applied as patches.
 
-`patterns/` holds the lists for the 3.3.5a client's files the Dungeon Journal's head shots need
+`patterns/water.txt` lists every water, waterfall, foam, splash, ripple and wake file of the 3.3.5a client (the
+HD water's, `client-patch/hd`), the Hero's own effects first, then Sholazar, Northrend, Outland and Classic.
+
+`patterns/` also holds the lists for the 3.3.5a client's files the Dungeon Journal's head shots need
 (`tools/journal/portraits.py`), in rounds (`portraits-1.txt`, `-2`, `-3`), each made from what the one before
 brought.
 
