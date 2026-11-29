@@ -2,6 +2,25 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-11-29: The Rune Rework
+
+Every Legendary Rune was redesigned with the combat simulator, and twelve new ones join them. **Your rune options
+were reset: pick them again.**
+
+- **One AoE rune and one single-target rune for each class family**, each tuned to a band: single-target runes win
+  on a boss, AoE runes do about twice as much on a pack. Healers each have a job (heals over time, tank healing,
+  smart healing, triage, burst, battle healing, absorbs, crits), and tanks each lean on one defence (maximum health,
+  armor, avoidance, block, leech, control, the party's bodyguard, stored healing).
+- **Twelve new runes**: Crimson Tempo and Condemned (Warrior), Festering Host (Death Knight), Returning Glaive and
+  Soul Reliquary (Demon Hunter), Final Verdict and Sworn Aegis (Paladin), Ashen Pyre (Warlock), Silver Aegis and
+  Thousand Whispers (Priest), Rising Dragon (Monk) and Seraphic Form (Priest or Druid).
+- **Biggest changes**: Trueshot builds Aim from Steady Shot and Arcane Shot for one big shot; the Wild Hunt's beasts
+  scale from your ranged attack power and Multi-Shot looses one at every enemy; Howling North is a frost gale that
+  grows with your Frost strikes and breaks as the Howling Storm; Echoing Thunder is the avoidance tank (dodges,
+  parries and blocks charge Thunder, Revenge and Thunder Clap release it; no Shield Slam); the Wellspring sits on
+  your Riptide target and fills from every heal on them (no Earth Shield); the Hungering Rift opens up to three Rifts
+  and Seed of Corruption opens them; Sanctified Paragon's aura deals a full Consecration tick; the Evergrove's extra
+  Rejuvenations are no longer three times too strong; Red Communion's leech is capped.
 ## 2026-11-27: The Firepit Ignites
 
 - **Waterfalls on the high-quality water** (Lighting on, Emberforge Engine 0.25): a waterfall's foam and spray now
