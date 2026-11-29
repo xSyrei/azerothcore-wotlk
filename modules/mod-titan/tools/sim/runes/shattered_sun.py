@@ -20,11 +20,11 @@ The Core hit, Lunar and Storm Shard cannot crit (patch_runes.py:2869-2872); Frac
 
 Approximations and findings:
 - Pack: 5 enemies clumped within 6 yards of the host: the default splash finds all 4 others; Splinterstorm's
-  12 yard cone (90 degrees) away from the Hero 2 of them (and it replaces the splash: worse in a pack, :5165-5180);
-  Solar Lance's line behind the host 1; Scalding Ground (3 ticks: its timer resets at each tick, :5375) and Second
+  12 yard cone (90 degrees) away from the Hero 2 of them (and it replaces the splash: worse in a pack, :5160-5182);
+  Solar Lance's line behind the host 1; Scalding Ground (3 ticks: its timer resets at each tick, :5376) and Second
   Sunrise reach all they may.
 - Chain Reaction (pack only): the player keeps a second shard on a neighbour (a Fireball there) for the collapse to
-  fracture at half; Orbiting Sun (:5187-5190) strikes the Hero's target only when the fractured host is another
+  fracture at half; Orbiting Sun (:5192-5195) strikes the Hero's target only when the fractured host is another
   enemy, which happens only with that chained fracture.
 - Frozen Flash: Ice Lance fractures (8 sec apart), so with it the loop casts Ice Lance in place of Frostbolt then.
 - Not modelled (no such spell in the kit, or nothing for damage): Lunar Shard (Moonfire), Storm Shard (Lightning

@@ -10,7 +10,8 @@ The kit (the same with and without the rune): the rune's ability (Frostbolt 2530
 options name (:2463-2475): Ice Lance (30455, a Hero's first rank from 46: wildcard.cpp:840-848), Cone of Cold
 (10161), Blizzard (10187, its ticks 42213) and Fire Blast (10199). Each rotation the trial picks (a good player's
 best): Frostbolt the filler; Ice Lance the filler (Frostbolt only when Cold Front makes it instant); and in a pack
-Cone of Cold on cooldown and Blizzard (with or without an Ice Lance after a full Gathering Blizzard). Fire Blast on cooldown in each.
+Cone of Cold on cooldown and Blizzard (with or without an Ice Lance after a full Gathering Blizzard). Fire Blast on
+cooldown in each.
 
 The rune: a direct Frostbolt hit forms an Icicle, 30% of the Frostbolt's damage dealt (crit and rune_power.cpp's 1.3
 in it), loosed 1 sec later at it; Ice Lance looses 2 (20% of spell power each, 0.2 sec apart), Cone of Cold one at

@@ -22,13 +22,13 @@ Approximations and findings:
 - The Orb casts with the Hero as original caster (:8304): its bolts crit at the Hero's chance (Spell.cpp:8787) and
   rune power doubles them (91262-91265, 91267, 91660-91662); the launch, the pulse and Orbital Lightning cannot crit
   (patch_runes.py:2873).
-- Geometry: the Hero 30 yards off (12 with Satellite, whose bolts reach only 15 yards from the Hero: :8458); the Orb
+- Geometry: the Hero 30 yards off (12 with Satellite, whose bolts reach only 15 yards from the Hero: :8459); the Orb
   reaches its first enemy in about 1.3 sec (20 yards a second) and drifts on at 1.5, ending about 4 yards past its
   victim; Event Horizon's Orb goes to the victim (1.4 sec) and stays: its 50% (within 5 yards) from the second bolt
   on. Pack: 5 enemies clumped within 4 yards of the victim: Wandering Star passes 3, Constellation finds 2, Prismatic
   Lance's line 1.5; at the end Supernova (8 yards) 4 (Event Horizon 5), Astral Remnant (6 yards, 5 ticks: its timer
   resets each tick) 3 (5); Satellite's end is at the Hero: none at range, all 5 in the Arcane Explosion rotation.
-- The comments at runes.cpp:1613-1620 and :8282-8283, :8509-8511 are stale: Event Horizon 20%, Astral Focus 40%,
+- The comments at runes.cpp:1613-1620 and :8281-8282, :8516-8518 are stale: Event Horizon 20%, Astral Focus 40%,
   Supernova 4 bolts, Dying Light twice a bolt, the Remnant every 2 sec; the code: 50%, 60%, 6 bolts, 3 bolts of 3x, a
   tick a second (EVENT_HORIZON 1.5, ASTRAL_FOCUS 1.6, SUPERNOVA_BOLTS 6, DYING_SHARE 3.0, REMNANT_TICK_MS 1000).
 - Not modelled (no such spell in the kit, or nothing for damage): Orbital Lightning (Lightning Bolt), Starward

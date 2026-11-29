@@ -28,7 +28,7 @@ Approximations and findings:
   yards on) hits 2 of them; the patch 3. The Hero flays and blasts one target; their dots are on it alone, so the
   Corruption split (another Corruption target) and Dissonance (other SW:P targets) find nobody.
 - Possession (CallEcho :4864-4872): a new echo on the same enemy replaces the one already there, and every echo
-  takes the Hero's target (Target() :12586), so on one target there is only ever 1 echo (a bug in effect: the option
+  takes the Hero's target (Target() :12583), so on one target there is only ever 1 echo (a bug in effect: the option
   costs two thirds of the rune).
 - Last Word fires 9.6 sec after an echo appears (:12542) only if it was not replaced first: with Mind Flay as the
   filler a fourth echo replaces the oldest at about 3 Mind Flays (~8-10 sec), so it often never fires.
