@@ -21,16 +21,15 @@ def mana(intellect, base=1512):
     return base + 20 + max(0.0, intellect - 20) * 15
 
 
-# Dixecups (melee damage): a two-hander (443-605, 3.30), 1028 attack power, no hit or expertise. The sheet shows 0.00%
-# melee crit (being checked); modelled at what the core should give: 3.27% and Agility's (89 / 19.65 = 4.53%). Spell
-# power (not on the sheet's Melee page): the Emberforged Hero's 2 an Intellect point and 0.25 a Spirit point.
+# Dixecups (a hybrid: melee and caster): a two-hander (443-605, 3.30), 1028 attack power, 1797 spell damage, 1724
+# healing, 22.19% spell crit, no hit, expertise or haste. The sheet shows 0.00% melee crit (being checked: .critinfo);
+# modelled at what the core should give: 3.27% and Agility's (89 / 19.65 = 4.53%).
 DIXECUPS = Profile(
-    name='Dixecups (melee)', level=LEVEL, strength=229, agility=89, stamina=548, intellect=525, spirit=193,
-    armor=15924, attack_power=1028, weapon=(443, 605, 3.30), spell_power=525 * 2 + 193 * 0.25,
-    healing_power=525 * 2 + 193 * 0.25, melee_crit=0.0327 + 89 / AGILITY_PER_CRIT / 100, spell_crit=0.05, haste=0.0,
+    name='Dixecups (hybrid)', level=LEVEL, strength=229, agility=89, stamina=548, intellect=525, spirit=193,
+    armor=15924, attack_power=1028, weapon=(443, 605, 3.30), spell_power=1797, healing_power=1724,
+    melee_crit=0.0327 + 89 / AGILITY_PER_CRIT / 100, spell_crit=0.2219, haste=0.0,
     max_health=health(548), max_mana=mana(525),
-    notes=['Level 60.', 'Melee crit modelled at 7.8%: the sheet shows 0.00% (being checked).',
-           'Spell power not on the sheet: 2 an Intellect point and 0.25 a Spirit point (the Emberforged Hero).'])
+    notes=['Level 60.', 'Melee crit modelled at 7.8%: the sheet shows 0.00% (being checked).'])
 
 # The healer: 2681 spell damage, 2658 healing, 23.27% spell crit, 160 haste rating (16% at 60), 381 mana per 5 sec.
 # The Healer role heals 30% less (its aura): core heals take it, a rune's own heals (ignoring caster modifiers) don't.

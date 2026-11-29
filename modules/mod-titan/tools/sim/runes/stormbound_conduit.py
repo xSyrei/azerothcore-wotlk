@@ -134,13 +134,11 @@ def _play(sim, picks, threshold):
             return
         if not lance:
             sim.hit('Fulmination', hit * galvanize(), 'nature', 'spell', landed=1.0, rune=True)
-        g = galvanize()
         st['charges'] = float(CONDUIT_KEPT)
         if pick(2, 'Chain Fulmination') and n > struck:
             # ArcTo: the strike takes the Hero's modifiers (Galvanize now gone: 3 held).
             sim.hit('Chain Fulmination', hit * CHAIN_FULMINATION_SHARE * galvanize(), 'nature', 'spell',
                     targets=min(n - struck, CHAIN_FULMINATION_ARCS), landed=1.0, rune=True)
-        del g
         if pick(2, 'Static Surge') and released >= STATIC_SURGE_CHARGES - 1e-9:
             sim.apply('Static Surge', STATIC_SURGE_SECONDS)
 
@@ -164,7 +162,8 @@ def _play(sim, picks, threshold):
             return lambda: sim.use('Chain Lightning', chain, cast=D.cast_time(CHAIN_LIGHTNING), cooldown=cl_cd)
         if sim.ready('Earth Shock') and (not rune or st['charges'] >= min(threshold, most) - 1e-9):
             if pick(2, 'Storm Lance'):
-                return lambda: sim.use('Storm Lance', lambda s: release(s, True), cooldown=D.cooldown(STORM_LANCE))
+                # Storm Lance in Earth Shock's place (its cast counted, and its cooldown kept, as Earth Shock's).
+                return lambda: sim.use('Earth Shock', lambda s: release(s, True), cooldown=D.cooldown(STORM_LANCE))
             return lambda: sim.use('Earth Shock', earth_shock, cooldown=shock_cd)
         instant = rune and sim.aura('Static Surge') is not None
         if instant:
