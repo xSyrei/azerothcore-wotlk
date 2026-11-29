@@ -1,4 +1,8 @@
-"""Rune of Whitefang (45), Cat Form: src/runes.cpp CatIcyTouch (10813), FangFrostbolt (10829), Shatter (10846),
+"""Rune of Whitefang (45), after its rework (.agents/plans/rune-rework/45_Whitefang.md): Glacial Burst (Frost Shock's
+chilled Swipe) leaves the core for a slot 3 option (Swift Hunt's place), Killing Frost (an execute) takes Pack of
+Winter's place, the shatter's numbers reworked (marked "rework"); the baseline (picks None) unchanged. Execute: an
+enemy's health falls evenly over the fight (below 35% for its last 35%).
+Rune of Whitefang (45), Cat Form: src/runes.cpp CatIcyTouch (10813), FangFrostbolt (10829), Shatter (10846),
 FangBite (10935), EmpoweredClaw (10957), EmpoweredSwipe (11004), CatFormGate (11065), ExtendAura (7251), AddDot
 (7304); scripts spell_titan_rune_whitefang_icy_touch (14007), spell_titan_rune_cat_shock (13936),
 spell_titan_rune_cat_cast (13973), spell_titan_rune_cat_strike (14071), spell_titan_rune_ferocious_bite,
@@ -36,9 +40,9 @@ from profiles import MELEE as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 45, 'Whitefang', 'damage', 'dixecups'
 SLOTS = [
-    ["Predator's Fang", 'Pack of Winter', 'Glacial Claws', 'Stormfang', 'Flamefang'],
+    ["Predator's Fang", 'Killing Frost', 'Glacial Claws', 'Stormfang', 'Flamefang'],
     ['Frozen Wound', 'Cold Blood', "Predator's Chill", 'Marked Prey', 'Moonfrost'],
-    ['Swift Hunt', "Winter's Recovery", 'Lingering Frost', 'Mending Fang', 'Clawing Cold'],
+    ['Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Mending Fang', 'Clawing Cold'],
 ]
 
 _AP_PART = DIXECUPS.attack_power / 14.0
@@ -51,15 +55,17 @@ RUNE_REGEN = 10.0               # a Death Knight rune's 10 sec (two Frost runes)
 
 # runes.cpp:1898-1905, 1912-1915
 PREY_SECONDS, WINTER_WOUND_SECONDS, PACK_FROST_SECONDS = 16.0, 6.0, 6.0
-FANG_REFUND, RECOVERY_EVERY = 10, 6.0
-SHATTER_AP, WHITEFANG_BONUS, ICEFANG_SHARE, PACK_FROST_SHARE = 1.5, 1.4, 0.5, 0.5
-FROZEN_WOUND_AP, FROZEN_WOUND_MORE, FANG_COLD_BLOOD_AP, FANG_SPELL_POWER = 0.25, 1.5, 0.1, 0.2
+FANG_REFUND, RECOVERY_EVERY = 8, 9.0      # rework: 10 Energy, 6 sec
+SHATTER_AP, WHITEFANG_BONUS, ICEFANG_SHARE, PACK_FROST_SHARE = 2.0, 1.15, 0.4, 0.5  # rework: 1.5, 1.4, 0.5
+KILLING_FROST_BELOW, KILLING_FROST = 0.35, 1.45    # rework: Killing Frost
+FROZEN_WOUND_AP, FROZEN_WOUND_MORE, FANG_COLD_BLOOD_AP, FANG_SPELL_POWER = 0.25, 2.0, 0.2, 0.2   # rework: 1.5, 0.1
 GLACIAL_CLAWS_TARGETS = 3
 EMPOWER_SECONDS, CLAW_DOT_SECONDS = 10.0, 6.0
-CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, NOVA_TARGETS = 1.0, 1.0, 0.75, 8
-LINGERING_MORE, LINGERING_SECONDS = 1.15, 10.0      # 91887: the next Shred 15% more (10 sec)
-FROSTBOLT_CHILL, PREDATORS_CHILL, FROSTBOLT_PREY = 1.25, 1.4, 2.0
-CLAWING_COLD, CLAWING_COLD_SECONDS = 10, 6.0        # 91888: the next Shred 10 less Energy (6 sec)
+CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, NOVA_TARGETS = 1.0, 1.0, 1.0, 8     # rework: Glacial Burst 0.75, no shatter
+CHILL_LAST = 5.0                # the rotation: the chilled strike once its chill has under 5 sec left
+LINGERING_MORE, LINGERING_SECONDS = 1.3, 10.0       # 91887: the next Shred 15% more (10 sec)
+FROSTBOLT_CHILL, PREDATORS_CHILL, FROSTBOLT_PREY = 1.15, 1.2, 2.0     # rework: 1.4
+CLAWING_COLD, CLAWING_COLD_SECONDS = 5, 6.0         # 91888: the next Shred 10 less Energy (6 sec)
 FANG_MOONFIRE, FANG_MOONFIRE_MOST = 2.0, 6.0
 
 MANGLE, SHRED, RAKE, RIP, BITE, CLAW, SWIPE = (D.rank_at(33876), D.rank_at(5221), D.rank_at(1822), D.rank_at(1079),
@@ -122,7 +128,7 @@ class Dot:
             self.running = False
 
 
-def play(sim, picks, chilled_swipe, casts=False):
+def play(sim, picks, chilled_swipe, casts=False, chill_last=0.0):
     sim.p = CAT
     p = sim.p
     rune = picks is not None
@@ -162,6 +168,8 @@ def play(sim, picks, chilled_swipe, casts=False):
         damage = ap * SHATTER_AP
         if pick(0, "Predator's Fang"):
             damage *= WHITEFANG_BONUS
+        if pick(0, 'Killing Frost') and sim.t >= sim.duration * (1.0 - KILLING_FROST_BELOW):
+            damage *= KILLING_FROST
         chilled = primary and st['chilled']
         if chilled:
             damage *= PREDATORS_CHILL if pick(1, "Predator's Chill") else FROSTBOLT_CHILL
@@ -256,12 +264,7 @@ def play(sim, picks, chilled_swipe, casts=False):
             st['frostbitten_until'] = -1.0
             sim.hit('Glacial Burst', ap * NOVA_AP, 'frost', 'spell', targets=min(NOVA_TARGETS, sim.target.count),
                     rune=True)
-            if st['prey_until'] > sim.t:
-                st['prey_until'] = -1.0
-                shatter(sim)
-            if st['pack_prey_until'] > sim.t:
-                st['pack_prey_until'] = -1.0
-                shatter(sim, primary=False)
+            # rework: Glacial Burst no longer shatters (the shatter is the Shred's)
 
     def icy_touch(sim):
         runes = st['runes']
@@ -347,10 +350,10 @@ def play(sim, picks, chilled_swipe, casts=False):
             return strike(MANGLE, 'Mangle (Cat)', mangle)
         if not rake.up():
             return strike(RAKE, 'Rake', rake_cast)
+        if rune and st['prey_until'] > t and not (t < st['frostbitten_until'] < t + chill_last):
+            return strike(SHRED, 'Shred', shred)                  # rework's rotation: the shatter first
         if rune and st['frostbitten_until'] > t:
             return strike(SWIPE, 'Swipe (Cat)', swipe) if chilled_swipe else strike(CLAW, 'Claw', claw)
-        if rune and st['prey_until'] > t:
-            return strike(SHRED, 'Shred', shred)
         if st['cp'] >= 5:
             if not rip.up():
                 return strike(RIP, 'Rip', rip_cast)
@@ -366,7 +369,9 @@ def simulate(sim, picks):
         return
     names = [SLOTS[i][k] for i, k in enumerate(picks)]
     castable = any(n in names for n in ('Flamefang', "Predator's Chill", 'Moonfrost', 'Clawing Cold'))
-    ways = [(swipe, casts) for swipe in (False, True) for casts in ((False, True) if castable else (False,))]
+    burst = 'Glacial Burst' in names                    # rework: the chilled Swipe only with Glacial Burst
+    ways = [(swipe, casts, last) for swipe in ((False, True) if burst else (False,))
+            for casts in ((False, True) if castable else (False,)) for last in (0.0, CHILL_LAST)]
     best = max(ways, key=lambda way: _trial(sim, picks, way))
     play(sim, picks, *best)
 

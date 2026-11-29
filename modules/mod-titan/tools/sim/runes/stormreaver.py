@@ -1,4 +1,6 @@
-"""Rune of the Stormreaver (43), damage: src/runes.cpp StormDischarge, Discharge, StaticStrikes, StormReset,
+"""Rune of the Stormreaver (43), after its rework (.agents/plans/rune-rework/43_Stormreaver.md): today's module with the
+reworked numbers (marked "rework"); the baseline (picks None) unchanged.
+Rune of the Stormreaver (43), damage: src/runes.cpp StormDischarge, Discharge, StaticStrikes, StormReset,
 Stormbringer, LavaReset, Tempo, Stormstruck, ThrowThunderbomb, LavaLashMultiplier, LavaLashed, MagmaBreaker,
 StormfrontTick (runes.cpp:10229-10585; constants at runes.cpp:1810-1853) and its scripts (runes.cpp:12945-12968,
 13584, 14087-14320).
@@ -37,21 +39,22 @@ SLOTS = [
     ['Stormfront', 'Tempo', 'Ride the Lightning', 'Maelstrom', 'Violent Grounding'],
 ]
 
-STORMBRINGER_CHANCE, OVERCHARGE_CHANCE = 0.20, 0.35            # runes.cpp:1825, 1842
+STORMBRINGER_CHANCE, OVERCHARGE_CHANCE = 0.20, 0.45            # runes.cpp:1825, 1842
 MOLTEN_CHARGE, LAVA_RESET_CHANCE = 1.4, 0.25                    # runes.cpp:1825
-ERUPTION_AP = 0.5                                               # runes.cpp:1826
-DISCHARGE_SP, DISCHARGE_AP, DISCHARGE_EVERY = 0.33, 0.2, 1.0    # runes.cpp:1827-1828
+ERUPTION_AP = 0.55                                              # runes.cpp:1826
+DISCHARGE_SP, DISCHARGE_AP, DISCHARGE_EVERY = 0.33, 0.1, 1.0    # runes.cpp:1827-1828
 STORMSTRUCK, MOLTEN_CHARGE_S = 8.0, 8.0                         # runes.cpp:1828, 1847
-THUNDERBOMB_WEAPON, EYE_OF_THE_TEMPEST, ECHOING_SHARE = 1.4, 1.6, 0.3   # runes.cpp:1841-1842
-MAGMA_WEAPON, MAGMA_TARGETS = 1.2, 8                            # runes.cpp:1843, 1852
-STORM_PULSE_AP, STORM_PULSE_EVERY, STORMFRONT_S, STORM_TARGETS = 0.15, 2.0, 16.0, 5   # runes.cpp:1845-1848, 1852
+THUNDERBOMB_WEAPON, EYE_OF_THE_TEMPEST, ECHOING_SHARE = 0.65, 2.0, 0.4   # runes.cpp:1841-1842
+MAGMA_WEAPON, MAGMA_TARGETS = 0.35, 8                           # runes.cpp:1843, 1852
+STORM_PULSE_AP, STORM_PULSE_EVERY, STORMFRONT_S, STORM_TARGETS = 0.08, 2.0, 16.0, 5   # runes.cpp:1845-1848, 1852
 GROUNDING_SHARE, GROUNDING_TARGETS = 0.5, 3                     # runes.cpp:1845, 1853
-RIDE_HASTE, RIDE_S = 0.2, 4.0                                   # 91408 (20% melee haste), runes.cpp:1847
+RIDE_HASTE, RIDE_S = 0.4, 6.0                                   # 91408 (20% melee haste), runes.cpp:1847
 THUNDERBOMB_FUSE, ECHOING_EVERY, ECHOING_STRIKES = 1.0, 1.0, 2  # runes.cpp:1848
 LAVA_RESET_EVERY = 1.5                                          # runes.cpp:1849
-HOT_HAND_CHANCE, HOT_HAND, WHITE_HOT_AP, CINDER_SHARE = 0.5, 1.25, 1.0, 0.5   # runes.cpp:1844-1845
-STATIC_STRIKES, TEMPO_MOST, MAELSTROM_STACKS = 3, 5, 2          # runes.cpp:1851
-TEMPO_PCT, TEMPO_S = 0.05, 10.0                                 # 93096 (patch_runes.py:2231)
+HOT_HAND_CHANCE, HOT_HAND, WHITE_HOT_AP, CINDER_SHARE = 0.6, 1.6, 0.4, 1.0
+WHITE_HOT_SPREAD, CINDER_SPREAD = 0.25, 0.4        # rework: on each other enemy the Eruption hits
+STATIC_STRIKES, TEMPO_MOST, MAELSTROM_STACKS = 3, 5, 3          # runes.cpp:1851
+TEMPO_PCT, TEMPO_S = 0.04, 10.0                                 # 93096 (patch_runes.py:2231)
 THUNDERBOMB_TARGETS = 10                                        # runes.cpp:1852
 STORMSTRIKE_DEBUFF = 0.2                                        # 17364 effect 0
 
@@ -205,10 +208,17 @@ def simulate(sim, picks):
             strike('Eruption', ap * ERUPTION_AP, 'nature', targets=min(n, 10), crit=False)
         if pick(1, 'Molten Spread') and sim.t < st['fs_until'] and n > 1:
             st['fs_spread_until'] = max(st['fs_spread_until'], st['fs_until'])
+        erupted = min(n, 10) - 1 if sim.t - st['ss_at'] < STORMSTRUCK else 0
         if pick(1, 'White-Hot'):
             strike('White-Hot', ap * WHITE_HOT_AP, 'fire', kind='dot', crit=False)
+            if erupted:
+                strike('White-Hot', ap * WHITE_HOT_AP * WHITE_HOT_SPREAD, 'fire', kind='dot', crit=False,
+                       targets=erupted)
         if pick(1, 'Cinder Echo') and st['last_ss'] > 0:
             strike('Cinder Echo', st['last_ss'] * CINDER_SHARE, 'fire', crit=False, mods=False)
+            if erupted:
+                strike('Cinder Echo', st['last_ss'] * CINDER_SHARE * CINDER_SPREAD, 'fire', crit=False, mods=False,
+                       targets=erupted)
 
     # ---- Stormfront ---------------------------------------------------------------------------------------------
     def raise_stormfront(sim):

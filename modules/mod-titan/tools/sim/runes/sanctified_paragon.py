@@ -1,4 +1,9 @@
-"""Rune of the Sanctified Paragon (22), "any role" (Catalog.lua:52: damage, healer and tank), modelled here as a damage
+"""Rune of the Sanctified Paragon (22), reworked (.agents/plans/rune-rework/22_SanctifiedParagon.md): the aura at
+100% of a Consecration tick (PARAGON_SHARE), 5% more for each other enemy in it (DENSITY; Boundless Sanctity 8%, no
+longer weaker), Crusader Strike doubling the aura's next tick on its enemy (CRUSADE_MORE), Sanctified Condemnation 3%
+a stack, Measured Devotion no longer weaker; the healing and protection Manifestations pulse at today's 40% of a tick
+(SUPPORT_SHARE) and are scored as healing (run with TITAN_SIM_PROFILE=healer). The baseline (picks None) unchanged.
+Rune of the Sanctified Paragon (22), "any role" (Catalog.lua:52: damage, healer and tank), modelled here as a damage
 rune on Dixecups: src/runes.cpp ParagonTick, SanctifiedGround, ParagonJudgment, ParagonAbility (runes.cpp:3158-3460;
 constants at runes.cpp:856-880 and 1917-1935). Its healing and protection options (Merciful Ground, Shelter of the
 Paragon, Healing Light, Dawnward, Paragon's Aegis) and its Holy Shock / Shield of Righteousness interactions are not
@@ -39,16 +44,20 @@ SLOTS = [
     ['Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward', "Paragon's Aegis"],
 ]
 
-PARAGON_SHARE = 0.4             # runes.cpp:1918, of a Consecration tick
+PARAGON_SHARE = 1.0             # of a Consecration tick (rework; runes.cpp:1918 today 0.4)
 PARAGON_POWER = 0.15            # runes.cpp:1919, of max(Holy spell power, attack power / 2)
-BOUNDLESS_OUTPUT = 0.75         # runes.cpp:1921
+BOUNDLESS_OUTPUT = 1.0
+DENSITY, DENSITY_MOST, BOUNDLESS_DENSITY = 0.05, 4, 0.08
+CRUSADE_MORE = 1.0              # Crusader Strike on an enemy in the aura: its next tick there 100% more
 SEAT_MS, SEAT_OUTPUT = 3.0, 1.1  # runes.cpp:1927-1928
-CONDEMNATION_PCT, CONDEMNATION_STACKS = 0.02, 5  # runes.cpp:1929
-DEVOTION_OUTPUT = 0.9           # runes.cpp:1935
+CONDEMNATION_PCT, CONDEMNATION_STACKS = 0.03, 5  # runes.cpp:1929
+DEVOTION_OUTPUT = 1.0           # runes.cpp:1935
 CHARGE_TICK = 1.15              # runes.cpp:880
 PARAGON_JUDGMENT, RADIANT_JUDGMENT = 0.5, 1.0   # runes.cpp:878
 PARAGON_JUDGMENT_EVERY = 6.0    # runes.cpp:874
 TICK_EVERY = 1.0                # 90731's period (patch_runes.py:260-262)
+SUPPORT_SHARE, SUPPORT_COEFFICIENT = 0.4, 0.08     # the support pulse: 40% of a tick, as today
+MERCIFUL_SHARE, LIGHT_SHARE, SHELTER_TICKS, SHELTER_EVERY = 1.0, 0.75, 5.0, 5.0
 NO_DAMAGE = {'Merciful Ground', 'Shelter of the Paragon', 'Healing Light'}   # runes.cpp:3383-3416: they return first
 
 CONSECRATION = D.rank_at(26573)     # 20924 at 60: 56 a tick
@@ -91,6 +100,8 @@ def simulate(sim, picks):
 
     def crusader(sim):
         sim.hit('Crusader Strike', sim.normalized() * D.effect(CRUSADER_STRIKE, 1) / 100.0, 'physical', 'melee')
+        if rune:
+            st['crusade'] = True
         seal(sim)
 
     def storm(sim):
@@ -124,11 +135,21 @@ def simulate(sim, picks):
         if st['ticks'] == 1 and pick(0, 'Consecrated Charge'):
             amount *= CHARGE_TICK
         if rune and SLOTS[1][picks[1]] in NO_DAMAGE:
+            support = (amount / PARAGON_SHARE * SUPPORT_SHARE + p.healing_power * SUPPORT_COEFFICIENT * SUPPORT_SHARE)
+            if pick(1, 'Merciful Ground') or pick(1, 'Healing Light'):
+                share = MERCIFUL_SHARE if pick(1, 'Merciful Ground') else LIGHT_SHARE
+                sim.heal('Paragon heal', support * share, rune=True, modifiers=True)
+            elif st['ticks'] % int(SHELTER_EVERY) == 1:
+                sim.shield('Shelter of the Paragon', support * p.healing_done * SHELTER_TICKS, rune=True)
             return
         if pick(1, 'Sanctified Condemnation'):
             amount *= 1.0 + CONDEMNATION_PCT * st['condemned']             # the stacks before this tick
             st['condemned'] = min(CONDEMNATION_STACKS, st['condemned'] + 1)
+        amount *= 1.0 + (BOUNDLESS_DENSITY if pick(0, 'Boundless Sanctity') else DENSITY) * min(DENSITY_MOST, n - 1)
         sim.hit('Sanctified Paragon', amount, 'holy', 'spell', targets=n, rune=True)
+        if st.get('crusade'):
+            st['crusade'] = False
+            sim.hit('Sanctified Paragon (Crusader Strike)', amount * CRUSADE_MORE, 'holy', 'spell', rune=True)
 
     sim.start_autos()
     sim.on_swing.append(on_swing)

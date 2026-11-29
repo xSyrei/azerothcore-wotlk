@@ -839,3 +839,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (48111, 'spell_titan_rune_extended_hit'),
 (93397, 'spell_titan_rune_extended_hit'),
 (93422, 'spell_titan_rune_extended_hit');
+
+-- The Sanctified Paragon's rework: Crusader Strike on an enemy in the aura doubles the aura's next tick on it.
+DELETE FROM `spell_script_names` WHERE `spell_id` = 35395 AND `ScriptName` = 'spell_titan_rune_extended_hit';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(35395, 'spell_titan_rune_extended_hit');

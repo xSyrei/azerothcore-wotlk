@@ -57,18 +57,20 @@ EmberforgeRunesCatalog = {
       builtFrom = "Consecration",
       spentWith = "Consecration (on and off)",
       resource = "Mana (1% of base a second)",
-      core = "Consecration becomes a toggleable aura that follows you within 8 yards, dealing Holy damage every " ..
-          "second at 40% of your normal Consecration damage. While active, it consumes 1% of your base mana each " ..
-          "second and ends if you cannot pay it. It replaces your normal Consecration. Judgment on an enemy in the " ..
-          "aura adds half a tick of Holy damage, once every 6 sec. Holy Shock healing an injured ally in it heals " ..
+      core = "Consecration becomes a toggleable aura that follows you within 8 yards, dealing Holy damage to each " ..
+          "enemy in it every second at 100% of your normal Consecration tick, and 5% more for each other enemy in " ..
+          "it (20% more with 4). Its healing and protection Manifestations pulse at 40% of a tick. While active, it " ..
+          "consumes 1% of your base mana each second and ends if you cannot pay it. It replaces your normal " ..
+          "Consecration. Judgment on an enemy in the aura adds half a tick of Holy damage, once every 6 sec. " ..
+          "Crusader Strike on an enemy in the aura makes the aura's next tick on it deal double. Holy Shock healing " ..
+          "an injured ally in it heals " ..
           "another injured ally within 8 yards for 15% as much, once every 8 sec. Shield of Righteousness on an " ..
           "enemy in it shields you for 3% of your maximum health for 4 sec, once every 8 sec.",
-      loop = "Choose what your sanctuary does: damage, healing or protection, each at the aura's reduced rate.",
+      loop = "Choose what your sanctuary does: damage through the pack, healing or protection.",
       mods = {
         {
           name = "Boundless Sanctity",
-          text = "The aura reaches 12 yards instead of 8, but its damage, healing and shields are 25% " ..
-              "lower.",
+          text = "The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% instead of 5%.",
         },
         {
           name = "Hallowed Footsteps",
@@ -87,25 +89,26 @@ EmberforgeRunesCatalog = {
           text = "Divine Shield while the aura is on makes its next 3 seconds cost no mana, once every 60 sec." },
         {
           name = "Sanctified Condemnation",
-          text = "Damage: each tick on an enemy raises its damage taken from your aura by 2%, up to 10%. " ..
+          text = "Damage: each tick on an enemy raises its damage taken from your aura by 3%, up to 15%. " ..
               "Lost 2 sec after it leaves the aura.",
         },
         {
           name = "Merciful Ground",
           text = "Healing: the aura no longer deals damage. Each second it heals your most injured party " ..
-              "member in range.",
+              "member in range for a support pulse.",
         },
         {
           name = "Shelter of the Paragon",
           text = "Protection: the aura no longer deals damage. Every 5 sec it shields a nearby party " ..
-              "member for 5 ticks' worth. One shield at a time.",
+              "member for 5 support pulses. One shield at a time.",
         },
         { name = "Radiant Judgment",
           text = "Damage: Judgment's bonus in the aura is a whole tick instead of half. The aura keeps dealing " ..
               "damage." },
         { name = "Healing Light",
           text = "Healing: the aura no longer deals damage; each second it heals your most injured party member in " ..
-              "range for 45% of a tick, and your Flash Heal on that ally heals 30% more, once every 8 sec." },
+              "range for 75% of a support pulse, and your Flash Heal on that ally heals 30% more, once every 8 " ..
+              "sec." },
         {
           name = "Bastion of Faith",
           text = "The aura's damage generates 50% more threat. Needs a damaging Manifestation (Sanctified " ..
@@ -118,8 +121,7 @@ EmberforgeRunesCatalog = {
         },
         {
           name = "Measured Devotion",
-          text = "The aura costs 0.75% of your base mana a second instead of 1%, but its damage, healing " ..
-              "and shields are 10% lower.",
+          text = "The aura costs 0.75% of your base mana a second instead of 1%.",
         },
         { name = "Dawnward",
           text = "Holy Shock's second heal also shields its ally for 20% of that heal for 4 sec, once every 8 sec." },
@@ -1460,49 +1462,50 @@ EmberforgeRunesCatalog = {
       core = "Stormbringer: your melee swings (Windfury's too) have a 20% chance to reset Stormstrike and make your " ..
           "next one free. Molten Charge: Stormstrike makes your next Lava Lash within 8 sec deal 40% more, and each " ..
           "tick of your Flame Shock has a 25% chance to reset Lava Lash (at most once every 1.5 sec). Eruption: " ..
-          "Lava Lash on an enemy you Stormstruck in the last 8 sec deals 50% of your attack power as Nature damage " ..
+          "Lava Lash on an enemy you Stormstruck in the last 8 sec deals 55% of your attack power as Nature damage " ..
           "to every enemy within 8 yards of it. Your melee abilities discharge Lightning Shield at their target, " ..
-          "once a second: its own damage, a third of your spell power and 20% of your attack power, and the shield " ..
+          "once a second: its own damage, a third of your spell power and 10% of your attack power, and the shield " ..
           "keeps its charges.",
       loop = "Stormstrike, then Lava Lash on the same enemy; swing and let Flame Shock tick to reset them.",
       mods = {
         { name = "Thunderbomb",
           text = "Stormstrike becomes Thunderbomb: a bomb thrown at an enemy up to 20 yards away that bursts after " ..
-              "1 sec for 140% of your weapon damage as Nature damage to every enemy within 8 yards. Stormbringer " ..
+              "1 sec for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Stormbringer " ..
               "resets it." },
         { name = "Static Strikes",
           text = "Stormstrike spends up to 3 of your Lightning Shield charges (never the last), each a discharge at " ..
               "its target." },
         { name = "Eye of the Tempest",
-          text = "Stormstrike deals 60% more damage when no other enemy is within 8 yards of its target." },
+          text = "Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target." },
         { name = "Echoing Strike",
-          text = "Stormstrike strikes its target twice more over 2 sec, each for 30% of its damage as Nature " ..
+          text = "Stormstrike strikes its target twice more over 2 sec, each for 40% of its damage as Nature " ..
               "damage." },
         { name = "Overcharge",
-          text = "Stormbringer's chance is 35% instead of 20%." },
+          text = "Stormbringer's chance is 45% instead of 20%." },
         { name = "Magma Breaker",
-          text = "Lava Lash becomes Magma Breaker: 120% of your weapon damage as Fire damage to up to 8 enemies in " ..
+          text = "Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to up to 8 enemies in " ..
               "a 10 yard cone before you, spreading your Flame Shock to every one of them." },
         { name = "Molten Spread",
           text = "Lava Lash spreads your Flame Shock from its target to up to 4 enemies within 8 yards." },
         { name = "White-Hot",
-          text = "Lava Lash burns its target for 100% of your attack power as Fire damage over 6 sec. A new burn " ..
-              "keeps what is left of the last." },
+          text = "Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each " ..
+              "other enemy its Eruption hits for a quarter of that. A new burn keeps what is left of the last." },
         { name = "Hot Hand",
-          text = "Flame Shock resets Lava Lash 50% of the time instead of 25%, and a reset Lava Lash deals 25% " ..
+          text = "Flame Shock resets Lava Lash 60% of the time instead of 25%, and a reset Lava Lash deals 60% " ..
               "more." },
         { name = "Cinder Echo",
-          text = "Lava Lash deals 50% of your last Stormstrike's damage again as Fire damage." },
+          text = "Lava Lash deals 100% of your last Stormstrike's damage again as Fire damage, and 40% of that to " ..
+              "each other enemy its Eruption hits." },
         { name = "Stormfront",
-          text = "Stormstrike and Lava Lash raise the Stormfront around you for 16 sec: every 2 sec, 15% of your " ..
+          text = "Stormstrike and Lava Lash raise the Stormfront around you for 16 sec: every 2 sec, 8% of your " ..
               "attack power as Nature damage to up to 5 enemies within 8 yards." },
         { name = "Tempo",
-          text = "Alternating Stormstrike and Lava Lash gives you a stack of Tempo: 5% more damage each, up to 5, " ..
+          text = "Alternating Stormstrike and Lava Lash gives you a stack of Tempo: 4% more damage each, up to 5, " ..
               "for 10 sec." },
         { name = "Ride the Lightning",
-          text = "Each reset of Stormstrike or Lava Lash gives you 20% melee haste for 4 sec." },
+          text = "Each reset of Stormstrike or Lava Lash gives you 40% melee haste for 6 sec." },
         { name = "Maelstrom",
-          text = "Each reset of Stormstrike or Lava Lash gives you 2 stacks of Maelstrom Weapon." },
+          text = "Each reset of Stormstrike or Lava Lash gives you 3 stacks of Maelstrom Weapon." },
         { name = "Violent Grounding",
           text = "Each of the rune's discharges also strikes up to 3 other enemies within 8 yards of its target for " ..
               "half its damage." },
@@ -1529,31 +1532,31 @@ EmberforgeRunesCatalog = {
       spentWith = "Fire Blast, in Cat Form too",
       resource = "Cinder Wound, 6 sec",
       core = "Your Fire Blast works in Cat Form, at its own mana cost and cooldown. On an enemy bleeding from your " ..
-          "own Rake or Rip it ignites Cinder Wound: 150% of your attack power plus 100% of your spell power as Fire " ..
+          "own Rake or Rip it ignites Cinder Wound: 70% of your attack power plus 100% of your spell power as Fire " ..
           "damage over 6 sec, a tick every 2 sec. The bleed stays; a new wound keeps what is left of the last, up " ..
           "to twice a fresh one. Shred on your Cinder Wound adds 10% of your attack power as Fire, once every 3 sec " ..
           "for each enemy. Ferocious Bite on it makes it last 1 sec longer for each combo point (5 sec for each " ..
           "wound). Flame Shock: Fire Blast on your Flame Shock target with your Cinder Wound spreads the wound to " ..
           "one more enemy within 8 yards, once every 8 sec. Flame Shock (in Cat Form too) kindles your next Claw or " ..
           "Swipe within 10 sec: Claw becomes Blazing Strike, its hit again on a second enemy within 5 yards and " ..
-          "both bleeding for 100% of your attack power over 6 sec; Swipe becomes Fiery Explosion, 75% of your " ..
-          "attack power as Fire damage to up to 8 enemies within 8 yards, each left with half a Cinder Wound.",
+          "both bleeding for 60% of your attack power over 6 sec; Swipe becomes Fiery Explosion, 55% of your " ..
+          "attack power as Fire damage to up to 8 enemies within 8 yards, each left with a whole Cinder Wound.",
       loop = "Rake or Rip, Fire Blast to ignite, Shred and Bite to feed it; Flame Shock, then Claw or Swipe.",
       spells = {
         ["Fire Blast"] = "Usable in Cat Form. On an enemy bleeding from your own Rake or Rip, ignites Cinder " ..
-            "Wound: 150% of your attack power plus 100% of your spell power as Fire damage over 6 sec.",
+            "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec.",
         ["Flame Shock"] = "Usable in Cat Form. Kindles your next Claw or Swipe within 10 sec: Claw becomes " ..
             "Blazing Strike, Swipe becomes Fiery Explosion.",
         ["Claw"] = "Kindled (after Flame Shock): becomes Blazing Strike, its hit again on a second enemy within 5 " ..
-            "yards, and both bleed for 100% of your attack power over 6 sec. Fire Blast ignites that bleed too.",
-        ["Swipe (Cat)"] = "Kindled (after Flame Shock): becomes Fiery Explosion, 75% of your attack power as " ..
-            "Fire damage to up to 8 enemies within 8 yards, each left with half a Cinder Wound.",
+            "yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites that bleed too.",
+        ["Swipe (Cat)"] = "Kindled (after Flame Shock): becomes Fiery Explosion, 55% of your attack power as " ..
+            "Fire damage to up to 8 enemies within 8 yards, each left with a whole Cinder Wound.",
         ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy.",
         ["Rip"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy.",
       },
       mods = {
         { name = "Cinderclaw",
-          text = "Cinder Wound deals 40% more damage." },
+          text = "Cinder Wound deals 30% more damage." },
         { name = "Wildfire Claws",
           text = "Blazing Strike hits up to 2 other enemies within 5 yards for half its damage; with none near, its " ..
               "target takes 25% more." },
@@ -1562,7 +1565,7 @@ EmberforgeRunesCatalog = {
         { name = "Flame Shock Claws",
           text = "Blazing Strike on your Flame Shock target deals 25% more as Fire damage." },
         { name = "Frozen Embers",
-          text = "Fire Blast on your Frost Fever target also deals 25% of your attack power as Frost damage, once " ..
+          text = "Fire Blast on your Frost Fever target also deals 20% of your attack power as Frost damage, once " ..
               "every 6 sec." },
         { name = "Ember Rush",
           text = "Fire Blast makes you move 20% faster for 4 sec, and your next Shred within 6 sec gives 10 Energy " ..
@@ -1582,7 +1585,7 @@ EmberforgeRunesCatalog = {
         { name = "Flame-Tipped Claws",
           text = "Blazing Strike deals 40% more damage to its target, as Fire." },
         { name = "Phoenix Scar",
-          text = "When a Cinder Wound runs out, it deals 25% of your attack power as Fire damage to its target." },
+          text = "When a Cinder Wound runs out, it deals 20% of your attack power as Fire damage to its target." },
         { name = "Healing Flame",
           text = "Fire Blast on a bleeding enemy while your Rejuvenation is on you heals you for 2% of your maximum " ..
               "health, once every 10 sec." },
@@ -1612,71 +1615,68 @@ EmberforgeRunesCatalog = {
       spentWith = "Shred or Mangle",
       resource = "Frozen Prey, 16 sec",
       core = "Your Icy Touch, in Cat Form or not (its Frost rune, damage and Frost Fever as ever), lays Frozen Prey " ..
-          "on the enemy for 16 sec; your next Shred or Mangle on it shatters it for 150% of your attack power as " ..
+          "on the enemy for 16 sec; your next Shred or Mangle on it shatters it for 200% of your attack power as " ..
           "Frost damage. One mark at a time, one shatter a strike. With your Rake on it, the shatter also leaves " ..
           "Frozen Wound: 25% of your attack power as Frost damage over 6 sec; Ferocious Bite on Frozen Wound deals " ..
-          "its next tick at once. Frostbolt: a hit on Frozen Prey makes its shatter deal 25% more and the mark last " ..
-          "2 sec longer, once for each mark. Frost Shock (in Cat Form too) chills your next Claw or Swipe within 10 " ..
-          "sec: Claw becomes Frostfang Strike, its hit again on a second enemy within 5 yards and both frostbitten " ..
-          "for 100% of your attack power over 6 sec and 30% slower; Swipe becomes Glacial Burst, 75% of your attack " ..
-          "power as Frost damage to up to 8 enemies within 8 yards, each slowed 50% for 4 sec and its Frozen Prey " ..
-          "shattered.",
+          "its next tick at once. Frostbolt: a hit on Frozen Prey makes its shatter deal 15% more and the mark last " ..
+          "2 sec longer, once for each mark. Frost Shock (in Cat Form too) chills your next Claw within 10 sec: it " ..
+          "becomes Frostfang Strike, its hit again on a second enemy within 5 yards and both frostbitten for 100% " ..
+          "of your attack power over 6 sec and 30% slower.",
       loop = "Icy Touch, Rake, then Shred or Mangle to shatter; Bite the wound.",
       spells = {
         ["Icy Touch"] = "Usable in Cat Form. Lays Frozen Prey on the enemy for 16 sec; your next Shred or Mangle " ..
-            "on it shatters it for 150% of your attack power as Frost damage.",
-        ["Frost Shock"] = "Usable in Cat Form. Chills your next Claw or Swipe within 10 sec: Claw becomes " ..
-            "Frostfang Strike, Swipe becomes Glacial Burst.",
+            "on it shatters it for 200% of your attack power as Frost damage.",
+        ["Frost Shock"] = "Usable in Cat Form. Chills your next Claw within 10 sec: it becomes Frostfang Strike " ..
+            "(with Glacial Burst, your next Swipe becomes Glacial Burst).",
         ["Claw"] = "Frostbitten (after Frost Shock): becomes Frostfang Strike, its hit again on a second enemy " ..
             "within 5 yards, and both frostbitten for 100% of your attack power over 6 sec and 30% slower.",
-        ["Swipe (Cat)"] = "Frostbitten (after Frost Shock): becomes Glacial Burst, 75% of your attack power as " ..
-            "Frost damage to up to 8 enemies within 8 yards, each slowed 50% for 4 sec and its Frozen Prey " ..
-            "shattered.",
-        ["Shred"] = "Shatters your Frozen Prey on this enemy for 150% of your attack power as Frost damage.",
-        ["Mangle (Cat)"] = "Shatters your Frozen Prey on this enemy for 150% of your attack power as Frost damage.",
+        ["Swipe (Cat)"] = "With Glacial Burst, frostbitten (after Frost Shock): becomes Glacial Burst, 100% of " ..
+            "your attack power as Frost damage to up to 8 enemies within 8 yards, each slowed 50% for 4 sec.",
+        ["Shred"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage.",
+        ["Mangle (Cat)"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage.",
       },
       mods = {
         { name = "Predator's Fang",
-          text = "The shatter deals 40% more damage." },
-        { name = "Pack of Winter",
-          text = "Shattering lays a half-strength Frozen Prey on one other enemy within 8 yards for 6 sec. It " ..
-              "doesn't spread again." },
+          text = "The shatter deals 15% more damage." },
+        { name = "Killing Frost",
+          text = "The shatter deals 45% more to an enemy below 35% health." },
         { name = "Glacial Claws",
-          text = "The shatter also hits up to 3 other enemies within 8 yards for half its damage." },
+          text = "The shatter also hits up to 3 other enemies within 8 yards for 40% of its damage." },
         { name = "Stormfang",
           text = "The shatter while your Lightning Shield is up also deals 20% of your spell power as Nature " ..
               "damage." },
         { name = "Flamefang",
           text = "The shatter on your Flame Shock target also deals 20% of your spell power as Fire damage." },
         { name = "Frozen Wound",
-          text = "Frozen Wound deals 50% more damage." },
+          text = "Frozen Wound deals 100% more damage." },
         { name = "Cold Blood",
-          text = "Ferocious Bite on your Frozen Wound also deals 10% of your attack power as Frost damage for each " ..
+          text = "Ferocious Bite on your Frozen Wound also deals 20% of your attack power as Frost damage for each " ..
               "combo point." },
         { name = "Predator's Chill",
-          text = "Frostbolt's empowering makes the shatter deal 40% more instead of 25%." },
+          text = "Frostbolt's empowering makes the shatter deal 20% more instead of 15%." },
         { name = "Marked Prey",
           text = "The shatter on your Hunter's Mark target also hits one other enemy within 8 yards for half its " ..
               "damage." },
         { name = "Moonfrost",
           text = "The shatter on your Moonfire target extends that Moonfire by 2 sec, up to 6 sec for each cast." },
-        { name = "Swift Hunt",
-          text = "Shattering makes you move 20% faster for 4 sec." },
+        { name = "Glacial Burst",
+          text = "Frost Shock also chills your next Swipe: it becomes Glacial Burst, 100% of your attack power as " ..
+              "Frost damage to up to 8 enemies within 8 yards, each slowed 50% for 4 sec. It does not shatter." },
         { name = "Winter's Recovery",
-          text = "Shattering gives you 10 Energy, once every 6 sec." },
+          text = "Shattering gives you 8 Energy, once every 9 sec." },
         { name = "Lingering Frost",
-          text = "Shattering slows the enemy by 30% for 3 sec, and your next Shred deals 15% more damage." },
+          text = "Shattering slows the enemy by 30% for 3 sec, and your next Shred deals 30% more damage." },
         { name = "Mending Fang",
           text = "Shattering while your Rejuvenation is on you heals you for 2% of your maximum health, once every " ..
               "10 sec." },
         { name = "Clawing Cold",
-          text = "Shattering a mark your Frostbolt empowered makes your next Shred within 6 sec cost 10 less " ..
+          text = "Shattering a mark your Frostbolt empowered makes your next Shred within 6 sec cost 5 less " ..
               "Energy." },
       },
       builds = {
         { name = "The Fang", mods = { "Predator's Fang", "Frozen Wound", "Winter's Recovery" },
           text = "One deep bite and a wound." },
-        { name = "The Pack", mods = { "Glacial Claws", "Cold Blood", "Swift Hunt" },
+        { name = "The Pack", mods = { "Glacial Claws", "Marked Prey", "Glacial Burst" },
           text = "Shatter through a pack." },
         { name = "The Frostcaller", mods = { "Stormfang", "Predator's Chill", "Clawing Cold" },
           text = "Frostbolt the prey, then shatter it." },
@@ -1991,60 +1991,66 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Death Knight, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HowlingNorth",
-      keywords = "death knight frost howling blast obliterate frost strike northwind blade icy touch chains of ice " ..
-          "hungering cold blood plague horn of winter death and decay death strike frost fever",
-      slots = { "Blade", "Wind", "Winter" },
-      builtFrom = "Howling Blast (Northwind)",
-      spentWith = "Obliterate or Frost Strike",
-      resource = "2 blades, Northwind on up to 5 enemies for 18 sec",
-      core = "Howling Blast marks up to 5 enemies it hits with Northwind for 18 sec and readies 2 Frost blades. " ..
-          "Obliterate on a marked enemy looses one for 60% of your attack power as Frost damage; Frost Strike " ..
-          "looses one for 35%. Blades come 1.5 sec apart and grow with your Frost damage bonuses. Icy Touch on a " ..
-          "marked enemy makes the next blade deal 20% more and pierce one more enemy for half. After a blade, Frost " ..
-          "Strike on its target within 6 sec also deals 15% of your attack power as Frost damage. Chains of Ice on " ..
-          "a marked enemy makes the next blade leave a frozen field for 4 sec: 10% of your spell power each second " ..
-          "to up to 3 enemies.",
-      loop = "Howling Blast to mark the pack, then Obliterate and Frost Strike to loose both blades.",
+      keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch chains of " ..
+          "ice horn of winter death and decay death strike frost fever",
+      slots = { "Gale", "Wind", "Winter" },
+      builtFrom = "Howling Blast (Northwind), Obliterate and Frost Strike (Gale Force)",
+      spentWith = "Obliterate at 5 Gale Force",
+      resource = "Gale Force, up to 5; Northwind on up to 5 enemies for 18 sec",
+      core = "Howling Blast marks every enemy it hits (up to 5) with Northwind for 18 sec and calls up the " ..
+          "Northwind gale about them: every second, ice and wind shred each marked enemy for 7% of your attack " ..
+          "power as Frost damage. Obliterate and Frost Strike on a marked enemy whip the gale up: a stack of Gale " ..
+          "Force (20 sec, up to 5), each making the gale deal 8% more; Icy Touch on a marked enemy whips it up 2. " ..
+          "Frost Strike on a marked enemy also deals 12% of your attack power as Frost damage. Obliterate on a " ..
+          "marked enemy at 5 stacks unleashes the Howling Storm: 100% of your attack power as Frost damage to " ..
+          "every marked enemy, and the gale calms. Chains of Ice on a marked enemy freezes the ground under it for " ..
+          "4 sec: 10% of the higher of your spell power and attack power as Frost damage each second to up to 3 " ..
+          "enemies. The gale and the storm grow with your Frost damage bonuses.",
+      loop = "Howling Blast to mark the pack, Obliterate and Frost Strike to whip the gale up, Obliterate at 5 " ..
+          "to unleash the storm.",
       mods = {
         { name = "Glacial Edge",
-          text = "Your Frost blades deal 40% more damage." },
+          text = "The gale deals 25% more damage." },
         { name = "Rimeblade",
-          text = "Each loosed blade becomes 3 blades for 40% each; Frost Strike's follow-up waits for the last." },
+          text = "Obliterate on a marked enemy tears a rime blade out of the gale: 40% of your attack power as " ..
+              "Frost damage, piercing up to 2 enemies behind it for half." },
         { name = "Winter's Reach",
-          text = "Blades pierce up to 4 enemies behind their target for half." },
-        { name = "Shattering Cold",
-          text = "Blades deal 50% more to enemies frozen by your Hungering Cold." },
-        { name = "Plaguewind",
-          text = "A blade on your Blood Plague target also strikes one enemy within 8 yards for half." },
+          text = "Obliterate and Frost Strike whip the gale up 2 stacks instead of 1." },
+        { name = "Eye of the Storm",
+          text = "The Howling Storm deals 60% more damage." },
+        { name = "Rime Shards",
+          text = "Each gale tick chips a rime shard off its enemy into one other enemy within 5 yards for 30% of " ..
+              "the tick." },
         { name = "Sharpened Wind",
-          text = "Icy Touch makes the next blade deal 35% more instead of 20%." },
+          text = "Icy Touch on a marked enemy whips the gale up 4 stacks instead of 2." },
         { name = "Frozen Ground",
-          text = "The frozen field deals 50% more damage and slows its enemies by 25%." },
+          text = "The frozen ground deals 50% more damage and slows its enemies by 25%." },
         { name = "Winter's Return",
-          text = "Frost Strike's follow-up deals 25% of your attack power instead of 15%." },
+          text = "Frost Strike's wind deals 24% of your attack power instead of 12%." },
         { name = "Horn of the North",
-          text = "Horn of Winter makes your next blade also deal 25% of your attack power as Frost damage." },
+          text = "Horn of Winter blows a gust through the gale: 30% of your attack power as Frost damage to every " ..
+              "marked enemy, and 2 stacks of Gale Force." },
         { name = "Decaying Ice",
-          text = "A blade on an enemy in your Death and Decay leaves 30% of its damage again as Shadowfrost damage " ..
-              "over 6 sec." },
+          text = "The gale deals 40% more damage to enemies in your Death and Decay." },
         { name = "Northern Endurance",
-          text = "A blade makes you 10% faster for 5 sec, and your next Frost Strike deals 10% more." },
+          text = "The Howling Storm makes you 10% faster for 5 sec, and your next Frost Strike within 6 sec deals " ..
+              "50% more." },
         { name = "Icy Wound",
-          text = "Blades leave 30% of their damage again as Frost damage over 6 sec." },
+          text = "The Howling Storm leaves 30% of its damage again on each enemy as Frost damage over 6 sec." },
         { name = "Cold Recovery",
-          text = "A blade brings Howling Blast back 1 sec sooner, once every 8 sec." },
+          text = "The gale calms to 1 stack of Gale Force after the storm instead of none." },
         { name = "Winter's Mending",
-          text = "After a blade, your next Death Strike within 6 sec heals 30% more." },
+          text = "After the Howling Storm, your next Death Strike within 6 sec heals 30% more." },
         { name = "Glacial Flow",
-          text = "A blade on your Frost Fever target makes your next Frost Strike within 6 sec deal 20% more." },
+          text = "The gale deals 50% more damage to your Frost Fever targets." },
       },
       builds = {
-        { name = "The Glacier", mods = { "Glacial Edge", "Sharpened Wind", "Icy Wound" },
-          text = "Fewer blades, and they hurt." },
-        { name = "The Blizzard", mods = { "Winter's Reach", "Frozen Ground", "Cold Recovery" },
-          text = "Through the pack and into the ground." },
-        { name = "The Frost Striker", mods = { "Rimeblade", "Winter's Return", "Northern Endurance" },
-          text = "Three blades, then Frost Strike." },
+        { name = "The Blizzard", mods = { "Winter's Reach", "Horn of the North", "Icy Wound" },
+          text = "Storm after storm over the pack." },
+        { name = "The Whiteout", mods = { "Glacial Edge", "Decaying Ice", "Cold Recovery" },
+          text = "A gale that never calms." },
+        { name = "The Frost Striker", mods = { "Eye of the Storm", "Winter's Return", "Glacial Flow" },
+          text = "One enemy, and the wind behind every Frost Strike." },
       },
     },
     { id = 51,

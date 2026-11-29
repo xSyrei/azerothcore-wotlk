@@ -597,20 +597,20 @@ namespace
         // Howling North (93325 on).
         SPELL_RUNE_HOWLING_NORTH        = 93325,
         SPELL_NORTH_MODIFIER_FIRST      = 93326,
-        SPELL_NORTHWIND                 = 93341,    // the mark
-        SPELL_FROST_BLADE               = 93342,
-        SPELL_NORTH_FOLLOW_UP           = 93343,    // Frost Strike's added Frost
-        SPELL_NORTH_FIELD               = 93344,    // the field's ground
+        SPELL_NORTHWIND                 = 93341,    // the mark (the gale about it)
+        SPELL_RIMEBLADE                 = 93342,
+        SPELL_NORTH_WIND                = 93343,    // Frost Strike's added Frost
+        SPELL_NORTH_FIELD               = 93344,    // the frozen ground
         SPELL_NORTH_FIELD_TICK          = 93345,
         SPELL_FROZEN_GROUND             = 93346,    // its slow
-        SPELL_SHATTERING_COLD           = 93347,
+        SPELL_RIME_SHARDS               = 93347,
         SPELL_HORN_OF_THE_NORTH         = 93348,
-        SPELL_DECAYING_ICE              = 93349,    // its tick 93350
-        SPELL_DECAYING_ICE_TICK         = 93350,
+        SPELL_HOWLING_STORM             = 93349,
+        SPELL_NORTHWIND_GALE            = 93350,    // the gale's tick
         SPELL_ICY_WOUND                 = 93351,    // its tick 93352
         SPELL_ICY_WOUND_TICK            = 93352,
         SPELL_NORTHERN_ENDURANCE        = 93353,
-        SPELL_WINTERS_MENDING           = 93354,    // unused: Death Strike's own heal grows
+        SPELL_GALE_FORCE                = 93354,    // on the Hero: its stacks
         // Trueshot (93360 on).
         SPELL_RUNE_TRUESHOT             = 93360,
         SPELL_TRUESHOT_MODIFIER_FIRST   = 93361,
@@ -715,7 +715,7 @@ namespace
         SPELL_FROZEN_TRAIL_SLOW         = 91461,
         SPELL_FANG_COLD_BLOOD           = 91462,    // the next Ferocious Bite on the victim 20% more
         // The shocks' empowered next strike: Flame Shock's Kindled (Claw: Blazing Strike; Swipe: Fiery Explosion),
-        // Frost Shock's Frostbitten (Claw: Frostfang Strike; Swipe: Glacial Burst).
+        // Frost Shock's Frostbitten (Claw: Frostfang Strike; Swipe, with Glacial Burst: Glacial Burst).
         SPELL_KINDLED                   = 91463,
         SPELL_BLAZING_STRIKE            = 91464,
         SPELL_BLAZING_BLEED             = 91465,    // its tick 91466
@@ -1160,45 +1160,44 @@ namespace
     constexpr int32 TORMENT_MS = 6000, NECROTIC_MS = 2000;
     constexpr uint32 HAUNTING_EVERY_MS = 3000, AT_YOUR_BACK_EVERY_MS = 4000;
 
-    // Howling North's modifiers: slot (0 Blade, 1 Wind, 2 Winter) x 5 + choice.
+    // Howling North's modifiers: slot (0 Gale, 1 Wind, 2 Winter) x 5 + choice.
     enum NorthModifier : uint8
     {
-        MOD_GLACIAL_EDGE, MOD_RIMEBLADE, MOD_WINTERS_REACH, MOD_SHATTERING_COLD, MOD_PLAGUEWIND,
+        MOD_GLACIAL_EDGE, MOD_RIMEBLADE, MOD_WINTERS_REACH, MOD_EYE_OF_THE_STORM, MOD_RIME_SHARDS,
         MOD_SHARPENED_WIND, MOD_FROZEN_GROUND, MOD_WINTERS_RETURN, MOD_HORN_OF_THE_NORTH, MOD_DECAYING_ICE,
         MOD_NORTHERN_ENDURANCE, MOD_ICY_WOUND, MOD_COLD_RECOVERY, MOD_WINTERS_MENDING, MOD_GLACIAL_FLOW,
     };
 
-    // Howling North's tuning: Howling Blast marks up to 5 enemies it hits with Northwind for 18 sec and readies 2
-    // blades. Obliterate on a marked enemy looses one (60% of attack power as Frost; it costs a Frost and an Unholy
-    // rune), Frost Strike on one too (35%); 1.5 sec apart. Icy Touch on a marked enemy: the next blade 20% more,
-    // piercing one more enemy for half. After a blade, Frost Strike on its target within 6 sec: 15% of attack power
-    // as Frost too. Chains of Ice on a marked enemy: the next blade leaves a 4 sec field, 10% of spell power a second
-    // to up to 3 enemies.
-    constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_FOLLOW_MS = 6000, NORTH_DOT_MS = 6000;
-    constexpr uint32 BLADE_EVERY_MS = 1500, NORTHWIND_WINDOW_MS = 500, RIMEBLADE_SPACING_MS = 300;
-    constexpr uint8 NORTH_BLADES = 2;
-    constexpr float OBLITERATE_BLADE_AP = 0.6f, FROST_STRIKE_BLADE_AP = 0.35f, NORTH_ICY = 1.2f;
-    constexpr float NORTH_PIERCE_SHARE = 0.5f, NORTH_LINE = 20.0f;
-    constexpr float NORTH_HALF_WIDTH = 2.0f, NORTH_FOLLOW_AP = 0.15f, NORTH_FIELD_POWER = 0.1f;
-    constexpr float NORTH_FIELD_RADIUS = 6.0f;
+    // Howling North's tuning: Howling Blast marks up to 5 enemies it hits with Northwind for 18 sec, and the
+    // Northwind gale shreds each marked enemy every second for 7% of attack power as Frost, 8% more for each stack of
+    // Gale Force (the Hero's, 20 sec, up to 5). Obliterate and Frost Strike on a marked enemy whip the gale up a
+    // stack, Icy Touch 2; Frost Strike there also deals 12% of attack power as Frost (the wind behind it). Obliterate
+    // on a marked enemy at 5 stacks unleashes the Howling Storm: 100% of attack power as Frost on every marked enemy,
+    // and the gale calms to no stacks. Chains of Ice on a marked enemy freezes the ground under it for 4 sec: 10% of
+    // the higher of spell power and attack power a second to up to 3 enemies.
+    constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_DOT_MS = 6000, GALE_FORCE_MS = 20000;
+    constexpr uint32 NORTHWIND_WINDOW_MS = 500, GALE_EVERY_MS = 1000;
+    constexpr uint8 GALE_MOST = 5, NORTH_STRIKE_WHIP = 1, NORTH_ICY_WHIP = 2;
+    constexpr float GALE_AP = 0.07f, GALE_STACK = 0.08f, STORM_AP = 1.0f, NORTH_WIND_AP = 0.12f;
+    constexpr float NORTH_FIELD_POWER = 0.1f, NORTH_FIELD_RADIUS = 6.0f, NORTHWIND_RANGE = 40.0f;
     constexpr std::size_t NORTHWIND_TARGETS = 5, NORTH_FIELD_TARGETS = 3;
-    // Its options: Glacial Edge (40% more), Rimeblade (3 blades, 40% each; Frost Strike waits for the last),
-    // Winter's Reach (pierces up to 4 for half), Shattering Cold (on an enemy frozen by their Hungering Cold: 50%
-    // more), Plaguewind (their Blood Plague target: one more nearby for half); Sharpened Wind (Icy Touch's 35%),
-    // Frozen Ground (the field 50% more, 25% slower), Winter's Return (Frost Strike's 25%), Horn of the North (Horn
-    // of Winter: the next blade 25% of attack power as Frost too), Decaying Ice (an enemy in their Death and Decay:
-    // 30% over 6 sec as Shadowfrost); Northern Endurance (10% faster for 5 sec, the next Frost Strike 10% more), Icy
-    // Wound (30% over 6 sec as Frost), Cold Recovery (Howling Blast 1 sec sooner, 8 sec apart), Winter's Mending (the
-    // next Death Strike within 6 sec heals 30% more), Glacial Flow (their Frost Fever on the target: the next Frost
-    // Strike within 6 sec 20% more).
-    constexpr float GLACIAL_EDGE = 1.4f, RIMEBLADE_SHARE = 0.4f, SHATTERING_COLD = 1.5f;
-    constexpr float PLAGUEWIND_SHARE = 0.5f, PLAGUEWIND_RANGE = 8.0f;
-    constexpr float SHARPENED_WIND = 1.35f, FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.25f;
-    constexpr float HORN_OF_THE_NORTH_AP = 0.25f, DECAYING_ICE_SHARE = 0.3f, ENDURANCE_STRIKE = 1.1f;
-    constexpr float ICY_WOUND_SHARE = 0.3f, WINTERS_MENDING = 1.3f, GLACIAL_FLOW = 1.2f;
-    constexpr std::size_t RIMEBLADES = 3, WINTERS_REACH_TARGETS = 4;
-    constexpr int32 COLD_RECOVERY_MS = 1000, WINTERS_MENDING_MS = 6000;
-    constexpr uint32 COLD_RECOVERY_EVERY_MS = 8000;
+    // Its options: Glacial Edge (the gale 25% more), Rimeblade (Obliterate on a mark: a blade for 40% of attack
+    // power, piercing up to 2 behind for half), Winter's Reach (Obliterate and Frost Strike whip 2), Eye of the Storm
+    // (the storm 60% more), Rime Shards (each gale tick: 30% of it to one other enemy within 5 yards); Sharpened Wind
+    // (Icy Touch whips 4), Frozen Ground (the field 50% more, 25% slower), Winter's Return (Frost Strike's wind 24%),
+    // Horn of the North (Horn of Winter: 30% of attack power to every marked enemy, and 2 stacks), Decaying Ice (the
+    // gale 40% more in their Death and Decay); Northern Endurance (the storm: 10% faster for 5 sec, the next Frost
+    // Strike within 6 sec 50% more), Icy Wound (the storm's 30% again over 6 sec), Cold Recovery (the storm leaves a
+    // stack), Winter's Mending (after the storm, the next Death Strike within 6 sec heals 30% more), Glacial Flow (the
+    // gale 50% more on their Frost Fever targets).
+    constexpr float GLACIAL_EDGE = 1.25f, RIMEBLADE_AP = 0.4f, RIMEBLADE_PIERCE = 0.5f, EYE_OF_THE_STORM = 1.6f;
+    constexpr float RIME_SHARD_SHARE = 0.3f, RIME_SHARD_RANGE = 5.0f, NORTH_LINE = 20.0f, NORTH_HALF_WIDTH = 2.0f;
+    constexpr float FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.24f, HORN_OF_THE_NORTH_AP = 0.3f;
+    constexpr float DECAYING_ICE = 1.4f, ENDURANCE_STRIKE = 1.5f, ICY_WOUND_SHARE = 0.3f, WINTERS_MENDING = 1.3f;
+    constexpr float GLACIAL_FLOW = 1.5f;
+    constexpr uint8 WINTERS_REACH_WHIP = 2, SHARPENED_WHIP = 4, HORN_WHIP = 2, COLD_RECOVERY_KEEP = 1;
+    constexpr std::size_t RIMEBLADE_PIERCES = 2;
+    constexpr int32 WINTERS_MENDING_MS = 6000, ENDURANCE_MS = 6000, ENDURANCE_SPEED_MS = 5000;
 
     // Trueshot's modifiers: slot (0 Shot, 1 Mark, 2 Recovery) x 5 + choice.
     enum TrueshotModifier : uint8
@@ -1821,36 +1820,37 @@ namespace
     // The Stormreaver's tuning, its kit always turning over. Stormbringer: a melee swing (Windfury's too) has a 20%
     // chance to reset Stormstrike and make the next one free. Molten Charge: Stormstrike makes the next Lava Lash
     // within 8 sec deal 40% more; a Flame Shock tick has a 25% chance to reset Lava Lash. Eruption: Lava Lash on an
-    // enemy Stormstruck in the last 8 sec deals 50% of attack power as Nature damage to every enemy within 8 yards
+    // enemy Stormstruck in the last 8 sec deals 55% of attack power as Nature damage to every enemy within 8 yards
     // of it. Melee abilities discharge Lightning Shield at their target once a second (its rank's damage, a third of
-    // spell power and 20% of attack power; the shield keeps its charges). A Lava Lash reset at most every 1.5 sec.
+    // spell power and 10% of attack power; the shield keeps its charges). A Lava Lash reset at most every 1.5 sec.
     constexpr float STORMBRINGER_CHANCE = 20.0f, MOLTEN_CHARGE = 1.4f, LAVA_RESET_CHANCE = 25.0f;
-    constexpr float ERUPTION_AP = 0.5f, STORM_ERUPTION_RADIUS = 8.0f;
-    constexpr float DISCHARGE_SP = 0.33f, DISCHARGE_AP = 0.2f;
+    constexpr float ERUPTION_AP = 0.55f, STORM_ERUPTION_RADIUS = 8.0f;
+    constexpr float DISCHARGE_SP = 0.33f, DISCHARGE_AP = 0.1f;
     constexpr uint32 STORMSTRUCK_MS = 8000, DISCHARGE_EVERY_MS = 1000;
     // Its options. Stormstrike: Thunderbomb (Stormstrike's place: a bomb thrown up to 20 yards, bursting after 1 sec
-    // for 140% of weapon damage as Nature to every enemy within 8 yards; Stormbringer resets it), Static Strikes
-    // (Stormstrike spends up to 3 shield charges, never the last, each a discharge), Eye of the Tempest (60% more
-    // with no other enemy within 8 yards), Echoing Strike (it strikes twice more over 2 sec, 30% each, as Nature),
-    // Overcharge (Stormbringer's chance 35%). Lava Lash: Magma Breaker (Lava Lash's place: a 10 yard cone, 120% of
+    // for 65% of weapon damage as Nature to every enemy within 8 yards; Stormbringer resets it), Static Strikes
+    // (Stormstrike spends up to 3 shield charges, never the last, each a discharge), Eye of the Tempest (100% more
+    // with no other enemy within 8 yards), Echoing Strike (it strikes twice more over 2 sec, 40% each, as Nature),
+    // Overcharge (Stormbringer's chance 45%). Lava Lash: Magma Breaker (Lava Lash's place: a 10 yard cone, 35% of
     // weapon damage as Fire to up to 8, spreading Flame Shock to all it hits), Molten Spread (Lava Lash spreads their
-    // Flame Shock to up to 4 within 8 yards), White-Hot (a burn of 100% of attack power over 6 sec), Hot Hand (the
-    // reset's chance 50%, a reset Lava Lash 25% more), Cinder Echo (50% of the last Stormstrike again as Fire). The
-    // Storm: Stormfront (Stormstrike and Lava Lash raise it for 16 sec: every 2 sec, 15% of attack power as Nature
-    // to up to 5 within 8 yards), Tempo (alternating the two: a stack, 5% more damage each, up to 5), Ride the
-    // Lightning (a reset: 20% melee haste for 4 sec), Maelstrom (a reset: 2 Maelstrom Weapon stacks), Violent
-    // Grounding (a discharge hits 3 more within 8 yards for half).
-    constexpr float THUNDERBOMB_WEAPON = 1.4f, THUNDERBOMB_RADIUS = 8.0f, EYE_OF_THE_TEMPEST = 1.6f;
-    constexpr float EYE_RADIUS = 8.0f, ECHOING_SHARE = 0.3f, OVERCHARGE_CHANCE = 35.0f;
-    constexpr float MAGMA_WEAPON = 1.2f, MAGMA_RANGE = 10.0f, MAGMA_HALF_ARC = float(M_PI) / 4.0f;
-    constexpr float SPREAD_RANGE = 8.0f, WHITE_HOT_AP = 1.0f, HOT_HAND_CHANCE = 50.0f, HOT_HAND = 1.25f;
-    constexpr float CINDER_SHARE = 0.5f, STORM_PULSE_AP = 0.15f, STORM_RADIUS = 8.0f, GROUNDING_SHARE = 0.5f;
-    constexpr float GROUNDING_RADIUS = 8.0f;
-    constexpr int32 STORMFRONT_MS = 16000, WHITE_HOT_MS = 6000, RIDE_MS = 4000, MOLTEN_CHARGE_MS = 8000;
+    // Flame Shock to up to 4 within 8 yards), White-Hot (a burn of 40% of attack power over 6 sec, a quarter of it on
+    // each other enemy its Eruption hits), Hot Hand (the reset's chance 60%, a reset Lava Lash 60% more), Cinder Echo
+    // (the last Stormstrike again as Fire, 40% of it on each other enemy its Eruption hits). The Storm: Stormfront
+    // (Stormstrike and Lava Lash raise it for 16 sec: every 2 sec, 8% of attack power as Nature to up to 5 within 8
+    // yards), Tempo (alternating the two: a stack, 4% more damage each, up to 5), Ride the Lightning (a reset: 40%
+    // melee haste for 6 sec), Maelstrom (a reset: 3 Maelstrom Weapon stacks), Violent Grounding (a discharge hits 3
+    // more within 8 yards for half).
+    constexpr float THUNDERBOMB_WEAPON = 0.65f, THUNDERBOMB_RADIUS = 8.0f, EYE_OF_THE_TEMPEST = 2.0f;
+    constexpr float EYE_RADIUS = 8.0f, ECHOING_SHARE = 0.4f, OVERCHARGE_CHANCE = 45.0f;
+    constexpr float MAGMA_WEAPON = 0.35f, MAGMA_RANGE = 10.0f, MAGMA_HALF_ARC = float(M_PI) / 4.0f;
+    constexpr float SPREAD_RANGE = 8.0f, WHITE_HOT_AP = 0.4f, HOT_HAND_CHANCE = 60.0f, HOT_HAND = 1.6f;
+    constexpr float CINDER_SHARE = 1.0f, STORM_PULSE_AP = 0.08f, STORM_RADIUS = 8.0f, GROUNDING_SHARE = 0.5f;
+    constexpr float GROUNDING_RADIUS = 8.0f, WHITE_HOT_SPLASH = 0.25f, CINDER_SPLASH = 0.4f;
+    constexpr int32 STORMFRONT_MS = 16000, WHITE_HOT_MS = 6000, RIDE_MS = 6000, MOLTEN_CHARGE_MS = 8000;
     constexpr uint32 THUNDERBOMB_FUSE_MS = 1000, ECHOING_EVERY_MS = 1000, ECHOING_STRIKES = 2, STORM_PULSE_MS = 2000;
     constexpr uint32 LAVA_RESET_EVERY_MS = 1500;
     constexpr uint32 FLAMETONGUE_FAMILY_FLAG = 0x200000;       // SpellFamilyFlags0: Flametongue Weapon's aura
-    constexpr uint8 STATIC_STRIKES = 3, TEMPO_MOST = 5, MAELSTROM_STACKS = 2;
+    constexpr uint8 STATIC_STRIKES = 3, TEMPO_MOST = 5, MAELSTROM_STACKS = 3;
     constexpr std::size_t THUNDERBOMB_TARGETS = 10, MAGMA_TARGETS = 8, SPREAD_TARGETS = 4, STORM_TARGETS = 5;
     constexpr std::size_t GROUNDING_TARGETS = 3, STORM_ERUPTION_TARGETS = 10;
 
@@ -1864,22 +1864,22 @@ namespace
     };
 
     // Ember's Wrath's tuning: the Hero's own Fire Blast (its mana and cooldown), usable in Cat Form, ignites their
-    // Rake or Rip victim: Cinder Wound, 150% of attack power plus 100% of spell power over 6 sec, a tick every 2 sec
-    // (a new one keeps what is left of the last, up to twice a fresh one). The dossier's 30% and 30% (and its other
-    // shares, five times or so over) made the rune 2-5% of a feral's damage.
+    // Rake or Rip victim: Cinder Wound, 70% of attack power plus 100% of spell power over 6 sec, a tick every 2 sec
+    // (a new one keeps what is left of the last, up to twice a fresh one). The rework's trim: 150% of attack power
+    // made it an AoE rune over its band on one target and in a pack alike (the spell power share stays).
     constexpr int32 CINDER_MS = 6000, EMBER_RUSH_MS = 4000, EMBER_RUSH_DISCOUNT_MS = 6000, BITE_EXTEND_MS = 1000;
     constexpr int32 BITE_EXTEND_MOST_MS = 5000, EMBER_REFUND = 10, ASHEN_ENERGY = 10, BURNING_RAKE_MS = 6000;
     constexpr uint32 SHRED_EMBER_EVERY_MS = 3000, FLAME_SPREAD_EVERY_MS = 8000, FROZEN_EMBERS_EVERY_MS = 6000;
     constexpr uint32 PHOENIX_CLAWS_EVERY_MS = 8000, WILDFIRE_SWIPE_EVERY_MS = 8000, ASHEN_EVERY_MS = 8000;
     constexpr uint32 HEALING_FLAME_EVERY_MS = 10000;
-    constexpr float CINDER_AP = 1.5f, CINDER_SP = 1.0f, CINDERCLAW = 1.4f, LIVING_FLAME = 1.15f;
+    constexpr float CINDER_AP = 0.7f, CINDER_SP = 1.0f, CINDERCLAW = 1.3f, LIVING_FLAME = 1.15f;
     // Its interactions: Shred on a Cinder Wound, 10% of attack power as Fire (3 sec a target); Ferocious Bite, the
     // wound 1 sec longer a combo point (5 sec an application); Fire Blast on the Hero's Flame Shock and Cinder Wound
     // target spreads the wound, what is left of it, to one more within 8 yards (8 sec apart). The options as the
-    // dossier has them (our wound's 150% and 100% kept over its 40% and 40%).
+    // dossier has them, the rework's trim on Cinderclaw (30%), Frozen Embers and Phoenix Scar (20%).
     constexpr float SHRED_EMBER_AP = 0.1f, WILDFIRE_CLAWS_SHARE = 0.5f, WILDFIRE_ALONE = 0.25f, FS_CLAWS = 0.25f;
-    constexpr float FROZEN_EMBERS_AP = 0.25f, PHOENIX_CLAWS_POWER = 0.4f, WILDFIRE_SWIPE_SHARE = 0.5f;
-    constexpr float FLAME_TIPPED = 0.4f, PHOENIX_SCAR_AP = 0.25f, HEALING_FLAME_PCT = 2.0f, BURNING_RAKE = 0.3f;
+    constexpr float FROZEN_EMBERS_AP = 0.2f, PHOENIX_CLAWS_POWER = 0.4f, WILDFIRE_SWIPE_SHARE = 0.5f;
+    constexpr float FLAME_TIPPED = 0.4f, PHOENIX_SCAR_AP = 0.2f, HEALING_FLAME_PCT = 2.0f, BURNING_RAKE = 0.3f;
     constexpr float EMBER_SPREAD_RANGE = 8.0f;
     constexpr std::size_t WILDFIRE_CLAWS_TARGETS = 2, FIRESTORM_TARGETS = 3;
 
@@ -1887,40 +1887,49 @@ namespace
     // its picks reset (titan_runes_zz_extended_reset3.sql).
     enum WhitefangModifier : uint8
     {
-        MOD_PREDATORS_FANG, MOD_PACK_OF_WINTER, MOD_GLACIAL_CLAWS, MOD_STORMFANG, MOD_FLAMEFANG,
+        MOD_PREDATORS_FANG, MOD_KILLING_FROST, MOD_GLACIAL_CLAWS, MOD_STORMFANG, MOD_FLAMEFANG,
         MOD_FROZEN_WOUND, MOD_FANG_COLD_BLOOD, MOD_PREDATORS_CHILL, MOD_MARKED_PREY, MOD_MOONFROST_FANG,
-        MOD_SWIFT_HUNT, MOD_WINTERS_RECOVERY, MOD_LINGERING_FROST, MOD_MENDING_FANG, MOD_CLAWING_COLD,
+        MOD_GLACIAL_BURST, MOD_WINTERS_RECOVERY, MOD_LINGERING_FROST, MOD_MENDING_FANG, MOD_CLAWING_COLD,
     };
 
     // Whitefang's tuning: the Hero's own Icy Touch (its Frost rune), in Cat Form or not, lays Frozen Prey for 16 sec;
-    // the next Shred or Mangle on the victim shatters it for 150% of attack power as Frost damage (kept over the
-    // Extended Options' 45%). Its interactions: with the Hero's Rake on it, the shatter leaves Frozen Wound (25% of
-    // attack power over 6 sec); Ferocious Bite on Frozen Wound deals its next tick at once; a Frostbolt on Frozen
-    // Prey, the shatter 25% more and the mark 2 sec longer (once a mark).
-    constexpr int32 PREY_MS = 16000, WINTER_WOUND_MS = 6000, PACK_FROST_MS = 6000, FROSTBOLT_PREY_MS = 2000;
-    constexpr int32 SWIFT_HUNT_MS = 4000, LINGERING_MS = 3000, FANG_REFUND = 10, FANG_MOONFIRE_MS = 2000;
+    // the next Shred or Mangle on the victim shatters it for 200% of attack power as Frost damage (the rework's: a
+    // single-target rune's one big hit). Its interactions: with the Hero's Rake on it, the shatter leaves Frozen Wound
+    // (25% of attack power over 6 sec); Ferocious Bite on Frozen Wound deals its next tick at once; a Frostbolt on
+    // Frozen Prey, the shatter 15% more and the mark 2 sec longer (once a mark). Options: Predator's Fang 15% more,
+    // Killing Frost 45% more under 35% health, Glacial Claws 40% to up to 3 more, Marked Prey half to one more.
+    constexpr int32 PREY_MS = 16000, WINTER_WOUND_MS = 6000, FROSTBOLT_PREY_MS = 2000;
+    constexpr int32 LINGERING_MS = 3000, FANG_REFUND = 8, FANG_MOONFIRE_MS = 2000;
     constexpr int32 FANG_MOONFIRE_MOST_MS = 6000;
-    constexpr uint32 RECOVERY_EVERY_MS = 6000, MENDING_EVERY_MS = 10000;
-    constexpr float SHATTER_AP = 1.5f, WHITEFANG_BONUS = 1.4f, ICEFANG_SHARE = 0.5f, PACK_FROST_SHARE = 0.5f;
-    constexpr float FROSTBOLT_CHILL = 1.25f, PREDATORS_CHILL = 1.4f, FROZEN_WOUND_AP = 0.25f, FROZEN_WOUND_MORE = 1.5f;
-    constexpr float FANG_COLD_BLOOD_AP = 0.1f, FANG_SPELL_POWER = 0.2f, MENDING_PCT = 2.0f, PACK_FROST_RADIUS = 8.0f;
+    constexpr uint32 RECOVERY_EVERY_MS = 9000, MENDING_EVERY_MS = 10000;
+    constexpr float SHATTER_AP = 2.0f, WHITEFANG_BONUS = 1.15f, ICEFANG_SHARE = 0.4f, MARKED_PREY_SHARE = 0.5f;
+    constexpr float KILLING_FROST = 1.45f, KILLING_FROST_BELOW_PCT = 35.0f;
+    constexpr float FROSTBOLT_CHILL = 1.15f, PREDATORS_CHILL = 1.2f, FROZEN_WOUND_AP = 0.25f, FROZEN_WOUND_MORE = 2.0f;
+    constexpr float FANG_COLD_BLOOD_AP = 0.2f, FANG_SPELL_POWER = 0.2f, MENDING_PCT = 2.0f, PACK_FROST_RADIUS = 8.0f;
     constexpr std::size_t GLACIAL_CLAWS_TARGETS = 3;
 
     // The shocks' empowered strikes (both runes): Flame Shock or Frost Shock (in Cat Form too) empowers the next Claw
-    // or Swipe within 10 sec. Claw: a second enemy within 5 yards takes its hit again (Fire or Frost), and both
-    // bleed (100% of attack power over 6 sec: a bleed Fire Blast ignites) or are frostbitten (100% over 6 sec, 30%
-    // slower). Swipe: 75% of attack power to up to 8 enemies within 8 yards, each burning (half a Cinder Wound) or
-    // slowed 50% for 4 sec, a Frozen Prey on any of them shattered.
+    // or Swipe within 10 sec (Frost Shock's Swipe only with Glacial Burst). Claw: a second enemy within 5 yards takes
+    // its hit again (Fire or Frost), and both bleed (60% of attack power over 6 sec: a bleed Fire Blast ignites) or
+    // are frostbitten (100% over 6 sec, 30% slower). Swipe: Fiery Explosion, 55% of attack power to up to 8 enemies
+    // within 8 yards, each left with a whole Cinder Wound; Glacial Burst, 100% of attack power, each slowed 50% for 4
+    // sec (no shatter).
     constexpr int32 EMPOWER_MS = 10000, CLAW_DOT_MS = 6000, FROSTBITE_SLOW_MS = 6000, GLACIAL_SLOW_MS = 4000;
-    constexpr float CLAW_SECOND_SHARE = 1.0f, CLAW_DOT_AP = 1.0f, NOVA_AP = 0.75f, FIERY_WOUND_SHARE = 0.5f;
+    constexpr float CLAW_SECOND_SHARE = 1.0f, BLAZING_BLEED_AP = 0.6f, FROSTBITE_AP = 1.0f;
+    constexpr float FIERY_EXPLOSION_AP = 0.55f, GLACIAL_BURST_AP = 1.0f, FIERY_WOUND_SHARE = 1.0f;
     constexpr float CLAW_SECOND_RADIUS = 5.0f, NOVA_RADIUS = 8.0f;
     constexpr std::size_t NOVA_TARGETS = 8;
 
-    // The Sanctified Paragon's tuning (the revised balance draft's initial values).
-    constexpr float PARAGON_SHARE = 0.4f;                       // of a Consecration tick, a second
+    // The Sanctified Paragon's tuning (the rework's: the damage pulse a whole Consecration tick, 5% more for each
+    // other enemy in it, up to 4; the healing and protection Manifestations' pulse kept at 40% of a tick).
+    constexpr float PARAGON_SHARE = 1.0f;                       // of a Consecration tick, a second (damage)
+    constexpr float SUPPORT_SHARE = 0.4f;                       // of a Consecration tick, a second (heals, shields)
+    constexpr float DENSITY = 0.05f, BOUNDLESS_DENSITY = 0.08f; // more for each other enemy in the aura
+    constexpr std::size_t DENSITY_MOST = 4;
+    constexpr float CRUSADER_TICK = 2.0f;                       // the tick after Crusader Strike on its enemy
     constexpr float PARAGON_POWER = 0.15f;                      // spell power in a tick: 6% of it a second
     constexpr float UPKEEP_PCT = 1.0f;                          // of base mana, a second
-    constexpr float PARAGON_RADIUS = 8.0f, BOUNDLESS_RADIUS = 12.0f, BOUNDLESS_OUTPUT = 0.75f;
+    constexpr float PARAGON_RADIUS = 8.0f, BOUNDLESS_RADIUS = 12.0f, BOUNDLESS_OUTPUT = 1.0f;
     constexpr float SUPPORT_COEFFICIENT = 0.08f;                // healing power, a heal's or shield's tick
     constexpr float FOOTSTEPS_RADIUS = 4.0f;                    // the aura's own with Hallowed Footsteps
     constexpr float TRAIL_RADIUS = 4.0f, TRAIL_SPACING = 3.0f;  // a footstep's patch; one at most every 3 yards
@@ -1928,13 +1937,13 @@ namespace
     constexpr float MOVED = 0.3f;                               // yards between ticks that count as moving
     constexpr uint32 SEAT_MS = 3000;
     constexpr float SEAT_OUTPUT = 1.1f;
-    constexpr uint32 CONDEMNATION_PCT = 2, CONDEMNATION_STACKS = 5;
+    constexpr uint32 CONDEMNATION_PCT = 3, CONDEMNATION_STACKS = 5;
     constexpr float MERCIFUL_SHARE = 1.0f;                      // of the aura's tick, healed (to tune)
     constexpr uint32 SHELTER_MS = 5000;
     constexpr float SHELTER_TICKS = 5.0f;                       // a shield of five ticks (to tune)
     constexpr float BASTION_THREAT = 0.5f;
     constexpr uint8 WEIGHT_TICKS = 3;
-    constexpr float DEVOTION_UPKEEP = 0.75f, DEVOTION_OUTPUT = 0.9f;
+    constexpr float DEVOTION_UPKEEP = 0.75f, DEVOTION_OUTPUT = 1.0f;
 
     constexpr uint32 RUNE_WATCH_MS = 5000;
 
@@ -2110,7 +2119,7 @@ namespace
             { RUNE_HUNGERING_RIFT, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_SHADOW_BOLT }, { SPELL_CORRUPTION } }, SPELL_RUNE_HUNGERING_RIFT, SPELL_RIFT_MODIFIER_FIRST,
               MAX_CHOICES },
-            // Melee DPS: Howling Blast marks, Obliterate looses the blade.
+            // Melee DPS: Howling Blast marks, Obliterate unleashes the storm.
             { RUNE_HOWLING_NORTH, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_HOWLING_BLAST }, { SPELL_OBLITERATE } }, SPELL_RUNE_HOWLING_NORTH, SPELL_NORTH_MODIFIER_FIRST,
               MAX_CHOICES },
@@ -2171,11 +2180,8 @@ namespace
         if (rune == RUNE_HOWLING_NORTH)
             switch (modifier)
             {
-                case MOD_RIMEBLADE: case MOD_WINTERS_RETURN: case MOD_NORTHERN_ENDURANCE: case MOD_GLACIAL_FLOW:
-                    return { { SPELL_FROST_STRIKE } };
-                case MOD_SHATTERING_COLD: return { { SPELL_HUNGERING_COLD } };
-                case MOD_PLAGUEWIND: return { { SPELL_PLAGUE_STRIKE } };
-                case MOD_SHARPENED_WIND: return { { SPELL_ICY_TOUCH } };
+                case MOD_WINTERS_RETURN: case MOD_NORTHERN_ENDURANCE: return { { SPELL_FROST_STRIKE } };
+                case MOD_SHARPENED_WIND: case MOD_GLACIAL_FLOW: return { { SPELL_ICY_TOUCH } };
                 case MOD_FROZEN_GROUND: return { { SPELL_CHAINS_OF_ICE } };
                 case MOD_HORN_OF_THE_NORTH: return { { SPELL_HORN_OF_WINTER } };
                 case MOD_DECAYING_ICE: return { { SPELL_DEATH_AND_DECAY } };
@@ -2428,6 +2434,7 @@ namespace
             {
                 case MOD_STORMFANG: return { { SPELL_LIGHTNING_SHIELD } };
                 case MOD_FLAMEFANG: return { { SPELL_FLAME_SHOCK } };
+                case MOD_GLACIAL_BURST: return { { SPELL_FROST_SHOCK } };
                 case MOD_FROZEN_WOUND: return { { SPELL_RAKE } };
                 case MOD_FANG_COLD_BLOOD: return { { SPELL_RAKE }, { SPELL_FEROCIOUS_BITE } };
                 case MOD_PREDATORS_CHILL: case MOD_CLAWING_COLD: return { { SPELL_FROSTBOLT } };
@@ -2585,6 +2592,7 @@ namespace
         uint8 FreeTicks = 0;                        // Sanctuary March: ticks without upkeep
         bool ChargeTick = false;                    // Consecrated Charge: the next tick 15% more
         ObjectGuid LightAlly;                       // Healing Light's last ally
+        ObjectGuid CrusadedEnemy;                   // Crusader Strike's: the aura's next tick on it doubled
         uint32 ParagonJudgmentAt = 0, ParagonShockAt = 0, DawnwardAt = 0, RighteousAt = 0, ChargeUntil = 0;
         uint32 ConsecratedChargeAt = 0, MarchAt = 0, LightFlashAt = 0;     // game ms
         uint32 LastShelter = 0;
@@ -2655,13 +2663,9 @@ namespace
             uint32 InRow = 0;                       // Open Wound's lashes in a row
             bool Pending = false, Extended = false;
         } Rift;
-        // Howling North: the blade readied, its charges, the field (game ms).
-        uint8 NorthBlades = 0;                      // blades Howling Blast readied
-        bool NorthIcy = false, NorthField = false, NorthHorn = false;
-        uint32 NorthwindAt = 0, BladeAt = 0, NorthMarks = 0, ColdRecoveryAt = 0, MendingUntil = 0;
-        ObjectGuid FollowTarget;
-        uint32 FollowUntil = 0, FollowStrikeUntil = 0;     // Frost Strike's Frost; its 10%/20% more (Endurance, Flow)
-        float FollowStrikeMore = 1.0f;
+        // Howling North: Howling Blast's marking (its cast, the enemies it marked), the gale's timer, the storm's
+        // windows (Winter's Mending, Northern Endurance), the frozen field (game ms).
+        uint32 NorthwindAt = 0, NorthMarks = 0, GaleTimer = 0, MendingUntil = 0, EnduranceUntil = 0;
         Position NorthFieldAt;
         uint32 NorthFieldMap = 0, NorthFieldUntil = 0, NorthFieldTimer = 0;
         // Trueshot: its pending Aimed Shot, the charges (game ms).
@@ -3198,15 +3202,16 @@ namespace
             * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_HOLY);
     }
 
-    // Merciful Ground's heal and Shelter of the Paragon's shield: the tick (its talents and power), and the Hero's
-    // healing power on top (SUPPORT_COEFFICIENT a tick). A shield takes their healing done bonuses here (an absorb
-    // gets none from the core); the heal gets them as it lands.
+    // Merciful Ground's heal and Shelter of the Paragon's shield: the support pulse, 40% of the tick (its talents
+    // and power; output is the damage pulse's), and the Hero's healing power on top (SUPPORT_COEFFICIENT a tick).
+    // A shield takes their healing done bonuses here (an absorb gets none from the core); the heal gets them as it
+    // lands.
     float ParagonSupport(Player* player, float output, bool shield)
     {
         float healing = float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * SUPPORT_COEFFICIENT
-            * PARAGON_SHARE;
+            * SUPPORT_SHARE;
         float done = shield ? player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT) : 1.0f;
-        return (output + healing) * done;
+        return (output / PARAGON_SHARE * SUPPORT_SHARE + healing) * done;
     }
 
     // Allies of the Hero's within range (themselves first, then their group's, nearest first), alive.
@@ -3304,10 +3309,13 @@ namespace
             int32(HasParagonMarker(player, MOD_PARAGONS_AEGIS) ? AEGIS_PCT : RIGHTEOUS_PCT))));
     }
 
-    // Consecrated Charge (Charge), Sanctuary March (Divine Shield), Healing Light (Flash Heal on the ally it heals).
+    // Consecrated Charge (Charge), Sanctuary March (Divine Shield), Healing Light (Flash Heal on the ally it heals);
+    // Crusader Strike on an enemy in the aura: its next tick on that enemy doubled.
     void ParagonAbility(Player* player, Unit* target, uint32 firstRank, float heal)
     {
         State& state = StateOf(player);
+        if (firstRank == SPELL_CRUSADER_STRIKE && target && InParagon(player, target))
+            state.CrusadedEnemy = target->GetGUID();
         if (firstRank == SPELL_CHARGE && HasParagonMarker(player, MOD_CONSECRATED_CHARGE)
             && Ready(state.ConsecratedChargeAt, CHARGE_EVERY_MS))
         {
@@ -3329,11 +3337,13 @@ namespace
         }
     }
 
-    // A second of the aura (90731's tick), the revised balance draft's: its upkeep (1% of base mana, 0.75% with
-    // Measured Devotion; the aura ends when it cannot be paid), then one pulse at 40% of a Consecration tick, through
-    // the Manifestation picked: damage to each enemy within 8 yards (12 with Boundless Sanctity, 4 and the
-    // footsteps' patches with Hallowed Footsteps; an enemy once a pulse however many it stands in), or a heal on the
-    // single most injured party member (Merciful Ground), or a shield every 5 sec on one (Shelter of the Paragon).
+    // A second of the aura (90731's tick): its upkeep (1% of base mana, 0.75% with
+    // Measured Devotion; the aura ends when it cannot be paid), then one pulse, through the Manifestation picked:
+    // damage, a whole Consecration tick, 5% more for each other enemy in it (8% with Boundless Sanctity; up to 4), to
+    // each enemy within 8 yards (12 with Boundless Sanctity, 4 and the footsteps' patches with Hallowed Footsteps;
+    // an enemy once a pulse however many it stands in; Crusader Strike's enemy twice); or, at 40% of a tick, a heal
+    // on the single most injured party member (Merciful Ground), or a shield every 5 sec on one (Shelter of the
+    // Paragon).
     // Nothing a modifier makes sets off another; toggling neither pulses at once nor resets their timers.
     // false: the upkeep could not be paid (the aura's script ends it).
     bool SanctifiedGround(Player* player)
@@ -3447,9 +3457,17 @@ namespace
         bool weight = HasParagonMarker(player, MOD_WEIGHT_OF_THE_UNWORTHY);
         bool bastion = HasParagonMarker(player, MOD_BASTION_OF_FAITH);
         std::unordered_map<ObjectGuid, uint8> weighed;
+        if (!enemies.empty())
+            output *= 1.0f + (boundless ? BOUNDLESS_DENSITY : DENSITY)
+                * float(std::min(DENSITY_MOST, enemies.size() - 1));
         for (Unit* enemy : enemies)
         {
             float amount = output;
+            if (enemy->GetGUID() == state.CrusadedEnemy)
+            {
+                state.CrusadedEnemy.Clear();
+                amount *= CRUSADER_TICK;
+            }
             if (condemnation)
                 if (Aura* condemned = enemy->GetAura(SPELL_CONDEMNATION, player->GetGUID()))
                     amount *= 1.0f + CONDEMNATION_PCT * condemned->GetStackAmount() / 100.0f;
@@ -4198,7 +4216,6 @@ namespace
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
             case SPELL_FLAME_ECHO: return SPELL_FLAME_ECHO_TICK;
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
-            case SPELL_DECAYING_ICE: return SPELL_DECAYING_ICE_TICK;
             case SPELL_ICY_WOUND: return SPELL_ICY_WOUND_TICK;
             case SPELL_RENDING_IMPACT: return SPELL_RENDING_IMPACT_TICK;
             case SPELL_PHANTOM_WOUND: return SPELL_PHANTOM_WOUND_TICK;
@@ -5686,122 +5703,151 @@ namespace
         return unit && unit->GetAura(SPELL_NORTHWIND, player->GetGUID());
     }
 
-    // One blade from the Hero through the target (power: its share of attack power, Rimeblade's part in it); its
-    // pierce and what it leaves.
-    void FrostBlade(Player* player, Unit* target, float power, bool last)
+    // The Hero's attack power with their Frost damage bonuses: what the gale, the storm and the wind grow from.
+    float NorthPower(Player* player)
+    {
+        return player->GetTotalAttackPowerValue(BASE_ATTACK) * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST);
+    }
+
+    // The enemies the Hero's Northwind marks (the nearest 5): none once their last Howling Blast's marks have run out.
+    std::vector<Unit*> NorthMarked(Player* player)
+    {
+        std::vector<Unit*> marked;
+        uint32 at = StateOf(player).NorthwindAt;
+        if (!at || Now() - at > uint32(NORTHWIND_MS))
+            return marked;
+        for (Unit* enemy : EnemiesAround(player, player, NORTHWIND_RANGE))
+            if (marked.size() < NORTHWIND_TARGETS && Northwind(player, enemy))
+                marked.push_back(enemy);
+        return marked;
+    }
+
+    uint8 GaleForce(Player* player)
+    {
+        Aura* aura = player->GetAura(SPELL_GALE_FORCE);
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    // The gale whipped up: Gale Force up by stacks (5 at most), 20 sec again.
+    void NorthWhip(Player* player, uint8 stacks)
+    {
+        uint8 have = GaleForce(player);
+        Aura* aura = player->GetAura(SPELL_GALE_FORCE);
+        if (!aura)
+            aura = player->AddAura(SPELL_GALE_FORCE, player);
+        if (!aura)
+            return;
+        aura->SetStackAmount(std::min<uint8>(GALE_MOST, have + stacks));
+        aura->RefreshDuration();
+    }
+
+    // The Hero's own Death and Decay on the ground, if any (Decaying Ice).
+    DynamicObject* NorthDecay(Player* player)
+    {
+        for (uint32 id = SPELL_DEATH_AND_DECAY; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (DynamicObject* ground = player->GetDynObject(id))
+                return ground;
+        return nullptr;
+    }
+
+    // The gale's second: ice and wind on every marked enemy (Gale Force's 8% a stack; Glacial Edge, Decaying Ice,
+    // Glacial Flow), Rime Shards chipped off into a neighbour.
+    void NorthGale(Player* player)
+    {
+        std::vector<Unit*> marked = NorthMarked(player);
+        if (marked.empty())
+            return;
+        ObjectGuid me = player->GetGUID();
+        float tick = NorthPower(player) * GALE_AP * (1.0f + GALE_STACK * GaleForce(player));
+        if (HasNorthMarker(player, MOD_GLACIAL_EDGE))
+            tick *= GLACIAL_EDGE;
+        DynamicObject* decay = HasNorthMarker(player, MOD_DECAYING_ICE) ? NorthDecay(player) : nullptr;
+        bool flow = HasNorthMarker(player, MOD_GLACIAL_FLOW), shards = HasNorthMarker(player, MOD_RIME_SHARDS);
+        for (Unit* enemy : marked)
+        {
+            float amount = tick;
+            if (decay && enemy->GetExactDist2d(decay) <= decay->GetRadius())
+                amount *= DECAYING_ICE;
+            if (flow && enemy->HasAura(SPELL_FROST_FEVER, me))
+                amount *= GLACIAL_FLOW;
+            Unit* neighbour = nullptr;
+            if (shards)
+                for (Unit* other : EnemiesAround(player, enemy, RIME_SHARD_RANGE))
+                    if (other != enemy)
+                    {
+                        neighbour = other;
+                        break;
+                    }
+            Strike(player, enemy, SPELL_NORTHWIND_GALE, amount);
+            if (neighbour && neighbour->IsAlive())
+                Strike(player, neighbour, SPELL_RIME_SHARDS, amount * RIME_SHARD_SHARE);
+        }
+    }
+
+    // The Howling Storm: the gale at its peak breaks over every marked enemy (Eye of the Storm, Icy Wound) and calms
+    // (Cold Recovery keeps a stack); Northern Endurance and Winter's Mending follow it.
+    void NorthStorm(Player* player)
     {
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
-        if (!target->IsAlive())
-            return;
-        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK) * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST);
-        float blade = ap * power;
-        if (HasNorthMarker(player, MOD_GLACIAL_EDGE))
-            blade *= GLACIAL_EDGE;
-        bool icy = state.NorthIcy;
-        if (icy)
-            blade *= HasNorthMarker(player, MOD_SHARPENED_WIND) ? SHARPENED_WIND : NORTH_ICY;
-        if (HasNorthMarker(player, MOD_SHATTERING_COLD) && target->GetAura(SPELL_HUNGERING_COLD_FREEZE, me))
-            blade *= SHATTERING_COLD;
-        Strike(player, target, SPELL_FROST_BLADE, blade);
-        // The pierce: Icy Touch's one, Winter's Reach's four, half each, on the line beyond the target.
-        std::size_t pierces = HasNorthMarker(player, MOD_WINTERS_REACH) ? WINTERS_REACH_TARGETS : icy ? 1 : 0;
-        if (pierces)
+        float storm = NorthPower(player) * STORM_AP
+            * (HasNorthMarker(player, MOD_EYE_OF_THE_STORM) ? EYE_OF_THE_STORM : 1.0f);
+        bool wound = HasNorthMarker(player, MOD_ICY_WOUND);
+        for (Unit* enemy : NorthMarked(player))
         {
-            Position from = player->GetPosition();
-            Position end = Toward(from, player->GetAngle(target), NORTH_LINE);
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(player, player, NORTH_LINE))
-                if (enemy != target && count < pierces
-                    && SegmentDist(enemy->GetPosition(), from, end) <= NORTH_HALF_WIDTH
-                    && player->GetExactDist2d(enemy) > player->GetExactDist2d(target))
-                {
-                    ++count;
-                    Strike(player, enemy, SPELL_FROST_BLADE, blade * NORTH_PIERCE_SHARE);
-                }
+            Strike(player, enemy, SPELL_HOWLING_STORM, storm);
+            if (wound && enemy->IsAlive())
+                AddDot(player, enemy, SPELL_ICY_WOUND, storm * ICY_WOUND_SHARE, NORTH_DOT_MS);
         }
-        if (HasNorthMarker(player, MOD_PLAGUEWIND) && target->GetAura(SPELL_BLOOD_PLAGUE, me))
-            for (Unit* enemy : EnemiesAround(player, target, PLAGUEWIND_RANGE))
-                if (enemy != target)
-                {
-                    Strike(player, enemy, SPELL_FROST_BLADE, blade * PLAGUEWIND_SHARE);
-                    break;
-                }
-        if (state.NorthHorn)
-            Strike(player, target, SPELL_HORN_OF_THE_NORTH, ap * HORN_OF_THE_NORTH_AP);
-        if (HasNorthMarker(player, MOD_DECAYING_ICE))
-            for (uint32 id = SPELL_DEATH_AND_DECAY; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (DynamicObject* ground = player->GetDynObject(id);
-                    ground && target->GetExactDist2d(ground) <= ground->GetRadius())
-                {
-                    AddDot(player, target, SPELL_DECAYING_ICE, blade * DECAYING_ICE_SHARE, NORTH_DOT_MS);
-                    break;
-                }
-        if (HasNorthMarker(player, MOD_ICY_WOUND))
-            AddDot(player, target, SPELL_ICY_WOUND, blade * ICY_WOUND_SHARE, NORTH_DOT_MS);
-        if (!last)
-            return;
-        state.NorthIcy = false;
-        state.NorthHorn = false;
-        if (state.NorthField)
+        if (Aura* aura = player->GetAura(SPELL_GALE_FORCE))
         {
-            state.NorthField = false;
-            state.NorthFieldAt = target->GetPosition();
-            state.NorthFieldMap = player->GetMapId();
-            state.NorthFieldUntil = Now() + NORTH_FIELD_MS;
-            state.NorthFieldTimer = 0;
-            PlaceDecals(player, SPELL_NORTH_FIELD, { state.NorthFieldAt });
+            if (HasNorthMarker(player, MOD_COLD_RECOVERY))
+                aura->SetStackAmount(COLD_RECOVERY_KEEP);
+            else
+                aura->Remove();
         }
-        // Frost Strike's follow-up on this target; the options' next Frost Strike.
-        state.FollowTarget = target->GetGUID();
-        state.FollowUntil = Now() + NORTH_FOLLOW_MS;
-        state.FollowStrikeMore = 1.0f;
         if (HasNorthMarker(player, MOD_NORTHERN_ENDURANCE))
         {
-            state.FollowStrikeMore *= ENDURANCE_STRIKE;
-            Lasting(player, player, SPELL_NORTHERN_ENDURANCE, 5000);
-        }
-        if (HasNorthMarker(player, MOD_GLACIAL_FLOW) && target->HasAura(SPELL_FROST_FEVER, me))
-            state.FollowStrikeMore *= GLACIAL_FLOW;
-        state.FollowStrikeUntil = state.FollowStrikeMore > 1.0f ? Now() + NORTH_FOLLOW_MS : 0;
-        if (HasNorthMarker(player, MOD_COLD_RECOVERY) && Ready(state.ColdRecoveryAt, COLD_RECOVERY_EVERY_MS))
-        {
-            state.ColdRecoveryAt = Now();
-            for (uint32 id = SPELL_HOWLING_BLAST; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (player->HasSpell(id))
-                    player->ModifySpellCooldown(id, -COLD_RECOVERY_MS);
+            Lasting(player, player, SPELL_NORTHERN_ENDURANCE, ENDURANCE_SPEED_MS);
+            state.EnduranceUntil = Now() + ENDURANCE_MS;
         }
         if (HasNorthMarker(player, MOD_WINTERS_MENDING))
             state.MendingUntil = Now() + WINTERS_MENDING_MS;
     }
 
-    // A readied blade loosed at the target (Obliterate's 60%, Frost Strike's 35%; Rimeblade's three).
-    void LooseBlade(Player* player, Unit* target, float power)
+    // Rimeblade: a blade torn out of the gale through the target, piercing the line behind it for half.
+    void NorthRimeblade(Player* player, Unit* target)
     {
-        State& state = StateOf(player);
-        if (!state.NorthBlades || !Northwind(player, target) || !Ready(state.BladeAt, BLADE_EVERY_MS))
-            return;
-        --state.NorthBlades;
-        state.BladeAt = Now();
-        if (!HasNorthMarker(player, MOD_RIMEBLADE))
-        {
-            FrostBlade(player, target, power, true);
-            return;
-        }
-        ObjectGuid guid = target->GetGUID();
-        for (std::size_t i = 0; i < RIMEBLADES; ++i)
-            player->m_Events.AddEventAtOffset([player, guid, power, i]()
-            {
-                if (!player->IsInWorld() || !player->IsAlive())
-                    return;
-                if (Unit* unit = ObjectAccessor::GetUnit(*player, guid))
-                    FrostBlade(player, unit, power * RIMEBLADE_SHARE, i + 1 == RIMEBLADES);
-            }, Milliseconds(i * RIMEBLADE_SPACING_MS));
+        float blade = NorthPower(player) * RIMEBLADE_AP;
+        Position from = player->GetPosition();
+        Position end = Toward(from, player->GetAngle(target), NORTH_LINE);
+        float behind = player->GetExactDist2d(target);
+        std::vector<Unit*> pierced;
+        for (Unit* enemy : EnemiesAround(player, player, NORTH_LINE))
+            if (enemy != target && pierced.size() < RIMEBLADE_PIERCES && player->GetExactDist2d(enemy) > behind
+                && SegmentDist(enemy->GetPosition(), from, end) <= NORTH_HALF_WIDTH)
+                pierced.push_back(enemy);
+        Strike(player, target, SPELL_RIMEBLADE, blade);
+        for (Unit* enemy : pierced)
+            if (enemy->IsAlive())
+                Strike(player, enemy, SPELL_RIMEBLADE, blade * RIMEBLADE_PIERCE);
     }
 
-    // Howling North's abilities (the Hero's own): Howling Blast marks and readies 2 blades; Obliterate and Frost
-    // Strike loose them; Icy Touch and Chains of Ice on a mark charge the next; Frost Strike follows a blade up; Horn
-    // of Winter (Horn of the North).
+    // Chains of Ice on a mark: the ground under it frozen (one field at a time).
+    void NorthFreeze(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        if (state.NorthFieldUntil && Now() < state.NorthFieldUntil)
+            return;
+        state.NorthFieldAt = target->GetPosition();
+        state.NorthFieldMap = player->GetMapId();
+        state.NorthFieldUntil = Now() + NORTH_FIELD_MS;
+        state.NorthFieldTimer = 0;
+        PlaceDecals(player, SPELL_NORTH_FIELD, { state.NorthFieldAt });
+    }
+
+    // Howling North's abilities (the Hero's own): Howling Blast marks; on a marked enemy Obliterate whips the gale
+    // up or, at its peak, unleashes the storm, Frost Strike whips it with the wind behind it, Icy Touch whips it
+    // twice and Chains of Ice freezes the ground.
     void NorthHit(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -5813,50 +5859,56 @@ namespace
             {
                 state.NorthwindAt = Now();
                 state.NorthMarks = 0;
-                state.NorthBlades = NORTH_BLADES;
             }
             ++state.NorthMarks;
             Lasting(player, target, SPELL_NORTHWIND, NORTHWIND_MS);
             return;
         }
-        bool marked = Northwind(player, target);
+        if (!Northwind(player, target))
+            return;
+        uint8 whip = HasNorthMarker(player, MOD_WINTERS_REACH) ? WINTERS_REACH_WHIP : NORTH_STRIKE_WHIP;
         switch (firstRank)
         {
             case SPELL_OBLITERATE:
-                LooseBlade(player, target, OBLITERATE_BLADE_AP);
+                if (HasNorthMarker(player, MOD_RIMEBLADE) && target->IsAlive())
+                    NorthRimeblade(player, target);
+                if (GaleForce(player) >= GALE_MOST)
+                    NorthStorm(player);
+                else
+                    NorthWhip(player, whip);
                 break;
             case SPELL_FROST_STRIKE:
-                // The follow-up of an earlier blade first; then this one may loose its own.
-                if (state.FollowUntil && Now() < state.FollowUntil && state.FollowTarget == target->GetGUID())
-                {
-                    state.FollowUntil = 0;
-                    Strike(player, target, SPELL_NORTH_FOLLOW_UP, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                        * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST)
-                        * (HasNorthMarker(player, MOD_WINTERS_RETURN) ? WINTERS_RETURN_AP : NORTH_FOLLOW_AP));
-                }
-                LooseBlade(player, target, FROST_STRIKE_BLADE_AP);
+                if (target->IsAlive())
+                    Strike(player, target, SPELL_NORTH_WIND, NorthPower(player)
+                        * (HasNorthMarker(player, MOD_WINTERS_RETURN) ? WINTERS_RETURN_AP : NORTH_WIND_AP));
+                NorthWhip(player, whip);
                 break;
             case SPELL_ICY_TOUCH:
-                if (marked)
-                    state.NorthIcy = true;
+                NorthWhip(player, HasNorthMarker(player, MOD_SHARPENED_WIND) ? SHARPENED_WHIP : NORTH_ICY_WHIP);
                 break;
             case SPELL_CHAINS_OF_ICE:
-                if (marked)
-                    state.NorthField = true;
+                NorthFreeze(player, target);
                 break;
             default:
                 break;
         }
     }
 
-    // Horn of Winter with Horn of the North: the next blade adds Frost.
+    // Horn of Winter with Horn of the North: a gust through the gale on every marked enemy, and 2 stacks.
     void NorthHorn(Player* player)
     {
-        if (HasNorthMarker(player, MOD_HORN_OF_THE_NORTH))
-            StateOf(player).NorthHorn = true;
+        if (!HasNorthMarker(player, MOD_HORN_OF_THE_NORTH))
+            return;
+        std::vector<Unit*> marked = NorthMarked(player);
+        if (marked.empty())
+            return;
+        float gust = NorthPower(player) * HORN_OF_THE_NORTH_AP;
+        for (Unit* enemy : marked)
+            Strike(player, enemy, SPELL_HORN_OF_THE_NORTH, gust);
+        NorthWhip(player, HORN_WHIP);
     }
 
-    // Death Strike's heal after a blade (Winter's Mending: 30% more; spent).
+    // Death Strike's heal after the storm (Winter's Mending: 30% more; spent).
     float NorthMending(Player* player, float heal)
     {
         State& state = StateOf(player);
@@ -5868,22 +5920,29 @@ namespace
         return heal;
     }
 
-    // Frost Strike's damage: Northern Endurance's and Glacial Flow's 10%/20% more (spent).
+    // Frost Strike's damage after the storm: Northern Endurance's 50% more (spent).
     float NorthStrikeDamage(Player* player, float damage)
     {
         State& state = StateOf(player);
-        if (!state.FollowStrikeUntil)
+        if (!state.EnduranceUntil)
             return damage;
-        if (Now() < state.FollowStrikeUntil)
-            damage *= state.FollowStrikeMore;
-        state.FollowStrikeUntil = 0;
+        if (Now() < state.EnduranceUntil)
+            damage *= ENDURANCE_STRIKE;
+        state.EnduranceUntil = 0;
         return damage;
     }
 
-    // The Frostbolt field's ticks (Frozen Ground: 50% more, and its slow).
+    // The gale's seconds; the frozen ground's ticks (Frozen Ground: 50% more, and its slow).
     void NorthTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
+        state.GaleTimer += diff;
+        if (state.GaleTimer >= GALE_EVERY_MS)
+        {
+            state.GaleTimer = 0;
+            if (player->HasAura(SPELL_RUNE_HOWLING_NORTH))
+                NorthGale(player);
+        }
         if (!state.NorthFieldUntil)
             return;
         if (Now() >= state.NorthFieldUntil || state.NorthFieldMap != player->GetMapId())
@@ -5897,7 +5956,7 @@ namespace
             return;
         state.NorthFieldTimer = 0;
         bool frozen = HasNorthMarker(player, MOD_FROZEN_GROUND);
-        float tick = RunePower(player, SPELL_SCHOOL_MASK_FROST, 0) * NORTH_FIELD_POWER
+        float tick = std::max(RunePower(player, SPELL_SCHOOL_MASK_FROST, 0), NorthPower(player)) * NORTH_FIELD_POWER
             * (frozen ? FROZEN_GROUND_MORE : 1.0f);
         for (Unit* enemy : EnemiesIn(player, Circle(state.NorthFieldAt, NORTH_FIELD_RADIUS), NORTH_FIELD_TARGETS))
         {
@@ -6872,7 +6931,9 @@ namespace
         state.CoreLanced.clear();
         CloseRift(player);
         state.NorthFieldUntil = 0;
+        state.NorthwindAt = state.EnduranceUntil = state.MendingUntil = 0;
         player->RemoveDynObject(SPELL_NORTH_FIELD);
+        player->RemoveAurasDueToSpell(SPELL_GALE_FORCE);
         player->RemoveDynObject(SPELL_SOLAR_ANCHOR);
         state.ScaldUntil = 0;
         player->RemoveDynObject(SPELL_SCALDING_GROUND);
@@ -10344,7 +10405,7 @@ namespace
         Strike(player, to, spellId, amount);
     }
 
-    // A discharge of Lightning Shield at the target: the shield's rank's damage, a third of spell power and 20% of
+    // A discharge of Lightning Shield at the target: the shield's rank's damage, a third of spell power and 10% of
     // attack power (Violent Grounding: half again to up to 3 more within 8 yards).
     void Discharge(Player* player, Unit* target, AuraEffect* shield)
     {
@@ -10504,7 +10565,7 @@ namespace
             }, Milliseconds(i * ECHOING_EVERY_MS));
     }
 
-    // Thunderbomb landed on the target: after its fuse, a burst of 140% of weapon damage as Nature on every enemy
+    // Thunderbomb landed on the target: after its fuse, a burst of 65% of weapon damage as Nature on every enemy
     // within 8 yards of where it landed (the core raising it as it does Stormstrike's hits: their talents and glyphs
     // too), each wearing Stormstrike's mark if the Hero knows it; the hit on its target counts as Stormstrike's.
     void ThrowThunderbomb(Player* player, Unit* target)
@@ -10586,13 +10647,15 @@ namespace
     }
 
     // Lava Lash (target) or Magma Breaker (no target) has struck these: Tempo, the Stormfront, Eruption at the first
-    // Stormstruck of them; at Lava Lash's target, Molten Spread, White-Hot, Cinder Echo.
+    // Stormstruck of them; at Lava Lash's target, Molten Spread, White-Hot, Cinder Echo (those two a share of
+    // theirs on each other enemy the Eruption hit).
     void LavaLashed(Player* player, std::vector<Unit*> const& struck, Unit* target)
     {
         State& state = StateOf(player);
         Tempo(player, 2);
         if (HasStormreaverMarker(player, MOD_STORMFRONT))
             RaiseStormfront(player);
+        std::vector<Unit*> erupted;
         for (Unit* enemy : struck)
         {
             auto itr = state.Stormstruck.find(enemy->GetGUID());
@@ -10601,7 +10664,8 @@ namespace
             float eruption = player->GetTotalAttackPowerValue(BASE_ATTACK) * ERUPTION_AP
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
             Shape around = Circle(enemy->GetPosition(), STORM_ERUPTION_RADIUS);
-            for (Unit* other : EnemiesIn(player, around, STORM_ERUPTION_TARGETS))
+            erupted = EnemiesIn(player, around, STORM_ERUPTION_TARGETS);
+            for (Unit* other : erupted)
                 Strike(player, other, SPELL_ERUPTION, eruption);
             break;
         }
@@ -10616,14 +10680,27 @@ namespace
                     near.resize(SPREAD_TARGETS);
                 SpreadFlameShock(player, shock, near);
             }
+        erupted.erase(std::remove(erupted.begin(), erupted.end(), target), erupted.end());
         if (HasStormreaverMarker(player, MOD_WHITE_HOT))
-            AddDot(player, target, SPELL_WHITE_HOT_BURN, player->GetTotalAttackPowerValue(BASE_ATTACK) * WHITE_HOT_AP
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE), WHITE_HOT_MS);
+        {
+            float burn = player->GetTotalAttackPowerValue(BASE_ATTACK) * WHITE_HOT_AP
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
+            AddDot(player, target, SPELL_WHITE_HOT_BURN, burn, WHITE_HOT_MS);
+            for (Unit* other : erupted)
+                if (other->IsAlive())
+                    AddDot(player, other, SPELL_WHITE_HOT_BURN, burn * WHITE_HOT_SPLASH, WHITE_HOT_MS);
+        }
         if (HasStormreaverMarker(player, MOD_CINDER_ECHO) && state.LastStormstrike > 0.0f)
-            Strike(player, target, SPELL_CINDER_ECHO, state.LastStormstrike * CINDER_SHARE);
+        {
+            float echo = state.LastStormstrike * CINDER_SHARE;
+            Strike(player, target, SPELL_CINDER_ECHO, echo);
+            for (Unit* other : erupted)
+                if (other->IsAlive())
+                    Strike(player, other, SPELL_CINDER_ECHO, echo * CINDER_SPLASH);
+        }
     }
 
-    // Magma Breaker: a 10 yard cone before the Hero, 120% of weapon damage as Fire to up to 8 (their target first;
+    // Magma Breaker: a 10 yard cone before the Hero, 35% of weapon damage as Fire to up to 8 (their target first;
     // the core raising it as it does Lava Lash: its talents and glyphs too; the hit on it counts as Lava Lash's), the
     // Hero's Flame Shock on any of them spread to all.
     void MagmaBreaker(Player* player)
@@ -10693,7 +10770,7 @@ namespace
             || target->HasAura(SPELL_CINDER_WOUND_SPREAD, player->GetGUID());
     }
 
-    // A fresh Cinder Wound's whole damage: 150% of attack power plus 100% of spell power (Cinderclaw 40% more;
+    // A fresh Cinder Wound's whole damage: 70% of attack power plus 100% of spell power (Cinderclaw 30% more;
     // Living Flame 15% more).
     float CinderFresh(Player* player)
     {
@@ -10893,34 +10970,29 @@ namespace
         prey->SetDuration(prey->GetDuration() + FROSTBOLT_PREY_MS);
     }
 
-    // A direct Shred or Mangle on a marked victim shatters the mark: 150% of attack power as Frost damage (Predator's
-    // Fang 40% more; the Frostbolt's 25% or 40%; a Pack of Winter mark half); Glacial Claws, half to up to 3 within 8
-    // yards; Marked Prey, half to one more. With the Hero's Rake on it, Frozen Wound: 25% of attack power over 6 sec
-    // (Frozen Wound 50% more). Stormfang, Flamefang, Moonfrost; Pack of Winter's mark; Swift Hunt, Winter's
-    // Recovery, Lingering Frost, Mending Fang, Clawing Cold.
+    // A direct Shred or Mangle on a marked victim shatters the mark: 200% of attack power as Frost damage (Predator's
+    // Fang 15% more; Killing Frost 45% more under 35% health; the Frostbolt's 15% or 20%); Glacial Claws, 40% to up
+    // to 3 within 8 yards; Marked Prey, half to one more. With the Hero's Rake on it, Frozen Wound: 25% of attack
+    // power over 6 sec (Frozen Wound twice that). Stormfang, Flamefang, Moonfrost; Winter's Recovery, Lingering
+    // Frost, Mending Fang, Clawing Cold.
     void Shatter(Player* player, Unit* target)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
-        bool primary = target->HasAura(SPELL_FROZEN_PREY, me);
-        bool pack = !primary && target->HasAura(SPELL_FROZEN_PREY_PACK, me);
-        if (!primary && !pack)
+        if (!target->HasAura(SPELL_FROZEN_PREY, me))
             return;
-        target->RemoveAurasDueToSpell(primary ? SPELL_FROZEN_PREY : SPELL_FROZEN_PREY_PACK, me);
+        target->RemoveAurasDueToSpell(SPELL_FROZEN_PREY, me);
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
         float damage = ap * SHATTER_AP;
         if (HasWhitefangMarker(player, MOD_PREDATORS_FANG))
             damage *= WHITEFANG_BONUS;
-        bool chilled = primary && state.PreyChilled;
+        if (HasWhitefangMarker(player, MOD_KILLING_FROST) && target->HealthBelowPct(int32(KILLING_FROST_BELOW_PCT)))
+            damage *= KILLING_FROST;
+        bool chilled = state.PreyChilled;
         if (chilled)
             damage *= HasWhitefangMarker(player, MOD_PREDATORS_CHILL) ? PREDATORS_CHILL : FROSTBOLT_CHILL;
-        if (pack)
-            damage *= PACK_FROST_SHARE;
-        if (primary)
-        {
-            state.PreyOn.Clear();
-            state.PreyChilled = false;
-        }
+        state.PreyOn.Clear();
+        state.PreyChilled = false;
         Trace(player, Acore::StringFormat("Shatter for {}", int32(damage)));
         Strike(player, target, SPELL_FANG_SHATTER, damage);
         if (HasWhitefangMarker(player, MOD_GLACIAL_CLAWS))
@@ -10937,7 +11009,7 @@ namespace
             for (Unit* enemy : EnemiesAround(player, target, PACK_FROST_RADIUS))
                 if (enemy != target)
                 {
-                    Strike(player, enemy, SPELL_FANG_SHATTER, damage * ICEFANG_SHARE);
+                    Strike(player, enemy, SPELL_FANG_SHATTER, damage * MARKED_PREY_SHARE);
                     break;
                 }
         if (HasWhitefangMarker(player, MOD_STORMFANG) && player->GetAuraOfRankedSpell(SPELL_LIGHTNING_SHIELD, me))
@@ -10953,15 +11025,6 @@ namespace
             AddDot(player, target, SPELL_WINTER_WOUND, ap * FROZEN_WOUND_AP
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST)
                 * (HasWhitefangMarker(player, MOD_FROZEN_WOUND) ? FROZEN_WOUND_MORE : 1.0f), WINTER_WOUND_MS);
-        if (primary && HasWhitefangMarker(player, MOD_PACK_OF_WINTER))
-            for (Unit* enemy : EnemiesAround(player, target, PACK_FROST_RADIUS))
-                if (enemy != target)
-                {
-                    Lasting(player, enemy, SPELL_FROZEN_PREY_PACK, PACK_FROST_MS);
-                    break;
-                }
-        if (HasWhitefangMarker(player, MOD_SWIFT_HUNT))
-            RenewFor(player, SPELL_PURSUING_CHILL, SWIFT_HUNT_MS);
         if (HasWhitefangMarker(player, MOD_WINTERS_RECOVERY) && Ready(state.RecoveryAt, RECOVERY_EVERY_MS))
         {
             state.RecoveryAt = Now();
@@ -11041,7 +11104,7 @@ namespace
             }
         if (wildfire && struck.size() == 1)
             Strike(player, target, SPELL_BLAZING_STRIKE, damage * WILDFIRE_ALONE);
-        float dot = player->GetTotalAttackPowerValue(BASE_ATTACK) * CLAW_DOT_AP
+        float dot = player->GetTotalAttackPowerValue(BASE_ATTACK) * (fire ? BLAZING_BLEED_AP : FROSTBITE_AP)
             * SchoolBonus(player, fire ? SPELL_SCHOOL_MASK_FIRE : SPELL_SCHOOL_MASK_FROST);
         for (Unit* enemy : struck)
         {
@@ -11054,13 +11117,13 @@ namespace
         Trace(player, fire ? "Blazing Strike" : "Frostfang Strike");
     }
 
-    // Kindled or Frostbitten Swipe: 75% of attack power to up to 8 enemies within 8 yards; Fiery Explosion leaves half
-    // a Cinder Wound on each, Glacial Burst slows them 50% and shatters every Frozen Prey among them.
+    // Kindled or Frostbitten Swipe to up to 8 enemies within 8 yards: Fiery Explosion (55% of attack power) leaves a
+    // whole Cinder Wound on each, Glacial Burst (100%) slows them 50%.
     void EmpoweredSwipe(Player* player, bool fire)
     {
         player->RemoveAurasDueToSpell(fire ? SPELL_KINDLED : SPELL_FROSTBITTEN);
         player->CastSpell(player, fire ? SPELL_FIERY_EXPLOSION_LOOK : SPELL_GLACIAL_BURST_LOOK, true);
-        float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * NOVA_AP
+        float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * (fire ? FIERY_EXPLOSION_AP : GLACIAL_BURST_AP)
             * SchoolBonus(player, fire ? SPELL_SCHOOL_MASK_FIRE : SPELL_SCHOOL_MASK_FROST);
         float wound = CinderFresh(player) * FIERY_WOUND_SHARE;
         for (Unit* enemy : EnemiesIn(player, Circle(player->GetPosition(), NOVA_RADIUS), NOVA_TARGETS))
@@ -11071,11 +11134,7 @@ namespace
             if (fire)
                 AddDot(player, enemy, SPELL_CINDER_WOUND_SPREAD, wound, CinderMs(player));
             else
-            {
                 Lasting(player, enemy, SPELL_GLACIAL_SLOW, GLACIAL_SLOW_MS);
-                if (player->HasAura(SPELL_RUNE_WHITEFANG))
-                    Shatter(player, enemy);
-            }
         }
         Trace(player, fire ? "Fiery Explosion" : "Glacial Burst");
     }
@@ -13535,7 +13594,8 @@ class spell_titan_rune_extended_hit : public SpellScript
             UrsocAbility(player, target, first);
         if (player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON))
         {
-            if (first == SPELL_CHARGE || first == SPELL_DIVINE_SHIELD || first == SPELL_FLASH_HEAL)
+            if (first == SPELL_CHARGE || first == SPELL_DIVINE_SHIELD || first == SPELL_FLASH_HEAL
+                || (first == SPELL_CRUSADER_STRIKE && GetHitDamage() > 0 && player->IsValidAttackTarget(target)))
                 ParagonAbility(player, target, first, _castHeal);
             if (first == SPELL_HOLY_SHOCK_HEAL)
                 ParagonHolyShock(player, target, _castHeal);
@@ -14250,7 +14310,8 @@ class spell_titan_rune_ferocious_bite : public SpellScript
     }
 };
 
-// Swipe (Cat): the shocks' empowered Swipe; Ember's Wrath's Cinder Swipe (the wound spreads).
+// Swipe (Cat): the shocks' empowered Swipe (Frost Shock's only with Whitefang's Glacial Burst); Ember's Wrath's
+// Cinder Swipe (the wound spreads).
 class spell_titan_rune_cat_swipe : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_cat_swipe);
@@ -14262,7 +14323,8 @@ class spell_titan_rune_cat_swipe : public SpellScript
             return;
         if (player->HasAura(SPELL_KINDLED))
             EmpoweredSwipe(player, true);
-        else if (player->HasAura(SPELL_FROSTBITTEN))
+        else if (player->HasAura(SPELL_FROSTBITTEN) && player->HasAura(SPELL_RUNE_WHITEFANG)
+            && HasWhitefangMarker(player, MOD_GLACIAL_BURST))
             EmpoweredSwipe(player, false);
         if (player->HasAura(SPELL_RUNE_EMBERS_WRATH) && HasEmbersMarker(player, MOD_WILDFIRE_SWIPE))
             CinderSwipe(player);
