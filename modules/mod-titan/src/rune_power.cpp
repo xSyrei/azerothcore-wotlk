@@ -34,10 +34,11 @@ namespace
 {
     constexpr float RUNE_DAMAGE_POWER = 2.0f, RUNE_HEALING_POWER = 3.0f, RUNE_SHIELD_POWER = 3.0f;
     constexpr float PLAYER_DAMAGE_POWER = 1.3f;
-    // A tank's runes deal 12% more on top (the rework left their damage a little short): the Hero holding one of the
+    // A tank deals 15% more on top, everything they (and their pets) deal to a creature: their abilities, swings and
+    // runes (the rework left a tank's damage short; most of it is their own abilities): the Hero holding one of the
     // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
     // Black Covenant, Iron Reckoning, the Sworn Aegis, the Soul Reliquary).
-    constexpr float TANK_RUNE_DAMAGE = 1.12f;
+    constexpr float TANK_DAMAGE = 1.15f;
     constexpr std::array<uint32, 8> TANK_RUNES = { 90770, 91340, 91490, 91510, 91530, 93450, 93750, 93870 };
 
     bool HoldsTankRune(Unit* attacker)
@@ -66,15 +67,20 @@ namespace
         return target && PlayersOwn(attacker) && !target->IsCharmedOwnedByPlayerOrPlayer();
     }
 
+    // A tank's more, on a creature.
+    float TankPower(Unit* target, Unit* attacker)
+    {
+        return OnCreature(target, attacker) && HoldsTankRune(attacker) ? TANK_DAMAGE : 1.0f;
+    }
+
     // The power of a damage spell (none: a swing) of a player's on a creature: the rune's, else a player's.
     float DamagePower(Unit* target, Unit* attacker, SpellInfo const* spellInfo)
     {
         if (spellInfo && DAMAGE.count(spellInfo->Id))
-            return PlayersOwn(attacker) ? RUNE_DAMAGE_POWER * (HoldsTankRune(attacker) ? TANK_RUNE_DAMAGE : 1.0f)
-                : 1.0f;
+            return PlayersOwn(attacker) ? RUNE_DAMAGE_POWER * TankPower(target, attacker) : 1.0f;
         if (spellInfo && spellInfo->IsPositive())
             return 1.0f;
-        return OnCreature(target, attacker) ? PLAYER_DAMAGE_POWER : 1.0f;
+        return OnCreature(target, attacker) ? PLAYER_DAMAGE_POWER * TankPower(target, attacker) : 1.0f;
     }
 
     template <typename T>
@@ -109,7 +115,7 @@ public:
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
         if (damage && OnCreature(target, attacker))
-            Raise(damage, PLAYER_DAMAGE_POWER);
+            Raise(damage, PLAYER_DAMAGE_POWER * TankPower(target, attacker));
     }
 
     void ModifyHealReceived(Unit* /*target*/, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override

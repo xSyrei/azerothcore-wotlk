@@ -4,8 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
-- **Tank runes deal 12% more damage** (Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden,
-  the Black Covenant, Iron Reckoning, the Sworn Aegis, the Soul Reliquary): the rework left them a little short.
+- **Tanks deal 15% more damage** to creatures while holding a tank rune (Echoing Thunder, Ursoc's Champion, Red
+  Communion, the Primal Worldwarden, the Black Covenant, Iron Reckoning, the Sworn Aegis, the Soul Reliquary):
+  everything they and their pets deal (abilities, swings and runes), as most of a tank's damage is their own
+  abilities.
 - **Specializations show their icons:** an owned specialization with an icon chosen shows it in place of its
   numeral (I to IV), in the list and on its page; and the page opens on your active specialization.
 - **The Firepit's wave tracker is bigger and clearer:** on the Firepit's painting, the wave and its clock in large
