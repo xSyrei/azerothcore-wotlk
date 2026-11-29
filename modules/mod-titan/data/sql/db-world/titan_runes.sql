@@ -1007,3 +1007,126 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93857, 0, 0, 0, 0, 'Rising Dragon - the dragon'),
 (93859, 0, 0, 0, 0, 'Rising Dragon - Dragon''s Breath'),
 (93862, 0, 0, 0, 0, 'Rising Dragon - Coiling Dragon tick');
+
+-- The rune rework's new runes (runes.cpp): the Sworn Aegis (its aura reads what the Hero takes; the Oath and Hand of
+-- Sacrifice split onto them; Avenger's Shield and the Paladin's other abilities; the Aegis Ward's Unbroken Vow), the
+-- Ashen Pyre (the Warlock's Fire spells; its aura Dry Tinder's crits), the Silver Aegis and the Seraphic Form (the
+-- Priest's and Druid's heals and shields; Power Word: Shield and the Silver Ward breaking; Penance's channel; the
+-- form's crits, Seraphic Flare, its look, Ancestral Awakening giving way), the Soul Reliquary (the Demon Hunter's
+-- spells, Immolation Aura's pulses) and the Thousand Whispers (Mind Blast, Shadow Word: Death, Mind Sear's and
+-- Mind Flay's ticks); every rank.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_ashen_pyre',
+    'spell_titan_rune_ashen_pyre_crit', 'spell_titan_rune_thousand_whispers',
+    'spell_titan_rune_holy_hit', 'spell_titan_rune_shield_break', 'spell_titan_rune_penance_channel',
+    'spell_titan_rune_seraphic_form', 'spell_titan_rune_seraphic_ability', 'spell_titan_rune_seraph_tree',
+    'spell_titan_rune_ancestral_awakening', 'spell_titan_rune_sworn_aegis', 'spell_titan_rune_sworn_oath',
+    'spell_titan_rune_aegis_ward', 'spell_titan_rune_avengers_shield', 'spell_titan_rune_sworn_ability',
+    'spell_titan_rune_soul_reliquary', 'spell_titan_rune_immolation_pulses');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-348, 'spell_titan_rune_ashen_pyre'),
+(-29722, 'spell_titan_rune_ashen_pyre'),
+(-686, 'spell_titan_rune_ashen_pyre'),
+(-5676, 'spell_titan_rune_ashen_pyre'),
+(-50796, 'spell_titan_rune_ashen_pyre'),
+(-6353, 'spell_titan_rune_ashen_pyre'),
+(-17877, 'spell_titan_rune_ashen_pyre'),
+(-17962, 'spell_titan_rune_ashen_pyre'),
+(93780, 'spell_titan_rune_ashen_pyre_crit'),
+(-8092, 'spell_titan_rune_thousand_whispers'),
+(-32379, 'spell_titan_rune_thousand_whispers'),
+(49821, 'spell_titan_rune_thousand_whispers'),
+(53022, 'spell_titan_rune_thousand_whispers'),
+(58381, 'spell_titan_rune_thousand_whispers'),
+(-17, 'spell_titan_rune_holy_hit'),
+(-2061, 'spell_titan_rune_holy_hit'),
+(-32546, 'spell_titan_rune_holy_hit'),
+(33206, 'spell_titan_rune_holy_hit'),
+(-139, 'spell_titan_rune_holy_hit'),
+(33110, 'spell_titan_rune_holy_hit'),
+(-33076, 'spell_titan_rune_holy_hit'),
+(-2060, 'spell_titan_rune_holy_hit'),
+(-596, 'spell_titan_rune_holy_hit'),
+(-47540, 'spell_titan_rune_holy_hit'),
+(-34861, 'spell_titan_rune_holy_hit'),
+(-17, 'spell_titan_rune_shield_break'),
+(93826, 'spell_titan_rune_shield_break'),
+(-47757, 'spell_titan_rune_penance_channel'),
+(93930, 'spell_titan_rune_seraphic_form'),
+(93946, 'spell_titan_rune_seraphic_ability'),
+(93953, 'spell_titan_rune_seraphic_ability'),
+(93958, 'spell_titan_rune_seraph_tree'),
+(-51556, 'spell_titan_rune_ancestral_awakening'),
+(93750, 'spell_titan_rune_sworn_aegis'),
+(93769, 'spell_titan_rune_sworn_oath'),
+(6940, 'spell_titan_rune_sworn_oath'),
+(93767, 'spell_titan_rune_aegis_ward'),
+(-31935, 'spell_titan_rune_avengers_shield'),
+(53595, 'spell_titan_rune_sworn_ability'),
+(-53600, 'spell_titan_rune_sworn_ability'),
+(6940, 'spell_titan_rune_sworn_ability'),
+(31789, 'spell_titan_rune_sworn_ability'),
+(498, 'spell_titan_rune_sworn_ability'),
+(20271, 'spell_titan_rune_sworn_ability'),
+(53408, 'spell_titan_rune_sworn_ability'),
+(53407, 'spell_titan_rune_sworn_ability'),
+(90124, 'spell_titan_rune_soul_reliquary'),
+(90125, 'spell_titan_rune_soul_reliquary'),
+(90127, 'spell_titan_rune_soul_reliquary'),
+(90128, 'spell_titan_rune_soul_reliquary'),
+(90132, 'spell_titan_rune_soul_reliquary'),
+(90133, 'spell_titan_rune_soul_reliquary'),
+(90135, 'spell_titan_rune_soul_reliquary'),
+(90138, 'spell_titan_rune_soul_reliquary'),
+(90113, 'spell_titan_rune_soul_reliquary'),
+(90119, 'spell_titan_rune_soul_reliquary'),
+(90120, 'spell_titan_rune_soul_reliquary'),
+(90111, 'spell_titan_rune_soul_reliquary'),
+(90119, 'spell_titan_rune_immolation_pulses');
+
+-- Their damage over time: Smoldering Ash, Lingering Madness.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (93799, 93919) AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(93799, 'spell_titan_rune_dot'),
+(93919, 'spell_titan_rune_dot');
+
+-- Their auras' procs: the Sworn Aegis's what its Hero takes (swings, melee, ranged and harmful spells, ticks; hit,
+-- crit, blocked or absorbed), the Ashen Pyre's harmful spells that crit, the Seraphic Form's heals and ticks that
+-- crit.
+DELETE FROM `spell_proc` WHERE `SpellId` IN (93750, 93780, 93930);
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(93750, 0, 0, 0, 0, 0, 656040, 1, 2, 1091, 0, 0, 0, 100, 0, 0),
+(93780, 0, 0, 0, 0, 0, 65536, 1, 2, 2, 0, 0, 0, 100, 0, 0),
+(93930, 0, 0, 0, 0, 0, 278528, 2, 2, 2, 0, 0, 0, 100, 0, 0);
+
+-- Their strikes, heals and shields carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (93767, 93768, 93770, 93772, 93797, 93798, 93800, 93802, 93826, 93829,
+    93830, 93887, 93888, 93889, 93890, 93891, 93917, 93920, 93921, 93922, 93925, 93948, 93949, 93950, 93955, 93956);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(93767, 0, 0, 0, 0, 'Sworn Aegis - Aegis Ward'),
+(93768, 0, 0, 0, 0, 'Sworn Aegis - Aegis Strike'),
+(93770, 0, 0, 0, 0, 'Sworn Aegis - Unbroken Vow'),
+(93772, 0, 0, 0, 0, 'Sworn Aegis - Divine Guardian'),
+(93797, 0, 0, 0, 0, 'Ashen Pyre - burn'),
+(93798, 0, 0, 0, 0, 'Ashen Pyre - collapse'),
+(93800, 0, 0, 0, 0, 'Ashen Pyre - Smoldering Ash tick'),
+(93802, 0, 0, 0, 0, 'Ashen Pyre - Rain of Ash'),
+(93826, 0, 0, 0, 0, 'Silver Aegis - Silver Ward'),
+(93829, 0, 0, 0, 0, 'Silver Aegis - Hallowed Ward'),
+(93830, 0, 0, 0, 0, 'Silver Aegis - Mending Penance'),
+(93887, 0, 0, 0, 0, 'Soul Reliquary - Soul Fragment'),
+(93888, 0, 0, 0, 0, 'Soul Reliquary - Soul Burst'),
+(93889, 0, 0, 0, 0, 'Soul Reliquary - Soul Barrier'),
+(93890, 0, 0, 0, 0, 'Soul Reliquary - Blurred Reliquary'),
+(93891, 0, 0, 0, 0, 'Soul Reliquary - Lingering Feast'),
+(93917, 0, 0, 0, 0, 'Thousand Whispers - Psychic Tide'),
+(93920, 0, 0, 0, 0, 'Thousand Whispers - Lingering Madness tick'),
+(93921, 0, 0, 0, 0, 'Thousand Whispers - Shadowy Apparition'),
+(93922, 0, 0, 0, 0, 'Thousand Whispers - Echoing Tide'),
+(93925, 0, 0, 0, 0, 'Thousand Whispers - Searing Whispers'),
+(93948, 0, 0, 0, 0, 'Seraphic Form - Wings of the Light'),
+(93949, 0, 0, 0, 0, 'Seraphic Form - Guardian''s Blessing'),
+(93950, 0, 0, 0, 0, 'Seraphic Form - Divine Presence'),
+(93955, 0, 0, 0, 0, 'Seraphic Form - Seraphic Flare'),
+(93956, 0, 0, 0, 0, 'Seraphic Form - Guardian Seraph');

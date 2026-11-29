@@ -265,6 +265,12 @@ for id, firsts in pairs({ [34] = { "Accelerated Thought", "Focused Intention", "
     [53] = { "Deep Roots", "Wild Seeding", "Verdant Swiftmend" },
     [54] = { "Crushing Reprisal", "Retaliation", "Fortified Bulwark" },
     [26] = { "Flowing Currents", "Comforting Veil", "Lingering Mist" },
+    [60] = { "Heavy Oath", "Lasting Aegis", "Hand of the Sworn" },
+    [61] = { "Dry Tinder", "Cataclysm", "Smoldering Ash" },
+    [62] = { "Tempered Ward", "Steadfast Vigil", "Radiant Penance" },
+    [64] = { "Rending Shear", "Deep Reliquary", "Gorge" },
+    [65] = { "Restless Whispers", "Crashing Tide", "Lingering Madness" },
+    [66] = { "Searing Halo", "Wide Wings", "Blinding Flare" },
     [33] = { "Alpha Predator", "Fixed Prey", "Final Pounce" } }) do
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
     check(#rune.mods == 15 and #entry.texts == 15 and #entry.abilities == 15 and rune.mods[1].name == firsts[1]
@@ -342,7 +348,7 @@ debug.browser.scripts.OnMouseWheel(debug.browser, -40)
 check(browse.offset == 36, "it stops at the end")
 local search = debug.search
 for query, expected in pairs({ ["warlock glaive"] = "21", ["soothing heal"] = "25,26", ["rogue"] = "32,42",
-    ["kill command"] = "33", ["prayer of mending"] = "38,52", ["icicle"] = "35" }) do
+    ["kill command"] = "33", ["prayer of mending"] = "38,52,62,66", ["icicle"] = "35" }) do
     search.text = query
     search.scripts.OnTextChanged(search)
     check(listed() == expected, "the search finds '" .. query .. "'")

@@ -91,7 +91,7 @@ class Sim:
         self.on_swing = []              # callbacks(sim, hand) after each auto attack
         self.state = {}                 # the rune module's own
         self.effective = defaultdict(float)
-        self.deficit = [0.0] * GROUP
+        self.deficit = [0.0] * GROUP    # each ally's missing health (the effective view)
         self._dmg_t = 0.0
 
     # ---- time ---------------------------------------------------------------------------------------------------
@@ -279,6 +279,7 @@ class Sim:
         return value / targets if targets else 0.0
 
     def _bleed(self):
+        """The group's damage taken up to now (the effective view)."""
         dt = self.t - self._dmg_t
         if dt > 0:
             for a in range(GROUP):
@@ -287,6 +288,7 @@ class Sim:
             self._dmg_t = self.t
 
     def _land(self, source, each, targets, ally):
+        """A heal's share on its allies, as much as each is missing (the effective view)."""
         self._bleed()
         if ally is None:
             allies = sorted(range(GROUP), key=lambda a: -self.deficit[a])[:targets]
@@ -300,8 +302,9 @@ class Sim:
             self.effective[source] += got
 
     def heal(self, source, amount, targets=1, crit=None, rune=False, modifiers=True, can_crit=True, ally=None):
-        """Healing to `targets` allies (raw: overhealing not taken out). modifiers: the Hero's healing-done
-        multiplier applies (a rune's own heal ignores caster modifiers: False)."""
+        """Healing to `targets` allies (raw: overhealing not taken out; the effective view beside it). modifiers:
+        the Hero's healing-done multiplier applies (a rune's own heal ignores caster modifiers: False). ally: the
+        ally index (0 the tank) or indexes it lands on, else the most injured."""
         if amount <= 0 or targets <= 0:
             return 0.0
         crit = self.p.spell_crit if crit is None else crit

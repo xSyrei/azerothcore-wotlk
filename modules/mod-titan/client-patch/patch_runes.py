@@ -2945,6 +2945,216 @@ for _spell in SPELLS:
     if 93441 <= _spell['id'] <= 93443:              # as Rejuvenation: every 3 sec
         _spell['effects'][1]['Amplitude'] = 3000
         _spell['tooltip'] = 'Heals every 3 sec.'
+# ---- The rune rework's new runes (runes.cpp's sections of theirs; each one's doc in the rework's plans): 93750 the
+# Sworn Aegis, 93780 the Ashen Pyre, 93810 the Silver Aegis, 93870 the Soul Reliquary, 93900 the Thousand Whispers,
+# 93930 the Seraphic Form; each the rune, its 15 markers (+ slot * 5 + choice) and then its spells.
+SWORN_ICON, PYRE_ICON, SILVER_ICON = ('Ability_Rune_SwornAegis', 'Ability_Rune_AshenPyre',
+                                      'Ability_Rune_SilverAegis')
+RELIQUARY_ICON, WHISPERS_ICON, SERAPH_ICON = ('Ability_Rune_SoulReliquary', 'Ability_Rune_ThousandWhispers',
+                                              'Ability_Rune_SeraphicForm')
+WARLOCK_FAMILY = 5
+AURA_SPLIT_DAMAGE_PCT, AURA_ABILITY_PERIODIC_CRIT, SPELLMOD_CRITICAL_CHANCE = 81, 286, 7
+DURATION_5MIN, DURATION_6S_SET = 5, 32
+PROC_TAKEN_HITS = 0x8 | 0x20 | 0x80 | 0x200 | 0x20000 | 0x80000   # swings, melee, ranged and harmful spells, ticks
+PROC_DONE_HEALS = 0x4000 | 0x40000                                 # helpful spells and their ticks
+# The heals the Seraphic Form's Searing Halo sharpens: the Priest's (Flash Heal, Greater Heal, Renew, Prayer of
+# Healing, Circle of Healing; Binding Heal, Prayer of Mending, Penance) and the Druid's (Rejuvenation, Healing Touch,
+# Regrowth; Lifebloom, Swiftmend, Nourish, Wild Growth).
+PRIEST_HEALS = (0x10001A40, 0x800024, 0)
+DRUID_HEALS = (0x70, 0x6000012, 0)
+EXTENDED_MODIFIERS_REWORK = [
+    (93751, SWORN_ICON, [('Heavy Oath', "Martyr's Resolve", 'Shield of Grace', 'Consecrated Burden',
+                          'Judged Burden'),
+                         ('Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Righteous Echo', "Avenger's Return"),
+                         ('Hand of the Sworn', 'Divine Guardian', 'Righteous Intercession', 'Sanctified Oath',
+                          'Unbroken Vow')]),
+    (93781, PYRE_ICON, [('Dry Tinder', 'Deep Pyre', 'Searing Kindling', 'Smoldering Brand', 'Doom Kindling'),
+                        ('Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'),
+                        ('Smoldering Ash', 'Soul Ash', 'Rain of Ash', 'Kindled Soul', 'Ashen Brand')]),
+    (93811, SILVER_ICON, [('Tempered Ward', 'Hallowed Ward', 'Renewed Ward', 'Binding Ward', 'Mending Ward'),
+                          ('Steadfast Vigil', 'Deep Vigil', 'Echoing Vigil', 'Mending Vigil', 'Suppressing Vigil'),
+                          ('Radiant Penance', 'Swift Penance', 'Mending Penance', 'Greater Aegis',
+                           'Prayer of Shielding')]),
+    (93871, RELIQUARY_ICON, [('Rending Shear', 'Searing Harvest', 'Chained Souls', 'Branded Harvest',
+                              'Glaive Harvest'),
+                             ('Deep Reliquary', 'Ripened Souls', 'Soul Ward', 'Demonic Reliquary',
+                              'Blurred Reliquary'),
+                             ('Gorge', 'Lingering Feast', 'Volatile Souls', 'Bulwark of Souls', 'Spiked Feast')]),
+    (93901, WHISPERS_ICON, [('Restless Whispers', 'Vampiric Whispers', 'Plague Whispers', 'Echoing Whispers',
+                             'Searing Whispers'),
+                            ('Crashing Tide', 'Undertow', 'Deathly Tide', 'Rising Tide', 'Tide of Pain'),
+                            ('Lingering Madness', 'Shadowy Apparitions', 'Devouring Madness', 'Searing Madness',
+                             'Echoing Tide')]),
+    (93931, SERAPH_ICON, [('Searing Halo', 'Circle of Radiance', 'Verdant Radiance', 'Mending Feathers',
+                           'Swift Ascent'),
+                          ('Wide Wings', 'Ancestral Seraph', 'Renewing Blessing', 'Verdant Wings', 'Radiant Presence'),
+                          ('Blinding Flare', 'Ascension', 'Guardian Flare', 'Rejuvenating Flare', 'Prayer of Light')]),
+]
+SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                hidden=True)
+           for first, icon, modifiers in EXTENDED_MODIFIERS_REWORK
+           for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+# The markers that carry what they do to the class's own spells (their family: the client honours it too): Searing
+# Halo (the Priest's heals 5% more crit; the Druid's half, 93959), Verdant Radiance (Rejuvenation's ticks crit),
+# Swift Ascent (Swiftmend always crits).
+for _spell in SPELLS:
+    _effect = {93931: (PRIEST_FAMILY, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CRITICAL_CHANCE, 5, PRIEST_HEALS),
+               93933: (DRUID_FAMILY, AURA_ABILITY_PERIODIC_CRIT, 0, 1, (0x10, 0, 0)),
+               93935: (DRUID_FAMILY, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CRITICAL_CHANCE, 100, (0, 0x2, 0))}
+    _effect = _effect.get(_spell['id'])
+    if _effect:
+        _family, _aura, _op, _value, _mask = _effect
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': _family}
+        _spell['effects'] = {1: {**aura(_aura, _value, _op), 'Mask': _mask}}
+
+
+def ally_buff(spell_id, name, icon, text, duration, effect):
+    """An aura the script lays on an ally (the Oath, Guardian Flare)."""
+    spell = buff(spell_id, name, icon, text, duration, {1: {**effect, 'TargetA': TARGET_UNIT_TARGET_ALLY}})
+    spell['set'] = {**spell['set'], 'RangeIndex': RANGE_VISION}
+    return spell
+
+
+SPELLS += [
+    # The Sworn Aegis.
+    {**buff(93750, 'Rune of the Sworn Aegis', SWORN_ICON,
+            'While Holy Shield holds, you take 10% of your party\'s damage. What you take builds Burden; Avenger\'s '
+            'Shield sets it loose as Aegis Wards on you and your party.', DURATION_INFINITE,
+            {1: aura(AURA_DUMMY, 1, 0)})},
+    buff(93766, 'Burden', 'Spell_Holy_AvengersShield',
+         'Burden: 1% of your maximum health a stack. Your next Avenger\'s Shield sets it loose as Aegis Wards.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=100),
+    {**absorb(93767, 'Aegis Ward', 'Ability_Paladin_BlessedMending', DURATION_15S)},
+    strike(93768, 'Aegis Strike', 'Spell_Holy_AvengersShield', HOLY, 7886, modifiers=True),
+    ally_buff(93769, 'Oath', 'Spell_Holy_SealOfSacrifice', 'A Sworn Aegis takes 10% of your damage.', DURATION_3S,
+              aura(AURA_SPLIT_DAMAGE_PCT, 10, ALL_SCHOOLS)),
+    heal(93770, 'Unbroken Vow', 'Spell_Holy_AvengersShield', 'Your vow holds.'),
+    harmful(93771, 'Righteous Intercession', 'INV_Shoulder_37', 'Deals less damage to the Sworn Aegis.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0), HOLY),
+    absorb(93772, 'Divine Guardian', 'Spell_Holy_Restoration', DURATION_12S),
+    # The Ashen Pyre.
+    {**buff(93780, 'Rune of the Ashen Pyre', PYRE_ICON,
+            'Immolate raises a Pyre on its enemy; Incinerate and Shadow Bolt add Cinders; Conflagrate collapses it.',
+            DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+    harmful(93796, 'Pyre', 'Spell_Fire_Immolation', 'Cinders burn here; Conflagrate collapses them.', DURATION_15S,
+            aura(AURA_DUMMY, 1, 0), FIRE),
+    strike(93797, 'Pyre', 'Spell_Fire_Immolation', FIRE, 46),
+    strike(93798, 'Pyre Collapse', 'Spell_Fire_Fireball', FIRE, 5199),
+    dot(93799, 'Smoldering Ash', 'Spell_Fire_Incinerate', FIRE, DURATION_6S, 'Fire damage every second.'),
+    strike(93800, 'Smoldering Ash', 'Spell_Fire_Incinerate', FIRE),
+    {**{key: value for key, value in ground(93801, 'Rain of Ash', 'Spell_Shadow_RainOfFire', None,
+                                            DURATION_6S).items() if key != 'visual'}},
+    strike(93802, 'Rain of Ash', 'Spell_Shadow_RainOfFire', FIRE),
+    {**buff(93803, 'Kindled Soul', 'Spell_Fire_Fireball02', 'Fire damage increased.', DURATION_10S,
+            {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, FIRE)})},
+    family_mod(93804, 'Updraft', 'Spell_Fire_Incinerate', 'Your next 3 Incinerates or Shadow Bolts cast 30% faster.',
+               DURATION_15S, WARLOCK_FAMILY, (0x1, 0x40, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -30),
+    family_mod(93805, 'Soul Ash', 'Spell_Fire_Fireball02', 'Your next Soul Fire casts faster.', DURATION_10S,
+               WARLOCK_FAMILY, (0, 0x80, 0), AURA_ADD_FLAT_MODIFIER, SPELLMOD_CASTING_TIME, -1200),
+    look(93806, 'Pyre Collapse', 'Spell_Fire_Fireball', 5423),
+    # The Silver Aegis.
+    {**buff(93810, 'Rune of the Silver Aegis', SILVER_ICON,
+            'Power Word: Shield also lays a Silver Ward. Your shields breaking give Vigils; Penance spends them in a '
+            'Silver Nova.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+    absorb(93826, 'Silver Ward', 'Spell_Holy_DevineAegis', DURATION_15S),
+    buff(93827, 'Vigil', 'Spell_Holy_PowerWordShield', 'Your next Penance spends every Vigil in a Silver Nova.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
+    look(93828, 'Silver Nova', 'Spell_Holy_HolyNova', 3643),
+    heal(93829, 'Hallowed Ward', 'Spell_Holy_DevineAegis', 'The broken ward heals you.'),
+    heal(93830, 'Mending Penance', 'Spell_Holy_Penance', 'The nova heals you.'),
+    # The Soul Reliquary.
+    {**buff(93870, 'Rune of the Soul Reliquary', RELIQUARY_ICON,
+            'Shear and Immolation Aura tear Soul Fragments from your enemies; Soul Cleave consumes them, each '
+            'healing you.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+    buff(93886, 'Soul Fragments', 'Spell_Shadow_SoulGem',
+         'Souls circle you. Soul Cleave, Demon Spikes, Spirit Bomb and Soul Barrier consume them.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
+    {**heal(93887, 'Soul Fragment', 'Spell_Shadow_SoulGem', 'A soul consumed.')},
+    strike(93888, 'Soul Burst', 'Spell_Shadow_SoulGem', FIRE, modifiers=True),
+    absorb(93889, 'Soul Barrier', 'Spell_Shadow_SoulGem', DURATION_12S),
+    absorb(93890, 'Blurred Reliquary', 'Spell_Shadow_SoulGem', DURATION_10S),
+    {**periodic_heal(93891, 'Lingering Feast', 'Spell_Shadow_SoulGem', 'Healing every 2 sec.', DURATION_6S),
+     'tooltip': 'Healing every 2 sec.'},
+    {**buff(93892, 'Soul Ward', 'Spell_Shadow_AntiShadow', 'Damage taken reduced by 5%.', DURATION_INFINITE,
+            {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -5, ALL_SCHOOLS)})},
+    # The Thousand Whispers.
+    {**buff(93900, 'Rune of the Thousand Whispers', WHISPERS_ICON,
+            'Shadow Word: Pain\'s and Mind Sear\'s ticks gather Whispers; Mind Blast unleashes them as a Psychic '
+            'Tide.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+    harmful(93916, 'Whisper', 'Spell_Shadow_MindShear', 'Whispers gather here; Mind Blast unleashes them.',
+            DURATION_20S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    strike(93917, 'Psychic Tide', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
+    look(93918, 'Psychic Tide', 'Spell_Shadow_PsychicScream', 247),
+    dot(93919, 'Lingering Madness', 'Spell_Shadow_UnholyFrenzy', SHADOW, DURATION_6S, 'Shadow damage every second.'),
+    strike(93920, 'Lingering Madness', 'Spell_Shadow_UnholyFrenzy', SHADOW),
+    missile(93921, 'Shadowy Apparition', 'Spell_Shadow_Dispersion', SHADOW, 64, 20.0),
+    strike(93922, 'Echoing Tide', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
+    harmful(93923, 'Undertow', 'Spell_Shadow_ShadowWordPain', 'Takes 10% more Shadow damage from its priest.',
+            DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    {**buff(93924, 'Searing Madness', 'Spell_Shadow_MindShear', 'Mind Sear deals 35% more damage.', DURATION_5S,
+            {1: aura(AURA_DUMMY, 1, 0)})},
+    strike(93925, 'Mind Sear', 'Spell_Shadow_MindShear', SHADOW, 12121),
+    # The Seraphic Form.
+    {**buff(93930, 'Rune of the Seraphic Form', SERAPH_ICON,
+            'Your healing is 15% more effective. Your critical heals light Radiance on your wings; Seraphic Flare '
+            'spends it.', DURATION_INFINITE,
+            {1: aura(AURA_DUMMY, 1, 0), 2: aura(AURA_MOD_HEALING_DONE_PERCENT, 15, ALL_SCHOOLS)})},
+    action(93946, 'Seraphic Flare', 'Spell_Holy_GuardianSpirit',
+           'Spend your Radiance: your target and the 4 injured allies nearest it are healed for 30% of your spell '
+           'power for each Radiance. Needs 1 Radiance.', 0, TARGET_UNIT_TARGET_ALLY, RANGE_40),
+    buff(93947, 'Radiance', 'Spell_Holy_GuardianSpirit', 'Seraphic Flare spends your Radiance.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    heal(93948, 'Wings of the Light', 'Spell_Holy_HolyNova', 'Holy energy bursts from a critical heal.'),
+    heal(93949, "Guardian's Blessing", 'Spell_Shaman_AncestralAwakening', 'The seraph blesses you.'),
+    heal(93950, 'Divine Presence', 'Spell_Holy_InnerFire', 'The seraph watches over you.'),
+    buff(93951, 'Guardian Seraph recharging', 'Spell_Holy_GuardianSpirit',
+         'Guardian Seraph saves no one again until this ends.', DURATION_5MIN, {1: aura(AURA_DUMMY, 1, 0)}),
+    ally_buff(93952, 'Guardian Flare', 'Spell_Holy_GuardianSpirit',
+              'Healing received from the seraph increased by 40%.', DURATION_10S, aura(AURA_DUMMY, 1, 0)),
+    action(93953, 'Seraphic Form', 'Ability_Druid_TreeofLife',
+           'Change the seraph\'s look: wings of light, the Tree of Life, or none.', 0),
+    look(93954, 'Seraphic Flare', 'Spell_Holy_CircleOfRenewal', 8253),
+    heal(93955, 'Seraphic Flare', 'Spell_Holy_GuardianSpirit', ''),
+    heal(93956, 'Guardian Seraph', 'Spell_Holy_GuardianSpirit', 'The seraph saves you.'),
+    buff(93957, 'Seraphic Wings', SERAPH_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
+    buff(93958, 'Seraphic Tree', 'Ability_Druid_TreeofLife', '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+         hidden=True),
+    {**buff(93959, 'Searing Halo', SERAPH_ICON, '', DURATION_INFINITE,
+            {1: {**aura(AURA_ADD_FLAT_MODIFIER, 5, SPELLMOD_CRITICAL_CHANCE), 'Mask': DRUID_HEALS}}, hidden=True)},
+]
+SPELL_CLASSES.update({93946: 'PRIEST', 93953: 'DRUID'})
+for _spell in SPELLS:
+    _id = _spell['id']
+    if _id == 93959:
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': DRUID_FAMILY}
+    # The runes' procs: the Sworn Aegis what its Hero takes, the Ashen Pyre the Hero's harmful spells (Dry Tinder's
+    # crits), the Seraphic Form the Hero's heals and their ticks (its crits).
+    _procs = {93750: PROC_TAKEN_HITS, 93780: PROC_DONE_MAGIC_SPELL_NEGATIVE, 93930: PROC_DONE_HEALS}.get(_id)
+    if _procs:
+        _spell['set'] = {**_spell['set'], 'ProcFlags': _procs, 'ProcChance': 101}
+    if _id in (93796, 93916):                       # a stack a Cinder (Deep Pyre 8), a Whisper (Restless 8)
+        _spell['set'] = {**_spell['set'], 'StackAmount': 8}
+    if _id == 93891:                                # Lingering Feast: 3 ticks over 6 sec
+        _spell['effects'][1]['Amplitude'] = 2000
+    # The rune's own heals that never crit (Wings, the Blessing, Divine Presence and the Flare roll their own),
+    # the fragments' heal.
+    if _id in (93887, 93948, 93949, 93950, 93955, 93956):
+        _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    if _id in (93804, 93805):                       # Updraft 3 casts, Soul Ash 1
+        _spell['set'] = {**_spell['set'], 'ProcCharges': 3 if _id == 93804 else 1}
+# Their looks: Blizzard's (Immolate's flames on the Pyre, Conflagrate's impact, Hellfire's ring, Rain of Fire's
+# ground; Divine Aegis on the Silver Ward, Holy Nova's ring; Sacred Shield on the Aegis Ward, Avenger's Shield's gold;
+# Psychic Scream's nova and Mind Blast's impact; Avenging Wrath's wings on the seraph, Circle of Healing's ring,
+# Ancestral Awakening's spirit; the soul gem's shadow).
+for _visual, _ids in ((46, (93796,)), (10379, (93801,)), (10895, (93826,)), (11956, (93767, 93772)),
+                      (784, (93827,)), (3077, (93770, 93829, 93830, 93887, 93948, 93950, 93955)),
+                      (12114, (93949, 93951, 93952, 93956)), (7880, (93957,)), (8253, (93947,)),
+                      (3582, (93916,)), (8629, (93919,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805, 93924)),
+                      (11005, (93886,)), (343, (93889, 93890, 93892)), (32, (93891,)), (299, (93769,)),
+                      (5620, (93766,))):
+    for _spell in SPELLS:
+        if _spell['id'] in _ids:
+            _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
 # The runes' own spells the scripts cast land wherever their target stands: no facing it (the copies of Exorcism,
 # Lightning Bolt... needed their caster to face the target, so the Paragon's aura hurt only what stood before the
 # Hero, and every other rune's strikes behind them failed). Those a Hero casts (SPELL_CLASSES) keep it.
@@ -2952,7 +3162,8 @@ for _spell in SPELLS:
     if _spell['id'] not in SPELL_CLASSES:
         _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 for _spell in SPELLS:
-    if _spell['id'] in (93300, 93325, 93360, 93400, 93425, 93450):  # the new runes' own auras: hidden as every rune's
+    # the new runes' own auras: hidden as every rune's
+    if _spell['id'] in (93300, 93325, 93360, 93400, 93425, 93450, 93750, 93780, 93810, 93870, 93900, 93930):
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
 for _spell in SPELLS:
     if _spell['id'] in (93015, 93065, 93117, 93165, 93166, 93216, 93217, 93219, 93220, 93266, 93267, 93268, 93291,
@@ -3038,7 +3249,7 @@ ICONS += [RIFT_ICON, NORTH_ICON, TRUESHOT_ICON, 'Spell_Shadow_Twilight', 'Abilit
           'Ability_Hunter_SteadyShot', 'Spell_Frost_ArcticWinds', 'Ability_Hunter_SniperShot',
           'Spell_Frost_ChillingBlast', 'Spell_Shadow_LifeDrain02', 'Spell_Fire_Immolation', 'Inv_Staff_15',
           'Inv_Misc_Horn_02', 'Spell_Shadow_DeathAndDecay', 'Spell_Deathknight_Butcher2', 'Ability_Hunter_Quickshot',
-          'Spell_Frost_Stun', 'Ability_Hunter_MendPet', 'Ability_TheBlackArrow', 'Ability_Hunter_FocusedAim']
+          'Spell_Frost_Stun', 'Ability_Hunter_MendPet', 'Ability_TheBlackArrow']
 ICONS += ['Spell_Nature_InsectSwarm', 'Spell_Fire_SoulBurn', 'Spell_Fire_FireArmor', 'Spell_Arcane_Arcane04',
           'Spell_Nature_WispSplode', 'Spell_Nature_Lightning', 'Spell_Nature_LightningShield',
           'Spell_Shadow_AbominationExplosion', 'Spell_Frost_ChillingBlast', 'Ability_Hunter_SniperShot',
@@ -3238,8 +3449,22 @@ for _visual, _ids in ((4599, (93616,)), (5119, (93620, 93621, 93710, 93681)), (2
         if _spell['id'] in _ids:
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
 SPELLS += STRIKER_SPELLS
+# The rune rework's icons, after every earlier one (their SpellIcon.dbc rows stay): Trueshot's Aim, then the new
+# runes'.
+ICONS += ['Ability_Hunter_FocusedAim']
 ICONS += [TEMPO_ICON, HOST_ICON, GLAIVE_ICON, CONDEMNED_ICON, VERDICT_ICON, DRAGON_ICON,
           'Ability_Warrior_BattleShout', 'Ability_Rogue_SliceDice', 'Ability_Warrior_SecondWind', 'Inv_Sword_48',
           'Spell_Shadow_PlagueCloud', 'Spell_Shadow_UnholyStrength', 'Spell_Shadow_AntiMagicShell',
           'Spell_Holy_HolySmite', 'Spell_Holy_CrusaderStrike', 'Spell_Holy_FanaticWrath', 'Spell_Holy_Excorcism_02',
           'Ability_Monk_RoundhouseKick', 'Ability_Monk_HurricaneStrike']
+# The rune rework's new runes' icons (last: the earlier icons keep their SpellIcon.dbc rows).
+ICONS += [SWORN_ICON, PYRE_ICON, SILVER_ICON, RELIQUARY_ICON, WHISPERS_ICON, SERAPH_ICON,
+          'Spell_Holy_AvengersShield', 'Ability_Paladin_BlessedMending', 'Spell_Holy_SealOfSacrifice',
+          'INV_Shoulder_37',
+          'Spell_Holy_Restoration', 'Spell_Fire_Immolation', 'Spell_Fire_Fireball', 'Spell_Fire_Incinerate',
+          'Spell_Shadow_RainOfFire', 'Spell_Fire_Fireball02', 'Spell_Holy_DevineAegis', 'Spell_Holy_PowerWordShield',
+          'Spell_Holy_HolyNova', 'Spell_Holy_Penance', 'Spell_Shadow_SoulGem', 'Spell_Shadow_AntiShadow',
+          'Spell_Shadow_MindShear', 'Spell_Shadow_PsychicScream', 'Spell_Shadow_UnholyFrenzy',
+          'Spell_Shadow_Dispersion',
+          'Spell_Shadow_ShadowWordPain', 'Spell_Holy_GuardianSpirit', 'Spell_Shaman_AncestralAwakening',
+          'Spell_Holy_InnerFire', 'Ability_Druid_TreeofLife', 'Spell_Holy_CircleOfRenewal']
