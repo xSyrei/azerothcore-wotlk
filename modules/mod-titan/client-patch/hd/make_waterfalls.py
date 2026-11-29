@@ -9,7 +9,8 @@ them) hiding the water under them. These are made, not upscaled: tileable noise 
 across the tile: the models scroll them one tile a loop along u): the falls torn sheets of water, bright crests over
 dark, see-through gaps; the foam clean white-blue with no dark holes; at 512x512. Each keeps its original's shape
 across the flow (its alpha's mean by row, waterfall_stats.json: 64 values each; statistics, not the textures), so the
-falls' edges fade where they did; the pool's foam is made sparse and light (crests over a clear surface) so the water shows through it.
+falls' edges fade where they did; the pool's foam is made sparse and light (crests over a clear surface) so the
+water shows through it.
 
 Usage: python3 make_waterfalls.py <out dir> [--preview]
        python3 make_waterfalls.py --stats <dir with the original BLPs>   (writes waterfall_stats.json)
