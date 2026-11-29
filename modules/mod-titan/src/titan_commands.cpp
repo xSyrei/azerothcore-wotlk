@@ -24,6 +24,7 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include "CommandScript.h"
+#include "PlayerScript.h"
 #include "DBCStores.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -361,7 +362,28 @@ public:
     }
 };
 
+// The Emberforge Engine's panel (Home in the game: the looks' sliders) is a Game Master's: as one logs in the server
+// sends opcode 0x519 (a client-to-server opcode the client never handles; the engine listens for it). Players never
+// get it: the engine keeps its looks as locked in, and Home does nothing.
+class titan_engine_panel : public PlayerScript
+{
+public:
+    titan_engine_panel() : PlayerScript("titan_engine_panel", { PLAYERHOOK_ON_LOGIN }) { }
+
+    static constexpr uint16 SMSG_EMBERFORGE_ENGINE_PANEL = 0x519;
+
+    void OnPlayerLogin(Player* player) override
+    {
+        WorldSession* session = player->GetSession();
+        if (session->GetSecurity() < SEC_GAMEMASTER)
+            return;
+        WorldPacket data(SMSG_EMBERFORGE_ENGINE_PANEL, 0);
+        session->SendPacket(&data);
+    }
+};
+
 void AddSC_titan_commands()
 {
     new titan_commandscript();
+    new titan_engine_panel();
 }

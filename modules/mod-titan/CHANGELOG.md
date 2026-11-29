@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-29: The Rune Rework
 
+- **The look of the world is locked in** (Emberforge Engine 0.27): the water, rings, waves, lighting, haze and
+  colour are set for everyone, the engine's atmosphere is on, and the engine's settings panel (Home) is for Game
+  Masters only.
 - **Fixed: the Festering Host raised no Husks** unless the enemy carried both of your diseases; any one of your
   Frost Fever or Blood Plague now does, and the rune asks for Icy Touch or Plague Strike to bind.
 - **Fixed: the new melee runes did nothing on training dummies** (and other attackable enemies that are not

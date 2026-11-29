@@ -471,8 +471,10 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
   pass-through classes (`src/forward.h`) from MinGW's `d3d9.h`, and the water shaders' fingerprints (FNV-1a of
   `hd/psLiquidProcWater*.asm`'s bytecode) go into `src/known_shaders.h`. Dear ImGui (`third_party/imgui`, MIT) draws
   its panel.
-- Home opens its panel: what it sees each frame, every look on a slider (*Save* keeps them in `Emberforge.ini` in the
-  game's folder, read at start), and under Diagnostics *Capture one frame*, which writes every draw of the next frame
+- Home opens its panel for Game Masters only: as one logs in, the server sends opcode 0x519 (`titan_engine_panel`,
+  src/titan_commands.cpp; the engine listens in `suite.cpp`). Players get the looks locked in as the engine's
+  defaults and Home does nothing; a Game Master's panel shows what it sees each frame, every look on a slider (*Save*
+  keeps them in `Emberforge.ini` in the game's folder, read once the server says they are a Game Master), and under Diagnostics *Capture one frame*, which writes every draw of the next frame
   (targets, depth, blend and depth states, shader fingerprints, textures, viewport, the first 16 vertex shader
   constants or the fixed-function matrices; the water's pixel constants) to `Emberforge_capture.txt`.
   `Emberforge.log` notes start-up, the engine's resources and the first water draw.

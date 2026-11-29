@@ -38,11 +38,12 @@
 namespace Suite
 {
     void Tick();
+    bool GameMaster();
 }
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.26"
+#define EMBERFORGE_ENGINE_VERSION "0.27"
 
 namespace
 {
@@ -178,28 +179,27 @@ namespace
     struct Settings
     {
         bool water = true, waterCity = true, waterShow = false;
-        // The defaults: the look tuned in game at Stormwind's canals (deep blue, clear, long slow waves).
+        // The defaults: the look locked in for everyone (tuned in game; only a Game Master's panel changes it).
         float tint[3] = {0.0f, 0.1333f, 0.4118f};
         float tintAmount = 1.0f;
-        float hue = 1.5359f, saturation = 1.716f, brightness = 0.188f, murk = 0.04f;
-        float waveSize = 20.0f, waveHeight = 0.309f, waveSpeed = 0.603f, wind = 0.8029f;
-        float spread = 0.053f, ripples = 0.242f, detail = 0.634f, detailSize = 11.1f;
+        float hue = 1.5359f, saturation = 1.716f, brightness = 0.188f, murk = 0.10f;
+        float waveSize = 20.0f, waveHeight = 0.48f, waveSpeed = 0.264f, wind = 0.9948f;
+        float spread = 0.176f, ripples = 0.0f, detail = 0.211f, detailSize = 10.7f;
         float reflectDown = 0.217f, reflectGlance = 0.9f, reflectBrightness = 0.9f, distortion = 1.0f;
         float skyBrightness = 2.2f, sparkle = 0.397f, sparkleSize = 0.093f;
         float sunAzimuth = 6.2134f, sunHeight = 0.4712f;
         float shading = 1.0f, refraction = 3.0f, opacity = 0.85f;
         // Shallow water: how much the water tints the bottom seen through it (a pool a foot deep still reads as
         // water, not as the sunlit ground under it), and the least of its reflection there.
-        float shallows = 0.45f;
+        float shallows = 0.333f;
         // Rings where the water meets what stands in it (rocks, shores, a Hero's legs): how bright, how far apart
         // (yards), how fast they drift out, how far they reach (yards).
-        float rings = 0.55f, ringSpacing = 0.35f, ringSpeed = 0.45f, ringReach = 1.4f;
+        float rings = 1.0f, ringSpacing = 1.02f, ringSpeed = 0.843f, ringReach = 1.0f;
         // The atmosphere: the whole world's light, haze and colour (src/atmosphere.hlsl), alike in every direction
         // (nothing follows the sun or the moon). Its keys are new (atmosphere_*), so an older Emberforge.ini's
         // light-shaft settings are left behind.
-        // Off for now (issues left to fix); its key is new, so an Emberforge.ini that saved it on does not turn it
-        // back on. The panel still can, to test it.
-        bool atmosphere = false, nightAuto = true, hazeOwn = false;
+        // On: the look locked in for everyone (only a Game Master's panel changes it).
+        bool atmosphere = true, nightAuto = true, hazeOwn = false;
         float show = 0.0f;                                     // 0 all, 1 bloom, 2 haze, 3 night, 4 spill
         // Bloom: what shines brighter than the threshold (lower by night, so lamps and windows stand out).
         float bloom = 1.0f, bloomThreshold = 0.7f, bloomNightThreshold = 0.42f, bloomKnee = 0.2f;
@@ -227,7 +227,7 @@ namespace
         float dayHazeDensity = 0.75f, dayHazeStart = 8.0f, dayHazeFalloff = 0.018f, dayHazeMost = 0.82f,
               dayHazeGlow = 1.3f;
         float hazeColour[3] = {0.55f, 0.62f, 0.7f};
-        float mist = 0.45f, mistSize = 25.0f, mistSpeed = 1.0f;
+        float mist = 0.0f, mistSize = 59.0f, mistSpeed = 0.0f;
         // The colour grade: a warm day, a cool night.
         float dayTint[3] = {1.0f, 0.95f, 0.86f}, nightTint[3] = {0.72f, 0.84f, 1.0f};
         float gradeTint = 0.35f, gradeSaturation = 1.15f, contrast = 1.1f, vignette = 0.25f, exposure = 1.0f,
@@ -427,7 +427,8 @@ namespace
         {
             m_pure = (behavior & D3DCREATE_PUREDEVICE) != 0;
             g_device = this;
-            m_settings.Load();
+            // Players see the looks locked in here; only a Game Master's own saved ones (Emberforge.ini) are read,
+            // once the server has said so (DrawPanel).
             Defaults(params);
             Log("device created: window %p, %s", static_cast<void *>(window), m_pure ? "pure" : "not pure");
             CreateShaders();
@@ -1924,9 +1925,20 @@ namespace
                 return;
             // Home, read from the keyboard directly (the game may not pass every key to its window), while the game's
             // window is in front.
+            // The panel is a Game Master's (the server says so as they log in): Home does nothing for players, and
+            // the looks stay as locked in. A Game Master's own saved looks are read once, then.
+            bool gm = Suite::GameMaster();
+            if (gm && !m_gmLoaded)
+            {
+                m_gmLoaded = true;
+                m_settings.Load();
+                Log("game master: the panel (Home) and Emberforge.ini");
+            }
             bool home = (GetAsyncKeyState(VK_HOME) & 0x8000) != 0;
-            if (home && !m_homeDown && GetForegroundWindow() == m_window)
+            if (home && !m_homeDown && gm && GetForegroundWindow() == m_window)
                 g_panel = !g_panel;
+            if (!gm)
+                g_panel = false;
             m_homeDown = home;
             // For the first seconds of play, a note that the engine is on.
             if (m_started == 0)
@@ -2175,6 +2187,7 @@ namespace
         std::unordered_map<void *, uint32_t> m_hashes;
         std::unordered_map<void *, std::vector<DWORD>> m_code;
         bool m_waterDumped = false, m_waterVersionLogged = false;
+        bool m_gmLoaded = false;
         float m_vsc[kVertexConstants][4] = {};
         float m_vscWritten[kVertexConstants][4] = {};        // a capture's: the constants as last written
         std::unordered_map<void *, uint32_t> m_fingerprints;

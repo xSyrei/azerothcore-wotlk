@@ -8,6 +8,18 @@
 namespace
 {
     constexpr uint32_t SUITE_OPCODE = 0x51B;
+    // As a Game Master logs in the server sends opcode 0x519 (another client-to-server opcode the client never
+    // handles): the engine's panel (Home) is theirs. Players never get it: Home does nothing, the looks stay locked.
+    constexpr uint32_t GM_OPCODE = 0x519;
+    bool g_gameMaster = false;
+
+    int __cdecl OnGameMaster(void * /*param*/, uint32_t /*opcode*/, uint32_t /*time*/, void * /*message*/)
+    {
+        if (!g_gameMaster)
+            Log("game master: the server says so");
+        g_gameMaster = true;
+        return 1;
+    }
 
     std::wstring Widen(std::string const &text)
     {
@@ -60,5 +72,13 @@ namespace Suite
         auto *slot = reinterpret_cast<Handler *>(connection + HANDLERS + SUITE_OPCODE * 4);
         if (*slot != &OnOpenSuite)
             reinterpret_cast<SetHandler>(SET_HANDLER)(SUITE_OPCODE, &OnOpenSuite, nullptr);
+        auto *gm = reinterpret_cast<Handler *>(connection + HANDLERS + GM_OPCODE * 4);
+        if (*gm != &OnGameMaster)
+            reinterpret_cast<SetHandler>(SET_HANDLER)(GM_OPCODE, &OnGameMaster, nullptr);
+    }
+
+    bool GameMaster()
+    {
+        return g_gameMaster;
     }
 }
