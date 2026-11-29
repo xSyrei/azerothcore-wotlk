@@ -2063,9 +2063,9 @@ EXTENDED_MODIFIERS = [
     (93250, SUN_ICON, [('Twin Suns', 'Orbiting Sun', 'Solar Anchor', 'Lunar Shard', 'Storm Shard'),
                        ('Splinterstorm', 'Solar Lance', 'Scalding Ground', 'Frozen Flash', 'Flame Burst'),
                        ('Implosion', 'Chain Reaction', 'Second Sunrise', 'Shattering Lance', 'Icy Shelter')]),
-    (93301, RIFT_ICON, [('Devouring Maw', 'Many Tongues', 'Black Breath', 'Hellmaw', 'Haunted Maw'),
-                        ('Haunting Rift', 'Open Wound', 'At Your Back', 'Painful Anchoring', 'Siphon Conduit'),
-                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Necrotic Appetite')]),
+    (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Hellmaw', 'Haunted Maw'),
+                        ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'),
+                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Shattering Cold', 'Plaguewind'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
                          ('Northern Endurance', 'Icy Wound', 'Cold Recovery', "Winter's Mending", 'Glacial Flow')]),
@@ -2302,17 +2302,20 @@ SPELLS += [
              DURATION_6S), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     # The Hungering Rift.
     buff(93300, 'Rune of the Hungering Rift', RIFT_ICON,
-         'Shadow Bolt on your Corruption target opens a Hungering Rift that lashes it every 2 sec.',
+         'Shadow Bolt on your Corruption target, or your Seed of Corruption bursting, opens a Hungering Rift '
+         '(3 at most) that lashes it and your Corruption targets near it every 2 sec.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    harmful(93316, 'Hungering Rift', RIFT_ICON, 'A rift hungers here.', DURATION_12S, aura(AURA_DUMMY, 1, 0),
-            SHADOW),
+    harmful(93316, 'Hungering Rift', RIFT_ICON,
+            'A rift hungers here, lashing this enemy and its caster\'s Corruption targets near it.', DURATION_12S,
+            aura(AURA_DUMMY, 1, 0), SHADOW),
     strike(93317, 'Rift Lash', RIFT_ICON, SHADOW),
     dot(93318, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(93319, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW),
     strike(93320, 'Last Gasp', 'Spell_Shadow_AbominationExplosion', SHADOW),
     strike(93321, 'Hellmaw', 'Spell_Fire_Immolation', FIRE),
     strike(93322, 'Doom Echo', 'Spell_Shadow_ShadowWordPain', SHADOW),
-    heal(93323, 'Siphon Conduit', 'Spell_Shadow_LifeDrain02', 'The rift feeds you.'),
+    # 93323: Siphon Conduit's heal, retired by the rework.
+    strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
     # Howling North.
     buff(93325, 'Rune of Howling North', NORTH_ICON,
          'Howling Blast marks its enemies with Northwind and readies 2 Frost blades; Obliterate or Frost Strike on a '
@@ -2929,7 +2932,7 @@ BORROWED_VISUALS.update({
     11612: (93342,),  # Frost Strike: the Frost blade
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93322)), (7906, (93343, 93347, 93348)), (8629, (93318, 93349)),
+for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347, 93348)), (8629, (93318, 93349)),
                       (12328, (93341, 93346, 93351)), (143, (93321,)), (3179, (93381,)), (5119, (93382,)),
                       (6, (93353, 93383)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),

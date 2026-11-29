@@ -466,8 +466,8 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (91636, 91637, 91638, 91639, 916
     91840, 91842, 91860, 91861, 91862, 91863, 91864, 91885, 91886, 91889, 91912, 91914, 91916, 91917, 91919, 93015,
     93016, 93017, 93040, 93041, 93042, 93065, 93066, 93067, 93068, 93092, 93093, 93094, 93115, 93116, 93117, 93118,
     93140, 93141, 93142, 93165, 93166, 93167, 93191, 93192, 93193, 93194, 93195, 93216, 93217, 93219, 93220, 93222,
-    93241, 93242, 93266, 93267, 93268, 93270, 93291, 93292, 93317, 93319, 93320, 93321, 93322, 93323, 93342, 93343,
-    93345, 93347, 93348, 93350, 93352, 93354, 93379, 93380, 93381, 93382, 93385, 93388, 93390, 93392, 93394,
+    93241, 93242, 93266, 93267, 93268, 93270, 93291, 93292, 93317, 93319, 93320, 93321, 93322, 93323, 93324, 93342,
+    93343, 93345, 93347, 93348, 93350, 93352, 93354, 93379, 93380, 93381, 93382, 93385, 93388, 93390, 93392, 93394,
     93395, 93397, 93399, 93417, 93418, 93419, 93422, 93423, 93441, 93442, 93443, 93444, 93445, 93466, 93467, 93469,
     93471, 93472);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
@@ -557,7 +557,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93320, 0, 0, 0, 0, 'Hungering Rift - Last Gasp'),
 (93321, 0, 0, 0, 0, 'Hungering Rift - Plague Maw'),
 (93322, 0, 0, 0, 0, 'Hungering Rift - Doom Echo'),
-(93323, 0, 0, 0, 0, 'Hungering Rift - Siphon Conduit'),
+(93324, 0, 0, 0, 0, 'Hungering Rift - Collapsing Rift'),
 (93342, 0, 0, 0, 0, 'Howling North - Frost Blade'),
 (93343, 0, 0, 0, 0, 'Howling North - Frost Strike follow-up'),
 (93345, 0, 0, 0, 0, 'Howling North - the field'),
@@ -816,6 +816,12 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93242, 0, 0, 0, 0, 'Ball Lightning - zap'),
 (93243, 0, 0, 0, 0, 'Ball Lightning - burst'),
 (93245, 0, 0, 0, 0, 'Storm Lance - hit');
+
+-- The Hungering Rift's rework: Seed of Corruption's detonation (every rank) leaves the Hero's Corruption and opens a
+-- Rift on the seeded enemy.
+DELETE FROM `spell_script_names` WHERE `spell_id` = -27285 AND `ScriptName` = 'spell_titan_rune_seed_detonation';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-27285, 'spell_titan_rune_seed_detonation');
 
 -- The Stormbound Conduit's rework: Aftershock, Fulmination's damage over time (95461; its tick 95462, a share of
 -- the Fulmination, no bonuses of its own).

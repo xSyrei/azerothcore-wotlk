@@ -1937,66 +1937,68 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HungeringRift",
       keywords = "warlock affliction shadow bolt corruption rift lash damage over time drain soul death coil " ..
-          "immolate haunt shadow word pain drain life curse of agony",
+          "immolate haunt shadow word pain seed of corruption curse of agony aoe pack",
       slots = { "Maw", "Anchor", "Appetite" },
-      builtFrom = "Shadow Bolt on your Corruption target",
-      spentWith = "The Rift's lashes (automatic)",
-      resource = "The Rift, 6 sec",
-      core = "Shadow Bolt on your Corruption target opens a Hungering Rift on it for 6 sec. Every 2 sec it lashes " ..
-          "the target for 25% of your spell power as Shadow damage, 5% more for each of your damage over time " ..
-          "effects on it (up to 5). Channeling Drain Soul on the target makes it lash every 1.5 sec. Shadow Bolt on " ..
-          "the Rift's target makes the next lash also strike another Corruption target within 8 yards for half. " ..
-          "Death Coil on a Corruption target opens or renews the Rift.",
-      loop = "Corruption and your other damage over time effects, then Shadow Bolt to open the Rift; keep them all " ..
-          "up.",
+      builtFrom = "Shadow Bolt on your Corruption target, Seed of Corruption",
+      spentWith = "The Rifts' lashes (automatic)",
+      resource = "Up to 3 Rifts, 6 sec each",
+      core = "Shadow Bolt on your Corruption target opens a Hungering Rift on it for 6 sec. Up to 3 Rifts can be " ..
+          "open at once, each on a different enemy; a fourth closes the oldest. Every 2 sec each Rift lashes its " ..
+          "host for 25% of your spell power as Shadow damage, and every other enemy with your Corruption within 8 " ..
+          "yards of it for 30% of that, 5% more for each of your damage over time effects on the enemy struck (up " ..
+          "to 5). Shadow Bolt on a Rift's host renews it and makes its next lash deal 20% more. Seed of " ..
+          "Corruption: its detonation opens a Rift on the seeded enemy (renews the one there), and leaves your " ..
+          "Corruption on every enemy it strikes that lacks it. Drain Soul: while you channel it on a Rift's host, " ..
+          "that Rift lashes every 1.5 sec. Death Coil: a hit on a Corruption target opens or renews a Rift there.",
+      loop = "Corruption and your other damage over time effects, then Shadow Bolt to open a Rift; in a pack, Seed " ..
+          "of Corruption on a Rift-less enemy, over and over.",
       mods = {
         { name = "Devouring Maw",
-          text = "The Rift's lashes deal 35% more damage to its target." },
-        { name = "Many Tongues",
-          text = "Each lash also strikes up to 2 other Corruption targets within 8 yards for 60%. Shadow Bolt on " ..
-              "the target makes the next lash 20% stronger instead." },
-        { name = "Black Breath",
-          text = "Each lash also strikes up to 4 enemies in a 12-yard cone beyond the target for half." },
+          text = "Lashes deal 60% more to their host." },
+        { name = "Gaping Maw",
+          text = "Lashes strike the other Corruption targets for 50% instead of 30%, within 12 yards." },
+        { name = "Brood Maw",
+          text = "A Seed of Corruption detonation on a Rift's host makes that Rift lash at once (it keeps its " ..
+              "rhythm)." },
         { name = "Hellmaw",
-          text = "Lashes on your Immolate target also deal 15% of your spell power as Fire damage." },
-        { name = "Haunted Maw",
-          text = "Lashes on your Haunt target deal 20% more and make Haunt last 1 sec longer (up to 4 sec for each " ..
-              "cast)." },
-        { name = "Haunting Rift",
-          text = "Once its target has moved 5 yards, the next lash deals 25% more, once every 3 sec." },
-        { name = "Open Wound",
-          text = "The Rift stays where it opened, reaching its target within 20 yards; each lash in a row deals 10% " ..
-              "more (30% at most)." },
-        { name = "At Your Back",
-          text = "The Rift follows you onto your selected Corruption target within 30 yards; switching targets " ..
-              "lashes once for half, once every 4 sec." },
-        { name = "Painful Anchoring",
-          text = "Lashes on your Shadow Word: Pain target also strike one other Shadow Word: Pain target within 8 " ..
-              "yards for half." },
-        { name = "Siphon Conduit",
-          text = "While you channel Drain Life on the Rift's target, each lash heals you for 25% of its damage (1% " ..
-              "of your maximum health a second at most)." },
-        { name = "Lingering Torment",
-          text = "Each lash leaves 25% of its damage again as Shadow damage over 6 sec." },
-        { name = "Last Gasp",
-          text = "Every third lash erupts for 30% of your spell power on up to 5 enemies near the target; if the " ..
-              "target dies first, it erupts for half." },
-        { name = "Endless Appetite",
-          text = "Lashes make your Corruption last 1 sec longer (up to 4 sec for each cast); when the target dies, " ..
-              "the Rift moves to a Corruption target within 15 yards." },
-        { name = "Doom Echo",
-          text = "Every third lash on your Curse of Agony target also deals 25% of your spell power as Shadow " ..
+          text = "Each enemy a lash strikes that carries your Immolate also takes 20% of your spell power as Fire " ..
               "damage." },
-        { name = "Necrotic Appetite",
-          text = "Death Coil on the Rift's target makes the Rift last 2 sec longer, once for each Rift." },
+        { name = "Haunted Maw",
+          text = "Lashes deal 60% more to a host carrying your Haunt, and make Haunt last 1 sec longer (up to 4 sec " ..
+              "a cast)." },
+        { name = "Lingering Rift",
+          text = "Rifts last 8 sec instead of 6 (a fourth lash)." },
+        { name = "Open Wound",
+          text = "A Rift stays where it opened, reaching its host within 20 yards; each lash in a row deals 15% " ..
+              "more (45% at most)." },
+        { name = "Fourth Mouth",
+          text = "Up to 4 Rifts at once." },
+        { name = "Painful Anchoring",
+          text = "Lashes deal 30% more to enemies carrying your Shadow Word: Pain." },
+        { name = "Seeded Ground",
+          text = "A Rift a Seed of Corruption opens lashes at once." },
+        { name = "Lingering Torment",
+          text = "Each lash leaves 50% of its damage again as Shadow damage over 6 sec on every enemy it strikes." },
+        { name = "Last Gasp",
+          text = "Every third lash of a Rift erupts for 27% of your spell power on up to 5 enemies near its host; " ..
+              "if the host dies first, it erupts for half." },
+        { name = "Endless Appetite",
+          text = "Each lash makes its Rift last 1 sec longer (up to 4 sec a Rift); when the host dies, the Rift " ..
+              "moves to a Corruption target within 15 yards." },
+        { name = "Doom Echo",
+          text = "Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it " ..
+              "strikes that carries your Curse of Agony." },
+        { name = "Collapsing Rift",
+          text = "When a Rift closes (it runs out or a new one replaces it), it collapses for 27% of your spell " ..
+              "power on its host and every Corruption target within 8 yards." },
       },
       builds = {
-        { name = "The Glutton", mods = { "Devouring Maw", "Haunting Rift", "Lingering Torment" },
+        { name = "The Glutton", mods = { "Devouring Maw", "Open Wound", "Lingering Torment" },
           text = "One target, eaten alive." },
-        { name = "The Many-Mouthed", mods = { "Many Tongues", "At Your Back", "Endless Appetite" },
-          text = "Corruption on the pack; the Rift on all of it." },
-        { name = "The Black Breath", mods = { "Black Breath", "Open Wound", "Last Gasp" },
-          text = "A rift that breathes across the crowd." },
+        { name = "The Many-Mouthed", mods = { "Gaping Maw", "Fourth Mouth", "Endless Appetite" },
+          text = "Corruption on the pack; Rifts on all of it." },
+        { name = "The Brood", mods = { "Brood Maw", "Seeded Ground", "Last Gasp" },
+          text = "Seeds that burst into Rifts across the crowd." },
       },
     },
     { id = 50,

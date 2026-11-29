@@ -1,35 +1,37 @@
-"""Rune of the Hungering Rift (49), spell damage: src/runes.cpp OwnDots, OpenRift, CloseRift, RiftEruption, Lash,
-RiftTick, RiftHit (runes.cpp:5382-5651; constants at runes.cpp:1120-1157); hooked from spell_titan_rune_extended_hit
-(Shadow Bolt and Death Coil, the Hero's own: runes.cpp:13464) and the Hero's update (RiftTick: runes.cpp:12897).
+"""Rune of the Hungering Rift (49), REDESIGN PROTOTYPE (rune-rework/49_HungeringRift.md): the Affliction AoE rune.
 
-Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60): the right shape for a caster; Dixecups'
-spell power is too low for a spell damage rune.
+Today's code: src/runes.cpp OwnDots, OpenRift, CloseRift, RiftEruption, Lash, RiftTick, RiftHit (runes.cpp:5404-5650;
+constants at runes.cpp:1121-1160). This module plays the design in the doc, not the code: every constant below that
+differs from runes.cpp is a proposal (marked NEW or CHANGED).
 
-The Hero plays an Affliction kit at 60: Corruption, Curse of Agony, Unstable Affliction (rank 2) and Immolate kept
-up, Haunt (rank 1: the ranged capstone at 60, wildcard.cpp:252) on cooldown, Death Coil on cooldown, Shadow Bolt the
-filler (the baseline: the same, no rune). With the rune, Shadow Bolt on the Corruption target opens the Rift (6 sec,
-a lash every 2 sec) and, on its host, renews it (RiftHit) with the next lash's split pending; Death Coil is held to
-renew it as it ends (Necrotic Appetite: 2 sec more on top of the renewal, once a Rift). Painful Anchoring adds
-Shadow Word: Pain (a level-1 ability) to the kit. In the pack, the damage over time effects go on all 5, on
-Corruption and Curse of Agony only, or on the main target only: each combination is run with every candidate
-rotation and the best kept.
+Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60).
+
+The redesign:
+- Up to 3 Rifts at once (NEW), each on its own host; a fourth closes the oldest. Shadow Bolt on a Corruption target
+  and each Seed of Corruption detonation (on the seeded enemy, NEW) open one, or renew the one there.
+- Every 2 sec a Rift lashes its host for 25% of spell power and every other enemy with the Hero's Corruption within 8
+  yards of it for OTHERS_SHARE (NEW: today only Many Tongues' 2 at 60%), 5% more for each of the Hero's damage over
+  time effects on the enemy struck (5 at most).
+- Shadow Bolt on a Rift's host: its next lash 20% stronger (today's Many Tongues pending; the half split is gone).
+- Seed of Corruption's detonation leaves the Hero's Corruption (rank at 60) on each enemy it strikes that lacks it
+  (NEW): the pack's Corruption comes from the Seeds.
+
+The kit: Affliction at 60 (Corruption, Curse of Agony, Unstable Affliction rank 2, Immolate, Haunt rank 1, Death Coil,
+Shadow Bolt) plus Seed of Corruption (rank 1: level 70, reachable at 50, wildcard.cpp Reachable). Seed: a buffer of
+1044 (Effect 1; spell_bonus_data 27243 has no direct share: SpellDamageBonusDone adds none) of the Hero's damage
+taken, then it detonates for 1200 + 21.29% of spell power (27285, spell_bonus_data) on every enemy within 15 yards,
+the seeded one included (TARGET_UNIT_DEST_AREA_ENEMY at its owner); its ticks (174 + 25% every 3 sec) until then.
+The baseline (no rune) is the same Hero choosing among the same rotations (Seed spam or not), so the pack's kit is
+stronger than today's module (which did not play Seed).
 
 Approximations:
-- Rune power: Rift Lash (93317), Lingering Torment's tick (93319), Last Gasp (93320), Hellmaw (93321) and Doom Echo
-  (93322) are on rune_power.h's damage list: doubled; they can crit (not in patch_runes.py's cannot-crit lists) and
-  always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34): engine.hit
-  applies both. RunePower: spell power (2681, above Shadow Bolt's average).
-- The lashes are timed from the opening (RiftTick: LashAt, game time), 2, 4 and 6 sec after it, the one on the
-  Rift's last moment still landing: a 6 sec Rift lashes 3 times whatever the update order; a renewal keeps their
-  rhythm. Every third lash (Last Gasp, Doom Echo) counts them.
-- Haunt's 20% more damage over time: the Hero's warlock damage over time effects on its target only.
-- Distance 25 yards: Shadow Bolt and Haunt 1.25 sec in flight, Death Coil 1.04.
-- Pack: all 5 within 8 yards of the host (Many Tongues, the pending lash, Painful Anchoring, Last Gasp); Black Breath's
-  12 yard cone beyond the host takes 2 of the 4 others. Enemies stand still: Haunting Rift never fires. Nobody dies in
-  180 sec: Last Gasp's and Endless Appetite's death effects never fire.
-- Siphon Conduit heals only (and needs a Drain Life channel): nothing for damage. Drain Soul (faster lashes while
-  channelled on the host) is not played: its channel deals far less than Shadow Bolt at 60 (no execute phase).
-  Seed of Corruption and Rain of Fire are not played in the pack.
+- Expected values; a Seed's buffer counts the expected damage of each hit on its owner (misses and crits in it).
+  Chains: a detonation's hit on a seeded enemy can detonate it at once.
+- Distance 25 yards: Shadow Bolt and Haunt 1.25 sec in flight, Seed 0.89, Death Coil 1.04.
+- Pack: all 5 within 8 yards of each other (every Rift reaches all, the Seed's 15 yards hits all). Nobody dies:
+  Endless Appetite's move never fires.
+- Rune power: the Rift's strikes (lash, Lingering Torment, Last Gasp, Hellmaw, Doom Echo, Collapse) doubled, crit,
+  always hit; the Hero's own spells 1.3 (engine).
 """
 
 import data as D
@@ -37,31 +39,39 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 49, 'The Hungering Rift', 'damage', 'healer'
 SLOTS = [
-    ['Devouring Maw', 'Many Tongues', 'Black Breath', 'Hellmaw', 'Haunted Maw'],
-    ['Haunting Rift', 'Open Wound', 'At Your Back', 'Painful Anchoring', 'Siphon Conduit'],
-    ['Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Necrotic Appetite'],
+    ['Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Hellmaw', 'Haunted Maw'],
+    ['Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'],
+    ['Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift'],
 ]
 
-RIFT_SEC, LASH_SEC = 6.0, 2.0                           # runes.cpp:1133-1134
-LASH_POWER, LASH_PER_DOT, RIFT_PENDING_SHARE = 0.25, 0.05, 0.5          # runes.cpp:1135
-LASH_MOST_DOTS = 5                                      # runes.cpp:1136
-DEVOURING_MAW, MANY_TONGUES_SHARE, MANY_TONGUES_PENDING = 1.35, 0.6, 1.2  # runes.cpp:1149
-BLACK_BREATH_SHARE = 0.5                                # runes.cpp:1150
-HELLMAW_POWER, HAUNTED_MAW = 0.15, 1.2                  # runes.cpp:1151
-OPEN_WOUND_STEP, OPEN_WOUND_MOST = 0.1, 0.3             # runes.cpp:1152
-AT_YOUR_BACK_SHARE, PAINFUL_SHARE = 0.5, 0.5            # runes.cpp:1153
-TORMENT_SHARE = 0.25                                    # runes.cpp:1154
-LAST_GASP_POWER, DOOM_ECHO_POWER = 0.3, 0.25            # runes.cpp:1155
-MANY_TONGUES_TARGETS, BLACK_BREATH_TARGETS, LAST_GASP_TARGETS = 2, 4, 5   # runes.cpp:1157
-HAUNTED_MAW_SEC, HAUNTED_MAW_MOST, APPETITE_SEC, APPETITE_MOST = 1.0, 4.0, 1.0, 4.0  # runes.cpp:1158
-TORMENT_SEC, NECROTIC_SEC = 6.0, 2.0                    # runes.cpp:1159
-AT_YOUR_BACK_EVERY = 4.0                                # runes.cpp:1160
-BLACK_BREATH_IN_CONE = 2                                # assumed (docstring)
-HAUNT_DOTS = 1.2                                        # Haunt (48181) effect 2: +20% (Spell.dbc)
+# ---- the core -------------------------------------------------------------------------------------------------
+RIFT_SEC, LASH_SEC, MAX_RIFTS = 6.0, 2.0, 3                 # runes.cpp:1134-1135; MAX_RIFTS NEW
+LASH_POWER, LASH_PER_DOT, LASH_MOST_DOTS = 0.25, 0.05, 5    # runes.cpp:1136-1137
+OTHERS_SHARE = 0.3                                          # NEW: every other Corruption target near the Rift
+PENDING = 1.2                                               # CHANGED: Shadow Bolt on the host, next lash 20% more
+# ---- slot 1: the Maw ------------------------------------------------------------------------------------------
+DEVOURING_MAW = 1.6                                         # CHANGED (35% today): the host
+GAPING_SHARE = 0.5                                          # NEW: others' share with Gaping Maw
+HELLMAW_POWER = 0.2                                         # CHANGED: each Immolate target struck
+HAUNTED_MAW = 1.6                                           # CHANGED (20% today): every lash, Haunt on its host
+# ---- slot 2: the Rift -----------------------------------------------------------------------------------------
+LINGERING_RIFT_SEC = 8.0                                    # NEW
+OPEN_WOUND_STEP, OPEN_WOUND_MOST = 0.15, 0.45               # CHANGED (10% / 30% today)
+FOURTH_MOUTH = 4                                            # NEW
+PAINFUL = 1.3                                               # CHANGED: lashes on SW:P targets
+# ---- slot 3: the Appetite -------------------------------------------------------------------------------------
+TORMENT_SHARE, TORMENT_SEC = 0.5, 6.0                       # CHANGED: every enemy struck (today: the host only)
+LAST_GASP_POWER, LAST_GASP_TARGETS = 0.27, 5                # CHANGED (30% today)
+APPETITE_SEC, APPETITE_MOST = 1.0, 4.0                      # CHANGED: the Rift 1 sec longer a lash, 4 at most
+DOOM_ECHO_POWER = 0.6                                       # CHANGED: every CoA enemy struck by a third lash
+COLLAPSE_POWER = 0.27                                       # NEW: a closing Rift, its host and Corruption enemies
 
+HAUNT_DOTS = 1.2                                            # Haunt (48181) effect 2: +20%
+SEED_RADIUS_ALL = True                                      # pack clumped
 DISTANCE = 25.0
 SHADOW_BOLT, CORRUPTION, AGONY, IMMOLATE = D.rank_at(686), D.rank_at(172), D.rank_at(980), D.rank_at(348)
 UNSTABLE, HAUNT, DEATH_COIL, PAIN = D.rank_at(30108), D.rank_at(48181), D.rank_at(6789), D.rank_at(589)
+SEED, SEED_BLAST = D.rank_at(27243), 27285
 
 
 def travel(spell_id):
@@ -74,18 +84,23 @@ def coef(spell_id, kind='direct'):
     return D.default_coefficient(spell_id) if c is None else c
 
 
-# name -> (spell, effect index of the tick, dot coefficient kind); the order is the refresh priority
 DOTS = {'Corruption': CORRUPTION, 'Curse of Agony': AGONY, 'Unstable Affliction': UNSTABLE,
         'Immolate (over time)': IMMOLATE, 'Shadow Word: Pain': PAIN}
-WARLOCK_DOTS = {'Corruption', 'Curse of Agony', 'Unstable Affliction', 'Immolate (over time)'}
+WARLOCK_DOTS = {'Corruption', 'Curse of Agony', 'Unstable Affliction', 'Immolate (over time)', 'Seed of Corruption'}
 
 
 def candidates(picks, count):
-    """The rotations a good player would weigh (each run; the best kept): where the damage over time goes in the
-    pack; with Painful Anchoring, Shadow Word: Pain played or not."""
+    names = {SLOTS[s][picks[s]] for s in range(3)} if picks is not None else set()
     spreads = ('all', 'corruption', 'main') if count > 1 else ('main',)
-    pains = (True, False) if picks is not None and SLOTS[1][picks[1]] == 'Painful Anchoring' else (False,)
-    return [{'spread': s, 'pain': p} for s in spreads for p in pains]
+    seeds = (True, False) if count > 1 else (False,)
+    pains = (True, False) if 'Painful Anchoring' in names else (False,)
+    out = []
+    for s in spreads:
+        for seed in seeds:
+            for lean in ((False, True) if seed else (False,)):
+                for p in pains:
+                    out.append({'spread': s, 'seed': seed, 'lean': lean, 'pain': p})
+    return out
 
 
 def simulate(sim, picks):
@@ -104,14 +119,34 @@ def play(sim, picks, policy):
     sp = sim.p.spell_power
     land = sim.spell_land()
     enemies = list(range(sim.target.count))
-    st = sim.state
-    rift = {'gen': 0, 'until': -1.0, 'host': None, 'lashes': 0, 'pending': False, 'inrow': 0, 'extended': False,
-            'back_at': -99.0}
-    dots = {}
-    debuffs = {}
+    dots, debuffs, seeds = {}, {}, {}
+    rifts = []                                  # open Rifts: dicts
+    st = {'gen': 0}
+    most_rifts = FOURTH_MOUTH if has('Fourth Mouth') else MAX_RIFTS
+    rift_sec = LINGERING_RIFT_SEC if has('Lingering Rift') else RIFT_SEC
+    others_share = GAPING_SHARE if has('Gaping Maw') else OTHERS_SHARE
 
     def others(e):
         return [o for o in enemies if o != e]
+
+    # ---- damage, and the Seeds' buffers ---------------------------------------------------------------------
+    def took(e, amount):
+        s = seeds.get(e)
+        if s and s['until'] > sim.t + 1e-9:
+            s['buffer'] -= amount
+            if s['buffer'] <= 0:
+                detonate(e)
+
+    def deal(source, amount, school, kind, victims, rune_hit=False, can_crit=True):
+        if amount <= 0 or not victims:
+            return 0.0
+        if rune_hit:
+            each = sim.hit(source, amount, school, 'spell', targets=len(victims), rune=True, landed=1.0)
+        else:
+            each = sim.hit(source, amount, school, kind, targets=len(victims), can_crit=can_crit)
+        for e in victims:
+            took(e, each)
+        return each
 
     # ---- damage over time ---------------------------------------------------------------------------------------
     def dot_active(name, enemy):
@@ -121,6 +156,9 @@ def play(sim, picks, policy):
     def dot_left(name, enemy):
         d = dots.get((name, enemy))
         return max(0.0, d['until'] - sim.t) if d else 0.0
+
+    def debuff(name, enemy):
+        return debuffs.get((name, enemy), -1.0) > sim.t + 1e-9
 
     def dot_apply(name, enemy, tick, period, seconds, school, rune_dot=False, haunted=False):
         d = dots.get((name, enemy))
@@ -135,163 +173,170 @@ def play(sim, picks, policy):
                 d['alive'] = False
                 return
             amount = d['tick'] * (HAUNT_DOTS if haunted and debuff('Haunt', enemy) else 1.0)
-            if rune_dot:                    # a rune tick: a strike of its own (it can crit, always hits)
-                s.hit(name, amount, school, 'spell', rune=True, landed=1.0)
+            if rune_dot:
+                deal(name, amount, school, 'spell', [enemy], rune_hit=True)
             else:
-                s.hit(name, amount, school, 'dot')
+                deal(name, amount, school, 'dot', [enemy])
             s.at(period, tick_fn)
         sim.at(period, tick_fn)
         return d
 
-    def extend(name, enemy, seconds, most):
-        """ExtendAura (runes.cpp:7240)."""
-        d = dots.get((name, enemy))
-        if not d or d['until'] <= sim.t + 1e-9:
-            return
-        more = min(seconds, most - d['ext'])
-        if more > 0:
-            d['ext'] += more
-            d['until'] += more
-
     def rune_dot(name, enemy, fresh, seconds):
-        """AddDot (runes.cpp:7290): what is left kept, up to twice a fresh one; a tick a second."""
         d = dots.get((name, enemy))
         left = d['tick'] * int(dot_left(name, enemy) + 1e-6) if d and dot_active(name, enemy) else 0.0
         total = min(left + fresh, 2.0 * fresh)
         dot_apply(name, enemy, total / seconds, 1.0, seconds, 'shadow', rune_dot=True)
 
-    def debuff(name, enemy):
-        return debuffs.get((name, enemy), -1.0) > sim.t + 1e-9
-
-    # ---- the Hero's spells ----------------------------------------------------------------------------------------
-    def core(source, amount, school='shadow'):
-        return sim.hit(source, amount, school, 'spell')
-
-    def strike(source, amount, school='shadow', targets=1):
-        if amount > 0 and targets > 0:
-            sim.hit(source, amount, school, 'spell', targets=targets, rune=True, landed=1.0)
+    def corruption_on(e):
+        tick = D.effect(CORRUPTION, 0) + coef(CORRUPTION, 'dot') * sp
+        dot_apply('Corruption', e, tick, D.amplitude(CORRUPTION, 0) / 1000.0, D.duration(CORRUPTION), 'shadow',
+                  haunted=True)
 
     def dot_spell(name, enemy):
         spell = DOTS[name]
-        index = 0
-        tick = (D.effect(spell, index) + coef(spell, 'dot') * sp)
-        period = D.amplitude(spell, index) / 1000.0
+        tick = D.effect(spell, 0) + coef(spell, 'dot') * sp
+        period = D.amplitude(spell, 0) / 1000.0
         school = 'fire' if spell == IMMOLATE else 'shadow'
 
         def effect(s):
             if spell == IMMOLATE:
-                core('Immolate', D.effect(IMMOLATE, 1) + coef(IMMOLATE) * sp, 'fire')
+                deal('Immolate', D.effect(IMMOLATE, 1) + coef(IMMOLATE) * sp, 'fire', 'spell', [enemy])
             dot_apply(name, enemy, tick, period, D.duration(spell), school, haunted=name in WARLOCK_DOTS)
         return effect
 
-    def haunt_lands(s, e):
-        core('Haunt', D.effect(HAUNT, 0) + coef(HAUNT) * sp)
-        debuffs[('Haunt', e)] = s.t + D.duration(HAUNT)
-
-    # ---- the Rift -------------------------------------------------------------------------------------------------
-    def rift_on(e=None):
-        return rift['until'] > sim.t + 1e-9 and (e is None or rift['host'] == e)
-
-    def own_dots(e):
-        n = sum(1 for name in DOTS if dot_active(name, e)) + (1 if dot_active('Lingering Torment', e) else 0)
-        return min(LASH_MOST_DOTS, n)
-
-    def lash(host, share):
-        lash_amount = sp * LASH_POWER * (1.0 + LASH_PER_DOT * own_dots(host)) * share
-        if has('Devouring Maw'):
-            lash_amount *= DEVOURING_MAW
-        if has('Open Wound'):
-            lash_amount *= 1.0 + min(OPEN_WOUND_MOST, OPEN_WOUND_STEP * rift['inrow'])
-            rift['inrow'] += 1
-        if has('Haunted Maw') and debuff('Haunt', host):
-            lash_amount *= HAUNTED_MAW
-            # Haunt 1 sec longer (4 at most an application): it is recast on cooldown (8 sec) before its 12 run out
-        pending, rift['pending'] = rift['pending'], False
-        tongues = has('Many Tongues')
-        if pending and tongues:
-            lash_amount *= MANY_TONGUES_PENDING
-        strike('Rift Lash', lash_amount)
-        rift['lashes'] += 1
-        struck = {host}
-
-        def also(enemy, part):
-            if enemy is not None and enemy not in struck:
-                struck.add(enemy)
-                strike('Rift Lash (others)', lash_amount * part)
-        corrupted = [o for o in others(host) if dot_active('Corruption', o)]
-        if pending and not tongues and corrupted:
-            also(corrupted[0], RIFT_PENDING_SHARE)
-        if tongues:
-            for o in corrupted[:MANY_TONGUES_TARGETS]:
-                also(o, MANY_TONGUES_SHARE)
-        if has('Black Breath'):
-            for o in others(host)[:min(BLACK_BREATH_TARGETS, BLACK_BREATH_IN_CONE)]:
-                also(o, BLACK_BREATH_SHARE)
-        if has('Painful Anchoring') and dot_active('Shadow Word: Pain', host):
-            pained = [o for o in others(host) if dot_active('Shadow Word: Pain', o)]
-            if pained:
-                also(pained[0], PAINFUL_SHARE)
-        if has('Hellmaw') and dot_active('Immolate (over time)', host):
-            strike('Hellmaw', sp * HELLMAW_POWER, 'fire')
-        if has('Lingering Torment'):
-            rune_dot('Lingering Torment', host, lash_amount * TORMENT_SHARE, TORMENT_SEC)
-        if has('Endless Appetite'):
-            extend('Corruption', host, APPETITE_SEC, APPETITE_MOST)
-        if rift['lashes'] % 3 == 0:
-            if has('Last Gasp'):
-                strike('Last Gasp', sp * LAST_GASP_POWER, targets=min(LAST_GASP_TARGETS, len(enemies)))
-            if has('Doom Echo') and dot_active('Curse of Agony', host):
-                strike('Doom Echo', sp * DOOM_ECHO_POWER)
-
-    def rift_tick(s, gen):
-        if gen != rift['gen'] or s.t > rift['until'] + 1e-9:
+    # ---- Seed of Corruption ---------------------------------------------------------------------------------------
+    def seed_lands(s, e):
+        if seeds.get(e) and seeds[e]['until'] > s.t + 1e-9:
             return
-        lash(rift['host'], 1.0)
-        s.at(LASH_SEC, rift_tick, gen)
+        seeds[e] = {'buffer': D.effect(SEED, 1), 'until': s.t + D.duration(SEED)}
+        tick = D.effect(SEED, 0) + coef(SEED, 'dot') * sp
+        dot_apply('Seed of Corruption', e, tick, 3.0, D.duration(SEED), 'shadow', haunted=True)
 
-    def open_rift(host):
-        if rift_on(host):
-            rift['until'] = sim.t + RIFT_SEC
-            return
-        rift.update(gen=rift['gen'] + 1, until=sim.t + RIFT_SEC, host=host, lashes=0, pending=False, inrow=0,
-                    extended=False, back_at=-99.0)
-        sim.at(LASH_SEC, rift_tick, rift['gen'])
-
-    def follow(e):
-        """At Your Back (RiftTick): the Rift onto the Hero's selected Corruption target; a new one, a half lash."""
-        if not (rune and has('At Your Back') and rift_on() and rift['host'] != e and dot_active('Corruption', e)):
-            return
-        rift['host'] = e
-        if sim.t - rift['back_at'] >= AT_YOUR_BACK_EVERY - 1e-9:
-            rift['back_at'] = sim.t
-            lash(e, AT_YOUR_BACK_SHARE)
-
-    def shadow_bolt_lands(s, e):
-        core('Shadow Bolt', D.effect(SHADOW_BOLT, 0) + coef(SHADOW_BOLT) * sp)
+    def detonate(e):
+        seeds.pop(e, None)
+        dots.pop(('Seed of Corruption', e), None)
+        victims = enemies if SEED_RADIUS_ALL else [e]
+        deal('Seed of Corruption (detonation)', D.effect(SEED_BLAST, 0) + coef(SEED_BLAST) * sp, 'shadow', 'spell',
+             victims)
         if not rune:
             return
-        if rift_on(e):
-            rift['pending'] = True
+        for v in victims:                                       # NEW: the Seed spreads Corruption
+            if not dot_active('Corruption', v):
+                corruption_on(v)
+        r = open_rift(e)
+        if has('Seeded Ground') and r is not None and r.get('fresh'):
+            lash(r)
+        elif has('Brood Maw') and r is not None and not r.get('fresh'):
+            lash(r)
+
+    # ---- the Rifts ------------------------------------------------------------------------------------------------
+    def live():
+        return [r for r in rifts if r['until'] > sim.t - 1e-9 and r['open']]
+
+    def own_dots(e):
+        n = sum(1 for name in list(DOTS) + ['Seed of Corruption', 'Lingering Torment'] if dot_active(name, e))
+        return min(LASH_MOST_DOTS, n)
+
+    def lash(r):
+        host = r['host']
+        base = sp * LASH_POWER
+        if r['pending']:
+            base *= PENDING
+            r['pending'] = False
+        if has('Open Wound'):
+            base *= 1.0 + min(OPEN_WOUND_MOST, OPEN_WOUND_STEP * r['inrow'])
+            r['inrow'] += 1
+        r['lashes'] += 1
+        third = r['lashes'] % 3 == 0
+        struck = [host] + [o for o in others(host) if dot_active('Corruption', o)]
+        for e in struck:
+            amount = base * (1.0 + LASH_PER_DOT * own_dots(e)) * (1.0 if e == host else others_share)
+            if e == host and has('Devouring Maw'):
+                amount *= DEVOURING_MAW
+            if has('Haunted Maw') and debuff('Haunt', host):
+                amount *= HAUNTED_MAW if e == host else 1.0
+            if has('Painful Anchoring') and dot_active('Shadow Word: Pain', e):
+                amount *= PAINFUL
+            dealt = deal('Rift Lash', amount, 'shadow', 'spell', [e], rune_hit=True)
+            if has('Hellmaw') and dot_active('Immolate (over time)', e):
+                deal('Hellmaw', sp * HELLMAW_POWER, 'fire', 'spell', [e], rune_hit=True)
+            if has('Lingering Torment'):
+                rune_dot('Lingering Torment', e, amount * TORMENT_SHARE, TORMENT_SEC)
+            if third and has('Doom Echo') and dot_active('Curse of Agony', e):
+                deal('Doom Echo', sp * DOOM_ECHO_POWER, 'shadow', 'spell', [e], rune_hit=True)
+        if has('Endless Appetite') and r['ext'] < APPETITE_MOST - 1e-9:
+            more = min(APPETITE_SEC, APPETITE_MOST - r['ext'])
+            r['ext'] += more
+            r['until'] += more
+        if third and has('Last Gasp'):
+            deal('Last Gasp', sp * LAST_GASP_POWER, 'shadow', 'spell', enemies[:LAST_GASP_TARGETS], rune_hit=True)
+
+    def collapse(r):
+        if has('Collapsing Rift'):
+            host = r['host']
+            victims = [host] + [o for o in others(host) if dot_active('Corruption', o)]
+            deal('Collapsing Rift', sp * COLLAPSE_POWER, 'shadow', 'spell', victims, rune_hit=True)
+
+    def close(r):
+        if r['open']:
+            r['open'] = False
+            collapse(r)
+
+    def rift_tick(s, r):
+        if not r['open']:
+            return
+        if s.t > r['until'] + 1e-9:
+            close(r)
+            return
+        lash(r)                         # a lash on the Rift's last moment still lands (RiftTick)
+        s.at(LASH_SEC, rift_tick, r)
+
+    def open_rift(host):
+        for r in live():
+            if r['host'] == host:
+                r['until'] = sim.t + rift_sec
+                r['ext'] = 0.0
+                r['fresh'] = False
+                return r
+        opened = live()
+        if len(opened) >= most_rifts:
+            close(min(opened, key=lambda x: x['born']))
+        r = {'host': host, 'until': sim.t + rift_sec, 'born': sim.t, 'lashes': 0, 'inrow': 0, 'pending': False,
+             'ext': 0.0, 'open': True, 'fresh': True}
+        rifts.append(r)
+        sim.at(LASH_SEC, rift_tick, r)
+        return r
+
+    def rift_on(e):
+        return next((r for r in live() if r['host'] == e), None)
+
+    # ---- the Hero's spells ----------------------------------------------------------------------------------------
+    def shadow_bolt_lands(s, e):
+        deal('Shadow Bolt', D.effect(SHADOW_BOLT, 0) + coef(SHADOW_BOLT) * sp, 'shadow', 'spell', [e])
+        if not rune:
+            return
+        r = rift_on(e)
+        if r:
+            r['pending'] = True
         if dot_active('Corruption', e):
             open_rift(e)
 
     def death_coil_lands(s, e):
-        core('Death Coil', D.effect(DEATH_COIL, 0) + coef(DEATH_COIL) * sp)
-        if not rune:
-            return
-        if not dot_active('Corruption', e):
-            return
-        on_host = rift_on(e)
-        open_rift(e)
-        if on_host and has('Necrotic Appetite') and not rift['extended']:
-            rift['extended'] = True
-            rift['until'] += NECROTIC_SEC
+        deal('Death Coil', D.effect(DEATH_COIL, 0) + coef(DEATH_COIL) * sp, 'shadow', 'spell', [e])
+        if rune and dot_active('Corruption', e):
+            open_rift(e)
+
+    def haunt_lands(s, e):
+        deal('Haunt', D.effect(HAUNT, 0) + coef(HAUNT) * sp, 'shadow', 'spell', [e])
+        debuffs[('Haunt', e)] = s.t + D.duration(HAUNT)
 
     # ---- the rotation ----------------------------------------------------------------------------------------------
     spread = policy.get('spread', 'main')
-    kit = ['Corruption', 'Curse of Agony', 'Unstable Affliction', 'Immolate (over time)']
+    kit = ['Corruption', 'Curse of Agony'] if policy.get('lean') else \
+        ['Corruption', 'Curse of Agony', 'Unstable Affliction', 'Immolate (over time)']
     if policy.get('pain'):
         kit.append('Shadow Word: Pain')
+    seeding = policy.get('seed')
 
     def targets_of(name):
         if spread == 'all' or (spread == 'corruption' and name in ('Corruption', 'Curse of Agony')):
@@ -300,31 +345,31 @@ def play(sim, picks, policy):
             return enemies
         return enemies[:1]
 
-    def on(e, action):
-        def act():
-            follow(e)
-            action()
-        return act
-
     def rotation(sim):
         for name in kit:
             spell = DOTS[name]
             cast = sim.hasted(D.cast_time(spell))
             for e in targets_of(name):
+                if name == 'Corruption' and seeding and rune and e != 0:
+                    continue                                   # the Seeds spread it
                 if dot_left(name, e) < cast + 0.5:
-                    return on(e, lambda n=name, e=e, sp_=spell: sim.use(n.replace(' (over time)', ''),
-                                                                         dot_spell(n, e), cast=D.cast_time(sp_)))
+                    return lambda n=name, e=e, sp_=spell: sim.use(n.replace(' (over time)', ''),
+                                                                  dot_spell(n, e), cast=D.cast_time(sp_))
         if sim.ready('Haunt'):
-            return on(0, lambda: sim.use('Haunt', lambda s: s.at(travel(HAUNT), haunt_lands, 0),
-                                         cast=D.cast_time(HAUNT), cooldown=D.cooldown(HAUNT)))
+            return lambda: sim.use('Haunt', lambda s: s.at(travel(HAUNT), haunt_lands, 0),
+                                   cast=D.cast_time(HAUNT), cooldown=D.cooldown(HAUNT))
         if sim.ready('Death Coil'):
-            left = rift['until'] - sim.t
-            fly = travel(DEATH_COIL)
-            if not rune or (rift_on(0) and fly + 0.05 < left < fly + 1.0):
-                return on(0, lambda: sim.use('Death Coil', lambda s: s.at(fly, death_coil_lands, 0),
-                                             cooldown=D.cooldown(DEATH_COIL)))
-        return on(0, lambda: sim.use('Shadow Bolt', lambda s: s.at(travel(SHADOW_BOLT), shadow_bolt_lands, 0),
-                                     cast=D.cast_time(SHADOW_BOLT)))
+            return lambda: sim.use('Death Coil', lambda s: s.at(travel(DEATH_COIL), death_coil_lands, 0),
+                                   cooldown=D.cooldown(DEATH_COIL))
+        if seeding:
+            free = [e for e in enemies if not (seeds.get(e) and seeds[e]['until'] > sim.t + 1e-9)]
+            if free:
+                riftless = [e for e in free if not rift_on(e)]
+                e = (riftless or free)[0]
+                return lambda: sim.use('Seed of Corruption', lambda s: s.at(travel(SEED), seed_lands, e),
+                                       cast=D.cast_time(SEED))
+        return lambda: sim.use('Shadow Bolt', lambda s: s.at(travel(SHADOW_BOLT), shadow_bolt_lands, 0),
+                               cast=D.cast_time(SHADOW_BOLT))
 
     sim.run(rotation)
     return sim

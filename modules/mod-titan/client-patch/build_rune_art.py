@@ -182,8 +182,8 @@ RUNES = [
      'Summon Voidwalker and Searing Pain',
      'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6ZM12 8v8M8 12h8'),
     (49, (150, 90, 220), 'Shadow · Hungering Rift',
-     'Shadow Bolt on your Corruption opens a Rift that feeds on your damage over time.',
-     'Shadow Bolt and Corruption',
+     'Shadow Bolt on your Corruption, or a Seed bursting, opens Rifts that lash the pack.',
+     'Shadow Bolt, Corruption and Seed of Corruption',
      'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 11v2'),
     (50, (130, 200, 255), 'Frost · Howling North',
      'Howling Blast marks the pack; Obliterate and Frost Strike loose Frost blades.',
@@ -1872,52 +1872,53 @@ BUILT.update({
         'icons': [],
     },
     49: {
-        'core': '**Shadow Bolt** on your **Corruption** target opens a **Hungering Rift** that lashes it every 2 sec, '
-            'harder for every damage over time effect on it.',
+        'core': '**Shadow Bolt** on your **Corruption** target, or a **Seed of Corruption** bursting, opens a '
+            '**Hungering Rift** (3 at most) that lashes it and your Corruption targets near it every 2 sec.',
         'slots': ['Maw', 'Anchor', 'Appetite'],
         'asks': ['How the rift bites', 'Where the rift holds', 'What the rift feeds on'],
         'texts': [
-            "The Rift's lashes deal 35% more damage to its target.",
-            'Each lash also strikes up to 2 other Corruption targets within 8 yards for 60%. Shadow Bolt on the target '
-            'makes the next lash 20% stronger instead.',
-            'Each lash also strikes up to 4 enemies in a 12-yard cone beyond the target for half.',
-            'Lashes on your Immolate target also deal 15% of your spell power as Fire damage.',
-            'Lashes on your Haunt target deal 20% more and make Haunt last 1 sec longer (up to 4 sec for each cast).',
-            'Once its target has moved 5 yards, the next lash deals 25% more, once every 3 sec.',
-            'The Rift stays where it opened, reaching its target within 20 yards; each lash in a row deals 10% more '
-            '(30% at most).',
-            'The Rift follows you onto your selected Corruption target within 30 yards; switching targets lashes once '
-            'for half, once every 4 sec.',
-            'Lashes on your Shadow Word: Pain target also strike one other Shadow Word: Pain target within 8 yards for '
-            'half.',
-            "While you channel Drain Life on the Rift's target, each lash heals you for 25% of its damage (1% of your "
-            "maximum health a second at most).",
-            'Each lash leaves 25% of its damage again as Shadow damage over 6 sec.',
-            'Every third lash erupts for 30% of your spell power on up to 5 enemies near the target; if the target '
-            'dies first, it erupts for half.',
-            'Lashes make your Corruption last 1 sec longer (up to 4 sec for each cast); when the target dies, the Rift '
-            'moves to a Corruption target within 15 yards.',
-            'Every third lash on your Curse of Agony target also deals 25% of your spell power as Shadow damage.',
-            "Death Coil on the Rift's target makes the Rift last 2 sec longer, once for each Rift.",
+            'Lashes deal 60% more to their host.',
+            'Lashes strike the other Corruption targets for 50% instead of 30%, within 12 yards.',
+            "A Seed of Corruption detonation on a Rift's host makes that Rift lash at once (it keeps its rhythm).",
+            'Each enemy a lash strikes that carries your Immolate also takes 20% of your spell power as Fire damage.',
+            'Lashes deal 60% more to a host carrying your Haunt, and make Haunt last 1 sec longer (up to 4 sec a '
+            'cast).',
+            'Rifts last 8 sec instead of 6 (a fourth lash).',
+            'A Rift stays where it opened, reaching its host within 20 yards; each lash in a row deals 15% more (45% '
+            'at most).',
+            'Up to 4 Rifts at once.',
+            'Lashes deal 30% more to enemies carrying your Shadow Word: Pain.',
+            'A Rift a Seed of Corruption opens lashes at once.',
+            'Each lash leaves 50% of its damage again as Shadow damage over 6 sec on every enemy it strikes.',
+            'Every third lash of a Rift erupts for 27% of your spell power on up to 5 enemies near its host; if the '
+            'host dies first, it erupts for half.',
+            'Each lash makes its Rift last 1 sec longer (up to 4 sec a Rift); when the host dies, the Rift moves to a '
+            'Corruption target within 15 yards.',
+            'Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it strikes '
+            'that carries your Curse of Agony.',
+            'When a Rift closes (it runs out or a new one replaces it), it collapses for 27% of your spell power on '
+            'its host and every Corruption target within 8 yards.',
         ],
         'abilities': [
             'Bite',
-            'Corruption',
-            'Cone',
+            'Gaping',
+            'Seed',
             'Immolate',
             'Haunt',
-            'Moving prey',
+            'Lingering',
             'Stays put',
-            'Your target',
+            'Four',
             'Shadow Word: Pain',
-            'Drain Life',
+            'Seed',
             'Over time',
             'Every third',
-            'Corruption',
+            'Grows',
             'Curse of Agony',
-            'Death Coil',
+            'Collapse',
         ],
         'icons': [],
+    },
+    50: {        'icons': [],
     },
     50: {
         'core': '**Howling Blast** marks the pack and readies 2 **Frost blades**; **Obliterate** or **Frost Strike** '

@@ -726,8 +726,12 @@ utility or a tradeoff) take one pick each, from three.
   - **Hungering Rift** (49; Ranged; Shadow Bolt, Corruption), **Howling North** (50; Melee; Howling Blast,
     Obliterate), **Trueshot** (51; Ranged; Aimed Shot): the updated compendium's, blocks 93300, 93325 and 93360 (the
     rune, its 15 markers, its spells), their own icons (icons/spells/Ability_Rune_HungeringRift, _HowlingNorth,
-    _Trueshot, and large/). The Rift (`OpenRift`, `RiftTick`,
-    `Lash`, `RiftHit`) lives in the Hero's state with its aura 93316 on the host; Howling North (`NorthHit`,
+    _Trueshot, and large/). The Rifts (its rework: up to 3, Fourth Mouth 4, a new one past them closing the
+    oldest; `OpenRift`, `CloseRift`, `RiftTick`, `Lash`, `RiftHit`) live in the Hero's state with their aura 93316 on
+    each host; each lash strikes the host and every Corruption target within 8 yards of it (30%). Seed of
+    Corruption's detonation (`spell_titan_rune_seed_detonation`, -27285: `SeedCorruption`, `RiftSeed`) leaves the
+    Hero's Corruption on every enemy it strikes and opens a Rift on the seeded one; Collapsing Rift 93324 (Siphon
+    Conduit's heal 93323 retired). Howling North (`NorthHit`,
     `FrostBlade`, `NorthTick`) marks with Northwind 93341; Trueshot (93376, 93377 with Steady Aim; Steady Shot's
     copy) is taught in Aimed Shot's place (`TeachTrueshot`) and its script fires the Hero's own Aimed Shot
     (`ReleaseTrueshot`, made stronger in `TrueshotDamage`, its pierce in `TrueshotLanded`).
