@@ -8,6 +8,7 @@ do. Each rune module (tools/sim/runes/) plays its own rotation on it.
 
 import heapq
 import math
+import os
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -20,6 +21,12 @@ PLAYER_DAMAGE = 1.3
 TANK_INCOMING_PCT = 15.0
 GCD = 1.5
 MELEE_CRIT_MULT, SPELL_CRIT_MULT, HEAL_CRIT_MULT = 2.0, 1.5, 1.5
+# Effective healing (53_Evergrove.md's model; run.py scores it with TITAN_SIM_EFFECTIVE=1): a 5-ally group takes
+# GROUP_DTPS damage a second (the tank TANK_SHARE of it, the others the rest evenly); a heal fills only what its ally
+# is missing. A heal naming its ally (ally=) goes there; one that does not goes to the most injured (a smart heal: kind
+# to it). The raw view (every heal in full) is kept beside it, as before.
+GROUP_DTPS = float(os.environ.get('TITAN_SIM_DTPS', '8000'))
+TANK_SHARE, GROUP, ALLY_HEALTH = 0.4, 5, 12000.0
 
 
 @dataclass
@@ -79,6 +86,9 @@ class Sim:
         self.resources = {}             # name -> [value, max, regen per sec]
         self.on_swing = []              # callbacks(sim, hand) after each auto attack
         self.state = {}                 # the rune module's own
+        self.effective = defaultdict(float)
+        self.deficit = [0.0] * GROUP    # each ally's missing health (the effective view)
+        self._dmg_t = 0.0
 
     # ---- time ---------------------------------------------------------------------------------------------------
     def at(self, delay, fn, *args):
@@ -264,9 +274,33 @@ class Sim:
         self.damage[source] += value
         return value / targets if targets else 0.0
 
-    def heal(self, source, amount, targets=1, crit=None, rune=False, modifiers=True, can_crit=True):
-        """Healing to `targets` allies (raw: overhealing not taken out). modifiers: the Hero's healing-done
-        multiplier applies (a rune's own heal ignores caster modifiers: False)."""
+    def _bleed(self):
+        """The group's damage taken up to now (the effective view)."""
+        dt = self.t - self._dmg_t
+        if dt > 0:
+            for a in range(GROUP):
+                rate = GROUP_DTPS * (TANK_SHARE if a == 0 else (1 - TANK_SHARE) / (GROUP - 1))
+                self.deficit[a] = min(ALLY_HEALTH, self.deficit[a] + rate * dt)
+            self._dmg_t = self.t
+
+    def _land(self, source, each, targets, ally):
+        """A heal's share on its allies, as much as each is missing (the effective view)."""
+        self._bleed()
+        if ally is None:
+            allies = sorted(range(GROUP), key=lambda a: -self.deficit[a])[:targets]
+        elif isinstance(ally, int):
+            allies = [ally] * targets
+        else:
+            allies = list(ally)[:targets]
+        for a in allies:
+            got = min(each, self.deficit[a])
+            self.deficit[a] -= got
+            self.effective[source] += got
+
+    def heal(self, source, amount, targets=1, crit=None, rune=False, modifiers=True, can_crit=True, ally=None):
+        """Healing to `targets` allies (raw: overhealing not taken out; the effective view beside it). modifiers:
+        the Hero's healing-done multiplier applies (a rune's own heal ignores caster modifiers: False). ally: the
+        ally index (0 the tank) or indexes it lands on, else the most injured."""
         if amount <= 0 or targets <= 0:
             return 0.0
         crit = self.p.spell_crit if crit is None else crit
@@ -276,6 +310,7 @@ class Sim:
         if rune:
             value *= RUNE_HEALING
         self.healing[source] += value
+        self._land(source, value / targets, targets, ally)
         return value / targets
 
     def shield(self, source, amount, rune=False):
@@ -315,6 +350,8 @@ class Sim:
             'mitigated_pct': sustain + TANK_INCOMING_PCT * reduction,
             'dps': sum(self.damage.values()) / d,
             'hps': sum(self.healing.values()) / d,
+            'ehps': sum(self.effective.values()) / d,
+            'effective': {k: v / d for k, v in sorted(self.effective.items(), key=lambda kv: -kv[1])},
             'aps': sum(self.absorbs.values()) / d,
             'sustain_pct': sustain,
             'damage': {k: v / d for k, v in sorted(self.damage.items(), key=lambda kv: -kv[1])},

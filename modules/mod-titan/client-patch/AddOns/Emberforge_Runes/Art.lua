@@ -2283,6 +2283,393 @@ EmberforgeRunesArt = {
                 "Hold",
             },
         },
+        [60] = {
+            rgb = { 1, 0.804, 0.431 },
+            hot = { 1, 0.933, 0.8 },
+            ink = { 1, 0.98, 0.941 },
+            muted = { 0.906, 0.816, 0.69 },
+            hue = { 1, 0.98, 0.561 },
+            inner = { 1, 0.965, 0.898 },
+            built = true,
+            core = "**Holy Shield** takes a share of your party's blows as **Burden**; " ..
+                    "**Avenger's Shield** returns it as **Aegis Wards** on you and every " ..
+                    "ally.",
+            asks = {
+                "How the Burden gathers",
+                "What the shield leaves",
+                "How you stand for them",
+            },
+            abilities = {
+                "Party",
+                "Your target",
+                "Holy Shield",
+                "Consecration",
+                "Judgement",
+                "Longer",
+                "Your ward",
+                "Party",
+                "Hammer of the Righteous",
+                "Two more",
+                "Hand of Sacrifice",
+                "Divine Protection",
+                "Righteous Defense",
+                "Blessing of Sanctuary",
+                "Heal",
+            },
+            texts = {
+                "The Oath takes 15% of your party's damage instead of 10%, and the " ..
+                        "Burden gathers 125% of what you take for them.",
+                "The Burden gathers 33% of your target's damage instead of 25%.",
+                "Each attack Holy Shield blocks adds 0.5% of your maximum health to the " ..
+                        "Burden.",
+                "Each Consecration tick adds 0.25% of your maximum health to the Burden " ..
+                        "for each enemy in it (1% a second at most).",
+                "Your Judgement adds 5% of your maximum health to the Burden.",
+                "The Aegis Wards last 22 sec and absorb 5% more.",
+                "Your own ward is 7% larger; the party's are half as large.",
+                "The party's wards are twice as large (15% of the Burden each).",
+                "Hammer of the Righteous adds 4.5% of your maximum health to every " ..
+                        "Aegis Ward still holding.",
+                "Avenger's Shield hits 2 more enemies, and its Burden strike deals 60% " ..
+                        "more.",
+                "Hand of Sacrifice's cooldown is 1 min shorter, and the Burden gathers " ..
+                        "50% more while it lasts.",
+                "Divine Protection's cooldown is 1 min shorter; it gives each party " ..
+                        "member within 30 yards a ward of 15% of your maximum health, and the " ..
+                        "Burden gathers three times as fast in it.",
+                "Righteous Defense adds 5% instead of 3%, and your target deals you 6% " ..
+                        "less damage for 6 sec.",
+                "The Oath's damage reaches you 35% lower (the Burden still gathers all " ..
+                        "of it).",
+                "When your own Aegis Ward is used up, you are healed for 9% of your " ..
+                        "maximum health.",
+            },
+            slots = {
+                "Burden",
+                "Aegis",
+                "Vow",
+            },
+        },
+        [61] = {
+            rgb = { 1, 0.471, 0.196 },
+            hot = { 1, 0.816, 0.718 },
+            ink = { 1, 0.949, 0.918 },
+            muted = { 0.906, 0.682, 0.596 },
+            hue = { 1, 0.604, 0.298 },
+            inner = { 1, 0.906, 0.855 },
+            built = true,
+            core = "**Immolate** raises a **Pyre**, **Incinerate** and **Shadow Bolt** add " ..
+                    "**Cinders**, and **Conflagrate** collapses it in a burst of fire.",
+            asks = {
+                "How the Pyre fills",
+                "What the collapse does",
+                "What the collapse leaves",
+            },
+            abilities = {
+                "Crits",
+                "Eight",
+                "Searing Pain",
+                "Immolate",
+                "Curse of Doom",
+                "Stronger",
+                "Splash",
+                "Faster",
+                "Chaos Bolt",
+                "Two kept",
+                "Burn",
+                "Soul Fire",
+                "Rain of Fire",
+                "Fire damage",
+                "Immolate",
+            },
+            texts = {
+                "A critical Incinerate or Shadow Bolt on the Pyre's enemy adds 2 " ..
+                        "Cinders.",
+                "The Pyre holds 8 Cinders.",
+                "Searing Pain on the Pyre's enemy adds 2 Cinders.",
+                "Your Immolate's ticks on the Pyre's enemy each add a Cinder.",
+                "While your Curse of Doom is on the Pyre's enemy, the Pyre burns twice " ..
+                        "as hard.",
+                "The collapse deals 35% more to the Pyre's enemy.",
+                "The collapse strikes the other enemies for 60% of its damage instead " ..
+                        "of 30%.",
+                "After a collapse, your next 3 Incinerates or Shadow Bolts cast 30% " ..
+                        "faster.",
+                "Chaos Bolt on the Pyre's enemy collapses the Pyre at 60% without " ..
+                        "spending its Cinders, and adds 1 Cinder (not 2).",
+                "A collapse leaves 2 of its Cinders in the Pyre.",
+                "Every enemy the collapse strikes burns for 45% more of its damage over " ..
+                        "6 sec.",
+                "Each Cinder a collapse spends takes 1.2 sec off your next Soul Fire " ..
+                        "within 10 sec (5 Cinders: instant).",
+                "A collapse rains ash on the Pyre's spot for 6 sec: 10% of your spell " ..
+                        "power as Fire damage each second to up to 5 enemies within 8 yards.",
+                "Each Cinder a collapse spends raises your Fire damage by 5% for 10 sec " ..
+                        "(25% at most).",
+                "Conflagrate and your Immolate deal 40% more to the Pyre's enemy.",
+            },
+            slots = {
+                "Kindling",
+                "Collapse",
+                "Ash",
+            },
+        },
+        [62] = {
+            rgb = { 0.784, 0.843, 0.941 },
+            hot = { 0.925, 0.945, 0.98 },
+            ink = { 0.98, 0.984, 0.996 },
+            muted = { 0.82, 0.831, 0.894 },
+            hue = { 0.957, 1, 1 },
+            inner = { 0.961, 0.973, 0.988 },
+            built = true,
+            core = "**Power Word: Shield** lays a **Silver Ward**; each shield that breaks " ..
+                    "gives a **Vigil**, and **Penance** spends them in a **Silver Nova** " ..
+                    "that wards the group.",
+            asks = {
+                "What the wards do",
+                "How the ring fills",
+                "What Penance does",
+            },
+            abilities = {
+                "Stronger",
+                "Heal",
+                "Renew",
+                "Binding Heal",
+                "Prayer of Mending",
+                "Half",
+                "Stronger",
+                "Echo",
+                "Prayer of Mending",
+                "Pain Suppression",
+                "Stronger",
+                "Faster",
+                "Heal",
+                "Greater Heal",
+                "Prayer of Healing",
+            },
+            texts = {
+                "Your Silver Wards absorb 40% more.",
+                "A Silver Ward that breaks heals its ally for 30% of its size.",
+                "Renew lays a Silver Ward of 100% of your spell power on its ally.",
+                "Binding Heal lays a Silver Ward of 25% of your spell power on its ally " ..
+                        "and on you.",
+                "Each jump of your Prayer of Mending lays a Silver Ward of 40% of your " ..
+                        "spell power.",
+                "Your shields also give a Vigil once they have absorbed half.",
+                "The Silver Nova's Wards are 4% stronger for each Vigil it spends (40% " ..
+                        "at 10).",
+                "The Silver Nova's Wards give half a Vigil each as they break.",
+                "The first 3 jumps of each Prayer of Mending give a Vigil each.",
+                "Pain Suppression's cooldown is 45 sec.",
+                "The Silver Nova's Wards are 30% stronger.",
+                "Penance's cooldown is 8 sec.",
+                "The Silver Nova also heals each ally it wards for 25% of its Ward.",
+                "Greater Heal also spends your Vigils: its ally gains a Silver Ward of " ..
+                        "260% of your spell power for each Vigil.",
+                "Prayer of Healing also spends your Vigils, as a Silver Nova 30% " ..
+                        "stronger on everyone it heals.",
+            },
+            slots = {
+                "Ward",
+                "Vigil",
+                "Penance",
+            },
+        },
+        [64] = {
+            rgb = { 0.667, 0.431, 0.922 },
+            hot = { 0.882, 0.8, 0.973 },
+            ink = { 0.965, 0.941, 0.992 },
+            muted = { 0.773, 0.667, 0.886 },
+            hue = { 0.824, 0.561, 1 },
+            inner = { 0.941, 0.898, 0.984 },
+            built = true,
+            core = "**Shear** and **Immolation Aura** tear **Soul Fragments** that circle " ..
+                    "you; **Soul Cleave** and your other spenders **consume** them to heal " ..
+                    "or shield you.",
+            asks = {
+                "How the souls are torn",
+                "How they are kept",
+                "How they are spent",
+            },
+            abilities = {
+                "Shear",
+                "Immolation Aura",
+                "Sigil of Chains",
+                "Fiery Brand",
+                "Throw Glaive",
+                "Fifteen",
+                "Ripened",
+                "Less damage",
+                "Fel Metamorphosis",
+                "Blur",
+                "Stronger",
+                "Over time",
+                "Spirit Bomb",
+                "Soul Barrier",
+                "Demon Spikes",
+            },
+            texts = {
+                "Each Shear has a 35% chance to shatter a second fragment.",
+                "Immolation Aura's middle pulse shatters fragments too: 2 from your " ..
+                        "target and 1 from each other enemy it burns.",
+                "Sigil of Chains' cooldown is 30 sec shorter; as it pulls, your target " ..
+                        "shatters 3 fragments and each other enemy it holds 1.",
+                "Fiery Brand's cooldown is 30 sec shorter; the branded enemy shatters a " ..
+                        "fragment each time you hit it, once a sec.",
+                "Each enemy Throw Glaive hits shatters a fragment.",
+                "Up to 15 fragments circle you instead of 10.",
+                "A fragment that has circled you 4 sec or more heals 30% more.",
+                "While 4 or more fragments circle you, you take 5% less damage.",
+                "In Fel Metamorphosis, fragments heal 35% more and each Shear shatters " ..
+                        "one more.",
+                "Blur also consumes every fragment into an absorb of 9% of your maximum " ..
+                        "health each, for 10 sec.",
+                "Soul Cleave's fragments heal 20% more.",
+                "Each fragment Soul Cleave consumes also heals 1.8% of your maximum " ..
+                        "health over 6 sec.",
+                "Spirit Bomb's fragments deal 14% of your attack power each and heal " ..
+                        "110% of a fragment's instead of half.",
+                "Soul Barrier's cooldown is 10 sec shorter, and its fragments add 7.5% " ..
+                        "each.",
+                "Demon Spikes consumes up to 5 fragments, and they heal 20% more.",
+            },
+            slots = {
+                "Harvest",
+                "Reliquary",
+                "Feast",
+            },
+        },
+        [65] = {
+            rgb = { 0.647, 0.373, 0.922 },
+            hot = { 0.878, 0.78, 0.973 },
+            ink = { 0.965, 0.937, 0.992 },
+            muted = { 0.765, 0.643, 0.886 },
+            hue = { 0.804, 0.494, 1 },
+            inner = { 0.937, 0.886, 0.984 },
+            built = true,
+            core = "**Shadow Word: Pain** and **Mind Sear** gather **Whispers** on every " ..
+                    "enemy; **Mind Blast** unleashes them all in a **Psychic Tide**.",
+            asks = {
+                "How the Whispers gather",
+                "What the Tide does",
+                "What the Tide leaves",
+            },
+            abilities = {
+                "Eight",
+                "Vampiric Touch",
+                "Devouring Plague",
+                "Two left",
+                "Mind Sear",
+                "Stronger",
+                "Weakened",
+                "Shadow Word: Death",
+                "Mind Blast",
+                "Shadow Word: Pain",
+                "Over time",
+                "Apparitions",
+                "Devouring Plague",
+                "Mind Sear",
+                "Echo",
+            },
+            texts = {
+                "Whispers gather up to 8 on an enemy.",
+                "Your Vampiric Touch's ticks add a Whisper to every enemy within 10 " ..
+                        "yards of its enemy.",
+                "Your Devouring Plague's ticks add 2 Whispers to its enemy and deal 25% " ..
+                        "more damage.",
+                "A Tide leaves 2 Whispers on each enemy it strikes.",
+                "Your Mind Sear also strikes its own target for half a tick, and adds a " ..
+                        "Whisper there.",
+                "The Tide deals 30% more damage.",
+                "Enemies the Tide strikes take 10% more Shadow damage from you for 8 " ..
+                        "sec.",
+                "Shadow Word: Death's Tide counts every Whisper twice.",
+                "Each enemy the Tide strikes takes 0.5 sec off Mind Blast's cooldown " ..
+                        "(2.5 sec at most).",
+                "The Tide renews your Shadow Word: Pain on every enemy it strikes and " ..
+                        "deals 15% more to them.",
+                "Every enemy the Tide strikes takes 40% of it again as Shadow damage " ..
+                        "over 6 sec.",
+                "Each enemy the Tide strikes with 3 or more Whispers looses a Shadowy " ..
+                        "Apparition at another enemy: 30% of your spell power as Shadow damage.",
+                "The Tide leaves your Devouring Plague on every enemy it strikes that " ..
+                        "lacks it, and deals 20% more to enemies carrying it.",
+                "For 5 sec after a Tide, your Mind Sear deals 35% more damage.",
+                "2 sec after a Tide, its echo strikes each enemy it struck for 35% of " ..
+                        "its damage.",
+            },
+            slots = {
+                "Whispers",
+                "Tide",
+                "Madness",
+            },
+        },
+        [66] = {
+            rgb = { 1, 0.902, 0.588 },
+            hot = { 1, 0.965, 0.855 },
+            ink = { 1, 0.988, 0.957 },
+            muted = { 0.906, 0.855, 0.753 },
+            hue = { 1, 1, 0.737 },
+            inner = { 1, 0.98, 0.925 },
+            built = true,
+            core = "Your **critical heals** light **Radiance** on your wings; **Seraphic " ..
+                    "Flare** spends it on the group, and the seraph saves one ally from " ..
+                    "death every 5 min.",
+            asks = {
+                "How the wings fill",
+                "What the crits spread",
+                "What the Flare does",
+            },
+            abilities = {
+                "Crit",
+                "Circle of Healing",
+                "Rejuvenation",
+                "Prayer of Mending",
+                "Swiftmend",
+                "Wider",
+                "Ancestral Awakening",
+                "Renew",
+                "Rejuvenation",
+                "Faster",
+                "Stronger",
+                "Crit",
+                "Guardian",
+                "Rejuvenation",
+                "Prayer of Healing",
+            },
+            texts = {
+                "Your heals have 5% more critical strike chance.",
+                "Circle of Healing heals 20% more, and each of its critical heals gives " ..
+                        "2 Radiance.",
+                "Your Rejuvenation's ticks can be critical (the Wings and the Blessing " ..
+                        "follow); every two critical ticks give a Radiance.",
+                "Your Prayer of Mending gives 2 Radiance as it jumps (on its 2nd and " ..
+                        "4th jump), critical or not.",
+                "Swiftmend is always critical, and gives 2 Radiance.",
+                "Wings of the Light always releases, and reaches up to 4 allies.",
+                "Guardian's Blessing heals for your Ancestral Awakening's share more " ..
+                        "(180% with its top rank).",
+                "Guardian's Blessing has a 40% chance to lay your Renew on its ally if " ..
+                        "they have none.",
+                "Wings of the Light heals allies carrying your Rejuvenation for 105% of " ..
+                        "the crit instead of 30%.",
+                "Divine Presence pulses every 3 sec, and its pulses can be critical; " ..
+                        "every two critical pulses give a Radiance.",
+                "Seraphic Flare heals 40% more.",
+                "Seraphic Flare has 50% more critical strike chance.",
+                "Seraphic Flare's target receives 40% more of your healing for 10 sec, " ..
+                        "and each Flare takes 10 sec off Guardian Seraph's cooldown.",
+                "Seraphic Flare lays a 9 sec Rejuvenation on each ally it heals who has " ..
+                        "none.",
+                "Prayer of Healing also spends your Radiance, as a Seraphic Flare 25% " ..
+                        "stronger.",
+            },
+            slots = {
+                "Radiance",
+                "Wings",
+                "Flare",
+            },
+        },
     },
     arcane = {
         rgb = { 0.725, 0.549, 1 },

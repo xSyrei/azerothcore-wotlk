@@ -2297,4 +2297,389 @@ EmberforgeRunesCatalog = {
           text = "Devastate, slam and stand." },
       },
     },
+    { id = 60,
+      name = "Rune of the Sworn Aegis",
+      role = "Tank (Paladin, Protection)",
+      roles = { "TANK" },
+      icon = "Ability_Rune_SwornAegis",
+      keywords = "paladin protection tank holy shield avenger's shield hammer of the righteous shield of " ..
+          "righteousness hand of sacrifice righteous defense divine protection consecration judgement blessing of " ..
+          "sanctuary burden oath aegis ward bodyguard party sworn",
+      slots = { "Burden", "Aegis", "Vow" },
+      builtFrom = "The damage you take, and take for your party",
+      spentWith = "Avenger's Shield (the Aegis Wards)",
+      resource = "Burden, up to your maximum health",
+      core = "While Holy Shield is on you, 10% of the damage each party member within 30 yards takes is taken by " ..
+          "you instead (the Oath). The damage you take builds Burden: 25% of what your target deals you, 3% of " ..
+          "what other enemies deal you, and all you take for your party; up to your maximum health. Avenger's " ..
+          "Shield sets it loose: 10% of the Burden as Holy damage to each enemy it hits, then an Aegis Ward on you " ..
+          "of 150% of the Burden and on each party member within 30 yards of 7.5%, for 15 sec, added to what is " ..
+          "left of the last. Hammer of the Righteous and Shield of Righteousness each take 3 sec off Avenger's " ..
+          "Shield. Hand of Sacrifice's ally is Sworn: their next ward is twice as large. Righteous Defense adds 3% " ..
+          "of your maximum health to the Burden, 1% more for each enemy at its ally. In Divine Protection the " ..
+          "Burden gathers twice as fast.",
+      loop = "Hold Holy Shield and face the boss; Hammer of the Righteous and Shield of Righteousness bring " ..
+          "Avenger's Shield round; throw it when the shield glows.",
+      mods = {
+        { name = "Heavy Oath",
+          text = "The Oath takes 15% of your party's damage instead of 10%, and the Burden gathers 125% of what " ..
+              "you take for them." },
+        { name = "Martyr's Resolve",
+          text = "The Burden gathers 33% of your target's damage instead of 25%." },
+        { name = "Shield of Grace",
+          text = "Each attack Holy Shield blocks adds 0.5% of your maximum health to the Burden." },
+        { name = "Consecrated Burden",
+          text = "Each Consecration tick adds 0.25% of your maximum health to the Burden for each enemy in it (1% " ..
+              "a second at most)." },
+        { name = "Judged Burden",
+          text = "Your Judgement adds 5% of your maximum health to the Burden." },
+        { name = "Lasting Aegis",
+          text = "The Aegis Wards last 22 sec and absorb 5% more." },
+        { name = "Bulwark of Faith",
+          text = "Your own ward is 7% larger; the party's are half as large." },
+        { name = "Shared Aegis",
+          text = "The party's wards are twice as large (15% of the Burden each)." },
+        { name = "Righteous Echo",
+          text = "Hammer of the Righteous adds 4.5% of your maximum health to every Aegis Ward still holding." },
+        { name = "Avenger's Return",
+          text = "Avenger's Shield hits 2 more enemies, and its Burden strike deals 60% more." },
+        { name = "Hand of the Sworn",
+          text = "Hand of Sacrifice's cooldown is 1 min shorter, and the Burden gathers 50% more while it lasts." },
+        { name = "Divine Guardian",
+          text = "Divine Protection's cooldown is 1 min shorter; it gives each party member within 30 yards a ward " ..
+              "of 15% of your maximum health, and the Burden gathers three times as fast in it." },
+        { name = "Righteous Intercession",
+          text = "Righteous Defense adds 5% instead of 3%, and your target deals you 6% less damage for 6 sec." },
+        { name = "Sanctified Oath",
+          text = "The Oath's damage reaches you 35% lower (the Burden still gathers all of it)." },
+        { name = "Unbroken Vow",
+          text = "When your own Aegis Ward is used up, you are healed for 9% of your maximum health." },
+      },
+      builds = {
+        { name = "The Shieldwall", mods = { "Martyr's Resolve", "Bulwark of Faith", "Righteous Intercession" },
+          text = "Face the boss, carry its blows, keep the ward for yourself." },
+        { name = "The Bodyguard", mods = { "Heavy Oath", "Shared Aegis", "Divine Guardian" },
+          text = "Take their pain; every throw shields the whole party." },
+        { name = "The Avenger", mods = { "Consecrated Burden", "Avenger's Return", "Righteous Intercession" },
+          text = "Consecrate the pack and throw the Burden back at it." },
+      },
+    },
+    { id = 61,
+      name = "Rune of the Ashen Pyre",
+      role = "Ranged DPS (Warlock, Destruction)",
+      roles = { "DAMAGER" },
+      icon = "Ability_Rune_AshenPyre",
+      keywords = "warlock destruction fire immolate incinerate shadow bolt conflagrate chaos bolt soul fire " ..
+          "shadowburn searing pain curse of doom rain of fire pyre cinders collapse ash",
+      slots = { "Kindling", "Collapse", "Ash" },
+      builtFrom = "Incinerate on your Immolate target",
+      spentWith = "Conflagrate",
+      resource = "Cinders, up to 5",
+      core = "Immolate raises a Pyre on its enemy for as long as your Immolate lasts; Immolate on another enemy " ..
+          "moves it there, Cinders and all. Each Incinerate or Shadow Bolt that hits the Pyre's enemy adds a " ..
+          "Cinder (up to 5). Every 2 sec the Pyre burns its enemy for 5% of your spell power as Fire damage for " ..
+          "each Cinder. Conflagrate on the Pyre's enemy collapses it: 50% of your spell power plus 40% for each " ..
+          "Cinder as Fire damage to it, and 30% of that to up to 4 other enemies within 8 yards; the Cinders are " ..
+          "spent. Conflagrate no longer consumes that Immolate. Chaos Bolt there adds 2 Cinders, Soul Fire 3; " ..
+          "Shadowburn collapses it at 70%.",
+      loop = "Immolate, three or four Incinerates, Conflagrate; Chaos Bolt when it is ready.",
+      mods = {
+        { name = "Dry Tinder",
+          text = "A critical Incinerate or Shadow Bolt on the Pyre's enemy adds 2 Cinders." },
+        { name = "Deep Pyre",
+          text = "The Pyre holds 8 Cinders." },
+        { name = "Searing Kindling",
+          text = "Searing Pain on the Pyre's enemy adds 2 Cinders." },
+        { name = "Smoldering Brand",
+          text = "Your Immolate's ticks on the Pyre's enemy each add a Cinder." },
+        { name = "Doom Kindling",
+          text = "While your Curse of Doom is on the Pyre's enemy, the Pyre burns twice as hard." },
+        { name = "Cataclysm",
+          text = "The collapse deals 35% more to the Pyre's enemy." },
+        { name = "Wildfire",
+          text = "The collapse strikes the other enemies for 60% of its damage instead of 30%." },
+        { name = "Updraft",
+          text = "After a collapse, your next 3 Incinerates or Shadow Bolts cast 30% faster." },
+        { name = "Chaos Collapse",
+          text = "Chaos Bolt on the Pyre's enemy collapses the Pyre at 60% without spending its Cinders, and adds " ..
+              "1 Cinder (not 2)." },
+        { name = "Rekindle",
+          text = "A collapse leaves 2 of its Cinders in the Pyre." },
+        { name = "Smoldering Ash",
+          text = "Every enemy the collapse strikes burns for 45% more of its damage over 6 sec." },
+        { name = "Soul Ash",
+          text = "Each Cinder a collapse spends takes 1.2 sec off your next Soul Fire within 10 sec (5 Cinders: " ..
+              "instant)." },
+        { name = "Rain of Ash",
+          text = "A collapse rains ash on the Pyre's spot for 6 sec: 10% of your spell power as Fire damage each " ..
+              "second to up to 5 enemies within 8 yards." },
+        { name = "Kindled Soul",
+          text = "Each Cinder a collapse spends raises your Fire damage by 5% for 10 sec (25% at most)." },
+        { name = "Ashen Brand",
+          text = "Conflagrate and your Immolate deal 40% more to the Pyre's enemy." },
+      },
+      builds = {
+        { name = "The Furnace", mods = { "Deep Pyre", "Cataclysm", "Soul Ash" },
+          text = "Eight Cinders, one huge collapse, an instant Soul Fire after it." },
+        { name = "The Wildfire", mods = { "Smoldering Brand", "Wildfire", "Rain of Ash" },
+          text = "Immolate the pack; every collapse spills over it." },
+        { name = "The Chaos Pyre", mods = { "Doom Kindling", "Chaos Collapse", "Soul Ash" },
+          text = "Doom on the Pyre, Chaos Bolt to break it twice a cycle." },
+      },
+    },
+    { id = 62,
+      name = "Rune of the Silver Aegis",
+      role = "Healer (Priest, Discipline)",
+      roles = { "HEALER" },
+      icon = "Ability_Rune_SilverAegis",
+      keywords = "priest discipline healer absorb shield power word shield penance flash heal binding heal renew " ..
+          "prayer of mending pain suppression greater heal prayer of healing weakened soul ward vigil nova silver " ..
+          "aegis",
+      slots = { "Ward", "Vigil", "Penance" },
+      builtFrom = "Your shields breaking",
+      spentWith = "Penance",
+      resource = "Vigils, up to 10",
+      core = "Power Word: Shield also lays a Silver Ward on its ally: a shield of 120% of your spell power for 15 " ..
+          "sec, added to what is left of the last, up to 400%. Each of your Power Word: Shields and Silver Wards " ..
+          "that breaks gives you a Vigil (up to 10). Penance spends every Vigil as its last bolt lands, in a " ..
+          "Silver Nova: its target and the 4 allies nearest it each gain a Silver Ward of 50% of your spell power " ..
+          "for each Vigil (the Nova's Wards give no Vigils). Flash Heal or Binding Heal on an ally under Weakened " ..
+          "Soul lays a Ward of 50%; Pain Suppression fills your Vigils and lays one of 300%; Renew on a Warded " ..
+          "ally keeps the Ward 15 sec longer.",
+      loop = "Shield whoever has no Weakened Soul, keep Renew and Prayer of Mending going, and Penance the tank " ..
+          "when it is ready.",
+      mods = {
+        { name = "Tempered Ward",
+          text = "Your Silver Wards absorb 40% more." },
+        { name = "Hallowed Ward",
+          text = "A Silver Ward that breaks heals its ally for 30% of its size." },
+        { name = "Renewed Ward",
+          text = "Renew lays a Silver Ward of 100% of your spell power on its ally." },
+        { name = "Binding Ward",
+          text = "Binding Heal lays a Silver Ward of 25% of your spell power on its ally and on you." },
+        { name = "Mending Ward",
+          text = "Each jump of your Prayer of Mending lays a Silver Ward of 40% of your spell power." },
+        { name = "Steadfast Vigil",
+          text = "Your shields also give a Vigil once they have absorbed half." },
+        { name = "Deep Vigil",
+          text = "The Silver Nova's Wards are 4% stronger for each Vigil it spends (40% at 10)." },
+        { name = "Echoing Vigil",
+          text = "The Silver Nova's Wards give half a Vigil each as they break." },
+        { name = "Mending Vigil",
+          text = "The first 3 jumps of each Prayer of Mending give a Vigil each." },
+        { name = "Suppressing Vigil",
+          text = "Pain Suppression's cooldown is 45 sec." },
+        { name = "Radiant Penance",
+          text = "The Silver Nova's Wards are 30% stronger." },
+        { name = "Swift Penance",
+          text = "Penance's cooldown is 8 sec." },
+        { name = "Mending Penance",
+          text = "The Silver Nova also heals each ally it wards for 25% of its Ward." },
+        { name = "Greater Aegis",
+          text = "Greater Heal also spends your Vigils: its ally gains a Silver Ward of 260% of your spell power " ..
+              "for each Vigil." },
+        { name = "Prayer of Shielding",
+          text = "Prayer of Healing also spends your Vigils, as a Silver Nova 30% stronger on everyone it heals." },
+      },
+      builds = {
+        { name = "The Bulwark", mods = { "Tempered Ward", "Steadfast Vigil", "Radiant Penance" },
+          text = "Thick wards, a fast ring, a huge nova." },
+        { name = "The Mending Choir", mods = { "Mending Ward", "Mending Vigil", "Mending Penance" },
+          text = "Prayer of Mending feeds everything." },
+        { name = "The Tank's Wall", mods = { "Hallowed Ward", "Steadfast Vigil", "Greater Aegis" },
+          text = "The Vigils on one ally, a Greater Heal's wall." },
+      },
+    },
+    { id = 64,
+      name = "Rune of the Soul Reliquary",
+      role = "Tank (Demon Hunter, Vengeance)",
+      roles = { "TANK" },
+      icon = "Ability_Rune_SoulReliquary",
+      keywords = "demon hunter vengeance tank shear soul cleave immolation aura demon spikes spirit bomb soul " ..
+          "barrier sigil of chains fiery brand throw glaive blur fel metamorphosis soul fragments heal reliquary",
+      slots = { "Harvest", "Reliquary", "Feast" },
+      builtFrom = "Shear and Immolation Aura (Soul Fragments)",
+      spentWith = "Soul Cleave, Demon Spikes, Spirit Bomb, Soul Barrier",
+      resource = "Soul Fragments, up to 10",
+      core = "Each Shear shatters a Soul Fragment from its target, and Immolation Aura one from each enemy it " ..
+          "burns at its first pulse and at its last. The fragments circle you, up to 10, each for 30 sec; past 10 " ..
+          "the oldest is lost. Soul Cleave consumes every fragment you hold, each healing you for 6% of your " ..
+          "maximum health. Demon Spikes consumes up to 3 so. Spirit Bomb consumes them all for damage instead: " ..
+          "each adds 8% of your attack power as Fire damage to every enemy around you and heals you for 3%. Soul " ..
+          "Barrier consumes them all into a barrier of 6% of your maximum health each.",
+      loop = "Shear and Immolation Aura fill the ring; Soul Cleave or Demon Spikes when it hurts.",
+      mods = {
+        { name = "Rending Shear",
+          text = "Each Shear has a 35% chance to shatter a second fragment." },
+        { name = "Searing Harvest",
+          text = "Immolation Aura's middle pulse shatters fragments too: 2 from your target and 1 from each other " ..
+              "enemy it burns." },
+        { name = "Chained Souls",
+          text = "Sigil of Chains' cooldown is 30 sec shorter; as it pulls, your target shatters 3 fragments and " ..
+              "each other enemy it holds 1." },
+        { name = "Branded Harvest",
+          text = "Fiery Brand's cooldown is 30 sec shorter; the branded enemy shatters a fragment each time you " ..
+              "hit it, once a sec." },
+        { name = "Glaive Harvest",
+          text = "Each enemy Throw Glaive hits shatters a fragment." },
+        { name = "Deep Reliquary",
+          text = "Up to 15 fragments circle you instead of 10." },
+        { name = "Ripened Souls",
+          text = "A fragment that has circled you 4 sec or more heals 30% more." },
+        { name = "Soul Ward",
+          text = "While 4 or more fragments circle you, you take 5% less damage." },
+        { name = "Demonic Reliquary",
+          text = "In Fel Metamorphosis, fragments heal 35% more and each Shear shatters one more." },
+        { name = "Blurred Reliquary",
+          text = "Blur also consumes every fragment into an absorb of 9% of your maximum health each, for 10 sec." },
+        { name = "Gorge",
+          text = "Soul Cleave's fragments heal 20% more." },
+        { name = "Lingering Feast",
+          text = "Each fragment Soul Cleave consumes also heals 1.8% of your maximum health over 6 sec." },
+        { name = "Volatile Souls",
+          text = "Spirit Bomb's fragments deal 14% of your attack power each and heal 110% of a fragment's instead " ..
+              "of half." },
+        { name = "Bulwark of Souls",
+          text = "Soul Barrier's cooldown is 10 sec shorter, and its fragments add 7.5% each." },
+        { name = "Spiked Feast",
+          text = "Demon Spikes consumes up to 5 fragments, and they heal 20% more." },
+      },
+      builds = {
+        { name = "The Hoarder", mods = { "Searing Harvest", "Deep Reliquary", "Volatile Souls" },
+          text = "Burn the pack, hold fifteen souls, blow them up." },
+        { name = "The Glutton", mods = { "Rending Shear", "Ripened Souls", "Gorge" },
+          text = "Let the souls ripen, then devour them all." },
+        { name = "The Spiked Wall", mods = { "Branded Harvest", "Soul Ward", "Spiked Feast" },
+          text = "Brand it, keep the ring full, eat on the spikes." },
+      },
+    },
+    { id = 65,
+      name = "Rune of the Thousand Whispers",
+      role = "Ranged DPS (Priest, Shadow)",
+      roles = { "DAMAGER" },
+      icon = "Ability_Rune_ThousandWhispers",
+      keywords = "priest shadow shadow word: pain mind sear mind blast mind flay shadow word: death vampiric touch " ..
+          "devouring plague whispers psychic tide madness aoe thousand whispers",
+      slots = { "Whispers", "Tide", "Madness" },
+      builtFrom = "Shadow Word: Pain and Mind Sear ticks",
+      spentWith = "Mind Blast or Shadow Word: Death",
+      resource = "Whispers, up to 5 an enemy",
+      core = "Each tick of your Shadow Word: Pain adds a Whisper to its enemy (up to 5); each tick of Mind Sear " ..
+          "adds one to every enemy it strikes and leaves your Shadow Word: Pain on those without it; each tick of " ..
+          "Mind Flay adds one to its target. Mind Blast unleashes a Psychic Tide at its target: every enemy within " ..
+          "10 yards that carries your Whispers takes 16% of your spell power as Shadow damage for each Whisper, " ..
+          "and Mind Blast's target takes 60% more. The Whispers are spent. Shadow Word: Death unleashes the Tide " ..
+          "too.",
+      loop = "Shadow Word: Pain and Vampiric Touch on the target, Mind Sear into the pack, then Mind Blast and " ..
+          "Shadow Word: Death whenever they are ready.",
+      mods = {
+        { name = "Restless Whispers",
+          text = "Whispers gather up to 8 on an enemy." },
+        { name = "Vampiric Whispers",
+          text = "Your Vampiric Touch's ticks add a Whisper to every enemy within 10 yards of its enemy." },
+        { name = "Plague Whispers",
+          text = "Your Devouring Plague's ticks add 2 Whispers to its enemy and deal 25% more damage." },
+        { name = "Echoing Whispers",
+          text = "A Tide leaves 2 Whispers on each enemy it strikes." },
+        { name = "Searing Whispers",
+          text = "Your Mind Sear also strikes its own target for half a tick, and adds a Whisper there." },
+        { name = "Crashing Tide",
+          text = "The Tide deals 30% more damage." },
+        { name = "Undertow",
+          text = "Enemies the Tide strikes take 10% more Shadow damage from you for 8 sec." },
+        { name = "Deathly Tide",
+          text = "Shadow Word: Death's Tide counts every Whisper twice." },
+        { name = "Rising Tide",
+          text = "Each enemy the Tide strikes takes 0.5 sec off Mind Blast's cooldown (2.5 sec at most)." },
+        { name = "Tide of Pain",
+          text = "The Tide renews your Shadow Word: Pain on every enemy it strikes and deals 15% more to them." },
+        { name = "Lingering Madness",
+          text = "Every enemy the Tide strikes takes 40% of it again as Shadow damage over 6 sec." },
+        { name = "Shadowy Apparitions",
+          text = "Each enemy the Tide strikes with 3 or more Whispers looses a Shadowy Apparition at another " ..
+              "enemy: 30% of your spell power as Shadow damage." },
+        { name = "Devouring Madness",
+          text = "The Tide leaves your Devouring Plague on every enemy it strikes that lacks it, and deals 20% " ..
+              "more to enemies carrying it." },
+        { name = "Searing Madness",
+          text = "For 5 sec after a Tide, your Mind Sear deals 35% more damage." },
+        { name = "Echoing Tide",
+          text = "2 sec after a Tide, its echo strikes each enemy it struck for 35% of its damage." },
+      },
+      builds = {
+        { name = "The Choir", mods = { "Restless Whispers", "Tide of Pain", "Devouring Madness" },
+          text = "Eight Whispers on everyone, Pain and Plague spread by the Tide." },
+        { name = "The Undertow", mods = { "Searing Whispers", "Undertow", "Searing Madness" },
+          text = "Mind Sear never stops; every Tide makes it hit harder." },
+        { name = "The Echoing Mind", mods = { "Echoing Whispers", "Crashing Tide", "Echoing Tide" },
+          text = "Every Tide breaks twice and leaves Whispers behind." },
+      },
+    },
+    { id = 66,
+      name = "Rune of the Seraphic Form",
+      role = "Healer (Priest / Druid)",
+      roles = { "HEALER" },
+      icon = "Ability_Rune_SeraphicForm",
+      keywords = "priest druid holy restoration healer seraph wings guardian spirit tree of life circle of healing " ..
+          "prayer of mending rejuvenation swiftmend renew nourish prayer of healing ancestral awakening crit " ..
+          "radiance flare seraphic form",
+      slots = { "Radiance", "Wings", "Flare" },
+      builtFrom = "Your critical heals",
+      spentWith = "Seraphic Flare",
+      resource = "Radiance, up to 5",
+      core = "You take the form of a seraph, for good. Your healing spells are 15% more effective. Your critical " ..
+          "heals have a 50% chance to heal up to 3 other injured allies within 15 yards of the target for 30% of " ..
+          "the critical heal (Wings of the Light), and heal the lowest-health party member within 40 yards for 90% " ..
+          "of it (Guardian's Blessing). Every 5 sec each party member within 40 yards is healed for 6% of their " ..
+          "maximum health (Divine Presence). Each critical heal gives a Radiance (up to 5); Seraphic Flare, in " ..
+          "Guardian Spirit's place, spends them all: its target and the 4 injured allies nearest it are each " ..
+          "healed for 90% of your spell power per Radiance. If a party member within 40 yards would die, they are " ..
+          "healed for 150% of their maximum health instead, once every 5 min for the whole party (Guardian " ..
+          "Seraph). Tree of Life's button changes the seraph's look.",
+      loop = "Circle of Healing and Prayer of Mending on cooldown, Rejuvenation and Renew on the tank; press " ..
+          "Seraphic Flare when the wings blaze.",
+      mods = {
+        { name = "Searing Halo",
+          text = "Your heals have 5% more critical strike chance." },
+        { name = "Circle of Radiance",
+          text = "Circle of Healing heals 20% more, and each of its critical heals gives 2 Radiance." },
+        { name = "Verdant Radiance",
+          text = "Your Rejuvenation's ticks can be critical (the Wings and the Blessing follow); every two " ..
+              "critical ticks give a Radiance." },
+        { name = "Mending Feathers",
+          text = "Your Prayer of Mending gives 2 Radiance as it jumps (on its 2nd and 4th jump), critical or not." },
+        { name = "Swift Ascent",
+          text = "Swiftmend is always critical, and gives 2 Radiance." },
+        { name = "Wide Wings",
+          text = "Wings of the Light always releases, and reaches up to 4 allies." },
+        { name = "Ancestral Seraph",
+          text = "Guardian's Blessing heals for your Ancestral Awakening's share more (180% with its top rank)." },
+        { name = "Renewing Blessing",
+          text = "Guardian's Blessing has a 40% chance to lay your Renew on its ally if they have none." },
+        { name = "Verdant Wings",
+          text = "Wings of the Light heals allies carrying your Rejuvenation for 105% of the crit instead of 30%." },
+        { name = "Radiant Presence",
+          text = "Divine Presence pulses every 3 sec, and its pulses can be critical; every two critical pulses " ..
+              "give a Radiance." },
+        { name = "Blinding Flare",
+          text = "Seraphic Flare heals 40% more." },
+        { name = "Ascension",
+          text = "Seraphic Flare has 50% more critical strike chance." },
+        { name = "Guardian Flare",
+          text = "Seraphic Flare's target receives 40% more of your healing for 10 sec, and each Flare takes 10 " ..
+              "sec off Guardian Seraph's cooldown." },
+        { name = "Rejuvenating Flare",
+          text = "Seraphic Flare lays a 9 sec Rejuvenation on each ally it heals who has none." },
+        { name = "Prayer of Light",
+          text = "Prayer of Healing also spends your Radiance, as a Seraphic Flare 25% stronger." },
+      },
+      builds = {
+        { name = "The Seraph", mods = { "Searing Halo", "Wide Wings", "Ascension" },
+          text = "More crits, wider wings, a Flare that crits most of the time." },
+        { name = "The Grove Angel", mods = { "Verdant Radiance", "Verdant Wings", "Rejuvenating Flare" },
+          text = "Rejuvenation crits fill the wings, and the Flare plants more." },
+        { name = "The Ancestral Guardian", mods = { "Mending Feathers", "Ancestral Seraph", "Guardian Flare" },
+          text = "The Shaman's gift, and a safety net back to Guardian Spirit's pace." },
+      },
+    },
 }
