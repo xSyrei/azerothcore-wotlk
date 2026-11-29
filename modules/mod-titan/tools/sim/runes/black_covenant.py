@@ -31,7 +31,7 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 48, 'Black Covenant', 'tank', 'dixecups'
 # Catalog.lua (Rune of the Black Covenant), the enum CovenantModifier (tank_runes.cpp:188-194).
 SLOTS = [
-    ['Voidforged Plate', 'Nether Insulation', 'Hungry Covenant', 'Blood Pact', 'Earthen Pact'],
+    ['Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Blood Pact', 'Earthen Pact'],
     ['Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Corrupted Drain', 'Frostbound Siphon'],
     ["Guardian Manifest", "Legion's Rebuke", 'Frequent Petition', 'Judgment of the Void', 'Blood Intercession'],
 ]
@@ -43,12 +43,15 @@ TICK = 0.1
 RUNE_SHIELD, RUNE_HEALING = engine.RUNE_SHIELD, engine.RUNE_HEALING
 # The Tank Foundation: no NPC crits (5% at a same-level Hero with no defense over the cap; melee x2, spells x1.5).
 FOUNDATION = PHYSICAL_SHARE * 0.05 / 1.05 + (1 - PHYSICAL_SHARE) * 0.025 / 1.025
+# The pack model is the engine's (engine.TANK_PACK_GROWTH, Sim.tank_incoming): a pack of 5 deals 1.4x a lone
+# enemy's, and reductions are scored at that incoming.
 
 
 class Tank:
     def __init__(self, sim):
         self.sim = sim
         self.hp = sim.p.max_health
+        self.rate = sim.tank_incoming()             # share of health a second, raw (the pack model's)
         self.shields = {}           # name -> [left, until, share of the incoming it can take]
         self.reductions = {}        # name -> [fraction of all incoming, until]
         self.missing = 0.0
@@ -85,9 +88,9 @@ class Tank:
             if until <= t - 1e-9:
                 del self.reductions[name]
                 continue
-            sim.reduce(name, fraction, TICK)
+            sim.reduce(name, fraction, TICK)            # scored at the engine's incoming
             kept *= 1.0 - fraction
-        raw = damage = INCOMING * self.hp * TICK * kept
+        raw = damage = self.rate * self.hp * TICK * kept
         for name, s in sorted(self.shields.items(), key=lambda kv: kv[1][1]):
             if s[1] <= t - 1e-9:
                 del self.shields[name]
@@ -135,6 +138,18 @@ BLOOD_INTERCESSION_CUT = 2.0                            # :282
 VOID_JUDGMENT_SP, BLOOD_INTERCESSION_PCT = 0.25, 1.0    # :283
 SHADOW_WARD_SP = 0.8068                                 # spell_warlock.cpp spell_warl_shadow_ward
 RUNE_BACK = 10.0
+# ---- the rework (rune-rework/48_BlackCovenant.md) ----
+CORE_PLATE_ARMOR = 2500         # Voidforged Plate's 2500 armor (at 60) now in Covenant Armor itself
+OVERCAP_PER_1000, OVERCAP_MOST = 0.8, 10.0      # armor past the 75% cap: 0.8% less physical a 1,000, 10% at most
+ABYSSAL_PER_1000, ABYSSAL_MOST = 1.6, 18.0      # Abyssal Plate: 1.6% a 1,000, 18% at most
+INSULATION_NEW_PCT = 18                         # Nether Insulation: 8% -> 18% less magic damage
+HUNGRY_HEAL_PCT, HUNGRY_EVERY = 0.5, 2.0        # Hungry Covenant: Lash also heals 0.5%, 2 sec apart
+SIPHON_NEW_SP, SIPHON_NEW_HEAL, DEEP_NEW_HEAL = 0.45, 1.25, 2.25   # Soul Siphon: 45% of spell power, 1.25% a tick
+HOLLOW_LESS, HOLLOW_SEC = 0.16, 15.0            # Soul Siphon's victim Hollowed: deals the Hero 16% less, 15 sec
+UNFETTERED_HOLLOW_LESS = 0.20                   # Unfettered Drain: Hollowed 20%
+CORRUPTED_HEAL = 0.5                            # Corrupted Drain: 0.5% more healed a tick
+LASH_SP = 0.8                   # Covenant Lash: 100% -> 80% of spell power (the damage line)
+COVENANT_NEW_LESS = 0.0         # Covenant Armor: its flat 6% less damage taken goes (armor past the cap instead)
 
 SEARING_PAIN, DRAIN_LIFE, SHADOW_WARD = D.rank_at(5676), D.rank_at(689), D.rank_at(6229)
 BLOOD_STRIKE, BLOOD_BOIL, JUDGEMENT = D.rank_at(45902), D.rank_at(48721), D.rank_at(20271)
@@ -145,6 +160,13 @@ def armor_kept(sim, armor):
     level = sim.p.level
     level = level + 4.5 * (level - 59) if level > 59 else level
     return 1.0 - min(0.75, armor / (armor + 85.0 * level + 400.0))
+
+
+def cap_armor(sim):
+    """The armor that reaches the 75% cap against a level 60 attacker."""
+    level = sim.p.level
+    level = level + 4.5 * (level - 59) if level > 59 else level
+    return 3.0 * (85.0 * level + 400.0)
 
 
 def simulate(sim, picks):
@@ -164,12 +186,16 @@ def simulate(sim, picks):
     def bind(sim):
         st['bound'] = True
         tank.reduce('Tank Foundation', FOUNDATION, sim.duration + 1)
-        tank.reduce('Covenant Armor', COVENANT_LESS, sim.duration + 1)
-        armor = sim.p.armor * (1 + ARMOR_SHARE) + (VOIDFORGED_ARMOR if pick(0, 'Voidforged Plate') else 0)
+        tank.reduce('Covenant Armor', COVENANT_NEW_LESS, sim.duration + 1)
+        armor = sim.p.armor * (1 + ARMOR_SHARE) + CORE_PLATE_ARMOR
         tank.reduce('Covenant Armor (armor)', 1.0 - armor_kept(sim, armor) / armor_kept(sim, sim.p.armor),
                     sim.duration + 1, 'physical')
+        over = max(0.0, armor - cap_armor(sim)) / 1000.0     # armor past the cap: TakenShare, before armor
+        per, most = (ABYSSAL_PER_1000, ABYSSAL_MOST) if pick(0, 'Abyssal Plate') else (OVERCAP_PER_1000, OVERCAP_MOST)
+        st['overcap'] = min(most, over * per)
+        tank.reduce('Covenant Armor (past the cap)', st['overcap'] / 100.0, sim.duration + 1, 'physical')
         if pick(0, 'Nether Insulation'):
-            tank.reduce('Nether Insulation', INSULATION_PCT / 100.0, sim.duration + 1, 'magic')
+            tank.reduce('Nether Insulation', INSULATION_NEW_PCT / 100.0, sim.duration + 1, 'magic')
 
     def curse(sim):
         st['cursed'] += 1
@@ -182,6 +208,9 @@ def simulate(sim, picks):
     def lash(sim):
         damage = sp * LASH_SP
         rune_strike(sim, 'Covenant Lash', damage, 'shadow')
+        if pick(0, 'Hungry Covenant') and sim.t - st.get('hungry_at', -1e9) >= HUNGRY_EVERY - 1e-9:
+            st['hungry_at'] = sim.t
+            tank.heal('Hungry Covenant', pct(HUNGRY_HEAL_PCT) * RUNE_HEALING)
         if interceding():
             rebuke = pick(2, "Legion's Rebuke")
             more = min(n - 1, REBUKE_TARGETS if rebuke else LASH_CLEAVE_TARGETS)
@@ -190,11 +219,15 @@ def simulate(sim, picks):
 
     def siphon_tick(sim):
         """SiphonTick (tank_runes.cpp:1236-1277)."""
-        damage = sp * (UNFETTERED_SP if pick(1, 'Unfettered Drain') else SIPHON_SP)
+        damage = sp * SIPHON_NEW_SP
         if pick(1, 'Corrupted Drain'):          # their Corruption kept on the victim
             damage *= CORRUPTED_DRAIN
         rune_strike(sim, 'Soul Siphon', damage, 'shadow')
-        heal = DEEP_HEAL if pick(1, 'Deep Extraction') else SIPHON_HEAL
+        heal = DEEP_NEW_HEAL if pick(1, 'Deep Extraction') else SIPHON_NEW_HEAL
+        if pick(1, 'Corrupted Drain'):
+            heal += CORRUPTED_HEAL
+        hollow = UNFETTERED_HOLLOW_LESS if pick(1, 'Unfettered Drain') else HOLLOW_LESS
+        tank.reduce('Hollowed (Soul Siphon)', hollow / n, HOLLOW_SEC)       # the drained one: a share of the pack
         if pick(1, 'Frostbound Siphon'):        # their Frost Fever kept on the victim
             rune_strike(sim, 'Frostbound Siphon', sp * FROSTBOUND_SP, 'frost')
             heal += FROSTBOUND_HEAL

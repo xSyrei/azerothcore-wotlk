@@ -98,19 +98,27 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90752, 0, 0, 0, 0, 'Stormbound Conduit - secondary arc'),
 (90754, 0.147, 0, 0, 0, 'Stormbound Conduit - Lightning Shield retaliation');
 
--- The Rune of Echoing Thunder: Thunder Clap (every rank) leaves its Thunderfield; Shield Slam (every rank) landed
--- in it releases a Thunder Echo.
+-- The Rune of Echoing Thunder: Thunder Clap (every rank) releases the Thunder and lays its Thunderfield (Revenge's
+-- release: spell_titan_rune_extended_hit); the rune's aura hears the Hero's dodges, parries and blocks. Shield Slam
+-- is no longer the rune's (spell_titan_rune_shield_slam is gone).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_thunder_clap',
-    'spell_titan_rune_shield_slam');
+    'spell_titan_rune_shield_slam', 'spell_titan_rune_echoing_thunder');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-6343, 'spell_titan_rune_thunder_clap'),
-(-23922, 'spell_titan_rune_shield_slam');
+(90770, 'spell_titan_rune_echoing_thunder');
 
--- The echo's damage is the script's (a share of Shield Slam's, power already in it); the absorb's too.
+-- Its procs: melee attacks on the Hero (swings and melee abilities) they dodge, parry or block.
+DELETE FROM `spell_proc` WHERE `SpellId` = 90770;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(90770, 0, 0, 0, 0, 0, 40, 7, 0, 8304, 0, 0, 0, 100, 0, 0);
+
+-- The strike's damage is the script's (attack power and the Thunder released, power already in it); the ward's too.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (90774, 90776);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(90774, 0, 0, 0, 0, 'Echoing Thunder - Thunder Echo'),
-(90776, 0, 0, 0, 0, 'Echoing Thunder - Sheltering Reverberation');
+(90774, 0, 0, 0, 0, 'Echoing Thunder - Thunder Strike'),
+(90776, 0, 0, 0, 0, 'Echoing Thunder - Thunder Ward');
 
 -- The Rune of the Wellspring: Chain Heal (every rank) jumps once more and favors the Earth Shield wearer; Earth
 -- Shield's heal flows on (Flowing Waters).
@@ -345,14 +353,23 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 -- Three druid runes (their own dossiers): Elune's Guardian (Starfire calls the owls), Astral Convergence (Wrath and
 -- Starfire in turn; Wrath also spends Twilight Hunt's mark), Ursoc's Champion (Barkskin raises the guard, Maul
--- releases it), every rank.
+-- releases it; the rune's aura hears every swing), every rank.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_starfire', 'spell_titan_rune_wrath',
-    'spell_titan_rune_barkskin', 'spell_titan_rune_maul');
+    'spell_titan_rune_barkskin', 'spell_titan_rune_maul', 'spell_titan_rune_ursocs_champion');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-2912, 'spell_titan_rune_starfire'),
 (-5176, 'spell_titan_rune_wrath'),
 (22812, 'spell_titan_rune_barkskin'),
-(-6807, 'spell_titan_rune_maul');
+(-6807, 'spell_titan_rune_maul'),
+(91340, 'spell_titan_rune_ursocs_champion');
+
+-- Ursoc's Champion's procs: the Hero's own auto attacks, landed or not (each main-hand swing brings Barkskin
+-- back sooner in Bear Form).
+DELETE FROM `spell_proc` WHERE `SpellId` = 91340;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(91340, 0, 0, 0, 0, 0, 4, 0, 0, 12287, 0, 0, 0, 100, 0, 0);
 
 -- The Extended Options' other abilities, every rank: Lightning Bolt, Frostbolt, Lava Burst, Scorch, Arcane Shot,
 -- Chain Heal and Holy Shock (their hits and heals, to the runes that answer them); Evocation (Arcane Mind, Astral
@@ -454,12 +471,21 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93376, 'spell_titan_rune_trueshot'),
 (93377, 'spell_titan_rune_trueshot');
 
--- The Evergrove's Lifebound (Lifebloom's bloom, its druid the original caster); Iron Reckoning's bulwark.
+-- The Evergrove's Lifebound (Lifebloom's bloom, its druid the original caster); Iron Reckoning's bulwark, and its
+-- aura hearing the Hero's blocks.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_lifebloom_bloom',
-    'spell_titan_rune_iron_bulwark');
+    'spell_titan_rune_iron_bulwark', 'spell_titan_rune_iron_reckoning');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (33778, 'spell_titan_rune_lifebloom_bloom'),
-(93466, 'spell_titan_rune_iron_bulwark');
+(93466, 'spell_titan_rune_iron_bulwark'),
+(93450, 'spell_titan_rune_iron_reckoning');
+
+-- Iron Reckoning's procs: melee attacks on the Hero (swings and melee abilities) they block, in part or in full.
+DELETE FROM `spell_proc` WHERE `SpellId` = 93450;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(93450, 0, 0, 0, 0, 0, 40, 7, 0, 8256, 0, 0, 0, 100, 0, 0);
 
 -- The Extended Options' strikes, heals and shields: shares of the Hero's power and hits, no bonuses of their own.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (91636, 91637, 91638, 91639, 91641, 91660, 91661, 91662, 91663,
@@ -540,11 +566,8 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93193, 0, 0, 0, 0, 'Wellspring - Riptide Spring'),
 (93194, 0, 0, 0, 0, 'Wellspring - Jade Current'),
 (93195, 0, 0, 0, 0, 'Wellspring - Shielded Spring'),
-(93216, 0, 0, 0, 0, 'Echoing Thunder - Thunder Burst'),
-(93217, 0, 0, 0, 0, 'Echoing Thunder - Stormheart'),
 (93219, 0, 0, 0, 0, 'Echoing Thunder - Flame Echo tick'),
 (93220, 0, 0, 0, 0, 'Echoing Thunder - Frost Echo'),
-(93222, 0, 0, 0, 0, 'Echoing Thunder - Tidal Shield'),
 (93241, 0, 0, 0, 0, 'Stormbound Conduit - Starbound Circuit'),
 (93242, 0, 0, 0, 0, 'Stormbound Conduit - Shocking Surge'),
 (93266, 0, 0, 0, 0, 'Shattered Sun - Lunar Shard'),

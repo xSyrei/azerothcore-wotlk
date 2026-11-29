@@ -34,7 +34,7 @@ RUNE, NAME, ROLE, PROFILE = 41, "Ursoc's Champion", 'tank', 'dixecups'
 # Catalog.lua (Rune of Ursoc's Champion), the enum UrsocModifier (runes.cpp:1751-1756).
 SLOTS = [
     ['Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Stoneguard', 'Thunderbear'],
-    ['Long Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Earthshock Roar'],
+    ['Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Earthshock Roar'],
     ['Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Lifebloom Hide', 'Shielding Roots'],
 ]
 
@@ -45,12 +45,15 @@ TICK = 0.1
 RUNE_SHIELD, RUNE_HEALING = engine.RUNE_SHIELD, engine.RUNE_HEALING
 # The Tank Foundation: no NPC crits (5% at a same-level Hero with no defense over the cap; melee x2, spells x1.5).
 FOUNDATION = PHYSICAL_SHARE * 0.05 / 1.05 + (1 - PHYSICAL_SHARE) * 0.025 / 1.025
+# The pack model is the engine's (engine.TANK_PACK_GROWTH, Sim.tank_incoming): a pack of 5 deals 1.4x a lone
+# enemy's, and reductions are scored at that incoming.
 
 
 class Tank:
     def __init__(self, sim):
         self.sim = sim
         self.hp = sim.p.max_health
+        self.rate = sim.tank_incoming()             # share of health a second, raw (the pack model's)
         self.shields = {}           # name -> [left, until, share of the incoming it can take]
         self.reductions = {}        # name -> [fraction of all incoming, until]
         self.missing = 0.0
@@ -87,9 +90,9 @@ class Tank:
             if until <= t - 1e-9:
                 del self.reductions[name]
                 continue
-            sim.reduce(name, fraction, TICK)
+            sim.reduce(name, fraction, TICK)            # scored at the engine's incoming
             kept *= 1.0 - fraction
-        raw = damage = INCOMING * self.hp * TICK * kept
+        raw = damage = self.rate * self.hp * TICK * kept
         for name, s in sorted(self.shields.items(), key=lambda kv: kv[1][1]):
             if s[1] <= t - 1e-9:
                 del self.shields[name]
@@ -120,13 +123,25 @@ GUARD_SEC, LONG_GUARD_SEC, SWIPE_GUARD_SEC = 16.0, 2.0, 1.0     # runes.cpp:1764
 CHALLENGE_SEC = 3.0                                     # :1765
 BARKSKIN_SOONER, MAUL_SOONER = 30.0, 3.0                # :1766
 GUARD_PCT, EARTHEN_HIDE, ROOTS_PCT, RESTORING_CAP_PCT = 30.0, 1.2, 3.0, 3.0     # :1767
+GUARD_PCT = 16.0              # rework: 30 -> 28 (the Swipe top-up and the every-swing Barkskin pay it back)
 URSOC_AP, ABSORBED_SHARE, ABSORBED_MOST_AP, CRUSHING_CHAMPION = 0.75, 1.0, 2.5, 1.3  # :1768
+# ---- the rework (rune-rework/41_UrsocsChampion.md) ----
+ABSORBED_MOST_PCT = 40.0      # the impact's absorbed part: at most 40% of maximum health (was 250% of attack power)
+SWIPE_ADD_PCT = 3.0           # Swipe in the guard adds 3% of maximum health to it (x3 as it lands), once
+ROLLING_TIMES = 3             # Rolling Guard: every Swipe adds it, 3 times a guard
+ROAR_ADD_PCT = 4.0            # Earthshock Roar: Earth Shock adds 4% of maximum health to the guard, once
+MARK_LESS, MARK_SEC = 0.05, 6.0     # the core: Mangle's mark has its target deal 5% less to the Hero for 6 sec
+CHALLENGE_NEW_LESS = 0.11          # Ursoc's Challenge: the mark's 11% instead
+LIFEBLOOM_NEW_POWER, LIFEBLOOM_NEW_CAP = 0.6, 6.0
+ROOTS_NEW_PCT = 6.0
+
 UNBROKEN_CHAMPION, STONEGUARD, EARTHEN_FURY, THUNDERBEAR_AP = 1.25, 1.2, 1.15, 0.2   # :1769
 MARK_AP, RENDING_SHARE = 0.2, 0.3                       # :1770
 RESTORING_SHARE, LIFEBLOOM_POWER = 0.2, 0.4             # :1771
 FURY_SEC = 10.0                                         # patch_runes.py 91913 (10 sec)
 SHOCK_WHEN_LEFT = 9.0                                   # Earth Shock with this little of the guard to run
 URSOC_TARGETS, PACKBREAKER_TARGETS, MARK_TARGETS = 5, 8, 4                      # :1773
+URSOC_TARGETS, PACKBREAKER_TARGETS = 3, 6     # rework: the impact up to 3 (Packbreaker 6): a boss tank's damage line
 CHALLENGE_LESS = 0.15                                   # patch_runes.py 91918 (-15% damage done)
 MOMENTUM_MORE = 0.2                                     # patch_runes.py 91915 (Maul +20%)
 ROOTS_SEC = 4.0                                         # patch_runes.py 91917 (4 sec)
@@ -145,7 +160,7 @@ def simulate(sim, picks):
     ap = sim.p.attack_power
     n = sim.target.count
     st = sim.state
-    st.update(guard=0.0, guard_until=-1e9, swiped=False, thunder=False, marked=False, momentum=False,
+    st.update(guard=0.0, guard_until=-1e9, swiped=0, thunder=False, marked=False, momentum=False,
               shifting_until=-1e9, rejuv=False, shocked=False, fury_until=-1e9, regrowth_until=-1e9)
     unbroken = pick(0, 'Unbroken Champion')
     roots = pick(2, 'Shielding Roots')
@@ -157,14 +172,14 @@ def simulate(sim, picks):
         return st['guard'] > 0 and sim.t < st['guard_until']
 
     def end_guard():
-        st.update(guard=0.0, guard_until=-1e9, swiped=False, thunder=False, shocked=False)
+        st.update(guard=0.0, guard_until=-1e9, swiped=0, thunder=False, shocked=False, released=False)
         tank.shields.pop("Ursoc's Guard", None)
 
     def release(scale):
         """Release (runes.cpp:9524-9598)."""
         left = tank.left("Ursoc's Guard")
         absorbed = max(0.0, st['guard'] - left)         # GuardShield (as raised) less what is left
-        blow = (ap * URSOC_AP + min(absorbed * ABSORBED_SHARE, ap * ABSORBED_MOST_AP)) * scale
+        blow = (ap * URSOC_AP + min(absorbed * ABSORBED_SHARE, tank.hp * ABSORBED_MOST_PCT / 100.0)) * scale
         if pick(0, 'Crushing Champion'):
             blow *= CRUSHING_CHAMPION
         if pick(0, 'Stoneguard'):               # their Earth Shield healed them in the guard
@@ -191,12 +206,15 @@ def simulate(sim, picks):
         if pick(2, 'Restoring Force'):
             heal += min(blow * struck * RESTORING_SHARE, cap)
         if hide and sim.t < st['regrowth_until']:  # RunePower(Nature, Maul's floor): their Nature spell power
-            heal += min(max(sp, D.effect(MAUL, 0)) * LIFEBLOOM_POWER, cap)
+            heal += min(max(sp, D.effect(MAUL, 0)) * LIFEBLOOM_NEW_POWER, tank.hp * LIFEBLOOM_NEW_CAP / 100.0)
         if heal >= 1.0:
             tank.heal("Ursoc's Mend", heal * RUNE_HEALING)
         if pick(2, "Bear's Momentum"):
             st['momentum'] = True
-        end_guard()
+        if unbroken:
+            end_guard()
+        else:                                   # rework: Maul's impact leaves what is left of the guard up
+            st['released'] = True
 
     def guard_gone():                           # used up, or run out (GuardTick: Unbroken Champion's release)
         if st['guard'] > 0:
@@ -212,16 +230,22 @@ def simulate(sim, picks):
         if not rune:
             return
         end_guard()                             # RaiseGuard: EndGuard first
-        seconds = GUARD_SEC + (LONG_GUARD_SEC if pick(1, 'Long Guard') else 0.0)
+        seconds = GUARD_SEC
         st['guard'] = guard_pre * RUNE_SHIELD     # GuardShield: the aura's amount (rune power's x3 in it)
         st['guard_until'] = sim.t + seconds
         tank.shield("Ursoc's Guard", guard_pre * RUNE_SHIELD, seconds)
         if roots and st['rejuv']:
             st['rejuv'] = False
-            tank.shield('Shielding Roots', tank.hp * ROOTS_PCT / 100.0 * RUNE_SHIELD, ROOTS_SEC)
+            tank.shield('Shielding Roots', tank.hp * ROOTS_NEW_PCT / 100.0 * RUNE_SHIELD, ROOTS_SEC)
         if hide:
             st['rejuv'] = False                 # the next Barkskin wants a fresh Regrowth
         sim.reduce_cooldown('Barkskin', BARKSKIN_SOONER)
+
+    def grow(pct):                              # the rework: a top-up of the guard, sized by health (x3 as it lands)
+        amount = tank.hp * pct / 100.0 * RUNE_SHIELD
+        st['guard'] += amount
+        if "Ursoc's Guard" in tank.shields:
+            tank.shields["Ursoc's Guard"][0] += amount
 
     def lengthen(seconds):
         st['guard_until'] += seconds
@@ -232,14 +256,16 @@ def simulate(sim, picks):
         sim.hit('Mangle (Bear)', 1.15 * (sim.weapon() + D.effect(MANGLE, 0)) * FERAL, 'physical', 'melee')
         if rune and guard_up():
             st['marked'] = True
-            if pick(1, "Ursoc's Challenge"):
-                tank.reduce("Ursoc's Challenge", CHALLENGE_LESS / n, CHALLENGE_SEC)
+        if rune:                                # rework: the mark, in or out of the guard
+            less = CHALLENGE_NEW_LESS if pick(1, "Ursoc's Challenge") else MARK_LESS
+            tank.reduce("Ursoc's Mark", less / n, MARK_SEC)
 
     def swipe(sim):
         sim.hit('Swipe (Bear)', (D.effect(SWIPE, 0) + 0.07 * ap) * FERAL, 'physical', 'melee', targets=n)
-        if rune and guard_up() and not st['swiped'] and not pick(1, 'Long Guard'):
-            st['swiped'] = True
-            lengthen(SWIPE_GUARD_SEC)
+        times = ROLLING_TIMES if pick(1, 'Rolling Guard') else 1
+        if rune and guard_up() and st['swiped'] < times:
+            st['swiped'] += 1
+            grow(SWIPE_ADD_PCT)
 
     def earth_shock(sim):
         sim.hit('Earth Shock', D.effect(EARTH_SHOCK, 1) + D.coefficient(EARTH_SHOCK) * sp, 'nature', 'spell')
@@ -247,7 +273,7 @@ def simulate(sim, picks):
             st['fury_until'] = sim.t + FURY_SEC
             if pick(1, 'Earthshock Roar') and not st['shocked']:
                 st['shocked'] = True
-                lengthen(SWIPE_GUARD_SEC)
+                grow(ROAR_ADD_PCT)
 
     def thunder_clap(sim):
         sim.hit('Thunder Clap', D.effect(THUNDER_CLAP, 0) + D.coefficient(THUNDER_CLAP, 'ap') * ap, 'physical',
@@ -258,7 +284,7 @@ def simulate(sim, picks):
     def maul_wanted(sim):
         if sim.t < st['shifting_until']:
             return False                        # out of Bear Form
-        if not rune or unbroken or not guard_up():
+        if not rune or unbroken or not guard_up() or st.get('released'):
             return True
         left = tank.left("Ursoc's Guard")
         swing_time = sim.p.weapon[2] / (1.0 + sim.p.haste)
@@ -266,10 +292,15 @@ def simulate(sim, picks):
         for fraction, until in tank.reductions.values():
             if until > sim.t:
                 kept *= 1.0 - fraction
-        return left < INCOMING * tank.hp * kept * swing_time or st['guard_until'] - sim.t < swing_time
+        return left < tank.rate * tank.hp * kept * swing_time or st['guard_until'] - sim.t < swing_time
 
     def swing(sim, hand):
-        if hand != 'main' or not maul_wanted(sim):
+        if hand != 'main' or sim.t < st['shifting_until']:
+            return
+        if rune and not maul_wanted(sim):       # rework: a swing held from Maul still brings Barkskin sooner
+            sim.reduce_cooldown('Barkskin', MAUL_SOONER)
+            return
+        if not maul_wanted(sim):
             return
         more = 1.0 + (MOMENTUM_MORE if st['momentum'] else 0.0)
         st['momentum'] = False
@@ -278,7 +309,7 @@ def simulate(sim, picks):
                 'melee')
         sim.counts['Maul'] += 1
         if rune:
-            if guard_up() and not unbroken:
+            if guard_up() and not unbroken and not st.get('released'):
                 release(1.0)
             sim.reduce_cooldown('Barkskin', MAUL_SOONER)
 
@@ -303,7 +334,7 @@ def simulate(sim, picks):
             return lambda: sim.use('Barkskin', barkskin, cooldown=D.cooldown(BARKSKIN), gcd=D.gcd(BARKSKIN))
         if sim.ready('Mangle (Bear)'):
             return lambda: sim.use('Mangle (Bear)', mangle, cooldown=D.cooldown(MANGLE))
-        to_run = min(st['guard_until'] - sim.t, tank.left("Ursoc's Guard") / (INCOMING * tank.hp))
+        to_run = min(st['guard_until'] - sim.t, tank.left("Ursoc's Guard") / (tank.rate * tank.hp))
         if rune and guard_up() and sim.t >= st['fury_until'] and to_run <= SHOCK_WHEN_LEFT and sim.ready('Shock'):
             return lambda: sim.use('Earth Shock', earth_shock, cooldown=0) or sim.start_cooldown(
                 'Shock', D.cooldown(EARTH_SHOCK))

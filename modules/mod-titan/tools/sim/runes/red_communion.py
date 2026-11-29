@@ -44,12 +44,15 @@ TICK = 0.1
 RUNE_SHIELD, RUNE_HEALING = engine.RUNE_SHIELD, engine.RUNE_HEALING
 # The Tank Foundation: no NPC crits (5% at a same-level Hero with no defense over the cap; melee x2, spells x1.5).
 FOUNDATION = PHYSICAL_SHARE * 0.05 / 1.05 + (1 - PHYSICAL_SHARE) * 0.025 / 1.025
+# The pack model is the engine's (engine.TANK_PACK_GROWTH, Sim.tank_incoming): a pack of 5 deals 1.4x a lone
+# enemy's, and reductions are scored at that incoming.
 
 
 class Tank:
     def __init__(self, sim):
         self.sim = sim
         self.hp = sim.p.max_health
+        self.rate = sim.tank_incoming()             # share of health a second, raw (the pack model's)
         self.shields = {}           # name -> [left, until, share of the incoming it can take]
         self.reductions = {}        # name -> [fraction of all incoming, until]
         self.missing = 0.0
@@ -86,9 +89,9 @@ class Tank:
             if until <= t - 1e-9:
                 del self.reductions[name]
                 continue
-            sim.reduce(name, fraction, TICK)
+            sim.reduce(name, fraction, TICK)            # scored at the engine's incoming
             kept *= 1.0 - fraction
-        raw = damage = INCOMING * self.hp * TICK * kept
+        raw = damage = self.rate * self.hp * TICK * kept
         for name, s in sorted(self.shields.items(), key=lambda kv: kv[1][1]):
             if s[1] <= t - 1e-9:
                 del self.shields[name]
@@ -137,11 +140,25 @@ RENDING_AP, EARTHBOUND_PCT, HOLY_COMMUNION_PCT = 0.25, 1.0, 2.0                 
 DEATH_STRIKE_PCT, DISEASES = 5.0, 2                     # spell_dk.cpp (Effects[0].DamageMultiplier 5), both up
 RUNE_BACK = 10.0                                        # a Death Knight rune's 10 sec
 DISEASE_SEC = 15.0                                      # Frost Fever, Blood Plague
+# ---- the rework (rune-rework/46_RedCommunion.md): leech ----
+LEECH_PCT, FEAST_LEECH_PCT = 7.5, 9.0      # of all damage dealt to linked enemies, healed (rune power x3: 22.5%, 27%)
+PULSE_NEW_AP = 0.3                          # the pulse: 20% -> 30% of attack power to each other link
+LEECH_EVERY = 1.0                           # gathered and healed once a second
+LEECH_MOST_PCT = 3.0                        # at most 3% of maximum health a second before rune power (9% after)
+SOVEREIGN_NEW_LESS = 0.05                   # Sovereign Bond: 8% -> 5%
+CRIMSON_STRIKE_AP = 0.55                    # Blood Strike on a linked enemy: 55% of AP more as Shadow (rune strike)
+CORRUPT_NEW_TARGETS, CORRUPT_NEW_EVERY = 1, 18.0     # Corrupt Communion: one linked enemy, 18 sec apart
+COURT_MORE = 1.12                           # Bloodbound Court: 8 links, and the rune's strikes on links deal 12% more
+LONG_VEINS_STRIKE_AP = 0.8                  # Long Veins: 15 sec links, 30 yards; Crimson Strike 80% of AP
 
 BLOOD_STRIKE, BLOOD_BOIL, DEATH_STRIKE = D.rank_at(45902), D.rank_at(48721), D.rank_at(49998)
 ICY_TOUCH, CORRUPTION, DEATH_COIL = D.rank_at(45477), D.rank_at(172), D.rank_at(47541)
 MANGLE, REND = D.rank_at(33878), D.rank_at(772)
 FERAL = 1.25 * 1.5                                      # hero_resources.cpp titan_hero_damage_tuning FERAL_SHARE
+
+
+def court_strike(sim, source, amount, school, targets=1):
+    rune_strike(sim, source, amount * sim.state.get('court', 1.0), school, targets)
 
 
 def simulate(sim, picks):
@@ -154,6 +171,7 @@ def simulate(sim, picks):
     st.update(links=0, link_until=0.0, reclaim_at=-1e9, earthbound_at=-1e9, holy_at=-1e9, deaths_at=-1e9,
               corrupt_at=-1e9, boil_turn=False)
     bear = pick(0, 'Thorned Communion')
+    st['court'] = COURT_MORE if pick(0, 'Bloodbound Court') else 1.0
     if rune:
         tank.reduce('Tank Foundation', FOUNDATION, sim.duration + 1)
     sim.resource('blood', 2, 2, 2 / RUNE_BACK)          # two Blood runes, each back in 10 sec
@@ -161,6 +179,30 @@ def simulate(sim, picks):
 
     def pct(p):
         return tank.hp * p / 100.0
+
+    # The leech: every hit on a linked enemy (the share of its targets that are linked) feeds Blood Reclamation.
+    hit = sim.hit
+    st['leech'] = 0.0
+
+    def leeching_hit(source, amount, school='physical', kind='spell', targets=1, **kw):
+        each = hit(source, amount, school, kind, targets=targets, **kw)
+        struck = max(0, min(targets, n))
+        if rune and struck and sim.t < st['link_until']:
+            st['leech'] += each * min(struck, st['links'])
+        return each
+
+    sim.hit = leeching_hit
+
+    def leech_tick(sim):
+        if st['leech'] > 0:
+            share = FEAST_LEECH_PCT if pick(1, 'Crimson Feast') else LEECH_PCT
+            most = tank.hp * LEECH_MOST_PCT / 100.0 * LEECH_EVERY
+            heal = min(st['leech'] * share / 100.0, most)
+            tank.heal('Blood Reclamation (leech)', heal * RUNE_HEALING)
+            # what the cap held back waits for the next second, at most one second's worth
+            st['leech'] = min(st['leech'] - heal * 100.0 / share, most * 100.0 / share)
+
+    sim.every(LEECH_EVERY, leech_tick)
 
     def linked():
         return st['links'] if sim.t < st['link_until'] else 0
@@ -177,12 +219,12 @@ def simulate(sim, picks):
         st['links'] = min(n, COURT_LINKS if pick(0, 'Bloodbound Court') else LINKS)     # LinkTargets
         st['link_until'] = sim.t + link_sec()
         if pick(0, 'Sovereign Bond'):           # the selected linked enemy: a share of the incoming
-            tank.reduce('Sovereign Bond', SOVEREIGN_LESS / n, link_sec())
-        if pick(0, 'Corrupt Communion') and sim.t - st['corrupt_at'] >= CORRUPT_COMMUNION_EVERY:
+            tank.reduce('Sovereign Bond', SOVEREIGN_NEW_LESS / n, link_sec())
+        if pick(0, 'Corrupt Communion') and sim.t - st['corrupt_at'] >= CORRUPT_NEW_EVERY:
             st['corrupt_at'] = sim.t            # Corruption's damage over time on 2 of them (AddAura)
             tick = D.effect(CORRUPTION, 0) + D.coefficient(CORRUPTION, 'dot') * sim.p.spell_power
             ticks = int(D.duration(CORRUPTION) / 3)
-            sim.hit('Corrupt Communion (Corruption)', tick * ticks, 'shadow', 'dot', targets=CORRUPT_TARGETS)
+            sim.hit('Corrupt Communion (Corruption)', tick * ticks, 'shadow', 'dot', targets=CORRUPT_NEW_TARGETS)
 
     def reclaim(victim_linked=True):
         """Reclaim (tank_runes.cpp:595-621), once every 2 sec."""
@@ -190,7 +232,7 @@ def simulate(sim, picks):
             return
         st['reclaim_at'] = sim.t
         if pick(1, 'Rending Communion'):        # on the Hero's Rend target (kept up)
-            rune_strike(sim, 'Rending Communion', ap * RENDING_AP, 'physical')
+            court_strike(sim, 'Rending Communion', ap * RENDING_AP, 'physical')
         if pick(1, 'Earthbound Blood') and sim.t - st['earthbound_at'] >= EARTHBOUND_EVERY - 1e-9:
             st['earthbound_at'] = sim.t
             tank.shield('Earthbound Blood', pct(EARTHBOUND_PCT) * RUNE_SHIELD, COMMUNION_WARD_SEC)
@@ -198,8 +240,8 @@ def simulate(sim, picks):
         feast = pick(1, 'Crimson Feast')
         share = min((FEAST_PCT if feast else RECLAIM_PCT) + RECLAIM_PER_LINK * others,
                     FEAST_CAP if feast else RECLAIM_CAP)
-        tank.heal('Blood Reclamation', pct(share) * RUNE_HEALING)
-        rune_strike(sim, 'Communion Pulse', ap * PULSE_AP, 'shadow', targets=others)
+        # rework: Blood Strike's flat heal (1.5% + 0.15% a link) goes; the leech heals instead
+        court_strike(sim, 'Communion Pulse', ap * PULSE_NEW_AP, 'shadow', targets=others)
         if pick(1, 'Shared Weakness') and others:
             tank.reduce('Shared Weakness', SHARED_WEAKNESS_LESS * others / n, WEAKNESS_SEC, 'magic')
 
@@ -208,8 +250,10 @@ def simulate(sim, picks):
         sim.hit('Blood Strike', base, 'physical', 'melee')
         if not rune or not linked():
             return
+        court_strike(sim, 'Crimson Strike', ap * (LONG_VEINS_STRIKE_AP if pick(0, 'Long Veins') else CRIMSON_STRIKE_AP),
+                    'shadow')
         if pick(1, 'Arterial Echo'):            # fresh: the last ran out (Blood Strike every 5 sec, 4 sec dot)
-            rune_strike(sim, 'Arterial Echo', ap * ARTERIAL_AP, 'shadow')
+            court_strike(sim, 'Arterial Echo', ap * ARTERIAL_AP, 'shadow')
         reclaim()
 
     def mangle(sim):
@@ -221,7 +265,7 @@ def simulate(sim, picks):
         """Sanguine Recall (tank_runes.cpp:648-665)."""
         links = linked()
         blood = pick(2, 'Blood for Blood')
-        rune_strike(sim, 'Sanguine Recall', ap * (BLOOD_FOR_BLOOD_AP if blood else RECALL_AP), 'shadow', targets=links)
+        court_strike(sim, 'Sanguine Recall', ap * (BLOOD_FOR_BLOOD_AP if blood else RECALL_AP), 'shadow', targets=links)
         throne = pick(2, 'Coagulated Throne')
         share = min((THRONE_ABSORB if throne else RECALL_ABSORB) + RECALL_PER_LINK * (links - 1),
                     THRONE_CAP if throne else RECALL_CAP)

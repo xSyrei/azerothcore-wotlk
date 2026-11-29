@@ -45,12 +45,15 @@ TICK = 0.1
 RUNE_SHIELD, RUNE_HEALING = engine.RUNE_SHIELD, engine.RUNE_HEALING
 # The Tank Foundation: no NPC crits (5% at a same-level Hero with no defense over the cap; melee x2, spells x1.5).
 FOUNDATION = PHYSICAL_SHARE * 0.05 / 1.05 + (1 - PHYSICAL_SHARE) * 0.025 / 1.025
+# The pack model is the engine's (engine.TANK_PACK_GROWTH, Sim.tank_incoming): a pack of 5 deals 1.4x a lone
+# enemy's, and reductions are scored at that incoming.
 
 
 class Tank:
     def __init__(self, sim):
         self.sim = sim
         self.hp = sim.p.max_health
+        self.rate = sim.tank_incoming()             # share of health a second, raw (the pack model's)
         self.shields = {}           # name -> [left, until, share of the incoming it can take]
         self.reductions = {}        # name -> [fraction of all incoming, until]
         self.missing = 0.0
@@ -87,9 +90,9 @@ class Tank:
             if until <= t - 1e-9:
                 del self.reductions[name]
                 continue
-            sim.reduce(name, fraction, TICK)
+            sim.reduce(name, fraction, TICK)            # scored at the engine's incoming
             kept *= 1.0 - fraction
-        raw = damage = INCOMING * self.hp * TICK * kept
+        raw = damage = self.rate * self.hp * TICK * kept
         for name, s in sorted(self.shields.items(), key=lambda kv: kv[1][1]):
             if s[1] <= t - 1e-9:
                 del self.shields[name]
@@ -135,6 +138,16 @@ ELEMENTS_SHARE, BLOODSTONE_PCT, CONSECRATED_PCT, EARTHEN_COMMUNION = 0.5, 2.0, 2
 RENEWAL_SP, RENEWAL_CAP_PCT = 0.3, 2.0                  # :251
 STONESKIN_ARMOR = D.effect(10405, 0)                    # Stoneskin (rank 6, the totem at 60): 640 armor
 RUNE_BACK = 10.0
+# ---- the rework (rune-rework/47_PrimalWorldwarden.md): control ----
+FROST_NEW_PCT, WINTER_NEW_PCT = 6.0, 9.0       # Frost's hold: 6% less damage (Winter Command 9%) ...
+FROST_PER_ENEMY, FROST_MOST = 1.0, 6.0         # ... plus 1% for each enemy it holds (6% more at most)
+WIDE_NEW_PER_ENEMY = 1.6                       # Wide Communion: 1.6% for each instead (and 12 yards)
+DOMINION_HEAL_PCT, DOMINION_PER_ENEMY = 2.0, 0.5   # Flame Dominion: Flame's command heals 2% + 0.5% an enemy
+FLAME_AP, DOMINION_AP = 0.4, 0.6                   # Flame's command 25% -> 40% of AP (Dominion 40% -> 60%)
+MAGMA_AP, MOLTEN_AP = 0.2, 0.3                     # the magma line 10% -> 20% of AP a tick (Molten Causeway 30%)
+FROST_HOLD_SEC = 12.0                          # 4 -> 12 sec: Frost and the other Shock alternate, the hold stays
+FROST_TARGETS = 8                              # up to 8 within 10 yards of the totem (was 5 within 8)
+STRIDING_LESS, STRIDING_SEC = 0.10, 3.0        # Striding Heart: placing: held enemies deal 10% less for 3 sec (kited)
 
 EARTH_SHOCK, FLAME_SHOCK, FROST_SHOCK = D.rank_at(8042), D.rank_at(8050), D.rank_at(8056)
 STORMSTRIKE, LAVA_LASH, BLOOD_STRIKE = D.rank_at(17364), D.rank_at(60103), D.rank_at(45902)
@@ -166,6 +179,8 @@ def simulate(sim, picks):
     sim.resource('blood', 2, 2, 2 / RUNE_BACK)
     wide = pick(1, 'Wide Communion')
     hit_n = min(n, WIDE_TARGETS if wide else COMMAND_TARGETS)
+    frost_n = min(n, FROST_TARGETS)
+    st['shock'] = shock
 
     def pct(p):
         return tank.hp * p / 100.0
@@ -191,13 +206,17 @@ def simulate(sim, picks):
         elif kind == 2:
             rune_strike(sim, 'Flame Command', ap * (DOMINION_AP if pick(0, 'Flame Dominion') else FLAME_AP) * share,
                         'fire', targets=hit_n)
+            if pick(0, 'Flame Dominion'):
+                tank.heal('Flame Dominion', pct(DOMINION_HEAL_PCT + DOMINION_PER_ENEMY * hit_n) * share * RUNE_HEALING)
         elif kind == 3:
-            reduction = (WINTER_REDUCTION if pick(0, 'Winter Command') else FROST_REDUCTION) * share
+            reduction = (WINTER_NEW_PCT if pick(0, 'Winter Command') else FROST_NEW_PCT) * share
+            per = WIDE_NEW_PER_ENEMY if wide else FROST_PER_ENEMY
+            reduction += min(FROST_MOST * per / FROST_PER_ENEMY, per * frost_n) * share
             # Per enemy: a hold run out or weaker takes the new one; either way 4 sec more (:806-809).
             if st['frost_until'] < sim.t or st['frost_pct'] < reduction:
                 st['frost_pct'] = reduction
-            st['frost_until'] = sim.t + COMMAND_SEC
-            tank.reduce('Frost Command', st['frost_pct'] / 100.0 * hit_n / n, COMMAND_SEC)
+            st['frost_until'] = sim.t + FROST_HOLD_SEC
+            tank.reduce('Frost Command', st['frost_pct'] / 100.0 * frost_n / n, FROST_HOLD_SEC)
         if not echo:
             st['command'], st['command_at'] = kind, sim.t
 
@@ -205,6 +224,7 @@ def simulate(sim, picks):
         return st['command'] and sim.t - st['command_at'] <= COMMAND_MEMORY
 
     def shock_hit(sim):
+        shock = st['shock']
         if shock == EARTH_SHOCK:
             sim.hit('Earth Shock', D.effect(shock, 1) + D.coefficient(shock) * sp, 'nature', 'spell')
         elif shock == FLAME_SHOCK:
@@ -244,6 +264,8 @@ def simulate(sim, picks):
 
     def place(sim):
         st['anchor_until'] = sim.t + ANCHOR_SEC
+        if pick(1, 'Striding Heart') and sim.t < st['frost_until']:     # rework: kiting the held enemies
+            tank.reduce('Striding Heart (kited)', STRIDING_LESS * frost_n / n, STRIDING_SEC)
         if pick(1, 'Striding Heart'):
             sim.reduce_cooldown('Place Worldheart', STRIDING_CUT)
 
@@ -302,7 +324,11 @@ def simulate(sim, picks):
         if rune and sim.ready('Place Worldheart'):
             return lambda: sim.use('Place Worldheart', place, cooldown=PLACE_COOLDOWN, gcd=0)
         if sim.ready('Shock'):
-            return lambda: sim.use('Shock', shock_hit, cooldown=D.cooldown(shock))
+            if rune:            # rework: Frost Shock and the other Shock (Earth; Flame with Flame Dominion) in turn
+                other = FLAME_SHOCK if pick(0, 'Flame Dominion') else EARTH_SHOCK
+                st['shock'] = other if st.get('last_shock') == FROST_SHOCK else FROST_SHOCK
+                st['last_shock'] = st['shock']
+            return lambda: sim.use('Shock', shock_hit, cooldown=D.cooldown(st['shock']))
         if sim.ready('Stormstrike'):
             return lambda: sim.use('Stormstrike', stormstrike, cooldown=D.cooldown(STORMSTRIKE))
         if sim.ready('Lava Lash'):
