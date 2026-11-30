@@ -815,6 +815,7 @@ namespace
         SPELL_VOID_LASH                 = 94507,    // taught in Mind Flay's place
         SPELL_VOID_LASH_HIT             = 94508,
         SPELL_VOID_REND_LOOK            = 94509,
+        SPELL_VOID_EDGE_FEL             = 94990,    // hidden, with the Edge: the Warlock's spells in it instant
         SPELL_SPINNING_CRANE_STRIKE     = 90326,
         // Batch 2's runes (94000 on, 30 ids a rune: 94000 + (rune - 67) x 30).
         // The Venomweaver.
@@ -2250,9 +2251,13 @@ namespace
 
     // The Void Knight's tuning: a swing that lands puts a Void Edge on the blade (one); the next shadow spell takes it,
     // instant and through the weapon (50% of a swing as Shadow), weaving a Weave (5 at most, 20 sec). Every shadow
-    // spell charges the next 2 swings (30% of Shadow spell power each). Mind Blast at 5 Weaves is Void Rend: 66% of
-    // spell power a Weave as Shadow, a melee strike, its tear 15% of it on every other enemy within 8 yards, the
-    // Hero's Shadow Word: Pain spread to them. Mind Flay is Void Lash: its three ticks in one blow.
+    // spell charges the next 2 swings (30% of Shadow spell power each). Its shadow spells: the Priest's (Mind Blast,
+    // Shadow Word: Pain, Devouring Plague, Vampiric Touch, Shadow Word: Death, Void Lash), the Warlock's (Shadow
+    // Bolt, Corruption, Curse of Agony, Death Coil, Shadowburn, Haunt, Unstable Affliction, Seed of Corruption) and
+    // the Death Knight's Death Coil. A shadow strike at 5 Weaves (Mind Blast, Shadow Bolt, either Death Coil,
+    // Shadowburn, Haunt) is Void Rend: 66% of spell power a Weave as Shadow, a melee strike, its tear 15% of it on
+    // every other enemy within 8 yards, the Hero's Shadow Word: Pain and Corruption spread to them. Mind Flay is Void
+    // Lash: its three ticks in one blow.
     constexpr uint8 EDGES = 1, TWIN_EDGES = 2, WEAVES = 5, VOID_CHARGES = 2, DEATHS_REND_WEAVES = 3;
     constexpr float EDGE_SWING = 0.5f, KEEN_EDGE_SWING = 1.0f, VOID_CHARGE_POWER = 0.3f, REND_POWER = 0.66f;
     constexpr float REND_TEAR = 0.15f, VOID_CLEAVE_TEAR = 0.45f, REND_RANGE = 8.0f;
@@ -3873,10 +3878,13 @@ namespace
             { RUNE_SPIRIT_TRIAD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_FISTS_OF_FURY }, { SPELL_SPINNING_CRANE_KICK }, { SPELL_WHIRLING_DRAGON_PUNCH } },
               SPELL_RUNE_SPIRIT_TRIAD, SPELL_TRIAD_MODIFIER_FIRST, MAX_CHOICES },
-            // Melee DPS: swings ready the Priest's shadow spells, the spells charge the swings; Mind Blast rends.
+            // Melee DPS: swings ready the shadow spells (the Priest's, the Warlock's, Death Coil), the spells charge
+            // the swings; a shadow strike rends.
             { RUNE_VOID_KNIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_MIND_BLAST }, { SPELL_SHADOW_WORD_PAIN } }, SPELL_RUNE_VOID_KNIGHT, SPELL_KNIGHT_MODIFIER_FIRST,
-              MAX_CHOICES },
+              { { SPELL_MIND_BLAST, SPELL_SHADOW_BOLT, SPELL_DEATH_COIL_WARLOCK, SPELL_DEATH_COIL_DK, SPELL_SHADOWBURN,
+                  SPELL_HAUNT },
+                { SPELL_SHADOW_WORD_PAIN, SPELL_CORRUPTION, SPELL_CURSE_OF_AGONY, SPELL_UNSTABLE_AFFLICTION } },
+              SPELL_RUNE_VOID_KNIGHT, SPELL_KNIGHT_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Chain Lightning and Lightning Bolt fill the Heart, Lava Burst erupts it into a Lava Pool.
             { RUNE_MAGMA_HEART, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FLAME_SHOCK }, { SPELL_LAVA_BURST }, { SPELL_CHAIN_LIGHTNING, SPELL_LIGHTNING_BOLT } },
@@ -19483,19 +19491,36 @@ namespace
         return Marked(unit, SPELL_KNIGHT_MODIFIER_FIRST, modifier);
     }
 
+    // The shadow strikes that rend at 5 Weaves (first ranks).
+    bool IsRendSpell(uint32 first)
+    {
+        return first == SPELL_MIND_BLAST || first == SPELL_SHADOW_BOLT || first == SPELL_DEATH_COIL_WARLOCK
+            || first == SPELL_DEATH_COIL_DK || first == SPELL_SHADOWBURN || first == SPELL_HAUNT;
+    }
+
     // The shadow spells the weave takes (first ranks).
     bool IsKnightSpell(uint32 first)
     {
-        return first == SPELL_MIND_BLAST || first == SPELL_SHADOW_WORD_PAIN || first == SPELL_DEVOURING_PLAGUE
-            || first == SPELL_VAMPIRIC_TOUCH || first == SPELL_SHADOW_WORD_DEATH || first == SPELL_VOID_LASH;
+        return IsRendSpell(first) || first == SPELL_SHADOW_WORD_PAIN || first == SPELL_DEVOURING_PLAGUE
+            || first == SPELL_VAMPIRIC_TOUCH || first == SPELL_SHADOW_WORD_DEATH || first == SPELL_VOID_LASH
+            || first == SPELL_CORRUPTION || first == SPELL_CURSE_OF_AGONY || first == SPELL_UNSTABLE_AFFLICTION
+            || first == SPELL_SEED_OF_CORRUPTION;
     }
 
     // The Void Edges on the blade (Twin Edge: 2 at most). Its casting time modifier stays whole whatever the stacks.
+    // The Warlock's spells are another family's: their modifier is a hidden aura worn with the Edge.
     void SetEdges(Player* player, uint8 edges)
     {
         if (Aura* aura = SetStacks(player, player, SPELL_VOID_EDGE, edges, edges ? VOID_EDGE_MS : 0))
             if (AuraEffect* effect = aura->GetEffect(EFFECT_0))
                 effect->ChangeAmount(-100);
+        player->RemoveAurasDueToSpell(SPELL_VOID_EDGE_FEL);
+        if (edges)
+            if (Aura* fel = player->AddAura(SPELL_VOID_EDGE_FEL, player))
+            {
+                fel->SetMaxDuration(VOID_EDGE_MS);
+                fel->SetDuration(VOID_EDGE_MS);
+            }
     }
 
     void AddWeaves(Player* player, uint8 count)
@@ -19522,8 +19547,8 @@ namespace
         SetEdges(player, std::min<uint8>(most, StacksOf(player, player, SPELL_VOID_EDGE) + (twin && crit ? 2 : 1)));
     }
 
-    // Mind Blast at 5 Weaves landed: Void Rend. The Weaves spent; the blade's rend, its tear on the enemies about,
-    // the Hero's Shadow Word: Pain spread to them; the options.
+    // A shadow strike at 5 Weaves landed: Void Rend. The Weaves spent; the blade's rend, its tear on the enemies
+    // about, the Hero's Shadow Word: Pain and Corruption spread to them; the options.
     void VoidRend(Player* player, Unit* target)
     {
         uint8 weaves = StacksOf(player, player, SPELL_WEAVE);
@@ -19548,11 +19573,16 @@ namespace
             Strike(player, enemy, SPELL_VOID_REND_TEAR, tear);
             if (unending || !enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, me))
                 RenewOwn(player, enemy, SPELL_SHADOW_WORD_PAIN);
+            if (unending || !enemy->GetAuraOfRankedSpell(SPELL_CORRUPTION, me))
+                RenewOwn(player, enemy, SPELL_CORRUPTION);
             if (plague && !enemy->GetAuraOfRankedSpell(SPELL_DEVOURING_PLAGUE, me))
                 RenewOwn(player, enemy, SPELL_DEVOURING_PLAGUE);
         }
         if (unending && target->IsAlive())
+        {
             RenewOwn(player, target, SPELL_SHADOW_WORD_PAIN);
+            RenewOwn(player, target, SPELL_CORRUPTION);
+        }
         if (HasKnightMarker(player, MOD_KNIGHT_LINGERING) && target->IsAlive())
             AddDot(player, target, SPELL_LINGERING_VOID, amount * LINGERING_VOID_SHARE, LINGERING_VOID_MS);
         if (HasKnightMarker(player, MOD_KNIGHT_TORMENTED) && target->IsAlive())
@@ -24510,9 +24540,9 @@ class spell_titan_rune_void_knight : public AuraScript
     }
 };
 
-// The Void Knight: the Priest's shadow spells in the weave (Mind Blast, Shadow Word: Pain, Devouring Plague, Vampiric
-// Touch, Shadow Word: Death) and Void Lash. Mind Blast at 5 Weaves rends as it lands; Void Lash's blow; each cast
-// takes a Void Edge and charges the swings.
+// The Void Knight: the shadow spells in the weave (IsKnightSpell: the Priest's, the Warlock's, the Death Knight's
+// Death Coil) and Void Lash. A shadow strike at 5 Weaves (IsRendSpell) rends as it lands; Void Lash's blow; each cast
+// on an enemy takes a Void Edge and charges the swings (a Death Coil healing an ally does not).
 class spell_titan_rune_void_knight_spell : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_void_knight_spell);
@@ -24527,7 +24557,7 @@ class spell_titan_rune_void_knight_spell : public SpellScript
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
         if (first == SPELL_VOID_LASH)
             VoidLash(player, target);
-        else if (first == SPELL_MIND_BLAST && !_rended && StacksOf(player, player, SPELL_WEAVE) >= WEAVES)
+        else if (IsRendSpell(first) && !_rended && StacksOf(player, player, SPELL_WEAVE) >= WEAVES)
         {
             _rended = true;
             VoidRend(player, target);
@@ -24540,8 +24570,12 @@ class spell_titan_rune_void_knight_spell : public SpellScript
         if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_VOID_KNIGHT))
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (IsKnightSpell(first))
-            KnightCast(player, first, GetExplTargetUnit(), _rended);
+        Unit* target = GetExplTargetUnit();
+        if (!IsKnightSpell(first) || (target && target != player && !player->IsValidAttackTarget(target)))
+            return;
+        // A strike that will rend (a bolt still on its way) weaves nothing: the Rend spends the Weaves.
+        bool rending = _rended || (IsRendSpell(first) && StacksOf(player, player, SPELL_WEAVE) >= WEAVES);
+        KnightCast(player, first, target, rending);
     }
 
     void Register() override

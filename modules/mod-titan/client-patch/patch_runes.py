@@ -3583,11 +3583,14 @@ ICONS += [SWORN_ICON, PYRE_ICON, SILVER_ICON, RELIQUARY_ICON, WHISPERS_ICON, SER
 TRIAD_ICON = 'Spell_Shaman_ElementalOath'
 VISUAL_FIRE_SHIELD, VISUAL_LIGHTNING_SHIELD, VISUAL_EARTH_SHIELD, VISUAL_EARTH_SHOCK = 107, 37, 7362, 3444
 VISUAL_FLAME_SHOCK = 3445
-# The Void Knight (83, 94480 on): swings ready the Priest's shadow spells, the spells charge the swings.
+# The Void Knight (83, 94480 on; 94990 its Warlock Edge): swings ready the shadow spells, the spells charge the swings.
 KNIGHT_ICON = 'Spell_Shadow_ShadowFury'
 VISUAL_SHADOW_WORD_DEATH, VISUAL_PSYCHIC_SCREAM, VISUAL_SHADOW_WORD_PAIN = 8069, 247, 71
 FX_SHADOW_STRIKES_HAND = 3097           # spells\\shadow_strikes_state_hand: shadow wreathing the hands
 WEAVE_SPELL_FLAGS = (0x2000, 0x400, 0)  # Mind Blast and Vampiric Touch: the weave's spells with a cast time
+# The Warlock's in the weave with a cast time (Shadow Bolt; Haunt, Seed of Corruption, Unstable Affliction): Void
+# Edge's modifier for their family (94990, hidden, worn with the Edge).
+FEL_WEAVE_SPELL_FLAGS = (0x1, 0x40110, 0)
 MIND_FLAY_HIT_FLAGS = (0x800000, 0, 0)  # Mind Flay's damage (58381): the talents raising Mind Flay
 SHADOW_WORD_DEATH = 32379
 RANGE_MELEE = 2                          # SpellRange: combat range
@@ -3627,18 +3630,19 @@ SECOND_BATCH_SPELLS += [
     # The Void Knight.
     buff(94480, 'Rune of the Void Knight', KNIGHT_ICON,
          'Each swing readies your next shadow spell: instant, through your weapon, a Weave. Each shadow spell '
-         'charges your next 2 swings. Mind Blast at 5 Weaves is Void Rend.', DURATION_INFINITE,
+         'charges your next 2 swings. Mind Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt at 5 Weaves is Void '
+         'Rend.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(94496, 'Void Edge', 'Spell_Shadow_RitualOfSacrifice',
-            'Your next Mind Blast, Shadow Word: Pain, Devouring Plague, Vampiric Touch, Shadow Word: Death or Void '
-            'Lash is instant and strikes through your weapon.', DURATION_10S,
+            'Your next shadow spell is instant and strikes through your weapon.', DURATION_10S,
             {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': WEAVE_SPELL_FLAGS}}, stacks=2),
      'visual': 'VoidEdge'},
     melee_strike(94497, 'Void Edge', KNIGHT_ICON, SHADOW, VISUAL_SHADOW_BOLT_HIT),
     buff(94498, 'Void Charge', 'Spell_Shadow_GatherShadows', 'Your next swings strike with the void.', DURATION_15S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     strike(94499, 'Void-Charged Swing', 'Spell_Shadow_UnholyStrength', SHADOW, VISUAL_SHADOW_BOLT_HIT),
-    {**buff(94500, 'Weave', 'Spell_Shadow_Twilight', 'At 5, your Mind Blast is Void Rend.', DURATION_20S,
+    {**buff(94500, 'Weave', 'Spell_Shadow_Twilight',
+            'At 5, your Mind Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt is Void Rend.', DURATION_20S,
             {1: aura(AURA_DUMMY, 1, 0)}, stacks=5), 'visual': 'Weave'},
     melee_strike(94501, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_SHADOW_WORD_DEATH),
     melee_strike(94502, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_MIND_BLAST),
@@ -3658,6 +3662,9 @@ SECOND_BATCH_SPELLS += [
      'clear': [2, 3]},
     strike(94508, 'Void Lash', 'Spell_Shadow_SiphonMana', SHADOW, VISUAL_SHADOW_BOLT_HIT, modifiers=True),
     look(94509, 'Void Rend', KNIGHT_ICON, VISUAL_PSYCHIC_SCREAM),
+    buff(94990, 'Void Edge', 'Spell_Shadow_RitualOfSacrifice', '', DURATION_10S,
+         {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': FEL_WEAVE_SPELL_FLAGS}},
+         hidden=True),
 ]
 for _spell in SECOND_BATCH_SPELLS:
     _id = _spell['id']
@@ -3665,6 +3672,8 @@ for _spell in SECOND_BATCH_SPELLS:
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
     if _id == 94496:                                # the Priest's family: Void Edge's modifier its spells'
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY}
+    if _id == 94990:                                # the Warlock's: its spells in the weave
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': WARLOCK_FAMILY}
     if _id == 94508:                                # Mind Flay's damage flags: its talents raise Void Lash
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY,
                          'SpellFamilyFlags0': MIND_FLAY_HIT_FLAGS[0], 'SpellFamilyFlags1': MIND_FLAY_HIT_FLAGS[1],

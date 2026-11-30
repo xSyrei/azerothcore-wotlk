@@ -4,6 +4,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **The Void Knight weaves every shadow spell, not only the Priest's:**
+  - The Warlock's Shadow Bolt, Corruption, Curse of Agony, Death Coil, Shadowburn, Haunt, Unstable Affliction and
+    Seed of Corruption, and the Death Knight's Death Coil, now take a Void Edge (instant, through your weapon, a
+    Weave) and charge your swings, as the Priest's shadow spells do.
+  - **Shadow Bolt, Death Coil, Shadowburn and Haunt** at 5 Weaves are Void Rend too, not only Mind Blast.
+  - Void Rend spreads your **Corruption** as well as your Shadow Word: Pain (Unending Pain renews both).
+  - The rune can now be built from Warlock or Death Knight shadow spells as well as the Priest's (client patch:
+    update it).
 - **Guiding Light heals far less per hit:** the star's pulse is now 25% of a Prayer of Mending (was 45%), and
   everything sized off it shrinks with it (its arrival, the splashes, every farewell): each star heal is 44% smaller.
   Most of what it cut was overhealing (client add-ons: update them for the rune's text).

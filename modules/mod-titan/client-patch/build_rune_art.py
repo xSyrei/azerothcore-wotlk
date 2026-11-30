@@ -2699,8 +2699,8 @@ BUILT.update({
         'icons': [],
     },
     83: {
-        'core': 'Each **swing** readies an instant **shadow spell**; each spell charges your swings; **Mind Blast** '
-            'at 5 **Weaves** is **Void Rend**.',
+        'core': 'Each **swing** readies an instant **shadow spell** (the Priest\'s or the Warlock\'s); each spell '
+            'charges your swings; a **shadow strike** at 5 **Weaves** is **Void Rend**.',
         'slots': ['Edge', 'Rend', 'Pain'],
         'asks': ['How the swings ready the spells', 'The payoff', 'The Pain the Rend spreads'],
         'texts': [
@@ -2714,7 +2714,7 @@ BUILT.update({
             "Void Rend's tear deals 45% of it to the other enemies instead of 15%.",
             'Shadow Word: Death with a Void Edge weaves 3 Weaves.',
             'Void Rend deals 60% more to an enemy below 35% health.',
-            'Void Rend renews your Shadow Word: Pain everywhere it reaches; your Pain deals 20% more.',
+            'Void Rend renews your Shadow Word: Pain and Corruption everywhere it reaches; your Pain deals 20% more.',
             'Void Rend spreads your Devouring Plague too.',
             'Void Rend leaves 1 Weave.',
             'Void Rend shields you for 15% of its damage.',

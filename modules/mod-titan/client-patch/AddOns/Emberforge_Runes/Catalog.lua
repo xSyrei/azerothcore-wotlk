@@ -3202,26 +3202,29 @@ EmberforgeRunesCatalog = {
     },
     { id = 83,
       name = "Rune of the Void Knight",
-      role = "Melee DPS (Priest, Shadow: a knight)",
+      role = "Melee DPS (Priest or Warlock, Shadow: a knight)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_VoidKnight",
       keywords = "priest shadow void knight melee weapon swing mind blast shadow word pain mind flay void lash " ..
-          "vampiric touch devouring plague shadow word death instant weave rend hybrid",
+          "vampiric touch devouring plague shadow word death instant weave rend hybrid warlock shadow bolt " ..
+          "corruption curse of agony death coil shadowburn haunt unstable affliction seed of corruption",
       slots = { "Edge", "Rend", "Pain" },
       builtFrom = "Swings (Void Edge), then a shadow spell (a Weave)",
-      spentWith = "Mind Blast at 5 Weaves (Void Rend)",
+      spentWith = "Mind Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt at 5 Weaves (Void Rend)",
       resource = "Weaves, up to 5",
       core = "Each melee swing that lands puts a Void Edge on your blade (one at a time). Your next shadow spell " ..
-          "(Mind Blast, Shadow Word: Pain, Devouring Plague, Vampiric Touch, Shadow Word: Death or Void Lash) takes " ..
-          "it: it is instant, strikes through your weapon for 50% of a swing as Shadow damage, and weaves a Weave " ..
-          "(up to 5). Each shadow spell you cast charges your next 2 swings: each also strikes for 30% of your " ..
-          "spell power as Shadow damage. Mind Blast at 5 Weaves becomes Void Rend: the Weaves are spent, and the " ..
-          "blade rends its target for 66% of your spell power for each Weave as Shadow damage (it can critically " ..
-          "strike), its tear striking every other enemy within 8 yards for 15% of it, and your Shadow Word: Pain " ..
-          "spreads to them. If you know Mind Flay, it becomes Void Lash: instant, melee range, a 3 sec cooldown, " ..
-          "Mind Flay's whole channel in one blow.",
+          "takes it: it is instant, strikes through your weapon for 50% of a swing as Shadow damage, and weaves a " ..
+          "Weave (up to 5). Its shadow spells: Mind Blast, Shadow Word: Pain, Devouring Plague, Vampiric Touch, " ..
+          "Shadow Word: Death and Void Lash; Shadow Bolt, Corruption, Curse of Agony, Death Coil, Shadowburn, " ..
+          "Haunt, Unstable Affliction and Seed of Corruption; the Death Knight's Death Coil. Each shadow spell you " ..
+          "cast charges your next 2 swings: each also strikes for 30% of your spell power as Shadow damage. Mind " ..
+          "Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt at 5 Weaves becomes Void Rend: the Weaves are spent, " ..
+          "and the blade rends its target for 66% of your spell power for each Weave as Shadow damage (it can " ..
+          "critically strike), its tear striking every other enemy within 8 yards for 15% of it, and your Shadow " ..
+          "Word: Pain and Corruption spread to them. If you know Mind Flay, it becomes Void Lash: instant, melee " ..
+          "range, a 3 sec cooldown, Mind Flay's whole channel in one blow.",
       loop = "Swing, spell, swing, spell: every swing readies an instant shadow spell, every spell charges your " ..
-          "swings. Every fifth spell, Mind Blast rends.",
+          "swings. Every fifth spell, a shadow strike rends.",
       mods = {
         { name = "Keen Edge",
           text = "Void Edge's strike through your weapon deals 100% of a swing instead of 50%." },
@@ -3244,8 +3247,8 @@ EmberforgeRunesCatalog = {
         { name = "Collapsing Void",
           text = "Void Rend deals 60% more to an enemy below 35% health." },
         { name = "Unending Pain",
-          text = "Void Rend renews your Shadow Word: Pain on every enemy it reaches, its target too, and your Pain " ..
-              "deals 20% more." },
+          text = "Void Rend renews your Shadow Word: Pain and Corruption on every enemy it reaches, its target " ..
+              "too, and your Pain deals 20% more." },
         { name = "Plague Spread",
           text = "Void Rend spreads your Devouring Plague too." },
         { name = "Unbroken Weave",

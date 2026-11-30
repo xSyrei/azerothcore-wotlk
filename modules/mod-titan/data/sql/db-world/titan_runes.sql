@@ -1134,7 +1134,9 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 -- The second batch's new runes (runes.cpp). The Spirit Triad: the Monk's Spinning Crane Kick strikes (its echoes) and
 -- Storm, Earth, and Fire (Spirits Embodied) to the striker runes' script, the other Windwalker strikes bound already;
 -- Burning Spirit's damage over time. The Void Knight: its aura hears the Hero's swings that land (normal or
--- critical); the Priest's shadow spells (every rank) and Void Lash; Lingering Void's damage over time.
+-- critical); the shadow spells (every rank: the Priest's, the Warlock's Shadow Bolt, Corruption, Curse of Agony,
+-- Death Coil, Shadowburn, Haunt, Unstable Affliction and Seed of Corruption, the Death Knight's Death Coil) and Void
+-- Lash; Lingering Void's damage over time.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (90326, 90329) AND `ScriptName` = 'spell_titan_rune_extended_hit';
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (94474, 94503) AND `ScriptName` = 'spell_titan_rune_dot';
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_void_knight',
@@ -1150,6 +1152,15 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-2944, 'spell_titan_rune_void_knight_spell'),
 (-34914, 'spell_titan_rune_void_knight_spell'),
 (-32379, 'spell_titan_rune_void_knight_spell'),
+(-686, 'spell_titan_rune_void_knight_spell'),
+(-172, 'spell_titan_rune_void_knight_spell'),
+(-980, 'spell_titan_rune_void_knight_spell'),
+(-6789, 'spell_titan_rune_void_knight_spell'),
+(-17877, 'spell_titan_rune_void_knight_spell'),
+(-48181, 'spell_titan_rune_void_knight_spell'),
+(-30108, 'spell_titan_rune_void_knight_spell'),
+(-27243, 'spell_titan_rune_void_knight_spell'),
+(-47541, 'spell_titan_rune_void_knight_spell'),
 (94507, 'spell_titan_rune_void_knight_spell');
 
 DELETE FROM `spell_proc` WHERE `SpellId` = 94480;
