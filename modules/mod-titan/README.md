@@ -1240,7 +1240,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   fifth less: the waves bring many more; `DENSITY_HEALTH`), 80% more for each Hero past the first; damage
   (`WaveDamage`) 1 + S (0.015 a wave from 30 to 45, 0.02 a wave after), 10% more a Hero; S = 1 + 0.12 a Hero past the
   first (a group's curve is steeper). The pressure is density, sustained damage from many, not one-shots. Alone wave
-  45 is 3.6x health and 1.23x damage, 65 6.7x and 1.63x; five Heroes at 65 40.5x and 2.7x. Every 5th wave is one boss alone (`BOSSES`), 2.0x health and 1.1x damage at waves 5-25, 2.2x
+  45 is 3.6x health and 1.23x damage, 65 6.7x and 1.63x; five Heroes at 65 40.5x and 2.7x. A boss's warned blows on
+  the floor punish hard (`BossGround`): their share of health times 1.6 at waves 5-15, 2.2 at 20-30, 2.6 at 35-45,
+  3.0 from 50, 85% of a Hero's health at most (nearly a one-shot when caught low). Every 5th wave is one boss alone
+  (`BOSSES`), 2.0x health and 1.1x damage at waves 5-25, 2.2x
   and 1.15x at 30-40, 2.5x and 1.2x from 45 (`BossHealth`, `BossDamage`); the waves' timer waits while it lives, 20 sec
   after it falls. Survivors stay. At the field's cap (12 alive and 5 more a Hero: `MostAlive`) the rest wait as
   **reinforcements**, one entering 2 sec after room opens; and **Pressure** builds: the cap full 30 sec running, enemies

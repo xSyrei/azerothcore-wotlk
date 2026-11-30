@@ -501,6 +501,17 @@ namespace
     {
         return wave >= 45 ? 1.2f : wave >= 30 ? 1.15f : 1.1f;
     }
+
+    // A boss's warned blows on the floor punish hard: their share of a Hero's health (as each is set) times 1.6 at
+    // waves 5-15, 2.2 at 20-30, 2.6 at 35-45, 3.0 from 50, never more than 85% of it: from full health a Hero lives
+    // through any one, but caught low (or twice) it is nearly a one-shot. A cleave of 25% is 40% at wave 10, 75% at
+    // 50; a Searing Nova's 50% is 80%, then 85%.
+    constexpr float BOSS_GROUND_MOST = 0.85f;
+
+    float BossGround(uint32 wave)
+    {
+        return wave >= 50 ? 3.0f : wave >= 35 ? 2.6f : wave >= 20 ? 2.2f : 1.6f;
+    }
     constexpr uint32 SPOILS_SECONDS = 900;
     constexpr float SPOILS_OFFSET = 6.0f;               // the run's chest, this far east of the pit
     constexpr uint8 FIREPIT_LEVEL = 10;                 // the group finder's tab opens there too
@@ -1965,12 +1976,16 @@ private:
         if (blast.physical)
             spell = sSpellMgr->GetSpellInfo(SPELL_PHYSICAL_LOG);
         SpellSchoolMask school = blast.physical ? SPELL_SCHOOL_MASK_NORMAL : SPELL_SCHOOL_MASK_FIRE;
+        float share = blast.share;
+        if (Creature* boss = blast.source ? instance->GetCreature(blast.source) : nullptr)
+            if (Enemy const* own = EnemyOf(boss); own && own->boss)
+                share = std::min(BOSS_GROUND_MOST, share * BossGround(_wave));
         for (Player* hero : Living())
         {
             if (!InShape(blast, at, hero) || std::abs(hero->GetPositionZ() - at.GetPositionZ()) > 6.0f
                 || IsProtected(hero))
                 continue;
-            DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * blast.share), spell, school,
+            DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * share), spell, school,
                 SPELL_DIRECT_DAMAGE);
             Unit::CalcAbsorbResist(damage);
             attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), school, damage.GetAbsorb(),

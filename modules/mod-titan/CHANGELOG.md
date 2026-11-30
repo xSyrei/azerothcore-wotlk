@@ -9,6 +9,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   the field at once (12 and 5 more a Hero, instead of 8 and 4) and reinforcements every 2 sec instead of 3. Each enemy
   has a fifth less health and the late waves' hits grow slower: the danger is sustained damage from a crowd, not
   one-shots.
+- **Boss ground attacks are punishing:** the warned blows a boss lays on the floor (cleaves, eruptions, the Searing
+  Nova, halves and thirds of the arena, kegs, cannonballs, lines) hit 1.6 times as hard at waves 5-15, 2.2 at 20-30,
+  2.6 at 35-45 and 3 times from wave 50, up to 85% of your health: from full health you live through one, but caught
+  low it nearly one-shots you. Get out of the red.
 
 ## 2026-11-30: Seventeen New Runes
 
