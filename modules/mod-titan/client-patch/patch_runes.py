@@ -4004,7 +4004,7 @@ BATCH2_SPELLS += [
     strike(94022, 'Venom Burst', 'Ability_Rogue_FanofKnives', NATURE, modifiers=True),
     {'id': 94023, 'copy': DISTRACT, 'name': 'Poison Bomb', 'icon': POISON_BOMB_ICON,
      'description': 'Throw a bomb of poison at a spot within 20 yards: a cloud of 8 yards for 6 sec, each second '
-                    'dealing 4% of your attack power as Nature damage and a Toxin to every enemy in it.',
+                    'dealing 12% of your attack power as Nature damage and a Toxin to every enemy in it.',
      'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags0': 0, 'Category': 0,
                             'CategoryRecoveryTime': 0, 'RecoveryTime': 30000, 'ManaCost': 35, 'SpellMechanic': 0,
                             'RangeIndex': RANGE_20, 'AuraInterruptFlags': 0, 'BaseLevel': 1, 'SpellLevel': 1},

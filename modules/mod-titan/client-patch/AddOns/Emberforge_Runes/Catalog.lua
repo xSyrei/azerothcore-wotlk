@@ -3644,7 +3644,7 @@ EmberforgeRunesCatalog = {
           "bursts it 10% more. The rune teaches: Venom Burst in Fan of Knives' place (50 Energy: every enemy " ..
           "within 10 yards takes 10% of your attack power as Nature damage, 2 Toxin and your weapons' poisons); " ..
           "Poison Bomb (35 Energy, 30 sec: thrown at a spot within 20 yards, a cloud of 8 yards for 6 sec, each " ..
-          "second 4% of your attack power as Nature damage and a Toxin to every enemy in it); Lethal Dosage (10 " ..
+          "second 12% of your attack power as Nature damage and a Toxin to every enemy in it); Lethal Dosage (10 " ..
           "Energy, 45 sec, melee: the target's Toxin doubled and your Deadly Poison on it set to 5 doses); and, if " ..
           "you know Hunger for Blood, Assassin's Edge in its place (15 Energy, 1 min: for 10 sec each of your " ..
           "Rogue abilities applies every poison you can use, each adding Toxin). Envenom works on an enemy with " ..

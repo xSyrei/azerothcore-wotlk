@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Poison Bomb hits three times as hard:** its cloud deals 12% of your attack power as Nature damage each second
+  (was 4%), still adding a Toxin a second to every enemy in it.
 - **Healing for healers is cut by its abilities and runes, not the Healer role:** the Healer role no longer says
   "Healing done reduced by 30%". Instead the healers' abilities (every heal the game rolls for the Healer role, and
   what they trigger: Prayer of Mending's, Earth Shield's, Healing Stream's...) and the healer runes' heals and

@@ -72,7 +72,7 @@ CLOUD_S, CLOUD_EVERY = 3.0, 3.0      # the cloud: 3 sec, its coating as it settl
 OTHERS_SHARE = 0.10             # the other enemies within 8 yards: their own Toxin burst at 10%
 # The abilities
 VENOM_BURST_AP, VENOM_BURST_TOXIN, VENOM_BURST_ENERGY = 0.10, 2, 50     # Fan of Knives' cost, no cooldown
-BOMB_AP, BOMB_TICKS, BOMB_TOXIN, BOMB_ENERGY, BOMB_COOLDOWN = 0.04, 6, 1, 35, 30.0
+BOMB_AP, BOMB_TICKS, BOMB_TOXIN, BOMB_ENERGY, BOMB_COOLDOWN = 0.12, 6, 1, 35, 30.0
 DOSAGE_ENERGY, DOSAGE_COOLDOWN, DOSAGE_DOSES = 10, 45.0, 5
 EDGE_ENERGY, EDGE_COOLDOWN, EDGE_S = 15, 60.0, 10.0
 # Slot 1
