@@ -1354,10 +1354,13 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   0.5% more each 30 sec, 4% at most; half again once broken open); Ironbreaker, a cone of 55% exact that leaves its
   victims Brittle 25 sec (twice on the Brittle); Molten Rupture under 3 Heroes with pools; the Forge Hammer, a soak of
   160% split among those in it (unsoaked: 80% on everyone; solo 50%); Magma Conduits, lines to 2 Heroes. Core Shatter
-  (70%, 35%): rooted in the middle, no damage taken, 3 Slag Cores (910156, 60% of an enemy's health each, channelling)
+  (70%, 35%): rooted in the middle, no damage taken, 3 Slag Cores (910131, 2.5% of its own health each, channelling)
   and shockwaves rolling out in 10 yd bands; all cores down in 20 sec exposes it (20% more taken, 12 sec), else
   Overpressure (50% to all, it 25% stronger). At 25% the forge breaks open: the edge burns inward 4 yd every 8 sec to
-  18 yd, 10% a second beyond it. Blasts carry `exact` (no BossGround), `brittle` and `soak`.
+  18 yd, 10% a second beyond it. Flame Vents (`FlameVents`, `LayVents`, `InVent`): every 55 sec, three walls from it
+  to the edge a third apart for 30 sec, turning 10 degrees every 2 sec after 3 sec, 25% a second. Its health is 2.5
+  times a major's; immune while shielded (and `MajorTaken` x0); Overpressure 90%. Blasts carry `exact` (no
+  BossGround), `brittle` and `soak`.
 - **Boss mechanics** from wave 15 (`MECHANICS_FROM`), each a share of the Hero's own health (it is about moving, not
   gear): **Molten Eruption** (15+, every 14 sec): a ring of flame under up to 3 Heroes, erupting 3 sec later, 30% to
   anyone within 6 yd (its source the invisible Molten Eruption, 910141). **Searing Nova** (30+, every 22 sec): the

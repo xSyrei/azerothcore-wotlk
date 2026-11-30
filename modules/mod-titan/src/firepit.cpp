@@ -290,13 +290,18 @@ namespace
     // - Forge Hammer: every 30 sec a 6 yd circle on a Hero other than its tank (5 sec): 160% of a Hero's health
     //   shared by everyone in it (three: 53% each; alone: death). Alone in the run: 50%.
     // - Magma Conduits: every 24 sec lines from it toward 2 Heroes (3.5 sec), 3 yd wide, across the arena.
-    // - Core Shatter (70%, 35%): it roots and takes no damage; 3 Slag Cores (2 alone) rise about the arena, each 60%
-    //   of an enemy's health, channelling into it, while shockwaves roll out from it in 10 yd bands every 4 sec. Every
-    //   core down: its core exposed (20% more damage taken, 12 sec). A core still up at 20 sec: Overpressure, 50% of
-    //   every Hero's health and the Colossus 25% stronger for the rest of the fight.
+    // - Core Shatter (70%, 35%): it roots and takes no damage; 3 Slag Cores (2 alone) rise about the arena, each 2.5%
+    //   of the Colossus's own health (the three about as long to kill as 8% of it), channelling into it, while
+    //   shockwaves roll out from it in 10 yd bands every 4 sec. Every core down: its core exposed (20% more damage
+    //   taken, 12 sec). A core still up at 20 sec: Overpressure, 90% of every Hero's health and the Colossus 25%
+    //   stronger for the rest of the fight.
+    // - Its health is 2.5 times a major boss's. While its cores shield it, it is immune to all damage.
+    // - Flame Vents: every 55 sec (the first at 25), for 30 sec three walls of flame run from it to the arena's edge,
+    //   a third of the arena apart, splitting it in three; after 3 sec of warning they turn 10 degrees every 2 sec
+    //   (a slow spiral the Heroes must keep ahead of), 25% of a Hero's health a second in one.
     // - The Forge Breaks Open (25%): the arena's edge burns inward, 4 yd every 8 sec down to 18 yd from the middle;
     //   beyond it 10% a second.
-    constexpr uint32 NPC_SLAG_CORE = 910156;            // titan_firepit.sql
+    constexpr uint32 NPC_SLAG_CORE = 910131;            // titan_firepit.sql
     constexpr uint32 HEAT_EVERY_MS = 2000, HEAT_RAMP_MS = 30000;
     constexpr float HEAT_SHARE = 0.015f, HEAT_RAMP = 0.005f, HEAT_MOST = 0.04f, HEAT_BROKEN = 1.5f;
     constexpr uint32 IRONBREAKER_EVERY_MS = 18000, IRONBREAKER_MS = 3500, BRITTLE_MS = 25000;
@@ -308,9 +313,13 @@ namespace
     constexpr uint32 CONDUIT_EVERY_MS = 24000, CONDUIT_MS = 3500, CONDUIT_TARGETS = 2;
     constexpr float CONDUIT_HALF_WIDTH = 1.5f, CONDUIT_SHARE = 0.3f;
     constexpr uint32 SHATTER_MS = 20000, SHOCK_EVERY_MS = 4000, SHOCK_MS = 3000, SHATTER_CORES = 3;
-    constexpr float CORE_HEALTH = 0.6f, CORE_RADIUS = 30.0f, SHOCK_BAND = 10.0f, SHOCK_SHARE = 0.3f;
+    constexpr float CORE_SHARE = 0.025f, CORE_RADIUS = 30.0f, CORE_RADIUS_NEAR = 20.0f;
+    constexpr float SHOCK_BAND = 10.0f, SHOCK_SHARE = 0.3f;
     constexpr uint8 SHOCK_BANDS = 4;
-    constexpr float OVERPRESSURE_SHARE = 0.5f, OVERPRESSURE_DAMAGE = 1.25f;
+    constexpr float OVERPRESSURE_SHARE = 0.9f, OVERPRESSURE_DAMAGE = 1.25f, COLOSSUS_HEALTH = 2.5f;
+    constexpr uint32 VENTS_EVERY_MS = 55000, VENTS_FIRST_MS = 25000, VENTS_MS = 30000, VENTS_WARNING_MS = 3000;
+    constexpr uint32 VENTS_STEP_MS = 2000;
+    constexpr float VENTS_STEP = float(M_PI) / 18.0f, VENTS_HALF_WIDTH = 2.5f, VENTS_SHARE = 0.25f;
     constexpr uint32 EDGE_SHRINK_EVERY_MS = 8000;
     constexpr float EDGE_STEP = 4.0f, EDGE_LEAST = 18.0f, EDGE_SHARE = 0.10f;
 
@@ -894,6 +903,10 @@ namespace
         uint32 heatMs = 0, hammerMs = 0, conduitMs = 0, shockMs = 0, edgeMs = 0, fightMs = 0;
         uint8 shockBand = 0;
         float edgeRadius = 0.0f;
+        uint32 ventsMs = 0, ventsUntil = 0, ventsActiveAt = 0, ventsStepMs = 0;      // run ms (until, active)
+        float ventsAngle = 0.0f;
+        Position ventsFrom;
+        std::vector<ObjectGuid> ventMarkers;
         std::vector<ObjectGuid> cores;
         std::map<ObjectGuid, uint32> brittle;
     };
@@ -2789,10 +2802,64 @@ private:
             Announce(boss->GetName() + " opens its Magma Conduits: step off the lines!");
     }
 
+    // Its Flame Vents: three walls of flame from it to the arena's edge, a third apart, turning slowly for 30 sec.
+    void FlameVents(Creature* boss)
+    {
+        _major.ventsAngle = frand(0.0f, 2.0f * float(M_PI));
+        _major.ventsFrom = boss->GetPosition();
+        _major.ventsUntil = _runMs + VENTS_MS;
+        _major.ventsActiveAt = _runMs + VENTS_WARNING_MS;
+        _major.ventsStepMs = VENTS_WARNING_MS;
+        LayVents();
+        Announce(boss->GetName() + " opens its FLAME VENTS: the arena splits in three, and the walls TURN. Keep ahead "
+            "of them!", true);
+    }
+
+    void LayVents()
+    {
+        DeleteAll(_major.ventMarkers);
+        _major.ventMarkers.clear();
+        for (uint8 i = 0; i < 3; ++i)
+            ZoneLine(_major.ventMarkers, _major.ventsFrom, _major.ventsAngle + 2.0f * float(M_PI) * float(i) / 3.0f,
+                ARENA_RADIUS * 2.0f, VENTS_HALF_WIDTH, DECAL_DANGER, STYLE_SWIRL);
+    }
+
+    // A Hero standing in one of the walls.
+    bool InVent(Player* hero) const
+    {
+        float dx = hero->GetPositionX() - _major.ventsFrom.GetPositionX();
+        float dy = hero->GetPositionY() - _major.ventsFrom.GetPositionY();
+        for (uint8 i = 0; i < 3; ++i)
+        {
+            float angle = _major.ventsAngle + 2.0f * float(M_PI) * float(i) / 3.0f;
+            float along = dx * std::cos(angle) + dy * std::sin(angle);
+            float side = -dx * std::sin(angle) + dy * std::cos(angle);
+            if (along >= 0.0f && std::fabs(side) <= VENTS_HALF_WIDTH)
+                return true;
+        }
+        return false;
+    }
+
     // What runs through the whole fight, its phases too: the Forge Heat, and the burning edge closing in.
     void ColossusAlways(Creature* boss, uint32 diff)
     {
         _major.fightMs += diff;
+        if (_major.ventsUntil)
+        {
+            if (_runMs >= _major.ventsUntil)
+            {
+                DeleteAll(_major.ventMarkers);
+                _major.ventMarkers.clear();
+                _major.ventsUntil = 0;
+                Announce("The Flame Vents die down.");
+            }
+            else if (_runMs >= _major.ventsActiveAt && Due(_major.ventsStepMs, diff, VENTS_STEP_MS))
+            {
+                _major.ventsAngle += VENTS_STEP;
+                _major.ventsFrom = boss->GetPosition();
+                LayVents();
+            }
+        }
         if (Due(_major.heatMs, diff, HEAT_EVERY_MS))
         {
             float share = std::min(HEAT_MOST, HEAT_SHARE + HEAT_RAMP * float(_major.fightMs / HEAT_RAMP_MS));
@@ -2824,7 +2891,9 @@ private:
         }
     }
 
-    // Core Shatter's Slag Cores: about the arena, each channelling into the Colossus.
+    // Core Shatter's Slag Cores: about the arena (nearer if a spot will not take one), each channelling into the
+    // Colossus, each CORE_SHARE of its maximum health (their own template's is a plain creature's: its wave factor
+    // alone left them a sliver).
     void RaiseCores(Creature* boss)
     {
         uint32 count = Living().size() <= 1 ? SHATTER_CORES - 1 : SHATTER_CORES;
@@ -2832,18 +2901,27 @@ private:
         for (uint32 i = 0; i < count; ++i)
         {
             float angle = turn + 2.0f * float(M_PI) * float(i) / float(count);
-            float x = CENTER.GetPositionX() + CORE_RADIUS * std::cos(angle);
-            float y = CENTER.GetPositionY() + CORE_RADIUS * std::sin(angle);
-            TempSummon* core = instance->SummonCreature(NPC_SLAG_CORE, Position(x, y, FloorAt(x, y),
-                angle + float(M_PI)));
+            TempSummon* core = nullptr;
+            for (float radius : { CORE_RADIUS, CORE_RADIUS_NEAR })
+            {
+                float x = CENTER.GetPositionX() + radius * std::cos(angle);
+                float y = CENTER.GetPositionY() + radius * std::sin(angle);
+                core = instance->SummonCreature(NPC_SLAG_CORE, Position(x, y, FloorAt(x, y), angle + float(M_PI)));
+                if (core)
+                    break;
+            }
             if (!core)
                 continue;
             core->SetFaction(ENEMY_FACTION);
             core->SetReactState(REACT_PASSIVE);
             core->SetControlled(true, UNIT_STATE_ROOT);
             Enemy* own = core->CustomData.GetDefault<Enemy>("titan_firepit");
-            own->health = WaveHealth(_wave, _groupSize) * CORE_HEALTH;
             own->wave = _wave;
+            own->health = 1.0f;
+            DungeonScaling::ApplyHealth(core);
+            float target = float(boss->GetMaxHealth()) * CORE_SHARE;
+            if (core->GetMaxHealth())
+                own->health = target / float(core->GetMaxHealth());
             DungeonScaling::ApplyHealth(core);
             core->SetFullHealth();
             core->SetFacingToObject(boss);
@@ -2886,6 +2964,7 @@ private:
         DespawnCores();
         _major.phase = 0;
         _major.taken = 1.0f;
+        boss->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
         boss->SetControlled(false, UNIT_STATE_ROOT);
         if (standing)
         {
@@ -2895,7 +2974,7 @@ private:
                 own->damage *= OVERPRESSURE_DAMAGE;
             Look(boss->GetPosition(), SPELL_EXPLOSION_HUGE);
             Shake(boss->GetPosition(), 0.0f, SPELL_SHAKE_MEDIUM);
-            Announce("OVERPRESSURE! A Slag Core held: the blast tears through everyone, and the Colossus grows "
+            Announce("OVERPRESSURE! A Slag Core held: the blast all but kills everyone, and the Colossus grows "
                 "stronger!", true);
         }
         else
@@ -2931,6 +3010,9 @@ private:
             _major.hammerMs = 15000;
             _major.conduitMs = 21000;
             _major.heatMs = HEAT_EVERY_MS;
+            _major.ventsMs = VENTS_FIRST_MS;
+            if (Enemy* own = EnemyOf(boss))
+                own->health *= COLOSSUS_HEALTH;
         }
         if (kind == MAJOR_CAPTAIN)
         {
@@ -3043,6 +3125,8 @@ private:
                     ForgeHammer(boss, solo);
                 if (due(_major.conduitMs, CONDUIT_EVERY_MS))
                     MagmaConduits(boss, solo);
+                if (due(_major.ventsMs, VENTS_EVERY_MS))
+                    FlameVents(boss);
                 break;
             case MAJOR_MATRON:
                 if (due(_major.t1, 24000))
@@ -3229,6 +3313,7 @@ private:
                     boss->GetOrientation());
                 boss->SetControlled(true, UNIT_STATE_ROOT);
                 _major.taken = 0.0f;
+                boss->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, true);
                 _major.phaseMs = SHATTER_MS;
                 _major.shockMs = 1000;
                 _major.shockBand = 0;
@@ -3368,6 +3453,11 @@ private:
     void MajorSecond()
     {
         WebsTick();
+        if (_major.kind == MAJOR_COLOSSUS && _major.ventsUntil && _runMs >= _major.ventsActiveAt)
+            if (Creature* boss = instance->GetCreature(_major.guid))
+                for (Player* hero : Living())
+                    if (InVent(hero))
+                        Burn(boss, hero, VENTS_SHARE, SPELL_ERUPTION_LOG);
         if (_major.kind == MAJOR_COLOSSUS && _major.edgeRadius > 0.0f)
             if (Creature* boss = instance->GetCreature(_major.guid))
                 for (Player* hero : Living())
@@ -3450,6 +3540,9 @@ private:
         }
         _webs.clear();
         DespawnCores();
+        DeleteAll(_major.ventMarkers);
+        if (boss)
+            boss->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
         _major = Major();
         if (_carnageMs)
         {

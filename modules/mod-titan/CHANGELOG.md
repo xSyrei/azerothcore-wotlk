@@ -15,6 +15,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
     bands. Kill every core in 20 seconds to expose it; miss one and **Overpressure** blasts everyone for half their
     health and makes it stronger for the rest of the fight.
   - **The forge breaks open** at 25%: the arena's edge burns inward, closer every 8 seconds, and the heat climbs.
+  - **Flame Vents**: every 55 seconds, for 30 seconds, three walls of flame run from it to the arena's edge and split
+    the arena in three; after a 3 second warning they turn, slowly, and you must keep ahead of them (25% of your
+    health a second inside one).
+  - It has **2.5 times** a major boss's health, is **immune to all damage** while its cores shield it, and
+    **Overpressure** now hits for 90% of your health.
+  - Fixed: the Slag Cores spawned as the arena's Spectators (unselectable, with almost no health); they are their
+    own creature now, each with 2.5% of the Colossus's health.
 - **Firepit procs:** the older pieces' weapon procs (Ironfoe's Fury, Empyrean Haste, Thunderfury, Nightfall) now
   come a set number of times a minute, so a slow weapon procs as often as a fast one (they rolled 3-8% a hit and all
   but never came on a two-hander). The Fireforged effects' procs can now be watched: with `.runedebug` on, each
