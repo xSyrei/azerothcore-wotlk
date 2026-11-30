@@ -147,6 +147,22 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-16176, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0);
 
+-- Talents whose words say "your Fire spells", "any damage spell", "your Frost damage spells" or "your abilities", but
+-- whose proc rows held them to their own class's (Mage, Warrior): a Hero's spells are every class's. The rows as they
+-- stand (2026_02_18_01.sql) without the family: Ignite, Arcane Concentration, Winter's Chill, Sudden Death.
+DELETE FROM `spell_proc` WHERE `SpellId` IN (-11119, -11213, -11180, -29723);
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-11119, 4, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0),
+(-11213, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0),
+(-11180, 16, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0),
+(-29723, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0);
+
+-- Abomination's Might (a passive aura of 5-10% attack power and 1-2% Strength in this data) shared an exclusive group
+-- with Trueshot Aura and Unleashed Rage (1029): a Hero with two of them kept one, its Strength lost. Out of it.
+DELETE FROM `spell_group` WHERE `id` = 1029 AND `spell_id` = -1026;
+
 -- Demonic Aegis (every rank) recalculates the Demon Armor or Fel Armor already up as it comes; Focused Rage (every
 -- rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp, spell_titan_demonic_aegis,
 -- spell_titan_focused_rage). Demonic Aegis keeps the core's spell_warl_demonic_aegis beside it.

@@ -6822,7 +6822,12 @@ void Unit::setPowerType(Powers new_powertype)
         case POWER_MANA:
             break;
         case POWER_RAGE:
-            SetMaxPower(POWER_RAGE, uint32(std::ceil(GetCreatePowers(POWER_RAGE) * powerMultiplier)));
+            // Project Emberforge: a player's maximum Rage keeps its talents (Runic Power Mastery as a Hero's Rage):
+            // entering Bear Form reset it to the flat 100 until a relog.
+            if (IsPlayer())
+                ToPlayer()->UpdateMaxPower(POWER_RAGE);
+            else
+                SetMaxPower(POWER_RAGE, uint32(std::ceil(GetCreatePowers(POWER_RAGE) * powerMultiplier)));
             SetPower(POWER_RAGE, 0);
             break;
         case POWER_FOCUS:
@@ -6830,7 +6835,11 @@ void Unit::setPowerType(Powers new_powertype)
             SetPower(POWER_FOCUS, uint32(std::ceil(GetCreatePowers(POWER_FOCUS) * powerMultiplier)));
             break;
         case POWER_ENERGY:
-            SetMaxPower(POWER_ENERGY, uint32(std::ceil(GetCreatePowers(POWER_ENERGY) * powerMultiplier)));
+            // Project Emberforge: a player's maximum Energy keeps its talents too (Cat Form reset it).
+            if (IsPlayer())
+                ToPlayer()->UpdateMaxPower(POWER_ENERGY);
+            else
+                SetMaxPower(POWER_ENERGY, uint32(std::ceil(GetCreatePowers(POWER_ENERGY) * powerMultiplier)));
             break;
         case POWER_HAPPINESS:
             SetMaxPower(POWER_HAPPINESS, uint32(std::ceil(GetCreatePowers(POWER_HAPPINESS) * powerMultiplier)));
@@ -8593,6 +8602,13 @@ uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, uin
     });
 
     // Custom scripted damage
+    // Project Emberforge: Impurity raises the attack power share of a Hero's other classes' spells as well (those its
+    // global talent reach allows, titan_global_talents), not only the Death Knight's (their own case below).
+    if (spellProto->SpellFamilyName != SPELLFAMILY_DEATHKNIGHT)
+        if (AuraEffect* aurEff = GetDummyAuraEffect(SPELLFAMILY_DEATHKNIGHT, 1986, 0))
+            if (!sScriptMgr->OnIsAffectedBySpellModCheck(aurEff->GetSpellInfo(), spellProto, nullptr))
+                AddPct(ApCoeffMod, aurEff->GetAmount());
+
     switch (spellProto->SpellFamilyName)
     {
         case SPELLFAMILY_DRUID:
@@ -9376,6 +9392,13 @@ uint32 Unit::SpellHealingBonusDone(Unit* victim, SpellInfo const* spellProto, ui
                 break;
         }
     }
+
+    // Project Emberforge: Impurity raises the attack power share of a Hero's other classes' spells as well (those its
+    // global talent reach allows, titan_global_talents), not only the Death Knight's (their own case below).
+    if (spellProto->SpellFamilyName != SPELLFAMILY_DEATHKNIGHT)
+        if (AuraEffect* aurEff = GetDummyAuraEffect(SPELLFAMILY_DEATHKNIGHT, 1986, 0))
+            if (!sScriptMgr->OnIsAffectedBySpellModCheck(aurEff->GetSpellInfo(), spellProto, nullptr))
+                AddPct(ApCoeffMod, aurEff->GetAmount());
 
     switch (spellProto->SpellFamilyName)
     {

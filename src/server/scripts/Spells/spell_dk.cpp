@@ -2637,7 +2637,7 @@ class spell_dk_blade_barrier : public AuraScript
     {
         if (eventInfo.GetSpellInfo())
             if (Player* player = eventInfo.GetActor()->ToPlayer())
-                if (player->getClass() == CLASS_DEATH_KNIGHT && player->IsBaseRuneSlotsOnCooldown(RUNE_BLOOD))
+                if (player->IsClass(CLASS_DEATH_KNIGHT, CLASS_CONTEXT_ABILITY) && player->IsBaseRuneSlotsOnCooldown(RUNE_BLOOD))
                     return true;
 
         return false;
@@ -2656,7 +2656,7 @@ class spell_dk_death_rune : public AuraScript
 
     bool Load() override
     {
-        return GetUnitOwner()->IsPlayer() && GetUnitOwner()->ToPlayer()->getClass() == CLASS_DEATH_KNIGHT;
+        return GetUnitOwner()->IsPlayer() && GetUnitOwner()->ToPlayer()->IsClass(CLASS_DEATH_KNIGHT, CLASS_CONTEXT_ABILITY);
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)

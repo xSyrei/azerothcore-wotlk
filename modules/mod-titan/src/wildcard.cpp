@@ -1088,7 +1088,13 @@ namespace
         if (!talentInfo->DependsOn)
             return true;
         TalentEntry const* required = sTalentStore.LookupEntry(talentInfo->DependsOn);
-        return required && TalentRank(player, required) > talentInfo->DependsOnRank;
+        if (!required)
+            return false;
+        // A talent a Hero learns as an ability (Tree of Life, Mangle, Moonkin Form): knowing the ability is having it.
+        // Its talent rank stays 0, so the talents built on it (Improved Tree of Life) never rolled.
+        if (Ability const* ability = TalentAbility(required->TalentID))
+            return KnownRank(player, *ability) >= 0;
+        return TalentRank(player, required) > talentInfo->DependsOnRank;
     }
 
     // A talent known at two ranks (an older rank left by the rank-up before this fix): only the higher stays.
@@ -1179,8 +1185,6 @@ namespace
     constexpr char const* NEED_EXECUTE[] = { "Execute" };
     constexpr char const* NEED_FIRE_BLAST[] = { "Fire Blast" };
     constexpr char const* NEED_RENEW[] = { "Renew" };
-    constexpr char const* NEED_DK_STRIKES[] = { "Blood Strike", "Heart Strike", "Scourge Strike", "Death Strike",
-        "Obliterate" };
     constexpr char const* NEED_ANY_HEAL[] = { "Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide",
         "Holy Light", "Flash of Light", "Holy Shock", "Heal", "Greater Heal", "Flash Heal", "Renew",
         "Prayer of Healing", "Circle of Healing", "Penance", "Binding Heal", "Healing Touch", "Regrowth",
@@ -1201,7 +1205,7 @@ namespace
         { "Winter's Chill", NEED_FROST_SPELL }, { "Taste for Blood", NEED_REND },
         { "Empowered Frostbolt", NEED_FROSTBOLT }, { "Death's Embrace", NEED_DRAIN_LIFE },
         { "Lethal Shots", NEED_SHOTS }, { "Sudden Death", NEED_EXECUTE }, { "Kindred Spirits", NEED_HUNTER_PET },
-        { "Impact", NEED_FIRE_BLAST }, { "Empowered Renew", NEED_RENEW }, { "Abomination's Might", NEED_DK_STRIKES },
+        { "Impact", NEED_FIRE_BLAST }, { "Empowered Renew", NEED_RENEW },
         { "Tidal Focus", NEED_ANY_HEAL }, { "Healing Focus", NEED_ANY_HEAL },
     };
     // Talents for a resource the Hero uses rather than an ability (Turn the Tables: any combo point move).
@@ -1329,6 +1333,13 @@ namespace
                 if (entry.SpellId == talentInfo->RankID[0] && !(entry.Uses & knownPowers))
                     return 0;
 
+            // Built on a talent the Hero has as an ability (Improved Tree of Life on Tree of Life): it improves that
+            // ability, as a talent with its spell modifiers would.
+            if (talentInfo->DependsOn)
+                if (TalentEntry const* required = sTalentStore.LookupEntry(talentInfo->DependsOn))
+                    if (Ability const* ability = TalentAbility(required->TalentID);
+                        ability && KnownRank(player, *ability) >= 0)
+                        return 3;
             for (TalentFor const& scripted : SCRIPTED_TALENTS)
                 if (name == scripted.Talent)
                 {

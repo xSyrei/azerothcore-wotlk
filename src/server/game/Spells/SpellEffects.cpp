@@ -3734,8 +3734,12 @@ void Spell::EffectWeaponDmg(SpellEffIndex effIndex)
                 {
                     // Glyph of Death Strike
                     if (AuraEffect const* aurEff = unitCaster->GetAuraEffect(59336, EFFECT_0))
-                        if (uint32 runic = std::min<uint32>(unitCaster->GetPower(POWER_RUNIC_POWER), aurEff->GetSpellInfo()->Effects[EFFECT_1].CalcValue()))
+                    {
+                        // Project Emberforge: a Hero's Runic Power is Rage (Death Strike spends Rage for them).
+                        Powers power = unitCaster->getPowerType() == POWER_RUNIC_POWER ? POWER_RUNIC_POWER : POWER_RAGE;
+                        if (uint32 runic = std::min<uint32>(unitCaster->GetPower(power), aurEff->GetSpellInfo()->Effects[EFFECT_1].CalcValue()))
                             AddPct(totalDamagePercentMod, runic);
+                    }
                     break;
                 }
                 // Obliterate (12.5% more damage per disease)

@@ -1095,6 +1095,11 @@ bool AuraEffect::IsAffectedOnSpell(SpellInfo const* spell) const
     if (!spell)
         return false;
 
+    // Project Emberforge: a talent whose words reach every spell of a kind (titan_global_talents: Death's Embrace,
+    // Shatter, Tundra Stalker...) reaches a Hero's other classes' spells of that kind too.
+    if (!sScriptMgr->OnIsAffectedBySpellModCheck(m_spellInfo, spell, nullptr))
+        return true;
+
     // Check family name and EffectClassMask
     if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))
         return false;

@@ -4,6 +4,21 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Talents that did nothing for a Hero, fixed:**
+  - **Impurity** raises the attack power share of your other classes' spells too (Judgement, Consecration, Exorcism,
+    Holy Shield...), not only the Death Knight's.
+  - **Abomination's Might** no longer cancels out with Trueshot Aura or Unleashed Rage: they stack.
+  - **Rage Mastery** (and Cat Form's Energy talents): Bear Form reset your maximum Rage to 100 until you relogged; it
+    keeps your talents now.
+  - **Reaping, Death Rune Mastery, Blood of the North** (Death Runes) and **Blade Barrier** work for a Hero.
+  - **Death's Embrace, Shatter, Tundra Stalker, Rage of Rivendare** and the other "your spells" talents reach your
+    other classes' spells.
+  - **Ignite, Arcane Concentration, Winter's Chill and Sudden Death** trigger from any of your spells or abilities,
+    not only the Mage's or Warrior's.
+  - **Glyph of Death Strike** reads your Rage (Runic Power is Rage for a Hero; it did nothing).
+- **Improved Tree of Life could never roll** (it needs Tree of Life, which a Hero has as an ability, not a talent);
+  it now comes once you know Tree of Life, and as a talent for that ability. Every talent built on such an ability
+  (Mangle's, Moonkin Form's...) too.
 - **Frost Armor and Ice Armor are one ability**, as Demon Skin and Demon Armor are: Ice Armor comes with Frost Armor
   once your level reaches it, and is never rolled on its own.
 - **Ancestral Healing** wards the target of a critical heal from any of your healing spells, not only the Shaman's.
