@@ -224,53 +224,54 @@ python3 models/prune_gltf.py <export>/nightelffemale_hd.gltf models/characters/n
 
 ## HD character models (retail)
 
-Retail's HD player models in place of Blizzard's 3.3.5a ones (`build_patch.py`'s `HD_CHARACTERS`: every playable
-race, men and women). `models/character_gltf_to_m2.py` converts a wow.export glTF of
-`character/<race>/<sex>/<race><sex>_hd.m2`; its output is kept in `models/characters_hd/<race>_<sex>/` (the exports
-are ~100 MB each) and goes into an archive of its own, `dist/patch-4.MPQ`, installed as **`Data\\patch-4.MPQ`** (the
-main Data folder; with the models in it, `patch-enUS-4.MPQ` passed GitHub's 100 MB a file), at a path of its own,
-`Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2`:
-a model at Blizzard's path (`BloodElfMale.m2`) never won over Blizzard's patches in `Data\\` (the game kept the old
-one), so `patch_characters.py` points the race's CreatureModelData rows (players' displays and NPCs) at the HD file.
-`.morph 90210` / `90211` show the models alone (no body skin: a morph is not painted).
+Retail's HD player models in place of Blizzard's 3.3.5a ones (`build_patch.py`'s `HD_CHARACTERS`: every playable race,
+men and women). `models/character_gltf_to_m2.py` converts a wow.export glTF of
+`character/<race>/<sex>/<race><sex>_hd.m2`; its output is kept in `models/characters_hd/<race>_<sex>/` (the exports are
+~100 MB each) and goes into an archive of its own, `dist/patch-4.MPQ`, installed as **`Data\\patch-4.MPQ`** (the main
+Data folder; with the models in it, `patch-enUS-4.MPQ` passed GitHub's 100 MB a file), at a path of its own,
+`Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2`: a model at Blizzard's path (`BloodElfMale.m2`) never won over
+Blizzard's patches in `Data\\` (the game kept the old one), so `patch_characters.py` points the race's CreatureModelData
+rows (players' displays and NPCs) at the HD file. `.morph 90210` / `90211` show the models alone (no body skin: a morph
+is not painted).
 
-- **Texture layout.** Retail's body texture is 2048 x 1024: the left half is the 3.3.5a square layout at half width,
-  the head has the right half. The body's vertices move to the 3.3.5a layout (u doubled), so the client's own
-  painting works: old armor textures land where they always did, and NPCs keep their baked skins. The race's skin
-  rows (CharSections section 0, every color) name retail's body skin (`<Race><Sex>Skin.blp`, 512 x 512: the client
-  paints at 512 at its top texture setting): the old skins were paler than the HD head, the body glowing beside it. The head (face, ears, neck) keeps its own texture, the right half at
-  1024 x 1024 (DXT), named in the model: painted into the 3.3.5a face regions instead, the first build showed the
-  race's old face and hair textures over the new head in game, at 128 x 96 texels.
+- **Texture layout.** Retail's body texture is 2048 x 1024: the left half is the 3.3.5a square layout at half width, the
+  head has the right half. The body's vertices move to the 3.3.5a layout (u doubled), so the client's own painting
+  works: old armor textures land where they always did, and NPCs keep their baked skins. The race's skin rows
+  (CharSections section 0, every color) name retail's body skin (`<Race><Sex>Skin.blp`, 512 x 512: the client paints at
+  512 at its top texture setting): the old skins were paler than the HD head, the body glowing beside it. The head
+  (face, ears, neck) keeps its own texture, the right half at 1024 x 1024 (DXT), named in the model: painted into the
+  3.3.5a face regions instead, the first build showed the race's old face and hair textures over the new head in game,
+  at 128 x 96 texels.
 - **Geosets.** wow.export names meshes by group and position (`Gloves1`, `Ears2`; `GeosetN` by position, so the
   converter tells the body from the flat placeholder quad by its shape); `GEOSETS` gives each its 3.3.5a geoset.
-  Retail-only groups a bare character always shows (feet, torso, hands, neck, head) join the body. Submeshes never
-  share triangles: the client copies each one's indices into a buffer sized for the skin's, and crashed (writing
-  past it) when one mesh was several geosets over the same range; a mesh wanted as several is copied once each.
-  Until an export holds the armor geosets (glove cuffs, boot tops, robe skirts), the bare forearms, shins and thighs
-  are always shown (0): on 401/501/1301 (and copies for the armor ones) a Draenei in boots lost its shins in game.
-  The one exported hair is geoset 2, which
-  `patch_characters.py` makes every hair style of the race turn on (CharHairGeosets.dbc; the server does not read it).
-- **Textures** (`Character\\<Race>\\<Sex>\\HD\\`, named in the model): the head and the extras below the hands
-  (Draenei tails; there the 3.3.5a face regions are) cut from the body texture (DXT), and every other material's
-  own (hair, eyes, horns, beards: one texture each, by material; the eyes' reflection, environment mapped and
-  added, is left out: a white spot in game). Facial hair (Facial<A|B|C>: beards, tendrils) is geoset 102/202/302,
-  which `patch_characters.py` makes every facial style turn on (CharacterFacialHairStyles.dbc), as with the hair. Until the race's textures are exported, the head and hair
-  are the exported look whatever the choices (skin color shows on the body only).
+  Retail-only groups a bare character always shows (feet, torso, hands, neck, head) join the body. Submeshes never share
+  triangles: the client copies each one's indices into a buffer sized for the skin's, and crashed (writing past it) when
+  one mesh was several geosets over the same range; a mesh wanted as several is copied once each. Until an export holds
+  the armor geosets (glove cuffs, boot tops, robe skirts), the bare forearms, shins and thighs are always shown (0): on
+  401/501/1301 (and copies for the armor ones) a Draenei in boots lost its shins in game. The one exported hair is
+  geoset 2, which `patch_characters.py` makes every hair style of the race turn on (CharHairGeosets.dbc; the server does
+  not read it).
+- **Textures** (`Character\\<Race>\\<Sex>\\HD\\`, named in the model): the head and the extras below the hands (Draenei
+  tails; there the 3.3.5a face regions are) cut from the body texture (DXT), and every other material's own (hair, eyes,
+  horns, beards: one texture each, by material; the eyes' reflection, environment mapped and added, is left out: a white
+  spot in game). Facial hair (Facial<A|B|C>: beards, tendrils) is geoset 102/202/302, which `patch_characters.py` makes
+  every facial style turn on (CharacterFacialHairStyles.dbc), as with the hair. Until the race's textures are exported,
+  the head and hair are the exported look whatever the choices (skin color shows on the body only).
 - **Animations**: every sequence Blizzard's 3.3.5a character has, from retail's with the same id and variations (its
   flags from the reference model, `characters/nightelf_*/NightElf*.m2`). Keys a straight line reproduces closely are
-  dropped (`TOLERANCE`; retail samples at 30 a second), keys at rest left out: 6 MB a model. Every bone track keeps
-  an entry per sequence (empty or not), as Blizzard's: without them the client collapsed the skeleton.
+  dropped (`TOLERANCE`; retail samples at 30 a second), keys at rest left out: 6 MB a model. Every bone track keeps an
+  entry per sequence (empty or not), as Blizzard's: without them the client collapsed the skeleton.
 - **Attachments and cameras**: the reference model's, each carried from the old joint it hangs from (a key bone, or a
   hand or elbow found from the fingers) to the retail joint of the same name, sized by the head's height. An old
   attachment bone holding a fixed angle (on a global sequence: the sheaths across the back and at the hips) becomes a
   helper bone under that joint holding the angle in every sequence; hung from the joint itself, a sheathed sword lay
-  sideways through the head. Retail's
-  own attachment table is in wow.export's meta JSON (Export Meta Data), not used yet.
-- Preview: `models/render_creature.py` (the body is texture type 1, no file name in the model; it reads palettized
-  BLPs only).
+  sideways through the head. Retail's own attachment table is in wow.export's meta JSON (Export Meta Data), not used
+  yet.
+- Preview: `models/render_creature.py` (the body is texture type 1, no file name in the model; it reads palettized BLPs
+  only).
 
-What an export needs (wow.export): the model with **all** geosets on and Export Meta Data, as glTF with animations;
-the race's textures (`character/<race>/`) as PNG; the ChrCustomization* and TextureFileData tables as CSV.
+What an export needs (wow.export): the model with **all** geosets on and Export Meta Data, as glTF with animations; the
+race's textures (`character/<race>/`) as PNG; the ChrCustomization* and TextureFileData tables as CSV.
 
 ## Login screen (GlueXML)
 
