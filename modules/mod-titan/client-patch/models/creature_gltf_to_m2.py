@@ -397,8 +397,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     texture_files = [Path(t['fileNameInternal']).stem for t in meta['textures']]
     texture_info = {Path(t['fileNameInternal']).stem: t for t in meta['textures']}
     bone_count = len(export.names)
-    if bone_count > 255:
-        raise ValueError(f'{bone_count} bones: M2 vertices index at most 256')
+    if export.bone_ids.max() > 255:                        # (bones no vertex hangs from, attachment helpers, may follow)
+        raise ValueError(f'a vertex on bone {export.bone_ids.max()}: M2 vertices index at most 256')
 
     # Texture units: each is one or more layers (texture, UV set, scroll). By default its first texture on UV set 1
     # (a scrolling fel layer keeps its tattoo mask on UV set 2); the meta's own 'layers' (each {'texture': index of

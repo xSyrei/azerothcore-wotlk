@@ -250,7 +250,10 @@ one), so `patch_characters.py` points the race's CreatureModelData rows (players
   dropped (`TOLERANCE`; retail samples at 30 a second), keys at rest left out: 6 MB a model. Every bone track keeps
   an entry per sequence (empty or not), as Blizzard's: without them the client collapsed the skeleton.
 - **Attachments and cameras**: the reference model's, each carried from the old joint it hangs from (a key bone, or a
-  hand or elbow found from the fingers) to the retail joint of the same name, sized by the head's height. Retail's
+  hand or elbow found from the fingers) to the retail joint of the same name, sized by the head's height. An old
+  attachment bone holding a fixed angle (on a global sequence: the sheaths across the back and at the hips) becomes a
+  helper bone under that joint holding the angle in every sequence; hung from the joint itself, a sheathed sword lay
+  sideways through the head. Retail's
   own attachment table is in wow.export's meta JSON (Export Meta Data), not used yet.
 - Preview: `models/render_creature.py` (the body is texture type 1, no file name in the model; it reads palettized
   BLPs only).

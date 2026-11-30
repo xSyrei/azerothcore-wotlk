@@ -177,6 +177,22 @@ def carry(model, export, scale, old_bone, position, found):
     return target, export.pivots[target] + (np.asarray(position) - old_pivot) * scale
 
 
+def held_angle(model, bone):
+    """The fixed turn (x, y, z, w) of an old attachment bone, or None: a sheath's bone holds its weapon's angle in a
+    rotation on a global sequence (one key)."""
+    track = model.bone_track(bone, 1)
+    _, global_seq, n_stamps, _, n_values, values_at = struct.unpack_from('<Hh2I2I', model.data, track)
+    if global_seq < 0 or not n_values:
+        return None
+    count, at = struct.unpack_from('<II', model.data, values_at)
+    if not count:
+        return None
+    q = np.array(struct.unpack_from('<4h', model.data, at), float)
+    q = np.where(q < 0, q + 32768, q - 32767) / 32767
+    q /= np.linalg.norm(q)
+    return None if abs(abs(q[3]) - 1) < 1e-3 else q
+
+
 def reference(model_path, export):
     model = Model(Path(model_path).read_bytes())
     data = model.data
@@ -185,12 +201,19 @@ def reference(model_path, export):
     scale = retail_head[2] / head[2]
     found = joints(model)
 
+    # An attachment on a bone holding a fixed angle (the sheaths: a weapon across the back, at the hip) gets a helper
+    # bone of its own under the retail joint, holding that angle; the others hang from the joint itself.
     count, offset = struct.unpack_from('<II', data, 0xF0)
-    attachments = []
+    attachments, helpers = [], []
     for i in range(count):
         attachment_id, bone = struct.unpack_from('<IH', data, offset + 40 * i)
         position = struct.unpack_from('<3f', data, offset + 40 * i + 8)
-        attachments.append((attachment_id, *carry(model, export, scale, bone, position, found)))
+        joint, place = carry(model, export, scale, bone, position, found)
+        angle = held_angle(model, bone)
+        if angle is not None:
+            helpers.append((f'Attachment{attachment_id}', joint, place, angle))
+            joint = len(export.names) + len(helpers) - 1
+        attachments.append((attachment_id, joint, place))
 
     count, offset = struct.unpack_from('<II', data, 0x110)
     cameras = []
@@ -211,7 +234,18 @@ def reference(model_path, export):
     collision = struct.unpack_from('<7f', data, 0xBC)
     collision = {'min': [c * scale for c in collision[:3]], 'max': [c * scale for c in collision[3:6]],
                  'radius': collision[6] * scale}
-    return attachments, cameras, flags, collision
+    return attachments, cameras, flags, collision, helpers
+
+
+def add_helpers(export, helpers, used):
+    """Appends the helper bones (name, parent, pivot, turn): each holds its turn through every animation used."""
+    for name, parent, pivot, angle in helpers:
+        bone = len(export.names)
+        export.names.append(name)
+        export.parents.append(parent)
+        export.pivots = np.vstack([export.pivots, pivot])
+        for key in used:
+            export.animations[key][1][(bone, 'rotation')] = (np.array([0]), np.array([angle]))
 
 
 def build(export_dir, reference_path, race, gender, out_dir):
@@ -275,7 +309,7 @@ def build(export_dir, reference_path, race, gender, out_dir):
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
               'materialIndex': material_order.index(role), 'priority': 0, **({'uvSet': -1} if role == REFLECT else {})}
              for i, role in enumerate(roles)]
-    attachments, cameras, flags, collision = reference(reference_path, export)
+    attachments, cameras, flags, collision, helpers = reference(reference_path, export)
     meta = {
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),
@@ -289,6 +323,7 @@ def build(export_dir, reference_path, race, gender, out_dir):
     for key in [k for k in export.animations if k not in used and k != (1, 0)]:
         del export.animations[key]
     thin_animations(export, used | {(1, 0)} if (1, 0) in export.animations else used)
+    add_helpers(export, helpers, used | {(1, 0)} if (1, 0) in export.animations else used)
     files = convert(export_dir, meta, model_name, out_dir, folder, export=export, animations=animations,
                     attachments=attachments, sequence_flags=flags, cameras=cameras)
     result = {f'{folder}\\{f}': out_dir / f for f in files}
