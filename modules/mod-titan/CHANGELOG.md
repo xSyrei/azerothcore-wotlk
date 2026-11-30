@@ -4,6 +4,24 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Wildcard rolls make sense now:**
+  - **Nothing comes without what it needs.** Ambush and Garrote need Stealth, Dash Cat Form, Fel Domination a demon,
+    Totemic Recall a totem, Aspect of the Dragonhawk and Trueshot Aura the Hunter's shots, Divine Favor and Tidal
+    Force heals, Preparation the Rogue's cooldowns, Leader of the Pack a feral form, Arcane Power and Icy Veins the
+    Mage's spells; Backstab, Ambush and Mutilate only while you wield a dagger.
+  - **Talents need their ability.** Waylay (Ambush or Backstab), Torment the Weak, Lightning Overload, Safeguard
+    (Intervene), Winter's Chill, Taste for Blood (Rend), Turn the Tables (combo points), Empowered Frostbolt, Death's
+    Embrace (Drain Life), Lethal Shots, Sudden Death (Execute), Kindred Spirits (a pet), Impact (Fire Blast),
+    Empowered Renew, Abomination's Might, and every talent whose words name an ability: it no longer comes for any
+    ability of its class.
+  - **What you already have is kept straight:** an ability whose need is gone (Ambush after Stealth was rerolled
+    away) is taken away and rolled anew, as you log in or level.
+  - **Roles weigh properly.** Your role's own abilities are three times as likely; a tank also rolls any damage (it
+    all holds threat) and a healer spell damage, less often; tank-only abilities (Shear, Soul Cleave, Shield Slam,
+    Revenge, Maul...) never come to a damage dealer, while Immolation Aura comes to both. Arcane Power and the like
+    no longer come to a melee Hero. The lean toward your schools and resources is much lighter, so the same few
+    abilities stop coming over and over.
+  - **Vampiric Blood** comes as an ability, and the Hunter pet's **Growl** is no longer rolled.
 - **Training dummies stay put**: every training dummy (ours and the cities') springs back to its place the moment
   anything moves it (knockbacks, grips, pulls, the runes' pulls); one moved before goes back on its own.
 - **Death Grip** is in the Wildcard pool (Death Knights start with it, so no trainer ever offered it), from level 10.

@@ -20,6 +20,7 @@
 #include "specs.h"
 #include "global_talents.h"
 #include "resource_talents.h"
+#include "talent_mentions.h"
 #include "Chat.h"
 #include "DBCStores.h"
 #include "DatabaseEnv.h"
@@ -38,6 +39,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <functional>
 #include <span>
 #include <string_view>
@@ -57,8 +59,13 @@
 //   talent UI cannot spend points on a Hero.
 // - The role (Melee, Ranged, Healer, Tank: Classless window) puts on a buff changing the threat caused, and steers
 //   the rolls: abilities are tagged by what they do (melee or ranged physical damage, magic damage, heals, taunts and
-//   threat; ROLE_ABILITIES by name), and only those suiting the role are rolled; untagged ones (buffs, utility,
-//   crowd control) suit everyone. Tome of Selection picks are free.
+//   threat; ROLE_ABILITIES by name), and only those suiting the role are rolled (a tank any damage too); untagged
+//   ones (buffs, utility, crowd control) suit everyone. Each is weighed by role (RoleWeight): the role's own work
+//   three times as likely as the other damage a tank or healer may take, utility half. Tank-only abilities (Shear,
+//   Shield Slam) never come to a damage dealer. Tome of Selection picks are free.
+// - What an ability needs (Requires: a form, Stealth, a pet, a partner, Paired) is checked as it is rolled and kept
+//   up: one whose need is gone (Stealth rerolled away under Ambush) is unlearned and rolled anew (RemoveOrphans).
+//   A talent the core scripts must name an ability the Hero knows in its words (talent_mentions.h).
 // - Talent ranks go to talents for abilities the Hero knows: a talent modifying spells (its class masks) needs a
 //   known ability it modifies; a scripted one (no masks, a dummy) a known ability of its class. When none is left,
 //   generic ones: stat, damage, crit, healing, defense talents suiting the role, and talents teaching an ability
@@ -197,7 +204,7 @@ namespace
         // Death Knight
         "Mark of Blood", "Rune Tap", "Hysteria", "Heart Strike", "Dancing Rune Weapon", "Lichborne", "Deathchill",
         "Hungering Cold", "Unbreakable Armor", "Frost Strike", "Howling Blast", "Corpse Explosion", "Ghoul Frenzy",
-        "Anti-Magic Zone", "Bone Shield", "Scourge Strike", "Summon Gargoyle",
+        "Anti-Magic Zone", "Bone Shield", "Scourge Strike", "Summon Gargoyle", "Vampiric Blood",
         // Druid
         "Insect Swarm", "Moonkin Form", "Typhoon", "Force of Nature", "Starfall", "Feral Charge",
         "Mangle", "Berserk", "Nature's Swiftness", "Swiftmend", "Tree of Life", "Wild Growth",
@@ -345,7 +352,36 @@ namespace
     // factions' Seal of Vengeance and Corruption, Seal of Blood and of the Martyr).
     constexpr char const* SEALS[] = { "Seal of Righteousness", "Seal of Justice", "Seal of Light", "Seal of Wisdom",
         "Seal of Command", "Seal of Vengeance", "Seal of Corruption", "Seal of Blood", "Seal of the Martyr" };
+    // Stealth's own openers; Cat Form's; demons; totems; the Hunter's shots (a bow's or gun's abilities); heals;
+    // the Rogue's cooldowns Preparation finishes; the feral forms; magic damage spells for a caster's cooldown.
+    constexpr char const* STEALTH[] = { "Stealth" };
+    constexpr char const* ANY_TOTEM[] = { "Searing Totem", "Magma Totem", "Flametongue Totem", "Fire Elemental Totem",
+        "Totem of Wrath", "Frost Resistance Totem", "Stoneskin Totem", "Stoneclaw Totem", "Strength of Earth Totem",
+        "Earthbind Totem", "Tremor Totem", "Earth Elemental Totem", "Healing Stream Totem", "Mana Spring Totem",
+        "Mana Tide Totem", "Poison Cleansing Totem", "Disease Cleansing Totem", "Cleansing Totem",
+        "Fire Resistance Totem", "Windfury Totem", "Grace of Air Totem", "Wrath of Air Totem",
+        "Nature Resistance Totem", "Grounding Totem", "Windwall Totem" };
+    constexpr char const* HUNTER_SHOTS[] = { "Auto Shot", "Steady Shot", "Arcane Shot", "Aimed Shot", "Multi-Shot",
+        "Serpent Sting", "Chimera Shot", "Explosive Shot", "Kill Shot", "Volley", "Concussive Shot", "Silencing Shot",
+        "Scatter Shot", "Black Arrow" };
+    constexpr char const* HEALS[] = { "Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide", "Holy Light",
+        "Flash of Light", "Holy Shock", "Heal", "Greater Heal", "Flash Heal", "Renew", "Prayer of Healing",
+        "Circle of Healing", "Penance", "Binding Heal", "Prayer of Mending", "Healing Touch", "Regrowth",
+        "Rejuvenation", "Nourish", "Lifebloom", "Wild Growth", "Swiftmend", "Vivify", "Soothing Mist",
+        "Enveloping Mist", "Renewing Mist", "Essence Font" };
+    constexpr char const* ROGUE_COOLDOWNS[] = { "Vanish", "Sprint", "Evasion", "Cold Blood", "Shadowstep" };
+    constexpr char const* FERAL_FORMS[] = { "Cat Form", "Bear Form", "Dire Bear Form" };
+    constexpr char const* MAGE_SPELLS[] = { "Fireball", "Frostbolt", "Arcane Missiles", "Arcane Blast", "Arcane Barrage",
+        "Pyroblast", "Frostfire Bolt", "Fire Blast", "Scorch", "Ice Lance", "Living Bomb", "Arcane Explosion",
+        "Blizzard", "Flamestrike", "Cone of Cold" };
     constexpr NeedsPet PAIRED_ABILITIES[] = {
+        { "Ambush", STEALTH }, { "Garrote", STEALTH }, { "Cheap Shot", STEALTH }, { "Premeditation", STEALTH },
+        { "Dash", CAT_FORM }, { "Fel Domination", DEMONS }, { "Totemic Recall", ANY_TOTEM },
+        { "Aspect of the Dragonhawk", HUNTER_SHOTS }, { "Aspect of the Hawk", HUNTER_SHOTS },
+        { "Trueshot Aura", HUNTER_SHOTS }, { "Tidal Force", HEALS }, { "Divine Favor", HEALS },
+        { "Divine Illumination", HEALS }, { "Preparation", ROGUE_COOLDOWNS }, { "Leader of the Pack", FERAL_FORMS },
+        { "Arcane Power", MAGE_SPELLS }, { "Presence of Mind", MAGE_SPELLS }, { "Icy Veins", MAGE_SPELLS },
+        { "Combustion", MAGE_SPELLS },
         { "Conflagrate", IMMOLATES }, { "Ice Lance", FROST_CHILLS }, { "Deep Freeze", FROST_CHILLS },
         { "Obliterate", DISEASES }, { "Scourge Strike", DISEASES },
         { "Pestilence", DISEASES }, { "Heart Strike", DISEASES }, { "Swiftmend", HEALS_OVER_TIME },
@@ -413,6 +449,30 @@ namespace
         { "Inner Fire", TAG_HEALER | TAG_RANGED }, { "Frost Armor", TAG_RANGED }, { "Ice Armor", TAG_RANGED },
         { "Mage Armor", TAG_RANGED | TAG_HEALER }, { "Molten Armor", TAG_RANGED },
         { "Demon Skin", TAG_RANGED }, { "Demon Armor", TAG_RANGED }, { "Fel Armor", TAG_RANGED },
+        // A tank's own (their data reads as a fighter's: Rage, a weapon's blow): a tank rolls them, a damage dealer
+        // never. The Demon Hunter's Vengeance abilities are a tank's too (below), but Immolation Aura, anyone's.
+        { "Shield Slam", TAG_TANK }, { "Revenge", TAG_TANK }, { "Devastate", TAG_TANK }, { "Taunt", TAG_TANK },
+        { "Mocking Blow", TAG_TANK }, { "Challenging Shout", TAG_TANK }, { "Vigilance", TAG_TANK },
+        { "Spell Reflection", TAG_TANK }, { "Avenger's Shield", TAG_TANK }, { "Hammer of the Righteous", TAG_TANK },
+        { "Hand of Reckoning", TAG_TANK }, { "Rune Tap", TAG_TANK }, { "Vampiric Blood", TAG_TANK },
+        { "Dark Command", TAG_TANK }, { "Bone Shield", TAG_TANK }, { "Maul", TAG_TANK }, { "Swipe (Bear)", TAG_TANK },
+        { "Lacerate", TAG_TANK }, { "Growl", TAG_TANK }, { "Challenging Roar", TAG_TANK },
+        { "Frenzied Regeneration", TAG_TANK }, { "Shear", TAG_TANK }, { "Soul Cleave", TAG_TANK },
+        { "Spirit Bomb", TAG_TANK }, { "Fiery Brand", TAG_TANK }, { "Torment", TAG_TANK },
+        { "Sigil of Chains", TAG_TANK }, { "Darkness", TAG_TANK }, { "Immolation Aura", TAG_TANK | TAG_MELEE },
+        // Cooldowns for one kind of fighting (no damage or heal of their own: they suited everyone, Arcane Power for a
+        // Melee Hero).
+        { "Arcane Power", TAG_RANGED }, { "Icy Veins", TAG_RANGED }, { "Combustion", TAG_RANGED },
+        { "Presence of Mind", TAG_RANGED }, { "Elemental Mastery", TAG_RANGED }, { "Evocation", TAG_RANGED },
+        { "Inner Focus", TAG_HEALER | TAG_RANGED }, { "Power Infusion", TAG_HEALER | TAG_RANGED },
+        { "Divine Favor", TAG_HEALER }, { "Tidal Force", TAG_HEALER }, { "Mana Tide Totem", TAG_HEALER },
+        { "Nature's Swiftness", TAG_HEALER | TAG_RANGED }, { "Innervate", TAG_HEALER | TAG_RANGED },
+        { "Divine Illumination", TAG_HEALER }, { "Aura Mastery", TAG_HEALER },
+        { "Preparation", TAG_MELEE }, { "Adrenaline Rush", TAG_MELEE }, { "Blade Flurry", TAG_MELEE },
+        { "Killing Spree", TAG_MELEE }, { "Cold Blood", TAG_MELEE }, { "Shadow Dance", TAG_MELEE },
+        { "Recklessness", TAG_MELEE }, { "Death Wish", TAG_MELEE }, { "Sweeping Strikes", TAG_MELEE | TAG_TANK },
+        { "Hysteria", TAG_MELEE | TAG_TANK }, { "Leader of the Pack", TAG_MELEE | TAG_TANK },
+        { "Aspect of the Dragonhawk", TAG_RANGED }, { "Rapid Fire", TAG_RANGED }, { "Readiness", TAG_RANGED },
     };
 
     // What a spell does, as role tags: its damage (melee: Melee; ranged, a bow's or a gun's as a spell's: Ranged),
@@ -1105,6 +1165,25 @@ namespace
         "Living Bomb", "Blast Wave", "Dragon's Breath", "Frostfire Bolt", "Flame Shock", "Lava Burst", "Immolate",
         "Incinerate", "Soul Fire", "Searing Pain", "Conflagrate", "Chaos Bolt", "Rain of Fire", "Hellfire" };
     constexpr char const* NEED_SHAMAN_HEAL[] = { "Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide" };
+    constexpr char const* NEED_AMBUSH_BACKSTAB[] = { "Ambush", "Backstab" };
+    constexpr char const* NEED_MAGE_BOLTS[] = { "Frostbolt", "Fireball", "Frostfire Bolt", "Pyroblast",
+        "Arcane Missiles", "Arcane Barrage" };
+    constexpr char const* NEED_LIGHTNING[] = { "Lightning Bolt", "Chain Lightning" };
+    constexpr char const* NEED_INTERVENE[] = { "Intervene" };
+    constexpr char const* NEED_REND[] = { "Rend" };
+    constexpr char const* NEED_FROSTBOLT[] = { "Frostbolt" };
+    constexpr char const* NEED_DRAIN_LIFE[] = { "Drain Life" };
+    constexpr char const* NEED_SHOTS[] = { "Auto Shot", "Steady Shot", "Arcane Shot", "Aimed Shot", "Multi-Shot",
+        "Chimera Shot", "Explosive Shot", "Kill Shot", "Silencing Shot", "Scatter Shot", "Black Arrow" };
+    constexpr char const* NEED_EXECUTE[] = { "Execute" };
+    constexpr char const* NEED_FIRE_BLAST[] = { "Fire Blast" };
+    constexpr char const* NEED_RENEW[] = { "Renew" };
+    constexpr char const* NEED_DK_STRIKES[] = { "Blood Strike", "Heart Strike", "Scourge Strike", "Death Strike",
+        "Obliterate" };
+    constexpr char const* NEED_ANY_HEAL[] = { "Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide",
+        "Holy Light", "Flash of Light", "Holy Shock", "Heal", "Greater Heal", "Flash Heal", "Renew",
+        "Prayer of Healing", "Circle of Healing", "Penance", "Binding Heal", "Healing Touch", "Regrowth",
+        "Rejuvenation", "Nourish", "Lifebloom", "Wild Growth", "Vivify", "Soothing Mist", "Enveloping Mist" };
     struct TalentNeeds
     {
         char const* Talent;
@@ -1115,7 +1194,18 @@ namespace
         { "Master of Deception", NEED_STEALTH }, { "Master of Subtlety", NEED_STEALTH },
         { "Spirit Bond", NEED_HUNTER_PET }, { "Feral Swiftness", NEED_FERAL_FORM },
         { "Survival Instincts", NEED_FERAL_FORM }, { "Tactical Mastery", NEED_DEFENSIVE_STANCE },
-        { "Shatter", NEED_FROST_SPELL }, { "Ignite", NEED_FIRE_SPELL }, { "Ancestral Healing", NEED_SHAMAN_HEAL },
+        { "Shatter", NEED_FROST_SPELL }, { "Ignite", NEED_FIRE_SPELL }, { "Ancestral Healing", NEED_ANY_HEAL },
+        { "Waylay", NEED_AMBUSH_BACKSTAB }, { "Torment the Weak", NEED_MAGE_BOLTS },
+        { "Lightning Overload", NEED_LIGHTNING }, { "Safeguard", NEED_INTERVENE },
+        { "Winter's Chill", NEED_FROST_SPELL }, { "Taste for Blood", NEED_REND },
+        { "Empowered Frostbolt", NEED_FROSTBOLT }, { "Death's Embrace", NEED_DRAIN_LIFE },
+        { "Lethal Shots", NEED_SHOTS }, { "Sudden Death", NEED_EXECUTE }, { "Kindred Spirits", NEED_HUNTER_PET },
+        { "Impact", NEED_FIRE_BLAST }, { "Empowered Renew", NEED_RENEW }, { "Abomination's Might", NEED_DK_STRIKES },
+        { "Tidal Focus", NEED_ANY_HEAL }, { "Healing Focus", NEED_ANY_HEAL },
+    };
+    // Talents for a resource the Hero uses rather than an ability (Turn the Tables: any combo point move).
+    std::pair<char const*, uint32> const TALENT_RESOURCE_NEEDS[] = {
+        { "Turn the Tables", ResourceTalents::COMBO_POINTS },
     };
 
     // How much likelier a talent improving an ability the Hero knows is than one only for a class they have an
@@ -1147,6 +1237,33 @@ namespace
             return 1;
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(talentInfo->RankID[0]);
         return SPECIFIC_WEIGHT * (spellInfo && SpeedTalent(spellInfo) ? SPEED_WEIGHT : 1);
+    }
+
+    // The class abilities a talent's words name (talent_mentions.h, its first rank), none if it names none.
+    std::vector<std::string> const& TalentNames(uint32 firstRank)
+    {
+        static std::unordered_map<uint32, std::vector<std::string>> const byTalent = []
+        {
+            std::unordered_map<uint32, std::vector<std::string>> map;
+            for (TalentMentions::Entry const& entry : TalentMentions::ENTRIES)
+            {
+                std::vector<std::string>& names = map[entry.SpellId];
+                std::string_view all(entry.Names);
+                for (std::size_t start = 0; start <= all.size();)
+                {
+                    std::size_t bar = all.find('|', start);
+                    if (bar == std::string_view::npos)
+                        bar = all.size();
+                    if (bar > start)
+                        names.emplace_back(all.substr(start, bar - start));
+                    start = bar + 1;
+                }
+            }
+            return map;
+        }();
+        static std::vector<std::string> const none;
+        auto itr = byTalent.find(firstRank);
+        return itr != byTalent.end() ? itr->second : none;
     }
 
     // Learns a random talent from any class tree at its top rank, the way Player::LearnTalent does once its checks
@@ -1223,6 +1340,9 @@ namespace
                 if (name == needs.Talent)
                     return std::any_of(needs.Abilities.begin(), needs.Abilities.end(),
                         [&](char const* ability) { return knownNames.count(ability) != 0; }) ? 3 : 0;
+            for (auto const& [needsName, powers] : TALENT_RESOURCE_NEEDS)
+                if (name == needsName)
+                    return (powers & knownPowers) ? 3 : 0;
 
             // A talent for every spell of a kind ("all means all"): for a Hero knowing any of that kind.
             if (GlobalReach(spellInfo->Id, spellInfo) >= 0)
@@ -1281,8 +1401,14 @@ namespace
                 }
             }
 
-            // Scripted (a dummy): for its class's abilities.
-            return (tabInfo->ClassMask & knownClasses) ? 2 : 0;
+            // Scripted (a dummy): its words name an ability the Hero knows ("Your Ambush and Backstab ..."). Any ability
+            // of its class let them roll before: Waylay with Sinister Strike, Taste for Blood without Rend.
+            if (!(tabInfo->ClassMask & knownClasses))
+                return 0;
+            for (std::string const& named : TalentNames(talentInfo->RankID[0]))
+                if (knownNames.count(named))
+                    return 2;
+            return 0;
         };
 
         std::vector<std::pair<TalentEntry const*, uint8>> candidates, generic;
@@ -1499,6 +1625,28 @@ namespace
         return removed;
     }
 
+    // Unlearns every ability the Hero knows whose need is no longer met (a form, Stealth, a pet, a partner: Requires),
+    // again until none is left (one going can strand another); returns how many went.
+    uint32 RemoveOrphans(Player* player)
+    {
+        uint32 removed = 0;
+        for (bool again = true; again;)
+        {
+            again = false;
+            for (Ability const& ability : Abilities())
+                if (ability.Offered && !ability.Requires.empty() && KnownRank(player, ability) >= 0
+                    && !MeetsRequirements(player, ability))
+                {
+                    LOG_DEBUG("module", "Wildcard: {} loses {}: what it needs is gone", player->GetName(),
+                        FirstRankName(ability.Ranks.front().SpellId));
+                    Unlearn(player, ability);
+                    ++removed;
+                    again = true;
+                }
+        }
+        return removed;
+    }
+
     // Learns a random capstone of the player's role (no role: any) they can learn; another role's only when none of
     // theirs can be (a form or pet it needs); nullptr if none.
     Ability const* GrantCapstone(Player* player)
@@ -1594,8 +1742,10 @@ namespace
             return;
         uint8 level = player->GetLevel();
 
-        // Banned abilities go, and are owed again (rolled anew below).
-        if (uint32 removed = RemoveBanned(player))
+        // Banned abilities go, and are owed again (rolled anew below); so does an ability whose need is gone (Ambush
+        // after Stealth was rerolled away), once the kit has locked.
+        uint32 orphans = IsKitLocked(player) ? RemoveOrphans(player) : 0;
+        if (uint32 removed = RemoveBanned(player) + orphans)
         {
             uint32 granted = player->GetPlayerSetting(SETTING_SOURCE, SETTING_ABILITIES_GRANTED).value;
             player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_ABILITIES_GRANTED,
@@ -1869,6 +2019,9 @@ namespace Wildcard
                         [](auto const& pair) { return pair.second->SkillLine == SKILL_RUNEFORGING; });
                 });
                 ability.Banned = matches(ability, BANNED_ABILITIES) || runeforging;
+                // A pet's own ability a Hunter's trainer lists (the pet's Growl): never the Hero's. The Druid's stays.
+                if (ability.ClassId == CLASS_HUNTER && hasName(ability, "Growl"))
+                    ability.Banned = true;
                 bool levelOne = matches(ability, LEVEL_ONE_ABILITIES) || foundLevelOne.count(firstRank);
                 for (LevelOneClass const& only : LEVEL_ONE_CLASS_ONLY)
                     if (hasName(ability, only.Name) && ability.ClassId != only.ClassId)
@@ -2417,9 +2570,11 @@ namespace Wildcard
             for (uint8 school = 0; school < MAX_SPELL_SCHOOL; ++school)
                 if (schools & (1 << school))
                     matching = std::max(matching, facts.SchoolCounts[school]);
-            weight *= 1.0f + 0.25f * std::min<uint8>(matching, 4);
+            // A light lean only: a strong one (25% a matching ability up to 4, 40% a resource) narrowed every roll to
+            // the same few abilities of the same school and resource.
+            weight *= 1.0f + 0.1f * std::min<uint8>(matching, 3);
             if (uint32 powers = PowersOf(spellInfo); powers && (powers & facts.Powers))
-                weight *= 1.4f;
+                weight *= 1.15f;
             return weight;
         }
     }
@@ -2455,6 +2610,46 @@ namespace Wildcard
         return false;
     }
 
+    // How a role weighs an ability it may roll: its own work three times over (a tank's tanking, a healer's heals, a
+    // fighter's or caster's damage), the damage a tank or healer may also take once, a spell for everyone (no role:
+    // a buff, utility) at half. An ability building on what the Hero knows (its need met: a finisher with its
+    // builder, Swiftmend with a heal over time) half again.
+    constexpr float PRIMARY_ROLE_WEIGHT = 3.0f, OTHER_ROLE_WEIGHT = 1.0f, ANY_ROLE_WEIGHT = 0.5f;
+    constexpr float BUILDS_ON_WEIGHT = 1.5f;
+
+    float RoleWeight(Player* player, Ability const& ability)
+    {
+        static constexpr std::array<uint8, MAX_ROLES> PRIMARY = { 0, TAG_MELEE, TAG_RANGED, TAG_HEALER, TAG_TANK };
+        Role role = GetRole(player);
+        float weight = 1.0f;
+        if (role != ROLE_NONE)
+            weight = !ability.Roles ? ANY_ROLE_WEIGHT
+                : (ability.Roles & PRIMARY[role]) ? PRIMARY_ROLE_WEIGHT : OTHER_ROLE_WEIGHT;
+        if (!ability.Requires.empty())
+            weight *= BUILDS_ON_WEIGHT;
+        return weight;
+    }
+
+    // An ability a role may roll: SuitsRole's, and a tank any damage too (all of it holds threat: Fire Blast as much
+    // as Shield Slam), weighed below its own (RoleWeight). A damage dealer never rolls a tank's own (Shear).
+    bool AbilitySuitsRole(Player* player, uint8 roles)
+    {
+        if (GetRole(player) == ROLE_TANK && (roles & TAG_RANGED))
+            return true;
+        return SuitsRole(player, roles);
+    }
+
+    // A weapon a few kinds only (Backstab, Ambush and Mutilate's dagger): rolled only while the Hero wields one.
+    bool WeaponReady(Player* player, Ability const& ability)
+    {
+        SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(ability.Ranks.front().SpellId);
+        if (spellInfo->EquippedItemClass != ITEM_CLASS_WEAPON || spellInfo->EquippedItemSubClassMask <= 0)
+            return true;
+        if (std::popcount(uint32(spellInfo->EquippedItemSubClassMask)) > 2)
+            return true;
+        return player->HasItemFitToSpellRequirements(spellInfo);
+    }
+
     // An ability roll (the kit's, a level's, a reroll's), steered so a build takes shape:
     // - those suiting the Hero's role (any when none does), never one blacklisted by a reroll; conjured food and
     //   water only for a Ranged Hero, a Mage's teleports and portals only with another Mage ability (ConjureAllowed),
@@ -2471,9 +2666,9 @@ namespace Wildcard
         std::vector<Ability const*> candidates, others;
         for (Ability const& ability : Abilities())
             if (!ability.Capstone && CanLearn(player, ability) && PetAllowed(facts, ability)
-                && ConjureAllowed(player, ability)
+                && ConjureAllowed(player, ability) && WeaponReady(player, ability)
                 && !IsBlacklisted(player, FirstRankName(ability.Ranks.front().SpellId)))
-                (SuitsRole(player, ability.Roles) ? candidates : others).push_back(&ability);
+                (AbilitySuitsRole(player, ability.Roles) ? candidates : others).push_back(&ability);
 
         if (candidates.empty())
             candidates = std::move(others);
@@ -2504,7 +2699,7 @@ namespace Wildcard
         float total = 0.0f;
         for (Ability const* ability : candidates)
         {
-            weights.push_back(Weight(facts, *ability)
+            weights.push_back(Weight(facts, *ability) * RoleWeight(player, *ability)
                 * (IsUtility(FirstRankName(ability->Ranks.front().SpellId)) ? UTILITY_WEIGHT : 1.0f));
             total += weights.back();
         }
