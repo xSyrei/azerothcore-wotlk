@@ -230,8 +230,9 @@ one), so `patch_characters.py` points the race's CreatureModelData rows (players
 
 - **Texture layout.** Retail's body texture is 2048 x 1024: the left half is the 3.3.5a square layout at half width,
   the head has the right half. The body's vertices move to the 3.3.5a layout (u doubled), so the client's own
-  painting works: the race's skins (CharSections, unchanged: skin color shows) and old armor textures land where they
-  always did, and NPCs keep their baked skins. The head (face, ears, neck) keeps its own texture, the right half at
+  painting works: old armor textures land where they always did, and NPCs keep their baked skins. The race's skin
+  rows (CharSections section 0, every color) name retail's body skin (`<Race><Sex>Skin.blp`, 512 x 512: the client
+  paints at 512 at its top texture setting): the old skins were paler than the HD head, the body glowing beside it. The head (face, ears, neck) keeps its own texture, the right half at
   1024 x 1024 (DXT), named in the model: painted into the 3.3.5a face regions instead, the first build showed the
   race's old face and hair textures over the new head in game, at 128 x 96 texels.
 - **Geosets.** wow.export names meshes by group and position (`Gloves1`, `Ears2`; `GeosetN` by position, so the

@@ -39,6 +39,7 @@ from creature_gltf_to_m2 import Export, convert
 from retarget_character import KEY_BONES, Model
 
 HEAD_SIZE = 1024                                        # the 3.3.5a client crashes on textures over 1024
+SKIN_SIZE = 512                                         # the body's skin (the client paints at 512 at its top setting)
 
 BODY, HEAD, EXTRA = 'body', 'head', 'extra'           # the parts of the body texture
 HAIR_GEOSET = 2                                         # the exported hair's geoset: every style's (patch_characters)
@@ -445,11 +446,17 @@ def build(export_dir, reference_path, race, gender, out_dir):
 
     # Textures: the head and extras cut from the body texture (DXT: smoother than 256 colors over a face), the rest
     # as exported (palettized)
+    # The body's skin too (retail's: the old one was paler than the head), for the race's CharSections skin rows
+    # (patch_characters.py): the left half, 512 x 512, palettized as Blizzard's (the client paints from it).
     written = {}
     with Image.open(body_image) as image:
         for part in (HEAD, EXTRA):
             if part in used_roles:
                 written[stems[part]] = blp.encode_dxt(part_texture(image, part))
+        skin = image.convert('RGBA').crop((0, 0, image.width // 2, image.height)).resize((SKIN_SIZE, SKIN_SIZE),
+                                                                                       Image.LANCZOS)
+        skin.putalpha(255)
+        written['Skin'] = blp.encode(skin)
     for image_path, stem in others.items():
         with Image.open(image_path) as image:
             written[stem] = blp.encode(image.convert('RGBA'))

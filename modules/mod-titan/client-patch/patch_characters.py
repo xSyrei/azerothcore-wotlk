@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Point the races with an HD model at it (CreatureModelData.dbc), and every hair style and facial hair of theirs at
-the one exported (CharHairGeosets.dbc, CharacterFacialHairStyles.dbc). Client only: the server reads neither the
-model paths nor the geosets.
+"""Point the races with an HD model at it (CreatureModelData.dbc), every hair style and facial hair of theirs at the
+one exported (CharHairGeosets.dbc, CharacterFacialHairStyles.dbc), and their skins at retail's (CharSections.dbc: the
+old ones were paler than the HD head). Client only: the server reads the paths and geosets of none of them (its
+CharSections checks the choices, which do not change).
 
 - The HD models (models/character_gltf_to_m2.py, models/characters_hd/) go in the patch at paths of their own
   (Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2, build_patch.py): a model at Blizzard's own path
@@ -31,6 +32,7 @@ MODEL_FIELDS = 28                   # CreatureModelData: ID, Flags, ModelName, .
 # (race id, race folder, sex): the races and sexes with an HD model (build_patch.py's HD_CHARACTERS)
 HD_CHARACTERS = [(10, 'BloodElf', 0), (10, 'BloodElf', 1), (11, 'Draenei', 0), (11, 'Draenei', 1), (3, 'Dwarf', 0),
                  (3, 'Dwarf', 1)]
+SECTION_FIELDS = 10                 # CharSections: ID, Race, Sex, Section (0 skin), Texture[3], Flags, Variation, Color
 FACIAL_FIELDS = 8                   # CharacterFacialHairStyles: Race, Sex, Variation, Geoset[5] (the first 3: groups)
 
 
@@ -54,6 +56,19 @@ def patch(source, out):
                 moved += 1
     models.save(models_path)
 
+    # The body's skin: retail's (models/character_gltf_to_m2.py: <Race><Sex>Skin.blp), every skin color (the old
+    # ones were paler than the HD head)
+    sections = Dbc(source / 'CharSections.dbc', SECTION_FIELDS)
+    skins = 0
+    for race, folder, sex in HD_CHARACTERS:
+        gender = 'Male' if sex == 0 else 'Female'
+        skin = sections.add_string(f'Character\\{folder}\\{gender}\\HD\\{folder}{gender}Skin.blp')
+        for key, row in list(sections.rows.items()):
+            if row[1] == race and row[2] == sex and row[3] == 0:
+                sections.rows[key] = row[:4] + (skin,) + row[5:]
+                skins += 1
+    sections.save(out / 'CharSections.dbc')
+
     hair = Dbc(source / 'CharHairGeosets.dbc', HAIR_FIELDS)
     styles = 0
     races = {(race, sex) for race, _, sex in HD_CHARACTERS}
@@ -74,15 +89,16 @@ def patch(source, out):
             facial += 1
     body = b''.join(struct.pack(f'<{FACIAL_FIELDS}I', *row) for row in rows)
     (out / 'CharacterFacialHairStyles.dbc').write_bytes(data[:20] + body + data[20 + len(body):])
-    return moved, styles, facial
+    return moved, styles, facial, skins
 
 
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    moved, styles, facial = patch(Path(sys.argv[1]), Path(sys.argv[2]))
-    print(f'Wrote CreatureModelData.dbc ({moved} models on their HD files), CharHairGeosets.dbc ({styles} hair styles) '
-          f'and CharacterFacialHairStyles.dbc ({facial} facial hair styles) on the HD ones')
+    moved, styles, facial, skins = patch(Path(sys.argv[1]), Path(sys.argv[2]))
+    print(f'Wrote CreatureModelData.dbc ({moved} models on their HD files), CharHairGeosets.dbc ({styles} hair '
+          f'styles), CharacterFacialHairStyles.dbc ({facial} facial hair styles) and CharSections.dbc ({skins} skins) '
+          'on the HD ones')
 
 
 if __name__ == '__main__':

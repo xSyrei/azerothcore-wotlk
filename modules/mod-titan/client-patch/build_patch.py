@@ -100,7 +100,8 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
         'AnimationData.dbc', 'Talent.dbc', 'TalentTab.dbc', 'SpellChainEffects.dbc', 'CreatureDisplayInfoExtra.dbc',
-        'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc', 'CharacterFacialHairStyles.dbc']
+        'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc', 'CharacterFacialHairStyles.dbc',
+        'CharSections.dbc']
 
 
 def main():
