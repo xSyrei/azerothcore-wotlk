@@ -2566,7 +2566,7 @@ namespace
     };
 
     // The Seraphic Form's tuning (66_SeraphicForm.md, the user's five effects as written, and the loop). The form: the
-    // Hero's healing 15% more (the rune's aura, multiplied with the Healer role's). A critical heal: a 50% chance to
+    // Hero's healing 15% more (the rune's aura). A critical heal: a 50% chance to
     // heal up to 3 other injured allies within 15 yards of its target for 10% of it (Wings of the Light); the
     // lowest-health party member within 40 yards healed for 30% of it (Guardian's Blessing); a Radiance (5 at most).
     // Every 5 sec each party member within 40 yards healed for 2% of their maximum health (Divine Presence). Seraphic
@@ -5448,8 +5448,8 @@ namespace
     void KnightTick(Player* player, Unit* target, uint32 firstRank, uint32& damage);
 
     // A heal over time's tick made from healing the Hero's healing done bonuses are already in (a share of a heal
-    // they did, or RuneHealing): the core gives each of their ticks those bonuses again as it lands (the Healer's
-    // 30% less among them), so they come out of it here and it pays them once.
+    // they did, or RuneHealing): the core gives each of their ticks those bonuses again as it lands, so they come
+    // out of it here and it pays them once.
     float TickBeforeHealingDone(Player* player, float tick)
     {
         float done = player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
@@ -21498,6 +21498,17 @@ namespace LegendaryRunes
     bool IsDebugging(Player* player)
     {
         return StateOf(player).Debug;
+    }
+
+    // A rune for healers (the Seraphic Form, Guiding Light, the Dawnbound Crusader ...); one for every role (the
+    // Sanctified Paragon) only while the Hero is in the Healer role.
+    bool HoldsHealerRune(Player* player)
+    {
+        uint8 healer = Wildcard::RoleMask(Wildcard::ROLE_HEALER), tank = Wildcard::RoleMask(Wildcard::ROLE_TANK);
+        for (RuneDef const& rune : Catalog())
+            if ((rune.Roles & healer) && player->HasAura(rune.Aura))
+                return !(rune.Roles & tank) || Wildcard::GetRole(player) == Wildcard::ROLE_HEALER;
+        return false;
     }
 
     bool ToggleDebug(Player* player)

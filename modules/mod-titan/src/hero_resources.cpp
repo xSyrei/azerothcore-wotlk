@@ -378,6 +378,8 @@ public:
     static constexpr uint32 HEARTHSTONE = 8690;
     static constexpr uint32 HEARTHSTONE_COOLDOWN_MS = 5 * MINUTE * IN_MILLISECONDS;
     static constexpr uint32 ELEMENTAL_MASTERY = 16166;
+    // Envenom's ranks: any poison opens it (hero_equipment.cpp, spell_titan_envenom), not Deadly Poison's aura state.
+    static constexpr std::array<uint32, 4> ENVENOM = { 32645, 32684, 57992, 57993 };
     // Maelstrom Weapon's talent ranks (51528-51532).
     static constexpr uint32 MAELSTROM_WEAPON_FIRST = 51528, MAELSTROM_WEAPON_LAST = 51532;
     static constexpr uint32 LAVA_LASH = 60103;
@@ -499,6 +501,8 @@ public:
         // same (patch_spells.py, hero_tuning).
         if (spellInfo->Id == ELEMENTAL_MASTERY)
             spellInfo->Attributes &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT;
+        if (std::find(ENVENOM.begin(), ENVENOM.end(), spellInfo->Id) != ENVENOM.end())
+            spellInfo->TargetAuraState = 0;
 
         // Mana costs are 35% of the game's (spells needing mana cost too much for a Hero of every class's spells),
         // rounded to the nearest; the client patch cuts its copy the same way (patch_spells.py, reduce_mana_costs).

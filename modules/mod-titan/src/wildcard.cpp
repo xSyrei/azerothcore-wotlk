@@ -38,6 +38,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <span>
 #include <string_view>
 #include <unordered_map>
@@ -2162,6 +2163,38 @@ namespace Wildcard
 
         auto itr = byFirstRank.find(firstRankSpellId);
         return itr != byFirstRank.end() ? itr->second : nullptr;
+    }
+
+    // The heals of the healer's abilities (an ability tagged for the Healer role: every rank, and the spells their
+    // effects and auras trigger, two deep), and the ones a script or a totem casts for them: Prayer of Mending's
+    // heal, Vivify's splash, Earthliving's heal, Healing Stream's, Lightwell's Renew, Beacon of Light's.
+    bool IsHealerHeal(uint32 spellId)
+    {
+        static std::unordered_set<uint32> const heals = []
+        {
+            std::unordered_set<uint32> set;
+            std::function<void(uint32, uint8)> add = [&](uint32 id, uint8 depth)
+            {
+                SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(id);
+                if (!spellInfo || !set.insert(id).second || depth >= 2)
+                    return;
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                    if (effect.TriggerSpell)
+                        add(effect.TriggerSpell, depth + 1);
+            };
+            for (Ability const& ability : Abilities())
+                if (ability.Roles & TAG_HEALER)
+                    for (Rank const& rank : ability.Ranks)
+                        add(rank.SpellId, 0);
+            // Their scripted and summoned heals, every rank.
+            for (uint32 first : { 33110u, 90310u, 51945u, 7001u, 53652u, 53654u })
+                for (uint32 id = first; id; id = sSpellMgr->GetNextSpellInChain(id))
+                    set.insert(id);
+            for (uint32 id : { 52041u, 52042u, 52046u, 52047u, 52048u, 52049u, 52050u, 58759u, 58760u, 58761u })
+                set.insert(id);
+            return set;
+        }();
+        return heals.contains(spellId);
     }
 
     // Index of the highest rank the player knows, or -1.

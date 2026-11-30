@@ -103,6 +103,9 @@ namespace Wildcard
     // Name of one of our own skill lines (SKILL_HAVOC...), or nullptr.
     char const* CustomSkillLineName(uint32 skillLine);
     Ability const* FindAbility(uint32 firstRankSpellId);
+    // A heal of an ability for the Healer role (its ranks, the spells they trigger, their scripted heals): the
+    // healer's 30% less (rune_power.cpp).
+    bool IsHealerHeal(uint32 spellId);
 
     int32 KnownRank(Player const* player, Ability const& ability);
     // Every group of ability.Requires has a known ability.

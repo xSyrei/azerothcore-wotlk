@@ -24,10 +24,14 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "SpellAuras.h"
 #include "SpellInfo.h"
+#include "SpellScript.h"
+#include "SpellScriptLoader.h"
 #include "SpellMgr.h"
 
 #include <unordered_map>
+#include <unordered_set>
 
 // Classless Hero: every weapon and armor type, a weapon in each hand, and ammo that never runs out.
 //
@@ -450,7 +454,114 @@ public:
     }
 };
 
+// Envenom (every rank): on a target with any poison of the caster's, not only Deadly Poison: Instant, Wound,
+// Crippling, Mind-numbing, the Venomweaver's Toxin (94016) and the rest. Its "needs Deadly Poison" (the target's aura
+// state) is gone from the spell, here and in the client patch (hero_resources.cpp, patch_spells.py hero_tuning).
+// Deadly Poison's doses still make its own damage; the rest leave it its base, and the Venomweaver's burst.
+class spell_titan_envenom : public SpellScript
+{
+    PrepareSpellScript(spell_titan_envenom);
+
+    static constexpr uint32 SPELL_TOXIN = 94016;
+
+    SpellCastResult CheckPoison()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!caster || !target)
+            return SPELL_CAST_OK;
+        ObjectGuid me = caster->GetGUID();
+        for (auto const& [id, application] : target->GetAppliedAuras())
+        {
+            Aura const* aura = application->GetBase();
+            if (aura->GetCasterGUID() == me
+                && (aura->GetSpellInfo()->Dispel == DISPEL_POISON || aura->GetId() == SPELL_TOXIN))
+                return SPELL_CAST_OK;
+        }
+        return SPELL_FAILED_TARGET_AURASTATE;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_envenom::CheckPoison);
+    }
+};
+
+// The rogues' poisons (every coating spell, titan_runes.sql): with the Venomweaver (94000), a poison coats a slot of
+// the weapon's own, the prismatic socket's (PRISMATIC_ENCHANTMENT_SLOT: a belt buckle's, never a weapon's), so the
+// weapon keeps its usual temporary enchantment for something else: a Shaman's imbue (Windfury, Flametongue ...) and
+// a poison on one weapon. A new poison replaces the last; a poison already in the usual slot (from before the rune)
+// moves aside for it. Its hour runs as a poison's; its procs are the enchantment's, from any slot (the core's).
+// Without the rune, as the game does it: one temporary enchantment.
+class spell_titan_venomweaver_poison : public SpellScript
+{
+    PrepareSpellScript(spell_titan_venomweaver_poison);
+
+    static constexpr uint32 SPELL_RUNE_VENOMWEAVER = 94000;
+    static constexpr uint32 POISON_MS = HOUR * IN_MILLISECONDS;
+
+    // The poisons' enchantments (what their coating spells put on a weapon).
+    static bool IsPoison(uint32 enchantId)
+    {
+        static std::unordered_set<uint32> const poisons = []
+        {
+            std::unordered_set<uint32> set;
+            for (uint32 id : { 2823u, 2824u, 3408u, 5761u, 8679u, 8686u, 8688u, 11338u, 11339u, 11340u, 11355u,
+                     11356u, 13219u, 13225u, 13226u, 13227u, 25351u, 26785u, 26891u, 26967u, 27186u, 27188u, 57967u,
+                     57968u, 57972u, 57973u, 57977u, 57978u, 57982u })
+                if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(id))
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                        if (effect.IsEffect(SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY) && effect.MiscValue)
+                            set.insert(uint32(effect.MiscValue));
+            return set;
+        }();
+        return enchantId && poisons.contains(enchantId);
+    }
+
+    void Coat(SpellEffIndex effIndex)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Item* item = GetHitItem();
+        if (!player || !item)
+            return;
+        Player* owner = item->GetOwner();
+        // Without the rune (bound no more), the poison its slot kept goes: one temporary enchantment again.
+        if (!player->HasAura(SPELL_RUNE_VENOMWEAVER))
+        {
+            if (owner && IsPoison(item->GetEnchantmentId(PRISMATIC_ENCHANTMENT_SLOT)))
+            {
+                owner->ApplyEnchantment(item, PRISMATIC_ENCHANTMENT_SLOT, false);
+                item->ClearEnchantment(PRISMATIC_ENCHANTMENT_SLOT);
+            }
+            return;
+        }
+        uint32 enchantId = uint32(GetSpellInfo()->Effects[effIndex].MiscValue);
+        SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
+        if (!owner || !enchant)
+            return;
+        PreventHitDefaultEffect(effIndex);
+        if (IsPoison(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
+        {
+            owner->ApplyEnchantment(item, TEMP_ENCHANTMENT_SLOT, false);
+            item->ClearEnchantment(TEMP_ENCHANTMENT_SLOT);
+        }
+        owner->ApplyEnchantment(item, PRISMATIC_ENCHANTMENT_SLOT, false);
+        item->SetEnchantment(PRISMATIC_ENCHANTMENT_SLOT, enchantId, POISON_MS, enchant->charges, player->GetGUID());
+        owner->ApplyEnchantment(item, PRISMATIC_ENCHANTMENT_SLOT, true);
+        owner->RemoveTradeableItem(item);
+        item->ClearSoulboundTradeable(owner);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_titan_venomweaver_poison::Coat, EFFECT_ALL,
+            SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY);
+    }
+};
+
 void AddSC_hero_equipment()
 {
     new hero_equipment();
+    RegisterSpellScript(spell_titan_envenom);
+    RegisterSpellScript(spell_titan_venomweaver_poison);
 }

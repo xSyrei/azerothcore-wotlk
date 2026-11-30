@@ -4,6 +4,18 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Healing for healers is cut by its abilities and runes, not the Healer role:** the Healer role no longer says
+  "Healing done reduced by 30%". Instead the healers' abilities (every heal the game rolls for the Healer role, and
+  what they trigger: Prayer of Mending's, Earth Shield's, Healing Stream's...) and the healer runes' heals and
+  shields are 30% smaller, whatever your role. A healer heals as much as before; a tank's or damage dealer's own
+  healing (Death Strike, leech, potions, bandages) is no longer cut if they pick the Healer role, and no longer
+  cut at all otherwise.
+- **The Venomweaver:**
+  - **Poisons and Shaman weapon imbues stack:** with the rune, your poisons coat a slot of their own, so a weapon
+    can hold a poison and Windfury, Flametongue, Frostbrand or Earthliving at once. Without the rune, one as before.
+  - **Envenom works with any poison:** an enemy with any of your poisons (Instant, Wound, Crippling, Mind-numbing,
+    Deadly or the Venomweaver's Toxin) can be Envenomed, not only one with Deadly Poison. Deadly Poison's doses still
+    raise Envenom's own damage.
 - **The Void Knight weaves every shadow spell, not only the Priest's:**
   - The Warlock's Shadow Bolt, Corruption, Curse of Agony, Death Coil, Shadowburn, Haunt, Unstable Affliction and
     Seed of Corruption, and the Death Knight's Death Coil, now take a Void Edge (instant, through your weapon, a

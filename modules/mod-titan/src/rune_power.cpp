@@ -17,6 +17,7 @@
 
 #include "rune_power.h"
 #include "runes.h"
+#include "wildcard.h"
 #include "Chat.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -36,6 +37,11 @@ namespace
 {
     constexpr float RUNE_DAMAGE_POWER = 2.0f, RUNE_HEALING_POWER = 3.0f, RUNE_SHIELD_POWER = 3.0f;
     constexpr float PLAYER_DAMAGE_POWER = 1.3f;
+    // Healing for healers is 30% less, whoever casts it: the healer's abilities (Wildcard::IsHealerHeal: tagged for
+    // the Healer role, and what they trigger) and the heals and shields of a healer's rune (HoldsHealerRune). A
+    // tank's or a damage dealer's own healing (Death Strike, leech, potions) is not cut. (It was the Healer role's
+    // aura, 30% less healing done: it cut a healer's every heal, and only a healer's.)
+    constexpr float HEALER_HEALING = 0.7f;
     // A tank deals 15% more on top, everything they (and their pets) deal to a creature: their abilities, swings and
     // runes (the rework left a tank's damage short; most of it is their own abilities): the Hero holding one of the
     // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
@@ -122,9 +128,12 @@ public:
 
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
-        bool rune = heal && spellInfo && HEALING.count(spellInfo->Id) && PlayersOwn(healer);
+        Player* player = healer ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        bool rune = heal && spellInfo && HEALING.count(spellInfo->Id) && player;
         if (rune)
-            Raise(heal, RUNE_HEALING_POWER);
+            Raise(heal, RUNE_HEALING_POWER * (LegendaryRunes::HoldsHealerRune(player) ? HEALER_HEALING : 1.0f));
+        else if (heal && spellInfo && player && Wildcard::IsHealerHeal(spellInfo->Id))
+            Raise(heal, HEALER_HEALING);
         TraceHeal(target, healer, heal, spellInfo, rune);
     }
 
@@ -143,11 +152,15 @@ public:
     // A shield of the runes', as it is made (or made again: the core recalculates its amount before this).
     void OnAuraApply(Unit* /*unit*/, Aura* aura) override
     {
-        if (!aura || !SHIELDS.count(aura->GetId()) || !PlayersOwn(aura->GetCaster()))
+        if (!aura || !SHIELDS.count(aura->GetId()) || !aura->GetCaster())
             return;
+        Player* player = aura->GetCaster()->GetCharmerOrOwnerPlayerOrPlayerItself();
+        if (!player)
+            return;
+        float power = RUNE_SHIELD_POWER * (LegendaryRunes::HoldsHealerRune(player) ? HEALER_HEALING : 1.0f);
         for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
             if (AuraEffect* effect = aura->GetEffect(i); effect && effect->GetAuraType() == SPELL_AURA_SCHOOL_ABSORB)
-                effect->SetAmount(int32(std::lround(effect->GetAmount() * RUNE_SHIELD_POWER)));
+                effect->SetAmount(int32(std::lround(effect->GetAmount() * power)));
     }
 };
 

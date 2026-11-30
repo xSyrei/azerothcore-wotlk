@@ -39,6 +39,7 @@ FIRST_ICON_ID = 4400            # SpellIcon.dbc ends at 4375
 FIELDS = {
     'Category': 1, 'Dispel': 2, 'SpellMechanic': 3, 'Attributes': 4, 'AttributesEx': 5, 'AttributesEx2': 6, 'AttributesEx3': 7,
     'AttributesEx4': 8, 'AttributesEx5': 9, 'AttributesEx6': 10, 'AttributesEx7': 11, 'Stances': 12, 'StancesNot': 14,
+    'TargetAuraState': 21,
     'CastingTimeIndex': 28, 'RecoveryTime': 29, 'CategoryRecoveryTime': 30, 'InterruptFlags': 31,
     'AuraInterruptFlags': 32, 'ChannelInterruptFlags': 33, 'MaxLevel': 37, 'BaseLevel': 38,
     'SpellLevel': 39, 'DurationIndex': 40, 'PowerType': 41, 'ManaCost': 42, 'RangeIndex': 46,
@@ -1561,6 +1562,7 @@ THUNDER_CLAP = (6343, 8198, 8204, 8205, 11580, 11581, 25264, 47501, 47502)
 SINISTER_STRIKE = (1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294, 26861, 26862, 48637, 48638)
 HEARTHSTONE = 8690
 ELEMENTAL_MASTERY, SPELL_ATTR0_COOLDOWN_ON_EVENT = 16166, 0x02000000
+ENVENOM = (32645, 32684, 57992, 57993)     # any poison opens it (the server checks), not Deadly Poison's aura state
 
 
 LAVA_LASH = 60103
@@ -1613,6 +1615,11 @@ def hero_tuning(spells):
     row = list(spells.rows[ELEMENTAL_MASTERY])
     row[FIELDS['Attributes']] &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT
     spells.rows[ELEMENTAL_MASTERY] = tuple(row)
+    # Envenom on a target with any of the Hero's poisons (hero_equipment.cpp checks): no aura state needed.
+    for rank in ENVENOM:
+        row = list(spells.rows[rank])
+        row[FIELDS['TargetAuraState']] = 0
+        spells.rows[rank] = tuple(row)
 
 
 # Class buffs last 30 min (buff_durations): SpellDuration.dbc's 30 min, the shortest and longest they may last

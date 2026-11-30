@@ -3980,7 +3980,8 @@ BATCH2_SPELLS += [
     # The Venomweaver.
     buff(94000, 'Rune of the Venomweaver', VENOM_ICON,
          'Your poisons and Mutilate leave Toxin on the enemy; Envenom bursts it, and a Venom Cloud spreads your '
-         'Deadly Poison to the enemies around.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Deadly Poison to the enemies around. Your poisons and a Shaman\'s weapon imbue stack on one weapon.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94016, 'Toxin', 'Ability_Rogue_DualWeild', 'Toxin gathers here; Envenom bursts it.', DURATION_20S,
             aura(AURA_DUMMY, 1, 0), NATURE),
     strike(94017, 'Toxin Burst', VENOM_ICON, NATURE, modifiers=True),
