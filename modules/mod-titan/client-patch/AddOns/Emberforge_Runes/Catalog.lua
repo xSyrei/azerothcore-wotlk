@@ -3648,8 +3648,8 @@ EmberforgeRunesCatalog = {
           "Energy, 45 sec, melee: the target's Toxin doubled and your Deadly Poison on it set to 5 doses); and, if " ..
           "you know Hunger for Blood, Assassin's Edge in its place (15 Energy, 1 min: for 10 sec each of your " ..
           "Rogue abilities applies every poison you can use, each adding Toxin). Envenom works on an enemy with " ..
-          "any of your poisons, Toxin too. Your poisons coat a slot of their own: a weapon can hold a poison and " ..
-          "a Shaman's imbue (Windfury, Flametongue ...) at once.",
+          "any of your poisons, Toxin too. A weapon can hold a poison and a Shaman's imbue (Windfury, " ..
+          "Flametongue ...) at once.",
       loop = "Coat your weapons (Instant and Deadly Poison), Mutilate, Mutilate, Envenom: the burst gives your " ..
           "Energy back, the cloud poisons the pack. Poison Bomb when it is ready, Lethal Dosage before a big " ..
           "Envenom, Venom Burst between the Mutilates on a pack.",

@@ -11,8 +11,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   healing (Death Strike, leech, potions, bandages) is no longer cut if they pick the Healer role, and no longer
   cut at all otherwise.
 - **The Venomweaver:**
-  - **Poisons and Shaman weapon imbues stack:** with the rune, your poisons coat a slot of their own, so a weapon
-    can hold a poison and Windfury, Flametongue, Frostbrand or Earthliving at once. Without the rune, one as before.
+  - **Poisons and Shaman weapon imbues stack:** with the rune, a weapon can hold a poison and Windfury, Flametongue,
+    Frostbrand or Earthliving at once: the poison is the weapon's coating as usual, the imbue sits beside it.
+    Without the rune, one as before. (Fixed the same day: the first version put the poison where the game keeps an
+    added gem socket, so the poison showed as an empty Prismatic Socket and seemed not to apply.)
   - **Envenom works with any poison:** an enemy with any of your poisons (Instant, Wound, Crippling, Mind-numbing,
     Deadly or the Venomweaver's Toxin) can be Envenomed, not only one with Deadly Poison. Deadly Poison's doses still
     raise Envenom's own damage.

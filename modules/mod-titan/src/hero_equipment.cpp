@@ -487,69 +487,125 @@ class spell_titan_envenom : public SpellScript
     }
 };
 
-// The rogues' poisons (every coating spell, titan_runes.sql): with the Venomweaver (94000), a poison coats a slot of
-// the weapon's own, the prismatic socket's (PRISMATIC_ENCHANTMENT_SLOT: a belt buckle's, never a weapon's), so the
-// weapon keeps its usual temporary enchantment for something else: a Shaman's imbue (Windfury, Flametongue ...) and
-// a poison on one weapon. A new poison replaces the last; a poison already in the usual slot (from before the rune)
-// moves aside for it. Its hour runs as a poison's; its procs are the enchantment's, from any slot (the core's).
-// Without the rune, as the game does it: one temporary enchantment.
+// Poisons and a Shaman's weapon imbues on one weapon, for the Venomweaver (94000). A weapon has one temporary
+// enchantment: the poison keeps it (shown, timed, as the game does it), and the imbue (Windfury, Flametongue,
+// Frostbrand, Earthliving) takes a spare enchantment slot of the weapon's: a random property slot it does not use,
+// else its socket bonus slot if it has no sockets. Not the prismatic socket's: the core takes anything there for a
+// socket added to the item. Its 30 min run there and its procs are the enchantment's, from any slot (the core's).
+// - A poison on a weapon whose temporary enchantment is an imbue: the imbue moves aside first, its time kept.
+// - An imbue on a weapon whose temporary enchantment is a poison: the imbue goes aside (replacing one there).
+// - Without the rune: one temporary enchantment, as the game does it; an imbue left aside goes as a weapon is coated.
+// (A poison the first version put in the prismatic socket's slot goes too.)
+namespace VenomCoats
+{
+    constexpr uint32 SPELL_RUNE_VENOMWEAVER = 94000;
+
+    constexpr uint32 POISON_SPELLS[] = { 2823, 2824, 3408, 5761, 8679, 8686, 8688, 11338, 11339, 11340, 11355,
+        11356, 13219, 13225, 13226, 13227, 25351, 26785, 26891, 26967, 27186, 27188, 57967, 57968, 57972, 57973,
+        57977, 57978, 57982 };
+    // Every rank of Flametongue, Frostbrand, Windfury and Earthliving Weapon (Rockbiter casts others of its own).
+    constexpr uint32 IMBUE_SPELLS[] = { 8024, 8027, 8030, 8033, 8038, 8232, 8235, 10456, 10486, 16339, 16341, 16342,
+        16355, 16356, 16362, 25489, 25500, 25505, 35886, 51730, 51988, 51991, 51992, 51993, 51994, 58785, 58789,
+        58790, 58794, 58795, 58796, 58801, 58803, 58804 };
+
+    // Where an imbue may go aside: a random property slot the weapon does not use, then (no sockets) the socket
+    // bonus's.
+    constexpr EnchantmentSlot ASIDE[] = { PROP_ENCHANTMENT_SLOT_4, PROP_ENCHANTMENT_SLOT_3, PROP_ENCHANTMENT_SLOT_2,
+        PROP_ENCHANTMENT_SLOT_1, PROP_ENCHANTMENT_SLOT_0, BONUS_ENCHANTMENT_SLOT };
+
+    template <std::size_t N>
+    std::unordered_set<uint32> EnchantsOf(uint32 const (&spells)[N])
+    {
+        std::unordered_set<uint32> set;
+        for (uint32 id : spells)
+            if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(id))
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                    if (effect.IsEffect(SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY) && effect.MiscValue)
+                        set.insert(uint32(effect.MiscValue));
+        return set;
+    }
+
+    bool IsPoison(uint32 enchantId)
+    {
+        static std::unordered_set<uint32> const poisons = EnchantsOf(POISON_SPELLS);
+        return enchantId && poisons.contains(enchantId);
+    }
+
+    bool IsImbue(uint32 enchantId)
+    {
+        static std::unordered_set<uint32> const imbues = EnchantsOf(IMBUE_SPELLS);
+        return enchantId && imbues.contains(enchantId);
+    }
+
+    void Clear(Player* owner, Item* item, EnchantmentSlot slot)
+    {
+        owner->ApplyEnchantment(item, slot, false);
+        item->ClearEnchantment(slot);
+    }
+
+    // The slot an imbue is aside in, else a free one for it, else MAX_ENCHANTMENT_SLOT.
+    EnchantmentSlot AsideSlot(Item* item)
+    {
+        for (EnchantmentSlot slot : ASIDE)
+            if (IsImbue(item->GetEnchantmentId(slot)))
+                return slot;
+        for (EnchantmentSlot slot : ASIDE)
+            if (!item->GetEnchantmentId(slot) && (slot != BONUS_ENCHANTMENT_SLOT || !item->HasSocket()))
+                return slot;
+        return MAX_ENCHANTMENT_SLOT;
+    }
+
+    // An imbue aside (enchantment, time left in ms, charges, caster).
+    bool PutAside(Player* owner, Item* item, uint32 enchantId, uint32 ms, uint32 charges, ObjectGuid caster)
+    {
+        EnchantmentSlot slot = AsideSlot(item);
+        if (slot == MAX_ENCHANTMENT_SLOT)
+            return false;
+        if (item->GetEnchantmentId(slot))
+            Clear(owner, item, slot);
+        item->SetEnchantment(slot, enchantId, ms, charges, caster);
+        owner->ApplyEnchantment(item, slot, true);
+        return true;
+    }
+
+    // Without the rune: what the Venomweaver's coats left aside goes.
+    void ClearAside(Player* owner, Item* item)
+    {
+        for (EnchantmentSlot slot : ASIDE)
+            if (IsImbue(item->GetEnchantmentId(slot)))
+                Clear(owner, item, slot);
+        if (IsPoison(item->GetEnchantmentId(PRISMATIC_ENCHANTMENT_SLOT)))
+            Clear(owner, item, PRISMATIC_ENCHANTMENT_SLOT);
+    }
+}
+
+// A poison coating a weapon: the imbue there moves aside first (the Venomweaver); the poison then takes the weapon's
+// temporary enchantment as the game does it.
 class spell_titan_venomweaver_poison : public SpellScript
 {
     PrepareSpellScript(spell_titan_venomweaver_poison);
 
-    static constexpr uint32 SPELL_RUNE_VENOMWEAVER = 94000;
-    static constexpr uint32 POISON_MS = HOUR * IN_MILLISECONDS;
-
-    // The poisons' enchantments (what their coating spells put on a weapon).
-    static bool IsPoison(uint32 enchantId)
-    {
-        static std::unordered_set<uint32> const poisons = []
-        {
-            std::unordered_set<uint32> set;
-            for (uint32 id : { 2823u, 2824u, 3408u, 5761u, 8679u, 8686u, 8688u, 11338u, 11339u, 11340u, 11355u,
-                     11356u, 13219u, 13225u, 13226u, 13227u, 25351u, 26785u, 26891u, 26967u, 27186u, 27188u, 57967u,
-                     57968u, 57972u, 57973u, 57977u, 57978u, 57982u })
-                if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(id))
-                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
-                        if (effect.IsEffect(SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY) && effect.MiscValue)
-                            set.insert(uint32(effect.MiscValue));
-            return set;
-        }();
-        return enchantId && poisons.contains(enchantId);
-    }
-
-    void Coat(SpellEffIndex effIndex)
+    void Coat(SpellEffIndex /*effIndex*/)
     {
         Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
         Item* item = GetHitItem();
-        if (!player || !item)
+        Player* owner = item ? item->GetOwner() : nullptr;
+        if (!player || !owner)
             return;
-        Player* owner = item->GetOwner();
-        // Without the rune (bound no more), the poison its slot kept goes: one temporary enchantment again.
-        if (!player->HasAura(SPELL_RUNE_VENOMWEAVER))
+        if (VenomCoats::IsPoison(item->GetEnchantmentId(PRISMATIC_ENCHANTMENT_SLOT)))
+            VenomCoats::Clear(owner, item, PRISMATIC_ENCHANTMENT_SLOT);
+        if (!player->HasAura(VenomCoats::SPELL_RUNE_VENOMWEAVER))
         {
-            if (owner && IsPoison(item->GetEnchantmentId(PRISMATIC_ENCHANTMENT_SLOT)))
-            {
-                owner->ApplyEnchantment(item, PRISMATIC_ENCHANTMENT_SLOT, false);
-                item->ClearEnchantment(PRISMATIC_ENCHANTMENT_SLOT);
-            }
+            VenomCoats::ClearAside(owner, item);
             return;
         }
-        uint32 enchantId = uint32(GetSpellInfo()->Effects[effIndex].MiscValue);
-        SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
-        if (!owner || !enchant)
+        uint32 temp = item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
+        if (!VenomCoats::IsImbue(temp))
             return;
-        PreventHitDefaultEffect(effIndex);
-        if (IsPoison(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
-        {
-            owner->ApplyEnchantment(item, TEMP_ENCHANTMENT_SLOT, false);
-            item->ClearEnchantment(TEMP_ENCHANTMENT_SLOT);
-        }
-        owner->ApplyEnchantment(item, PRISMATIC_ENCHANTMENT_SLOT, false);
-        item->SetEnchantment(PRISMATIC_ENCHANTMENT_SLOT, enchantId, POISON_MS, enchant->charges, player->GetGUID());
-        owner->ApplyEnchantment(item, PRISMATIC_ENCHANTMENT_SLOT, true);
-        owner->RemoveTradeableItem(item);
-        item->ClearSoulboundTradeable(owner);
+        uint32 ms = item->GetEnchantmentDuration(TEMP_ENCHANTMENT_SLOT);
+        uint32 charges = item->GetEnchantmentCharges(TEMP_ENCHANTMENT_SLOT);
+        VenomCoats::Clear(owner, item, TEMP_ENCHANTMENT_SLOT);
+        VenomCoats::PutAside(owner, item, temp, ms, charges, owner->GetGUID());
     }
 
     void Register() override
@@ -559,9 +615,45 @@ class spell_titan_venomweaver_poison : public SpellScript
     }
 };
 
+// A Shaman's imbue on a weapon: on a Venomweaver's weapon coated with a poison, it goes aside (the poison stays);
+// otherwise as the game does it.
+class spell_titan_venomweaver_imbue : public SpellScript
+{
+    PrepareSpellScript(spell_titan_venomweaver_imbue);
+
+    static constexpr uint32 IMBUE_MS = 30 * MINUTE * IN_MILLISECONDS;   // the core's, a Shaman's imbue
+
+    void Imbue(SpellEffIndex effIndex)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Item* item = GetHitItem();
+        Player* owner = item ? item->GetOwner() : nullptr;
+        if (!player || !owner)
+            return;
+        if (!player->HasAura(VenomCoats::SPELL_RUNE_VENOMWEAVER))
+        {
+            VenomCoats::ClearAside(owner, item);
+            return;
+        }
+        uint32 enchantId = uint32(GetSpellInfo()->Effects[effIndex].MiscValue);
+        SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
+        if (!enchant || !VenomCoats::IsPoison(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
+            return;
+        if (VenomCoats::PutAside(owner, item, enchantId, IMBUE_MS, enchant->charges, player->GetGUID()))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_titan_venomweaver_imbue::Imbue, EFFECT_ALL,
+            SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY);
+    }
+};
+
 void AddSC_hero_equipment()
 {
     new hero_equipment();
     RegisterSpellScript(spell_titan_envenom);
     RegisterSpellScript(spell_titan_venomweaver_poison);
+    RegisterSpellScript(spell_titan_venomweaver_imbue);
 }

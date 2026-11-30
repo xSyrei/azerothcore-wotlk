@@ -60,9 +60,11 @@ DELETE FROM `spell_script_names` WHERE `spell_id` = -32645 AND `ScriptName` = 's
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-32645, 'spell_titan_envenom');
 
--- The rogues' poisons (every coating spell): with the Venomweaver, a poison coats a slot of the weapon's own, so a
--- Shaman's imbue and a poison stack on one weapon (src/hero_equipment.cpp, spell_titan_venomweaver_poison).
-DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_venomweaver_poison';
+-- The rogues' poisons and the Shaman's weapon imbues (every coating spell; Rockbiter casts its own): with the
+-- Venomweaver, a weapon holds a poison (its temporary enchantment) and an imbue (a spare enchantment slot) at once
+-- (src/hero_equipment.cpp, spell_titan_venomweaver_poison and spell_titan_venomweaver_imbue).
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_venomweaver_poison',
+    'spell_titan_venomweaver_imbue');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (2823, 'spell_titan_venomweaver_poison'),
 (2824, 'spell_titan_venomweaver_poison'),
@@ -92,7 +94,41 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (57973, 'spell_titan_venomweaver_poison'),
 (57977, 'spell_titan_venomweaver_poison'),
 (57978, 'spell_titan_venomweaver_poison'),
-(57982, 'spell_titan_venomweaver_poison');
+(57982, 'spell_titan_venomweaver_poison'),
+(8024, 'spell_titan_venomweaver_imbue'),
+(8027, 'spell_titan_venomweaver_imbue'),
+(8030, 'spell_titan_venomweaver_imbue'),
+(8033, 'spell_titan_venomweaver_imbue'),
+(8038, 'spell_titan_venomweaver_imbue'),
+(8232, 'spell_titan_venomweaver_imbue'),
+(8235, 'spell_titan_venomweaver_imbue'),
+(10456, 'spell_titan_venomweaver_imbue'),
+(10486, 'spell_titan_venomweaver_imbue'),
+(16339, 'spell_titan_venomweaver_imbue'),
+(16341, 'spell_titan_venomweaver_imbue'),
+(16342, 'spell_titan_venomweaver_imbue'),
+(16355, 'spell_titan_venomweaver_imbue'),
+(16356, 'spell_titan_venomweaver_imbue'),
+(16362, 'spell_titan_venomweaver_imbue'),
+(25489, 'spell_titan_venomweaver_imbue'),
+(25500, 'spell_titan_venomweaver_imbue'),
+(25505, 'spell_titan_venomweaver_imbue'),
+(35886, 'spell_titan_venomweaver_imbue'),
+(51730, 'spell_titan_venomweaver_imbue'),
+(51988, 'spell_titan_venomweaver_imbue'),
+(51991, 'spell_titan_venomweaver_imbue'),
+(51992, 'spell_titan_venomweaver_imbue'),
+(51993, 'spell_titan_venomweaver_imbue'),
+(51994, 'spell_titan_venomweaver_imbue'),
+(58785, 'spell_titan_venomweaver_imbue'),
+(58789, 'spell_titan_venomweaver_imbue'),
+(58790, 'spell_titan_venomweaver_imbue'),
+(58794, 'spell_titan_venomweaver_imbue'),
+(58795, 'spell_titan_venomweaver_imbue'),
+(58796, 'spell_titan_venomweaver_imbue'),
+(58801, 'spell_titan_venomweaver_imbue'),
+(58803, 'spell_titan_venomweaver_imbue'),
+(58804, 'spell_titan_venomweaver_imbue');
 
 -- Demonic Aegis (every rank) recalculates the Demon Armor or Fel Armor already up as it comes; Focused Rage (every
 -- rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp, spell_titan_demonic_aegis,
