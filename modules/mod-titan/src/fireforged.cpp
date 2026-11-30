@@ -29,7 +29,9 @@
 
 #include "fireforged.h"
 #include "fireforged_effects.h"
+#include "runes.h"
 #include "wildcard.h"
+#include "Chat.h"
 #include "Item.h"
 #include "Player.h"
 #include "Random.h"
@@ -133,6 +135,16 @@ namespace
 
     std::map<std::pair<ObjectGuid, int32>, uint32> procAt, rollAt;  // (Hero, effect) -> game ms
 
+    // .runedebug: each roll of a proc effect and what it did, told to the Hero.
+    void Trace(Player* player, Worn const& w, std::string const& what)
+    {
+        if (!LegendaryRunes::IsDebugging(player))
+            return;
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(EFFECTS[w.effect].Spell);
+        ChatHandler(player->GetSession()).PSendSysMessage("|cffff8800[fireforged]|r {}: {}",
+            spell ? spell->SpellName[0] : "?", what);
+    }
+
     uint32 Now()
     {
         return uint32(GameTime::GetGameTimeMS().count());
@@ -173,9 +185,15 @@ namespace
                 onto = other;
         }
         if (first <= 0)
+        {
+            Trace(player, w, "procced, but its amount came out 0");
             return;
+        }
         onto->RemoveAurasDueToSpell(effect.Buff, player->GetGUID());      // a fresh proc refreshes, never stacks
-        player->CastCustomSpell(onto, effect.Buff, &first, second > 0 ? &second : nullptr, nullptr, true);
+        SpellCastResult result = player->CastCustomSpell(onto, effect.Buff, &first, second > 0 ? &second : nullptr,
+            nullptr, true);
+        Trace(player, w, Acore::StringFormat("procced: buff {} for {} on {} (cast result {})", effect.Buff, first,
+            onto->GetName(), uint32(result)));
     }
 
     // An event of the Hero's: each worn proc of that trigger rolls (15%, 30 sec apart, a roll every 0.25 sec).
@@ -195,8 +213,13 @@ namespace
                 continue;
             rolled = now;
             uint32& procced = procAt[key];
-            if ((procced && now - procced < PROC_COOLDOWN_MS) || !roll_chance_f(PROC_CHANCE))
+            if (procced && now - procced < PROC_COOLDOWN_MS)
                 continue;
+            if (!roll_chance_f(PROC_CHANCE))
+            {
+                Trace(player, w, "rolled, missed (15%)");
+                continue;
+            }
             procced = now;
             Fire(player, w, other);
         }

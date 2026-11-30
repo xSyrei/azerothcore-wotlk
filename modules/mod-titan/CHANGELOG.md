@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Firepit procs:** the older pieces' weapon procs (Ironfoe's Fury, Empyrean Haste, Thunderfury, Nightfall) now
+  come a set number of times a minute, so a slow weapon procs as often as a fast one (they rolled 3-8% a hit and all
+  but never came on a two-hander). The Fireforged effects' procs can now be watched: with `.runedebug` on, each
+  roll and proc is told in chat.
 - **Fixed: Nature's Grace only answered the Druid's own spells:** it now triggers on a critical strike with any of
   your Nature or Arcane spells, whatever class they come from (Lightning Bolt, Arcane Blast, Chain Heal...).
 - **Fixed: Firepit and Smoldering Cache items lost their extra effects when linked in chat:** a linked piece now

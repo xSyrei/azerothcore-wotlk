@@ -1338,3 +1338,13 @@ INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`,
 (910966, 0, 16, 0, 0), (910967, 0, 16, 0, 0), (910968, 0, 16, 0, 0), (910969, 0, 16, 0, 0),
 (910970, 0, 16, 0, 0), (910971, 0, 16, 0, 0), (910972, 0, 16, 0, 0), (910973, 0, 16, 0, 0),
 (910974, 0, 16, 0, 0), (910975, 0, 16, 0, 0), (910976, 0, 16, 0, 0), (910977, 0, 16, 0, 0);
+
+-- The older Fireforged modifiers' weapon procs (tools/scaling/firepit_gear.py, no longer rolled; pieces made before
+-- keep them): procs a minute, the weapon's speed in it, not a flat chance a hit (3-8% made them all but never come
+-- on a slow weapon). Ironfoe's Fury, Empyrean Haste, Thunderfury, Nightfall.
+DELETE FROM `spell_enchant_proc_data` WHERE `entry` BETWEEN 40000 AND 40003;
+INSERT INTO `spell_enchant_proc_data` (`entry`, `customChance`, `PPMChance`, `procEx`, `attributeMask`) VALUES
+(40000, 0, 2, 0, 0),
+(40001, 0, 2.5, 0, 0),
+(40002, 0, 5, 0, 0),
+(40003, 0, 2.5, 0, 0);
