@@ -5123,7 +5123,7 @@ namespace
     bool Knows(Player* player, uint32 firstRank)
     {
         for (uint32 id = firstRank; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (player->HasSpell(id))
+            if (player->HasSpell(id) || player->HasTalent(id, player->GetActiveSpec()))
                 return true;
         return false;
     }
@@ -9985,7 +9985,7 @@ namespace
     {
         uint32 known = 0;
         for (uint32 id = firstRank; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (player->HasSpell(id))
+            if (player->HasSpell(id) || player->HasTalent(id, player->GetActiveSpec()))   // a passive talent too
                 known = id;
         return known;
     }
@@ -11614,7 +11614,8 @@ namespace
     float AncestralShare(Player* player)
     {
         for (uint32 rank = 3; rank; --rank)
-            if (player->HasSpell(SPELL_ANCESTRAL_AWAKENING + rank - 1))
+            if (player->HasTalent(SPELL_ANCESTRAL_AWAKENING + rank - 1, player->GetActiveSpec())
+                || player->HasSpell(SPELL_ANCESTRAL_AWAKENING + rank - 1))
                 return 0.1f * float(rank);
         return 0.0f;
     }

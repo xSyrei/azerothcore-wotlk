@@ -201,7 +201,7 @@ namespace
     {
         uint32 best = 0;
         for (uint32 id = first; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (player->HasSpell(id))
+            if (player->HasSpell(id) || player->HasTalent(id, player->GetActiveSpec()))   // a passive talent too
                 best = id;
         return best;
     }

@@ -506,7 +506,7 @@ namespace
     {
         uint32 known = 0;
         for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(firstRank); rank; rank = rank->GetNextRankSpell())
-            if (player->HasSpell(rank->Id))
+            if (player->HasSpell(rank->Id) || player->HasTalent(rank->Id, player->GetActiveSpec()))
                 known = rank->Id;
         return known;
     }
