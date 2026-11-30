@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Fixed: Elemental Mastery stayed unusable** after its cooldown: its cooldown waited for its instant cast to be
+  used. It now starts as you cast it, like any cooldown (client patch: update it).
 - **Rerolls give your slotted cards first:** slotted Skill and Talent Cards that levelling did not deliver (more cards
   slotted than abilities or talents rolled by 60) now come with your next rerolls, before any random roll, until
   every slotted card has come.

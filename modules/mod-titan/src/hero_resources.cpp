@@ -377,6 +377,7 @@ public:
     static constexpr std::array<uint32, 3> BLEED_TICKS = { BLAZING_BLEED_TICK, 91134, 90984 };
     static constexpr uint32 HEARTHSTONE = 8690;
     static constexpr uint32 HEARTHSTONE_COOLDOWN_MS = 5 * MINUTE * IN_MILLISECONDS;
+    static constexpr uint32 ELEMENTAL_MASTERY = 16166;
     // Maelstrom Weapon's talent ranks (51528-51532).
     static constexpr uint32 MAELSTROM_WEAPON_FIRST = 51528, MAELSTROM_WEAPON_LAST = 51532;
     static constexpr uint32 LAVA_LASH = 60103;
@@ -493,6 +494,11 @@ public:
             spellInfo->_GetEffect(EFFECT_0).Mechanic = MECHANIC_BLEED;
         if (spellInfo->Id == HEARTHSTONE)
             spellInfo->CategoryRecoveryTime = HEARTHSTONE_COOLDOWN_MS;
+        // Elemental Mastery's cooldown starts as it is cast, not once its instant cast is used: unused (a Hero with no
+        // Lightning Bolt, Chain Lightning or Lava Burst to spend it on) it stayed unusable. The client patch does the
+        // same (patch_spells.py, hero_tuning).
+        if (spellInfo->Id == ELEMENTAL_MASTERY)
+            spellInfo->Attributes &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT;
 
         // Mana costs are 35% of the game's (spells needing mana cost too much for a Hero of every class's spells),
         // rounded to the nearest; the client patch cuts its copy the same way (patch_spells.py, reduce_mana_costs).

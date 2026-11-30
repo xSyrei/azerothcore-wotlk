@@ -1560,6 +1560,7 @@ def bake_talent_glyphs(spells):
 THUNDER_CLAP = (6343, 8198, 8204, 8205, 11580, 11581, 25264, 47501, 47502)
 SINISTER_STRIKE = (1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294, 26861, 26862, 48637, 48638)
 HEARTHSTONE = 8690
+ELEMENTAL_MASTERY, SPELL_ATTR0_COOLDOWN_ON_EVENT = 16166, 0x02000000
 
 
 LAVA_LASH = 60103
@@ -1608,6 +1609,10 @@ def hero_tuning(spells):
         for name, value in changes.items():
             row[FIELDS[name]] = value
         spells.rows[spell_id] = tuple(row)
+    # Elemental Mastery's cooldown starts as it is cast (not once its instant cast is used: unused, it stayed unusable).
+    row = list(spells.rows[ELEMENTAL_MASTERY])
+    row[FIELDS['Attributes']] &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT
+    spells.rows[ELEMENTAL_MASTERY] = tuple(row)
 
 
 # Class buffs last 30 min (buff_durations): SpellDuration.dbc's 30 min, the shortest and longest they may last
