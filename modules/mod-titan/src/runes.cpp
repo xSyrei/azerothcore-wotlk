@@ -46,6 +46,7 @@
 #include <array>
 #include <deque>
 #include <map>
+#include <mutex>
 #include <tuple>
 #include <memory>
 #include <set>
@@ -14775,10 +14776,14 @@ namespace
     }
 
     // Sheltering Light: grown in full, an absorb of half the heal on the bearer (6 sec, renewed).
-    void StarShelter(Player* player, Unit* bearer, float heal)
+    // The shield is half the heal as it landed (its crit, rune power and every bonus in it: LandedHeal),
+    // before the shield power rune_power.cpp gives it as it is made; the heal's base if it did not land.
+    void StarShelter(Player* player, Unit* bearer, float heal, uint32 healSpell)
     {
         if (!HasGuidingMarker(player, MOD_SHELTERING_LIGHT) || !StarGrownFull(player, bearer))
             return;
+        if (uint32 landed = LegendaryRunes::LandedHeal(healSpell))
+            heal = float(landed) / LegendaryRunes::ShieldPower(player);
         int32 shield = std::max<int32>(1, int32(heal * SHELTER_SHARE));
         bearer->RemoveAurasDueToSpell(SPELL_SHELTERING_LIGHT, player->GetGUID());
         Report(player, SPELL_SHELTERING_LIGHT, 'A', shield);
@@ -14859,7 +14864,7 @@ namespace
         WearStar(player, bearer);
         float arrival = GrownPulse(player, bearer) * ARRIVAL_SHARE;
         Mend(player, bearer, SPELL_STAR_ARRIVAL, arrival);
-        StarShelter(player, bearer, arrival);
+        StarShelter(player, bearer, arrival, SPELL_STAR_ARRIVAL);
         // On the Hero's Earth Shield bearer: 30% of spell power to one injured ally within 10 yards (no charge).
         if (bearer->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, player->GetGUID()))
             for (Unit* ally : InjuredNear(player, bearer, EARTH_RANGE))
@@ -14991,7 +14996,7 @@ namespace
         float base = StarPulse(player, bearer);
         float heal = GrownPulse(player, bearer) * scale;
         Mend(player, bearer, SPELL_STAR_PULSE, heal);
-        StarShelter(player, bearer, heal);
+        StarShelter(player, bearer, heal, SPELL_STAR_PULSE);
         if (HasGuidingMarker(player, MOD_EARTHEN_STAR)
             && bearer->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, player->GetGUID()))
             for (Unit* ally : InjuredNear(player, bearer, EARTH_RANGE))
@@ -21357,6 +21362,41 @@ namespace LegendaryRunes
         return spell && (!spell->IsTriggered() || (countingSpell && spell->GetSpellInfo()->Id == countingSpell));
     }
 
+    // The bases a rune's replacements hide (each Hero's ranks hidden: made inactive, out of the spellbook and not
+    // castable, still known for every requirement), to show again just as they were.
+    std::mutex concealedLock;
+    std::map<ObjectGuid, std::set<uint32>> concealed;
+
+    void Conceal(Player* player, std::vector<uint32> const& bases, bool hide)
+    {
+        std::lock_guard guard(concealedLock);
+        std::set<uint32>& hidden = concealed[player->GetGUID()];
+        PlayerSpellMap& spells = player->GetSpellMap();
+        for (uint32 base : bases)
+            for (uint32 rank = sSpellMgr->GetFirstSpellInChain(base); rank; rank = sSpellMgr->GetNextSpellInChain(rank))
+            {
+                auto itr = spells.find(rank);
+                if (itr == spells.end() || itr->second->State == PLAYERSPELL_REMOVED)
+                {
+                    hidden.erase(rank);
+                    continue;
+                }
+                if (hide && itr->second->Active)
+                {
+                    itr->second->Active = false;
+                    hidden.insert(rank);
+                    player->SendLearnPacket(rank, false);
+                }
+                else if (!hide && hidden.erase(rank) && !itr->second->Active)
+                {
+                    itr->second->Active = true;
+                    player->SendLearnPacket(rank, true);
+                }
+            }
+        if (hidden.empty())
+            concealed.erase(player->GetGUID());
+    }
+
     void ReplaceAbility(Player* player, uint32 taught, std::vector<uint32> const& bases, bool on)
     {
         uint32 known = 0;
@@ -21384,6 +21424,8 @@ namespace LegendaryRunes
         }
         if (!on && player->HasSpell(taught))
             player->removeSpell(taught, SPEC_MASK_ALL, false);
+        // The replacement overwrites its base while the rune is bound: the base out of the spellbook, not castable.
+        Conceal(player, bases, on && player->HasSpell(taught));
         if (swapped)
             player->SendActionButtons(1);
     }

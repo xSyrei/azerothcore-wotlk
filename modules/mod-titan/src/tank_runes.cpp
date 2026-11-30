@@ -1498,6 +1498,8 @@ namespace TankRunes
         Teach(player, SPELL_COMMUNION_BOIL, boil);
         if (boil)
             SwapBoil(player, true);
+        // Red Communion's Blood Boil overwrites the Hero's own while bound (one in the spellbook, its cooldown kept).
+        LegendaryRunes::Conceal(player, { SPELL_BLOOD_BOIL }, boil);
         if (!communion)
             for (Unit* link : LiveLinks(player))
                 link->RemoveAurasDueToSpell(SPELL_CRIMSON_LINK, player->GetGUID());

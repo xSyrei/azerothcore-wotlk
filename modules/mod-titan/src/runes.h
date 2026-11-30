@@ -30,6 +30,11 @@ class Unit;
 // kept until a prestige or .unbindrune; each one's three modifiers change freely out of combat.
 namespace LegendaryRunes
 {
+    // rune_power.cpp: the rune heal of this spell that last landed (on this thread: right after casting it), after
+    // every bonus, 0 if the last was another's; what a rune's shield is multiplied by as it is made.
+    uint32 LandedHeal(uint32 spellId);
+    float ShieldPower(Player* player);
+
     // The active specialization changed: its rune's auras on, the last one's (stacks, summons) gone.
     void OnSpecChanged(Player* player);
     // A prestige: every specialization's rune is cleared, to be chosen again from level 5.
@@ -50,6 +55,8 @@ namespace LegendaryRunes
     // and a base is known (any rank), the base's buttons becoming it; else forgotten, its buttons the base's highest
     // known rank again.
     void ReplaceAbility(Player* player, uint32 taught, std::vector<uint32> const& bases, bool on);
+    // The bases' ranks hidden (inactive: out of the spellbook, not castable, still known) or shown again as they were.
+    void Conceal(Player* player, std::vector<uint32> const& bases, bool hide);
     // Every first rank a rune's taught ability stands in for (learning or forgetting one teaches again).
     bool IsReplacedBase(uint32 firstRank);
     // A rune's replacement ability counts as the one it replaces on its main target: while the hit spellId lands

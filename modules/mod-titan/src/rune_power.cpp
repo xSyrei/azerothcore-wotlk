@@ -91,6 +91,10 @@ namespace
         return OnCreature(target, attacker) ? PLAYER_DAMAGE_POWER * TankPower(target, attacker) : 1.0f;
     }
 
+    // The last rune heal that landed on this thread (its spell, its amount after every bonus): a rune that shields
+    // as a share of its heal reads it right after casting that heal (LandedHeal).
+    thread_local uint32 lastHealSpell = 0, lastHealAmount = 0;
+
     template <typename T>
     void Raise(T& amount, float power)
     {
@@ -131,7 +135,11 @@ public:
         Player* player = healer ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
         bool rune = heal && spellInfo && HEALING.count(spellInfo->Id) && player;
         if (rune)
+        {
             Raise(heal, RUNE_HEALING_POWER * (LegendaryRunes::HoldsHealerRune(player) ? HEALER_HEALING : 1.0f));
+            lastHealSpell = spellInfo->Id;
+            lastHealAmount = heal;
+        }
         else if (heal && spellInfo && player && Wildcard::IsHealerHeal(spellInfo->Id))
             Raise(heal, HEALER_HEALING);
         TraceHeal(target, healer, heal, spellInfo, rune);
@@ -163,6 +171,19 @@ public:
                 effect->SetAmount(int32(std::lround(effect->GetAmount() * power)));
     }
 };
+
+namespace LegendaryRunes
+{
+    uint32 LandedHeal(uint32 spellId)
+    {
+        return lastHealSpell == spellId ? lastHealAmount : 0;
+    }
+
+    float ShieldPower(Player* player)
+    {
+        return RUNE_SHIELD_POWER * (LegendaryRunes::HoldsHealerRune(player) ? HEALER_HEALING : 1.0f);
+    }
+}
 
 void AddSC_rune_power()
 {
