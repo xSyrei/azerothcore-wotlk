@@ -210,7 +210,7 @@ namespace
         "Anti-Magic Zone", "Bone Shield", "Scourge Strike", "Summon Gargoyle", "Vampiric Blood",
         // Druid
         "Insect Swarm", "Moonkin Form", "Typhoon", "Force of Nature", "Starfall", "Feral Charge",
-        "Mangle", "Berserk", "Nature's Swiftness", "Swiftmend", "Tree of Life", "Wild Growth",
+        "Mangle", "Berserk", "Survival Instincts", "Nature's Swiftness", "Swiftmend", "Tree of Life", "Wild Growth",
         // Hunter
         "Intimidation", "Bestial Wrath", "Beast Mastery", "Aimed Shot", "Readiness", "Trueshot Aura", "Silencing Shot",
         "Chimera Shot", "Scatter Shot", "Counterattack", "Wyvern Sting", "Black Arrow", "Explosive Shot",
@@ -224,8 +224,8 @@ namespace
         "Repentance", "Divine Storm",
         // Priest
         "Inner Focus", "Power Infusion", "Pain Suppression", "Penance", "Desperate Prayer", "Lightwell",
-        "Circle of Healing", "Guardian Spirit", "Mind Flay", "Silence", "Shadowform", "Psychic Horror",
-        "Vampiric Touch", "Dispersion",
+        "Circle of Healing", "Guardian Spirit", "Mind Flay", "Silence", "Vampiric Embrace", "Shadowform",
+        "Psychic Horror", "Vampiric Touch", "Dispersion",
         // Rogue
         "Cold Blood", "Hunger For Blood", "Riposte", "Blade Flurry", "Adrenaline Rush", "Killing Spree",
         "Ghostly Strike", "Preparation", "Hemorrhage", "Premeditation", "Shadowstep", "Shadow Dance",
@@ -384,6 +384,7 @@ namespace
         { "Aspect of the Dragonhawk", HUNTER_SHOTS }, { "Aspect of the Hawk", HUNTER_SHOTS },
         { "Trueshot Aura", HUNTER_SHOTS }, { "Tidal Force", HEALS }, { "Divine Favor", HEALS },
         { "Divine Illumination", HEALS }, { "Preparation", ROGUE_COOLDOWNS }, { "Leader of the Pack", FERAL_FORMS },
+        { "Survival Instincts", FERAL_FORMS },
         { "Arcane Power", MAGE_SPELLS }, { "Presence of Mind", MAGE_SPELLS }, { "Icy Veins", MAGE_SPELLS },
         { "Combustion", MAGE_SPELLS },
         { "Conflagrate", IMMOLATES }, { "Ice Lance", FROST_CHILLS }, { "Deep Freeze", FROST_CHILLS },
@@ -1241,7 +1242,7 @@ namespace
         { "Improved Hamstring", NEED_HAMSTRING }, { "Improved Kick", NEED_KICK }, { "Desolation", NEED_BLOOD_STRIKE },
         { "Master of Deception", NEED_STEALTH }, { "Master of Subtlety", NEED_STEALTH },
         { "Spirit Bond", NEED_HUNTER_PET }, { "Feral Swiftness", NEED_FERAL_FORM },
-        { "Survival Instincts", NEED_FERAL_FORM }, { "Tactical Mastery", NEED_DEFENSIVE_STANCE },
+        { "Tactical Mastery", NEED_DEFENSIVE_STANCE },
         { "Shatter", NEED_FROST_SPELL }, { "Ignite", NEED_FIRE_SPELL }, { "Ancestral Healing", NEED_ANY_HEAL },
         { "Waylay", NEED_AMBUSH_BACKSTAB }, { "Torment the Weak", NEED_MAGE_BOLTS },
         { "Lightning Overload", NEED_LIGHTNING }, { "Safeguard", NEED_INTERVENE },

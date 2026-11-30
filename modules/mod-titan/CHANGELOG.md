@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Every healer nerf reverted.** Healer abilities and healer runes heal and shield in full again (the 30% cut is
+  gone), a rune heal is no longer capped at 40% of its target's health, the Healer role has its 60% spell haste back,
+  and Guiding Light's star pulses for 45% of a Prayer of Mending again.
+- **Vampiric Embrace and Survival Instincts are abilities**, rolled with the abilities (Survival Instincts once you
+  have a feral form), never as talents.
 - **Every race in HD.** Trolls and Gnome men join: all ten races, men and women, use retail's HD models (one look
   a race for now; the full customization choices, helms fitted to the new heads and exact weapon and shoulder places
   to come).

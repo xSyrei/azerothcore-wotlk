@@ -139,7 +139,7 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
 - **Roles**: Melee, Ranged, Healer or Tank, picked in the Classless window under the classes (not in
   combat; kept per character). Each is a buff (90603-90606, `client-patch/patch_player.py`): Melee and
   Ranged cause 50% less threat, Tank 200% more (and takes 5% less damage, with 5% more armor), Healer
-  unchanged.
+  unchanged (and 60% spell haste).
 - Owned abilities upgrade to the best rank for the Hero's level by themselves, no trainer needed: every rank up to it
   is learned, as a trainer teaches them, and after every learn (a roll, reroll, pick, spec switch or talent) all the
   Hero's abilities are checked for ranks still pending, so none is left behind. Group buffs come the
@@ -640,7 +640,7 @@ utility or a tradeoff) take one pick each, from three.
     Satellite: no creature; the Hero wears the Orb circling them (91268, its look turning 4 yards out, the client's
     own animation) and its bolts fly from them.
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
-    Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (25% of a Prayer of
+    Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
     `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
   - Astral Horizon's Orb flies at 20 yards a second until an enemy is within 3 yards, then drifts at 1.5 (Event
@@ -1090,8 +1090,10 @@ delayed by 0.05 sec a hit instead of 0.5, a channel loses 2.5% of its time inste
 off and hit often; the full pushback left casters unable to finish a spell.
 
 The role chosen in the Classless window puts on its own buff (90603-90606, `client-patch/patch_player.py`): threat
--50% (Melee, Ranged), unchanged (Healer, with 30% less healing done: aura 136) or +200% (Tank, with 5% less damage
-taken and 5% more armor). The casters' 60% spell haste is gone (cast times are the usual again).
+-50% (Melee, Ranged), unchanged (Healer, with 60% spell haste: aura 216) or +200% (Tank, with 5% less damage taken
+and 5% more armor). The healer nerfs are reverted: no 30% less healing (it had moved onto the healer abilities and
+runes, `rune_power.cpp`), no cap of 40% of the target's health on a rune heal, and Guiding Light's pulse is 45% of a
+Prayer of Mending again; Ranged keeps the usual cast times.
 
 ## Dungeon Journal
 `/journal` or `/dj` (the `Emberforge_Journal` addon, `client-patch/AddOns/`; server side `src/journal.cpp`, addon

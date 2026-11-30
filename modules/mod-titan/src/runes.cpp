@@ -3318,13 +3318,13 @@ namespace
     };
 
     // Guiding Light's tuning (the rework: a tank healer's). The star lasts 12 sec and heals its bearer every 2 sec
-    // for 25% of a Prayer of Mending; each pulse on the same bearer heals 10% more than the last, up to 30% more,
+    // for 45% of a Prayer of Mending; each pulse on the same bearer heals 10% more than the last, up to 30% more,
     // and a new star placed on that ally keeps what it has grown. It arrives with two pulses. Only Greater Heal on
     // another party member moves it (at most once every 3 sec, 0.5 sec on the way), and moving it starts the growth
     // over. The shares are the tooltip's: rune power triples them.
     constexpr uint32 STAR_MS = 12000, STAR_PULSE_MS = 2000, STAR_MOVE_MS = 3000, STAR_TRAVEL_MS = 500;
     constexpr int32 AFTERGLOW_MS = 8000;
-    constexpr float STAR_PULSE_SHARE = 0.25f, ARRIVAL_SHARE = 2.0f, GUARDIAN_STEP = 0.1f, RENEW_PULSE = 1.15f;
+    constexpr float STAR_PULSE_SHARE = 0.45f, ARRIVAL_SHARE = 2.0f, GUARDIAN_STEP = 0.1f, RENEW_PULSE = 1.15f;
     constexpr float STAR_RANGE = 40.0f, SHARED_RANGE = 10.0f, SEEKING_STAR_RANGE = 15.0f;
     constexpr uint8 GUARDIAN_STEPS = 3, RISING_STEPS = 6;
     constexpr uint32 SEEKING_EVERY = 3;
@@ -14739,7 +14739,7 @@ namespace
         return float(player->SpellHealingBonusDone(ally, heal, uint32(base), HEAL, EFFECT_0));
     }
 
-    // A pulse's base on the bearer: 25% of a Prayer of Mending (Steady Light: 30% more).
+    // A pulse's base on the bearer: 45% of a Prayer of Mending (Steady Light: 30% more).
     float StarPulse(Player* player, Unit* bearer)
     {
         return PrayerHeal(player, bearer) * STAR_PULSE_SHARE
