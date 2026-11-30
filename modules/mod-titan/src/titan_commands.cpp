@@ -25,6 +25,7 @@
 #include "WorldSession.h"
 #include "CommandScript.h"
 #include "PlayerScript.h"
+#include <cctype>
 #include "DBCStores.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -382,8 +383,41 @@ public:
     }
 };
 
+// The player's own Emberforge FX choices (the game's Interface Options tab, client-patch AddOns/Emberforge_FX): the
+// add-on whispers them to the player themself in the addon language, prefix EFFX ("key=value" pairs apart by commas);
+// the server sends them straight back on opcode 0x517 (a client-to-server move acknowledgement the client never
+// handles; the Emberforge Engine listens for it: uint32 length, then the text) and drops the whisper. Only letters,
+// digits and = . , _ - pass, 512 characters at most.
+class titan_engine_prefs : public PlayerScript
+{
+public:
+    titan_engine_prefs() : PlayerScript("titan_engine_prefs", { PLAYERHOOK_CAN_PLAYER_USE_PRIVATE_CHAT }) { }
+
+    static constexpr uint16 SMSG_EMBERFORGE_ENGINE_PREFS = 0x517;
+    static constexpr std::size_t PREFS_MOST = 512;
+
+    bool OnPlayerCanUseChat(Player* player, uint32 /*type*/, uint32 language, std::string& msg,
+        Player* receiver) override
+    {
+        static std::string const prefix = "EFFX\t";
+        if (language != LANG_ADDON || receiver != player || msg.compare(0, prefix.size(), prefix) != 0)
+            return true;
+        std::string text;
+        for (char c : msg.substr(prefix.size(), PREFS_MOST))
+            if (std::isalnum(static_cast<unsigned char>(c)) || c == '=' || c == '.' || c == ',' || c == '_'
+                || c == '-')
+                text += c;
+        WorldPacket data(SMSG_EMBERFORGE_ENGINE_PREFS, 4 + text.size());
+        data << uint32(text.size());
+        data.append(text.data(), text.size());
+        player->GetSession()->SendPacket(&data);
+        return false;
+    }
+};
+
 void AddSC_titan_commands()
 {
     new titan_commandscript();
     new titan_engine_panel();
+    new titan_engine_prefs();
 }

@@ -16,6 +16,7 @@
 #include <initguid.h>   // defines the interface IDs d3d9.h declares
 #include <d3d9.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdarg>
 #include <cstdint>
@@ -39,11 +40,22 @@ namespace Suite
 {
     void Tick();
     bool GameMaster();
+    // A player's own choices for the looks (the game's Emberforge FX options tab; through the server, opcode 0x517:
+    // suite.cpp): toggles and strengths over the looks locked in (1: as locked in). A Game Master's panel ignores
+    // them: theirs is the locked look itself.
+    struct Prefs
+    {
+        bool engine = true, water = true, atmosphere = true, lamps = true;
+        float waves = 1.0f, rings = 1.0f, bloom = 1.0f, haze = 1.0f, night = 1.0f, light = 1.0f, grade = 1.0f,
+              vignette = 1.0f, ao = 1.0f;
+    };
+    Prefs const &Preferences();
+    uint32_t PrefsVersion();                // grows each time the player's choices change
 }
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.27"
+#define EMBERFORGE_ENGINE_VERSION "0.28"
 
 namespace
 {
@@ -743,6 +755,7 @@ namespace
         {
             SpellMods::Tick();
             Suite::Tick();
+            ApplyPrefs();
             if (!m_presentedByDevice)
             {
                 m_presentedByDevice = true;
@@ -793,6 +806,49 @@ namespace
 
         // Direct3D's state before the game sets any: the back buffer and the automatic depth buffer bound, the
         // default render states, a viewport over the whole back buffer.
+        // The player's own choices (Suite::Prefs) over the looks locked in, as they change: each a toggle or a strength
+        // (1: as locked in; 0: none). Off, the engine draws nothing of its own. Not for a Game Master (their panel's
+        // looks are the locked ones).
+        void ApplyPrefs()
+        {
+            uint32_t version = Suite::PrefsVersion();
+            if (version == m_prefsVersion || Suite::GameMaster())
+                return;
+            m_prefsVersion = version;
+            const Suite::Prefs &p = Suite::Preferences();
+            Settings s;
+            s.keepAntialiasing = m_settings.keepAntialiasing;
+            s.water = s.water && p.engine && p.water;
+            s.waveHeight *= p.waves;
+            s.rings *= p.rings;
+            s.atmosphere = s.atmosphere && p.engine && p.atmosphere;
+            s.bloom *= p.bloom;
+            s.hazeDensity *= p.haze;
+            s.dayHazeDensity *= p.haze;
+            s.hazeMost = std::min(1.0f, s.hazeMost * p.haze);
+            s.dayHazeMost = std::min(1.0f, s.dayHazeMost * p.haze);
+            s.mist *= p.haze;
+            s.nightDark = 1.0f - (1.0f - s.nightDark) * p.night;
+            s.dayDark = 1.0f - (1.0f - s.dayDark) * p.night;
+            s.nightDesaturate *= p.night;
+            s.dayDesaturate *= p.night;
+            s.lamps = s.lamps && p.lamps;
+            s.lights = s.lights && p.lamps;
+            s.lampStrength *= p.light;
+            s.spill *= p.light;
+            s.halos *= p.light;
+            s.lightStrength *= p.light;
+            s.lightGlow *= p.light;
+            s.gradeTint *= p.grade;
+            s.gradeSaturation = 1.0f + (s.gradeSaturation - 1.0f) * p.grade;
+            s.contrast = 1.0f + (s.contrast - 1.0f) * p.grade;
+            s.vignette *= p.vignette;
+            s.ao *= p.ao;
+            m_settings = s;
+            Log("the player's Emberforge FX: engine %s, water %s, atmosphere %s", p.engine ? "on" : "off",
+                s.water ? "on" : "off", s.atmosphere ? "on" : "off");
+        }
+
         void Defaults(const D3DPRESENT_PARAMETERS *params)
         {
             memset(m_rs, 0, sizeof(m_rs));
@@ -2187,6 +2243,7 @@ namespace
         std::unordered_map<void *, uint32_t> m_hashes;
         std::unordered_map<void *, std::vector<DWORD>> m_code;
         bool m_waterDumped = false, m_waterVersionLogged = false;
+        uint32_t m_prefsVersion = 0;                        // the player's choices last applied (ApplyPrefs)
         bool m_gmLoaded = false;
         float m_vsc[kVertexConstants][4] = {};
         float m_vscWritten[kVertexConstants][4] = {};        // a capture's: the constants as last written

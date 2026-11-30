@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: Emberforge FX
+## Notes: The Emberforge Engine's looks, your way: Interface Options, AddOns, Emberforge FX (or /effx).
+## Author: Project Emberforge
+## SavedVariables: EmberforgeFXSettings
+Emberforge_FX.lua

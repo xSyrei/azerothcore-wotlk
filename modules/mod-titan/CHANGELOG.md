@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Emberforge FX settings** (Interface Options, AddOns, Emberforge FX; or `/effx`): turn the Emberforge Engine off,
+  turn its water, atmosphere and lights on or off, and set how strong each part of the look is, from 0 to 200% (100%:
+  as Emberforge made it): wave height, ripple rings, bloom, haze, the night's darkness, the colour grade, the
+  vignette, contact shadows and light strength. Kept for your account; changes show at once (Emberforge Engine 0.28;
+  update the client).
 - **The Firepit is harder, by numbers, not by bigger hits:** waves bring many more enemies (4 + a third of the wave,
   up to 24, plus one for each other Hero: wave 30 brings 14 instead of 9, wave 60 24 instead of 12), more of them on
   the field at once (12 and 5 more a Hero, instead of 8 and 4) and reinforcements every 2 sec instead of 3. Each enemy

@@ -484,6 +484,13 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
   (targets, depth, blend and depth states, shader fingerprints, textures, viewport, the first 16 vertex shader
   constants or the fixed-function matrices; the water's pixel constants) to `Emberforge_capture.txt`.
   `Emberforge.log` notes start-up, the engine's resources and the first water draw.
+- **Emberforge FX** (`AddOns/Emberforge_FX`: Interface Options, AddOns, Emberforge FX; or `/effx`): a player's own
+  choices over the locked looks: the engine, the water, the atmosphere and the lights on or off, and strengths of
+  0-200% (wave height, ripple rings, bloom, haze, the night's darkness, the colour grade, the vignette, contact
+  shadows, light strength; 100% as locked in), kept for the account. The engine cannot hear an addon: the addon
+  whispers them to the player themself (prefix EFFX, `key=value` pairs), the server sends them straight back on
+  opcode 0x517 (`titan_engine_prefs`, src/titan_commands.cpp), and the engine (`suite.cpp` OnPrefs, engine.cpp
+  `ApplyPrefs`) lays them over the locked looks at once. A Game Master's panel ignores them.
 - Every engine pass draws with its own `vs_3_0` pass-through vertex shader (clip-space quad): Direct3D 9 defines
   `ps_3_0` only beside `vs_3_0`, and only NVIDIA's driver also ran it after fixed-function, pre-transformed vertices;
   on AMD and Intel the passes (the water's depth copy included) drew nothing or garbage before engine 0.23.

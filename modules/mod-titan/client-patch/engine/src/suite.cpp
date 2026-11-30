@@ -12,6 +12,57 @@ namespace
     // handles): the engine's panel (Home) is theirs. Players never get it: Home does nothing, the looks stay locked.
     constexpr uint32_t GM_OPCODE = 0x519;
     bool g_gameMaster = false;
+    // The player's own choices (the game's Emberforge FX tab, Interface Options): the add-on whispers them to the
+    // server, which sends them back on opcode 0x517 (a client-to-server move acknowledgement the client never
+    // handles): uint32 length, then that many bytes of text, "key=value" pairs apart by commas.
+    constexpr uint32_t PREFS_OPCODE = 0x517;
+    Suite::Prefs g_prefs;
+    uint32_t g_prefsVersion = 0;
+
+    int __cdecl OnPrefs(void * /*param*/, uint32_t /*opcode*/, uint32_t /*time*/, void *message)
+    {
+        auto get8 = reinterpret_cast<GetU8>(GET_U8);
+        auto get32 = reinterpret_cast<GetU32>(GET_U32);
+        uint32_t length = 0;
+        get32(message, &length);
+        if (length > 1024)
+            return 1;
+        std::string text(length, '\0');
+        for (uint32_t i = 0; i < length; ++i)
+            get8(message, reinterpret_cast<uint8_t *>(&text[i]));
+        Suite::Prefs prefs;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos)
+                end = text.size();
+            std::string pair = text.substr(at, end - at);
+            at = end + 1;
+            size_t equals = pair.find('=');
+            if (equals == std::string::npos)
+                continue;
+            std::string key = pair.substr(0, equals);
+            float value = static_cast<float>(atof(pair.c_str() + equals + 1));
+            float clamped = value < 0.0f ? 0.0f : value > 2.0f ? 2.0f : value;
+            if (key == "engine") prefs.engine = value != 0.0f;
+            else if (key == "water") prefs.water = value != 0.0f;
+            else if (key == "atmosphere") prefs.atmosphere = value != 0.0f;
+            else if (key == "lamps") prefs.lamps = value != 0.0f;
+            else if (key == "waves") prefs.waves = clamped;
+            else if (key == "rings") prefs.rings = clamped;
+            else if (key == "bloom") prefs.bloom = clamped;
+            else if (key == "haze") prefs.haze = clamped;
+            else if (key == "night") prefs.night = clamped;
+            else if (key == "light") prefs.light = clamped;
+            else if (key == "grade") prefs.grade = clamped;
+            else if (key == "vignette") prefs.vignette = clamped;
+            else if (key == "ao") prefs.ao = clamped;
+        }
+        g_prefs = prefs;
+        ++g_prefsVersion;
+        return 1;
+    }
 
     int __cdecl OnGameMaster(void * /*param*/, uint32_t /*opcode*/, uint32_t /*time*/, void * /*message*/)
     {
@@ -75,10 +126,23 @@ namespace Suite
         auto *gm = reinterpret_cast<Handler *>(connection + HANDLERS + GM_OPCODE * 4);
         if (*gm != &OnGameMaster)
             reinterpret_cast<SetHandler>(SET_HANDLER)(GM_OPCODE, &OnGameMaster, nullptr);
+        auto *prefs = reinterpret_cast<Handler *>(connection + HANDLERS + PREFS_OPCODE * 4);
+        if (*prefs != &OnPrefs)
+            reinterpret_cast<SetHandler>(SET_HANDLER)(PREFS_OPCODE, &OnPrefs, nullptr);
     }
 
     bool GameMaster()
     {
         return g_gameMaster;
+    }
+
+    Prefs const &Preferences()
+    {
+        return g_prefs;
+    }
+
+    uint32_t PrefsVersion()
+    {
+        return g_prefsVersion;
     }
 }
