@@ -2739,9 +2739,24 @@ namespace Wildcard
         return SuitsRole(player, roles);
     }
 
+    // Rolled only while the Hero holds a bow, gun or crossbow: a ranged fighter's ability whose other half (the dodge
+    // of Aspect of the Dragonhawk) would have it rolled by anyone, and rerolled by a tank. Known or slotted as a card,
+    // it stays and comes as any other.
+    constexpr char const* RANGED_WEAPON_ABILITIES[] = { "Aspect of the Dragonhawk" };
+
     // A weapon a few kinds only (Backstab, Ambush and Mutilate's dagger): rolled only while the Hero wields one.
+    // RANGED_WEAPON_ABILITIES: only with a bow, gun or crossbow equipped.
     bool WeaponReady(Player* player, Ability const& ability)
     {
+        std::string name = FirstRankName(ability.Ranks.front().SpellId);
+        if (std::any_of(std::begin(RANGED_WEAPON_ABILITIES), std::end(RANGED_WEAPON_ABILITIES),
+            [&name](char const* ranged) { return name == ranged; }))
+        {
+            Item const* weapon = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED);
+            ItemTemplate const* proto = weapon ? weapon->GetTemplate() : nullptr;
+            return proto && proto->Class == ITEM_CLASS_WEAPON && (proto->SubClass == ITEM_SUBCLASS_WEAPON_BOW
+                || proto->SubClass == ITEM_SUBCLASS_WEAPON_GUN || proto->SubClass == ITEM_SUBCLASS_WEAPON_CROSSBOW);
+        }
         SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(ability.Ranks.front().SpellId);
         if (spellInfo->EquippedItemClass != ITEM_CLASS_WEAPON || spellInfo->EquippedItemSubClassMask <= 0)
             return true;

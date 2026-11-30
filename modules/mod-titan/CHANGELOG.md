@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Aspect of the Dragonhawk is rolled only with a ranged weapon.** Its dodge had anyone roll it (and tanks reroll
+  it away); now a roll brings it only to a Hero holding a bow, gun or crossbow. Known already, or slotted as a card,
+  it stays and comes as before.
 - **Fixed: Heroes losing abilities at login.** Every login took away any ability whose need the Wildcard check did
   not see met (rolled before the new rules, or needing a spell that loads later) and rolled it anew. Logging in
   never takes an ability any more; only a reroll does, of what needed only the ability rerolled away.
