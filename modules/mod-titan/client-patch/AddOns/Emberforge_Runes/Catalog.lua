@@ -3144,7 +3144,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Spirit Triad",
       role = "Melee DPS (Monk, Windwalker)",
       roles = { "DAMAGER" },
-      icon = "Spell_Shaman_ElementalOath",
+      icon = "Ability_Rune_SpiritTriad",
       keywords = "monk windwalker spirit triad fire storm earth fists of fury spinning crane kick whirling dragon " ..
           "punch rising sun kick tiger palm blackout kick storm earth and fire echo aoe pack nature",
       slots = { "Call", "Echo", "Triad" },
@@ -3204,7 +3204,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Void Knight",
       role = "Melee DPS (Priest, Shadow: a knight)",
       roles = { "DAMAGER" },
-      icon = "Spell_Shadow_ShadowFury",
+      icon = "Ability_Rune_VoidKnight",
       keywords = "priest shadow void knight melee weapon swing mind blast shadow word pain mind flay void lash " ..
           "vampiric touch devouring plague shadow word death instant weave rend hybrid",
       slots = { "Edge", "Rend", "Pain" },
@@ -3268,7 +3268,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Magma Heart",
       role = "Ranged DPS (Shaman, Elemental)",
       roles = { "DAMAGER" },
-      icon = "Spell_Fire_Volcano",
+      icon = "Ability_Rune_MagmaHeart",
       keywords = "shaman elemental fire nature flame shock lava burst chain lightning lightning bolt earth shock " ..
           "thunderstorm elemental mastery magma heart eruption lava pool aoe",
       slots = { "Overload", "Eruption", "Pool" },
@@ -3329,7 +3329,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Infernal Legion",
       role = "Ranged DPS (Warlock, Demonology)",
       roles = { "DAMAGER" },
-      icon = "Spell_Shadow_SummonImp",
+      icon = "Ability_Rune_InfernalLegion",
       keywords = "warlock demonology demons imps felguard legion pet shadow bolt incinerate soul fire chaos bolt " ..
           "searing pain immolate corruption demonic empowerment metamorphosis implosion wild imp",
       slots = { "Summoning", "Command", "Pact" },
@@ -3389,7 +3389,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Penitent Flame",
       role = "Ranged DPS (Priest, Holy)",
       roles = { "DAMAGER" },
-      icon = "Spell_Holy_SearingLightPriest",
+      icon = "Ability_Rune_PenitentFlame",
       keywords = "priest holy smite holy fire penance mind blast shadow word: pain penitent flame fervor " ..
           "absolution judgement light",
       slots = { "Fervor", "Absolution", "Radiance" },
@@ -3448,7 +3448,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Soul Harvest",
       role = "Ranged DPS (Warlock, Affliction)",
       roles = { "DAMAGER" },
-      icon = "Spell_Shadow_SoulLeech_3",
+      icon = "Ability_Rune_SoulHarvest",
       keywords = "warlock affliction corruption unstable affliction drain soul drain life haunt shadow bolt curse " ..
           "of agony soul fragments harvest reap shadow",
       slots = { "Harvest", "Reaping", "Soulbound" },
@@ -3506,7 +3506,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Fel Barrage",
       role = "Ranged DPS (Demon Hunter, ranged Havoc)",
       roles = { "DAMAGER" },
-      icon = "INV_FelBarrage",
+      icon = "Ability_Rune_FelBarrage",
       keywords = "demon hunter havoc ranged throw glaive eye beam fel barrage fel glaive bolt overcharge fel rush " ..
           "vengeful retreat metamorphosis shadow artillery",
       slots = { "Glaives", "Barrage", "Overcharge" },
@@ -3565,7 +3565,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Spellblade",
       role = "Melee DPS (Mage, battlemage)",
       roles = { "DAMAGER" },
-      icon = "Spell_Fire_FlameBlades",
+      icon = "Ability_Rune_Spellblade",
       keywords = "mage battlemage melee spellblade fire blast arcane explosion frost nova cone of cold blast wave " ..
           "dragon's breath ice lance blink arcane power charge discharge spellstrike fire frost arcane",
       slots = { "Edge", "Discharge", "Attunement" },
@@ -3624,7 +3624,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Venomweaver",
       role = "Melee DPS (Rogue, Assassination)",
       roles = { "DAMAGER" },
-      icon = "Ability_Rogue_Disembowel",
+      icon = "Ability_Rune_Venomweaver",
       keywords = "rogue assassination poison poisons toxin venom envenom mutilate instant deadly wound shiv fan of " ..
           "knives garrote rupture cold blood hunger for blood cloud",
       slots = { "Venom", "Burst", "Recovery" },
@@ -3686,7 +3686,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Nightmantle",
       role = "Melee DPS (Rogue, Subtlety)",
       roles = { "DAMAGER" },
-      icon = "Ability_Rogue_ShadowDance",
+      icon = "Ability_Rune_Nightmantle",
       keywords = "rogue subtlety shadow shade clone mirror ambush backstab hemorrhage eviscerate stealth vanish " ..
           "shadowstep shadow dance premeditation rupture nightmantle",
       slots = { "Shade", "Clone", "Mantle" },
@@ -3747,7 +3747,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Tempest of Steel",
       role = "Melee DPS (Warrior)",
       roles = { "DAMAGER" },
-      icon = "Ability_Whirlwind",
+      icon = "Ability_Rune_TempestOfSteel",
       keywords = "warrior arms fury whirlwind cleave heroic strike cyclone tempest steel storm whip thunder clap " ..
           "sweeping strikes bladestorm death wish sunder armor rend execute",
       slots = { "Gale", "Edge", "Wind" },
@@ -3807,7 +3807,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Exorcist",
       role = "Ranged DPS (Paladin, Holy)",
       roles = { "DAMAGER" },
-      icon = "Spell_Holy_Excorcism_02",
+      icon = "Ability_Rune_Exorcist",
       keywords = "paladin holy exorcism judgement holy wrath consecration holy shock hammer of wrath hallowed " ..
           "ground sanctity detonation ranged aoe exorcist",
       slots = { "Hallowing", "Detonation", "Aftermath" },
@@ -3870,7 +3870,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Deathcaller",
       role = "Ranged DPS (Death Knight)",
       roles = { "DAMAGER" },
-      icon = "Spell_Shadow_DeathCoil",
+      icon = "Ability_Rune_Deathcaller",
       keywords = "death knight death coil icy touch howling blast frost fever blood plague diseases wraith wraiths " ..
           "ricochet horn of winter death and decay ranged single target deathcaller",
       slots = { "Wraiths", "Ricochet", "Deathcall" },
@@ -3935,7 +3935,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Thornstorm",
       role = "Ranged DPS (Druid, nature)",
       roles = { "DAMAGER" },
-      icon = "Spell_Nature_Thorns",
+      icon = "Ability_Rune_Thornstorm",
       keywords = "druid balance nature moonfire insect swarm hurricane thorns typhoon spread thorn storm pull aoe " ..
           "thornstorm",
       slots = { "Thorns", "Storm", "Bramble" },
@@ -3995,7 +3995,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Wildfire Trapper",
       role = "Melee DPS (Hunter, Survival)",
       roles = { "DAMAGER" },
-      icon = "Spell_Fire_SelfDestruct",
+      icon = "Ability_Rune_WildfireTrapper",
       keywords = "hunter survival melee raptor strike mongoose bite trap traps immolation explosive freezing frost " ..
           "snake black arrow explosive shot arcane shot wing clip serpent sting wildfire bomb bombs satchel fire",
       slots = { "Satchel", "Blast", "Chain" },
@@ -4056,7 +4056,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Fel Tempest",
       role = "Melee DPS (Demon Hunter, Havoc)",
       roles = { "DAMAGER" },
-      icon = "Ability_DemonHunter_GlaiveTempest",
+      icon = "Ability_Rune_FelTempest",
       keywords = "demon hunter havoc blade dance eye beam fel storm tempest tornado whirl immolation aura fel rush " ..
           "metamorphosis fel barrage chaos strike fire aoe pack",
       slots = { "Storm", "Fury", "Wake" },
@@ -4117,7 +4117,7 @@ EmberforgeRunesCatalog = {
       name = "Rune of the Plaguefield",
       role = "Melee DPS (Death Knight)",
       roles = { "DAMAGER" },
-      icon = "Spell_Shadow_PlagueCloud",
+      icon = "Ability_Rune_Plaguefield",
       keywords = "death knight blood unholy death and decay blood boil heart strike diseases frost fever blood " ..
           "plague pestilence death coil scourge strike horn of winter rot plaguefield eruption shadow aoe pack",
       slots = { "Ground", "Eruption", "Harvest" },

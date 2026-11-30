@@ -2,6 +2,48 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-11-30: Seventeen New Runes
+
+Seventeen new Legendary Runes, each tuned with the combat simulator to its role's band, each with its own painting.
+Client patch: update it.
+
+**Melee**
+- **Venomweaver** (Rogue, single target): poison hits and Mutilate build Toxin; Envenom bursts it and a venom cloud
+  coats the enemies around with your poisons.
+- **Nightmantle** (Rogue, single target): Backstab and Hemorrhage gather Shades; at five you dance in the shadows,
+  and each Ambush calls a Shadow Clone that mirrors your strikes.
+- **Tempest of Steel** (Warrior, AoE): Whirlwind sets Steel Cyclones spinning through the pack; Heroic Strike and
+  Cleave whip them.
+- **Wildfire Trapper** (Hunter, single target): traps and Black Arrow load Wildfire Bombs; Raptor Strike throws the
+  whole satchel.
+- **Fel Tempest** (Demon Hunter, AoE): Blade Dance and Eye Beam raise Fel Storms that leap enemy to enemy, harder for
+  each one they strike.
+- **Plaguefield** (Death Knight, AoE): Death and Decay rots the ground, infecting everything in it; Blood Boil and
+  Heart Strike erupt it.
+- **Spellblade** (Mage, single target): a battlemage: your swings take the school of your last spell and build
+  Charges; Fire Blast, Arcane Explosion and Frost Nova discharge them.
+- **Spirit Triad** (Monk, AoE): your AoE strikes call the spirits of Fire, Storm and Earth; the third bursts with you.
+- **Void Knight** (Priest, single target): swings and shadow spells weave together: a swing makes your next shadow
+  spell instant and strike through your weapon, each spell charges your swings, and five Weaves make Mind Blast a
+  Void Rend. Mind Flay becomes Void Lash, an instant melee lash.
+
+**Ranged**
+- **Magma Heart** (Shaman, AoE): Chain Lightning and Lightning Bolt fill the Heart from Flame Shocked enemies; Lava
+  Burst erupts it and leaves a Lava Pool that spreads Flame Shock.
+- **Infernal Legion** (Warlock, single target): your bolts call Wild Imps; Soul Fire casts faster for each and
+  implodes them all.
+- **Penitent Flame** (Priest, single target): Holy Fire lights the Flame, Smite fans it with Fervor, the next Holy
+  Fire absolves it.
+- **Exorcist** (Paladin, AoE): a ranged Paladin: Exorcism hallows the ground; Judgements and Holy Wrath detonate it.
+- **Deathcaller** (Death Knight, single target): a ranged Death Knight: your diseases raise Wraiths; Death Coil hurls
+  them, ricocheting.
+- **Thornstorm** (Druid, AoE): Moonfire and Insect Swarm plant Thorns that spread; Hurricane pulls the pack in and
+  tears them out.
+- **Soul Harvest** (Warlock, single target): Corruption and Unstable Affliction harvest Soul Fragments; Drain Soul
+  reaps them.
+- **Fel Barrage** (Demon Hunter, AoE): a ranged Demon Hunter: Throw Glaive hangs Fel Glaives over enemies that fire
+  bolts; Eye Beam overcharges them.
+
 ## 2026-11-29: The Rune Rework
 
 - **The Firepit's floor effects, redone** to look like the game's own: soft smoky fills that thicken to the edge,

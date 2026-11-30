@@ -4243,3 +4243,28 @@ for _visual, _ids in ((10693, (94107,)), (250, (94108,)), (5119, (94109,)), (103
 SPELLS += WILD_SPELLS
 ICONS += ['INV_Misc_Bomb_05', 'Spell_Nature_Cyclone', 'Spell_DeathKnight_BloodBoil', 'Spell_Shadow_CreepingPlague',
           'Ability_DemonHunter_GlaiveTempest', 'Ability_DemonHunter_FieryBrand']
+
+# The second batch's rune paintings (icons/spells/Ability_Rune_*.png): each rune's own spell wears its painting.
+BATCH2_PAINTINGS = {
+    94000: 'Ability_Rune_Venomweaver',
+    94030: 'Ability_Rune_Nightmantle',
+    94060: 'Ability_Rune_TempestOfSteel',
+    94090: 'Ability_Rune_WildfireTrapper',
+    94120: 'Ability_Rune_FelTempest',
+    94150: 'Ability_Rune_Plaguefield',
+    94180: 'Ability_Rune_MagmaHeart',
+    94210: 'Ability_Rune_InfernalLegion',
+    94240: 'Ability_Rune_PenitentFlame',
+    94270: 'Ability_Rune_Exorcist',
+    94300: 'Ability_Rune_Deathcaller',
+    94330: 'Ability_Rune_Thornstorm',
+    94360: 'Ability_Rune_SoulHarvest',
+    94390: 'Ability_Rune_FelBarrage',
+    94420: 'Ability_Rune_Spellblade',
+    94450: 'Ability_Rune_SpiritTriad',
+    94480: 'Ability_Rune_VoidKnight',
+}
+for _spell in SPELLS:
+    if _spell['id'] in BATCH2_PAINTINGS:
+        _spell['icon'] = BATCH2_PAINTINGS[_spell['id']]
+ICONS += list(BATCH2_PAINTINGS.values())
