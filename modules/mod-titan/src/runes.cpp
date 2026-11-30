@@ -158,6 +158,9 @@ namespace
     constexpr uint8 RUNE_SOUL_RELIQUARY = 64;
     constexpr uint8 RUNE_THOUSAND_WHISPERS = 65;
     constexpr uint8 RUNE_SERAPHIC_FORM = 66;
+    constexpr uint8 RUNE_SOUL_HARVEST = 79;         // the second batch of new runes (67-83), each its own doc
+    constexpr uint8 RUNE_FEL_BARRAGE = 80;
+    constexpr uint8 RUNE_SPELLBLADE = 81;
 
     enum Spells : uint32
     {
@@ -892,6 +895,46 @@ namespace
         SPELL_SERAPH_WINGS              = 93957,    // the wings of light (a look)
         SPELL_SERAPH_TREE               = 93958,    // the Tree of Life's look
         SPELL_SEARING_HALO_DRUID        = 93959,    // Searing Halo's crit on the Druid's heals
+        // The Soul Harvest (94360 on: 94000 + (rune - 67) x 30).
+        SPELL_RUNE_SOUL_HARVEST         = 94360,
+        SPELL_HARVEST_MODIFIER_FIRST    = 94361,    // + slot * 5 + choice
+        SPELL_HARVESTED_SOULS           = 94376,    // the Hero's Soul Fragments: a stack a Fragment
+        SPELL_SOUL_WISP                 = 94377,    // a harvest's look: from the enemy to the Hero
+        SPELL_SOUL_REAP                 = 94378,
+        SPELL_SOUL_ECHO                 = 94379,
+        SPELL_WAILING_SOULS             = 94380,
+        SPELL_WAILING_SOULS_LOOK        = 94381,
+        SPELL_TORMENTED_SOULS           = 94382,    // its tick 94383
+        SPELL_TORMENTED_SOULS_TICK      = 94383,
+        SPELL_GATHERED_SOULS            = 94384,    // Shadow damage done (its amount the server's)
+        SPELL_SOUL_TRANCE               = 94385,    // the next Shadow Bolt instant and 50% stronger
+        // The Fel Barrage (94390 on).
+        SPELL_RUNE_FEL_BARRAGE          = 94390,
+        SPELL_BARRAGE_MODIFIER_FIRST    = 94391,
+        SPELL_FEL_GLAIVE                = 94406,    // on its enemy: a stack a glaive over it
+        SPELL_FEL_BOLT                  = 94407,
+        SPELL_VOLATILE_GLAIVE           = 94408,
+        SPELL_SEARING_BOLTS             = 94409,    // its tick 94410
+        SPELL_SEARING_BOLTS_TICK        = 94410,
+        SPELL_BURNING_GAZE              = 94411,    // the enemy takes more from the Hero's Fel Glaives
+        SPELL_FEL_MOMENTUM              = 94412,
+        SPELL_FEL_OVERCHARGE            = 94413,    // the Hero's: the overcharge's look while it lasts
+        SPELL_FEL_BARRAGE_BALL          = 90123,    // Fel Barrage's falling fel ball (a look)
+        // The Spellblade (94420 on).
+        SPELL_RUNE_SPELLBLADE           = 94420,    // its procs: the Hero's swings that land
+        SPELL_SPELLBLADE_MODIFIER_FIRST = 94421,
+        SPELL_SPELLCHARGE_FIRST         = 94436,    // + school (0 Fire, 1 Frost, 2 Arcane): the Hero's Charges
+        SPELL_SPELLSTRIKE_FIRST         = 94439,    // + school
+        SPELL_DISCHARGE_FIRST           = 94442,    // + school
+        SPELL_BATTLE_TEMPO              = 94445,
+        SPELL_FROST_TEMPO               = 94446,
+        SPELL_SPELLSURGE                = 94447,    // spell damage done (its amount the server's)
+        // The abilities they answer (first ranks).
+        SPELL_UNSTABLE_AFFLICTION       = 30108,
+        SPELL_BLAST_WAVE                = 11113,
+        SPELL_MAGE_DRAGONS_BREATH       = 31661,
+        SPELL_BLINK                     = 1953,
+        SPELL_ARCANE_POWER              = 12042,
         // The abilities they answer (first ranks).
         SPELL_CONFLAGRATE               = 17962,
         SPELL_CHAOS_BOLT                = 50796,
@@ -1937,6 +1980,111 @@ namespace
     constexpr uint32 RAIN_OF_ASH_MS = 6000, RAIN_OF_ASH_TICK_MS = 1000;
     constexpr std::size_t RAIN_OF_ASH_TARGETS = 5;
 
+    // The Soul Harvest's modifiers: slot (0 Harvest, 1 Reaping, 2 Soulbound) x 5 + choice.
+    enum HarvestModifier : uint8
+    {
+        MOD_BOUNTIFUL_HARVEST, MOD_AGONIZED_SOULS, MOD_SIPHONING_HARVEST, MOD_UNSTABLE_HARVEST, MOD_HAUNTED_HARVEST,
+        MOD_RAVENOUS_REAPING, MOD_SOUL_REND, MOD_FINAL_HARVEST, MOD_HAUNTING_REAP, MOD_SHADOW_REAPING,
+        MOD_GATHERED_SOULS, MOD_SOUL_ECHO, MOD_WAILING_SOULS, MOD_TORMENTED_SOULS, MOD_SOUL_TRANCE,
+    };
+
+    // The Soul Harvest's tuning (79_SoulHarvest.md). Every tick of the Hero's Corruption or Unstable Affliction on
+    // any enemy harvests a Soul Fragment (10 at most, on the Hero); each tick of their Drain Soul reaps up to 4: a
+    // Soul Reap each on its target, 31% of their Shadow spell power, and 15% of it to up to 4 others within 8 yards.
+    // Haunt harvests 2.
+    constexpr uint8 SOULS_MOST = 10, DRAIN_REAP = 4, HAUNT_HARVEST = 2;
+    constexpr float SOUL_REAP_POWER = 0.31f, SOUL_REAP_SPLASH = 0.15f, SOUL_REAP_RANGE = 8.0f;
+    constexpr std::size_t SOUL_REAP_OTHERS = 4;
+    // Its options: Bountiful Harvest (Corruption's ticks 2), Agonized Souls (every other Curse of Agony tick 1),
+    // Siphoning Harvest (Drain Life's ticks 2), Unstable Harvest (Unstable Affliction's ticks 2), Haunted Harvest
+    // (Haunt 5); Ravenous Reaping (30% more), Soul Rend (the others 45%), Final Harvest (twice below 35% health),
+    // Haunting Reap (Haunt reaps them all, 30% more each), Shadow Reaping (Shadow Bolt reaps 2); Gathered Souls (1%
+    // more Shadow damage a Fragment reaped for 12 sec, 10% at most), Soul Echo (again 2 sec on at 35%), Wailing Souls
+    // (every 5th reaped: 30% of spell power to up to 5 within 10 yards), Tormented Souls (30% more over 6 sec),
+    // Soul Trance (every 3 reaped: the next Shadow Bolt instant and 50% stronger).
+    constexpr uint8 BOUNTIFUL_HARVEST = 2, SIPHONING_HARVEST = 2, UNSTABLE_HARVEST = 2, HAUNTED_HARVEST = 5;
+    constexpr uint8 SHADOW_REAP = 2, WAILING_EVERY = 5, TRANCE_EVERY = 3;
+    constexpr float RAVENOUS_MORE = 1.3f, SOUL_REND_SPLASH = 0.45f, FINAL_HARVEST_BELOW = 35.0f;
+    constexpr float FINAL_HARVEST_MORE = 2.0f, HAUNTING_REAP_MORE = 1.3f, GATHERED_PER_SOUL = 1.0f;
+    constexpr float GATHERED_MOST = 10.0f, SOUL_ECHO_SHARE = 0.35f, WAILING_POWER = 0.3f, WAILING_RANGE = 10.0f;
+    constexpr float TORMENTED_SHARE = 0.3f;
+    constexpr int32 TORMENTED_MS = 6000;
+    constexpr uint32 SOUL_ECHO_MS = 2000;
+    constexpr std::size_t WAILING_TARGETS = 5;
+
+    // The Fel Barrage's modifiers: slot (0 Glaives, 1 Barrage, 2 Overcharge) x 5 + choice.
+    enum BarrageModifier : uint8
+    {
+        MOD_LINGERING_GLAIVES, MOD_GLAIVE_LEGION, MOD_RICOCHET_GLAIVES, MOD_DEMONIC_GLAIVES, MOD_VENGEFUL_GLAIVES,
+        MOD_FEL_BOMBARDMENT, MOD_SEARING_BOLTS, MOD_FOCUSED_FIRE, MOD_VOLATILE_GLAIVES, MOD_SEARING_GAZE,
+        MOD_LASTING_OVERCHARGE, MOD_CHAOS_GAZE, MOD_BARRAGE_GLAIVES, MOD_FEL_MOMENTUM, MOD_BURNING_GAZE,
+    };
+
+    // The Fel Barrage's tuning (80_FelBarrage.md). Throw Glaive's cooldown is 3 sec (6 off its 9), and its glaive
+    // stays over its first target as a Fel Glaive for 8 sec (4 at most; a fifth replaces the oldest). Every second
+    // each fires a bolt at its enemy: 4.3% of attack power as Shadow (a melee-class strike) and half of it to up to 4
+    // others within 6 yards; 1 Rage a bolt. Eye Beam (and Fel Barrage) overcharges them: a bolt every 0.25 sec while
+    // it lasts, and each renewed.
+    constexpr uint8 FEL_GLAIVES_MOST = 4;
+    constexpr int32 THROW_CUT_MS = 6000, BOLT_RAGE = 10;       // Rage in tenths
+    constexpr uint32 FEL_GLAIVE_MS = 8000, FEL_BOLT_MS = 1000, FEL_OVERCHARGED_MS = 250, FEL_BALL_FALL_MS = 400;
+    constexpr uint32 EYE_BEAM_MS = 2000, FEL_BARRAGE_MS = 3000;
+    constexpr float FEL_BOLT_AP = 0.043f, FEL_BURST_SHARE = 0.5f, FEL_BURST_RANGE = 6.0f;
+    constexpr std::size_t FEL_BURST_OTHERS = 4;
+    // Its options: Lingering Glaives (10 sec), Glaive Legion (Throw Glaive 2.5 sec), Ricochet Glaives (the ricochet
+    // target's too, 5 at most), Demonic Glaives (twice as fast in Metamorphosis), Vengeful Glaives (Vengeful Retreat
+    // leaves 2 over the target); Fel Bombardment (the others 75%), Searing Bolts (25% more over 4 sec), Focused Fire
+    // (30% more on an enemy alone), Volatile Glaives (a glaive running out: 15% of attack power within 8 yards),
+    // Searing Gaze (Eye Beam's ticks 8% of attack power more); Lasting Overcharge (2 sec longer), Chaos Gaze (Eye
+    // Beam 20 sec), Barrage Glaives (Fel Barrage throws one at up to 3 enemies within 30 yards), Momentum (after Fel
+    // Rush the bolts 30% more for 5 sec), Burning Gaze (Eye Beam's enemies take 20% more from them for 8 sec).
+    constexpr uint8 RICOCHET_GLAIVES_MOST = 5, VENGEFUL_GLAIVES = 2;
+    constexpr uint32 LINGERING_GLAIVE_MS = 10000, DEMONIC_BOLT_MS = 500, LASTING_OVERCHARGE_MS = 2000;
+    constexpr int32 LEGION_CUT_MS = 6500, CHAOS_GAZE_CUT_MS = 10000;
+    constexpr float BOMBARDMENT_SHARE = 0.75f, SEARING_BOLTS_SHARE = 0.25f, FOCUSED_FIRE_MORE = 1.3f;
+    constexpr float VOLATILE_GLAIVE_AP = 0.15f, VOLATILE_RANGE = 8.0f, SEARING_GAZE_AP = 0.08f;
+    constexpr float FEL_MOMENTUM_MORE = 1.3f;
+    constexpr float BURNING_GAZE_MORE = 1.2f, BARRAGE_GLAIVES_RANGE = 30.0f;
+    constexpr int32 SEARING_BOLTS_MS = 4000;
+    constexpr std::size_t BARRAGE_GLAIVES = 3;
+
+    // The Spellblade's modifiers: slot (0 Edge, 1 Discharge, 2 Attunement) x 5 + choice.
+    enum SpellbladeModifier : uint8
+    {
+        MOD_CRITICAL_CHARGE, MOD_BATTLE_TEMPO, MOD_BLINK_STRIKE, MOD_SEARING_EDGE, MOD_FROST_TEMPO,
+        MOD_SPELLBLADE_OVERLOAD, MOD_SPELLFURY, MOD_KINDLED_DISCHARGE, MOD_ECHOING_DISCHARGE, MOD_ARCANE_RUPTURE,
+        MOD_SPELLSURGE, MOD_BLADE_MOMENTUM, MOD_ELEMENTAL_RHYTHM, MOD_RESIDUAL_CHARGE, MOD_ARCANE_ATTUNEMENT,
+    };
+
+    // The Spellblade's tuning (81_Spellblade.md). The weapon wears the school of the Hero's last Mage spell (Fire
+    // Blast Fire, Frost Nova Frost, Arcane Explosion Arcane; Arcane before any). Every swing that lands deals a
+    // Spellstrike of it, 45% of their power (spell power, or half their attack power if higher), and adds a Charge
+    // (5 at most); Fire Blast, Arcane Explosion and Frost Nova (Cone of Cold, Blast Wave, Dragon's Breath, Ice Lance)
+    // discharge them into the target: 76% of that power a Charge, of the weapon's school; the weapon then takes the
+    // spell's.
+    enum BladeSchool : uint8
+    {
+        BLADE_FIRE, BLADE_FROST, BLADE_ARCANE, BLADE_NONE,
+    };
+    constexpr uint8 BLADE_CHARGES_MOST = 5;
+    constexpr float SPELLSTRIKE_POWER = 0.45f, DISCHARGE_POWER = 0.76f, BLADE_REACH = 10.0f, BLADE_NEAR = 8.0f;
+    // Its options: Critical Charge (a critical swing 2), Battle Tempo (each Discharge: swings 15% faster for 5 sec),
+    // Blink Strike (Blink 2), Searing Edge (Fire 30% more), Frost Tempo (after Frost Nova swings 30% faster for 8
+    // sec); Overload (5 Charges: 80% more), Spellfury (up to 4 others within 8 yards for 20%), Kindled Discharge
+    // (Fire Blast's 60% more), Echoing Discharge (again 2 sec on at 25%), Arcane Rupture (Arcane 25% more);
+    // Spellsurge (5% more spell damage a Charge discharged for 8 sec, 20% at most), Blade Momentum (the Spellstrikes 6%
+    // stronger a Charge discharged for 8 sec, 30% at most), Elemental Rhythm (another school than the last Discharge's:
+    // 30% more), Residual Charge (3 or more: the next 2 Spellstrikes double), Arcane Attunement (2 a swing during
+    // Arcane Power).
+    constexpr uint8 CRITICAL_CHARGES = 2, BLINK_CHARGES = 2, ATTUNED_CHARGES = 2, RESIDUAL_AT = 3;
+    constexpr uint8 RESIDUAL_SWINGS = 2;
+    constexpr float SEARING_EDGE_MORE = 1.3f, OVERLOAD_MORE = 1.8f, SPELLFURY_SHARE = 0.2f, KINDLED_MORE = 1.6f;
+    constexpr float DISCHARGE_ECHO_SHARE = 0.25f, RUPTURE_MORE = 1.25f, SPELLSURGE_PER_CHARGE = 5.0f;
+    constexpr float SPELLSURGE_MOST = 20.0f, MOMENTUM_PER_CHARGE = 0.06f, MOMENTUM_MOST = 0.3f, RHYTHM_MORE = 1.3f;
+    constexpr float RESIDUAL_MORE = 2.0f;
+    constexpr uint32 DISCHARGE_ECHO_MS = 2000, BLADE_MOMENTUM_MS = 8000;
+    constexpr std::size_t SPELLFURY_OTHERS = 4;
+
     // The Silver Aegis's modifiers: slot (0 Ward, 1 Vigil, 2 Penance) x 5 + choice.
     enum SilverModifier : uint8
     {
@@ -2979,6 +3127,18 @@ namespace
             { RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_GUARDIAN_SPIRIT, SPELL_TREE_OF_LIFE } }, SPELL_RUNE_SERAPHIC_FORM,
               SPELL_SERAPH_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Corruption and Unstable Affliction harvest Soul Fragments, Drain Soul reaps them.
+            { RUNE_SOUL_HARVEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_DRAIN_SOUL }, { SPELL_CORRUPTION, SPELL_UNSTABLE_AFFLICTION } }, SPELL_RUNE_SOUL_HARVEST,
+              SPELL_HARVEST_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Throw Glaive hangs Fel Glaives over the enemy, Eye Beam overcharges them.
+            { RUNE_FEL_BARRAGE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_THROW_GLAIVE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_BARRAGE, SPELL_BARRAGE_MODIFIER_FIRST,
+              MAX_CHOICES },
+            // Melee DPS: swings charge the blade with the last Mage spell's school, the next spell discharges it.
+            { RUNE_SPELLBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_FIRE_BLAST, SPELL_ARCANE_EXPLOSION, SPELL_FROST_NOVA } }, SPELL_RUNE_SPELLBLADE,
+              SPELL_SPELLBLADE_MODIFIER_FIRST, MAX_CHOICES },
         };
         return runes;
     }
@@ -3208,6 +3368,34 @@ namespace
                 case MOD_ANCESTRAL_SERAPH: return { { SPELL_ANCESTRAL_AWAKENING } };
                 case MOD_RENEWING_BLESSING: return { { SPELL_RENEW } };
                 case MOD_PRAYER_OF_LIGHT: return { { SPELL_PRAYER_OF_HEALING } };
+                default: return {};
+            }
+        if (rune == RUNE_SOUL_HARVEST)
+            switch (modifier)
+            {
+                case MOD_AGONIZED_SOULS: return { { SPELL_CURSE_OF_AGONY } };
+                case MOD_SIPHONING_HARVEST: return { { TankRunes::SPELL_DRAIN_LIFE } };
+                case MOD_UNSTABLE_HARVEST: return { { SPELL_UNSTABLE_AFFLICTION } };
+                case MOD_HAUNTED_HARVEST: case MOD_HAUNTING_REAP: return { { SPELL_HAUNT } };
+                case MOD_SHADOW_REAPING: case MOD_SOUL_TRANCE: return { { SPELL_SHADOW_BOLT } };
+                default: return {};
+            }
+        if (rune == RUNE_FEL_BARRAGE)
+            switch (modifier)
+            {
+                case MOD_DEMONIC_GLAIVES: return { { SPELL_METAMORPHOSIS_DH } };
+                case MOD_VENGEFUL_GLAIVES: return { { SPELL_VENGEFUL_RETREAT } };
+                case MOD_BARRAGE_GLAIVES: return { { SPELL_FEL_BARRAGE } };
+                case MOD_FEL_MOMENTUM: return { { SPELL_FEL_RUSH } };
+                default: return {};
+            }
+        if (rune == RUNE_SPELLBLADE)
+            switch (modifier)
+            {
+                case MOD_BLINK_STRIKE: return { { SPELL_BLINK } };
+                case MOD_SEARING_EDGE: case MOD_KINDLED_DISCHARGE: return { { SPELL_FIRE_BLAST } };
+                case MOD_FROST_TEMPO: return { { SPELL_FROST_NOVA } };
+                case MOD_ARCANE_ATTUNEMENT: return { { SPELL_ARCANE_POWER } };
                 default: return {};
             }
         if (rune == RUNE_TRUESHOT)
@@ -3734,6 +3922,24 @@ namespace
         float Radiance = 0.0f;
         uint32 PresenceTimer = 0;
         uint8 SeraphLook = 0, FeatherJumps = 0;
+        // The Soul Harvest: the Fragments reaped (Wailing Souls' and Soul Trance's count); those held are the stacks
+        // of the Hero's Soul Fragments.
+        uint32 SoulsReaped = 0;
+        // The Fel Barrage: the Fel Glaives (each its enemy and its end, game ms; oldest first), the bolts' clock, the
+        // overcharge's end.
+        struct FelGlaive
+        {
+            ObjectGuid Host;
+            uint32 Until = 0;
+        };
+        std::vector<FelGlaive> FelGlaives;
+        uint32 FelClock = 0, FelOverchargeUntil = 0;
+        // The Spellblade: the weapon's school, the last Discharge's (Elemental Rhythm), Blade Momentum's share and end
+        // (game ms), Residual Charge's doubled Spellstrikes left. The Charges are the stacks of the school's
+        // Spellcharge.
+        uint8 BladeSchool = BLADE_ARCANE, BladeLastDischarge = BLADE_NONE, BladeResidual = 0;
+        float BladeMomentum = 0.0f;
+        uint32 BladeMomentumUntil = 0;
 
         // The Dawnbound Crusader: the vow, the mark, the echo's time and charges (game ms), Communion's turn,
         // Shared Pilgrimage's places.
@@ -5396,6 +5602,8 @@ namespace
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
+            case SPELL_TORMENTED_SOULS: return SPELL_TORMENTED_SOULS_TICK;
+            case SPELL_SEARING_BOLTS: return SPELL_SEARING_BOLTS_TICK;
             default: return 0;
         }
     }
@@ -9393,6 +9601,493 @@ namespace
         }
     }
 
+    // ---- The Soul Harvest --------------------------------------------------------------------------------------
+
+    bool HasHarvestMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_HARVEST_MODIFIER_FIRST, modifier);
+    }
+
+    uint8 HeldSouls(Player* player)
+    {
+        Aura* aura = player->GetAura(SPELL_HARVESTED_SOULS);
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    void ClearSoulHarvest(Player* player)
+    {
+        StateOf(player).SoulsReaped = 0;
+        for (uint32 spell : { SPELL_HARVESTED_SOULS, SPELL_GATHERED_SOULS, SPELL_SOUL_TRANCE })
+            player->RemoveAurasDueToSpell(spell);
+    }
+
+    // Fragments torn from an enemy into the Hero (10 at most): a wisp flies from it to them.
+    void HarvestSouls(Player* player, Unit* source, uint8 count)
+    {
+        uint8 held = HeldSouls(player);
+        uint8 now = uint8(std::min<uint32>(SOULS_MOST, held + count));
+        if (!count || now == held)
+            return;
+        source->CastSpell(player, SPELL_SOUL_WISP, true);
+        SetHeroStacks(player, player, SPELL_HARVESTED_SOULS, now);
+        Trace(player, Acore::StringFormat("Soul Harvest: {} Fragment(s), {} held", now - held, now));
+    }
+
+    // Up to most Fragments reaped into the target (more: Haunting Reap's 30%): a Soul Reap each, 31% of the Hero's
+    // Shadow spell power, 15% of it (Soul Rend 45%) to up to 4 others within 8 yards; then the Soulbound options.
+    void ReapSouls(Player* player, Unit* target, uint8 most, float more = 1.0f)
+    {
+        uint8 held = HeldSouls(player);
+        uint8 reaped = std::min(held, most);
+        if (!reaped || !target->IsAlive())
+            return;
+        SetHeroStacks(player, player, SPELL_HARVESTED_SOULS, held - reaped);
+        float each = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_SHADOW_BOLT) * SOUL_REAP_POWER * more;
+        if (HasHarvestMarker(player, MOD_RAVENOUS_REAPING))
+            each *= RAVENOUS_MORE;
+        if (HasHarvestMarker(player, MOD_FINAL_HARVEST) && target->HealthBelowPct(int32(FINAL_HARVEST_BELOW)))
+            each *= FINAL_HARVEST_MORE;
+        float amount = each * float(reaped);
+        Strike(player, target, SPELL_SOUL_REAP, amount);
+        float splash = amount * (HasHarvestMarker(player, MOD_SOUL_REND) ? SOUL_REND_SPLASH : SOUL_REAP_SPLASH);
+        std::size_t others = 0;
+        for (Unit* enemy : EnemiesAround(player, target, SOUL_REAP_RANGE))
+            if (enemy != target && others++ < SOUL_REAP_OTHERS)
+                Strike(player, enemy, SPELL_SOUL_REAP, splash);
+        Trace(player, Acore::StringFormat("Soul Reap: {} Fragment(s), {:.0f}", reaped, amount));
+        if (HasHarvestMarker(player, MOD_TORMENTED_SOULS))
+            AddDot(player, target, SPELL_TORMENTED_SOULS, amount * TORMENTED_SHARE, TORMENTED_MS);
+        if (HasHarvestMarker(player, MOD_SOUL_ECHO))
+        {
+            ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
+            float echo = amount * SOUL_ECHO_SHARE;
+            player->m_Events.AddEventAtOffset([player, guid, victim, echo]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != guid)
+                    return;
+                Unit* unit = ObjectAccessor::GetUnit(*player, victim);
+                if (unit && unit->IsAlive() && player->IsValidAttackTarget(unit))
+                    Strike(player, unit, SPELL_SOUL_ECHO, echo);
+            }, Milliseconds(SOUL_ECHO_MS));
+        }
+        if (HasHarvestMarker(player, MOD_GATHERED_SOULS))
+        {
+            AuraEffect* gathered = player->GetAuraEffect(SPELL_GATHERED_SOULS, EFFECT_0);
+            float had = gathered ? float(gathered->GetAmount()) : 0.0f;
+            int32 pct = int32(std::min(GATHERED_MOST, had + GATHERED_PER_SOUL * float(reaped)));
+            player->RemoveAurasDueToSpell(SPELL_GATHERED_SOULS);
+            player->CastCustomSpell(player, SPELL_GATHERED_SOULS, &pct, nullptr, nullptr, true);
+        }
+        State& state = StateOf(player);
+        uint32 before = state.SoulsReaped;
+        state.SoulsReaped += reaped;
+        if (HasHarvestMarker(player, MOD_WAILING_SOULS))
+            for (uint32 i = before / WAILING_EVERY; i < state.SoulsReaped / WAILING_EVERY; ++i)
+            {
+                target->CastSpell(target, SPELL_WAILING_SOULS_LOOK, true);
+                float wail = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_SHADOW_BOLT) * WAILING_POWER;
+                std::size_t wailed = 0;
+                for (Unit* enemy : EnemiesAround(player, target, WAILING_RANGE))
+                    if (wailed++ < WAILING_TARGETS)
+                        Strike(player, enemy, SPELL_WAILING_SOULS, wail);
+            }
+        if (HasHarvestMarker(player, MOD_SOUL_TRANCE) && state.SoulsReaped / TRANCE_EVERY > before / TRANCE_EVERY)
+            Renew(player, SPELL_SOUL_TRANCE);
+    }
+
+    // A tick of the Hero's damage over time with the Soul Harvest (its first rank): Corruption and Unstable
+    // Affliction harvest (Curse of Agony and Drain Life with their options), Drain Soul reaps. Done just after the
+    // tick (not inside the enemy's aura update).
+    void HarvestTick(Player* player, Unit* target, uint32 firstRank)
+    {
+        uint8 harvest = 0;
+        bool reap = false;
+        switch (firstRank)
+        {
+            case SPELL_CORRUPTION:
+                harvest = HasHarvestMarker(player, MOD_BOUNTIFUL_HARVEST) ? BOUNTIFUL_HARVEST : 1;
+                break;
+            case SPELL_UNSTABLE_AFFLICTION:
+                harvest = HasHarvestMarker(player, MOD_UNSTABLE_HARVEST) ? UNSTABLE_HARVEST : 1;
+                break;
+            case SPELL_CURSE_OF_AGONY:
+                if (HasHarvestMarker(player, MOD_AGONIZED_SOULS))
+                    if (AuraEffect* agony = RankedEffect(target, SPELL_CURSE_OF_AGONY, player->GetGUID());
+                        agony && agony->GetTickNumber() % 2 == 0)
+                        harvest = 1;
+                break;
+            case TankRunes::SPELL_DRAIN_LIFE:
+                if (HasHarvestMarker(player, MOD_SIPHONING_HARVEST))
+                    harvest = SIPHONING_HARVEST;
+                break;
+            case SPELL_DRAIN_SOUL:
+                reap = true;
+                break;
+            default:
+                break;
+        }
+        if (!harvest && !reap)
+            return;
+        ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
+        player->m_Events.AddEventAtOffset([player, guid, victim, harvest, reap]()
+        {
+            if (!player->IsInWorld() || player->GetGUID() != guid || !player->HasAura(SPELL_RUNE_SOUL_HARVEST))
+                return;
+            Unit* unit = ObjectAccessor::GetUnit(*player, victim);
+            if (!unit || !unit->IsInMap(player))
+                return;
+            if (harvest)
+                HarvestSouls(player, unit, harvest);
+            if (reap && unit->IsAlive() && player->IsValidAttackTarget(unit))
+                ReapSouls(player, unit, DRAIN_REAP);
+        }, 1ms);
+    }
+
+    // ---- The Fel Barrage ---------------------------------------------------------------------------------------
+
+    bool HasBarrageMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_BARRAGE_MODIFIER_FIRST, modifier);
+    }
+
+    uint32 FelGlaiveMs(Player* player)
+    {
+        return HasBarrageMarker(player, MOD_LINGERING_GLAIVES) ? LINGERING_GLAIVE_MS : FEL_GLAIVE_MS;
+    }
+
+    // The Fel Glaive debuff on its enemy: a stack a glaive of the Hero's over it, as long as the last of them.
+    void ShowFelGlaives(Player* player, Unit* host)
+    {
+        uint32 count = 0, until = 0;
+        for (State::FelGlaive const& glaive : StateOf(player).FelGlaives)
+            if (glaive.Host == host->GetGUID())
+            {
+                ++count;
+                until = std::max(until, glaive.Until);
+            }
+        uint32 now = Now();
+        SetHeroStacks(player, host, SPELL_FEL_GLAIVE, count, until > now ? int32(until - now) : 1);
+    }
+
+    void ShowFelGlaives(Player* player, ObjectGuid host)
+    {
+        if (Unit* unit = host ? ObjectAccessor::GetUnit(*player, host) : nullptr)
+            ShowFelGlaives(player, unit);
+    }
+
+    void ClearFelGlaives(Player* player)
+    {
+        State& state = StateOf(player);
+        std::vector<State::FelGlaive> glaives;
+        glaives.swap(state.FelGlaives);
+        for (State::FelGlaive const& glaive : glaives)
+            if (Unit* unit = ObjectAccessor::GetUnit(*player, glaive.Host))
+                unit->RemoveAurasDueToSpell(SPELL_FEL_GLAIVE, player->GetGUID());
+        state.FelClock = 0;
+        state.FelOverchargeUntil = 0;
+        for (uint32 spell : { SPELL_FEL_MOMENTUM, SPELL_FEL_OVERCHARGE })
+            player->RemoveAurasDueToSpell(spell);
+    }
+
+    // A glaive hung over the enemy (4 at most, Ricochet Glaives 5: a new one past them replaces the oldest).
+    void AddFelGlaive(Player* player, Unit* host)
+    {
+        State& state = StateOf(player);
+        std::size_t most = HasBarrageMarker(player, MOD_RICOCHET_GLAIVES) ? RICOCHET_GLAIVES_MOST : FEL_GLAIVES_MOST;
+        while (state.FelGlaives.size() >= most)
+        {
+            ObjectGuid old = state.FelGlaives.front().Host;
+            state.FelGlaives.erase(state.FelGlaives.begin());
+            ShowFelGlaives(player, old);
+        }
+        state.FelGlaives.push_back({ host->GetGUID(), Now() + FelGlaiveMs(player) });
+        ShowFelGlaives(player, host);
+        Trace(player, Acore::StringFormat("Fel Glaive over {}, {} hanging", host->GetName(), state.FelGlaives.size()));
+    }
+
+    // Eye Beam's or Fel Barrage's overcharge: a bolt every 0.25 sec for ms, every glaive renewed.
+    void FelOvercharge(Player* player, uint32 ms)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        state.FelOverchargeUntil = std::max(state.FelOverchargeUntil, now + ms);
+        std::set<ObjectGuid> hosts;
+        for (State::FelGlaive& glaive : state.FelGlaives)
+        {
+            glaive.Until = std::max(glaive.Until, now + FelGlaiveMs(player));
+            hosts.insert(glaive.Host);
+        }
+        for (ObjectGuid host : hosts)
+            ShowFelGlaives(player, host);
+        SetHeroStacks(player, player, SPELL_FEL_OVERCHARGE, 1, int32(state.FelOverchargeUntil - now));
+        Trace(player, Acore::StringFormat("Fel Glaives overcharged for {} ms", ms));
+    }
+
+    // A glaive's bolt: its fel ball falls on the enemy, then 4.3% of attack power as Shadow to it (Focused Fire 30%
+    // more if alone) and half (Fel Bombardment 75%) to up to 4 others within 6 yards; Momentum and Burning Gaze
+    // raise it, Searing Bolts burns its enemy; a Rage.
+    void FelBolt(Player* player, Unit* host)
+    {
+        host->CastSpell(host->GetPositionX(), host->GetPositionY(), host->GetPositionZ(), SPELL_FEL_BARRAGE_BALL, true);
+        float bolt = player->GetTotalAttackPowerValue(BASE_ATTACK) * FEL_BOLT_AP
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
+        if (player->HasAura(SPELL_FEL_MOMENTUM))
+            bolt *= FEL_MOMENTUM_MORE;
+        std::vector<ObjectGuid> others;
+        for (Unit* enemy : EnemiesAround(player, host, FEL_BURST_RANGE))
+            if (enemy != host && others.size() < FEL_BURST_OTHERS)
+                others.push_back(enemy->GetGUID());
+        float main = bolt * (HasBarrageMarker(player, MOD_FOCUSED_FIRE) && others.empty() ? FOCUSED_FIRE_MORE : 1.0f);
+        float burst = bolt * (HasBarrageMarker(player, MOD_FEL_BOMBARDMENT) ? BOMBARDMENT_SHARE : FEL_BURST_SHARE);
+        player->ModifyPower(POWER_RAGE, BOLT_RAGE);
+        ObjectGuid guid = player->GetGUID(), victim = host->GetGUID();
+        player->m_Events.AddEventAtOffset([player, guid, victim, others, main, burst]()
+        {
+            if (!player->IsInWorld() || player->GetGUID() != guid)
+                return;
+            auto gazed = [player](Unit* unit, float amount)
+            {
+                return unit->HasAura(SPELL_BURNING_GAZE, player->GetGUID()) ? amount * BURNING_GAZE_MORE : amount;
+            };
+            if (Unit* unit = ObjectAccessor::GetUnit(*player, victim); unit && unit->IsAlive()
+                && player->IsValidAttackTarget(unit))
+            {
+                Strike(player, unit, SPELL_FEL_BOLT, gazed(unit, main));
+                if (HasBarrageMarker(player, MOD_SEARING_BOLTS))
+                    AddDot(player, unit, SPELL_SEARING_BOLTS, gazed(unit, main) * SEARING_BOLTS_SHARE,
+                        SEARING_BOLTS_MS);
+            }
+            for (ObjectGuid other : others)
+                if (Unit* unit = ObjectAccessor::GetUnit(*player, other); unit && unit->IsAlive()
+                    && player->IsValidAttackTarget(unit))
+                    Strike(player, unit, SPELL_FEL_BOLT, gazed(unit, burst));
+        }, Milliseconds(FEL_BALL_FALL_MS));
+    }
+
+    // The glaives' clock: a bolt from each every second (overcharged every 0.25 sec, Demonic Glaives' 0.5 in
+    // Metamorphosis); glaives run out (Volatile Glaives' burst) or go with their enemy.
+    void FelGlaiveTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (!player->HasAura(SPELL_RUNE_FEL_BARRAGE) || !player->IsAlive())
+        {
+            ClearFelGlaives(player);
+            return;
+        }
+        uint32 now = Now();
+        uint32 period = FEL_BOLT_MS;
+        if (now < state.FelOverchargeUntil)
+            period = FEL_OVERCHARGED_MS;
+        else if (HasBarrageMarker(player, MOD_DEMONIC_GLAIVES) && player->HasAura(SPELL_METAMORPHOSIS_DH))
+            period = DEMONIC_BOLT_MS;
+        state.FelClock += diff;
+        if (state.FelClock < period)
+            return;
+        state.FelClock = 0;
+        std::set<ObjectGuid> changed;
+        std::vector<State::FelGlaive> live;
+        for (State::FelGlaive const& glaive : state.FelGlaives)
+        {
+            Unit* host = ObjectAccessor::GetUnit(*player, glaive.Host);
+            bool there = host && host->IsAlive() && host->IsInMap(player) && player->IsValidAttackTarget(host);
+            if (there && glaive.Until > now)
+            {
+                live.push_back(glaive);
+                continue;
+            }
+            changed.insert(glaive.Host);
+            if (there && HasBarrageMarker(player, MOD_VOLATILE_GLAIVES))
+            {
+                float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * VOLATILE_GLAIVE_AP
+                    * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
+                for (Unit* enemy : EnemiesAround(player, host, VOLATILE_RANGE))
+                    Strike(player, enemy, SPELL_VOLATILE_GLAIVE, blast);
+            }
+        }
+        state.FelGlaives.swap(live);
+        for (ObjectGuid host : changed)
+            ShowFelGlaives(player, host);
+        for (State::FelGlaive const& glaive : state.FelGlaives)
+            if (Unit* host = ObjectAccessor::GetUnit(*player, glaive.Host))
+                FelBolt(player, host);
+    }
+
+    // ---- The Spellblade ----------------------------------------------------------------------------------------
+
+    bool HasSpellbladeMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_SPELLBLADE_MODIFIER_FIRST, modifier);
+    }
+
+    SpellSchoolMask BladeMask(uint8 school)
+    {
+        return school == BLADE_FIRE ? SPELL_SCHOOL_MASK_FIRE
+            : school == BLADE_FROST ? SPELL_SCHOOL_MASK_FROST : SPELL_SCHOOL_MASK_ARCANE;
+    }
+
+    // The Hero's power for the blade: their spell power of the school, or half their attack power if higher, with
+    // their damage done bonuses of it (the strikes ignore their modifiers).
+    float BladePower(Player* player, uint8 school)
+    {
+        SpellSchoolMask mask = BladeMask(school);
+        float spell = RunePower(player, mask, SPELL_FIRE_BLAST);
+        float attack = player->GetTotalAttackPowerValue(BASE_ATTACK) / 2.0f * SchoolBonus(player, mask);
+        return std::max(spell, attack);
+    }
+
+    uint8 BladeCharges(Player* player)
+    {
+        Aura* aura = player->GetAura(SPELL_SPELLCHARGE_FIRST + StateOf(player).BladeSchool);
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    void SetBladeCharges(Player* player, uint8 count)
+    {
+        uint8 school = StateOf(player).BladeSchool;
+        for (uint8 other = BLADE_FIRE; other < BLADE_NONE; ++other)
+            if (other != school)
+                player->RemoveAurasDueToSpell(SPELL_SPELLCHARGE_FIRST + other);
+        SetHeroStacks(player, player, SPELL_SPELLCHARGE_FIRST + school, std::min(count, BLADE_CHARGES_MOST));
+    }
+
+    void ClearSpellblade(Player* player)
+    {
+        State& state = StateOf(player);
+        state.BladeSchool = BLADE_ARCANE;
+        state.BladeLastDischarge = BLADE_NONE;
+        state.BladeResidual = 0;
+        state.BladeMomentum = 0.0f;
+        state.BladeMomentumUntil = 0;
+        for (uint8 school = BLADE_FIRE; school < BLADE_NONE; ++school)
+            player->RemoveAurasDueToSpell(SPELL_SPELLCHARGE_FIRST + school);
+        for (uint32 spell : { SPELL_BATTLE_TEMPO, SPELL_FROST_TEMPO, SPELL_SPELLSURGE })
+            player->RemoveAurasDueToSpell(spell);
+    }
+
+    // A swing that landed: a Spellstrike of the weapon's school (45% of the blade's power; Blade Momentum, Residual
+    // Charge and Searing Edge raise it), a Charge (a critical one 2 with Critical Charge; 2 in Arcane Power with
+    // Arcane Attunement).
+    void SpellbladeSwing(Player* player, Unit* victim, bool crit)
+    {
+        State& state = StateOf(player);
+        uint8 school = state.BladeSchool;
+        float strike = BladePower(player, school) * SPELLSTRIKE_POWER;
+        if (state.BladeMomentumUntil && Now() < state.BladeMomentumUntil)
+            strike *= 1.0f + state.BladeMomentum;
+        if (state.BladeResidual)
+        {
+            strike *= RESIDUAL_MORE;
+            --state.BladeResidual;
+        }
+        if (school == BLADE_FIRE && HasSpellbladeMarker(player, MOD_SEARING_EDGE))
+            strike *= SEARING_EDGE_MORE;
+        Strike(player, victim, SPELL_SPELLSTRIKE_FIRST + school, strike);
+        uint8 add = crit && HasSpellbladeMarker(player, MOD_CRITICAL_CHARGE) ? CRITICAL_CHARGES : 1;
+        if (HasSpellbladeMarker(player, MOD_ARCANE_ATTUNEMENT) && player->HasAura(SPELL_ARCANE_POWER))
+            add = std::max(add, ATTUNED_CHARGES);
+        SetBladeCharges(player, BladeCharges(player) + add);
+    }
+
+    // The target a spell discharges into: its own, else the Hero's victim or selection within 10 yards, else the
+    // nearest enemy within 8.
+    Unit* BladeTarget(Player* player, Unit* spellTarget)
+    {
+        auto fit = [player](Unit* unit)
+        {
+            return unit && unit != player && unit->IsAlive() && player->IsValidAttackTarget(unit)
+                && player->IsWithinDistInMap(unit, BLADE_REACH);
+        };
+        if (fit(spellTarget))
+            return spellTarget;
+        if (fit(player->GetVictim()))
+            return player->GetVictim();
+        if (fit(player->GetSelectedUnit()))
+            return player->GetSelectedUnit();
+        std::vector<Unit*> near = EnemiesAround(player, player, BLADE_NEAR);
+        return near.empty() ? nullptr : near.front();
+    }
+
+    // A Mage spell cast with the Spellblade: the Charges discharged into the target (76% of the blade's power each,
+    // the weapon's school; Kindled Discharge's 60% for Fire Blast), then the weapon takes the spell's school (with no
+    // enemy in reach, the blade stays as it was).
+    void Discharge(Player* player, Unit* target, uint8 newSchool, float more)
+    {
+        State& state = StateOf(player);
+        uint8 school = state.BladeSchool;
+        uint8 charges = BladeCharges(player);
+        if (charges && !target)
+            return;                                 // nothing in reach: the blade keeps its Charges and school
+        if (charges)
+        {
+            float amount = BladePower(player, school) * DISCHARGE_POWER * float(charges) * more;
+            if (charges >= BLADE_CHARGES_MOST && HasSpellbladeMarker(player, MOD_SPELLBLADE_OVERLOAD))
+                amount *= OVERLOAD_MORE;
+            if (HasSpellbladeMarker(player, MOD_ELEMENTAL_RHYTHM) && state.BladeLastDischarge != BLADE_NONE
+                && state.BladeLastDischarge != school)
+                amount *= RHYTHM_MORE;
+            if (school == BLADE_ARCANE && HasSpellbladeMarker(player, MOD_ARCANE_RUPTURE))
+                amount *= RUPTURE_MORE;
+            if (school == BLADE_FIRE && HasSpellbladeMarker(player, MOD_SEARING_EDGE))
+                amount *= SEARING_EDGE_MORE;
+            uint32 spellId = SPELL_DISCHARGE_FIRST + school;
+            Strike(player, target, spellId, amount);
+            Trace(player, Acore::StringFormat("Spellblade: {} Charge(s) discharged, {:.0f}", charges, amount));
+            if (HasSpellbladeMarker(player, MOD_SPELLFURY))
+            {
+                std::size_t others = 0;
+                for (Unit* enemy : EnemiesAround(player, target, BLADE_NEAR))
+                    if (enemy != target && others++ < SPELLFURY_OTHERS)
+                        Strike(player, enemy, spellId, amount * SPELLFURY_SHARE);
+            }
+            if (HasSpellbladeMarker(player, MOD_ECHOING_DISCHARGE))
+            {
+                ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
+                float echo = amount * DISCHARGE_ECHO_SHARE;
+                player->m_Events.AddEventAtOffset([player, guid, victim, echo, spellId]()
+                {
+                    if (!player->IsInWorld() || player->GetGUID() != guid)
+                        return;
+                    Unit* unit = ObjectAccessor::GetUnit(*player, victim);
+                    if (unit && unit->IsAlive() && player->IsValidAttackTarget(unit))
+                        Strike(player, unit, spellId, echo);
+                }, Milliseconds(DISCHARGE_ECHO_MS));
+            }
+            if (HasSpellbladeMarker(player, MOD_BATTLE_TEMPO))
+                Renew(player, SPELL_BATTLE_TEMPO);
+            if (HasSpellbladeMarker(player, MOD_SPELLSURGE))
+            {
+                AuraEffect* surge = player->GetAuraEffect(SPELL_SPELLSURGE, EFFECT_0);
+                float had = surge ? float(surge->GetAmount()) : 0.0f;
+                int32 pct = int32(std::min(SPELLSURGE_MOST, had + SPELLSURGE_PER_CHARGE * float(charges)));
+                player->RemoveAurasDueToSpell(SPELL_SPELLSURGE);
+                player->CastCustomSpell(player, SPELL_SPELLSURGE, &pct, nullptr, nullptr, true);
+            }
+            if (HasSpellbladeMarker(player, MOD_BLADE_MOMENTUM))
+            {
+                float had = state.BladeMomentumUntil && Now() < state.BladeMomentumUntil ? state.BladeMomentum : 0.0f;
+                state.BladeMomentum = std::min(MOMENTUM_MOST, had + MOMENTUM_PER_CHARGE * float(charges));
+                state.BladeMomentumUntil = Now() + BLADE_MOMENTUM_MS;
+            }
+            if (HasSpellbladeMarker(player, MOD_RESIDUAL_CHARGE) && charges >= RESIDUAL_AT)
+                state.BladeResidual = RESIDUAL_SWINGS;
+            state.BladeLastDischarge = school;
+            SetBladeCharges(player, 0);
+        }
+        state.BladeSchool = newSchool;
+    }
+
+    // The school a Mage spell leaves on the weapon (BLADE_NONE: not one that discharges).
+    uint8 BladeSchoolOf(uint32 firstRank)
+    {
+        switch (firstRank)
+        {
+            case SPELL_FIRE_BLAST: case SPELL_BLAST_WAVE: case SPELL_MAGE_DRAGONS_BREATH: return BLADE_FIRE;
+            case SPELL_FROST_NOVA: case SPELL_CONE_OF_COLD: case SPELL_ICE_LANCE: return BLADE_FROST;
+            case SPELL_ARCANE_EXPLOSION: return BLADE_ARCANE;
+            default: return BLADE_NONE;
+        }
+    }
+
     // ---- The Silver Aegis --------------------------------------------------------------------------------------
 
     bool HasSilverMarker(Unit* unit, uint8 modifier)
@@ -10099,6 +10794,9 @@ namespace
                               SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_SEARING_MADNESS, SPELL_RADIANCE })
             player->RemoveAurasDueToSpell(spell);
         oathSplits.erase(player->GetGUID());
+        ClearSoulHarvest(player);
+        ClearFelGlaives(player);
+        ClearSpellblade(player);
     }
 
     // The rework's runes in the Hero's hooks (UnitScript, below): a tick of their damage over time (Smoldering Brand,
@@ -10116,6 +10814,8 @@ namespace
             if ((first == SPELL_IMMOLATE || first == SPELL_CONFLAGRATE) && HasPyreMarker(player, MOD_ASHEN_BRAND))
                 damage = uint32(float(damage) * ASHEN_BRAND);
         }
+        if (player->HasAura(SPELL_RUNE_SOUL_HARVEST))
+            HarvestTick(player, target, first);
         if (player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))
         {
             WhisperTick(player, target, first, damage);
@@ -17812,6 +18512,8 @@ public:
             SeraphTick(player, diff);
         if (!StateOf(player).Fragments.empty())
             FragmentTick(player);
+        if (!StateOf(player).FelGlaives.empty())
+            FelGlaiveTick(player, diff);
         if (!player->HasAura(SPELL_RUNE_FEL_COMMANDMENT))
             return;
         State& state = StateOf(player);
@@ -19052,6 +19754,191 @@ class spell_titan_rune_ashen_pyre_crit : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_titan_rune_ashen_pyre_crit::CheckProc);
+    }
+};
+
+// The Soul Harvest: Haunt (it harvests 2, Haunted Harvest 5; Haunting Reap: it reaps them all) and Shadow Bolt
+// (Shadow Reaping: it reaps 2) landing on an enemy.
+class spell_titan_rune_soul_harvest : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_soul_harvest);
+
+    void Hit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SOUL_HARVEST)
+            || !player->IsValidAttackTarget(target))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_HAUNT)
+        {
+            if (HasHarvestMarker(player, MOD_HAUNTING_REAP))
+                ReapSouls(player, target, SOULS_MOST, HAUNTING_REAP_MORE);
+            else
+                HarvestSouls(player, target, HasHarvestMarker(player, MOD_HAUNTED_HARVEST) ? HAUNTED_HARVEST
+                    : HAUNT_HARVEST);
+        }
+        else if (first == SPELL_SHADOW_BOLT && HasHarvestMarker(player, MOD_SHADOW_REAPING))
+            ReapSouls(player, target, SHADOW_REAP);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_soul_harvest::Hit);
+    }
+};
+
+// The Fel Barrage: Throw Glaive hangs a Fel Glaive over its first target (Ricochet Glaives: its ricochet's too) and
+// comes back in 3 sec; Eye Beam and Fel Barrage overcharge them (Chaos Gaze, Barrage Glaives); Eye Beam's ticks
+// (Searing Gaze's share, Burning Gaze's mark); Vengeful Retreat (Vengeful Glaives) and Fel Rush (Momentum).
+class spell_titan_rune_fel_barrage : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_fel_barrage);
+
+    Player* Hero()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        return player && player->HasAura(SPELL_RUNE_FEL_BARRAGE) ? player : nullptr;
+    }
+
+    void Damage()
+    {
+        Player* player = Hero();
+        Unit* target = GetHitUnit();
+        if (!player || !target || GetSpellInfo()->Id != SPELL_EYE_BEAM_TICK || GetHitDamage() <= 0
+            || !HasBarrageMarker(player, MOD_SEARING_GAZE))
+            return;
+        SetHitDamage(GetHitDamage() + int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * SEARING_GAZE_AP
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW)));
+    }
+
+    void Hit()
+    {
+        Player* player = Hero();
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->IsValidAttackTarget(target))
+            return;
+        if (GetSpellInfo()->Id == SPELL_THROW_GLAIVE && !GetSpell()->IsTriggered()
+            && (target == GetExplTargetUnit() || HasBarrageMarker(player, MOD_RICOCHET_GLAIVES)))
+            AddFelGlaive(player, target);
+        else if (GetSpellInfo()->Id == SPELL_EYE_BEAM_TICK && HasBarrageMarker(player, MOD_BURNING_GAZE))
+            if (Aura* gaze = player->AddAura(SPELL_BURNING_GAZE, target))
+                gaze->RefreshDuration();
+    }
+
+    void Cast()
+    {
+        Player* player = Hero();
+        if (!player || GetSpell()->IsTriggered())
+            return;
+        switch (GetSpellInfo()->Id)
+        {
+            case SPELL_THROW_GLAIVE:
+                CutCooldownSoon(player, SPELL_THROW_GLAIVE,
+                    HasBarrageMarker(player, MOD_GLAIVE_LEGION) ? LEGION_CUT_MS : THROW_CUT_MS);
+                break;
+            case SPELL_EYE_BEAM:
+                FelOvercharge(player, EYE_BEAM_MS
+                    + (HasBarrageMarker(player, MOD_LASTING_OVERCHARGE) ? LASTING_OVERCHARGE_MS : 0));
+                if (HasBarrageMarker(player, MOD_CHAOS_GAZE))
+                    CutCooldownSoon(player, SPELL_EYE_BEAM, CHAOS_GAZE_CUT_MS);
+                break;
+            case SPELL_FEL_BARRAGE:
+                if (HasBarrageMarker(player, MOD_BARRAGE_GLAIVES))
+                {
+                    Unit* around = GetExplTargetUnit() ? GetExplTargetUnit() : player->GetSelectedUnit();
+                    std::size_t thrown = 0;
+                    for (Unit* enemy : EnemiesAround(player, around ? around : player, BARRAGE_GLAIVES_RANGE))
+                        if (thrown++ < BARRAGE_GLAIVES && player->IsWithinDistInMap(enemy, BARRAGE_GLAIVES_RANGE))
+                            AddFelGlaive(player, enemy);
+                }
+                FelOvercharge(player, FEL_BARRAGE_MS);
+                break;
+            case SPELL_VENGEFUL_RETREAT:
+                if (HasBarrageMarker(player, MOD_VENGEFUL_GLAIVES))
+                {
+                    Unit* target = player->GetSelectedUnit();
+                    if (!target || !player->IsValidAttackTarget(target))
+                        target = player->GetVictim();
+                    if (target && target->IsAlive() && player->IsValidAttackTarget(target)
+                        && player->IsWithinDistInMap(target, BARRAGE_GLAIVES_RANGE))
+                        for (uint8 i = 0; i < VENGEFUL_GLAIVES; ++i)
+                            AddFelGlaive(player, target);
+                }
+                break;
+            case SPELL_FEL_RUSH:
+                if (HasBarrageMarker(player, MOD_FEL_MOMENTUM))
+                    Renew(player, SPELL_FEL_MOMENTUM);
+                break;
+            default:
+                break;
+        }
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_titan_rune_fel_barrage::Damage);
+        AfterHit += SpellHitFn(spell_titan_rune_fel_barrage::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_fel_barrage::Cast);
+    }
+};
+
+// The Spellblade: the Mage's spells that discharge the weapon and set its school (Fire Blast, Arcane Explosion,
+// Frost Nova; Cone of Cold, Blast Wave, Dragon's Breath, Ice Lance), Frost Nova's Frost Tempo, Blink's Charges (Blink
+// Strike), as they are cast.
+class spell_titan_rune_spellblade : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_spellblade);
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SPELLBLADE))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_BLINK)
+        {
+            if (HasSpellbladeMarker(player, MOD_BLINK_STRIKE))
+                SetBladeCharges(player, BladeCharges(player) + BLINK_CHARGES);
+            return;
+        }
+        uint8 school = BladeSchoolOf(first);
+        if (school == BLADE_NONE)
+            return;
+        if (first == SPELL_FROST_NOVA && HasSpellbladeMarker(player, MOD_FROST_TEMPO))
+            Renew(player, SPELL_FROST_TEMPO);
+        float more = first == SPELL_FIRE_BLAST && HasSpellbladeMarker(player, MOD_KINDLED_DISCHARGE)
+            ? KINDLED_MORE : 1.0f;
+        Discharge(player, BladeTarget(player, GetExplTargetUnit()), school, more);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_spellblade::Cast);
+    }
+};
+
+// The Spellblade's aura (94420): the Hero's swings that land (spell_proc) strike with the weapon's school and charge
+// it (SpellbladeSwing); nothing is consumed.
+class spell_titan_rune_spellblade_swing : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_spellblade_swing);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        Unit* victim = eventInfo.GetActionTarget();
+        if (!player || !victim || victim == player || eventInfo.GetSpellInfo() || !victim->IsAlive()
+            || !player->IsValidAttackTarget(victim))
+            return false;
+        SpellbladeSwing(player, victim, eventInfo.GetHitMask() & PROC_HIT_CRITICAL);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_spellblade_swing::CheckProc);
     }
 };
 
@@ -20672,6 +21559,10 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_sworn_ability);
     RegisterSpellScript(spell_titan_rune_soul_reliquary);
     RegisterSpellScript(spell_titan_rune_immolation_pulses);
+    RegisterSpellScript(spell_titan_rune_soul_harvest);
+    RegisterSpellScript(spell_titan_rune_fel_barrage);
+    RegisterSpellScript(spell_titan_rune_spellblade);
+    RegisterSpellScript(spell_titan_rune_spellblade_swing);
     RegisterCreatureAI(npc_titan_rune_hollow_echo);
     RegisterCreatureAI(npc_titan_rune_phantom_assassin);
     RegisterCreatureAI(npc_titan_rune_felguard);
