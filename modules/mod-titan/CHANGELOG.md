@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Fixed: Nature's Grace only answered the Druid's own spells:** it now triggers on a critical strike with any of
+  your Nature or Arcane spells, whatever class they come from (Lightning Bolt, Arcane Blast, Chain Heal...).
 - **Fixed: Firepit and Smoldering Cache items lost their extra effects when linked in chat:** a linked piece now
   shows its effects (Crusader, Ironfoe's Fury, its minor effect...) on the tooltip, as it does in its owner's bags.
   Both the sender and the one hovering need the updated client add-ons.

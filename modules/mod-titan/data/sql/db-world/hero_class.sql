@@ -130,6 +130,15 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (58803, 'spell_titan_venomweaver_imbue'),
 (58804, 'spell_titan_venomweaver_imbue');
 
+-- Nature's Grace (every rank): a critical strike with any of the Hero's Nature or Arcane spells graces them, not
+-- only the Druid's own (Wrath, Starfire, Moonfire, Healing Touch...): a Hero's spells are every class's. The stock
+-- row's school, phases and critical hit stay; its Druid family and flags are gone. Its proc flags stay the spell's.
+DELETE FROM `spell_proc` WHERE `SpellId` = -16880;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-16880, 72, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0);
+
 -- Demonic Aegis (every rank) recalculates the Demon Armor or Fel Armor already up as it comes; Focused Rage (every
 -- rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp, spell_titan_demonic_aegis,
 -- spell_titan_focused_rage). Demonic Aegis keeps the core's spell_warl_demonic_aegis beside it.
