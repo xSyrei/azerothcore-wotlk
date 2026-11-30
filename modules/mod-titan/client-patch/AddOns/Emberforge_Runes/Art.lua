@@ -3694,6 +3694,195 @@ EmberforgeRunesArt = {
                 "Wind",
             },
         },
+        [76] = {
+            rgb = { 1, 0.843, 0.471 },
+            hot = { 1, 0.945, 0.816 },
+            ink = { 1, 0.984, 0.949 },
+            muted = { 0.906, 0.831, 0.706 },
+            hue = { 1, 1, 0.604 },
+            inner = { 1, 0.973, 0.906 },
+            built = true,
+            core = "**Exorcism** hallows the ground and deepens its **Sanctity**; " ..
+                    "**Judgement** or **Holy Wrath** detonates it under every enemy there.",
+            asks = {
+                "How the Sanctity grows",
+                "What the detonation does",
+                "What the light leaves",
+            },
+            abilities = {
+                "Eight",
+                "Exorcism",
+                "Crit",
+                "Holy Shock",
+                "Consecration",
+                "Stronger",
+                "Three left",
+                "Judgement",
+                "Holy Wrath",
+                "Judgement",
+                "Burn",
+                "Holy",
+                "Weakened",
+                "Echo",
+                "Exorcism",
+            },
+            texts = {
+                "Sanctity gathers up to 8.",
+                "Exorcism also strikes every other enemy in the ground for 50% of its " ..
+                        "damage.",
+                "A critical Exorcism adds 3 Sanctity.",
+                "Holy Shock into the ground adds 3 Sanctity and strikes every other " ..
+                        "enemy in it for 50% of its damage.",
+                "Your Consecration burns the ground 50% harder and adds a Sanctity " ..
+                        "every 2 sec.",
+                "The detonation deals 30% more.",
+                "A detonation leaves 3 Sanctity behind.",
+                "A detonation takes 4 sec off Judgement's cooldown.",
+                "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts " ..
+                        "each Sanctity twice.",
+                "The Judgement's target takes 150% more from the detonation (not 50%).",
+                "Every enemy the detonation strikes burns for 30% of it over 6 sec.",
+                "Each Sanctity a detonation spends raises your Holy damage by 3% for 10 " ..
+                        "sec (15% at most).",
+                "Enemies the detonation strikes take 15% more Holy damage from you for " ..
+                        "8 sec.",
+                "2 sec after a detonation, it strikes every enemy it struck again for " ..
+                        "30%.",
+                "After a detonation, your next 2 Exorcisms add 2 Sanctity each.",
+            },
+            slots = {
+                "Hallowing",
+                "Detonation",
+                "Aftermath",
+            },
+        },
+        [77] = {
+            rgb = { 0.471, 0.784, 0.922 },
+            hot = { 0.816, 0.925, 0.973 },
+            ink = { 0.949, 0.98, 0.992 },
+            muted = { 0.694, 0.808, 0.886 },
+            hue = { 0.604, 0.957, 1 },
+            inner = { 0.906, 0.961, 0.984 },
+            built = true,
+            core = "Your **diseases** raise **Wraiths** at your side; **Death Coil** hurls " ..
+                    "them, and each one **ricochets** on to the next enemy.",
+            asks = {
+                "What the Wraiths are",
+                "How the coil flies",
+                "What the Wraiths leave",
+            },
+            abilities = {
+                "Crit",
+                "Shadow",
+                "Waiting",
+                "Horn of Winter",
+                "Frost",
+                "Two more",
+                "Rebound",
+                "Below 35%",
+                "Diseases",
+                "Death and Decay",
+                "Over time",
+                "Shadow and Frost",
+                "Every fifth",
+                "Weakened",
+                "Death and Decay",
+            },
+            texts = {
+                "A critical Death Coil's Wraith strikes twice.",
+                "Shadow Wraiths strike 15% harder and burst on their enemy: 12% of the " ..
+                        "strike to every other enemy within 8 yards.",
+                "Wraiths waiting at your side strike your target every 4 sec, each for " ..
+                        "15% of your spell power.",
+                "Horn of Winter sends every Wraith at your side at your target (50% of " ..
+                        "your spell power each), without spending them.",
+                "Frost Wraiths strike 40% harder.",
+                "The Wraith ricochets to 2 other enemies (not 1), each for 40% (not " ..
+                        "25%).",
+                "After its ricochet the Wraith rebounds onto the coil's target for 25% " ..
+                        "of its strike.",
+                "Wraiths strike 60% harder at enemies under 35% health.",
+                "Wraiths strike 12% harder at their enemy for each of your diseases on " ..
+                        "it.",
+                "Wraiths strike 60% harder at enemies in your Death and Decay.",
+                "A Frost Wraith's strike leaves 30% of it again as Frost damage over 6 " ..
+                        "sec.",
+                "Each Wraith's strike raises your Frost and Shadow damage by 2% for 10 " ..
+                        "sec (10% at most).",
+                "Every fifth Wraith you hurl bursts on its target: 35% of your spell " ..
+                        "power as Shadow damage to every enemy within 8 yards.",
+                "Enemies a Wraith strikes take 10% more Frost and Shadow damage from " ..
+                        "you for 8 sec.",
+                "Death and Decay calls every Wraith at your side down on it: each " ..
+                        "strikes every enemy in it for 35% of your spell power (not spent).",
+            },
+            slots = {
+                "Wraiths",
+                "Ricochet",
+                "Deathcall",
+            },
+        },
+        [78] = {
+            rgb = { 0.51, 0.824, 0.353 },
+            hot = { 0.827, 0.937, 0.773 },
+            ink = { 0.949, 0.98, 0.933 },
+            muted = { 0.71, 0.824, 0.659 },
+            hue = { 0.651, 1, 0.475 },
+            inner = { 0.91, 0.969, 0.882 },
+            built = true,
+            core = "**Moonfire** and your spreading **Insect Swarm** plant **Thorns** in " ..
+                    "the pack; **Hurricane** pulls them in and tears every Thorn out.",
+            asks = {
+                "How the Thorns grow",
+                "How the storm tears",
+                "What the storm leaves",
+            },
+            abilities = {
+                "Moonfire",
+                "Insect Swarm",
+                "The pull",
+                "Thorns",
+                "Typhoon",
+                "Stronger",
+                "Hurricane",
+                "Gathering",
+                "Cyclone",
+                "First tick",
+                "Weakened",
+                "Over time",
+                "Moonfire",
+                "Every 15th",
+                "Nature",
+            },
+            texts = {
+                "Your Moonfire's ticks plant 3 Thorns (not 2).",
+                "Your Insect Swarm's ticks plant 2 Thorns in the enemy you cast it on " ..
+                        "(its spread copies 1).",
+                "Hurricane's first tick plants 2 Thorns in every enemy it pulls in.",
+                "While your Thorns is on you, the torn Thorns deal 25% more.",
+                "Typhoon plants 3 Thorns in every enemy it strikes.",
+                "The torn Thorns deal 30% more.",
+                "Hurricane's own ticks deal 80% more to enemies carrying Thorns.",
+                "Each tick of a Hurricane strikes 5% harder than the last (its own " ..
+                        "damage and the Thorns it tears).",
+                "Each tick's torn Thorns also strike one other enemy within 10 yards " ..
+                        "for 50%.",
+                "A Hurricane's first tick tears the Thorns twice.",
+                "Enemies the torn Thorns strike take 10% more Nature damage from you " ..
+                        "for 8 sec.",
+                "The torn Thorns leave 40% of their damage again over 6 sec.",
+                "Thorns torn from an enemy with your Moonfire deal 40% more.",
+                "Every 15th Thorn torn bursts: 30% of your spell power as Nature damage " ..
+                        "to every enemy within 10 yards.",
+                "Each Thorn torn raises your Nature damage by 1% for 10 sec (10% at " ..
+                        "most).",
+            },
+            slots = {
+                "Thorns",
+                "Storm",
+                "Bramble",
+            },
+        },
     },
     arcane = {
         rgb = { 0.725, 0.549, 1 },

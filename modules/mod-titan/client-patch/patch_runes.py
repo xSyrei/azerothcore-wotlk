@@ -4022,3 +4022,141 @@ for _visual, _ids in ((8144, (94017,)), (10397, (94018,)), (5100, (94016,)), (30
 SPELLS += BATCH2_SPELLS
 ICONS += [VENOM_ICON, NIGHT_ICON, TEMPEST_ICON, 'Ability_Rogue_DualWeild', 'Ability_Poisons', 'Ability_Vanish',
           'Ability_Rogue_Ambush', 'Ability_Warrior_Cleave']
+# ---- The second batch of new runes (67-83; runes.cpp's sections of theirs, each one's doc in the rework's plans):
+# 94000 + (rune id - 67) x 30, each the rune, its 15 markers (+ slot * 5 + choice) and then its spells. Here 94270 the
+# Exorcist, 94300 the Deathcaller, 94330 the Thornstorm.
+EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON = ('Spell_Holy_Excorcism_02', 'Spell_Shadow_DeathCoil',
+                                                    'Spell_Nature_Thorns')
+DEATHKNIGHT_FAMILY = 15
+SPELLMOD_RANGE = 5
+DEATH_COIL_FLAGS, HOLY_WRATH_FLAGS = (0x2000, 0, 0), (0, 0x200000, 0)
+MISSILE_SPEED = 28.0
+
+
+def flying(spell_id, name, icon, school, visual):
+    """A strike that flies to its target and can crit (its amount set by the script)."""
+    spell = strike(spell_id, name, icon, school, visual)
+    spell['set'] = {**spell['set'], 'Speed': MISSILE_SPEED}
+    return spell
+
+
+SECOND_BATCH_MODIFIERS = [
+    (94271, EXORCIST_ICON, [('Deep Sanctity', 'Searing Exorcism', 'Divine Fervor', 'Shocking Hallow',
+                             'Sanctified Consecration'),
+                            ("Exorcist's Wrath", 'Lingering Sanctity', 'Hastened Judgement', 'Wrath Unleashed',
+                             'Judged'),
+                            ('Purging Flames', 'Sanctified Wrath', 'Censure', 'Hallowed Echo', 'Zealous Exorcism')]),
+    (94301, DEATHCALLER_ICON, [('Hungering Dead', 'Plague Wraiths', 'Restless Dead', 'Horn of the Dead',
+                                'Frozen Wraiths'),
+                               ('Long Ricochet', 'Rebound', "Reaper's Coil", 'Festering Coil', 'Decaying Ricochet'),
+                               ('Bitter Frost', 'Soul Harvest', 'Wraith Bomb', 'Necrotic Mark',
+                                'Legion of the Dead')]),
+    (94331, THORNSTORM_ICON, [('Moonthorn', 'Swarming Thorns', 'Into the Thicket', 'Briar Ward', 'Thorned Typhoon'),
+                              ('Raging Storm', 'Gale of Thorns', 'Gathering Storm', 'Cyclone of Thorns',
+                               'Barbed Gale'),
+                              ('Festering Thorns', 'Lingering Barbs', 'Lunar Thorns', 'Bursting Bramble',
+                               "Nature's Fury")]),
+]
+SECOND_BATCH = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                     hidden=True)
+                for first, icon, modifiers in SECOND_BATCH_MODIFIERS
+                for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+SECOND_BATCH += [
+    # The Exorcist: its aura frees Exorcism of its cooldown and lets the Judgements reach 30 yards (the Paladin's
+    # family: the client shows both).
+    buff(94270, 'Rune of the Exorcist', EXORCIST_ICON,
+         'Exorcism has no cooldown and hallows the ground about its target; Judgement or Holy Wrath detonates it.',
+         DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0),
+          2: {**aura(AURA_ADD_FLAT_MODIFIER_, -15000, SPELLMOD_COOLDOWN), 'Mask': EXORCISM_FLAGS},
+          3: {**aura(AURA_ADD_FLAT_MODIFIER, 20, SPELLMOD_RANGE), 'Mask': JUDGEMENT_FLAGS}}),
+    {key: value for key, value in ground(94286, 'Hallowed Ground', 'Spell_Holy_Excorcism', None,
+                                         DURATION_12S).items() if key != 'visual'},
+    buff(94287, 'Sanctity', 'Spell_Holy_Excorcism',
+         'Your Judgement or Holy Wrath detonates your Hallowed Ground: 30% of your spell power for each Sanctity.',
+         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),
+    strike(94288, 'Hallowed Detonation', 'Spell_Holy_Excorcism', HOLY, 324),
+    look(94289, 'Hallowed Detonation', 'Spell_Holy_Excorcism', VISUAL_HOLY_NOVA),
+    strike(94290, 'Consecrated Ground', 'Spell_Holy_InnerFire', HOLY),
+    dot(94291, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY, DURATION_6S, 'Holy damage every second.'),
+    strike(94292, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY),
+    strike(94293, 'Hallowed Echo', 'Spell_Holy_Excorcism', HOLY, 324),
+    buff(94294, 'Sanctified Wrath', 'Spell_Holy_RighteousFury', 'Holy damage increased.', DURATION_10S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, HOLY)}),
+    harmful(94295, 'Censure', 'Spell_Holy_SealOfWrath', 'Takes 15% more Holy damage from its exorcist.', DURATION_8S,
+            aura(AURA_DUMMY, 1, 0), HOLY),
+    buff(94296, 'Zealous Exorcism', 'Spell_Holy_Excorcism_02', 'Your next Exorcisms add 2 Sanctity each.',
+         DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
+    strike(94297, 'Searing Exorcism', 'Spell_Holy_Excorcism_02', HOLY, 324),
+    strike(94298, 'Shocking Hallow', 'Spell_Holy_SearingLight', HOLY, VISUAL_HOLY_SHOCK),
+    # The Deathcaller: each Wraith buff makes Death Coil free (the Death Knight's family: the engine makes the client
+    # honour a Hero's).
+    buff(94300, 'Rune of the Deathcaller', DEATHCALLER_ICON,
+         "Your diseases' ticks raise Wraiths; Death Coil, free while one waits, hurls it and it ricochets on.",
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94316, 'Frost Wraith', 'Spell_DeathKnight_FrostFever',
+         'A Frost Wraith waits at your side. Your Death Coil costs no runic power and hurls it.', DURATION_INFINITE,
+         {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_COST), 'Mask': DEATH_COIL_FLAGS}}, stacks=5),
+    buff(94317, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague',
+         'A Shadow Wraith waits at your side. Your Death Coil costs no runic power and hurls it.', DURATION_INFINITE,
+         {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_COST), 'Mask': DEATH_COIL_FLAGS}}, stacks=5),
+    flying(94318, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 13),
+    flying(94319, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 10755),
+    strike(94320, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 11152),
+    strike(94321, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, VISUAL_MIND_BLAST),
+    dot(94322, 'Bitter Frost', 'Spell_Frost_ChillingBlast', FROST, DURATION_6S, 'Frost damage every second.'),
+    strike(94323, 'Bitter Frost', 'Spell_Frost_ChillingBlast', FROST),
+    strike(94324, 'Plague Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 11452),
+    flying(94325, 'Wraith Strike', 'Spell_Shadow_Haunting', SHADOW, 10755),
+    strike(94326, 'Wraith Bomb', 'Spell_Shadow_CorpseExplode', SHADOW, 11452),
+    harmful(94327, 'Necrotic Mark', 'Spell_Shadow_DeathScream',
+            'Takes 10% more Frost and Shadow damage from its deathcaller.', DURATION_8S, aura(AURA_DUMMY, 1, 0),
+            SHADOW),
+    buff(94328, 'Soul Harvest', 'Spell_Shadow_SoulLeech_3', 'Frost and Shadow damage increased by 2% a stack.',
+         DURATION_10S, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, FROST | SHADOW)}, stacks=5),
+    # The Thornstorm.
+    buff(94330, 'Rune of the Thornstorm', THORNSTORM_ICON,
+         'Moonfire and your spreading Insect Swarm plant Thorns; Hurricane tears them out.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    harmful(94346, 'Thorn', 'Spell_Nature_Thorns', 'Thorns grow here; Hurricane tears them out.', DURATION_20S,
+            aura(AURA_DUMMY, 1, 0), NATURE),
+    strike(94347, 'Thornstorm', 'Spell_Nature_Thorns', NATURE, 201),
+    strike(94348, 'Cyclone of Thorns', 'Spell_Nature_Cyclone', NATURE, 9491),
+    dot(94349, 'Lingering Barbs', 'Spell_Nature_NatureTouchDecay', NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(94350, 'Lingering Barbs', 'Spell_Nature_NatureTouchDecay', NATURE),
+    strike(94351, 'Bursting Bramble', 'Spell_Nature_StrangleVines', NATURE, 9491),
+    harmful(94352, 'Festering Thorns', 'Spell_Nature_InsectSwarm', 'Takes 10% more Nature damage from its druid.',
+            DURATION_8S, aura(AURA_DUMMY, 1, 0), NATURE),
+    buff(94353, "Nature's Fury", 'Spell_Nature_StarFall', 'Nature damage increased by 1% a stack.', DURATION_10S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 1, NATURE)}, stacks=10),
+]
+# Their looks (Blizzard's: Exorcism's impact and Holy Nova's ring, Holy Fire's burn, the Judgement's mark; Icy Veins'
+# frost and Bone Shield's circling bones on the Wraiths, Frostbolt's and Death Coil's flight, Icy Touch's and Mind
+# Blast's impacts, Unstable Affliction's mark; Thorns' brambles, Hurricane's gusts, a bleed, Insect Swarm's swarm),
+# their families (the rune aura's and Wrath Unleashed's modifiers the Paladin's, the Wraiths' the Death Knight's),
+# Thorns' stacks.
+for _spell in SECOND_BATCH:
+    _id = _spell['id']
+    if _id in (94270, 94300, 94330):                # the runes' own auras: hidden as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _id == 94270:
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': PALADIN_FAMILY}
+    if _id in (94316, 94317):
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': DEATHKNIGHT_FAMILY}
+    if _id == 94279:                                # Wrath Unleashed: Holy Wrath 15 sec sooner
+        _spell['effects'] = {1: {**aura(AURA_ADD_FLAT_MODIFIER_, -15000, SPELLMOD_COOLDOWN), 'Mask': HOLY_WRATH_FLAGS}}
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': PALADIN_FAMILY}
+    if _id == 94346:                                # a stack a Thorn
+        _spell['set'] = {**_spell['set'], 'StackAmount': 5}
+    _visual = {94316: 10148, 94317: 11539, 94291: 3400, 94322: 11152, 94349: 250, 94346: 201, 94294: 2736,
+               94328: 2736, 94353: 2736, 94295: 5651, 94327: 8141, 94352: 7333}.get(_id)
+    if _visual:
+        _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += SECOND_BATCH
+ICONS += [EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON, 'Spell_Holy_Excorcism', 'Spell_Holy_SearingLight',
+          'Spell_Holy_RighteousFury', 'Spell_Holy_SealOfWrath', 'Spell_DeathKnight_FrostFever',
+          'Spell_DeathKnight_BloodPlague', 'Spell_Frost_ChillingBlast', 'Spell_Shadow_Haunting',
+          'Spell_Shadow_CorpseExplode', 'Spell_Shadow_DeathScream', 'Spell_Shadow_SoulLeech_3', 'Spell_Nature_Cyclone',
+          'Spell_Nature_NatureTouchDecay', 'Spell_Nature_StrangleVines', 'Spell_Nature_InsectSwarm',
+          'Spell_Nature_StarFall']
