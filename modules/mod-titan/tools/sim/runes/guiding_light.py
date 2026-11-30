@@ -58,7 +58,7 @@ _e = lambda k, v: float(os.environ.get(k, v))
 
 # runes.cpp:1658-1681, then the rework's (GL_* to tune)
 STAR_S, PULSE_S, MOVE_S, TRAVEL_S, AFTERGLOW_S = 12.0, 2.0, 3.0, 0.5, 8.0
-PULSE_SHARE, ARRIVAL_SHARE = _e('GL_PULSE', '0.45'), 2.0
+PULSE_SHARE, ARRIVAL_SHARE = _e('GL_PULSE', '0.25'), 2.0
 GROWTH, GROWTH_MOST = _e('GL_GROWTH', '0.1'), _e('GL_MOST', '0.3')     # Guardian Star in the core
 STEADY_LIGHT, SHARED_SHARE = _e('GL_STEADY', '1.3'), _e('GL_SHARED', '0.5')
 SHELTER_SHARE = _e('GL_SHELTER', '0.5')               # Sheltering Light: a grown pulse's shield (of the pulse)

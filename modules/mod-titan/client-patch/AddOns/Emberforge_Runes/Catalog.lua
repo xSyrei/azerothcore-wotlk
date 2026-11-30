@@ -1148,7 +1148,7 @@ EmberforgeRunesCatalog = {
       spentWith = "Greater Heal",
       resource = "One Guiding Star, 12 sec",
       core = "Prayer of Mending places a Guiding Star on its target instead, for 12 sec. Every 2 sec it heals its " ..
-          "bearer for a pulse: 45% of a Prayer of Mending. Each pulse on the same bearer heals 10% more than the " ..
+          "bearer for a pulse: 25% of a Prayer of Mending. Each pulse on the same bearer heals 10% more than the " ..
           "last, up to 30% more; a new star placed on the same ally keeps what it has grown. It arrives with two " ..
           "pulses. Only Greater Heal on another party member moves the star (at most once every 3 sec), healing " ..
           "them on arrival for two pulses; moving it starts the growth over. Renew: the star's pulses on your " ..

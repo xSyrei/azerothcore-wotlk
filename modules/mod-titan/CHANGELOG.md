@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Guiding Light heals far less per hit:** the star's pulse is now 25% of a Prayer of Mending (was 45%), and
+  everything sized off it shrinks with it (its arrival, the splashes, every farewell): each star heal is 44% smaller.
+  Most of what it cut was overhealing (client add-ons: update them for the rune's text).
+- **Fixed: the strongest poisons could not be used at 60:** the poisons past level 60 (Instant VII-IX, Deadly VI-IX,
+  Wound V-VII, Anesthetic I-II) now need the level Wildcard asks for their ranks: 40 plus the levels past 60, at most
+  59 (Instant Poison IX: 59, from 79).
 - **Fixed: Elemental Mastery stayed unusable** after its cooldown: its cooldown waited for its instant cast to be
   used. It now starts as you cast it, like any cooldown (client patch: update it).
 - **Rerolls give your slotted cards first:** slotted Skill and Talent Cards that levelling did not deliver (more cards

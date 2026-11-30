@@ -640,7 +640,7 @@ utility or a tradeoff) take one pick each, from three.
     Satellite: no creature; the Hero wears the Orb circling them (91268, its look turning 4 yards out, the client's
     own animation) and its bolts fly from them.
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
-    Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
+    Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (25% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
     `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
   - Astral Horizon's Orb flies at 20 yards a second until an enemy is within 3 yards, then drifts at 1.5 (Event
