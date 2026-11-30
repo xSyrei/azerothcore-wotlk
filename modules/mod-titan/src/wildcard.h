@@ -184,6 +184,9 @@ namespace Wildcard
     bool IsKitLocked(Player const* player);
 
     Role GetRole(Player* player);
+    // What a role rolls (.wildcardroles): its own abilities (weighed three times) and the others it may also take, by
+    // name; capstones and abilities with no role (utility, for everyone) left out.
+    std::pair<std::vector<std::string>, std::vector<std::string>> RolePool(Role role);
     // Sets the role and its buff; false (and nothing changed) in combat.
     bool SetRole(Player* player, Role role);
     // Puts the role's buff on, and takes the others off (login, resurrection).

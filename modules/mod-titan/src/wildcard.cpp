@@ -41,6 +41,7 @@
 #include <array>
 #include <bit>
 #include <functional>
+#include <set>
 #include <span>
 #include <string_view>
 #include <unordered_map>
@@ -601,6 +602,36 @@ namespace
             || spellInfo->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH) || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL))
             return TAG_HEALER | TAG_RANGED;
         return 0;
+    }
+
+    // Magic damage read as a caster's (Ranged) though the class fights in melee with it: the Death Knight's Icy Touch
+    // and Death Coil, the Paladin's Judgements and Exorcism, the Shaman's shocks, the Demon Hunter's fel. A melee
+    // class's (Death Knight, Warrior, Rogue, Demon Hunter): its fighter's roles instead (a tank's too but the
+    // Rogue's); the Paladin's: a fighter's and a tank's besides; a hybrid caster's instant one (Shaman, Druid, Monk:
+    // a shock, Moonfire): a fighter's besides. A spell with a cast time stays a caster's. ROLE_ABILITIES still has the
+    // last word.
+    uint8 HybridRoles(uint8 classId, SpellInfo const* spellInfo, uint8 roles)
+    {
+        if (!(roles & TAG_RANGED) || spellInfo->DmgClass != SPELL_DAMAGE_CLASS_MAGIC)
+            return roles;
+        switch (classId)
+        {
+            case CLASS_DEATH_KNIGHT:
+            case CLASS_WARRIOR:
+            case CLASS_DEMON_HUNTER:
+                return uint8((roles & ~TAG_RANGED) | TAG_MELEE | TAG_TANK);
+            case CLASS_ROGUE:
+                return uint8((roles & ~TAG_RANGED) | TAG_MELEE);
+            case CLASS_PALADIN:
+                return uint8(roles | TAG_MELEE | TAG_TANK);
+            case CLASS_SHAMAN:
+            case CLASS_DRUID:
+            case CLASS_MONK:
+                return spellInfo->CastTimeEntry && spellInfo->CastTimeEntry->CastTime <= 0 && !spellInfo->IsChanneled()
+                    ? uint8(roles | TAG_MELEE) : roles;
+            default:
+                return roles;
+        }
     }
 
     // A talent whose words reach every spell of a kind (global_talents.h): -1 when it is not one, else whether its
@@ -2312,7 +2343,7 @@ namespace Wildcard
             for (Ability& ability : result)
             {
                 SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(ability.Ranks.front().SpellId);
-                ability.Roles = SpellRoles(spellInfo);
+                ability.Roles = HybridRoles(ability.ClassId, spellInfo, SpellRoles(spellInfo));
                 for (RoleAbility const& tagged : ROLE_ABILITIES)
                     if (hasName(ability, tagged.Name))
                         ability.Roles = tagged.Roles;
@@ -3067,6 +3098,25 @@ namespace Wildcard
             TAG_TANK | TAG_MELEE,       // Tank: tanking and melee
         };
         return !roles || (roles & ACCEPTS[GetRole(player)]);
+    }
+
+    std::pair<std::vector<std::string>, std::vector<std::string>> RolePool(Role role)
+    {
+        static constexpr std::array<uint8, MAX_ROLES> PRIMARY = { 0, TAG_MELEE, TAG_RANGED, TAG_HEALER, TAG_TANK };
+        static constexpr std::array<uint8, MAX_ROLES> ACCEPTS = { 0xFF, TAG_MELEE, TAG_RANGED, TAG_HEALER | TAG_RANGED,
+            TAG_TANK | TAG_MELEE | TAG_RANGED };
+        std::set<std::string> own, other;
+        for (Ability const& ability : Abilities())
+        {
+            if (!ability.Offered || ability.Capstone || !ability.Roles)
+                continue;
+            std::string name = FirstRankName(ability.Ranks.front().SpellId);
+            if (ability.Roles & PRIMARY[role])
+                own.insert(name);
+            else if (ability.Roles & ACCEPTS[role])
+                other.insert(name);
+        }
+        return { { own.begin(), own.end() }, { other.begin(), other.end() } };
     }
 
     Role GetRole(Player* player)

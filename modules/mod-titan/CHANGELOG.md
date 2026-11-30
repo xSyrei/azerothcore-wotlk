@@ -4,6 +4,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Fixed across the board: magic damage no longer reads as a caster's only.** Wildcard gave an ability its roles by
+  its damage, so every spell dealing magic damage was a Ranged one, and a Melee or Tank Hero never rolled the melee
+  classes' spells: the Death Knight's Icy Touch, Death Coil and Howling Blast, the Paladin's Judgements, Exorcism and
+  Hammer of Wrath, the Demon Hunter's fel abilities, the Shaman's shocks. Now a Death Knight's, Warrior's, Rogue's or
+  Demon Hunter's magic damage is a fighter's (and a tank's, but the Rogue's); a Paladin's is a fighter's and a tank's
+  besides a caster's; a Shaman's, Druid's or Monk's instant magic damage (a shock, Moonfire) a fighter's besides.
+  GMs can see what each role rolls with `.wildcardroles melee|ranged|healer|tank`.
 - **Tanks roll their magic threat tools now**: Avenger's Shield (never rolled for a tank: its Holy damage read as a
   caster's), Consecration, Holy Wrath, Shield of Righteousness, the Judgements, Exorcism, Death and Decay, Blood Boil,
   Icy Touch, Heart Strike, Rune Strike, Thunder Clap, Death Strike, Pestilence, Cleave and the Demoralizing Shout and

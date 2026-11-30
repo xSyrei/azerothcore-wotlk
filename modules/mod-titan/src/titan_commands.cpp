@@ -25,6 +25,8 @@
 #include "WorldSession.h"
 #include "CommandScript.h"
 #include "PlayerScript.h"
+#include <algorithm>
+#include <array>
 #include <cctype>
 #include "DBCStores.h"
 #include "ObjectAccessor.h"
@@ -75,6 +77,7 @@ public:
             { "runeoffer", HandleRuneOffer, SEC_GAMEMASTER, Console::No },
             { "unbindrune", HandleUnbindRune, SEC_PLAYER, Console::No },
             { "runedebug", HandleRuneDebug, SEC_PLAYER, Console::No },
+            { "wildcardroles", HandleWildcardRoles, SEC_GAMEMASTER, Console::Yes },
             { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
             { "critinfo", HandleCritInfo, SEC_GAMEMASTER, Console::No },
             { "ees", HandleEffectSuite, SEC_ADMINISTRATOR, Console::No },
@@ -191,6 +194,41 @@ public:
         }
         if (target != player)
             handler->PSendSysMessage("{}'s rune is unbound.", target->GetName());
+        return true;
+    }
+
+    // .wildcardroles melee|ranged|healer|tank: every ability that role rolls, its own (three times as likely) and the
+    // others it may also take, to find one tagged for the wrong role (Avenger's Shield never came to a tank).
+    static bool HandleWildcardRoles(ChatHandler* handler, std::string const& roleName)
+    {
+        static constexpr std::array<std::pair<char const*, Wildcard::Role>, 4> ROLES = { {
+            { "melee", Wildcard::ROLE_MELEE }, { "ranged", Wildcard::ROLE_RANGED },
+            { "healer", Wildcard::ROLE_HEALER }, { "tank", Wildcard::ROLE_TANK } } };
+        auto found = std::find_if(ROLES.begin(), ROLES.end(), [&](auto const& r) { return roleName == r.first; });
+        if (found == ROLES.end())
+        {
+            handler->SendSysMessage("Usage: .wildcardroles melee|ranged|healer|tank");
+            return true;
+        }
+        auto [own, other] = Wildcard::RolePool(found->second);
+        auto list = [handler](char const* title, std::vector<std::string> const& names)
+        {
+            handler->PSendSysMessage("{} ({}):", title, names.size());
+            std::string line;
+            for (std::string const& name : names)
+            {
+                if (line.size() + name.size() > 220)
+                {
+                    handler->SendSysMessage(line);
+                    line.clear();
+                }
+                line += (line.empty() ? "" : ", ") + name;
+            }
+            if (!line.empty())
+                handler->SendSysMessage(line);
+        };
+        list("Its own (x3)", own);
+        list("Also rolls (x1)", other);
         return true;
     }
 
