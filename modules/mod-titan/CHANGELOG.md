@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Rerolls give your slotted cards first:** slotted Skill and Talent Cards that levelling did not deliver (more cards
+  slotted than abilities or talents rolled by 60) now come with your next rerolls, before any random roll, until
+  every slotted card has come.
 - **Fixed: rune options that need a passive talent never unlocked** (Ancestral Seraph needing Ancestral Awakening, and
   every option like it): the runes only looked at learned spells, and a passive talent is kept apart from them. They
   now count your talents too, and Ancestral Seraph's bonus reads your Ancestral Awakening's rank.

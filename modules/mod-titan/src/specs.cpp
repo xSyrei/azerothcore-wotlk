@@ -655,8 +655,10 @@ namespace
             Wildcard::Ability const* old = Wildcard::FindAbility(id);
             // The new one first: the old one, still known, cannot come again; nor can its name for 25 rerolls.
             std::string gone = Wildcard::Blacklist(player, old->Ranks.front().SpellId);
-            Wildcard::Ability const* rolled = old->Capstone ? Wildcard::GrantNewCapstone(player)
-                : Wildcard::GrantRandom(player, "rerolled into");
+            // A slotted Skill Card not come yet (more slotted than levelling gave) comes before any random one.
+            Wildcard::Ability const* rolled = old->Capstone ? Wildcard::GrantNewCapstone(player) : nullptr;
+            if (!old->Capstone && !(rolled = Wildcard::GrantSlotted(player)))
+                rolled = Wildcard::GrantRandom(player, "rerolled into");
             if (!rolled)
             {
                 Wildcard::Unblacklist(player, gone);
@@ -678,7 +680,8 @@ namespace
                 return;
             // Every talent of its name (Toughness of any tree) stays out for 25 rerolls.
             std::string gone = Wildcard::Blacklist(player, talent->RankID[0]);
-            if (!Wildcard::GrantTalentExcept(player, id, true))
+            // A slotted Talent Card not come yet comes before any random one.
+            if (!Wildcard::GrantSlottedTalent(player, true) && !Wildcard::GrantTalentExcept(player, id, true))
             {
                 Wildcard::Unblacklist(player, gone);
                 Wildcard::SetQuiet(true);

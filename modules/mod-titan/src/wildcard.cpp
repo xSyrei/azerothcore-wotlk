@@ -2675,6 +2675,16 @@ namespace Wildcard
         return granted;
     }
 
+    Ability const* GrantSlotted(Player* player)
+    {
+        return GrantSlottedAbility(player, player->GetLevel());
+    }
+
+    bool GrantSlottedTalent(Player* player, bool reveal)
+    {
+        return ::GrantSlottedTalent(player, reveal, player->GetLevel());
+    }
+
     Ability const* GrantNewCapstone(Player* player)
     {
         return GrantCapstone(player);

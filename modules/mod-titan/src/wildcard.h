@@ -115,6 +115,11 @@ namespace Wildcard
     void Learn(Player* player, Ability const& ability, char const* what);
     // Learns a random learnable ability (not a capstone); the ability, or nullptr if none is left.
     Ability const* GrantRandom(Player* player, char const* what);
+    // The active specialization's next slotted card not yet come (a Skill Card for GrantSlotted, a Talent Card for
+    // GrantSlottedTalent), as a level-up roll gives it: the ability (nullptr: none waiting the Hero can learn now) /
+    // whether one came. Rerolls give these first, until every slotted card has come.
+    Ability const* GrantSlotted(Player* player);
+    bool GrantSlottedTalent(Player* player, bool reveal);
     // Its faction's version for the player's race (Bloodlust or Heroism, Teleport: Shattrath's two): one each.
     bool FitsPlayer(Player const* player, Ability const& ability);
     // The talent's ability, when it is learned as one (TalentId), or nullptr.
