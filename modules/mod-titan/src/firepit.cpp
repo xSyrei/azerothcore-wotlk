@@ -296,9 +296,10 @@ namespace
     //   taken, 12 sec). A core still up at 20 sec: Overpressure, 90% of every Hero's health and the Colossus 25%
     //   stronger for the rest of the fight.
     // - Its health is 2.5 times a major boss's. While its cores shield it, it is immune to all damage.
-    // - Flame Vents: every 55 sec (the first at 25), for 30 sec three walls of flame run from it to the arena's edge,
-    //   a third of the arena apart, splitting it in three; after 3 sec of warning they turn 10 degrees every 2 sec
-    //   (a slow spiral the Heroes must keep ahead of), 25% of a Hero's health a second in one.
+    // - Flame Vents: every 55 sec (the first at 25) it runs to the middle of the arena and roots there; three walls of
+    //   flame rise from it to the edge, a third of the arena apart, splitting it in three. After 3 sec of warning they
+    //   spin, smoothly, 5 degrees a second for 30 sec (each wall a row of burning markers circling the middle at its
+    //   own distance's speed); 25% of a Hero's health a second inside one.
     // - The Forge Breaks Open (25%): the arena's edge burns inward, 4 yd every 8 sec down to 18 yd from the middle;
     //   beyond it 10% a second.
     constexpr uint32 NPC_SLAG_CORE = 910131;            // titan_firepit.sql
@@ -318,8 +319,11 @@ namespace
     constexpr uint8 SHOCK_BANDS = 4;
     constexpr float OVERPRESSURE_SHARE = 0.9f, OVERPRESSURE_DAMAGE = 1.25f, COLOSSUS_HEALTH = 2.5f;
     constexpr uint32 VENTS_EVERY_MS = 55000, VENTS_FIRST_MS = 25000, VENTS_MS = 30000, VENTS_WARNING_MS = 3000;
-    constexpr uint32 VENTS_STEP_MS = 2000;
-    constexpr float VENTS_STEP = float(M_PI) / 18.0f, VENTS_HALF_WIDTH = 2.5f, VENTS_SHARE = 0.25f;
+    constexpr uint32 VENTS_RUN_MOST_MS = 6000, VENTS_CHECK_MS = 500;
+    constexpr uint32 SPELL_LOW_POLY_FIRE = 51195;       // Cosmetic - Low Poly Fire: each marker's flames
+    constexpr float VENTS_SPIN = float(M_PI) / 36.0f;   // radians a second (5 degrees)
+    constexpr float VENTS_HALF_WIDTH = 2.5f, VENTS_SHARE = 0.25f, VENTS_SPACING = 3.5f, VENTS_INNER = 4.0f;
+    constexpr uint8 VENTS_CIRCLE_STEPS = 48;
     constexpr uint32 EDGE_SHRINK_EVERY_MS = 8000;
     constexpr float EDGE_STEP = 4.0f, EDGE_LEAST = 18.0f, EDGE_SHARE = 0.10f;
 
@@ -903,10 +907,11 @@ namespace
         uint32 heatMs = 0, hammerMs = 0, conduitMs = 0, shockMs = 0, edgeMs = 0, fightMs = 0;
         uint8 shockBand = 0;
         float edgeRadius = 0.0f;
-        uint32 ventsMs = 0, ventsUntil = 0, ventsActiveAt = 0, ventsStepMs = 0;      // run ms (until, active)
-        float ventsAngle = 0.0f;
-        Position ventsFrom;
-        std::vector<ObjectGuid> ventMarkers;
+        uint32 ventsMs = 0, ventsUntil = 0, ventsActiveAt = 0, ventsRunUntil = 0;   // run ms (but ventsMs)
+        uint32 ventsCheckMs = 0;
+        bool ventsRunning = false, ventsSpinning = false;
+        float ventsAngle = 0.0f;                        // the first wall's angle as the spin starts
+        std::vector<ObjectGuid> ventMarkers;            // the walls' burning markers
         std::vector<ObjectGuid> cores;
         std::map<ObjectGuid, uint32> brittle;
     };
@@ -2802,36 +2807,128 @@ private:
             Announce(boss->GetName() + " opens its Magma Conduits: step off the lines!");
     }
 
-    // Its Flame Vents: three walls of flame from it to the arena's edge, a third apart, turning slowly for 30 sec.
+    // Its Flame Vents: it runs to the middle of the arena (rooted already in its Core Shatter: it is there); the
+    // walls rise as it arrives.
     void FlameVents(Creature* boss)
     {
-        _major.ventsAngle = frand(0.0f, 2.0f * float(M_PI));
-        _major.ventsFrom = boss->GetPosition();
-        _major.ventsUntil = _runMs + VENTS_MS;
-        _major.ventsActiveAt = _runMs + VENTS_WARNING_MS;
-        _major.ventsStepMs = VENTS_WARNING_MS;
-        LayVents();
-        Announce(boss->GetName() + " opens its FLAME VENTS: the arena splits in three, and the walls TURN. Keep ahead "
-            "of them!", true);
+        if (_major.ventsUntil || _major.ventsRunning)
+            return;
+        _major.ventsRunning = true;
+        _major.ventsRunUntil = _runMs + VENTS_RUN_MOST_MS;
+        if (!_major.phase)
+        {
+            boss->SetReactState(REACT_PASSIVE);
+            boss->AttackStop();
+            boss->GetMotionMaster()->Clear();
+            boss->GetMotionMaster()->MovePoint(0, CENTER.GetPositionX(), CENTER.GetPositionY(),
+                CENTER.GetPositionZ());
+        }
+        Announce(boss->GetName() + " charges to the middle of the arena: its FLAME VENTS are coming!", true);
     }
 
-    void LayVents()
+    // The walls: rows of burning markers from the middle to the edge, a third of the arena apart, still for the
+    // warning.
+    void RaiseVents(Creature* boss)
     {
-        DeleteAll(_major.ventMarkers);
-        _major.ventMarkers.clear();
-        for (uint8 i = 0; i < 3; ++i)
-            ZoneLine(_major.ventMarkers, _major.ventsFrom, _major.ventsAngle + 2.0f * float(M_PI) * float(i) / 3.0f,
-                ARENA_RADIUS * 2.0f, VENTS_HALF_WIDTH, DECAL_DANGER, STYLE_SWIRL);
+        ClearVents();
+        _major.ventsAngle = frand(0.0f, 2.0f * float(M_PI));
+        _major.ventsActiveAt = _runMs + VENTS_WARNING_MS;
+        _major.ventsUntil = _major.ventsActiveAt + VENTS_MS;
+        _major.ventsSpinning = false;
+        uint32 lasts = VENTS_WARNING_MS + VENTS_MS + 1000;
+        for (uint8 wall = 0; wall < 3; ++wall)
+        {
+            float angle = _major.ventsAngle + 2.0f * float(M_PI) * float(wall) / 3.0f;
+            for (float r = VENTS_INNER; r < ARENA_RADIUS - 1.0f; r += VENTS_SPACING)
+            {
+                float x = CENTER.GetPositionX() + r * std::cos(angle), y = CENTER.GetPositionY() + r * std::sin(angle);
+                TempSummon* marker = instance->SummonCreature(NPC_ERUPTION, Position(x, y, FloorAt(x, y), angle),
+                    nullptr, lasts);
+                if (!marker)
+                    continue;
+                marker->SetFaction(35);                 // friendly: its flames hit no one, the vents' burn does
+                marker->SetReactState(REACT_PASSIVE);
+                marker->AddAura(SPELL_LOW_POLY_FIRE, marker);
+                _major.ventMarkers.push_back(marker->GetGUID());
+            }
+        }
+        Announce(boss->GetName() + " splits the arena in three: the FLAME VENTS spin in 3 sec, keep ahead of "
+            "them!", true);
     }
 
-    // A Hero standing in one of the walls.
+    void ClearVents()
+    {
+        for (ObjectGuid const& guid : _major.ventMarkers)
+            if (Creature* marker = instance->GetCreature(guid))
+                marker->DespawnOrUnsummon();
+        _major.ventMarkers.clear();
+        _major.ventsUntil = 0;
+        _major.ventsSpinning = false;
+    }
+
+    // The walls' angle now (the first's): still through the warning, then 5 degrees a second.
+    float VentsAngle() const
+    {
+        if (_runMs <= _major.ventsActiveAt)
+            return _major.ventsAngle;
+        return _major.ventsAngle + VENTS_SPIN * float(_runMs - _major.ventsActiveAt) / 1000.0f;
+    }
+
+    // The run to the middle, the walls rising, their spin (each marker circling the middle at its own distance's
+    // speed, so a wall turns whole), their burn, their end.
+    void VentsTick(Creature* boss, uint32 diff)
+    {
+        if (_major.ventsRunning && (_major.phase || boss->GetExactDist2d(&CENTER) <= 3.0f
+            || _runMs >= _major.ventsRunUntil))
+        {
+            _major.ventsRunning = false;
+            boss->SetReactState(REACT_AGGRESSIVE);
+            if (!_major.phase)
+            {
+                boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(), CENTER.GetPositionZ(),
+                    boss->GetOrientation());
+                boss->SetControlled(true, UNIT_STATE_ROOT);
+                Engage(boss);
+            }
+            RaiseVents(boss);
+        }
+        if (!_major.ventsUntil)
+            return;
+        if (_runMs >= _major.ventsUntil)
+        {
+            ClearVents();
+            if (!_major.phase)
+                boss->SetControlled(false, UNIT_STATE_ROOT);
+            Announce("The Flame Vents die down.");
+            return;
+        }
+        if (!_major.ventsSpinning && _runMs >= _major.ventsActiveAt)
+        {
+            _major.ventsSpinning = true;
+            for (ObjectGuid const& guid : _major.ventMarkers)
+                if (Creature* marker = instance->GetCreature(guid))
+                {
+                    float r = marker->GetExactDist2d(&CENTER);
+                    marker->GetMotionMaster()->MoveCirclePath(CENTER.GetPositionX(), CENTER.GetPositionY(),
+                        marker->GetPositionZ(), r, false, VENTS_CIRCLE_STEPS, FORCED_MOVEMENT_NONE, VENTS_SPIN * r);
+                }
+        }
+        if (_runMs < _major.ventsActiveAt || !Due(_major.ventsCheckMs, diff, VENTS_CHECK_MS))
+            return;
+        for (Player* hero : Living())
+            if (InVent(hero))
+                Burn(boss, hero, VENTS_SHARE * float(VENTS_CHECK_MS) / 1000.0f, SPELL_ERUPTION_LOG);
+    }
+
+    // A Hero standing in one of the walls (from the middle to the edge, at their angle now).
     bool InVent(Player* hero) const
     {
-        float dx = hero->GetPositionX() - _major.ventsFrom.GetPositionX();
-        float dy = hero->GetPositionY() - _major.ventsFrom.GetPositionY();
+        float dx = hero->GetPositionX() - CENTER.GetPositionX();
+        float dy = hero->GetPositionY() - CENTER.GetPositionY();
+        float first = VentsAngle();
         for (uint8 i = 0; i < 3; ++i)
         {
-            float angle = _major.ventsAngle + 2.0f * float(M_PI) * float(i) / 3.0f;
+            float angle = first + 2.0f * float(M_PI) * float(i) / 3.0f;
             float along = dx * std::cos(angle) + dy * std::sin(angle);
             float side = -dx * std::sin(angle) + dy * std::cos(angle);
             if (along >= 0.0f && std::fabs(side) <= VENTS_HALF_WIDTH)
@@ -2844,22 +2941,7 @@ private:
     void ColossusAlways(Creature* boss, uint32 diff)
     {
         _major.fightMs += diff;
-        if (_major.ventsUntil)
-        {
-            if (_runMs >= _major.ventsUntil)
-            {
-                DeleteAll(_major.ventMarkers);
-                _major.ventMarkers.clear();
-                _major.ventsUntil = 0;
-                Announce("The Flame Vents die down.");
-            }
-            else if (_runMs >= _major.ventsActiveAt && Due(_major.ventsStepMs, diff, VENTS_STEP_MS))
-            {
-                _major.ventsAngle += VENTS_STEP;
-                _major.ventsFrom = boss->GetPosition();
-                LayVents();
-            }
-        }
+        VentsTick(boss, diff);
         if (Due(_major.heatMs, diff, HEAT_EVERY_MS))
         {
             float share = std::min(HEAT_MOST, HEAT_SHARE + HEAT_RAMP * float(_major.fightMs / HEAT_RAMP_MS));
@@ -3453,11 +3535,6 @@ private:
     void MajorSecond()
     {
         WebsTick();
-        if (_major.kind == MAJOR_COLOSSUS && _major.ventsUntil && _runMs >= _major.ventsActiveAt)
-            if (Creature* boss = instance->GetCreature(_major.guid))
-                for (Player* hero : Living())
-                    if (InVent(hero))
-                        Burn(boss, hero, VENTS_SHARE, SPELL_ERUPTION_LOG);
         if (_major.kind == MAJOR_COLOSSUS && _major.edgeRadius > 0.0f)
             if (Creature* boss = instance->GetCreature(_major.guid))
                 for (Player* hero : Living())
@@ -3540,7 +3617,7 @@ private:
         }
         _webs.clear();
         DespawnCores();
-        DeleteAll(_major.ventMarkers);
+        ClearVents();
         if (boss)
             boss->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
         _major = Major();

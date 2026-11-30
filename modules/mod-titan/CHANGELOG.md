@@ -15,9 +15,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
     bands. Kill every core in 20 seconds to expose it; miss one and **Overpressure** blasts everyone for half their
     health and makes it stronger for the rest of the fight.
   - **The forge breaks open** at 25%: the arena's edge burns inward, closer every 8 seconds, and the heat climbs.
-  - **Flame Vents**: every 55 seconds, for 30 seconds, three walls of flame run from it to the arena's edge and split
-    the arena in three; after a 3 second warning they turn, slowly, and you must keep ahead of them (25% of your
-    health a second inside one).
+  - **Flame Vents**: every 55 seconds it charges to the middle of the arena and three walls of flame rise from it to
+    the edge, splitting the arena in three; after a 3 second warning they **spin** smoothly for 30 seconds, and you
+    must keep ahead of them (25% of your health a second inside one).
   - It has **2.5 times** a major boss's health, is **immune to all damage** while its cores shield it, and
     **Overpressure** now hits for 90% of your health.
   - Fixed: the Slag Cores spawned as the arena's Spectators (unselectable, with almost no health); they are their
