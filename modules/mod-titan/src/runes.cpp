@@ -166,6 +166,9 @@ namespace
     constexpr uint8 RUNE_SOUL_HARVEST = 79;         // the second batch of new runes (67-83), each its own doc
     constexpr uint8 RUNE_FEL_BARRAGE = 80;
     constexpr uint8 RUNE_SPELLBLADE = 81;
+    constexpr uint8 RUNE_VENOMWEAVER = 67;          // batch 2's new runes, each its own doc
+    constexpr uint8 RUNE_NIGHTMANTLE = 68;
+    constexpr uint8 RUNE_TEMPEST_OF_STEEL = 69;
 
     enum Spells : uint32
     {
@@ -807,6 +810,49 @@ namespace
         SPELL_VOID_LASH_HIT             = 94508,
         SPELL_VOID_REND_LOOK            = 94509,
         SPELL_SPINNING_CRANE_STRIKE     = 90326,
+        // Batch 2's runes (94000 on, 30 ids a rune: 94000 + (rune - 67) x 30).
+        // The Venomweaver.
+        SPELL_RUNE_VENOMWEAVER          = 94000,
+        SPELL_VENOM_MODIFIER_FIRST      = 94001,
+        SPELL_TOXIN                     = 94016,    // on the enemy: a stack a Toxin
+        SPELL_VENOM_BURST               = 94017,
+        SPELL_VENOM_CLOUD               = 94018,    // the cloud's ground (its look)
+        SPELL_LEECHING_VENOM            = 94019,
+        SPELL_ENVENOMED_BLADES          = 94020,    // the poisons' chance to apply 15% higher
+        // The Nightmantle.
+        SPELL_RUNE_NIGHTMANTLE          = 94030,    // its procs: the Hero's swings (a clone mirrors them)
+        SPELL_NIGHT_MODIFIER_FIRST      = 94031,
+        SPELL_SHADE                     = 94046,    // on the Hero: a stack a Shade
+        SPELL_NIGHTMANTLE               = 94047,    // the mantle: Ambush 30 Energy less
+        SPELL_SHADOW_CLONE_STRIKE       = 94048,
+        // The Tempest of Steel.
+        SPELL_RUNE_TEMPEST_OF_STEEL     = 94060,
+        SPELL_TEMPEST_MODIFIER_FIRST    = 94061,
+        SPELL_STEEL_CUT                 = 94076,
+        SPELL_CYCLONE_LOOK              = 94077,    // on the cyclone: Cyclone's tornado
+        SPELL_CYCLONE_WHIPPED           = 94078,    // on the cyclone: Sweeping Strikes' gleam until its cut
+        SPELL_BLEEDING_STEEL            = 94079,    // its tick 94080
+        SPELL_BLEEDING_STEEL_TICK       = 94080,
+        SPELL_STEEL_WIND                = 94081,
+        // Their classes' abilities (first ranks).
+        SPELL_MUTILATE                  = 1329,
+        SPELL_ENVENOM                   = 32645,
+        SPELL_INSTANT_POISON            = 8680,     // the poisons' own spells (their weapon procs)
+        SPELL_DEADLY_POISON             = 2818,
+        SPELL_WOUND_POISON              = 13218,
+        SPELL_SHIV                      = 5938,
+        SPELL_FAN_OF_KNIVES             = 51723,
+        SPELL_GARROTE                   = 703,
+        SPELL_RUPTURE                   = 1943,
+        SPELL_COLD_BLOOD                = 14177,
+        SPELL_HUNGER_FOR_BLOOD          = 51662,
+        SPELL_HUNGER_FOR_BLOOD_BUFF     = 63848,
+        SPELL_AMBUSH                    = 8676,
+        SPELL_SHADOWSTEP                = 36554,
+        SPELL_PREMEDITATION             = 14183,
+        SPELL_SHADOW_DANCE              = 51713,
+        SPELL_VANISH                    = 1856,
+        SPELL_SUNDER_ARMOR              = 7386,
         // Their classes' own abilities (first ranks).
         SPELL_OVERPOWER                 = 7384,
         SPELL_SLAM                      = 1464,
@@ -1852,6 +1898,110 @@ namespace
     constexpr int32 STEEL_SOONER_MS = 30000, WRATHFUL_OATH_SOONER_MS = 10000;
     constexpr uint8 BERSERKER_WOUNDS = 2, WRATHFUL_WOUNDS = 3;
     constexpr std::size_t PUBLIC_TARGETS = 4;
+
+    // The Venomweaver's modifiers: slot (0 Venom, 1 Burst, 2 Recovery) x 5 + choice.
+    enum VenomModifier : uint8
+    {
+        MOD_VENOM_VIRULENT, MOD_VENOM_MUTILATING, MOD_VENOM_SHIVVED, MOD_VENOM_SEEPING, MOD_VENOM_CRUEL,
+        MOD_VENOM_LETHAL, MOD_VENOM_CLINGING, MOD_VENOM_PANDEMIC, MOD_VENOM_SPREADING, MOD_VENOM_HUNGERING,
+        MOD_VENOM_RUSH, MOD_VENOM_LEECHING, MOD_VENOM_RELENTLESS, MOD_VENOM_COLD, MOD_VENOM_BLADES,
+    };
+
+    // The Venomweaver's tuning: each poison of the Hero's landing on an enemy (an Instant Poison hit, a Deadly Poison
+    // dose, a Wound Poison) and each Mutilate adds a Toxin to it, 12 at most (20 sec, renewed). Envenom bursts its
+    // target's: 36% of attack power a Toxin as Nature, 3 Energy back a Toxin; every other enemy within 8 yards of it
+    // has its own burst at 30%; a Venom Cloud rises there for 3 sec and as it settles coats every other enemy within 8
+    // yards of it with a dose of the Hero's Deadly Poison. Fan of Knives adds a Toxin to each enemy it strikes,
+    // Garrote's ticks one each; a Rupture of the Hero's on the target bursts it 10% more.
+    constexpr uint8 TOXIN_MOST = 12;
+    constexpr int32 TOXIN_MS = 20000, VENOM_CLOUD_MS = 3000;
+    constexpr float VENOM_BURST_AP = 0.36f, VENOM_OTHERS = 0.3f, VENOM_RANGE = 8.0f, VENOM_RUPTURE = 1.1f;
+    constexpr uint32 VENOM_BURST_ENERGY = 3;
+    // Its options: Virulent Coating (a Deadly Poison dose 2), Mutilating Venom (Mutilate 2), Shivved Venom (Shiv 3),
+    // Seeping Venom (Deadly Poison's ticks 1 each), Cruel Venom (4% more Nature damage from the Hero a Toxin); Lethal
+    // Dose (15% more), Clinging Cloud (the cloud coats its own target too), Pandemic (half the Toxin burst, rounded
+    // down, to every other enemy in the cloud), Spreading Venom (the others' burst whole), Hungering Venom (20% more in
+    // Hunger for Blood); Venom Rush (5 Energy a Toxin), Leeching Venom (10% of the burst healed), Relentless Venom (a
+    // combo point a 4 Toxin), Cold Venom (a burst 15 sec off Cold Blood; under Cold Blood 100% more), Envenomed Blades
+    // (the poisons 15% likelier for 6 sec).
+    constexpr uint8 VIRULENT_TOXIN = 2, MUTILATING_TOXIN = 2, SHIVVED_TOXIN = 3, RELENTLESS_TOXIN = 4;
+    constexpr float CRUEL_VENOM_PCT = 4.0f, LETHAL_DOSE = 1.15f, HUNGERING_VENOM = 1.2f, COLD_VENOM = 2.0f;
+    constexpr float LEECHING_SHARE = 0.1f * RUNE_THIRD, VENOM_DAMAGE_POWER = 2.0f;     // the burst as dealt: x2
+    constexpr uint32 VENOM_RUSH_ENERGY = 5;
+    constexpr int32 COLD_VENOM_SOONER_MS = 15000, ENVENOMED_BLADES_MS = 6000;
+    constexpr std::size_t VENOM_CLOUD_TARGETS = 20;
+    // Deadly Poison's damage over time, by rank: the cloud's dose (the best for the Hero's level).
+    constexpr std::array<uint32, 9> VENOM_DEADLY_RANKS = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
+        57970 };
+
+    // The Nightmantle's modifiers: slot (0 Shade, 1 Clone, 2 Mantle) x 5 + choice.
+    enum NightModifier : uint8
+    {
+        MOD_NIGHT_DEEP, MOD_NIGHT_QUICK, MOD_NIGHT_BLEEDING, MOD_NIGHT_STEPPING, MOD_NIGHT_PREMEDITATED,
+        MOD_NIGHT_TWIN, MOD_NIGHT_LASTING, MOD_NIGHT_MIRROR_EDGE, MOD_NIGHT_UMBRAL, MOD_NIGHT_DANCE,
+        MOD_NIGHT_FUEL, MOD_NIGHT_EDGE, MOD_NIGHT_FADING, MOD_NIGHT_GIFT, MOD_NIGHT_EXECUTIONER,
+    };
+
+    // The Nightmantle's tuning: Backstab (2) and Hemorrhage (1) gather Shades on the Hero, 5 at most (30 sec). At 5 the
+    // Nightmantle falls for 6 sec: the game's Shadow Dance on the Hero, Ambush 30 Energy less (its aura). Each Ambush
+    // calls a Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first called
+    // mirrors the Ambush for 240% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs,
+    // Hemorrhages and Eviscerates on its enemy for 85%, and cuts up to 2 other enemies within 5 yards of it for 25% of
+    // that, as Shadow. An Ambush from Stealth or Vanish calls two; Shadowstep gathers 2 Shades and the clones step to
+    // its target.
+    constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, SHADOWSTEP_SHADES = 2;
+    constexpr int32 SHADE_MS = 30000, NIGHTMANTLE_MS = 6000, CLONE_MS = 8000;
+    constexpr std::size_t NIGHT_CLONES = 3, CLONE_SWEEP_TARGETS = 2;
+    constexpr float CLONE_AMBUSH = 2.4f, CLONE_SHARE = 0.85f, CLONE_SWEEP = 0.25f, CLONE_SWEEP_RANGE = 5.0f;
+    constexpr float CLONE_BEHIND = 1.5f;
+    constexpr uint32 NPC_SHADOW_CLONE = 913680;
+    // Its options: Deep Shadows (9 sec), Quick Shades (Backstab 3), Bleeding Shades (Rupture's ticks 1 each), Stepping
+    // Shades (Shadowstep brings the mantle down), Premeditated Dark (the mantle's first Ambush two clones); Twin
+    // Shadows (two an Ambush, 6 sec each), Lasting Clones (11 sec), Mirror Edge (130%), Umbral Sweep (4 others for
+    // 35%), Dance of Shadows (Shadow Dance 2 sec longer, its Ambushes two); Shadow's Fuel (7 Energy a clone called),
+    // Night's Edge (Ambush 40% more), Fading Strike (a clone fading 30 sec off Vanish), Clone's Gift (a clone fading
+    // a Shade), Executioner's Shade (Eviscerate mirrored at 200%).
+    constexpr int32 DEEP_SHADOWS_MS = 9000, TWIN_CLONE_MS = 6000, LASTING_CLONE_MS = 11000, DANCE_MORE_MS = 2000;
+    constexpr int32 FADING_SOONER_MS = 30000;
+    constexpr uint8 QUICK_SHADES = 3;
+    constexpr std::size_t UMBRAL_TARGETS = 4;
+    constexpr float MIRROR_EDGE = 1.3f, UMBRAL_SHARE = 0.35f, NIGHTS_EDGE = 1.4f, EXECUTIONERS_SHADE = 2.0f;
+    constexpr uint32 SHADOWS_FUEL_ENERGY = 7;
+
+    // The Tempest of Steel's modifiers: slot (0 Gale, 1 Edge, 2 Wind) x 5 + choice.
+    enum TempestModifier : uint8
+    {
+        MOD_TEMPEST_LONG, MOD_TEMPEST_WIDE, MOD_TEMPEST_TWIN, MOD_TEMPEST_RENDING, MOD_TEMPEST_MORTAL,
+        MOD_TEMPEST_HONED, MOD_TEMPEST_BLEEDING, MOD_TEMPEST_GATHERING, MOD_TEMPEST_SUNDER, MOD_TEMPEST_EXECUTING,
+        MOD_TEMPEST_STORM_RAGE, MOD_TEMPEST_STEEL_WIND, MOD_TEMPEST_CEASELESS, MOD_TEMPEST_EYE, MOD_TEMPEST_DEATH_WIND,
+    };
+
+    // The Tempest of Steel's tuning: Whirlwind sets a Steel Cyclone spinning at its target for 8 sec (2 at most, a
+    // third taking the oldest's place; two in Sweeping Strikes). Every second it cuts every enemy within 5 yards of it
+    // for 34% of attack power as Physical, then drifts to the nearest other enemy within 15 yards. Heroic Strike and
+    // Cleave whip the cyclones (each its next cut 100% more; 2 whips held); Thunder Clap pulls them to the Hero and
+    // whips them; in Bladestorm they circle the Hero and cut twice a second.
+    constexpr int32 CYCLONE_MS = 8000, CYCLONE_CUT_MS = 1000;
+    constexpr std::size_t CYCLONES = 2;
+    constexpr float CYCLONE_AP = 0.34f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
+    constexpr float CYCLONE_BLADESTORM_RATE = 2.0f, CYCLONE_SPIN_RANGE = 8.0f;   // a Whirlwind's target this near
+    constexpr uint8 CYCLONE_WHIPS = 2;
+    constexpr uint32 NPC_STEEL_CYCLONE = 913690;
+    // Its options: Long Gale (10 sec), Wide Gale (8 yards), Twin Gale (two a Whirlwind, 55% each), Rending Gale (25%
+    // more to the Hero's Rend's bleeding), Mortal Gale (Mortal Strike and Bloodthirst whip twice); Honed Steel (25%
+    // more), Bleeding Steel (40% of a cut over 6 sec), Gathering Storm (each cut its cyclone's next 8% more, 56% at
+    // most), Sunder Steel (a Sunder Armor a cut, and 4% more a Sunder there), Executing Steel (60% more below 35%
+    // health); Storm Rage (a Rage an enemy cut, 3 a second at most), Steel Wind (2% of maximum health as one fades),
+    // Ceaseless Whirl (a whip 1 sec off Whirlwind), Bladestorm's Eye (a cyclone 3 sec off Bladestorm), Death Wind (cuts
+    // 50% faster in Death Wish).
+    constexpr int32 LONG_GALE_MS = 10000, BLEEDING_STEEL_MS = 6000, CEASELESS_SOONER_MS = 1000;
+    constexpr int32 EYE_SOONER_MS = 3000;
+    constexpr float WIDE_GALE_REACH = 8.0f, TWIN_GALE_SHARE = 0.55f, RENDING_GALE = 1.25f, HONED_STEEL = 1.25f;
+    constexpr float BLEEDING_STEEL_SHARE = 0.4f, GATHER_STEP = 0.08f, GATHER_MOST = 0.56f, SUNDER_STEEL_PCT = 4.0f;
+    constexpr float EXECUTING_STEEL = 1.6f, EXECUTING_BELOW_PCT = 35.0f, STEEL_WIND_PCT = 2.0f * RUNE_THIRD;
+    constexpr float DEATH_WIND_RATE = 1.5f;
+    constexpr uint8 MORTAL_WHIPS = 2;
+    constexpr int32 STORM_RAGE = 10, STORM_RAGE_MOST = 30;   // Rage in tenths
 
     // The Festering Host's modifiers: slot (0 Rot, 1 Burst, 2 Plague) x 5 + choice.
     enum HostModifier : uint8
@@ -3401,6 +3551,18 @@ namespace
             { RUNE_SPELLBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_FIRE_BLAST, SPELL_ARCANE_EXPLOSION, SPELL_FROST_NOVA } }, SPELL_RUNE_SPELLBLADE,
               SPELL_SPELLBLADE_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: the poisons and Mutilate leave Toxin, Envenom bursts it.
+            { RUNE_VENOMWEAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_MUTILATE }, { SPELL_ENVENOM } }, SPELL_RUNE_VENOMWEAVER, SPELL_VENOM_MODIFIER_FIRST,
+              MAX_CHOICES },
+            // Melee DPS: Backstab and Hemorrhage gather Shades, the Nightmantle's Ambushes call Shadow Clones.
+            { RUNE_NIGHTMANTLE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_AMBUSH }, { SPELL_BACKSTAB, SPELL_HEMORRHAGE } }, SPELL_RUNE_NIGHTMANTLE,
+              SPELL_NIGHT_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: Whirlwind sets Steel Cyclones spinning, Heroic Strike and Cleave whip them.
+            { RUNE_TEMPEST_OF_STEEL, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_WHIRLWIND }, { SPELL_HEROIC_STRIKE, SPELL_CLEAVE } }, SPELL_RUNE_TEMPEST_OF_STEEL,
+              SPELL_TEMPEST_MODIFIER_FIRST, MAX_CHOICES },
         };
         return runes;
     }
@@ -3560,6 +3722,35 @@ namespace
                 case MOD_DRAGON_CRANE_FLOW: case MOD_DRAGON_COMBO: return { { SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_SERPENTS_WAKE: return { { SPELL_WHIRLING_DRAGON_PUNCH } };
                 case MOD_DRAGON_STORM: return { { SPELL_STORM_EARTH_AND_FIRE } };
+                default: return {};
+            }
+        if (rune == RUNE_VENOMWEAVER)
+            switch (modifier)
+            {
+                case MOD_VENOM_SHIVVED: return { { SPELL_SHIV } };
+                case MOD_VENOM_HUNGERING: return { { SPELL_HUNGER_FOR_BLOOD } };
+                case MOD_VENOM_COLD: return { { SPELL_COLD_BLOOD } };
+                default: return {};
+            }
+        if (rune == RUNE_NIGHTMANTLE)
+            switch (modifier)
+            {
+                case MOD_NIGHT_BLEEDING: return { { SPELL_RUPTURE } };
+                case MOD_NIGHT_STEPPING: return { { SPELL_SHADOWSTEP } };
+                case MOD_NIGHT_PREMEDITATED: return { { SPELL_PREMEDITATION } };
+                case MOD_NIGHT_DANCE: return { { SPELL_SHADOW_DANCE } };
+                case MOD_NIGHT_FADING: return { { SPELL_VANISH } };
+                default: return {};
+            }
+        if (rune == RUNE_TEMPEST_OF_STEEL)
+            switch (modifier)
+            {
+                case MOD_TEMPEST_RENDING: return { { SPELL_REND } };
+                case MOD_TEMPEST_MORTAL: return { { SPELL_MORTAL_STRIKE, SPELL_BLOODTHIRST } };
+                case MOD_TEMPEST_SUNDER: return { { SPELL_SUNDER_ARMOR } };
+                case MOD_TEMPEST_EXECUTING: return { { SPELL_EXECUTE } };
+                case MOD_TEMPEST_EYE: return { { SPELL_BLADESTORM } };
+                case MOD_TEMPEST_DEATH_WIND: return { { SPELL_DEATH_WISH } };
                 default: return {};
             }
         if (rune == RUNE_SWORN_AEGIS)
@@ -4174,6 +4365,27 @@ namespace
         // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence).
         ObjectGuid CondemnedTarget;
         uint8 SentenceWounds = 0;
+        // The Nightmantle: its Shadow Clones (oldest first), each with the enemy it mirrors and its end (game ms);
+        // the mantle's first Ambush still to come (Premeditated Dark).
+        struct Clone
+        {
+            ObjectGuid Body, Enemy;
+            uint32 Until = 0;
+        };
+        std::vector<Clone> NightClones;
+        bool NightFirstAmbush = false;
+        // The Tempest of Steel: its Steel Cyclones (oldest first): their ends, next cuts (game ms), whips and what
+        // Gathering Storm has grown; Storm Rage's second and the Rage it has given in it.
+        struct Cyclone
+        {
+            ObjectGuid Body, Over;                  // the cyclone, the enemy it drifts on
+            uint32 Until = 0, CutAt = 0;
+            uint8 Whips = 0;
+            float Share = 1.0f, Gathered = 0.0f;
+        };
+        std::vector<Cyclone> Cyclones;
+        uint32 StormRageSecond = 0;
+        int32 StormRageGiven = 0;
         // The Festering Host: its Husks (oldest first), each with the enemy it attacks; the options' times (game ms).
         struct Husk
         {
@@ -5934,6 +6146,7 @@ namespace
             case SPELL_SMOLDERING_PENANCE: return SPELL_SMOLDERING_PENANCE_TICK;
             case SPELL_TORMENTED_SOULS: return SPELL_TORMENTED_SOULS_TICK;
             case SPELL_SEARING_BOLTS: return SPELL_SEARING_BOLTS_TICK;
+            case SPELL_BLEEDING_STEEL: return SPELL_BLEEDING_STEEL_TICK;
             default: return 0;
         }
     }
@@ -16532,6 +16745,523 @@ namespace
         return 1.0f + pct * float(wounds) / 100.0f;
     }
 
+    // ---- The Venomweaver ---------------------------------------------------------------------------------------
+
+    bool HasVenomMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_VENOM_MODIFIER_FIRST, modifier);
+    }
+
+    uint8 ToxinOn(Player* player, Unit* enemy)
+    {
+        return StacksOf(player, enemy, SPELL_TOXIN);
+    }
+
+    // Toxin on an enemy of the Hero's, 12 at most; its 20 sec renewed.
+    void VenomAdd(Player* player, Unit* enemy, uint8 count)
+    {
+        if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_VENOMWEAVER))
+            return;
+        uint8 toxin = std::min<uint8>(TOXIN_MOST, ToxinOn(player, enemy) + count);
+        SetStacks(player, enemy, SPELL_TOXIN, toxin, TOXIN_MS);
+        Trace(player, Acore::StringFormat("Toxin: {}", toxin));
+    }
+
+    // The Hero's Deadly Poison for the cloud's dose: the best rank for their level.
+    uint32 VenomDeadlyRank(Player* player)
+    {
+        uint32 poison = VENOM_DEADLY_RANKS[0];
+        for (uint32 id : VENOM_DEADLY_RANKS)
+            if (SpellInfo const* rank = sSpellMgr->GetSpellInfo(id); rank && rank->SpellLevel <= player->GetLevel())
+                poison = id;
+        return poison;
+    }
+
+    // The Venom Cloud where its target stood: 3 sec of green mist, and as it settles a dose of the Hero's Deadly
+    // Poison on every other enemy within 8 yards of it (Clinging Cloud: its target too); a dose adds Toxin as any.
+    void VenomCloud(Player* player, Unit* target)
+    {
+        Position at = target->GetPosition();
+        PlaceDecals(player, SPELL_VENOM_CLOUD, { at });
+        ObjectGuid guid = player->GetGUID(), center = target->GetGUID();
+        player->m_Events.AddEventAtOffset([player, guid, center, at]()
+        {
+            if (!player->IsInWorld() || player->GetGUID() != guid || !player->HasAura(SPELL_RUNE_VENOMWEAVER))
+                return;
+            bool clinging = HasVenomMarker(player, MOD_VENOM_CLINGING);
+            uint32 poison = VenomDeadlyRank(player);
+            for (Unit* enemy : EnemiesIn(player, Circle(at, VENOM_RANGE), VENOM_CLOUD_TARGETS))
+                if (clinging || enemy->GetGUID() != center)
+                    player->CastSpell(enemy, poison, true);
+        }, Milliseconds(VENOM_CLOUD_MS));
+    }
+
+    // Envenom's hit: its target's Toxin burst (36% of attack power a Toxin as Nature, 3 Energy back a Toxin), every
+    // other enemy's within 8 yards at 30% (Spreading Venom whole), the cloud, the options.
+    void VenomBurst(Player* player, Unit* target, bool cold)
+    {
+        ObjectGuid me = player->GetGUID();
+        uint8 toxin = ToxinOn(player, target);
+        float more = 1.0f;
+        if (HasVenomMarker(player, MOD_VENOM_LETHAL))
+            more *= LETHAL_DOSE;
+        if (HasVenomMarker(player, MOD_VENOM_HUNGERING) && player->HasAura(SPELL_HUNGER_FOR_BLOOD_BUFF))
+            more *= HUNGERING_VENOM;
+        if (cold && HasVenomMarker(player, MOD_VENOM_COLD))
+            more *= COLD_VENOM;
+        float per = AttackPower(player) * VENOM_BURST_AP * more;
+        if (toxin)
+        {
+            float amount = per * float(toxin);
+            if (target->GetAuraOfRankedSpell(SPELL_RUPTURE, me))
+                amount *= VENOM_RUPTURE;
+            Strike(player, target, SPELL_VENOM_BURST, amount);  // Cruel Venom reads the Toxin as it lands
+            target->RemoveAurasDueToSpell(SPELL_TOXIN, me);
+            uint32 energy = HasVenomMarker(player, MOD_VENOM_RUSH) ? VENOM_RUSH_ENERGY : VENOM_BURST_ENERGY;
+            player->EnergizeBySpell(player, SPELL_VENOM_BURST, energy * toxin, POWER_ENERGY);
+            if (HasVenomMarker(player, MOD_VENOM_LEECHING))
+                Mend(player, player, SPELL_LEECHING_VENOM, amount * VENOM_DAMAGE_POWER
+                    * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE) * LEECHING_SHARE);
+            // Relentless Venom's points once Envenom has spent its own.
+            if (uint8 points = HasVenomMarker(player, MOD_VENOM_RELENTLESS) ? toxin / RELENTLESS_TOXIN : 0)
+            {
+                ObjectGuid victim = target->GetGUID();
+                player->m_Events.AddEventAtOffset([player, me, victim, points]()
+                {
+                    if (!player->IsInWorld() || player->GetGUID() != me)
+                        return;
+                    if (Unit* enemy = ObjectAccessor::GetUnit(*player, victim); Valid(player, enemy))
+                        player->AddComboPoints(enemy, int8(points));
+                }, 100ms);
+            }
+        }
+        float others = HasVenomMarker(player, MOD_VENOM_SPREADING) ? 1.0f : VENOM_OTHERS;
+        uint8 jump = HasVenomMarker(player, MOD_VENOM_PANDEMIC) ? toxin / 2 : 0;
+        for (Unit* enemy : EnemiesAround(player, target, VENOM_RANGE))
+        {
+            if (enemy == target)
+                continue;
+            if (uint8 theirs = ToxinOn(player, enemy))
+            {
+                Strike(player, enemy, SPELL_VENOM_BURST, per * float(theirs) * others);
+                enemy->RemoveAurasDueToSpell(SPELL_TOXIN, me);
+            }
+            VenomAdd(player, enemy, jump);
+        }
+        if (HasVenomMarker(player, MOD_VENOM_COLD))
+            Sooner(player, SPELL_COLD_BLOOD, COLD_VENOM_SOONER_MS);
+        if (HasVenomMarker(player, MOD_VENOM_BLADES))
+            Lasting(player, player, SPELL_ENVENOMED_BLADES, ENVENOMED_BLADES_MS);
+        VenomCloud(player, target);
+        Trace(player, Acore::StringFormat("Venom Burst: {} Toxin{}", toxin, cold ? " (Cold Blood)" : ""));
+    }
+
+    // ---- The Nightmantle ---------------------------------------------------------------------------------------
+
+    bool HasNightMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_NIGHT_MODIFIER_FIRST, modifier);
+    }
+
+    bool InNightmantle(Player* player)
+    {
+        return player->HasAura(SPELL_NIGHTMANTLE);
+    }
+
+    // The mantle falls: the Shades spent, the game's Shadow Dance on the Hero for its length (a longer one of their
+    // own kept), Ambush 30 Energy less (its aura).
+    void NightFall(Player* player)
+    {
+        int32 ms = HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADOWS_MS : NIGHTMANTLE_MS;
+        player->RemoveAurasDueToSpell(SPELL_SHADE);
+        Lasting(player, player, SPELL_NIGHTMANTLE, ms);
+        Aura* dance = player->GetAura(SPELL_SHADOW_DANCE);
+        if (!dance)
+            dance = player->AddAura(SPELL_SHADOW_DANCE, player);
+        if (dance && dance->GetDuration() < ms)
+        {
+            dance->SetMaxDuration(ms);
+            dance->SetDuration(ms);
+        }
+        StateOf(player).NightFirstAmbush = true;
+        Trace(player, "Nightmantle");
+    }
+
+    // Shades gathered (none while the mantle is on); at 5 the mantle falls.
+    void NightGather(Player* player, uint8 count)
+    {
+        if (!count || InNightmantle(player) || !player->HasAura(SPELL_RUNE_NIGHTMANTLE))
+            return;
+        uint8 shades = uint8(StacksOf(player, player, SPELL_SHADE) + count);
+        if (shades >= SHADES)
+            NightFall(player);
+        else
+            SetStacks(player, player, SPELL_SHADE, shades, SHADE_MS);
+    }
+
+    // A clone fading: Fading Strike's Vanish, Clone's Gift's Shade.
+    void NightFade(Player* player)
+    {
+        if (HasNightMarker(player, MOD_NIGHT_FADING))
+            Sooner(player, SPELL_VANISH, FADING_SOONER_MS);
+        if (HasNightMarker(player, MOD_NIGHT_GIFT))
+            NightGather(player, 1);
+    }
+
+    // A clone's strike on its enemy (Shadow, what was dealt times its share), and its sweep: up to 2 other enemies
+    // within 5 yards for 25% (Umbral Sweep: 4 for 35%).
+    void NightStrike(Player* player, Creature* clone, Unit* target, float amount)
+    {
+        if (amount <= 0.0f || !Valid(player, target))
+            return;
+        clone->SetFacingToObject(target);
+        clone->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
+        Strike(player, target, SPELL_SHADOW_CLONE_STRIKE, amount);
+        bool umbral = HasNightMarker(player, MOD_NIGHT_UMBRAL);
+        std::size_t most = umbral ? UMBRAL_TARGETS : CLONE_SWEEP_TARGETS, cut = 0;
+        float share = umbral ? UMBRAL_SHARE : CLONE_SWEEP;
+        for (Unit* enemy : EnemiesAround(player, target, CLONE_SWEEP_RANGE))
+            if (enemy != target && cut++ < most)
+                Strike(player, enemy, SPELL_SHADOW_CLONE_STRIKE, amount * share);
+    }
+
+    // Every clone on the enemy mirrors a blow of the Hero's there (dealt: what it did) at share.
+    void NightMirror(Player* player, Unit* target, float dealt, float share)
+    {
+        State& state = StateOf(player);
+        if (dealt <= 0.0f || state.NightClones.empty())
+            return;
+        std::vector<ObjectGuid> bodies;
+        for (State::Clone const& clone : state.NightClones)
+            if (clone.Enemy == target->GetGUID())
+                bodies.push_back(clone.Body);
+        for (ObjectGuid body : bodies)
+            if (Creature* clone = ObjectAccessor::GetCreature(*player, body))
+                NightStrike(player, clone, target, dealt * share);
+    }
+
+    // count Shadow Clones behind the target for ms (3 at most: a 4th takes the oldest's place, which fades); the first
+    // called mirrors the Ambush (dealt: what it did) for 240%.
+    void NightCall(Player* player, Unit* target, uint8 count, int32 ms, float dealt)
+    {
+        State& state = StateOf(player);
+        for (uint8 i = 0; i < count; ++i)
+        {
+            if (state.NightClones.size() >= NIGHT_CLONES)
+            {
+                Dismiss(player, state.NightClones.front().Body);
+                state.NightClones.erase(state.NightClones.begin());
+                NightFade(player);
+            }
+            float angle = player->GetAngle(target) + (i ? frand(-0.8f, 0.8f) : 0.0f);
+            Position behind(target->GetPositionX() + CLONE_BEHIND * std::cos(angle),
+                target->GetPositionY() + CLONE_BEHIND * std::sin(angle), target->GetPositionZ(), angle + float(M_PI));
+            TempSummon* clone = player->GetMap()->SummonCreature(NPC_SHADOW_CLONE, behind,
+                sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), uint32(ms), player);
+            if (!clone)
+                continue;
+            clone->SetFacingToObject(target);
+            clone->m_Events.AddEventAtOffset([clone]() { clone->CastSpell(clone, SPELL_PHANTOM_VANISH, true); },
+                Milliseconds(std::max(0, ms - 200)));
+            State::Clone called;
+            called.Body = clone->GetGUID();
+            called.Enemy = target->GetGUID();
+            called.Until = Now() + uint32(ms);
+            state.NightClones.push_back(called);
+            if (dealt > 0.0f)
+            {
+                NightStrike(player, clone, target, dealt * CLONE_AMBUSH);
+                dealt = 0.0f;
+            }
+            if (HasNightMarker(player, MOD_NIGHT_FUEL))
+                player->EnergizeBySpell(player, SPELL_SHADOW_CLONE_STRIKE, SHADOWS_FUEL_ENERGY, POWER_ENERGY);
+        }
+        Trace(player, Acore::StringFormat("Shadow Clones: {}", state.NightClones.size()));
+    }
+
+    // An Ambush landed: its clones (two from Stealth or Vanish; Twin Shadows two of 6 sec; Dance of Shadows two in the
+    // Hero's own Shadow Dance; Premeditated Dark two for the mantle's first).
+    void NightAmbush(Player* player, Unit* target, float dealt, bool stealthed)
+    {
+        State& state = StateOf(player);
+        uint8 count = 1;
+        int32 ms = HasNightMarker(player, MOD_NIGHT_LASTING) ? LASTING_CLONE_MS : CLONE_MS;
+        if (HasNightMarker(player, MOD_NIGHT_TWIN))
+        {
+            count = 2;
+            ms = TWIN_CLONE_MS;
+        }
+        bool mantle = InNightmantle(player);
+        if (stealthed || (!mantle && player->HasAura(SPELL_SHADOW_DANCE) && HasNightMarker(player, MOD_NIGHT_DANCE))
+            || (mantle && state.NightFirstAmbush && HasNightMarker(player, MOD_NIGHT_PREMEDITATED)))
+            count = std::max<uint8>(count, 2);
+        if (mantle)
+            state.NightFirstAmbush = false;
+        NightCall(player, target, count, ms, dealt);
+    }
+
+    // Shadowstep: 2 Shades (Stepping Shades: the mantle at once), and the clones step with the Hero to its target.
+    void NightStep(Player* player, Unit* target)
+    {
+        if (HasNightMarker(player, MOD_NIGHT_STEPPING) && !InNightmantle(player))
+            NightFall(player);
+        else
+            NightGather(player, SHADOWSTEP_SHADES);
+        if (!target)
+            return;
+        for (State::Clone& clone : StateOf(player).NightClones)
+            if (Creature* body = ObjectAccessor::GetCreature(*player, clone.Body))
+            {
+                float angle = frand(0.0f, 2.0f * float(M_PI));
+                body->NearTeleportTo(target->GetPositionX() + CLONE_BEHIND * std::cos(angle),
+                    target->GetPositionY() + CLONE_BEHIND * std::sin(angle), target->GetPositionZ(),
+                    angle + float(M_PI));
+                clone.Enemy = target->GetGUID();
+            }
+    }
+
+    // The clones' time (the update loop): those gone fade.
+    void NightTick(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        std::vector<State::Clone> kept;
+        uint8 faded = 0;
+        for (State::Clone const& clone : state.NightClones)
+        {
+            if (now < clone.Until && ObjectAccessor::GetCreature(*player, clone.Body))
+                kept.push_back(clone);
+            else
+                ++faded;
+        }
+        state.NightClones = kept;
+        for (; faded; --faded)
+            NightFade(player);
+    }
+
+    // ---- The Tempest of Steel ----------------------------------------------------------------------------------
+
+    bool HasTempestMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_TEMPEST_MODIFIER_FIRST, modifier);
+    }
+
+    // A cyclone gone: Steel Wind's mend.
+    void TempestFaded(Player* player)
+    {
+        if (HasTempestMarker(player, MOD_TEMPEST_STEEL_WIND) && player->IsAlive())
+            Mend(player, player, SPELL_STEEL_WIND, float(player->GetMaxHealth()) * STEEL_WIND_PCT / 100.0f);
+    }
+
+    // A Steel Cyclone set spinning at the enemy (2 at most: a third takes the oldest's place), for its time.
+    void TempestSpin(Player* player, Unit* at, float share)
+    {
+        State& state = StateOf(player);
+        if (state.Cyclones.size() >= CYCLONES)
+        {
+            Dismiss(player, state.Cyclones.front().Body);
+            state.Cyclones.erase(state.Cyclones.begin());
+            TempestFaded(player);
+        }
+        int32 ms = HasTempestMarker(player, MOD_TEMPEST_LONG) ? LONG_GALE_MS : CYCLONE_MS;
+        Position pos = at->GetPosition();
+        TempSummon* body = SummonFlier(player, NPC_STEEL_CYCLONE, pos, uint32(ms) + 500, SPELL_CYCLONE_LOOK);
+        if (!body)
+            return;
+        body->SetCanFly(false);
+        body->SetDisableGravity(false);
+        State::Cyclone cyclone;
+        cyclone.Body = body->GetGUID();
+        cyclone.Over = at->GetGUID();
+        cyclone.Until = Now() + uint32(ms);
+        cyclone.CutAt = Now() + uint32(CYCLONE_CUT_MS);
+        cyclone.Share = share;
+        state.Cyclones.push_back(cyclone);
+        if (HasTempestMarker(player, MOD_TEMPEST_EYE))
+            Sooner(player, SPELL_BLADESTORM, EYE_SOONER_MS);
+        Trace(player, Acore::StringFormat("Steel Cyclone: {}", state.Cyclones.size()));
+    }
+
+    // Whirlwind cast: a cyclone at the Hero's target (or the Hero), two at 55% with Twin Gale, two in Sweeping
+    // Strikes.
+    void TempestWhirlwind(Player* player)
+    {
+        Unit* victim = player->GetVictim();
+        if (!victim || !Valid(player, victim) || !player->IsWithinDistInMap(victim, CYCLONE_SPIN_RANGE))
+            victim = player;
+        bool twin = HasTempestMarker(player, MOD_TEMPEST_TWIN);
+        uint8 count = twin || player->HasAura(SPELL_SWEEPING_STRIKES) ? 2 : 1;
+        for (uint8 i = 0; i < count; ++i)
+            TempestSpin(player, victim, twin ? TWIN_GALE_SHARE : 1.0f);
+    }
+
+    // Heroic Strike and Cleave (once a cast), Thunder Clap, Mortal Gale's Mortal Strike and Bloodthirst whip the
+    // cyclones: their next cut (each holds 2) 100% more; Ceaseless Whirl's Whirlwind sooner.
+    void TempestWhip(Player* player, uint8 times)
+    {
+        State& state = StateOf(player);
+        if (state.Cyclones.empty() || !times)
+            return;
+        for (State::Cyclone& cyclone : state.Cyclones)
+        {
+            cyclone.Whips = std::min<uint8>(CYCLONE_WHIPS, cyclone.Whips + times);
+            if (Creature* body = ObjectAccessor::GetCreature(*player, cyclone.Body))
+                body->AddAura(SPELL_CYCLONE_WHIPPED, body);
+        }
+        if (HasTempestMarker(player, MOD_TEMPEST_CEASELESS))
+            Sooner(player, SPELL_WHIRLWIND, CEASELESS_SOONER_MS * times);
+    }
+
+    // Thunder Clap: the cyclones pulled to the Hero's side, and whipped.
+    void TempestClap(Player* player)
+    {
+        for (State::Cyclone const& cyclone : StateOf(player).Cyclones)
+            if (Creature* body = ObjectAccessor::GetCreature(*player, cyclone.Body))
+                body->GetMotionMaster()->MovePoint(0, player->GetNearPosition(2.0f, frand(0.0f, 2.0f * float(M_PI))));
+        TempestWhip(player, 1);
+    }
+
+    // A cyclone's cut: every enemy within 5 yards of it (Wide Gale 8), 34% of attack power as Physical (a whip
+    // 100% more), the options; Storm Rage's Rage.
+    void TempestCut(Player* player, Creature* body, State::Cyclone& cyclone)
+    {
+        State& state = StateOf(player);
+        ObjectGuid me = player->GetGUID();
+        float more = cyclone.Share;
+        if (cyclone.Whips)
+        {
+            more *= WHIP_MORE;
+            if (!--cyclone.Whips)
+                body->RemoveAurasDueToSpell(SPELL_CYCLONE_WHIPPED);
+        }
+        if (HasTempestMarker(player, MOD_TEMPEST_HONED))
+            more *= HONED_STEEL;
+        if (HasTempestMarker(player, MOD_TEMPEST_GATHERING))
+        {
+            more *= 1.0f + cyclone.Gathered;
+            cyclone.Gathered = std::min(GATHER_MOST, cyclone.Gathered + GATHER_STEP);
+        }
+        float base = AttackPower(player) * CYCLONE_AP * more;
+        bool sunder = HasTempestMarker(player, MOD_TEMPEST_SUNDER);
+        uint32 sunderRank = sunder ? KnownRank(player, SPELL_SUNDER_ARMOR) : 0;
+        float reach = HasTempestMarker(player, MOD_TEMPEST_WIDE) ? WIDE_GALE_REACH : CYCLONE_REACH;
+        int32 found = 0;
+        for (Unit* enemy : EnemiesAround(player, body, reach))
+        {
+            float amount = base;
+            if (HasTempestMarker(player, MOD_TEMPEST_RENDING) && enemy->GetAuraOfRankedSpell(SPELL_REND, me))
+                amount *= RENDING_GALE;
+            if (HasTempestMarker(player, MOD_TEMPEST_EXECUTING) && enemy->GetHealthPct() < EXECUTING_BELOW_PCT)
+                amount *= EXECUTING_STEEL;
+            if (sunder)
+                if (Aura* sundered = enemy->GetAuraOfRankedSpell(SPELL_SUNDER_ARMOR))
+                    amount *= 1.0f + SUNDER_STEEL_PCT * float(sundered->GetStackAmount()) / 100.0f;
+            Strike(player, enemy, SPELL_STEEL_CUT, amount);
+            if (HasTempestMarker(player, MOD_TEMPEST_BLEEDING) && enemy->IsAlive())
+                AddDot(player, enemy, SPELL_BLEEDING_STEEL, amount * BLEEDING_STEEL_SHARE, BLEEDING_STEEL_MS);
+            if (sunderRank && enemy->IsAlive())
+                player->CastSpell(enemy, sunderRank, true);
+            ++found;
+        }
+        if (found && HasTempestMarker(player, MOD_TEMPEST_STORM_RAGE))
+        {
+            uint32 second = Now() / 1000;
+            if (second != state.StormRageSecond)
+            {
+                state.StormRageSecond = second;
+                state.StormRageGiven = 0;
+            }
+            int32 rage = std::min(found * STORM_RAGE, STORM_RAGE_MOST - state.StormRageGiven);
+            if (rage > 0)
+            {
+                state.StormRageGiven += rage;
+                player->ModifyPower(POWER_RAGE, rage);
+            }
+        }
+    }
+
+    // A cyclone drifts on: to the nearest enemy within 15 yards it is not on (else stays with its own); in
+    // Bladestorm it circles the Hero.
+    void TempestDrift(Player* player, Creature* body, State::Cyclone& cyclone, bool storm)
+    {
+        if (storm)
+        {
+            body->GetMotionMaster()->MovePoint(0, player->GetNearPosition(3.0f, frand(0.0f, 2.0f * float(M_PI))));
+            return;
+        }
+        Unit* next = nullptr;
+        Unit* own = nullptr;
+        for (Unit* enemy : EnemiesAround(player, body, CYCLONE_DRIFT_RANGE))
+        {
+            if (enemy->GetGUID() == cyclone.Over)
+                own = enemy;
+            else if (!next)
+                next = enemy;
+        }
+        if (!next)
+            next = own;
+        if (!next)
+            return;
+        cyclone.Over = next->GetGUID();
+        if (body->GetExactDist2d(next) > 1.0f)
+            body->GetMotionMaster()->MovePoint(0, next->GetPosition());
+    }
+
+    // The cyclones' seconds (the update loop): each cuts once a second (twice in Bladestorm, Death Wind 1.5 times in
+    // Death Wish), then drifts; those done fade.
+    void TempestTick(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        bool storm = player->HasAura(SPELL_BLADESTORM);
+        float rate = storm ? CYCLONE_BLADESTORM_RATE
+            : HasTempestMarker(player, MOD_TEMPEST_DEATH_WIND) && player->HasAura(SPELL_DEATH_WISH) ? DEATH_WIND_RATE
+            : 1.0f;
+        uint32 every = uint32(float(CYCLONE_CUT_MS) / rate);
+        uint8 faded = 0;
+        for (std::size_t i = 0; i < state.Cyclones.size();)
+        {
+            State::Cyclone& cyclone = state.Cyclones[i];
+            Creature* body = ObjectAccessor::GetCreature(*player, cyclone.Body);
+            if (!body || now >= cyclone.Until)
+            {
+                Dismiss(player, cyclone.Body);
+                state.Cyclones.erase(state.Cyclones.begin() + i);
+                ++faded;
+                continue;
+            }
+            if (now >= cyclone.CutAt)
+            {
+                cyclone.CutAt = now + every;
+                TempestCut(player, body, cyclone);
+                TempestDrift(player, body, cyclone, storm);
+            }
+            ++i;
+        }
+        for (; faded; --faded)
+            TempestFaded(player);
+    }
+
+    void ClearTempest(Player* player)
+    {
+        State& state = StateOf(player);
+        for (State::Cyclone const& cyclone : state.Cyclones)
+            Dismiss(player, cyclone.Body);
+        state.Cyclones.clear();
+    }
+
+    void ClearNight(Player* player)
+    {
+        State& state = StateOf(player);
+        for (State::Clone const& clone : state.NightClones)
+            Dismiss(player, clone.Body);
+        state.NightClones.clear();
+        if (player->HasAura(SPELL_NIGHTMANTLE))
+            player->RemoveAurasDueToSpell(SPELL_SHADOW_DANCE);
+        player->RemoveAurasDueToSpell(SPELL_NIGHTMANTLE);
+        player->RemoveAurasDueToSpell(SPELL_SHADE);
+    }
+
     // ---- The Festering Host ------------------------------------------------------------------------------------
 
     bool HasHostMarker(Unit* unit, uint8 modifier)
@@ -17670,6 +18400,9 @@ namespace
     struct StrikerSpell
     {
         bool Crescendo = false, Dragon = false, Spent = false, Carved = false;
+        bool Cold = false;                          // the Venomweaver: Envenom under Cold Blood
+        bool Stealthed = false;                     // the Nightmantle: Ambush begun in Stealth or Vanish
+        bool Whipped = false;                       // the Tempest of Steel: the cast has whipped the cyclones
         uint8 Struck = 0;                           // the enemies a Divine Storm struck
         int32 Rage = -1;                            // Executioner's Crescendo: the Rage before its free Execute
     };
@@ -17706,7 +18439,73 @@ namespace
         if (IsTriadStrike(info->Id) && player->HasAura(SPELL_RUNE_SPIRIT_TRIAD)
             && HasTriadMarker(player, MOD_TRIAD_RESONANCE))
             more *= 1.0f + RESONANCE_PER_SPIRIT * float(SpiritsOut(player));
+        if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && first == SPELL_ENVENOM && original)
+            cast.Cold = player->HasAura(SPELL_COLD_BLOOD);
+        if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && first == SPELL_AMBUSH && original
+            && HasNightMarker(player, MOD_NIGHT_EDGE))
+            more *= NIGHTS_EDGE;
         return more;
+    }
+
+    // The Venomweaver on a hit of the Hero's: the poisons' Toxin (Virulent Coating's Deadly Poison 2), Fan of
+    // Knives', Shiv's (Shivved Venom), Envenom's burst.
+    void VenomHit(Player* player, Unit* target, uint32 first, bool original, StrikerSpell& cast)
+    {
+        switch (first)
+        {
+            case SPELL_INSTANT_POISON:
+            case SPELL_WOUND_POISON:
+            case SPELL_FAN_OF_KNIVES:
+                VenomAdd(player, target, 1);
+                break;
+            case SPELL_DEADLY_POISON:
+                VenomAdd(player, target, HasVenomMarker(player, MOD_VENOM_VIRULENT) ? VIRULENT_TOXIN : 1);
+                break;
+            case SPELL_SHIV:
+                if (original && HasVenomMarker(player, MOD_VENOM_SHIVVED))
+                    VenomAdd(player, target, SHIVVED_TOXIN);
+                break;
+            case SPELL_ENVENOM:
+                if (original && !cast.Spent)
+                {
+                    cast.Spent = true;
+                    VenomBurst(player, target, cast.Cold);
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    // The Nightmantle on a hit of the Hero's: Backstab and Hemorrhage mirrored and gathering Shades, Eviscerate
+    // mirrored, Ambush calling the clones.
+    void NightHit(Player* player, Unit* target, uint32 first, float damage, StrikerSpell& cast)
+    {
+        float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
+        switch (first)
+        {
+            case SPELL_BACKSTAB:
+                NightMirror(player, target, damage, share);
+                NightGather(player, HasNightMarker(player, MOD_NIGHT_QUICK) ? QUICK_SHADES : BACKSTAB_SHADES);
+                break;
+            case SPELL_HEMORRHAGE:
+                NightMirror(player, target, damage, share);
+                NightGather(player, HEMORRHAGE_SHADES);
+                break;
+            case SPELL_EVISCERATE:
+                NightMirror(player, target, damage,
+                    HasNightMarker(player, MOD_NIGHT_EXECUTIONER) ? EXECUTIONERS_SHADE : CLONE_SHARE);
+                break;
+            case SPELL_AMBUSH:
+                if (!cast.Spent)
+                {
+                    cast.Spent = true;
+                    NightAmbush(player, target, damage, cast.Stealthed);
+                }
+                break;
+            default:
+                break;
+        }
     }
 
     // A hit landed (AfterHit).
@@ -17805,6 +18604,24 @@ namespace
                 || first == SPELL_BLACKOUT_KICK || first == SPELL_RISING_SUN_KICK)))
                 TriadEcho(player, target, damage, aoe);
         }
+        if (player->HasAura(SPELL_RUNE_VENOMWEAVER))
+            VenomHit(player, target, first, original, cast);
+        if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && original)
+            NightHit(player, target, first, damage, cast);
+        if (player->HasAura(SPELL_RUNE_TEMPEST_OF_STEEL) && original && !cast.Whipped)
+        {
+            uint8 whips = 0;
+            if (first == SPELL_HEROIC_STRIKE || first == SPELL_CLEAVE)
+                whips = 1;
+            else if ((first == SPELL_MORTAL_STRIKE || first == SPELL_BLOODTHIRST)
+                && HasTempestMarker(player, MOD_TEMPEST_MORTAL))
+                whips = MORTAL_WHIPS;
+            if (whips)
+            {
+                cast.Whipped = true;                // one ability, once (Cleave strikes two)
+                TempestWhip(player, whips);
+            }
+        }
     }
 
     // A cast done (AfterCast; target: its explicit one).
@@ -17857,6 +18674,26 @@ namespace
                 player->ModifyPower(POWER_RAGE, BERSERKER_RAGE_GAIN);
             }
         }
+        if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && original && first == SPELL_MUTILATE && target)
+            VenomAdd(player, target, HasVenomMarker(player, MOD_VENOM_MUTILATING) ? MUTILATING_TOXIN : 1);
+        if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && original)
+        {
+            if (first == SPELL_SHADOWSTEP)
+                NightStep(player, target);
+            else if (first == SPELL_SHADOW_DANCE && HasNightMarker(player, MOD_NIGHT_DANCE))
+                if (Aura* dance = player->GetAura(SPELL_SHADOW_DANCE))
+                {
+                    dance->SetMaxDuration(dance->GetMaxDuration() + DANCE_MORE_MS);
+                    dance->SetDuration(dance->GetDuration() + DANCE_MORE_MS);
+                }
+        }
+        if (player->HasAura(SPELL_RUNE_TEMPEST_OF_STEEL) && original)
+        {
+            if (first == SPELL_WHIRLWIND)
+                TempestWhirlwind(player);
+            else if (first == SPELL_THUNDER_CLAP)
+                TempestClap(player);
+        }
         if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original && first == SPELL_PESTILENCE && target)
             HostBurst(player, target, HasHostMarker(player, MOD_HOST_PLAGUE_BURST) ? PLAGUE_BURST : HUSK_PESTILENCE);
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && (original || first == SPELL_FEL_BARRAGE_PULSE))
@@ -17903,6 +18740,8 @@ namespace
         if (first == SPELL_EXECUTE && player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
             && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO))
             cast.Rage = int32(player->GetPower(POWER_RAGE));
+        if (first == SPELL_AMBUSH && player->HasAura(SPELL_RUNE_NIGHTMANTLE))
+            cast.Stealthed = player->HasStealthAura();
         if (first == SPELL_CORPSE_EXPLOSION && player->HasAura(SPELL_RUNE_FESTERING_HOST))
             return HostCorpseExplosion(player, spell->GetSpellInfo());
         return false;
@@ -17926,6 +18765,10 @@ namespace
             HostTick(player);
         if (state.GlaiveTarget)
             GlaiveTick(player);
+        if (!state.NightClones.empty())
+            NightTick(player);
+        if (!state.Cyclones.empty())
+            TempestTick(player);
     }
 
     // What they leave (death, logout, a rune or spec change).
@@ -17947,6 +18790,8 @@ namespace
         state.SentenceWounds = 0;
         DismissHusks(player);
         ClearGlaive(player);
+        ClearNight(player);
+        ClearTempest(player);
         state.DragonLast = state.SerpentUntil = 0;
         state.KnightTouchTicks = state.KnightPlagueTicks = 0;
         state.VerdictSeals = 0;
@@ -20907,7 +21752,9 @@ class spell_titan_rune_death_pact : public SpellScript
 };
 
 // The striker runes on the Hero's damage: the Condemned's Wounds (their Physical damage to it; Rending Cuts on Rend),
-// Ebon Plague (their Shadow), the Final Verdict's Sentence (their Holy), Rending Beat (Rend in the Tempo).
+// Ebon Plague (their Shadow), the Final Verdict's Sentence (their Holy), Rending Beat (Rend in the Tempo), Cruel
+// Venom (their Nature, a Toxin's 4%). Their ticks: Seeping Venom's Deadly Poison and Garrote add Toxin, Bleeding
+// Shades' Rupture gathers Shades.
 class titan_runes_striker_unit : public UnitScript
 {
 public:
@@ -20927,6 +21774,9 @@ public:
             more *= 1.0f + EBON_PLAGUE_PCT / 100.0f;
         if ((school & SPELL_SCHOOL_MASK_HOLY) && target->HasAura(SPELL_VERDICT_SENTENCE, me))
             more *= 1.0f + VERDICT_SENTENCE_PCT / 100.0f;
+        if ((school & SPELL_SCHOOL_MASK_NATURE) && HasVenomMarker(player, MOD_VENOM_CRUEL)
+            && player->HasAura(SPELL_RUNE_VENOMWEAVER))
+            more *= 1.0f + CRUEL_VENOM_PCT * float(ToxinOn(player, target)) / 100.0f;
         if (spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_REND)
         {
             if (HasTempoMarker(player, MOD_TEMPO_RENDING) && player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
@@ -20955,6 +21805,39 @@ public:
     {
         if (damage && spellInfo)
             damage = uint32(float(damage) * More(target, attacker, spellInfo->GetSchoolMask(), spellInfo));
+        Player* player = attacker ? attacker->ToPlayer() : nullptr;
+        if (!player || !target || !spellInfo || target == player)
+            return;
+        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        if (player->HasAura(SPELL_RUNE_VENOMWEAVER)
+            && (first == SPELL_GARROTE || (first == SPELL_DEADLY_POISON && HasVenomMarker(player, MOD_VENOM_SEEPING))))
+            VenomAdd(player, target, 1);
+        if (first == SPELL_RUPTURE && player->HasAura(SPELL_RUNE_NIGHTMANTLE)
+            && HasNightMarker(player, MOD_NIGHT_BLEEDING))
+            NightGather(player, 1);
+    }
+};
+
+// The Nightmantle's aura on the Hero's swings: every Shadow Clone on the enemy mirrors a swing that lands.
+class spell_titan_rune_nightmantle : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_nightmantle);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        Unit* target = eventInfo.GetActionTarget();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        if (player && target && target != player && damage && damage->GetDamage()
+            && player->IsValidAttackTarget(target))
+            NightMirror(player, target, float(damage->GetDamage()),
+                HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_nightmantle::CheckProc);
     }
 };
 
@@ -23044,6 +23927,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_host_minion);
     RegisterSpellScript(spell_titan_rune_death_pact);
     new titan_runes_striker_unit();
+    RegisterSpellScript(spell_titan_rune_nightmantle);
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
     RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
     RegisterSpellScript(spell_titan_rune_magma_heart);

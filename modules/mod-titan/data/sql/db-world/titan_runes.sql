@@ -1247,3 +1247,74 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94257, 0, 0, 0, 0, 'Penitent Flame - burn'),
 (94258, 0, 0, 0, 0, 'Penitent Flame - Absolution'),
 (94261, 0, 0, 0, 0, 'Penitent Flame - Smoldering Penance tick');
+
+-- Batch 2's runes (runes.cpp's striker runes): the Nightmantle's Shadow Clone (913680: the Spectral Blade's phantom,
+-- the Hero's look in shadow; out of reach, passive: its strikes are the rune's) and the Tempest of Steel's Steel
+-- Cyclone (913690: invisible, wearing Cyclone's tornado, 94077; it drifts where the rune sends it).
+SET @SHADOW_CLONE := 913680;
+SET @STEEL_CYCLONE := 913690;
+DELETE FROM `creature_template` WHERE `entry` IN (@SHADOW_CLONE, @STEEL_CYCLONE);
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@SHADOW_CLONE, 0, 0, 0, 0, 0, 'Shadow Clone', 'Nightmantle', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20, 0,
+    0, 1, 2000, 2000, 1, 1, 4, 33554434, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_phantom_assassin', 0),
+(@STEEL_CYCLONE, 0, 0, 0, 0, 0, 'Steel Cyclone', 'Tempest of Steel', NULL, 0, 1, 80, 0, 35, 0, 1, 1, 1, 1, 20, 0,
+    0, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@SHADOW_CLONE, @STEEL_CYCLONE);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@SHADOW_CLONE, 0, 11686, 1, 1, 0),
+(@STEEL_CYCLONE, 0, 11686, 1, 1, 0);
+
+-- Their abilities' hits and casts: the Venomweaver's (Mutilate, Envenom, the poisons' procs, Shiv, Fan of Knives),
+-- the Nightmantle's (Backstab, Hemorrhage, Ambush, Eviscerate, Shadowstep, Shadow Dance); every rank. The Tempest of
+-- Steel's (Whirlwind, Heroic Strike, Cleave, Mortal Strike, Bloodthirst, Thunder Clap) are bound already.
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_extended_hit' AND `spell_id` IN (-1329,
+    -32645, -8680, -2818, -13218, 5938, 51723, -53, -16511, -8676, -2098, 36554, 51713);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-1329, 'spell_titan_rune_extended_hit'),
+(-32645, 'spell_titan_rune_extended_hit'),
+(-8680, 'spell_titan_rune_extended_hit'),
+(-2818, 'spell_titan_rune_extended_hit'),
+(-13218, 'spell_titan_rune_extended_hit'),
+(5938, 'spell_titan_rune_extended_hit'),
+(51723, 'spell_titan_rune_extended_hit'),
+(-53, 'spell_titan_rune_extended_hit'),
+(-16511, 'spell_titan_rune_extended_hit'),
+(-8676, 'spell_titan_rune_extended_hit'),
+(-2098, 'spell_titan_rune_extended_hit'),
+(36554, 'spell_titan_rune_extended_hit'),
+(51713, 'spell_titan_rune_extended_hit');
+
+-- The Nightmantle's aura (its swings mirrored), Bleeding Steel's damage over time.
+DELETE FROM `spell_script_names` WHERE `spell_id` = 94030 AND `ScriptName` = 'spell_titan_rune_nightmantle';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 94079 AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94030, 'spell_titan_rune_nightmantle'),
+(94079, 'spell_titan_rune_dot');
+
+-- The Nightmantle's proc: the Hero's swings that land (hit or crit).
+DELETE FROM `spell_proc` WHERE `SpellId` = 94030;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(94030, 0, 0, 0, 0, 0, 4, 1, 2, 3, 0, 0, 0, 100, 0, 0);
+
+-- Their strikes and heals carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94017, 94019, 94048, 94076, 94080, 94081);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94017, 0, 0, 0, 0, 'Venomweaver - Venom Burst'),
+(94019, 0, 0, 0, 0, 'Venomweaver - Leeching Venom'),
+(94048, 0, 0, 0, 0, 'Nightmantle - Shadow Clone'),
+(94076, 0, 0, 0, 0, 'Tempest of Steel - Steel Cyclone'),
+(94080, 0, 0, 0, 0, 'Tempest of Steel - Bleeding Steel tick'),
+(94081, 0, 0, 0, 0, 'Tempest of Steel - Steel Wind');
