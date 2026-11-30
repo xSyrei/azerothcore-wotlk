@@ -45,6 +45,7 @@ void AddSC_cross_faction();
 void AddSC_firepit();
 void AddSC_fireforged();
 void AddSC_rune_power();
+void AddSC_item_links();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -79,4 +80,5 @@ void Addmod_titanScripts()
     AddSC_firepit();
     AddSC_fireforged();
     AddSC_rune_power();
+    AddSC_item_links();
 }

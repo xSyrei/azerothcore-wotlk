@@ -4,3 +4,4 @@
 ## Author: Project Emberforge
 ## SavedVariablesPerCharacter: EmberforgeFirepitLast, EmberforgeFirepitScale
 Emberforge_Firepit.lua
+LinkEffects.lua

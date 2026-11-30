@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Fixed: Firepit and Smoldering Cache items lost their extra effects when linked in chat:** a linked piece now
+  shows its effects (Crusader, Ironfoe's Fury, its minor effect...) on the tooltip, as it does in its owner's bags.
+  Both the sender and the one hovering need the updated client add-ons.
 - **Poison Bomb hits three times as hard:** its cloud deals 12% of your attack power as Nature damage each second
   (was 4%), still adding a Toxin a second to every enemy in it.
 - **Healing for healers is cut by its abilities and runes, not the Healer role:** the Healer role no longer says
