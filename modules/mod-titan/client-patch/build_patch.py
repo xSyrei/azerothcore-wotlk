@@ -93,13 +93,13 @@ CHARACTERS = [
     ('models/characters/nightelf_female/retail', 'models/characters/nightelf_female/NightElfFemale.m2',
      'Character\\NightElf\\Female\\NightElfFemale.m2'),
 ]
-# Races and sexes with retail's HD model (models/characters_hd/<race>_<sex>/; patch_characters.py's HD_CHARACTERS)
+# Races and sexes with retail's HD model (models/characters_hd/<race>_<sex>/, models/character_gltf_to_m2.py)
 HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female')]
 DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc', 'ItemDisplayInfo.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
         'AnimationData.dbc', 'Talent.dbc', 'TalentTab.dbc', 'SpellChainEffects.dbc', 'CreatureDisplayInfoExtra.dbc',
-        'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharSections.dbc']
+        'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc']
 
 
 def main():
@@ -109,7 +109,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for script in ('patch_hero_class.py', 'patch_items.py', 'patch_scaled_gear.py', 'patch_spells.py',
-                       'patch_creatures.py', 'patch_characters.py'):
+                       'patch_creatures.py'):
             subprocess.run([sys.executable, str(HERE / script), str(dbc_dir), str(tmp / 'dbc')], check=True)
         entries = [(f'DBFilesClient\\{name}', (tmp / 'dbc' / name).read_bytes()) for name in DBCS]
 
