@@ -3210,19 +3210,19 @@ EmberforgeRunesCatalog = {
           "corruption curse of agony death coil shadowburn haunt unstable affliction seed of corruption",
       slots = { "Edge", "Rend", "Pain" },
       builtFrom = "Swings (Void Edge), then a shadow spell (a Weave)",
-      spentWith = "Mind Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt at 5 Weaves (Void Rend)",
+      spentWith = "Mind Blast, Shadow Bolt, Mortal Coil, Death Coil, Shadowburn or Haunt at 5 Weaves (Void Rend)",
       resource = "Weaves, up to 5",
       core = "Each melee swing that lands puts a Void Edge on your blade (one at a time). Your next shadow spell " ..
           "takes it: it is instant, strikes through your weapon for 50% of a swing as Shadow damage, and weaves a " ..
           "Weave (up to 5). Its shadow spells: Mind Blast, Shadow Word: Pain, Devouring Plague, Vampiric Touch, " ..
-          "Shadow Word: Death and Void Lash; Shadow Bolt, Corruption, Curse of Agony, Death Coil, Shadowburn, " ..
+          "Shadow Word: Death and Void Lash; Shadow Bolt, Corruption, Curse of Agony, Mortal Coil, Shadowburn, " ..
           "Haunt, Unstable Affliction and Seed of Corruption; the Death Knight's Death Coil. Each shadow spell you " ..
           "cast charges your next 2 swings: each also strikes for 30% of your spell power as Shadow damage. Mind " ..
-          "Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt at 5 Weaves becomes Void Rend: the Weaves are spent, " ..
-          "and the blade rends its target for 66% of your spell power for each Weave as Shadow damage (it can " ..
-          "critically strike), its tear striking every other enemy within 8 yards for 15% of it, and your Shadow " ..
-          "Word: Pain and Corruption spread to them. If you know Mind Flay, it becomes Void Lash: instant, melee " ..
-          "range, a 3 sec cooldown, Mind Flay's whole channel in one blow.",
+          "Blast, Shadow Bolt, Mortal Coil, Death Coil, Shadowburn or Haunt at 5 Weaves becomes Void Rend: the " ..
+          "Weaves are spent, and the blade rends its target for 66% of your spell power for each Weave as Shadow " ..
+          "damage (it can critically strike), its tear striking every other enemy within 8 yards for 15% of it, " ..
+          "and your Shadow Word: Pain and Corruption spread to them. If you know Mind Flay, it becomes Void Lash: " ..
+          "instant, melee range, a 3 sec cooldown, Mind Flay's whole channel in one blow.",
       loop = "Swing, spell, swing, spell: every swing readies an instant shadow spell, every spell charges your " ..
           "swings. Every fifth spell, a shadow strike rends.",
       mods = {
@@ -3643,8 +3643,8 @@ EmberforgeRunesCatalog = {
           "within 8 yards at 10%. Garrote's ticks add a Toxin each, and Envenom on an enemy with your Rupture " ..
           "bursts it 10% more. The rune teaches: Venom Burst in Fan of Knives' place (50 Energy: every enemy " ..
           "within 10 yards takes 10% of your attack power as Nature damage, 2 Toxin and your weapons' poisons); " ..
-          "Poison Bomb (35 Energy, 30 sec: thrown at a spot within 20 yards, a cloud of 8 yards for 6 sec, each " ..
-          "second 12% of your attack power as Nature damage and a Toxin to every enemy in it); Lethal Dosage (10 " ..
+          "Poison Bomb (35 Energy, 15 sec: thrown at a spot within 20 yards, a cloud of 8 yards for 6 sec, each " ..
+          "second 16% of your attack power as Nature damage and a Toxin to every enemy in it); Lethal Dosage (10 " ..
           "Energy, 45 sec, melee: the target's Toxin doubled and your Deadly Poison on it set to 5 doses); and, if " ..
           "you know Hunger for Blood, Assassin's Edge in its place (15 Energy, 1 min: for 10 sec each of your " ..
           "Rogue abilities applies every poison you can use, each adding Toxin). Envenom works on an enemy with " ..

@@ -1987,10 +1987,10 @@ namespace
     constexpr uint32 VENOM_BURST_ENERGY = 3;
     // Its abilities. Venom Burst (Fan of Knives' place, its cost): every enemy within 10 yards takes 10% of attack
     // power as Nature, 2 Toxin and both weapons' poisons. Poison Bomb: an 8 yard cloud for 6 sec where it lands, each
-    // second 12% of attack power as Nature and a Toxin to every enemy in it. Lethal Dosage: its target's Toxin doubled,
+    // second 16% of attack power as Nature and a Toxin to every enemy in it. Lethal Dosage: its target's Toxin doubled,
     // the Hero's Deadly Poison there at 5 doses. Assassin's Edge (Hunger for Blood's place, 10 sec): every Rogue
     // ability's hit on an enemy applies every poison the Hero can use, each its Toxin.
-    constexpr float VENOM_STRIKE_AP = 0.1f, VENOM_STRIKE_RANGE = 10.0f, POISON_BOMB_AP = 0.12f;
+    constexpr float VENOM_STRIKE_AP = 0.1f, VENOM_STRIKE_RANGE = 10.0f, POISON_BOMB_AP = 0.16f;
     constexpr float POISON_BOMB_RANGE = 8.0f;
     constexpr uint8 VENOM_STRIKE_TOXIN = 2, POISON_BOMB_TICKS = 6, DOSAGE_DOSES = 5;
     constexpr uint32 POISON_BOMB_MS = 6000, POISON_BOMB_TICK_MS = 1000;

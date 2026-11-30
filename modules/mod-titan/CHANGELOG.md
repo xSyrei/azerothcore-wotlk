@@ -4,6 +4,15 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Poison Bomb**: a 15 sec cooldown (was 30), and its cloud deals 16% of your attack power a second (was 12%).
+- **Fixed: a rune's replacement left its base behind**: Red Communion's Blood Boil sat beside your own in the
+  spellbook, and your own could be cast off its cooldown. Every rune's replacement now overwrites its base until the
+  rune is removed (the base hidden from the spellbook and not castable, back as it was when the rune goes).
+- **Sheltering Light** (Guiding Light) shields for half of the heal as it lands (it came to 20-25%).
+- **The Warlock's Death Coil is now Mortal Coil**, so it and the Death Knight's Death Coil are no longer taken for
+  one another (the same trouble the two Metamorphoses had).
+- **Demon Hunter abilities** that need two weapons now say so: "Requires a one-handed weapon in each hand."
+- **Nature's Grace**'s tooltip says what it does now: your Nature and Arcane spells' critical strikes, any class's.
 - **The Ironbound Colossus (wave 60) is rebuilt as the Firepit's first true wall**, for a group of five:
   - **Forge Heat** burns everyone every 2 seconds, and climbs the longer the fight goes.
   - **Ironbreaker**: a cone before it that hits for over half your health and leaves you **Brittle**: caught again

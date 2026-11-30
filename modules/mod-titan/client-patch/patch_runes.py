@@ -3630,8 +3630,8 @@ SECOND_BATCH_SPELLS += [
     # The Void Knight.
     buff(94480, 'Rune of the Void Knight', KNIGHT_ICON,
          'Each swing readies your next shadow spell: instant, through your weapon, a Weave. Each shadow spell '
-         'charges your next 2 swings. Mind Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt at 5 Weaves is Void '
-         'Rend.', DURATION_INFINITE,
+         'charges your next 2 swings. Mind Blast, Shadow Bolt, Mortal Coil, Death Coil, Shadowburn or Haunt at 5 '
+         'Weaves is Void Rend.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(94496, 'Void Edge', 'Spell_Shadow_RitualOfSacrifice',
             'Your next shadow spell is instant and strikes through your weapon.', DURATION_10S,
@@ -3642,7 +3642,8 @@ SECOND_BATCH_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     strike(94499, 'Void-Charged Swing', 'Spell_Shadow_UnholyStrength', SHADOW, VISUAL_SHADOW_BOLT_HIT),
     {**buff(94500, 'Weave', 'Spell_Shadow_Twilight',
-            'At 5, your Mind Blast, Shadow Bolt, Death Coil, Shadowburn or Haunt is Void Rend.', DURATION_20S,
+            'At 5, your Mind Blast, Shadow Bolt, Mortal Coil, Death Coil, Shadowburn or Haunt is Void Rend.',
+            DURATION_20S,
             {1: aura(AURA_DUMMY, 1, 0)}, stacks=5), 'visual': 'Weave'},
     melee_strike(94501, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_SHADOW_WORD_DEATH),
     melee_strike(94502, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_MIND_BLAST),
@@ -4004,9 +4005,9 @@ BATCH2_SPELLS += [
     strike(94022, 'Venom Burst', 'Ability_Rogue_FanofKnives', NATURE, modifiers=True),
     {'id': 94023, 'copy': DISTRACT, 'name': 'Poison Bomb', 'icon': POISON_BOMB_ICON,
      'description': 'Throw a bomb of poison at a spot within 20 yards: a cloud of 8 yards for 6 sec, each second '
-                    'dealing 12% of your attack power as Nature damage and a Toxin to every enemy in it.',
+                    'dealing 16% of your attack power as Nature damage and a Toxin to every enemy in it.',
      'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags0': 0, 'Category': 0,
-                            'CategoryRecoveryTime': 0, 'RecoveryTime': 30000, 'ManaCost': 35, 'SpellMechanic': 0,
+                            'CategoryRecoveryTime': 0, 'RecoveryTime': 15000, 'ManaCost': 35, 'SpellMechanic': 0,
                             'RangeIndex': RANGE_20, 'AuraInterruptFlags': 0, 'BaseLevel': 1, 'SpellLevel': 1},
      'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
                      'TargetA': TARGET_UNIT_DEST_AREA_ENEMY, 'TargetB': 0, 'RadiusIndex': RADIUS_8}},

@@ -1203,8 +1203,14 @@ def build_spells(spells, icon_id):
             row[column] = 0
         row[FIELDS['SpellIconID']] = icon_id[spell['icon']]
         row[FIELDS['ActiveIconID']] = 0
+        # A two weapon ability: the client's own line says one one-hander ("Requires One-Handed Melee Weapon", from
+        # its main hand check); the description says both hands (the server checks the off hand,
+        # spell_titan_dh_dual_weapons).
+        description = spell.get('description', '')
+        if spell.get('two_weapons') and description:
+            description += '\n\nRequires a one-handed weapon in each hand.'
         for base, text in ((NAME, spell['name']), (RANK, spell.get('rank', '')),
-                           (DESCRIPTION, spell.get('description', '')),
+                           (DESCRIPTION, description),
                            (TOOLTIP, spell.get('tooltip', ''))):
             row[base] = spells.add_string(text)     # enUS; no text in the other locales
             for locale in range(1, 16):
@@ -1562,6 +1568,7 @@ THUNDER_CLAP = (6343, 8198, 8204, 8205, 11580, 11581, 25264, 47501, 47502)
 SINISTER_STRIKE = (1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294, 26861, 26862, 48637, 48638)
 HEARTHSTONE = 8690
 ELEMENTAL_MASTERY, SPELL_ATTR0_COOLDOWN_ON_EVENT = 16166, 0x02000000
+NATURES_GRACE, WARLOCK_FAMILY = (16880, 61345, 61346), 5
 ENVENOM = (32645, 32684, 57992, 57993)     # any poison opens it (the server checks), not Deadly Poison's aura state
 
 
@@ -1615,6 +1622,21 @@ def hero_tuning(spells):
     row = list(spells.rows[ELEMENTAL_MASTERY])
     row[FIELDS['Attributes']] &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT
     spells.rows[ELEMENTAL_MASTERY] = tuple(row)
+    # The Warlock's Death Coil is Mortal Coil (its later name): the Death Knight's shares its name, and the game and
+    # Wildcard (its reroll blacklist, its lists) tell abilities apart by name. hero_resources.cpp renames it too.
+    for key, row in list(spells.rows.items()):
+        if row[FIELDS['SpellFamilyName']] == WARLOCK_FAMILY and spells.string(row[NAME]) == 'Death Coil':
+            row = list(row)
+            row[NAME] = spells.add_string('Mortal Coil')
+            spells.rows[key] = tuple(row)
+    # Nature's Grace: any of the Hero's Nature or Arcane spells (hero_class.sql's spell_proc row), not only the
+    # Druid's.
+    for rank in NATURES_GRACE:
+        row = list(spells.rows[rank])
+        row[DESCRIPTION] = spells.add_string(
+            'Your non-periodic critical strikes with Nature and Arcane spells (any class\'s) have a $h% chance to '
+            'grace you with a blessing of nature, increasing your spell casting speed by $16886s1% for $16886d.')
+        spells.rows[rank] = tuple(row)
     # Envenom on a target with any of the Hero's poisons (hero_equipment.cpp checks): no aura state needed.
     for rank in ENVENOM:
         row = list(spells.rows[rank])

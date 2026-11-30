@@ -503,6 +503,11 @@ public:
             spellInfo->Attributes &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT;
         if (std::find(ENVENOM.begin(), ENVENOM.end(), spellInfo->Id) != ENVENOM.end())
             spellInfo->TargetAuraState = 0;
+        // The Warlock's Death Coil is Mortal Coil: the Death Knight's shares its name, and Wildcard tells abilities
+        // apart by name (its lists, the reroll blacklist). The client patch renames it too (patch_spells.py).
+        if (spellInfo->SpellFamilyName == SPELLFAMILY_WARLOCK && spellInfo->SpellName[0]
+            && std::string_view(spellInfo->SpellName[0]) == "Death Coil")
+            spellInfo->SpellName[0] = "Mortal Coil";
 
         // Mana costs are 35% of the game's (spells needing mana cost too much for a Hero of every class's spells),
         // rounded to the nearest; the client patch cuts its copy the same way (patch_spells.py, reduce_mana_costs).
