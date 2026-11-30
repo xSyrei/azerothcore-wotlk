@@ -3813,3 +3813,130 @@ ICONS += [MAGMA_ICON, LEGION_ICON, PENITENT_ICON, 'Spell_Fire_MoltenBlood', 'Spe
           'Spell_Fire_FelFire', 'Spell_Fire_Felimmolation', 'Spell_Shadow_SummonFelGuard', 'Spell_Shadow_DemonicPact',
           'Spell_Fire_FelFlameRing', 'Ability_Warlock_DemonicEmpowerment', 'Spell_Holy_SearingLight',
           'Spell_Holy_Absolution', 'Spell_Holy_PurifyingPower', 'Spell_Holy_SurgeOfLight', 'Spell_Holy_SealOfWrath']
+
+
+# ---- The second batch's new runes (67 on: 94000 + (rune - 67) x 30): 94360 the Soul Harvest, 94390 the Fel Barrage,
+# 94420 the Spellblade; each the rune, its 15 markers (+ slot * 5 + choice) and then its spells. Their icons are
+# Blizzard's for now (the rune art comes later).
+HARVEST_ICON, FEL_BARRAGE_ICON, SPELLBLADE_ICON = 'Spell_Shadow_SoulLeech_3', 'INV_FelBarrage', 'Spell_Fire_FlameBlades'
+ARCANE_SCHOOL = 0x40
+SHADOW_BOLT_FLAGS = (0x1, 0, 0)                     # the Warlock's Shadow Bolt
+MAGE_SPELLS = (0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)  # every Mage spell
+BATCH2_MODIFIERS = [
+    (94361, HARVEST_ICON, [('Bountiful Harvest', 'Agonized Souls', 'Siphoning Harvest', 'Unstable Harvest',
+                            'Haunted Harvest'),
+                           ('Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Haunting Reap', 'Shadow Reaping'),
+                           ('Gathered Souls', 'Soul Echo', 'Wailing Souls', 'Tormented Souls', 'Soul Trance')]),
+    (94391, FEL_BARRAGE_ICON, [('Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Demonic Glaives',
+                                'Vengeful Glaives'),
+                               ('Fel Bombardment', 'Searing Bolts', 'Focused Fire', 'Volatile Glaives',
+                                'Searing Gaze'),
+                               ('Lasting Overcharge', 'Chaos Gaze', 'Barrage Glaives', 'Momentum', 'Burning Gaze')]),
+    (94421, SPELLBLADE_ICON, [('Critical Charge', 'Battle Tempo', 'Blink Strike', 'Searing Edge', 'Frost Tempo'),
+                              ('Overload', 'Spellfury', 'Kindled Discharge', 'Echoing Discharge', 'Arcane Rupture'),
+                              ('Spellsurge', 'Blade Momentum', 'Elemental Rhythm', 'Residual Charge',
+                               'Arcane Attunement')]),
+]
+BATCH2_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                      hidden=True)
+                 for first, icon, modifiers in BATCH2_MODIFIERS
+                 for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+BATCH2_SPELLS += [
+    # The Soul Harvest.
+    buff(94360, 'Rune of the Soul Harvest', HARVEST_ICON,
+         'Your Corruption and Unstable Affliction ticks harvest Soul Fragments; Drain Soul reaps them.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94376, 'Soul Fragments', 'Spell_Shadow_SoulGem',
+         'Soul Fragments harvested. Each tick of your Drain Soul reaps up to 4.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
+    look(94377, 'Soul Harvest', HARVEST_ICON, 64, TARGET_UNIT_TARGET_ANY),
+    strike(94378, 'Soul Reap', HARVEST_ICON, SHADOW, 3057),
+    strike(94379, 'Soul Echo', HARVEST_ICON, SHADOW, 3057),
+    strike(94380, 'Wailing Souls', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
+    look(94381, 'Wailing Souls', 'Spell_Shadow_PsychicScream', 4801),
+    dot(94382, 'Tormented Souls', 'Spell_Shadow_AbominationExplosion', SHADOW, DURATION_6S,
+        'Shadow damage every second.'),
+    strike(94383, 'Tormented Souls', 'Spell_Shadow_AbominationExplosion', SHADOW),
+    buff(94384, 'Gathered Souls', 'Spell_Shadow_Haunting', 'Shadow damage increased.', DURATION_12S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 1, SHADOW)}),
+    buff(94385, 'Soul Trance', 'Spell_Shadow_Twilight', 'Your next Shadow Bolt is instant and deals 50% more.',
+         DURATION_15S, {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': SHADOW_BOLT_FLAGS},
+                        2: {**aura(AURA_ADD_PCT_MODIFIER, 50, SPELLMOD_DAMAGE), 'Mask': SHADOW_BOLT_FLAGS}}),
+    # The Fel Barrage.
+    buff(94390, 'Rune of the Fel Barrage', FEL_BARRAGE_ICON,
+         'Throw Glaive hangs Fel Glaives over the enemy that rain fel bolts on it; Eye Beam overcharges them.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    harmful(94406, 'Fel Glaive', FEL_BARRAGE_ICON, 'A Fel Glaive hangs overhead, raining fel bolts; a stack a glaive.',
+            DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    melee_strike(94407, 'Fel Bolt', FEL_BARRAGE_ICON, SHADOW),
+    melee_strike(94408, 'Volatile Glaive', FEL_BARRAGE_ICON, SHADOW),
+    dot(94409, 'Searing Bolts', 'Spell_Fire_FelFireNova', SHADOW, DURATION_4S, 'Shadow damage every second.'),
+    strike(94410, 'Searing Bolts', 'Spell_Fire_FelFireNova', SHADOW),
+    harmful(94411, 'Burning Gaze', 'Ability_DemonHunter_EyeBeam', "Takes 20% more from the Demon Hunter's Fel Glaives.",
+            DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    buff(94412, 'Momentum', 'Ability_DemonHunter_FelRush', 'Your Fel Glaives deal 30% more.', DURATION_5S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94413, 'Overcharge', FEL_BARRAGE_ICON, 'Your Fel Glaives fire four times as fast.', DURATION_3S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    # The Spellblade.
+    buff(94420, 'Rune of the Spellblade', SPELLBLADE_ICON,
+         'Your swings strike with the school of your last Mage spell and charge your weapon; Fire Blast, Arcane '
+         'Explosion and Frost Nova discharge it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94436, 'Fire Spellcharge', 'Ability_Mage_MoltenArmor',
+         'Your weapon burns: your next Fire Blast, Arcane Explosion or Frost Nova discharges each Charge.',
+         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    buff(94437, 'Frost Spellcharge', 'Spell_Frost_FrostArmor02',
+         'Your weapon freezes: your next Fire Blast, Arcane Explosion or Frost Nova discharges each Charge.',
+         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    buff(94438, 'Arcane Spellcharge', 'Spell_MageArmor',
+         'Your weapon crackles: your next Fire Blast, Arcane Explosion or Frost Nova discharges each Charge.',
+         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    strike(94439, 'Spellstrike', 'Spell_Fire_FlameBolt', FIRE, 143),
+    strike(94440, 'Spellstrike', 'Spell_Frost_FrostBolt02', FROST, 7906),
+    strike(94441, 'Spellstrike', 'Spell_Arcane_Arcane04', ARCANE_SCHOOL, 268),
+    strike(94442, 'Discharge', 'Spell_Fire_Fireball', FIRE, 67),
+    strike(94443, 'Discharge', 'Spell_Frost_FrostBolt02', FROST, 13),
+    strike(94444, 'Discharge', 'Spell_Arcane_Arcane04', ARCANE_SCHOOL, 13635),
+    buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 15%.', DURATION_5S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 15, 0)}),
+    buff(94446, 'Frost Tempo', 'Spell_Frost_FrostArmor02', 'Attack speed increased by 30%.', DURATION_8S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 30, 0)}),
+    buff(94447, 'Spellsurge', 'Spell_Arcane_FocusedPower', 'Your Mage spells deal more damage.', DURATION_8S,
+         {1: {**aura(AURA_ADD_PCT_MODIFIER, 5, SPELLMOD_DAMAGE), 'Mask': MAGE_SPELLS}}),
+]
+for _spell in BATCH2_SPELLS:
+    _id = _spell['id']
+    if _id in (94360, 94390, 94420):                # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _id == 94420:                                # the swings that land (spell_proc has its rules)
+        _spell['set'] = {**_spell['set'], 'ProcFlags': PROC_DONE_MELEE_AUTO_ATTACK, 'ProcChance': 101}
+    if _id == 94385:                                # Soul Trance: the Warlock's family, one Shadow Bolt
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': WARLOCK_FAMILY, 'ProcCharges': 1}
+    if _id == 94447:                                # Spellsurge: the Mage's family (its amount the server's)
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY}
+    if _id == 94406:                                # a stack a glaive (Ricochet Glaives 5)
+        _spell['set'] = {**_spell['set'], 'StackAmount': 5}
+    if _id == 94383:
+        _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    if _id == 94377:                                # the wisp flies from the enemy to the Hero
+        _spell['set'] = {**_spell['set'], 'Speed': 20.0}
+    # Their looks: Soul Link's on the Fragments, Corruption's on the Tormented and the Fel Glaive, Immolate's flames
+    # on the Searing Bolts, the Curse of the Elements' mark on Burning Gaze, Sprint's on Momentum, the Mage's armors
+    # on the Spellcharges, Icy Veins' on Frost Tempo, Arcane Power's glow on Spellsurge.
+    _visual = {94376: 969, 94382: 8629, 94406: 8629, 94409: 46, 94411: 785, 94412: 6, 94384: 2736, 94385: 2736,
+               94436: 7757, 94437: 124, 94438: 284, 94445: 2736, 94446: 10148, 94447: 4370}.get(_id)
+    if _visual:
+        _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+    if _id == 94413:                                # Fel Barrage's fel hands while the overcharge lasts
+        _spell['visual'] = 'FelBarrage'
+    if _id in (94407, 94408):                       # a small fel fire hit as the bolt lands
+        _spell['visual'] = 'ImmolationAuraPulse'
+    # Struck wherever their target stands (none is a spell the Hero casts).
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += BATCH2_SPELLS
+ICONS += [HARVEST_ICON, FEL_BARRAGE_ICON, SPELLBLADE_ICON, 'Spell_Shadow_Haunting', 'Spell_Shadow_Twilight',
+          'Ability_DemonHunter_EyeBeam', 'Ability_DemonHunter_FelRush', 'Ability_Mage_MoltenArmor',
+          'Spell_Frost_FrostArmor02', 'Spell_MageArmor', 'Ability_Warrior_InnerRage', 'Spell_Arcane_FocusedPower',
+          'Spell_Fire_FelFireNova', 'Spell_Shadow_AbominationExplosion', 'Spell_Shadow_PsychicScream',
+          'Spell_Shadow_SoulGem', 'Spell_Fire_FlameBolt', 'Spell_Frost_FrostBolt02', 'Spell_Arcane_Arcane04',
+          'Spell_Fire_Fireball']
