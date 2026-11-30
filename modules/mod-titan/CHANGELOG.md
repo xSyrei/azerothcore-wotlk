@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **HD Night Elves and Orcs.** Night Elf and Orc men and women use retail's HD models too. Night Elves carry retail's
+  Demon Hunter animations (Blade Dance's three dashes, Fel Rush, the back flip, the glaive throws and strikes) for
+  the Demon Hunter's spells: the old models' versions never actually loaded in game.
 - **HD Humans and Gnome women.** Human men and women and Gnome women use retail's HD models too (Gnome men to
   follow), with retail's skin on the body as well as the face.
 - **HD Draenei and Dwarves.** Draenei and Dwarf men and women use retail's HD models too (hooves, tails, horns,

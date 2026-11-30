@@ -36,7 +36,7 @@ from PIL import Image
 
 import blp
 from creature_gltf_to_m2 import Export, convert
-from retarget_character import KEY_BONES, Model
+from retarget_character import ANIMATIONS as DEMON_HUNTER_ANIMATIONS, KEY_BONES, LOOPS as DEMON_HUNTER_LOOPS, Model
 
 HEAD_SIZE = 1024                                        # the 3.3.5a client crashes on textures over 1024
 SKIN_SIZE = 512                                         # the body's skin (the client paints at 512 at its top setting)
@@ -61,7 +61,7 @@ GEOSETS = {
 }
 # Always shown (0): retail-only groups a bare character shows, and the race's own pieces (horns, tails, jewels).
 ALWAYS = ('Belt', 'Feet', 'Torso', 'HandAttach', 'HeadSwap', 'HeadAttach', 'Headdress', 'Tails', 'Eyes',
-          'Eyebrows')
+          'Eyebrows', 'MiscFeature')
 OPAQUE, CUT_OUT = (0, 0), (0x4, 1)                      # (render flags, blending mode): two-sided, alpha tested
 # Old joints (key bones, and the hands and elbows found from the fingers) -> the retail joint of the same name.
 ANCHORS = ['Root', 'SpineLow', 'Waist', 'ShoulderL', 'ShoulderR', 'ArmL', 'ArmR', 'Head', 'Jaw', '_Breath',
@@ -435,7 +435,18 @@ def build(export_dir, reference_path, race, gender, out_dir):
         'collisionSphereRadius': collision['radius'],
     }
     animations = [(anim_id, [(anim_id, v) for v in range(8)]) for anim_id in sorted(flags) if anim_id != 6]
-    used = {source for _, sources in animations for source in sources if source in export.animations}
+    # The Demon Hunter's animations (Blade Dance, Fel Rush, the glaives: retail's Night Elves have them) in the slots
+    # its spell visuals play (retarget_character.ANIMATIONS, as on the old models), for a race whose export has them
+    def present(source):
+        return all(p in export.animations for p in source) if isinstance(source[0], tuple) else (
+            source in export.animations)
+    for slot, sources in DEMON_HUNTER_ANIMATIONS:
+        found = [s for s in sources if present(s)]
+        if found:
+            animations = [a for a in animations if a[0] != slot] + [(slot, found)]
+            flags[slot] = 0 if slot in DEMON_HUNTER_LOOPS else 1     # once (SEQUENCE_ONCE), but the loops
+    used = {part for _, sources in animations for source in sources
+            for part in (source if isinstance(source[0], tuple) else (source,)) if part in export.animations}
     for key in [k for k in export.animations if k not in used and k != (1, 0)]:
         del export.animations[key]
     thin_animations(export, used | {(1, 0)} if (1, 0) in export.animations else used)

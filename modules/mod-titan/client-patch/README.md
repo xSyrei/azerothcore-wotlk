@@ -208,7 +208,11 @@ Blizzard animation each stands in for (Whirlwind, Attack1H, Special1H, AttackThr
 weapon and body flags make them upper-body actions that play over running and over the idle and ready stances,
 and that animation is the fallback a model without the new one plays.
 
-Done: Night Elf male and female. Other races play the fallback (Whirlwind for Blade Dance, and so on).
+Night Elf male and female, now in their HD models (`character_gltf_to_m2.py` puts these same sources in these slots
+for any race whose export has them: retail's Night Elves do). The patched old models were written over Blizzard's
+own path and never won over Blizzard's patches in `Data\\`, so they never showed; `CHARACTERS` is empty and the old
+models stay only as the HD conversion's reference. Other races play the fallback (Whirlwind for Blade Dance, and so
+on).
 
 The retail export is pruned to the skeleton and these animations (`models/prune_gltf.py --skeleton`; the bone
 pivots are read from the glTF's nodes, so its mesh `.bin` is not needed):
@@ -221,7 +225,7 @@ python3 models/prune_gltf.py <export>/nightelffemale_hd.gltf models/characters/n
 ## HD character models (retail)
 
 Retail's HD player models in place of Blizzard's 3.3.5a ones, race by race (`build_patch.py`'s `HD_CHARACTERS`; so
-far Blood Elves, Draenei, Dwarves and Humans, male and female, and Gnome women). `models/character_gltf_to_m2.py` converts a wow.export glTF of
+far Blood Elves, Draenei, Dwarves, Humans, Night Elves and Orcs, male and female, and Gnome women). `models/character_gltf_to_m2.py` converts a wow.export glTF of
 `character/<race>/<sex>/<race><sex>_hd.m2`; its output is kept in `models/characters_hd/<race>_<sex>/` (the exports
 are ~100 MB each) and goes into an archive of its own, `dist/patch-4.MPQ`, installed as **`Data\\patch-4.MPQ`** (the
 main Data folder; with the models in it, `patch-enUS-4.MPQ` passed GitHub's 100 MB a file), at a path of its own,

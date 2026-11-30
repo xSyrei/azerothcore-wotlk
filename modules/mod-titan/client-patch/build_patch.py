@@ -87,15 +87,13 @@ CREATURES = [
 ]
 # (retail glTF folder, Blizzard's 3.3.5a model, client path): character models given the Demon Hunter's
 # animations (models/retarget_character.py)
-CHARACTERS = [
-    ('models/characters/nightelf_male/retail', 'models/characters/nightelf_male/NightElfMale.m2',
-     'Character\\NightElf\\Male\\NightElfMale.m2'),
-    ('models/characters/nightelf_female/retail', 'models/characters/nightelf_female/NightElfFemale.m2',
-     'Character\\NightElf\\Female\\NightElfFemale.m2'),
-]
+# None now: written over Blizzard's own path they never won over Blizzard's patches in Data\\ (the game kept the old
+# model), and the HD Night Elves (HD_CHARACTERS) carry the Demon Hunter's animations themselves.
+CHARACTERS = []
 # Races and sexes with retail's HD model (models/characters_hd/<race>_<sex>/, models/character_gltf_to_m2.py)
 HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male'), ('Draenei', 'Female'),
-                 ('Dwarf', 'Male'), ('Dwarf', 'Female'), ('Gnome', 'Female'), ('Human', 'Male'), ('Human', 'Female')]
+                 ('Dwarf', 'Male'), ('Dwarf', 'Female'), ('Gnome', 'Female'), ('Human', 'Male'), ('Human', 'Female'),
+                 ('NightElf', 'Male'), ('NightElf', 'Female'), ('Orc', 'Male'), ('Orc', 'Female')]
 DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc', 'ItemDisplayInfo.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
@@ -134,7 +132,8 @@ def main():
         # Retail's HD character models (models/character_gltf_to_m2.py's output, kept as built), at paths of their own
         # (Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2): a file at Blizzard's path never won over Blizzard's
         # own patches in Data\\. patch_characters.py points the race's model rows there. They go in an archive of
-        # their own, dist/patch-4.MPQ (installed as Data\\patch-4.MPQ): with them this one passed GitHub's 100 MB a file.
+        # their own, dist/patch-4.MPQ (installed as Data\\patch-4.MPQ): with them this one passed GitHub's 100 MB a
+        # file.
         characters = []
         for race, sex in HD_CHARACTERS:
             source = HERE / 'models' / 'characters_hd' / f'{race.lower()}_{sex.lower()}'
