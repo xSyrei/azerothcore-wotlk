@@ -129,6 +129,8 @@ namespace Wildcard
     Ability const* TalentAbility(uint32 talentId);
     // Unlearns every rank of an ability, and its companion spells.
     void Unlearn(Player* player, Ability const& ability);
+    // After `gone` was rerolled away: unlearns what needed it and has no other need met (and so on); returns them.
+    std::vector<Ability const*> RemoveDependents(Player* player, Ability const& gone);
     // Unlearns every offered ability (the kit and later Wildcard abilities; talents stay).
     uint32 ClearAbilities(Player* player);
     // The Wildcard abilities the Hero knows (what picks and rolls give; not companions). Before the kit locks: the

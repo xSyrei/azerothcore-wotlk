@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Fixed: Heroes losing abilities at login.** Every login took away any ability whose need the Wildcard check did
+  not see met (rolled before the new rules, or needing a spell that loads later) and rolled it anew. Logging in
+  never takes an ability any more; only a reroll does, of what needed only the ability rerolled away.
 - **Classless window: talents in the search, counted once.** The search box finds talents as well as abilities:
   the talent panel lists every class's talents that match (yours lit, with your ranks), and the Talents tab filters
   your own. Talent counts count each talent once (a 5/5 talent is 1, not 5): "Your Talents" and each tree's title,
@@ -62,8 +65,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
     Embrace (Drain Life), Lethal Shots, Sudden Death (Execute), Kindred Spirits (a pet), Impact (Fire Blast),
     Empowered Renew, Abomination's Might, and every talent whose words name an ability: it no longer comes for any
     ability of its class.
-  - **What you already have is kept straight:** an ability whose need is gone (Ambush after Stealth was rerolled
-    away) is taken away and rolled anew, as you log in or level.
+  - **What a reroll strands goes with it:** rerolling away an ability takes what needed only it (Ambush when Stealth
+    goes), and rolls each anew at once, free.
   - **Roles weigh properly.** Your role's own abilities are three times as likely; a tank also rolls any damage (it
     all holds threat) and a healer spell damage, less often; tank-only abilities (Shear, Soul Cleave, Shield Slam,
     Revenge, Maul...) never come to a damage dealer, while Immolation Aura comes to both. Arcane Power and the like

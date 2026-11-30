@@ -65,7 +65,9 @@
 //   three times as likely as the other damage a tank or healer may take, utility half. Tank-only abilities (Shear,
 //   Shield Slam) never come to a damage dealer. Tome of Selection picks are free.
 // - What an ability needs (Requires: a form, Stealth, a pet, a partner, Paired) is checked as it is rolled and kept
-//   up: one whose need is gone (Stealth rerolled away under Ambush) is unlearned and rolled anew (RemoveOrphans).
+//   up as the Hero rerolls: one needing only what was rerolled away (Ambush when Stealth goes) is rolled anew with
+//   it (RemoveDependents, StrandedBy). Never at login: abilities rolled under older rules, or needing what loads later (a
+//   rune's spell, a spec's), stay.
 //   A talent the core scripts must name an ability the Hero knows in its words (talent_mentions.h).
 // - Talent ranks go to talents for abilities the Hero knows: a talent modifying spells (its class masks) needs a
 //   known ability it modifies; a scripted one (no masks, a dummy) a known ability of its class. When none is left,
@@ -1678,24 +1680,32 @@ namespace
         return removed;
     }
 
-    // Unlearns every ability the Hero knows whose need is no longer met (a form, Stealth, a pet, a partner: Requires),
-    // again until none is left (one going can strand another); returns how many went.
-    uint32 RemoveOrphans(Player* player)
+    // After `gone` was rerolled away: unlearns the abilities that named it as a need and no longer have one (Ambush
+    // when Stealth goes), and those that needed them in turn; returns them. Only these: an ability rolled under older
+    // rules, or whose need is held some way the check misses, is never taken.
+    std::vector<Ability const*> StrandedBy(Player* player, Ability const& gone)
     {
-        uint32 removed = 0;
-        for (bool again = true; again;)
+        std::vector<Ability const*> removed;
+        std::vector<uint32> lost = { gone.Ranks.front().SpellId };
+        while (!lost.empty())
         {
-            again = false;
+            uint32 firstRank = lost.back();
+            lost.pop_back();
             for (Ability const& ability : Abilities())
-                if (ability.Offered && !ability.Requires.empty() && KnownRank(player, ability) >= 0
-                    && !MeetsRequirements(player, ability))
-                {
-                    LOG_DEBUG("module", "Wildcard: {} loses {}: what it needs is gone", player->GetName(),
-                        FirstRankName(ability.Ranks.front().SpellId));
-                    Unlearn(player, ability);
-                    ++removed;
-                    again = true;
-                }
+            {
+                if (!ability.Offered || KnownRank(player, ability) < 0 || MeetsRequirements(player, ability))
+                    continue;
+                bool named = std::any_of(ability.Requires.begin(), ability.Requires.end(),
+                    [firstRank](std::vector<uint32> const& givers)
+                    { return std::find(givers.begin(), givers.end(), firstRank) != givers.end(); });
+                if (!named)
+                    continue;
+                LOG_DEBUG("module", "Wildcard: {} loses {} with {}", player->GetName(),
+                    FirstRankName(ability.Ranks.front().SpellId), FirstRankName(firstRank));
+                Unlearn(player, ability);
+                removed.push_back(&ability);
+                lost.push_back(ability.Ranks.front().SpellId);
+            }
         }
         return removed;
     }
@@ -1834,10 +1844,8 @@ namespace
             return;
         uint8 level = player->GetLevel();
 
-        // Banned abilities go, and are owed again (rolled anew below); so does an ability whose need is gone (Ambush
-        // after Stealth was rerolled away), once the kit has locked.
-        uint32 orphans = IsKitLocked(player) ? RemoveOrphans(player) : 0;
-        if (uint32 removed = RemoveBanned(player) + orphans)
+        // Banned abilities go, and are owed again (rolled anew below).
+        if (uint32 removed = RemoveBanned(player))
         {
             uint32 granted = player->GetPlayerSetting(SETTING_SOURCE, SETTING_ABILITIES_GRANTED).value;
             player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_ABILITIES_GRANTED,
@@ -2809,6 +2817,11 @@ namespace Wildcard
             candidates.size());
         Learn(player, *ability, what);
         return ability;
+    }
+
+    std::vector<Ability const*> RemoveDependents(Player* player, Ability const& gone)
+    {
+        return StrandedBy(player, gone);
     }
 
     void Unlearn(Player* player, Ability const& ability)

@@ -26,6 +26,8 @@
 #include "DatabaseEnv.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringConvert.h"
 #include "StringFormat.h"
 #include "Tokenize.h"
@@ -666,6 +668,17 @@ namespace
                 return;
             }
             Wildcard::Unlearn(player, *old);
+            // What needed only the old one (Ambush when Stealth goes) is rolled anew with it, free.
+            for (Wildcard::Ability const* stranded : Wildcard::RemoveDependents(player, *old))
+                if (Wildcard::Ability const* replaced = Wildcard::GrantRandom(player, "rolled anew for"))
+                {
+                    SpellInfo const* lost = sSpellMgr->GetSpellInfo(stranded->Ranks.front().SpellId);
+                    SpellInfo const* need = sSpellMgr->GetSpellInfo(old->Ranks.front().SpellId);
+                    if (lost && need)
+                        handler.PSendSysMessage("{} needed {} and was rolled anew.", lost->SpellName[0],
+                            need->SpellName[0]);
+                    Classless::Reveal(player, *replaced, player->GetLevel());
+                }
             Wildcard::CountReroll(player);
             Cards::SpendEye(player, false);
             Classless::Reveal(player, *rolled, player->GetLevel());
