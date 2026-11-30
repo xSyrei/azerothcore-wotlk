@@ -24,6 +24,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
+#include <algorithm>
 #include <array>
 #include <unordered_set>
 
@@ -42,6 +43,10 @@ namespace
     // tank's or a damage dealer's own healing (Death Strike, leech, potions) is not cut. (It was the Healer role's
     // aura, 30% less healing done: it cut a healer's every heal, and only a healer's.)
     constexpr float HEALER_HEALING = 0.7f;
+    // A rune heal (one hit, or one tick) restores at most this share of its target's maximum health, whatever is
+    // stacked behind it (rune power, crits, every healing bonus of every class a Hero gathers): reports of 100,000
+    // heals.
+    constexpr float RUNE_HEAL_MOST = 0.40f;
     // A tank deals 15% more on top, everything they (and their pets) deal to a creature: their abilities, swings and
     // runes (the rework left a tank's damage short; most of it is their own abilities): the Hero holding one of the
     // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
@@ -134,27 +139,33 @@ public:
     {
         Player* player = healer ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
         bool rune = heal && spellInfo && HEALING.count(spellInfo->Id) && player;
+        uint32 uncapped = 0;
         if (rune)
         {
             Raise(heal, RUNE_HEALING_POWER * (LegendaryRunes::HoldsHealerRune(player) ? HEALER_HEALING : 1.0f));
+            uncapped = heal;
+            if (target)
+                heal = std::min<uint32>(heal, uint32(float(target->GetMaxHealth()) * RUNE_HEAL_MOST));
             lastHealSpell = spellInfo->Id;
             lastHealAmount = heal;
         }
         else if (heal && spellInfo && player && Wildcard::IsHealerHeal(spellInfo->Id))
             Raise(heal, HEALER_HEALING);
-        TraceHeal(target, healer, heal, spellInfo, rune);
+        TraceHeal(target, healer, uncapped > heal ? uncapped : heal, spellInfo, rune, uncapped > heal);
     }
 
     // .runedebug: every heal of the Hero's (or what is theirs) worth a tenth of its target's health or more, told to
     // the Hero: its spell, its amount, and whether the runes' power raised it (3 times).
-    static void TraceHeal(Unit* target, Unit* healer, uint32 heal, SpellInfo const* spellInfo, bool raised)
+    static void TraceHeal(Unit* target, Unit* healer, uint32 heal, SpellInfo const* spellInfo, bool raised,
+        bool capped = false)
     {
         Player* player = healer ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
         if (!player || !target || !spellInfo || !LegendaryRunes::IsDebugging(player)
             || heal * 10 < target->GetMaxHealth())
             return;
-        ChatHandler(player->GetSession()).PSendSysMessage("|cff66ff66[heal]|r {} ({}) on {}: {}{}",
-            spellInfo->SpellName[0], spellInfo->Id, target->GetName(), heal, raised ? " (rune power x3)" : "");
+        ChatHandler(player->GetSession()).PSendSysMessage("|cff66ff66[heal]|r {} ({}) on {}: {}{}{}",
+            spellInfo->SpellName[0], spellInfo->Id, target->GetName(), heal, raised ? " (rune power x3)" : "",
+            capped ? " (cut to 40% of their health)" : "");
     }
 
     // A shield of the runes', as it is made (or made again: the core recalculates its amount before this).

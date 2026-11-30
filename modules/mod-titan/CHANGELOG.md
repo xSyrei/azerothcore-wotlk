@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **No rune heal can restore more than 40% of its target's health in one hit (or one tick)**, however many healing
+  bonuses are stacked behind it (reports of 100,000 heals). `.runedebug` names any heal the cap cut, and by how much.
 - **Poison Bomb**: a 15 sec cooldown (was 30), and its cloud deals 16% of your attack power a second (was 12%).
 - **Fixed: a rune's replacement left its base behind**: Red Communion's Blood Boil sat beside your own in the
   spellbook, and your own could be cast off its cooldown. Every rune's replacement now overwrites its base until the
