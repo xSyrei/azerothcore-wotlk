@@ -3575,3 +3575,123 @@ ICONS += [SWORN_ICON, PYRE_ICON, SILVER_ICON, RELIQUARY_ICON, WHISPERS_ICON, SER
           'Spell_Shadow_Dispersion',
           'Spell_Shadow_ShadowWordPain', 'Spell_Holy_GuardianSpirit', 'Spell_Shaman_AncestralAwakening',
           'Spell_Holy_InnerFire', 'Ability_Druid_TreeofLife', 'Spell_Holy_CircleOfRenewal']
+# ---- The second batch's new runes (runes.cpp's sections of theirs; each one's doc in the rework's plans), 94000 +
+# (rune id - 67) x 30: 94180 the Magma Heart, 94210 the Infernal Legion, 94240 the Penitent Flame; each the rune, its
+# 15 markers (+ slot * 5 + choice) and then its spells. Their icons are Blizzard's for now (the integrator paints
+# theirs).
+MAGMA_ICON, LEGION_ICON, PENITENT_ICON = 'Spell_Fire_Volcano', 'Spell_Shadow_SummonImp', 'Spell_Holy_SearingLightPriest'
+CHAIN_LIGHTNING_FLAGS, LIGHTNING_BOLT_FLAGS, LAVA_BURST_FLAGS = (0x2, 0, 0), (0x1, 0, 0), (0, 0x1000, 0)
+SOUL_FIRE_FLAGS, SMITE_FLAGS, HOLY_FIRE_FLAGS = (0, 0x80, 0), (0x80, 0, 0), (0x100000, 0, 0)
+FIRE_AND_SHADOW = FIRE | SHADOW
+SECOND_BATCH_MODIFIERS = [
+    (94181, MAGMA_ICON, [('Overcharge', 'Smoldering Core', 'Earthen Core', 'Thunderous Heart', 'Fulgurite'),
+                         ('Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'),
+                         ('Searing Pool', 'Obsidian Pool', 'Shocking Pool', 'Conductive Pool', 'Heartfire Pool')]),
+    (94211, LEGION_ICON, [('Twin Summons', 'Searing Summons', "Legion's Reach", 'Felguard Vanguard', 'Infernal Brand'),
+                          ('Violent Implosion', 'Wide Implosion', 'Soul Harvest', 'Rising Legion',
+                           "Felguard's Arrival"),
+                          ('Demonic Pact', 'Burning Legion', 'Corrupted Legion', 'Frenzied Imps', 'Empowered Legion')]),
+    (94241, PENITENT_ICON, [('Zealous Fire', 'Deep Penitence', "Mind's Fervor", 'Painful Penitence', 'Sacred Kindling'),
+                            ('Wrath of the Light', 'Spreading Penance', 'Lingering Zeal', 'Kindled Censer',
+                             'Lashing Penance'),
+                            ('Searing Brand', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame', "Martyr's Mark")]),
+]
+SECOND_BATCH = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                     hidden=True)
+                for first, icon, modifiers in SECOND_BATCH_MODIFIERS
+                for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+# The markers that carry what they do to the class's own spells (their family: the client honours it too): Flowing
+# Lava (Lava Burst's cooldown 3 sec shorter), Kindled Censer (Holy Fire's 4 sec shorter).
+for _spell in SECOND_BATCH:
+    _change = {94190: (SHAMAN_FAMILY, LAVA_BURST_FLAGS, -3000),
+               94249: (PRIEST_FAMILY, HOLY_FIRE_FLAGS, -4000)}.get(_spell['id'])
+    if _change:
+        _family, _flags, _value = _change
+        _spell['effects'] = {1: {**aura(AURA_ADD_FLAT_MODIFIER_, _value, SPELLMOD_COOLDOWN), 'Mask': _flags}}
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': _family}
+SECOND_BATCH += [
+    # The Magma Heart.
+    buff(94180, 'Rune of the Magma Heart', MAGMA_ICON,
+         'Chain Lightning and Lightning Bolt fill your Heart with Magma from Flame Shocked enemies; Lava Burst on a '
+         'Flame Shocked enemy erupts it into a Lava Pool.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94196, 'Magma', 'Spell_Fire_MoltenBlood',
+         'Magma in your Heart. Lava Burst on an enemy burning with your Flame Shock erupts it all.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
+    strike(94197, 'Eruption', 'Spell_Shaman_LavaBurst', FIRE, 3445),
+    look(94198, 'Eruption', 'Spell_Shaman_LavaBurst', 14908),
+    {key: value for key, value in ground(94199, 'Lava Pool', 'Spell_Shaman_LavaFlow', None, DURATION_8S).items()
+     if key != 'visual'},
+    strike(94200, 'Lava Pool', 'Spell_Shaman_LavaFlow', FIRE),
+    strike(94201, 'Aftershock', 'Spell_Nature_Earthquake', FIRE, 3445),
+    family_mod(94202, 'Surging Magma', 'Spell_Fire_LavaSpawn',
+               'Your next 2 Chain Lightnings or Lightning Bolts are instant.', DURATION_15S, SHAMAN_FAMILY,
+               tuple(a | b for a, b in zip(CHAIN_LIGHTNING_FLAGS, LIGHTNING_BOLT_FLAGS)), AURA_ADD_PCT_MODIFIER,
+               SPELLMOD_CASTING_TIME, -100),
+    family_mod(94203, 'Conductive Pool', 'Spell_Nature_ChainLightning',
+               'Chain Lightning strikes 2 more enemies while your Lava Pool burns.', DURATION_8S, SHAMAN_FAMILY,
+               CHAIN_LIGHTNING_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_JUMP_TARGETS, 2),
+    harmful(94204, 'Obsidian Pool', 'Spell_Shaman_LavaFlow', "Takes 10% more of the shaman's Fire damage.",
+            DURATION_2S, aura(AURA_DUMMY, 1, 0), FIRE),
+    # The Infernal Legion.
+    buff(94210, 'Rune of the Infernal Legion', LEGION_ICON,
+         'Shadow Bolt and Incinerate call Wild Imps; Soul Fire casts faster for each and implodes them on its '
+         'target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94226, 'Legion', LEGION_ICON, 'Wild Imps at your side. Soul Fire casts faster for each and implodes them.',
+         DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -1000, SPELLMOD_CASTING_TIME),
+                                 'Mask': SOUL_FIRE_FLAGS}}, stacks=8),
+    strike(94227, 'Fel Firebolt', 'Spell_Fire_FelFire', FIRE),
+    look(94228, 'Fel Firebolt', 'Spell_Fire_FelFire', 67, TARGET_UNIT_TARGET_ANY),
+    strike(94229, 'Implosion', 'Spell_Fire_Felimmolation', FIRE, 5199),
+    strike(94230, 'Felguard', 'Spell_Shadow_SummonFelGuard', FIRE),
+    buff(94231, 'Demonic Pact', 'Spell_Shadow_DemonicPact', 'Fire and Shadow damage increased.', DURATION_INFINITE,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, FIRE_AND_SHADOW)}, stacks=8),
+    dot(94232, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE, DURATION_6S, 'Fire damage every second.'),
+    strike(94233, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE),
+    buff(94234, 'Empowered Legion', 'Ability_Warlock_DemonicEmpowerment', 'Your Wild Imps throw twice as fast.',
+         DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+    # The Penitent Flame.
+    harmful(94256, 'Penitent Flame', 'Spell_Holy_SearingLight',
+            "Burns harder for each Fervor; the priest's next Holy Fire absolves it.", DURATION_12S,
+            aura(AURA_DUMMY, 1, 0), HOLY),
+    buff(94240, 'Rune of the Penitent Flame', PENITENT_ICON,
+         'Holy Fire lights the Penitent Flame; each Smite on it adds a Fervor; the next Holy Fire absolves it.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(94257, 'Penitent Flame', 'Spell_Holy_SearingLight', HOLY),
+    strike(94258, 'Absolution', 'Spell_Holy_Absolution', HOLY, 324),
+    look(94259, 'Absolution', 'Spell_Holy_Absolution', 3643),
+    dot(94260, 'Smoldering Penance', 'Spell_Holy_PurifyingPower', HOLY, DURATION_6S, 'Holy damage every second.'),
+    strike(94261, 'Smoldering Penance', 'Spell_Holy_PurifyingPower', HOLY),
+    family_mod(94262, 'Surging Flame', 'Spell_Holy_SurgeOfLight', 'Your next Smite is instant.', DURATION_10S,
+               PRIEST_FAMILY, SMITE_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
+    harmful(94263, "Martyr's Mark", 'Spell_Holy_SealOfWrath', "Takes 10% more of the priest's Holy damage.",
+            DURATION_10S, aura(AURA_DUMMY, 1, 0), HOLY),
+]
+for _spell in SECOND_BATCH:
+    _id = _spell['id']
+    if _id in (94180, 94210, 94240):                # the runes' own auras: hidden as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _id == 94202:                                # Surging Magma: 2 casts
+        _spell['set'] = {**_spell['set'], 'ProcCharges': 2}
+    if _id in (94203, 94226):                       # held as long as the server says, never spent by a cast
+        _spell['set'] = {**_spell['set'], 'ProcCharges': 0}
+    if _id == 94226:                                # Soul Fire's cast: the Warlock's family
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': WARLOCK_FAMILY}
+    if _id == 94228:                                # the imp's missile flies (Firebolt's speed)
+        _spell['set'] = {**_spell['set'], 'Speed': 16.0}
+    if _id == 94256:                                # a stack a Fervor (Deep Penitence 8)
+        _spell['set'] = {**_spell['set'], 'StackAmount': 8}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}    # they land wherever their target stands
+# Their looks: Blizzard's (Elemental Mastery's fire on the Hero holding Magma, Flamestrike's burning ground, a surge
+# on the instant casts; Demonic Empowerment's glow on the legion's buffs; Holy Fire's flames on the Penitent Flame;
+# the marks' glow on the pool's and the Martyr's marks).
+for _visual, _ids in ((290, (94196,)), (10383, (94199,)), (2736, (94202, 94203, 94262)),
+                      (13422, (94226, 94231, 94234)), (3400, (94256, 94260)), (785, (94204, 94263))):
+    for _spell in SECOND_BATCH:
+        if _spell['id'] in _ids:
+            _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+SPELLS += SECOND_BATCH
+ICONS += [MAGMA_ICON, LEGION_ICON, PENITENT_ICON, 'Spell_Fire_MoltenBlood', 'Spell_Shaman_LavaBurst',
+          'Spell_Shaman_LavaFlow', 'Spell_Nature_Earthquake', 'Spell_Fire_LavaSpawn', 'Spell_Nature_ChainLightning',
+          'Spell_Fire_FelFire', 'Spell_Fire_Felimmolation', 'Spell_Shadow_SummonFelGuard', 'Spell_Shadow_DemonicPact',
+          'Spell_Fire_FelFlameRing', 'Ability_Warlock_DemonicEmpowerment', 'Spell_Holy_SearingLight',
+          'Spell_Holy_Absolution', 'Spell_Holy_PurifyingPower', 'Spell_Holy_SurgeOfLight', 'Spell_Holy_SealOfWrath']

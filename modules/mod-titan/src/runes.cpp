@@ -158,6 +158,9 @@ namespace
     constexpr uint8 RUNE_SOUL_RELIQUARY = 64;
     constexpr uint8 RUNE_THOUSAND_WHISPERS = 65;
     constexpr uint8 RUNE_SERAPHIC_FORM = 66;
+    constexpr uint8 RUNE_MAGMA_HEART = 73;          // the second batch's new runes (67-83), each its own doc
+    constexpr uint8 RUNE_INFERNAL_LEGION = 74;
+    constexpr uint8 RUNE_PENITENT_FLAME = 75;
 
     enum Spells : uint32
     {
@@ -892,6 +895,49 @@ namespace
         SPELL_SERAPH_WINGS              = 93957,    // the wings of light (a look)
         SPELL_SERAPH_TREE               = 93958,    // the Tree of Life's look
         SPELL_SEARING_HALO_DRUID        = 93959,    // Searing Halo's crit on the Druid's heals
+        // The Magma Heart (94180 on: 94000 + (rune - 67) x 30; the rune, its 15 markers, its spells).
+        SPELL_RUNE_MAGMA_HEART          = 94180,
+        SPELL_MAGMA_MODIFIER_FIRST      = 94181,    // + slot * 5 + choice
+        SPELL_MAGMA                     = 94196,    // the Hero's: a stack a Magma
+        SPELL_MAGMA_ERUPTION            = 94197,
+        SPELL_MAGMA_ERUPTION_LOOK       = 94198,    // Fire Nova's ring, cast by the enemy
+        SPELL_LAVA_POOL                 = 94199,    // the ground; its strike 94200
+        SPELL_LAVA_POOL_STRIKE          = 94200,
+        SPELL_MAGMA_AFTERSHOCK          = 94201,
+        SPELL_SURGING_MAGMA             = 94202,    // the next 2 Chain Lightnings or Lightning Bolts instant
+        SPELL_CONDUCTIVE_POOL           = 94203,    // Chain Lightning 2 more targets while the pool burns
+        SPELL_OBSIDIAN_POOL             = 94204,    // in the pool: 10% more of the Hero's Fire damage taken
+        // The Infernal Legion (94210 on).
+        SPELL_RUNE_INFERNAL_LEGION      = 94210,
+        SPELL_LEGION_MODIFIER_FIRST     = 94211,
+        SPELL_LEGION                    = 94226,    // the Hero's: a stack an imp, Soul Fire's cast the faster
+        SPELL_FEL_FIREBOLT              = 94227,
+        SPELL_FEL_FIREBOLT_LOOK         = 94228,    // the imp's missile
+        SPELL_IMPLOSION                 = 94229,
+        SPELL_LEGION_FELGUARD_STRIKE    = 94230,
+        SPELL_DEMONIC_PACT              = 94231,    // the Hero's: 2% more Fire and Shadow damage a stack
+        SPELL_BURNING_LEGION            = 94232,    // its tick 94233
+        SPELL_BURNING_LEGION_TICK       = 94233,
+        SPELL_EMPOWERED_LEGION          = 94234,
+        // The Penitent Flame (94240 on).
+        SPELL_RUNE_PENITENT_FLAME       = 94240,
+        SPELL_PENITENT_MODIFIER_FIRST   = 94241,
+        SPELL_PENITENT_FLAME            = 94256,    // on its enemy: a stack a Fervor
+        SPELL_PENITENT_BURN             = 94257,
+        SPELL_ABSOLUTION                = 94258,
+        SPELL_ABSOLUTION_LOOK           = 94259,    // Holy Nova's ring, cast by the enemy
+        SPELL_SMOLDERING_PENANCE        = 94260,    // its tick 94261
+        SPELL_SMOLDERING_PENANCE_TICK   = 94261,
+        SPELL_SURGING_FLAME             = 94262,    // the next Smite instant
+        SPELL_MARTYRS_MARK              = 94263,    // the enemy takes 10% more of the Hero's Holy damage
+        // The abilities they answer (first ranks).
+        SPELL_THUNDERSTORM              = 51490,
+        SPELL_ELEMENTAL_MASTERY         = 16166,
+        SPELL_DEMONIC_EMPOWERMENT       = 47193,
+        SPELL_SMITE                     = 585,
+        SPELL_HOLY_FIRE                 = 14914,
+        SPELL_PENANCE_BOLT              = 47666,    // the harmful channel's bolts (its ranks 52998-53000)
+        SPELL_PENANCE_DAMAGE_CHANNEL    = 47758,
         // The abilities they answer (first ranks).
         SPELL_CONFLAGRATE               = 17962,
         SPELL_CHAOS_BOLT                = 50796,
@@ -2080,6 +2126,109 @@ namespace
     constexpr int32 GUARDIAN_FLARE_MS = 10000, GUARDIAN_FLARE_SOONER_MS = 10000, REJUVENATING_FLARE_MS = 9000;
     constexpr uint32 TREE_OF_LIFE_DISPLAY = 864;    // SpellShapeshiftForm.dbc: Tree of Life Form's model
 
+    // The Magma Heart's modifiers: slot (0 Overload, 1 Eruption, 2 Pool) x 5 + choice.
+    enum MagmaModifier : uint8
+    {
+        MOD_MAGMA_OVERCHARGE, MOD_MAGMA_SMOLDERING, MOD_MAGMA_EARTHEN, MOD_MAGMA_THUNDEROUS, MOD_MAGMA_FULGURITE,
+        MOD_MAGMA_VIOLENT, MOD_MAGMA_MOLTEN_CORE, MOD_MAGMA_SURGING, MOD_MAGMA_AFTERSHOCK, MOD_MAGMA_FLOWING,
+        MOD_MAGMA_SEARING_POOL, MOD_MAGMA_OBSIDIAN, MOD_MAGMA_SHOCKING, MOD_MAGMA_CONDUCTIVE, MOD_MAGMA_HEARTFIRE,
+    };
+
+    // The Magma Heart's tuning (73_MagmaHeart.md). Chain Lightning and Lightning Bolt add a Magma for each enemy they
+    // strike that burns with the Hero's Flame Shock (10 at most, the buff's stacks, 30 sec from the last). Lava Burst
+    // on a Flame Shocked enemy erupts: 40% of the Hero's Fire spell power and 18% a Magma to every enemy within 8
+    // yards of it (8 at most), the Magma spent, and a Lava Pool there for 8 sec (one: the next moves it): 5% of spell
+    // power a second to every enemy in it (8 yards, 8 at most), and the Hero's Flame Shock on those without it.
+    constexpr uint8 MAGMA_MOST = 10;
+    constexpr float MAGMA_ERUPT_BASE = 0.4f, MAGMA_ERUPT_PER = 0.18f, HEART_RANGE = 8.0f, LAVA_POOL_POWER = 0.05f;
+    constexpr int32 MAGMA_MS = 30000;
+    constexpr uint32 LAVA_POOL_MS = 8000, LAVA_POOL_TICK_MS = 1000;
+    constexpr std::size_t HEART_TARGETS = 8;
+    // Its options: Overcharge (a critical Chain Lightning or Lightning Bolt 3), Smoldering Core (their Flame Shock's
+    // ticks, 1 a second at most), Earthen Core (Earth Shock on a Flame Shocked enemy 3), Thunderous Heart
+    // (Thunderstorm fills it), Fulgurite (Lightning Bolt 2); Violent Eruption (30% more), Molten Core (60% more to
+    // Lava Burst's target), Surging Magma (the next 2 Chain Lightnings or Lightning Bolts instant), Aftershock (2 sec
+    // later 35% again), Flowing Lava (Lava Burst 3 sec sooner: its marker's own); Searing Pool (twice as hard),
+    // Obsidian Pool (10% more of the Hero's Fire damage taken there), Shocking Pool (their Flame Shock 60% more
+    // there), Conductive Pool (Chain Lightning 2 more targets while it burns: the buff's own), Heartfire Pool (every 2
+    // sec it burns 2 or more, a Magma).
+    constexpr uint8 OVERCHARGE_MAGMA = 3, EARTHEN_MAGMA = 3, FULGURITE_MAGMA = 2, HEARTFIRE_AT = 2, HEARTFIRE_EVERY = 2;
+    constexpr float VIOLENT_ERUPTION = 1.3f, MOLTEN_CORE_MORE = 1.6f, MAGMA_AFTERSHOCK_SHARE = 0.35f;
+    constexpr float SEARING_POOL_MORE = 2.0f, OBSIDIAN_MORE = 1.1f, SHOCKING_POOL_MORE = 1.6f;
+    constexpr uint32 SMOLDERING_CORE_MS = 1000, MAGMA_AFTERSHOCK_MS = 2000;
+    constexpr int32 OBSIDIAN_MS = 2000;
+
+    // The Infernal Legion's modifiers: slot (0 Summoning, 1 Command, 2 Pact) x 5 + choice.
+    enum LegionModifier : uint8
+    {
+        MOD_LEGION_TWIN, MOD_LEGION_SEARING, MOD_LEGION_REACH, MOD_LEGION_VANGUARD, MOD_LEGION_BRAND,
+        MOD_LEGION_VIOLENT, MOD_LEGION_WIDE, MOD_LEGION_HARVEST, MOD_LEGION_RISING, MOD_LEGION_ARRIVAL,
+        MOD_LEGION_PACT, MOD_LEGION_BURNING, MOD_LEGION_CORRUPTED, MOD_LEGION_FRENZIED, MOD_LEGION_EMPOWERED,
+    };
+
+    // The Infernal Legion's tuning (74_InfernalLegion.md). Each Shadow Bolt or Incinerate that hits calls a Wild Imp
+    // by its enemy for 15 sec (6 out at most: a new one sends the oldest home); every 2 sec each throws a Fel
+    // Firebolt at the Hero's target (its own enemy when they have none) for 11% of their Fire spell power. Soul Fire
+    // casts 1 sec faster an imp out (5 at most), and as it lands every imp implodes on its target for 55% of spell
+    // power, 35% of that to up to 4 other enemies within 8 yards; the imps gone. Chaos Bolt calls 2; in
+    // Metamorphosis, Shadow Bolt and Incinerate 2.
+    constexpr uint32 NPC_WILD_IMP = 913740, NPC_LEGION_FELGUARD = 913741;
+    constexpr uint8 LEGION_MOST = 6, CHAOS_IMPS = 2;
+    constexpr float FEL_FIREBOLT_POWER = 0.11f, IMPLOSION_POWER = 0.55f, IMPLOSION_SPLASH = 0.35f;
+    constexpr float IMPLOSION_RANGE = 8.0f;
+    constexpr uint32 WILD_IMP_MS = 15000, FEL_FIREBOLT_MS = 2000;
+    constexpr int32 SOUL_FIRE_CUT_MS = 1000, SOUL_FIRE_CUT_MOST = 5;
+    constexpr std::size_t IMPLOSION_OTHERS = 4;
+    // Its options: Twin Summons (a critical Shadow Bolt or Incinerate 2), Searing Summons (Searing Pain one, once
+    // every 6 sec), Legion's Reach (20 sec, 8 out), Felguard Vanguard (every 4th imp brings a Felguard for 12 sec: its
+    // swing every 2 sec strikes its enemy and the 2 nearest within 5 yards for 22% of spell power), Infernal Brand
+    // (Immolate 2); Violent Implosion (35% more), Wide Implosion (the others 80%), Soul Harvest (Soul Fire 12% more an
+    // imp it implodes), Rising Legion (a fresh imp after it), Felguard's Arrival (5 imploded or more: a Felguard for
+    // 10 sec); Demonic Pact (2% more Fire and Shadow damage an imp out), Burning Legion (40% of a bolt again over 6
+    // sec), Corrupted Legion (25% more on an enemy with their Corruption), Frenzied Imps (every 1.5 sec), Empowered
+    // Legion (Demonic Empowerment calls 3, the legion twice as fast for 6 sec).
+    constexpr uint8 TWIN_IMPS = 2, BRAND_IMPS = 2, REACH_MOST = 8, VANGUARD_EVERY = 4, ARRIVAL_AT = 5;
+    constexpr uint8 EMPOWERED_IMPS = 3;
+    constexpr float FELGUARD_POWER = 0.22f, FELGUARD_CLEAVE_RANGE = 5.0f, VIOLENT_IMPLOSION = 1.35f;
+    constexpr float WIDE_IMPLOSION = 0.8f, SOUL_HARVEST_PER = 0.12f, BURNING_LEGION_SHARE = 0.4f;
+    constexpr float CORRUPTED_LEGION = 1.25f, EMPOWERED_FASTER = 2.0f;
+    constexpr int32 DEMONIC_PACT_PER = 2, BURNING_LEGION_MS = 6000, EMPOWERED_LEGION_MS = 6000;
+    constexpr uint32 SEARING_SUMMONS_MS = 6000, REACH_IMP_MS = 20000, VANGUARD_MS = 12000, ARRIVAL_MS = 10000;
+    constexpr uint32 FELGUARD_SWING_MS = 2000, FRENZIED_BOLT_MS = 1500;
+    constexpr std::size_t FELGUARD_CLEAVE = 2;
+
+    // The Penitent Flame's modifiers: slot (0 Fervor, 1 Absolution, 2 Radiance) x 5 + choice.
+    enum PenitentModifier : uint8
+    {
+        MOD_PENITENT_ZEALOUS, MOD_PENITENT_DEEP, MOD_PENITENT_MIND, MOD_PENITENT_PAIN, MOD_PENITENT_KINDLING,
+        MOD_PENITENT_WRATH, MOD_PENITENT_SPREADING, MOD_PENITENT_LINGERING, MOD_PENITENT_CENSER, MOD_PENITENT_LASHING,
+        MOD_PENITENT_SEARING, MOD_PENITENT_SMOLDERING, MOD_PENITENT_SACRED, MOD_PENITENT_SURGING, MOD_PENITENT_MARTYR,
+    };
+
+    // The Penitent Flame's tuning (75_PenitentFlame.md). Holy Fire lights the Penitent Flame on its enemy for 12 sec
+    // (one: Holy Fire elsewhere moves it, its Fervor gone). Each Smite on it adds a Fervor (5 at most) and renews it.
+    // Every second it burns its enemy for 4% of the Hero's Holy spell power and 4% more a Fervor. Holy Fire on it
+    // absolves it first: 50% of spell power and 40% a Fervor to it, 25% of that to up to 4 others within 8 yards; the
+    // new Flame without Fervor. Each Penance bolt on it adds a Fervor.
+    constexpr uint8 FERVOR_MOST = 5;
+    constexpr float PENITENT_BURN = 0.04f, PENITENT_BURN_PER = 0.04f, ABSOLVE_BASE = 0.5f, ABSOLVE_PER = 0.4f;
+    constexpr float ABSOLVE_SPLASH = 0.25f, ABSOLVE_RANGE = 8.0f;
+    constexpr int32 PENITENT_MS = 12000;
+    constexpr uint32 PENITENT_BURN_MS = 1000;
+    constexpr std::size_t ABSOLVE_OTHERS = 4;
+    // Its options: Zealous Fire (a critical Smite 2), Deep Penitence (8), Mind's Fervor (Mind Blast 2), Painful
+    // Penitence (a Shadow Word: Pain tick there 1), Sacred Kindling (Holy Fire's burn there, one every 2 sec); Wrath
+    // of the Light (35% more to it), Spreading Penance (the others 60%), Lingering Zeal (2 kept), Kindled Censer (Holy
+    // Fire 4 sec sooner: its marker's own), Lashing Penance (Penance's end there absolves it at 50%, the Fervor kept);
+    // Searing Brand (50% hotter), Smoldering Penance (35% of the absolution again over 6 sec on each struck), Sacred
+    // Fire (Smite and Holy Fire 20% more there), Surging Flame (a critical Smite there: the next instant), Martyr's
+    // Mark (an absolution's enemy takes 10% more of their Holy damage for 10 sec).
+    constexpr uint8 ZEALOUS_FERVOR = 2, DEEP_FERVOR_MOST = 8, MIND_FERVOR = 2, LINGERING_FERVOR = 2;
+    constexpr float WRATH_OF_THE_LIGHT = 1.35f, SPREADING_PENANCE = 0.6f, LASHING_PENANCE = 0.5f;
+    constexpr float SEARING_BRAND = 1.5f, SMOLDERING_PENANCE_SHARE = 0.35f, SACRED_FIRE = 1.2f, MARTYRS_MORE = 1.1f;
+    constexpr int32 SMOLDERING_PENANCE_MS = 6000, MARTYRS_MARK_MS = 10000;
+    constexpr uint32 SACRED_KINDLING_MS = 2000;
+
     // The Hollow Congregation's modifiers (its Extended Options, a redesign): slot (0 Congregation, 1 Sermon, 2
     // Command) x 5 + choice. The Sermon's first three are the ones it had; the other two slots are new (their picks
     // reset: titan_runes_zz_extended_reset.sql).
@@ -2979,6 +3128,18 @@ namespace
             { RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_GUARDIAN_SPIRIT, SPELL_TREE_OF_LIFE } }, SPELL_RUNE_SERAPHIC_FORM,
               SPELL_SERAPH_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Chain Lightning and Lightning Bolt fill the Heart, Lava Burst erupts it into a Lava Pool.
+            { RUNE_MAGMA_HEART, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_FLAME_SHOCK }, { SPELL_LAVA_BURST }, { SPELL_CHAIN_LIGHTNING, SPELL_LIGHTNING_BOLT } },
+              SPELL_RUNE_MAGMA_HEART, SPELL_MAGMA_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Shadow Bolt and Incinerate call Wild Imps, Soul Fire implodes them.
+            { RUNE_INFERNAL_LEGION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_SHADOW_BOLT, SPELL_INCINERATE }, { SPELL_SOUL_FIRE } }, SPELL_RUNE_INFERNAL_LEGION,
+              SPELL_LEGION_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Holy Fire lights the Penitent Flame, Smite fans it, the next Holy Fire absolves it.
+            { RUNE_PENITENT_FLAME, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_HOLY_FIRE }, { SPELL_SMITE } }, SPELL_RUNE_PENITENT_FLAME, SPELL_PENITENT_MODIFIER_FIRST,
+              MAX_CHOICES },
         };
         return runes;
     }
@@ -3208,6 +3369,31 @@ namespace
                 case MOD_ANCESTRAL_SERAPH: return { { SPELL_ANCESTRAL_AWAKENING } };
                 case MOD_RENEWING_BLESSING: return { { SPELL_RENEW } };
                 case MOD_PRAYER_OF_LIGHT: return { { SPELL_PRAYER_OF_HEALING } };
+                default: return {};
+            }
+        if (rune == RUNE_MAGMA_HEART)
+            switch (modifier)
+            {
+                case MOD_MAGMA_EARTHEN: return { { TankRunes::SPELL_EARTH_SHOCK } };
+                case MOD_MAGMA_THUNDEROUS: return { { SPELL_THUNDERSTORM } };
+                case MOD_MAGMA_CONDUCTIVE: return { { SPELL_CHAIN_LIGHTNING } };
+                default: return {};
+            }
+        if (rune == RUNE_INFERNAL_LEGION)
+            switch (modifier)
+            {
+                case MOD_LEGION_SEARING: return { { TankRunes::SPELL_SEARING_PAIN } };
+                case MOD_LEGION_BRAND: return { { SPELL_IMMOLATE } };
+                case MOD_LEGION_CORRUPTED: return { { SPELL_CORRUPTION } };
+                case MOD_LEGION_EMPOWERED: return { { SPELL_DEMONIC_EMPOWERMENT } };
+                default: return {};
+            }
+        if (rune == RUNE_PENITENT_FLAME)
+            switch (modifier)
+            {
+                case MOD_PENITENT_MIND: return { { SPELL_MIND_BLAST } };
+                case MOD_PENITENT_PAIN: return { { SPELL_SHADOW_WORD_PAIN } };
+                case MOD_PENITENT_LASHING: return { { SPELL_PENANCE } };
                 default: return {};
             }
         if (rune == RUNE_TRUESHOT)
@@ -3734,6 +3920,24 @@ namespace
         float Radiance = 0.0f;
         uint32 PresenceTimer = 0;
         uint8 SeraphLook = 0, FeatherJumps = 0;
+        // The Magma Heart: the Lava Pool (its spot, map, end, second, seconds burnt), Smoldering Core's last Magma
+        // (game ms; the Magma itself is its buff's stacks).
+        Position PoolAt;
+        uint32 PoolUntil = 0, PoolMap = 0, PoolTimer = 0, PoolTicks = 0, SmolderAt = 0;
+        // The Infernal Legion: the Wild Imps out (oldest first) and the Felguards, each with its enemy, its end and its
+        // next blow (game ms); the imps called (Felguard Vanguard's count), Searing Summons' last, Empowered Legion's
+        // end.
+        struct LegionDemon
+        {
+            ObjectGuid Body, Enemy;
+            uint32 Until = 0, NextAt = 0;
+        };
+        std::vector<LegionDemon> LegionImps, LegionGuards;
+        uint32 LegionCalled = 0, SearingSummonAt = 0, EmpoweredUntil = 0;
+        // The Penitent Flame: its enemy, its Fervor, the burn's timer, Sacred Kindling's last (game ms).
+        ObjectGuid PenitentHost;
+        uint8 Fervor = 0;
+        uint32 PenitentTimer = 0, KindlingAt = 0;
 
         // The Dawnbound Crusader: the vow, the mark, the echo's time and charges (game ms), Communion's turn,
         // Shared Pilgrimage's places.
@@ -5396,6 +5600,8 @@ namespace
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
+            case SPELL_BURNING_LEGION: return SPELL_BURNING_LEGION_TICK;
+            case SPELL_SMOLDERING_PENANCE: return SPELL_SMOLDERING_PENANCE_TICK;
             default: return 0;
         }
     }
@@ -10080,6 +10286,627 @@ namespace
         wear(SPELL_SEARING_HALO_DRUID, bound && HasSeraphMarker(player, MOD_SEARING_HALO));
     }
 
+    // ---- The Magma Heart ---------------------------------------------------------------------------------------
+
+    bool HasMagmaMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_MAGMA_MODIFIER_FIRST, modifier);
+    }
+
+    // The Magma in the Hero's Heart: its buff's stacks.
+    uint8 MagmaOf(Player* player)
+    {
+        Aura* aura = player->GetAura(SPELL_MAGMA);
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    // Magma into the Heart (10 at most), the buff renewed for 30 sec.
+    void AddMagma(Player* player, uint8 count)
+    {
+        if (!count || !player->HasAura(SPELL_RUNE_MAGMA_HEART))
+            return;
+        uint8 magma = uint8(std::min<uint32>(MAGMA_MOST, uint32(MagmaOf(player)) + count));
+        SetHeroStacks(player, player, SPELL_MAGMA, magma, MAGMA_MS);
+        Trace(player, Acore::StringFormat("Magma {}", magma));
+    }
+
+    bool Shocked(Player* player, Unit* enemy)
+    {
+        return enemy && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID());
+    }
+
+    // Whether the unit stands in the Hero's Lava Pool.
+    bool InLavaPool(Player* player, Unit* unit)
+    {
+        State& state = StateOf(player);
+        return state.PoolUntil && Now() < state.PoolUntil && unit && unit->GetMapId() == state.PoolMap
+            && unit->GetExactDist2d(&state.PoolAt) <= HEART_RANGE + unit->GetCombatReach() * 0.5f;
+    }
+
+    // The Hero's Flame Shock (its aura, the full time) on an enemy without it.
+    void SpreadShock(Player* player, Unit* enemy)
+    {
+        if (!enemy->IsAlive() || Shocked(player, enemy))
+            return;
+        if (uint32 rank = KnownRank(player, SPELL_FLAME_SHOCK))
+            player->AddAura(rank, enemy);
+    }
+
+    void CloseLavaPool(Player* player)
+    {
+        StateOf(player).PoolUntil = 0;
+        player->RemoveDynObject(SPELL_LAVA_POOL);
+        player->RemoveAurasDueToSpell(SPELL_CONDUCTIVE_POOL);
+    }
+
+    // An eruption about its enemy: main to it, each to the others within 8 yards (8 struck at most), the Hero's Flame
+    // Shock on those without it.
+    void MagmaBurst(Player* player, Unit* host, uint32 spellId, float main, float each)
+    {
+        host->CastSpell(host, SPELL_MAGMA_ERUPTION_LOOK, true);
+        Strike(player, host, spellId, main);
+        std::size_t struck = 1;
+        for (Unit* enemy : EnemiesAround(player, host, HEART_RANGE))
+            if (enemy != host && struck++ < HEART_TARGETS)
+            {
+                Strike(player, enemy, spellId, each);
+                SpreadShock(player, enemy);
+            }
+    }
+
+    // Lava Burst on a Flame Shocked enemy: the eruption (40% of Fire spell power and 18% a Magma; Violent Eruption 30%
+    // more, Molten Core 60% more to its enemy), the Magma spent, the Lava Pool laid there; Conductive Pool's buff for
+    // the pool's time, Surging Magma's two instant casts, Aftershock's second eruption 2 sec later.
+    void MagmaErupt(Player* player, Unit* host)
+    {
+        State& state = StateOf(player);
+        uint8 magma = MagmaOf(player);
+        float each = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_LAVA_BURST)
+            * (MAGMA_ERUPT_BASE + MAGMA_ERUPT_PER * float(magma));
+        if (HasMagmaMarker(player, MOD_MAGMA_VIOLENT))
+            each *= VIOLENT_ERUPTION;
+        float main = each * (HasMagmaMarker(player, MOD_MAGMA_MOLTEN_CORE) ? MOLTEN_CORE_MORE : 1.0f);
+        MagmaBurst(player, host, SPELL_MAGMA_ERUPTION, main, each);
+        player->RemoveAurasDueToSpell(SPELL_MAGMA);
+        state.PoolAt = host->GetPosition();
+        state.PoolMap = player->GetMapId();
+        state.PoolUntil = Now() + LAVA_POOL_MS;
+        state.PoolTimer = 0;
+        state.PoolTicks = 0;
+        PlaceDecals(player, SPELL_LAVA_POOL, { state.PoolAt });
+        if (HasMagmaMarker(player, MOD_MAGMA_CONDUCTIVE))
+            Renew(player, SPELL_CONDUCTIVE_POOL);
+        if (HasMagmaMarker(player, MOD_MAGMA_SURGING))
+            Renew(player, SPELL_SURGING_MAGMA);
+        if (HasMagmaMarker(player, MOD_MAGMA_AFTERSHOCK))
+        {
+            ObjectGuid guid = player->GetGUID(), hostGuid = host->GetGUID();
+            float shockMain = main * MAGMA_AFTERSHOCK_SHARE, shockEach = each * MAGMA_AFTERSHOCK_SHARE;
+            player->m_Events.AddEventAtOffset([player, guid, hostGuid, shockMain, shockEach]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != guid)
+                    return;
+                Unit* again = ObjectAccessor::GetUnit(*player, hostGuid);
+                if (Valid(player, again))
+                    MagmaBurst(player, again, SPELL_MAGMA_AFTERSHOCK, shockMain, shockEach);
+            }, Milliseconds(MAGMA_AFTERSHOCK_MS));
+        }
+        Trace(player, Acore::StringFormat("Eruption: {} Magma, {:.0f}", magma, main));
+    }
+
+    // The Lava Pool's second: 5% of Fire spell power (Searing Pool twice) to every enemy in it, the Hero's Flame Shock
+    // on those without it, Obsidian Pool's mark, Heartfire Pool's Magma; the pool gone at its end.
+    void MagmaTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (!state.PoolUntil)
+            return;
+        if (Now() >= state.PoolUntil || player->GetMapId() != state.PoolMap
+            || !player->HasAura(SPELL_RUNE_MAGMA_HEART))
+        {
+            CloseLavaPool(player);
+            return;
+        }
+        if ((state.PoolTimer += diff) < LAVA_POOL_TICK_MS)
+            return;
+        state.PoolTimer -= LAVA_POOL_TICK_MS;
+        float burn = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_LAVA_BURST) * LAVA_POOL_POWER
+            * (HasMagmaMarker(player, MOD_MAGMA_SEARING_POOL) ? SEARING_POOL_MORE : 1.0f);
+        std::vector<Unit*> inside = EnemiesIn(player, Circle(state.PoolAt, HEART_RANGE), HEART_TARGETS);
+        for (Unit* enemy : inside)
+        {
+            if (HasMagmaMarker(player, MOD_MAGMA_OBSIDIAN))
+                Lasting(player, enemy, SPELL_OBSIDIAN_POOL, OBSIDIAN_MS);
+            Strike(player, enemy, SPELL_LAVA_POOL_STRIKE, burn);
+            SpreadShock(player, enemy);
+        }
+        ++state.PoolTicks;
+        if (HasMagmaMarker(player, MOD_MAGMA_HEARTFIRE) && inside.size() >= HEARTFIRE_AT
+            && state.PoolTicks % HEARTFIRE_EVERY == 0)
+            AddMagma(player, 1);
+    }
+
+    // A spell of the Hero's landing with the Magma Heart (its first rank; crit: a critical hit): Chain Lightning and
+    // Lightning Bolt on a Flame Shocked enemy a Magma (Overcharge's crit 3, Fulgurite's Lightning Bolt 2), Earthen
+    // Core's Earth Shock 3, Lava Burst there the eruption.
+    void MagmaHit(Player* player, Unit* target, uint32 firstRank, bool crit)
+    {
+        bool shocked = Shocked(player, target);
+        switch (firstRank)
+        {
+            case SPELL_CHAIN_LIGHTNING:
+            case SPELL_LIGHTNING_BOLT:
+                if (!shocked)
+                    break;
+                if (crit && HasMagmaMarker(player, MOD_MAGMA_OVERCHARGE))
+                    AddMagma(player, OVERCHARGE_MAGMA);
+                else if (firstRank == SPELL_LIGHTNING_BOLT && HasMagmaMarker(player, MOD_MAGMA_FULGURITE))
+                    AddMagma(player, FULGURITE_MAGMA);
+                else
+                    AddMagma(player, 1);
+                break;
+            case TankRunes::SPELL_EARTH_SHOCK:
+                if (shocked && HasMagmaMarker(player, MOD_MAGMA_EARTHEN))
+                    AddMagma(player, EARTHEN_MAGMA);
+                break;
+            case SPELL_LAVA_BURST:
+                if (shocked)
+                    MagmaErupt(player, target);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // A cast of the Hero's: Elemental Mastery, and Thunderous Heart's Thunderstorm, fill the Heart.
+    void MagmaCast(Player* player, uint32 firstRank)
+    {
+        if (firstRank == SPELL_ELEMENTAL_MASTERY
+            || (firstRank == SPELL_THUNDERSTORM && HasMagmaMarker(player, MOD_MAGMA_THUNDEROUS)))
+            AddMagma(player, MAGMA_MOST);
+    }
+
+    // ---- The Infernal Legion -----------------------------------------------------------------------------------
+
+    bool HasLegionMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_LEGION_MODIFIER_FIRST, modifier);
+    }
+
+    // The legion on the Hero: Legion's stacks (an imp each: Soul Fire 1 sec faster an imp, 5 at most), Demonic Pact's
+    // (2% more Fire and Shadow damage an imp).
+    void ShowLegion(Player* player)
+    {
+        uint32 imps = uint32(StateOf(player).LegionImps.size());
+        SetHeroStacks(player, player, SPELL_LEGION, imps);
+        if (AuraEffect* cut = player->GetAuraEffect(SPELL_LEGION, EFFECT_0))
+            cut->ChangeAmount(-SOUL_FIRE_CUT_MS * std::min<int32>(SOUL_FIRE_CUT_MOST, int32(imps)));
+        uint32 pact = HasLegionMarker(player, MOD_LEGION_PACT) ? imps : 0;
+        SetHeroStacks(player, player, SPELL_DEMONIC_PACT, pact);
+        if (AuraEffect* more = player->GetAuraEffect(SPELL_DEMONIC_PACT, EFFECT_0))
+            more->ChangeAmount(DEMONIC_PACT_PER * int32(pact));
+    }
+
+    void DismissLegion(Player* player)
+    {
+        State& state = StateOf(player);
+        for (State::LegionDemon const& demon : state.LegionImps)
+            Dismiss(player, demon.Body);
+        for (State::LegionDemon const& demon : state.LegionGuards)
+            Dismiss(player, demon.Body);
+        state.LegionImps.clear();
+        state.LegionGuards.clear();
+        state.EmpoweredUntil = 0;
+        for (uint32 spell : { SPELL_LEGION, SPELL_DEMONIC_PACT, SPELL_EMPOWERED_LEGION })
+            player->RemoveAurasDueToSpell(spell);
+    }
+
+    // A demon of the legion by the enemy: a look (passive, out of reach, following it), the server deals its blows.
+    TempSummon* LegionBody(Player* player, Unit* enemy, uint32 entry, uint32 ms)
+    {
+        float angle = enemy->GetRelativeAngle(player) + frand(-1.6f, 1.6f);
+        float distance = enemy->GetCombatReach() + frand(1.5f, 4.0f);
+        Position pos = enemy->GetNearPosition(distance, angle);
+        TempSummon* body = player->GetMap()->SummonCreature(entry, pos,
+            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), ms, player);
+        if (!body)
+        {
+            Trace(player, Acore::StringFormat("No demon: creature {} is missing from the world database", entry));
+            return nullptr;
+        }
+        body->SetFaction(player->GetFaction());
+        body->SetReactState(REACT_PASSIVE);
+        body->GetMotionMaster()->MoveFollow(enemy, distance, angle);
+        return body;
+    }
+
+    // A Felguard of the legion by the enemy for ms (Felguard Vanguard, Felguard's Arrival).
+    void CallFelguard(Player* player, Unit* enemy, uint32 ms)
+    {
+        if (!Valid(player, enemy))
+            return;
+        if (TempSummon* body = LegionBody(player, enemy, NPC_LEGION_FELGUARD, ms))
+        {
+            StateOf(player).LegionGuards.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + ms, Now() + 1000 });
+            Trace(player, "Felguard called");
+        }
+    }
+
+    // Wild Imps by the enemy: 15 sec (Legion's Reach 20), 6 out at most (8): a new one sends the oldest home. Every
+    // 4th brings a Felguard (Felguard Vanguard).
+    void CallImps(Player* player, Unit* enemy, uint8 count)
+    {
+        if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_INFERNAL_LEGION))
+            return;
+        State& state = StateOf(player);
+        bool reach = HasLegionMarker(player, MOD_LEGION_REACH);
+        std::size_t most = reach ? REACH_MOST : LEGION_MOST;
+        uint32 life = reach ? REACH_IMP_MS : WILD_IMP_MS;
+        for (uint8 i = 0; i < count; ++i)
+        {
+            while (state.LegionImps.size() >= most)
+            {
+                Dismiss(player, state.LegionImps.front().Body);
+                state.LegionImps.erase(state.LegionImps.begin());
+            }
+            TempSummon* body = LegionBody(player, enemy, NPC_WILD_IMP, life);
+            if (!body)
+                break;
+            state.LegionImps.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, Now() + 500 });
+            if (HasLegionMarker(player, MOD_LEGION_VANGUARD) && ++state.LegionCalled % VANGUARD_EVERY == 0)
+                CallFelguard(player, enemy, VANGUARD_MS);
+        }
+        ShowLegion(player);
+        Trace(player, Acore::StringFormat("Wild Imps: {}", state.LegionImps.size()));
+    }
+
+    // Whom the legion strikes: the Hero's target (within 40 yards), else the demon's own enemy.
+    Unit* LegionTarget(Player* player, ObjectGuid enemy)
+    {
+        Unit* selected = player->GetSelectedUnit();
+        if (Valid(player, selected) && player->IsWithinDistInMap(selected, 40.0f))
+            return selected;
+        Unit* own = enemy ? ObjectAccessor::GetUnit(*player, enemy) : nullptr;
+        return Valid(player, own) ? own : nullptr;
+    }
+
+    // A blow's pace: Empowered Legion's 6 sec twice as fast.
+    uint32 LegionPace(Player* player, uint32 ms)
+    {
+        return StateOf(player).EmpoweredUntil > Now() ? uint32(float(ms) / EMPOWERED_FASTER) : ms;
+    }
+
+    // The legion's blows: each imp's Fel Firebolt every 2 sec (Frenzied Imps 1.5), 11% of Fire spell power
+    // (Corrupted Legion 25% more on an enemy with their Corruption; Burning Legion 40% of it again over 6 sec); each
+    // Felguard's swing every 2 sec on its enemy and the 2 nearest within 5 yards (22%). A demon whose time is up, or
+    // with nothing to strike, goes home.
+    void LegionTick(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!player->HasAura(SPELL_RUNE_INFERNAL_LEGION))
+        {
+            DismissLegion(player);
+            return;
+        }
+        uint32 now = Now();
+        float power = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_SHADOW_BOLT);
+        std::size_t before = state.LegionImps.size();
+        for (auto itr = state.LegionImps.begin(); itr != state.LegionImps.end();)
+        {
+            Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
+            Unit* target = LegionTarget(player, itr->Enemy);
+            if (!body || !body->IsAlive() || now >= itr->Until || !target)
+            {
+                Dismiss(player, itr->Body);
+                itr = state.LegionImps.erase(itr);
+                continue;
+            }
+            if (now >= itr->NextAt)
+            {
+                float bolt = power * FEL_FIREBOLT_POWER;
+                if (HasLegionMarker(player, MOD_LEGION_CORRUPTED)
+                    && target->GetAuraOfRankedSpell(SPELL_CORRUPTION, player->GetGUID()))
+                    bolt *= CORRUPTED_LEGION;
+                body->SetFacingToObject(target);
+                body->CastSpell(target, SPELL_FEL_FIREBOLT_LOOK, true);
+                Strike(player, target, SPELL_FEL_FIREBOLT, bolt);
+                if (HasLegionMarker(player, MOD_LEGION_BURNING) && target->IsAlive())
+                    AddDot(player, target, SPELL_BURNING_LEGION, bolt * BURNING_LEGION_SHARE, BURNING_LEGION_MS);
+                uint32 every = HasLegionMarker(player, MOD_LEGION_FRENZIED) ? FRENZIED_BOLT_MS : FEL_FIREBOLT_MS;
+                itr->NextAt = now + LegionPace(player, every);
+            }
+            ++itr;
+        }
+        for (auto itr = state.LegionGuards.begin(); itr != state.LegionGuards.end();)
+        {
+            Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
+            Unit* target = LegionTarget(player, itr->Enemy);
+            if (!body || !body->IsAlive() || now >= itr->Until || !target)
+            {
+                Dismiss(player, itr->Body);
+                itr = state.LegionGuards.erase(itr);
+                continue;
+            }
+            if (target->GetGUID() != itr->Enemy)
+            {
+                itr->Enemy = target->GetGUID();
+                body->GetMotionMaster()->MoveFollow(target, target->GetCombatReach() + 1.0f, 0.0f);
+            }
+            if (now >= itr->NextAt)
+            {
+                float swing = power * FELGUARD_POWER;
+                body->SetFacingToObject(target);
+                body->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
+                Strike(player, target, SPELL_LEGION_FELGUARD_STRIKE, swing);
+                std::size_t cleaved = 0;
+                for (Unit* other : EnemiesAround(player, target, FELGUARD_CLEAVE_RANGE))
+                    if (other != target && cleaved++ < FELGUARD_CLEAVE)
+                        Strike(player, other, SPELL_LEGION_FELGUARD_STRIKE, swing);
+                itr->NextAt = now + LegionPace(player, FELGUARD_SWING_MS);
+            }
+            ++itr;
+        }
+        if (state.LegionImps.size() != before)
+            ShowLegion(player);
+        if (state.EmpoweredUntil && now >= state.EmpoweredUntil)
+            state.EmpoweredUntil = 0;
+    }
+
+    // Soul Fire landing: every imp out implodes on its target (55% of Fire spell power each, Violent Implosion 35%
+    // more; 35% of that to up to 4 others within 8 yards, Wide Implosion 80%), then Felguard's Arrival (5 or more)
+    // and Rising Legion's fresh imp.
+    void LegionImplode(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        std::vector<State::LegionDemon> imps;
+        imps.swap(state.LegionImps);
+        uint32 spent = 0;
+        for (State::LegionDemon const& imp : imps)
+        {
+            if (Creature* body = ObjectAccessor::GetCreature(*player, imp.Body); body && body->IsAlive())
+            {
+                body->CastSpell(target, SPELL_FEL_FIREBOLT_LOOK, true);
+                ++spent;
+            }
+            Dismiss(player, imp.Body);
+        }
+        ShowLegion(player);
+        if (!spent)
+            return;
+        float each = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_SHADOW_BOLT) * IMPLOSION_POWER
+            * (HasLegionMarker(player, MOD_LEGION_VIOLENT) ? VIOLENT_IMPLOSION : 1.0f);
+        float splash = each * (HasLegionMarker(player, MOD_LEGION_WIDE) ? WIDE_IMPLOSION : IMPLOSION_SPLASH);
+        std::vector<Unit*> others;
+        for (Unit* enemy : EnemiesAround(player, target, IMPLOSION_RANGE))
+            if (enemy != target && others.size() < IMPLOSION_OTHERS)
+                others.push_back(enemy);
+        for (uint32 i = 0; i < spent; ++i)
+        {
+            Strike(player, target, SPELL_IMPLOSION, each);
+            for (Unit* other : others)
+                Strike(player, other, SPELL_IMPLOSION, splash);
+        }
+        Trace(player, Acore::StringFormat("Implosion: {} imps, {:.0f} each", spent, each));
+        if (HasLegionMarker(player, MOD_LEGION_ARRIVAL) && spent >= ARRIVAL_AT)
+            CallFelguard(player, target, ARRIVAL_MS);
+        if (HasLegionMarker(player, MOD_LEGION_RISING))
+            CallImps(player, target, 1);
+    }
+
+    // A spell of the Hero's landing with the Infernal Legion (its first rank; crit: a critical hit).
+    void LegionHit(Player* player, Unit* target, uint32 firstRank, bool crit)
+    {
+        State& state = StateOf(player);
+        switch (firstRank)
+        {
+            case SPELL_SHADOW_BOLT:
+            case SPELL_INCINERATE:
+            {
+                uint8 count = player->HasAura(SPELL_METAMORPHOSIS_WARLOCK) ? 2 : 1;
+                if (crit && HasLegionMarker(player, MOD_LEGION_TWIN))
+                    count += TWIN_IMPS - 1;
+                CallImps(player, target, count);
+                break;
+            }
+            case SPELL_CHAOS_BOLT:
+                CallImps(player, target, CHAOS_IMPS);
+                break;
+            case TankRunes::SPELL_SEARING_PAIN:
+                if (HasLegionMarker(player, MOD_LEGION_SEARING) && Ready(state.SearingSummonAt, SEARING_SUMMONS_MS))
+                {
+                    state.SearingSummonAt = Now();
+                    CallImps(player, target, 1);
+                }
+                break;
+            case SPELL_IMMOLATE:
+                if (HasLegionMarker(player, MOD_LEGION_BRAND))
+                    CallImps(player, target, BRAND_IMPS);
+                break;
+            case SPELL_SOUL_FIRE:
+                LegionImplode(player, target);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // A cast of the Hero's: Empowered Legion's Demonic Empowerment (3 imps at their target, the legion twice as fast
+    // for 6 sec).
+    void LegionCast(Player* player, uint32 firstRank)
+    {
+        if (firstRank != SPELL_DEMONIC_EMPOWERMENT || !HasLegionMarker(player, MOD_LEGION_EMPOWERED))
+            return;
+        State& state = StateOf(player);
+        state.EmpoweredUntil = Now() + EMPOWERED_LEGION_MS;
+        Renew(player, SPELL_EMPOWERED_LEGION);
+        if (Unit* target = LegionTarget(player, ObjectGuid::Empty))
+            CallImps(player, target, EMPOWERED_IMPS);
+    }
+
+    // ---- The Penitent Flame ------------------------------------------------------------------------------------
+
+    bool HasPenitentMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_PENITENT_MODIFIER_FIRST, modifier);
+    }
+
+    // The Penitent enemy while the Flame burns it, else nullptr.
+    Unit* PenitentOf(Player* player)
+    {
+        State& state = StateOf(player);
+        Unit* host = state.PenitentHost ? ObjectAccessor::GetUnit(*player, state.PenitentHost) : nullptr;
+        return host && host->IsAlive() && host->IsInMap(player)
+            && host->HasAura(SPELL_PENITENT_FLAME, player->GetGUID()) ? host : nullptr;
+    }
+
+    void QuenchFlame(Player* player)
+    {
+        State& state = StateOf(player);
+        if (Unit* host = state.PenitentHost ? ObjectAccessor::GetUnit(*player, state.PenitentHost) : nullptr)
+            host->RemoveAurasDueToSpell(SPELL_PENITENT_FLAME, player->GetGUID());
+        state.PenitentHost.Clear();
+        state.Fervor = 0;
+        state.PenitentTimer = 0;
+    }
+
+    // The Flame's debuff: a stack a Fervor (one while none), for 12 sec (renew) or its time left.
+    void ShowFlame(Player* player, Unit* host, bool renew)
+    {
+        Aura* aura = host->GetAura(SPELL_PENITENT_FLAME, player->GetGUID());
+        SetHeroStacks(player, host, SPELL_PENITENT_FLAME, std::max<uint32>(1, StateOf(player).Fervor),
+            renew || !aura ? PENITENT_MS : std::max(1, aura->GetDuration()));
+    }
+
+    // Holy Fire lights the Flame on its enemy, or moves it there (its Fervor gone).
+    void LightFlame(Player* player, Unit* host)
+    {
+        State& state = StateOf(player);
+        if (state.PenitentHost != host->GetGUID())
+        {
+            QuenchFlame(player);
+            state.PenitentHost = host->GetGUID();
+        }
+        ShowFlame(player, host, true);
+    }
+
+    // Fervor on the Penitent enemy (5 at most, Deep Penitence 8); a Smite renews the Flame.
+    void AddFervor(Player* player, Unit* host, uint8 count, bool renew)
+    {
+        if (!count || PenitentOf(player) != host)
+            return;
+        State& state = StateOf(player);
+        uint8 most = HasPenitentMarker(player, MOD_PENITENT_DEEP) ? DEEP_FERVOR_MOST : FERVOR_MOST;
+        state.Fervor = uint8(std::min<uint32>(most, uint32(state.Fervor) + count));
+        ShowFlame(player, host, renew);
+        Trace(player, Acore::StringFormat("Fervor {}", state.Fervor));
+    }
+
+    // The absolution (Holy Fire's share 1, Lashing Penance's half): 50% of Holy spell power and 40% a Fervor to the
+    // Penitent enemy (Wrath of the Light 35% more), 25% of that to up to 4 others within 8 yards (Spreading Penance
+    // 60%); Smoldering Penance's burn on each struck, Martyr's Mark; the Fervor spent unless kept (Lingering Zeal 2).
+    void Absolve(Player* player, Unit* host, float share, bool keep)
+    {
+        State& state = StateOf(player);
+        uint8 fervor = state.Fervor;
+        float amount = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_SMITE)
+            * (ABSOLVE_BASE + ABSOLVE_PER * float(fervor)) * share;
+        float main = amount * (HasPenitentMarker(player, MOD_PENITENT_WRATH) ? WRATH_OF_THE_LIGHT : 1.0f);
+        float splash = amount
+            * (HasPenitentMarker(player, MOD_PENITENT_SPREADING) ? SPREADING_PENANCE : ABSOLVE_SPLASH);
+        bool smoldering = HasPenitentMarker(player, MOD_PENITENT_SMOLDERING);
+        host->CastSpell(host, SPELL_ABSOLUTION_LOOK, true);
+        Strike(player, host, SPELL_ABSOLUTION, main);
+        if (smoldering && host->IsAlive())
+            AddDot(player, host, SPELL_SMOLDERING_PENANCE, main * SMOLDERING_PENANCE_SHARE, SMOLDERING_PENANCE_MS);
+        std::size_t others = 0;
+        for (Unit* enemy : EnemiesAround(player, host, ABSOLVE_RANGE))
+            if (enemy != host && others++ < ABSOLVE_OTHERS)
+            {
+                Strike(player, enemy, SPELL_ABSOLUTION, splash);
+                if (smoldering && enemy->IsAlive())
+                    AddDot(player, enemy, SPELL_SMOLDERING_PENANCE, splash * SMOLDERING_PENANCE_SHARE,
+                        SMOLDERING_PENANCE_MS);
+            }
+        if (HasPenitentMarker(player, MOD_PENITENT_MARTYR) && host->IsAlive())
+            Lasting(player, host, SPELL_MARTYRS_MARK, MARTYRS_MARK_MS);
+        if (!keep)
+            state.Fervor = HasPenitentMarker(player, MOD_PENITENT_LINGERING) ? std::min(fervor, LINGERING_FERVOR) : 0;
+        Trace(player, Acore::StringFormat("Absolution: {} Fervor, {:.0f}", fervor, main));
+    }
+
+    // The Flame's burn every second: 4% of Holy spell power and 4% a Fervor (Searing Brand 50% hotter); the Flame
+    // gone with its debuff.
+    void PenitentTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        Unit* host = PenitentOf(player);
+        if (!host || !player->HasAura(SPELL_RUNE_PENITENT_FLAME))
+        {
+            QuenchFlame(player);
+            return;
+        }
+        if ((state.PenitentTimer += diff) < PENITENT_BURN_MS)
+            return;
+        state.PenitentTimer -= PENITENT_BURN_MS;
+        float burn = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_SMITE)
+            * (PENITENT_BURN + PENITENT_BURN_PER * float(state.Fervor));
+        if (HasPenitentMarker(player, MOD_PENITENT_SEARING))
+            burn *= SEARING_BRAND;
+        Strike(player, host, SPELL_PENITENT_BURN, burn);
+    }
+
+    // A spell of the Hero's landing with the Penitent Flame (its first rank; crit: a critical hit): Holy Fire absolves
+    // the Penitent enemy and lights the Flame (moves it); on the Penitent enemy Smite a Fervor (Zealous Fire's crit 2;
+    // Surging Flame's crit the next Smite instant), Mind's Fervor's Mind Blast 2, a Penance bolt 1.
+    void PenitentHit(Player* player, Unit* target, uint32 firstRank, bool crit)
+    {
+        if (firstRank == SPELL_HOLY_FIRE)
+        {
+            if (PenitentOf(player) == target)
+                Absolve(player, target, 1.0f, false);
+            LightFlame(player, target);
+            return;
+        }
+        if (PenitentOf(player) != target)
+            return;
+        switch (firstRank)
+        {
+            case SPELL_SMITE:
+                AddFervor(player, target, crit && HasPenitentMarker(player, MOD_PENITENT_ZEALOUS) ? ZEALOUS_FERVOR : 1,
+                    true);
+                if (crit && HasPenitentMarker(player, MOD_PENITENT_SURGING))
+                    Renew(player, SPELL_SURGING_FLAME);
+                break;
+            case SPELL_MIND_BLAST:
+                if (HasPenitentMarker(player, MOD_PENITENT_MIND))
+                    AddFervor(player, target, MIND_FERVOR, false);
+                break;
+            case SPELL_PENANCE_BOLT:
+                AddFervor(player, target, 1, false);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Penance's channel on the Penitent enemy run to its end: Lashing Penance absolves it at half, its Fervor kept.
+    void PenanceEnded(Player* player, Unit* target)
+    {
+        if (player->HasAura(SPELL_RUNE_PENITENT_FLAME) && HasPenitentMarker(player, MOD_PENITENT_LASHING)
+            && PenitentOf(player) == target)
+            Absolve(player, target, LASHING_PENANCE, true);
+    }
+
+    // The second batch's runes (73-75): their state cleared with the rework's.
+    void ClearHeartLegionFlame(Player* player)
+    {
+        CloseLavaPool(player);
+        DismissLegion(player);
+        QuenchFlame(player);
+        for (uint32 spell : { SPELL_MAGMA, SPELL_SURGING_MAGMA, SPELL_SURGING_FLAME })
+            player->RemoveAurasDueToSpell(spell);
+    }
+
     // ---- The rework's new runes: their state cleared (death, a rune or spec change, logout) -------------------
 
     void ClearReworked(Player* player)
@@ -10099,6 +10926,7 @@ namespace
                               SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_SEARING_MADNESS, SPELL_RADIANCE })
             player->RemoveAurasDueToSpell(spell);
         oathSplits.erase(player->GetGUID());
+        ClearHeartLegionFlame(player);
     }
 
     // The rework's runes in the Hero's hooks (UnitScript, below): a tick of their damage over time (Smoldering Brand,
@@ -10126,6 +10954,42 @@ namespace
         if (first == SPELL_CONSECRATION && player->HasAura(SPELL_RUNE_SWORN_AEGIS)
             && HasSwornMarker(player, MOD_CONSECRATED_BURDEN))
             ConsecratedBurden(player);
+        // The Magma Heart: Smoldering Core's Magma from their Flame Shock (1 a second at most), Shocking Pool's 60%
+        // more Flame Shock and Obsidian Pool's 10% more Fire in the pool.
+        if (player->HasAura(SPELL_RUNE_MAGMA_HEART))
+        {
+            State& state = StateOf(player);
+            if (first == SPELL_FLAME_SHOCK && HasMagmaMarker(player, MOD_MAGMA_SMOLDERING)
+                && Ready(state.SmolderAt, SMOLDERING_CORE_MS))
+            {
+                state.SmolderAt = Now();
+                AddMagma(player, 1);
+            }
+            if (first == SPELL_FLAME_SHOCK && HasMagmaMarker(player, MOD_MAGMA_SHOCKING) && InLavaPool(player, target))
+                damage = uint32(float(damage) * SHOCKING_POOL_MORE);
+            if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) && HasMagmaMarker(player, MOD_MAGMA_OBSIDIAN)
+                && InLavaPool(player, target))
+                damage = uint32(float(damage) * OBSIDIAN_MORE);
+        }
+        // The Penitent Flame: Painful Penitence's Fervor from Shadow Word: Pain, Sacred Kindling's from Holy Fire's
+        // burn (once every 2 sec), Sacred Fire's 20% more Holy Fire there; Martyr's Mark's 10% more Holy.
+        if (player->HasAura(SPELL_RUNE_PENITENT_FLAME) && PenitentOf(player) == target)
+        {
+            State& state = StateOf(player);
+            if (first == SPELL_SHADOW_WORD_PAIN && HasPenitentMarker(player, MOD_PENITENT_PAIN))
+                AddFervor(player, target, 1, false);
+            if (first == SPELL_HOLY_FIRE && HasPenitentMarker(player, MOD_PENITENT_KINDLING)
+                && Ready(state.KindlingAt, SACRED_KINDLING_MS))
+            {
+                state.KindlingAt = Now();
+                AddFervor(player, target, 1, false);
+            }
+            if (first == SPELL_HOLY_FIRE && HasPenitentMarker(player, MOD_PENITENT_SACRED))
+                damage = uint32(float(damage) * SACRED_FIRE);
+        }
+        if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY)
+            && target->HasAura(SPELL_MARTYRS_MARK, player->GetGUID()))
+            damage = uint32(float(damage) * MARTYRS_MORE);
     }
 
     // A direct hit (spell, or a swing: spellInfo null) of a player's: Undertow's 10% more Shadow, Ashen Brand's 40%
@@ -10144,6 +11008,23 @@ namespace
             damage *= UNDERTOW_MORE;
         if (player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             BrandedHit(player, target);
+        if (!spellInfo)
+            return;
+        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        // The second batch: Obsidian Pool's 10% more Fire in the Lava Pool; Soul Harvest's Soul Fire 12% more an imp
+        // it implodes; Sacred Fire's Smite and Holy Fire 20% more on the Penitent enemy, Martyr's Mark's 10% more Holy.
+        if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) && player->HasAura(SPELL_RUNE_MAGMA_HEART)
+            && HasMagmaMarker(player, MOD_MAGMA_OBSIDIAN) && InLavaPool(player, target))
+            damage *= OBSIDIAN_MORE;
+        if (first == SPELL_SOUL_FIRE && player->HasAura(SPELL_RUNE_INFERNAL_LEGION)
+            && HasLegionMarker(player, MOD_LEGION_HARVEST))
+            damage *= 1.0f + SOUL_HARVEST_PER * float(StateOf(player).LegionImps.size());
+        if ((first == SPELL_SMITE || first == SPELL_HOLY_FIRE) && player->HasAura(SPELL_RUNE_PENITENT_FLAME)
+            && HasPenitentMarker(player, MOD_PENITENT_SACRED) && PenitentOf(player) == target)
+            damage *= SACRED_FIRE;
+        if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY)
+            && target->HasAura(SPELL_MARTYRS_MARK, player->GetGUID()))
+            damage *= MARTYRS_MORE;
     }
 
     // ---- Arcane Mind -------------------------------------------------------------------------------------------
@@ -17810,6 +18691,12 @@ public:
             PyreTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SERAPHIC_FORM))
             SeraphTick(player, diff);
+        if (StateOf(player).PoolUntil)
+            MagmaTick(player, diff);
+        if (!StateOf(player).LegionImps.empty() || !StateOf(player).LegionGuards.empty())
+            LegionTick(player);
+        if (StateOf(player).PenitentHost)
+            PenitentTick(player, diff);
         if (!StateOf(player).Fragments.empty())
             FragmentTick(player);
         if (!player->HasAura(SPELL_RUNE_FEL_COMMANDMENT))
@@ -19052,6 +19939,103 @@ class spell_titan_rune_ashen_pyre_crit : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_titan_rune_ashen_pyre_crit::CheckProc);
+    }
+};
+
+// The Magma Heart: Chain Lightning, Lightning Bolt, Earth Shock and Lava Burst landing (MagmaHit); Thunderstorm's and
+// Elemental Mastery's casts (MagmaCast).
+class spell_titan_rune_magma_heart : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_magma_heart);
+
+    void Hit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->HasAura(SPELL_RUNE_MAGMA_HEART) || !player->IsValidAttackTarget(target))
+            return;
+        MagmaHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
+    }
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_MAGMA_HEART))
+            MagmaCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_magma_heart::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_magma_heart::Cast);
+    }
+};
+
+// The Infernal Legion: Shadow Bolt, Incinerate, Chaos Bolt, Searing Pain, Immolate and Soul Fire landing (LegionHit);
+// Demonic Empowerment's cast (LegionCast).
+class spell_titan_rune_infernal_legion : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_infernal_legion);
+
+    void Hit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->HasAura(SPELL_RUNE_INFERNAL_LEGION) || !player->IsValidAttackTarget(target))
+            return;
+        LegionHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
+    }
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_INFERNAL_LEGION))
+            LegionCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_infernal_legion::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_infernal_legion::Cast);
+    }
+};
+
+// The Penitent Flame: Holy Fire, Smite, Mind Blast and Penance's bolts landing (PenitentHit).
+class spell_titan_rune_penitent_flame : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_penitent_flame);
+
+    void Hit()
+    {
+        Player* player = ReworkedHero(this);
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->HasAura(SPELL_RUNE_PENITENT_FLAME) || !player->IsValidAttackTarget(target))
+            return;
+        PenitentHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_penitent_flame::Hit);
+    }
+};
+
+// Penance's harmful channel on an enemy (every rank) run to its end: Lashing Penance's absolution (PenanceEnded).
+class spell_titan_rune_penitent_penance : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_penitent_penance);
+
+    void Ended(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            PenanceEnded(player, GetTarget());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_penitent_penance::Ended, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -20657,6 +21641,10 @@ void AddSC_runes()
     new titan_runes_striker_unit();
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
     RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
+    RegisterSpellScript(spell_titan_rune_magma_heart);
+    RegisterSpellScript(spell_titan_rune_infernal_legion);
+    RegisterSpellScript(spell_titan_rune_penitent_flame);
+    RegisterSpellScript(spell_titan_rune_penitent_penance);
     RegisterSpellScript(spell_titan_rune_thousand_whispers);
     RegisterSpellScript(spell_titan_rune_holy_hit);
     RegisterSpellScript(spell_titan_rune_shield_break);

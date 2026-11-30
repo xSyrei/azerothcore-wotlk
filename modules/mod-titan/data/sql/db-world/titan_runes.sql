@@ -1130,3 +1130,76 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93950, 0, 0, 0, 0, 'Seraphic Form - Divine Presence'),
 (93955, 0, 0, 0, 0, 'Seraphic Form - Seraphic Flare'),
 (93956, 0, 0, 0, 0, 'Seraphic Form - Guardian Seraph');
+
+-- The second batch's new runes (runes.cpp): the Magma Heart (73: the Shaman's Lava Burst, Chain Lightning, Lightning
+-- Bolt and Earth Shock landing; Thunderstorm's and Elemental Mastery's casts), the Infernal
+-- Legion (74: the Warlock's Shadow Bolt, Incinerate, Chaos Bolt, Searing Pain, Immolate and Soul Fire; Demonic
+-- Empowerment's cast) and the Penitent Flame (75: the Priest's Holy Fire, Smite, Mind Blast and Penance's bolts;
+-- Penance's harmful channel ending); every rank. The Infernal Legion's Wild Imp (913740, the Imp's look at 0.8) and
+-- Felguard (913741): out of reach, passive, their blows the rune's strikes.
+SET @WILD_IMP := 913740;
+SET @LEGION_FELGUARD := 913741;
+DELETE FROM `creature_template` WHERE `entry` IN (@WILD_IMP, @LEGION_FELGUARD);
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@WILD_IMP, 0, 0, 0, 0, 0, 'Wild Imp', '', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+    0, 2, 1, 2000, 2000, 1, 1, 8, 33554434, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0),
+(@LEGION_FELGUARD, 0, 0, 0, 0, 0, 'Felguard', '', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+    0, 2, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@WILD_IMP, @LEGION_FELGUARD);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@WILD_IMP, 0, 4449, 0.8, 1, 0),
+(@LEGION_FELGUARD, 0, 14255, 1, 1, 0);
+
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_magma_heart',
+    'spell_titan_rune_infernal_legion', 'spell_titan_rune_penitent_flame', 'spell_titan_rune_penitent_penance');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-51505, 'spell_titan_rune_magma_heart'),
+(-421, 'spell_titan_rune_magma_heart'),
+(-403, 'spell_titan_rune_magma_heart'),
+(-8042, 'spell_titan_rune_magma_heart'),
+(-51490, 'spell_titan_rune_magma_heart'),
+(16166, 'spell_titan_rune_magma_heart'),
+(-686, 'spell_titan_rune_infernal_legion'),
+(-29722, 'spell_titan_rune_infernal_legion'),
+(-50796, 'spell_titan_rune_infernal_legion'),
+(-5676, 'spell_titan_rune_infernal_legion'),
+(-348, 'spell_titan_rune_infernal_legion'),
+(-6353, 'spell_titan_rune_infernal_legion'),
+(47193, 'spell_titan_rune_infernal_legion'),
+(-14914, 'spell_titan_rune_penitent_flame'),
+(-585, 'spell_titan_rune_penitent_flame'),
+(-8092, 'spell_titan_rune_penitent_flame'),
+(-47666, 'spell_titan_rune_penitent_flame'),
+(-47758, 'spell_titan_rune_penitent_penance');
+
+-- Their damage over time: Burning Legion, Smoldering Penance.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (94232, 94260) AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94232, 'spell_titan_rune_dot'),
+(94260, 'spell_titan_rune_dot');
+
+-- Their strikes carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94197, 94200, 94201, 94227, 94229, 94230, 94233, 94257, 94258,
+    94261);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94197, 0, 0, 0, 0, 'Magma Heart - Eruption'),
+(94200, 0, 0, 0, 0, 'Magma Heart - Lava Pool'),
+(94201, 0, 0, 0, 0, 'Magma Heart - Aftershock'),
+(94227, 0, 0, 0, 0, 'Infernal Legion - Fel Firebolt'),
+(94229, 0, 0, 0, 0, 'Infernal Legion - Implosion'),
+(94230, 0, 0, 0, 0, 'Infernal Legion - Felguard'),
+(94233, 0, 0, 0, 0, 'Infernal Legion - Burning Legion tick'),
+(94257, 0, 0, 0, 0, 'Penitent Flame - burn'),
+(94258, 0, 0, 0, 0, 'Penitent Flame - Absolution'),
+(94261, 0, 0, 0, 0, 'Penitent Flame - Smoldering Penance tick');
