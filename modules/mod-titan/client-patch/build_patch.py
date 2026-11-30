@@ -135,6 +135,10 @@ def main():
             for f in sorted(source.iterdir()):
                 folder = f'Character\\{race}\\{sex}' + ('\\HD' if f.suffix == '.blp' else '')
                 entries.append((f'{folder}\\{f.name}', f.read_bytes()))
+                # Again at a path of its own, for the test displays (patch_creatures.py 90210, 90211)
+                if f.suffix in ('.m2', '.skin'):
+                    test = f.name.replace(f'{race}{sex}', f'{race}{sex}Test', 1)
+                    entries.append((f'Character\\{race}\\{sex}\\HD\\{test}', f.read_bytes()))
 
         for spec in patch_spells.EFFECTS.values():
             shape = spec.get('shape', 'weapon')

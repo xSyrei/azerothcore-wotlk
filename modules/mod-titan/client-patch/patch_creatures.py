@@ -45,9 +45,16 @@ CREATURES = [
     # human male's sounds (model 49, display 2347: the Defias Pirate's), full size, male.
     (90209, 3509, 'Creature\\FreeholdShipmate\\FreeholdShipmate.mdx', 49, 2347, 1.0, 0,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
+    # Test displays of the HD Blood Elf models (models/characters_hd, packed a second time at these paths by
+    # build_patch.py), for `.morph 90210` / `.morph 90211`: the model at a path no Blizzard file has, to tell whether
+    # the client renders it at all. Its body (texture type 1, painted for players) shows blank; the head and hair do.
+    (90210, 3510, 'Character\\BloodElf\\Male\\HD\\BloodElfMaleTest.mdx', 2208, 15476, 1.0, 0,
+     (-0.6, -0.6, 0.0, 0.6, 0.6, 2.3)),
+    (90211, 3511, 'Character\\BloodElf\\Female\\HD\\BloodElfFemaleTest.mdx', 2209, 15475, 1.0, 1,
+     (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
 ]
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,
-                90209: 0}
+                90209: 0, 90210: 90211, 90211: 90210}
 BOUNDING_RADIUS = 0.6
 COMBAT_REACH = 2.0
 EXTRA_FIELDS = 21
