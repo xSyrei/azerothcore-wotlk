@@ -4160,3 +4160,86 @@ ICONS += [EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON, 'Spell_Holy_Excorcis
           'Spell_Shadow_CorpseExplode', 'Spell_Shadow_DeathScream', 'Spell_Shadow_SoulLeech_3', 'Spell_Nature_Cyclone',
           'Spell_Nature_NatureTouchDecay', 'Spell_Nature_StrangleVines', 'Spell_Nature_InsectSwarm',
           'Spell_Nature_StarFall']
+
+
+# ---- The second batch of new runes (67-83: 94000 + (rune - 67) x 30, 30 ids a rune): the Wildfire Trapper (70,
+# 94090), the Fel Tempest (71, 94120), the Plaguefield (72, 94150); each the rune, its 15 markers (+ slot * 5 +
+# choice) and then its spells (src/runes.cpp's sections of theirs). Blizzard's looks on them (no new art).
+TRAPPER_ICON, TEMPEST_ICON, PLAGUEFIELD_ICON = ('Spell_Fire_SelfDestruct', 'Ability_DemonHunter_GlaiveTempest',
+                                                'Spell_Shadow_PlagueCloud')
+WILD_MODIFIERS = [
+    (94091, TRAPPER_ICON, [('Packed Powder', 'Black Powder', 'Serpent Powder', 'Clipped Fuse', 'Primed Shells'),
+                           ('Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Serpent Bomb'),
+                           ('Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites')]),
+    (94121, TEMPEST_ICON, [('Hurricane', 'Gaze of the Tempest', 'Immolation Tempest', 'Fel Rush Gale',
+                            'Barrage Storm'),
+                           ('Raging Winds', 'Wide Gale', 'Chaos Winds', 'Searing Winds', 'Demon Winds'),
+                           ('Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm')]),
+    (94151, PLAGUEFIELD_ICON, [('Virulent Ground', 'Desecration', 'Festering Ground', 'Unending Decay', 'Mass Grave'),
+                               ('Boiling Ground', 'Pestilent Eruption', 'Heartrot', 'Seething Eruption',
+                                'Bursting Rot'),
+                               ("Death's Eruption", 'Rotting Blades', 'Plague Reaper', 'Grave Hunger',
+                                'Horn of Rot')]),
+]
+WILD_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                    hidden=True)
+               for first, icon, modifiers in WILD_MODIFIERS
+               for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+WILD_SPELLS += [
+    # The Wildfire Trapper.
+    buff(94090, 'Rune of the Wildfire Trapper', TRAPPER_ICON,
+         'Your traps and Black Arrow load Wildfire Bombs; Raptor Strike throws them all, and every Bomb that bursts '
+         'brings your traps back sooner.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94106, 'Wildfire Bombs', 'INV_Misc_Bomb_05', 'A Wildfire Bomb a stack. Your next Raptor Strike throws them '
+         'all.', DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=4),
+    melee_strike(94107, 'Wildfire Bomb', 'INV_Misc_Bomb_05', FIRE),
+    dot(94108, 'Shrapnel', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    strike(94109, 'Shrapnel', 'Ability_Gouge', PHYSICAL),
+    {**{key: value for key, value in ground(94110, 'Napalm', 'Spell_Fire_Incinerate', None, DURATION_6S).items()
+        if key != 'visual'}},
+    strike(94111, 'Napalm', 'Spell_Fire_Incinerate', FIRE),
+    # The Fel Tempest.
+    buff(94120, 'Rune of the Fel Tempest', TEMPEST_ICON,
+         'Blade Dance spins up a Fel Storm, Eye Beam a Greater one; they whirl through the pack, harder for every '
+         'enemy they tear through.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    melee_strike(94136, 'Fel Storm', 'Spell_Nature_Cyclone', FIRE),
+    shown(94137, 'Fel Storm', 'Spell_Nature_Cyclone', '', DURATION_INFINITE),
+    dot(94138, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE, DURATION_6S, 'Fire damage every second.'),
+    strike(94139, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE),
+    harmful(94140, 'Fel Brand', 'Ability_DemonHunter_FieryBrand', 'Takes 8% more damage from the Demon Hunter.',
+            DURATION_3S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 8, ALL_SCHOOLS), FIRE),
+    melee_strike(94141, 'Fel Scar', 'Spell_Fire_FelFireNova', FIRE),
+    # The Plaguefield.
+    buff(94150, 'Rune of the Plaguefield', PLAGUEFIELD_ICON,
+         'Death and Decay rots the ground for 30 sec: enemies in it catch your diseases and rot; Blood Boil and '
+         'Heart Strike erupt it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    {**{key: value for key, value in ground(94166, 'Plaguefield', 'Spell_Shadow_DeathAndDecay', None,
+                                            DURATION_30S).items() if key != 'visual'}},
+    strike(94167, 'Rot', 'Spell_Shadow_PlagueCloud', SHADOW),
+    strike(94168, 'Eruption', 'Spell_DeathKnight_BloodBoil', SHADOW),
+    dot(94169, 'Seething Eruption', 'Spell_Shadow_CreepingPlague', SHADOW, DURATION_6S, 'Shadow damage every second.'),
+    strike(94170, 'Seething Eruption', 'Spell_Shadow_CreepingPlague', SHADOW),
+    harmful(94171, 'Desecration', 'Spell_Shadow_UnholyStrength', 'Takes 8% more damage from the Death Knight.',
+            DURATION_2S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 8, ALL_SCHOOLS), SHADOW),
+    harmful(94172, 'Rotting', PLAGUEFIELD_ICON, 'Rotting in the Plaguefield.', DURATION_2S, aura(AURA_DUMMY, 1, 0),
+            SHADOW),
+]
+for _spell in WILD_SPELLS:
+    _id = _spell['id']
+    if _id in (94090, 94120, 94150):                # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+# Their looks: Living Bomb's explosion on each Bomb, Rupture's bleed, Hemorrhage's hit, Explosive Trap's burning
+# ground for Napalm, Clearcasting on the satchel; Fel Fire's green flames on the storm (its body the Tornado,
+# creature 913710), Fel Fireball's impact for the Fel Scar, Flame Shock's burn, Curse of the Elements' mark;
+# Desecration's rotting ground for the field, Corpse Explosion's blast for the eruption, Plague Cloud's fumes on the
+# rotting, Corruption's seething.
+for _visual, _ids in ((10693, (94107,)), (250, (94108,)), (5119, (94109,)), (10389, (94110,)), (8417, (94137,)),
+                      (8312, (94141,)), (3445, (94138,)), (785, (94140, 94171)), (8506, (94166,)), (11080, (94168,)),
+                      (761, (94172,)), (8629, (94169,)), (2736, (94106,))):
+    for _spell in WILD_SPELLS:
+        if _spell['id'] in _ids:
+            _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+SPELLS += WILD_SPELLS
+ICONS += ['INV_Misc_Bomb_05', 'Spell_Nature_Cyclone', 'Spell_DeathKnight_BloodBoil', 'Spell_Shadow_CreepingPlague',
+          'Ability_DemonHunter_GlaiveTempest', 'Ability_DemonHunter_FieryBrand']
