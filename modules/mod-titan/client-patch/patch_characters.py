@@ -33,7 +33,7 @@ MODEL_FIELDS = 28                   # CreatureModelData: ID, Flags, ModelName, .
 HD_CHARACTERS = [(10, 'BloodElf', 0), (10, 'BloodElf', 1), (11, 'Draenei', 0), (11, 'Draenei', 1), (3, 'Dwarf', 0),
                  (3, 'Dwarf', 1), (7, 'Gnome', 1), (1, 'Human', 0), (1, 'Human', 1), (4, 'NightElf', 0),
                  (4, 'NightElf', 1), (2, 'Orc', 0), (2, 'Orc', 1), (5, 'Scourge', 0), (5, 'Scourge', 1), (6, 'Tauren', 0),
-                 (6, 'Tauren', 1)]
+                 (6, 'Tauren', 1), (7, 'Gnome', 0), (8, 'Troll', 0), (8, 'Troll', 1)]
 SECTION_FIELDS = 10                 # CharSections: ID, Race, Sex, Section (0 skin), Texture[3], Flags, Variation, Color
 FACIAL_FIELDS = 8                   # CharacterFacialHairStyles: Race, Sex, Variation, Geoset[5] (the first 3: groups)
 

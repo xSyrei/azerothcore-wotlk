@@ -94,7 +94,8 @@ CHARACTERS = []
 HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male'), ('Draenei', 'Female'),
                  ('Dwarf', 'Male'), ('Dwarf', 'Female'), ('Gnome', 'Female'), ('Human', 'Male'), ('Human', 'Female'),
                  ('NightElf', 'Male'), ('NightElf', 'Female'), ('Orc', 'Male'), ('Orc', 'Female'), ('Scourge', 'Male'),
-                 ('Scourge', 'Female'), ('Tauren', 'Male'), ('Tauren', 'Female')]
+                 ('Scourge', 'Female'), ('Tauren', 'Male'), ('Tauren', 'Female'), ('Gnome', 'Male'), ('Troll', 'Male'),
+                 ('Troll', 'Female')]
 DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc', 'ItemDisplayInfo.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
