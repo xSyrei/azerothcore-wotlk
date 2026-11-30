@@ -383,12 +383,15 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
     float night = Night.x;
 
     // The mood, day and night alike: the shade darker and colder; what is lit (sunlit walls by day; lamps,
-    // windows, fire and spells by night) keeps its light.
+    // windows, fire and spells by night) keeps its light. What the game already left deep in shadow is not darkened
+    // further (it fades in over the mid-tones): a zone already dark by night (Orgrimmar's canyon) keeps its detail
+    // instead of sinking to black.
     float l = dot(scene, kLuma);
     float keep = smoothstep(Night.z, Night.w, l);
-    float3 colour = scene * lerp(Night.y, 1.0, keep);
+    float spared = max(keep, 1.0 - smoothstep(0.02, 0.14, l));
+    float3 colour = scene * lerp(Night.y, 1.0, spared);
     float grey = dot(colour, kLuma);
-    colour = lerp(colour, grey * NightLook.yzw, NightLook.x * (1.0 - keep));
+    colour = lerp(colour, grey * NightLook.yzw, NightLook.x * (1.0 - spared));
 
     // Ambient occlusion (by night less: little ambient light is left to block).
     float ao = 1.0;

@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Nights are less dark** (Emberforge Engine 0.29): the night darkens the scene less (to 68% of its light, from 55%),
+  and what the game already leaves deep in shadow is no longer darkened further, so zones that are dark by night
+  (Orgrimmar's canyon) keep their detail instead of sinking to black. Emberforge FX's "Night and shade darkness"
+  still sets your own amount.
 - **Emberforge FX settings** (Interface Options, AddOns, Emberforge FX; or `/effx`): turn the Emberforge Engine off,
   turn its water, atmosphere and lights on or off, and set how strong each part of the look is, from 0 to 200% (100%:
   as Emberforge made it): wave height, ripple rings, bloom, haze, the night's darkness, the colour grade, the

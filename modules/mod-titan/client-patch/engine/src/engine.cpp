@@ -55,7 +55,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.28"
+#define EMBERFORGE_ENGINE_VERSION "0.29"
 
 namespace
 {
@@ -218,7 +218,7 @@ namespace
         float bloomSky = 0.12f, bloomColour = 1.25f, bloomReach = 0.9f;
         // Night: by the brightness of the game's haze colour (set by zone and hour): day above nightFrom, full night
         // below nightTo. The dark gets darker and colder; what is brighter than keepTo keeps its light.
-        float nightForce = 0.0f, nightFrom = 0.32f, nightTo = 0.12f, nightDark = 0.55f, keepFrom = 0.3f,
+        float nightForce = 0.0f, nightFrom = 0.32f, nightTo = 0.12f, nightDark = 0.68f, keepFrom = 0.3f,
               keepTo = 0.7f, nightDesaturate = 0.55f;
         float nightBlue[3] = {0.62f, 0.76f, 1.0f};
         // The same mood by day, milder: the shade darker and cool, what the sun lights kept bright and warm.
