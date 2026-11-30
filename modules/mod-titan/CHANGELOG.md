@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Tanks roll their magic threat tools now**: Avenger's Shield (never rolled for a tank: its Holy damage read as a
+  caster's), Consecration, Holy Wrath, Shield of Righteousness, the Judgements, Exorcism, Death and Decay, Blood Boil,
+  Icy Touch, Heart Strike, Rune Strike, Thunder Clap, Death Strike, Pestilence, Cleave and the Demoralizing Shout and
+  Roar count as a tank's own abilities (three times as likely).
 - **Talents that did nothing for a Hero, fixed:**
   - **Impurity** raises the attack power share of your other classes' spells too (Judgement, Consecration, Exorcism,
     Holy Shield...), not only the Death Knight's.

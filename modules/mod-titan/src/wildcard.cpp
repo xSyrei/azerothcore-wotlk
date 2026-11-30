@@ -461,6 +461,16 @@ namespace
         { "Frenzied Regeneration", TAG_TANK }, { "Shear", TAG_TANK }, { "Soul Cleave", TAG_TANK },
         { "Spirit Bomb", TAG_TANK }, { "Fiery Brand", TAG_TANK }, { "Torment", TAG_TANK },
         { "Sigil of Chains", TAG_TANK }, { "Darkness", TAG_TANK }, { "Immolation Aura", TAG_TANK | TAG_MELEE },
+        // A tank's threat tools whose damage is magic (Holy, Shadow, Frost): read as a caster's (Ranged), a tank
+        // never rolled them (Avenger's Shield in over a thousand rolls). The tank's own, and a melee fighter's too.
+        { "Consecration", TAG_TANK | TAG_MELEE }, { "Holy Wrath", TAG_TANK | TAG_MELEE },
+        { "Shield of Righteousness", TAG_TANK }, { "Judgement of Light", TAG_TANK | TAG_MELEE },
+        { "Judgement of Wisdom", TAG_TANK | TAG_MELEE }, { "Judgement of Justice", TAG_TANK | TAG_MELEE },
+        { "Exorcism", TAG_TANK | TAG_MELEE | TAG_RANGED }, { "Death and Decay", TAG_TANK | TAG_MELEE },
+        { "Blood Boil", TAG_TANK | TAG_MELEE }, { "Icy Touch", TAG_TANK | TAG_MELEE },
+        { "Heart Strike", TAG_TANK | TAG_MELEE }, { "Rune Strike", TAG_TANK }, { "Thunder Clap", TAG_TANK | TAG_MELEE },
+        { "Demoralizing Shout", TAG_TANK }, { "Demoralizing Roar", TAG_TANK }, { "Death Strike", TAG_TANK | TAG_MELEE },
+        { "Pestilence", TAG_TANK | TAG_MELEE }, { "Cleave", TAG_TANK | TAG_MELEE },
         // Cooldowns for one kind of fighting (no damage or heal of their own: they suited everyone, Arcane Power for a
         // Melee Hero).
         { "Arcane Power", TAG_RANGED }, { "Icy Veins", TAG_RANGED }, { "Combustion", TAG_RANGED },
