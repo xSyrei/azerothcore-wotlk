@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **HD Undead and Tauren.** Undead (their bones showing through) and Tauren (manes, horns, jewelry, tails) men and
+  women use retail's HD models too: every race now but Trolls and Gnome men.
 - **HD Night Elves and Orcs.** Night Elf and Orc men and women use retail's HD models too. Night Elves carry retail's
   Demon Hunter animations (Blade Dance's three dashes, Fel Rush, the back flip, the glaive throws and strikes) for
   the Demon Hunter's spells: the old models' versions never actually loaded in game.

@@ -225,7 +225,7 @@ python3 models/prune_gltf.py <export>/nightelffemale_hd.gltf models/characters/n
 ## HD character models (retail)
 
 Retail's HD player models in place of Blizzard's 3.3.5a ones, race by race (`build_patch.py`'s `HD_CHARACTERS`; so
-far Blood Elves, Draenei, Dwarves, Humans, Night Elves and Orcs, male and female, and Gnome women). `models/character_gltf_to_m2.py` converts a wow.export glTF of
+far every race's men and women but Trolls', and Gnome women). `models/character_gltf_to_m2.py` converts a wow.export glTF of
 `character/<race>/<sex>/<race><sex>_hd.m2`; its output is kept in `models/characters_hd/<race>_<sex>/` (the exports
 are ~100 MB each) and goes into an archive of its own, `dist/patch-4.MPQ`, installed as **`Data\\patch-4.MPQ`** (the
 main Data folder; with the models in it, `patch-enUS-4.MPQ` passed GitHub's 100 MB a file), at a path of its own,

@@ -60,8 +60,9 @@ GEOSETS = {
                                                         # a blown-out white spot in the 3.3.5a client
 }
 # Always shown (0): retail-only groups a bare character shows, and the race's own pieces (horns, tails, jewels).
+# Undead build their limbs from retail's Mechagnome groups (flesh or bone) and show bones (Bone/Tail).
 ALWAYS = ('Belt', 'Feet', 'Torso', 'HandAttach', 'HeadSwap', 'HeadAttach', 'Headdress', 'Tails', 'Eyes',
-          'Eyebrows', 'MiscFeature')
+          'Eyebrows', 'MiscFeature', 'MiscAccessory', 'Bone/Tail', 'MechagnomeArms', 'MechagnomeLegs')
 OPAQUE, CUT_OUT = (0, 0), (0x4, 1)                      # (render flags, blending mode): two-sided, alpha tested
 # Old joints (key bones, and the hands and elbows found from the fingers) -> the retail joint of the same name.
 ANCHORS = ['Root', 'SpineLow', 'Waist', 'ShoulderL', 'ShoulderR', 'ArmL', 'ArmR', 'Head', 'Jaw', '_Breath',
@@ -401,7 +402,8 @@ def build(export_dir, reference_path, race, gender, out_dir):
                     pieces.append((part, np.array([start + remap[int(v)] for v in chosen.ravel()], np.int64)))
         else:
             if image not in others:
-                stem = name.rstrip('0123456789').removesuffix('A').removesuffix('B').removesuffix('C') or 'Texture'
+                stem = name.rstrip('0123456789').removesuffix('A').removesuffix('B').removesuffix('C')
+                stem = ''.join(c for c in stem if c.isalnum()) or 'Texture'
                 taken = set(others.values())
                 others[image] = stem if stem not in taken else f'{stem}{len(others)}'
             pieces = [(others[image], indices)]
