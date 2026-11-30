@@ -242,7 +242,8 @@ are ~100 MB each) and goes into the main patch over Blizzard's model.
   are the exported look whatever the choices (skin color shows on the body only).
 - **Animations**: every sequence Blizzard's 3.3.5a character has, from retail's with the same id and variations (its
   flags from the reference model, `characters/nightelf_*/NightElf*.m2`). Keys a straight line reproduces closely are
-  dropped (`TOLERANCE`; retail samples at 30 a second), tracks at rest left empty: 5-6 MB a model.
+  dropped (`TOLERANCE`; retail samples at 30 a second), keys at rest left out: 6 MB a model. Every bone track keeps
+  an entry per sequence (empty or not), as Blizzard's: without them the client collapsed the skeleton.
 - **Attachments and cameras**: the reference model's, each carried from the old joint it hangs from (a key bone, or a
   hand or elbow found from the fingers) to the retail joint of the same name, sized by the head's height. Retail's
   own attachment table is in wow.export's meta JSON (Export Meta Data), not used yet.

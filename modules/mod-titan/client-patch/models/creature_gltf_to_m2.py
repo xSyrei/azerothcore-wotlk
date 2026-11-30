@@ -539,11 +539,10 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         tracks = b''
         moving = False
         for path in ('translation', 'rotation', 'scale'):
+            # Every track has an entry per sequence (empty where it does not move), as Blizzard's do: a track
+            # with none at all read by sequence index collapsed a character in game (its HD Blood Elves).
             refs = [key_arrays(source, b, path) for _, source, _ in sequences]
-            if not any(r[0][0] for r in refs):          # never animated: an empty track
-                tracks += struct.pack('<HH2I2I', 0, NONE16, 0, 0, 0, 0)
-                continue
-            moving = True
+            moving |= any(r[0][0] for r in refs)
             stamps = blob.array('II', [r[0] for r in refs])
             values = blob.array('II', [r[1] for r in refs])
             tracks += struct.pack('<HH2I2I', 1, NONE16, *stamps, *values)
