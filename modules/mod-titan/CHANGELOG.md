@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Training dummies stay put**: every training dummy (ours and the cities') springs back to its place the moment
+  anything moves it (knockbacks, grips, pulls, the runes' pulls); one moved before goes back on its own.
+- **Death Grip** is in the Wildcard pool (Death Knights start with it, so no trainer ever offered it), from level 10.
 - **No rune heal can restore more than 40% of its target's health in one hit (or one tick)**, however many healing
   bonuses are stacked behind it (reports of 100,000 heals). `.runedebug` names any heal the cap cut, and by how much.
 - **Poison Bomb**: a 15 sec cooldown (was 30), and its cloud deals 16% of your attack power a second (was 12%).

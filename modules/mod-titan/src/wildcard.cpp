@@ -785,6 +785,8 @@ namespace
         // Poisons (passive, client-patch/patch_player.py): the rogues' poisons are the Hero's (hero_equipment.cpp). No
         // trainer teaches it since poisons came from vendors (3.1): it is ours. Level 20, as the poisons'.
         { 90610, CLASS_ROGUE, SKILL_ASSASSINATION, 20 },
+        // Death Grip: every Death Knight starts with it (no trainer teaches it), so the trainers never brought it.
+        { 49576, CLASS_DEATH_KNIGHT, SKILL_DK_UNHOLY, 10 },
     };
     constexpr std::pair<uint32, char const*> CUSTOM_SKILL_LINES[] = {
         { SKILL_HAVOC, "Havoc" },

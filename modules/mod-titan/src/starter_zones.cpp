@@ -19,10 +19,12 @@
 #include "CombatManager.h"
 #include "PassiveAI.h"
 #include "DBCStores.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include <unordered_map>
+#include <unordered_set>
 
 // The starting areas (titan_starter_zones.sql): their training dummy, a mount from level 1, and every flight point
 // the player's faction can use known from the start (taught at login: the taxi mask is saved with the character).
@@ -137,8 +139,42 @@ public:
     }
 };
 
+// Every training dummy (ours and the game's: their script the core's npc_training_dummy or ours) stays where it
+// was placed. Knockback immunity (flags_extra) misses what moves it otherwise: grips, pulls, jumps and the runes'
+// scripted pulls. Moved more than a yard from its spawn, it is put back at once (and a dummy moved before this
+// returns as soon as it is next updated).
+class titan_training_dummy_anchor : public AllCreatureScript
+{
+public:
+    titan_training_dummy_anchor() : AllCreatureScript("titan_training_dummy_anchor") { }
+
+    void OnAllCreatureUpdate(Creature* creature, uint32 /*diff*/) override
+    {
+        static std::unordered_set<uint32> const dummies = []
+        {
+            std::unordered_set<uint32> entries;
+            for (auto const& [entry, info] : *sObjectMgr->GetCreatureTemplates())
+            {
+                std::string const& script = sObjectMgr->GetScriptName(info.ScriptID);
+                if (script == "npc_training_dummy" || script == "npc_titan_training_dummy")
+                    entries.insert(entry);
+            }
+            return entries;
+        }();
+        if (!dummies.contains(creature->GetEntry()) || !creature->IsAlive())
+            return;
+        Position const& home = creature->GetHomePosition();
+        if (creature->GetExactDist(&home) <= 1.0f)
+            return;
+        creature->GetMotionMaster()->Clear();
+        creature->StopMoving();
+        creature->NearTeleportTo(home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(), home.GetOrientation());
+    }
+};
+
 void AddSC_starter_zones()
 {
     RegisterCreatureAI(npc_titan_training_dummy);
     new titan_starter_mount();
+    new titan_training_dummy_anchor();
 }
