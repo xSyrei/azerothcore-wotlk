@@ -239,8 +239,9 @@ one), so `patch_characters.py` points the race's CreatureModelData rows (players
   Retail-only groups a bare character always shows (feet, torso, hands, neck, head) join the body. Submeshes never
   share triangles: the client copies each one's indices into a buffer sized for the skin's, and crashed (writing
   past it) when one mesh was several geosets over the same range; a mesh wanted as several is copied once each.
-  Until an export holds every geoset, the bare forearms, shins and thighs are also copied as the armor geosets
-  (gloves 402-404, boots 502-505, robes 1302-1303), and the one exported hair is geoset 2, which
+  Until an export holds the armor geosets (glove cuffs, boot tops, robe skirts), the bare forearms, shins and thighs
+  are always shown (0): on 401/501/1301 (and copies for the armor ones) a Draenei in boots lost its shins in game.
+  The one exported hair is geoset 2, which
   `patch_characters.py` makes every hair style of the race turn on (CharHairGeosets.dbc; the server does not read it).
 - **Textures** (`Character\\<Race>\\<Sex>\\HD\\`, named in the model): the head and the extras below the hands
   (Draenei tails; there the 3.3.5a face regions are) cut from the body texture (DXT), and every other material's

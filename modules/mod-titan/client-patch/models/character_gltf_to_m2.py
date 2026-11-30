@@ -46,14 +46,15 @@ FACIAL_GEOSET = 2                                       # the exported facial ha
 # wow.export mesh name -> 3.3.5a geoset ids (None: left out). Names by group and number; GeosetN (numbered by
 # position, not id) is the body, or a flat 4-vertex quad over the whole texture (left out). Hair<N> is HAIR_GEOSET,
 # Facial<A|B|C><N> 100 / 200 / 300 + FACIAL_GEOSET.
-# Until the exports hold every geoset of a group, a bare piece also stands in for the armor ones the client may
-# turn on instead (gloves 402-404, boots 502-505, robes 1302-1303): else an item with its own geoset leaves a hole.
+# The bare forearms, shins and thighs are always shown (0) until the exports hold the armor geosets they give way to
+# (glove cuffs, boot tops, robe skirts): on their 3.3.5a geosets (401, 501, 1301, with copies for the armor ones) the
+# Draenei's shins never showed in game (no boot geoset the client turned on), leaving the hooves standing alone.
 GEOSETS = {
-    'Gloves1': [401, 402, 403, 404],                    # forearms
-    'Boots1': [501, 502, 503, 504, 505],                # shins
+    'Gloves1': [0],                                     # forearms
+    'Boots1': [0],                                      # shins
     'Ears1': [701],                                     # the stub under a helm (the ears, when no Ears2: 701, 702)
     'Ears2': [702],                                     # the ears
-    'Trousers1': [1301, 1302, 1303],                    # thighs
+    'Trousers1': [0],                                   # thighs
     'EyeGlowB1': None,                                  # the eyes' reflection (environment mapped, added):
                                                         # a blown-out white spot in the 3.3.5a client
 }
@@ -221,7 +222,53 @@ def held_angle(model, bone):
     return None if abs(abs(q[3]) - 1) < 1e-3 else q
 
 
-def reference(model_path, export):
+def head_descendants(parents, head):
+    found, todo = set(), [head]
+    while todo:
+        b = todo.pop()
+        found.add(b)
+        todo += [i for i, p in enumerate(parents) if p == b]
+    return found
+
+
+def old_head_box(model, model_path):
+    """(min, max) of the old model's head: the body geoset's (0) vertices hanging most from the head or below it (the
+    skin profile beside the model tells them from the hair and ears); None without one."""
+    skin_path = Path(model_path).with_name(Path(model_path).stem + '00.skin')
+    if not skin_path.exists():
+        return None
+    skin = skin_path.read_bytes()
+    data = model.data
+    count, offset = struct.unpack_from('<II', data, 0x3C)
+    vertices = np.frombuffer(data, np.dtype([('pos', '<f4', 3), ('w', 'u1', 4), ('b', 'u1', 4), ('n', '<f4', 3),
+                                            ('uv', '<f4', 4)]), count, offset)
+    count, offset = struct.unpack_from('<II', skin, 0x04)
+    lookup = np.frombuffer(skin, '<u2', count, offset)
+    count, offset = struct.unpack_from('<II', skin, 0x1C)
+    rows = [lookup[v_start:v_start + v_count] for sid, _, v_start, v_count in
+            (struct.unpack_from('<4H', skin, offset + 48 * i) for i in range(count)) if sid == 0]
+    if not rows:
+        return None
+    body = vertices[np.unique(np.concatenate(rows))]
+    head = head_descendants(model.parents, model.key_bones.index(KEY_BONES.index('Head')))
+    on_head = np.array([v['b'][int(np.argmax(v['w']))] in head for v in body])
+    if on_head.sum() < 20:
+        return None
+    pos = body['pos'][on_head]
+    return pos.min(axis=0), pos.max(axis=0)
+
+
+def new_head_box(export, vertices):
+    head = head_descendants(export.parents, export.names.index('Head'))
+    on_head = [v for v in vertices if export.bone_ids[v][int(np.argmax(export.weights[v]))] in head]
+    pos = export.positions[on_head]
+    return pos.min(axis=0), pos.max(axis=0)
+
+
+HELM = 11                                               # the helm's attachment
+
+
+def reference(model_path, export, head_vertices):
     model = Model(Path(model_path).read_bytes())
     data = model.data
     head = model.pivots[model.key_bones.index(KEY_BONES.index('Head'))]
@@ -231,15 +278,25 @@ def reference(model_path, export):
 
     # An attachment on a bone holding a fixed angle (the sheaths: a weapon across the back, at the hip) gets a helper
     # bone of its own under the retail joint, holding that angle; the others hang from the joint itself.
+    # The helm (made for the old head) is fitted to the new one: placed where it sat on the old head's box and
+    # stretched to the new box, axis by axis, by a helper bone's scale.
+    old_box = old_head_box(model, model_path)
+    new_box = new_head_box(export, head_vertices) if old_box is not None else None
     count, offset = struct.unpack_from('<II', data, 0xF0)
     attachments, helpers = [], []
     for i in range(count):
         attachment_id, bone = struct.unpack_from('<IH', data, offset + 40 * i)
         position = struct.unpack_from('<3f', data, offset + 40 * i + 8)
         joint, place = carry(model, export, scale, bone, position, found)
-        angle = held_angle(model, bone)
-        if angle is not None:
-            helpers.append((f'Attachment{attachment_id}', joint, place, angle))
+        angle, stretch = held_angle(model, bone), None
+        if attachment_id == HELM and new_box is not None:
+            old_size, new_size = old_box[1] - old_box[0], new_box[1] - new_box[0]
+            stretch = new_size / np.maximum(old_size, 1e-3)
+            old_centre, new_centre = (old_box[0] + old_box[1]) / 2, (new_box[0] + new_box[1]) / 2
+            joint = export.names.index('Head')
+            place = new_centre + (np.asarray(position) - old_centre) * stretch
+        if angle is not None or stretch is not None:
+            helpers.append((f'Attachment{attachment_id}', joint, place, angle, stretch))
             joint = len(export.names) + len(helpers) - 1
         attachments.append((attachment_id, joint, place))
 
@@ -266,14 +323,18 @@ def reference(model_path, export):
 
 
 def add_helpers(export, helpers, used):
-    """Appends the helper bones (name, parent, pivot, turn): each holds its turn through every animation used."""
-    for name, parent, pivot, angle in helpers:
+    """Appends the helper bones (name, parent, pivot, turn, scale): each holds its turn and scale (None: none) through
+    every animation used."""
+    for name, parent, pivot, angle, stretch in helpers:
         bone = len(export.names)
         export.names.append(name)
         export.parents.append(parent)
         export.pivots = np.vstack([export.pivots, pivot])
         for key in used:
-            export.animations[key][1][(bone, 'rotation')] = (np.array([0]), np.array([angle]))
+            if angle is not None:
+                export.animations[key][1][(bone, 'rotation')] = (np.array([0]), np.array([angle]))
+            if stretch is not None:
+                export.animations[key][1][(bone, 'scale')] = (np.array([0]), np.array([stretch]))
 
 
 def build(export_dir, reference_path, race, gender, out_dir):
@@ -361,7 +422,8 @@ def build(export_dir, reference_path, race, gender, out_dir):
     material_order = used_roles
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
               'materialIndex': material_order.index(role), 'priority': 0} for i, role in enumerate(roles)]
-    attachments, cameras, flags, collision, helpers = reference(reference_path, export)
+    head_vertices = sorted({int(v) for (_, piece), role in zip(meshes, roles) if role == HEAD for v in piece})
+    attachments, cameras, flags, collision, helpers = reference(reference_path, export, head_vertices)
     meta = {
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),

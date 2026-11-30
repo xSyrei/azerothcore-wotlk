@@ -1,0 +1,43 @@
+# The 3.3.5a client's character models (EmberforgeExtract.exe <3.3.5a Data> <this file>), the reference for the HD
+# models (client-patch/models/character_gltf_to_m2.py): their attachments (weapons, sheaths, helm), cameras, and
+# the old head the helms were made for (its skin profile tells the head from the hair).
+Character\Human\Male\HumanMale.m2
+Character\Human\Male\HumanMale00.skin
+Character\Human\Female\HumanFemale.m2
+Character\Human\Female\HumanFemale00.skin
+Character\Orc\Male\OrcMale.m2
+Character\Orc\Male\OrcMale00.skin
+Character\Orc\Female\OrcFemale.m2
+Character\Orc\Female\OrcFemale00.skin
+Character\Dwarf\Male\DwarfMale.m2
+Character\Dwarf\Male\DwarfMale00.skin
+Character\Dwarf\Female\DwarfFemale.m2
+Character\Dwarf\Female\DwarfFemale00.skin
+Character\NightElf\Male\NightElfMale.m2
+Character\NightElf\Male\NightElfMale00.skin
+Character\NightElf\Female\NightElfFemale.m2
+Character\NightElf\Female\NightElfFemale00.skin
+Character\Scourge\Male\ScourgeMale.m2
+Character\Scourge\Male\ScourgeMale00.skin
+Character\Scourge\Female\ScourgeFemale.m2
+Character\Scourge\Female\ScourgeFemale00.skin
+Character\Tauren\Male\TaurenMale.m2
+Character\Tauren\Male\TaurenMale00.skin
+Character\Tauren\Female\TaurenFemale.m2
+Character\Tauren\Female\TaurenFemale00.skin
+Character\Gnome\Male\GnomeMale.m2
+Character\Gnome\Male\GnomeMale00.skin
+Character\Gnome\Female\GnomeFemale.m2
+Character\Gnome\Female\GnomeFemale00.skin
+Character\Troll\Male\TrollMale.m2
+Character\Troll\Male\TrollMale00.skin
+Character\Troll\Female\TrollFemale.m2
+Character\Troll\Female\TrollFemale00.skin
+Character\BloodElf\Male\BloodElfMale.m2
+Character\BloodElf\Male\BloodElfMale00.skin
+Character\BloodElf\Female\BloodElfFemale.m2
+Character\BloodElf\Female\BloodElfFemale00.skin
+Character\Draenei\Male\DraeneiMale.m2
+Character\Draenei\Male\DraeneiMale00.skin
+Character\Draenei\Female\DraeneiFemale.m2
+Character\Draenei\Female\DraeneiFemale00.skin
