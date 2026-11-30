@@ -2614,6 +2614,106 @@ BUILT.update({
     },
 })
 
+# The second batch's new runes (67-83, each its own doc): their cards' words and glyphs.
+RUNES += [
+    (70, (255, 140, 40), 'Survival · Wildfire Trapper',
+     'Pack your traps with wildfire; Raptor Strike throws the whole satchel.',
+     'Your traps, Black Arrow and Raptor Strike',
+     'M11 14m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 9l2-2M17 7l1-3M17 7l3-1M8 13a3 3 0 0 1 3-3'),
+    (71, FEL, 'Havoc · Fel Tempest',
+     'Your blades and your gaze raise fel storms that tear through the pack.',
+     'Blade Dance and Eye Beam',
+     'M4 5h16M6 9h12M8 13h8M10 17h5M11 21h2M18 5c1 2 0 3-2 4M7 13c-1 1-1 2 1 4'),
+    (72, (150, 205, 70), 'Death Knight · Plaguefield',
+     'The ground itself rots; Blood Boil and Heart Strike erupt it.',
+     'Death and Decay, Blood Boil and Heart Strike',
+     'M3 19h18M6 19c0-3 2-4 2-6M12 19c0-4 3-5 3-8M18 19c0-2-1-3-1-5M8 9m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 '
+     '0M15 5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'),
+]
+BUILT.update({
+    70: {
+        'core': 'Your **traps** and **Black Arrow** load **Wildfire Bombs**; **Raptor Strike** throws the whole '
+            'satchel, and every burst brings the traps back sooner.',
+        'slots': ['Satchel', 'Blast', 'Chain'],
+        'asks': ['What loads the satchel', 'What a Bomb does', 'What a burst sets off'],
+        'texts': [
+            'A Fire trap or Black Arrow loads 3 Bombs (not 2).',
+            'Bombs deal 50% more to an enemy carrying your Black Arrow.',
+            'Serpent Sting on an enemy without it loads a Bomb.',
+            'Wing Clip loads a Bomb (once every 12 sec).',
+            'Arcane Shot loads a Bomb (once every 12 sec).',
+            'Every enemy a Bomb strikes bleeds for 30% of its damage over 6 sec.',
+            'Bombs deal 25% more to the enemy you throw them at.',
+            'Bombs also strike up to 4 other enemies within 8 yards for 20% of their damage.',
+            'A volley sets the ground ablaze for 6 sec: 3.5% of your attack power a second to up to 5 enemies.',
+            'Bombs deal 15% more to an enemy with your Serpent Sting; a volley lays the sting on the pack.',
+            'Every Bomb that bursts takes 2.5 sec off your traps and Black Arrow (not 1).',
+            'Each Bomb deals 20% more for every other Bomb in its volley.',
+            'A trap of yours springing bursts a free Bomb at 50% on the enemy that sprang it.',
+            'A volley of 3 or more Bombs throws one more.',
+            'Bombs deal 50% more to an enemy below 35% health.',
+        ],
+        'abilities': ['Fire traps', 'Black Arrow', 'Serpent Sting', 'Wing Clip', 'Arcane Shot', 'Bleed', 'Heavier',
+                      'Splash', 'Explosive Trap', 'Serpent Sting', 'Faster traps', 'Volleys', 'Traps', 'One more',
+                      'Execute'],
+        'icons': [],
+    },
+    71: {
+        'core': '**Blade Dance** spins up a **Fel Storm**, **Eye Beam** a **Greater** one; they whirl through the '
+            'pack, harder for every enemy they tear through.',
+        'slots': ['Storm', 'Fury', 'Wake'],
+        'asks': ['How the storms rise', 'What a storm does', 'What the storms give back'],
+        'texts': [
+            "Up to 5 storms at a time, and Blade Dance's last 10 sec.",
+            "Eye Beam's Greater Fel Storm lasts 20 sec.",
+            'Immolation Aura spins up a Fel Storm too.',
+            'Fel Rush leaves a Fel Storm where it ends.',
+            'Each pulse of Fel Barrage makes every storm strike at once.',
+            'Storms deal 30% more.',
+            'Storms strike every enemy within 8 yards of them (the Greater 10).',
+            'Chaos Strike near a storm makes it strike at once and last 1 sec longer.',
+            'Every enemy a storm strikes burns for 40% of the strike over 6 sec.',
+            'Metamorphosis tears open a Greater Fel Storm; storms strike twice a second while it lasts.',
+            'Enemies a storm strikes take 8% more damage from you for 3 sec.',
+            "Each storm that fades takes 6 sec off Eye Beam's cooldown.",
+            "Each strike of a storm takes 0.3 sec off Blade Dance's cooldown.",
+            'A storm that fades bursts for 3% of your attack power for each different enemy it struck.',
+            'A storm that has struck 5 different enemies deals 50% more.',
+        ],
+        'abilities': ['Five', 'Eye Beam', 'Immolation Aura', 'Fel Rush', 'Fel Barrage', 'Stronger', 'Wider',
+                      'Chaos Strike', 'Burn', 'Metamorphosis', 'Brand', 'Eye Beam', 'Blade Dance', 'Scar',
+                      'Five struck'],
+        'icons': [],
+    },
+    72: {
+        'core': '**Death and Decay** rots the ground: enemies in the **Plaguefield** catch your diseases and rot; '
+            '**Blood Boil** and **Heart Strike** erupt it.',
+        'slots': ['Ground', 'Eruption', 'Harvest'],
+        'asks': ['What the ground does', 'What an eruption does', 'What else erupts'],
+        'texts': [
+            'The rot counts a third disease on enemies carrying both of yours.',
+            'Enemies in the field take 8% more damage from you.',
+            'The rot deals 10% more for every 5 sec the field has stood (40% at most).',
+            "Your Death and Decay's own damage lasts as long as the field (30 sec).",
+            'The rot deals 8% more for each other enemy in the field (32% at most).',
+            'Eruptions deal 40% more.',
+            'Pestilence erupts the field too, twice as hard.',
+            "Heart Strike's eruption deals 60% more.",
+            'Every enemy an eruption strikes seethes for 40% of it over 6 sec.',
+            'An eruption also deals 1.5 sec of the rot at once.',
+            'Death Coil on an enemy in the field erupts the field at 16%.',
+            "Heart Strike's eruption reaches every enemy in the field, 30% stronger.",
+            'Scourge Strike on an enemy in the field erupts the rot under it at 50%.',
+            'The rot deals 30% more to enemies below 35% health.',
+            'Horn of Winter erupts the field.',
+        ],
+        'abilities': ['Third disease', 'Desecrate', 'Festering', 'Death and Decay', 'Pack', 'Stronger',
+                      'Pestilence', 'Heart Strike', 'Seethe', 'Rot', 'Death Coil', 'Heart Strike', 'Scourge Strike',
+                      'Execute', 'Horn of Winter'],
+        'icons': [],
+    },
+})
+
 # Sizes. The card (300 x 440 points) at CARD_SCALE pixels a point fills the top-left of a 512 square; the medallion's
 # pieces span 260 points in a SEG square; the option card (340 x 172) and its glow, the pill and the slot disc.
 CARD = {'scale': 512 / 440, 'size': 512}

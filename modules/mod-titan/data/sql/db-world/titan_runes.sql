@@ -1130,3 +1130,84 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93950, 0, 0, 0, 0, 'Seraphic Form - Divine Presence'),
 (93955, 0, 0, 0, 0, 'Seraphic Form - Seraphic Flare'),
 (93956, 0, 0, 0, 0, 'Seraphic Form - Guardian Seraph');
+
+-- The second batch of new runes (src/runes.cpp; their docs .agents/plans/rune-rework/70-72): the Wildfire Trapper
+-- (the Hunter's traps, Black Arrow, Explosive Shot, Arcane Shot, Wing Clip and Serpent Sting load the Bombs, Raptor
+-- Strike and Mongoose Bite throw them; the traps' own spells, cast by the trap as an enemy springs it, for Trapper's
+-- Ambush), the Fel Tempest (Blade Dance, Eye Beam, Immolation Aura, Fel Rush, Metamorphosis, Fel Barrage's pulse,
+-- Chaos Strike) and the Plaguefield (Death and Decay, Blood Boil, Pestilence, Horn of Winter, Heart Strike, Scourge
+-- Strike, Death Coil); every rank. Their damage over time (Shrapnel, Searing Winds, Seething Eruption) ticks as the
+-- runes' own.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_wildfire_trapper',
+    'spell_titan_rune_wildfire_spring', 'spell_titan_rune_fel_tempest', 'spell_titan_rune_plaguefield');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-2973, 'spell_titan_rune_wildfire_trapper'),
+(-1495, 'spell_titan_rune_wildfire_trapper'),
+(2974, 'spell_titan_rune_wildfire_trapper'),
+(-3044, 'spell_titan_rune_wildfire_trapper'),
+(-53301, 'spell_titan_rune_wildfire_trapper'),
+(-1978, 'spell_titan_rune_wildfire_trapper'),
+(-3674, 'spell_titan_rune_wildfire_trapper'),
+(-13795, 'spell_titan_rune_wildfire_trapper'),
+(-13813, 'spell_titan_rune_wildfire_trapper'),
+(-1499, 'spell_titan_rune_wildfire_trapper'),
+(13809, 'spell_titan_rune_wildfire_trapper'),
+(34600, 'spell_titan_rune_wildfire_trapper'),
+(-13797, 'spell_titan_rune_wildfire_spring'),
+(-13812, 'spell_titan_rune_wildfire_spring'),
+(63487, 'spell_titan_rune_wildfire_spring'),
+(45145, 'spell_titan_rune_wildfire_spring'),
+(90102, 'spell_titan_rune_fel_tempest'),
+(90105, 'spell_titan_rune_fel_tempest'),
+(90119, 'spell_titan_rune_fel_tempest'),
+(90103, 'spell_titan_rune_fel_tempest'),
+(90116, 'spell_titan_rune_fel_tempest'),
+(90122, 'spell_titan_rune_fel_tempest'),
+(90101, 'spell_titan_rune_fel_tempest'),
+(-43265, 'spell_titan_rune_plaguefield'),
+(-48721, 'spell_titan_rune_plaguefield'),
+(50842, 'spell_titan_rune_plaguefield'),
+(-57330, 'spell_titan_rune_plaguefield'),
+(-55050, 'spell_titan_rune_plaguefield'),
+(-55090, 'spell_titan_rune_plaguefield'),
+(-47541, 'spell_titan_rune_plaguefield');
+
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (94108, 94138, 94169) AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94108, 'spell_titan_rune_dot'),
+(94138, 'spell_titan_rune_dot'),
+(94169, 'spell_titan_rune_dot');
+
+-- Their strikes carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94107, 94109, 94111, 94136, 94139, 94141, 94167, 94168, 94170);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94107, 0, 0, 0, 0, 'Wildfire Trapper - Wildfire Bomb'),
+(94109, 0, 0, 0, 0, 'Wildfire Trapper - Shrapnel tick'),
+(94111, 0, 0, 0, 0, 'Wildfire Trapper - Napalm'),
+(94136, 0, 0, 0, 0, 'Fel Tempest - Fel Storm'),
+(94139, 0, 0, 0, 0, 'Fel Tempest - Searing Winds tick'),
+(94141, 0, 0, 0, 0, 'Fel Tempest - Fel Scar'),
+(94167, 0, 0, 0, 0, 'Plaguefield - Rot'),
+(94168, 0, 0, 0, 0, 'Plaguefield - Eruption'),
+(94170, 0, 0, 0, 0, 'Plaguefield - Seething Eruption tick');
+
+-- The Fel Tempest's storm (913710: 913000 + 71 x 10): the Outland Tornado's model (the server sizes it), Fel Fire's
+-- green flames on it (94137); passive and out of reach, moved from enemy to enemy by the rune.
+SET @FEL_STORM := 913710;
+DELETE FROM `creature_template` WHERE `entry` = @FEL_STORM;
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@FEL_STORM, 0, 0, 0, 0, 0, 'Fel Storm', 'Fel Tempest', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+    0, 2, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` = @FEL_STORM;
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@FEL_STORM, 0, 20211, 1, 1, 0);

@@ -158,6 +158,9 @@ namespace
     constexpr uint8 RUNE_SOUL_RELIQUARY = 64;
     constexpr uint8 RUNE_THOUSAND_WHISPERS = 65;
     constexpr uint8 RUNE_SERAPHIC_FORM = 66;
+    constexpr uint8 RUNE_WILDFIRE_TRAPPER = 70;     // the second batch of new runes (67-83), each its own doc
+    constexpr uint8 RUNE_FEL_TEMPEST = 71;
+    constexpr uint8 RUNE_PLAGUEFIELD = 72;
 
     enum Spells : uint32
     {
@@ -2080,6 +2083,171 @@ namespace
     constexpr int32 GUARDIAN_FLARE_MS = 10000, GUARDIAN_FLARE_SOONER_MS = 10000, REJUVENATING_FLARE_MS = 9000;
     constexpr uint32 TREE_OF_LIFE_DISPLAY = 864;    // SpellShapeshiftForm.dbc: Tree of Life Form's model
 
+    // ---- The Wildfire Trapper, the Fel Tempest and the Plaguefield (70-72; their docs 70_WildfireTrapper.md,
+    // 71_FelTempest.md, 72_Plaguefield.md): their spells (94000 + (id - 67) x 30), the abilities they answer (first
+    // ranks), their modifiers and tuning ------------------------------------------------------------------------
+    enum WildSpells : uint32
+    {
+        // The Wildfire Trapper (94090 on).
+        SPELL_RUNE_WILDFIRE_TRAPPER     = 94090,
+        SPELL_TRAPPER_MODIFIER_FIRST    = 94091,
+        SPELL_WILDFIRE_BOMBS            = 94106,    // the Hero's satchel: a stack a Bomb
+        SPELL_WILDFIRE_BOMB             = 94107,    // a Bomb's burst (melee-class Fire)
+        SPELL_SHRAPNEL                  = 94108,    // its tick 94109
+        SPELL_SHRAPNEL_TICK             = 94109,
+        SPELL_NAPALM                    = 94110,    // the ground; its strike 94111
+        SPELL_NAPALM_STRIKE             = 94111,
+        // The Fel Tempest (94120 on).
+        SPELL_RUNE_FEL_TEMPEST          = 94120,
+        SPELL_TEMPEST_MODIFIER_FIRST    = 94121,
+        SPELL_FEL_STORM                 = 94136,    // a storm's strike (melee-class Fire)
+        SPELL_FEL_STORM_LOOK            = 94137,    // worn by the storm: Fel Fire's green flames
+        SPELL_SEARING_WINDS             = 94138,    // its tick 94139
+        SPELL_SEARING_WINDS_TICK        = 94139,
+        SPELL_FEL_BRAND                 = 94140,    // on the enemy: 8% more damage from the Hero
+        SPELL_FEL_SCAR                  = 94141,
+        // The Plaguefield (94150 on).
+        SPELL_RUNE_PLAGUEFIELD          = 94150,
+        SPELL_FIELD_MODIFIER_FIRST      = 94151,
+        SPELL_PLAGUEFIELD               = 94166,    // the rotting ground (a look)
+        SPELL_FIELD_ROT                 = 94167,
+        SPELL_FIELD_ERUPTION            = 94168,
+        SPELL_SEETHING_ERUPTION         = 94169,    // its tick 94170
+        SPELL_SEETHING_ERUPTION_TICK    = 94170,
+        SPELL_FIELD_DESECRATION         = 94171,    // on the enemy: 8% more damage from the Hero
+        SPELL_FIELD_ROTTING             = 94172,    // on each enemy in the field: Plague Cloud's fumes
+        // The Hunter's (first ranks): what loads and throws the Bombs.
+        SPELL_TRAPPER_RAPTOR_STRIKE     = 2973,
+        SPELL_TRAPPER_MONGOOSE_BITE     = 1495,
+        SPELL_TRAPPER_WING_CLIP         = 2974,
+        SPELL_TRAPPER_ARCANE_SHOT       = 3044,
+        SPELL_TRAPPER_EXPLOSIVE_SHOT    = 53301,
+        SPELL_TRAPPER_SERPENT_STING     = 1978,
+        SPELL_TRAPPER_BLACK_ARROW       = 3674,
+        SPELL_TRAPPER_IMMOLATION_TRAP   = 13795,
+        SPELL_TRAPPER_EXPLOSIVE_TRAP    = 13813,
+        SPELL_TRAPPER_FREEZING_TRAP     = 1499,
+        SPELL_TRAPPER_FROST_TRAP        = 13809,
+        SPELL_TRAPPER_SNAKE_TRAP        = 34600,
+        // The traps' own spells, cast by their game object for the Hero as an enemy springs it.
+        SPELL_TRAPPER_IMMOLATION_SPRUNG = 13797,
+        SPELL_TRAPPER_EXPLOSIVE_SPRUNG  = 13812,
+        SPELL_TRAPPER_FROST_SPRUNG      = 63487,
+        SPELL_TRAPPER_SNAKE_SPRUNG      = 45145,
+        // The Demon Hunter's.
+        SPELL_TEMPEST_BLADE_DANCE       = 90102,
+        // The Death Knight's.
+        SPELL_FIELD_HEART_STRIKE        = 55050,
+        SPELL_FIELD_DECAY_DAMAGE        = 52212,    // Death and Decay's tick (Unending Decay's, past its 10 sec)
+    };
+
+    constexpr uint32 NPC_FEL_STORM = 913710;    // 913000 + 71 x 10: the Tornado's model, Fel Fire's flames on it
+
+    // The Wildfire Trapper's modifiers: slot (0 Satchel, 1 Blast, 2 Chain) x 5 + choice.
+    enum TrapperModifier : uint8
+    {
+        MOD_TRAPPER_PACKED_POWDER, MOD_TRAPPER_BLACK_POWDER, MOD_TRAPPER_SERPENT_POWDER, MOD_TRAPPER_CLIPPED_FUSE,
+        MOD_TRAPPER_PRIMED_SHELLS,
+        MOD_TRAPPER_SHRAPNEL, MOD_TRAPPER_HEAVY_CHARGE, MOD_TRAPPER_WIDE_BLAST, MOD_TRAPPER_NAPALM,
+        MOD_TRAPPER_SERPENT_BOMB,
+        MOD_TRAPPER_CHAIN_REACTION, MOD_TRAPPER_CLUSTER_VOLLEY, MOD_TRAPPER_AMBUSH, MOD_TRAPPER_POWDER_KEG,
+        MOD_TRAPPER_LAST_RITES,
+    };
+
+    // The Wildfire Trapper's tuning (70_WildfireTrapper.md). Laying a trap or firing Black Arrow loads Wildfire
+    // Bombs into the Hero's satchel (4 at most): a Fire trap (Immolation, Explosive) or Black Arrow 2, a Frost trap
+    // (Freezing, Frost) or Snake Trap 1; Explosive Shot 1. Raptor Strike and Mongoose Bite throw every loaded Bomb at
+    // their enemy: each bursts for 64% of attack power as Fire. Every Bomb that bursts takes 1 sec off the Hero's
+    // traps and Black Arrow.
+    constexpr uint8 SATCHEL_MOST = 4, FIRE_TRAP_BOMBS = 2, OTHER_TRAP_BOMBS = 1;
+    constexpr float BOMB_AP = 0.64f;
+    constexpr int32 TRAPPER_CHAIN_MS = 1000, SATCHEL_MS = 30000;
+    // Its options: Packed Powder (a Fire trap or Black Arrow 3), Black Powder (50% more on their Black Arrow's enemy),
+    // Serpent Powder (Serpent Sting on an enemy without it: 1), Clipped Fuse (Wing Clip 1, once every 12 sec), Primed
+    // Shells (Arcane Shot 1, once every 12 sec); Shrapnel Bomb (30% of a burst again over 6 sec), Heavy Charge (25%
+    // more to the enemy thrown at), Wide Blast (up to 4 others within 8 yards, 20%), Napalm (6 sec of burning ground
+    // where a volley bursts: 3.5% of attack power a second to up to 5 within 6 yards), Serpent Bomb (15% more on their
+    // Serpent Sting's enemy; a volley renews the sting there and lays it on up to 4 within 8 yards); Chain Reaction
+    // (2.5 sec a burst), Cluster Volley (20% more a Bomb for every other in its volley), Trapper's Ambush (a trap of
+    // theirs springing: a free Bomb at 50% on the enemy that sprang it), Powder Keg (a volley of 3 or more: one more),
+    // Last Rites (50% more on an enemy below 35% health).
+    constexpr uint8 PACKED_FIRE_BOMBS = 3, KEG_FROM = 3;
+    constexpr float BLACK_POWDER_MORE = 1.5f, SHRAPNEL_SHARE = 0.3f, HEAVY_CHARGE_MORE = 1.25f, WIDE_BLAST_SHARE = 0.2f;
+    constexpr float WIDE_BLAST_RANGE = 8.0f, NAPALM_AP = 0.035f, NAPALM_RADIUS = 6.0f, SERPENT_BOMB_MORE = 1.15f;
+    constexpr float SERPENT_BOMB_RANGE = 8.0f, CLUSTER_PER_BOMB = 0.2f, AMBUSH_SHARE = 0.5f, LAST_RITES_MORE = 1.5f;
+    constexpr float LAST_RITES_BELOW = 35.0f;
+    constexpr int32 SHRAPNEL_MS = 6000, CHAIN_REACTION_MS = 2500;
+    constexpr uint32 CLIPPED_FUSE_MS = 12000, PRIMED_SHELLS_MS = 12000, NAPALM_MS = 6000, NAPALM_TICK_MS = 1000;
+    constexpr std::size_t WIDE_BLAST_OTHERS = 4, NAPALM_TARGETS = 5, SERPENT_BOMB_OTHERS = 4;
+
+    // The Fel Tempest's modifiers: slot (0 Storm, 1 Fury, 2 Wake) x 5 + choice.
+    enum TempestModifier : uint8
+    {
+        MOD_TEMPEST_HURRICANE, MOD_TEMPEST_GAZE, MOD_TEMPEST_IMMOLATION, MOD_TEMPEST_FEL_RUSH, MOD_TEMPEST_BARRAGE,
+        MOD_TEMPEST_RAGING, MOD_TEMPEST_WIDE_GALE, MOD_TEMPEST_CHAOS_WINDS, MOD_TEMPEST_SEARING, MOD_TEMPEST_DEMON_WINDS,
+        MOD_TEMPEST_FEL_BRAND, MOD_TEMPEST_EYE, MOD_TEMPEST_DANCING, MOD_TEMPEST_FEL_SCAR, MOD_TEMPEST_GATHERING,
+    };
+
+    // The Fel Tempest's tuning (71_FelTempest.md). Blade Dance spins up a Fel Storm where the Hero stands (6 sec);
+    // Eye Beam tears open a Greater one at its target (12 sec, 50% stronger, a 7 yard reach). 3 at a time (the
+    // oldest fades). Every second a storm whirls to another enemy within 10 yards of it (those it has not struck
+    // first) and strikes every enemy within 5 yards for 1.25% of attack power as Fire, 20% more for each different
+    // enemy it has struck (5 at most).
+    constexpr float FEL_STORM_AP = 0.0125f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
+    constexpr float STORM_REACH = 5.0f, GREATER_STORM_REACH = 7.0f, STORM_WHIRL_RANGE = 10.0f, STORM_SCALE = 0.6f;
+    constexpr float GREATER_STORM_SCALE = 0.9f;
+    constexpr uint8 STORM_GROW_MOST = 5;
+    constexpr std::size_t STORMS_MOST = 3;
+    constexpr uint32 STORM_MS = 6000, GREATER_STORM_MS = 12000, STORM_EVERY_MS = 1000;
+    // Its options: Hurricane (5 at a time, Blade Dance's 10 sec), Gaze of the Tempest (Eye Beam's 20 sec),
+    // Immolation Tempest (Immolation Aura spins one up), Fel Rush Gale (one where Fel Rush ends), Barrage Storm (each
+    // Fel Barrage pulse: every storm strikes at once); Raging Winds (30% more), Wide Gale (8 yards, the greater 10),
+    // Chaos Winds (Chaos Strike within 8 yards of a storm: it strikes at once and lasts 1 sec longer), Searing Winds
+    // (40% of a strike again over 6 sec), Demon Winds (Metamorphosis tears open a Greater storm; twice a second while
+    // it lasts); Fel Brand (8% more damage from the Hero for 3 sec on those struck), Eye in the Storm (a storm fading:
+    // 6 sec off Eye Beam), Dancing Tempest (a strike: 0.3 sec off Blade Dance), Fel Scar (a storm fading: 3% of attack
+    // power a different enemy it struck, to every enemy within 8 yards), Gathering Storm (5 different struck: 50%
+    // more).
+    constexpr std::size_t HURRICANE_STORMS = 5;
+    constexpr uint32 HURRICANE_MS = 10000, GAZE_MS = 20000, DEMON_WINDS_EVERY_MS = 500, CHAOS_WINDS_MS = 1000;
+    constexpr int32 FEL_BRAND_MS = 3000, SEARING_WINDS_MS = 6000, EYE_IN_THE_STORM_MS = 6000, DANCING_TEMPEST_MS = 300;
+    constexpr float RAGING_WINDS_MORE = 1.3f, WIDE_GALE_REACH = 8.0f, WIDE_GALE_GREATER_REACH = 10.0f;
+    constexpr float CHAOS_WINDS_RANGE = 8.0f, SEARING_WINDS_SHARE = 0.4f, FEL_SCAR_AP = 0.03f, FEL_SCAR_RANGE = 8.0f;
+    constexpr float GATHERING_MORE = 1.5f;
+
+    // The Plaguefield's modifiers: slot (0 Ground, 1 Eruption, 2 Harvest) x 5 + choice.
+    enum FieldModifier : uint8
+    {
+        MOD_FIELD_VIRULENT, MOD_FIELD_DESECRATION, MOD_FIELD_FESTERING, MOD_FIELD_UNENDING, MOD_FIELD_MASS_GRAVE,
+        MOD_FIELD_BOILING, MOD_FIELD_PESTILENT, MOD_FIELD_HEARTROT, MOD_FIELD_SEETHING, MOD_FIELD_BURSTING,
+        MOD_FIELD_DEATHS_ERUPTION, MOD_FIELD_ROTTING_BLADES, MOD_FIELD_PLAGUE_REAPER, MOD_FIELD_GRAVE_HUNGER,
+        MOD_FIELD_HORN,
+    };
+
+    // The Plaguefield's tuning (72_Plaguefield.md). Death and Decay rots the ground under it into a Plaguefield for
+    // 30 sec (10 yards; one at a time). Enemies in it catch the Hero's Frost Fever and Blood Plague and rot: each
+    // second 3.6% of attack power as Shadow a disease of the Hero's on them. Blood Boil erupts every enemy in it,
+    // Heart Strike the ones it strikes there: 12% of attack power plus 8% a disease.
+    constexpr float FIELD_RADIUS = 10.0f, ROT_AP = 0.036f, FIELD_ERUPTION_AP = 0.12f, FIELD_ERUPTION_PER_DISEASE = 0.08f;
+    constexpr uint32 FIELD_MS = 30000, FIELD_TICK_MS = 1000;
+    constexpr int32 FIELD_AURA_MS = 2000;
+    // Its options: Virulent Ground (the rot counts a third disease on those with both), Desecration (8% more damage
+    // from the Hero in it), Festering Ground (the rot 10% more every 5 sec the field has stood, 40% at most),
+    // Unending Decay (Death and Decay's own damage for the field's 30 sec), Mass Grave (the rot 8% more for each other
+    // enemy in it, 32% at most); Boiling Ground (eruptions 40% more), Pestilent Eruption (Pestilence erupts it, twice
+    // as hard), Heartrot (Heart Strike's eruption 60% more), Seething Eruption (40% of an eruption again over 6 sec),
+    // Bursting Rot (an eruption deals 1.5 sec of the rot at once); Death's Eruption (Death Coil on an enemy in it
+    // erupts it at 16%), Rotting Blades (Heart Strike's eruption every enemy in it, 30% stronger), Plague Reaper
+    // (Scourge Strike erupts under its enemy at 50%), Grave Hunger (the rot 30% more below 35% health), Horn of Rot
+    // (Horn of Winter erupts it).
+    constexpr float VIRULENT_DISEASES = 3.0f, FIELD_DESECRATION_PCT = 8.0f, FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
+    constexpr float MASS_GRAVE_PER = 0.08f, MASS_GRAVE_MOST = 0.32f, BOILING_MORE = 1.4f, PESTILENT_ERUPTION = 2.0f;
+    constexpr float HEARTROT_MORE = 1.6f, SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f, DEATHS_ERUPTION = 0.16f;
+    constexpr float ROTTING_BLADES_MORE = 1.3f, PLAGUE_REAPER_SHARE = 0.5f, GRAVE_HUNGER_MORE = 1.3f;
+    constexpr float GRAVE_HUNGER_BELOW = 35.0f;
+    constexpr uint32 FESTERING_EVERY_MS = 5000;
+    constexpr int32 SEETHING_MS = 6000;
+
     // The Hollow Congregation's modifiers (its Extended Options, a redesign): slot (0 Congregation, 1 Sermon, 2
     // Command) x 5 + choice. The Sermon's first three are the ones it had; the other two slots are new (their picks
     // reset: titan_runes_zz_extended_reset.sql).
@@ -2979,6 +3147,20 @@ namespace
             { RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_GUARDIAN_SPIRIT, SPELL_TREE_OF_LIFE } }, SPELL_RUNE_SERAPHIC_FORM,
               SPELL_SERAPH_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: the traps and Black Arrow load Wildfire Bombs, Raptor Strike throws them all.
+            { RUNE_WILDFIRE_TRAPPER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_TRAPPER_RAPTOR_STRIKE, SPELL_TRAPPER_MONGOOSE_BITE },
+                { SPELL_TRAPPER_IMMOLATION_TRAP, SPELL_TRAPPER_EXPLOSIVE_TRAP, SPELL_TRAPPER_FREEZING_TRAP,
+                  SPELL_TRAPPER_FROST_TRAP, SPELL_TRAPPER_SNAKE_TRAP, SPELL_TRAPPER_BLACK_ARROW } },
+              SPELL_RUNE_WILDFIRE_TRAPPER, SPELL_TRAPPER_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: Blade Dance and Eye Beam spin up fel storms that whirl through the pack.
+            { RUNE_FEL_TEMPEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
+              SPELL_TEMPEST_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: Death and Decay rots the ground, Blood Boil and Heart Strike erupt it.
+            { RUNE_PLAGUEFIELD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_DEATH_AND_DECAY }, { TankRunes::SPELL_BLOOD_BOIL, SPELL_FIELD_HEART_STRIKE } },
+              SPELL_RUNE_PLAGUEFIELD, SPELL_FIELD_MODIFIER_FIRST, MAX_CHOICES },
         };
         return runes;
     }
@@ -3208,6 +3390,37 @@ namespace
                 case MOD_ANCESTRAL_SERAPH: return { { SPELL_ANCESTRAL_AWAKENING } };
                 case MOD_RENEWING_BLESSING: return { { SPELL_RENEW } };
                 case MOD_PRAYER_OF_LIGHT: return { { SPELL_PRAYER_OF_HEALING } };
+                default: return {};
+            }
+        if (rune == RUNE_WILDFIRE_TRAPPER)
+            switch (modifier)
+            {
+                case MOD_TRAPPER_BLACK_POWDER: return { { SPELL_TRAPPER_BLACK_ARROW } };
+                case MOD_TRAPPER_SERPENT_POWDER: case MOD_TRAPPER_SERPENT_BOMB:
+                    return { { SPELL_TRAPPER_SERPENT_STING } };
+                case MOD_TRAPPER_CLIPPED_FUSE: return { { SPELL_TRAPPER_WING_CLIP } };
+                case MOD_TRAPPER_PRIMED_SHELLS: return { { SPELL_TRAPPER_ARCANE_SHOT } };
+                case MOD_TRAPPER_NAPALM: return { { SPELL_TRAPPER_EXPLOSIVE_TRAP } };
+                default: return {};
+            }
+        if (rune == RUNE_FEL_TEMPEST)
+            switch (modifier)
+            {
+                case MOD_TEMPEST_IMMOLATION: return { { SPELL_IMMOLATION_AURA } };
+                case MOD_TEMPEST_FEL_RUSH: return { { SPELL_FEL_RUSH } };
+                case MOD_TEMPEST_BARRAGE: return { { SPELL_FEL_BARRAGE } };
+                case MOD_TEMPEST_CHAOS_WINDS: return { { SPELL_CHAOS_STRIKE } };
+                case MOD_TEMPEST_DEMON_WINDS: return { { SPELL_METAMORPHOSIS_DH } };
+                default: return {};
+            }
+        if (rune == RUNE_PLAGUEFIELD)
+            switch (modifier)
+            {
+                case MOD_FIELD_PESTILENT: return { { SPELL_PESTILENCE } };
+                case MOD_FIELD_HEARTROT: case MOD_FIELD_ROTTING_BLADES: return { { SPELL_FIELD_HEART_STRIKE } };
+                case MOD_FIELD_DEATHS_ERUPTION: return { { SPELL_DEATH_COIL_DK } };
+                case MOD_FIELD_PLAGUE_REAPER: return { { SPELL_SCOURGE_STRIKE } };
+                case MOD_FIELD_HORN: return { { SPELL_HORN_OF_WINTER } };
                 default: return {};
             }
         if (rune == RUNE_TRUESHOT)
@@ -3885,6 +4098,24 @@ namespace
         bool PursuitDiscount = false;
         bool PreyChilled = false, PreyChillUsed = false;    // a Frostbolt's empowering of the mark (once a mark)
 
+        // The Wildfire Trapper: the Bombs loaded, Clipped Fuse's and Primed Shells' last loads, Napalm's ground
+        // (game ms).
+        uint8 Bombs = 0;
+        uint32 ClippedAt = 0, PrimedAt = 0, NapalmUntil = 0, NapalmTimer = 0, NapalmMap = 0;
+        Position NapalmAt;
+        // The Fel Tempest's storms (oldest first): each its creature, its enemies struck, the one it is on.
+        struct FelStorm
+        {
+            ObjectGuid Creature, On;
+            std::set<ObjectGuid> Struck;
+            Position At;                            // where it stands (its body's place, each strike)
+            uint32 Map = 0, Until = 0, Longest = 0, NextStrike = 0;     // Longest: Chaos Winds' twice its time
+            bool Greater = false;
+        };
+        std::deque<FelStorm> Storms;
+        // The Plaguefield: where it lies (PlagueUntil 0: none), when it was laid, its second's timer (game ms).
+        Position PlagueAt;
+        uint32 PlagueMap = 0, PlagueLaid = 0, PlagueUntil = 0, PlagueTimer = 0;
     };
 
     std::unordered_map<ObjectGuid::LowType, State> states;
@@ -4098,6 +4329,7 @@ namespace
     void DismissBeast(Player* player);
     void ClearNewest(Player* player);
     void ClearStrikers(Player* player);
+    void ClearWildRunes(Player* player);
 
     // Stacks, the Felguard and the imps gone (death, prestige, a spec or modifier change).
     void ClearCombat(Player* player)
@@ -5396,6 +5628,9 @@ namespace
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
+            case SPELL_SHRAPNEL: return SPELL_SHRAPNEL_TICK;
+            case SPELL_SEARING_WINDS: return SPELL_SEARING_WINDS_TICK;
+            case SPELL_SEETHING_ERUPTION: return SPELL_SEETHING_ERUPTION_TICK;
             default: return 0;
         }
     }
@@ -8376,6 +8611,7 @@ namespace
         DismissBeast(player);
         ClearNewest(player);
         ClearStrikers(player);
+        ClearWildRunes(player);
     }
 
     // At each login and rune change: what earlier drafts taught or left on the Hero, gone.
@@ -15922,6 +16158,726 @@ namespace
         state.VerdictSeals = 0;
     }
 
+    // ---- The Wildfire Trapper ----------------------------------------------------------------------------------
+
+    // An aura of the Hero's on the unit kept ms longer (laid if it is not there).
+    void KeepAura(Player* player, Unit* unit, uint32 spellId, int32 ms)
+    {
+        Aura* aura = unit->GetAura(spellId, player->GetGUID());
+        if (!aura)
+            aura = player->AddAura(spellId, unit);
+        if (aura)
+        {
+            aura->SetMaxDuration(ms);
+            aura->SetDuration(ms);
+        }
+    }
+
+    bool HasTrapperMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_TRAPPER_MODIFIER_FIRST, modifier);
+    }
+
+    // The satchel on the Hero: a stack a Bomb loaded (none: gone), 30 sec from the last load.
+    void ShowSatchel(Player* player)
+    {
+        SetStacks(player, player, SPELL_WILDFIRE_BOMBS, StateOf(player).Bombs, SATCHEL_MS);
+    }
+
+    void TrapperLoad(Player* player, uint8 count)
+    {
+        State& state = StateOf(player);
+        if (!count)
+            return;
+        state.Bombs = std::min<uint8>(SATCHEL_MOST, state.Bombs + count);
+        ShowSatchel(player);
+        Trace(player, Acore::StringFormat("Wildfire Bombs loaded: {}", state.Bombs));
+    }
+
+    // A Bomb on this enemy: Black Powder's 50% more on their Black Arrow's, Serpent Bomb's 15% on their Serpent
+    // Sting's, Last Rites' 50% below 35% health.
+    float BombOn(Player* player, Unit* enemy, float amount)
+    {
+        if (HasTrapperMarker(player, MOD_TRAPPER_BLACK_POWDER)
+            && enemy->GetAuraOfRankedSpell(SPELL_TRAPPER_BLACK_ARROW, player->GetGUID()))
+            amount *= BLACK_POWDER_MORE;
+        if (HasTrapperMarker(player, MOD_TRAPPER_SERPENT_BOMB)
+            && enemy->GetAuraOfRankedSpell(SPELL_TRAPPER_SERPENT_STING, player->GetGUID()))
+            amount *= SERPENT_BOMB_MORE;
+        if (HasTrapperMarker(player, MOD_TRAPPER_LAST_RITES) && enemy->GetHealthPct() < LAST_RITES_BELOW)
+            amount *= LAST_RITES_MORE;
+        return amount;
+    }
+
+    // Every Bomb that bursts: 1 sec off the Hero's traps and Black Arrow (Chain Reaction 2.5), each rank they know.
+    void TrapperChain(Player* player)
+    {
+        int32 ms = HasTrapperMarker(player, MOD_TRAPPER_CHAIN_REACTION) ? CHAIN_REACTION_MS : TRAPPER_CHAIN_MS;
+        for (uint32 first : { SPELL_TRAPPER_IMMOLATION_TRAP, SPELL_TRAPPER_EXPLOSIVE_TRAP, SPELL_TRAPPER_FREEZING_TRAP,
+                              SPELL_TRAPPER_FROST_TRAP, SPELL_TRAPPER_SNAKE_TRAP, SPELL_TRAPPER_BLACK_ARROW })
+            Sooner(player, first, ms);
+    }
+
+    // One Bomb bursting on the enemy (share: Trapper's Ambush's 50%; volley: the Bombs thrown with it, Cluster
+    // Volley's): 64% of attack power as Fire, the Hero's Fire bonuses in it; Heavy Charge, Wide Blast, Shrapnel; the
+    // chain.
+    void TrapperBurst(Player* player, Unit* target, float share, uint8 volley)
+    {
+        if (!Valid(player, target))
+            return;
+        float amount = AttackPower(player) * BOMB_AP * share * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
+        if (HasTrapperMarker(player, MOD_TRAPPER_CLUSTER_VOLLEY) && volley > 1)
+            amount *= 1.0f + CLUSTER_PER_BOMB * float(volley - 1);
+        bool shrapnel = HasTrapperMarker(player, MOD_TRAPPER_SHRAPNEL);
+        std::vector<Unit*> others;
+        if (HasTrapperMarker(player, MOD_TRAPPER_WIDE_BLAST))
+            for (Unit* enemy : EnemiesAround(player, target, WIDE_BLAST_RANGE))
+                if (enemy != target && others.size() < WIDE_BLAST_OTHERS)
+                    others.push_back(enemy);
+        float main = BombOn(player, target, amount)
+            * (HasTrapperMarker(player, MOD_TRAPPER_HEAVY_CHARGE) ? HEAVY_CHARGE_MORE : 1.0f);
+        Strike(player, target, SPELL_WILDFIRE_BOMB, main);
+        if (shrapnel && target->IsAlive())
+            AddDot(player, target, SPELL_SHRAPNEL, main * SHRAPNEL_SHARE, SHRAPNEL_MS);
+        for (Unit* enemy : others)
+        {
+            if (!Valid(player, enemy))
+                continue;
+            float splash = BombOn(player, enemy, amount) * WIDE_BLAST_SHARE;
+            Strike(player, enemy, SPELL_WILDFIRE_BOMB, splash);
+            if (shrapnel && enemy->IsAlive())
+                AddDot(player, enemy, SPELL_SHRAPNEL, splash * SHRAPNEL_SHARE, SHRAPNEL_MS);
+        }
+        TrapperChain(player);
+    }
+
+    // Raptor Strike or Mongoose Bite landed: every loaded Bomb thrown at its enemy, 0.15 sec apart (Powder Keg: one
+    // more in a volley of 3 or more); Serpent Bomb's stings, Napalm's burning ground where it bursts.
+    void TrapperVolley(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        uint8 count = state.Bombs;
+        if (!count || !Valid(player, target))
+            return;
+        state.Bombs = 0;
+        ShowSatchel(player);
+        if (HasTrapperMarker(player, MOD_TRAPPER_POWDER_KEG) && count >= KEG_FROM)
+            ++count;
+        Trace(player, Acore::StringFormat("Wildfire volley: {} Bombs", count));
+        ObjectGuid guid = player->GetGUID(), on = target->GetGUID();
+        for (uint8 i = 0; i < count; ++i)
+            player->m_Events.AddEventAtOffset([player, guid, on, count]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != guid)
+                    return;
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, on))
+                    TrapperBurst(player, enemy, 1.0f, count);
+            }, Milliseconds(1 + 150 * i));
+        if (HasTrapperMarker(player, MOD_TRAPPER_SERPENT_BOMB))
+            if (uint32 sting = KnownRank(player, SPELL_TRAPPER_SERPENT_STING))
+            {
+                player->CastSpell(target, sting, true);
+                std::size_t others = 0;
+                for (Unit* enemy : EnemiesAround(player, target, SERPENT_BOMB_RANGE))
+                    if (enemy != target && others++ < SERPENT_BOMB_OTHERS)
+                        player->CastSpell(enemy, sting, true);
+            }
+        if (HasTrapperMarker(player, MOD_TRAPPER_NAPALM))
+        {
+            state.NapalmAt = target->GetPosition();
+            state.NapalmMap = player->GetMapId();
+            state.NapalmUntil = Now() + NAPALM_MS;
+            state.NapalmTimer = 0;
+            PlaceDecals(player, SPELL_NAPALM, { state.NapalmAt });
+        }
+    }
+
+    // A spell of the Hero's cast with the Wildfire Trapper (its first rank): the satchel's loads.
+    void TrapperCast(Player* player, uint32 first)
+    {
+        switch (first)
+        {
+            case SPELL_TRAPPER_IMMOLATION_TRAP:
+            case SPELL_TRAPPER_EXPLOSIVE_TRAP:
+            case SPELL_TRAPPER_BLACK_ARROW:
+                TrapperLoad(player, HasTrapperMarker(player, MOD_TRAPPER_PACKED_POWDER) ? PACKED_FIRE_BOMBS
+                    : FIRE_TRAP_BOMBS);
+                break;
+            case SPELL_TRAPPER_FREEZING_TRAP:
+            case SPELL_TRAPPER_FROST_TRAP:
+            case SPELL_TRAPPER_SNAKE_TRAP:
+            case SPELL_TRAPPER_EXPLOSIVE_SHOT:
+                TrapperLoad(player, OTHER_TRAP_BOMBS);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // A spell of the Hero's landing with the Wildfire Trapper: Raptor Strike's and Mongoose Bite's volley; Clipped
+    // Fuse's, Primed Shells' and Serpent Powder's loads (fresh: their Serpent Sting was not on the enemy before).
+    void TrapperHit(Player* player, Unit* target, uint32 first, bool fresh)
+    {
+        State& state = StateOf(player);
+        switch (first)
+        {
+            case SPELL_TRAPPER_RAPTOR_STRIKE:
+            case SPELL_TRAPPER_MONGOOSE_BITE:
+                TrapperVolley(player, target);
+                break;
+            case SPELL_TRAPPER_WING_CLIP:
+                if (HasTrapperMarker(player, MOD_TRAPPER_CLIPPED_FUSE) && Ready(state.ClippedAt, CLIPPED_FUSE_MS))
+                {
+                    state.ClippedAt = Now();
+                    TrapperLoad(player, 1);
+                }
+                break;
+            case SPELL_TRAPPER_ARCANE_SHOT:
+                if (HasTrapperMarker(player, MOD_TRAPPER_PRIMED_SHELLS) && Ready(state.PrimedAt, PRIMED_SHELLS_MS))
+                {
+                    state.PrimedAt = Now();
+                    TrapperLoad(player, 1);
+                }
+                break;
+            case SPELL_TRAPPER_SERPENT_STING:
+                if (fresh && HasTrapperMarker(player, MOD_TRAPPER_SERPENT_POWDER))
+                    TrapperLoad(player, 1);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // A trap of the Hero's springing on an enemy (its own spell, cast by the trap): Trapper's Ambush's free Bomb
+    // (never on Freezing Trap's frozen enemy).
+    void TrapperSprung(Player* player, Unit* enemy)
+    {
+        if (HasTrapperMarker(player, MOD_TRAPPER_AMBUSH) && Valid(player, enemy))
+            TrapperBurst(player, enemy, AMBUSH_SHARE, 1);
+    }
+
+    // The satchel gone with its buff; Napalm's second strikes.
+    void TrapperTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (state.Bombs && !player->HasAura(SPELL_WILDFIRE_BOMBS))
+            state.Bombs = 0;
+        if (!state.NapalmUntil)
+            return;
+        if (Now() >= state.NapalmUntil || player->GetMapId() != state.NapalmMap)
+        {
+            state.NapalmUntil = 0;
+            player->RemoveDynObject(SPELL_NAPALM);
+            return;
+        }
+        if ((state.NapalmTimer += diff) < NAPALM_TICK_MS)
+            return;
+        state.NapalmTimer -= NAPALM_TICK_MS;
+        float strike = AttackPower(player) * NAPALM_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
+        for (Unit* enemy : EnemiesIn(player, Circle(state.NapalmAt, NAPALM_RADIUS), NAPALM_TARGETS))
+            Strike(player, enemy, SPELL_NAPALM_STRIKE, strike);
+    }
+
+    // ---- The Fel Tempest ---------------------------------------------------------------------------------------
+
+    bool HasTempestMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_TEMPEST_MODIFIER_FIRST, modifier);
+    }
+
+    Creature* StormBody(Player* player, State::FelStorm const& storm)
+    {
+        return storm.Creature ? ObjectAccessor::GetCreature(*player, storm.Creature) : nullptr;
+    }
+
+    float StormReach(Player* player, bool greater)
+    {
+        if (HasTempestMarker(player, MOD_TEMPEST_WIDE_GALE))
+            return greater ? WIDE_GALE_GREATER_REACH : WIDE_GALE_REACH;
+        return greater ? GREATER_STORM_REACH : STORM_REACH;
+    }
+
+    // A second, or half of one in Metamorphosis with Demon Winds.
+    uint32 StormEvery(Player* player)
+    {
+        return HasTempestMarker(player, MOD_TEMPEST_DEMON_WINDS) && player->HasAura(SPELL_METAMORPHOSIS_DH)
+            ? DEMON_WINDS_EVERY_MS : STORM_EVERY_MS;
+    }
+
+    // The storm whirls on: to the enemy within 10 yards of it nearest it that it is not on, one it has not struck
+    // first; none: it stays.
+    void TempestWhirl(Player* player, State::FelStorm& storm)
+    {
+        Creature* body = StormBody(player, storm);
+        if (!body)
+            return;
+        Unit* next = nullptr;
+        for (Unit* enemy : EnemiesAround(player, body, STORM_WHIRL_RANGE))
+        {
+            if (enemy->GetGUID() == storm.On)
+                continue;
+            if (!next)
+                next = enemy;
+            if (!storm.Struck.count(enemy->GetGUID()))
+            {
+                next = enemy;
+                break;
+            }
+        }
+        if (!next)
+            return;
+        storm.On = next->GetGUID();
+        body->GetMotionMaster()->MovePoint(0, next->GetPositionX(), next->GetPositionY(), next->GetPositionZ());
+    }
+
+    // The storm strikes every enemy in its reach: 1.25% of attack power as Fire, 20% more for each different enemy
+    // it has struck (5 at most), the Greater 50% more, the Fire bonuses in it; Raging Winds, Gathering Storm, Fel
+    // Brand, Searing Winds, Dancing Tempest.
+    void TempestStrike(Player* player, State::FelStorm& storm)
+    {
+        if (Creature* body = StormBody(player, storm))
+            storm.At = body->GetPosition();
+        std::vector<Unit*> struck = EnemiesIn(player, Circle(storm.At, StormReach(player, storm.Greater)), 40);
+        if (struck.empty())
+            return;
+        for (Unit* enemy : struck)
+            storm.Struck.insert(enemy->GetGUID());
+        std::size_t grown = std::min<std::size_t>(STORM_GROW_MOST, storm.Struck.size());
+        float amount = AttackPower(player) * FEL_STORM_AP * (1.0f + STORM_GROW * float(grown))
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
+        if (storm.Greater)
+            amount *= GREATER_STORM_MORE;
+        if (HasTempestMarker(player, MOD_TEMPEST_RAGING))
+            amount *= RAGING_WINDS_MORE;
+        if (HasTempestMarker(player, MOD_TEMPEST_GATHERING) && storm.Struck.size() >= STORM_GROW_MOST)
+            amount *= GATHERING_MORE;
+        bool brand = HasTempestMarker(player, MOD_TEMPEST_FEL_BRAND);
+        bool searing = HasTempestMarker(player, MOD_TEMPEST_SEARING);
+        for (Unit* enemy : struck)
+        {
+            Strike(player, enemy, SPELL_FEL_STORM, amount);
+            if (!enemy->IsAlive())
+                continue;
+            if (brand)
+                KeepAura(player, enemy, SPELL_FEL_BRAND, FEL_BRAND_MS);
+            if (searing)
+                AddDot(player, enemy, SPELL_SEARING_WINDS, amount * SEARING_WINDS_SHARE, SEARING_WINDS_MS);
+        }
+        if (HasTempestMarker(player, MOD_TEMPEST_DANCING))
+            Sooner(player, SPELL_TEMPEST_BLADE_DANCE, DANCING_TEMPEST_MS);
+    }
+
+    // A storm fading: Fel Scar's burst (3% of attack power for each different enemy it struck, 5 at most), Eye in the
+    // Storm's 6 sec off Eye Beam; its body gone.
+    void TempestFade(Player* player, State::FelStorm const& storm)
+    {
+        Creature* body = StormBody(player, storm);
+        if (HasTempestMarker(player, MOD_TEMPEST_FEL_SCAR) && body && body->IsInMap(player) && !storm.Struck.empty())
+        {
+            float amount = AttackPower(player) * FEL_SCAR_AP
+                * float(std::min<std::size_t>(STORM_GROW_MOST, storm.Struck.size()))
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
+            for (Unit* enemy : EnemiesAround(player, body, FEL_SCAR_RANGE))
+                Strike(player, enemy, SPELL_FEL_SCAR, amount);
+        }
+        if (HasTempestMarker(player, MOD_TEMPEST_EYE))
+            Sooner(player, SPELL_EYE_BEAM, EYE_IN_THE_STORM_MS);
+        Dismiss(player, storm.Creature);
+        Trace(player, Acore::StringFormat("Fel Storm fades, {} struck", storm.Struck.size()));
+    }
+
+    // A storm spun up at the spot: Blade Dance's (6 sec; Hurricane 10) or Eye Beam's Greater (12; Gaze 20); 3 at a
+    // time (Hurricane 5), the oldest fading.
+    void TempestRaise(Player* player, Position const& at, bool greater)
+    {
+        State& state = StateOf(player);
+        std::size_t most = HasTempestMarker(player, MOD_TEMPEST_HURRICANE) ? HURRICANE_STORMS : STORMS_MOST;
+        while (state.Storms.size() >= most)
+        {
+            State::FelStorm old = state.Storms.front();
+            state.Storms.pop_front();
+            TempestFade(player, old);
+        }
+        uint32 ms = greater ? (HasTempestMarker(player, MOD_TEMPEST_GAZE) ? GAZE_MS : GREATER_STORM_MS)
+            : (HasTempestMarker(player, MOD_TEMPEST_HURRICANE) ? HURRICANE_MS : STORM_MS);
+        State::FelStorm storm;
+        storm.At = at;
+        storm.Map = player->GetMapId();
+        storm.Until = Now() + ms;
+        storm.Longest = Now() + 2 * ms;
+        storm.NextStrike = Now() + StormEvery(player);
+        storm.Greater = greater;
+        if (TempSummon* body = player->GetMap()->SummonCreature(NPC_FEL_STORM, at, nullptr, 2 * ms + 1000, player))
+        {
+            body->SetFaction(player->GetFaction());
+            body->SetReactState(REACT_PASSIVE);
+            body->SetObjectScale(greater ? GREATER_STORM_SCALE : STORM_SCALE);
+            body->AddAura(SPELL_FEL_STORM_LOOK, body);
+            storm.Creature = body->GetGUID();
+        }
+        state.Storms.push_back(storm);
+        TempestWhirl(player, state.Storms.back());
+        Trace(player, Acore::StringFormat("{} spun up ({} up)", greater ? "Greater Fel Storm" : "Fel Storm",
+            state.Storms.size()));
+    }
+
+    // Each storm's second (half in Metamorphosis with Demon Winds): strike, then whirl on; storms ended fade.
+    void TempestTick(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        bool bound = player->HasAura(SPELL_RUNE_FEL_TEMPEST) && player->IsAlive();
+        std::vector<State::FelStorm> faded;
+        for (auto it = state.Storms.begin(); it != state.Storms.end();)
+        {
+            if (!bound || now >= it->Until || it->Map != player->GetMapId())
+            {
+                faded.push_back(*it);
+                it = state.Storms.erase(it);
+                continue;
+            }
+            if (now >= it->NextStrike)
+            {
+                it->NextStrike = now + StormEvery(player);
+                TempestStrike(player, *it);
+                TempestWhirl(player, *it);
+            }
+            ++it;
+        }
+        for (State::FelStorm const& storm : faded)
+        {
+            if (bound && storm.Map == player->GetMapId())
+                TempestFade(player, storm);
+            else
+                Dismiss(player, storm.Creature);
+        }
+    }
+
+    // The storm nearest the enemy within 8 yards of it (Chaos Winds), else nullptr.
+    State::FelStorm* StormNear(Player* player, Unit* enemy)
+    {
+        State::FelStorm* nearest = nullptr;
+        float best = CHAOS_WINDS_RANGE;
+        for (State::FelStorm& storm : StateOf(player).Storms)
+        {
+            if (Creature* body = StormBody(player, storm))
+                storm.At = body->GetPosition();
+            float distance = enemy->GetExactDist2d(&storm.At);
+            if (storm.Map == enemy->GetMapId() && distance <= best)
+            {
+                best = distance;
+                nearest = &storm;
+            }
+        }
+        return nearest;
+    }
+
+    // A spell of the Demon Hunter's with the Fel Tempest (its first rank; target: its explicit one): Blade Dance's
+    // storm, Eye Beam's Greater one; Immolation Tempest, Fel Rush Gale (where the dash ends), Demon Winds; Barrage
+    // Storm's pulses.
+    void TempestCast(Player* player, uint32 first, Unit* target, bool original)
+    {
+        if (!original && first != SPELL_FEL_BARRAGE_PULSE)
+            return;
+        switch (first)
+        {
+            case SPELL_TEMPEST_BLADE_DANCE:
+                TempestRaise(player, player->GetPosition(), false);
+                break;
+            case SPELL_EYE_BEAM:
+            {
+                Unit* at = target && target != player ? target : player->GetVictim();
+                TempestRaise(player, at && at->IsInMap(player) ? at->GetPosition()
+                    : Toward(player->GetPosition(), player->GetOrientation(), STORM_REACH), true);
+                break;
+            }
+            case SPELL_IMMOLATION_AURA:
+                if (HasTempestMarker(player, MOD_TEMPEST_IMMOLATION))
+                    TempestRaise(player, player->GetPosition(), false);
+                break;
+            case SPELL_METAMORPHOSIS_DH:
+                if (HasTempestMarker(player, MOD_TEMPEST_DEMON_WINDS))
+                    TempestRaise(player, player->GetPosition(), true);
+                break;
+            case SPELL_FEL_RUSH:
+                if (HasTempestMarker(player, MOD_TEMPEST_FEL_RUSH))
+                {
+                    ObjectGuid guid = player->GetGUID();
+                    player->m_Events.AddEventAtOffset([player, guid]()
+                    {
+                        if (player->IsInWorld() && player->GetGUID() == guid
+                            && player->HasAura(SPELL_RUNE_FEL_TEMPEST))
+                            TempestRaise(player, player->GetPosition(), false);
+                    }, Milliseconds(FEL_RUSH_DASH_MS));
+                }
+                break;
+            case SPELL_FEL_BARRAGE_PULSE:
+                if (HasTempestMarker(player, MOD_TEMPEST_BARRAGE))
+                    for (State::FelStorm& storm : StateOf(player).Storms)
+                        TempestStrike(player, storm);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Chaos Strike landed (Chaos Winds): the storm nearest its enemy strikes at once and lasts 1 sec longer (twice
+    // its own time at most).
+    void TempestChaos(Player* player, Unit* target)
+    {
+        if (!HasTempestMarker(player, MOD_TEMPEST_CHAOS_WINDS))
+            return;
+        if (State::FelStorm* storm = StormNear(player, target))
+        {
+            storm->Until = std::min(storm->Longest, storm->Until + CHAOS_WINDS_MS);
+            TempestStrike(player, *storm);
+        }
+    }
+
+    void ClearStorms(Player* player)
+    {
+        State& state = StateOf(player);
+        for (State::FelStorm const& storm : state.Storms)
+            Dismiss(player, storm.Creature);
+        state.Storms.clear();
+    }
+
+    // ---- The Plaguefield ---------------------------------------------------------------------------------------
+
+    bool HasFieldMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_FIELD_MODIFIER_FIRST, modifier);
+    }
+
+    bool FieldUp(Player* player)
+    {
+        State& state = StateOf(player);
+        return state.PlagueUntil && Now() < state.PlagueUntil && player->GetMapId() == state.PlagueMap;
+    }
+
+    bool InField(Player* player, Unit* unit)
+    {
+        State& state = StateOf(player);
+        return unit && FieldUp(player) && unit->GetMapId() == state.PlagueMap
+            && unit->GetExactDist2d(&state.PlagueAt) <= FIELD_RADIUS + unit->GetCombatReach() * 0.5f;
+    }
+
+    std::vector<Unit*> FieldEnemies(Player* player)
+    {
+        if (!FieldUp(player))
+            return {};
+        return EnemiesIn(player, Circle(StateOf(player).PlagueAt, FIELD_RADIUS), 40);
+    }
+
+    uint8 DiseasesOn(Player* player, Unit* enemy)
+    {
+        return uint8(enemy->HasAura(SPELL_FROST_FEVER, player->GetGUID()))
+            + uint8(enemy->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()));
+    }
+
+    // The rot's grounds for more on all: Mass Grave (8% an enemy in it past the first, 32% at most), Festering
+    // Ground (10% every 5 sec the field has stood, 40% at most).
+    float RotMore(Player* player, std::size_t enemies)
+    {
+        float more = 1.0f;
+        if (HasFieldMarker(player, MOD_FIELD_MASS_GRAVE) && enemies > 1)
+            more *= 1.0f + std::min(MASS_GRAVE_MOST, MASS_GRAVE_PER * float(enemies - 1));
+        if (HasFieldMarker(player, MOD_FIELD_FESTERING))
+            more *= 1.0f + std::min(FESTERING_MOST,
+                FESTERING_PER * float((Now() - StateOf(player).PlagueLaid) / FESTERING_EVERY_MS));
+        return more;
+    }
+
+    // A second of the rot on the enemy: 3.6% of attack power a disease of the Hero's on it (Virulent Ground: 3 with
+    // both), the Shadow bonuses in it; Grave Hunger below 35% health.
+    float RotOn(Player* player, Unit* enemy, float more)
+    {
+        uint8 diseases = DiseasesOn(player, enemy);
+        float counted = diseases == 2 && HasFieldMarker(player, MOD_FIELD_VIRULENT) ? VIRULENT_DISEASES
+            : float(diseases);
+        float amount = AttackPower(player) * ROT_AP * counted * more * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
+        if (HasFieldMarker(player, MOD_FIELD_GRAVE_HUNGER) && enemy->GetHealthPct() < GRAVE_HUNGER_BELOW)
+            amount *= GRAVE_HUNGER_MORE;
+        return amount;
+    }
+
+    void CloseField(Player* player)
+    {
+        State& state = StateOf(player);
+        state.PlagueUntil = 0;
+        player->RemoveDynObject(SPELL_PLAGUEFIELD);
+    }
+
+    // Death and Decay rots the ground at its spot into the Plaguefield (30 sec; an earlier one gone).
+    void FieldLay(Player* player, Position const& at)
+    {
+        State& state = StateOf(player);
+        state.PlagueAt = at;
+        state.PlagueMap = player->GetMapId();
+        state.PlagueLaid = Now();
+        state.PlagueUntil = Now() + FIELD_MS;
+        state.PlagueTimer = 0;
+        PlaceDecals(player, SPELL_PLAGUEFIELD, { at });
+        Trace(player, "Plaguefield laid");
+    }
+
+    // The rot erupting under enemies in the field (only: those given, if in it; none: every enemy in it): 12% of
+    // attack power plus 8% a disease of the Hero's on each, the Shadow bonuses in it, share of it; Boiling Ground,
+    // Seething Eruption, Bursting Rot.
+    void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {})
+    {
+        if (!FieldUp(player))
+            return;
+        std::vector<Unit*> all = FieldEnemies(player);
+        std::vector<Unit*> enemies = only.empty() ? all : only;
+        float more = share * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW)
+            * (HasFieldMarker(player, MOD_FIELD_BOILING) ? BOILING_MORE : 1.0f);
+        float rotMore = RotMore(player, all.size());
+        bool seething = HasFieldMarker(player, MOD_FIELD_SEETHING);
+        bool bursting = HasFieldMarker(player, MOD_FIELD_BURSTING);
+        for (Unit* enemy : enemies)
+        {
+            if (!Valid(player, enemy) || !InField(player, enemy))
+                continue;
+            float amount = AttackPower(player) * (FIELD_ERUPTION_AP + FIELD_ERUPTION_PER_DISEASE * float(DiseasesOn(player, enemy)))
+                * more;
+            float burst = bursting ? RotOn(player, enemy, rotMore) * BURSTING_ROT_SECONDS : 0.0f;
+            Strike(player, enemy, SPELL_FIELD_ERUPTION, amount);
+            if (!enemy->IsAlive())
+                continue;
+            if (seething)
+                AddDot(player, enemy, SPELL_SEETHING_ERUPTION, amount * SEETHING_SHARE, SEETHING_MS);
+            if (burst > 0.0f)
+                Strike(player, enemy, SPELL_FIELD_ROT, burst);
+        }
+        Trace(player, Acore::StringFormat("Plaguefield erupts at {:.0f}%", share * 100.0f));
+    }
+
+    // The field's second: every enemy in it catches the Hero's diseases it lacks, wears the Rotting (and
+    // Desecration), and rots; Unending Decay's Death and Decay tick once its own ground is gone.
+    void FieldTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (!state.PlagueUntil)
+            return;
+        if (!FieldUp(player) || !player->HasAura(SPELL_RUNE_PLAGUEFIELD) || !player->IsAlive())
+        {
+            CloseField(player);
+            return;
+        }
+        if ((state.PlagueTimer += diff) < FIELD_TICK_MS)
+            return;
+        state.PlagueTimer -= FIELD_TICK_MS;
+        std::vector<Unit*> enemies = FieldEnemies(player);
+        float more = RotMore(player, enemies.size());
+        uint32 decay = HasFieldMarker(player, MOD_FIELD_UNENDING) ? KnownRank(player, SPELL_DEATH_AND_DECAY) : 0;
+        SpellInfo const* decayInfo = decay && !player->GetDynObject(decay) ? sSpellMgr->GetSpellInfo(decay) : nullptr;
+        bool desecration = HasFieldMarker(player, MOD_FIELD_DESECRATION);
+        for (Unit* enemy : enemies)
+        {
+            for (uint32 disease : { SPELL_FROST_FEVER, SPELL_BLOOD_PLAGUE })
+                if (!enemy->HasAura(disease, player->GetGUID()))
+                    player->CastSpell(enemy, disease, true);
+            KeepAura(player, enemy, SPELL_FIELD_ROTTING, FIELD_AURA_MS);
+            if (desecration)
+                KeepAura(player, enemy, SPELL_FIELD_DESECRATION, FIELD_AURA_MS);
+            float rot = RotOn(player, enemy, more);
+            if (rot >= 1.0f)
+                Strike(player, enemy, SPELL_FIELD_ROT, rot);
+            if (decayInfo && enemy->IsAlive())
+            {
+                int32 points = std::max(1, decayInfo->Effects[EFFECT_0].CalcValue(player));
+                player->CastCustomSpell(enemy, SPELL_FIELD_DECAY_DAMAGE, &points, nullptr, nullptr, true);
+            }
+        }
+    }
+
+    // A spell of the Death Knight's with the Plaguefield (its first rank): Death and Decay lays the field (dest: its
+    // spot); Blood Boil erupts it, Pestilence (Pestilent Eruption, twice as hard) and Horn of Winter (Horn of Rot)
+    // too.
+    void FieldCast(Player* player, uint32 first, WorldLocation const* dest)
+    {
+        switch (first)
+        {
+            case SPELL_DEATH_AND_DECAY:
+                FieldLay(player, dest ? Position(*dest) : player->GetPosition());
+                break;
+            case TankRunes::SPELL_BLOOD_BOIL:
+                FieldErupt(player, 1.0f);
+                break;
+            case SPELL_PESTILENCE:
+                if (HasFieldMarker(player, MOD_FIELD_PESTILENT))
+                    FieldErupt(player, PESTILENT_ERUPTION);
+                break;
+            case SPELL_HORN_OF_WINTER:
+                if (HasFieldMarker(player, MOD_FIELD_HORN))
+                    FieldErupt(player, 1.0f);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // A strike of the Death Knight's landing in the Plaguefield (first: its first rank; erupted: Rotting Blades'
+    // whole-field eruption already made by this Heart Strike): Heart Strike erupts the rot under the enemy (Heartrot
+    // 60% more; Rotting Blades: every enemy in the field, 30% stronger, once a cast); Scourge Strike under it at 50%
+    // (Plague Reaper); Death Coil the field at 16% (Death's Eruption).
+    void FieldHit(Player* player, Unit* target, uint32 first, bool& erupted)
+    {
+        if (!InField(player, target))
+            return;
+        switch (first)
+        {
+            case SPELL_FIELD_HEART_STRIKE:
+            {
+                float share = HasFieldMarker(player, MOD_FIELD_HEARTROT) ? HEARTROT_MORE : 1.0f;
+                if (!HasFieldMarker(player, MOD_FIELD_ROTTING_BLADES))
+                    FieldErupt(player, share, { target });
+                else if (!erupted)
+                {
+                    erupted = true;
+                    FieldErupt(player, share * ROTTING_BLADES_MORE);
+                }
+                break;
+            }
+            case SPELL_SCOURGE_STRIKE:
+                if (HasFieldMarker(player, MOD_FIELD_PLAGUE_REAPER))
+                    FieldErupt(player, PLAGUE_REAPER_SHARE, { target });
+                break;
+            case SPELL_DEATH_COIL_DK:
+                if (HasFieldMarker(player, MOD_FIELD_DEATHS_ERUPTION))
+                    FieldErupt(player, DEATHS_ERUPTION);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // ---- The three: their timers (OnPlayerUpdate), what they leave (death, logout, a rune or spec change) ------
+
+    void WildRunesTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (state.Bombs || state.NapalmUntil)
+            TrapperTick(player, diff);
+        if (!state.Storms.empty())
+            TempestTick(player);
+        if (state.PlagueUntil)
+            FieldTick(player, diff);
+    }
+
+    void ClearWildRunes(Player* player)
+    {
+        State& state = StateOf(player);
+        state.Bombs = 0;
+        state.ClippedAt = state.PrimedAt = 0;
+        player->RemoveAurasDueToSpell(SPELL_WILDFIRE_BOMBS);
+        state.NapalmUntil = 0;
+        player->RemoveDynObject(SPELL_NAPALM);
+        ClearStorms(player);
+        CloseField(player);
+    }
+
     // ---- The rune's auras ------------------------------------------------------------------------------------
 
     std::vector<uint32> RuneAuras()
@@ -17804,6 +18760,7 @@ public:
         if (player->HasAura(SPELL_RUNE_STORMREAVER) || StateOf(player).StormfrontTimer)
             StormfrontTick(player, diff);
         StrikerTick(player, diff);
+        WildRunesTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SWORN_AEGIS))
             OathTick(player, diff);
         if (StateOf(player).PyreHost || StateOf(player).AshUntil)
@@ -18362,6 +19319,128 @@ class spell_titan_rune_guiding_heal : public SpellScript
     {
         AfterHit += SpellHitFn(spell_titan_rune_guiding_heal::Hit);
     }
+};
+
+// The Wildfire Trapper: the traps, Black Arrow and Explosive Shot load the Bombs (cast); Raptor Strike and Mongoose
+// Bite throw them, Wing Clip, Arcane Shot and Serpent Sting load (their options; landed). Every rank.
+class spell_titan_rune_wildfire_trapper : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_wildfire_trapper);
+
+    void Cast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WILDFIRE_TRAPPER))
+            TrapperCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
+    }
+
+    void Before(SpellMissInfo missInfo)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        _fresh = missInfo == SPELL_MISS_NONE && player && target
+            && !target->GetAuraOfRankedSpell(SPELL_TRAPPER_SERPENT_STING, player->GetGUID());
+    }
+
+    void Hit()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_WILDFIRE_TRAPPER)
+            || !player->IsValidAttackTarget(target))
+            return;
+        TrapperHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, _fresh);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_wildfire_trapper::Cast);
+        BeforeHit += BeforeSpellHitFn(spell_titan_rune_wildfire_trapper::Before);
+        AfterHit += SpellHitFn(spell_titan_rune_wildfire_trapper::Hit);
+    }
+
+    bool _fresh = false;
+};
+
+// The Wildfire Trapper: a trap of the Hero's springing (its own spell, cast by the trap for its Hero at the enemy
+// that sprang it): Trapper's Ambush. Immolation Trap, Explosive Trap (every rank), Frost Trap, Snake Trap.
+class spell_titan_rune_wildfire_spring : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_wildfire_spring);
+
+    void Cast()
+    {
+        Unit* hero = GetOriginalCaster() ? GetOriginalCaster() : GetCaster();
+        Player* player = hero ? hero->ToPlayer() : nullptr;
+        if (player && player->HasAura(SPELL_RUNE_WILDFIRE_TRAPPER))
+            TrapperSprung(player, GetExplTargetUnit());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_wildfire_spring::Cast);
+    }
+};
+
+// The Fel Tempest: Blade Dance and Eye Beam spin up the storms; Immolation Aura, Fel Rush, Metamorphosis and Fel
+// Barrage's pulses with their options (cast); Chaos Strike with Chaos Winds (landed).
+class spell_titan_rune_fel_tempest : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_fel_tempest);
+
+    void Cast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && player->HasAura(SPELL_RUNE_FEL_TEMPEST))
+            TempestCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetExplTargetUnit(),
+                !GetSpell()->IsTriggered());
+    }
+
+    void Hit()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (player && target && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_FEL_TEMPEST)
+            && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_CHAOS_STRIKE && player->IsValidAttackTarget(target))
+            TempestChaos(player, target);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_fel_tempest::Cast);
+        AfterHit += SpellHitFn(spell_titan_rune_fel_tempest::Hit);
+    }
+};
+
+// The Plaguefield: Death and Decay lays the field; Blood Boil, Pestilence and Horn of Winter erupt it (cast); Heart
+// Strike, Scourge Strike and Death Coil in it (landed). Every rank.
+class spell_titan_rune_plaguefield : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_plaguefield);
+
+    void Cast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_PLAGUEFIELD))
+            FieldCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetExplTargetDest());
+    }
+
+    void Hit()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (player && target && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_PLAGUEFIELD)
+            && player->IsValidAttackTarget(target))
+            FieldHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, _erupted);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_plaguefield::Cast);
+        AfterHit += SpellHitFn(spell_titan_rune_plaguefield::Hit);
+    }
+
+    bool _erupted = false;
 };
 
 // The phoenix (910125) and the Arcane Orb (910126), retail's looks on invisible bodies: they fly where the Hero's
@@ -20719,6 +21798,10 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_cat_swipe);
     RegisterSpellScript(spell_titan_rune_cat_form);
     RegisterCreatureAI(npc_titan_rune_spectral_beast);
+    RegisterSpellScript(spell_titan_rune_wildfire_trapper);
+    RegisterSpellScript(spell_titan_rune_wildfire_spring);
+    RegisterSpellScript(spell_titan_rune_fel_tempest);
+    RegisterSpellScript(spell_titan_rune_plaguefield);
     RegisterCreatureAI(npc_titan_rune_flier);
     new titan_runes_player();
     new titan_runes_unit();
