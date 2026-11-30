@@ -139,6 +139,14 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-16880, 72, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0);
 
+-- Ancestral Healing (every rank): a critical heal of any of the Hero's healing spells (any class's) wards its target,
+-- not only the Shaman's (Healing Wave, Lesser Healing Wave, Chain Heal, Riptide). The stock row without the family.
+DELETE FROM `spell_proc` WHERE `SpellId` = -16176;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-16176, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0);
+
 -- Demonic Aegis (every rank) recalculates the Demon Armor or Fel Armor already up as it comes; Focused Rage (every
 -- rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp, spell_titan_demonic_aegis,
 -- spell_titan_focused_rage). Demonic Aegis keeps the core's spell_warl_demonic_aegis beside it.

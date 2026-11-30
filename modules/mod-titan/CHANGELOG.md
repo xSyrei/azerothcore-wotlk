@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Frost Armor and Ice Armor are one ability**, as Demon Skin and Demon Armor are: Ice Armor comes with Frost Armor
+  once your level reaches it, and is never rolled on its own.
+- **Ancestral Healing** wards the target of a critical heal from any of your healing spells, not only the Shaman's.
 - **Slotted cards:**
   - A card that has given you its ability or talent **leaves its slot** (you keep the card): rerolling that ability
     away no longer brings it back, so you are never stuck with a build you don't want.
