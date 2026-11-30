@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Classless window: talents in the search, counted once.** The search box finds talents as well as abilities:
+  the talent panel lists every class's talents that match (yours lit, with your ranks), and the Talents tab filters
+  your own. Talent counts count each talent once (a 5/5 talent is 1, not 5): "Your Talents" and each tree's title,
+  which now reads talents rather than points.
 - **Talent buffs stack.** A Hero's talents from several classes no longer cancel each other out: Abomination's Might,
   Trueshot Aura and Unleashed Rage each add their attack power; Leader of the Pack and Rampage their critical strike;
   Moonkin Aura and Elemental Oath their spell critical strike; Sanctified Retribution, Arcane Empowerment and Ferocious

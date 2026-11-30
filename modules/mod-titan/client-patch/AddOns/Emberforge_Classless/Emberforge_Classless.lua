@@ -323,12 +323,14 @@ end
 
 -- The talents the Hero owns: not the talents learned as abilities (Crusader Strike, Mortal Strike...), which the
 -- server lights on their tree but are abilities (the Spells list).
-local function OwnedTalents()
+-- Talents you hold; with search, only those whose name holds the search text.
+local function OwnedTalents(search)
     local list = {}
     for _, talents in pairs(data.talents) do
         for _, talent in ipairs(talents) do
             if (data.talentRanks[talent.id] or 0) > 0 and not data.talentAbilities[talent.id]
-                    and not HiddenLocked("1", talent.id) then
+                    and not HiddenLocked("1", talent.id)
+                    and (not search or SpellName(talent.ranks[1]):lower():find(search, 1, true)) then
                 list[#list + 1] = talent
             end
         end
@@ -337,11 +339,27 @@ local function OwnedTalents()
     return list
 end
 
+-- Every class's talents whose name holds the search text (held or not).
+local function SearchTalents(search)
+    local list = {}
+    for _, talents in pairs(data.talents) do
+        for _, talent in ipairs(talents) do
+            if not data.talentAbilities[talent.id]
+                    and SpellName(talent.ranks[1]):lower():find(search, 1, true) then
+                list[#list + 1] = talent
+            end
+        end
+    end
+    table.sort(list, ByName)
+    return list
+end
+
+-- Talents held in a tree: Wildcard grants a talent whole, so each counts once, whatever its ranks.
 local function TreePoints(tab)
     local points = 0
     for _, talent in ipairs(data.talents[tab] or {}) do
-        if not data.talentAbilities[talent.id] then     -- an ability (lit on the tree), not a talent point
-            points = points + (data.talentRanks[talent.id] or 0)
+        if not data.talentAbilities[talent.id] and (data.talentRanks[talent.id] or 0) > 0 then
+            points = points + 1                         -- (an ability lit on the tree is not a talent)
         end
     end
     return points
@@ -1296,7 +1314,7 @@ search:SetScript("OnEscapePressed", search.ClearFocus)
 search:SetScript("OnEnterPressed", search.ClearFocus)
 local searchHint = search:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 searchHint:SetPoint("LEFT", 0, 0)
-searchHint:SetText("Search all abilities")
+searchHint:SetText("Search abilities and talents")
 
 local function OnListEnter(self)
     if self.mySpec then
@@ -1949,19 +1967,18 @@ local function RefreshTree()
         for _, texture in ipairs(backgrounds) do
             texture:SetTexture(nil)
         end
-        local owned = OwnedTalents()
-        local points = 0
-        for _, talent in ipairs(owned) do
-            points = points + data.talentRanks[talent.id]
-        end
-        treeTitle:SetText("Your Talents  |cffffffff" .. points .. "|r")
+        -- Searching: every class's talents that match (held ones lit); else yours, each counted once.
+        local searching = view.search ~= ""
+        local owned = searching and SearchTalents(view.search:lower()) or OwnedTalents()
+        treeTitle:SetText((searching and "Matching Talents" or "Your Talents") .. "  |cffffffff" .. #owned .. "|r")
         for index, row in ipairs(talentRows) do
             local talent = owned[index]
             if talent then
+                local rank = data.talentRanks[talent.id] or 0
                 row.talent = talent
                 row.icon:SetTexture(SpellIcon(talent.ranks[1]))
-                LightIcon(row.icon, true)
-                local text = SpellName(talent.ranks[1]) .. "  " .. data.talentRanks[talent.id] .. "/" .. #talent.ranks
+                LightIcon(row.icon, rank > 0)
+                local text = SpellName(talent.ranks[1]) .. "  " .. rank .. "/" .. #talent.ranks
                 if index == #talentRows and #owned > index then
                     text = "+" .. (#owned - index + 1) .. " more"
                 end
@@ -2008,14 +2025,16 @@ local function RefreshTree()
         treeNote:Show()
     end
     local points = TreePoints(tab)
-    treeTitle:SetText(info and (info[1] .. "  |cffffffff" .. points .. (points == 1 and " point" or " points") .. "|r")
-        or "")
+    treeTitle:SetText(info and (info[1] .. "  |cffffffff" .. points .. (points == 1 and " talent" or " talents")
+        .. "|r") or "")
 end
 
 local function RefreshList()
     local entries, emptyText
     if view.list == TALENTS then
-        entries, emptyText = OwnedTalents(), "No talents yet. Wildcard rolls them from level 10."
+        local search = view.search ~= "" and view.search:lower() or nil
+        entries, emptyText = OwnedTalents(search), search and "No talent of yours matches your search."
+            or "No talents yet. Wildcard rolls them from level 10."
     elseif view.list == SPECS then
         entries, emptyText = SpecUI.List(), "Loading your specializations..."
     else

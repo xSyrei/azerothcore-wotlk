@@ -290,7 +290,7 @@ specs.specButtons[2]:Click()
 check(shownCells(grid.cells) == "Fireball", "Fire spec lists only Fire abilities")
 check(grid.cells[1].icon.desaturated and grid.cells[1].sub.text == "Click to choose",
     "unknown Fireball is greyed and pickable at level 1")
-check(tree.treeTitle.text == "Fire  |cffffffff1 point|r", "tree title shows Fire and points owned")
+check(tree.treeTitle.text == "Fire  |cffffffff1 talent|r", "tree title shows Fire and the talents held")
 check(tree.backgrounds[1].texture == "Interface\\TalentFrame\\MageFire-TopLeft", "tree uses the Mage Fire background")
 local improvedFireball = tree.talentButtons[0 * 4 + 1 + 1]
 local improvedFireBlast = tree.talentButtons[0 * 4 + 2 + 1]
@@ -361,9 +361,9 @@ server("S,3,0,9")                                   -- the state again (3 picks 
 check(shownTabs(specs.specButtons) == "Havoc,Vengeance", "Vengeance shows once it has abilities")
 specs.specButtons[2]:Click()
 check(shownCells(grid.cells) == "Shear,Soul Cleave", "Vengeance lists Shear and Soul Cleave (no Havoc left over)")
-check(tree.treeTitle.text == "Vengeance  |cffffffff0 points|r", "the tree follows the tab: Vengeance")
+check(tree.treeTitle.text == "Vengeance  |cffffffff0 talents|r", "the tree follows the tab: Vengeance")
 specs.specButtons[1]:Click()
-check(tree.treeTitle.text == "Havoc  |cffffffff0 points|r", "and back to Havoc")
+check(tree.treeTitle.text == "Havoc  |cffffffff0 talents|r", "and back to Havoc")
 monkButton:Click()
 check(shownTabs(specs.specButtons) == "", "Monk: no spec tabs while none has anything")
 check(grid.empty.text == "No abilities here.", "Monk has no abilities yet")
@@ -383,6 +383,11 @@ EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
 check(shownCells(grid.cells) == "Chaos Strike,Fireball,Heroic Strike,Shear,Wrath,Frostbolt,Rend",
     "search 'r' finds abilities of every class")
 check(shownTabs(specs.specButtons) == "", "spec tabs hide while searching")
+EmberforgeClasslessSearch.text = "fire blast"
+EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
+check(tree.treeTitle.text == "Matching Talents  |cffffffff1|r"
+    and tree.talentRows[1].name.text == "Improved Fire Blast  0/1",
+    "search finds talents too, ones not held among them (0 ranks)")
 EmberforgeClasslessSearch.text = ""
 EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
 
