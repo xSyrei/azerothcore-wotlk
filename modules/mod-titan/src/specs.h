@@ -40,6 +40,9 @@ namespace Specs
     // to), as (kind 0 a Skill Card by first rank | 1 a Talent Card by talent, id), slot by slot, each slot's card
     // before its Golden Card. Empty until the specializations have loaded.
     std::vector<std::pair<uint8, uint32>> SlottedCards(Player* player);
+    // A slotted card has given what it holds (its ability or talent): it leaves its slot (the account keeps it), so a
+    // reroll never brings it back and the build is the Hero's to change.
+    void ConsumeCard(Player* player, uint8 kind, uint32 id);
     // The active specialization's card slots, each slot's card (not its Golden Card) as (kind, id); id 0 empty.
     // Empty until the specializations have loaded.
     std::vector<std::pair<uint8, uint32>> CardPlaces(Player* player);

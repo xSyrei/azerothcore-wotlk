@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Slotted cards:**
+  - A card that has given you its ability or talent **leaves its slot** (you keep the card): rerolling that ability
+    away no longer brings it back, so you are never stuck with a build you don't want.
+  - A slotted card that waits only for something it needs (Ambush for Stealth, a finisher for a combo point builder)
+    now has your roll bring that need, and comes on the next roll. Some players only got their cards by rerolling.
 - **Wildcard rolls make sense now:**
   - **Nothing comes without what it needs.** Ambush and Garrote need Stealth, Dash Cat Form, Fel Domination a demon,
     Totemic Recall a totem, Aspect of the Dragonhawk and Trueshot Aura the Hunter's shots, Divine Favor and Tidal

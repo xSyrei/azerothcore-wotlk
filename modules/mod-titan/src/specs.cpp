@@ -805,6 +805,28 @@ namespace Specs
         return cards;
     }
 
+    void ConsumeCard(Player* player, uint8 kind, uint32 id)
+    {
+        Loadouts* data = Loaded(player);
+        if (!data || !id)
+            return;
+        auto itr = building.find(player->GetGUID());
+        uint8 index = itr != building.end() ? itr->second : data->Active;
+        Spec& spec = data->Specs[index];
+        bool emptied = false;
+        for (auto& places : spec.Cards)
+            for (SlotCard& place : places)
+                if (place.Id == id && place.Kind == kind)
+                {
+                    place = SlotCard();
+                    emptied = true;
+                }
+        if (!emptied)
+            return;
+        SaveCards(player, index, spec);
+        Send(player);
+    }
+
     std::vector<std::pair<uint8, uint32>> CardPlaces(Player* player)
     {
         std::vector<std::pair<uint8, uint32>> places;

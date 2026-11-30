@@ -1671,7 +1671,9 @@ namespace
 
     // Card slots (specs.cpp): a roll gives the specialization's next slotted card instead of a random one, the earliest
     // unlock level first (slot order among equals): a Skill Card for an ability roll, a Talent Card for a talent roll.
-    // A card the Hero cannot learn yet (its form, stance or pet not known) waits for a later roll. A Skill Card is
+    // A card the Hero cannot learn yet only for what it needs (its form, stance, pet or partner) has the roll bring
+    // that need, and comes on the next. A card that has given what it holds leaves its slot (Specs::ConsumeCard): a
+    // reroll never brings it back. A Skill Card is
     // every version of its ability (Cards::Versions): it comes once one can be learned (Mangle for a Hero with Cat
     // Form or Dire Bear Form, Bloodlust's card as Heroism for the Alliance), unless one is known already, and
     // teaches every version the Hero's faction and level allow, in whatever form it is cast (as the Mangle talent
@@ -1681,6 +1683,8 @@ namespace
         Ability const* chosen = nullptr;
         std::vector<Ability const*> const* chosenVersions = nullptr;
         uint8 chosenLevel = 0;
+        uint32 chosenCard = 0;
+        Ability const* waiting = nullptr;       // a card its level allows, held back by what it needs
         for (auto const& [kind, id] : Specs::SlottedCards(player))
         {
             if (kind != 0)
@@ -1690,15 +1694,46 @@ namespace
                 [player](Ability const* version) { return KnownRank(player, *version) >= 0; }))
                 continue;
             for (Ability const* ability : versions)
-                if (!ability->Capstone && CanLearn(player, *ability))
-                    if (uint8 unlock = AbilityUnlockLevel(*ability); unlock <= rollLevel
-                        && (!chosen || unlock < chosenLevel))
+            {
+                if (ability->Capstone || AbilityUnlockLevel(*ability) > rollLevel)
+                    continue;
+                if (CanLearn(player, *ability))
+                {
+                    if (uint8 unlock = AbilityUnlockLevel(*ability); !chosen || unlock < chosenLevel)
                     {
                         chosen = ability;
                         chosenVersions = &versions;
                         chosenLevel = unlock;
+                        chosenCard = id;
                     }
+                }
+                else if (!waiting && ability->Offered && BestRank(player, *ability) >= 0
+                    && KnownRank(player, *ability) < 0 && FitsPlayer(player, *ability)
+                    && !PetConflict(player, *ability))
+                    waiting = ability;
+            }
         }
+        // No card can come yet, one only for what it needs (Ambush without Stealth): the roll brings that need, so
+        // the card comes on the next (it waited for a reroll before).
+        if (!chosen && waiting)
+            for (std::vector<uint32> const& givers : waiting->Requires)
+            {
+                if (std::any_of(givers.begin(), givers.end(), [player](uint32 firstRank)
+                    {
+                        Ability const* giver = FindAbility(firstRank);
+                        return giver ? KnownRank(player, *giver) >= 0 : player->HasSpell(firstRank);
+                    }))
+                    continue;
+                for (uint32 firstRank : givers)
+                    if (Ability const* giver = FindAbility(firstRank); giver && !giver->Capstone
+                        && CanLearn(player, *giver))
+                    {
+                        LOG_DEBUG("module", "Wildcard: {} got {} for slotted card {}", player->GetName(),
+                            FirstRankName(firstRank), FirstRankName(waiting->Ranks.front().SpellId));
+                        Learn(player, *giver, "for a slotted card");
+                        return giver;
+                    }
+            }
         if (chosen)
         {
             LOG_DEBUG("module", "Wildcard: {} got slotted ability {} at level {}", player->GetName(),
@@ -1709,6 +1744,7 @@ namespace
                     && BestRank(player, *version) >= 0 && FitsPlayer(player, *version)
                     && !PetConflict(player, *version))
                     Learn(player, *version, "slotted card");
+            Specs::ConsumeCard(player, 0, chosenCard);
         }
         return chosen;
     }
@@ -1730,7 +1766,10 @@ namespace
             return false;
         LOG_DEBUG("module", "Wildcard: {} got slotted talent {} at level {}", player->GetName(),
             FirstRankName(chosen->RankID[0]), rollLevel);
-        return LearnTalentRank(player, chosen, TopRank(chosen), reveal, rollLevel);
+        if (!LearnTalentRank(player, chosen, TopRank(chosen), reveal, rollLevel))
+            return false;
+        Specs::ConsumeCard(player, 1, chosen->TalentID);
+        return true;
     }
 
     // Grants what the player's level is owed. Level-ups (levelUp) play a spin in the Classless window
