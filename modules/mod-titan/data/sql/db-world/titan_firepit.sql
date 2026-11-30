@@ -60,14 +60,16 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@ASHEN_ECHO, 0, 4607, 1, 1, 0);
 
 -- The major bosses (src/firepit.cpp, Marked for Carnage: waves 45, 60, 75, 90, 100, then every 15 from 105): elite,
--- Gorosh the Dervish's strength; their encounters are the Firepit's own. The Matron's Web Anchors hold her webs.
+-- Gorosh the Dervish's strength; their encounters are the Firepit's own. The Matron's Web Anchors hold her webs; the
+-- Colossus's Slag Cores (a Lava Spawn's look) feed its Core Shatter.
 SET @ASHFLEET := 910150;
 SET @COLOSSUS := 910151;
 SET @MATRON := 910152;
 SET @WARDEN := 910153;
 SET @CHAMPION := 910154;
 SET @WEB_ANCHOR := 910155;
-DELETE FROM `creature_template` WHERE `entry` BETWEEN 910150 AND 910155;
+SET @SLAG_CORE := 910156;
+DELETE FROM `creature_template` WHERE `entry` BETWEEN 910150 AND 910156;
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
     `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
     `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
@@ -93,9 +95,12 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     0, 0, '', 0),
 (@WEB_ANCHOR, 0, 0, 0, 0, 0, 'Web Anchor', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
     0, 0, 1, 2000, 2000, 1, 1, 1, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 0,
+    0, 0, '', 0),
+(@SLAG_CORE, 0, 0, 0, 0, 0, 'Slag Core', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
+    0, 0, 1, 2000, 2000, 1, 1, 1, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 0,
     0, 0, '', 0);
 
-DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN 910150 AND 910155;
+DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN 910150 AND 910156;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
 (@ASHFLEET, 0, 7113, 1.5, 1, 0),
@@ -103,7 +108,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@MATRON, 0, 15928, 0.6, 1, 0),
 (@WARDEN, 0, 29185, 0.45, 1, 0),
 (@CHAMPION, 0, 8760, 1.4, 1, 0),
-(@WEB_ANCHOR, 0, 16213, 1, 1, 0);
+(@WEB_ANCHOR, 0, 16213, 1, 1, 0),
+(@SLAG_CORE, 0, 2172, 1.4, 1, 0);
 
 -- The Ashfleet Captain's crew and powder (src/firepit.cpp, his fight): Ashfleet Deckhands boarding from his cannons
 -- (retail's Freehold Shipmate, display 90209: client-patch models/freehold_shipmate; a cutlass, the Defias Pirate's),

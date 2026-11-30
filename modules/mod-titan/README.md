@@ -1349,6 +1349,15 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   the Firepit Answers' burning edge). The Matron's Cinderweb: three lines with Web Anchors (910155, 20% of an enemy's
   health) and the slow 93491. Their damage taken is `MajorTaken`'s. The bosses yell (`MAJOR_LINES`: entry, phases
   or weapons, enrage, fall; `LADDER_LINES` for the ladder's on entry).
+- **The Ironbound Colossus** (wave 60, `Ironbreaker`, `ForgeHammer`, `MagmaConduits`, `ColossusAlways`,
+  `RaiseCores`, `ShatterTick`, `LayForgeEdge`): the group of five's wall. Forge Heat on everyone every 2 sec (1.5%,
+  0.5% more each 30 sec, 4% at most; half again once broken open); Ironbreaker, a cone of 55% exact that leaves its
+  victims Brittle 25 sec (twice on the Brittle); Molten Rupture under 3 Heroes with pools; the Forge Hammer, a soak of
+  160% split among those in it (unsoaked: 80% on everyone; solo 50%); Magma Conduits, lines to 2 Heroes. Core Shatter
+  (70%, 35%): rooted in the middle, no damage taken, 3 Slag Cores (910156, 60% of an enemy's health each, channelling)
+  and shockwaves rolling out in 10 yd bands; all cores down in 20 sec exposes it (20% more taken, 12 sec), else
+  Overpressure (50% to all, it 25% stronger). At 25% the forge breaks open: the edge burns inward 4 yd every 8 sec to
+  18 yd, 10% a second beyond it. Blasts carry `exact` (no BossGround), `brittle` and `soak`.
 - **Boss mechanics** from wave 15 (`MECHANICS_FROM`), each a share of the Hero's own health (it is about moving, not
   gear): **Molten Eruption** (15+, every 14 sec): a ring of flame under up to 3 Heroes, erupting 3 sec later, 30% to
   anyone within 6 yd (its source the invisible Molten Eruption, 910141). **Searing Nova** (30+, every 22 sec): the

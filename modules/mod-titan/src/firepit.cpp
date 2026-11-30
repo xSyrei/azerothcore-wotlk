@@ -278,6 +278,41 @@ namespace
     constexpr uint32 SPELL_PHYSICAL_LOG = 845;          // the combat log's name for a boss's blow (Cleave)
     constexpr uint32 CARNAGE_MS = 300000, PHASE_MS = 12000, WEBSTORM_MS = 8000, WEAPON_LEAST_MS = 10000;
     constexpr float FINAL_STAND_DAMAGE = 1.2f, EXPOSED_TAKEN = 1.2f, TRIAL_TAKEN = 0.5f;
+    // The Ironbound Colossus (wave 60, and its turns in the cycle after 105): the Firepit's first wall, built for a
+    // group of five who know their jobs. Every mechanic kills if ignored, the heat never stops, and its cores must
+    // die in time. Its ground blows (Danger) are raised as every boss's are (BossGround: x3 from wave 50, 85% of a
+    // Hero's health at most); the exact ones below are not.
+    // - Forge Heat: every 2 sec each Hero burns for 1.5% of their health, 0.5% more for each 30 sec of the fight (4%
+    //   at most); half again once the forge breaks open.
+    // - Ironbreaker: every 18 sec a 10 yd cone before it (3.5 sec): 55% exact and Brittle for 25 sec; a Brittle Hero
+    //   it strikes again takes twice that. Everyone steps out of it, its tank too.
+    // - Molten Rupture: every 16 sec circles under 3 Heroes (4 sec), each leaving a burning pool.
+    // - Forge Hammer: every 30 sec a 6 yd circle on a Hero other than its tank (5 sec): 160% of a Hero's health
+    //   shared by everyone in it (three: 53% each; alone: death). Alone in the run: 50%.
+    // - Magma Conduits: every 24 sec lines from it toward 2 Heroes (3.5 sec), 3 yd wide, across the arena.
+    // - Core Shatter (70%, 35%): it roots and takes no damage; 3 Slag Cores (2 alone) rise about the arena, each 60%
+    //   of an enemy's health, channelling into it, while shockwaves roll out from it in 10 yd bands every 4 sec. Every
+    //   core down: its core exposed (20% more damage taken, 12 sec). A core still up at 20 sec: Overpressure, 50% of
+    //   every Hero's health and the Colossus 25% stronger for the rest of the fight.
+    // - The Forge Breaks Open (25%): the arena's edge burns inward, 4 yd every 8 sec down to 18 yd from the middle;
+    //   beyond it 10% a second.
+    constexpr uint32 NPC_SLAG_CORE = 910156;            // titan_firepit.sql
+    constexpr uint32 HEAT_EVERY_MS = 2000, HEAT_RAMP_MS = 30000;
+    constexpr float HEAT_SHARE = 0.015f, HEAT_RAMP = 0.005f, HEAT_MOST = 0.04f, HEAT_BROKEN = 1.5f;
+    constexpr uint32 IRONBREAKER_EVERY_MS = 18000, IRONBREAKER_MS = 3500, BRITTLE_MS = 25000;
+    constexpr float IRONBREAKER_SHARE = 0.55f, IRONBREAKER_REACH = 10.0f;
+    constexpr uint32 RUPTURE_EVERY_MS = 16000, RUPTURE_MS = 4000, RUPTURE_TARGETS = 3;
+    constexpr float RUPTURE_RADIUS = 5.0f, RUPTURE_SHARE = 0.25f;
+    constexpr uint32 HAMMER_EVERY_MS = 30000, HAMMER_MS = 5000;
+    constexpr float HAMMER_RADIUS = 6.0f, HAMMER_TOTAL = 1.6f, HAMMER_SOLO = 0.5f;
+    constexpr uint32 CONDUIT_EVERY_MS = 24000, CONDUIT_MS = 3500, CONDUIT_TARGETS = 2;
+    constexpr float CONDUIT_HALF_WIDTH = 1.5f, CONDUIT_SHARE = 0.3f;
+    constexpr uint32 SHATTER_MS = 20000, SHOCK_EVERY_MS = 4000, SHOCK_MS = 3000, SHATTER_CORES = 3;
+    constexpr float CORE_HEALTH = 0.6f, CORE_RADIUS = 30.0f, SHOCK_BAND = 10.0f, SHOCK_SHARE = 0.3f;
+    constexpr uint8 SHOCK_BANDS = 4;
+    constexpr float OVERPRESSURE_SHARE = 0.5f, OVERPRESSURE_DAMAGE = 1.25f;
+    constexpr uint32 EDGE_SHRINK_EVERY_MS = 8000;
+    constexpr float EDGE_STEP = 4.0f, EDGE_LEAST = 18.0f, EDGE_SHARE = 0.10f;
 
     // The bosses' words (each one yelled across the arena): the majors' as they enter, at each phase (the Champion's
     // weapons), at their enrage and as they fall.
@@ -808,6 +843,9 @@ namespace
         bool volatileEmber = false;                     // Volatile Remains' (three at most)
         int32 crack = -1;                               // Cracked Earth: its crack (index in _cracks)
         uint32 log = 0;                                 // the combat log's spell (0: the eruption's)
+        bool exact = false;                             // its share as set (no BossGround)
+        bool brittle = false;                           // the Colossus's Ironbreaker: Brittle, twice on the Brittle
+        float soak = 0.0f;                              // a soak: this share split among everyone in it
     };
 
     struct Crack                                        // Cracked Earth's marked ground, then slowing ground
@@ -851,6 +889,13 @@ namespace
         std::vector<Position> cannons;                  // the Ashfleet's muzzles
         std::vector<ObjectGuid> kegs;                   // the Ashfleet's lit Powder Kegs
         uint32 kegMs = 0, deckhandMs = 0, strayMs = 0, stunUntil = 0;
+        // The Colossus's: its other timers, the fight's length, its shockwaves' next band, its burning edge, its Slag
+        // Cores, its Brittle Heroes (run ms each one's ends).
+        uint32 heatMs = 0, hammerMs = 0, conduitMs = 0, shockMs = 0, edgeMs = 0, fightMs = 0;
+        uint8 shockBand = 0;
+        float edgeRadius = 0.0f;
+        std::vector<ObjectGuid> cores;
+        std::map<ObjectGuid, uint32> brittle;
     };
 
     struct Fx                                           // a look to come (run ms), and the shake of those near
@@ -1978,14 +2023,44 @@ private:
         SpellSchoolMask school = blast.physical ? SPELL_SCHOOL_MASK_NORMAL : SPELL_SCHOOL_MASK_FIRE;
         float share = blast.share;
         if (Creature* boss = blast.source ? instance->GetCreature(blast.source) : nullptr)
-            if (Enemy const* own = EnemyOf(boss); own && own->boss)
+            if (Enemy const* own = EnemyOf(boss); own && own->boss && !blast.exact)
                 share = std::min(BOSS_GROUND_MOST, share * BossGround(_wave));
+        std::vector<Player*> struck;
         for (Player* hero : Living())
+            if (InShape(blast, at, hero) && std::abs(hero->GetPositionZ() - at.GetPositionZ()) <= 6.0f
+                && !IsProtected(hero))
+                struck.push_back(hero);
+        // A soak: its share split among everyone in it; left unsoaked, half of it on every Hero.
+        if (blast.soak > 0.0f)
         {
-            if (!InShape(blast, at, hero) || std::abs(hero->GetPositionZ() - at.GetPositionZ()) > 6.0f
-                || IsProtected(hero))
-                continue;
-            DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * share), spell, school,
+            if (struck.empty())
+            {
+                for (Player* hero : Living())
+                    if (!IsProtected(hero))
+                        struck.push_back(hero);
+                share = blast.soak * 0.5f;
+                Announce("No one caught the Forge Hammer: it shakes the WHOLE arena!", true);
+            }
+            else
+            {
+                share = blast.soak / float(struck.size());
+                Announce(std::to_string(struck.size()) + (struck.size() == 1 ? " Hero takes" : " Heroes take")
+                    + " the Forge Hammer: " + std::to_string(int32(std::lround(share * 100.0f))) + "% each.");
+            }
+        }
+        for (Player* hero : struck)
+        {
+            float own = share;
+            // Ironbreaker: a Brittle Hero takes it twice over; every Hero it strikes is Brittle (again).
+            if (blast.brittle)
+            {
+                uint32& until = _major.brittle[hero->GetGUID()];
+                if (until > _runMs)
+                    own *= 2.0f;
+                until = _runMs + BRITTLE_MS;
+                ChatHandler(hero->GetSession()).SendNotification("You are BRITTLE: the next Ironbreaker kills you.");
+            }
+            DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * own), spell, school,
                 SPELL_DIRECT_DAMAGE);
             Unit::CalcAbsorbResist(damage);
             attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), school, damage.GetAbsorb(),
@@ -2653,6 +2728,184 @@ private:
         Danger(boss, blast, ms);
     }
 
+    // ---- The Ironbound Colossus --------------------------------------------------------------------------------
+
+    // Its Ironbreaker: a cone before it, Brittle on everyone it strikes, twice on the Brittle (exact).
+    void Ironbreaker(Creature* boss)
+    {
+        if (Unit* victim = boss->GetVictim())
+            boss->SetFacingToObject(victim);
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        Blast blast = Circle(boss->GetPosition(), IRONBREAKER_REACH, IRONBREAKER_SHARE);
+        blast.shape = SHAPE_CONE;
+        blast.facing = boss->GetOrientation();
+        blast.halfArc = float(M_PI) / 4.0f;
+        blast.physical = true;
+        blast.release = true;
+        blast.exact = true;
+        blast.brittle = true;
+        Danger(boss, blast, IRONBREAKER_MS);
+        Announce(boss->GetName() + " raises the Ironbreaker: EVERYONE out of the front, tank too!", true);
+    }
+
+    // Its Forge Hammer: a soak on a Hero other than its tank, its share split among everyone in it.
+    void ForgeHammer(Creature* boss, bool solo)
+    {
+        std::vector<Player*> heroes = Living();
+        if (heroes.empty())
+            return;
+        Unit* tank = boss->GetVictim();
+        std::vector<Player*> marked;
+        for (Player* hero : heroes)
+            if (hero != tank || heroes.size() == 1)
+                marked.push_back(hero);
+        Player* hero = marked[urand(0, uint32(marked.size()) - 1)];
+        Blast blast = Circle(hero->GetPosition(), HAMMER_RADIUS, 0.0f);
+        blast.soak = solo ? HAMMER_SOLO : HAMMER_TOTAL;
+        blast.exact = true;
+        blast.physical = true;
+        blast.colour = DECAL_SOAK;
+        Danger(boss, blast, HAMMER_MS);
+        Announce(solo ? "The Forge Hammer falls on you: brace!"
+            : "The Forge Hammer falls on " + hero->GetName() + ": STACK IN THE CIRCLE, three or more!", true);
+    }
+
+    // Its Magma Conduits: lines from it toward Heroes, across the arena.
+    void MagmaConduits(Creature* boss, bool solo)
+    {
+        std::vector<Player*> heroes = Living();
+        Acore::Containers::RandomShuffle(heroes);
+        if (heroes.size() > (solo ? 1u : CONDUIT_TARGETS))
+            heroes.resize(solo ? 1u : CONDUIT_TARGETS);
+        for (Player* hero : heroes)
+        {
+            Blast line = Circle(boss->GetPosition(), CONDUIT_HALF_WIDTH, CONDUIT_SHARE);
+            line.shape = SHAPE_LINE;
+            line.facing = boss->GetAngle(hero);
+            line.length = ARENA_RADIUS * 2.0f;
+            Danger(boss, line, CONDUIT_MS);
+        }
+        if (!heroes.empty())
+            Announce(boss->GetName() + " opens its Magma Conduits: step off the lines!");
+    }
+
+    // What runs through the whole fight, its phases too: the Forge Heat, and the burning edge closing in.
+    void ColossusAlways(Creature* boss, uint32 diff)
+    {
+        _major.fightMs += diff;
+        if (Due(_major.heatMs, diff, HEAT_EVERY_MS))
+        {
+            float share = std::min(HEAT_MOST, HEAT_SHARE + HEAT_RAMP * float(_major.fightMs / HEAT_RAMP_MS));
+            if (_major.edgeRadius > 0.0f)
+                share *= HEAT_BROKEN;
+            for (Player* hero : Living())
+                Burn(boss, hero, share, SPELL_ERUPTION_LOG);
+        }
+        if (_major.edgeRadius > EDGE_LEAST && Due(_major.edgeMs, diff, EDGE_SHRINK_EVERY_MS))
+        {
+            _major.edgeRadius = std::max(EDGE_LEAST, _major.edgeRadius - EDGE_STEP);
+            LayForgeEdge();
+            Announce("The forge closes in: " + std::to_string(int32(_major.edgeRadius)) + " yards left!");
+        }
+    }
+
+    // The burning edge's embers, at its reach now.
+    void LayForgeEdge()
+    {
+        DeleteAll(_major.edgeMarkers);
+        _major.edgeMarkers.clear();
+        float step = 4.0f / std::max(_major.edgeRadius, 1.0f);
+        for (float a = 0.0f; a < 2.0f * float(M_PI); a += step)
+        {
+            float x = CENTER.GetPositionX() + _major.edgeRadius * std::cos(a);
+            float y = CENTER.GetPositionY() + _major.edgeRadius * std::sin(a);
+            if (GameObject* marker = Marker(GO_EMBERS, Position(x, y, FloorAt(x, y))))
+                _major.edgeMarkers.push_back(marker->GetGUID());
+        }
+    }
+
+    // Core Shatter's Slag Cores: about the arena, each channelling into the Colossus.
+    void RaiseCores(Creature* boss)
+    {
+        uint32 count = Living().size() <= 1 ? SHATTER_CORES - 1 : SHATTER_CORES;
+        float turn = frand(0.0f, 2.0f * float(M_PI));
+        for (uint32 i = 0; i < count; ++i)
+        {
+            float angle = turn + 2.0f * float(M_PI) * float(i) / float(count);
+            float x = CENTER.GetPositionX() + CORE_RADIUS * std::cos(angle);
+            float y = CENTER.GetPositionY() + CORE_RADIUS * std::sin(angle);
+            TempSummon* core = instance->SummonCreature(NPC_SLAG_CORE, Position(x, y, FloorAt(x, y),
+                angle + float(M_PI)));
+            if (!core)
+                continue;
+            core->SetFaction(ENEMY_FACTION);
+            core->SetReactState(REACT_PASSIVE);
+            core->SetControlled(true, UNIT_STATE_ROOT);
+            Enemy* own = core->CustomData.GetDefault<Enemy>("titan_firepit");
+            own->health = WaveHealth(_wave, _groupSize) * CORE_HEALTH;
+            own->wave = _wave;
+            DungeonScaling::ApplyHealth(core);
+            core->SetFullHealth();
+            core->SetFacingToObject(boss);
+            core->SetGuidValue(UNIT_FIELD_CHANNEL_OBJECT, boss->GetGUID());
+            core->SetUInt32Value(UNIT_CHANNEL_SPELL, SPELL_ECHO_CHANNEL);
+            _major.cores.push_back(core->GetGUID());
+        }
+    }
+
+    void DespawnCores()
+    {
+        for (ObjectGuid const& guid : _major.cores)
+            if (Creature* core = instance->GetCreature(guid))
+                core->DespawnOrUnsummon(Milliseconds(core->IsAlive() ? 0 : CORPSE_MS));
+        _major.cores.clear();
+    }
+
+    // Core Shatter's course: shockwaves rolling out band by band; it ends when every core is down (its core
+    // exposed) or at 20 sec with one still up (Overpressure).
+    void ShatterTick(Creature* boss, uint32 diff)
+    {
+        if (Due(_major.shockMs, diff, SHOCK_EVERY_MS))
+        {
+            uint8 band = _major.shockBand++ % SHOCK_BANDS;
+            Blast wave = Circle(boss->GetPosition(), SHOCK_BAND * float(band + 1), SHOCK_SHARE);
+            if (band)
+            {
+                wave.shape = SHAPE_RING;
+                wave.inner = SHOCK_BAND * float(band);
+            }
+            Danger(boss, wave, SHOCK_MS);
+        }
+        bool standing = false;
+        for (ObjectGuid const& guid : _major.cores)
+            if (Creature* core = instance->GetCreature(guid); core && core->IsAlive())
+                standing = true;
+        _major.phaseMs = _major.phaseMs > diff ? _major.phaseMs - diff : 0;
+        if (standing && _major.phaseMs)
+            return;
+        DespawnCores();
+        _major.phase = 0;
+        _major.taken = 1.0f;
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        if (standing)
+        {
+            for (Player* hero : Living())
+                Burn(boss, hero, OVERPRESSURE_SHARE, SPELL_ERUPTION_LOG);
+            if (Enemy* own = EnemyOf(boss))
+                own->damage *= OVERPRESSURE_DAMAGE;
+            Look(boss->GetPosition(), SPELL_EXPLOSION_HUGE);
+            Shake(boss->GetPosition(), 0.0f, SPELL_SHAKE_MEDIUM);
+            Announce("OVERPRESSURE! A Slag Core held: the blast tears through everyone, and the Colossus grows "
+                "stronger!", true);
+        }
+        else
+        {
+            _major.exposedUntil = _runMs + PHASE_MS;
+            Announce("Every core is down: the Colossus is EXPOSED, 20% more damage for 12 sec!", true);
+        }
+        Engage(boss);
+    }
+
     void StartMajor(Creature* boss, uint8 kind)
     {
         _major = Major();
@@ -2671,6 +2924,14 @@ private:
         _major.t2 = 14000;
         _major.t3 = 20000;
         _major.t4 = 12000;
+        if (kind == MAJOR_COLOSSUS)
+        {
+            _major.t1 = 9000;                           // Ironbreaker
+            _major.t2 = 6000;                           // Molten Rupture
+            _major.hammerMs = 15000;
+            _major.conduitMs = 21000;
+            _major.heatMs = HEAT_EVERY_MS;
+        }
         if (kind == MAJOR_CAPTAIN)
         {
             RunOutTheGuns();
@@ -2711,6 +2972,8 @@ private:
             _major.enraged = true;
             _major.enragePending = true;
         }
+        if (_major.kind == MAJOR_COLOSSUS)
+            ColossusAlways(boss, diff);
         if (_major.phase)
         {
             PhaseTick(boss, diff);
@@ -2769,13 +3032,17 @@ private:
                 }
                 break;
             case MAJOR_COLOSSUS:
-                if (due(_major.t1, 22000))
-                    Cone(boss, 8.0f, float(M_PI) / 4.0f, 0.25f, 4000, true, "Ironbreaker");
-                if (due(_major.t2, _major.enraged ? 22000 : 28000))
+                if (due(_major.t1, IRONBREAKER_EVERY_MS))
+                    Ironbreaker(boss);
+                if (due(_major.t2, RUPTURE_EVERY_MS))
                 {
-                    UnderHeroes(boss, solo ? 1 : 2, 4.0f, 0.18f, 4000, false);
-                    Announce(boss->GetName() + "'s Molten Rupture: move!");
+                    UnderHeroes(boss, solo ? 1 : RUPTURE_TARGETS, RUPTURE_RADIUS, RUPTURE_SHARE, RUPTURE_MS, true);
+                    Announce(boss->GetName() + "'s Molten Rupture: move out, and keep the floor clear!");
                 }
+                if (due(_major.hammerMs, HAMMER_EVERY_MS))
+                    ForgeHammer(boss, solo);
+                if (due(_major.conduitMs, CONDUIT_EVERY_MS))
+                    MagmaConduits(boss, solo);
                 break;
             case MAJOR_MATRON:
                 if (due(_major.t1, 24000))
@@ -2958,8 +3225,16 @@ private:
                 Announce(boss->GetName() + ": TRIAL BY FIRE! Cannon volleys incoming, watch the floor!", true);
                 break;
             case MAJOR_COLOSSUS:
+                boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(), CENTER.GetPositionZ(),
+                    boss->GetOrientation());
                 boss->SetControlled(true, UNIT_STATE_ROOT);
-                Announce(boss->GetName() + " SHATTERS THE CORE: hammer strikes on the cracks!", true);
+                _major.taken = 0.0f;
+                _major.phaseMs = SHATTER_MS;
+                _major.shockMs = 1000;
+                _major.shockBand = 0;
+                RaiseCores(boss);
+                Announce(boss->GetName() + " SHATTERS ITS CORE: kill every Slag Core within 20 sec, and ride out "
+                    "the shockwaves!", true);
                 break;
             case MAJOR_MATRON:
                 boss->AttackStop();
@@ -2993,6 +3268,11 @@ private:
 
     void PhaseTick(Creature* boss, uint32 diff)
     {
+        if (_major.kind == MAJOR_COLOSSUS)
+        {
+            ShatterTick(boss, diff);
+            return;
+        }
         if (_major.kind == MAJOR_CHAMPION)
         {
             // Its weapons' least time: the Champion fights on meanwhile.
@@ -3018,13 +3298,6 @@ private:
             float angle = frand(0.0f, 2.0f * float(M_PI));
             if (_major.kind == MAJOR_CAPTAIN)           // Trial by Fire: a volley under every Hero, and more
                 Volley(boss, 3, 7.0f, 3500);
-            else if (_major.kind == MAJOR_COLOSSUS)
-            {
-                float radius = frand(ARRIVAL_RADIUS + 6.0f, 40.0f);
-                float x = CENTER.GetPositionX() + radius * std::cos(angle);
-                float y = CENTER.GetPositionY() + radius * std::sin(angle);
-                Danger(boss, Circle(Position(x, y, FloorAt(x, y)), 8.0f, 0.2f), 4000);
-            }
             else
                 Third(boss, angle, 0.2f, 4000);
         }
@@ -3037,11 +3310,6 @@ private:
         boss->SetControlled(false, UNIT_STATE_ROOT);
         if (_major.kind == MAJOR_MATRON)
             boss->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE);
-        if (_major.kind == MAJOR_COLOSSUS)
-        {
-            _major.exposedUntil = _runMs + PHASE_MS;
-            Announce("The Colossus's core is EXPOSED: it takes 20% more damage for 12 sec!", true);
-        }
         Engage(boss);
     }
 
@@ -3074,7 +3342,11 @@ private:
                     : " melts down: its vents quicken!"), true);
                 break;
             case MAJOR_COLOSSUS:
-                Announce(boss->GetName() + "'s forge grows unstable: Molten Rupture comes faster!", true);
+                _major.edgeRadius = ARENA_RADIUS - 2.0f;
+                _major.edgeMs = EDGE_SHRINK_EVERY_MS;
+                LayForgeEdge();
+                Announce(boss->GetName() + "'s FORGE BREAKS OPEN: the edge burns inward and the heat climbs, "
+                    "close in!", true);
                 break;
             case MAJOR_CHAMPION:
                 _major.edgeAt = _runMs + 6000;
@@ -3096,6 +3368,11 @@ private:
     void MajorSecond()
     {
         WebsTick();
+        if (_major.kind == MAJOR_COLOSSUS && _major.edgeRadius > 0.0f)
+            if (Creature* boss = instance->GetCreature(_major.guid))
+                for (Player* hero : Living())
+                    if (hero->GetExactDist2d(CENTER.GetPositionX(), CENTER.GetPositionY()) >= _major.edgeRadius)
+                        Burn(boss, hero, EDGE_SHARE, SPELL_ERUPTION_LOG);
         if (_major.edgeAt && _runMs >= _major.edgeAt)
         {
             Unit* source = AffixSource();
@@ -3172,6 +3449,7 @@ private:
                 anchor->DespawnOrUnsummon();
         }
         _webs.clear();
+        DespawnCores();
         _major = Major();
         if (_carnageMs)
         {

@@ -4,6 +4,17 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **The Ironbound Colossus (wave 60) is rebuilt as the Firepit's first true wall**, for a group of five:
+  - **Forge Heat** burns everyone every 2 seconds, and climbs the longer the fight goes.
+  - **Ironbreaker**: a cone before it that hits for over half your health and leaves you **Brittle**: caught again
+    while Brittle, you die. Everyone gets out of the front, the tank too.
+  - **Molten Rupture** under three of you, leaving burning pools; **Magma Conduits**, lines across the arena.
+  - **Forge Hammer**: a blue circle on someone other than the tank: stack in it. Its blow is split among everyone
+    inside (three of you take about half your health each; alone, it kills). Nobody in it: it hits everyone.
+  - **Core Shatter** (70% and 35%): it takes no damage while three **Slag Cores** feed it and shockwaves roll out in
+    bands. Kill every core in 20 seconds to expose it; miss one and **Overpressure** blasts everyone for half their
+    health and makes it stronger for the rest of the fight.
+  - **The forge breaks open** at 25%: the arena's edge burns inward, closer every 8 seconds, and the heat climbs.
 - **Firepit procs:** the older pieces' weapon procs (Ironfoe's Fury, Empyrean Haste, Thunderfury, Nightfall) now
   come a set number of times a minute, so a slow weapon procs as often as a fast one (they rolled 3-8% a hit and all
   but never came on a two-hander). The Fireforged effects' procs can now be watched: with `.runedebug` on, each
