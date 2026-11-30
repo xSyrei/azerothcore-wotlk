@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **HD Draenei and Dwarves.** Draenei and Dwarf men and women use retail's HD models too (hooves, tails, horns,
+  beards and braids included), like the Blood Elves: one look per race for now, the full choices to come.
 - **Aspect of the Dragonhawk is rolled only with a ranged weapon.** Its dodge had anyone roll it (and tanks reroll
   it away); now a roll brings it only to a Hero holding a bow, gun or crossbow. Known already, or slotted as a card,
   it stays and comes as before.

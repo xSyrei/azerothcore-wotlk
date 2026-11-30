@@ -221,7 +221,7 @@ python3 models/prune_gltf.py <export>/nightelffemale_hd.gltf models/characters/n
 ## HD character models (retail)
 
 Retail's HD player models in place of Blizzard's 3.3.5a ones, race by race (`build_patch.py`'s `HD_CHARACTERS`; so
-far the Blood Elves, male and female, as a test). `models/character_gltf_to_m2.py` converts a wow.export glTF of
+far Blood Elves, Draenei and Dwarves, male and female). `models/character_gltf_to_m2.py` converts a wow.export glTF of
 `character/<race>/<sex>/<race><sex>_hd.m2`; its output is kept in `models/characters_hd/<race>_<sex>/` (the exports
 are ~100 MB each) and goes into the main patch at a path of its own, `Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2`:
 a model at Blizzard's path (`BloodElfMale.m2`) never won over Blizzard's patches in `Data\\` (the game kept the old
@@ -242,8 +242,11 @@ one), so `patch_characters.py` points the race's CreatureModelData rows (players
   Until an export holds every geoset, the bare forearms, shins and thighs are also copied as the armor geosets
   (gloves 402-404, boots 502-505, robes 1302-1303), and the one exported hair is geoset 2, which
   `patch_characters.py` makes every hair style of the race turn on (CharHairGeosets.dbc; the server does not read it).
-- **Textures** (`Character\\<Race>\\<Sex>\\HD\\`, named in the model): the head, the hair (hair and eyebrows),
-  the eyes (retail's reflection over them, environment mapped and added, is left out: a white spot in game). Until the race's textures are exported, the head and hair
+- **Textures** (`Character\\<Race>\\<Sex>\\HD\\`, named in the model): the head and the extras below the hands
+  (Draenei tails; there the 3.3.5a face regions are) cut from the body texture (DXT), and every other material's
+  own (hair, eyes, horns, beards: one texture each, by material; the eyes' reflection, environment mapped and
+  added, is left out: a white spot in game). Facial hair (Facial<A|B|C>: beards, tendrils) is geoset 102/202/302,
+  which `patch_characters.py` makes every facial style turn on (CharacterFacialHairStyles.dbc), as with the hair. Until the race's textures are exported, the head and hair
   are the exported look whatever the choices (skin color shows on the body only).
 - **Animations**: every sequence Blizzard's 3.3.5a character has, from retail's with the same id and variations (its
   flags from the reference model, `characters/nightelf_*/NightElf*.m2`). Keys a straight line reproduces closely are

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Point the races with an HD model at it (CreatureModelData.dbc), and every hair style of theirs at its one exported
-hair (CharHairGeosets.dbc). Client only: the server reads neither the model paths nor the hair geosets.
+"""Point the races with an HD model at it (CreatureModelData.dbc), and every hair style and facial hair of theirs at
+the one exported (CharHairGeosets.dbc, CharacterFacialHairStyles.dbc). Client only: the server reads neither the
+model paths nor the geosets.
 
 - The HD models (models/character_gltf_to_m2.py, models/characters_hd/) go in the patch at paths of their own
   (Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2, build_patch.py): a model at Blizzard's own path
@@ -9,24 +10,28 @@ hair (CharHairGeosets.dbc). Client only: the server reads neither the model path
   (the players' displays, ChrRaces, and the race's NPCs) names the HD one instead.
 - An HD model holds one hair mesh, on geoset HAIR_GEOSET (drawn as each style's geoset as well, one submesh each
   over the same triangles, it crashed the client). Until the exports hold every style's own hair, each style of the
-  race turns on that geoset.
+  race turns on that geoset. Facial hair likewise (a Dwarf's beard, a Draenei's tendrils): each style turns on
+  geoset FACIAL_GEOSET of all three facial groups (102, 202, 302), whichever group the exported piece is in.
 
 Runs after patch_creatures.py (it reads that script's CreatureModelData.dbc from the output folder).
 Usage: python3 patch_characters.py <dir with original DBCs> <output dir>
 """
 
+import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'models'))
 
-from character_gltf_to_m2 import HAIR_GEOSET  # noqa: E402
+from character_gltf_to_m2 import FACIAL_GEOSET, HAIR_GEOSET  # noqa: E402
 from patch_items import Dbc  # noqa: E402
 
 HAIR_FIELDS = 6                     # ID, Race, Sex, Variation (the style), Geoset, ShowScalp
 MODEL_FIELDS = 28                   # CreatureModelData: ID, Flags, ModelName, ...
 # (race id, race folder, sex): the races and sexes with an HD model (build_patch.py's HD_CHARACTERS)
-HD_CHARACTERS = [(10, 'BloodElf', 0), (10, 'BloodElf', 1)]
+HD_CHARACTERS = [(10, 'BloodElf', 0), (10, 'BloodElf', 1), (11, 'Draenei', 0), (11, 'Draenei', 1), (3, 'Dwarf', 0),
+                 (3, 'Dwarf', 1)]
+FACIAL_FIELDS = 8                   # CharacterFacialHairStyles: Race, Sex, Variation, Geoset[5] (the first 3: groups)
 
 
 def model_paths(folder, sex):
@@ -57,15 +62,27 @@ def patch(source, out):
             hair.rows[key] = row[:4] + (HAIR_GEOSET,) + row[5:]
             styles += 1
     hair.save(out / 'CharHairGeosets.dbc')
-    return moved, styles
+
+    # CharacterFacialHairStyles has no ID column: rows are written back in file order
+    data = (source / 'CharacterFacialHairStyles.dbc').read_bytes()
+    count = struct.unpack_from('<I', data, 4)[0]
+    rows = [list(struct.unpack_from(f'<{FACIAL_FIELDS}I', data, 20 + 4 * FACIAL_FIELDS * i)) for i in range(count)]
+    facial = 0
+    for row in rows:
+        if (row[0], row[1]) in races:
+            row[3:6] = [FACIAL_GEOSET] * 3
+            facial += 1
+    body = b''.join(struct.pack(f'<{FACIAL_FIELDS}I', *row) for row in rows)
+    (out / 'CharacterFacialHairStyles.dbc').write_bytes(data[:20] + body + data[20 + len(body):])
+    return moved, styles, facial
 
 
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    moved, styles = patch(Path(sys.argv[1]), Path(sys.argv[2]))
-    print(f'Wrote CreatureModelData.dbc ({moved} models on their HD files) and CharHairGeosets.dbc ({styles} hair '
-          'styles on the HD hair)')
+    moved, styles, facial = patch(Path(sys.argv[1]), Path(sys.argv[2]))
+    print(f'Wrote CreatureModelData.dbc ({moved} models on their HD files), CharHairGeosets.dbc ({styles} hair styles) '
+          f'and CharacterFacialHairStyles.dbc ({facial} facial hair styles) on the HD ones')
 
 
 if __name__ == '__main__':

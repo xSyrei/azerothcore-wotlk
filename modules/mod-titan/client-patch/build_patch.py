@@ -94,12 +94,13 @@ CHARACTERS = [
      'Character\\NightElf\\Female\\NightElfFemale.m2'),
 ]
 # Races and sexes with retail's HD model (models/characters_hd/<race>_<sex>/, models/character_gltf_to_m2.py)
-HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female')]
+HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male'), ('Draenei', 'Female'),
+                 ('Dwarf', 'Male'), ('Dwarf', 'Female')]
 DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc', 'ItemDisplayInfo.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
         'AnimationData.dbc', 'Talent.dbc', 'TalentTab.dbc', 'SpellChainEffects.dbc', 'CreatureDisplayInfoExtra.dbc',
-        'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc']
+        'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc', 'CharacterFacialHairStyles.dbc']
 
 
 def main():

@@ -6,18 +6,19 @@ half its width (arms, hands; torso, legs, feet: the same regions, CharComponentT
 right half to itself. The 3.3.5a client paints skin, underwear and armor into its own 256 x 256 layout, so the
 body's vertices move there (u doubles): old armor textures land where they always did. The head (face, ears, neck)
 keeps a texture of its own, the right half at 1024 x 1024, named in the model: painted into the 3.3.5a face regions
-it showed the race's old face textures over the new head (in game), and had 128 x 96 texels.
+it showed the race's old face textures over the new head (in game), and had 128 x 96 texels. So do a race's extras
+retail puts below the hands (EXTRA_UV: Draenei tails), where the 3.3.5a face regions are.
 
-Geosets: wow.export names a mesh by its geoset group and number (Gloves1, Ears2). Each goes to the 3.3.5a geoset
-the client turns on for it (GEOSETS); retail-only groups that are always on for a bare character (feet, torso,
-hands, head, neck) join the body (0). A mesh wanted as several geosets is copied once per geoset (the client
-crashed on submeshes sharing their triangles). The hair is one mesh on HAIR_GEOSET: patch_characters.py points the
-race's every hair style there (CharHairGeosets.dbc) until the exports hold each style's own.
+Geosets (geosets_of): wow.export names a mesh by its geoset group and number (Gloves1, Ears2). Each goes to the
+3.3.5a geoset the client turns on for it; retail-only groups always on for a bare character (feet, torso, hands,
+head, neck) and the race's own pieces (horns, tails, jewels) are always shown (0). A mesh wanted as several geosets
+is copied once per geoset (the client crashed on submeshes sharing their triangles). The hair is one mesh on
+HAIR_GEOSET, facial hair (beards, tendrils) FACIAL_GEOSET of its group: patch_characters.py points the race's every
+style there until the exports hold each style's own.
 
 The body keeps the race's own skins (CharSections: they paint the same regions, so skin color still shows on it)
-and NPCs their baked skins. Textures written (Character\\<Race>\\<Gender>\\HD\\, named in the model itself): the
-head, the hair (hair and eyebrows), the eyes and their reflection. Until the exports hold every customization, the
-head and hair are the exported look whatever the choices.
+and NPCs their baked skins. Every other texture (hair, eyes, horns, beards) is the export's own, named in the model
+(Character\\<Race>\\<Gender>\\HD\\, after the first mesh using it); the eyes' environment-mapped reflection is left out.
 
 Sequences: every animation Blizzard's 3.3.5a model of a character has (the reference model: its flags too), from
 the retail ones with the same id and their variations. Attachments and cameras: the reference model's, each moved
@@ -39,37 +40,27 @@ from retarget_character import KEY_BONES, Model
 
 HEAD_SIZE = 1024                                        # the 3.3.5a client crashes on textures over 1024
 
-BODY, HEAD, HAIR, EYES, REFLECT = 'body', 'head', 'hair', 'eyes', 'reflect'
+BODY, HEAD, EXTRA = 'body', 'head', 'extra'           # the parts of the body texture
 HAIR_GEOSET = 2                                         # the exported hair's geoset: every style's (patch_characters)
-# wow.export mesh name -> (3.3.5a geoset ids, texture). None: left out. Hair<N>: HAIR_GEOSET.
+FACIAL_GEOSET = 2                                       # the exported facial hair's: 102, 202, 302 (patch_characters)
+# wow.export mesh name -> 3.3.5a geoset ids (None: left out). Names by group and number; GeosetN (numbered by
+# position, not id) is the body, or a flat 4-vertex quad over the whole texture (left out). Hair<N> is HAIR_GEOSET,
+# Facial<A|B|C><N> 100 / 200 / 300 + FACIAL_GEOSET.
 # Until the exports hold every geoset of a group, a bare piece also stands in for the armor ones the client may
 # turn on instead (gloves 402-404, boots 502-505, robes 1302-1303): else an item with its own geoset leaves a hole.
-# GeosetN (numbered by position, not id) is the body, or a flat 4-vertex quad over the whole texture: left out.
 GEOSETS = {
-    'Gloves1': ([401, 402, 403, 404], BODY),            # forearms
-    'Boots1': ([501, 502, 503, 504, 505], BODY),        # shins
-    'Ears1': ([701], HEAD),                             # the stub under a helm
-    'Ears2': ([702], HEAD),                             # the ears
-    'Trousers1': ([1301, 1302, 1303], BODY),            # thighs
-    'Belt1': ([0], BODY),
-    'Feet1': ([0], BODY),
-    'Torso1': ([0], BODY),
-    'HandAttach1': ([0], BODY),
-    'HeadSwap1': ([0], HEAD),                           # the neck, joining the body to the head
-    'HeadSwap2': ([0], HEAD),                           # the head
-    'Eyes1': ([0], EYES),
-    'Eyebrows1': ([0], HAIR),
+    'Gloves1': [401, 402, 403, 404],                    # forearms
+    'Boots1': [501, 502, 503, 504, 505],                # shins
+    'Ears1': [701],                                     # the stub under a helm (the ears, when no Ears2: 701, 702)
+    'Ears2': [702],                                     # the ears
+    'Trousers1': [1301, 1302, 1303],                    # thighs
     'EyeGlowB1': None,                                  # the eyes' reflection (environment mapped, added):
                                                         # a blown-out white spot in the 3.3.5a client
 }
-TEXTURE_ORDER = [BODY, HEAD, HAIR, EYES, REFLECT]
-MATERIALS = {                                           # (render flags, blending mode)
-    BODY: (0, 0),                                       # opaque
-    HEAD: (0, 0),
-    HAIR: (0x4, 1),                                     # two-sided, alpha tested
-    EYES: (0, 0),
-    REFLECT: (0x1, 4),                                  # unlit, added
-}
+# Always shown (0): retail-only groups a bare character shows, and the race's own pieces (horns, tails, jewels).
+ALWAYS = ('Belt', 'Feet', 'Torso', 'HandAttach', 'HeadSwap', 'HeadAttach', 'Headdress', 'Tails', 'Eyes',
+          'Eyebrows')
+OPAQUE, CUT_OUT = (0, 0), (0x4, 1)                      # (render flags, blending mode): two-sided, alpha tested
 # Old joints (key bones, and the hands and elbows found from the fingers) -> the retail joint of the same name.
 ANCHORS = ['Root', 'SpineLow', 'Waist', 'ShoulderL', 'ShoulderR', 'ArmL', 'ArmR', 'Head', 'Jaw', '_Breath',
            '_Name', '_NameMount']
@@ -129,22 +120,59 @@ def mesh_names(export):
     return [node['name'].removeprefix(prefix) for node in export.gltf['nodes'] if 'mesh' in node]
 
 
-def move_uvs(uv, role):
-    """Retail body texture coordinates -> the 3.3.5a body layout (the left half's u doubled), or the head's own
-    texture (the right half)."""
+def geosets_of(name, names, indices):
+    """The 3.3.5a geosets a wow.export mesh goes to (None: left out)."""
+    group = name.rstrip('0123456789')
+    if name in GEOSETS:
+        found = GEOSETS[name]
+        return [701, 702] if name == 'Ears1' and 'Ears2' not in names else found
+    if group == 'Geoset':
+        return None if len(np.unique(indices)) <= 4 else [0]
+    if group == 'Hair':
+        return [HAIR_GEOSET]
+    if group in ('FacialA', 'FacialB', 'FacialC'):
+        return [100 * ('ABC'.index(group[-1]) + 1) + FACIAL_GEOSET]
+    if group in ALWAYS:
+        return [0]
+    return 'unknown'
+
+
+# Parts of retail's body texture (2048 x 1024, u and v 0-1) and where a vertex on them goes:
+# - body: the left half, the 3.3.5a square layout at half width: u doubles (the client paints it, armor included);
+# - head: the right half: a texture of its own (the client's face regions showed the old face over it);
+# - extra: the left half's first column below the hand (u < 0.25, v > 0.625), where retail puts a race's extras
+#   (Draenei tails): the 3.3.5a face regions are there, so it too gets a texture of its own.
+EXTRA_UV = (0.25, 0.625)
+
+
+def part_of(uv):
+    if uv[0] >= 0.5:
+        return HEAD
+    return EXTRA if uv[0] < EXTRA_UV[0] and uv[1] >= EXTRA_UV[1] else BODY
+
+
+def part_uvs(uv, part):
     out = uv.copy()
-    out[:, 0] = uv[:, 0] * 2 if role == BODY else (uv[:, 0] - 0.5) * 2
+    if part == BODY:
+        out[:, 0] = uv[:, 0] * 2
+    elif part == HEAD:
+        out[:, 0] = (uv[:, 0] - 0.5) * 2
+    else:
+        out[:, 0] = uv[:, 0] / EXTRA_UV[0]
+        out[:, 1] = (uv[:, 1] - EXTRA_UV[1]) / (1 - EXTRA_UV[1])
     return out
 
 
-def head_texture(retail):
-    """The head: the right half of the export's composited texture (2048 x 1024)."""
+def part_texture(retail, part):
+    """The head's (the right half) or the extras' part of the export's composited texture, at most 1024 a side."""
     retail = retail.convert('RGBA')
-    half = retail.width // 2
-    head = retail.crop((half, 0, retail.width, retail.height))
-    head = head.resize((min(HEAD_SIZE, head.width), min(HEAD_SIZE, head.height)), Image.LANCZOS)
-    head.putalpha(255)
-    return head
+    w, h = retail.size
+    box = (w // 2, 0, w, h) if part == HEAD else (0, int(h * EXTRA_UV[1]), int(w * EXTRA_UV[0]), h)
+    image = retail.crop(box)
+    side = min(HEAD_SIZE, 1 << (max(image.size) - 1).bit_length())
+    image = image.resize((side, side), Image.LANCZOS)
+    image.putalpha(255)
+    return image
 
 
 def joints(model):
@@ -161,8 +189,8 @@ def joints(model):
 
 
 def retail_joint(export, name):
-    if name == 'Waist':                                 # the pelvis: the hips' parent below the spine
-        return export.parents[export.names.index('Buckle')]
+    if name == 'Waist':                                 # the pelvis: the belt buckle's parent (else the hips)
+        return export.parents[export.names.index('Buckle')] if 'Buckle' in export.names else export.names.index('Root')
     return export.names.index(name)
 
 
@@ -259,61 +287,86 @@ def build(export_dir, reference_path, race, gender, out_dir):
     folder = f'Character\\{race}\\{sex}'
     hd = f'{folder}\\HD'
 
-    # Retail images by role, from the meshes' materials
-    images = {}
-    materials = export.gltf['materials']
-    for node in (n for n in export.gltf['nodes'] if 'mesh' in n):
-        name = node['name'].removeprefix(export.gltf['nodes'][0]['name'] + '_')
-        spec = GEOSETS.get(name) or (([], HAIR) if name.startswith('Hair') else ([0], BODY) if
-                                     name.startswith('Geoset') else None)
-        if spec is None or spec[1] == HEAD:             # the head is cut from the body's image
-            continue
-        material = export.gltf['meshes'][node['mesh']]['primitives'][0]['material']
-        texture = materials[material]['pbrMetallicRoughness']['baseColorTexture']['index']
-        image = export.gltf['images'][export.gltf['textures'][texture]['source']]['uri']
-        images.setdefault(spec[1], Path(export_dir) / image)
+    # Each mesh: its geosets, and its texture from its material. On the body texture (the 2048 x 1024 composite)
+    # its triangles go by part (body, head, extras); the head's and extras' vertices are copies with their own UVs.
+    def image_of(material):
+        texture = export.gltf['materials'][material]['pbrMetallicRoughness']['baseColorTexture']['index']
+        return Path(export_dir) / export.gltf['images'][export.gltf['textures'][texture]['source']]['uri']
 
+    def is_body(image):
+        with Image.open(image) as im:
+            return im.width == 2 * im.height and im.width >= 1024
+
+    nodes = [n for n in export.gltf['nodes'] if 'mesh' in n]
+    body_image, others = None, {}                   # others: image -> texture name
     meshes, ids, roles = [], [], []
-    moved = {BODY: set(), HEAD: set()}
-    for name, (material, indices) in zip(names, export.meshes):
-        if name.startswith('Hair') and name not in GEOSETS:
-            spec = ([HAIR_GEOSET], HAIR)
-        elif name.startswith('Geoset'):
-            spec = None if len(np.unique(indices)) <= 4 else ([0], BODY)
-        else:
-            if name not in GEOSETS:
-                print(f'  {name}: not a known geoset, left out')
-                continue
-            spec = GEOSETS[name]
-        if spec is None:
+    body_vertices = set()
+
+    def copy_vertices(vertices, part):
+        start = len(export.positions)
+        for attr in ('positions', 'normals', 'uv1', 'bone_ids', 'weights'):
+            setattr(export, attr, np.concatenate([getattr(export, attr), getattr(export, attr)[vertices]]))
+        export.uv0 = np.concatenate([export.uv0, part_uvs(export.uv0[vertices], part)])
+        return start
+
+    for name, node, (_, indices) in zip(names, nodes, export.meshes):
+        geosets = geosets_of(name, names, indices)
+        if geosets == 'unknown':
+            print(f'  {name}: not a known geoset, left out')
             continue
-        geosets, role = spec
-        if role in moved:
-            moved[role].update(np.unique(indices).tolist())
-        for geoset in geosets:                          # a copy each: submeshes never share triangles
-            meshes.append((material, indices))
-            ids.append(geoset)
-            roles.append(role)
-    for role, vertices in moved.items():
-        vertices = np.array(sorted(vertices), np.int64)
-        export.uv0[vertices] = move_uvs(export.uv0[vertices], role)
+        if geosets is None:
+            continue
+        image = image_of(export.gltf['meshes'][node['mesh']]['primitives'][0]['material'])
+        if 'eyereflect' in image.name:
+            continue
+        if body_image in (None, image) and is_body(image):
+            body_image = image
+            tris = indices.reshape(-1, 3)
+            centroid = export.uv0[tris].mean(axis=1)
+            parts = np.array([part_of(c) for c in centroid])
+            pieces = []
+            for part in (BODY, HEAD, EXTRA):
+                chosen = tris[parts == part]
+                if not len(chosen):
+                    continue
+                if part == BODY:
+                    body_vertices.update(np.unique(chosen).tolist())
+                    pieces.append((part, chosen.ravel()))
+                else:
+                    vertices = np.unique(chosen)
+                    remap = {int(v): i for i, v in enumerate(vertices)}
+                    start = copy_vertices(vertices, part)
+                    pieces.append((part, np.array([start + remap[int(v)] for v in chosen.ravel()], np.int64)))
+        else:
+            if image not in others:
+                stem = name.rstrip('0123456789').removesuffix('A').removesuffix('B').removesuffix('C') or 'Texture'
+                taken = set(others.values())
+                others[image] = stem if stem not in taken else f'{stem}{len(others)}'
+            pieces = [(others[image], indices)]
+        for role, piece in pieces:
+            for geoset in geosets:                      # a copy each: submeshes never share triangles
+                meshes.append(('', piece))
+                ids.append(geoset)
+                roles.append(role)
+    body_vertices = np.array(sorted(body_vertices), np.int64)
+    export.uv0[body_vertices] = part_uvs(export.uv0[body_vertices], BODY)
     export.meshes = meshes
 
-    used_roles = [r for r in TEXTURE_ORDER if r in roles]
-    paths = {BODY: '', **{role: f'{hd}\\{model_name}{stem}.blp' for role, stem in
-                          ((HEAD, 'Head'), (HAIR, 'Hair'), (EYES, 'Eyes'), (REFLECT, 'EyeReflect'))}}
-    types = {BODY: 1, HEAD: 0, HAIR: 0, EYES: 0, REFLECT: 0}
-    textures = [{'fileNameInternal': role, 'type': types[role], 'path': paths[role], 'wrap': role == HAIR}
-                for role in used_roles]
-    material_order = list(dict.fromkeys(roles))
+    used_roles = list(dict.fromkeys(roles))
+    used_roles.sort(key=lambda r: (r != BODY, r))
+    stems = {HEAD: 'Head', EXTRA: 'Extra', **{t: t for t in others.values()}}
+    textures = [{'fileNameInternal': role, 'type': 1 if role == BODY else 0,
+                 'path': '' if role == BODY else f'{hd}\\{model_name}{stems[role]}.blp',
+                 'wrap': role not in (BODY, HEAD, EXTRA)} for role in used_roles]
+    material_order = used_roles
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
-              'materialIndex': material_order.index(role), 'priority': 0, **({'uvSet': -1} if role == REFLECT else {})}
-             for i, role in enumerate(roles)]
+              'materialIndex': material_order.index(role), 'priority': 0} for i, role in enumerate(roles)]
     attachments, cameras, flags, collision, helpers = reference(reference_path, export)
     meta = {
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),
-        'materials': [{'flags': MATERIALS[r][0], 'blendingMode': MATERIALS[r][1]} for r in material_order],
+        'materials': [{'flags': m[0], 'blendingMode': m[1]} for m in
+                      (OPAQUE if r in (BODY, HEAD, EXTRA) else CUT_OUT for r in material_order)],
         'skin': {'textureUnits': units, 'submeshIds': ids},
         'collisionBox': {'min': collision['min'], 'max': collision['max']},
         'collisionSphereRadius': collision['radius'],
@@ -328,18 +381,19 @@ def build(export_dir, reference_path, race, gender, out_dir):
                     attachments=attachments, sequence_flags=flags, cameras=cameras)
     result = {f'{folder}\\{f}': out_dir / f for f in files}
 
-    # Textures
-    with Image.open(images[BODY]) as image:
-        written = {f'{model_name}Head': head_texture(image)}
-    for role, stem in ((HAIR, 'Hair'), (EYES, 'Eyes'), (REFLECT, 'EyeReflect')):
-        if role in images:
-            with Image.open(images[role]) as image:
-                written[f'{model_name}{stem}'] = image.convert('RGBA')
-    for stem, image in written.items():
-        # The head in DXT (smoother than 256 colors over a face, and a quarter the size); the rest palettized
-        data = blp.encode_dxt(image) if stem.endswith('Head') else blp.encode(image)
-        (out_dir / f'{stem}.blp').write_bytes(data)
-        result[f'{hd}\\{stem}.blp'] = out_dir / f'{stem}.blp'
+    # Textures: the head and extras cut from the body texture (DXT: smoother than 256 colors over a face), the rest
+    # as exported (palettized)
+    written = {}
+    with Image.open(body_image) as image:
+        for part in (HEAD, EXTRA):
+            if part in used_roles:
+                written[stems[part]] = blp.encode_dxt(part_texture(image, part))
+    for image_path, stem in others.items():
+        with Image.open(image_path) as image:
+            written[stem] = blp.encode(image.convert('RGBA'))
+    for stem, data in written.items():
+        (out_dir / f'{model_name}{stem}.blp').write_bytes(data)
+        result[f'{hd}\\{model_name}{stem}.blp'] = out_dir / f'{model_name}{stem}.blp'
     return result
 
 
