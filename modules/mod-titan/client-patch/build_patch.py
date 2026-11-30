@@ -129,16 +129,14 @@ def main():
 
         for retail, model, path in CHARACTERS:
             entries.append((path, retarget_character.build(HERE / retail, HERE / model)))
-        # Retail's HD character models (models/character_gltf_to_m2.py's output, kept as built), over Blizzard's
+        # Retail's HD character models (models/character_gltf_to_m2.py's output, kept as built), at paths of their own
+        # (Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2): a file at Blizzard's path never won over Blizzard's
+        # own patches in Data\\. patch_characters.py points the race's model rows there.
         for race, sex in HD_CHARACTERS:
             source = HERE / 'models' / 'characters_hd' / f'{race.lower()}_{sex.lower()}'
             for f in sorted(source.iterdir()):
-                folder = f'Character\\{race}\\{sex}' + ('\\HD' if f.suffix == '.blp' else '')
-                entries.append((f'{folder}\\{f.name}', f.read_bytes()))
-                # Again at a path of its own, for the test displays (patch_creatures.py 90210, 90211)
-                if f.suffix in ('.m2', '.skin'):
-                    test = f.name.replace(f'{race}{sex}', f'{race}{sex}Test', 1)
-                    entries.append((f'Character\\{race}\\{sex}\\HD\\{test}', f.read_bytes()))
+                name = f.name.replace(f'{race}{sex}', f'{race}{sex}HD', 1) if f.suffix in ('.m2', '.skin') else f.name
+                entries.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
 
         for spec in patch_spells.EFFECTS.values():
             shape = spec.get('shape', 'weapon')

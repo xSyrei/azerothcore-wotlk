@@ -59,7 +59,8 @@ GEOSETS = {
     'HeadSwap2': ([0], HEAD),                           # the head
     'Eyes1': ([0], EYES),
     'Eyebrows1': ([0], HAIR),
-    'EyeGlowB1': ([0], REFLECT),
+    'EyeGlowB1': None,                                  # the eyes' reflection (environment mapped, added):
+                                                        # a blown-out white spot in the 3.3.5a client
 }
 TEXTURE_ORDER = [BODY, HEAD, HAIR, EYES, REFLECT]
 MATERIALS = {                                           # (render flags, blending mode)
