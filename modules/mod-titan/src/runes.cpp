@@ -158,6 +158,9 @@ namespace
     constexpr uint8 RUNE_SOUL_RELIQUARY = 64;
     constexpr uint8 RUNE_THOUSAND_WHISPERS = 65;
     constexpr uint8 RUNE_SERAPHIC_FORM = 66;
+    constexpr uint8 RUNE_EXORCIST = 76;             // the second batch's (67-83), each its own doc
+    constexpr uint8 RUNE_DEATHCALLER = 77;
+    constexpr uint8 RUNE_THORNSTORM = 78;
 
     enum Spells : uint32
     {
@@ -892,6 +895,58 @@ namespace
         SPELL_SERAPH_WINGS              = 93957,    // the wings of light (a look)
         SPELL_SERAPH_TREE               = 93958,    // the Tree of Life's look
         SPELL_SEARING_HALO_DRUID        = 93959,    // Searing Halo's crit on the Druid's heals
+        // The Exorcist (94270 on: 94000 + (76 - 67) x 30).
+        SPELL_RUNE_EXORCIST             = 94270,    // also Exorcism's cooldown gone, the Judgements' reach
+        SPELL_EXORCIST_MODIFIER_FIRST   = 94271,
+        SPELL_HALLOWED_GROUND           = 94286,    // the ground's look
+        SPELL_SANCTITY                  = 94287,    // the Hero's: a stack a Sanctity
+        SPELL_HALLOWED_DETONATION       = 94288,
+        SPELL_HALLOWED_DETONATION_LOOK  = 94289,
+        SPELL_CONSECRATED_GROUND        = 94290,    // the Consecration's burn on the ground
+        SPELL_PURGING_FLAMES            = 94291,    // its tick 94292
+        SPELL_PURGING_FLAMES_TICK       = 94292,
+        SPELL_HALLOWED_ECHO             = 94293,
+        SPELL_SANCTIFIED_WRATH          = 94294,
+        SPELL_CENSURE                   = 94295,    // the enemy takes more of the Hero's Holy damage
+        SPELL_ZEALOUS_EXORCISM          = 94296,    // the next Exorcisms' Sanctity (stacks)
+        SPELL_SEARING_EXORCISM          = 94297,    // shares of the Hero's own hits
+        SPELL_SHOCKING_HALLOW           = 94298,
+        // The Deathcaller (94300 on).
+        SPELL_RUNE_DEATHCALLER          = 94300,
+        SPELL_DEATHCALLER_MODIFIER_FIRST = 94301,
+        SPELL_FROST_WRAITH              = 94316,    // the Hero's: a stack a Wraith (Death Coil free)
+        SPELL_SHADOW_WRAITH             = 94317,
+        SPELL_FROST_WRAITH_STRIKE       = 94318,
+        SPELL_SHADOW_WRAITH_STRIKE      = 94319,
+        SPELL_FROST_RICOCHET            = 94320,    // the ricochet and the rebound (a Frost Wraith's)
+        SPELL_SHADOW_RICOCHET           = 94321,
+        SPELL_BITTER_FROST              = 94322,    // its tick 94323
+        SPELL_BITTER_FROST_TICK         = 94323,
+        SPELL_PLAGUE_WRAITH_BURST       = 94324,
+        SPELL_WRAITH_STRIKE             = 94325,    // Restless Dead, Horn of the Dead, Legion of the Dead
+        SPELL_WRAITH_BOMB               = 94326,
+        SPELL_NECROTIC_MARK             = 94327,
+        SPELL_SOUL_HARVEST              = 94328,
+        // The Thornstorm (94330 on).
+        SPELL_RUNE_THORNSTORM           = 94330,
+        SPELL_THORNSTORM_MODIFIER_FIRST = 94331,
+        SPELL_THORN                     = 94346,    // on each enemy: a stack a Thorn
+        SPELL_TORN_THORNS               = 94347,
+        SPELL_CYCLONE_OF_THORNS         = 94348,
+        SPELL_LINGERING_BARBS           = 94349,    // its tick 94350
+        SPELL_LINGERING_BARBS_TICK      = 94350,
+        SPELL_BURSTING_BRAMBLE          = 94351,
+        SPELL_FESTERING_THORNS          = 94352,
+        SPELL_NATURES_FURY              = 94353,
+        // The abilities the second batch answers (first ranks, or the spell itself).
+        SPELL_HOLY_WRATH                = 2812,
+        SPELL_HOLY_SHOCK_DAMAGE         = 25912,
+        SPELL_DEATH_COIL_DAMAGE         = 47632,    // every rank's (spell_dk_death_coil)
+        SPELL_HURRICANE                 = 16914,
+        SPELL_HURRICANE_TICK            = 42231,    // ranks 1-3: 42231, 42232, 42233
+        SPELL_HURRICANE_TICK_RANK_2     = 42232,
+        SPELL_HURRICANE_TICK_RANK_3     = 42233,
+        SPELL_TYPHOON                   = 50516,
         // The abilities they answer (first ranks).
         SPELL_CONFLAGRATE               = 17962,
         SPELL_CHAOS_BOLT                = 50796,
@@ -2080,6 +2135,114 @@ namespace
     constexpr int32 GUARDIAN_FLARE_MS = 10000, GUARDIAN_FLARE_SOONER_MS = 10000, REJUVENATING_FLARE_MS = 9000;
     constexpr uint32 TREE_OF_LIFE_DISPLAY = 864;    // SpellShapeshiftForm.dbc: Tree of Life Form's model
 
+    // The Exorcist's modifiers: slot (0 Hallowing, 1 Detonation, 2 Aftermath) x 5 + choice.
+    enum ExorcistModifier : uint8
+    {
+        MOD_DEEP_SANCTITY, MOD_SEARING_EXORCISM, MOD_DIVINE_FERVOR, MOD_SHOCKING_HALLOW, MOD_SANCTIFIED_CONSECRATION,
+        MOD_EXORCISTS_WRATH, MOD_LINGERING_SANCTITY, MOD_HASTENED_JUDGEMENT, MOD_WRATH_UNLEASHED, MOD_JUDGED,
+        MOD_PURGING_FLAMES, MOD_SANCTIFIED_WRATH, MOD_CENSURE, MOD_HALLOWED_ECHO, MOD_ZEALOUS_EXORCISM,
+    };
+
+    // The Exorcist's tuning (76_Exorcist.md). Exorcism has no cooldown (the rune aura's modifier) and hallows the
+    // ground about its target: 8 yards, 12 sec, renewed by each Exorcism into it; one ground, moved by an Exorcism
+    // outside it (its Sanctity kept). Each Exorcism into it a Sanctity (5 at most); Holy Shock and Hammer of Wrath
+    // there one each. Judgement on an enemy in it, or Holy Wrath anywhere, detonates it: every enemy in it takes 30% of
+    // their Holy spell power a Sanctity, the Judgement's target 50% more, Holy Wrath's each Sanctity 1.5 times; the
+    // Sanctity spent. Their Consecration burns the ground while it lasts: 5% of spell power a second to each enemy in
+    // it.
+    constexpr uint8 SANCTITY_MOST = 5;
+    constexpr float HALLOWED_RANGE = 8.0f, DETONATE_PER_SANCTITY = 0.30f, JUDGED_MAIN = 1.5f, HOLY_WRATH_PER = 1.5f;
+    constexpr float CONSECRATED_GROUND_POWER = 0.05f;
+    constexpr int32 HALLOWED_MS = 12000;
+    constexpr uint32 CONSECRATED_GROUND_EVERY_MS = 1000;
+    constexpr std::size_t HALLOWED_TARGETS = 20;
+    // Its options: Deep Sanctity (8), Searing Exorcism (50% of an Exorcism to every other enemy in the ground), Divine
+    // Fervor (a critical Exorcism 3), Shocking Hallow (Holy Shock there 3, 50% of it to the others), Sanctified
+    // Consecration (the burn 50% more, a Sanctity every 2 sec); Exorcist's Wrath (30% more), Lingering Sanctity (3
+    // kept), Hastened Judgement (4 sec off the Judgements), Wrath Unleashed (Holy Wrath 15 sec sooner: its marker's
+    // modifier; each Sanctity twice), Judged (the Judgement's target 150% more); Purging Flames (30% of it over 6 sec),
+    // Sanctified Wrath (3% Holy damage a Sanctity spent, 15% at most, 10 sec), Censure (15% more of their Holy damage
+    // taken, 8 sec), Hallowed Echo (2 sec on: 30% of it again), Zealous Exorcism (the next 2 Exorcisms 2 each).
+    constexpr uint8 DEEP_SANCTITY_MOST = 8, FERVOR_SANCTITY = 3, SHOCKING_SANCTITY = 3, LINGERING_SANCTITY = 3;
+    constexpr uint8 ZEALOUS_CASTS = 2, ZEALOUS_SANCTITY = 2;
+    constexpr float SEARING_EXORCISM_SHARE = 0.5f, SHOCKING_HALLOW_SHARE = 0.5f, SANCTIFIED_CONSECRATION = 1.5f;
+    constexpr float EXORCISTS_WRATH = 1.3f, WRATH_UNLEASHED_PER = 2.0f, JUDGED_MORE = 2.5f;
+    constexpr float PURGING_FLAMES_SHARE = 0.3f, SANCTIFIED_WRATH_PER = 3.0f, SANCTIFIED_WRATH_MOST = 15.0f;
+    constexpr float CENSURE_MORE = 1.15f, HALLOWED_ECHO_SHARE = 0.3f;
+    constexpr uint32 SANCTIFIED_CONSECRATION_EVERY_MS = 2000;
+    constexpr int32 HASTENED_JUDGEMENT_MS = 4000, PURGING_FLAMES_MS = 6000, CENSURE_MS = 8000;
+    constexpr Milliseconds HALLOWED_ECHO_DELAY = 2s;
+
+    // The Deathcaller's modifiers: slot (0 Wraiths, 1 Ricochet, 2 Deathcall) x 5 + choice.
+    enum DeathcallerModifier : uint8
+    {
+        MOD_HUNGERING_DEAD, MOD_PLAGUE_WRAITHS, MOD_RESTLESS_DEAD, MOD_HORN_OF_THE_DEAD, MOD_FROZEN_WRAITHS,
+        MOD_LONG_RICOCHET, MOD_REBOUND, MOD_REAPERS_COIL, MOD_FESTERING_COIL, MOD_DECAYING_RICOCHET,
+        MOD_BITTER_FROST, MOD_SOUL_HARVEST, MOD_WRAITH_BOMB, MOD_NECROTIC_MARK, MOD_LEGION_OF_THE_DEAD,
+    };
+
+    // The Deathcaller's tuning (77_Deathcaller.md). Each tick of the Hero's Frost Fever raises a Frost Wraith at their
+    // side, each of their Blood Plague a Shadow Wraith; Icy Touch a Frost Wraith; Howling Blast one for each enemy it
+    // strikes with their Frost Fever (3 a cast). 5 at most, 30 sec each, the oldest giving way. Death Coil lays Blood
+    // Plague where there is none; while a Wraith waits it costs nothing (the Wraiths' buffs' modifier) and hurls the
+    // oldest: 69% of their Frost or Shadow spell power at the coil's target, then 25% of that to another enemy within
+    // 15 yards (the nearest without the Wraith's disease first), its disease left there.
+    constexpr uint8 WRAITHS_MOST = 5, HOWLING_WRAITHS = 3;
+    constexpr float WRAITH_POWER = 0.69f, WRAITH_RICOCHET = 0.25f, WRAITH_RICOCHET_RANGE = 15.0f;
+    constexpr uint32 WRAITH_MS = 30000;
+    // Its options: Hungering Dead (a critical coil's Wraith twice), Plague Wraiths (Shadow Wraiths 15% more, 12% of
+    // the strike to every other enemy within 8 yards), Restless Dead (every 4 sec each waiting Wraith 15% at their
+    // target), Horn of the Dead (Horn of Winter: each waiting Wraith 50% at their target, kept), Frozen Wraiths (Frost
+    // 40% more); Long Ricochet (2 others, 40%), Rebound (25% of the strike again on the target), Reaper's Coil (60%
+    // more under 35% health), Festering Coil (12% more a disease of theirs on the enemy), Decaying Ricochet (60% more
+    // in their Death and Decay); Bitter Frost (a Frost Wraith's strike 30% again over 6 sec), Soul Harvest (each strike 2%
+    // Frost and Shadow damage, 10% at most, 10 sec), Wraith Bomb (every 5th hurled: 35% to every enemy within 8 yards),
+    // Necrotic Mark (10% more of their Frost and Shadow taken, 8 sec), Legion of the Dead (Death and Decay: each
+    // waiting Wraith 35% at every enemy in it, kept).
+    constexpr uint8 LONG_RICOCHETS = 2, WRAITH_BOMB_EVERY = 5;
+    constexpr float PLAGUE_WRAITHS_MORE = 1.15f, PLAGUE_WRAITHS_SPLASH = 0.12f, WRAITH_NEAR = 8.0f;
+    constexpr float RESTLESS_DEAD_POWER = 0.15f, HORN_OF_THE_DEAD_POWER = 0.5f, FROZEN_WRAITHS_MORE = 1.4f;
+    constexpr float LONG_RICOCHET_SHARE = 0.4f, REBOUND_SHARE = 0.25f, REAPERS_COIL_MORE = 1.6f;
+    constexpr float REAPERS_COIL_PCT = 35.0f;
+    constexpr float FESTERING_COIL_PER = 0.12f, DECAYING_RICOCHET_MORE = 1.6f, BITTER_FROST_SHARE = 0.3f;
+    constexpr float WRAITH_BOMB_POWER = 0.35f, NECROTIC_MARK_MORE = 1.1f, LEGION_OF_THE_DEAD_POWER = 0.35f;
+    constexpr uint8 SOUL_HARVEST_MOST = 5;          // 2% a stack (its spell's)
+    constexpr uint32 RESTLESS_DEAD_EVERY_MS = 4000;
+    constexpr int32 BITTER_FROST_MS = 6000, NECROTIC_MARK_MS = 8000;
+
+    // The Thornstorm's modifiers: slot (0 Thorns, 1 Storm, 2 Bramble) x 5 + choice.
+    enum ThornstormModifier : uint8
+    {
+        MOD_MOONTHORN, MOD_SWARMING_THORNS, MOD_INTO_THE_THICKET, MOD_BRIAR_WARD, MOD_THORNED_TYPHOON,
+        MOD_RAGING_STORM, MOD_GALE_OF_THORNS, MOD_GATHERING_STORM, MOD_CYCLONE_OF_THORNS, MOD_BARBED_GALE,
+        MOD_FESTERING_THORNS, MOD_LINGERING_BARBS, MOD_LUNAR_THORNS, MOD_BURSTING_BRAMBLE, MOD_NATURES_FURY,
+    };
+
+    // The Thornstorm's tuning (78_Thornstorm.md). Each tick of the Hero's Insect Swarm plants a Thorn in its enemy,
+    // each of their Moonfire 2 (5 an enemy). Insect Swarm spreads: each tick lays it, for its time left, on the nearest
+    // enemy in combat within 10 yards without it. Each tick of their Hurricane tears every Thorn from the enemies it
+    // strikes: 25% of their Nature spell power each; its first tick pulls the creatures within 15 yards of its middle
+    // in (not bosses).
+    constexpr uint8 THORNS_MOST = 5, SWARM_THORNS = 1, MOONFIRE_THORNS = 2;
+    constexpr float THORN_POWER = 0.25f, SWARM_SPREAD_RANGE = 10.0f, STORM_PULL_RANGE = 15.0f;
+    constexpr int32 THORN_MS = 20000;
+    constexpr uint32 STORM_FIRST_TICK_MS = 1200;    // a Hurricane tick this soon after the cast is its first
+    // Its options: Moonthorn (Moonfire 3), Swarming Thorns (Insect Swarm 2 on the enemy it was cast on), Into the
+    // Thicket (the first tick 2 in each enemy it pulls), Briar Ward (while their Thorns is on them, 25% more), Thorned
+    // Typhoon (Typhoon 3 in each enemy it strikes); Raging Storm (30% more), Gale of Thorns (Hurricane's own ticks 80%
+    // more on enemies with Thorns), Gathering Storm (each tick 5% more than the last), Cyclone of Thorns (50% of a
+    // tick's to one other enemy within 10 yards), Barbed Gale (the first tick tears them twice); Festering Thorns (10%
+    // more of their Nature damage taken, 8 sec), Lingering Barbs (40% again over 6 sec), Lunar Thorns (40% more from an
+    // enemy with their Moonfire), Bursting Bramble (every 15th torn: 30% to every enemy within 10 yards), Nature's Fury
+    // (1% Nature damage a Thorn torn, 10% at most, 10 sec).
+    constexpr uint8 MOONTHORN_THORNS = 3, SWARMING_THORNS = 2, THICKET_THORNS = 2, TYPHOON_THORNS = 3;
+    constexpr uint8 BRAMBLE_EVERY = 15, NATURES_FURY_MOST = 10;
+    constexpr float BRIAR_WARD_MORE = 1.25f, RAGING_STORM_MORE = 1.3f, GALE_OF_THORNS_MORE = 1.8f;
+    constexpr float GATHERING_STORM_PER = 0.05f, CYCLONE_SHARE = 0.5f, CYCLONE_RANGE = 10.0f, BARBED_GALE = 2.0f;
+    constexpr float FESTERING_THORNS_MORE = 1.1f, LINGERING_BARBS_SHARE = 0.4f, LUNAR_THORNS_MORE = 1.4f;
+    constexpr float BRAMBLE_POWER = 0.3f, BRAMBLE_RANGE = 10.0f;
+    constexpr int32 FESTERING_THORNS_MS = 8000, LINGERING_BARBS_MS = 6000;
+
     // The Hollow Congregation's modifiers (its Extended Options, a redesign): slot (0 Congregation, 1 Sermon, 2
     // Command) x 5 + choice. The Sermon's first three are the ones it had; the other two slots are new (their picks
     // reset: titan_runes_zz_extended_reset.sql).
@@ -2979,6 +3142,19 @@ namespace
             { RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_GUARDIAN_SPIRIT, SPELL_TREE_OF_LIFE } }, SPELL_RUNE_SERAPHIC_FORM,
               SPELL_SERAPH_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Exorcism hallows the ground, Judgement or Holy Wrath detonates it.
+            { RUNE_EXORCIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_EXORCISM },
+                { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE, SPELL_HOLY_WRATH } },
+              SPELL_RUNE_EXORCIST, SPELL_EXORCIST_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: the diseases raise Wraiths, Death Coil hurls them.
+            { RUNE_DEATHCALLER, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_DEATH_COIL_DK }, { SPELL_ICY_TOUCH } }, SPELL_RUNE_DEATHCALLER,
+              SPELL_DEATHCALLER_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Moonfire and the spreading swarm plant Thorns, Hurricane tears them out.
+            { RUNE_THORNSTORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_MOONFIRE, SPELL_INSECT_SWARM }, { SPELL_HURRICANE } }, SPELL_RUNE_THORNSTORM,
+              SPELL_THORNSTORM_MODIFIER_FIRST, MAX_CHOICES },
         };
         return runes;
     }
@@ -3208,6 +3384,30 @@ namespace
                 case MOD_ANCESTRAL_SERAPH: return { { SPELL_ANCESTRAL_AWAKENING } };
                 case MOD_RENEWING_BLESSING: return { { SPELL_RENEW } };
                 case MOD_PRAYER_OF_LIGHT: return { { SPELL_PRAYER_OF_HEALING } };
+                default: return {};
+            }
+        if (rune == RUNE_EXORCIST)
+            switch (modifier)
+            {
+                case MOD_SHOCKING_HALLOW: return { { SPELL_HOLY_SHOCK } };
+                case MOD_SANCTIFIED_CONSECRATION: return { { SPELL_CONSECRATION } };
+                case MOD_WRATH_UNLEASHED: return { { SPELL_HOLY_WRATH } };
+                default: return {};
+            }
+        if (rune == RUNE_DEATHCALLER)
+            switch (modifier)
+            {
+                case MOD_HORN_OF_THE_DEAD: return { { SPELL_HORN_OF_WINTER } };
+                case MOD_DECAYING_RICOCHET: case MOD_LEGION_OF_THE_DEAD: return { { SPELL_DEATH_AND_DECAY } };
+                default: return {};
+            }
+        if (rune == RUNE_THORNSTORM)
+            switch (modifier)
+            {
+                case MOD_MOONTHORN: case MOD_LUNAR_THORNS: return { { SPELL_MOONFIRE } };
+                case MOD_SWARMING_THORNS: return { { SPELL_INSECT_SWARM } };
+                case MOD_BRIAR_WARD: return { { SPELL_THORNS } };
+                case MOD_THORNED_TYPHOON: return { { SPELL_TYPHOON } };
                 default: return {};
             }
         if (rune == RUNE_TRUESHOT)
@@ -3734,6 +3934,27 @@ namespace
         float Radiance = 0.0f;
         uint32 PresenceTimer = 0;
         uint8 SeraphLook = 0, FeatherJumps = 0;
+        // The Exorcist: the Hallowed Ground (its middle, map, end: game ms), the Consecration's burn on it (its end,
+        // the second's timer, Sanctified Consecration's), Zealous Exorcism's casts left.
+        Position HallowedAt;
+        uint32 HallowedMap = 0, HallowedUntil = 0, ConsecratedGroundUntil = 0, ConsecratedGroundTimer = 0;
+        uint32 SanctifiedTimer = 0;
+        uint8 ZealousLeft = 0;
+        // The Deathcaller: the Wraiths, oldest first (Frost or Shadow, when each fades: game ms), Restless Dead's
+        // timer, the Wraiths hurled (Wraith Bomb).
+        struct Wraith
+        {
+            bool Frost = true;
+            uint32 Until = 0;
+        };
+        std::deque<Wraith> Wraiths;
+        uint32 RestlessTimer = 0, WraithsHurled = 0;
+        // The Thornstorm: the Hurricane's cast (game ms) and its pull done, Insect Swarm's cast target (Swarming
+        // Thorns), the Thorns torn toward the next Bursting Bramble.
+        uint32 StormAt = 0;
+        bool StormPulled = false;
+        ObjectGuid SwarmTarget;
+        uint32 ThornsTorn = 0;
 
         // The Dawnbound Crusader: the vow, the mark, the echo's time and charges (game ms), Communion's turn,
         // Shared Pilgrimage's places.
@@ -5396,6 +5617,9 @@ namespace
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
+            case SPELL_PURGING_FLAMES: return SPELL_PURGING_FLAMES_TICK;
+            case SPELL_BITTER_FROST: return SPELL_BITTER_FROST_TICK;
+            case SPELL_LINGERING_BARBS: return SPELL_LINGERING_BARBS_TICK;
             default: return 0;
         }
     }
@@ -10080,6 +10304,598 @@ namespace
         wear(SPELL_SEARING_HALO_DRUID, bound && HasSeraphMarker(player, MOD_SEARING_HALO));
     }
 
+    // ---- The Exorcist -------------------------------------------------------------------------------------------
+
+    bool HasExorcistMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_EXORCIST_MODIFIER_FIRST, modifier);
+    }
+
+    uint8 SanctityOf(Player* player)
+    {
+        Aura* aura = player->GetAura(SPELL_SANCTITY);
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    bool HallowedUp(Player* player)
+    {
+        State& state = StateOf(player);
+        return state.HallowedUntil && Now() < state.HallowedUntil && player->GetMapId() == state.HallowedMap;
+    }
+
+    bool InHallowedGround(Player* player, Unit* enemy)
+    {
+        return HallowedUp(player) && enemy->GetExactDist2d(&StateOf(player).HallowedAt) <= HALLOWED_RANGE;
+    }
+
+    // count Sanctity while the ground is hallowed (5 at most, Deep Sanctity 8).
+    void AddSanctity(Player* player, uint8 count)
+    {
+        if (!count || !HallowedUp(player))
+            return;
+        uint8 most = HasExorcistMarker(player, MOD_DEEP_SANCTITY) ? DEEP_SANCTITY_MOST : SANCTITY_MOST;
+        SetHeroStacks(player, player, SPELL_SANCTITY, std::min<uint32>(most, SanctityOf(player) + count));
+    }
+
+    // Exorcism hallows the ground about its target: laid there (moved, its Sanctity kept) unless the target stands in
+    // it already, where it lasts 12 sec more.
+    void Hallow(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        if (!InHallowedGround(player, target))
+        {
+            state.HallowedAt = target->GetPosition();
+            state.HallowedMap = player->GetMapId();
+            PlaceDecals(player, SPELL_HALLOWED_GROUND, { state.HallowedAt });
+        }
+        else if (DynamicObject* ground = player->GetDynObject(SPELL_HALLOWED_GROUND))
+            ground->SetDuration(HALLOWED_MS);
+        state.HallowedUntil = Now() + HALLOWED_MS;
+    }
+
+    // The detonation: every enemy in the ground takes 30% of the Hero's Holy spell power a Sanctity, each counted per
+    // times (Holy Wrath 1.5, Wrath Unleashed 2), the Judgement's target 50% more (Judged 150%); the Aftermath; the
+    // Sanctity spent (Lingering Sanctity keeps 3).
+    void Detonate(Player* player, Unit* judged, float per)
+    {
+        uint8 sanctity = SanctityOf(player);
+        if (!sanctity || !HallowedUp(player))
+            return;
+        State& state = StateOf(player);
+        float each = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_EXORCISM) * DETONATE_PER_SANCTITY
+            * float(sanctity) * per * (HasExorcistMarker(player, MOD_EXORCISTS_WRATH) ? EXORCISTS_WRATH : 1.0f);
+        float judgedMore = HasExorcistMarker(player, MOD_JUDGED) ? JUDGED_MORE : JUDGED_MAIN;
+        std::vector<Unit*> struck = EnemiesIn(player, Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS);
+        ObjectGuid me = player->GetGUID();
+        for (Unit* enemy : struck)
+        {
+            float amount = each * (enemy == judged ? judgedMore : 1.0f);
+            Strike(player, enemy, SPELL_HALLOWED_DETONATION, amount);
+            if (HasExorcistMarker(player, MOD_PURGING_FLAMES))
+                AddDot(player, enemy, SPELL_PURGING_FLAMES, amount * PURGING_FLAMES_SHARE, PURGING_FLAMES_MS);
+            if (HasExorcistMarker(player, MOD_CENSURE))
+                Lasting(player, enemy, SPELL_CENSURE, CENSURE_MS);
+            if (HasExorcistMarker(player, MOD_HALLOWED_ECHO))
+            {
+                ObjectGuid victim = enemy->GetGUID();
+                float echo = amount * HALLOWED_ECHO_SHARE;
+                player->m_Events.AddEventAtOffset([player, me, victim, echo]()
+                {
+                    if (!player->IsInWorld() || player->GetGUID() != me)
+                        return;
+                    if (Unit* again = ObjectAccessor::GetUnit(*player, victim); Valid(player, again))
+                        Strike(player, again, SPELL_HALLOWED_ECHO, echo);
+                }, HALLOWED_ECHO_DELAY);
+            }
+        }
+        if (Unit* middle = judged ? judged : (struck.empty() ? nullptr : struck.front()))
+            middle->CastSpell(middle, SPELL_HALLOWED_DETONATION_LOOK, true);
+        Trace(player, Acore::StringFormat("Hallowed Ground detonates: {} Sanctity, {} struck, {:.0f} each", sanctity,
+            struck.size(), each));
+        if (HasExorcistMarker(player, MOD_SANCTIFIED_WRATH))
+        {
+            int32 pct = int32(std::min(SANCTIFIED_WRATH_MOST, SANCTIFIED_WRATH_PER * float(sanctity)));
+            player->RemoveAurasDueToSpell(SPELL_SANCTIFIED_WRATH);
+            player->CastCustomSpell(player, SPELL_SANCTIFIED_WRATH, &pct, nullptr, nullptr, true);
+        }
+        if (HasExorcistMarker(player, MOD_HASTENED_JUDGEMENT))
+            for (uint32 judgement : { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE })
+                CutCooldownSoon(player, judgement, HASTENED_JUDGEMENT_MS);
+        if (HasExorcistMarker(player, MOD_ZEALOUS_EXORCISM))
+        {
+            state.ZealousLeft = ZEALOUS_CASTS;
+            SetHeroStacks(player, player, SPELL_ZEALOUS_EXORCISM, ZEALOUS_CASTS);
+        }
+        SetHeroStacks(player, player, SPELL_SANCTITY, HasExorcistMarker(player, MOD_LINGERING_SANCTITY)
+            ? std::min<uint32>(sanctity, LINGERING_SANCTITY) : 0);
+    }
+
+    // A spell of the Hero's landing with the Exorcist (its first rank; dealt: its hit, crit: whether it crit).
+    void ExorcistHit(Player* player, Unit* target, uint32 firstRank, int32 dealt, bool crit)
+    {
+        switch (firstRank)
+        {
+            case SPELL_EXORCISM:
+            {
+                Hallow(player, target);
+                State& state = StateOf(player);
+                uint8 count = 1;
+                if (state.ZealousLeft)
+                {
+                    --state.ZealousLeft;
+                    SetHeroStacks(player, player, SPELL_ZEALOUS_EXORCISM, state.ZealousLeft);
+                    count = ZEALOUS_SANCTITY;
+                }
+                if (crit && HasExorcistMarker(player, MOD_DIVINE_FERVOR))
+                    count += FERVOR_SANCTITY - 1;
+                AddSanctity(player, count);
+                if (HasExorcistMarker(player, MOD_SEARING_EXORCISM) && dealt > 0)
+                    for (Unit* enemy : EnemiesIn(player, Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS))
+                        if (enemy != target)
+                            Strike(player, enemy, SPELL_SEARING_EXORCISM, float(dealt) * SEARING_EXORCISM_SHARE);
+                break;
+            }
+            case SPELL_HOLY_SHOCK_DAMAGE:
+                if (!InHallowedGround(player, target))
+                    break;
+                if (!HasExorcistMarker(player, MOD_SHOCKING_HALLOW))
+                {
+                    AddSanctity(player, 1);
+                    break;
+                }
+                AddSanctity(player, SHOCKING_SANCTITY);
+                if (dealt > 0)
+                    for (Unit* enemy : EnemiesIn(player, Circle(StateOf(player).HallowedAt, HALLOWED_RANGE),
+                        HALLOWED_TARGETS))
+                        if (enemy != target)
+                            Strike(player, enemy, SPELL_SHOCKING_HALLOW, float(dealt) * SHOCKING_HALLOW_SHARE);
+                break;
+            case SPELL_HAMMER_OF_WRATH:
+                if (InHallowedGround(player, target))
+                    AddSanctity(player, 1);
+                break;
+            case SPELL_JUDGEMENT_OF_LIGHT:
+            case SPELL_JUDGEMENT_OF_WISDOM:
+            case SPELL_JUDGEMENT_OF_JUSTICE:
+                if (InHallowedGround(player, target))
+                    Detonate(player, target, 1.0f);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Holy Wrath detonates the ground from anywhere; Consecration burns it for as long as it lasts.
+    void ExorcistCast(Player* player, uint32 firstRank, SpellInfo const* spellInfo)
+    {
+        if (firstRank == SPELL_HOLY_WRATH)
+            Detonate(player, nullptr, HasExorcistMarker(player, MOD_WRATH_UNLEASHED) ? WRATH_UNLEASHED_PER
+                : HOLY_WRATH_PER);
+        else if (firstRank == SPELL_CONSECRATION)
+        {
+            State& state = StateOf(player);
+            state.ConsecratedGroundUntil = Now() + uint32(std::max(0, spellInfo->GetDuration()));
+            state.ConsecratedGroundTimer = state.SanctifiedTimer = 0;
+        }
+    }
+
+    // The ground's end (its look gone; the Sanctity kept on the Hero's buff for the next), and the Consecration's
+    // burn every second (5% of spell power to each enemy in it; Sanctified Consecration 50% more, a Sanctity every 2
+    // sec).
+    void ExorcistTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (state.HallowedUntil && !HallowedUp(player))
+        {
+            state.HallowedUntil = 0;
+            player->RemoveDynObject(SPELL_HALLOWED_GROUND);
+        }
+        if (!state.ConsecratedGroundUntil)
+            return;
+        if (Now() >= state.ConsecratedGroundUntil || !player->HasAura(SPELL_RUNE_EXORCIST))
+        {
+            state.ConsecratedGroundUntil = 0;
+            return;
+        }
+        if (!HallowedUp(player) || (state.ConsecratedGroundTimer += diff) < CONSECRATED_GROUND_EVERY_MS)
+            return;
+        state.ConsecratedGroundTimer -= CONSECRATED_GROUND_EVERY_MS;
+        bool sanctified = HasExorcistMarker(player, MOD_SANCTIFIED_CONSECRATION);
+        float burn = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_CONSECRATION) * CONSECRATED_GROUND_POWER
+            * (sanctified ? SANCTIFIED_CONSECRATION : 1.0f);
+        for (Unit* enemy : EnemiesIn(player, Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS))
+            Strike(player, enemy, SPELL_CONSECRATED_GROUND, burn);
+        if (sanctified && (state.SanctifiedTimer += CONSECRATED_GROUND_EVERY_MS) >= SANCTIFIED_CONSECRATION_EVERY_MS)
+        {
+            state.SanctifiedTimer = 0;
+            AddSanctity(player, 1);
+        }
+    }
+
+    // ---- The Deathcaller ----------------------------------------------------------------------------------------
+
+    bool HasDeathcallerMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_DEATHCALLER_MODIFIER_FIRST, modifier);
+    }
+
+    // The Wraiths' two buffs: a stack a Wraith of the kind (each buff makes Death Coil free while it is on).
+    void ShowWraiths(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 frost = uint32(std::count_if(state.Wraiths.begin(), state.Wraiths.end(),
+            [](State::Wraith const& wraith) { return wraith.Frost; }));
+        SetHeroStacks(player, player, SPELL_FROST_WRAITH, frost);
+        SetHeroStacks(player, player, SPELL_SHADOW_WRAITH, uint32(state.Wraiths.size()) - frost);
+    }
+
+    // count Wraiths of the kind at the Hero's side (5 at most: the oldest gives way), 30 sec each.
+    void RaiseWraith(Player* player, bool frost, uint8 count = 1)
+    {
+        if (!count || !player->HasAura(SPELL_RUNE_DEATHCALLER))
+            return;
+        State& state = StateOf(player);
+        for (uint8 i = 0; i < count; ++i)
+        {
+            state.Wraiths.push_back({ frost, Now() + WRAITH_MS });
+            while (state.Wraiths.size() > WRAITHS_MOST)
+                state.Wraiths.pop_front();
+        }
+        ShowWraiths(player);
+    }
+
+    uint8 DiseasesOf(Player* player, Unit* enemy)
+    {
+        ObjectGuid me = player->GetGUID();
+        return uint8(enemy->HasAura(SPELL_FROST_FEVER, me)) + uint8(enemy->HasAura(SPELL_BLOOD_PLAGUE, me));
+    }
+
+    bool InDeathAndDecay(Player* player, Unit* enemy)
+    {
+        for (uint32 id = SPELL_DEATH_AND_DECAY; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (DynamicObject* ground = player->GetDynObject(id))
+                return ground->GetExactDist2d(enemy) <= ground->GetRadius();
+        return false;
+    }
+
+    // A Wraith's strike on the enemy, more by the options (Frozen Wraiths, Plague Wraiths, Reaper's Coil, Festering
+    // Coil, Decaying Ricochet).
+    float WraithMore(Player* player, Unit* enemy, bool frost)
+    {
+        float more = 1.0f;
+        if (frost && HasDeathcallerMarker(player, MOD_FROZEN_WRAITHS))
+            more *= FROZEN_WRAITHS_MORE;
+        if (!frost && HasDeathcallerMarker(player, MOD_PLAGUE_WRAITHS))
+            more *= PLAGUE_WRAITHS_MORE;
+        if (HasDeathcallerMarker(player, MOD_REAPERS_COIL) && enemy->HealthBelowPct(int32(REAPERS_COIL_PCT)))
+            more *= REAPERS_COIL_MORE;
+        if (HasDeathcallerMarker(player, MOD_FESTERING_COIL))
+            more *= 1.0f + FESTERING_COIL_PER * float(DiseasesOf(player, enemy));
+        if (HasDeathcallerMarker(player, MOD_DECAYING_RICOCHET) && InDeathAndDecay(player, enemy))
+            more *= DECAYING_RICOCHET_MORE;
+        return more;
+    }
+
+    // What a Wraith's strike leaves: Bitter Frost (a Frost Wraith's 30% over 6 sec), Plague Wraiths' burst (a Shadow
+    // Wraith's 12% to every other enemy within 8 yards), Necrotic Mark, Soul Harvest.
+    void WraithStruck(Player* player, Unit* enemy, bool frost, float amount)
+    {
+        if (frost && HasDeathcallerMarker(player, MOD_BITTER_FROST))
+            AddDot(player, enemy, SPELL_BITTER_FROST, amount * BITTER_FROST_SHARE, BITTER_FROST_MS);
+        if (!frost && HasDeathcallerMarker(player, MOD_PLAGUE_WRAITHS))
+            for (Unit* other : EnemiesAround(player, enemy, WRAITH_NEAR))
+                if (other != enemy)
+                    Strike(player, other, SPELL_PLAGUE_WRAITH_BURST, amount * PLAGUE_WRAITHS_SPLASH);
+        if (HasDeathcallerMarker(player, MOD_NECROTIC_MARK))
+            Lasting(player, enemy, SPELL_NECROTIC_MARK, NECROTIC_MARK_MS);
+        if (HasDeathcallerMarker(player, MOD_SOUL_HARVEST))
+        {
+            Aura* harvest = player->GetAura(SPELL_SOUL_HARVEST);
+            SetHeroStacks(player, player, SPELL_SOUL_HARVEST,
+                std::min<uint32>(SOUL_HARVEST_MOST, (harvest ? harvest->GetStackAmount() : 0) + 1));
+        }
+    }
+
+    // Death Coil hurls the oldest Wraith: 69% of the Hero's spell power of its school at the coil's target (twice on a
+    // critical coil with Hungering Dead), then 25% of that to the nearest other enemy within 15 yards without its
+    // disease (or any; Long Ricochet 2 for 40%), its disease left there; Rebound's 25% on the target; every 5th a
+    // Wraith Bomb.
+    void HurlWraith(Player* player, Unit* target, bool crit)
+    {
+        State& state = StateOf(player);
+        if (state.Wraiths.empty())
+            return;
+        bool frost = state.Wraiths.front().Frost;
+        state.Wraiths.pop_front();
+        ShowWraiths(player);
+        SpellSchoolMask school = frost ? SPELL_SCHOOL_MASK_FROST : SPELL_SCHOOL_MASK_SHADOW;
+        uint32 strike = frost ? SPELL_FROST_WRAITH_STRIKE : SPELL_SHADOW_WRAITH_STRIKE;
+        uint32 ricochet = frost ? SPELL_FROST_RICOCHET : SPELL_SHADOW_RICOCHET;
+        uint32 disease = frost ? SPELL_FROST_FEVER : SPELL_BLOOD_PLAGUE;
+        float base = RunePower(player, school, SPELL_DEATH_COIL_DK) * WRAITH_POWER;
+        float main = base * WraithMore(player, target, frost);
+        uint8 times = crit && HasDeathcallerMarker(player, MOD_HUNGERING_DEAD) ? 2 : 1;
+        for (uint8 i = 0; i < times; ++i)
+            Strike(player, target, strike, main);
+        WraithStruck(player, target, frost, main * float(times));
+        ObjectGuid me = player->GetGUID();
+        std::vector<Unit*> others;
+        for (Unit* enemy : EnemiesAround(player, target, WRAITH_RICOCHET_RANGE))
+            if (enemy != target)
+                others.push_back(enemy);
+        std::stable_partition(others.begin(), others.end(),
+            [disease, me](Unit* enemy) { return !enemy->HasAura(disease, me); });
+        bool longer = HasDeathcallerMarker(player, MOD_LONG_RICOCHET);
+        std::size_t count = std::min<std::size_t>(others.size(), longer ? LONG_RICOCHETS : 1);
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            Unit* other = others[i];
+            float amount = base * (longer ? LONG_RICOCHET_SHARE : WRAITH_RICOCHET) * WraithMore(player, other, frost);
+            Strike(player, other, ricochet, amount);
+            WraithStruck(player, other, frost, amount);
+            if (!other->HasAura(disease, me))
+                player->CastSpell(other, disease, true);
+        }
+        if (HasDeathcallerMarker(player, MOD_REBOUND))
+        {
+            Strike(player, target, ricochet, main * REBOUND_SHARE);
+            WraithStruck(player, target, frost, main * REBOUND_SHARE);
+        }
+        if (HasDeathcallerMarker(player, MOD_WRAITH_BOMB) && ++state.WraithsHurled % WRAITH_BOMB_EVERY == 0)
+        {
+            float bomb = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_DEATH_COIL_DK) * WRAITH_BOMB_POWER;
+            for (Unit* enemy : EnemiesAround(player, target, WRAITH_NEAR))
+                Strike(player, enemy, SPELL_WRAITH_BOMB, bomb);
+        }
+        Trace(player, Acore::StringFormat("{} Wraith hurled, {:.0f}, ricochets {}, {} left", frost ? "Frost" : "Shadow",
+            main, count, state.Wraiths.size()));
+    }
+
+    // Each waiting Wraith strikes the target for share of the Hero's Shadow spell power (Restless Dead, Horn of the
+    // Dead; not spent).
+    void WaitingWraithsStrike(Player* player, Unit* target, float share)
+    {
+        State& state = StateOf(player);
+        if (!Valid(player, target) || state.Wraiths.empty())
+            return;
+        float each = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_DEATH_COIL_DK) * share;
+        for (std::size_t i = 0; i < state.Wraiths.size(); ++i)
+            Strike(player, target, SPELL_WRAITH_STRIKE, each);
+    }
+
+    // A spell of the Hero's landing with the Deathcaller (its first rank; crit: whether it crit).
+    void DeathcallerHit(Player* player, Unit* target, uint32 spellId, uint32 firstRank, bool crit, uint8& howled)
+    {
+        if (spellId == SPELL_DEATH_COIL_DAMAGE)
+        {
+            if (!target->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()))
+                player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
+            HurlWraith(player, target, crit);
+        }
+        else if (firstRank == SPELL_ICY_TOUCH)
+            RaiseWraith(player, true);
+        else if (firstRank == SPELL_HOWLING_BLAST && howled < HOWLING_WRAITHS
+            && target->HasAura(SPELL_FROST_FEVER, player->GetGUID()))
+        {
+            ++howled;
+            RaiseWraith(player, true);
+        }
+    }
+
+    // Horn of the Dead sends the waiting Wraiths at the Hero's target; Legion of the Dead calls them down on the Death
+    // and Decay: each strikes every enemy in it.
+    void DeathcallerCast(Player* player, uint32 firstRank, Spell* spell)
+    {
+        if (firstRank == SPELL_HORN_OF_WINTER && HasDeathcallerMarker(player, MOD_HORN_OF_THE_DEAD))
+        {
+            Unit* target = player->GetSelectedUnit();
+            WaitingWraithsStrike(player, target ? target : player->GetVictim(), HORN_OF_THE_DEAD_POWER);
+        }
+        else if (firstRank == SPELL_DEATH_AND_DECAY && HasDeathcallerMarker(player, MOD_LEGION_OF_THE_DEAD)
+            && spell->m_targets.HasDst())
+        {
+            std::size_t wraiths = StateOf(player).Wraiths.size();
+            float each = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_DEATH_COIL_DK) * LEGION_OF_THE_DEAD_POWER;
+            float radius = spell->GetSpellInfo()->Effects[EFFECT_0].CalcRadius(player);
+            Position at = spell->m_targets.GetDstPos()->GetPosition();
+            for (Unit* enemy : EnemiesIn(player, Circle(at, radius), HALLOWED_TARGETS))
+                for (std::size_t i = 0; i < wraiths; ++i)
+                    Strike(player, enemy, SPELL_WRAITH_STRIKE, each);
+        }
+    }
+
+    // The faded Wraiths gone; Restless Dead's strikes every 4 sec.
+    void WraithTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        bool faded = false;
+        while (!state.Wraiths.empty() && Now() >= state.Wraiths.front().Until)
+        {
+            state.Wraiths.pop_front();
+            faded = true;
+        }
+        if (faded || (!state.Wraiths.empty() && !player->HasAura(SPELL_RUNE_DEATHCALLER)))
+        {
+            if (!player->HasAura(SPELL_RUNE_DEATHCALLER))
+                state.Wraiths.clear();
+            ShowWraiths(player);
+        }
+        if (!HasDeathcallerMarker(player, MOD_RESTLESS_DEAD) || (state.RestlessTimer += diff) < RESTLESS_DEAD_EVERY_MS)
+            return;
+        state.RestlessTimer -= RESTLESS_DEAD_EVERY_MS;
+        if (player->IsInCombat())
+            WaitingWraithsStrike(player, player->GetVictim() ? player->GetVictim() : player->GetSelectedUnit(),
+                RESTLESS_DEAD_POWER);
+    }
+
+    // ---- The Thornstorm -----------------------------------------------------------------------------------------
+
+    bool HasThornMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_THORNSTORM_MODIFIER_FIRST, modifier);
+    }
+
+    uint8 ThornsOn(Player* player, Unit* enemy)
+    {
+        Aura* aura = enemy->GetAura(SPELL_THORN, player->GetGUID());
+        return aura ? aura->GetStackAmount() : 0;
+    }
+
+    void PlantThorns(Player* player, Unit* enemy, uint8 count)
+    {
+        if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_THORNSTORM))
+            return;
+        SetHeroStacks(player, enemy, SPELL_THORN, std::min<uint32>(THORNS_MOST, ThornsOn(player, enemy) + count),
+            THORN_MS);
+    }
+
+    // The swarm spreads: the Hero's Insect Swarm on the enemy laid, for its time left, on the nearest enemy in combat
+    // within 10 yards without it.
+    void SpreadSwarm(Player* player, Unit* from)
+    {
+        ObjectGuid me = player->GetGUID();
+        Aura* swarm = from->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me);
+        if (!swarm || swarm->GetDuration() <= 0)
+            return;
+        for (Unit* enemy : EnemiesAround(player, from, SWARM_SPREAD_RANGE))
+        {
+            if (enemy == from || !enemy->IsInCombat() || enemy->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me))
+                continue;
+            if (Aura* copy = player->AddAura(swarm->GetId(), enemy))
+            {
+                copy->SetMaxDuration(swarm->GetDuration());
+                copy->SetDuration(swarm->GetDuration());
+                Trace(player, "Insect Swarm spreads");
+            }
+            return;
+        }
+    }
+
+    // A tick of the Hero's Moonfire (2 Thorns, Moonthorn 3) or Insect Swarm (1, Swarming Thorns 2 on its cast
+    // target; and it spreads).
+    void ThornTick(Player* player, Unit* target, uint32 firstRank)
+    {
+        if (firstRank == SPELL_MOONFIRE)
+            PlantThorns(player, target, HasThornMarker(player, MOD_MOONTHORN) ? MOONTHORN_THORNS : MOONFIRE_THORNS);
+        else if (firstRank == SPELL_INSECT_SWARM)
+        {
+            bool cast = target->GetGUID() == StateOf(player).SwarmTarget;
+            PlantThorns(player, target, cast && HasThornMarker(player, MOD_SWARMING_THORNS) ? SWARMING_THORNS
+                : SWARM_THORNS);
+            SpreadSwarm(player, target);
+        }
+    }
+
+    // Hurricane's first tick pulls the creatures within 15 yards of its middle in to it (not bosses, nor what cannot
+    // move); Into the Thicket plants 2 Thorns in every enemy there.
+    void StormPull(Player* player)
+    {
+        DynamicObject* storm = nullptr;
+        for (uint32 id = SPELL_HURRICANE; id && !storm; id = sSpellMgr->GetNextSpellInChain(id))
+            storm = player->GetDynObject(id);
+        if (!storm)
+            return;
+        for (Unit* enemy : EnemiesAround(player, storm, STORM_PULL_RANGE))
+        {
+            if (HasThornMarker(player, MOD_INTO_THE_THICKET))
+                PlantThorns(player, enemy, THICKET_THORNS);
+            Creature* creature = enemy->ToCreature();
+            if (!creature || creature->isWorldBoss() || creature->IsDungeonBoss()
+                || creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED) || storm->GetExactDist2d(enemy) < 3.0f)
+                continue;
+            float angle = storm->GetAngle(enemy);
+            float x = storm->GetPositionX() + 2.0f * std::cos(angle);
+            float y = storm->GetPositionY() + 2.0f * std::sin(angle);
+            float z = enemy->GetPositionZ();
+            enemy->UpdateAllowedPositionZ(x, y, z);
+            creature->GetMotionMaster()->MoveJump(x, y, z, 20.0f, 5.0f);
+        }
+        Trace(player, "Hurricane pulls them in");
+    }
+
+    // A Hurricane tick's own damage: Gale of Thorns (80% more on an enemy with Thorns), Gathering Storm (5% a tick).
+    float StormTickMore(Player* player, Unit* enemy)
+    {
+        State& state = StateOf(player);
+        float more = 1.0f;
+        if (HasThornMarker(player, MOD_GALE_OF_THORNS) && ThornsOn(player, enemy))
+            more *= GALE_OF_THORNS_MORE;
+        if (HasThornMarker(player, MOD_GATHERING_STORM) && state.StormAt)
+            more *= 1.0f + GATHERING_STORM_PER * float((Now() - state.StormAt) / IN_MILLISECONDS);
+        return more;
+    }
+
+    // A Hurricane tick on an enemy tears out every Thorn there: 25% of the Hero's Nature spell power each, and what the
+    // options do with them. The first tick pulls first.
+    void TearThorns(Player* player, Unit* enemy)
+    {
+        State& state = StateOf(player);
+        bool first = state.StormAt && Now() - state.StormAt <= STORM_FIRST_TICK_MS;
+        if (first && !state.StormPulled)
+        {
+            state.StormPulled = true;
+            StormPull(player);
+        }
+        uint8 thorns = ThornsOn(player, enemy);
+        if (!thorns)
+            return;
+        float per = RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_INSECT_SWARM) * THORN_POWER;
+        if (HasThornMarker(player, MOD_GATHERING_STORM) && state.StormAt)
+            per *= 1.0f + GATHERING_STORM_PER * float((Now() - state.StormAt) / IN_MILLISECONDS);
+        if (HasThornMarker(player, MOD_RAGING_STORM))
+            per *= RAGING_STORM_MORE;
+        if (HasThornMarker(player, MOD_BRIAR_WARD) && player->GetAuraOfRankedSpell(SPELL_THORNS))
+            per *= BRIAR_WARD_MORE;
+        if (HasThornMarker(player, MOD_LUNAR_THORNS) && enemy->GetAuraOfRankedSpell(SPELL_MOONFIRE, player->GetGUID()))
+            per *= LUNAR_THORNS_MORE;
+        float amount = per * float(thorns) * (first && HasThornMarker(player, MOD_BARBED_GALE) ? BARBED_GALE : 1.0f);
+        SetHeroStacks(player, enemy, SPELL_THORN, 0);
+        Strike(player, enemy, SPELL_TORN_THORNS, amount);
+        if (HasThornMarker(player, MOD_CYCLONE_OF_THORNS))
+            for (Unit* other : EnemiesAround(player, enemy, CYCLONE_RANGE))
+                if (other != enemy)
+                {
+                    Strike(player, other, SPELL_CYCLONE_OF_THORNS, amount * CYCLONE_SHARE);
+                    break;
+                }
+        if (HasThornMarker(player, MOD_LINGERING_BARBS))
+            AddDot(player, enemy, SPELL_LINGERING_BARBS, amount * LINGERING_BARBS_SHARE, LINGERING_BARBS_MS);
+        if (HasThornMarker(player, MOD_FESTERING_THORNS))
+            Lasting(player, enemy, SPELL_FESTERING_THORNS, FESTERING_THORNS_MS);
+        if (HasThornMarker(player, MOD_NATURES_FURY))
+        {
+            Aura* fury = player->GetAura(SPELL_NATURES_FURY);
+            SetHeroStacks(player, player, SPELL_NATURES_FURY,
+                std::min<uint32>(NATURES_FURY_MOST, (fury ? fury->GetStackAmount() : 0) + thorns));
+        }
+        if (HasThornMarker(player, MOD_BURSTING_BRAMBLE) && (state.ThornsTorn += thorns) >= BRAMBLE_EVERY)
+        {
+            state.ThornsTorn -= BRAMBLE_EVERY;
+            float burst = RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_INSECT_SWARM) * BRAMBLE_POWER;
+            for (Unit* other : EnemiesAround(player, enemy, BRAMBLE_RANGE))
+                Strike(player, other, SPELL_BURSTING_BRAMBLE, burst);
+        }
+        Trace(player, Acore::StringFormat("{} Thorns torn, {:.0f}", thorns, amount));
+    }
+
+    // The second batch's debuffs on an enemy: more of the Hero's damage of their schools there (Censure Holy 15%,
+    // Necrotic Mark Frost and Shadow 10%, Festering Thorns Nature 10%).
+    float SecondBatchTaken(Player* player, Unit* target, SpellInfo const* spellInfo)
+    {
+        if (!spellInfo)
+            return 1.0f;
+        uint32 school = spellInfo->GetSchoolMask();
+        ObjectGuid me = player->GetGUID();
+        float more = 1.0f;
+        if ((school & SPELL_SCHOOL_MASK_HOLY) && target->HasAura(SPELL_CENSURE, me))
+            more *= CENSURE_MORE;
+        if ((school & (SPELL_SCHOOL_MASK_FROST | SPELL_SCHOOL_MASK_SHADOW)) && target->HasAura(SPELL_NECROTIC_MARK, me))
+            more *= NECROTIC_MARK_MORE;
+        if ((school & SPELL_SCHOOL_MASK_NATURE) && target->HasAura(SPELL_FESTERING_THORNS, me))
+            more *= FESTERING_THORNS_MORE;
+        return more;
+    }
+
     // ---- The rework's new runes: their state cleared (death, a rune or spec change, logout) -------------------
 
     void ClearReworked(Player* player)
@@ -10097,6 +10913,18 @@ namespace
         state.Radiance = 0.0f;
         for (uint32 spell : { SPELL_BURDEN, SPELL_KINDLED_SOUL, SPELL_UPDRAFT, SPELL_SOUL_ASH, SPELL_VIGIL,
                               SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_SEARING_MADNESS, SPELL_RADIANCE })
+            player->RemoveAurasDueToSpell(spell);
+        // The second batch's: the Exorcist's ground and Sanctity, the Deathcaller's Wraiths, the Thornstorm's storm.
+        state.HallowedUntil = state.ConsecratedGroundUntil = 0;
+        state.ZealousLeft = 0;
+        player->RemoveDynObject(SPELL_HALLOWED_GROUND);
+        state.Wraiths.clear();
+        state.RestlessTimer = state.WraithsHurled = 0;
+        state.StormAt = state.ThornsTorn = 0;
+        state.StormPulled = false;
+        state.SwarmTarget.Clear();
+        for (uint32 spell : { SPELL_SANCTITY, SPELL_SANCTIFIED_WRATH, SPELL_ZEALOUS_EXORCISM, SPELL_FROST_WRAITH,
+                              SPELL_SHADOW_WRAITH, SPELL_SOUL_HARVEST, SPELL_NATURES_FURY })
             player->RemoveAurasDueToSpell(spell);
         oathSplits.erase(player->GetGUID());
     }
@@ -10126,6 +10954,15 @@ namespace
         if (first == SPELL_CONSECRATION && player->HasAura(SPELL_RUNE_SWORN_AEGIS)
             && HasSwornMarker(player, MOD_CONSECRATED_BURDEN))
             ConsecratedBurden(player);
+        // The second batch's: the Deathcaller's diseases raise Wraiths, the Thornstorm's dots plant Thorns (the swarm
+        // spreads); Censure, Necrotic Mark and Festering Thorns on the ticks of their schools.
+        if (player->HasAura(SPELL_RUNE_DEATHCALLER) && (first == SPELL_FROST_FEVER || first == SPELL_BLOOD_PLAGUE))
+            RaiseWraith(player, first == SPELL_FROST_FEVER);
+        if (player->HasAura(SPELL_RUNE_THORNSTORM) && (first == SPELL_MOONFIRE || first == SPELL_INSECT_SWARM))
+            ThornTick(player, target, first);
+        float more = SecondBatchTaken(player, target, spellInfo);
+        if (more != 1.0f)
+            damage = uint32(float(damage) * more);
     }
 
     // A direct hit (spell, or a swing: spellInfo null) of a player's: Undertow's 10% more Shadow, Ashen Brand's 40%
@@ -10142,6 +10979,7 @@ namespace
         if (spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW)
             && target->HasAura(SPELL_UNDERTOW, player->GetGUID()))
             damage *= UNDERTOW_MORE;
+        damage *= SecondBatchTaken(player, target, spellInfo);
         if (player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             BrandedHit(player, target);
     }
@@ -17810,6 +18648,10 @@ public:
             PyreTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SERAPHIC_FORM))
             SeraphTick(player, diff);
+        if (StateOf(player).HallowedUntil || StateOf(player).ConsecratedGroundUntil)
+            ExorcistTick(player, diff);
+        if (!StateOf(player).Wraiths.empty() || player->HasAura(SPELL_RUNE_DEATHCALLER))
+            WraithTick(player, diff);
         if (!StateOf(player).Fragments.empty())
             FragmentTick(player);
         if (!player->HasAura(SPELL_RUNE_FEL_COMMANDMENT))
@@ -19127,6 +19969,131 @@ class spell_titan_rune_thousand_whispers : public SpellScript
     }
 
     float _tick = 0.0f;
+};
+
+// The Exorcist: Exorcism hallows the ground and adds its Sanctity; Holy Shock's and Hammer of Wrath's hits there add
+// to it; a Judgement there detonates it. Holy Wrath's cast detonates it from anywhere; Consecration's burns it.
+class spell_titan_rune_exorcist : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_exorcist);
+
+    void Hit()
+    {
+        Player* player = ReworkedHero(this);
+        Unit* target = GetHitUnit();
+        if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_EXORCIST)
+            || !player->IsValidAttackTarget(target))
+            return;
+        ExorcistHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, GetHitDamage(),
+            HitCrit(GetSpell(), target));
+    }
+
+    void Cast()
+    {
+        Player* player = ReworkedHero(this);
+        if (player && player->HasAura(SPELL_RUNE_EXORCIST))
+            ExorcistCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetSpellInfo());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_exorcist::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_exorcist::Cast);
+    }
+};
+
+// The Deathcaller: Death Coil's damage (Blood Plague where there is none, the Wraith hurled), Icy Touch and Howling
+// Blast raising Frost Wraiths; Horn of Winter's and Death and Decay's casts (Horn of the Dead, Legion of the Dead).
+class spell_titan_rune_deathcaller : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_deathcaller);
+
+    void Hit()
+    {
+        Player* player = ReworkedHero(this);
+        Unit* target = GetHitUnit();
+        if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_DEATHCALLER)
+            || !player->IsValidAttackTarget(target))
+            return;
+        DeathcallerHit(player, target, GetSpellInfo()->Id, GetSpellInfo()->GetFirstRankSpell()->Id,
+            HitCrit(GetSpell(), target), _howled);
+    }
+
+    void Cast()
+    {
+        Player* player = ReworkedHero(this);
+        if (player && player->HasAura(SPELL_RUNE_DEATHCALLER))
+            DeathcallerCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetSpell());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_titan_rune_deathcaller::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_deathcaller::Cast);
+    }
+
+    uint8 _howled = 0;
+};
+
+// The Thornstorm: Hurricane's cast (its first tick known) and its ticks (Gale of Thorns and Gathering Storm on their
+// own damage; the Thorns torn), Insect Swarm's cast target (Swarming Thorns), Typhoon's hits (Thorned Typhoon).
+class spell_titan_rune_thornstorm : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_thornstorm);
+
+    bool StormTick()
+    {
+        uint32 id = GetSpellInfo()->Id;
+        return id == SPELL_HURRICANE_TICK || id == SPELL_HURRICANE_TICK_RANK_2 || id == SPELL_HURRICANE_TICK_RANK_3;
+    }
+
+    Player* Hero(Unit* target)
+    {
+        Player* player = ReworkedHero(this);
+        return player && target && target != player && player->HasAura(SPELL_RUNE_THORNSTORM)
+            && player->IsValidAttackTarget(target) ? player : nullptr;
+    }
+
+    void Damage()
+    {
+        Unit* target = GetHitUnit();
+        if (Player* player = Hero(target); player && StormTick() && GetHitDamage() > 0)
+            SetHitDamage(int32(float(GetHitDamage()) * StormTickMore(player, target)));
+    }
+
+    void Hit()
+    {
+        Unit* target = GetHitUnit();
+        Player* player = Hero(target);
+        if (!player)
+            return;
+        SpellInfo const* info = GetSpellInfo();
+        if (StormTick())
+            TearThorns(player, target);
+        else if (info->GetFirstRankSpell()->Id == SPELL_INSECT_SWARM)
+            StateOf(player).SwarmTarget = target->GetGUID();
+        else if (info->SpellFamilyName == SPELLFAMILY_DRUID && info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE)
+            && HasThornMarker(player, MOD_THORNED_TYPHOON))
+            PlantThorns(player, target, TYPHOON_THORNS);
+    }
+
+    void Cast()
+    {
+        Player* player = ReworkedHero(this);
+        if (!player || !player->HasAura(SPELL_RUNE_THORNSTORM)
+            || GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_HURRICANE)
+            return;
+        State& state = StateOf(player);
+        state.StormAt = Now();
+        state.StormPulled = false;
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_titan_rune_thornstorm::Damage);
+        AfterHit += SpellHitFn(spell_titan_rune_thornstorm::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_thornstorm::Cast);
+    }
 };
 
 // The Silver Aegis: Power Word: Shield, Flash Heal, Binding Heal, Pain Suppression, Renew, Prayer of Mending's cast
@@ -20658,6 +21625,9 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
     RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
     RegisterSpellScript(spell_titan_rune_thousand_whispers);
+    RegisterSpellScript(spell_titan_rune_exorcist);
+    RegisterSpellScript(spell_titan_rune_deathcaller);
+    RegisterSpellScript(spell_titan_rune_thornstorm);
     RegisterSpellScript(spell_titan_rune_holy_hit);
     RegisterSpellScript(spell_titan_rune_shield_break);
     RegisterSpellScript(spell_titan_rune_penance_channel);

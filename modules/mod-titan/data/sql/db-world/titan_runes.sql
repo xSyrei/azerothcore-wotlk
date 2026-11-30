@@ -1130,3 +1130,64 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93950, 0, 0, 0, 0, 'Seraphic Form - Divine Presence'),
 (93955, 0, 0, 0, 0, 'Seraphic Form - Seraphic Flare'),
 (93956, 0, 0, 0, 0, 'Seraphic Form - Guardian Seraph');
+
+-- The second batch's new runes (runes.cpp): the Exorcist (Exorcism, the Judgements, Holy Shock's and Hammer of
+-- Wrath's hits; Holy Wrath's and Consecration's casts), the Deathcaller (Death Coil's damage, Icy Touch, Howling
+-- Blast; Horn of Winter's and Death and Decay's casts) and the Thornstorm (Hurricane's cast and its ticks, Insect
+-- Swarm, Typhoon's hits); every rank.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_exorcist', 'spell_titan_rune_deathcaller',
+    'spell_titan_rune_thornstorm');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-879, 'spell_titan_rune_exorcist'),
+(20271, 'spell_titan_rune_exorcist'),
+(53408, 'spell_titan_rune_exorcist'),
+(53407, 'spell_titan_rune_exorcist'),
+(-25912, 'spell_titan_rune_exorcist'),
+(-24275, 'spell_titan_rune_exorcist'),
+(-2812, 'spell_titan_rune_exorcist'),
+(-26573, 'spell_titan_rune_exorcist'),
+(47632, 'spell_titan_rune_deathcaller'),
+(-45477, 'spell_titan_rune_deathcaller'),
+(-49184, 'spell_titan_rune_deathcaller'),
+(-57330, 'spell_titan_rune_deathcaller'),
+(-43265, 'spell_titan_rune_deathcaller'),
+(-16914, 'spell_titan_rune_thornstorm'),
+(42231, 'spell_titan_rune_thornstorm'),
+(42232, 'spell_titan_rune_thornstorm'),
+(42233, 'spell_titan_rune_thornstorm'),
+(-5570, 'spell_titan_rune_thornstorm'),
+(61391, 'spell_titan_rune_thornstorm'),
+(61390, 'spell_titan_rune_thornstorm'),
+(61388, 'spell_titan_rune_thornstorm'),
+(61387, 'spell_titan_rune_thornstorm'),
+(53227, 'spell_titan_rune_thornstorm');
+
+-- Their damage over time: Purging Flames, Bitter Frost, Lingering Barbs.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (94291, 94322, 94349) AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94291, 'spell_titan_rune_dot'),
+(94322, 'spell_titan_rune_dot'),
+(94349, 'spell_titan_rune_dot');
+
+-- Their strikes carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94288, 94290, 94292, 94293, 94297, 94298, 94318, 94319, 94320, 94321,
+    94323, 94324, 94325, 94326, 94347, 94348, 94350, 94351);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94288, 0, 0, 0, 0, 'Exorcist - Hallowed Detonation'),
+(94290, 0, 0, 0, 0, 'Exorcist - Consecrated Ground'),
+(94292, 0, 0, 0, 0, 'Exorcist - Purging Flames tick'),
+(94293, 0, 0, 0, 0, 'Exorcist - Hallowed Echo'),
+(94297, 0, 0, 0, 0, 'Exorcist - Searing Exorcism'),
+(94298, 0, 0, 0, 0, 'Exorcist - Shocking Hallow'),
+(94318, 0, 0, 0, 0, 'Deathcaller - Frost Wraith'),
+(94319, 0, 0, 0, 0, 'Deathcaller - Shadow Wraith'),
+(94320, 0, 0, 0, 0, 'Deathcaller - Frost Wraith ricochet'),
+(94321, 0, 0, 0, 0, 'Deathcaller - Shadow Wraith ricochet'),
+(94323, 0, 0, 0, 0, 'Deathcaller - Bitter Frost tick'),
+(94324, 0, 0, 0, 0, 'Deathcaller - Plague Wraith'),
+(94325, 0, 0, 0, 0, 'Deathcaller - Wraith Strike'),
+(94326, 0, 0, 0, 0, 'Deathcaller - Wraith Bomb'),
+(94347, 0, 0, 0, 0, 'Thornstorm - the torn Thorns'),
+(94348, 0, 0, 0, 0, 'Thornstorm - Cyclone of Thorns'),
+(94350, 0, 0, 0, 0, 'Thornstorm - Lingering Barbs tick'),
+(94351, 0, 0, 0, 0, 'Thornstorm - Bursting Bramble');
