@@ -3534,8 +3534,9 @@ EmberforgeRunesArt = {
             hue = { 0.604, 1, 0.475 },
             inner = { 0.906, 0.973, 0.882 },
             built = true,
-            core = "Your **poisons** and **Mutilate** leave **Toxin**; **Envenom** bursts " ..
-                    "it, and a **Venom Cloud** poisons the pack.",
+            core = "Your **poisons**, **Mutilate**, **Venom Burst** and **Poison Bomb** " ..
+                    "leave **Toxin**; **Envenom** bursts it, and a **Venom Cloud** poisons " ..
+                    "the pack.",
             asks = {
                 "How the Toxin builds",
                 "What Envenom does",
@@ -3551,7 +3552,7 @@ EmberforgeRunesArt = {
                 "Cloud",
                 "Pandemic",
                 "Pack",
-                "Hunger for Blood",
+                "Assassin's Edge",
                 "Energy",
                 "Heal",
                 "Combo",
@@ -3561,17 +3562,17 @@ EmberforgeRunesArt = {
             texts = {
                 "Each Deadly Poison dose adds 2 Toxin.",
                 "Mutilate adds 2 Toxin (one for each hand).",
-                "Shiv adds 3 Toxin.",
+                "Shiv adds 5 Toxin.",
                 "Your Deadly Poison's ticks each add a Toxin.",
-                "Each Toxin on an enemy raises your Nature damage to it by 4%.",
-                "The Venom Burst deals 15% more.",
+                "Each Toxin on an enemy raises your Nature damage to it by 1.5%.",
+                "The Toxin Burst deals 15% more.",
                 "The Venom Cloud coats its own target too.",
                 "Half the Toxin you burst jumps to every other enemy in the cloud.",
-                "Envenom bursts the other enemies' Toxin whole instead of at 30%.",
-                "While Hunger for Blood is on you, the burst deals 20% more.",
+                "Envenom bursts the other enemies' Toxin at 25% instead of 10%.",
+                "While Assassin's Edge is on you, the burst deals 100% more.",
                 "The burst gives 5 Energy back for each Toxin instead of 3.",
                 "The burst heals you for 10% of its damage.",
-                "The burst leaves a combo point on its target for each 4 Toxin.",
+                "The burst leaves a combo point on its target for each 6 Toxin.",
                 "Each burst takes 15 sec off Cold Blood; under it, the burst deals 100% " ..
                         "more.",
                 "After a burst, your poisons are 15% likelier to apply for 6 sec.",

@@ -1275,9 +1275,10 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@SHADOW_CLONE, 0, 11686, 1, 1, 0),
 (@STEEL_CYCLONE, 0, 11686, 1, 1, 0);
 
--- Their abilities' hits and casts: the Venomweaver's (Mutilate, Envenom, the poisons' procs, Shiv, Fan of Knives),
--- the Nightmantle's (Backstab, Hemorrhage, Ambush, Eviscerate, Shadowstep, Shadow Dance); every rank. The Tempest of
--- Steel's (Whirlwind, Heroic Strike, Cleave, Mortal Strike, Bloodthirst, Thunder Clap) are bound already.
+-- Their abilities' hits and casts: the Venomweaver's (Mutilate, Envenom, the poisons' procs, Shiv; Fan of Knives no
+-- more: Venom Burst takes its place), the Nightmantle's (Backstab, Hemorrhage, Ambush, Eviscerate, Shadowstep, Shadow
+-- Dance); every rank. The Tempest of Steel's (Whirlwind, Heroic Strike, Cleave, Mortal Strike, Bloodthirst, Thunder
+-- Clap) are bound already.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_extended_hit' AND `spell_id` IN (-1329,
     -32645, -8680, -2818, -13218, 5938, 51723, -53, -16511, -8676, -2098, 36554, 51713);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -1287,13 +1288,30 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-2818, 'spell_titan_rune_extended_hit'),
 (-13218, 'spell_titan_rune_extended_hit'),
 (5938, 'spell_titan_rune_extended_hit'),
-(51723, 'spell_titan_rune_extended_hit'),
 (-53, 'spell_titan_rune_extended_hit'),
 (-16511, 'spell_titan_rune_extended_hit'),
 (-8676, 'spell_titan_rune_extended_hit'),
 (-2098, 'spell_titan_rune_extended_hit'),
 (36554, 'spell_titan_rune_extended_hit'),
 (51713, 'spell_titan_rune_extended_hit');
+
+-- The Venomweaver's abilities (Venom Burst, Poison Bomb, Lethal Dosage) and Assassin's Edge's proc.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (94021, 94023, 94026)
+    AND `ScriptName` = 'spell_titan_rune_venomweaver';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 94027 AND `ScriptName` = 'spell_titan_rune_assassins_edge';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94021, 'spell_titan_rune_venomweaver'),
+(94023, 'spell_titan_rune_venomweaver'),
+(94026, 'spell_titan_rune_venomweaver'),
+(94027, 'spell_titan_rune_assassins_edge');
+
+-- Assassin's Edge's proc: the Hero's Rogue abilities (melee and ranged) landing on an enemy, damaging or not (hit or
+-- crit); the script takes those the Hero cast themselves.
+DELETE FROM `spell_proc` WHERE `SpellId` = 94027;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(94027, 0, 8, 0, 0, 0, 272, 5, 2, 3, 0, 0, 0, 100, 0, 0);
 
 -- The Nightmantle's aura (its swings mirrored), Bleeding Steel's damage over time.
 DELETE FROM `spell_script_names` WHERE `spell_id` = 94030 AND `ScriptName` = 'spell_titan_rune_nightmantle';
@@ -1310,10 +1328,12 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (94030, 0, 0, 0, 0, 0, 4, 1, 2, 3, 0, 0, 0, 100, 0, 0);
 
 -- Their strikes and heals carry the Hero's power already (runes.cpp): none of their own.
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (94017, 94019, 94048, 94076, 94080, 94081);
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94017, 94019, 94022, 94025, 94048, 94076, 94080, 94081);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(94017, 0, 0, 0, 0, 'Venomweaver - Venom Burst'),
+(94017, 0, 0, 0, 0, 'Venomweaver - Toxin Burst'),
 (94019, 0, 0, 0, 0, 'Venomweaver - Leeching Venom'),
+(94022, 0, 0, 0, 0, 'Venomweaver - Venom Burst'),
+(94025, 0, 0, 0, 0, 'Venomweaver - Poison Bomb'),
 (94048, 0, 0, 0, 0, 'Nightmantle - Shadow Clone'),
 (94076, 0, 0, 0, 0, 'Tempest of Steel - Steel Cyclone'),
 (94080, 0, 0, 0, 0, 'Tempest of Steel - Bleeding Steel tick'),

@@ -3947,6 +3947,11 @@ VENOM_ICON, NIGHT_ICON, TEMPEST_ICON = 'Ability_Rogue_Disembowel', 'Ability_Rogu
 SPELLMOD_CHANCE_OF_SUCCESS = 18
 POISON_FLAGS = (0x2000 | 0x10000 | 0x10000000, 0, 0)    # Instant, Deadly and Wound Poison
 AMBUSH_FLAGS = (0x200, 0, 0)
+FAN_OF_KNIVES, DISTRACT, FAN_OF_KNIVES_FLAG = 51723, 1725, 0x40000     # Fan of Knives' family flag: its second word
+POISON_BOMB_ICON = 'INV_Misc_Bomb_08'
+PROC_DONE_RANGED_SPELL = 0x100
+# The abilities the Venomweaver teaches: the Rogue's spellbook tab, their own facing.
+SPELL_CLASSES.update({94021: 'ROGUE', 94023: 'ROGUE', 94026: 'ROGUE', 94027: 'ROGUE'})
 BATCH2_MODIFIERS = [
     (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Shivved Venom', 'Seeping Venom', 'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
@@ -3969,12 +3974,51 @@ BATCH2_SPELLS += [
          'Deadly Poison to the enemies around.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94016, 'Toxin', 'Ability_Rogue_DualWeild', 'Toxin gathers here; Envenom bursts it.', DURATION_20S,
             aura(AURA_DUMMY, 1, 0), NATURE),
-    strike(94017, 'Venom Burst', VENOM_ICON, NATURE, modifiers=True),
+    strike(94017, 'Toxin Burst', VENOM_ICON, NATURE, modifiers=True),
     {key: value for key, value in ground(94018, 'Venom Cloud', 'Ability_Poisons', None, DURATION_3S).items()
      if key != 'visual'},
     heal(94019, 'Leeching Venom', 'Ability_Rogue_DualWeild', 'The burst mends you.'),
     family_mod(94020, 'Envenomed Blades', 'Ability_Poisons', 'Your poisons have a 15% higher chance to apply.',
                DURATION_6S, ROGUE_FAMILY, POISON_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CHANCE_OF_SUCCESS, 15),
+    # Its abilities: Venom Burst (Fan of Knives' copy: its cost, its knives' look; the burst about the Hero is the
+    # script's) and its hit in Fan of Knives' family (its talents raise it); Poison Bomb (Distract's throw at a spot
+    # within 20 yards), its cloud and second; Lethal Dosage (a melee ability on its target); Assassin's Edge, the buff
+    # whose proc applies every poison.
+    {'id': 94021, 'copy': FAN_OF_KNIVES, 'name': 'Venom Burst', 'icon': 'Ability_Rogue_FanofKnives',
+     'description': 'A burst of venom about you: every enemy within 10 yards takes 10% of your attack power as '
+                    'Nature damage and 2 Toxin, and your weapons\' poisons as Fan of Knives would apply them.',
+     'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
+     'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                     'TargetA': TARGET_UNIT_CASTER, 'TargetB': 0, 'RadiusIndex': 0}},
+     'clear': [2, 3]},
+    strike(94022, 'Venom Burst', 'Ability_Rogue_FanofKnives', NATURE, modifiers=True),
+    {'id': 94023, 'copy': DISTRACT, 'name': 'Poison Bomb', 'icon': POISON_BOMB_ICON,
+     'description': 'Throw a bomb of poison at a spot within 20 yards: a cloud of 8 yards for 6 sec, each second '
+                    'dealing 4% of your attack power as Nature damage and a Toxin to every enemy in it.',
+     'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags0': 0, 'Category': 0,
+                            'CategoryRecoveryTime': 0, 'RecoveryTime': 30000, 'ManaCost': 35, 'SpellMechanic': 0,
+                            'RangeIndex': RANGE_20, 'AuraInterruptFlags': 0, 'BaseLevel': 1, 'SpellLevel': 1},
+     'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                     'TargetA': TARGET_UNIT_DEST_AREA_ENEMY, 'TargetB': 0, 'RadiusIndex': RADIUS_8}},
+     'clear': [2, 3]},
+    {key: value for key, value in ground(94024, 'Poison Bomb', POISON_BOMB_ICON, None, DURATION_6S).items()
+     if key != 'visual'},
+    strike(94025, 'Poison Bomb', POISON_BOMB_ICON, NATURE, modifiers=True),
+    {'id': 94026, 'copy': SINISTER_STRIKE, 'name': 'Lethal Dosage', 'icon': 'Ability_Rogue_DeadlyBrew',
+     'description': 'Doubles the Toxin on the enemy (up to 12) and sets your Deadly Poison on it to 5 doses: your '
+                    'best one, laid if it is not there. Melee range.',
+     'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags0': 0, 'ManaCost': 10,
+                            'RecoveryTime': 45000, 'SpellVisual': 5100},
+     'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                     'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
+     'clear': [2, 3]},
+    {**action(94027, "Assassin's Edge", 'Ability_Rogue_HungerforBlood',
+              'For 10 sec, each of your Rogue abilities that lands on an enemy applies every poison you can use '
+              '(Instant, Deadly, Wound, Crippling and Mind-numbing Poison), each adding Toxin as a poison does.',
+              60000),
+     'tooltip': 'Your Rogue abilities apply every poison you can use.',
+     'unset': {'Attributes': 0x10000}, 'procs': PROC_DONE_MELEE_SPELL | PROC_DONE_RANGED_SPELL,
+     'effects': {1: aura(AURA_DUMMY, 1, 0)}, 'clear': [1, 2, 3]},
     # The Nightmantle.
     {**buff(94030, 'Rune of the Nightmantle', NIGHT_ICON,
             'Backstab and Hemorrhage gather Shades; at 5 the Nightmantle falls, and every Ambush calls a Shadow Clone '
@@ -4004,16 +4048,25 @@ for _spell in BATCH2_SPELLS:
         _spell['set'] = {**_spell['set'], 'ProcFlags': _spell.pop('procs'), 'ProcChance': 101}
     if _id == 94016:                                # a stack a Toxin, 12 at most
         _spell['set'] = {**_spell['set'], 'StackAmount': 12}
-    if _id in (94020, 94047):                       # lasting buffs, not one use
+    if _id in (94020, 94027, 94047):                # lasting buffs, not one use
         _spell['set'] = {**_spell['set'], 'ProcCharges': 0}
-    if _id in (94017, 94048, 94076, 94080):         # the rune's strikes never crit (a share of what was dealt)
+    if _id in (94017, 94022, 94025, 94048, 94076, 94080):   # the rune's strikes never crit
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
-# Their looks, Blizzard's: Envenom's impact on the burst, Poison Cloud's green ground, the poisons' drip on the
-# Toxin; Vanish's puff for the Shades, Shadow Dance's wisps for the mantle, Ambush's strike for the clone; Cyclone's
-# tornado on the Steel Cyclone, Whirlwind's swirl on its cuts, Sweeping Strikes' gleam on a whipped one, Rupture's
-# blood, Flash Heal's light, Clearcasting's glow.
-for _visual, _ids in ((8144, (94017,)), (10397, (94018,)), (5100, (94016,)), (3077, (94019, 94081)),
+    if _id == 94022:                                # Fan of Knives' family: its talents raise Venom Burst
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags1': FAN_OF_KNIVES_FLAG}
+    if _id == 94027:                                # Assassin's Edge: 10 sec, 15 Energy, on the global cooldown
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': ROGUE_FAMILY, 'DurationIndex': DURATION_10S,
+                         'PowerType': POWER_ENERGY, 'ManaCost': 15, 'StartRecoveryCategory': GCD_CATEGORY,
+                         'StartRecoveryTime': 1000, 'SpellVisual': 11821}      # Hunger for Blood's look
+    if _id not in SPELL_CLASSES:                    # the abilities taught keep their own facing
+        _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+# Their looks, Blizzard's: Envenom's impact on the burst, Poison Cloud's green ground (the Venom Cloud's and Poison
+# Bomb's), the poisons' drip on the Toxin and on Venom Burst's and Poison Bomb's hits; Vanish's puff for the Shades,
+# Shadow Dance's wisps for the mantle, Ambush's strike for the clone; Cyclone's tornado on the Steel Cyclone,
+# Whirlwind's swirl on its cuts, Sweeping Strikes' gleam on a whipped one, Rupture's blood, Flash Heal's light,
+# Clearcasting's glow.
+for _visual, _ids in ((8144, (94017,)), (10397, (94018, 94024)), (5100, (94016, 94022, 94025)),
+                      (3077, (94019, 94081)),
                       (2736, (94020,)), (255, (94046,)), (11827, (94047,)), (155, (94048,)), (8206, (94077,)),
                       (223, (94076,)), (211, (94078,)), (250, (94079,)), (5119, (94080,))):
     for _spell in BATCH2_SPELLS:
@@ -4021,7 +4074,8 @@ for _visual, _ids in ((8144, (94017,)), (10397, (94018,)), (5100, (94016,)), (30
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
 SPELLS += BATCH2_SPELLS
 ICONS += [VENOM_ICON, NIGHT_ICON, TEMPEST_ICON, 'Ability_Rogue_DualWeild', 'Ability_Poisons', 'Ability_Vanish',
-          'Ability_Rogue_Ambush', 'Ability_Warrior_Cleave']
+          'Ability_Rogue_Ambush', 'Ability_Warrior_Cleave', 'Ability_Rogue_FanofKnives', POISON_BOMB_ICON,
+          'Ability_Rogue_DeadlyBrew', 'Ability_Rogue_HungerforBlood']
 # ---- The second batch of new runes (67-83; runes.cpp's sections of theirs, each one's doc in the rework's plans):
 # 94000 + (rune id - 67) x 30, each the rune, its 15 markers (+ slot * 5 + choice) and then its spells. Here 94270 the
 # Exorcist, 94300 the Deathcaller, 94330 the Thornstorm.

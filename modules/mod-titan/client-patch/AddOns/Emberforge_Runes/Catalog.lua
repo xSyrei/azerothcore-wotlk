@@ -3625,48 +3625,62 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Rogue, Assassination)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Venomweaver",
-      keywords = "rogue assassination poison poisons toxin venom envenom mutilate instant deadly wound shiv fan of " ..
-          "knives garrote rupture cold blood hunger for blood cloud",
+      keywords = "rogue assassination poison poisons toxin venom envenom mutilate instant deadly wound crippling " ..
+          "mind-numbing shiv fan of knives venom burst poison bomb lethal dosage assassin's edge garrote rupture " ..
+          "cold blood hunger for blood cloud",
       slots = { "Venom", "Burst", "Recovery" },
       builtFrom = "Your poisons and Mutilate (Toxin)",
-      spentWith = "Envenom (the Venom Burst)",
+      spentWith = "Envenom (the Toxin Burst)",
       resource = "Toxin on the enemy, up to 12",
       core = "Each of your poisons that lands on an enemy (an Instant Poison hit, a Deadly Poison dose, a Wound " ..
           "Poison) and each Mutilate adds a Toxin to it, up to 12: coat your weapons. Envenom bursts the Toxin on " ..
-          "its target: a Venom Burst of 36% of your attack power for each Toxin as Nature damage, and 3 Energy " ..
+          "its target: a Toxin Burst of 31% of your attack power for each Toxin as Nature damage, and 3 Energy " ..
           "back for each. A Venom Cloud rises where it stood for 3 sec; as it settles it coats every other enemy " ..
           "within 8 yards with a dose of your Deadly Poison. Envenom also bursts the Toxin of every other enemy " ..
-          "within 8 yards at 30%. Fan of Knives adds a Toxin to each enemy it strikes, Garrote's ticks one each, " ..
-          "and Envenom on an enemy with your Rupture bursts it 10% more.",
+          "within 8 yards at 10%. Garrote's ticks add a Toxin each, and Envenom on an enemy with your Rupture " ..
+          "bursts it 10% more. The rune teaches: Venom Burst in Fan of Knives' place (50 Energy: every enemy " ..
+          "within 10 yards takes 10% of your attack power as Nature damage, 2 Toxin and your weapons' poisons); " ..
+          "Poison Bomb (35 Energy, 30 sec: thrown at a spot within 20 yards, a cloud of 8 yards for 6 sec, each " ..
+          "second 4% of your attack power as Nature damage and a Toxin to every enemy in it); Lethal Dosage (10 " ..
+          "Energy, 45 sec, melee: the target's Toxin doubled and your Deadly Poison on it set to 5 doses); and, if " ..
+          "you know Hunger for Blood, Assassin's Edge in its place (15 Energy, 1 min: for 10 sec each of your " ..
+          "Rogue abilities applies every poison you can use, each adding Toxin).",
       loop = "Coat your weapons (Instant and Deadly Poison), Mutilate, Mutilate, Envenom: the burst gives your " ..
-          "Energy back, the cloud poisons the pack.",
+          "Energy back, the cloud poisons the pack. Poison Bomb when it is ready, Lethal Dosage before a big " ..
+          "Envenom, Venom Burst between the Mutilates on a pack.",
+      spells = {
+        ["Fan of Knives"] = "Becomes Venom Burst.",
+        ["Hunger for Blood"] = "Becomes Assassin's Edge.",
+        ["Garrote"] = "Each tick adds a Toxin to its enemy.",
+        ["Rupture"] = "Envenom on an enemy bleeding from your Rupture bursts its Toxin 10% more.",
+      },
       mods = {
         { name = "Virulent Coating",
           text = "Each Deadly Poison dose adds 2 Toxin." },
         { name = "Mutilating Venom",
           text = "Mutilate adds 2 Toxin (one for each hand)." },
         { name = "Shivved Venom",
-          text = "Shiv adds 3 Toxin." },
+          text = "Shiv adds 5 Toxin." },
         { name = "Seeping Venom",
           text = "Your Deadly Poison's ticks each add a Toxin." },
         { name = "Cruel Venom",
-          text = "Each Toxin on an enemy raises your Nature damage to it by 4%." },
+          text = "Each Toxin on an enemy raises your Nature damage to it by 1.5%." },
         { name = "Lethal Dose",
-          text = "The Venom Burst deals 15% more." },
+          text = "The Toxin Burst deals 15% more." },
         { name = "Clinging Cloud",
           text = "The Venom Cloud coats its own target too." },
         { name = "Pandemic",
           text = "Half the Toxin you burst (rounded down) jumps to every other enemy in the cloud." },
         { name = "Spreading Venom",
-          text = "Envenom bursts the other enemies' Toxin whole instead of at 30%." },
+          text = "Envenom bursts the other enemies' Toxin at 25% instead of 10%." },
         { name = "Hungering Venom",
-          text = "While Hunger for Blood is on you, the Venom Burst deals 20% more." },
+          text = "While Assassin's Edge is on you, the Toxin Burst deals 100% more." },
         { name = "Venom Rush",
           text = "The burst gives 5 Energy back for each Toxin instead of 3." },
         { name = "Leeching Venom",
           text = "The burst heals you for 10% of its damage." },
         { name = "Relentless Venom",
-          text = "The burst leaves a combo point on its target for each 4 Toxin." },
+          text = "The burst leaves a combo point on its target for each 6 Toxin." },
         { name = "Cold Venom",
           text = "Each burst takes 15 sec off Cold Blood's cooldown; Envenom under Cold Blood bursts the Toxin " ..
               "100% more." },
@@ -3679,7 +3693,7 @@ EmberforgeRunesCatalog = {
         { name = "The Plague Doctor", mods = { "Virulent Coating", "Pandemic", "Venom Rush" },
           text = "The cloud carries it to the whole pack." },
         { name = "The Cutthroat", mods = { "Shivved Venom", "Hungering Venom", "Cold Venom" },
-          text = "Shiv, Hunger, and a cold Envenom." },
+          text = "Shiv, the Edge, and a cold Envenom." },
       },
     },
     { id = 68,

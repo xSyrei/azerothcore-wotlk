@@ -821,10 +821,17 @@ namespace
         SPELL_RUNE_VENOMWEAVER          = 94000,
         SPELL_VENOM_MODIFIER_FIRST      = 94001,
         SPELL_TOXIN                     = 94016,    // on the enemy: a stack a Toxin
-        SPELL_VENOM_BURST               = 94017,
+        SPELL_TOXIN_BURST               = 94017,    // Envenom's burst of the Toxin
         SPELL_VENOM_CLOUD               = 94018,    // the cloud's ground (its look)
         SPELL_LEECHING_VENOM            = 94019,
         SPELL_ENVENOMED_BLADES          = 94020,    // the poisons' chance to apply 15% higher
+        SPELL_VENOM_BURST               = 94021,    // taught in Fan of Knives' place
+        SPELL_VENOM_BURST_HIT           = 94022,    // Fan of Knives' family: its talents raise it
+        SPELL_POISON_BOMB               = 94023,    // taught: thrown at a spot
+        SPELL_POISON_BOMB_CLOUD         = 94024,    // the cloud's ground (its look); its strike 94025
+        SPELL_POISON_BOMB_STRIKE        = 94025,
+        SPELL_LETHAL_DOSAGE             = 94026,    // taught
+        SPELL_ASSASSINS_EDGE            = 94027,    // taught in Hunger for Blood's place: the buff (its proc)
         // The Nightmantle.
         SPELL_RUNE_NIGHTMANTLE          = 94030,    // its procs: the Hero's swings (a clone mirrors them)
         SPELL_NIGHT_MODIFIER_FIRST      = 94031,
@@ -846,13 +853,14 @@ namespace
         SPELL_INSTANT_POISON            = 8680,     // the poisons' own spells (their weapon procs)
         SPELL_DEADLY_POISON             = 2818,
         SPELL_WOUND_POISON              = 13218,
+        SPELL_CRIPPLING_POISON          = 3409,
+        SPELL_MIND_NUMBING_POISON       = 5760,
         SPELL_SHIV                      = 5938,
         SPELL_FAN_OF_KNIVES             = 51723,
         SPELL_GARROTE                   = 703,
         SPELL_RUPTURE                   = 1943,
         SPELL_COLD_BLOOD                = 14177,
         SPELL_HUNGER_FOR_BLOOD          = 51662,
-        SPELL_HUNGER_FOR_BLOOD_BUFF     = 63848,
         SPELL_AMBUSH                    = 8676,
         SPELL_SHADOWSTEP                = 36554,
         SPELL_PREMEDITATION             = 14183,
@@ -1967,23 +1975,34 @@ namespace
 
     // The Venomweaver's tuning: each poison of the Hero's landing on an enemy (an Instant Poison hit, a Deadly Poison
     // dose, a Wound Poison) and each Mutilate adds a Toxin to it, 12 at most (20 sec, renewed). Envenom bursts its
-    // target's: 36% of attack power a Toxin as Nature, 3 Energy back a Toxin; every other enemy within 8 yards of it
-    // has its own burst at 30%; a Venom Cloud rises there for 3 sec and as it settles coats every other enemy within 8
-    // yards of it with a dose of the Hero's Deadly Poison. Fan of Knives adds a Toxin to each enemy it strikes,
-    // Garrote's ticks one each; a Rupture of the Hero's on the target bursts it 10% more.
+    // target's (the Toxin Burst): 31% of attack power a Toxin as Nature, 3 Energy back a Toxin; every other enemy
+    // within 8 yards of it has its own burst at 10%; a Venom Cloud rises there for 3 sec and as it settles coats every
+    // other enemy within 8 yards of it with a dose of the Hero's Deadly Poison. Garrote's ticks add a Toxin each; a
+    // Rupture of the Hero's on the target bursts it 10% more.
     constexpr uint8 TOXIN_MOST = 12;
     constexpr int32 TOXIN_MS = 20000, VENOM_CLOUD_MS = 3000;
-    constexpr float VENOM_BURST_AP = 0.36f, VENOM_OTHERS = 0.3f, VENOM_RANGE = 8.0f, VENOM_RUPTURE = 1.1f;
+    constexpr float VENOM_BURST_AP = 0.31f, VENOM_OTHERS = 0.1f, VENOM_RANGE = 8.0f, VENOM_RUPTURE = 1.1f;
     constexpr uint32 VENOM_BURST_ENERGY = 3;
-    // Its options: Virulent Coating (a Deadly Poison dose 2), Mutilating Venom (Mutilate 2), Shivved Venom (Shiv 3),
-    // Seeping Venom (Deadly Poison's ticks 1 each), Cruel Venom (4% more Nature damage from the Hero a Toxin); Lethal
-    // Dose (15% more), Clinging Cloud (the cloud coats its own target too), Pandemic (half the Toxin burst, rounded
-    // down, to every other enemy in the cloud), Spreading Venom (the others' burst whole), Hungering Venom (20% more in
-    // Hunger for Blood); Venom Rush (5 Energy a Toxin), Leeching Venom (10% of the burst healed), Relentless Venom (a
-    // combo point a 4 Toxin), Cold Venom (a burst 15 sec off Cold Blood; under Cold Blood 100% more), Envenomed Blades
-    // (the poisons 15% likelier for 6 sec).
-    constexpr uint8 VIRULENT_TOXIN = 2, MUTILATING_TOXIN = 2, SHIVVED_TOXIN = 3, RELENTLESS_TOXIN = 4;
-    constexpr float CRUEL_VENOM_PCT = 4.0f, LETHAL_DOSE = 1.15f, HUNGERING_VENOM = 1.2f, COLD_VENOM = 2.0f;
+    // Its abilities. Venom Burst (Fan of Knives' place, its cost): every enemy within 10 yards takes 10% of attack
+    // power as Nature, 2 Toxin and both weapons' poisons. Poison Bomb: an 8 yard cloud for 6 sec where it lands, each
+    // second 4% of attack power as Nature and a Toxin to every enemy in it. Lethal Dosage: its target's Toxin doubled,
+    // the Hero's Deadly Poison there at 5 doses. Assassin's Edge (Hunger for Blood's place, 10 sec): every Rogue
+    // ability's hit on an enemy applies every poison the Hero can use, each its Toxin.
+    constexpr float VENOM_STRIKE_AP = 0.1f, VENOM_STRIKE_RANGE = 10.0f, POISON_BOMB_AP = 0.04f;
+    constexpr float POISON_BOMB_RANGE = 8.0f;
+    constexpr uint8 VENOM_STRIKE_TOXIN = 2, POISON_BOMB_TICKS = 6, DOSAGE_DOSES = 5;
+    constexpr uint32 POISON_BOMB_MS = 6000, POISON_BOMB_TICK_MS = 1000;
+    constexpr std::size_t VENOM_STRIKE_TARGETS = 20, POISON_BOMB_TARGETS = 20;
+    // Its options: Virulent Coating (a Deadly Poison dose 2), Mutilating Venom (Mutilate 2), Shivved Venom (Shiv 5),
+    // Seeping Venom (Deadly Poison's ticks 1 each), Cruel Venom (1.5% more Nature damage from the Hero a Toxin);
+    // Lethal Dose (15% more), Clinging Cloud (the cloud coats its own target too), Pandemic (half the Toxin burst,
+    // rounded down, to every other enemy in the cloud), Spreading Venom (the others' burst at 25%), Hungering Venom
+    // (100% more in Assassin's Edge); Venom Rush (5 Energy a Toxin), Leeching Venom (10% of the burst healed),
+    // Relentless Venom (a combo point a 6 Toxin), Cold Venom (a burst 15 sec off Cold Blood; under Cold Blood 100%
+    // more), Envenomed Blades (the poisons 15% likelier for 6 sec).
+    constexpr uint8 VIRULENT_TOXIN = 2, MUTILATING_TOXIN = 2, SHIVVED_TOXIN = 5, RELENTLESS_TOXIN = 6;
+    constexpr float CRUEL_VENOM_PCT = 1.5f, LETHAL_DOSE = 1.15f, HUNGERING_VENOM = 2.0f, COLD_VENOM = 2.0f;
+    constexpr float SPREADING_VENOM = 0.25f;
     constexpr float LEECHING_SHARE = 0.1f * RUNE_THIRD, VENOM_DAMAGE_POWER = 2.0f;     // the burst as dealt: x2
     constexpr uint32 VENOM_RUSH_ENERGY = 5;
     constexpr int32 COLD_VENOM_SOONER_MS = 15000, ENVENOMED_BLADES_MS = 6000;
@@ -4778,6 +4797,11 @@ namespace
         // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence).
         ObjectGuid CondemnedTarget;
         uint8 SentenceWounds = 0;
+        // The Venomweaver: Poison Bomb's cloud (where, its map, its end in game ms (0: none), its second's timer, the
+        // seconds it has struck).
+        Position PoisonBombAt;
+        uint32 PoisonBombMap = 0, PoisonBombUntil = 0, PoisonBombTimer = 0;
+        uint8 PoisonBombTicks = 0;
         // The Nightmantle: its Shadow Clones (oldest first), each with the enemy it mirrors and its end (game ms);
         // the mantle's first Ambush still to come (Premeditated Dark).
         struct Clone
@@ -17870,16 +17894,16 @@ namespace
         }, Milliseconds(VENOM_CLOUD_MS));
     }
 
-    // Envenom's hit: its target's Toxin burst (36% of attack power a Toxin as Nature, 3 Energy back a Toxin), every
-    // other enemy's within 8 yards at 30% (Spreading Venom whole), the cloud, the options.
-    void VenomBurst(Player* player, Unit* target, bool cold)
+    // Envenom's hit: its target's Toxin Burst (31% of attack power a Toxin as Nature, 3 Energy back a Toxin), every
+    // other enemy's within 8 yards at 10% (Spreading Venom 25%), the cloud, the options.
+    void ToxinBurst(Player* player, Unit* target, bool cold)
     {
         ObjectGuid me = player->GetGUID();
         uint8 toxin = ToxinOn(player, target);
         float more = 1.0f;
         if (HasVenomMarker(player, MOD_VENOM_LETHAL))
             more *= LETHAL_DOSE;
-        if (HasVenomMarker(player, MOD_VENOM_HUNGERING) && player->HasAura(SPELL_HUNGER_FOR_BLOOD_BUFF))
+        if (HasVenomMarker(player, MOD_VENOM_HUNGERING) && player->HasAura(SPELL_ASSASSINS_EDGE))
             more *= HUNGERING_VENOM;
         if (cold && HasVenomMarker(player, MOD_VENOM_COLD))
             more *= COLD_VENOM;
@@ -17889,10 +17913,10 @@ namespace
             float amount = per * float(toxin);
             if (target->GetAuraOfRankedSpell(SPELL_RUPTURE, me))
                 amount *= VENOM_RUPTURE;
-            Strike(player, target, SPELL_VENOM_BURST, amount);  // Cruel Venom reads the Toxin as it lands
+            Strike(player, target, SPELL_TOXIN_BURST, amount);  // Cruel Venom reads the Toxin as it lands
             target->RemoveAurasDueToSpell(SPELL_TOXIN, me);
             uint32 energy = HasVenomMarker(player, MOD_VENOM_RUSH) ? VENOM_RUSH_ENERGY : VENOM_BURST_ENERGY;
-            player->EnergizeBySpell(player, SPELL_VENOM_BURST, energy * toxin, POWER_ENERGY);
+            player->EnergizeBySpell(player, SPELL_TOXIN_BURST, energy * toxin, POWER_ENERGY);
             if (HasVenomMarker(player, MOD_VENOM_LEECHING))
                 Mend(player, player, SPELL_LEECHING_VENOM, amount * VENOM_DAMAGE_POWER
                     * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE) * LEECHING_SHARE);
@@ -17909,7 +17933,7 @@ namespace
                 }, 100ms);
             }
         }
-        float others = HasVenomMarker(player, MOD_VENOM_SPREADING) ? 1.0f : VENOM_OTHERS;
+        float others = HasVenomMarker(player, MOD_VENOM_SPREADING) ? SPREADING_VENOM : VENOM_OTHERS;
         uint8 jump = HasVenomMarker(player, MOD_VENOM_PANDEMIC) ? toxin / 2 : 0;
         for (Unit* enemy : EnemiesAround(player, target, VENOM_RANGE))
         {
@@ -17917,7 +17941,7 @@ namespace
                 continue;
             if (uint8 theirs = ToxinOn(player, enemy))
             {
-                Strike(player, enemy, SPELL_VENOM_BURST, per * float(theirs) * others);
+                Strike(player, enemy, SPELL_TOXIN_BURST, per * float(theirs) * others);
                 enemy->RemoveAurasDueToSpell(SPELL_TOXIN, me);
             }
             VenomAdd(player, enemy, jump);
@@ -17927,7 +17951,140 @@ namespace
         if (HasVenomMarker(player, MOD_VENOM_BLADES))
             Lasting(player, player, SPELL_ENVENOMED_BLADES, ENVENOMED_BLADES_MS);
         VenomCloud(player, target);
-        Trace(player, Acore::StringFormat("Venom Burst: {} Toxin{}", toxin, cold ? " (Cold Blood)" : ""));
+        Trace(player, Acore::StringFormat("Toxin Burst: {} Toxin{}", toxin, cold ? " (Cold Blood)" : ""));
+    }
+
+    // The best rank of a poison for the Hero's level (0: none yet).
+    uint32 PoisonRank(Player* player, uint32 firstRank)
+    {
+        uint32 best = 0;
+        for (uint32 id = firstRank; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (SpellInfo const* rank = sSpellMgr->GetSpellInfo(id); rank && rank->SpellLevel <= player->GetLevel())
+                best = id;
+        return best;
+    }
+
+    // Assassin's Edge on a Rogue ability's hit: every poison the Hero can use (the best rank for their level) on the
+    // enemy, each as its proc lands: Instant and Wound Poison strike and Deadly Poison doses (their Toxin as any
+    // poison's), Crippling and Mind-numbing Poison a Toxin each as they take hold.
+    void EdgePoisons(Player* player, Unit* enemy)
+    {
+        for (uint32 first : { SPELL_INSTANT_POISON, SPELL_DEADLY_POISON, SPELL_WOUND_POISON, SPELL_CRIPPLING_POISON,
+                              SPELL_MIND_NUMBING_POISON })
+        {
+            uint32 rank = PoisonRank(player, first);
+            if (!rank || !Valid(player, enemy))
+                continue;
+            player->CastSpell(enemy, rank, true);
+            if (first != SPELL_CRIPPLING_POISON && first != SPELL_MIND_NUMBING_POISON)
+                continue;
+            if (Aura* taken = enemy->GetAura(rank, player->GetGUID()); taken
+                && taken->GetDuration() == taken->GetMaxDuration())
+                VenomAdd(player, enemy, 1);
+        }
+    }
+
+    // Venom Burst (in Fan of Knives' place): every enemy within 10 yards of the Hero takes 10% of their attack power
+    // as Nature (Fan of Knives' family: its talents raise it), 2 Toxin, and both weapons' poisons as Fan of Knives'
+    // throw lands them (in Assassin's Edge every poison too).
+    void VenomStrike(Player* player)
+    {
+        float amount = AttackPower(player) * VENOM_STRIKE_AP;
+        bool edge = player->HasAura(SPELL_ASSASSINS_EDGE);
+        std::size_t struck = 0;
+        for (Unit* enemy : EnemiesAround(player, player, VENOM_STRIKE_RANGE))
+        {
+            if (struck++ >= VENOM_STRIKE_TARGETS)
+                break;
+            Strike(player, enemy, SPELL_VENOM_BURST_HIT, amount);  // Cruel Venom reads the Toxin before it grows
+            if (!Valid(player, enemy))
+                continue;
+            VenomAdd(player, enemy, VENOM_STRIKE_TOXIN);
+            for (WeaponAttackType hand : { BASE_ATTACK, OFF_ATTACK })
+                player->CastItemCombatSpell(enemy, hand, PROC_FLAG_TAKEN_SPELL_MELEE_DMG_CLASS | PROC_FLAG_TAKEN_DAMAGE,
+                    PROC_HIT_NORMAL);
+            if (edge && Valid(player, enemy))
+                EdgePoisons(player, enemy);
+        }
+        Trace(player, Acore::StringFormat("Venom Burst: {} enemies", std::min(struck, VENOM_STRIKE_TARGETS)));
+    }
+
+    void ClosePoisonBomb(Player* player)
+    {
+        StateOf(player).PoisonBombUntil = 0;
+        player->RemoveDynObject(SPELL_POISON_BOMB_CLOUD);
+    }
+
+    // Poison Bomb landing: its cloud where it fell for 6 sec (a newer one takes its place).
+    void PoisonBombLand(Player* player, Position const& at)
+    {
+        State& state = StateOf(player);
+        state.PoisonBombAt = at;
+        state.PoisonBombMap = player->GetMapId();
+        state.PoisonBombUntil = Now() + POISON_BOMB_MS;
+        state.PoisonBombTimer = 0;
+        state.PoisonBombTicks = 0;
+        PlaceDecals(player, SPELL_POISON_BOMB_CLOUD, { at });
+    }
+
+    // The cloud's second: 4% of attack power as Nature and a Toxin to every enemy in it, 6 seconds in all.
+    void PoisonBombTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (state.PoisonBombTicks >= POISON_BOMB_TICKS || Now() > state.PoisonBombUntil + POISON_BOMB_TICK_MS
+            || player->GetMapId() != state.PoisonBombMap || !player->HasAura(SPELL_RUNE_VENOMWEAVER))
+        {
+            ClosePoisonBomb(player);
+            return;
+        }
+        if ((state.PoisonBombTimer += diff) < POISON_BOMB_TICK_MS)
+            return;
+        state.PoisonBombTimer -= POISON_BOMB_TICK_MS;
+        ++state.PoisonBombTicks;
+        float amount = AttackPower(player) * POISON_BOMB_AP;
+        for (Unit* enemy : EnemiesIn(player, Circle(state.PoisonBombAt, POISON_BOMB_RANGE), POISON_BOMB_TARGETS))
+        {
+            Strike(player, enemy, SPELL_POISON_BOMB_STRIKE, amount);
+            VenomAdd(player, enemy, 1);
+        }
+    }
+
+    // Lethal Dosage: its target's Toxin doubled (12 at most), the Hero's Deadly Poison there at 5 doses (laid, the best
+    // rank they know for their level, if it was not).
+    void LethalDosage(Player* player, Unit* target)
+    {
+        uint8 toxin = ToxinOn(player, target);
+        VenomAdd(player, target, toxin);
+        Aura* deadly = target->GetAuraOfRankedSpell(SPELL_DEADLY_POISON, player->GetGUID());
+        if (!deadly)
+            deadly = player->AddAura(VenomDeadlyRank(player), target);
+        if (deadly)
+        {
+            deadly->SetStackAmount(DOSAGE_DOSES);
+            deadly->RefreshDuration();
+        }
+        Trace(player, Acore::StringFormat("Lethal Dosage: {} Toxin", ToxinOn(player, target)));
+    }
+
+    // The Venomweaver's abilities while it is bound: Venom Burst in Fan of Knives' place and Assassin's Edge in Hunger
+    // for Blood's (each only for a Hero who knows its base), Poison Bomb and Lethal Dosage learned outright; unbound,
+    // they go (the buttons the Hero's own again).
+    void TeachVenom(Player* player, bool bound)
+    {
+        LegendaryRunes::ReplaceAbility(player, SPELL_VENOM_BURST, { SPELL_FAN_OF_KNIVES }, bound);
+        LegendaryRunes::ReplaceAbility(player, SPELL_ASSASSINS_EDGE, { SPELL_HUNGER_FOR_BLOOD }, bound);
+        for (uint32 spellId : { SPELL_POISON_BOMB, SPELL_LETHAL_DOSAGE })
+        {
+            if (bound && !player->HasSpell(spellId))
+                player->learnSpell(spellId);
+            else if (!bound && player->HasSpell(spellId))
+                player->removeSpell(spellId, SPEC_MASK_ALL, false);
+        }
+        if (!bound)
+        {
+            player->RemoveAurasDueToSpell(SPELL_ASSASSINS_EDGE);
+            ClosePoisonBomb(player);
+        }
     }
 
     // ---- The Nightmantle ---------------------------------------------------------------------------------------
@@ -19521,15 +19678,14 @@ namespace
         return more;
     }
 
-    // The Venomweaver on a hit of the Hero's: the poisons' Toxin (Virulent Coating's Deadly Poison 2), Fan of
-    // Knives', Shiv's (Shivved Venom), Envenom's burst.
+    // The Venomweaver on a hit of the Hero's: the poisons' Toxin (Virulent Coating's Deadly Poison 2), Shiv's
+    // (Shivved Venom), Envenom's burst.
     void VenomHit(Player* player, Unit* target, uint32 first, bool original, StrikerSpell& cast)
     {
         switch (first)
         {
             case SPELL_INSTANT_POISON:
             case SPELL_WOUND_POISON:
-            case SPELL_FAN_OF_KNIVES:
                 VenomAdd(player, target, 1);
                 break;
             case SPELL_DEADLY_POISON:
@@ -19543,7 +19699,7 @@ namespace
                 if (original && !cast.Spent)
                 {
                     cast.Spent = true;
-                    VenomBurst(player, target, cast.Cold);
+                    ToxinBurst(player, target, cast.Cold);
                 }
                 break;
             default:
@@ -19843,6 +19999,8 @@ namespace
             NightTick(player);
         if (!state.Cyclones.empty())
             TempestTick(player);
+        if (state.PoisonBombUntil)
+            PoisonBombTick(player, diff);
     }
 
     // What they leave (death, logout, a rune or spec change).
@@ -19853,8 +20011,9 @@ namespace
         for (uint32 spell : { SPELL_TEMPO_BEAT, SPELL_EXECUTIONERS_CRESCENDO, SPELL_ZEAL, SPELL_CRUSADER_VERDICT,
                               SPELL_EXORCIST_VERDICT, SPELL_DRAGON_COIL, SPELL_BLACKOUT_STRIKE, SPELL_SERPENTS_WAKE,
                               SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT, SPELL_TRIAD_HARMONY,
-                              SPELL_VOID_EDGE, SPELL_VOID_CHARGE, SPELL_WEAVE })
+                              SPELL_VOID_EDGE, SPELL_VOID_CHARGE, SPELL_WEAVE, SPELL_ASSASSINS_EDGE })
             player->RemoveAurasDueToSpell(spell);
+        ClosePoisonBomb(player);
         if (Unit* condemned = state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget) : nullptr)
         {
             condemned->RemoveAurasDueToSpell(SPELL_CONDEMNED, player->GetGUID());
@@ -20648,6 +20807,7 @@ namespace
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
+        TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
         TankRunes::Apply(player);
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
         RetireCatCopy(player, SPELL_CAT_ICY_TOUCH, SPELL_ICY_TOUCH);
@@ -21200,14 +21360,15 @@ namespace LegendaryRunes
     // The replacements (taught: the ability on the bar) and their hits on one target, each with the base it stands
     // for. A replacement of two bases stands for the first. AoE hits that count as their base on their main target
     // only (Thunderbomb's blast, Magma Breaker's, Ball Lightning's burst, Storm Lance's, Spiritbloom's heals) and
-    // the ones that strike several (Pistol Shot's) are left out: CountHitAs does theirs.
+    // the ones that strike several (Pistol Shot's) are left out: CountHitAs does theirs. Venom Burst's hits stand for
+    // Fan of Knives on every enemy, as Fan of Knives strikes them all.
     struct StandIn
     {
         uint32 Spell;
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 27> STAND_INS = { {
+    constexpr std::array<StandIn, 30> STAND_INS = { {
         { SPELL_TRUESHOT, SPELL_AIMED_SHOT, true }, { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_SHOT, SPELL_AIMED_SHOT, false },
         { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
@@ -21225,6 +21386,8 @@ namespace LegendaryRunes
         { SPELL_SERAPHIC_FLARE, SPELL_GUARDIAN_SPIRIT, true }, { SPELL_SERAPHIC_LOOK, SPELL_TREE_OF_LIFE, true },
         { SPELL_DAWN_VOW, SPELL_BEACON_OF_LIGHT, true }, { SPELL_RECALL_GLAIVE, SPELL_THROW_GLAIVE, true },
         { SPELL_VOID_LASH, SPELL_MIND_FLAY, true }, { SPELL_VOID_LASH_HIT, SPELL_MIND_FLAY, false },
+        { SPELL_VENOM_BURST, SPELL_FAN_OF_KNIVES, true }, { SPELL_VENOM_BURST_HIT, SPELL_FAN_OF_KNIVES, false },
+        { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true },
     } };
 
     uint32 StandsFor(uint32 spellId)
@@ -21252,6 +21415,7 @@ namespace LegendaryRunes
             || firstRank == SPELL_DIVINE_FAVOR || firstRank == SPELL_RENEW || firstRank == SPELL_PRAYER_OF_HEALING
             || firstRank == SPELL_GREATER_HEAL || firstRank == SPELL_HOLY_LIGHT || firstRank == SPELL_THROW_GLAIVE
             || firstRank == SPELL_GUARDIAN_SPIRIT || firstRank == SPELL_TREE_OF_LIFE || firstRank == SPELL_MIND_FLAY
+            || firstRank == SPELL_FAN_OF_KNIVES || firstRank == SPELL_HUNGER_FOR_BLOOD
             || TankRunes::IsReplacedBase(firstRank);
     }
 
@@ -22338,6 +22502,7 @@ public:
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
+        TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
         TankRunes::Apply(player);
     }
 
@@ -23674,7 +23839,7 @@ class spell_titan_rune_death_pact : public SpellScript
 
 // The striker runes on the Hero's damage: the Condemned's Wounds (their Physical damage to it; Rending Cuts on Rend),
 // Ebon Plague (their Shadow), the Final Verdict's Sentence (their Holy), Rending Beat (Rend in the Tempo), Cruel
-// Venom (their Nature, a Toxin's 4%). Their ticks: Seeping Venom's Deadly Poison and Garrote add Toxin, Bleeding
+// Venom (their Nature, a Toxin's 1.5%). Their ticks: Seeping Venom's Deadly Poison and Garrote add Toxin, Bleeding
 // Shades' Rupture gathers Shades.
 class titan_runes_striker_unit : public UnitScript
 {
@@ -23759,6 +23924,71 @@ class spell_titan_rune_nightmantle : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_titan_rune_nightmantle::CheckProc);
+    }
+};
+
+// The Venomweaver's abilities: Venom Burst's cast bursts about the Hero; Poison Bomb's lands its cloud where it was
+// thrown (the spot, else its target); Lethal Dosage's hit doubles the Toxin.
+class spell_titan_rune_venomweaver : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_venomweaver);
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(SPELL_RUNE_VENOMWEAVER))
+            return;
+        uint32 spellId = GetSpellInfo()->Id;
+        if (spellId == SPELL_VENOM_BURST)
+            VenomStrike(player);
+        else if (spellId == SPELL_POISON_BOMB)
+        {
+            if (WorldLocation const* dest = GetExplTargetDest())
+                PoisonBombLand(player, *dest);
+            else if (Unit* target = GetExplTargetUnit())
+                PoisonBombLand(player, target->GetPosition());
+        }
+    }
+
+    void Hit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (player && target && target != player && GetSpellInfo()->Id == SPELL_LETHAL_DOSAGE
+            && player->HasAura(SPELL_RUNE_VENOMWEAVER) && player->IsValidAttackTarget(target))
+            LethalDosage(player, target);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_venomweaver::Cast);
+        AfterHit += SpellHitFn(spell_titan_rune_venomweaver::Hit);
+    }
+};
+
+// Assassin's Edge on the Hero: each Rogue ability of theirs that lands on an enemy (not the procs and strikes it sets
+// off) applies every poison they can use there.
+class spell_titan_rune_assassins_edge : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_assassins_edge);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        Unit* target = eventInfo.GetActionTarget();
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (player && target && target != player && spellInfo && spell && !spell->IsTriggered()
+            && spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE
+            && (eventInfo.GetHitMask() & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL))
+            && player->HasAura(SPELL_RUNE_VENOMWEAVER) && player->IsValidAttackTarget(target))
+            EdgePoisons(player, target);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_assassins_edge::CheckProc);
     }
 };
 
@@ -25974,6 +26204,8 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_death_pact);
     new titan_runes_striker_unit();
     RegisterSpellScript(spell_titan_rune_nightmantle);
+    RegisterSpellScript(spell_titan_rune_venomweaver);
+    RegisterSpellScript(spell_titan_rune_assassins_edge);
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
     RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
     RegisterSpellScript(spell_titan_rune_magma_heart);
