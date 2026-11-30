@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-11-30: The Firepit Crowds In
+
+- **The Firepit is harder, by numbers, not by bigger hits:** waves bring many more enemies (4 + a third of the wave,
+  up to 24, plus one for each other Hero: wave 30 brings 14 instead of 9, wave 60 24 instead of 12), more of them on
+  the field at once (12 and 5 more a Hero, instead of 8 and 4) and reinforcements every 2 sec instead of 3. Each enemy
+  has a fifth less health and the late waves' hits grow slower: the danger is sustained damage from a crowd, not
+  one-shots.
+
 ## 2026-11-30: Seventeen New Runes
 
 Seventeen new Legendary Runes, each tuned with the combat simulator to its role's band, each with its own painting.

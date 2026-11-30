@@ -457,8 +457,9 @@ namespace
     constexpr uint8 DECKHANDS_MOST = 4, STRAY_SHOTS = 2;
 
     // The Firepit Ignites (its design doc): a wave every 75 sec, or 10 sec after the last enemy dies; 20 sec after a
-    // boss falls. A wave's enemies: min(12, 3 + wave / 5) + ceil((Heroes - 1) / 2), 20 at most; every 5th wave one
-    // boss alone, the waves' timer stopped while it lives.
+    // boss falls. A wave's enemies: min(24, 4 + wave / 3) + (Heroes - 1), 32 at most (the pressure is many enemies,
+    // not big hits: wave 30 brings 14, wave 60 24); every 5th wave one boss alone, the waves' timer stopped while it
+    // lives.
     constexpr uint32 COUNTDOWN_MS = 10000, WAVE_MS = 75000, BREATHER_MS = 10000, BOSS_BREATHER_MS = 20000;
     // Before a boss wave: the field cleared, then BOSS_PREP_MS to prepare. A boss wave cleared with a Hero standing:
     // the fallen rise at the pit's edge with half their health and mana, protected for PROTECT_MS (ended early by
@@ -466,23 +467,26 @@ namespace
     constexpr uint32 BOSS_PREP_MS = 20000, PROTECT_MS = 5000;
     constexpr float REVIVE_SHARE = 0.5f;
     constexpr uint32 SPAWN_SPREAD_MS = 4000, TICK_MS = 1000, END_DELAY_MS = 4000, CORPSE_MS = 3000;
-    constexpr uint32 WAVE_BASE = 3, WAVE_MOST = 12, WAVE_MOST_ALL = 20;
+    constexpr uint32 WAVE_BASE = 4, WAVE_GROWTH = 3, WAVE_MOST = 24, WAVE_MOST_ALL = 32;
     // The waves' scaling, of a level-scaled dungeon enemy's (n the wave, g the Heroes in the run):
-    // - health: 0.70 + S (0.05 (n - 1) + 0.0008 (n - 1)^2 + 0.003 max(0, n - 45)^2), times 1 + 0.8 (g - 1);
-    // - damage: 1 + S (0.015 clamp(n - 30, 0, 15) + 0.03 max(0, n - 45)), times 1 + 0.1 (g - 1);
+    // - health: (0.70 + S (0.05 (n - 1) + 0.0008 (n - 1)^2 + 0.003 max(0, n - 45)^2)) x 0.8 (DENSITY_HEALTH: each
+    //   enemy a fifth less, for the waves are half again as many or more), times 1 + 0.8 (g - 1);
+    // - damage: 1 + S (0.015 clamp(n - 30, 0, 15) + 0.02 max(0, n - 45)), times 1 + 0.1 (g - 1): the late waves'
+    //   hits grow slower, their numbers carry the danger (sustained damage, not one-shots);
     // - S, the curve's steepness: 1 + 0.12 (g - 1) (a group's climbs faster: 1.48 for five).
-    // Alone: gentle until wave 45 (health 4.45, damage 1.23), hard after (65: 8.4 and 1.83; 90: 17.6 and 2.58). Five
-    // Heroes: wave 45 26.2 health and 1.87 damage, 65 50.7 and 3.1.
+    // Alone: gentle until wave 45 (health 3.56, damage 1.23), hard after (65: 6.7 and 1.63; 90: 14.0 and 2.13). Five
+    // Heroes: wave 45 21.0 health and 1.87 damage, 65 40.5 and 2.7.
     constexpr float WAVE_HEALTH_BASE = 0.70f, WAVE_HEALTH_LINEAR = 0.05f, WAVE_HEALTH_SQUARE = 0.0008f;
-    constexpr float WAVE_HEALTH_LATE = 0.003f, WAVE_DAMAGE_MID = 0.015f, WAVE_DAMAGE_LATE = 0.03f;
+    constexpr float WAVE_HEALTH_LATE = 0.003f, WAVE_DAMAGE_MID = 0.015f, WAVE_DAMAGE_LATE = 0.02f;
+    constexpr float DENSITY_HEALTH = 0.8f;
     constexpr uint32 WAVE_DAMAGE_FROM = 30, WAVE_LATE_FROM = 45;
     constexpr float GROUP_HEALTH = 0.8f, GROUP_DAMAGE = 0.1f, GROUP_STEEPNESS = 0.12f;
     constexpr uint32 BOSS_EVERY = 5, LOOT_EVERY = 15;
     constexpr float TANK_THREAT = 500.0f, TANK_LEAD = 1.5f;        // tank priority (Prioritize)
-    // The field's cap: 8 enemies alive and 4 more for each Hero (the run's own size). Those past it wait in the
-    // reinforcements' queue, entering 3 sec after room opens. Pressure: the cap full 30 sec running, the enemies deal
+    // The field's cap: 12 enemies alive and 5 more for each Hero (the run's own size). Those past it wait in the
+    // reinforcements' queue, entering 2 sec after room opens. Pressure: the cap full 30 sec running, the enemies deal
     // 5% more, 5% more every 30 sec after, 20% at most; 10 sec under it clears it all. No one dies of it.
-    constexpr uint32 MOST_ALIVE_BASE = 8, MOST_ALIVE_A_HERO = 4, REINFORCE_MS = 3000;
+    constexpr uint32 MOST_ALIVE_BASE = 12, MOST_ALIVE_A_HERO = 5, REINFORCE_MS = 2000;
     constexpr uint32 PRESSURE_EVERY_MS = 30000, PRESSURE_RELIEF_MS = 10000, PRESSURE_MOST = 4;
     constexpr float PRESSURE_DAMAGE = 0.05f;
     // A boss (unless the dungeon scaling already counts it one: a boss_ script or a boss's rank, with its own
@@ -711,7 +715,7 @@ namespace
         float n = float(std::max<uint32>(wave, 1) - 1);
         float late = float(wave > WAVE_LATE_FROM ? wave - WAVE_LATE_FROM : 0);
         float curve = WAVE_HEALTH_LINEAR * n + WAVE_HEALTH_SQUARE * n * n + WAVE_HEALTH_LATE * late * late;
-        return (WAVE_HEALTH_BASE + Steepness(group) * curve)
+        return (WAVE_HEALTH_BASE + Steepness(group) * curve) * DENSITY_HEALTH
             * (1.0f + GROUP_HEALTH * float(std::max<uint32>(group, 1) - 1));
     }
 
@@ -1656,8 +1660,8 @@ private:
             }
 
         bool bossWave = _wave % BOSS_EVERY == 0;
-        uint32 count = bossWave ? 0 : std::min(WAVE_MOST_ALL, std::min(WAVE_MOST, WAVE_BASE + _wave / 5)
-            + _groupSize / 2);                      // ceil((Heroes - 1) / 2); a boss comes alone
+        uint32 count = bossWave ? 0 : std::min(WAVE_MOST_ALL, std::min(WAVE_MOST, WAVE_BASE + _wave / WAVE_GROWTH)
+            + std::max<uint32>(_groupSize, 1) - 1);  // one more for each other Hero; a boss comes alone
 
         std::vector<uint32> kinds;
         for (FirepitRoster::Kind const& kind : FirepitRoster::KINDS)
@@ -4161,7 +4165,7 @@ private:
         }
         _enemies = std::move(alive);
 
-        // Reinforcements: one enters 3 sec after room opens.
+        // Reinforcements: one enters 2 sec after room opens.
         if (!_reinforcements.empty() && _enemies.size() < MostAlive())
         {
             _reinforceMs = _reinforceMs > TICK_MS ? _reinforceMs - TICK_MS : 0;
