@@ -775,6 +775,19 @@ utility or a tradeoff) take one pick each, from three.
     heals), **Thousand Whispers** (65; Priest; Whispers from Shadow Word: Pain and Mind Sear, broken by Mind Blast or
     Shadow Word: Death as a Psychic Tide) and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
+  - **The second batch's new runes** (67-83; spells 94000 + (rune id - 67) x 30, creatures 913000 + rune id x 10):
+    **Magma Heart** (73; Shaman, Elemental, AoE; 94180 on): Chain Lightning and Lightning Bolt add Magma (94196, the
+    Hero's stacks, `AddMagma`) for each Flame Shocked enemy they strike; Lava Burst on a Flame Shocked enemy erupts
+    (`MagmaErupt`, 94197) and lays a Lava Pool (94199, `MagmaTick`) that burns (94200) and spreads the Hero's Flame
+    Shock (`SpreadShock`); `spell_titan_rune_magma_heart`. **Infernal Legion** (74; Warlock, Demonology; 94210 on):
+    Shadow Bolt and Incinerate call Wild Imps (913740; `CallImps`, `LegionTick`: their Fel Firebolts 94227 the Hero's
+    strikes, the imps passive looks), Soul Fire casts faster for each (the Legion buff 94226, a spell modifier the
+    server sets) and implodes them (`LegionImplode`, 94229); Felguard Vanguard's and Felguard's Arrival's Felguard
+    913741; `spell_titan_rune_infernal_legion`. **Penitent Flame** (75; Priest, Holy damage; 94240 on): Holy Fire
+    lights the Penitent Flame (94256, a stack a Fervor; `LightFlame`, its burn 94257 in `PenitentTick`), Smite adds
+    Fervor, the next Holy Fire absolves it (`Absolve`, 94258); Lashing Penance on Penance's harmful channel
+    (`spell_titan_rune_penitent_penance`); `spell_titan_rune_penitent_flame`. Their crits are read from the spell's
+    target info (`HitCrit`); their icons are Blizzard's until painted.
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
     (53; Healer; Rejuvenation; Emberforge's own design), **Iron Reckoning** (54; Tank; Shield Block, Shield Slam):
     blocks 93400, 93425 and 93450, their own icons (icons/spells/Ability_Rune_ScarletBenediction, _Evergrove,
