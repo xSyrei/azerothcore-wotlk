@@ -4,6 +4,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **The Venomweaver's new abilities:**
+  - **Venom Burst** takes Fan of Knives' place: a burst of venom around you, Nature damage, 2 Toxin and both
+    weapons' poisons on every enemy within 10 yards (Fan of Knives' talents raise it).
+  - **Poison Bomb** (taught by the rune): a poison cloud for 6 sec that burns and adds Toxin every second.
+  - **Lethal Dosage** (taught by the rune): doubles the target's Toxin and sets your Deadly Poison there to 5.
+  - **Assassin's Edge** takes Hunger for Blood's place (if you have it): for 10 sec your Rogue abilities apply every
+    poison you know.
+  - Envenom's burst is now the **Toxin Burst**; the rune's numbers were retuned to stay in its band.
 - **Nights are less dark** (Emberforge Engine 0.29): the night darkens the scene less (to 68% of its light, from 55%),
   and what the game already leaves deep in shadow is no longer darkened further, so zones that are dark by night
   (Orgrimmar's canyon) keep their detail instead of sinking to black. Emberforge FX's "Night and shade darkness"
