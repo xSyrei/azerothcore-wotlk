@@ -357,10 +357,10 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     For character models (character_gltf_to_m2.py): export: an Export already prepared (geosets merged, UVs moved);
     json_path may be the meta as a dict, whose textures may carry 'type' (the M2 texture type: 1 the body the
     client composites, 6 the hair, 2 the cape) or 'path' (a texture the caller writes itself), whose skin may carry
-    'submeshIds' (each mesh's geoset id, or a list of them: the same mesh as several geosets), and whose layers
-    may use uvSet -1 (environment mapped: the eye's reflection); animations: the sequence list in place of ANIMATIONS; attachments: [(id, bone, position)] in place
-    of ATTACHMENTS; sequence_flags: {animation id: flags} in place of PLAYED_ONCE; cameras: [(type, fov, far, near,
-    position, target)]."""
+    'submeshIds' (each mesh's geoset id: a mesh wanted as several geosets is listed once per geoset), and whose
+    layers may use uvSet -1 (environment mapped: the eye's reflection); animations: the sequence list in place of
+    ANIMATIONS; attachments: [(id, bone, position)] in place of ATTACHMENTS; sequence_flags: {animation id: flags}
+    in place of PLAYED_ONCE; cameras: [(type, fov, far, near, position, target)]."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     export = export or Export(export_dir)
@@ -478,14 +478,13 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         center = pts.mean(axis=0)
         per_bone = np.zeros(bone_count)
         np.add.at(per_bone, bone_ids[order].ravel(), weights[order].ravel())
-        # A mesh may stand for several geosets (a list of ids): one submesh each over the same vertices.
-        ids = submesh_ids[mesh_index]
-        for submesh_id in ids if isinstance(ids, (list, tuple)) else (ids,):
-            section_records.append(struct.pack('<10H3f3ff', submesh_id, 0, vstart, len(order), istart,
-                                               len(tris) * 3, len(palette), len(bone_combos), influence,
-                                               int(per_bone.argmax()), *center, *center,
-                                               float(np.linalg.norm(pts - center, axis=1).max())))
-            mesh_sections.setdefault(mesh_index, []).append(len(section_records) - 1)
+        # Submeshes never share vertices or indices: the client copies each one's indices into a buffer sized for
+        # the skin's, and overflowed (crashed) on a mesh drawn as several geosets over the same range.
+        section_records.append(struct.pack('<10H3f3ff', submesh_ids[mesh_index], 0, vstart, len(order), istart,
+                                           len(tris) * 3, len(palette), len(bone_combos), influence,
+                                           int(per_bone.argmax()), *center, *center,
+                                           float(np.linalg.norm(pts - center, axis=1).max())))
+        mesh_sections.setdefault(mesh_index, []).append(len(section_records) - 1)
         bone_combos += palette
     if len(skin_vertices) > 0xFFFF or len(skin_indices) > 0xFFFF:
         raise ValueError(f'{len(skin_vertices)} skin vertices / {len(skin_indices)} indices: over 65535')

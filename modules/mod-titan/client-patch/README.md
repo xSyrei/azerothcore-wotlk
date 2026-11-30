@@ -233,10 +233,12 @@ are ~100 MB each) and goes into the main patch over Blizzard's model.
   race's old face and hair textures over the new head in game, at 128 x 96 texels.
 - **Geosets.** wow.export names meshes by group and position (`Gloves1`, `Ears2`; `GeosetN` by position, so the
   converter tells the body from the flat placeholder quad by its shape); `GEOSETS` gives each its 3.3.5a geoset.
-  Retail-only groups a bare character always shows (feet, torso, hands, neck, head) join the body. The hair mesh is
-  every hair geoset the race's styles use (CharHairGeosets.dbc); a mesh standing for several geosets is one submesh
-  each over the same vertices. Until an export holds every geoset, the bare forearms, shins and thighs also stand in
-  for the armor geosets (gloves 402-404, boots 502-505, robes 1302-1303).
+  Retail-only groups a bare character always shows (feet, torso, hands, neck, head) join the body. Submeshes never
+  share triangles: the client copies each one's indices into a buffer sized for the skin's, and crashed (writing
+  past it) when one mesh was several geosets over the same range; a mesh wanted as several is copied once each.
+  Until an export holds every geoset, the bare forearms, shins and thighs are also copied as the armor geosets
+  (gloves 402-404, boots 502-505, robes 1302-1303), and the one exported hair is geoset 2, which
+  `patch_characters.py` makes every hair style of the race turn on (CharHairGeosets.dbc; the server does not read it).
 - **Textures** (`Character\\<Race>\\<Sex>\\HD\\`, named in the model): the head, the hair (hair and eyebrows),
   the eyes and their reflection (environment mapped, added). Until the race's textures are exported, the head and hair
   are the exported look whatever the choices (skin color shows on the body only).

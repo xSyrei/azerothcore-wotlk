@@ -10,8 +10,9 @@ it showed the race's old face textures over the new head (in game), and had 128 
 
 Geosets: wow.export names a mesh by its geoset group and number (Gloves1, Ears2). Each goes to the 3.3.5a geoset
 the client turns on for it (GEOSETS); retail-only groups that are always on for a bare character (feet, torso,
-hands, head, neck) join the body (0). The hair mesh is given every hair geoset the race's styles use
-(CharHairGeosets.dbc), so each style shows it.
+hands, head, neck) join the body (0). A mesh wanted as several geosets is copied once per geoset (the client
+crashed on submeshes sharing their triangles). The hair is one mesh on HAIR_GEOSET: patch_characters.py points the
+race's every hair style there (CharHairGeosets.dbc) until the exports hold each style's own.
 
 The body keeps the race's own skins (CharSections: they paint the same regions, so skin color still shows on it)
 and NPCs their baked skins. Textures written (Character\\<Race>\\<Gender>\\HD\\, named in the model itself): the
@@ -22,8 +23,7 @@ Sequences: every animation Blizzard's 3.3.5a model of a character has (the refer
 the retail ones with the same id and their variations. Attachments and cameras: the reference model's, each moved
 with the joint it hangs from (the old and retail skeletons matched by joint, sized by the head's height).
 
-Usage: python3 character_gltf_to_m2.py <glTF export dir> <reference 3.3.5a character .m2> <race> <gender>
-       <CharHairGeosets.dbc> <out dir>
+Usage: python3 character_gltf_to_m2.py <glTF export dir> <reference 3.3.5a character .m2> <race> <gender> <out dir>
 """
 
 import struct
@@ -37,12 +37,11 @@ import blp
 from creature_gltf_to_m2 import Export, convert
 from retarget_character import KEY_BONES, Model
 
-RACE_IDS = {'Human': 1, 'Orc': 2, 'Dwarf': 3, 'NightElf': 4, 'Scourge': 5, 'Tauren': 6, 'Gnome': 7, 'Troll': 8,
-            'BloodElf': 10, 'Draenei': 11}
 HEAD_SIZE = 1024                                        # the 3.3.5a client crashes on textures over 1024
 
 BODY, HEAD, HAIR, EYES, REFLECT = 'body', 'head', 'hair', 'eyes', 'reflect'
-# wow.export mesh name -> (3.3.5a geoset ids, texture). None: left out. Hair<N>: every hair geoset of the race.
+HAIR_GEOSET = 2                                         # the exported hair's geoset: every style's (patch_characters)
+# wow.export mesh name -> (3.3.5a geoset ids, texture). None: left out. Hair<N>: HAIR_GEOSET.
 # Until the exports hold every geoset of a group, a bare piece also stands in for the armor ones the client may
 # turn on instead (gloves 402-404, boots 502-505, robes 1302-1303): else an item with its own geoset leaves a hole.
 # GeosetN (numbered by position, not id) is the body, or a flat 4-vertex quad over the whole texture: left out.
@@ -122,12 +121,6 @@ def thin_animations(export, used):
                       if np.abs(np.abs(np.asarray(v)) - np.abs(rest[t[1]])).max() <= TOLERANCE[t[1]]]:
             del channels[track]
 
-
-def hair_geosets(path, race, gender):
-    data = Path(path).read_bytes()
-    count = struct.unpack_from('<I', data, 4)[0]
-    rows = [struct.unpack_from('<6I', data, 20 + 24 * i) for i in range(count)]
-    return sorted({row[4] for row in rows if row[1] == race and row[2] == gender and row[4]})
 
 
 def mesh_names(export):
@@ -220,13 +213,12 @@ def reference(model_path, export):
     return attachments, cameras, flags, collision
 
 
-def build(export_dir, reference_path, race, gender, hair_dbc, out_dir):
+def build(export_dir, reference_path, race, gender, out_dir):
     """Writes the model, its skin and textures to out_dir; returns {client path: file}."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     export = Export(export_dir)
     names = mesh_names(export)
-    hair_ids = hair_geosets(hair_dbc, RACE_IDS[race], 0 if gender == 'Male' else 1)
     sex = 'Male' if gender == 'Male' else 'Female'
     model_name = f'{race}{sex}'
     folder = f'Character\\{race}\\{sex}'
@@ -250,7 +242,7 @@ def build(export_dir, reference_path, race, gender, hair_dbc, out_dir):
     moved = {BODY: set(), HEAD: set()}
     for name, (material, indices) in zip(names, export.meshes):
         if name.startswith('Hair') and name not in GEOSETS:
-            spec = (hair_ids, HAIR)
+            spec = ([HAIR_GEOSET], HAIR)
         elif name.startswith('Geoset'):
             spec = None if len(np.unique(indices)) <= 4 else ([0], BODY)
         else:
@@ -263,9 +255,10 @@ def build(export_dir, reference_path, race, gender, hair_dbc, out_dir):
         geosets, role = spec
         if role in moved:
             moved[role].update(np.unique(indices).tolist())
-        meshes.append((material, indices))
-        ids.append(geosets)
-        roles.append(role)
+        for geoset in geosets:                          # a copy each: submeshes never share triangles
+            meshes.append((material, indices))
+            ids.append(geoset)
+            roles.append(role)
     for role, vertices in moved.items():
         vertices = np.array(sorted(vertices), np.int64)
         export.uv0[vertices] = move_uvs(export.uv0[vertices], role)
@@ -315,7 +308,7 @@ def build(export_dir, reference_path, race, gender, hair_dbc, out_dir):
 
 
 def main():
-    if len(sys.argv) != 7:
+    if len(sys.argv) != 6:
         sys.exit(__doc__)
     for path, file in build(*sys.argv[1:]).items():
         print(f'  {path} ({file.stat().st_size:,} bytes)')
