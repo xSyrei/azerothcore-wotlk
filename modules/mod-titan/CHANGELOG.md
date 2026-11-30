@@ -43,6 +43,8 @@ Client patch: update it.
   reaps them.
 - **Fel Barrage** (Demon Hunter, AoE): a ranged Demon Hunter: Throw Glaive hangs Fel Glaives over enemies that fire
   bolts; Eye Beam overcharges them.
+- **The Fel Tempest's storms are our own fel green tornadoes** (they borrowed the desert's tan sand vortex): two
+  glowing funnels turning opposite ways, wind flowing up them, churn at their foot, fel fire about them.
 
 ## 2026-11-29: The Rune Rework
 

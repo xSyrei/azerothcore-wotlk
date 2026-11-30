@@ -1440,8 +1440,9 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94168, 0, 0, 0, 0, 'Plaguefield - Eruption'),
 (94170, 0, 0, 0, 0, 'Plaguefield - Seething Eruption tick');
 
--- The Fel Tempest's storm (913710: 913000 + 71 x 10): the Outland Tornado's model (the server sizes it), Fel Fire's
--- green flames on it (94137); passive and out of reach, moved from enemy to enemy by the rune.
+-- The Fel Tempest's storm (913710: 913000 + 71 x 10): an invisible body (11686) wearing its look (94137: our own fel
+-- green tornado, client-patch build_fel_storm.py, with Fel Fire's flames; the server sizes it); passive and out of
+-- reach, moved from enemy to enemy by the rune.
 SET @FEL_STORM := 913710;
 DELETE FROM `creature_template` WHERE `entry` = @FEL_STORM;
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
@@ -1459,4 +1460,4 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
 DELETE FROM `creature_template_model` WHERE `CreatureID` = @FEL_STORM;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(@FEL_STORM, 0, 20211, 1, 1, 0);
+(@FEL_STORM, 0, 11686, 1, 1, 0);

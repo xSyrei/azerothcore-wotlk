@@ -4268,3 +4268,27 @@ for _spell in SPELLS:
     if _spell['id'] in BATCH2_PAINTINGS:
         _spell['icon'] = BATCH2_PAINTINGS[_spell['id']]
 ICONS += list(BATCH2_PAINTINGS.values())
+
+# The Fel Tempest's storm (94137, worn by creature 913710, an invisible body): our own fel green tornado
+# (build_fel_storm.py): two funnels turning opposite ways, their wind flowing up them, the churn at its foot, all
+# glowing (additive), and Fel Fire's flames (3282) about it. Effect 8900, visual 16898, kit 15848 (the Fel Tempest's
+# blocks: 8800 + 4 x 25, 16850 + 4 x 12, 15800 + 4 x 12).
+FEL_GREEN, FEL_PALE, FEL_DARK = (0.35, 1.0, 0.15), (0.7, 1.0, 0.4), (0.15, 0.6, 0.08)
+FEL_STORM_EXPORT = 'FelStorm/FelStorm.gltf'
+EFFECTS['FelStormFunnel'] = {
+    'model': 'DH_FelStormFunnel', 'effect': 8900, 'shape': 'spun',
+    'textures': ('FelStorm/wind', 'FelStorm/smoke', 'FelStorm/swirl'),
+    # Its scale 1.67: the server sizes the storm 0.6 (Greater 0.9), so it stands 7 yards high, 5 across its top.
+    'options': {'export': FEL_STORM_EXPORT, 'scale': 1.67, 'layers': (
+        {'mesh': 0, 'texture': 1, 'tint': FEL_DARK, 'alpha': 0.5, 'turn': 1.6, 'scroll': (-0.25, 0.6),
+         'fade_top': 0.4},
+        {'mesh': 0, 'texture': 0, 'tint': FEL_GREEN, 'alpha': 0.75, 'turn': 1.0, 'scroll': (0.5, 0.45),
+         'fade_top': 0.3},
+        {'mesh': 1, 'texture': 0, 'tint': FEL_PALE, 'alpha': 0.6, 'turn': -0.7, 'scroll': (-0.8, 0.8),
+         'fade_top': 0.35},
+        {'mesh': 2, 'texture': 2, 'tint': FEL_GREEN, 'alpha': 0.7, 'turn': 0.9, 'scroll': (0.3, 0.0)})}}
+VISUALS['FelStorm'] = {'copy': 32, 'id': 16898, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+    'state': (15848, {KIT_BASE: 'FelStormFunnel', KIT_CHEST: 3282, 'sound': None, 'procs': False})}}
+for _spell in SPELLS:
+    if _spell['id'] == 94137:
+        _spell['visual'] = 'FelStorm'
