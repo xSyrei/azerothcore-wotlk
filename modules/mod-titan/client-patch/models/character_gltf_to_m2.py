@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Turn a retail HD character model (wow.export glTF) into a 3.3.5a player model (M2 version 264) and its textures.
+
+Retail lays a character's body texture out at 2048 x 1024: the left half is the 3.3.5a square layout squeezed to
+half its width (arms, hands; torso, legs, feet: the same regions, CharComponentTextureSections), the head has the
+right half to itself. The 3.3.5a client paints skin, face, underwear and armor into its own 256 x 256 layout, so
+every vertex on the body texture moves there: the left half's u doubles; the head goes into the face regions
+(FaceUpper and FaceLower, x 0-128, y 160-256 of 256). Old armor textures then land where they always did.
+
+Geosets: wow.export names a mesh by its geoset group and number (Gloves1, Ears2). Each goes to the 3.3.5a geoset
+the client turns on for it (GEOSETS); retail-only groups that are always on for a bare character (feet, torso,
+hands, head, neck) join the body (0). The hair mesh is given every hair geoset the race's styles use
+(CharHairGeosets.dbc), so each style shows it.
+
+Textures written (Character\\<Race>\\<Gender>\\HD\\): the composited skin (256 x 256: the body and head of the
+export's look), its face regions cut out for CharSections' face rows, the hair (the
+hair and eyebrows, the client's hair texture), the eyes and their reflection (on the model itself).
+patch_characters.py points the race's CharSections rows at them.
+
+Sequences: every animation Blizzard's 3.3.5a model of a character has (the reference model: its flags too), from
+the retail ones with the same id and their variations. Attachments and cameras: the reference model's, each moved
+with the joint it hangs from (the old and retail skeletons matched by joint, sized by the head's height).
+
+Usage: python3 character_gltf_to_m2.py <glTF export dir> <reference 3.3.5a character .m2> <race> <gender>
+       <CharHairGeosets.dbc> <out dir>
+"""
+
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import blp
+from creature_gltf_to_m2 import Export, convert
+from retarget_character import KEY_BONES, Model
+
+RACE_IDS = {'Human': 1, 'Orc': 2, 'Dwarf': 3, 'NightElf': 4, 'Scourge': 5, 'Tauren': 6, 'Gnome': 7, 'Troll': 8,
+            'BloodElf': 10, 'Draenei': 11}
+SKIN_SIZE = 256
+FACE_UPPER, FACE_LOWER = (0, 160, 128, 32), (0, 192, 128, 64)
+
+BODY, HAIR, EYES, REFLECT = 'body', 'hair', 'eyes', 'reflect'
+# wow.export mesh name -> (3.3.5a geoset ids, texture). None: left out. Hair<N>: every hair geoset of the race.
+# Until the exports hold every geoset of a group, a bare piece also stands in for the armor ones the client may
+# turn on instead (gloves 402-404, boots 502-505, robes 1302-1303): else an item with its own geoset leaves a hole.
+# GeosetN (numbered by position, not id) is the body, or a flat 4-vertex quad over the whole texture: left out.
+GEOSETS = {
+    'Gloves1': ([401, 402, 403, 404], BODY),            # forearms
+    'Boots1': ([501, 502, 503, 504, 505], BODY),        # shins
+    'Ears1': ([701], BODY),                             # the stub under a helm
+    'Ears2': ([702], BODY),                             # the ears
+    'Trousers1': ([1301, 1302, 1303], BODY),            # thighs
+    'Belt1': ([0], BODY),
+    'Feet1': ([0], BODY),
+    'Torso1': ([0], BODY),
+    'HandAttach1': ([0], BODY),
+    'HeadSwap1': ([0], BODY),                           # the neck, joining the body to the head
+    'HeadSwap2': ([0], BODY),                           # the head
+    'Eyes1': ([0], EYES),
+    'Eyebrows1': ([0], HAIR),
+    'EyeGlowB1': ([0], REFLECT),
+}
+TEXTURE_ORDER = [BODY, HAIR, EYES, REFLECT]
+MATERIALS = {                                           # (render flags, blending mode)
+    BODY: (0, 0),                                       # opaque
+    HAIR: (0x4, 1),                                     # two-sided, alpha tested
+    EYES: (0, 0),
+    REFLECT: (0x1, 4),                                  # unlit, added
+}
+# Old joints (key bones, and the hands and elbows found from the fingers) -> the retail joint of the same name.
+ANCHORS = ['Root', 'SpineLow', 'Waist', 'ShoulderL', 'ShoulderR', 'ArmL', 'ArmR', 'Head', 'Jaw', '_Breath',
+           '_Name', '_NameMount']
+
+
+# Keys a straight line between the ones kept reproduces this closely are dropped (retail samples every bone at
+# 30 frames a second): yards for movement and scale, quaternion components for rotation.
+TOLERANCE = {'translation': 0.003, 'rotation': 0.008, 'scale': 0.004}
+
+
+def thin(times, values, tolerance):
+    """The keys to keep (indices): Ramer-Douglas-Peucker on the track, linear between kept keys."""
+    if len(times) <= 2:
+        return np.arange(len(times))
+    keep = np.zeros(len(times), bool)
+    keep[[0, -1]] = True
+    stack = [(0, len(times) - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b - a < 2:
+            continue
+        f = ((times[a + 1:b] - times[a]) / max(times[b] - times[a], 1))[:, None]
+        line = values[a] * (1 - f) + values[b] * f
+        error = np.abs(values[a + 1:b] - line).max(axis=1)
+        worst = int(error.argmax())
+        if error[worst] > tolerance:
+            middle = a + 1 + worst
+            keep[middle] = True
+            stack += [(a, middle), (middle, b)]
+    if np.abs(values - values[0]).max() <= tolerance:    # still: one key
+        return np.array([0])
+    return np.flatnonzero(keep)
+
+
+def thin_animations(export, used):
+    for key in used:
+        _, channels = export.animations[key]
+        for track, (times, values) in channels.items():
+            values = np.asarray(values)
+            if track[1] == 'rotation':                  # one hemisphere, so neighbours compare
+                values = values.copy()
+                for i in range(1, len(values)):
+                    if np.dot(values[i], values[i - 1]) < 0:
+                        values[i] = -values[i]
+            kept = thin(times, values, TOLERANCE[track[1]])
+            channels[track] = (times[kept], values[kept])
+        # A track at rest the whole animation (no movement, no turn, scale 1) is the same as none
+        rest = {'translation': np.zeros(3), 'rotation': np.array([0.0, 0.0, 0.0, 1.0]), 'scale': np.ones(3)}
+        for track in [t for t, (_, v) in channels.items()
+                      if np.abs(np.abs(np.asarray(v)) - np.abs(rest[t[1]])).max() <= TOLERANCE[t[1]]]:
+            del channels[track]
+
+
+def hair_geosets(path, race, gender):
+    data = Path(path).read_bytes()
+    count = struct.unpack_from('<I', data, 4)[0]
+    rows = [struct.unpack_from('<6I', data, 20 + 24 * i) for i in range(count)]
+    return sorted({row[4] for row in rows if row[1] == race and row[2] == gender and row[4]})
+
+
+def mesh_names(export):
+    prefix = export.gltf['nodes'][0]['name'] + '_'
+    return [node['name'].removeprefix(prefix) for node in export.gltf['nodes'] if 'mesh' in node]
+
+
+def move_uvs(uv):
+    """Retail body texture coordinates -> the 3.3.5a layout."""
+    out = uv.copy()
+    body = uv[:, 0] < 0.5
+    out[body, 0] = uv[body, 0] * 2
+    head = ~body
+    out[head, 0] = uv[head, 0] - 0.5
+    out[head, 1] = (FACE_UPPER[1] + uv[head, 1] * (FACE_UPPER[3] + FACE_LOWER[3])) / SKIN_SIZE
+    return out
+
+
+def skin_texture(retail):
+    """The export's composited body texture (2048 x 1024) in the 3.3.5a layout."""
+    retail = retail.convert('RGBA')
+    half = retail.width // 2
+    skin = retail.crop((0, 0, half, retail.height)).resize((SKIN_SIZE, SKIN_SIZE), Image.LANCZOS)
+    face = (FACE_UPPER[0], FACE_UPPER[1], FACE_UPPER[2], FACE_UPPER[3] + FACE_LOWER[3])
+    head = retail.crop((half, 0, retail.width, retail.height)).resize(face[2:], Image.LANCZOS)
+    skin.paste(head, face[:2])
+    skin.putalpha(255)
+    return skin
+
+
+def region(image, rect):
+    x, y, w, h = rect
+    return image.crop((x, y, x + w, y + h))
+
+
+def joints(model):
+    """Old bone -> retail joint name, for the joints attachments and cameras hang from."""
+    names = {KEY_BONES[k]: b for b, k in enumerate(model.key_bones) if 0 <= k < len(KEY_BONES)}
+    found = {names[n]: n for n in ANCHORS if n in names}
+    for side in 'LR':
+        finger = next(names[f'{f}Finger{side}'] for f in ('Ring', 'Index', 'Middle', 'Pinky') if
+                      f'{f}Finger{side}' in names)
+        hand = model.parents[finger]
+        found[hand] = f'Hand{side}'
+        found[model.parents[hand]] = f'Elbow{side}'
+    return found
+
+
+def retail_joint(export, name):
+    if name == 'Waist':                                 # the pelvis: the hips' parent below the spine
+        return export.parents[export.names.index('Buckle')]
+    return export.names.index(name)
+
+
+def carry(model, export, scale, old_bone, position, found):
+    """(retail bone, position) of a point hanging from an old bone: from the nearest joint above it."""
+    bone = old_bone
+    while bone not in found and model.parents[bone] >= 0:
+        bone = model.parents[bone]
+    anchor = found.get(bone, 'Root')
+    old_pivot = model.pivots[bone] if bone in found else model.pivots[0]
+    target = retail_joint(export, anchor)
+    return target, export.pivots[target] + (np.asarray(position) - old_pivot) * scale
+
+
+def reference(model_path, export):
+    model = Model(Path(model_path).read_bytes())
+    data = model.data
+    head = model.pivots[model.key_bones.index(KEY_BONES.index('Head'))]
+    retail_head = export.pivots[export.names.index('Head')]
+    scale = retail_head[2] / head[2]
+    found = joints(model)
+
+    count, offset = struct.unpack_from('<II', data, 0xF0)
+    attachments = []
+    for i in range(count):
+        attachment_id, bone = struct.unpack_from('<IH', data, offset + 40 * i)
+        position = struct.unpack_from('<3f', data, offset + 40 * i + 8)
+        attachments.append((attachment_id, *carry(model, export, scale, bone, position, found)))
+
+    count, offset = struct.unpack_from('<II', data, 0x110)
+    cameras = []
+    for i in range(count):
+        kind, fov, far, near = struct.unpack_from('<I3f', data, offset + 100 * i)
+        position = np.array(struct.unpack_from('<3f', data, offset + 100 * i + 36))
+        target = np.array(struct.unpack_from('<3f', data, offset + 100 * i + 68))
+        if kind == 0:                                   # the portrait: framed on the head
+            position = retail_head + (position - head) * scale
+            target = retail_head + (target - head) * scale
+        else:
+            position, target = position * scale, target * scale
+        cameras.append((kind, fov, far, near, position, target))
+
+    flags = {}
+    for anim_id, _, _, _, sequence_flags, *_ in model.sequences:
+        flags.setdefault(anim_id, sequence_flags & ~0x20 & ~0x40)
+    collision = struct.unpack_from('<7f', data, 0xBC)
+    collision = {'min': [c * scale for c in collision[:3]], 'max': [c * scale for c in collision[3:6]],
+                 'radius': collision[6] * scale}
+    return attachments, cameras, flags, collision
+
+
+def build(export_dir, reference_path, race, gender, hair_dbc, out_dir):
+    """Writes the model, its skin and textures to out_dir; returns {client path: file}."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    export = Export(export_dir)
+    names = mesh_names(export)
+    hair_ids = hair_geosets(hair_dbc, RACE_IDS[race], 0 if gender == 'Male' else 1)
+    sex = 'Male' if gender == 'Male' else 'Female'
+    model_name = f'{race}{sex}'
+    folder = f'Character\\{race}\\{sex}'
+    hd = f'{folder}\\HD'
+
+    # Retail images by role, from the meshes' materials
+    images = {}
+    materials = export.gltf['materials']
+    for node in (n for n in export.gltf['nodes'] if 'mesh' in n):
+        name = node['name'].removeprefix(export.gltf['nodes'][0]['name'] + '_')
+        spec = GEOSETS.get(name) or (([], HAIR) if name.startswith('Hair') else ([0], BODY) if
+                                     name.startswith('Geoset') else None)
+        if spec is None:
+            continue
+        material = export.gltf['meshes'][node['mesh']]['primitives'][0]['material']
+        texture = materials[material]['pbrMetallicRoughness']['baseColorTexture']['index']
+        image = export.gltf['images'][export.gltf['textures'][texture]['source']]['uri']
+        images.setdefault(spec[1], Path(export_dir) / image)
+
+    meshes, ids, roles = [], [], []
+    moved = set()
+    for name, (material, indices) in zip(names, export.meshes):
+        if name.startswith('Hair') and name not in GEOSETS:
+            spec = (hair_ids, HAIR)
+        elif name.startswith('Geoset'):
+            spec = None if len(np.unique(indices)) <= 4 else ([0], BODY)
+        else:
+            if name not in GEOSETS:
+                print(f'  {name}: not a known geoset, left out')
+                continue
+            spec = GEOSETS[name]
+        if spec is None:
+            continue
+        geosets, role = spec
+        if role == BODY:
+            moved.update(np.unique(indices).tolist())
+        meshes.append((material, indices))
+        ids.append(geosets)
+        roles.append(role)
+    moved = np.array(sorted(moved))
+    export.uv0[moved] = move_uvs(export.uv0[moved])
+    export.meshes = meshes
+
+    used_roles = [r for r in TEXTURE_ORDER if r in roles]
+    paths = {BODY: '', HAIR: '', EYES: f'{hd}\\{model_name}Eyes.blp', REFLECT: f'{hd}\\{model_name}EyeReflect.blp'}
+    types = {BODY: 1, HAIR: 6, EYES: 0, REFLECT: 0}
+    textures = [{'fileNameInternal': role, 'type': types[role], 'path': paths[role], 'wrap': role == HAIR}
+                for role in used_roles]
+    material_order = list(dict.fromkeys(roles))
+    units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
+              'materialIndex': material_order.index(role), 'priority': 0, **({'uvSet': -1} if role == REFLECT else {})}
+             for i, role in enumerate(roles)]
+    attachments, cameras, flags, collision = reference(reference_path, export)
+    meta = {
+        'textures': textures,
+        'textureCombos': list(range(len(used_roles))),
+        'materials': [{'flags': MATERIALS[r][0], 'blendingMode': MATERIALS[r][1]} for r in material_order],
+        'skin': {'textureUnits': units, 'submeshIds': ids},
+        'collisionBox': {'min': collision['min'], 'max': collision['max']},
+        'collisionSphereRadius': collision['radius'],
+    }
+    animations = [(anim_id, [(anim_id, v) for v in range(8)]) for anim_id in sorted(flags) if anim_id != 6]
+    used = {source for _, sources in animations for source in sources if source in export.animations}
+    for key in [k for k in export.animations if k not in used and k != (1, 0)]:
+        del export.animations[key]
+    thin_animations(export, used | {(1, 0)} if (1, 0) in export.animations else used)
+    files = convert(export_dir, meta, model_name, out_dir, folder, export=export, animations=animations,
+                    attachments=attachments, sequence_flags=flags, cameras=cameras)
+    result = {f'{folder}\\{f}': out_dir / f for f in files}
+
+    # Textures
+    with Image.open(images[BODY]) as image:
+        skin = skin_texture(image)
+    # (Underwear keeps the race's own textures: they paint the body regions, which have not moved.)
+    written = {
+        f'{model_name}Skin': skin,
+        f'{model_name}FaceUpper': region(skin, FACE_UPPER),
+        f'{model_name}FaceLower': region(skin, FACE_LOWER),
+    }
+    for role, stem in ((HAIR, 'Hair'), (EYES, 'Eyes'), (REFLECT, 'EyeReflect')):
+        if role in images:
+            with Image.open(images[role]) as image:
+                written[f'{model_name}{stem}'] = image.convert('RGBA')
+    for stem, image in written.items():
+        (out_dir / f'{stem}.blp').write_bytes(blp.encode(image))
+        result[f'{hd}\\{stem}.blp'] = out_dir / f'{stem}.blp'
+    return result
+
+
+def main():
+    if len(sys.argv) != 7:
+        sys.exit(__doc__)
+    for path, file in build(*sys.argv[1:]).items():
+        print(f'  {path} ({file.stat().st_size:,} bytes)')
+
+
+if __name__ == '__main__':
+    main()

@@ -138,6 +138,8 @@ class Model:
             bones = np.array(self.combos)[combo_start + self.props[rows]]
             w = v['w'].astype(float) / 255
             p = np.append(v['pos'], np.ones((vcount, 1)), axis=1)
+            pos[rows] = 0                       # submeshes may share vertices (one mesh as several geosets)
+            nrm[rows] = 0
             for k in range(4):
                 m = mats[bones[:, k]]
                 pos[rows] += w[:, k:k + 1] * np.einsum('nij,nj->ni', m, p)[:, :3]

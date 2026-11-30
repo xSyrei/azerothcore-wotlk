@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **HD character models, first test: the Blood Elves.** Blood Elf men and women now use retail's HD model: the new
+  body, face, eyes, hair and animations, wearing the same armor as before (old gear textures land in the right
+  places). For this test every skin, face, hair style and hair color choice shows one look; the full choices, the
+  other races, and helms fitted to the new heads follow. Blood Elf NPCs are dressed by the client the same way.
 - **Fixed across the board: magic damage no longer reads as a caster's only.** Wildcard gave an ability its roles by
   its damage, so every spell dealing magic damage was a Ranged one, and a Melee or Tank Hero never rolled the melee
   classes' spells: the Death Knight's Icy Touch, Death Coil and Howling Blast, the Paladin's Judgements, Exorcism and

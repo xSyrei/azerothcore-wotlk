@@ -342,7 +342,8 @@ def move_speed(export, key, planted):
 
 
 def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None, replace=None, move_speeds=None,
-            scale=1.0, center=False, spin=0.0, orbit=0.0, lift=0.0, texture_dir=None):
+            scale=1.0, center=False, spin=0.0, orbit=0.0, lift=0.0, texture_dir=None, export=None, animations=None,
+            attachments=None, sequence_flags=None, cameras=None):
     """texture_name: use the textures of that already converted model instead of writing its own; texture_dir:
     the folder its textures come from (the export's textures/ by default: another skin of the same model).
     replace: {animation id: sources} replacing (or adding) entries of ANIMATIONS; move_speeds: their move speeds.
@@ -351,10 +352,18 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     spin: its Stand turns it once about its up axis every spin seconds (its root bones'; retail's own spin is often
     texture scrolling, which a glTF has not); orbit: its mesh moved that many yards out (+X) first, so the spin
     carries it around the origin (a satellite circling whatever wears it); lift: the whole model raised that many
-    yards (an effect on a creature's feet floating above the ground)."""
+    yards (an effect on a creature's feet floating above the ground).
+
+    For character models (character_gltf_to_m2.py): export: an Export already prepared (geosets merged, UVs moved);
+    json_path may be the meta as a dict, whose textures may carry 'type' (the M2 texture type: 1 the body the
+    client composites, 6 the hair, 2 the cape) or 'path' (a texture the caller writes itself), whose skin may carry
+    'submeshIds' (each mesh's geoset id, or a list of them: the same mesh as several geosets), and whose layers
+    may use uvSet -1 (environment mapped: the eye's reflection); animations: the sequence list in place of ANIMATIONS; attachments: [(id, bone, position)] in place
+    of ATTACHMENTS; sequence_flags: {animation id: flags} in place of PLAYED_ONCE; cameras: [(type, fov, far, near,
+    position, target)]."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    export = Export(export_dir)
+    export = export or Export(export_dir)
     if scale != 1.0:
         export.positions = export.positions * scale
         export.pivots = export.pivots * scale
@@ -384,8 +393,9 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             if parent < 0:
                 channels[(bone, 'rotation')] = (times, turns)
         export.animations[(0, 0)] = (period, channels)
-    meta = json.loads(Path(json_path).read_text())
+    meta = json_path if isinstance(json_path, dict) else json.loads(Path(json_path).read_text())
     texture_files = [Path(t['fileNameInternal']).stem for t in meta['textures']]
+    texture_info = {Path(t['fileNameInternal']).stem: t for t in meta['textures']}
     bone_count = len(export.names)
     if bone_count > 255:
         raise ValueError(f'{bone_count} bones: M2 vertices index at most 256')
@@ -405,7 +415,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             if 'scrollfx' in texture and len(combo) > 1:
                 texture, uv_set = texture_files[combo[1]], 1
             layers = ((texture, unit.get('uvSet', uv_set), tuple(unit.get('scroll') or ())),)
-        if len(layers) > 2 or [uv for _, uv, _ in layers] not in ([0], [1], [0, 1]):
+        if len(layers) > 2 or [uv for _, uv, _ in layers] not in ([0], [1], [-1], [0, 1]):
             raise ValueError(f'texture unit {unit}: one layer, or two on UV sets 1 then 2')
         units.append((unit['skinSectionIndex'], layers, unit['materialIndex'], unit['priority']))
     used_textures = sorted({t for u in units for t, _, _ in u[1]}, key=lambda t: texture_files.index(t))
@@ -414,7 +424,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     scrolls = sorted({sc for u in units for _, _, sc in u[1] if sc})
     wrapping = {t for u in units for t, _, sc in u[1] if sc}
     if texture_name is None:
-        for texture in used_textures:
+        for texture in [t for t in used_textures if 'type' not in texture_info[t] and 'path' not in texture_info[t]]:
             with Image.open(Path(texture_dir or Path(export_dir) / 'textures') / f'{texture}.png') as image:
                 # The 3.3.5 client crashes loading a texture over 1024 pixels a side (an uncompressed one, at least).
                 if max(image.size) > MAX_TEXTURE:
@@ -422,7 +432,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
                     image = image.resize((max(1, int(image.width * shrink)), max(1, int(image.height * shrink))),
                                          Image.LANCZOS)
                 (out_dir / f'{name}_{texture}.blp').write_bytes(blp.encode(image))
-    texture_paths = [f'{client_dir}\\{texture_name or name}_{t}.blp' for t in used_textures]
+    texture_paths = [texture_info[t].get('path', '') if 'type' in texture_info[t] or 'path' in texture_info[t]
+                     else f'{client_dir}\\{texture_name or name}_{t}.blp' for t in used_textures]
 
     # Vertices: the used part of the pool, in mesh order.
     used = np.unique(np.concatenate([idx for _, idx in export.meshes]))
@@ -452,6 +463,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             sections.append((mesh_index, current, sorted(palette)))
 
     skin_vertices, skin_props, skin_indices, bone_combos, section_records, mesh_sections = [], [], [], [], [], {}
+    submesh_ids = meta['skin'].get('submeshIds') or [0] * len(export.meshes)
     for mesh_index, tris, palette in sections:
         local = {b: i for i, b in enumerate(palette)}
         order = sorted({int(v) for tri in tris for v in tri})
@@ -466,11 +478,14 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         center = pts.mean(axis=0)
         per_bone = np.zeros(bone_count)
         np.add.at(per_bone, bone_ids[order].ravel(), weights[order].ravel())
-        section_records.append(struct.pack('<10H3f3ff', 0, 0, vstart, len(order), istart,
-                                           len(tris) * 3, len(palette), len(bone_combos), influence,
-                                           int(per_bone.argmax()), *center, *center,
-                                           float(np.linalg.norm(pts - center, axis=1).max())))
-        mesh_sections.setdefault(mesh_index, []).append(len(section_records) - 1)
+        # A mesh may stand for several geosets (a list of ids): one submesh each over the same vertices.
+        ids = submesh_ids[mesh_index]
+        for submesh_id in ids if isinstance(ids, (list, tuple)) else (ids,):
+            section_records.append(struct.pack('<10H3f3ff', submesh_id, 0, vstart, len(order), istart,
+                                               len(tris) * 3, len(palette), len(bone_combos), influence,
+                                               int(per_bone.argmax()), *center, *center,
+                                               float(np.linalg.norm(pts - center, axis=1).max())))
+            mesh_sections.setdefault(mesh_index, []).append(len(section_records) - 1)
         bone_combos += palette
     if len(skin_vertices) > 0xFFFF or len(skin_indices) > 0xFFFF:
         raise ValueError(f'{len(skin_vertices)} skin vertices / {len(skin_indices)} indices: over 65535')
@@ -478,8 +493,9 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     # Sequences
     sequences = []                                         # (id, source key or DEAD, variation)
     replace = replace or {}
-    animations = [(a, replace.get(a, sources)) for a, sources in ANIMATIONS]
-    animations += [(a, sources) for a, sources in replace.items() if a not in dict(ANIMATIONS)]
+    base = animations if animations is not None else ANIMATIONS
+    animations = [(a, replace.get(a, sources)) for a, sources in base]
+    animations += [(a, sources) for a, sources in replace.items() if a not in dict(base)]
     for anim_id, sources in animations:
         found = [export.concatenate(s) if isinstance(s[0], tuple) else s for s in sources
                  if (all(p in export.animations for p in s) if isinstance(s[0], tuple) else s in export.animations)]
@@ -524,7 +540,10 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         moving = False
         for path in ('translation', 'rotation', 'scale'):
             refs = [key_arrays(source, b, path) for _, source, _ in sequences]
-            moving |= any(r[0][0] for r in refs)
+            if not any(r[0][0] for r in refs):          # never animated: an empty track
+                tracks += struct.pack('<HH2I2I', 0, NONE16, 0, 0, 0, 0)
+                continue
+            moving = True
             stamps = blob.array('II', [r[0] for r in refs])
             values = blob.array('II', [r[1] for r in refs])
             tracks += struct.pack('<HH2I2I', 1, NONE16, *stamps, *values)
@@ -563,7 +582,9 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         seq_hi = points.max(axis=0) + MESH_MARGIN
         seq_radius = float(np.linalg.norm(points, axis=1).max()) + MESH_MARGIN
         flags = SEQUENCE_IN_MODEL | (SEQUENCE_ONCE if anim_id in PLAYED_ONCE else 0)
-        if anim_id == 1:
+        if sequence_flags is not None:
+            flags = SEQUENCE_IN_MODEL | sequence_flags.get(anim_id, 0)
+        elif anim_id == 1:
             flags |= SEQUENCE_ONCE | SEQUENCE_HOLD
         sequence_data += struct.pack('<HHIfIhHIII3f3ffhH', anim_id, variation, duration, speed, flags,
                                      frequency, 0, 0, 0, 150, *seq_lo, *seq_hi, seq_radius,
@@ -581,7 +602,9 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     texture_data = b''
     for path, texture in zip(texture_paths, used_textures):
         ref = blob.add(path.encode() + b'\0', len(path) + 1)
-        texture_data += struct.pack('<II2I', 0, TEXTURE_WRAP_XY if texture in wrapping else 0, *ref)
+        info = texture_info[texture]
+        wrap = TEXTURE_WRAP_XY if texture in wrapping or info.get('wrap') else 0
+        texture_data += struct.pack('<II2I', info.get('type', 0), wrap, *ref)
     textures_ref = blob.add(texture_data, len(texture_paths))
     weights_ref = blob.add(struct.pack('<HH2I2I', 0, NONE16, *blob.array('II', [blob.array('I', [0])]),
                                        *blob.array('II', [blob.array('h', [0x7FFF])])), 1)
@@ -605,7 +628,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             transform_lookup += transforms
         unit_combos[layers] = (texture_at, transform_at)
     texture_lookup_ref = blob.array('H', texture_lookup)
-    uv_lookup_ref = blob.array('h', [0, 1])                # texture coordinate combos: UV set 1, UV set 2 (and both)
+    uv_lookup_ref = blob.array('h', [0, 1, -1])            # texture coordinate combos: UV set 1, UV set 2 (and both);
+    #                                                        environment mapped
     transparency_lookup_ref = blob.array('H', [0, 0])      # one or two layers at full weight
     transform_lookup_ref = blob.array('H', transform_lookup)
     periods, transform_data = [], b''
@@ -626,11 +650,11 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
 
     attachment_data = b''
     attachment_ids = []
-    for attachment_id, (bone_name, offset) in sorted(ATTACHMENTS.items()):
-        if bone_name not in export.names:
-            continue
-        bone = export.names.index(bone_name)
-        position = export.pivots[bone] + np.array(offset)
+    if attachments is None:
+        attachments = [(attachment_id, export.names.index(bone_name), export.pivots[export.names.index(bone_name)]
+                        + np.array(offset)) for attachment_id, (bone_name, offset) in sorted(ATTACHMENTS.items())
+                       if bone_name in export.names]
+    for attachment_id, bone, position in attachments:
         visible = struct.pack('<HH2I2I', 0, NONE16, *blob.array('II', [blob.array('I', [0])]),
                               *blob.array('II', [blob.array('B', [1])]))
         attachment_data += struct.pack('<IHH3f', attachment_id, bone, 0, *position) + visible
@@ -640,6 +664,18 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     for index, attachment_id in enumerate(attachment_ids):
         attachment_lookup[attachment_id] = index
     attachment_lookup_ref = blob.array('h', attachment_lookup)
+
+    camera_data = b''
+    for kind, fov, far, near, position, target in cameras or ():
+        # As Blizzard's: each track one key at 0 adding nothing (a spline key: value, in and out tangents)
+        def still(width):
+            stamps = blob.array('II', [blob.array('I', [0])])
+            keys = blob.array('II', [blob.array(f'{width * 3}f', [(0.0,) * (width * 3)])])
+            return struct.pack('<Hh2I2I', 0, -1, *stamps, *keys)
+        camera_data += struct.pack('<I3f', kind, fov, far, near) + still(3) + struct.pack('<3f', *position)
+        camera_data += still(3) + struct.pack('<3f', *target) + still(1)
+    cameras_ref = blob.add(camera_data, len(cameras)) if cameras else (0, 0)
+    camera_lookup_ref = blob.array('h', list(range(len(cameras)))) if cameras else (0, 0)
 
     collision_lo = meta['collisionBox']['min']
     collision_hi = meta['collisionBox']['max']
@@ -660,7 +696,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     header += struct.pack('<2I', 0, 0) * 3                                  # collision tris, verts, normals
     header += struct.pack('<2I', *attachments_ref) + struct.pack('<2I', *attachment_lookup_ref)
     header += struct.pack('<2I', 0, 0) * 2                                  # events, lights
-    header += struct.pack('<2I', 0, 0) * 2                                  # cameras + lookup
+    header += struct.pack('<2I', *cameras_ref) + struct.pack('<2I', *camera_lookup_ref)
     header += struct.pack('<2I', 0, 0) * 2                                  # ribbons, particles
     assert len(header) == 0x130
     blob.data[:0x130] = header
@@ -679,14 +715,15 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         texture_at, transform_at = unit_combos[layers]
         for part in mesh_sections.get(section, []):
             batch_data += struct.pack('<Bb11H', 16, priority, 0, part, part, NONE16, material, 0, len(layers),
-                                      texture_at, layers[0][1], 0, transform_at)
+                                      texture_at, 2 if layers[0][1] < 0 else layers[0][1], 0, transform_at)
             batch_count += 1
     batches_ref = skin.add(batch_data, batch_count)
     skin.data[:48] = struct.pack('<4s2I2I2I2I2II', b'SKIN', *lookup_ref, *tris_ref, *props_ref, *sections_ref,
                                  *batches_ref, BONES_PER_SECTION)
     (out_dir / f'{name}00.skin').write_bytes(bytes(skin.data))
 
-    files = [f'{name}.m2', f'{name}00.skin'] + ([] if texture_name else [f'{name}_{t}.blp' for t in used_textures])
+    files = [f'{name}.m2', f'{name}00.skin'] + ([] if texture_name else [
+        f'{name}_{t}.blp' for t in used_textures if 'type' not in texture_info[t] and 'path' not in texture_info[t]])
     print(f'Wrote {name}: {len(positions)} vertices, {len(skin_indices) // 3} triangles in {len(section_records)} '
           f'submeshes, {bone_count} bones ({sum(animated)} animated), {len(sequences)} sequences, '
           f'{len(attachment_ids)} attachments, {len(used_textures)} textures, {len(blob.data):,} bytes')
