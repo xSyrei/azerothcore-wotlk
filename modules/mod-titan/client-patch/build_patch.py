@@ -95,7 +95,7 @@ CHARACTERS = [
 ]
 # Races and sexes with retail's HD model (models/characters_hd/<race>_<sex>/, models/character_gltf_to_m2.py)
 HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male'), ('Draenei', 'Female'),
-                 ('Dwarf', 'Male'), ('Dwarf', 'Female')]
+                 ('Dwarf', 'Male'), ('Dwarf', 'Female'), ('Gnome', 'Female'), ('Human', 'Male'), ('Human', 'Female')]
 DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc', 'ItemDisplayInfo.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
@@ -133,12 +133,14 @@ def main():
             entries.append((path, retarget_character.build(HERE / retail, HERE / model)))
         # Retail's HD character models (models/character_gltf_to_m2.py's output, kept as built), at paths of their own
         # (Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2): a file at Blizzard's path never won over Blizzard's
-        # own patches in Data\\. patch_characters.py points the race's model rows there.
+        # own patches in Data\\. patch_characters.py points the race's model rows there. They go in an archive of
+        # their own, dist/patch-4.MPQ (installed as Data\\patch-4.MPQ): with them this one passed GitHub's 100 MB a file.
+        characters = []
         for race, sex in HD_CHARACTERS:
             source = HERE / 'models' / 'characters_hd' / f'{race.lower()}_{sex.lower()}'
             for f in sorted(source.iterdir()):
                 name = f.name.replace(f'{race}{sex}', f'{race}{sex}HD', 1) if f.suffix in ('.m2', '.skin') else f.name
-                entries.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
+                characters.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
 
         for spec in patch_spells.EFFECTS.values():
             shape = spec.get('shape', 'weapon')
@@ -215,6 +217,9 @@ def main():
         print(f'Wrote {out}:')
         for name, data in entries:
             print(f'  {name} ({len(data):,} bytes)')
+        out = HERE / 'dist' / 'patch-4.MPQ'
+        out.write_bytes(make_mpq.build(characters))
+        print(f'Wrote {out}: {len(characters)} HD character files, {out.stat().st_size:,} bytes')
 
 
 if __name__ == '__main__':

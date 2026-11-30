@@ -31,7 +31,7 @@ HAIR_FIELDS = 6                     # ID, Race, Sex, Variation (the style), Geos
 MODEL_FIELDS = 28                   # CreatureModelData: ID, Flags, ModelName, ...
 # (race id, race folder, sex): the races and sexes with an HD model (build_patch.py's HD_CHARACTERS)
 HD_CHARACTERS = [(10, 'BloodElf', 0), (10, 'BloodElf', 1), (11, 'Draenei', 0), (11, 'Draenei', 1), (3, 'Dwarf', 0),
-                 (3, 'Dwarf', 1)]
+                 (3, 'Dwarf', 1), (7, 'Gnome', 1), (1, 'Human', 0), (1, 'Human', 1)]
 SECTION_FIELDS = 10                 # CharSections: ID, Race, Sex, Section (0 skin), Texture[3], Flags, Variation, Color
 FACIAL_FIELDS = 8                   # CharacterFacialHairStyles: Race, Sex, Variation, Geoset[5] (the first 3: groups)
 

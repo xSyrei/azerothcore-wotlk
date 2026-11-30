@@ -4,7 +4,8 @@
 #   powershell -ExecutionPolicy Bypass -File "$HOME\azerothcore-wotlk\modules\mod-titan\client-patch\publish-client.ps1"
 #
 # Compares dist\patch-enUS-4/5/6/7/8.MPQ (gameplay, retextures, HD graphics, reflective water, atmosphere), the
-# Emberforge Engine (dist\Emberforge-d3d9.dll) and every file of AddOns\Emberforge_* with the live manifest, uploads
+# Emberforge Engine (dist\Emberforge-d3d9.dll), the HD character models (dist\patch-4.MPQ, installed as
+# Data\patch-4.MPQ) and every file of AddOns\Emberforge_* with the live manifest, uploads
 # only what changed, drops files no longer shipped (old addon files, ReShade), raises the version (1.0.2 -> 1.0.3,
 # or -Version 1.1.0)
 # and uploads the manifest last. Launchers then show Update. Purge Cloudflare's cache after.
@@ -21,6 +22,8 @@ foreach ($mpq in 'patch-enUS-4.MPQ', 'patch-enUS-5.MPQ', 'patch-enUS-6.MPQ', 'pa
     'patch-enUS-8.MPQ') {
     $local["Data/enUS/$mpq"] = Join-Path $here "dist\$mpq"
 }
+# The HD character models (models/characters_hd, build_patch.py): an archive of their own in the main Data folder
+$local['Data/patch-4.MPQ'] = Join-Path $here 'dist\patch-4.MPQ'
 # The Emberforge Engine (engine\, built by engine/build.sh): the launcher puts it in the game folder as d3d9.dll while
 # Lighting is on.
 $local['Emberforge-d3d9.dll'] = Join-Path $here 'dist\Emberforge-d3d9.dll'

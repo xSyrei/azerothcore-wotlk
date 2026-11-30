@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **HD Humans and Gnome women.** Human men and women and Gnome women use retail's HD models too (Gnome men to
+  follow), with retail's skin on the body as well as the face.
 - **HD Draenei and Dwarves.** Draenei and Dwarf men and women use retail's HD models too (hooves, tails, horns,
   beards and braids included), like the Blood Elves: one look per race for now, the full choices to come.
 - **Aspect of the Dragonhawk is rolled only with a ranged weapon.** Its dodge had anyone roll it (and tanks reroll
