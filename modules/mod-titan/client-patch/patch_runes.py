@@ -3575,3 +3575,85 @@ ICONS += [SWORN_ICON, PYRE_ICON, SILVER_ICON, RELIQUARY_ICON, WHISPERS_ICON, SER
           'Spell_Shadow_Dispersion',
           'Spell_Shadow_ShadowWordPain', 'Spell_Holy_GuardianSpirit', 'Spell_Shaman_AncestralAwakening',
           'Spell_Holy_InnerFire', 'Ability_Druid_TreeofLife', 'Spell_Holy_CircleOfRenewal']
+
+# ---- Batch 2's runes (94000 on: 30 ids a rune by its number, 94000 + (rune - 67) x 30): the aura, the 15 markers,
+# the spells (src/runes.cpp's striker runes). Their icons are the game's own until their art is painted.
+VENOM_ICON, NIGHT_ICON, TEMPEST_ICON = 'Ability_Rogue_Disembowel', 'Ability_Rogue_ShadowDance', 'Ability_Whirlwind'
+SPELLMOD_CHANCE_OF_SUCCESS = 18
+POISON_FLAGS = (0x2000 | 0x10000 | 0x10000000, 0, 0)    # Instant, Deadly and Wound Poison
+AMBUSH_FLAGS = (0x200, 0, 0)
+BATCH2_MODIFIERS = [
+    (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Shivved Venom', 'Seeping Venom', 'Cruel Venom'),
+                         ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
+                         ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Cold Venom', 'Envenomed Blades')]),
+    (94031, NIGHT_ICON, [('Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Premeditated Dark'),
+                         ('Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Dance of Shadows'),
+                         ("Shadow's Fuel", "Night's Edge", 'Fading Strike', "Clone's Gift", "Executioner's Shade")]),
+    (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Rending Gale', 'Mortal Gale'),
+                           ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Sunder Steel', 'Executing Steel'),
+                           ('Storm Rage', 'Steel Wind', 'Ceaseless Whirl', "Bladestorm's Eye", 'Death Wind')]),
+]
+BATCH2_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                      hidden=True)
+                 for first, icon, modifiers in BATCH2_MODIFIERS
+                 for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
+BATCH2_SPELLS += [
+    # The Venomweaver.
+    buff(94000, 'Rune of the Venomweaver', VENOM_ICON,
+         'Your poisons and Mutilate leave Toxin on the enemy; Envenom bursts it, and a Venom Cloud spreads your '
+         'Deadly Poison to the enemies around.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    harmful(94016, 'Toxin', 'Ability_Rogue_DualWeild', 'Toxin gathers here; Envenom bursts it.', DURATION_20S,
+            aura(AURA_DUMMY, 1, 0), NATURE),
+    strike(94017, 'Venom Burst', VENOM_ICON, NATURE, modifiers=True),
+    {key: value for key, value in ground(94018, 'Venom Cloud', 'Ability_Poisons', None, DURATION_3S).items()
+     if key != 'visual'},
+    heal(94019, 'Leeching Venom', 'Ability_Rogue_DualWeild', 'The burst mends you.'),
+    family_mod(94020, 'Envenomed Blades', 'Ability_Poisons', 'Your poisons have a 15% higher chance to apply.',
+               DURATION_6S, ROGUE_FAMILY, POISON_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CHANCE_OF_SUCCESS, 15),
+    # The Nightmantle.
+    {**buff(94030, 'Rune of the Nightmantle', NIGHT_ICON,
+            'Backstab and Hemorrhage gather Shades; at 5 the Nightmantle falls, and every Ambush calls a Shadow Clone '
+            'that strikes with you.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+     'procs': PROC_DONE_MELEE_AUTO_ATTACK},
+    buff(94046, 'Shade', 'Ability_Vanish', 'At 5 Shades the Nightmantle falls on you.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    family_mod(94047, 'Nightmantle', NIGHT_ICON, 'You fight as in Shadow Dance; Ambush costs 30 less Energy.',
+               DURATION_6S, ROGUE_FAMILY, AMBUSH_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -30),
+    strike(94048, 'Shadow Clone', 'Ability_Rogue_Ambush', SHADOW),
+    # The Tempest of Steel.
+    buff(94060, 'Rune of the Tempest of Steel', TEMPEST_ICON,
+         'Whirlwind sets a Steel Cyclone spinning through the pack; Heroic Strike and Cleave whip it.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(94076, 'Steel Cyclone', TEMPEST_ICON, PHYSICAL, modifiers=True),
+    buff(94077, 'Steel Cyclone', TEMPEST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
+    buff(94078, 'Whipped', 'Ability_Warrior_Cleave', '', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
+    dot(94079, 'Bleeding Steel', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    strike(94080, 'Bleeding Steel', 'Ability_Gouge', PHYSICAL),
+    heal(94081, 'Steel Wind', 'Ability_Warrior_SecondWind', 'A cyclone fading mends you.'),
+]
+for _spell in BATCH2_SPELLS:
+    _id = _spell['id']
+    if _id in (94000, 94030, 94060):               # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if 'procs' in _spell:
+        _spell['set'] = {**_spell['set'], 'ProcFlags': _spell.pop('procs'), 'ProcChance': 101}
+    if _id == 94016:                                # a stack a Toxin, 12 at most
+        _spell['set'] = {**_spell['set'], 'StackAmount': 12}
+    if _id in (94020, 94047):                       # lasting buffs, not one use
+        _spell['set'] = {**_spell['set'], 'ProcCharges': 0}
+    if _id in (94017, 94048, 94076, 94080):         # the rune's strikes never crit (a share of what was dealt)
+        _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+# Their looks, Blizzard's: Envenom's impact on the burst, Poison Cloud's green ground, the poisons' drip on the
+# Toxin; Vanish's puff for the Shades, Shadow Dance's wisps for the mantle, Ambush's strike for the clone; Cyclone's
+# tornado on the Steel Cyclone, Whirlwind's swirl on its cuts, Sweeping Strikes' gleam on a whipped one, Rupture's
+# blood, Flash Heal's light, Clearcasting's glow.
+for _visual, _ids in ((8144, (94017,)), (10397, (94018,)), (5100, (94016,)), (3077, (94019, 94081)),
+                      (2736, (94020,)), (255, (94046,)), (11827, (94047,)), (155, (94048,)), (8206, (94077,)),
+                      (223, (94076,)), (211, (94078,)), (250, (94079,)), (5119, (94080,))):
+    for _spell in BATCH2_SPELLS:
+        if _spell['id'] in _ids:
+            _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+SPELLS += BATCH2_SPELLS
+ICONS += [VENOM_ICON, NIGHT_ICON, TEMPEST_ICON, 'Ability_Rogue_DualWeild', 'Ability_Poisons', 'Ability_Vanish',
+          'Ability_Rogue_Ambush', 'Ability_Warrior_Cleave']
