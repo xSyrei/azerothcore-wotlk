@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Talent buffs stack.** A Hero's talents from several classes no longer cancel each other out: Abomination's Might,
+  Trueshot Aura and Unleashed Rage each add their attack power; Leader of the Pack and Rampage their critical strike;
+  Moonkin Aura and Elemental Oath their spell critical strike; Sanctified Retribution, Arcane Empowerment and Ferocious
+  Inspiration their damage; Swift Retribution and Improved Moonkin Form their haste; Tree of Life and Improved Devotion
+  Aura their healing; Inspiration and Ancestral Fortitude their armor. Improved Icy Talons also stacks with Windfury
+  Totem, and Demonic Pact and Totem of Wrath with Flametongue Totem.
 - **HD character models, first test: the Blood Elves.** Blood Elf men and women now use retail's HD model: the new
   body, face, eyes, hair and animations, wearing the same armor as before (old gear textures land in the right
   places). For this test every skin, face, hair style and hair color choice shows one look; the full choices, the

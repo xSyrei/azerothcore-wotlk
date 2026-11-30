@@ -159,9 +159,17 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (-11180, 16, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0),
 (-29723, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0);
 
--- Abomination's Might (a passive aura of 5-10% attack power and 1-2% Strength in this data) shared an exclusive group
--- with Trueshot Aura and Unleashed Rage (1029): a Hero with two of them kept one, its Strength lost. Out of it.
-DELETE FROM `spell_group` WHERE `id` = 1029 AND `spell_id` = -1026;
+-- The talents' party buffs stack: a Hero holds several classes' talents, and each was worth only the strongest of its
+-- kind (Abomination's Might, Trueshot Aura and Unleashed Rage were one 10% attack power). Their exclusive groups go,
+-- or the talents leave them where a class ability shares the group (Windfury Totem, Flametongue Totem stay one each):
+-- 1029 attack power % (Abomination's Might, Trueshot Aura, Unleashed Rage), 1025 physical crit (Leader of the Pack,
+-- Rampage), 1036 spell crit (Moonkin Aura, Elemental Oath), 1056 damage done (Sanctified Retribution, Arcane
+-- Empowerment, Ferocious Inspiration), 1054 haste (Swift Retribution, Improved Moonkin Form), 1094 healing taken
+-- (Tree of Life, Improved Devotion Aura), 1095 armor from criticals (Inspiration, Ancestral Fortitude); 1022 melee
+-- haste loses Improved Icy Talons, 1048 spell power loses Demonic Pact and Totem of Wrath.
+DELETE FROM `spell_group` WHERE `id` IN (1029, 1025, 1036, 1056, 1054, 1094, 1095);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (1029, 1025, 1036, 1056, 1054, 1094, 1095);
+DELETE FROM `spell_group` WHERE (`id` = 1022 AND `spell_id` = -1020) OR (`id` = 1048 AND `spell_id` IN (-1047, -1046));
 
 -- Demonic Aegis (every rank) recalculates the Demon Armor or Fel Armor already up as it comes; Focused Rage (every
 -- rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp, spell_titan_demonic_aegis,
