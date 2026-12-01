@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **HD characters run properly again**: their walk and run played too fast for the speed they moved (up to 2.5
+  times on a Dwarf), which looked like hopping. They now use the original models' movement speeds. Client patch
+  (patch-4.MPQ): update it.
 - **New mount: the Swift Phantom Stalker** (Reins of the Swift Phantom Stalker, item 910030): the Swift Spectral
   Tiger in a new spectral teal, body and saddle. A 100% ground mount (Expert Riding). Client patch: update it.
 - **A rerolled capstone is never lost**: the new capstone is checked once the old one is gone and learned again if

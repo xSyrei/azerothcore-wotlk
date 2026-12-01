@@ -343,7 +343,7 @@ def move_speed(export, key, planted):
 
 def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None, replace=None, move_speeds=None,
             scale=1.0, center=False, spin=0.0, orbit=0.0, lift=0.0, texture_dir=None, export=None, animations=None,
-            attachments=None, sequence_flags=None, cameras=None):
+            attachments=None, sequence_flags=None, cameras=None, sequence_speeds=None):
     """texture_name: use the textures of that already converted model instead of writing its own; texture_dir:
     the folder its textures come from (the export's textures/ by default: another skin of the same model).
     replace: {animation id: sources} replacing (or adding) entries of ANIMATIONS; move_speeds: their move speeds.
@@ -360,7 +360,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     'submeshIds' (each mesh's geoset id: a mesh wanted as several geosets is listed once per geoset), and whose
     layers may use uvSet -1 (environment mapped: the eye's reflection); animations: the sequence list in place of
     ANIMATIONS; attachments: [(id, bone, position)] in place of ATTACHMENTS; sequence_flags: {animation id: flags}
-    in place of PLAYED_ONCE; cameras: [(type, fov, far, near, position, target)]."""
+    in place of PLAYED_ONCE; cameras: [(type, fov, far, near, position, target)]; sequence_speeds: {animation id:
+    move speed} in place of the foot-travel estimate (a character's: its reference model's)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     export = export or Export(export_dir)
@@ -571,6 +572,11 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         speed = speeds.get(anim_id, 0.0) if source == (anim_id, 0) or anim_id in SAME_SPEED else 0.0
         if anim_id in replace:
             speed = (move_speeds or {}).get(anim_id, 0.0)
+        elif sequence_speeds is not None and anim_id in sequence_speeds:
+            # The reference model's own (a character's: run 6.94 at the player's 7 yards a second): the client plays
+            # a movement animation at the speed moved over this, and the foot-travel estimate ran short (run 2.8 to
+            # 6.2: the HD characters' runs played up to 2.5 times too fast, hopping).
+            speed = sequence_speeds[anim_id]
         points = np.concatenate([np.einsum('bij,bj->bi', pose(export, key, t), homogeneous)[:, :3]
                                  for t in np.linspace(0, duration, 6)] + [positions])
         variations = [s for s in sequences if s[0] == anim_id]

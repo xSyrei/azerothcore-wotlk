@@ -401,13 +401,15 @@ def reference(model_path, export, head_vertices):
             position, target = position * scale, target * scale
         cameras.append((kind, fov, far, near, position, target))
 
-    flags = {}
-    for anim_id, _, _, _, sequence_flags, *_ in model.sequences:
+    flags, speeds = {}, {}
+    for anim_id, variation, _, speed, sequence_flags, *_ in model.sequences:
         flags.setdefault(anim_id, sequence_flags & ~0x20 & ~0x40)
+        if variation == 0:
+            speeds.setdefault(anim_id, speed)
     collision = struct.unpack_from('<7f', data, 0xBC)
     collision = {'min': [c * scale for c in collision[:3]], 'max': [c * scale for c in collision[3:6]],
                  'radius': collision[6] * scale}
-    return attachments, cameras, flags, collision, helpers
+    return attachments, cameras, flags, collision, helpers, speeds
 
 
 def add_helpers(export, helpers, used):
@@ -518,7 +520,7 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
               'materialIndex': material_order.index(role), 'priority': 0} for i, role in enumerate(roles)]
     head_vertices = sorted({int(v) for (_, piece), role in zip(meshes, roles) if role == HEAD for v in piece})
-    attachments, cameras, flags, collision, helpers = reference(reference_path, export, head_vertices)
+    attachments, cameras, flags, collision, helpers, speeds = reference(reference_path, export, head_vertices)
     meta = {
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),
@@ -546,7 +548,7 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
     thin_animations(export, used | {(1, 0)} if (1, 0) in export.animations else used)
     add_helpers(export, helpers, used | {(1, 0)} if (1, 0) in export.animations else used)
     files = convert(export_dir, meta, model_name, out_dir, folder, export=export, animations=animations,
-                    attachments=attachments, sequence_flags=flags, cameras=cameras)
+                    attachments=attachments, sequence_flags=flags, cameras=cameras, sequence_speeds=speeds)
     result = {f'{folder}\\{f}': out_dir / f for f in files}
 
     # Textures: the head and extras cut from the body texture (DXT: smoother than 256 colors over a face), the rest
