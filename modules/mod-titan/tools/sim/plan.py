@@ -9,7 +9,8 @@ Sinister Strike, Trueshot for Aimed Shot: REPLACEMENTS) is the kit ability in it
 Each rune's levers are solved against its best build:
 - single target: the best build TARGET_SINGLE times the kit alone;
 - pack of 5: at most PACK_MOST times;
-- both: what the rune makes at most RUNE_SHARE_MOST of the total (the kit carries the rest).
+- both: what the rune makes about RUNE_SHARE_TARGET of the total, a little more than the rest of the kit (its own
+  effects and the kit abilities it plays into both matter; the rune's slightly more, to play into it).
 Tanks (scored on the rune alone, no kit baseline): one scale on all the rune does, to TANK_TARGET % of maximum
 health a second on one enemy, at most TANK_PACK_MOST on a pack.
 
@@ -23,7 +24,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parent.parent / 'client-patch' / 'AddOns' / 'Emberforge_Runes' / 'Catalog.lua'
-TARGET_SINGLE, PACK_MOST, PACK_LEAST, RUNE_SHARE_MOST = 2.0, 3.5, 1.5, 0.40
+TARGET_SINGLE, PACK_MOST, PACK_LEAST, RUNE_SHARE_TARGET = 2.0, 3.5, 1.5, 0.52
+RUNE_SHARE_LEAST, RUNE_SHARE_MOST = 0.45, 0.60          # the band a rune is on target in
+RUNE_SCALE_MOST = 2.0                                   # a weak rune's own effects may double to reach its share
 TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
 AMPLIFY_MOST, KIT_BONUS_MOST = 2.0, 1.5
 RUNE_SCALE_LEAST = 0.10                 # a rune keeps at least a tenth of its own effects: its mechanic stays
@@ -107,14 +110,14 @@ def solve(single, pack, amp_most=AMPLIFY_MOST, bonus_most=KIT_BONUS_MOST):
     """Multipliers (on linked, on the rest of the kit, on rune) for the targets, by a grid search."""
     import numpy as np
     k, g, r = np.meshgrid(np.arange(0.30, amp_most + 1e-9, 0.02), np.arange(1.0, bonus_most + 1e-9, 0.02),
-                          np.arange(RUNE_SCALE_LEAST, 1.0001, 0.01), indexing='ij')
+                          np.arange(RUNE_SCALE_LEAST, RUNE_SCALE_MOST + 1e-9, 0.01), indexing='ij')
     score = np.zeros_like(k)
     for i, (b, o, l, n) in enumerate((single, pack)):
         if b <= 0:
             continue
         t = o * g + l * k + n * r
         share = np.where(t > 0, n * r / np.maximum(t, 1e-9), 0.0)
-        score += np.maximum(0.0, share - RUNE_SHARE_MOST) ** 2 * 400
+        score += (share - RUNE_SHARE_TARGET) ** 2 * 400
         m = t / b
         if i == 0:
             score += (m - TARGET_SINGLE) ** 2 * 10
