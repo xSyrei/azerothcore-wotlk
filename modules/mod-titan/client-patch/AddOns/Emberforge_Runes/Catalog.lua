@@ -2514,10 +2514,10 @@ EmberforgeRunesCatalog = {
       spentWith = "Recall Glaive",
       resource = "Charges, up to 5 (7)",
       core = "Throw Glaive buries a Fel Glaive in its first target for 10 sec (Anchored); while it is buried, Throw " ..
-          "Glaive becomes Recall Glaive (no cooldown of its own). Each Chaos Strike on the Anchored enemy deals 5% " ..
+          "Glaive becomes Recall Glaive (no cooldown of its own). Each Chaos Strike on the Anchored enemy deals 15% " ..
           "more for each Charge already there, then adds a Charge, up to 5; Blade Dance on it adds one (once a " ..
           "dance) and Eye Beam one every 0.5 sec. Recall Glaive, or the glaive running out, rips it back to your " ..
-          "hand: every enemy on the line between you takes 10% of your attack power plus 7% a Charge as Shadow " ..
+          "hand: every enemy on the line between you takes 80% of your attack power plus 40% a Charge as Shadow " ..
           "damage, the Anchored enemy double. It can critically strike, and grows with your Shadow damage bonuses. " ..
           "Fel Rush through the Anchored enemy recalls it at 60%, the dash its line.",
       loop = "Throw Glaive buries the glaive in the enemy; Chaos Strike (and Blade Dance) it up to 5 Charges, " ..
@@ -4085,7 +4085,7 @@ EmberforgeRunesCatalog = {
       core = "Blade Dance spins up a Fel Storm where you stand, for 6 sec. Eye Beam tears open a Greater Fel " ..
           "Storm at its target, for 12 sec: 50% stronger and wider. Up to 3 storms rage at a time (the oldest " ..
           "fades). A storm whirls to another enemy every second (one within 10 yards of it, the ones it has not " ..
-          "struck first) and strikes every enemy within 5 yards of it (the Greater 7) for 1.25% of your attack " ..
+          "struck first) and strikes every enemy within 5 yards of it (the Greater 7) for 13% of your attack " ..
           "power as Fire damage, 20% more for each different enemy it has struck (up to 5).",
       loop = "Havoc as ever; Blade Dance and Eye Beam on cooldown raise the storms, Chaos Strike between.",
       mods = {

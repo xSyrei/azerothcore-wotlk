@@ -2132,13 +2132,13 @@ namespace
     };
 
     // The Returning Glaive's tuning: Throw Glaive buries the glaive in its first target for 10 sec (Anchored), Recall
-    // Glaive in its place. Chaos Strike there deals 5% more a Charge, then adds one (5 at most); Blade Dance adds one
+    // Glaive in its place. Chaos Strike there deals 15% more a Charge, then adds one (5 at most); Blade Dance adds one
     // (once a dance), Eye Beam one every 0.5 sec. The recall (Recall Glaive, or the glaive running out) cuts every
-    // enemy on the line between them and the Hero (1.5 yards either side) for 10% of attack power plus 7% a Charge as
+    // enemy on the line between them and the Hero (1.5 yards either side) for 80% of attack power plus 40% a Charge as
     // Shadow, the Anchored double. Fel Rush through it recalls it at 60%, the dash its line.
     constexpr int32 ANCHOR_MS = 10000, DEEP_ANCHOR_MS = 15000;
     constexpr uint8 GLAIVE_CHARGES = 5, DEEP_CHARGES = 7, FULL_CATCH = 5;
-    constexpr float GLAIVE_STRIKE_MORE = 0.05f, RECALL_AP = 0.10f, RECALL_CHARGE_AP = 0.07f, RECALL_ANCHORED = 2.0f;
+    constexpr float GLAIVE_STRIKE_MORE = 0.15f, RECALL_AP = 0.80f, RECALL_CHARGE_AP = 0.40f, RECALL_ANCHORED = 2.0f;
     constexpr float RECALL_HALF_WIDTH = 1.5f, FEL_RUSH_RECALL = 0.6f;
     constexpr uint32 EYE_CHARGE_MS = 500, DANCE_CHARGE_MS = 1500, FEL_RUSH_DASH_MS = 200;
     // Its options: Deep Anchor (15 sec, 7 Charges), Twin Glaives (a second in the ricochet target: its Charges the
@@ -2924,9 +2924,9 @@ namespace
     // The Fel Tempest's tuning (71_FelTempest.md). Blade Dance spins up a Fel Storm where the Hero stands (6 sec);
     // Eye Beam tears open a Greater one at its target (12 sec, 50% stronger, a 7 yard reach). 3 at a time (the
     // oldest fades). Every second a storm whirls to another enemy within 10 yards of it (those it has not struck
-    // first) and strikes every enemy within 5 yards for 1.25% of attack power as Fire, 20% more for each different
+    // first) and strikes every enemy within 5 yards for 13% of attack power as Fire, 20% more for each different
     // enemy it has struck (5 at most).
-    constexpr float FEL_STORM_AP = 0.0125f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
+    constexpr float FEL_STORM_AP = 0.13f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
     constexpr float STORM_REACH = 5.0f, GREATER_STORM_REACH = 7.0f, STORM_WHIRL_RANGE = 10.0f, STORM_SCALE = 0.6f;
     constexpr float GREATER_STORM_SCALE = 0.9f;
     constexpr uint8 STORM_GROW_MOST = 5;
@@ -18853,12 +18853,34 @@ namespace
         return state.GlaiveTarget ? ObjectAccessor::GetUnit(*player, state.GlaiveTarget) : nullptr;
     }
 
-    // Recall Glaive in Throw Glaive's place while a glaive is buried.
+    // Recall Glaive in Throw Glaive's place on the action bars while a glaive is buried. Both stay known while the
+    // rune is bound (only the buttons swap): unlearning Recall Glaive and hiding Throw Glaive at every throw and catch
+    // (ReplaceAbility) left the button empty when the client lost the swap back.
     void TeachGlaive(Player* player)
     {
-        bool on = player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && !StateOf(player).GlaiveTarget.IsEmpty();
-        if (on != player->HasSpell(SPELL_RECALL_GLAIVE))
-            LegendaryRunes::ReplaceAbility(player, SPELL_RECALL_GLAIVE, { SPELL_THROW_GLAIVE }, on);
+        uint32 known = KnownRank(player, SPELL_THROW_GLAIVE);
+        bool bound = player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && known;
+        bool buried = bound && !StateOf(player).GlaiveTarget.IsEmpty();
+        LegendaryRunes::Conceal(player, { SPELL_THROW_GLAIVE }, false);
+        if (bound && !player->HasSpell(SPELL_RECALL_GLAIVE))
+            player->learnSpell(SPELL_RECALL_GLAIVE);
+        bool swapped = false;
+        for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
+        {
+            ActionButton const* action = player->GetActionButton(button);
+            if (!action || action->GetType() != ACTION_BUTTON_SPELL)
+                continue;
+            uint32 spellId = action->GetAction();
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+            if (buried && info && info->GetFirstRankSpell()->Id == SPELL_THROW_GLAIVE)
+                swapped = player->addActionButton(button, SPELL_RECALL_GLAIVE, ACTION_BUTTON_SPELL) || swapped;
+            else if (!buried && spellId == SPELL_RECALL_GLAIVE && known)
+                swapped = player->addActionButton(button, known, ACTION_BUTTON_SPELL) || swapped;
+        }
+        if (!bound && player->HasSpell(SPELL_RECALL_GLAIVE))
+            player->removeSpell(SPELL_RECALL_GLAIVE, SPEC_MASK_ALL, false);
+        if (swapped)
+            player->SendActionButtons(1);
     }
 
     // The Charges shown on the glaives' enemies (the Anchored stacks; the stack 1 at none).
@@ -18947,7 +18969,7 @@ namespace
     }
 
     // The recall (share of it: Fel Rush's 60%), along the line from `from` (the Hero; Fel Rush: the dash's start) to
-    // `to` (none given: where the glaive lies): 10% of attack power plus 7% a Charge, the Hero's Shadow bonuses in it;
+    // `to` (none given: where the glaive lies): 80% of attack power plus 40% a Charge, the Hero's Shadow bonuses in it;
     // the catch's options; Throw Glaive back.
     void GlaiveRecall(Player* player, float share, Position const& from, Position const* to = nullptr,
         bool stun = false)
@@ -18990,7 +19012,7 @@ namespace
         Trace(player, Acore::StringFormat("Glaive recalled: {} Charges", charges));
     }
 
-    // Chaos Strike: 5% more a Charge on the Anchored enemy (Blurred Catch: 25% more on any while it lasts).
+    // Chaos Strike: 15% more a Charge on the Anchored enemy (Blurred Catch: 25% more on any while it lasts).
     float GlaiveStrikeDamage(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -20378,7 +20400,7 @@ namespace
         body->GetMotionMaster()->MovePoint(0, next->GetPositionX(), next->GetPositionY(), next->GetPositionZ());
     }
 
-    // The storm strikes every enemy in its reach: 1.25% of attack power as Fire, 20% more for each different enemy
+    // The storm strikes every enemy in its reach: 13% of attack power as Fire, 20% more for each different enemy
     // it has struck (5 at most), the Greater 50% more, the Fire bonuses in it; Raging Winds, Gathering Storm, Fel
     // Brand, Searing Winds, Dancing Tempest.
     void FelTempestStrike(Player* player, State::FelStorm& storm)

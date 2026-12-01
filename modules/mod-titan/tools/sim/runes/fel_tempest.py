@@ -39,7 +39,7 @@ SLOTS = [
 
 # ---- the core -------------------------------------------------------------------------------------------------
 STORM_SEC, GREATER_SEC, STORMS = 6.0, 12.0, 3
-STORM_AP, GREATER_MORE = 0.0125, 1.5
+STORM_AP, GREATER_MORE = 0.13, 1.5            # was 0.0125 (1.25x: far under the band)
 GROW, GROW_MOST = 0.20, 5
 REACH_HITS = {5: 3, 7: 4, 8: 5, 10: 5}               # a storm's reach (yards): the pack's enemies it first finds
 # ---- slot 1: Storm --------------------------------------------------------------------------------------------

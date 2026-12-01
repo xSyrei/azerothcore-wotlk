@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Fel Tempest hits much harder**: a Fel Storm strikes for 13% of attack power (was 1.25%). It was the weakest
+  damage rune by far.
+- **Returning Glaive hits much harder**: the recall cuts for 80% of attack power plus 40% a Charge (was 10% plus 7%),
+  and Chaos Strike deals 15% more a Charge on the Anchored enemy (was 5%).
+- **Recall Glaive no longer empties its action button**: catching the glaive puts Throw Glaive back on the bar.
+  Recall Glaive now stays in the spellbook while the rune is bound; only the button swaps.
 - **Demon Hunter abilities with two-handers**: any melee weapon in each hand now works, two two-handers included
   (Titan's Grip). Client patch: update it.
 - **Dodge, Parry and Block Rating cap at 25% each**: past that, more of the rating adds nothing. Agility, Defense,

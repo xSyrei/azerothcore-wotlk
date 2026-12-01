@@ -96,7 +96,7 @@ if BEFORE:
     TWIN_SHARE = 1.0
     ANCHORED_MULT = 2.0
 else:
-    RECALL_AP, RECALL_PER_CHARGE, CHAOS_PER_CHARGE = 0.10, 0.07, 0.05     # dossier 0.30, 0.15, 0.10
+    RECALL_AP, RECALL_PER_CHARGE, CHAOS_PER_CHARGE = 0.80, 0.40, 0.15     # was 0.10, 0.07, 0.05 (1.3x)
     CHARGES, ANCHOR_SECONDS = 5, 10.0
     DEEP_CHARGES, DEEP_SECONDS = 7, 15.0
     SEARING_AP = 0.04                                                       # dossier 0.08
