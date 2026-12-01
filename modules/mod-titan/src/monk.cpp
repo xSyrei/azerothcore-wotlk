@@ -117,7 +117,7 @@ namespace
 
         std::vector<Unit*> injured;
         for (Unit* ally : FriendsAround(monk, monk, CRANES_GUST_RANGE))
-            if (ally->IsAlive() && !ally->IsFullHealth() && ally->GetEntry() != NPC_CHI_JI)
+            if (ally->IsAlive() && ally->GetEntry() != NPC_CHI_JI)   // full health too: most injured first
                 injured.push_back(ally);
         std::sort(injured.begin(), injured.end(),
             [](Unit* a, Unit* b) { return a->GetHealthPct() < b->GetHealthPct(); });
@@ -247,7 +247,7 @@ class spell_titan_monk_renewing_mist_cast : public SpellScript
             return;
         Unit* next = nullptr;
         for (Unit* ally : FriendsAround(target, caster, RANGE))
-            if (ally != target && ally->IsAlive() && !ally->IsFullHealth()
+            if (ally != target && ally->IsAlive()       // full health too (testing a healer alone): most injured
                 && !ally->GetAuraOfRankedSpell(SPELL_RENEWING_MIST, caster->GetGUID())
                 && (!next || ally->GetHealthPct() < next->GetHealthPct()))
                 next = ally;
@@ -331,7 +331,7 @@ class spell_titan_monk_jade_wind_heal : public SpellScript
         targets.remove_if([](WorldObject* target)
         {
             Unit* unit = target->ToUnit();
-            return !unit || unit->IsFullHealth();
+            return !unit;                   // full health too: most injured first
         });
         targets.sort([](WorldObject* a, WorldObject* b)
             { return a->ToUnit()->GetHealthPct() < b->ToUnit()->GetHealthPct(); });

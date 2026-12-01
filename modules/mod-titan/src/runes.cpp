@@ -5604,7 +5604,7 @@ namespace
         if (!InParagon(player, ally) || heal <= 0.0f || !Ready(state.ParagonShockAt, PARAGON_SHOCK_EVERY_MS))
             return;
         for (Unit* other : MostInjured(player, STAR_RANGE))
-            if (other != ally && !other->IsFullHealth() && other->IsWithinDistInMap(ally, PARAGON_SHOCK_RANGE))
+            if (other != ally && other->IsWithinDistInMap(ally, PARAGON_SHOCK_RANGE))
             {
                 state.ParagonShockAt = Now();
                 float second = heal * PARAGON_SHOCK_SHARE;
@@ -5732,7 +5732,6 @@ namespace
         if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || light)
         {
             for (Unit* ally : MostInjured(player, radius))
-                if (!ally->IsFullHealth())
                 {
                     int32 heal = std::max<int32>(1, int32(ParagonSupport(player, output, false)
                         * (light ? HEALING_LIGHT_SHARE : MERCIFUL_SHARE)));
@@ -6135,7 +6134,7 @@ namespace
         std::vector<Unit*> allies;
         auto consider = [&](Player* ally)
         {
-            if (ally != except && ally->IsAlive() && !ally->IsFullHealth() && ally->IsInMap(player)
+            if (ally != except && ally->IsAlive() && ally->IsInMap(player)     // full health too: most injured first
                 && ally->IsWithinDistInMap(center, range))
                 allies.push_back(ally);
         };
@@ -6148,10 +6147,11 @@ namespace
         return allies;
     }
 
-    // A heal's effective share on the ally now (no overhealing).
-    int32 Effective(Unit* ally, int32 amount)
+    // What a heal counts for the runes that follow it (the Wellspring's fill, the Wandering Mist's spill): the heal as
+    // cast, overhealing included, so they work on full-health allies (a healer tested alone did nothing).
+    int32 Effective(Unit* /*ally*/, int32 amount)
     {
-        return std::max<int32>(0, std::min<int32>(amount, int32(ally->GetMaxHealth() - ally->GetHealth())));
+        return std::max<int32>(0, amount);
     }
 
     // An absorb or heal over time of the Hero's on the ally, refreshed rather than stacked.
@@ -6845,7 +6845,7 @@ namespace
                 }
             }
         }
-        if (HasGraveMarker(player, MOD_GRAVE_WARD) && hit && !player->IsFullHealth())
+        if (HasGraveMarker(player, MOD_GRAVE_WARD) && hit)
         {
             int32 heal = std::max<int32>(1, int32(player->GetMaxHealth() * GRAVE_WARD_PCT / 100.0f
                 * float(std::min(hit, GRAVE_WARD_ENEMIES))));
@@ -11688,7 +11688,7 @@ namespace
             + (HasSeraphMarker(player, MOD_ASCENSION) ? ASCENSION_CRIT : 0.0f);
         std::vector<Unit*> allies = { target };
         for (Unit* ally : PartyNear(player, target, FLARE_RANGE))
-            if (ally != target && !ally->IsFullHealth() && allies.size() < FLARE_ALLIES)
+            if (ally != target && allies.size() < FLARE_ALLIES)
                 allies.push_back(ally);
         uint32 rejuvenation = HasSeraphMarker(player, MOD_REJUVENATING_FLARE)
             ? KnownRank(player, SPELL_REJUVENATION) : 0;
@@ -14944,7 +14944,7 @@ namespace
         // On the Hero's Earth Shield bearer: 30% of spell power to one injured ally within 10 yards (no charge).
         if (bearer->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, player->GetGUID()))
             for (Unit* ally : InjuredNear(player, bearer, EARTH_RANGE))
-                if (ally != bearer && !ally->IsFullHealth())
+                if (ally != bearer)
                 {
                     Mend(player, ally, SPELL_STAR_PULSE, StarPulse(player, bearer) * EARTH_ARRIVAL_SHARE);
                     break;
@@ -15076,7 +15076,7 @@ namespace
         if (HasGuidingMarker(player, MOD_EARTHEN_STAR)
             && bearer->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, player->GetGUID()))
             for (Unit* ally : InjuredNear(player, bearer, EARTH_RANGE))
-                if (ally != bearer && !ally->IsFullHealth())
+                if (ally != bearer)
                 {
                     Mend(player, ally, SPELL_STAR_PULSE, base * EARTHEN_SHARE);
                     break;
@@ -15086,7 +15086,7 @@ namespace
                 ExtendAura(rejuvenation, MOONLIT_EXTEND_MS, MOONLIT_MOST_MS);
         if (HasGuidingMarker(player, MOD_SHARED_LIGHT))
             for (Unit* ally : InjuredNear(player, bearer, SHARED_RANGE))
-                if (ally != bearer && !ally->IsFullHealth())
+                if (ally != bearer)
                 {
                     Mend(player, ally, SPELL_STAR_PULSE, heal * SHARED_SHARE);
                     break;

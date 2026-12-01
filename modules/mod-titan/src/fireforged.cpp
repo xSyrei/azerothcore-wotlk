@@ -313,15 +313,13 @@ public:
         }
     }
 
-    // A heal: Gentle Remedy, the heal procs (an effective heal only; below 40% before it; on oneself).
+    // A heal: Gentle Remedy, the heal procs (on a full-health ally too; below 40% before it; on oneself).
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
         Player* player = healer ? healer->ToPlayer() : nullptr;
         if (!player || !target || !heal || IsItemEffect(spellInfo))
             return;
         heal = uint32(float(heal) * Percent(player, SPECIAL_DIRECT_HEAL));
-        if (target->IsFullHealth())
-            return;
         bool low = target->HealthBelowPct(int32(LOW_HEALTH));
         Proc(player, TRIGGER_HEAL, target);
         if (low)

@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Every heal and rune effect works at full health.** Effects that followed only the healing that landed (the
+  Wellspring's fill, the Wandering Mist's spill-over and their options, the heal procs on Firepit and Cache gear)
+  now count the heal as cast, and heals that pick an injured ally (Chi-Ji's Crane's Gust, Dancing Mists, the
+  Paragon's Holy Shock and Merciful Ground, Seraphic Flare, the Guiding Star's Earthen and Shared Light, Grave Ward,
+  the rune tiers' extra heals) still pick the most injured first, but a full-health ally too when nobody is hurt.
+  Healers can test alone.
 - **The Deathcaller reworked: a ranged Death Knight that can perform.** Its kit ran on attack power a ranged Hero
   does not have. While it is bound, spell power drives your Death Knight spells (each point counts as 3.5 attack
   power for Death Coil, Icy Touch, Howling Blast, Death and Decay and your diseases). Each disease tick gives 5

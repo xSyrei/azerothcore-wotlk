@@ -270,7 +270,7 @@ namespace
         Cell::VisitObjects(center, searcher, range);
         std::vector<Unit*> allies;
         for (Unit* unit : found)
-            if (unit->IsAlive() && !unit->IsFullHealth() && !skip.count(unit->GetGUID())
+            if (unit->IsAlive() && !skip.count(unit->GetGUID())     // full health too: most injured first
                 && player->IsValidAssistTarget(unit))
                 allies.push_back(unit);
         std::sort(allies.begin(), allies.end(), [](Unit* a, Unit* b) { return a->GetHealthPct() < b->GetHealthPct(); });
