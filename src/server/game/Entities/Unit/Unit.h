@@ -2102,6 +2102,9 @@ public:
     int32 m_baseSpellCritChance;
 
     float m_modAttackSpeedPct[3];
+    // Project Emberforge: a player's haste, added up (ApplyAttackTimePercentMod / ApplyCastTimePercentMod), in percent
+    float m_additiveAttackHaste[3] = {};
+    float m_additiveCastHaste = 0.0f;
 
     typedef std::unordered_multimap<uint32 /*type*/, uint32 /*spellId*/> SpellImmuneContainer;
     SpellImmuneContainer m_spellImmune[MAX_SPELL_IMMUNITY];

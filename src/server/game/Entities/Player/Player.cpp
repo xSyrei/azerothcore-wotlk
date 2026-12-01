@@ -10074,11 +10074,9 @@ void Player::ApplySpellMod(uint32 spellId, SpellModOp op, T& basevalue, Spell* s
             else if (mod->op == SPELLMOD_GLOBAL_COOLDOWN && !HasSpellModApplied(mod, spell))
                 return;
 
-            // xinef: those two mods should be multiplicative (Glyph of Renew)
-            if (mod->op == SPELLMOD_DAMAGE || mod->op == SPELLMOD_DOT)
-                totalmul *= CalculatePct(1.0f, 100.0f + mod->value);
-            else
-                totalmul += CalculatePct(1.0f, mod->value);
+            // Project Emberforge: damage and damage over time add up as every other percent modifier does (they
+            // multiplied: a Hero gathers them from every class's talents; the client's tooltips add them too)
+            totalmul += CalculatePct(1.0f, mod->value);
         }
 
         ApplyModToSpell(mod, spell);

@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Percentage bonuses add up instead of multiplying.** A Hero gathers talents from every class, and their
+  percentages multiplied: ten +10% damage talents made 2.59 times the damage instead of 2. Now, for players, these add
+  together within their kind: damage and damage-over-time talents on abilities, "% damage dealt" and "% healing done",
+  % attack power (and ranged), % of a stat, and haste and cast speed (+25% and +30% haste: 55% faster, not 62.5%).
+  Different kinds still stack on each other (attack power, then damage). Creatures are unchanged.
 - **HD characters run properly again**: their walk and run played too fast for the speed they moved (up to 2.5
   times on a Dwarf), which looked like hopping. They now use the original models' movement speeds. Client patch
   (patch-4.MPQ): update it.

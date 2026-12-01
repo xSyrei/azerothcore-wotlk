@@ -6010,6 +6010,24 @@ int32 Unit::GetTotalAuraModifier(AuraType auraType, std::function<bool(AuraEffec
     return modifier;
 }
 
+// Project Emberforge: a player's percentage bonuses of these kinds add up instead of multiplying (two +10% talents:
+// +20%, not +21%). A Hero gathers such talents from every class; multiplied, ten +10% made 2.59 times, added 2.
+static bool AddsUpForPlayers(AuraType auraType)
+{
+    switch (auraType)
+    {
+        case SPELL_AURA_MOD_DAMAGE_PERCENT_DONE:
+        case SPELL_AURA_MOD_HEALING_DONE_PERCENT:
+        case SPELL_AURA_MOD_ATTACK_POWER_PCT:
+        case SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT:
+        case SPELL_AURA_MOD_PERCENT_STAT:
+        case SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE:
+            return true;
+        default:
+            return false;
+    }
+}
+
 float Unit::GetTotalAuraMultiplier(AuraType auraType, std::function<bool(AuraEffect const*)> const& predicate) const
 {
     AuraEffectList const& mTotalAuraList = GetAuraEffectsByType(auraType);
@@ -6018,6 +6036,8 @@ float Unit::GetTotalAuraMultiplier(AuraType auraType, std::function<bool(AuraEff
 
     std::map<SpellGroup, int32> sameEffectSpellGroup;
     float multiplier = 1.0f;
+    bool additive = IsPlayer() && AddsUpForPlayers(auraType);
+    float added = 0.0f;                                 // the percentages, when they add up
 
     for (AuraEffect const* aurEff : mTotalAuraList)
     {
@@ -6026,13 +6046,26 @@ float Unit::GetTotalAuraMultiplier(AuraType auraType, std::function<bool(AuraEff
             // Check if the Aura Effect has a the Same Effect Stack Rule and if so, use the highest amount of that SpellGroup
             // If the Aura Effect does not have this Stack Rule, it returns false so we can add to the multiplier as usual
             if (!sSpellMgr->AddSameEffectStackRuleSpellGroups(aurEff->GetSpellInfo(), static_cast<uint32>(auraType), aurEff->GetAmount(), sameEffectSpellGroup))
-                AddPct(multiplier, aurEff->GetAmount());
+            {
+                if (additive)
+                    added += aurEff->GetAmount();
+                else
+                    AddPct(multiplier, aurEff->GetAmount());
+            }
         }
     }
 
     // Add the highest of the Same Effect Stack Rule SpellGroups to the multiplier
     for (auto itr = sameEffectSpellGroup.begin(); itr != sameEffectSpellGroup.end(); ++itr)
-        AddPct(multiplier, itr->second);
+    {
+        if (additive)
+            added += itr->second;
+        else
+            AddPct(multiplier, itr->second);
+    }
+
+    if (additive)
+        multiplier = std::max(0.0f, 1.0f + added / 100.0f);
 
     return multiplier;
 }
@@ -13206,12 +13239,26 @@ void ApplyPercentModFloatVar(float& var, float val, bool apply)
     var *= (apply ? (100.0f + val) / 100.0f : 100.0f / (100.0f + val));
 }
 
+// Project Emberforge: a player's haste added up into one speed (+25% and +30%: 55% faster, not 62.5%), slows as
+// negative haste: net haste h > 0 divides the time by 1 + h, net slow s (h < 0) multiplies it by 1 + s.
+static float AddedHasteFactor(float percent)
+{
+    return percent >= 0.0f ? 100.0f / (100.0f + percent) : (100.0f - percent) / 100.0f;
+}
+
 void Unit::ApplyAttackTimePercentMod(WeaponAttackType att, float val, bool apply)
 {
     float amount = GetFloatValue(UNIT_FIELD_BASEATTACKTIME + AsUnderlyingType(att));
 
     float remainingTimePct = std::max((float)m_attackTimer[att], 0.0f) / (GetAttackTime(att) * m_modAttackSpeedPct[att]);
-    if (val > 0.f)
+    if (IsPlayer())
+    {
+        float base = amount / m_modAttackSpeedPct[att];
+        m_additiveAttackHaste[att] += apply ? val : -val;
+        m_modAttackSpeedPct[att] = AddedHasteFactor(m_additiveAttackHaste[att]);
+        amount = base * m_modAttackSpeedPct[att];
+    }
+    else if (val > 0.f)
     {
         ApplyPercentModFloatVar(m_modAttackSpeedPct[att], val, !apply);
         ApplyPercentModFloatVar(amount, val, !apply);
@@ -13229,7 +13276,12 @@ void Unit::ApplyCastTimePercentMod(float val, bool apply)
 {
     float amount = GetFloatValue(UNIT_MOD_CAST_SPEED);
 
-    if (val > 0.f)
+    if (IsPlayer())
+    {
+        m_additiveCastHaste += apply ? val : -val;
+        amount = AddedHasteFactor(m_additiveCastHaste);
+    }
+    else if (val > 0.f)
         ApplyPercentModFloatVar(amount, val, !apply);
     else
         ApplyPercentModFloatVar(amount, -val, apply);
