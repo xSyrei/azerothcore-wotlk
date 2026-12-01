@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Dodge, Parry and Block Rating cap at 25% each**: past that, more of the rating adds nothing. Agility, Defense,
+  talents and abilities (Evasion, Shield Block...) still add on top.
 - **HD characters' shoulder pads at their race's size** again (they were drawn far too large).
 - **Shadow Ambush works out of stealth**: the server still held it to Ambush's stealth rule. A newly learned Ambush
   rank no longer comes back in its place either.

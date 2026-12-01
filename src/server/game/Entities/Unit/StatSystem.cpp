@@ -632,6 +632,10 @@ void Player::UpdateDefenseBonusesMod()
     UpdateDodgePercentage();
 }
 
+// Project Emberforge: dodge, parry and block rating give at most 25% each (the rating's own share, before
+// diminishing returns; agility, defense, talents and auras add on top).
+static constexpr float RATING_AVOIDANCE_CAP = 25.0f;
+
 void Player::UpdateBlockPercentage()
 {
     // No block
@@ -645,7 +649,7 @@ void Player::UpdateBlockPercentage()
         // Increase from SPELL_AURA_MOD_BLOCK_PERCENT aura
         value += GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_PERCENT);
         // Increase from rating
-        value += GetRatingBonusValue(CR_BLOCK);
+        value += std::min(GetRatingBonusValue(CR_BLOCK), RATING_AVOIDANCE_CAP);
 
         if (sConfigMgr->GetOption<bool>("Stats.Limits.Enable", false))
         {
@@ -777,7 +781,7 @@ void Player::UpdateParryPercentage()
     {
         float nondiminishing  = 5.0f;
         // Parry from rating
-        float diminishing = GetRatingBonusValue(CR_PARRY);
+        float diminishing = std::min(GetRatingBonusValue(CR_PARRY), RATING_AVOIDANCE_CAP);
         // Modify value from defense skill (only bonus from defense rating diminishes)
         nondiminishing += (GetSkillValue(SKILL_DEFENSE) - GetMaxSkillValueForLevel()) * 0.04f;
         diminishing += (int32(GetRatingBonusValue(CR_DEFENSE_SKILL))) * 0.04f;
@@ -823,7 +827,7 @@ void Player::UpdateDodgePercentage()
     // Dodge from SPELL_AURA_MOD_DODGE_PERCENT aura
     nondiminishing += GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
     // Dodge from rating
-    diminishing += GetRatingBonusValue(CR_DODGE);
+    diminishing += std::min(GetRatingBonusValue(CR_DODGE), RATING_AVOIDANCE_CAP);
     // apply diminishing formula to diminishing dodge chance
     uint32 pclass = getClass() - 1;
     m_realDodge = nondiminishing + (diminishing * dodge_cap[pclass] / (diminishing + dodge_cap[pclass] * m_diminishing_k[pclass]));
