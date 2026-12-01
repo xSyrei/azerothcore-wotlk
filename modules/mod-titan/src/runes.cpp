@@ -2134,11 +2134,11 @@ namespace
     // The Returning Glaive's tuning: Throw Glaive buries the glaive in its first target for 10 sec (Anchored), Recall
     // Glaive in its place. Chaos Strike there deals 15% more a Charge, then adds one (5 at most); Blade Dance adds one
     // (once a dance), Eye Beam one every 0.5 sec. The recall (Recall Glaive, or the glaive running out) cuts every
-    // enemy on the line between them and the Hero (1.5 yards either side) for 80% of attack power plus 40% a Charge as
-    // Shadow, the Anchored double. Fel Rush through it recalls it at 60%, the dash its line.
+    // enemy on the line between them and the Hero (1.5 yards either side) for 120% of attack power plus 15% a Charge as
+    // Shadow, the Anchored 50% more. Fel Rush through it recalls it at 60%, the dash its line.
     constexpr int32 ANCHOR_MS = 10000, DEEP_ANCHOR_MS = 15000;
     constexpr uint8 GLAIVE_CHARGES = 5, DEEP_CHARGES = 7, FULL_CATCH = 5;
-    constexpr float GLAIVE_STRIKE_MORE = 0.15f, RECALL_AP = 0.80f, RECALL_CHARGE_AP = 0.40f, RECALL_ANCHORED = 2.0f;
+    constexpr float GLAIVE_STRIKE_MORE = 0.15f, RECALL_AP = 1.20f, RECALL_CHARGE_AP = 0.15f, RECALL_ANCHORED = 1.5f;
     constexpr float RECALL_HALF_WIDTH = 1.5f, FEL_RUSH_RECALL = 0.6f;
     constexpr uint32 EYE_CHARGE_MS = 500, DANCE_CHARGE_MS = 1500, FEL_RUSH_DASH_MS = 200;
     // Its options: Deep Anchor (15 sec, 7 Charges), Twin Glaives (a second in the ricochet target: its Charges the
@@ -18947,7 +18947,7 @@ namespace
     }
 
     // One glaive's cut from `from` to `to`: every enemy within 1.5 yards of the line (Wide Recall 3), its own enemy
-    // double.
+    // 50% more.
     void GlaiveCut(Player* player, Position const& from, Position const& to, Unit* host, float hit,
         std::vector<Unit*>* cut = nullptr)
     {
@@ -18969,7 +18969,7 @@ namespace
     }
 
     // The recall (share of it: Fel Rush's 60%), along the line from `from` (the Hero; Fel Rush: the dash's start) to
-    // `to` (none given: where the glaive lies): 80% of attack power plus 40% a Charge, the Hero's Shadow bonuses in it;
+    // `to` (none given: where the glaive lies): 120% of attack power plus 15% a Charge, the Hero's Shadow bonuses in it;
     // the catch's options; Throw Glaive back.
     void GlaiveRecall(Player* player, float share, Position const& from, Position const* to = nullptr,
         bool stun = false)

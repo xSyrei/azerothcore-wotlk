@@ -11,8 +11,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   it needs, and a reroll never brings something that needs the ability being rerolled away.
 - **Fel Tempest hits much harder**: a Fel Storm strikes for 13% of attack power (was 1.25%). It was the weakest
   damage rune by far.
-- **Returning Glaive hits much harder**: the recall cuts for 80% of attack power plus 40% a Charge (was 10% plus 7%),
-  and Chaos Strike deals 15% more a Charge on the Anchored enemy (was 5%).
+- **Returning Glaive hits harder**: the recall cuts for 120% of attack power plus 15% a Charge, the Anchored enemy
+  50% more (was 10% plus 7%, double), and Chaos Strike deals 15% more a Charge on the Anchored enemy (was 5%). Most
+  of the recall's power is in its base, so a full glaive no longer hits for 100K.
 - **Recall Glaive no longer empties its action button**: catching the glaive puts Throw Glaive back on the bar.
   Recall Glaive now stays in the spellbook while the rune is bound; only the button swaps.
 - **Demon Hunter abilities with two-handers**: any melee weapon in each hand now works, two two-handers included

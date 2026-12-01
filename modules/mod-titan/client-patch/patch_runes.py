@@ -3466,7 +3466,7 @@ STRIKER_SPELLS += [
          'everything in between.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**action(93676, 'Recall Glaive', 'Ability_DemonHunter_ThrowGlaive',
               'Tear your buried glaive back to your hand: every enemy on the line between takes Shadow damage, more '
-              'for each Charge, and the Anchored enemy double.', 0)},
+              'for each Charge, and the Anchored enemy 50% more.', 0)},
     harmful(93677, 'Anchored', GLAIVE_ICON, "A glaive is buried here; each stack a Charge of its recall.",
             DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
     melee_strike(93678, 'Recall Glaive', GLAIVE_ICON, SHADOW),

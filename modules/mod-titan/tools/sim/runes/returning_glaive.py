@@ -96,7 +96,7 @@ if BEFORE:
     TWIN_SHARE = 1.0
     ANCHORED_MULT = 2.0
 else:
-    RECALL_AP, RECALL_PER_CHARGE, CHAOS_PER_CHARGE = 0.80, 0.40, 0.15     # was 0.10, 0.07, 0.05 (1.3x)
+    RECALL_AP, RECALL_PER_CHARGE, CHAOS_PER_CHARGE = 1.20, 0.15, 0.15     # 0.80, 0.40: 100K recalls
     CHARGES, ANCHOR_SECONDS = 5, 10.0
     DEEP_CHARGES, DEEP_SECONDS = 7, 15.0
     SEARING_AP = 0.04                                                       # dossier 0.08
@@ -111,7 +111,7 @@ else:
     BARRAGE_EVERY = 0.25
     NOVA_SHARE, NOVA_CHARGES = 1.0, 3           # tuned: Chaos Nova on the Anchored enemy adds 3 Charges first
     TWIN_SHARE = 0.3            # tuned: the second glaive mirrors the first's Charges, its recall 30%
-    ANCHORED_MULT = 2.0
+    ANCHORED_MULT = 1.5
 LINE_OTHERS, LINE_WIDE, RUSH_OTHERS = 1, 3, 3     # of the 4 others in a pack (approximation)
 
 

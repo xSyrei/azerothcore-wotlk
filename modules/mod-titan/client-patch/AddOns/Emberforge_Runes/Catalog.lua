@@ -2517,8 +2517,8 @@ EmberforgeRunesCatalog = {
           "Glaive becomes Recall Glaive (no cooldown of its own). Each Chaos Strike on the Anchored enemy deals 15% " ..
           "more for each Charge already there, then adds a Charge, up to 5; Blade Dance on it adds one (once a " ..
           "dance) and Eye Beam one every 0.5 sec. Recall Glaive, or the glaive running out, rips it back to your " ..
-          "hand: every enemy on the line between you takes 80% of your attack power plus 40% a Charge as Shadow " ..
-          "damage, the Anchored enemy double. It can critically strike, and grows with your Shadow damage bonuses. " ..
+          "hand: every enemy on the line between you takes 120% of your attack power plus 15% a Charge as Shadow " ..
+          "damage, the Anchored enemy 50% more. It can critically strike, and grows with your Shadow damage bonuses. " ..
           "Fel Rush through the Anchored enemy recalls it at 60%, the dash its line.",
       loop = "Throw Glaive buries the glaive in the enemy; Chaos Strike (and Blade Dance) it up to 5 Charges, " ..
           "then Recall Glaive rips it back through every enemy in the line.",
