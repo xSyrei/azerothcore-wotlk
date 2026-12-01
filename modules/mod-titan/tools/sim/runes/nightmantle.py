@@ -1,9 +1,10 @@
 """Rune of the Nightmantle (68), new rune: prototype for .agents/plans/rune-rework/68_Nightmantle.md (this file is
 68_Nightmantle.sim.py there); src/runes.cpp's "Nightmantle" block (NIGHT_* constants) holds the same numbers.
 
-The rune: Backstab (2) and Hemorrhage (1) gather Shades on the Hero, up to 5. At 5 the Nightmantle falls on them for
-6 sec: the game's Shadow Dance (Ambush out of stealth), Ambush 30 Energy cheaper. Each Ambush (from the Nightmantle,
-Stealth or Vanish) calls a Shadow Clone out of the dark behind its target (3 at most, 8 sec each): the first called
+The rune (reworked: the 6 sec Nightmantle at 5 Shades left Ambush to once a fight): Backstab (2) and Hemorrhage (1)
+gather Shades on the Hero, up to 5. Ambush becomes Shadow Ambush: the Hero's Ambush in combat, out of stealth, for 40
+Energy and 3 Shades (none in Stealth, Vanish or Shadow Dance). Each Ambush calls a Shadow Clone out of the dark
+behind its target (3 at most, 8 sec each): the first called
 mirrors the Ambush for 240% of its damage as Shadow damage (a rune strike); while they stand, every clone mirrors the
 Hero's swings, Backstabs and Hemorrhages on its enemy for 85% of theirs (Eviscerate too: the interaction). Each of a
 clone's strikes also cuts up to 2 other enemies within 5 yards of its target for 25% of it. Interactions: an Ambush
@@ -15,9 +16,8 @@ the profile's weapon at 1.8 sec), from behind. Backstab 25300 (60 Energy: 150% o
 Energy, 2 combo points: 275% + 116; from stealth, the fight's first, or Shadow Dance), Eviscerate 31016 (35 Energy:
 108 + 7% of attack power a point, SpellEffects.cpp), Slice and Dice (the baseline only). Every Rogue spell 30%
 more (hero_resources.cpp ROGUE_SHARE). Energy 10 a second, 100 most. Rotation: Backstab to 5 combo points,
-Eviscerate (the baseline keeps Slice and Dice up); with the rune Ambush whenever the Nightmantle is on (Energy
-pooled for it as the fifth Shade nears), Backstab otherwise (Hemorrhage when Backstab can't be afforded but it can,
-and the Shades are short by one).
+Eviscerate (the baseline keeps Slice and Dice up); with the rune Shadow Ambush whenever 3 Shades are in hand (5 with
+Premeditated Dark), Backstab otherwise.
 
 Approximations: hits and procs are expected values; combo points and Energy deterministic. Clones mirror what is
 dealt (after armor and crits) as Shadow: no armor, no crit, rune power's x2 on it. The pack: 5 enemies close
@@ -46,8 +46,8 @@ ROGUE_SHARE = 1.3
 # ---- the rune's numbers (the doc) ----------------------------------------------------------------------------------
 SHADES = 5
 BACKSTAB_SHADES, HEMORRHAGE_SHADES = 2, 1
-MANTLE_S = 6.0
-AMBUSH_DISCOUNT = 30            # Ambush in the Nightmantle: Energy less
+AMBUSH_SHADES = 3               # Shadow Ambush out of stealth: Shades spent
+SHADOW_AMBUSH_ENERGY = 40       # its Energy (Ambush's own is 60)
 CLONE_AMBUSH = 2.40             # a clone's mirror of its Ambush
 CLONE_SHARE = 0.85              # its mirror of Backstab and Hemorrhage (and Eviscerate: the interaction)
 SWING_SHARE = 0.85              # and of the Hero's swings
@@ -56,17 +56,17 @@ SWEEP_SHARE, SWEEP_TARGETS = 0.25, 2
 STEALTH_CLONES = 2              # interaction: an Ambush from Stealth or Vanish
 SHADOWSTEP_SHADES = 2           # interaction
 # Slot 1
-DEEP_MANTLE_S = 9.0
+DEEP_SHADES = 8                 # Deep Shadows: Shades held at most (60 sec)
 QUICK_BACKSTAB_SHADES = 3
 BLEEDING_SHADE = 1              # a Rupture tick (2 sec)
-STEP_EVERY = 30.0               # Stepping Shades: Shadowstep opens the Nightmantle at once (its cooldown 30 sec)
-PREMEDITATED_CLONES = 2         # Premeditated Dark: the Nightmantle's first Ambush calls two clones
+STEP_EVERY = 30.0               # Stepping Shades: Shadowstep makes the next Shadow Ambush free (its cooldown 30 sec)
+PREMEDITATED_CLONES = 2         # Premeditated Dark: a Shadow Ambush at 5 Shades spends them all for two clones
 # Slot 2
 TWIN_CLONES, TWIN_S = 2, 6.0    # Twin Shadows: two clones an Ambush, each 6 sec
 LASTING_S = 11.0
 MIRROR_EDGE = 1.30              # Mirror Edge: the clones' mirrors (swings, Backstab, Hemorrhage)
 UMBRAL_SHARE, UMBRAL_TARGETS = 0.35, 4
-DANCE_MORE_S = 2.0              # Dance of Shadows: Shadow Dance 2 sec longer, its Ambushes two clones
+DANCE_MORE_S = 2.0              # Dance of Shadows: Shadow Dance 2 sec longer, its Shadow Ambushes two clones
 # Slot 3
 FUEL_ENERGY = 7                # Shadow's Fuel: a clone called
 EDGE_MORE = 0.40                # Night's Edge: Ambush 40% more (its mirror with it)
@@ -98,10 +98,11 @@ def simulate(sim, picks):
     n = sim.target.count
     others = n - 1
     ap = p.attack_power
-    st.update(cp=0, snd_until=-1.0, shades=0, mantle_until=-1.0, dance_until=-1.0, stealth=True, clones=[],
-              rupture_until=-1.0)
+    st.update(cp=0, snd_until=-1.0, shades=0, dance_until=-1.0, stealth=True, clones=[], rupture_until=-1.0,
+              step_free=False)
     sim.resource('energy', 100, 100, 10)
-    mantle_s = DEEP_MANTLE_S if pick(0, 'Deep Shadows') else MANTLE_S
+    shade_cap = DEEP_SHADES if pick(0, 'Deep Shadows') else SHADES
+    ambush_at = SHADES if pick(0, 'Premeditated Dark') else AMBUSH_SHADES
     clone_s = LASTING_S if pick(1, 'Lasting Clones') else CLONE_S
     share = MIRROR_EDGE if pick(1, 'Mirror Edge') else CLONE_SHARE
     sweep_share, sweep_targets = ((UMBRAL_SHARE, UMBRAL_TARGETS) if pick(1, 'Umbral Sweep')
@@ -157,21 +158,16 @@ def simulate(sim, picks):
         for _ in live():
             mirror(dealt * (share if part is None else part))
 
-    # ---- Shades and the Nightmantle -------------------------------------------------------------------------------
+    # ---- Shades and Shadow Ambush ---------------------------------------------------------------------------------
     def gather(count):
-        if not rune or sim.t < st['mantle_until']:
-            return
-        st['shades'] += count
-        if st['shades'] >= SHADES:
-            open_mantle()
-
-    def open_mantle():
-        st['shades'] = 0
-        st['mantle_until'] = sim.t + mantle_s
-        st['first'] = True
+        if rune:
+            st['shades'] = min(shade_cap, st['shades'] + count)
 
     def in_dance():
-        return sim.t < st['mantle_until'] or sim.t < st['dance_until']
+        return sim.t < st['dance_until']
+
+    def ambush_free():
+        return st['stealth'] or in_dance() or st['step_free']
 
     # ---- the kit -----------------------------------------------------------------------------------------------
     def dagger():
@@ -179,8 +175,10 @@ def simulate(sim, picks):
 
     def builder(name):
         cost = ENERGY[name]
-        if name == 'Ambush' and sim.t < st['mantle_until']:
-            cost -= AMBUSH_DISCOUNT
+        if name == 'Ambush' and rune:
+            cost = SHADOW_AMBUSH_ENERGY
+            if not ambush_free() and st['shades'] < AMBUSH_SHADES:
+                return None
         if not sim.has('energy', cost):
             return None
 
@@ -200,6 +198,12 @@ def simulate(sim, picks):
                 gather(HEMORRHAGE_SHADES)
             else:
                 stealthed = st['stealth']
+                premeditated = False
+                if rune and not ambush_free():
+                    premeditated = pick(0, 'Premeditated Dark') and st['shades'] >= SHADES
+                    st['shades'] = 0 if premeditated else st['shades'] - AMBUSH_SHADES
+                elif rune and not stealthed and not in_dance():
+                    st['step_free'] = False
                 st['stealth'] = False
                 edge = 1.0 + (EDGE_MORE if pick(2, "Night's Edge") else 0.0)
                 dealt = sim.hit('Ambush', (dagger() * D.effect(AMBUSH, 1) / 100.0 + D.effect(AMBUSH, 0))
@@ -209,11 +213,10 @@ def simulate(sim, picks):
                     count, lasts = 1, clone_s
                     if pick(1, 'Twin Shadows'):
                         count, lasts = TWIN_CLONES, TWIN_S
-                    if stealthed or (pick(1, 'Dance of Shadows') and sim.t < st['dance_until']):
+                    if stealthed or (pick(1, 'Dance of Shadows') and in_dance()):
                         count = max(count, STEALTH_CLONES)
-                    if pick(0, 'Premeditated Dark') and st.get('first') and sim.t < st['mantle_until']:
+                    if premeditated:
                         count = max(count, PREMEDITATED_CLONES)
-                    st['first'] = False
                     call_clones(count, dealt, lasts)
             sim.use(name, gcd=1.0)
         return go
@@ -269,10 +272,9 @@ def simulate(sim, picks):
         def go():
             sim.spend('energy', ENERGY['Shadowstep'])
             sim.start_cooldown('Shadowstep', SHADOWSTEP_CD)
-            if pick(0, 'Stepping Shades') and sim.t >= st['mantle_until']:
-                open_mantle()
-            else:
-                gather(SHADOWSTEP_SHADES)
+            if pick(0, 'Stepping Shades'):
+                st['step_free'] = True
+            gather(SHADOWSTEP_SHADES)
             sim.use('Shadowstep', gcd=0.0)
             sim.busy_until = sim.t
         return go
@@ -295,10 +297,12 @@ def simulate(sim, picks):
                 sim.use('Shadow Dance', gcd=0.0)
                 sim.busy_until = sim.t
             return dance
-        if pick(0, 'Stepping Shades') and sim.ready('Shadowstep') and not in_dance() \
-                and sim.has('energy', ENERGY['Shadowstep'] + 60):
+        if pick(0, 'Stepping Shades') and sim.ready('Shadowstep') and not st['step_free'] \
+                and sim.has('energy', ENERGY['Shadowstep'] + SHADOW_AMBUSH_ENERGY):
             return shadowstep()
-        if in_dance():
+        if rune and st['cp'] < 4 and (ambush_free() or st['shades'] >= ambush_at):
+            return builder('Ambush')
+        if in_dance() and not rune:
             if st['cp'] >= 5:
                 return eviscerate()
             return builder('Ambush')
@@ -309,9 +313,6 @@ def simulate(sim, picks):
                 return slice_and_dice()
             st['last'] = 'Eviscerate'
             return eviscerate()
-        # Pool Energy for the Nightmantle's Ambushes as the last Shades come in.
-        if rune and st['shades'] + BACKSTAB_SHADES >= SHADES and not sim.has('energy', ENERGY['Backstab'] + 40):
-            return None
         return builder('Backstab')
 
     sim.run(rotation)

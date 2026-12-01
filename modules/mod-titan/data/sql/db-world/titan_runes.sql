@@ -1316,6 +1316,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (94026, 'spell_titan_rune_venomweaver'),
 (94027, 'spell_titan_rune_assassins_edge');
 
+-- The Nightmantle's Shadow Ambush (in Ambush's place): 3 Shades out of stealth, then the Hero's own Ambush.
+DELETE FROM `spell_script_names` WHERE `spell_id` = 94049 AND `ScriptName` = 'spell_titan_rune_shadow_ambush';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (94049, 'spell_titan_rune_shadow_ambush');
+
 -- Assassin's Edge's proc: the Hero's Rogue abilities (melee and ranged) landing on an enemy, damaging or not (hit or
 -- crit); the script takes those the Hero cast themselves.
 DELETE FROM `spell_proc` WHERE `SpellId` = 94027;

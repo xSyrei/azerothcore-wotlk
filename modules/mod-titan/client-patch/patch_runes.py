@@ -3960,8 +3960,18 @@ AMBUSH_FLAGS = (0x200, 0, 0)
 FAN_OF_KNIVES, DISTRACT, FAN_OF_KNIVES_FLAG = 51723, 1725, 0x40000     # Fan of Knives' family flag: its second word
 POISON_BOMB_ICON = 'INV_Misc_Bomb_08'
 PROC_DONE_RANGED_SPELL = 0x100
-# The abilities the Venomweaver teaches: the Rogue's spellbook tab, their own facing.
-SPELL_CLASSES.update({94021: 'ROGUE', 94023: 'ROGUE', 94026: 'ROGUE', 94027: 'ROGUE'})
+# The abilities the Venomweaver and the Nightmantle teach: the Rogue's spellbook tab, their own facing.
+SPELL_CLASSES.update({94021: 'ROGUE', 94023: 'ROGUE', 94026: 'ROGUE', 94027: 'ROGUE', 94049: 'ROGUE'})
+# The Nightmantle's Shadow Ambush (Ambush's place): an action on an enemy in melee range, 40 Energy, on the global
+# cooldown; the script (spell_titan_rune_shadow_ambush) takes 3 Shades out of stealth and casts the Hero's own Ambush
+# (its damage, talents and combo points).
+SHADOW_AMBUSH = action(94049, 'Shadow Ambush', 'Ability_Rogue_Ambush',
+                       'Ambush your target from the shadows, in or out of stealth: your Ambush, for 3 Shades (none in '
+                       'Stealth, Vanish or Shadow Dance). Each calls a Shadow Clone.', 0,
+                       target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_MELEE)
+SHADOW_AMBUSH['set'] = {**SHADOW_AMBUSH['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 40,
+                        'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
+SHADOW_AMBUSH['tooltip'] = SHADOW_AMBUSH['description']
 BATCH2_MODIFIERS = [
     (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Shivved Venom', 'Seeping Venom', 'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
@@ -4032,14 +4042,15 @@ BATCH2_SPELLS += [
      'effects': {1: aura(AURA_DUMMY, 1, 0)}, 'clear': [1, 2, 3]},
     # The Nightmantle.
     {**buff(94030, 'Rune of the Nightmantle', NIGHT_ICON,
-            'Backstab and Hemorrhage gather Shades; at 5 the Nightmantle falls, and every Ambush calls a Shadow Clone '
-            'that strikes with you.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+            'Backstab and Hemorrhage gather Shades; Ambush becomes Shadow Ambush, usable in combat for 3 Shades, and '
+            'every Ambush calls a Shadow Clone that strikes with you.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      'procs': PROC_DONE_MELEE_AUTO_ATTACK},
-    buff(94046, 'Shade', 'Ability_Vanish', 'At 5 Shades the Nightmantle falls on you.', DURATION_30S,
+    buff(94046, 'Shade', 'Ability_Vanish', 'Shadow Ambush spends 3 Shades.', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     family_mod(94047, 'Nightmantle', NIGHT_ICON, 'You fight as in Shadow Dance; Ambush costs 30 less Energy.',
                DURATION_6S, ROGUE_FAMILY, AMBUSH_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -30),
     strike(94048, 'Shadow Clone', 'Ability_Rogue_Ambush', SHADOW),
+    SHADOW_AMBUSH,
     # The Tempest of Steel.
     buff(94060, 'Rune of the Tempest of Steel', TEMPEST_ICON,
          'Whirlwind sets a Steel Cyclone spinning through the pack; Heroic Strike and Cleave whip it.',

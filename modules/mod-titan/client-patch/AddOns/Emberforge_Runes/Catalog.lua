@@ -3710,28 +3710,28 @@ EmberforgeRunesCatalog = {
           "shadowstep shadow dance premeditation rupture nightmantle",
       slots = { "Shade", "Clone", "Mantle" },
       builtFrom = "Backstab and Hemorrhage (Shades)",
-      spentWith = "The Nightmantle's Ambushes (Shadow Clones)",
+      spentWith = "Shadow Ambush (Shadow Clones)",
       resource = "Shades, 1-5",
-      core = "Backstab (2 Shades) and Hemorrhage (1) gather Shades on you, up to 5. At 5 the Nightmantle falls on " ..
-          "you for 6 sec: the shadows hide you as Shadow Dance does (Ambush, Garrote and Cheap Shot work out of " ..
-          "stealth), and Ambush costs 30 less Energy. Each Ambush (from the Nightmantle, Stealth or Vanish) calls " ..
-          "a Shadow Clone behind its target for 8 sec, 3 at most: the clone mirrors the Ambush for 240% of its " ..
-          "damage, then mirrors your swings, Backstabs, Hemorrhages and Eviscerates on that enemy for 85% of " ..
-          "theirs. Each clone strike also cuts up to 2 other enemies within 5 yards for 25%. An Ambush from " ..
-          "Stealth or Vanish calls two clones; Shadowstep gathers 2 Shades, and your clones step with you.",
-      loop = "Backstab until the Nightmantle falls, Ambush in it (the clones step out), Eviscerate with the points, " ..
-          "and keep striking while the clones stand.",
+      core = "Ambush becomes Shadow Ambush: your Ambush (its damage, talents and combo points) on your target, in " ..
+          "or out of stealth, for 40 Energy and 3 Shades (none in Stealth, Vanish or Shadow Dance). Backstab " ..
+          "(2 Shades) and Hemorrhage (1) gather Shades on you, up to 5. Each Ambush calls a Shadow Clone behind " ..
+          "its target for 8 sec, 3 at most: the clone mirrors the Ambush for 240% of its damage, then mirrors " ..
+          "your swings, Backstabs, Hemorrhages and Eviscerates on that enemy for 85% of theirs. Each clone " ..
+          "strike also cuts up to 2 other enemies within 5 yards for 25%. An Ambush from Stealth or Vanish calls " ..
+          "two clones; Shadowstep gathers 2 Shades, and your clones step with you.",
+      loop = "Open with Shadow Ambush from stealth (two clones), Backstab and Hemorrhage for Shades, Shadow " ..
+          "Ambush every 3, Eviscerate with the points, and keep striking while the clones stand.",
       mods = {
         { name = "Deep Shadows",
-          text = "The Nightmantle lasts 9 sec." },
+          text = "You hold up to 8 Shades, and they last 60 sec." },
         { name = "Quick Shades",
           text = "Backstab gathers 3 Shades." },
         { name = "Bleeding Shades",
           text = "Your Rupture's ticks each gather a Shade." },
         { name = "Stepping Shades",
-          text = "Shadowstep brings the Nightmantle down at once." },
+          text = "Shadowstep makes your next Shadow Ambush cost no Shades." },
         { name = "Premeditated Dark",
-          text = "The first Ambush of each Nightmantle calls two clones." },
+          text = "A Shadow Ambush at 5 Shades or more spends them all and calls two clones." },
         { name = "Twin Shadows",
           text = "Each Ambush calls two clones, each for 6 sec." },
         { name = "Lasting Clones",
@@ -3741,7 +3741,7 @@ EmberforgeRunesCatalog = {
         { name = "Umbral Sweep",
           text = "A clone's strikes cut up to 4 other enemies for 35% instead of 2 for 25%." },
         { name = "Dance of Shadows",
-          text = "Shadow Dance lasts 2 sec longer, and its Ambushes call two clones." },
+          text = "Shadow Dance lasts 2 sec longer, and its Shadow Ambushes call two clones." },
         { name = "Shadow's Fuel",
           text = "Each clone called gives you 7 Energy." },
         { name = "Night's Edge",
@@ -3755,11 +3755,11 @@ EmberforgeRunesCatalog = {
       },
       builds = {
         { name = "The Mirror Hall", mods = { "Quick Shades", "Lasting Clones", "Clone's Gift" },
-          text = "The mantle comes fast, the clones never leave." },
+          text = "Ambush after Ambush, the clones never leave." },
         { name = "The Umbral Host", mods = { "Premeditated Dark", "Umbral Sweep", "Clone's Gift" },
           text = "Every clone cuts through the pack." },
         { name = "The Night Dancer", mods = { "Deep Shadows", "Dance of Shadows", "Night's Edge" },
-          text = "Long nights, deep Ambushes." },
+          text = "Bank the Shades, then dance them away." },
       },
     },
     { id = 69,

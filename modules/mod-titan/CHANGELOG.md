@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Nightmantle reworked: Shadow Ambush.** The rune now turns Ambush into **Shadow Ambush**: your Ambush (its
+  damage, talents and combo points) in combat, out of stealth, for 40 Energy and 3 Shades (free in Stealth, Vanish or
+  Shadow Dance). Backstab and Hemorrhage still gather the Shades; every Ambush still calls a Shadow Clone (two from
+  Stealth or Vanish). The 6-second Nightmantle at 5 Shades is gone: Ambush is no longer once a fight. Options: **Deep
+  Shadows** holds 8 Shades for 60 sec, **Stepping Shades** makes Shadowstep's next Shadow Ambush free, **Premeditated
+  Dark** spends 5 Shades on a Shadow Ambush for two clones, **Dance of Shadows**' Shadow Ambushes call two clones.
 - **Every healer nerf reverted.** Healer abilities and healer runes heal and shield in full again (the 30% cut is
   gone), a rune heal is no longer capped at 40% of its target's health, the Healer role has its 60% spell haste back,
   and Guiding Light's star pulses for 45% of a Prayer of Mending again.

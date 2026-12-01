@@ -838,8 +838,9 @@ namespace
         SPELL_RUNE_NIGHTMANTLE          = 94030,    // its procs: the Hero's swings (a clone mirrors them)
         SPELL_NIGHT_MODIFIER_FIRST      = 94031,
         SPELL_SHADE                     = 94046,    // on the Hero: a stack a Shade
-        SPELL_NIGHTMANTLE               = 94047,    // the mantle: Ambush 30 Energy less
+        SPELL_NIGHTMANTLE               = 94047,    // the old mantle (no longer put on: cleared from old auras)
         SPELL_SHADOW_CLONE_STRIKE       = 94048,
+        SPELL_SHADOW_AMBUSH             = 94049,    // taught in Ambush's place: casts the Hero's own Ambush
         // The Tempest of Steel.
         SPELL_RUNE_TEMPEST_OF_STEEL     = 94060,
         SPELL_TEMPEST_MODIFIER_FIRST    = 94061,
@@ -2021,26 +2022,30 @@ namespace
         MOD_NIGHT_FUEL, MOD_NIGHT_EDGE, MOD_NIGHT_FADING, MOD_NIGHT_GIFT, MOD_NIGHT_EXECUTIONER,
     };
 
-    // The Nightmantle's tuning: Backstab (2) and Hemorrhage (1) gather Shades on the Hero, 5 at most (30 sec). At 5 the
-    // Nightmantle falls for 6 sec: the game's Shadow Dance on the Hero, Ambush 30 Energy less (its aura). Each Ambush
-    // calls a Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first called
-    // mirrors the Ambush for 240% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs,
+    // The Nightmantle's tuning: Backstab (2) and Hemorrhage (1) gather Shades on the Hero, 5 at most (30 sec). The
+    // rune teaches Shadow Ambush in Ambush's place: the Hero's own Ambush (best rank: its damage, talents and combo
+    // points) in combat, out of stealth, for 3 Shades; in Stealth, Vanish or Shadow Dance it costs none. (It was a
+    // Nightmantle of 6 sec at 5 Shades, the only way to Ambush in combat but Vanish: an Ambush once a fight.) Each
+    // Ambush calls a Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first
+    // called mirrors the Ambush for 240% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs,
     // Hemorrhages and Eviscerates on its enemy for 85%, and cuts up to 2 other enemies within 5 yards of it for 25% of
     // that, as Shadow. An Ambush from Stealth or Vanish calls two; Shadowstep gathers 2 Shades and the clones step to
     // its target.
-    constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, SHADOWSTEP_SHADES = 2;
-    constexpr int32 SHADE_MS = 30000, NIGHTMANTLE_MS = 6000, CLONE_MS = 8000;
+    constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, SHADOWSTEP_SHADES = 2, AMBUSH_SHADES = 3;
+    constexpr int32 SHADE_MS = 30000, CLONE_MS = 8000;
     constexpr std::size_t NIGHT_CLONES = 3, CLONE_SWEEP_TARGETS = 2;
     constexpr float CLONE_AMBUSH = 2.4f, CLONE_SHARE = 0.85f, CLONE_SWEEP = 0.25f, CLONE_SWEEP_RANGE = 5.0f;
     constexpr float CLONE_BEHIND = 1.5f;
     constexpr uint32 NPC_SHADOW_CLONE = 913680;
-    // Its options: Deep Shadows (9 sec), Quick Shades (Backstab 3), Bleeding Shades (Rupture's ticks 1 each), Stepping
-    // Shades (Shadowstep brings the mantle down), Premeditated Dark (the mantle's first Ambush two clones); Twin
+    // Its options: Deep Shadows (8 Shades, 60 sec), Quick Shades (Backstab 3), Bleeding Shades (Rupture's ticks 1
+    // each), Stepping Shades (Shadowstep: the next Shadow Ambush free), Premeditated Dark (a Shadow Ambush at 5 Shades
+    // spends them all for two clones); Twin
     // Shadows (two an Ambush, 6 sec each), Lasting Clones (11 sec), Mirror Edge (130%), Umbral Sweep (4 others for
-    // 35%), Dance of Shadows (Shadow Dance 2 sec longer, its Ambushes two); Shadow's Fuel (7 Energy a clone called),
+    // 35%), Dance of Shadows (Shadow Dance 2 sec longer, its Shadow Ambushes two); Shadow's Fuel (7 Energy a clone),
     // Night's Edge (Ambush 40% more), Fading Strike (a clone fading 30 sec off Vanish), Clone's Gift (a clone fading
     // a Shade), Executioner's Shade (Eviscerate mirrored at 200%).
-    constexpr int32 DEEP_SHADOWS_MS = 9000, TWIN_CLONE_MS = 6000, LASTING_CLONE_MS = 11000, DANCE_MORE_MS = 2000;
+    constexpr int32 DEEP_SHADE_MS = 60000, TWIN_CLONE_MS = 6000, LASTING_CLONE_MS = 11000, DANCE_MORE_MS = 2000;
+    constexpr uint8 DEEP_SHADES = 8;
     constexpr int32 FADING_SOONER_MS = 30000;
     constexpr uint8 QUICK_SHADES = 3;
     constexpr std::size_t UMBRAL_TARGETS = 4;
@@ -4123,7 +4128,6 @@ namespace
             {
                 case MOD_NIGHT_BLEEDING: return { { SPELL_RUPTURE } };
                 case MOD_NIGHT_STEPPING: return { { SPELL_SHADOWSTEP } };
-                case MOD_NIGHT_PREMEDITATED: return { { SPELL_PREMEDITATION } };
                 case MOD_NIGHT_DANCE: return { { SPELL_SHADOW_DANCE } };
                 case MOD_NIGHT_FADING: return { { SPELL_VANISH } };
                 default: return {};
@@ -4819,7 +4823,7 @@ namespace
             uint32 Until = 0;
         };
         std::vector<Clone> NightClones;
-        bool NightFirstAmbush = false;
+        bool NightFreeAmbush = false;               // Stepping Shades: the next Shadow Ambush costs no Shades
         // The Tempest of Steel: its Steel Cyclones (oldest first): their ends, next cuts (game ms), whips and what
         // Gathering Storm has grown; Storm Rage's second and the Rage it has given in it.
         struct Cyclone
@@ -18108,40 +18112,20 @@ namespace
         return Marked(unit, SPELL_NIGHT_MODIFIER_FIRST, modifier);
     }
 
-    bool InNightmantle(Player* player)
+    // The Shades the Hero holds at most, and how long they last (Deep Shadows: 8, 60 sec).
+    uint8 ShadeCap(Player* player)
     {
-        return player->HasAura(SPELL_NIGHTMANTLE);
+        return HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADES : SHADES;
     }
 
-    // The mantle falls: the Shades spent, the game's Shadow Dance on the Hero for its length (a longer one of their
-    // own kept), Ambush 30 Energy less (its aura).
-    void NightFall(Player* player)
-    {
-        int32 ms = HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADOWS_MS : NIGHTMANTLE_MS;
-        player->RemoveAurasDueToSpell(SPELL_SHADE);
-        Lasting(player, player, SPELL_NIGHTMANTLE, ms);
-        Aura* dance = player->GetAura(SPELL_SHADOW_DANCE);
-        if (!dance)
-            dance = player->AddAura(SPELL_SHADOW_DANCE, player);
-        if (dance && dance->GetDuration() < ms)
-        {
-            dance->SetMaxDuration(ms);
-            dance->SetDuration(ms);
-        }
-        StateOf(player).NightFirstAmbush = true;
-        Trace(player, "Nightmantle");
-    }
-
-    // Shades gathered (none while the mantle is on); at 5 the mantle falls.
+    // Shades gathered, up to the cap (each gathering renews them all).
     void NightGather(Player* player, uint8 count)
     {
-        if (!count || InNightmantle(player) || !player->HasAura(SPELL_RUNE_NIGHTMANTLE))
+        if (!count || !player->HasAura(SPELL_RUNE_NIGHTMANTLE))
             return;
-        uint8 shades = uint8(StacksOf(player, player, SPELL_SHADE) + count);
-        if (shades >= SHADES)
-            NightFall(player);
-        else
-            SetStacks(player, player, SPELL_SHADE, shades, SHADE_MS);
+        uint8 shades = uint8(std::min<uint32>(StacksOf(player, player, SPELL_SHADE) + count, ShadeCap(player)));
+        SetStacks(player, player, SPELL_SHADE, shades,
+            HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADE_MS : SHADE_MS);
     }
 
     // A clone fading: Fading Strike's Vanish, Clone's Gift's Shade.
@@ -18224,11 +18208,10 @@ namespace
         Trace(player, Acore::StringFormat("Shadow Clones: {}", state.NightClones.size()));
     }
 
-    // An Ambush landed: its clones (two from Stealth or Vanish; Twin Shadows two of 6 sec; Dance of Shadows two in the
-    // Hero's own Shadow Dance; Premeditated Dark two for the mantle's first).
-    void NightAmbush(Player* player, Unit* target, float dealt, bool stealthed)
+    // An Ambush landed: its clones (two: from Stealth or Vanish, or the Shadow Ambush said so; Twin Shadows two of 6
+    // sec).
+    void NightAmbush(Player* player, Unit* target, float dealt, bool two)
     {
-        State& state = StateOf(player);
         uint8 count = 1;
         int32 ms = HasNightMarker(player, MOD_NIGHT_LASTING) ? LASTING_CLONE_MS : CLONE_MS;
         if (HasNightMarker(player, MOD_NIGHT_TWIN))
@@ -18236,22 +18219,18 @@ namespace
             count = 2;
             ms = TWIN_CLONE_MS;
         }
-        bool mantle = InNightmantle(player);
-        if (stealthed || (!mantle && player->HasAura(SPELL_SHADOW_DANCE) && HasNightMarker(player, MOD_NIGHT_DANCE))
-            || (mantle && state.NightFirstAmbush && HasNightMarker(player, MOD_NIGHT_PREMEDITATED)))
+        if (two)
             count = std::max<uint8>(count, 2);
-        if (mantle)
-            state.NightFirstAmbush = false;
         NightCall(player, target, count, ms, dealt);
     }
 
-    // Shadowstep: 2 Shades (Stepping Shades: the mantle at once), and the clones step with the Hero to its target.
+    // Shadowstep: 2 Shades (Stepping Shades: the next Shadow Ambush free too), and the clones step with the Hero to its
+    // target.
     void NightStep(Player* player, Unit* target)
     {
-        if (HasNightMarker(player, MOD_NIGHT_STEPPING) && !InNightmantle(player))
-            NightFall(player);
-        else
-            NightGather(player, SHADOWSTEP_SHADES);
+        if (HasNightMarker(player, MOD_NIGHT_STEPPING))
+            StateOf(player).NightFreeAmbush = true;
+        NightGather(player, SHADOWSTEP_SHADES);
         if (!target)
             return;
         for (State::Clone& clone : StateOf(player).NightClones)
@@ -18501,10 +18480,71 @@ namespace
         for (State::Clone const& clone : state.NightClones)
             Dismiss(player, clone.Body);
         state.NightClones.clear();
-        if (player->HasAura(SPELL_NIGHTMANTLE))
-            player->RemoveAurasDueToSpell(SPELL_SHADOW_DANCE);
+        state.NightFreeAmbush = false;
         player->RemoveAurasDueToSpell(SPELL_NIGHTMANTLE);
         player->RemoveAurasDueToSpell(SPELL_SHADE);
+    }
+
+    // Shadow Ambush in Ambush's place while the Nightmantle is bound (only for a Hero who knows Ambush).
+    void TeachNight(Player* player, bool bound)
+    {
+        LegendaryRunes::ReplaceAbility(player, SPELL_SHADOW_AMBUSH, { SPELL_AMBUSH }, bound);
+    }
+
+    // The Hero's best Ambush (0: none).
+    uint32 BestAmbush(Player* player)
+    {
+        uint32 best = 0;
+        for (uint32 rank = SPELL_AMBUSH; rank; rank = sSpellMgr->GetNextSpellInChain(rank))
+            if (player->HasSpell(rank))
+                best = rank;
+        return best;
+    }
+
+    // Shadow Ambush's cost: none in Stealth, Vanish or Shadow Dance, or after Stepping Shades' Shadowstep; else 3
+    // Shades.
+    bool NightAmbushFree(Player* player)
+    {
+        return player->HasStealthAura() || player->HasAura(SPELL_SHADOW_DANCE) || StateOf(player).NightFreeAmbush;
+    }
+
+    // Set while a Shadow Ambush's Ambush lands: it calls two clones.
+    thread_local bool nightTwoClones = false;
+
+    // Shadow Ambush: the Hero's own Ambush on the target (counted as theirs: the rune's hooks, Night's Edge), out of
+    // stealth. Two clones from Stealth or Vanish, in Shadow Dance with Dance of Shadows, or with Premeditated Dark at 5
+    // Shades or more (all spent).
+    void ShadowAmbush(Player* player, Unit* target)
+    {
+        uint32 ambush = BestAmbush(player);
+        if (!ambush || !player->HasAura(SPELL_RUNE_NIGHTMANTLE))
+            return;
+        State& state = StateOf(player);
+        bool stealthed = player->HasStealthAura();
+        bool danced = player->HasAura(SPELL_SHADOW_DANCE);
+        bool two = stealthed || (danced && HasNightMarker(player, MOD_NIGHT_DANCE));
+        if (!NightAmbushFree(player))
+        {
+            uint8 shades = uint8(StacksOf(player, player, SPELL_SHADE));
+            if (HasNightMarker(player, MOD_NIGHT_PREMEDITATED) && shades >= SHADES)
+            {
+                two = true;
+                player->RemoveAurasDueToSpell(SPELL_SHADE);
+            }
+            else if (shades > AMBUSH_SHADES)
+                SetStacks(player, player, SPELL_SHADE, uint8(shades - AMBUSH_SHADES),
+                    HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADE_MS : SHADE_MS);
+            else
+                player->RemoveAurasDueToSpell(SPELL_SHADE);
+        }
+        else if (!stealthed && !danced)
+            state.NightFreeAmbush = false;
+        nightTwoClones = two;
+        LegendaryRunes::CountHitAs(ambush, SPELL_AMBUSH);
+        player->CastSpell(target, ambush, TRIGGERED_FULL_MASK);
+        LegendaryRunes::CountHitAs(0, 0);
+        nightTwoClones = false;
+        Trace(player, two ? "Shadow Ambush: two clones" : "Shadow Ambush");
     }
 
     // ---- The Festering Host ------------------------------------------------------------------------------------
@@ -19766,7 +19806,7 @@ namespace
                 if (!cast.Spent)
                 {
                     cast.Spent = true;
-                    NightAmbush(player, target, damage, cast.Stealthed);
+                    NightAmbush(player, target, damage, cast.Stealthed || nightTwoClones);
                 }
                 break;
             default:
@@ -20844,6 +20884,7 @@ namespace
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
+        TeachNight(player, player->HasAura(SPELL_RUNE_NIGHTMANTLE));
         TankRunes::Apply(player);
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
         RetireCatCopy(player, SPELL_CAT_ICY_TOUCH, SPELL_ICY_TOUCH);
@@ -21441,7 +21482,7 @@ namespace LegendaryRunes
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 30> STAND_INS = { {
+    constexpr std::array<StandIn, 31> STAND_INS = { {
         { SPELL_TRUESHOT, SPELL_AIMED_SHOT, true }, { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_SHOT, SPELL_AIMED_SHOT, false },
         { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
@@ -21460,7 +21501,7 @@ namespace LegendaryRunes
         { SPELL_DAWN_VOW, SPELL_BEACON_OF_LIGHT, true }, { SPELL_RECALL_GLAIVE, SPELL_THROW_GLAIVE, true },
         { SPELL_VOID_LASH, SPELL_MIND_FLAY, true }, { SPELL_VOID_LASH_HIT, SPELL_MIND_FLAY, false },
         { SPELL_VENOM_BURST, SPELL_FAN_OF_KNIVES, true }, { SPELL_VENOM_BURST_HIT, SPELL_FAN_OF_KNIVES, false },
-        { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true },
+        { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true }, { SPELL_SHADOW_AMBUSH, SPELL_AMBUSH, true },
     } };
 
     uint32 StandsFor(uint32 spellId)
@@ -22587,6 +22628,7 @@ public:
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
+        TeachNight(player, player->HasAura(SPELL_RUNE_NIGHTMANTLE));
         TankRunes::Apply(player);
     }
 
@@ -24047,6 +24089,37 @@ class spell_titan_rune_venomweaver : public SpellScript
     {
         AfterCast += SpellCastFn(spell_titan_rune_venomweaver::Cast);
         AfterHit += SpellHitFn(spell_titan_rune_venomweaver::Hit);
+    }
+};
+
+// Shadow Ambush (the Nightmantle's, in Ambush's place): needs 3 Shades out of Stealth, Vanish and Shadow Dance, then
+// casts the Hero's own Ambush on the target.
+class spell_titan_rune_shadow_ambush : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_shadow_ambush);
+
+    SpellCastResult Check()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(SPELL_RUNE_NIGHTMANTLE) || !BestAmbush(player))
+            return SPELL_FAILED_DONT_REPORT;
+        if (!NightAmbushFree(player) && StacksOf(player, player, SPELL_SHADE) < AMBUSH_SHADES)
+            return SPELL_FAILED_CASTER_AURASTATE;
+        return SPELL_CAST_OK;
+    }
+
+    void Hit(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (player && target && player->IsValidAttackTarget(target))
+            ShadowAmbush(player, target);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_shadow_ambush::Check);
+        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_shadow_ambush::Hit, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -26293,6 +26366,7 @@ void AddSC_runes()
     new titan_runes_striker_unit();
     RegisterSpellScript(spell_titan_rune_nightmantle);
     RegisterSpellScript(spell_titan_rune_venomweaver);
+    RegisterSpellScript(spell_titan_rune_shadow_ambush);
     RegisterSpellScript(spell_titan_rune_assassins_edge);
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
     RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
