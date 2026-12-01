@@ -123,8 +123,9 @@ def mesh_names(export):
     return [node['name'].removeprefix(prefix) for node in export.gltf['nodes'] if 'mesh' in node]
 
 
-def geosets_of(name, names, indices):
-    """The 3.3.5a geosets a wow.export mesh goes to (None: left out)."""
+def geosets_of(name, names, indices, race=''):
+    """The 3.3.5a geosets a wow.export mesh goes to (None: left out). An Undead's facial piece is their jaw: always
+    shown (as facial hair, a jaw choice of none left them without one)."""
     group = name.rstrip('0123456789')
     if name in GEOSETS:
         found = GEOSETS[name]
@@ -134,7 +135,7 @@ def geosets_of(name, names, indices):
     if group == 'Hair':
         return [HAIR_GEOSET]
     if group in ('FacialA', 'FacialB', 'FacialC'):
-        return [100 * ('ABC'.index(group[-1]) + 1) + FACIAL_GEOSET]
+        return [0] if race == 'Scourge' else [100 * ('ABC'.index(group[-1]) + 1) + FACIAL_GEOSET]
     if group in ALWAYS:
         return [0]
     return 'unknown'
@@ -268,6 +269,10 @@ def new_head_box(export, vertices):
 
 
 HELM = 11                                               # the helm's attachment
+# The hands' weapons and the shield on retail's own grip bones (their origin; animated in every sequence to carry the
+# grip to the palm, turned as the hand holds it, at retail's weapon scale): carried from the old hand, a weapon hung
+# from the bare hand bone with no grip turn (hammers dangling across the fist).
+GRIPS = {1: ('WeaponR', False), 2: ('WeaponL', False), 0: ('EXP_L1_Shield1', True)}
 
 
 def reference(model_path, export, head_vertices):
@@ -297,6 +302,11 @@ def reference(model_path, export, head_vertices):
             old_centre, new_centre = (old_box[0] + old_box[1]) / 2, (new_box[0] + new_box[1]) / 2
             joint = export.names.index('Head')
             place = new_centre + (np.asarray(position) - old_centre) * stretch
+        grip = GRIPS.get(attachment_id)
+        if grip and grip[0] in export.names:
+            joint = export.names.index(grip[0])
+            attachments.append((attachment_id, joint, export.pivots[joint] if grip[1] else np.zeros(3)))
+            continue
         if angle is not None or stretch is not None:
             helpers.append((f'Attachment{attachment_id}', joint, place, angle, stretch))
             joint = len(export.names) + len(helpers) - 1
@@ -373,7 +383,7 @@ def build(export_dir, reference_path, race, gender, out_dir):
         return start
 
     for name, node, (_, indices) in zip(names, nodes, export.meshes):
-        geosets = geosets_of(name, names, indices)
+        geosets = geosets_of(name, names, indices, race)
         if geosets == 'unknown':
             print(f'  {name}: not a known geoset, left out')
             continue

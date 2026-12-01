@@ -261,6 +261,10 @@ is not painted).
   flags from the reference model, `characters/nightelf_*/NightElf*.m2`). Keys a straight line reproduces closely are
   dropped (`TOLERANCE`; retail samples at 30 a second), keys at rest left out: 6 MB a model. Every bone track keeps an
   entry per sequence (empty or not), as Blizzard's: without them the client collapsed the skeleton.
+- **Weapons and shields** hang on retail's own grip bones (`WeaponR`, `WeaponL` at their origin, animated in every
+  sequence to carry the grip to the palm and turn it; the shield on `EXP_L1_Shield1`): carried from the old hand, a
+  weapon hung from the bare hand bone with no grip turn.
+- **Undead jaws** (their facial piece) are always shown, not a facial hair choice.
 - **Attachments and cameras**: the reference model's, each carried from the old joint it hangs from (a key bone, or a
   hand or elbow found from the fingers) to the retail joint of the same name, sized by the head's height. An old
   attachment bone holding a fixed angle (on a global sequence: the sheaths across the back and at the hips) becomes a
