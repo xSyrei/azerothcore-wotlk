@@ -36,7 +36,7 @@ import dataclasses
 
 import data as D
 from engine import Sim
-from profiles import MELEE as DIXECUPS
+from profiles import MELEE_HYBRID as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 44, "Ember's Wrath", 'damage', 'dixecups'
 SLOTS = [

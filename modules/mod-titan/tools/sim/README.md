@@ -14,6 +14,11 @@ and reductions are scored at that incoming, `Sim.tank_incoming`); `TITAN_SIM_PAC
 `TITAN_SIM_PROFILE=<profile>` plays every damage rune on that profile (`equal`: Dixecups at the healer's gear budget;
 `striker`: that budget as attack power), to compare them on one Hero.
 
+`TITAN_SIM_CONTROL=1` is the controlled test: every rune of a role on one fixed sheet (`profiles.control_profile`):
+melee 3500 attack power, ranged 3000 spell power, hybrid runes (`CONTROL_HYBRID_RUNES`) both, healer 3000 spell power
+(no healer cut), tank 30,000 armor and 25% dodge, parry and block (`Profile.dodge` / `parry` / `block`, read by the
+tank modules that model avoidance).
+
 `TITAN_SIM_EFFECTIVE=1` scores the healers on effective healing instead of raw: the group (5 allies, 12,000 health
 each) takes `TITAN_SIM_DTPS` damage a second (default 8,000; the tank 40%, the other four 15% each), and a heal fills
 only what its ally is missing. `sim.heal(..., ally=)` names the ally (0 is the tank, 1-4 the others, or a list); a

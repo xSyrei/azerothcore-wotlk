@@ -150,6 +150,11 @@ SLOTS = [
 
 
 def simulate(sim, picks):
+    global DODGE, PARRY, BLOCK
+    # The sheet's avoidance when the profile gives it (the controlled test), else the assumed sheet's.
+    DODGE = sim.p.dodge if sim.p.dodge is not None else 0.10
+    PARRY = sim.p.parry if sim.p.parry is not None else 0.10
+    BLOCK = sim.p.block if sim.p.block is not None else 0.25
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     tank = Tank(sim)

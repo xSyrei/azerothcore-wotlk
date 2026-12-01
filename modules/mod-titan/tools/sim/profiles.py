@@ -64,7 +64,59 @@ STRIKER = Profile(
     haste=HEALER.haste, max_health=health(548), max_mana=mana(100),
     notes=['Level 60.', "The healer's budget as attack power: a pure physical Hero."])
 
-PROFILES = {'dixecups': DIXECUPS, 'healer': HEALER, 'equal': EQUAL, 'striker': STRIKER}
+# The controlled test (TITAN_SIM_CONTROL=1): every rune of a role on one sheet. Melee 3500 attack power (a two-hander,
+# its damage from it), ranged 3000 spell power, healer 3000 spell power (the healer nerfs reverted: no -30%), tank
+# 30,000 armor with 25% dodge, parry and block. Crit 23.27% and 16% haste for all (the healer's sheet). The hybrid
+# runes (their damage from both: CONTROL_HYBRID_RUNES) get the melee sheet with 3000 spell power too.
+CONTROL = __import__('os').environ.get('TITAN_SIM_CONTROL') == '1'
+CONTROL_MELEE = Profile(
+    name='Control: melee (3500 AP)', level=LEVEL, strength=229, agility=300, stamina=548, intellect=100, spirit=100,
+    armor=15924, attack_power=3500,
+    weapon=tuple(b + 3500 / 14.0 * DIXECUPS.weapon[2] for b in _bare) + (DIXECUPS.weapon[2],),
+    spell_power=0, healing_power=0, melee_crit=0.2327, spell_crit=0.10, haste=HEALER.haste,
+    max_health=health(548), max_mana=mana(100), notes=['Level 60.', 'Controlled test: 3500 attack power.'])
+CONTROL_HYBRID = Profile(
+    name='Control: hybrid (3500 AP, 3000 SP)', level=LEVEL, strength=229, agility=300, stamina=548, intellect=400,
+    spirit=100, armor=15924, attack_power=3500, weapon=CONTROL_MELEE.weapon, spell_power=3000, healing_power=3000,
+    melee_crit=0.2327, spell_crit=0.2327, haste=HEALER.haste, max_health=health(548), max_mana=mana(400),
+    notes=['Level 60.', 'Controlled test: a hybrid rune, 3500 attack power and 3000 spell power.'])
+CONTROL_RANGED = Profile(
+    name='Control: ranged (3000 SP)', level=LEVEL, strength=117, agility=77, stamina=444, intellect=788, spirit=215,
+    armor=3857, attack_power=117 * 2 + 77 * 2, spell_power=3000, healing_power=3000, spell_crit=0.2327,
+    melee_crit=0.05, haste=HEALER.haste, max_health=health(444), max_mana=mana(788), weapon=(150, 250, 2.6),
+    notes=['Level 60.', 'Controlled test: 3000 spell power.'])
+CONTROL_HEALER = Profile(
+    name='Control: healer (3000 SP)', level=LEVEL, strength=117, agility=77, stamina=444, intellect=788, spirit=215,
+    armor=3857, attack_power=117 * 2 + 77 * 2, spell_power=3000, healing_power=3000, spell_crit=0.2327,
+    melee_crit=0.05, haste=HEALER.haste, max_health=health(444), max_mana=mana(788), healing_done=1.0,
+    weapon=(150, 250, 2.6), notes=['Level 60.', 'Controlled test: 3000 spell power, no healer cut.'])
+CONTROL_TANK = Profile(
+    name='Control: tank (30,000 armor, 25% dodge/parry/block)', level=LEVEL, strength=229, agility=89, stamina=548,
+    intellect=525, spirit=193, armor=30000, attack_power=DIXECUPS.attack_power, weapon=DIXECUPS.weapon,
+    spell_power=DIXECUPS.spell_power, healing_power=DIXECUPS.healing_power, melee_crit=DIXECUPS.melee_crit,
+    spell_crit=DIXECUPS.spell_crit, max_health=health(548), max_mana=mana(525), dodge=0.25, parry=0.25, block=0.25,
+    notes=['Level 60.', 'Controlled test: 30,000 armor, 25% dodge, parry and block.'])
+CONTROL_HYBRID_RUNES = {"Ember's Wrath", 'Sanctified Paragon', 'Stormbound Conduit', 'Stormreaver', 'Spellblade',
+                        'Void Knight', 'Howling North', 'Whitefang', 'Duelist', 'Spectral Blade', 'Wild Hunt'}
 
-# The melee Hero the physical runes copy (a Cat, a bow, daggers): Dixecups, or the forced profile's.
-MELEE = PROFILES.get(__import__('os').environ.get('TITAN_SIM_PROFILE', ''), DIXECUPS)
+PROFILES = {'dixecups': DIXECUPS, 'healer': HEALER, 'equal': EQUAL, 'striker': STRIKER,
+            'control_melee': CONTROL_MELEE, 'control_hybrid': CONTROL_HYBRID, 'control_ranged': CONTROL_RANGED,
+            'control_healer': CONTROL_HEALER, 'control_tank': CONTROL_TANK}
+
+
+def control_profile(module):
+    """The controlled test's sheet for a rune module: by role, damage by what its damage scales on."""
+    if module.ROLE == 'heal':
+        return CONTROL_HEALER
+    if module.ROLE == 'tank':
+        return CONTROL_TANK
+    if module.NAME in CONTROL_HYBRID_RUNES:
+        return CONTROL_HYBRID
+    return CONTROL_MELEE if module.PROFILE == 'striker' or module.NAME == 'Trueshot' else CONTROL_RANGED
+
+
+# The melee Hero the physical runes copy (a Cat, a bow, daggers): Dixecups, or the forced profile's (the controlled
+# test's melee sheet).
+MELEE = CONTROL_MELEE if CONTROL else PROFILES.get(__import__('os').environ.get('TITAN_SIM_PROFILE', ''), DIXECUPS)
+# The hybrid runes' melee Hero (both attack power and spell power): the controlled test's hybrid sheet.
+MELEE_HYBRID = CONTROL_HYBRID if CONTROL else MELEE

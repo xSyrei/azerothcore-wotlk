@@ -59,6 +59,9 @@ class Profile:
     max_health: float = 10000
     max_mana: float = 10000
     healing_done: float = 1.0           # the healing-done multiplier on core heals (the Healer role's -30%: 0.7)
+    dodge: float = None                 # a tank's avoidance (fractions); None: the tank module's assumed sheet
+    parry: float = None
+    block: float = None
     notes: list = field(default_factory=list)
 
 

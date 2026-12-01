@@ -21,7 +21,7 @@ Hunt), Mend Pet (Healing Companion): their own damage counted ('(enabler)').
 import dataclasses
 
 import data as D
-from profiles import MELEE as DIXECUPS
+from profiles import MELEE_HYBRID as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 33, 'Wild Hunt', 'damage', 'dixecups'
 SLOTS = [

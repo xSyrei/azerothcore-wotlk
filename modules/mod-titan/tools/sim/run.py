@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from engine import Sim, Target   # noqa: E402
-from profiles import PROFILES    # noqa: E402
+from profiles import CONTROL, PROFILES, control_profile    # noqa: E402
 
 DURATION = 180.0
 SCENARIOS = {'single': Target(count=1), 'pack': Target(count=5)}
@@ -34,6 +34,8 @@ def run_module(module):
     # TITAN_SIM_PROFILE: every damage rune on that profile instead of its own (one Hero for all of them).
     forced = os.environ.get('TITAN_SIM_PROFILE')
     profile = PROFILES[forced if forced and module.ROLE == 'damage' else module.PROFILE]
+    if CONTROL:
+        profile = control_profile(module)
     out = {'rune': module.RUNE, 'name': module.NAME, 'role': module.ROLE, 'profile': profile.name,
            'slots': module.SLOTS, 'scenarios': {}}
     for scenario, target in SCENARIOS.items():
