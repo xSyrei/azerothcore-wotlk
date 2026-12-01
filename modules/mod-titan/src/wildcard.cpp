@@ -1859,8 +1859,10 @@ namespace
             if (granted != before)
                 player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_ABILITIES_GRANTED, granted);
 
-            // CAPSTONE_LEVEL's roll: a capstone.
-            if (level >= CAPSTONE_LEVEL && !player->GetPlayerSetting(SETTING_SOURCE, SETTING_CAPSTONE_GRANTED).value)
+            // CAPSTONE_LEVEL's roll: a capstone. A Hero past it holding none (a capstone reroll lost one) has one
+            // rolled anew.
+            if (level >= CAPSTONE_LEVEL && (!player->GetPlayerSetting(SETTING_SOURCE, SETTING_CAPSTONE_GRANTED).value
+                || !KnowsCapstone(player)))
                 if (Ability const* capstone = GrantCapstone(player))
                 {
                     player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_CAPSTONE_GRANTED, 1);
@@ -3012,6 +3014,20 @@ namespace Wildcard
     Ability const* GrantNewCapstone(Player* player)
     {
         return GrantCapstone(player);
+    }
+
+    bool KnowsCapstone(Player* player)
+    {
+        for (Ability const& ability : Abilities())
+            if (ability.Capstone && KnownRank(player, ability) >= 0)
+                return true;
+        return false;
+    }
+
+    void Relearn(Player* player, Ability const& ability)
+    {
+        if (KnownRank(player, ability) < 0)
+            Learn(player, ability, "kept");
     }
 
     // The reroll blacklist: a spell's name (any rank, any class's talent of that name) kept out of every roll for the

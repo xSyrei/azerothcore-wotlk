@@ -174,6 +174,10 @@ namespace Wildcard
     void LearnQuiet(Player* player, Ability const& ability);
     bool GrantTalentExcept(Player* player, uint32 talentId, bool reveal);
     Ability const* GrantNewCapstone(Player* player);
+    // Whether the Hero knows a capstone.
+    bool KnowsCapstone(Player* player);
+    // Learns the ability again if it is not known (a reroll's new one, lost as the old one was unlearned).
+    void Relearn(Player* player, Ability const& ability);
     uint8 TalentRank(Player const* player, TalentEntry const* talentInfo);
     uint8 RemoveTalent(Player* player, TalentEntry const* talentInfo);
     // The reroll blacklist (titan_reroll_blacklist): a name rerolled away is not rolled again for 25 rerolls.

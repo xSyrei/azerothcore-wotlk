@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **A rerolled capstone is never lost**: the new capstone is checked once the old one is gone and learned again if
+  it went with it, and a Hero at level 60 or more without a capstone gets one at the next login.
 - **Wildcard never takes abilities away.** Rerolling an ability no longer unlearns the ones that needed it (Ambush
   when Stealth goes, and everything chained from those): they stay. Instead nothing is ever offered without what
   it needs, and a reroll never brings something that needs the ability being rerolled away.

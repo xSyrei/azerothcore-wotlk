@@ -671,6 +671,8 @@ namespace
                 return;
             }
             Wildcard::Unlearn(player, *old);
+            // The new one survives the old one going (they can share a spell: unlearning one took the other).
+            Wildcard::Relearn(player, *rolled);
             Wildcard::CountReroll(player);
             Cards::SpendEye(player, false);
             Classless::Reveal(player, *rolled, player->GetLevel());
