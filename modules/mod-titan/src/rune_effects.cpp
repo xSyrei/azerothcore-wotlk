@@ -444,7 +444,9 @@ public:
                     res = SPELL_FAILED_TARGET_AURASTATE;
                 break;
             case SPELL_AMBUSH:
-                if (!caster->HasStealthAura() && !has(RUNE_SHADOW_DANCE))
+                // Ambush itself: the Nightmantle's Shadow Ambush stands for it, out of stealth by design
+                if (spellInfo->GetFirstRankSpell()->Id == SPELL_AMBUSH && !caster->HasStealthAura()
+                    && !has(RUNE_SHADOW_DANCE))
                     res = SPELL_FAILED_ONLY_STEALTHED;
                 break;
             case SPELL_BACKSTAB:
