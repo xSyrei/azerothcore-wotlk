@@ -632,9 +632,36 @@ void Player::UpdateDefenseBonusesMod()
     UpdateDodgePercentage();
 }
 
-// Project Emberforge: dodge, parry and block rating give at most 25% each (the rating's own share, before
-// diminishing returns; agility, defense, talents and auras add on top).
-static constexpr float RATING_AVOIDANCE_CAP = 25.0f;
+// Project Emberforge: dodge, parry and block from what a Hero has passively (the base chance, agility, defense, gear
+// rating, talents and item effects) give at most 25% each. What they gain by playing goes on top, past it: the
+// effects of auras that are not passive (Evasion, Shield Block, procs, on-use trinkets), as a chance or as rating.
+static constexpr float PASSIVE_AVOIDANCE_CAP = 25.0f;
+
+// The share of an aura type's total from auras that are not passive (abilities, procs, buffs).
+static float ActiveAuraPercent(Player const* player, AuraType type)
+{
+    float total = 0.0f;
+    for (AuraEffect const* effect : player->GetAuraEffectsByType(type))
+        if (!effect->GetBase()->IsPassive())
+            total += effect->GetAmount();
+    return total;
+}
+
+// The chance (before diminishing returns) a combat rating gets from auras that are not passive.
+static float ActiveRatingPercent(Player const* player, CombatRating cr)
+{
+    float rating = 0.0f;
+    for (AuraEffect const* effect : player->GetAuraEffectsByType(SPELL_AURA_MOD_RATING))
+        if (!effect->GetBase()->IsPassive() && (effect->GetMiscValue() & (1 << cr)))
+            rating += effect->GetAmount();
+    return rating * player->GetRatingMultiplier(cr);
+}
+
+// A chance with its passive part held to PASSIVE_AVOIDANCE_CAP, and the active part on top.
+static float CapPassive(float total, float active)
+{
+    return std::min(total - active, PASSIVE_AVOIDANCE_CAP) + active;
+}
 
 void Player::UpdateBlockPercentage()
 {
@@ -649,7 +676,9 @@ void Player::UpdateBlockPercentage()
         // Increase from SPELL_AURA_MOD_BLOCK_PERCENT aura
         value += GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_PERCENT);
         // Increase from rating
-        value += std::min(GetRatingBonusValue(CR_BLOCK), RATING_AVOIDANCE_CAP);
+        value += GetRatingBonusValue(CR_BLOCK);
+        value = CapPassive(value, ActiveAuraPercent(this, SPELL_AURA_MOD_BLOCK_PERCENT)
+            + ActiveRatingPercent(this, CR_BLOCK));
 
         if (sConfigMgr->GetOption<bool>("Stats.Limits.Enable", false))
         {
@@ -781,17 +810,26 @@ void Player::UpdateParryPercentage()
     {
         float nondiminishing  = 5.0f;
         // Parry from rating
-        float diminishing = std::min(GetRatingBonusValue(CR_PARRY), RATING_AVOIDANCE_CAP);
+        float diminishing = GetRatingBonusValue(CR_PARRY);
         // Modify value from defense skill (only bonus from defense rating diminishes)
         nondiminishing += (GetSkillValue(SKILL_DEFENSE) - GetMaxSkillValueForLevel()) * 0.04f;
         diminishing += (int32(GetRatingBonusValue(CR_DEFENSE_SKILL))) * 0.04f;
         // Parry from SPELL_AURA_MOD_PARRY_PERCENT aura
         nondiminishing += GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
         // apply diminishing formula to diminishing parry chance
-        m_realParry = nondiminishing + diminishing * parry_cap[pclass] / (diminishing + parry_cap[pclass] * m_diminishing_k[pclass]);
+        auto diminished = [&](float d)
+        {
+            return d * parry_cap[pclass] / (d + parry_cap[pclass] * m_diminishing_k[pclass]);
+        };
+        m_realParry = nondiminishing + diminished(diminishing);
+        // The passive part at most PASSIVE_AVOIDANCE_CAP, what abilities give on top
+        float activeChance = ActiveAuraPercent(this, SPELL_AURA_MOD_PARRY_PERCENT);
+        float activeRating = ActiveRatingPercent(this, CR_PARRY);
+        float passiveReal = nondiminishing - activeChance + diminished(std::max(0.0f, diminishing - activeRating));
+        m_realParry = std::min(passiveReal, PASSIVE_AVOIDANCE_CAP) + (m_realParry - passiveReal);
         m_realParry = m_realParry < 0.0f ? 0.0f : m_realParry;
 
-        value = std::max(diminishing + nondiminishing, 0.0f);
+        value = std::max(CapPassive(diminishing + nondiminishing, activeChance + activeRating), 0.0f);
 
         if (sConfigMgr->GetOption<bool>("Stats.Limits.Enable", false))
         {
@@ -827,13 +865,22 @@ void Player::UpdateDodgePercentage()
     // Dodge from SPELL_AURA_MOD_DODGE_PERCENT aura
     nondiminishing += GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
     // Dodge from rating
-    diminishing += std::min(GetRatingBonusValue(CR_DODGE), RATING_AVOIDANCE_CAP);
+    diminishing += GetRatingBonusValue(CR_DODGE);
     // apply diminishing formula to diminishing dodge chance
     uint32 pclass = getClass() - 1;
-    m_realDodge = nondiminishing + (diminishing * dodge_cap[pclass] / (diminishing + dodge_cap[pclass] * m_diminishing_k[pclass]));
+    auto diminished = [&](float d)
+    {
+        return d * dodge_cap[pclass] / (d + dodge_cap[pclass] * m_diminishing_k[pclass]);
+    };
+    m_realDodge = nondiminishing + diminished(diminishing);
+    // The passive part at most PASSIVE_AVOIDANCE_CAP, what abilities give on top
+    float activeChance = ActiveAuraPercent(this, SPELL_AURA_MOD_DODGE_PERCENT);
+    float activeRating = ActiveRatingPercent(this, CR_DODGE);
+    float passiveReal = nondiminishing - activeChance + diminished(std::max(0.0f, diminishing - activeRating));
+    m_realDodge = std::min(passiveReal, PASSIVE_AVOIDANCE_CAP) + (m_realDodge - passiveReal);
 
     m_realDodge = m_realDodge < 0.0f ? 0.0f : m_realDodge;
-    float value = std::max(diminishing + nondiminishing, 0.0f);
+    float value = std::max(CapPassive(diminishing + nondiminishing, activeChance + activeRating), 0.0f);
 
     if (sConfigMgr->GetOption<bool>("Stats.Limits.Enable", false))
     {

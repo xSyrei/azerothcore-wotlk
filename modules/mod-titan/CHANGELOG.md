@@ -23,8 +23,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Recall Glaive now stays in the spellbook while the rune is bound; only the button swaps.
 - **Demon Hunter abilities with two-handers**: any melee weapon in each hand now works, two two-handers included
   (Titan's Grip). Client patch: update it.
-- **Dodge, Parry and Block Rating cap at 25% each**: past that, more of the rating adds nothing. Agility, Defense,
-  talents and abilities (Evasion, Shield Block...) still add on top.
+- **Dodge, parry and block: 25% passive, more through play.** What you have passively (the base chance, Agility,
+  Defense, gear rating, talents, item effects) gives at most 25% of each. Abilities, procs and on-use effects (Evasion,
+  Shield Block, a dodge trinket) add on top of that, past 25%: your rotation can push you over.
 - **HD characters' shoulder pads at their race's size** again (they were drawn far too large).
 - **Shadow Ambush works out of stealth**: the server still held it to Ambush's stealth rule. A newly learned Ambush
   rank no longer comes back in its place either.
