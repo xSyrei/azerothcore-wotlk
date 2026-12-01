@@ -4168,7 +4168,8 @@ SECOND_BATCH += [
     # The Deathcaller: each Wraith buff makes Death Coil free (the Death Knight's family: the engine makes the client
     # honour a Hero's).
     buff(94300, 'Rune of the Deathcaller', DEATHCALLER_ICON,
-         "Your diseases' ticks raise Wraiths; Death Coil, free while one waits, hurls it and it ricochets on.",
+         "Spell power drives your Death Knight spells. Your diseases' ticks raise Wraiths and give Runic Power; "
+         "Death Coil, free while one waits, hurls it (half its damage) and may ready a Death rune.",
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94316, 'Frost Wraith', 'Spell_DeathKnight_FrostFever',
          'A Frost Wraith waits at your side. Your Death Coil costs no runic power and hurls it.', DURATION_INFINITE,

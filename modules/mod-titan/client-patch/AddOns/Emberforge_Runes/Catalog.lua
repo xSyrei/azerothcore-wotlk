@@ -3896,15 +3896,17 @@ EmberforgeRunesCatalog = {
       builtFrom = "Your diseases' ticks",
       spentWith = "Death Coil",
       resource = "Wraiths, up to 5",
-      core = "Each tick of your diseases raises a Wraith at your side: Frost Fever a Frost Wraith, Blood Plague a " ..
-          "Shadow Wraith (up to 5; each fades after 30 sec). Icy Touch raises a Frost Wraith, and Howling Blast " ..
-          "one for each enemy it strikes with your Frost Fever (3 at most). Death Coil infects its target with " ..
-          "Blood Plague when it has none. While you have a Wraith, Death Coil costs no runic power and hurls your " ..
-          "oldest Wraith with it: the Wraith strikes the coil's target for 69% of your spell power as Frost or " ..
-          "Shadow damage, then ricochets to another enemy within 15 yards for 25% of that, leaving its disease " ..
-          "there.",
-      loop = "Icy Touch when Frost Fever is gone; Death Coil whenever a Wraith waits; Horn of Winter on cooldown; " ..
-          "Death and Decay on a pack.",
+      core = "Spell power drives your Death Knight spells: for Death Coil, Icy Touch, Howling Blast, Death and " ..
+          "Decay and your diseases, each point of spell power counts as 3.5 attack power (when that is more than " ..
+          "your own). Each tick of your diseases gives 5 Runic Power and raises a Wraith at your side: Frost Fever " ..
+          "a Frost Wraith, Blood Plague a Shadow Wraith (up to 5; each fades after 30 sec). Icy Touch raises a " ..
+          "Frost Wraith, and Howling Blast one for each enemy it strikes with your Frost Fever (3 at most). Death " ..
+          "Coil infects its target with Blood Plague when it has none, and 30% of the time readies a spent rune " ..
+          "as a Death rune. While you have a Wraith, Death Coil costs no runic power and hurls your oldest Wraith " ..
+          "with it: the Wraith strikes the coil's target for 50% of the coil's damage as Frost or Shadow damage, " ..
+          "then ricochets to another enemy within 15 yards for 25% of that, leaving its disease there.",
+      loop = "Icy Touch with every rune (Death Coil's Death runes too), keeping Frost Fever up; Death Coil whenever " ..
+          "a Wraith waits; Horn of Winter on cooldown; Death and Decay on a pack.",
       mods = {
         { name = "Hungering Dead",
           text = "A critical Death Coil's Wraith strikes twice." },
@@ -3912,10 +3914,11 @@ EmberforgeRunesCatalog = {
           text = "Shadow Wraiths strike 15% harder and burst on their enemy: 12% of the strike to every other " ..
               "enemy within 8 yards." },
         { name = "Restless Dead",
-          text = "Wraiths waiting at your side strike your target every 4 sec, each for 15% of your spell power." },
+          text = "Wraiths waiting at your side strike your target every 4 sec, each for 22% of a hurled Wraith's " ..
+              "strike." },
         { name = "Horn of the Dead",
-          text = "Horn of Winter sends every Wraith at your side at your target (50% of your spell power each), " ..
-              "without spending them." },
+          text = "Horn of Winter sends every Wraith at your side at your target (72% of a hurled Wraith's strike " ..
+              "each), without spending them." },
         { name = "Frozen Wraiths",
           text = "Frost Wraiths strike 40% harder." },
         { name = "Long Ricochet",
@@ -3933,13 +3936,13 @@ EmberforgeRunesCatalog = {
         { name = "Soul Harvest",
           text = "Each Wraith's strike raises your Frost and Shadow damage by 2% for 10 sec (10% at most)." },
         { name = "Wraith Bomb",
-          text = "Every fifth Wraith you hurl bursts on its target: 35% of your spell power as Shadow damage to " ..
-              "every enemy within 8 yards." },
+          text = "Every fifth Wraith you hurl bursts on its target: 51% of a hurled Wraith's strike as Shadow " ..
+              "damage to every enemy within 8 yards." },
         { name = "Necrotic Mark",
           text = "Enemies a Wraith strikes take 10% more Frost and Shadow damage from you for 8 sec." },
         { name = "Legion of the Dead",
           text = "Death and Decay calls every Wraith at your side down on it: each strikes every enemy in it for " ..
-              "35% of your spell power (not spent)." },
+              "51% of a hurled Wraith's strike (not spent)." },
       },
       builds = {
         { name = "The Frost Lich", mods = { "Frozen Wraiths", "Rebound", "Bitter Frost" },

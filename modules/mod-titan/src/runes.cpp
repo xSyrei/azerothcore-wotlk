@@ -2762,6 +2762,16 @@ namespace
     // 15 yards (the nearest without the Wraith's disease first), its disease left there.
     constexpr uint8 WRAITHS_MOST = 5, HOWLING_WRAITHS = 3;
     constexpr float WRAITH_POWER = 0.69f, WRAITH_RICOCHET = 0.25f, WRAITH_RICOCHET_RANGE = 15.0f;
+    // The rework (tools/sim/runes/deathcaller.py): the rune's Death Knight kit ran on attack power a ranged Hero
+    // lacks (82 damage a second on the controlled test's spell power sheet). While it is bound, spell power drives
+    // the kit: their Death Knight spells take DEATHCALLER_AP_PER_SP attack power a point of spell power (where that is
+    // more than their own). Each disease tick gives DISEASE_RAGE (Runic Power is Rage, in tenths); a Death Coil readies
+    // a spent rune as a Death rune DEATH_RUNE_CHANCE% of the time; a hurled Wraith strikes for WRAITH_COIL_SHARE of
+    // the Death Coil hurling it (the options' spell power shares are of the Wraith's measure: its strike over
+    // WRAITH_POWER).
+    constexpr float DEATHCALLER_AP_PER_SP = 3.5f, WRAITH_COIL_SHARE = 0.5f, DEATHCALLER_CRIT = 1.5f;
+    constexpr int32 DISEASE_RAGE = 50;
+    constexpr uint32 DEATH_RUNE_CHANCE = 30;
     constexpr uint32 WRAITH_MS = 30000;
     // Its options: Hungering Dead (a critical coil's Wraith twice), Plague Wraiths (Shadow Wraiths 15% more, 12% of
     // the strike to every other enemy within 8 yards), Restless Dead (every 4 sec each waiting Wraith 15% at their
@@ -4942,6 +4952,7 @@ namespace
         };
         std::deque<Wraith> Wraiths;
         uint32 RestlessTimer = 0, WraithsHurled = 0;
+        float LastCoil = 0.0f;          // the last Death Coil's hit (a crit's taken back), the Wraiths' measure
         // The Thornstorm: the Hurricane's cast (game ms) and its pull done, Insect Swarm's cast target (Swarming
         // Thorns), the Thorns torn toward the next Bursting Bramble.
         uint32 StormAt = 0;
@@ -12691,6 +12702,53 @@ namespace
         return false;
     }
 
+    // The Death Knight spells spell power drives while the Deathcaller is bound.
+    bool DeathcallerKitSpell(uint32 firstRank)
+    {
+        return firstRank == SPELL_DEATH_COIL_DAMAGE || firstRank == SPELL_ICY_TOUCH || firstRank == SPELL_HOWLING_BLAST
+            || firstRank == SPELL_FROST_FEVER || firstRank == SPELL_BLOOD_PLAGUE
+            || firstRank == SPELL_FIELD_DECAY_DAMAGE;
+    }
+
+    // What a Death Knight spell's hit (or tick: dot) gains from spell power: its attack power coefficient times the
+    // attack power the Hero's spell power is worth past their own, with their damage bonuses of its school.
+    float DeathcallerKitBonus(Player* player, SpellInfo const* spellInfo, bool dot)
+    {
+        SpellBonusEntry const* bonus = sSpellMgr->GetSpellBonusData(spellInfo->GetFirstRankSpell()->Id);
+        float coefficient = bonus ? (dot ? bonus->ap_dot_bonus : bonus->ap_bonus) : 0.0f;
+        if (coefficient <= 0.0f)
+            return 0.0f;
+        SpellSchoolMask school = spellInfo->GetSchoolMask();
+        float worth = DEATHCALLER_AP_PER_SP * float(player->SpellBaseDamageBonusDone(school));
+        float extra = worth - player->GetTotalAttackPowerValue(BASE_ATTACK);
+        return extra > 0.0f ? coefficient * extra * SchoolBonus(player, school) : 0.0f;
+    }
+
+    // The Wraiths' measure: a Wraith's strike over WRAITH_POWER (the options' shares of "spell power" are of it).
+    float WraithMeasure(Player* player)
+    {
+        float coil = StateOf(player).LastCoil;
+        return coil > 0.0f ? coil * WRAITH_COIL_SHARE / WRAITH_POWER
+            : RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_DEATH_COIL_DK);
+    }
+
+    // DEATH_RUNE_CHANCE% of the time a Death Coil readies the spent rune furthest from ready, as a Death rune (it goes
+    // back to its kind once spent: Player::RestoreBaseRune). The Hero's rune bar follows (hero_resources.cpp).
+    void DeathRune(Player* player)
+    {
+        if (!Wildcard::IsHero(player) || !roll_chance_i(int32(DEATH_RUNE_CHANCE)))
+            return;
+        int32 slot = -1;
+        for (uint8 i = 0; i < MAX_RUNES; ++i)
+            if (player->GetRuneCooldown(i) && (slot < 0 || player->GetRuneCooldown(i) > player->GetRuneCooldown(slot)))
+                slot = i;
+        if (slot < 0)
+            return;
+        player->ConvertRune(uint8(slot), RUNE_DEATH);
+        player->SetRuneCooldown(uint8(slot), 0);
+        Trace(player, "Death Coil: a Death rune");
+    }
+
     // A Wraith's strike on the enemy, more by the options (Frozen Wraiths, Plague Wraiths, Reaper's Coil, Festering
     // Coil, Decaying Ricochet).
     float WraithMore(Player* player, Unit* enemy, bool frost)
@@ -12733,7 +12791,7 @@ namespace
     // critical coil with Hungering Dead), then 25% of that to the nearest other enemy within 15 yards without its
     // disease (or any; Long Ricochet 2 for 40%), its disease left there; Rebound's 25% on the target; every 5th a
     // Wraith Bomb.
-    void HurlWraith(Player* player, Unit* target, bool crit)
+    void HurlWraith(Player* player, Unit* target, bool crit, float coil)
     {
         State& state = StateOf(player);
         if (state.Wraiths.empty())
@@ -12745,7 +12803,9 @@ namespace
         uint32 strike = frost ? SPELL_FROST_WRAITH_STRIKE : SPELL_SHADOW_WRAITH_STRIKE;
         uint32 ricochet = frost ? SPELL_FROST_RICOCHET : SPELL_SHADOW_RICOCHET;
         uint32 disease = frost ? SPELL_FROST_FEVER : SPELL_BLOOD_PLAGUE;
-        float base = RunePower(player, school, SPELL_DEATH_COIL_DK) * WRAITH_POWER;
+        // the coil's Shadow bonuses in it: the Wraith's school's instead
+        float base = coil * WRAITH_COIL_SHARE * SchoolBonus(player, school)
+            / std::max(0.01f, SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW));
         float main = base * WraithMore(player, target, frost);
         uint8 times = crit && HasDeathcallerMarker(player, MOD_HUNGERING_DEAD) ? 2 : 1;
         for (uint8 i = 0; i < times; ++i)
@@ -12776,7 +12836,7 @@ namespace
         }
         if (HasDeathcallerMarker(player, MOD_WRAITH_BOMB) && ++state.WraithsHurled % WRAITH_BOMB_EVERY == 0)
         {
-            float bomb = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_DEATH_COIL_DK) * WRAITH_BOMB_POWER;
+            float bomb = WraithMeasure(player) * WRAITH_BOMB_POWER;
             for (Unit* enemy : EnemiesAround(player, target, WRAITH_NEAR))
                 Strike(player, enemy, SPELL_WRAITH_BOMB, bomb);
         }
@@ -12791,19 +12851,23 @@ namespace
         State& state = StateOf(player);
         if (!Valid(player, target) || state.Wraiths.empty())
             return;
-        float each = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_DEATH_COIL_DK) * share;
+        float each = WraithMeasure(player) * share;
         for (std::size_t i = 0; i < state.Wraiths.size(); ++i)
             Strike(player, target, SPELL_WRAITH_STRIKE, each);
     }
 
     // A spell of the Hero's landing with the Deathcaller (its first rank; crit: whether it crit).
-    void DeathcallerHit(Player* player, Unit* target, uint32 spellId, uint32 firstRank, bool crit, uint8& howled)
+    void DeathcallerHit(Player* player, Unit* target, uint32 spellId, uint32 firstRank, bool crit, uint8& howled,
+        float damage)
     {
         if (spellId == SPELL_DEATH_COIL_DAMAGE)
         {
             if (!target->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()))
                 player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
-            HurlWraith(player, target, crit);
+            if (damage > 0.0f)
+                StateOf(player).LastCoil = crit ? damage / DEATHCALLER_CRIT : damage;
+            HurlWraith(player, target, crit, StateOf(player).LastCoil);
+            DeathRune(player);
         }
         else if (firstRank == SPELL_ICY_TOUCH)
             RaiseWraith(player, true);
@@ -12828,7 +12892,7 @@ namespace
             && spell->m_targets.HasDst())
         {
             std::size_t wraiths = StateOf(player).Wraiths.size();
-            float each = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_DEATH_COIL_DK) * LEGION_OF_THE_DEAD_POWER;
+            float each = WraithMeasure(player) * LEGION_OF_THE_DEAD_POWER;
             float radius = spell->GetSpellInfo()->Effects[EFFECT_0].CalcRadius(player);
             Position at = spell->m_targets.GetDstPos()->GetPosition();
             for (Unit* enemy : EnemiesIn(player, Circle(at, radius), HALLOWED_TARGETS))
@@ -13134,7 +13198,12 @@ namespace
         // The second batch's: the Deathcaller's diseases raise Wraiths, the Thornstorm's dots plant Thorns (the swarm
         // spreads); Censure, Necrotic Mark and Festering Thorns on the ticks of their schools.
         if (player->HasAura(SPELL_RUNE_DEATHCALLER) && (first == SPELL_FROST_FEVER || first == SPELL_BLOOD_PLAGUE))
+        {
             RaiseWraith(player, first == SPELL_FROST_FEVER);
+            player->ModifyPower(POWER_RAGE, DISEASE_RAGE);
+        }
+        if (player->HasAura(SPELL_RUNE_DEATHCALLER) && DeathcallerKitSpell(first))
+            damage += uint32(DeathcallerKitBonus(player, spellInfo, true));
         if (player->HasAura(SPELL_RUNE_THORNSTORM) && (first == SPELL_MOONFIRE || first == SPELL_INSECT_SWARM))
             ThornTick(player, target, first);
         float more = SecondBatchTaken(player, target, spellInfo);
@@ -13156,6 +13225,9 @@ namespace
         if (spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW)
             && target->HasAura(SPELL_UNDERTOW, player->GetGUID()))
             damage *= UNDERTOW_MORE;
+        if (spellInfo && player->HasAura(SPELL_RUNE_DEATHCALLER)
+            && DeathcallerKitSpell(spellInfo->GetFirstRankSpell()->Id))
+            damage += DeathcallerKitBonus(player, spellInfo, false);
         damage *= SecondBatchTaken(player, target, spellInfo);
         if (player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             BrandedHit(player, target);
@@ -24780,7 +24852,7 @@ class spell_titan_rune_deathcaller : public SpellScript
             || !player->IsValidAttackTarget(target))
             return;
         DeathcallerHit(player, target, GetSpellInfo()->Id, GetSpellInfo()->GetFirstRankSpell()->Id,
-            HitCrit(GetSpell(), target), _howled);
+            HitCrit(GetSpell(), target), _howled, float(GetHitDamage()));
     }
 
     void Cast()

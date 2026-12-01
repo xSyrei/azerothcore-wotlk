@@ -3101,17 +3101,17 @@ BUILT.update({
         'icons': [],
     },
     77: {
-        'core': 'Your **diseases** raise **Wraiths** at your side; **Death Coil** hurls them, and each one '
-            '**ricochets** on to the next enemy.',
+        'core': '**Spell power** drives your Death Knight spells; your **diseases** raise **Wraiths**; **Death Coil** '
+            'hurls them on to the next enemy and may ready a **Death rune**.',
         'slots': ['Wraiths', 'Ricochet', 'Deathcall'],
         'asks': ['What the Wraiths are', 'How the coil flies', 'What the Wraiths leave'],
         'texts': [
             "A critical Death Coil's Wraith strikes twice.",
             'Shadow Wraiths strike 15% harder and burst on their enemy: 12% of the strike to every other enemy within '
             '8 yards.',
-            'Wraiths waiting at your side strike your target every 4 sec, each for 15% of your spell power.',
-            'Horn of Winter sends every Wraith at your side at your target (50% of your spell power each), without '
-            'spending them.',
+            "Wraiths waiting at your side strike your target every 4 sec, each for 22% of a hurled Wraith's strike.",
+            "Horn of Winter sends every Wraith at your side at your target (72% of a hurled Wraith's strike each), "
+            'without spending them.',
             'Frost Wraiths strike 40% harder.',
             'The Wraith ricochets to 2 other enemies (not 1), each for 40% (not 25%).',
             "After its ricochet the Wraith rebounds onto the coil's target for 25% of its strike.",
@@ -3120,11 +3120,11 @@ BUILT.update({
             'Wraiths strike 60% harder at enemies in your Death and Decay.',
             "A Frost Wraith's strike leaves 30% of it again as Frost damage over 6 sec.",
             "Each Wraith's strike raises your Frost and Shadow damage by 2% for 10 sec (10% at most).",
-            'Every fifth Wraith you hurl bursts on its target: 35% of your spell power as Shadow damage to every '
-            'enemy within 8 yards.',
+            "Every fifth Wraith you hurl bursts on its target: 51% of a hurled Wraith's strike as Shadow damage to "
+            'every enemy within 8 yards.',
             'Enemies a Wraith strikes take 10% more Frost and Shadow damage from you for 8 sec.',
-            'Death and Decay calls every Wraith at your side down on it: each strikes every enemy in it for 35% of '
-            'your spell power (not spent).',
+            'Death and Decay calls every Wraith at your side down on it: each strikes every enemy in it for 51% of '
+            "a hurled Wraith's strike (not spent).",
         ],
         'abilities': [
             'Crit',

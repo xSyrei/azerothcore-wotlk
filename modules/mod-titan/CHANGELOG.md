@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **The Deathcaller reworked: a ranged Death Knight that can perform.** Its kit ran on attack power a ranged Hero
+  does not have. While it is bound, spell power drives your Death Knight spells (each point counts as 3.5 attack
+  power for Death Coil, Icy Touch, Howling Blast, Death and Decay and your diseases). Each disease tick gives 5
+  Runic Power, Death Coil readies a spent rune as a Death rune 30% of the time, and a hurled Wraith strikes for 50%
+  of the Death Coil hurling it. Restless Dead, Horn of the Dead, Wraith Bomb and Legion of the Dead now scale with
+  the Wraiths' strike. Client patch: update it.
 - **Percentage bonuses add up instead of multiplying.** A Hero gathers talents from every class, and their
   percentages multiplied: ten +10% damage talents made 2.59 times the damage instead of 2. Now, for players, these add
   together within their kind: damage and damage-over-time talents on abilities, "% damage dealt" and "% healing done",

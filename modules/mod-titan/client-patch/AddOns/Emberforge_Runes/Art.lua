@@ -3592,8 +3592,9 @@ EmberforgeRunesArt = {
             hue = { 0.694, 0.561, 1 },
             inner = { 0.918, 0.898, 0.976 },
             built = true,
-            core = "**Backstab** gathers **Shades**; **Shadow Ambush** spends them in combat, and " ..
-                    "every **Ambush** calls a **Shadow Clone** that strikes with you.",
+            core = "**Backstab** gathers **Shades**; **Shadow Ambush** spends them in " ..
+                    "combat, and every **Ambush** calls a **Shadow Clone** that strikes " ..
+                    "with you.",
             asks = {
                 "How the dark gathers",
                 "What the clones do",
@@ -3766,8 +3767,9 @@ EmberforgeRunesArt = {
             hue = { 0.604, 0.957, 1 },
             inner = { 0.906, 0.961, 0.984 },
             built = true,
-            core = "Your **diseases** raise **Wraiths** at your side; **Death Coil** hurls " ..
-                    "them, and each one **ricochets** on to the next enemy.",
+            core = "**Spell power** drives your Death Knight spells; your **diseases** " ..
+                    "raise **Wraiths**; **Death Coil** hurls them on to the next enemy and " ..
+                    "may ready a **Death rune**.",
             asks = {
                 "What the Wraiths are",
                 "How the coil flies",
@@ -3795,9 +3797,9 @@ EmberforgeRunesArt = {
                 "Shadow Wraiths strike 15% harder and burst on their enemy: 12% of the " ..
                         "strike to every other enemy within 8 yards.",
                 "Wraiths waiting at your side strike your target every 4 sec, each for " ..
-                        "15% of your spell power.",
-                "Horn of Winter sends every Wraith at your side at your target (50% of " ..
-                        "your spell power each), without spending them.",
+                        "22% of a hurled Wraith's strike.",
+                "Horn of Winter sends every Wraith at your side at your target (72% of " ..
+                        "a hurled Wraith's strike each), without spending them.",
                 "Frost Wraiths strike 40% harder.",
                 "The Wraith ricochets to 2 other enemies (not 1), each for 40% (not " ..
                         "25%).",
@@ -3811,12 +3813,13 @@ EmberforgeRunesArt = {
                         "sec.",
                 "Each Wraith's strike raises your Frost and Shadow damage by 2% for 10 " ..
                         "sec (10% at most).",
-                "Every fifth Wraith you hurl bursts on its target: 35% of your spell " ..
-                        "power as Shadow damage to every enemy within 8 yards.",
+                "Every fifth Wraith you hurl bursts on its target: 51% of a hurled " ..
+                        "Wraith's strike as Shadow damage to every enemy within 8 yards.",
                 "Enemies a Wraith strikes take 10% more Frost and Shadow damage from " ..
                         "you for 8 sec.",
                 "Death and Decay calls every Wraith at your side down on it: each " ..
-                        "strikes every enemy in it for 35% of your spell power (not spent).",
+                        "strikes every enemy in it for 51% of a hurled Wraith's strike (not " ..
+                        "spent).",
             },
             slots = {
                 "Wraiths",

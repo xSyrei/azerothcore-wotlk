@@ -98,14 +98,15 @@
  },
  "The Deathcaller": {
   "role": "damage",
-  "rune_scale": 0.264,
-  "amplify": 2.499,
-  "kit_bonus": 1.999,
+  "rune_scale": 1.0,
+  "amplify": 1.0,
+  "kit_bonus": 1.0,
   "amplified": [
    "Death Coil"
   ],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "redesigned": true
  },
  "Duelist": {
   "role": "damage",

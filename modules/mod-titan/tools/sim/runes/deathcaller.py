@@ -46,7 +46,16 @@ SLOTS = [
 
 # ---- the core -------------------------------------------------------------------------------------------------
 WRAITHS_MOST, WRAITH_SEC = 5, 30.0
-WRAITH_POWER = 0.69            # of spell power, the coil's target
+WRAITH_POWER = 0.69            # of spell power, the coil's target (before the rework: the options' scale below)
+# The rework (Deathcaller 2): spell power drives the Death Knight kit while the rune is bound (AP_PER_SP attack power a
+# point of spell power, where it is more than the Hero's own attack power); each disease tick gives DISEASE_RAGE; a
+# Death Coil readies a spent rune as a Death rune DEATH_RUNE_CHANCE of the time; a hurled Wraith strikes for
+# WRAITH_COIL_SHARE of the Death Coil hurling it (the options' spell power shares scale with it: WRAITH_POWER of
+# spell power was the Wraith's strike).
+AP_PER_SP = 3.5
+DISEASE_RAGE = 5.0
+DEATH_RUNE_CHANCE = 0.30
+WRAITH_COIL_SHARE = 0.5
 RICOCHET = 0.25                # of that, one other enemy within 15 yards
 ICY_WRAITHS = 1
 # ---- slot 1: Wraiths ------------------------------------------------------------------------------------------
@@ -101,6 +110,10 @@ def play(sim, picks, policy):
     names = {SLOTS[s][picks[s]] for s in range(3)} if rune else set()
     has = names.__contains__
     sp, ap = sim.p.spell_power, sim.p.attack_power
+    if rune:
+        ap = max(ap, AP_PER_SP * sp)          # the kit's attack power: spell power drives it
+        # the options' "spell power": a Wraith's strike is WRAITH_COIL_SHARE of the Death Coil, WRAITH_POWER of this
+        sp = (D.effect(DEATH_COIL, 0) + 0.15 * ap) * WRAITH_COIL_SHARE / WRAITH_POWER
     n = sim.target.count
     crit = sim.p.spell_crit
     st = {'runes': {'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, 'wraiths': [], 'hurled': 0,
@@ -179,6 +192,8 @@ def play(sim, picks, policy):
             if abs(disease[(key, e)] - until) < 1e-6 and s.t <= until + 1e-6:
                 s.hit(name, tick * more(e, school), school, 'dot')
                 raise_wraith(school)
+                if rune:
+                    s.gain('rage', DISEASE_RAGE)
         period = D.amplitude(spell_id, 0) / 1000.0
         for i in range(1, int(D.duration(spell_id) / period + 1e-6) + 1):
             sim.at(period * i, land)
@@ -256,6 +271,13 @@ def play(sim, picks, policy):
             s.hit('Death Coil', (D.effect(DEATH_COIL, 0) + 0.15 * ap) * more(0, 'shadow'), 'shadow', 'spell')
             if not rune:
                 return
+            # DEATH_RUNE_CHANCE of the time the spent rune nearest ready is a Death rune, ready (expected: that much
+            # of its wait taken off)
+            spent = [(k, j) for k in 'BFU' for j in range(2) if st['runes'][k][j] > s.t + 1e-9]
+            if spent:
+                k, j = min(spent, key=lambda kj: st['runes'][kj[0]][kj[1]])
+                wait = st['runes'][k][j] - s.t
+                st['runes'][k][j] -= wait * DEATH_RUNE_CHANCE
             if not sick('bp', 0):
                 infect('bp', 0)
             if free and wraith_count() >= 1.0 - 1e-6:
@@ -292,6 +314,8 @@ def play(sim, picks, policy):
         if policy['dnd'] and sim.ready('Death and Decay') and can('Death and Decay') \
                 and (not has('Legion of the Dead') or wraith_count() >= WRAITHS_MOST - 1 - 1e-6):
             return lambda: (pay('Death and Decay'), sim.use('Death and Decay', dnd, cooldown=D.cooldown(DND)))
+        if rune and can('Icy Touch'):           # the runes (and Death Coil's Death runes) on Icy Touch
+            return lambda: (pay('Icy Touch'), sim.use('Icy Touch', icy_touch))
         if rune and wraith_count() >= 1.0 - 1e-6:
             return lambda: sim.use('Death Coil', death_coil(True))
         if sim.has('rage', DEATH_COIL_RAGE):
