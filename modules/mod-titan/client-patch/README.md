@@ -261,6 +261,10 @@ is not painted).
   flags from the reference model, `characters/nightelf_*/NightElf*.m2`). Keys a straight line reproduces closely are
   dropped (`TOLERANCE`; retail samples at 30 a second), keys at rest left out: 6 MB a model. Every bone track keeps an
   entry per sequence (empty or not), as Blizzard's: without them the client collapsed the skeleton.
+- **Morphs** (`--morph <name>`, `build_patch.py`'s `MORPHS`, displays in `patch_creatures.py`): a retail model as a
+  creature, `Creature\\<name>\\<name>.m2` in `patch-4.MPQ`. Creatures are not painted (a morph of a player model showed
+  a blank body), so the body's texture (the export's, left half, 1024 x 1024) is named in the model. 90212: the Void
+  Elf woman.
 - **Weapons and shields** hang on retail's own grip bones (`WeaponR`, `WeaponL` at their origin, animated in every
   sequence to carry the grip to the palm and turn it; the shield on `EXP_L1_Shield1`): carried from the old hand, a
   weapon hung from the bare hand bone with no grip turn.

@@ -96,6 +96,8 @@ HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male
                  ('NightElf', 'Male'), ('NightElf', 'Female'), ('Orc', 'Male'), ('Orc', 'Female'), ('Scourge', 'Male'),
                  ('Scourge', 'Female'), ('Tauren', 'Male'), ('Tauren', 'Female'), ('Gnome', 'Male'), ('Troll', 'Male'),
                  ('Troll', 'Female')]
+# (folder in models/morphs, model name): morph displays (patch_creatures.py: 90212 the Void Elf woman)
+MORPHS = [('voidelf_female', 'VoidElfFemale')]
 DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc', 'ItemDisplayInfo.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
@@ -137,6 +139,12 @@ def main():
         # their own, dist/patch-4.MPQ (installed as Data\\patch-4.MPQ): with them this one passed GitHub's 100 MB a
         # file.
         characters = []
+        # Morphs: retail models converted as creatures (models/morphs/<folder>/, character_gltf_to_m2.py --morph):
+        # Creature\\<name>\\, their textures in HD\\ (patch_creatures.py's displays name them)
+        for source, name in MORPHS:
+            for f in sorted((HERE / 'models' / 'morphs' / source).iterdir()):
+                sub = '\\HD' if f.suffix == '.blp' else ''
+                characters.append((f'Creature\\{name}{sub}\\{f.name}', f.read_bytes()))
         for race, sex in HD_CHARACTERS:
             source = HERE / 'models' / 'characters_hd' / f'{race.lower()}_{sex.lower()}'
             for f in sorted(source.iterdir()):

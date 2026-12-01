@@ -4,6 +4,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **New morph: the Void Elf woman** (`.morph 90212`): retail's HD Void Elf, her body texture in the model.
 - **HD characters hold their weapons properly** (on retail's grip, turned as the hand holds it), and Undead keep
   their jaw whatever the facial choice.
 - **Nightmantle reworked: Shadow Ambush.** The rune now turns Ambush into **Shadow Ambush**: your Ambush (its

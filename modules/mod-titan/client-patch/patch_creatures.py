@@ -51,9 +51,14 @@ CREATURES = [
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.3)),
     (90211, 3511, 'Character\\BloodElf\\Female\\HD\\BloodElfFemaleHD.mdx', 2209, 15475, 1.0, 1,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
+    # Morphs (`.morph <display>`): retail models converted as creatures (models/character_gltf_to_m2.py --morph, their
+    # body texture in the model; build_patch.py's MORPHS), copying a Blizzard character's sounds. The Void Elf woman
+    # (90212): a Blood Elf woman's.
+    (90212, 3512, 'Creature\\VoidElfFemale\\VoidElfFemale.mdx', 2209, 15475, 1.0, 1,
+     (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
 ]
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,
-                90209: 0, 90210: 90211, 90211: 90210}
+                90209: 0, 90210: 90211, 90211: 90210, 90212: 0}
 BOUNDING_RADIUS = 0.6
 COMBAT_REACH = 2.0
 EXTRA_FIELDS = 21

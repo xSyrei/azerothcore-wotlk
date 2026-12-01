@@ -24,7 +24,12 @@ Sequences: every animation Blizzard's 3.3.5a model of a character has (the refer
 the retail ones with the same id and their variations. Attachments and cameras: the reference model's, each moved
 with the joint it hangs from (the old and retail skeletons matched by joint, sized by the head's height).
 
+A morph (--morph <name>: a creature display's model, Creature\\<name>\\<name>.m2, its textures in HD\\ beside it):
+creatures are not painted, so the body's texture (retail's composited one: its left half, 1024 x 1024) is named in the
+model too.
+
 Usage: python3 character_gltf_to_m2.py <glTF export dir> <reference 3.3.5a character .m2> <race> <gender> <out dir>
+       [--morph <name>]
 """
 
 import struct
@@ -349,7 +354,7 @@ def add_helpers(export, helpers, used):
                 export.animations[key][1][(bone, 'scale')] = (np.array([0]), np.array([stretch]))
 
 
-def build(export_dir, reference_path, race, gender, out_dir):
+def build(export_dir, reference_path, race, gender, out_dir, morph=None):
     """Writes the model, its skin and textures to out_dir; returns {client path: file}."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -358,6 +363,8 @@ def build(export_dir, reference_path, race, gender, out_dir):
     sex = 'Male' if gender == 'Male' else 'Female'
     model_name = f'{race}{sex}'
     folder = f'Character\\{race}\\{sex}'
+    if morph:
+        model_name, folder = morph, f'Creature\\{morph}'
     hd = f'{folder}\\HD'
 
     # Each mesh: its geosets, and its texture from its material. On the body texture (the 2048 x 1024 composite)
@@ -429,8 +436,9 @@ def build(export_dir, reference_path, race, gender, out_dir):
     used_roles = list(dict.fromkeys(roles))
     used_roles.sort(key=lambda r: (r != BODY, r))
     stems = {HEAD: 'Head', EXTRA: 'Extra', **{t: t for t in others.values()}}
-    textures = [{'fileNameInternal': role, 'type': 1 if role == BODY else 0,
-                 'path': '' if role == BODY else f'{hd}\\{model_name}{stems[role]}.blp',
+    stems[BODY] = 'Body'
+    textures = [{'fileNameInternal': role, 'type': 1 if role == BODY and not morph else 0,
+                 'path': '' if role == BODY and not morph else f'{hd}\\{model_name}{stems[role]}.blp',
                  'wrap': role not in (BODY, HEAD, EXTRA)} for role in used_roles]
     material_order = used_roles
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
@@ -479,7 +487,13 @@ def build(export_dir, reference_path, race, gender, out_dir):
         skin = image.convert('RGBA').crop((0, 0, image.width // 2, image.height)).resize((SKIN_SIZE, SKIN_SIZE),
                                                                                        Image.LANCZOS)
         skin.putalpha(255)
-        written['Skin'] = blp.encode(skin)
+        if morph:                                   # the body in the model (a creature is not painted)
+            body = image.convert('RGBA').crop((0, 0, image.width // 2, image.height))
+            body = body.resize((min(HEAD_SIZE, body.width), min(HEAD_SIZE, body.height)), Image.LANCZOS)
+            body.putalpha(255)
+            written['Body'] = blp.encode_dxt(body)
+        else:
+            written['Skin'] = blp.encode(skin)
     for image_path, stem in others.items():
         with Image.open(image_path) as image:
             written[stem] = blp.encode(image.convert('RGBA'))
@@ -490,9 +504,14 @@ def build(export_dir, reference_path, race, gender, out_dir):
 
 
 def main():
-    if len(sys.argv) != 6:
+    args = sys.argv[1:]
+    morph = None
+    if '--morph' in args:
+        morph = args[args.index('--morph') + 1]
+        del args[args.index('--morph'):args.index('--morph') + 2]
+    if len(args) != 5:
         sys.exit(__doc__)
-    for path, file in build(*sys.argv[1:]).items():
+    for path, file in build(*args, morph=morph).items():
         print(f'  {path} ({file.stat().st_size:,} bytes)')
 
 
