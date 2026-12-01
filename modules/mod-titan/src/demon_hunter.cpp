@@ -27,10 +27,10 @@
 #include "SpellScript.h"
 #include "SpellScriptLoader.h"
 
-// Demon Hunter abilities are fought with a weapon in each hand: two one-handed weapons, or a
-// main-hand and an off-hand weapon. Shields and held-in-off-hand items do not count.
+// Demon Hunter abilities are fought with a weapon in each hand: one-handed or two-handed melee weapons (two
+// two-handers with Titan's Grip). Shields and held-in-off-hand items do not count.
 //
-// The main hand is checked by the spells themselves (Spell.dbc: one-handed weapon classes, "requires
+// The main hand is checked by the spells themselves (Spell.dbc: melee weapon classes, "requires
 // main hand weapon"; see client-patch/patch_spells.py). The off hand is checked here: the spell
 // attribute for it would also make the ability strike with the off-hand weapon. Heroes all have
 // Dual Wield (hero_equipment.cpp).

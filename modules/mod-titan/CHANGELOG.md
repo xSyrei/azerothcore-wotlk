@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Demon Hunter abilities with two-handers**: any melee weapon in each hand now works, two two-handers included
+  (Titan's Grip). Client patch: update it.
 - **Dodge, Parry and Block Rating cap at 25% each**: past that, more of the rating adds nothing. Agility, Defense,
   talents and abilities (Evasion, Shield Block...) still add on top.
 - **HD characters' shoulder pads at their race's size** again (they were drawn far too large).

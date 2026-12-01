@@ -124,6 +124,7 @@ PHYSICAL = 0x1
 DMG_CLASS_MELEE = 2
 RAGE = 1                        # the Demon Hunter's power (Fury, the client's Runic Power, before)
 ONE_HANDED_WEAPONS = 0xA091     # one-handed axes, maces and swords, fist weapons, daggers
+TWO_HANDED_WEAPONS = 0x0562     # two-handed axes, maces and swords, polearms, staves (in the off hand: Titan's Grip)
 ITEM_CLASS_WEAPON = 2
 SPELL_ATTR3_REQUIRES_MAIN_HAND_WEAPON = 0x400
 # The client starts (and keeps) auto-attacking on a melee ability with this (Sinister Strike has it); without it,
@@ -451,8 +452,8 @@ VISUALS = {
 }
 
 # Spells: id, the Blizzard spell copied, name, tooltip text, aura text, icon, then column changes.
-# "two_weapons": needs a one-handed weapon in each hand (the main hand checked here, the off hand by
-# the server's spell_titan_dh_dual_weapons, src/demon_hunter.cpp).
+# "two_weapons": needs a melee weapon in each hand, one- or two-handed (two two-handers with Titan's Grip); the main
+# hand checked here, the off hand by the server's spell_titan_dh_dual_weapons, src/demon_hunter.cpp.
 # The ones that move, defend or taunt (Fel Rush, Vengeful Retreat, Blur, Darkness, Demon Spikes, Torment...) and
 # Immolation Aura need no weapon.
 # Effects not listed keep the copied spell's; "clear" empties effects (numbers 1-3); "unset" clears
@@ -1188,7 +1189,7 @@ def build_spells(spells, icon_id):
             row[FIELDS['SpellFamilyFlags1']] = row[FIELDS['SpellFamilyFlags2']] = 0
         if spell.get('two_weapons'):
             row[FIELDS['EquippedItemClass']] = ITEM_CLASS_WEAPON
-            row[FIELDS['EquippedItemSubClassMask']] = ONE_HANDED_WEAPONS
+            row[FIELDS['EquippedItemSubClassMask']] = ONE_HANDED_WEAPONS | TWO_HANDED_WEAPONS
             row[FIELDS['EquippedItemInventoryTypeMask']] = 0
             row[FIELDS['AttributesEx3']] |= SPELL_ATTR3_REQUIRES_MAIN_HAND_WEAPON
         # A melee ability used on enemies starts auto-attack, as Blizzard's do (not a self buff, not a passive).
@@ -1203,12 +1204,11 @@ def build_spells(spells, icon_id):
             row[column] = 0
         row[FIELDS['SpellIconID']] = icon_id[spell['icon']]
         row[FIELDS['ActiveIconID']] = 0
-        # A two weapon ability: the client's own line says one one-hander ("Requires One-Handed Melee Weapon", from
-        # its main hand check); the description says both hands (the server checks the off hand,
-        # spell_titan_dh_dual_weapons).
+        # A two weapon ability: the client's own line names the main hand's weapon types; the description says both
+        # hands (the server checks the off hand, spell_titan_dh_dual_weapons).
         description = spell.get('description', '')
         if spell.get('two_weapons') and description:
-            description += '\n\nRequires a one-handed weapon in each hand.'
+            description += "\n\nRequires a melee weapon in each hand (two-handers with Titan's Grip)."
         for base, text in ((NAME, spell['name']), (RANK, spell.get('rank', '')),
                            (DESCRIPTION, description),
                            (TOOLTIP, spell.get('tooltip', ''))):
