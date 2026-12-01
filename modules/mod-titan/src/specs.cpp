@@ -658,9 +658,12 @@ namespace
             // The new one first: the old one, still known, cannot come again; nor can its name for 25 rerolls.
             std::string gone = Wildcard::Blacklist(player, old->Ranks.front().SpellId);
             // A slotted Skill Card not come yet (more slotted than levelling gave) comes before any random one.
+            // Nothing needing the old one comes in its place (Wildcard::SetRerolling).
+            Wildcard::SetRerolling(old);
             Wildcard::Ability const* rolled = old->Capstone ? Wildcard::GrantNewCapstone(player) : nullptr;
             if (!old->Capstone && !(rolled = Wildcard::GrantSlotted(player)))
                 rolled = Wildcard::GrantRandom(player, "rerolled into");
+            Wildcard::SetRerolling(nullptr);
             if (!rolled)
             {
                 Wildcard::Unblacklist(player, gone);
@@ -668,17 +671,6 @@ namespace
                 return;
             }
             Wildcard::Unlearn(player, *old);
-            // What needed only the old one (Ambush when Stealth goes) is rolled anew with it, free.
-            for (Wildcard::Ability const* stranded : Wildcard::RemoveDependents(player, *old))
-                if (Wildcard::Ability const* replaced = Wildcard::GrantRandom(player, "rolled anew for"))
-                {
-                    SpellInfo const* lost = sSpellMgr->GetSpellInfo(stranded->Ranks.front().SpellId);
-                    SpellInfo const* need = sSpellMgr->GetSpellInfo(old->Ranks.front().SpellId);
-                    if (lost && need)
-                        handler.PSendSysMessage("{} needed {} and was rolled anew.", lost->SpellName[0],
-                            need->SpellName[0]);
-                    Classless::Reveal(player, *replaced, player->GetLevel());
-                }
             Wildcard::CountReroll(player);
             Cards::SpendEye(player, false);
             Classless::Reveal(player, *rolled, player->GetLevel());

@@ -64,10 +64,9 @@
 //   ones (buffs, utility, crowd control) suit everyone. Each is weighed by role (RoleWeight): the role's own work
 //   three times as likely as the other damage a tank or healer may take, utility half. Tank-only abilities (Shear,
 //   Shield Slam) never come to a damage dealer. Tome of Selection picks are free.
-// - What an ability needs (Requires: a form, Stealth, a pet, a partner, Paired) is checked as it is rolled and kept
-//   up as the Hero rerolls: one needing only what was rerolled away (Ambush when Stealth goes) is rolled anew with
-//   it (RemoveDependents, StrandedBy). Never at login: abilities rolled under older rules, or needing what loads later (a
-//   rune's spell, a spec's), stay.
+// - What an ability needs (Requires: a form, Stealth, a pet, a partner, Paired) is checked as it is rolled or
+//   picked: an ability is never offered without it. Nothing the Hero has is ever taken for a need: rerolling away
+//   what another needed (Stealth under Ambush) leaves that one known.
 //   A talent the core scripts must name an ability the Hero knows in its words (talent_mentions.h).
 // - Talent ranks go to talents for abilities the Hero knows: a talent modifying spells (its class masks) needs a
 //   known ability it modifies; a scripted one (no masks, a dummy) a known ability of its class. When none is left,
@@ -1681,36 +1680,6 @@ namespace
         return removed;
     }
 
-    // After `gone` was rerolled away: unlearns the abilities that named it as a need and no longer have one (Ambush
-    // when Stealth goes), and those that needed them in turn; returns them. Only these: an ability rolled under older
-    // rules, or whose need is held some way the check misses, is never taken.
-    std::vector<Ability const*> StrandedBy(Player* player, Ability const& gone)
-    {
-        std::vector<Ability const*> removed;
-        std::vector<uint32> lost = { gone.Ranks.front().SpellId };
-        while (!lost.empty())
-        {
-            uint32 firstRank = lost.back();
-            lost.pop_back();
-            for (Ability const& ability : Abilities())
-            {
-                if (!ability.Offered || KnownRank(player, ability) < 0 || MeetsRequirements(player, ability))
-                    continue;
-                bool named = std::any_of(ability.Requires.begin(), ability.Requires.end(),
-                    [firstRank](std::vector<uint32> const& givers)
-                    { return std::find(givers.begin(), givers.end(), firstRank) != givers.end(); });
-                if (!named)
-                    continue;
-                LOG_DEBUG("module", "Wildcard: {} loses {} with {}", player->GetName(),
-                    FirstRankName(ability.Ranks.front().SpellId), FirstRankName(firstRank));
-                Unlearn(player, ability);
-                removed.push_back(&ability);
-                lost.push_back(ability.Ranks.front().SpellId);
-            }
-        }
-        return removed;
-    }
-
     // Learns a random capstone of the player's role (no role: any) they can learn; another role's only when none of
     // theirs can be (a form or pet it needs); nullptr if none.
     Ability const* GrantCapstone(Player* player)
@@ -2463,6 +2432,13 @@ namespace Wildcard
         return -1;
     }
 
+    thread_local Ability const* rerolling = nullptr;
+
+    void SetRerolling(Ability const* ability)
+    {
+        rerolling = ability;
+    }
+
     bool MeetsRequirements(Player const* player, Ability const& ability)
     {
         return std::all_of(ability.Requires.begin(), ability.Requires.end(), [player](std::vector<uint32> const& givers)
@@ -2470,6 +2446,8 @@ namespace Wildcard
             return std::any_of(givers.begin(), givers.end(), [player](uint32 firstRank)
             {
                 Ability const* giver = FindAbility(firstRank);
+                if (giver && giver == rerolling)
+                    return false;
                 return giver ? KnownRank(player, *giver) >= 0 : player->HasSpell(firstRank);
             });
         });
@@ -2833,11 +2811,6 @@ namespace Wildcard
             candidates.size());
         Learn(player, *ability, what);
         return ability;
-    }
-
-    std::vector<Ability const*> RemoveDependents(Player* player, Ability const& gone)
-    {
-        return StrandedBy(player, gone);
     }
 
     void Unlearn(Player* player, Ability const& ability)

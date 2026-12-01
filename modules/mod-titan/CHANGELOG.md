@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **Wildcard never takes abilities away.** Rerolling an ability no longer unlearns the ones that needed it (Ambush
+  when Stealth goes, and everything chained from those): they stay. Instead nothing is ever offered without what
+  it needs, and a reroll never brings something that needs the ability being rerolled away.
 - **Fel Tempest hits much harder**: a Fel Storm strikes for 13% of attack power (was 1.25%). It was the weakest
   damage rune by far.
 - **Returning Glaive hits much harder**: the recall cuts for 80% of attack power plus 40% a Charge (was 10% plus 7%),
