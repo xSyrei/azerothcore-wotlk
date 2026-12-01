@@ -5,7 +5,9 @@ Three levers a rune: its rune scale (a multiplier on everything it makes itself:
 heals), amplify (a multiplier, at most AMPLIFY_MOST, on the kit abilities it names, the Catalog's builtFrom and
 spentWith: Backstab and Hemorrhage for the Nightmantle), and a kit bonus (at most KIT_BONUS_MOST) on the rest of the
 kit, for a rune whose named abilities are too small a share to carry it. A replacement ability (Sabre Slash for
-Sinister Strike, Trueshot for Aimed Shot: REPLACEMENTS) is the kit ability in its new form: kit, and amplified.
+Sinister Strike, Recall Glaive for Throw Glaive: REPLACEMENTS) is the rune's own, an interaction with it (counted as
+the kit's, amplified with it, only with REPLACEMENTS_ARE_KIT). A pass after the first takes half its step (the square
+root of the correction): full steps overshot and swung back.
 Each rune's levers are solved against its best build:
 - single target: the best build TARGET_SINGLE times the kit alone;
 - pack of 5: at most PACK_MOST times;
@@ -36,6 +38,10 @@ RUNE_SCALE_LEAST = 0.10                 # a rune keeps at least a tenth of its o
 REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lightning', 'Storm Lance', 'Thunderbomb',
                 'Magma Breaker', 'Verdant Embrace', 'Reversion', 'Dream Breath', 'Spiritbloom', 'Seraphic Flare',
                 'Dawn Vow', 'Recall Glaive', 'Void Lash', 'Venom Burst', "Assassin's Edge", 'Shadow Ambush'}
+
+
+REPLACEMENTS_ARE_KIT = False
+KIT_REPLACEMENTS = REPLACEMENTS if REPLACEMENTS_ARE_KIT else set()
 
 
 def base_name(source):
@@ -99,7 +105,7 @@ def parts(role, scen, amplified):
     other = linked = rune = 0.0
     for k in keys:
         for name, v in (res.get(k) or {}).items():
-            if name not in kit and base_name(name) not in REPLACEMENTS:
+            if name not in kit and base_name(name) not in KIT_REPLACEMENTS:
                 rune += v
             elif name in amplified:
                 linked += v
@@ -164,7 +170,7 @@ def main():
             for k in ('damage', 'healing', 'absorbs'):
                 kit_names |= set(s['baseline_result'].get(k) or {})
                 for c in s['combos']:
-                    replacements |= {n for n in (c['result'].get(k) or {}) if base_name(n) in REPLACEMENTS}
+                    replacements |= {n for n in (c['result'].get(k) or {}) if base_name(n) in KIT_REPLACEMENTS}
         kit_names |= replacements
         amplified = prev['amplified']
         whole = prev.get('whole_kit', False)
@@ -177,6 +183,8 @@ def main():
         amplified = sorted(set(amplified) | replacements)     # a replacement is the named ability in its new form
         single, pack = parts(role, sc['single'], set(amplified)), parts(role, sc['pack'], set(amplified))
         k, g, rs = solve(single, pack, (prev['amplify'], prev.get('kit_bonus', 1.0), prev['rune_scale']))
+        if previous:                    # half a step: the square root of the correction
+            k, g, rs = k ** 0.5, g ** 0.5, rs ** 0.5
         plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * rs, 3),
                       'amplify': round(prev['amplify'] * k, 3), 'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
                       'amplified': amplified, 'replacements': sorted(replacements), 'whole_kit': whole}
