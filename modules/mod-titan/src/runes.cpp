@@ -21529,7 +21529,7 @@ namespace LegendaryRunes
             || firstRank == SPELL_DIVINE_FAVOR || firstRank == SPELL_RENEW || firstRank == SPELL_PRAYER_OF_HEALING
             || firstRank == SPELL_GREATER_HEAL || firstRank == SPELL_HOLY_LIGHT || firstRank == SPELL_THROW_GLAIVE
             || firstRank == SPELL_GUARDIAN_SPIRIT || firstRank == SPELL_TREE_OF_LIFE || firstRank == SPELL_MIND_FLAY
-            || firstRank == SPELL_FAN_OF_KNIVES || firstRank == SPELL_HUNGER_FOR_BLOOD
+            || firstRank == SPELL_FAN_OF_KNIVES || firstRank == SPELL_HUNGER_FOR_BLOOD || firstRank == SPELL_AMBUSH
             || TankRunes::IsReplacedBase(firstRank);
     }
 

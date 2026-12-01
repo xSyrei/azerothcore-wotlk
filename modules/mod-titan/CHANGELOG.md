@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **HD characters' shoulder pads at their race's size** again (they were drawn far too large).
+- **Shadow Ambush no longer gives way to plain Ambush** when a new Ambush rank is learned (or Ambush itself after the
+  Nightmantle is bound): the stealth-only Ambush stayed on the bar.
 - **New morph: the Void Elf woman** (`.morph 90212`): retail's HD Void Elf, her body texture in the model.
 - **HD characters hold their weapons properly** (on retail's grip, turned as the hand holds it), and Undead keep
   their jaw whatever the facial choice.

@@ -29,7 +29,7 @@ creatures are not painted, so the body's texture (retail's composited one: its l
 model too.
 
 Usage: python3 character_gltf_to_m2.py <glTF export dir> <reference 3.3.5a character .m2> <race> <gender> <out dir>
-       [--morph <name>]
+       [--morph <name>] [--dbc <dir with CharHairGeosets.dbc>]
 """
 
 import struct
@@ -126,6 +126,58 @@ def thin_animations(export, used):
 def mesh_names(export):
     prefix = export.gltf['nodes'][0]['name'] + '_'
     return [node['name'].removeprefix(prefix) for node in export.gltf['nodes'] if 'mesh' in node]
+
+
+# A full export (every geoset ticked in wow.export: armor pieces past the bare ones, every hair style): each piece on
+# its own 3.3.5a geoset, group x 100 + number (hair: the number), as retail keeps 3.3.5a's numbering (an Undead
+# woman's 3.3.5a hair styles 0-14 are geosets 2-16, retail's Hair2-16; boots 501-510, cloaks 1502-1519). Retail-only
+# groups (feet, torso, hands, head, limbs) show their first piece always and drop the rest.
+GROUPS = {'Hair': 0, 'FacialA': 1, 'FacialB': 2, 'FacialC': 3, 'Gloves': 4, 'Boots': 5, 'Ears': 7, 'Wrists': 8,
+          'Kneepads': 9, 'Chest': 10, 'Pants': 11, 'Tabard': 12, 'Trousers': 13, 'Cloak': 15, 'Eyeglow': 17, 'Belt': 18}
+# The pieces 3.3.5a items can turn on (the most of each group in ItemDisplayInfo's geoset groups, by slot): retail's
+# others (boots 6-10, cloaks 7-19) never show and would pass the skin's 65535 indices. Hair: the race's 3.3.5a styles
+# (CharHairGeosets.dbc, --dbc), when known.
+ITEM_MOST = {'Gloves': 4, 'Boots': 5, 'Wrists': 3, 'Kneepads': 3, 'Chest': 2, 'Pants': 4, 'Tabard': 2,
+             'Trousers': 2, 'Cloak': 6, 'Belt': 2, 'Eyeglow': 3}
+RACE_IDS = {'Human': 1, 'Orc': 2, 'Dwarf': 3, 'NightElf': 4, 'Scourge': 5, 'Tauren': 6, 'Gnome': 7, 'Troll': 8,
+            'BloodElf': 10, 'Draenei': 11}
+
+
+def hair_styles(dbc_dir, race, sex):
+    """The hair geosets the race's 3.3.5a styles use (None: unknown)."""
+    path = Path(dbc_dir) / 'CharHairGeosets.dbc' if dbc_dir else None
+    if not path or not path.exists() or race not in RACE_IDS:
+        return None
+    data = path.read_bytes()
+    rows = [struct.unpack_from('<6I', data, 20 + 24 * i) for i in range(struct.unpack_from('<I', data, 4)[0])]
+    return {r[4] for r in rows if r[1] == RACE_IDS[race] and r[2] == (0 if sex == 'Male' else 1)}
+
+
+# An Undead's jaw (a facial piece, 3.3.5a's facial styles do not choose it): the one their single look had.
+UNDEAD_JAWS = {'Male': 'FacialA1', 'Female': 'FacialB3'}
+
+
+def is_full(names):
+    return any(n.rstrip('0123456789') in ('Boots', 'Gloves', 'Cloak') and int(n[len(n.rstrip('0123456789')):] or 0) > 1
+               for n in names)
+
+
+def full_geosets_of(name, indices, race, sex, hairs=None):
+    group = name.rstrip('0123456789')
+    number = int(name[len(group):] or 0)
+    if (group == 'Hair' and hairs is not None and number not in hairs) or number > ITEM_MOST.get(group, 99):
+        return None
+    if group == 'Geoset':
+        return None if len(np.unique(indices)) <= 4 else [0]
+    if race == 'Scourge' and group in ('FacialA', 'FacialB', 'FacialC'):
+        return [0] if name == UNDEAD_JAWS.get(sex) else None
+    if group in GROUPS:
+        return [number if group == 'Hair' else GROUPS[group] * 100 + number]
+    if group in ALWAYS:
+        return [0] if number == 1 else None
+    if group.startswith('EyeGlowB'):
+        return None
+    return 'unknown'
 
 
 def geosets_of(name, names, indices, race=''):
@@ -230,6 +282,20 @@ def held_angle(model, bone):
     return None if abs(abs(q[3]) - 1) < 1e-3 else q
 
 
+def held_scale(model, bone):
+    """The fixed size (x, y, z) of an old attachment bone, or None: a shoulder's bone shrinks or grows the race's
+    shoulder pads (a Night Elf female's 0.8, a male's 1.25) by a scale on a global sequence (one key)."""
+    track = model.bone_track(bone, 2)
+    _, global_seq, _, _, n_values, values_at = struct.unpack_from('<Hh2I2I', model.data, track)
+    if global_seq < 0 or not n_values:
+        return None
+    count, at = struct.unpack_from('<II', model.data, values_at)
+    if not count:
+        return None
+    size = np.array(struct.unpack_from('<3f', model.data, at))
+    return None if np.allclose(size, 1, atol=1e-3) else size
+
+
 def head_descendants(parents, head):
     found, todo = set(), [head]
     while todo:
@@ -274,6 +340,7 @@ def new_head_box(export, vertices):
 
 
 HELM = 11                                               # the helm's attachment
+SHOULDERS = (5, 6)                                      # the shoulder pads' (right, left)
 # The hands' weapons and the shield on retail's own grip bones (their origin; animated in every sequence to carry the
 # grip to the palm, turned as the hand holds it, at retail's weapon scale): carried from the old hand, a weapon hung
 # from the bare hand bone with no grip turn (hammers dangling across the fist).
@@ -301,6 +368,10 @@ def reference(model_path, export, head_vertices):
         position = struct.unpack_from('<3f', data, offset + 40 * i + 8)
         joint, place = carry(model, export, scale, bone, position, found)
         angle, stretch = held_angle(model, bone), None
+        if attachment_id in SHOULDERS and held_scale(model, bone) is not None:
+            # The pads at the old race's size, by how much smaller or larger the new race is than the reference's
+            # (the old model's own, or the Night Elf one standing in for it): retail's joint holds no size of its own.
+            stretch = held_scale(model, bone) * scale
         if attachment_id == HELM and new_box is not None:
             old_size, new_size = old_box[1] - old_box[0], new_box[1] - new_box[0]
             stretch = new_size / np.maximum(old_size, 1e-3)
@@ -354,7 +425,7 @@ def add_helpers(export, helpers, used):
                 export.animations[key][1][(bone, 'scale')] = (np.array([0]), np.array([stretch]))
 
 
-def build(export_dir, reference_path, race, gender, out_dir, morph=None):
+def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir=None):
     """Writes the model, its skin and textures to out_dir; returns {client path: file}."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -389,8 +460,11 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None):
         export.uv0 = np.concatenate([export.uv0, part_uvs(export.uv0[vertices], part)])
         return start
 
+    full = is_full(names)
+    hairs = hair_styles(dbc_dir, race, sex) if full else None
     for name, node, (_, indices) in zip(names, nodes, export.meshes):
-        geosets = geosets_of(name, names, indices, race)
+        geosets = (full_geosets_of(name, indices, race, sex, hairs) if full
+                   else geosets_of(name, names, indices, race))
         if geosets == 'unknown':
             print(f'  {name}: not a known geoset, left out')
             continue
@@ -505,13 +579,16 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None):
 
 def main():
     args = sys.argv[1:]
-    morph = None
+    morph = dbc_dir = None
     if '--morph' in args:
         morph = args[args.index('--morph') + 1]
         del args[args.index('--morph'):args.index('--morph') + 2]
+    if '--dbc' in args:
+        dbc_dir = args[args.index('--dbc') + 1]
+        del args[args.index('--dbc'):args.index('--dbc') + 2]
     if len(args) != 5:
         sys.exit(__doc__)
-    for path, file in build(*args, morph=morph).items():
+    for path, file in build(*args, morph=morph, dbc_dir=dbc_dir).items():
         print(f'  {path} ({file.stat().st_size:,} bytes)')
 
 
