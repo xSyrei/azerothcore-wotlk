@@ -25,7 +25,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parent.parent / 'client-patch' / 'AddOns' / 'Emberforge_Runes' / 'Catalog.lua'
 TARGET_SINGLE, PACK_MOST, PACK_LEAST, RUNE_SHARE_TARGET = 2.0, 3.5, 1.5, 0.52
-RUNE_SHARE_LEAST, RUNE_SHARE_MOST = 0.45, 0.60          # the band a rune is on target in
+RUNE_SHARE_LEAST, RUNE_SHARE_MOST = 0.45, 0.60          # the band a rune is on target in, on one enemy
+PACK_SHARE_MOST = 0.70                                  # on a pack (its own area effects carry more there)
+AMPLIFY_LEAST = 0.70                                    # a kit ability (an over-strong replacement) loses 30% at most
 RUNE_SCALE_MOST = 2.0                                   # a weak rune's own effects may double to reach its share
 TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
 AMPLIFY_MOST, KIT_BONUS_MOST = 2.0, 1.5
@@ -106,24 +108,32 @@ def parts(role, scen, amplified):
     return scen['baseline'], other, linked, rune
 
 
-def solve(single, pack, amp_most=AMPLIFY_MOST, bonus_most=KIT_BONUS_MOST):
-    """Multipliers (on linked, on the rest of the kit, on rune) for the targets, by a grid search."""
+def solve(single, pack, prev=(1.0, 1.0, 1.0)):
+    """Multipliers (on linked, on the rest of the kit, on rune) for the targets, by a grid search: relative to the
+    previous pass's (prev: amplify, kit bonus, rune scale), the results kept in their absolute bounds."""
     import numpy as np
-    k, g, r = np.meshgrid(np.arange(0.30, amp_most + 1e-9, 0.02), np.arange(1.0, bonus_most + 1e-9, 0.02),
-                          np.arange(RUNE_SCALE_LEAST, RUNE_SCALE_MOST + 1e-9, 0.01), indexing='ij')
+    pa, pg, pr = prev
+    k, g, r = np.meshgrid(np.arange(AMPLIFY_LEAST, AMPLIFY_MOST + 1e-9, 0.02) / pa,
+                          np.arange(1.0, KIT_BONUS_MOST + 1e-9, 0.02) / pg,
+                          np.arange(RUNE_SCALE_LEAST, RUNE_SCALE_MOST + 1e-9, 0.01) / pr, indexing='ij')
     score = np.zeros_like(k)
     for i, (b, o, l, n) in enumerate((single, pack)):
         if b <= 0:
             continue
         t = o * g + l * k + n * r
         share = np.where(t > 0, n * r / np.maximum(t, 1e-9), 0.0)
-        score += (share - RUNE_SHARE_TARGET) ** 2 * 400
+        if i == 0:
+            score += (share - RUNE_SHARE_TARGET) ** 2 * 400
+        else:
+            score += (np.maximum(0.0, share - PACK_SHARE_MOST) ** 2
+                      + np.maximum(0.0, RUNE_SHARE_LEAST - share) ** 2) * 400
         m = t / b
         if i == 0:
             score += (m - TARGET_SINGLE) ** 2 * 10
         else:
             score += np.maximum(0.0, m - PACK_MOST) ** 2 * 10 + np.maximum(0.0, PACK_LEAST - m) ** 2 * 5
-    score += (1.0 - r) ** 2 * 0.05 + (k - 1.0) ** 2 * 0.01 + (g - 1.0) ** 2 * 0.05   # the smallest change that fits
+    # the smallest change that fits
+    score += (1.0 - r * pr) ** 2 * 0.05 + (k * pa - 1.0) ** 2 * 0.01 + (g * pg - 1.0) ** 2 * 0.05
     i = np.unravel_index(np.argmin(score), score.shape)
     return float(k[i]), float(g[i]), float(r[i])
 
@@ -166,9 +176,7 @@ def main():
                 whole = True
         amplified = sorted(set(amplified) | replacements)     # a replacement is the named ability in its new form
         single, pack = parts(role, sc['single'], set(amplified)), parts(role, sc['pack'], set(amplified))
-        amp_most = AMPLIFY_MOST / prev['amplify']
-        bonus_most = KIT_BONUS_MOST / prev.get('kit_bonus', 1.0)
-        k, g, rs = solve(single, pack, max(amp_most, 0.32), max(bonus_most, 1.0))
+        k, g, rs = solve(single, pack, (prev['amplify'], prev.get('kit_bonus', 1.0), prev['rune_scale']))
         plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * rs, 3),
                       'amplify': round(prev['amplify'] * k, 3), 'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
                       'amplified': amplified, 'replacements': sorted(replacements), 'whole_kit': whole}
