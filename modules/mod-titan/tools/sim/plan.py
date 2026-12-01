@@ -9,8 +9,10 @@ Sinister Strike, Recall Glaive for Throw Glaive: REPLACEMENTS) is the rune's own
 the kit's, amplified with it, only with REPLACEMENTS_ARE_KIT). A pass after the first takes half its step (the square
 root of the correction): full steps overshot and swung back.
 Each rune's levers are solved against its best build:
-- single target: the best build TARGET_SINGLE times the kit alone;
-- pack of 5: at most PACK_MOST times;
+- single target: a damage rune's best build TARGET_DPS on its sheet, whatever its kit does alone (kits differ:
+  a Warrior's 750, a caster's 2,500; the kit's multiple left the weak kits' runes at a few hundred), a healer's
+  TARGET_SINGLE times its kit;
+- pack of 5: a damage rune at most PACK_DPS_MOST (and TARGET_DPS at least), a healer at most PACK_MOST times;
 - both: what the rune makes about RUNE_SHARE_TARGET of the total, a little more than the rest of the kit (its own
   effects and the kit abilities it plays into both matter; the rune's slightly more, to play into it).
 Tanks (scored on the rune alone, no kit baseline): one scale on all the rune does, to TANK_TARGET % of maximum
@@ -27,6 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE.parent.parent / 'client-patch' / 'AddOns' / 'Emberforge_Runes' / 'Catalog.lua'
 TARGET_SINGLE, PACK_MOST, PACK_LEAST, RUNE_SHARE_TARGET = 2.0, 3.5, 1.5, 0.52
+TARGET_DPS, PACK_DPS_MOST = 4000.0, 12000.0              # damage runes, on the controlled test's sheets
 RUNE_SHARE_LEAST, RUNE_SHARE_MOST = 0.45, 0.60          # the band a rune is on target in, on one enemy
 PACK_SHARE_MOST = 0.70                                  # on a pack (its own area effects carry more there)
 AMPLIFY_LEAST = 0.70                                    # a kit ability (an over-strong replacement) loses 30% at most
@@ -114,7 +117,7 @@ def parts(role, scen, amplified):
     return scen['baseline'], other, linked, rune
 
 
-def solve(single, pack, prev=(1.0, 1.0, 1.0)):
+def solve(single, pack, prev=(1.0, 1.0, 1.0), role='damage'):
     """Multipliers (on linked, on the rest of the kit, on rune) for the targets, by a grid search: relative to the
     previous pass's (prev: amplify, kit bonus, rune scale), the results kept in their absolute bounds."""
     import numpy as np
@@ -133,6 +136,15 @@ def solve(single, pack, prev=(1.0, 1.0, 1.0)):
         else:
             score += (np.maximum(0.0, share - PACK_SHARE_MOST) ** 2
                       + np.maximum(0.0, RUNE_SHARE_LEAST - share) ** 2) * 400
+        if role == 'damage':            # the same weights, on TARGET_DPS in the kit multiple's place
+            m = t / TARGET_DPS
+            if i == 0:
+                score += ((m - 1.0) * TARGET_SINGLE) ** 2 * 10
+            else:
+                most = PACK_DPS_MOST / TARGET_DPS
+                score += (np.maximum(0.0, m - most) * TARGET_SINGLE) ** 2 * 10
+                score += (np.maximum(0.0, 1.0 - m) * TARGET_SINGLE) ** 2 * 5
+            continue
         m = t / b
         if i == 0:
             score += (m - TARGET_SINGLE) ** 2 * 10
@@ -182,7 +194,7 @@ def main():
                 whole = True
         amplified = sorted(set(amplified) | replacements)     # a replacement is the named ability in its new form
         single, pack = parts(role, sc['single'], set(amplified)), parts(role, sc['pack'], set(amplified))
-        k, g, rs = solve(single, pack, (prev['amplify'], prev.get('kit_bonus', 1.0), prev['rune_scale']))
+        k, g, rs = solve(single, pack, (prev['amplify'], prev.get('kit_bonus', 1.0), prev['rune_scale']), role)
         if previous:                    # half a step: the square root of the correction
             k, g, rs = k ** 0.5, g ** 0.5, rs ** 0.5
         plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * rs, 3),
