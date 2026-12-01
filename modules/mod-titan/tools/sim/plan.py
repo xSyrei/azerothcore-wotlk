@@ -36,6 +36,9 @@ AMPLIFY_LEAST = 0.70                                    # a kit ability (an over
 RUNE_SCALE_MOST = 2.0                                   # a weak rune's own effects may double to reach its share
 TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
 AMPLIFY_MOST, KIT_BONUS_MOST = 2.0, 1.5
+# Runes whose kit is too weak to reach TARGET_DPS within the usual bounds: (amplify, kit bonus, rune scale) at most.
+WIDER_BOUNDS = {name: (2.5, 2.0, 3.0) for name in ('The Deathcaller', 'Tempest of Steel', 'Duelist', 'Crimson Tempo')}
+WIDER_SHARE = 0.65                                      # and the rune carries more: its own effects about 65%
 RUNE_SCALE_LEAST = 0.10                 # a rune keeps at least a tenth of its own effects: its mechanic stays
 # The rune abilities that take a kit ability's place (runes.cpp STAND_INS): the kit's, in their new form.
 REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lightning', 'Storm Lance', 'Thunderbomb',
@@ -117,14 +120,16 @@ def parts(role, scen, amplified):
     return scen['baseline'], other, linked, rune
 
 
-def solve(single, pack, prev=(1.0, 1.0, 1.0), role='damage'):
+def solve(single, pack, prev=(1.0, 1.0, 1.0), role='damage', bounds=(AMPLIFY_MOST, KIT_BONUS_MOST, RUNE_SCALE_MOST),
+          share_target=RUNE_SHARE_TARGET):
     """Multipliers (on linked, on the rest of the kit, on rune) for the targets, by a grid search: relative to the
     previous pass's (prev: amplify, kit bonus, rune scale), the results kept in their absolute bounds."""
     import numpy as np
     pa, pg, pr = prev
-    k, g, r = np.meshgrid(np.arange(AMPLIFY_LEAST, AMPLIFY_MOST + 1e-9, 0.02) / pa,
-                          np.arange(1.0, KIT_BONUS_MOST + 1e-9, 0.02) / pg,
-                          np.arange(RUNE_SCALE_LEAST, RUNE_SCALE_MOST + 1e-9, 0.01) / pr, indexing='ij')
+    amp_most, bonus_most, rune_most = bounds
+    k, g, r = np.meshgrid(np.arange(AMPLIFY_LEAST, amp_most + 1e-9, 0.02) / pa,
+                          np.arange(1.0, bonus_most + 1e-9, 0.02) / pg,
+                          np.arange(RUNE_SCALE_LEAST, rune_most + 1e-9, 0.01) / pr, indexing='ij')
     score = np.zeros_like(k)
     for i, (b, o, l, n) in enumerate((single, pack)):
         if b <= 0:
@@ -132,9 +137,9 @@ def solve(single, pack, prev=(1.0, 1.0, 1.0), role='damage'):
         t = o * g + l * k + n * r
         share = np.where(t > 0, n * r / np.maximum(t, 1e-9), 0.0)
         if i == 0:
-            score += (share - RUNE_SHARE_TARGET) ** 2 * 400
+            score += (share - share_target) ** 2 * 400
         else:
-            score += (np.maximum(0.0, share - PACK_SHARE_MOST) ** 2
+            score += (np.maximum(0.0, share - max(PACK_SHARE_MOST, share_target + 0.1)) ** 2
                       + np.maximum(0.0, RUNE_SHARE_LEAST - share) ** 2) * 400
         if role == 'damage':            # the same weights, on TARGET_DPS in the kit multiple's place
             m = t / TARGET_DPS
@@ -194,7 +199,9 @@ def main():
                 whole = True
         amplified = sorted(set(amplified) | replacements)     # a replacement is the named ability in its new form
         single, pack = parts(role, sc['single'], set(amplified)), parts(role, sc['pack'], set(amplified))
-        k, g, rs = solve(single, pack, (prev['amplify'], prev.get('kit_bonus', 1.0), prev['rune_scale']), role)
+        k, g, rs = solve(single, pack, (prev['amplify'], prev.get('kit_bonus', 1.0), prev['rune_scale']), role,
+                         WIDER_BOUNDS.get(name, (AMPLIFY_MOST, KIT_BONUS_MOST, RUNE_SCALE_MOST)),
+                         WIDER_SHARE if name in WIDER_BOUNDS else RUNE_SHARE_TARGET)
         if previous:                    # half a step: the square root of the correction
             k, g, rs = k ** 0.5, g ** 0.5, rs ** 0.5
         plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * rs, 3),

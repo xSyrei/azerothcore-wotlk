@@ -75,9 +75,9 @@
  },
  "Crimson Tempo": {
   "role": "damage",
-  "rune_scale": 0.576,
-  "amplify": 2.0,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.937,
+  "amplify": 0.995,
+  "kit_bonus": 1.999,
   "amplified": [
    "Mortal Strike"
   ],
@@ -98,9 +98,9 @@
  },
  "The Deathcaller": {
   "role": "damage",
-  "rune_scale": 0.128,
-  "amplify": 2.0,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.264,
+  "amplify": 2.499,
+  "kit_bonus": 1.999,
   "amplified": [
    "Death Coil"
   ],
@@ -109,9 +109,9 @@
  },
  "Duelist": {
   "role": "damage",
-  "rune_scale": 0.43,
-  "amplify": 2.0,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.799,
+  "amplify": 2.499,
+  "kit_bonus": 1.999,
   "amplified": [
    "Arcane Shot",
    "Eviscerate",
@@ -582,9 +582,9 @@
  },
  "Tempest of Steel": {
   "role": "damage",
-  "rune_scale": 0.52,
-  "amplify": 2.0,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.866,
+  "amplify": 2.499,
+  "kit_bonus": 1.999,
   "amplified": [
    "Whirlwind"
   ],
