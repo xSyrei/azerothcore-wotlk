@@ -96,6 +96,20 @@ class Sim:
         self.effective = defaultdict(float)
         self.deficit = [0.0] * GROUP    # each ally's missing health (the effective view)
         self._dmg_t = 0.0
+        # The balancing plan (run.py, TITAN_SIM_PLAN): the kit's own sources (the baseline's), a scale on every other
+        # (the rune's own), and a multiplier on the kit abilities the rune amplifies. None: no plan.
+        self.kit_sources = None
+        self.rune_scale = 1.0
+        self.amplify = {}
+        self.kit_bonus = 1.0
+
+    def planned(self, source):
+        """The plan's multiplier on a source: an amplified kit ability's, the rune's scale on what the rune makes."""
+        if self.kit_sources is None:
+            return 1.0
+        if source in self.amplify:
+            return self.amplify[source]
+        return self.kit_bonus if source in self.kit_sources else self.rune_scale
 
     # ---- time ---------------------------------------------------------------------------------------------------
     def at(self, delay, fn, *args):
@@ -278,6 +292,7 @@ class Sim:
             crit_factor -= 0.10 * 0.05                       # glancing blows (same level)
         value = amount * landed * crit_factor * (self.armor_factor() if physical else 1.0) * targets
         value *= RUNE_DAMAGE if rune else PLAYER_DAMAGE
+        value *= self.planned(source)
         self.damage[source] += value
         return value / targets if targets else 0.0
 
@@ -316,12 +331,13 @@ class Sim:
             value *= self.p.healing_done
         if rune:
             value *= RUNE_HEALING
+        value *= self.planned(source)
         self.healing[source] += value
         self._land(source, value / targets, targets, ally)
         return value / targets
 
     def shield(self, source, amount, rune=False):
-        value = amount * (RUNE_SHIELD if rune else 1.0)
+        value = amount * (RUNE_SHIELD if rune else 1.0) * self.planned(source)
         self.absorbs[source] += value
         return value
 
@@ -331,6 +347,7 @@ class Sim:
 
     def reduce(self, source, fraction, seconds):
         """Damage taken reduced by fraction for seconds (from now; clipped at the fight's end)."""
+        fraction *= self.planned(source)
         self.reductions[source] += fraction * max(0.0, min(seconds, self.duration - self.t))
 
     # ---- autos ----------------------------------------------------------------------------------------------------

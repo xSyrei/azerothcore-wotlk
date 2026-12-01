@@ -30,6 +30,11 @@ def metric(role, result):
             'tank': result['mitigated_pct']}[role]
 
 
+# TITAN_SIM_PLAN=<plan.json>: the balancing plan, by rune name: rune_scale (on every source the kit lacks: the rune's
+# own), amplify (a multiplier) on the kit sources in amplified. The baseline (no rune) is never changed.
+PLAN = json.loads(Path(os.environ['TITAN_SIM_PLAN']).read_text()) if os.environ.get('TITAN_SIM_PLAN') else {}
+
+
 def run_module(module):
     # TITAN_SIM_PROFILE: every damage rune on that profile instead of its own (one Hero for all of them).
     forced = os.environ.get('TITAN_SIM_PROFILE')
@@ -38,13 +43,25 @@ def run_module(module):
         profile = control_profile(module)
     out = {'rune': module.RUNE, 'name': module.NAME, 'role': module.ROLE, 'profile': profile.name,
            'slots': module.SLOTS, 'scenarios': {}}
+    plan = PLAN.get(module.NAME)
+    # The kit: every source the Hero has without the rune, in any scenario (Starfire on one enemy is the kit's on a
+    # pack too, where the kit alone casts Hurricane instead).
+    bases, kit = {}, set()
     for scenario, target in SCENARIOS.items():
         base = Sim(profile, target, DURATION)
         module.simulate(base, None)
-        base_result = base.result()
+        bases[scenario] = base.result()
+        kit |= set(base.damage) | set(base.healing) | set(base.absorbs) | set(base.reductions)
+    for scenario, target in SCENARIOS.items():
+        base_result = bases[scenario]
         combos = []
         for picks in itertools.product(*(range(len(s)) for s in module.SLOTS)):
             sim = Sim(profile, target, DURATION)
+            if plan:
+                sim.kit_sources = kit | set(plan.get('replacements', []))
+                sim.rune_scale = plan['rune_scale']
+                sim.kit_bonus = plan.get('kit_bonus', 1.0)
+                sim.amplify = {name: plan['amplify'] for name in plan['amplified']}
             module.simulate(sim, picks)
             res = sim.result()
             combos.append({'picks': list(picks), 'names': [module.SLOTS[i][p] for i, p in enumerate(picks)],

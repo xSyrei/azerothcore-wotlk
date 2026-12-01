@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-11-30: The Firepit Crowds In
 
+- **New mount: the Swift Phantom Stalker** (Reins of the Swift Phantom Stalker, item 910030): the Swift Spectral
+  Tiger in a new spectral teal, body and saddle. A 100% ground mount (Expert Riding). Client patch: update it.
 - **A rerolled capstone is never lost**: the new capstone is checked once the old one is gone and learned again if
   it went with it, and a Hero at level 60 or more without a capstone gets one at the next login.
 - **Wildcard never takes abilities away.** Rerolling an ability no longer unlearns the ones that needed it (Ambush

@@ -28,6 +28,7 @@ ITEMS = [
     (910013, 15, 0, -1, 1, 56264, 0, 0),   # Golden Talent Card Pack (the Lords card)
     (910020, 1, 0, -1, 7, 34796, 18, 0),   # Emberforged Satchel (a 30-slot bag, the Glacial Bag's look)
     (910021, 15, 0, -1, 1, 9515, 0, 0),    # Prestige Gear Cache (an ornate box)
+    (910030, 15, 5, -1, 4, 59462, 0, 0),   # Reins of the Swift Phantom Stalker (the Swift Spectral Tiger's reins)
 ]
 
 # Custom displays: (id, model file, model texture, inventory icon, item group sound, helmet geoset visibility)

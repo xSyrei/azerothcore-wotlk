@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""The balancing plan: each rune's rune scale and amplified kit abilities, solved from a controlled-test run.
+
+Three levers a rune: its rune scale (a multiplier on everything it makes itself: its strikes, clones, storms,
+heals), amplify (a multiplier, at most AMPLIFY_MOST, on the kit abilities it names, the Catalog's builtFrom and
+spentWith: Backstab and Hemorrhage for the Nightmantle), and a kit bonus (at most KIT_BONUS_MOST) on the rest of the
+kit, for a rune whose named abilities are too small a share to carry it. A replacement ability (Sabre Slash for
+Sinister Strike, Trueshot for Aimed Shot: REPLACEMENTS) is the kit ability in its new form: kit, and amplified.
+Each rune's levers are solved against its best build:
+- single target: the best build TARGET_SINGLE times the kit alone;
+- pack of 5: at most PACK_MOST times;
+- both: what the rune makes at most RUNE_SHARE_MOST of the total (the kit carries the rest).
+Tanks (scored on the rune alone, no kit baseline): one scale on all the rune does, to TANK_TARGET % of maximum
+health a second on one enemy, at most TANK_PACK_MOST on a pack.
+
+Usage: python3 plan.py <results.json> <out plan.json> [<previous plan.json> (a second pass on its After run)]
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CATALOG = HERE.parent.parent / 'client-patch' / 'AddOns' / 'Emberforge_Runes' / 'Catalog.lua'
+TARGET_SINGLE, PACK_MOST, PACK_LEAST, RUNE_SHARE_MOST = 2.0, 3.5, 1.5, 0.40
+TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
+AMPLIFY_MOST, KIT_BONUS_MOST = 2.0, 1.5
+RUNE_SCALE_LEAST = 0.10                 # a rune keeps at least a tenth of its own effects: its mechanic stays
+# The rune abilities that take a kit ability's place (runes.cpp STAND_INS): the kit's, in their new form.
+REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lightning', 'Storm Lance', 'Thunderbomb',
+                'Magma Breaker', 'Verdant Embrace', 'Reversion', 'Dream Breath', 'Spiritbloom', 'Seraphic Flare',
+                'Dawn Vow', 'Recall Glaive', 'Void Lash', 'Venom Burst', "Assassin's Edge", 'Shadow Ambush'}
+
+
+def base_name(source):
+    return re.sub(r'\s*\(.*\)$', '', source)
+
+
+AUTOS = {'auto attack', 'melee', 'auto shot', 'auto attack (off hand)', 'wand'}
+STOP = {'your', 'the', 'on', 'in', 'a', 'and', 'or', 'then', 'automatic', 'cat', 'form', 'too', 'target', 'ticks',
+        'ticking', 'their', 'own', 'its', 'with', 'at', 'every', 'new'}
+
+
+def norm(name):
+    return re.sub(r'^(rune of )?(the )?', '', name.lower()).strip()
+
+
+def catalog_links():
+    """Rune (normalized name) -> the kit ability names it builds on and spends with (Catalog.lua)."""
+    text = CATALOG.read_text()
+    links = {}
+    for block in re.split(r'\n    \{ id = ', text)[1:]:
+        name = re.search(r'name = "([^"]*)"', block)
+        if not name:
+            continue
+        parts = []
+        for field in ('builtFrom', 'spentWith', 'role'):
+            m = re.search(field + r' = "([^"]*)"', block)
+            if m:
+                parts.append(m.group(1))
+        phrases = []
+        for part in parts:
+            for piece in re.split(r'[,;()]| and | or | then |: ', part):
+                piece = piece.strip()
+                if piece:
+                    phrases.append(piece)
+        links[norm(name.group(1))] = phrases
+    return links
+
+
+def linked_sources(phrases, kit_names):
+    """The kit sources a rune names: a source whose name is in a phrase, or a phrase's name in it."""
+    out = set()
+    for source in kit_names:
+        s = source.lower()
+        if s in AUTOS or len(s) < 4:
+            continue
+        base = re.sub(r'\s*\(.*\)$', '', s)
+        for phrase in phrases:
+            p = phrase.lower()
+            words = [w for w in re.findall(r"[a-z':]+", p) if w not in STOP]
+            if base in p or (words and ' '.join(words) in base):
+                out.add(source)
+                break
+    return out
+
+
+def parts(role, scen, amplified):
+    """(base, kit other, linked, rune) of a scenario's best build, by the plan's split."""
+    res = scen['combos'][0]['result']
+    keys = ['damage'] if role == 'damage' else ['healing', 'absorbs']
+    kit = scen['kit']
+    other = linked = rune = 0.0
+    for k in keys:
+        for name, v in (res.get(k) or {}).items():
+            if name not in kit and base_name(name) not in REPLACEMENTS:
+                rune += v
+            elif name in amplified:
+                linked += v
+            else:
+                other += v
+    return scen['baseline'], other, linked, rune
+
+
+def solve(single, pack, amp_most=AMPLIFY_MOST, bonus_most=KIT_BONUS_MOST):
+    """Multipliers (on linked, on the rest of the kit, on rune) for the targets, by a grid search."""
+    import numpy as np
+    k, g, r = np.meshgrid(np.arange(0.30, amp_most + 1e-9, 0.02), np.arange(1.0, bonus_most + 1e-9, 0.02),
+                          np.arange(RUNE_SCALE_LEAST, 1.0001, 0.01), indexing='ij')
+    score = np.zeros_like(k)
+    for i, (b, o, l, n) in enumerate((single, pack)):
+        if b <= 0:
+            continue
+        t = o * g + l * k + n * r
+        share = np.where(t > 0, n * r / np.maximum(t, 1e-9), 0.0)
+        score += np.maximum(0.0, share - RUNE_SHARE_MOST) ** 2 * 400
+        m = t / b
+        if i == 0:
+            score += (m - TARGET_SINGLE) ** 2 * 10
+        else:
+            score += np.maximum(0.0, m - PACK_MOST) ** 2 * 10 + np.maximum(0.0, PACK_LEAST - m) ** 2 * 5
+    score += (1.0 - r) ** 2 * 0.05 + (k - 1.0) ** 2 * 0.01 + (g - 1.0) ** 2 * 0.05   # the smallest change that fits
+    i = np.unravel_index(np.argmin(score), score.shape)
+    return float(k[i]), float(g[i]), float(r[i])
+
+
+def main():
+    results = json.loads(Path(sys.argv[1]).read_text())
+    previous = json.loads(Path(sys.argv[3]).read_text()) if len(sys.argv) > 3 else {}
+    links = catalog_links()
+    plan = {}
+    for r in results:
+        name, role = r['name'], r['role']
+        prev = previous.get(name, {'rune_scale': 1.0, 'amplify': 1.0, 'kit_bonus': 1.0, 'amplified': None})
+        sc = r['scenarios']
+        kit = set()                     # the kit's sources in either scenario (run.py's)
+        for s in sc.values():
+            for k in ('damage', 'healing', 'absorbs', 'reductions'):
+                kit |= set(s['baseline_result'].get(k) or {})
+        for s in sc.values():
+            s['kit'] = kit
+        if role == 'tank':
+            m1, m2 = sc['single']['combos'][0]['value'], sc['pack']['combos'][0]['value']
+            t = min(TANK_TARGET / m1 if m1 > 0 else 1.0, TANK_PACK_MOST / m2 if m2 > 0 else 1.0)
+            plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * t, 3), 'amplify': 1.0,
+                          'kit_bonus': 1.0, 'amplified': [], 'replacements': [], 'whole_kit': False}
+            continue
+        kit_names, replacements = set(), set()
+        for s in sc.values():
+            for k in ('damage', 'healing', 'absorbs'):
+                kit_names |= set(s['baseline_result'].get(k) or {})
+                for c in s['combos']:
+                    replacements |= {n for n in (c['result'].get(k) or {}) if base_name(n) in REPLACEMENTS}
+        kit_names |= replacements
+        amplified = prev['amplified']
+        whole = prev.get('whole_kit', False)
+        if amplified is None:
+            amplified = sorted(linked_sources(links.get(norm(name), []), kit_names))
+            whole = False
+            if not amplified or parts(role, sc['single'], set(amplified))[2] <= 0:
+                amplified = sorted(n for n in kit_names if n.lower() not in AUTOS)
+                whole = True
+        amplified = sorted(set(amplified) | replacements)     # a replacement is the named ability in its new form
+        single, pack = parts(role, sc['single'], set(amplified)), parts(role, sc['pack'], set(amplified))
+        amp_most = AMPLIFY_MOST / prev['amplify']
+        bonus_most = KIT_BONUS_MOST / prev.get('kit_bonus', 1.0)
+        k, g, rs = solve(single, pack, max(amp_most, 0.32), max(bonus_most, 1.0))
+        plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * rs, 3),
+                      'amplify': round(prev['amplify'] * k, 3), 'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
+                      'amplified': amplified, 'replacements': sorted(replacements), 'whole_kit': whole}
+    Path(sys.argv[2]).write_text(json.dumps(plan, indent=1))
+    print(f'{len(plan)} runes planned -> {sys.argv[2]}')
+
+
+if __name__ == '__main__':
+    main()

@@ -98,6 +98,10 @@ HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male
                  ('Troll', 'Female')]
 # (folder in models/morphs, model name): morph displays (patch_creatures.py: 90212 the Void Elf woman)
 MORPHS = [('voidelf_female', 'VoidElfFemale')]
+# Mount textures (mounts/<name>.png): in the model's folder, beside Blizzard's own, as a retextured display names them
+# (patch_creatures.py's RETEXTURES): the Swift Phantom Stalker's body and saddle on the Swift Spectral Tiger.
+MOUNT_TEXTURES = [('PhantomStalkerArmored', 'Creature\\SpectralTiger'),
+                  ('PhantomStalkerSaddle', 'Creature\\SpectralTiger')]
 DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc', 'ItemDisplayInfo.dbc',
         'Spell.dbc', 'SpellIcon.dbc', 'SpellVisual.dbc', 'SpellVisualKit.dbc', 'SpellVisualEffectName.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
@@ -150,6 +154,10 @@ def main():
             for f in sorted(source.iterdir()):
                 name = f.name.replace(f'{race}{sex}', f'{race}{sex}HD', 1) if f.suffix in ('.m2', '.skin') else f.name
                 characters.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
+
+        for name, folder in MOUNT_TEXTURES:
+            with Image.open(HERE / 'mounts' / f'{name}.png') as image:
+                entries.append((f'{folder}\\{name}.blp', blp.encode_dxt(image)))
 
         for spec in patch_spells.EFFECTS.values():
             shape = spec.get('shape', 'weapon')

@@ -186,6 +186,7 @@ ICONS = ['Ability_DemonHunter_ChaosStrike', 'Ability_DemonHunter_BladeDance', 'A
          'Ability_DemonHunter_SigilOfChains']
 ICONS += [name for name in patch_talents.ICONS + patch_monk.ICONS + patch_player.ICONS + patch_runes.ICONS
           if name not in ICONS]
+ICONS.append('Ability_Mount_SpectralTiger')         # the Swift Phantom Stalker's (the client's own)
 
 # Our effect models and their SpellVisualEffectName ids. "shape" picks the builder in
 # models/spell_effects.py: "weapon" (weapon_trail, for both weapons; the default) or "body"
@@ -984,6 +985,15 @@ SPELLS = [
         },
     },
 ]
+# Mounts: the Swift Phantom Stalker (Reins of the Swift Phantom Stalker, item 910030), the Swift Spectral Tiger's
+# spell (42777: a 100% ground mount, its aura's creature) on creature 910031 (display 90213, patch_creatures.py).
+SPELLS.append({
+    'id': 90620, 'copy': 42777, 'name': 'Swift Phantom Stalker', 'icon': 'Ability_Mount_SpectralTiger',
+    'description': 'Summons and dismisses a rideable Swift Phantom Stalker. This is a very fast mount.',
+    'tooltip': 'Increases speed by $s2%.',
+    'set': {'SpellFamilyName': 0},
+    'effects': {1: {'MiscValue': 910031}},
+})
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's
 SPELLS += patch_player.SPELLS       # every Hero's (Emberforged Hero)

@@ -106,6 +106,14 @@ GAMEOBJECTS = [
       for i, length in enumerate(range(6, 72, 2))],
 ]
 
+# Retextured displays: a Blizzard display's model with our textures (in the model's folder, build_patch.py's
+# MOUNT_TEXTURES): (display id, the display to copy, its texture variations, bounding radius, combat reach, gender).
+# The Swift Phantom Stalker (mount creature 910031, spell 90620): the Swift Spectral Tiger's armored model (display
+# 21974), its body and saddle repainted (the plain Spectral Tiger's display names its saddle as the second variation).
+RETEXTURES = [
+    (90213, 21974, ('PhantomStalkerArmored', 'PhantomStalkerSaddle', ''), 0.0, 0.0, 2),
+]
+
 # (display id, a Blizzard display of the race and sex to copy (its model and sounds), bake_npc.NPCS's name, bounding
 # radius, combat reach): the extra row takes the display's id.
 HUMANOIDS = [
@@ -137,6 +145,11 @@ def patch(source, out):
         row[1] = model_id
         row[4] = as_bits(scale)                             # CreatureModelScale
         row[6:9] = [0, 0, 0]                                # no texture variations: the model names its textures
+        displays.rows[display_id] = tuple(row)
+    for display_id, template_display, textures, _, _, _ in RETEXTURES:
+        row = list(displays.rows[template_display])
+        row[0] = display_id
+        row[6:9] = [displays.add_string(t) if t else 0 for t in textures]
         displays.rows[display_id] = tuple(row)
     extras = Dbc(source / 'CreatureDisplayInfoExtra.dbc', EXTRA_FIELDS)
     for display_id, template_display, name, _, _ in HUMANOIDS:
@@ -172,7 +185,7 @@ def write_sql(models, displays, path):
     model_floats = {4, 7, 8, 9, 14, 15, 16} | set(range(17, 28))
     display_floats = {4}
     model_ids = ', '.join(str(c[1]) for c in CREATURES)
-    display_ids = ', '.join(str(c[0]) for c in CREATURES + HUMANOIDS)
+    display_ids = ', '.join(str(c[0]) for c in CREATURES + HUMANOIDS + RETEXTURES)
     lines = ['-- Emberforge creature displays (the Demon Hunter\'s demon forms, Chi-Ji, the Keeper of the Ember):',
              '-- written by client-patch/patch_creatures.py --sql, which puts the same rows in the client patch.',
              f'DELETE FROM `creaturemodeldata_dbc` WHERE `ID` IN ({model_ids});',
@@ -191,6 +204,11 @@ def write_sql(models, displays, path):
         row = displays.rows[c[0]]
         values = ["''" if i in (6, 7, 8, 9) else sql_value(v, i in display_floats) for i, v in enumerate(row)]
         rows.append('(' + ','.join(values) + ')')
+    for display_id, _, textures, _, _, _ in RETEXTURES:
+        row = displays.rows[display_id]
+        values = [f"'{textures[i - 6]}'" if i in (6, 7, 8) else "''" if i == 9 else sql_value(v, i in display_floats)
+                  for i, v in enumerate(row)]
+        rows.append('(' + ','.join(values) + ')')
     lines.append(',\n'.join(rows) + ';')
     humanoid_ids = ', '.join(str(h[0]) for h in HUMANOIDS)
     lines += ['', f'DELETE FROM `creaturedisplayinfoextra_dbc` WHERE `ID` IN ({humanoid_ids});',
@@ -208,7 +226,8 @@ def write_sql(models, displays, path):
               '`DisplayID_Other_Gender`) VALUES']
     lines.append(',\n'.join([f'({c[0]},{BOUNDING_RADIUS},{COMBAT_REACH},{c[6]},{OTHER_GENDER[c[0]]})'
                               for c in CREATURES] + [f'({h[0]},{h[3]},{h[4]},{bake_npc.NPCS[h[2]]["sex"]},0)'
-                                                     for h in HUMANOIDS]) + ';')
+                                                     for h in HUMANOIDS]
+                            + [f'({r[0]},{r[3]},{r[4]},{r[5]},0)' for r in RETEXTURES]) + ';')
     objects = patch.objects
     object_ids = ', '.join(str(g[0]) for g in GAMEOBJECTS)
     lines += ['', f'DELETE FROM `gameobjectdisplayinfo_dbc` WHERE `ID` IN ({object_ids});',
