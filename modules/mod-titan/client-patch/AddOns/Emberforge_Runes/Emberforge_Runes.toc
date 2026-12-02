@@ -6,6 +6,7 @@
 ## SavedVariablesPerCharacter: EmberforgeRunesDB
 Loader.lua
 Catalog.lua
+Plan.lua
 Art.lua
 Emberforge_Runes.lua
 Tiers.lua

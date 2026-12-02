@@ -1387,6 +1387,16 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   `tools/runes/rune_power.py`; from a player or what is theirs); what the runes add to the Hero's own abilities is not
   raised by it. Everything else a player or their pet deals to a creature, 30% more (their abilities, swings, pets);
   nothing more against players. Run the generator again when patch_runes.py gains spells.
+- **The balancing plan** (`src/rune_plan.h`, applied in `rune_power.cpp` on top of the Hero power): each rune solved
+  against the controlled test by `tools/sim/plan.py` (`tools/sim/plan_1201.json`: damage runes 4,000 a second on one
+  enemy and at most 12,000 on a pack, healers twice their kit, the rune's own share about half), three multipliers a
+  rune, while it is bound: its **rune scale** on its own output (its spells, by id block or by the name its
+  simulation gives them, and the player abilities used only with it), its **amplify** on the kit abilities it names,
+  its **kit bonus** on the rest of the Hero's output of its role (damage, or healing and shields); a tank rune its
+  scale alone. Two runes bound: a spell of either's takes its own rune's scale, anything else the larger of what the
+  bound runes of that role give. Damage on creatures only (as simulated); heals and shields on anyone.
+  `tools/sim/plan_to_server.py <plan> <its After run> <Spell.dbc dir>` writes the header and the Runes window's
+  account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning).
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

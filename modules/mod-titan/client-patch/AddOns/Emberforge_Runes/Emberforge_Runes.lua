@@ -451,6 +451,32 @@ local function Tip(owner, title, lines)
 end
 
 -- The medallion: the rune's round icon in the gold ring, its colour glowing behind.
+-- A rune's tuning (EMBERFORGE_RUNE_PLAN, by its name without "Rune of" / "the"): { label, share } lines, the ones at
+-- 100% left out; nil when it has none.
+local function RuneTuning(rune)
+    local key = string.lower(rune.name or ""):gsub("^rune of ", ""):gsub("^the ", "")
+    local plan = EMBERFORGE_RUNE_PLAN and EMBERFORGE_RUNE_PLAN[key]
+    if not plan then
+        return nil
+    end
+    local function Share(value)
+        return string.format("%d%%", math.floor(value * 100 + 0.5))
+    end
+    local lines = {}
+    if math.abs(plan.scale - 1) > 0.005 then
+        lines[#lines + 1] = { "Its own effects", Share(plan.scale) }
+    end
+    if plan.role ~= "tank" then
+        if math.abs(plan.amplify - 1) > 0.005 and #plan.amplified > 0 then
+            lines[#lines + 1] = { table.concat(plan.amplified, ", "), Share(plan.amplify) }
+        end
+        if math.abs(plan.kit - 1) > 0.005 then
+            lines[#lines + 1] = { plan.role == "heal" and "Your other healing" or "Your other damage", Share(plan.kit) }
+        end
+    end
+    return #lines > 0 and lines or nil
+end
+
 local function Medal(parent, size)
     local medal = CreateFrame("Frame", nil, parent)
     medal:SetWidth(size)
@@ -472,6 +498,22 @@ local function Medal(parent, size)
         self.glow:SetVertexColor(rgb[1], rgb[2], rgb[3])
         self.glow:SetAlpha(0.32)
     end
+    -- Hovered: the rune's tuning (the balancing plan, Plan.lua), each multiplier as a share of the rune's words.
+    medal:EnableMouse(true)
+    medal:SetScript("OnEnter", function(self)
+        local tuning = self.rune and RuneTuning(self.rune)
+        if not tuning then
+            return
+        end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("Tuning", GOLDEN[1], GOLDEN[2], GOLDEN[3])
+        for _, line in ipairs(tuning) do
+            GameTooltip:AddDoubleLine(line[1], line[2], 0.85, 0.85, 0.85, 1, 1, 1)
+        end
+        GameTooltip:AddLine("Shares of what the rune's words say: its numbers are tuned by these.", 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+    end)
+    medal:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return medal
 end
 

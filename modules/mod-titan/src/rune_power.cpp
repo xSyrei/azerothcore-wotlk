@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "rune_plan.h"
 #include "rune_power.h"
 #include "runes.h"
 #include "wildcard.h"
@@ -26,7 +27,9 @@
 #include "SpellInfo.h"
 #include <algorithm>
 #include <array>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 // The Heroes' power. The Legendary Runes' own output, raised across the board (they were too weak to build around):
 // their damage RUNE_DAMAGE_POWER times, their healing RUNE_HEALING_POWER times, their shields RUNE_SHIELD_POWER
@@ -98,6 +101,62 @@ namespace
     {
         amount = T(std::lround(double(amount) * power));
     }
+
+    // The balancing plan (tools/sim/plan.py, its numbers in rune_plan.h: tools/sim/plan_to_server.py), on top of the
+    // runes' power: each bound rune's own output (its spells, and the abilities used only with it) its rune scale;
+    // the kit abilities it names its amplify, the rest of the Hero's output of its role (damage, or healing and
+    // shields) its kit bonus. A tank rune: its scale alone. Two runes bound: a spell of either's its own rune's
+    // scale; anything else the larger of what the bound runes of that role give it (each was planned alone). Damage
+    // on creatures only, as planned (the controlled test's enemies); heals and shields on anyone.
+    enum class Output { Damage, Heal, Shield };
+
+    std::unordered_map<uint32, std::vector<uint8>> BuildPlanMap(uint32 const (*pairs)[2], std::size_t count)
+    {
+        std::unordered_map<uint32, std::vector<uint8>> map;
+        for (std::size_t i = 0; i < count; ++i)
+            map[pairs[i][0]].push_back(uint8(pairs[i][1]));
+        return map;
+    }
+
+    std::unordered_map<uint32, std::vector<uint8>> const PLAN_OWNED =
+        BuildPlanMap(RunePlan::OWNED, std::size(RunePlan::OWNED));
+    std::unordered_map<uint32, std::vector<uint8>> const PLAN_AMPLIFIED =
+        BuildPlanMap(RunePlan::AMPLIFIED, std::size(RunePlan::AMPLIFIED));
+
+    bool PlanHas(std::unordered_map<uint32, std::vector<uint8>> const& map, uint32 spellId, uint8 rune)
+    {
+        auto itr = map.find(spellId);
+        return itr != map.end() && std::find(itr->second.begin(), itr->second.end(), rune) != itr->second.end();
+    }
+
+    float PlanPower(Unit* source, uint32 spellId, Output output)
+    {
+        Player* player = source ? source->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (!player)
+            return 1.0f;
+        float kit = 0.0f;
+        for (uint8 i = 0; i < std::size(RunePlan::RUNES); ++i)
+        {
+            RunePlan::Rune const& rune = RunePlan::RUNES[i];
+            if (!player->HasAura(rune.Marker))
+                continue;
+            if (spellId && PlanHas(PLAN_OWNED, spellId, i))
+                return rune.Scale;
+            bool role = rune.RuneRole == RunePlan::ROLE_DAMAGE ? output == Output::Damage
+                : rune.RuneRole == RunePlan::ROLE_HEAL && output != Output::Damage;
+            if (role)
+                kit = std::max(kit, spellId && PlanHas(PLAN_AMPLIFIED, spellId, i) ? rune.Amplify : rune.KitBonus);
+        }
+        return kit > 0.0f ? kit : 1.0f;
+    }
+
+    // The plan's damage power: on a creature only.
+    float PlanDamage(Unit* target, Unit* attacker, SpellInfo const* spellInfo)
+    {
+        if (!OnCreature(target, attacker) || (spellInfo && spellInfo->IsPositive()))
+            return 1.0f;
+        return PlanPower(attacker, spellInfo ? spellInfo->Id : 0, Output::Damage);
+    }
 }
 
 class titan_rune_power : public UnitScript
@@ -110,7 +169,8 @@ public:
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
     {
         if (damage > 0)
-            if (float power = DamagePower(target, attacker, spellInfo); power != 1.0f)
+            if (float power = DamagePower(target, attacker, spellInfo) * PlanDamage(target, attacker, spellInfo);
+                power != 1.0f)
                 Raise(damage, power);
     }
 
@@ -118,20 +178,24 @@ public:
         SpellInfo const* spellInfo) override
     {
         if (damage)
-            if (float power = DamagePower(target, attacker, spellInfo); power != 1.0f)
+            if (float power = DamagePower(target, attacker, spellInfo) * PlanDamage(target, attacker, spellInfo);
+                power != 1.0f)
                 Raise(damage, power);
     }
 
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
         if (damage && OnCreature(target, attacker))
-            Raise(damage, PLAYER_DAMAGE_POWER * TankPower(target, attacker));
+            Raise(damage, PLAYER_DAMAGE_POWER * TankPower(target, attacker) * PlanDamage(target, attacker, nullptr));
     }
 
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
         Player* player = healer ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
         bool rune = heal && spellInfo && HEALING.count(spellInfo->Id) && player;
+        if (heal && spellInfo && player)
+            if (float plan = PlanPower(healer, spellInfo->Id, Output::Heal); plan != 1.0f)
+                Raise(heal, plan);
         if (rune)
         {
             Raise(heal, RUNE_HEALING_POWER);
@@ -154,14 +218,18 @@ public:
     }
 
     // A shield of the runes', as it is made (or made again: the core recalculates its amount before this).
+    // Any shield of a Hero's: the plan's power on it too (a rune's own, or the kit's of a healer rune's).
     void OnAuraApply(Unit* /*unit*/, Aura* aura) override
     {
-        if (!aura || !SHIELDS.count(aura->GetId()) || !aura->GetCaster())
+        if (!aura || !aura->GetCaster() || !aura->GetSpellInfo()->HasAura(SPELL_AURA_SCHOOL_ABSORB))
             return;
         Player* player = aura->GetCaster()->GetCharmerOrOwnerPlayerOrPlayerItself();
         if (!player)
             return;
-        float power = RUNE_SHIELD_POWER;
+        float power = (SHIELDS.count(aura->GetId()) ? RUNE_SHIELD_POWER : 1.0f)
+            * PlanPower(aura->GetCaster(), aura->GetId(), Output::Shield);
+        if (power == 1.0f)
+            return;
         for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
             if (AuraEffect* effect = aura->GetEffect(i); effect && effect->GetAuraType() == SPELL_AURA_SCHOOL_ABSORB)
                 effect->SetAmount(int32(std::lround(effect->GetAmount() * power)));

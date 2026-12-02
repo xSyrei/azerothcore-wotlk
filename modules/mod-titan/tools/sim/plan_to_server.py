@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""The balancing plan (plan.py's plan_1201.json) for the server: src/rune_plan.h, read by src/rune_power.cpp.
+
+Each rune of the plan, by its marker aura (the bound rune's: 'Rune of ...' in client-patch/patch_runes.py), with its
+three multipliers and what they reach:
+- rune scale: the rune's own output, its spells (rune_power.h's damage, healing and shield spells) that are its own:
+  a spell is the rune's whose id block it is in (the block after its marker, or one of its option tables', by icon);
+  and the player abilities the simulation counts as the rune's (used only with it: Soul Fire for the Ashen Pyre),
+  by name;
+- amplify: the kit abilities it names (the plan's amplified, by name: every rank and triggered spell of the class's);
+- kit bonus: the rest of the Hero's output of the rune's role (damage, or healing and shields).
+Tanks: the rune scale alone.
+
+Also the Runes window's account of it (client-patch/AddOns/Emberforge_Runes/Plan.lua: each rune's multipliers and
+the abilities it amplifies, shown over its medallion).
+
+Usage: python3 plan_to_server.py <plan.json> <results.json (the plan's After run)> <dir with Spell.dbc>
+Writes src/rune_plan.h and Plan.lua.
+"""
+
+import json
+import re
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MODULE = HERE.parents[1]
+HEADER = MODULE / 'src' / 'rune_plan.h'
+ADDON_PLAN = MODULE / 'client-patch' / 'AddOns' / 'Emberforge_Runes' / 'Plan.lua'
+sys.path.insert(0, str(MODULE / 'client-patch'))
+sys.path.insert(0, str(MODULE / 'tools' / 'runes'))
+sys.path.insert(0, str(HERE))
+
+import patch_runes  # noqa: E402
+import patch_spells  # noqa: E402
+from plan import base_name, norm  # noqa: E402
+from rune_power import kinds  # noqa: E402
+
+ROLES = {'damage': 0, 'heal': 1, 'tank': 2}
+SPELL_NAME, SPELL_FAMILY = 136, 208
+# The simulation's names for what the game names otherwise (the rune's spell, or the ability a rune ability casts)
+ALIASES = {'Shadow Ambush': 'Ambush'}
+FIREFORGED = range(93500, 93600)
+
+
+def markers():
+    found = {}
+    for spell in patch_runes.SPELLS:
+        if spell['name'].startswith('Rune of'):
+            found[spell['id']] = (spell['name'], spell.get('icon'))
+    return found
+
+
+def blocks(marks):
+    """(first id, marker) of every block a rune's spells are in, sorted: its marker's and its option tables'."""
+    by_icon = {}
+    for marker, (_, icon) in marks.items():
+        by_icon.setdefault(icon, []).append(marker)
+    starts = [(marker, marker) for marker in marks]
+    for value in vars(patch_runes).values():
+        if (isinstance(value, list) and value and all(isinstance(x, tuple) and len(x) == 3 and isinstance(x[0], int)
+                                                       and isinstance(x[1], str) and isinstance(x[2], list)
+                                                       for x in value)):
+            for first, icon, _ in value:
+                owners = by_icon.get(icon)
+                if owners and len(owners) == 1:
+                    starts.append((first, owners[0]))
+    return sorted(set(starts))
+
+
+def owner(spell_id, starts):
+    found = None
+    for first, marker in starts:
+        if first > spell_id:
+            break
+        found = marker
+    return found
+
+
+def class_spells(dbc_dir):
+    """Spell name -> ids, of the classes' spells (a spell family) and our own (the Demon Hunter's, the Monk's)."""
+    data = (Path(dbc_dir) / 'Spell.dbc').read_bytes()
+    _, count, fields, size, _ = struct.unpack_from('<4s4I', data)
+    strings = data[20 + count * size:]
+    rune_ids = {s['id'] for s in patch_runes.SPELLS}
+    own = {s['id'] for s in patch_spells.SPELLS} - rune_ids
+    names = {}
+    for i in range(count):
+        row = struct.unpack_from(f'<{fields}I', data, 20 + i * size)
+        if row[0] in rune_ids or not (row[SPELL_FAMILY] or row[0] in own):
+            continue
+        offset = row[SPELL_NAME]
+        name = strings[offset:strings.index(b'\0', offset)].decode('utf-8', 'replace')
+        names.setdefault(name.lower(), set()).add(row[0])
+    return names
+
+
+def main():
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    plan = json.loads(Path(sys.argv[1]).read_text())
+    results = {r['name']: r for r in json.loads(Path(sys.argv[2]).read_text())}
+    marks = markers()
+    by_name = {norm(name): marker for marker, (name, _) in marks.items()}
+    starts = blocks(marks)
+    damage, healing, shields = kinds()
+    rune_output = [i for i in sorted(set(damage) | set(healing) | set(shields)) if i not in FIREFORGED]
+    names = class_spells(sys.argv[3])
+
+    rune_names = {}
+    for spell in patch_runes.SPELLS:
+        rune_names.setdefault(spell['name'].lower(), set()).add(spell['id'])
+
+    def simulated(rune):
+        """(the kit's sources, every source) of the rune's simulation, by base name."""
+        result = results.get(rune)
+        kit, every = set(), set()
+        if result:
+            for scenario in result['scenarios'].values():
+                for key in ('damage', 'healing', 'absorbs', 'reductions'):
+                    kit |= {base_name(n) for n in scenario['baseline_result'].get(key) or {}}
+                for combo in scenario['combos']:
+                    for key in ('damage', 'healing', 'absorbs'):
+                        every |= {base_name(n) for n in combo['result'].get(key) or {}}
+        return kit, every
+
+    # A rune spell named in a rune's simulation is that rune's (two runes naming it: both's); the rest go by block.
+    named = {}
+    for rune in plan:
+        kit, every = simulated(rune)
+        for source in every - kit:
+            for spell_id in rune_names.get(source.lower(), ()):
+                named.setdefault(spell_id, set()).add(rune)
+
+    entries, owned, made, amplified, missing = [], [], [], [], []
+    for rune, p in sorted(plan.items()):
+        marker = by_name.get(norm(rune))
+        if marker is None:
+            missing.append(f'{rune}: no marker')
+            continue
+        index = len(entries)
+        entries.append((marker, ROLES[p['role']], p['rune_scale'], p['amplify'], p['kit_bonus'], rune))
+        owned += [(i, index) for i in rune_output
+                  if (rune in named[i] if i in named else owner(i, starts) == marker)]
+        for source in p.get('amplified') or []:
+            ids = names.get(ALIASES.get(base_name(source), base_name(source)).lower())
+            if ids:
+                amplified += [(i, index) for i in sorted(ids)]
+            elif source.lower() not in ('auto attack', 'melee', 'auto shot', 'wand'):
+                missing.append(f'{rune}: amplified {source}')
+        # what the simulation counts as the rune's beyond its own spells: the player abilities used only with it
+        kit, every = simulated(rune)
+        for source in sorted(every - kit):
+            if source.lower() in rune_names:
+                continue
+            ids = names.get(ALIASES.get(source, source).lower())
+            if ids:
+                made += [(i, index) for i in sorted(ids)]
+
+    lines = ['// Generated by tools/sim/plan_to_server.py from the balancing plan (tools/sim/plan_1201.json), for',
+             '// src/rune_power.cpp. Do not edit.',
+             '#ifndef MOD_TITAN_RUNE_PLAN_H', '#define MOD_TITAN_RUNE_PLAN_H', '', '#include "Define.h"', '',
+             'namespace RunePlan', '{',
+             '    enum Role : uint8 { ROLE_DAMAGE, ROLE_HEAL, ROLE_TANK };', '',
+             '    struct Rune', '    {', '        uint32 Marker;          // the bound rune\'s aura',
+             '        Role RuneRole;', '        float Scale, Amplify, KitBonus;', '    };', '',
+             '    constexpr Rune RUNES[] = {']
+    for marker, role, scale, amplify, bonus, rune in entries:
+        lines.append(f'        {{ {marker}, Role({role}), {scale}f, {amplify}f, {bonus}f }},   // {rune}')
+    lines.append('    };')
+
+    def pairs(name, items, comment):
+        lines.append(f'    // {comment}')
+        lines.append(f'    constexpr uint32 {name}[][2] = {{')
+        row = []
+        for spell_id, index in items:
+            row.append(f'{{ {spell_id}, {index} }}')
+            if len(row) == 8:
+                lines.append('        ' + ', '.join(row) + ',')
+                row = []
+        if row:
+            lines.append('        ' + ', '.join(row) + ',')
+        lines.append('    };')
+
+    pairs('OWNED', owned + made, 'spell -> rune (RUNES index) whose own output it is: its spells, and the player '
+          'abilities used only with it')
+    pairs('AMPLIFIED', amplified, 'spell -> rune amplifying it (a kit ability it names)')
+    lines += ['}', '', '#endif', '']
+    HEADER.write_text('\n'.join(lines))
+
+    lua = ['-- Generated by tools/sim/plan_to_server.py from the balancing plan (tools/sim/plan_1201.json): each rune\'s',
+           '-- tuning (rune_power.cpp applies it), by its name as plan.py normalizes it. Do not edit.',
+           'EMBERFORGE_RUNE_PLAN = {']
+    for rune, p in sorted(plan.items()):
+        kit_names = sorted({base_name(n) for n in p.get('amplified') or []
+                            if n.lower() not in ('auto attack', 'melee', 'auto shot', 'wand')})
+        listed = ', '.join('"' + n.replace('"', '\\"') + '"' for n in kit_names)
+        lua.append(f'    ["{norm(rune)}"] = {{ role = "{p["role"]}", scale = {p["rune_scale"]}, '
+                   f'amplify = {p["amplify"]}, kit = {p["kit_bonus"]}, amplified = {{ {listed} }} }},')
+    lua.append('}')
+    ADDON_PLAN.write_text('\n'.join(lua) + '\n')
+    print(f'Wrote {HEADER}: {len(entries)} runes, {len(owned)} own spells and {len(made)} abilities of theirs, '
+          f'{len(amplified)} amplified')
+    for m in missing:
+        print('  missing:', m)
+
+
+if __name__ == '__main__':
+    main()

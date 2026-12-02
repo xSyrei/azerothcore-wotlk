@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Every Legendary Rune rebalanced.** Each rune was tuned with the combat simulator so damage runes land near
+  4,000 damage a second on one enemy (at most 12,000 on a pack) and healer runes double what their kit heals, with
+  the rune's own effects about half of it: the rune's own effects, the abilities it builds on and the rest of your
+  kit each get their own multiplier while it is bound (the Deathcaller, just reworked, is unchanged). Hover a rune's
+  medallion in the Runes window to see its tuning. Client patch: update it.
 - **Prestige needs only your specialization unlocked**: locked abilities and talents no longer stop a prestige (it
   starts the specialization over, clearing them with the rest). A locked specialization still has to be unlocked.
 - **New race: the Void Elf (Alliance).** Exiled elves remade by the Void, starting in Northshire with the Humans
