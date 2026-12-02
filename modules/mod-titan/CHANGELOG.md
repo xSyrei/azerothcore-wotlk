@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Server crashes fixed.** Several Legendary Runes did their work the instant a swing, hit or heal landed, while
+  the server was still going through your buffs to see what else that hit triggered: when that work added or
+  removed one of your buffs (a Void Knight's Void Edge and Void Charge most of all, on every swing), the server
+  could crash and disconnect everyone. They now do it a moment later, once that check is done. The runes: Void
+  Knight, Fel Commandment, Unbroken Onslaught, Nightmantle, Venomweaver, Ashen Pyre, Spellblade, Seraphic Form,
+  Sworn Aegis, Ursoc's Champion, Echoing Thunder, Iron Reckoning and Stormreaver.
 - **The Deathcaller gains a third plague.** While it is bound, Blood Strike infects with Blood Plague and Scourge
   Strike with the new **Rotting Plague** (Shadow damage every 3 sec for 15 sec); every tick of it raises a Shadow
   Wraith and gives Runic Power like your other diseases, and it counts as a disease for your strikes and options.

@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <array>
 #include <deque>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <tuple>
@@ -5930,7 +5931,8 @@ namespace
 
     // An attack the Hero dodged or parried charges 27% of its blow, one they blocked 13% (Bulwark Thunder 22%); an
     // enemy other than their target's 40% as much; in their Consecration (Consecrated Storm) 30% more.
-    void ThunderAvoided(Player* player, Unit* attacker, uint32 hitMask, DamageInfo* damage)
+    // (The charge, given by the caller: ChargeThunder.)
+    float ThunderAvoided(Player* player, Unit* attacker, uint32 hitMask, DamageInfo* damage)
     {
         float share = 0.0f;
         if (hitMask & (PROC_HIT_DODGE | PROC_HIT_PARRY))
@@ -5938,12 +5940,12 @@ namespace
         else if (hitMask & (PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK))
             share = HasThunderMarker(player, MOD_BULWARK_THUNDER) ? BULWARK_BLOCKED : CHARGE_BLOCKED;
         if (share <= 0.0f || !attacker || attacker == player)
-            return;
+            return 0.0f;
         if (attacker->GetGUID() != player->GetTarget())
             share *= OTHERS_CHARGE;
         if (HasThunderMarker(player, MOD_CONSECRATED_STORM) && InOwnConsecration(player))
             share *= CONSECRATED_MORE;
-        ChargeThunder(player, ThunderBlow(player, attacker, damage) * share);
+        return ThunderBlow(player, attacker, damage) * share;
     }
 
     // Stormstep: the Hero's dodge and parry chance against their target's attacks while Thunder holds any (hundredths
@@ -10182,6 +10184,22 @@ namespace
     }
 
     // A stacking aura of the Hero's on the unit at stacks (none: gone), its duration renewed (ms; 0 its spell's).
+    // Work a rune's proc check decided on (a swing's Void Edge, a blow's Burden), done once the core has gone through
+    // the auras for that proc: it runs each aura's proc check inside its loop over the unit's applied auras
+    // (Unit::GetProcAurasTriggeredOnEvent), and an aura added or removed there (a stack spent, a buff given) broke
+    // that loop: the server crashed. On the Hero's own events, so it runs with them (their next update); the units
+    // it reaches found again by GUID (ProcUnit), as they may be gone by then.
+    void AfterProcs(Player* player, std::function<void(Player*)> work)
+    {
+        player->m_Events.AddEventAtOffset([player, work = std::move(work)]() { work(player); }, 0ms);
+    }
+
+    Unit* ProcUnit(Player* player, ObjectGuid guid)
+    {
+        Unit* unit = guid ? ObjectAccessor::GetUnit(*player, guid) : nullptr;
+        return unit && unit->IsInWorld() ? unit : nullptr;
+    }
+
     void SetHeroStacks(Player* player, Unit* unit, uint32 spellId, uint32 stacks, int32 ms = 0)
     {
         Aura* aura = unit->GetAura(spellId, player->GetGUID());
@@ -21732,26 +21750,27 @@ class spell_titan_rune_fel_commandment : public AuraScript
             return false;
         bool crit = eventInfo.GetHitMask() & PROC_HIT_CRITICAL;
         uint32 first = spell->GetFirstRankSpell()->Id;
-
-        if (first == SPELL_VOLLEY_BOLT)
+        AfterProcs(player, [first, crit](Player* hero)
         {
-            State& state = StateOf(player);
-            if (crit && HasMarker(player, MOD_SHATTERED_GLAIVE) && state.ShatterBudget > 0)
+            if (first == SPELL_VOLLEY_BOLT)
             {
-                player->ModifySpellCooldown(SPELL_THROW_GLAIVE, -SHATTER_CUT_MS);
-                state.ShatterBudget -= SHATTER_CUT_MS;
+                State& state = StateOf(hero);
+                if (crit && HasMarker(hero, MOD_SHATTERED_GLAIVE) && state.ShatterBudget > 0)
+                {
+                    hero->ModifySpellCooldown(SPELL_THROW_GLAIVE, -SHATTER_CUT_MS);
+                    state.ShatterBudget -= SHATTER_CUT_MS;
+                }
+                return;
             }
-            return false;
-        }
-
-        bool dreadfire = HasMarker(player, MOD_DREADFIRE_DISCIPLINE);
-        if (first == SPELL_CHAOS_STRIKE)
-            Gain(player, crit ? 2 : 1);
-        else if (first == SPELL_DEMONS_BITE)
-            Gain(player, 1);
-        else if (first == SPELL_SHADOW_BOLT || first == SPELL_INCINERATE)
-            Gain(player, dreadfire ? 2 : 1);
-        return false;                               // the stacks are granted here; nothing else to proc
+            bool dreadfire = HasMarker(hero, MOD_DREADFIRE_DISCIPLINE);
+            if (first == SPELL_CHAOS_STRIKE)
+                Gain(hero, crit ? 2 : 1);
+            else if (first == SPELL_DEMONS_BITE)
+                Gain(hero, 1);
+            else if (first == SPELL_SHADOW_BOLT || first == SPELL_INCINERATE)
+                Gain(hero, dreadfire ? 2 : 1);
+        });
+        return false;                               // the stacks are granted after the procs; nothing else to proc
     }
 
     void Register() override
@@ -22210,8 +22229,11 @@ class spell_titan_rune_unbroken_onslaught : public AuraScript
         if (first == SPELL_MORTAL_STRIKE || first == SPELL_BLOODTHIRST
             || (spell->Id >= SPELL_RUNE_UNBROKEN_ONSLAUGHT && spell->Id < SPELL_RUNE_DAWNBOUND_CRUSADER))
             return false;
-        if (WakeOpen(player))
-            ReopenWake(player);
+        AfterProcs(player, [](Player* hero)
+        {
+            if (WakeOpen(hero))
+                ReopenWake(hero);
+        });
         return false;
     }
 
@@ -24148,8 +24170,15 @@ class spell_titan_rune_nightmantle : public AuraScript
         DamageInfo* damage = eventInfo.GetDamageInfo();
         if (player && target && target != player && damage && damage->GetDamage()
             && player->IsValidAttackTarget(target))
-            NightMirror(player, target, float(damage->GetDamage()),
-                HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE);
+        {
+            float dealt = float(damage->GetDamage());
+            float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
+            AfterProcs(player, [guid = target->GetGUID(), dealt, share](Player* hero)
+            {
+                if (Unit* enemy = ProcUnit(hero, guid); enemy && hero->IsValidAttackTarget(enemy))
+                    NightMirror(hero, enemy, dealt, share);
+            });
+        }
         return false;
     }
 
@@ -24245,7 +24274,11 @@ class spell_titan_rune_assassins_edge : public AuraScript
             && spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE
             && (eventInfo.GetHitMask() & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL))
             && player->HasAura(SPELL_RUNE_VENOMWEAVER) && player->IsValidAttackTarget(target))
-            EdgePoisons(player, target);
+            AfterProcs(player, [guid = target->GetGUID()](Player* hero)
+            {
+                if (Unit* enemy = ProcUnit(hero, guid); enemy && hero->IsValidAttackTarget(enemy))
+                    EdgePoisons(hero, enemy);
+            });
         return false;
     }
 
@@ -24383,7 +24416,11 @@ class spell_titan_rune_ashen_pyre_crit : public AuraScript
             return false;
         uint32 first = spell->GetFirstRankSpell()->Id;
         if (first == SPELL_INCINERATE || first == SPELL_SHADOW_BOLT)
-            AddCinders(player, target, TINDER_CINDERS - 1);
+            AfterProcs(player, [guid = target->GetGUID()](Player* hero)
+            {
+                if (Unit* enemy = ProcUnit(hero, guid))
+                    AddCinders(hero, enemy, TINDER_CINDERS - 1);
+            });
         return false;
     }
 
@@ -24665,7 +24702,12 @@ class spell_titan_rune_spellblade_swing : public AuraScript
         if (!player || !victim || victim == player || eventInfo.GetSpellInfo() || !victim->IsAlive()
             || !player->IsValidAttackTarget(victim))
             return false;
-        SpellbladeSwing(player, victim, eventInfo.GetHitMask() & PROC_HIT_CRITICAL);
+        bool crit = eventInfo.GetHitMask() & PROC_HIT_CRITICAL;
+        AfterProcs(player, [guid = victim->GetGUID(), crit](Player* hero)
+        {
+            if (Unit* enemy = ProcUnit(hero, guid); enemy && enemy->IsAlive() && hero->IsValidAttackTarget(enemy))
+                SpellbladeSwing(hero, enemy, crit);
+        });
         return false;
     }
 
@@ -24762,7 +24804,11 @@ class spell_titan_rune_void_knight : public AuraScript
         uint32 hit = eventInfo.GetHitMask();
         if (player && target && target != player && player->IsValidAttackTarget(target)
             && (hit & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL)))
-            KnightSwing(player, target, hit & PROC_HIT_CRITICAL);
+            AfterProcs(player, [guid = target->GetGUID(), crit = (hit & PROC_HIT_CRITICAL) != 0](Player* hero)
+            {
+                if (Unit* enemy = ProcUnit(hero, guid); enemy && hero->IsValidAttackTarget(enemy))
+                    KnightSwing(hero, enemy, crit);
+            });
         return false;
     }
 
@@ -25080,8 +25126,13 @@ class spell_titan_rune_seraphic_form : public AuraScript
         Unit* ally = eventInfo.GetActionTarget();
         if (!player || !heal || !spell || !ally || !heal->GetHeal() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
             return false;
-        SeraphHealCrit(player, ally, spell, float(heal->GetHeal()),
-            (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) != 0);
+        float healed = float(heal->GetHeal());
+        bool periodic = (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) != 0;
+        AfterProcs(player, [guid = ally->GetGUID(), spell, healed, periodic](Player* hero)
+        {
+            if (Unit* friendly = ProcUnit(hero, guid))
+                SeraphHealCrit(hero, friendly, spell, healed, periodic);
+        });
         return false;
     }
 
@@ -25183,8 +25234,13 @@ class spell_titan_rune_sworn_aegis : public AuraScript
         if (!player || !damage || !attacker || attacker == player || player->IsFriendlyTo(attacker))
             return false;
         float taken = float(damage->GetDamage() + damage->GetAbsorb());
+        bool blocked = (eventInfo.GetHitMask() & PROC_HIT_BLOCK) != 0;
         if (taken > 0.0f)
-            BurdenTaken(player, attacker, taken, (eventInfo.GetHitMask() & PROC_HIT_BLOCK) != 0);
+            AfterProcs(player, [guid = attacker->GetGUID(), taken, blocked](Player* hero)
+            {
+                if (Unit* enemy = ProcUnit(hero, guid))
+                    BurdenTaken(hero, enemy, taken, blocked);
+            });
         return false;
     }
 
@@ -25440,8 +25496,8 @@ class spell_titan_rune_ursocs_champion : public AuraScript
         Player* player = GetTarget()->ToPlayer();
         DamageInfo* damage = eventInfo.GetDamageInfo();
         if (player && eventInfo.GetActor() == player && (!damage || damage->GetAttackType() == BASE_ATTACK))
-            UrsocSwing(player);
-        return false;                               // done here; nothing else to proc
+            AfterProcs(player, [](Player* hero) { UrsocSwing(hero); });
+        return false;                               // done after the procs; nothing else to proc
     }
 
     void Register() override
@@ -25459,8 +25515,10 @@ class spell_titan_rune_echoing_thunder : public AuraScript
     {
         Player* player = GetTarget()->ToPlayer();
         if (player && eventInfo.GetActionTarget() == player)
-            ThunderAvoided(player, eventInfo.GetActor(), eventInfo.GetHitMask(), eventInfo.GetDamageInfo());
-        return false;                               // charged here; nothing else to proc
+            if (float charge = ThunderAvoided(player, eventInfo.GetActor(), eventInfo.GetHitMask(),
+                    eventInfo.GetDamageInfo()); charge > 0.0f)
+                AfterProcs(player, [charge](Player* hero) { ChargeThunder(hero, charge); });
+        return false;                               // charged after the procs; nothing else to proc
     }
 
     void Register() override
@@ -25479,8 +25537,8 @@ class spell_titan_rune_iron_reckoning : public AuraScript
         Player* player = GetTarget()->ToPlayer();
         if (player && eventInfo.GetActionTarget() == player
             && (eventInfo.GetHitMask() & (PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK)))
-            IronBlocked(player);
-        return false;                               // mended here; nothing else to proc
+            AfterProcs(player, [](Player* hero) { IronBlocked(hero); });
+        return false;                               // mended after the procs; nothing else to proc
     }
 
     void Register() override
@@ -26122,7 +26180,11 @@ class spell_titan_rune_stormreaver : public AuraScript
         if (!player || !spell || !struck || struck == player || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE
             || (spell->Id >= SPELL_BROADSIDE && spell->Id <= SPELL_STORMREAVER_MODIFIER_FIRST + 9))
             return false;
-        StormDischarge(player, struck);
+        AfterProcs(player, [guid = struck->GetGUID()](Player* hero)
+        {
+            if (Unit* enemy = ProcUnit(hero, guid); enemy && hero->IsValidAttackTarget(enemy))
+                StormDischarge(hero, enemy);
+        });
         return false;
     }
 
