@@ -76,9 +76,19 @@ RACE_ICON_SHEET = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-RacesRo
 RACE_ICON_TEXTURES = {
 	["VOIDELF"] = "Interface\\Glues\\Emberforge\\RaceVoidElf",
 };
+-- Blizzard's SetBackgroundModel (GlueParent.lua) takes a race's name, builds the scene's path from it and plays that
+-- name's ambience: a race Blizzard made no scene for gets another race's (both screens: create and select).
 RACE_BACKGROUNDS = {
-	["VOIDELF"] = "Interface\\Glues\\Models\\UI_Human\\UI_Human.m2",	-- they start in Northshire
+	["VOIDELF"] = "Human",		-- they start in Northshire
 };
+local BlizzardSetBackgroundModel = SetBackgroundModel;
+function SetBackgroundModel(model, name)
+	name = RACE_BACKGROUNDS[strupper(name or "")] or name;
+	if ( not GlueAmbienceTracks or not GlueAmbienceTracks[strupper(name or "")] ) then
+		name = "Human";
+	end
+	BlizzardSetBackgroundModel(model, name);
+end
 
 -- A race icon (fileString: the race's file name, any case) on a texture, for the selected gender.
 function CharacterCreate_SetRaceIcon(texture, fileString, gender)
@@ -369,7 +379,7 @@ function SetCharacterRace(id)
 	CharacterCreateRaceFaction:SetText(_G[strupper(faction or "")] or "");
 	CharacterCreateRaceFaction:SetTextColor(color[1], color[2], color[3]);
 
-	SetBackgroundModel(CharacterCreate, RACE_BACKGROUNDS[fileString] or GetCreateBackgroundModel());
+	SetBackgroundModel(CharacterCreate, GetCreateBackgroundModel());
 end
 
 function CharacterRace_OnClick(self, id)

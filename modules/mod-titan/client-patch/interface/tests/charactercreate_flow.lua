@@ -75,6 +75,8 @@ function GetHairCustomization() return 'NORMAL' end
 function GetFacialHairCustomization() return 'NORMAL' end
 function GetCreateBackgroundModel() return races[state.race][2] end
 function SetBackgroundModel(model, name) state.background = name end
+-- GlueParent.lua's: the races with a scene (and its ambience)
+GlueAmbienceTracks = { HUMAN = 1, ORC = 1, DWARF = 1, TAUREN = 1, SCOURGE = 1, NIGHTELF = 1, DRAENEI = 1, BLOODELF = 1 }
 function GetCharacterCreateFacing() return state.facing end
 function SetCharacterCreateFacing(f) state.facing = f end
 function CreateCharacter(name) note('CreateCharacter(' .. name .. ')') end
