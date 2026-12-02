@@ -101,6 +101,7 @@ public:
             case RACE_GNOME:         return 10873;      // Red Mechanostrider
             case RACE_TROLL:         return 8395;       // Emerald Raptor
             case RACE_BLOODELF:      return 35020;      // Blue Hawkstrider
+            case RACE_VOID_ELF:      return 35020;      // Blue Hawkstrider (retail's Void Elf rides a voidstrider)
             case RACE_DRAENEI:       return 34406;      // Brown Elekk
             default:                 return 458;
         }

@@ -295,6 +295,7 @@
 							<CheckButton name="CharacterCreateRaceButton8" inherits="CharacterCreateRaceButtonTemplate" id="8"/>
 							<CheckButton name="CharacterCreateRaceButton9" inherits="CharacterCreateRaceButtonTemplate" id="9"/>
 							<CheckButton name="CharacterCreateRaceButton10" inherits="CharacterCreateRaceButtonTemplate" id="10"/>
+							<CheckButton name="CharacterCreateRaceButton11" inherits="CharacterCreateRaceButtonTemplate" id="11"/>
 
 							<!-- Selected race: portrait, name, faction and lore. -->
 							<Frame name="CharacterCreateRaceInfo" inherits="CharacterCreatePanelTemplate">

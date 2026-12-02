@@ -42,6 +42,7 @@ void AddSC_rune_effects();
 void AddSC_talent_glyphs();
 void AddSC_tank_runes();
 void AddSC_cross_faction();
+void AddSC_void_elf();
 void AddSC_firepit();
 void AddSC_fireforged();
 void AddSC_rune_power();
@@ -77,6 +78,7 @@ void Addmod_titanScripts()
     AddSC_talent_glyphs();
     AddSC_tank_runes();
     AddSC_cross_faction();
+    AddSC_void_elf();
     AddSC_firepit();
     AddSC_fireforged();
     AddSC_rune_power();

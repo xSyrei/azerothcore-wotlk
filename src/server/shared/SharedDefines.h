@@ -76,7 +76,7 @@ enum Races
     RACE_TAUREN             = 6,  // TITLE Tauren
     RACE_GNOME              = 7,  // TITLE Gnome
     RACE_TROLL              = 8,  // TITLE Troll
-    //RACE_GOBLIN             = 9,
+    RACE_VOID_ELF           = 9,  // SKIP Emberforge: the Void Elf, in the Goblin's ChrRaces row (mod-titan)
     RACE_BLOODELF           = 10, // TITLE Blood Elf
     RACE_DRAENEI            = 11 //, TITLE Draenei
     //RACE_FEL_ORC        = 12,

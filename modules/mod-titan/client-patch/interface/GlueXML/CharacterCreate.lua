@@ -6,7 +6,7 @@
 -- Based on Blizzard's 3.3.5a CharacterCreate.lua; the game API calls are unchanged.
 
 CHARACTER_FACING_INCREMENT = 2;
-MAX_RACES = 10;
+MAX_RACES = 11;		-- the ten races and the Void Elf
 MAX_CLASSES_PER_RACE = 10;
 NUM_CHAR_CUSTOMIZATIONS = 5;
 MIN_CHAR_NAME_LENGTH = 2;
@@ -66,7 +66,27 @@ RACE_ICON_TCOORDS = {
 
 	["DRAENEI_MALE"]	= {0.5, 0.625, 0, 0.25},
 	["DRAENEI_FEMALE"]	= {0.5, 0.625, 0.5, 0.75},
+
+	-- The Void Elf (race 9, the client patch's patch_void_elf.py): an icon pair of its own, RACE_ICON_TEXTURES.
+	["VOIDELF_MALE"]	= {0, 0.5, 0, 1},
+	["VOIDELF_FEMALE"]	= {0.5, 1, 0, 1},
 };
+-- Races whose icons are not on Blizzard's sheet, and the backgrounds of races Blizzard made none for.
+RACE_ICON_SHEET = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-RacesRound";
+RACE_ICON_TEXTURES = {
+	["VOIDELF"] = "Interface\\Glues\\Emberforge\\RaceVoidElf",
+};
+RACE_BACKGROUNDS = {
+	["VOIDELF"] = "Interface\\Glues\\Models\\UI_Human\\UI_Human.m2",	-- they start in Northshire
+};
+
+-- A race icon (fileString: the race's file name, any case) on a texture, for the selected gender.
+function CharacterCreate_SetRaceIcon(texture, fileString, gender)
+	fileString = strupper(fileString);
+	local coords = RACE_ICON_TCOORDS[fileString.."_"..gender];
+	texture:SetTexture(RACE_ICON_TEXTURES[fileString] or RACE_ICON_SHEET);
+	texture:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+end
 
 -- Steps ---------------------------------------------------------------------------------------
 
@@ -268,9 +288,8 @@ function CharacterCreateEnumerateRaces(...)
 	for i=1, select("#", ...), 3 do
 		local button = _G["CharacterCreateRaceButton"..index];
 		local text = _G["CharacterCreateRaceButton"..index.."Text"];
-		local coords = RACE_ICON_TCOORDS[strupper(select(i+1, ...).."_"..gender)];
-		_G["CharacterCreateRaceButton"..index.."NormalTexture"]:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
-		_G["CharacterCreateRaceButton"..index.."PushedTexture"]:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+		CharacterCreate_SetRaceIcon(_G["CharacterCreateRaceButton"..index.."NormalTexture"], select(i+1, ...), gender);
+		CharacterCreate_SetRaceIcon(_G["CharacterCreateRaceButton"..index.."PushedTexture"], select(i+1, ...), gender);
 
 		-- Alliance races stack down the left side, Horde races down the right side.
 		local _, faction = GetFactionForRace(index);
@@ -330,8 +349,7 @@ function SetCharacterRace(id)
 	fileString = strupper(fileString);
 
 	CharacterCreateRaceLabel:SetText(race);
-	local coords = RACE_ICON_TCOORDS[fileString.."_"..GenderSuffix()];
-	CharacterCreateRaceIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+	CharacterCreate_SetRaceIcon(CharacterCreateRaceIcon, fileString, GenderSuffix());
 
 	local abilityIndex = 1;
 	local tempText = _G["ABILITY_INFO_"..fileString..abilityIndex];
@@ -351,7 +369,7 @@ function SetCharacterRace(id)
 	CharacterCreateRaceFaction:SetText(_G[strupper(faction or "")] or "");
 	CharacterCreateRaceFaction:SetTextColor(color[1], color[2], color[3]);
 
-	SetBackgroundModel(CharacterCreate, GetCreateBackgroundModel());
+	SetBackgroundModel(CharacterCreate, RACE_BACKGROUNDS[fileString] or GetCreateBackgroundModel());
 end
 
 function CharacterRace_OnClick(self, id)
@@ -468,8 +486,7 @@ end
 function CharacterCreate_UpdateSummary()
 	local race, fileString = GetNameForRace();
 	local className = GetSelectedClass();
-	local coords = RACE_ICON_TCOORDS[strupper(fileString).."_"..GenderSuffix()];
-	CharacterCreateSummaryIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4]);
+	CharacterCreate_SetRaceIcon(CharacterCreateSummaryIcon, fileString, GenderSuffix());
 	CharacterCreateSummaryText:SetText(race.." "..className);
 end
 

@@ -36,6 +36,7 @@ function Widget:Enable() self._enabled = true end
 function Widget:Disable() self._enabled = false end
 function Widget:IsEnabled() return self._enabled and 1 or 0 end
 function Widget:SetDesaturated() return 1 end
+function Widget:SetTexture(f) self._texture = f end
 function Widget:GetNormalTexture() return _G[self._name .. 'NormalTexture'] end
 function Widget:GetButtonState() return 'NORMAL' end
 function Widget:SetFocus() note('focus ' .. self._name) end
@@ -55,13 +56,13 @@ strupper, strlower, strlen = string.upper, string.lower, string.len
 CHARACTER_ROTATION_CONSTANT = 0.6
 ALLOW_RANDOM_NAME_BUTTON = true
 local races = { {'Human','Human'}, {'Dwarf','Dwarf'}, {'Night Elf','NightElf'}, {'Gnome','Gnome'}, {'Draenei','Draenei'},
-                {'Orc','Orc'}, {'Undead','Scourge'}, {'Tauren','Tauren'}, {'Troll','Troll'}, {'Blood Elf','BloodElf'} }
+                {'Void Elf','VoidElf'}, {'Orc','Orc'}, {'Undead','Scourge'}, {'Tauren','Tauren'}, {'Troll','Troll'}, {'Blood Elf','BloodElf'} }
 local classes = { {'Warrior','WARRIOR'}, {'Hero','PALADIN'}, {'Hunter','HUNTER'}, {'Rogue','ROGUE'}, {'Priest','PRIEST'},
                   {'Death Knight','DEATHKNIGHT'}, {'Shaman','SHAMAN'}, {'Mage','MAGE'}, {'Warlock','WARLOCK'}, {'Druid','DRUID'} }
 local state = { race = 1, class = 1, sex = SEX_MALE, facing = 0 }
 function GetAvailableRaces() local t = {} for _, r in ipairs(races) do t[#t+1] = r[1]; t[#t+1] = r[2]; t[#t+1] = 1 end return unpack(t) end
 function GetAvailableClasses() local t = {} for i, c in ipairs(classes) do t[#t+1] = c[1]; t[#t+1] = c[2]; t[#t+1] = (i == 2) and 1 or 0 end return unpack(t) end
-function GetFactionForRace(i) local f = (i <= 5) and 'Alliance' or 'Horde' return f, f end
+function GetFactionForRace(i) local f = (i <= 6) and 'Alliance' or 'Horde' return f, f end
 function GetSelectedRace() return state.race end
 function SetSelectedRace(i) state.race = i end
 function GetNameForRace() return races[state.race][1], races[state.race][2] end
@@ -121,10 +122,18 @@ check(CharacterCreateRaceStep:IsShown() and not CharacterCreateCustomizeStep:IsS
 check(CharacterCreateTitle:GetText() == EMBERFORGE_CREATE_TITLE, 'title: ' .. CharacterCreateTitle:GetText())
 check(state.class == 2 and CharacterCreateHeroCardName:GetText() == 'Hero', 'invalid class 1 replaced by the Hero; card says Hero')
 check(CharacterCreateClassRolesText:GetText():find('Wildcard'), 'Hero panel shows the Wildcard text')
-check(CharacterCreateRaceButton1Text:GetText() == 'Human' and CharacterCreateRaceButton6Text:GetText() == 'Orc', 'race names shown')
+check(CharacterCreateRaceButton1Text:GetText() == 'Human' and CharacterCreateRaceButton7Text:GetText() == 'Orc', 'race names shown')
 check(CharacterCreateRaceButton1:GetChecked() == 1, 'Human selected')
-click('CharacterCreateRaceButton7')
-check(state.race == 7 and CharacterCreateRaceLabel:GetText() == 'Undead', 'clicking Undead selects it')
+click('CharacterCreateRaceButton6')
+check(state.race == 6 and CharacterCreateRaceLabel:GetText() == 'Void Elf', 'clicking the Void Elf selects it')
+check(CharacterCreateRaceButton6NormalTexture._texture == RACE_ICON_TEXTURES.VOIDELF
+      and CharacterCreateRaceIcon._texture == RACE_ICON_TEXTURES.VOIDELF, 'the Void Elf wears its own icon')
+check(CharacterCreateRaceFaction:GetText() == 'Alliance' and state.background == RACE_BACKGROUNDS.VOIDELF,
+      'the Void Elf: Alliance, in Northshire')
+check(CharacterCreateRaceAbilityText:GetText():find('Spatial Rift'), 'the Void Elf\'s racials listed')
+check(CharacterCreateRaceButton1NormalTexture._texture == RACE_ICON_SHEET, 'the other races keep Blizzard\'s sheet')
+click('CharacterCreateRaceButton8')
+check(state.race == 8 and CharacterCreateRaceLabel:GetText() == 'Undead', 'clicking Undead selects it')
 check(CharacterCreateRaceFaction:GetText() == 'Horde' and state.background == 'Scourge', 'faction label and background follow the race')
 check(CharacterCreateRaceText:GetText():len() > 40, 'race lore filled in')
 click('CharacterCreateGenderButtonFemale')

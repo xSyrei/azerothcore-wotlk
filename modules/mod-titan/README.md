@@ -1419,6 +1419,40 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **GM**: `.firepit start [wave]` (the GM's group wherever they are, from that wave), `.firepit next` (the next wave
   now), `.firepit stop` (the run ends). GMs in GM mode do not count as standing: test with `.gm off`.
 
+## The Void Elf
+
+A playable Alliance race in the Goblin's place: race 9, a ChrRaces row the client and the core already know but
+never let anyone play. AzerothCore's `RaceMgr` builds the playable, Alliance and Horde masks from ChrRaces, so making
+the row playable is most of it.
+
+- Client (`client-patch/patch_void_elf.py`, after `patch_characters.py` in `build_patch.py`): ChrRaces row 9 is the
+  Void Elf (playable, Alliance, Common, the Human's faction template, file name `VoidElf`). In Faction,
+  SkillRaceClassInfo and SkillLineAbility, wherever the Human's bit is in a race mask, the Void Elf's (256) is too:
+  starting reputations (Stormwind at Honored, as a Human), weapon and armor skills, Common, the Alliance's mage
+  portals; never the Human's racials (skill line 754). Thalassian is added as the Blood Elf's. The look (CharSections,
+  CharHairGeosets, CharacterFacialHairStyles), random names and voice are the Blood Elf's rows copied (the Void Elf
+  wears the HD Blood Elf's displays until its own models). `patch_hero_class.py` lists race 9 for the Hero and its
+  starting outfit.
+- Server: the same DBC rows, `--sql` into `titan_void_elf_dbc.sql` (`chrraces_dbc`, `faction_dbc`,
+  `skillraceclassinfo_dbc`, `skilllineability_dbc`). `titan_void_elf.sql`: creation in Northshire, the Hero's outfit
+  and action bar, the Blood Elf's base stats, Thalassian; the same Human-bit rule on quests, items, `spell_area`,
+  race conditions, level mail and creation skills. Core: `RACE_VOID_ELF` (`SharedDefines.h`) and Stormwind's
+  starting flight path (`PlayerTaxi.cpp`); the starter mount is the Blue Hawkstrider (`starter_zones.cpp`).
+- Character creation (`interface/GlueXML`): an 11th race button (`MAX_RACES` 11), the Void Elf's own icon pair
+  (`interface/art/RaceVoidElf.png`: Blizzard's Blood Elf icons in void colours, `RACE_ICON_TEXTURES`), Northshire's
+  background (`RACE_BACKGROUNDS`: Blizzard made none for race 9), its lore and racials (`GlueStrings.lua`).
+- Racials (`client-patch/patch_player.py`, `src/void_elf.cpp`, taught at every login):
+  - **Spatial Rift** (94600): opens a rift (913700, a small shadow portal) that drifts up to 35 yards ahead,
+    stopping at walls; cast again within 8 sec to step through it. The 2 min cooldown starts when the rift is used
+    or collapses (after 8 sec, or the Hero more than 50 yards from it).
+  - **Entropic Embrace** (94601 → 94602): spells and abilities may give 5% more damage and healing for 12 sec
+    (`spell_proc`: 1.5 a minute).
+  - **Chill of Night** (94603): 1% less Shadow damage taken.
+  - **Preternatural Calm** (94604): casts never delayed by damage (pushback reduced 100%).
+  - **Ethereal Connection** (94605): transmogrification 50% cheaper (its aura's amount). Built but off
+    (`ETHEREAL_CONNECTION` in `void_elf.cpp`) until the server has transmogrification; while off it is taken from
+    anyone who has it.
+
 ## Core changes this module relies on
 - `LFGMgr::LoadLFGDungeons`, `DungeonFinder.MinLevel` and `DungeonFinder.OneRandom` (`docker-compose.yml`): every
   normal dungeon can be queued for from level 10 to the cap and every heroic at 60, in one Random Dungeon and one
@@ -1466,6 +1500,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - `InstanceOverride` (`InstanceSaveMgr.h`): a module may name the instance a player entering an instanced map goes to
   (`InstanceSaveMgr::PlayerGetDestinationInstanceId`) and raise an instance's player cap (`InstanceMap::GetMaxPlayers`):
   the Firepit's runs, 10 on its map.
+- `RACE_VOID_ELF` (9, `SharedDefines.h`; `// SKIP`, so the generated enum names are unchanged) and its starting
+  flight path, Stormwind's (`PlayerTaxi.cpp`): the Void Elf.
 - `Player::SetRestBonus(float, bool allowAboveCap)`: lets items grant rested experience above
   the cap, and keeps natural resting from trimming it back down.
 - `Spell::TakeRunePower`: runes give Rage instead of Runic Power (Emberforge has none; see Demon Hunter).

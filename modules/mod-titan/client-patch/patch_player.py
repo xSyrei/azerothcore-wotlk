@@ -185,7 +185,61 @@ SPELLS.append({
     'effects': {1: aura(AURA_DUMMY, 1, 0)},
 })
 
+# The Void Elf's racials (race 9, patch_void_elf.py; taught at login by void_elf.cpp): Spatial Rift (94600: the
+# script opens the rift, sends it ahead and steps through on the second cast, then starts its 2 min cooldown),
+# Entropic Embrace (94601, a proc: spell_proc's 1.5 a minute; 94602 its 12 sec of 5% more damage and healing), Chill
+# of Night (94603: 1% less Shadow damage taken), Preternatural Calm (94604: no pushback; with the Hero's own 90% the
+# total passes 100), Ethereal Connection (94605: transmogrification 50% cheaper; taught only once transmogrification
+# exists, void_elf.cpp's ETHEREAL_CONNECTION).
+AURA_PROC_TRIGGER_SPELL, AURA_MOD_DAMAGE_PERCENT_DONE, AURA_MOD_HEALING_DONE_PERCENT = 42, 79, 136
+EFFECT_DUMMY = 3
+SHADOW = 0x20
+DURATION_12S = 29
+# Spells and abilities dealing damage or healing (melee and ranged abilities, harmful and helpful spells).
+PROC_DONE_ABILITIES_AND_SPELLS = 0x10 | 0x100 | 0x4000 | 0x10000
+SPATIAL_RIFT_ICON, ENTROPIC_ICON, CHILL_ICON, CALM_ICON, ETHEREAL_ICON = (
+    'Spell_Shadow_DemonicCircleTeleport', 'Spell_Shadow_Twilight', 'Spell_Shadow_ChillTouch', 'Spell_Nature_Sleep',
+    'Spell_Arcane_PortalDarnassus')
+RACIAL = {**OWN, 'Attributes': SPELL_ATTR0_IS_ABILITY | SPELL_ATTR0_PASSIVE, 'AttributesEx': 0,
+          'AttributesEx3': SPELL_ATTR3_ALLOW_AURA_WHILE_DEAD}
+
+
+def racial(spell_id, name, icon, text, effects):
+    """A passive racial: shown in the spellbook as a passive, its aura always on."""
+    return {'id': spell_id, 'copy': DUAL_WIELD, 'name': name, 'rank': 'Racial', 'icon': icon, 'description': text,
+            'tooltip': '', 'set': RACIAL, 'clear': [1, 2, 3], 'effects': effects}
+
+
+SPELLS += [
+    {'id': 94600, 'copy': SELF_TEMPLATE, 'name': 'Spatial Rift', 'rank': 'Racial', 'icon': SPATIAL_RIFT_ICON,
+     'description': 'Tear a rift in space that drifts ahead of you, up to 35 yards. Activate Spatial Rift again '
+                    'within 8 sec to step through it. Moving too far from the rift makes it collapse.',
+     'tooltip': '',
+     'set': {**OWN, 'Attributes': SPELL_ATTR0_IS_ABILITY, 'AttributesEx': 0, 'AttributesEx3': 0,
+             'DurationIndex': 0},
+     'clear': [2, 3],
+     'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                     'TargetA': TARGET_UNIT_CASTER, 'TargetB': 0}}},
+    racial(94601, 'Entropic Embrace', ENTROPIC_ICON,
+           'Your spells and abilities have a chance to wrap you in the Void, increasing your damage and healing '
+           'by 5% for 12 sec.',
+           {1: {**aura(AURA_PROC_TRIGGER_SPELL, 100, 0), 'TriggerSpell': 94602}}),
+    {**racial(94602, 'Entropic Embrace', ENTROPIC_ICON, 'Damage and healing increased by 5%.',
+              {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), 2: aura(AURA_MOD_HEALING_DONE_PERCENT, 5, 0)}),
+     'rank': '', 'tooltip': 'Damage and healing increased by 5%.',
+     'set': {**OWN, 'Attributes': 0, 'AttributesEx': 0, 'AttributesEx3': 0, 'DurationIndex': DURATION_12S}},
+    racial(94603, 'Chill of Night', CHILL_ICON, 'Shadow damage taken reduced by 1%.',
+           {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -1, SHADOW)}),
+    racial(94604, 'Preternatural Calm', CALM_ICON, 'Your spellcasting is never delayed by taking damage.',
+           {1: aura(AURA_REDUCE_PUSHBACK, 100, 0)}),
+    racial(94605, 'Ethereal Connection', ETHEREAL_ICON, 'Transmogrification costs 50% less.',
+           {1: aura(AURA_DUMMY, 50, 0)}),
+]
+SPELLS[[_s['id'] for _s in SPELLS].index(94601)]['set'] = {**RACIAL, 'ProcFlags': PROC_DONE_ABILITIES_AND_SPELLS,
+                                                            'ProcChance': 100}
+
 # The spellbook's class tab (interface/spell_classes.py, build_patch.py).
 SPELL_CLASSES = {90610: 'ROGUE'}
 
-ICONS = [ICON] + [icon for _, _, icon, _ in ROLES] + [PRESTIGE_ICON, POISONS_ICON]
+ICONS = [ICON] + [icon for _, _, icon, _ in ROLES] + [PRESTIGE_ICON, POISONS_ICON, SPATIAL_RIFT_ICON, ENTROPIC_ICON,
+                                                       CHILL_ICON, CALM_ICON, ETHEREAL_ICON]

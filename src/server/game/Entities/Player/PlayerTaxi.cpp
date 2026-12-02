@@ -37,6 +37,7 @@ void PlayerTaxi::InitTaxiNodesForLevel(uint32 race, uint32 chrClass, uint8 level
     switch (race)
     {
         case RACE_HUMAN:
+        case RACE_VOID_ELF:                 // Emberforge: starts in Northshire with the Humans
             SetTaximaskNode(2);
             break;     // Human
         case RACE_ORC:

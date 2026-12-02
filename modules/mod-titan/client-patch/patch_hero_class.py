@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERO_CLASS = 2        # Paladin; must match @HERO in data/sql/db-world/hero_class.sql
 HERO_NAME = "Hero"
-PLAYABLE_RACES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]
+PLAYABLE_RACES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]      # 9: the Void Elf (patch_void_elf.py)
 
 # ChrClasses.dbc (3.3.5a): 60 uint32 fields. Name blocks are 16 locale string
 # offsets plus a flags field: base name 4-19, female 21-36, male 38-53.

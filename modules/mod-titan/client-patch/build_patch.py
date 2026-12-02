@@ -8,6 +8,8 @@ tables from the language archives, which outrank patches placed directly in Data
   Item / ItemDisplayInfo (custom items, patch_items.py), ItemRandomSuffix and SpellItemEnchantment
   (Leveling Scaled gear, Fireforged gear: patch_scaled_gear.py), Spell / SpellIcon / SpellVisual /
   SpellVisualKit / SpellVisualEffectName (Emberforge's own spells, the Demon Hunter's, patch_spells.py)
+  ChrRaces / Faction / SkillRaceClassInfo / SkillLineAbility / NameGen / EmotesTextSound / VocalUISounds (the Void
+  Elf, race 9, and its customization rows: patch_void_elf.py)
 - spell effect models (Spells\\Emberforge: trails and the Eye Beam beam, models/spell_effects.py, from spells/*.png)
 - spell sounds (Sound\\Spells\\Emberforge, from sounds/*.wav)
 - custom models converted from wow.export exports (models/, see MODELS below)
@@ -107,7 +109,8 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'SoundEntries.dbc', 'CreatureModelData.dbc', 'CreatureDisplayInfo.dbc', 'GameObjectDisplayInfo.dbc',
         'AnimationData.dbc', 'Talent.dbc', 'TalentTab.dbc', 'SpellChainEffects.dbc', 'CreatureDisplayInfoExtra.dbc',
         'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc', 'CharacterFacialHairStyles.dbc',
-        'CharSections.dbc']
+        'CharSections.dbc', 'ChrRaces.dbc', 'Faction.dbc', 'SkillRaceClassInfo.dbc', 'SkillLineAbility.dbc',
+        'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc']
 
 
 def main():
@@ -117,7 +120,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for script in ('patch_hero_class.py', 'patch_items.py', 'patch_scaled_gear.py', 'patch_spells.py',
-                       'patch_creatures.py', 'patch_characters.py'):
+                       'patch_creatures.py', 'patch_characters.py', 'patch_void_elf.py'):
             subprocess.run([sys.executable, str(HERE / script), str(dbc_dir), str(tmp / 'dbc')], check=True)
         entries = [(f'DBFilesClient\\{name}', (tmp / 'dbc' / name).read_bytes()) for name in DBCS]
 
