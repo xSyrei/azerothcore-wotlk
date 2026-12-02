@@ -979,6 +979,8 @@ namespace
         SPELL_UNDERTOW                  = 93923,    // the enemy takes more of the Hero's Shadow damage
         SPELL_SEARING_MADNESS           = 93924,
         SPELL_SEARING_WHISPER           = 93925,    // Mind Sear's half tick on its own target
+        SPELL_MADNESS_PLAGUE            = 93926,    // Devouring Madness's Devouring Plague; its tick 93927
+        SPELL_MADNESS_PLAGUE_TICK       = 93927,
         // The Seraphic Form (93930 on).
         SPELL_RUNE_SERAPHIC_FORM        = 93930,    // also the form's 15% more healing
         SPELL_SERAPH_MODIFIER_FIRST     = 93931,
@@ -2558,7 +2560,8 @@ namespace
     // counts each Whisper twice), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at most), Tide of Pain
     // (renews their Shadow Word: Pain on each struck, 15% more); Lingering Madness (40% of it again over 6 sec),
     // Shadowy Apparitions (an enemy struck with 3 or more: 30% of spell power at another enemy), Devouring Madness
-    // (their Devouring Plague on those without it, 20% more on those with it), Searing Madness (Mind Sear 35% more for
+    // (their Devouring Plague's damage, as a plague of its own, on those without their Devouring Plague; 20% more on
+    // those with either), Searing Madness (Mind Sear 35% more for
     // 5 sec), Echoing Tide (2 sec on: 35% of it again on each).
     constexpr uint8 RESTLESS_MOST = 8, PLAGUE_WHISPERS = 2, ECHOING_KEPT = 2, APPARITION_AT = 3;
     constexpr float PLAGUE_MORE = 1.25f, SEARING_HALF = 0.5f, CRASHING_TIDE = 1.3f, UNDERTOW_MORE = 1.1f;
@@ -6667,6 +6670,7 @@ namespace
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
+            case SPELL_MADNESS_PLAGUE: return SPELL_MADNESS_PLAGUE_TICK;
             case SPELL_BURNING_SPIRIT: return SPELL_BURNING_SPIRIT_TICK;
             case SPELL_LINGERING_VOID: return SPELL_LINGERING_VOID_TICK;
             case SPELL_BURNING_LEGION: return SPELL_BURNING_LEGION_TICK;
@@ -11575,6 +11579,24 @@ namespace
             player->AddAura(rank, enemy);
     }
 
+    // Devouring Madness: the Hero's Devouring Plague on the enemy as a plague of the rune's own, laid afresh. The core
+    // keeps a caster's Devouring Plague on one enemy (laid on another, it leaves the last: the Tide moved it from
+    // enemy to enemy, and the 20% went with it). Its damage: their best rank's over its whole duration, their
+    // power and bonuses in it.
+    void MadnessPlague(Player* player, Unit* enemy)
+    {
+        uint32 rank = KnownRank(player, SPELL_DEVOURING_PLAGUE);
+        SpellInfo const* info = rank ? sSpellMgr->GetSpellInfo(rank) : nullptr;
+        if (!info || info->GetMaxDuration() <= 0)
+            return;
+        int32 ms = info->GetMaxDuration();
+        int32 ticks = std::max<int32>(1, ms / std::max<int32>(1, info->Effects[EFFECT_0].Amplitude));
+        int32 points = std::max(1, info->Effects[EFFECT_0].CalcValue(player));
+        float tick = float(player->SpellDamageBonusDone(enemy, info, uint32(points), DOT, EFFECT_0));
+        enemy->RemoveAurasDueToSpell(SPELL_MADNESS_PLAGUE, player->GetGUID());
+        AddDot(player, enemy, SPELL_MADNESS_PLAGUE, tick * float(ticks), ms);
+    }
+
     // The Psychic Tide at the center (Mind Blast's or Shadow Word: Death's target): every enemy within 10 yards with
     // the Hero's Whispers struck for 16% of their Shadow spell power a Whisper (the center 60% more), the Whispers
     // spent, and the Madness the options leave.
@@ -11596,7 +11618,8 @@ namespace
             if (HasWhisperMarker(player, MOD_TIDE_OF_PAIN))
                 amount *= PAIN_TIDE;
             bool plagued = enemy->GetAuraOfRankedSpell(SPELL_DEVOURING_PLAGUE, me);
-            if (HasWhisperMarker(player, MOD_DEVOURING_MADNESS) && plagued)
+            if (HasWhisperMarker(player, MOD_DEVOURING_MADNESS)
+                && (plagued || enemy->HasAura(SPELL_MADNESS_PLAGUE, me)))
                 amount *= DEVOURING_MADNESS;
             Strike(player, enemy, SPELL_PSYCHIC_TIDE, amount);
             ++struck;
@@ -11626,7 +11649,7 @@ namespace
             if (HasWhisperMarker(player, MOD_TIDE_OF_PAIN))
                 RenewOwn(player, enemy, SPELL_SHADOW_WORD_PAIN);
             if (HasWhisperMarker(player, MOD_DEVOURING_MADNESS) && !plagued)
-                RenewOwn(player, enemy, SPELL_DEVOURING_PLAGUE);
+                MadnessPlague(player, enemy);
             SetHeroStacks(player, enemy, SPELL_WHISPER, HasWhisperMarker(player, MOD_ECHOING_WHISPERS)
                 ? std::min<uint32>(whispers, ECHOING_KEPT) : 0);
         }

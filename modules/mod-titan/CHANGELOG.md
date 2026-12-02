@@ -21,6 +21,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   - *Wellspring*: Chain Heal on the bearer no longer eats your Riptide. With no one else near, the release flows onto
     the bearer. The Wellspring's count shows how full it is, in percent. Riptide Spring now comes from Healing Wave
     on the bearer.
+  - *Thousand Whispers*: Devouring Madness no longer moves your Devouring Plague around. Devouring Plague can
+    only be on one enemy at a time, so the Tide moved it from enemy to enemy (and the 20% went with it). The Tide
+    now infects those without your Devouring Plague with **Devouring Madness**, a plague of its own that deals
+    what your Devouring Plague does. Yours stays where you put it, and the Tide deals 20% more to enemies carrying
+    either.
 
   Client patch: update it.
 - **Death Knight abilities dim while their runes are not ready**, as a spell short of mana does, on Blizzard's

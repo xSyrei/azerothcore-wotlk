@@ -27,8 +27,8 @@ AURA_PERIODIC_DAMAGE, AURA_PERIODIC_HEAL, AURA_SCHOOL_ABSORB = 3, 8, 69
 # channel's own missiles flown on their own) deal what the Hero's Arcane Missiles would; Searing Whispers' half tick
 # (93925) is the Hero's own Mind Sear on its target; Void Lash's blow (94508) is the Hero's own Mind Flay, at once;
 # Searing Exorcism and Shocking Hallow (94297, 94298) are shares of the Hero's own Exorcism and Holy Shock as they
-# landed.
-HEROS_OWN = {91207, 93925, 94508, 94297, 94298}
+# landed. Devouring Madness's plague (93927) is the Hero's own Devouring Plague on another enemy.
+HEROS_OWN = {91207, 93925, 93927, 94508, 94297, 94298}
 
 
 def kinds():

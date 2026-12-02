@@ -1084,11 +1084,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90111, 'spell_titan_rune_soul_reliquary'),
 (90119, 'spell_titan_rune_immolation_pulses');
 
--- Their damage over time: Smoldering Ash, Lingering Madness.
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (93799, 93919) AND `ScriptName` = 'spell_titan_rune_dot';
+-- Their damage over time: Smoldering Ash, Lingering Madness, Devouring Madness's plague.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (93799, 93919, 93926) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93799, 'spell_titan_rune_dot'),
-(93919, 'spell_titan_rune_dot');
+(93919, 'spell_titan_rune_dot'),
+(93926, 'spell_titan_rune_dot');
 
 -- Their auras' procs: the Sworn Aegis's what its Hero takes (swings, melee, ranged and harmful spells, ticks; hit,
 -- crit, blocked or absorbed), the Ashen Pyre's harmful spells that crit, the Seraphic Form's heals and ticks that

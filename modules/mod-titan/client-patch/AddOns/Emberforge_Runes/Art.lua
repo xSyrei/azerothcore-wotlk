@@ -2976,8 +2976,9 @@ EmberforgeRunesArt = {
                         "over 6 sec.",
                 "Each enemy the Tide strikes with 3 or more Whispers looses a Shadowy " ..
                         "Apparition at another enemy: 30% of your spell power as Shadow damage.",
-                "The Tide leaves your Devouring Plague on every enemy it strikes that " ..
-                        "lacks it, and deals 20% more to enemies carrying it.",
+                "The Tide infects every enemy it strikes that lacks your Devouring " ..
+                        "Plague with Devouring Madness (your Devouring Plague's damage; yours " ..
+                        "stays where it is), and deals 20% more to enemies carrying either.",
                 "For 5 sec after a Tide, your Mind Sear deals 35% more damage.",
                 "2 sec after a Tide, its echo strikes each enemy it struck for 35% of " ..
                         "its damage.",

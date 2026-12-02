@@ -1181,8 +1181,9 @@ ICONS = [RUNE_ICON, PARAGON_ICON, STORM_ICON, THUNDER_ICON, WELLSPRING_ICON, MIS
          GRAVE_ICON, ONSLAUGHT_ICON, DAWN_ICON, HOLLOW_ICON, SUN_ICON, BLADE_ICON, HUNT_ICON, 'Spell_Shadow_DeathPact',
          'Spell_Deathknight_ClassIcon', 'Spell_Deathknight_FrostPresence', 'Spell_Deathknight_UnholyPresence',
          'Spell_Deathknight_BloodPresence', 'Spell_Deathknight_IceTouch', 'Spell_Frost_ChillingBlast',
-         'Spell_Shadow_PlagueCloud', 'Spell_Shadow_CreepingPlague', 'Spell_Deathknight_BloodBoil',
-         'Spell_Deathknight_DeathStrike', 'Spell_Frost_FrostNova', 'Ability_Gouge', 'Ability_Warrior_Shockwave',
+         'Spell_Shadow_PlagueCloud', 'Spell_Shadow_BlackPlague', 'Spell_Shadow_CreepingPlague',
+         'Spell_Deathknight_BloodBoil', 'Spell_Deathknight_DeathStrike', 'Spell_Frost_FrostNova', 'Ability_Gouge',
+         'Ability_Warrior_Shockwave',
          'Ability_Paladin_BeaconofLight', 'Spell_Holy_SearingLight', 'Spell_Holy_HolyBolt',
          'Spell_Holy_AuraMastery', 'Spell_Shadow_Shadowform', 'Spell_Shadow_SiphonMana', 'Spell_Shadow_UnholyFrenzy',
          'Spell_Shadow_PsychicScream', 'Spell_Shadow_DemonicFortitude', 'Ability_Mage_LivingBomb',
@@ -3204,6 +3205,10 @@ SPELLS += [
     {**buff(93924, 'Searing Madness', 'Spell_Shadow_MindShear', 'Mind Sear deals 35% more damage.', DURATION_5S,
             {1: aura(AURA_DUMMY, 1, 0)})},
     strike(93925, 'Mind Sear', 'Spell_Shadow_MindShear', SHADOW, 12121),
+    # Devouring Madness: the Hero's Devouring Plague as the rune's own (the core keeps theirs on one enemy).
+    dot(93926, 'Devouring Madness', 'Spell_Shadow_BlackPlague', SHADOW, DURATION_20S,
+        'Shadow damage every second.'),
+    strike(93927, 'Devouring Madness', 'Spell_Shadow_BlackPlague', SHADOW),
     # The Seraphic Form.
     {**buff(93930, 'Rune of the Seraphic Form', SERAPH_ICON,
             'Your healing is 15% more effective. Your critical heals light Radiance on your wings; Seraphic Flare '
@@ -3261,7 +3266,7 @@ for _visual, _ids in ((46, (93796,)), (10379, (93801,)), (10895, (93826,)), (119
                       (12114, (93949, 93951, 93952, 93956)), (7880, (93957,)), (8253, (93947,)),
                       (3582, (93916,)), (8629, (93919,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805, 93924)),
                       (11005, (93886,)), (343, (93889, 93890, 93892)), (32, (93891,)), (299, (93769,)),
-                      (5620, (93766,))):
+                      (5620, (93766,)), (346, (93926,))):
     for _spell in SPELLS:
         if _spell['id'] in _ids:
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
