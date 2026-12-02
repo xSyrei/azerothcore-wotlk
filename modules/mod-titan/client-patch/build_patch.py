@@ -98,6 +98,9 @@ HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male
                  ('NightElf', 'Male'), ('NightElf', 'Female'), ('Orc', 'Male'), ('Orc', 'Female'), ('Scourge', 'Male'),
                  ('Scourge', 'Female'), ('Tauren', 'Male'), ('Tauren', 'Female'), ('Gnome', 'Male'), ('Troll', 'Male'),
                  ('Troll', 'Female'), ('VoidElf', 'Male'), ('VoidElf', 'Female')]
+# Races Blizzard has no model of (the Void Elf, race 9): their model at the path the client builds from the race's file
+# name (Character\\VoidElf\\Male\\VoidElfMale.m2), which nothing outranks; their textures in HD\\ as the model names them.
+OWN_PATH_RACES = {'VoidElf'}
 # (folder in models/morphs, model name): morph displays (patch_creatures.py: 90212 the Void Elf woman)
 MORPHS = [('voidelf_female', 'VoidElfFemale')]
 # Mount textures (mounts/<name>.png): in the model's folder, beside Blizzard's own, as a retextured display names them
@@ -155,6 +158,9 @@ def main():
         for race, sex in HD_CHARACTERS:
             source = HERE / 'models' / 'characters_hd' / f'{race.lower()}_{sex.lower()}'
             for f in sorted(source.iterdir()):
+                if race in OWN_PATH_RACES and f.suffix in ('.m2', '.skin'):
+                    characters.append((f'Character\\{race}\\{sex}\\{f.name}', f.read_bytes()))
+                    continue
                 name = f.name.replace(f'{race}{sex}', f'{race}{sex}HD', 1) if f.suffix in ('.m2', '.skin') else f.name
                 characters.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
 

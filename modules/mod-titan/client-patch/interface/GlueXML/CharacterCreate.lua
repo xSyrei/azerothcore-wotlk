@@ -81,6 +81,12 @@ RACE_ICON_TEXTURES = {
 RACE_BACKGROUNDS = {
 	["VOIDELF"] = "Human",		-- they start in Northshire
 };
+-- Their ambience under their own name too: the selection screen plays GlueAmbienceTracks[its race's scene name]
+-- itself (CharacterSelect_OnShow), outside SetBackgroundModel.
+GlueAmbienceTracks = GlueAmbienceTracks or {};
+for race, scene in pairs(RACE_BACKGROUNDS) do
+	GlueAmbienceTracks[race] = GlueAmbienceTracks[race] or GlueAmbienceTracks[strupper(scene)];
+end
 local BlizzardSetBackgroundModel = SetBackgroundModel;
 function SetBackgroundModel(model, name)
 	name = RACE_BACKGROUNDS[strupper(name or "")] or name;

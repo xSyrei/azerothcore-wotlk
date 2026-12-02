@@ -57,10 +57,11 @@ CREATURES = [
     (90212, 3512, 'Creature\\VoidElfFemale\\VoidElfFemale.mdx', 2209, 15475, 1.0, 1,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
     # The Void Elf's players (race 9, patch_void_elf.py's ChrRaces displays): retail's HD models (models/characters_hd,
-    # build_patch.py), copying the Blood Elf's (sounds, size).
-    (90214, 3514, 'Character\\VoidElf\\Male\\HD\\VoidElfMaleHD.mdx', 2208, 15476, 1.0, 0,
+    # build_patch.py), copying the Blood Elf's (sounds, size). At the path the client builds from the race's file name
+    # (Character\\VoidElf\\Male\\VoidElfMale): no Blizzard file is there to outrank it.
+    (90214, 3514, 'Character\\VoidElf\\Male\\VoidElfMale.mdx', 2208, 15476, 1.0, 0,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.3)),
-    (90215, 3515, 'Character\\VoidElf\\Female\\HD\\VoidElfFemaleHD.mdx', 2209, 15475, 1.0, 1,
+    (90215, 3515, 'Character\\VoidElf\\Female\\VoidElfFemale.mdx', 2209, 15475, 1.0, 1,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
 ]
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,

@@ -133,6 +133,7 @@ check(CharacterCreateRaceButton6NormalTexture._texture == RACE_ICON_TEXTURES.VOI
 check(CharacterCreateRaceFaction:GetText() == 'Alliance' and state.background == RACE_BACKGROUNDS.VOIDELF,
       'the Void Elf: Alliance, in Northshire')
 check(CharacterCreateRaceAbilityText:GetText():find('Spatial Rift'), 'the Void Elf\'s racials listed')
+check(GlueAmbienceTracks.VOIDELF == GlueAmbienceTracks.HUMAN, 'the Void Elf\'s ambience is the Human\'s (the selection screen plays it by name)')
 check(CharacterCreateRaceButton1NormalTexture._texture == RACE_ICON_SHEET, 'the other races keep Blizzard\'s sheet')
 click('CharacterCreateRaceButton8')
 check(state.race == 8 and CharacterCreateRaceLabel:GetText() == 'Undead', 'clicking Undead selects it')
