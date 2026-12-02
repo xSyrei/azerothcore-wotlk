@@ -21,11 +21,11 @@ function GetComboPoints(unit, target)
 end
 
 local function IsFinisher(action)
-    local kind, id = GetActionInfo(action)
-    if kind ~= "spell" or not EmberforgeComboFinishers then
+    local spellId = EmberforgeResources.ActionSpellId(action)
+    if not spellId or not EmberforgeComboFinishers then
         return false
     end
-    local name = GetSpellInfo(id)
+    local name = GetSpellInfo(spellId)
     return name and EmberforgeComboFinishers[name]
 end
 

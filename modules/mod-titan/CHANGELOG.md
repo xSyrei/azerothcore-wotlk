@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Death Knight abilities dim while their runes are not ready**, as a spell short of mana does, on Blizzard's
+  action bars and ElvUI's. They never did: the bars read the wrong spell from each button. Combo point finishers
+  dim without combo points again for the same reason. Client add-ons: update them.
 - **Server crashes fixed.** Several Legendary Runes did their work the instant a swing, hit or heal landed, while
   the server was still going through your buffs to see what else that hit triggered: when that work added or
   removed one of your buffs (a Void Knight's Void Edge and Void Charge most of all, on every swing), the server

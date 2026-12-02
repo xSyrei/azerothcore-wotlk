@@ -96,7 +96,21 @@ end
 
 local known = {} -- power types used by abilities in the spellbook
 -- Shared with ElvUI.lua (the Hero's bars on ElvUI's player frame): which resources the Hero uses.
-EmberforgeResources = { known = known, POWER_RUNES = POWER_RUNES, BARS = BARS }
+-- The spell an action slot holds (its id), or nil. 3.3.5's GetActionInfo gives a spell's spellbook slot second and its
+-- id fourth: read as the id, the slot named another spell (rune spells were never dimmed, finishers never known).
+local function ActionSpellId(action)
+    local kind, id, bookType, spellId = GetActionInfo(action)
+    if kind ~= "spell" or not id then
+        return nil
+    end
+    if spellId then
+        return spellId
+    end
+    local link = GetSpellLink(id, bookType or "spell")
+    return link and tonumber(link:match("spell:(%d+)"))
+end
+
+EmberforgeResources = { known = known, POWER_RUNES = POWER_RUNES, BARS = BARS, ActionSpellId = ActionSpellId }
 
 local container = CreateFrame("Frame", "EmberforgeResourcesFrame", PlayerFrame)
 container:SetPoint("TOPLEFT", PlayerFrameManaBar, "BOTTOMLEFT", 0, -6)
