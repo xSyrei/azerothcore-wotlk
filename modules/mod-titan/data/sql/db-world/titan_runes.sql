@@ -443,7 +443,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (2565, 'spell_titan_rune_extended_hit'),
 (-20243, 'spell_titan_rune_extended_hit'),
 (46968, 'spell_titan_rune_extended_hit'),
-(12809, 'spell_titan_rune_extended_hit');
+(12809, 'spell_titan_rune_extended_hit'),
+(-331, 'spell_titan_rune_extended_hit');
 
 -- Blizzard's damage (every rank's) with the Splintered Crown: Hailstorm's victims.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_blizzard_hit';

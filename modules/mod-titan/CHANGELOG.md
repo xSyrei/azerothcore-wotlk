@@ -4,6 +4,25 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Healer rune fixes from playtesting.**
+  - *Guiding Light*: the Star arrives with one pulse instead of two. Rune tooltips now show shields at their real
+    size; the rune power bonus was missing, so Parting Grace's shield looked a third of what it absorbs. Sheltering
+    Light now shields 50% of the landed heal, crits included; the rune's power used to be taken off twice. Tidal Farewell
+    and Renewed Farewell now heal the bearer for 2.5 pulses and fully renew your Riptide or Renew on them (or place
+    it).
+  - *Seraphic Form*: Mending Feathers gives a Radiance on every Prayer of Mending heal, including the first.
+  - *Sanctified Paragon*: Merciful Ground and Healing Light now heal every injured party member in the aura each
+    second, not just one.
+  - *Dawnbound Crusader*: Judgment, Crusader Strike or Holy Shock on an enemy marks it (the Dawn Mark debuff), and
+    each of them sends an echo. Dawn Vow sits in the Paladin's spellbook tab. Steadfast's afterimage now shows and
+    is left for the next echo instead of being used up by the Holy Shock that made it. With no one else hurt,
+    Sunburst, Chain of Grace and Shared Pilgrimage heal the most injured ally again instead of nothing. Renewed Oath
+    works on every echo.
+  - *Wellspring*: Chain Heal on the bearer no longer eats your Riptide. With no one else near, the release flows onto
+    the bearer. The Wellspring's count shows how full it is, in percent. Riptide Spring now comes from Healing Wave
+    on the bearer.
+
+  Client patch: update it.
 - **Death Knight abilities dim while their runes are not ready**, as a spell short of mana does, on Blizzard's
   action bars and ElvUI's. They never did: the bars read the wrong spell from each button. Combo point finishers
   dim without combo points again for the same reason. Client add-ons: update them.

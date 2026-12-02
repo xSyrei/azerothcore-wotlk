@@ -33,7 +33,9 @@ namespace LegendaryRunes
     // rune_power.cpp: the rune heal of this spell that last landed (on this thread: right after casting it), after
     // every bonus, 0 if the last was another's; what a rune's shield is multiplied by as it is made.
     uint32 LandedHeal(uint32 spellId);
-    float ShieldPower(Player* player);
+    // A shield spell's whole power as it lands (rune power's for a rune shield, the balancing plan's): its amount
+    // before it, from a heal that landed with all of its own.
+    float ShieldPower(Player* player, uint32 shieldSpell);
 
     // The active specialization changed: its rune's auras on, the last one's (stacks, summons) gone.
     void OnSpecChanged(Player* player);

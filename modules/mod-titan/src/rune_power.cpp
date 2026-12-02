@@ -243,9 +243,9 @@ namespace LegendaryRunes
         return lastHealSpell == spellId ? lastHealAmount : 0;
     }
 
-    float ShieldPower(Player* /*player*/)
+    float ShieldPower(Player* player, uint32 shieldSpell)
     {
-        return RUNE_SHIELD_POWER;
+        return (SHIELDS.count(shieldSpell) ? RUNE_SHIELD_POWER : 1.0f) * PlanPower(player, shieldSpell, Output::Shield);
     }
 }
 

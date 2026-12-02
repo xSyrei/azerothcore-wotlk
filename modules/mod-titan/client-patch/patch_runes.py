@@ -819,11 +819,12 @@ SPELLS += [
      'clear': [3]},
 
     buff(90890, 'Rune of the Dawnbound Crusader', DAWN_ICON,
-         'Judgment, Crusader Strike on your Judgment target, or Holy Shock sends a Dawn Echo from your vowed '
-         'ally: it heals the most injured ally near them and strikes your marked enemy.',
+         'Judgment, Crusader Strike or Holy Shock sends a Dawn Echo from your vowed ally: it heals the most '
+         'injured ally near them and strikes your marked enemy (the last you struck with one of them).',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     action(90891, 'Dawn Vow', 'Ability_Paladin_BeaconofLight',
-           'Swear your Dawn Vow to an ally, or yourself: your Dawn Echoes rise from them.', 6000,
+           'Swear your Dawn Vow to an ally, or yourself: your Dawn Echoes rise from them. Judgment, Crusader '
+           'Strike or Holy Shock on an enemy marks it: your echoes strike it.', 6000,
            target=TARGET_UNIT_TARGET_ALLY, range_index=RANGE_40, visual=VISUAL_BEACON),
     shown(90892, 'Dawn Vow', 'Ability_Paladin_BeaconofLight', 'A Dawnbound Crusader\'s echoes rise from you.',
           DURATION_INFINITE, key='DawnVow'),
@@ -2350,8 +2351,9 @@ SPELLS += [
     heal(93167, 'Healing Companion', HUNT_ICON, 'The spectral beast mends your pet.'),
     # The Wellspring.
     {**shown(93190, 'Wellspring', 'Spell_Nature_HealingWaveGreater',
-             "Your caster's heals here fill a Wellspring; their Chain Heal here releases it.", DURATION_20S),
-     'set': {**SHOWN, 'DurationIndex': DURATION_20S}},
+             "Your caster's heals here fill a Wellspring; their Chain Heal here releases it. The count: how full it "
+             "is, in percent.", DURATION_20S),
+     'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 100}},
     heal(93191, 'Flowing Waters', 'Spell_Nature_HealingWaveGreater', 'The waters flow on.'),
     periodic_heal(93192, 'Widening Waters', 'Spell_Nature_Rejuvenation', 'Healing every second.', DURATION_6S),
     heal(93193, 'Riptide Spring', 'Spell_Nature_HealingWaveGreater', 'The spring rises.'),
@@ -2400,8 +2402,8 @@ SPELLS += [
             aura(AURA_DUMMY, 1, 0), HOLY),
     strike(93291, "Crusader's Flame", 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
     strike(93292, 'Dawnfire', 'Spell_Holy_SearingLight', HOLY),
-    {**shown(93293, 'Dawn Afterimage', 'Spell_Holy_SearingLight', 'Your next Dawn Echo strikes again.',
-             DURATION_6S), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
+    {**shown(93293, 'Dawn Afterimage', 'Spell_Holy_SearingLight', 'Your next Dawn Echo goes off again.',
+             DURATION_6S, key='DawnAfterimage'), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     # The Hungering Rift.
     buff(93300, 'Rune of the Hungering Rift', RIFT_ICON,
          'Shadow Bolt on your Corruption target, or your Seed of Corruption bursting, opens a Hungering Rift '
@@ -2492,6 +2494,7 @@ for _id, _cast, _text in ((93376, CAST_1_5S, '1.5 sec'), (93377, 19, '2.5 sec'))
                                    'RealPointsPerLevel': 0.0, 'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
                    'clear': [2, 3]})
 SPELL_CLASSES.update({93376: 'HUNTER', 93377: 'HUNTER'})
+SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light's place, the Paladin's tab
 # The Stormreaver's and the Stormbound Conduit's abilities in their bases' places (Thunderbomb, Magma Breaker; Ball
 # Lightning, Storm Lance): each its base's copy, cost, cooldown and Shaman family (so the Hero's talents and the
 # runes' own modifiers, Stormbringer, Full Charge, Static Surge, touch it), its effect a dummy the script does.

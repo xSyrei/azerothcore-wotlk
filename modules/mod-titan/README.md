@@ -524,8 +524,8 @@ utility or a tradeoff) take one pick each, from three.
   one: the Hero's rank, Consecration's share of spell power and attack power, every talent and bonus raising it; the
   heal and the shield add 8% of healing power a tick, the shield their healing done bonuses), through the
   Manifestation: Sanctified Condemnation (damage to each enemy
-  within 8 yards, 90732; 2% more a tick in a row, up to 10%, 90733) or none, Merciful Ground (no damage: the single
-  most injured party member healed, 90734) or Shelter of the Paragon (no damage: every 5 sec one party member
+  within 8 yards, 90732; 2% more a tick in a row, up to 10%, 90733) or none, Merciful Ground (no damage:
+  every injured party member healed, 90734) or Shelter of the Paragon (no damage: every 5 sec one party member
   shielded for five ticks, 90737, one shield of the aura's at a time). Presence: Boundless Sanctity (12 yards, 25%
   less), Hallowed Footsteps (4 yards, trails of 4 yards for 2 sec, 90739; an enemy once a pulse), Seat of the Paragon
   (still 3 sec: 10% more, 90738). Covenant: Bastion of Faith (50% more threat) and Weight of the Unworthy (15% slower
@@ -561,7 +561,9 @@ utility or a tradeoff) take one pick each, from three.
   **Wellspring** (93190) on its target for 20 sec (renewed by Riptide there, moved by Riptide on another ally, what it
   holds with it). Every heal of theirs on the bearer fills it with 60% of what it healed (no overhealing; up to 300%
   of spell power; out of combat it runs dry). Chain Heal on the bearer heals them 20% more and releases it to the most
-  injured other allies within 12.5 yards (90792), at most 150% of spell power each, up to 3; the rest stays. Its
+  injured other allies within 12.5 yards (90792), at most 150% of spell power each, up to 3 (none: the bearer); the
+  rest stays. Chain Heal keeps the bearer's Riptide (the core's would consume it); the mark's stacks show how full the
+  Wellspring is, in percent (`ShowWell`); Riptide Spring is Healing Wave's on the bearer. Its
   options in `WellFill`, `ReleaseWell`, `WellHeal`, `WellTouch`, `WellTick`; Jade Current weaves two Chain Heals a
   Soothing Mist (`spell_titan_rune_chain_heal`). Earth Shield is no longer part of it.
 - **The Rune of the Wandering Mist** (rune 26; Healers; Soothing Mist; reworked). Every heal of the Hero's on their
@@ -585,9 +587,10 @@ utility or a tradeoff) take one pick each, from three.
   Passage; Overpowering Echo, Bloodletting (30% of the hit a second for 4 sec, a bleed: no armor), Aftershock;
   Relentless, Battlefield Claim, Second Wind (1% health per enemy hit, 90865).
 - **The Rune of the Dawnbound Crusader** (rune 29; Healer or Melee DPS; reworked). Dawn Vow (90891) in Beacon of
-  Light's place; Judgment marks its enemy (93290) and sends a **Dawn Echo**; Crusader Strike on the mark or Holy Shock
-  sends one too (3 sec apart). Every echo heals the most injured ally near the vow (90894: 140% of power) and strikes
-  the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`); Dawnfire (93292) took Frostfire Dawn's place.
+  Light's place; Judgment, Crusader Strike or Holy Shock marks its enemy (93290) and sends a **Dawn Echo** (3 sec
+  apart; Holy Shock's heal echoes too). Every echo heals the most injured ally near the vow (90894: 140% of power)
+  and strikes the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`); Dawnfire (93292) took Frostfire
+  Dawn's place.
 - **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay and Mind Blast). Mind Flay calls a **Hollow
   Echo** (creature 910122) to the Hero's side for 10 sec, 3 at most: it follows them and flays their target (45% of a
   tick); Mind Blast turns every echo on its target in a barrage (3 bolts, 60% of a tick each). Gathering (4), Lasting

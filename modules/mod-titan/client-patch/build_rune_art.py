@@ -376,12 +376,12 @@ BUILT = {
             'Divine Shield while the aura is on makes its next 3 seconds cost no mana, once every 60 sec.',
             'Damage: each tick on an enemy raises its damage taken from your aura by 3%, up to 15%. Lost 2 sec after '
             'it leaves the aura.',
-            'Healing: the aura no longer deals damage. Each second it heals your most injured party member in range.',
+            'Healing: the aura no longer deals damage. Each second it heals every injured party member in range.',
             "Protection: the aura no longer deals damage. Every 5 sec it shields a nearby party member for 5 ticks' "
             "worth. One shield at a time.",
             "Damage: Judgment's bonus in the aura is a whole tick instead of half. The aura keeps dealing damage.",
-            'Healing: the aura no longer deals damage; each second it heals your most injured party member in range '
-            'for 75% of a support pulse, and your Flash Heal on that ally heals 30% more, once every 8 sec.',
+            'Healing: the aura no longer deals damage; each second it heals every injured party member in range '
+            'for 75% of a support pulse, and your Flash Heal on the most injured heals 30% more, once every 8 sec.',
             "The aura's damage generates 50% more threat. Needs a damaging Manifestation (Sanctified Condemnation "
             'or Radiant Judgment).',
             'An enemy hit by 3 ticks in a row has its movement speed reduced by 15% while it stays in the aura. Needs '
@@ -561,7 +561,7 @@ BUILT = {
             'healing power.',
             'The Wellspring holds 30% more (390% of your spell power).',
             'The release reaches 18 yards, and each ally it heals also heals for 10% of your healing power over 6 sec.',
-            'Riptide on the bearer also heals another injured ally within 10 yards for 25% of your healing power, '
+            'Healing Wave on the bearer also heals another injured ally within 10 yards for 25% of your healing power, '
             'once every 8 sec.',
             'Your Renew on the bearer fills the Wellspring three times as much.',
             'The release heals 40% more on an ally below half health, 10% more otherwise.',
@@ -777,9 +777,9 @@ BUILT = {
             'Chain Heal on your vow makes your next echo within 6 sec also heal one more ally for 40%.',
             'Holy Shock leaves an afterimage on your vow for 6 sec: its next echo goes off again at 30%.',
             'Moving your Dawn Vow to another ally heals them for 30% of your power.',
-            'Once you or your vow move 8 yards, the next echo touches one more for 40%.',
-            'An echo while your Renew is on your vow makes it last 2 sec longer (up to 6 sec for each cast), once '
-            'every 6 sec.',
+            'Once you or your vow move 8 yards, the next echo touches one more for 40% (the most injured again if '
+            'no one else is hurt).',
+            'Every echo while your Renew is on your vow makes it last 2 sec longer (up to 6 sec for each cast).',
             'Lava Lash on your marked enemy sends an echo too (still once every 3 sec).',
         ],
         'abilities': [
@@ -2637,7 +2637,7 @@ BUILT.update({
             'Circle of Healing heals 20% more, and each of its critical heals gives 2 Radiance.',
             "Your Rejuvenation's ticks can be critical (the Wings and the Blessing follow); every two critical ticks "
             'give a Radiance.',
-            'Your Prayer of Mending gives 2 Radiance as it jumps (on its 2nd and 4th jump), critical or not.',
+            'Every heal of your Prayer of Mending gives a Radiance, critical or not: its first as well as each jump.',
             'Swiftmend is always critical, and gives 2 Radiance.',
             'Wings of the Light always releases, and reaches up to 4 allies.',
             "Guardian's Blessing heals for your Ancestral Awakening's share more (180% with its top rank).",

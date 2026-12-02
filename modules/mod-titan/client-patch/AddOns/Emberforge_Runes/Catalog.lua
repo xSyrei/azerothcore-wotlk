@@ -94,8 +94,8 @@ EmberforgeRunesCatalog = {
         },
         {
           name = "Merciful Ground",
-          text = "Healing: the aura no longer deals damage. Each second it heals your most injured party " ..
-              "member in range for a support pulse.",
+          text = "Healing: the aura no longer deals damage. Each second it heals every injured party member in " ..
+              "range for a support pulse.",
         },
         {
           name = "Shelter of the Paragon",
@@ -106,9 +106,9 @@ EmberforgeRunesCatalog = {
           text = "Damage: Judgment's bonus in the aura is a whole tick instead of half. The aura keeps dealing " ..
               "damage." },
         { name = "Healing Light",
-          text = "Healing: the aura no longer deals damage; each second it heals your most injured party member in " ..
-              "range for 75% of a support pulse, and your Flash Heal on that ally heals 30% more, once every 8 " ..
-              "sec." },
+          text = "Healing: the aura no longer deals damage; each second it heals every injured party member in " ..
+              "range for 75% of a support pulse, and your Flash Heal on the most injured of them heals 30% more, " ..
+              "once every 8 sec." },
         {
           name = "Bastion of Faith",
           text = "The aura's damage generates 50% more threat. Needs a damaging Manifestation (Sanctified " ..
@@ -295,10 +295,11 @@ EmberforgeRunesCatalog = {
       core = "Riptide places your Wellspring on its target: it stays on that ally for 20 sec, renewed by every " ..
           "Riptide you cast on them, and moves, with all it holds, to whoever you Riptide next. Every heal of " ..
           "yours on the bearer fills it with 60% of what it healed; it holds up to 300% of your spell power. Chain " ..
-          "Heal on the bearer heals them 20% more and releases the Wellspring: it flows to the most injured other " ..
-          "ally within 12.5 yards, at most 150% of your spell power on each, then on to the next most injured, up " ..
-          "to 3 allies. What is left stays in the Wellspring (if no one is injured, nothing is spent). Riptide on " ..
-          "the bearer makes the next release 20% stronger (8 sec). Out of combat the Wellspring runs dry.",
+          "Heal on the bearer heals them 20% more, keeps your Riptide on them and releases the Wellspring: it " ..
+          "flows to the most injured other ally within 12.5 yards, at most 150% of your spell power on each, then " ..
+          "on to the next most injured, up to 3 allies (if no one else is near, onto the bearer). What is left " ..
+          "stays in the Wellspring. The number on the Wellspring is how full it is, in percent. Riptide on the " ..
+          "bearer makes the next release 20% stronger (8 sec). Out of combat the Wellspring runs dry.",
       loop = "Riptide on the tank, heal the tank, and let Chain Heal on them pour the Wellspring onto the group.",
       mods = {
         { name = "Flowing Waters",
@@ -310,8 +311,8 @@ EmberforgeRunesCatalog = {
           text = "The release reaches 18 yards, and each ally it heals also heals for 10% of your healing power " ..
               "over 6 sec." },
         { name = "Riptide Spring",
-          text = "Riptide on the bearer also heals another injured ally within 10 yards for 25% of your healing " ..
-              "power, once every 8 sec." },
+          text = "Healing Wave on the bearer also heals another injured ally within 10 yards for 25% of your " ..
+              "healing power, once every 8 sec." },
         { name = "Renewing Spring",
           text = "Your Renew on the bearer fills the Wellspring three times as much." },
         { name = "Deep Current",
@@ -517,11 +518,12 @@ EmberforgeRunesCatalog = {
       spentWith = "Judgment, Crusader Strike on your mark, Holy Shock",
       resource = "Your vow and your mark",
       core = "Beacon of Light becomes Dawn Vow (6 sec cooldown, free, off the global cooldown): vow yourself or an " ..
-          "ally within 40 yards. Judgment marks its enemy for 10 sec and sends a Dawn Echo. Crusader Strike on the " ..
-          "marked enemy, or Holy Shock, sends a Dawn Echo from your vowed ally (from you if none), once every 3 " ..
-          "sec. It heals the most injured ally within 10 yards of them for 140% of your power and strikes your " ..
-          "marked enemy (within 20 yards of them) for 15% of your power as Holy damage. Your power is the higher " ..
-          "of your Holy spell power and half your attack power. Your Doctrine changes the mix.",
+          "ally within 40 yards. Judgment, Crusader Strike or Holy Shock on an enemy marks it for 10 sec (the " ..
+          "Dawn Mark debuff), and each of them (Holy Shock's heal too) sends a Dawn Echo from your vowed ally (from " ..
+          "you if none), once every 3 sec. It heals the most injured ally within 10 yards of them for 140% of " ..
+          "your power and strikes your marked enemy (within 20 yards of them) for 15% of your power as Holy " ..
+          "damage. Your power is the higher of your Holy spell power and half your attack power. Your Doctrine " ..
+          "changes the mix.",
       loop = "Vow your tank; Judgment, then Crusader Strike or Holy Shock: every echo heals and strikes.",
       mods = {
         { name = "Mercy",
@@ -553,10 +555,11 @@ EmberforgeRunesCatalog = {
         { name = "Passing the Torch",
           text = "Moving your Dawn Vow to another ally heals them for 30% of your power." },
         { name = "Shared Pilgrimage",
-          text = "Once you or your vow move 8 yards, the next echo touches one more for 40%." },
+          text = "Once you or your vow move 8 yards, the next echo touches one more for 40% (the most injured " ..
+              "again if no one else is hurt)." },
         { name = "Renewed Oath",
-          text = "An echo while your Renew is on your vow makes it last 2 sec longer (up to 6 sec for each cast), " ..
-              "once every 6 sec." },
+          text = "Every echo while your Renew is on your vow makes it last 2 sec longer (up to 6 sec for each " ..
+              "cast)." },
         { name = "Searing Vow",
           text = "Lava Lash on your marked enemy sends an echo too (still once every 3 sec)." },
       },
@@ -1149,9 +1152,9 @@ EmberforgeRunesCatalog = {
       resource = "One Guiding Star, 12 sec",
       core = "Prayer of Mending places a Guiding Star on its target instead, for 12 sec. Every 2 sec it heals its " ..
           "bearer for a pulse: 45% of a Prayer of Mending. Each pulse on the same bearer heals 10% more than the " ..
-          "last, up to 30% more; a new star placed on the same ally keeps what it has grown. It arrives with two " ..
-          "pulses. Only Greater Heal on another party member moves the star (at most once every 3 sec), healing " ..
-          "them on arrival for two pulses; moving it starts the growth over. Renew: the star's pulses on your " ..
+          "last, up to 30% more; a new star placed on the same ally keeps what it has grown. It arrives with a " ..
+          "pulse. Only Greater Heal on another party member moves the star (at most once every 3 sec), healing " ..
+          "them on arrival for a pulse; moving it starts the growth over. Renew: the star's pulses on your " ..
           "Renew target heal 15% more. Greater Heal: moving the star shields its new bearer for 30% of your spell " ..
           "power (6 sec). Earth Shield: the star arriving on your Earth Shield target also heals one injured ally " ..
           "within 10 yards for 30% of your spell power.",
@@ -1191,11 +1194,11 @@ EmberforgeRunesCatalog = {
           text = "When the star's 12 sec end, it shields its bearer for 2.5 pulses, as grown (6 sec), and they " ..
               "move 30% faster for 3 sec." },
         { name = "Tidal Farewell",
-          text = "When the star's 12 sec end, if its bearer has your Riptide, it heals them for 2.5 pulses, as " ..
-              "grown." },
+          text = "When the star's 12 sec end, it heals its bearer for 2.5 pulses, as grown, and renews your " ..
+              "Riptide on them in full (or places it, if you know Riptide)." },
         { name = "Renewed Farewell",
-          text = "When the star's 12 sec end, your Renew on its bearer lasts 4 sec longer (up to 6 sec for each " ..
-              "cast), and they are healed for 2 pulses, as grown." },
+          text = "When the star's 12 sec end, it heals its bearer for 2.5 pulses, as grown, and renews your " ..
+              "Renew on them in full (or places it, if you know Renew)." },
       },
       builds = {
         { name = "The Beacon", mods = { "Steady Light", "Rising Star", "Final Benediction" },
@@ -3105,7 +3108,8 @@ EmberforgeRunesCatalog = {
           text = "Your Rejuvenation's ticks can be critical (the Wings and the Blessing follow); every two " ..
               "critical ticks give a Radiance." },
         { name = "Mending Feathers",
-          text = "Your Prayer of Mending gives 2 Radiance as it jumps (on its 2nd and 4th jump), critical or not." },
+          text = "Every heal of your Prayer of Mending gives a Radiance, critical or not: its first as well as " ..
+              "each jump." },
         { name = "Swift Ascent",
           text = "Swiftmend is always critical, and gives 2 Radiance." },
         { name = "Wide Wings",
