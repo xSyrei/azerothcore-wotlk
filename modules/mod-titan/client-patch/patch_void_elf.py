@@ -59,16 +59,20 @@ VOID_ELF_ROW = {
 # (there are no Void Elf helms in 3.3.5a: another prefix drew none). The file name keys the creation screen's icon.
 STRINGS = {'ClientPrefix': 'Be', 'ClientFilestring': 'VoidElf'}
 NAME_TEXT = 'Void Elf'
-FACIAL_HAIR_TEXT = ('NORMAL', 'EARRINGS', 'NORMAL')     # the Blood Elf's labels
+FACIAL_HAIR_TEXT = ('FEATURES', 'FEATURES', 'NORMAL')   # the features slider: tentacles with beards or earrings
 
 # The tables copied from the voice's race: (file, fields, race field, has an ID first)
 COPIED = [('NameGen.dbc', 4, 2, True, VOICE_OF), ('EmotesTextSound.dbc', 5, 2, True, VOICE_OF),
           ('VocalUISounds.dbc', 7, 2, True, VOICE_OF)]
-# The styles (by sex, 0 the man): the hair geosets the converter kept (character_gltf_to_m2.py's FULL_LEFT_OUT: a
-# style each, in order), and the features: none, then the man's beards (retail's FacialA, the first facial group:
-# CharacterFacialHairStyles' first geoset) or the woman's earrings (Piercings, the third: its second). Ears: 702.
-HAIR = {0: [1, 2, 3, 5, 6, 7, 12], 1: [1, 2, 4, 5, 6, 9, 10, 11]}
-FEATURES = {0: (0, [2, 3, 4, 5, 6, 7, 8]), 1: (1, [1, 2, 3, 4])}
+# The styles (by sex, 0 the man): every hair style of the export (character_gltf_to_m2.py decimates them to fit), a
+# style each; and the features, 3.3.5a's one slider for what retail splits in two: the tentacles (retail's FacialB,
+# none and 6: the second facial group, CharacterFacialHairStyles' third geoset) with the man's beards (FacialA, none
+# and 2-8: the first group, its first geoset) or the woman's earrings (Piercings, none and 1-4: the third group, its
+# second). Each tentacle choice runs through every beard or earring. Ears: 702.
+HAIR = {0: list(range(1, 14)), 1: list(range(1, 12))}
+TENTACLES = [0, 1, 2, 3, 4, 5, 6]
+FEATURES = {0: (0, [0, 2, 3, 4, 5, 6, 7, 8]), 1: (1, [0, 1, 2, 3, 4])}
+TENTACLE_FIELD = 2
 EARS = 2
 SECTION_SKIN, SECTION_FACIAL, SECTION_HAIR, SECTION_UNDERWEAR = 0, 2, 3, 4
 SKIN = 'Character\\VoidElf\\{0}\\HD\\VoidElf{0}Skin.blp'
@@ -172,7 +176,7 @@ def look(source, out):
         sex, section, variation = row[2], row[3], row[8]
         if section == SECTION_HAIR and variation >= len(HAIR[sex]):
             continue
-        if section == SECTION_FACIAL and variation > len(FEATURES[sex][1]):
+        if section == SECTION_FACIAL and variation >= len(FEATURES[sex][1]) * len(TENTACLES):
             continue
         gender = 'Male' if sex == 0 else 'Female'
         if section == SECTION_SKIN:
@@ -195,10 +199,14 @@ def look(source, out):
     facial = read('CharacterFacialHairStyles.dbc', 8)
     facial.rows = [r for r in facial.rows if r[0] != VOID_ELF]
     for sex, (field, pieces) in FEATURES.items():
-        for variation, piece in enumerate([0] + pieces):
-            geosets = [0, 0, 0, 0, EARS]
-            geosets[field] = piece
-            facial.rows.append([VOID_ELF, sex, variation, *geosets])
+        variation = 0
+        for tentacle in TENTACLES:
+            for piece in pieces:
+                geosets = [0, 0, 0, 0, EARS]
+                geosets[field] = piece
+                geosets[TENTACLE_FIELD] = tentacle
+                facial.rows.append([VOID_ELF, sex, variation, *geosets])
+                variation += 1
     facial.save(out / 'CharacterFacialHairStyles.dbc')
 
 
@@ -267,7 +275,7 @@ def main():
 
     look(source, out)
     print(f'Wrote the {NAME_TEXT}\'s look: {len(HAIR[0])} and {len(HAIR[1])} hair styles, '
-          f'{len(FEATURES[0][1]) + 1} and {len(FEATURES[1][1]) + 1} features')
+          f'{len(FEATURES[0][1]) * len(TENTACLES)} and {len(FEATURES[1][1]) * len(TENTACLES)} features')
     for name, fields, race_field, has_id, source_race in COPIED:
         dbc = read(name, fields)
         copied(dbc, race_field, has_id, source_race)

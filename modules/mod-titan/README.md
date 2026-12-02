@@ -1436,11 +1436,16 @@ the row playable is most of it.
   3.3.5a. `patch_hero_class.py` lists race 9 for the Hero and its starting outfit.
 - Models: retail's HD Void Elf, man and woman, exported with every geoset (`models/characters_hd/voidelf_*`,
   displays 90214 and 90215 in `patch_creatures.py`; helms fitted from the Blood Elf's stock head). A full export
-  passes the skin's 65535 indices, so `character_gltf_to_m2.py` leaves out (`FULL_LEFT_OUT`) the hair pieces hanging
-  behind (retail's FacialB: 3.3.5a's one features slider has no room for them), ear shapes past the first two and
-  the heaviest hair styles: the man keeps 7 of 13 hair styles and his 7 beards (the features slider), the woman 8 of
-  11 and her 4 earrings. `patch_void_elf.py` writes a style for each (`HAIR`, `FEATURES`): CharHairGeosets,
-  CharacterFacialHairStyles, and the Blood Elf's CharSections rows trimmed to as many styles, the skin the model's.
+  passes the skin's 65535 indices (Blizzard's own 3.3.5a models stay near 11000), so `character_gltf_to_m2.py`
+  decimates its heavy groups (`DECIMATE`: hair, tentacles, armor pieces) with `fast_simplification`'s collapses, on
+  their original vertices (skin weights and texture seams exact). Hair keeps its borders and its hairline whole
+  (`HAIRLINE`: decimated there, the scalp layer opened); the tentacles may collapse theirs. Left out (`FULL_LEFT_OUT`):
+  ear shapes past the first two and the eye glows (additive sprites, drawn as pale patches). Every hair style stays
+  (13 and 11), with the tentacles (retail's FacialB, 6) and the man's 7 beards or the woman's 4 earrings.
+  `patch_void_elf.py` writes a style for each (`HAIR`, `FEATURES`, `TENTACLES`): CharHairGeosets, and in
+  CharacterFacialHairStyles the features slider (labelled Features) running each tentacle choice through every beard
+  or earring (56 and 35); the Blood Elf's CharSections rows, the skin the model's, the underwear its own
+  (`models/make_void_underwear.py`: the Blood Elf's cloth on the Void Elf's skin).
 - Server: the same DBC rows, `--sql` into `titan_void_elf_dbc.sql` (`chrraces_dbc`, `faction_dbc`,
   `skillraceclassinfo_dbc`, `skilllineability_dbc`). `titan_void_elf.sql`: creation in Northshire, the Hero's outfit
   and action bar, the Blood Elf's base stats, Thalassian; the same Human-bit rule on quests, items, `spell_area`,

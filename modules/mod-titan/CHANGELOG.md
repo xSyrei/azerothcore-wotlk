@@ -11,9 +11,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   ahead, then step through it within 8 sec; 2 min cooldown, from when you use it), **Entropic Embrace** (your spells
   and abilities may raise your damage and healing by 5% for 12 sec), **Chill of Night** (1% less Shadow damage
   taken) and **Preternatural Calm** (your casts are never delayed by damage). Ethereal Connection (cheaper
-  transmogrification) arrives with transmogrification. Void Elves wear retail's HD Void Elf models: men choose from
-  7 hair styles and 7 beards, women from 8 hair styles and 4 earrings, and every helm fits. Client patch: update
-  it.
+  transmogrification) arrives with transmogrification. Void Elves wear retail's HD Void Elf models with every hair
+  style (13 for men, 11 for women); the Features slider adds the tentacles (6) with men's beards (7) or women's
+  earrings (4), and every helm fits. Client patch: update it.
 - **Nightmantle: Unseen Blade replaces Premeditated Dark** (a Shade option): Backstab no longer needs you behind
   your target, but costs 75 Energy (talents that lower its cost still do). Premeditated Dark was the weakest option
   in every simulation; if you had it picked, you have Unseen Blade now. Client patch: update it.

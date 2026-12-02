@@ -98,8 +98,9 @@ HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male
                  ('NightElf', 'Male'), ('NightElf', 'Female'), ('Orc', 'Male'), ('Orc', 'Female'), ('Scourge', 'Male'),
                  ('Scourge', 'Female'), ('Tauren', 'Male'), ('Tauren', 'Female'), ('Gnome', 'Male'), ('Troll', 'Male'),
                  ('Troll', 'Female'), ('VoidElf', 'Male'), ('VoidElf', 'Female')]
-# Races Blizzard has no model of (the Void Elf, race 9): their model at the path the client builds from the race's file
-# name (Character\\VoidElf\\Male\\VoidElfMale.m2), which nothing outranks; their textures in HD\\ as the model names them.
+# Races Blizzard has no model of (the Void Elf, race 9): their model at the path the client builds from the race's
+# file name (Character\\VoidElf\\Male\\VoidElfMale.m2), which nothing outranks; their textures in HD\\ as the model
+# names them.
 OWN_PATH_RACES = {'VoidElf'}
 # (folder in models/morphs, model name): morph displays (patch_creatures.py: 90212 the Void Elf woman)
 MORPHS = [('voidelf_female', 'VoidElfFemale')]
@@ -163,8 +164,8 @@ def main():
                     continue
                 name = f.name.replace(f'{race}{sex}', f'{race}{sex}HD', 1) if f.suffix in ('.m2', '.skin') else f.name
                 characters.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
-        # The Void Elf's underwear (models/make_void_underwear.py: the Blood Elf's cloth on its own skin), in HD\\ beside
-        # its skin (patch_void_elf.py's CharSections rows name them)
+        # The Void Elf's underwear (models/make_void_underwear.py: the Blood Elf's cloth on its own skin), in HD\\
+        # beside its skin (patch_void_elf.py's CharSections rows name them)
         for png in sorted((HERE / 'models' / 'voidelf_underwear').glob('*.png')):
             sex = 'Female' if 'Female' in png.stem else 'Male'
             with Image.open(png) as image:

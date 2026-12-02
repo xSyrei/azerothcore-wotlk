@@ -137,16 +137,58 @@ def mesh_names(export):
 GROUPS = {'Hair': 0, 'FacialA': 1, 'FacialB': 2, 'FacialC': 3, 'Gloves': 4, 'Boots': 5, 'Ears': 7, 'Wrists': 8,
           'Kneepads': 9, 'Chest': 10, 'Pants': 11, 'Tabard': 12, 'Trousers': 13, 'Cloak': 15, 'Eyeglow': 17, 'Belt': 18,
           'Piercings': 3}             # earrings: the third facial group, as the Blood Elf woman's
-# Pieces of a full export left out by race and sex: what 3.3.5a's one features slider has no room for, and what
-# would pass the skin's 65535 indices (a submesh's start is 16 bits). The Void Elf: their hair pieces hanging behind
-# (retail's FacialB), the ear shapes past the first two (701 under a helm, 702), the heaviest hair styles (the man
-# keeps 7 of 13 and his beards, the woman 8 of 11 and her earrings) and the eye glows (retail's Eyeglow: additive
-# sprites, drawn alpha-tested here they sat over the eyes as pale patches; the eyes' own texture glows).
+# Pieces of a full export left out by race and sex. The Void Elf: the ear shapes past the first two (701 under a
+# helm, 702: the features slider's combinations would be four times as many) and the eye glows (retail's Eyeglow:
+# additive sprites, drawn alpha-tested here they sat over the eyes as pale patches; the eyes' own texture glows).
 FULL_LEFT_OUT = {
-    ('VoidElf', 'Male'): {'FacialB', 'Ears3', 'Ears4', 'Hair4', 'Hair8', 'Hair9', 'Hair10', 'Hair11', 'Hair13',
-                          'Eyeglow'},
-    ('VoidElf', 'Female'): {'FacialB', 'Ears3', 'Ears4', 'Hair3', 'Hair7', 'Hair8', 'Eyeglow'},
+    ('VoidElf', 'Male'): {'Ears3', 'Ears4', 'Eyeglow'},
+    ('VoidElf', 'Female'): {'Ears3', 'Ears4', 'Eyeglow'},
 }
+# A full export passes the skin's 65535 indices (a submesh's start is 16 bits: Blizzard's own 3.3.5a models stay near
+# 11000, so the client's support for more is unknown): the groups decimated, the share of their triangles kept (their
+# original vertices kept, by fast_simplification's collapses: skin weights and texture seams stay exact).
+DECIMATE = {'Hair': 0.42, 'FacialB': 0.2, 'FacialA': 0.5, 'Piercings': 0.5, 'Boots': 0.3, 'Cloak': 0.3,
+            'Gloves': 0.4, 'Belt': 0.45, 'Pants': 0.45, 'Trousers': 0.45, 'Kneepads': 0.45, 'Wrists': 0.45,
+            'Tabard': 0.45}
+DECIMATE_RACES = {'VoidElf'}
+# Groups whose borders may collapse too: the tentacles (retail's FacialB: solid, they hold their shape). Hair keeps its
+# borders (its strips are mostly border: collapsed, they opened holes), as an armor piece its edges.
+DECIMATE_BORDERS = {'FacialB'}
+# Hair kept whole over the front of the scalp (its hairline: decimated, the scalp layer opened there): triangles
+# centred above the head joint and ahead of it, in yards from it.
+HAIRLINE = (-0.05, 0.06)        # x (forward) at least, z (up) at least
+
+
+def hairline(export):
+    head = export.pivots[export.names.index('Head')]
+    return lambda centres: (centres[:, 0] > head[0] + HAIRLINE[0]) & (centres[:, 2] > head[2] + HAIRLINE[1])
+
+
+def decimate(positions, indices, keep, borders=False, protect=None):
+    """A mesh's triangles (indices into the export's vertices) reduced to about keep of them, on its original vertices:
+    each kept vertex stands for those collapsed into it (the first of them). protect: a test on triangle centres; the
+    triangles it holds stay whole (the cut between them and the rest is a border, kept: no crack opens)."""
+    import fast_simplification
+    tris = indices.reshape(-1, 3)
+    if protect is not None:
+        held = protect(positions[tris].mean(axis=1))
+        if held.any():
+            rest = decimate(positions, tris[~held].reshape(-1), keep, borders) if (~held).any() else indices[:0]
+            return np.concatenate([tris[held].reshape(-1), rest]).astype(indices.dtype)
+    used = np.unique(indices)
+    local = np.searchsorted(used, indices).reshape(-1, 3)
+    if len(local) < 40:
+        return indices
+    _, _, collapses = fast_simplification.simplify(positions[used].astype(np.float64), local,
+                                                   target_reduction=1.0 - keep, return_collapses=True,
+                                                   preserve_border=not borders)
+    _, faces, mapping = fast_simplification.replay_simplification(positions[used].astype(np.float64), local,
+                                                                  collapses)
+    original = np.full(mapping.max() + 1, -1, np.int64)
+    for i, j in enumerate(mapping):
+        if j >= 0 and original[j] < 0:
+            original[j] = i
+    return used[original[faces]].reshape(-1).astype(indices.dtype)
 # Retail-only groups whose every piece shows (the head is HeadSwap2, its neck HeadSwap1), not only the first.
 ALWAYS_ALL = ('HeadSwap',)
 # The pieces 3.3.5a items can turn on (the most of each group in ItemDisplayInfo's geoset groups, by slot): retail's
@@ -517,6 +559,11 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
     for name, node, (_, indices) in zip(names, nodes, export.meshes):
         geosets = (full_geosets_of(name, indices, race, sex, hairs) if full
                    else geosets_of(name, names, indices, race))
+        group = name.rstrip('0123456789')
+        keep = DECIMATE.get(group) if full and race in DECIMATE_RACES else None
+        if keep and geosets not in (None, 'unknown'):
+            indices = decimate(export.positions, indices, keep, group in DECIMATE_BORDERS,
+                               hairline(export) if group == 'Hair' else None)
         if geosets == 'unknown':
             print(f'  {name}: not a known geoset, left out')
             continue
