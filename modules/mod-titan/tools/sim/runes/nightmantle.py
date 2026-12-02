@@ -16,12 +16,13 @@ the profile's weapon at 1.8 sec), from behind. Backstab 25300 (60 Energy: 150% o
 Energy, 2 combo points: 275% + 116; from stealth, the fight's first, or Shadow Dance), Eviscerate 31016 (35 Energy:
 108 + 7% of attack power a point, SpellEffects.cpp), Slice and Dice (the baseline only). Every Rogue spell 30%
 more (hero_resources.cpp ROGUE_SHARE). Energy 10 a second, 100 most. Rotation: Backstab to 5 combo points,
-Eviscerate (the baseline keeps Slice and Dice up); with the rune Shadow Ambush whenever 3 Shades are in hand (5 with
-Premeditated Dark), Backstab otherwise.
+Eviscerate (the baseline keeps Slice and Dice up); with the rune Shadow Ambush whenever 3 Shades are in hand,
+Backstab otherwise. Unseen Blade's Backstab from any side is a position the simulation does not model (it stands
+behind): only its 15 more Energy counts.
 
 Approximations: hits and procs are expected values; combo points and Energy deterministic. Clones mirror what is
 dealt (after armor and crits) as Shadow: no armor, no crit, rune power's x2 on it. The pack: 5 enemies close
-together (a clone's 5 yards find 2 others). Options' spells (Shadowstep, Premeditation, Shadow Dance, Vanish,
+together (a clone's 5 yards find 2 others). Options' spells (Shadowstep, Shadow Dance, Vanish,
 Rupture) only when picked, their own damage counted; Vanish is used on cooldown for its stealth Ambush when its
 option is picked. """
 
@@ -32,7 +33,7 @@ from profiles import MELEE
 
 RUNE, NAME, ROLE, PROFILE = 68, 'Nightmantle', 'damage', 'striker'
 SLOTS = [
-    ['Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Premeditated Dark'],
+    ['Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Unseen Blade'],
     ['Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Dance of Shadows'],
     ["Shadow's Fuel", "Night's Edge", 'Fading Strike', "Clone's Gift", "Executioner's Shade"],
 ]
@@ -60,7 +61,7 @@ DEEP_SHADES = 8                 # Deep Shadows: Shades held at most (60 sec)
 QUICK_BACKSTAB_SHADES = 3
 BLEEDING_SHADE = 1              # a Rupture tick (2 sec)
 STEP_EVERY = 30.0               # Stepping Shades: Shadowstep makes the next Shadow Ambush free (its cooldown 30 sec)
-PREMEDITATED_CLONES = 2         # Premeditated Dark: a Shadow Ambush at 5 Shades spends them all for two clones
+UNSEEN_BLADE_ENERGY = 15        # Unseen Blade: Backstab from any side, for 15 more Energy (75)
 # Slot 2
 TWIN_CLONES, TWIN_S = 2, 6.0    # Twin Shadows: two clones an Ambush, each 6 sec
 LASTING_S = 11.0
@@ -84,7 +85,7 @@ ENERGY = {'Backstab': D.row(BS)[D.F['ManaCost']], 'Hemorrhage': D.row(HEMO)[D.F[
 SND_HASTE = D.effect(SND, 1) / 100.0
 EVIS_PER_POINT = D._float(D.row(EVIS)[D.E['ComboPoints']])
 EVIS_AP = 0.07
-SHADOWSTEP_CD, PREMEDITATION_CD, SHADOW_DANCE_CD, VANISH_CD = 30.0, 20.0, 60.0, D.cooldown(1856)
+SHADOWSTEP_CD, SHADOW_DANCE_CD, VANISH_CD = 30.0, 60.0, D.cooldown(1856)
 SHADOW_DANCE_S = 6.0
 RUPTURE_PER_POINT = D._float(D.row(RUPTURE)[D.E['ComboPoints']])
 
@@ -102,7 +103,7 @@ def simulate(sim, picks):
               step_free=False)
     sim.resource('energy', 100, 100, 10)
     shade_cap = DEEP_SHADES if pick(0, 'Deep Shadows') else SHADES
-    ambush_at = SHADES if pick(0, 'Premeditated Dark') else AMBUSH_SHADES
+    ambush_at = AMBUSH_SHADES
     clone_s = LASTING_S if pick(1, 'Lasting Clones') else CLONE_S
     share = MIRROR_EDGE if pick(1, 'Mirror Edge') else CLONE_SHARE
     sweep_share, sweep_targets = ((UMBRAL_SHARE, UMBRAL_TARGETS) if pick(1, 'Umbral Sweep')
@@ -175,6 +176,8 @@ def simulate(sim, picks):
 
     def builder(name):
         cost = ENERGY[name]
+        if name == 'Backstab' and rune and pick(0, 'Unseen Blade'):
+            cost += UNSEEN_BLADE_ENERGY
         if name == 'Ambush' and rune:
             cost = SHADOW_AMBUSH_ENERGY
             if not ambush_free() and st['shades'] < AMBUSH_SHADES:
@@ -198,10 +201,8 @@ def simulate(sim, picks):
                 gather(HEMORRHAGE_SHADES)
             else:
                 stealthed = st['stealth']
-                premeditated = False
                 if rune and not ambush_free():
-                    premeditated = pick(0, 'Premeditated Dark') and st['shades'] >= SHADES
-                    st['shades'] = 0 if premeditated else st['shades'] - AMBUSH_SHADES
+                    st['shades'] -= AMBUSH_SHADES
                 elif rune and not stealthed and not in_dance():
                     st['step_free'] = False
                 st['stealth'] = False
@@ -215,8 +216,6 @@ def simulate(sim, picks):
                         count, lasts = TWIN_CLONES, TWIN_S
                     if stealthed or (pick(1, 'Dance of Shadows') and in_dance()):
                         count = max(count, STEALTH_CLONES)
-                    if premeditated:
-                        count = max(count, PREMEDITATED_CLONES)
                     call_clones(count, dealt, lasts)
             sim.use(name, gcd=1.0)
         return go

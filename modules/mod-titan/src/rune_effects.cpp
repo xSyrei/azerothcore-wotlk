@@ -450,7 +450,8 @@ public:
                     res = SPELL_FAILED_ONLY_STEALTHED;
                 break;
             case SPELL_BACKSTAB:
-                if (target && target->HasInArc(float(M_PI), caster) && !has(RUNE_SHADOWS_EDGE))
+                if (target && target->HasInArc(float(M_PI), caster) && !has(RUNE_SHADOWS_EDGE)
+                    && !LegendaryRunes::FreesBackstab(hero))
                     res = SPELL_FAILED_NOT_BEHIND;
                 break;
             default:

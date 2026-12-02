@@ -3972,11 +3972,12 @@ SHADOW_AMBUSH = action(94049, 'Shadow Ambush', 'Ability_Rogue_Ambush',
 SHADOW_AMBUSH['set'] = {**SHADOW_AMBUSH['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 40,
                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
 SHADOW_AMBUSH['tooltip'] = SHADOW_AMBUSH['description']
+BACKSTAB_FLAG, UNSEEN_BLADE_COST = 0x4, 15
 BATCH2_MODIFIERS = [
     (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Shivved Venom', 'Seeping Venom', 'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
                          ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Cold Venom', 'Envenomed Blades')]),
-    (94031, NIGHT_ICON, [('Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Premeditated Dark'),
+    (94031, NIGHT_ICON, [('Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Unseen Blade'),
                          ('Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Dance of Shadows'),
                          ("Shadow's Fuel", "Night's Edge", 'Fading Strike', "Clone's Gift", "Executioner's Shade")]),
     (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Rending Gale', 'Mortal Gale'),
@@ -4074,6 +4075,10 @@ for _spell in BATCH2_SPELLS:
         _spell['set'] = {**_spell['set'], 'ProcCharges': 0}
     if _id in (94017, 94022, 94025, 94048, 94076, 94080):   # the rune's strikes never crit
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    if _id == 94035:                                # Unseen Blade: Backstab costs 15 more (75; from any side: server)
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': ROGUE_FAMILY}
+        _spell['effects'] = {1: {**aura(AURA_ADD_FLAT_MODIFIER, UNSEEN_BLADE_COST, SPELLMOD_COST),
+                                 'Mask': BACKSTAB_FLAG}}
     if _id == 94022:                                # Fan of Knives' family: its talents raise Venom Burst
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags1': FAN_OF_KNIVES_FLAG}
     if _id == 94027:                                # Assassin's Edge: 10 sec, 15 Energy, on the global cooldown

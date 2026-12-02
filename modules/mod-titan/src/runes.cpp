@@ -2017,7 +2017,7 @@ namespace
     // The Nightmantle's modifiers: slot (0 Shade, 1 Clone, 2 Mantle) x 5 + choice.
     enum NightModifier : uint8
     {
-        MOD_NIGHT_DEEP, MOD_NIGHT_QUICK, MOD_NIGHT_BLEEDING, MOD_NIGHT_STEPPING, MOD_NIGHT_PREMEDITATED,
+        MOD_NIGHT_DEEP, MOD_NIGHT_QUICK, MOD_NIGHT_BLEEDING, MOD_NIGHT_STEPPING, MOD_NIGHT_UNSEEN,
         MOD_NIGHT_TWIN, MOD_NIGHT_LASTING, MOD_NIGHT_MIRROR_EDGE, MOD_NIGHT_UMBRAL, MOD_NIGHT_DANCE,
         MOD_NIGHT_FUEL, MOD_NIGHT_EDGE, MOD_NIGHT_FADING, MOD_NIGHT_GIFT, MOD_NIGHT_EXECUTIONER,
     };
@@ -2038,8 +2038,9 @@ namespace
     constexpr float CLONE_BEHIND = 1.5f;
     constexpr uint32 NPC_SHADOW_CLONE = 913680;
     // Its options: Deep Shadows (8 Shades, 60 sec), Quick Shades (Backstab 3), Bleeding Shades (Rupture's ticks 1
-    // each), Stepping Shades (Shadowstep: the next Shadow Ambush free), Premeditated Dark (a Shadow Ambush at 5 Shades
-    // spends them all for two clones); Twin
+    // each), Stepping Shades (Shadowstep: the next Shadow Ambush free), Unseen Blade (Backstab from any side, for 75
+    // Energy: its client spell's +15 cost on Backstab, FreesBackstab its position; it took Premeditated Dark's place,
+    // the weakest option in every simulation); Twin
     // Shadows (two an Ambush, 6 sec each), Lasting Clones (11 sec), Mirror Edge (130%), Umbral Sweep (4 others for
     // 35%), Dance of Shadows (Shadow Dance 2 sec longer, its Shadow Ambushes two); Shadow's Fuel (7 Energy a clone),
     // Night's Edge (Ambush 40% more), Fading Strike (a clone fading 30 sec off Vanish), Clone's Gift (a clone fading
@@ -4825,8 +4826,7 @@ namespace
         Position PoisonBombAt;
         uint32 PoisonBombMap = 0, PoisonBombUntil = 0, PoisonBombTimer = 0;
         uint8 PoisonBombTicks = 0;
-        // The Nightmantle: its Shadow Clones (oldest first), each with the enemy it mirrors and its end (game ms);
-        // the mantle's first Ambush still to come (Premeditated Dark).
+        // The Nightmantle: its Shadow Clones (oldest first), each with the enemy it mirrors and its end (game ms).
         struct Clone
         {
             ObjectGuid Body, Enemy;
@@ -18584,8 +18584,7 @@ namespace
     thread_local bool nightTwoClones = false;
 
     // Shadow Ambush: the Hero's own Ambush on the target (counted as theirs: the rune's hooks, Night's Edge), out of
-    // stealth. Two clones from Stealth or Vanish, in Shadow Dance with Dance of Shadows, or with Premeditated Dark at 5
-    // Shades or more (all spent).
+    // stealth. Two clones from Stealth or Vanish, or in Shadow Dance with Dance of Shadows.
     void ShadowAmbush(Player* player, Unit* target)
     {
         uint32 ambush = BestAmbush(player);
@@ -18598,12 +18597,7 @@ namespace
         if (!NightAmbushFree(player))
         {
             uint8 shades = uint8(StacksOf(player, player, SPELL_SHADE));
-            if (HasNightMarker(player, MOD_NIGHT_PREMEDITATED) && shades >= SHADES)
-            {
-                two = true;
-                player->RemoveAurasDueToSpell(SPELL_SHADE);
-            }
-            else if (shades > AMBUSH_SHADES)
+            if (shades > AMBUSH_SHADES)
                 SetStacks(player, player, SPELL_SHADE, uint8(shades - AMBUSH_SHADES),
                     HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADE_MS : SHADE_MS);
             else
@@ -21490,6 +21484,11 @@ namespace LegendaryRunes
     {
         return player && target && ((player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
             && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO)) || CondemnedFrees(player, target));
+    }
+
+    bool FreesBackstab(Player* player)
+    {
+        return player && player->HasAura(SPELL_RUNE_NIGHTMANTLE) && HasNightMarker(player, MOD_NIGHT_UNSEEN);
     }
 
     bool IsOriginal(Spell const* spell)

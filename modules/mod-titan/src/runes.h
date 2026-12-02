@@ -69,6 +69,8 @@ namespace LegendaryRunes
     // Execute at any health on the target: Executioner's Crescendo (the Crimson Tempo) on the Hero, or the target
     // their Condemned with the Wounds the Sentence needs.
     bool FreesExecute(Player* player, Unit* target);
+    // Backstab from any side: the Nightmantle's Unseen Blade (its client spell adds 15 to Backstab's cost).
+    bool FreesBackstab(Player* player);
     // An original cast (not triggered), or a replacement's hit counting as its base.
     bool IsOriginal(Spell const* spell);
     // The ability (first rank) a spell stands for: a rune's replacement ability, and its own hit on one target, the

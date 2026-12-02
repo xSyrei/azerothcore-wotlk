@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Nightmantle: Unseen Blade replaces Premeditated Dark** (a Shade option): Backstab no longer needs you behind
+  your target, but costs 75 Energy (talents that lower its cost still do). Premeditated Dark was the weakest option
+  in every simulation; if you had it picked, you have Unseen Blade now. Client patch: update it.
 - **Helms fit every race's HD head.** Every race's helm was placed by the Night Elf's head: a Human's sat behind
   and above the head, a Gnome's around the neck. Each now sits where it did on that race's own original head,
   sized to the HD one. Client patch (patch-4.MPQ): update it.
