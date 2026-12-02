@@ -30,8 +30,10 @@ model too.
 
 Usage: python3 character_gltf_to_m2.py <glTF export dir> <reference 3.3.5a character .m2> <race> <gender> <out dir>
        [--morph <name>] [--dbc <dir with CharHairGeosets.dbc>]
+       python3 character_gltf_to_m2.py --stock-helms <dir of the races' 3.3.5a models, with their 00.skin>
 """
 
+import json
 import struct
 import sys
 from pathlib import Path
@@ -296,18 +298,9 @@ def held_scale(model, bone):
     return None if np.allclose(size, 1, atol=1e-3) else size
 
 
-def head_descendants(parents, head):
-    found, todo = set(), [head]
-    while todo:
-        b = todo.pop()
-        found.add(b)
-        todo += [i for i, p in enumerate(parents) if p == b]
-    return found
-
-
 def old_head_box(model, model_path):
-    """(min, max) of the old model's head: the body geoset's (0) vertices hanging most from the head or below it (the
-    skin profile beside the model tells them from the hair and ears); None without one."""
+    """(min, max) of the old model's head: the body's and bald scalp's (geosets 0, 1) vertices hanging most from the
+    head bone itself (the skin profile beside the model tells them from the hair); None without one."""
     skin_path = Path(model_path).with_name(Path(model_path).stem + '00.skin')
     if not skin_path.exists():
         return None
@@ -320,12 +313,12 @@ def old_head_box(model, model_path):
     lookup = np.frombuffer(skin, '<u2', count, offset)
     count, offset = struct.unpack_from('<II', skin, 0x1C)
     rows = [lookup[v_start:v_start + v_count] for sid, _, v_start, v_count in
-            (struct.unpack_from('<4H', skin, offset + 48 * i) for i in range(count)) if sid == 0]
+            (struct.unpack_from('<4H', skin, offset + 48 * i) for i in range(count)) if sid in (0, 1)]
     if not rows:
         return None
     body = vertices[np.unique(np.concatenate(rows))]
-    head = head_descendants(model.parents, model.key_bones.index(KEY_BONES.index('Head')))
-    on_head = np.array([v['b'][int(np.argmax(v['w']))] in head for v in body])
+    head = model.key_bones.index(KEY_BONES.index('Head'))
+    on_head = np.array([v['b'][int(np.argmax(v['w']))] == head for v in body])
     if on_head.sum() < 20:
         return None
     pos = body['pos'][on_head]
@@ -333,13 +326,16 @@ def old_head_box(model, model_path):
 
 
 def new_head_box(export, vertices):
-    head = head_descendants(export.parents, export.names.index('Head'))
-    on_head = [v for v in vertices if export.bone_ids[v][int(np.argmax(export.weights[v]))] in head]
+    """The new head's (min, max): its vertices hanging most from the head bone itself (ears, jaws, tendrils and horns
+    hang from bones of their own)."""
+    head = export.names.index('Head')
+    on_head = [v for v in vertices if export.bone_ids[v][int(np.argmax(export.weights[v]))] == head]
     pos = export.positions[on_head]
     return pos.min(axis=0), pos.max(axis=0)
 
 
 HELM = 11                                               # the helm's attachment
+HELM_AXIS_SPREAD = 0.15                                 # an axis's stretch at most this far off the head's overall
 SHOULDERS = (5, 6)                                      # the shoulder pads' (right, left)
 # The hands' weapons and the shield on retail's own grip bones (their origin; animated in every sequence to carry the
 # grip to the palm, turned as the hand holds it, at retail's weapon scale): carried from the old hand, a weapon hung
@@ -347,7 +343,34 @@ SHOULDERS = (5, 6)                                      # the shoulder pads' (ri
 GRIPS = {1: ('WeaponR', False), 2: ('WeaponL', False), 0: ('EXP_L1_Shield1', True)}
 
 
-def reference(model_path, export, head_vertices):
+def own_helm(model_path):
+    """(position, head box) of the helm's attachment on a 3.3.5a character model, or None (stock_helms.json's)."""
+    model = Model(Path(model_path).read_bytes())
+    count, offset = struct.unpack_from('<II', model.data, 0xF0)
+    for i in range(count):
+        attachment_id, _ = struct.unpack_from('<IH', model.data, offset + 40 * i)
+        if attachment_id == HELM:
+            box = old_head_box(model, model_path)
+            position = struct.unpack_from('<3f', model.data, offset + 40 * i + 8)
+            return {'helm': [round(v, 4) for v in position],
+                    'head': [[round(float(v), 4) for v in corner] for corner in box]} if box is not None else None
+    return None
+
+
+# Each race's own 3.3.5a model (Character\<Race>\<Sex>\<Race><Sex>.m2): its helm attachment and head box. Its
+# helms (Helm_Plate_D_01_HuM, a model a race and sex) are made around that head, not the reference's (fitted to the
+# Night Elf's, a Human's helm sat behind and above the new head). Written by --stock-helms <dir of the race models>.
+STOCK_HELMS = Path(__file__).with_name('stock_helms.json')
+
+
+def stock_helm(race, sex):
+    if not STOCK_HELMS.exists():
+        return None
+    found = json.loads(STOCK_HELMS.read_text()).get(f'{race}{sex}')
+    return (np.array(found['helm']), (np.array(found['head'][0]), np.array(found['head'][1]))) if found else None
+
+
+def reference(model_path, export, head_vertices, own=None):
     model = Model(Path(model_path).read_bytes())
     data = model.data
     head = model.pivots[model.key_bones.index(KEY_BONES.index('Head'))]
@@ -357,9 +380,12 @@ def reference(model_path, export, head_vertices):
 
     # An attachment on a bone holding a fixed angle (the sheaths: a weapon across the back, at the hip) gets a helper
     # bone of its own under the retail joint, holding that angle; the others hang from the joint itself.
-    # The helm (made for the old head) is fitted to the new one: placed where it sat on the old head's box and
-    # stretched to the new box, axis by axis, by a helper bone's scale.
-    old_box = old_head_box(model, model_path)
+    # The helm (made for the old head) is fitted to the new one by a helper bone's scale: the head's overall size (the
+    # median of its three axes' stretch), each axis at most HELM_AXIS_SPREAD off it (a Night Elf's ears or a
+    # Draenei's tendrils on the head bone widened its box: the helm swept back and up); placed where it sat on the old
+    # head from its face and crown, which ears and tendrils leave alone.
+    # The race's own old helm attachment and head (own: stock_helm's) when known: the reference stands in for the rest.
+    old_box = own[1] if own else old_head_box(model, model_path)
     new_box = new_head_box(export, head_vertices) if old_box is not None else None
     count, offset = struct.unpack_from('<II', data, 0xF0)
     attachments, helpers = [], []
@@ -373,11 +399,16 @@ def reference(model_path, export, head_vertices):
             # (the old model's own, or the Night Elf one standing in for it): retail's joint holds no size of its own.
             stretch = held_scale(model, bone) * scale
         if attachment_id == HELM and new_box is not None:
+            if own:
+                position = own[0]
             old_size, new_size = old_box[1] - old_box[0], new_box[1] - new_box[0]
             stretch = new_size / np.maximum(old_size, 1e-3)
-            old_centre, new_centre = (old_box[0] + old_box[1]) / 2, (new_box[0] + new_box[1]) / 2
+            overall = float(np.median(stretch))
+            stretch = np.clip(stretch, overall * (1 - HELM_AXIS_SPREAD), overall * (1 + HELM_AXIS_SPREAD))
+            old_anchor = np.array([old_box[1][0], (old_box[0][1] + old_box[1][1]) / 2, old_box[1][2]])
+            new_anchor = np.array([new_box[1][0], (new_box[0][1] + new_box[1][1]) / 2, new_box[1][2]])
             joint = export.names.index('Head')
-            place = new_centre + (np.asarray(position) - old_centre) * stretch
+            place = new_anchor + (np.asarray(position) - old_anchor) * stretch
         grip = GRIPS.get(attachment_id)
         if grip and grip[0] in export.names:
             joint = export.names.index(grip[0])
@@ -520,7 +551,8 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
               'materialIndex': material_order.index(role), 'priority': 0} for i, role in enumerate(roles)]
     head_vertices = sorted({int(v) for (_, piece), role in zip(meshes, roles) if role == HEAD for v in piece})
-    attachments, cameras, flags, collision, helpers, speeds = reference(reference_path, export, head_vertices)
+    attachments, cameras, flags, collision, helpers, speeds = reference(reference_path, export, head_vertices,
+                                                                          None if morph else stock_helm(race, sex))
     meta = {
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),
@@ -581,6 +613,11 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
 
 def main():
     args = sys.argv[1:]
+    if args[:1] == ['--stock-helms']:
+        found = {m.stem: own_helm(m) for m in sorted(Path(args[1]).glob('*.m2'))}
+        STOCK_HELMS.write_text(json.dumps({k: v for k, v in found.items() if v}, indent=1) + '\n')
+        print(f'{len(found)} models -> {STOCK_HELMS}')
+        return
     morph = dbc_dir = None
     if '--morph' in args:
         morph = args[args.index('--morph') + 1]

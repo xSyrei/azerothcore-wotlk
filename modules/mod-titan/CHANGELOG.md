@@ -2,8 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-11-30: The Firepit Crowds In
+## 2026-12-02: The Firepit Crowds In
 
+- **Helms fit every race's HD head.** Every race's helm was placed by the Night Elf's head: a Human's sat behind
+  and above the head, a Gnome's around the neck. Each now sits where it did on that race's own original head,
+  sized to the HD one. Client patch (patch-4.MPQ): update it.
+- **Launcher 0.3.15 spots a new client version while open**: it checks every minute, whenever you come back to
+  the window, and right after an install, update or repair, and flags Update at once. No more restarting the
+  launcher after a Repair to see the update.
 - **Every heal and rune effect works at full health.** Effects that followed only the healing that landed (the
   Wellspring's fill, the Wandering Mist's spill-over and their options, the heal procs on Firepit and Cache gear)
   now count the heal as cast, and heals that pick an injured ally (Chi-Ji's Crane's Gust, Dancing Mists, the
