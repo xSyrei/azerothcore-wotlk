@@ -783,13 +783,8 @@ namespace Specs
         Loadouts* data = Loaded(player);
         if (!data)
             return true;
-        Spec const& spec = data->Specs[ActiveSpec(player)];
-        if (spec.Locked)
-            return true;
-        for (auto const& [key, entry] : spec.Entries)
-            if (entry.Locked)
-                return true;
-        return false;
+        // The spec alone: its locked abilities and talents are cleared with the rest of it by the prestige.
+        return data->Specs[ActiveSpec(player)].Locked;
     }
 
     bool IsDormant(Player* player)

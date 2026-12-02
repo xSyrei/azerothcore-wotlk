@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Prestige needs only your specialization unlocked**: locked abilities and talents no longer stop a prestige (it
+  starts the specialization over, clearing them with the rest). A locked specialization still has to be unlocked.
 - **New race: the Void Elf (Alliance).** Exiled elves remade by the Void, starting in Northshire with the Humans
   (Common and Thalassian, Stormwind at Honored). Racials: **Spatial Rift** (open a rift that drifts up to 35 yards
   ahead, then step through it within 8 sec; 2 min cooldown, from when you use it), **Entropic Embrace** (your spells

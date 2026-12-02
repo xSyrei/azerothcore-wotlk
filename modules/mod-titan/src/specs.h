@@ -27,7 +27,8 @@ class Player;
 // Specializations (specs.cpp): a Hero's loadouts of Wildcard abilities and talents, rerolls and locks.
 namespace Specs
 {
-    // A locked specialization, ability or talent: the Hero cannot prestige until it is unlocked.
+    // A locked (active) specialization: the Hero cannot prestige until it is unlocked. Locked abilities and talents do
+    // not stop it (the prestige starts the spec over, them with it).
     bool HasLocks(Player* player);
     // A prestige: the active specialization starts over (the new Hero's, built from level 1); the others keep their
     // builds. Names, icons and the ones bought stay.

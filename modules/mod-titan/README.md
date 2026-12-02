@@ -464,7 +464,8 @@ Emberspark) and IV (50,000) are bought from Silas Darkmoon, in the Darkmoon wind
   learn (a capstone for another capstone), or the talent for another talent. Before the kit locks (level 8) an
   ability is **unlearned for free** instead (Unlearn): its pick comes back, to pick another.
 - **Locks**: right-click, Lock: a locked ability or talent is never rerolled, a locked spec's none are; padlocks show
-  on them. Nothing locked can be prestiged: unlock first. A prestige starts the active spec over (a dormant one is built
+  on them. A locked spec cannot be prestiged: unlock it first (locked abilities and talents do not stop a prestige; it
+  clears them with the rest). A prestige starts the active spec over (a dormant one is built
   by it); the other specs keep their builds (names, icons and the ones bought stay).
 
 ## Legendary Runes
