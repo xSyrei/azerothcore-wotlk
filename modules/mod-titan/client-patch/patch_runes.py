@@ -4175,8 +4175,8 @@ SECOND_BATCH += [
     # The Deathcaller: the Wraiths' buffs only count them (Death Coil costs its Runic Power: a Wraith once made it
     # free, and one nearly always waited).
     buff(94300, 'Rune of the Deathcaller', DEATHCALLER_ICON,
-         "Spell power drives your Death Knight spells. Blood Strike lays Blood Plague and Scourge Strike Rotting "
-         "Plague. Your diseases' ticks raise Wraiths and give Runic Power; Death Coil hurls one (half its damage) "
+         "Spell power drives your Death Knight spells. Blood Strike lays Blood Plague, Plague Strike and Scourge "
+         "Strike Rotting Plague. Your diseases' ticks raise Wraiths and give Runic Power; Death Coil hurls one (half its damage) "
          "and may ready a Death rune.",
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94316, 'Frost Wraith', 'Spell_DeathKnight_FrostFever',
@@ -4187,13 +4187,13 @@ SECOND_BATCH += [
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     flying(94318, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 13),
     flying(94319, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 10755),
-    strike(94320, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 11152),
-    strike(94321, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, VISUAL_MIND_BLAST),
+    flying(94320, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 11152),
+    flying(94321, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, VISUAL_MIND_BLAST),
     dot(94322, 'Bitter Frost', 'Spell_Frost_ChillingBlast', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(94323, 'Bitter Frost', 'Spell_Frost_ChillingBlast', FROST),
-    strike(94324, 'Plague Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 11452),
+    flying(94324, 'Plague Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 11452),
     flying(94325, 'Wraith Strike', 'Spell_Shadow_Haunting', SHADOW, 10755),
-    strike(94326, 'Wraith Bomb', 'Spell_Shadow_CorpseExplode', SHADOW, 11452),
+    flying(94326, 'Wraith Bomb', 'Spell_Shadow_CorpseExplode', SHADOW, 11452),
     harmful(94327, 'Necrotic Mark', 'Spell_Shadow_DeathScream',
             'Takes 10% more Frost and Shadow damage from its deathcaller.', DURATION_8S, aura(AURA_DUMMY, 1, 0),
             SHADOW),
@@ -4247,10 +4247,12 @@ for _spell in SECOND_BATCH:
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += SECOND_BATCH
 # The Wraiths' coils: Death Coil's own missile and impact (spells/DK_DeathCoil, Blizzard's), half again as large, in
-# the Wraith's colors (recolored: icy blue, deep violet), on the hurled Wraiths, their ricochets and rebounds.
+# the Wraith's colors (recolored: icy blue, deep violet), on the hurled Wraiths, their ricochets and rebounds; the
+# violet one on the Wraiths' area strikes too (Plague Wraiths' burst, Wraith Bomb, the waiting Wraiths' strikes):
+# a skull flies to every enemy they reach.
 DEATH_COIL_VISUAL = 10755
 WRAITH_COILS = {'Frost': ((0.45, 0.8, 1.0), 8901, 17044, 15994, (94318, 94320)),
-                'Shadow': ((0.62, 0.25, 1.0), 8903, 17045, 15995, (94319, 94321))}
+                'Shadow': ((0.62, 0.25, 1.0), 8903, 17045, 15995, (94319, 94321, 94324, 94325, 94326))}
 for _kind, (_tint, _effect, _visual_id, _kit, _ids) in WRAITH_COILS.items():
     EFFECTS[f'{_kind}WraithCoil'] = {'model': f'DK_{_kind}WraithCoil', 'effect': _effect, 'shape': 'recolor',
                                      'textures': (), 'scale': 1.6,

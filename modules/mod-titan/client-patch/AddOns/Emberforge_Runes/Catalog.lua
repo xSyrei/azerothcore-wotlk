@@ -3899,8 +3899,8 @@ EmberforgeRunesCatalog = {
       resource = "Wraiths, up to 5",
       core = "Spell power drives your Death Knight spells: for Death Coil, Icy Touch, Howling Blast, Death and " ..
           "Decay and your diseases, each point of spell power counts as 3.5 attack power (when that is more than " ..
-          "your own). Blood Strike infects its target with Blood Plague, and Scourge Strike with Rotting Plague " ..
-          "(Shadow damage every 3 sec for 15 sec). Each tick of your diseases gives 5 Runic Power and raises a " ..
+          "your own). Blood Strike infects its target with Blood Plague, and Plague Strike (in place of its Blood " ..
+          "Plague) and Scourge Strike with Rotting Plague (Shadow damage every 3 sec for 15 sec). Each tick of your diseases gives 5 Runic Power and raises a " ..
           "Wraith at your side: Frost Fever a Frost Wraith, Blood Plague and Rotting Plague a Shadow Wraith (up " ..
           "to 5; each fades after 30 sec). Icy Touch raises a Frost Wraith, and Howling Blast one for each enemy " ..
           "it strikes with your Frost Fever (3 at most). Death Coil infects its target with Blood Plague when it " ..
@@ -3908,7 +3908,7 @@ EmberforgeRunesCatalog = {
           "Wraith with it, a great coil of frost or shadow: the Wraith strikes the coil's target for 50% of the " ..
           "coil's damage as Frost or Shadow damage, then ricochets to another enemy within 15 yards for 25% of " ..
           "that, leaving its disease there.",
-      loop = "Icy Touch, Blood Strike and Scourge Strike keeping all three diseases up; Death Coil with your Runic " ..
+      loop = "Icy Touch, Blood Strike and Plague Strike keeping all three diseases up; Death Coil with your Runic " ..
           "Power whenever a Wraith waits; Horn of Winter on cooldown; Death and Decay on a pack.",
       mods = {
         { name = "Hungering Dead",

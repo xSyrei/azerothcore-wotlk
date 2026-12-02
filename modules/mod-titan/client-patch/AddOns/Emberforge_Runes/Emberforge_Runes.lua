@@ -1385,7 +1385,7 @@ build.pickedCheck:SetPoint("RIGHT", build.pickedText, "LEFT", -10, 0)
 -- Diagnostics: the rune's page on the left (a pill opens it over the build): what the balancing plan does with the
 -- rune bound (Plan.lua, as rune_power.cpp applies it): its own effects and their share, every kit ability it
 -- amplifies and theirs, the rest of the role's output; what builds it and what spends it (the catalog's).
-local DIAG_X, DIAG_Y, DIAG_W, DIAG_H = 225, 476, 390, 690
+local DIAG_X, DIAG_Y, DIAG_W, DIAG_H = 225, 490, 390, 660
 local DIAG_TEXT_WIDTH = DIAG_W - 44
 local DIAG_LARGEST, DIAG_SMALLEST = 19, 13
 build.diag = CreateFrame("Frame", nil, build)
@@ -1474,7 +1474,7 @@ build.diagPill = Pill(build, 200, 44, "Diagnostics", "gold", function()
     view.diagnostics = not view.diagnostics
     ShowBuild()
 end)
-At(build.diagPill, 150, 56)
+At(build.diagPill, 140, 112)                    -- under Rune I and Rune II (52), left with them
 build.diagPill.tip = function(self)
     Tip(self, "Diagnostics", { { "Every ability this rune reaches, and how much the tuning changes each." } })
 end

@@ -10,11 +10,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   could crash and disconnect everyone. They now do it a moment later, once that check is done. The runes: Void
   Knight, Fel Commandment, Unbroken Onslaught, Nightmantle, Venomweaver, Ashen Pyre, Spellblade, Seraphic Form,
   Sworn Aegis, Ursoc's Champion, Echoing Thunder, Iron Reckoning and Stormreaver.
-- **The Deathcaller gains a third plague.** While it is bound, Blood Strike infects with Blood Plague and Scourge
-  Strike with the new **Rotting Plague** (Shadow damage every 3 sec for 15 sec); every tick of it raises a Shadow
-  Wraith and gives Runic Power like your other diseases, and it counts as a disease for your strikes and options.
-  Hurled Wraiths now fly as great coils, half again Death Coil's size: icy blue for Frost Wraiths, violet for Shadow
-  Wraiths. **Death Coil always costs its Runic Power**: a waiting Wraith used to make it free, and one nearly always
+- **The Deathcaller gains a third plague.** While it is bound, Blood Strike infects with Blood Plague, and Plague
+  Strike (in place of its Blood Plague) and Scourge Strike with the new **Rotting Plague** (Shadow damage every 3
+  sec for 15 sec); every tick of it raises a Shadow Wraith and gives Runic Power like your other diseases, and it
+  counts as a disease for your strikes and options. Hurled Wraiths now fly as great coils, half again Death Coil's
+  size: icy blue for Frost Wraiths, violet for Shadow Wraiths; their ricochets fly too, and the Wraiths' area strikes
+  (Plague Wraiths, Wraith Bomb, Restless Dead, Horn and Legion of the Dead) send a skull to every enemy they hit.
+  **Death Coil always costs its Runic Power**: a waiting Wraith used to make it free, and one nearly always
   waited. Client patch: update it.
 - **Spell auras sit on your character again.** On every HD race, shields, auras and ground rings floated about a
   hip's height above the character, and over-the-head marks sat inside the head. Client patch: update it.
@@ -39,8 +41,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   and abilities may raise your damage and healing by 5% for 12 sec), **Chill of Night** (1% less Shadow damage
   taken) and **Preternatural Calm** (your casts are never delayed by damage). Ethereal Connection (cheaper
   transmogrification) arrives with transmogrification. Void Elves wear retail's HD Void Elf models with every hair
-  style (13 for men, 11 for women); the Features slider picks men's beards (7) or women's earrings (4), and every
-  helm fits. Void Elves no longer turn into Orcs once in the world (the server cut their model's number short).
+  style (13 for men, 11 for women); the Features slider picks men's beards (7) or women's earrings (4), each with
+  or without the tentacle ponytail, its void glow flowing along it as in retail, and every helm fits. Void Elves no longer turn into Orcs once in the world (the server cut their model's number short).
   Client patch and server: update them.
 - **Nightmantle: Unseen Blade replaces Premeditated Dark** (a Shade option): Backstab no longer needs you behind
   your target, but costs 75 Energy (talents that lower its cost still do). Premeditated Dark was the weakest option

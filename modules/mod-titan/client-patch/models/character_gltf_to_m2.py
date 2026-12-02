@@ -73,6 +73,17 @@ GEOSETS = {
 ALWAYS = ('Belt', 'Feet', 'Torso', 'HandAttach', 'HeadSwap', 'HeadAttach', 'Headdress', 'Tails', 'Eyes',
           'Eyebrows', 'MiscFeature', 'MiscAccessory', 'Bone/Tail', 'MechagnomeArms', 'MechagnomeLegs')
 OPAQUE, CUT_OUT = (0, 0), (0x4, 1)                      # (render flags, blending mode): two-sided, alpha tested
+GLOW = (0x1 | 0x4 | 0x10, 4)                            # unlit, two-sided, no depth write; additive
+# The Void Elf's tentacles (FacialB): retail paints them from a texture of their own the export leaves unlinked
+# (TENTACLE_IMAGE: their purple band and, beside it, the cyan swirl strip), not from the body texture their meshes
+# name (on it they showed the face and earrings, stretched). Each tentacle is two meshes: the tentacle (its UVs left of
+# TENTACLE_GLOW_U) and its glow over it (the strip, tiled along it), drawn additive with its texture flowing along the
+# tentacle (TENTACLE_FLOW: a texture's height a second, as the glow streams in the game). The texture wraps.
+TENTACLE_RACES = {'VoidElf'}
+TENTACLE_IMAGE = 'data-21.png'
+TENTACLE_GLOW_U = 0.65
+TENTACLE_FLOW = (0.0, -0.35)
+TENTACLES, TENTACLE_GLOW = 'Tentacles', 'TentacleGlow'
 # Old joints (key bones, and the hands and elbows found from the fingers) -> the retail joint of the same name.
 ANCHORS = ['Root', 'SpineLow', 'Waist', 'ShoulderL', 'ShoulderR', 'ArmL', 'ArmR', 'Head', 'Jaw', '_Breath',
            '_Name', '_NameMount']
@@ -142,21 +153,22 @@ GROUPS = {'Hair': 0, 'FacialA': 1, 'FacialB': 2, 'FacialC': 3, 'Gloves': 4, 'Boo
 # Pieces of a full export left out by race and sex. The Void Elf: the ear shapes past the first two (701 under a
 # helm, 702: the features slider's combinations would be four times as many), the eye glows (retail's Eyeglow:
 # additive sprites, drawn alpha-tested here they sat over the eyes as pale patches; the eyes' own texture glows) and
-# the tentacles (retail's FacialB: not wanted).
+# every tentacle but the ponytail (retail's FacialB6: patch_void_elf.py's TENTACLES).
+TENTACLES_LEFT_OUT = {f'FacialB{n}' for n in range(1, 6)}
 FULL_LEFT_OUT = {
-    ('VoidElf', 'Male'): {'Ears3', 'Ears4', 'Eyeglow', 'FacialB'},
-    ('VoidElf', 'Female'): {'Ears3', 'Ears4', 'Eyeglow', 'FacialB'},
+    ('VoidElf', 'Male'): {'Ears3', 'Ears4', 'Eyeglow'} | TENTACLES_LEFT_OUT,
+    ('VoidElf', 'Female'): {'Ears3', 'Ears4', 'Eyeglow'} | TENTACLES_LEFT_OUT,
 }
 # A full export passes the skin's 65535 indices (a submesh's start is 16 bits: Blizzard's own 3.3.5a models stay near
 # 11000, so the client's support for more is unknown): the groups decimated, the share of their triangles kept (their
 # original vertices kept, by fast_simplification's collapses: skin weights and texture seams stay exact).
-DECIMATE = {'Hair': 0.42, 'FacialB': 0.2, 'FacialA': 0.5, 'Piercings': 0.5, 'Boots': 0.3, 'Cloak': 0.3,
+DECIMATE = {'Hair': 0.42, 'FacialA': 0.5, 'Piercings': 0.5, 'Boots': 0.3, 'Cloak': 0.3,
             'Gloves': 0.4, 'Belt': 0.45, 'Pants': 0.45, 'Trousers': 0.45, 'Kneepads': 0.45, 'Wrists': 0.45,
             'Tabard': 0.45}
 DECIMATE_RACES = {'VoidElf'}
-# Groups whose borders may collapse too: the tentacles (retail's FacialB: solid, they hold their shape). Hair keeps its
+# Groups whose borders may collapse too (none now: the one tentacle kept, the ponytail, is whole). Hair keeps its
 # borders (its strips are mostly border: collapsed, they opened holes), as an armor piece its edges.
-DECIMATE_BORDERS = {'FacialB'}
+DECIMATE_BORDERS = set()
 # Hair kept whole over the front of the scalp (its hairline: decimated, the scalp layer opened there): triangles
 # centred above the head joint and ahead of it, in yards from it.
 HAIRLINE = (-0.05, 0.06)        # x (forward) at least, z (up) at least
@@ -650,7 +662,10 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
         image = image_of(export.gltf['meshes'][node['mesh']]['primitives'][0]['material'])
         if 'eyereflect' in image.name:
             continue
-        if body_image in (None, image) and is_body(image):
+        if group == 'FacialB' and race in TENTACLE_RACES and (Path(export_dir) / TENTACLE_IMAGE).exists():
+            glow = float(np.mean(np.mod(export.uv0[np.unique(indices)][:, 0], 1.0))) >= TENTACLE_GLOW_U
+            pieces = [(TENTACLE_GLOW if glow else TENTACLES, indices)]
+        elif body_image in (None, image) and is_body(image):
             body_image = image
             tris = indices.reshape(-1, 3)
             centroid = export.uv0[tris].mean(axis=1)
@@ -686,14 +701,16 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
 
     used_roles = list(dict.fromkeys(roles))
     used_roles.sort(key=lambda r: (r != BODY, r))
-    stems = {HEAD: 'Head', EXTRA: 'Extra', **{t: t for t in others.values()}}
+    stems = {HEAD: 'Head', EXTRA: 'Extra', TENTACLES: TENTACLES, TENTACLE_GLOW: TENTACLES,
+             **{t: t for t in others.values()}}
     stems[BODY] = 'Body'
     textures = [{'fileNameInternal': role, 'type': 1 if role == BODY and not morph else 0,
                  'path': '' if role == BODY and not morph else f'{hd}\\{model_name}{stems[role]}.blp',
                  'wrap': role not in (BODY, HEAD, EXTRA)} for role in used_roles]
     material_order = used_roles
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
-              'materialIndex': material_order.index(role), 'priority': 0} for i, role in enumerate(roles)]
+              'materialIndex': material_order.index(role), 'priority': 1 if role == TENTACLE_GLOW else 0,
+              **({'scroll': TENTACLE_FLOW} if role == TENTACLE_GLOW else {})} for i, role in enumerate(roles)]
     head_vertices = sorted({int(v) for (_, piece), role in zip(meshes, roles) if role == HEAD for v in piece})
     attachments, cameras, flags, collision, helpers, speeds = reference(reference_path, export, head_vertices,
                                                                           None if morph else stock_helm(race, sex))
@@ -701,7 +718,8 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),
         'materials': [{'flags': m[0], 'blendingMode': m[1]} for m in
-                      (OPAQUE if r in (BODY, HEAD, EXTRA) else CUT_OUT for r in material_order)],
+                      (OPAQUE if r in (BODY, HEAD, EXTRA) else GLOW if r == TENTACLE_GLOW else CUT_OUT
+                       for r in material_order)],
         'skin': {'textureUnits': units, 'submeshIds': ids},
         'collisionBox': {'min': collision['min'], 'max': collision['max']},
         'collisionSphereRadius': collision['radius'],
@@ -749,6 +767,12 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
     for image_path, stem in others.items():
         with Image.open(image_path) as image:
             written[stem] = blp.encode(image.convert('RGBA'))
+    if TENTACLES in used_roles or TENTACLE_GLOW in used_roles:        # at most 1024 a side (the client's limit)
+        with Image.open(Path(export_dir) / TENTACLE_IMAGE) as image:
+            image = image.convert('RGBA')
+            shrink = min(1.0, HEAD_SIZE / max(image.size))
+            image = image.resize((int(image.width * shrink), int(image.height * shrink)), Image.LANCZOS)
+            written[TENTACLES] = blp.encode_dxt(image)
     for stem, data in written.items():
         (out_dir / f'{model_name}{stem}.blp').write_bytes(data)
         result[f'{hd}\\{model_name}{stem}.blp'] = out_dir / f'{model_name}{stem}.blp'

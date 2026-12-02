@@ -2760,8 +2760,9 @@ namespace
     // The Deathcaller's tuning (77_Deathcaller.md). Each tick of the Hero's Frost Fever raises a Frost Wraith at their
     // side, each of their Blood Plague and Rotting Plague a Shadow Wraith; Icy Touch a Frost Wraith; Howling Blast one
     // for each enemy it strikes with their Frost Fever (3 a cast). 5 at most, 30 sec each, the oldest giving way. Death
-    // Coil lays Blood Plague where there is none, Blood Strike lays it (or renews it), Scourge Strike lays Rotting
-    // Plague (ROTTING_PLAGUE_TICK of the Wraiths' measure every 3 sec for 15 sec: Blood Plague's on the kit's terms);
+    // Coil lays Blood Plague where there is none, Blood Strike lays it (or renews it), Plague Strike lays Rotting
+    // Plague in its place (its Blood Plague trigger prevented: spell_titan_rune_deathcaller_plague), Scourge Strike
+    // too (ROTTING_PLAGUE_TICK of the Wraiths' measure every 3 sec for 15 sec: Blood Plague's on the kit's terms);
     // Death Coil costs its Runic Power always (a Wraith once made it free: nearly every coil was) and hurls the
     // oldest Wraith: 69% of their Frost or Shadow spell power at the coil's target, then 25% of that to another enemy
     // within 15 yards (the nearest without the Wraith's disease first), its disease left there.
@@ -12879,6 +12880,13 @@ namespace
             Strike(player, target, SPELL_WRAITH_STRIKE, each);
     }
 
+    // Rotting Plague on the enemy (Plague Strike's, Scourge Strike's), its tick from the Wraiths' measure.
+    void RottingPlague(Player* player, Unit* target)
+    {
+        int32 tick = std::max<int32>(1, int32(WraithMeasure(player) * ROTTING_PLAGUE_TICK));
+        player->CastCustomSpell(target, SPELL_ROTTING_PLAGUE, &tick, nullptr, nullptr, true);
+    }
+
     // A spell of the Hero's landing with the Deathcaller (its first rank; crit: whether it crit).
     void DeathcallerHit(Player* player, Unit* target, uint32 spellId, uint32 firstRank, bool crit, uint8& howled,
         float damage)
@@ -12897,10 +12905,7 @@ namespace
         else if (firstRank == SPELL_BLOOD_STRIKE)
             player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
         else if (firstRank == SPELL_SCOURGE_STRIKE)
-        {
-            int32 tick = std::max<int32>(1, int32(WraithMeasure(player) * ROTTING_PLAGUE_TICK));
-            player->CastCustomSpell(target, SPELL_ROTTING_PLAGUE, &tick, nullptr, nullptr, true);
-        }
+            RottingPlague(player, target);
         else if (firstRank == SPELL_HOWLING_BLAST && howled < HOWLING_WRAITHS
             && target->HasAura(SPELL_FROST_FEVER, player->GetGUID()))
         {
@@ -24929,6 +24934,28 @@ class spell_titan_rune_deathcaller : public SpellScript
     uint8 _howled = 0;
 };
 
+// Plague Strike (every rank) with the Deathcaller: Rotting Plague in place of its Blood Plague (its trigger effect).
+class spell_titan_rune_deathcaller_plague : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_deathcaller_plague);
+
+    void Plague(SpellEffIndex effIndex)
+    {
+        Player* player = ReworkedHero(this);
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->HasAura(SPELL_RUNE_DEATHCALLER) || !player->IsValidAttackTarget(target))
+            return;
+        PreventHitDefaultEffect(effIndex);
+        RottingPlague(player, target);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_deathcaller_plague::Plague, EFFECT_2,
+            SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
 // The Thornstorm: Hurricane's cast (its first tick known) and its ticks (Gale of Thorns and Gathering Storm on their
 // own damage; the Thorns torn), Insect Swarm's cast target (Swarming Thorns), Typhoon's hits (Thorned Typhoon).
 class spell_titan_rune_thornstorm : public SpellScript
@@ -26547,6 +26574,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_void_knight_spell);
     RegisterSpellScript(spell_titan_rune_exorcist);
     RegisterSpellScript(spell_titan_rune_deathcaller);
+    RegisterSpellScript(spell_titan_rune_deathcaller_plague);
     RegisterSpellScript(spell_titan_rune_thornstorm);
     RegisterSpellScript(spell_titan_rune_holy_hit);
     RegisterSpellScript(spell_titan_rune_shield_break);

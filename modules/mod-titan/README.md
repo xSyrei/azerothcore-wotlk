@@ -1451,10 +1451,14 @@ the row playable is most of it.
   decimates its heavy groups (`DECIMATE`: hair, armor pieces) with `fast_simplification`'s collapses, on their
   original vertices (skin weights and texture seams exact). Hair keeps its borders and its hairline whole
   (`HAIRLINE`: decimated there, the scalp layer opened). Left out (`FULL_LEFT_OUT`): ear shapes past the first two,
-  the eye glows (additive sprites, drawn as pale patches) and the tentacles (retail's FacialB). Every hair style
-  stays (13 and 11), with the man's 7 beards or the woman's 4 earrings. `patch_void_elf.py` writes a style for each
-  (`HAIR`, `FEATURES`): CharHairGeosets, and in CharacterFacialHairStyles the features slider (labelled Features:
-  8 and 5 with none); the Blood Elf's CharSections rows, the skin the model's, the underwear its own
+  the eye glows (additive sprites, drawn as pale patches) and every tentacle but the ponytail (retail's FacialB6).
+  The tentacle is painted from its own texture (`TENTACLE_IMAGE`, the export's unlinked `data-21`: on the body
+  texture its meshes name it showed the face and earrings, stretched), wrapping; its glow layer (UVs past
+  `TENTACLE_GLOW_U`) additive, its swirl flowing along it (`TENTACLE_FLOW`, a texture transform on a global
+  sequence). Every hair style stays (13 and 11), with the man's 7 beards or the woman's 4 earrings.
+  `patch_void_elf.py` writes a style for each (`HAIR`, `FEATURES`, `TENTACLES`): CharHairGeosets, and in
+  CharacterFacialHairStyles the features slider (labelled Features: each beard or earring with and without the
+  ponytail, 16 and 10); the Blood Elf's CharSections rows, the skin the model's, the underwear its own
   (`models/make_void_underwear.py`: the Blood Elf's cloth on the Void Elf's skin).
 - Server: the same DBC rows, `--sql` into `titan_void_elf_dbc.sql` (`chrraces_dbc`, `faction_dbc`,
   `skillraceclassinfo_dbc`, `skilllineability_dbc`). `titan_void_elf.sql`: creation in Northshire, the Hero's outfit

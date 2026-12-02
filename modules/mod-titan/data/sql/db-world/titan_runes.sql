@@ -1356,10 +1356,11 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 -- The second batch's new runes (runes.cpp): the Exorcist (Exorcism, the Judgements, Holy Shock's and Hammer of
 -- Wrath's hits; Holy Wrath's and Consecration's casts), the Deathcaller (Death Coil's damage, Icy Touch, Howling
--- Blast, Blood Strike, Scourge Strike; Horn of Winter's and Death and Decay's casts) and the Thornstorm (Hurricane's cast and its ticks, Insect
+-- Blast, Blood Strike, Scourge Strike; Plague Strike's Rotting Plague; Horn of Winter's and Death and Decay's
+-- casts) and the Thornstorm (Hurricane's cast and its ticks, Insect
 -- Swarm, Typhoon's hits); every rank.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_exorcist', 'spell_titan_rune_deathcaller',
-    'spell_titan_rune_thornstorm');
+    'spell_titan_rune_deathcaller_plague', 'spell_titan_rune_thornstorm');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-879, 'spell_titan_rune_exorcist'),
 (20271, 'spell_titan_rune_exorcist'),
@@ -1376,6 +1377,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-43265, 'spell_titan_rune_deathcaller'),
 (-45902, 'spell_titan_rune_deathcaller'),
 (-55090, 'spell_titan_rune_deathcaller'),
+(-45462, 'spell_titan_rune_deathcaller_plague'),
 (-16914, 'spell_titan_rune_thornstorm'),
 (42231, 'spell_titan_rune_thornstorm'),
 (42232, 'spell_titan_rune_thornstorm'),
