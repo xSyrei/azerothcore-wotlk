@@ -281,6 +281,10 @@ is not painted).
   the head's stretch (each axis within `HELM_AXIS_SPREAD` of the median), placed from the face and crown. Measured
   twice, on the whole head and on its skull alone (`CRANIUM`, its upper half: no jaw, chin or nose), the larger fit
   kept: the old Gnome's long nose made its head as long as the new one's whole skull, and hats sat back on the brow.
+- **Shoulder pads** are the race's own (`stock_helms.json`'s `shoulders`: each pad's joint, offset, size and turn on
+  the 3.3.5a model), by how much wider the new arms are (`arms`: the HD skeletons keep the old width): an Orc's 1.7,
+  a Gnome's 0.65. Sized from the Night Elf reference by the head's height they were an Orc's 1.16 and a Gnome
+  woman's 0.32. The Blood Elf and Draenei models have no arm key bones: the reference stands in for theirs.
 - Preview: `models/render_creature.py` (the body is texture type 1, no file name in the model; it reads palettized BLPs
   only).
 

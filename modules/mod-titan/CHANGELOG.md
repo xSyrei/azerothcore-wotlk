@@ -12,6 +12,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   waited. Client patch: update it.
 - **Spell auras sit on your character again.** On every HD race, shields, auras and ground rings floated about a
   hip's height above the character, and over-the-head marks sat inside the head. Client patch: update it.
+- **Shoulder pads in proportion on every HD race.** They were sized from the Night Elf's: far too small on Orcs,
+  Gnomes and Dwarves. Each race now wears them at its own original size. Client patch: update it.
 - **Hats fit Gnomes and Dwarves.** Brimmed hats sat back on a Gnome's brow with the skull showing in front, and a
   little high on Dwarves: helms are now sized from the skull as well as the whole head. Client patch: update it.
 - **Every Legendary Rune rebalanced.** Each rune was tuned with the combat simulator so damage runes land near

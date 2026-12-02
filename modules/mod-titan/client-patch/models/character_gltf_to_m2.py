@@ -428,8 +428,44 @@ def own_helm(model_path):
             found = {'helm': [round(v, 4) for v in position]}
             for name, box in boxes.items():
                 found[name] = [[round(float(v), 4) for v in corner] for corner in box]
+            found.update(own_shoulders(model))
             return found
     return None
+
+
+def arms_width(pivots_of):
+    """The distance across a skeleton's arm joints (ArmL to ArmR, sideways), or None: the pads' measure."""
+    left, right = pivots_of('ArmL'), pivots_of('ArmR')
+    return None if left is None or right is None else float(abs(left[1] - right[1]))
+
+
+def own_shoulders(model):
+    """A 3.3.5a character's shoulder pads (stock_helms.json's): each pad's joint (the key bone it hangs from), its
+    offset from that joint, its size and turn; and the arms' width. Nothing without arm joints (the Blood Elf's,
+    the Draenei's): the reference's stands in."""
+    keys = {KEY_BONES[k]: b for b, k in enumerate(model.key_bones) if 0 <= k < len(KEY_BONES)}
+    width = arms_width(lambda name: model.pivots[keys[name]] if name in keys else None)
+    if width is None:
+        return {}
+    found = joints(model)
+    count, offset = struct.unpack_from('<II', model.data, 0xF0)
+    pads = {}
+    for i in range(count):
+        attachment_id, bone = struct.unpack_from('<IH', model.data, offset + 40 * i)
+        if attachment_id not in SHOULDERS:
+            continue
+        at = bone
+        while at not in found and model.parents[at] >= 0:
+            at = model.parents[at]
+        if at not in found:
+            continue
+        position = np.array(struct.unpack_from('<3f', model.data, offset + 40 * i + 8))
+        size, turn = held_scale(model, bone), held_angle(model, bone)
+        pads[str(attachment_id)] = {'joint': found[at],
+                                    'offset': [round(float(v), 4) for v in position - model.pivots[at]],
+                                    'scale': [round(float(v), 4) for v in size] if size is not None else None,
+                                    'turn': [round(float(v), 5) for v in turn] if turn is not None else None}
+    return {'shoulders': pads, 'arms': round(width, 4)} if pads else {}
 
 
 # Each race's own 3.3.5a model (Character\<Race>\<Sex>\<Race><Sex>.m2): its helm attachment and head box. Its
@@ -448,8 +484,9 @@ def stock_helm(race, sex):
     found = json.loads(STOCK_HELMS.read_text()).get(f'{HELMS_OF.get(race, race)}{sex}')
     if not found:
         return None
-    return np.array(found['helm']), {name: (np.array(found[name][0]), np.array(found[name][1]))
-                                     for name in ('head', 'cranium')}
+    return (np.array(found['helm']), {name: (np.array(found[name][0]), np.array(found[name][1]))
+                                      for name in ('head', 'cranium')},
+            {'shoulders': found.get('shoulders', {}), 'arms': found.get('arms')})
 
 
 def reference(model_path, export, head_vertices, own=None):
@@ -477,7 +514,18 @@ def reference(model_path, export, head_vertices, own=None):
         position = struct.unpack_from('<3f', data, offset + 40 * i + 8)
         joint, place = carry(model, export, scale, bone, position, found)
         angle, stretch = held_angle(model, bone), None
-        if attachment_id in SHOULDERS and held_scale(model, bone) is not None:
+        pad = own[2]['shoulders'].get(str(attachment_id)) if own and attachment_id in SHOULDERS else None
+        new_arms = arms_width(lambda name: export.pivots[export.names.index(name)] if name in export.names else None)
+        if pad and own[2]['arms'] and new_arms and pad['joint'] in ANCHORS:
+            # The race's own pads (stock_helms.json's: Blizzard's Orc wears them at 1.7, the Night Elf
+            # reference's 1.25 by the head's height made them 1.16 on an HD Orc's shoulders) from its own joint,
+            # by how much wider the new arms are (the HD skeletons keep the old ones' width, near enough).
+            ratio = new_arms / own[2]['arms']
+            joint = retail_joint(export, pad['joint'])
+            place = export.pivots[joint] + np.array(pad['offset']) * ratio
+            stretch = np.array(pad['scale'] or [1.0, 1.0, 1.0]) * ratio
+            angle = np.array(pad['turn']) if pad['turn'] else None
+        elif attachment_id in SHOULDERS and held_scale(model, bone) is not None:
             # The pads at the old race's size, by how much smaller or larger the new race is than the reference's
             # (the old model's own, or the Night Elf one standing in for it): retail's joint holds no size of its own.
             stretch = held_scale(model, bone) * scale
