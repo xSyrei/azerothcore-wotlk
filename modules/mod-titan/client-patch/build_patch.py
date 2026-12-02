@@ -163,6 +163,12 @@ def main():
                     continue
                 name = f.name.replace(f'{race}{sex}', f'{race}{sex}HD', 1) if f.suffix in ('.m2', '.skin') else f.name
                 characters.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
+        # The Void Elf's underwear (models/make_void_underwear.py: the Blood Elf's cloth on its own skin), in HD\\ beside
+        # its skin (patch_void_elf.py's CharSections rows name them)
+        for png in sorted((HERE / 'models' / 'voidelf_underwear').glob('*.png')):
+            sex = 'Female' if 'Female' in png.stem else 'Male'
+            with Image.open(png) as image:
+                characters.append((f'Character\\VoidElf\\{sex}\\HD\\{png.stem}.blp', blp.encode(image.convert('RGBA'))))
 
         for name, folder in MOUNT_TEXTURES:
             with Image.open(HERE / 'mounts' / f'{name}.png') as image:
@@ -232,6 +238,8 @@ def main():
         own = {spell['id']: 'MONK' if spell['id'] in monk else 'DEMONHUNTER' for spell in patch_spells.SPELLS}
         own.update(patch_spells.patch_runes.SPELL_CLASSES)         # the abilities runes teach, their class's
         own.update(patch_spells.patch_player.SPELL_CLASSES)        # Wildcard's own abilities (Poisons: the Rogue's)
+        for spell_id in patch_spells.patch_player.GENERAL_SPELLS:  # racials: no class, the General tab
+            own.pop(spell_id, None)
         spell_classes_lua = spell_classes.build(dbc_dir, own)
         entries.append(('Interface\\FrameXML\\EmberforgeSpellClasses.lua', spell_classes_lua.encode()))
 

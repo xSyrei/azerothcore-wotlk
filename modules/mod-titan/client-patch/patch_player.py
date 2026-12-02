@@ -240,8 +240,10 @@ SPELLS += [
 SPELLS[[_s['id'] for _s in SPELLS].index(94601)]['set'] = {**RACIAL, 'ProcFlags': PROC_DONE_ABILITIES_AND_SPELLS,
                                                             'ProcChance': 100}
 
-# The spellbook's class tab (interface/spell_classes.py, build_patch.py).
+# The spellbook's class tab (interface/spell_classes.py, build_patch.py), and the spells of no class: the General tab
+# (the Void Elf's racials).
 SPELL_CLASSES = {90610: 'ROGUE'}
+GENERAL_SPELLS = set(range(94600, 94606))
 
 ICONS = [ICON] + [icon for _, _, icon, _ in ROLES] + [PRESTIGE_ICON, POISONS_ICON, SPATIAL_RIFT_ICON, ENTROPIC_ICON,
                                                        CHILL_ICON, CALM_ICON, ETHEREAL_ICON]

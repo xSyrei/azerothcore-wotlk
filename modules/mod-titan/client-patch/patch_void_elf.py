@@ -70,8 +70,11 @@ COPIED = [('NameGen.dbc', 4, 2, True, VOICE_OF), ('EmotesTextSound.dbc', 5, 2, T
 HAIR = {0: [1, 2, 3, 5, 6, 7, 12], 1: [1, 2, 4, 5, 6, 9, 10, 11]}
 FEATURES = {0: (0, [2, 3, 4, 5, 6, 7, 8]), 1: (1, [1, 2, 3, 4])}
 EARS = 2
-SECTION_SKIN, SECTION_FACIAL, SECTION_HAIR = 0, 2, 3
+SECTION_SKIN, SECTION_FACIAL, SECTION_HAIR, SECTION_UNDERWEAR = 0, 2, 3, 4
 SKIN = 'Character\\VoidElf\\{0}\\HD\\VoidElf{0}Skin.blp'
+# The underwear's two textures (pelvis, torso): the Blood Elf's cloth on the Void Elf's skin (make_void_underwear.py)
+UNDERWEAR = ('Character\\VoidElf\\{0}\\HD\\VoidElf{0}NakedPelvisSkin.blp',
+             'Character\\VoidElf\\{0}\\HD\\VoidElf{0}NakedTorsoSkin.blp')
 # The race-masked tables: (file, fields, mask fields, skill line field or None, server table)
 MASKED = [('Faction.dbc', 57, (2, 3, 4, 5), None, 'faction_dbc'),
           ('SkillRaceClassInfo.dbc', 8, (2,), 1, 'skillraceclassinfo_dbc'),
@@ -171,8 +174,11 @@ def look(source, out):
             continue
         if section == SECTION_FACIAL and variation > len(FEATURES[sex][1]):
             continue
+        gender = 'Male' if sex == 0 else 'Female'
         if section == SECTION_SKIN:
-            row[4] = sections.add_string(SKIN.format('Male' if sex == 0 else 'Female'))
+            row[4] = sections.add_string(SKIN.format(gender))
+        if section == SECTION_UNDERWEAR:
+            row[4], row[5] = (sections.add_string(t.format(gender)) for t in UNDERWEAR)
         keep.append(row)
     sections.rows = keep
     sections.save(out / 'CharSections.dbc')
