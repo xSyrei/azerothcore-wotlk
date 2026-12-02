@@ -139,11 +139,13 @@ GROUPS = {'Hair': 0, 'FacialA': 1, 'FacialB': 2, 'FacialC': 3, 'Gloves': 4, 'Boo
           'Piercings': 3}             # earrings: the third facial group, as the Blood Elf woman's
 # Pieces of a full export left out by race and sex: what 3.3.5a's one features slider has no room for, and what
 # would pass the skin's 65535 indices (a submesh's start is 16 bits). The Void Elf: their hair pieces hanging behind
-# (retail's FacialB), the ear shapes past the first two (701 under a helm, 702), and the heaviest hair styles (the
-# man keeps 7 of 13 and his beards, the woman 8 of 11 and her earrings).
+# (retail's FacialB), the ear shapes past the first two (701 under a helm, 702), the heaviest hair styles (the man
+# keeps 7 of 13 and his beards, the woman 8 of 11 and her earrings) and the eye glows (retail's Eyeglow: additive
+# sprites, drawn alpha-tested here they sat over the eyes as pale patches; the eyes' own texture glows).
 FULL_LEFT_OUT = {
-    ('VoidElf', 'Male'): {'FacialB', 'Ears3', 'Ears4', 'Hair4', 'Hair8', 'Hair9', 'Hair10', 'Hair11', 'Hair13'},
-    ('VoidElf', 'Female'): {'FacialB', 'Ears3', 'Ears4', 'Hair3', 'Hair7', 'Hair8'},
+    ('VoidElf', 'Male'): {'FacialB', 'Ears3', 'Ears4', 'Hair4', 'Hair8', 'Hair9', 'Hair10', 'Hair11', 'Hair13',
+                          'Eyeglow'},
+    ('VoidElf', 'Female'): {'FacialB', 'Ears3', 'Ears4', 'Hair3', 'Hair7', 'Hair8', 'Eyeglow'},
 }
 # Retail-only groups whose every piece shows (the head is HeadSwap2, its neck HeadSwap1), not only the first.
 ALWAYS_ALL = ('HeadSwap',)
