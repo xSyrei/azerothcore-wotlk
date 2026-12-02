@@ -97,7 +97,7 @@ HD_CHARACTERS = [('BloodElf', 'Male'), ('BloodElf', 'Female'), ('Draenei', 'Male
                  ('Dwarf', 'Male'), ('Dwarf', 'Female'), ('Gnome', 'Female'), ('Human', 'Male'), ('Human', 'Female'),
                  ('NightElf', 'Male'), ('NightElf', 'Female'), ('Orc', 'Male'), ('Orc', 'Female'), ('Scourge', 'Male'),
                  ('Scourge', 'Female'), ('Tauren', 'Male'), ('Tauren', 'Female'), ('Gnome', 'Male'), ('Troll', 'Male'),
-                 ('Troll', 'Female')]
+                 ('Troll', 'Female'), ('VoidElf', 'Male'), ('VoidElf', 'Female')]
 # (folder in models/morphs, model name): morph displays (patch_creatures.py: 90212 the Void Elf woman)
 MORPHS = [('voidelf_female', 'VoidElfFemale')]
 # Mount textures (mounts/<name>.png): in the model's folder, beside Blizzard's own, as a retextured display names them

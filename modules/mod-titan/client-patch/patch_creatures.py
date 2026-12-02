@@ -56,9 +56,15 @@ CREATURES = [
     # (90212): a Blood Elf woman's.
     (90212, 3512, 'Creature\\VoidElfFemale\\VoidElfFemale.mdx', 2209, 15475, 1.0, 1,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
+    # The Void Elf's players (race 9, patch_void_elf.py's ChrRaces displays): retail's HD models (models/characters_hd,
+    # build_patch.py), copying the Blood Elf's (sounds, size).
+    (90214, 3514, 'Character\\VoidElf\\Male\\HD\\VoidElfMaleHD.mdx', 2208, 15476, 1.0, 0,
+     (-0.6, -0.6, 0.0, 0.6, 0.6, 2.3)),
+    (90215, 3515, 'Character\\VoidElf\\Female\\HD\\VoidElfFemaleHD.mdx', 2209, 15475, 1.0, 1,
+     (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
 ]
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,
-                90209: 0, 90210: 90211, 90211: 90210, 90212: 0}
+                90209: 0, 90210: 90211, 90211: 90210, 90212: 0, 90214: 90215, 90215: 90214}
 BOUNDING_RADIUS = 0.6
 COMBAT_REACH = 2.0
 EXTRA_FIELDS = 21

@@ -135,7 +135,18 @@ def mesh_names(export):
 # woman's 3.3.5a hair styles 0-14 are geosets 2-16, retail's Hair2-16; boots 501-510, cloaks 1502-1519). Retail-only
 # groups (feet, torso, hands, head, limbs) show their first piece always and drop the rest.
 GROUPS = {'Hair': 0, 'FacialA': 1, 'FacialB': 2, 'FacialC': 3, 'Gloves': 4, 'Boots': 5, 'Ears': 7, 'Wrists': 8,
-          'Kneepads': 9, 'Chest': 10, 'Pants': 11, 'Tabard': 12, 'Trousers': 13, 'Cloak': 15, 'Eyeglow': 17, 'Belt': 18}
+          'Kneepads': 9, 'Chest': 10, 'Pants': 11, 'Tabard': 12, 'Trousers': 13, 'Cloak': 15, 'Eyeglow': 17, 'Belt': 18,
+          'Piercings': 3}             # earrings: the third facial group, as the Blood Elf woman's
+# Pieces of a full export left out by race and sex: what 3.3.5a's one features slider has no room for, and what
+# would pass the skin's 65535 indices (a submesh's start is 16 bits). The Void Elf: their hair pieces hanging behind
+# (retail's FacialB), the ear shapes past the first two (701 under a helm, 702), and the heaviest hair styles (the
+# man keeps 7 of 13 and his beards, the woman 8 of 11 and her earrings).
+FULL_LEFT_OUT = {
+    ('VoidElf', 'Male'): {'FacialB', 'Ears3', 'Ears4', 'Hair4', 'Hair8', 'Hair9', 'Hair10', 'Hair11', 'Hair13'},
+    ('VoidElf', 'Female'): {'FacialB', 'Ears3', 'Ears4', 'Hair3', 'Hair7', 'Hair8'},
+}
+# Retail-only groups whose every piece shows (the head is HeadSwap2, its neck HeadSwap1), not only the first.
+ALWAYS_ALL = ('HeadSwap',)
 # The pieces 3.3.5a items can turn on (the most of each group in ItemDisplayInfo's geoset groups, by slot): retail's
 # others (boots 6-10, cloaks 7-19) never show and would pass the skin's 65535 indices. Hair: the race's 3.3.5a styles
 # (CharHairGeosets.dbc, --dbc), when known.
@@ -169,6 +180,8 @@ def full_geosets_of(name, indices, race, sex, hairs=None):
     number = int(name[len(group):] or 0)
     if (group == 'Hair' and hairs is not None and number not in hairs) or number > ITEM_MOST.get(group, 99):
         return None
+    if {name, group} & FULL_LEFT_OUT.get((race, sex), set()):
+        return None
     if group == 'Geoset':
         return None if len(np.unique(indices)) <= 4 else [0]
     if race == 'Scourge' and group in ('FacialA', 'FacialB', 'FacialC'):
@@ -176,7 +189,7 @@ def full_geosets_of(name, indices, race, sex, hairs=None):
     if group in GROUPS:
         return [number if group == 'Hair' else GROUPS[group] * 100 + number]
     if group in ALWAYS:
-        return [0] if number == 1 else None
+        return [0] if number == 1 or group in ALWAYS_ALL else None
     if group.startswith('EyeGlowB'):
         return None
     return 'unknown'
@@ -363,10 +376,14 @@ def own_helm(model_path):
 STOCK_HELMS = Path(__file__).with_name('stock_helms.json')
 
 
+# Races wearing another's helms (their ChrRaces prefix: patch_void_elf.py), fitted from that race's head.
+HELMS_OF = {'VoidElf': 'BloodElf'}
+
+
 def stock_helm(race, sex):
     if not STOCK_HELMS.exists():
         return None
-    found = json.loads(STOCK_HELMS.read_text()).get(f'{race}{sex}')
+    found = json.loads(STOCK_HELMS.read_text()).get(f'{HELMS_OF.get(race, race)}{sex}')
     return (np.array(found['helm']), (np.array(found['head'][0]), np.array(found['head'][1]))) if found else None
 
 

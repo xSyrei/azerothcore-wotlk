@@ -1430,9 +1430,16 @@ the row playable is most of it.
   SkillRaceClassInfo and SkillLineAbility, wherever the Human's bit is in a race mask, the Void Elf's (256) is too:
   starting reputations (Stormwind at Honored, as a Human), weapon and armor skills, Common, the Alliance's mage
   portals; never the Human's racials (skill line 754). Thalassian is added as the Blood Elf's. The look (CharSections,
-  CharHairGeosets, CharacterFacialHairStyles), random names and voice are the Blood Elf's rows copied (the Void Elf
-  wears the HD Blood Elf's displays until its own models). `patch_hero_class.py` lists race 9 for the Hero and its
-  starting outfit.
+  CharHairGeosets, CharacterFacialHairStyles) is its own (below); random names and voice are the Blood Elf's rows
+  copied. The race prefix is the Blood Elf's (`Be`): helms are chosen by it, and there are no Void Elf helms in
+  3.3.5a. `patch_hero_class.py` lists race 9 for the Hero and its starting outfit.
+- Models: retail's HD Void Elf, man and woman, exported with every geoset (`models/characters_hd/voidelf_*`,
+  displays 90214 and 90215 in `patch_creatures.py`; helms fitted from the Blood Elf's stock head). A full export
+  passes the skin's 65535 indices, so `character_gltf_to_m2.py` leaves out (`FULL_LEFT_OUT`) the hair pieces hanging
+  behind (retail's FacialB: 3.3.5a's one features slider has no room for them), ear shapes past the first two and
+  the heaviest hair styles: the man keeps 7 of 13 hair styles and his 7 beards (the features slider), the woman 8 of
+  11 and her 4 earrings. `patch_void_elf.py` writes a style for each (`HAIR`, `FEATURES`): CharHairGeosets,
+  CharacterFacialHairStyles, and the Blood Elf's CharSections rows trimmed to as many styles, the skin the model's.
 - Server: the same DBC rows, `--sql` into `titan_void_elf_dbc.sql` (`chrraces_dbc`, `faction_dbc`,
   `skillraceclassinfo_dbc`, `skilllineability_dbc`). `titan_void_elf.sql`: creation in Northshire, the Hero's outfit
   and action bar, the Blood Elf's base stats, Thalassian; the same Human-bit rule on quests, items, `spell_area`,
@@ -1441,7 +1448,8 @@ the row playable is most of it.
 - Character creation (`interface/GlueXML`): an 11th race button (`MAX_RACES` 11), the Void Elf's own icon pair
   (`interface/art/RaceVoidElf.png`: Blizzard's Blood Elf icons in void colours, `RACE_ICON_TEXTURES`), Northshire's
   background (`RACE_BACKGROUNDS`: Blizzard made none for race 9), its lore and racials (`GlueStrings.lua`).
-- Racials (`client-patch/patch_player.py`, `src/void_elf.cpp`, taught at every login):
+- Racials (`client-patch/patch_player.py`, `src/void_elf.cpp`, taught at every login; Entropic Embrace's, Chill of
+  Night's and Ethereal Connection's icons are retail's, `icons/spells/Ability_Racial_*.png`):
   - **Spatial Rift** (94600): opens a rift (913700, a small shadow portal) that drifts up to 35 yards ahead,
     stopping at walls; cast again within 8 sec to step through it. The 2 min cooldown starts when the rift is used
     or collapses (after 8 sec, or the Hero more than 50 yards from it).

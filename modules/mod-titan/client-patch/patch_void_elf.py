@@ -9,8 +9,11 @@ world server reads over its DBC files):
 - Faction, SkillRaceClassInfo and SkillLineAbility: wherever the Human's bit is in a race mask, the Void Elf's is too
   (Alliance and all-race masks are the Human's and more: starting reputations, weapon and armor skills, Common), but
   for the Human's own racials (skill line 754). Thalassian (skill 137, its spell) the Blood Elf's way.
-- The look (until the Void Elf's own models: CharSections, CharHairGeosets, CharacterFacialHairStyles), names
-  (NameGen) and voice (EmotesTextSound, VocalUISounds): the Blood Elf's rows, copied to race 9 (VOICE_OF).
+- The look: retail's HD Void Elf models (models/characters_hd/voidelf_*, patch_creatures.py's displays 90214 and
+  90215). CharHairGeosets: a style for each hair piece the converter kept (HAIR); CharacterFacialHairStyles: none and
+  the man's beards or the woman's earrings (FEATURES); CharSections: the Blood Elf's rows (as many hair and feature
+  styles as those), the skin the model's own (character_gltf_to_m2.py's Skin.blp).
+- Names (NameGen) and voice (EmotesTextSound, VocalUISounds): the Blood Elf's rows, copied to race 9 (VOICE_OF).
 The world data (quests', items' and the rest's race masks; creation; racials): data/sql/db-world/titan_void_elf.sql.
 
 Runs after patch_characters.py (it copies that script's CharSections / CharHairGeosets rows from the output folder;
@@ -31,7 +34,7 @@ VOID_BIT = 1 << (VOID_ELF - 1)
 HUMAN_BIT = 1                           # race 1
 BLOOD_ELF = 10
 BLOOD_ELF_BIT = 1 << (BLOOD_ELF - 1)
-LOOK_OF = BLOOD_ELF                     # the customization rows copied (until the Void Elf's own models)
+LOOK_OF = BLOOD_ELF                     # CharSections: its skin colors, hair colors and underwear rows
 VOICE_OF = BLOOD_ELF                    # names, emote voices and error voices
 HUMAN_RACIALS = 754                     # SkillLine "Racial - Human": never the Void Elf's
 THALASSIAN = 137                        # SkillLine "Language: Thalassian"
@@ -45,21 +48,30 @@ VOID_ELF_ROW = {
     'Flags': 0xC,                       # playable, as every player race
     'FactionID': 1,                     # the Human's faction template (Alliance, PLAYER Human)
     'ExplorationSound': 4142,           # the Blood Elf's
-    'MaleDisplay': 15476,               # the Blood Elf's displays (HD) until the Void Elf's own
-    'FemaleDisplay': 15475,
+    'MaleDisplay': 90214,               # the HD Void Elf (patch_creatures.py)
+    'FemaleDisplay': 90215,
     'BaseLanguage': 7,                  # Common: an Alliance race
     'Cinematic': 0,                     # no intro cinematic
     'Alliance': 0,
     'Expansion': 1,
 }
-STRINGS = {'ClientPrefix': 'Ve', 'ClientFilestring': 'VoidElf'}
+# The prefix names the race's helm models (Helm_Plate_D_01_BeM): the Blood Elf's, as retail's Void Elf wears them
+# (there are no Void Elf helms in 3.3.5a: another prefix drew none). The file name keys the creation screen's icon.
+STRINGS = {'ClientPrefix': 'Be', 'ClientFilestring': 'VoidElf'}
 NAME_TEXT = 'Void Elf'
 FACIAL_HAIR_TEXT = ('NORMAL', 'EARRINGS', 'NORMAL')     # the Blood Elf's labels
 
-# The tables copied from the look's and voice's race: (file, fields, race field, has an ID first)
-COPIED = [('CharSections.dbc', 10, 1, True, LOOK_OF), ('CharHairGeosets.dbc', 6, 1, True, LOOK_OF),
-          ('CharacterFacialHairStyles.dbc', 8, 0, False, LOOK_OF), ('NameGen.dbc', 4, 2, True, VOICE_OF),
-          ('EmotesTextSound.dbc', 5, 2, True, VOICE_OF), ('VocalUISounds.dbc', 7, 2, True, VOICE_OF)]
+# The tables copied from the voice's race: (file, fields, race field, has an ID first)
+COPIED = [('NameGen.dbc', 4, 2, True, VOICE_OF), ('EmotesTextSound.dbc', 5, 2, True, VOICE_OF),
+          ('VocalUISounds.dbc', 7, 2, True, VOICE_OF)]
+# The styles (by sex, 0 the man): the hair geosets the converter kept (character_gltf_to_m2.py's FULL_LEFT_OUT: a
+# style each, in order), and the features: none, then the man's beards (retail's FacialA, the first facial group:
+# CharacterFacialHairStyles' first geoset) or the woman's earrings (Piercings, the third: its second). Ears: 702.
+HAIR = {0: [1, 2, 3, 5, 6, 7, 12], 1: [1, 2, 4, 5, 6, 9, 10, 11]}
+FEATURES = {0: (0, [2, 3, 4, 5, 6, 7, 8]), 1: (1, [1, 2, 3, 4])}
+EARS = 2
+SECTION_SKIN, SECTION_FACIAL, SECTION_HAIR = 0, 2, 3
+SKIN = 'Character\\VoidElf\\{0}\\HD\\VoidElf{0}Skin.blp'
 # The race-masked tables: (file, fields, mask fields, skill line field or None, server table)
 MASKED = [('Faction.dbc', 57, (2, 3, 4, 5), None, 'faction_dbc'),
           ('SkillRaceClassInfo.dbc', 8, (2,), 1, 'skillraceclassinfo_dbc'),
@@ -142,6 +154,48 @@ def copied(dbc, race_field, has_id, source_race):
         dbc.rows.append(new)
 
 
+def look(source, out):
+    """CharSections, CharHairGeosets and CharacterFacialHairStyles for the Void Elf."""
+    def read(name, fields):
+        return Dbc(out / name if (out / name).exists() else source / name, fields)
+
+    sections = read('CharSections.dbc', 10)
+    copied(sections, 1, True, LOOK_OF)
+    keep = []
+    for row in sections.rows:
+        if row[1] != VOID_ELF:
+            keep.append(row)
+            continue
+        sex, section, variation = row[2], row[3], row[8]
+        if section == SECTION_HAIR and variation >= len(HAIR[sex]):
+            continue
+        if section == SECTION_FACIAL and variation > len(FEATURES[sex][1]):
+            continue
+        if section == SECTION_SKIN:
+            row[4] = sections.add_string(SKIN.format('Male' if sex == 0 else 'Female'))
+        keep.append(row)
+    sections.rows = keep
+    sections.save(out / 'CharSections.dbc')
+
+    hair = read('CharHairGeosets.dbc', 6)
+    hair.rows = [r for r in hair.rows if r[1] != VOID_ELF]
+    next_id = max(r[0] for r in hair.rows) + 1
+    for sex, geosets in HAIR.items():
+        for variation, geoset in enumerate(geosets):
+            hair.rows.append([next_id, VOID_ELF, sex, variation, geoset, 0])
+            next_id += 1
+    hair.save(out / 'CharHairGeosets.dbc')
+
+    facial = read('CharacterFacialHairStyles.dbc', 8)
+    facial.rows = [r for r in facial.rows if r[0] != VOID_ELF]
+    for sex, (field, pieces) in FEATURES.items():
+        for variation, piece in enumerate([0] + pieces):
+            geosets = [0, 0, 0, 0, EARS]
+            geosets[field] = piece
+            facial.rows.append([VOID_ELF, sex, variation, *geosets])
+    facial.save(out / 'CharacterFacialHairStyles.dbc')
+
+
 def columns(table):
     """(name, kind) of a *_dbc table's columns, in order: kind 's' text, 'f' float, 'i' integer."""
     text = (BASE_SQL / f'{table}.sql').read_text()
@@ -205,6 +259,9 @@ def main():
             sql.append(sql_rows(dbc, table, rows[start:start + 500]))
         print(f'Wrote {out / name} ({len(rows)} rows with the {NAME_TEXT}\'s bit)')
 
+    look(source, out)
+    print(f'Wrote the {NAME_TEXT}\'s look: {len(HAIR[0])} and {len(HAIR[1])} hair styles, '
+          f'{len(FEATURES[0][1]) + 1} and {len(FEATURES[1][1]) + 1} features')
     for name, fields, race_field, has_id, source_race in COPIED:
         dbc = read(name, fields)
         copied(dbc, race_field, has_id, source_race)

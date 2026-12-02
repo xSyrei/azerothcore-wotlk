@@ -197,9 +197,11 @@ SHADOW = 0x20
 DURATION_12S = 29
 # Spells and abilities dealing damage or healing (melee and ranged abilities, harmful and helpful spells).
 PROC_DONE_ABILITIES_AND_SPELLS = 0x10 | 0x100 | 0x4000 | 0x10000
+# Entropic Embrace's, Chill of Night's and Ethereal Connection's: retail's (icons/spells/); Spatial Rift and
+# Preternatural Calm the client's own.
 SPATIAL_RIFT_ICON, ENTROPIC_ICON, CHILL_ICON, CALM_ICON, ETHEREAL_ICON = (
-    'Spell_Shadow_DemonicCircleTeleport', 'Spell_Shadow_Twilight', 'Spell_Shadow_ChillTouch', 'Spell_Nature_Sleep',
-    'Spell_Arcane_PortalDarnassus')
+    'Spell_Shadow_DemonicCircleTeleport', 'Ability_Racial_EntropicEmbrace', 'Ability_Racial_ChillofNight',
+    'Spell_Nature_Sleep', 'Ability_Racial_EtherealConnection')
 RACIAL = {**OWN, 'Attributes': SPELL_ATTR0_IS_ABILITY | SPELL_ATTR0_PASSIVE, 'AttributesEx': 0,
           'AttributesEx3': SPELL_ATTR3_ALLOW_AURA_WHILE_DEAD}
 
