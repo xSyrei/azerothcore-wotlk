@@ -164,6 +164,7 @@ for _, rune in ipairs(EmberforgeRunesCatalog) do
     end
 end
 dofile(DIR .. "Art.lua")
+dofile(DIR .. "Plan.lua")
 dofile(DIR .. "Emberforge_Runes.lua")
 local frame = EmberforgeLegendaryRunes
 local view, debug = EmberforgeRunes_View, EmberforgeRunes_Debug
@@ -432,6 +433,24 @@ check(lastSent() == "PICK,21,0,1", "accepting sends PICK,21 for the first rune")
 server("N,21,1,3,686+29722")
 server("S,10,10,1,21,0,0,0,21,0")
 check(view.mode == "build" and build.target == 1 and view.active == 1, "bound: its build, the first slot to choose")
+check(not build.diag.shown and build.diagPill.label.text == "Diagnostics", "Diagnostics starts closed")
+build.diagPill:Click()
+check((build.diag.body.text or ""):find("not tuned yet", 1, true), "a rune the plan leaves out: as its words say")
+build.diagPill:Click()
+local felPlan = { role = "damage", scale = 0.8, amplify = 1.3, kit = 1.1, amplified = { "Chaos Bolt", "Shadow Bolt" },
+    own = { "Chaos Bolt Volley", "Fel Command" } }
+EMBERFORGE_RUNE_PLAN["fel commandment"] = felPlan
+build.diagPill:Click()
+local page = build.diag.body.text or ""
+check(build.diag.shown and build.diagPill.label.text == "Hide diagnostics" and page:find("Damage rune", 1, true)
+    and page:find("Amplified abilities", 1, true) and page:find(felPlan.amplified[1], 1, true)
+    and page:find(felPlan.amplified[2], 1, true) and page:find(felPlan.own[1], 1, true) and page:find("130%", 1, true)
+    and page:find("Built from", 1, true),
+    "Diagnostics: the rune's role, its own effects, every amplified ability and how it plays")
+check(build.diag.body.fontSize >= 13 and build.diag.body.fontSize <= 19, "its words sized to fit the page")
+build.diagPill:Click()
+check(not build.diag.shown and build.diagPill.label.text == "Diagnostics", "and it closes again")
+EMBERFORGE_RUNE_PLAN["fel commandment"] = nil
 local options = build.options
 check(options[1].name.text == "Infernal Pact" and options[1].text.text:find("twice as often")
     and options[1].ability.text == "Y O U R  D E M O N", "the modifiers in the mockup's words")

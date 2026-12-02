@@ -1396,7 +1396,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   scale alone. Two runes bound: a spell of either's takes its own rune's scale, anything else the larger of what the
   bound runes of that role give. Damage on creatures only (as simulated); heals and shields on anyone.
   `tools/sim/plan_to_server.py <plan> <its After run> <Spell.dbc dir>` writes the header and the Runes window's
-  account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning).
+  account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning;
+  Diagnostics, top left of a rune's page, lists its role, shares, every amplified ability and its own effects).
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

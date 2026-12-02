@@ -12,6 +12,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   waited. Client patch: update it.
 - **Spell auras sit on your character again.** On every HD race, shields, auras and ground rings floated about a
   hip's height above the character, and over-the-head marks sat inside the head. Client patch: update it.
+- **Rune Diagnostics.** A rune's page has a Diagnostics button at the top left: it lists every ability the rune
+  amplifies and by how much, the rune's own effects and their share, what happens to the rest of your kit, and
+  what builds and spends the rune. The tuning on the medallion's tooltip shows again (it was hidden with the rest
+  of the UI). Client patch: update it.
 - **Shoulder pads in proportion on every HD race.** They were sized from the Night Elf's: far too small on Orcs,
   Gnomes and Dwarves. Each race now wears them at its own original size. Client patch: update it.
 - **Hats fit Gnomes and Dwarves.** Brimmed hats sat back on a Gnome's brow with the skull showing in front, and a

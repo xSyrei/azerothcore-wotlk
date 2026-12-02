@@ -505,15 +505,16 @@ local function Medal(parent, size)
         if not tuning then
             return
         end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("Tuning", GOLDEN[1], GOLDEN[2], GOLDEN[3])
+        EmberforgeRunesTip:SetOwner(self, "ANCHOR_RIGHT")
+        EmberforgeRunesTip:AddLine("Tuning", GOLDEN[1], GOLDEN[2], GOLDEN[3])
         for _, line in ipairs(tuning) do
-            GameTooltip:AddDoubleLine(line[1], line[2], 0.85, 0.85, 0.85, 1, 1, 1)
+            EmberforgeRunesTip:AddDoubleLine(line[1], line[2], 0.85, 0.85, 0.85, 1, 1, 1)
         end
-        GameTooltip:AddLine("Shares of what the rune's words say: its numbers are tuned by these.", 0.6, 0.6, 0.6, true)
-        GameTooltip:Show()
+        EmberforgeRunesTip:AddLine("Shares of what the rune's words say. Diagnostics (top left) lists every ability.",
+            0.6, 0.6, 0.6, true)
+        EmberforgeRunesTip:Show()
     end)
-    medal:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    medal:SetScript("OnLeave", function() EmberforgeRunesTip:Hide() end)
     return medal
 end
 
@@ -1381,6 +1382,103 @@ build.pickedText = Text(build.picked, SANS, 22, CREAM)
 build.pickedText:SetPoint("CENTER", 14, 0)
 build.pickedCheck:SetPoint("RIGHT", build.pickedText, "LEFT", -10, 0)
 
+-- Diagnostics: the rune's page on the left (a pill opens it over the build): what the balancing plan does with the
+-- rune bound (Plan.lua, as rune_power.cpp applies it): its own effects and their share, every kit ability it
+-- amplifies and theirs, the rest of the role's output; what builds it and what spends it (the catalog's).
+local DIAG_X, DIAG_Y, DIAG_W, DIAG_H = 225, 476, 390, 690
+local DIAG_TEXT_WIDTH = DIAG_W - 44
+local DIAG_LARGEST, DIAG_SMALLEST = 19, 13
+build.diag = CreateFrame("Frame", nil, build)
+build.diag:SetFrameLevel(build:GetFrameLevel() + 20)
+At(build.diag, DIAG_X, DIAG_Y, DIAG_W, DIAG_H)
+build.diag:EnableMouse(true)                        -- over the modifiers' first column: clicks stay here
+Box(build.diag, "UiBoxFill", 16, "BACKGROUND"):Color(0.05, 0.04, 0.08, 0.94)
+Box(build.diag, "UiBoxEdge", 16, "BORDER"):Color(GOLD[1], GOLD[2], GOLD[3], 0.55)
+build.diag.title = Text(build.diag, CINZEL, 17, GOLD, "CENTER", DIAG_TEXT_WIDTH)
+build.diag.title:SetPoint("TOP", 0, -20)
+build.diag.title:SetText(Spaced("Diagnostics"))
+build.diag.body = Text(build.diag, SANS, DIAG_LARGEST, MUTED, "LEFT", DIAG_TEXT_WIDTH)
+build.diag.body:SetJustifyV("TOP")
+build.diag.body:SetPoint("TOPLEFT", 22, -56)
+build.diag:Hide()
+
+local function Hex(rgb)
+    return string.format("|cff%02x%02x%02x", rgb[1] * 255, rgb[2] * 255, rgb[3] * 255)
+end
+
+local function Percent(value)
+    return string.format("%d%%", math.floor(value * 100 + 0.5))
+end
+
+-- The page's words for a rune: sections of a gold heading (with its share) and their lines.
+local function DiagnosticsText(rune)
+    local key = string.lower(rune.name or ""):gsub("^rune of ", ""):gsub("^the ", "")
+    local plan = EMBERFORGE_RUNE_PLAN and EMBERFORGE_RUNE_PLAN[key]
+    local gold, cream, muted = Hex(GOLDEN), Hex(CREAM), Hex(MUTED)
+    local out = {}
+    local function Heading(label, share)
+        out[#out + 1] = "\n" .. gold .. label .. (share and ("  " .. cream .. share) or "") .. "|r"
+    end
+    local function Lines(items, empty)
+        if #items == 0 then
+            out[#out + 1] = muted .. (empty or "None") .. "|r"
+        end
+        for _, item in ipairs(items) do
+            out[#out + 1] = muted .. "  \226\128\162 " .. item .. "|r"
+        end
+    end
+    if not plan then
+        out[#out + 1] = muted .. "This rune is not tuned yet: it does what its words say.|r"
+        return table.concat(out, "\n")
+    end
+    local roleWord = ({ damage = "Damage", heal = "Healing", tank = "Tank" })[plan.role] or plan.role
+    out[#out + 1] = cream .. roleWord .. " rune|r" .. muted .. ". While it is bound:|r"
+    Heading("Its own effects", Percent(plan.scale))
+    Lines(plan.own or {}, "Its own effects (none named)")
+    if plan.role ~= "tank" then
+        Heading("Amplified abilities", Percent(plan.amplify))
+        Lines(plan.amplified or {}, "None: the rest of your kit takes the bonus below")
+        Heading(plan.role == "heal" and "Your other healing and shields" or "Your other damage", Percent(plan.kit))
+        out[#out + 1] = muted .. (plan.role == "heal"
+            and "Every other heal and absorb of yours."
+            or "Every other ability, spell and attack of yours, on creatures.") .. "|r"
+    else
+        out[#out + 1] = "\n" .. muted .. "A tank rune: only its own effects are tuned.|r"
+    end
+    if rune.builtFrom or rune.spentWith then
+        Heading("How it plays")
+        if rune.builtFrom then
+            out[#out + 1] = muted .. "Built from: " .. cream .. Plain(rune.builtFrom) .. "|r"
+        end
+        if rune.spentWith then
+            out[#out + 1] = muted .. "Spent with: " .. cream .. Plain(rune.spentWith) .. "|r"
+        end
+    end
+    out[#out + 1] = "\n" .. muted .. "Shares of what the rune's words say (100% is as written). Damage counts on " ..
+        "creatures; healing and shields on anyone.|r"
+    return table.concat(out, "\n")
+end
+
+-- Its words at the largest size that fits the page (down to DIAG_SMALLEST).
+local function FillDiagnostics(rune)
+    build.diag.body:SetText(DiagnosticsText(rune))
+    local size = DIAG_LARGEST
+    build.diag.body:SetFont(SANS, size)
+    while size > DIAG_SMALLEST and (build.diag.body:GetStringHeight() or 0) > DIAG_H - 76 do
+        size = size - 1
+        build.diag.body:SetFont(SANS, size)
+    end
+end
+
+build.diagPill = Pill(build, 200, 44, "Diagnostics", "gold", function()
+    view.diagnostics = not view.diagnostics
+    ShowBuild()
+end)
+At(build.diagPill, 150, 56)
+build.diagPill.tip = function(self)
+    Tip(self, "Diagnostics", { { "Every ability this rune reaches, and how much the tuning changes each." } })
+end
+
 -- The rune the build shows: the one previewed, else the bound one.
 local function SlotNames(runeId)
     local entry = art.runes[runeId] or {}
@@ -1563,6 +1661,14 @@ ShowBuild = function()
     FitSubtitle()
     PlaceBuild(PerSlot(rune))
     build.medal:SetRune(rune)
+    if view.diagnostics then
+        FillDiagnostics(rune)
+        build.diag:Show()
+        build.diagPill:SetLabel("Hide diagnostics")
+    else
+        build.diag:Hide()
+        build.diagPill:SetLabel("Diagnostics")
+    end
     DrawNodes(runeId)
     if view.active then
         DrawOptions(runeId)
