@@ -64,6 +64,7 @@ CREATURES = [
     (90215, 3515, 'Character\\VoidElf\\Female\\VoidElfFemale.mdx', 2209, 15475, 1.0, 1,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
 ]
+PLAYER_DISPLAYS = {90214, 90215}                    # the Void Elf's (ChrRaces' displays for race 9)
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,
                 90209: 0, 90210: 90211, 90211: 90210, 90212: 0, 90214: 90215, 90215: 90214}
 BOUNDING_RADIUS = 0.6
@@ -143,7 +144,10 @@ def patch(source, out):
     for display_id, model_id, model_file, template_model, template_display, scale, _, box in CREATURES:
         row = list(models.rows[template_model])
         row[0] = model_id
-        row[1] = 0                  # Flags: the warlock demon's (0x4, 0x10) hide the weapons; Illidan's model has none
+        # Flags: none for a creature (the warlock demon's, 0x4 and 0x10, hide the weapons; Illidan's model has none);
+        # a playable race's its template's (the Blood Elf's 0x804: a character model, its body painted for players;
+        # with none the Void Elf's showed blank in the world, as a morph's does)
+        row[1] = row[1] if display_id in PLAYER_DISPLAYS else 0
         row[2] = models.add_string(model_file)              # ModelName
         row[17:23] = [as_bits(v) for v in box]              # GeoBoxMin / GeoBoxMax
         models.rows[model_id] = tuple(row)
