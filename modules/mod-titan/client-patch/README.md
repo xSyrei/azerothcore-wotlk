@@ -273,8 +273,14 @@ is not painted).
   hand or elbow found from the fingers) to the retail joint of the same name, sized by the head's height. An old
   attachment bone holding a fixed angle (on a global sequence: the sheaths across the back and at the hips) becomes a
   helper bone under that joint holding the angle in every sequence; hung from the joint itself, a sheathed sword lay
-  sideways through the head. Retail's own attachment table is in wow.export's meta JSON (Export Meta Data), not used
-  yet.
+  sideways through the head. A point under no key bone stays where it was on the model, sized: the **Base** (spells'
+  auras, shields and rings) at the feet (carried from the retail root's pivot, the hips, every aura floated a hip's
+  height up); the point over the head (20: stuns, marks) on the new crown. Retail's own attachment table is in
+  wow.export's meta JSON (Export Meta Data), not used yet.
+- **Helms** are fitted to the new head from the race's own 3.3.5a head (`stock_helms.json`, `--stock-helms`): sized by
+  the head's stretch (each axis within `HELM_AXIS_SPREAD` of the median), placed from the face and crown. Measured
+  twice, on the whole head and on its skull alone (`CRANIUM`, its upper half: no jaw, chin or nose), the larger fit
+  kept: the old Gnome's long nose made its head as long as the new one's whole skull, and hats sat back on the brow.
 - Preview: `models/render_creature.py` (the body is texture type 1, no file name in the model; it reads palettized BLPs
   only).
 

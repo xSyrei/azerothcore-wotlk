@@ -4110,7 +4110,9 @@ EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON = ('Spell_Holy_Excorcism_02', '
                                                     'Spell_Nature_Thorns')
 DEATHKNIGHT_FAMILY = 15
 SPELLMOD_RANGE = 5
-DEATH_COIL_FLAGS, HOLY_WRATH_FLAGS = (0x2000, 0, 0), (0, 0x200000, 0)
+HOLY_WRATH_FLAGS = (0, 0x200000, 0)
+BLOOD_PLAGUE = 55078
+ROTTING_PLAGUE_VISUAL = 11095                   # Unholy Blight's green swarm
 MISSILE_SPEED = 28.0
 
 
@@ -4170,18 +4172,19 @@ SECOND_BATCH += [
          DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     strike(94297, 'Searing Exorcism', 'Spell_Holy_Excorcism_02', HOLY, 324),
     strike(94298, 'Shocking Hallow', 'Spell_Holy_SearingLight', HOLY, VISUAL_HOLY_SHOCK),
-    # The Deathcaller: each Wraith buff makes Death Coil free (the Death Knight's family: the engine makes the client
-    # honour a Hero's).
+    # The Deathcaller: the Wraiths' buffs only count them (Death Coil costs its Runic Power: a Wraith once made it
+    # free, and one nearly always waited).
     buff(94300, 'Rune of the Deathcaller', DEATHCALLER_ICON,
-         "Spell power drives your Death Knight spells. Your diseases' ticks raise Wraiths and give Runic Power; "
-         "Death Coil, free while one waits, hurls it (half its damage) and may ready a Death rune.",
+         "Spell power drives your Death Knight spells. Blood Strike lays Blood Plague and Scourge Strike Rotting "
+         "Plague. Your diseases' ticks raise Wraiths and give Runic Power; Death Coil hurls one (half its damage) "
+         "and may ready a Death rune.",
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94316, 'Frost Wraith', 'Spell_DeathKnight_FrostFever',
-         'A Frost Wraith waits at your side. Your Death Coil costs no runic power and hurls it.', DURATION_INFINITE,
-         {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_COST), 'Mask': DEATH_COIL_FLAGS}}, stacks=5),
+         'A Frost Wraith waits at your side. Your next Death Coil hurls it.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     buff(94317, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague',
-         'A Shadow Wraith waits at your side. Your Death Coil costs no runic power and hurls it.', DURATION_INFINITE,
-         {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_COST), 'Mask': DEATH_COIL_FLAGS}}, stacks=5),
+         'A Shadow Wraith waits at your side. Your next Death Coil hurls it.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     flying(94318, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 13),
     flying(94319, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 10755),
     strike(94320, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 11152),
@@ -4196,6 +4199,13 @@ SECOND_BATCH += [
             SHADOW),
     buff(94328, 'Soul Harvest', 'Spell_Shadow_SoulLeech_3', 'Frost and Shadow damage increased by 2% a stack.',
          DURATION_10S, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, FROST | SHADOW)}, stacks=5),
+    # Scourge Strike's disease: Blood Plague's copy (a disease the Death Knight's strikes and Blood Boil count), its
+    # tick the script's; no family (nothing of Blood Plague's reaches it), no caster modifiers (in its tick already).
+    {'id': 94329, 'copy': BLOOD_PLAGUE, 'name': 'Rotting Plague', 'icon': 'Spell_Shadow_CreepingPlague',
+     'description': 'Scourge Strike lays Rotting Plague: Shadow damage every 3 sec for 15 sec.',
+     'tooltip': 'Shadow damage every 3 sec.',
+     'set': {**NO_FAMILY, **SCRIPTED, 'SpellVisual': ROTTING_PLAGUE_VISUAL},
+     'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_PERIODIC_DAMAGE}}},
     # The Thornstorm.
     buff(94330, 'Rune of the Thornstorm', THORNSTORM_ICON,
          'Moonfire and your spreading Insect Swarm plant Thorns; Hurricane tears them out.', DURATION_INFINITE,
@@ -4236,8 +4246,28 @@ for _spell in SECOND_BATCH:
         _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += SECOND_BATCH
-ICONS += [EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON, 'Spell_Holy_Excorcism', 'Spell_Holy_SearingLight',
-          'Spell_Holy_RighteousFury', 'Spell_Holy_SealOfWrath', 'Spell_DeathKnight_FrostFever',
+# The Wraiths' coils: Death Coil's own missile and impact (spells/DK_DeathCoil, Blizzard's), half again as large, in
+# the Wraith's colors (recolored: icy blue, deep violet), on the hurled Wraiths, their ricochets and rebounds.
+DEATH_COIL_VISUAL = 10755
+WRAITH_COILS = {'Frost': ((0.45, 0.8, 1.0), 8901, 17044, 15994, (94318, 94320)),
+                'Shadow': ((0.62, 0.25, 1.0), 8903, 17045, 15995, (94319, 94321))}
+for _kind, (_tint, _effect, _visual_id, _kit, _ids) in WRAITH_COILS.items():
+    EFFECTS[f'{_kind}WraithCoil'] = {'model': f'DK_{_kind}WraithCoil', 'effect': _effect, 'shape': 'recolor',
+                                     'textures': (), 'scale': 1.6,
+                                     'options': {'export': 'DK_DeathCoil', 'base': 'DeathKnight_DeathCoil_Missile',
+                                                 'tint': _tint}}
+    EFFECTS[f'{_kind}WraithCoilImpact'] = {'model': f'DK_{_kind}WraithCoilImpact', 'effect': _effect + 1,
+                                           'shape': 'recolor', 'textures': (), 'scale': 1.6,
+                                           'options': {'export': 'DK_DeathCoil', 'base': 'DeathCoil_Impact_Chest',
+                                                       'tint': _tint}}
+    VISUALS[f'{_kind}WraithCoil'] = {'copy': DEATH_COIL_VISUAL, 'id': _visual_id, 'clear': ('precast', 'cast'),
+                                     'set': {VISUAL_MISSILE_MODEL: f'{_kind}WraithCoil'},
+                                     'kits': {'impact': (_kit, {KIT_CHEST: f'{_kind}WraithCoilImpact'})}}
+    for _spell in SPELLS:
+        if _spell['id'] in _ids:
+            _spell['visual'] = f'{_kind}WraithCoil'
+ICONS += [EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON, 'Spell_Shadow_CreepingPlague', 'Spell_Holy_Excorcism',
+          'Spell_Holy_SearingLight', 'Spell_Holy_RighteousFury', 'Spell_Holy_SealOfWrath', 'Spell_DeathKnight_FrostFever',
           'Spell_DeathKnight_BloodPlague', 'Spell_Frost_ChillingBlast', 'Spell_Shadow_Haunting',
           'Spell_Shadow_CorpseExplode', 'Spell_Shadow_DeathScream', 'Spell_Shadow_SoulLeech_3', 'Spell_Nature_Cyclone',
           'Spell_Nature_NatureTouchDecay', 'Spell_Nature_StrangleVines', 'Spell_Nature_InsectSwarm',

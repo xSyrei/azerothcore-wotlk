@@ -22,7 +22,9 @@ and NPCs their baked skins. Every other texture (hair, eyes, horns, beards) is t
 
 Sequences: every animation Blizzard's 3.3.5a model of a character has (the reference model: its flags too), from
 the retail ones with the same id and their variations. Attachments and cameras: the reference model's, each moved
-with the joint it hangs from (the old and retail skeletons matched by joint, sized by the head's height).
+with the joint it hangs from (the old and retail skeletons matched by joint, sized by the head's height); the Base
+(spells' auras and rings) where it was on the model, at the feet; the point over the head on the new crown; the helm
+fitted to the new head (reference()).
 
 A morph (--morph <name>: a creature display's model, Creature\\<name>\\<name>.m2, its textures in HD\\ beside it):
 creatures are not painted, so the body's texture (retail's composited one: its left half, 1024 x 1024) is named in the
@@ -138,11 +140,12 @@ GROUPS = {'Hair': 0, 'FacialA': 1, 'FacialB': 2, 'FacialC': 3, 'Gloves': 4, 'Boo
           'Kneepads': 9, 'Chest': 10, 'Pants': 11, 'Tabard': 12, 'Trousers': 13, 'Cloak': 15, 'Eyeglow': 17, 'Belt': 18,
           'Piercings': 3}             # earrings: the third facial group, as the Blood Elf woman's
 # Pieces of a full export left out by race and sex. The Void Elf: the ear shapes past the first two (701 under a
-# helm, 702: the features slider's combinations would be four times as many) and the eye glows (retail's Eyeglow:
-# additive sprites, drawn alpha-tested here they sat over the eyes as pale patches; the eyes' own texture glows).
+# helm, 702: the features slider's combinations would be four times as many), the eye glows (retail's Eyeglow:
+# additive sprites, drawn alpha-tested here they sat over the eyes as pale patches; the eyes' own texture glows) and
+# the tentacles (retail's FacialB: not wanted).
 FULL_LEFT_OUT = {
-    ('VoidElf', 'Male'): {'Ears3', 'Ears4', 'Eyeglow'},
-    ('VoidElf', 'Female'): {'Ears3', 'Ears4', 'Eyeglow'},
+    ('VoidElf', 'Male'): {'Ears3', 'Ears4', 'Eyeglow', 'FacialB'},
+    ('VoidElf', 'Female'): {'Ears3', 'Ears4', 'Eyeglow', 'FacialB'},
 }
 # A full export passes the skin's 65535 indices (a submesh's start is 16 bits: Blizzard's own 3.3.5a models stay near
 # 11000, so the client's support for more is unknown): the groups decimated, the share of their triangles kept (their
@@ -315,14 +318,17 @@ def retail_joint(export, name):
 
 
 def carry(model, export, scale, old_bone, position, found):
-    """(retail bone, position) of a point hanging from an old bone: from the nearest joint above it."""
+    """(retail bone, position) of a point hanging from an old bone: from the nearest joint above it. A point under no
+    joint (the Base at the feet, the point above the head: spells' auras and ground rings) hangs from the retail root
+    where it was on the model, sized (carried from the root's pivot, the hips, it rose by their height: every aura
+    floated). reference() puts the one above the head over the new head (OVER_HEAD)."""
     bone = old_bone
     while bone not in found and model.parents[bone] >= 0:
         bone = model.parents[bone]
-    anchor = found.get(bone, 'Root')
-    old_pivot = model.pivots[bone] if bone in found else model.pivots[0]
-    target = retail_joint(export, anchor)
-    return target, export.pivots[target] + (np.asarray(position) - old_pivot) * scale
+    if bone not in found:
+        return retail_joint(export, 'Root'), np.asarray(position) * scale
+    target = retail_joint(export, found[bone])
+    return target, export.pivots[target] + (np.asarray(position) - model.pivots[bone]) * scale
 
 
 def held_angle(model, bone):
@@ -356,8 +362,8 @@ def held_scale(model, bone):
 
 
 def old_head_box(model, model_path):
-    """(min, max) of the old model's head: the body's and bald scalp's (geosets 0, 1) vertices hanging most from the
-    head bone itself (the skin profile beside the model tells them from the hair); None without one."""
+    """The old model's head boxes (measures'): the body's and bald scalp's (geosets 0, 1) vertices hanging most from
+    the head bone itself (the skin profile beside the model tells them from the hair); None without one."""
     skin_path = Path(model_path).with_name(Path(model_path).stem + '00.skin')
     if not skin_path.exists():
         return None
@@ -378,20 +384,28 @@ def old_head_box(model, model_path):
     on_head = np.array([v['b'][int(np.argmax(v['w']))] == head for v in body])
     if on_head.sum() < 20:
         return None
-    pos = body['pos'][on_head]
-    return pos.min(axis=0), pos.max(axis=0)
+    return measures(body['pos'][on_head])
 
 
 def new_head_box(export, vertices):
-    """The new head's (min, max): its vertices hanging most from the head bone itself (ears, jaws, tendrils and horns
-    hang from bones of their own)."""
+    """The new head's boxes (measures'): its vertices hanging most from the head bone itself (ears, jaws, tendrils and
+    horns hang from bones of their own)."""
     head = export.names.index('Head')
     on_head = [v for v in vertices if export.bone_ids[v][int(np.argmax(export.weights[v]))] == head]
-    pos = export.positions[on_head]
-    return pos.min(axis=0), pos.max(axis=0)
+    return measures(export.positions[on_head])
+
+
+def measures(pos):
+    """A head's two (min, max) boxes: the whole head's, and its skull's (the upper CRANIUM of its height: without
+    the jaw, chin and nose; the old Gnome's nose made its head as long as the new one's whole skull)."""
+    low, high = pos[:, 2].min(), pos[:, 2].max()
+    top = pos[pos[:, 2] >= high - CRANIUM * (high - low)]
+    return {'head': (pos.min(axis=0), pos.max(axis=0)), 'cranium': (top.min(axis=0), top.max(axis=0))}
 
 
 HELM = 11                                               # the helm's attachment
+OVER_HEAD = 20                                          # above the head (spells' marks, stuns): over the new crown
+CRANIUM = 0.5                                           # the part of a head's height measured for its helm
 HELM_AXIS_SPREAD = 0.15                                 # an axis's stretch at most this far off the head's overall
 SHOULDERS = (5, 6)                                      # the shoulder pads' (right, left)
 # The hands' weapons and the shield on retail's own grip bones (their origin; animated in every sequence to carry the
@@ -407,10 +421,14 @@ def own_helm(model_path):
     for i in range(count):
         attachment_id, _ = struct.unpack_from('<IH', model.data, offset + 40 * i)
         if attachment_id == HELM:
-            box = old_head_box(model, model_path)
+            boxes = old_head_box(model, model_path)
+            if boxes is None:
+                return None
             position = struct.unpack_from('<3f', model.data, offset + 40 * i + 8)
-            return {'helm': [round(v, 4) for v in position],
-                    'head': [[round(float(v), 4) for v in corner] for corner in box]} if box is not None else None
+            found = {'helm': [round(v, 4) for v in position]}
+            for name, box in boxes.items():
+                found[name] = [[round(float(v), 4) for v in corner] for corner in box]
+            return found
     return None
 
 
@@ -428,7 +446,10 @@ def stock_helm(race, sex):
     if not STOCK_HELMS.exists():
         return None
     found = json.loads(STOCK_HELMS.read_text()).get(f'{HELMS_OF.get(race, race)}{sex}')
-    return (np.array(found['helm']), (np.array(found['head'][0]), np.array(found['head'][1]))) if found else None
+    if not found:
+        return None
+    return np.array(found['helm']), {name: (np.array(found[name][0]), np.array(found[name][1]))
+                                     for name in ('head', 'cranium')}
 
 
 def reference(model_path, export, head_vertices, own=None):
@@ -444,10 +465,11 @@ def reference(model_path, export, head_vertices, own=None):
     # The helm (made for the old head) is fitted to the new one by a helper bone's scale: the head's overall size (the
     # median of its three axes' stretch), each axis at most HELM_AXIS_SPREAD off it (a Night Elf's ears or a
     # Draenei's tendrils on the head bone widened its box: the helm swept back and up); placed where it sat on the old
-    # head from its face and crown, which ears and tendrils leave alone.
+    # head from its face and crown, which ears and tendrils leave alone. Measured on the whole head and on the skull
+    # alone (the old Gnome's long nose, an old Orc's jaw): the larger fit (a helm too small shows the head through it).
     # The race's own old helm attachment and head (own: stock_helm's) when known: the reference stands in for the rest.
-    old_box = own[1] if own else old_head_box(model, model_path)
-    new_box = new_head_box(export, head_vertices) if old_box is not None else None
+    old_boxes = own[1] if own else old_head_box(model, model_path)
+    new_boxes = new_head_box(export, head_vertices) if old_boxes is not None else None
     count, offset = struct.unpack_from('<II', data, 0xF0)
     attachments, helpers = [], []
     for i in range(count):
@@ -459,17 +481,25 @@ def reference(model_path, export, head_vertices, own=None):
             # The pads at the old race's size, by how much smaller or larger the new race is than the reference's
             # (the old model's own, or the Night Elf one standing in for it): retail's joint holds no size of its own.
             stretch = held_scale(model, bone) * scale
-        if attachment_id == HELM and new_box is not None:
+        if attachment_id == HELM and new_boxes is not None:
             if own:
                 position = own[0]
-            old_size, new_size = old_box[1] - old_box[0], new_box[1] - new_box[0]
-            stretch = new_size / np.maximum(old_size, 1e-3)
-            overall = float(np.median(stretch))
+            fits = []
+            for name in ('head', 'cranium'):
+                old_box, new_box = old_boxes[name], new_boxes[name]
+                stretch = (new_box[1] - new_box[0]) / np.maximum(old_box[1] - old_box[0], 1e-3)
+                fits.append((float(np.median(stretch)), stretch, old_box, new_box))
+            overall, stretch, old_box, new_box = max(fits, key=lambda fit: fit[0])
             stretch = np.clip(stretch, overall * (1 - HELM_AXIS_SPREAD), overall * (1 + HELM_AXIS_SPREAD))
             old_anchor = np.array([old_box[1][0], (old_box[0][1] + old_box[1][1]) / 2, old_box[1][2]])
             new_anchor = np.array([new_box[1][0], (new_box[0][1] + new_box[1][1]) / 2, new_box[1][2]])
             joint = export.names.index('Head')
             place = new_anchor + (np.asarray(position) - old_anchor) * stretch
+        if attachment_id == OVER_HEAD and new_boxes is not None:
+            # on the new crown, over the head's pivot, as Blizzard's own models have it (the Human's 2.03, its crown
+            # 2.02): the reference's sat below its own crown, and carried it fell to the new head's middle
+            head_pivot = export.pivots[export.names.index('Head')]
+            place = np.array([head_pivot[0], head_pivot[1], new_boxes['head'][1][2]])
         grip = GRIPS.get(attachment_id)
         if grip and grip[0] in export.names:
             joint = export.names.index(grip[0])

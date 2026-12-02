@@ -3890,23 +3890,26 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Death Knight)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Deathcaller",
-      keywords = "death knight death coil icy touch howling blast frost fever blood plague diseases wraith wraiths " ..
-          "ricochet horn of winter death and decay ranged single target deathcaller",
+      keywords = "death knight death coil icy touch howling blast frost fever blood plague rotting plague blood " ..
+          "strike scourge strike diseases wraith wraiths ricochet horn of winter death and decay ranged single " ..
+          "target deathcaller",
       slots = { "Wraiths", "Ricochet", "Deathcall" },
       builtFrom = "Your diseases' ticks",
       spentWith = "Death Coil",
       resource = "Wraiths, up to 5",
       core = "Spell power drives your Death Knight spells: for Death Coil, Icy Touch, Howling Blast, Death and " ..
           "Decay and your diseases, each point of spell power counts as 3.5 attack power (when that is more than " ..
-          "your own). Each tick of your diseases gives 5 Runic Power and raises a Wraith at your side: Frost Fever " ..
-          "a Frost Wraith, Blood Plague a Shadow Wraith (up to 5; each fades after 30 sec). Icy Touch raises a " ..
-          "Frost Wraith, and Howling Blast one for each enemy it strikes with your Frost Fever (3 at most). Death " ..
-          "Coil infects its target with Blood Plague when it has none, and 30% of the time readies a spent rune " ..
-          "as a Death rune. While you have a Wraith, Death Coil costs no runic power and hurls your oldest Wraith " ..
-          "with it: the Wraith strikes the coil's target for 50% of the coil's damage as Frost or Shadow damage, " ..
-          "then ricochets to another enemy within 15 yards for 25% of that, leaving its disease there.",
-      loop = "Icy Touch with every rune (Death Coil's Death runes too), keeping Frost Fever up; Death Coil whenever " ..
-          "a Wraith waits; Horn of Winter on cooldown; Death and Decay on a pack.",
+          "your own). Blood Strike infects its target with Blood Plague, and Scourge Strike with Rotting Plague " ..
+          "(Shadow damage every 3 sec for 15 sec). Each tick of your diseases gives 5 Runic Power and raises a " ..
+          "Wraith at your side: Frost Fever a Frost Wraith, Blood Plague and Rotting Plague a Shadow Wraith (up " ..
+          "to 5; each fades after 30 sec). Icy Touch raises a Frost Wraith, and Howling Blast one for each enemy " ..
+          "it strikes with your Frost Fever (3 at most). Death Coil infects its target with Blood Plague when it " ..
+          "has none, and 30% of the time readies a spent rune as a Death rune. Each Death Coil hurls your oldest " ..
+          "Wraith with it, a great coil of frost or shadow: the Wraith strikes the coil's target for 50% of the " ..
+          "coil's damage as Frost or Shadow damage, then ricochets to another enemy within 15 yards for 25% of " ..
+          "that, leaving its disease there.",
+      loop = "Icy Touch, Blood Strike and Scourge Strike keeping all three diseases up; Death Coil with your Runic " ..
+          "Power whenever a Wraith waits; Horn of Winter on cooldown; Death and Decay on a pack.",
       mods = {
         { name = "Hungering Dead",
           text = "A critical Death Coil's Wraith strikes twice." },

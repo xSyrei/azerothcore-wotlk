@@ -1481,3 +1481,103 @@ def exported_model(*args, export, base, size=None, scale=1.0, center=False, offs
     skin.data[:48] = struct.pack('<4s2I2I2I2I2II', b'SKIN', *lookup, *tris, *props, *sections_ref, *batches_ref, 21)
     (out_dir / f'{name}00.skin').write_bytes(bytes(skin.data))
     return [f'{name}.m2', f'{name}00.skin'] + [f'{blp_name}.blp' for blp_name in blp_names]
+
+
+# ---- A Blizzard spell model in other colors ---------------------------------------------------------------------
+
+M2_TEXTURES, M2_COLORS, M2_RIBBONS, M2_PARTICLES = 0x50, 0x48, 0x120, 0x128
+RIBBON_SIZE, RIBBON_COLOR = 176, 36             # M2Ribbon (version 264): its color track (C3Vector, 0-1)
+PARTICLE_SIZE, PARTICLE_COLOR = 476, 260        # M2Particle: its color block (timestamps, C3Vector values 0-255)
+
+
+def tinted(rgb, tint, gain):
+    """A color (0-1) in tint: its brightness kept, its hue the tint's as far as it was colored at all (white stays
+    white, a gray gray; Death Coil's greens and purples all take the tint)."""
+    r, g, b = rgb
+    light = 0.299 * r + 0.587 * g + 0.114 * b
+    most = max(r, g, b)
+    saturation = (most - min(r, g, b)) / most if most > 0 else 0.0
+    tint_light = 0.299 * tint[0] + 0.587 * tint[1] + 0.114 * tint[2]
+    colored = [light * gain * t / tint_light for t in tint]
+    peak = max(colored)
+    if peak > 1.0:                                  # brighter than can be: scaled down whole (the hue kept)
+        colored = [c / peak for c in colored]
+    return tuple(min(1.0, light * (1 - saturation) + c * saturation) for c in colored)
+
+
+def _recolor_image(image, tint, gain):
+    image = image.convert('RGBA')
+    pixels = image.load()
+    cache = {}
+    for y in range(image.height):
+        for x in range(image.width):
+            r, g, b, a = pixels[x, y]
+            key = (r, g, b)
+            if key not in cache:
+                cache[key] = tuple(round(v * 255) for v in tinted((r / 255, g / 255, b / 255), tint, gain))
+            pixels[x, y] = (*cache[key], a)
+    return image
+
+
+def recolored(out_dir, name, client_dir, export, base, tint, gain=1.2):
+    """A Blizzard spell model (export/<base>.m2 and its 00.skin, its textures beside it by file name) in tint
+    (tinted): every texture (copied as <name>_<n>.blp beside the model), its colors (M2Color), its ribbons' and its
+    particles' colors. Sized by its SpellVisualEffectName row (EFFECTS' scale), not here."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    export = Path(export)
+    data = bytearray((export / f'{base}.m2').read_bytes())
+    files = {p.name.lower(): p for p in export.iterdir()}
+    written = []
+
+    def arr(offset):
+        return struct.unpack_from('<II', data, offset)
+
+    def append(payload):
+        while len(data) % 16:
+            data.append(0)
+        at = len(data)
+        data.extend(payload)
+        return at
+
+    count, offset = arr(M2_TEXTURES)
+    for i in range(count):
+        kind, _, length, at = struct.unpack_from('<IIII', data, offset + 16 * i)
+        if kind or not length:
+            continue
+        source = bytes(data[at:at + length - 1]).decode('ascii').split('\\')[-1].lower()
+        with Image.open(files[source]) as image:
+            painted = _recolor_image(image, tint, gain)
+        texture = f'{name}_{i}.blp'
+        (out_dir / texture).write_bytes(blp.encode(painted))
+        written.append(texture)
+        path = f'{client_dir}\\{texture}'.encode('ascii') + b'\0'
+        struct.pack_into('<II', data, offset + 16 * i + 8, len(path), append(path))
+
+    def paint(count_at, values_at, scale):
+        for k in range(count_at):
+            n, at = arr(values_at + 8 * k)
+            for j in range(n):
+                rgb = struct.unpack_from('<3f', data, at + 12 * j)
+                new = tinted(tuple(v / scale for v in rgb), tint, gain)
+                struct.pack_into('<3f', data, at + 12 * j, *(v * scale for v in new))
+
+    count, offset = arr(M2_COLORS)                  # M2Color: color track (interp, global, times, values), alpha
+    for i in range(count):
+        n_values, values_at = arr(offset + 40 * i + 12)
+        paint(n_values, values_at, 1.0)
+    count, offset = arr(M2_RIBBONS)
+    for i in range(count):
+        n_values, values_at = arr(offset + RIBBON_SIZE * i + RIBBON_COLOR + 12)
+        paint(n_values, values_at, 1.0)
+    count, offset = arr(M2_PARTICLES)               # a block: timestamps, then values (one sequence of colors)
+    for i in range(count):
+        n_values, values_at = arr(offset + PARTICLE_SIZE * i + PARTICLE_COLOR + 8)
+        for j in range(n_values):
+            rgb = struct.unpack_from('<3f', data, values_at + 12 * j)
+            new = tinted(tuple(v / 255.0 for v in rgb), tint, gain)
+            struct.pack_into('<3f', data, values_at + 12 * j, *(v * 255.0 for v in new))
+
+    (out_dir / f'{name}.m2').write_bytes(bytes(data))
+    (out_dir / f'{name}00.skin').write_bytes((export / f'{base}00.skin').read_bytes())
+    return [f'{name}.m2', f'{name}00.skin'] + written

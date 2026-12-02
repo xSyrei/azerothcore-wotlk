@@ -194,8 +194,9 @@ ICONS.append('Ability_Mount_SpectralTiger')         # the Swift Phantom Stalker'
 # "burst" (ground_burst, for the world slot) or "zone" (ground_zone, lasting on the ground) from the
 # spells/<texture>.png in "textures" (beam: flare, flow; burst: ring, flash, trail or None; zone: those
 # its layers name) or "missile" (missile, a spell missile from a wow.export model in spells/<export>, with a trail
-# from the spells/<texture>.png in "textures") or "model" (the same without a trail, for a kit's slot).
-# "options" go to that builder (an "export" folder is under spells/).
+# from the spells/<texture>.png in "textures") or "model" (the same without a trail, for a kit's slot), or "recolor"
+# (recolored: a Blizzard spell model of spells/<export> in other colors). "options" go to that builder (an "export"
+# folder is under spells/); "scale" sizes the model in its SpellVisualEffectName row.
 EFFECTS = {
     'DemonsBite': {'model': 'DH_DemonsBite_Trail', 'effect': 7100},
     'ChaosStrike': {'model': 'DH_ChaosStrike_Trail', 'effect': 7101},
@@ -1093,7 +1094,8 @@ def build_visuals(source, out):
     for key, effect in EFFECTS.items():
         model = f'{EFFECTS_DIR}\\{effect["model"]}.mdx'
         names.rows[effect['effect']] = (effect['effect'], names.add_string(f'Emberforge {key}'),
-                                       names.add_string(model), raw(0.0), raw(1.0), raw(0.01), raw(100.0))
+                                       names.add_string(model), raw(0.0), raw(effect.get('scale', 1.0)), raw(0.01),
+                                       raw(100.0))
     for spec in VISUALS.values():
         visual = list(visuals.rows[spec['copy']])
         visual[0] = spec['id']

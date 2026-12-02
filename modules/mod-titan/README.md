@@ -1447,20 +1447,20 @@ the row playable is most of it.
 - Models: retail's HD Void Elf, man and woman, exported with every geoset (`models/characters_hd/voidelf_*`,
   displays 90214 and 90215 in `patch_creatures.py`; helms fitted from the Blood Elf's stock head). A full export
   passes the skin's 65535 indices (Blizzard's own 3.3.5a models stay near 11000), so `character_gltf_to_m2.py`
-  decimates its heavy groups (`DECIMATE`: hair, tentacles, armor pieces) with `fast_simplification`'s collapses, on
-  their original vertices (skin weights and texture seams exact). Hair keeps its borders and its hairline whole
-  (`HAIRLINE`: decimated there, the scalp layer opened); the tentacles may collapse theirs. Left out (`FULL_LEFT_OUT`):
-  ear shapes past the first two and the eye glows (additive sprites, drawn as pale patches). Every hair style stays
-  (13 and 11), with the tentacles (retail's FacialB, 6) and the man's 7 beards or the woman's 4 earrings.
-  `patch_void_elf.py` writes a style for each (`HAIR`, `FEATURES`, `TENTACLES`): CharHairGeosets, and in
-  CharacterFacialHairStyles the features slider (labelled Features) running each tentacle choice through every beard
-  or earring (56 and 35); the Blood Elf's CharSections rows, the skin the model's, the underwear its own
+  decimates its heavy groups (`DECIMATE`: hair, armor pieces) with `fast_simplification`'s collapses, on their
+  original vertices (skin weights and texture seams exact). Hair keeps its borders and its hairline whole
+  (`HAIRLINE`: decimated there, the scalp layer opened). Left out (`FULL_LEFT_OUT`): ear shapes past the first two,
+  the eye glows (additive sprites, drawn as pale patches) and the tentacles (retail's FacialB). Every hair style
+  stays (13 and 11), with the man's 7 beards or the woman's 4 earrings. `patch_void_elf.py` writes a style for each
+  (`HAIR`, `FEATURES`): CharHairGeosets, and in CharacterFacialHairStyles the features slider (labelled Features:
+  8 and 5 with none); the Blood Elf's CharSections rows, the skin the model's, the underwear its own
   (`models/make_void_underwear.py`: the Blood Elf's cloth on the Void Elf's skin).
 - Server: the same DBC rows, `--sql` into `titan_void_elf_dbc.sql` (`chrraces_dbc`, `faction_dbc`,
   `skillraceclassinfo_dbc`, `skilllineability_dbc`). `titan_void_elf.sql`: creation in Northshire, the Hero's outfit
   and action bar, the Blood Elf's base stats, Thalassian; the same Human-bit rule on quests, items, `spell_area`,
-  race conditions, level mail and creation skills. Core: `RACE_VOID_ELF` (`SharedDefines.h`) and Stormwind's
-  starting flight path (`PlayerTaxi.cpp`); the starter mount is the Blue Hawkstrider (`starter_zones.cpp`).
+  race conditions, level mail and creation skills. Core: `PlayerInfo`'s display ids are 32 bits (`Player.h`: 90214
+  in 16 bits was 24678, an HD Orc: Void Elves were Orcs in the world), `RACE_VOID_ELF` (`SharedDefines.h`) and
+  Stormwind's starting flight path (`PlayerTaxi.cpp`); the starter mount is the Blue Hawkstrider (`starter_zones.cpp`).
 - Character creation (`interface/GlueXML`): an 11th race button (`MAX_RACES` 11), the Void Elf's own icon pair
   (`interface/art/RaceVoidElf.png`: Blizzard's Blood Elf icons in void colours, `RACE_ICON_TEXTURES`), Northshire's
   background (`RACE_BACKGROUNDS`: Blizzard made none for race 9), its lore and racials (`GlueStrings.lua`).
@@ -1526,6 +1526,8 @@ the row playable is most of it.
   the Firepit's runs, 10 on its map.
 - `RACE_VOID_ELF` (9, `SharedDefines.h`; `// SKIP`, so the generated enum names are unchanged) and its starting
   flight path, Stormwind's (`PlayerTaxi.cpp`): the Void Elf.
+- `PlayerInfo::displayId_m` / `displayId_f` (`Player.h`) 32 bits, not 16: the Void Elf's displays (90214, 90215) were
+  cut to 24678 and 24679, HD Orcs.
 - `Player::SetRestBonus(float, bool allowAboveCap)`: lets items grant rested experience above
   the cap, and keeps natural resting from trimming it back down.
 - `Spell::TakeRunePower`: runes give Rage instead of Runic Power (Emberforge has none; see Demon Hunter).

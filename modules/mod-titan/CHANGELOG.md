@@ -4,6 +4,16 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **The Deathcaller gains a third plague.** While it is bound, Blood Strike infects with Blood Plague and Scourge
+  Strike with the new **Rotting Plague** (Shadow damage every 3 sec for 15 sec); every tick of it raises a Shadow
+  Wraith and gives Runic Power like your other diseases, and it counts as a disease for your strikes and options.
+  Hurled Wraiths now fly as great coils, half again Death Coil's size: icy blue for Frost Wraiths, violet for Shadow
+  Wraiths. **Death Coil always costs its Runic Power**: a waiting Wraith used to make it free, and one nearly always
+  waited. Client patch: update it.
+- **Spell auras sit on your character again.** On every HD race, shields, auras and ground rings floated about a
+  hip's height above the character, and over-the-head marks sat inside the head. Client patch: update it.
+- **Hats fit Gnomes and Dwarves.** Brimmed hats sat back on a Gnome's brow with the skull showing in front, and a
+  little high on Dwarves: helms are now sized from the skull as well as the whole head. Client patch: update it.
 - **Every Legendary Rune rebalanced.** Each rune was tuned with the combat simulator so damage runes land near
   4,000 damage a second on one enemy (at most 12,000 on a pack) and healer runes double what their kit heals, with
   the rune's own effects about half of it: the rune's own effects, the abilities it builds on and the rest of your
@@ -17,8 +27,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   and abilities may raise your damage and healing by 5% for 12 sec), **Chill of Night** (1% less Shadow damage
   taken) and **Preternatural Calm** (your casts are never delayed by damage). Ethereal Connection (cheaper
   transmogrification) arrives with transmogrification. Void Elves wear retail's HD Void Elf models with every hair
-  style (13 for men, 11 for women); the Features slider adds the tentacles (6) with men's beards (7) or women's
-  earrings (4), and every helm fits. Client patch: update it.
+  style (13 for men, 11 for women); the Features slider picks men's beards (7) or women's earrings (4), and every
+  helm fits. Void Elves no longer turn into Orcs once in the world (the server cut their model's number short).
+  Client patch and server: update them.
 - **Nightmantle: Unseen Blade replaces Premeditated Dark** (a Shade option): Backstab no longer needs you behind
   your target, but costs 75 Energy (talents that lower its cost still do). Premeditated Dark was the weakest option
   in every simulation; if you had it picked, you have Unseen Blade now. Client patch: update it.

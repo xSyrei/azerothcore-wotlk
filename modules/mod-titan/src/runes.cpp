@@ -1097,7 +1097,7 @@ namespace
         // The Deathcaller (94300 on).
         SPELL_RUNE_DEATHCALLER          = 94300,
         SPELL_DEATHCALLER_MODIFIER_FIRST = 94301,
-        SPELL_FROST_WRAITH              = 94316,    // the Hero's: a stack a Wraith (Death Coil free)
+        SPELL_FROST_WRAITH              = 94316,    // the Hero's: a stack a Wraith
         SPELL_SHADOW_WRAITH             = 94317,
         SPELL_FROST_WRAITH_STRIKE       = 94318,
         SPELL_SHADOW_WRAITH_STRIKE      = 94319,
@@ -1110,6 +1110,7 @@ namespace
         SPELL_WRAITH_BOMB               = 94326,
         SPELL_NECROTIC_MARK             = 94327,
         SPELL_SOUL_HARVEST              = 94328,
+        SPELL_ROTTING_PLAGUE            = 94329,    // Scourge Strike's disease (Blood Plague's copy)
         // The Thornstorm (94330 on).
         SPELL_RUNE_THORNSTORM           = 94330,
         SPELL_THORNSTORM_MODIFIER_FIRST = 94331,
@@ -2756,12 +2757,15 @@ namespace
     };
 
     // The Deathcaller's tuning (77_Deathcaller.md). Each tick of the Hero's Frost Fever raises a Frost Wraith at their
-    // side, each of their Blood Plague a Shadow Wraith; Icy Touch a Frost Wraith; Howling Blast one for each enemy it
-    // strikes with their Frost Fever (3 a cast). 5 at most, 30 sec each, the oldest giving way. Death Coil lays Blood
-    // Plague where there is none; while a Wraith waits it costs nothing (the Wraiths' buffs' modifier) and hurls the
-    // oldest: 69% of their Frost or Shadow spell power at the coil's target, then 25% of that to another enemy within
-    // 15 yards (the nearest without the Wraith's disease first), its disease left there.
+    // side, each of their Blood Plague and Rotting Plague a Shadow Wraith; Icy Touch a Frost Wraith; Howling Blast one
+    // for each enemy it strikes with their Frost Fever (3 a cast). 5 at most, 30 sec each, the oldest giving way. Death
+    // Coil lays Blood Plague where there is none, Blood Strike lays it (or renews it), Scourge Strike lays Rotting
+    // Plague (ROTTING_PLAGUE_TICK of the Wraiths' measure every 3 sec for 15 sec: Blood Plague's on the kit's terms);
+    // Death Coil costs its Runic Power always (a Wraith once made it free: nearly every coil was) and hurls the
+    // oldest Wraith: 69% of their Frost or Shadow spell power at the coil's target, then 25% of that to another enemy
+    // within 15 yards (the nearest without the Wraith's disease first), its disease left there.
     constexpr uint8 WRAITHS_MOST = 5, HOWLING_WRAITHS = 3;
+    constexpr float ROTTING_PLAGUE_TICK = 0.22f;
     constexpr float WRAITH_POWER = 0.69f, WRAITH_RICOCHET = 0.25f, WRAITH_RICOCHET_RANGE = 15.0f;
     // The rework (tools/sim/runes/deathcaller.py): the rune's Death Knight kit ran on attack power a ranged Hero
     // lacks (82 damage a second on the controlled test's spell power sheet). While it is bound, spell power drives
@@ -12663,7 +12667,7 @@ namespace
         return Marked(unit, SPELL_DEATHCALLER_MODIFIER_FIRST, modifier);
     }
 
-    // The Wraiths' two buffs: a stack a Wraith of the kind (each buff makes Death Coil free while it is on).
+    // The Wraiths' two buffs: a stack a Wraith of the kind.
     void ShowWraiths(Player* player)
     {
         State& state = StateOf(player);
@@ -12691,7 +12695,8 @@ namespace
     uint8 DiseasesOf(Player* player, Unit* enemy)
     {
         ObjectGuid me = player->GetGUID();
-        return uint8(enemy->HasAura(SPELL_FROST_FEVER, me)) + uint8(enemy->HasAura(SPELL_BLOOD_PLAGUE, me));
+        return uint8(enemy->HasAura(SPELL_FROST_FEVER, me)) + uint8(enemy->HasAura(SPELL_BLOOD_PLAGUE, me))
+            + uint8(enemy->HasAura(SPELL_ROTTING_PLAGUE, me));
     }
 
     bool InDeathAndDecay(Player* player, Unit* enemy)
@@ -12871,6 +12876,13 @@ namespace
         }
         else if (firstRank == SPELL_ICY_TOUCH)
             RaiseWraith(player, true);
+        else if (firstRank == SPELL_BLOOD_STRIKE)
+            player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
+        else if (firstRank == SPELL_SCOURGE_STRIKE)
+        {
+            int32 tick = std::max<int32>(1, int32(WraithMeasure(player) * ROTTING_PLAGUE_TICK));
+            player->CastCustomSpell(target, SPELL_ROTTING_PLAGUE, &tick, nullptr, nullptr, true);
+        }
         else if (firstRank == SPELL_HOWLING_BLAST && howled < HOWLING_WRAITHS
             && target->HasAura(SPELL_FROST_FEVER, player->GetGUID()))
         {
@@ -13197,7 +13209,8 @@ namespace
             damage = uint32(float(damage) * MARTYRS_MORE);
         // The second batch's: the Deathcaller's diseases raise Wraiths, the Thornstorm's dots plant Thorns (the swarm
         // spreads); Censure, Necrotic Mark and Festering Thorns on the ticks of their schools.
-        if (player->HasAura(SPELL_RUNE_DEATHCALLER) && (first == SPELL_FROST_FEVER || first == SPELL_BLOOD_PLAGUE))
+        if (player->HasAura(SPELL_RUNE_DEATHCALLER)
+            && (first == SPELL_FROST_FEVER || first == SPELL_BLOOD_PLAGUE || first == SPELL_ROTTING_PLAGUE))
         {
             RaiseWraith(player, first == SPELL_FROST_FEVER);
             player->ModifyPower(POWER_RAGE, DISEASE_RAGE);
@@ -24838,7 +24851,7 @@ class spell_titan_rune_exorcist : public SpellScript
 };
 
 // The Deathcaller: Death Coil's damage (Blood Plague where there is none, the Wraith hurled), Icy Touch and Howling
-// Blast raising Frost Wraiths; Horn of Winter's and Death and Decay's casts (Horn of the Dead, Legion of the Dead).
+// Blast raising Frost Wraiths, Blood Strike's Blood Plague and Scourge Strike's Rotting Plague; Horn of Winter's and Death and Decay's casts (Horn of the Dead, Legion of the Dead).
 class spell_titan_rune_deathcaller : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_deathcaller);
