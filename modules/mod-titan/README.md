@@ -507,6 +507,20 @@ utility or a tradeoff) take one pick each, from three.
 - **Every rune is one trigger and one payoff** (all but the Sanctified Paragon, simplified together): nothing to
   stand in, no marks or vows to keep up, effects follow the Hero or the target; each rune is worth about 15-20% of its
   role's output on one target, AoE on top. Every modifier is one plain sentence. Numbers live in `runes.cpp`.
+- **Trackers** (`Trackers.lua`, `TrackerData.lua`; `/runes bars` or `/runebars`): a bar for each value a bound rune
+  builds up (stacks, charges, a fill in %, a window's time left, a cooldown's return). The server sends them
+  (`TrackTick` in `runes.cpp`, `T,<rune>:<key>:<value>:<most>:<sec left>;...`, checked every 250 ms, sent on a change
+  or a timer off by more than 0.6 sec; the client counts timers down itself). Not tracked: Red Communion, Primal
+  Worldwarden, Black Covenant (their state is `tank_runes.cpp`'s) and Wandering Mist (nothing builds). The editor
+  styles each tracker: texture, colours, size, icon, spark, smoothing, break lines (auto: one per step up to 10),
+  markers with labels (each rune's thresholds by default), left/center/right texts with tokens (`{name} {value}
+  {max} {pct} {missing} {time} {remain}`), font, outline, a colour from a value on, a glow when full, when to show
+  (always, in combat, when not empty) and **Display as buff** (an icon with its count by the buffs instead). Skins:
+  the default UI's bronze trim or ElvUI's flat one (Auto picks ElvUI when it is loaded, and its texture and font).
+  Textures and fonts other add-ons share through LibSharedMedia are listed too (marked shared), and ours are
+  registered there. Share strings (`EFT1:`) copy a style between trackers or players; an import keeps only known
+  settings of the right type. Art: `client-patch/build_tracker_art.py`. Saved in `EmberforgeTrackersDB`. Test:
+  `AddOns/tests/trackers_test.lua`.
 - **The Rune of Fel Commandment** (rune 21). Needs Throw Glaive and any one of Demon's Bite, Chaos Strike, Shadow
   Bolt or Incinerate. Those (a Chaos Strike crit 2) and the Hero's demon (once every 4 sec) grant **Fel Command**
   (90701, up to 5). At 5, Throw Glaive also fires a **Chaos Bolt Volley**: 3 bolts 0.15 sec apart at the target and

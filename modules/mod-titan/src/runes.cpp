@@ -101,6 +101,7 @@
 //     (<slot>:<kind>.<id> replaced, or <slot>:- an empty one)
 //   N,<rune>,<slot>,<choice>,<missing>      a modifier with needs of its own
 //   E,<text>   O (open the panel)
+//   T,<rune>:<key>:<value>:<most>:<sec left>;...      the bound runes' trackers (Trackers.lua), on a change
 namespace
 {
     constexpr char const* PREFIX = "EFRN";
@@ -4999,6 +5000,10 @@ namespace
 
         std::unordered_map<uint32, int32> Reported;  // the rune auras' amounts last told to the addon (Report)
         uint32 WatchTimer = 0;                      // the bound rune's aura checked (OnPlayerUpdate)
+        uint32 TrackTimer = 0;                      // the rune trackers' values checked (TrackTick)
+        std::string TrackSent;                      // the trackers' last message, its times left out
+        std::vector<float> TrackLefts;              // and its times (seconds), as sent at TrackSentAt (game ms)
+        uint32 TrackSentAt = 0;
 
         // The Shattered Sun: the enemies holding shards.
         struct Sunshard
@@ -21573,7 +21578,10 @@ namespace
         if (!Wildcard::IsHero(player) || parts.empty())
             return;
         if (parts[0] == "STATE")
+        {
             SendState(player);
+            StateOf(player).TrackSent.clear();      // the trackers' values again at the next check (a /reload)
+        }
         else if (parts[0] == "PICK")
             OnPick(player, uint8(number(1)), number(2) == 1, uint8(std::max<uint32>(number(3), 1) - 1));
         else if (parts[0] == "MOD")
@@ -21839,6 +21847,370 @@ namespace LegendaryRunes
         State& state = StateOf(player);
         Unit* target = state.RiftTarget ? ObjectAccessor::GetUnit(*player, state.RiftTarget) : nullptr;
         return target && target->IsAlive() && player->IsValidAttackTarget(target) ? target : nullptr;
+    }
+
+    // ---- Rune trackers (Emberforge_Runes' Trackers.lua) -----------------------------------------------------------
+    //
+    // What each bound rune builds up, for the add-on's bars (or buff icons): every 250 ms the values are read where the
+    // rune keeps them, and sent when anything changed: T,<rune>:<key>:<value>:<most>:<sec left>;... (T alone: none).
+    // The add-on counts the times down itself, so a running time is sent again only when it jumps (a refresh).
+    // A value the rune keeps on an enemy (Rot, Whispers, Wounds...) is read on the Hero's target; one with a single
+    // enemy of its own (the Pyre, the Penitent Flame...) on that enemy. The add-on's catalog names each rune's keys.
+    constexpr uint32 TRACK_MS = 250;
+
+    struct Tracked
+    {
+        uint8 Key;
+        float Value;
+        float Most;
+        float Left = 0.0f;                          // seconds left on its window or aura (0: none shown)
+        bool Timer = false;                         // the value is the time left (a window or a mark)
+    };
+
+    float SecondsLeft(Aura const* aura)
+    {
+        return aura && aura->GetDuration() > 0 ? float(aura->GetDuration()) / 1000.0f : 0.0f;
+    }
+
+    float SecondsUntil(uint32 until)
+    {
+        uint32 now = Now();
+        return until > now ? float(until - now) / 1000.0f : 0.0f;
+    }
+
+    // A stack count the Hero wears, with its time left.
+    Tracked Worn(Player* player, uint8 key, uint32 spellId, float most)
+    {
+        Aura* aura = player->GetAura(spellId);
+        return { key, aura ? float(aura->GetStackAmount()) : 0.0f, most, SecondsLeft(aura) };
+    }
+
+    // A stack count the Hero put on the unit (the target when none is given).
+    Tracked Laid(Player* player, Unit* unit, uint8 key, uint32 spellId, float most)
+    {
+        Aura* aura = unit ? unit->GetAura(spellId, player->GetGUID()) : nullptr;
+        return { key, aura ? float(aura->GetStackAmount()) : 0.0f, most, SecondsLeft(aura) };
+    }
+
+    // A window or a mark: its seconds left, against its full length.
+    Tracked Window(uint8 key, float left, float most)
+    {
+        return { key, std::min(left, most), most, std::min(left, most), true };
+    }
+
+    Unit* TrackedHost(Player* player, ObjectGuid guid)
+    {
+        return guid ? ObjectAccessor::GetUnit(*player, guid) : nullptr;
+    }
+
+    void Track(Player* player, uint8 rune, std::vector<Tracked>& out)
+    {
+        State& state = StateOf(player);
+        Unit* target = player->GetSelectedUnit();
+        if (target == player)
+            target = nullptr;
+        switch (rune)
+        {
+            case RUNE_FEL_COMMANDMENT:
+                out.push_back(Worn(player, 1, SPELL_FEL_COMMAND, MAX_STACKS));
+                break;
+            case RUNE_SANCTIFIED_PARAGON:
+                out.push_back(Laid(player, target, 1, SPELL_CONDEMNATION, 5));
+                break;
+            case RUNE_STORMBOUND_CONDUIT:
+                out.push_back({ 1, float(Charges(player)), float(ConduitMost(player)) });
+                break;
+            case RUNE_ECHOING_THUNDER:
+            {
+                float most = InThunderfield(player, player) ? FIELD_HOLD_PCT : THUNDER_HOLD_PCT;
+                float held = state.Thunder * 100.0f / std::max(1.0f, float(player->GetMaxHealth()));
+                out.push_back({ 1, std::min(held, most), most });
+                break;
+            }
+            case RUNE_WELLSPRING:
+                out.push_back({ 1, std::clamp(state.WellStored * 100.0f / std::max(1.0f, WellMost(player)), 0.0f,
+                    100.0f), 100.0f });
+                break;
+            case RUNE_THREEFOLD_GRAVE:
+            {
+                uint8 open = 0;
+                for (State::GraveAt const& grave : state.Graves)
+                    open += grave.Until > Now() ? 1 : 0;
+                out.push_back({ 1, float(open), float(GRAVES) });
+                break;
+            }
+            case RUNE_UNBROKEN_ONSLAUGHT:
+                out.push_back(Window(1, SecondsUntil(state.WakeUntil), WAKE_MS / 1000.0f));
+                break;
+            case RUNE_DAWNBOUND_CRUSADER:
+            {
+                Aura* mark = nullptr;
+                if (Unit* marked = TrackedHost(player, state.DawnMark))
+                    mark = marked->GetAura(SPELL_DAWN_MARK, player->GetGUID());
+                out.push_back(Window(1, SecondsLeft(mark), mark ? mark->GetMaxDuration() / 1000.0f : 10.0f));
+                break;
+            }
+            case RUNE_HOLLOW_CONGREGATION:
+                out.push_back({ 1, float(state.HollowEchoes.size()), float(MAX_HOLLOW_ECHOES) });
+                break;
+            case RUNE_SHATTERED_SUN:
+                out.push_back({ 1, float(state.Shards.size()), 5.0f });
+                break;
+            case RUNE_SPECTRAL_BLADE:
+            {
+                Aura* mark = target ? target->GetAura(SPELL_MARKED_FOR_MURDER, player->GetGUID()) : nullptr;
+                out.push_back(Window(1, SecondsLeft(mark), mark ? mark->GetMaxDuration() / 1000.0f : 6.0f));
+                break;
+            }
+            case RUNE_WILD_HUNT:
+                out.push_back({ 1, float(state.SpectralBeasts.size()), float(MAX_BEASTS) });
+                break;
+            case RUNE_ARCANE_MIND:
+                out.push_back(Worn(player, 1, SPELL_ARCANE_INSIGHT,
+                    HasMindMarker(player, MOD_PATIENT_CALCULATION) ? PATIENT_INSIGHT : MAX_INSIGHT));
+                break;
+            case RUNE_SPLINTERED_CROWN:
+                out.push_back({ 1, float(state.Icicles), float(MAX_ICICLES) });
+                break;
+            case RUNE_PHOENIX_WAKE:
+            {
+                Aura* ember = nullptr;
+                if (Unit* host = TrackedHost(player, state.EmberHost))
+                    ember = host->GetAura(SPELL_PHOENIX_EMBER, player->GetGUID());
+                out.push_back(Window(1, SecondsLeft(ember), ember ? ember->GetMaxDuration() / 1000.0f : 8.0f));
+                break;
+            }
+            case RUNE_ASTRAL_HORIZON:
+            {
+                // The Orb's return: fills as it comes back, full when ready.
+                float most = ORB_COOLDOWN_MS / 1000.0f;
+                out.push_back({ 1, most - std::min(most, SecondsUntil(state.OrbReadyAt)), most });
+                break;
+            }
+            case RUNE_GUIDING_LIGHT:
+                out.push_back({ 1, float(state.StarFocus), float(StarSteps(player)) });
+                break;
+            case RUNE_ELUNES_GUARDIAN:
+                out.push_back({ 1, float(state.Owls), float(MAX_OWLS) });
+                break;
+            case RUNE_ASTRAL_CONVERGENCE:
+                out.push_back({ 1, float(state.Marked.size()), float(MAX_MARKED) });
+                break;
+            case RUNE_URSOCS_CHAMPION:
+            {
+                AuraEffect* guard = player->GetAuraEffect(SPELL_URSOCS_GUARD, EFFECT_0, player->GetGUID());
+                float most = std::max(1.0f, float(state.GuardShield));
+                float left = guard ? std::clamp(float(guard->GetAmount()) * 100.0f / most, 0.0f, 100.0f) : 0.0f;
+                out.push_back({ 1, left, 100.0f, guard ? SecondsLeft(guard->GetBase()) : 0.0f });
+                break;
+            }
+            case RUNE_DUELIST:
+                out.push_back({ 1, float(state.SabreHits),
+                    float(HasDuelistMarker(player, MOD_QUICK_DRAW) ? QUICK_DRAW_EVERY : OPENING_EVERY) });
+                out.push_back(Worn(player, 2, SPELL_DEAD_AIM, 10));
+                break;
+            case RUNE_STORMREAVER:
+                out.push_back(Worn(player, 1, SPELL_TEMPO, TEMPO_MOST));
+                break;
+            case RUNE_EMBERS_WRATH:
+            {
+                Aura* wound = target ? target->GetAura(SPELL_CINDER_WOUND, player->GetGUID()) : nullptr;
+                out.push_back(Window(1, SecondsLeft(wound), wound ? wound->GetMaxDuration() / 1000.0f : 6.0f));
+                break;
+            }
+            case RUNE_WHITEFANG:
+            {
+                Aura* prey = nullptr;
+                if (Unit* host = TrackedHost(player, state.PreyOn))
+                    prey = host->GetAura(SPELL_FROZEN_PREY, player->GetGUID());
+                out.push_back(Window(1, SecondsLeft(prey), prey ? prey->GetMaxDuration() / 1000.0f : 16.0f));
+                break;
+            }
+            case RUNE_HUNGERING_RIFT:
+                out.push_back({ 1, float(state.Rifts.size()), float(MostRifts(player)) });
+                break;
+            case RUNE_HOWLING_NORTH:
+                out.push_back(Worn(player, 1, SPELL_GALE_FORCE, GALE_MOST));
+                break;
+            case RUNE_TRUESHOT:
+                out.push_back(Worn(player, 1, SPELL_AIM,
+                    HasTrueshotMarker(player, MOD_SCATTERED_AIM) ? SCATTERED_AIM_MOST : AIM_MOST));
+                break;
+            case RUNE_SCARLET_BENEDICTION:
+                out.push_back(Worn(player, 1, SPELL_BENEDICTION, BENEDICTION_MOST));
+                out.push_back({ 2, float(state.Echoes.size()), 4.0f });
+                break;
+            case RUNE_EVERGROVE:
+            {
+                Unit* ally = target && player->IsFriendlyTo(target) ? target : player;
+                out.push_back({ 1, float(GroveStacks(player, ally)), float(GroveMost(player) + 1) });
+                break;
+            }
+            case RUNE_IRON_RECKONING:
+                out.push_back(Window(1, SecondsUntil(state.IronUntil), IRON_BULWARK_MS / 1000.0f));
+                break;
+            case RUNE_CRIMSON_TEMPO:
+                out.push_back(Worn(player, 1, SPELL_TEMPO_BEAT, TempoMost(player)));
+                break;
+            case RUNE_FESTERING_HOST:
+                out.push_back({ 1, float(state.Husks.size()),
+                    float(HasHostMarker(player, MOD_HOST_HORDE) ? HORDE_HUSKS : HUSKS) });
+                out.push_back({ 2, float(state.HostTicks), float(HOST_TICKS_PER_HUSK) });
+                break;
+            case RUNE_RETURNING_GLAIVE:
+                out.push_back({ 1, float(state.GlaiveCharges),
+                    float(HasGlaiveMarker(player, MOD_GLAIVE_DEEP_ANCHOR) ? DEEP_CHARGES : GLAIVE_CHARGES) });
+                break;
+            case RUNE_CONDEMNED:
+                out.push_back(Laid(player, target, 1, SPELL_CONDEMNED_WOUND, WoundsMost(player)));
+                break;
+            case RUNE_FINAL_VERDICT:
+                out.push_back(Worn(player, 1, SPELL_ZEAL, ZEAL_MOST));
+                break;
+            case RUNE_SWORN_AEGIS:
+                out.push_back({ 1, std::min(100.0f, state.Burden * 100.0f
+                    / std::max(1.0f, float(player->GetMaxHealth()))), 100.0f });
+                break;
+            case RUNE_ASHEN_PYRE:
+                out.push_back({ 1, float(state.Cinders), float(CindersMost(player)) });
+                break;
+            case RUNE_SILVER_AEGIS:
+                out.push_back({ 1, state.Vigils, float(VIGIL_MOST) });
+                break;
+            case RUNE_RISING_DRAGON:
+                out.push_back(Worn(player, 1, SPELL_DRAGON_COIL, DRAGON_COILS));
+                break;
+            case RUNE_SOUL_RELIQUARY:
+                out.push_back({ 1, float(state.Fragments.size()),
+                    float(HasReliquaryMarker(player, MOD_DEEP_RELIQUARY) ? DEEP_RELIQUARY_MOST : FRAGMENTS_MOST) });
+                break;
+            case RUNE_THOUSAND_WHISPERS:
+                out.push_back(Laid(player, target, 1, SPELL_WHISPER,
+                    HasWhisperMarker(player, MOD_RESTLESS_WHISPERS) ? RESTLESS_MOST : WHISPERS_MOST));
+                break;
+            case RUNE_SERAPHIC_FORM:
+                out.push_back({ 1, state.Radiance, float(RADIANCE_MOST) });
+                break;
+            case RUNE_VENOMWEAVER:
+                out.push_back(Laid(player, target, 1, SPELL_TOXIN, TOXIN_MOST));
+                break;
+            case RUNE_NIGHTMANTLE:
+                out.push_back(Worn(player, 1, SPELL_SHADE, ShadeCap(player)));
+                break;
+            case RUNE_TEMPEST_OF_STEEL:
+                out.push_back({ 1, float(state.Cyclones.size()), float(CYCLONES) });
+                break;
+            case RUNE_WILDFIRE_TRAPPER:
+                out.push_back(Worn(player, 1, SPELL_WILDFIRE_BOMBS, SATCHEL_MOST));
+                break;
+            case RUNE_FEL_TEMPEST:
+                out.push_back({ 1, float(state.Storms.size()),
+                    float(HasFelTempestMarker(player, MOD_FEL_TEMPEST_HURRICANE) ? HURRICANE_STORMS : STORMS_MOST) });
+                break;
+            case RUNE_PLAGUEFIELD:
+                out.push_back(Laid(player, target, 1, SPELL_FIELD_ROTTING, ROT_MOST));
+                break;
+            case RUNE_MAGMA_HEART:
+                out.push_back(Worn(player, 1, SPELL_MAGMA, MAGMA_MOST));
+                break;
+            case RUNE_INFERNAL_LEGION:
+                out.push_back({ 1, float(state.LegionImps.size()),
+                    float(HasLegionMarker(player, MOD_LEGION_REACH) ? REACH_MOST : LEGION_MOST) });
+                break;
+            case RUNE_PENITENT_FLAME:
+                out.push_back({ 1, float(state.Fervor),
+                    float(HasPenitentMarker(player, MOD_PENITENT_DEEP) ? DEEP_FERVOR_MOST : FERVOR_MOST) });
+                break;
+            case RUNE_EXORCIST:
+                out.push_back(Worn(player, 1, SPELL_SANCTITY,
+                    HasExorcistMarker(player, MOD_DEEP_SANCTITY) ? DEEP_SANCTITY_MOST : SANCTITY_MOST));
+                break;
+            case RUNE_DEATHCALLER:
+                out.push_back({ 1, float(state.Wraiths.size()), float(WRAITHS_MOST) });
+                break;
+            case RUNE_THORNSTORM:
+                out.push_back(Laid(player, target, 1, SPELL_THORN, THORNS_MOST));
+                out.push_back(Worn(player, 2, SPELL_NATURES_FURY, NATURES_FURY_MOST));
+                break;
+            case RUNE_SOUL_HARVEST:
+                out.push_back(Worn(player, 1, SPELL_HARVESTED_SOULS, SOULS_MOST));
+                break;
+            case RUNE_FEL_BARRAGE:
+                out.push_back(Laid(player, target, 1, SPELL_FEL_GLAIVE,
+                    HasBarrageMarker(player, MOD_RICOCHET_GLAIVES) ? RICOCHET_GLAIVES_MOST : FEL_GLAIVES_MOST));
+                break;
+            case RUNE_SPELLBLADE:
+                out.push_back(Worn(player, 1, SPELL_SPELLCHARGE_FIRST + state.BladeSchool, BLADE_CHARGES_MOST));
+                break;
+            case RUNE_SPIRIT_TRIAD:
+            {
+                uint8 out_ = 0;
+                for (uint32 spirit : { SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT })
+                    out_ += player->HasAura(spirit) ? 1 : 0;
+                out.push_back({ 1, float(out_), 3.0f });
+                break;
+            }
+            case RUNE_VOID_KNIGHT:
+                out.push_back(Worn(player, 1, SPELL_WEAVE, WEAVES));
+                break;
+            default:
+                break;
+        }
+    }
+
+    std::string TrackNumber(float value)
+    {
+        value = std::round(value * 10.0f) / 10.0f;
+        if (value == std::floor(value))
+            return std::to_string(int32(value));
+        return Acore::StringFormat("{:.1f}", value);
+    }
+
+    void TrackTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        state.TrackTimer += diff;
+        if (state.TrackTimer < TRACK_MS)
+            return;
+        state.TrackTimer = 0;
+        std::string message = "T", sig = "T";
+        std::vector<float> lefts;
+        if (Wildcard::IsHero(player) && player->GetLevel() >= UNLOCK_LEVEL)
+            for (uint8 runeSlot = 0; runeSlot < RUNE_SLOTS; ++runeSlot)
+            {
+                uint8 rune = ActiveChoice(player, runeSlot).Rune;
+                RuneDef const* bound = FindRune(rune);
+                if (!bound || player->GetLevel() < SlotUnlock(runeSlot) || !player->HasAura(bound->Aura))
+                    continue;
+                std::vector<Tracked> values;
+                Track(player, rune, values);
+                for (Tracked const& value : values)
+                {
+                    char const* gap = message.size() == 1 ? "," : ";";
+                    std::string most = TrackNumber(value.Most);
+                    message += Acore::StringFormat("{}{}:{}:{}:{}:{}", gap, rune, value.Key, TrackNumber(value.Value),
+                        most, TrackNumber(value.Left));
+                    sig += Acore::StringFormat("{}{}:{}:{}:{}:{}", gap, rune, value.Key,
+                        value.Timer ? std::string(value.Value > 0.0f ? "t" : "0") : TrackNumber(value.Value), most,
+                        value.Left > 0.0f ? "t" : "0");
+                    lefts.push_back(value.Left);
+                }
+            }
+        // The same values: sent again only when a time jumped from where the add-on's countdown has it.
+        uint32 now = Now();
+        if (sig == state.TrackSent && lefts.size() == state.TrackLefts.size())
+        {
+            float passed = float(now - state.TrackSentAt) / 1000.0f;
+            bool jumped = false;
+            for (std::size_t i = 0; i < lefts.size() && !jumped; ++i)
+                jumped = std::fabs(lefts[i] - std::max(0.0f, state.TrackLefts[i] - passed)) > 0.6f;
+            if (!jumped)
+                return;
+        }
+        state.TrackSent = sig;
+        state.TrackLefts = lefts;
+        state.TrackSentAt = now;
+        Send(player, message);
     }
 }
 
@@ -22983,6 +23355,7 @@ public:
                         break;
                     }
         }
+        LegendaryRunes::TrackTick(player, diff);
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
             ConduitTick(player, diff);
         else if (player->HasAura(SPELL_GALVANIZE))

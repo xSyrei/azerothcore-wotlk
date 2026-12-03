@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Rune trackers.** Your Legendary Runes' build-ups now show as bars: Rot, Whispers, Toxin, charges, fills, a
+  window's time left, the Orb's return and more. Type `/runes bars` to style each one like a WeakAura: texture,
+  colours, size, break lines, markers, texts, font, when it shows, or **Display as buff** to show it as an icon by
+  your buffs. Fits the default UI or ElvUI, and lists the bar textures and fonts your other add-ons share. Copy a
+  style with a share string. Add-ons: update them.
 - **No crash when Play logs you in.** The automatic login started while the game was still finishing its start-up
   file check, which could crash the game as it opened. It now waits a moment for the check to finish. Client patch:
   update it.
