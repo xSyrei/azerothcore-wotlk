@@ -296,6 +296,17 @@ const routes = {
 
   'GET /v1/account': async (req) => accountView((await sessionAccount(req)).id),
 
+  // The account's Emberforge Log reports, newest first (the reports themselves: GET /v1/logs/<id>).
+  'GET /v1/logs': async (req) => {
+    const acc = await sessionAccount(req);
+    const [rows] = await db.query(
+      `SELECT ${LOG_COLUMNS}, GROUP_CONCAT(c.name ORDER BY c.name SEPARATOR ', ') AS characters ` +
+        `FROM ${OWNERS} o JOIN ${LOGS} l ON l.id = o.log_id ` +
+        `LEFT JOIN \`${CHAR_DB}\`.characters c ON c.guid = o.guid ` +
+        'WHERE o.account_id = ? GROUP BY l.id ORDER BY l.id DESC LIMIT 100', [acc.id]);
+    return { logs: rows };
+  },
+
   'POST /v1/account/display-name': async (req) => {
     const acc = await sessionAccount(req);
     if (limited(`display:${acc.id}`, 10, 600)) throw new Fail(429, 'Too many changes. Wait a few minutes.');
@@ -634,6 +645,74 @@ const routes = {
   },
 };
 
+// ---------- The Emberforge Log ----------
+// Reports the game records with /emberforge_log (src/combat_log.cpp) in acore_characters: titan_combat_logs (the
+// report, compressed JSON) and titan_combat_log_owners (every account that was logging it). An owner sees theirs;
+// a shared report (share_code) is seen by anyone with its link.
+const LOG_COLUMNS = 'l.id, l.map_id AS map, l.kind, l.title, l.started, l.duration, l.segments, l.actors, l.bytes, ' +
+  'l.share_code AS share';
+const LOGS = `\`${CHAR_DB}\`.titan_combat_logs`;
+const OWNERS = `\`${CHAR_DB}\`.titan_combat_log_owners`;
+
+async function ownsLog(accountId, logId) {
+  const [rows] = await db.query(`SELECT 1 FROM ${OWNERS} WHERE log_id = ? AND account_id = ? LIMIT 1`,
+    [logId, accountId]);
+  return rows.length > 0;
+}
+
+// The report is sent as stored (it is JSON already), wrapped with what the page needs; Caddy compresses it.
+async function serveLog(req, res, origin, where, args, owned) {
+  const [rows] = await db.query(
+    `SELECT ${LOG_COLUMNS}, UNCOMPRESS(l.data) AS data FROM ${LOGS} l WHERE ${where}`, args);
+  if (!rows.length || !rows[0].data) return send(res, 404, { error: 'That log is not there (or not yours).' }, origin);
+  const { data, ...meta } = rows[0];
+  if (!owned) meta.share = null;
+  const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  if (origin && ORIGINS.includes(origin)) Object.assign(headers, { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' });
+  res.writeHead(200, headers);
+  res.end(`{"log":${JSON.stringify({ ...meta, owned })},"report":${data.toString('utf8')}}`);
+}
+
+async function logRoute(req, res, url, origin) {
+  const path = url.pathname.replace(/\/$/, '');
+  let m;
+  try {
+    if (req.method === 'GET' && (m = /^\/v1\/logs\/shared\/([A-Za-z0-9_-]{8,16})$/.exec(path))) {
+      if (limited(`shared-log:${clientIp(req)}`, 60, 60)) throw new Fail(429, 'Too many requests. Wait a minute.');
+      return await serveLog(req, res, origin, 'l.share_code = ?', [m[1]], false);
+    }
+    if (!(m = /^\/v1\/logs\/(\d{1,10})(\/share|\/unshare|\/delete)?$/.exec(path))) return false;
+    const id = Number(m[1]);
+    const acc = await sessionAccount(req);
+    if (!(await ownsLog(acc.id, id))) throw new Fail(404, 'That log is not there (or not yours).');
+    if (req.method === 'GET' && !m[2]) return await serveLog(req, res, origin, 'l.id = ?', [id], true);
+    if (req.method !== 'POST' || !m[2]) throw new Fail(404, 'Not found.');
+    if (limited(`log-change:${acc.id}`, 30, 600)) throw new Fail(429, 'Too many changes. Wait a few minutes.');
+    if (m[2] === '/share') {
+      const [rows] = await db.query(`SELECT share_code FROM ${LOGS} WHERE id = ?`, [id]);
+      let share = rows.length ? rows[0].share_code : null;
+      if (!share) {
+        share = crypto.randomBytes(9).toString('base64url');
+        await db.query(`UPDATE ${LOGS} SET share_code = ? WHERE id = ?`, [share, id]);
+      }
+      return send(res, 200, { share }, origin);
+    }
+    if (m[2] === '/unshare') {
+      await db.query(`UPDATE ${LOGS} SET share_code = NULL WHERE id = ?`, [id]);
+      return send(res, 200, { share: null }, origin);
+    }
+    // Delete: the log leaves this account's list; it goes once no account has it.
+    await db.query(`DELETE FROM ${OWNERS} WHERE log_id = ? AND account_id = ?`, [id, acc.id]);
+    await db.query(`DELETE l FROM ${LOGS} l LEFT JOIN ${OWNERS} o ON o.log_id = l.id WHERE l.id = ? AND o.log_id IS NULL`,
+      [id]);
+    return send(res, 200, {}, origin);
+  } catch (e) {
+    if (!(e instanceof Fail)) console.error(`${req.method} ${path}:`, e);
+    const error = e instanceof Fail ? e.message : 'The account server had a problem. Try again soon.';
+    return send(res, e.status || 500, { error }, origin);
+  }
+}
+
 // Anyone may see a staff profile picture (the forums will show them); other accounts' pictures are never served.
 // The ?v= in the link changes with each new picture, so the old one can be cached for a long time.
 async function serveAvatar(res, id) {
@@ -686,6 +765,7 @@ function start() {
     const url = new URL(req.url, 'http://localhost');
     const pic = req.method === 'GET' && /^\/v1\/avatar\/(\d{1,10})$/.exec(url.pathname);
     if (pic) return serveAvatar(res, Number(pic[1]));
+    if (url.pathname.startsWith('/v1/logs/') && (await logRoute(req, res, url, origin)) !== false) return;
     const route = routes[`${req.method} ${url.pathname.replace(/\/$/, '')}`];
     if (!route) return send(res, 404, { error: 'Not found.' }, origin);
     try {

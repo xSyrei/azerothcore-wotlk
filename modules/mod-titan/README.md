@@ -1558,7 +1558,38 @@ sign in to the launcher, and the game logs them in by itself when they press Pla
   `titan_settings` as `release`); until then every account counts. `.founders` tells whether it is open and how
   many accounts got it.
 
+## The Emberforge Log
+Combat logging, Warcraft Logs style. `/emberforge_log` (or `/eflog`; the `Emberforge_Log` add-on, prefix `EFLG`; or
+`.eflog`) turns it on for a character until it is typed again, across logins (player setting
+`mod-titan-combat-log`). A red "Logging" marker under the minimap shows it is on. `.eflog status` says what is being
+recorded.
+
+- **Recorder** (`src/combat_log.cpp`): a report per scope: an instance (everyone in it), else a group (its members),
+  else the player alone. Every logger in the scope shares it and owns it. Fed by the core's `CombatLogObserver` (every
+  combat log entry the client is sent), the aura apply and remove hooks, the spell cast hook (not triggered casts) and
+  the death hook. Nothing is kept as events: each encounter adds up, per Hero, damage and healing per ability (total,
+  hits, ticks, crits, misses, absorbed, blocked, resisted, overkill or overheal, biggest), damage taken per source and
+  ability, damage per enemy, healing per Hero healed, resources gained, every cast, buff uptime and the Hero's debuff
+  uptime on enemies (with when), per-second damage, healing and damage taken, and deaths with the 15 hits and heals
+  before them.
+- **Encounters**: the Firepit marks each wave (`CombatLog::BeginSegment` in `StartWave`: wave, boss wave or major boss,
+  with its affixes) and saves the report when the run ends (`Finish`). Dungeon and raid boss pulls are encounters
+  (`OnBeforeSetBossState`: kill or wipe). Anything else is split by combat: an encounter opens with the first hit and
+  closes 5 sec after the last.
+- **Saving**: a report is saved when its run ends, when its last logger leaves the scope or turns logging off, and at
+  16 MB (a new one starts). It is compact JSON, compressed by MySQL (`COMPRESS`) into `titan_combat_logs`, owners in
+  `titan_combat_log_owners` (`data/sql/db-characters/titan_combat_logs.sql`). Each account keeps its newest 25; none
+  older than 60 days (deleted at startup). A 2-hour Firepit run is about 1 MB of JSON, a few hundred KB stored.
+- **Website**: the accounts API serves them (`GET /v1/logs`, `GET /v1/logs/<id>` for an owner, `POST
+  /v1/logs/<id>/share`, `/unshare`, `/delete`, and `GET /v1/logs/shared/<code>` for anyone with a share link). The
+  website's `/logs` lists them and `/logs/<id>` shows one: a fight picker (every wave and boss, kills and wipes),
+  Summary, Damage Done, Healing, Damage Taken, Buffs, Debuffs, Casts (cooldowns with their uses) and Deaths (recaps).
+
 ## Core changes this module relies on
+- `CombatLogObserver` (`Unit.h`): one module callback where the game builds the client's combat log
+  (`Unit::SendSpellNonMeleeDamageLog`, `SendAttackStateUpdate`, `SendPeriodicAuraLog`, `SendHealSpellLog`,
+  `SendEnergizeSpellLog`, `WorldObject::SendSpellMiss`), with what the packet carries: the Emberforge Log. Nothing is
+  done when no module set it.
 - `LFGMgr::LoadLFGDungeons`, `DungeonFinder.MinLevel` and `DungeonFinder.OneRandom` (`docker-compose.yml`): every
   normal dungeon can be queued for from level 10 to the cap and every heroic at 60, in one Random Dungeon and one
   Random Heroic Dungeon (raids keep their levels; the retired dungeons stay closed); `zzz_titan_dungeon_finder.sql`

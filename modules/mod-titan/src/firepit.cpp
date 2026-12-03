@@ -16,6 +16,7 @@
  */
 
 #include "firepit.h"
+#include "combat_log.h"
 #include "firepit_gear.h"
 #include "fireforged.h"
 #include "fireforged_effects.h"
@@ -1788,14 +1789,24 @@ private:
         uint32 chapter = (_wave - 1) / CHAPTER_WAVES;
         if ((_wave - 1) % CHAPTER_WAVES == 0 && chapter < std::size(FirepitRoster::CHAPTERS))
             text += ": the foes of " + std::string(FirepitRoster::CHAPTERS[chapter]) + " pour in!";
+        std::string segment = "Wave " + std::to_string(_wave);
         if (bossWave)
         {
             uint32 entry = BossAt(_wave);
             _queue.push_back({ entry, true, 0 });
             if (CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry))
+            {
                 text += ": " + info->Name;
+                segment += ": " + info->Name;
+            }
             text += " enters the Ring!";
         }
+        // The Emberforge Log: each wave its own encounter, with the affixes it is fought under.
+        std::string affixes;
+        for (uint8 affix : _affixes)
+            affixes += (affixes.empty() ? "" : ", ") + std::string(AFFIX_NAMES[affix]);
+        CombatLog::BeginSegment(instance, segment, !bossWave ? CombatLog::SEGMENT_WAVE
+            : MajorAt(_wave) ? CombatLog::SEGMENT_MAJOR_BOSS : CombatLog::SEGMENT_BOSS_WAVE, affixes);
         Announce(text, bossWave);
         Cheer(bossWave ? 100 : 30);
     }
@@ -4802,6 +4813,9 @@ private:
     void Finish()
     {
         _phase = Phase::DONE;
+        // The Emberforge Log: the wave it ended on, then the run's report.
+        CombatLog::EndSegment(instance, CombatLog::RESULT_WIPE);
+        CombatLog::EndReport(instance);
         for (ObjectGuid const& guid : _enemies)
             if (Creature* enemy = instance->GetCreature(guid))
                 enemy->DespawnOrUnsummon();

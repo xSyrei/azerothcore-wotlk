@@ -2373,4 +2373,45 @@ protected:
     AuraEffect* _auraEffect;
 };
 
+// A module may watch the combat log (mod-titan's Emberforge Log): every entry the game sends clients for damage, a
+// melee swing, a periodic tick, a heal, an energize or a spell miss is passed to Observer, when set, as it is sent.
+// The amounts are the packet's: damage after absorbs, resists and blocks (which come separately), overkill or
+// overheal in Over. Source may be null for a periodic tick whose caster is gone (SourceGuid then names it).
+namespace CombatLogObserver
+{
+    enum class Kind : uint8
+    {
+        SpellDamage,        // SMSG_SPELLNONMELEEDAMAGELOG
+        Melee,              // SMSG_ATTACKERSTATEUPDATE: HitInfo and TargetState say how it landed
+        PeriodicDamage,     // SMSG_PERIODICAURALOG, a damage tick
+        Heal,               // SMSG_SPELLHEALLOG
+        PeriodicHeal,       // SMSG_PERIODICAURALOG, a heal tick
+        Energize,           // SMSG_SPELLENERGIZELOG and periodic energize ticks: Power, Amount
+        Miss,               // SMSG_SPELLLOGMISS: MissInfo
+    };
+
+    struct Event
+    {
+        Kind Type = Kind::SpellDamage;
+        Unit* Source = nullptr;
+        ObjectGuid SourceGuid;
+        Unit* Target = nullptr;
+        uint32 SpellId = 0;          // 0: a melee swing
+        uint32 Amount = 0;
+        uint32 Over = 0;             // overkill or overheal
+        uint32 Absorbed = 0;
+        uint32 Resisted = 0;
+        uint32 Blocked = 0;
+        uint32 School = 0;
+        uint32 HitInfo = 0;          // melee: HitInfo flags; spell damage: SPELL_HIT_TYPE flags
+        uint8 TargetState = 0;       // melee: VictimState
+        uint8 MissInfo = 0;          // a miss: SpellMissInfo
+        uint8 Power = 0;             // an energize: Powers
+        bool Critical = false;
+    };
+
+    using ObserverFn = void (*)(Event const& event);
+    extern ObserverFn Observer;
+}
+
 #endif

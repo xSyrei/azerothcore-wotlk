@@ -3841,6 +3841,17 @@ void WorldObject::SendSpellMiss(Unit* target, uint32 spellID, SpellMissInfo miss
     data << target->GetGUID();                              // target GUID
     data << uint8(missInfo);
     // end loop
+    if (CombatLogObserver::Observer)
+    {
+        CombatLogObserver::Event event;
+        event.Type = CombatLogObserver::Kind::Miss;
+        event.Source = ToUnit();
+        event.SourceGuid = GetGUID();
+        event.Target = target;
+        event.SpellId = spellID;
+        event.MissInfo = uint8(missInfo);
+        CombatLogObserver::Observer(event);
+    }
     SendMessageToSet(&data, true);
 }
 

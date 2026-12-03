@@ -2,6 +2,15 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-03: The Emberforge Log
+
+- **Combat logs.** Type `/emberforge_log` (or `/eflog`) to record your fights; type it again to stop. It stays on
+  across logins, and a small "Logging" marker under the minimap shows it. Your group and everyone in your instance
+  are recorded with you. Then open **Account, Combat Logs** on the website: every Firepit wave and boss, dungeon
+  boss and fight, with damage done, healing, damage taken, buff and debuff uptime, cooldown use, casts and death
+  recaps, graphs and per-ability breakdowns. Logs are private; Share makes a link anyone can open. Your newest 25
+  logs are kept for 60 days. Add-ons: update them.
+
 ## 2026-12-02: The Firepit Crowds In
 
 - **Choose your role.** A Hero with no role is now asked for one as soon as they log in: a window shows Melee,

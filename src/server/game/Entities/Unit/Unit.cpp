@@ -6539,6 +6539,11 @@ void Unit::SendSpellNonMeleeReflectLog(SpellNonMeleeDamage* log, Unit* attacker)
     ToPlayer()->SendDirectMessage(&data);
 }
 
+namespace CombatLogObserver
+{
+    ObserverFn Observer = nullptr;
+}
+
 void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage* log)
 {
     WorldPacket data(SMSG_SPELLNONMELEEDAMAGELOG, (16 + 4 + 4 + 4 + 1 + 4 + 4 + 1 + 1 + 4 + 4 + 1)); // we guess size
@@ -6583,6 +6588,24 @@ void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage* log)
     //    data << float(log->GlanceChance);
     //    data << float(log->CrushChance);
     //}
+    if (CombatLogObserver::Observer)
+    {
+        CombatLogObserver::Event event;
+        event.Type = CombatLogObserver::Kind::SpellDamage;
+        event.Source = log->attacker;
+        event.SourceGuid = log->attacker->GetGUID();
+        event.Target = log->target;
+        event.SpellId = log->spellInfo->Id;
+        event.Amount = log->damage;
+        event.Over = overkill > 0 ? uint32(overkill) : 0;
+        event.Absorbed = log->absorb;
+        event.Resisted = log->resist;
+        event.Blocked = log->blocked;
+        event.School = log->schoolMask;
+        event.HitInfo = log->HitInfo;
+        event.Critical = (log->HitInfo & SPELL_HIT_TYPE_CRIT) != 0;
+        CombatLogObserver::Observer(event);
+    }
     SendMessageToSet(&data, true);
 }
 
@@ -6693,6 +6716,36 @@ void Unit::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* pInfo)
             return;
     }
 
+    if (CombatLogObserver::Observer)
+    {
+        CombatLogObserver::Event event;
+        event.Source = aura->GetCaster();
+        event.SourceGuid = aura->GetCasterGUID();
+        event.Target = this;
+        event.SpellId = aura->GetId();
+        event.Amount = pInfo->damage;
+        event.Over = pInfo->overDamage;
+        event.Absorbed = pInfo->absorb;
+        event.Resisted = pInfo->resist;
+        event.School = aura->GetSpellInfo()->GetSchoolMask();
+        event.Critical = pInfo->critical;
+        switch (aura->GetAuraType())
+        {
+            case SPELL_AURA_PERIODIC_DAMAGE:
+            case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                event.Type = CombatLogObserver::Kind::PeriodicDamage;
+                break;
+            case SPELL_AURA_PERIODIC_HEAL:
+            case SPELL_AURA_OBS_MOD_HEALTH:
+                event.Type = CombatLogObserver::Kind::PeriodicHeal;
+                break;
+            default:
+                event.Type = CombatLogObserver::Kind::Energize;
+                event.Power = uint8(aura->GetMiscValue());
+                break;
+        }
+        CombatLogObserver::Observer(event);
+    }
     SendMessageToSet(&data, true);
 }
 
@@ -6800,6 +6853,24 @@ void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
         data << uint32(0);
     }
 
+    if (CombatLogObserver::Observer)
+    {
+        CombatLogObserver::Event event;
+        event.Type = CombatLogObserver::Kind::Melee;
+        event.Source = damageInfo->attacker;
+        event.SourceGuid = damageInfo->attacker->GetGUID();
+        event.Target = damageInfo->target;
+        event.Amount = damageInfo->damages[0].damage + damageInfo->damages[1].damage;
+        event.Over = overkill > 0 ? uint32(overkill) : 0;
+        event.Absorbed = damageInfo->damages[0].absorb + damageInfo->damages[1].absorb;
+        event.Resisted = damageInfo->damages[0].resist + damageInfo->damages[1].resist;
+        event.Blocked = damageInfo->blocked_amount;
+        event.School = damageInfo->damages[0].damageSchoolMask;
+        event.HitInfo = damageInfo->HitInfo;
+        event.TargetState = uint8(damageInfo->TargetState);
+        event.Critical = (damageInfo->HitInfo & HITINFO_CRITICALHIT) != 0;
+        CombatLogObserver::Observer(event);
+    }
     SendMessageToSet(&data, true);
 }
 
@@ -8192,6 +8263,21 @@ void Unit::SendHealSpellLog(HealInfo const& healInfo, bool critical)
     data << uint32(healInfo.GetAbsorb()); // Absorb amount
     data << uint8(critical ? 1 : 0);
     data << uint8(0); // unused
+    if (CombatLogObserver::Observer)
+    {
+        CombatLogObserver::Event event;
+        event.Type = CombatLogObserver::Kind::Heal;
+        event.Source = this;
+        event.SourceGuid = GetGUID();
+        event.Target = healInfo.GetTarget();
+        event.SpellId = healInfo.GetSpellInfo()->Id;
+        event.Amount = healInfo.GetHeal();
+        event.Over = overheal;
+        event.Absorbed = healInfo.GetAbsorb();
+        event.School = healInfo.GetSpellInfo()->GetSchoolMask();
+        event.Critical = critical;
+        CombatLogObserver::Observer(event);
+    }
     SendMessageToSet(&data, true);
 }
 
@@ -8220,6 +8306,18 @@ void Unit::SendEnergizeSpellLog(Unit* victim, uint32 spellID, uint32 damage, Pow
     data << uint32(spellID);
     data << uint32(powerType);
     data << uint32(damage);
+    if (CombatLogObserver::Observer)
+    {
+        CombatLogObserver::Event event;
+        event.Type = CombatLogObserver::Kind::Energize;
+        event.Source = this;
+        event.SourceGuid = GetGUID();
+        event.Target = victim;
+        event.SpellId = spellID;
+        event.Amount = damage;
+        event.Power = uint8(powerType);
+        CombatLogObserver::Observer(event);
+    }
     SendMessageToSet(&data, true);
 }
 
