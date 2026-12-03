@@ -21,7 +21,8 @@ for name in ([[AddLine ClearAllPoints ClearFocus CreateFontString CreateTexture 
     SetStatusBarColor SetStatusBarTexture SetTexCoord SetText SetTextColor SetTexture SetToplevel SetValue
     SetValueStep SetVertexColor SetWidth Show StartMoving StopMovingOrSizing UnlockHighlight UnregisterEvent
     SetJustifyV SetNormalTexture SetPushedTexture GetParent SetParent Enable Disable SetColorRGB
-    GetColorRGB SetFontString EnableMouseWheel SetVerticalScroll GetVerticalScroll]]):gmatch("%S+") do
+    GetColorRGB SetFontString EnableMouseWheel SetVerticalScroll GetVerticalScroll
+    SetTextInsets SetOrientation SetThumbTexture GetThumbTexture]]):gmatch("%S+") do
     ALLOWED[name] = true
 end
 local Widget = {}
@@ -104,6 +105,7 @@ function Widget:SetPoint(...) self.points[#self.points + 1] = { ... } end
 function Widget:ClearAllPoints() self.points = {} end
 function Widget:GetPoint() local p = self.points[1] or {} return p[1], p[2], p[3], p[4], p[5] end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
+function Widget:GetThumbTexture() self.thumb = self.thumb or NewWidget("Texture") return self.thumb end
 function Widget:GetFontString() self.fontString = self.fontString or NewWidget("FontString") return self.fontString end
 function Widget:SetAlpha(alpha) self.alpha = alpha end
 function Widget:SetDesaturated(desaturated) self.desaturated = desaturated end
@@ -351,6 +353,8 @@ for _, widget in ipairs(created) do
     end
 end
 check(clicked > 10, "every editor button clicks without an error (" .. clicked .. ")")
+check(not editor.shown, "its close button closes it")       -- the loop clicked it
+editor:Show()
 SlashCmdList["EMBERFORGERUNEBARS"]()
 check(not editor.shown, "/runebars closes it again")
 

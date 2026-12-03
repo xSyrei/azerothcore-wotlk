@@ -11,9 +11,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Shade, Rending Communion, Earthbound Blood, and Resonant Strikes (Lava Lash, not Stormstrike).
 - **A friendlier tracker editor.** `/runebars` now opens a WeakAuras-style window: your trackers in a list on
   the left with their live values, the one you pick on the right with a live preview and tabs for Display, Text,
-  Markers, Conditions and Load. Flat buttons and check boxes (the lit choice in gold), a preview that fills and
-  drains to show the look, and a list that scrolls with the mouse wheel. Sliders take typed values, tokens are one
-  click, and scale and spacing are in the toolbar. Add-ons: update them.
+  Markers, Conditions and Load. A modern dark look: rounded boxes, a purple accent, switches, filled sliders that
+  take typed values, and dropdowns. The list has a search box, and each rune's group folds away. The preview fills
+  and drains to show the look. Tokens are one click, and scale and spacing are in the toolbar. Add-ons: update them.
 - **Trackers for the tank runes.** Red Communion shows your Crimson Links and Sanguine Recall's return; the Primal
   Worldwarden the command Stormstrike will echo, the enemies Frost holds and how long the Worldheart stays anchored;
   the Black Covenant Dark Intercession's return and Hollowed on your target. Add-ons: update them.
