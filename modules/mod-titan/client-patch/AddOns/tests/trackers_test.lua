@@ -319,9 +319,23 @@ check(panelOpened == 1, "/runes opens the rune panel")
 SlashCmdList["EMBERFORGERUNES"]("bars")
 local editor = EmberforgeTrackerEditor
 check(editor and editor.shown, "/runes bars opens the tracker editor")
-check(editor.tabs[1] and editor.tabs[1].shown and editor.tabs[1].id == "72:1", "a tab for each active tracker")
+check(editor.rows[1] and editor.rows[1].shown and editor.rows[1].id == "72:1", "a list row for each active tracker")
+check(editor.rows[1].name.text == "Rot" and editor.rows[1].sel.shown, "the first one is selected")
+check(editor.headers[1].text.text == "Plaguefield", "grouped under its rune")
+check(#editor.tabs == 5 and editor.pages[1].shown and not editor.pages[2].shown, "five option tabs, Display first")
+editor.tabs[4]:Click()
+check(editor.pages[4].shown and not editor.pages[1].shown, "a tab shows its page")
 Tick(0.016)
 check(rotBar.shown, "the bars show while the editor is open")
+check(editor.previewBar.shown and editor.previewBar.status.value == 4, "a live preview of the selected tracker")
+check(editor.rows[1].value.text == "4 / 10", "the list shows each tracker's value")
+rot = T.Settings("72:1")
+rot.asBuff = true
+editor.Select("72:1")
+check(editor.previewBuff.shown and not editor.previewBar.shown and editor.rows[1].sub.text:match("^Buff icon"),
+    "as a buff, the preview is an icon")
+rot.asBuff = false
+editor.Select("72:1")
 local clicked = 0
 for _, widget in ipairs(created) do
     if widget.kind == "Button" and widget.scripts.OnClick and widget.parent ~= nil

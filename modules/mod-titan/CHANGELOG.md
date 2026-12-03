@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **A friendlier tracker editor.** `/runebars` now opens a WeakAuras-style window: your trackers in a list on
+  the left with their live values, the one you pick on the right with a live preview and tabs for Display, Text,
+  Markers, Conditions and Load. Sliders take typed values, tokens are one click, and scale and spacing are in the
+  toolbar. Add-ons: update them.
 - **Trackers for the tank runes.** Red Communion shows your Crimson Links and Sanguine Recall's return; the Primal
   Worldwarden the command Stormstrike will echo, the enemies Frost holds and how long the Worldheart stays anchored;
   the Black Covenant Dark Intercession's return and Hollowed on your target. Add-ons: update them.

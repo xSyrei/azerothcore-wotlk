@@ -513,7 +513,10 @@ utility or a tradeoff) take one pick each, from three.
   or a timer off by more than 0.6 sec; the client counts timers down itself). The Tank Collection's come from
   `TankRunes::Track` (`tank_runes.cpp` keeps their state): Red Communion's links and Sanguine Recall's return, the
   Primal Worldwarden's command to echo, enemies held and anchoring, the Black Covenant's Dark Intercession and
-  Hollowed. Not tracked: Wandering Mist (nothing builds). The editor
+  Hollowed. Not tracked: Wandering Mist (nothing builds). The editor is laid out like WeakAuras: a list on the
+  left (grouped by rune, each row with its look and live value), the selected tracker on the right with a live
+  preview and tabs (Display, Text, Markers, Conditions, Load); a toolbar for the skin, unlock, test values, scale
+  and spacing; every slider has a box to type the value; token buttons fill the texts. It
   styles each tracker: texture, colours, size, icon, spark, smoothing, break lines (auto: one per step up to 10),
   markers with labels (each rune's thresholds by default), left/center/right texts with tokens (`{name} {value}
   {max} {pct} {missing} {time} {remain}`), font, outline, a colour from a value on, a glow when full, when to show

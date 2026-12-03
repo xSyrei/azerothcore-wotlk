@@ -575,6 +575,9 @@ ticker:SetScript("OnUpdate", function(_, elapsed)
         since = 0
         T.Refresh()
     end
+    if editor and editor.Live and editor:IsShown() then
+        editor.Live(elapsed)
+    end
 end)
 
 -- The server's values: T,<rune>:<key>:<value>:<most>:<sec left>;...
@@ -603,12 +606,23 @@ function T.OnMessage(message)
 end
 
 -- ---- The editor -----------------------------------------------------------------------------------------------------
+-- Laid out like WeakAuras: every tracker in a list on the left (grouped by rune, each with its live value), the
+-- selected one on the right with a live preview and its options in tabs: Display, Text, Markers, Conditions, Load.
 local selected                                     -- the tracker being edited
-local widgets = {}                                 -- each with :Update() from the selected tracker's settings
+local widgets = {}                                 -- each with .Update() from the selected tracker's settings
 local uid = 0
+local WIDTH, HEIGHT, LIST = 790, 548, 236          -- the window, and the list's width
+local PANE = WIDTH - LIST - 36                     -- the right pane's width
+local lastText                                     -- the text box a token goes into
 
 local function S()
     return selected and T.Settings(selected)
+end
+
+local function UpdateAll()
+    for _, widget in ipairs(widgets) do
+        widget.Update()
+    end
 end
 
 local function Changed()
@@ -616,11 +630,22 @@ local function Changed()
     for _, bar in pairs(bars) do
         bar.layout = nil
     end
+    if editor and editor.Restyle then
+        editor.Restyle()
+    end
 end
 
 local function Name()
     uid = uid + 1
     return "EmberforgeTrackerWidget" .. uid
+end
+
+-- The settings a widget works on: the selected tracker's, or (global) the whole group's.
+local function Target(global)
+    if global then
+        return T.DB()
+    end
+    return S()
 end
 
 local function Label(parent, text, x, y, template)
@@ -630,61 +655,124 @@ local function Label(parent, text, x, y, template)
     return label
 end
 
-local function Section(parent, text, y)
-    local label = Label(parent, text, 14, y, "GameFontHighlight")
+local function Tip(frame, text)
+    frame:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(text, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    frame:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+end
+
+-- A heading with a bronze rule running to the right edge.
+local function Heading(parent, text, y)
+    local label = Label(parent, text, 0, y, "GameFontNormal")
     label:SetTextColor(1, 0.72, 0.3)
     local line = parent:CreateTexture(nil, "ARTWORK")
     line:SetTexture(WHITE)
-    line:SetVertexColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.6)
+    line:SetVertexColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.5)
     line:SetHeight(1)
-    line:SetPoint("TOPLEFT", 14, y - 16)
-    line:SetPoint("TOPRIGHT", -14, y - 16)
+    line:SetPoint("LEFT", label, "RIGHT", 8, 0)
+    line:SetPoint("RIGHT", parent, "RIGHT", -4, 0)
     return y - 24
 end
 
-local function Check(parent, text, x, y, get, set)
+-- A dark inset box.
+local function Panel(parent)
+    local panel = CreateFrame("Frame", nil, parent)
+    panel:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+    panel:SetBackdropColor(0.03, 0.025, 0.02, 0.8)
+    panel:SetBackdropBorderColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.45)
+    return panel
+end
+
+local function Check(parent, text, x, y, get, set, tip, global)
     local box = CreateFrame("CheckButton", Name(), parent, "UICheckButtonTemplate")
     box:SetWidth(24)
     box:SetHeight(24)
     box:SetPoint("TOPLEFT", x, y + 4)
     _G[box:GetName() .. "Text"]:SetText(text)
     box:SetScript("OnClick", function(self)
-        if S() then
-            set(S(), self:GetChecked() and true or false)
+        local target = Target(global)
+        if target then
+            set(target, self:GetChecked() and true or false)
             Changed()
+            UpdateAll()
         end
     end)
+    if tip then
+        Tip(box, tip)
+    end
     box.Update = function()
-        box:SetChecked(S() and get(S()) and true or false)
+        local target = Target(global)
+        box:SetChecked(target and get(target) and true or false)
     end
     widgets[#widgets + 1] = box
     return box
 end
 
-local function Slider(parent, text, x, y, low, high, step, get, set)
+-- A slider with its value in a box beside it (typed in, Enter takes it). opts: width, global, range(), tip.
+local function Slider(parent, text, x, y, low, high, step, get, set, opts)
+    opts = opts or {}
     local slider = CreateFrame("Slider", Name(), parent, "OptionsSliderTemplate")
-    slider:SetWidth(150)
-    slider:SetPoint("TOPLEFT", x, y - 12)
+    slider:SetWidth(opts.width or 150)
+    slider:SetHeight(16)
+    slider:SetPoint("TOPLEFT", x, y - 16)
+    slider.lo, slider.hi = low, high
     slider:SetMinMaxValues(low, high)
     slider:SetValueStep(step)
     _G[slider:GetName() .. "Low"]:SetText("")
     _G[slider:GetName() .. "High"]:SetText("")
-    local label = _G[slider:GetName() .. "Text"]
+    _G[slider:GetName() .. "Text"]:SetText(text)
+    local box = CreateFrame("EditBox", Name(), parent, "InputBoxTemplate")
+    box:SetWidth(40)
+    box:SetHeight(18)
+    box:SetPoint("LEFT", slider, "RIGHT", 12, 0)
+    box:SetAutoFocus(false)
+    box:SetMaxLetters(6)
+    box:SetJustifyH("CENTER")
     slider:SetScript("OnValueChanged", function(self, value)
         value = math.floor(value / step + 0.5) * step
-        label:SetText(text .. ": " .. T.Number(value))
-        if S() and not self.updating then
-            set(S(), value)
+        if not box:HasFocus() then
+            box:SetText(T.Number(value))
+        end
+        local target = Target(opts.global)
+        if target and not self.updating then
+            set(target, value)
             Changed()
         end
     end)
-    slider.Update = function()
-        if S() then
-            slider.updating = true
-            slider:SetValue(tonumber(get(S())) or low)
-            label:SetText(text .. ": " .. T.Number(tonumber(get(S())) or low))
-            slider.updating = false
+    box:SetScript("OnEnterPressed", function(self)
+        local value = tonumber(self:GetText())
+        self:ClearFocus()
+        if value then
+            slider:SetValue(math.max(slider.lo, math.min(slider.hi, value)))
         end
+        slider.Update()
+    end)
+    box:SetScript("OnEscapePressed", function(self)
+        self:ClearFocus()
+        slider.Update()
+    end)
+    if opts.tip then
+        Tip(slider, opts.tip)
+    end
+    slider.Update = function()
+        local target = Target(opts.global)
+        if not target then
+            return
+        end
+        slider.updating = true                      -- a new range or value is not the player's change
+        if opts.range then
+            slider.lo, slider.hi = opts.range()
+            slider:SetMinMaxValues(slider.lo, slider.hi)
+        end
+        local value = tonumber(get(target)) or slider.lo
+        slider:SetValue(value)
+        slider.updating = false
+        box:SetText(T.Number(value))
     end
     widgets[#widgets + 1] = slider
     return slider
@@ -717,8 +805,8 @@ end
 
 local function Swatch(parent, text, x, y, get, hasAlpha)
     local swatch = CreateFrame("Button", nil, parent)
-    swatch:SetWidth(18)
-    swatch:SetHeight(18)
+    swatch:SetWidth(20)
+    swatch:SetHeight(20)
     swatch:SetPoint("TOPLEFT", x, y)
     local edge = swatch:CreateTexture(nil, "BACKGROUND")
     edge:SetTexture(WHITE)
@@ -735,6 +823,7 @@ local function Swatch(parent, text, x, y, get, hasAlpha)
     end
     swatch.Update = function()
         local c = S() and get(S())
+        Shown(swatch, c ~= nil)
         if c then
             fill:SetVertexColor(c[1] or 1, c[2] or 1, c[3] or 1, c[4] or 1)
         end
@@ -748,11 +837,13 @@ local function Swatch(parent, text, x, y, get, hasAlpha)
             end)
         end
     end)
+    Tip(swatch, "Click to pick a colour" .. (hasAlpha and " (with its opacity)." or "."))
     widgets[#widgets + 1] = swatch
     return swatch
 end
 
-local function Edit(parent, x, y, width, get, set, numeric)
+-- A text box; with tokens, the one a token button adds to once clicked into.
+local function Edit(parent, x, y, width, get, set, numeric, tokens)
     local box = CreateFrame("EditBox", Name(), parent, "InputBoxTemplate")
     box:SetWidth(width)
     box:SetHeight(20)
@@ -766,6 +857,7 @@ local function Edit(parent, x, y, width, get, set, numeric)
             Changed()
         end
     end
+    box.Commit = commit
     box:SetScript("OnEnterPressed", function(self)
         commit(self)
         self:ClearFocus()
@@ -774,6 +866,11 @@ local function Edit(parent, x, y, width, get, set, numeric)
     box:SetScript("OnEscapePressed", function(self)
         self:ClearFocus()
     end)
+    if tokens then
+        box:SetScript("OnEditFocusGained", function(self)
+            lastText = self
+        end)
+    end
     box.Update = function()
         if S() and not box:HasFocus() then
             box:SetText(tostring(get(S()) or ""))
@@ -799,9 +896,7 @@ local function Choice(parent, x, y, options, get, set, width)
                 set(S(), option[1])
             end
             Changed()
-            for _, widget in ipairs(widgets) do
-                widget.Update()
-            end
+            UpdateAll()
         end)
         buttons[i] = button
     end
@@ -853,9 +948,7 @@ local function Picker(anchor, kind, get, set)
                 picker.set(S(), self.name)
                 picker:Hide()
                 Changed()
-                for _, widget in ipairs(widgets) do
-                    widget.Update()
-                end
+                UpdateAll()
             end)
             picker.rows[i] = row
         end
@@ -902,9 +995,9 @@ local function Picker(anchor, kind, get, set)
     picker.Draw()
 end
 
-local function PickButton(parent, x, y, kind, get, set)
+local function PickButton(parent, x, y, kind, get, set, width)
     local button = CreateFrame("Button", Name(), parent, "UIPanelButtonTemplate")
-    button:SetWidth(200)
+    button:SetWidth(width or 200)
     button:SetHeight(22)
     button:SetPoint("TOPLEFT", x, y)
     button:SetScript("OnClick", function(self)
@@ -994,11 +1087,209 @@ local function Share(mode)
     share:Show()
 end
 
+-- What a tracker counts, in words, for the header.
+local function Kind(id)
+    local data = active[id]
+    local most = data and T.Number(data.most) or "?"
+    local kind = T.Info(id).kind
+    if kind == "pct" then
+        return "a percentage"
+    elseif kind == "time" then
+        return "a window of " .. most .. " sec that runs down"
+    elseif kind == "ready" then
+        return "back in " .. most .. " sec, then ready"
+    end
+    return "counts up to " .. most
+end
+
+-- The highest value a tracker reaches (for the sliders that pick a value on it).
+local function Most()
+    local data = selected and active[selected]
+    return math.max(20, math.ceil(data and data.most or 0))
+end
+
+-- ---- The editor's pages -------------------------------------------------------------------------------------------
+local function DisplayPage(p)
+    local y = 0
+    Label(p, "Show it as", 0, y - 4, "GameFontHighlight")
+    Choice(p, 96, y, { { false, "Bar" }, { true, "Buff icon" } },
+        function(s) return s and s.asBuff and true or false end, function(s, v) s.asBuff = v end, 110)
+    y = y - 32
+    y = Heading(p, "Bar", y)
+    Label(p, "Texture", 0, y - 5)
+    PickButton(p, 96, y, "statusbar", function(s) return s.texture end, function(s, v) s.texture = v end)
+    p.shared = Label(p, "", 304, y - 5, "GameFontDisableSmall")
+    y = y - 30
+    Label(p, "Colours", 0, y - 4)
+    Swatch(p, "Fill", 100, y, function(s) return s.color end)
+    Swatch(p, "Background", 190, y, function(s) return s.bg end, true)
+    y = y - 30
+    Slider(p, "Width", 4, y, 60, 500, 2, function(s) return s.width end, function(s, v) s.width = v end)
+    Slider(p, "Height", 260, y, 6, 60, 1, function(s) return s.height end, function(s, v) s.height = v end)
+    y = y - 48
+    Label(p, "Rune icon", 0, y - 4)
+    Choice(p, 96, y, { { "LEFT", "Left" }, { "RIGHT", "Right" }, { "OFF", "None" } },
+        function(s) return s and s.icon end, function(s, v) s.icon = v end, 70)
+    y = y - 30
+    Check(p, "Spark", 0, y, function(s) return s.spark end, function(s, v) s.spark = v end,
+        "A bright spark rides the edge of the fill.")
+    Check(p, "Smooth fill", 130, y, function(s) return s.smooth end, function(s, v) s.smooth = v end,
+        "The fill glides to a new value instead of jumping.")
+end
+
+local function TextPage(p)
+    local y = 0
+    Label(p, "Click a token to add it to the text box you clicked last.", 0, y, "GameFontDisableSmall")
+    y = y - 16
+    local boxes = {}
+    for i, token in ipairs(T.TOKENS) do
+        local button = CreateFrame("Button", Name(), p, "UIPanelButtonTemplate")
+        button:SetWidth(68)
+        button:SetHeight(18)
+        button:SetPoint("TOPLEFT", (i - 1) * 70, y)
+        button:SetText(token)
+        button:SetScript("OnClick", function()
+            local box = lastText or boxes.center
+            if box and S() then
+                box:SetText((box:GetText() or "") .. token)
+                box.Commit(box)
+            end
+        end)
+    end
+    y = y - 28
+    for _, part in ipairs({ { "Left", "left" }, { "Center", "center" }, { "Right", "right" } }) do
+        Label(p, part[1], 0, y - 4)
+        boxes[part[2]] = Edit(p, 90, y, 300, function(s) return s[part[2]] end,
+            function(s, v) s[part[2]] = v end, false, true)
+        y = y - 26
+    end
+    Label(p, "Under the icon", 0, y - 4)
+    Edit(p, 90, y, 300, function(s) return s.buffText end, function(s, v) s.buffText = v end, false, true)
+    y = y - 30
+    y = Heading(p, "Font", y)
+    Label(p, "Font", 0, y - 5)
+    PickButton(p, 96, y, "font", function(s) return s.font end, function(s, v) s.font = v end)
+    Check(p, "Outline", 310, y, function(s) return s.outline end, function(s, v) s.outline = v end)
+    y = y - 30
+    Slider(p, "Size", 4, y, 7, 24, 1, function(s) return s.size end, function(s, v) s.size = v end)
+end
+
+local function MarkersPage(p)
+    local y = 0
+    Slider(p, "Break line every", 4, y, -1, 20, 1, function(s) return s.breaks end,
+        function(s, v) s.breaks = v end, { range = function() return -1, Most() end,
+            tip = "A thin line across the bar at every step. -1: one per step when it counts to 12 or less." })
+    local hint = Label(p, "-1 auto, 0 none", 222, y - 18, "GameFontDisableSmall")
+    hint:SetWidth(200)
+    hint:SetJustifyH("LEFT")
+    y = y - 52
+    y = Heading(p, "Markers", y)
+    Label(p, "At", 4, y, "GameFontDisableSmall")
+    Label(p, "Label", 70, y, "GameFontDisableSmall")
+    Label(p, "Colour", 262, y, "GameFontDisableSmall")
+    y = y - 16
+    p.rows = {}
+    for i = 1, 5 do
+        local row = {}
+        row.value = Edit(p, 0, y, 46, function(s) local m = s.marks[i] return m and m.value or "" end,
+            function(s, v)
+                if s.marks[i] then
+                    s.marks[i].value = v
+                end
+            end, true)
+        row.label = Edit(p, 64, y, 180, function(s) local m = s.marks[i] return m and m.label or "" end,
+            function(s, v)
+                if s.marks[i] then
+                    s.marks[i].label = v
+                end
+            end)
+        row.color = Swatch(p, nil, 268, y, function(s) return s.marks[i] and s.marks[i].color end)
+        row.remove = CreateFrame("Button", Name(), p, "UIPanelButtonTemplate")
+        row.remove:SetWidth(70)
+        row.remove:SetHeight(20)
+        row.remove:SetPoint("TOPLEFT", 300, y)
+        row.remove:SetText("Delete")
+        row.remove:SetScript("OnClick", function()
+            if S() and S().marks[i] then
+                table.remove(S().marks, i)
+                Changed()
+                UpdateAll()
+            end
+        end)
+        widgets[#widgets + 1] = { Update = function()
+            local shown = S() and S().marks[i] ~= nil
+            for _, part in pairs(row) do
+                Shown(part, shown)
+            end
+        end }
+        p.rows[i] = row
+        y = y - 24
+    end
+    local add = CreateFrame("Button", Name(), p, "UIPanelButtonTemplate")
+    add:SetWidth(130)
+    add:SetHeight(22)
+    add:SetPoint("TOPLEFT", 0, y - 4)
+    add:SetText("+ Add marker")
+    add:SetScript("OnClick", function()
+        local s = S()
+        if s and #s.marks < 5 then
+            local most = active[selected] and active[selected].most or 5
+            s.marks[#s.marks + 1] = { value = math.max(1, math.floor(most / 2)), label = "", color = { 1, 0.86, 0.45 } }
+            Changed()
+            UpdateAll()
+        end
+    end)
+    Tip(add, "A gem and a line on the bar at a value, with a label above it. Up to five.")
+end
+
+local function ConditionsPage(p)
+    local y = 0
+    Label(p, "Conditions change the look while the tracker runs.", 0, y, "GameFontDisableSmall")
+    y = y - 20
+    local card = Panel(p)
+    card:SetPoint("TOPLEFT", 0, y)
+    card:SetPoint("TOPRIGHT", 0, y)
+    card:SetHeight(74)
+    Label(card, "1.  When the value is at least", 10, -8, "GameFontNormal")
+    Slider(card, "", 14, -14, 0, 20, 1, function(s) return s.recolorAt end, function(s, v) s.recolorAt = v end,
+        { range = function() return 0, Most() end, tip = "0 turns this condition off." })
+    Label(card, "then colour it", 250, -38)
+    Swatch(card, nil, 340, -34, function(s) return s.recolor end)
+    Label(card, "0 turns it off", 14, -56, "GameFontDisableSmall")
+    y = y - 82
+    card = Panel(p)
+    card:SetPoint("TOPLEFT", 0, y)
+    card:SetPoint("TOPRIGHT", 0, y)
+    card:SetHeight(40)
+    Label(card, "2.", 10, -13, "GameFontNormal")
+    Check(card, "When it is full, glow", 28, -10, function(s) return s.glowFull end,
+        function(s, v) s.glowFull = v end, "A pulsing glow around the bar or the icon while it is full.")
+end
+
+local function LoadPage(p)
+    local y = 0
+    Label(p, "When to show it", 0, y, "GameFontHighlight")
+    y = y - 24
+    for _, option in ipairs({ { "always", "Always" },
+        { "combat", "Only in combat" }, { "active", "Only when it is not empty" } }) do
+        Check(p, option[2], 4, y, function(s) return s.show == option[1] end,
+            function(s) s.show = option[1] end)
+        y = y - 28
+    end
+    local note = Label(p, "While this window is open, or the frames are unlocked, every tracker shows so you "
+        .. "can style and place it.", 0, y - 8, "GameFontDisableSmall")
+    note:SetWidth(PANE - 30)
+    note:SetJustifyH("LEFT")
+end
+
+local PAGES = { { "Display", DisplayPage }, { "Text", TextPage }, { "Markers", MarkersPage },
+    { "Conditions", ConditionsPage }, { "Load", LoadPage } }
+
 local function BuildEditor()
     editor = CreateFrame("Frame", "EmberforgeTrackerEditor", UIParent)
-    editor:SetWidth(400)
-    editor:SetHeight(560)
-    editor:SetPoint("RIGHT", UIParent, "RIGHT", -60, 20)
+    editor:SetWidth(WIDTH)
+    editor:SetHeight(HEIGHT)
+    editor:SetPoint("CENTER", 0, 40)
     editor:SetFrameStrata("DIALOG")
     editor:SetToplevel(true)
     editor:SetMovable(true)
@@ -1012,33 +1303,33 @@ local function BuildEditor()
     editor:SetBackdropColor(0.07, 0.055, 0.045, 0.97)
     tinsert(UISpecialFrames, "EmberforgeTrackerEditor")
 
-    local title = Label(editor, "Rune Trackers", 18, -16, "GameFontNormalLarge")
+    -- The title bar.
+    local band = editor:CreateTexture(nil, "ARTWORK")
+    band:SetTexture(WHITE)
+    band:SetVertexColor(0.22, 0.13, 0.05, 0.9)
+    band:SetPoint("TOPLEFT", 8, -8)
+    band:SetPoint("TOPRIGHT", -8, -8)
+    band:SetHeight(26)
+    local title = Label(editor, "Rune Trackers", 16, -13, "GameFontNormalLarge")
     title:SetTextColor(1, 0.78, 0.35)
+    local hint = editor:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    hint:SetPoint("LEFT", title, "RIGHT", 12, -1)
+    hint:SetText("/runebars  -  drag here to move")
     local close = CreateFrame("Button", nil, editor, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
-    editor.sub = Label(editor, "", 18, -36, "GameFontHighlightSmall")
-    editor.sub:SetWidth(360)
-    editor.sub:SetJustifyH("LEFT")
 
-    -- The whole group: skin, unlock, test.
-    local skinLabel = Label(editor, "Skin", 18, -58)
-    Choice(editor, 50, -54, { { "auto", "Auto", global = true }, { "default", "Default UI", global = true },
+    -- The toolbar: the whole group's skin, unlock, test, scale and spacing.
+    Label(editor, "Skin", 16, -50)
+    Choice(editor, 48, -46, { { "auto", "Auto", global = true }, { "default", "Default UI", global = true },
         { "elvui", "ElvUI", global = true } },
-        function() return T.DB().skin end, function(_, value) T.DB().skin = value end, 78)
-    local unlock = CreateFrame("CheckButton", Name(), editor, "UICheckButtonTemplate")
-    unlock:SetWidth(24)
-    unlock:SetHeight(24)
-    unlock:SetPoint("TOPLEFT", 18, -80)
-    _G[unlock:GetName() .. "Text"]:SetText("Unlock (drag the bars and the buff icons)")
-    unlock:SetScript("OnClick", function(self)
-        T.DB().locked = not self:GetChecked()
-        T.Refresh()
-    end)
+        function() return T.DB().skin end, function(_, value) T.DB().skin = value end, 72)
+    Check(editor, "Unlock", 286, -46, function(db) return not db.locked end,
+        function(db, v) db.locked = not v end, "Drag the bars and the buff icons where you want them.", true)
     local test = CreateFrame("CheckButton", Name(), editor, "UICheckButtonTemplate")
     test:SetWidth(24)
     test:SetHeight(24)
-    test:SetPoint("TOPLEFT", 18, -102)
-    _G[test:GetName() .. "Text"]:SetText("Test values (fill and drain every tracker)")
+    test:SetPoint("TOPLEFT", 376, -42)
+    _G[test:GetName() .. "Text"]:SetText("Test values")
     test:SetScript("OnClick", function(self)
         testing = self:GetChecked() and true or false
         if not testing then
@@ -1046,193 +1337,189 @@ local function BuildEditor()
         end
         T.Refresh()
     end)
+    Tip(test, "Fill and drain every tracker, to see how it looks as it moves.")
     widgets[#widgets + 1] = { Update = function()
-        unlock:SetChecked(not T.DB().locked)
         test:SetChecked(testing)
     end }
+    Slider(editor, "Scale", 500, -34, 0.5, 2, 0.05, function(db) return db.scale end,
+        function(db, v) db.scale = v end, { width = 80, global = true })
+    Slider(editor, "Spacing", 654, -34, 0, 20, 1, function(db) return db.spacing end,
+        function(db, v) db.spacing = v end, { width = 70, global = true, tip = "The gap between the bars." })
+    local rule = editor:CreateTexture(nil, "ARTWORK")
+    rule:SetTexture(WHITE)
+    rule:SetVertexColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.5)
+    rule:SetHeight(1)
+    rule:SetPoint("TOPLEFT", 12, -76)
+    rule:SetPoint("TOPRIGHT", -12, -76)
 
-    -- One tab per tracker the bound runes have.
-    editor.tabs = {}
-    editor.empty = Label(editor, "", 22, -140, "GameFontHighlight")
-    editor.empty:SetWidth(356)
-    editor.empty:SetJustifyH("LEFT")
-    editor.Tabs = function()
-        for _, tab in ipairs(editor.tabs) do
-            tab:Hide()
-        end
-        local x, y = 18, -130
-        for i, id in ipairs(order) do
-            local tab = editor.tabs[i]
-            if not tab then
-                tab = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
-                tab:SetHeight(22)
-                editor.tabs[i] = tab
-            end
-            tab.id = id
-            tab:SetText(T.Info(id).name)
-            tab:SetWidth(math.max(70, tab:GetFontString():GetStringWidth() + 24))
-            if x + tab:GetWidth() > 382 then
-                x, y = 18, y - 24
-            end
-            tab:ClearAllPoints()
-            tab:SetPoint("TOPLEFT", x, y)
-            x = x + tab:GetWidth() + 3
-            tab:SetScript("OnClick", function(self)
-                editor.Select(self.id)
-            end)
-            if id == selected then
-                tab:LockHighlight()
-            else
-                tab:UnlockHighlight()
-            end
-            tab:Show()
-        end
-        editor.scroll:ClearAllPoints()
-        editor.scroll:SetPoint("TOPLEFT", 10, y - 28)
-        editor.scroll:SetPoint("BOTTOMRIGHT", -30, 44)
-        if #order == 0 then
-            editor.empty:SetText("Bind a Legendary Rune that builds something up (/runes), and its trackers show "
-                .. "here. They come in at the next moment the server sends your rune's values.")
-            editor.empty:Show()
-            editor.scroll:Hide()
-            selected = nil
-        else
-            editor.empty:Hide()
-            editor.scroll:Show()
-            if not selected or not active[selected] then
-                editor.Select(order[1])
-            end
-        end
-    end
-
-    -- The selected tracker's settings, in a scrolling column.
-    editor.scroll = CreateFrame("ScrollFrame", "EmberforgeTrackerEditorScroll", editor, "UIPanelScrollFrameTemplate")
-    local c = CreateFrame("Frame", nil, editor.scroll)
-    c:SetWidth(360)
-    c:SetHeight(1060)
-    editor.scroll:SetScrollChild(c)
-
-    local y = -6
-    editor.heading = Label(c, "", 14, y, "GameFontNormal")
-    y = y - 22
-    Check(c, "Display as buff (an icon with its count, instead of a bar)", 12, y,
-        function(s) return s.asBuff end, function(s, v) s.asBuff = v end)
-    y = y - 26
-    Label(c, "Show", 16, y - 4)
-    Choice(c, 60, y, { { "always", "Always" }, { "combat", "In combat" }, { "active", "Not empty" } },
-        function(s) return s and s.show end, function(s, v) s.show = v end, 90)
-    y = y - 30
-
-    y = Section(c, "Bar", y)
-    Label(c, "Texture", 16, y - 4)
-    PickButton(c, 120, y, "statusbar", function(s) return s.texture end, function(s, v) s.texture = v end)
-    y = y - 28
-    Swatch(c, "Fill", 16, y, function(s) return s.color end)
-    Swatch(c, "Background", 110, y, function(s) return s.bg end, true)
-    y = y - 28
-    Slider(c, "Width", 16, y, 60, 500, 2, function(s) return s.width end, function(s, v) s.width = v end)
-    Slider(c, "Height", 190, y, 8, 60, 1, function(s) return s.height end, function(s, v) s.height = v end)
-    y = y - 44
-    Label(c, "Icon", 16, y - 4)
-    Choice(c, 60, y, { { "LEFT", "Left" }, { "RIGHT", "Right" }, { "OFF", "Off" } },
-        function(s) return s and s.icon end, function(s, v) s.icon = v end, 70)
-    y = y - 28
-    Check(c, "Spark", 12, y, function(s) return s.spark end, function(s, v) s.spark = v end)
-    Check(c, "Smooth fill", 120, y, function(s) return s.smooth end, function(s, v) s.smooth = v end)
-    Check(c, "Glow when full", 240, y, function(s) return s.glowFull end, function(s, v) s.glowFull = v end)
-    y = y - 32
-
-    y = Section(c, "Break points and markers", y)
-    Slider(c, "Break every (0 none, -1 auto)", 16, y, -1, 20, 1, function(s) return s.breaks end,
-        function(s, v) s.breaks = v end)
-    y = y - 46
-    editor.markRows = {}
-    for i = 1, 5 do
-        local row = { }
-        row.value = Edit(c, 12, y, 46, function(s) local m = s.marks[i] return m and m.value or "" end,
-            function(s, v)
-                if s.marks[i] then
-                    s.marks[i].value = v
-                end
-            end, true)
-        row.label = Edit(c, 74, y, 150, function(s) local m = s.marks[i] return m and m.label or "" end,
-            function(s, v)
-                if s.marks[i] then
-                    s.marks[i].label = v
-                end
-            end)
-        row.color = Swatch(c, nil, 238, y - 1, function(s) return s.marks[i] and s.marks[i].color end)
-        row.remove = CreateFrame("Button", Name(), c, "UIPanelButtonTemplate")
-        row.remove:SetWidth(70)
-        row.remove:SetHeight(20)
-        row.remove:SetPoint("TOPLEFT", 266, y)
-        row.remove:SetText("Remove")
-        row.remove:SetScript("OnClick", function()
-            if S() then
-                table.remove(S().marks, i)
-                Changed()
-                editor.Select(selected)
-            end
-        end)
-        widgets[#widgets + 1] = { Update = function()
-            local shown = S() and S().marks[i] ~= nil
-            for _, part in pairs(row) do
-                Shown(part, shown)
-            end
-        end }
-        editor.markRows[i] = row
-        y = y - 24
-    end
-    local add = CreateFrame("Button", Name(), c, "UIPanelButtonTemplate")
-    add:SetWidth(120)
-    add:SetHeight(20)
-    add:SetPoint("TOPLEFT", 16, y)
-    add:SetText("Add marker")
-    add:SetScript("OnClick", function()
-        local s = S()
-        if s and #s.marks < 5 then
-            local most = active[selected] and active[selected].most or 5
-            s.marks[#s.marks + 1] = { value = math.max(1, math.floor(most / 2)), label = "", color = { 1, 0.86, 0.45 } }
-            Changed()
-            editor.Select(selected)
-        end
+    -- The list: a heading per rune, a row per tracker with its look and its live value.
+    local list = Panel(editor)
+    list:SetPoint("TOPLEFT", 12, -84)
+    list:SetPoint("BOTTOMLEFT", 12, 42)
+    list:SetWidth(LIST)
+    local scroll = CreateFrame("ScrollFrame", "EmberforgeTrackerEditorList", list, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 4, -4)
+    scroll:SetPoint("BOTTOMRIGHT", -26, 4)
+    local child = CreateFrame("Frame", nil, scroll)
+    child:SetWidth(LIST - 30)
+    child:SetHeight(10)
+    scroll:SetScrollChild(child)
+    editor.rows, editor.headers = {}, {}
+    local Header = Pool(editor.headers, function()
+        local header = CreateFrame("Frame", nil, child)
+        header:SetWidth(LIST - 34)
+        header:SetHeight(20)
+        header.icon = header:CreateTexture(nil, "ARTWORK")
+        header.icon:SetWidth(16)
+        header.icon:SetHeight(16)
+        header.icon:SetPoint("LEFT", 2, 0)
+        header.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        header.text = header:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        header.text:SetPoint("LEFT", 22, 0)
+        header.text:SetPoint("RIGHT", -2, 0)
+        header.text:SetJustifyH("LEFT")
+        return header
     end)
-    y = y - 32
-
-    y = Section(c, "Text", y)
-    local tokens = Label(c, "Tokens: " .. table.concat(T.TOKENS, " "), 16, y, "GameFontDisableSmall")
-    tokens:SetWidth(330)
-    tokens:SetJustifyH("LEFT")
-    y = y - 18
-    for _, part in ipairs({ { "Left", "left" }, { "Center", "center" }, { "Right", "right" } }) do
-        Label(c, part[1], 16, y - 4)
-        Edit(c, 74, y, 250, function(s) return s[part[2]] end, function(s, v) s[part[2]] = v end)
-        y = y - 24
+    local Row = Pool(editor.rows, function()
+        local row = CreateFrame("Button", nil, child)
+        row:SetWidth(LIST - 34)
+        row:SetHeight(36)
+        row.sel = row:CreateTexture(nil, "BACKGROUND")
+        row.sel:SetAllPoints()
+        row.sel:SetTexture(WHITE)
+        row.sel:SetVertexColor(1, 0.7, 0.25, 0.18)
+        row.accent = row:CreateTexture(nil, "ARTWORK")
+        row.accent:SetTexture(WHITE)
+        row.accent:SetPoint("TOPLEFT")
+        row.accent:SetPoint("BOTTOMLEFT")
+        row.accent:SetWidth(3)
+        row.icon = row:CreateTexture(nil, "ARTWORK")
+        row.icon:SetWidth(28)
+        row.icon:SetHeight(28)
+        row.icon:SetPoint("TOPLEFT", 8, -4)
+        row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        row.name:SetPoint("TOPLEFT", 42, -4)
+        row.name:SetPoint("RIGHT", -4, 0)
+        row.name:SetJustifyH("LEFT")
+        row.sub = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        row.sub:SetPoint("TOPLEFT", 42, -19)
+        row.value = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.value:SetPoint("TOPRIGHT", -4, -19)
+        row.value:SetJustifyH("RIGHT")
+        row.mini = CreateFrame("StatusBar", nil, row)
+        row.mini:SetPoint("BOTTOMLEFT", 42, 2)
+        row.mini:SetPoint("BOTTOMRIGHT", -4, 2)
+        row.mini:SetHeight(3)
+        row.mini:SetStatusBarTexture(WHITE)
+        row.mini:SetMinMaxValues(0, 1)
+        local back = row.mini:CreateTexture(nil, "BACKGROUND")
+        back:SetAllPoints()
+        back:SetTexture(WHITE)
+        back:SetVertexColor(0, 0, 0, 0.6)
+        row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        row:SetScript("OnClick", function(self)
+            editor.Select(self.id)
+        end)
+        return row
+    end)
+    editor.PaintRows = function()
+        for _, row in ipairs(editor.rows) do
+            if row:IsShown() and row.id then
+                local s = T.Settings(row.id)
+                local info, rune = T.Info(row.id)
+                row.name:SetText(info.name)
+                row.sub:SetText((s.asBuff and "Buff icon" or "Bar") .. "  -  " .. (T.SHOW_TEXT[s.show] or "Always"))
+                row.icon:SetTexture(T.Icon(rune))
+                row.accent:SetVertexColor(s.color[1] or 1, s.color[2] or 1, s.color[3] or 1)
+                row.mini:SetStatusBarColor(s.color[1] or 1, s.color[2] or 1, s.color[3] or 1)
+                Shown(row.sel, row.id == selected)
+            end
+        end
     end
-    Label(c, "Font", 16, y - 6)
-    PickButton(c, 120, y - 2, "font", function(s) return s.font end, function(s, v) s.font = v end)
-    y = y - 30
-    Slider(c, "Size", 16, y, 7, 24, 1, function(s) return s.size end, function(s, v) s.size = v end)
-    Check(c, "Outline", 190, y - 8, function(s) return s.outline end, function(s, v) s.outline = v end)
-    y = y - 50
+    editor.List = function()
+        local y, h, r, last = 0, 0, 0, nil
+        for _, id in ipairs(order) do
+            local _, rune = T.Info(id)
+            if rune ~= last then
+                last = rune
+                h = h + 1
+                local header = Header(h)
+                header:ClearAllPoints()
+                header:SetPoint("TOPLEFT", child, "TOPLEFT", 2, -y - (h > 1 and 6 or 2))
+                header.icon:SetTexture(T.Icon(rune))
+                header.text:SetText(T.RuneName(rune))
+                header:Show()
+                y = y + (h > 1 and 28 or 24)
+            end
+            r = r + 1
+            local row = Row(r)
+            row.id = id
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -y)
+            row:Show()
+            y = y + 38
+        end
+        for i = h + 1, #editor.headers do
+            editor.headers[i]:Hide()
+        end
+        for i = r + 1, #editor.rows do
+            editor.rows[i]:Hide()
+            editor.rows[i].id = nil
+        end
+        child:SetHeight(math.max(10, y))
+        if #order == 0 then
+            editor.Select(nil)
+        elseif not selected or not active[selected] then
+            editor.Select(order[1])
+        else
+            editor.PaintRows()
+        end
+    end
+    editor.Tabs = editor.List                       -- the name the messages call it by
+    local import = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
+    import:SetWidth(LIST / 2 - 2)
+    import:SetHeight(22)
+    import:SetPoint("BOTTOMLEFT", 12, 14)
+    import:SetText("Import")
+    import:SetScript("OnClick", function()
+        Share("import")
+    end)
+    Tip(import, "Paste a share string into the selected tracker.")
+    local export = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
+    export:SetWidth(LIST / 2 - 2)
+    export:SetHeight(22)
+    export:SetPoint("LEFT", import, "RIGHT", 4, 0)
+    export:SetText("Share")
+    export:SetScript("OnClick", function()
+        Share("export")
+    end)
+    Tip(export, "A string of the selected tracker's look, to send to a friend.")
 
-    y = Section(c, "Colour change", y)
-    Slider(c, "Recolour from (0 off)", 16, y, 0, 20, 1, function(s) return s.recolorAt end,
-        function(s, v) s.recolorAt = v end)
-    Swatch(c, "Colour", 190, y - 12, function(s) return s.recolor end)
-    y = y - 50
+    editor.empty = Label(editor, "", LIST + 40, -120, "GameFontHighlight")
+    editor.empty:SetWidth(PANE - 40)
+    editor.empty:SetJustifyH("LEFT")
+    editor.empty:SetText("No trackers yet.\n\nBind a Legendary Rune that builds something up (/runes), and its "
+        .. "trackers show in the list. They come in the next moment the server sends your rune's values.")
 
-    y = Section(c, "As a buff", y)
-    Label(c, "Text under it", 16, y - 4)
-    Edit(c, 110, y, 214, function(s) return s.buffText end, function(s, v) s.buffText = v end)
-    y = y - 34
-    c:SetHeight(-y + 20)
-
-    -- Reset and share, for the selected tracker.
-    local reset = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
-    reset:SetWidth(90)
+    -- The selected tracker: its name, a live preview, its options in tabs.
+    local pane = CreateFrame("Frame", nil, editor)
+    pane:SetPoint("TOPLEFT", LIST + 24, -84)
+    pane:SetPoint("BOTTOMRIGHT", -12, 12)
+    editor.pane = pane
+    local icon = pane:CreateTexture(nil, "ARTWORK")
+    icon:SetWidth(36)
+    icon:SetHeight(36)
+    icon:SetPoint("TOPLEFT", 0, 0)
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    local name = Label(pane, "", 46, -2, "GameFontNormalLarge")
+    local about = Label(pane, "", 46, -22, "GameFontHighlightSmall")
+    about:SetWidth(PANE - 140)
+    about:SetJustifyH("LEFT")
+    local reset = CreateFrame("Button", Name(), pane, "UIPanelButtonTemplate")
+    reset:SetWidth(84)
     reset:SetHeight(22)
-    reset:SetPoint("BOTTOMLEFT", 16, 14)
+    reset:SetPoint("TOPRIGHT", 0, -6)
     reset:SetText("Reset")
     reset:SetScript("OnClick", function()
         if selected then
@@ -1241,50 +1528,146 @@ local function BuildEditor()
             editor.Select(selected)
         end
     end)
-    local export = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
-    export:SetWidth(90)
-    export:SetHeight(22)
-    export:SetPoint("LEFT", reset, "RIGHT", 6, 0)
-    export:SetText("Share")
-    export:SetScript("OnClick", function()
-        Share("export")
-    end)
-    local import = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
-    import:SetWidth(90)
-    import:SetHeight(22)
-    import:SetPoint("LEFT", export, "RIGHT", 6, 0)
-    import:SetText("Import")
-    import:SetScript("OnClick", function()
-        Share("import")
-    end)
+    Tip(reset, "This tracker's look back to its defaults.")
 
-    editor.Select = function(id)
-        selected = id
-        if id then
-            local _, rune = T.Info(id)
-            editor.heading:SetText(T.Info(id).name .. "  |cff9a9a9a" .. T.RuneName(rune) .. "|r")
-        end
-        for _, widget in ipairs(widgets) do
-            widget.Update()
-        end
-        for _, tab in ipairs(editor.tabs) do
-            if tab.id == id then
-                tab:LockHighlight()
+    local preview = Panel(pane)
+    preview:SetPoint("TOPLEFT", 0, -44)
+    preview:SetPoint("TOPRIGHT", 0, -44)
+    preview:SetHeight(84)
+    Label(preview, "Preview", 6, -5, "GameFontDisableSmall")
+    local previewBar, previewBuff = NewBar(nil), NewBuff(nil)
+    for _, frame in ipairs({ previewBar, previewBuff }) do
+        frame:SetParent(preview)
+        frame:SetFrameStrata("DIALOG")             -- the editor's, not the bars' holder's
+        frame:SetFrameLevel(preview:GetFrameLevel() + 2)
+    end
+    previewBar:Hide()
+    previewBuff:Hide()
+    editor.previewBar, editor.previewBuff = previewBar, previewBuff
+
+    -- The tabs and their pages.
+    local body = Panel(pane)
+    body:SetPoint("TOPLEFT", 0, -162)
+    body:SetPoint("BOTTOMRIGHT", 0, 0)
+    editor.tabs, editor.pages = {}, {}
+    for i, page in ipairs(PAGES) do
+        local tab = CreateFrame("Button", Name(), pane)
+        tab:SetWidth(98)
+        tab:SetHeight(24)
+        tab:SetPoint("TOPLEFT", (i - 1) * 101, -137)
+        tab.bg = tab:CreateTexture(nil, "BACKGROUND")
+        tab.bg:SetAllPoints()
+        tab.bg:SetTexture(WHITE)
+        tab.line = tab:CreateTexture(nil, "ARTWORK")
+        tab.line:SetTexture(WHITE)
+        tab.line:SetVertexColor(1, 0.72, 0.3)
+        tab.line:SetPoint("BOTTOMLEFT")
+        tab.line:SetPoint("BOTTOMRIGHT")
+        tab.line:SetHeight(2)
+        tab.label = tab:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        tab.label:SetPoint("CENTER", 0, 1)
+        tab.label:SetText(page[1])
+        tab:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        tab:SetScript("OnClick", function()
+            editor.Page(i)
+        end)
+        editor.tabs[i] = tab
+        local frame = CreateFrame("Frame", nil, body)
+        frame:SetPoint("TOPLEFT", 12, -12)
+        frame:SetPoint("BOTTOMRIGHT", -12, 10)
+        frame:SetWidth(PANE - 24)
+        page[2](frame)
+        frame:Hide()
+        editor.pages[i] = frame
+    end
+    editor.Page = function(i)
+        editor.page = i
+        for n, tab in ipairs(editor.tabs) do
+            local on = n == i
+            Shown(editor.pages[n], on)
+            Shown(tab.line, on)
+            if on then
+                tab.bg:SetVertexColor(0.3, 0.18, 0.07, 0.95)
+                tab.label:SetTextColor(1, 1, 1)
             else
-                tab:UnlockHighlight()
+                tab.bg:SetVertexColor(0.1, 0.075, 0.05, 0.9)
+                tab.label:SetTextColor(0.85, 0.65, 0.3)
             end
         end
     end
+
+    -- The preview drawn again after a change, and each frame its values.
+    editor.Restyle = function()
+        if not selected then
+            return
+        end
+        local s = S()
+        previewBar.id, previewBuff.id = selected, selected
+        if s.asBuff then
+            previewBar:Hide()
+            StyleBuff(previewBuff)
+            previewBuff:SetScale(1.5)
+            previewBuff:ClearAllPoints()
+            previewBuff:SetPoint("CENTER", preview, "CENTER", 0, 6)
+            previewBuff:Show()
+        else
+            previewBuff:Hide()
+            Style(previewBar)
+            local scale = math.min(1, (PANE - 30) / previewBar:GetWidth())
+            previewBar:SetScale(scale)
+            previewBar:ClearAllPoints()
+            previewBar:SetPoint("CENTER", preview, "CENTER", 0, -8 / scale)
+            previewBar:Show()
+        end
+        editor.PaintRows()
+    end
+    editor.Live = function(elapsed)
+        for _, row in ipairs(editor.rows) do
+            local data = row.id and active[row.id]
+            if data and row:IsShown() then
+                local value = Current(data)
+                row.mini:SetMinMaxValues(0, math.max(0.0001, data.most))
+                row.mini:SetValue(math.min(value, data.most))
+                row.value:SetText(T.Number(value) .. " / " .. T.Number(data.most))
+            end
+        end
+        local data = selected and active[selected]
+        if data then
+            if previewBuff:IsShown() and previewBuff.settings then
+                PaintBuff(previewBuff, data, Current(data))
+            elseif previewBar:IsShown() and previewBar.settings then
+                Paint(previewBar, data, Current(data), elapsed)
+            end
+        end
+    end
+
+    editor.Select = function(id)
+        selected = id
+        Shown(pane, id ~= nil)
+        Shown(editor.empty, id == nil)
+        if id then
+            local info, rune = T.Info(id)
+            icon:SetTexture(T.Icon(rune))
+            name:SetText(info.name)
+            about:SetText(T.RuneName(rune) .. "  |cff9a9a9a-  " .. Kind(id) .. "|r")
+            editor.Restyle()
+        end
+        UpdateAll()
+        editor.PaintRows()
+    end
     editor:SetScript("OnShow", function()
-        local shared = T.LSM() and " Textures and fonts other add-ons share are listed too." or ""
-        editor.sub:SetText("Your rune's trackers, your way. Click a tracker below to style it." .. shared)
-        editor.Tabs()
+        editor.pages[1].shared:SetText(T.LSM() and "+ other add-ons' textures" or "")
+        editor.Page(editor.page or 1)
+        editor.List()
         editor.Select(selected)
         T.Refresh()
     end)
     editor:SetScript("OnHide", function()
         if picker then
             picker:Hide()
+        end
+        if share then
+            share:Hide()
         end
         if testing then
             testing = false
