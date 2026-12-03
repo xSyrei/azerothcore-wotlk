@@ -22153,6 +22153,17 @@ namespace LegendaryRunes
             case RUNE_VOID_KNIGHT:
                 out.push_back(Worn(player, 1, SPELL_WEAVE, WEAVES));
                 break;
+            case RUNE_RED_COMMUNION:
+            case RUNE_PRIMAL_WORLDWARDEN:
+            case RUNE_BLACK_COVENANT:
+            {
+                // The Tank Collection keeps its state in tank_runes.cpp.
+                std::vector<TankRunes::Tracker> tank;
+                TankRunes::Track(player, rune, tank);
+                for (TankRunes::Tracker const& value : tank)
+                    out.push_back({ value.Key, value.Value, value.Most, value.Left, value.Timer });
+                break;
+            }
             default:
                 break;
         }

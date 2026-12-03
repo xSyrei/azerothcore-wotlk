@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Trackers for the tank runes.** Red Communion shows your Crimson Links and Sanguine Recall's return; the Primal
+  Worldwarden the command Stormstrike will echo, the enemies Frost holds and how long the Worldheart stays anchored;
+  the Black Covenant Dark Intercession's return and Hollowed on your target. Add-ons: update them.
 - **Void Elf tentacles look right.** The ponytail tentacle was painted with pieces of the face and earrings smeared
   along it. It now has retail's own colours: dark to violet, with its glowing swirl flowing down it. Client patch
   (`patch-4.MPQ`): update it.

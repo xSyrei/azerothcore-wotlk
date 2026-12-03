@@ -1472,6 +1472,67 @@ namespace
 
 namespace TankRunes
 {
+    void Track(Player* player, uint8 rune, std::vector<Tracker>& out)
+    {
+        constexpr uint8 RED_COMMUNION = 46, PRIMAL_WORLDWARDEN = 47, BLACK_COVENANT = 48;
+        constexpr float RECALL_COOLDOWN = 18.0f, INTERCESSION_COOLDOWN = 30.0f;
+        TankState& state = StateOf(player);
+        uint32 now = Now();
+        // An ability's return: fills as its cooldown runs out, full when ready.
+        auto back = [player](uint8 key, uint32 spellId, float most) -> Tracker
+        {
+            float left = std::min(most, player->GetSpellCooldownDelay(spellId) / 1000.0f);
+            return { key, most - left, most };
+        };
+        auto window = [](uint8 key, float left, float most) -> Tracker
+        {
+            left = std::clamp(left, 0.0f, most);
+            return { key, left, most, left, true };
+        };
+        switch (rune)
+        {
+            case RED_COMMUNION:
+            {
+                bool court = Communion(player, MOD_BLOODBOUND_COURT);
+                out.push_back({ 1, float(LiveLinks(player).size()), float(court ? COURT_LINKS : LINKS) });
+                bool rapid = Communion(player, MOD_RAPID_RECALL);
+                out.push_back(back(2, SPELL_SANGUINE_RECALL, RECALL_COOLDOWN - (rapid ? RAPID_RECALL_MS / 1000.0f
+                    : 0.0f)));
+                break;
+            }
+            case PRIMAL_WORLDWARDEN:
+            {
+                uint32 since = now - state.CommandAt;
+                bool remembered = state.Command && since <= uint32(COMMAND_MEMORY_MS);
+                out.push_back(window(1, remembered ? (COMMAND_MEMORY_MS - since) / 1000.0f : 0.0f,
+                    COMMAND_MEMORY_MS / 1000.0f));
+                uint32 held = 0;
+                for (auto const& [guid, hold] : state.Frost)
+                    held += hold.Until > now ? 1 : 0;
+                out.push_back({ 2, float(std::min(held, FROST_TARGETS)), float(FROST_TARGETS) });
+                out.push_back(window(3, state.AnchorUntil > now ? (state.AnchorUntil - now) / 1000.0f : 0.0f,
+                    ANCHOR_MS / 1000.0f));
+                break;
+            }
+            case BLACK_COVENANT:
+            {
+                bool petition = Covenant(player, MOD_FREQUENT_PETITION);
+                out.push_back(back(1, SPELL_DARK_INTERCESSION, INTERCESSION_COOLDOWN - (petition ? PETITION_CUT_MS
+                    / 1000.0f : 0.0f)));
+                Unit* target = player->GetSelectedUnit();
+                Aura* hollowed = target && target != player ? target->GetAura(SPELL_HOLLOWED, player->GetGUID())
+                    : nullptr;
+                float left = hollowed && hollowed->GetDuration() > 0 ? hollowed->GetDuration() / 1000.0f : 0.0f;
+                float most = hollowed && hollowed->GetMaxDuration() > 0 ? hollowed->GetMaxDuration() / 1000.0f
+                    : HOLLOW_MS / 1000.0f;
+                out.push_back(window(2, left, most));
+                break;
+            }
+            default:
+                break;
+        }
+    }
+
     bool IsReplacedBase(uint32 firstRank)
     {
         return std::find(TAUNTS.begin(), TAUNTS.end(), firstRank) != TAUNTS.end()

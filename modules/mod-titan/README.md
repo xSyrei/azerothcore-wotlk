@@ -510,8 +510,10 @@ utility or a tradeoff) take one pick each, from three.
 - **Trackers** (`Trackers.lua`, `TrackerData.lua`; `/runes bars` or `/runebars`): a bar for each value a bound rune
   builds up (stacks, charges, a fill in %, a window's time left, a cooldown's return). The server sends them
   (`TrackTick` in `runes.cpp`, `T,<rune>:<key>:<value>:<most>:<sec left>;...`, checked every 250 ms, sent on a change
-  or a timer off by more than 0.6 sec; the client counts timers down itself). Not tracked: Red Communion, Primal
-  Worldwarden, Black Covenant (their state is `tank_runes.cpp`'s) and Wandering Mist (nothing builds). The editor
+  or a timer off by more than 0.6 sec; the client counts timers down itself). The Tank Collection's come from
+  `TankRunes::Track` (`tank_runes.cpp` keeps their state): Red Communion's links and Sanguine Recall's return, the
+  Primal Worldwarden's command to echo, enemies held and anchoring, the Black Covenant's Dark Intercession and
+  Hollowed. Not tracked: Wandering Mist (nothing builds). The editor
   styles each tracker: texture, colours, size, icon, spark, smoothing, break lines (auto: one per step up to 10),
   markers with labels (each rune's thresholds by default), left/center/right texts with tokens (`{name} {value}
   {max} {pct} {missing} {time} {remain}`), font, outline, a colour from a value on, a glow when full, when to show

@@ -19,6 +19,7 @@
 #define MOD_TITAN_TANK_RUNES_H
 
 #include "Define.h"
+#include <vector>
 
 class Player;
 
@@ -46,6 +47,22 @@ namespace TankRunes
     void Apply(Player* player);
     // A first rank one of the collection's taught abilities stands in for (runes.cpp: LegendaryRunes).
     bool IsReplacedBase(uint32 firstRank);
+
+    // A value a bound rune of the collection builds up, for its tracker (runes.cpp TrackTick, the add-on's
+    // TrackerData.lua): Key its number in the rune, Value of Most; Left a time shown on it; Timer: Value is that time.
+    struct Tracker
+    {
+        uint8 Key;
+        float Value;
+        float Most;
+        float Left = 0.0f;
+        bool Timer = false;
+    };
+
+    // Rune 46 (Red Communion): 1 its links, 2 Sanguine Recall's return. 47 (Primal Worldwarden): 1 the command
+    // Stormstrike would echo (its time left), 2 the enemies held by Frost, 3 the totem's anchoring. 48 (Black
+    // Covenant): 1 Dark Intercession's return, 2 Hollowed on the Hero's target. Another rune: none.
+    void Track(Player* player, uint8 rune, std::vector<Tracker>& out);
 }
 
 #endif
