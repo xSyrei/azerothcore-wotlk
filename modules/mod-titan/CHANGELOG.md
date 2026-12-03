@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **No crash when Play logs you in.** The automatic login started while the game was still finishing its start-up
+  file check, which could crash the game as it opened. It now waits a moment for the check to finish. Client patch:
+  update it.
 - **Play logs you in for real now.** Signed in to the launcher, Play took you to the login screen with your name
   filled in instead of logging in: the game's file check on start-up came first, and the login waited for nothing.
   It now goes straight to Character Selection. Client patch: update it. An email that was approved cannot apply

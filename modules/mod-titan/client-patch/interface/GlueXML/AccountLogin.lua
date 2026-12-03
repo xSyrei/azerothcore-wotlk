@@ -351,7 +351,32 @@ function AccountLogin_TakeLaunchTicket()
 	end
 end
 
+-- The login itself waits a moment: called straight from the start-up file check's event (SCANDLL_FINISHED), the
+-- client was still finishing that check when the login began, and the game crashed. It runs from the next frames'
+-- OnUpdate instead, once the check is done, and then hands OnUpdate back to whatever had it.
+EMBERFORGE_LAUNCH_DELAY = 0.3;
+
 function AccountLogin_LaunchLogin()
+	if ( not EMBERFORGE_LAUNCH or not AccountLoginUI:IsShown() or AccountLogin.launchWait ) then
+		return;
+	end
+	AccountLogin.launchWait = EMBERFORGE_LAUNCH_DELAY;
+	AccountLogin.launchOldUpdate = AccountLogin:GetScript("OnUpdate");
+	AccountLogin:SetScript("OnUpdate", AccountLogin_LaunchUpdate);
+end
+
+function AccountLogin_LaunchUpdate(self, elapsed)
+	local old = self.launchOldUpdate;
+	if ( old ) then
+		old(self, elapsed);
+	end
+	self.launchWait = self.launchWait - (elapsed or 0);
+	if ( self.launchWait > 0 ) then
+		return;
+	end
+	self:SetScript("OnUpdate", old);
+	self.launchOldUpdate = nil;
+	self.launchWait = nil;
 	local launch = EMBERFORGE_LAUNCH;
 	if ( launch and AccountLoginUI:IsShown() ) then
 		EMBERFORGE_LAUNCH = nil;
