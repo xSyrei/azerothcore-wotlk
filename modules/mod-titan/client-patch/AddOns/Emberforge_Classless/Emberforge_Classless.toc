@@ -4,3 +4,4 @@
 ## Author: Project Emberforge
 ## SavedVariablesPerCharacter: EmberforgeClasslessDB
 Emberforge_Classless.lua
+Odds.lua

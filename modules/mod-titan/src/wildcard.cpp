@@ -2756,38 +2756,137 @@ namespace Wildcard
     // - after 2 rolls in a row gave a cooldown (10 sec or more), the next is one to press on repeat;
     // - weighted toward the damage schools the Hero's abilities already deal (+25% a matching ability, up to 4) and
     //   the resources they already spend (+40%).
+    namespace
+    {
+        // An ability roll's candidates (see GrantRandom), with healOnly: the Healer's heal-only share of rolls.
+        struct RollPool
+        {
+            std::vector<Ability const*> Candidates;
+            char const* Reason = "role";
+            bool OffRole = false;       // none suited the role: any
+            bool HealOnly = false;      // narrowed to heals (a Healer's HEALER_HEALING_PCT)
+            uint8 KitNeed = 0;          // narrowed to these role tags (the kit floor)
+            bool NoCooldown = false;    // narrowed to abilities with no cooldown (after 2 cooldowns in a row)
+        };
+
+        RollPool Pool(Player* player, RollFacts const& facts, bool healOnly)
+        {
+            RollPool pool;
+            std::vector<Ability const*> others;
+            for (Ability const& ability : Abilities())
+                if (!ability.Capstone && CanLearn(player, ability) && PetAllowed(facts, ability)
+                    && ConjureAllowed(player, ability) && WeaponReady(player, ability)
+                    && !IsBlacklisted(player, FirstRankName(ability.Ranks.front().SpellId)))
+                    (AbilitySuitsRole(player, ability.Roles) ? pool.Candidates : others).push_back(&ability);
+
+            if (pool.Candidates.empty())
+            {
+                pool.Candidates = std::move(others);
+                pool.OffRole = !pool.Candidates.empty();
+            }
+
+            auto narrow = [&](auto keep, char const* why)
+            {
+                std::vector<Ability const*> kept;
+                std::copy_if(pool.Candidates.begin(), pool.Candidates.end(), std::back_inserter(kept), keep);
+                if (kept.empty())
+                    return false;
+                pool.Candidates = std::move(kept);
+                pool.Reason = why;
+                return true;
+            };
+            if (healOnly)
+                pool.HealOnly = narrow([](Ability const* ability) { return (ability->Roles & TAG_HEALER) != 0; },
+                    "healer's heal");
+            if (player->GetLevel() < LOCK_LEVEL)
+                if (uint8 need = KitNeed(player, facts))
+                    if (narrow([need](Ability const* ability) { return (ability->Roles & need) != 0; }, "kit floor"))
+                        pool.KitNeed = need;
+            if (player->GetPlayerSetting(SETTING_SOURCE, SETTING_COOLDOWN_STREAK).value >= 2)
+                pool.NoCooldown = narrow([](Ability const* ability)
+                    { return !IsCooldown(ability->Ranks.front().SpellId); }, "no cooldown");
+            return pool;
+        }
+
+        float RollWeight(Player* player, RollFacts const& facts, Ability const& ability)
+        {
+            return Weight(facts, ability) * RoleWeight(player, ability)
+                * (IsUtility(FirstRankName(ability.Ranks.front().SpellId)) ? UTILITY_WEIGHT : 1.0f);
+        }
+    }
+
+    std::vector<AbilityOdds> NextAbilityOdds(Player* player, OddsSummary& summary)
+    {
+        RollFacts facts = Facts(player);
+        summary = OddsSummary();
+        summary.HeroRole = GetRole(player);
+        // A Healer's rolls go two ways (heals only, or anything); every other Hero's one.
+        std::vector<std::pair<RollPool, float>> branches;
+        if (summary.HeroRole == ROLE_HEALER)
+        {
+            branches.emplace_back(Pool(player, facts, true), HEALER_HEALING_PCT / 100.0f);
+            branches.emplace_back(Pool(player, facts, false), 1.0f - HEALER_HEALING_PCT / 100.0f);
+        }
+        else
+            branches.emplace_back(Pool(player, facts, false), 1.0f);
+
+        std::vector<AbilityOdds> odds;
+        std::unordered_map<Ability const*, std::size_t> index;
+        for (auto const& [pool, share] : branches)
+        {
+            summary.OffRole |= pool.OffRole;
+            if (pool.HealOnly)
+                summary.HealOnlyPct = HEALER_HEALING_PCT;
+            summary.KitNeed |= pool.KitNeed;
+            summary.NoCooldown |= pool.NoCooldown;
+            float total = 0.0f;
+            for (Ability const* ability : pool.Candidates)
+                total += RollWeight(player, facts, *ability);
+            if (total <= 0.0f)
+                continue;
+            for (Ability const* ability : pool.Candidates)
+            {
+                auto [it, added] = index.emplace(ability, odds.size());
+                if (added)
+                {
+                    AbilityOdds entry;
+                    entry.Entry = ability;
+                    entry.Weight = RollWeight(player, facts, *ability);
+                    SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(ability->Ranks.front().SpellId);
+                    uint32 schools = DamageSchools(spellInfo);
+                    for (uint8 school = 0; school < MAX_SPELL_SCHOOL; ++school)
+                        if (schools & (1 << school))
+                            entry.SchoolMatches = std::max(entry.SchoolMatches, facts.SchoolCounts[school]);
+                    entry.SchoolMatches = std::min<uint8>(entry.SchoolMatches, 3);
+                    uint32 powers = PowersOf(spellInfo);
+                    entry.ResourceMatch = powers && (powers & facts.Powers);
+                    entry.RoleFactor = RoleWeight(player, *ability)
+                        / (ability->Requires.empty() ? 1.0f : BUILDS_ON_WEIGHT);
+                    entry.BuildsOn = !ability->Requires.empty();
+                    entry.Utility = IsUtility(FirstRankName(ability->Ranks.front().SpellId));
+                    entry.Cooldown = IsCooldown(ability->Ranks.front().SpellId);
+                    odds.push_back(entry);
+                }
+                odds[it->second].Chance += share * odds[it->second].Weight / total;
+            }
+            summary.Candidates = std::max<uint32>(summary.Candidates, pool.Candidates.size());
+        }
+        std::sort(odds.begin(), odds.end(), [](AbilityOdds const& a, AbilityOdds const& b)
+        {
+            if (a.Chance != b.Chance)
+                return a.Chance > b.Chance;
+            return a.Entry->Ranks.front().SpellId < b.Entry->Ranks.front().SpellId;
+        });
+        return odds;
+    }
+
     Ability const* GrantRandom(Player* player, char const* what)
     {
         RollFacts facts = Facts(player);
-        std::vector<Ability const*> candidates, others;
-        for (Ability const& ability : Abilities())
-            if (!ability.Capstone && CanLearn(player, ability) && PetAllowed(facts, ability)
-                && ConjureAllowed(player, ability) && WeaponReady(player, ability)
-                && !IsBlacklisted(player, FirstRankName(ability.Ranks.front().SpellId)))
-                (AbilitySuitsRole(player, ability.Roles) ? candidates : others).push_back(&ability);
-
-        if (candidates.empty())
-            candidates = std::move(others);
-
-        char const* reason = "role";
-        auto narrow = [&](auto keep, char const* why)
-        {
-            std::vector<Ability const*> kept;
-            std::copy_if(candidates.begin(), candidates.end(), std::back_inserter(kept), keep);
-            if (!kept.empty())
-            {
-                candidates = std::move(kept);
-                reason = why;
-            }
-        };
         // A Healer: most rolls a heal.
-        if (GetRole(player) == ROLE_HEALER && urand(1, 100) <= HEALER_HEALING_PCT)
-            narrow([](Ability const* ability) { return (ability->Roles & TAG_HEALER) != 0; }, "healer's heal");
-        if (player->GetLevel() < LOCK_LEVEL)
-            if (uint8 need = KitNeed(player, facts))
-                narrow([need](Ability const* ability) { return (ability->Roles & need) != 0; }, "kit floor");
-        if (player->GetPlayerSetting(SETTING_SOURCE, SETTING_COOLDOWN_STREAK).value >= 2)
-            narrow([](Ability const* ability) { return !IsCooldown(ability->Ranks.front().SpellId); }, "no cooldown");
+        RollPool pool = Pool(player, facts, GetRole(player) == ROLE_HEALER && urand(1, 100) <= HEALER_HEALING_PCT);
+        std::vector<Ability const*> const& candidates = pool.Candidates;
+        char const* reason = pool.Reason;
         if (candidates.empty())
             return nullptr;
 
@@ -2795,8 +2894,7 @@ namespace Wildcard
         float total = 0.0f;
         for (Ability const* ability : candidates)
         {
-            weights.push_back(Weight(facts, *ability) * RoleWeight(player, *ability)
-                * (IsUtility(FirstRankName(ability->Ranks.front().SpellId)) ? UTILITY_WEIGHT : 1.0f));
+            weights.push_back(RollWeight(player, facts, *ability));
             total += weights.back();
         }
         float roll = frand(0.0f, total);

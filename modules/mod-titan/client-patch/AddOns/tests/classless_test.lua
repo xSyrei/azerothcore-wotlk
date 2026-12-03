@@ -672,5 +672,52 @@ before = #sent
 event("CHAT_MSG_ADDON", "OTHER", "O", "WHISPER", "Someone")
 check(#sent == before, "messages with another prefix are ignored")
 
+-- The roll odds panel (Odds.lua): asked for when it shows, the server's odds listed likeliest first.
+local clock = 1000
+GetTime = GetTime or function() return clock end
+Widget.GetHeight = Widget.GetHeight or function() return 500 end
+dofile(ADDON:gsub("Emberforge_Classless%.lua$", "Odds.lua"))
+local odds = EmberforgeClasslessOdds
+check(odds and odds.panel and odds.toggle, "the odds panel loads")
+frame:Hide()
+odds.Update()
+before = #sent
+frame:Show()
+odds.panel.shown = false
+odds.panel:Show()
+check(lastSent() == "ODDS", "showing the panel asks for the odds")
+odds.OnMessage("W0,3,3,70,0,1,0")
+odds.OnMessage("W,133.450.612345.30.2.3;116.300.300000")
+odds.OnMessage("W,5176.29.87655.5.0.12")
+check(#odds.list == 0, "odds wait for the end of the list")
+odds.OnMessage("WE")
+check(#odds.list == 3 and odds.list[1].id == 133 and math.abs(odds.list[1].chance - 0.612345) < 1e-9,
+    "the odds listed in the server's order")
+check(odds.list[1].weight == 4.5 and odds.list[1].buildsOn and odds.list[1].resource and not odds.list[1].utility,
+    "weight and factors read")
+check(odds.list[3].utility and odds.list[3].cooldown and odds.list[3].role == 5, "utility and cooldown bits")
+check(odds.summary.healOnly == 70 and odds.summary.noCooldown and odds.summary.role == 3, "the roll's summary")
+local factors = odds.Factors(odds.list[1])
+check(#factors == 4 and factors[1][2] == "x3" and factors[2][2] == "x1.5" and factors[3][2] == "x1.2"
+    and factors[4][2] == "x1.15", "a weight's factors: role, builds on, school, resource")
+local rowsUp = upvalues(odds.Refresh).rows
+check(rowsUp[1].chance.text == "61.2%" and rowsUp[1].name.text == "Fireball" and rowsUp[3].chance.text == "8.77%",
+    "rows show the chance")
+check(rowsUp[1].info.text:find("weight 4.50") ~= nil, "rows show the weight")
+check(not rowsUp[4].shown, "unused rows hidden")
+local notesUp = upvalues(odds.Refresh).notes
+check(notesUp.text:find("Healer") and notesUp.text:find("70%%") and notesUp.text:find("Two cooldowns"),
+    "the notes explain the roll")
+before = #sent
+odds.OnMessage("KE")
+check(#sent == before and odds.askAt ~= nil, "a change asks again a moment later")
+odds.askAt = 0
+odds.panel.scripts.OnUpdate(odds.panel)
+check(lastSent() == "ODDS" and not odds.askAt, "and then asks")
+odds.toggle:Click()
+check(not odds.panel.shown and EmberforgeClasslessDB.hideOdds, "the button hides the panel, remembered")
+odds.toggle:Click()
+check(odds.panel.shown and not EmberforgeClasslessDB.hideOdds, "and shows it again")
+
 print(failures == 0 and "\nAll checks passed" or ("\n" .. failures .. " check(s) failed"))
 os.exit(failures == 0 and 0 or 1)

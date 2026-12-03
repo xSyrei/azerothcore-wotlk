@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-03: The Emberforge Log
 
+- **Roll odds (testing).** Next to the Classless window (N), a new panel lists every ability your next Wildcard
+  ability roll can give you, likeliest first, with its exact chance and weight. Hover one to see how its weight is
+  made (your role, what you already know, its school and resource). It is there to help us tune the rolls: if
+  something looks wrong for your role, screenshot it and tell us. "Hide odds" at the window's top left hides it.
+  Add-ons: update them.
 - **Emberforge add-ons stay on.** The game needs its Emberforge add-ons, and they could switch themselves off. Now
   they are turned back on every time you reach the character list and when you enter the world, their boxes in the
   AddOns list are greyed out ("Required by Emberforge"), and Disable All or an add-on manager skips them. If one was

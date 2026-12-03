@@ -43,6 +43,7 @@
 //                      ROLE,<role>               play that role (Wildcard::Role; not in combat)
 //                      CANCEL,<spell id>         leave that stance, presence or form (the game will not)
 //                      CASTAT,<spell id>         cast that ground spell where the player stands (/castplayer)
+//                      ODDS                      send the next ability roll's odds
 //   server -> client   B / T,<class>,<skill line>,<name>
 //                      A,<class>.<skill line>.<level>.<id>[.<needs>];...   needs: groups by '+', each one of
 //                                                its abilities by '/' (first ranks: a form, stealth, a pet)
@@ -59,6 +60,10 @@
 //                      H,<talent id>,<spell id>,<rank>,<level>   talent spin
 //                      O                         open the window
 //                      I,<0|1>                   spell ids on tooltips (GMs: .spellids)
+//                      W0,<role>,<candidates>,<heal-only %>,<kit need>,<no cooldown>,<off role>
+//                      W,<first rank id>.<weight x100>.<chance per million>.<role factor x10>.<school matches>.<bits>;...
+//                      WE                        the next ability roll's odds (Wildcard::NextAbilityOdds), likeliest
+//                                                first; bits: 1 builds on, 2 resource match, 4 utility, 8 cooldown
 namespace
 {
     constexpr char const* PREFIX = "EFCL";
@@ -351,6 +356,30 @@ namespace Classless
         SendTalentRanks(player);
     }
 
+    // The odds panel: every ability the next ability roll can give, its weight and chance.
+    void SendOdds(Player* player)
+    {
+        if (!Wildcard::IsHero(player))
+            return;
+        Wildcard::OddsSummary summary;
+        std::vector<Wildcard::AbilityOdds> odds = Wildcard::NextAbilityOdds(player, summary);
+        std::vector<std::string> items;
+        items.reserve(odds.size());
+        for (Wildcard::AbilityOdds const& entry : odds)
+        {
+            uint8 bits = (entry.BuildsOn ? 1 : 0) | (entry.ResourceMatch ? 2 : 0) | (entry.Utility ? 4 : 0)
+                | (entry.Cooldown ? 8 : 0);
+            items.push_back(Acore::StringFormat("{}.{}.{}.{}.{}.{}", entry.Entry->Ranks.front().SpellId,
+                uint32(entry.Weight * 100.0f + 0.5f), uint32(entry.Chance * 1000000.0f + 0.5f),
+                uint32(entry.RoleFactor * 10.0f + 0.5f), entry.SchoolMatches, bits));
+        }
+        SendAddon(player, Acore::StringFormat("W0,{},{},{},{},{},{}", uint32(summary.HeroRole), summary.Candidates,
+            summary.HealOnlyPct, summary.KitNeed, summary.NoCooldown ? 1 : 0,
+            summary.OffRole ? 1 : 0));
+        SendBatched(player, "W,", items, ';');
+        SendAddon(player, "WE");
+    }
+
     void Open(Player* player)
     {
         SendAddon(player, "O");
@@ -391,6 +420,8 @@ public:
         std::string_view request = std::string_view(msg).substr(prefix.size());
         if (request == "LIST")
             SendList(player);
+        else if (request == "ODDS")
+            Classless::SendOdds(player);
         else if (request.starts_with("PICK,"))
         {
             if (Optional<uint32> spellId = Acore::StringTo<uint32>(request.substr(5)))

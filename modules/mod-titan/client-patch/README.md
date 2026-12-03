@@ -451,6 +451,17 @@ Monk (not in the client) have their own portraits (`icons/class-demonhunter.jpg`
 which plays a session against a mocked WoW API. Install: copy the folder into `Interface\AddOns\`
 (the launcher ships `Emberforge_*` addons).
 
+**Roll odds panel** (`Emberforge_Classless/Odds.lua`, for tuning Wildcard; for now shown to everyone): a panel to the
+left of the window listing every ability the Hero's next ability roll can give, likeliest first, with its exact
+chance and weight; hovering one adds its tooltip and how the weight is made (role x3/x1/x0.5, builds on x1.5, school
+x1.1 per known ability up to 3, resource x1.15, utility x0.1). The notes over the list say what shapes the roll (no
+role, a Healer's 70% heal-only rolls, the kit floor, the cooldown streak). The server computes it with the roll's
+own code (`Wildcard::NextAbilityOdds`: the candidates and weights `GrantRandom` uses, a Healer's two kinds of roll
+combined), on `ODDS` (`W0`, `W`, `WE`, see `src/classless.cpp`); the panel asks when it shows and again when
+what the Hero knows, their role, level or weapon changes. Not covered: a slotted Skill Card (it comes instead of
+the roll), the level 60 capstone roll, and rerolls (the ability being rerolled away counts as gone). "Hide odds" at
+the window's top left hides it (kept per character).
+
 ## Notes
 - The base class is Paladin (ID 2). To change it, update `HERO_CLASS` in the script, `@HERO` in
   `hero_class.sql` and the class mask in `worldserver.conf` together.

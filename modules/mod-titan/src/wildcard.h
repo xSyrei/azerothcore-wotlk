@@ -121,6 +121,31 @@ namespace Wildcard
     void Learn(Player* player, Ability const& ability, char const* what);
     // Learns a random learnable ability (not a capstone); the ability, or nullptr if none is left.
     Ability const* GrantRandom(Player* player, char const* what);
+    // The odds of the next random ability roll (GrantRandom; not a capstone, a slotted card or a reroll's), every
+    // ability that can come, likeliest first: its weight and its chance (0-1, a Healer's heal-only and any-ability
+    // rolls combined). For the Classless window's odds panel.
+    struct AbilityOdds
+    {
+        Ability const* Entry = nullptr;
+        float Weight = 0.0f;
+        float Chance = 0.0f;
+        float RoleFactor = 1.0f;    // the role's own work (3), other work it may take (1), no role (0.5)
+        bool BuildsOn = false;      // builds on what the Hero knows (x1.5)
+        uint8 SchoolMatches = 0;    // known damage abilities of its school, up to 3 (x1.1 each)
+        bool ResourceMatch = false; // spends a resource the Hero's abilities spend (x1.15)
+        bool Utility = false;       // a teleport, portal or conjure (x0.1)
+        bool Cooldown = false;      // a cooldown of 10 sec or more
+    };
+    struct OddsSummary
+    {
+        Role HeroRole = ROLE_NONE;
+        uint32 Candidates = 0;      // abilities that can come
+        bool OffRole = false;       // none suits the role: any
+        uint8 HealOnlyPct = 0;      // a Healer's rolls: this share are heals only
+        uint8 KitNeed = 0;          // the kit floor: only these role tags (RoleMask bits)
+        bool NoCooldown = false;    // two cooldowns in a row: no cooldown next
+    };
+    std::vector<AbilityOdds> NextAbilityOdds(Player* player, OddsSummary& summary);
     // The active specialization's next slotted card not yet come (a Skill Card for GrantSlotted, a Talent Card for
     // GrantSlottedTalent), as a level-up roll gives it: the ability (nullptr: none waiting the Hero can learn now) /
     // whether one came. Rerolls give these first, until every slotted card has come.

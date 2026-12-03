@@ -565,6 +565,11 @@ local KNOWN_EDGE = { 0.95, 0.72, 0.35, 1 }
 local TAB_ON_FILL, TAB_ON_EDGE = { 0.3, 0.13, 0.03, 0.96 }, { 1, 0.72, 0.32, 1 }
 local SUBTEXT = { 0.86, 0.64, 0.32 }
 
+-- What Odds.lua (the roll odds panel beside the window) draws and reads with.
+EmberforgeClasslessUI = { Box = Box, ART = ART, GOLD = GOLD, SUBTEXT = SUBTEXT, WINDOW_FILL = WINDOW_FILL,
+    WINDOW_EDGE = WINDOW_EDGE, PANEL_FILL = PANEL_FILL, PANEL_EDGE = PANEL_EDGE, data = data, CLASS_INFO = CLASS_INFO,
+    ROLE_NAMES = ROLE_NAMES, Send = Send }
+
 local function Panel(parent, x, width)
     local panel = CreateFrame("Frame", nil, parent)
     panel:SetWidth(width)
