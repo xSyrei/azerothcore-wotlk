@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Rune modifiers follow your abilities.** A modifier that buffs an ability now needs you to have it, and one
+  whose ability a reroll takes away goes quiet (the rune panel says "Needs ...") until you have it again: no
+  more Riptide Spring without Healing Wave or Arterial Echo without Blood Strike. Now checked too: Fatal Opening,
+  Unstable Orb, Parting Howl, Clawing Cold, Blackout Combo, Fulgurite, Quick Shades, Unseen Blade, Executioner's
+  Shade, Rending Communion, Earthbound Blood, and Resonant Strikes (Lava Lash, not Stormstrike).
 - **A friendlier tracker editor.** `/runebars` now opens a WeakAuras-style window: your trackers in a list on
   the left with their live values, the one you pick on the right with a live preview and tabs for Display, Text,
   Markers, Conditions and Load. Flat buttons and check boxes (the lit choice in gold), a preview that fills and

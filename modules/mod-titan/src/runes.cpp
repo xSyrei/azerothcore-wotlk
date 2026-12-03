@@ -1248,6 +1248,7 @@ namespace
         SPELL_SINISTER_STRIKE       = 1752,
         SPELL_BACKSTAB              = 53,
         SPELL_HEMORRHAGE            = 16511,
+        SPELL_GHOSTLY_STRIKE        = 14278,
         SPELL_KILL_COMMAND          = 34026,
         SPELL_BESTIAL_WRATH         = 19574,
         SPELL_ARCANE_BLAST          = 30451,        // first ranks
@@ -4143,7 +4144,8 @@ namespace
             switch (modifier)
             {
                 case MOD_DRAGON_TIGER_FLOW: case MOD_DRAGON_INNER_PEACE: return { { SPELL_TIGER_PALM } };
-                case MOD_DRAGON_BLACKOUT_COMBO: case MOD_DRAGON_BLACKOUT_STRIKE: return { { SPELL_BLACKOUT_KICK } };
+                case MOD_DRAGON_BLACKOUT_COMBO: return { { SPELL_BLACKOUT_KICK }, { SPELL_TIGER_PALM } };
+                case MOD_DRAGON_BLACKOUT_STRIKE: return { { SPELL_BLACKOUT_KICK } };
                 case MOD_DRAGON_FISTS: return { { SPELL_FISTS_OF_FURY } };
                 case MOD_DRAGON_CRANE_FLOW: case MOD_DRAGON_COMBO: return { { SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_SERPENTS_WAKE: return { { SPELL_WHIRLING_DRAGON_PUNCH } };
@@ -4165,6 +4167,8 @@ namespace
                 case MOD_NIGHT_STEPPING: return { { SPELL_SHADOWSTEP } };
                 case MOD_NIGHT_DANCE: return { { SPELL_SHADOW_DANCE } };
                 case MOD_NIGHT_FADING: return { { SPELL_VANISH } };
+                case MOD_NIGHT_QUICK: case MOD_NIGHT_UNSEEN: return { { SPELL_BACKSTAB } };
+                case MOD_NIGHT_EXECUTIONER: return { { SPELL_EVISCERATE } };
                 default: return {};
             }
         if (rune == RUNE_TEMPEST_OF_STEEL)
@@ -4272,6 +4276,7 @@ namespace
                 case MOD_MAGMA_EARTHEN: return { { TankRunes::SPELL_EARTH_SHOCK } };
                 case MOD_MAGMA_THUNDEROUS: return { { SPELL_THUNDERSTORM } };
                 case MOD_MAGMA_CONDUCTIVE: return { { SPELL_CHAIN_LIGHTNING } };
+                case MOD_MAGMA_FULGURITE: return { { SPELL_LIGHTNING_BOLT } };
                 default: return {};
             }
         if (rune == RUNE_INFERNAL_LEGION)
@@ -4418,6 +4423,7 @@ namespace
                 case MOD_GUIDED_CURRENT: return { { SPELL_HOLY_SHOCK } };
                 case MOD_JADE_CURRENT: return { { SPELL_SOOTHING_MIST } };
                 case MOD_SHIELDED_SPRING: return { { SPELL_POWER_WORD_SHIELD } };
+                case MOD_RIPTIDE_SPRING: return { { SPELL_HEALING_WAVE } };
                 default: break;
             }
         if (rune == RUNE_WANDERING_MIST)
@@ -4449,7 +4455,7 @@ namespace
             {
                 case MOD_MARKED_ALPHA: case MOD_MARKED_FINALE: return { { SPELL_HUNTERS_MARK } };
                 case MOD_FROSTFANG: return { { SPELL_ICY_TOUCH } };
-                case MOD_SCATTERING_VOLLEY: return { { SPELL_MULTI_SHOT } };
+                case MOD_SCATTERING_VOLLEY: case MOD_PARTING_HOWL: return { { SPELL_MULTI_SHOT } };
                 case MOD_ARCANE_HUNT: return { { SPELL_ARCANE_SHOT } };
                 case MOD_STORM_HUNT: return { { SPELL_LIGHTNING_BOLT } };
                 case MOD_HEALING_COMPANION: return { { SPELL_MEND_PET } };
@@ -4485,6 +4491,7 @@ namespace
                 case MOD_STARWARD_SATELLITE: return { { SPELL_MOONFIRE } };
                 case MOD_ARCANE_RESONANCE: return { { SPELL_ARCANE_MISSILES } };
                 case MOD_DISTANT_SPARK: return { { SPELL_FIRE_BLAST } };
+                case MOD_UNSTABLE_ORB: return { { SPELL_ARCANE_BLAST, SPELL_ARCANE_EXPLOSION } };
                 default: return {};
             }
         // The Tank Collection's (tank_runes.cpp's enums, by number: slot x 5 + choice).
@@ -4493,8 +4500,9 @@ namespace
             {
                 case 3: return { { SPELL_CORRUPTION } };                   // Corrupt Communion
                 case 4: return { { SPELL_MANGLE_BEAR } };                  // Thorned Communion
-                case 8: return { { SPELL_REND } };                         // Rending Communion
-                case 9: return { { SPELL_EARTH_SHIELD } };                 // Earthbound Blood
+                case 6: return { { SPELL_BLOOD_STRIKE } };                 // Arterial Echo
+                case 8: return { { SPELL_REND }, { SPELL_BLOOD_STRIKE } };   // Rending Communion
+                case 9: return { { SPELL_EARTH_SHIELD }, { SPELL_BLOOD_STRIKE } };  // Earthbound Blood
                 case 13: return { { SPELL_DEATH_COIL_DK, SPELL_DEATH_COIL_WARLOCK } };    // Death's Recall
                 case 14: return { { SPELL_HOLY_SHOCK } };                  // Holy Communion
                 default: return {};
@@ -4521,7 +4529,7 @@ namespace
                 case 4: return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
                 case 8: return { { SPELL_CONSECRATION } };                 // Consecrated Heart
                 case 9: return { { SPELL_EARTH_SHIELD } };                 // Earthen Communion
-                case 10: return { { SPELL_STORMSTRIKE } };                 // Resonant Strikes
+                case 10: return { { SPELL_LAVA_LASH } };                   // Resonant Strikes
                 case 11: case 12: return { { SPELL_LAVA_LASH } };          // Molten Causeway, Stoneblood Lash
                 case 13: return { { SPELL_THUNDER_CLAP } };                // Thunderheart
                 case 14: return { { SPELL_DEATH_COIL_DK, SPELL_DEATH_COIL_WARLOCK } };    // Runic Renewal
@@ -4568,7 +4576,8 @@ namespace
                 case MOD_GLACIAL_BURST: return { { SPELL_FROST_SHOCK } };
                 case MOD_FROZEN_WOUND: return { { SPELL_RAKE } };
                 case MOD_FANG_COLD_BLOOD: return { { SPELL_RAKE }, { SPELL_FEROCIOUS_BITE } };
-                case MOD_PREDATORS_CHILL: case MOD_CLAWING_COLD: return { { SPELL_FROSTBOLT } };
+                case MOD_PREDATORS_CHILL: return { { SPELL_FROSTBOLT } };
+                case MOD_CLAWING_COLD: return { { SPELL_FROSTBOLT }, { SPELL_SHRED } };
                 case MOD_MARKED_PREY: return { { SPELL_HUNTERS_MARK } };
                 case MOD_MOONFROST_FANG: return { { SPELL_MOONFIRE } };
                 case MOD_LINGERING_FROST: return { { SPELL_SHRED } };
@@ -4622,6 +4631,8 @@ namespace
                 case MOD_RESTORING_PHANTOM: return { { SPELL_RENEW } };
                 case MOD_BLEEDING_FOLLOW: return { { SPELL_REND }, { SPELL_SINISTER_STRIKE } };
                 case MOD_MARKED_FOR_MURDER: return { { SPELL_BACKSTAB } };
+                case MOD_FATAL_OPENING:
+                    return { { SPELL_SINISTER_STRIKE, SPELL_BACKSTAB, SPELL_HEMORRHAGE, SPELL_GHOSTLY_STRIKE } };
                 default: return {};
             }
         if (rune == RUNE_ELUNES_GUARDIAN)
@@ -21077,6 +21088,13 @@ namespace
         return runeSlot ? SECOND_UNLOCK_LEVEL : UNLOCK_LEVEL;
     }
 
+    // A modifier works only while the Hero knows the abilities it plays into (ModifierNeeds): one a reroll took
+    // sleeps, its pick kept, until the ability is back (SyncModifiers).
+    bool ModifierAwake(Player* player, RuneDef const& rune, uint8 slot, uint8 pick)
+    {
+        return Missing(player, ModifierNeeds(rune.Id, slot, pick - 1)) == "-";
+    }
+
     // The active spec's runes and their modifiers as auras (the first from UNLOCK_LEVEL, the second from
     // SECOND_UNLOCK_LEVEL). Each rune's markers are its own spells: both runes' sit side by side.
     void Apply(Player* player)
@@ -21097,7 +21115,8 @@ namespace
             trueshot |= rune->Id == RUNE_TRUESHOT;
             player->AddAura(rune->Aura, player);
             for (uint8 slot = 0; slot < SLOTS; ++slot)
-                if (uint8 pick = choice.Mods[slot]; pick && pick <= rune->Choices)
+                if (uint8 pick = choice.Mods[slot];
+                    pick && pick <= rune->Choices && ModifierAwake(player, *rune, slot, pick))
                     player->AddAura(rune->MarkerFirst + slot * rune->Choices + pick - 1, player);
         }
         if (!any)
@@ -21464,6 +21483,32 @@ namespace
             UNLOCK_LEVEL, Specs::ActiveSpec(player) + 1, choice.Rune, choice.Mods[0], choice.Mods[1], choice.Mods[2],
             offerList.empty() ? "-" : offerList, Prompt(player) ? 1 : 0, second.Rune, second.Mods[0], second.Mods[1],
             second.Mods[2], SECOND_UNLOCK_LEVEL));
+    }
+
+    // An ability learned or forgotten: a modifier it wakes or puts to sleep applies the runes again, and the panel
+    // shows the sleeping one's "Needs".
+    void SyncModifiers(Player* player)
+    {
+        for (uint8 runeSlot = 0; runeSlot < RUNE_SLOTS; ++runeSlot)
+        {
+            Choice const& choice = ActiveChoice(player, runeSlot);
+            RuneDef const* rune = FindRune(choice.Rune);
+            if (!rune || player->GetLevel() < SlotUnlock(runeSlot))
+                continue;
+            for (uint8 slot = 0; slot < SLOTS; ++slot)
+            {
+                uint8 pick = choice.Mods[slot];
+                if (!pick || pick > rune->Choices)
+                    continue;
+                bool worn = player->HasAura(rune->MarkerFirst + slot * rune->Choices + pick - 1);
+                if (worn != ModifierAwake(player, *rune, slot, pick))
+                {
+                    Apply(player);
+                    SendState(player);
+                    return;
+                }
+            }
+        }
     }
 
     void Refuse(Player* player, std::string const& why)
@@ -23248,11 +23293,20 @@ public:
     void OnPlayerLearnSpell(Player* player, uint32 spellId) override
     {
         Retaught(player, spellId);
+        Resync(player);
     }
 
     void OnPlayerForgotSpell(Player* player, uint32 spellId) override
     {
         Retaught(player, spellId);
+        Resync(player);
+    }
+
+    // The modifiers an ability wakes or puts to sleep (a reroll, a Skill Card, a prestige).
+    static void Resync(Player* player)
+    {
+        if (player->IsInWorld() && Wildcard::IsHero(player))
+            SyncModifiers(player);
     }
 
     static void Retaught(Player* player, uint32 spellId)

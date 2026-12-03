@@ -500,7 +500,10 @@ utility or a tradeoff) take one pick each, from three.
 - **Two runes per specialization**, each with its own three modifiers and at full power: **Rune I** from level 5
   (`titan_runes`, db-characters), **Rune II** from level 30 (`titan_runes_second`). Each is chosen once: only a
   prestige clears them (chosen again from levels 5 and 30). The two cannot be the same rune. Modifiers change freely
-  out of combat. A new specialization picks its own. The panel's medallion is split down the middle, Rune I's half
+  out of combat. A modifier that plays into a named ability needs it (`ModifierNeeds`: chosen only with it, and one
+  whose ability a reroll took sleeps, its pick kept and the panel saying "Needs", until it is learned again:
+  `ModifierAwake` in `Apply`, `SyncModifiers` on every spell learned or forgotten). A new specialization picks its
+  own. The panel's medallion is split down the middle, Rune I's half
   on the left and Rune II's on the right (a small one top left outside the build): a click on a half shows that
   rune; it opens by itself on whichever open slot is empty (Rune II at level 30). Both runes' scripts run side
   by side: each rune's aura and markers are its own spells.
