@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Your own account.** Accounts are now made from invite links (each makes one): pick your account name, a display
+  name, your email and password on the website. The account name is permanent; the display name (shown on the
+  forums and website) and a profile picture can change any time, on the website's account page or the launcher's.
+  Forgot your password? Ask for a reset email. Sign in to the launcher and **Play logs you into the game by
+  itself**. The old Test accounts keep working. Client patch: update it.
 - **The Plaguefield has a rhythm.** Enemies in the field now gather **Rot**, shown as a stack count on them: 2
   stacks a second with both your diseases, up to 10 (ripe). The rot's damage grows with the stacks. Blood Boil
   (Heart Strike for one or two enemies) erupts it for 5% of your attack power a stack, 30% more when ripe, and the

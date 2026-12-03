@@ -413,9 +413,13 @@ void AuthSession::LogonChallengeCallback(PreparedQueryResult result)
         }
     }
 
+    // Emberforge: while the launcher's one-time launch ticket is waiting (Play was just pressed), it is this login's
+    // password; the ticket goes once the login is tried, so the next login takes the account's own password again.
+    _launchTicket = !fields[15].IsNull();
+    uint8 const secret = _launchTicket ? 15 : 13;
     _srp6.emplace(_accountInfo.Login,
-        fields[13].Get<Binary, Acore::Crypto::SRP6::SALT_LENGTH>(),
-        fields[14].Get<Binary, Acore::Crypto::SRP6::VERIFIER_LENGTH>());
+        fields[secret].Get<Binary, Acore::Crypto::SRP6::SALT_LENGTH>(),
+        fields[secret + 1].Get<Binary, Acore::Crypto::SRP6::VERIFIER_LENGTH>());
 
     // Fill the response packet with the result
     if (AuthHelper::IsAcceptedClientBuild(_build))
@@ -475,6 +479,14 @@ bool AuthSession::HandleLogonProof()
         // Check if we have the appropriate patch on the disk
         LOG_DEBUG("network", "Client with invalid version, patching is not implemented");
         return false;
+    }
+
+    if (_launchTicket)
+    {
+        LoginDatabasePreparedStatement* ticket = LoginDatabase.GetPreparedStatement(LOGIN_DEL_TITAN_LAUNCH_TICKET);
+        ticket->SetData(0, _accountInfo.Id);
+        LoginDatabase.Execute(ticket);
+        _launchTicket = false;
     }
 
     // Check if SRP6 results match (password is correct), else send an error

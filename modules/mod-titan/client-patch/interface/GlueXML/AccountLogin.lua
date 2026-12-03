@@ -42,6 +42,9 @@ function AccountLogin_OnShow(self)
 	PlayGlueMusic(CurrentGlueMusic);
 	PlayGlueAmbience(GlueAmbienceTracks["DARKPORTAL"], 4.0);
 
+	-- Emberforge: take the launcher's sign-in before the agreements check, which logs in with it once they are done.
+	AccountLogin_TakeLaunchTicket();
+
 	-- Try to show the EULA or the TOS
 	AccountLogin_ShowUserAgreements();
 	
@@ -329,6 +332,29 @@ function AccountLogin_ShowUserAgreements()
 	else
 		AccountLoginUI:Show();
 		TOSFrame:Hide();
+		AccountLogin_LaunchLogin();
+	end
+end
+
+-- Emberforge: the launcher signs the player in. On Play it leaves "NAME:TICKET" in the saved account name, the ticket
+-- being a one-time password the server accepts for two minutes. The name is kept, the ticket is wiped from the
+-- settings at once, and the game logs in with it as soon as the login screen is ready.
+function AccountLogin_TakeLaunchTicket()
+	local name, ticket = (GetSavedAccountName() or ""):match("^(%w+):(%w+)$");
+	if ( name ) then
+		SetSavedAccountName(name);
+		EMBERFORGE_LAUNCH = { name = name, ticket = ticket };
+	end
+end
+
+function AccountLogin_LaunchLogin()
+	local launch = EMBERFORGE_LAUNCH;
+	EMBERFORGE_LAUNCH = nil;
+	if ( launch ) then
+		AccountLoginAccountEdit:SetText(launch.name);
+		AccountLoginPasswordEdit:SetText("");
+		PlaySound("gsLogin");
+		DefaultServerLogin(launch.name, launch.ticket);
 	end
 end
 

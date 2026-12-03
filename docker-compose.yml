@@ -188,6 +188,45 @@ services:
       ac-client-data-init:
         condition: service_completed_successfully
 
+  # Emberforge: the accounts API (launcher sign-in, game auto-login tickets, invite-only sign-up) and Caddy, which
+  # serves it over HTTPS at ACCOUNTS_DOMAIN (default account.projectemberforge.com). See modules/mod-titan/accounts.
+  ac-accounts:
+    container_name: ac-accounts
+    build:
+      context: ./modules/mod-titan/accounts
+    networks:
+      - ac-network
+    restart: unless-stopped
+    environment:
+      DB_HOST: ac-database
+      DB_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:-password}
+      DB_NAME: acore_auth
+      # Password-reset emails go out through Resend; without a key the links are only logged.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-Project Emberforge <no-reply@projectemberforge.com>}
+      SITE_URL: ${SITE_URL:-https://projectemberforge.com}
+      PUBLIC_URL: https://${ACCOUNTS_DOMAIN:-account.projectemberforge.com}/v1
+    depends_on:
+      ac-database:
+        condition: service_healthy
+
+  ac-caddy:
+    container_name: ac-caddy
+    image: caddy:2.8
+    networks:
+      - ac-network
+    restart: unless-stopped
+    environment:
+      ACCOUNTS_DOMAIN: ${ACCOUNTS_DOMAIN:-account.projectemberforge.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./modules/mod-titan/accounts/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ac-caddy-data:/data
+    depends_on:
+      - ac-accounts
+
   # used for extracting maps from files shipped with game client
   # Most of the time this shouldn't be needed
   ac-tools:
@@ -256,6 +295,7 @@ services:
 
 volumes:
   ac-database:
+  ac-caddy-data:
   ac-client-data:
   # Used for dev server
   ac-build-dev:

@@ -1486,6 +1486,27 @@ the row playable is most of it.
     (`ETHEREAL_CONNECTION` in `void_elf.cpp`) until the server has transmogrification; while off it is taken from
     anyone who has it.
 
+## Accounts
+Accounts are invite-only while the realm is tested. Players make their own on the website from an invite link,
+sign in to the launcher, and the game logs them in by itself when they press Play.
+
+- **API** (`accounts/`, docker compose service `ac-accounts`, Node 22): sign-in, account page, password change and
+  emailed reset, display names, profile pictures, invites and the game's launch tickets. It writes `acore_auth`
+  directly, with the same SRP6 salt + verifier as the authserver (`npm test` checks them against `account.sh`).
+  Tables: `data/sql/db-auth/titan_accounts.sql`. Caddy (`ac-caddy`, ports 80 and 443) gives it HTTPS at
+  `ACCOUNTS_DOMAIN` (default `account.projectemberforge.com`; the DNS record must point at the server, not proxied).
+- **Names**: the account name (what the game's login takes) is permanent. The display name (forums, website) can
+  change any time and is unique. Profile pictures are cropped to 256 x 256 by the launcher or site and stored as
+  PNG, JPEG or WebP (checked by their first bytes), served at `/v1/avatar/<account id>`.
+- **Invites**: `bash modules/mod-titan/invite.sh [count] [note]` prints one-use links valid 14 days;
+  `invite.sh list` shows them and who used each.
+- **Password resets** are emailed through Resend: set `RESEND_API_KEY` (and optionally `MAIL_FROM`) in the
+  server's `.env`. Without it the API logs that the mail was not sent.
+- **Game auto-login**: Play asks for a one-time 16-character ticket (2 minutes). The launcher writes
+  `NAME:TICKET` into `WTF/Config.wtf`; `GlueXML/AccountLogin.lua` splits it, clears it from the config and logs in.
+  The authserver (`AuthSession.cpp`, `LOGIN_SEL_LOGONCHALLENGE`) checks a waiting ticket instead of the password and
+  deletes it on the first try, right or wrong.
+
 ## Core changes this module relies on
 - `LFGMgr::LoadLFGDungeons`, `DungeonFinder.MinLevel` and `DungeonFinder.OneRandom` (`docker-compose.yml`): every
   normal dungeon can be queued for from level 10 to the cap and every heroic at 60, in one Random Dungeon and one

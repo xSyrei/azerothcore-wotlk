@@ -99,6 +99,7 @@ private:
     AuthStatus _status;
     AccountInfo _accountInfo;
     Optional<std::vector<uint8>> _totpSecret;
+    bool _launchTicket = false; // Emberforge: this login checks the launcher's one-time ticket, not the password
     std::string _localizationName;
     std::string _os;
     std::string _ipCountry;

@@ -27,12 +27,15 @@ void LoginDatabaseConnection::DoPrepareStatements()
         "SELECT a.id, a.username, a.locked, a.lock_country, a.last_ip, a.Flags, a.failed_logins, "
         "ab.unbandate > UNIX_TIMESTAMP() OR ab.unbandate = ab.bandate, ab.unbandate = ab.bandate, "
         "ipb.unbandate > UNIX_TIMESTAMP() OR ipb.unbandate = ipb.bandate, ipb.unbandate = ipb.bandate, "
-        "aa.gmlevel, a.totp_secret, a.salt, a.verifier "
+        "aa.gmlevel, a.totp_secret, a.salt, a.verifier, t.salt, t.verifier "
         "FROM account a "
         "LEFT JOIN account_access aa ON a.id = aa.id "
         "LEFT JOIN account_banned ab ON ab.id = a.id AND ab.active = 1 "
         "LEFT JOIN ip_banned ipb ON ipb.ip = ? "
+        "LEFT JOIN titan_launch_ticket t ON t.account_id = a.id AND t.expires_at > UNIX_TIMESTAMP() "
         "WHERE a.username = ?", CONNECTION_ASYNC);
+    // Emberforge: a launch ticket is used once, whether the login it was for worked or not.
+    PrepareStatement(LOGIN_DEL_TITAN_LAUNCH_TICKET, "DELETE FROM titan_launch_ticket WHERE account_id = ?", CONNECTION_ASYNC);
     PrepareStatement(LOGIN_SEL_RECONNECTCHALLENGE,
         "SELECT a.id, a.username, a.locked, a.lock_country, a.last_ip, a.Flags, a.failed_logins, "
         "ab.unbandate > UNIX_TIMESTAMP() OR ab.unbandate = ab.bandate, ab.unbandate = ab.bandate, "

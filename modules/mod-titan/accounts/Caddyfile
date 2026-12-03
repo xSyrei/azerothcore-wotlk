@@ -1,0 +1,6 @@
+# HTTPS in front of the accounts API. Caddy gets and renews the certificate itself: the name must point at this
+# server (DNS only, like logon.) and ports 80 and 443 must be open.
+{$ACCOUNTS_DOMAIN:account.projectemberforge.com} {
+	encode gzip
+	reverse_proxy ac-accounts:8080
+}
