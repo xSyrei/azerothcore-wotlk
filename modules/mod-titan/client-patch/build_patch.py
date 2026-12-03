@@ -23,6 +23,7 @@ tables from the language archives, which outrank patches placed directly in Data
 - the spellbook's class tabs: interface/FrameXML/SpellBookFrame.* (patched) and EmberforgeSpellClasses.lua
   (interface/spell_classes.py)
 - the stable window: interface/FrameXML/PetStable.lua (patched: a Hero's tamed beast is a hunter's pet)
+- the Emberforge add-ons always on: interface/GlueXML/AddonList.lua and interface/FrameXML/EmberforgeAddOns.lua
 
 Usage: python3 build_patch.py <dir with the original 3.3.5a DBCs>
 (e.g. `docker cp ac-worldserver:/azerothcore/env/dist/data/dbc ./dbc`)

@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-03: The Emberforge Log
 
+- **Emberforge add-ons stay on.** The game needs its Emberforge add-ons, and they could switch themselves off. Now
+  they are turned back on every time you reach the character list and when you enter the world, their boxes in the
+  AddOns list are greyed out ("Required by Emberforge"), and Disable All or an add-on manager skips them. If one was
+  off when you log in, it is turned on and your interface reloads once. Update the game through the launcher.
 - **Combat logs.** Type `/emberforge_log` to open the log window and press **Start logging** (or just type
   `/eflog` to turn it on and off). It stays on across logins, and a small "Logging" marker under the minimap shows it;
   click it to open the window. Your group and everyone in your instance are recorded with you. Then open **Account,
