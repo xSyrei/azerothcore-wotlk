@@ -2129,6 +2129,12 @@ namespace
     constexpr int32 GNAWING_SOONER_MS = 10000, BLIGHTED_MS = 10000, EBON_PLAGUE_MS = 8000, VIRULENCE_MS = 2000;
     constexpr int32 FEAST_MS = 10000;
     constexpr uint32 HORDE_EVERY_MS = 30000, BONE_HUSK_EVERY_MS = 20000, GARGOYLE_HUSK_EVERY_MS = 8000;
+    // Its rune economy (it drained the Hero's runes: Icy Touch, Plague Strike and three Scourge Strikes a burst left
+    // nothing for their other runes): every 3rd tick of their Frost Fever or Blood Plague raises a Husk on the enemy
+    // it ticks on (4 sec apart at most), and a Death Coil bursting 3 Husks or more gives back the rune nearest ready.
+    constexpr uint8 HOST_TICKS_PER_HUSK = 3;
+    constexpr uint32 HOST_TICK_HUSK_EVERY_MS = 4000;
+    constexpr std::size_t HOST_RUNE_BACK_AT = 3;
     constexpr uint8 BONE_HUSK_CHARGES = 3;
 
     // The Returning Glaive's modifiers: slot (0 Anchor, 1 Recall, 2 Fury) x 5 + choice.
@@ -4864,8 +4870,8 @@ namespace
             uint32 Until = 0, SwingAt = 0;
         };
         std::vector<Husk> Husks;
-        uint32 HostHordeAt = 0, HostBoneAt = 0, HostGargoyleAt = 0, HostHasteUntil = 0;
-        uint8 HostBoneCharges = 0;
+        uint32 HostHordeAt = 0, HostBoneAt = 0, HostGargoyleAt = 0, HostHasteUntil = 0, HostTickHuskAt = 0;
+        uint8 HostBoneCharges = 0, HostTicks = 0;
         bool HostPactHusk = false;                  // Death Pact is taking a Husk
         // The Returning Glaive: the enemy holding it (and Twin Glaives' second), its Charges, where it lies.
         ObjectGuid GlaiveTarget, GlaiveTwin;
@@ -13205,6 +13211,8 @@ namespace
         ClearHeartLegionFlame(player);
     }
 
+    void HostDiseaseTick(Player* player, Unit* target, uint32 first);
+
     // The rework's runes in the Hero's hooks (UnitScript, below): a tick of their damage over time (Smoldering Brand,
     // Ashen Brand, the Whispers' ticks, Undertow, Consecrated Burden).
     void ReworkedTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
@@ -13222,6 +13230,8 @@ namespace
         }
         if (player->HasAura(SPELL_RUNE_SOUL_HARVEST))
             HarvestTick(player, target, first);
+        if (player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            HostDiseaseTick(player, target, first);
         if (player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))
         {
             WhisperTick(player, target, first, damage);
@@ -18833,10 +18843,36 @@ namespace
             ShowHusks(player);
     }
 
+    // A tick of the Hero's Frost Fever or Blood Plague: every 3rd raises a Husk on its enemy (4 sec apart at most).
+    void HostDiseaseTick(Player* player, Unit* target, uint32 first)
+    {
+        if (first != SPELL_FROST_FEVER && first != SPELL_BLOOD_PLAGUE)
+            return;
+        State& state = StateOf(player);
+        if (++state.HostTicks < HOST_TICKS_PER_HUSK || !Ready(state.HostTickHuskAt, HOST_TICK_HUSK_EVERY_MS))
+            return;
+        state.HostTicks = 0;
+        state.HostTickHuskAt = Now();
+        RaiseHusk(player, target);
+    }
+
+    // A full burst gives a rune back: the one of the Hero's nearest ready, ready now.
+    void HostRuneBack(Player* player)
+    {
+        int32 slot = -1;
+        for (uint8 i = 0; i < MAX_RUNES; ++i)
+            if (player->GetRuneCooldown(i) && (slot < 0 || player->GetRuneCooldown(i) < player->GetRuneCooldown(slot)))
+                slot = i;
+        if (slot < 0)
+            return;
+        player->SetRuneCooldown(uint8(slot), 0);
+        Trace(player, "Husks burst: a rune back");
+    }
+
     // The Husks within 10 yards of center burst (center nullptr: every one): each 31% of attack power for every Husk
     // bursting with it, to its enemy, a tenth of that to the others within 6 yards of it (the diseases given them),
     // and the options.
-    void HostBurst(Player* player, Unit* center, float share)
+    std::size_t HostBurst(Player* player, Unit* center, float share)
     {
         State& state = StateOf(player);
         std::vector<State::Husk> bursting;
@@ -18855,7 +18891,7 @@ namespace
                 ++itr;
         }
         if (bursting.empty())
-            return;
+            return 0;
         float count = float(bursting.size());
         float feast = 0.0f;
         std::vector<ObjectGuid> echoes;
@@ -18913,6 +18949,7 @@ namespace
         for (ObjectGuid guid : echoes)
             RaiseHusk(player, ObjectAccessor::GetUnit(*player, guid));
         Trace(player, Acore::StringFormat("Husks burst: {}", bursting.size()));
+        return bursting.size();
     }
 
     // Scourge Strike on an enemy with a disease of the Hero's raises a Husk; Shambling Horde's Blood Strike too (30
@@ -20050,7 +20087,10 @@ namespace
             if (first == SPELL_SCOURGE_STRIKE || first == SPELL_BLOOD_STRIKE)
                 HostStrike(player, target, first);
             else if (first == SPELL_DEATH_COIL_DK)
-                HostBurst(player, target, 1.0f);
+            {
+                if (HostBurst(player, target, 1.0f) >= HOST_RUNE_BACK_AT)
+                    HostRuneBack(player);
+            }
         }
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE))
             GlaiveHit(player, target, first, original);

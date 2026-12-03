@@ -210,7 +210,7 @@ RUNES = [
      'Mortal Strike or Bloodthirst and your other blows',
      'M4 18 10 6l4 8 6-10M3 21h18'),
     (56, (120, 200, 80), 'Unholy · Festering Host',
-     'Scourge Strike raises Festering Husks; Death Coil bursts them together.',
+     'Your diseases raise Festering Husks; Death Coil bursts them together.',
      'Scourge Strike and Death Coil',
      'M12 3a5 5 0 0 0-5 5v3l-2 3h14l-2-3V8a5 5 0 0 0-5-5ZM9 17v4M15 17v4M12 17v4'),
     (57, (110, 235, 80), 'Havoc · Returning Glaive',
@@ -2280,7 +2280,7 @@ BUILT.update({
         'icons': [],
     },
     56: {
-        'core': '**Scourge Strike** raises **Festering Husks**; **Death Coil** bursts them together, each '
+        'core': '**Your diseases** raise **Festering Husks**; **Death Coil** bursts them together, each '
             'stronger for every Husk.',
         'slots': ['Rot', 'Burst', 'Plague'],
         'asks': ['The Husks themselves', 'How they break', 'What the bursts leave'],

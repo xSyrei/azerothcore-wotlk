@@ -2447,19 +2447,20 @@ EmberforgeRunesCatalog = {
           "plague raise dead bone shield death and decay pestilence corpse explosion unholy blight death pact " ..
           "gargoyle anti-magic shell blood strike",
       slots = { "Rot", "Burst", "Plague" },
-      builtFrom = "Scourge Strike on your diseases (a Husk)",
+      builtFrom = "Your diseases' ticks and Scourge Strike on them (a Husk)",
       spentWith = "Death Coil (bursts them)",
       resource = "Festering Husks, 1-3",
-      core = "Scourge Strike on an enemy carrying your Frost Fever or Blood Plague raises a Festering Husk " ..
-          "beside it for 15 sec: a mindless ghoul attacking that enemy every 2 sec for 16% of your attack power as " ..
-          "Shadow damage. Up to 3 at once (a 4th replaces the oldest). Death Coil bursts every Husk within 10 yards " ..
-          "of its target. Bursting together they feed each other: each deals 31% of your attack power as Shadow " ..
-          "damage for every Husk bursting (93% each at 3) to the enemy it attacked, and a tenth of that to the " ..
-          "other enemies within 6 yards of it, giving them your diseases. Your ghoul's Claw on a Husk's enemy makes " ..
-          "the Husks attack 20% faster for 6 sec; a Husk in your Death and Decay bursts for 50% more; Pestilence " ..
-          "bursts your Husks within 10 yards of its target at 70%.",
-      loop = "Put Frost Fever or Blood Plague on the enemy (Icy Touch, Plague Strike), then Scourge Strike it: " ..
-          "each strike raises a Husk. With 3 out, Death Coil bursts them together.",
+      core = "Every 3rd tick of your Frost Fever or Blood Plague raises a Festering Husk beside the enemy it ticks " ..
+          "on (once every 4 sec at most), and so does Scourge Strike on an enemy carrying one of them. A Husk lasts " ..
+          "15 sec: a mindless ghoul attacking that enemy every 2 sec for 16% of your attack power as Shadow damage. " ..
+          "Up to 3 at once (a 4th replaces the oldest). Death Coil bursts every Husk within 10 yards of its target; " ..
+          "bursting 3 or more gives back your rune nearest ready. Bursting together they feed each other: each " ..
+          "deals 31% of your attack power as Shadow damage for every Husk bursting (93% each at 3) to the enemy it " ..
+          "attacked, and a tenth of that to the other enemies within 6 yards of it, giving them your diseases. Your " ..
+          "ghoul's Claw on a Husk's enemy makes the Husks attack 20% faster for 6 sec; a Husk in your Death and " ..
+          "Decay bursts for 50% more; Pestilence bursts your Husks within 10 yards of its target at 70%.",
+      loop = "Keep Frost Fever or Blood Plague up and the Husks rise on their own; Scourge Strike adds one. " ..
+          "With 3 out, Death Coil bursts them together and hands a rune back.",
       mods = {
         { name = "Swollen Husks",
           text = "Bursts deal 40% more damage." },

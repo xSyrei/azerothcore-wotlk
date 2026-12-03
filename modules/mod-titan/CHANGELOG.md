@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **The Festering Host no longer eats your runes.** It took Icy Touch, Plague Strike and three Scourge Strikes
+  to set up one burst, which left nothing for your other Death Knight runes. Now every 3rd tick of your Frost
+  Fever or Blood Plague raises a Husk on the enemy it ticks on (once every 4 sec at most). Scourge Strike still
+  raises one too. A Death Coil that bursts 3 or more Husks gives back the rune closest to ready. Client patch:
+  update it.
 - **Healer rune fixes from playtesting.**
   - *Guiding Light*: the Star arrives with one pulse instead of two. Rune tooltips now show shields at their real
     size; the rune power bonus was missing, so Parting Grace's shield looked a third of what it absorbs. Sheltering

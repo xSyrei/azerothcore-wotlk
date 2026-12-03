@@ -767,8 +767,9 @@ utility or a tradeoff) take one pick each, from three.
     saved pick of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their
     spells 93600 + (rune id - 55) x 30 (30 each), their own painted icons (icons/spells/Ability_Rune_<Name>, and
     large/): **Crimson Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo
-    Wave over the pack), **Festering Host** (56; Death Knight; Scourge Strike raises Festering Husks, creature 913560,
-    that Death Coil bursts), **Returning Glaive** (57; Demon Hunter; Throw Glaive anchors, Chaos Strike charges, Recall
+    Wave over the pack), **Festering Host** (56; Death Knight; disease ticks (every 3rd, 4 sec apart) and
+    Scourge Strike raise Festering Husks, creature 913560, that Death Coil bursts; bursting 3 or more gives a rune
+    back, `HostRuneBack`), **Returning Glaive** (57; Demon Hunter; Throw Glaive anchors, Chaos Strike charges, Recall
     Glaive tears back through the line), **Condemned** (58; Warrior; Rend marks, strikes carve Wounds, Execute passes
     the Sentence), **Final Verdict** (59; Paladin; Zeal from Crusader Strike, Divine Storm, Exorcism, spent by
     Judgement), **Sworn Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that

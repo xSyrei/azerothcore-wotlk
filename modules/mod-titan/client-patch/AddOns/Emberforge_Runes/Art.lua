@@ -2377,7 +2377,7 @@ EmberforgeRunesArt = {
             hue = { 0.604, 0.957, 0.431 },
             inner = { 0.906, 0.961, 0.878 },
             built = true,
-            core = "**Scourge Strike** raises **Festering Husks**; **Death Coil** bursts " ..
+            core = "**Your diseases** raise **Festering Husks**; **Death Coil** bursts " ..
                     "them together, each stronger for every Husk.",
             asks = {
                 "The Husks themselves",

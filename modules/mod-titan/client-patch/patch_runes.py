@@ -3455,8 +3455,8 @@ STRIKER_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Festering Host.
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
-         'Scourge Strike on an enemy with both your diseases raises a Festering Husk; Death Coil bursts every Husk '
-         'near its target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Your diseases\' ticks and Scourge Strike on a diseased enemy raise Festering Husks; Death Coil bursts every '
+         'Husk near its target (3 or more: a rune back).', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93646, 'Festering Husk', HOST_ICON, SHADOW, modifiers=True),
     strike(93647, 'Husk Burst', 'Spell_Shadow_AbominationExplosion', SHADOW, modifiers=True),
     buff(93648, 'Festering Husk', HOST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
