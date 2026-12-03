@@ -1559,11 +1559,20 @@ sign in to the launcher, and the game logs them in by itself when they press Pla
   many accounts got it.
 
 ## The Emberforge Log
-Combat logging, Warcraft Logs style. `/emberforge_log` (or `/eflog`; the `Emberforge_Log` add-on, prefix `EFLG`; or
-`.eflog`) turns it on for a character until it is typed again, across logins (player setting
-`mod-titan-combat-log`). A red "Logging" marker under the minimap shows it is on. `.eflog status` says what is being
-recorded.
+Combat logging, Warcraft Logs style, on for a character until turned off, across logins (player setting
+`mod-titan-combat-log`: index 0 on or off, index 1 where it records). `/eflog` (or `.eflog`) turns it on and off. A red
+"Logging" marker under the minimap shows it is on; `.eflog status` says what is being recorded.
 
+- **Window** (`/emberforge_log`, or a click on the marker; the `Emberforge_Log` add-on, prefix `EFLG`): Start or Stop
+  logging; the log being recorded (fights, time, Heroes, size, ticking while open); a name for it (kept for the next log
+  if none is open); **Save log now** (closes the report, the next fight starts a new one); where it records
+  (**Everywhere**, **Dungeons, raids and the Firepit**, **The Firepit only**: elsewhere the logger is detached and
+  waits); the marker shown or hidden (shift-drag moves it); and the newest 6 logs, a click renames one. Protocol
+  (whisper, add-on language, both ways): client `ON`, `OFF`, `TOGGLE`, `STATE`, `SAVE`, `LIST`, `MODE,<n>`,
+  `NAME,<text>`, `RENAME,<id>,<text>`; server `S,<on>,<mode>`,
+  `R,<recording>,<fights>,<sec>,<heroes>,<kb>,<open>,<named>,<title>` (`<open>`: a fight is open), and
+  `L,<id>,<started>,<sec>,<fights>,<kind>,<title>` per log, then `LE`. Names are printable text without `|`, at most
+  48 bytes.
 - **Recorder** (`src/combat_log.cpp`): a report per scope: an instance (everyone in it), else a group (its members),
   else the player alone. Every logger in the scope shares it and owns it. Fed by the core's `CombatLogObserver` (every
   combat log entry the client is sent), the aura apply and remove hooks, the spell cast hook (not triggered casts) and
@@ -1581,9 +1590,10 @@ recorded.
   `titan_combat_log_owners` (`data/sql/db-characters/titan_combat_logs.sql`). Each account keeps its newest 25; none
   older than 60 days (deleted at startup). A 2-hour Firepit run is about 1 MB of JSON, a few hundred KB stored.
 - **Website**: the accounts API serves them (`GET /v1/logs`, `GET /v1/logs/<id>` for an owner, `POST
-  /v1/logs/<id>/share`, `/unshare`, `/delete`, and `GET /v1/logs/shared/<code>` for anyone with a share link). The
-  website's `/logs` lists them and `/logs/<id>` shows one: a fight picker (every wave and boss, kills and wipes),
-  Summary, Damage Done, Healing, Damage Taken, Buffs, Debuffs, Casts (cooldowns with their uses) and Deaths (recaps).
+  /v1/logs/<id>/share`, `/unshare`, `/delete`, `/rename` (`{title}`), and `GET /v1/logs/shared/<code>` for anyone with
+  a share link). The website's `/logs` lists them (rename, delete) and `/logs/<id>` shows one: a fight picker (every
+  wave and boss, kills and wipes), Summary, Damage Done, Healing, Damage Taken, Buffs, Debuffs, Casts (cooldowns with
+  their uses) and Deaths (recaps).
 
 ## Core changes this module relies on
 - `CombatLogObserver` (`Unit.h`): one module callback where the game builds the client's combat log

@@ -72,12 +72,22 @@ using namespace Acore::ChatCommands;
 //   report is compressed by MySQL (COMPRESS) as it is saved. A report past 16 MB is saved and a new one started.
 //   Each account keeps its newest 25 reports, none older than 60 days.
 //
-// Addon protocol (prefix EFLG): to server ON, OFF, TOGGLE, STATE; from server S,<0|1>.
+// Addon protocol (prefix EFLG; the Emberforge_Log window):
+//   to server     ON, OFF, TOGGLE, STATE, SAVE (save the log now, go on in a new one), LIST (the account's newest
+//                 logs), MODE,<0 everywhere|1 instances|2 the Firepit>, NAME,<name> (the log being recorded, or the
+//                 next one; empty: the usual title), RENAME,<log id>,<name> (a saved log)
+//   from server   S,<on>,<mode>; R,<recording>,<fights>,<seconds>,<Heroes>,<KB>,<fight open>,<named>,<title>;
+//                 L,<id>,<started>,<seconds>,<fights>,<kind>,<title> for each listed log, then LE
 namespace
 {
     constexpr char const* PREFIX = "EFLG";
     constexpr char const* SETTING_SOURCE = "mod-titan-combat-log";
     constexpr uint32 SETTING_ON = 0;
+    constexpr uint32 SETTING_MODE = 1;
+    // Where a logger records: everywhere, only in instances (dungeons, raids, the Firepit), only in the Firepit.
+    enum RecordMode : uint8 { MODE_EVERYWHERE, MODE_INSTANCES, MODE_FIREPIT, MODE_COUNT };
+    constexpr std::size_t MAX_NAME = 48;                // bytes in a log's name
+    constexpr uint32 LIST_LOGS = 8;                     // logs the window lists
     constexpr uint32 IDLE_MS = 5000;                    // an encounter split by combat closes this long after a hit
     constexpr uint32 RECONCILE_MS = 1000;
     constexpr std::size_t MAX_REPORT_BYTES = 16 * 1024 * 1024;
@@ -178,6 +188,7 @@ namespace
         uint32 mapId = 0;
         ReportKind kind = REPORT_WORLD;
         std::string zone;
+        std::string name;                               // a name a logger gave it; else Title() makes one
         time_t started = 0;                             // unix time at startMs
         uint32 startMs = 0, lastEvent = 0;
         std::set<ObjectGuid> loggers;
@@ -210,7 +221,8 @@ namespace
     std::mutex lock;
     std::atomic<uint32> recordingCount{ 0 };
     std::unordered_map<uint64, std::unique_ptr<Recording>> recordings;
-    std::set<ObjectGuid> loggersOn;                     // online characters with logging on
+    std::unordered_map<ObjectGuid, uint8> loggersOn;    // online characters with logging on -> RecordMode
+    std::unordered_map<ObjectGuid, std::string> pendingNames;   // a name given before the logger's report began
     std::unordered_map<ObjectGuid, uint64> attached;    // logger -> scope
 
     // ---------- Who and where ----------
@@ -703,6 +715,8 @@ namespace
 
     std::string Title(Recording const& rec)
     {
+        if (!rec.name.empty())
+            return rec.name;
         if (rec.kind == REPORT_FIREPIT && rec.waveHigh)
             return rec.waveLow == rec.waveHigh ? Acore::StringFormat("The Firepit: wave {}", rec.waveHigh)
                 : Acore::StringFormat("The Firepit: waves {}-{}", rec.waveLow, rec.waveHigh);
@@ -822,6 +836,7 @@ namespace
         rec.debuffUnion.clear();
         rec.recent.clear();
         rec.owners.clear();
+        rec.name.clear();
         rec.startMs = getMSTime();
         rec.started = time(nullptr);
         for (ObjectGuid const& guid : rec.loggers)
@@ -874,16 +889,39 @@ namespace
         slot->loggers.insert(player->GetGUID());
         slot->owners.emplace(player->GetSession()->GetAccountId(), player->GetGUID().GetCounter());
         attached[player->GetGUID()] = key;
+        // A name given while not recording names the report the logger joins (unless it has one).
+        auto pending = pendingNames.find(player->GetGUID());
+        if (pending != pendingNames.end())
+        {
+            if (slot->name.empty())
+                slot->name = pending->second;
+            pendingNames.erase(pending);
+        }
+    }
+
+    bool Records(Map* map, uint8 mode)
+    {
+        if (mode == MODE_FIREPIT)
+            return map->GetId() == MAP_FIREPIT;
+        if (mode == MODE_INSTANCES)
+            return map->Instanceable();
+        return true;
     }
 
     // Every logger in the scope they are in now; a scope left by its last logger is saved.
     void Reconcile()
     {
-        for (ObjectGuid const& guid : loggersOn)
+        for (auto const& [guid, mode] : loggersOn)
         {
             Player* player = ObjectAccessor::FindPlayer(guid);
             if (!player || !player->IsInWorld() || player->IsBeingTeleported() || !player->GetMap())
                 continue;
+            // Somewhere this logger does not record: their report (if any) is left, and saved if they were its last.
+            if (!Records(player->GetMap(), mode))
+            {
+                Detach(guid);
+                continue;
+            }
             uint64 key = ScopeOf(player);
             auto it = attached.find(guid);
             if (it != attached.end() && it->second == key)
@@ -914,26 +952,172 @@ namespace
         return player->GetPlayerSetting(SETTING_SOURCE, SETTING_ON).value != 0;
     }
 
+    uint8 ModeOf(Player* player)
+    {
+        uint32 mode = player->GetPlayerSetting(SETTING_SOURCE, SETTING_MODE).value;
+        return mode < MODE_COUNT ? uint8(mode) : MODE_EVERYWHERE;
+    }
+
+    // A name as a player typed it, made safe for chat, the addon protocol and the website: printable, no |, at most
+    // MAX_NAME bytes (not cutting a UTF-8 character), trimmed.
+    std::string CleanName(std::string_view text)
+    {
+        std::string name;
+        for (unsigned char c : text)
+            if (c >= 0x20 && c != '|' && c != 0x7F)
+                name += char(c);
+        if (name.size() > MAX_NAME)
+        {
+            std::size_t cut = MAX_NAME;
+            while (cut > 0 && (static_cast<unsigned char>(name[cut]) & 0xC0) == 0x80)
+                --cut;
+            name.resize(cut);
+        }
+        std::size_t first = name.find_first_not_of(' ');
+        if (first == std::string::npos)
+            return "";
+        return name.substr(first, name.find_last_not_of(' ') - first + 1);
+    }
+
+    // The window's state: S,<on>,<mode>, then the logger's report:
+    // R,<recording 0|1>,<fights>,<seconds>,<Heroes>,<KB>,<fight open 0|1>,<named 0|1>,<title>
+    // (when not recording, its title is the name waiting for the next report).
+    void SendState(Player* player)
+    {
+        std::string report;
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            auto it = attached.find(player->GetGUID());
+            auto rec = it == attached.end() ? recordings.end() : recordings.find(it->second);
+            if (rec != recordings.end())
+            {
+                Recording const& r = *rec->second;
+                bool open = r.open && r.open->any;
+                report = Acore::StringFormat("R,1,{},{},{},{},{},{},{}", r.done.size() + (open ? 1 : 0),
+                    r.Now() / 1000, r.actors.size(), r.bytes / 1024, open ? 1 : 0, r.name.empty() ? 0 : 1, Title(r));
+            }
+            else
+            {
+                auto pending = pendingNames.find(player->GetGUID());
+                std::string name = pending == pendingNames.end() ? "" : pending->second;
+                report = Acore::StringFormat("R,0,0,0,0,0,0,{},{}", name.empty() ? 0 : 1, name);
+            }
+        }
+        SendAddon(player, Acore::StringFormat("S,{},{}", IsOn(player) ? 1 : 0, ModeOf(player)));
+        SendAddon(player, report);
+    }
+
     void SetOn(Player* player, bool on, bool tell)
     {
         player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_ON, on ? 1 : 0);
         {
             std::lock_guard<std::mutex> guard(lock);
             if (on)
-                loggersOn.insert(player->GetGUID());
+                loggersOn[player->GetGUID()] = ModeOf(player);
             else
             {
                 loggersOn.erase(player->GetGUID());
                 Detach(player->GetGUID());
             }
         }
-        SendAddon(player, on ? "S,1" : "S,0");
+        SendState(player);
         if (tell)
             ChatHandler(player->GetSession()).SendSysMessage(on
                 ? "|cffff8000Emberforge Log|r is |cff00ff00on|r: your fights, and your group's, are recorded. See them "
-                  "on the website under Account, Logs. Type /emberforge_log again to stop."
-                : "|cffff8000Emberforge Log|r is |cffff0000off|r. The report so far is saved: see it on the website "
-                  "under Account, Logs.");
+                  "on the website under Account, Combat Logs. /eflog stops it; /emberforge_log opens its window."
+                : "|cffff8000Emberforge Log|r is |cffff0000off|r. The log so far is saved: see it on the website "
+                  "under Account, Combat Logs.");
+    }
+
+    void SetMode(Player* player, uint8 mode)
+    {
+        if (mode >= MODE_COUNT)
+            return;
+        player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_MODE, mode);
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            auto it = loggersOn.find(player->GetGUID());
+            if (it != loggersOn.end())
+                it->second = mode;
+        }
+        SendState(player);
+    }
+
+    // Names the log being recorded, or (not recording) the next one; an empty name gives back the usual title.
+    void SetName(Player* player, std::string_view text)
+    {
+        std::string name = CleanName(text);
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            auto it = attached.find(player->GetGUID());
+            auto rec = it == attached.end() ? recordings.end() : recordings.find(it->second);
+            if (rec != recordings.end())
+                rec->second->name = name;
+            else if (name.empty())
+                pendingNames.erase(player->GetGUID());
+            else
+                pendingNames[player->GetGUID()] = name;
+        }
+        SendState(player);
+    }
+
+    // Saves the log being recorded now; recording goes on into a new one.
+    void SaveNow(Player* player)
+    {
+        bool saved = false;
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            auto it = attached.find(player->GetGUID());
+            auto rec = it == attached.end() ? recordings.end() : recordings.find(it->second);
+            if (rec != recordings.end())
+            {
+                Recording& r = *rec->second;
+                saved = !r.done.empty() || (r.open && r.open->any);
+                SaveReport(r);
+            }
+        }
+        ChatHandler(player->GetSession()).SendSysMessage(saved
+            ? "|cffff8000Emberforge Log|r: log saved. Recording goes on in a new one."
+            : "|cffff8000Emberforge Log|r: nothing to save yet: no fights recorded since the last log.");
+        SendState(player);
+    }
+
+    // The account's newest logs: L,<id>,<started>,<seconds>,<fights>,<kind>,<title> each, then LE.
+    void SendList(Player* player)
+    {
+        uint32 account = player->GetSession()->GetAccountId();
+        QueryResult result = CharacterDatabase.Query(Acore::StringFormat("SELECT l.`id`, l.`started`, l.`duration`, "
+            "l.`segments`, l.`kind`, l.`title` FROM `titan_combat_log_owners` o JOIN `titan_combat_logs` l "
+            "ON l.`id` = o.`log_id` WHERE o.`account_id` = {} GROUP BY l.`id` ORDER BY l.`id` DESC LIMIT {}",
+            account, LIST_LOGS));
+        if (result)
+        {
+            do
+            {
+                Field* fields = result->Fetch();
+                SendAddon(player, Acore::StringFormat("L,{},{},{},{},{},{}", fields[0].Get<uint32>(),
+                    fields[1].Get<uint32>(), fields[2].Get<uint32>(), fields[3].Get<uint16>(), fields[4].Get<uint8>(),
+                    CleanName(fields[5].Get<std::string>())));
+            } while (result->NextRow());
+        }
+        SendAddon(player, "LE");
+    }
+
+    // Renames one of the account's saved logs (the website shows the new name too).
+    void Rename(Player* player, std::string_view request)
+    {
+        std::size_t comma = request.find(',');
+        if (comma == std::string_view::npos)
+            return;
+        uint32 id = uint32(std::strtoul(std::string(request.substr(0, comma)).c_str(), nullptr, 10));
+        std::string name = CleanName(request.substr(comma + 1));
+        if (!id || name.empty())
+            return;
+        CharacterDatabase.EscapeString(name);
+        CharacterDatabase.DirectExecute(Acore::StringFormat("UPDATE `titan_combat_logs` l JOIN "
+            "`titan_combat_log_owners` o ON o.`log_id` = l.`id` AND o.`account_id` = {} SET l.`title` = '{}' "
+            "WHERE l.`id` = {}", player->GetSession()->GetAccountId(), name, id));
+        SendList(player);
     }
 }
 
@@ -1149,17 +1333,18 @@ public:
             return;
         {
             std::lock_guard<std::mutex> guard(lock);
-            loggersOn.insert(player->GetGUID());
+            loggersOn[player->GetGUID()] = ModeOf(player);
         }
-        SendAddon(player, "S,1");
+        SendState(player);
         ChatHandler(player->GetSession()).SendSysMessage("|cffff8000Emberforge Log|r is on: your fights are recorded. "
-            "Type /emberforge_log to stop.");
+            "/eflog stops it; /emberforge_log opens its window.");
     }
 
     void OnPlayerLogout(Player* player) override
     {
         std::lock_guard<std::mutex> guard(lock);
         loggersOn.erase(player->GetGUID());
+        pendingNames.erase(player->GetGUID());
         Detach(player->GetGUID());
     }
 
@@ -1177,7 +1362,17 @@ public:
         else if (request == "TOGGLE")
             SetOn(player, !IsOn(player), true);
         else if (request == "STATE")
-            SendAddon(player, IsOn(player) ? "S,1" : "S,0");
+            SendState(player);
+        else if (request == "SAVE")
+            SaveNow(player);
+        else if (request == "LIST")
+            SendList(player);
+        else if (request.rfind("MODE,", 0) == 0 && request.size() > 5)
+            SetMode(player, uint8(request[5] - '0'));
+        else if (request.rfind("NAME,", 0) == 0)
+            SetName(player, request.substr(5));
+        else if (request.rfind("RENAME,", 0) == 0)
+            Rename(player, request.substr(7));
         return false;
     }
 };

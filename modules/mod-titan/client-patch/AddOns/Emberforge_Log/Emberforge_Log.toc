@@ -1,6 +1,7 @@
 ## Interface: 30300
 ## Title: Emberforge Log
-## Notes: /emberforge_log (or /eflog) records your fights for the website's combat logs (Account, Combat Logs). Shows a small marker while it is on.
+## Notes: The Emberforge Log window (/emberforge_log): start and stop combat logging, name your logs, choose where it records and rename saved logs. /eflog turns it on or off. The website shows the logs (Account, Combat Logs).
 ## Author: Project Emberforge
+## OptionalDeps: Emberforge_Classless
 ## SavedVariablesPerCharacter: EmberforgeLogDB
 Emberforge_Log.lua

@@ -681,7 +681,7 @@ async function logRoute(req, res, url, origin) {
       if (limited(`shared-log:${clientIp(req)}`, 60, 60)) throw new Fail(429, 'Too many requests. Wait a minute.');
       return await serveLog(req, res, origin, 'l.share_code = ?', [m[1]], false);
     }
-    if (!(m = /^\/v1\/logs\/(\d{1,10})(\/share|\/unshare|\/delete)?$/.exec(path))) return false;
+    if (!(m = /^\/v1\/logs\/(\d{1,10})(\/share|\/unshare|\/rename|\/delete)?$/.exec(path))) return false;
     const id = Number(m[1]);
     const acc = await sessionAccount(req);
     if (!(await ownsLog(acc.id, id))) throw new Fail(404, 'That log is not there (or not yours).');
@@ -696,6 +696,14 @@ async function logRoute(req, res, url, origin) {
         await db.query(`UPDATE ${LOGS} SET share_code = ? WHERE id = ?`, [share, id]);
       }
       return send(res, 200, { share }, origin);
+    }
+    // Rename: the same rules as the game's (printable, no |, at most 48 characters).
+    if (m[2] === '/rename') {
+      const body = await readBody(req);
+      const title = String(body.title || '').replace(/[\u0000-\u001f\u007f|]/g, '').trim().slice(0, 48).trim();
+      if (!title) throw new Fail(400, 'Give the log a name.');
+      await db.query(`UPDATE ${LOGS} SET title = ? WHERE id = ?`, [title, id]);
+      return send(res, 200, { title }, origin);
     }
     if (m[2] === '/unshare') {
       await db.query(`UPDATE ${LOGS} SET share_code = NULL WHERE id = ?`, [id]);

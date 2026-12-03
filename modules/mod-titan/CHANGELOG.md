@@ -4,12 +4,16 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-03: The Emberforge Log
 
-- **Combat logs.** Type `/emberforge_log` (or `/eflog`) to record your fights; type it again to stop. It stays on
-  across logins, and a small "Logging" marker under the minimap shows it. Your group and everyone in your instance
-  are recorded with you. Then open **Account, Combat Logs** on the website: every Firepit wave and boss, dungeon
-  boss and fight, with damage done, healing, damage taken, buff and debuff uptime, cooldown use, casts and death
-  recaps, graphs and per-ability breakdowns. Logs are private; Share makes a link anyone can open. Your newest 25
-  logs are kept for 60 days. Add-ons: update them.
+- **Combat logs.** Type `/emberforge_log` to open the log window and press **Start logging** (or just type
+  `/eflog` to turn it on and off). It stays on across logins, and a small "Logging" marker under the minimap shows it;
+  click it to open the window. Your group and everyone in your instance are recorded with you. Then open **Account,
+  Combat Logs** on the website: every Firepit wave and boss, dungeon boss and fight, with damage done, healing, damage
+  taken, buff and debuff uptime, cooldown use, casts and death recaps, graphs and per-ability breakdowns. Logs are
+  private; Share makes a link anyone can open. Your newest 25 logs are kept for 60 days. Add-ons: update them.
+- **The log window.** See what is being recorded (fights, time, Heroes, size), name the log, **Save log now** to close
+  it and start a fresh one, and choose where logging records: everywhere, only in dungeons, raids and the Firepit, or
+  only in the Firepit. Your newest logs are listed there; click one to rename it. You can rename or delete logs on the
+  website too.
 
 ## 2026-12-02: The Firepit Crowds In
 
