@@ -6,11 +6,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 - **Sign up to join.** "Sign up" on the website and the launcher's sign-in screen asks for your email and a few
   questions. The team reviews it; if you are approved, you get an email with your own link to make the account (it
-  only works with your email), and if not, an email saying why. Profile pictures can now be framed: drag to move,
-  zoom with the slider, the mouse wheel or two fingers.
+  only works with your email), and if not, an email saying why. Profile pictures are for staff only, for safety;
+  staff frame theirs by dragging and zooming.
 - **Your own account.** Accounts are now made from invite links (each makes one): pick your account name, a display
   name, your email and password on the website. The account name is permanent; the display name (shown on the
-  forums and website) and a profile picture can change any time, on the website's account page or the launcher's.
+  forums and website) can change any time, on the website's account page or the launcher's.
   Forgot your password? Ask for a reset email. Sign in to the launcher and **Play logs you into the game by
   itself**. The old Test accounts keep working. Client patch: update it.
 - **The Plaguefield has a rhythm.** Enemies in the field now gather **Rot**, shown as a stack count on them: 2

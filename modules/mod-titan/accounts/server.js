@@ -191,6 +191,7 @@ async function accountView(id) {
     'SELECT a.username, a.email, UNIX_TIMESTAMP(a.joindate) AS joined, p.display_name, v.updated_at AS avatar ' +
       'FROM account a LEFT JOIN titan_profile p ON p.account_id = a.id ' +
       'LEFT JOIN titan_avatar v ON v.account_id = a.id WHERE a.id = ?', [id]);
+  const staff = await isStaff(id);
   let characters = [];
   try {
     const [rows] = await db.query(
@@ -207,8 +208,8 @@ async function accountView(id) {
     displayName: acc.display_name || acc.username.charAt(0) + acc.username.slice(1).toLowerCase(),
     email: (acc.email || '').toLowerCase(),
     joined: acc.joined,
-    avatarUrl: acc.avatar ? `${PUBLIC_URL}/avatar/${id}?v=${acc.avatar}` : null,
-    staff: await isStaff(id),
+    avatarUrl: acc.avatar && staff ? `${PUBLIC_URL}/avatar/${id}?v=${acc.avatar}` : null,
+    staff,
     characters,
   };
 }
@@ -330,8 +331,10 @@ const routes = {
   },
 
   // A profile picture, sent as base64 in JSON. The launcher and website crop it to a 256 x 256 square first.
+  // Staff only (GM level), for safety: players cannot put up pictures.
   'POST /v1/account/avatar': async (req) => {
     const acc = await sessionAccount(req);
+    if (!(await isStaff(acc.id))) throw new Fail(403, 'Only staff can set a profile picture.');
     if (limited(`avatar:${acc.id}`, 10, 3600)) throw new Fail(429, 'Too many picture changes. Try again later.');
     const body = await readBody(req, Math.ceil(AVATAR_BYTES * 4 / 3) + 1024);
     const b64 = String(body.image || '').replace(/^data:image\/[a-z]+;base64,/, '');
@@ -612,12 +615,12 @@ const routes = {
   },
 };
 
-// Anyone may see a profile picture (the forums will show them). The ?v= in the link changes with each new picture,
-// so the old one can be cached for a long time.
+// Anyone may see a staff profile picture (the forums will show them); other accounts' pictures are never served.
+// The ?v= in the link changes with each new picture, so the old one can be cached for a long time.
 async function serveAvatar(res, id) {
   try {
     const [rows] = await db.query('SELECT image, mime FROM titan_avatar WHERE account_id = ?', [id]);
-    if (!rows.length) {
+    if (!rows.length || !(await isStaff(id))) {
       res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
       return res.end('Not found');
     }
@@ -635,6 +638,15 @@ async function serveAvatar(res, id) {
     res.writeHead(500, { 'Content-Type': 'text/plain' });
     res.end('Error');
   }
+}
+
+// Profile pictures are for staff only: any left on other accounts (uploaded before that, or staff who stepped
+// down) are deleted at start and every hour.
+function removeNonStaffAvatars() {
+  db.query('DELETE FROM titan_avatar WHERE account_id NOT IN ' +
+    '(SELECT id FROM account_access GROUP BY id HAVING MAX(gmlevel) >= ?)', [STAFF_LEVEL])
+    .then(([r]) => r.affectedRows && console.log(`avatars: removed ${r.affectedRows} of non-staff accounts`))
+    .catch((e) => console.error('avatars:', e.message));
 }
 
 function start() {
@@ -671,7 +683,9 @@ function start() {
     db.query('DELETE FROM titan_session WHERE expires_at < ?', [now()]).catch(() => {});
     db.query('DELETE FROM titan_launch_ticket WHERE expires_at < ?', [now()]).catch(() => {});
     db.query('DELETE FROM titan_password_reset WHERE expires_at < ?', [now()]).catch(() => {});
+    removeNonStaffAvatars();
   }, 3600_000).unref();
+  removeNonStaffAvatars();
 }
 
 if (require.main === module) start();

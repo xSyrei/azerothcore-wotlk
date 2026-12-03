@@ -1496,7 +1496,8 @@ sign in to the launcher, and the game logs them in by itself when they press Pla
   Tables: `data/sql/db-auth/titan_accounts.sql`. Caddy (`ac-caddy`, ports 80 and 443) gives it HTTPS at
   `ACCOUNTS_DOMAIN` (default `account.projectemberforge.com`; the DNS record must point at the server, not proxied).
 - **Names**: the account name (what the game's login takes) is permanent. The display name (forums, website) can
-  change any time and is unique. Profile pictures are framed by the player (drag and zoom), sent as 256 x 256 and
+  change any time and is unique. Profile pictures are for staff only (GM level 2+; the API refuses anyone else and
+  deletes pictures left on other accounts every hour). They are framed (drag and zoom), sent as 256 x 256 and
   stored as PNG, JPEG or WebP (checked by their first bytes), served at `/v1/avatar/<account id>`.
 - **Sign-up**: players apply on the website (`/register` without an invite, also the launcher's Sign up link) with
   their email and a few answers (`titan_application`, `data/sql/db-auth/titan_applications.sql`). Staff (GM level 2
