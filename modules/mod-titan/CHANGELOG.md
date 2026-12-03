@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Void Elf tentacles look right.** The ponytail tentacle was painted with pieces of the face and earrings smeared
+  along it. It now has retail's own colours: dark to violet, with its glowing swirl flowing down it. Client patch
+  (`patch-4.MPQ`): update it.
 - **Transmogrification.** Change how your gear looks while keeping its stats: talk to the Transmogrifier beside the
   Keeper of the Ember in Stormwind or Orgrimmar, or type `.transmog portable` anywhere. Every look you loot, buy or
   wear is collected for your whole account. Any armor can take any armor's look, and class-only items are fine.

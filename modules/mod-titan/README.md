@@ -1470,7 +1470,7 @@ the row playable is most of it.
   original vertices (skin weights and texture seams exact). Hair keeps its borders and its hairline whole
   (`HAIRLINE`: decimated there, the scalp layer opened). Left out (`FULL_LEFT_OUT`): ear shapes past the first two,
   the eye glows (additive sprites, drawn as pale patches) and every tentacle but the ponytail (retail's FacialB6).
-  The tentacle is painted from its own texture (`TENTACLE_IMAGE`, the export's unlinked `data-21`: on the body
+  The tentacle is painted from the hair texture, as in retail (its purple band and cyan swirl strip; on the body
   texture its meshes name it showed the face and earrings, stretched), wrapping; its glow layer (UVs past
   `TENTACLE_GLOW_U`) additive, its swirl flowing along it (`TENTACLE_FLOW`, a texture transform on a global
   sequence). Every hair style stays (13 and 11), with the man's 7 beards or the woman's 4 earrings.

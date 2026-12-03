@@ -74,13 +74,13 @@ ALWAYS = ('Belt', 'Feet', 'Torso', 'HandAttach', 'HeadSwap', 'HeadAttach', 'Head
           'Eyebrows', 'MiscFeature', 'MiscAccessory', 'Bone/Tail', 'MechagnomeArms', 'MechagnomeLegs')
 OPAQUE, CUT_OUT = (0, 0), (0x4, 1)                      # (render flags, blending mode): two-sided, alpha tested
 GLOW = (0x1 | 0x4 | 0x10, 4)                            # unlit, two-sided, no depth write; additive
-# The Void Elf's tentacles (FacialB): retail paints them from a texture of their own the export leaves unlinked
-# (TENTACLE_IMAGE: their purple band and, beside it, the cyan swirl strip), not from the body texture their meshes
-# name (on it they showed the face and earrings, stretched). Each tentacle is two meshes: the tentacle (its UVs left of
-# TENTACLE_GLOW_U) and its glow over it (the strip, tiled along it), drawn additive with its texture flowing along the
-# tentacle (TENTACLE_FLOW: a texture's height a second, as the glow streams in the game). The texture wraps.
+# The Void Elf's tentacles (FacialB): retail paints them from the hair texture (its purple band and, beside it, the
+# cyan swirl strip: the UVs land there), not from the body texture their meshes name (on it they showed the face and
+# earrings, stretched; the export's other 2048 x 1024 image, data-21, is a second face and body). Each tentacle is two
+# meshes: the tentacle (its UVs left of TENTACLE_GLOW_U) and its glow over it (the strip, tiled along it), drawn
+# additive with its texture flowing along the tentacle (TENTACLE_FLOW: a texture's height a second, as the glow
+# streams in the game). The texture wraps.
 TENTACLE_RACES = {'VoidElf'}
-TENTACLE_IMAGE = 'data-21.png'
 TENTACLE_GLOW_U = 0.65
 TENTACLE_FLOW = (0.0, -0.35)
 TENTACLES, TENTACLE_GLOW = 'Tentacles', 'TentacleGlow'
@@ -634,6 +634,8 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
 
     nodes = [n for n in export.gltf['nodes'] if 'mesh' in n]
     body_image, others = None, {}                   # others: image -> texture name
+    tentacle_image = next((image_of(export.gltf['meshes'][node['mesh']]['primitives'][0]['material'])
+                           for name, node in zip(names, nodes) if name.rstrip('0123456789') == 'Hair'), None)
     meshes, ids, roles = [], [], []
     body_vertices = set()
 
@@ -662,7 +664,7 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
         image = image_of(export.gltf['meshes'][node['mesh']]['primitives'][0]['material'])
         if 'eyereflect' in image.name:
             continue
-        if group == 'FacialB' and race in TENTACLE_RACES and (Path(export_dir) / TENTACLE_IMAGE).exists():
+        if group == 'FacialB' and race in TENTACLE_RACES and tentacle_image:
             glow = float(np.mean(np.mod(export.uv0[np.unique(indices)][:, 0], 1.0))) >= TENTACLE_GLOW_U
             pieces = [(TENTACLE_GLOW if glow else TENTACLES, indices)]
         elif body_image in (None, image) and is_body(image):
@@ -768,7 +770,7 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
         with Image.open(image_path) as image:
             written[stem] = blp.encode(image.convert('RGBA'))
     if TENTACLES in used_roles or TENTACLE_GLOW in used_roles:        # at most 1024 a side (the client's limit)
-        with Image.open(Path(export_dir) / TENTACLE_IMAGE) as image:
+        with Image.open(tentacle_image) as image:
             image = image.convert('RGBA')
             shrink = min(1.0, HEAD_SIZE / max(image.size))
             image = image.resize((int(image.width * shrink), int(image.height * shrink)), Image.LANCZOS)
