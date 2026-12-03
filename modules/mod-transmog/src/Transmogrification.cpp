@@ -1,5 +1,6 @@
 #include "DatabaseEnv.h"
 #include "ItemTemplate.h"
+#include "SpellAuraEffects.h"
 #include "SpellMgr.h"
 #include "Tokenize.h"
 #include "Transmogrification.h"
@@ -106,6 +107,16 @@ float Transmogrification::GetSetCostModifier() const
 int32 Transmogrification::GetSetCopperCost() const
 {
     return SetCopperCost;
+}
+
+float Transmogrification::GetPriceFactor(Player const* player) const
+{
+    constexpr uint32 SPELL_ETHEREAL_CONNECTION = 94605;
+    if (!player)
+        return 1.0f;
+    if (AuraEffect const* discount = player->GetAuraEffect(SPELL_ETHEREAL_CONNECTION, EFFECT_0))
+        return std::max(0.0f, 1.0f - discount->GetAmount() / 100.0f);
+    return 1.0f;
 }
 
 void Transmogrification::UnloadPlayerSets(ObjectGuid pGUID)
@@ -559,7 +570,7 @@ TransmogStrings Transmogrification::Transmogrify(Player* player, Item* itemTrans
     if (hidden_transmog)
     {
         cost = GetSpecialPrice(itemTransmogrified->GetTemplate());
-        cost *= ScaledCostModifier;
+        cost *= ScaledCostModifier * GetPriceFactor(player);
         cost += CopperCost;
 
         if (!HiddenTransmogIsFree && cost)
@@ -602,7 +613,7 @@ TransmogStrings Transmogrification::Transmogrify(Player* player, Item* itemTrans
             }
 
             cost = GetSpecialPrice(itemTransmogrified->GetTemplate());
-            cost *= ScaledCostModifier;
+            cost *= ScaledCostModifier * GetPriceFactor(player);
             cost += CopperCost;
 
             if (cost) // 0 cost if reverting look

@@ -42,10 +42,10 @@ const uint32 CUSTOM_HIDE_ITEM_VENDOR_ID     = 57575;//Custom Hide Item item
 const uint32 CUSTOM_REMOVE_TMOG_VENDOR_ID   = 57576;//Custom Remove Transmog item
 
 
-uint32 GetTransmogPrice (ItemTemplate const* targetItem)
+uint32 GetTransmogPrice (Player const* player, ItemTemplate const* targetItem)
 {
     uint32 price = sT->GetSpecialPrice(targetItem);
-    price *= sT->GetScaledCostModifier();
+    price *= sT->GetScaledCostModifier() * sT->GetPriceFactor(player);
     price += sT->GetCopperCost();
     return price;
 }
@@ -375,7 +375,7 @@ public:
                     }
                 }
                 if (canSave)
-                    AddGossipItemFor(player, GOSSIP_ICON_MONEY_BAG, "|TInterface/GuildBankFrame/UI-GuildBankFrame-NewTab:30:30:-18:0|t" + Tstr(session, LANG_TRANSMOG_SAVESET), 0, 0, Tstr(session, LANG_TRANSMOG_INSERTSETNAME), cost*sT->GetSetCostModifier() + sT->GetSetCopperCost(), true);
+                    AddGossipItemFor(player, GOSSIP_ICON_MONEY_BAG, "|TInterface/GuildBankFrame/UI-GuildBankFrame-NewTab:30:30:-18:0|t" + Tstr(session, LANG_TRANSMOG_SAVESET), 0, 0, Tstr(session, LANG_TRANSMOG_INSERTSETNAME), cost * sT->GetSetCostModifier() * sT->GetPriceFactor(player) + sT->GetSetCopperCost(), true);
                 AddGossipItemFor(player, GOSSIP_ICON_MONEY_BAG, "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:30:30:-18:0|t" + Tstr(session, LANG_TRANSMOG_UPDATEMENU), sender, action);
                 AddGossipItemFor(player, GOSSIP_ICON_MONEY_BAG, "|TInterface/ICONS/Ability_Spy:30:30:-18:0|t" + Tstr(session, LANG_TRANSMOG_BACK), EQUIPMENT_SLOT_END + 4, 0);
                 SendGossipMenuFor(player, DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
@@ -462,7 +462,7 @@ public:
                 }
                 if (items.empty())
                     break; // no transmogrified items were found to be saved
-                cost *= sT->GetSetCostModifier();
+                cost *= sT->GetSetCostModifier() * sT->GetPriceFactor(player);
                 cost += sT->GetSetCopperCost();
                 if (!player->HasEnoughMoney(cost))
                 {
@@ -508,7 +508,7 @@ public:
 
         if (oldItem)
         {
-            uint32 price = GetTransmogPrice(oldItem->GetTemplate());
+            uint32 price = GetTransmogPrice(player, oldItem->GetTemplate());
             std::ostringstream ss;
             ss << std::endl;
             if (sT->GetRequireToken())
@@ -660,7 +660,7 @@ public:
         uint32 itemCount = itemList.size();
         uint32 spoofCount = spoofedItems.size();
         uint32 totalItems = itemCount + spoofCount;
-        uint32 price = GetTransmogPrice(targetItem->GetTemplate());
+        uint32 price = GetTransmogPrice(player, targetItem->GetTemplate());
 
         WorldPacket data(SMSG_LIST_INVENTORY, 8 + 1 + totalItems * 8 * 4);
         data << uint64(creature->GetGUID().GetRawValue());

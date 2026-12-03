@@ -33,14 +33,14 @@
 //   the second steps through it. Its 2 min cooldown starts once the rift is used or collapses (8 sec, or the Hero
 //   more than 50 yards from it), not on opening it.
 // - Entropic Embrace (a proc, spell_proc: 1.5 a minute), Chill of Night, Preternatural Calm: their auras.
-// - Ethereal Connection (transmogrification 50% cheaper): taught once ETHEREAL_CONNECTION is on, when the server has
-//   transmogrification (it reads the aura's amount, 50); off until then, and taken from anyone who has it.
+// - Ethereal Connection (transmogrification 50% cheaper): taught while ETHEREAL_CONNECTION is on (mod-transmog reads
+//   the aura's amount, 50, in GetPriceFactor); turned off, it is taken from anyone who has it.
 namespace
 {
     constexpr uint32 SPELL_SPATIAL_RIFT = 94600, SPELL_ENTROPIC_EMBRACE = 94601, SPELL_CHILL_OF_NIGHT = 94603,
         SPELL_PRETERNATURAL_CALM = 94604, SPELL_ETHEREAL_CONNECTION = 94605;
     constexpr uint32 NPC_SPATIAL_RIFT = 913700;
-    constexpr bool ETHEREAL_CONNECTION = false;             // on once transmogrification exists
+    constexpr bool ETHEREAL_CONNECTION = true;              // mod-transmog is in
     constexpr float RIFT_RANGE = 35.0f, RIFT_LEASH = 50.0f;
     constexpr float RIFT_SPEED = 14.0f;                     // yards a second: 35 yards in 2.5 sec
     constexpr float BASE_RUN_SPEED = 7.0f;                  // a creature's run speed at a rate of 1

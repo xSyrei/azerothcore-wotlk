@@ -1496,9 +1496,17 @@ the row playable is most of it.
     (`spell_proc`: 1.5 a minute).
   - **Chill of Night** (94603): 1% less Shadow damage taken.
   - **Preternatural Calm** (94604): casts never delayed by damage (pushback reduced 100%).
-  - **Ethereal Connection** (94605): transmogrification 50% cheaper (its aura's amount). Built but off
-    (`ETHEREAL_CONNECTION` in `void_elf.cpp`) until the server has transmogrification; while off it is taken from
-    anyone who has it.
+  - **Ethereal Connection** (94605): transmogrification 50% cheaper (its aura's amount, read by mod-transmog's
+    `GetPriceFactor`). `ETHEREAL_CONNECTION` in `void_elf.cpp` turns it off (then it is taken from anyone who has it).
+
+## Transmogrification
+`modules/mod-transmog` (AzerothCore's module, added with its history; AGPL-3.0) through a Transmogrifier
+(190010, `npc_transmogrifier`) beside the Keeper of the Ember in Stormwind and Orgrimmar
+(`data/sql/db-world/titan_transmog.sql`), or anywhere with `.transmog portable`. Appearances are collected per account
+from items looted, bought or worn (and those owned before it, once). Its settings are its `transmog.conf.dist`; ours
+are in `docker-compose.yml`: `IgnoreReqClass` (a Hero is a Paladin to the game, so other classes' items would be
+refused) and `AllowMixedArmorTypes` (Heroes wear every armor type). Our change to it: `GetPriceFactor`, every price
+lowered by Ethereal Connection's amount.
 
 ## Accounts
 Accounts are invite-only while the realm is tested. Players make their own on the website from an invite link,

@@ -225,6 +225,9 @@ public:
     uint8 GetMaxSets() const;
     float GetSetCostModifier() const;
     int32 GetSetCopperCost() const;
+    // Emberforge: what the player pays of a price (1: all of it): the Void Elves' Ethereal Connection (94605) takes
+    // its amount off in percent.
+    float GetPriceFactor(Player const* player) const;
 
     void LoadPlayerSets(ObjectGuid pGUID);
     void UnloadPlayerSets(ObjectGuid pGUID);

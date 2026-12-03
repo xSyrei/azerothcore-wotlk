@@ -110,6 +110,10 @@ services:
       AC_RATE_ENERGY: "1.25"
       # Creatures notice players from 30% less far (aggro radius x0.7: the game's was felt too wide).
       AC_RATE_CREATURE_AGGRO: "0.7"
+      # Transmogrification (modules/mod-transmog): every Hero is a Paladin to the game, so class-only items are
+      # allowed, and Heroes wear every armor type, so any armor's look goes on any armor of the same slot.
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_CLASS: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_MIXED_ARMOR_TYPES: "1"
     ports:
       - ${DOCKER_WORLD_EXTERNAL_PORT:-8085}:8085
       - ${DOCKER_SOAP_EXTERNAL_PORT:-7878}:7878

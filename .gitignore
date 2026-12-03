@@ -14,6 +14,7 @@
 !/modules/mod-titan/
 !/modules/mod-autobalance/
 !/modules/mod-aoe-loot/
+!/modules/mod-transmog/
 /build*/
 /var/*
 !/var/build/.gitkeep

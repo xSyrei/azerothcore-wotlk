@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Transmogrification.** Change how your gear looks while keeping its stats: talk to the Transmogrifier beside the
+  Keeper of the Ember in Stormwind or Orgrimmar, or type `.transmog portable` anywhere. Every look you loot, buy or
+  wear is collected for your whole account. Any armor can take any armor's look, and class-only items are fine.
+  Void Elves pay half (Ethereal Connection is here).
 - **Mounts are account-wide.** A mount one of your characters learns is known by all of them from their next login,
   and mounts you already have on different characters come together the first time each logs in. You still need
   the riding skill to ride them.
