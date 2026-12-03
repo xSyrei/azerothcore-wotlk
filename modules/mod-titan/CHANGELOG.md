@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **The Plaguefield has a rhythm.** Enemies in the field now gather **Rot**, shown as a stack count on them: 2
+  stacks a second with both your diseases, up to 10 (ripe). The rot's damage grows with the stacks. Blood Boil
+  (Heart Strike for one or two enemies) erupts it for 5% of your attack power a stack, 30% more when ripe, and the
+  Rot starts over. So: Death and Decay, let it ripen for 5 sec, erupt, repeat. Spamming Blood Boil erupts almost
+  nothing. Death's Eruption and Plague Reaper erupt without spending the Rot. Client patch: update it.
 - **The Festering Host no longer eats your runes.** It took Icy Touch, Plague Strike and three Scourge Strikes
   to set up one burst, which left nothing for your other Death Knight runes. Now every 3rd tick of your Frost
   Fever or Blood Plague raises a Husk on the enemy it ticks on (once every 4 sec at most). Scourge Strike still

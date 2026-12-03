@@ -2986,15 +2986,20 @@ namespace
         MOD_FIELD_HORN,
     };
 
-    // The Plaguefield's tuning (72_Plaguefield.md). Death and Decay rots the ground under it into a Plaguefield for
-    // 30 sec (10 yards; one at a time). Enemies in it catch the Hero's Frost Fever and Blood Plague and rot: each
-    // second 3.6% of attack power as Shadow a disease of the Hero's on them. Blood Boil erupts every enemy in it,
-    // Heart Strike the ones it strikes there: 12% of attack power plus 8% a disease.
-    constexpr float FIELD_RADIUS = 10.0f, ROT_AP = 0.036f, FIELD_ERUPTION_AP = 0.12f, FIELD_ERUPTION_PER_DISEASE = 0.08f;
+    // The Plaguefield's tuning (72_Plaguefield.md; reworked: it had no choice in it, Death and Decay then Blood Boil
+    // and Heart Strike spammed). Death and Decay rots the ground under it into a Plaguefield for 30 sec (10 yards;
+    // one at a time). Enemies in it catch the Hero's Frost Fever and Blood Plague and gather Rot: a stack a second
+    // for each disease of the Hero's on them (Virulent Ground: 3 with both), 10 at most (ripe), shown on the enemy.
+    // The rot deals 0.9% of attack power as Shadow a stack each second. Blood Boil erupts every enemy in the field,
+    // Heart Strike the ones it strikes there: 5% of attack power a stack, 30% more ripe, and the Rot is spent (the
+    // part eruptions, Death's Eruption and Plague Reaper, leave it). Erupting early wastes it; waiting past ripe
+    // wastes the growth.
+    constexpr float FIELD_RADIUS = 10.0f, ROT_AP = 0.009f, FIELD_ERUPTION_AP = 0.05f, RIPE_MORE = 1.3f;
+    constexpr uint8 ROT_MOST = 10;
     constexpr uint32 FIELD_MS = 30000, FIELD_TICK_MS = 1000;
     constexpr int32 FIELD_AURA_MS = 2000;
-    // Its options: Virulent Ground (the rot counts a third disease on those with both), Desecration (8% more damage
-    // from the Hero in it), Festering Ground (the rot 10% more every 5 sec the field has stood, 40% at most),
+    // Its options: Virulent Ground (Rot gathers as from a third disease on those with both), Desecration (8% more
+    // damage from the Hero in it), Festering Ground (the rot 10% more every 5 sec the field has stood, 40% at most),
     // Unending Decay (Death and Decay's own damage for the field's 30 sec), Mass Grave (the rot 8% more for each other
     // enemy in it, 32% at most); Boiling Ground (eruptions 40% more), Pestilent Eruption (Pestilence erupts it, twice
     // as hard), Heartrot (Heart Strike's eruption 60% more), Seething Eruption (40% of an eruption again over 6 sec),
@@ -3002,7 +3007,8 @@ namespace
     // erupts it at 16%), Rotting Blades (Heart Strike's eruption every enemy in it, 30% stronger), Plague Reaper
     // (Scourge Strike erupts under its enemy at 50%), Grave Hunger (the rot 30% more below 35% health), Horn of Rot
     // (Horn of Winter erupts it).
-    constexpr float VIRULENT_DISEASES = 3.0f, FIELD_DESECRATION_PCT = 8.0f, FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
+    constexpr uint32 VIRULENT_ROT = 3;
+    constexpr float FIELD_DESECRATION_PCT = 8.0f, FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
     constexpr float MASS_GRAVE_PER = 0.08f, MASS_GRAVE_MOST = 0.32f, BOILING_MORE = 1.4f, PESTILENT_ERUPTION = 2.0f;
     constexpr float HEARTROT_MORE = 1.6f, SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f, DEATHS_ERUPTION = 0.16f;
     constexpr float ROTTING_BLADES_MORE = 1.3f, PLAGUE_REAPER_SHARE = 0.5f, GRAVE_HUNGER_MORE = 1.3f;
@@ -20842,14 +20848,19 @@ namespace
         return more;
     }
 
-    // A second of the rot on the enemy: 3.6% of attack power a disease of the Hero's on it (Virulent Ground: 3 with
-    // both), the Shadow bonuses in it; Grave Hunger below 35% health.
+    // The Rot gathered on the enemy (the Rotting aura's stacks).
+    uint8 RotStacks(Player* player, Unit* enemy)
+    {
+        Aura* rotting = enemy->GetAura(SPELL_FIELD_ROTTING, player->GetGUID());
+        return rotting ? rotting->GetStackAmount() : 0;
+    }
+
+    // A second of the rot on the enemy: 0.9% of attack power a stack of Rot, the Shadow bonuses in it; Grave Hunger
+    // below 35% health.
     float RotOn(Player* player, Unit* enemy, float more)
     {
-        uint8 diseases = DiseasesOn(player, enemy);
-        float counted = diseases == 2 && HasFieldMarker(player, MOD_FIELD_VIRULENT) ? VIRULENT_DISEASES
-            : float(diseases);
-        float amount = AttackPower(player) * ROT_AP * counted * more * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
+        float amount = AttackPower(player) * ROT_AP * float(RotStacks(player, enemy)) * more
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
         if (HasFieldMarker(player, MOD_FIELD_GRAVE_HUNGER) && enemy->GetHealthPct() < GRAVE_HUNGER_BELOW)
             amount *= GRAVE_HUNGER_MORE;
         return amount;
@@ -20875,9 +20886,9 @@ namespace
         Trace(player, "Plaguefield laid");
     }
 
-    // The rot erupting under enemies in the field (only: those given, if in it; none: every enemy in it): 12% of
-    // attack power plus 8% a disease of the Hero's on each, the Shadow bonuses in it, share of it; Boiling Ground,
-    // Seething Eruption, Bursting Rot.
+    // The rot erupting under enemies in the field (only: those given, if in it; none: every enemy in it): 5% of
+    // attack power a stack of Rot on each (30% more ripe), the Shadow bonuses in it, share of it, the Rot spent (a
+    // part eruption, share under 1, leaves it); Boiling Ground, Seething Eruption, Bursting Rot.
     void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {})
     {
         if (!FieldUp(player))
@@ -20893,9 +20904,14 @@ namespace
         {
             if (!Valid(player, enemy) || !InField(player, enemy))
                 continue;
-            float amount = AttackPower(player) * (FIELD_ERUPTION_AP + FIELD_ERUPTION_PER_DISEASE * float(DiseasesOn(player, enemy)))
-                * more;
+            uint8 rot = RotStacks(player, enemy);
+            if (!rot)
+                continue;
+            float amount = AttackPower(player) * FIELD_ERUPTION_AP * float(rot) * more
+                * (rot >= ROT_MOST ? RIPE_MORE : 1.0f);
             float burst = bursting ? RotOn(player, enemy, rotMore) * BURSTING_ROT_SECONDS : 0.0f;
+            if (share >= 1.0f)
+                SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, 0);
             Strike(player, enemy, SPELL_FIELD_ERUPTION, amount);
             if (!enemy->IsAlive())
                 continue;
@@ -20907,8 +20923,9 @@ namespace
         Trace(player, Acore::StringFormat("Plaguefield erupts at {:.0f}%", share * 100.0f));
     }
 
-    // The field's second: every enemy in it catches the Hero's diseases it lacks, wears the Rotting (and
-    // Desecration), and rots; Unending Decay's Death and Decay tick once its own ground is gone.
+    // The field's second: every enemy in it catches the Hero's diseases it lacks, gathers Rot (the Rotting's stacks, a
+    // disease a second; it fades 2 sec after leaving), wears Desecration, and rots; Unending Decay's Death and Decay
+    // tick once its own ground is gone.
     void FieldTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -20932,7 +20949,10 @@ namespace
             for (uint32 disease : { SPELL_FROST_FEVER, SPELL_BLOOD_PLAGUE })
                 if (!enemy->HasAura(disease, player->GetGUID()))
                     player->CastSpell(enemy, disease, true);
-            KeepAura(player, enemy, SPELL_FIELD_ROTTING, FIELD_AURA_MS);
+            uint8 diseases = DiseasesOn(player, enemy);
+            uint32 gather = diseases == 2 && HasFieldMarker(player, MOD_FIELD_VIRULENT) ? VIRULENT_ROT : diseases;
+            SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING,
+                std::min<uint32>(ROT_MOST, RotStacks(player, enemy) + gather), FIELD_AURA_MS);
             if (desecration)
                 KeepAura(player, enemy, SPELL_FIELD_DESECRATION, FIELD_AURA_MS);
             float rot = RotOn(player, enemy, more);

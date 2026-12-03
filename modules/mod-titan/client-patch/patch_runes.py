@@ -4333,8 +4333,8 @@ WILD_SPELLS += [
     melee_strike(94141, 'Fel Scar', 'Spell_Fire_FelFireNova', FIRE),
     # The Plaguefield.
     buff(94150, 'Rune of the Plaguefield', PLAGUEFIELD_ICON,
-         'Death and Decay rots the ground for 30 sec: enemies in it catch your diseases and rot; Blood Boil and '
-         'Heart Strike erupt it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Death and Decay rots the ground for 30 sec: enemies in it gather Rot (ripe at 10); Blood Boil and Heart '
+         'Strike erupt it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**{key: value for key, value in ground(94166, 'Plaguefield', 'Spell_Shadow_DeathAndDecay', None,
                                             DURATION_30S).items() if key != 'visual'}},
     strike(94167, 'Rot', 'Spell_Shadow_PlagueCloud', SHADOW),
@@ -4343,8 +4343,8 @@ WILD_SPELLS += [
     strike(94170, 'Seething Eruption', 'Spell_Shadow_CreepingPlague', SHADOW),
     harmful(94171, 'Desecration', 'Spell_Shadow_UnholyStrength', 'Takes 8% more damage from the Death Knight.',
             DURATION_2S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 8, ALL_SCHOOLS), SHADOW),
-    harmful(94172, 'Rotting', PLAGUEFIELD_ICON, 'Rotting in the Plaguefield.', DURATION_2S, aura(AURA_DUMMY, 1, 0),
-            SHADOW),
+    harmful(94172, 'Rot', PLAGUEFIELD_ICON, 'Rot gathers here: Blood Boil or Heart Strike erupts it. Ripe at 10.',
+            DURATION_2S, aura(AURA_DUMMY, 1, 0), SHADOW),
 ]
 for _spell in WILD_SPELLS:
     _id = _spell['id']
@@ -4363,6 +4363,8 @@ for _visual, _ids in ((10693, (94107,)), (250, (94108,)), (5119, (94109,)), (103
         if _spell['id'] in _ids:
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
 SPELLS += WILD_SPELLS
+# The Rot gathered in the Plaguefield: a stack a disease a second, 10 at most (ripe).
+next(spell for spell in SPELLS if spell['id'] == 94172)['set']['StackAmount'] = 10
 ICONS += ['INV_Misc_Bomb_05', 'Spell_Nature_Cyclone', 'Spell_DeathKnight_BloodBoil', 'Spell_Shadow_CreepingPlague',
           'Ability_DemonHunter_GlaiveTempest', 'Ability_DemonHunter_FieryBrand']
 

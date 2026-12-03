@@ -3199,7 +3199,7 @@ RUNES += [
      'Blade Dance and Eye Beam',
      'M4 5h16M6 9h12M8 13h8M10 17h5M11 21h2M18 5c1 2 0 3-2 4M7 13c-1 1-1 2 1 4'),
     (72, (150, 205, 70), 'Death Knight · Plaguefield',
-     'The ground itself rots; Blood Boil and Heart Strike erupt it.',
+     'The ground itself rots; let the Rot ripen, then Blood Boil or Heart Strike erupts it.',
      'Death and Decay, Blood Boil and Heart Strike',
      'M3 19h18M6 19c0-3 2-4 2-6M12 19c0-4 3-5 3-8M18 19c0-2-1-3-1-5M8 9m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 '
      '0M15 5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'),
@@ -3260,12 +3260,12 @@ BUILT.update({
         'icons': [],
     },
     72: {
-        'core': '**Death and Decay** rots the ground: enemies in the **Plaguefield** catch your diseases and rot; '
-            '**Blood Boil** and **Heart Strike** erupt it.',
+        'core': '**Death and Decay** rots the ground: enemies in the **Plaguefield** gather **Rot**; at 10 it is '
+            'ripe, and **Blood Boil** and **Heart Strike** erupt it.',
         'slots': ['Ground', 'Eruption', 'Harvest'],
         'asks': ['What the ground does', 'What an eruption does', 'What else erupts'],
         'texts': [
-            'The rot counts a third disease on enemies carrying both of yours.',
+            'Rot gathers 3 a second instead of 2 on enemies carrying both of your diseases.',
             'Enemies in the field take 8% more damage from you.',
             'The rot deals 10% more for every 5 sec the field has stood (40% at most).',
             "Your Death and Decay's own damage lasts as long as the field (30 sec).",
@@ -3275,9 +3275,9 @@ BUILT.update({
             "Heart Strike's eruption deals 60% more.",
             'Every enemy an eruption strikes seethes for 40% of it over 6 sec.',
             'An eruption also deals 1.5 sec of the rot at once.',
-            'Death Coil on an enemy in the field erupts the field at 16%.',
+            'Death Coil on an enemy in the field erupts the field at 16%, leaving the Rot.',
             "Heart Strike's eruption reaches every enemy in the field, 30% stronger.",
-            'Scourge Strike on an enemy in the field erupts the rot under it at 50%.',
+            'Scourge Strike on an enemy in the field erupts the Rot under it at 50%, leaving it.',
             'The rot deals 30% more to enemies below 35% health.',
             'Horn of Winter erupts the field.',
         ],

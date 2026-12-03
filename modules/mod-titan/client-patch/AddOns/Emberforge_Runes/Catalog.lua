@@ -4153,18 +4153,21 @@ EmberforgeRunesCatalog = {
           "plague pestilence death coil scourge strike horn of winter rot plaguefield eruption shadow aoe pack",
       slots = { "Ground", "Eruption", "Harvest" },
       builtFrom = "Death and Decay",
-      spentWith = "Blood Boil and Heart Strike",
-      resource = "The Plaguefield, 30 sec",
+      spentWith = "Blood Boil and Heart Strike (erupt the Rot)",
+      resource = "Rot on each enemy in the Plaguefield, 1-10 (ripe at 10)",
       core = "Death and Decay rots the ground under it into a Plaguefield for 30 sec (10 yards; your next Death " ..
-          "and Decay moves it). Enemies in it catch your Frost Fever and Blood Plague and rot: every second each " ..
-          "takes 3.6% of your attack power as Shadow damage for each of your diseases on it. Blood Boil erupts " ..
-          "the field: every enemy in it takes 12% of your attack power plus 8% for each of your diseases on it as " ..
-          "Shadow damage, wherever you stand. Heart Strike on an enemy in the field erupts the rot under the " ..
-          "enemies it strikes.",
-      loop = "Death and Decay on cooldown; in it, Blood Boil for a pack, Heart Strike for one or two.",
+          "and Decay moves it). Enemies in it catch your Frost Fever and Blood Plague and gather Rot (shown on " ..
+          "them): a stack each second for each of your diseases on them, so 2 a second, up to 10. At 10 the Rot is " ..
+          "ripe and stops growing. Each second the rot deals 0.9% of your attack power as Shadow damage for every " ..
+          "stack. Blood Boil erupts the Rot of every enemy in the field, wherever you stand, and Heart Strike that " ..
+          "of the enemies it strikes there: 5% of your attack power for every stack, 30% more if ripe, and the " ..
+          "Rot starts over.",
+      loop = "Death and Decay on the pack, then let the Rot ripen (5 sec: 10 stacks). Erupt it with Blood Boil " ..
+          "(Heart Strike for one or two enemies), and let it ripen again. Erupting early wastes it; waiting past " ..
+          "ripe wastes the growth.",
       mods = {
         { name = "Virulent Ground",
-          text = "The rot counts a third disease on enemies carrying both of yours." },
+          text = "Rot gathers 3 a second instead of 2 on enemies carrying both of your diseases." },
         { name = "Desecration",
           text = "Enemies in the field take 8% more damage from you." },
         { name = "Festering Ground",
@@ -4184,11 +4187,11 @@ EmberforgeRunesCatalog = {
         { name = "Bursting Rot",
           text = "An eruption also deals 1.5 sec of the rot at once to every enemy it strikes." },
         { name = "Death's Eruption",
-          text = "Death Coil on an enemy in the field erupts the field at 16%." },
+          text = "Death Coil on an enemy in the field erupts the field at 16%, leaving the Rot." },
         { name = "Rotting Blades",
           text = "Heart Strike's eruption reaches every enemy in the field, 30% stronger." },
         { name = "Plague Reaper",
-          text = "Scourge Strike on an enemy in the field erupts the rot under it at 50%." },
+          text = "Scourge Strike on an enemy in the field erupts the Rot under it at 50%, leaving it." },
         { name = "Grave Hunger",
           text = "The rot deals 30% more to enemies below 35% health." },
         { name = "Horn of Rot",

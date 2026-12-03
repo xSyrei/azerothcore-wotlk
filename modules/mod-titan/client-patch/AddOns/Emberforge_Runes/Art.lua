@@ -4018,8 +4018,8 @@ EmberforgeRunesArt = {
             inner = { 0.925, 0.965, 0.871 },
             built = true,
             core = "**Death and Decay** rots the ground: enemies in the **Plaguefield** " ..
-                    "catch your diseases and rot; **Blood Boil** and **Heart Strike** erupt " ..
-                    "it.",
+                    "gather **Rot**; at 10 it is ripe, and **Blood Boil** and **Heart " ..
+                    "Strike** erupt it.",
             asks = {
                 "What the ground does",
                 "What an eruption does",
@@ -4043,7 +4043,8 @@ EmberforgeRunesArt = {
                 "Horn of Winter",
             },
             texts = {
-                "The rot counts a third disease on enemies carrying both of yours.",
+                "Rot gathers 3 a second instead of 2 on enemies carrying both of your " ..
+                        "diseases.",
                 "Enemies in the field take 8% more damage from you.",
                 "The rot deals 10% more for every 5 sec the field has stood (40% at " ..
                         "most).",
@@ -4054,11 +4055,12 @@ EmberforgeRunesArt = {
                 "Heart Strike's eruption deals 60% more.",
                 "Every enemy an eruption strikes seethes for 40% of it over 6 sec.",
                 "An eruption also deals 1.5 sec of the rot at once.",
-                "Death Coil on an enemy in the field erupts the field at 16%.",
+                "Death Coil on an enemy in the field erupts the field at 16%, leaving " ..
+                        "the Rot.",
                 "Heart Strike's eruption reaches every enemy in the field, 30% " ..
                         "stronger.",
-                "Scourge Strike on an enemy in the field erupts the rot under it at " ..
-                        "50%.",
+                "Scourge Strike on an enemy in the field erupts the Rot under it at " ..
+                        "50%, leaving it.",
                 "The rot deals 30% more to enemies below 35% health.",
                 "Horn of Winter erupts the field.",
             },
