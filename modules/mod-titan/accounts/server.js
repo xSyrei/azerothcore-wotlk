@@ -455,6 +455,25 @@ const routes = {
         ], { href: `${SITE_URL}/forgot`, label: 'Reset password' })).catch(() => {});
       return answer;
     }
+    // Approved once is approved: no second application. Their link goes out again while it still works.
+    const [approved] = await db.query(
+      "SELECT p.invite_code, i.expires_at, i.used_by FROM titan_application p LEFT JOIN titan_invite i " +
+        "ON i.code = p.invite_code WHERE p.email = ? AND p.status = 'approved' ORDER BY p.id DESC LIMIT 1", [email]);
+    if (approved.length) {
+      const inv = approved[0];
+      if (inv.invite_code && inv.used_by === null && inv.expires_at > now()) {
+        const link = `${SITE_URL}/register?invite=${inv.invite_code}`;
+        await sendMail(email, 'Your Project Emberforge account link',
+          `You were already approved to join Project Emberforge. Make your account here:\n${link}`,
+          mailHtml('You are already approved', [
+            'You were already approved to join Project Emberforge, so there is no need to apply again.',
+            'Make your account with the button below. The link works once, with this email.',
+          ], { href: link, label: 'Create your account' })).catch(() => {});
+        throw new Fail(409, 'This email was already approved. We sent your account link to it again.');
+      }
+      throw new Fail(409, 'This email was already approved, so it cannot apply again. ' +
+        'If your link expired, ask the team on Discord for a new one.');
+    }
     const [open] = await db.query("SELECT id FROM titan_application WHERE email = ? AND status = 'pending'",
       [email]);
     if (open.length) return answer;

@@ -147,10 +147,14 @@ function AccountLogin_OnEvent(event, arg1, arg2, arg3)
 		GlueDialog:Hide();
 		ScanDLLContinueAnyway();
 		AccountLoginUI:Show();
+		AccountLogin_LaunchLogin();
 	elseif ( event == "SCANDLL_FINISHED" ) then
 		if ( arg1 == "OK" ) then
 			GlueDialog:Hide();
 			AccountLoginUI:Show();
+			-- Emberforge: when the game starts, the login box only shows once this check is done, so the
+			-- launcher's sign-in logs in here (AccountLogin_ShowUserAgreements covers the screen coming back later).
+			AccountLogin_LaunchLogin();
 		else
 			AccountLogin.hackURL = _G["SCANDLL_URL_"..arg1];
 			AccountLogin.hackName = arg2;
@@ -349,8 +353,8 @@ end
 
 function AccountLogin_LaunchLogin()
 	local launch = EMBERFORGE_LAUNCH;
-	EMBERFORGE_LAUNCH = nil;
-	if ( launch ) then
+	if ( launch and AccountLoginUI:IsShown() ) then
+		EMBERFORGE_LAUNCH = nil;
 		AccountLoginAccountEdit:SetText(launch.name);
 		AccountLoginPasswordEdit:SetText("");
 		PlaySound("gsLogin");

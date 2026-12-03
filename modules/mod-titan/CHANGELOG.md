@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Play logs you in for real now.** Signed in to the launcher, Play took you to the login screen with your name
+  filled in instead of logging in: the game's file check on start-up came first, and the login waited for nothing.
+  It now goes straight to Character Selection. Client patch: update it. An email that was approved cannot apply
+  again (the form says so and sends the account link again while it still works).
 - **Sign up to join.** "Sign up" on the website and the launcher's sign-in screen asks for your email and a few
   questions. The team reviews it; if you are approved, you get an email with your own link to make the account (it
   only works with your email), and if not, an email saying why. Profile pictures are for staff only, for safety;
