@@ -1527,6 +1527,15 @@ sign in to the launcher, and the game logs them in by itself when they press Pla
   `NAME:TICKET` into `WTF/Config.wtf`; `GlueXML/AccountLogin.lua` splits it, clears it from the config and logs in.
   The authserver (`AuthSession.cpp`, `LOGIN_SEL_LOGONCHALLENGE`) checks a waiting ticket instead of the password and
   deletes it on the first try, right or wrong.
+- **Account-wide mounts** (`src/account_mounts.cpp`, `data/sql/db-auth/titan_account_mounts.sql`): a mount any
+  character learns (a learned spell with a Mounted aura) is kept on the account, and each character of the account
+  is taught the account's mounts at login (its own added first, so mounts from before this merge). Riding still
+  decides what a character can ride.
+- **Founders' gift**: every account created before release gets Reins of the Swift Phantom Stalker (910030) mailed
+  to the first of its characters to log in, once an account (`titan_founder_gifts`; an account already knowing the
+  mount is marked without a mail). Release is when an administrator runs `.founders close` (once; stored in
+  `titan_settings` as `release`); until then every account counts. `.founders` tells whether it is open and how
+  many accounts got it.
 
 ## Core changes this module relies on
 - `LFGMgr::LoadLFGDungeons`, `DungeonFinder.MinLevel` and `DungeonFinder.OneRandom` (`docker-compose.yml`): every

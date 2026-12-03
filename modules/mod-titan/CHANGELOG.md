@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Mounts are account-wide.** A mount one of your characters learns is known by all of them from their next login,
+  and mounts you already have on different characters come together the first time each logs in. You still need
+  the riding skill to ride them.
+- **A gift for our founders.** Every account made before release finds Reins of the Swift Phantom Stalker in the
+  mailbox of the first character to log in. Learn it once and every character on the account has it.
 - **Rune trackers.** Your Legendary Runes' build-ups now show as bars: Rot, Whispers, Toxin, charges, fills, a
   window's time left, the Orb's return and more. Type `/runes bars` to style each one like a WeakAura: texture,
   colours, size, break lines, markers, texts, font, when it shows, or **Display as buff** to show it as an icon by
