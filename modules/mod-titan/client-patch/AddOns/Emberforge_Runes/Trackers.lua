@@ -688,16 +688,81 @@ local function Panel(parent)
     return panel
 end
 
+-- A flat button (WeakAuras-like): a dark face with a thin bronze edge, lighter under the mouse, gold when lit.
+local function Flat(name, parent)
+    local button = CreateFrame("Button", name, parent)
+    button:SetWidth(80)
+    button:SetHeight(20)
+    local face = button:CreateTexture(nil, "BACKGROUND")
+    face:SetAllPoints()
+    face:SetTexture(WHITE)
+    local edge = Lines(button, "BORDER")
+    edge.set(1, BRONZE[1], BRONZE[2], BRONZE[3], 0.55, 0)
+    local hover = button:CreateTexture(nil, "HIGHLIGHT")
+    hover:SetAllPoints()
+    hover:SetTexture(WHITE)
+    hover:SetVertexColor(1, 0.8, 0.4, 0.12)
+    local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("LEFT", 6, 0)
+    label:SetPoint("RIGHT", -6, 0)
+    button:SetFontString(label)
+    button.Lit = function(on)
+        if on then
+            face:SetVertexColor(0.6, 0.4, 0.12, 0.95)
+            label:SetTextColor(1, 1, 1)
+        else
+            face:SetVertexColor(0.13, 0.1, 0.075, 0.95)
+            label:SetTextColor(0.92, 0.8, 0.56)
+        end
+    end
+    button.Lit(false)
+    return button
+end
+
+-- A flat check box: a small square, filled gold when on, its label beside it.
+local function Toggle(parent, text)
+    local box = CreateFrame("Button", Name(), parent)
+    box:SetHeight(18)
+    local edge = box:CreateTexture(nil, "BORDER")
+    edge:SetTexture(WHITE)
+    edge:SetVertexColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.8)
+    edge:SetWidth(16)
+    edge:SetHeight(16)
+    edge:SetPoint("LEFT", 0, 0)
+    local hole = box:CreateTexture(nil, "ARTWORK")
+    hole:SetTexture(WHITE)
+    hole:SetVertexColor(0.05, 0.04, 0.03, 1)
+    hole:SetPoint("TOPLEFT", edge, "TOPLEFT", 1, -1)
+    hole:SetPoint("BOTTOMRIGHT", edge, "BOTTOMRIGHT", -1, 1)
+    local mark = box:CreateTexture(nil, "OVERLAY")
+    mark:SetTexture(WHITE)
+    mark:SetVertexColor(1, 0.72, 0.3)
+    mark:SetPoint("TOPLEFT", edge, "TOPLEFT", 4, -4)
+    mark:SetPoint("BOTTOMRIGHT", edge, "BOTTOMRIGHT", -4, 4)
+    local hover = box:CreateTexture(nil, "HIGHLIGHT")
+    hover:SetTexture(WHITE)
+    hover:SetVertexColor(1, 0.8, 0.4, 0.15)
+    hover:SetAllPoints(edge)
+    local label = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("LEFT", edge, "RIGHT", 6, 0)
+    label:SetText(text)
+    box:SetWidth(24 + label:GetStringWidth())
+    box.checked = false
+    box.On = function(on)
+        box.checked = on and true or false
+        Shown(mark, box.checked)
+    end
+    box.On(false)
+    return box
+end
+
 local function Check(parent, text, x, y, get, set, tip, global)
-    local box = CreateFrame("CheckButton", Name(), parent, "UICheckButtonTemplate")
-    box:SetWidth(24)
-    box:SetHeight(24)
-    box:SetPoint("TOPLEFT", x, y + 4)
-    _G[box:GetName() .. "Text"]:SetText(text)
+    local box = Toggle(parent, text)
+    box:SetPoint("TOPLEFT", x, y)
     box:SetScript("OnClick", function(self)
         local target = Target(global)
         if target then
-            set(target, self:GetChecked() and true or false)
+            set(target, not self.checked)
             Changed()
             UpdateAll()
         end
@@ -707,7 +772,7 @@ local function Check(parent, text, x, y, get, set, tip, global)
     end
     box.Update = function()
         local target = Target(global)
-        box:SetChecked(target and get(target) and true or false)
+        box.On(target and get(target))
     end
     widgets[#widgets + 1] = box
     return box
@@ -884,10 +949,10 @@ end
 local function Choice(parent, x, y, options, get, set, width)
     local buttons = {}
     for i, option in ipairs(options) do
-        local button = CreateFrame("Button", Name(), parent, "UIPanelButtonTemplate")
+        local button = Flat(Name(), parent)
         button:SetWidth(width or 70)
         button:SetHeight(20)
-        button:SetPoint("TOPLEFT", x + (i - 1) * ((width or 70) + 2), y)
+        button:SetPoint("TOPLEFT", x + (i - 1) * ((width or 70) - 1), y)   -- a segmented row
         button:SetText(option[2])
         button:SetScript("OnClick", function()
             if option.global then
@@ -903,11 +968,7 @@ local function Choice(parent, x, y, options, get, set, width)
     local holder = { Update = function()
         local value = get(S())
         for i, option in ipairs(options) do
-            if option[1] == value then
-                buttons[i]:LockHighlight()
-            else
-                buttons[i]:UnlockHighlight()
-            end
+            buttons[i].Lit(option[1] == value)
         end
     end }
     widgets[#widgets + 1] = holder
@@ -996,7 +1057,7 @@ local function Picker(anchor, kind, get, set)
 end
 
 local function PickButton(parent, x, y, kind, get, set, width)
-    local button = CreateFrame("Button", Name(), parent, "UIPanelButtonTemplate")
+    local button = Flat(Name(), parent)
     button:SetWidth(width or 200)
     button:SetHeight(22)
     button:SetPoint("TOPLEFT", x, y)
@@ -1042,11 +1103,11 @@ local function Share(mode)
         share.note = Label(share, "", 16, -74, "GameFontHighlightSmall")
         share.note:SetWidth(390)
         share.note:SetJustifyH("LEFT")
-        share.ok = CreateFrame("Button", nil, share, "UIPanelButtonTemplate")
+        share.ok = Flat(nil, share)
         share.ok:SetWidth(100)
         share.ok:SetHeight(22)
         share.ok:SetPoint("BOTTOMRIGHT", -14, 12)
-        share.close = CreateFrame("Button", nil, share, "UIPanelButtonTemplate")
+        share.close = Flat(nil, share)
         share.close:SetWidth(100)
         share.close:SetHeight(22)
         share.close:SetPoint("RIGHT", share.ok, "LEFT", -6, 0)
@@ -1143,7 +1204,7 @@ local function TextPage(p)
     y = y - 16
     local boxes = {}
     for i, token in ipairs(T.TOKENS) do
-        local button = CreateFrame("Button", Name(), p, "UIPanelButtonTemplate")
+        local button = Flat(Name(), p)
         button:SetWidth(68)
         button:SetHeight(18)
         button:SetPoint("TOPLEFT", (i - 1) * 70, y)
@@ -1204,7 +1265,7 @@ local function MarkersPage(p)
                 end
             end)
         row.color = Swatch(p, nil, 268, y, function(s) return s.marks[i] and s.marks[i].color end)
-        row.remove = CreateFrame("Button", Name(), p, "UIPanelButtonTemplate")
+        row.remove = Flat(Name(), p)
         row.remove:SetWidth(70)
         row.remove:SetHeight(20)
         row.remove:SetPoint("TOPLEFT", 300, y)
@@ -1225,7 +1286,7 @@ local function MarkersPage(p)
         p.rows[i] = row
         y = y - 24
     end
-    local add = CreateFrame("Button", Name(), p, "UIPanelButtonTemplate")
+    local add = Flat(Name(), p)
     add:SetWidth(130)
     add:SetHeight(22)
     add:SetPoint("TOPLEFT", 0, y - 4)
@@ -1323,15 +1384,13 @@ local function BuildEditor()
     Choice(editor, 48, -46, { { "auto", "Auto", global = true }, { "default", "Default UI", global = true },
         { "elvui", "ElvUI", global = true } },
         function() return T.DB().skin end, function(_, value) T.DB().skin = value end, 72)
-    Check(editor, "Unlock", 286, -46, function(db) return not db.locked end,
+    Check(editor, "Unlock", 282, -47, function(db) return not db.locked end,
         function(db, v) db.locked = not v end, "Drag the bars and the buff icons where you want them.", true)
-    local test = CreateFrame("CheckButton", Name(), editor, "UICheckButtonTemplate")
-    test:SetWidth(24)
-    test:SetHeight(24)
-    test:SetPoint("TOPLEFT", 376, -42)
-    _G[test:GetName() .. "Text"]:SetText("Test values")
+    local test = Toggle(editor, "Test values")
+    test:SetPoint("TOPLEFT", 366, -47)
     test:SetScript("OnClick", function(self)
-        testing = self:GetChecked() and true or false
+        testing = not self.checked
+        self.On(testing)
         if not testing then
             T.SendState()
         end
@@ -1339,7 +1398,7 @@ local function BuildEditor()
     end)
     Tip(test, "Fill and drain every tracker, to see how it looks as it moves.")
     widgets[#widgets + 1] = { Update = function()
-        test:SetChecked(testing)
+        test.On(testing)
     end }
     Slider(editor, "Scale", 500, -34, 0.5, 2, 0.05, function(db) return db.scale end,
         function(db, v) db.scale = v end, { width = 80, global = true })
@@ -1357,17 +1416,22 @@ local function BuildEditor()
     list:SetPoint("TOPLEFT", 12, -84)
     list:SetPoint("BOTTOMLEFT", 12, 42)
     list:SetWidth(LIST)
-    local scroll = CreateFrame("ScrollFrame", "EmberforgeTrackerEditorList", list, "UIPanelScrollFrameTemplate")
+    local scroll = CreateFrame("ScrollFrame", "EmberforgeTrackerEditorList", list)
     scroll:SetPoint("TOPLEFT", 4, -4)
-    scroll:SetPoint("BOTTOMRIGHT", -26, 4)
+    scroll:SetPoint("BOTTOMRIGHT", -4, 4)
     local child = CreateFrame("Frame", nil, scroll)
-    child:SetWidth(LIST - 30)
+    child:SetWidth(LIST - 8)
     child:SetHeight(10)
     scroll:SetScrollChild(child)
+    scroll:EnableMouseWheel(true)                   -- no bar: the wheel scrolls a long list
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        local most = math.max(0, child:GetHeight() - self:GetHeight())
+        self:SetVerticalScroll(math.max(0, math.min(most, (self:GetVerticalScroll() or 0) - delta * 38)))
+    end)
     editor.rows, editor.headers = {}, {}
     local Header = Pool(editor.headers, function()
         local header = CreateFrame("Frame", nil, child)
-        header:SetWidth(LIST - 34)
+        header:SetWidth(LIST - 12)
         header:SetHeight(20)
         header.icon = header:CreateTexture(nil, "ARTWORK")
         header.icon:SetWidth(16)
@@ -1382,7 +1446,7 @@ local function BuildEditor()
     end)
     local Row = Pool(editor.rows, function()
         local row = CreateFrame("Button", nil, child)
-        row:SetWidth(LIST - 34)
+        row:SetWidth(LIST - 12)
         row:SetHeight(36)
         row.sel = row:CreateTexture(nil, "BACKGROUND")
         row.sel:SetAllPoints()
@@ -1477,7 +1541,7 @@ local function BuildEditor()
         end
     end
     editor.Tabs = editor.List                       -- the name the messages call it by
-    local import = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
+    local import = Flat(Name(), editor)
     import:SetWidth(LIST / 2 - 2)
     import:SetHeight(22)
     import:SetPoint("BOTTOMLEFT", 12, 14)
@@ -1486,7 +1550,7 @@ local function BuildEditor()
         Share("import")
     end)
     Tip(import, "Paste a share string into the selected tracker.")
-    local export = CreateFrame("Button", Name(), editor, "UIPanelButtonTemplate")
+    local export = Flat(Name(), editor)
     export:SetWidth(LIST / 2 - 2)
     export:SetHeight(22)
     export:SetPoint("LEFT", import, "RIGHT", 4, 0)
@@ -1516,7 +1580,7 @@ local function BuildEditor()
     local about = Label(pane, "", 46, -22, "GameFontHighlightSmall")
     about:SetWidth(PANE - 140)
     about:SetJustifyH("LEFT")
-    local reset = CreateFrame("Button", Name(), pane, "UIPanelButtonTemplate")
+    local reset = Flat(Name(), pane)
     reset:SetWidth(84)
     reset:SetHeight(22)
     reset:SetPoint("TOPRIGHT", 0, -6)
@@ -1534,7 +1598,7 @@ local function BuildEditor()
     preview:SetPoint("TOPLEFT", 0, -44)
     preview:SetPoint("TOPRIGHT", 0, -44)
     preview:SetHeight(84)
-    Label(preview, "Preview", 6, -5, "GameFontDisableSmall")
+    Label(preview, "Preview  -  fills and drains to show its look", 6, -5, "GameFontDisableSmall")
     local previewBar, previewBuff = NewBar(nil), NewBuff(nil)
     for _, frame in ipairs({ previewBar, previewBuff }) do
         frame:SetParent(preview)
@@ -1606,14 +1670,14 @@ local function BuildEditor()
         if s.asBuff then
             previewBar:Hide()
             StyleBuff(previewBuff)
-            previewBuff:SetScale(1.5)
+            previewBuff:SetScale(1.8)
             previewBuff:ClearAllPoints()
             previewBuff:SetPoint("CENTER", preview, "CENTER", 0, 6)
             previewBuff:Show()
         else
             previewBuff:Hide()
             Style(previewBar)
-            local scale = math.min(1, (PANE - 30) / previewBar:GetWidth())
+            local scale = math.min(1.6, (PANE - 40) / previewBar:GetWidth(), 44 / previewBar.height)
             previewBar:SetScale(scale)
             previewBar:ClearAllPoints()
             previewBar:SetPoint("CENTER", preview, "CENTER", 0, -8 / scale)
@@ -1621,6 +1685,7 @@ local function BuildEditor()
         end
         editor.PaintRows()
     end
+    editor.demo = {}
     editor.Live = function(elapsed)
         for _, row in ipairs(editor.rows) do
             local data = row.id and active[row.id]
@@ -1631,12 +1696,18 @@ local function BuildEditor()
                 row.value:SetText(T.Number(value) .. " / " .. T.Number(data.most))
             end
         end
-        local data = selected and active[selected]
-        if data then
+        -- The preview always moves (like WeakAuras'): the tracker filling and draining, up to its real maximum.
+        if selected then
+            local data = active[selected]
+            local now = GetTime()
+            local demo = editor.demo
+            demo.id, demo.at, demo.left = selected, now, 0
+            demo.most = data and data.most > 0 and data.most or 5
+            demo.value = (math.sin(now * 1.1) * 0.5 + 0.5) * demo.most
             if previewBuff:IsShown() and previewBuff.settings then
-                PaintBuff(previewBuff, data, Current(data))
+                PaintBuff(previewBuff, demo, demo.value)
             elseif previewBar:IsShown() and previewBar.settings then
-                Paint(previewBar, data, Current(data), elapsed)
+                Paint(previewBar, demo, demo.value, elapsed)
             end
         end
     end

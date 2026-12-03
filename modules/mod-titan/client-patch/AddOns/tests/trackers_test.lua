@@ -21,7 +21,7 @@ for name in ([[AddLine ClearAllPoints ClearFocus CreateFontString CreateTexture 
     SetStatusBarColor SetStatusBarTexture SetTexCoord SetText SetTextColor SetTexture SetToplevel SetValue
     SetValueStep SetVertexColor SetWidth Show StartMoving StopMovingOrSizing UnlockHighlight UnregisterEvent
     SetJustifyV SetNormalTexture SetPushedTexture GetParent SetParent Enable Disable SetColorRGB
-    GetColorRGB]]):gmatch("%S+") do
+    GetColorRGB SetFontString EnableMouseWheel SetVerticalScroll GetVerticalScroll]]):gmatch("%S+") do
     ALLOWED[name] = true
 end
 local Widget = {}
@@ -327,7 +327,10 @@ editor.tabs[4]:Click()
 check(editor.pages[4].shown and not editor.pages[1].shown, "a tab shows its page")
 Tick(0.016)
 check(rotBar.shown, "the bars show while the editor is open")
-check(editor.previewBar.shown and editor.previewBar.status.value == 4, "a live preview of the selected tracker")
+local filled = editor.previewBar.status.value
+Tick(0.7)
+check(editor.previewBar.shown and editor.previewBar.status.high > 9.9 and filled ~= editor.previewBar.status.value,
+    "a preview of the selected tracker, filling and draining to its real maximum")
 check(editor.rows[1].value.text == "4 / 10", "the list shows each tracker's value")
 rot = T.Settings("72:1")
 rot.asBuff = true
