@@ -206,6 +206,8 @@ services:
       MAIL_FROM: ${MAIL_FROM:-Project Emberforge <no-reply@projectemberforge.com>}
       SITE_URL: ${SITE_URL:-https://projectemberforge.com}
       PUBLIC_URL: https://${ACCOUNTS_DOMAIN:-account.projectemberforge.com}/v1
+      # Optional: email addresses (comma-separated) told about each new sign-up application.
+      STAFF_NOTIFY_EMAIL: ${STAFF_NOTIFY_EMAIL:-}
     depends_on:
       ac-database:
         condition: service_healthy

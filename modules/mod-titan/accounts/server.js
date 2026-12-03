@@ -15,6 +15,9 @@ const CHAR_DB = process.env.CHAR_DB || 'acore_characters';
 // Where the API is reached from outside (Caddy): profile picture links point here.
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://account.projectemberforge.com/v1').replace(/\/$/, '');
 const AVATAR_BYTES = 300 * 1024;
+// Staff: accounts with at least this GM level (account_access) review sign-up applications.
+const STAFF_LEVEL = Number(process.env.STAFF_GMLEVEL || 2);
+const INVITE_DAYS = 14;
 const TICKET_SECONDS = 120;
 const ORIGINS = (process.env.ALLOWED_ORIGINS ||
   'https://projectemberforge.com,https://www.projectemberforge.com,http://localhost:3000').split(',');
@@ -156,9 +159,32 @@ async function sendMail(to, subject, text, html) {
   return res.ok;
 }
 
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// The same plain look for every email: a heading, paragraphs (already HTML-escaped) and maybe a button.
+function mailHtml(title, paragraphs, button) {
+  const btn = button ? `<p style="margin:28px 0"><a href="${esc(button.href)}" style="background:#e6b552;` +
+    'color:#2a1a04;padding:12px 26px;text-decoration:none;font-weight:bold;letter-spacing:1px">' +
+    `${esc(button.label)}</a></p>` : '';
+  return '<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:24px;color:#222">' +
+    `<h2 style="color:#8a5a1c;margin:0 0 16px">${esc(title)}</h2>` +
+    paragraphs.map((p) => `<p style="line-height:1.5">${p}</p>`).join('') + btn +
+    '<p style="color:#888;font-size:12px;margin-top:32px">Project Emberforge</p></div>';
+}
+
 // ---------- Account helpers ----------
 const RACES = { 1: 'Human', 2: 'Orc', 3: 'Dwarf', 4: 'Night Elf', 5: 'Undead', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
   9: 'Void Elf', 10: 'Blood Elf', 11: 'Draenei' };
+
+async function isStaff(id) {
+  const [[row]] = await db.query('SELECT MAX(gmlevel) AS level FROM account_access WHERE id = ?', [id]);
+  return (row?.level ?? 0) >= STAFF_LEVEL;
+}
+
+async function staffAccount(req) {
+  const acc = await sessionAccount(req);
+  if (!(await isStaff(acc.id))) throw new Fail(403, 'Only staff can see this.');
+  return acc;
+}
 
 async function accountView(id) {
   const [[acc]] = await db.query(
@@ -182,6 +208,7 @@ async function accountView(id) {
     email: (acc.email || '').toLowerCase(),
     joined: acc.joined,
     avatarUrl: acc.avatar ? `${PUBLIC_URL}/avatar/${id}?v=${acc.avatar}` : null,
+    staff: await isStaff(id),
     characters,
   };
 }
@@ -219,12 +246,18 @@ async function banReason(accountId, ip) {
 }
 
 async function inviteState(code) {
-  if (typeof code !== 'string' || !/^[A-Z0-9]{8,32}$/.test(code)) return 'This invite link is not valid.';
+  if (typeof code !== 'string' || !/^[A-Z0-9]{8,32}$/.test(code)) return { error: 'This invite link is not valid.' };
   const [rows] = await db.query('SELECT expires_at, used_by FROM titan_invite WHERE code = ?', [code]);
-  if (!rows.length) return 'This invite link is not valid.';
-  if (rows[0].used_by !== null) return 'This invite link has already been used to make an account.';
-  if (rows[0].expires_at <= now()) return 'This invite link has expired. Ask for a new one.';
-  return null;
+  if (!rows.length) return { error: 'This invite link is not valid.' };
+  if (rows[0].used_by !== null) return { error: 'This invite link has already been used to make an account.' };
+  if (rows[0].expires_at <= now()) return { error: 'This invite link has expired. Ask for a new one.' };
+  return { email: await inviteEmail(db, code) };
+}
+
+// An approved application's invite only works with the email that applied.
+async function inviteEmail(conn, code) {
+  const [rows] = await conn.query('SELECT email FROM titan_application WHERE invite_code = ?', [code]);
+  return rows.length ? rows[0].email : null;
 }
 
 // ---------- Routes ----------
@@ -385,8 +418,142 @@ const routes = {
 
   'GET /v1/invite': async (req, url) => {
     if (limited(`invite:${clientIp(req)}`, 30, 60)) throw new Fail(429, 'Too many requests. Wait a minute.');
-    const error = await inviteState(url.searchParams.get('code'));
-    return error ? { valid: false, error } : { valid: true };
+    const state = await inviteState(url.searchParams.get('code'));
+    return state.error ? { valid: false, error: state.error } : { valid: true, email: state.email };
+  },
+
+  // Sign-up: anyone can apply; staff decide. The answer is the same whatever happens next, so it never tells
+  // whether an email already has an account or an application.
+  'POST /v1/apply': async (req) => {
+    const ip = clientIp(req);
+    if (limited(`apply:${ip}`, 3, 3600)) throw new Fail(429, 'Too many applications from here. Try again later.');
+    const body = await readBody(req);
+    const field = (k, max) => String(body[k] || '').trim().replace(/\s+/g, ' ').slice(0, max);
+    const email = String(body.email || '').trim().toLowerCase();
+    const discord = field('discord', 40);
+    const friends = field('friends', 500);
+    const heardFrom = field('heardFrom', 500);
+    const about = field('about', 1000);
+    if (!EMAIL_RE.test(email) || email.length > 255) throw new Fail(400, 'Enter a valid email address.');
+    if (!friends) throw new Fail(400, 'Tell us whether you know anyone who already tests (or say no).');
+    if (!heardFrom) throw new Fail(400, 'Tell us how you heard about Project Emberforge.');
+    const answer = { ok: true, message: 'Application received. We will email you once the team has looked at it.' };
+    if (limited(`apply-mail:${email}`, 2, 86400)) return answer;
+
+    const [acc] = await db.query('SELECT username FROM account WHERE email = ? OR reg_mail = ? LIMIT 1',
+      [email.toUpperCase(), email.toUpperCase()]);
+    if (acc.length) {
+      await sendMail(email, 'You already have a Project Emberforge account',
+        `Someone applied to join Project Emberforge with this email, but it already has the account ` +
+          `${acc[0].username}. Sign in with it, or reset its password here: ${SITE_URL}/forgot`,
+        mailHtml('You already have an account', [
+          `Someone applied to join with this email, but it already has the account <b>${esc(acc[0].username)}</b>.`,
+          'Sign in with it. If you forgot the password, you can reset it.',
+        ], { href: `${SITE_URL}/forgot`, label: 'Reset password' })).catch(() => {});
+      return answer;
+    }
+    const [open] = await db.query("SELECT id FROM titan_application WHERE email = ? AND status = 'pending'",
+      [email]);
+    if (open.length) return answer;
+    await db.query(
+      'INSERT INTO titan_application (email, discord, friends, heard_from, about, ip, created_at) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?)', [email, discord, friends, heardFrom, about, ip, now()]);
+    console.log(`apply: ${email} from ${ip}`);
+    // Optional heads-up to staff (comma-separated addresses), so the queue can be checked from a phone.
+    for (const to of (process.env.STAFF_NOTIFY_EMAIL || '').split(',').map((t) => t.trim()).filter(Boolean)) {
+      sendMail(to, `New Project Emberforge application: ${email}`,
+        `${email} applied.\nKnows testers: ${friends}\nHeard from: ${heardFrom}\n\nReview: ${SITE_URL}/staff`,
+        mailHtml('New application', [
+          `<b>${esc(email)}</b>${discord ? ` (Discord: ${esc(discord)})` : ''} applied.`,
+          `<b>Knows testers:</b> ${esc(friends)}`, `<b>Heard from:</b> ${esc(heardFrom)}`,
+          ...(about ? [`<b>About:</b> ${esc(about)}`] : []),
+        ], { href: `${SITE_URL}/staff`, label: 'Review applications' })).catch(() => {});
+    }
+    await sendMail(email, 'We got your Project Emberforge application',
+      'Thanks for applying to Project Emberforge. The team reads every application; we will email you ' +
+        'when it has been looked at.',
+      mailHtml('Application received', [
+        'Thanks for applying to Project Emberforge. The team reads every application, and we will email you ' +
+          'when yours has been looked at.',
+      ])).catch(() => {});
+    return answer;
+  },
+
+  'GET /v1/staff/applications': async (req, url) => {
+    await staffAccount(req);
+    const status = ['pending', 'approved', 'denied'].includes(url.searchParams.get('status'))
+      ? url.searchParams.get('status') : 'pending';
+    const [rows] = await db.query(
+      'SELECT p.id, p.email, p.discord, p.friends, p.heard_from AS heardFrom, p.about, p.status, p.reason, ' +
+        'p.created_at AS createdAt, p.decided_at AS decidedAt, a.username AS decidedBy, ' +
+        'i.used_by IS NOT NULL AS registered, u.username AS account ' +
+        'FROM titan_application p LEFT JOIN account a ON a.id = p.decided_by ' +
+        'LEFT JOIN titan_invite i ON i.code = p.invite_code LEFT JOIN account u ON u.id = i.used_by ' +
+        `WHERE p.status = ? ORDER BY p.created_at ${status === 'pending' ? 'ASC' : 'DESC'} LIMIT 200`, [status]);
+    const [counts] = await db.query('SELECT status, COUNT(*) AS n FROM titan_application GROUP BY status');
+    return {
+      applications: rows.map((r) => ({ ...r, registered: !!r.registered })),
+      counts: Object.fromEntries(counts.map((c) => [c.status, c.n])),
+    };
+  },
+
+  // Approve: a one-use invite for the applicant's email, sent to them. Deny: the reason, sent to them.
+  'POST /v1/staff/applications/decide': async (req) => {
+    const staff = await staffAccount(req);
+    const body = await readBody(req);
+    const id = Number(body.id);
+    const approve = body.decision === 'approve';
+    const reason = String(body.reason || '').trim().slice(0, 500);
+    if (!Number.isInteger(id) || id < 1 || !['approve', 'deny'].includes(body.decision)) {
+      throw new Fail(400, 'Bad request.');
+    }
+    if (!approve && reason.length < 3) throw new Fail(400, 'Write the reason the applicant will be sent.');
+    const conn = await db.getConnection();
+    let app;
+    let code = null;
+    try {
+      await conn.beginTransaction();
+      const [rows] = await conn.query('SELECT id, email, status FROM titan_application WHERE id = ? FOR UPDATE',
+        [id]);
+      if (!rows.length) throw new Fail(404, 'That application is gone.');
+      app = rows[0];
+      if (app.status !== 'pending') throw new Fail(409, `Someone already ${app.status} this application.`);
+      if (approve) {
+        code = randomCode(20);
+        await conn.query('INSERT INTO titan_invite (code, note, created_at, expires_at) VALUES (?, ?, ?, ?)',
+          [code, `application ${id}`, now(), now() + INVITE_DAYS * 86400]);
+      }
+      await conn.query(
+        'UPDATE titan_application SET status = ?, reason = ?, invite_code = ?, decided_at = ?, decided_by = ? ' +
+          'WHERE id = ?', [approve ? 'approved' : 'denied', reason, code, now(), staff.id, id]);
+      await conn.commit();
+    } catch (e) {
+      await conn.rollback().catch(() => {});
+      throw e;
+    } finally {
+      conn.release();
+    }
+    console.log(`apply: #${id} ${approve ? 'approved' : 'denied'} by ${staff.username}`);
+
+    const link = code ? `${SITE_URL}/register?invite=${code}` : null;
+    const mailed = approve
+      ? await sendMail(app.email, 'You are in: make your Project Emberforge account',
+        'Your application to Project Emberforge was approved.\n\n' +
+          `Make your account here (the link is yours alone, works once and lasts ${INVITE_DAYS} days):\n${link}` +
+          (reason ? `\n\nA note from the team: ${reason}` : ''),
+        mailHtml('Welcome to the realm', [
+          'Your application to Project Emberforge was <b>approved</b>.',
+          `Make your account with the button below. The link is yours alone: it works once, with this email, ` +
+            `for ${INVITE_DAYS} days.`,
+          ...(reason ? [`A note from the team: ${esc(reason)}`] : []),
+        ], { href: link, label: 'Create your account' })).catch(() => false)
+      : await sendMail(app.email, 'Your Project Emberforge application',
+        `Thanks for applying to Project Emberforge. This time, the team did not approve it.\n\nWhy: ${reason}`,
+        mailHtml('About your application', [
+          'Thanks for applying to Project Emberforge. This time, the team did not approve it.',
+          `<b>Why:</b> ${esc(reason)}`,
+        ])).catch(() => false);
+    return { ok: true, mailed: !!mailed, link };
   },
 
   'POST /v1/register': async (req) => {
@@ -414,6 +581,10 @@ const routes = {
       if (!inv.length) throw new Fail(400, 'This invite link is not valid.');
       if (inv[0].used_by !== null) throw new Fail(400, 'This invite link has already been used to make an account.');
       if (inv[0].expires_at <= now()) throw new Fail(400, 'This invite link has expired. Ask for a new one.');
+      const bound = await inviteEmail(conn, invite);
+      if (bound && bound !== email.toLowerCase()) {
+        throw new Fail(400, 'This invite is for the email address that applied. Use that one.');
+      }
       const [taken] = await conn.query('SELECT id FROM account WHERE username = ?', [username]);
       if (taken.length) throw new Fail(409, 'That account name is taken. Try another.');
       const mailUpper = email.toUpperCase();

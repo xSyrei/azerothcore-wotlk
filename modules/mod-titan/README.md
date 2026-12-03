@@ -1496,9 +1496,15 @@ sign in to the launcher, and the game logs them in by itself when they press Pla
   Tables: `data/sql/db-auth/titan_accounts.sql`. Caddy (`ac-caddy`, ports 80 and 443) gives it HTTPS at
   `ACCOUNTS_DOMAIN` (default `account.projectemberforge.com`; the DNS record must point at the server, not proxied).
 - **Names**: the account name (what the game's login takes) is permanent. The display name (forums, website) can
-  change any time and is unique. Profile pictures are cropped to 256 x 256 by the launcher or site and stored as
-  PNG, JPEG or WebP (checked by their first bytes), served at `/v1/avatar/<account id>`.
-- **Invites**: `bash modules/mod-titan/invite.sh [count] [note]` prints one-use links valid 14 days;
+  change any time and is unique. Profile pictures are framed by the player (drag and zoom), sent as 256 x 256 and
+  stored as PNG, JPEG or WebP (checked by their first bytes), served at `/v1/avatar/<account id>`.
+- **Sign-up**: players apply on the website (`/register` without an invite, also the launcher's Sign up link) with
+  their email and a few answers (`titan_application`, `data/sql/db-auth/titan_applications.sql`). Staff (GM level 2
+  and up in `account_access`; `STAFF_GMLEVEL` changes it) review them on the website's `/staff` page, from a computer
+  or a phone. Approving makes a one-use invite that only works with the applicant's email and emails them the link;
+  denying emails them the reason. Set `STAFF_NOTIFY_EMAIL` (comma-separated) in the server's `.env` to be emailed
+  about each new application. If an email cannot be sent, the page shows the link to pass on by hand.
+- **Invites by hand**: `bash modules/mod-titan/invite.sh [count] [note]` prints one-use links valid 14 days;
   `invite.sh list` shows them and who used each.
 - **Password resets** are emailed through Resend: set `RESEND_API_KEY` (and optionally `MAIL_FROM`) in the
   server's `.env`. Without it the API logs that the mail was not sent.
