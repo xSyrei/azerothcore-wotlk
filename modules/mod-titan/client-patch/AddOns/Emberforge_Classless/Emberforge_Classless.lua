@@ -153,6 +153,7 @@ end
 
 local reveals = {}      -- queued Wildcard rolls: { spell, firstRank } or { talent, spell, rank }
 local frame, Refresh, ShowNextReveal
+local rolePicker = {}  -- the role picker, built with the window (Update, frame)
 
 local function Send(message)
     SendAddonMessage(PREFIX, message, "WHISPER", UnitName("player"))
@@ -468,6 +469,7 @@ local function OnServerMessage(message)
         local _, picks, locked, lockLevel, role = strsplit(",", message)
         data.picks, data.locked, data.lockLevel = tonumber(picks) or 0, locked == "1", tonumber(lockLevel) or 8
         data.role = tonumber(role) or 0
+        rolePicker.Update()
         Refresh()
     elseif kind == "G" then
         local _, spell, firstRank, level = strsplit(",", message)
@@ -801,16 +803,50 @@ for index, class in ipairs(CLASSES) do
     ClassButton(index + 1, class.id, class.name)
 end
 
--- Role row, under the classes: the role the Hero plays (server: Wildcard::Role), its threat change.
+-- The four roles (server: Wildcard::Role) as the role row and the role picker describe them: what Wildcard rolls for
+-- each (src/wildcard.cpp), what gear made for the Hero favors (src/smoldering_cache.cpp StatWeight, ArmorSuitsRole,
+-- OffHandSuitsRole) and the role's own aura.
+local ROLE_INFO = {
+    { id = 1, name = "Melee", icon = "Ability_DualWield",
+        rolls = "Melee damage abilities",
+        stats = "Strength or Agility (whichever your melee abilities use), then Expertise, Armor Penetration and "
+            .. "Attack Power",
+        armor = "Leather or Mail", hands = "A weapon in each hand",
+        effect = "Threat caused reduced by 50%." },
+    { id = 2, name = "Ranged", icon = "Spell_Fire_FlameBolt",
+        rolls = "Spells and shots from range",
+        stats = "Intellect and Spell Power, then Spirit",
+        armor = "Cloth or Mail", hands = "An off-hand book",
+        effect = "Threat caused reduced by 50%." },
+    { id = 3, name = "Healer", icon = "Spell_Holy_FlashHeal",
+        rolls = "Heals first (7 rolls in 10), and ranged spells",
+        stats = "Intellect, Spirit and Spell Power, then mana regeneration",
+        armor = "Leather or Plate", hands = "A book or a shield",
+        effect = "Threat caused unchanged." },
+    { id = 4, name = "Tank", icon = "Ability_Warrior_DefensiveStance",
+        rolls = "Taunts, threat and melee abilities",
+        stats = "Stamina and Strength, then Defense, Dodge, Parry and Block, and Armor",
+        armor = "Plate or Mail", hands = "A one-hand weapon and a shield",
+        effect = "Threat caused increased by 200%. Damage taken reduced by 5%, armor increased by 5%." },
+}
+
+local function RoleTooltip(owner, role, anchor)
+    GameTooltip:SetOwner(owner, anchor)
+    GameTooltip:SetText(role.name)
+    GameTooltip:AddLine(role.effect, 1, 1, 1, true)
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddDoubleLine("Rolls", role.rolls, 1, 0.82, 0, 1, 1, 1)
+    GameTooltip:AddLine("Stat priority: |cffffffff" .. role.stats .. "|r", 1, 0.82, 0, true)
+    GameTooltip:AddDoubleLine("Armor", role.armor, 1, 0.82, 0, 1, 1, 1)
+    GameTooltip:AddDoubleLine("Holds", role.hands, 1, 0.82, 0, 1, 1, 1)
+    GameTooltip:AddLine("Can't be changed in combat.", unpack(SUBTEXT))
+    GameTooltip:Show()
+end
+
+-- Role row, under the classes: the role the Hero plays (server: Wildcard::Role).
 local roleRow = {}
 do
-    local ROLES = {
-        { id = 1, name = "Melee", icon = "Ability_DualWield", text = "Threat caused reduced by 50%." },
-        { id = 2, name = "Ranged", icon = "Spell_Fire_FlameBolt", text = "Threat caused reduced by 50%." },
-        { id = 3, name = "Healer", icon = "Spell_Holy_FlashHeal", text = "Threat caused unchanged." },
-        { id = 4, name = "Tank", icon = "Ability_Warrior_DefensiveStance",
-            text = "Threat caused increased by 200%. Damage taken reduced by 5%, armor increased by 5%." },
-    }
+    local ROLES = ROLE_INFO
     local WIDTH_EACH, GAP = 132, 10
     local left = WIDTH / 2 - (#ROLES * WIDTH_EACH + (#ROLES - 1) * GAP) / 2
     local caption = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -837,13 +873,7 @@ do
         hover:SetTexture(1, 0.6, 0.2, 0.1)
         hover:SetPoint("TOPLEFT", 2, -2)
         hover:SetPoint("BOTTOMRIGHT", -2, 2)
-        button:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-            GameTooltip:SetText(role.name)
-            GameTooltip:AddLine(role.text, 1, 1, 1, true)
-            GameTooltip:AddLine("Can't be changed in combat.", unpack(SUBTEXT))
-            GameTooltip:Show()
-        end)
+        button:SetScript("OnEnter", function(self) RoleTooltip(self, role, "ANCHOR_BOTTOM") end)
         button:SetScript("OnLeave", function() GameTooltip:Hide() end)
         button:SetScript("OnClick", function()
             if data.role ~= role.id then
@@ -861,6 +891,157 @@ do
                 BoxColor(button, CELL_FILL, CELL_EDGE)
                 button.label:SetTextColor(unpack(GOLD))
             end
+        end
+    end
+end
+
+-- Role picker: a Hero with no role yet (the server's state, S, says role 0) is shown the four roles side by side
+-- and asked to choose one. It opens at login and whenever the state says so, waits out combat, and closes once a
+-- role is set; "Decide later" puts it away until the next login (the Classless window's role row still works).
+do
+    local PICK_WIDTH, PICK_HEIGHT, CARD_WIDTH, CARD_HEIGHT, CARD_GAP = 1000, 496, 226, 342, 12
+    local picker = CreateFrame("Frame", "EmberforgeRolePicker", UIParent)
+    picker:SetWidth(PICK_WIDTH)
+    picker:SetHeight(PICK_HEIGHT)
+    picker:SetPoint("CENTER", 0, 40)
+    picker:SetFrameStrata("DIALOG")
+    picker:SetToplevel(true)
+    picker:EnableMouse(true)
+    picker:SetMovable(true)
+    picker:SetClampedToScreen(true)
+    picker:RegisterForDrag("LeftButton")
+    picker:SetScript("OnDragStart", picker.StartMoving)
+    picker:SetScript("OnDragStop", picker.StopMovingOrSizing)
+    Box(picker, WINDOW_FILL, WINDOW_EDGE)
+    picker:Hide()
+
+    local glow = picker:CreateTexture(nil, "BORDER")
+    glow:SetTexture(ART .. "HeaderGlow")
+    glow:SetBlendMode("ADD")
+    glow:SetWidth(700)
+    glow:SetHeight(130)
+    glow:SetPoint("TOP", 0, -1)
+    local heading = picker:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+    heading:SetFont("Fonts\\MORPHEUS.TTF", 24)
+    heading:SetShadowOffset(1, -1)
+    heading:SetPoint("TOP", 0, -16)
+    heading:SetTextColor(unpack(GOLD))
+    heading:SetText("Choose Your Role")
+    local rule = picker:CreateTexture(nil, "ARTWORK")
+    rule:SetTexture(ART .. "Divider")
+    rule:SetWidth(420)
+    rule:SetHeight(16)
+    rule:SetPoint("TOP", 0, -42)
+    local intro = picker:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    intro:SetPoint("TOP", 0, -62)
+    intro:SetWidth(PICK_WIDTH - 80)
+    intro:SetText("Every Wildcard roll and every piece of gear made for you follows your role. "
+        .. "You can change it any time out of combat in the Classless window (N).")
+    picker.intro = intro
+
+    local function Line(card, anchor, label, text, gap)
+        local caption = card:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+        caption:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -(gap or 10))
+        caption:SetTextColor(unpack(SUBTEXT))
+        caption:SetText(label)
+        local value = card:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        value:SetPoint("TOPLEFT", caption, "BOTTOMLEFT", 0, -3)
+        value:SetWidth(CARD_WIDTH - 28)
+        value:SetJustifyH("LEFT")
+        value:SetText(text)
+        return value
+    end
+
+    picker.cards = {}
+    local left = (PICK_WIDTH - (#ROLE_INFO * CARD_WIDTH + (#ROLE_INFO - 1) * CARD_GAP)) / 2
+    for index, role in ipairs(ROLE_INFO) do
+        local card = CreateFrame("Frame", nil, picker)
+        card:SetWidth(CARD_WIDTH)
+        card:SetHeight(CARD_HEIGHT)
+        card:SetPoint("TOPLEFT", left + (index - 1) * (CARD_WIDTH + CARD_GAP), -106)
+        Box(card, PANEL_FILL, PANEL_EDGE)
+        local icon = FramedIcon(card, 40)
+        icon:SetTexture("Interface\\Icons\\" .. role.icon)
+        icon:SetPoint("TOPLEFT", 16, -16)
+        LightIcon(icon, true)
+        local name = card:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+        name:SetFont("Fonts\\MORPHEUS.TTF", 20)
+        name:SetPoint("LEFT", icon, "RIGHT", 12, 0)
+        name:SetTextColor(unpack(GOLD))
+        name:SetText(role.name)
+        local top = card:CreateTexture(nil, "ARTWORK")
+        top:SetWidth(1)
+        top:SetHeight(1)
+        top:SetPoint("TOPLEFT", 14, -62)
+        local last = Line(card, top, "Stat priority", role.stats, 0)
+        last = Line(card, last, "Rolls", role.rolls)
+        last = Line(card, last, "Armor", role.armor)
+        last = Line(card, last, "Holds", role.hands)
+        Line(card, last, "Role effect", role.effect)
+
+        local choose = CreateFrame("Button", nil, card)
+        choose:SetWidth(CARD_WIDTH - 28)
+        choose:SetHeight(30)
+        choose:SetPoint("BOTTOM", 0, 14)
+        Box(choose, TAB_ON_FILL, TAB_ON_EDGE, true)
+        choose.label = choose:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        choose.label:SetPoint("CENTER")
+        choose.label:SetTextColor(1, 1, 1)
+        choose.label:SetText("Play " .. role.name)
+        local hover = choose:CreateTexture(nil, "HIGHLIGHT")
+        hover:SetTexture(1, 0.6, 0.2, 0.15)
+        hover:SetPoint("TOPLEFT", 2, -2)
+        hover:SetPoint("BOTTOMRIGHT", -2, 2)
+        choose:SetScript("OnClick", function()
+            Send("ROLE," .. role.id)
+        end)
+        card.choose = choose
+        picker.cards[role.id] = card
+    end
+
+    local later = CreateFrame("Button", nil, picker)
+    later:SetWidth(150)
+    later:SetHeight(26)
+    later:SetPoint("BOTTOM", 0, 10)
+    Box(later, CELL_FILL, CELL_EDGE, true)
+    later.label = later:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    later.label:SetPoint("CENTER")
+    later.label:SetText("Decide later")
+    local laterHover = later:CreateTexture(nil, "HIGHLIGHT")
+    laterHover:SetTexture(1, 0.6, 0.2, 0.1)
+    laterHover:SetPoint("TOPLEFT", 2, -2)
+    laterHover:SetPoint("BOTTOMRIGHT", -2, 2)
+    later:SetScript("OnClick", function()
+        rolePicker.dismissed = true
+        picker:Hide()
+    end)
+    picker.later = later
+
+    -- Fit small screens, like the Classless window.
+    picker:SetScript("OnShow", function(self)
+        local width, height = UIParent:GetWidth(), UIParent:GetHeight()
+        if width and height then
+            self:SetScale(math.min(1, (width - 20) / PICK_WIDTH, (height - 20) / PICK_HEIGHT))
+        end
+        PlaySound("igCharacterInfoOpen")
+    end)
+
+    -- Waits for combat to end before asking.
+    picker:RegisterEvent("PLAYER_REGEN_ENABLED")
+    picker:SetScript("OnEvent", function()
+        rolePicker.Update()
+    end)
+
+    rolePicker.frame = picker
+    -- Shows or hides the picker for the server's latest state. Only Heroes have roles (the Hero is the Paladin's
+    -- class id, so the client calls it PALADIN).
+    function rolePicker.Update()
+        local _, token = UnitClass("player")
+        local wanted = data.loaded and data.role == 0 and token == "PALADIN" and not rolePicker.dismissed
+        if not wanted then
+            picker:Hide()
+        elseif not picker:IsShown() and not UnitAffectingCombat("player") then
+            picker:Show()
         end
     end
 end

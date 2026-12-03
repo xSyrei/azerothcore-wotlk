@@ -140,6 +140,11 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   combat; kept per character). Each is a buff (90603-90606, `client-patch/patch_player.py`): Melee and
   Ranged cause 50% less threat, Tank 200% more (and takes 5% less damage, with 5% more armor), Healer
   unchanged (and 60% spell haste).
+  A Hero with no role is asked for one: the Classless addon's **role picker** (`EmberforgeRolePicker`) shows the
+  four side by side, each with its stat priority (what `smoldering_cache.cpp`'s `StatWeight` favors), what it rolls,
+  its armor types, what it holds and its buff, and a button that sends `ROLE`. It opens when the state (`S`) says
+  role 0, waits out combat, closes once a role is set, and "Decide later" puts it away until the next login. The role
+  row's tooltips show the same. Its texts live in the addon's `ROLE_INFO`: change them with the weights.
 - Owned abilities upgrade to the best rank for the Hero's level by themselves, no trainer needed: every rank up to it
   is learned, as a trainer teaches them, and after every learn (a roll, reroll, pick, spec switch or talent) all the
   Hero's abilities are checked for ranks still pending, so none is left behind. Group buffs come the

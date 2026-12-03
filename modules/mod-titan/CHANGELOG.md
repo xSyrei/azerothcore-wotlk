@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-02: The Firepit Crowds In
 
+- **Choose your role.** A Hero with no role is now asked for one as soon as they log in: a window shows Melee,
+  Ranged, Healer and Tank side by side, each with its stat priority, what it rolls, the armor it wears, what it
+  holds and its role effect. Pick one there, or later in the Classless window (N); hovering the roles there shows the
+  same breakdown. Add-ons: update them.
 - **Rune modifiers follow your abilities.** A modifier that buffs an ability now needs you to have it, and one
   whose ability a reroll takes away goes quiet (the rune panel says "Needs ...") until you have it again: no
   more Riptide Spring without Healing Wave or Arterial Echo without Blood Strike. Now checked too: Fatal Opening,

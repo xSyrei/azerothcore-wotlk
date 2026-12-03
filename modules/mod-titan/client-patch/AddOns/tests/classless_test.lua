@@ -97,6 +97,11 @@ function GetCurrentBindingSet() return 1 end
 function SendAddonMessage(prefix, message, channel, target) sent[#sent + 1] = { prefix, message, channel, target } end
 function UnitName() return "Tester" end
 function UnitLevel() return playerLevel end
+-- A Hero: the Paladin's class id, renamed on the client.
+local playerClass, inCombat = "PALADIN", false
+function UnitClass() return "Hero", playerClass end
+function UnitAffectingCombat() return inCombat end
+function GameTooltip:AddDoubleLine(left, right) self.lines[#self.lines + 1] = { text = left .. ": " .. right } end
 local SPELLS = {
     [133] = "Fireball", [116] = "Frostbolt", [78] = "Heroic Strike", [772] = "Rend", [5176] = "Wrath",
     [11069] = "Improved Fireball", [12338] = "Improved Fireball", [11078] = "Improved Fire Blast",
@@ -248,6 +253,31 @@ server("R,34:1")
 server("RE")
 server("S,4,0,9")
 
+-- No role yet: the role picker asks for one, with each role's stat priority.
+local picker = EmberforgeRolePicker
+check(picker.shown, "a Hero with no role is shown the role picker")
+for _, card in pairs(picker.cards) do
+    check(card.choose ~= nil, "each role card has a choose button")
+end
+check(picker.cards[1].choose.label.text == "Play Melee" and picker.cards[4].choose.label.text == "Play Tank",
+    "the cards are Melee, Ranged, Healer and Tank")
+picker.cards[4].choose:Click()
+check(lastSent() == "ROLE,4", "choosing Tank sends ROLE,4")
+server("S,4,0,9,4")
+check(not picker.shown, "the picker closes once the server confirms the role")
+server("S,4,0,9,0")
+check(picker.shown, "it comes back while the role is unset")
+server("S,4,0,9,4")
+inCombat = true
+server("S,4,0,9,0")
+check(not picker.shown, "not in combat")
+inCombat = false
+picker.scripts.OnEvent(picker, "PLAYER_REGEN_ENABLED")
+check(picker.shown, "it asks once combat ends")
+picker.later:Click()
+check(not picker.shown, "Decide later puts it away")
+server("S,4,0,9,0")
+check(not picker.shown, "and it stays away for the session")
 local refresh = upvalues(frame.scripts.OnShow).Refresh
 local up = upvalues(refresh)
 local grid = upvalues(up.RefreshGrid)
