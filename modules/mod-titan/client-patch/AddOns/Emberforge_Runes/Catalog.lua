@@ -3592,11 +3592,21 @@ EmberforgeRunesCatalog = {
           "Bound Spell spends 2 for 40% more damage. At 5 stacks you are Attuned (your Spellstrikes gain their " ..
           "school's effect: Fire burns, Frost slows, Arcane criticals add a stack, Nature arcs, Shadow and Holy " ..
           "heal); at 10, Spellsteel (Spellstrikes deal 50% more); at 15, Unleashed: your next Bound Spell is " ..
-          "instant and free, deals 100% more and bursts off your weapons for 250% of your blade power. Sigil of " ..
-          "Chains becomes Spell Sigil: every enemy it pulls is Sigil-bound for 10 sec, and every Bound Spell that " ..
-          "spends stacks also strikes each of them (Frost Nova and Death Grip bind for 6 sec). An interrupt that " ..
-          "stops a cast gives 5 stacks; Whirlwind, Blade Dance and Divine Storm's Spellstrikes deal 50% more; " ..
-          "your Mirror Images cast your spent Bound Spells again at 25%.",
+          "instant and free, deals 100% more and bursts off your weapons for 250% of your blade power.",
+      extras = {
+        { ability = "Sigil of Chains", text = "Becomes Spell Sigil (a blue and purple sigil): every enemy it pulls " ..
+            "is Sigil-bound for 10 sec, and every Bound Spell that spends stacks also strikes each of them." },
+        { ability = "Frost Nova", text = "Enemies it roots are Sigil-bound for 6 sec." },
+        { ability = "Death Grip", text = "Its target is Sigil-bound for 6 sec." },
+        { ability = "Kick", also = { "Pummel", "Shield Bash", "Mind Freeze", "Counterspell", "Wind Shear" },
+          text = "Spellcatch: an interrupt that stops a cast gives 5 stacks (Kick, Pummel, Shield Bash, Mind " ..
+            "Freeze, Counterspell or Wind Shear)." },
+        { ability = "Whirlwind", also = { "Blade Dance", "Divine Storm" },
+          text = "Spellstorm: Whirlwind, Blade Dance and Divine Storm's Spellstrikes deal 50% more, and a spin " ..
+            "that hits 3 or more enemies adds 2 stacks." },
+        { ability = "Mirror Image", text = "Spellblade Images: while they last, each Bound Spell you spend stacks " ..
+            "on is cast again by every image at 25%." },
+      },
       loop = "Bind a spell; swing and use your melee abilities; spend the stacks on instant Bound Spells, or hold " ..
           "to 10 for Spellsteel and 15 for Unleashed. Spell Sigil the pack before you spend.",
       mods = {

@@ -1459,6 +1459,71 @@ local function DiagnosticsText(rune)
     return table.concat(out, "\n")
 end
 
+-- How it works: the rune's page on the right (a pill opens it over the build): its full words (the catalog's core),
+-- and every ability it changes (the catalog's extras), each marked known or not: they are bonuses for a Hero who has
+-- them (rolled with Wildcard), nothing the rune needs.
+build.how = CreateFrame("Frame", nil, build)
+build.how:SetFrameLevel(build:GetFrameLevel() + 20)
+At(build.how, W - DIAG_X, DIAG_Y, DIAG_W, DIAG_H)
+build.how:EnableMouse(true)
+Box(build.how, "UiBoxFill", 16, "BACKGROUND"):Color(0.05, 0.04, 0.08, 0.94)
+Box(build.how, "UiBoxEdge", 16, "BORDER"):Color(GOLD[1], GOLD[2], GOLD[3], 0.55)
+build.how.title = Text(build.how, CINZEL, 17, GOLD, "CENTER", DIAG_TEXT_WIDTH)
+build.how.title:SetPoint("TOP", 0, -20)
+build.how.title:SetText(Spaced("How it works"))
+build.how.body = Text(build.how, SANS, DIAG_LARGEST, MUTED, "LEFT", DIAG_TEXT_WIDTH)
+build.how.body:SetJustifyV("TOP")
+build.how.body:SetPoint("TOPLEFT", 22, -56)
+build.how:Hide()
+
+-- Whether the Hero knows an ability by name (3.3.5: GetSpellInfo by name finds only spells in the spellbook).
+local function KnowsAbility(name)
+    return GetSpellInfo and GetSpellInfo(name) ~= nil
+end
+
+local function HowText(rune)
+    local gold, cream, muted = Hex(GOLDEN), Hex(CREAM), Hex(MUTED)
+    local out = { cream .. Plain(rune.core or rune.loop or "") .. "|r" }
+    if rune.builtFrom then
+        out[#out + 1] = "\n" .. muted .. "Built from: " .. cream .. Plain(rune.builtFrom) .. "|r"
+    end
+    if rune.spentWith then
+        out[#out + 1] = muted .. "Spent with: " .. cream .. Plain(rune.spentWith) .. "|r"
+    end
+    if rune.extras and #rune.extras > 0 then
+        out[#out + 1] = "\n" .. gold .. "Abilities it changes|r"
+        out[#out + 1] = muted .. "Bonuses if you have them (roll them with Wildcard); the rune works without.|r"
+        for _, extra in ipairs(rune.extras) do
+            local known = KnowsAbility(extra.ability)
+            for _, other in ipairs(extra.also or {}) do
+                known = known or KnowsAbility(other)
+            end
+            local mark = known and "|cff4cd964(you have it)|r" or "|cff8a8580(not known)|r"
+            out[#out + 1] = "\n" .. cream .. extra.ability .. "|r " .. mark .. "\n" .. muted .. extra.text .. "|r"
+        end
+    end
+    return table.concat(out, "\n")
+end
+
+local function FillHow(rune)
+    build.how.body:SetText(HowText(rune))
+    local size = DIAG_LARGEST
+    build.how.body:SetFont(SANS, size)
+    while size > DIAG_SMALLEST and (build.how.body:GetStringHeight() or 0) > DIAG_H - 76 do
+        size = size - 1
+        build.how.body:SetFont(SANS, size)
+    end
+end
+
+build.howPill = Pill(build, 200, 44, "How it works", "gold", function()
+    view.how = not view.how
+    ShowBuild()
+end)
+At(build.howPill, W - 140, 112)
+build.howPill.tip = function(self)
+    Tip(self, "How it works", { { "The rune's full words, and every ability it changes." } })
+end
+
 -- Its words at the largest size that fits the page (down to DIAG_SMALLEST).
 local function FillDiagnostics(rune)
     build.diag.body:SetText(DiagnosticsText(rune))
@@ -1668,6 +1733,15 @@ ShowBuild = function()
     else
         build.diag:Hide()
         build.diagPill:SetLabel("Diagnostics")
+    end
+    if view.how then
+        FillHow(rune)
+        build.how:Show()
+        build.howPill:SetLabel("Hide details")
+    else
+        build.how:Hide()
+        build.howPill:SetLabel(rune.extras and #rune.extras > 0 and ("How it works (" .. #rune.extras .. ")")
+            or "How it works")
     end
     DrawNodes(runeId)
     if view.active then

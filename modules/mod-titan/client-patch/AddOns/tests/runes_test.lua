@@ -118,7 +118,17 @@ function UnitLevel() return 12 end
 local SPELLS = { [26573] = "Consecration", [90730] = "Rune of the Sanctified Paragon",
     [90111] = "Throw Glaive", [90701] = "Fel Command", [90116] = "Metamorphosis",
     [686] = "Shadow Bolt", [29722] = "Incinerate", [688] = "Summon Imp", [697] = "Summon Voidwalker" }
-function GetSpellInfo(id) return SPELLS[id] end
+function GetSpellInfo(id)
+    if type(id) == "string" then                    -- by name: only a spell the Hero knows (3.3.5)
+        for _, name in pairs(SPELLS) do
+            if name == id then
+                return name
+            end
+        end
+        return nil
+    end
+    return SPELLS[id]
+end
 tinsert = table.insert
 StaticPopupDialogs = {}
 local popup
@@ -451,6 +461,24 @@ check(build.diag.body.fontSize >= 13 and build.diag.body.fontSize <= 19, "its wo
 build.diagPill:Click()
 check(not build.diag.shown and build.diagPill.label.text == "Diagnostics", "and it closes again")
 EMBERFORGE_RUNE_PLAN["fel commandment"] = nil
+-- How it works: the rune's full words and the abilities it changes, each known or not.
+check(not build.how.shown and build.howPill.label.text == "How it works", "How it works starts closed")
+local fel
+for _, rune in ipairs(EmberforgeRunesCatalog) do
+    if rune.id == 21 then
+        fel = rune
+    end
+end
+fel.extras = { { ability = "Shadow Bolt", text = "Bolts burn." }, { ability = "Mirror Image", text = "Images." } }
+build.howPill:Click()
+local how = build.how.body.text or ""
+check(build.how.shown and build.howPill.label.text == "Hide details" and how:find("Abilities it changes", 1, true)
+    and how:find("Shadow Bolt|r |cff4cd964(you have it)", 1, true)
+    and how:find("Mirror Image|r |cff8a8580(not known)", 1, true) and how:find("Bolts burn.", 1, true),
+    "How it works: every ability the rune changes, known or not")
+build.howPill:Click()
+check(not build.how.shown and build.howPill.label.text == "How it works (2)", "and it closes, counting them")
+fel.extras = nil
 local options = build.options
 check(options[1].name.text == "Infernal Pact" and options[1].text.text:find("twice as often")
     and options[1].ability.text == "Y O U R  D E M O N", "the modifiers in the mockup's words")
