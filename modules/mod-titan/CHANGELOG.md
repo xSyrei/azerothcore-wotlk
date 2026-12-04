@@ -4,6 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-04: The Firepit Eases Off
 
+- **Fixed: the game could crash when a Firepit or Smoldering Cache item was linked in chat.** The item's extra
+  effects travelled inside the link in a way that the game's item comparison (the side-by-side tooltip against your
+  own gear) could not read, so hovering such a link crashed the game, and with ElvUI's chat link hover the link only
+  had to pass under your mouse. Links are now left untouched, and the Firepit add-on asks the server for the
+  linked piece's effects instead. Linked pieces still show their effects.
+
 - **Soul Reliquary: souls circle you.** Soul Fragments now show as pale violet souls circling you, in place of the
   dark Dispersion cloud that swallowed your Hero.
 - **Play from the launcher: another crash fix (testing).** The game could still crash right after Play logged you in.
