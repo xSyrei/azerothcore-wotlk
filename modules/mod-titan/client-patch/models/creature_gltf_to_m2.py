@@ -418,7 +418,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             layers = ((texture, unit.get('uvSet', uv_set), tuple(unit.get('scroll') or ())),)
         if len(layers) > 2 or [uv for _, uv, _ in layers] not in ([0], [1], [-1], [0, 1]):
             raise ValueError(f'texture unit {unit}: one layer, or two on UV sets 1 then 2')
-        units.append((unit['skinSectionIndex'], layers, unit['materialIndex'], unit['priority']))
+        units.append((unit['skinSectionIndex'], layers, unit['materialIndex'], unit['priority'],
+                      float(unit.get('weight', 1.0))))
     used_textures = sorted({t for u in units for t, _, _ in u[1]}, key=lambda t: texture_files.index(t))
     # Scrolling layers: their textures wrap, and each distinct scroll is a texture transform looping on its own global
     # sequence (one whole texture width or height a loop).
@@ -610,14 +611,17 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         wrap = TEXTURE_WRAP_XY if texture in wrapping or info.get('wrap') else 0
         texture_data += struct.pack('<II2I', info.get('type', 0), wrap, *ref)
     textures_ref = blob.add(texture_data, len(texture_paths))
-    weights_ref = blob.add(struct.pack('<HH2I2I', 0, NONE16, *blob.array('II', [blob.array('I', [0])]),
-                                       *blob.array('II', [blob.array('h', [0x7FFF])])), 1)
+    # Transparency (texture weights): full, then each unit's own 'weight' (0-1: a unit drawn fainter, as a glow).
+    weight_values = [1.0] + sorted({u[4] for u in units if u[4] != 1.0})
+    weights_ref = blob.add(b''.join(struct.pack('<HH2I2I', 0, NONE16, *blob.array('II', [blob.array('I', [0])]),
+                                                *blob.array('II', [blob.array('h', [round(w * 0x7FFF)])]))
+                                    for w in weight_values), len(weight_values))
     replaceable_ref = blob.array('h', [-1])
     materials_ref = blob.array('HH', [(m['flags'], m['blendingMode']) for m in meta['materials']])
     combos_ref = blob.array('H', bone_combos)
     # Lookups: a batch names the first of as many consecutive entries as it has layers.
     texture_lookup, transform_lookup, unit_combos = list(range(len(texture_paths))), [NONE16], {}
-    for _, layers, _, _ in units:
+    for _, layers, _, _, _ in units:
         textures = [used_textures.index(t) for t, _, _ in layers]
         transforms = [scrolls.index(sc) if sc else NONE16 for _, _, sc in layers]
         if len(layers) == 1:
@@ -634,7 +638,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     texture_lookup_ref = blob.array('H', texture_lookup)
     uv_lookup_ref = blob.array('h', [0, 1, -1])            # texture coordinate combos: UV set 1, UV set 2 (and both);
     #                                                        environment mapped
-    transparency_lookup_ref = blob.array('H', [0, 0])      # one or two layers at full weight
+    transparency_lookup_ref = blob.array('H', [0, 0] + list(range(1, len(weight_values))))  # one or two layers at
+    #                                                        full weight, then each fainter weight (one layer)
     transform_lookup_ref = blob.array('H', transform_lookup)
     periods, transform_data = [], b''
     for index, (su, sv) in enumerate(scrolls):
@@ -714,12 +719,13 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     sections_ref = skin.add(b''.join(section_records), len(section_records))
     batch_data = b''
     batch_count = 0
-    for section, layers, material, priority in sorted(
+    for section, layers, material, priority, weight in sorted(
             units, key=lambda u: meta['materials'][u[2]]['blendingMode'] not in (0, 1)):
         texture_at, transform_at = unit_combos[layers]
         for part in mesh_sections.get(section, []):
             batch_data += struct.pack('<Bb11H', 16, priority, 0, part, part, NONE16, material, 0, len(layers),
-                                      texture_at, 2 if layers[0][1] < 0 else layers[0][1], 0, transform_at)
+                                      texture_at, 2 if layers[0][1] < 0 else layers[0][1],
+                                      weight_values.index(weight) + 1 if weight != 1.0 else 0, transform_at)
             batch_count += 1
     batches_ref = skin.add(batch_data, batch_count)
     skin.data[:48] = struct.pack('<4s2I2I2I2I2II', b'SKIN', *lookup_ref, *tris_ref, *props_ref, *sections_ref,

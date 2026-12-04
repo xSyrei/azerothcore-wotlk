@@ -1491,7 +1491,10 @@ the row playable is most of it.
   `TENTACLE_GLOW_U`) additive, its swirl flowing along it (`TENTACLE_FLOW`, a texture transform on a global
   sequence). Every hair style stays (13 and 11), with the man's 7 beards or the woman's 4 earrings. The cloaks
   (`CAPE`) wear the cloak item's texture (type 2, two-sided, as in Blizzard's models) on their own UVs: their meshes
-  name the body texture, and painted from it a cape showed the skin, armor and face in patches.
+  name the body texture, and painted from it a cape showed the skin, armor and face in patches. Cloaks keep 85% of
+  their triangles (`DECIMATE`; at 30% long slivers fanned out from the shoulders). The tentacle's glow is drawn at
+  `TENTACLE_GLOW_WEIGHT` (35%: at full strength it burned near white), a texture unit `weight` in
+  `creature_gltf_to_m2.py` (a transparency track of its own).
   `patch_void_elf.py` writes a style for each (`HAIR`, `FEATURES`, `TENTACLES`): CharHairGeosets, and in
   CharacterFacialHairStyles the features slider (labelled Features: each beard or earring with and without the
   ponytail, 16 and 10); the Blood Elf's CharSections rows, the skin the model's, the underwear its own

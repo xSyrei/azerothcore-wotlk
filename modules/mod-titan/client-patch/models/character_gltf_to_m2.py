@@ -83,6 +83,7 @@ GLOW = (0x1 | 0x4 | 0x10, 4)                            # unlit, two-sided, no d
 TENTACLE_RACES = {'VoidElf'}
 TENTACLE_GLOW_U = 0.65
 TENTACLE_FLOW = (0.0, -0.35)
+TENTACLE_GLOW_WEIGHT = 0.35     # the glow's opacity: added at full strength it burned near white in game
 TENTACLES, TENTACLE_GLOW = 'Tentacles', 'TentacleGlow'
 # Cloaks (a full export's Cloak geosets) wear the cloak item's texture, as in Blizzard's models: texture type 2, drawn
 # two-sided and opaque, on the cape's own UVs (0-1). Their meshes name the body texture; painted from it (split by part
@@ -166,7 +167,7 @@ FULL_LEFT_OUT = {
 # A full export passes the skin's 65535 indices (a submesh's start is 16 bits: Blizzard's own 3.3.5a models stay near
 # 11000, so the client's support for more is unknown): the groups decimated, the share of their triangles kept (their
 # original vertices kept, by fast_simplification's collapses: skin weights and texture seams stay exact).
-DECIMATE = {'Hair': 0.42, 'FacialA': 0.5, 'Piercings': 0.5, 'Boots': 0.3, 'Cloak': 0.3,
+DECIMATE = {'Hair': 0.42, 'FacialA': 0.5, 'Piercings': 0.5, 'Boots': 0.3, 'Cloak': 0.85,
             'Gloves': 0.4, 'Belt': 0.45, 'Pants': 0.45, 'Trousers': 0.45, 'Kneepads': 0.45, 'Wrists': 0.45,
             'Tabard': 0.45}
 DECIMATE_RACES = {'VoidElf'}
@@ -719,7 +720,8 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
     material_order = used_roles
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
               'materialIndex': material_order.index(role), 'priority': 1 if role == TENTACLE_GLOW else 0,
-              **({'scroll': TENTACLE_FLOW} if role == TENTACLE_GLOW else {})} for i, role in enumerate(roles)]
+              **({'scroll': TENTACLE_FLOW, 'weight': TENTACLE_GLOW_WEIGHT} if role == TENTACLE_GLOW else {})}
+             for i, role in enumerate(roles)]
     head_vertices = sorted({int(v) for (_, piece), role in zip(meshes, roles) if role == HEAD for v in piece})
     attachments, cameras, flags, collision, helpers, speeds = reference(reference_path, export, head_vertices,
                                                                           None if morph else stock_helm(race, sex))
