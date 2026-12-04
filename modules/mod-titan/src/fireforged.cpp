@@ -411,8 +411,29 @@ namespace Fireforged
     }
 }
 
+// The equip spells of the stat effects (rating, spell power, attack power): one aura for each piece, so the same
+// effect on several pieces adds up (the minor effects' steady stats on every Cache and Firepit piece). As a plain
+// buff, a second piece's cast only refreshed the first's aura, and removing that piece took the stat off entirely.
+// Their percentage effects still never stack (Percent: the highest worn).
+class titan_fireforged_spells : public GlobalScript
+{
+public:
+    titan_fireforged_spells() : GlobalScript("titan_fireforged_spells", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
+    {
+        int32 effect = EffectOf(spellInfo->Id);
+        if (effect < 0)
+            return;
+        char kind = EFFECTS[effect].Equip[0].Kind;
+        if (kind == 'R' || kind == 'P' || kind == 'A')
+            spellInfo->AttributesCu |= SPELL_ATTR0_CU_ENCHANT_PROC;
+    }
+};
+
 void AddSC_fireforged()
 {
     RegisterSpellScript(spell_titan_fireforged_equip);
     new titan_fireforged_unit();
+    new titan_fireforged_spells();
 }

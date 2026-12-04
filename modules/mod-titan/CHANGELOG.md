@@ -2,6 +2,15 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-04: Gear stats from green Equip lines now add up
+
+- **The green Equip: stat lines on Firepit, Emberforge Cache and Fireforged gear only counted once per effect.**
+  Five pieces with "+41 haste rating" gave 41, not 205, and taking off one piece could remove the stat even though
+  the others still had it. Every piece now counts. Affected: haste, critical strike, hit and other ratings, spell
+  power and attack power lines (Swift Hands, Swift Casting, Quickening, Keen Blades, Arcane Power, Veteran's Edge
+  and the rest). Percentage effects (such as Focused Strikes) still do not stack with themselves, as their tooltips
+  say: the highest one counts.
+
 ## 2026-12-04: Spellblade: Steelcaster and Spellweaver
 
 - **Two new Spellblade options in the Spell slot**, a choice of what your Bound Spell scales with:
