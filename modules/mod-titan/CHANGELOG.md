@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-04: The Firepit Eases Off
 
+- **Soul Reliquary: souls circle you.** Soul Fragments now show as pale violet souls circling you, in place of the
+  dark Dispersion cloud that swallowed your Hero.
 - **Play from the launcher: another crash fix (testing).** The game could still crash right after Play logged you in.
   The automatic login now waits a second and a half for the login screen to settle, then logs in exactly as if you
   had typed your password and pressed Enter.

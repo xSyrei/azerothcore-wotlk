@@ -3260,12 +3260,12 @@ for _spell in SPELLS:
 # Their looks: Blizzard's (Immolate's flames on the Pyre, Conflagrate's impact, Hellfire's ring, Rain of Fire's
 # ground; Divine Aegis on the Silver Ward, Holy Nova's ring; Sacred Shield on the Aegis Ward, Avenger's Shield's gold;
 # Psychic Scream's nova and Mind Blast's impact; Avenging Wrath's wings on the seraph, Circle of Healing's ring,
-# Ancestral Awakening's spirit; the soul gem's shadow).
+# Ancestral Awakening's spirit; the soul gem's shadow; the Soul Fragments' circling souls, visual 17046, below).
 for _visual, _ids in ((46, (93796,)), (10379, (93801,)), (10895, (93826,)), (11956, (93767, 93772)),
                       (784, (93827,)), (3077, (93770, 93829, 93830, 93887, 93948, 93950, 93955)),
                       (12114, (93949, 93951, 93952, 93956)), (7880, (93957,)), (8253, (93947,)),
                       (3582, (93916,)), (8629, (93919,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805, 93924)),
-                      (11005, (93886,)), (343, (93889, 93890, 93892)), (32, (93891,)), (299, (93769,)),
+                      (17046, (93886,)), (343, (93889, 93890, 93892)), (32, (93891,)), (299, (93769,)),
                       (5620, (93766,)), (346, (93926,))):
     for _spell in SPELLS:
         if _spell['id'] in _ids:
@@ -3704,6 +3704,10 @@ VISUALS.update({
                           KIT_RIGHT_HAND: FX_SHADOW_STRIKES_HAND, 'sound': None, 'procs': False})}},
     'Weave': {'copy': 32, 'id': 17043, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (15993, {KIT_HEAD: 0, KIT_CHEST: FX_SHADOW_DANCE, KIT_BASE: 0, 'sound': None, 'procs': False})}},
+    # The Soul Reliquary's Soul Fragments (93886): souls circling the Hero (Lightning Shield's orbs, a pale violet:
+    # SoulFragmentsOrbs), Demonic Sacrifice's whisper as they come. It was Dispersion's look, a shadow over the Hero.
+    'SoulFragments': {'copy': 32, 'id': 17046, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (15996, {KIT_HEAD: 0, KIT_CHEST: 0, KIT_BASE: 'SoulFragmentsOrbs', 'sound': 7594, 'procs': False})}},
 })
 ICONS += [TRIAD_ICON, KNIGHT_ICON, 'Spell_Fire_SealOfFire', 'Spell_Nature_LightningShield',
           'Spell_Nature_StoneSkinTotem', 'Spell_Fire_FlameShock', 'Spell_Nature_Lightning', 'Spell_Nature_EarthShock',
@@ -4261,6 +4265,12 @@ SPELLS += SECOND_BATCH
 DEATH_COIL_VISUAL = 10755
 WRAITH_COILS = {'Frost': ((0.45, 0.8, 1.0), 8901, 17044, 15994, (94318, 94320)),
                 'Shadow': ((0.62, 0.25, 1.0), 8903, 17045, 15995, (94319, 94321, 94324, 94325, 94326))}
+# The Soul Fragments' souls (visual 17046): Lightning Shield's circling orbs (Blizzard's, spells/DH_SoulFragments) in
+# a pale spectral violet.
+EFFECTS['SoulFragmentsOrbs'] = {'model': 'DH_SoulFragmentsOrbs', 'effect': 8905, 'shape': 'recolor', 'textures': (),
+                                'scale': 1.0, 'options': {'export': 'DH_SoulFragments',
+                                                          'base': 'LightningShield_State_Base',
+                                                          'tint': (0.72, 0.5, 1.0)}}
 for _kind, (_tint, _effect, _visual_id, _kit, _ids) in WRAITH_COILS.items():
     EFFECTS[f'{_kind}WraithCoil'] = {'model': f'DK_{_kind}WraithCoil', 'effect': _effect, 'shape': 'recolor',
                                      'textures': (), 'scale': 1.6,
