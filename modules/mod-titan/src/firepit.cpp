@@ -73,8 +73,9 @@
 //   most, cleared by 10 sec under it.
 // - Creatures are at the group's level (dungeon_scaling.cpp); their health H(n) = 0.70 + 0.05 (n-1) + 0.0008 (n-1)^2
 //   of a dungeon's, 55% more for each player past the first; the waves leave their damage as it is.
-// - Damage on a Hero by their role (RoleDamageTaken: every hit and mechanic of the run, their pet's too): a Healer
-//   takes all of it, a Tank 75%, Melee, Ranged or no role 25%. Their health is unchanged.
+// - Alone in a run, damage on the Hero by their role (RoleDamageTaken: every hit and mechanic of the run, their pet's
+//   too): a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25%. Their health is unchanged. A group
+//   takes it all, whatever the role.
 // - Every wave cleared restores the Heroes standing to full health and mana (Restore, CLEAR_RESTORE): a Hero with no
 //   heal no longer wears down wave by wave.
 // - The dead stay down (no release: they stay where they fell); a battle resurrection brings them back. The last
@@ -3676,6 +3677,12 @@ private:
     }
 
 public:
+    // How many Heroes the run started with (1: a solo run).
+    uint32 GroupSize() const
+    {
+        return _groupSize;
+    }
+
     // A major boss's damage taken: half in Trial by Fire, 20% more with its core exposed.
     void MajorTaken(Creature* victim, uint32& damage)
     {
@@ -5344,7 +5351,9 @@ float Firepit::HealthMultiplier(Creature const* creature)
 
 float Firepit::RoleDamageTaken(Player* hero)
 {
-    if (!hero || !RunOf(hero->GetMap()))
+    // Solo runs only: a group has its healer and tank, and takes the run's damage as it comes.
+    FirepitInstance* run = hero ? RunOf(hero->GetMap()) : nullptr;
+    if (!run || run->GroupSize() > 1)
         return 1.0f;
     switch (Wildcard::GetRole(hero))
     {

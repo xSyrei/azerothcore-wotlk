@@ -19,9 +19,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   25,000 Emberspark more than the one before it: III is 25,000, IV 50,000, V 75,000, and so on up to 300,000 for XIV.
   Each one has its own abilities, talents, runes, action bars and slotted cards. The Darkmoon window's list scrolls
   with the mouse wheel, and the Classless window's Specs tab lists them all.
-- **Firepit damage by role.** Enemies in the Firepit now hit you by your role: Healers take their full damage, Tanks
-  25% less, and Melee and Ranged Heroes 75% less. Boss mechanics and affixes count too, and your pet takes what you
-  take. Enemy health is unchanged. Damage dealers going it alone could hardly get past wave 10; now any role can push.
+- **Solo Firepit damage by role.** In a Firepit run on your own, enemies now hit you by your role: Healers take their
+  full damage, Tanks 25% less, and Melee and Ranged Heroes 75% less. Boss mechanics and affixes count too, and your pet
+  takes what you take. Enemy health is unchanged. Damage dealers going it alone could hardly get past wave 10; now any
+  role can push. Groups take full damage whatever their role (at first, groups got the cut too, and their damage
+  dealers took almost nothing).
 - **Roll odds: talents too.** On the Classless window's Talents tab, the Roll odds panel now lists every talent
   your next talent roll can give, with its exact chance and weight: whether it improves an ability you know, is its
   class's or suits your role, and the Healer's and bear tank's shares. The Spells tab shows abilities as before.

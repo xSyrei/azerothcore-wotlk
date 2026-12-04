@@ -1291,9 +1291,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   to the run's first living tank, its threat there raised to the most of its own, 500, or 150% of anyone else's.
   The H message's last three fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that
   stray off the floor (past 52 yards, or up in the stands) are put back on its edge.
-- **Damage by role** (`RoleDamageTaken`, `ROLE_DAMAGE_*`): every hit and mechanic of the run on a Hero (or their pet)
-  is scaled by their role: a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25% (solo, a damage dealer
-  could not get past wave 10). It stacks with the wave's multipliers and dungeons' boss factors; health is unchanged.
+- **Damage by role, solo** (`RoleDamageTaken`, `ROLE_DAMAGE_*`): in a run started alone, every hit and mechanic on the
+  Hero (or their pet) is scaled by their role: a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25% (a
+  damage dealer could not get past wave 10). A group's run takes it all, whatever the role. It stacks with the wave's multipliers and dungeons' boss factors; health is unchanged.
 - **Restored between waves** (`Restore`, `CLEAR_RESTORE`): every cleared wave brings the Heroes standing back to full
   health and mana (a boss wave's fallen still rise at half). A Hero with no heal wore down wave by wave: a level 60
   Melee Hero's log showed no healing in three waves, 8,200 damage taken across them, dead on the third.
