@@ -568,7 +568,7 @@ local SUBTEXT = { 0.86, 0.64, 0.32 }
 -- What Odds.lua (the roll odds panel beside the window) draws and reads with.
 EmberforgeClasslessUI = { Box = Box, ART = ART, GOLD = GOLD, SUBTEXT = SUBTEXT, WINDOW_FILL = WINDOW_FILL,
     WINDOW_EDGE = WINDOW_EDGE, PANEL_FILL = PANEL_FILL, PANEL_EDGE = PANEL_EDGE, data = data, CLASS_INFO = CLASS_INFO,
-    ROLE_NAMES = ROLE_NAMES, Send = Send }
+    ROLE_NAMES = ROLE_NAMES, Send = Send, view = view, TREES = TREES }
 
 local function Panel(parent, x, width)
     local panel = CreateFrame("Frame", nil, parent)
@@ -1102,6 +1102,9 @@ for index, label in ipairs({ "Spells", "Talents", "Specs" }) do
         view.list = self.list
         view.listOffset = 0
         Refresh()
+        if EmberforgeClasslessOdds then
+            EmberforgeClasslessOdds.ViewChanged()   -- the odds panel shows talents on the Talents tab
+        end
     end)
     tab.list = index
     tab:SetText(label)

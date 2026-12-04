@@ -7,6 +7,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Firepit damage by role.** Enemies in the Firepit now hit you by your role: Healers take their full damage, Tanks
   25% less, and Melee and Ranged Heroes 75% less. Boss mechanics and affixes count too, and your pet takes what you
   take. Enemy health is unchanged. Damage dealers going it alone could hardly get past wave 10; now any role can push.
+- **Roll odds: talents too.** On the Classless window's Talents tab, the Roll odds panel now lists every talent
+  your next talent roll can give, with its exact chance and weight: whether it improves an ability you know, is its
+  class's or suits your role, and the Healer's and bear tank's shares. The Spells tab shows abilities as before.
+  Add-ons: update them.
 - **Restored between waves.** Clear a Firepit wave and everyone standing is brought back to full health and mana.
   Without a heal of your own you used to wear down a little every wave until you fell, often by wave 3.
 - **Void Elf cloaks fixed.** Cloaks on Void Elves showed patches of skin, armor and face instead of the cloak, then

@@ -1314,9 +1314,19 @@ namespace
         return itr != byTalent.end() ? itr->second : none;
     }
 
-    // Learns a random talent from any class tree at its top rank, the way Player::LearnTalent does once its checks
-    // pass; with reveal the player's Classless window spins for it. A talent another builds on comes first.
-    bool GrantTalent(Player* player, bool reveal, uint8 rollLevel)
+    // What a talent roll draws from (GrantTalent; NextTalentOdds shows the same odds): the talents improving what
+    // the Hero knows (Candidates: kind 3 an ability's own, 2 a scripted one of a class they have an ability of; each
+    // weighted by TalentWeight) and the ones for everyone that suit the role (Generic, each as likely).
+    struct TalentPool
+    {
+        std::vector<std::pair<TalentEntry const*, uint8>> Candidates, Generic;     // each with its top rank
+        std::vector<uint32> Weights;                    // Candidates': SPECIFIC_WEIGHT for an ability's own
+        std::vector<uint8> Kinds;                       // Candidates': 3 or 2
+        std::vector<SpellInfo const*> KnownHeals;       // the heals the Hero knows (a Healer's healing talents)
+        bool Bear = false;                              // Bear Form or Dire Bear Form known
+    };
+
+    TalentPool BuildTalentPool(Player* player)
     {
         // The spells of the abilities the Hero knows (their known ranks), and their classes.
         std::vector<SpellInfo const*> knownSpells;
@@ -1466,8 +1476,7 @@ namespace
             return 0;
         };
 
-        std::vector<std::pair<TalentEntry const*, uint8>> candidates, generic;
-        std::vector<uint32> weights;                    // candidates': SPECIFIC_WEIGHT for an ability's own
+        TalentPool pool;
         for (uint32 i = 0; i < sTalentStore.GetNumRows(); ++i)
         {
             TalentEntry const* talentInfo = sTalentStore.LookupEntry(i);
@@ -1486,58 +1495,99 @@ namespace
             int kind = relevance(talentInfo, tabInfo);
             if (kind >= 2)
             {
-                candidates.emplace_back(talentInfo, top);
-                weights.push_back(TalentWeight(talentInfo, kind));
+                pool.Candidates.emplace_back(talentInfo, top);
+                pool.Weights.push_back(TalentWeight(talentInfo, kind));
+                pool.Kinds.push_back(uint8(kind));
             }
             else if (kind == 1)
-                generic.emplace_back(talentInfo, top);
+                pool.Generic.emplace_back(talentInfo, top);
         }
 
-        // A Healer: most talent rolls a healing one (healing stats, all healing, or improving a heal the Hero knows).
+        for (SpellInfo const* known : knownSpells)
+            if (SpellRoles(known) & TAG_HEALER)
+                pool.KnownHeals.push_back(known);
+        pool.Bear = knownNames.count("Bear Form") || knownNames.count("Dire Bear Form");
+        return pool;
+
+    }
+
+    // A Healer's rolls: HEALER_HEALING_PCT of them a healing talent (healing stats, all healing, or improving a heal
+    // the Hero knows), each as likely, but one quickening a heal the Hero knows SPEED_WEIGHT times as likely.
+    void HealingTalents(TalentPool const& pool, std::vector<std::pair<TalentEntry const*, uint8>>& heals,
+        std::vector<uint32>& healWeights)
+    {
+        auto healing = [&](TalentEntry const* talentInfo)
+        {
+            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(talentInfo->RankID[0]);
+            if (!spellInfo)
+                return false;
+            if (StatTalentRoles(spellInfo) & TAG_HEALER)
+                return true;
+            for (SpellInfo const* heal : pool.KnownHeals)
+            {
+                if (GlobalReach(spellInfo->Id, heal) == 1)
+                    return true;
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                    if (effect.SpellClassMask && heal->IsAffected(spellInfo->SpellFamilyName, effect.SpellClassMask))
+                        return true;
+            }
+            return false;
+        };
+        for (std::size_t i = 0; i < pool.Candidates.size(); ++i)
+            if (healing(pool.Candidates[i].first))
+            {
+                heals.push_back(pool.Candidates[i]);
+                healWeights.push_back(pool.Weights[i] == SPECIFIC_WEIGHT * SPEED_WEIGHT ? SPEED_WEIGHT : 1);
+            }
+        for (auto const& entry : pool.Generic)
+            if (healing(entry.first))
+            {
+                heals.push_back(entry);
+                healWeights.push_back(1);
+            }
+    }
+
+    // A bear tank's own (Survival of the Fittest, Natural Reaction): with Bear Form known, BEAR_TALENT_PCT of the rolls
+    // go to one of them while either is still to come.
+    constexpr char const* BEAR_TALENTS[] = { "Survival of the Fittest", "Natural Reaction" };
+    constexpr uint32 BEAR_TALENT_PCT = 30;
+    std::vector<std::pair<TalentEntry const*, uint8>> BearTalents(TalentPool const& pool)
+    {
+        std::vector<std::pair<TalentEntry const*, uint8>> bear;
+        if (!pool.Bear)
+            return bear;
+        for (auto const* list : { &pool.Candidates, &pool.Generic })
+            for (auto const& entry : *list)
+            {
+                std::string const name = FirstRankName(entry.first->RankID[0]);
+                if (std::any_of(std::begin(BEAR_TALENTS), std::end(BEAR_TALENTS),
+                    [&name](char const* bearTalent) { return name == bearTalent; }))
+                    bear.push_back(entry);
+            }
+        return bear;
+    }
+
+    // About 70% of the rolls improve an ability the Hero knows (one for an ability's own SPECIFIC_WEIGHT times as
+    // likely as a scripted talent only for its class), the rest are talents for everyone that suit the role
+    // (stats, all damage or healing, defense...); either pool stands in when the other is empty.
+    constexpr uint32 LINKED_PCT = 70;
+
+    // Learns a random talent from any class tree at its top rank, the way Player::LearnTalent does once its checks
+    // pass; with reveal the player's Classless window spins for it.
+    bool GrantTalent(Player* player, bool reveal, uint8 rollLevel)
+    {
+        TalentPool const pool = BuildTalentPool(player);
+
         if (GetRole(player) == ROLE_HEALER && urand(1, 100) <= HEALER_HEALING_PCT)
         {
-            std::vector<SpellInfo const*> knownHeals;
-            for (SpellInfo const* known : knownSpells)
-                if (SpellRoles(known) & TAG_HEALER)
-                    knownHeals.push_back(known);
-            auto healing = [&](TalentEntry const* talentInfo)
-            {
-                SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(talentInfo->RankID[0]);
-                if (!spellInfo)
-                    return false;
-                if (StatTalentRoles(spellInfo) & TAG_HEALER)
-                    return true;
-                for (SpellInfo const* heal : knownHeals)
-                {
-                    if (GlobalReach(spellInfo->Id, heal) == 1)
-                        return true;
-                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
-                        if (effect.SpellClassMask
-                            && heal->IsAffected(spellInfo->SpellFamilyName, effect.SpellClassMask))
-                            return true;
-                }
-                return false;
-            };
-            // Each as likely, but one quickening a heal the Hero knows SPEED_WEIGHT times as likely.
             std::vector<std::pair<TalentEntry const*, uint8>> heals;
             std::vector<uint32> healWeights;
-            uint32 healTotal = 0;
-            for (std::size_t i = 0; i < candidates.size(); ++i)
-                if (healing(candidates[i].first))
-                {
-                    heals.push_back(candidates[i]);
-                    healWeights.push_back(weights[i] == SPECIFIC_WEIGHT * SPEED_WEIGHT ? SPEED_WEIGHT : 1);
-                    healTotal += healWeights.back();
-                }
-            for (auto const& entry : generic)
-                if (healing(entry.first))
-                {
-                    heals.push_back(entry);
-                    healWeights.push_back(1);
-                    healTotal += 1;
-                }
+            HealingTalents(pool, heals, healWeights);
             if (!heals.empty())
             {
+                uint32 healTotal = 0;
+                for (uint32 weight : healWeights)
+                    healTotal += weight;
                 uint32 roll = urand(1, healTotal);
                 std::size_t chosen = 0;
                 for (; chosen + 1 < heals.size() && roll > healWeights[chosen]; ++chosen)
@@ -1549,22 +1599,9 @@ namespace
             }
         }
 
-        // A bear tank's own (Survival of the Fittest, Natural Reaction): with Bear Form known, 30% of the rolls go to
-        // one of them while either is still to come.
-        static constexpr char const* BEAR_TALENTS[] = { "Survival of the Fittest", "Natural Reaction" };
-        static constexpr uint32 BEAR_TALENT_PCT = 30;
-        if (std::any_of(knownNames.begin(), knownNames.end(), [](std::string const& known)
-            { return known == "Bear Form" || known == "Dire Bear Form"; }) && urand(1, 100) <= BEAR_TALENT_PCT)
+        if (pool.Bear && urand(1, 100) <= BEAR_TALENT_PCT)
         {
-            std::vector<std::pair<TalentEntry const*, uint8>> bear;
-            for (auto const* pool : { &candidates, &generic })
-                for (auto const& entry : *pool)
-                {
-                    std::string const name = FirstRankName(entry.first->RankID[0]);
-                    if (std::any_of(std::begin(BEAR_TALENTS), std::end(BEAR_TALENTS),
-                        [&name](char const* bearTalent) { return name == bearTalent; }))
-                        bear.push_back(entry);
-                }
+            std::vector<std::pair<TalentEntry const*, uint8>> bear = BearTalents(pool);
             if (!bear.empty())
             {
                 auto [talentInfo, currentRank] = bear[urand(0, uint32(bear.size() - 1))];
@@ -1574,28 +1611,25 @@ namespace
             }
         }
 
-        // About 70% of the rolls improve an ability the Hero knows (one for an ability's own SPECIFIC_WEIGHT times as
-        // likely as a scripted talent only for its class), the rest are talents for everyone that suit the role
-        // (stats, all damage or healing, defense...); either pool stands in when the other is empty.
-        constexpr uint32 LINKED_PCT = 70;
-        bool linked = !candidates.empty() && (generic.empty() || urand(1, 100) <= LINKED_PCT);
-        std::vector<std::pair<TalentEntry const*, uint8>>& pool = linked ? candidates : generic;
-        if (pool.empty())
+        bool linked = !pool.Candidates.empty() && (pool.Generic.empty() || urand(1, 100) <= LINKED_PCT);
+        std::vector<std::pair<TalentEntry const*, uint8>> const& from = linked ? pool.Candidates : pool.Generic;
+        if (from.empty())
             return false;
 
-        std::size_t pick = urand(0, uint32(pool.size() - 1));
+        std::size_t pick = urand(0, uint32(from.size() - 1));
         if (linked)
         {
             uint32 total = 0;
-            for (uint32 weight : weights)
+            for (uint32 weight : pool.Weights)
                 total += weight;
             uint32 roll = urand(1, total);
-            for (pick = 0; pick + 1 < weights.size() && roll > weights[pick]; ++pick)
-                roll -= weights[pick];
+            for (pick = 0; pick + 1 < pool.Weights.size() && roll > pool.Weights[pick]; ++pick)
+                roll -= pool.Weights[pick];
         }
-        auto [talentInfo, currentRank] = pool[pick];
+        auto [talentInfo, currentRank] = from[pick];
         LOG_DEBUG("module", "Wildcard: {} rolled talent {} ({}; {} linked, {} for the role)", player->GetName(),
-            FirstRankName(talentInfo->RankID[0]), linked ? "linked" : "role", candidates.size(), generic.size());
+            FirstRankName(talentInfo->RankID[0]), linked ? "linked" : "role", pool.Candidates.size(),
+            pool.Generic.size());
         return LearnTalentRank(player, talentInfo, currentRank, reveal, rollLevel);
     }
 }
@@ -2813,6 +2847,95 @@ namespace Wildcard
             return Weight(facts, ability) * RoleWeight(player, ability)
                 * (IsUtility(FirstRankName(ability.Ranks.front().SpellId)) ? UTILITY_WEIGHT : 1.0f);
         }
+    }
+
+    std::vector<TalentOdds> NextTalentOdds(Player* player, TalentOddsSummary& summary)
+    {
+        TalentPool const pool = BuildTalentPool(player);
+        summary = TalentOddsSummary();
+        summary.HeroRole = GetRole(player);
+        summary.Linked = uint32(pool.Candidates.size());
+        summary.ForRole = uint32(pool.Generic.size());
+
+        std::vector<TalentOdds> odds;
+        std::unordered_map<TalentEntry const*, std::size_t> index;
+        auto add = [&](std::pair<TalentEntry const*, uint8> const& entry, float chance) -> TalentOdds&
+        {
+            auto [it, added] = index.emplace(entry.first, odds.size());
+            if (added)
+            {
+                TalentOdds talent;
+                talent.Entry = entry.first;
+                talent.Rank = entry.second;
+                talent.Kind = 1;
+                talent.Weight = 1.0f;
+                SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(entry.first->RankID[0]);
+                talent.Speed = spellInfo && SpeedTalent(spellInfo);
+                odds.push_back(talent);
+            }
+            odds[it->second].Chance += chance;
+            return odds[it->second];
+        };
+        for (std::size_t i = 0; i < pool.Candidates.size(); ++i)
+        {
+            TalentOdds& talent = add(pool.Candidates[i], 0.0f);
+            talent.Kind = pool.Kinds[i];
+            talent.Weight = float(pool.Weights[i]);
+        }
+        for (auto const& entry : pool.Generic)
+            add(entry, 0.0f);
+
+        // GrantTalent's branches in turn: a Healer's healing ones, a bear tank's, then linked or for the role.
+        float rest = 1.0f;
+        if (summary.HeroRole == ROLE_HEALER)
+        {
+            std::vector<std::pair<TalentEntry const*, uint8>> heals;
+            std::vector<uint32> healWeights;
+            HealingTalents(pool, heals, healWeights);
+            if (!heals.empty())
+            {
+                summary.Heals = uint32(heals.size());
+                summary.HealPct = HEALER_HEALING_PCT;
+                float share = HEALER_HEALING_PCT / 100.0f, total = 0.0f;
+                for (uint32 weight : healWeights)
+                    total += float(weight);
+                for (std::size_t i = 0; i < heals.size(); ++i)
+                    add(heals[i], share * rest * float(healWeights[i]) / total).Healing = true;
+                rest *= 1.0f - share;
+            }
+        }
+        std::vector<std::pair<TalentEntry const*, uint8>> bear = BearTalents(pool);
+        if (!bear.empty())
+        {
+            summary.BearPct = BEAR_TALENT_PCT;
+            float share = BEAR_TALENT_PCT / 100.0f;
+            for (auto const& entry : bear)
+                add(entry, share * rest / float(bear.size())).Bear = true;
+            rest *= 1.0f - share;
+        }
+        float linked = pool.Candidates.empty() ? 0.0f : pool.Generic.empty() ? 1.0f : LINKED_PCT / 100.0f;
+        summary.LinkedPct = uint8(linked * 100.0f + 0.5f);
+        if (linked > 0.0f)
+        {
+            float total = 0.0f;
+            for (uint32 weight : pool.Weights)
+                total += float(weight);
+            for (std::size_t i = 0; i < pool.Candidates.size(); ++i)
+                add(pool.Candidates[i], rest * linked * float(pool.Weights[i]) / total);
+        }
+        if (linked < 1.0f && !pool.Generic.empty())
+            for (auto const& entry : pool.Generic)
+                add(entry, rest * (1.0f - linked) / float(pool.Generic.size()));
+
+        odds.erase(std::remove_if(odds.begin(), odds.end(), [](TalentOdds const& talent)
+            { return talent.Chance <= 0.0f; }), odds.end());
+        std::sort(odds.begin(), odds.end(), [](TalentOdds const& a, TalentOdds const& b)
+        {
+            if (a.Chance != b.Chance)
+                return a.Chance > b.Chance;
+            return a.Entry->RankID[0] < b.Entry->RankID[0];
+        });
+        return odds;
     }
 
     std::vector<AbilityOdds> NextAbilityOdds(Player* player, OddsSummary& summary)

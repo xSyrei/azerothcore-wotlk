@@ -1,14 +1,20 @@
 -- Emberforge Classless: the roll odds panel, to the left of the Classless window. Every ability the Hero's next
--- ability roll can give (Wildcard, src/wildcard.cpp NextAbilityOdds), likeliest first, with its exact chance and
--- weight; hovering one shows how its weight is made. For tuning the Wildcard rolls; the "Roll odds" button on the
--- window shows or hides it (kept per character).
+-- ability roll can give (Wildcard, src/wildcard.cpp NextAbilityOdds), or on the window's Talents tab every talent
+-- their next talent roll can give (NextTalentOdds), likeliest first, with its exact chance and weight; hovering one
+-- shows how its weight is made. For tuning the Wildcard rolls; the "Roll odds" button on the window shows or hides
+-- it (kept per character).
 --
 -- Prefix EFCL (src/classless.cpp):
---   to server     ODDS
+--   to server     ODDS, TODDS
 --   from server   W0,<role>,<candidates>,<heal-only %>,<kit need>,<no cooldown>,<off role>
 --                 W,<first rank id>.<weight x100>.<chance per million>.<role factor x10>.<school matches>.<bits>;...
 --                 WE    (bits: 1 builds on what you know, 2 resource match, 4 utility, 8 cooldown)
--- Asked for when the panel shows, and again (a moment later) when what you know, your role or a roll changes.
+--                 WT0,<role>,<linked>,<for the role>,<heals>,<heal %>,<bear %>,<linked %>
+--                 WT,<first rank id>.<rank>.<weight x100>.<chance per million>.<kind>.<bits>;...
+--                 WTE   (kind: 3 improves an ability you know, 2 its class's, 1 for your role; bits: 1 quickens
+--                        casts, 2 a Healer's healing one, 4 a bear tank's)
+-- Asked for when the panel shows or the tab changes, and again (a moment later) when what you know, your role or a
+-- roll changes.
 local UI = EmberforgeClasslessUI
 local window = EmberforgeClassless
 local PREFIX = "EFCL"
@@ -18,7 +24,8 @@ local MAX_ROWS = 23
 local visibleRows = MAX_ROWS
 local TAGS = { [2] = "Melee", [4] = "Ranged", [8] = "Healer", [16] = "Tank" }
 
-local odds = { list = {}, incoming = nil, summary = nil, offset = 0, asked = 0, waiting = false }
+local odds = { list = {}, incoming = nil, summary = nil, offset = 0, asked = 0, waiting = false, mode = "spells" }
+local TALENTS_TAB = 2           -- the window's right panel: Spells, Talents, Specs
 EmberforgeClasslessOdds = odds
 
 local panel = CreateFrame("Frame", "EmberforgeClasslessOddsPanel", window)
@@ -81,24 +88,60 @@ local function Percent(chance)
     return "<0.01%"
 end
 
+-- A talent's class and tree, by its first rank (data.talents: tab -> talents; data.trees: class -> order -> tab).
+local talentHomes = {}
+local function TalentHome(id)
+    if talentHomes[id] == nil then
+        talentHomes[id] = false
+        for class, trees in pairs(UI.data.trees) do
+            for order, tab in pairs(trees) do
+                for _, talent in ipairs(UI.data.talents[tab] or {}) do
+                    if talent.ranks and talent.ranks[1] == id then
+                        local tree = UI.TREES[class] and UI.TREES[class][order]
+                        talentHomes[id] = { class = class, tree = tree and tree[1] }
+                    end
+                end
+            end
+        end
+    end
+    return talentHomes[id] or nil
+end
+
 local function ClassOf(id)
     local ability = UI.data.abilities[id]
-    local info = ability and UI.CLASS_INFO[ability.class]
+    local class = ability and ability.class
+    local home = not class and odds.mode == "talents" and TalentHome(id)
+    class = class or (home and home.class)
+    local info = class and UI.CLASS_INFO[class]
     if not info then
         return "", 0.8, 0.8, 0.8
     end
     local color = info.color or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[info.token])
+    local name = home and home.tree and (home.tree .. " " .. info.name) or info.name
     if color and color.r then
-        return info.name, color.r, color.g, color.b
+        return name, color.r, color.g, color.b
     elseif color then
-        return info.name, color[1], color[2], color[3]
+        return name, color[1], color[2], color[3]
     end
-    return info.name, 0.8, 0.8, 0.8
+    return name, 0.8, 0.8, 0.8
 end
 
 -- How an ability's weight is made, factor by factor (src/wildcard.cpp: Weight, RoleWeight, UTILITY_WEIGHT).
 function odds.Factors(entry)
     local lines = {}
+    if entry.kind then          -- a talent (src/wildcard.cpp: TalentWeight, SPECIFIC_WEIGHT, SPEED_WEIGHT)
+        if entry.kind == 3 then
+            lines[#lines + 1] = { "Improves an ability you know", "x4" }
+        elseif entry.kind == 2 then
+            lines[#lines + 1] = { "Its class's (you have one of its abilities)", "x1" }
+        else
+            lines[#lines + 1] = { "For everyone, suits your role", "x1" }
+        end
+        if entry.speed and entry.kind == 3 then
+            lines[#lines + 1] = { "Quickens casts", "x3" }
+        end
+        return lines
+    end
     local role = entry.role / 10
     local roleText = role >= 3 and "your role's own work" or (role >= 1 and "other work your role may take"
         or "no role (for everyone)")
@@ -161,15 +204,30 @@ local function Row(index)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")    -- over the window: the panel is at the screen's left
         GameTooltip:SetHyperlink("spell:" .. entry.id)
         GameTooltip:AddLine(" ")
-        GameTooltip:AddDoubleLine("Chance on your next ability roll", Percent(entry.chance), 1, 0.82, 0, 1, 1, 1)
-        GameTooltip:AddDoubleLine("Weight", string.format("%.2f", entry.weight), 1, 0.82, 0, 1, 1, 1)
+        local on = entry.kind and "Chance on your next talent roll" or "Chance on your next ability roll"
+        GameTooltip:AddDoubleLine(on, Percent(entry.chance), 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:AddDoubleLine(entry.kind and "Weight in its pool" or "Weight", string.format("%.2f", entry.weight),
+            1, 0.82, 0, 1, 1, 1)
         for _, line in ipairs(odds.Factors(entry)) do
             GameTooltip:AddDoubleLine("  " .. line[1], line[2], 0.8, 0.8, 0.8, 0.8, 0.8, 0.8)
         end
-        if entry.cooldown then
+        if entry.kind then
+            local summary = odds.summary or {}
+            if entry.rank and entry.rank > 1 then
+                GameTooltip:AddLine(string.format("Comes at rank %d (its top)", entry.rank), 0.6, 0.6, 0.6)
+            end
+            if entry.healing then
+                GameTooltip:AddLine(string.format("In the Healer's healing pool (%d%% of your rolls): the chance adds"
+                    .. " both.", summary.healPct or 0), 0.6, 0.6, 0.6, true)
+            end
+            if entry.bear then
+                GameTooltip:AddLine(string.format("A bear tank's own (%d%% of your rolls): the chance adds both.",
+                    summary.bearPct or 0), 0.6, 0.6, 0.6, true)
+            end
+        elseif entry.cooldown then
             GameTooltip:AddLine("A cooldown (10 sec or more)", 0.6, 0.6, 0.6)
         end
-        if odds.summary and odds.summary.healOnly > 0 then
+        if not entry.kind and odds.summary and (odds.summary.healOnly or 0) > 0 then
             GameTooltip:AddLine(string.format("Your rolls are heals only %d%% of the time: the chance adds both.",
                 odds.summary.healOnly), 0.6, 0.6, 0.6, true)
         end
@@ -183,12 +241,34 @@ for i = 1, MAX_ROWS do
     Row(i)
 end
 
+local function TalentNotes(summary)
+    local text = {}
+    local role = UI.ROLE_NAMES[summary.role]
+    text[#text + 1] = role and ("Role: |cffffffff" .. role .. "|r") or "Role: |cffffffffnone chosen|r"
+    if summary.healPct > 0 then
+        text[#text + 1] = string.format("Healer: %d%% of rolls are a healing talent (%d of them), the rest as below.",
+            summary.healPct, summary.heals)
+    end
+    if summary.bearPct > 0 then
+        text[#text + 1] = string.format("Bear Form: %d%% of rolls are a bear tank's own.", summary.bearPct)
+    end
+    text[#text + 1] = string.format("%d%% improve what you know (%d), %d%% suit your role (%d).", summary.linkedPct,
+        summary.linked, summary.forRole > 0 and 100 - summary.linkedPct or 0, summary.forRole)
+    return text
+end
+
 function odds.Refresh()
+    local talents = odds.mode == "talents"
+    subtitle:SetText(talents and "Your next talent roll" or "Your next ability roll")
     local summary = odds.summary
     if not summary then
         notes:SetText("")
         footer:SetText("")
         empty:SetText(odds.waiting and "Asking the server..." or "")
+    elseif talents then
+        notes:SetText(table.concat(TalentNotes(summary), "\n"))
+        footer:SetText(string.format("%d talents can come", #odds.list))
+        empty:SetText(#odds.list == 0 and "No talent can come on your next roll." or "")
     else
         local text = {}
         local role = UI.ROLE_NAMES[summary.role]
@@ -242,7 +322,9 @@ function odds.Refresh()
             row.name:SetText(name or ("Spell " .. entry.id))
             local class, r, g, b = ClassOf(entry.id)
             row.name:SetTextColor(r, g, b)
-            row.info:SetText(string.format("%s%sweight %.2f", class, class ~= "" and " · " or "", entry.weight))
+            local kind = entry.kind and ({ "your role's", "its class's", "yours" })[entry.kind]
+            row.info:SetText(string.format("%s%s%sweight %.2f", class, class ~= "" and " · " or "",
+                kind and (kind .. " · ") or "", entry.weight))
             row.chance:SetText(Percent(entry.chance))
             row.bar:SetWidth(math.max(1, barWidth * entry.chance / top))
             row:Show()
@@ -277,14 +359,16 @@ function odds.Ask(soon)
     end
     odds.askAt = nil
     odds.waiting = true
-    UI.Send("ODDS")
+    UI.Send(odds.mode == "talents" and "TODDS" or "ODDS")
     if not odds.summary then
         odds.Refresh()
     end
 end
 
 panel:SetScript("OnShow", function()
-    odds.Ask()
+    if not odds.ViewChanged() then
+        odds.Ask()
+    end
 end)
 panel:SetScript("OnUpdate", function()
     if odds.askAt and GetTime() >= odds.askAt then
@@ -292,12 +376,46 @@ panel:SetScript("OnUpdate", function()
     end
 end)
 
+-- The window's right panel changed tab: talents on Talents, abilities otherwise. True when it asked anew.
+function odds.ViewChanged()
+    local mode = UI.view and UI.view.list == TALENTS_TAB and "talents" or "spells"
+    if mode == odds.mode then
+        return false
+    end
+    odds.mode, odds.list, odds.summary, odds.incoming, odds.offset = mode, {}, nil, nil, 0
+    if panel:IsShown() then
+        odds.Ask()
+        return true
+    end
+    odds.Refresh()
+    return false
+end
+
 function odds.OnMessage(message)
-    if message:sub(1, 3) == "W0," then
+    if message:sub(1, 4) == "WT0," then
+        local _, role, linked, forRole, heals, healPct, bearPct, linkedPct = strsplit(",", message)
+        odds.incoming = { talents = true, list = {}, summary = { role = tonumber(role) or 0,
+            linked = tonumber(linked) or 0, forRole = tonumber(forRole) or 0, heals = tonumber(heals) or 0,
+            healPct = tonumber(healPct) or 0, bearPct = tonumber(bearPct) or 0, linkedPct = tonumber(linkedPct) or 0 } }
+    elseif message:sub(1, 3) == "WT," and odds.incoming and odds.incoming.talents then
+        for entry in message:sub(4):gmatch("[^;]+") do
+            local id, rank, weight, chance, kind, bits = strsplit(".", entry)
+            bits = tonumber(bits) or 0
+            tinsert(odds.incoming.list, { id = tonumber(id), rank = tonumber(rank) or 1,
+                weight = (tonumber(weight) or 0) / 100, chance = (tonumber(chance) or 0) / 1000000,
+                kind = tonumber(kind) or 1, speed = bits % 2 == 1, healing = bits % 4 >= 2, bear = bits % 8 >= 4 })
+        end
+    elseif message == "WTE" and odds.incoming and odds.incoming.talents then
+        if odds.mode == "talents" then
+            odds.list, odds.summary, odds.waiting = odds.incoming.list, odds.incoming.summary, false
+            odds.Refresh()
+        end
+        odds.incoming = nil
+    elseif message:sub(1, 3) == "W0," then
         local _, role, _, healOnly, kitNeed, noCooldown, offRole = strsplit(",", message)
         odds.incoming = { list = {}, summary = { role = tonumber(role) or 0, healOnly = tonumber(healOnly) or 0,
             kitNeed = tonumber(kitNeed) or 0, noCooldown = noCooldown == "1", offRole = offRole == "1" } }
-    elseif message:sub(1, 2) == "W," and odds.incoming then
+    elseif message:sub(1, 2) == "W," and odds.incoming and not odds.incoming.talents then
         for entry in message:sub(3):gmatch("[^;]+") do
             local id, weight, chance, role, schools, bits = strsplit(".", entry)
             bits = tonumber(bits) or 0
@@ -306,11 +424,15 @@ function odds.OnMessage(message)
                 schools = tonumber(schools) or 0, buildsOn = bits % 2 == 1, resource = bits % 4 >= 2,
                 utility = bits % 8 >= 4, cooldown = bits % 16 >= 8 })
         end
-    elseif message == "WE" and odds.incoming then
-        odds.list, odds.summary, odds.incoming, odds.waiting = odds.incoming.list, odds.incoming.summary, nil, false
-        odds.Refresh()
-    elseif panel:IsShown() and (message == "KE" or message:sub(1, 2) == "S," or message:sub(1, 2) == "G,"
-        or message:sub(1, 2) == "K,") then
+    elseif message == "WE" and odds.incoming and not odds.incoming.talents then
+        if odds.mode == "spells" then
+            odds.list, odds.summary, odds.waiting = odds.incoming.list, odds.incoming.summary, false
+            odds.Refresh()
+        end
+        odds.incoming = nil
+    elseif panel:IsShown() and (message == "KE" or message == "RE" or message:sub(1, 2) == "S,"
+        or message:sub(1, 2) == "G," or message:sub(1, 2) == "H," or message:sub(1, 2) == "K,"
+        or message:sub(1, 2) == "R,") then
         odds.Ask(true)      -- what you know, your role or a roll changed
     end
 end
@@ -347,10 +469,10 @@ end)
 toggle:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
     GameTooltip:AddLine("Roll odds")
-    GameTooltip:AddLine("Every ability your next Wildcard ability roll can give, with its exact chance and weight.",
-        1, 1, 1, true)
-    GameTooltip:AddLine("Not shown: a slotted Skill Card (it comes instead of the roll), the level 60 capstone roll"
-        .. " and rerolls (the ability rerolled away counts as gone).", 0.7, 0.7, 0.7, true)
+    GameTooltip:AddLine("Every ability your next Wildcard ability roll can give, with its exact chance and weight."
+        .. " On the Talents tab: every talent your next talent roll can give.", 1, 1, 1, true)
+    GameTooltip:AddLine("Not shown: a slotted Skill or Talent Card (it comes instead of the roll), the level 60"
+        .. " capstone roll and rerolls (what is rerolled away counts as gone).", 0.7, 0.7, 0.7, true)
     GameTooltip:Show()
 end)
 toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)

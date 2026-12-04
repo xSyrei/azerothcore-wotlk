@@ -679,6 +679,7 @@ Widget.GetHeight = Widget.GetHeight or function() return 500 end
 dofile(ADDON:gsub("Emberforge_Classless%.lua$", "Odds.lua"))
 local odds = EmberforgeClasslessOdds
 check(odds and odds.panel and odds.toggle, "the odds panel loads")
+specs.listTabs[1]:Click()      -- on Spells (the Talents key above opened the window on Talents): ability odds
 frame:Hide()
 odds.Update()
 before = #sent
@@ -718,6 +719,35 @@ odds.toggle:Click()
 check(not odds.panel.shown and EmberforgeClasslessDB.hideOdds, "the button hides the panel, remembered")
 odds.toggle:Click()
 check(odds.panel.shown and not EmberforgeClasslessDB.hideOdds, "and shows it again")
+
+-- The Talents tab: the panel shows the next talent roll's odds instead.
+specs.listTabs[2]:Click()
+check(odds.mode == "talents" and lastSent() == "TODDS" and #odds.list == 0, "the Talents tab asks for talent odds")
+odds.OnMessage("WT0,1,40,25,0,0,30,70")
+odds.OnMessage("WT,12834.3.1200.180000.3.1;16462.5.100.20000.1.0")
+odds.OnMessage("WT,16929.3.100.150000.2.4")
+odds.OnMessage("WE")
+check(#odds.list == 0, "a stray ability list's end is not taken for the talents")
+odds.OnMessage("WTE")
+check(#odds.list == 3 and odds.list[1].id == 12834 and odds.list[1].kind == 3 and odds.list[1].speed
+    and odds.list[1].rank == 3 and odds.list[1].weight == 12 and math.abs(odds.list[1].chance - 0.18) < 1e-9,
+    "the talent odds listed with their kind, rank and weight")
+check(odds.list[3].bear and not odds.list[3].healing and odds.list[2].kind == 1, "talent bits: bear tank's own")
+factors = odds.Factors(odds.list[1])
+check(#factors == 2 and factors[1][2] == "x4" and factors[2][2] == "x3", "a talent's weight: its ability's own, quick")
+check(rowsUp[1].chance.text == "18.0%" and rowsUp[1].info.text:find("yours") and rowsUp[2].info.text:find("role"),
+    "talent rows show the chance and the pool")
+check(notesUp.text:find("Bear Form: 30%%") and notesUp.text:find("70%% improve what you know %(40%)")
+    and notesUp.text:find("30%% suit your role %(25%)"), "the notes explain the talent roll")
+check(upvalues(odds.Refresh).subtitle.text == "Your next talent roll", "the subtitle names the talent roll")
+before = #sent
+odds.OnMessage("RE")
+check(#sent == before and odds.askAt ~= nil, "a talent change asks again a moment later")
+odds.askAt = 0
+odds.panel.scripts.OnUpdate(odds.panel)
+check(lastSent() == "TODDS", "and asks for the talents again")
+specs.listTabs[1]:Click()
+check(odds.mode == "spells" and lastSent() == "ODDS", "back on Spells: the ability odds again")
 
 print(failures == 0 and "\nAll checks passed" or ("\n" .. failures .. " check(s) failed"))
 os.exit(failures == 0 and 0 or 1)

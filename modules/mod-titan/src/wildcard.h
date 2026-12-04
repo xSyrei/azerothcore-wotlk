@@ -146,6 +146,31 @@ namespace Wildcard
         bool NoCooldown = false;    // two cooldowns in a row: no cooldown next
     };
     std::vector<AbilityOdds> NextAbilityOdds(Player* player, OddsSummary& summary);
+    // The same for the next talent roll (GrantTalent; a slotted Talent Card waiting comes first, as for abilities).
+    struct TalentOdds
+    {
+        TalentEntry const* Entry = nullptr;
+        uint8 Rank = 0;             // the rank it comes at (from 0: its top)
+        float Weight = 0.0f;        // in its pool: an ability's own 4 (12 quickening casts), a class's scripted 1,
+                                    // one for the role 1
+        float Chance = 0.0f;
+        uint8 Kind = 0;             // 3 improves an ability the Hero knows, 2 a scripted one of a class they have,
+                                    // 1 for everyone that suits the role
+        bool Speed = false;         // quickens casts (x3)
+        bool Healing = false;       // in a Healer's healing pool
+        bool Bear = false;          // a bear tank's own
+    };
+    struct TalentOddsSummary
+    {
+        Role HeroRole = ROLE_NONE;
+        uint32 Linked = 0;          // talents improving what the Hero knows
+        uint32 ForRole = 0;         // talents for everyone that suit the role
+        uint32 Heals = 0;           // a Healer's healing talents
+        uint8 HealPct = 0;          // the share of rolls a healing one (a Healer with any)
+        uint8 BearPct = 0;          // the share of rolls a bear tank's own (Bear Form known, one still to come)
+        uint8 LinkedPct = 0;        // of the rest, the share improving what the Hero knows
+    };
+    std::vector<TalentOdds> NextTalentOdds(Player* player, TalentOddsSummary& summary);
     // The active specialization's next slotted card not yet come (a Skill Card for GrantSlotted, a Talent Card for
     // GrantSlottedTalent), as a level-up roll gives it: the ability (nullptr: none waiting the Hero can learn now) /
     // whether one came. Rerolls give these first, until every slotted card has come.

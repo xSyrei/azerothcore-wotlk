@@ -380,6 +380,30 @@ namespace Classless
         SendAddon(player, "WE");
     }
 
+    // The next talent roll's odds (the panel's Talents view): WT0,<role>,<linked>,<for the role>,<heals>,<heal %>,
+    // <bear %>,<linked %>, then WT,<first rank spell>.<rank>.<weight x100>.<chance per million>.<kind>.<bits>;...
+    // (rank from 1; kind 3 an ability's own, 2 its class's, 1 the role's; bits 1 quickens casts, 2 a Healer's
+    // healing one, 4 a bear tank's), then WTE.
+    void SendTalentOdds(Player* player)
+    {
+        if (!Wildcard::IsHero(player))
+            return;
+        Wildcard::TalentOddsSummary summary;
+        std::vector<Wildcard::TalentOdds> odds = Wildcard::NextTalentOdds(player, summary);
+        std::vector<std::string> items;
+        items.reserve(odds.size());
+        for (Wildcard::TalentOdds const& entry : odds)
+        {
+            uint8 bits = (entry.Speed ? 1 : 0) | (entry.Healing ? 2 : 0) | (entry.Bear ? 4 : 0);
+            items.push_back(Acore::StringFormat("{}.{}.{}.{}.{}.{}", entry.Entry->RankID[0], entry.Rank + 1,
+                uint32(entry.Weight * 100.0f + 0.5f), uint32(entry.Chance * 1000000.0f + 0.5f), entry.Kind, bits));
+        }
+        SendAddon(player, Acore::StringFormat("WT0,{},{},{},{},{},{},{}", uint32(summary.HeroRole), summary.Linked,
+            summary.ForRole, summary.Heals, summary.HealPct, summary.BearPct, summary.LinkedPct));
+        SendBatched(player, "WT,", items, ';');
+        SendAddon(player, "WTE");
+    }
+
     void Open(Player* player)
     {
         SendAddon(player, "O");
@@ -422,6 +446,8 @@ public:
             SendList(player);
         else if (request == "ODDS")
             Classless::SendOdds(player);
+        else if (request == "TODDS")
+            Classless::SendTalentOdds(player);
         else if (request.starts_with("PICK,"))
         {
             if (Optional<uint32> spellId = Acore::StringTo<uint32>(request.substr(5)))
