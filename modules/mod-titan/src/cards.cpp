@@ -87,7 +87,6 @@ namespace
     constexpr uint32 ITEM_TALENT_PACK = 910011;
     constexpr uint32 ITEM_GOLDEN_SKILL_PACK = 910012;
     constexpr uint32 ITEM_GOLDEN_TALENT_PACK = 910013;
-    constexpr uint32 NPC_SILAS = 910110;
     constexpr float NPC_RANGE = 15.0f;
 
     enum Kind : uint8

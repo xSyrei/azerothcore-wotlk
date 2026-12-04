@@ -46,8 +46,6 @@ The Rune of the Stormbound Conduit (the "Rune of the Stormbound Conduit" concept
 - 90752 Stormbound Arc: a secondary arc's Nature damage (its amount set by the script, no caster modifiers), a
   strike of lightning where it lands;
 - 90753 its look: Chain Lightning's bolt from the enemy it leaves to the next (cast by that enemy, no effect);
-- 90754 Lightning Shield: a retaliation the rune makes (Distant Conductor, Storm Within): the Hero's Lightning
-  Shield rank's damage, its spell power share through spell_bonus_data; a bolt from the sky;
 - 90760-90768 its nine modifiers' markers (Arcs, Lightning Shield, Surge: 3 each), hidden.
 
 The Rune of Echoing Thunder (the "Rune of Echoing Thunder" concept doc), 90770 on:
@@ -93,7 +91,7 @@ The five after them (their own concept docs), each with its markers 20 on from i
   and damage 90894-90895, their looks 90896-90897, Sunburst's 90898, Sacred Ground 90899, Radiant Ward 90900;
 - the Hollow Congregation, 90920: the echo's look 90921, Hollow Flay 90922, the barrage's bolt 90923, Accusation
   90924, Last Word 90925, Shadow Mend 90926;
-- the Shattered Sun, 90950: Sunshard 90951 (stacks), Frozen Core 90952, Shatter 90953 and its look 90954, Second
+- the Shattered Sun, 90950: Sunshard 90951 (stacks), Shatter 90953 and its look 90954, Second
   Sunrise 90955 and its look 90956, Scalding Ground 90957;
 - the Spectral Blade, 90980: Phantom Strike 90981, Open Wound 90983 and its tick 90984, Vanishing Act 90985, Marked
   for Murder 90986; modifiers' markers 91120-91128;
@@ -149,7 +147,7 @@ SHOCKWAVE, THUNDER_CLAP = 46968, 6343
 VISUAL_SHOCKWAVE, VISUAL_THUNDER_BURST, VISUAL_THUNDER_HIT = 10703, 7449, 145
 SPELL_ATTR2_CANT_CRIT = 0x20000000
 DURATION_6S_INDEX = 32
-LIGHTNING_BOLT, CHAIN_LIGHTNING, LIGHTNING_SHIELD_DAMAGE = 403, 421, 26364
+LIGHTNING_BOLT, CHAIN_LIGHTNING = 403, 421
 # Client SpellVisuals the Stormbound Conduit borrows (impact or state only: nothing on the Hero): a crackle looping
 # on the chest (Shredder Aura's), a bolt from the sky (Storm's Fury's Call Lightning), and Chain Lightning's strike
 # with a bolt from the sky.
@@ -500,15 +498,6 @@ SPELLS += [
         'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1,
                         'RealPointsPerLevel': 0.0, 'ChainTarget': 0, 'TargetA': TARGET_UNIT_TARGET_ANY,
                         'TargetB': 0}},
-        'clear': [2, 3],
-    },
-    {
-        'id': 90754, 'copy': LIGHTNING_SHIELD_DAMAGE, 'name': 'Lightning Shield',
-        'icon': 'Spell_Nature_LightningShield',
-        'description': 'A Lightning Shield retaliation.', 'tooltip': '',
-        'set': {**HARMFUL, 'Speed': 0.0, 'SchoolMask': NATURE, 'SpellVisual': VISUAL_SKY_STRIKE},
-        'effects': {1: {'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0, 'ChainTarget': 0,
-                        'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
         'clear': [2, 3],
     },
 ]
@@ -874,8 +863,6 @@ SPELLS += [
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**harmful(90951, 'Sunshard', 'Ability_Mage_LivingBomb', 'A Sunshard: Frostbolt fractures it.',
                DURATION_15S, aura(AURA_DUMMY, 1, 0), FIRE, key='Sunshard')},
-    harmful(90952, 'Frozen Core', 'Ability_Mage_FrostFireBolt', 'Movement speed reduced by 40%.',
-            DURATION_6S, aura(AURA_MOD_DECREASE_SPEED, -40, 0), FROSTFIRE, key='BrokenCore'),
     strike(90953, 'Shatter', 'Spell_Frost_FrostNova', FROSTFIRE),
     look(90954, 'Shatter', 'Spell_Frost_FrostNova', VISUAL_FROST_NOVA),
     strike(90955, 'Second Sunrise', 'Spell_Fire_SoulBurn', FROSTFIRE),
@@ -1174,7 +1161,6 @@ VISUALS.update({
         'state': (15728, {KIT_CHEST: FX_SHADOW_DANCE, KIT_BASE: FX_SHADOW_BASE, 'sound': None, 'procs': False})}},
     'PhantomStrikeLook': {'copy': 4159, 'id': 16790, 'clear': ('precast', 'cast'), 'kits': {
         'impact': (15729, {KIT_CHEST: FX_SHADOW_HIGH_IMPACT, KIT_BASE: FX_SHADOWSTEPS})}},
-    'BrokenCore': {'copy': 9963, 'id': 16783, 'clear': ('precast', 'cast', 'impact'), 'kits': {}},
 })
 
 ICONS = [RUNE_ICON, PARAGON_ICON, STORM_ICON, THUNDER_ICON, WELLSPRING_ICON, MIST_ICON,
@@ -1477,7 +1463,6 @@ DRUID_FAMILY = 7
 WRATH_FLAG, STARFIRE_FLAG = 0x1, 0x4
 AURA_MOD_HEALING_PCT = 118                  # healing taken, %
 VISUAL_STARFALL_STAR, VISUAL_LUNAR_ECLIPSE, VISUAL_SOLAR_ECLIPSE = 11040, 11567, 12705
-VISUAL_DEMORALIZING_ROAR = 3949
 
 
 def druid_mod(spell_id, name, icon, text, duration, flag, mods, charges=0):
@@ -1541,16 +1526,7 @@ SPELLS += [
     absorb(91341, "Ursoc's Guard", URSOC_ICON, DURATION_6S),
     {**strike(91342, "Ursoc's Blow", 'Ability_Druid_Maul', PHYSICAL), 'visual': 'WakeAftershockLook'},
     look(91343, "Ursoc's Blow", URSOC_ICON, VISUAL_SHOCKWAVE),
-    {**buff(91344, 'Lasting Stand', 'Spell_Nature_StoneClawTotem', 'Healing received increased by 25%.', DURATION_10S,
-            {1: aura(AURA_MOD_HEALING_PCT, 25, ALL_SCHOOLS)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_10S}},
-    {**buff(91345, 'Moving Mountain', 'Ability_Druid_Dash', 'Movement speed increased by 40%.', DURATION_6S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 40, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     absorb(91346, 'Enduring Champion', URSOC_ICON, DURATION_8S),
-    harmful(91347, "Challenger's Roar", 'Ability_Druid_ChallangingRoar', 'Damage done reduced by 20%.', DURATION_6S,
-            aura(AURA_MOD_DAMAGE_PERCENT_DONE, -20, ALL_SCHOOLS), PHYSICAL),
-    look(91359, "Mountain's Roar", 'Ability_Druid_DemoralizingRoar', VISUAL_DEMORALIZING_ROAR),
 ]
 for _spell in SPELLS:
     if _spell['id'] in (91301, 91303, 91323, 91324, 91326, 91339, 91342):
@@ -1721,8 +1697,6 @@ SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
             DURATION_10S, aura(AURA_DUMMY, 1, 0), FROST),
-    harmful(91442, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
-            DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
     strike(91443, 'Shatter', 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
     dot(91444, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(91445, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST),
@@ -1738,12 +1712,6 @@ SPELLS += [
          'Your Icy Touch, in Cat Form too, lays Frozen Prey: your next Shred or Mangle on the victim shatters it for '
          '200% of your attack power as Frost damage.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91460, 'Frozen Trail', 'Spell_Frost_FrostNova', FROST),
-    harmful(91461, 'Frozen Trail', 'Spell_Frost_FrostNova', 'Movement slowed by 30%.', DURATION_2S,
-            aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
-    {**buff(91462, 'Cold Blood', 'Spell_Frost_ColdHearted',
-            'Your next Ferocious Bite on the shattered enemy deals 20% more damage.', DURATION_5S,
-            {1: aura(AURA_DUMMY, 1, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
 ]
 # The shocks' empowered strikes: Flame Shock's Kindled (Blazing Strike, its bleed; Fiery Explosion, a Fire Nova),
 # Frost Shock's Frostbitten (Frostfang Strike, Frostbite and its slow; Glacial Burst, a Frost Nova, and its slow).
@@ -3303,7 +3271,7 @@ for _spell in SPELLS:
 # Blizzard's own looks for the runes' spells that had none (SpellVisual ids of existing spells; no new art):
 # hits by school, damage and healing over time, slows, marks on enemies and buffs on the Hero.
 BORROWED_VISUALS = {
-    6: (91183, 91307, 91345, 91408, 91427, 91446, 91508, 91841),  # Sprint: speed
+    6: (91183, 91307, 91408, 91427, 91446, 91508, 91841),  # Sprint: speed
     32: (90794, 90813, 93143, 93192),  # Rejuvenation: Nature heals over time
     280: (91287, 91710),  # Renew: Holy heals over time
     68: (90736, 90777, 91184),  # Earthbind: slows
@@ -3315,12 +3283,12 @@ BORROWED_VISUALS = {
     1263: (91203, 91302, 91325),  # Moonfire: Arcane damage over time
     # Clearcasting: empowerments
     2736: (90701, 90707, 90987, 91180, 91201, 91206, 91223, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381,
-           91386, 91428, 91448, 91462, 91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
+           91386, 91428, 91448, 91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
            91811, 91812, 91835, 91836, 91839, 91843, 91844, 91865, 91887, 91888, 91913, 91915, 93090, 93095, 93269,
            93293),
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90844, 90865, 90926, 91178),  # Flash Heal: heals
-    3239: (90733, 91308, 91322, 91347, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
+    3239: (90733, 91308, 91322, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
     3444: (91919,),  # Earth Shock: Nature hits
     3445: (91246, 91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
     4599: (90705, 91182),  # Death Wish: damage done
@@ -3329,9 +3297,9 @@ BORROWED_VISUALS = {
     7906: (91174,),  # Ice Lance: Frost hits
     8629: (90841, 91735, 91739),  # Corruption: Shadow damage over time
     10692: (93265,),  # Living Bomb: a Fire mark
-    11956: (90706, 90735, 91344, 91502, 91540),  # Sacred Shield: defences
+    11956: (90706, 90735, 91502, 91540),  # Sacred Shield: defences
     # Chains of Ice: Frost marks, slows and damage over time
-    12328: (90839, 91224, 91226, 91441, 91442, 91444, 91447, 91461, 91470, 91472, 91474, 91505, 91763, 91810, 93221),
+    12328: (90839, 91224, 91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 93221),
     12994: (93190,),  # Riptide: the Wellspring
     13635: (91172,),  # Arcane hits
 }
@@ -3913,7 +3881,7 @@ BATCH2_SPELLS += [
          'Your next Bound Spell is instant, free, deals 100% more and bursts around its target.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94438, 'Sigil-bound', 'Spell_Arcane_MindMastery',
-            "Bound by a Spell Sigil: the Spellblade's Bound Spells cash in on it.", DURATION_10S,
+            "Bound by a Spell Sigil: the Spellblade's Bound Spell cashes in on it.", DURATION_10S,
             aura(AURA_DUMMY, 1, 0), ARCANE_SCHOOL),
     *[strike(first + i, name, icon, school, visual) for first, name, schools in (
         (94439, 'Spellstrike', ((FIRE, 'Spell_Fire_FlameBolt', 143), (FROST, 'Spell_Frost_FrostBolt02', 7906),
@@ -3925,14 +3893,6 @@ BATCH2_SPELLS += [
         (94515, 'Unleashed', ((NATURE, 'Spell_Nature_StormReach', 173), (SHADOW, 'Spell_Shadow_ShadowFury', 3057),
                               (HOLY, 'Spell_Holy_HolyNova', 7250))))
       for i, (school, icon, visual) in enumerate(schools)],
-    *[strike(94518 + i, name, SPELLBLADE_ICON, school, visual) for i, (name, school, visual) in enumerate((
-        ('Frostfire', FIRE | FROST, 12253), ('Spellfire', FIRE | ARCANE_SCHOOL, 9947),
-        ('Firestorm', FIRE | NATURE, 10692), ('Shadowflame', FIRE | SHADOW, 10689), ('Holyfire', FIRE | HOLY, 3400),
-        ('Spellfrost', FROST | ARCANE_SCHOOL, 7906), ('Froststorm', FROST | NATURE, 36),
-        ('Shadowfrost', FROST | SHADOW, 9152), ('Holyfrost', FROST | HOLY, 3643),
-        ('Astral', ARCANE_SCHOOL | NATURE, 1264), ('Spellshadow', ARCANE_SCHOOL | SHADOW, 3076),
-        ('Divine', ARCANE_SCHOOL | HOLY, 324), ('Plague', NATURE | SHADOW, 3444),
-        ('Holystorm', NATURE | HOLY, 126), ('Twilight', SHADOW | HOLY, 8069)))],
     buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 20%.', DURATION_6S,
          {1: aura(AURA_MOD_MELEE_HASTE, 20, 0)}),
     absorb(94446, 'Warding Steel', 'Spell_Arcane_ArcaneResilience', DURATION_10S),

@@ -1,10 +1,10 @@
 -- The Spellblade's Bind Spell School window (src/runes.cpp, addon whispers with prefix EFRN).
 --
--- Bind Spell School cast, the server sends "SB,open,twin,main,off" (the Bound Spells, their ranks known, 0 none),
--- then the spells the Hero may bind in pieces ("SBL,id:school,...": an addon message holds 255 characters) and
--- "SBE". The window shows them by school; a click picks the main hand's Bound Spell, and with Twin Bind a right click
--- the off hand's (another spell). Bind sends "BIND,main[,off]". /spellblade asks for the list ("BINDLIST") and opens
--- it: before the first bind it takes a pick anytime, after it only while Bind Spell School's window is open.
+-- Bind Spell School cast, the server sends "SB,open,bound" (the Bound Spell, its rank known, 0 none), then the
+-- spells the Hero may bind in pieces ("SBL,id:school,...": an addon message holds 255 characters) and "SBE". The
+-- window shows them by school; a click picks the Bound Spell. Bind sends "BIND,id". /spellblade asks for the list
+-- ("BINDLIST") and opens it: before the first bind it takes a pick anytime, after it only while Bind Spell School's
+-- window is open.
 
 local PREFIX = "EFRN"
 local SCHOOLS = {
@@ -17,8 +17,7 @@ local SCHOOLS = {
 }
 local COLUMNS, SIZE, GAP = 8, 36, 6
 
-local bind = { open = false, twin = false, bound = { 0, 0 }, pick = { 0, 0 }, spells = {}, incoming = nil,
-    show = false }
+local bind = { open = false, bound = 0, pick = 0, spells = {}, incoming = nil, show = false }
 
 local function Send(message)
     if SendAddonMessage and UnitName then
@@ -59,10 +58,10 @@ local function Sort(spells)
     end)
 end
 
-local frame, buttons, hands, bindButton, hint
+local frame, buttons, slot, bindButton, hint
 
-local function PickOf(hand)
-    return bind.pick[hand] ~= 0 and bind.pick[hand] or bind.bound[hand]
+local function Pick()
+    return bind.pick ~= 0 and bind.pick or bind.bound
 end
 
 local function Refresh()
@@ -86,23 +85,14 @@ local function Refresh()
             button.mark = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             button.mark:SetPoint("BOTTOMRIGHT", -1, 1)
             button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            button:SetScript("OnClick", function(self, mouse)
-                local hand = (mouse == "RightButton" and bind.twin) and 2 or 1
-                local other = hand == 1 and 2 or 1
-                bind.pick[hand] = self.spell
-                if PickOf(other) == self.spell then
-                    bind.pick[other] = 0
-                    if other == 2 then
-                        bind.bound[2] = 0
-                    end
-                end
+            button:SetScript("OnClick", function(self)
+                bind.pick = self.spell
                 Refresh()
             end)
             button:SetScript("OnEnter", function(self)
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 GameTooltip:SetHyperlink("spell:" .. self.spell)
-                GameTooltip:AddLine(bind.twin and "Left click: main hand. Right click: off hand." or
-                    "Click to choose.", 0.5, 0.8, 1)
+                GameTooltip:AddLine("Click to choose.", 0.5, 0.8, 1)
                 GameTooltip:Show()
             end)
             button:SetScript("OnLeave", function()
@@ -116,41 +106,31 @@ local function Refresh()
         button.icon:SetTexture(SpellIcon(spell.id))
         local color = SCHOOLS[spell.school] and SCHOOLS[spell.school].color or { 1, 1, 1 }
         button.border:SetVertexColor(color[1], color[2], color[3])
-        local main, off = PickOf(1) == spell.id, bind.twin and PickOf(2) == spell.id
-        button.border:SetAlpha((main or off) and 1 or 0.35)
-        button.mark:SetText(main and "M" or off and "O" or "")
+        local picked = Pick() == spell.id
+        button.border:SetAlpha(picked and 1 or 0.35)
+        button.mark:SetText(picked and "*" or "")
         button:Show()
     end
     for i = #bind.spells + 1, #buttons do
         buttons[i]:Hide()
     end
-    for hand = 1, 2 do
-        local id = PickOf(hand)
-        local slot = hands[hand]
-        if hand == 1 or bind.twin then
-            slot:Show()
-        else
-            slot:Hide()
+    local id = Pick()
+    slot.icon:SetTexture(id ~= 0 and SpellIcon(id) or "Interface\\Icons\\INV_Misc_QuestionMark")
+    local school
+    for _, spell in ipairs(bind.spells) do
+        if spell.id == id then
+            school = SCHOOLS[spell.school]
         end
-        slot.icon:SetTexture(id ~= 0 and SpellIcon(id) or "Interface\\Icons\\INV_Misc_QuestionMark")
-        local school
-        for _, spell in ipairs(bind.spells) do
-            if spell.id == id then
-                school = SCHOOLS[spell.school]
-            end
-        end
-        slot.text:SetText((hand == 1 and "Main hand: " or "Off hand: ")
-            .. (id ~= 0 and SpellName(id) .. (school and (" (" .. school.name .. ")") or "") or "none"))
     end
-    local changed = bind.pick[1] ~= 0 or bind.pick[2] ~= 0
-    local ready = PickOf(1) ~= 0 and (not bind.twin or PickOf(2) ~= 0)
-    if ready and (changed or bind.bound[1] == 0) and (bind.open or bind.bound[1] == 0) then
+    slot.text:SetText("Bound Spell: "
+        .. (id ~= 0 and SpellName(id) .. (school and (" (" .. school.name .. ")") or "") or "none"))
+    if id ~= 0 and (bind.pick ~= 0 or bind.bound == 0) and (bind.open or bind.bound == 0) then
         bindButton:Enable()
     else
         bindButton:Disable()
     end
     hint:SetText(#bind.spells == 0 and "You know no damage spell your blade can take." or
-        (bind.open or bind.bound[1] == 0) and "Choose the spell your blade carries." or
+        (bind.open or bind.bound == 0) and "Choose the spell your blade carries." or
         "Cast Bind Spell School to change your Bound Spell.")
 end
 
@@ -176,27 +156,22 @@ local function Build()
     close:SetPoint("TOPRIGHT", -4, -4)
     hint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     hint:SetPoint("TOP", 0, -42)
-    hands = {}
-    for hand = 1, 2 do
-        local slot = CreateFrame("Frame", nil, frame)
-        Size(slot, 220, 22)
-        slot:SetPoint("TOPLEFT", 20 + (hand - 1) * 170, -60)
-        slot.icon = slot:CreateTexture(nil, "ARTWORK")
-        Size(slot.icon, 20, 20)
-        slot.icon:SetPoint("LEFT")
-        slot.text = slot:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        slot.text:SetPoint("LEFT", slot.icon, "RIGHT", 4, 0)
-        slot.text:SetWidth(140)
-        slot.text:SetJustifyH("LEFT")
-        hands[hand] = slot
-    end
+    slot = CreateFrame("Frame", nil, frame)
+    Size(slot, 300, 22)
+    slot:SetPoint("TOPLEFT", 20, -60)
+    slot.icon = slot:CreateTexture(nil, "ARTWORK")
+    Size(slot.icon, 20, 20)
+    slot.icon:SetPoint("LEFT")
+    slot.text = slot:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    slot.text:SetPoint("LEFT", slot.icon, "RIGHT", 4, 0)
+    slot.text:SetWidth(270)
+    slot.text:SetJustifyH("LEFT")
     bindButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     Size(bindButton, 120, 24)
     bindButton:SetPoint("BOTTOM", 0, 18)
     bindButton:SetText("Bind")
     bindButton:SetScript("OnClick", function()
-        local main, off = PickOf(1), bind.twin and PickOf(2) or 0
-        Send("BIND," .. main .. (off ~= 0 and ("," .. off) or ""))
+        Send("BIND," .. Pick())
         frame:Hide()
     end)
     buttons = {}
@@ -206,8 +181,8 @@ local function OnMessage(message)
     local parts = Split(message, ",")
     local kind = parts[1]
     if kind == "SB" then
-        bind.open, bind.twin = parts[2] == "1", parts[3] == "1"
-        bind.bound = { tonumber(parts[4]) or 0, tonumber(parts[5]) or 0 }
+        bind.open = parts[2] == "1"
+        bind.bound = tonumber(parts[3]) or 0
         bind.incoming = {}
         if bind.open then
             bind.show = true
@@ -221,7 +196,7 @@ local function OnMessage(message)
         end
     elseif kind == "SBE" and bind.incoming then
         bind.spells, bind.incoming = bind.incoming, nil
-        bind.pick = { 0, 0 }
+        bind.pick = 0
         Sort(bind.spells)
         if not frame then
             Build()

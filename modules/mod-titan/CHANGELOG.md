@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-04: Cleanup of retired rune data
+
+- **The Bind Spell School window shows one Bound Spell.** The leftover main-hand and off-hand slots from Twin Bind
+  are gone. Update your client patch: an older patch can no longer bind a spell.
+- **Retired spells removed:** spells left over from older rune designs that nothing used anymore (Twin Bind's 15
+  fused Unleashed spells, and a few auras and strikes from earlier designs of the Stormbound Conduit, Shattered
+  Sun, Ursoc's Champion and Whitefang). Nothing you play changes.
+
 ## 2026-12-04: Loot follows your role and your weapons
 
 - **Ranged casters got Strength and Agility gear from the Firepit.** Firepit loot chose caster or hunter gear by

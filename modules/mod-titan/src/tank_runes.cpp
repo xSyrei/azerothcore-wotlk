@@ -119,7 +119,6 @@ namespace
         SPELL_MAGMA_STRIKE          = 91506,
         SPELL_MAGMA_GROUND          = 91507,
         SPELL_STRIDING_HEART        = 91508,
-        SPELL_STONEBLOOD_LASH       = 91509,
         SPELL_BIND_GUARDIAN         = 91520,
         SPELL_COVENANT_ARMOR        = 91521,
         SPELL_COVENANT_PACT         = 91522,

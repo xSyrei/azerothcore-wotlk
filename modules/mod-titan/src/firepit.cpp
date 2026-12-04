@@ -109,12 +109,9 @@ namespace
     enum Decor : uint32
     {
         GO_DARK_IRON_BRAZIER = 910141,
-        GO_BONFIRE = 910142,                            // unused (too big: a wall of fire)
         GO_FIRE_PIT = 910143,
         GO_LAVA_PILLAR = 910144,
-        GO_FLAME_CIRCLE = 910145,                       // a Molten Eruption's warning (too bright to stand)
         GO_EMBERS = 910146,
-        GO_FIRE_RIFT = 910147,                          // a Searing Nova's warning, under the boss
     };
     // The area decals (client-patch build_firepit_decals.py): each shape's outline (a faint fill, a bright rim)
     // and its timer (GO_TIMER_FIRST: the fill that grows to the edge as the blow comes), a yard of radius (a line's
@@ -1555,8 +1552,6 @@ public:
         }
     }
 
-    uint32 Wave() const { return _wave; }
-    uint32 Alive() const { return uint32(_enemies.size()); }
 
     // The run's chest: the Hero's own spoils from it (empty: none, or already taken); the chest goes once all
     // are taken (gone: true).

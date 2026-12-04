@@ -161,7 +161,7 @@ local function Receive(message)
 end
 
 -- The list arriving in pieces, the window opened by the cast.
-Receive("SB,1,0,0,0")
+Receive("SB,1,0")
 Receive("SBL,403:3,133:0")
 Receive("SBL,116:1")
 check(D.Frame() == nil, "no window before the list's end")
@@ -179,9 +179,9 @@ for _, widget in ipairs(created) do
     end
 end
 buttons[116].scripts.OnClick(buttons[116], "LeftButton")
-check(D.bind.pick[1] == 116, "a click picks the main hand's spell")
+check(D.bind.pick == 116, "a click picks the Bound Spell")
 buttons[133].scripts.OnClick(buttons[133], "RightButton")
-check(D.bind.pick[1] == 133 and D.bind.pick[2] == 0, "without Twin Bind a right click picks the main hand's too")
+check(D.bind.pick == 133, "a right click picks it too")
 sent = {}
 for _, widget in ipairs(created) do
     if widget.kind == "Button" and widget.text == "Bind" then
@@ -191,33 +191,30 @@ end
 check(sent[1] == "EFRN BIND,133", "Bind sends the pick: " .. tostring(sent[1]))
 check(not frame:IsShown(), "and closes the window")
 
--- Twin Bind: two different spells.
-Receive("SB,1,1,133,0")
+-- A rebind: the window open again, the Bound Spell shown until another is picked.
+Receive("SB,1,133")
 Receive("SBL,403:3,133:0,116:1")
 Receive("SBE")
 check(frame:IsShown(), "opened again")
-buttons[403].scripts.OnClick(buttons[403], "RightButton")
-check(D.bind.pick[2] == 403, "with Twin Bind a right click picks the off hand's")
+check(D.bind.bound == 133 and D.bind.pick == 0, "the Bound Spell known, nothing picked")
 buttons[403].scripts.OnClick(buttons[403], "LeftButton")
-check(D.bind.pick[1] == 403 and D.bind.pick[2] == 0, "one spell is never in both hands")
-buttons[116].scripts.OnClick(buttons[116], "RightButton")
 sent = {}
 for _, widget in ipairs(created) do
     if widget.kind == "Button" and widget.text == "Bind" then
         widget.scripts.OnClick(widget)
     end
 end
-check(sent[1] == "EFRN BIND,403,116", "Twin Bind sends both: " .. tostring(sent[1]))
+check(sent[1] == "EFRN BIND,403", "Bind sends the new pick: " .. tostring(sent[1]))
 
 -- The list asked for (a bind the server answers): no window unless asked.
-Receive("SB,0,0,133,0")
+Receive("SB,0,133")
 Receive("SBL,133:0")
 Receive("SBE")
 check(not frame:IsShown(), "the server's answer to a bind does not open the window")
 sent = {}
 SlashCmdList.EMBERFORGESPELLBLADE("")
 check(sent[1] == "EFRN BINDLIST", "/spellblade asks for the list")
-Receive("SB,0,0,133,0")
+Receive("SB,0,133")
 Receive("SBL,133:0")
 Receive("SBE")
 check(frame:IsShown(), "and opens the window as it comes")

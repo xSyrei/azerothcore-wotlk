@@ -89,13 +89,11 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (90750, 0, 0, 0, 0, 0, 65536, 1, 2, 1027, 0, 0, 0, 100, 0, 0);
 
--- An arc's damage is the script's (a share of what it comes from, power already in it); the rune's retaliation
--- carries Lightning Shield's spell power share.
+-- An arc's damage is the script's (a share of what it comes from, power already in it); 90754 retired.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (90751, 90752, 90754);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (90751, 0, 0, 0, 0, 'Stormbound Conduit - Static Ward'),
-(90752, 0, 0, 0, 0, 'Stormbound Conduit - secondary arc'),
-(90754, 0.147, 0, 0, 0, 'Stormbound Conduit - Lightning Shield retaliation');
+(90752, 0, 0, 0, 0, 'Stormbound Conduit - secondary arc');
 
 -- The Rune of Echoing Thunder: Thunder Clap (every rank) releases the Thunder and lays its Thunderfield (Revenge's
 -- release: spell_titan_rune_extended_hit); the rune's aura hears the Hero's dodges, parries and blocks. Shield Slam

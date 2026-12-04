@@ -1214,7 +1214,6 @@ namespace
     constexpr char const* NEED_FIRE_SPELL[] = { "Fireball", "Fire Blast", "Scorch", "Flamestrike", "Pyroblast",
         "Living Bomb", "Blast Wave", "Dragon's Breath", "Frostfire Bolt", "Flame Shock", "Lava Burst", "Immolate",
         "Incinerate", "Soul Fire", "Searing Pain", "Conflagrate", "Chaos Bolt", "Rain of Fire", "Hellfire" };
-    constexpr char const* NEED_SHAMAN_HEAL[] = { "Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide" };
     constexpr char const* NEED_AMBUSH_BACKSTAB[] = { "Ambush", "Backstab" };
     constexpr char const* NEED_MAGE_BOLTS[] = { "Frostbolt", "Fireball", "Frostfire Bolt", "Pyroblast",
         "Arcane Missiles", "Arcane Barrage" };

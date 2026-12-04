@@ -191,11 +191,6 @@ namespace
         return LegendaryRunes::StandsFor(spellId);
     }
 
-    bool IsAbility(SpellInfo const* spellInfo, uint32 first)
-    {
-        return spellInfo && First(spellInfo->Id) == first;
-    }
-
     // The Hero's best rank of an ability, 0: not known.
     uint32 KnownRank(Player* player, uint32 first)
     {

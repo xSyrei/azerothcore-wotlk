@@ -213,10 +213,8 @@ namespace
         SPELL_PARAGON_AWAKEN            = 90749,    // its look as it turns on (a shockwave and a flash)
 
         SPELL_RUNE_STORMBOUND_CONDUIT   = 90750,
-        SPELL_STATIC_WARD               = 90751,    // Static Ward's absorb
         SPELL_STORMBOUND_ARC            = 90752,    // a secondary arc's damage
         SPELL_STORMBOUND_ARC_VISUAL     = 90753,    // its bolt, cast by the enemy it leaves
-        SPELL_STORMBOUND_RETALIATION    = 90754,    // a Lightning Shield retaliation the rune makes
         SPELL_STORM_MODIFIER_FIRST      = 93225,    // + slot * 5 + choice (90760-90768 retired)
         // Its second redesign (93240 on; Conductive, Starbound Circuit and Shocking Surge, retired, had 93240-93242).
         SPELL_FULMINATION               = 93240,    // Earth Shock releasing the shield's charges
@@ -262,7 +260,6 @@ namespace
         SPELL_FLOWING_WATERS            = 93191,
         SPELL_WIDENING_WATERS           = 93192,
         SPELL_RIPTIDE_SPRING            = 93193,
-        SPELL_JADE_CURRENT              = 93194,
         SPELL_SHIELDED_SPRING           = 93195,
         SPELL_RUNE_WANDERING_MIST       = 90810,
         SPELL_WANDERING_MIST            = 90811,
@@ -271,7 +268,6 @@ namespace
         SPELL_JADE_SHELTER              = 90814,
         SPELL_MIST_MODIFIER_FIRST       = 93125,    // + slot * 5 + choice (90820-90828 retired)
         SPELL_TIDAL_MIST                = 93140,
-        SPELL_HOLY_THREAD               = 93141,
         SPELL_EARTHEN_COCOON            = 93142,
         SPELL_LINGERING_MIST            = 93143,    // the rework's: 15% of a Wandering Mist again over 4 sec
 
@@ -328,7 +324,6 @@ namespace
 
         SPELL_RUNE_SHATTERED_SUN        = 90950,
         SPELL_SUNSHARD                  = 90951,
-        SPELL_FROZEN_CORE               = 90952,    // Frozen Core's slow
         SPELL_FRACTURE                  = 90953,
         SPELL_FRACTURE_LOOK             = 90954,    // a ring of ice about where it breaks
         SPELL_COLLAPSE                  = 90955,
@@ -420,7 +415,6 @@ namespace
         SPELL_STAR_ARRIVAL              = 91283,
         SPELL_STAR_FLIGHT               = 91284,    // its look on the way, from one bearer to the next
         SPELL_SHELTERING_LIGHT          = 91285,
-        SPELL_GENTLE_PASSAGE            = 91286,
         SPELL_AFTERGLOW                 = 91287,
         SPELL_PARTING_GRACE             = 91288,
         SPELL_PARTING_GRACE_SPEED       = 91289,
@@ -453,12 +447,7 @@ namespace
         SPELL_URSOCS_GUARD              = 91341,
         SPELL_URSOC_BLOW                = 91342,
         SPELL_URSOC_BLOW_LOOK           = 91343,
-        SPELL_LASTING_STAND             = 91344,
-        SPELL_MOVING_MOUNTAIN           = 91345,
-        SPELL_ENDURING_CHAMPION         = 91346,
-        SPELL_CHALLENGERS_ROAR          = 91347,
         // 91350-91358: its first 9 markers, retired (the Extended Options' block, below)
-        SPELL_URSOC_ROAR_LOOK           = 91359,
         SPELL_COLLISION_LOOK            = 91360,    // Astral Rupture: the collision's look, its damage over time
 
         // The Extended Options (91600 on: 15 markers a rune, + slot * 5 + choice; then its new spells; Astral
@@ -493,7 +482,6 @@ namespace
         SPELL_SHOCKING_CLARITY          = 91689,
         SPELL_ARCANE_CHARGED            = 91690,    // Arcane Charge: the next Arcane Blast or Explosion strikes too
         SPELL_GUIDING_MODIFIER_FIRST    = 91695,
-        SPELL_GUIDING_TRAIL             = 91710,    // the heal over time the star leaves on a Renew target
         SPELL_GUIDING_WARD              = 91711,    // Greater Heal's redirect: the absorb
         SPELL_BLADE_MODIFIER_FIRST      = 91720,
         SPELL_PHANTOM_WOUND             = 91735,    // its tick 91736
@@ -587,8 +575,6 @@ namespace
         SPELL_OPENING_SHOT              = 91381,    // Pistol Shot ready (8 sec)
         SPELL_PISTOL_SHOT            = 91382,    // the action the rune teaches
         SPELL_PISTOL_DAMAGE          = 91383,
-        SPELL_SERRATED_EDGE             = 91384,    // its bleed; 91385 the tick
-        SPELL_SERRATED_EDGE_TICK        = 91385,
         // 91386: Rapid Shots, retired (91387-91389 too)
         // 91390-91398: its first 9 markers, retired (the Extended Options' block, below)
         SPELL_SABRE_STRIKE              = 91399,    // Sweeping Steel's and Press the Advantage's hits
@@ -598,13 +584,11 @@ namespace
         SPELL_ERUPTION                  = 91403,    // 91403 and 91404 were Thunderlash's
         SPELL_ECHOING_STRIKE            = 91404,
         SPELL_WHITE_HOT_BURN            = 91405,    // its tick 91406
-        SPELL_WHITE_HOT_TICK            = 91406,
         SPELL_STORM_DISCHARGE           = 91407,
         SPELL_RIDE_THE_LIGHTNING        = 91408,    // 20% melee haste
         // 91410-91418: its first 9 markers, retired (the Extended Options' block, 93075)
         SPELL_STORMSTRIKE               = 17364,
         SPELL_STORMSTRIKE_MAIN_HAND     = 32175,    // its hits
-        SPELL_STORMSTRIKE_OFF_HAND      = 32176,
         SPELL_LAVA_LASH                 = 60103,
 
         // Ember's Wrath (91420 on) and Whitefang (91440 on); their markers 11 on from each first. 91420 and 91440,
@@ -614,16 +598,12 @@ namespace
         SPELL_CINDER_WOUND              = 91421,    // its tick 91422, every 2 sec
         SPELL_CINDER_WOUND_TICK         = 91422,
         SPELL_CINDER_WOUND_SPREAD       = 91423,    // Cinder Swipe's: half a wound, never spread again
-        SPELL_WILD_EMBERS               = 91424,
-        SPELL_BLAZING_RAKE              = 91425,
-        SPELL_MOLTEN_BITE               = 91426,
         SPELL_FLAMEBOUND                = 91427,    // speed
         SPELL_FLAMEBOUND_DISCOUNT       = 91428,    // the next Rake or Mangle 10 Energy back
         SPELL_RUNE_EMBERS_WRATH         = 91430,
         // 91431-91439: its first 9 markers, retired (the Extended Options' block, below)
         SPELL_CAT_ICY_TOUCH             = 91440,
         SPELL_FROZEN_PREY               = 91441,    // the primary mark
-        SPELL_FROZEN_PREY_PACK          = 91442,    // Pack Frost's: 60% and never spread again
         SPELL_FANG_SHATTER              = 91443,
         SPELL_WINTER_WOUND              = 91444,    // its tick 91445
         SPELL_WINTER_WOUND_TICK         = 91445,
@@ -869,7 +849,6 @@ namespace
         SPELL_HUNGER_FOR_BLOOD          = 51662,
         SPELL_AMBUSH                    = 8676,
         SPELL_SHADOWSTEP                = 36554,
-        SPELL_PREMEDITATION             = 14183,
         SPELL_SHADOW_DANCE              = 51713,
         SPELL_VANISH                    = 1856,
         SPELL_SUNDER_ARMOR              = 7386,
@@ -1042,7 +1021,6 @@ namespace
         SPELL_SMITE                     = 585,
         SPELL_HOLY_FIRE                 = 14914,
         SPELL_PENANCE_BOLT              = 47666,    // the harmful channel's bolts (its ranks 52998-53000)
-        SPELL_PENANCE_DAMAGE_CHANNEL    = 47758,
         // The Soul Harvest (94360 on: 94000 + (rune - 67) x 30).
         SPELL_RUNE_SOUL_HARVEST         = 94360,
         SPELL_HARVEST_MODIFIER_FIRST    = 94361,    // + slot * 5 + choice
@@ -1085,7 +1063,6 @@ namespace
         SPELL_SPELL_SIGIL               = 94511,    // in Sigil of Chains' place while the rune is bound
         SPELL_SPELLSTRIKE_NATURE        = 94512,
         SPELL_UNLEASHED_NATURE          = 94515,
-        SPELL_UNLEASHED_FUSED_FIRST     = 94518,    // + the pair (15: Frostfire to Twilight)
         SPELL_BLADE_CHILL               = 94533,    // Attuned Frost's slow
         SPELL_BLADE_SHADOW_MEND         = 94534,    // Attuned Shadow's heal
         SPELL_BLADE_HOLY_MEND           = 94535,    // Attuned Holy's heal
@@ -1097,13 +1074,10 @@ namespace
         SPELL_SIGIL_BURST_FIRST         = 94558,    // + school: the cash-in's hit on a Sigil-bound enemy
         // The abilities they answer (first ranks).
         SPELL_UNSTABLE_AFFLICTION       = 30108,
-        SPELL_BLAST_WAVE                = 11113,
-        SPELL_MAGE_DRAGONS_BREATH       = 31661,
         SPELL_BLINK                     = 1953,
         SPELL_ARCANE_POWER              = 12042,
         SPELL_INTERCEPT                 = 20252,
         SPELL_DEATH_GRIP                = 49576,
-        SPELL_MIRROR_IMAGE              = 55342,
         NPC_MIRROR_IMAGE                = 31216,
         // The interrupts that catch a spell in the blade (Spellcatch).
         SPELL_KICK                      = 1766,
@@ -1181,7 +1155,6 @@ namespace
         SPELL_MIND_FLAY_DAMAGE          = 58381,
         SPELL_SHADOW_WORD_DEATH         = 32379,
         SPELL_PENANCE                   = 47540,
-        SPELL_PENANCE_HEAL_CHANNEL      = 47757,
         SPELL_PAIN_SUPPRESSION          = 33206,
         SPELL_WEAKENED_SOUL             = 6788,
         SPELL_TREE_OF_LIFE              = 33891,
@@ -1206,19 +1179,15 @@ namespace
         SPELL_PRAYER_OF_HEALING         = 596,
         SPELL_BINDING_HEAL              = 32546,
         SPELL_PRAYER_OF_MENDING_BUFF    = 41635,    // its ranks 48110, 48111
-        SPELL_HEALING_TOUCH             = 5185,
         SPELL_NOURISH                   = 50464,
         SPELL_TRANQUILITY               = 740,
         SPELL_TRANQUILITY_HEAL          = 44203,
-        SPELL_NATURES_SWIFTNESS_DRUID   = 17116,
         SPELL_THORNS                    = 467,
         SPELL_INNERVATE                 = 29166,
         SPELL_LIFEBLOOM_BLOOM           = 33778,
         SPELL_SHIELD_BLOCK              = 2565,
         SPELL_DEVASTATE                 = 20243,
         SPELL_CONCUSSION_BLOW           = 12809,
-        SPELL_LAST_STAND                = 12975,
-        SPELL_LAST_STAND_AURA           = 12976,
         SPELL_SHIELD_WALL               = 871,
         SPELL_SHOCKWAVE                 = 46968,
         SPELL_CIRCLE_OF_HEALING         = 34861,
@@ -1229,8 +1198,6 @@ namespace
         SPELL_IMMOLATE                  = 348,
         SPELL_HAUNT                     = 48181,
         SPELL_CHAINS_OF_ICE             = 45524,
-        SPELL_HUNGERING_COLD            = 49203,
-        SPELL_HUNGERING_COLD_FREEZE     = 51209,
         SPELL_BLOOD_PLAGUE              = 55078,
         SPELL_HORN_OF_WINTER            = 57330,
         SPELL_DEATH_AND_DECAY           = 43265,
@@ -1245,9 +1212,6 @@ namespace
         SPELL_MULTI_SHOT                = 2643,
         SPELL_CHIMERA_SHOT              = 53209,
         // 91451-91459: its first 9 markers, retired (the Extended Options' block, below)
-        SPELL_FROZEN_TRAIL_TICK         = 91460,
-        SPELL_FROZEN_TRAIL_SLOW         = 91461,
-        SPELL_FANG_COLD_BLOOD           = 91462,    // the next Ferocious Bite on the victim 20% more
         // The shocks' empowered next strike: Flame Shock's Kindled (Claw: Blazing Strike; Swipe: Fiery Explosion),
         // Frost Shock's Frostbitten (Claw: Frostfang Strike; Swipe, with Glacial Burst: Glacial Burst).
         SPELL_KINDLED                   = 91463,
@@ -1296,8 +1260,6 @@ namespace
         SPELL_MOONFIRE              = 8921,
         SPELL_INSECT_SWARM          = 5570,
         SPELL_REJUVENATION          = 774,
-        SPELL_EVOCATION             = 12051,
-        SPELL_FIRE_WARD             = 543,
         SPELL_FLAMESTRIKE           = 2120,
         SPELL_LAVA_BURST            = 51505,
         SPELL_ARCANE_SHOT           = 3044,
@@ -1451,7 +1413,7 @@ namespace
     constexpr float BALL_ZAP = 0.1f, BALL_BURST = 0.38f, BALL_OTHERS = 0.5f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f;
     constexpr float BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f, OVERLOAD_CHANCE = 25.0f, OVERLOAD_SHARE = 0.5f;
     constexpr float FORKED_ARC = 0.4f, FORKED_BOLT = 1.2f, STATIC_FIELD_POWER = 0.3f, STATIC_FIELD_RANGE = 10.0f;
-    constexpr float REFLUX_POWER = 0.4f, REFLUX_RANGE = 40.0f, GALVANIZE_PCT = 3.0f, LANCE_POWER = 0.2f;
+    constexpr float REFLUX_POWER = 0.4f, REFLUX_RANGE = 40.0f, LANCE_POWER = 0.2f;
     constexpr float LANCE_A_CHARGE = 0.1f;
     constexpr float LANCE_OTHERS = 0.25f, LANCE_LENGTH = 30.0f, STORM_LANCE_HALF_WIDTH = 2.0f;
     constexpr float CHAIN_FULMINATION = 1.2f, CHAIN_FULMINATION_SHARE = 0.3f, CONDUIT_AFTERSHOCK_SHARE = 0.4f;
@@ -1565,7 +1527,7 @@ namespace
     constexpr float WANDER_SHARE = 0.6f, DRIFTING_SHARE = 0.6f, WANDER_RANGE = 20.0f, FLOWING_RANGE = 30.0f;
     constexpr float FLOWING_JUMP = 0.2f, JADE_SHELTER_SHARE = 0.15f, VEIL_SHARE = 0.3f, VIVACIOUS_MORE = 1.15f;
     constexpr float SECONDARY_RANGE = 20.0f, PEACEFUL_PCT = 60.0f, MIST_LINGERING_SHARE = 0.15f;
-    constexpr int32 SOOTHING_MIST_TICKS = 8, ROLLING_TICKS = 4, MIST_LINGERING_TICKS = 4;
+    constexpr int32 ROLLING_TICKS = 4, MIST_LINGERING_TICKS = 4;
     // Its interaction and Extended Options: a Mist on the Hero's Renew target 15% more; Flowing Currents (30 yards,
     // and each Mist jumps on to one more injured ally for 20% of it), Drifting Mist (2 allies, 60% each), Gathering
     // Mists (below half health: 60% more), Renewing Mist (their Renew 2 sec longer, 6 sec an application, 3 sec
@@ -1670,7 +1632,7 @@ namespace
     constexpr float COMMUNION_LOW = 0.9f, COMMUNION_STRIKE = 1.0f, EARTHEN_OATH_POWER = 1.4f;
     constexpr float EARTHEN_OATH_WARD = 0.25f;
     constexpr float CRUSADERS_FLAME_POWER = 0.8f, CRUSADERS_FIRE_POWER = 0.5f, FLAME_HEAL = 1.05f;
-    constexpr float DAWNWAVE_SHARE = 0.7f, DAWNWAVE_HALF_WIDTH = 3.0f, SUNBURST_RADIUS = 8.0f, SUNBURST_SHARE = 0.25f;
+    constexpr float DAWNWAVE_SHARE = 0.7f, DAWNWAVE_HALF_WIDTH = 3.0f, SUNBURST_SHARE = 0.25f;
     constexpr float SACRED_RADIUS = 4.0f, SACRED_POWER = 0.1f, DAWNFIRE_MORE = 0.5f, DAWNFIRE_SHARE = 1.0f;
     constexpr float DAWN_GRACE_SHARE = 0.4f, STEADFAST_SHARE = 0.3f, TORCH_POWER = 0.3f;
     constexpr float PILGRIMAGE_SHARE = 0.4f, PILGRIMAGE_DISTANCE = 8.0f;
@@ -1736,7 +1698,7 @@ namespace
     // on a marked enemy at 5 stacks unleashes the Howling Storm: 100% of attack power as Frost on every marked enemy,
     // and the gale calms to no stacks. Chains of Ice on a marked enemy freezes the ground under it for 4 sec: 10% of
     // the higher of spell power and attack power a second to up to 3 enemies.
-    constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_DOT_MS = 6000, GALE_FORCE_MS = 20000;
+    constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_DOT_MS = 6000;
     constexpr uint32 NORTHWIND_WINDOW_MS = 500, GALE_EVERY_MS = 1000;
     constexpr uint8 GALE_MOST = 5, NORTH_STRIKE_WHIP = 1, NORTH_ICY_WHIP = 2;
     constexpr float GALE_AP = 0.07f, GALE_STACK = 0.08f, STORM_AP = 1.0f, NORTH_WIND_AP = 0.12f;
@@ -1822,7 +1784,7 @@ namespace
     constexpr float RUNE_THIRD = 1.0f / 3.0f;
     constexpr float SCARLET_ECHO_SHARE = 0.45f * RUNE_THIRD, CRIMSON_BURST_SHARE = 1.2f * RUNE_THIRD;
     constexpr float CRIMSON_BURST_RANGE = 15.0f, SCARLET_RELEASE_RANGE = 40.0f;
-    constexpr int32 SCARLET_ECHO_MS = 15000, BENEDICTION_MS = 30000;
+    constexpr int32 SCARLET_ECHO_MS = 15000;
     constexpr uint8 SCARLET_ECHOES = 4, BENEDICTION_MOST = 5;
     constexpr std::size_t CRIMSON_BURST_ALLIES = 5;
     // Its options. The Echo: Verdant Embrace (leap to an ally, 350% of spell power, Echoing them; 12 sec), Resonant
@@ -1891,7 +1853,7 @@ namespace
     constexpr float DEEP_ROOTS = 1.2f, NOURISHING_GROVE = 0.08f, THORNED_GROVE = 1.25f, HEARTWOOD = 0.25f;
     constexpr float VERDANT_SWIFTMEND = 0.4f, OVERGROWTH_SHARE = 0.5f * RUNE_THIRD, OVERGROWTH_RANGE = 10.0f;
     constexpr float GROVE_SHELTER = 0.6f * RUNE_THIRD, WILD_BLOOM = 0.15f;
-    constexpr int32 GROVE_SHELTER_MS = 6000, EVERGREEN_MS = 18000;
+    constexpr int32 EVERGREEN_MS = 18000;
     constexpr uint32 TRANQUIL_GROVE_MS = 8000, GROVE_SHELTER_EVERY_MS = 12000;
     constexpr std::size_t WILD_SEEDING_GROWTHS = 4, OVERGROWTH_ALLIES = 4;
 
@@ -1937,7 +1899,7 @@ namespace
     constexpr float IRON_COMMANDING_THREAT = 0.6f, COMMANDING_FORCE_LESS_PCT = 4.0f;
     constexpr float BASTION_PCT = 0.5f, BASTION_MOST_PCT = 4.0f;
     constexpr float WALL_OF_IRON_PCT = 2.0f, WALL_OF_IRON_WALL = 5.0f;
-    constexpr int32 RENDING_IMPACT_MS = 6000, SHIELDED_ADVANCE_MS = 4000, COMMANDING_FORCE_MS = 6000;
+    constexpr int32 RENDING_IMPACT_MS = 6000, COMMANDING_FORCE_MS = 6000;
     constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000;
     constexpr float WIDE_RECKONING = 1.3f;
 
@@ -2160,7 +2122,6 @@ namespace
     constexpr float BLIGHTED_SHARE = 0.15f, EBON_PLAGUE_PCT = 15.0f, HOST_PACT_PCT = 20.0f;
     constexpr float FEAST_PCT = 2.0f * RUNE_THIRD, CORPSE_EXPLOSION_REACH = 30.0f;
     constexpr int32 GNAWING_SOONER_MS = 10000, BLIGHTED_MS = 10000, EBON_PLAGUE_MS = 8000, VIRULENCE_MS = 2000;
-    constexpr int32 FEAST_MS = 10000;
     constexpr uint32 HORDE_EVERY_MS = 30000, BONE_HUSK_EVERY_MS = 20000, GARGOYLE_HUSK_EVERY_MS = 8000;
     // Its rune economy (it drained the Hero's runes: Icy Touch, Plague Strike and three Scourge Strikes a burst left
     // nothing for their other runes): every 3rd tick of their Frost Fever or Blood Plague raises a Husk on the enemy
@@ -2400,7 +2361,7 @@ namespace
     constexpr float DOOM_KINDLING = 2.0f, CATACLYSM_MORE = 1.35f, WILDFIRE_SPLASH = 0.6f, CHAOS_COLLAPSE = 0.6f;
     constexpr float SMOLDERING_SHARE = 0.45f, SOUL_ASH_MS_PER_CINDER = 1200.0f, RAIN_OF_ASH_POWER = 0.1f;
     constexpr float RAIN_OF_ASH_RADIUS = 8.0f, KINDLED_PER_CINDER = 5.0f, KINDLED_MOST = 25.0f, ASHEN_BRAND = 1.4f;
-    constexpr int32 SMOLDERING_MS = 6000, SOUL_ASH_MS = 10000, KINDLED_MS = 10000;
+    constexpr int32 SMOLDERING_MS = 6000;
     constexpr uint32 RAIN_OF_ASH_MS = 6000, RAIN_OF_ASH_TICK_MS = 1000;
     constexpr std::size_t RAIN_OF_ASH_TARGETS = 5;
 
@@ -2494,7 +2455,7 @@ namespace
         BLADE_FIRE, BLADE_FROST, BLADE_ARCANE, BLADE_NATURE, BLADE_SHADOW, BLADE_HOLY, BLADE_NONE,
     };
     constexpr uint8 BLADE_SCHOOLS = BLADE_NONE, BLADE_ATTUNED = 5, BLADE_SPELLSTEEL = 10, BLADE_MOST = 15;
-    constexpr uint8 BLADE_INSTANT_COST = 2, NO_PAIR = 0xFF;
+    constexpr uint8 BLADE_INSTANT_COST = 2;
     constexpr float SPELLSTRIKE_POWER = 0.42f, SPELLSTEEL_MORE = 1.5f, INSTANT_MORE = 1.4f, UNLEASHED_MORE = 2.0f;
     constexpr float UNLEASHED_BURST = 2.5f, BLADE_NEAR = 8.0f;
     // Stored power: a Bound Spell that spends stacks (not Unleashed) deals 35% of the blade's power more a stack spent.
@@ -2631,7 +2592,7 @@ namespace
     constexpr float DEATHLY_TIDE = 2.0f, PAIN_TIDE = 1.15f, LINGERING_MADNESS_SHARE = 0.4f, APPARITION_POWER = 0.3f;
     constexpr float DEVOURING_MADNESS = 1.2f, SEARING_MADNESS = 1.35f, ECHOING_TIDE_SHARE = 0.35f;
     constexpr float APPARITION_RANGE = 20.0f;
-    constexpr int32 UNDERTOW_MS = 8000, LINGERING_MADNESS_MS = 6000, SEARING_MADNESS_MS = 5000;
+    constexpr int32 UNDERTOW_MS = 8000, LINGERING_MADNESS_MS = 6000;
     constexpr int32 RISING_PER_ENEMY_MS = 500, RISING_MOST_MS = 2500;
     constexpr Milliseconds ECHOING_TIDE_DELAY = 2s;
 
@@ -2659,7 +2620,6 @@ namespace
     constexpr uint8 RADIANCE_MOST = 5;
     constexpr std::size_t WINGS_ALLIES = 3, FLARE_ALLIES = 5;
     constexpr uint32 PRESENCE_EVERY_MS = 5000;
-    constexpr int32 SERAPH_RECHARGE_MS = 300000;
     // Its options: Searing Halo (heals 5% more crit), Circle of Radiance (Circle of Healing 20% more, a crit 2),
     // Verdant Radiance (Rejuvenation's ticks can crit, half a Radiance each), Mending Feathers (Prayer of Mending's
     // every heal a Radiance), Swift Ascent (Swiftmend always crits, and gives 2); Wide Wings (always, 4 allies),
@@ -2949,10 +2909,6 @@ namespace
         SPELL_TRAPPER_FROST_TRAP        = 13809,
         SPELL_TRAPPER_SNAKE_TRAP        = 34600,
         // The traps' own spells, cast by their game object for the Hero as an enemy springs it.
-        SPELL_TRAPPER_IMMOLATION_SPRUNG = 13797,
-        SPELL_TRAPPER_EXPLOSIVE_SPRUNG  = 13812,
-        SPELL_TRAPPER_FROST_SPRUNG      = 63487,
-        SPELL_TRAPPER_SNAKE_SPRUNG      = 45145,
         // The Demon Hunter's.
         SPELL_FEL_TEMPEST_BLADE_DANCE       = 90102,
         // The Death Knight's.
@@ -3065,7 +3021,7 @@ namespace
     // (Scourge Strike erupts under its enemy at 50%), Grave Hunger (the rot 30% more below 35% health), Horn of Rot
     // (Horn of Winter erupts it).
     constexpr uint32 VIRULENT_ROT = 3;
-    constexpr float FIELD_DESECRATION_PCT = 8.0f, FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
+    constexpr float FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
     constexpr float MASS_GRAVE_PER = 0.08f, MASS_GRAVE_MOST = 0.32f, BOILING_MORE = 1.4f, PESTILENT_ERUPTION = 2.0f;
     constexpr float HEARTROT_MORE = 1.6f, SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f, DEATHS_ERUPTION = 0.16f;
     constexpr float ROTTING_BLADES_MORE = 1.3f, PLAGUE_REAPER_SHARE = 0.5f, GRAVE_HUNGER_MORE = 1.3f;
@@ -3333,7 +3289,7 @@ namespace
     constexpr float SUN_TALON = 1.35f, BROADWING_CROSS = 0.35f, BROADWING_IMPACT = 0.5f, FLOCK_SHARE = 0.4f;
     constexpr float SPIRAL_SHARE = 0.35f, CLINGING_SHARE = 0.4f, REBIRTH_SHARE = 0.3f, SCORCH_SHARE = 0.12f;
     constexpr float WILD_FLIGHT_SHARE = 0.4f, WILD_FLIGHT_ALONE = 1.3f, BLAZING_ALONE = 1.25f;
-    constexpr float NEST_SHARE = 0.06f, NEST_RADIUS = 6.0f, PHOENIX_ALONE_RADIUS = 8.0f;
+    constexpr float NEST_SHARE = 0.06f, NEST_RADIUS = 6.0f;
     constexpr float PHOENIX_HALF_WIDTH = 1.5f, BROADWING_HALF_WIDTH = 3.0f;
     constexpr float PHOENIX_SPEED = 20.0f, HOMEWARD_SPEED = 40.0f, PHOENIX_HEIGHT = 2.0f;
     constexpr float FLOCK_SPREAD = 2.0f, FLOCK_SCALE = 0.6f, SPIRAL_RADIUS = 3.0f;
@@ -3649,7 +3605,7 @@ namespace
     // (a new one keeps what is left of the last, up to twice a fresh one). The rework's trim: 150% of attack power
     // made it an AoE rune over its band on one target and in a pack alike (the spell power share stays).
     constexpr int32 CINDER_MS = 6000, EMBER_RUSH_MS = 4000, EMBER_RUSH_DISCOUNT_MS = 6000, BITE_EXTEND_MS = 1000;
-    constexpr int32 BITE_EXTEND_MOST_MS = 5000, EMBER_REFUND = 10, ASHEN_ENERGY = 10, BURNING_RAKE_MS = 6000;
+    constexpr int32 BITE_EXTEND_MOST_MS = 5000, EMBER_REFUND = 10, ASHEN_ENERGY = 10;
     constexpr uint32 SHRED_EMBER_EVERY_MS = 3000, FLAME_SPREAD_EVERY_MS = 8000, FROZEN_EMBERS_EVERY_MS = 6000;
     constexpr uint32 PHOENIX_CLAWS_EVERY_MS = 8000, WILDFIRE_SWIPE_EVERY_MS = 8000, ASHEN_EVERY_MS = 8000;
     constexpr uint32 HEALING_FLAME_EVERY_MS = 10000;
@@ -3755,7 +3711,6 @@ namespace
     constexpr float CHAOS_BOLT_RANK1_AVERAGE = 949.0f;      // 50796: 837 to 1061, level 60
     constexpr uint8 CHAOS_BOLT_RANK1_LEVEL = 60;
     constexpr uint32 FELGUARD_DURATION_MS = 8000;
-    constexpr uint32 FEL_IMP_DURATION_MS = 10000;
     // Imp Legion and Fel Host: every Throw Glaive spends the Fel Command, a demon (10 sec) for each stack, no limit
     // to how many are out; each bolt of a volley deals 10% more for every one of the Hero's demons out.
     constexpr uint32 LEGION_DURATION_MS = 10000;
@@ -5025,12 +4980,11 @@ namespace
         };
         std::vector<FelGlaive> FelGlaives;
         uint32 FelClock = 0, FelOverchargeUntil = 0;
-        // The Spellblade: the Bound Spells (first ranks; the off hand's with Twin Bind) and their schools, read from
-        // the Hero's settings once; Bind Spell School's window open until (game ms); the cast-time and cost
-        // modifiers on the Bound Spells (BladeMods); the stacks they were last made for; the hand an ability
-        // strikes with (Twin Bind alternates); the melee ability last counted (its cast, its hits: Spellstorm);
-        // each hand's spend waiting for its damage (BladeTag); Spellsurge's share and end; the last Unleashed's
-        // school or pair (Elemental Rhythm); the Sigil-bound enemies.
+        // The Spellblade: the Bound Spell (its first rank) and its school, read from the Hero's settings once; Bind
+        // Spell School's window open until (game ms); the cast-time and cost modifiers on the Bound Spell
+        // (BladeMods); the stacks they were last made for; the melee ability last counted (its cast, its hits:
+        // Spellstorm); the spend waiting for its damage (BladeTag); Spellsurge's share and end; the last Unleashed's
+        // school (Elemental Rhythm); the Sigil-bound enemies.
         struct BladeTag
         {
             std::vector<uint32> Firsts;             // the spell's first rank and what it triggers
@@ -5038,19 +4992,19 @@ namespace
             float More = 1.0f, Stored = 0.0f;       // Stored: the spend's power, on its first hit
             bool CashIn = false, Unleashed = false, Landed = false, Weave = false;    // Weave: Spellweaver
         };
-        uint32 BladeSpell[2] = { 0, 0 };
-        uint8 BladeSchools[2] = { BLADE_NONE, BLADE_NONE };
-        bool BladeLoaded = false, BladeOffHand = false;
+        uint32 BladeSpell = 0;
+        uint8 BladeSchool = BLADE_NONE;
+        bool BladeLoaded = false;
         uint32 BindOpenUntil = 0;
         std::vector<SpellModifier*> BladeMods;
         int16 BladeModsFor = -1;
         Spell const* BladeCounted = nullptr;
         uint32 BladeCountedAbility = 0, BladeCountedAt = 0;
         uint8 BladeHits = 0;
-        BladeTag BladeTags[2];
+        BladeTag BladeSpend;
         float BladeSurge = 0.0f;
         uint32 BladeSurgeUntil = 0, BladeSyncTimer = 0;
-        uint8 BladeLastPair = NO_PAIR;
+        uint8 BladeLastSchool = BLADE_NONE;
         std::vector<ObjectGuid> SigilBound;
         // The Exorcist: the Hallowed Ground (its middle, map, end: game ms), the Consecration's burn on it (its end,
         // the second's timer, Sanctified Consecration's), Zealous Exorcism's casts left.
@@ -6294,14 +6248,6 @@ namespace
         bool shield = spellId == SPELL_TIDAL_SHELTER || spellId == SPELL_JADE_SHELTER
             || spellId == SPELL_EARTHEN_COCOON;
         Report(player, spellId, shield ? 'A' : 'H', amount);
-    }
-
-    bool HasEarthShield(Player* player, Unit* unit)
-    {
-        for (uint32 id = SPELL_EARTH_SHIELD; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (unit->HasAura(id, player->GetGUID()))
-                return true;
-        return false;
     }
 
     float WellPower(Player* player)
@@ -11127,7 +11073,7 @@ namespace
 
     // ---- The Spellblade ----------------------------------------------------------------------------------------
 
-    constexpr char const* BLADE_SETTING = "mod-titan-spellblade";      // 0: the Bound Spell, 1: the off hand's
+    constexpr char const* BLADE_SETTING = "mod-titan-spellblade";      // 0: the Bound Spell
     std::unordered_map<SpellModifier const*, uint32> bladeModFirst;     // a Bound Spell's modifier -> its first rank
 
     bool HasSpellbladeMarker(Unit* unit, uint8 modifier)
@@ -11161,18 +11107,6 @@ namespace
     {
         return school < BLADE_NATURE ? SPELL_UNLEASHED_FIRE + school
             : SPELL_UNLEASHED_NATURE + school - BLADE_NATURE;
-    }
-
-    // Two schools' fused Unleashed (Twin Bind): the pairs in order, Fire's with each after it (Frostfire, Spellfire,
-    // Firestorm, Shadowflame, Holyfire), then Frost's, Arcane's, Nature's, Shadow's (Twilight).
-    uint8 PairOf(uint8 a, uint8 b)
-    {
-        if (a > b)
-            std::swap(a, b);
-        uint8 index = 0;
-        for (uint8 i = 0; i < a; ++i)
-            index += BLADE_SCHOOLS - 1 - i;
-        return index + (b - a - 1);
     }
 
     // A spell that deals damage: a hit, a drain, damage over time, or a spell it triggers that does (Arcane
@@ -11251,27 +11185,17 @@ namespace
         return own ? own : info->SpellFamilyFlags;
     }
 
-    // The Bound Spells, from the Hero's settings the first time.
+    // The Bound Spell, from the Hero's settings the first time.
     void LoadBound(Player* player)
     {
         State& state = StateOf(player);
         if (state.BladeLoaded)
             return;
         state.BladeLoaded = true;
-        for (uint8 hand = 0; hand < 2; ++hand)
-        {
-            uint32 first = player->GetPlayerSetting(BLADE_SETTING, hand).value;
-            SpellInfo const* info = first ? sSpellMgr->GetSpellInfo(first) : nullptr;
-            state.BladeSpell[hand] = info ? first : 0;
-            state.BladeSchools[hand] = info ? BladeSchoolOf(info) : BLADE_NONE;
-        }
-    }
-
-    // The hands with a Bound Spell: the main hand's only (Twin Bind, the off hand's, is gone; a bind kept from it is
-    // ignored).
-    uint8 BladeHands(Player* /*player*/)
-    {
-        return 1;
+        uint32 first = player->GetPlayerSetting(BLADE_SETTING, 0).value;
+        SpellInfo const* info = first ? sSpellMgr->GetSpellInfo(first) : nullptr;
+        state.BladeSpell = info ? first : 0;
+        state.BladeSchool = info ? BladeSchoolOf(info) : BLADE_NONE;
     }
 
     uint8 BladeStacks(Player* player)
@@ -11317,7 +11241,7 @@ namespace
         StateOf(player).BladeMods.push_back(mod);
     }
 
-    // The Bound Spells' modifiers for the stacks held: their cast time cut by the store (whole at 15), free at 15.
+    // The Bound Spell's modifiers for the stacks held: its cast time cut by the store (whole at 15), free at 15.
     void SyncBladeMods(Player* player, bool force = false)
     {
         State& state = StateOf(player);
@@ -11328,22 +11252,19 @@ namespace
         state.BladeModsFor = stacks;
         if (!stacks)
             return;
-        for (uint8 hand = 0; hand < BladeHands(player); ++hand)
-        {
-            uint32 rank = KnownRank(player, state.BladeSpell[hand]);
-            SpellInfo const* info = rank ? sSpellMgr->GetSpellInfo(rank) : nullptr;
-            if (!info)
-                continue;
-            int32 base = info->IsChanneled() ? 0 : BaseCast(info);
-            int32 cut = stacks >= BLADE_MOST ? base : std::min(base, int32(stacks) * StackMs(player, stacks));
-            if (cut > 0)
-                AddBladeMod(player, info, state.BladeSpell[hand], SPELLMOD_CASTING_TIME, SPELLMOD_FLAT, -cut);
-            if (stacks >= BLADE_MOST)
-                AddBladeMod(player, info, state.BladeSpell[hand], SPELLMOD_COST, SPELLMOD_PCT, -100);
-        }
+        uint32 rank = KnownRank(player, state.BladeSpell);
+        SpellInfo const* info = rank ? sSpellMgr->GetSpellInfo(rank) : nullptr;
+        if (!info)
+            return;
+        int32 base = info->IsChanneled() ? 0 : BaseCast(info);
+        int32 cut = stacks >= BLADE_MOST ? base : std::min(base, int32(stacks) * StackMs(player, stacks));
+        if (cut > 0)
+            AddBladeMod(player, info, state.BladeSpell, SPELLMOD_CASTING_TIME, SPELLMOD_FLAT, -cut);
+        if (stacks >= BLADE_MOST)
+            AddBladeMod(player, info, state.BladeSpell, SPELLMOD_COST, SPELLMOD_PCT, -100);
     }
 
-    // The weapons' glow for the stacks (faint from 1, bright from 5, blazing from 10; each Bound Spell's school) and
+    // The weapons' glow for the stacks (faint from 1, bright from 5, blazing from 10; the Bound Spell's school) and
     // Unleashed ready at 15 (its flare and sound as it comes).
     void SyncBladeLook(Player* player)
     {
@@ -11351,14 +11272,11 @@ namespace
         bool bound = player->HasAura(SPELL_RUNE_SPELLBLADE);
         uint8 stacks = bound ? BladeStacks(player) : 0;
         uint8 strength = !stacks ? 0 : stacks < BLADE_ATTUNED ? 1 : stacks < BLADE_SPELLSTEEL ? 2 : 3;
-        std::set<uint32> glows;
-        if (strength)
-            for (uint8 hand = 0; hand < BladeHands(player); ++hand)
-                if (state.BladeSchools[hand] < BLADE_SCHOOLS)
-                    glows.insert(SPELL_BLADE_GLOW_FIRST + state.BladeSchools[hand] * 3 + strength - 1);
+        uint32 lit = strength && state.BladeSchool < BLADE_SCHOOLS
+            ? SPELL_BLADE_GLOW_FIRST + state.BladeSchool * 3 + strength - 1 : 0;
         for (uint32 glow = SPELL_BLADE_GLOW_FIRST; glow < SPELL_BLADE_GLOW_FIRST + BLADE_SCHOOLS * 3; ++glow)
         {
-            if (!glows.count(glow))
+            if (glow != lit)
                 player->RemoveAurasDueToSpell(glow);
             else if (!player->HasAura(glow))
                 player->AddAura(glow, player);
@@ -11391,7 +11309,7 @@ namespace
 
     void AddBladeStacks(Player* player, uint32 add)
     {
-        if (add && player->HasAura(SPELL_RUNE_SPELLBLADE) && StateOf(player).BladeSpell[0])
+        if (add && player->HasAura(SPELL_RUNE_SPELLBLADE) && StateOf(player).BladeSpell)
             SetBladeStacks(player, uint32(BladeStacks(player)) + add);
     }
 
@@ -11458,13 +11376,12 @@ namespace
         State& state = StateOf(player);
         ClearBladeMods(player);
         ConsumeMarks(player);
-        for (State::BladeTag& tag : state.BladeTags)
-            tag = State::BladeTag();
+        state.BladeSpend = State::BladeTag();
         state.BladeSurge = 0.0f;
         state.BladeSurgeUntil = 0;
         state.BladeCounted = nullptr;
         state.BladeHits = 0;
-        state.BladeLastPair = NO_PAIR;
+        state.BladeLastSchool = BLADE_NONE;
         state.BindOpenUntil = 0;
         for (uint32 spell : { SPELL_SPELLBOUND, SPELL_UNLEASHED_READY, SPELL_BATTLE_TEMPO, SPELL_SPELLSURGE,
                               SPELL_WARDING_STEEL })
@@ -11488,20 +11405,20 @@ namespace
         }
     }
 
-    // Attuned: a Spellstrike's school effect (share: Twin Bind's half).
-    void Attune(Player* player, Unit* victim, uint8 school, float strike, float share)
+    // Attuned: a Spellstrike's school effect.
+    void Attune(Player* player, Unit* victim, uint8 school, float strike)
     {
         switch (school)
         {
             case BLADE_FIRE:
             {
-                float burn = strike * BURN_SHARE * share;
+                float burn = strike * BURN_SHARE;
                 AddDot(player, victim, SPELL_BLADE_BURN, burn, BURN_MS, burn * 3.0f);
                 break;
             }
             case BLADE_FROST:
             {
-                int32 slow = -int32(float(CHILL_PCT) * share);
+                int32 slow = -CHILL_PCT;
                 victim->RemoveAurasDueToSpell(SPELL_BLADE_CHILL, player->GetGUID());
                 player->CastCustomSpell(victim, SPELL_BLADE_CHILL, &slow, nullptr, nullptr, true);
                 break;
@@ -11510,18 +11427,18 @@ namespace
                 for (Unit* enemy : EnemiesAround(player, victim, BLADE_NEAR))
                     if (enemy != victim)
                     {
-                        Strike(player, enemy, SpellstrikeOf(BLADE_NATURE), strike * ARC_SHARE * share);
+                        Strike(player, enemy, SpellstrikeOf(BLADE_NATURE), strike * ARC_SHARE);
                         break;
                     }
                 break;
             case BLADE_SHADOW:
-                Mend(player, player, SPELL_BLADE_SHADOW_MEND, strike * ATTUNED_MEND * share);
+                Mend(player, player, SPELL_BLADE_SHADOW_MEND, strike * ATTUNED_MEND);
                 break;
             case BLADE_HOLY:
             {
                 std::vector<Unit*> allies = MostInjured(player, HOLY_MEND_RANGE);
                 Mend(player, allies.empty() ? player : allies.front(), SPELL_BLADE_HOLY_MEND,
-                    strike * ATTUNED_MEND * share);
+                    strike * ATTUNED_MEND);
                 break;
             }
             default:                                // Arcane: a stack more (BladeSwing)
@@ -11529,22 +11446,17 @@ namespace
         }
     }
 
-    // A melee hit of the Hero's that landed (the rune aura's proc): a Spellstrike of the hand's school (Twin Bind:
-    // the swing's hand, abilities alternating), Attuned's effect, Spellcleave, Siphoning Edge; a melee ability's
-    // stack (Critical Edge 2 on a crit, Attuned Arcane 1 more; a spin's third enemy 1 more), an auto attack's with
-    // Flurry. cast only tells one cast's hits from the next (never read).
-    void BladeSwing(Player* player, Unit* victim, bool crit, uint32 ability, bool offHand, bool triggered,
-        Spell const* cast)
+    // A melee hit of the Hero's that landed (the rune aura's proc): a Spellstrike of the Bound Spell's school,
+    // Attuned's effect, Spellcleave, Siphoning Edge; a melee ability's stack (Critical Edge 2 on a crit, Attuned
+    // Arcane 1 more; a spin's third enemy 1 more), an auto attack's with Flurry. cast only tells one cast's hits
+    // from the next (never read).
+    void BladeSwing(Player* player, Unit* victim, bool crit, uint32 ability, bool triggered, Spell const* cast)
     {
         State& state = StateOf(player);
         LoadBound(player);
-        if (state.BladeSchools[0] == BLADE_NONE)
+        uint8 school = state.BladeSchool;
+        if (school == BLADE_NONE)
             return;                                 // nothing bound yet
-        bool twin = BladeHands(player) == 2;
-        uint8 hand = 0;
-        if (twin)
-            hand = ability ? uint8(state.BladeOffHand = !state.BladeOffHand) : uint8(offHand);
-        uint8 school = state.BladeSchools[hand];
         uint8 stacks = BladeStacks(player);
         uint32 storm = StormOf(ability);
         float strike = BladePower(player, school) * SPELLSTRIKE_POWER;
@@ -11556,13 +11468,7 @@ namespace
             strike *= 1.0f + state.BladeSurge;
         Strike(player, victim, SpellstrikeOf(school), strike);
         if (stacks >= BLADE_ATTUNED)
-        {
-            if (twin)
-                for (uint8 each : state.BladeSchools)
-                    Attune(player, victim, each, strike, 0.5f);
-            else
-                Attune(player, victim, school, strike, 1.0f);
-        }
+            Attune(player, victim, school, strike);
         if (HasSpellbladeMarker(player, MOD_SPELLCLEAVE))
         {
             std::size_t others = 0;
@@ -11586,8 +11492,7 @@ namespace
                 state.BladeCountedAt = Now();
                 state.BladeHits = 1;
                 add = crit && HasSpellbladeMarker(player, MOD_CRITICAL_EDGE) ? CRITICAL_EDGE_STACKS : 1;
-                bool arcane = state.BladeSchools[0] == BLADE_ARCANE || (twin && state.BladeSchools[1] == BLADE_ARCANE);
-                if (crit && arcane && stacks >= BLADE_ATTUNED && (!twin || roll_chance_i(50)))
+                if (crit && school == BLADE_ARCANE && stacks >= BLADE_ATTUNED)
                     ++add;
             }
             else if (++state.BladeHits == SPELLSTORM_HITS && storm)
@@ -11600,29 +11505,20 @@ namespace
 
     // ---- The Spellblade: the Bound Spell -----------------------------------------------------------------------
 
-    // A spend's damage landing (its first hit): Unleashed's burst (Twin Bind: the fused school's) and Warding
-    // Steel; the cash-in on every Sigil-bound enemy (a tether from the target, the full hit); Spellblade Images'
-    // 25% from each image; Unleashed then consumes the marks.
-    void BladeLanded(Player* player, Unit* target, uint8 hand, float hit, bool cashIn, bool unleashed)
+    // A spend's damage landing (its first hit): Unleashed's burst and Warding Steel; the cash-in on every
+    // Sigil-bound enemy (a tether from the target, the full hit); Spellblade Images' 25% from each image; Unleashed
+    // then consumes the marks.
+    void BladeLanded(Player* player, Unit* target, float hit, bool cashIn, bool unleashed)
     {
-        State& state = StateOf(player);
-        uint8 school = state.BladeSchools[hand];
+        uint8 school = StateOf(player).BladeSchool;
         if (school >= BLADE_SCHOOLS)
             return;
         float total = hit;
         if (unleashed)
         {
-            uint32 spellId = UnleashedOf(school);
             float burst = BladePower(player, school) * UNLEASHED_BURST;
-            if (BladeHands(player) == 2 && state.BladeSchools[1] < BLADE_SCHOOLS
-                && state.BladeSchools[0] != state.BladeSchools[1])
-            {
-                spellId = SPELL_UNLEASHED_FUSED_FIRST + PairOf(state.BladeSchools[0], state.BladeSchools[1]);
-                burst = (BladePower(player, state.BladeSchools[0]) + BladePower(player, state.BladeSchools[1])) / 2.0f
-                    * UNLEASHED_BURST;
-            }
             if (target->IsAlive())
-                Strike(player, target, spellId, burst);
+                Strike(player, target, UnleashedOf(school), burst);
             total += burst;
             if (HasSpellbladeMarker(player, MOD_WARDING_STEEL))
             {
@@ -11656,48 +11552,42 @@ namespace
             unleashed ? ", Unleashed" : ""));
     }
 
-    // A hit (or a tick) of the Hero's spells: a Bound Spell's spend raises it, and its first one lands the rest.
+    // A hit (or a tick) of the Hero's spells: the Bound Spell's spend raises it, and its first one lands the rest.
     void BladeHit(Player* player, Unit* target, float& damage, SpellInfo const* info)
     {
-        State& state = StateOf(player);
+        State::BladeTag& tag = StateOf(player).BladeSpend;
         uint32 first = info->GetFirstRankSpell()->Id;
-        for (uint8 hand = 0; hand < 2; ++hand)
-        {
-            State::BladeTag& tag = state.BladeTags[hand];
-            if (!tag.Until || Now() > tag.Until
-                || std::find(tag.Firsts.begin(), tag.Firsts.end(), first) == tag.Firsts.end())
-                continue;
-            damage *= tag.More;
-            if (tag.Landed)
-                return;
-            tag.Landed = true;
-            // Spellweaver: the spell's own spell power share (with the Hero's modifiers), 75% of it more.
-            float stored = tag.Stored;
-            if (tag.Weave)
-                stored += float(player->SpellDamageBonusDone(target, info, 0, SPELL_DIRECT_DAMAGE, EFFECT_0))
-                    * SPELLWEAVER_SP * tag.More;
-            // The hook runs after a dungeon's scaling: the stored power scaled as the hit was.
-            damage += stored * DungeonScaling::HeroDamageScale(target, player);
-            if (tag.CashIn || tag.Unleashed)
-                AfterProcs(player, [guid = target->GetGUID(), hand,
-                    hit = DungeonScaling::Unscaled(target, player, damage), cashIn = tag.CashIn,
-                    unleashed = tag.Unleashed](Player* hero)
-                {
-                    if (Unit* unit = ProcUnit(hero, guid))
-                        BladeLanded(hero, unit, hand, hit, cashIn, unleashed);
-                });
+        if (!tag.Until || Now() > tag.Until
+            || std::find(tag.Firsts.begin(), tag.Firsts.end(), first) == tag.Firsts.end())
             return;
-        }
+        damage *= tag.More;
+        if (tag.Landed)
+            return;
+        tag.Landed = true;
+        // Spellweaver: the spell's own spell power share (with the Hero's modifiers), 75% of it more.
+        float stored = tag.Stored;
+        if (tag.Weave)
+            stored += float(player->SpellDamageBonusDone(target, info, 0, SPELL_DIRECT_DAMAGE, EFFECT_0))
+                * SPELLWEAVER_SP * tag.More;
+        // The hook runs after a dungeon's scaling: the stored power scaled as the hit was.
+        damage += stored * DungeonScaling::HeroDamageScale(target, player);
+        if (tag.CashIn || tag.Unleashed)
+            AfterProcs(player, [guid = target->GetGUID(), hit = DungeonScaling::Unscaled(target, player, damage),
+                cashIn = tag.CashIn, unleashed = tag.Unleashed](Player* hero)
+            {
+                if (Unit* unit = ProcUnit(hero, guid))
+                    BladeLanded(hero, unit, hit, cashIn, unleashed);
+            });
     }
 
-    // The Bound Spell cast again later (Spell Echo, Twin Bind's other hand), its damage at more.
-    void CastBoundLater(Player* player, uint8 hand, Unit* target, float more, bool cashIn, uint32 ms)
+    // The Bound Spell cast again later (Spell Echo), its damage at more.
+    void CastBoundLater(Player* player, Unit* target, float more, uint32 ms)
     {
-        uint32 rank = KnownRank(player, StateOf(player).BladeSpell[hand]);
+        uint32 rank = KnownRank(player, StateOf(player).BladeSpell);
         if (!rank || !target)
             return;
         ObjectGuid guid = target->GetGUID();
-        player->m_Events.AddEventAtOffset([player, guid, rank, hand, more, cashIn]()
+        player->m_Events.AddEventAtOffset([player, guid, rank, more]()
         {
             if (!player->IsInWorld() || !player->IsAlive())
                 return;
@@ -11705,12 +11595,11 @@ namespace
             SpellInfo const* info = sSpellMgr->GetSpellInfo(rank);
             if (!unit || !unit->IsAlive() || !player->IsValidAttackTarget(unit) || !info)
                 return;
-            State::BladeTag& tag = StateOf(player).BladeTags[hand];
+            State::BladeTag& tag = StateOf(player).BladeSpend;
             tag = State::BladeTag();
             tag.Firsts = DamageFirsts(info);
             tag.Until = Now() + TagMs(info);
             tag.More = more;
-            tag.CashIn = cashIn;
             player->CastSpell(unit, rank, TRIGGERED_FULL_MASK);
         }, Milliseconds(std::max<uint32>(1, ms)));
     }
@@ -11723,14 +11612,9 @@ namespace
         State& state = StateOf(player);
         LoadBound(player);
         SpellInfo const* info = spell->GetSpellInfo();
-        uint32 first = info->GetFirstRankSpell()->Id;
-        uint8 hands = BladeHands(player), hand = hands;
-        for (uint8 each = 0; each < hands; ++each)
-            if (state.BladeSpell[each] == first)
-                hand = each;
-        if (hand == hands)
+        if (!state.BladeSpell || info->GetFirstRankSpell()->Id != state.BladeSpell)
             return;
-        State::BladeTag& tag = state.BladeTags[hand];
+        State::BladeTag& tag = state.BladeSpend;
         tag = State::BladeTag();
         uint8 stacks = BladeStacks(player);
         if (!stacks)
@@ -11759,19 +11643,16 @@ namespace
         }
         if (unleashed)
         {
-            uint8 pair = hands == 2 && state.BladeSchools[0] != state.BladeSchools[1]
-                ? uint8(BLADE_SCHOOLS + PairOf(state.BladeSchools[0], state.BladeSchools[1]))
-                : state.BladeSchools[hand];
-            if (HasSpellbladeMarker(player, MOD_ELEMENTAL_RHYTHM) && state.BladeLastPair != NO_PAIR
-                && state.BladeLastPair != pair)
+            if (HasSpellbladeMarker(player, MOD_ELEMENTAL_RHYTHM) && state.BladeLastSchool != BLADE_NONE
+                && state.BladeLastSchool != state.BladeSchool)
                 more *= RHYTHM_MORE;
-            state.BladeLastPair = pair;
+            state.BladeLastSchool = state.BladeSchool;
         }
         tag.Firsts = DamageFirsts(info);
         tag.Until = Now() + TagMs(info);
         tag.More = more;
         if (!unleashed)
-            tag.Stored = BladePower(player, state.BladeSchools[hand]) * STORED_POWER * float(spent);
+            tag.Stored = BladePower(player, state.BladeSchool) * STORED_POWER * float(spent);
         if (HasSpellbladeMarker(player, MOD_STEELCASTER))
             tag.Stored += player->GetTotalAttackPowerValue(BASE_ATTACK) * STEELCASTER_AP * more;
         tag.Weave = HasSpellbladeMarker(player, MOD_SPELLWEAVER);
@@ -11799,12 +11680,8 @@ namespace
         Unit* target = spell->m_targets.GetUnitTarget();
         if (!target || target == player)
             target = player->GetVictim();
-        if (!target)
-            return;
-        if (hands == 2)                             // Twin Bind: the other hand's spell fires with it
-            CastBoundLater(player, uint8(1 - hand), target, more, true, 1);
-        if (HasSpellbladeMarker(player, MOD_SPELL_ECHO))
-            CastBoundLater(player, hand, target, ECHO_SHARE, false, ECHO_MS);
+        if (target && HasSpellbladeMarker(player, MOD_SPELL_ECHO))
+            CastBoundLater(player, target, ECHO_SHARE, ECHO_MS);
     }
 
     // A spell of the Hero's as it goes off, with the rune: the Bound Spell's spend; an interrupt that stops a cast
@@ -14705,15 +14582,6 @@ namespace
                 RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST) * PHOENIX_BURN_POWER, PHOENIX_BURN_MS);
     }
 
-    // No other enemy within 8 yards of the phoenix's host: the cleaving options' single-target half.
-    bool PhoenixAlone(Player* player, Unit* host)
-    {
-        for (Unit* enemy : EnemiesAround(player, host, PHOENIX_ALONE_RADIUS))
-            if (enemy != host)
-                return false;
-        return true;
-    }
-
     // A phoenix reaches its host: its strike, 50% of the Pyroblast's damage (Sun Talon 35% more; on the Hero's
     // Flame Shock, Flamekeeper 35% more; alone, Wild Flight 30%, Blazing Path 25% and Wildfire Return 35% there),
     // and its impact on every other enemy within 8 yards (up to 4: 40%, Broadwing 50%; Wildfire Return 30% more
@@ -17005,7 +16873,7 @@ namespace
     }
 
     // The Spellblade teaches Bind Spell School while it is bound, and Spell Sigil in Sigil of Chains' place; unbound,
-    // both go (the Bound Spells stay in the Hero's settings for the next time).
+    // both go (the Bound Spell stays in the Hero's settings for the next time).
     void TeachBlade(Player* player, bool bound)
     {
         if (bound && !player->HasSpell(SPELL_BIND_SPELL_SCHOOL))
@@ -22168,16 +22036,13 @@ namespace
 
     // ---- The Spellblade: Bind Spell School's window (the addon's) ---------------------------------------------
 
-    // The Bound Spells and the spells the Hero may bind, to the addon: "SB,open,twin,main,off" (their ranks known,
-    // 0 none; open: the window opens), then "SBL,id:school,..." in pieces (an addon message holds 255 characters),
-    // then "SBE".
+    // The Bound Spell and the spells the Hero may bind, to the addon: "SB,open,bound" (its rank known, 0 none;
+    // open: the window opens), then "SBL,id:school,..." in pieces (an addon message holds 255 characters), then
+    // "SBE".
     void SendBind(Player* player, bool open)
     {
-        State& state = StateOf(player);
         LoadBound(player);
-        bool twin = false;                          // Twin Bind is gone: one Bound Spell
-        Send(player, Acore::StringFormat("SB,{},{},{},{}", open ? 1 : 0, twin ? 1 : 0,
-            KnownRank(player, state.BladeSpell[0]), twin ? KnownRank(player, state.BladeSpell[1]) : 0));
+        Send(player, Acore::StringFormat("SB,{},{}", open ? 1 : 0, KnownRank(player, StateOf(player).BladeSpell)));
         std::string piece;
         for (auto const& [id, known] : player->GetSpellMap())
         {
@@ -22205,42 +22070,32 @@ namespace
         SendBind(player, true);
     }
 
-    // The addon's pick, "BIND,id[,id]": spells the Hero knows that Bind Spell School takes (the second, the off
-    // hand's, with Twin Bind only, another spell). Taken while the window is open, or anytime before the first bind.
-    // The stacks stay (Rebind: 2 more for a new school).
-    void OnBind(Player* player, uint32 mainId, uint32 offId)
+    // The addon's pick, "BIND,id": a spell the Hero knows that Bind Spell School takes. Taken while the window is
+    // open, or anytime before the first bind. The stacks stay (Rebind: 2 more for a new school).
+    void OnBind(Player* player, uint32 spellId)
     {
         State& state = StateOf(player);
         LoadBound(player);
         if (!player->HasAura(SPELL_RUNE_SPELLBLADE))
             return Refuse(player, "Bind the Rune of the Spellblade first.");
-        if (state.BladeSpell[0] && Now() > state.BindOpenUntil)
+        if (state.BladeSpell && Now() > state.BindOpenUntil)
             return Refuse(player, "Use Bind Spell School first.");
-        bool twin = false;                          // Twin Bind is gone: one Bound Spell
-        if (!Bindable(player, mainId) || (offId && (!twin || !Bindable(player, offId))))
+        if (!Bindable(player, spellId))
             return Refuse(player, "That spell cannot be bound to your blade.");
-        uint32 first[2] = { sSpellMgr->GetFirstSpellInChain(mainId),
-            offId ? sSpellMgr->GetFirstSpellInChain(offId) : 0 };
-        if (first[0] == first[1])
-            return Refuse(player, "Bind two different spells.");
-        std::set<uint8> before = { state.BladeSchools[0], state.BladeSchools[1] };
-        bool hadAny = state.BladeSpell[0];
-        bool changed = false;
-        for (uint8 hand = 0; hand < 2; ++hand)
-        {
-            state.BladeSpell[hand] = first[hand];
-            SpellInfo const* info = first[hand] ? sSpellMgr->GetSpellInfo(first[hand]) : nullptr;
-            state.BladeSchools[hand] = info ? BladeSchoolOf(info) : BLADE_NONE;
-            changed |= info && !before.count(state.BladeSchools[hand]);
-            player->UpdatePlayerSetting(BLADE_SETTING, hand, first[hand]);
-            state.BladeTags[hand] = State::BladeTag();
-        }
+        uint32 first = sSpellMgr->GetFirstSpellInChain(spellId);
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(first);
+        uint8 school = info ? BladeSchoolOf(info) : BLADE_NONE;
+        bool rebound = state.BladeSpell && school != state.BladeSchool;
+        state.BladeSpell = first;
+        state.BladeSchool = school;
+        state.BladeSpend = State::BladeTag();
+        player->UpdatePlayerSetting(BLADE_SETTING, 0, first);
         state.BindOpenUntil = 0;
-        if (hadAny && changed && HasSpellbladeMarker(player, MOD_REBIND))
+        if (rebound && HasSpellbladeMarker(player, MOD_REBIND))
             AddBladeStacks(player, REBIND_STACKS);
         SyncBlade(player, true);
         SendBind(player, false);
-        Trace(player, Acore::StringFormat("Spellblade: bound {} {}", first[0], first[1]));
+        Trace(player, Acore::StringFormat("Spellblade: bound {}", first));
     }
 
     void OnPick(Player* player, uint8 runeId, bool anyway, uint8 runeSlot)
@@ -22360,7 +22215,7 @@ namespace
         else if (parts[0] == "UNBIND")
             OnUnbind(player, uint8(std::max<uint32>(number(1), 1)));
         else if (parts[0] == "BIND")
-            OnBind(player, number(1), number(2));
+            OnBind(player, number(1));
         else if (parts[0] == "BINDLIST")
             SendBind(player, false);
         else if (parts[0] == "PLAN" || parts[0] == "APPLY")
@@ -22920,7 +22775,7 @@ namespace LegendaryRunes
             {
                 // The stacks, and the Bound Spell's cost: the stacks an instant cast of it takes (its notch).
                 out.push_back(Worn(player, 1, SPELL_SPELLBOUND, BLADE_MOST));
-                uint32 rank = KnownRank(player, state.BladeSpell[0]);
+                uint32 rank = KnownRank(player, state.BladeSpell);
                 SpellInfo const* info = rank ? sSpellMgr->GetSpellInfo(rank) : nullptr;
                 uint8 cost = BLADE_MOST;
                 if (info && CastsInstantly(info))
@@ -26020,14 +25875,13 @@ class spell_titan_rune_spellblade_swing : public AuraScript
             || (spell && spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE))
             return false;
         bool crit = eventInfo.GetHitMask() & PROC_HIT_CRITICAL;
-        bool offHand = eventInfo.GetTypeMask() & PROC_FLAG_DONE_OFFHAND_ATTACK;
         uint32 ability = spell ? spell->GetFirstRankSpell()->Id : 0;
         Spell const* cast = eventInfo.GetProcSpell();
         bool triggered = cast && cast->IsTriggered();
-        AfterProcs(player, [guid = victim->GetGUID(), crit, ability, offHand, triggered, cast](Player* hero)
+        AfterProcs(player, [guid = victim->GetGUID(), crit, ability, triggered, cast](Player* hero)
         {
             if (Unit* enemy = ProcUnit(hero, guid); enemy && enemy->IsAlive() && hero->IsValidAttackTarget(enemy))
-                BladeSwing(hero, enemy, crit, ability, offHand, triggered, cast);
+                BladeSwing(hero, enemy, crit, ability, triggered, cast);
         });
         return false;
     }
@@ -26373,7 +26227,6 @@ class spell_titan_rune_holy_hit : public SpellScript
         }
         if (player->HasAura(SPELL_RUNE_SERAPHIC_FORM))
         {
-            State& state = StateOf(player);
             if (first == SPELL_PRAYER_OF_MENDING_HEAL && HasSeraphMarker(player, MOD_MENDING_FEATHERS))
                 GainRadiance(player, 1.0f);
             if (first == SPELL_PRAYER_OF_HEALING && HasSeraphMarker(player, MOD_PRAYER_OF_LIGHT) && !_spent)
@@ -27124,8 +26977,8 @@ class spell_titan_rune_whitefang_icy_touch : public SpellScript
     }
 };
 
-// The Spellblade: the Hero's casts with the rune (the Bound Spell's spend, Spellcatch, Blinkstep); the Bound Spells'
-// modifiers kept with the stacks (their aura running out, a rank learned).
+// The Spellblade: the Hero's casts with the rune (the Bound Spell's spend, Spellcatch, Blinkstep); the Bound Spell's
+// modifiers kept with the stacks (its aura running out, a rank learned).
 class titan_runes_spellblade_player : public PlayerScript
 {
 public:
