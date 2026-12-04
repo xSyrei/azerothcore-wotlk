@@ -59,10 +59,17 @@ local SPECS = {
         .. "specializations keeping theirs. Switch between them out of combat, in the Classless window." },
     { name = "Specialization III", text = "A third loadout: keep one for each role you play, or one for raiding and "
         .. "one for the arena." },
-    { name = "Specialization IV", text = "The fourth and last loadout." },
 }
-local ROMAN = { "I", "II", "III", "IV" }
--- The Hero's specializations, from the server (src/specs.cpp, prefix EFSP): index 1-4 here, 0-3 there.
+-- IV to XIV (src/specs.cpp, MAX_SPECS): more loadouts, each its own abilities, talents, runes, bars and cards.
+local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV" }
+for index = 4, #ROMAN do
+    local ORDINALS = { "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth",
+        "thirteenth", "fourteenth" }
+    SPECS[index] = { name = "Specialization " .. ROMAN[index], text = "One more loadout (your " .. ORDINALS[index - 3]
+        .. (index == #ROMAN and ", and the last" or "") .. "): its abilities, talents, runes, action bars and "
+        .. "slotted cards are its own." }
+end
+-- The Hero's specializations, from the server (src/specs.cpp, prefix EFSP): index 1-14 here, 0-13 there.
 local SPEC_PREFIX = "EFSP"
 local mySpecs = { active = 1 }
 -- The slotted cards (src/specs.cpp, C): specCards[spec][slot][0 the card | 1 the Golden Card] = catalog key.
@@ -721,11 +728,13 @@ local specPage = pages[1]
 local specList = Panel(specPage, "Panel", 0, 0, 225, PAGE_HEIGHT)
 Heading(specList, "SPECIALIZATIONS", 12, 12)
 local specItems = {}
+-- The list scrolls (fourteen in all): seven at a time, the mouse wheel moving it, a thumb at its right.
+-- (On the frame, not a local: the file's main chunk is at Lua 5.1's 200 locals.)
+specList.scroll = { rows = 7, step = 54, offset = 0, shown = nil }
 for index, spec in ipairs(SPECS) do
     local item = CreateFrame("Button", nil, specList)
-    item:SetWidth(201)
+    item:SetWidth(193)
     item:SetHeight(46)
-    item:SetPoint("TOPLEFT", 12, -38 - (index - 1) * 54)
     item.numeral = Text(item, 22, GOLD_HI, DISPLAY_FONT)
     item.numeral:SetPoint("CENTER", item, "LEFT", 24, 0)
     item.numeral:SetText(ROMAN[index])
@@ -753,6 +762,19 @@ for index, spec in ipairs(SPECS) do
     end)
     specItems[index] = item
 end
+specList.scroll.track = specList:CreateTexture(nil, "ARTWORK")
+specList.scroll.track:SetTexture(0, 0, 0, 0.45)
+specList.scroll.track:SetWidth(4)
+specList.scroll.track:SetPoint("TOPLEFT", 211, -38)
+specList.scroll.track:SetHeight(specList.scroll.rows * specList.scroll.step - 8)
+specList.scroll.thumb = specList:CreateTexture(nil, "OVERLAY")
+specList.scroll.thumb:SetTexture(0.86, 0.64, 0.32, 0.9)
+specList.scroll.thumb:SetWidth(4)
+specList:EnableMouseWheel(true)
+specList:SetScript("OnMouseWheel", function(_, direction)
+    specList.scroll.offset = math.max(0, math.min(#SPECS - specList.scroll.rows, specList.scroll.offset - direction))
+    Refresh()
+end)
 local specHint = Text(specList, 10, MUTED, BODY_FONT)
 specHint:SetPoint("BOTTOMLEFT", 14, 14)
 specHint:SetWidth(196)
@@ -1043,7 +1065,28 @@ local function IconOrNumeral(icon, numeral, path)
 end
 
 local function RefreshSpecs()
+    -- A specialization chosen anew (opening on the active one, a click) is scrolled into view.
+    local scroll = specList.scroll
+    if view.spec ~= scroll.shown then
+        scroll.shown = view.spec
+        if view.spec <= scroll.offset then
+            scroll.offset = view.spec - 1
+        elseif view.spec > scroll.offset + scroll.rows then
+            scroll.offset = view.spec - scroll.rows
+        end
+    end
+    scroll.offset = math.max(0, math.min(#SPECS - scroll.rows, scroll.offset))
+    local track = scroll.rows * scroll.step - 8
+    local thumb = track * scroll.rows / #SPECS
+    scroll.thumb:SetHeight(thumb)
+    scroll.thumb:ClearAllPoints()
+    scroll.thumb:SetPoint("TOPLEFT", scroll.track, "TOPLEFT", 0, -(track - thumb) * scroll.offset
+        / (#SPECS - scroll.rows))
     for index, item in ipairs(specItems) do
+        local row = index - scroll.offset
+        item:ClearAllPoints()
+        item:SetPoint("TOPLEFT", 12, -38 - (row - 1) * scroll.step)
+        Shown(item, row >= 1 and row <= scroll.rows)
         local mine = mySpecs[index]
         local chosen, active = index == view.spec, index == mySpecs.active
         local owned = mine and mine.owned or index <= 2

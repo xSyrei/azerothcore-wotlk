@@ -43,11 +43,12 @@
 // Specializations: a Hero's loadouts of Wildcard abilities and talents (characters database: titan_specs, and
 // titan_spec_entries for what each holds).
 //
-// - Four: Specialization I and II free, III and IV bought from Silas Darkmoon (the Darkmoon window). One is active:
-//   its abilities and talents are the Hero's. Activating another (out of combat; the Classless window, right-click)
-//   keeps the active one's, takes them away and puts the other's back. One never built is empty (dormant): no
-//   abilities, talents, rune or bars, nothing rolled into it, until the Hero prestiges in it, which builds it from
-//   level 1 as a new Hero's (the other specs keep their builds). A spec put back gets what its level is owed since.
+// - Fourteen (MAX_SPECS): Specialization I and II free, III to XIV bought from Silas Darkmoon (the Darkmoon window,
+//   PRICES). One is active: its abilities and talents are the Hero's. Activating another (out of combat; the
+//   Classless window, right-click) keeps the active one's, takes them away and puts the other's back. One never built
+//   is empty (dormant): no abilities, talents, rune or bars, nothing rolled into it, until the Hero prestiges in it,
+//   which builds it from level 1 as a new Hero's (the other specs keep their builds). A spec put back gets what its
+//   level is owed since.
 // - Each has a name and an icon, chosen in the Classless window.
 // - A reroll (right-click an ability or talent) spends an Eye of Unlearning (cards.cpp): the ability for another the
 //   Hero can learn (a capstone for another capstone), the talent's ranks for as many of other talents.
@@ -62,7 +63,7 @@
 //   to level 1, an inactive one built already for good; one never built stays open until the prestige that builds it.
 //
 // Addon whispers, prefix EFSP, to and from the Classless and Darkmoon windows:
-//   from server   P,<active>,<eyes>   S,<spec>,<owned>,<locked>,<used>,<price>,<icon>,<name>   (each of the four)
+//   from server   P,<active>,<eyes>   S,<spec>,<owned>,<locked>,<used>,<price>,<icon>,<name>   (each of them)
 //                 C,<spec>,<locked 0|1>,<slot>.<golden 0|1>.<kind>.<id>;...   the slotted cards, and whether they are
 //                   locked (one line at least for each spec; the client clears them on P)
 //                 L0 / L,<kind>.<id>;...   the active spec's locks (kind: 0 ability by first rank, 1 talent)   PE
@@ -78,10 +79,13 @@ namespace
     constexpr uint32 SETTING_DORMANT = 1;       // the active spec is empty until the next prestige
     constexpr char const* WILDCARD_SOURCE = "mod-titan-wildcard";       // wildcard.cpp's settings
     constexpr uint32 WILDCARD_GRANTED = 0, WILDCARD_PICKS = 1, WILDCARD_CAPSTONE = 3;
-    constexpr uint8 MAX_SPECS = 4;
+    using Specs::MAX_SPECS;
     constexpr uint8 FREE_SPECS = 2;
-    constexpr std::array<uint32, MAX_SPECS> PRICES = { 0, 0, 25000, 50000 };
-    constexpr std::array<char const*, MAX_SPECS> NUMERALS = { "I", "II", "III", "IV" };
+    // Emberspark: III 25,000, then 25,000 more each, up to XIV's 300,000.
+    constexpr std::array<uint32, MAX_SPECS> PRICES = { 0, 0, 25000, 50000, 75000, 100000, 125000, 150000, 175000,
+        200000, 225000, 250000, 275000, 300000 };
+    constexpr std::array<char const*, MAX_SPECS> NUMERALS = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX",
+        "X", "XI", "XII", "XIII", "XIV" };
     constexpr std::size_t MAX_NAME = 24, MAX_ICON = 64;
     constexpr uint8 CARD_SLOTS = 8;
 

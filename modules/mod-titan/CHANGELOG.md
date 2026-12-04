@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-04: The Firepit Eases Off
 
+- **Fourteen specializations.** Silas Darkmoon now sells ten more loadouts, Specializations V to XIV. Each one costs
+  25,000 Emberspark more than the one before it: III is 25,000, IV 50,000, V 75,000, and so on up to 300,000 for XIV.
+  Each one has its own abilities, talents, runes, action bars and slotted cards. The Darkmoon window's list scrolls
+  with the mouse wheel, and the Classless window's Specs tab lists them all.
 - **Firepit damage by role.** Enemies in the Firepit now hit you by your role: Healers take their full damage, Tanks
   25% less, and Melee and Ranged Heroes 75% less. Boss mechanics and affixes count too, and your pet takes what you
   take. Enemy health is unchanged. Damage dealers going it alone could hardly get past wave 10; now any role can push.

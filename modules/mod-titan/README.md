@@ -440,9 +440,11 @@ its skin is baked by `client-patch/bake_npc.py` (the dwarf's skin, face, beard a
 (`models/gilneashat`, made static by `models/gltf_to_wowexport.py --pivot`), item display 90002 (`patch_items.py`).
 
 ## Specializations
-A Hero has four loadouts of Wildcard abilities and talents (`src/specs.cpp`; characters database: `titan_specs`,
-`titan_spec_entries`, `data/sql/db-characters/titan_specs.sql`). Specialization I and II are free; III (25,000
-Emberspark) and IV (50,000) are bought from Silas Darkmoon, in the Darkmoon window.
+A Hero has fourteen loadouts of Wildcard abilities and talents (`Specs::MAX_SPECS`, `src/specs.cpp`; characters
+database: `titan_specs`, `titan_spec_entries`, `data/sql/db-characters/titan_specs.sql`). Specialization I and II are
+free; III to XIV are bought from Silas Darkmoon, in the Darkmoon window: III for 25,000 Emberspark, each one after it
+25,000 more (IV 50,000 and so on, XIV 300,000). The Darkmoon window's list shows seven at a time and scrolls (mouse
+wheel); the Classless window's Specs tab lists all fourteen.
 - **Switching** (out of combat, not in a battleground): the Classless window's Specs tab, right-click a spec,
   Activate (or the Darkmoon window's Specializations page). The active spec's abilities, talents and action bars are
   kept and the other's put back, with what its level is owed since. A spec never built is empty (dormant: no

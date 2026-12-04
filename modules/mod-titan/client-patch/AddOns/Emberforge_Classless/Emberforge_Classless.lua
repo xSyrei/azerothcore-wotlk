@@ -19,9 +19,9 @@
 --                 K0 / K,<spell id>,...   R0 / R,<talent id>:<rank>,...   S,<picks left>,<locked>,<lock level>,<role>
 --                 G,<spell id>,<first rank id>,<level>   H,<talent id>,<spell id>,<rank>,<level>   O
 --                 I,<0|1>   spell ids on tooltips (GMs, .spellids)
--- Specializations (src/specs.cpp), prefix EFSP: the Specs tab lists the Hero's four; right-click a spell or talent to
--- reroll it (an Eye of Unlearning) or lock it, a spec to activate or lock it; click a spec's icon to rename it and
--- choose its icon.
+-- Specializations (src/specs.cpp), prefix EFSP: the Specs tab lists the Hero's fourteen; right-click a spell or
+-- talent to reroll it (an Eye of Unlearning) or lock it, a spec to activate or lock it; click a spec's icon to rename
+-- it and choose its icon.
 --   to server     LIST, ACTIVATE,<spec>, LOCK,<spec>,<0|1>, NAME,<spec>,<name>, ICON,<spec>,<icon>,
 --                 LOCKENTRY,<kind>,<id>,<0|1>, REROLL,<kind>,<id>   (kind: 0 ability by first rank, 1 talent),
 --                 UNLEARN,<ability>   (free before the kit locks: the pick comes back)
@@ -1707,7 +1707,7 @@ do
             return list
         end
         local search = view.search:lower()
-        for index = 0, 3 do
+        for index = 0, 13 do
             local spec = data.specs[index]
             if spec and (search == "" or spec.name:lower():find(search, 1, true)) then
                 list[#list + 1] = spec

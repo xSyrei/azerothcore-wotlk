@@ -27,6 +27,9 @@ class Player;
 // Specializations (specs.cpp): a Hero's loadouts of Wildcard abilities and talents, rerolls and locks.
 namespace Specs
 {
+    // How many specializations a Hero can have: I and II free, III to XIV bought from Silas Darkmoon (specs.cpp).
+    constexpr uint8 MAX_SPECS = 14;
+
     // A locked (active) specialization: the Hero cannot prestige until it is unlocked. Locked abilities and talents do
     // not stop it (the prestige starts the spec over, them with it).
     bool HasLocks(Player* player);
@@ -35,7 +38,7 @@ namespace Specs
     void OnPrestige(Player* player);
     // The active specialization was never built: empty (no abilities, talents, rune or rolls) until a prestige.
     bool IsDormant(Player* player);
-    // The active specialization's index (0 to 3).
+    // The active specialization's index (0 to MAX_SPECS - 1).
     uint8 ActiveSpec(Player* player);
     // The cards slotted in the specialization the level-up rolls are for (the active one, or the one being switched
     // to), as (kind 0 a Skill Card by first rank | 1 a Talent Card by talent, id), slot by slot, each slot's card

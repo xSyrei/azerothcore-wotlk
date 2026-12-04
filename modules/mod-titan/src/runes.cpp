@@ -109,7 +109,7 @@ namespace
     constexpr uint8 PROMPT_LEVEL = 5;               // the panel opens by itself from here while Rune I is unbound
     constexpr uint8 RUNE_SLOTS = 2;                 // two Legendary Runes a specialization, each with its modifiers
     constexpr uint8 SECOND_UNLOCK_LEVEL = 30;       // the second, at full power
-    constexpr uint8 MAX_SPECS = 4;
+    using Specs::MAX_SPECS;                         // a rune choice for each specialization
     constexpr uint8 SLOTS = 3;
     constexpr uint8 CHOICES = 3;                    // a slot's choices, unless its rune says more (RuneDef::Choices)
     constexpr uint8 MAX_CHOICES = 5;                // the Extended Options' (5 a slot, as each rune is extended)

@@ -59,8 +59,9 @@ function Widget:SetAlpha(alpha) self.alpha = alpha end
 UIParent = NewWidget("UIParent")
 WorldFrame = NewWidget("WorldFrame")
 local created = {}
-function CreateFrame(_, name)
+function CreateFrame(_, name, parent)
     local widget = NewWidget(name)
+    widget.parent = parent
     created[#created + 1] = widget
     return widget
 end
@@ -418,6 +419,24 @@ check(t.specItems[3].numeral:IsShown() and not t.specItems[3].icon:IsShown(), "o
 t.specItems[3]:Click()
 specs("P,3,3,1")
 check(t.view.spec == 3, "a specialization picked stays picked while the list updates")
+
+-- Fourteen specializations, seven rows at a time: the list scrolls to the chosen one and with the mouse wheel.
+check(#t.specItems == 14 and t.specItems[1]:IsShown() and t.specItems[7]:IsShown()
+    and not t.specItems[8]:IsShown() and not t.specItems[14]:IsShown(), "fourteen specializations, the first seven shown")
+specs("P,13,3,1")
+specs("S,13,1,0,1,0,,Specialization XIV")
+specs("PE")
+frame:Hide()
+frame:Show()
+check(t.view.spec == 14 and t.specItems[14]:IsShown() and t.specItems[8]:IsShown()
+    and not t.specItems[7]:IsShown(), "the list scrolls to the active specialization (XIV)")
+t.specItems[1].parent.scripts.OnMouseWheel(t.specItems[1].parent, 1)
+check(t.specItems[7]:IsShown() and not t.specItems[14]:IsShown() and t.view.spec == 14,
+    "the mouse wheel scrolls the list up, the chosen specialization kept")
+for _ = 1, 20 do
+    t.specItems[1].parent.scripts.OnMouseWheel(t.specItems[1].parent, 1)
+end
+check(t.specItems[1]:IsShown() and not t.specItems[8]:IsShown(), "it stops at the top")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)
