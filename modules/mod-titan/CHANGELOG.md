@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-04: Loot follows your role and your weapons
+
+- **Ranged casters got Strength and Agility gear from the Firepit.** Firepit loot chose caster or hunter gear by
+  your current stats, so a Hero who changed to a ranged caster role while still in melee gear got hunter pieces
+  (Agility, mail). Loot now goes by the abilities you know for your role: Intellect gear for a caster, Agility for
+  a hunter at range, Strength or Agility for a fighter by its abilities' classes. Green Equip effects follow the
+  same choice. The Emberforge Cache does too, and a hunter at range now gets Agility gear and a weapon from it
+  instead of caster gear.
+- **Tanks keep their weapon setup.** The Emberforge Cache gave every tank a one-hander and a shield. Now it follows
+  what you hold: a shield stays a shield, two weapons stay two weapons (a Demon Hunter's), a two-hander stays a
+  two-hander. With an empty off hand, a tank who can dual wield may get either a shield or a weapon.
+- **Titan's Grip:** the Firepit and the Cache now give a second two-hander for the off hand.
+
 ## 2026-12-04: Gear stats from green Equip lines now add up
 
 - **The green Equip: stat lines on Firepit, Emberforge Cache and Fireforged gear only counted once per effect.**

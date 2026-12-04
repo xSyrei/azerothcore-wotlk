@@ -1018,8 +1018,9 @@ namespace
         return agility > strength ? PRIMARY_AGILITY : PRIMARY_STRENGTH;
     }
 
-    // The Hero's kind of fighter: their role (the Classless window's), and for the roles both sides play, their
-    // strongest stat (an agility tank, a strength or agility fighter, a caster or a hunter at range).
+    // The Hero's kind of fighter: their role (the Classless window's), and for the roles both sides play, its main
+    // stat (an agility tank, a strength or agility fighter, a caster or a hunter at range): by the abilities they know
+    // for the role (Wildcard::GearStatOf; a caster in a fighter's old gear is still a caster), else their strongest.
     struct Profile
     {
         Wildcard::Role role;
@@ -1029,6 +1030,13 @@ namespace
     Profile ProfileOf(Player* player)
     {
         Profile profile{ Wildcard::GetRole(player), PrimaryOf(player) };
+        switch (Wildcard::GearStatOf(player))
+        {
+            case Wildcard::GEAR_STAT_STRENGTH: profile.primary = PRIMARY_STRENGTH; break;
+            case Wildcard::GEAR_STAT_AGILITY: profile.primary = PRIMARY_AGILITY; break;
+            case Wildcard::GEAR_STAT_INTELLECT: profile.primary = PRIMARY_INTELLECT; break;
+            default: break;
+        }
         if (profile.role == Wildcard::ROLE_HEALER)
             profile.primary = PRIMARY_INTELLECT;
         else if ((profile.role == Wildcard::ROLE_MELEE || profile.role == Wildcard::ROLE_TANK)
@@ -1099,10 +1107,14 @@ namespace
         return -1;
     }
 
-    int32 WeaponPiece(uint8 subClass, bool offHand)
+    // A weapon piece of the subclass (an off hand's: one-handed, or two-handed with Titan's Grip).
+    int32 WeaponPiece(uint8 subClass, bool offHand, bool titanGrip = false)
     {
         if (subClass == ITEM_SUBCLASS_WEAPON_CROSSBOW)
             subClass = ITEM_SUBCLASS_WEAPON_BOW;
+        if (offHand && titanGrip)
+            return FindPiece(ITEM_CLASS_WEAPON, subClass, { INVTYPE_WEAPON, INVTYPE_WEAPONOFFHAND,
+                INVTYPE_2HWEAPON });
         if (offHand)
             return FindPiece(ITEM_CLASS_WEAPON, subClass, { INVTYPE_WEAPON, INVTYPE_WEAPONOFFHAND });
         return FindPiece(ITEM_CLASS_WEAPON, subClass, { INVTYPE_WEAPON, INVTYPE_WEAPONMAINHAND, INVTYPE_2HWEAPON,
@@ -1146,8 +1158,10 @@ namespace
             }
             case EQUIPMENT_SLOT_OFFHAND:
             {
+                // Behind a two-hander nothing, unless the Hero has Titan's Grip (a second two-hander then).
                 Item* main = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-                if (main && main->GetTemplate()->InventoryType == INVTYPE_2HWEAPON)
+                bool titanGrip = player->CanTitanGrip();
+                if (main && main->GetTemplate()->InventoryType == INVTYPE_2HWEAPON && !titanGrip)
                     return -1;
                 if (proto && proto->InventoryType == INVTYPE_SHIELD)
                     return FindPiece(ITEM_CLASS_ARMOR, ITEM_SUBCLASS_ARMOR_SHIELD, { INVTYPE_SHIELD });
@@ -1155,7 +1169,7 @@ namespace
                     return FindPiece(ITEM_CLASS_ARMOR, ITEM_SUBCLASS_ARMOR_MISC, { INVTYPE_HOLDABLE });
                 if (proto && proto->Class == ITEM_CLASS_WEAPON)
                 {
-                    int32 piece = WeaponPiece(uint8(proto->SubClass), true);
+                    int32 piece = WeaponPiece(uint8(proto->SubClass), true, titanGrip);
                     return piece >= 0 ? piece : WeaponPiece(ITEM_SUBCLASS_WEAPON_DAGGER, true);
                 }
                 if (profile.role == Wildcard::ROLE_TANK)

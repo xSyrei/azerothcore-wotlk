@@ -2468,6 +2468,38 @@ namespace Wildcard
         return -1;
     }
 
+    GearStat GearStatOf(Player* player)
+    {
+        Role role = GetRole(player);
+        if (role == ROLE_HEALER)
+            return GEAR_STAT_INTELLECT;
+        if (role == ROLE_NONE)
+            return GEAR_STAT_UNKNOWN;
+        uint32 one = 0, other = 0;                  // ranged: hunter / caster; else agility / strength
+        for (Ability const& ability : Abilities())
+        {
+            if (!ability.Offered || !(ability.Roles & RoleMask(role)) || KnownRank(player, ability) < 0)
+                continue;
+            if (role == ROLE_RANGED)
+            {
+                ++(ability.ClassId == CLASS_HUNTER ? one : other);
+                continue;
+            }
+            switch (ability.ClassId)
+            {
+                case CLASS_ROGUE: case CLASS_HUNTER: case CLASS_DRUID: case CLASS_SHAMAN:
+                case CLASS_DEMON_HUNTER: case CLASS_MONK: ++one; break;
+                case CLASS_WARRIOR: case CLASS_PALADIN: case CLASS_DEATH_KNIGHT: ++other; break;
+                default: break;
+            }
+        }
+        if (!one && !other)
+            return GEAR_STAT_UNKNOWN;
+        if (role == ROLE_RANGED)
+            return one > other ? GEAR_STAT_AGILITY : GEAR_STAT_INTELLECT;
+        return one > other ? GEAR_STAT_AGILITY : GEAR_STAT_STRENGTH;
+    }
+
     thread_local Ability const* rerolling = nullptr;
 
     void SetRerolling(Ability const* ability)

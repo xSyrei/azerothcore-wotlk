@@ -43,14 +43,15 @@
 //
 // - every pool item for the slot, with every stat mix it can take, is scored by the stats the role wants (Melee
 //   strength or agility, by the classes of its melee abilities, attack power and weapon damage; Ranged intellect and
-//   spell power; Healer intellect, spirit, spell power and mana regeneration; Tank stamina, strength, armor and
-//   defense; no role a bit of everything);
+//   spell power, or agility and weapon damage for a hunter at range (Wildcard::GearStatOf); Healer intellect, spirit,
+//   spell power and mana regeneration; Tank stamina, strength, armor and defense; no role a bit of everything);
 // - armor is one of the role's two types, whichever scores best: Tank plate or mail, Melee leather or mail, Ranged
 //   cloth or mail, Healer leather or plate (no role: any);
-// - the hands by role (OffHandSuitsRole): a Tank holds a one-hand weapon and a shield, a Melee Hero a weapon in each
-//   hand (none in the off hand without dual wielding), a Ranged Hero an off-hand book, a Healer a book or a shield
-//   (no role: anything). Their scores alone gave Melee Heroes shields (a Champion suffix's strength) and Tanks
-//   off-hand weapons and two-handers, which leave no off hand;
+// - the hands by role (OffHandSuitsRole): a Tank keeps what it holds (a one-hander and a shield, two one-handers, a
+//   two-hander; with nothing, a one-hander and a shield or, dual wielding, a second weapon), a Melee Hero a weapon in
+//   each hand (none in the off hand without dual wielding), a Ranged caster an off-hand book (a hunter a weapon when
+//   dual wielding), a Healer a book or a shield (no role: anything); with Titan's Grip a second two-hander. Their
+//   scores alone gave Melee Heroes shields (a Champion suffix's strength);
 // - one of the picks within 10% of the best is given.
 //
 // Gear from a cache is soulbound. Gear a Hero gets (loot, quest rewards, purchases, caches) goes on by itself when its
@@ -102,27 +103,6 @@ namespace
         return pool;
     }
 
-    // A Melee Hero's main stat, by the classes of the melee abilities it knows: the rogue's, hunter's, druid's,
-    // shaman's, Demon Hunter's and Monk's are Agility's, the warrior's, paladin's and death knight's Strength's.
-    bool PrefersAgility(Player* player)
-    {
-        int32 agility = 0, strength = 0;
-        for (Wildcard::Ability const& ability : Wildcard::Abilities())
-        {
-            if (!ability.Offered || !(ability.Roles & Wildcard::RoleMask(Wildcard::ROLE_MELEE))
-                || Wildcard::KnownRank(player, ability) < 0)
-                continue;
-            switch (ability.ClassId)
-            {
-                case CLASS_WARRIOR: case CLASS_PALADIN: case CLASS_DEATH_KNIGHT: ++strength; break;
-                case CLASS_ROGUE: case CLASS_HUNTER: case CLASS_DRUID: case CLASS_SHAMAN:
-                case Wildcard::CLASS_DEMON_HUNTER: case Wildcard::CLASS_MONK: ++agility; break;
-                default: break;
-            }
-        }
-        return agility > strength;
-    }
-
     // How much a role wants a point of a stat (ItemModType).
     float StatWeight(Wildcard::Role role, bool agility, uint32 stat)
     {
@@ -143,6 +123,16 @@ namespace
                     default: return rating ? 0.7f : 0.0f;
                 }
             case ROLE_RANGED:
+                if (agility)                        // a hunter at range
+                    switch (stat)
+                    {
+                        case ITEM_MOD_AGILITY: return 1.0f;
+                        case ITEM_MOD_RANGED_ATTACK_POWER: return 0.8f;
+                        case ITEM_MOD_ATTACK_POWER: return 0.5f;
+                        case ITEM_MOD_ARMOR_PENETRATION_RATING: return 0.8f;
+                        case ITEM_MOD_STAMINA: return 0.3f;
+                        default: return rating ? 0.7f : 0.0f;
+                    }
                 switch (stat)
                 {
                     case ITEM_MOD_INTELLECT: case ITEM_MOD_SPELL_POWER: case ITEM_MOD_SPELL_DAMAGE_DONE: return 1.0f;
@@ -209,7 +199,8 @@ namespace
         {
             float hit = (proto->Damage[0].DamageMin + proto->Damage[0].DamageMax) / 2.0f;
             float dps = hit / (proto->Delay / 1000.0f);
-            bool physical = role == Wildcard::ROLE_MELEE || role == Wildcard::ROLE_TANK || role == Wildcard::ROLE_NONE;
+            bool physical = role == Wildcard::ROLE_MELEE || role == Wildcard::ROLE_TANK || role == Wildcard::ROLE_NONE
+                || (role == Wildcard::ROLE_RANGED && agility);
             bool wand = proto->SubClass == ITEM_SUBCLASS_WEAPON_WAND;
             score += dps * (physical ? (wand ? 0.0f : 2.0f) : (wand ? 1.5f : 0.0f));
         }
@@ -235,18 +226,28 @@ namespace
         }
     }
 
-    // What a role holds in its off hand (InventoryType), and whether its main hand is one-handed only.
-    bool OffHandSuitsRole(Player* player, Wildcard::Role role, uint8 type)
+    // What a role holds in its off hand (InventoryType; agility: a hunter at range). A Tank keeps what it holds there
+    // (a shield, or a weapon: a Demon Hunter's or a dual-wielding tank's); holding nothing, a shield or a weapon.
+    bool OffHandSuitsRole(Player* player, Wildcard::Role role, uint8 type, bool agility)
     {
-        bool weapon = type == INVTYPE_WEAPON || type == INVTYPE_WEAPONOFFHAND;
+        bool weapon = (type == INVTYPE_WEAPON || type == INVTYPE_WEAPONOFFHAND
+            || (type == INVTYPE_2HWEAPON && player->CanTitanGrip())) && player->CanDualWield();
         switch (role)
         {
             case Wildcard::ROLE_TANK:
-                return type == INVTYPE_SHIELD;
+            {
+                Item* worn = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+                uint8 holds = worn ? uint8(worn->GetTemplate()->InventoryType) : 0;
+                if (holds == INVTYPE_SHIELD)
+                    return type == INVTYPE_SHIELD;
+                if (holds && holds != INVTYPE_HOLDABLE)
+                    return weapon;
+                return type == INVTYPE_SHIELD || weapon;
+            }
             case Wildcard::ROLE_MELEE:
-                return weapon && player->CanDualWield();
+                return weapon;
             case Wildcard::ROLE_RANGED:
-                return type == INVTYPE_HOLDABLE;
+                return agility ? weapon : type == INVTYPE_HOLDABLE;
             case Wildcard::ROLE_HEALER:
                 return type == INVTYPE_HOLDABLE || type == INVTYPE_SHIELD;
             default:
@@ -297,13 +298,28 @@ namespace
             static constexpr GearSlot ONE_HAND = { EQUIPMENT_SLOT_MAINHAND, "main hand",
                 { INVTYPE_WEAPON, INVTYPE_WEAPONMAINHAND } };
             static constexpr GearSlot TWO_HAND = { EQUIPMENT_SLOT_MAINHAND, "main hand", { INVTYPE_2HWEAPON } };
-            // A Tank's is one-handed (its shield goes beside it).
+            // A Tank's is what it holds (a two-hander stays one, a one-hander too); holding nothing, one-handed (a
+            // shield or a second weapon goes beside it).
             if (Wildcard::GetRole(player) == Wildcard::ROLE_TANK)
-                return PickGearOf(player, ONE_HAND);
+            {
+                Item* worn = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+                bool twoHanded = worn && worn->GetTemplate()->InventoryType == INVTYPE_2HWEAPON;
+                return PickGearOf(player, twoHanded ? TWO_HAND : ONE_HAND);
+            }
             bool oneHand = roll_chance_i(50);
             if (std::optional<Pick> pick = PickGearOf(player, oneHand ? ONE_HAND : TWO_HAND))
                 return pick;
             return PickGearOf(player, oneHand ? TWO_HAND : ONE_HAND);
+        }
+        // With Titan's Grip behind a two-hander, the off hand can take a second one.
+        if (gear.Slot == EQUIPMENT_SLOT_OFFHAND && player->CanTitanGrip())
+        {
+            Item* main = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+            if (main && main->GetTemplate()->InventoryType == INVTYPE_2HWEAPON)
+            {
+                static constexpr GearSlot GRIP = { EQUIPMENT_SLOT_OFFHAND, "off hand", { INVTYPE_2HWEAPON } };
+                return PickGearOf(player, GRIP);
+            }
         }
         return PickGearOf(player, gear);
     }
@@ -312,14 +328,15 @@ namespace
     std::optional<Pick> PickGearOf(Player* player, GearSlot const& gear)
     {
         Wildcard::Role role = Wildcard::GetRole(player);
-        bool agility = role == Wildcard::ROLE_MELEE && PrefersAgility(player);
+        bool agility = (role == Wildcard::ROLE_MELEE || role == Wildcard::ROLE_RANGED)
+            && Wildcard::GearStatOf(player) == Wildcard::GEAR_STAT_AGILITY;
         uint8 level = uint8(std::min<uint32>(player->GetLevel(), ScaledGear::LEVELS));
         std::vector<Pick> picks;
         for (uint8 type : gear.Types)
         {
             if (!type)
                 break;
-            if (gear.Slot == EQUIPMENT_SLOT_OFFHAND && !OffHandSuitsRole(player, role, type))
+            if (gear.Slot == EQUIPMENT_SLOT_OFFHAND && !OffHandSuitsRole(player, role, type, agility))
                 continue;
             auto itr = Pool().find(type);
             if (itr == Pool().end())
@@ -390,8 +407,10 @@ static void AddMinorEffect(Player* player, Item* item)
 {
     Wildcard::Role role = Wildcard::GetRole(player);
     float intellect = player->GetStat(STAT_INTELLECT);
+    Wildcard::GearStat stat = Wildcard::GearStatOf(player);
     bool caster = role == Wildcard::ROLE_HEALER || ((role == Wildcard::ROLE_RANGED || role == Wildcard::ROLE_NONE)
-        && intellect >= player->GetStat(STAT_STRENGTH) && intellect >= player->GetStat(STAT_AGILITY));
+        && (stat != Wildcard::GEAR_STAT_UNKNOWN ? stat == Wildcard::GEAR_STAT_INTELLECT
+            : intellect >= player->GetStat(STAT_STRENGTH) && intellect >= player->GetStat(STAT_AGILITY)));
     uint32 tier = Fireforged::TierOf(item->GetTemplate()->ItemLevel);
     if (uint32 enchant = Fireforged::RollEffect(player, uint8(role), caster, tier, true))
     {

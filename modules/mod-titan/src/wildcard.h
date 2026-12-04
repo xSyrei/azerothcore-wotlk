@@ -108,6 +108,13 @@ namespace Wildcard
     bool IsHealerHeal(uint32 spellId);
 
     int32 KnownRank(Player const* player, Ability const& ability);
+    // The main stat a Hero's gear should carry for their role, from the abilities they know for it (not from what
+    // they wear: a Hero who changes role still wears the old role's gear). Ranged: Agility if more of them are the
+    // hunter's than a caster's, else Intellect; Melee and Tank: Agility if more are the rogue's, hunter's, druid's,
+    // shaman's, Demon Hunter's or Monk's than the warrior's, paladin's or death knight's, else Strength; Healer:
+    // Intellect. GEAR_STAT_UNKNOWN: no ability of the role known (or no role); go by their stats then.
+    enum GearStat : uint8 { GEAR_STAT_STRENGTH, GEAR_STAT_AGILITY, GEAR_STAT_INTELLECT, GEAR_STAT_UNKNOWN };
+    GearStat GearStatOf(Player* player);
     // Every group of ability.Requires has a known ability.
     bool MeetsRequirements(Player const* player, Ability const& ability);
     // The ability a reroll is taking away (nullptr: none): counted as gone by MeetsRequirements while its
