@@ -1289,6 +1289,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   to the run's first living tank, its threat there raised to the most of its own, 500, or 150% of anyone else's.
   The H message's last three fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that
   stray off the floor (past 52 yards, or up in the stands) are put back on its edge.
+- **Damage by role** (`RoleDamageTaken`, `ROLE_DAMAGE_*`): every hit and mechanic of the run on a Hero (or their pet)
+  is scaled by their role: a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25% (solo, a damage dealer
+  could not get past wave 10). It stacks with the wave's multipliers and dungeons' boss factors; health is unchanged.
 - **World affixes** (`Affix`, `AffixesAt`, `UpdateAffixes`, `Affixes`): a new one at waves 10, 20, 30, 40; from 50 every
   10 waves the oldest replaced; four at most; the order a shuffle seeded by the week (`AffixRotation`), so every group
   (and a checkpoint start) gets the same set for a wave; each one's timer fresh as it enters. They are built to stay:

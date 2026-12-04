@@ -73,6 +73,8 @@
 //   most, cleared by 10 sec under it.
 // - Creatures are at the group's level (dungeon_scaling.cpp); their health H(n) = 0.70 + 0.05 (n-1) + 0.0008 (n-1)^2
 //   of a dungeon's, 55% more for each player past the first; the waves leave their damage as it is.
+// - Damage on a Hero by their role (RoleDamageTaken: every hit and mechanic of the run, their pet's too): a Healer
+//   takes all of it, a Tank 75%, Melee, Ranged or no role 25%. Their health is unchanged.
 // - The dead stay down (no release: they stay where they fell); a battle resurrection brings them back. The last
 //   death ends the run: everyone is brought back at full, each Hero who survived a 15th wave gets a chest of their
 //   own (a piece of gear at their level a 15 waves; epic from wave 45), the results go to the Emberforge_Firepit
@@ -567,6 +569,8 @@ namespace
     constexpr uint32 PROPOSAL_MS = 40000;               // a group's members this long to accept
     constexpr uint32 LEADERBOARD_ROWS = 5;              // a bracket's, in the group finder's tab
     constexpr uint32 CHECKPOINT_EVERY = 5;              // a run may start at any 5th wave its Heroes have all reached
+    // The share of the run's damage a Hero takes by role (Firepit::RoleDamageTaken).
+    constexpr float ROLE_DAMAGE_HEALER = 1.0f, ROLE_DAMAGE_TANK = 0.75f, ROLE_DAMAGE_DPS = 0.25f;
     constexpr uint8 BRACKETS = 4;                       // records: 1 solo, 2 duo, 3 trio, 4 a group of 4 to 10
 
     uint8 Bracket(uint32 groupSize)
@@ -2089,7 +2093,8 @@ private:
                 until = _runMs + BRITTLE_MS;
                 ChatHandler(hero->GetSession()).SendNotification("You are BRITTLE: the next Ironbreaker kills you.");
             }
-            DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * own), spell, school,
+            DamageInfo damage(attacker, hero,
+                uint32(float(hero->GetMaxHealth()) * own * Firepit::RoleDamageTaken(hero)), spell, school,
                 SPELL_DIRECT_DAMAGE);
             Unit::CalcAbsorbResist(damage);
             attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), school, damage.GetAbsorb(),
@@ -3740,8 +3745,8 @@ private:
         if (!attacker || !hero->IsAlive() || IsProtected(hero))
             return;
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
-        DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * share), spell,
-            SPELL_SCHOOL_MASK_FIRE, SPELL_DIRECT_DAMAGE);
+        DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * share * Firepit::RoleDamageTaken(hero)),
+            spell, SPELL_SCHOOL_MASK_FIRE, SPELL_DIRECT_DAMAGE);
         Unit::CalcAbsorbResist(damage);
         attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), SPELL_SCHOOL_MASK_FIRE,
             damage.GetAbsorb(), damage.GetResist(), false, 0);
@@ -5305,6 +5310,18 @@ float Firepit::HealthMultiplier(Creature const* creature)
 {
     Enemy const* own = creature ? creature->CustomData.Get<Enemy>("titan_firepit") : nullptr;
     return own ? own->health : 1.0f;
+}
+
+float Firepit::RoleDamageTaken(Player* hero)
+{
+    if (!hero || !RunOf(hero->GetMap()))
+        return 1.0f;
+    switch (Wildcard::GetRole(hero))
+    {
+        case Wildcard::ROLE_HEALER: return ROLE_DAMAGE_HEALER;
+        case Wildcard::ROLE_TANK: return ROLE_DAMAGE_TANK;
+        default: return ROLE_DAMAGE_DPS;
+    }
 }
 
 float Firepit::DamageMultiplier(Creature const* creature)

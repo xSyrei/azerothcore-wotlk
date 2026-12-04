@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-04: The Firepit Eases Off
+
+- **Firepit damage by role.** Enemies in the Firepit now hit you by your role: Healers take their full damage, Tanks
+  25% less, and Melee and Ranged Heroes 75% less. Boss mechanics and affixes count too, and your pet takes what you
+  take. Enemy health is unchanged. Damage dealers going it alone could hardly get past wave 10; now any role can push.
+
 ## 2026-12-03: The Emberforge Log
 
 - **Roll odds (testing).** Next to the Classless window (N), a new panel lists every ability your next Wildcard

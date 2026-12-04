@@ -383,7 +383,8 @@ namespace
                 float own = Damage(enemy->GetLevel(), info->unit_class, info->expansion);
                 float there = Damage(at, info->unit_class, info->expansion);
                 float scale = own > 0.0f ? there / own : 1.0f;
-                return scale * DamageFactor(player->GetLevel()) * Firepit::DamageMultiplier(enemy);
+                return scale * DamageFactor(player->GetLevel()) * Firepit::DamageMultiplier(enemy)
+                    * Firepit::RoleDamageTaken(player);
             }
 
         return 1.0f;
