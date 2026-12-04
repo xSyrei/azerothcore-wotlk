@@ -3589,7 +3589,8 @@ EmberforgeRunesCatalog = {
           "power if higher). Each melee ability that lands adds a Spellbound stack (up to 15, for 20 sec). Each " ..
           "stack stores 0.5 sec of casting (0.75 sec at 10 or more): the Bound Spell's cast is cut by what is " ..
           "stored and spends the stacks it used (Frostbolt costs 5 for an instant cast), dealing 35% of your blade " ..
-          "power more for each stack it spends. An instant or channeled Bound Spell spends 2 for 40% more damage. At 5 stacks you are Attuned (your Spellstrikes gain their " ..
+          "power more for each stack it spends. An instant or channeled Bound Spell spends 2 for 40% more damage. " ..
+          "At 5 stacks you are Attuned (your Spellstrikes gain their " ..
           "school's effect: Fire burns, Frost slows, Arcane criticals add a stack, Nature arcs, Shadow and Holy " ..
           "heal); at 10, Spellsteel (Spellstrikes deal 50% more); at 15, Unleashed: your next Bound Spell is " ..
           "instant and free, deals 100% more and bursts off your weapons for 250% of your blade power.",
@@ -3620,16 +3621,18 @@ EmberforgeRunesCatalog = {
           text = "Each stack stores 1 sec of casting (1.25 sec at 10 or more)." },
         { name = "Lingering Charge",
           text = "Your stacks last 40 sec; Unleashed leaves you 3." },
-        { name = "Overdraw",
-          text = "A Bound Spell cast instantly from the store deals 25% more." },
+        { name = "Steelcaster",
+          text = "A Bound Spell that spends stacks deals 100% of your attack power more. The bonus grows with " ..
+              "the spell's own multipliers (Unleashed: doubled)." },
         { name = "Spell Echo",
           text = "Unleashed casts your Bound Spell again 1 sec later, at 50%." },
         { name = "Rebind",
           text = "Unleashed resets Bind Spell School; binding another school gives 2 stacks." },
         { name = "Spellcleave",
           text = "Your Spellstrikes also hit up to 2 more enemies within 8 yards for 20%." },
-        { name = "Twin Bind",
-          text = "Bind two spells, one for each weapon; Unleashed fires both as one fused school." },
+        { name = "Spellweaver",
+          text = "A Bound Spell that spends stacks deals damage as if your spell power were 75% higher. The " ..
+              "bonus grows with the spell's own multipliers (Unleashed: doubled)." },
         { name = "Battle Tempo",
           text = "After a Bound Spell cast from the store, your swings are 20% faster for 6 sec." },
         { name = "Spellsurge",
@@ -3642,12 +3645,12 @@ EmberforgeRunesCatalog = {
           text = "Your Spellstrikes heal you for 10% of their damage." },
       },
       builds = {
-        { name = "The Weaver", mods = { "Critical Edge", "Overdraw", "Battle Tempo" },
+        { name = "The Weaver", mods = { "Critical Edge", "Steelcaster", "Battle Tempo" },
           text = "Spend as you go: an instant spell between every few blows." },
         { name = "The Reservoir", mods = { "Lingering Charge", "Spell Echo", "Warding Steel" },
           text = "Hold the store to 15 and let it all go twice." },
-        { name = "The Fusion", mods = { "Tempered Store", "Twin Bind", "Elemental Rhythm" },
-          text = "Two spells, one fused Unleashed, a new pair each time." },
+        { name = "The Spellsword", mods = { "Tempered Store", "Spellweaver", "Elemental Rhythm" },
+          text = "For a Hero rich in spell power: long casts made instant, Unleashed in a new school each time." },
       },
     },
     { id = 67,

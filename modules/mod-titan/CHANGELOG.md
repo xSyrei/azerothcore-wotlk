@@ -2,6 +2,20 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-04: Spellblade: Steelcaster and Spellweaver
+
+- **Two new Spellblade options in the Spell slot**, a choice of what your Bound Spell scales with:
+  - **Steelcaster:** a Bound Spell that spends stacks deals 100% of your attack power more. For melee Heroes with
+    little spell power.
+  - **Spellweaver:** a Bound Spell that spends stacks deals damage as if your spell power were 75% higher. For
+    Heroes rich in spell power.
+  - Both grow with the spell's own multipliers (Unleashed doubles them).
+- They replace **Overdraw** and **Twin Bind**. If you had picked one of those, you now have Steelcaster (for
+  Overdraw) or Spellweaver (for Twin Bind); pick again if you like. An off-hand spell bound with Twin Bind is no
+  longer used.
+- The suggested build The Fusion is now **The Spellsword** (Tempered Store, Spellweaver, Elemental Rhythm); The
+  Weaver takes Steelcaster.
+
 ## 2026-12-04: Mixed-level dungeon fix, stronger Bound Spells
 
 - **Rune effects that take a share of a hit were scaled twice in mixed-level groups.** In a dungeon or the Firepit

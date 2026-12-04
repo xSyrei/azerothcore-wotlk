@@ -2476,7 +2476,7 @@ namespace
     enum SpellbladeModifier : uint8
     {
         MOD_CRITICAL_EDGE, MOD_BLADE_FLURRY, MOD_BLINKSTEP, MOD_TEMPERED_STORE, MOD_LINGERING_CHARGE,
-        MOD_OVERDRAW, MOD_SPELL_ECHO, MOD_REBIND, MOD_SPELLCLEAVE, MOD_TWIN_BIND,
+        MOD_STEELCASTER, MOD_SPELL_ECHO, MOD_REBIND, MOD_SPELLCLEAVE, MOD_SPELLWEAVER,
         MOD_BATTLE_TEMPO, MOD_SPELLSURGE, MOD_ELEMENTAL_RHYTHM, MOD_WARDING_STEEL, MOD_SIPHONING_EDGE,
     };
 
@@ -2503,7 +2503,7 @@ namespace
     constexpr uint32 BIND_OPEN_MS = 60000;
     // Attuned: Fire burns 30% of the strike over 4 sec (3 burns at most), Frost slows 30% for 4 sec, Arcane's
     // critical melee ability adds a stack more, Nature arcs to 1 more enemy within 8 yards for 50%, Shadow heals the
-    // Hero 15%, Holy the most injured ally within 30 yards 15%. With Twin Bind, both schools' at half.
+    // Hero 15%, Holy the most injured ally within 30 yards 15%.
     constexpr float BURN_SHARE = 0.3f, ARC_SHARE = 0.5f, ATTUNED_MEND = 0.15f, HOLY_MEND_RANGE = 30.0f;
     constexpr int32 BURN_MS = 4000, CHILL_PCT = 30;
     // Spell Sigil: the enemies it pulls Sigil-bound for 10 sec (Frost Nova's roots and Death Grip's target 6);
@@ -2516,16 +2516,18 @@ namespace
     constexpr float SPELLSTORM_MORE = 1.5f, IMAGE_SHARE = 0.25f, SIGIL_REACH = 60.0f;
     // Its options. Steel: Critical Edge (a critical melee ability 2 stacks), Flurry (an auto attack 30%: a stack),
     // Blinkstep (movement abilities 3), Tempered Store (0.75 sec a stack, 1 at 10 or more), Lingering Charge (40
-    // sec; Unleashed leaves 5). Spell: Overdraw (cast instantly from the store: 25% more), Spell Echo (Unleashed
-    // again 1 sec later at 50%), Rebind (Unleashed resets Bind Spell School; another school bound: 2 stacks),
-    // Spellcleave (the Spellstrikes 30% to 2 more within 8 yards), Twin Bind (two Bound Spells, one a hand).
+    // sec; Unleashed leaves 5). Spell: Steelcaster (a Bound Spell that spends stacks, 100% of the attack power
+    // more), Spell Echo (Unleashed again 1 sec later at 50%), Rebind (Unleashed resets Bind Spell School; another
+    // school bound: 2 stacks), Spellcleave (the Spellstrikes 30% to 2 more within 8 yards), Spellweaver (a Bound
+    // Spell that spends stacks, as if the spell power were 75% more). Both by the cast's own multipliers.
     // Bond: Battle Tempo (a spend: swings 20% faster for 6 sec), Spellsurge (a stack spent: the Spellstrikes 4%
     // stronger for 10 sec, 40% at most), Elemental Rhythm (Unleashed in another school than the last: 30% more),
     // Warding Steel (Unleashed shields 30% of its damage for 10 sec), Siphoning Edge (the Spellstrikes heal 10%).
     constexpr uint8 CRITICAL_EDGE_STACKS = 2, BLINKSTEP_STACKS = 3, LINGERING_LEFT = 3, REBIND_STACKS = 2;
     constexpr uint32 FLURRY_CHANCE = 30;
     constexpr int32 TEMPERED_STACK_MS = 1000, TEMPERED_STEEL_MS = 1250, LINGERING_STACKS_MS = 40000;
-    constexpr float OVERDRAW_MORE = 1.25f, ECHO_SHARE = 0.5f, SPELLCLEAVE_SHARE = 0.2f, SURGE_PER_STACK = 0.04f;
+    constexpr float STEELCASTER_AP = 1.0f, SPELLWEAVER_SP = 0.75f, ECHO_SHARE = 0.5f, SPELLCLEAVE_SHARE = 0.2f;
+    constexpr float SURGE_PER_STACK = 0.04f;
     constexpr float SURGE_MOST = 0.4f, RHYTHM_MORE = 1.3f, WARDING_SHARE = 0.3f, SIPHON_SHARE = 0.1f;
     constexpr uint32 ECHO_MS = 1000, SURGE_MS = 10000;
     constexpr int32 WARDING_MS = 10000;
@@ -5033,8 +5035,8 @@ namespace
         {
             std::vector<uint32> Firsts;             // the spell's first rank and what it triggers
             uint32 Until = 0;
-            float More = 1.0f, Stored = 0.0f;       // Stored: the spend's blade power, on its first hit
-            bool CashIn = false, Unleashed = false, Landed = false;
+            float More = 1.0f, Stored = 0.0f;       // Stored: the spend's power, on its first hit
+            bool CashIn = false, Unleashed = false, Landed = false, Weave = false;    // Weave: Spellweaver
         };
         uint32 BladeSpell[2] = { 0, 0 };
         uint8 BladeSchools[2] = { BLADE_NONE, BLADE_NONE };
@@ -11265,11 +11267,11 @@ namespace
         }
     }
 
-    // The hands with a Bound Spell: 2 with Twin Bind and an off hand's spell bound.
-    uint8 BladeHands(Player* player)
+    // The hands with a Bound Spell: the main hand's only (Twin Bind, the off hand's, is gone; a bind kept from it is
+    // ignored).
+    uint8 BladeHands(Player* /*player*/)
     {
-        State& state = StateOf(player);
-        return HasSpellbladeMarker(player, MOD_TWIN_BIND) && state.BladeSpell[1] ? 2 : 1;
+        return 1;
     }
 
     uint8 BladeStacks(Player* player)
@@ -11669,8 +11671,13 @@ namespace
             if (tag.Landed)
                 return;
             tag.Landed = true;
+            // Spellweaver: the spell's own spell power share (with the Hero's modifiers), 75% of it more.
+            float stored = tag.Stored;
+            if (tag.Weave)
+                stored += float(player->SpellDamageBonusDone(target, info, 0, SPELL_DIRECT_DAMAGE, EFFECT_0))
+                    * SPELLWEAVER_SP * tag.More;
             // The hook runs after a dungeon's scaling: the stored power scaled as the hit was.
-            damage += tag.Stored * DungeonScaling::HeroDamageScale(target, player);
+            damage += stored * DungeonScaling::HeroDamageScale(target, player);
             if (tag.CashIn || tag.Unleashed)
                 AfterProcs(player, [guid = target->GetGUID(), hand,
                     hit = DungeonScaling::Unscaled(target, player, damage), cashIn = tag.CashIn,
@@ -11710,7 +11717,7 @@ namespace
 
     // A Bound Spell cast by the Hero (not triggered), as it goes off: what it spends of the store, and the tag its
     // damage finds (BladeHit). At 15, Unleashed: all 15 (Lingering Charge leaves 5), 100% more; an instant or a
-    // channel, 2 for 40% more; a cast, the stacks its cut used (rounded up); Overdraw on a cast made instant.
+    // channel, 2 for 40% more; a cast, the stacks its cut used (rounded up).
     void BladeCast(Player* player, Spell* spell)
     {
         State& state = StateOf(player);
@@ -11730,11 +11737,11 @@ namespace
             return;
         uint8 spent = 0;
         float more = 1.0f;
-        bool unleashed = false, instant = false;
+        bool unleashed = false;
         if (stacks >= BLADE_MOST)
         {
             spent = BLADE_MOST;
-            unleashed = instant = true;
+            unleashed = true;
             more = UNLEASHED_MORE;
         }
         else if (CastsInstantly(info))
@@ -11749,10 +11756,7 @@ namespace
             int32 per = StackMs(player, stacks), base = BaseCast(info);
             int32 cut = std::min(base, int32(stacks) * per);
             spent = uint8((cut + per - 1) / per);
-            instant = cut >= base;
         }
-        if (instant && !CastsInstantly(info) && HasSpellbladeMarker(player, MOD_OVERDRAW))
-            more *= OVERDRAW_MORE;
         if (unleashed)
         {
             uint8 pair = hands == 2 && state.BladeSchools[0] != state.BladeSchools[1]
@@ -11768,6 +11772,9 @@ namespace
         tag.More = more;
         if (!unleashed)
             tag.Stored = BladePower(player, state.BladeSchools[hand]) * STORED_POWER * float(spent);
+        if (HasSpellbladeMarker(player, MOD_STEELCASTER))
+            tag.Stored += player->GetTotalAttackPowerValue(BASE_ATTACK) * STEELCASTER_AP * more;
+        tag.Weave = HasSpellbladeMarker(player, MOD_SPELLWEAVER);
         tag.CashIn = true;
         tag.Unleashed = unleashed;
         SetBladeStacks(player, unleashed && HasSpellbladeMarker(player, MOD_LINGERING_CHARGE) ? LINGERING_LEFT
@@ -22168,7 +22175,7 @@ namespace
     {
         State& state = StateOf(player);
         LoadBound(player);
-        bool twin = HasSpellbladeMarker(player, MOD_TWIN_BIND);
+        bool twin = false;                          // Twin Bind is gone: one Bound Spell
         Send(player, Acore::StringFormat("SB,{},{},{},{}", open ? 1 : 0, twin ? 1 : 0,
             KnownRank(player, state.BladeSpell[0]), twin ? KnownRank(player, state.BladeSpell[1]) : 0));
         std::string piece;
@@ -22209,7 +22216,7 @@ namespace
             return Refuse(player, "Bind the Rune of the Spellblade first.");
         if (state.BladeSpell[0] && Now() > state.BindOpenUntil)
             return Refuse(player, "Use Bind Spell School first.");
-        bool twin = HasSpellbladeMarker(player, MOD_TWIN_BIND);
+        bool twin = false;                          // Twin Bind is gone: one Bound Spell
         if (!Bindable(player, mainId) || (offId && (!twin || !Bindable(player, offId))))
             return Refuse(player, "That spell cannot be bound to your blade.");
         uint32 first[2] = { sSpellMgr->GetFirstSpellInChain(mainId),

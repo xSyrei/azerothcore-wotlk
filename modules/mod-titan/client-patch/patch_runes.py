@@ -3855,7 +3855,7 @@ BATCH2_MODIFIERS = [
                                 'Searing Gaze'),
                                ('Lasting Overcharge', 'Chaos Gaze', 'Barrage Glaives', 'Momentum', 'Burning Gaze')]),
     (94421, SPELLBLADE_ICON, [('Critical Edge', 'Flurry', 'Blinkstep', 'Tempered Store', 'Lingering Charge'),
-                              ('Overdraw', 'Spell Echo', 'Rebind', 'Spellcleave', 'Twin Bind'),
+                              ('Steelcaster', 'Spell Echo', 'Rebind', 'Spellcleave', 'Spellweaver'),
                               ('Battle Tempo', 'Spellsurge', 'Elemental Rhythm', 'Warding Steel',
                                'Siphoning Edge')]),
 ]
