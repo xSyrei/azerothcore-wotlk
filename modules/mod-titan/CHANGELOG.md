@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-04: The Firepit Eases Off
 
+- **Play from the launcher: another crash fix (testing).** The game could still crash right after Play logged you in.
+  The automatic login now waits a second and a half for the login screen to settle, then logs in exactly as if you
+  had typed your password and pressed Enter.
 - **Fourteen specializations.** Silas Darkmoon now sells ten more loadouts, Specializations V to XIV. Each one costs
   25,000 Emberspark more than the one before it: III is 25,000, IV 50,000, V 75,000, and so on up to 300,000 for XIV.
   Each one has its own abilities, talents, runes, action bars and slotted cards. The Darkmoon window's list scrolls

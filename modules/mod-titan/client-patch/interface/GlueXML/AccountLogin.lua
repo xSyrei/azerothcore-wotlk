@@ -351,10 +351,11 @@ function AccountLogin_TakeLaunchTicket()
 	end
 end
 
--- The login itself waits a moment: called straight from the start-up file check's event (SCANDLL_FINISHED), the
--- client was still finishing that check when the login began, and the game crashed. It runs from the next frames'
--- OnUpdate instead, once the check is done, and then hands OnUpdate back to whatever had it.
-EMBERFORGE_LAUNCH_DELAY = 0.3;
+-- The login itself waits: started while the login screen was still settling (from the start-up file check's event,
+-- SCANDLL_FINISHED, and then 0.3 sec after it) the game could crash as the login began. It runs from OnUpdate a
+-- second and a half later, once the screen is idle, and then hands OnUpdate back to whatever had it; and it goes the
+-- way a typed login does (AccountLogin_Login: the name and ticket in the boxes, as if Enter were pressed).
+EMBERFORGE_LAUNCH_DELAY = 1.5;
 
 function AccountLogin_LaunchLogin()
 	if ( not EMBERFORGE_LAUNCH or not AccountLoginUI:IsShown() or AccountLogin.launchWait ) then
@@ -381,9 +382,8 @@ function AccountLogin_LaunchUpdate(self, elapsed)
 	if ( launch and AccountLoginUI:IsShown() ) then
 		EMBERFORGE_LAUNCH = nil;
 		AccountLoginAccountEdit:SetText(launch.name);
-		AccountLoginPasswordEdit:SetText("");
-		PlaySound("gsLogin");
-		DefaultServerLogin(launch.name, launch.ticket);
+		AccountLoginPasswordEdit:SetText(launch.ticket);
+		AccountLogin_Login();
 	end
 end
 
