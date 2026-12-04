@@ -45,6 +45,7 @@ SLOTS = [
 STRIKE = 0.42
 MOST, ATTUNED, SPELLSTEEL = 15, 5, 10
 SPELLSTEEL_MORE, INSTANT_MORE, UNLEASHED_MORE, BURST = 1.5, 1.4, 2.0, 2.5
+STORED_POWER = float(__import__('os').environ.get('SB_STORED', '0.35'))  # a spend's stack: of blade power
 STACK_SEC, STEEL_STACK_SEC, INSTANT_COST = 0.5, 0.75, 2
 BURN_SHARE, ARC_SHARE = 0.3, 0.5
 STORM_MORE, STORM_STACKS, STORM_ENEMIES = 1.5, 2, 3
@@ -187,11 +188,13 @@ def play(sim, picks, policy):
     def cast_bound(spell_id, sch, name):
         cast = bound_cast(spell_id)
         more = 1.0
+        stored = 0.0
         if rune and cast <= 0:
             if st['stacks'] >= INSTANT_COST - 1e-6:
                 spend(INSTANT_COST)
                 more = INSTANT_MORE
-            sim.use(name, lambda s: s.hit(name, base_hit(spell_id) * more, sch, 'spell'),
+                stored = power * STORED_POWER * INSTANT_COST
+            sim.use(name, lambda s: s.hit(name, base_hit(spell_id) * more + stored, sch, 'spell'),
                     cooldown=D.cooldown(spell_id))
             return
         left = cast
@@ -202,8 +205,9 @@ def play(sim, picks, policy):
             if left <= 1e-9 and has('Overdraw'):
                 more *= OVERDRAW_MORE
             spend(used)
+            stored = power * STORED_POWER * used
         st['cast_until'] = sim.t + sim.hasted(left)
-        sim.use(name, lambda s: s.hit(name, base_hit(spell_id) * more, sch, 'spell'), cast=left,
+        sim.use(name, lambda s: s.hit(name, base_hit(spell_id) * more + stored, sch, 'spell'), cast=left,
                 cooldown=D.cooldown(spell_id))
 
     st['last_unleashed'] = None

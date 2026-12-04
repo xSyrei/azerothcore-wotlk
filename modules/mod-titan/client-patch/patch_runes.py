@@ -3906,7 +3906,8 @@ BATCH2_SPELLS += [
          'Spellbound stacks, and the Bound Spell spends them to cast faster and hit harder.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94436, 'Spellbound', SPELLBLADE_ICON,
-         'Each stack makes your next Bound Spell cast faster. At 10, it deals 50% more; at 15, it is Unleashed.',
+         'Each stack makes your next Bound Spell cast faster and hit harder. At 10, your Spellstrikes deal 50% more; '
+         'at 15, the Bound Spell is Unleashed.',
          DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
     buff(94437, 'Unleashed', 'Spell_Arcane_ArcanePotency',
          'Your next Bound Spell is instant, free, deals 100% more and bursts around its target.', DURATION_INFINITE,

@@ -16,6 +16,7 @@
  */
 
 #include "CellImpl.h"
+#include "dungeon_scaling.h"
 #include "combo_points.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
@@ -308,7 +309,8 @@ class spell_titan_monk_thunderfist : public SpellScript
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        int32 damage = CalculatePct(GetHitDamage(), TalentValue(caster, TALENT_THUNDERFIST));
+        int32 damage = CalculatePct(int32(DungeonScaling::Unscaled(target, caster, float(GetHitDamage()))),
+            TalentValue(caster, TALENT_THUNDERFIST));
         if (target && damage > 0)
             caster->CastCustomSpell(SPELL_THUNDERFIST, SPELLVALUE_BASE_POINT0, damage, target, true);
     }
@@ -468,7 +470,7 @@ class spell_titan_monk_sef_echo : public SpellScript
     {
         Unit* monk = GetCaster();
         Unit* target = GetHitUnit();
-        int32 damage = CalculatePct(GetHitDamage(), ECHO_PCT);
+        int32 damage = CalculatePct(int32(DungeonScaling::Unscaled(target, monk, float(GetHitDamage()))), ECHO_PCT);
         if (!target || damage <= 0 || !monk->HasAura(SPELL_STORM_EARTH_AND_FIRE))
             return;
         for (Unit* controlled : monk->m_Controlled)

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "dungeon_scaling.h"
 #include "firepit.h"
 #include "Chat.h"
 #include "CommandScript.h"
@@ -743,6 +744,17 @@ public:
         return true;
     }
 };
+
+float DungeonScaling::HeroDamageScale(Unit* target, Unit* attacker)
+{
+    return EnemyOf(target) && PlayerOf(attacker) ? DamageScale(target, attacker) : 1.0f;
+}
+
+float DungeonScaling::Unscaled(Unit* target, Unit* attacker, float damage)
+{
+    float scale = HeroDamageScale(target, attacker);
+    return scale > 0.0f ? damage / scale : damage;
+}
 
 void AddSC_dungeon_scaling()
 {

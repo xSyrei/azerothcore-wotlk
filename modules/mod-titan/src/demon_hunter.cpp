@@ -17,6 +17,7 @@
 
 #include "CellImpl.h"
 #include "combo_points.h"
+#include "dungeon_scaling.h"
 #include "runes.h"
 #include "GameTime.h"
 #include "GridNotifiers.h"
@@ -552,7 +553,7 @@ class spell_titan_dh_chaos_strike : public SpellScript
 
         if (int32 share = TalentValue(caster, TALENT_CHAOS_CLEAVE))
         {
-            int32 damage = CalculatePct(GetHitDamage(), share);
+            int32 damage = CalculatePct(int32(DungeonScaling::Unscaled(target, caster, float(GetHitDamage()))), share);
             std::list<Unit*> enemies;
             Acore::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, CLEAVE_RADIUS);
             Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(target, enemies, check);
@@ -658,7 +659,10 @@ class spell_titan_dh_throw_glaive : public SpellScript
             return;
 
         if (int32 share = TalentValue(caster, TALENT_BLOODLET))
-            CastWithValue(caster, SPELL_BLOODLET, CalculatePct(GetHitDamage(), share) / BLEED_TICKS, target);
+        {
+            int32 dealt = int32(DungeonScaling::Unscaled(target, caster, float(GetHitDamage())));
+            CastWithValue(caster, SPELL_BLOODLET, CalculatePct(dealt, share) / BLEED_TICKS, target);
+        }
         if (TalentValue(caster, TALENT_MASTER_OF_THE_GLAIVE, EFFECT_1))
             caster->CastSpell(target, SPELL_MASTER_OF_THE_GLAIVE, true);
     }
@@ -686,7 +690,10 @@ class spell_titan_dh_blade_dance_final_strike : public SpellScript
         Unit* caster = GetCaster();
         if (Unit* target = GetHitUnit())
             if (int32 share = TalentValue(caster, TALENT_TRAIL_OF_RUIN))
-                CastWithValue(caster, SPELL_TRAIL_OF_RUIN, CalculatePct(GetHitDamage(), share) / BURN_TICKS, target);
+            {
+                int32 dealt = int32(DungeonScaling::Unscaled(target, caster, float(GetHitDamage())));
+                CastWithValue(caster, SPELL_TRAIL_OF_RUIN, CalculatePct(dealt, share) / BURN_TICKS, target);
+            }
     }
 
     void Register() override
@@ -755,8 +762,9 @@ class spell_titan_dh_soul_rending : public AuraScript
         PreventDefaultAction();
         Unit* target = GetTarget();
         int32 pct = aurEff->GetAmount() * (target->HasAura(SPELL_METAMORPHOSIS) ? 2 : 1);
-        CastWithValue(target, SPELL_SOUL_RENDING, CalculatePct(int32(eventInfo.GetDamageInfo()->GetDamage()), pct),
-            target);
+        float dealt = DungeonScaling::Unscaled(eventInfo.GetActionTarget(), target,
+            float(eventInfo.GetDamageInfo()->GetDamage()));
+        CastWithValue(target, SPELL_SOUL_RENDING, CalculatePct(int32(dealt), pct), target);
     }
 
     void Register() override
@@ -912,8 +920,9 @@ class spell_titan_dh_frailty : public AuraScript
     {
         PreventDefaultAction();
         Unit* caster = GetCaster();
-        CastWithValue(caster, SPELL_FRAILTY_HEAL,
-            CalculatePct(int32(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount()), caster);
+        float dealt = DungeonScaling::Unscaled(eventInfo.GetActionTarget(), caster,
+            float(eventInfo.GetDamageInfo()->GetDamage()));
+        CastWithValue(caster, SPELL_FRAILTY_HEAL, CalculatePct(int32(dealt), aurEff->GetAmount()), caster);
     }
 
     void Register() override

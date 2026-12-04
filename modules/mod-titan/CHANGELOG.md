@@ -2,6 +2,22 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-04: Mixed-level dungeon fix, stronger Bound Spells
+
+- **Rune effects that take a share of a hit were scaled twice in mixed-level groups.** In a dungeon or the Firepit
+  with a lower-level member, a higher-level Hero's damage is matched to the group's level. Effects built from a hit
+  you dealt were matched once on the hit and again on themselves, so they came out 15-20 times too small (a level
+  60 with a level 10 in the group). They are now matched once: among them Splintered Crown's Icicles, Spell Sigil's
+  bursts and Spellblade Images, Phoenix Wake's Ember, Arcane Mind's orb, the Owl's Starfire and Wrath strikes,
+  Stormbound Conduit, Iron Reckoning, Nightmantle's clones, the Exorcist, the Deathcaller, Duelist, Thousand Whispers,
+  and the Demon Hunter and Monk talents that strike or heal for a share of a hit (Chaos Cleave, Bloodlet, Trail of
+  Ruin, Soul Rending, Frailty, Thunderfist, Storm, Earth and Fire). The Deathcaller's flat bonus damage was the
+  reverse (never matched) and is now matched too.
+- **Spellblade: Bound Spells hit harder.** A Bound Spell that spends Spellbound stacks (not Unleashed) now deals 35%
+  of your blade power more for each stack it spends, so a melee Hero's spell is worth the stacks it costs (an
+  instant Frostbolt from 5 stacks: 175% of your blade power on top of its own damage).
+- The Spellbound buff's tooltip said the Bound Spell deals 50% more at 10 stacks; it is your Spellstrikes.
+
 ## 2026-12-04: The Spellblade Reforged
 
 - **The Rune of the Spellblade is rebuilt.** It only ever cared about Fire Blast, Arcane Explosion and Frost Nova,

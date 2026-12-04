@@ -3588,8 +3588,8 @@ EmberforgeRunesCatalog = {
           "Spellstrike of its school, 42% of your blade power (that school's spell power, or half your attack " ..
           "power if higher). Each melee ability that lands adds a Spellbound stack (up to 15, for 20 sec). Each " ..
           "stack stores 0.5 sec of casting (0.75 sec at 10 or more): the Bound Spell's cast is cut by what is " ..
-          "stored and spends the stacks it used (Frostbolt costs 5 for an instant cast). An instant or channeled " ..
-          "Bound Spell spends 2 for 40% more damage. At 5 stacks you are Attuned (your Spellstrikes gain their " ..
+          "stored and spends the stacks it used (Frostbolt costs 5 for an instant cast), dealing 35% of your blade " ..
+          "power more for each stack it spends. An instant or channeled Bound Spell spends 2 for 40% more damage. At 5 stacks you are Attuned (your Spellstrikes gain their " ..
           "school's effect: Fire burns, Frost slows, Arcane criticals add a stack, Nature arcs, Shadow and Holy " ..
           "heal); at 10, Spellsteel (Spellstrikes deal 50% more); at 15, Unleashed: your next Bound Spell is " ..
           "instant and free, deals 100% more and bursts off your weapons for 250% of your blade power.",

@@ -17,6 +17,7 @@
 
 #include "runes.h"
 #include "cards.h"
+#include "dungeon_scaling.h"
 #include "tank_runes.h"
 #include "specs.h"
 #include "wildcard.h"
@@ -2496,6 +2497,8 @@ namespace
     constexpr uint8 BLADE_INSTANT_COST = 2, NO_PAIR = 0xFF;
     constexpr float SPELLSTRIKE_POWER = 0.42f, SPELLSTEEL_MORE = 1.5f, INSTANT_MORE = 1.4f, UNLEASHED_MORE = 2.0f;
     constexpr float UNLEASHED_BURST = 2.5f, BLADE_NEAR = 8.0f;
+    // Stored power: a Bound Spell that spends stacks (not Unleashed) deals 35% of the blade's power more a stack spent.
+    constexpr float STORED_POWER = 0.35f;
     constexpr int32 STACK_MS = 500, STEEL_STACK_MS = 750, SPELLBOUND_MS = 20000, BLADE_TAG_MS = 3000;
     constexpr uint32 BIND_OPEN_MS = 60000;
     // Attuned: Fire burns 30% of the strike over 4 sec (3 burns at most), Frost slows 30% for 4 sec, Arcane's
@@ -5030,7 +5033,7 @@ namespace
         {
             std::vector<uint32> Firsts;             // the spell's first rank and what it triggers
             uint32 Until = 0;
-            float More = 1.0f;
+            float More = 1.0f, Stored = 0.0f;       // Stored: the spend's blade power, on its first hit
             bool CashIn = false, Unleashed = false, Landed = false;
         };
         uint32 BladeSpell[2] = { 0, 0 };
@@ -10239,6 +10242,13 @@ namespace
         Lasting(player, target, spellId, ms, &tick);
     }
 
+    // A spell's hit as the Hero dealt it, before a dungeon's scaling (DungeonScaling::Unscaled): an after-hit
+    // handler's damage that a rune takes a share of.
+    float HitDamage(SpellScript* script)
+    {
+        return DungeonScaling::Unscaled(script->GetHitUnit(), script->GetCaster(), float(script->GetHitDamage()));
+    }
+
     void Strike(Player* player, Unit* target, uint32 spellId, float amount)
     {
         int32 points = std::max<int32>(1, int32(amount));
@@ -11659,8 +11669,11 @@ namespace
             if (tag.Landed)
                 return;
             tag.Landed = true;
+            // The hook runs after a dungeon's scaling: the stored power scaled as the hit was.
+            damage += tag.Stored * DungeonScaling::HeroDamageScale(target, player);
             if (tag.CashIn || tag.Unleashed)
-                AfterProcs(player, [guid = target->GetGUID(), hand, hit = damage, cashIn = tag.CashIn,
+                AfterProcs(player, [guid = target->GetGUID(), hand,
+                    hit = DungeonScaling::Unscaled(target, player, damage), cashIn = tag.CashIn,
                     unleashed = tag.Unleashed](Player* hero)
                 {
                     if (Unit* unit = ProcUnit(hero, guid))
@@ -11753,6 +11766,8 @@ namespace
         tag.Firsts = DamageFirsts(info);
         tag.Until = Now() + TagMs(info);
         tag.More = more;
+        if (!unleashed)
+            tag.Stored = BladePower(player, state.BladeSchools[hand]) * STORED_POWER * float(spent);
         tag.CashIn = true;
         tag.Unleashed = unleashed;
         SetBladeStacks(player, unleashed && HasSpellbladeMarker(player, MOD_LINGERING_CHARGE) ? LINGERING_LEFT
@@ -13922,7 +13937,8 @@ namespace
             player->ModifyPower(POWER_RAGE, DISEASE_RAGE);
         }
         if (player->HasAura(SPELL_RUNE_DEATHCALLER) && DeathcallerKitSpell(first))
-            damage += uint32(DeathcallerKitBonus(player, spellInfo, true));
+            damage += uint32(DeathcallerKitBonus(player, spellInfo, true)
+                * DungeonScaling::HeroDamageScale(target, player));
         if (player->HasAura(SPELL_RUNE_THORNSTORM) && (first == SPELL_MOONFIRE || first == SPELL_INSECT_SWARM))
             ThornTick(player, target, first);
         float more = SecondBatchTaken(player, target, spellInfo);
@@ -13946,7 +13962,7 @@ namespace
             damage *= UNDERTOW_MORE;
         if (spellInfo && player->HasAura(SPELL_RUNE_DEATHCALLER)
             && DeathcallerKitSpell(spellInfo->GetFirstRankSpell()->Id))
-            damage += DeathcallerKitBonus(player, spellInfo, false);
+            damage += DeathcallerKitBonus(player, spellInfo, false) * DungeonScaling::HeroDamageScale(target, player);
         damage *= SecondBatchTaken(player, target, spellInfo);
         if (player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             BrandedHit(player, target);
@@ -24597,7 +24613,7 @@ class spell_titan_rune_frostbolt_icicle : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
-            FormIcicle(player, target, float(GetHitDamage()));
+            FormIcicle(player, target, HitDamage(this));
     }
 
     void Register() override
@@ -24626,7 +24642,7 @@ class spell_titan_rune_pyroblast_ember : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && target->IsAlive() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
-            PlaceEmber(player, target, float(GetHitDamage()));
+            PlaceEmber(player, target, HitDamage(this));
         if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
             EmberPyroblast(player, target);
     }
@@ -24698,12 +24714,12 @@ class spell_titan_rune_arcane_barrage : public SpellScript
         if (!player || !target)
             return;
         if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            LaunchOrb(player, target, float(std::max(0, GetHitDamage())));
+            LaunchOrb(player, target, std::max(0.0f, HitDamage(this)));
         uint8 count = _spent;
         for (Unit* enemy : EnemiesAround(player, target, BARRAGE_RANGE))
             if (enemy != target && count)
             {
-                Strike(player, enemy, SPELL_INSIGHT_MISSILE, float(GetHitDamage()) * BARRAGE_SPLASH);
+                Strike(player, enemy, SPELL_INSIGHT_MISSILE, HitDamage(this) * BARRAGE_SPLASH);
                 --count;
             }
     }
@@ -24921,7 +24937,7 @@ class spell_titan_rune_starfire : public SpellScript
         if (!player || !target || GetHitDamage() <= 0)
             return;
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            CallOwl(player, target, float(GetHitDamage()));
+            CallOwl(player, target, HitDamage(this));
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE))
             ConvergenceStarfire(player, target);
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
@@ -24958,7 +24974,7 @@ class spell_titan_rune_wrath : public SpellScript
         if (!player || !target || GetHitDamage() <= 0)
             return;
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            OwlReturn(player, target, float(GetHitDamage()));
+            OwlReturn(player, target, HitDamage(this));
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE))
             ConvergenceWrath(player, target);
     }
@@ -25018,7 +25034,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         // Fulmination is in its own hit.
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
             && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
-            ConduitHit(player, target, first, float(GetHitDamage()));
+            ConduitHit(player, target, first, HitDamage(this));
         if ((first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
             && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
             DawnAbility(player, target, first);
@@ -25057,8 +25073,8 @@ class spell_titan_rune_extended_hit : public SpellScript
                 GroveHeal(player, target, first, _opened);
         }
         if (!GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
-            IronAbility(player, target, first, float(GetHitDamage()));
-        StrikerHit(player, target, GetSpell(), float(GetHitDamage()), _striker);
+            IronAbility(player, target, first, HitDamage(this));
+        StrikerHit(player, target, GetSpell(), HitDamage(this), _striker);
         if (first == SPELL_CHAIN_HEAL || first == SPELL_HOLY_SHOCK)
         {
             if (player->IsFriendlyTo(target) && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
@@ -25466,7 +25482,7 @@ class spell_titan_rune_nightmantle : public AuraScript
         if (player && target && target != player && damage && damage->GetDamage()
             && player->IsValidAttackTarget(target))
         {
-            float dealt = float(damage->GetDamage());
+            float dealt = DungeonScaling::Unscaled(target, player, float(damage->GetDamage()));
             float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
             AfterProcs(player, [guid = target->GetGUID(), dealt, share](Player* hero)
             {
@@ -26053,7 +26069,7 @@ class spell_titan_rune_thousand_whispers : public SpellScript
                 if (!target->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()))
                     RenewOwn(player, target, SPELL_SHADOW_WORD_PAIN);
                 if (!_tick)
-                    _tick = float(GetHitDamage());
+                    _tick = HitDamage(this);
                 break;
             case SPELL_MIND_FLAY_DAMAGE:
                 AddWhispers(player, target, 1);
@@ -26176,7 +26192,7 @@ class spell_titan_rune_exorcist : public SpellScript
         if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_EXORCIST)
             || !player->IsValidAttackTarget(target))
             return;
-        ExorcistHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, GetHitDamage(),
+        ExorcistHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, int32(HitDamage(this)),
             HitCrit(GetSpell(), target));
     }
 
@@ -26208,7 +26224,7 @@ class spell_titan_rune_deathcaller : public SpellScript
             || !player->IsValidAttackTarget(target))
             return;
         DeathcallerHit(player, target, GetSpellInfo()->Id, GetSpellInfo()->GetFirstRankSpell()->Id,
-            HitCrit(GetSpell(), target), _howled, float(GetHitDamage()));
+            HitCrit(GetSpell(), target), _howled, HitDamage(this));
     }
 
     void Cast()
@@ -26888,7 +26904,7 @@ class spell_titan_rune_sinister_strike : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_DUELIST))
-            SabreSlash(player, target, float(GetHitDamage()));
+            SabreSlash(player, target, HitDamage(this));
     }
 
     void Register() override
@@ -27250,9 +27266,9 @@ class spell_titan_rune_cat_strike : public SpellScript
         if (first == SPELL_CLAW)
         {
             if (player->HasAura(SPELL_KINDLED))
-                EmpoweredClaw(player, target, float(GetHitDamage()), true);
+                EmpoweredClaw(player, target, HitDamage(this), true);
             else if (player->HasAura(SPELL_FROSTBITTEN))
-                EmpoweredClaw(player, target, float(GetHitDamage()), false);
+                EmpoweredClaw(player, target, HitDamage(this), false);
         }
         if ((first == SPELL_SHRED || first == SPELL_MANGLE_CAT) && player->HasAura(SPELL_RUNE_WHITEFANG))
             Shatter(player, target);
@@ -27596,7 +27612,7 @@ class spell_titan_rune_eviscerate : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
-            QueuePhantom(player, target, float(GetHitDamage()));
+            QueuePhantom(player, target, HitDamage(this));
     }
 
     void Register() override
