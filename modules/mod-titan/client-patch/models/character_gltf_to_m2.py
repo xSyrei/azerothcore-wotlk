@@ -84,6 +84,10 @@ TENTACLE_RACES = {'VoidElf'}
 TENTACLE_GLOW_U = 0.65
 TENTACLE_FLOW = (0.0, -0.35)
 TENTACLES, TENTACLE_GLOW = 'Tentacles', 'TentacleGlow'
+# Cloaks (a full export's Cloak geosets) wear the cloak item's texture, as in Blizzard's models: texture type 2, drawn
+# two-sided and opaque, on the cape's own UVs (0-1). Their meshes name the body texture; painted from it (split by part
+# as the body is) a cape showed the skin, armor and face in patches.
+CAPE, CAPE_MATERIAL = 'Cape', (0x4, 0)
 # Old joints (key bones, and the hands and elbows found from the fingers) -> the retail joint of the same name.
 ANCHORS = ['Root', 'SpineLow', 'Waist', 'ShoulderL', 'ShoulderR', 'ArmL', 'ArmR', 'Head', 'Jaw', '_Breath',
            '_Name', '_NameMount']
@@ -667,6 +671,8 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
         if group == 'FacialB' and race in TENTACLE_RACES and tentacle_image:
             glow = float(np.mean(np.mod(export.uv0[np.unique(indices)][:, 0], 1.0))) >= TENTACLE_GLOW_U
             pieces = [(TENTACLE_GLOW if glow else TENTACLES, indices)]
+        elif group == 'Cloak' and not morph:
+            pieces = [(CAPE, indices)]
         elif body_image in (None, image) and is_body(image):
             body_image = image
             tris = indices.reshape(-1, 3)
@@ -706,9 +712,10 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
     stems = {HEAD: 'Head', EXTRA: 'Extra', TENTACLES: TENTACLES, TENTACLE_GLOW: TENTACLES,
              **{t: t for t in others.values()}}
     stems[BODY] = 'Body'
-    textures = [{'fileNameInternal': role, 'type': 1 if role == BODY and not morph else 0,
-                 'path': '' if role == BODY and not morph else f'{hd}\\{model_name}{stems[role]}.blp',
-                 'wrap': role not in (BODY, HEAD, EXTRA)} for role in used_roles]
+    item_types = {CAPE: 2} if morph else {BODY: 1, CAPE: 2}   # textures the client supplies
+    textures = [{'fileNameInternal': role, 'type': item_types.get(role, 0),
+                 'path': '' if role in item_types else f'{hd}\\{model_name}{stems[role]}.blp',
+                 'wrap': role not in (BODY, HEAD, EXTRA, CAPE)} for role in used_roles]
     material_order = used_roles
     units = [{'skinSectionIndex': i, 'textureComboIndex': used_roles.index(role), 'textureCount': 1,
               'materialIndex': material_order.index(role), 'priority': 1 if role == TENTACLE_GLOW else 0,
@@ -720,7 +727,8 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),
         'materials': [{'flags': m[0], 'blendingMode': m[1]} for m in
-                      (OPAQUE if r in (BODY, HEAD, EXTRA) else GLOW if r == TENTACLE_GLOW else CUT_OUT
+                      (OPAQUE if r in (BODY, HEAD, EXTRA) else CAPE_MATERIAL if r == CAPE
+                       else GLOW if r == TENTACLE_GLOW else CUT_OUT
                        for r in material_order)],
         'skin': {'textureUnits': units, 'submeshIds': ids},
         'collisionBox': {'min': collision['min'], 'max': collision['max']},

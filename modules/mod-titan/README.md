@@ -1489,7 +1489,9 @@ the row playable is most of it.
   The tentacle is painted from the hair texture, as in retail (its purple band and cyan swirl strip; on the body
   texture its meshes name it showed the face and earrings, stretched), wrapping; its glow layer (UVs past
   `TENTACLE_GLOW_U`) additive, its swirl flowing along it (`TENTACLE_FLOW`, a texture transform on a global
-  sequence). Every hair style stays (13 and 11), with the man's 7 beards or the woman's 4 earrings.
+  sequence). Every hair style stays (13 and 11), with the man's 7 beards or the woman's 4 earrings. The cloaks
+  (`CAPE`) wear the cloak item's texture (type 2, two-sided, as in Blizzard's models) on their own UVs: their meshes
+  name the body texture, and painted from it a cape showed the skin, armor and face in patches.
   `patch_void_elf.py` writes a style for each (`HAIR`, `FEATURES`, `TENTACLES`): CharHairGeosets, and in
   CharacterFacialHairStyles the features slider (labelled Features: each beard or earring with and without the
   ponytail, 16 and 10); the Blood Elf's CharSections rows, the skin the model's, the underwear its own
