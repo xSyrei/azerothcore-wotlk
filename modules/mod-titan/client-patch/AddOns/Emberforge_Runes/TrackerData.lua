@@ -81,7 +81,8 @@ T.CATALOG = {
     [78] = { { name = "Thorns", color = NATURE }, { name = "Nature's Fury", color = { 0.3, 0.9, 0.4 } } },
     [79] = { { name = "Soul Fragments", color = SHADOW } },
     [80] = { { name = "Fel Glaives", color = FEL } },
-    [81] = { { name = "Charges", color = { 0.6, 0.6, 1 }, marks = { { 3, "Residual" } } } },
+    [81] = { { name = "Spellbound", color = { 0.6, 0.6, 1 }, marks = { { 5, "Attuned" }, { 10, "Spellsteel" } } },
+        { name = "Instant at", color = { 0.45, 0.75, 1 } } },
     [82] = { { name = "Spirits", color = { 0.9, 0.7, 0.4 } } },
     [83] = { { name = "Weave", color = SHADOW } },
 }

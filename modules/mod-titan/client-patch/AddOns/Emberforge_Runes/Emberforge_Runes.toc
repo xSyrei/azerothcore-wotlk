@@ -14,3 +14,4 @@ Tiers.lua
 Halo.lua
 TrackerData.lua
 Trackers.lua
+Spellblade.lua

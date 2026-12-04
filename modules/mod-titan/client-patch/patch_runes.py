@@ -3854,10 +3854,10 @@ BATCH2_MODIFIERS = [
                                ('Fel Bombardment', 'Searing Bolts', 'Focused Fire', 'Volatile Glaives',
                                 'Searing Gaze'),
                                ('Lasting Overcharge', 'Chaos Gaze', 'Barrage Glaives', 'Momentum', 'Burning Gaze')]),
-    (94421, SPELLBLADE_ICON, [('Critical Charge', 'Battle Tempo', 'Blink Strike', 'Searing Edge', 'Frost Tempo'),
-                              ('Overload', 'Spellfury', 'Kindled Discharge', 'Echoing Discharge', 'Arcane Rupture'),
-                              ('Spellsurge', 'Blade Momentum', 'Elemental Rhythm', 'Residual Charge',
-                               'Arcane Attunement')]),
+    (94421, SPELLBLADE_ICON, [('Critical Edge', 'Flurry', 'Blinkstep', 'Tempered Store', 'Lingering Charge'),
+                              ('Overdraw', 'Spell Echo', 'Rebind', 'Spellcleave', 'Twin Bind'),
+                              ('Battle Tempo', 'Spellsurge', 'Elemental Rhythm', 'Warding Steel',
+                               'Siphoning Edge')]),
 ]
 BATCH2_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                       hidden=True)
@@ -3902,40 +3902,73 @@ BATCH2_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Spellblade.
     buff(94420, 'Rune of the Spellblade', SPELLBLADE_ICON,
-         'Your swings strike with the school of your last Mage spell and charge your weapon; Fire Blast, Arcane '
-         'Explosion and Frost Nova discharge it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(94436, 'Fire Spellcharge', 'Ability_Mage_MoltenArmor',
-         'Your weapon burns: your next Fire Blast, Arcane Explosion or Frost Nova discharges each Charge.',
-         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
-    buff(94437, 'Frost Spellcharge', 'Spell_Frost_FrostArmor02',
-         'Your weapon freezes: your next Fire Blast, Arcane Explosion or Frost Nova discharges each Charge.',
-         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
-    buff(94438, 'Arcane Spellcharge', 'Spell_MageArmor',
-         'Your weapon crackles: your next Fire Blast, Arcane Explosion or Frost Nova discharges each Charge.',
-         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
-    strike(94439, 'Spellstrike', 'Spell_Fire_FlameBolt', FIRE, 143),
-    strike(94440, 'Spellstrike', 'Spell_Frost_FrostBolt02', FROST, 7906),
-    strike(94441, 'Spellstrike', 'Spell_Arcane_Arcane04', ARCANE_SCHOOL, 268),
-    strike(94442, 'Discharge', 'Spell_Fire_Fireball', FIRE, 67),
-    strike(94443, 'Discharge', 'Spell_Frost_FrostBolt02', FROST, 13),
-    strike(94444, 'Discharge', 'Spell_Arcane_Arcane04', ARCANE_SCHOOL, 13635),
-    buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 15%.', DURATION_5S,
-         {1: aura(AURA_MOD_MELEE_HASTE, 15, 0)}),
-    buff(94446, 'Frost Tempo', 'Spell_Frost_FrostArmor02', 'Attack speed increased by 30%.', DURATION_8S,
-         {1: aura(AURA_MOD_MELEE_HASTE, 30, 0)}),
-    buff(94447, 'Spellsurge', 'Spell_Arcane_FocusedPower', 'Your Mage spells deal more damage.', DURATION_8S,
-         {1: {**aura(AURA_ADD_PCT_MODIFIER, 5, SPELLMOD_DAMAGE), 'Mask': MAGE_SPELLS}}),
+         'Bind a damage spell to your weapon: your melee hits strike with its school, your melee abilities store '
+         'Spellbound stacks, and the Bound Spell spends them to cast faster and hit harder.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94436, 'Spellbound', SPELLBLADE_ICON,
+         'Each stack makes your next Bound Spell cast faster. At 10, it deals 50% more; at 15, it is Unleashed.',
+         DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
+    buff(94437, 'Unleashed', 'Spell_Arcane_ArcanePotency',
+         'Your next Bound Spell is instant, free, deals 100% more and bursts around its target.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    harmful(94438, 'Sigil-bound', 'Spell_Arcane_MindMastery',
+            "Bound by a Spell Sigil: the Spellblade's Bound Spells cash in on it.", DURATION_10S,
+            aura(AURA_DUMMY, 1, 0), ARCANE_SCHOOL),
+    *[strike(first + i, name, icon, school, visual) for first, name, schools in (
+        (94439, 'Spellstrike', ((FIRE, 'Spell_Fire_FlameBolt', 143), (FROST, 'Spell_Frost_FrostBolt02', 7906),
+                                (ARCANE_SCHOOL, 'Spell_Arcane_Arcane04', 268))),
+        (94512, 'Spellstrike', ((NATURE, 'Spell_Nature_Lightning', 3444), (SHADOW, 'Spell_Shadow_ShadowBolt', 8069),
+                                (HOLY, 'Spell_Holy_HolyBolt', 128))),
+        (94442, 'Unleashed', ((FIRE, 'Spell_Fire_Fireball', 2253), (FROST, 'Spell_Frost_FrostNova', 13),
+                              (ARCANE_SCHOOL, 'Spell_Nature_WispSplode', 7749))),
+        (94515, 'Unleashed', ((NATURE, 'Spell_Nature_StormReach', 173), (SHADOW, 'Spell_Shadow_ShadowFury', 3057),
+                              (HOLY, 'Spell_Holy_HolyNova', 7250))))
+      for i, (school, icon, visual) in enumerate(schools)],
+    *[strike(94518 + i, name, SPELLBLADE_ICON, school, visual) for i, (name, school, visual) in enumerate((
+        ('Frostfire', FIRE | FROST, 12253), ('Spellfire', FIRE | ARCANE_SCHOOL, 9947),
+        ('Firestorm', FIRE | NATURE, 10692), ('Shadowflame', FIRE | SHADOW, 10689), ('Holyfire', FIRE | HOLY, 3400),
+        ('Spellfrost', FROST | ARCANE_SCHOOL, 7906), ('Froststorm', FROST | NATURE, 36),
+        ('Shadowfrost', FROST | SHADOW, 9152), ('Holyfrost', FROST | HOLY, 3643),
+        ('Astral', ARCANE_SCHOOL | NATURE, 1264), ('Spellshadow', ARCANE_SCHOOL | SHADOW, 3076),
+        ('Divine', ARCANE_SCHOOL | HOLY, 324), ('Plague', NATURE | SHADOW, 3444),
+        ('Holystorm', NATURE | HOLY, 126), ('Twilight', SHADOW | HOLY, 8069)))],
+    buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 20%.', DURATION_6S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 20, 0)}),
+    absorb(94446, 'Warding Steel', 'Spell_Arcane_ArcaneResilience', DURATION_10S),
+    buff(94447, 'Spellsurge', 'Spell_Arcane_FocusedPower', 'Your Spellstrikes deal 4% more a stack.', DURATION_10S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
+    dot(94448, 'Blade Burn', 'Spell_Fire_Immolation', FIRE, DURATION_4S, 'Fire damage every second.'),
+    strike(94449, 'Blade Burn', 'Spell_Fire_Immolation', FIRE),
+    action(94510, 'Bind Spell School', SPELLBLADE_ICON,
+           'Bind one of your damage spells to your weapon: its school charges your swings, and it spends your '
+           'Spellbound stacks.', 30000),
+    harmful(94533, 'Spellchill', 'Spell_Frost_FrostArmor02', 'Movement speed reduced.', DURATION_4S,
+            aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
+    heal(94534, 'Shadow Mend', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),
+    heal(94535, 'Holy Mend', 'Spell_Holy_FlashHeal', 'Heals the Spellblade.'),
+    heal(94536, 'Siphoning Edge', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),
+    look(94537, 'Spell Sigil', 'Spell_Arcane_MindMastery', 268, TARGET_UNIT_TARGET_ANY),
+    look(94538, 'Spellcatch', 'Spell_Frost_IceShock', 7962),
+    look(94539, 'Unleashed', 'Spell_Arcane_ArcanePotency', 965),
+    *[buff(94540 + school * 3 + strength, 'Spellblade', SPELLBLADE_ICON, '', DURATION_INFINITE,
+           {1: aura(AURA_DUMMY, 1, 0)}, hidden=True) for school in range(6) for strength in range(3)],
+    *[strike(94558 + i, 'Sigil Burst', 'Spell_Arcane_MindMastery', school, visual)
+      for i, (school, visual) in enumerate(((FIRE, 2253), (FROST, 13), (ARCANE_SCHOOL, 7749), (NATURE, 173),
+                                             (SHADOW, 3057), (HOLY, 7250)))],
 ]
 for _spell in BATCH2_SPELLS:
     _id = _spell['id']
     if _id in (94360, 94390, 94420):                # the rune's own aura: hidden, as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
-    if _id == 94420:                                # the swings that land (spell_proc has its rules)
-        _spell['set'] = {**_spell['set'], 'ProcFlags': PROC_DONE_MELEE_AUTO_ATTACK, 'ProcChance': 101}
+    if _id == 94420:                                # the melee hits that land (spell_proc has its rules)
+        _spell['set'] = {**_spell['set'], 'ProcFlags': PROC_DONE_MELEE_AUTO_ATTACK | PROC_DONE_MELEE_SPELL,
+                         'ProcChance': 101}
     if _id == 94385:                                # Soul Trance: the Warlock's family, one Shadow Bolt
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': WARLOCK_FAMILY, 'ProcCharges': 1}
-    if _id == 94447:                                # Spellsurge: the Mage's family (its amount the server's)
-        _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY}
+    if _id == 94537:                                # the tether flies from the Bound Spell's target to the mark
+        _spell['set'] = {**_spell['set'], 'Speed': 30.0}
+    if 94540 <= _id <= 94557:                       # the weapon's glow: its school, its strength
+        _spell['visual'] = 'BladeGlow%d' % (_id - 94540)
     if _id == 94406:                                # a stack a glaive (Ricochet Glaives 5)
         _spell['set'] = {**_spell['set'], 'StackAmount': 5}
     if _id == 94383:
@@ -3943,10 +3976,10 @@ for _spell in BATCH2_SPELLS:
     if _id == 94377:                                # the wisp flies from the enemy to the Hero
         _spell['set'] = {**_spell['set'], 'Speed': 20.0}
     # Their looks: Soul Link's on the Fragments, Corruption's on the Tormented and the Fel Glaive, Immolate's flames
-    # on the Searing Bolts, the Curse of the Elements' mark on Burning Gaze, Sprint's on Momentum, the Mage's armors
-    # on the Spellcharges, Icy Veins' on Frost Tempo, Arcane Power's glow on Spellsurge.
+    # on the Searing Bolts and the Blade Burn, the Curse of the Elements' mark on Burning Gaze, Sprint's on Momentum,
+    # Chains of Ice's on the Sigil-bound, Arcane Power's glow on Unleashed and Spellsurge.
     _visual = {94376: 969, 94382: 8629, 94406: 8629, 94409: 46, 94411: 785, 94412: 6, 94384: 2736, 94385: 2736,
-               94436: 7757, 94437: 124, 94438: 284, 94445: 2736, 94446: 10148, 94447: 4370}.get(_id)
+               94437: 4370, 94438: 12328, 94445: 2736, 94447: 4370, 94448: 46}.get(_id)
     if _visual:
         _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
     if _id == 94413:                                # Fel Barrage's fel hands while the overcharge lasts
@@ -3956,12 +3989,30 @@ for _spell in BATCH2_SPELLS:
     # Struck wherever their target stands (none is a spell the Hero casts).
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += BATCH2_SPELLS
+# The Spellblade's weapon glow (94540-94557): the Bound school's in the Hero's hands, faint, bright and at Spellsteel
+# (10) blazing, then on the weapons too. Blizzard's own effects: Fire's, Frost's, Arcane's, lightning, shadow, holy.
+KIT_LEFT_WEAPON, KIT_RIGHT_WEAPON = 9, 10
+BLADE_GLOWS = ((45, 4313, 3350, 4094), (117, 121, 127, 3985), (272, 392, 392, 3371), (146, 88, 293, 0),
+               (17, 3097, 623, 0), (135, 130, 119, 0))
+for _school, (_faint, _bright, _blazing, _weapon) in enumerate(BLADE_GLOWS):
+    for _strength, _fx in enumerate((_faint, _bright, _blazing)):
+        _i = _school * 3 + _strength
+        _slots = {KIT_LEFT_HAND: _fx, KIT_RIGHT_HAND: _fx, KIT_HEAD: 0, KIT_CHEST: 0, KIT_BASE: 0, 'sound': None,
+                  'procs': False}
+        if _strength == 2 and _weapon:
+            _slots.update({KIT_LEFT_WEAPON: _weapon, KIT_RIGHT_WEAPON: _weapon})
+        VISUALS[f'BladeGlow{_i}'] = {'copy': 32, 'id': 17047 + _i, 'clear': ('precast', 'cast', 'impact'),
+                                     'kits': {'state': (15997 + _i, _slots)}}
 ICONS += [HARVEST_ICON, FEL_BARRAGE_ICON, SPELLBLADE_ICON, 'Spell_Shadow_Haunting', 'Spell_Shadow_Twilight',
           'Ability_DemonHunter_EyeBeam', 'Ability_DemonHunter_FelRush', 'Ability_Mage_MoltenArmor',
           'Spell_Frost_FrostArmor02', 'Spell_MageArmor', 'Ability_Warrior_InnerRage', 'Spell_Arcane_FocusedPower',
           'Spell_Fire_FelFireNova', 'Spell_Shadow_AbominationExplosion', 'Spell_Shadow_PsychicScream',
           'Spell_Shadow_SoulGem', 'Spell_Fire_FlameBolt', 'Spell_Frost_FrostBolt02', 'Spell_Arcane_Arcane04',
-          'Spell_Fire_Fireball']
+          'Spell_Fire_Fireball', 'Spell_Nature_Lightning', 'Spell_Shadow_ShadowBolt', 'Spell_Holy_HolyBolt',
+          'Spell_Frost_FrostNova', 'Spell_Nature_WispSplode', 'Spell_Nature_StormReach', 'Spell_Shadow_ShadowFury',
+          'Spell_Holy_HolyNova', 'Spell_Arcane_ArcanePotency', 'Spell_Arcane_MindMastery',
+          'Spell_Arcane_ArcaneResilience', 'Spell_Fire_Immolation', 'Spell_Shadow_LifeDrain02', 'Spell_Holy_FlashHeal',
+          'Spell_Frost_IceShock']
 
 # ---- Batch 2's runes (94000 on: 30 ids a rune by its number, 94000 + (rune - 67) x 30): the aura, the 15 markers,
 # the spells (src/runes.cpp's striker runes). Their icons are the game's own until their art is painted.

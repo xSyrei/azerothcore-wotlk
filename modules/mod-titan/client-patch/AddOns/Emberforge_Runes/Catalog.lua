@@ -3572,61 +3572,72 @@ EmberforgeRunesCatalog = {
     },
     { id = 81,
       name = "Rune of the Spellblade",
-      role = "Melee DPS (Mage, battlemage)",
+      role = "Melee DPS (any caster's spell on a blade)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Spellblade",
-      keywords = "mage battlemage melee spellblade fire blast arcane explosion frost nova cone of cold blast wave " ..
-          "dragon's breath ice lance blink arcane power charge discharge spellstrike fire frost arcane",
-      slots = { "Edge", "Discharge", "Attunement" },
-      builtFrom = "Your melee swings",
-      spentWith = "Fire Blast, Arcane Explosion or Frost Nova",
-      resource = "Charges, up to 5",
-      core = "Your weapon wears the school of your last Mage spell: Fire Blast Fire, Frost Nova Frost, Arcane " ..
-          "Explosion Arcane (Arcane before your first). Every melee swing that lands deals a Spellstrike of that " ..
-          "school, 45% of your power (your spell power, or half your attack power if that is higher), and adds a " ..
-          "Charge (up to 5). Fire Blast, Arcane Explosion and Frost Nova discharge the Charges into your target: " ..
-          "a Discharge of 76% of your power for each Charge, of the weapon's school; then the weapon takes the " ..
-          "new spell's school. Cone of Cold, Blast Wave, Dragon's Breath and Ice Lance discharge too.",
-      loop = "Swing; Fire Blast and Frost Nova on cooldown, Arcane Explosion between.",
+      keywords = "spellblade battlemage melee bind spell school bound spell spellstrike spellbound stacks stored " ..
+          "casting attuned spellsteel unleashed spell sigil sigil of chains frost nova death grip spellcatch " ..
+          "interrupt spellstorm whirlwind blade dance divine storm mirror image twin bind fused fire frost arcane " ..
+          "nature shadow holy",
+      slots = { "Steel", "Spell", "Bond" },
+      builtFrom = "Your melee abilities",
+      spentWith = "Your Bound Spell",
+      resource = "Spellbound stacks, up to 15",
+      core = "Bind Spell School (30 sec cooldown) binds one of your damage spells, of any school (Fire, Frost, " ..
+          "Arcane, Nature, Shadow, Holy), to your weapons: your Bound Spell. Every melee hit that lands deals a " ..
+          "Spellstrike of its school, 42% of your blade power (that school's spell power, or half your attack " ..
+          "power if higher). Each melee ability that lands adds a Spellbound stack (up to 15, for 20 sec). Each " ..
+          "stack stores 0.5 sec of casting (0.75 sec at 10 or more): the Bound Spell's cast is cut by what is " ..
+          "stored and spends the stacks it used (Frostbolt costs 5 for an instant cast). An instant or channeled " ..
+          "Bound Spell spends 2 for 40% more damage. At 5 stacks you are Attuned (your Spellstrikes gain their " ..
+          "school's effect: Fire burns, Frost slows, Arcane criticals add a stack, Nature arcs, Shadow and Holy " ..
+          "heal); at 10, Spellsteel (Spellstrikes deal 50% more); at 15, Unleashed: your next Bound Spell is " ..
+          "instant and free, deals 100% more and bursts off your weapons for 250% of your blade power. Sigil of " ..
+          "Chains becomes Spell Sigil: every enemy it pulls is Sigil-bound for 10 sec, and every Bound Spell that " ..
+          "spends stacks also strikes each of them (Frost Nova and Death Grip bind for 6 sec). An interrupt that " ..
+          "stops a cast gives 5 stacks; Whirlwind, Blade Dance and Divine Storm's Spellstrikes deal 50% more; " ..
+          "your Mirror Images cast your spent Bound Spells again at 25%.",
+      loop = "Bind a spell; swing and use your melee abilities; spend the stacks on instant Bound Spells, or hold " ..
+          "to 10 for Spellsteel and 15 for Unleashed. Spell Sigil the pack before you spend.",
       mods = {
-        { name = "Critical Charge",
-          text = "A critical swing adds 2 Charges." },
+        { name = "Critical Edge",
+          text = "A critical melee ability adds 2 stacks." },
+        { name = "Flurry",
+          text = "Your auto attacks have a 30% chance to add a stack." },
+        { name = "Blinkstep",
+          text = "Your movement abilities (Blink, Charge, Intercept, Shadowstep, Fel Rush) add 3 stacks." },
+        { name = "Tempered Store",
+          text = "Each stack stores 1 sec of casting (1.25 sec at 10 or more)." },
+        { name = "Lingering Charge",
+          text = "Your stacks last 40 sec; Unleashed leaves you 3." },
+        { name = "Overdraw",
+          text = "A Bound Spell cast instantly from the store deals 25% more." },
+        { name = "Spell Echo",
+          text = "Unleashed casts your Bound Spell again 1 sec later, at 50%." },
+        { name = "Rebind",
+          text = "Unleashed resets Bind Spell School; binding another school gives 2 stacks." },
+        { name = "Spellcleave",
+          text = "Your Spellstrikes also hit up to 2 more enemies within 8 yards for 20%." },
+        { name = "Twin Bind",
+          text = "Bind two spells, one for each weapon; Unleashed fires both as one fused school." },
         { name = "Battle Tempo",
-          text = "Each Discharge makes your swings 15% faster for 5 sec." },
-        { name = "Blink Strike",
-          text = "Blink adds 2 Charges." },
-        { name = "Searing Edge",
-          text = "Your Fire Spellstrikes and Discharges deal 30% more." },
-        { name = "Frost Tempo",
-          text = "After Frost Nova your swings are 30% faster for 8 sec." },
-        { name = "Overload",
-          text = "A Discharge of 5 Charges deals 80% more." },
-        { name = "Spellfury",
-          text = "Each Discharge also strikes up to 4 other enemies within 8 yards for 20% of it." },
-        { name = "Kindled Discharge",
-          text = "Fire Blast's Discharge deals 60% more." },
-        { name = "Echoing Discharge",
-          text = "Each Discharge strikes again 2 sec later for 25% of it." },
-        { name = "Arcane Rupture",
-          text = "Your Arcane Discharges deal 25% more." },
+          text = "After a Bound Spell cast from the store, your swings are 20% faster for 6 sec." },
         { name = "Spellsurge",
-          text = "Each Charge discharged raises the damage of your Mage spells by 5% for 8 sec (20% at most)." },
-        { name = "Blade Momentum",
-          text = "Each Charge discharged makes your Spellstrikes 6% stronger for 8 sec (30% at most)." },
+          text = "Each stack spent makes your Spellstrikes 4% stronger for 10 sec (40% at most)." },
         { name = "Elemental Rhythm",
-          text = "A Discharge of another school than your last one deals 30% more." },
-        { name = "Residual Charge",
-          text = "A Discharge of 3 or more Charges makes your next 2 Spellstrikes deal double." },
-        { name = "Arcane Attunement",
-          text = "While Arcane Power lasts, each swing adds 2 Charges." },
+          text = "Unleashed in another school than your last Unleashed deals 30% more." },
+        { name = "Warding Steel",
+          text = "Unleashed shields you for 30% of its damage for 10 sec." },
+        { name = "Siphoning Edge",
+          text = "Your Spellstrikes heal you for 10% of their damage." },
       },
       builds = {
-        { name = "The Blinkblade", mods = { "Blink Strike", "Echoing Discharge", "Arcane Attunement" },
-          text = "Blink in charged, every Discharge echoing." },
-        { name = "The Firebrand", mods = { "Searing Edge", "Kindled Discharge", "Elemental Rhythm" },
-          text = "Fire Blast's blade: burning swings, a blazing release." },
-        { name = "The Arcane Storm", mods = { "Critical Charge", "Spellfury", "Spellsurge" },
-          text = "Arcane Explosion through the pack, every Discharge spilling over it." },
+        { name = "The Weaver", mods = { "Critical Edge", "Overdraw", "Battle Tempo" },
+          text = "Spend as you go: an instant spell between every few blows." },
+        { name = "The Reservoir", mods = { "Lingering Charge", "Spell Echo", "Warding Steel" },
+          text = "Hold the store to 15 and let it all go twice." },
+        { name = "The Fusion", mods = { "Tempered Store", "Twin Bind", "Elemental Rhythm" },
+          text = "Two spells, one fused Unleashed, a new pair each time." },
       },
     },
     { id = 67,

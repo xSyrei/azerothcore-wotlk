@@ -512,16 +512,13 @@
  },
  "Spellblade": {
   "role": "damage",
-  "rune_scale": 0.5,
-  "amplify": 0.717,
-  "kit_bonus": 1.5,
-  "amplified": [
-   "Arcane Explosion",
-   "Fire Blast",
-   "Frost Nova"
-  ],
+  "rune_scale": 1.0,
+  "amplify": 1.0,
+  "kit_bonus": 1.0,
+  "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "redesigned": true
  },
  "Spirit Triad": {
   "role": "damage",

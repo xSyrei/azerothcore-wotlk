@@ -50,7 +50,7 @@ namespace RunePlan
         { 94360, Role(0), 0.619f, 0.75f, 1.0f },   // Soul Harvest
         { 93870, Role(2), 1.042f, 1.0f, 1.0f },   // Soul Reliquary
         { 90980, Role(0), 0.349f, 2.0f, 1.5f },   // Spectral Blade
-        { 94420, Role(0), 0.5f, 0.717f, 1.5f },   // Spellblade
+        { 94420, Role(0), 1.0f, 1.0f, 1.0f },   // Spellblade
         { 94450, Role(0), 1.998f, 0.714f, 1.009f },   // Spirit Triad
         { 91220, Role(0), 0.674f, 1.188f, 1.0f },   // Splintered Crown
         { 90750, Role(0), 0.448f, 0.956f, 1.0f },   // Stormbound Conduit

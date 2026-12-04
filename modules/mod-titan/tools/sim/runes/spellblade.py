@@ -1,30 +1,34 @@
-"""Rune of the Spellblade (81), NEW RUNE PROTOTYPE (rune-rework/81_Spellblade.md): a melee Mage's single-target rune,
-the classless battlemage: a two-hander's swings and the Mage's instant spells.
+"""Rune of the Spellblade (81), the rework (.agents/plans/spellblade-rework/spellblade-rework.PLAN.md): any caster's
+damage spell bound to a melee Hero's weapons. src/runes.cpp's Spellblade section has the same constants (by the
+SpellbladeModifier enum).
 
 Profile 'equal' (Dixecups at the healer's budget: 1,534 attack power, 2,681 spell power, 23.27% crit, 16% haste;
 a 3.30 sec two-hander).
 
-The design (src/runes.cpp's Spellblade section has the same constants):
-- The weapon wears the school of the Hero's last Mage spell: Fire Blast Fire, Frost Nova Frost, Arcane Explosion
-  Arcane (Arcane before any). Every swing that lands deals a Spellstrike of that school, STRIKE_POWER of the Hero's
-  power (spell power, or half their attack power if that is higher), and adds a Charge (up to MOST).
-- Fire Blast, Frost Nova and Arcane Explosion discharge the Charges into the Hero's target: a Discharge of
-  DISCHARGE_POWER of that power a Charge, of the weapon's school; then the weapon takes the spell's school.
-- Cone of Cold, Blast Wave, Dragon's Breath and Ice Lance (the interactions) discharge too, by their school.
-Both are rune strikes (rune power x2), spell crits (x1.5).
+The kit (no rune): a battlemage in melee: Mortal Strike (6 sec), Crusader Strike (4 sec) and Whirlwind (10 sec, up to
+4 enemies) on cooldown, the Bound Spell's school spell hard cast between them (a cast holds the next swing). Rage is
+not modelled (a classless Hero's melee abilities are paid for).
 
-The kit (no rune): auto attacks, Fire Blast on cooldown, Frost Nova on cooldown, Arcane Explosion the filler (the
-Mage's strongest instant in melee). With the rune the Hero may instead keep Arcane Explosion for packs (Fire Blast
-and swings alone), or hold the Charges to 5 (Overload): the best policy is played.
+The rune:
+- Bind Spell School: the Bound Spell, its school on the weapons. Played: the best of Frostbolt, Fireball, Lightning
+  Bolt and Fire Blast (Twin Bind: one of the three cast spells with Fire Blast in the off hand).
+- Spellstrike: every melee hit that lands (swings and abilities), STRIKE of blade power (spell power, or half attack
+  power if higher) of the school (a rune strike, a spell crit). Spellsteel (10+): SPELLSTEEL_MORE. Whirlwind's
+  (Spellstorm): STORM_MORE, and a spin on 3 or more enemies adds 2 stacks.
+- Spellbound stacks: 1 a melee ability that lands (15 at most). Each stores STACK_SEC of casting (STEEL_STACK_SEC at
+  10+): the Bound Spell's cast cut by what is stored, the stacks it used spent (rounded up). An instant Bound Spell
+  spends 2 for INSTANT_MORE. At 15: Unleashed (instant, UNLEASHED_MORE, a burst of BURST of blade power).
+- Attuned (5+): Fire burns (30% of the strike over 4 sec), Nature arcs to 1 more enemy for 50%; the others' (a slow,
+  a stack on an Arcane crit, heals) are not damage here (Arcane is not bound in the kit's choice).
+Policies: 'any' (cast the Bound Spell whenever nothing melee is ready, with what is stored), 'instant' (only once it
+is instant), 'hold' (hold for Unleashed); the best is played.
 
-Data: Fire Blast 10199 (485 + 42.86%, 8 sec), Arcane Explosion 10202 (259.5 + 21.4%, every enemy within 10 yards),
-Frost Nova 10230 (77.5 + 4.3%, 25 sec, roots 8 sec), Blink 1953 (15 sec), Arcane Power 12042 (talent: 20% more spell
-damage, 15 sec of 120).
+Not in the 125 combinations (measured on their own, plan): Spell Sigil, the Frost Nova and Death Grip marks,
+Spellcatch, Spellblade Images. Warding Steel and Siphoning Edge (a shield, a heal) are not scored.
 
-Approximations:
-- Expected values; swings land 95% (5% miss; from behind), glancing blows as the engine.
-- Pack: 5 enemies within 8 yards (Arcane Explosion's 10 reaches all).
-- Mana is not modelled (Arcane Explosion spam would run a real Hero dry).
+Approximations: expected values; swings land as the engine (from behind); the pack: 5 enemies within 8 yards;
+mana not modelled; Elemental Rhythm: every Unleashed alternates its school (a rebind before each, Bind Spell School's
+30 sec fits between them).
 """
 
 import data as D
@@ -32,34 +36,33 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 81, 'Spellblade', 'damage', 'equal'
 SLOTS = [
-    ['Critical Charge', 'Battle Tempo', 'Blink Strike', 'Searing Edge', 'Frost Tempo'],
-    ['Overload', 'Spellfury', 'Kindled Discharge', 'Echoing Discharge', 'Arcane Rupture'],
-    ['Spellsurge', 'Blade Momentum', 'Elemental Rhythm', 'Residual Charge', 'Arcane Attunement'],
+    ['Critical Edge', 'Flurry', 'Blinkstep', 'Tempered Store', 'Lingering Charge'],
+    ['Overdraw', 'Spell Echo', 'Rebind', 'Spellcleave', 'Twin Bind'],
+    ['Battle Tempo', 'Spellsurge', 'Elemental Rhythm', 'Warding Steel', 'Siphoning Edge'],
 ]
 
-# ---- the core -------------------------------------------------------------------------------------------------
-MOST, STRIKE_POWER, DISCHARGE_POWER = 5, 0.45, 0.76
-# ---- slot 1: Edge ---------------------------------------------------------------------------------------------
-CRIT_CHARGES = 2                                   # a critical swing adds 2
-TEMPO_FASTER, TEMPO_SEC = 0.15, 5.0                # each discharge: swings 15% faster for 5 sec
-BLINK_CHARGES = 2                                  # Blink adds 2
-SEARING_MORE = 1.3                                 # Fire Spellstrikes and Discharges 30% more
-FROST_TEMPO_FASTER, FROST_TEMPO_SEC = 0.3, 8.0     # after Frost Nova: swings 30% faster for 8 sec
-# ---- slot 2: Discharge ----------------------------------------------------------------------------------------
-OVERLOAD_AT, OVERLOAD_MORE = 5, 1.8
-FURY_SHARE, FURY_TARGETS = 0.2, 4                  # up to 4 others within 8 yards
-KINDLED_MORE = 1.6                                 # Fire Blast's discharge 60% more
-ECHO_SHARE, ECHO_SEC = 0.25, 2.0
-RUPTURE_MORE = 1.25                                # an Arcane Discharge 25% more
-# ---- slot 3: Attunement ---------------------------------------------------------------------------------------
-SURGE_PER, SURGE_MOST, SURGE_SEC = 0.05, 0.20, 8.0       # spell damage (the Hero's spells) a Charge discharged
-MOMENTUM_PER, MOMENTUM_MOST, MOMENTUM_SEC = 0.06, 0.30, 8.0   # Spellstrikes a Charge discharged
-RHYTHM_MORE = 1.3                                  # a discharge of another school than the last discharge's
-RESIDUAL_AT, RESIDUAL_SWINGS, RESIDUAL_MORE = 3, 2, 2.0   # a discharge of 3+: the next 2 Spellstrikes double
-ATTUNE_CHARGES = 2                                 # during Arcane Power: swings add 2
+# ---- the core (src/runes.cpp) ----------------------------------------------------------------------------------
+STRIKE = 0.42
+MOST, ATTUNED, SPELLSTEEL = 15, 5, 10
+SPELLSTEEL_MORE, INSTANT_MORE, UNLEASHED_MORE, BURST = 1.5, 1.4, 2.0, 2.5
+STACK_SEC, STEEL_STACK_SEC, INSTANT_COST = 0.5, 0.75, 2
+BURN_SHARE, ARC_SHARE = 0.3, 0.5
+STORM_MORE, STORM_STACKS, STORM_ENEMIES = 1.5, 2, 3
+# ---- slot 1: Steel ---------------------------------------------------------------------------------------------
+CRITICAL_EDGE_STACKS, FLURRY_CHANCE, BLINKSTEP_STACKS = 2, 0.30, 3
+TEMPERED_SEC, TEMPERED_STEEL_SEC, LINGERING_LEFT = 1.0, 1.25, 3
+# ---- slot 2: Spell ---------------------------------------------------------------------------------------------
+OVERDRAW_MORE, ECHO_SHARE, ECHO_SEC, REBIND_STACKS, CLEAVE_SHARE, CLEAVE_TARGETS = 1.25, 0.5, 1.0, 2, 0.2, 2
+# ---- slot 3: Bond ----------------------------------------------------------------------------------------------
+TEMPO_FASTER, TEMPO_SEC = 0.20, 6.0
+SURGE_PER, SURGE_MOST, SURGE_SEC = 0.04, 0.40, 10.0
+RHYTHM_MORE = 1.3
 
-FIRE_BLAST, ARCANE_EXPLOSION, FROST_NOVA = D.rank_at(2136), D.rank_at(1449), D.rank_at(122)
-BLINK, ARCANE_POWER = 1953, 12042
+MORTAL_STRIKE, CRUSADER_STRIKE, WHIRLWIND = D.rank_at(12294), D.rank_at(35395), D.rank_at(1680)
+FROSTBOLT, FIREBALL, LIGHTNING_BOLT, FIRE_BLAST = D.rank_at(116), D.rank_at(133), D.rank_at(403), D.rank_at(2136)
+BLINK = 1953
+BOUND = {'Frostbolt': (FROSTBOLT, 'frost'), 'Fireball': (FIREBALL, 'fire'),
+         'Lightning Bolt': (LIGHTNING_BOLT, 'nature'), 'Fire Blast': (FIRE_BLAST, 'fire')}
 
 
 def coef(spell_id, kind='direct'):
@@ -67,16 +70,16 @@ def coef(spell_id, kind='direct'):
     return D.default_coefficient(spell_id) if c is None else c
 
 
-def candidates(picks, count):
-    out = []
-    for ae in (('spam', 'none') if picks is not None and count == 1 else ('spam',)):
-        for hold in ((False, True) if picks is not None else (False,)):
-            out.append({'ae': ae, 'hold': hold})
-    return out
+def candidates(picks):
+    if picks is None:
+        return [{'bound': b, 'spend': 'any'} for b in ('Frostbolt', 'Fireball', 'Lightning Bolt')]
+    twin = 'Twin Bind' in {SLOTS[1][picks[1]]}
+    bounds = ('Frostbolt', 'Fireball', 'Lightning Bolt') if twin else tuple(BOUND)
+    return [{'bound': b, 'spend': s} for b in bounds for s in ('any', 'instant', 'hold')]
 
 
 def simulate(sim, picks):
-    options = candidates(picks, sim.target.count)
+    options = candidates(picks)
     best = options[0]
     if len(options) > 1:
         best = max(options, key=lambda pol: play(Sim(sim.p, sim.target, sim.duration), picks, pol).result()['dps'])
@@ -92,125 +95,167 @@ def play(sim, picks, policy):
     sp = p.spell_power
     power = max(sp, p.attack_power / 2.0)
     n = sim.target.count
-    st = {'school': 'arcane', 'charges': 0.0, 'last': None, 'tempo': -1.0, 'frost_tempo': -1.0, 'surge': 0.0,
-          'surge_until': -1.0, 'momentum': 0.0, 'momentum_until': -1.0, 'residual': 0, 'ap_until': -1.0}
+    bound_id, school = BOUND[policy['bound']]
+    twin = has('Twin Bind')
+    st = {'stacks': 0.0, 'cast_until': 0.0, 'tempo': -1.0, 'surge': 0.0, 'surge_until': -1.0}
+    land = sim.melee_land(True)
+    swing_land = sim.melee_land(False)
 
-    def spell_more():
-        return 1.0 + (st['surge'] if st['surge_until'] > sim.t + 1e-9 else 0.0) \
-            + (0.2 if st['ap_until'] > sim.t + 1e-9 else 0.0)
+    def per_stack():
+        steel = st['stacks'] >= SPELLSTEEL - 1e-6
+        if has('Tempered Store'):
+            return TEMPERED_STEEL_SEC if steel else TEMPERED_SEC
+        return STEEL_STACK_SEC if steel else STACK_SEC
 
-    def strike(source, amount, targets=1):
-        if has('Searing Edge') and st['school'] == 'fire':
-            amount *= SEARING_MORE
-        if amount > 0:
-            sim.hit(source, amount, st['school'], 'spell', targets=min(targets, n), rune=True, landed=1.0)
+    def gain(k):
+        st['stacks'] = min(float(MOST), st['stacks'] + k)
 
-    # ---- the swings ------------------------------------------------------------------------------------------------
-    land = sim.melee_land(False)
+    # ---- the Spellstrike ---------------------------------------------------------------------------------------
+    def spellstrike(landed, more=1.0, s_school=None):
+        if not rune or landed <= 0:
+            return
+        s_school = s_school or school
+        amount = power * STRIKE * more * landed
+        if st['stacks'] >= SPELLSTEEL - 1e-6:
+            amount *= SPELLSTEEL_MORE
+        if st['surge_until'] > sim.t + 1e-9:
+            amount *= 1.0 + st['surge']
+        sim.hit('Spellstrike', amount, s_school, 'spell', rune=True, landed=1.0)
+        if has('Spellcleave') and n > 1:
+            sim.hit('Spellcleave', amount * CLEAVE_SHARE, s_school, 'spell', targets=min(CLEAVE_TARGETS, n - 1),
+                    rune=True, landed=1.0)
+        if st['stacks'] >= ATTUNED - 1e-6:
+            # Twin Bind: both schools' effects, each at half.
+            for each, share in (((s_school, 0.5), ('fire', 0.5)) if twin else ((s_school, 1.0),)):
+                if each == 'fire':
+                    sim.hit('Blade Burn', amount * BURN_SHARE * share, 'fire', 'dot', rune=True)
+                if each == 'nature' and n > 1:
+                    sim.hit('Spellstrike arc', amount * ARC_SHARE * share, 'nature', 'spell', rune=True, landed=1.0)
 
-    def swing_speed():
-        faster = 1.0
-        if st['tempo'] > sim.t + 1e-9:
-            faster += TEMPO_FASTER
-        if st['frost_tempo'] > sim.t + 1e-9:
-            faster += FROST_TEMPO_FASTER
-        return sim.hasted(p.weapon[2]) / faster
-
+    # ---- swings ------------------------------------------------------------------------------------------------
     def swing(s):
+        if st['cast_until'] > s.t + 1e-9:
+            s.at(st['cast_until'] - s.t, swing)
+            return
         s.hit('Auto attack', s.weapon(), 'physical', 'auto')
-        if rune:
-            amount = power * STRIKE_POWER
-            if st['momentum_until'] > s.t + 1e-9:
-                amount *= 1.0 + st['momentum']
-            if st['residual'] > 0:
-                amount *= RESIDUAL_MORE
-                st['residual'] -= 1
-            strike('Spellstrike', amount * land)
-            k = 1.0
-            if has('Critical Charge'):
-                k += p.melee_crit * (CRIT_CHARGES - 1)
-            if has('Arcane Attunement') and st['ap_until'] > s.t + 1e-9:
-                k = max(k, float(ATTUNE_CHARGES))
-            st['charges'] = min(float(MOST), st['charges'] + k * land)
-        s.at(swing_speed(), swing)
-
+        spellstrike(swing_land)
+        if rune and has('Flurry'):
+            gain(FLURRY_CHANCE * swing_land)
+        faster = 1.0 + (TEMPO_FASTER if st['tempo'] > s.t + 1e-9 else 0.0)
+        s.at(s.hasted(p.weapon[2]) / faster, swing)
     sim.at(0.0, swing)
 
-    # ---- the discharge -------------------------------------------------------------------------------------------
-    def discharge(new_school, more=1.0):
-        c = st['charges']
-        if rune and c > 0:
-            amount = power * DISCHARGE_POWER * c * more
-            if has('Overload') and c >= OVERLOAD_AT - 1e-6:
-                amount *= OVERLOAD_MORE
-            if has('Elemental Rhythm') and st['last'] is not None and st['last'] != st['school']:
-                amount *= RHYTHM_MORE
-            if has('Arcane Rupture') and st['school'] == 'arcane':
-                amount *= RUPTURE_MORE
-            strike('Discharge', amount)
-            if has('Spellfury'):
-                strike('Spellfury', amount * FURY_SHARE, min(FURY_TARGETS, n - 1))
-            if has('Echoing Discharge'):
-                school = st['school']
+    # ---- melee abilities ---------------------------------------------------------------------------------------
+    def ability(name, amount, targets=1, storm=False):
+        def fn(s):
+            s.hit(name, amount, 'physical', 'melee', targets=targets)
+            if not rune:
+                return
+            hit = min(targets, n)
+            for _ in range(hit):
+                spellstrike(land, STORM_MORE if storm else 1.0)
+            k = STORM_STACKS if storm and hit >= STORM_ENEMIES else 1
+            if has('Critical Edge'):
+                k += p.melee_crit * (CRITICAL_EDGE_STACKS - 1)
+            gain(k * land)
+        return fn
 
-                def echo(s, a=amount * ECHO_SHARE, school=school):
-                    s.hit('Echoing Discharge', a, school, 'spell', rune=True, landed=1.0)
-                sim.at(ECHO_SEC, echo)
-            if has('Battle Tempo'):
-                st['tempo'] = sim.t + TEMPO_SEC
-            if has('Spellsurge'):
-                st['surge'] = min(SURGE_MOST, (st['surge'] if st['surge_until'] > sim.t else 0.0) + SURGE_PER * c)
-                st['surge_until'] = sim.t + SURGE_SEC
-            if has('Blade Momentum'):
-                st['momentum'] = min(MOMENTUM_MOST, (st['momentum'] if st['momentum_until'] > sim.t else 0.0)
-                                     + MOMENTUM_PER * c)
-                st['momentum_until'] = sim.t + MOMENTUM_SEC
-            if has('Residual Charge') and c >= RESIDUAL_AT - 1e-6:
-                st['residual'] = RESIDUAL_SWINGS
-            st['last'] = st['school']
-            st['charges'] = 0.0
-        st['school'] = new_school
+    def mortal_strike():
+        return ability('Mortal Strike', sim.normalized() + D.effect(MORTAL_STRIKE, 1))
 
-    # ---- the Hero's spells -------------------------------------------------------------------------------------------
-    def fire_blast(s):
-        s.hit('Fire Blast', (D.effect(FIRE_BLAST, 0) + coef(FIRE_BLAST) * sp) * spell_more(), 'fire', 'spell')
-        discharge('fire', KINDLED_MORE if has('Kindled Discharge') else 1.0)
+    def crusader_strike():
+        return ability('Crusader Strike', sim.normalized() * 0.75)
 
-    def arcane_explosion(s):
-        s.hit('Arcane Explosion', (D.effect(ARCANE_EXPLOSION, 0) + coef(ARCANE_EXPLOSION) * sp) * spell_more(),
-              'arcane', 'spell', targets=n)
-        discharge('arcane')
+    def whirlwind():
+        return ability('Whirlwind', sim.normalized(), targets=min(n, 4), storm=True)
 
-    def frost_nova(s):
-        s.hit('Frost Nova', (D.effect(FROST_NOVA, 0) + coef(FROST_NOVA) * sp) * spell_more(), 'frost', 'spell',
-              targets=n)
-        if has('Frost Tempo'):
-            st['frost_tempo'] = s.t + FROST_TEMPO_SEC
-        discharge('frost')
+    # ---- the Bound Spell ---------------------------------------------------------------------------------------
+    def base_hit(spell_id):
+        return D.effect(spell_id, 0) + coef(spell_id) * sp
+
+    def bound_cast(spell_id):
+        return D.cast_time(spell_id)
+
+    def spend(spent):
+        st['stacks'] = max(0.0, st['stacks'] - spent)
+        if has('Spellsurge') and spent > 0:
+            st['surge'] = min(SURGE_MOST, (st['surge'] if st['surge_until'] > sim.t else 0.0) + SURGE_PER * spent)
+            st['surge_until'] = sim.t + SURGE_SEC
+        if has('Battle Tempo') and spent > 0:
+            st['tempo'] = sim.t + TEMPO_SEC
+
+    def cast_bound(spell_id, sch, name):
+        cast = bound_cast(spell_id)
+        more = 1.0
+        if rune and cast <= 0:
+            if st['stacks'] >= INSTANT_COST - 1e-6:
+                spend(INSTANT_COST)
+                more = INSTANT_MORE
+            sim.use(name, lambda s: s.hit(name, base_hit(spell_id) * more, sch, 'spell'),
+                    cooldown=D.cooldown(spell_id))
+            return
+        left = cast
+        if rune and st['stacks'] > 0:
+            stored = st['stacks'] * per_stack()
+            used = min(st['stacks'], -(-cast // per_stack())) if stored >= cast else st['stacks']
+            left = max(0.0, cast - used * per_stack())
+            if left <= 1e-9 and has('Overdraw'):
+                more *= OVERDRAW_MORE
+            spend(used)
+        st['cast_until'] = sim.t + sim.hasted(left)
+        sim.use(name, lambda s: s.hit(name, base_hit(spell_id) * more, sch, 'spell'), cast=left,
+                cooldown=D.cooldown(spell_id))
+
+    st['last_unleashed'] = None
+
+    def unleash():
+        spells = [(bound_id, school, policy['bound'])]
+        if twin:
+            spells.append((FIRE_BLAST, 'fire', 'Fire Blast'))
+        more = UNLEASHED_MORE
+        if has('Elemental Rhythm'):
+            more *= RHYTHM_MORE
+        burst_school = school
+
+        def fire(s, share=1.0):
+            for spell_id, sch, name in spells:
+                s.hit('Unleashed ' + name, base_hit(spell_id) * more * share, sch, 'spell')
+            s.hit('Unleashed burst', power * BURST * share, burst_school, 'spell', rune=True, landed=1.0)
+        sim.use('Unleashed', fire)
+        if has('Spell Echo'):
+            sim.at(ECHO_SEC, lambda s: fire(s, ECHO_SHARE))
+        spend(MOST)
+        if has('Lingering Charge'):
+            gain(LINGERING_LEFT)
+        if has('Rebind'):
+            gain(REBIND_STACKS)
 
     def blink(s):
-        st['charges'] = min(float(MOST), st['charges'] + BLINK_CHARGES)
-
-    def arcane_power(s):
-        st['ap_until'] = s.t + D.duration(ARCANE_POWER)
-
-    hold = policy['hold']
-
-    def full():
-        return st['charges'] >= MOST - 0.05
+        gain(BLINKSTEP_STACKS)
 
     def rotation(sim):
-        if has('Arcane Attunement') and sim.ready('Arcane Power'):
-            return lambda: sim.use('Arcane Power', arcane_power, cooldown=D.cooldown(ARCANE_POWER), gcd=0)
-        if has('Blink Strike') and sim.ready('Blink') and st['charges'] <= MOST - BLINK_CHARGES:
+        if rune and st['stacks'] >= MOST - 1e-6:
+            return unleash
+        if rune and has('Blinkstep') and sim.ready('Blink') and st['stacks'] <= MOST - BLINKSTEP_STACKS:
             return lambda: sim.use('Blink', blink, cooldown=D.cooldown(BLINK))
-        if sim.ready('Fire Blast') and (not hold or full()):
-            return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
-        if sim.ready('Frost Nova') and (not hold or full()):
-            return lambda: sim.use('Frost Nova', frost_nova, cooldown=D.cooldown(FROST_NOVA))
-        if policy['ae'] == 'spam' and (not hold or full() or not rune):
-            return lambda: sim.use('Arcane Explosion', arcane_explosion)
-        return None
+        if sim.ready('Mortal Strike'):
+            return lambda: sim.use('Mortal Strike', mortal_strike(), cooldown=D.cooldown(MORTAL_STRIKE))
+        if sim.ready('Whirlwind'):
+            return lambda: sim.use('Whirlwind', whirlwind(), cooldown=D.cooldown(WHIRLWIND))
+        if sim.ready('Crusader Strike'):
+            return lambda: sim.use('Crusader Strike', crusader_strike(), cooldown=D.cooldown(CRUSADER_STRIKE))
+        if twin and sim.ready('Fire Blast') and policy['spend'] != 'hold' and st['stacks'] >= INSTANT_COST:
+            return lambda: cast_bound(FIRE_BLAST, 'fire', 'Fire Blast')
+        if not sim.ready(policy['bound']):
+            return None
+        cast = bound_cast(bound_id)
+        if rune and policy['spend'] == 'hold':
+            return None
+        if rune and policy['spend'] == 'instant':
+            need = INSTANT_COST if cast <= 0 else cast / per_stack()
+            if st['stacks'] + 1e-6 < need:
+                return None
+        return lambda: cast_bound(bound_id, school, policy['bound'])
 
     sim.run(rotation)
     return sim

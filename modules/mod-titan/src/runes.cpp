@@ -1070,18 +1070,48 @@ namespace
         // The Spellblade (94420 on).
         SPELL_RUNE_SPELLBLADE           = 94420,    // its procs: the Hero's swings that land
         SPELL_SPELLBLADE_MODIFIER_FIRST = 94421,
-        SPELL_SPELLCHARGE_FIRST         = 94436,    // + school (0 Fire, 1 Frost, 2 Arcane): the Hero's Charges
-        SPELL_SPELLSTRIKE_FIRST         = 94439,    // + school
-        SPELL_DISCHARGE_FIRST           = 94442,    // + school
+        SPELL_SPELLBOUND                = 94436,    // the Hero's stacks (15 at most)
+        SPELL_UNLEASHED_READY           = 94437,    // at 15: the next Bound Spell is Unleashed
+        SPELL_SIGIL_BOUND               = 94438,    // on an enemy: Spell Sigil's mark (the cash-in reaches it)
+        SPELL_SPELLSTRIKE_FIRE          = 94439,    // Fire, Frost, Arcane; Nature, Shadow, Holy from 94512
+        SPELL_UNLEASHED_FIRE            = 94442,    // Fire, Frost, Arcane; Nature, Shadow, Holy from 94515
         SPELL_BATTLE_TEMPO              = 94445,
-        SPELL_FROST_TEMPO               = 94446,
-        SPELL_SPELLSURGE                = 94447,    // spell damage done (its amount the server's)
+        SPELL_WARDING_STEEL             = 94446,    // Unleashed's absorb
+        SPELL_SPELLSURGE                = 94447,    // a stack a 4% (the Spellstrikes' share the server's)
+        SPELL_BLADE_BURN                = 94448,    // Attuned Fire: its tick 94449
+        SPELL_BLADE_BURN_TICK           = 94449,
+        SPELL_BIND_SPELL_SCHOOL         = 94510,    // taught while the rune is bound
+        SPELL_SPELL_SIGIL               = 94511,    // in Sigil of Chains' place while the rune is bound
+        SPELL_SPELLSTRIKE_NATURE        = 94512,
+        SPELL_UNLEASHED_NATURE          = 94515,
+        SPELL_UNLEASHED_FUSED_FIRST     = 94518,    // + the pair (15: Frostfire to Twilight)
+        SPELL_BLADE_CHILL               = 94533,    // Attuned Frost's slow
+        SPELL_BLADE_SHADOW_MEND         = 94534,    // Attuned Shadow's heal
+        SPELL_BLADE_HOLY_MEND           = 94535,    // Attuned Holy's heal
+        SPELL_SIPHONING_EDGE            = 94536,
+        SPELL_SIGIL_TETHER              = 94537,    // a look: from the Bound Spell's target to a Sigil-bound enemy
+        SPELL_SPELLCATCH                = 94538,    // a look: the caught spell's flash on the Hero
+        SPELL_UNLEASHED_FLARE           = 94539,    // a look and its sound: 15 stacks
+        SPELL_BLADE_GLOW_FIRST          = 94540,    // + school x 3 + strength (faint, bright, blazing)
+        SPELL_SIGIL_BURST_FIRST         = 94558,    // + school: the cash-in's hit on a Sigil-bound enemy
         // The abilities they answer (first ranks).
         SPELL_UNSTABLE_AFFLICTION       = 30108,
         SPELL_BLAST_WAVE                = 11113,
         SPELL_MAGE_DRAGONS_BREATH       = 31661,
         SPELL_BLINK                     = 1953,
         SPELL_ARCANE_POWER              = 12042,
+        SPELL_INTERCEPT                 = 20252,
+        SPELL_DEATH_GRIP                = 49576,
+        SPELL_MIRROR_IMAGE              = 55342,
+        NPC_MIRROR_IMAGE                = 31216,
+        // The interrupts that catch a spell in the blade (Spellcatch).
+        SPELL_KICK                      = 1766,
+        SPELL_PUMMEL                    = 6552,
+        SPELL_SHIELD_BASH               = 72,
+        SPELL_MIND_FREEZE               = 47528,
+        SPELL_COUNTERSPELL              = 2139,
+        SPELL_WIND_SHEAR                = 57994,
+        SPELL_CONSUME_MAGIC             = 90114,
         // The Exorcist (94270 on: 94000 + (76 - 67) x 30).
         SPELL_RUNE_EXORCIST             = 94270,    // also Exorcism's cooldown gone, the Judgements' reach
         SPELL_EXORCIST_MODIFIER_FIRST   = 94271,
@@ -2441,42 +2471,62 @@ namespace
     constexpr int32 SEARING_BOLTS_MS = 4000;
     constexpr std::size_t BARRAGE_GLAIVES = 3;
 
-    // The Spellblade's modifiers: slot (0 Edge, 1 Discharge, 2 Attunement) x 5 + choice.
+    // The Spellblade's modifiers: slot (0 Steel, 1 Spell, 2 Bond) x 5 + choice.
     enum SpellbladeModifier : uint8
     {
-        MOD_CRITICAL_CHARGE, MOD_BATTLE_TEMPO, MOD_BLINK_STRIKE, MOD_SEARING_EDGE, MOD_FROST_TEMPO,
-        MOD_SPELLBLADE_OVERLOAD, MOD_SPELLFURY, MOD_KINDLED_DISCHARGE, MOD_ECHOING_DISCHARGE, MOD_ARCANE_RUPTURE,
-        MOD_SPELLSURGE, MOD_BLADE_MOMENTUM, MOD_ELEMENTAL_RHYTHM, MOD_RESIDUAL_CHARGE, MOD_ARCANE_ATTUNEMENT,
+        MOD_CRITICAL_EDGE, MOD_BLADE_FLURRY, MOD_BLINKSTEP, MOD_TEMPERED_STORE, MOD_LINGERING_CHARGE,
+        MOD_OVERDRAW, MOD_SPELL_ECHO, MOD_REBIND, MOD_SPELLCLEAVE, MOD_TWIN_BIND,
+        MOD_BATTLE_TEMPO, MOD_SPELLSURGE, MOD_ELEMENTAL_RHYTHM, MOD_WARDING_STEEL, MOD_SIPHONING_EDGE,
     };
 
-    // The Spellblade's tuning (81_Spellblade.md). The weapon wears the school of the Hero's last Mage spell (Fire
-    // Blast Fire, Frost Nova Frost, Arcane Explosion Arcane; Arcane before any). Every swing that lands deals a
-    // Spellstrike of it, 45% of their power (spell power, or half their attack power if higher), and adds a Charge
-    // (5 at most); Fire Blast, Arcane Explosion and Frost Nova (Cone of Cold, Blast Wave, Dragon's Breath, Ice Lance)
-    // discharge them into the target: 76% of that power a Charge, of the weapon's school; the weapon then takes the
-    // spell's.
+    // The Spellblade's tuning (81_Spellblade.md, the rework's plan). Bind Spell School binds a spell the Hero knows
+    // (a damaging one of a magic school): their Bound Spell, its school on both weapons. Every melee hit that lands
+    // deals a Spellstrike of it (30% of the blade's power: spell power of the school, or half the attack power if
+    // higher, with the school's damage bonuses); each melee ability that lands adds a Spellbound stack (15 at most,
+    // 20 sec). Each stack stores 0.5 sec of the Bound Spell's casting (0.75 at 10 or more): its cast time is cut by
+    // the store (a flat cast-time modifier on it alone, refreshed with the stacks), and the cast spends the stacks it
+    // used, rounded up. An instant or channeled Bound Spell spends 2 for 40% more. At 5 the Spellstrikes are Attuned
+    // (their school's effect), at 10 Spellsteel (50% more), at 15 the next Bound Spell is Unleashed: instant, free,
+    // 100% more, and a burst of 150% of the blade's power off the weapons onto its target; it spends all 15.
     enum BladeSchool : uint8
     {
-        BLADE_FIRE, BLADE_FROST, BLADE_ARCANE, BLADE_NONE,
+        BLADE_FIRE, BLADE_FROST, BLADE_ARCANE, BLADE_NATURE, BLADE_SHADOW, BLADE_HOLY, BLADE_NONE,
     };
-    constexpr uint8 BLADE_CHARGES_MOST = 5;
-    constexpr float SPELLSTRIKE_POWER = 0.45f, DISCHARGE_POWER = 0.76f, BLADE_REACH = 10.0f, BLADE_NEAR = 8.0f;
-    // Its options: Critical Charge (a critical swing 2), Battle Tempo (each Discharge: swings 15% faster for 5 sec),
-    // Blink Strike (Blink 2), Searing Edge (Fire 30% more), Frost Tempo (after Frost Nova swings 30% faster for 8
-    // sec); Overload (5 Charges: 80% more), Spellfury (up to 4 others within 8 yards for 20%), Kindled Discharge
-    // (Fire Blast's 60% more), Echoing Discharge (again 2 sec on at 25%), Arcane Rupture (Arcane 25% more);
-    // Spellsurge (5% more spell damage a Charge discharged for 8 sec, 20% at most), Blade Momentum (the Spellstrikes 6%
-    // stronger a Charge discharged for 8 sec, 30% at most), Elemental Rhythm (another school than the last Discharge's:
-    // 30% more), Residual Charge (3 or more: the next 2 Spellstrikes double), Arcane Attunement (2 a swing during
-    // Arcane Power).
-    constexpr uint8 CRITICAL_CHARGES = 2, BLINK_CHARGES = 2, ATTUNED_CHARGES = 2, RESIDUAL_AT = 3;
-    constexpr uint8 RESIDUAL_SWINGS = 2;
-    constexpr float SEARING_EDGE_MORE = 1.3f, OVERLOAD_MORE = 1.8f, SPELLFURY_SHARE = 0.2f, KINDLED_MORE = 1.6f;
-    constexpr float DISCHARGE_ECHO_SHARE = 0.25f, RUPTURE_MORE = 1.25f, SPELLSURGE_PER_CHARGE = 5.0f;
-    constexpr float SPELLSURGE_MOST = 20.0f, MOMENTUM_PER_CHARGE = 0.06f, MOMENTUM_MOST = 0.3f, RHYTHM_MORE = 1.3f;
-    constexpr float RESIDUAL_MORE = 2.0f;
-    constexpr uint32 DISCHARGE_ECHO_MS = 2000, BLADE_MOMENTUM_MS = 8000;
-    constexpr std::size_t SPELLFURY_OTHERS = 4;
+    constexpr uint8 BLADE_SCHOOLS = BLADE_NONE, BLADE_ATTUNED = 5, BLADE_SPELLSTEEL = 10, BLADE_MOST = 15;
+    constexpr uint8 BLADE_INSTANT_COST = 2, NO_PAIR = 0xFF;
+    constexpr float SPELLSTRIKE_POWER = 0.42f, SPELLSTEEL_MORE = 1.5f, INSTANT_MORE = 1.4f, UNLEASHED_MORE = 2.0f;
+    constexpr float UNLEASHED_BURST = 2.5f, BLADE_NEAR = 8.0f;
+    constexpr int32 STACK_MS = 500, STEEL_STACK_MS = 750, SPELLBOUND_MS = 20000, BLADE_TAG_MS = 3000;
+    constexpr uint32 BIND_OPEN_MS = 60000;
+    // Attuned: Fire burns 30% of the strike over 4 sec (3 burns at most), Frost slows 30% for 4 sec, Arcane's
+    // critical melee ability adds a stack more, Nature arcs to 1 more enemy within 8 yards for 50%, Shadow heals the
+    // Hero 15%, Holy the most injured ally within 30 yards 15%. With Twin Bind, both schools' at half.
+    constexpr float BURN_SHARE = 0.3f, ARC_SHARE = 0.5f, ATTUNED_MEND = 0.15f, HOLY_MEND_RANGE = 30.0f;
+    constexpr int32 BURN_MS = 4000, CHILL_PCT = 30;
+    // Spell Sigil: the enemies it pulls Sigil-bound for 10 sec (Frost Nova's roots and Death Grip's target 6);
+    // every Bound Spell that spends stacks hits each of them for its full damage too; Unleashed consumes the marks.
+    // Spellcatch: a successful interrupt, 5 stacks. Spellstorm: Whirlwind, Blade Dance and Divine Storm strike 50%
+    // more, 2 stacks a spin that hits 3 or more. Spellblade Images: each image casts the spent Bound Spell again at
+    // 25%.
+    constexpr int32 SIGIL_BOUND_MS = 10000, LESSER_BOUND_MS = 6000;
+    constexpr uint8 SPELLCATCH_STACKS = 5, SPELLSTORM_HITS = 3;
+    constexpr float SPELLSTORM_MORE = 1.5f, IMAGE_SHARE = 0.25f, SIGIL_REACH = 60.0f;
+    // Its options. Steel: Critical Edge (a critical melee ability 2 stacks), Flurry (an auto attack 30%: a stack),
+    // Blinkstep (movement abilities 3), Tempered Store (0.75 sec a stack, 1 at 10 or more), Lingering Charge (40
+    // sec; Unleashed leaves 5). Spell: Overdraw (cast instantly from the store: 25% more), Spell Echo (Unleashed
+    // again 1 sec later at 50%), Rebind (Unleashed resets Bind Spell School; another school bound: 2 stacks),
+    // Spellcleave (the Spellstrikes 30% to 2 more within 8 yards), Twin Bind (two Bound Spells, one a hand).
+    // Bond: Battle Tempo (a spend: swings 20% faster for 6 sec), Spellsurge (a stack spent: the Spellstrikes 4%
+    // stronger for 10 sec, 40% at most), Elemental Rhythm (Unleashed in another school than the last: 30% more),
+    // Warding Steel (Unleashed shields 30% of its damage for 10 sec), Siphoning Edge (the Spellstrikes heal 10%).
+    constexpr uint8 CRITICAL_EDGE_STACKS = 2, BLINKSTEP_STACKS = 3, LINGERING_LEFT = 3, REBIND_STACKS = 2;
+    constexpr uint32 FLURRY_CHANCE = 30;
+    constexpr int32 TEMPERED_STACK_MS = 1000, TEMPERED_STEEL_MS = 1250, LINGERING_STACKS_MS = 40000;
+    constexpr float OVERDRAW_MORE = 1.25f, ECHO_SHARE = 0.5f, SPELLCLEAVE_SHARE = 0.2f, SURGE_PER_STACK = 0.04f;
+    constexpr float SURGE_MOST = 0.4f, RHYTHM_MORE = 1.3f, WARDING_SHARE = 0.3f, SIPHON_SHARE = 0.1f;
+    constexpr uint32 ECHO_MS = 1000, SURGE_MS = 10000;
+    constexpr int32 WARDING_MS = 10000;
+    constexpr std::size_t SPELLCLEAVE_OTHERS = 2;
 
     // The Silver Aegis's modifiers: slot (0 Ward, 1 Vigil, 2 Penance) x 5 + choice.
     enum SilverModifier : uint8
@@ -3947,9 +3997,15 @@ namespace
             { RUNE_FEL_BARRAGE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_THROW_GLAIVE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_BARRAGE, SPELL_BARRAGE_MODIFIER_FIRST,
               MAX_CHOICES },
-            // Melee DPS: swings charge the blade with the last Mage spell's school, the next spell discharges it.
+            // Melee DPS: a bound spell's school on the blade; melee abilities store its casting, spent on it.
+            // Any common damaging spell of a magic school (Bind Spell School takes any the Hero knows).
             { RUNE_SPELLBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_FIRE_BLAST, SPELL_ARCANE_EXPLOSION, SPELL_FROST_NOVA } }, SPELL_RUNE_SPELLBLADE,
+              { { SPELL_FIRE_BLAST, SPELL_FIREBALL, SPELL_FROSTBOLT, SPELL_ARCANE_MISSILES, SPELL_ARCANE_EXPLOSION,
+                  SPELL_FROST_NOVA, SPELL_ICE_LANCE, SPELL_SCORCH, SPELL_PYROBLAST, SPELL_ARCANE_BLAST,
+                  SPELL_SHADOW_BOLT, SPELL_INCINERATE, SPELL_IMMOLATE, SPELL_CORRUPTION, SPELL_LIGHTNING_BOLT,
+                  SPELL_CHAIN_LIGHTNING, SPELL_FLAME_SHOCK, SPELL_SMITE, SPELL_HOLY_FIRE, SPELL_MIND_BLAST,
+                  SPELL_MIND_FLAY, SPELL_SHADOW_WORD_PAIN, SPELL_WRATH, SPELL_STARFIRE, SPELL_MOONFIRE,
+                  SPELL_EXORCISM, SPELL_HOLY_SHOCK, SPELL_ICY_TOUCH } }, SPELL_RUNE_SPELLBLADE,
               SPELL_SPELLBLADE_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: the poisons and Mutilate leave Toxin, Envenom bursts it.
             { RUNE_VENOMWEAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
@@ -4318,10 +4374,8 @@ namespace
         if (rune == RUNE_SPELLBLADE)
             switch (modifier)
             {
-                case MOD_BLINK_STRIKE: return { { SPELL_BLINK } };
-                case MOD_SEARING_EDGE: case MOD_KINDLED_DISCHARGE: return { { SPELL_FIRE_BLAST } };
-                case MOD_FROST_TEMPO: return { { SPELL_FROST_NOVA } };
-                case MOD_ARCANE_ATTUNEMENT: return { { SPELL_ARCANE_POWER } };
+                case MOD_BLINKSTEP:
+                    return { { SPELL_BLINK, SPELL_CHARGE, SPELL_INTERCEPT, SPELL_SHADOWSTEP, SPELL_FEL_RUSH } };
                 default: return {};
             }
         if (rune == RUNE_EXORCIST)
@@ -4966,12 +5020,33 @@ namespace
         };
         std::vector<FelGlaive> FelGlaives;
         uint32 FelClock = 0, FelOverchargeUntil = 0;
-        // The Spellblade: the weapon's school, the last Discharge's (Elemental Rhythm), Blade Momentum's share and end
-        // (game ms), Residual Charge's doubled Spellstrikes left. The Charges are the stacks of the school's
-        // Spellcharge.
-        uint8 BladeSchool = BLADE_ARCANE, BladeLastDischarge = BLADE_NONE, BladeResidual = 0;
-        float BladeMomentum = 0.0f;
-        uint32 BladeMomentumUntil = 0;
+        // The Spellblade: the Bound Spells (first ranks; the off hand's with Twin Bind) and their schools, read from
+        // the Hero's settings once; Bind Spell School's window open until (game ms); the cast-time and cost
+        // modifiers on the Bound Spells (BladeMods); the stacks they were last made for; the hand an ability
+        // strikes with (Twin Bind alternates); the melee ability last counted (its cast, its hits: Spellstorm);
+        // each hand's spend waiting for its damage (BladeTag); Spellsurge's share and end; the last Unleashed's
+        // school or pair (Elemental Rhythm); the Sigil-bound enemies.
+        struct BladeTag
+        {
+            std::vector<uint32> Firsts;             // the spell's first rank and what it triggers
+            uint32 Until = 0;
+            float More = 1.0f;
+            bool CashIn = false, Unleashed = false, Landed = false;
+        };
+        uint32 BladeSpell[2] = { 0, 0 };
+        uint8 BladeSchools[2] = { BLADE_NONE, BLADE_NONE };
+        bool BladeLoaded = false, BladeOffHand = false;
+        uint32 BindOpenUntil = 0;
+        std::vector<SpellModifier*> BladeMods;
+        int16 BladeModsFor = -1;
+        Spell const* BladeCounted = nullptr;
+        uint32 BladeCountedAbility = 0, BladeCountedAt = 0;
+        uint8 BladeHits = 0;
+        BladeTag BladeTags[2];
+        float BladeSurge = 0.0f;
+        uint32 BladeSurgeUntil = 0, BladeSyncTimer = 0;
+        uint8 BladeLastPair = NO_PAIR;
+        std::vector<ObjectGuid> SigilBound;
         // The Exorcist: the Hallowed Ground (its middle, map, end: game ms), the Consecration's burn on it (its end,
         // the second's timer, Sanctified Consecration's), Zealous Exorcism's casts left.
         Position HallowedAt;
@@ -5500,6 +5575,8 @@ namespace
     void Strike(Player* player, Unit* target, uint32 spellId, float amount);
     void AddDot(Player* player, Unit* target, uint32 spellId, float fresh, int32 ms, float most = 0.0f);
     void Mend(Player* player, Unit* ally, uint32 spellId, float amount);
+    Aura* SetStacks(Player* player, Unit* unit, uint32 spellId, uint8 count, int32 ms, int32 per);
+    uint8 StacksOf(Player* player, Unit* unit, uint32 spellId);
     AuraEffect* RankedEffect(Unit* unit, uint32 firstRank, ObjectGuid caster);
     void Ward(Player* player, Unit* unit, uint32 spellId, float amount);
     void ExtendAura(Aura* aura, int32 ms, int32 most, int32 given = 0);
@@ -6705,6 +6782,7 @@ namespace
             case SPELL_SMOLDERING_PENANCE: return SPELL_SMOLDERING_PENANCE_TICK;
             case SPELL_TORMENTED_SOULS: return SPELL_TORMENTED_SOULS_TICK;
             case SPELL_SEARING_BOLTS: return SPELL_SEARING_BOLTS_TICK;
+            case SPELL_BLADE_BURN: return SPELL_BLADE_BURN_TICK;
             case SPELL_BLEEDING_STEEL: return SPELL_BLEEDING_STEEL_TICK;
             case SPELL_PURGING_FLAMES: return SPELL_PURGING_FLAMES_TICK;
             case SPELL_BITTER_FROST: return SPELL_BITTER_FROST_TICK;
@@ -11037,6 +11115,9 @@ namespace
 
     // ---- The Spellblade ----------------------------------------------------------------------------------------
 
+    constexpr char const* BLADE_SETTING = "mod-titan-spellblade";      // 0: the Bound Spell, 1: the off hand's
+    std::unordered_map<SpellModifier const*, uint32> bladeModFirst;     // a Bound Spell's modifier -> its first rank
+
     bool HasSpellbladeMarker(Unit* unit, uint8 modifier)
     {
         return Marked(unit, SPELL_SPELLBLADE_MODIFIER_FIRST, modifier);
@@ -11044,8 +11125,262 @@ namespace
 
     SpellSchoolMask BladeMask(uint8 school)
     {
-        return school == BLADE_FIRE ? SPELL_SCHOOL_MASK_FIRE
-            : school == BLADE_FROST ? SPELL_SCHOOL_MASK_FROST : SPELL_SCHOOL_MASK_ARCANE;
+        static constexpr SpellSchoolMask MASKS[BLADE_SCHOOLS] = { SPELL_SCHOOL_MASK_FIRE, SPELL_SCHOOL_MASK_FROST,
+            SPELL_SCHOOL_MASK_ARCANE, SPELL_SCHOOL_MASK_NATURE, SPELL_SCHOOL_MASK_SHADOW, SPELL_SCHOOL_MASK_HOLY };
+        return school < BLADE_SCHOOLS ? MASKS[school] : SPELL_SCHOOL_MASK_ARCANE;
+    }
+
+    // A spell's school on the blade: the first of its magic schools in the blade's order (Frostfire Bolt: Fire).
+    uint8 BladeSchoolOf(SpellInfo const* info)
+    {
+        for (uint8 school = 0; school < BLADE_SCHOOLS; ++school)
+            if (info->GetSchoolMask() & BladeMask(school))
+                return school;
+        return BLADE_NONE;
+    }
+
+    uint32 SpellstrikeOf(uint8 school)
+    {
+        return school < BLADE_NATURE ? SPELL_SPELLSTRIKE_FIRE + school
+            : SPELL_SPELLSTRIKE_NATURE + school - BLADE_NATURE;
+    }
+
+    uint32 UnleashedOf(uint8 school)
+    {
+        return school < BLADE_NATURE ? SPELL_UNLEASHED_FIRE + school
+            : SPELL_UNLEASHED_NATURE + school - BLADE_NATURE;
+    }
+
+    // Two schools' fused Unleashed (Twin Bind): the pairs in order, Fire's with each after it (Frostfire, Spellfire,
+    // Firestorm, Shadowflame, Holyfire), then Frost's, Arcane's, Nature's, Shadow's (Twilight).
+    uint8 PairOf(uint8 a, uint8 b)
+    {
+        if (a > b)
+            std::swap(a, b);
+        uint8 index = 0;
+        for (uint8 i = 0; i < a; ++i)
+            index += BLADE_SCHOOLS - 1 - i;
+        return index + (b - a - 1);
+    }
+
+    // A spell that deals damage: a hit, a drain, damage over time, or a spell it triggers that does (Arcane
+    // Missiles' bolts).
+    bool DealsDamage(SpellInfo const* info, uint8 depth = 0)
+    {
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        {
+            SpellEffectInfo const& effect = info->Effects[i];
+            if (effect.Effect == SPELL_EFFECT_SCHOOL_DAMAGE || effect.Effect == SPELL_EFFECT_HEALTH_LEECH
+                || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
+                || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH)
+                return true;
+            bool triggers = effect.Effect == SPELL_EFFECT_TRIGGER_SPELL || effect.Effect == SPELL_EFFECT_TRIGGER_MISSILE
+                || effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL;
+            if (triggers && depth < 2)
+                if (SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell))
+                    if (DealsDamage(triggered, depth + 1))
+                        return true;
+        }
+        return false;
+    }
+
+    // A spell Bind Spell School takes: one the Hero knows (active), not passive, a magic spell of a magic school that
+    // deals damage.
+    bool Bindable(Player* player, uint32 spellId)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+        return info && player->HasActiveSpell(spellId) && !info->IsPassive()
+            && info->DmgClass == SPELL_DAMAGE_CLASS_MAGIC && BladeSchoolOf(info) != BLADE_NONE && DealsDamage(info);
+    }
+
+    // The spells whose damage is the Bound Spell's: its own (every rank) and those it triggers (Arcane Missiles'
+    // bolts, Mind Sear's ticks).
+    std::vector<uint32> DamageFirsts(SpellInfo const* info)
+    {
+        std::vector<uint32> firsts = { info->GetFirstRankSpell()->Id };
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            if (uint32 triggered = info->Effects[i].TriggerSpell)
+                if (sSpellMgr->GetSpellInfo(triggered))
+                    firsts.push_back(sSpellMgr->GetFirstSpellInChain(triggered));
+        return firsts;
+    }
+
+    int32 BaseCast(SpellInfo const* info)
+    {
+        return info->CastTimeEntry ? std::max(0, info->CastTimeEntry->CastTime) : 0;
+    }
+
+    bool CastsInstantly(SpellInfo const* info)
+    {
+        return info->IsChanneled() || BaseCast(info) <= 0;
+    }
+
+    // How long a spend waits for the Bound Spell's damage: a bolt's flight, a channel, its damage over time.
+    uint32 TagMs(SpellInfo const* info)
+    {
+        int32 lasts = info->GetMaxDuration();
+        return uint32(std::max<int32>(BLADE_TAG_MS, lasts > 0 ? lasts + 500 : 0));
+    }
+
+    // The bits of the Bound Spell's class flags no other spell of its family the Hero knows has (the client applies
+    // a modifier by family and bit, to every spell with that bit): all of them when none is its own.
+    flag96 OwnBits(Player* player, SpellInfo const* info)
+    {
+        flag96 own = info->SpellFamilyFlags;
+        uint32 first = info->GetFirstRankSpell()->Id;
+        for (auto const& [id, known] : player->GetSpellMap())
+        {
+            if (known->State == PLAYERSPELL_REMOVED)
+                continue;
+            SpellInfo const* other = sSpellMgr->GetSpellInfo(id);
+            if (other && other->SpellFamilyName == info->SpellFamilyName && other->GetFirstRankSpell()->Id != first)
+                own &= ~other->SpellFamilyFlags;
+        }
+        return own ? own : info->SpellFamilyFlags;
+    }
+
+    // The Bound Spells, from the Hero's settings the first time.
+    void LoadBound(Player* player)
+    {
+        State& state = StateOf(player);
+        if (state.BladeLoaded)
+            return;
+        state.BladeLoaded = true;
+        for (uint8 hand = 0; hand < 2; ++hand)
+        {
+            uint32 first = player->GetPlayerSetting(BLADE_SETTING, hand).value;
+            SpellInfo const* info = first ? sSpellMgr->GetSpellInfo(first) : nullptr;
+            state.BladeSpell[hand] = info ? first : 0;
+            state.BladeSchools[hand] = info ? BladeSchoolOf(info) : BLADE_NONE;
+        }
+    }
+
+    // The hands with a Bound Spell: 2 with Twin Bind and an off hand's spell bound.
+    uint8 BladeHands(Player* player)
+    {
+        State& state = StateOf(player);
+        return HasSpellbladeMarker(player, MOD_TWIN_BIND) && state.BladeSpell[1] ? 2 : 1;
+    }
+
+    uint8 BladeStacks(Player* player)
+    {
+        return StacksOf(player, player, SPELL_SPELLBOUND);
+    }
+
+    // The casting a stack stores: 0.5 sec, 0.75 at 10 or more (Tempered Store 0.75 and 1).
+    int32 StackMs(Player* player, uint8 stacks)
+    {
+        bool tempered = HasSpellbladeMarker(player, MOD_TEMPERED_STORE);
+        if (stacks >= BLADE_SPELLSTEEL)
+            return tempered ? TEMPERED_STEEL_MS : STEEL_STACK_MS;
+        return tempered ? TEMPERED_STACK_MS : STACK_MS;
+    }
+
+    void ClearBladeMods(Player* player)
+    {
+        State& state = StateOf(player);
+        for (SpellModifier* mod : state.BladeMods)
+        {
+            bladeModFirst.erase(mod);
+            player->AddSpellMod(mod, false);        // deletes it
+        }
+        state.BladeMods.clear();
+        state.BladeModsFor = -1;
+    }
+
+    // A modifier on the Bound Spell alone: its own id and bits, so the client (the Emberforge engine's modifiers by
+    // family) shows it on the spell's cast bar and tooltip; the server matches it to the spell's ranks
+    // (OnIsAffectedBySpellModCheck).
+    void AddBladeMod(Player* player, SpellInfo const* rank, uint32 first, SpellModOp op, SpellModType type,
+        int32 value)
+    {
+        SpellModifier* mod = new SpellModifier();
+        mod->op = op;
+        mod->type = type;
+        mod->value = value;
+        mod->spellId = rank->Id;
+        mod->mask = OwnBits(player, rank);
+        bladeModFirst[mod] = first;
+        player->AddSpellMod(mod, true);
+        StateOf(player).BladeMods.push_back(mod);
+    }
+
+    // The Bound Spells' modifiers for the stacks held: their cast time cut by the store (whole at 15), free at 15.
+    void SyncBladeMods(Player* player, bool force = false)
+    {
+        State& state = StateOf(player);
+        uint8 stacks = player->HasAura(SPELL_RUNE_SPELLBLADE) ? BladeStacks(player) : 0;
+        if (!force && state.BladeModsFor == stacks)
+            return;
+        ClearBladeMods(player);
+        state.BladeModsFor = stacks;
+        if (!stacks)
+            return;
+        for (uint8 hand = 0; hand < BladeHands(player); ++hand)
+        {
+            uint32 rank = KnownRank(player, state.BladeSpell[hand]);
+            SpellInfo const* info = rank ? sSpellMgr->GetSpellInfo(rank) : nullptr;
+            if (!info)
+                continue;
+            int32 base = info->IsChanneled() ? 0 : BaseCast(info);
+            int32 cut = stacks >= BLADE_MOST ? base : std::min(base, int32(stacks) * StackMs(player, stacks));
+            if (cut > 0)
+                AddBladeMod(player, info, state.BladeSpell[hand], SPELLMOD_CASTING_TIME, SPELLMOD_FLAT, -cut);
+            if (stacks >= BLADE_MOST)
+                AddBladeMod(player, info, state.BladeSpell[hand], SPELLMOD_COST, SPELLMOD_PCT, -100);
+        }
+    }
+
+    // The weapons' glow for the stacks (faint from 1, bright from 5, blazing from 10; each Bound Spell's school) and
+    // Unleashed ready at 15 (its flare and sound as it comes).
+    void SyncBladeLook(Player* player)
+    {
+        State& state = StateOf(player);
+        bool bound = player->HasAura(SPELL_RUNE_SPELLBLADE);
+        uint8 stacks = bound ? BladeStacks(player) : 0;
+        uint8 strength = !stacks ? 0 : stacks < BLADE_ATTUNED ? 1 : stacks < BLADE_SPELLSTEEL ? 2 : 3;
+        std::set<uint32> glows;
+        if (strength)
+            for (uint8 hand = 0; hand < BladeHands(player); ++hand)
+                if (state.BladeSchools[hand] < BLADE_SCHOOLS)
+                    glows.insert(SPELL_BLADE_GLOW_FIRST + state.BladeSchools[hand] * 3 + strength - 1);
+        for (uint32 glow = SPELL_BLADE_GLOW_FIRST; glow < SPELL_BLADE_GLOW_FIRST + BLADE_SCHOOLS * 3; ++glow)
+        {
+            if (!glows.count(glow))
+                player->RemoveAurasDueToSpell(glow);
+            else if (!player->HasAura(glow))
+                player->AddAura(glow, player);
+        }
+        bool ready = stacks >= BLADE_MOST;
+        if (ready && !player->HasAura(SPELL_UNLEASHED_READY))
+        {
+            player->AddAura(SPELL_UNLEASHED_READY, player);
+            player->CastSpell(player, SPELL_UNLEASHED_FLARE, true);
+        }
+        else if (!ready)
+            player->RemoveAurasDueToSpell(SPELL_UNLEASHED_READY);
+    }
+
+    void SyncBlade(Player* player, bool force = false)
+    {
+        SyncBladeMods(player, force);
+        SyncBladeLook(player);
+    }
+
+    // The Hero's stacks at count (15 at most), lasting 20 sec (Lingering Charge 40); the modifiers and the look follow
+    // once the core is through what it is doing (a proc, a cast).
+    void SetBladeStacks(Player* player, uint32 count)
+    {
+        uint8 stacks = uint8(std::min<uint32>(count, BLADE_MOST));
+        int32 ms = HasSpellbladeMarker(player, MOD_LINGERING_CHARGE) ? LINGERING_STACKS_MS : SPELLBOUND_MS;
+        SetStacks(player, player, SPELL_SPELLBOUND, stacks, ms, 0);
+        AfterProcs(player, [](Player* hero) { SyncBlade(hero); });
+    }
+
+    void AddBladeStacks(Player* player, uint32 add)
+    {
+        if (add && player->HasAura(SPELL_RUNE_SPELLBLADE) && StateOf(player).BladeSpell[0])
+            SetBladeStacks(player, uint32(BladeStacks(player)) + add);
     }
 
     // The Hero's power for the blade: their spell power of the school, or half their attack power if higher, with
@@ -11058,156 +11393,432 @@ namespace
         return std::max(spell, attack);
     }
 
-    uint8 BladeCharges(Player* player)
+    // ---- The Spellblade: Spell Sigil's marks -------------------------------------------------------------------
+
+    // The Hero's Sigil-bound enemies in reach (those gone, or no longer bound, forgotten).
+    std::vector<Unit*> SigilMarks(Player* player)
     {
-        Aura* aura = player->GetAura(SPELL_SPELLCHARGE_FIRST + StateOf(player).BladeSchool);
-        return aura ? aura->GetStackAmount() : 0;
+        State& state = StateOf(player);
+        std::vector<Unit*> marks;
+        std::erase_if(state.SigilBound, [player, &marks](ObjectGuid guid)
+        {
+            Unit* unit = ProcUnit(player, guid);
+            if (!unit || !unit->IsAlive() || !unit->IsInMap(player) || !player->IsValidAttackTarget(unit)
+                || !unit->HasAura(SPELL_SIGIL_BOUND, player->GetGUID()))
+                return true;
+            if (player->IsWithinDistInMap(unit, SIGIL_REACH))
+                marks.push_back(unit);
+            return false;
+        });
+        return marks;
     }
 
-    void SetBladeCharges(Player* player, uint8 count)
+    // An enemy Sigil-bound for ms (a longer mark already on it kept).
+    void SigilBind(Player* player, Unit* enemy, int32 ms)
     {
-        uint8 school = StateOf(player).BladeSchool;
-        for (uint8 other = BLADE_FIRE; other < BLADE_NONE; ++other)
-            if (other != school)
-                player->RemoveAurasDueToSpell(SPELL_SPELLCHARGE_FIRST + other);
-        SetHeroStacks(player, player, SPELL_SPELLCHARGE_FIRST + school, std::min(count, BLADE_CHARGES_MOST));
+        if (!enemy || enemy == player || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
+            return;
+        Aura* aura = enemy->GetAura(SPELL_SIGIL_BOUND, player->GetGUID());
+        if (aura && aura->GetDuration() >= ms)
+            return;
+        if (!aura)
+            aura = player->AddAura(SPELL_SIGIL_BOUND, enemy);
+        if (!aura)
+            return;
+        aura->SetMaxDuration(ms);
+        aura->SetDuration(ms);
+        State& state = StateOf(player);
+        if (std::find(state.SigilBound.begin(), state.SigilBound.end(), enemy->GetGUID()) == state.SigilBound.end())
+            state.SigilBound.push_back(enemy->GetGUID());
+    }
+
+    void ConsumeMarks(Player* player)
+    {
+        State& state = StateOf(player);
+        for (ObjectGuid guid : state.SigilBound)
+            if (Unit* unit = ProcUnit(player, guid))
+                unit->RemoveAurasDueToSpell(SPELL_SIGIL_BOUND, player->GetGUID());
+        state.SigilBound.clear();
     }
 
     void ClearSpellblade(Player* player)
     {
         State& state = StateOf(player);
-        state.BladeSchool = BLADE_ARCANE;
-        state.BladeLastDischarge = BLADE_NONE;
-        state.BladeResidual = 0;
-        state.BladeMomentum = 0.0f;
-        state.BladeMomentumUntil = 0;
-        for (uint8 school = BLADE_FIRE; school < BLADE_NONE; ++school)
-            player->RemoveAurasDueToSpell(SPELL_SPELLCHARGE_FIRST + school);
-        for (uint32 spell : { SPELL_BATTLE_TEMPO, SPELL_FROST_TEMPO, SPELL_SPELLSURGE })
+        ClearBladeMods(player);
+        ConsumeMarks(player);
+        for (State::BladeTag& tag : state.BladeTags)
+            tag = State::BladeTag();
+        state.BladeSurge = 0.0f;
+        state.BladeSurgeUntil = 0;
+        state.BladeCounted = nullptr;
+        state.BladeHits = 0;
+        state.BladeLastPair = NO_PAIR;
+        state.BindOpenUntil = 0;
+        for (uint32 spell : { SPELL_SPELLBOUND, SPELL_UNLEASHED_READY, SPELL_BATTLE_TEMPO, SPELL_SPELLSURGE,
+                              SPELL_WARDING_STEEL })
             player->RemoveAurasDueToSpell(spell);
+        for (uint32 glow = SPELL_BLADE_GLOW_FIRST; glow < SPELL_BLADE_GLOW_FIRST + BLADE_SCHOOLS * 3; ++glow)
+            player->RemoveAurasDueToSpell(glow);
     }
 
-    // A swing that landed: a Spellstrike of the weapon's school (45% of the blade's power; Blade Momentum, Residual
-    // Charge and Searing Edge raise it), a Charge (a critical one 2 with Critical Charge; 2 in Arcane Power with
-    // Arcane Attunement).
-    void SpellbladeSwing(Player* player, Unit* victim, bool crit)
+    // ---- The Spellblade: the swings ----------------------------------------------------------------------------
+
+    // Spellstorm's spins (their strikes counted as one cast: Blade Dance's strikes as Blade Dance).
+    uint32 StormOf(uint32 ability)
+    {
+        switch (ability)
+        {
+            case SPELL_WHIRLWIND: case 44949: return SPELL_WHIRLWIND;          // its off hand's strike
+            case SPELL_FEL_TEMPEST_BLADE_DANCE: case SPELL_BLADE_DANCE_STRIKE: case SPELL_BLADE_DANCE_FINAL:
+                return SPELL_FEL_TEMPEST_BLADE_DANCE;
+            case SPELL_DIVINE_STORM: return SPELL_DIVINE_STORM;
+            default: return 0;
+        }
+    }
+
+    // Attuned: a Spellstrike's school effect (share: Twin Bind's half).
+    void Attune(Player* player, Unit* victim, uint8 school, float strike, float share)
+    {
+        switch (school)
+        {
+            case BLADE_FIRE:
+            {
+                float burn = strike * BURN_SHARE * share;
+                AddDot(player, victim, SPELL_BLADE_BURN, burn, BURN_MS, burn * 3.0f);
+                break;
+            }
+            case BLADE_FROST:
+            {
+                int32 slow = -int32(float(CHILL_PCT) * share);
+                victim->RemoveAurasDueToSpell(SPELL_BLADE_CHILL, player->GetGUID());
+                player->CastCustomSpell(victim, SPELL_BLADE_CHILL, &slow, nullptr, nullptr, true);
+                break;
+            }
+            case BLADE_NATURE:
+                for (Unit* enemy : EnemiesAround(player, victim, BLADE_NEAR))
+                    if (enemy != victim)
+                    {
+                        Strike(player, enemy, SpellstrikeOf(BLADE_NATURE), strike * ARC_SHARE * share);
+                        break;
+                    }
+                break;
+            case BLADE_SHADOW:
+                Mend(player, player, SPELL_BLADE_SHADOW_MEND, strike * ATTUNED_MEND * share);
+                break;
+            case BLADE_HOLY:
+            {
+                std::vector<Unit*> allies = MostInjured(player, HOLY_MEND_RANGE);
+                Mend(player, allies.empty() ? player : allies.front(), SPELL_BLADE_HOLY_MEND,
+                    strike * ATTUNED_MEND * share);
+                break;
+            }
+            default:                                // Arcane: a stack more (BladeSwing)
+                break;
+        }
+    }
+
+    // A melee hit of the Hero's that landed (the rune aura's proc): a Spellstrike of the hand's school (Twin Bind:
+    // the swing's hand, abilities alternating), Attuned's effect, Spellcleave, Siphoning Edge; a melee ability's
+    // stack (Critical Edge 2 on a crit, Attuned Arcane 1 more; a spin's third enemy 1 more), an auto attack's with
+    // Flurry. cast only tells one cast's hits from the next (never read).
+    void BladeSwing(Player* player, Unit* victim, bool crit, uint32 ability, bool offHand, bool triggered,
+        Spell const* cast)
     {
         State& state = StateOf(player);
-        uint8 school = state.BladeSchool;
+        LoadBound(player);
+        if (state.BladeSchools[0] == BLADE_NONE)
+            return;                                 // nothing bound yet
+        bool twin = BladeHands(player) == 2;
+        uint8 hand = 0;
+        if (twin)
+            hand = ability ? uint8(state.BladeOffHand = !state.BladeOffHand) : uint8(offHand);
+        uint8 school = state.BladeSchools[hand];
+        uint8 stacks = BladeStacks(player);
+        uint32 storm = StormOf(ability);
         float strike = BladePower(player, school) * SPELLSTRIKE_POWER;
-        if (state.BladeMomentumUntil && Now() < state.BladeMomentumUntil)
-            strike *= 1.0f + state.BladeMomentum;
-        if (state.BladeResidual)
+        if (stacks >= BLADE_SPELLSTEEL)
+            strike *= SPELLSTEEL_MORE;
+        if (storm)
+            strike *= SPELLSTORM_MORE;
+        if (state.BladeSurgeUntil && Now() < state.BladeSurgeUntil)
+            strike *= 1.0f + state.BladeSurge;
+        Strike(player, victim, SpellstrikeOf(school), strike);
+        if (stacks >= BLADE_ATTUNED)
         {
-            strike *= RESIDUAL_MORE;
-            --state.BladeResidual;
+            if (twin)
+                for (uint8 each : state.BladeSchools)
+                    Attune(player, victim, each, strike, 0.5f);
+            else
+                Attune(player, victim, school, strike, 1.0f);
         }
-        if (school == BLADE_FIRE && HasSpellbladeMarker(player, MOD_SEARING_EDGE))
-            strike *= SEARING_EDGE_MORE;
-        Strike(player, victim, SPELL_SPELLSTRIKE_FIRST + school, strike);
-        uint8 add = crit && HasSpellbladeMarker(player, MOD_CRITICAL_CHARGE) ? CRITICAL_CHARGES : 1;
-        if (HasSpellbladeMarker(player, MOD_ARCANE_ATTUNEMENT) && player->HasAura(SPELL_ARCANE_POWER))
-            add = std::max(add, ATTUNED_CHARGES);
-        SetBladeCharges(player, BladeCharges(player) + add);
-    }
-
-    // The target a spell discharges into: its own, else the Hero's victim or selection within 10 yards, else the
-    // nearest enemy within 8.
-    Unit* BladeTarget(Player* player, Unit* spellTarget)
-    {
-        auto fit = [player](Unit* unit)
+        if (HasSpellbladeMarker(player, MOD_SPELLCLEAVE))
         {
-            return unit && unit != player && unit->IsAlive() && player->IsValidAttackTarget(unit)
-                && player->IsWithinDistInMap(unit, BLADE_REACH);
-        };
-        if (fit(spellTarget))
-            return spellTarget;
-        if (fit(player->GetVictim()))
-            return player->GetVictim();
-        if (fit(player->GetSelectedUnit()))
-            return player->GetSelectedUnit();
-        std::vector<Unit*> near = EnemiesAround(player, player, BLADE_NEAR);
-        return near.empty() ? nullptr : near.front();
+            std::size_t others = 0;
+            for (Unit* enemy : EnemiesAround(player, victim, BLADE_NEAR))
+                if (enemy != victim && others++ < SPELLCLEAVE_OTHERS)
+                    Strike(player, enemy, SpellstrikeOf(school), strike * SPELLCLEAVE_SHARE);
+        }
+        if (HasSpellbladeMarker(player, MOD_SIPHONING_EDGE))
+            Mend(player, player, SPELL_SIPHONING_EDGE, strike * SIPHON_SHARE);
+
+        uint32 add = 0;
+        if (ability && (!triggered || storm))
+        {
+            uint32 key = storm ? storm : ability;
+            bool same = state.BladeHits && state.BladeCountedAbility == key && Now() - state.BladeCountedAt < 1500
+                && (storm || state.BladeCounted == cast);
+            if (!same)
+            {
+                state.BladeCounted = cast;
+                state.BladeCountedAbility = key;
+                state.BladeCountedAt = Now();
+                state.BladeHits = 1;
+                add = crit && HasSpellbladeMarker(player, MOD_CRITICAL_EDGE) ? CRITICAL_EDGE_STACKS : 1;
+                bool arcane = state.BladeSchools[0] == BLADE_ARCANE || (twin && state.BladeSchools[1] == BLADE_ARCANE);
+                if (crit && arcane && stacks >= BLADE_ATTUNED && (!twin || roll_chance_i(50)))
+                    ++add;
+            }
+            else if (++state.BladeHits == SPELLSTORM_HITS && storm)
+                add = 1;
+        }
+        else if (!ability && HasSpellbladeMarker(player, MOD_BLADE_FLURRY) && roll_chance_i(FLURRY_CHANCE))
+            add = 1;
+        AddBladeStacks(player, add);
     }
 
-    // A Mage spell cast with the Spellblade: the Charges discharged into the target (76% of the blade's power each,
-    // the weapon's school; Kindled Discharge's 60% for Fire Blast), then the weapon takes the spell's school (with no
-    // enemy in reach, the blade stays as it was).
-    void Discharge(Player* player, Unit* target, uint8 newSchool, float more)
+    // ---- The Spellblade: the Bound Spell -----------------------------------------------------------------------
+
+    // A spend's damage landing (its first hit): Unleashed's burst (Twin Bind: the fused school's) and Warding
+    // Steel; the cash-in on every Sigil-bound enemy (a tether from the target, the full hit); Spellblade Images'
+    // 25% from each image; Unleashed then consumes the marks.
+    void BladeLanded(Player* player, Unit* target, uint8 hand, float hit, bool cashIn, bool unleashed)
     {
         State& state = StateOf(player);
-        uint8 school = state.BladeSchool;
-        uint8 charges = BladeCharges(player);
-        if (charges && !target)
-            return;                                 // nothing in reach: the blade keeps its Charges and school
-        if (charges)
+        uint8 school = state.BladeSchools[hand];
+        if (school >= BLADE_SCHOOLS)
+            return;
+        float total = hit;
+        if (unleashed)
         {
-            float amount = BladePower(player, school) * DISCHARGE_POWER * float(charges) * more;
-            if (charges >= BLADE_CHARGES_MOST && HasSpellbladeMarker(player, MOD_SPELLBLADE_OVERLOAD))
-                amount *= OVERLOAD_MORE;
-            if (HasSpellbladeMarker(player, MOD_ELEMENTAL_RHYTHM) && state.BladeLastDischarge != BLADE_NONE
-                && state.BladeLastDischarge != school)
-                amount *= RHYTHM_MORE;
-            if (school == BLADE_ARCANE && HasSpellbladeMarker(player, MOD_ARCANE_RUPTURE))
-                amount *= RUPTURE_MORE;
-            if (school == BLADE_FIRE && HasSpellbladeMarker(player, MOD_SEARING_EDGE))
-                amount *= SEARING_EDGE_MORE;
-            uint32 spellId = SPELL_DISCHARGE_FIRST + school;
-            Strike(player, target, spellId, amount);
-            Trace(player, Acore::StringFormat("Spellblade: {} Charge(s) discharged, {:.0f}", charges, amount));
-            if (HasSpellbladeMarker(player, MOD_SPELLFURY))
+            uint32 spellId = UnleashedOf(school);
+            float burst = BladePower(player, school) * UNLEASHED_BURST;
+            if (BladeHands(player) == 2 && state.BladeSchools[1] < BLADE_SCHOOLS
+                && state.BladeSchools[0] != state.BladeSchools[1])
             {
-                std::size_t others = 0;
-                for (Unit* enemy : EnemiesAround(player, target, BLADE_NEAR))
-                    if (enemy != target && others++ < SPELLFURY_OTHERS)
-                        Strike(player, enemy, spellId, amount * SPELLFURY_SHARE);
+                spellId = SPELL_UNLEASHED_FUSED_FIRST + PairOf(state.BladeSchools[0], state.BladeSchools[1]);
+                burst = (BladePower(player, state.BladeSchools[0]) + BladePower(player, state.BladeSchools[1])) / 2.0f
+                    * UNLEASHED_BURST;
             }
-            if (HasSpellbladeMarker(player, MOD_ECHOING_DISCHARGE))
+            if (target->IsAlive())
+                Strike(player, target, spellId, burst);
+            total += burst;
+            if (HasSpellbladeMarker(player, MOD_WARDING_STEEL))
             {
-                ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
-                float echo = amount * DISCHARGE_ECHO_SHARE;
-                player->m_Events.AddEventAtOffset([player, guid, victim, echo, spellId]()
+                Ward(player, player, SPELL_WARDING_STEEL, total * WARDING_SHARE);
+                if (Aura* ward = player->GetAura(SPELL_WARDING_STEEL, player->GetGUID()))
                 {
-                    if (!player->IsInWorld() || player->GetGUID() != guid)
-                        return;
-                    Unit* unit = ObjectAccessor::GetUnit(*player, victim);
-                    if (unit && unit->IsAlive() && player->IsValidAttackTarget(unit))
-                        Strike(player, unit, spellId, echo);
-                }, Milliseconds(DISCHARGE_ECHO_MS));
+                    ward->SetMaxDuration(WARDING_MS);
+                    ward->SetDuration(WARDING_MS);
+                }
             }
-            if (HasSpellbladeMarker(player, MOD_BATTLE_TEMPO))
-                Renew(player, SPELL_BATTLE_TEMPO);
-            if (HasSpellbladeMarker(player, MOD_SPELLSURGE))
-            {
-                AuraEffect* surge = player->GetAuraEffect(SPELL_SPELLSURGE, EFFECT_0);
-                float had = surge ? float(surge->GetAmount()) : 0.0f;
-                int32 pct = int32(std::min(SPELLSURGE_MOST, had + SPELLSURGE_PER_CHARGE * float(charges)));
-                player->RemoveAurasDueToSpell(SPELL_SPELLSURGE);
-                player->CastCustomSpell(player, SPELL_SPELLSURGE, &pct, nullptr, nullptr, true);
-            }
-            if (HasSpellbladeMarker(player, MOD_BLADE_MOMENTUM))
-            {
-                float had = state.BladeMomentumUntil && Now() < state.BladeMomentumUntil ? state.BladeMomentum : 0.0f;
-                state.BladeMomentum = std::min(MOMENTUM_MOST, had + MOMENTUM_PER_CHARGE * float(charges));
-                state.BladeMomentumUntil = Now() + BLADE_MOMENTUM_MS;
-            }
-            if (HasSpellbladeMarker(player, MOD_RESIDUAL_CHARGE) && charges >= RESIDUAL_AT)
-                state.BladeResidual = RESIDUAL_SWINGS;
-            state.BladeLastDischarge = school;
-            SetBladeCharges(player, 0);
         }
-        state.BladeSchool = newSchool;
+        if (cashIn)
+        {
+            for (Unit* mark : SigilMarks(player))
+                if (mark != target)
+                {
+                    target->CastSpell(mark, SPELL_SIGIL_TETHER, true);
+                    Strike(player, mark, SPELL_SIGIL_BURST_FIRST + school, hit);
+                }
+            std::list<Creature*> images;
+            player->GetAllMinionsByEntry(images, NPC_MIRROR_IMAGE);
+            int32 echo = std::max<int32>(1, int32(hit * IMAGE_SHARE));
+            for (Creature* image : images)
+                if (image->IsAlive() && image->IsInMap(player) && target->IsAlive())
+                    image->CastCustomSpell(target, SpellstrikeOf(school), &echo, nullptr, nullptr, true, nullptr,
+                        nullptr, player->GetGUID());
+        }
+        if (unleashed)
+            ConsumeMarks(player);
+        Trace(player, Acore::StringFormat("Spellblade: landed {:.0f}{}{}", hit, cashIn ? ", cashed in" : "",
+            unleashed ? ", Unleashed" : ""));
     }
 
-    // The school a Mage spell leaves on the weapon (BLADE_NONE: not one that discharges).
-    uint8 BladeSchoolOf(uint32 firstRank)
+    // A hit (or a tick) of the Hero's spells: a Bound Spell's spend raises it, and its first one lands the rest.
+    void BladeHit(Player* player, Unit* target, float& damage, SpellInfo const* info)
     {
-        switch (firstRank)
+        State& state = StateOf(player);
+        uint32 first = info->GetFirstRankSpell()->Id;
+        for (uint8 hand = 0; hand < 2; ++hand)
         {
-            case SPELL_FIRE_BLAST: case SPELL_BLAST_WAVE: case SPELL_MAGE_DRAGONS_BREATH: return BLADE_FIRE;
-            case SPELL_FROST_NOVA: case SPELL_CONE_OF_COLD: case SPELL_ICE_LANCE: return BLADE_FROST;
-            case SPELL_ARCANE_EXPLOSION: return BLADE_ARCANE;
-            default: return BLADE_NONE;
+            State::BladeTag& tag = state.BladeTags[hand];
+            if (!tag.Until || Now() > tag.Until
+                || std::find(tag.Firsts.begin(), tag.Firsts.end(), first) == tag.Firsts.end())
+                continue;
+            damage *= tag.More;
+            if (tag.Landed)
+                return;
+            tag.Landed = true;
+            if (tag.CashIn || tag.Unleashed)
+                AfterProcs(player, [guid = target->GetGUID(), hand, hit = damage, cashIn = tag.CashIn,
+                    unleashed = tag.Unleashed](Player* hero)
+                {
+                    if (Unit* unit = ProcUnit(hero, guid))
+                        BladeLanded(hero, unit, hand, hit, cashIn, unleashed);
+                });
+            return;
+        }
+    }
+
+    // The Bound Spell cast again later (Spell Echo, Twin Bind's other hand), its damage at more.
+    void CastBoundLater(Player* player, uint8 hand, Unit* target, float more, bool cashIn, uint32 ms)
+    {
+        uint32 rank = KnownRank(player, StateOf(player).BladeSpell[hand]);
+        if (!rank || !target)
+            return;
+        ObjectGuid guid = target->GetGUID();
+        player->m_Events.AddEventAtOffset([player, guid, rank, hand, more, cashIn]()
+        {
+            if (!player->IsInWorld() || !player->IsAlive())
+                return;
+            Unit* unit = ProcUnit(player, guid);
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(rank);
+            if (!unit || !unit->IsAlive() || !player->IsValidAttackTarget(unit) || !info)
+                return;
+            State::BladeTag& tag = StateOf(player).BladeTags[hand];
+            tag = State::BladeTag();
+            tag.Firsts = DamageFirsts(info);
+            tag.Until = Now() + TagMs(info);
+            tag.More = more;
+            tag.CashIn = cashIn;
+            player->CastSpell(unit, rank, TRIGGERED_FULL_MASK);
+        }, Milliseconds(std::max<uint32>(1, ms)));
+    }
+
+    // A Bound Spell cast by the Hero (not triggered), as it goes off: what it spends of the store, and the tag its
+    // damage finds (BladeHit). At 15, Unleashed: all 15 (Lingering Charge leaves 5), 100% more; an instant or a
+    // channel, 2 for 40% more; a cast, the stacks its cut used (rounded up); Overdraw on a cast made instant.
+    void BladeCast(Player* player, Spell* spell)
+    {
+        State& state = StateOf(player);
+        LoadBound(player);
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 first = info->GetFirstRankSpell()->Id;
+        uint8 hands = BladeHands(player), hand = hands;
+        for (uint8 each = 0; each < hands; ++each)
+            if (state.BladeSpell[each] == first)
+                hand = each;
+        if (hand == hands)
+            return;
+        State::BladeTag& tag = state.BladeTags[hand];
+        tag = State::BladeTag();
+        uint8 stacks = BladeStacks(player);
+        if (!stacks)
+            return;
+        uint8 spent = 0;
+        float more = 1.0f;
+        bool unleashed = false, instant = false;
+        if (stacks >= BLADE_MOST)
+        {
+            spent = BLADE_MOST;
+            unleashed = instant = true;
+            more = UNLEASHED_MORE;
+        }
+        else if (CastsInstantly(info))
+        {
+            if (stacks < BLADE_INSTANT_COST)
+                return;
+            spent = BLADE_INSTANT_COST;
+            more = INSTANT_MORE;
+        }
+        else
+        {
+            int32 per = StackMs(player, stacks), base = BaseCast(info);
+            int32 cut = std::min(base, int32(stacks) * per);
+            spent = uint8((cut + per - 1) / per);
+            instant = cut >= base;
+        }
+        if (instant && !CastsInstantly(info) && HasSpellbladeMarker(player, MOD_OVERDRAW))
+            more *= OVERDRAW_MORE;
+        if (unleashed)
+        {
+            uint8 pair = hands == 2 && state.BladeSchools[0] != state.BladeSchools[1]
+                ? uint8(BLADE_SCHOOLS + PairOf(state.BladeSchools[0], state.BladeSchools[1]))
+                : state.BladeSchools[hand];
+            if (HasSpellbladeMarker(player, MOD_ELEMENTAL_RHYTHM) && state.BladeLastPair != NO_PAIR
+                && state.BladeLastPair != pair)
+                more *= RHYTHM_MORE;
+            state.BladeLastPair = pair;
+        }
+        tag.Firsts = DamageFirsts(info);
+        tag.Until = Now() + TagMs(info);
+        tag.More = more;
+        tag.CashIn = true;
+        tag.Unleashed = unleashed;
+        SetBladeStacks(player, unleashed && HasSpellbladeMarker(player, MOD_LINGERING_CHARGE) ? LINGERING_LEFT
+            : stacks - spent);
+        Trace(player, Acore::StringFormat("Spellblade: {} spent {} of {}{}", info->SpellName[0], spent, stacks,
+            unleashed ? ", Unleashed" : ""));
+
+        if (HasSpellbladeMarker(player, MOD_BATTLE_TEMPO))
+            Renew(player, SPELL_BATTLE_TEMPO);
+        if (HasSpellbladeMarker(player, MOD_SPELLSURGE))
+        {
+            float had = state.BladeSurgeUntil && Now() < state.BladeSurgeUntil ? state.BladeSurge : 0.0f;
+            state.BladeSurge = std::min(SURGE_MOST, had + SURGE_PER_STACK * float(spent));
+            state.BladeSurgeUntil = Now() + SURGE_MS;
+            SetStacks(player, player, SPELL_SPELLSURGE, uint8(std::lround(state.BladeSurge / SURGE_PER_STACK)),
+                int32(SURGE_MS), 0);
+        }
+        if (!unleashed)
+            return;
+        if (HasSpellbladeMarker(player, MOD_REBIND))
+            player->RemoveSpellCooldown(SPELL_BIND_SPELL_SCHOOL, true);
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (!target || target == player)
+            target = player->GetVictim();
+        if (!target)
+            return;
+        if (hands == 2)                             // Twin Bind: the other hand's spell fires with it
+            CastBoundLater(player, uint8(1 - hand), target, more, true, 1);
+        if (HasSpellbladeMarker(player, MOD_SPELL_ECHO))
+            CastBoundLater(player, hand, target, ECHO_SHARE, false, ECHO_MS);
+    }
+
+    // A spell of the Hero's as it goes off, with the rune: the Bound Spell's spend; an interrupt that stops a cast
+    // (Spellcatch); a movement ability with Blinkstep.
+    void BladeSpellCast(Player* player, Spell* spell)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 first = info->GetFirstRankSpell()->Id;
+        BladeCast(player, spell);
+        switch (first)
+        {
+            case SPELL_KICK: case SPELL_PUMMEL: case SPELL_SHIELD_BASH: case SPELL_MIND_FREEZE:
+            case SPELL_COUNTERSPELL: case SPELL_WIND_SHEAR: case SPELL_CONSUME_MAGIC:
+            {
+                Unit* target = spell->m_targets.GetUnitTarget();
+                if (!target || target == player)
+                    break;
+                for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                {
+                    Spell* casting = target->GetCurrentSpell(type);
+                    if (!casting || casting->GetSpellInfo()->PreventionType != SPELL_PREVENTION_TYPE_SILENCE
+                        || !(type == CURRENT_CHANNELED_SPELL || casting->getState() == SPELL_STATE_PREPARING))
+                        continue;
+                    AddBladeStacks(player, SPELLCATCH_STACKS);
+                    player->CastSpell(player, SPELL_SPELLCATCH, true);
+                    Trace(player, "Spellblade: Spellcatch");
+                    break;
+                }
+                break;
+            }
+            case SPELL_BLINK: case SPELL_CHARGE: case SPELL_INTERCEPT: case SPELL_SHADOWSTEP: case SPELL_FEL_RUSH:
+                if (HasSpellbladeMarker(player, MOD_BLINKSTEP))
+                    AddBladeStacks(player, BLINKSTEP_STACKS);
+                break;
+            default:
+                break;
         }
     }
 
@@ -16370,6 +16981,20 @@ namespace
         LegendaryRunes::ReplaceAbility(player, SPELL_VOID_LASH, { SPELL_MIND_FLAY }, bound);
     }
 
+    // The Spellblade teaches Bind Spell School while it is bound, and Spell Sigil in Sigil of Chains' place; unbound,
+    // both go (the Bound Spells stay in the Hero's settings for the next time).
+    void TeachBlade(Player* player, bool bound)
+    {
+        if (bound && !player->HasSpell(SPELL_BIND_SPELL_SCHOOL))
+            player->learnSpell(SPELL_BIND_SPELL_SCHOOL);
+        else if (!bound && player->HasSpell(SPELL_BIND_SPELL_SCHOOL))
+            player->removeSpell(SPELL_BIND_SPELL_SCHOOL, SPEC_MASK_ALL, false);
+        LegendaryRunes::ReplaceAbility(player, SPELL_SPELL_SIGIL, { SPELL_SIGIL_OF_CHAINS }, bound);
+        if (!bound)
+            ClearSpellblade(player);
+        SyncBlade(player, true);
+    }
+
     void TeachDuelist(Player* player, bool bound)
     {
         LegendaryRunes::ReplaceAbility(player, SPELL_SABRE_SLASH, { SPELL_SINISTER_STRIKE }, bound);
@@ -21134,6 +21759,7 @@ namespace
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
+        TeachBlade(player, player->HasAura(SPELL_RUNE_SPELLBLADE));
         TeachNight(player, player->HasAura(SPELL_RUNE_NIGHTMANTLE));
         TankRunes::Apply(player);
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
@@ -21517,6 +22143,83 @@ namespace
         ChatHandler(player->GetSession()).PSendSysMessage("|cffa335eeLegendary Rune:|r {}", why);
     }
 
+    // ---- The Spellblade: Bind Spell School's window (the addon's) ---------------------------------------------
+
+    // The Bound Spells and the spells the Hero may bind, to the addon: "SB,open,twin,main,off" (their ranks known,
+    // 0 none; open: the window opens), then "SBL,id:school,..." in pieces (an addon message holds 255 characters),
+    // then "SBE".
+    void SendBind(Player* player, bool open)
+    {
+        State& state = StateOf(player);
+        LoadBound(player);
+        bool twin = HasSpellbladeMarker(player, MOD_TWIN_BIND);
+        Send(player, Acore::StringFormat("SB,{},{},{},{}", open ? 1 : 0, twin ? 1 : 0,
+            KnownRank(player, state.BladeSpell[0]), twin ? KnownRank(player, state.BladeSpell[1]) : 0));
+        std::string piece;
+        for (auto const& [id, known] : player->GetSpellMap())
+        {
+            if (known->State == PLAYERSPELL_REMOVED || !Bindable(player, id))
+                continue;
+            if (uint32 next = sSpellMgr->GetNextSpellInChain(id); next && player->HasSpell(next))
+                continue;                           // its highest rank only
+            std::string entry = Acore::StringFormat("{}:{}", id, BladeSchoolOf(sSpellMgr->GetSpellInfo(id)));
+            if (piece.size() + entry.size() > 200)
+            {
+                Send(player, "SBL," + piece);
+                piece.clear();
+            }
+            piece += (piece.empty() ? "" : ",") + entry;
+        }
+        if (!piece.empty())
+            Send(player, "SBL," + piece);
+        Send(player, "SBE");
+    }
+
+    // Bind Spell School cast: the window opens (a bind taken for a minute).
+    void OpenBind(Player* player)
+    {
+        StateOf(player).BindOpenUntil = Now() + BIND_OPEN_MS;
+        SendBind(player, true);
+    }
+
+    // The addon's pick, "BIND,id[,id]": spells the Hero knows that Bind Spell School takes (the second, the off
+    // hand's, with Twin Bind only, another spell). Taken while the window is open, or anytime before the first bind.
+    // The stacks stay (Rebind: 2 more for a new school).
+    void OnBind(Player* player, uint32 mainId, uint32 offId)
+    {
+        State& state = StateOf(player);
+        LoadBound(player);
+        if (!player->HasAura(SPELL_RUNE_SPELLBLADE))
+            return Refuse(player, "Bind the Rune of the Spellblade first.");
+        if (state.BladeSpell[0] && Now() > state.BindOpenUntil)
+            return Refuse(player, "Use Bind Spell School first.");
+        bool twin = HasSpellbladeMarker(player, MOD_TWIN_BIND);
+        if (!Bindable(player, mainId) || (offId && (!twin || !Bindable(player, offId))))
+            return Refuse(player, "That spell cannot be bound to your blade.");
+        uint32 first[2] = { sSpellMgr->GetFirstSpellInChain(mainId),
+            offId ? sSpellMgr->GetFirstSpellInChain(offId) : 0 };
+        if (first[0] == first[1])
+            return Refuse(player, "Bind two different spells.");
+        std::set<uint8> before = { state.BladeSchools[0], state.BladeSchools[1] };
+        bool hadAny = state.BladeSpell[0];
+        bool changed = false;
+        for (uint8 hand = 0; hand < 2; ++hand)
+        {
+            state.BladeSpell[hand] = first[hand];
+            SpellInfo const* info = first[hand] ? sSpellMgr->GetSpellInfo(first[hand]) : nullptr;
+            state.BladeSchools[hand] = info ? BladeSchoolOf(info) : BLADE_NONE;
+            changed |= info && !before.count(state.BladeSchools[hand]);
+            player->UpdatePlayerSetting(BLADE_SETTING, hand, first[hand]);
+            state.BladeTags[hand] = State::BladeTag();
+        }
+        state.BindOpenUntil = 0;
+        if (hadAny && changed && HasSpellbladeMarker(player, MOD_REBIND))
+            AddBladeStacks(player, REBIND_STACKS);
+        SyncBlade(player, true);
+        SendBind(player, false);
+        Trace(player, Acore::StringFormat("Spellblade: bound {} {}", first[0], first[1]));
+    }
+
     void OnPick(Player* player, uint8 runeId, bool anyway, uint8 runeSlot)
     {
         if (runeSlot >= RUNE_SLOTS)
@@ -21633,6 +22336,10 @@ namespace
             OnModifier(player, uint8(number(1)), uint8(number(2)), uint8(std::max<uint32>(number(3), 1) - 1));
         else if (parts[0] == "UNBIND")
             OnUnbind(player, uint8(std::max<uint32>(number(1), 1)));
+        else if (parts[0] == "BIND")
+            OnBind(player, number(1), number(2));
+        else if (parts[0] == "BINDLIST")
+            SendBind(player, false);
         else if (parts[0] == "PLAN" || parts[0] == "APPLY")
         {
             RuneDef const* rune = FindRune(uint8(number(1)));
@@ -21766,7 +22473,7 @@ namespace LegendaryRunes
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 31> STAND_INS = { {
+    constexpr std::array<StandIn, 32> STAND_INS = { {
         { SPELL_TRUESHOT, SPELL_AIMED_SHOT, true }, { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_SHOT, SPELL_AIMED_SHOT, false },
         { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
@@ -21783,6 +22490,7 @@ namespace LegendaryRunes
         { SPELL_SPIRITBLOOM, SPELL_GREATER_HEAL, true }, { SPELL_SPIRITBLOOM, SPELL_HOLY_LIGHT, true },
         { SPELL_SERAPHIC_FLARE, SPELL_GUARDIAN_SPIRIT, true }, { SPELL_SERAPHIC_LOOK, SPELL_TREE_OF_LIFE, true },
         { SPELL_DAWN_VOW, SPELL_BEACON_OF_LIGHT, true }, { SPELL_RECALL_GLAIVE, SPELL_THROW_GLAIVE, true },
+        { SPELL_SPELL_SIGIL, SPELL_SIGIL_OF_CHAINS, true },
         { SPELL_VOID_LASH, SPELL_MIND_FLAY, true }, { SPELL_VOID_LASH_HIT, SPELL_MIND_FLAY, false },
         { SPELL_VENOM_BURST, SPELL_FAN_OF_KNIVES, true }, { SPELL_VENOM_BURST_HIT, SPELL_FAN_OF_KNIVES, false },
         { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true }, { SPELL_SHADOW_AMBUSH, SPELL_AMBUSH, true },
@@ -21814,6 +22522,7 @@ namespace LegendaryRunes
             || firstRank == SPELL_GREATER_HEAL || firstRank == SPELL_HOLY_LIGHT || firstRank == SPELL_THROW_GLAIVE
             || firstRank == SPELL_GUARDIAN_SPIRIT || firstRank == SPELL_TREE_OF_LIFE || firstRank == SPELL_MIND_FLAY
             || firstRank == SPELL_FAN_OF_KNIVES || firstRank == SPELL_HUNGER_FOR_BLOOD || firstRank == SPELL_AMBUSH
+            || firstRank == SPELL_SIGIL_OF_CHAINS
             || TankRunes::IsReplacedBase(firstRank);
     }
 
@@ -22185,8 +22894,24 @@ namespace LegendaryRunes
                     HasBarrageMarker(player, MOD_RICOCHET_GLAIVES) ? RICOCHET_GLAIVES_MOST : FEL_GLAIVES_MOST));
                 break;
             case RUNE_SPELLBLADE:
-                out.push_back(Worn(player, 1, SPELL_SPELLCHARGE_FIRST + state.BladeSchool, BLADE_CHARGES_MOST));
+            {
+                // The stacks, and the Bound Spell's cost: the stacks an instant cast of it takes (its notch).
+                out.push_back(Worn(player, 1, SPELL_SPELLBOUND, BLADE_MOST));
+                uint32 rank = KnownRank(player, state.BladeSpell[0]);
+                SpellInfo const* info = rank ? sSpellMgr->GetSpellInfo(rank) : nullptr;
+                uint8 cost = BLADE_MOST;
+                if (info && CastsInstantly(info))
+                    cost = BLADE_INSTANT_COST;
+                else if (info)
+                    for (uint8 count = 1; count < BLADE_MOST; ++count)
+                        if (int32(count) * StackMs(player, count) >= BaseCast(info))
+                        {
+                            cost = count;
+                            break;
+                        }
+                out.push_back({ 2, float(cost), float(BLADE_MOST) });
                 break;
+            }
             case RUNE_SPIRIT_TRIAD:
             {
                 uint8 out_ = 0;
@@ -23324,6 +24049,7 @@ public:
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
+        TeachBlade(player, player->HasAura(SPELL_RUNE_SPELLBLADE));
         TeachNight(player, player->HasAura(SPELL_RUNE_NIGHTMANTLE));
         TankRunes::Apply(player);
     }
@@ -25223,43 +25949,41 @@ class spell_titan_rune_fel_barrage : public SpellScript
     }
 };
 
-// The Spellblade: the Mage's spells that discharge the weapon and set its school (Fire Blast, Arcane Explosion,
-// Frost Nova; Cone of Cold, Blast Wave, Dragon's Breath, Ice Lance), Frost Nova's Frost Tempo, Blink's Charges (Blink
-// Strike), as they are cast.
+// The Spellblade: the spells that mark enemies Sigil-bound as they hit (Sigil of Chains' pull, 10 sec: Spell Sigil
+// while the rune is bound; Frost Nova and Death Grip, 6 sec) and Bind Spell School (its window opens).
 class spell_titan_rune_spellblade : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_spellblade);
 
+    void Hit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_SPELLBLADE))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_SIGIL_OF_CHAINS_PULL)
+            SigilBind(player, target, SIGIL_BOUND_MS);
+        else if (first == SPELL_FROST_NOVA || first == SPELL_DEATH_GRIP)
+            SigilBind(player, target, LESSER_BOUND_MS);
+    }
+
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SPELLBLADE))
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_BLINK)
-        {
-            if (HasSpellbladeMarker(player, MOD_BLINK_STRIKE))
-                SetBladeCharges(player, BladeCharges(player) + BLINK_CHARGES);
-            return;
-        }
-        uint8 school = BladeSchoolOf(first);
-        if (school == BLADE_NONE)
-            return;
-        if (first == SPELL_FROST_NOVA && HasSpellbladeMarker(player, MOD_FROST_TEMPO))
-            Renew(player, SPELL_FROST_TEMPO);
-        float more = first == SPELL_FIRE_BLAST && HasSpellbladeMarker(player, MOD_KINDLED_DISCHARGE)
-            ? KINDLED_MORE : 1.0f;
-        Discharge(player, BladeTarget(player, GetExplTargetUnit()), school, more);
+        if (player && GetSpellInfo()->Id == SPELL_BIND_SPELL_SCHOOL && player->HasAura(SPELL_RUNE_SPELLBLADE))
+            OpenBind(player);
     }
 
     void Register() override
     {
+        AfterHit += SpellHitFn(spell_titan_rune_spellblade::Hit);
         AfterCast += SpellCastFn(spell_titan_rune_spellblade::Cast);
     }
 };
 
-// The Spellblade's aura (94420): the Hero's swings that land (spell_proc) strike with the weapon's school and charge
-// it (SpellbladeSwing); nothing is consumed.
+// The Spellblade's aura (94420): the Hero's melee hits that land, auto attacks and melee abilities (spell_proc),
+// strike with the Bound Spell's school and build the store (BladeSwing); nothing is consumed.
 class spell_titan_rune_spellblade_swing : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_spellblade_swing);
@@ -25268,14 +25992,19 @@ class spell_titan_rune_spellblade_swing : public AuraScript
     {
         Player* player = GetTarget()->ToPlayer();
         Unit* victim = eventInfo.GetActionTarget();
-        if (!player || !victim || victim == player || eventInfo.GetSpellInfo() || !victim->IsAlive()
-            || !player->IsValidAttackTarget(victim))
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!player || !victim || victim == player || !victim->IsAlive() || !player->IsValidAttackTarget(victim)
+            || (spell && spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE))
             return false;
         bool crit = eventInfo.GetHitMask() & PROC_HIT_CRITICAL;
-        AfterProcs(player, [guid = victim->GetGUID(), crit](Player* hero)
+        bool offHand = eventInfo.GetTypeMask() & PROC_FLAG_DONE_OFFHAND_ATTACK;
+        uint32 ability = spell ? spell->GetFirstRankSpell()->Id : 0;
+        Spell const* cast = eventInfo.GetProcSpell();
+        bool triggered = cast && cast->IsTriggered();
+        AfterProcs(player, [guid = victim->GetGUID(), crit, ability, offHand, triggered, cast](Player* hero)
         {
             if (Unit* enemy = ProcUnit(hero, guid); enemy && enemy->IsAlive() && hero->IsValidAttackTarget(enemy))
-                SpellbladeSwing(hero, enemy, crit);
+                BladeSwing(hero, enemy, crit, ability, offHand, triggered, cast);
         });
         return false;
     }
@@ -26372,6 +27101,82 @@ class spell_titan_rune_whitefang_icy_touch : public SpellScript
     }
 };
 
+// The Spellblade: the Hero's casts with the rune (the Bound Spell's spend, Spellcatch, Blinkstep); the Bound Spells'
+// modifiers kept with the stacks (their aura running out, a rank learned).
+class titan_runes_spellblade_player : public PlayerScript
+{
+public:
+    titan_runes_spellblade_player() : PlayerScript("titan_runes_spellblade_player", { PLAYERHOOK_ON_SPELL_CAST,
+        PLAYERHOOK_ON_UPDATE }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (!spell->IsTriggered() && player->HasAura(SPELL_RUNE_SPELLBLADE))
+            BladeSpellCast(player, spell);
+    }
+
+    void OnPlayerUpdate(Player* player, uint32 diff) override
+    {
+        State& state = StateOf(player);
+        if (state.BladeModsFor < 0 && !player->HasAura(SPELL_RUNE_SPELLBLADE))
+            return;
+        state.BladeSyncTimer += diff;
+        if (state.BladeSyncTimer < 500)
+            return;
+        state.BladeSyncTimer = 0;
+        uint8 stacks = player->HasAura(SPELL_RUNE_SPELLBLADE) ? BladeStacks(player) : 0;
+        if (state.BladeModsFor != stacks)
+            SyncBlade(player);
+    }
+};
+
+// The Spellblade: the Bound Spell's spends on its hits and ticks (BladeHit).
+class titan_runes_spellblade_unit : public UnitScript
+{
+public:
+    titan_runes_spellblade_unit() : UnitScript("titan_runes_spellblade_unit", true, {
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        Player* player = attacker ? attacker->ToPlayer() : nullptr;
+        if (!player || !target || damage <= 0 || !spellInfo || !player->HasAura(SPELL_RUNE_SPELLBLADE))
+            return;
+        float amount = float(damage);
+        BladeHit(player, target, amount, spellInfo);
+        damage = int32(amount);
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
+        override
+    {
+        Player* player = attacker ? attacker->ToPlayer() : nullptr;
+        if (!player || !target || !damage || !spellInfo || !player->HasAura(SPELL_RUNE_SPELLBLADE))
+            return;
+        float amount = float(damage);
+        BladeHit(player, target, amount, spellInfo);
+        damage = uint32(amount);
+    }
+};
+
+// The Spellblade: the Bound Spell's modifiers (their own id and bits, for the client) reach its ranks on the server
+// whatever its bits (false: affected).
+class titan_runes_spellblade_mods : public GlobalScript
+{
+public:
+    titan_runes_spellblade_mods() : GlobalScript("titan_runes_spellblade_mods",
+        { GLOBALHOOK_ON_IS_AFFECTED_BY_SPELL_MOD_CHECK }) { }
+
+    bool OnIsAffectedBySpellModCheck(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell,
+        SpellModifier const* mod) override
+    {
+        if (!mod || !checkSpell)
+            return true;
+        auto itr = bladeModFirst.find(mod);
+        return itr == bladeModFirst.end() || sSpellMgr->GetFirstSpellInChain(checkSpell->Id) != itr->second;
+    }
+};
+
 // Fire Blast's, Flame Shock's, Frost Shock's, Earth Shock's, Pyroblast's and Frostbolt's ranks (the player's): no
 // "not while shapeshifted" rule at load; Moonfire's may be cast in Cat Form (the runes' scripts keep them for
 // everyone but a Cat with the rune or its option, CatFormGate and spell_titan_rune_cat_cast, or a Bear with
@@ -27196,6 +28001,9 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_bear_shock);
     new titan_runes_load();
     new titan_runes_duelist_finisher();
+    new titan_runes_spellblade_player();
+    new titan_runes_spellblade_unit();
+    new titan_runes_spellblade_mods();
     RegisterSpellScript(spell_titan_rune_cat_strike);
     RegisterSpellScript(spell_titan_rune_ferocious_bite);
     RegisterSpellScript(spell_titan_rune_cat_swipe);

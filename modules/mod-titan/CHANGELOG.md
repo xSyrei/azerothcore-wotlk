@@ -2,6 +2,33 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-04: The Spellblade Reforged
+
+- **The Rune of the Spellblade is rebuilt.** It only ever cared about Fire Blast, Arcane Explosion and Frost Nova,
+  and spent its Charges the moment you cast. Now your blade stores casting time. Spellblade Heroes choose their three
+  options again (the old ones are gone). Client patch and add-ons: update them.
+  - **Bind Spell School** (General tab, 30 sec cooldown): bind one of your damage spells, of any school (Fire, Frost,
+    Arcane, Nature, Shadow, Holy). It is your Bound Spell, and your weapons glow with its school (brighter as your
+    stacks grow). The bind stays through death and relog. `/spellblade` opens the list.
+  - **Spellstrike:** every melee hit that lands deals a Spellstrike of that school, 42% of your blade power (that
+    school's spell power, or half your attack power if higher).
+  - **Spellbound stacks:** each melee ability that lands adds one, up to 15, for 20 sec. Each stores 0.5 sec of
+    casting (0.75 sec at 10 or more): the Bound Spell's cast is cut by what is stored and spends what it used
+    (Frostbolt: 5 for an instant cast). An instant or channeled Bound Spell spends 2 for 40% more damage.
+  - **At 5, Attuned:** Spellstrikes gain their school's effect (Fire burns, Frost slows, Arcane criticals add a
+    stack, Nature arcs, Shadow and Holy heal). **At 10, Spellsteel:** Spellstrikes deal 50% more. **At 15,
+    Unleashed:** the next Bound Spell is instant and free, deals double, and bursts off your weapons for 250% of your
+    blade power.
+  - **Spell Sigil** replaces Sigil of Chains: a blue and purple sigil whose pulled enemies are Sigil-bound for
+    10 sec; every Bound Spell that spends stacks also strikes each of them. Frost Nova and Death Grip bind for 6 sec.
+  - **Spellcatch:** an interrupt that stops a cast gives 5 stacks. **Spellstorm:** Whirlwind, Blade Dance and Divine
+    Storm's Spellstrikes deal 50% more, and a spin on 3 or more enemies adds 2 stacks. **Spellblade Images:** your
+    Mirror Images cast your spent Bound Spells again at 25%.
+  - **New options.** Steel: Critical Edge, Flurry, Blinkstep, Tempered Store, Lingering Charge. Spell: Overdraw,
+    Spell Echo, Rebind, Spellcleave, Twin Bind (two spells, one a weapon; Unleashed fires both as one fused school,
+    such as Frostfire or Twilight). Bond: Battle Tempo, Spellsurge, Elemental Rhythm, Warding Steel, Siphoning Edge.
+  - The rune tracker shows your stacks (marks at 5 and 10) and the stacks your next instant cast needs.
+
 ## 2026-12-04: The Firepit Eases Off
 
 - **Fixed: the game could crash when a Firepit or Smoldering Cache item was linked in chat.** The item's extra

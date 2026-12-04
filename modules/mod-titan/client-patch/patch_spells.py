@@ -265,6 +265,17 @@ EFFECTS = {
                           {'texture': 1, 'size': 16.5, 'height': 0.15, 'tint': (1.0, 0.85, 0.3), 'alpha': 0.8,
                            'blend': BLEND_ADD},
                           {'texture': 2, 'size': 6.0, 'height': 0.2, 'turn': -6.0, 'blend': BLEND_ADD})}},
+    # Spell Sigil (the Spellblade's Sigil of Chains): the same sigil in arcane blue and violet (its art made gray,
+    # DH_SpellSigil_*, so the tints are its colors), the glyph a deep violet.
+    'SpellSigil': {'model': 'DH_SpellSigil', 'effect': 8906, 'shape': 'zone',
+                   'textures': ('DH_SpellSigil_Sigil', 'DH_SpellSigil_Ring', 'DH_SpellSigil_Glyph'),
+                   'options': {'layers': (
+                       {'texture': 0, 'size': 16.0, 'height': 0.1, 'turn': 20.0, 'tint': (0.45, 0.55, 1.0),
+                        'blend': BLEND_ADD},
+                       {'texture': 1, 'size': 16.5, 'height': 0.15, 'tint': (0.75, 0.4, 1.0), 'alpha': 0.85,
+                        'blend': BLEND_ADD},
+                       {'texture': 2, 'size': 6.0, 'height': 0.2, 'turn': -6.0, 'tint': (0.65, 0.3, 1.0),
+                        'blend': BLEND_ADD})}},
     # Eye Beam: from the face, as long as the channel and its 20-yard reach.
     'EyeBeam': {'model': 'DH_EyeBeam', 'effect': 7104, 'shape': 'beam',
                 'textures': ('DH_EyeBeam_Beam', 'DH_EyeBeam_Fel')},
@@ -443,6 +454,8 @@ VISUALS = {
     # Darkness: none of Death and Decay's own look).
     'SigilOfChains': {'copy': 9735, 'id': 16729, 'clear': ('precast', 'state', 'area'), 'kits': {
         'persistent': (15649, {KIT_WORLD: 'SigilOfChains', 'procs': False})}},
+    'SpellSigil': {'copy': 9735, 'id': 17065, 'clear': ('precast', 'state', 'area'), 'kits': {
+        'persistent': (16015, {KIT_WORLD: 'SpellSigil', 'procs': False})}},
     # Fiery Brand is Fire Blast's (fire on the hands, a fire hit), with its own sound and the brand over the
     # target's head.
     'FieryBrand': {'copy': 143, 'id': 16725, 'kits': {
@@ -948,6 +961,23 @@ SPELLS = [
         'tooltip': 'Movement speed reduced by 70%.',
         'set': {'RecoveryTime': 60000, 'RangeIndex': RANGE_30, 'PowerType': 0, 'ManaCost': 0, 'RuneCostID': 0,
                 'DurationIndex': DURATION_2S, 'SchoolMask': SHADOW, 'BaseLevel': 16, 'SpellLevel': 16,
+                'MaxLevel': 0},
+        'clear': [2, 3],
+        'effects': {1: {'Aura': AURA_MOD_DECREASE_SPEED, 'BasePoints': -71, 'DieSides': 1, 'Amplitude': 0,
+                        'RadiusIndex': RADIUS_8}},
+    },
+    {
+        # Spell Sigil: Sigil of Chains while the Rune of the Spellblade is bound (taught in its place): the same sigil
+        # (spell_titan_dh_sigil_of_chains: its arming and pull), blue and violet; the rune marks every enemy it pulls
+        # Sigil-bound (runes.cpp).
+        'id': 94511, 'copy': 43265, 'name': 'Spell Sigil', 'icon': 'Ability_DemonHunter_SigilOfChains',
+        'visual': 'SpellSigil',
+        'description': 'Place a Spell Sigil at the target location. After 1.5 sec, it pulls all enemies within 8 yards '
+                       'to its center, slows them by 70% for 6 sec and Sigil-binds them for 10 sec: every Bound Spell '
+                       'you spend stacks on also strikes each Sigil-bound enemy for its full damage.',
+        'tooltip': 'Movement speed reduced by 70%.',
+        'set': {'RecoveryTime': 60000, 'RangeIndex': RANGE_30, 'PowerType': 0, 'ManaCost': 0, 'RuneCostID': 0,
+                'DurationIndex': DURATION_2S, 'SchoolMask': 0x40, 'BaseLevel': 16, 'SpellLevel': 16,
                 'MaxLevel': 0},
         'clear': [2, 3],
         'effects': {1: {'Aura': AURA_MOD_DECREASE_SPEED, 'BasePoints': -71, 'DieSides': 1, 'Amplitude': 0,
