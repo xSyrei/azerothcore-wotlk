@@ -7,6 +7,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Firepit damage by role.** Enemies in the Firepit now hit you by your role: Healers take their full damage, Tanks
   25% less, and Melee and Ranged Heroes 75% less. Boss mechanics and affixes count too, and your pet takes what you
   take. Enemy health is unchanged. Damage dealers going it alone could hardly get past wave 10; now any role can push.
+- **Restored between waves.** Clear a Firepit wave and everyone standing is brought back to full health and mana.
+  Without a heal of your own you used to wear down a little every wave until you fell, often by wave 3.
 - **Void Elf cloaks fixed.** Cloaks on Void Elves showed patches of skin, armor and face instead of the cloak, then
   a fan of stretched wedges. They now wear the cloak's own texture over a cape shaped as finely as Blizzard's.
 - **Void Elf tentacle glow toned down.** The ponytail tentacle's flowing glow burned near white; it is now a soft

@@ -75,6 +75,8 @@
 //   of a dungeon's, 55% more for each player past the first; the waves leave their damage as it is.
 // - Damage on a Hero by their role (RoleDamageTaken: every hit and mechanic of the run, their pet's too): a Healer
 //   takes all of it, a Tank 75%, Melee, Ranged or no role 25%. Their health is unchanged.
+// - Every wave cleared restores the Heroes standing to full health and mana (Restore, CLEAR_RESTORE): a Hero with no
+//   heal no longer wears down wave by wave.
 // - The dead stay down (no release: they stay where they fell); a battle resurrection brings them back. The last
 //   death ends the run: everyone is brought back at full, each Hero who survived a 15th wave gets a chest of their
 //   own (a piece of gear at their level a 15 waves; epic from wave 45), the results go to the Emberforge_Firepit
@@ -517,6 +519,9 @@ namespace
     // their own attack).
     constexpr uint32 BOSS_PREP_MS = 20000, PROTECT_MS = 5000;
     constexpr float REVIVE_SHARE = 0.5f;
+    // Every wave cleared: the Heroes standing are restored to this share of their health and mana. Without it a Hero
+    // with no heal wore down wave by wave (no healing in three waves, dead on the third) while Healers went deep.
+    constexpr float CLEAR_RESTORE = 1.0f;
     constexpr uint32 SPAWN_SPREAD_MS = 4000, TICK_MS = 1000, END_DELAY_MS = 4000, CORPSE_MS = 3000;
     constexpr uint32 WAVE_BASE = 4, WAVE_GROWTH = 3, WAVE_MOST = 24, WAVE_MOST_ALL = 32;
     // The waves' scaling, of a level-scaled dungeon enemy's (n the wave, g the Heroes in the run):
@@ -1647,6 +1652,30 @@ private:
         for (auto const& ref : instance->GetPlayers())
             if (Player* player = ref.GetSource())
                 SendAddon(player, "A," + Clean(text) + ',' + (urgent ? "1" : "0"));
+    }
+
+    // A wave cleared: every Hero standing is restored (CLEAR_RESTORE of their health and mana).
+    void Restore()
+    {
+        bool any = false;
+        for (auto const& ref : instance->GetPlayers())
+        {
+            Player* player = ref.GetSource();
+            if (!player || !player->IsAlive() || player->IsGameMaster())
+                continue;
+            uint32 health = uint32(player->GetMaxHealth() * CLEAR_RESTORE);
+            if (player->GetHealth() < health)
+                player->SetHealth(health);
+            if (player->getPowerType() == POWER_MANA)
+            {
+                uint32 mana = uint32(player->GetMaxPower(POWER_MANA) * CLEAR_RESTORE);
+                if (player->GetPower(POWER_MANA) < mana)
+                    player->SetPower(POWER_MANA, mana);
+            }
+            any = true;
+        }
+        if (any)
+            Announce("Wave cleared: the Firepit's embers restore you.", false);
     }
 
     // A boss wave cleared with a Hero standing: every fallen Hero rises at the pit's edge, half their health and
@@ -4735,6 +4764,7 @@ private:
         {
             _breather = true;
             bool bossWave = _wave % BOSS_EVERY == 0;
+            Restore();                              // every wave cleared: the standing are restored
             if (bossWave)
                 Recover();                          // a boss wave cleared: the fallen rise
             _waveMs = std::min(_waveMs, bossWave ? BOSS_BREATHER_MS : BREATHER_MS);

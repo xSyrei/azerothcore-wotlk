@@ -1292,6 +1292,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Damage by role** (`RoleDamageTaken`, `ROLE_DAMAGE_*`): every hit and mechanic of the run on a Hero (or their pet)
   is scaled by their role: a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25% (solo, a damage dealer
   could not get past wave 10). It stacks with the wave's multipliers and dungeons' boss factors; health is unchanged.
+- **Restored between waves** (`Restore`, `CLEAR_RESTORE`): every cleared wave brings the Heroes standing back to full
+  health and mana (a boss wave's fallen still rise at half). A Hero with no heal wore down wave by wave: a level 60
+  Melee Hero's log showed no healing in three waves, 8,200 damage taken across them, dead on the third.
 - **World affixes** (`Affix`, `AffixesAt`, `UpdateAffixes`, `Affixes`): a new one at waves 10, 20, 30, 40; from 50 every
   10 waves the oldest replaced; four at most; the order a shuffle seeded by the week (`AffixRotation`), so every group
   (and a checkpoint start) gets the same set for a wave; each one's timer fresh as it enters. They are built to stay:
