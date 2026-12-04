@@ -12,8 +12,10 @@
 local UI = EmberforgeClasslessUI
 local window = EmberforgeClassless
 local PREFIX = "EFCL"
-local WIDTH, ROW_HEIGHT, LIST_TOP = 330, 28, -160
-local ROWS = 19       -- fits the list: 756 - 160 - 34 tall
+local WIDTH, ROW_HEIGHT, NOTES_TOP, LIST_BOTTOM = 330, 28, 60, 30
+-- The list starts under the notes (however many lines they take), so the rows shown are as many as fit.
+local MAX_ROWS = 23
+local visibleRows = MAX_ROWS
 local TAGS = { [2] = "Melee", [4] = "Ranged", [8] = "Healer", [16] = "Tank" }
 
 local odds = { list = {}, incoming = nil, summary = nil, offset = 0, asked = 0, waiting = false }
@@ -41,14 +43,14 @@ subtitle:SetText("Your next ability roll")
 
 -- What shapes this roll (role, the Healer's heal-only share, the kit floor, the cooldown streak).
 local notes = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-notes:SetPoint("TOPLEFT", 18, -60)
+notes:SetPoint("TOPLEFT", 18, -NOTES_TOP)
 notes:SetWidth(WIDTH - 36)
 notes:SetJustifyH("LEFT")
 notes:SetJustifyV("TOP")
 
 local list = CreateFrame("Frame", nil, panel)
-list:SetPoint("TOPLEFT", 10, LIST_TOP)
-list:SetPoint("BOTTOMRIGHT", -10, 34)
+list:SetPoint("TOPLEFT", 10, -160)
+list:SetPoint("BOTTOMRIGHT", -10, LIST_BOTTOM)
 UI.Box(list, UI.PANEL_FILL, UI.PANEL_EDGE)
 list:EnableMouseWheel(true)
 
@@ -57,7 +59,7 @@ empty:SetPoint("TOP", 0, -20)
 empty:SetWidth(WIDTH - 60)
 
 local footer = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-footer:SetPoint("BOTTOM", 0, 14)
+footer:SetPoint("BOTTOM", 0, 12)
 footer:SetWidth(WIDTH - 30)
 
 local track = list:CreateTexture(nil, "ARTWORK")
@@ -156,7 +158,7 @@ local function Row(index)
         if not entry then
             return
         end
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")    -- over the window: the panel is at the screen's left
         GameTooltip:SetHyperlink("spell:" .. entry.id)
         GameTooltip:AddLine(" ")
         GameTooltip:AddDoubleLine("Chance on your next ability roll", Percent(entry.chance), 1, 0.82, 0, 1, 1, 1)
@@ -177,7 +179,7 @@ local function Row(index)
     rows[index] = row
     return row
 end
-for i = 1, ROWS do
+for i = 1, MAX_ROWS do
     Row(i)
 end
 
@@ -213,18 +215,25 @@ function odds.Refresh()
             text[#text + 1] = "Two cooldowns in a row: the next is one you can press on repeat."
         end
         notes:SetText(table.concat(text, "\n"))
-        footer:SetText(string.format("%d abilities can come. Slotted Skill Cards come first; capstones (level 60)"
-            .. " and rerolls roll differently.", #odds.list))
+        footer:SetText(string.format("%d abilities can come", #odds.list))
         empty:SetText(#odds.list == 0 and "No ability can come on your next roll." or "")
     end
 
+    -- The list right under the notes, and as many rows as fit in it.
+    local listTop = NOTES_TOP + (summary and notes:GetStringHeight() or 0) + 12
+    list:ClearAllPoints()
+    list:SetPoint("TOPLEFT", 10, -listTop)
+    list:SetPoint("BOTTOMRIGHT", -10, LIST_BOTTOM)
+    local listHeight = (panel:GetHeight() or 756) - listTop - LIST_BOTTOM
+    visibleRows = math.max(1, math.min(MAX_ROWS, math.floor((listHeight - 16) / ROW_HEIGHT)))
+
     local total = #odds.list
-    local maxOffset = math.max(0, total - ROWS)
+    local maxOffset = math.max(0, total - visibleRows)
     odds.offset = math.max(0, math.min(odds.offset, maxOffset))
     local top = odds.list[1] and odds.list[1].chance or 1
     local barWidth = WIDTH - 20 - 22
     for i, row in ipairs(rows) do
-        local entry = odds.list[odds.offset + i]
+        local entry = i <= visibleRows and odds.list[odds.offset + i] or nil
         row.entry = entry
         if entry then
             local name, _, icon = GetSpellInfo(entry.id)
@@ -245,8 +254,8 @@ function odds.Refresh()
         track:Hide()
         thumb:Hide()
     else
-        local height = list:GetHeight() - 16
-        local size = math.max(24, height * ROWS / total)
+        local height = listHeight - 16
+        local size = math.max(24, height * visibleRows / total)
         thumb:SetHeight(size)
         thumb:ClearAllPoints()
         thumb:SetPoint("TOP", track, "TOP", 0, -(height - size) * odds.offset / maxOffset)
@@ -340,6 +349,8 @@ toggle:SetScript("OnEnter", function(self)
     GameTooltip:AddLine("Roll odds")
     GameTooltip:AddLine("Every ability your next Wildcard ability roll can give, with its exact chance and weight.",
         1, 1, 1, true)
+    GameTooltip:AddLine("Not shown: a slotted Skill Card (it comes instead of the roll), the level 60 capstone roll"
+        .. " and rerolls (the ability rerolled away counts as gone).", 0.7, 0.7, 0.7, true)
     GameTooltip:Show()
 end)
 toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
