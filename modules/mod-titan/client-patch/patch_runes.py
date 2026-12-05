@@ -259,9 +259,8 @@ HARMFUL = {**FREE, 'SpellFamilyName': 0, 'SpellFamilyFlags0': 0, 'SpellFamilyFla
            'Dispel': DISPEL_MAGIC, 'SpellMechanic': 0}
 SPELLS += [
     buff(90730, 'Rune of the Sanctified Paragon', PARAGON_ICON,
-         'Consecration becomes Sanctified Paragon: an aura that follows you, sanctifying the ground within 8 yards at '
-         'a whole Consecration tick, 5% more for each other enemy in it, for 1% of your base mana a second. Cast '
-         'Consecration to turn it on or off.',
+         'Consecration becomes an aura you turn on and off. While on, it follows you and every second deals Holy '
+         'damage to each enemy within 8 yards, 5% more for each other enemy in it, for 1% of your base mana a second.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         **buff(90731, 'Sanctified Paragon', 'Spell_Holy_InnerFire',
@@ -463,9 +462,9 @@ for _i, _reach in enumerate(r for r in PARAGON_REACHES if r != 8):
     EFFECTS[f'SanctifiedParagonEmbers{_reach}'] = paragon_ring('SanctifiedParagonEmbers', _reach, 8101 + _i * 2)
 # The Rune of the Stormbound Conduit (90750 on; runes.cpp's Stormbound Conduit section).
 STORM_RUNE = buff(90750, 'Rune of the Stormbound Conduit', STORM_ICON,
-                  'Lightning Bolt and Chain Lightning charge your Lightning Shield, up to 9 charges; Earth Shock '
-                  'releases every charge above 3 as Fulmination, 8% stronger for each charge released. Lightning '
-                  'Bolt arcs 20% of its damage to another enemy.',
+                  'Lightning Bolt and Chain Lightning add charges to your Lightning Shield, up to 9. Earth Shock '
+                  'releases every charge above 3 as Fulmination, 8% stronger for each charge released. Lightning Bolt '
+                  'arcs 20% of its damage to another enemy.',
                   DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})
 # Its procs: Lightning Bolt and Chain Lightning land as harmful spells; the script picks them out.
 STORM_RUNE['set'] = {**STORM_RUNE['set'], 'ProcFlags': PROC_DONE_MAGIC_SPELL_NEGATIVE, 'ProcChance': 101}
@@ -510,8 +509,9 @@ STORM_BLUE, PALE_BLUE = (0.45, 0.7, 1.0), (0.75, 0.88, 1.0)
 SPELLS += [
     {
         **buff(90770, 'Rune of Echoing Thunder', THUNDER_ICON,
-               'Attacks you dodge, parry or block charge Thunder; Revenge and Thunder Clap release it as Thunder Ward '
-               'and a Thunder Strike.',
+               'Attacks you dodge, parry or block charge Thunder, up to 20% of your maximum health. Revenge and '
+               'Thunder Clap release it as Thunder Ward, a shield three times that size, and a Thunder Strike that '
+               'deals Nature damage.',
                DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     },
     buff(90771, 'Thunder', 'Spell_Nature_ThunderClap',
@@ -606,8 +606,8 @@ def absorb(spell_id, name, icon, duration):
 
 SPELLS += [
     buff(90790, 'Rune of the Wellspring', WELLSPRING_ICON,
-         'Riptide places your Wellspring on its target; your heals there fill it, and Chain Heal there releases it '
-         'to the most injured allies nearby.',
+         'Riptide places your Wellspring on its target. Your heals on them fill it, and Chain Heal on them pours it '
+         'onto the most injured allies nearby.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         'id': 90792, 'copy': LESSER_HEAL, 'name': 'Wellspring', 'icon': 'Spell_Nature_HealingWaveGreater',
@@ -631,9 +631,9 @@ SPELLS += [
         'clear': [2, 3],
     },
     buff(90810, 'Rune of the Wandering Mist', MIST_ICON,
-         'Every heal of yours on your Soothing Mist target while you channel it spills over: a Wandering Mist heals '
-         'your most injured other ally within 20 yards for 60% of it. Enveloping Mist and Vivify on your Soothing '
-         'Mist target are cast at once, without breaking the channel.',
+         'While you channel Soothing Mist, every heal of yours on its target spills over: a Wandering Mist heals your '
+         'most injured other ally within 20 yards for 180% of it. Vivify and Enveloping Mist on your Soothing Mist '
+         'target go off at once without breaking the channel.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         'id': 90811, 'copy': LESSER_HEAL, 'name': 'Wandering Mist', 'icon': 'Ability_Monk_SoothingMists',
@@ -809,8 +809,8 @@ SPELLS += [
      'clear': [3]},
 
     buff(90890, 'Rune of the Dawnbound Crusader', DAWN_ICON,
-         'Judgment, Crusader Strike or Holy Shock sends a Dawn Echo from your vowed ally: it heals the most '
-         'injured ally near them and strikes your marked enemy (the last you struck with one of them).',
+         'Beacon of Light becomes Dawn Vow. Judgment, Crusader Strike or Holy Shock marks its enemy and sends a Dawn '
+         'Echo from your vowed ally: it heals the most injured ally near them and strikes your marked enemy.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     action(90891, 'Dawn Vow', 'Ability_Paladin_BeaconofLight',
            'Swear your Dawn Vow to an ally, or yourself: your Dawn Echoes rise from them. Judgment, Crusader '
@@ -835,8 +835,8 @@ SPELLS += [
      'clear': [2, 3]},
 
     buff(90920, 'Rune of the Hollow Congregation', HOLLOW_ICON,
-         'Mind Flay calls a Hollow Echo to your side for 10 sec (3 at most): it follows you and flays your target. '
-         'Mind Blast turns every echo on its target in a short barrage.',
+         'Mind Flay calls a Hollow Echo to your side for 10 sec (3 at most): it follows you and channels Mind Flay on '
+         'your target. Mind Blast turns every echo on its target in a barrage of 3 bolts.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(90921, 'Hollow Echo', 'Spell_Shadow_Shadowform', '', DURATION_INFINITE, key='HollowEcho',
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
@@ -859,8 +859,8 @@ SPELLS += [
      'set': {**HEAL_SET, 'SchoolMask': SHADOW, 'AttributesEx2': 0, 'SpellVisual': 0}},
 
     buff(90950, 'Rune of the Shattered Sun', SUN_ICON,
-         'Fireball embeds a Sunshard; Frostbolt fractures it and breaks its host\'s core; your next Fireball there '
-         'collapses it.',
+         'Fireball embeds a Sunshard. Frostbolt fractures it, hitting nearby enemies and breaking its core; your next '
+         'Fireball on the Broken Core collapses it and gives every enemy it hits a new Sunshard.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**harmful(90951, 'Sunshard', 'Ability_Mage_LivingBomb', 'A Sunshard: Frostbolt fractures it.',
                DURATION_15S, aura(AURA_DUMMY, 1, 0), FIRE, key='Sunshard')},
@@ -879,9 +879,9 @@ VISUAL_GHOSTLY_STRIKE, VISUAL_GHOST, VISUAL_KILL_COMMAND, VISUAL_DASH = 4159, 88
 VISUAL_VANISH = 255                         # Vanish: its puff of smoke (the cast kit)
 SPELLS += [
     buff(90980, 'Rune of the Spectral Blade', BLADE_ICON,
-         'Eviscerate calls a phantom assassin behind its victim: a moment later it strikes for 290% of '
-         'Eviscerate\'s damage, sweeping up to 2 other enemies within 8 yards for 30% of it, and your Energy '
-         'regenerates 100% faster for 8 sec.', DURATION_INFINITE,
+         "Eviscerate calls a phantom assassin behind its target: a moment later it strikes for 290% of Eviscerate's "
+         'damage, sweeping up to 2 other enemies within 8 yards for 30% of it, and your Energy regenerates 100% '
+         'faster for 8 sec.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**strike(90981, 'Phantom Strike', 'Ability_Rogue_Eviscerate', SHADOW, VISUAL_GHOSTLY_STRIKE),
      'visual': 'PhantomStrikeLook'},
@@ -900,10 +900,10 @@ SPELLS += [
             aura(AURA_DUMMY, 1, 0), SHADOW),
 
     buff(91130, 'Rune of the Wild Hunt', HUNT_ICON,
-         'Kill Command unleashes a Spectral Beast in your pet\'s likeness on its target for 10 sec, and Multi-Shot '
-         'one at each enemy it hits: each bites for 11% of your ranged attack power and tears up to 2 other '
-         'enemies nearby for 90% as much. During Bestial Wrath, Kill Command recovers in 5 sec and a beast joins '
-         'the hunt every second.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         "Kill Command unleashes a Spectral Beast in your pet's likeness for 10 sec, and Multi-Shot one at each enemy "
+         'it hits: each bites every 1.5 sec for 11% of your ranged attack power and tears up to 2 other enemies '
+         'nearby for 90% as much. During Bestial Wrath, Kill Command recovers in 5 sec and a beast joins the hunt '
+         'every second.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91131, 'Spectral Beast', HUNT_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**HIDDEN, 'DurationIndex': DURATION_INFINITE, 'SpellVisual': VISUAL_GHOST}},
@@ -1272,8 +1272,9 @@ def quickening(spell_id, name, icon, text, duration, flag, pct, stacks=0, charge
 SPELLS += [
     # Arcane Mind.
     buff(91200, 'Rune of Arcane Mind', MIND_ICON,
-         'Arcane Blast grants Arcane Insight. At 3, your next Arcane Missiles spends it all: free, and 2 Insight '
-         'missiles fly with it for each Insight spent.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Arcane Blast gives you Arcane Insight, up to 4. At 3 or more, your next Arcane Missiles spends it all: it '
+         "costs no mana, and 2 Insight missiles fly with it for each Insight, each 75% of an Arcane Missile's "
+         'damage.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(91201, 'Arcane Insight', 'Spell_Arcane_MindMastery',
          'At 3 or more, your next Arcane Missiles spends all your Insight: it costs no mana and fires 2 Insight '
          'missiles for each.', DURATION_15S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
@@ -1306,8 +1307,9 @@ SPELLS += [
     missile(91228, 'Ice Splinter', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 36.0),
     # Phoenix Wake.
     buff(91240, 'Rune of Phoenix Wake', PHOENIX_ICON,
-         'Pyroblast leaves a Phoenix Ember on its target for 8 sec. Fire Blast on it calls a phoenix diving from '
-         'above you onto it, through your enemies.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Pyroblast leaves a Phoenix Ember on its target for 8 sec. Fire Blast on that enemy calls a phoenix that '
+         'dives onto it from behind you, burning the enemies it flies over and the enemies around its '
+         'target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91241, 'Phoenix Ember', 'Spell_Fire_Burnout', 'A phoenix sleeps in this ember. Fire Blast wakes it.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE, key='Sunshard'),
     strike(91242, 'Phoenix Flight', 'Spell_Fire_Burnout', FIRE, VISUAL_FIRE_BLAST),
@@ -1325,9 +1327,9 @@ SPELLS += [
     look(91259, 'Rebirth', 'Spell_Fire_SelfDestruct', 0),
     # Astral Horizon.
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
-         'Arcane Barrage also sets an Arcane Orb loose, at most once every 12 sec: it flies to your enemies, then '
-         'for 6 sec fires a bolt every second for 20% of the Barrage\'s damage, bursting on the enemies about its '
-         'target.', DURATION_INFINITE,
+         'Arcane Barrage also sets an Arcane Orb loose, at most once every 12 sec. For 6 sec it fires a bolt every '
+         "second for 20% of the Barrage's damage, and each bolt bursts on up to 4 enemies near the one it "
+         'hits.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91261, 'Arcane Orb', HORIZON_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
@@ -1344,8 +1346,8 @@ SPELLS += [
     look(91269, 'Supernova', 'Spell_Arcane_Blast', 0),
     # Guiding Light.
     buff(91280, 'Rune of Guiding Light', GUIDING_ICON,
-         'Prayer of Mending places a Guiding Star on its target instead: for 12 sec it heals its bearer every 2 sec, '
-         'growing on the same bearer. Greater Heal on another ally moves it there.', DURATION_INFINITE,
+         'Prayer of Mending places a Guiding Star on its target instead: for 12 sec it heals them every 2 sec, a '
+         'little more each time on the same ally. Greater Heal on another ally moves it there.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91281, 'Guiding Star', GUIDING_ICON, 'Healed every 2 sec by a Guiding Star.', DURATION_12S,
              key='GuidingStar'),
@@ -1537,8 +1539,9 @@ def druid_mod(spell_id, name, icon, text, duration, flag, mods, charges=0):
 SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
-         'A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire\'s '
-         'damage and strikes up to 2 others nearby for 30% of that. Up to 3 wait at once.', DURATION_INFINITE,
+         "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire's "
+         'damage and up to 2 others nearby for 30% of that. Wrath on its prey calls it back. Up to 3 wait at '
+         'once.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
     dot(91302, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE, DURATION_6S, 'Arcane damage every second.'),
@@ -1556,9 +1559,10 @@ SPELLS += [
             'Your next Wrath on this target deals 25% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
-         'Wrath leaves Sunlight; Starfire on it collides for 100% of your spell power, and 90% of that on up to 4 '
-         'others nearby, and leaves Moonlight; Wrath on that flares for 40%, and 75% of that on up to 4 others, and '
-         'leaves Sunlight again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Wrath leaves Sunlight. Starfire on Sunlight collides for 100% of your Arcane spell power, and 90% of that '
+         'on up to 4 others nearby, and leaves Moonlight. Wrath on Moonlight flares for 40% of your Nature spell '
+         'power, and 75% of that on up to 4 others, and leaves Sunlight '
+         'again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91321, 'Sunlight', 'Ability_Druid_EclipseOrange', 'Your Starfire on this target collides with it.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), NATURE),
     harmful(91322, 'Moonlight', 'Ability_Druid_Eclipse', 'Your Wrath on this target flares.', DURATION_8S,
@@ -1577,9 +1581,9 @@ SPELLS += [
     look(91360, 'Astral Rupture', 'Ability_Druid_Eclipse', VISUAL_LUNAR_ECLIPSE),
     # Ursoc's Champion.
     {**buff(91340, "Rune of Ursoc's Champion", URSOC_ICON,
-            'Barkskin in Bear Form raises Ursoc\'s Guard: an absorb of 16% of your maximum health for 16 sec; each '
-            'swing in Bear Form brings Barkskin back sooner. Maul in it releases the impact: 75% of your attack '
-            'power and all the guard absorbed, and the guard stays.',
+            "Barkskin in Bear Form raises Ursoc's Guard, a shield worth 48% of your maximum health for 16 sec; each "
+            'swing in Bear Form brings Barkskin back sooner. Maul during it releases the impact: 75% of your attack '
+            'power plus all the guard absorbed. The guard stays up.',
             DURATION_INFINITE,
             {1: aura(AURA_DUMMY, 1, 0)}),
      # Its procs: the Hero's swings (the script brings Barkskin back sooner in Bear Form).
@@ -1682,9 +1686,9 @@ SPELLS += [
     look(91373, 'Broadside', 'INV_Weapon_Rifle_01', VISUAL_SAPPER_CHARGE),
     # The Duelist.
     buff(91380, 'Rune of the Duelist', DUELIST_ICON,
-         'Sinister Strike becomes Sabre Slash, Arcane Shot Pistol Shot and Rapid Fire Broadside. Every third Sabre '
-         'Slash that hits readies Opening Shot: your Pistol Shot, 110% of your attack power and a combo point. '
-         'Broadside spends combo points in pistol blasts.',
+         'Sinister Strike becomes Sabre Slash, Arcane Shot becomes Pistol Shot and Rapid Fire becomes Broadside. '
+         'Every third Sabre Slash that hits readies Opening Shot, which lets you fire Pistol Shot: 110% of your '
+         'attack power and a combo point. Broadside spends combo points on three exploding blasts.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(91381, 'Opening Shot', PISTOL_ICON, 'Pistol Shot is ready.', DURATION_8S,
             {1: aura(AURA_DUMMY, 1, 0)}),
@@ -1700,8 +1704,9 @@ SPELLS += [
     {**strike(91399, 'Sabre Slash', 'Ability_Rogue_SabreSlash', PHYSICAL), 'visual': 'SabreSlashHit'},
     # The Stormreaver.
     buff(91400, 'Rune of the Stormreaver', STORMREAVER_ICON,
-         'Your swings can reset Stormstrike; Stormstrike empowers your next Lava Lash; Flame Shock can reset Lava '
-         'Lash, and Lava Lash erupts on a Stormstruck enemy. Your melee abilities discharge Lightning Shield.',
+         'Your swings can reset Stormstrike, and your Flame Shock can reset Lava Lash. Stormstrike makes your next '
+         'Lava Lash deal 40% more, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it. Your '
+         'melee abilities also strike with Lightning Shield.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(91401, 'Stormfront', 'Spell_Shaman_ThunderStorm',
             'A storm strikes the enemies around you.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -1753,8 +1758,9 @@ SPELLS += [
             DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
-         'Your Fire Blast works in Cat Form. On your Rake or Rip victim it ignites Cinder Wound: 70% of your attack '
-         'power plus 100% of your spell power as Fire damage over 6 sec.', DURATION_INFINITE,
+         'Fire Blast works in Cat Form. On an enemy bleeding from your Rake or Rip, it ignites Cinder Wound: 70% of '
+         'your attack power plus 100% of your spell power as Fire damage over 6 sec. Flame Shock turns your next Claw '
+         'into Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
             DURATION_10S, aura(AURA_DUMMY, 1, 0), FROST),
@@ -1770,8 +1776,9 @@ SPELLS += [
             {1: aura(AURA_MOD_DODGE_PERCENT, 15, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
     buff(91450, 'Rune of Whitefang', WHITEFANG_ICON,
-         'Your Icy Touch, in Cat Form too, lays Frozen Prey: your next Shred or Mangle on the victim shatters it for '
-         '200% of your attack power as Frost damage.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Icy Touch, in Cat Form too, lays Frozen Prey on its enemy: your next Shred or Mangle on it shatters it for '
+         '200% of your attack power as Frost damage. Frost Shock turns your next Claw into Frostfang '
+         'Strike.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91460, 'Frozen Trail', 'Spell_Frost_FrostNova', FROST),
 ]
 # The shocks' empowered strikes: Flame Shock's Kindled (Blazing Strike, its bleed; Fiery Explosion, a Fire Nova),
@@ -1929,8 +1936,8 @@ SPELLS += [
                 'Boils the blood of all enemies within 10 yards (your Blood Boil), linking up to 5 of them to you. '
                 'Costs Rage instead of a Blood rune.', 6000, gcd=True),
     buff(91490, 'Rune of Red Communion', COMMUNION_ICON,
-         'Blood Boil links up to 5 enemies to you; 7.5% of all the damage you deal to them heals you. Blood Strike '
-         'on a linked enemy strikes it and pulses to the rest. Death Strike becomes Sanguine Recall.',
+         'Blood Boil links up to 5 enemies to you, and 22.5% of the damage you deal them heals you. Blood Strike on a '
+         'linked enemy hits it harder and the other linked enemies too. Death Strike becomes Sanguine Recall.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     # Primal Worldwarden: the totem and its anchor, Worldguard, the three commands, Magma Lash, Striding Heart and
     # Stoneblood Lash.
@@ -1954,8 +1961,9 @@ SPELLS += [
      'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
     heal(91509, 'Stoneblood Lash', 'Ability_Shaman_LavaLash', ''),
     buff(91510, 'Rune of the Primal Worldwarden', WORLDWARDEN_ICON,
-         'Stoneskin Totem becomes the Worldheart Totem, which follows you; your Shocks command it, Stormstrike '
-         'echoes the last command and Lava Lash draws a magma line to it. Totemic Recall becomes Place Worldheart.',
+         'Stoneskin Totem becomes the Worldheart Totem, which follows you and gives you Worldguard while you have a '
+         'shield equipped. Your Earth, Flame and Frost Shocks command it, Stormstrike repeats the last command, and '
+         'Lava Lash lays a magma line to it. Totemic Recall becomes Place Worldheart.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     # Black Covenant: Bind Guardian, Covenant Armor and its pact, Covenant Lash, Soul Siphon, its ward and slow,
     # Dark Intercession.
@@ -1995,8 +2003,9 @@ SPELLS += [
                 '15% less damage taken for 6 sec; Covenant Lash also strikes up to 4 enemies within 6 yards of its '
                 'victim for 50% of its damage.', 30000),
     buff(91530, 'Rune of the Black Covenant', COVENANT_ICON,
-         'Bind Guardian merges your Voidwalker into Covenant Armor; Covenant Lash and Soul Siphon replace Searing '
-         'Pain and Drain Life while bound; Shadow Ward becomes Dark Intercession.', DURATION_INFINITE,
+         'Summon Voidwalker becomes Bind: Voidwalker, which binds your Voidwalker to you as Covenant Armor. While '
+         'bound, Searing Pain becomes Covenant Lash and Drain Life becomes Soul Siphon. Shadow Ward becomes Dark '
+         'Intercession.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(91540, 'Dark Intercession', 'Spell_Shadow_AntiShadow', 'Damage taken reduced.', DURATION_6S,
             {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -15, ALL_SCHOOLS)}),
@@ -2433,8 +2442,9 @@ SPELLS += [
              DURATION_6S, key='DawnAfterimage'), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     # The Hungering Rift.
     buff(93300, 'Rune of the Hungering Rift', RIFT_ICON,
-         'Shadow Bolt on your Corruption target, or your Seed of Corruption bursting, opens a Hungering Rift '
-         '(3 at most) that lashes it and your Corruption targets near it every 2 sec.',
+         'Shadow Bolt on your Corruption target, or your Seed of Corruption exploding, opens a Hungering Rift (3 at '
+         'most). Every 2 sec each Rift lashes its enemy, and your other Corruption targets near it, for Shadow '
+         'damage.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93316, 'Hungering Rift', RIFT_ICON,
             'A rift hungers here, lashing this enemy and its caster\'s Corruption targets near it.', DURATION_12S,
@@ -2449,8 +2459,9 @@ SPELLS += [
     strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
     # Howling North.
     buff(93325, 'Rune of Howling North', NORTH_ICON,
-         'Howling Blast calls the Northwind gale about its enemies; Obliterate and Frost Strike whip it up, and '
-         'Obliterate at its peak unleashes the Howling Storm.',
+         'Howling Blast marks up to 5 enemies with Northwind, and a gale hits them every second. Obliterate, Frost '
+         'Strike and Icy Touch on them build Gale Force; at 5, Obliterate unleashes the Howling Storm on every marked '
+         'enemy.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93341, 'Northwind', NORTH_ICON, 'The Northwind gale shreds this enemy every second.', DURATION_8S,
             aura(AURA_DUMMY, 1, 0), FROST),
@@ -2474,8 +2485,8 @@ SPELLS += [
          'the Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
-         'Aimed Shot becomes Trueshot: a 1.5 sec windup that spends your Aim, built by Steady Shot and Arcane Shot, '
-         'piercing up to 4 enemies behind its target.',
+         'Aimed Shot becomes Trueshot: a 1.5 sec cast, standing still, that uses all your Aim (built by Steady Shot '
+         'and Arcane Shot) and pierces up to 4 enemies behind its target.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93378, 'Exposed Target', 'Ability_Hunter_SniperShot',
             'Your next Arcane Shot or Chimera Shot here deals more damage.', DURATION_6S, aura(AURA_DUMMY, 1, 0),
@@ -3001,9 +3012,10 @@ for _spell in SPELLS:
 SPELLS += [
     # Scarlet Benediction (its redesign: the Preservation Evoker's Echo; the abilities it teaches below).
     buff(93400, 'Rune of Scarlet Benediction', SCARLET_ICON,
-         'Holy Shock, Power Word: Shield and Renew Echo their target. Your next Holy Light, Flash of Light, Flash '
-         'Heal or Greater Heal releases every Echo: each Echoed ally healed for 45% of it, a Benediction each; at 5, '
-         'your next releases a Crimson Burst.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Holy Shock, Power Word: Shield and Renew place an Echo on their target. Your next Holy Light, Flash of '
+         'Light, Flash Heal or Greater Heal releases every Echo, healing each Echoed ally for 45% of it. Each release '
+         'gives a Benediction; at 5, your next of those heals sets off a Crimson '
+         'Burst.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(93416, 'Scarlet Bloom', SCARLET_ICON,
              'Your next direct heal here opens the Bloom, healing the most injured ally nearby.', DURATION_15S),
      'set': {**SHOWN, 'DurationIndex': DURATION_15S}},
@@ -3055,8 +3067,9 @@ for _spell in SPELLS:
 SPELLS += [
     # The Evergrove: Rejuvenation's extra stacks, each its own heal over time.
     buff(93425, 'Rune of the Evergrove', GROVE_ICON,
-         'Rejuvenation stacks up to 3 times on one ally; on an ally above 90% health or a full stack, it seeks the '
-         'most injured ally instead.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Rejuvenation stacks up to 3 times on one ally. Cast on an ally at 90% health or more, or on a full stack, '
+         'it seeks the most injured ally nearby. Swiftmend heals more for each extra '
+         'Rejuvenation.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     *[{**periodic_heal(93441 + extra, name + ' Rejuvenation', 'Spell_Nature_Rejuvenation',
                        'Heals every 3 sec.', DURATION_15S)}
       for extra, name in enumerate(('Second', 'Third', 'Fourth'))],
@@ -3064,8 +3077,9 @@ SPELLS += [
     heal(93445, 'Overgrowth', 'Ability_Druid_Flourish', 'The grove overflows.'),
     # Iron Reckoning.
     {**buff(93450, 'Rune of Iron Reckoning', IRON_ICON,
-            'Shield Block raises an Iron Bulwark about you; each attack you block in it mends you, and Shield Slam '
-            'releases what it held as an Iron impact that mends you for each enemy it hits.',
+            'Shield Block raises an Iron Bulwark that absorbs damage, and each attack you block in it heals you. Your '
+            'first Shield Slam in it releases the Iron impact on nearby enemies: part of the slam plus all the '
+            'bulwark absorbed, healing you for each enemy hit.',
             DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      # Its procs: melee attacks on the Hero (the script keeps the blocked).
      'procs': PROC_TAKEN_MELEE_ATTACKS},
@@ -3157,8 +3171,9 @@ def ally_buff(spell_id, name, icon, text, duration, effect):
 SPELLS += [
     # The Sworn Aegis.
     {**buff(93750, 'Rune of the Sworn Aegis', SWORN_ICON,
-            'While Holy Shield holds, you take 10% of your party\'s damage. What you take builds Burden; Avenger\'s '
-            'Shield sets it loose as Aegis Wards on you and your party.', DURATION_INFINITE,
+            "While Holy Shield is up, you take 10% of your party's damage. Damage you take fills your Burden; "
+            "Avenger's Shield releases it as Holy damage and as Aegis Ward shields on you and your "
+            'party.', DURATION_INFINITE,
             {1: aura(AURA_DUMMY, 1, 0)})},
     buff(93766, 'Burden', 'Spell_Holy_AvengersShield',
          'Burden: 1% of your maximum health a stack. Your next Avenger\'s Shield sets it loose as Aegis Wards.',
@@ -3173,7 +3188,8 @@ SPELLS += [
     absorb(93772, 'Divine Guardian', 'Spell_Holy_Restoration', DURATION_12S),
     # The Ashen Pyre.
     {**buff(93780, 'Rune of the Ashen Pyre', PYRE_ICON,
-            'Immolate raises a Pyre on its enemy; Incinerate and Shadow Bolt add Cinders; Conflagrate collapses it.',
+            'Immolate raises a Pyre on its target; Incinerate and Shadow Bolt on that enemy add Cinders that make it '
+            'burn. Conflagrate collapses it in a burst of fire, stronger for each Cinder.',
             DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
     harmful(93796, 'Pyre', 'Spell_Fire_Immolation', 'Cinders burn here; Conflagrate collapses them.', DURATION_15S,
             aura(AURA_DUMMY, 1, 0), FIRE),
@@ -3193,8 +3209,9 @@ SPELLS += [
     look(93806, 'Pyre Collapse', 'Spell_Fire_Fireball', 5423),
     # The Silver Aegis.
     {**buff(93810, 'Rune of the Silver Aegis', SILVER_ICON,
-            'Power Word: Shield also lays a Silver Ward. Your shields breaking give Vigils; Penance spends them in a '
-            'Silver Nova.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+            'Power Word: Shield also gives a Silver Ward. Each of your shields that breaks gives a Vigil; Penance on '
+            'an ally spends them in a Silver Nova that shields that ally and the 4 allies nearest '
+            'it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
     absorb(93826, 'Silver Ward', 'Spell_Holy_DevineAegis', DURATION_15S),
     buff(93827, 'Vigil', 'Spell_Holy_PowerWordShield', 'Your next Penance spends every Vigil in a Silver Nova.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
@@ -3203,8 +3220,9 @@ SPELLS += [
     heal(93830, 'Mending Penance', 'Spell_Holy_Penance', 'The nova heals you.'),
     # The Soul Reliquary.
     {**buff(93870, 'Rune of the Soul Reliquary', RELIQUARY_ICON,
-            'Shear and Immolation Aura tear Soul Fragments from your enemies; Soul Cleave consumes them, each '
-            'healing you.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+            'Shear and Immolation Aura shatter Soul Fragments from your enemies; up to 10 circle you. Soul Cleave '
+            'consumes them all, each healing you for 6% of your maximum health; Demon Spikes, Spirit Bomb and Soul '
+            'Barrier spend them too.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
     buff(93886, 'Soul Fragments', 'Spell_Shadow_SoulGem',
          'Souls circle you. Soul Cleave, Demon Spikes, Spirit Bomb and Soul Barrier consume them.', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
@@ -3218,8 +3236,9 @@ SPELLS += [
             {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -5, ALL_SCHOOLS)})},
     # The Thousand Whispers.
     {**buff(93900, 'Rune of the Thousand Whispers', WHISPERS_ICON,
-            'Shadow Word: Pain\'s and Mind Sear\'s ticks gather Whispers; Mind Blast unleashes them as a Psychic '
-            'Tide.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+            'Each tick of your Shadow Word: Pain, Mind Sear or Mind Flay adds a Whisper to the enemy (up to 5). Mind '
+            'Blast or Shadow Word: Death unleashes a Psychic Tide that spends them: 16% of your Shadow spell power '
+            'per Whisper to every enemy within 10 yards.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
     harmful(93916, 'Whisper', 'Spell_Shadow_MindShear', 'Whispers gather here; Mind Blast unleashes them.',
             DURATION_20S, aura(AURA_DUMMY, 1, 0), SHADOW),
     strike(93917, 'Psychic Tide', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
@@ -3239,8 +3258,8 @@ SPELLS += [
     strike(93927, 'Devouring Madness', 'Spell_Shadow_BlackPlague', SHADOW),
     # The Seraphic Form.
     {**buff(93930, 'Rune of the Seraphic Form', SERAPH_ICON,
-            'Your healing is 15% more effective. Your critical heals light Radiance on your wings; Seraphic Flare '
-            'spends it.', DURATION_INFINITE,
+            'Your healing is 15% more effective. Your critical heals spill onto nearby allies and give Radiance (up '
+            'to 5); Seraphic Flare spends it to heal your target and the 4 allies nearest it.', DURATION_INFINITE,
             {1: aura(AURA_DUMMY, 1, 0), 2: aura(AURA_MOD_HEALING_DONE_PERCENT, 15, ALL_SCHOOLS)})},
     action(93946, 'Seraphic Flare', 'Spell_Holy_GuardianSpirit',
            'Spend your Radiance: your target and the 4 injured allies nearest it are healed for 30% of your spell '
@@ -3467,8 +3486,9 @@ def stacked(spell_id, name, icon, text, duration, effect, stacks):
 STRIKER_SPELLS += [
     # The Crimson Tempo.
     buff(93600, 'Rune of the Crimson Tempo', TEMPO_ICON,
-         'Mortal Strike or Bloodthirst opens a Tempo; each different melee ability in it is a Beat. At 4 Beats your '
-         'next one is a Crescendo that breaks over the pack.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Mortal Strike or Bloodthirst opens a Tempo; each different melee ability in it adds a Beat (5% Physical '
+         'damage each). At 4 Beats, your next Mortal Strike or Bloodthirst is a Crescendo that deals 150% more and '
+         'sends a Wave through nearby enemies.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     stacked(93616, 'Beat', 'Ability_Warrior_BattleShout', 'Physical damage done increased by 5% a Beat.',
             DURATION_10S, aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, PHYSICAL), 5),
     look(93617, 'Lost Beat', TEMPO_ICON, 0),
@@ -3483,8 +3503,10 @@ STRIKER_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Festering Host.
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
-         'Your diseases\' ticks and Scourge Strike on a diseased enemy raise Festering Husks; Death Coil bursts every '
-         'Husk near its target (3 or more: a rune back).', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Every 3rd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
+         'Festering Husk that attacks that enemy. Death Coil bursts every Husk near its target, each harder for every '
+         'Husk bursting with it; bursting 3 or more gives a rune '
+         'back.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93646, 'Festering Husk', HOST_ICON, SHADOW, modifiers=True),
     strike(93647, 'Husk Burst', 'Spell_Shadow_AbominationExplosion', SHADOW, modifiers=True),
     buff(93648, 'Festering Husk', HOST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
@@ -3498,8 +3520,9 @@ STRIKER_SPELLS += [
     absorb(93654, 'Anti-Magic Feast', 'Spell_Shadow_AntiMagicShell', DURATION_10S),
     # The Returning Glaive.
     buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
-         'Throw Glaive buries your glaive in its target; Chaos Strike charges it; Recall Glaive tears it back through '
-         'everything in between.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Throw Glaive buries your glaive in its target; Chaos Strike, Blade Dance and Eye Beam on that enemy add '
+         'Charges. Recall Glaive pulls it back, hitting every enemy on the line, harder for each '
+         'Charge.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**action(93676, 'Recall Glaive', 'Ability_DemonHunter_ThrowGlaive',
               'Tear your buried glaive back to your hand: every enemy on the line between takes Shadow damage, more '
               'for each Charge, and the Anchored enemy 50% more.', 0)},
@@ -3513,8 +3536,9 @@ STRIKER_SPELLS += [
             SHADOW),
     # The Condemned.
     buff(93690, 'Rune of the Condemned', CONDEMNED_ICON,
-         'Rend condemns its target; Mortal Strike and Slam carve Wounds into it; at 5, Execute passes the Sentence '
-         'at any health.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Rend marks its target Condemned; Mortal Strike, Overpower, Slam and Whirlwind on it carve Wounds. At 5 '
+         'Wounds, Execute works at any health and an axe falls with it, harder for each '
+         'Wound.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93706, 'Condemned', CONDEMNED_ICON, 'Condemned: Wounds carved here end in the Sentence.', DURATION_30S,
             aura(AURA_DUMMY, 1, 0), PHYSICAL),
     {**harmful(93707, 'Wound', 'Ability_Gouge', "Physical damage taken from the Condemner increased by 3% a Wound.",
@@ -3526,8 +3550,9 @@ STRIKER_SPELLS += [
     look(93712, 'Sentence', CONDEMNED_ICON, VISUAL_THUNDER_BURST, TARGET_UNIT_TARGET_ANY),
     # The Final Verdict.
     buff(93720, 'Rune of the Final Verdict', VERDICT_ICON,
-         'Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath grant Zeal; Judgement spends it all on the '
-         'Verdict.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath give Zeal (up to 5). Judgement spends it all on '
+         'the Verdict, a hammer of Light that deals more Holy damage for each '
+         'Zeal.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(93736, 'Zeal', 'Spell_Holy_HolySmite', 'Your next Judgement calls the Verdict: more for each Zeal.',
          DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     melee_strike(93737, 'Verdict', VERDICT_ICON, HOLY, VISUAL_HOLY_SHOCK),
@@ -3544,7 +3569,8 @@ STRIKER_SPELLS += [
     strike(93744, 'Burning Sentence', 'Spell_Holy_SearingLight', HOLY),
     # The Rising Dragon.
     buff(93840, 'Rune of the Rising Dragon', DRAGON_ICON,
-         'Each Windwalker strike unlike your last adds a Dragon Coil; Rising Sun Kick at 5 sets the dragon loose.',
+         'Each Windwalker strike that differs from your last adds a Dragon Coil (up to 5). At 5, Rising Sun Kick '
+         'becomes Rising Dragon: a jade dragon bursts from its target for Nature damage.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(93856, 'Dragon Coil', 'Spell_Nature_LightningShield', 'Windwalker strikes deal 2% more damage a Coil.',
             DURATION_15S, {1: {**aura(AURA_ADD_PCT_MODIFIER, 2, SPELLMOD_DAMAGE), 'Mask': WINDWALKER_FLAGS}},
@@ -3646,7 +3672,8 @@ SECOND_BATCH_SPELLS += [
     # The Spirit Triad.
     buff(94450, 'Rune of the Spirit Triad', TRIAD_ICON,
          'Fists of Fury calls the Fire spirit, Spinning Crane Kick the Storm spirit and Whirling Dragon Punch the '
-         'Earth spirit; they echo your AoE strikes, and the third to arrive sets off the Triad.', DURATION_INFINITE,
+         'Earth spirit. Each spirit echoes those attacks for 11% of their damage, and the third to arrive sets off '
+         'the Triad.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94466, 'Fire Spirit', 'Spell_Fire_SealOfFire', 'The Fire spirit echoes your AoE strikes.', DURATION_15S,
          {1: aura(AURA_DUMMY, 1, 0)}),
@@ -3665,9 +3692,9 @@ SECOND_BATCH_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Void Knight.
     buff(94480, 'Rune of the Void Knight', KNIGHT_ICON,
-         'Each swing readies your next shadow spell: instant, through your weapon, a Weave. Each shadow spell '
-         'charges your next 2 swings. Mind Blast, Shadow Bolt, Mortal Coil, Death Coil, Shadowburn or Haunt at 5 '
-         'Weaves is Void Rend.', DURATION_INFINITE,
+         'Each melee swing readies your next shadow spell: it is instant, strikes through your weapon and adds a '
+         'Weave. Each shadow spell charges your next 2 swings. At 5 Weaves, Mind Blast, Shadow Bolt, Mortal Coil, '
+         'Death Coil, Shadowburn or Haunt becomes Void Rend.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(94496, 'Void Edge', 'Spell_Shadow_RitualOfSacrifice',
             'Your next shadow spell is instant and strikes through your weapon.', DURATION_10S,
@@ -3780,8 +3807,9 @@ for _spell in SECOND_BATCH:
 SECOND_BATCH += [
     # The Magma Heart.
     buff(94180, 'Rune of the Magma Heart', MAGMA_ICON,
-         'Chain Lightning and Lightning Bolt fill your Heart with Magma from Flame Shocked enemies; Lava Burst on a '
-         'Flame Shocked enemy erupts it into a Lava Pool.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Chain Lightning and Lightning Bolt add Magma for each Flame Shocked enemy they hit (up to 10). Lava Burst '
+         'on a Flame Shocked enemy erupts it all as Fire damage around it and leaves a Lava Pool for 8 '
+         'sec.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94196, 'Magma', 'Spell_Fire_MoltenBlood',
          'Magma in your Heart. Lava Burst on an enemy burning with your Flame Shock erupts it all.', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
@@ -3802,7 +3830,8 @@ SECOND_BATCH += [
             DURATION_2S, aura(AURA_DUMMY, 1, 0), FIRE),
     # The Infernal Legion.
     buff(94210, 'Rune of the Infernal Legion', LEGION_ICON,
-         'Shadow Bolt and Incinerate call Wild Imps; Soul Fire casts faster for each and implodes them on its '
+         'Shadow Bolt and Incinerate call Wild Imps that hurl Fel Firebolts at your target. Soul Fire casts 1 sec '
+         'faster for each imp out, and as it lands every imp implodes on its '
          'target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94226, 'Legion', LEGION_ICON, 'Wild Imps at your side. Soul Fire casts faster for each and implodes them.',
          DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -1000, SPELLMOD_CASTING_TIME),
@@ -3822,7 +3851,8 @@ SECOND_BATCH += [
             "Burns harder for each Fervor; the priest's next Holy Fire absolves it.", DURATION_12S,
             aura(AURA_DUMMY, 1, 0), HOLY),
     buff(94240, 'Rune of the Penitent Flame', PENITENT_ICON,
-         'Holy Fire lights the Penitent Flame; each Smite on it adds a Fervor; the next Holy Fire absolves it.',
+         'Holy Fire lights the Penitent Flame on its target; each Smite on it adds a Fervor (up to 5), and the Flame '
+         'burns harder for each. Your next Holy Fire on it absolves it for Holy damage, more for each Fervor.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(94257, 'Penitent Flame', 'Spell_Holy_SearingLight', HOLY),
     strike(94258, 'Absolution', 'Spell_Holy_Absolution', HOLY, 324),
@@ -3894,7 +3924,8 @@ BATCH2_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINI
 BATCH2_SPELLS += [
     # The Soul Harvest.
     buff(94360, 'Rune of the Soul Harvest', HARVEST_ICON,
-         'Your Corruption and Unstable Affliction ticks harvest Soul Fragments; Drain Soul reaps them.',
+         'Each tick of your Corruption or Unstable Affliction harvests a Soul Fragment (up to 10). Each tick of Drain '
+         'Soul reaps up to 4 of them as Shadow damage to its target and nearby enemies.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94376, 'Soul Fragments', 'Spell_Shadow_SoulGem',
          'Soul Fragments harvested. Each tick of your Drain Soul reaps up to 4.', DURATION_30S,
@@ -3914,7 +3945,8 @@ BATCH2_SPELLS += [
                         2: {**aura(AURA_ADD_PCT_MODIFIER, 50, SPELLMOD_DAMAGE), 'Mask': SHADOW_BOLT_FLAGS}}),
     # The Fel Barrage.
     buff(94390, 'Rune of the Fel Barrage', FEL_BARRAGE_ICON,
-         'Throw Glaive hangs Fel Glaives over the enemy that rain fel bolts on it; Eye Beam overcharges them.',
+         'Throw Glaive leaves a Fel Glaive over its target that drops a fel bolt every second (up to 4 glaives). Eye '
+         'Beam and Fel Barrage overcharge them: a bolt every 0.25 sec, and their time renewed.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94406, 'Fel Glaive', FEL_BARRAGE_ICON, 'A Fel Glaive hangs overhead, raining fel bolts; a stack a glaive.',
             DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
@@ -3930,9 +3962,10 @@ BATCH2_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Spellblade.
     buff(94420, 'Rune of the Spellblade', SPELLBLADE_ICON,
-         'Bind a damage spell to your weapon: your melee hits strike with its school, your melee abilities store '
-         'Spellbound stacks, and the Bound Spell spends them to cast faster and hit harder. Your other abilities of '
-         'its school deal 25% more.', DURATION_INFINITE,
+         'Bind a damage spell to your weapons: every melee hit adds a Spellstrike of its school, and each melee '
+         'ability adds a Spellbound stack (up to 15). Your Bound Spell spends the stacks to cast faster and hit '
+         'harder; at 15 it is Unleashed: instant, free and 100% stronger. Your other abilities of its school deal 25% '
+         'more.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94436, 'Spellbound', SPELLBLADE_ICON,
          'Each stack makes your next Bound Spell cast faster and hit harder. At 10, your Spellstrikes deal 50% more; '
@@ -4078,8 +4111,9 @@ BATCH2_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINI
 BATCH2_SPELLS += [
     # The Venomweaver.
     buff(94000, 'Rune of the Venomweaver', VENOM_ICON,
-         'Your poisons and Mutilate leave Toxin on the enemy; Envenom bursts it, and a Venom Cloud spreads your '
-         'Deadly Poison to the enemies around. Your poisons and a Shaman\'s weapon imbue stack on one weapon.',
+         'Your poisons and Mutilate add Toxin to enemies, up to 12. Envenom bursts it for Nature damage and Energy '
+         'back, and a Venom Cloud spreads your Deadly Poison to enemies nearby. A weapon can hold your poison and a '
+         "Shaman's imbue at once.",
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94016, 'Toxin', 'Ability_Rogue_DualWeild', 'Toxin gathers here; Envenom bursts it.', DURATION_20S,
             aura(AURA_DUMMY, 1, 0), NATURE),
@@ -4130,8 +4164,9 @@ BATCH2_SPELLS += [
      'effects': {1: aura(AURA_DUMMY, 1, 0)}, 'clear': [1, 2, 3]},
     # The Nightmantle.
     {**buff(94030, 'Rune of the Nightmantle', NIGHT_ICON,
-            'Backstab and Hemorrhage gather Shades; Ambush becomes Shadow Ambush, usable in combat for 3 Shades, and '
-            'every Ambush calls a Shadow Clone that strikes with you.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+            'Backstab and Hemorrhage give Shades. Shadow Ambush replaces Ambush and can be used in combat for 3 '
+            'Shades. Every Ambush calls a Shadow Clone that repeats your attacks on its '
+            'target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      'procs': PROC_DONE_MELEE_AUTO_ATTACK},
     buff(94046, 'Shade', 'Ability_Vanish', 'Shadow Ambush spends 3 Shades.', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
@@ -4141,7 +4176,8 @@ BATCH2_SPELLS += [
     SHADOW_AMBUSH,
     # The Tempest of Steel.
     buff(94060, 'Rune of the Tempest of Steel', TEMPEST_ICON,
-         'Whirlwind sets a Steel Cyclone spinning through the pack; Heroic Strike and Cleave whip it.',
+         'Whirlwind sets a Steel Cyclone spinning through the pack for 8 sec, cutting nearby enemies every second. '
+         'Heroic Strike and Cleave whip it: its next cut deals 100% more.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(94076, 'Steel Cyclone', TEMPEST_ICON, PHYSICAL, modifiers=True),
     buff(94077, 'Steel Cyclone', TEMPEST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
@@ -4235,7 +4271,8 @@ SECOND_BATCH += [
     # The Exorcist: its aura frees Exorcism of its cooldown and lets the Judgements reach 30 yards (the Paladin's
     # family: the client shows both).
     buff(94270, 'Rune of the Exorcist', EXORCIST_ICON,
-         'Exorcism has no cooldown and hallows the ground about its target; Judgement or Holy Wrath detonates it.',
+         'Exorcism has no cooldown and hallows the ground around its target, adding Sanctity. Judgement on an enemy '
+         'there, or Holy Wrath, detonates it for Holy damage to every enemy in the ground.',
          DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0),
           2: {**aura(AURA_ADD_FLAT_MODIFIER_, -15000, SPELLMOD_COOLDOWN), 'Mask': EXORCISM_FLAGS},
@@ -4262,9 +4299,9 @@ SECOND_BATCH += [
     # The Deathcaller: the Wraiths' buffs only count them (Death Coil costs its Runic Power: a Wraith once made it
     # free, and one nearly always waited).
     buff(94300, 'Rune of the Deathcaller', DEATHCALLER_ICON,
-         "Spell power drives your Death Knight spells. Blood Strike lays Blood Plague, Plague Strike and Scourge "
-         "Strike Rotting Plague. Your diseases' ticks raise Wraiths and give Runic Power; Death Coil hurls one (half its damage) "
-         "and may ready a Death rune.",
+         'Spell power powers your Death Knight spells. Your diseases raise Wraiths and give Runic Power; Death Coil '
+         'hurls a Wraith for half its damage and may ready a Death rune. Blood Strike lays Blood Plague; Plague '
+         'Strike and Scourge Strike lay Rotting Plague.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94316, 'Frost Wraith', 'Spell_DeathKnight_FrostFever',
          'A Frost Wraith waits at your side. Your next Death Coil hurls it.', DURATION_INFINITE,
@@ -4295,7 +4332,8 @@ SECOND_BATCH += [
      'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_PERIODIC_DAMAGE}}},
     # The Thornstorm.
     buff(94330, 'Rune of the Thornstorm', THORNSTORM_ICON,
-         'Moonfire and your spreading Insect Swarm plant Thorns; Hurricane tears them out.', DURATION_INFINITE,
+         'Moonfire and your spreading Insect Swarm plant Thorns in enemies, up to 5 each. Each Hurricane strike tears '
+         'every Thorn out for Nature damage, and its first strike pulls nearby enemies in.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94346, 'Thorn', 'Spell_Nature_Thorns', 'Thorns grow here; Hurricane tears them out.', DURATION_20S,
             aura(AURA_DUMMY, 1, 0), NATURE),
@@ -4395,8 +4433,9 @@ WILD_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE
 WILD_SPELLS += [
     # The Wildfire Trapper.
     buff(94090, 'Rune of the Wildfire Trapper', TRAPPER_ICON,
-         'Your traps and Black Arrow load Wildfire Bombs; Raptor Strike throws them all, and every Bomb that bursts '
-         'brings your traps back sooner.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Your traps and Black Arrow load Wildfire Bombs, up to 4. Raptor Strike and Mongoose Bite throw them all, '
+         'and every Bomb that bursts brings your traps and Black Arrow back 1 sec '
+         'sooner.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94106, 'Wildfire Bombs', 'INV_Misc_Bomb_05', 'A Wildfire Bomb a stack. Your next Raptor Strike throws them '
          'all.', DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=4),
     melee_strike(94107, 'Wildfire Bomb', 'INV_Misc_Bomb_05', FIRE),
@@ -4407,8 +4446,9 @@ WILD_SPELLS += [
     strike(94111, 'Napalm', 'Spell_Fire_Incinerate', FIRE),
     # The Fel Tempest.
     buff(94120, 'Rune of the Fel Tempest', TEMPEST_ICON,
-         'Blade Dance spins up a Fel Storm, Eye Beam a Greater one; they whirl through the pack, harder for every '
-         'enemy they tear through.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Blade Dance spins up a Fel Storm and Eye Beam a stronger Greater Fel Storm. Each storm moves through the '
+         'pack, striking nearby enemies every second for Fire damage, stronger for each different enemy it has '
+         'hit.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     melee_strike(94136, 'Fel Storm', 'Spell_Nature_Cyclone', FIRE),
     shown(94137, 'Fel Storm', 'Spell_Nature_Cyclone', '', DURATION_INFINITE),
     dot(94138, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE, DURATION_6S, 'Fire damage every second.'),
@@ -4418,8 +4458,9 @@ WILD_SPELLS += [
     melee_strike(94141, 'Fel Scar', 'Spell_Fire_FelFireNova', FIRE),
     # The Plaguefield.
     buff(94150, 'Rune of the Plaguefield', PLAGUEFIELD_ICON,
-         'Death and Decay rots the ground for 30 sec: enemies in it gather Rot (ripe at 10); Blood Boil and Heart '
-         'Strike erupt it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Death and Decay turns the ground into a Plaguefield for 30 sec: enemies in it catch your diseases and '
+         'gather Rot, ripe at 10. Blood Boil and Heart Strike erupt the Rot for Shadow '
+         'damage.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**{key: value for key, value in ground(94166, 'Plaguefield', 'Spell_Shadow_DeathAndDecay', None,
                                             DURATION_30S).items() if key != 'visual'}},
     strike(94167, 'Rot', 'Spell_Shadow_PlagueCloud', SHADOW),

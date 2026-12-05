@@ -360,35 +360,41 @@ BUILT = {
         ],
     },
     22: {
-        'core': 'Consecration becomes **Sanctified Paragon**: an aura that follows you within 8 yards at a whole '
-                'Consecration tick, more for each enemy in it, for 1% of your base mana a second. Cast Consecration '
-                'to turn it on or off.',
+        'core': 'Consecration becomes the **Sanctified Paragon**: an **aura** you turn on and off that follows you, '
+                'costing **1% of your base mana** a second. Every second it deals Holy damage to each enemy within '
+                '**8 yards**: a second of your **Consecration** plus 15% of your power, **5% more** for each other '
+                'enemy in it. **Judgment**, **Crusader Strike**, **Holy Shock** and **Shield of Righteousness** used '
+                'in it give extra.',
         'slots': ['Presence', 'Manifestation', 'Covenant'],
-        'asks': ['How your sanctuary covers the ground', 'Damage, healing or protection',
-                 'Threat, control or upkeep'],
+        'asks': ['How the aura covers the ground', 'Whether it damages, heals or shields', 'What else it gives you'],
         'texts': [
-            'The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% instead of 5%.',
-            'The aura shrinks to 4 yards, but moving leaves sanctified footsteps for 2 sec that tick like the aura. An '
-            'enemy is hit once a tick, however many it stands in.',
+            'The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% more damage instead of 5%.',
+            'The aura shrinks to 4 yards, but as you move you leave holy footprints, 4 yards around, that last 2 sec '
+            "and deal the aura's damage. An enemy is hit once a second, however many it stands in.",
             "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
-            'After Charge, the aura reaches 4 yards farther for 4 sec and its next tick is 15% stronger, once every 12 '
-            'sec.',
-            'Divine Shield while the aura is on makes its next 3 seconds cost no mana, once every 60 sec.',
-            'Damage: each tick on an enemy raises its damage taken from your aura by 3%, up to 15%. Lost 2 sec after '
-            'it leaves the aura.',
-            'Healing: the aura no longer deals damage. Each second it heals every injured party member in range.',
-            "Protection: the aura no longer deals damage. Every 5 sec it shields a nearby party member for 5 ticks' "
-            "worth. One shield at a time.",
-            "Damage: Judgment's bonus in the aura is a whole tick instead of half. The aura keeps dealing damage.",
-            'Healing: the aura no longer deals damage; each second it heals every injured party member in range '
-            'for 75% of a support pulse, and your Flash Heal on the most injured heals 30% more, once every 8 sec.',
-            "The aura's damage generates 50% more threat. Needs a damaging Manifestation (Sanctified Condemnation "
-            'or Radiant Judgment).',
-            'An enemy hit by 3 ticks in a row has its movement speed reduced by 15% while it stays in the aura. Needs '
-            'a damaging Manifestation (Sanctified Condemnation or Radiant Judgment).',
+            'After you Charge, the aura reaches 4 yards farther for 4 sec and its next hit is 15% stronger. Once '
+            'every 12 sec.',
+            'Divine Shield while the aura is on makes its next 3 seconds cost no mana. Once every 60 sec.',
+            'Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to 15% at '
+            '5 stacks. The stacks fade 2 sec after it leaves the aura.',
+            'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
+            'for 60% of the damage it would deal one enemy, plus 9.6% of your spell power.',
+            'Protection: the aura no longer deals damage. Every 5 sec it shields the most injured party member in it '
+            '(you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each second '
+            'plus 48% of your spell power. One shield at a time.',
+            "Damage: Judgment's extra hit in the aura is a whole second of the aura's damage instead of half. The "
+            'aura keeps dealing damage.',
+            'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
+            'for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. Your Flash Heal on the '
+            'most injured of them heals them again for 90% of its amount, once every 8 sec.',
+            "The aura's damage, and Judgment's extra hit, cause 50% more threat. Needs Sanctified Condemnation or "
+            'Radiant Judgment, which keep the aura dealing damage.',
+            'An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs Sanctified '
+            'Condemnation or Radiant Judgment, which keep the aura dealing damage.',
             'The aura costs 0.75% of your base mana a second instead of 1%.',
-            "Holy Shock's second heal also shields its ally for 20% of that heal for 4 sec, once every 8 sec.",
-            "Shield of Righteousness's shield in the aura is 4% of your maximum health instead of 3%.",
+            "When Holy Shock's heal spreads to a second ally in the aura, that ally is also shielded for 20% of that "
+            'second heal for 4 sec, once every 8 sec.',
+            "Shield of Righteousness's shield in the aura absorbs 12% of your maximum health instead of 9%.",
         ],
         'abilities': [
             'Radius',
@@ -426,34 +432,40 @@ BUILT = {
         ],
     },
     23: {
-        'core': '**Lightning Bolt** and **Chain Lightning** charge your **Lightning Shield** (up to 9); **Earth '
-                'Shock** releases every charge above 3 as **Fulmination**, stronger for each one. Lightning Bolt arcs '
-                'to a second enemy.',
+        'core': '**Lightning Bolt** (1 charge, 2 if instant) and **Chain Lightning** (2) charge your **Lightning '
+                'Shield**, up to **9**. **Earth Shock** releases every charge above 3 as **Fulmination**: **25%** of '
+                'your power each as Nature damage, **8% stronger** for each charge released. At 9, your next Earth '
+                'Shock is free and deals **50% more**. Lightning Bolt arcs **20%** of its damage to another enemy.',
         'slots': ['Bolt', 'Shield', 'Release'],
-        'asks': ['How the bolt charges', 'What the shield holds', 'How it is released'],
+        'asks': ['How your spells charge the shield', 'What a charged shield does', 'How Earth Shock releases it'],
         'texts': [
-            'Lightning Bolt becomes Ball Lightning: a slow orb that zaps the nearest enemy within 8 yards for 10% of '
-            'your power every 0.5 sec on its way, then bursts for 38% of your power on its target and half that on '
-            'every other enemy within 8 yards. It adds 2 charges.',
-            'Lightning Bolt has a 25% chance to strike its target again for half its damage, adding a charge.',
-            'Lightning Bolt deals 20% more, and its arc strikes 2 enemies for 40% each.',
-            'Chain Lightning adds 1 more charge for each enemy it hits.',
-            'Lightning Bolt adds 2 charges (4 cast instantly); each stack of Maelstrom Weapon it spends adds one more.',
-            'At 6 charges or more, your Lightning Shield zaps an enemy within 10 yards every 2 sec in combat for 30% '
-            'of your power, spending nothing.',
-            'A charge gained while your shield is full is released at once at your target, for 40% of your power.',
-            'Earth Shock (or Storm Lance) leaves a Lightning Rod on its target for 6 sec: your Lightning Bolts at it '
-            'add 1 more charge.',
-            'Each charge above 3 gives you 3% more Nature damage.',
-            'In combat, your shield gains a charge every 3 sec.',
-            'Earth Shock becomes Storm Lance: a lance 30 yards long that strikes its target for 20% of your power plus '
-            '10% for each charge you hold, and up to 4 others in its line for a quarter of that. It spends no '
+            'Lightning Bolt becomes Ball Lightning, a slow orb that zaps the nearest enemy within 8 yards every 0.5 '
+            'sec for 10% of your power. On reaching its target it bursts for 38% of your power, half that to others '
+            'within 8 yards. Adds 2 charges.',
+            'Lightning Bolt has a 25% chance to strike its target again for half its damage and add 1 more charge.',
+            'Lightning Bolt deals 20% more, and its arc hits 2 other enemies for 40% of its damage each instead of 1 '
+            'for 20%.',
+            'Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2.',
+            'Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly), plus 1 more for each Maelstrom Weapon '
+            'stack it uses up.',
+            'While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you every 2 sec '
+            'for 30% of your power. It uses up no charges.',
+            'Each charge you gain while your shield is already full strikes your target at once for 40% of your power '
+            'instead of being lost.',
+            'Earth Shock (or Storm Lance) marks its target with a Lightning Rod for 6 sec: your Lightning Bolts at it '
+            'add 1 more charge (2 if cast instantly).',
+            'You deal 3% more Nature damage for each charge above 3 your shield holds (18% more at 9).',
+            'While you are in combat, your shield gains a charge every 3 sec.',
+            'Earth Shock becomes Storm Lance, a 30-yard line of lightning. It strikes its target for 20% of your '
+            'power plus 10% for each charge you hold, and up to 4 other enemies in the line for a quarter of that. It '
+            'uses up no charges.',
+            'Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards of its target for 30% of its '
+            'damage each.',
+            'Fulmination also burns its target for 40% of its damage again as Nature damage over 6 sec.',
+            'Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination deals '
+            '75% more instead of 50%.',
+            'Releasing 5 or more charges with Fulmination makes your next Lightning Bolt instant, so it adds 2 '
             'charges.',
-            'Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards for 30% of it.',
-            'Fulmination leaves 40% of its damage again as Nature damage over 6 sec on its target.',
-            "Your Lightning Shield holds up to 12 charges, and Full Charge's Fulmination deals 75% more instead of "
-            '50%.',
-            'Releasing 5 charges or more makes your next Lightning Bolt instant (2 charges).',
         ],
         'abilities': [
             'Replaces',
@@ -491,30 +503,33 @@ BUILT = {
         ],
     },
     24: {
-        'core': '**Attacks you dodge, parry or block** charge **Thunder**; **Revenge** and **Thunder Clap** '
-                'release it as **Thunder Ward** and a **Thunder Strike**.',
+        'core': '**Attacks you dodge, parry or block** charge **Thunder** (27% of a dodged or parried blow, 13% of a '
+                'blocked one), up to **20%** of your health. **Revenge** and **Thunder Clap** release it all as '
+                '**Thunder Ward**, a shield three times that size for 10 sec, and a **Thunder Strike** of Nature '
+                'damage. Thunder Clap also lays a **Thunderfield** for 16 sec.',
         'slots': ['Charge', 'Release', 'Resonance'],
-        'asks': ['What charges the thunder', 'How it is released', 'What the thunder leaves'],
+        'asks': ['What charges your Thunder', 'What its release does to enemies', 'How Thunder protects you'],
         'texts': [
-            'Stormstep is 5% more dodge and parry each instead of 3%.',
-            'A blocked attack charges 22% of the blow instead of 13%.',
-            'Thunder Clap charges Thunder with 2% of your maximum health before it releases.',
-            "Each Lightning Shield orb an enemy's hit takes charges Thunder with 1% of your maximum health, once "
-            "every 3 sec.",
-            'Standing in your Consecration, attacks you avoid or block charge 30% more.',
-            "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%, and hits up to 8 "
-            "enemies.",
+            "Stormstep makes you dodge and parry your target's attacks 5% more often each instead of 3%.",
+            'A blocked attack adds 22% of the blow to your Thunder instead of 13%.',
+            'Thunder Clap first adds 2% of your maximum health to your Thunder, then releases it.',
+            "Each time an enemy's hit uses up one of your Lightning Shield orbs, you gain Thunder equal to 1% of your "
+            'maximum health, once every 3 sec.',
+            'While you stand in your own Consecration, attacks you dodge, parry or block add 30% more Thunder.',
+            "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%, and hits up to 8 enemies "
+            'instead of 5.',
             "Revenge's Thunder Ward is 15% larger.",
-            'Enemies a Thunder Strike hits attack 4% slower for 6 sec.',
-            "A Thunder Strike on your Flame Shock target burns it for 40% of the strike's damage over 6 sec.",
-            'A Thunder Strike on your Frost Fever target also deals 25% of your attack power as Frost damage and '
-            'slows it by 25% for 3 sec.',
-            "Revenge's Thunder Strike causes twice the threat and deals 10% more, and its target deals you 3% less "
-            "damage for 6 sec.",
-            'Thunder Ward absorbs 15% more.',
-            'Enemies under your Thunder Clap deal you 4% less physical damage.',
-            "Revenge's Thunder Ward is 35% larger, and Revenge gives 10 Rage, once every 8 sec.",
-            'Your Earth Shield healing you charges Thunder with 8% of the heal, once every 6 sec.',
+            'Enemies hit by a Thunder Strike attack 4% slower for 6 sec.',
+            "A Thunder Strike on an enemy with your Flame Shock also burns it for 40% of the strike's damage over 6 "
+            'sec.',
+            'A Thunder Strike on an enemy with your Frost Fever also deals 25% of your attack power as Frost damage '
+            'and slows its movement by 25% for 3 sec.',
+            "Revenge's Thunder Strike deals 10% more and causes twice the threat, and its target deals you 3% less "
+            'damage for 6 sec.',
+            'Every Thunder Ward, from Revenge or Thunder Clap, absorbs 15% more.',
+            "Enemies with your Thunder Clap's slow on them deal you 4% less physical damage.",
+            "Revenge's Thunder Ward is 35% larger. Revenge also gives you 10 Rage, once every 8 sec.",
+            'When your Earth Shield heals you, you gain Thunder equal to 8% of the heal, once every 6 sec.',
         ],
         'abilities': [
             'Dodge, parry',
@@ -552,31 +567,35 @@ BUILT = {
         ],
     },
     25: {
-        'core': '**Riptide** places your **Wellspring**; your heals there fill it, and **Chain Heal** there pours it '
-                'onto the most injured allies nearby.',
+        'core': '**Riptide** places your **Wellspring** on its target for 20 sec. Your heals on them fill it with '
+                '**180%** of each heal, up to **900%** of your spell power. **Chain Heal** on them heals them 20% '
+                'more and pours it out: up to **450%** of your spell power each to the **3** most injured allies '
+                'within 12.5 yards.',
         'slots': ['Spring', 'Current', 'Undertow'],
-        'asks': ['How the spring holds', 'Where the current runs', 'What the undertow leaves'],
+        'asks': ['What the Wellspring does as it fills', 'Where the release flows', 'What the release leaves behind'],
         'texts': [
-            'Every 6 sec the Wellspring heals the most injured ally within 8 yards of its bearer for 20% of your '
-            'healing power.',
-            'The Wellspring holds 30% more (390% of your spell power).',
-            'The release reaches 18 yards, and each ally it heals also heals for 10% of your healing power over 6 sec.',
-            'Healing Wave on the bearer also heals another injured ally within 10 yards for 25% of your healing power, '
-            'once every 8 sec.',
-            'Your Renew on the bearer fills the Wellspring three times as much.',
-            'The release heals 40% more on an ally below half health, 10% more otherwise.',
-            'The release heals 30% more, but no ally takes more than half of it.',
+            'In combat, every 6 sec the Wellspring heals the most injured ally within 8 yards of its bearer (not the '
+            'bearer) for 60% of your spell power.',
+            'The Wellspring holds 30% more: up to 1170% of your spell power.',
+            'The release reaches 18 yards instead of 12.5, and each ally it heals is also healed for 30% of your '
+            'spell power over 6 sec.',
+            'Healing Wave on the bearer also heals the most injured ally within 10 yards of them for 75% of your '
+            'spell power, once every 8 sec.',
+            "Your Renew's healing on the bearer fills the Wellspring three times as much (540% of each heal).",
+            'The release heals 40% more on an ally below half health and 10% more on anyone else.',
+            'The release heals 30% more in total, but no single ally gets more than half of it.',
             'The first ally the release reaches is healed 30% more.',
-            'Healing the full Wellspring cannot hold heals the most injured other ally at once for 70% of it.',
-            'Holy Shock healing the bearer makes the next release within 8 sec also heal one more ally for 25% as '
-            'much.',
-            'The release also shields each ally it heals for 25% of it for 4 sec.',
-            'The release reaches 20 yards and heals 20% more.',
-            'The release also heals each ally for 25% of it over 4 sec.',
-            'Your Soothing Mist on the bearer fills the Wellspring; your first two Chain Heals on its target while '
-            'channelling it are instant and keep the channel.',
-            "If your Power Word: Shield is on the release's ally, it also shields them for 30% of the release for 4 "
-            "sec.",
+            'When a heal would overfill the Wellspring, 70% of what does not fit heals the most injured ally within '
+            '12.5 yards of the bearer at once.',
+            'Holy Shock healing the bearer makes the next release within 8 sec also heal one more ally, for 25% of '
+            'the release.',
+            'Each ally the release heals is also shielded for 25% of that heal for 4 sec.',
+            'The release reaches 20 yards instead of 12.5 and heals 20% more.',
+            'Each ally the release heals is healed for 25% of that heal again over 4 sec.',
+            'The first two Chain Heals you cast on your Soothing Mist target while channelling it go off at once '
+            'without breaking the channel. Soothing Mist on the bearer fills the Wellspring like any heal.',
+            'An ally the release heals who has your Power Word: Shield is also shielded for 30% of that heal for 4 '
+            'sec.',
         ],
         'abilities': [
             'Every 6 sec',
@@ -614,31 +633,34 @@ BUILT = {
         ],
     },
     26: {
-        'core': 'Every heal of yours on your **Soothing Mist** target spills over: a **Wandering Mist** heals your '
-                'most injured ally nearby for 60% of it.',
+        'core': 'While you channel **Soothing Mist**, every heal of yours on its target spills over: a **Wandering '
+                'Mist** heals your most injured other ally within **20 yards** for **180%** of it. **Vivify** and '
+                '**Enveloping Mist** on your Soothing Mist target go off at once without breaking the channel.',
         'slots': ['Mistflow', 'Technique', 'Approach'],
-        'asks': ['Where your mist wanders', 'What you weave into it', 'What the mist leaves'],
+        'asks': ['Where the mist goes', 'What you weave into the channel', 'What the mist leaves behind'],
         'texts': [
-            'Wandering Mist reaches 30 yards, and each one jumps on to one more injured ally for 20% of it.',
-            'Each Wandering Mist goes to 2 allies, healing 60% as much each.',
+            'Wandering Mist reaches 30 yards instead of 20, and each one also heals the next most injured ally for '
+            '20% of its healing.',
+            'Each Wandering Mist heals the 2 most injured allies instead of 1, for 60% as much each (108% of your '
+            'heal).',
             'Wandering Mist heals allies below half health for 60% more.',
-            'Wandering Mist on your Renew target makes it last 2 sec longer (up to 6 sec for each cast), once every 3 '
-            'sec.',
-            'Wandering Mist on your Riptide target also heals another injured ally within 8 yards for 150% of it, '
-            'once every 6 sec.',
-            'Enveloping Mist woven into the channel also wraps your most injured nearby ally in a Lesser Enveloping '
-            'Mist that heals 30% as much.',
-            'Vivify woven into the channel heals 15% more.',
-            'Soothing Mist heals 60% more on a target with your Enveloping Mist.',
-            'Holy Shock on your Soothing Mist target is cast at once and keeps the channel; its Wandering Mist heals '
-            'twice as much.',
-            'Chain Heal on your Soothing Mist target is cast at once and keeps the channel, once every 8 sec.',
-            'Wandering Mist also heals its ally for 15% of it over 4 sec.',
-            'Moving your Soothing Mist to another ally leaves 4 more ticks over 4 sec on the last one, once every 12 '
-            'sec.',
+            'A Wandering Mist on an ally with your Renew makes that Renew last 2 sec longer (up to 6 sec more per '
+            'Renew), once every 3 sec.',
+            'A Wandering Mist on an ally with your Riptide also heals the most injured ally within 8 yards of them '
+            'for 150% of it, once every 6 sec.',
+            'Enveloping Mist cast on your Soothing Mist target also wraps the most injured ally within 20 yards of '
+            'them in a Lesser Enveloping Mist that heals 90% as much over 6 sec. One at a time.',
+            'Vivify cast on your Soothing Mist target while you channel heals 15% more.',
+            'Soothing Mist heals 60% more on an ally who has your Enveloping Mist.',
+            'Holy Shock on your Soothing Mist target goes off at once without breaking the channel, and its Wandering '
+            'Mist heals twice as much.',
+            'Chain Heal on your Soothing Mist target goes off at once without breaking the channel, once every 8 sec.',
+            'Each Wandering Mist also heals its ally for 15% of it again over 4 sec.',
+            'Starting Soothing Mist on a new ally within 1 sec of ending it on the last one leaves that last ally 4 '
+            "more seconds of healing at three times Soothing Mist's rate, once every 12 sec.",
             'Every Wandering Mist also shields its ally for 15% of its healing for 4 sec.',
-            'Wandering Mist on your Renew target heals 60% more instead of 15%.',
-            'Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec.',
+            'A Wandering Mist on an ally with your Renew heals 60% more instead of 15%.',
+            'A Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec.',
         ],
         'abilities': [
             '30 yards',
@@ -757,30 +779,38 @@ BUILT = {
         ],
     },
     29: {
-        'core': "**Dawn Vow** takes Beacon of Light's place; **Judgment**, **Crusader Strike** on your mark, or "
-                "**Holy Shock** sends a **Dawn Echo** from your vow: it heals and it strikes.",
+        'core': '**Beacon of Light** becomes **Dawn Vow**: vow yourself or an ally. **Judgment**, **Crusader Strike** '
+                'or **Holy Shock** marks its enemy and sends a **Dawn Echo** from your vow, once every **3 sec**: it '
+                'heals the most injured ally near them for **420%** of your power and strikes your marked enemy for '
+                '**15%**.',
         'slots': ['Doctrine', 'Dawn', 'Pilgrimage'],
-        'asks': ['What the echo does', 'How the dawn spreads', 'What the vow carries'],
+        'asks': ['What each echo heals and strikes', 'How far the dawn spreads', 'What your vow carries'],
         'texts': [
-            'The echo heals for 155% of your power.',
-            'The echo strikes your mark for 100% of your power and heals for 105%.',
-            'Echoes take turns: a 155% heal with the 15% strike, then a 90% heal with a 100% strike.',
-            'While your Earth Shield is on your vow, the echo heals for 140% of your power and shields your vow for '
-            '25% for 4 sec.',
-            'The echo strikes your mark for 80% of your power (50% more as Fire on your Flame Shock) and heals for '
-            '105%.',
-            'The echo travels from your vow toward your mark, touching up to 3 on the way for 70% each.',
-            'The echo also heals up to 2 more allies near your vow for 25% each.',
-            'The echo leaves holy ground 4 yards wide at your vow for 4 sec: each second it heals one injured ally in '
-            'it for 10% of your power.',
-            "The echo's strike deals 50% more and heals the most injured ally near your vow for all it dealt.",
-            'Chain Heal on your vow makes your next echo within 6 sec also heal one more ally for 40%.',
-            'Holy Shock leaves an afterimage on your vow for 6 sec: its next echo goes off again at 30%.',
-            'Moving your Dawn Vow to another ally heals them for 30% of your power.',
-            'Once you or your vow move 8 yards, the next echo touches one more for 40% (the most injured again if '
-            'no one else is hurt).',
-            'Every echo while your Renew is on your vow makes it last 2 sec longer (up to 6 sec for each cast).',
-            'Lava Lash on your marked enemy sends an echo too (still once every 3 sec).',
+            'The echo heals for 465% of your power instead of 420%. Its strike stays at 15%.',
+            'The echo strikes your marked enemy for 100% of your power instead of 15%, and heals for 315% instead of '
+            '420%.',
+            'Echoes take turns: one heals for 465% of your power and strikes for 15%, the next heals for 270% and '
+            'strikes for 100%.',
+            'While your Earth Shield is on your vowed ally, each echo also shields them for 75% of your power for 4 '
+            'sec. The heal stays at 420%.',
+            'The echo strikes your marked enemy for 80% of your power and heals for 315%. If your Flame Shock is on '
+            'that enemy, it also deals 50% of your power as Fire damage.',
+            'The echo runs in a line from your vowed ally to your marked enemy, healing up to 3 allies and striking '
+            'up to 3 enemies along it for 70% each. A lone marked enemy takes the full strike.',
+            'Each echo also heals up to 2 more allies near your vow for 25% of its heal each.',
+            'Each echo leaves holy ground 4 yards around your vowed ally for 4 sec. Every second it heals the most '
+            'injured ally standing in it for 30% of your power.',
+            "The echo's strike deals 50% more as an extra Dawnfire hit, and the most injured ally near your vow is "
+            'healed for what that extra hit dealt.',
+            'Chain Heal on your vowed ally makes your next echo within 6 sec heal one more ally for 40% of its heal.',
+            'Holy Shock leaves an afterimage on your vowed ally for 6 sec: the next echo after it goes off a second '
+            'time at 30% strength.',
+            'Moving your Dawn Vow to a different ally heals them for 90% of your power.',
+            'Once you or your vowed ally have moved 8 yards since the last echo, the next echo heals one more ally '
+            'for 40% of its heal (the most injured again if no one else is hurt).',
+            'Every echo while your Renew is on your vowed ally makes that Renew last 2 sec longer (up to 6 sec more '
+            'per Renew).',
+            'Lava Lash on your marked enemy also sends an echo (still at most once every 3 sec).',
         ],
         'abilities': [
             'Heal',
@@ -818,33 +848,38 @@ BUILT = {
         ],
     },
     30: {
-        'core': '**Mind Flay** calls a **Hollow Echo** to your side; it flays your target, stronger for each of your '
-            'damage over time effects there. **Mind Blast** turns every echo on its target in a barrage.',
+        'core': '**Mind Flay** calls a **Hollow Echo** for 10 sec (up to **3**): it follows you and channels Mind '
+                'Flay on your target for **45%** of yours, **5% more** for each of your damage over time effects '
+                'there. **Mind Blast** turns every echo on its target in a **barrage** of **3 bolts**, each 60% of '
+                'one second of your Mind Flay.',
         'slots': ['Congregation', 'Sermon', 'Command'],
-        'asks': ['Where your echoes stand', 'How they answer Mind Blast', 'What else they give'],
+        'asks': ['Where your echoes stand', 'How they answer Mind Blast', 'What else they do'],
         'texts': [
-            'Your echoes follow you, and their Mind Flay deals 15% more damage.',
-            'Your echoes stay where they were called, reach 10 yards farther (50 yards), and their Mind Flay deals 20% '
+            'Your echoes keep following you, and their Mind Flay deals 15% more damage.',
+            'Your echoes stay where they were called instead of following you, reach enemies up to 50 yards away '
+            'instead of 40, and their Mind Flay deals 20% more damage.',
+            'Each echo stays on the enemy it was called for and follows it while it lives, and their Mind Flay deals '
+            '20% more damage.',
+            'Barrage bolts deal 20% more damage to an enemy with your Corruption.',
+            "An echo's Mind Flay on an enemy with your Moonfire also deals 10% of your spell power as Arcane damage, "
+            'once every 2 sec for each echo.',
+            'Your echoes fire their barrages together instead of one after another, and each bolt deals 20% more: 72% '
+            'of one second of your Mind Flay.',
+            "Mind Blast sends each echo's barrage at a different enemy with your Shadow Word: Pain, your target "
+            'first. Echoes left over fire at your target.',
+            "Instead of bolts, each echo screams in a line toward Mind Blast's target, hitting up to 5 enemies along "
+            'it for 90% of one second of your Mind Flay each.',
+            'Shadow Bolt turns your oldest echo on its target with a Shadow hit of 30% of your spell power, once '
+            'every 8 sec. It fires no barrage.',
+            "A Frostbolt on an echo's enemy makes that echo's next barrage hit one other enemy within 8 yards with "
+            'each bolt, for half damage.',
+            "As a Hollow Echo's 10 sec run out, it strikes its enemy for 3 seconds of its own Mind Flay at once.",
+            "Mind Blast moves your echoes beside their barrage's target, and the first bolt of each barrage deals 30% "
             'more damage.',
-            'Each echo keeps to the enemy it was called for and follows it, and their Mind Flay deals 20% more '
-            'damage.',
-            'Barrage bolts deal 20% more damage to your Corruption target.',
-            "An echo's Mind Flay on your Moonfire target also deals 10% of your spell power as Arcane damage, once "
-            "every 2 sec for each echo.",
-            "Mind Blast's barrage lands all at once and deals 20% more damage: 72% of a Mind Flay tick's damage per "
-            'bolt.',
-            'Your echoes spread out over enemies with your Shadow Word: Pain on them, your target first.',
-            'Instead of bolts, each echo screams through up to 5 enemies on the way to your target, dealing 90% of a '
-            "Mind Flay tick's damage to each.",
-            'A Shadow Bolt hit turns one echo on its target with a Shadow hit of 30% of your spell power, once every 8 '
-            'sec. No barrage.',
-            "A Frostbolt hit on an echo's target makes that echo's next barrage also strike one other enemy within 8 "
-            "yards with each bolt, for half.",
-            'When a Hollow Echo fades, it strikes its target for 3 Mind Flay ticks at once.',
-            'Mind Blast moves your echoes beside its target, and the first bolt of each barrage deals 30% more damage.',
-            "While you move, your echoes' Mind Flay deals 25% more damage.",
-            "While you channel Drain Soul on an echo's target, that echo's Mind Flay deals 20% more damage.",
-            'A barrage completed while your Renew is on you heals you for 30% of your spell power, once every 8 sec.',
+            "While you are moving, your echoes' Mind Flay deals 25% more damage.",
+            "While you channel Drain Soul on an echo's enemy, that echo's Mind Flay deals 20% more damage.",
+            'A barrage that finishes while your Renew is on you heals you for 90% of your spell power, once every 8 '
+            'sec.',
         ],
         'abilities': [
             'Follow',
@@ -882,37 +917,40 @@ BUILT = {
         ],
     },
     31: {
-        'core': '**Fireball** embeds a **Sunshard**; **Frostbolt** fractures it on every enemy near and breaks its '
-            "host's core; your next Fireball there collapses it and shards them all.",
+        'core': '**Fireball** embeds a **Sunshard** (up to 5 enemies). **Frostbolt** on it **fractures** it: **90%** '
+                'of your spell power as Frostfire to that enemy, **55%** to others within 8 yards, and its core '
+                'breaks. Your next **Fireball** on the **Broken Core** collapses it for **60%** to it and enemies '
+                'near it, and shards them all.',
         'slots': ['Sunshard', 'Fracture', 'Collapse'],
-        'asks': ['Where the shards lodge', 'How the fracture breaks', 'What the collapse brings'],
+        'asks': ['Where Sunshards go', 'How a fracture breaks out', 'What the collapse brings'],
         'texts': [
-            'A fracture embeds a Sunshard in every enemy it splashes that holds none. Alone, fractures deal 25% more '
-            'to their host.',
-            '2 sec after a fracture, its shard swings back and strikes the host again for 35% of its damage.',
-            'A Sunshard stays where its host stood for 10 sec: Frostbolt on any enemy within 6 yards of it fractures '
-            'it, for 30% more to the host.',
-            'A fracture on your Moonfire target also deals 45% of your spell power as Arcane damage to it and to '
-            'every enemy the fracture splashes.',
-            'Chain Lightning embeds a Sunshard in every enemy it strikes; their fractures also deal 65% of your '
-            'spell power as Nature damage to the host.',
-            'A fracture also bursts in a 12-yard cone away from you: up to 4 other enemies in it take 60% of the '
-            "host's damage. Alone, the host takes 25% more.",
-            "A fracture also pierces up to 3 enemies behind its host within 15 yards for 110% of the host's damage. "
-            'Alone, the host takes 25% more.',
-            'A fracture leaves scalding ground 6 yards wide for 4 sec: 11% of your spell power as Frostfire damage '
-            'each second to up to 5 enemies.',
-            'Ice Lance fractures a Sunshard too, once every 6 sec.',
-            'A fracture on your Flame Shock target spreads it to every enemy the fracture splashes, once every 6 '
-            'sec, and fractures deal 25% more to a host with your Flame Shock.',
+            'A fracture embeds a Sunshard in every enemy it splashes that has neither a Sunshard nor a Broken Core. '
+            'With no other enemy within 8 yards, it deals 25% more to its target.',
+            "2 sec after a fracture, its shard swings back and strikes the same enemy for 35% of the fracture's "
+            'damage.',
+            'A Sunshard stays where its enemy stood for its 10 sec, even if that enemy dies, and Frostbolt on any '
+            'enemy within 6 yards of it fractures it. Fractures deal 30% more to their target.',
+            'A fracture on an enemy with your Moonfire also deals 45% of your spell power as Arcane damage to it and '
+            'to every enemy the fracture splashes.',
+            'Chain Lightning embeds a Sunshard in every enemy it hits. Fracturing those Sunshards also deals 65% of '
+            'your spell power as Nature damage to their enemy.',
+            'A fracture also bursts in a cone up to 12 yards away from you, hitting up to 4 other enemies for 60% of '
+            "the fracture's damage. With no other enemy within 8 yards, the target takes 25% more.",
+            "A fracture also pierces up to 3 enemies behind its target, within 15 yards, for 110% of the fracture's "
+            'damage. With no other enemy within 8 yards, the target takes 25% more.',
+            'A fracture leaves scalding ground 6 yards around it for 4 sec, dealing 11% of your spell power as '
+            'Frostfire damage each second to up to 5 enemies in it.',
+            'Ice Lance also fractures a Sunshard, once every 6 sec.',
+            'Fractures deal 25% more to an enemy with your Flame Shock, and such a fracture spreads your Flame Shock '
+            'to every enemy it splashes, once every 6 sec.',
             'The collapse deals 50% more damage.',
-            'The collapse fractures one other Sunshard within 8 yards, at half damage. With none, it strikes its '
-            'host for half a fracture.',
+            'The collapse also fractures one other Sunshard within 8 yards at half damage. With none near, it strikes '
+            'its own target for half a fracture (45% of your spell power).',
             '1 sec after the collapse, it strikes again for 60% of its damage on every enemy it hit.',
-            'Ice Lance on a Broken Core deals 70% of your spell power, and to up to 2 other enemies within 6 yards; '
-            'your next Fireball within 6 sec casts 20% faster.',
-            'Frostfire Bolt does both halves: on a Sunshard it fractures it, on a Broken Core it collapses it (and '
-            'embeds), each 15% stronger.',
+            'Ice Lance on a Broken Core deals 70% of your spell power instead of 35%, to it and up to 2 other enemies '
+            'within 6 yards, and your next Fireball within 6 sec casts 20% faster.',
+            'Frostfire Bolt does both jobs, 15% stronger: it fractures a Sunshard, collapses a Broken Core, or embeds '
+            'a Sunshard in an enemy with neither.',
         ],
         'abilities': [
             'Twin',
@@ -950,29 +988,37 @@ BUILT = {
         ],
     },
     32: {
-        'core': "**Eviscerate** calls a **phantom assassin**: 0.6 sec later it strikes for **290%** of Eviscerate's "
-            'damage, sweeping 2 more enemies, and your Energy regenerates 100% faster for 8 sec.',
+        'core': '**Eviscerate** calls a **phantom assassin**: **0.6 sec** later it strikes for **290%** of '
+                "Eviscerate's damage and sweeps up to **2** other enemies for 30% of that. Each strike makes your "
+                '**Energy** regenerate **100%** faster for 8 sec. **Backstab** marks its target so the phantom deals '
+                '**25%** more.',
         'slots': ['Execution Style', 'Timing', 'Aftermath'],
-        'asks': ['How the phantom strikes', 'When the phantom strikes', 'What follows its blow'],
+        'asks': ['How the phantom strikes', 'When the phantom strikes', 'What follows its strike'],
         'texts': [
             "The phantom deals 30% more damage: 377% of Eviscerate's damage.",
-            "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's damage in all (each sweeping).",
-            "The phantom's sweep reaches up to 3 other enemies for 40% of its strike instead of 2 for 30%.",
-            'The phantom on your Frost Fever target also deals 20% of your attack power as Frost damage.',
-            'The phantom on your Flame Shock target also deals 20% of your spell power as Fire damage.',
+            "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's damage in all. Each cut sweeps "
+            'nearby enemies too.',
+            "The phantom's sweep hits up to 3 other enemies for 40% of its strike (116% of Eviscerate's damage each) "
+            'instead of 2 for 30%.',
+            "The phantom's strike on an enemy with your Frost Fever also deals 20% of your attack power as Frost "
+            'damage.',
+            "The phantom's strike on an enemy with your Flame Shock also deals 20% of your spell power as Fire "
+            'damage.',
             'The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and your next Sinister Strike, Backstab, '
             'Hemorrhage or Ghostly Strike within 6 sec costs 10 less Energy.',
-            "The phantom waits 2 sec, then strikes 30% harder: 377% of Eviscerate's damage.",
-            "The phantom leaves a bleed instead: 348% of Eviscerate's damage over 4 sec (its sweep too). Refreshed, "
-            'never stacked.',
-            "The phantom on your Hunter's Mark target also strikes one other enemy within 8 yards for half its damage.",
-            'The phantom on your Corruption target leaves 25% of its damage as Shadow damage over 6 sec.',
-            'If its victim dies first, the phantom strikes the nearest enemy within 10 yards.',
-            'When the phantom strikes, your movement speed rises by 30% for 3 sec.',
-            "Your Backstab's mark makes the phantom deal 40% more damage instead of 25%.",
-            "The phantom's strike while your Renew is on you heals you for 30% of your spell power, once every 10 sec.",
-            "The phantom's strike on your Rend target makes your next Sinister Strike within 6 sec deal 20% more "
-            "damage.",
+            "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% of Eviscerate's damage.",
+            "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's damage over 4 sec, on its sweep "
+            'targets too. A new bleed refreshes the old one rather than stacking.',
+            "The phantom's strike on an enemy with your Hunter's Mark also hits one other enemy within 8 yards for "
+            'half its damage.',
+            "The phantom's strike on an enemy with your Corruption also deals 25% of its damage as Shadow damage over "
+            '6 sec.',
+            'If its target dies before the phantom strikes, it strikes the nearest enemy within 10 yards instead.',
+            'Each phantom strike gives you 30% more movement speed for 3 sec.',
+            "Backstab's mark makes the phantom deal 40% more damage instead of 25%.",
+            'A phantom strike while your Renew is on you heals you for 90% of your spell power, once every 10 sec.',
+            "The phantom's strike on an enemy with your Rend makes your next Sinister Strike within 6 sec deal 20% "
+            'more damage.',
         ],
         'abilities': [
             'Execute',
@@ -1010,30 +1056,33 @@ BUILT = {
         ],
     },
     33: {
-        'core': "**Kill Command** and **Multi-Shot** unleash **Spectral Beasts** in your pet's likeness: each bites "
-                'for 11% of your ranged attack power and tears 2 enemies nearby.',
+        'core': '**Kill Command** and **Multi-Shot** unleash **Spectral Beasts**, ghostly copies of your pet, for '
+                '**10 sec** (up to **8**). Each bites its prey every **1.5 sec** for **11%** of your ranged attack '
+                'power and tears up to **2** enemies near it for 90% as much. During **Bestial Wrath**, a beast joins '
+                'every second.',
         'slots': ['Spectral Beast', 'The Hunt', 'Final Attack'],
-        'asks': ['How the beasts bite', 'How the pack hunts', 'How a beast says farewell'],
+        'asks': ['How the beasts bite', 'How the pack hunts', 'What a beast does as it fades'],
         'texts': [
             'Spectral Beasts bite and tear 25% harder.',
-            "A beast's tear reaches up to 3 other enemies, for 80% of its bite.",
-            'Each bite and tear makes its target bleed for 10% of it every second for 4 sec. Refreshed, never '
-            'stacked.',
-            'Beasts deal 50% more to your marked target instead of 15%.',
-            'Bites on your Frost Fever target also deal 2.5% of your ranged attack power as Frost damage.',
-            'Spectral Beasts bite their first prey 20% harder (they hunt on when it dies).',
-            "Spectral Beasts hunt for 14 sec instead of 10 (Bestial Wrath's for 6 instead of 4).",
-            'Multi-Shot hits up to 4 enemies, a beast at each.',
-            "Arcane Shot's empowered bite deals 80% more instead of 20%.",
-            'Lightning Bolt sends your beasts to its target, their next bite adding 20% of your spell power as '
-            'Nature damage, once every 6 sec.',
-            'As a Spectral Beast fades, it pounces for 150% of a bite (and tears).',
-            'As a Spectral Beast fades, it bites 4 times in a flurry, 40% of a bite each (each tearing).',
-            'As a Spectral Beast fades, Multi-Shot comes back 1 sec sooner.',
-            'As a Spectral Beast fades, it pounces your marked target for 45% of your ranged attack power, and up to 2 '
-            'enemies within 5 yards for half of that.',
-            'As a Spectral Beast fades with your Mend Pet on your pet, it heals your pet for 5% of its health and '
-            'bites for 40% of your ranged attack power (tearing).',
+            "A beast's tear reaches up to 3 other enemies instead of 2, for 80% of its bite instead of 90%.",
+            'Each bite and tear also makes its enemy bleed for 10% of it every second for 4 sec. A new bleed '
+            'refreshes the old one rather than stacking.',
+            "A beast's bite deals 50% more to an enemy with your Hunter's Mark instead of 15%.",
+            'Each bite on an enemy with your Frost Fever also deals 2.5% of your ranged attack power as Frost damage.',
+            'Spectral Beasts bite the first enemy they were sent at 20% harder (they still hunt on when it dies).',
+            "Spectral Beasts hunt for 14 sec instead of 10, and Bestial Wrath's beasts for 6 sec instead of 4.",
+            'Multi-Shot hits up to 4 enemies, sending a beast at each.',
+            "Arcane Shot's stronger next bite deals 80% more instead of 20%.",
+            'Lightning Bolt sends all your beasts to its target, and the next beast bite within 6 sec adds 20% of '
+            'your spell power as Nature damage. Once every 6 sec.',
+            "As a Spectral Beast's time runs out, it pounces for 150% of a bite, tearing nearby enemies too.",
+            "As a Spectral Beast's time runs out, it bites 4 times in a quick flurry, each 40% of a bite and each "
+            'tearing too.',
+            "As a Spectral Beast's time runs out, Multi-Shot's cooldown drops by 1 sec.",
+            "As a Spectral Beast's time runs out, it pounces on the enemy with your Hunter's Mark for 45% of your "
+            'ranged attack power, and up to 2 enemies within 5 yards of it for half that.',
+            "As a Spectral Beast's time runs out with your Mend Pet on your pet, it heals your pet for 15% of its "
+            'maximum health and bites its prey for 40% of your ranged attack power, tearing too.',
         ],
         'abilities': [
             'Alpha',
@@ -1071,38 +1120,42 @@ BUILT = {
         ],
     },
     34: {
-        'core': '**Arcane Blast** grants **Insight**. At 3, your next **Arcane Missiles** is free and fires 2 '
-            'Insight missiles for each, **75%** of a missile each.',
+        'core': '**Arcane Blast** gives you **Arcane Insight** (up to **4**). At **3 or more**, your next **Arcane '
+                'Missiles** spends it all: it costs no mana and fires **2 Insight missiles** for each Insight, each '
+                "**75%** of an Arcane Missile's damage. When it finishes, your next **Arcane Blast** is instant.",
         'slots': ['Invocation', 'Manifestation', 'Adaptation'],
-        'asks': ['How Insight builds', 'How the volley strikes', 'How you cast it'],
+        'asks': ['What gives you more Insight', 'What the Insight missiles do', 'What the empowered channel does'],
         'texts': [
-            'Every third Arcane Blast that hits grants 2 Insight instead of 1.',
-            'A critical Arcane Blast grants 2 more Insight; a critical Arcane Explosion 1 more.',
-            'Insight stacks to 6. Spending 5 or 6 still fires 8 missiles, but each deals 30% more for each Insight '
-            'above 4 (6: 60% more).',
-            'A Lightning Bolt hit on an enemy your Arcane Blast hit in the last 15 sec makes your next Insight '
-            'volley deal 50% more damage (8 sec).',
-            'A Starfire hit grants 2 Insight, once every 6 sec, and your next Arcane Blast within 6 sec deals 50% '
-            'more damage.',
+            'Every third Arcane Blast that hits gives 2 Insight instead of 1.',
+            'A critical Arcane Blast gives 2 extra Insight. An Arcane Explosion that gives Insight and crits gives 1 '
+            'extra.',
+            'Insight stacks up to 6 instead of 4. The volley still caps at 8 missiles, but spending 5 or 6 makes each '
+            'deal 30% more for each Insight above 4 (60% more at 6).',
+            'A Lightning Bolt hit on an enemy your Arcane Blast hit in the last 15 sec makes the Insight missiles of '
+            'your next empowered Arcane Missiles within 8 sec deal 50% more.',
+            'A Starfire hit gives 2 Insight and makes your next Arcane Blast within 6 sec deal 50% more. Once every 6 '
+            'sec.',
             'Insight missiles deal 25% more damage to their target.',
-            'Each Insight missile also hits up to 2 other enemies within 8 yards of its target for 35% of its '
-            'damage. With none near, it deals 25% more instead.',
-            'The Insight missiles leave Arcane Echo on their target: 40% of their damage again, over 6 sec. A new '
-            'Echo keeps what is left of the last.',
-            'A Frostbolt hit grants 1 Insight (once every 8 sec) and readies your next volley (15 sec): it fires 4 '
-            'more Insight missiles, and its first one also hits 2 other enemies within 8 yards for half.',
-            'Finishing an empowered Arcane Missiles charges you for 6 sec: your next Arcane Blast also strikes for '
-            '60% of your spell power, or your next Arcane Explosion bursts for 30% of your spell power on up to 5 '
-            'enemies within 8 yards.',
-            'An empowered Arcane Missiles does not channel: it fires only its Insight missiles, one every 0.3 sec, '
-            '10% stronger, and you keep casting.',
-            'Finishing an empowered Arcane Missiles restores 3% of your maximum mana, and your Arcane Blasts deal '
-            '30% more for 6 sec.',
-            'The Insight missiles all fly as the channel starts, 0.15 sec apart, and deal 20% more damage.',
-            'A Fire Blast within 6 sec of finishing an empowered Arcane Missiles fires 4 Insight missiles at its '
-            'target.',
-            'Finishing an empowered Arcane Missiles while your Lightning Shield is up sends a bolt of 20% of your '
-            'spell power as Nature damage at its target for each Insight spent.',
+            'Each Insight missile also hits up to 2 other enemies within 8 yards of its target for 35% of its damage. '
+            'With no other enemy that close, it deals 25% more instead.',
+            'Insight missiles leave Arcane Echo on their target: 40% of their damage again over 6 sec. A new Echo '
+            'adds to what is left of the last.',
+            'A Frostbolt hit gives 1 Insight (once every 8 sec) and readies your next empowered Arcane Missiles '
+            'within 15 sec: it fires 4 extra Insight missiles, and its first one also hits 2 other enemies within 8 '
+            'yards for half.',
+            'Finishing an empowered Arcane Missiles charges you for 6 sec: your next Arcane Blast also deals 60% of '
+            'your Arcane spell power, or your next Arcane Explosion also deals 30% of it to up to 5 enemies within 8 '
+            'yards.',
+            'An empowered Arcane Missiles does not channel: you fire only its Insight missiles, one every 0.3 sec, '
+            '10% stronger, and you are free to move and cast.',
+            'Finishing an empowered Arcane Missiles restores 3% of your maximum mana, and your Arcane Blasts deal 30% '
+            'more for 6 sec.',
+            'All the Insight missiles fly as the channel starts, 0.15 sec apart, and deal 20% more. Interrupting the '
+            'channel no longer loses them.',
+            'A Fire Blast hit within 6 sec of finishing an empowered Arcane Missiles fires 4 Insight missiles at its '
+            'target (once for each empowered channel).',
+            'Finishing an empowered Arcane Missiles while your Lightning Shield is up strikes its target for 20% of '
+            'your Nature spell power as Nature damage for each Insight spent.',
         ],
         'abilities': [
             'Accelerate',
@@ -1204,39 +1257,41 @@ BUILT = {
         ],
     },
     36: {
-        'core': '**Pyroblast** leaves an **Ember**; **Fire Blast** on it calls a **phoenix** diving from above you '
-            "onto it: **50%** of the Pyroblast's damage, **40%** to every enemy about it, and they burn.",
+        'core': '**Pyroblast** leaves a **Phoenix Ember** on its target for **8 sec**. **Fire Blast** on that enemy '
+                'calls a **phoenix** that dives from behind you onto it, burning the enemies it flies over, striking '
+                "it for **50%** of the Pyroblast's damage and enemies near it for **40%**. Everything it strikes "
+                'catches **Phoenix Burn**.',
         'slots': ['Phoenix', 'Flight', 'Wake'],
-        'asks': ['What wakes in the Ember', 'How it flies', 'What it leaves behind'],
+        'asks': ['How strong the phoenix is', 'How the phoenix flies', 'What it leaves when its flight ends'],
         'texts': [
-            "The phoenix strikes the Ember's target for 35% more: 68% of the Pyroblast's damage.",
-            "The phoenix's path is 6 yards wide instead of 3; enemies under it take 35% of the Pyroblast's damage, "
-            'and its impact 50% instead of 40%.',
-            'Three phoenixes dive instead, each with 40% of the damage (120% in all). Each one whose flight ends '
-            'makes your next Pyroblast cast 5% faster, up to 15%, for 6 sec.',
-            'Released on your Flame Shock target, the phoenix strikes it 35% harder.',
-            "A Lava Burst hit on the Ember's target adds one more bird to that phoenix, with 60% of its damage (one "
-            'for each Ember).',
-            "The phoenix dives twice as fast, 40 yards a second. When its flight ends, Fire Blast's cooldown is 2 "
-            'sec shorter.',
-            "After its strike, the phoenix circles the Ember's target for 2 sec, then strikes it again for 35% of "
-            "the Pyroblast's damage.",
-            "After its strike, the phoenix swoops through up to 2 other enemies within 10 yards of the Ember's "
-            "target, striking each for 40% of the Pyroblast's damage. Alone, it strikes its target 30% harder.",
-            'The first time each bird flies through your Flamestrike, it deals 40% of your spell power as Fire '
-            'damage to up to 4 enemies in it. Alone, it strikes its target 25% harder.',
-            "A Scorch hit on the Ember's target makes all of your next phoenix's hits deal 30% more (8 sec).",
-            "The phoenix leaves a trail of fire for 4 sec: up to 5 enemies on it burn for 12% of the Pyroblast's "
-            "damage every second. Trails don't stack.",
-            'Enemies the phoenix strikes burn for 40% more of that hit over 6 sec. A new burn keeps what is left of '
-            'the last.',
-            "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's damage to up to 5 enemies within 6 "
-            'yards of it. A flock bursts once.',
+            "The phoenix's strike on its target deals 35% more: about 68% of the Pyroblast's damage instead of 50%.",
+            "The phoenix's path is 6 yards wide instead of 3. Enemies it flies over take 35% of the Pyroblast's "
+            'damage instead of 25%, and enemies near its target 50% instead of 40%.',
+            'Three smaller phoenixes dive instead of one, each dealing 40% of the usual damage (120% in all). Each '
+            'one that ends its flight makes your next Pyroblast cast 5% faster, up to 15%, for 6 sec.',
+            "If the Ember's target has your Flame Shock, the phoenix strikes it for 35% more.",
+            "A Lava Burst hit on the Ember's target adds one more, smaller phoenix to the next dive, dealing 60% of "
+            'the usual damage (once for each Ember).',
+            "The phoenix flies twice as fast, 40 yards a second. When its flight ends, your Fire Blast's cooldown is "
+            '2 sec shorter.',
+            'After its strike, the phoenix circles its target for 2 sec, then strikes it again for 35% of the '
+            "Pyroblast's damage.",
+            'After its strike, the phoenix swoops through up to 2 other enemies within 10 yards of its target, '
+            "striking each for 40% of the Pyroblast's damage. Alone, its strike deals 30% more.",
+            'The first time each phoenix flies through your Flamestrike, it deals 40% of your Fire spell power to up '
+            'to 4 enemies in it. Alone, its strike deals 25% more.',
+            "A Scorch hit on the Ember's target makes every hit of your next phoenix deal 30% more (lasts 8 sec).",
+            'The phoenix leaves a trail of fire that lasts 4 sec: each second, up to 5 enemies on it burn for 12% of '
+            "the Pyroblast's damage. Standing on several patches still burns once.",
+            'Every enemy the phoenix hits also burns for 40% of that hit over 6 sec. A new burn adds to what is left '
+            'of the last.',
+            "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's damage on up to 5 enemies within 6 "
+            "yards of it. Ashen Flock's three phoenixes burst only once.",
             "When the phoenix's flight ends, your Flame Shock on its target spreads to up to 4 enemies within 8 "
-            'yards, and its impact deals 30% more to enemies with your Flame Shock. Alone, it strikes your Flame '
-            'Shock target 35% harder.',
-            "When the phoenix's flight ends, it leaves a nest of fire 6 yards wide for 6 sec: every second, 6% of "
-            "the Pyroblast's damage to up to 5 enemies in it.",
+            'yards. Its hits on enemies near its target deal 30% more to those with your Flame Shock. Alone, its '
+            'strike on a Flame Shocked target deals 35% more.',
+            "When the phoenix's flight ends, it leaves a nest of fire for 6 sec: each second, up to 5 enemies within "
+            "6 yards of it take 6% of the Pyroblast's damage.",
         ],
         'abilities': [
             'Talon',
@@ -1274,38 +1329,42 @@ BUILT = {
         ],
     },
     37: {
-        'core': '**Arcane Barrage** sets an **Arcane Orb** loose: a bolt a second, each **bursting** on the enemies '
-            'about its target.',
+        'core': '**Arcane Barrage** sets an **Arcane Orb** loose, once every **12 sec**. For **6 sec** it fires a '
+                "**bolt** every second, **20%** of the Barrage's damage, at its target or the nearest enemy. Each "
+                'bolt **bursts** for **60%** on up to **4** enemies near the one it hits.',
         'slots': ['Orbit', 'Discharge', 'Ending'],
-        'asks': ['Where the Orb goes', 'How it fires', 'How it ends'],
+        'asks': ['How the Orb moves', 'How its bolts hit', 'What it does when its time ends'],
         'texts': [
-            "Each enemy the Orb passes through takes two bolts' damage (40% of the Barrage's damage), once (up to 5).",
-            "The Orb flies to its target's position and stays there. Its bolts deal 20% more to enemies within 5 "
-            'yards of it.',
-            'The Orb circles you, 4 yards out, for 8 sec instead of 6, and its bolts reach 40 yards instead of 10.',
-            "A Lightning Bolt hit on the Orb's target commands a strike of three bolts' worth of Nature damage (it "
-            'bursts like a bolt), once every 4 sec.',
+            "Each enemy the Orb flies through takes 2 bolts' damage (40% of the Barrage's damage), once per enemy, up "
+            'to 5 enemies.',
+            "The Orb flies to its target's spot and stays there. Its bolts deal 20% more to enemies within 5 yards of "
+            'it.',
+            'The Orb circles you for 8 sec instead of 6, and fires its bolts from you at enemies up to 40 yards away '
+            'instead of 10.',
+            "A Lightning Bolt hit on the Orb's target calls down 3 bolts' worth of Nature damage on it, bursting like "
+            'a bolt. Once every 4 sec.',
             "The Orb's bolts deal 30% more to your Moonfire target, and their bursts spread that Moonfire to the "
             'enemies they hit.',
-            "Bolts deal 20% more to the Orb's target.",
-            'Each bolt also strikes up to 2 other enemies in range for 50% of its damage. Alone, it strikes its '
-            'target again for 35%.',
-            'Each bolt becomes a lance that also pierces up to 3 enemies behind its target, for 80% of its damage. '
-            'Alone, bolts deal 15% more.',
-            'While the Orb is out, each Arcane Missile that hits its target makes the Orb fire a bolt too (up to 5 a '
-            'channel).',
-            "A Fire Blast hit on the Orb's target makes the Orb flare: two bolts' worth to every enemy within 8 "
-            'yards of it, once every 8 sec.',
-            "When the Orb's time ends, it explodes for 90% of the Barrage's damage (4.5 bolts) to up to 5 enemies "
+            "The Orb's hits deal 20% more to its target.",
+            "Each bolt also strikes up to 2 other enemies within the Orb's reach for 50% of its damage. With no other "
+            'enemy in reach, it strikes its target again for 35%.',
+            'Each bolt becomes a lance that also pierces up to 3 enemies up to 10 yards behind its target for 80% of '
+            'its damage. With no other enemy within 8 yards of its target, it deals 15% more.',
+            'While the Orb is out, each of your Arcane Missiles that hits its target makes the Orb fire an extra bolt '
+            'at it (up to 5 for each channel).',
+            "A Fire Blast hit on the Orb's target makes the Orb flare: 2 bolts' worth of damage to every enemy within "
+            '8 yards of the Orb. Once every 8 sec.',
+            "When the Orb's time ends, it explodes for 4.5 bolts (90% of the Barrage's damage) on up to 5 enemies "
             'within 8 yards.',
-            "When the Orb's time ends, it fires 3 last bolts at your target (else its own), each 26% of the "
-            "Barrage's damage, bursting like any bolt.",
-            "When the Orb's time ends, it leaves a field 6 yards wide for 6 sec: every second, 80% of a bolt's "
-            'damage to up to 5 enemies in it.',
-            "Each Arcane Blast hit on the Orb's target (and Arcane Explosion near it, at most every 2 sec) charges "
-            'it, up to 5. When its time ends, it bursts for 1.5 bolts a charge on up to 5 enemies within 8 yards.',
-            "When the Orb's time ends, a smaller Orb splits off and fires 4 more bolts, one a second, at 85% (they "
-            'burst too).',
+            "When the Orb's time ends, it fires 3 last bolts at your current target (else its own), each worth 1.3 "
+            "bolts (26% of the Barrage's damage) and bursting like any bolt.",
+            "When the Orb's time ends, it leaves a field for 6 sec: each second, up to 5 enemies within 6 yards of it "
+            'take 80% of a bolt.',
+            "Each Arcane Blast hit on the Orb's target, and each Arcane Explosion within 8 yards of it (once every 2 "
+            'sec), gives it a charge, up to 5. When its time ends, it bursts for 1.5 bolts per charge on up to 5 '
+            'enemies within 8 yards.',
+            "When the Orb's time ends, it shrinks and lasts 4 sec longer, firing 4 more bolts, one a second, at 85% "
+            'strength. They burst too.',
         ],
         'abilities': [
             'Wander',
@@ -1343,29 +1402,38 @@ BUILT = {
         ],
     },
     38: {
-        'core': '**Prayer of Mending** places a **Guiding Star**: every 2 sec it heals its bearer, **growing** on the '
-            'same ally. Only **Greater Heal** moves it.',
+        'core': '**Prayer of Mending** places a **Guiding Star** on its target for **12 sec**: it heals them every '
+                '**2 sec** for **135%** of a Prayer of Mending, each heal **10%** stronger than the last (up to '
+                '**30%**). Only **Greater Heal** on another ally moves it there.',
         'slots': ['Radiance', 'Guidance', 'Farewell'],
-        'asks': ['How the star heals', 'How it serves its bearer', 'How it says farewell'],
+        'asks': ["What the star's heals do",
+                 'What your other heals do with the star',
+                 'What the star does when it ends'],
         'texts': [
-            "The star's pulses heal 30% more.",
-            'Each pulse also heals the most injured other ally within 10 yards for 50% of it.',
-            'Once the star has grown in full, each pulse and arrival also shields its bearer for 50% of its healing.',
-            'Each pulse on your Earth Shield target also heals one injured ally within 10 yards for 25% of your spell '
-            'power. No Earth Shield charge is used.',
-            'Pulses on your Rejuvenation target heal 35% more and make that Rejuvenation last 1 sec longer.',
-            'The star grows up to 60% instead of 30%.',
-            "Flash Heal on the star's bearer makes it pulse at once, once every 4 sec.",
-            'Every third pulse also heals the most injured ally within 15 yards of the bearer for a pulse. If the '
-            'bearer dies, the star moves on to that ally.',
-            "Chain Heal on the star's bearer carries its light: each ally it jumps to is healed for 75% of a pulse.",
-            "Holy Shock on the star's bearer makes it pulse at once for 90%.",
-            "When the star's 12 sec end, it heals its bearer for 2.5 grown pulses at once.",
-            "When the star's 12 sec end, it leaves Afterglow on its bearer: 3.25 grown pulses over 8 sec.",
-            "When the star's 12 sec end, it shields its bearer for 2.5 grown pulses, and they move 30% faster.",
-            "When the star's 12 sec end, if its bearer has your Riptide, it heals them for 2.5 grown pulses.",
-            "When the star's 12 sec end, your Renew on its bearer lasts 4 sec longer, and they are healed for 2 grown "
-            'pulses.',
+            'Star heals heal 30% more.',
+            'Each star heal also heals the most injured other ally within 10 yards of the bearer for 50% of it.',
+            "Once the star's growth is at its maximum, each star heal also shields the bearer for 50% of that heal "
+            'for 6 sec.',
+            'Each star heal on your Earth Shield target also heals one injured ally within 10 yards of them for 62.5% '
+            'of a star heal (before growth). No Earth Shield charge is used.',
+            'Star heals on your Rejuvenation target heal 35% more, and each makes that Rejuvenation last 1 sec '
+            'longer, up to 4 sec more for each cast.',
+            "The star's growth goes up to 60% instead of 30% (six heals in a row).",
+            "Flash Heal on the star's bearer makes the star heal them at once, without delaying its next regular "
+            'heal. Once every 4 sec.',
+            'Every third star heal also heals the most injured ally within 15 yards of the bearer for the same '
+            'amount. If the bearer dies, the star moves to that ally instead of fading.',
+            "Chain Heal cast on the star's bearer also heals each ally it jumps to for 75% of a star heal.",
+            "Holy Shock on the star's bearer makes the star heal them at once for 90% of a star heal.",
+            "When the star's 12 sec run out, it heals its bearer at once for 2.5 star heals, at their grown size.",
+            "When the star's 12 sec run out, it leaves Afterglow on its bearer: 3.25 star heals, at their grown size, "
+            'spread over 8 sec.',
+            "When the star's 12 sec run out, it shields its bearer for 2.5 star heals, at their grown size, for 6 "
+            'sec, and they move 30% faster for 3 sec.',
+            "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and "
+            'refreshes your Riptide on them to its full time (or places it, if you know Riptide).',
+            "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and "
+            'refreshes your Renew on them to its full time (or places it, if you know Renew).',
         ],
         'abilities': [
             'Steady',
@@ -1403,39 +1471,41 @@ BUILT = {
         ],
     },
     39: {
-        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on the same enemy for '
-            "**75%** of the Starfire's damage and strikes 2 more nearby; **Wrath** on its prey calls it back.",
+        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **75%** of '
+                "the Starfire's damage, hits up to **2** enemies near it for 30% of that, and leaves **Moonlit "
+                'Prey**. **Wrath** on Moonlit Prey calls the owl back for **30%** of your spell power.',
         'slots': ['Guardian', 'Descent', 'Blessing'],
-        'asks': ['What the owl is', 'When it dives', 'What it leaves behind'],
+        'asks': ['What kind of owl comes', 'When and where the owls strike', 'What the owls give you'],
         'texts': [
-            "Owls deal 20% more damage to their target: 90% of the Starfire's damage.",
-            "Each dive strikes up to 4 other enemies within 6 yards for 35% of its damage (instead of the core's 2 at "
-            '30%).',
-            "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all), each strike with the "
-            "core's cleave, laying Moonlit Prey once. The last strike makes your next Starfire cost 20% less mana.",
-            "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead: it strikes your marked target at "
-            "once, after 3 sec and after 6 sec, for 45% of an owl's damage each, following your mark. Starfire "
-            "while it hunts calls an owl as usual.",
-            "Half of each owl's dive is Frost damage, and 1 sec later it strikes again for 20% as Frost. A Frostbolt "
-            "hit on an owl's target before it dives bursts for 25% of your spell power on it and up to 2 other "
-            'enemies within 6 yards, once for each owl.',
-            'Owls dive 0.1 sec after Starfire instead of 1. Each dive makes your next Starfire cast 10% faster.',
-            'Owls wait 3 sec, then dive for 20% more damage.',
-            'Owls deal 15% more damage to your Moonfire target and extend that Moonfire by 4 sec instead of 2, up to 8 '
-            'sec for each cast.',
-            "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl or Sentinel is out, commands it "
-            "to strike that target for 25% of your spell power, once every 6 sec.",
-            'The return strike also deals 15% of your spell power as Nature damage to up to 4 other enemies within 6 '
-            'yards.',
-            "An owl's strike wounds its target for 60% of it again over 6 sec. A new wound keeps what is left of the "
-            'last.',
+            "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby enemies "
+            'are unchanged.',
+            'Each dive strikes up to 4 other enemies within 6 yards for 35% of its damage, instead of 2 for 30%.',
+            'Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike hits '
+            'nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 sec cost '
+            '20% less mana.',
+            "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead of an owl: it strikes your marked "
+            "target at once, after 3 sec and after 6 sec, each for 45% of an owl's damage, following the mark. While "
+            'it hunts, Starfire calls owls as usual.',
+            'Half of each dive is Frost damage, and 1 sec later the owl strikes again for 20% of the dive as Frost. A '
+            'Frostbolt hit on an enemy an owl is about to dive on bursts for 25% of your Frost spell power on it and '
+            'up to 2 others within 6 yards (once per owl).',
+            'Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec cast '
+            '10% faster.',
+            'Owls wait 3 sec instead of 1, then dive for 20% more damage.',
+            'Owls dive 15% harder on your Moonfire target and make that Moonfire last 4 sec longer instead of 2, up '
+            'to 8 sec more for each cast.',
+            "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl is waiting to dive or a "
+            'Sentinel is hunting, makes it strike that target for 25% of your Arcane spell power. Once every 6 sec.',
+            'The return strike also deals 15% of your Nature spell power to up to 4 other enemies within 6 yards.',
+            'Each owl strike wounds its target for 60% of that strike again over 6 sec. A new wound adds to what is '
+            'left of the last.',
             'Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
-            "Your Wrath on Moonlit Prey also calls an owl (for 65% of the Wrath's damage), and the return strike makes "
-            'your next Wrath on that target within 5 sec deal 25% more.',
-            "An owl or Sentinel striking your Hunter's Mark target lays Exposed Prey (6 sec, once every 4 sec): your "
-            'next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or Steady Shot on it deals 50% '
-            'of your spell power more.',
-            'Every second owl dives twice, the second dive 0.5 sec after the first.',
+            "Your Wrath on Moonlit Prey also calls an owl that dives for 65% of that Wrath's damage, and the return "
+            'strike makes your next Wrath on that enemy within 5 sec deal 25% more.',
+            "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once every 4 "
+            'sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or Steady Shot on it '
+            'deals an extra 50% of your Arcane spell power.',
+            'Every second owl dives twice: a second full dive 0.5 sec after the first.',
         ],
         'abilities': [
             'Pierce',
@@ -1473,33 +1543,37 @@ BUILT = {
         ],
     },
     40: {
-        'core': '**Wrath** leaves **Sunlight**; **Starfire** on it collides for **100%** of your spell power and '
-            'splashes 4 more, leaving **Moonlight**; **Wrath** on that flares on 5 and leaves Sunlight again.',
+        'core': '**Wrath** leaves **Sunlight**. **Starfire** on Sunlight **collides** for **100%** of your Arcane '
+                'spell power (**90%** to 4 enemies near it) and leaves **Moonlight**. **Wrath** on Moonlight '
+                '**flares** for **40%** of your Nature spell power (**75%** to 4 near it) and leaves Sunlight again.',
         'slots': ['Collision', 'Alignment', 'Flare'],
-        'asks': ['How the energies collide', 'How the marks align', 'How the sequence ends'],
+        'asks': ['What the collision does', 'What changes between your casts', 'What the flare does'],
         'texts': [
-            'The collision deals 40% more damage: 140% of your Arcane spell power.',
-            "The collision's and the flare's splashes deal 30% more and reach 12 yards.",
-            'Instead of a hit, the collision ruptures every enemy it strikes for 150% of its damage over 6 sec. A new '
-            'rupture keeps what is left of the last; a flare on it deals its next tick at once.',
+            'The collision deals 40% more: 140% of your Arcane spell power.',
+            "The collision's and the flare's hits on nearby enemies deal 30% more and reach 12 yards instead of 8.",
+            'Instead of hitting at once, the collision ruptures each enemy it strikes for 150% of that hit over 6 '
+            "sec. A new rupture adds to what is left of the last. A flare on a ruptured enemy deals the rupture's "
+            'next second of damage at once.',
             'A collision on your Flame Shock target also deals 45% of your Fire spell power as Fire damage to every '
-            'enemy it strikes.',
-            '2 sec after a collision, an aftershock strikes up to 5 enemies near its target for 30% of it.',
-            'Your marks last 22 sec instead of 18. Each second Sunlight was on its target adds 5% to the collision, up '
-            'to 25%.',
-            "The collision's splash leaves Moonlight on the enemies it strikes for 6 sec; your flare's splash on a "
-            'Moonlit enemy deals 80% more and spends it.',
+            'enemy the collision strikes.',
+            '2 sec after a collision, an aftershock hits up to 5 enemies within 8 yards of its target for 30% of the '
+            "collision's damage.",
+            'Sunlight and Moonlight last 22 sec instead of 18. Each full second Sunlight was on an enemy adds 5% to '
+            'the collision on it, up to 25%.',
+            "The collision leaves Moonlight for 6 sec on the nearby enemies it hits that carry no mark. Your flare's "
+            'hit on a nearby enemy with Moonlight deals 80% more and uses up that Moonlight.',
             'Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster.',
-            "Lightning Bolt's flare deals 100% instead of 75% and leaves Sunlight.",
-            'A collision on your Moonfire target spreads that Moonfire, for what is left of it, to every enemy its '
-            'splash strikes that lacks it.',
-            'The flare deals 80% more damage: 72% of your Nature spell power.',
+            "Lightning Bolt's flare deals 100% of a normal flare instead of 75%, and leaves Sunlight.",
+            'A collision on your Moonfire target spreads that Moonfire, with the time it has left, to every nearby '
+            'enemy the collision hits that does not have it.',
+            'The flare deals 80% more: 72% of your Nature spell power.',
             'Each flare makes your next Starfire within 5 sec cast 50% faster and cost 20% less mana.',
-            'Each flare leaves a field 6 yards wide for 4 sec: every second, 12% of your Arcane spell power to up to '
-            '5 enemies in it. Fields overlap.',
-            'Flares on your Insect Swarm target deal 40% more, and spread that Insect Swarm, for what is left of it, '
-            'to up to 4 enemies within 8 yards that lack it.',
-            'Every third flare also collides on its target (the splash included), without spending or leaving marks.',
+            'Each flare leaves a field for 4 sec: each second, up to 5 enemies within 6 yards of it take 12% of your '
+            'Arcane spell power. Up to 4 fields can be out at once.',
+            'Flares on your Insect Swarm target deal 40% more and spread that Insect Swarm, with the time it has '
+            'left, to up to 4 enemies within 8 yards that lack it.',
+            'Every third flare also sets off a collision on its target (nearby hits included), without using up or '
+            'leaving Sunlight or Moonlight.',
         ],
         'abilities': [
             'Align',
@@ -1537,29 +1611,33 @@ BUILT = {
         ],
     },
     41: {
-        'core': "**Barkskin** in Bear Form raises **Ursoc's Guard** (16% of your health); **Maul** releases the "
-            '**impact**: **75%** of your attack power plus all it absorbed, and the guard stays.',
+        'core': "**Barkskin** in Bear Form raises **Ursoc's Guard** for **16 sec**, absorbing **48%** of your maximum "
+                'health. **Maul** releases the **impact**: **75%** of your attack power plus everything the guard has '
+                'absorbed, on up to **3** enemies in front of you. The guard stays up.',
         'slots': ['Impact', 'Guard', 'Resolve'],
-        'asks': ['How the impact lands', 'How the guard holds', 'What it leaves behind'],
+        'asks': ['What the impact does', 'How the guard grows and protects', 'What the impact gives back'],
         'texts': [
             'The impact deals 30% more damage.',
-            'The impact strikes up to 6 enemies instead of 3.',
-            'The impact comes when the guard is used up or runs out instead of with Maul, for 125% of its damage (it '
-            'counts all the guard absorbed).',
-            'Your Earth Shield healing you during the guard makes the impact deal 20% more. No extra charge is used.',
+            'The impact hits up to 6 enemies instead of 3.',
+            'Maul no longer releases the impact. It comes on its own when the guard is used up or runs out, deals 25% '
+            'more, and counts everything the guard absorbed.',
+            'If your Earth Shield heals you during the guard, the impact deals 20% more. No extra Earth Shield charge '
+            'is used.',
             'Thunder Clap during the guard makes the impact also deal 20% of your attack power as Nature damage to '
             'each enemy it hits.',
-            'Every Swipe in the guard adds its 3% of your maximum health, up to 3 times a guard.',
-            'The guard absorbs 20% more.',
-            "Mangle's mark has its target deal you 11% less instead of 5%.",
-            "The impact on your Mangle target makes it bleed for 30% of the impact's damage over 6 sec.",
-            'Earth Shock in the guard adds 4% of your maximum health to it, once a guard.',
-            'The impact generates 50% more threat.',
-            'The impact heals you for 20% of its damage, up to 3% of your maximum health.',
+            'Swipe adds its 9% of your maximum health to the guard up to 3 times per guard instead of once.',
+            'The guard absorbs 20% more when raised: 57.6% of your maximum health.',
+            "An enemy with Mangle's mark deals you 11% less damage instead of 5%.",
+            "The impact makes each enemy it hits that has your Mangle bleed for 30% of the impact's damage over 6 "
+            'sec.',
+            'Earth Shock during the guard adds 12% of your maximum health to it, once per guard.',
+            'The impact causes 50% more threat.',
+            'The impact heals you for 30% of the damage the impact deals, up to 9% of your maximum health.',
             'After the impact, your next Maul within 6 sec deals 20% more damage.',
-            'The impact while your Regrowth is on you heals you for 60% of your spell power, up to 6% of your '
+            'An impact while your Regrowth is on you heals you for 180% of your Nature spell power, up to 18% of your '
             'maximum health.',
-            'Barkskin while your Rejuvenation is on you also shields you for 6% of your maximum health for 4 sec.',
+            'Barkskin in Bear Form while your Rejuvenation is on you also shields you for 18% of your maximum health '
+            'for 4 sec.',
         ],
         'abilities': [
             'Crush',
@@ -1598,28 +1676,31 @@ BUILT = {
     },
     42: {
         'core': '**Sinister Strike** becomes **Sabre Slash**, **Arcane Shot** becomes **Pistol Shot** and **Rapid '
-            'Fire** becomes **Broadside**; every third Slash readies **Opening Shot** for the pistol.',
+                'Fire** becomes **Broadside**. Every **third** Sabre Slash readies **Opening Shot**, which lets you '
+                'fire Pistol Shot: **110%** of your attack power and a combo point. **Broadside** spends combo points '
+                'on **three** exploding blasts.',
         'slots': ['Pistol', 'Powder', 'Footwork'],
-        'asks': ['How the pistol fires', 'What the powder adds', 'How you move'],
+        'asks': ['How Pistol Shot fires', 'What boosts your shots and slashes', 'What Pistol Shot gives you'],
         'texts': [
             'Pistol Shot deals 40% more damage.',
-            'Pistol Shot fires twice, 65% of its damage each; only the first grants a combo point.',
-            'Pistol Shot spreads in a cone: up to 3 other enemies in front of you, as far as 10 yards past its target, '
-            'take half its damage.',
-            "Fire Blast's powder explosion deals 35% more damage and hits up to 5 enemies.",
-            'Pistol Shot while your Lightning Shield is up also deals 25% of your spell power as Nature damage to its '
-            'target.',
+            'Pistol Shot fires twice, 0.25 sec apart, each for 65% of its damage; it still grants only 1 combo point.',
+            'Pistol Shot spreads in a cone: up to 3 other enemies in front of you, as far as 10 yards past its '
+            'target, take half its damage.',
+            "Fire Blast's powder explosion deals 35% more and hits up to 5 enemies instead of 3.",
+            'Pistol Shot while your Lightning Shield is up also deals 25% of your Nature spell power as Nature damage '
+            'to its target.',
             'The Sabre Slash after a Pistol Shot deals 30% more instead of 15%.',
-            'Eviscerate while Opening Shot is ready makes your next Pistol Shot deal 15% more for each combo point '
-            'instead of 10% (75% at most).',
-            "Fire Blast's powder explosion deals 25% more damage and hits up to 5 enemies.",
+            'Eviscerate while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point instead '
+            'of 10% (up to 75%).',
+            "Fire Blast's powder explosion deals 25% more and hits up to 5 enemies instead of 3. It does not add to "
+            'Flame Pistol.',
             "Pistol Shot on your Hunter's Mark target makes your next Sabre Slash within 6 sec deal 25% more damage.",
-            'Pistol Shot on your Frost Fever target bursts for 20% of your attack power as Frost damage on up to 3 '
-            'enemies within 6 yards, once every 8 sec.',
-            'Every second Sabre Slash readies Opening Shot instead of every third.',
+            'Pistol Shot on an enemy with your Frost Fever bursts for 20% of your attack power as Frost damage on up '
+            'to 3 enemies within 6 yards of it. Once every 8 sec.',
+            'Every second Sabre Slash that hits readies Opening Shot, instead of every third.',
             'Pistol Shot makes you move 25% faster for 4 sec.',
-            'Pistol Shot gives its 10 Energy back when it hits, once every 6 sec.',
-            'Pistol Shot while your Renew is on you heals you for 30% of your spell power, once every 10 sec.',
+            'Pistol Shot gives back its 10 Energy, once every 6 sec.',
+            'Pistol Shot while your Renew is on you heals you for 90% of your Holy spell power. Once every 10 sec.',
             'Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more damage.',
         ],
         'abilities': [
@@ -1658,35 +1739,39 @@ BUILT = {
         ],
     },
     43: {
-        'core': '**Stormbringer**: your swings can reset **Stormstrike**. **Molten Charge**: Stormstrike empowers your '
-                'next **Lava Lash**, and **Flame Shock** can reset it. **Eruption**: Lava Lash on a Stormstruck '
-                'enemy erupts around it.',
+        'core': '**Stormbringer**: your swings can reset **Stormstrike** (**20%**). **Molten Charge**: Stormstrike '
+                'makes your next **Lava Lash** deal **40%** more, and **Flame Shock** can reset Lava Lash. '
+                '**Eruption**: Lava Lash on an enemy you Stormstruck hits enemies near it for **55%** of your attack '
+                'power. Your melee abilities also strike with **Lightning Shield**.',
         'slots': ['Stormstrike', 'Lava Lash', 'Storm'],
-        'asks': ['How Stormstrike lands', 'How Lava Lash lands', 'What the storm gives'],
+        'asks': ['What Stormstrike does', 'What Lava Lash does', 'What the resets and strikes give you'],
         'texts': [
-            'Stormstrike becomes Thunderbomb: a bomb thrown at an enemy up to 20 yards away that bursts after 1 sec '
-            'for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Stormbringer resets it.',
-            'Stormstrike spends up to 3 of your Lightning Shield charges (never the last), each a discharge at its '
-            'target.',
+            'Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 sec '
+            'later for 65% of your weapon damage as Nature damage to up to 10 enemies within 8 yards. Each enemy hit '
+            'counts as hit by Stormstrike, and Stormbringer resets it.',
+            'Stormstrike uses up to 3 of your Lightning Shield charges, never the last one, each striking its target '
+            'with a discharge.',
             'Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target.',
-            'Stormstrike strikes its target twice more over 2 sec, each for 40% of its damage as Nature damage.',
+            'Stormstrike strikes its target twice more, 1 sec apart, each for 40% of its damage as Nature damage.',
             "Stormbringer's chance is 45% instead of 20%.",
-            'Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to up to 8 enemies in a 10 '
-            'yard cone before you, spreading your Flame Shock to every one of them.',
-            'Lava Lash spreads your Flame Shock from its target to up to 4 enemies within 8 yards.',
+            'Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to up to 8 enemies in a '
+            '10-yard cone in front of you, and your Flame Shock on any of them spreads to all of them.',
+            'Lava Lash spreads your Flame Shock from its target to up to 4 enemies within 8 yards that lack it.',
             'Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each other enemy '
-            'its Eruption hits for a quarter of that. A new burn keeps what is left of the last.',
-            'Flame Shock resets Lava Lash 60% of the time instead of 25%, and a reset Lava Lash deals 60% more.',
-            "Lava Lash deals 100% of your last Stormstrike's damage again as Fire damage, and 40% of that to each "
-            "other enemy its Eruption hits.",
-            'Stormstrike and Lava Lash raise the Stormfront around you for 16 sec: every 2 sec, 8% of your attack '
+            'its Eruption hits for a quarter of that. A new burn adds to what is left of the last.',
+            "Flame Shock finishes Lava Lash's cooldown 60% of the time instead of 25%, and a Lava Lash reset this way "
+            'deals 60% more.',
+            "Lava Lash deals your last Stormstrike's damage again as Fire damage to its target, and 40% of that to "
+            'each other enemy its Eruption hits.',
+            'Stormstrike and Lava Lash raise a storm around you for 16 sec: every 2 sec it deals 8% of your attack '
             'power as Nature damage to up to 5 enemies within 8 yards.',
-            'Alternating Stormstrike and Lava Lash gives you a stack of Tempo: 4% more damage each, up to 5, for 10 '
-            'sec.',
-            'Each reset of Stormstrike or Lava Lash gives you 40% melee haste for 6 sec.',
-            'Each reset of Stormstrike or Lava Lash gives you 3 stacks of Maelstrom Weapon.',
-            "Each of the rune's discharges also strikes up to 3 other enemies within 8 yards of its target for half "
-            "its damage.",
+            'Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack of '
+            'Tempo for 10 sec: 4% more damage each, up to 5 stacks.',
+            'Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, your melee attack speed rises by '
+            '40% for 6 sec.',
+            'Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, you gain 3 stacks of Maelstrom '
+            'Weapon.',
+            'Each discharge also strikes up to 3 other enemies within 8 yards of its target for half its damage.',
         ],
         'abilities': [
             'Replaces',
@@ -1724,31 +1809,36 @@ BUILT = {
         ],
     },
     44: {
-        'core': 'Your **Fire Blast**, in Cat Form too, ignites your **Rake** or **Rip** victim: **Cinder Wound**, '
-            '70% of your attack power plus 100% of your spell power over 6 sec.',
+        'core': '**Fire Blast** works in Cat Form: on your **Rake** or **Rip** victim it ignites **Cinder Wound**, '
+                '**70%** of your attack power plus **100%** of your spell power as Fire over **6 sec**. **Shred** and '
+                '**Ferocious Bite** feed it. **Flame Shock** turns your next **Claw** into **Blazing Strike** or your '
+                'next **Swipe** into **Fiery Explosion**.',
         'slots': ['Ignition', 'Claws', 'Instinct'],
-        'asks': ['How the wound burns', 'What your claws add', 'What the hunt gives'],
+        'asks': ['What the wound or Blazing Strike adds', 'How the fire spreads and bites', 'What the fire gives back'],
         'texts': [
             'Cinder Wound deals 30% more damage.',
-            'Blazing Strike hits up to 2 other enemies within 5 yards for half its damage; with none near, its target '
-            'takes 25% more.',
+            'Blazing Strike hits up to 2 other enemies within 5 yards for half its damage, instead of one for its '
+            'full damage. With no other enemy that close, its target takes 25% more.',
             'Cinder Wound deals 15% more damage.',
-            'Blazing Strike on your Flame Shock target deals 25% more as Fire damage.',
+            'Blazing Strike on your Flame Shock target deals 25% more, as extra Fire damage.',
             'Fire Blast on your Frost Fever target also deals 20% of your attack power as Frost damage, once every 6 '
             'sec.',
-            'Fire Blast makes you move 20% faster for 4 sec, and your next Shred within 6 sec gives 10 Energy back.',
-            'Ferocious Bite on your Cinder Wound deals its next tick at once, without adding a tick.',
-            "Flame Shock's spread reaches 3 enemies instead of 1.",
-            'Pyroblast on your Cinder Wound target bursts for 40% of your spell power as Fire damage, once every 8 '
-            'sec.',
-            'Swipe spreads half of what is left of a Cinder Wound in its reach to one more enemy within 8 yards, once '
-            'every 8 sec.',
+            'Fire Blast makes you move 20% faster for 4 sec, and your next Shred within 6 sec gives you 10 Energy '
+            'back.',
+            "Ferocious Bite on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound loses that "
+            'hit, so it deals the same damage, sooner.',
+            'Fire Blast on your Flame Shock target copies its Cinder Wound to up to 3 enemies instead of 1.',
+            'Pyroblast works in Cat Form. Pyroblast on your Cinder Wound target bursts for 40% of your spell power as '
+            'Fire damage, once every 8 sec.',
+            'Swipe with an enemy that has your Cinder Wound within 8 yards copies half of what is left of it to one '
+            'more enemy within 8 yards of that one, once every 8 sec.',
             'Igniting a Cinder Wound gives you 10 Energy, once every 8 sec.',
-            'Blazing Strike deals 40% more damage to its target, as Fire.',
-            'When a Cinder Wound runs out, it deals 20% of your attack power as Fire damage to its target.',
-            'Fire Blast on a bleeding enemy while your Rejuvenation is on you heals you for 2% of your maximum health, '
-            'once every 10 sec.',
-            'Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more damage.',
+            'Blazing Strike deals 40% more damage to its target, as extra Fire damage.',
+            'When a Cinder Wound runs out on a living enemy, it deals 20% of your attack power as Fire damage to it.',
+            'Fire Blast on a bleeding enemy while your Rejuvenation is on you heals you for 6% of your maximum '
+            'health, once every 10 sec.',
+            'Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more damage, as '
+            'extra Fire damage.',
         ],
         'abilities': [
             'Cinder',
@@ -1786,28 +1876,35 @@ BUILT = {
         ],
     },
     45: {
-        'core': 'Your **Icy Touch**, in Cat Form too, lays **Frozen Prey**; your next **Shred** or **Mangle** '
-            'shatters it for 200% of your attack power as Frost damage.',
+        'core': '**Icy Touch**, in Cat Form too, lays **Frozen Prey** on an enemy for 16 sec; your next **Shred** or '
+                '**Mangle** on it shatters it for **200%** of your attack power as Frost. With your **Rake** there, '
+                'the shatter leaves **Frozen Wound**. **Frostbolt** makes the shatter **15%** stronger; **Frost '
+                'Shock** turns your next **Claw** into **Frostfang Strike**.',
         'slots': ['Shatter', 'Hunt', 'Instinct'],
-        'asks': ['How the prey shatters', 'How you mark the hunt', 'What the shatter leaves'],
+        'asks': ['What makes the shatter hit harder', 'What else feeds the hunt', 'What the shatter gives you'],
         'texts': [
             'The shatter deals 15% more damage.',
             'The shatter deals 45% more to an enemy below 35% health.',
-            'The shatter also hits up to 3 other enemies within 8 yards for 40% of its damage.',
-            'The shatter while your Lightning Shield is up also deals 20% of your spell power as Nature damage.',
-            'The shatter on your Flame Shock target also deals 20% of your spell power as Fire damage.',
-            'Frozen Wound deals 100% more damage.',
+            'The shatter also hits up to 3 other enemies within 8 yards of its target for 40% of its damage.',
+            'A shatter while your Lightning Shield is on you also deals 20% of your spell power as Nature damage.',
+            'Flame Shock works in Cat Form. A shatter on your Flame Shock target also deals 20% of your spell power '
+            'as Fire damage.',
+            'Frozen Wound deals 100% more damage: 50% of your attack power over 6 sec.',
             'Ferocious Bite on your Frozen Wound also deals 20% of your attack power as Frost damage for each combo '
             'point.',
-            "Frostbolt's empowering makes the shatter deal 20% more instead of 15%.",
-            "The shatter on your Hunter's Mark target also hits one other enemy within 8 yards for half its damage.",
-            'The shatter on your Moonfire target extends that Moonfire by 2 sec, up to 6 sec for each cast.',
-            'Frost Shock also chills your next Swipe: it becomes Glacial Burst, 100% of your attack power as Frost '
-            'damage to up to 8 enemies within 8 yards, each slowed 50% for 4 sec. It does not shatter.',
-            'Shattering gives you 8 Energy, once every 9 sec.',
-            'Shattering slows the enemy by 30% for 3 sec, and your next Shred deals 30% more damage.',
-            'Shattering while your Rejuvenation is on you heals you for 2% of your maximum health, once every 10 sec.',
-            'Shattering a mark your Frostbolt empowered makes your next Shred within 6 sec cost 5 less Energy.',
+            'Frostbolt works in Cat Form, and a Frostbolt on your Frozen Prey makes the shatter deal 20% more instead '
+            'of 15%.',
+            "A shatter on your Hunter's Mark target also hits one other enemy within 8 yards for half its damage.",
+            'Moonfire works in Cat Form. A shatter on your Moonfire target makes that Moonfire last 2 sec longer, up '
+            'to 6 sec more for each cast.',
+            'Frost Shock also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes Glacial '
+            'Burst, 100% of your attack power as Frost damage to up to 8 enemies within 8 yards, each slowed by 50% '
+            'for 4 sec. It does not shatter Frozen Prey.',
+            'Shattering Frozen Prey gives you 8 Energy, once every 9 sec.',
+            'Shattering slows the enemy by 30% for 3 sec, and your next Shred within 10 sec deals 30% more damage.',
+            'Shattering while your Rejuvenation is on you heals you for 6% of your maximum health, once every 10 sec.',
+            'Frostbolt works in Cat Form. Shattering a Frozen Prey your Frostbolt hit makes your next Shred within 6 '
+            'sec cost 5 less Energy.',
         ],
         'abilities': [
             'Fang',
@@ -1848,30 +1945,37 @@ BUILT = {
 
 BUILT.update({
     46: {
-        'core': '**Blood Boil** links up to 5 enemies to you; **7.5%** of the damage you deal them heals you; **Blood '
-            '**Strike** on a link strikes it and pulses to the rest; **Death Strike** becomes **Sanguine Recall**.',
+        'core': '**Blood Boil** links up to **5** enemies to you for 10 sec; **22.5%** of the damage you deal them '
+                'heals you. **Blood Strike** on a linked enemy adds **Crimson Strike** and a **Communion Pulse** to '
+                'the other links. **Death Strike** becomes **Sanguine Recall**: Shadow damage to every link and an '
+                'absorb.',
         'slots': ['Communion', 'Reclamation', 'Recall'],
-        'asks': ['How the links hold', 'What the blood gives back', 'What the Recall gives'],
+        'asks': ['How your links hold', 'What your strikes on links add', 'What Sanguine Recall gives'],
         'texts': [
-            'Your selected linked enemy deals 5% less damage to you while within 20 yards.',
-            "Up to 8 enemies are linked, and the rune's own strikes on links deal 12% more.",
-            'Links last 15 sec and reach 30 yards, and Crimson Strike deals 80% of your attack power.',
-            'Crimson Communion also lays your Corruption on a linked enemy, once every 18 sec.',
-            'Mangle on a linked enemy also strikes and pulses, as Blood Strike does (sharing its 2 sec).',
-            'Blood Reclamation heals 9% of the damage.',
-            'Blood Strike also leaves 35% of your attack power as Shadow damage over 4 sec on its linked victim. A '
-            'refresh keeps what is unpaid.',
-            'Communion pulses make their enemies deal 8% less magic damage to you for 4 sec.',
-            'A Blood Strike on your Rend target also deals 25% of your attack power as Physical damage.',
-            'Blood Strike on a link while your Earth Shield is on you also shields you for 1% of your maximum health '
-            'for 4 sec, once every 6 sec.',
-            "Sanguine Recall's absorb starts at 5% of your maximum health, 7% at most.",
-            "Sanguine Recall's cooldown is 14 sec.",
-            'Sanguine Recall also heals you for 2% of your maximum health and deals 45% of your attack power to each '
-            'link.',
-            'Death Coil on a linked enemy brings Sanguine Recall back 2 sec sooner, once every 8 sec.',
-            'Holy Shock healing you while you have a link shields you for 2% of your maximum health for 4 sec, once '
-            'every 10 sec.',
+            'Your selected enemy deals you 5% less damage while it is linked and within 20 yards of you.',
+            "Blood Boil links up to 8 enemies instead of 5, and the rune's own damage to linked enemies is 12% "
+            'higher.',
+            'Links last 15 sec instead of 10 and reach 30 yards instead of 20, and Crimson Strike deals 80% of your '
+            'attack power instead of 55%.',
+            'Blood Boil also puts your Corruption on one enemy it links (your selected enemy first), once every 18 '
+            'sec.',
+            'Mangle (Bear) on a linked enemy also deals Crimson Strike and sends a Communion Pulse, as Blood Strike '
+            'does (sharing its once every 2 sec).',
+            'Blood Reclamation heals you for 27% of the damage instead of 22.5%.',
+            'Blood Strike on a linked enemy also deals 35% of your attack power as Shadow damage to it over 4 sec. A '
+            'new one adds what the last had left, up to twice a fresh one.',
+            'Enemies hit by your Communion Pulse deal you 8% less magic damage for 4 sec.',
+            'When Blood Strike on a linked enemy sends a Communion Pulse, that enemy also takes 25% of your attack '
+            'power as Physical damage if it has your Rend.',
+            'When Blood Strike on a linked enemy sends a Communion Pulse while your Earth Shield is on you, you get '
+            'an absorb of 3% of your maximum health for 4 sec, once every 6 sec.',
+            "Sanguine Recall's absorb starts at 15% of your maximum health instead of 9%, up to 21% instead of 15%.",
+            "Sanguine Recall's cooldown is 14 sec instead of 18.",
+            'Sanguine Recall deals 45% of your attack power to each link instead of 30%, and heals you for 6% of your '
+            'maximum health.',
+            "Death Coil on a linked enemy takes 2 sec off Sanguine Recall's cooldown, once every 8 sec.",
+            'Your Holy Shock healing you while you have a linked enemy gives you an absorb of 6% of your maximum '
+            'health for 4 sec, once every 10 sec.',
         ],
         'abilities': [
             'Bond',
@@ -1893,33 +1997,38 @@ BUILT.update({
         'icons': [],
     },
     47: {
-        'core': '**Stoneskin Totem** becomes the **Worldheart Totem**, which follows you; **Frost Shock** holds the '
-            'pack for 12 sec, the other **Shocks** shield or burn, **Stormstrike** echoes the last command.',
+        'core': '**Stoneskin Totem** becomes the **Worldheart Totem**, which follows you; with a shield equipped it '
+                'gives you **Worldguard**, **8%** less damage taken. Your **Shocks** command it: **Earth** absorbs, '
+                '**Flame** burns, **Frost** holds the pack for **12 sec**. **Stormstrike** repeats the last command '
+                'at **60%**; **Lava Lash** lays a magma line to it.',
         'slots': ['Shockcraft', 'Worldheart', 'Enhancement'],
-        'asks': ['Which command grows', 'What the totem gives', 'What your strikes add'],
+        'asks': ['Which command grows stronger', 'What the totem gives you', 'What your strikes add'],
         'texts': [
-            "Earth Shock's command absorbs 5% of your maximum health; its echo 3%.",
-            "Flame's command deals 60% of your attack power and heals you for 2% of your maximum health plus 0.5% "
-            "for each enemy it burns; its echo 60% of that.",
-            'The Frost hold starts at 9% instead of 6% (its echo 60% of it), and slows by 45%.',
-            'Blood Strike within 6 sec of an Earth command shields you for 2% of your maximum health for 4 sec, once '
-            'for each command.',
-            'Judgment repeats your last Shock command (within 10 sec) at half strength, once every 8 sec.',
-            'Worldguard reduces damage taken by 11%. A shield is still needed.',
-            'Commands reach 12 yards (Flame up to 8 enemies), and the Frost hold grows 1.6% for each enemy held '
-            'instead of 1% (9.6% more at most).',
-            "Place Worldheart's cooldown is 5 sec, and placing it makes you move 25% faster for 3 sec: enemies in "
-            "your Frost hold deal you 10% less meanwhile.",
-            'Standing in your Consecration with Worldguard up shields you for 2% of your maximum health for 4 sec, '
-            'once every 8 sec.',
-            'Your Earth Shield healing you with Worldguard up makes your next Shock command within 6 sec 20% '
+            "Earth Shock's absorb is 15% of your maximum health instead of 9% (9% from a repeat).",
+            "Flame Shock's command deals 60% of your attack power instead of 40% and heals you for 6% of your maximum "
+            'health plus 1.5% for each enemy it hits. A repeat gives 60% of that.',
+            'The Frost hold makes enemies deal you 9% less instead of 6% (plus 1% for each enemy held) and slows them '
+            'by 45% instead of 35%. A repeat gives 60% of that.',
+            "Blood Strike within 6 sec of Earth Shock's command gives you an absorb of 6% of your maximum health for "
+            '4 sec, once for each command.',
+            'Judgment repeats your last command (if given within 10 sec) at half strength, once every 8 sec.',
+            'Worldguard reduces damage taken by 11% instead of 8%. It still needs a shield equipped.',
+            "Your commands reach 12 yards from the totem, Flame Shock's hits up to 8 enemies, and the Frost hold "
+            'grows by 1.6% for each enemy held instead of 1% (9.6% at most).',
+            "Place Worldheart's cooldown is 5 sec instead of 8, and placing the totem makes you move 25% faster for 3 "
+            'sec; meanwhile enemies in your Frost hold deal you 10% less.',
+            'Standing in your Consecration while Worldguard is up gives you an absorb of 6% of your maximum health '
+            'for 4 sec, once every 8 sec.',
+            "Your Earth Shield healing you while Worldguard is up makes your next Shock's command within 6 sec 20% "
             'stronger, once every 8 sec.',
-            'Lava Lash also repeats your last Shock command at 60% strength, and an echo can come every 4 sec.',
-            "Magma Lash's line deals 30% of your attack power a tick and is 5 yards wide.",
-            'Lava Lash also heals you for 1.5% of your maximum health, once every 4 sec.',
-            'Thunder Clap repeats your last Shock command (within 10 sec) at half strength, once every 8 sec.',
-            'Death Coil with Worldguard up heals you for 30% of your spell power, at most 2% of your maximum health, '
-            'once every 8 sec.',
+            'Lava Lash also repeats your last command at 60% strength, and repeats from Stormstrike and Lava Lash can '
+            'come once every 4 sec instead of 6.',
+            "Magma Lash's line deals 30% of your attack power each second instead of 20% and is 5 yards wide instead "
+            'of 3.',
+            'Lava Lash heals you for 4.5% of your maximum health, once every 4 sec.',
+            'Thunder Clap repeats your last command (if given within 10 sec) at half strength, once every 8 sec.',
+            'Death Coil while Worldguard is up heals you for 90% of your spell power (at most 6% of your maximum '
+            'health), once every 8 sec.',
         ],
         'abilities': [
             'Earth',
@@ -1941,34 +2050,38 @@ BUILT.update({
         'icons': [],
     },
     48: {
-        'core': '**Bind: Voidwalker** binds a Voidwalker to you as Covenant Armor (armor past the cap counts); **Soul '
-            'Siphon** Hollows its victim; **Shadow Ward** becomes **Dark Intercession**.',
+        'core': '**Bind: Voidwalker** wears your Voidwalker as **Covenant Armor**: **50%** more armor, **15%** more '
+                'health, **200%** more threat, and armor past the cap still cuts physical damage. **Searing Pain** '
+                'becomes **Covenant Lash**, **Drain Life** becomes **Soul Siphon** (its target deals you **16%** '
+                'less), **Shadow Ward** becomes **Dark Intercession**.',
         'slots': ['Covenant Armor', 'Siphon', 'Intercession'],
-        'asks': ['What the armor holds', 'What the siphon draws', 'How the guardian intercedes'],
+        'asks': ['What the armor gives', 'What Soul Siphon draws', 'What Dark Intercession gives'],
         'texts': [
-            'Armor past the cap counts for more: 1.6% less physical damage for each 1,000 (18% at most).',
-            'While bound, magic damage taken is 18% lower.',
-            'Covenant Lash gives back 1% of your base mana and heals you for 0.5% of your maximum health, once every '
-            '2 sec.',
-            'While bound, Blood Strike shields you for 2% of your maximum health for 4 sec, once every 8 sec.',
-            'While bound, your own Earth Shield healing you also shields you for 1% of your maximum health for 4 '
-            'sec, once every 8 sec.',
-            'Soul Siphon heals 2.25% of your maximum health a tick.',
-            'Each Soul Siphon tick also shields you for 1% of your maximum health for 3 sec, adding to what is left, '
-            'up to 3%.',
-            'Soul Siphon no longer slows you and reaches 30 yards, and its victim is Hollowed for 20% instead of '
-            '16%.',
-            'Soul Siphon on your Corruption target deals 15% more, heals 0.5% more a tick, and makes it last 1 sec '
-            'longer a tick (up to 6 sec for each cast).',
+            'Armor past the cap counts for more: 1.6% less physical damage for each 1,000 instead of 0.8% (18% at '
+            'most instead of 10%).',
+            'While bound, you take 18% less magic damage.',
+            'Covenant Lash gives you back 1% of your base mana and heals you for 1.5% of your maximum health, once '
+            'every 2 sec.',
+            'While bound, Blood Strike gives you an absorb of 6% of your maximum health for 4 sec, once every 8 sec.',
+            'While bound, your own Earth Shield healing you also gives you an absorb of 3% of your maximum health for '
+            '4 sec, once every 8 sec.',
+            'Soul Siphon heals you for 6.75% of your maximum health each second instead of 3.75%.',
+            'Each second of Soul Siphon also gives you an absorb of 3% of your maximum health for 3 sec, added to '
+            'what is left of it, up to 9%.',
+            'Soul Siphon no longer slows you and reaches 30 yards instead of 20, and its target deals you 20% less '
+            'instead of 16%.',
+            'Soul Siphon on your Corruption target deals 15% more, heals 1.5% more each second, and makes that '
+            'Corruption last 1 sec longer each second (up to 6 sec more).',
             'Soul Siphon on your Frost Fever target also deals 10% of your spell power as Frost damage and heals '
-            '0.25% more a tick.',
-            'Dark Intercession reduces damage taken by 22%.',
-            'During Intercession, Covenant Lash hits up to 7 more enemies for 75% of its damage.',
-            "Dark Intercession's cooldown is 24 sec, and it heals you for 2% of your maximum health.",
-            'Judgment during Dark Intercession lashes its target for 25% of your spell power as Shadowflame damage, '
-            'once every 6 sec.',
-            'While bound, Blood Boil brings Dark Intercession back 2 sec sooner and shields you for 1% of your '
-            'maximum health for 4 sec, once every 8 sec.',
+            '0.75% more each second.',
+            'Dark Intercession reduces damage taken by 22% instead of 15%.',
+            'During Dark Intercession, Covenant Lash hits up to 7 other enemies for 75% of its damage, instead of 4 '
+            'for 50%.',
+            "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you for 6% of your maximum health.",
+            'While bound, Judgment during Dark Intercession lashes its target for 25% of your spell power as '
+            'Shadowflame damage, with extra threat, once every 6 sec.',
+            "While bound, Blood Boil takes 2 sec off Dark Intercession's cooldown and gives you an absorb of 3% of "
+            'your maximum health for 4 sec, once every 8 sec.',
         ],
         'abilities': [
             'Abyssal',
@@ -1990,32 +2103,39 @@ BUILT.update({
         'icons': [],
     },
     49: {
-        'core': '**Shadow Bolt** on your **Corruption** target, or a **Seed of Corruption** bursting, opens a '
-            '**Hungering Rift** (3 at most) that lashes it and your Corruption targets near it every 2 sec.',
+        'core': '**Shadow Bolt** on your **Corruption** target opens a **Hungering Rift** on it for **6 sec** (**3** '
+                'at most). Every **2 sec** a Rift lashes its enemy for **25%** of your spell power and your other '
+                'Corruption targets within 8 yards for 30% of that. **Seed of Corruption** opens Rifts and spreads '
+                'Corruption.',
         'slots': ['Maw', 'Anchor', 'Appetite'],
-        'asks': ['How the rift bites', 'Where the rift holds', 'What the rift feeds on'],
+        'asks': ['What makes the lashes bite harder',
+                 'How long and where a Rift holds',
+                 'What the lashes leave behind'],
         'texts': [
             'Lashes deal 60% more to their host.',
-            'Lashes strike the other Corruption targets for 50% instead of 30%, within 12 yards.',
-            "A Seed of Corruption detonation on a Rift's host makes that Rift lash at once (it keeps its rhythm).",
-            'Each enemy a lash strikes that carries your Immolate also takes 20% of your spell power as Fire damage.',
-            'Lashes deal 60% more to a host carrying your Haunt, and make Haunt last 1 sec longer (up to 4 sec a '
-            'cast).',
-            'Rifts last 8 sec instead of 6 (a fourth lash).',
-            'A Rift stays where it opened, reaching its host within 20 yards; each lash in a row deals 15% more (45% '
-            'at most).',
-            'Up to 4 Rifts at once.',
+            "Lashes hit your other Corruption targets within 12 yards instead of 8, for 50% of the host's damage "
+            'instead of 30%.',
+            'Seed of Corruption exploding on an enemy that already hosts your Rift makes that Rift lash at once, as '
+            'an extra lash; its 2 sec rhythm goes on.',
+            'Each enemy a lash hits that carries your Immolate also takes 20% of your Fire spell power as Fire '
+            'damage.',
+            'Lashes deal 60% more to a host carrying your Haunt and make that Haunt last 1 sec longer (up to 4 sec '
+            'more for each Haunt).',
+            'Rifts last 8 sec instead of 6, so each lashes 4 times.',
+            'A Rift stays where it opened and lashes its host only while the host is within 20 yards of that spot. '
+            'Each lash in a row deals 15% more than the last (45% more at most).',
+            'Up to 4 Rifts can be open at once instead of 3.',
             'Lashes deal 30% more to enemies carrying your Shadow Word: Pain.',
-            'A Rift a Seed of Corruption opens lashes at once.',
-            'Each lash leaves 50% of its damage again as Shadow damage over 6 sec on every enemy it strikes.',
-            'Every third lash of a Rift erupts for 27% of your spell power on up to 5 enemies near its host; if the '
-            'host dies first, it erupts for half.',
-            'Each lash makes its Rift last 1 sec longer (up to 4 sec a Rift); when the host dies, the Rift moves to a '
-            'Corruption target within 15 yards.',
-            'Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it strikes '
+            'A new Rift that Seed of Corruption opens lashes at once.',
+            'Each lash also deals 50% of its damage again as Shadow damage over 6 sec to every enemy it hits.',
+            'Every third lash of a Rift erupts for 27% of your spell power on up to 5 enemies within 8 yards of its '
+            'host. If the host dies before then, it erupts for half.',
+            'Each lash makes its Rift last 1 sec longer (up to 4 sec more for each Rift). When the host dies, the '
+            'Rift moves to another of your Corruption targets within 15 yards.',
+            'Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it hits '
             'that carries your Curse of Agony.',
-            'When a Rift closes (it runs out or a new one replaces it), it collapses for 27% of your spell power on '
-            'its host and every Corruption target within 8 yards.',
+            'When a Rift closes because it runs out or a new one replaces it, it collapses for 27% of your spell '
+            'power on its host and on every Corruption target within 8 yards.',
         ],
         'abilities': [
             'Bite',
@@ -2039,29 +2159,34 @@ BUILT.update({
     50: {        'icons': [],
     },
     50: {
-        'core': '**Howling Blast** calls the **Northwind gale** about the pack; **Obliterate** and **Frost Strike** '
-            'whip it up, and **Obliterate** at its peak unleashes the **Howling Storm**.',
+        'core': '**Howling Blast** marks up to **5** enemies with **Northwind**: a gale hits each for **7%** of your '
+                'attack power every second. **Obliterate**, **Frost Strike** and **Icy Touch** on a marked enemy '
+                'build **Gale Force** (**8%** more each, 5 at most). At **5**, **Obliterate** unleashes the **Howling '
+                'Storm**: **100%** of your attack power to every marked enemy.',
         'slots': ['Gale', 'Wind', 'Winter'],
-        'asks': ['How the gale cuts', 'What whips it up', 'What the storm leaves'],
+        'asks': ['What makes the gale and storm hit harder',
+                 'What builds Gale Force or adds damage',
+                 'What the storm leaves behind'],
         'texts': [
             'The gale deals 25% more damage.',
-            'Obliterate on a marked enemy tears a rime blade out of the gale: 40% of your attack power as Frost '
-            'damage, piercing up to 2 enemies behind it for half.',
-            'Obliterate and Frost Strike whip the gale up 2 stacks instead of 1.',
+            'Obliterate on a marked enemy also deals 40% of your attack power as Frost damage to it, and half that to '
+            'up to 2 enemies in a line behind it.',
+            'Obliterate and Frost Strike give 2 stacks of Gale Force instead of 1.',
             'The Howling Storm deals 60% more damage.',
-            'Each gale tick chips a rime shard off its enemy into one other enemy within 5 yards for 30% of the tick.',
-            'Icy Touch on a marked enemy whips the gale up 4 stacks instead of 2.',
-            'The frozen ground deals 50% more damage and slows its enemies by 25%.',
-            "Frost Strike's wind deals 24% of your attack power instead of 12%.",
-            'Horn of Winter blows a gust through the gale: 30% of your attack power as Frost damage to every marked '
-            'enemy, and 2 stacks of Gale Force.',
-            'The gale deals 40% more damage to enemies in your Death and Decay.',
-            'The Howling Storm makes you 10% faster for 5 sec, and your next Frost Strike within 6 sec deals 50% '
-            'more.',
-            'The Howling Storm leaves 30% of its damage again on each enemy as Frost damage over 6 sec.',
-            'The gale calms to 1 stack of Gale Force after the storm instead of none.',
+            'Each second, the gale also hits one other enemy within 5 yards of each marked enemy for 30% of the '
+            "gale's damage to it.",
+            'Icy Touch on a marked enemy gives 4 stacks of Gale Force instead of 2.',
+            'The frozen ground from Chains of Ice deals 50% more damage and slows its enemies by 25%.',
+            "Frost Strike's extra Frost damage on a marked enemy is 24% of your attack power instead of 12%.",
+            'Horn of Winter deals 30% of your attack power as Frost damage to every marked enemy and gives you 2 '
+            'stacks of Gale Force.',
+            'The gale deals 40% more damage to enemies standing in your Death and Decay.',
+            'The Howling Storm makes you move 10% faster for 5 sec, and your next Frost Strike within 6 sec deals 50% '
+            'more damage.',
+            'The Howling Storm also deals 30% of its damage again to each enemy as Frost damage over 6 sec.',
+            'After the Howling Storm you keep 1 stack of Gale Force instead of none.',
             'After the Howling Storm, your next Death Strike within 6 sec heals 30% more.',
-            'The gale deals 50% more damage to your Frost Fever targets.',
+            'The gale deals 50% more damage to enemies carrying your Frost Fever.',
         ],
         'abilities': [
             'Sharper',
@@ -2083,29 +2208,36 @@ BUILT.update({
         'icons': [],
     },
     51: {
-        'core': '**Steady Shot** and **Arcane Shot** build **Aim**; **Aimed Shot** becomes **Trueshot**, a 1.5 sec '
-            'windup that spends it all in one shot, piercing up to 4 enemies behind its target.',
+        'core': '**Steady Shot** and **Arcane Shot** build **Aim** (5 at most). **Aimed Shot** becomes **Trueshot**: '
+                'a **1.5 sec** cast standing still that uses all your Aim, adding **25%** of your ranged attack power '
+                'for each, and pierces up to **4** enemies behind its target for **20%**.',
         'slots': ['Shot', 'Mark', 'Recovery'],
-        'asks': ['How the shot lands', 'What the mark adds', 'What follows the shot'],
+        'asks': ['What the shot hits besides its target',
+                 'What makes the shot hit harder',
+                 'What comes with or after the shot'],
         'texts': [
-            "Trueshot's pierce deals 40% of its hit instead of 20%.",
-            'Trueshot always flies the wide line (as after Multi-Shot), pierces up to 6, and the pierced take 50% '
-            'more.',
-            'Trueshot on your marked target also bounces to 2 enemies within 8 yards for 30% of its hit.',
-            'Multi-Shot gives 2 Aim for each enemy it hits past the first (4 at most), and Aim holds up to 7.',
-            "Silencing Shot's payload also strikes every pierced enemy for 75% of your ranged attack power as Arcane "
-            'damage.',
+            "Trueshot's pierce deals 40% of its damage instead of 20%.",
+            'Trueshot always pierces the wider line, as after Multi-Shot, hits up to 6 enemies behind its target '
+            'instead of 4, and the pierced take 50% more.',
+            "Trueshot on your Hunter's Mark target also bounces to up to 2 other enemies within 8 yards of it for 30% "
+            'of its damage.',
+            'Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 at most), and you can hold up to 7 '
+            'Aim instead of 5.',
+            "Silencing Shot's extra Arcane damage also hits every enemy Trueshot pierces, for 75% of your ranged "
+            'attack power each.',
             'Trueshot deals 25% more to its target.',
-            'Exposed Target makes your next 2 Arcane Shots or Chimera Shots there deal 60% more instead of one 20%.',
-            "Silencing Shot's payload deals 110% of your ranged attack power instead of 30%.",
+            'Exposed Target lasts for your next 2 Arcane Shots or Chimera Shots on that enemy, and each deals 60% '
+            'more instead of 20%.',
+            "Silencing Shot's extra Arcane damage is 110% of your ranged attack power instead of 30%.",
             'Trueshot on your Serpent Sting target also deals 40% of your ranged attack power as Nature damage.',
-            'Trueshot winds up for 2.5 sec instead, but each Aim adds 45% of your ranged attack power instead of 25%.',
-            'Trueshot has 6% more critical strike chance for each Aim it spends (30% at 5).',
+            'Trueshot takes 2.5 sec to cast instead of 1.5, but each Aim adds 45% of your ranged attack power instead '
+            'of 25%.',
+            'Trueshot has 6% more critical strike chance for each Aim it uses (30% at 5).',
             'Trueshot deals 50% more to an enemy below 35% health.',
             'After Trueshot, your next Arcane Shot within 6 sec deals 35% more and gives 2 more Aim.',
-            "After Trueshot, your next 2 Steady Shots cast 50% faster and each takes 2 sec off Trueshot's cooldown "
-            'instead of 1.',
-            "Trueshot finishes Arcane Shot's cooldown, and Arcane Shot gives 2 Aim instead of 1.",
+            'After Trueshot, your next 2 Steady Shots within 15 sec cast 50% faster, and each takes 2 sec off '
+            "Trueshot's cooldown instead of 1.",
+            'Trueshot makes Arcane Shot ready to use again at once, and Arcane Shot gives 2 Aim instead of 1.',
         ],
         'abilities': [
             'Pierce',
@@ -2127,26 +2259,40 @@ BUILT.update({
         'icons': [],
     },
     52: {
-        'core': '**Holy Shock**, **Power Word: Shield** and **Renew** place an **Echo**; your next direct heal '
-            'releases them all, and every 5 Echoes released charge a **Crimson Burst**.',
+        'core': '**Holy Shock**, **Power Word: Shield** and **Renew** place an **Echo** on their target (**4** at '
+                'most). Your next **Holy Light**, **Flash of Light**, **Flash Heal** or **Greater Heal** releases '
+                'them all: each Echoed ally healed for **45%** of it. Each release gives a **Benediction**; at **5**, '
+                'the next heal sets off a **Crimson Burst** on up to 5 allies.',
         'slots': ['Echo', 'Bloom', 'Benediction'],
-        'asks': ['How your Echoes spread', 'What your heals leave behind', 'What the fifth Benediction does'],
+        'asks': ['How you place Echoes', 'What your released Echoes do', 'What your 5th Benediction does'],
         'texts': [
-            'Binding Heal or Divine Favor becomes Verdant Embrace: leap to an ally, heal and Echo them.',
-            'Echoes heal for 60% of the releasing heal instead of 45%.',
-            'Renew or Reversion plants a Bloom; your next direct heal there heals the most injured ally nearby.',
-            "Holy Shock Echoes its target and your Beacon of Light's ally.",
-            'Each ally your Prayer of Mending lands on is Echoed.',
-            'Renew becomes Reversion: a heal over time that ticks twice below half health.',
-            'Releasing your Echoes leaves one of them in place, once every 8 sec.',
-            "An Echo on your Beacon of Light's ally heals for 90% instead of 45%.",
-            "An Echo's heal also heals 20% more of itself over 4 sec.",
-            'Circle of Healing Echoes up to 2 of the allies it heals.',
-            'Prayer of Healing becomes Dream Breath: a cone of healing that spends 5 Benediction to Echo everyone.',
-            'Greater Heal or Holy Light becomes Spiritbloom: a heal that splits to the 3 most injured nearby.',
-            'Your 5th Benediction sends a bubble ahead of you, shielding allies it touches and Echoing the first.',
-            'Your 5th Benediction makes your next 2 direct heals instant.',
-            'The Crimson Burst heals 25% more and cleanses a magic effect or disease from each ally it heals.',
+            'Binding Heal or Divine Favor becomes Verdant Embrace (12 sec cooldown): leap to an ally, heal them for '
+            '350% of your spell power, and place an Echo on them.',
+            'Released Echoes heal for 60% of the releasing heal instead of 45%.',
+            'Renew (or Reversion) also plants a Bloom on its ally for as long as it lasts. Your next Holy Light, '
+            'Flash of Light, Flash Heal or Greater Heal on that ally opens it: the most injured other ally within 10 '
+            'yards is healed for 100% of your spell power.',
+            "Holy Shock also places an Echo on your Beacon of Light's ally.",
+            'Each ally your Prayer of Mending lands on gets an Echo.',
+            'Renew becomes Reversion: it heals an ally for 25% of your spell power every 2 sec for 12 sec, twice as '
+            'often while they are below half health. It places an Echo, as Renew does.',
+            'When you release your Echoes, one of them heals but stays in place to be released again, once every 8 '
+            'sec.',
+            "An Echo on your Beacon of Light's ally heals for 90% of the releasing heal instead of 45%.",
+            'Each released Echo also heals its ally for another 20% of its heal over 4 sec.',
+            'Circle of Healing places an Echo on up to 2 of the allies it heals.',
+            'Prayer of Healing becomes Dream Breath: a 2 sec cast that heals up to 5 other allies in a 15 yard cone '
+            'in front of you for 80% of your spell power, plus 30% of that over 6 sec. With 5 Benediction it uses '
+            'them up, heals 4.5 times as much, and places an Echo on everyone it heals.',
+            'Greater Heal or Holy Light becomes Spiritbloom: a 2.5 sec cast that heals an ally for 200% of your spell '
+            'power and the 3 most injured allies within 15 yards for half that. It counts as the heal it replaces. '
+            'With 5 Benediction, the 3 others get the full heal and the Crimson Burst still goes off.',
+            'Reaching 5 Benediction sends a bubble drifting 20 yards ahead of you over 6 sec: each ally it touches '
+            'gets an absorb of 20% of your spell power, and the first one gets an Echo.',
+            'Reaching 5 Benediction makes your next 2 Holy Light, Flash of Light, Flash Heal or Greater Heal within '
+            '10 sec instant.',
+            'The Crimson Burst heals 25% more and removes one harmful magic effect or disease from each ally it '
+            'heals.',
         ],
         'abilities': [
             'Replaces',
@@ -2168,26 +2314,32 @@ BUILT.update({
         'icons': [],
     },
     53: {
-        'core': '**Rejuvenation** stacks up to 3 times on one ally, each extra one half again as strong, and above 90% '
-            'health or on a full stack it **seeks** the most injured instead.',
+        'core': '**Rejuvenation** stacks up to **3** times on one ally: each extra one heals for half again as much '
+                'as your Rejuvenation. Cast on an ally at **90%** health or more, or on a full stack, it also '
+                '**seeks** the most injured ally nearby. **Swiftmend** heals **20%** more for each extra '
+                'Rejuvenation, and **Wild Growth** adds stacks.',
         'slots': ['Grove', 'Seeking', 'Bloom'],
-        'asks': ['How deep the grove grows', 'How it seeks the injured', 'What the full grove does'],
+        'asks': ['How deep the stack grows', 'What else grows or keeps your stacks', 'What a full stack gives'],
         'texts': [
             'Your extra Rejuvenations heal 20% more.',
-            'Rejuvenation stacks up to 4 times.',
+            'Rejuvenation stacks up to 4 times instead of 3 (a Fourth Rejuvenation).',
             'Your own Rejuvenation heals 25% more for each extra Rejuvenation on its ally.',
-            'Nourish on a full stack renews all its Rejuvenations, and heals 8% more for each of them.',
-            'Your extra Rejuvenations on an ally with your Thorns heal 25% more.',
-            'Wild Growth grows a stack on up to 4 allies instead of 2.',
+            'Nourish heals 8% more for each of your Rejuvenations on its target, and on a full stack it renews them '
+            'all, your own too.',
+            'Extra Rejuvenations you add to an ally with your Thorns heal 25% more.',
+            'Wild Growth adds a stack to up to 4 allies instead of 2.',
             'Your Rejuvenations, your own and the extra ones, last 18 sec instead of 15.',
-            "Lifebloom's bloom renews the full stack on its ally, or grows a stack there.",
-            'Tranquility grows a stack on each ally it heals that carries your Rejuvenation, once every 8 sec.',
-            'Swiftmend on a full stack does not consume your Rejuvenation there.',
+            'When your Lifebloom blooms, it renews a full stack on its ally (your own Rejuvenation too), or else adds '
+            'a stack, or puts your Rejuvenation on them if they have none.',
+            'Tranquility adds a stack to each ally it heals who has your Rejuvenation, once every 8 sec for each '
+            'ally.',
+            'Swiftmend on a full stack does not use up your own Rejuvenation there.',
             'Swiftmend heals 40% more for each extra Rejuvenation instead of 20%.',
             'Swiftmend on a full stack also heals up to 4 injured allies within 10 yards for 50% of its heal.',
-            'A stack grown full or renewed in full shields its ally for 60% of your spell power for 6 sec.',
+            "When you fill an ally's stack or renew a full one, they get an absorb of 60% of your spell power for 6 "
+            'sec, once every 12 sec for each ally.',
             'Wild Growth heals 15% more on an ally for each of your Rejuvenations on them.',
-            'Innervate on an ally with your Rejuvenation grows it to the full stack.',
+            'Innervate on an ally with your Rejuvenation fills their stack at once.',
         ],
         'abilities': [
             'Stronger',
@@ -2209,28 +2361,34 @@ BUILT.update({
         'icons': [],
     },
     54: {
-        'core': '**Shield Block** raises an **Iron Bulwark**: every block in it mends you; **Shield Slam** releases '
-            'what it held as an **Iron impact** that mends you for each enemy it hits.',
+        'core': '**Shield Block** raises an **Iron Bulwark** for **14 sec** that absorbs up to **60%** of your '
+                'maximum health; each attack you block in it heals you. Your first **Shield Slam** in it releases the '
+                '**Iron impact**: 20% of the slam plus all the bulwark absorbed, to every enemy within **8 yards**, '
+                'healing you **10.5%** of your maximum health for each enemy hit.',
         'slots': ['Impact', 'Empowerment', 'Hold'],
-        'asks': ['How the impact lands', 'What makes it stronger', 'What the bulwark gives you'],
+        'asks': ['How the impact strikes', 'What makes the impact stronger', 'What the bulwark gives you'],
         'texts': [
             'The Iron impact deals 30% more damage.',
-            'The Iron impact deals 30% more damage to every enemy past its first.',
-            'The impact is released when the bulwark ends instead of on Shield Slam, for 125%; Shield Slam in the '
-            'bulwark still adds its share.',
-            'Shockwave in the bulwark releases the impact once more, for 60% of its damage and 25% of its mending.',
-            'Concussion Blow in the bulwark makes the impact also deal 25% of your attack power to its first target.',
-            'Revenge makes the impact 40% stronger instead of 20%.',
-            'After Thunder Clap, the impact reaches 12 yards.',
-            'Devastate makes the impact 30% stronger instead of 15%.',
-            'Devastate in the bulwark also makes your next Revenge deal 20% more.',
-            'The impact on your Rend target also makes it bleed for 30% of the impact over 6 sec.',
-            'The bulwark absorbs 20% more.',
-            'Shield Slam makes you 20% faster and absorbs 3.6% of your maximum health, for 4 sec.',
-            'The impact causes 60% more threat, and the enemies it hits deal you 4% less damage for 6 sec.',
-            'Revenge in the bulwark mends you for 1.5% of your maximum health for each enemy within 8 yards (12% at '
-            'most).',
-            'The impact heals you for 2% of your maximum health, 5% under Shield Wall, once every 10 sec.',
+            'The Iron impact deals 30% more damage to every enemy it hits other than its first target.',
+            'The Iron impact is released when the bulwark ends (time runs out or its shield breaks) instead of on '
+            'Shield Slam, for 25% more. Shield Slam in the bulwark still adds 20% of its damage.',
+            'Shockwave in the bulwark releases the Iron impact once more, at 60% of its damage and 25% of its healing '
+            '(once per bulwark).',
+            'Concussion Blow in the bulwark makes the Iron impact also deal 25% of your attack power to its first '
+            'target.',
+            'Revenge makes the Iron impact 40% stronger instead of 20%.',
+            'After Thunder Clap, the Iron impact reaches 12 yards instead of 10.',
+            'Devastate makes the Iron impact 30% stronger instead of 15%.',
+            'Devastate in the bulwark also makes your next Revenge deal 20% more damage.',
+            "Enemies the Iron impact hits that carry your Rend also bleed for 30% of the impact's damage over 6 sec.",
+            'The Iron Bulwark absorbs 20% more (up to 72% of your maximum health).',
+            'Shield Slam gives you 20% movement speed and a shield that absorbs 3.6% of your maximum health, both for '
+            '4 sec.',
+            'The Iron impact causes 60% more threat, and the enemies it hits deal you 4% less damage for 6 sec.',
+            'Revenge in the bulwark heals you for 1.5% of your maximum health for each enemy within 8 yards of you '
+            '(12% at most).',
+            'The Iron impact also heals you for 6% of your maximum health (15% while Shield Wall is on you), once '
+            'every 10 sec.',
         ],
         'abilities': [
             'Stronger',
@@ -2252,52 +2410,67 @@ BUILT.update({
         'icons': [],
     },
     55: {
-        'core': '**Mortal Strike** opens a **Tempo**; each different blow is a **Beat**. At 4, the **Crescendo** '
-            'breaks over the pack.',
+        'core': '**Mortal Strike** or **Bloodthirst** opens an 8 sec **Tempo**. In it, each different melee ability '
+                'adds a **Beat** (up to **4**, **5%** Physical damage each); repeating one loses a Beat. At 4 Beats, '
+                'your next Mortal Strike or Bloodthirst is a **Crescendo**: **150%** more damage, and a **Crescendo '
+                'Wave** hits up to 5 enemies for **57%** of your attack power per Beat.',
         'slots': ['Rhythm', 'Crescendo', 'Cadence'],
-        'asks': ['How the Beats build', 'What the payoff does', 'What carries you between'],
+        'asks': ['How you gain Beats', 'What the Crescendo does', 'What you get between Crescendos'],
         'texts': [
-            'Tempo lasts 10 sec instead of 8.',
-            'Repeating an ability no longer loses a Beat: it adds one.',
-            'Beats stack to 5; the Crescendo deals 190% more instead of 150%.',
-            'Rend counts as two Beats, and your Rend ticks 20% harder in Tempo.',
-            'In Sweeping Strikes, each Beat also strikes a second enemy for 40% of your weapon damage.',
-            'The Crescendo Wave hits up to 8 other enemies and deals 20% more to them.',
-            'The Crescendo also bleeds its target for 60% of its hit over 6 sec.',
-            'After a Crescendo, your next Execute within 5 sec works at any health, free, 80% more.',
-            'Bladestorm at 4 Beats spends them: each spin 25% more and a Crescendo Wave at 40%.',
-            'A Crescendo makes Overpower usable for 5 sec, as if your target had dodged.',
-            'A Crescendo refunds 20 Rage.',
+            'The Tempo lasts 10 sec instead of 8.',
+            'Using the same ability twice in a row adds a Beat instead of losing one.',
+            'You hold up to 5 Beats, and the Crescendo needs all 5. It deals 190% more instead of 150%, and its Wave '
+            'deals 285% of your attack power.',
+            'Rend adds 2 Beats instead of 1, and your Rend deals 20% more damage while a Tempo is open.',
+            'While Sweeping Strikes is on you, each Beat you gain also strikes another enemy within 8 yards of your '
+            'target for 40% of your weapon damage.',
+            'The Crescendo Wave hits up to 8 other enemies instead of 4, and deals 20% more to them.',
+            'The Crescendo also makes its target bleed for 60% of its damage over 6 sec.',
+            'After a Crescendo, your next Execute within 5 sec can be used at any health, costs no Rage and deals 80% '
+            'more.',
+            'Bladestorm at full Beats spends them: while it spins, each spin deals 25% more and sends out a Crescendo '
+            'Wave at 40% strength.',
+            'A Crescendo lets you use Overpower for 5 sec, as if your target had dodged.',
+            'A Crescendo gives you 20 Rage.',
             'A Crescendo heals you for 3% of your maximum health.',
-            'A Crescendo leaves 1 Beat in the new Tempo, once every 15 sec.',
-            'In Death Wish, each Beat gives 6%; each Crescendo takes 15 sec off Death Wish.',
-            'Victory Rush can be used for 10 sec after any Crescendo, and counts as a Beat.',
+            'The new Tempo after a Crescendo starts with 1 Beat, once every 15 sec.',
+            'While Death Wish is on you, each Beat gives 6% instead of 5%. Each Crescendo takes 15 sec off Death '
+            "Wish's cooldown.",
+            'A Crescendo lets you use Victory Rush for 10 sec. Victory Rush adds a Beat like your other abilities.',
         ],
         'abilities': ['Longer', 'Forgiving', 'Five', 'Rend', 'Sweeping Strikes', 'Eight', 'Bleed', 'Execute',
                       'Bladestorm', 'Overpower', 'Rage', 'Heal', 'One left', 'Death Wish', 'Victory Rush'],
         'icons': [],
     },
     56: {
-        'core': '**Your diseases** raise **Festering Husks**; **Death Coil** bursts them together, each '
-            'stronger for every Husk.',
+        'core': 'Every 3rd hit of your **Frost Fever** or **Blood Plague**, and **Scourge Strike** on a diseased '
+                'enemy, raises a **Festering Husk**: a ghoul that attacks that enemy for 15 sec. Up to **3** at once. '
+                '**Death Coil** bursts every Husk near its target, each hitting harder for every Husk bursting with '
+                'it (**93%** of your attack power each at 3), and gives a rune back at 3.',
         'slots': ['Rot', 'Burst', 'Plague'],
-        'asks': ['The Husks themselves', 'How they break', 'What the bursts leave'],
+        'asks': ['How your Husks rise and fight', 'How the Husks burst', 'What the bursts leave behind'],
         'texts': [
-            'Bursts deal 40% more damage.',
-            'Up to 5 Husks, and Blood Strike raises one too, once every 30 sec.',
-            'Husks last 20 sec and swing 15% harder.',
-            "Husks deal 25% more to your ghoul's target; each Husk takes 10 sec off Raise Dead.",
-            'Raising a Husk restores a Bone Shield charge; while it holds, your Husks deal 35% more.',
-            'Each bursting Husk has a 20% chance to raise a new Husk where it burst.',
-            'A Husk in your Death and Decay bursts for 250% more instead of 50%.',
-            'Pestilence bursts Husks at 130% instead of 70%.',
-            'Corpse Explosion bursts every Husk for 130%; no corpse needed.',
-            'Enemies hit by a burst also take 15% of it over 10 sec as Unholy Blight.',
-            'Bursts lengthen your diseases on every enemy they hit by 2 sec.',
-            'Enemies hit by a burst take 15% more Shadow damage from you for 8 sec.',
-            'Death Pact may consume a Husk instead of your ghoul, healing you for 20%.',
-            "Your Gargoyle's strikes raise a Husk on their target, once every 8 sec.",
-            'Each Husk bursting in Anti-Magic Shell shields you for 2% of your maximum health.',
+            'Bursting Husks deal 40% more damage.',
+            'You can have up to 5 Husks at once instead of 3. Blood Strike on an enemy with your Frost Fever or Blood '
+            'Plague also raises one, once every 30 sec.',
+            'Husks stay 20 sec instead of 15, and their attacks deal 15% more.',
+            'Husks deal 25% more to the enemy your ghoul is attacking, and each Husk raised takes 10 sec off Raise '
+            "Dead's cooldown.",
+            'While Bone Shield is up, raising a Husk restores one of its charges (up to 3 every 20 sec), and your '
+            'Husks deal 35% more.',
+            'Each bursting Husk has a 20% chance to raise a new Husk beside its enemy.',
+            'A Husk standing in your Death and Decay bursts for 250% more instead of 50%.',
+            'Pestilence bursts Husks at 130% strength instead of 70%.',
+            'Corpse Explosion, while one of your Husks is within 30 yards of you, bursts every Husk you have at 130% '
+            'strength. No corpse needed.',
+            "Enemies a burst hits also take 15% of that burst's damage again over 10 sec, as Shadow damage.",
+            'Bursts make your Frost Fever and Blood Plague last 2 sec longer on every enemy they hit.',
+            'Enemies a burst hits take 15% more Shadow damage from you for 8 sec.',
+            'Death Pact sacrifices one of your Husks instead of your ghoul when you have one, healing you for 20% of '
+            'your maximum health.',
+            "Your Gargoyle's attacks raise a Husk beside their target, once every 8 sec.",
+            'Each Husk that bursts while Anti-Magic Shell is on you gives you a 10 sec shield absorbing 2% of your '
+            'maximum health (they add up).',
         ],
         'abilities': ['Stronger', 'Five', 'Longer', 'Raise Dead', 'Bone Shield', 'Echo', 'Death and Decay',
                       'Pestilence', 'Corpse Explosion', 'Unholy Blight', 'Diseases', 'Shadow', 'Death Pact',
@@ -2305,77 +2478,94 @@ BUILT.update({
         'icons': [],
     },
     57: {
-        'core': '**Throw Glaive** buries the glaive; **Chaos Strike** charges it; **Recall Glaive** tears it back '
-            'through everything between.',
+        'core': '**Throw Glaive** buries your glaive in its target (**Anchored**) for 10 sec. **Chaos Strike**, '
+                '**Blade Dance** and **Eye Beam** on that enemy add **Charges**, up to **5**. **Recall Glaive** pulls '
+                'it back: every enemy on the line takes **120%** of your attack power plus **15%** per Charge as '
+                'Shadow damage, the Anchored enemy **50%** more.',
         'slots': ['Anchor', 'Recall', 'Fury'],
-        'asks': ['How the glaive holds', 'How it comes back', 'What the catch gives'],
+        'asks': ['How the glaive gains Charges', 'How the glaive comes back', 'What catching the glaive gives you'],
         'texts': [
-            'The glaive stays 15 sec and holds up to 7 Charges.',
-            'A second glaive in the ricochet target: its Charges the first, 30% of its recall.',
-            'The Anchored enemy burns for 4% of your attack power as Shadow damage a second.',
-            'During Metamorphosis, Chaos Strike adds two Charges.',
-            'Felblade into the Anchored enemy adds three Charges.',
-            'The recall cuts a path 3 yards wide on each side instead of 1.5.',
-            'Enemies the recall cuts bleed for 20% of its hit over 6 sec.',
-            "Fel Rush's recall deals 100% instead of 60%.",
-            'Chaos Nova near the Anchored enemy adds 3 Charges, then recalls it, stunning for 1 sec.',
-            'Eye Beam adds a Charge every 0.2 sec instead of 0.5.',
-            'Catching the glaive generates 5 Rage per Charge.',
-            'Catching it at 5 Charges takes 4 sec off Throw Glaive.',
-            'Catching it at 5 Charges gives you Blur for 4 sec; Chaos Strike 25% more meanwhile.',
-            'Vengeful Retreat recalls the glaive at full strength as you leap.',
-            'Fel Barrage near the Anchored enemy adds a Charge every 0.25 sec.',
+            'The glaive stays buried 15 sec instead of 10 and holds up to 7 Charges.',
+            'Throw Glaive also buries a second glaive in the enemy it bounces to (the same enemy if none). It shares '
+            "the first glaive's Charges, and its recall deals 30% of the first's.",
+            'The Anchored enemy takes 4% of your attack power as Shadow damage every second.',
+            'During Metamorphosis, Chaos Strike adds 2 Charges instead of 1.',
+            'Felblade on the Anchored enemy adds 3 Charges.',
+            'The recall hits enemies within 3 yards of its line instead of 1.5.',
+            'Enemies the recall hits also bleed for 20% of its damage over 6 sec.',
+            'Fel Rush through the Anchored enemy recalls the glaive at full strength instead of 60%.',
+            'Chaos Nova within 8 yards of the Anchored enemy adds 3 Charges, then recalls the glaive, stunning every '
+            'enemy it hits for 1 sec.',
+            'Eye Beam adds a Charge every 0.2 sec instead of every 0.5 sec.',
+            'Catching the glaive gives you 5 Rage for each Charge it held.',
+            "Catching the glaive with 5 or more Charges takes 4 sec off Throw Glaive's cooldown.",
+            'Catching the glaive with 5 or more Charges gives you Blur for 4 sec, and your Chaos Strikes deal 25% '
+            'more while it lasts.',
+            'Vengeful Retreat recalls the glaive at full strength as you leap away.',
+            'Fel Barrage within 8 yards of the Anchored enemy adds a Charge every 0.25 sec.',
         ],
         'abilities': ['Longer', 'Two', 'Burn', 'Metamorphosis', 'Felblade', 'Wider', 'Bleed', 'Fel Rush',
                       'Chaos Nova', 'Eye Beam', 'Rage', 'Throw Glaive', 'Blur', 'Vengeful Retreat', 'Fel Barrage'],
         'icons': [],
     },
     58: {
-        'core': '**Rend** condemns; every blow carves a **Wound**. At 5, **Execute** passes the **Sentence** at any '
-            'health.',
+        'core': '**Rend** marks its target **Condemned**. **Mortal Strike**, **Overpower**, **Slam** and '
+                '**Whirlwind** on it carve **Wounds** (up to **5**), each **3%** more Physical damage to it. At 5 '
+                'Wounds, **Execute** works at any health and passes the **Sentence**: an axe for **70%** of your '
+                'attack power per Wound.',
         'slots': ['Cut', 'Sentence', 'Oath'],
-        'asks': ['How the Wounds are carved', 'What the payoff does', 'What carries you between'],
+        'asks': ['How you carve Wounds', 'What the Sentence does', 'What the Sentence gives you'],
         'texts': [
-            'Each Wound raises your Physical damage to the Condemned by 5% instead of 3%.',
-            'Wounds stack to 7, and the Sentence needs 7 (5 below 20% health).',
-            'Your Rend on the Condemned ticks 15% harder for each Wound.',
-            'Slam on the Condemned carves 2 Wounds.',
-            'Heroic Strike and Cleave on the Condemned carve a Wound and cost 5 less Rage.',
-            'The axe deals 30% more.',
-            'The axe deals 10% more, and strikes up to 4 others within 8 yards for 25% of it.',
-            'The Sentence also bleeds the Condemned for 15% of the axe over 6 sec.',
-            'Bladestorm spins carve Wounds; each Sentence takes 30 sec off Bladestorm.',
+            'Each Wound makes your Physical damage to the Condemned 5% higher instead of 3%.',
+            'The Condemned holds up to 7 Wounds, and the Sentence needs 7 (5 if it is below 20% health).',
+            'Your Rend on the Condemned deals 15% more for each Wound on it.',
+            'Slam on the Condemned carves 2 Wounds instead of 1.',
+            'Heroic Strike and Cleave on the Condemned carve a Wound and give you back 5 Rage.',
+            "The Sentence's axe deals 30% more.",
+            'The axe deals 10% more, and also strikes up to 4 other enemies within 8 yards of the Condemned for 25% '
+            'of its damage.',
+            "The Sentence also makes the Condemned bleed for 15% of the axe's damage over 6 sec.",
+            'Each Bladestorm spin that hits the Condemned carves a Wound, and each Sentence takes 30 sec off '
+            "Bladestorm's cooldown.",
             'The axe deals 60% more to an enemy below 35% health.',
-            'A Sentence refunds 20 Rage.',
-            'A Sentence heals you for 4% of your maximum health.',
-            'A Sentence leaves 1 Wound on the Condemned.',
-            'Berserker Rage carves 2 Wounds into the Condemned and gives 10 Rage.',
-            'In Death Wish, Mortal Strike carves 3; each Sentence takes 10 sec off Death Wish.',
+            'Each Sentence gives you 20 Rage.',
+            'Each Sentence heals you for 4% of your maximum health.',
+            'After a Sentence, 1 Wound stays on the Condemned.',
+            'Berserker Rage carves 2 Wounds into the Condemned, wherever it is, and gives you 10 Rage.',
+            'While Death Wish is on you, Mortal Strike carves 3 Wounds instead of 2. Each Sentence takes 10 sec off '
+            "Death Wish's cooldown.",
         ],
         'abilities': ['Deeper', 'Seven', 'Rend', 'Slam', 'Heroic Strike', 'Heavier', 'Pack', 'Bleed', 'Bladestorm',
                       'Below 35%', 'Rage', 'Heal', 'One left', 'Berserker Rage', 'Death Wish'],
         'icons': [],
     },
     59: {
-        'core': 'Your strikes stoke **Zeal**; **Judgement** spends it all and the sky passes the **Verdict**.',
+        'core': '**Crusader Strike**, **Divine Storm**, **Exorcism** and **Hammer of Wrath** each give **1 Zeal** (up '
+                'to **5**). **Judgement** spends it all on the **Verdict**: a hammer of Light for **40%** of your '
+                'power plus **45%** per Zeal as Holy damage. Your power is your Holy spell power or half your attack '
+                'power, whichever is higher.',
         'slots': ['Zeal', 'Verdict', 'Sentence'],
-        'asks': ['How it builds', 'The hammer', 'What the Verdict leaves'],
+        'asks': ['How you gain Zeal', 'What makes the Verdict stronger', 'What the Verdict leaves behind'],
         'texts': [
-            'Crusader Strike grants 2 Zeal.',
-            'Exorcism grants 2 Zeal and casts 50% faster.',
-            'Every 4th hit of your Seal of Righteousness grants 1 Zeal.',
-            'Divine Storm grants 1 Zeal for each enemy it strikes, up to 3 (2 on a lone one).',
-            "Judgement's cooldown is 8 sec instead of 10.",
+            'Crusader Strike gives 2 Zeal instead of 1.',
+            'Exorcism gives 2 Zeal instead of 1, and casts 50% faster.',
+            "Every 4th hit of your Seal of Righteousness gives 1 Zeal (the Verdict's own seal strikes do not count).",
+            'Divine Storm gives 1 Zeal for each enemy it hits, up to 3 (2 if it hits only one).',
+            "Judgement's cooldown is 8 sec instead of 10: more Verdicts, each with less Zeal.",
             'The Verdict deals 25% more.',
-            '1.5 sec after the Verdict, a second hammer falls for 30% of it.',
-            'In your Consecration the Verdict deals 30% more and strikes the others there for 20%.',
-            'The Verdict readies Exorcism, instant; Exorcism calls a lesser Verdict.',
-            'The Verdict readies Crusader Strike, whose next hit adds 80% of your power as Holy.',
-            'The Verdict sentences its enemy: your Holy damage to it 15% higher for 10 sec.',
+            '1.5 sec after the Verdict, a second hammer falls on the same enemy for 30% of its damage.',
+            'The Verdict deals 30% more to an enemy standing in your Consecration, and also hits every other enemy in '
+            'it for 20% of that damage.',
+            "The Verdict finishes Exorcism's cooldown and makes your next Exorcism instant. Exorcism also calls a "
+            'lesser Verdict at 50% strength for the Zeal you hold, without spending it.',
+            "The Verdict finishes Crusader Strike's cooldown, and your next Crusader Strike within 10 sec also deals "
+            '80% of your power as Holy damage.',
+            'The Verdict marks its target for 10 sec: your Holy damage to it is 15% higher, the Verdict itself '
+            'included.',
             'The Verdict deals 60% more to an enemy below 35% health.',
-            "The Verdict's enemy burns for 25% of its hit over 6 sec.",
-            'A Verdict on 4 or more Zeal: 25% attack and casting speed for 6 sec.',
-            'Each Zeal the Verdict spends takes 4 sec off Avenging Wrath.',
+            "The Verdict's target also burns for 25% of the Verdict's damage over 6 sec.",
+            'A Verdict that spends 4 or more Zeal gives you 25% attack and casting speed for 6 sec.',
+            "Each Zeal the Verdict spends takes 4 sec off Avenging Wrath's cooldown.",
         ],
         'abilities': ['Crusader Strike', 'Exorcism', 'Seal', 'Divine Storm', 'Judgement', 'Heavier', 'Echo',
                       'Consecration', 'Exorcism', 'Crusader Strike', 'Holy', 'Below 35%', 'Burn', 'Haste',
@@ -2383,24 +2573,30 @@ BUILT.update({
         'icons': [],
     },
     63: {
-        'core': 'Every new strike coils the **dragon**; **Rising Sun Kick** at 5 **Coils** sets it loose.',
+        'core': 'Each **Windwalker strike** that differs from your last adds a **Dragon Coil** (up to **5**, **2%** '
+                'more Windwalker damage each). **Rising Sun Kick** at 5 Coils becomes **Rising Dragon**: it spends '
+                'them, and a jade dragon bursts from its target for **75%** of your attack power as Nature damage.',
         'slots': ['Flow', 'Dragon', 'Spirit'],
-        'asks': ['How the Coils build', 'The payoff', 'What follows the dragon'],
+        'asks': ['How you gain Coils', 'What makes the dragon stronger', 'What the dragon gives you'],
         'texts': [
-            'Tiger Palm adds 2 Coils.',
-            'Blackout Kick right after Tiger Palm adds 2 Coils.',
-            'Each Fists of Fury strike adds a Coil (4 a channel).',
-            'Spinning Crane Kick adds a Coil for each combo point spent past 2.',
-            'A repeated strike adds a Coil too, and each Coil gives 3% instead of 2%.',
+            'Tiger Palm adds 2 Coils instead of 1.',
+            'Blackout Kick right after Tiger Palm adds 2 Coils instead of 1.',
+            'Each hit of Fists of Fury also adds a Coil (4 per channel), even when Fists of Fury repeats your last '
+            'strike.',
+            'Spinning Crane Kick adds 1 more Coil for each combo point it spends beyond 2 (3 more at 5).',
+            'Repeating a strike adds a Coil too, and each Coil gives 3% instead of 2%.',
             'The dragon deals 35% more.',
-            'A second dragon follows 1 sec later for 35% of the first.',
-            'The dragon coils around its target, dealing 40% of its hit over 6 sec.',
-            'The dragon breathes on every enemy within 8 yards of its target for 25% of its hit.',
-            'Rising Dragon readies Whirling Dragon Punch; its next deals 50% more.',
-            'Each Rising Dragon takes 10 sec off Storm, Earth, and Fire.',
+            "A second dragon strikes the same enemy 1 sec later for 35% of the first's damage.",
+            'The dragon wraps around its target, dealing 40% of its damage again over 6 sec.',
+            'The dragon also breathes on every enemy within 8 yards of its target, the target included, for 25% of '
+            'its damage.',
+            "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next Whirling Dragon Punch within 10 "
+            'sec deals 50% more.',
+            "Each Rising Dragon takes 10 sec off Storm, Earth, and Fire's cooldown.",
             'Rising Dragon restores 40 Energy.',
-            'Rising Dragon readies Blackout Kick; your next 2 deal 100% more.',
-            'Rising Dragon awards 3 combo points.',
+            "Rising Dragon finishes Blackout Kick's cooldown, and your next 2 Blackout Kicks within 10 sec deal 100% "
+            'more.',
+            'Rising Dragon gives you 3 combo points.',
             'The dragon deals 60% more to an enemy below 35% health.',
         ],
         'abilities': ['Tiger Palm', 'Blackout Kick', 'Fists of Fury', 'Spinning Crane Kick', 'Repeats', 'Stronger',
@@ -2409,28 +2605,29 @@ BUILT.update({
         'icons': [],
     },
     60: {
-        'core': "**Holy Shield** takes a share of your party's blows as **Burden**; **Avenger's Shield** returns it "
-            'as **Aegis Wards** on you and every ally.',
+        'core': "While **Holy Shield** is up, you take **10%** of your party's damage. Damage you take fills your "
+                "**Burden**. **Avenger's Shield** releases it: Holy damage to each enemy hit, then an **Aegis Ward** "
+                'shield on you worth **150%** of the Burden and on each party member worth **7.5%**.',
         'slots': ['Burden', 'Aegis', 'Vow'],
-        'asks': ['How the Burden gathers', 'What the shield leaves', 'How you stand for them'],
+        'asks': ['How the Burden fills', 'What the Aegis Wards do', 'How you protect your party'],
         'texts': [
-            "The Oath takes 15% of your party's damage instead of 10%, and the Burden gathers 125% of what you take "
-            'for them.',
-            "The Burden gathers 33% of your target's damage instead of 25%.",
-            'Each attack Holy Shield blocks adds 0.5% of your maximum health to the Burden.',
-            'Each Consecration tick adds 0.25% of your maximum health to the Burden for each enemy in it (1% a second '
-            'at most).',
-            'Your Judgement adds 5% of your maximum health to the Burden.',
-            'The Aegis Wards last 22 sec and absorb 5% more.',
-            "Your own ward is 7% larger; the party's are half as large.",
-            "The party's wards are twice as large (15% of the Burden each).",
-            'Hammer of the Righteous adds 4.5% of your maximum health to every Aegis Ward still holding.',
-            "Avenger's Shield hits 2 more enemies, and its Burden strike deals 60% more.",
-            "Hand of Sacrifice's cooldown is 1 min shorter, and the Burden gathers 50% more while it lasts.",
-            "Divine Protection's cooldown is 1 min shorter; it gives each party member within 30 yards a ward of 15% "
-            'of your maximum health, and the Burden gathers three times as fast in it.',
+            "The Oath moves 15% of your party's damage onto you instead of 10%, and that damage fills the Burden with "
+            '125% of its amount.',
+            'The Burden gathers 33% of what your target deals you instead of 25%.',
+            'Each attack you block while Holy Shield is up adds 0.5% of your maximum health to the Burden.',
+            'Each enemy your Consecration damages adds 0.25% of your maximum health to the Burden (1% per second at '
+            'most).',
+            'Your Judgements add 5% of your maximum health to the Burden.',
+            'Aegis Wards last 22 sec instead of 15 and absorb 5% more.',
+            "Your own Aegis Ward is 7% larger; your party's are half as large.",
+            "Your party's Aegis Wards are twice as large (15% of the Burden each).",
+            'Hammer of the Righteous adds 4.5% of your maximum health to every Aegis Ward of yours still holding.',
+            "Avenger's Shield also hits 2 more enemies near its target, and its Burden damage is 60% higher.",
+            "Hand of Sacrifice's cooldown is 1 min shorter, and the Burden fills 50% faster while it lasts.",
+            "Divine Protection's cooldown is 1 min shorter. It gives each party member within 30 yards a 12 sec "
+            'shield worth 15% of your maximum health, and the Burden fills three times as fast in it.',
             'Righteous Defense adds 5% instead of 3%, and your target deals you 6% less damage for 6 sec.',
-            "The Oath's damage reaches you 35% lower (the Burden still gathers all of it).",
+            'Damage the Oath moves onto you is 35% lower; the Burden still gathers the full amount.',
             'When your own Aegis Ward is used up, you are healed for 9% of your maximum health.',
         ],
         'abilities': [
@@ -2453,26 +2650,29 @@ BUILT.update({
         'icons': [],
     },
     61: {
-        'core': '**Immolate** raises a **Pyre**, **Incinerate** and **Shadow Bolt** add **Cinders**, and '
-            '**Conflagrate** collapses it in a burst of fire.',
+        'core': '**Immolate** raises a **Pyre** on its target. **Incinerate** and **Shadow Bolt** on that enemy add '
+                '**Cinders** (up to **5**), and the Pyre burns it every 2 sec for **5%** of your Fire spell power per '
+                'Cinder. **Conflagrate** collapses it for **50%** of your spell power plus **40%** per Cinder, and '
+                '30% of that to up to 4 enemies nearby.',
         'slots': ['Kindling', 'Collapse', 'Ash'],
-        'asks': ['How the Pyre fills', 'What the collapse does', 'What the collapse leaves'],
+        'asks': ['How the Pyre gains Cinders', 'What the collapse does', 'What the collapse leaves behind'],
         'texts': [
-            "A critical Incinerate or Shadow Bolt on the Pyre's enemy adds 2 Cinders.",
-            'The Pyre holds 8 Cinders.',
+            "A critical Incinerate or Shadow Bolt on the Pyre's enemy adds 2 Cinders instead of 1.",
+            'The Pyre holds up to 8 Cinders instead of 5.',
             "Searing Pain on the Pyre's enemy adds 2 Cinders.",
-            "Your Immolate's ticks on the Pyre's enemy each add a Cinder.",
-            "While your Curse of Doom is on the Pyre's enemy, the Pyre burns twice as hard.",
+            "Each time your Immolate deals its damage over time to the Pyre's enemy, it adds a Cinder.",
+            "While your Curse of Doom is on the Pyre's enemy, the Pyre's burn deals twice as much.",
             "The collapse deals 35% more to the Pyre's enemy.",
-            'The collapse strikes the other enemies for 60% of its damage instead of 30%.',
+            'The collapse hits the other enemies for 60% of its damage instead of 30%.',
             'After a collapse, your next 3 Incinerates or Shadow Bolts cast 30% faster.',
-            "Chaos Bolt on the Pyre's enemy collapses the Pyre at 60% without spending its Cinders, and adds 1 Cinder "
-            '(not 2).',
-            'A collapse leaves 2 of its Cinders in the Pyre.',
-            'Every enemy the collapse strikes burns for 45% more of its damage over 6 sec.',
-            'Each Cinder a collapse spends takes 1.2 sec off your next Soul Fire within 10 sec (5 Cinders: instant).',
-            "A collapse rains ash on the Pyre's spot for 6 sec: 10% of your spell power as Fire damage each second to "
-            'up to 5 enemies within 8 yards.',
+            "Chaos Bolt on the Pyre's enemy collapses the Pyre at 60% strength without spending its Cinders, then "
+            'adds 1 Cinder instead of 2.',
+            'After a collapse, 2 of its Cinders stay in the Pyre.',
+            'Every enemy the collapse hits also burns for 45% of the damage it took over 6 sec.',
+            'Each Cinder a collapse spends takes 1.2 sec off the cast time of your next Soul Fire within 10 sec (6 '
+            'sec at 5 Cinders).',
+            "A collapse rains ash where the Pyre's enemy stood for 6 sec: each second, up to 5 enemies within 8 yards "
+            'take 10% of your Fire spell power as Fire damage.',
             'Each Cinder a collapse spends raises your Fire damage by 5% for 10 sec (25% at most).',
             "Conflagrate and your Immolate deal 40% more to the Pyre's enemy.",
         ],
@@ -2496,27 +2696,30 @@ BUILT.update({
         'icons': [],
     },
     62: {
-        'core': '**Power Word: Shield** lays a **Silver Ward**; each shield that breaks gives a **Vigil**, and '
-            '**Penance** spends them in a **Silver Nova** that wards the group.',
+        'core': '**Power Word: Shield** also gives a **Silver Ward**, a shield of **120%** of your spell power. Each '
+                'of your shields that breaks gives a **Vigil** (up to **10**). **Penance** on an ally spends them in '
+                'a **Silver Nova**: that ally and the **4** allies nearest it each gain a Ward of **50%** of your '
+                'spell power per Vigil.',
         'slots': ['Ward', 'Vigil', 'Penance'],
-        'asks': ['What the wards do', 'How the ring fills', 'What Penance does'],
+        'asks': ['What gives Silver Wards', 'How you gain Vigils', 'What Penance and your Vigils do'],
         'texts': [
-            'Your Silver Wards absorb 40% more.',
-            'A Silver Ward that breaks heals its ally for 30% of its size.',
-            'Renew lays a Silver Ward of 100% of your spell power on its ally.',
-            'Binding Heal lays a Silver Ward of 25% of your spell power on its ally and on you.',
-            'Each jump of your Prayer of Mending lays a Silver Ward of 40% of your spell power.',
-            'Your shields also give a Vigil once they have absorbed half.',
+            'Every Silver Ward you give absorbs 40% more (still 400% of your spell power at most).',
+            'A Silver Ward that breaks heals its ally for 30% of what it held.',
+            'Renew also gives its target a Silver Ward of 100% of your spell power.',
+            'Binding Heal gives a Silver Ward of 25% of your spell power to its target and to you.',
+            'Each heal of your Prayer of Mending gives that ally a Silver Ward of 40% of your spell power.',
+            'Your Power Word: Shields and Silver Wards also give a Vigil once they have absorbed half their amount '
+            "(not the Nova's Wards).",
             "The Silver Nova's Wards are 4% stronger for each Vigil it spends (40% at 10).",
-            "The Silver Nova's Wards give half a Vigil each as they break.",
-            'The first 3 jumps of each Prayer of Mending give a Vigil each.',
-            "Pain Suppression's cooldown is 45 sec.",
+            "The Silver Nova's Wards give half a Vigil each when they break.",
+            'The first 3 heals of each Prayer of Mending give you a Vigil each.',
+            "Pain Suppression's cooldown is 2 min 15 sec shorter (45 sec instead of 3 min).",
             "The Silver Nova's Wards are 30% stronger.",
-            "Penance's cooldown is 8 sec.",
-            'The Silver Nova also heals each ally it wards for 25% of its Ward.',
-            'Greater Heal also spends your Vigils: its ally gains a Silver Ward of 260% of your spell power for each '
-            'Vigil.',
-            'Prayer of Healing also spends your Vigils, as a Silver Nova 30% stronger on everyone it heals.',
+            "Penance's cooldown is 4 sec shorter (8 sec instead of 12).",
+            'The Silver Nova also heals each ally it shields for 25% of the Ward it gives.',
+            'Greater Heal also spends all your Vigils: its target gains a Silver Ward of 260% of your spell power for '
+            'each Vigil (400% at most).',
+            'Prayer of Healing also spends all your Vigils in a Silver Nova 30% stronger, on every ally it heals.',
         ],
         'abilities': [
             'Stronger',
@@ -2538,30 +2741,34 @@ BUILT.update({
         'icons': [],
     },
     64: {
-        'core': '**Shear** and **Immolation Aura** tear **Soul Fragments** that circle you; **Soul Cleave** and your '
-            'other spenders **consume** them to heal or shield you.',
+        'core': '**Shear** and **Immolation Aura** shatter **Soul Fragments** from enemies; up to **10** circle you '
+                'for **30 sec**. **Soul Cleave** consumes them all, each healing you for **6%** of your maximum '
+                'health; **Demon Spikes** consumes up to **3**. **Spirit Bomb** turns them into Fire damage around '
+                'you, and **Soul Barrier** into a shield of **6%** each.',
         'slots': ['Harvest', 'Reliquary', 'Feast'],
-        'asks': ['How the souls are torn', 'How they are kept', 'How they are spent'],
+        'asks': ['What shatters more fragments', 'How your fragments are kept', 'What consuming them does'],
         'texts': [
             'Each Shear has a 35% chance to shatter a second fragment.',
-            "Immolation Aura's middle pulse shatters fragments too: 2 from your target and 1 from each other enemy it "
-            'burns.',
-            "Sigil of Chains' cooldown is 30 sec shorter; as it pulls, your target shatters 3 fragments and each "
-            'other enemy it holds 1.',
-            "Fiery Brand's cooldown is 30 sec shorter; the branded enemy shatters a fragment each time you hit it, "
-            'once a sec.',
+            "Immolation Aura's middle burn shatters fragments too: 2 from your current target and 1 from each other "
+            'enemy it burns.',
+            "Sigil of Chains' cooldown is 30 sec shorter. As it pulls, your current target shatters 3 fragments and "
+            'each other enemy it pulls shatters 1.',
+            "Fiery Brand's cooldown is 30 sec shorter. Each time you hit the branded enemy, it shatters a fragment, "
+            'at most once every 1 sec.',
             'Each enemy Throw Glaive hits shatters a fragment.',
             'Up to 15 fragments circle you instead of 10.',
-            'A fragment that has circled you 4 sec or more heals 30% more.',
+            'A fragment that has circled you for 4 sec or more heals 30% more when consumed.',
             'While 4 or more fragments circle you, you take 5% less damage.',
-            'In Fel Metamorphosis, fragments heal 35% more and each Shear shatters one more.',
-            'Blur also consumes every fragment into an absorb of 9% of your maximum health each, for 10 sec.',
-            "Soul Cleave's fragments heal 20% more.",
-            'Each fragment Soul Cleave consumes also heals 1.8% of your maximum health over 6 sec.',
-            "Spirit Bomb's fragments deal 14% of your attack power each and heal 110% of a fragment's instead of "
-            'half.',
-            "Soul Barrier's cooldown is 10 sec shorter, and its fragments add 7.5% each.",
-            'Demon Spikes consumes up to 5 fragments, and they heal 20% more.',
+            'During Fel Metamorphosis, fragments heal 35% more and each Shear shatters one more.',
+            'Blur also consumes every fragment into an absorb shield of 9% of your maximum health each, lasting 10 '
+            'sec.',
+            'Fragments consumed by Soul Cleave heal 20% more.',
+            'Each fragment Soul Cleave consumes also heals you for 1.8% of your maximum health over 6 sec.',
+            "Spirit Bomb's fragments deal 14% of your attack power each instead of 8%, and heal you for 110% of a "
+            "fragment's normal heal instead of half.",
+            "Soul Barrier's cooldown is 10 sec shorter, and each fragment adds 7.5% of your maximum health to its "
+            'shield instead of 6%.',
+            'Demon Spikes consumes up to 5 fragments instead of 3, and they heal 20% more.',
         ],
         'abilities': [
             'Shear',
@@ -2583,28 +2790,31 @@ BUILT.update({
         'icons': [],
     },
     65: {
-        'core': '**Shadow Word: Pain** and **Mind Sear** gather **Whispers** on every enemy; **Mind Blast** unleashes '
-            'them all in a **Psychic Tide**.',
+        'core': 'Each tick of **Shadow Word: Pain**, **Mind Sear** or **Mind Flay** adds a **Whisper** to the enemy '
+                '(up to **5**). **Mind Blast** or **Shadow Word: Death** unleashes a **Psychic Tide** that spends '
+                'them: every enemy within **10 yards** takes **16%** of your Shadow spell power per Whisper, and the '
+                "spell's target takes **60%** more.",
         'slots': ['Whispers', 'Tide', 'Madness'],
-        'asks': ['How the Whispers gather', 'What the Tide does', 'What the Tide leaves'],
+        'asks': ['What adds more Whispers', 'What the Tide does', 'What the Tide leaves behind'],
         'texts': [
-            'Whispers gather up to 8 on an enemy.',
-            "Your Vampiric Touch's ticks add a Whisper to every enemy within 10 yards of its enemy.",
-            "Your Devouring Plague's ticks add 2 Whispers to its enemy and deal 25% more damage.",
-            'A Tide leaves 2 Whispers on each enemy it strikes.',
-            'Your Mind Sear also strikes its own target for half a tick, and adds a Whisper there.',
+            'Up to 8 Whispers gather on an enemy instead of 5.',
+            'Each tick of your Vampiric Touch adds a Whisper to its target and to every enemy within 10 yards of it.',
+            'Each tick of your Devouring Plague adds 2 Whispers to its target and deals 25% more damage.',
+            'The Tide leaves up to 2 Whispers on each enemy it hits instead of spending them all.',
+            "Each Mind Sear tick also hits the enemy you channel it on for half that tick's damage, and adds a "
+            'Whisper to it.',
             'The Tide deals 30% more damage.',
-            'Enemies the Tide strikes take 10% more Shadow damage from you for 8 sec.',
-            "Shadow Word: Death's Tide counts every Whisper twice.",
-            "Each enemy the Tide strikes takes 0.5 sec off Mind Blast's cooldown (2.5 sec at most).",
-            'The Tide renews your Shadow Word: Pain on every enemy it strikes and deals 15% more to them.',
-            'Every enemy the Tide strikes takes 40% of it again as Shadow damage over 6 sec.',
-            'Each enemy the Tide strikes with 3 or more Whispers looses a Shadowy Apparition at another enemy: 30% of '
-            'your spell power as Shadow damage.',
-            "The Tide infects every enemy it strikes that lacks your Devouring Plague with Devouring Madness (your "
-            "Devouring Plague's damage; yours stays where it is), and deals 20% more to enemies carrying either.",
+            'Enemies the Tide hits take 10% more Shadow damage from you for 8 sec.',
+            'A Tide from Shadow Word: Death counts every Whisper twice.',
+            "Each enemy the Tide hits takes 0.5 sec off Mind Blast's cooldown, up to 2.5 sec per Tide.",
+            'The Tide deals 15% more damage and puts a fresh Shadow Word: Pain on every enemy it hits.',
+            'Every enemy the Tide hits takes 40% of that damage again as Shadow damage over 6 sec.',
+            'Each enemy the Tide hits that had 3 or more Whispers sends a Shadowy Apparition at another enemy within '
+            '20 yards: 30% of your Shadow spell power as Shadow damage.',
+            'Each enemy the Tide hits without your Devouring Plague catches Devouring Madness: your Devouring '
+            "Plague's full damage over the same time. The Tide deals 20% more to enemies with either.",
             'For 5 sec after a Tide, your Mind Sear deals 35% more damage.',
-            '2 sec after a Tide, its echo strikes each enemy it struck for 35% of its damage.',
+            '2 sec after a Tide, it hits each enemy it hit again for 35% of the damage it dealt them.',
         ],
         'abilities': [
             'Eight',
@@ -2626,29 +2836,34 @@ BUILT.update({
         'icons': [],
     },
     66: {
-        'core': 'Your **critical heals** light **Radiance** on your wings; **Seraphic Flare** spends it on the group, '
-            'and the seraph saves one ally from death every 5 min.',
+        'core': 'Your healing is **15%** more effective. Your **critical heals** give **Radiance** (up to **5**), '
+                "spill onto nearby allies (**Wings of the Light**) and heal the most injured ally (**Guardian's "
+                'Blessing**). **Seraphic Flare** spends Radiance to heal 5 allies. Every **5 sec** **Divine '
+                'Presence** heals the party, and **Guardian Seraph** saves a dying ally once every **5 min**.',
         'slots': ['Radiance', 'Wings', 'Flare'],
-        'asks': ['How the wings fill', 'What the crits spread', 'What the Flare does'],
+        'asks': ['What gives more Radiance', 'What your crits and Divine Presence do', 'What Seraphic Flare does'],
         'texts': [
             'Your heals have 5% more critical strike chance.',
-            'Circle of Healing heals 20% more, and each of its critical heals gives 2 Radiance.',
-            "Your Rejuvenation's ticks can be critical (the Wings and the Blessing follow); every two critical ticks "
-            'give a Radiance.',
-            'Every heal of your Prayer of Mending gives a Radiance, critical or not: its first as well as each jump.',
-            'Swiftmend is always critical, and gives 2 Radiance.',
-            'Wings of the Light always releases, and reaches up to 4 allies.',
-            "Guardian's Blessing heals for your Ancestral Awakening's share more (180% with its top rank).",
-            "Guardian's Blessing has a 40% chance to lay your Renew on its ally if they have none.",
-            'Wings of the Light heals allies carrying your Rejuvenation for 105% of the crit instead of 30%.',
-            'Divine Presence pulses every 3 sec, and its pulses can be critical; every two critical pulses give a '
-            'Radiance.',
+            'Circle of Healing heals 20% more, and each of its critical heals gives 2 Radiance instead of 1.',
+            "Your Rejuvenation's ticks (its heals over time) can be critical, bringing Wings of the Light and "
+            "Guardian's Blessing; each critical tick gives half a Radiance.",
+            'Every heal of your Prayer of Mending gives a Radiance, critical or not: its first heal and each heal '
+            'after it jumps.',
+            'Swiftmend is always a critical heal, and gives 2 Radiance instead of 1.',
+            'Wings of the Light comes with every critical heal instead of half of them, and reaches up to 4 allies '
+            'instead of 3.',
+            "Guardian's Blessing heals for 10% more of the critical heal for each rank of Ancestral Awakening you "
+            'know (120% instead of 90% at rank 3).',
+            "Guardian's Blessing has a 40% chance to put your Renew on its ally if they don't have it.",
+            'Wings of the Light heals allies who have your Rejuvenation for 105% of the critical heal instead of 30%.',
+            'Divine Presence heals every 3 sec instead of 5, and its heals can be critical (50% more); every two '
+            'critical heals give a Radiance.',
             'Seraphic Flare heals 40% more.',
-            'Seraphic Flare has 50% more critical strike chance.',
+            "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 50%.",
             "Seraphic Flare's target receives 40% more of your healing for 10 sec, and each Flare takes 10 sec off "
-            "Guardian Seraph's cooldown.",
-            'Seraphic Flare lays a 9 sec Rejuvenation on each ally it heals who has none.',
-            'Prayer of Healing also spends your Radiance, as a Seraphic Flare 25% stronger.',
+            "Guardian Seraph's 5 min wait.",
+            "Seraphic Flare puts a 9 sec Rejuvenation on each ally it heals who doesn't have yours.",
+            'Prayer of Healing also spends your Radiance as a Seraphic Flare on its first target, 25% stronger.',
         ],
         'abilities': [
             'Crit',
@@ -2670,26 +2885,31 @@ BUILT.update({
         'icons': [],
     },
     82: {
-        'core': 'Your **AoE strikes** call the **Fire**, **Storm** and **Earth** spirits; they echo the AoE, and the '
-            'third to arrive sets off the **Triad**.',
+        'core': '**Fists of Fury**, **Spinning Crane Kick** and **Whirling Dragon Punch** call the **Fire**, '
+                '**Storm** and **Earth** spirits for **15 sec**. Each spirit at your side echoes their hits for '
+                '**11%** of the damage. When the third spirit arrives, the **Triad** bursts: **30%** of your attack '
+                'power as Nature damage to every enemy within **8 yards**.',
         'slots': ['Call', 'Echo', 'Triad'],
-        'asks': ['How the spirits come', 'What the spirits do', 'The payoff'],
+        'asks': ['What calls the spirits', "What the spirits' echoes do", 'What the Triad does'],
         'texts': [
             'Your spirits stay 20 sec instead of 15.',
-            'Rising Sun Kick calls the Earth spirit too.',
-            'Tiger Palm calls the Fire spirit too.',
-            'Storm, Earth, and Fire calls all three spirits and sets off a Triad.',
-            'Spinning Crane Kick at 5 combo points also calls a spirit that is away.',
+            'Rising Sun Kick also calls the Earth spirit.',
+            'Tiger Palm also calls the Fire spirit.',
+            'Storm, Earth, and Fire calls all three spirits at once and sets off a Triad.',
+            'Spinning Crane Kick at 5 combo points also calls one spirit that is away: the Fire spirit first, else '
+            'the Earth spirit.',
             "Your spirits' echoes deal 30% more.",
-            "The Fire spirit's echoes also burn for 50% of the echo over 6 sec.",
-            'Your spirits also echo Tiger Palm, Blackout Kick and Rising Sun Kick, for half.',
+            "Each Fire spirit echo also burns its enemy for 50% of the echo's damage over 6 sec.",
+            'Your spirits also echo Tiger Palm, Blackout Kick and Rising Sun Kick, for half as much (5.5% of the '
+            'damage).',
             "The Storm spirit's echoes deal twice as much.",
-            'Each spirit at your side makes your AoE strikes deal 4% more.',
+            'Fists of Fury, Spinning Crane Kick and Whirling Dragon Punch deal 4% more for each spirit at your side '
+            '(12% with all three).',
             'The Triad deals 60% more.',
-            "For 8 sec after a Triad your spirits' echoes deal 50% more.",
+            "For 8 sec after a Triad, your spirits' echoes deal 50% more.",
             "Each Triad takes 10 sec off Fists of Fury's cooldown.",
-            'Each Triad awards 5 combo points.',
-            '3 sec after a Triad it bursts again for half.',
+            'Each Triad gives you 5 combo points.',
+            '3 sec after a Triad, it bursts again for half its damage.',
         ],
         'abilities': ['Longer', 'Rising Sun Kick', 'Tiger Palm', 'Storm, Earth, and Fire', 'Spinning Crane Kick',
                       'Stronger', 'Burn', 'Tiger Palm', 'Storm', 'Resonance', 'Stronger', 'Harmony',
@@ -2697,26 +2917,29 @@ BUILT.update({
         'icons': [],
     },
     83: {
-        'core': 'Each **swing** readies an instant **shadow spell** (the Priest\'s or the Warlock\'s); each spell '
-            'charges your swings; a **shadow strike** at 5 **Weaves** is **Void Rend**.',
+        'core': 'Each melee **swing** puts a **Void Edge** on your blade: your next **shadow spell** is instant, '
+                'strikes through your weapon and adds a **Weave** (up to **5**). Each shadow spell charges your next '
+                '**2 swings** with Shadow damage. At **5 Weaves**, Mind Blast, Shadow Bolt, Mortal Coil, Death Coil, '
+                'Shadowburn or Haunt becomes **Void Rend**: **66%** of your Shadow spell power per Weave.',
         'slots': ['Edge', 'Rend', 'Pain'],
-        'asks': ['How the swings ready the spells', 'The payoff', 'The Pain the Rend spreads'],
+        'asks': ['What readies your spells', 'What Void Rend does', 'What Void Rend leaves behind'],
         'texts': [
-            "Void Edge's strike through your weapon deals 100% of a swing instead of 50%.",
-            'Your blade holds 2 Void Edges, and a critical swing gives both.',
-            'Your void-charged swings deal 50% more.',
-            'Every third tick of your Vampiric Touch puts a Void Edge on your blade.',
-            'Every second tick of your Devouring Plague on your target weaves a Weave.',
+            "A Void Edge's strike through your weapon deals 100% of a weapon swing instead of 50%.",
+            'Your blade holds up to 2 Void Edges, and a critical swing puts on 2 at once.',
+            'Your charged swings deal 50% more.',
+            'Every third tick of your Vampiric Touch (its damage over time) puts a Void Edge on your blade.',
+            'Every second tick of your Devouring Plague on the enemy you are attacking in melee adds a Weave.',
             'Void Rend deals 30% more.',
-            'Void Rend leaves 40% of it again over 6 sec.',
-            "Void Rend's tear deals 45% of it to the other enemies instead of 15%.",
-            'Shadow Word: Death with a Void Edge weaves 3 Weaves.',
+            "Void Rend's target takes 40% of its damage again as Shadow damage over 6 sec.",
+            'Void Rend hits the other enemies within 8 yards for 45% of its damage instead of 15%.',
+            'Shadow Word: Death cast with a Void Edge adds 3 Weaves instead of 1.',
             'Void Rend deals 60% more to an enemy below 35% health.',
-            'Void Rend renews your Shadow Word: Pain and Corruption everywhere it reaches; your Pain deals 20% more.',
-            'Void Rend spreads your Devouring Plague too.',
-            'Void Rend leaves 1 Weave.',
-            'Void Rend shields you for 15% of its damage.',
-            'For 8 sec after a Void Rend your Shadow Word: Pain deals 60% more to its target.',
+            'Void Rend renews your Shadow Word: Pain and Corruption on its target and every enemy it hits, and your '
+            'Shadow Word: Pain deals 20% more.',
+            "If Void Rend's target has your Devouring Plague, Void Rend spreads it to the other enemies it hits.",
+            'Void Rend leaves you 1 Weave instead of none.',
+            'Void Rend shields you for 15% of the damage it deals to its target, for 10 sec.',
+            'For 8 sec after a Void Rend, your Shadow Word: Pain deals 60% more to its target.',
         ],
         'abilities': ['Keener', 'Two', 'Charge', 'Vampiric Touch', 'Devouring Plague', 'Stronger', 'Over time',
                       'Cleave', 'Shadow Word: Death', 'Below 35%', 'Shadow Word: Pain', 'Devouring Plague', 'Weave',
@@ -2728,26 +2951,28 @@ BUILT.update({
 # The second batch's new runes (67-83): the Magma Heart, the Infernal Legion, the Penitent Flame.
 BUILT.update({
     73: {
-        'core': '**Chain Lightning** on burning enemies fills your **Heart** with **Magma**; **Lava Burst** erupts '
-            'it into a **Lava Pool** that spreads your Flame Shock.',
+        'core': '**Chain Lightning** and **Lightning Bolt** add a **Magma** (up to **10**) for each enemy they hit '
+                'that burns with your **Flame Shock**. **Lava Burst** on a Flame Shocked enemy erupts: **40%** of '
+                'your Fire spell power plus **18% per Magma** to enemies within **8 yards**, leaving a **Lava Pool** '
+                'for **8 sec** that burns them and spreads Flame Shock.',
         'slots': ['Overload', 'Eruption', 'Pool'],
-        'asks': ['How the Heart fills', 'What the eruption does', 'What the lava does'],
+        'asks': ['What adds more Magma', 'What the eruption does', 'What the Lava Pool does'],
         'texts': [
-            'A critical Chain Lightning or Lightning Bolt hit adds 3 Magma instead of 1.',
-            "Your Flame Shock's ticks add Magma, 1 a second at most.",
+            'A critical Chain Lightning or Lightning Bolt hit on a Flame Shocked enemy adds 3 Magma instead of 1.',
+            'Your Flame Shock adds a Magma each time it deals its damage over time, at most once a second.',
             'Earth Shock on an enemy burning with your Flame Shock adds 3 Magma.',
-            'Thunderstorm fills the Heart.',
-            'Lightning Bolt adds 2 Magma.',
+            'Thunderstorm fills the Heart to 10 Magma.',
+            'Lightning Bolt on a Flame Shocked enemy adds 2 Magma instead of 1.',
             'The eruption deals 30% more.',
             "The eruption deals 60% more to Lava Burst's target.",
-            'After an eruption, your next 2 Chain Lightnings or Lightning Bolts are instant.',
-            '2 sec after an eruption, the ground erupts again for 35% of it.',
+            'After an eruption, your next 2 Chain Lightnings or Lightning Bolts within 15 sec are instant.',
+            '2 sec after an eruption, the ground erupts again for 35% of its damage.',
             "Lava Burst's cooldown is 3 sec shorter.",
-            'Your Lava Pool burns twice as hard.',
-            'Enemies in your Lava Pool take 10% more of your Fire damage.',
+            'Your Lava Pool deals twice as much damage.',
+            'Enemies in your Lava Pool take 10% more Fire damage from you.',
             'Your Flame Shock deals 60% more to enemies in your Lava Pool.',
-            'While your Lava Pool burns, Chain Lightning strikes 2 more enemies.',
-            'Every 2 sec your Lava Pool burns 2 or more enemies, it adds a Magma.',
+            'While your Lava Pool lasts, Chain Lightning jumps to 2 more enemies.',
+            'Every 2 sec, if your Lava Pool burned 2 or more enemies that second, it adds a Magma.',
         ],
         'abilities': [
             'Crits',
@@ -2769,27 +2994,31 @@ BUILT.update({
         'icons': [],
     },
     74: {
-        'core': 'Every **bolt** calls a **Wild Imp**; **Soul Fire**, quicker for each, hurls the **legion** into the '
-            'blast.',
+        'core': 'Each **Shadow Bolt** or **Incinerate** that hits calls a **Wild Imp** for **15 sec** (up to **6**); '
+                'every **2 sec** each hurls a **Fel Firebolt** at your target. **Soul Fire** casts **1 sec** faster '
+                'per imp, and as it lands every imp **implodes** on its target for **55%** of your Fire spell power, '
+                'splashing up to 4 nearby enemies.',
         'slots': ['Summoning', 'Command', 'Pact'],
-        'asks': ['How the legion grows', 'What Soul Fire does with them', 'What the legion gives you'],
+        'asks': ['What calls more imps', 'What the implosion does', 'What your imps do while out'],
         'texts': [
-            'A critical Shadow Bolt or Incinerate calls 2 imps.',
-            'Searing Pain calls an imp, once every 6 sec.',
-            'Your imps stay 20 sec, and up to 8 are out.',
-            'Every 4th imp called brings a Felguard for 12 sec: its swings strike its enemy and 2 others for 22% of '
-            'your spell power.',
+            'A critical Shadow Bolt or Incinerate calls 1 more imp.',
+            'Searing Pain calls an imp, at most once every 6 sec.',
+            'Your imps stay 20 sec instead of 15, and up to 8 can be out instead of 6.',
+            'Every 4th imp you call brings a Felguard for 12 sec: every 2 sec it strikes its enemy and the 2 nearest '
+            'enemies within 5 yards for 22% of your Fire spell power.',
             'Immolate calls 2 imps.',
             "Each imp's implosion deals 35% more.",
-            'The implosion strikes the other enemies for 80% of it instead of 35%.',
+            'The implosion hits the other enemies for 80% of its damage instead of 35%.',
             'Soul Fire deals 12% more for each imp it implodes.',
-            'Soul Fire calls a fresh imp once the legion has imploded.',
-            'A Soul Fire that implodes 5 imps or more calls a Felguard for 10 sec.',
+            'After the imps implode, Soul Fire calls 1 fresh imp.',
+            'A Soul Fire that implodes 5 or more imps calls a Felguard for 10 sec: every 2 sec it strikes its enemy '
+            'and the 2 nearest enemies within 5 yards for 22% of your Fire spell power.',
             'Each imp out raises your Fire and Shadow damage by 2%.',
-            'Fel Firebolts leave their enemy burning for 40% more of their damage over 6 sec.',
+            'Each Fel Firebolt also burns its enemy for 40% of its damage over 6 sec.',
             'Fel Firebolts deal 25% more to an enemy with your Corruption.',
-            'Your imps hurl a Fel Firebolt every 1.5 sec.',
-            'Demonic Empowerment calls 3 imps, and the legion throws twice as fast for 6 sec.',
+            'Your imps hurl a Fel Firebolt every 1.5 sec instead of 2.',
+            'Demonic Empowerment calls 3 imps at your target, and for 6 sec your imps and Felguards attack twice as '
+            'fast.',
         ],
         'abilities': [
             'Crits',
@@ -2811,26 +3040,29 @@ BUILT.update({
         'icons': [],
     },
     75: {
-        'core': '**Holy Fire** lights the **Penitent Flame**, every **Smite** fans it with **Fervor**, the next '
-            '**Holy Fire** absolves it.',
+        'core': '**Holy Fire** lights the **Penitent Flame** on its target for **12 sec**; it burns every second, '
+                'harder for each **Fervor**. Each **Smite** on that enemy adds a Fervor (up to **5**). Your next '
+                '**Holy Fire** on it **absolves** it: **50%** of your Holy spell power plus **40% per Fervor**, '
+                'splashing up to 4 nearby enemies.',
         'slots': ['Fervor', 'Absolution', 'Radiance'],
-        'asks': ['How the Flame grows', 'What the absolution does', 'What the Flame adds'],
+        'asks': ['What adds more Fervor', 'What the absolution does', 'What else the Flame does'],
         'texts': [
-            'A critical Smite on the Penitent enemy adds 2 Fervor.',
-            'The Flame holds 8 Fervor.',
+            'A critical Smite on the Penitent enemy adds 2 Fervor instead of 1.',
+            'The Flame holds up to 8 Fervor instead of 5.',
             'Mind Blast on the Penitent enemy adds 2 Fervor.',
-            "Your Shadow Word: Pain's ticks on the Penitent enemy each add a Fervor.",
-            "Holy Fire's own burn on the Penitent enemy adds a Fervor every 2 sec.",
+            'Each time your Shadow Word: Pain deals damage to the Penitent enemy, it adds a Fervor.',
+            "Holy Fire's own burn on the Penitent enemy adds a Fervor, at most once every 2 sec.",
             'The absolution deals 35% more to the Penitent enemy.',
-            'The absolution strikes the other enemies for 60% of it instead of 25%.',
-            'An absolution leaves 2 Fervor in the new Flame.',
+            'The absolution hits the other enemies for 60% of its damage instead of 25%.',
+            'After an absolution, the new Flame keeps up to 2 of the spent Fervor.',
             "Holy Fire's cooldown is 4 sec shorter.",
-            'Penance on the Penitent enemy absolves it at 50% as it ends, keeping its Fervor.',
-            'The Flame burns 50% hotter.',
-            'Every enemy the absolution strikes burns for 35% more of its damage over 6 sec.',
+            "When Penance's channel on the Penitent enemy runs its full length, it absolves the enemy at half "
+            'strength without spending the Fervor.',
+            "The Flame's burn deals 50% more.",
+            'Every enemy the absolution hits also burns for 35% of that damage over 6 sec.',
             'Smite and Holy Fire deal 20% more to the Penitent enemy.',
-            'A critical Smite on the Penitent enemy makes your next Smite instant.',
-            'An absolution marks its enemy: it takes 10% more of your Holy damage for 10 sec.',
+            'A critical Smite on the Penitent enemy makes your next Smite within 10 sec instant.',
+            'An absolution marks its target: it takes 10% more Holy damage from you for 10 sec.',
         ],
         'abilities': [
             'Crits',
@@ -2855,27 +3087,30 @@ BUILT.update({
 
 BUILT.update({
     79: {
-        'core': 'Your **Corruption** and **Unstable Affliction** ticks harvest **Soul Fragments**; each tick of '
-            '**Drain Soul** reaps them as Shadow damage.',
+        'core': 'Each tick of your **Corruption** or **Unstable Affliction** harvests a **Soul Fragment** (up to '
+                '**10**). Each tick of **Drain Soul** reaps up to **4**: a **Soul Reap** of **31%** of your Shadow '
+                'spell power per Fragment on its target, and **15%** of that to up to 4 enemies near it. **Haunt** '
+                'harvests **2**.',
         'slots': ['Harvest', 'Reaping', 'Soulbound'],
-        'asks': ['How the souls come', 'What the reap does', 'What the reaping leaves'],
+        'asks': ['What harvests more Fragments', 'What the Soul Reap does', 'What reaping gives you'],
         'texts': [
-            "Your Corruption's ticks harvest 2 Fragments.",
-            'Every other tick of your Curse of Agony harvests a Fragment.',
-            "Your Drain Life's ticks harvest 2 Fragments.",
-            "Your Unstable Affliction's ticks harvest 2 Fragments.",
-            'Haunt harvests 5 Fragments (not 2).',
+            'Each tick of your Corruption harvests 2 Fragments instead of 1.',
+            'Every second tick of your Curse of Agony harvests a Fragment.',
+            'Each tick of your Drain Life harvests 2 Fragments.',
+            'Each tick of your Unstable Affliction harvests 2 Fragments instead of 1.',
+            'Haunt harvests 5 Fragments instead of 2.',
             'Your Soul Reaps deal 30% more.',
-            'The reap strikes the other enemies for 45% of its damage instead of 15%.',
+            'Your Soul Reaps hit the other enemies for 45% of their damage instead of 15%.',
             'Your Soul Reaps deal twice as much to an enemy below 35% health.',
-            'Haunt reaps every Fragment you hold (instead of harvesting), each 30% stronger.',
-            'Shadow Bolt also reaps up to 2 Fragments.',
-            'Each Fragment you reap raises your Shadow damage by 1% for 12 sec (10% at most).',
-            'Each reap strikes again 2 sec later for 35% of its damage.',
-            'Every 5th Fragment you reap wails: 30% of your spell power as Shadow damage to up to 5 enemies within '
-            '10 yards of the target.',
-            "Each reap's target burns for 30% more of its damage over 6 sec.",
-            'Every 3 Fragments you reap make your next Shadow Bolt instant and 50% stronger.',
+            'Haunt reaps every Fragment you hold, each 30% stronger, instead of harvesting any (this replaces Haunted '
+            'Harvest).',
+            'Shadow Bolt also reaps up to 2 Fragments on its target.',
+            'Each Fragment you reap raises your Shadow damage by 1% for 12 sec, up to 10%.',
+            'Each Soul Reap hits its target again 2 sec later for 35% of its damage.',
+            'Every 5th Fragment you reap makes the souls wail: 30% of your Shadow spell power as Shadow damage to up '
+            'to 5 enemies within 10 yards of the target.',
+            "Each Soul Reap's target also burns for 30% of the reap's damage over 6 sec.",
+            'Every 3 Fragments you reap make your next Shadow Bolt within 15 sec instant and 50% stronger.',
         ],
         'abilities': [
             'Corruption',
@@ -2897,27 +3132,29 @@ BUILT.update({
         'icons': [],
     },
     80: {
-        'core': '**Throw Glaive** hangs **Fel Glaives** over the enemy, each raining fel bolts; **Eye Beam** '
-            'overcharges them.',
+        'core': '**Throw Glaive** (**3 sec** cooldown) leaves a **Fel Glaive** over its target for **8 sec** (up to '
+                '**4**). Every second each drops a **fel bolt**: **4.3%** of your attack power as Shadow damage, half '
+                'to enemies near it, and **1 Rage**. **Eye Beam** and **Fel Barrage** overcharge them: a bolt every '
+                '**0.25 sec**, and their time renewed.',
         'slots': ['Glaives', 'Barrage', 'Overcharge'],
-        'asks': ['How the glaives hang', 'What the bolts do', "What Eye Beam's surge does"],
+        'asks': ['What hangs more Fel Glaives', 'What the fel bolts do', 'What the overcharge does'],
         'texts': [
-            'Your Fel Glaives hover 10 sec.',
-            "Throw Glaive's cooldown is 2.5 sec (not 3).",
-            "Throw Glaive's ricochet target gets a Fel Glaive too, and you keep up to 5.",
-            'During Metamorphosis your Fel Glaives fire twice as fast.',
-            'Vengeful Retreat leaves 2 Fel Glaives over your target.',
-            'The bolts strike the enemies around for 75% of their damage instead of half.',
-            "Each bolt's enemy burns for 25% more of its damage over 4 sec.",
-            'A bolt on an enemy with no other enemy within 6 yards deals 30% more.',
-            'A Fel Glaive that runs its course bursts: 15% of your attack power as Shadow damage to every enemy '
-            'within 8 yards.',
-            "Eye Beam's ticks deal 8% of your attack power more.",
-            'The overcharge lasts 2 sec past the channel.',
-            "Eye Beam's cooldown is 20 sec.",
-            'Fel Barrage throws a Fel Glaive at up to 3 enemies within 30 yards.',
-            'After Fel Rush your bolts deal 30% more for 5 sec.',
-            'Enemies your Eye Beam strikes take 20% more from your Fel Glaives for 8 sec.',
+            'Your Fel Glaives stay 10 sec instead of 8.',
+            "Throw Glaive's cooldown is 2.5 sec instead of 3.",
+            'Every enemy Throw Glaive hits gets a Fel Glaive, not only the first, and up to 5 hang instead of 4.',
+            'During Metamorphosis, your Fel Glaives drop a bolt every 0.5 sec instead of every second.',
+            'Vengeful Retreat leaves 2 Fel Glaives over your target, if it is within 30 yards.',
+            'Fel bolts hit the other enemies for 75% of their damage instead of half.',
+            'Each fel bolt also burns its enemy for 25% of its damage over 4 sec.',
+            'A fel bolt deals 30% more to an enemy with no other enemy within 6 yards of it.',
+            "When a Fel Glaive's time runs out, it bursts: 15% of your attack power as Shadow damage to every enemy "
+            'within 8 yards of its enemy.',
+            'Each tick of Eye Beam (every 0.2 sec) deals an extra 8% of your attack power.',
+            "Eye Beam's overcharge lasts 2 sec longer: 4 sec in all.",
+            "Eye Beam's cooldown is 20 sec instead of 30.",
+            'Fel Barrage also hangs a Fel Glaive over up to 3 enemies within 30 yards.',
+            'For 5 sec after Fel Rush, your fel bolts deal 30% more.',
+            'Enemies hit by your Eye Beam take 20% more from your fel bolts for 8 sec.',
         ],
         'abilities': [
             'Longer',
@@ -2939,28 +3176,32 @@ BUILT.update({
         'icons': [],
     },
     81: {
-        'core': '**Bind Spell School** (spellbook, General tab) binds any **damage spell** to your weapons: each '
-            'melee hit adds a **Spellstrike** of its school, each melee ability stores a **Spellbound** stack, and '
-            'the stacks cast it faster and harder, up to **instant**. At 15 it is **Unleashed**. Your other '
-            "abilities of its school deal **25% more** (Frostbolt bound: **Frost Strike**).",
+        'core': '**Bind Spell School** binds one of your **damage spells** to your weapons: your **Bound Spell**. '
+                'Every melee hit adds a **Spellstrike** of its school (**42%** of your blade power). Each melee '
+                'ability adds a **Spellbound** stack (up to **15**); the Bound Spell spends them to cast faster and '
+                'hit harder. At **15** it is **Unleashed**: instant, free, **100% more**. Your other abilities of its '
+                'school deal **25% more**.',
         'slots': ['Steel', 'Spell', 'Bond'],
-        'asks': ['How the blade stores casting', 'How the Bound Spell is cast', 'What the blade leaves'],
+        'asks': ['What adds more stacks', 'How your Bound Spell hits', 'What spending stacks gives you'],
         'texts': [
-            'A critical melee ability adds 2 stacks.',
-            'Your auto attacks have a 30% chance to add a stack.',
-            'Blink, Charge, Intercept, Shadowstep or Fel Rush adds 3 stacks (you need one of them).',
-            'Each stack stores 1 sec of casting (1.25 sec at 10 or more).',
-            'Your stacks last 40 sec, and Unleashed leaves you 3.',
-            'A Bound Spell that spends stacks deals 100% of your attack power more.',
-            'Unleashed casts your Bound Spell again 1 sec later, at 50%.',
-            'Unleashed resets Bind Spell School; binding another school gives 2 stacks.',
-            'Your Spellstrikes also hit up to 2 more enemies within 8 yards for 20%.',
-            'A Bound Spell that spends stacks deals damage as if your spell power were 75% higher.',
-            'After a Bound Spell cast from your stacks, your swings are 20% faster for 6 sec.',
-            'Each stack spent makes your Spellstrikes 4% stronger for 10 sec (40% at most).',
-            'Unleashed in another school than your last Unleashed deals 30% more.',
-            'Unleashed shields you for 30% of its damage for 10 sec.',
-            'Your Spellstrikes heal you for 10% of their damage.',
+            'A melee ability that lands as a critical hit adds 2 Spellbound stacks instead of 1.',
+            'Each auto attack that lands has a 30% chance to add a Spellbound stack.',
+            'Blink, Charge, Intercept, Shadowstep and Fel Rush each add 3 Spellbound stacks (you need one of them).',
+            'Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec instead of 0.75 at 10 or more stacks).',
+            'Your Spellbound stacks last 40 sec instead of 20, and Unleashed leaves you 3 stacks instead of none.',
+            'A Bound Spell that spends stacks deals extra damage equal to 100% of your attack power (140% for an '
+            "instant spell's spend, 200% when Unleashed).",
+            'Unleashed casts your Bound Spell again at the same target 1 sec later, for 50% of its damage.',
+            "Unleashed resets Bind Spell School's cooldown, and binding a spell of a different school gives you 2 "
+            'Spellbound stacks.',
+            'Your Spellstrikes also hit up to 2 other enemies within 8 yards of the target for 20% of their damage.',
+            'A Bound Spell that spends stacks deals damage as if your spell power were 75% higher (140% of that bonus '
+            "for an instant spell's spend, 200% when Unleashed).",
+            'Each time your Bound Spell spends stacks, your attack speed rises by 20% for 6 sec.',
+            'Each stack your Bound Spell spends makes your Spellstrikes 4% stronger for 10 sec, up to 40%.',
+            'Unleashed deals 30% more when your Bound Spell is of a different school than at your last Unleashed.',
+            'Unleashed shields you for 45% of the damage it deals (the spell and the weapon burst) for 10 sec.',
+            'Your Spellstrikes heal you for 15% of the damage they deal.',
         ],
         'abilities': [
             'Crits',
@@ -2982,104 +3223,116 @@ BUILT.update({
         'icons': [],
     },
     67: {
-        'core': 'Your **poisons**, **Mutilate**, **Venom Burst** and **Poison Bomb** leave **Toxin**; **Envenom** '
-            'bursts it, and a **Venom Cloud** poisons the pack.',
+        'core': 'Your **poisons** and **Mutilate** add **Toxin** to an enemy (up to **12**). **Envenom** bursts it: '
+                '**31%** of your attack power as Nature damage and **3 Energy** back for each Toxin, and nearby '
+                "enemies' Toxin bursts at 10%. A **Venom Cloud** then gives the enemies around a dose of your "
+                '**Deadly Poison**. Also: **Venom Burst**, **Poison Bomb**, **Lethal Dosage**.',
         'slots': ['Venom', 'Burst', 'Recovery'],
-        'asks': ['How the Toxin builds', 'What Envenom does', 'What carries you between'],
+        'asks': ['What adds more Toxin', 'What makes the burst stronger', 'What the burst gives back'],
         'texts': [
-            'Each Deadly Poison dose adds 2 Toxin.',
-            'Mutilate adds 2 Toxin (one for each hand).',
-            'Shiv adds 5 Toxin.',
-            "Your Deadly Poison's ticks each add a Toxin.",
-            'Each Toxin on an enemy raises your Nature damage to it by 1.5%.',
+            'Each Deadly Poison dose adds 2 Toxin instead of 1.',
+            'Mutilate adds 2 Toxin instead of 1.',
+            'Shiv adds 5 Toxin to its target.',
+            'Your Deadly Poison also adds 1 Toxin each time it deals damage over time (every 3 sec).',
+            'Each Toxin on an enemy makes your Nature damage to it 1.5% higher (18% at 12 Toxin).',
             'The Toxin Burst deals 15% more.',
-            'The Venom Cloud coats its own target too.',
-            'Half the Toxin you burst jumps to every other enemy in the cloud.',
-            "Envenom bursts the other enemies' Toxin at 25% instead of 10%.",
-            "While Assassin's Edge is on you, the burst deals 100% more.",
-            'The burst gives 5 Energy back for each Toxin instead of 3.',
-            'The burst heals you for 10% of its damage.',
-            'The burst leaves a combo point on its target for each 6 Toxin.',
-            'Each burst takes 15 sec off Cold Blood; under it, the burst deals 100% more.',
-            'After a burst, your poisons are 15% likelier to apply for 6 sec.',
+            'The Venom Cloud also gives a dose of your Deadly Poison to the enemy you used Envenom on.',
+            'After a Toxin Burst, every other enemy within 8 yards gains half of the Toxin you burst (rounded down).',
+            'Envenom bursts the Toxin on the other enemies within 8 yards at 25% instead of 10%.',
+            "While Assassin's Edge is on you, the Toxin Burst deals 100% more.",
+            'The Toxin Burst gives 5 Energy back for each Toxin instead of 3.',
+            'The Toxin Burst heals you for 10% of the damage it deals.',
+            'The Toxin Burst leaves 1 combo point on its target for every 6 Toxin it burst.',
+            "Each Envenom takes 15 sec off Cold Blood's cooldown, and Envenom used under Cold Blood bursts the Toxin "
+            'for 100% more.',
+            'After each Envenom, your poisons have a 15% higher chance to apply for 6 sec.',
         ],
         'abilities': ['Deadly Poison', 'Mutilate', 'Shiv', 'Seeping', 'Nature', 'Stronger', 'Cloud', 'Pandemic',
                       'Pack', "Assassin's Edge", 'Energy', 'Heal', 'Combo', 'Cold Blood', 'Poisons'],
         'icons': [],
     },
     68: {
-        'core': '**Backstab** gathers **Shades**; **Shadow Ambush** spends them in combat, and every **Ambush** calls '
-            'a **Shadow Clone** that strikes with you.',
+        'core': '**Ambush** becomes **Shadow Ambush**: usable in combat for **3 Shades**. **Backstab** gives **2 '
+                'Shades**, **Hemorrhage 1** (up to 5). Every Ambush calls a **Shadow Clone** for **8 sec** (up to 3) '
+                'that repeats the Ambush for **240%**, then your swings, Backstabs, Hemorrhages and Eviscerates for '
+                '**85%**. From **Stealth** or **Vanish**, two clones.',
         'slots': ['Shade', 'Clone', 'Mantle'],
-        'asks': ['How the dark gathers', 'What the clones do', 'What carries you between'],
+        'asks': ['What gives more Shades', 'What your clones do', 'What fading clones give back'],
         'texts': [
-            'You hold up to 8 Shades, and they last 60 sec.',
-            'Backstab gathers 3 Shades.',
-            "Your Rupture's ticks each gather a Shade.",
+            'You hold up to 8 Shades instead of 5, and they last 60 sec instead of 30.',
+            'Backstab gives 3 Shades instead of 2.',
+            'You gain 1 Shade each time your Rupture deals damage (every 2 sec).',
             'Shadowstep makes your next Shadow Ambush cost no Shades.',
-            'A Shadow Ambush at 5 Shades spends them all for two clones.',
-            'Each Ambush calls two clones, each for 6 sec.',
-            'Clones stay 11 sec.',
-            'Clones mirror your swings, Backstabs and Hemorrhages for 130% instead of 85%.',
-            "A clone's strikes cut up to 4 other enemies for 35%.",
-            'Shadow Dance lasts 2 sec longer; its Shadow Ambushes call two clones.',
+            'Backstab no longer needs you behind your target, but costs 75 Energy instead of 60.',
+            'Each Ambush calls two clones instead of one, but each stays 6 sec instead of 8.',
+            'Clones stay 11 sec instead of 8.',
+            'Clones repeat your auto attacks, Backstabs and Hemorrhages for 130% of their damage instead of 85%.',
+            'Each clone strike hits up to 4 other enemies for 35% instead of 2 for 25%.',
+            'Shadow Dance lasts 2 sec longer, and each Shadow Ambush during it calls two clones.',
             'Each clone called gives you 7 Energy.',
-            "Ambush deals 40% more (its clone's mirror with it).",
-            'Each clone that fades takes 30 sec off Vanish.',
-            'Each clone that fades leaves you a Shade.',
-            'Clones mirror your Eviscerate for 200% instead of 85%.',
+            "Ambush deals 40% more, and so does its clone's repeat.",
+            "Each clone that fades takes 30 sec off Vanish's cooldown.",
+            'Each clone that fades gives you 1 Shade.',
+            'Clones repeat your Eviscerate for 200% of its damage instead of 85%.',
         ],
         'abilities': ['Deeper', 'Backstab', 'Rupture', 'Shadowstep', 'All Five', 'Two', 'Lasting', 'Mirror',
                       'Pack', 'Shadow Dance', 'Energy', 'Ambush', 'Vanish', 'Shade', 'Eviscerate'],
         'icons': [],
     },
     69: {
-        'core': '**Whirlwind** leaves a **Steel Cyclone** drifting through the pack; **Heroic Strike** and **Cleave** '
-            'whip it.',
+        'core': '**Whirlwind** sets a **Steel Cyclone** spinning for **8 sec** (up to **2**). Every second it cuts '
+                'enemies within **5 yards** for **34%** of your attack power, then drifts to the next enemy. **Heroic '
+                'Strike** and **Cleave** whip it: its next cut deals **100% more**. In **Bladestorm** they circle '
+                'you; **Thunder Clap** pulls them to you.',
         'slots': ['Gale', 'Edge', 'Wind'],
-        'asks': ['How the cyclones form', 'What the cuts do', 'What carries you between'],
+        'asks': ['What changes your cyclones', 'What makes cuts hit harder', 'What cyclones give back'],
         'texts': [
-            'Cyclones spin 10 sec.',
-            'Cyclones cut enemies within 8 yards.',
-            'Whirlwind sets two cyclones spinning, each cutting for 55%.',
+            'Cyclones spin 10 sec instead of 8.',
+            'Cyclones cut enemies within 8 yards instead of 5.',
+            'Whirlwind sets two cyclones spinning, but each cuts for 55% of the usual damage.',
             'Cuts deal 25% more to enemies bleeding from your Rend.',
-            'Mortal Strike and Bloodthirst whip your cyclones twice.',
+            'Mortal Strike and Bloodthirst also whip your cyclones, 2 whips each.',
             'Cuts deal 25% more.',
-            'Cuts make their enemies bleed for 40% of the cut over 6 sec.',
-            "Each cut makes its cyclone's next 8% stronger, up to 56%.",
-            'Each cut lays a Sunder Armor, and cuts deal 4% more for each one there.',
+            "Each cut makes its enemy bleed for 40% of the cut's damage over 6 sec.",
+            "Each cut makes that cyclone's next cut 8% stronger, up to 56% stronger.",
+            'Each cut puts your Sunder Armor on its enemy, and cuts deal 4% more for each Sunder Armor on it (you '
+            'need Sunder Armor).',
             'Cuts deal 60% more to enemies below 35% health.',
-            'Each enemy a cut finds gives you 1 Rage, 3 a second at most.',
-            'A cyclone fading heals you for 2% of your maximum health.',
+            'Each enemy a cut hits gives you 1 Rage, up to 3 Rage a second.',
+            'Each cyclone that fades heals you for 2% of your maximum health.',
             "Each whip takes 1 sec off Whirlwind's cooldown.",
             "Each cyclone set spinning takes 3 sec off Bladestorm's cooldown.",
-            'While Death Wish is on you, your cyclones cut 50% faster.',
+            'While Death Wish is on you, your cyclones cut 50% more often.',
         ],
         'abilities': ['Longer', 'Wider', 'Two', 'Rend', 'Mortal Strike', 'Sharper', 'Bleed', 'Growing',
                       'Sunder Armor', 'Execute', 'Rage', 'Heal', 'Whirlwind', 'Bladestorm', 'Death Wish'],
         'icons': [],
     },
     76: {
-        'core': '**Exorcism** hallows the ground and deepens its **Sanctity**; **Judgement** or **Holy Wrath** '
-            'detonates it under every enemy there.',
+        'core': '**Exorcism** has no cooldown and hallows the ground around its target (**8 yards**, **12 sec**). '
+                'Each Exorcism there adds a **Sanctity** (up to **5**). **Judgement** on an enemy in the ground, or '
+                '**Holy Wrath**, detonates it: **30%** of your spell power as Holy damage for each Sanctity to every '
+                'enemy in it. **Consecration** burns the ground.',
         'slots': ['Hallowing', 'Detonation', 'Aftermath'],
-        'asks': ['How the Sanctity grows', 'What the detonation does', 'What the light leaves'],
+        'asks': ['What adds more Sanctity', 'What makes the detonation stronger', 'What the detonation leaves'],
         'texts': [
-            'Sanctity gathers up to 8.',
-            'Exorcism also strikes every other enemy in the ground for 50% of its damage.',
-            'A critical Exorcism adds 3 Sanctity.',
-            'Holy Shock into the ground adds 3 Sanctity and strikes every other enemy in it for 50% of its damage.',
-            'Your Consecration burns the ground 50% harder and adds a Sanctity every 2 sec.',
+            'You can hold up to 8 Sanctity instead of 5.',
+            'Exorcism also hits every other enemy in the Hallowed Ground for 50% of its damage.',
+            'An Exorcism that lands as a critical hit adds 3 Sanctity instead of 1.',
+            'Holy Shock on an enemy in the Hallowed Ground adds 3 Sanctity instead of 1 and hits every other enemy in '
+            'it for 50% of its damage.',
+            'Your Consecration burns the Hallowed Ground for 50% more and adds 1 Sanctity every 2 sec.',
             'The detonation deals 30% more.',
-            'A detonation leaves 3 Sanctity behind.',
-            "A detonation takes 4 sec off Judgement's cooldown.",
-            "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts each Sanctity twice.",
-            "The Judgement's target takes 150% more from the detonation (not 50%).",
-            'Every enemy the detonation strikes burns for 30% of it over 6 sec.',
-            'Each Sanctity a detonation spends raises your Holy damage by 3% for 10 sec (15% at most).',
-            'Enemies the detonation strikes take 15% more Holy damage from you for 8 sec.',
-            '2 sec after a detonation, it strikes every enemy it struck again for 30%.',
-            'After a detonation, your next 2 Exorcisms add 2 Sanctity each.',
+            'A detonation keeps up to 3 of the Sanctity it spent.',
+            "Each detonation takes 4 sec off your Judgements' cooldown.",
+            "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts each Sanctity twice instead of 1.5 "
+            'times.',
+            "The Judgement's target takes 150% more from the detonation instead of 50%.",
+            'Every enemy the detonation hits burns for 30% of that damage over 6 sec.',
+            'Each detonation raises your Holy damage by 3% for each Sanctity it spent, up to 15%, for 10 sec.',
+            'Enemies the detonation hits take 15% more Holy damage from you for 8 sec.',
+            '2 sec after a detonation, every enemy it hit takes 30% of that damage again.',
+            'After a detonation, your next 2 Exorcisms add 2 Sanctity each instead of 1.',
         ],
         'abilities': [
             'Eight',
@@ -3101,30 +3354,33 @@ BUILT.update({
         'icons': [],
     },
     77: {
-        'core': '**Spell power** drives your Death Knight spells; your **diseases** raise **Wraiths**; **Death Coil** '
-            'hurls them on to the next enemy and may ready a **Death rune**.',
+        'core': '**Spell power** powers your Death Knight spells. Each time your **diseases** deal damage, you gain '
+                '**5 Runic Power** and a **Wraith** rises at your side (up to **5**). **Death Coil** hurls your '
+                "oldest Wraith: it strikes for **50%** of the coil's damage, then bounces to another enemy for "
+                '**25%** and leaves its disease. Death Coil may ready a **Death rune** (**30%**).',
         'slots': ['Wraiths', 'Ricochet', 'Deathcall'],
-        'asks': ['What the Wraiths are', 'How the coil flies', 'What the Wraiths leave'],
+        'asks': ['What your Wraiths do', 'How hurled Wraiths hit', 'What Wraith strikes leave'],
         'texts': [
-            "A critical Death Coil's Wraith strikes twice.",
-            'Shadow Wraiths strike 15% harder and burst on their enemy: 12% of the strike to every other enemy within '
-            '8 yards.',
-            "Wraiths waiting at your side strike your target every 4 sec, each for 22% of a hurled Wraith's strike.",
-            "Horn of Winter sends every Wraith at your side at your target (72% of a hurled Wraith's strike each), "
-            'without spending them.',
+            'When Death Coil lands as a critical hit, its Wraith strikes the target twice.',
+            'Shadow Wraiths strike 15% harder, and each strike also hits every other enemy within 8 yards for 12% of '
+            'it.',
+            'In combat, every Wraith waiting at your side strikes your target every 4 sec for 22% of a hurled '
+            "Wraith's strike.",
+            "Horn of Winter makes every Wraith at your side strike your target for 72% of a hurled Wraith's strike, "
+            'and you keep them.',
             'Frost Wraiths strike 40% harder.',
-            'The Wraith ricochets to 2 other enemies (not 1), each for 40% (not 25%).',
-            "After its ricochet the Wraith rebounds onto the coil's target for 25% of its strike.",
-            'Wraiths strike 60% harder at enemies under 35% health.',
-            'Wraiths strike 12% harder at their enemy for each of your diseases on it.',
-            'Wraiths strike 60% harder at enemies in your Death and Decay.',
-            "A Frost Wraith's strike leaves 30% of it again as Frost damage over 6 sec.",
-            "Each Wraith's strike raises your Frost and Shadow damage by 2% for 10 sec (10% at most).",
-            "Every fifth Wraith you hurl bursts on its target: 51% of a hurled Wraith's strike as Shadow damage to "
-            'every enemy within 8 yards.',
+            'A hurled Wraith bounces to 2 other enemies instead of 1, each for 40% of its strike instead of 25%.',
+            "After bouncing, the Wraith strikes the coil's target again for 25% of its strike.",
+            'Wraiths strike 60% harder at enemies below 35% health.',
+            'Wraiths strike 12% harder for each of your diseases on their enemy (36% with all three).',
+            'Wraiths strike 60% harder at enemies standing in your Death and Decay.',
+            'Each Frost Wraith strike also deals 30% of its damage again as Frost damage over 6 sec.',
+            'Each Wraith strike raises your Frost and Shadow damage by 2% for 10 sec, stacking up to 10%.',
+            "Every fifth Wraith you hurl also explodes, dealing 51% of a hurled Wraith's strike as Shadow damage to "
+            'every enemy within 8 yards of its target.',
             'Enemies a Wraith strikes take 10% more Frost and Shadow damage from you for 8 sec.',
-            'Death and Decay calls every Wraith at your side down on it: each strikes every enemy in it for 51% of '
-            "a hurled Wraith's strike (not spent).",
+            "Death and Decay makes every Wraith at your side strike every enemy in it for 51% of a hurled Wraith's "
+            'strike, and you keep them.',
         ],
         'abilities': [
             'Crit',
@@ -3146,26 +3402,30 @@ BUILT.update({
         'icons': [],
     },
     78: {
-        'core': '**Moonfire** and your spreading **Insect Swarm** plant **Thorns** in the pack; **Hurricane** pulls '
-            'them in and tears every Thorn out.',
+        'core': '**Moonfire** (**2**) and **Insect Swarm** (**1**) plant **Thorns** each time they deal damage, up to '
+                '**5** on an enemy, and your Insect Swarm **spreads** to nearby enemies. Each **Hurricane** strike '
+                'tears every Thorn out for **25%** of your spell power each. Its first strike **pulls** enemies '
+                'within 15 yards to its center.',
         'slots': ['Thorns', 'Storm', 'Bramble'],
-        'asks': ['How the Thorns grow', 'How the storm tears', 'What the storm leaves'],
+        'asks': ['What plants more Thorns', 'How Hurricane tears them', 'What torn Thorns leave'],
         'texts': [
-            "Your Moonfire's ticks plant 3 Thorns (not 2).",
-            "Your Insect Swarm's ticks plant 2 Thorns in the enemy you cast it on (its spread copies 1).",
-            "Hurricane's first tick plants 2 Thorns in every enemy it pulls in.",
-            'While your Thorns is on you, the torn Thorns deal 25% more.',
-            'Typhoon plants 3 Thorns in every enemy it strikes.',
-            'The torn Thorns deal 30% more.',
-            "Hurricane's own ticks deal 80% more to enemies carrying Thorns.",
-            'Each tick of a Hurricane strikes 5% harder than the last (its own damage and the Thorns it tears).',
-            "Each tick's torn Thorns also strike one other enemy within 10 yards for 50%.",
-            "A Hurricane's first tick tears the Thorns twice.",
-            'Enemies the torn Thorns strike take 10% more Nature damage from you for 8 sec.',
-            'The torn Thorns leave 40% of their damage again over 6 sec.',
-            'Thorns torn from an enemy with your Moonfire deal 40% more.',
-            'Every 15th Thorn torn bursts: 30% of your spell power as Nature damage to every enemy within 10 yards.',
-            'Each Thorn torn raises your Nature damage by 1% for 10 sec (10% at most).',
+            'Your Moonfire plants 3 Thorns each time it deals damage instead of 2.',
+            'Your Insect Swarm plants 2 Thorns each time instead of 1 on the enemy you cast it on (its spread copies '
+            'still plant 1).',
+            "Hurricane's first strike plants 2 Thorns in every enemy within 15 yards of its center.",
+            'While your Thorns spell is on you, torn Thorns deal 25% more.',
+            'Typhoon plants 3 Thorns in every enemy it hits.',
+            'Torn Thorns deal 30% more.',
+            "Hurricane's own damage is 80% higher against enemies carrying Thorns.",
+            'For each second a Hurricane has lasted, it deals 5% more, both its own damage and the Thorns it tears.',
+            'Thorns torn from an enemy also hit one other enemy within 10 yards of it for 50% of their damage.',
+            "Hurricane's first strike tears the Thorns for double damage.",
+            'Enemies hit by torn Thorns take 10% more Nature damage from you for 8 sec.',
+            'Torn Thorns deal 40% of their damage again over 6 sec.',
+            'Thorns torn from an enemy with your Moonfire on it deal 40% more.',
+            'Every 15th Thorn you tear bursts, dealing 30% of your spell power as Nature damage to every enemy within '
+            '10 yards.',
+            'Each Thorn torn raises your Nature damage by 1% for 10 sec, stacking up to 10%.',
         ],
         'abilities': [
             'Moonfire',
@@ -3206,25 +3466,30 @@ RUNES += [
 ]
 BUILT.update({
     70: {
-        'core': 'Your **traps** and **Black Arrow** load **Wildfire Bombs**; **Raptor Strike** throws the whole '
-            'satchel, and every burst brings the traps back sooner.',
+        'core': 'Your **traps** and **Black Arrow** load **Wildfire Bombs** (up to **4**): Fire traps and Black Arrow '
+                '**2**, other traps and **Explosive Shot 1**. **Raptor Strike** and **Mongoose Bite** throw them all: '
+                'each bursts for **64%** of your attack power as Fire damage and takes **1 sec** off your traps and '
+                'Black Arrow.',
         'slots': ['Satchel', 'Blast', 'Chain'],
-        'asks': ['What loads the satchel', 'What a Bomb does', 'What a burst sets off'],
+        'asks': ['What loads more Bombs', 'What a Bomb does', 'What a volley sets off'],
         'texts': [
-            'A Fire trap or Black Arrow loads 3 Bombs (not 2).',
-            'Bombs deal 50% more to an enemy carrying your Black Arrow.',
-            'Serpent Sting on an enemy without it loads a Bomb.',
-            'Wing Clip loads a Bomb (once every 12 sec).',
-            'Arcane Shot loads a Bomb (once every 12 sec).',
-            'Every enemy a Bomb strikes bleeds for 30% of its damage over 6 sec.',
+            'Immolation Trap, Explosive Trap and Black Arrow load 3 Bombs instead of 2.',
+            'Bombs deal 50% more to an enemy with your Black Arrow on it.',
+            'Serpent Sting loads a Bomb when the enemy did not already have your Serpent Sting.',
+            'Wing Clip loads a Bomb, once every 12 sec.',
+            'Arcane Shot loads a Bomb, once every 12 sec.',
+            'Every enemy a Bomb hits also bleeds for 30% of that damage over 6 sec.',
             'Bombs deal 25% more to the enemy you throw them at.',
-            'Bombs also strike up to 4 other enemies within 8 yards for 20% of their damage.',
-            'A volley sets the ground ablaze for 6 sec: 3.5% of your attack power a second to up to 5 enemies.',
-            'Bombs deal 15% more to an enemy with your Serpent Sting; a volley lays the sting on the pack.',
-            'Every Bomb that bursts takes 2.5 sec off your traps and Black Arrow (not 1).',
-            'Each Bomb deals 20% more for every other Bomb in its volley.',
-            'A trap of yours springing bursts a free Bomb at 50% on the enemy that sprang it.',
-            'A volley of 3 or more Bombs throws one more.',
+            'Each Bomb also hits up to 4 other enemies within 8 yards of its target for 20% of its damage.',
+            'Each volley sets the ground under its target on fire for 6 sec: every second, up to 5 enemies within 6 '
+            'yards take 3.5% of your attack power as Fire damage.',
+            'Bombs deal 15% more to an enemy with your Serpent Sting on it, and each volley puts your Serpent Sting '
+            'on its target and up to 4 other enemies within 8 yards.',
+            'Every Bomb that bursts takes 2.5 sec off your traps and Black Arrow instead of 1 sec.',
+            'Each Bomb deals 20% more for every other Bomb in the same volley (60% more in a volley of 4).',
+            'When one of your traps goes off on an enemy, a free Bomb bursts on it for 50% damage (not Freezing '
+            'Trap).',
+            'A volley of 3 or more Bombs throws 1 extra Bomb.',
             'Bombs deal 50% more to an enemy below 35% health.',
         ],
         'abilities': ['Fire traps', 'Black Arrow', 'Serpent Sting', 'Wing Clip', 'Arcane Shot', 'Bleed', 'Heavier',
@@ -3233,26 +3498,31 @@ BUILT.update({
         'icons': [],
     },
     71: {
-        'core': '**Blade Dance** spins up a **Fel Storm**, **Eye Beam** a **Greater** one; they whirl through the '
-            'pack, harder for every enemy they tear through.',
+        'core': '**Blade Dance** spins up a **Fel Storm** for **6 sec**; **Eye Beam** a **Greater Fel Storm** for '
+                '**12 sec** (**50%** stronger, wider). Up to **3** at a time. Every second each storm strikes enemies '
+                'near it for **13%** of your attack power as Fire damage, then moves to the next enemy, **20%** '
+                'stronger for each different enemy it has hit (up to 5).',
         'slots': ['Storm', 'Fury', 'Wake'],
-        'asks': ['How the storms rise', 'What a storm does', 'What the storms give back'],
+        'asks': ['What raises more storms', 'What makes storms stronger', 'What storms give back'],
         'texts': [
-            "Up to 5 storms at a time, and Blade Dance's last 10 sec.",
-            "Eye Beam's Greater Fel Storm lasts 20 sec.",
-            'Immolation Aura spins up a Fel Storm too.',
-            'Fel Rush leaves a Fel Storm where it ends.',
-            'Each pulse of Fel Barrage makes every storm strike at once.',
+            "Up to 5 storms can be up at a time instead of 3, and Blade Dance's storms last 10 sec instead of 6.",
+            "Eye Beam's Greater Fel Storm lasts 20 sec instead of 12.",
+            'Immolation Aura also spins up a Fel Storm where you stand.',
+            'Fel Rush leaves a Fel Storm where your dash ends.',
+            'Each time Fel Barrage fires, every storm strikes at once.',
             'Storms deal 30% more.',
-            'Storms strike every enemy within 8 yards of them (the Greater 10).',
-            'Chaos Strike near a storm makes it strike at once and last 1 sec longer.',
-            'Every enemy a storm strikes burns for 40% of the strike over 6 sec.',
-            'Metamorphosis tears open a Greater Fel Storm; storms strike twice a second while it lasts.',
-            'Enemies a storm strikes take 8% more damage from you for 3 sec.',
+            'Storms strike every enemy within 8 yards instead of 5 (a Greater storm 10 instead of 7).',
+            'Chaos Strike on an enemy within 8 yards of a storm makes the nearest storm strike at once and last 1 sec '
+            'longer (up to twice its normal time).',
+            'Every enemy a storm hits burns for 40% of that strike over 6 sec.',
+            'Metamorphosis opens a Greater Fel Storm where you stand, and while Metamorphosis lasts, storms strike '
+            'and move twice a second.',
+            'Enemies a storm hits take 8% more damage from you for 3 sec.',
             "Each storm that fades takes 6 sec off Eye Beam's cooldown.",
-            "Each strike of a storm takes 0.3 sec off Blade Dance's cooldown.",
-            'A storm that fades bursts for 3% of your attack power for each different enemy it struck.',
-            'A storm that has struck 5 different enemies deals 50% more.',
+            "Each time a storm strikes, it takes 0.3 sec off Blade Dance's cooldown.",
+            'A storm that fades bursts, dealing 3% of your attack power as Fire damage for each different enemy it '
+            'hit (up to 5) to every enemy within 8 yards.',
+            'A storm that has hit 5 different enemies deals 50% more.',
         ],
         'abilities': ['Five', 'Eye Beam', 'Immolation Aura', 'Fel Rush', 'Fel Barrage', 'Stronger', 'Wider',
                       'Chaos Strike', 'Burn', 'Metamorphosis', 'Brand', 'Eye Beam', 'Blade Dance', 'Scar',
@@ -3260,26 +3530,29 @@ BUILT.update({
         'icons': [],
     },
     72: {
-        'core': '**Death and Decay** rots the ground: enemies in the **Plaguefield** gather **Rot**; at 10 it is '
-            'ripe, and **Blood Boil** and **Heart Strike** erupt it.',
+        'core': '**Death and Decay** turns the ground into a **Plaguefield** for **30 sec**. Enemies in it catch your '
+                'diseases and gather **Rot**, **2 stacks a second** up to **10** (ripe), taking **0.9%** of your '
+                'attack power as Shadow damage per stack each second. **Blood Boil** and **Heart Strike** erupt it: '
+                '**5%** per stack, **30% more** when ripe.',
         'slots': ['Ground', 'Eruption', 'Harvest'],
-        'asks': ['What the ground does', 'What an eruption does', 'What else erupts'],
+        'asks': ['What the field does', 'What makes eruptions stronger', 'What else erupts the Rot'],
         'texts': [
-            'Rot gathers 3 a second instead of 2 on enemies carrying both of your diseases.',
-            'Enemies in the field take 8% more damage from you.',
-            'The rot deals 10% more for every 5 sec the field has stood (40% at most).',
-            "Your Death and Decay's own damage lasts as long as the field (30 sec).",
-            'The rot deals 8% more for each other enemy in the field (32% at most).',
+            'Enemies with both your Frost Fever and Blood Plague gather 3 Rot a second instead of 2.',
+            'Enemies in the Plaguefield take 8% more damage from you.',
+            'The Rot deals 10% more for every 5 sec the field has stood, up to 40% more.',
+            "Your Death and Decay keeps dealing its damage to enemies in the field for the field's full 30 sec.",
+            'The Rot deals 8% more for each enemy in the field beyond the first, up to 32% more.',
             'Eruptions deal 40% more.',
-            'Pestilence erupts the field too, twice as hard.',
+            'Pestilence also erupts the whole field, for double damage.',
             "Heart Strike's eruption deals 60% more.",
-            'Every enemy an eruption strikes seethes for 40% of it over 6 sec.',
-            'An eruption also deals 1.5 sec of the rot at once.',
-            'Death Coil on an enemy in the field erupts the field at 16%, leaving the Rot.',
-            "Heart Strike's eruption reaches every enemy in the field, 30% stronger.",
-            'Scourge Strike on an enemy in the field erupts the Rot under it at 50%, leaving it.',
-            'The rot deals 30% more to enemies below 35% health.',
-            'Horn of Winter erupts the field.',
+            'Every enemy an eruption hits takes 40% of that damage again over 6 sec.',
+            "Each eruption also deals 1.5 sec worth of the Rot's damage at once to every enemy it hits.",
+            'Death Coil on an enemy in the field erupts the whole field at 16% strength without spending the Rot.',
+            "Heart Strike's eruption hits every enemy in the field instead of only the ones it strikes, and deals 30% "
+            'more.',
+            'Scourge Strike on an enemy in the field erupts its Rot at 50% strength without spending it.',
+            'The Rot deals 30% more to enemies below 35% health.',
+            'Horn of Winter also erupts the whole field.',
         ],
         'abilities': ['Third disease', 'Desecrate', 'Festering', 'Death and Decay', 'Pack', 'Stronger',
                       'Pestilence', 'Heart Strike', 'Seethe', 'Rot', 'Death Coil', 'Heart Strike', 'Scourge Strike',

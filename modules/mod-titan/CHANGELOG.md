@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-05: Rune descriptions a new player can follow
+
+- **Every Legendary Rune's words are rewritten.** Each rune's description, its 15 options, its builds and its in-game
+  tooltip now say plainly what sets each effect off, what it does, how much (and of what: your spell power, your
+  attack power, that spell's damage), how long, how far and how often. Every rune word (Thunder, Whispers, Toxin,
+  Beats, Fervor and the rest) is explained the first time it comes up. Every number was checked against what the
+  rune really does, and where the old words were wrong, they now say what happens.
+- **Heals and shields show what lands.** Some runes listed their heals and shields at a third of their real size
+  (Seraphic Form, Sanctified Paragon, Wellspring, Ursoc's Champion and others); they now show the full amount.
+- **The Splintered Crown sits around your back.** Its Icicles now hover in a loose half circle behind your
+  shoulders, aimed where you look, instead of in an arc over your head.
+- **Fixed: the Crown Volley's Icicles showed as checkered cubes.** They fly and shatter as Icicles again.
+
 ## 2026-12-05: The Crown Volley hits hard
 
 - **The Crown Volley is now the Splintered Crown's payoff.** Each of its 15 Icicles deals **30% of your power**
