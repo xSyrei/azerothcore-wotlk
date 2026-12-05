@@ -13,13 +13,15 @@ Frostbolt with Ice Lance woven after each; Ice Lance filler; in a pack Cone of C
 The rune: a Frostbolt that hits forms an Icicle; 1 sec later it strikes that enemy for 40% of the Frostbolt's damage.
 Ice Lance looses 2 Icicles (25% of spell power each). Every Icicle that strikes leaves Frostbite (6 sec: Frostbolt
 and Ice Lance 20% more there) and adds a Splinter; at 15 the next Ice Lance unleashes the Crown Volley, 15 Icicles of
-10% of spell power split among the enemies within 10 yards of its target. Options: SLOTS below.
+30% of spell power split among the enemies within 10 yards of its target. Options: SLOTS below.
 
-Tuning (controlled test, the plan's rune scale 0.674 and Frostbolt 1.188 kept from the first rework): best 4,705 on
-one target (Hailstorm / Deepening Frostbite / Shatterpoint), each slot's options within 11% of each other there; the
-pack's best 6,602 (Cone of Icicles / Splintering Ice / Cold Front). At 25% of spell power the volley alone was over
-twice the rest (x6.9 on one target): 10% (Avalanche 16%). Frost Shards first doubled every Icicle's Splinters on a
-slowed enemy (always, Frost Shock's slow): now its own 2 Icicles add 2 each.
+Tuning (controlled test): the volley is the rune's payoff, 30% of spell power an Icicle (Avalanche 45%, Shatterpoint
+30% more), about half the damage of most builds; the plan's rune scale lowered from 0.674 to 0.52 for it (Frostbolt's
+1.188 kept). Best 4,888 on one target (Frost Shards / Permafrost / Refreeze), the pack's best 6,547 (Cone of Icicles /
+Splintering Ice / Cold Front), near the first rework's 4,705 and 6,602. At 10% of spell power (Avalanche 16%,
+Shatterpoint 75% more) the volley was 5 to 10% of the damage. Frost Shards first doubled every Icicle's Splinters on a
+slowed enemy (always, Frost Shock's slow): now its own 2 Icicles add 2 each. The server's crown power is also half the
+attack power when that is higher (a melee Hero's crown); this profile's spell power is higher.
 
 Approximations: the pack 5 enemies close together (every cleave and the volley find them all); Hailstorm's Icicle at
 the main target; health falls evenly over the fight (Brittle: below 35% for its last 35%); no roots (Frost Nova's
@@ -39,7 +41,7 @@ SLOTS = [
 
 # ---- the core ------------------------------------------------------------------------------------------------
 ICICLE_SHARE, MAX_ICICLES, ICICLE_DELAY_S, TWIN_SPACING_S = 0.4, 5, 1.0, 0.2
-LANCE_POWER, CROWN_SPLINTERS, VOLLEY_POWER = 0.25, 15, 0.1
+LANCE_POWER, CROWN_SPLINTERS, VOLLEY_POWER = 0.25, 15, 0.3
 FROSTBITE_S, FROSTBITE_BONUS = 6.0, 1.20
 # ---- the options ---------------------------------------------------------------------------------------------
 AREA_POWER, AREA_ICICLES, GRASP_POWER, SHARDS_POWER, HAILSTORM_POWER, HAILSTORM_S = 0.15, 5, 0.25, 0.25, 0.2, 1.0
@@ -49,7 +51,7 @@ SPLINTERING_SHARE, SPLINTERING_TARGETS, SPLINTERING_ALONE = 0.5, 2, 1.3
 PERMAFROST_S, PERMAFROST = 3.0, 1.25
 FROSTBITE_STACKS, FROSTBITE_STACK_BONUS = 5, 0.1
 BRITTLE, BRITTLE_BELOW = 1.5, 0.35
-AVALANCHE_POWER, SHATTERPOINT = 0.16, 1.75
+AVALANCHE_POWER, SHATTERPOINT = 0.45, 1.3
 FIELD_S, FIELD_POWER = 6, 0.1
 REFREEZE_SPLINTERS, COLD_FRONT_BOLTS, COLD_FRONT_S = 5, 2, 15.0
 SLOW_S = 8.0                                        # Frost Shock's and Cone of Cold's own slows

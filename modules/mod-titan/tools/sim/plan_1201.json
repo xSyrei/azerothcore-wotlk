@@ -535,7 +535,7 @@
  },
  "Splintered Crown": {
   "role": "damage",
-  "rune_scale": 0.674,
+  "rune_scale": 0.52,
   "amplify": 1.188,
   "kit_bonus": 1.0,
   "amplified": [

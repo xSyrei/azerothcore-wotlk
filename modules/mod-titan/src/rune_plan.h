@@ -52,7 +52,7 @@ namespace RunePlan
         { 90980, Role(0), 0.349f, 2.0f, 1.5f },   // Spectral Blade
         { 94420, Role(0), 1.0f, 1.0f, 1.0f },   // Spellblade
         { 94450, Role(0), 1.998f, 0.714f, 1.009f },   // Spirit Triad
-        { 91220, Role(0), 0.674f, 1.188f, 1.0f },   // Splintered Crown
+        { 91220, Role(0), 0.52f, 1.188f, 1.0f },   // Splintered Crown
         { 90750, Role(0), 0.448f, 0.956f, 1.0f },   // Stormbound Conduit
         { 91400, Role(0), 0.56f, 0.7f, 1.5f },   // Stormreaver
         { 93750, Role(2), 0.755f, 1.0f, 1.0f },   // Sworn Aegis

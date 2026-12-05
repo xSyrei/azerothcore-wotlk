@@ -930,26 +930,27 @@ EmberforgeRunesCatalog = {
       resource = "Splinters, up to 15",
       core = "A Frostbolt that hits forms an Icicle in the crown above you: 1 sec later it strikes the same enemy " ..
           "for 40% of that Frostbolt's damage (up to 5 wait at once; one whose target dies melts). Ice Lance: a hit " ..
-          "looses 2 Icicles at its target, 25% of your spell power each. Every Icicle that strikes leaves Frostbite " ..
-          "for 6 sec (your Frostbolt and Ice Lance deal 20% more to that enemy) and adds a Splinter to your crown, " ..
-          "shown as an Icicle in the ring above your head. At 15 Splinters, your next Ice Lance unleashes the Crown " ..
-          "Volley: the ring's 15 Icicles, 10% of your spell power each, split among its target and every enemy " ..
-          "within 10 yards of it (a lone target takes them all). The crown then starts again.",
+          "looses 2 Icicles at its target, 25% of your power each (your Frost spell power, or half your attack " ..
+          "power if higher). Every Icicle that strikes leaves Frostbite for 6 sec (your Frostbolt and Ice Lance " ..
+          "deal 20% more to that enemy) and adds a Splinter to your crown, shown as an Icicle in the ring above " ..
+          "your head. At 15 Splinters, your next Ice Lance unleashes the Crown Volley: the ring's 15 Icicles, 30% " ..
+          "of your power each, split among its target and every enemy within 10 yards of it (a lone target takes " ..
+          "them all). The crown then starts again.",
       loop = "Frostbolt to form Icicles, Ice Lance to loose them; at 15 Splinters, Ice Lance unleashes the crown.",
       mods = {
         { name = "Howling Icicles",
-          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your spell power each." },
+          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your power each." },
         { name = "Icy Grasp",
-          text = "Icy Touch forms 2 Icicles above you: 1 sec later they strike its target for 25% of your spell " ..
-              "power each." },
+          text = "Icy Touch forms 2 Icicles above you: 1 sec later they strike its target for 25% of your power " ..
+              "each." },
         { name = "Frost Shards",
-          text = "Frost Shock looses 2 Icicles at its target, 25% of your spell power each, and each adds 2 " ..
-              "Splinters instead of 1." },
+          text = "Frost Shock looses 2 Icicles at its target, 25% of your power each, and each adds 2 Splinters " ..
+              "instead of 1." },
         { name = "Hailstorm",
           text = "Every second of Blizzard's channel looses an Icicle at the enemy it damaged with the most health, " ..
-              "20% of your spell power." },
+              "20% of your power." },
         { name = "Cone of Icicles",
-          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your spell power each." },
+          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your power each." },
         { name = "Glacial Spear",
           text = "Frostbolt's Icicles deal 50% more: 60% of the Frostbolt's damage." },
         { name = "Splintering Ice",
@@ -964,12 +965,12 @@ EmberforgeRunesCatalog = {
           text = "Your Icicles deal 50% more to a rooted or frozen enemy (Frost Nova, Freeze) and to one below 35% " ..
               "health." },
         { name = "Avalanche",
-          text = "The Crown Volley's Icicles deal 16% of your spell power each instead of 10%." },
+          text = "The Crown Volley's Icicles deal 45% of your power each instead of 30%." },
         { name = "Shatterpoint",
-          text = "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 75% more each." },
+          text = "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 30% more each." },
         { name = "Frozen Field",
           text = "The Crown Volley freezes the ground where it strikes for 6 sec: enemies within 8 yards of it take " ..
-              "10% of your spell power every second and are slowed by 50%." },
+              "10% of your power every second and are slowed by 50%." },
         { name = "Refreeze",
           text = "After the Crown Volley, your crown starts again with 5 Splinters." },
         { name = "Cold Front",

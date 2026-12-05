@@ -2,6 +2,17 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-05: The Crown Volley hits hard
+
+- **The Crown Volley is now the Splintered Crown's payoff.** Each of its 15 Icicles deals **30% of your power**
+  (was 10%; Avalanche 45%, was 16%), about half the rune's damage in most builds. To pay for it, the rune's other
+  damage is a little lower (about a fifth) and Shatterpoint's bonus is 30% (was 75%). The rune's best builds stay
+  about as strong as before.
+- **The crown works for melee Heroes.** Its Icicles use your Frost spell power, or **half your attack power** if
+  that is higher (as the Spellblade does), so a melee Hero's Icicles no longer hit for a few dozen.
+- **The crown looks gathered, not set out.** Its Icicles sit a little unevenly, each its own size, angle and spin, and
+  each volley Icicle flies from its own place in the crown instead of all from one point.
+
 ## 2026-12-05: Spellblade's bound school
 
 - **Your Bound Spell now powers its whole school.** While the Spellblade is bound, your other spells and abilities

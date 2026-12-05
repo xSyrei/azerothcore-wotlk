@@ -505,6 +505,7 @@ namespace
         SPELL_CROWN_FROSTBITE           = 91810,
         SPELL_FROZEN_FIELD_SLOW         = 91811,    // Frozen Field's slow; 91812, 91813 retired
         SPELL_CROWN_ICICLE_FIRST        = 94960,    // the ring above the Hero's head: an Icicle a Splinter (15)
+        SPELL_CROWN_VOLLEY_LOOK_FIRST   = 94975,    // + ring place: a volley Icicle's flight from its place (a look)
         SPELL_DUELIST_MODIFIER_FIRST    = 91820,
         SPELL_LOADED_STEEL              = 91835,    // the next Sabre Slash 15% more and a second enemy
         SPELL_LOADED_POWDER             = 91836,    // the next Pistol Shot explodes
@@ -3242,28 +3243,29 @@ namespace
     };
 
     // The Splintered Crown's tuning: a direct Frostbolt hit forms an Icicle (5 waiting at most), loosed 1 sec later
-    // at the same victim for 40% of the Frostbolt's damage; Ice Lance looses 2 (25% of spell power each). Every
-    // Icicle that strikes leaves Frostbite (6 sec: the Hero's Frostbolt and Ice Lance 20% more there) and adds a
-    // Splinter to the crown; at 15, the next Ice Lance unleashes the Crown Volley: 15 Icicles (10% of spell power
-    // each) split among its target and the enemies within 10 yards of it. "Alone": no other enemy within 8 yards.
+    // at the same victim for 40% of the Frostbolt's damage; Ice Lance looses 2 (25% of the crown's power each: Frost
+    // spell power, or half the attack power if higher). Every Icicle that strikes leaves Frostbite (6 sec: the Hero's
+    // Frostbolt and Ice Lance 20% more there) and adds a Splinter to the crown; at 15, the next Ice Lance unleashes
+    // the Crown Volley: 15 Icicles (30% each, the rune's payoff) split among its target and the enemies within 10
+    // yards of it. "Alone": no other enemy within 8 yards.
     constexpr uint8 MAX_ICICLES = 5, CROWN_SPLINTERS = 15, REFREEZE_SPLINTERS = 5, FROSTBITE_STACKS = 5;
     constexpr uint8 SHARDS_SPLINTERS = 2;
     constexpr uint32 ICICLE_DELAY_MS = 1000, TWIN_SPACING_MS = 200, VOLLEY_SPACING_MS = 50, HAILSTORM_MS = 1000;
     constexpr uint32 FROZEN_FIELD_MS = 6000, FROZEN_FIELD_TICK_MS = 1000;
     constexpr int32 FROSTBITE_MS = 6000, PERMAFROST_MS = 3000, FROZEN_FIELD_SLOW_MS = 1500;
     constexpr float ICICLE_SHARE = 0.4f, GLACIAL_SPEAR = 1.5f, ICICLE_RANGE = 45.0f, CROWN_ALONE_RADIUS = 8.0f;
-    constexpr float CROWN_LANCE_POWER = 0.25f, VOLLEY_POWER = 0.1f, VOLLEY_RADIUS = 10.0f, FROSTBITE_BONUS = 1.2f;
+    constexpr float CROWN_LANCE_POWER = 0.25f, VOLLEY_POWER = 0.3f, VOLLEY_RADIUS = 10.0f, FROSTBITE_BONUS = 1.2f;
     // Its options. Formation: Howling Icicles and Cone of Icicles (an Icicle at each enemy hit, 5 a cast, 15%),
     // Icy Grasp (Icy Touch forms 2, 25%), Frost Shards (Frost Shock looses 2, 25%, each 2 Splinters), Hailstorm
     // (Blizzard: one each second, 20%). Winter: Glacial Spear (Frostbolt's 50% more),
     // Splintering Ice (half to 2 more within 8 yards; alone 30% more), Permafrost (Icicles slow 20%, 25% more on a
     // slowed enemy), Deepening Frostbite (5 stacks, 10% more a stack beyond the first), Brittle (50% more on a rooted
-    // or frozen enemy, or one below 35% health). Arctic Force: Avalanche (the volley's 16%), Shatterpoint (all at
-    // the target, 75% more), Frozen Field (6 sec of frozen ground: 10% a second, slowed 50%), Refreeze (the next
+    // or frozen enemy, or one below 35% health). Arctic Force: Avalanche (the volley's 45%), Shatterpoint (all at
+    // the target, 30% more), Frozen Field (6 sec of frozen ground: 10% a second, slowed 50%), Refreeze (the next
     // crown starts at 5), Cold Front (the next 2 Frostbolts instant).
     constexpr float AREA_POWER = 0.15f, GRASP_POWER = 0.25f, SHARDS_POWER = 0.25f, HAILSTORM_POWER = 0.2f;
     constexpr float SPLINTERING_SHARE = 0.5f, SPLINTERING_ALONE = 1.3f, SPLINTERING_RADIUS = 8.0f, PERMAFROST = 1.25f;
-    constexpr float FROSTBITE_STACK_BONUS = 0.1f, BRITTLE = 1.5f, AVALANCHE_POWER = 0.16f, SHATTERPOINT = 1.75f;
+    constexpr float FROSTBITE_STACK_BONUS = 0.1f, BRITTLE = 1.5f, AVALANCHE_POWER = 0.45f, SHATTERPOINT = 1.3f;
     constexpr float FROZEN_FIELD_POWER = 0.1f, FROZEN_FIELD_RADIUS = 8.0f;
     constexpr int32 BRITTLE_BELOW = 35;
     constexpr std::size_t SPLINTERING_TARGETS = 2, AREA_ICICLES = 5, FROZEN_FIELD_TARGETS = 20;
@@ -14247,10 +14249,14 @@ namespace
         SetStacks(player, player, SPELL_CROWN_SPLINTERS, state.Splinters, 0, 0);
     }
 
-    // The Hero's Frost spell power for the crown's Icicles (never less than their Frostbolt's own damage).
+    // The power of the crown's Icicles: the Hero's Frost spell power (never less than their Frostbolt's own damage),
+    // or half their attack power if higher (a melee Hero's crown, as the Spellblade's blade power).
     float CrownPower(Player* player)
     {
-        return RunePower(player, SPELL_SCHOOL_MASK_FROST, SPELL_FROSTBOLT);
+        float spell = RunePower(player, SPELL_SCHOOL_MASK_FROST, SPELL_FROSTBOLT);
+        float attack = player->GetTotalAttackPowerValue(BASE_ATTACK) / 2.0f
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST);
+        return std::max(spell, attack);
     }
 
     bool CrownSlowed(Unit* enemy)
@@ -14378,9 +14384,9 @@ namespace
     }
 
     // The Crown Volley: the crown's 15 Icicles loosed one after another (50 ms apart) from the ring above the
-    // Hero, 10% of spell power each (Avalanche 16%), split among the target and the enemies within 10 yards of it
-    // (Shatterpoint: all at the target, 75% more). Frozen Field: the ground there freezes for 6 sec; Refreeze: the
-    // next crown starts with 5 Splinters; Cold Front: the next 2 Frostbolts instant.
+    // Hero, 30% of the crown's power each (Avalanche 45%), split among the target and the enemies within 10 yards
+    // of it (Shatterpoint: all at the target, 30% more). Frozen Field: the ground there freezes for 6 sec;
+    // Refreeze: the next crown starts with 5 Splinters; Cold Front: the next 2 Frostbolts instant.
     void CrownVolley(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -14407,12 +14413,17 @@ namespace
                 State& state = StateOf(player);
                 if (state.VolleyLeft)
                     --state.VolleyLeft;
+                uint8 place = state.VolleyLeft;         // the ring's Icicle that leaves it now
                 ShowCrown(player);
                 Unit* victim = ObjectAccessor::GetUnit(*player, guid);
                 if (!Valid(player, victim))
                     victim = ObjectAccessor::GetUnit(*player, main);
                 if (player->IsAlive() && Valid(player, victim) && player->IsWithinDistInMap(victim, ICICLE_RANGE))
+                {
+                    // Its flight from its place in the ring (the damage's own spell shows only the impact).
+                    player->CastSpell(victim, SPELL_CROWN_VOLLEY_LOOK_FIRST + place, true);
                     IcicleStrike(player, victim, icicle, SPELL_CROWN_VOLLEY);
+                }
             }, Milliseconds(VOLLEY_SPACING_MS * i));
         }
         if (HasCrownMarker(player, MOD_FROZEN_FIELD))

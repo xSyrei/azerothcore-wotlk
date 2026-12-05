@@ -936,7 +936,8 @@ EmberforgeRunesArt = {
                     "Icicles** at its target. Every Icicle that strikes leaves " ..
                     "**Frostbite** and adds a **Splinter** to your crown. At **15 " ..
                     "Splinters**, your next **Ice Lance** unleashes the **Crown Volley**: " ..
-                    "**15 Icicles** split among its target and every enemy near it.",
+                    "**15 Icicles**, 30% of your power each, split among its target and " ..
+                    "every enemy near it.",
             asks = {
                 "What forms more Icicles",
                 "How your Icicles strike",
@@ -961,15 +962,15 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of " ..
-                        "your spell power each.",
+                        "your power each.",
                 "Icy Touch forms 2 Icicles above you: 1 sec later they strike its " ..
-                        "target for 25% of your spell power each.",
-                "Frost Shock looses 2 Icicles at its target, 25% of your spell power " ..
-                        "each, and each adds 2 Splinters instead of 1.",
+                        "target for 25% of your power each.",
+                "Frost Shock looses 2 Icicles at its target, 25% of your power each, " ..
+                        "and each adds 2 Splinters instead of 1.",
                 "Every second of Blizzard's channel looses an Icicle at the enemy it " ..
-                        "damaged with the most health, 20% of your spell power.",
+                        "damaged with the most health, 20% of your power.",
                 "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of " ..
-                        "your spell power each.",
+                        "your power each.",
                 "Frostbolt's Icicles deal 50% more: 60% of the Frostbolt's damage.",
                 "Your Icicles also hit up to 2 other enemies within 8 yards for half " ..
                         "their damage. With no other enemy that close, they deal 30% more " ..
@@ -980,13 +981,12 @@ EmberforgeRunesArt = {
                         "more to that enemy for each stack beyond the first (60% more at 5).",
                 "Your Icicles deal 50% more to a rooted or frozen enemy (Frost Nova, " ..
                         "Freeze) and to one below 35% health.",
-                "The Crown Volley's Icicles deal 16% of your spell power each instead " ..
-                        "of 10%.",
-                "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 75% " ..
+                "The Crown Volley's Icicles deal 45% of your power each instead of 30%.",
+                "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 30% " ..
                         "more each.",
                 "The Crown Volley freezes the ground where it strikes for 6 sec: " ..
-                        "enemies within 8 yards of it take 10% of your spell power every second " ..
-                        "and are slowed by 50%.",
+                        "enemies within 8 yards of it take 10% of your power every second and " ..
+                        "are slowed by 50%.",
                 "After the Crown Volley, your crown starts again with 5 Splinters.",
                 "The Crown Volley makes your next 2 Frostbolts within 15 sec instant.",
             },
