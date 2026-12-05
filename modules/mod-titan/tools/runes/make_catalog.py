@@ -28,8 +28,7 @@ icons={'Rune of the Unbroken Wall':'Ability_Warrior_ShieldMastery','Rune of the 
 'Rune of the Storm Caller':'Spell_Nature_Lightning','Rune of the Soulreaper':'Spell_Shadow_LifeDrain02',
 'Rune of the Deadeye':'Ability_Hunter_AimedShot','Rune of the Warbringer':'Ability_Warrior_SavageBlow',
 'Rune of the Shadowblade':'Ability_Backstab','Rune of the Crusade':'Spell_Holy_CrusaderStrike',
-'Rune of the Fel Hunger':'Ability_DemonHunter_EyeBeam','Rune of the Fierce Tiger':'Ability_Monk_RisingSunKick',
-'Rune of Fel Commandment':'Ability_Rune_FelCommandment'}
+'Rune of the Fel Hunger':'Ability_DemonHunter_EyeBeam','Rune of the Fierce Tiger':'Ability_Monk_RisingSunKick'}
 runes=[]
 for r in ov:
     s=L.index('### '+r['name']); e=s+1
@@ -53,17 +52,6 @@ for r in ov:
             if m and '+' in m.group(2):
                 builds.append((m.group(1), [y.strip() for y in m.group(2).split('+')], m.group(3)))
     assert len(builds)==3
-    # Changed since the doc: Fel Commandment's Manifestation, the demons each throw calls (src/runes.cpp).
-    if r['name']=='Rune of Fel Commandment':
-        renamed={'Fel Summons':'Imp Legion',"Commander's Fury":'Fel Host'}
-        texts={'Imp Legion':'Every Throw Glaive spends your Fel Command: a Fel Imp for each stack, fighting for 10 '
-               'sec. Each volley bolt deals 10% more for every demon you have out.',
-               'Fel Host':'Every Throw Glaive spends your Fel Command: a demon for each stack, for 10 sec: Felguards '
-               'in Metamorphosis, Fel Imps outside it. Each volley bolt deals 10% more for every demon you have out.'}
-        mods=[(renamed.get(n,n),texts.get(renamed.get(n,n),t)) for n,t in mods]
-        builds=[(a,[renamed.get(m,m) for m in ms],t.replace('Your demon does the work, and Metamorphosis makes it a '
-            'second tank.','A host of demons answers every throw, and Metamorphosis makes them Felguards.'))
-            for a,ms,t in builds]
     runes.append(dict(r,core=core,loop=loop,mods=mods,builds=builds,icon=icons[r['name']]))
 
 def lit(s): return '"'+s.replace('\\','\\\\').replace('"','\\"')+'"'
@@ -80,7 +68,7 @@ def field(ind, key, text, comma=','):
     return lines
 out=['-- The Legendary Runes, generated from the "Emberforge Legendary Runes" design doc. src/runes.cpp numbers them '
      'in',
-     '-- this order; the server builds rune 21 (Fel Commandment) so far. Modifiers: 3 per slot, in slot order.',
+     '-- this order. Modifiers: 3 per slot, in slot order.',
      'EmberforgeRunesCatalog = {']
 for i,r in enumerate(runes,1):
     out.append(f'    {{ id = {i},')

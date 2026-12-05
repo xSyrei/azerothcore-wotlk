@@ -116,7 +116,7 @@ function SendAddonMessage(prefix, message) sent[#sent + 1] = { prefix, message }
 function UnitName() return "Tester" end
 function UnitLevel() return 12 end
 local SPELLS = { [26573] = "Consecration", [90730] = "Rune of the Sanctified Paragon",
-    [90111] = "Throw Glaive", [90701] = "Fel Command", [90116] = "Metamorphosis",
+    [90111] = "Throw Glaive", [90116] = "Metamorphosis",
     [686] = "Shadow Bolt", [29722] = "Incinerate", [688] = "Summon Imp", [697] = "Summon Voidwalker" }
 function GetSpellInfo(id)
     if type(id) == "string" then                    -- by name: only a spell the Hero knows (3.3.5)
@@ -165,6 +165,8 @@ SlashCmdList["EMBERFORGERUNES"]()
 check(chat[1] and chat[1]:find("did not load") and chat[2] and chat[2]:find("Emberforge_Runes.lua:12", 1, true)
     and sent[#sent][2] == "STATE", "before the panel loads, /runes reports its load error and asks for the state")
 dofile(DIR .. "Catalog.lua")
+-- A test-only sample rune (the removed Fel Commandment's words) drives most of the panel's checks.
+dofile("fixtures/sample_rune.lua")
 -- The panel's mechanics are checked on every rune, retired ones too (their hiding is checked at the end).
 local retired = {}
 for _, rune in ipairs(EmberforgeRunesCatalog) do
@@ -174,6 +176,7 @@ for _, rune in ipairs(EmberforgeRunesCatalog) do
     end
 end
 dofile(DIR .. "Art.lua")
+EmberforgeRunesSampleArt()
 dofile(DIR .. "Plan.lua")
 dofile(DIR .. "Emberforge_Runes.lua")
 local frame = EmberforgeLegendaryRunes
@@ -195,7 +198,7 @@ local function ById(id)
         end
     end
 end
-check(#EmberforgeRunesCatalog == 63 and EmberforgeRunesCatalog[1].id == 21 and not ById(1) and not ById(20)
+check(#EmberforgeRunesCatalog == 62 and EmberforgeRunesCatalog[1].id == 21 and not ById(1) and not ById(20)
     and ById(22).name == "Rune of the Sanctified Paragon" and ById(23).name == "Rune of the Stormbound Conduit"
     and ById(24).name == "Rune of Echoing Thunder" and ById(25).name == "Rune of the Wellspring"
     and ById(26).name == "Rune of the Wandering Mist" and ById(34).name == "Rune of Arcane Mind"
@@ -209,7 +212,7 @@ for _, rune in ipairs(EmberforgeRunesCatalog) do
     check(EmberforgeRunesArt.runes[rune.id] and EmberforgeRunesArt.runes[rune.id].built, "built: " .. rune.name)
 end
 -- The five after them: each built, with its three slots, nine options (15 extended) and three builds.
-for id, name in pairs({ [27] = "Rune of the Threefold Grave", [28] = "Rune of the Unbroken Onslaught",
+for id, name in pairs({ [28] = "Rune of the Unbroken Onslaught",
     [29] = "Rune of the Dawnbound Crusader", [30] = "Rune of the Hollow Congregation",
     [31] = "Rune of the Shattered Sun", [32] = "Rune of the Spectral Blade", [33] = "Rune of the Wild Hunt" }) do
     local entry, rune = EmberforgeRunesArt.runes[id], ById(id)
@@ -359,8 +362,8 @@ local function listed()
     end
     return table.concat(ids, ",")
 end
-check(view.mode == "browse" and debug.browser.target == 1 and #browse.list == 63 and rows[1].shown and rows[4].shown
-    and debug.browser.count.text == "63 runes", "Browse lists every rune, four rows at a time")
+check(view.mode == "browse" and debug.browser.target == 1 and #browse.list == 62 and rows[1].shown and rows[4].shown
+    and debug.browser.count.text == "62 runes", "Browse lists every rune, four rows at a time")
 check(rows[1].rune.id == 21 and rows[1].status.text == "Usable now" and rows[2].status.text == "Coming soon",
     "the usable rune comes first; each row says where it stands")
 check(rows[1].choose.label.text == "Choose" and rows[1].choose.look == "primary" and rows[2].choose.look ~= "primary",
@@ -368,7 +371,7 @@ check(rows[1].choose.label.text == "Choose" and rows[1].choose.look == "primary"
 debug.browser.scripts.OnMouseWheel(debug.browser, -1)
 check(browse.offset == 1 and rows[1].rune == browse.list[2], "the mouse wheel scrolls the list")
 debug.browser.scripts.OnMouseWheel(debug.browser, -100)
-check(browse.offset == 59, "it stops at the end")
+check(browse.offset == 58, "it stops at the end")
 local search = debug.search
 for query, expected in pairs({ ["warlock glaive"] = "21", ["soothing heal"] = "25,26", ["rogue"] = "32,42,67,68",
     ["kill command"] = "33", ["prayer of mending"] = "38,52,62,66", ["icicle"] = "35" }) do
@@ -385,7 +388,7 @@ check(#browse.list == 0 and not rows[1].shown and debug.browser.empty.text:find(
     "nothing found says so")
 search.text = ""
 search.scripts.OnTextChanged(search)
-check(search.hint.shown and #browse.list == 63, "an empty search lists every rune again")
+check(search.hint.shown and #browse.list == 62, "an empty search lists every rune again")
 local chips = debug.chips
 chips[3]:Click()
 local healers = true
@@ -398,7 +401,7 @@ for _, rune in ipairs(browse.list) do
 end
 check(healers and #browse.list >= 3 and chips[3].on and not chips[1].on, "the Healing filter")
 chips[1]:Click()
-check(chips[1].on and #browse.list == 63, "All clears it")
+check(chips[1].on and #browse.list == 62, "All clears it")
 debug.toggle:Click()
 check(listed() == "21" and browse.usable, "Usable now: only the runes nothing is missing for")
 debug.toggle:Click()
@@ -622,9 +625,6 @@ frame:Hide()
 server("S,10,10,1,21,1,3,1,21,0")
 check(GameTooltip:GetParent() == tooltipParent, "after all that, the game's tooltip is still where it was")
 
--- The glow: Throw Glaive on button 3 glows at 5 Fel Command, with the Felguard mark in Metamorphosis.
-actions[3] = 90111
-buffs["Fel Command"] = 4
 local function fire(event, unit)
     for _, widget in ipairs(frames) do
         if widget.scripts.OnEvent then
@@ -632,18 +632,6 @@ local function fire(event, unit)
         end
     end
 end
-local function volleyShown(button)
-    return _G[button:GetName() .. "Icon"].texture == "Interface\\Icons\\Ability_Warlock_ChaosBolt"
-end
-fire("UNIT_AURA", "player")
-check(not volleyShown(ActionButton3), "4 stacks: no glow")
-buffs["Fel Command"] = 5
-fire("UNIT_AURA", "player")
-check(volleyShown(ActionButton3) and not volleyShown(ActionButton4),
-    "5 stacks: Throw Glaive's button (only it) shows Chaos Bolt Volley")
-buffs["Fel Command"] = nil
-fire("UNIT_AURA", "player")
-check(not volleyShown(ActionButton3), "spent: the glow goes")
 
 -- Consecration on button 4 shows the Sanctified Paragon's icon while that rune is bound (no glow).
 local function iconShown(button, path)
@@ -743,7 +731,7 @@ check(view.slot == 1 and view.mode == "build" and debug.build.title.text == "Fel
 frame:Hide()
 view.slot = 1
 
--- Retired runes (Fel Commandment, the Threefold Grave and the Unbroken Onslaught, being reworked) are not listed.
+-- Retired runes (the Unbroken Onslaught, being reworked) are not listed.
 for _, rune in ipairs(retired) do
     rune.retired = true
 end
@@ -759,7 +747,7 @@ for _, rune in ipairs(debug.browse.list) do
         hidden = false
     end
 end
-check(#retired == 3 and hidden and #debug.browse.list == 60 and debug.browser.count.text == "60 runes",
+check(#retired == 1 and hidden and #debug.browse.list == 61 and debug.browser.count.text == "61 runes",
     "retired runes are not listed, nor counted")
 frame:Hide()
 

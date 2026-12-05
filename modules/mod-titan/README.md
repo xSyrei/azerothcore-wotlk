@@ -536,15 +536,6 @@ utility or a tradeoff) take one pick each, from three.
   registered there. Share strings (`EFT1:`) copy a style between trackers or players; an import keeps only known
   settings of the right type. Art: `client-patch/build_tracker_art.py`. Saved in `EmberforgeTrackersDB`. Test:
   `AddOns/tests/trackers_test.lua`.
-- **The Rune of Fel Commandment** (rune 21). Needs Throw Glaive and any one of Demon's Bite, Chaos Strike, Shadow
-  Bolt or Incinerate. Those (a Chaos Strike crit 2) and the Hero's demon (once every 4 sec) grant **Fel Command**
-  (90701, up to 5). At 5, Throw Glaive also fires a **Chaos Bolt Volley**: 3 bolts 0.15 sec apart at the target and
-  up to 2 enemies within 10 yards, each 60% of a Chaos Bolt of the Hero's level plus the higher of spell power or half
-  attack power. Modifiers: Infernal Pact, Demonic Ascension (Metamorphosis grants 5), Dreadfire Discipline (Shadow
-  Bolt and Incinerate grant 2); Barrage (2 more bolts), Shattered Glaive (a crit bolt takes 3 sec off Throw Glaive),
-  Felguard's Call (a Felguard, 910120, 8 sec); Metamorphic Bond, Imp Legion (a Fel Imp, 910121, per bolt, 10 sec),
-  Pact of Ruin (2 more bolts, 3% health each). Spells 90700-90718; Throw Glaive's button glows and shows Chaos Bolt at
-  5 Fel Command.
 - **The Rune of the Sanctified Paragon** (rune 22, its own concept doc and its revised balance draft; its slots
   Presence, Manifestation, Covenant, the panel's labels follow a rune's own `slots` in `Art.lua`). Needs Consecration;
   suggested to every role. Consecration becomes **Sanctified Paragon** (90731): cast it to turn a lasting aura on
@@ -603,13 +594,6 @@ utility or a tradeoff) take one pick each, from three.
 - **Changing a rune:** `.unbindrune [1|2]` (any player, out of combat; a GM's with a Hero selected does it for them)
   lets go of the active specialization's runes (1 the first, 2 the second, none given both) and their modifiers and
   opens the panel to bind again.
-- **The Rune of the Threefold Grave** (rune 27; Melee DPS or Tank; any of Icy Touch, Plague Strike, Blood Strike).
-  Each lays its Grave beneath its target for 8 sec, one of each: a **Frozen Grave** (Frost, 30% slow), a **Plagued
-  Grave** (Shadow), a **Crimson Grave**; a Grave's tick each second is level x 2 + 6% of attack power to every enemy
-  in it (up to 10), 20% more on one in two or more (**Shared Burial**). Every Blood Strike also shields the Hero (5% of
-  health, up to 15%). Far-Reaching Graves, Long Rest (12 sec), March of the Dead (Graves follow their enemy); Cruel
-  Winter, Grave Pestilence, Crimson Bastion (shield up to 25%); Deep Burial (35%), Grave Hunger (25% more below 35%),
-  Grave Ward (1% health a second per buried enemy, up to 3%, 90844).
 - **The Rune of the Unbroken Onslaught** (rune 28; Melee DPS; Mortal Strike or Bloodthirst). Either cuts a **Weapon
   Wake** through its target (6 sec); the next other melee ability (on any enemy) rips it open: 60% of a normalized
   swing to each enemy in it (up to 6), the first 25% more, 0.6 sec later. Executioner's Cut, Whirling Steel, Raking

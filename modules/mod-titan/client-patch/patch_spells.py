@@ -1028,7 +1028,7 @@ SPELLS.append({
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's
 SPELLS += patch_player.SPELLS       # every Hero's (Emberforged Hero)
-SPELLS += patch_runes.SPELLS        # the Legendary Runes' (Fel Commandment, the Sanctified Paragon)
+SPELLS += patch_runes.SPELLS        # the Legendary Runes'
 RANK_SPELLS, RANK_CHAINS = patch_ranks.ranks(SPELLS)
 SPELLS += RANK_SPELLS               # the Demon Hunter's and Monk's later ranks
 EFFECTS.update(patch_monk.EFFECTS)

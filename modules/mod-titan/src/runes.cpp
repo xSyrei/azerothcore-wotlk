@@ -55,17 +55,17 @@
 #include <unordered_map>
 #include <vector>
 
-// Legendary Runes (the design: the "Emberforge Legendary Runes" doc). Twenty-one runes, each a loop (a builder
-// makes a resource, a spender cashes it in) and three modifier slots (Invocation, Manifestation, Adaptation), one
-// pick each, a 22nd, the Rune of the Sanctified Paragon (its own concept doc; slots Presence, Manifestation,
-// Covenant), a 23rd, the Rune of the Stormbound Conduit (its own doc; slots Conductivity, Arc Pattern, Lightning
-// Shield), and a 24th, the Rune of Echoing Thunder (its own doc; slots Thunderfield, Echo Pattern, Shield
-// Resonance), a 25th, the Rune of the Wellspring (slots Wellspring, Current, Undertow) and a 26th, the Rune of the
-// Wandering Mist (slots Mistflow, Technique, Mistweaver's Approach), each its own doc, then five more, each its own
-// doc too: 27 the Threefold Grave, 28 the Unbroken Onslaught, 29 the Dawnbound Crusader, 30 the Hollow Congregation,
-// 31 the Shattered Sun; then 32 the Spectral Blade (its doc: Phantom Edge) and 33 the Wild Hunt; then five from their
-// own dossiers: 34 Arcane Mind, 35 the Splintered Crown, 36 Phoenix Wake, 37 Astral Horizon, 38 Guiding Light; and
-// three druid runes: 39 Elune's Guardian, 40 Astral Convergence, 41 Ursoc's Champion.
+// Legendary Runes (the design: the "Emberforge Legendary Runes" doc). Each a loop (a builder makes a resource, a
+// spender cashes it in) and three modifier slots, one pick each: 22, the Rune of the Sanctified Paragon (its own
+// concept doc; slots Presence, Manifestation, Covenant), 23, the Rune of the Stormbound Conduit (its own doc; slots
+// Conductivity, Arc Pattern, Lightning Shield), 24, the Rune of Echoing Thunder (its own doc; slots Thunderfield,
+// Echo Pattern, Shield Resonance), 25, the Rune of the Wellspring (slots Wellspring, Current, Undertow) and 26, the
+// Rune of the Wandering Mist (slots Mistflow, Technique, Mistweaver's Approach), each its own doc, then four more,
+// each its own doc too: 28 the Unbroken Onslaught, 29 the Dawnbound Crusader, 30 the Hollow Congregation, 31 the
+// Shattered Sun; then 32 the Spectral Blade (its doc: Phantom Edge) and 33 the Wild Hunt; then five from their own
+// dossiers: 34 Arcane Mind, 35 the Splintered Crown, 36 Phoenix Wake, 37 Astral Horizon, 38 Guiding Light; and
+// three druid runes: 39 Elune's Guardian, 40 Astral Convergence, 41 Ursoc's Champion. 21 (the doc's hybrid, Fel
+// Commandment) and 27 (the Threefold Grave) are removed; their ids stay retired (RETIRED_RUNES), never reused.
 //
 // - Unlocked from level 1 (UNLOCK_LEVEL): /runes and the rune button open the panel (the Emberforge_Runes addon,
 //   addon whispers with prefix EFRN) and a rune can be bound; from level 5 (PROMPT_LEVEL) it opens by itself while
@@ -76,11 +76,10 @@
 //   db-characters), the second from level 30 at full power (titan_runes_second). Each is chosen once: a prestige
 //   clears both, or .unbindrune (titan_commands.cpp) lets go of the active spec's (one or both) to bind again.
 //   Modifiers change freely out of combat.
-// - The rune works through auras: its own while it is the active spec's (90700 Fel Commandment, 90730 the
-//   Sanctified Paragon, 90750 the Stormbound Conduit, 90770 Echoing Thunder, 90790 the Wellspring, 90810 the
-//   Wandering Mist, 90830 / 90860 / 90890 / 90920 / 90950 the five after, 90980 the Spectral Blade, 91130 the
-//   Wild Hunt), and one marker per picked modifier
-//   (90710 / 90740 / 90760 / 90780 / 90800 / 90820, and 20 on from each of the five's first, + slot * 3 + choice);
+// - The rune works through auras: its own while it is the active spec's (90730 the Sanctified Paragon, 90750 the
+//   Stormbound Conduit, 90770 Echoing Thunder, 90790 the Wellspring, 90810 the Wandering Mist, 90860 / 90890 /
+//   90920 / 90950 the four after, 90980 the Spectral Blade, 91130 the Wild Hunt), and one marker per picked modifier
+//   (90740 / 90760 / 90780 / 90800 / 90820, and 20 on from each of the four's first, + slot * 3 + choice);
 //   scripts look for them.
 //
 // - Before Wildcard::LOCK_LEVEL (8) a bound rune can be unlearned in the panel (UNBIND), out of combat, and the
@@ -116,14 +115,12 @@ namespace
     constexpr uint8 MAX_CHOICES = 5;                // the Extended Options' (5 a slot, as each rune is extended)
     constexpr uint8 MAX_OFFERS = 3;
 
-    constexpr uint8 RUNE_FEL_COMMANDMENT = 21;      // the doc's order: the 20 class runes, then the hybrid
     constexpr uint8 RUNE_SANCTIFIED_PARAGON = 22;   // its own doc
     constexpr uint8 RUNE_STORMBOUND_CONDUIT = 23;   // its own doc
     constexpr uint8 RUNE_ECHOING_THUNDER = 24;      // its own doc
     constexpr uint8 RUNE_WELLSPRING = 25;           // its own doc
     constexpr uint8 RUNE_WANDERING_MIST = 26;       // its own doc
-    constexpr uint8 RUNE_THREEFOLD_GRAVE = 27;      // its own doc, and the four after it
-    constexpr uint8 RUNE_UNBROKEN_ONSLAUGHT = 28;
+    constexpr uint8 RUNE_UNBROKEN_ONSLAUGHT = 28;   // its own doc, and the three after it
     constexpr uint8 RUNE_DAWNBOUND_CRUSADER = 29;
     constexpr uint8 RUNE_HOLLOW_CONGREGATION = 30;
     constexpr uint8 RUNE_SHATTERED_SUN = 31;
@@ -182,18 +179,7 @@ namespace
 
     enum Spells : uint32
     {
-        SPELL_RUNE_FEL_COMMANDMENT  = 90700,
-        SPELL_FEL_COMMAND           = 90701,
-        SPELL_VOLLEY_BOLT           = 90702,
-        SPELL_FELGUARD_GUARDIAN     = 90703,
-        SPELL_FEL_IMP_GUARDIAN      = 90704,
-        SPELL_COMMANDERS_FURY       = 90705,
-        SPELL_METAMORPHIC_BOND      = 90706,
-        SPELL_FEL_RIFT              = 90707,
-        SPELL_FELSTORM              = 90708,
-        SPELL_METAMORPHIC_CLEAVE    = 90709,
-        SPELL_MODIFIER_FIRST        = 90710,        // + slot * 3 + choice
-
+        // 90700-90729: Fel Commandment's (removed).
         SPELL_RUNE_SANCTIFIED_PARAGON   = 90730,
         SPELL_SANCTIFIED_PARAGON        = 90731,    // the aura (Consecration turned on)
         SPELL_PARAGON_TICK              = 90732,
@@ -271,21 +257,10 @@ namespace
         SPELL_EARTHEN_COCOON            = 93142,
         SPELL_LINGERING_MIST            = 93143,    // the rework's: 15% of a Wandering Mist again over 4 sec
 
-        SPELL_RUNE_THREEFOLD_GRAVE      = 90830,
-        SPELL_SHARED_BURIAL             = 90831,    // on an enemy in two Graves or more
-        SPELL_GRAVE_PESTILENCE_TICK     = 90832,    // the damage over time's ticks (spell_titan_rune_dot)
+        // 90830-90859: the Threefold Grave's (removed), but for two other runes' damage over time ticks
+        // (spell_titan_rune_dot).
         SPELL_WAKE_BLEED_TICK           = 90833,
         SPELL_HOLLOW_FLAY_TICK          = 90834,
-        SPELL_FROZEN_GRAVE              = 90838,    // the Graves' damage
-        SPELL_GRAVE_CHILL               = 90839,
-        SPELL_PLAGUED_GRAVE             = 90840,
-        SPELL_GRAVE_PESTILENCE          = 90841,
-        SPELL_CRIMSON_GRAVE             = 90842,
-        SPELL_CRIMSON_WARD              = 90843,
-        SPELL_GRAVE_WARD                = 90844,    // Grave Ward's heal
-        SPELL_GRAVE_GROUND_FIRST        = 90845,    // the Graves on the ground: + Grave
-        SPELL_CRIMSON_MARCH             = 90848,    // the first draft's March of the Dead (on the Hero): removed
-        SPELL_GRAVE_MODIFIER_FIRST      = 90850,    // + slot * 3 + choice
 
         SPELL_RUNE_UNBROKEN_ONSLAUGHT   = 90860,
         SPELL_WEAPON_WAKE               = 90861,    // the wake's attack
@@ -1328,28 +1303,13 @@ namespace
         SPELL_LIGHTNING_SHIELD      = 324,
         SPELL_LIGHTNING_SHIELD_DAMAGE = 26364,
 
-        SPELL_DEMONS_BITE           = 90100,
         SPELL_CHAOS_STRIKE          = 90101,
         SPELL_THROW_GLAIVE          = 90111,
         SPELL_METAMORPHOSIS_DH      = 90116,
         SPELL_METAMORPHOSIS_WARLOCK = 47241,
         SPELL_SHADOW_BOLT           = 686,
         SPELL_INCINERATE            = 29722,
-        SPELL_SUMMON_IMP            = 688,
         SPELL_SUMMON_VOIDWALKER     = 697,
-        SPELL_SUMMON_SUCCUBUS       = 712,
-        SPELL_SUMMON_FELHUNTER      = 691,
-        SPELL_SUMMON_FELGUARD       = 30146,
-        SPELL_FIREBOLT              = 3110,
-        SPELL_FELGUARD_CLEAVE       = 30213,
-    };
-
-    // Fel Commandment's modifiers: slot (0 Invocation, 1 Manifestation, 2 Adaptation) x 3 + choice.
-    enum Modifier : uint8
-    {
-        MOD_INFERNAL_PACT, MOD_DEMONIC_ASCENSION, MOD_DREADFIRE_DISCIPLINE,
-        MOD_BARRAGE, MOD_SHATTERED_GLAIVE, MOD_FELGUARDS_CALL,
-        MOD_METAMORPHIC_BOND, MOD_IMP_LEGION, MOD_PACT_OF_RUIN,
     };
 
     // The Sanctified Paragon's modifiers: slot (0 Presence, 1 Manifestation, 2 Covenant) x 3 + choice.
@@ -1545,35 +1505,6 @@ namespace
     constexpr int32 MIST_RENEW_MS = 2000, MIST_RENEW_MOST_MS = 6000, ROLLING_SWITCH_MS = 1000;
     constexpr uint32 RENEWING_MIST_EVERY_MS = 3000, TIDAL_MIST_EVERY_MS = 6000, CHAIN_OF_JADE_EVERY_MS = 8000;
     constexpr uint32 ROLLING_EVERY_MS = 12000;
-
-    // The Threefold Grave's modifiers: slot (0 Burial Grounds, 1 Gravekeeper, 2 Shared Burial) x 3 + choice.
-    enum GraveModifier : uint8
-    {
-        MOD_FAR_REACHING_GRAVES, MOD_LONG_REST, MOD_MARCH_OF_THE_DEAD,
-        MOD_CRUEL_WINTER, MOD_GRAVE_PESTILENCE, MOD_CRIMSON_BASTION,
-        MOD_DEEP_BURIAL, MOD_GRAVE_HUNGER, MOD_GRAVE_WARD,
-    };
-
-    // The Graves: Icy Touch's Frozen Grave, Plague Strike's Plagued Grave and Blood Strike's Crimson Grave, each
-    // beneath its target (a Frost, an Unholy and a Blood rune's strike).
-    enum Grave : uint8 { GRAVE_FROZEN, GRAVE_PLAGUED, GRAVE_CRIMSON, GRAVES };
-
-    // The Threefold Grave's tuning. A Grave's tick: the Hero's level x 2 and 6% of their attack power, with their
-    // damage bonuses for its school; each Grave its own tick on every enemy in it (up to 10), 20% more on one in two
-    // or three (Shared Burial; 35% with Deep Burial).
-    constexpr uint32 GRAVE_MS = 8000, LONG_REST_MS = 12000, GRAVE_TICK_MS = 1000;
-    constexpr float GRAVE_RADIUS = 5.0f, FAR_REACHING = 1.5f;
-    constexpr float GRAVE_LEVEL = 2.0f, GRAVE_AP = 0.06f;
-    constexpr float FROZEN_SHARE = 0.8f, PLAGUED_SHARE = 1.0f, CRIMSON_SHARE = 0.9f;
-    constexpr int32 GRAVE_SLOW = -30, CRUEL_WINTER_SLOW = -50;
-    constexpr int32 CHILL_MS = 1200, CRUEL_WINTER_MS = 3000;    // the slow outlasts a tick; Cruel Winter's lingers
-    constexpr float PESTILENCE_SHARE = 0.4f;                    // Grave Pestilence's disease tick, of a Grave tick
-    constexpr int32 PESTILENCE_MS = 4000;
-    constexpr float SHARED_BURIAL = 1.2f, DEEP_BURIAL = 1.35f, GRAVE_HUNGER = 1.25f, HUNGER_BELOW_PCT = 35.0f;
-    constexpr float CRIMSON_WARD_PCT = 5.0f, CRIMSON_WARD_CAP_PCT = 15.0f, BASTION_WARD_CAP_PCT = 25.0f;
-    constexpr int32 CRIMSON_WARD_MS = 8000;
-    constexpr float GRAVE_WARD_PCT = 1.0f;                      // of maximum health, an enemy in a Grave, a tick
-    constexpr std::size_t GRAVE_TARGETS = 10, GRAVE_WARD_ENEMIES = 3;
 
     // Unbroken Onslaught's modifiers: slot (0 Wake, 1 Follow-Through, 2 Pursuit) x 3 + choice.
     enum OnslaughtModifier : uint8
@@ -3688,8 +3619,6 @@ namespace
 
     constexpr uint32 RUNE_WATCH_MS = 5000;
 
-    constexpr uint32 NPC_RUNE_FELGUARD = 910120;
-    constexpr uint32 NPC_RUNE_FEL_IMP = 910121;
     constexpr uint32 NPC_HOLLOW_ECHO = 910122;
     constexpr uint32 NPC_PHANTOM_ASSASSIN = 910124;
     constexpr uint32 PHANTOM_LINGER_MS = 900;                   // after its blow, then it vanishes
@@ -3700,29 +3629,6 @@ namespace
     // SummonProperties 61: category ally, type guardian. A pet-category row (67) would make a controllable guardian
     // that takes the pet slot from the Hero's own demon.
     constexpr uint32 SUMMON_PROPERTIES_GUARDIAN = 61;
-    // The warlock's demons (creature entries of their summons), whose hits feed the rune.
-    constexpr std::array<uint32, 5> DEMONS = { 416, 1860, 1863, 417, 17252 };
-
-    // Tuning (the doc's table).
-    constexpr uint8 MAX_STACKS = 5;
-    constexpr uint32 DEMON_STACK_INTERVAL_MS = 4000;
-    constexpr uint32 INFERNAL_PACT_INTERVAL_MS = 2000;
-    constexpr uint32 BOLTS = 3, BARRAGE_BOLTS_MORE = 2, PACT_OF_RUIN_BOLTS = 2;
-    constexpr Milliseconds BOLT_SPACING = 150ms;
-    constexpr float BOLT_RANGE = 10.0f;             // the volley's other targets, around the glaive's
-    constexpr float BOLT_SHARE = 0.6f;              // of a Chaos Bolt
-    constexpr float CHAOS_BOLT_COEFFICIENT = 0.7143f;
-    constexpr float CHAOS_BOLT_RANK1_AVERAGE = 949.0f;      // 50796: 837 to 1061, level 60
-    constexpr uint8 CHAOS_BOLT_RANK1_LEVEL = 60;
-    constexpr uint32 FELGUARD_DURATION_MS = 8000;
-    // Imp Legion and Fel Host: every Throw Glaive spends the Fel Command, a demon (10 sec) for each stack, no limit
-    // to how many are out; each bolt of a volley deals 10% more for every one of the Hero's demons out.
-    constexpr uint32 LEGION_DURATION_MS = 10000;
-    constexpr int32 SHATTER_CUT_MS = 3000, SHATTER_BUDGET_MS = 9000;
-    constexpr uint32 PACT_OF_RUIN_PCT = 3;
-    constexpr float BOND_CLEAVE_RANGE = 5.0f;
-    constexpr uint32 BOND_CLEAVE_TARGETS = 2;
-    constexpr uint32 BOND_CHECK_MS = 500;
 
     // A rune: what it needs to be offered (each group: one of its spells, by first rank) and the roles it is
     // suggested to.
@@ -3739,12 +3645,6 @@ namespace
     std::vector<RuneDef> const& Catalog()
     {
         static std::vector<RuneDef> const runes = {
-            { RUNE_FEL_COMMANDMENT,
-              uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              // Throw Glaive (it spends the stacks) and any one generator.
-              { { SPELL_THROW_GLAIVE },
-                { SPELL_DEMONS_BITE, SPELL_CHAOS_STRIKE, SPELL_SHADOW_BOLT, SPELL_INCINERATE } },
-              SPELL_RUNE_FEL_COMMANDMENT, SPELL_MODIFIER_FIRST },
             // Every role: a damage aura, a defensive zone or a source of healing, as its modifiers make it.
             { RUNE_SANCTIFIED_PARAGON,
               uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)
@@ -3768,11 +3668,6 @@ namespace
             { RUNE_WANDERING_MIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_SOOTHING_MIST } }, SPELL_RUNE_WANDERING_MIST, SPELL_MIST_MODIFIER_FIRST,
               MAX_CHOICES },
-            // DPS or Tank: Blood Strike's blood circle and one of the other two scars.
-            { RUNE_THREEFOLD_GRAVE,
-              uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_TANK)),
-              { { SPELL_BLOOD_STRIKE, SPELL_ICY_TOUCH, SPELL_PLAGUE_STRIKE } }, SPELL_RUNE_THREEFOLD_GRAVE,
-              SPELL_GRAVE_MODIFIER_FIRST },
             // Melee DPS: Mortal Strike or Bloodthirst cuts the wake.
             { RUNE_UNBROKEN_ONSLAUGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_MORTAL_STRIKE, SPELL_BLOODTHIRST } }, SPELL_RUNE_UNBROKEN_ONSLAUGHT,
@@ -4016,8 +3911,10 @@ namespace
 
     // Runes taken out while their design is looked at again (too strong once online): never offered nor bound, and a
     // Hero who had one bound has it released at login, free to choose another. Their auras stay in the catalog, so
-    // Apply still takes them off.
-    constexpr uint8 RETIRED_RUNES[] = { RUNE_FEL_COMMANDMENT, RUNE_THREEFOLD_GRAVE, RUNE_UNBROKEN_ONSLAUGHT };
+    // Apply still takes them off; a removed rune's id stays here alone, so a saved choice of it is released too.
+    constexpr uint8 RETIRED_RUNES[] = {
+        21, 27,                     // 21 Fel Commandment, 27 the Threefold Grave: removed; never reuse their ids
+        RUNE_UNBROKEN_ONSLAUGHT };
 
     bool IsRetired(uint8 id)
     {
@@ -4032,8 +3929,7 @@ namespace
         return nullptr;
     }
 
-    // A modifier's own needs (Dreadfire Discipline: Shadow Bolt or Incinerate; Infernal Pact and Metamorphic Bond:
-    // a demon to summon; Closed Circuit: Chain Lightning).
+    // A modifier's own needs (Closed Circuit: Chain Lightning; Hellmaw: Immolate ...).
     std::vector<std::vector<uint32>> ModifierNeeds(uint8 rune, uint8 slot, uint8 choice)
     {
         RuneDef const* def = FindRune(rune);
@@ -4694,13 +4590,6 @@ namespace
                 case MOD_INSECT_RENEWAL: return { { SPELL_INSECT_SWARM } };
                 default: return {};
             }
-        if (rune != RUNE_FEL_COMMANDMENT)
-            return {};
-        if (modifier == MOD_DREADFIRE_DISCIPLINE)
-            return { { SPELL_SHADOW_BOLT, SPELL_INCINERATE } };
-        if (modifier == MOD_INFERNAL_PACT || modifier == MOD_METAMORPHIC_BOND)
-            return { { SPELL_SUMMON_IMP, SPELL_SUMMON_VOIDWALKER, SPELL_SUMMON_SUCCUBUS, SPELL_SUMMON_FELHUNTER,
-                       SPELL_SUMMON_FELGUARD } };
         return {};
     }
 
@@ -4743,12 +4632,6 @@ namespace
     struct State
     {
         std::array<std::array<Choice, RUNE_SLOTS>, MAX_SPECS> Choices;     // [spec][rune slot]
-        uint32 LastDemonStack = 0;                  // game ms
-        uint32 BondTimer = 0;
-        int32 ShatterBudget = 0;
-        ObjectGuid Felguard;
-        std::vector<ObjectGuid> Imps;
-        ObjectGuid RiftTarget;
 
         // The Sanctified Paragon.
         Position LastPosition;
@@ -4796,17 +4679,6 @@ namespace
         ObjectGuid MistLast;                        // the last channel's target
         uint32 MistGoneAt = 0;                      // game ms
         uint32 RenewingMistAt = 0, TidalMistAt = 0, ChainOfJadeAt = 0, RollingAt = 0;
-
-        // The Threefold Grave: each Grave a circle at From (Until 0: none).
-        struct GraveAt
-        {
-            uint32 Map = 0;
-            Position From;
-            ObjectGuid Host;                        // the enemy it was laid beneath (March of the Dead)
-            uint32 Until = 0;                       // game ms
-        };
-        std::array<GraveAt, GRAVES> Graves;
-        uint32 GraveTimer = 0;
 
         // Unbroken Onslaught: the wake, a line From..To or a crescent at From facing Facing.
         bool Wake = false, WakeCrescent = false;
@@ -5266,19 +5138,9 @@ namespace
         return out.empty() ? "-" : out;
     }
 
-    bool HasMarker(Unit* unit, uint8 modifier)
-    {
-        return unit && unit->HasAura(SPELL_MODIFIER_FIRST + modifier);
-    }
-
     bool HasParagonMarker(Unit* unit, uint8 modifier)
     {
         return unit && unit->HasAura(SPELL_PARAGON_MODIFIER_FIRST + modifier);
-    }
-
-    bool InMetamorphosis(Unit* unit)
-    {
-        return unit->HasAura(SPELL_METAMORPHOSIS_DH) || unit->HasAura(SPELL_METAMORPHOSIS_WARLOCK);
     }
 
     void Send(Player* player, std::string const& payload)
@@ -5302,52 +5164,9 @@ namespace
             amount = int32(std::lround(float(amount) * LegendaryRunes::ShieldPower(player, spellId)));
         int32& last = StateOf(player).Reported[spellId];
         if (last == std::abs(amount))
-            return;                                 // told once a change: Graves tick every second
+            return;                                 // told once a change: some tick every second
         last = std::abs(amount);
         Send(player, Acore::StringFormat("V,{},{},{}", spellId, kind, last));
-    }
-
-    // ---- Fel Commandment ------------------------------------------------------------------------------------
-
-    uint8 Stacks(Player* player)
-    {
-        Aura* aura = player->GetAura(SPELL_FEL_COMMAND);
-        return aura ? aura->GetStackAmount() : 0;
-    }
-
-    // Fel Command gained: up to 5; every new stack restarts the 20 sec, stacks past 5 are wasted.
-    void Gain(Player* player, uint8 count)
-    {
-        if (!count || !player->HasAura(SPELL_RUNE_FEL_COMMANDMENT))
-            return;
-        uint8 have = Stacks(player);
-        if (have >= MAX_STACKS)
-            return;
-        Aura* aura = player->GetAura(SPELL_FEL_COMMAND);
-        if (!aura)
-            aura = player->AddAura(SPELL_FEL_COMMAND, player);
-        if (!aura)
-            return;
-        aura->SetStackAmount(std::min<uint8>(MAX_STACKS, have + count));
-        aura->RefreshDuration();
-    }
-
-    // A Chaos Bolt of the Hero's level (rank 1's, scaled by a creature's damage at that level below 60) x 0.6, plus
-    // the higher of spell power and half the attack power x Chaos Bolt's coefficient x 0.6, with the Hero's Fire
-    // damage bonuses (the bolt ignores their modifiers).
-    int32 BoltDamage(Player* player)
-    {
-        uint8 level = std::min<uint8>(player->GetLevel(), CHAOS_BOLT_RANK1_LEVEL);
-        float scale = 1.0f;
-        CreatureBaseStats const* there = sObjectMgr->GetCreatureBaseStats(level, CLASS_WARRIOR);
-        CreatureBaseStats const* top = sObjectMgr->GetCreatureBaseStats(CHAOS_BOLT_RANK1_LEVEL, CLASS_WARRIOR);
-        if (there && top && top->BaseDamage[0] > 0.0f)
-            scale = there->BaseDamage[0] / top->BaseDamage[0];
-        float power = std::max(float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)),
-            player->GetTotalAttackPowerValue(BASE_ATTACK) / 2.0f);
-        float damage = (CHAOS_BOLT_RANK1_AVERAGE * scale + power * CHAOS_BOLT_COEFFICIENT) * BOLT_SHARE
-            * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE);
-        return std::max<int32>(1, int32(damage));
     }
 
     // Enemies within range of a point the player may hit: in sight, attackable, not crowd-controlled, nearest first.
@@ -5369,164 +5188,22 @@ namespace
         return enemies;
     }
 
-    Creature* Felguard(Player* player)
-    {
-        State& state = StateOf(player);
-        Creature* felguard = state.Felguard ? ObjectAccessor::GetCreature(*player, state.Felguard) : nullptr;
-        return felguard && felguard->IsAlive() ? felguard : nullptr;
-    }
-
-    // The player's warlock demon (its hits feed the rune), if out.
-    Pet* Demon(Player* player)
-    {
-        Pet* pet = player->GetPet();
-        return pet && pet->IsAlive() && std::find(DEMONS.begin(), DEMONS.end(), pet->GetEntry()) != DEMONS.end()
-            ? pet : nullptr;
-    }
-
-    void SummonFelguard(Player* player, Unit* target)
-    {
-        State& state = StateOf(player);
-        if (Creature* felguard = Felguard(player))
-        {
-            if (TempSummon* summon = felguard->ToTempSummon())
-                summon->SetTimer(FELGUARD_DURATION_MS);         // one at a time: the next resets its 8 sec
-            return;
-        }
-        Position pos = player->GetNearPosition(2.0f, float(M_PI));
-        TempSummon* felguard = player->GetMap()->SummonCreature(NPC_RUNE_FELGUARD, pos,
-            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), FELGUARD_DURATION_MS, player);
-        if (!felguard)
-            return;
-        state.Felguard = felguard->GetGUID();
-        if (felguard->IsAIEnabled && target)
-            felguard->AI()->AttackStart(target);
-    }
-
-    // One of Imp Legion's imps by the target, for LEGION_DURATION_MS.
-    void SummonDemon(Player* player, Unit* target, bool felguard)
-    {
-        State& state = StateOf(player);
-        Position pos = target->GetNearPosition(frand(3.0f, 6.0f), target->GetAngle(player) + frand(-1.2f, 1.2f));
-        TempSummon* demon = player->GetMap()->SummonCreature(felguard ? NPC_RUNE_FELGUARD : NPC_RUNE_FEL_IMP, pos,
-            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), LEGION_DURATION_MS, player);
-        if (!demon)
-            return;
-        state.Imps.push_back(demon->GetGUID());
-        if (demon->IsAIEnabled)
-            demon->AI()->AttackStart(target);
-    }
-
     void ClearLegends(Player* player);
     void DismissBeast(Player* player);
     void ClearNewest(Player* player);
     void ClearStrikers(Player* player);
     void ClearWildRunes(Player* player);
 
-    // Stacks, the Felguard and the imps gone (death, prestige, a spec or modifier change).
+    // What the runes leave behind gone (death, prestige, a spec or modifier change).
     void ClearCombat(Player* player)
     {
         ClearLegends(player);
-        player->RemoveAurasDueToSpell(SPELL_FEL_COMMAND);
-        player->RemoveAurasDueToSpell(SPELL_FEL_RIFT);
         State& state = StateOf(player);
-        std::vector<ObjectGuid> summons = state.Imps;
-        summons.push_back(state.Felguard);
-        for (ObjectGuid guid : summons)
-            if (Creature* creature = guid ? ObjectAccessor::GetCreature(*player, guid) : nullptr)
-                if (TempSummon* summon = creature->ToTempSummon())
-                    summon->UnSummon();
-        state.Imps.clear();
-        state.Felguard.Clear();
-        state.RiftTarget.Clear();
         for (uint32 spell : { SPELL_SANCTIFIED_PARAGON, SPELL_SEAT_OF_THE_PARAGON, SPELL_BASTION_OF_FAITH })
             player->RemoveAurasDueToSpell(spell);
         state.Trail.clear();
         state.Weighed.clear();
         state.HasLastPosition = false;
-        if (Pet* demon = player->GetPet())
-        {
-            demon->RemoveAurasDueToSpell(SPELL_METAMORPHIC_BOND);
-            demon->RemoveAurasDueToSpell(SPELL_COMMANDERS_FURY);
-        }
-    }
-
-    struct Volley
-    {
-        ObjectGuid Primary;
-        std::vector<ObjectGuid> Targets;            // one per bolt, in order
-        std::vector<Position> LastSeen;
-        std::set<ObjectGuid> Hit;
-        bool Stopped = false;
-    };
-
-    void FireBolt(Player* player, std::shared_ptr<Volley> volley, std::size_t index)
-    {
-        if (volley->Stopped || !player->IsInWorld() || !player->IsAlive())
-            return;
-        Unit* target = ObjectAccessor::GetUnit(*player, volley->Targets[index]);
-        if (!target || !target->IsAlive() || !player->IsValidAttackTarget(target))
-        {
-            // Its target died: the nearest other enemy within 10 yards of where it was, else the bolt fizzles.
-            Position const& where = volley->LastSeen[index];
-            target = nullptr;
-            float best = BOLT_RANGE;
-            for (Unit* enemy : EnemiesAround(player, player, player->GetExactDist(&where) + BOLT_RANGE))
-                if (float dist = enemy->GetExactDist(&where); dist <= best)
-                {
-                    best = dist;
-                    target = enemy;
-                }
-            if (!target)
-                return;
-        }
-
-        if (HasMarker(player, MOD_PACT_OF_RUIN))
-        {
-            uint32 cost = player->CountPctFromMaxHealth(PACT_OF_RUIN_PCT);
-            if (player->GetHealth() <= cost)
-            {
-                volley->Stopped = true;             // never kills: this bolt and the rest are not fired
-                return;
-            }
-            player->ModifyHealth(-int32(cost));
-        }
-
-        int32 damage = BoltDamage(player);
-        player->CastCustomSpell(target, SPELL_VOLLEY_BOLT, &damage, nullptr, nullptr, true);
-    }
-
-    // Chaos Bolt Volley: at 5 Fel Command, Throw Glaive also fires 3 bolts (Barrage and Pact of Ruin 2 more each),
-    // 0.15 sec apart: the first at the glaive's target, each next at another enemy within 10 yards of it, nearest
-    // first; extra bolts go to the target. Felguard's Call: a Felguard; Imp Legion: an imp for each bolt.
-    void FireVolley(Player* player, Unit* primary)
-    {
-        player->RemoveAurasDueToSpell(SPELL_FEL_COMMAND);
-        uint32 bolts = BOLTS + (HasMarker(player, MOD_BARRAGE) ? BARRAGE_BOLTS_MORE : 0)
-            + (HasMarker(player, MOD_PACT_OF_RUIN) ? PACT_OF_RUIN_BOLTS : 0);
-
-        auto volley = std::make_shared<Volley>();
-        volley->Primary = primary->GetGUID();
-        std::vector<Unit*> others = EnemiesAround(player, primary, BOLT_RANGE);
-        others.erase(std::remove(others.begin(), others.end(), primary), others.end());
-        for (uint32 i = 0; i < bolts; ++i)
-        {
-            Unit* target = (i > 0 && i - 1 < others.size()) ? others[i - 1] : primary;
-            volley->Targets.push_back(target->GetGUID());
-            volley->LastSeen.push_back(target->GetPosition());
-        }
-
-        State& state = StateOf(player);
-        state.ShatterBudget = SHATTER_BUDGET_MS;
-        for (std::size_t i = 0; i < volley->Targets.size(); ++i)
-            player->m_Events.AddEventAtOffset([player, volley, i]() { FireBolt(player, volley, i); },
-                Milliseconds(BOLT_SPACING.count() * i));
-
-        if (HasMarker(player, MOD_FELGUARDS_CALL))
-            SummonFelguard(player, primary);
-        if (HasMarker(player, MOD_IMP_LEGION))
-            for (uint32 i = 0; i < bolts; ++i)
-                SummonDemon(player, primary, false);
     }
 
     // Defined further on (the runes' shared helpers).
@@ -6697,7 +6374,6 @@ namespace
     {
         switch (spellId)
         {
-            case SPELL_GRAVE_PESTILENCE: return SPELL_GRAVE_PESTILENCE_TICK;
             case SPELL_WAKE_BLEED: return SPELL_WAKE_BLEED_TICK;
             case SPELL_HOLLOW_FLAY: return SPELL_HOLLOW_FLAY_TICK;
             case SPELL_OPEN_WOUND: return SPELL_OPEN_WOUND_TICK;
@@ -6757,8 +6433,7 @@ namespace
     void Lasting(Player* player, Unit* unit, uint32 spellId, int32 ms, int32 const* amount = nullptr)
     {
         if (amount)
-            Report(player, spellId, DotDamageSpell(spellId) ? 'D' : spellId == SPELL_CRIMSON_WARD ? 'A'
-                : spellId == SPELL_GRAVE_CHILL ? 'S' : 'H', *amount);
+            Report(player, spellId, DotDamageSpell(spellId) ? 'D' : 'H', *amount);
         if (DotDamageSpell(spellId) && amount)
         {
             SetDotTick(player, unit, spellId, *amount);
@@ -6784,162 +6459,6 @@ namespace
     bool Valid(Player* player, Unit* enemy)
     {
         return enemy && enemy->IsAlive() && enemy->IsInMap(player) && player->IsValidAttackTarget(enemy);
-    }
-
-    // ---- The Threefold Grave -----------------------------------------------------------------------------------
-
-    bool HasGraveMarker(Unit* unit, uint8 modifier)
-    {
-        return Marked(unit, SPELL_GRAVE_MODIFIER_FIRST, modifier);
-    }
-
-    // A Grave's tick: the Hero's level and their attack power; their damage bonuses and talents raise it as the core
-    // applies them to the Graves' damage spells.
-    float GravePower(Player* player)
-    {
-        return GRAVE_LEVEL * player->GetLevel() + player->GetTotalAttackPowerValue(BASE_ATTACK) * GRAVE_AP;
-    }
-
-    bool GraveActive(Player* player, uint8 grave)
-    {
-        State::GraveAt const& at = StateOf(player).Graves[grave];
-        return at.Until > Now() && at.Map == player->GetMapId();
-    }
-
-    // Its ground: 5 yards (7.5 with Far-Reaching Graves) about where it lies.
-    Shape GraveShape(Player* player, uint8 grave)
-    {
-        return Circle(StateOf(player).Graves[grave].From,
-            GRAVE_RADIUS * (HasGraveMarker(player, MOD_FAR_REACHING_GRAVES) ? FAR_REACHING : 1.0f));
-    }
-
-    bool InGrave(Player* player, uint8 grave, Unit* unit)
-    {
-        return GraveActive(player, grave) && GraveShape(player, grave).Holds(unit);
-    }
-
-    uint8 GravesHolding(Player* player, Unit* unit)
-    {
-        uint8 count = 0;
-        for (uint8 grave = 0; grave < GRAVES; ++grave)
-            count += InGrave(player, grave, unit) ? 1 : 0;
-        return count;
-    }
-
-    void ClearGrave(Player* player, uint8 grave)
-    {
-        StateOf(player).Graves[grave].Until = 0;
-        player->RemoveDynObject(SPELL_GRAVE_GROUND_FIRST + grave);
-    }
-
-    // A Grave beneath the target (the last of its kind gone), 8 sec (12 with Long Rest).
-    void LayGrave(Player* player, uint8 grave, Unit* target)
-    {
-        State::GraveAt& at = StateOf(player).Graves[grave];
-        at.Map = player->GetMapId();
-        at.From = target->GetPosition();
-        at.Host = target->GetGUID();
-        at.Until = Now() + (HasGraveMarker(player, MOD_LONG_REST) ? LONG_REST_MS : GRAVE_MS);
-        PlaceDecals(player, SPELL_GRAVE_GROUND_FIRST + grave, { at.From });
-    }
-
-    // Blood Strike's shield: 5% of the Hero's health added, up to 15% (25% with Crimson Bastion), 8 sec.
-    void CrimsonWard(Player* player)
-    {
-        float cap = HasGraveMarker(player, MOD_CRIMSON_BASTION) ? BASTION_WARD_CAP_PCT : CRIMSON_WARD_CAP_PCT;
-        int32 have = 0;
-        if (AuraEffect* ward = player->GetAuraEffect(SPELL_CRIMSON_WARD, EFFECT_0))
-            have = ward->GetAmount();
-        int32 amount = std::min(int32(player->CountPctFromMaxHealth(int32(cap))),
-            have + int32(player->CountPctFromMaxHealth(int32(CRIMSON_WARD_PCT))));
-        if (amount > 0)
-            Lasting(player, player, SPELL_CRIMSON_WARD, CRIMSON_WARD_MS, &amount);
-    }
-
-    // Every second: March of the Dead moves each Grave to its enemy; each Grave's tick on each enemy in it (up to
-    // 10), Shared Burial's 20% (35%) on one in two or more, Grave Hunger's 25% below 35% health, the Frozen Grave's
-    // slow, Grave Pestilence's disease; Grave Ward's healing.
-    void GraveTick(Player* player, uint32 diff)
-    {
-        State& state = StateOf(player);
-        state.GraveTimer += diff;
-        if (state.GraveTimer < GRAVE_TICK_MS)
-            return;
-        state.GraveTimer = 0;
-        uint32 now = Now();
-        bool any = false;
-        bool marching = HasGraveMarker(player, MOD_MARCH_OF_THE_DEAD);
-        for (uint8 grave = 0; grave < GRAVES; ++grave)
-        {
-            State::GraveAt& at = state.Graves[grave];
-            if (at.Until && (at.Until <= now || at.Map != player->GetMapId()))
-                ClearGrave(player, grave);
-            if (!at.Until)
-                continue;
-            any = true;
-            if (!marching)
-                continue;
-            Unit* host = ObjectAccessor::GetUnit(*player, at.Host);
-            if (host && host->IsAlive() && host->GetExactDist2d(&at.From) > 1.0f)
-            {
-                at.From = host->GetPosition();
-                PlaceDecals(player, SPELL_GRAVE_GROUND_FIRST + grave, { at.From });
-            }
-        }
-        if (!any || !player->IsAlive())
-            return;
-
-        float burial = HasGraveMarker(player, MOD_DEEP_BURIAL) ? DEEP_BURIAL : SHARED_BURIAL;
-        std::size_t hit = 0;
-        for (Unit* enemy : EnemiesAround(player, player, 50.0f))
-        {
-            uint8 count = GravesHolding(player, enemy);
-            if (!count)
-                continue;
-            if (++hit > GRAVE_TARGETS)
-                break;
-            float scale = count >= 2 ? burial : 1.0f;
-            if (count >= 2)
-                Lasting(player, enemy, SPELL_SHARED_BURIAL, 1500);
-            if (HasGraveMarker(player, MOD_GRAVE_HUNGER) && enemy->GetHealthPct() < HUNGER_BELOW_PCT)
-                scale *= GRAVE_HUNGER;
-            float power = GravePower(player);
-            for (uint8 grave = 0; grave < GRAVES && enemy->IsAlive(); ++grave)
-            {
-                if (!InGrave(player, grave, enemy))
-                    continue;
-                if (grave == GRAVE_FROZEN)
-                {
-                    int32 damage = std::max<int32>(1, int32(power * FROZEN_SHARE * scale));
-                    player->CastCustomSpell(enemy, SPELL_FROZEN_GRAVE, &damage, nullptr, nullptr, true);
-                    bool cruel = HasGraveMarker(player, MOD_CRUEL_WINTER);
-                    int32 slow = cruel ? CRUEL_WINTER_SLOW : GRAVE_SLOW;
-                    if (enemy->IsAlive())
-                        Lasting(player, enemy, SPELL_GRAVE_CHILL, cruel ? CRUEL_WINTER_MS : CHILL_MS, &slow);
-                }
-                else if (grave == GRAVE_PLAGUED)
-                {
-                    int32 damage = std::max<int32>(1, int32(power * PLAGUED_SHARE * scale));
-                    player->CastCustomSpell(enemy, SPELL_PLAGUED_GRAVE, &damage, nullptr, nullptr, true);
-                    if (HasGraveMarker(player, MOD_GRAVE_PESTILENCE) && enemy->IsAlive())
-                    {
-                        int32 tick = std::max<int32>(1, int32(power * PESTILENCE_SHARE));
-                        Lasting(player, enemy, SPELL_GRAVE_PESTILENCE, PESTILENCE_MS, &tick);
-                    }
-                }
-                else
-                {
-                    int32 damage = std::max<int32>(1, int32(power * CRIMSON_SHARE * scale));
-                    player->CastCustomSpell(enemy, SPELL_CRIMSON_GRAVE, &damage, nullptr, nullptr, true);
-                }
-            }
-        }
-        if (HasGraveMarker(player, MOD_GRAVE_WARD) && hit)
-        {
-            int32 heal = std::max<int32>(1, int32(player->GetMaxHealth() * GRAVE_WARD_PCT / 100.0f
-                * float(std::min(hit, GRAVE_WARD_ENEMIES))));
-            player->CastCustomSpell(player, SPELL_GRAVE_WARD, &heal, nullptr, nullptr, true);
-        }
     }
 
     // ---- Unbroken Onslaught ------------------------------------------------------------------------------------
@@ -9688,14 +9207,11 @@ namespace
             ? 1.0f - COMMANDING_FORCE_LESS_PCT / 100.0f : 1.0f;
     }
 
-    // What the five leave behind (death, logout, a spec or modifier change): the Graves and their shield, the wake,
-    // Sacred Ground, the echoes, the shards.
+    // What the five leave behind (death, logout, a spec or modifier change): the wake, Sacred Ground, the echoes,
+    // the shards.
     void ClearLegends(Player* player)
     {
         State& state = StateOf(player);
-        for (uint8 grave = 0; grave < GRAVES; ++grave)
-            ClearGrave(player, grave);
-        player->RemoveAurasDueToSpell(SPELL_CRIMSON_WARD);
         EndWake(player);
         state.SacredUntil = 0;
         player->RemoveDynObject(SPELL_SACRED_GROUND);
@@ -9722,23 +9238,6 @@ namespace
         ClearNewest(player);
         ClearStrikers(player);
         ClearWildRunes(player);
-    }
-
-    // At each login and rune change: what earlier drafts taught or left on the Hero, gone.
-    void ApplyLegend(Player* player, uint8 /*rune*/)
-    {
-        auto unlearn = [player](uint32 spellId)
-        {
-            if (player->HasSpell(spellId))
-                player->removeSpell(spellId, SPEC_MASK_ALL, true);
-        };
-        // The Threefold Grave's first draft taught Requiem (90831) and three more (90832-90834), and wore a
-        // Dominion (90835-90837): gone with it.
-        for (uint32 old = 90831; old <= 90834; ++old)
-            unlearn(old);
-        for (uint32 old = 90835; old <= 90837; ++old)
-            player->RemoveAurasDueToSpell(old);
-        player->RemoveAurasDueToSpell(SPELL_CRIMSON_MARCH);
     }
 
     // ---- The Spectral Blade ------------------------------------------------------------------------------------
@@ -21725,7 +21224,6 @@ namespace
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
         RetireCatCopy(player, SPELL_CAT_ICY_TOUCH, SPELL_ICY_TOUCH);
         RefreshCatLook(player);
-        ApplyLegend(player, 0);
     }
 
     // titan_runes holds each specialization's first rune, titan_runes_second its second (db-characters).
@@ -22541,15 +22039,6 @@ namespace LegendaryRunes
         return debug;
     }
 
-    Unit* FelRiftTarget(Player* player)
-    {
-        if (!player->HasAura(SPELL_FEL_RIFT))
-            return nullptr;
-        State& state = StateOf(player);
-        Unit* target = state.RiftTarget ? ObjectAccessor::GetUnit(*player, state.RiftTarget) : nullptr;
-        return target && target->IsAlive() && player->IsValidAttackTarget(target) ? target : nullptr;
-    }
-
     // ---- Rune trackers (Emberforge_Runes' Trackers.lua) -----------------------------------------------------------
     //
     // What each bound rune builds up, for the add-on's bars (or buff icons): every 250 ms the values are read where the
@@ -22612,9 +22101,6 @@ namespace LegendaryRunes
             target = nullptr;
         switch (rune)
         {
-            case RUNE_FEL_COMMANDMENT:
-                out.push_back(Worn(player, 1, SPELL_FEL_COMMAND, MAX_STACKS));
-                break;
             case RUNE_SANCTIFIED_PARAGON:
                 out.push_back(Laid(player, target, 1, SPELL_CONDEMNATION, 5));
                 break;
@@ -22632,14 +22118,6 @@ namespace LegendaryRunes
                 out.push_back({ 1, std::clamp(state.WellStored * 100.0f / std::max(1.0f, WellMost(player)), 0.0f,
                     100.0f), 100.0f });
                 break;
-            case RUNE_THREEFOLD_GRAVE:
-            {
-                uint8 open = 0;
-                for (State::GraveAt const& grave : state.Graves)
-                    open += grave.Until > Now() ? 1 : 0;
-                out.push_back({ 1, float(open), float(GRAVES) });
-                break;
-            }
             case RUNE_UNBROKEN_ONSLAUGHT:
                 out.push_back(Window(1, SecondsUntil(state.WakeUntil), WAKE_MS / 1000.0f));
                 break;
@@ -22942,81 +22420,10 @@ namespace LegendaryRunes
     }
 }
 
-// The rune's aura (90700): Demon's Bite, Chaos Strike, Shadow Bolt and Incinerate hits grant Fel Command (a
-// Chaos Strike crit 2); with Dreadfire Discipline, Shadow Bolt and Incinerate 2. A volley
-// bolt's crit takes 3 sec off Throw Glaive with Shattered Glaive (9 sec a volley at most).
-class spell_titan_rune_fel_commandment : public AuraScript
-{
-    PrepareAuraScript(spell_titan_rune_fel_commandment);
-
-    bool CheckProc(ProcEventInfo& eventInfo)
-    {
-        SpellInfo const* spell = eventInfo.GetSpellInfo();
-        Player* player = GetTarget()->ToPlayer();
-        if (!spell || !player || !(eventInfo.GetHitMask() & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL | PROC_HIT_ABSORB)))
-            return false;
-        bool crit = eventInfo.GetHitMask() & PROC_HIT_CRITICAL;
-        uint32 first = spell->GetFirstRankSpell()->Id;
-        AfterProcs(player, [first, crit](Player* hero)
-        {
-            if (first == SPELL_VOLLEY_BOLT)
-            {
-                State& state = StateOf(hero);
-                if (crit && HasMarker(hero, MOD_SHATTERED_GLAIVE) && state.ShatterBudget > 0)
-                {
-                    hero->ModifySpellCooldown(SPELL_THROW_GLAIVE, -SHATTER_CUT_MS);
-                    state.ShatterBudget -= SHATTER_CUT_MS;
-                }
-                return;
-            }
-            bool dreadfire = HasMarker(hero, MOD_DREADFIRE_DISCIPLINE);
-            if (first == SPELL_CHAOS_STRIKE)
-                Gain(hero, crit ? 2 : 1);
-            else if (first == SPELL_DEMONS_BITE)
-                Gain(hero, 1);
-            else if (first == SPELL_SHADOW_BOLT || first == SPELL_INCINERATE)
-                Gain(hero, dreadfire ? 2 : 1);
-        });
-        return false;                               // the stacks are granted after the procs; nothing else to proc
-    }
-
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_titan_rune_fel_commandment::CheckProc);
-    }
-};
-
-// Throw Glaive (90111) with the rune at 5 Fel Command: Chaos Bolt Volley. Not when the only enemy about is
-// crowd-controlled (the volley would break it). A triggered throw never fires one.
+// Throw Glaive (90111) with the Returning Glaive. A triggered throw does nothing more.
 class spell_titan_rune_throw_glaive : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_throw_glaive);
-
-    bool Armed()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        return player && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_FEL_COMMANDMENT)
-            && Stacks(player) >= MAX_STACKS;
-    }
-
-    SpellCastResult CheckTarget()
-    {
-        Unit* target = GetExplTargetUnit();
-        if (!Armed() || !target || !target->HasBreakableByDamageCrowdControlAura())
-            return SPELL_CAST_OK;
-        Player* player = GetCaster()->ToPlayer();
-        return EnemiesAround(player, target, BOLT_RANGE).empty() ? SPELL_FAILED_BAD_TARGETS : SPELL_CAST_OK;
-    }
-
-    void Volley()
-    {
-        Unit* target = GetExplTargetUnit();
-        Player* player = GetCaster()->ToPlayer();
-        if (!target || !player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_FEL_COMMANDMENT))
-            return;
-        if (Armed())
-            FireVolley(player, target);
-    }
 
     // The Returning Glaive: buried in its first target; Twin Glaives' second in the ricochet's (or the first's).
     void Bury()
@@ -23042,8 +22449,6 @@ class spell_titan_rune_throw_glaive : public SpellScript
 
     void Register() override
     {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_throw_glaive::CheckTarget);
-        AfterCast += SpellCastFn(spell_titan_rune_throw_glaive::Volley);
         AfterHit += SpellHitFn(spell_titan_rune_throw_glaive::Bury);
         AfterCast += SpellCastFn(spell_titan_rune_throw_glaive::Thrown);
     }
@@ -23391,34 +22796,6 @@ class spell_titan_rune_mist_technique : public SpellScript
     }
 };
 
-// Icy Touch, Plague Strike and Blood Strike (every rank) with the Threefold Grave: their Grave.
-class spell_titan_rune_grave_strike : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_grave_strike);
-
-    void Lay()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_THREEFOLD_GRAVE) || _done)
-            return;
-        _done = true;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_BLOOD_STRIKE)
-            CrimsonWard(player);
-        if (target->IsAlive())
-            LayGrave(player, first == SPELL_ICY_TOUCH ? GRAVE_FROZEN : first == SPELL_PLAGUE_STRIKE ? GRAVE_PLAGUED
-                : GRAVE_CRIMSON, target);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_grave_strike::Lay);
-    }
-
-    bool _done = false;
-};
-
 // Mortal Strike and Bloodthirst (every rank) with Unbroken Onslaught: the other one reopens the wake, then either
 // cuts a new wake through its target.
 class spell_titan_rune_wake_cut : public SpellScript
@@ -23639,7 +23016,7 @@ class spell_titan_rune_trueshot_shot : public SpellScript
     }
 };
 
-// The runes' damage over time (Grave Pestilence, Bloodletting, Hollow Flay): each second its kept tick, dealt as
+// The runes' damage over time (Bloodletting, Hollow Flay ...): each second its kept tick, dealt as
 // its own damage spell by whoever put it there (a summon's as its Hero's).
 class spell_titan_rune_dot : public AuraScript
 {
@@ -23864,88 +23241,6 @@ private:
     uint32 _quietUntil = 0, _moonlitAt = 0;
 };
 
-// The rune's Felguard (910120): 8 sec at the Hero's side, on the Hero's target (the next when it dies). Felstorm as
-// it arrives (a 2 sec spin: 4 ticks), then Cleave and melee. 50% of the Hero's power (spell power or attack power,
-// the higher) in its weapon, 30% of their health; no threat.
-struct npc_titan_rune_felguard : public ScriptedAI
-{
-    npc_titan_rune_felguard(Creature* creature) : ScriptedAI(creature) { }
-
-    void IsSummonedBy(WorldObject* summoner) override
-    {
-        Player* owner = summoner ? summoner->ToPlayer() : nullptr;
-        if (!owner)
-            return;
-        me->AddAura(SPELL_FELGUARD_GUARDIAN, me);
-        uint32 health = std::max<uint32>(1, owner->CountPctFromMaxHealth(30));
-        me->SetMaxHealth(health);
-        me->SetHealth(health);
-        float power = std::max(float(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ALL)),
-            owner->GetTotalAttackPowerValue(BASE_ATTACK)) * 0.5f;
-        float swing = (BoltDamage(owner) * 0.25f) + power / 14.0f * (me->GetAttackTime(BASE_ATTACK) / 1000.0f);
-        me->SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, swing * 0.9f);
-        me->SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, swing * 1.1f);
-        me->UpdateDamagePhysical(BASE_ATTACK);
-        me->SetReactState(REACT_AGGRESSIVE);
-        for (uint32 tick = 0; tick < 4; ++tick)
-            scheduler.Schedule(Milliseconds(500 * tick), [this](TaskContext) { DoCastSelf(SPELL_FELSTORM, true); });
-        scheduler.Schedule(3s, [this](TaskContext cleave)
-        {
-            if (me->GetVictim())
-                DoCastVictim(SPELL_FELGUARD_CLEAVE, true);
-            cleave.Repeat(6s);
-        });
-    }
-
-    void UpdateAI(uint32 diff) override
-    {
-        scheduler.Update(diff);
-        Unit* victim = me->GetVictim();
-        if (!victim || !victim->IsAlive())
-            if (Unit* owner = me->GetOwner())
-                if (Unit* next = owner->GetVictim())
-                    AttackStart(next);
-        DoMeleeAttackIfReady();
-    }
-};
-
-// Imp Legion's imp (910121): 10 sec, Firebolt at its enemy every 2 sec from where it stands (a quarter of a volley
-// bolt), then the Hero's target; no threat.
-struct npc_titan_rune_fel_imp : public ScriptedAI
-{
-    npc_titan_rune_fel_imp(Creature* creature) : ScriptedAI(creature) { }
-
-    void IsSummonedBy(WorldObject* /*summoner*/) override
-    {
-        me->AddAura(SPELL_FEL_IMP_GUARDIAN, me);
-        me->SetReactState(REACT_AGGRESSIVE);
-        scheduler.Schedule(500ms, [this](TaskContext bolt)
-        {
-            Unit* victim = me->GetVictim();
-            if (!victim || !victim->IsAlive())
-                if (Unit* owner = me->GetOwner())
-                    victim = owner->GetVictim();
-            Player* owner = me->GetOwner() ? me->GetOwner()->ToPlayer() : nullptr;
-            if (victim && owner)
-            {
-                int32 damage = std::max<int32>(1, BoltDamage(owner) / 4);
-                me->CastCustomSpell(victim, SPELL_FIREBOLT, &damage, nullptr, nullptr, true);
-            }
-            bolt.Repeat(2s);
-        });
-    }
-
-    void AttackStart(Unit* who) override
-    {
-        AttackStartCaster(who, 25.0f);
-    }
-
-    void UpdateAI(uint32 diff) override
-    {
-        scheduler.Update(diff);
-    }
-};
-
 class titan_runes_player : public PlayerScript
 {
 public:
@@ -24073,8 +23368,7 @@ public:
         ClearCombat(player);
     }
 
-    // Metamorphic Bond on the Hero's demon while they are in Metamorphosis; Storm Within's pulses; the five
-    // newest runes' timers.
+    // Storm Within's pulses; the runes' timers.
     void OnPlayerUpdate(Player* player, uint32 diff) override
     {
         // A bound rune whose aura went missing (something removed it) is put back, every 5 sec at most.
@@ -24104,8 +23398,6 @@ public:
             BallTick(player, diff);
         if (!StateOf(player).Anomalies.empty())
             AnomalyTick(player, diff);
-        if (player->HasAura(SPELL_RUNE_THREEFOLD_GRAVE))
-            GraveTick(player, diff);
         if (player->HasAura(SPELL_RUNE_UNBROKEN_ONSLAUGHT))
             WakeTick(player, diff);
         if (player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
@@ -24160,31 +23452,14 @@ public:
             FragmentTick(player);
         if (!StateOf(player).FelGlaives.empty())
             FelGlaiveTick(player, diff);
-        if (!player->HasAura(SPELL_RUNE_FEL_COMMANDMENT))
-            return;
-        State& state = StateOf(player);
-        state.BondTimer += diff;
-        if (state.BondTimer < BOND_CHECK_MS)
-            return;
-        state.BondTimer = 0;
-        Pet* demon = Demon(player);
-        if (!demon)
-            return;
-        bool bond = HasMarker(player, MOD_METAMORPHIC_BOND) && InMetamorphosis(player);
-        if (bond && !demon->HasAura(SPELL_METAMORPHIC_BOND))
-            demon->AddAura(SPELL_METAMORPHIC_BOND, demon);
-        else if (!bond && demon->HasAura(SPELL_METAMORPHIC_BOND))
-            demon->RemoveAurasDueToSpell(SPELL_METAMORPHIC_BOND);
     }
 };
 
-// The Hero's demon: a hit grants Fel Command, once every 4 sec (2 with Infernal Pact); with Metamorphic Bond, in
-// Metamorphosis, it strikes 2 more enemies within 5 yards for half. Entering Metamorphosis with Demonic Ascension:
-// 5 Fel Command.
+// The damage and healing the runes change as it is dealt (the rework's new runes, the Sworn Aegis, the Seraphic Form).
 class titan_runes_unit : public UnitScript
 {
 public:
-    titan_runes_unit() : UnitScript("titan_runes_unit", true, { UNITHOOK_ON_DAMAGE, UNITHOOK_ON_AURA_APPLY,
+    titan_runes_unit() : UnitScript("titan_runes_unit", true, { UNITHOOK_ON_DAMAGE,
         UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_MELEE_DAMAGE, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK,
         UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
 
@@ -24252,7 +23527,7 @@ public:
             Wander(player, target, spellInfo->GetFirstRankSpell()->Id, float(heal));
     }
 
-    void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
+    void OnDamage(Unit* /*attacker*/, Unit* victim, uint32& damage) override
     {
         // The Sworn Aegis: the Oath's share reaching its Hero (Sanctified Oath: 35% lower).
         if (Player* sworn = victim && damage ? victim->ToPlayer() : nullptr; sworn && Splitting(sworn))
@@ -24263,44 +23538,6 @@ public:
         // The Seraphic Form's Guardian Seraph.
         if (victim && damage && victim->IsPlayer())
             GuardianSeraph(victim, damage);
-        static bool cleaving = false;
-        if (!attacker || !victim || !damage || cleaving || !attacker->IsPet())
-            return;
-        Player* owner = attacker->GetCharmerOrOwnerPlayerOrPlayerItself();
-        if (!owner || owner == attacker || !owner->HasAura(SPELL_RUNE_FEL_COMMANDMENT) || Demon(owner) != attacker)
-            return;
-
-        State& state = StateOf(owner);
-        uint32 now = GameTime::GetGameTimeMS().count();
-        uint32 interval = HasMarker(owner, MOD_INFERNAL_PACT) ? INFERNAL_PACT_INTERVAL_MS : DEMON_STACK_INTERVAL_MS;
-        if (now - state.LastDemonStack >= interval)
-        {
-            state.LastDemonStack = now;
-            Gain(owner, 1);
-        }
-
-        if (HasMarker(owner, MOD_METAMORPHIC_BOND) && InMetamorphosis(owner))
-        {
-            std::vector<Unit*> enemies = EnemiesAround(owner, victim, BOND_CLEAVE_RANGE);
-            enemies.erase(std::remove(enemies.begin(), enemies.end(), victim), enemies.end());
-            if (enemies.size() > BOND_CLEAVE_TARGETS)
-                enemies.resize(BOND_CLEAVE_TARGETS);
-            int32 share = std::max<int32>(1, int32(damage / 2));
-            cleaving = true;
-            for (Unit* enemy : enemies)
-                attacker->CastCustomSpell(enemy, SPELL_METAMORPHIC_CLEAVE, &share, nullptr, nullptr, true);
-            cleaving = false;
-        }
-    }
-
-    void OnAuraApply(Unit* unit, Aura* aura) override
-    {
-        uint32 id = aura->GetId();
-        if (id != SPELL_METAMORPHOSIS_DH && id != SPELL_METAMORPHOSIS_WARLOCK)
-            return;
-        if (Player* player = unit->ToPlayer())
-            if (HasMarker(player, MOD_DEMONIC_ASCENSION))
-                Gain(player, MAX_STACKS);
     }
 };
 
@@ -27834,7 +27071,6 @@ private:
 
 void AddSC_runes()
 {
-    RegisterSpellScript(spell_titan_rune_fel_commandment);
     RegisterSpellScript(spell_titan_rune_throw_glaive);
     RegisterSpellScript(spell_titan_rune_consecration);
     RegisterSpellScript(spell_titan_rune_sanctified_paragon);
@@ -27845,7 +27081,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_soothing_mist_cast);
     RegisterSpellScript(spell_titan_rune_soothing_mist);
     RegisterSpellScript(spell_titan_rune_mist_technique);
-    RegisterSpellScript(spell_titan_rune_grave_strike);
     RegisterSpellScript(spell_titan_rune_dot);
     RegisterSpellScript(spell_titan_rune_wake_cut);
     RegisterSpellScript(spell_titan_rune_unbroken_onslaught);
@@ -27909,8 +27144,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_spellblade_swing);
     RegisterCreatureAI(npc_titan_rune_hollow_echo);
     RegisterCreatureAI(npc_titan_rune_phantom_assassin);
-    RegisterCreatureAI(npc_titan_rune_felguard);
-    RegisterCreatureAI(npc_titan_rune_fel_imp);
     RegisterSpellScript(spell_titan_rune_eviscerate);
     RegisterSpellScript(spell_titan_rune_marked_strike);
     RegisterSpellScript(spell_titan_rune_kill_command);

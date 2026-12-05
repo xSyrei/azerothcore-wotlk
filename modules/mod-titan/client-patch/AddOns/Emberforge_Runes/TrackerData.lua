@@ -18,12 +18,10 @@ local GOLD, FEL, FROST, FIRE, SHADOW, NATURE, HOLY, BLOOD = { 1, 0.8, 0.3 }, { 0
     { 0.55, 0.82, 1 }, { 1, 0.45, 0.15 }, { 0.62, 0.36, 0.9 }, { 0.42, 0.82, 0.3 }, { 1, 0.9, 0.55 },
     { 0.85, 0.15, 0.2 }
 T.CATALOG = {
-    [21] = { { name = "Fel Command", color = FEL } },
     [22] = { { name = "Condemnation", color = GOLD } },
     [23] = { { name = "Charges", color = { 0.3, 0.6, 1 } } },
     [24] = { { name = "Thunder", color = { 0.45, 0.7, 1 }, kind = "pct" } },
     [25] = { { name = "Wellspring", color = { 0.2, 0.65, 1 }, kind = "pct" } },
-    [27] = { { name = "Graves", color = { 0.55, 0.85, 0.75 } } },
     [28] = { { name = "Weapon Wake", color = FIRE, kind = "time" } },
     [29] = { { name = "Dawn Mark", color = GOLD, kind = "time" } },
     [30] = { { name = "Hollow Echoes", color = SHADOW } },

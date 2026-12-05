@@ -68,10 +68,6 @@ FEL = {'rgb': '110,235,80', 'hot': '214,255,196', 'hue': '#8cff6a', 'inner': '#e
 
 # Each rune: (id, colour or theme, school, card text, "From your ...", glyph: a 24-point line drawing).
 RUNES = [
-    (21, FEL, 'Fel · Havoc & Demonology', 'Your strikes and your demon build Fel Command. At 5, Throw Glaive hurls '
-     'a volley of Chaos Bolts.', 'Throw Glaive, Chaos Strike and your demon',
-     'M3 3c0 6 3.5 9 9 9s9-3 9-9M5.5 16c2 2.6 4.2 3.8 6.5 3.8s4.5-1.2 6.5-3.8c-2-2.4-4.2-3.6-6.5-3.6S7.5 13.6 5.5 '
-     '16ZM12 14.6v2.8'),
     (22, (255, 222, 140), 'Holy · Consecration', 'Consecration becomes a sanctuary that follows you: a damage aura, '
      'a defensive zone or a source of healing.', 'Consecration',
      'M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1'
@@ -92,11 +88,6 @@ RUNES = [
      'Every heal you weave into Soothing Mist spills to the next ally.',
      'Soothing Mist',
      'M4 9c3-3 6-3 8 0s5 3 8 0M4 15c3-3 6-3 8 0s5 3 8 0'),
-    (27, (150, 200, 235), 'Frost, Unholy & Blood · Grave',
-     'Three strikes lay three Graves beneath your enemy.',
-     'Icy Touch, Plague Strike and Blood Strike',
-     'M12 3a6 6 0 0 0-6 6c0 2.4 1.2 3.8 2 4.6V17h8v-3.4c.8-.8 2-2.2 2-4.6a6 6 0 0 0-6-6ZM10 10h.01M14 10h.01M9 21h6M1'
-     '0 17v4M14 17v4'),
     (28, (235, 70, 60), 'Arms & Fury · Onslaught',
      'Mortal Strike cuts a wake; your next strike rips it open.',
      'Mortal Strike or Bloodthirst',
@@ -320,45 +311,6 @@ RUNES = [
 # core: the build view's line (**bold** in the rune's ink); asks: each slot's question; texts and abilities: each
 # option's words and its small line; icons: each option's drawing (the mockup's).
 BUILT = {
-    21: {
-        'core': 'Your strikes and your demon build **Fel Command**. At 5, Throw Glaive becomes **Chaos Bolt Volley**: '
-                'the glaive and 3 Chaos Bolts.',
-        'slots': ['Invocation', 'Manifestation', 'Adaptation'],
-        'asks': ['How you build Fel Command', 'What your Chaos Bolt Volley does', 'What your pact brings'],
-        'texts': [
-            'Your demon grants Fel Command twice as often.',
-            'Metamorphosis grants 5 Fel Command.',
-            'Shadow Bolt and Incinerate grant 2 each.',
-            'The volley fires 2 more bolts.',
-            "Critical bolts cut Throw Glaive's cooldown.",
-            'The volley calls a Felguard for 8 sec.',
-            'In Metamorphosis your demon is tougher and cleaves.',
-            'The volley calls a Fel Imp for each bolt.',
-            '2 more bolts, 3% of your health each.',
-        ],
-        'abilities': [
-            'Your demon',
-            'Metamorphosis',
-            'Shadow Bolt · Incinerate',
-            'Throw Glaive',
-            'Throw Glaive',
-            'Felguard',
-            'Your demon',
-            'Imps',
-            'Health',
-        ],
-        'icons': [
-            'M4 5c0 6 3 9 8 9s8-3 8-9M8 18h8M10 21h4',
-            'M3 3c0 6 3.5 9 9 9s9-3 9-9M12 12v9',
-            'M13 2 4 14h7l-1 8 9-12h-7z',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M9 10h.5M14.5 10h.5M9 15c2 1.5 4 1.5 6 0',
-            'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',
-            'M5 19 12 5l7 14M8 13h8',
-            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z',
-            'M5 19 19 5M9 5h10v10',
-            'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10Z',
-        ],
-    },
     22: {
         'core': 'Consecration becomes the **Sanctified Paragon**: an **aura** you turn on and off that follows you, '
                 'costing **1% of your base mana** a second. Every second it deals Holy damage to each enemy within '
@@ -695,45 +647,6 @@ BUILT = {
             'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10Z',
             'M4 12h10M10 8l4 4-4 4M18 5v14',
             'M4 12h10M10 8l4 4-4 4M18 5v14',
-        ],
-    },
-    27: {
-        'core': '**Icy Touch**, **Plague Strike** and **Blood Strike** each lay their **Grave** beneath their target; '
-                'enemies in two take more. Blood Strike shields you.',
-        'slots': ['Burial Grounds', 'Gravekeeper', 'Shared Burial'],
-        'asks': ['How your Graves lie', 'What each Grave keeps', 'What a shared burial gives'],
-        'texts': [
-            'Your Graves are 50% wider.',
-            'Your Graves last 12 sec.',
-            'Your Graves follow their enemy.',
-            'The Frozen Grave slows by 50%.',
-            'The Plagued Grave spreads a disease.',
-            "Blood Strike's shield holds up to 25%.",
-            'Two or more Graves: 35% more.',
-            'Graves deal 25% more below 35% health.',
-            'Your Graves heal you each second.',
-        ],
-        'abilities': [
-            'Wider',
-            '12 sec',
-            'Follow',
-            'Frozen Grave',
-            'Plagued Grave',
-            'Blood Strike',
-            'Shared',
-            'Execute',
-            'Heal',
-        ],
-        'icons': [
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-            'M8 4c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4ZM16 10c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4Z',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
-            'M12 2v20M2 12h20M5 5l14 14M19 5 5 19',
-            'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10Z',
-            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z',
-            'M6 6h.01M12 6h.01M18 6h.01M6 12h12M6 18h12',
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2',
-            'M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 0 0-9 3',
         ],
     },
     28: {
@@ -3581,11 +3494,8 @@ LABELS = {
     'DoneEyebrow': {'text': 'YOUR RUNE IS COMPLETE', 'font': '700 14px Cinzel', 'spacing': '5px', 'color': '#ffb35c',
                     'height': 18, 'pad': 4, 'scale': 2},
 }
-# Every slot name a built rune uses (the doc's three; the Sanctified Paragon's Presence and Covenant; the Stormbound
-# Conduit's, Echoing Thunder's, the Wellspring's, the Wandering Mist's and the five after them), by name (the key its
-# letters and digits only: the panel does the same).
-for _name in dict.fromkeys(['Invocation', 'Manifestation', 'Adaptation']
-                          + [name for built in BUILT.values() for name in built.get('slots', [])]):
+# Every slot name a built rune uses, by name (the key its letters and digits only: the panel does the same).
+for _name in dict.fromkeys(name for built in BUILT.values() for name in built.get('slots', [])):
     _key = ''.join(c for c in _name if c.isalnum())
     LABELS[f'Choose{_key}'] = {'text': 'Choose your ' + _name, 'font': '700 28px Cinzel', 'spacing': '3px',
                                 'color': '#ffe2a8', 'glows': [['rgba(255,150,60,0.55)', 20]], 'shadow': '#000',

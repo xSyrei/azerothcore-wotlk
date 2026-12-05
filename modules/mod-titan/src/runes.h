@@ -51,8 +51,6 @@ namespace LegendaryRunes
     bool IsDebugging(Player* player);
     // Whether the Hero's bound rune is a healer's (its heals and shields 30% less: rune_power.cpp).
     bool HoldsHealerRune(Player* player);
-    // Fel Rift (Fel Commandment): the enemy Fel Rush carries the Hero to, for 3 sec after a volley; else nullptr.
-    Unit* FelRiftTarget(Player* player);
     // A rune's taught ability in place of one the Hero knows (bases: first ranks, any one of them): taught while on
     // and a base is known (any rank), the base's buttons becoming it; else forgotten, its buttons the base's highest
     // known rank again.

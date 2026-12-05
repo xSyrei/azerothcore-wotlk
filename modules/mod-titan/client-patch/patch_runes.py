@@ -1,23 +1,6 @@
 #!/usr/bin/env python3
 """Legendary Runes' spells (src/runes.cpp): data for patch_spells.py, which builds and writes them with the rest.
 
-The Rune of Fel Commandment (the design: the "Emberforge Legendary Runes" doc, its Fel Commandment tab), 90700 on:
-
-- 90700 the rune: a buff the Hero wears while their active specialization's rune is Fel Commandment; its procs
-  (Demon's Bite, Chaos Strike, Shadow Bolt, Incinerate) grant Fel Command
-  (runes.cpp: an AuraScript reads the spell and the crit);
-- 90701 Fel Command: up to 5 stacks, 20 sec (each new stack restarts it);
-- 90702 a Chaos Bolt Volley's bolt: Chaos Bolt's flight and look, instant, free, off the global cooldown, never
-  resisted, its damage set by the script (no caster modifiers: the script has them);
-- 90703 the Felguard's guardian aura and 90704 the imps': no threat (they never pull a dungeon's creatures off the
-  tank), hidden;
-- 90705 Commander's Fury (no longer given: Fel Host took its place; kept for the auras players may still have);
-- 90706 Metamorphic Bond (on your demon while you are in Metamorphosis): 30% less damage taken;
-- 90707 Fel Rift: 3 sec after a volley, Fel Rush carries you to the glaive's first target;
-- 90708 Felstorm: the Felguard's spin, an NPC Whirlwind's tick (weapon damage around it), 4 ticks over 2 sec;
-- 90709 Metamorphic Cleave: your demon's share on the enemies beside its target (Metamorphic Bond);
-- 90710-90718 the nine modifiers' markers (Invocation, Manifestation, Adaptation: 3 each), hidden.
-
 The Rune of the Sanctified Paragon (the "Rune of the Sanctified Paragon" concept doc), 90730 on:
 
 - 90730 the rune: a buff the Hero wears while their active specialization's rune is the Sanctified Paragon;
@@ -81,10 +64,6 @@ The Rune of the Wandering Mist (the "Rune of the Wandering Mist" concept doc), 9
 
 The five after them (their own concept docs), each with its markers 20 on from its first:
 
-- the Threefold Grave, 90830 (its revised draft): Shared Burial 90831, the Frozen Grave's damage 90838 and slow
-  90839, the Plagued Grave's 90840, Grave Pestilence 90841, the Crimson Grave's 90842, Crimson Ward 90843, the
-  Graves' grounds 90845-90847, Grave Ward 90844; 90848 was the first March of the Dead's (on the Hero), 90832-90837
-  and 90849 the first draft's (Requiem, the Dominions);
 - the Unbroken Onslaught, 90860 (its procs: melee abilities): Weapon Wake 90861, Bloodletting 90862, the wake's
   ground 90863, Aftershock 90864, Second Wind 90865;
 - the Dawnbound Crusader, 90890: the first draft's Dawn Vow 90891 (on the ally 90892; unlearned), the echo's heal
@@ -130,14 +109,10 @@ RANGE_VISION = 6                                    # 100 yards: a bolt flies to
 PROC_DONE_MELEE_SPELL, PROC_DONE_MAGIC_SPELL_NEGATIVE = 0x10, 0x10000
 PROC_DONE_MELEE_AUTO_ATTACK, PROC_TAKEN_MELEE_ATTACKS = 0x4, 0x8 | 0x20     # swings; swings and melee abilities
 
-CHAOS_BOLT = 50796
-NPC_WHIRLWIND = 15578                               # weapon damage to enemies around the caster
-FIREBOLT = 3110
 SPELL_ATTR3_ALWAYS_HIT, SPELL_ATTR3_IGNORE_CASTER_MODIFIERS = 0x40000, 0x20000000
 SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON = 0x01000000
 SPELL_ATTR4_CANNOT_BE_RESISTED, SPELL_ATTR4_NO_PARTIAL_IMMUNITY = 0x1, 0x800
 
-RUNE_ICON = 'Ability_Rune_FelCommandment'          # icons/spells/: the rune's own
 PARAGON_ICON = 'Ability_Rune_SanctifiedParagon'    # icons/spells/: the Sanctified Paragon's own
 STORM_ICON = 'Ability_Rune_StormboundConduit'     # icons/spells/: the Stormbound Conduit's own
 THUNDER_ICON = 'Ability_Rune_EchoingThunder'       # icons/spells/: Echoing Thunder's own
@@ -189,66 +164,7 @@ def buff(spell_id, name, icon, text, duration, effects, hidden=False, stacks=0):
             'clear': [1, 2, 3], 'effects': effects}
 
 
-SPELLS = [
-    {
-        **buff(90700, 'Rune of Fel Commandment', RUNE_ICON,
-               'Demon\'s Bite, Chaos Strike, Shadow Bolt, Incinerate and your demon\'s attacks grant Fel Command, '
-               'up to 5. At 5, Throw Glaive becomes Chaos Bolt Volley.', DURATION_INFINITE,
-               {1: aura(AURA_DUMMY, 1, 0)}),
-    },
-    buff(90701, 'Fel Command', 'Spell_Fire_FelFlameRing',
-         'Fel Command. At 5, your next Throw Glaive fires a Chaos Bolt Volley.', DURATION_20S,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
-    {
-        'id': 90702, 'copy': CHAOS_BOLT, 'name': 'Chaos Bolt Volley', 'icon': 'Ability_Warlock_ChaosBolt',
-        'description': 'A Chaos Bolt of the volley.', 'tooltip': '',
-        'set': {**FREE, 'RangeIndex': RANGE_VISION, 'SpellFamilyName': 0, 'SpellFamilyFlags0': 0,
-                'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0,
-                'AttributesEx3': SPELL_ATTR3_ALWAYS_HIT | SPELL_ATTR3_IGNORE_CASTER_MODIFIERS,
-                'AttributesEx4': SPELL_ATTR4_NO_PARTIAL_IMMUNITY | SPELL_ATTR4_CANNOT_BE_RESISTED},
-        'effects': {1: {'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0}},
-    },
-    buff(90703, 'Felguard', 'Spell_Shadow_SummonFelGuard', '', DURATION_INFINITE,
-         {1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}, hidden=True),
-    buff(90704, 'Fel Imp', 'Spell_Shadow_SummonImp', '', DURATION_INFINITE,
-         {1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}, hidden=True),
-    buff(90705, "Commander's Fury", 'Ability_Warlock_DemonicEmpowerment',
-         'Damage increased by 30% and attack speed by 20%.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 30, ALL_SCHOOLS), 2: aura(AURA_MOD_MELEE_HASTE, 20, 0)}),
-    buff(90706, 'Metamorphic Bond', 'Spell_Shadow_DemonForm',
-         'Damage taken reduced by 30%, and attacks strike nearby enemies.', DURATION_INFINITE,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -30, ALL_SCHOOLS)}),
-    buff(90707, 'Fel Rift', 'Spell_Shadow_DemonicCircleTeleport',
-         'Fel Rush carries you to the glaive\'s first target.', DURATION_3S, {1: aura(AURA_DUMMY, 1, 0)}),
-    {
-        'id': 90708, 'copy': NPC_WHIRLWIND, 'name': 'Felstorm', 'icon': 'Ability_Warrior_Cleave',
-        'description': '', 'tooltip': '', 'set': {**FREE, 'SpellFamilyName': 0},
-        'effects': {1: {'BasePoints': 0, 'DieSides': 1}},
-    },
-    {
-        'id': 90709, 'copy': FIREBOLT, 'name': 'Metamorphic Cleave', 'icon': 'Spell_Shadow_DemonForm',
-        'description': '', 'tooltip': '',
-        'set': {**FREE, 'SpellVisual': 0, 'Speed': 0.0, 'SchoolMask': 1, 'SpellFamilyName': 0,
-                'AttributesEx3': SPELL_ATTR3_ALWAYS_HIT | SPELL_ATTR3_IGNORE_CASTER_MODIFIERS},
-        'effects': {1: {'Effect': EFFECT_SCHOOL_DAMAGE, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
-                        'TargetA': TARGET_UNIT_TARGET_ENEMY}},
-    },
-]
-
-# The rune's procs: the spells that grant Fel Command land as melee abilities (Demon's Bite, Chaos Strike) or harmful
-# spells (Shadow Bolt, Incinerate); the script picks them out.
-SPELLS[0]['set'] = {**SPELLS[0]['set'], 'ProcFlags': PROC_DONE_MELEE_SPELL | PROC_DONE_MAGIC_SPELL_NEGATIVE,
-                    'ProcChance': 101}
-
-# The modifiers' markers: (slot, choice) -> 90710 + slot * 3 + choice, hidden.
-MODIFIERS = [
-    ('Infernal Pact', 'Demonic Ascension', 'Dreadfire Discipline'),
-    ('Barrage', 'Shattered Glaive', "Felguard's Call"),
-    ('Metamorphic Bond', 'Imp Legion', 'Pact of Ruin'),
-]
-SPELLS += [buff(90710 + slot * 3 + choice, name, RUNE_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
-                hidden=True)
-           for slot, names in enumerate(MODIFIERS) for choice, name in enumerate(names)]
+SPELLS = []
 
 # The Rune of the Sanctified Paragon (90730 on; runes.cpp's Sanctified Paragon section).
 # A debuff's kind (Spell.dbc Dispel, Mechanic): Magic, not the Crippling Poison it is copied from (every rune debuff
@@ -652,10 +568,9 @@ SPELLS += [
 # The Wellspring's and the Wandering Mist's markers: the Extended Options' blocks (93175, 93125, below); 90800-90808
 # and 90820-90828 retired.
 
-# ---- The five runes after them (runes.cpp's sections of theirs): 90830 the Threefold Grave, 90860 Unbroken
-# Onslaught, 90890 the Dawnbound Crusader, 90920 the Hollow Congregation, 90950 the Shattered Sun; each one's
-# modifiers' markers 20 on from its first.
-GRAVE_ICON = 'Ability_Rune_ThreefoldGrave'
+# ---- The runes after them (runes.cpp's sections of theirs): 90860 Unbroken Onslaught, 90890 the Dawnbound
+# Crusader, 90920 the Hollow Congregation, 90950 the Shattered Sun; each one's modifiers' markers 20 on from its first.
+# 90830-90859 were the removed Threefold Grave's, but for Bloodletting 90833 and Hollow Flay 90834.
 ONSLAUGHT_ICON = 'Ability_Rune_UnbrokenOnslaught'
 DAWN_ICON = 'Ability_Rune_DawnboundCrusader'
 HOLLOW_ICON = 'Ability_Rune_HollowCongregation'
@@ -768,31 +683,8 @@ ONSLAUGHT_RUNE = buff(90860, 'Rune of the Unbroken Onslaught', ONSLAUGHT_ICON,
 # Its procs: every melee ability that hits; the script picks the ones that reopen the wake.
 ONSLAUGHT_RUNE['set'] = {**ONSLAUGHT_RUNE['set'], 'ProcFlags': PROC_DONE_MELEE_SPELL, 'ProcChance': 101}
 SPELLS += [
-    buff(90830, 'Rune of the Threefold Grave', GRAVE_ICON,
-         'Icy Touch lays a Frozen Grave beneath its target, Plague Strike a Plagued Grave, Blood Strike a Crimson '
-         'Grave: one of each, 8 sec. Enemies in two or more take 20% more from your Graves. Blood Strike also '
-         'shields you.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    harmful(90831, 'Shared Burial', 'Spell_Shadow_DeathPact', 'Taking more damage from the Threefold Grave.',
-            DURATION_2S, aura(AURA_DUMMY, 1, 0), SHADOW),
-    strike(90832, 'Grave Pestilence', 'Spell_Shadow_CreepingPlague', SHADOW, modifiers=True),
     strike(90833, 'Bloodletting', 'Ability_Gouge', PHYSICAL, modifiers=True),
     strike(90834, 'Hollow Flay', 'Spell_Shadow_SiphonMana', SHADOW),
-    strike(90838, 'Frozen Grave', 'Spell_Deathknight_IceTouch', FROST, key='GraveRimeHit', modifiers=True),
-    harmful(90839, 'Frozen Grave', 'Spell_Frost_ChillingBlast', 'Movement speed reduced.', DURATION_6S,
-            aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
-    strike(90840, 'Plagued Grave', 'Spell_Shadow_PlagueCloud', SHADOW, key='GraveBlightHit', modifiers=True),
-    dot(90841, 'Grave Pestilence', 'Spell_Shadow_CreepingPlague', SHADOW, DURATION_6S, 'Shadow damage every second.'),
-    strike(90842, 'Crimson Grave', 'Spell_Deathknight_BloodBoil', SHADOW, key='GraveGoreHit', modifiers=True),
-    {**absorb(90843, 'Crimson Ward', 'Spell_Deathknight_DeathStrike', DURATION_10S),
-     'set': {**HEAL_SET, 'DurationIndex': DURATION_10S, 'SchoolMask': SHADOW}},
-    ground(90845, 'Frozen Grave', 'Spell_Deathknight_IceTouch', 'GraveFrozenLine', DURATION_20S),
-    ground(90846, 'Plagued Grave', 'Spell_Shadow_PlagueCloud', 'GraveDiseasedPatch', DURATION_20S),
-    ground(90847, 'Crimson Grave', 'Spell_Deathknight_BloodBoil', 'GraveBloodCircle', DURATION_20S),
-    shown(90848, 'Crimson Grave', 'Spell_Deathknight_BloodBoil', 'Your Crimson Grave follows you.', DURATION_20S,
-          key='GraveBloodMarch'),
-    {**heal(90844, 'Grave Ward', 'Spell_Deathknight_BloodBoil', 'The dead mend you.'),
-     'set': {**HEAL_SET, 'SchoolMask': SHADOW, 'AttributesEx2': 0, 'SpellVisual': 0}},
-
     ONSLAUGHT_RUNE,
     strike(90861, 'Weapon Wake', 'Ability_Warrior_Cleave', PHYSICAL, key='WakeHit', modifiers=True),
     dot(90862, 'Bloodletting', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
@@ -919,9 +811,6 @@ for _bleed in (90984, 91134):
     next(spell for spell in SPELLS if spell['id'] == _bleed)['effects'][1]['Mechanic'] = 15
 
 LEGEND_MODIFIERS = [
-    (90850, GRAVE_ICON, [('Far-Reaching Graves', 'Long Rest', 'March of the Dead'),
-                         ('Cruel Winter', 'Grave Pestilence', 'Crimson Bastion'),
-                         ('Deep Burial', 'Grave Hunger', 'Grave Ward')]),
     (90880, ONSLAUGHT_ICON, [("Executioner's Cut", 'Whirling Steel', 'Raking Passage'),
                              ('Overpowering Echo', 'Bloodletting', 'Aftershock'),
                              ('Relentless', 'Battlefield Claim', 'Second Wind')]),
@@ -930,8 +819,6 @@ LEGEND_MODIFIERS = [
 ]
 next(spell for spell in SPELLS if spell['id'] == 90923)['set']['Speed'] = 20.0
 next(spell for spell in SPELLS if spell['id'] == 90951)['set']['StackAmount'] = 8
-# Grave Pestilence is a disease.
-next(spell for spell in SPELLS if spell['id'] == 90841)['set']['Dispel'] = DISPEL_DISEASE
 # Bloodletting's tick is a bleed: armor never reduces it (Unit::IsDamageReducedByArmor).
 next(spell for spell in SPELLS if spell['id'] == 90833)['effects'][1]['Mechanic'] = 15
 SPELLS += [buff(first + slot * 3 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
@@ -948,8 +835,9 @@ CRACKS, CLOUDS = f'{THUNDER}/thunder_cracks', 'MONK_Mist_Clouds'
 SIGIL, RING, GLYPH = 'DH_SigilOfChains_Sigil', 'DH_SigilOfChains_Ring', 'DH_SigilOfChains_Glyph'
 
 
-# The Threefold Grave's grounds (mist() with flat layers: rune circles and cracks lying on the ground, animated
-# flipbooks of smoke on it, motes rising off it; spells/RUNE_VFX).
+# Layered grounds (mist() with flat layers: rune circles and cracks lying on the ground, animated flipbooks of smoke
+# on it, motes rising off it; spells/RUNE_VFX). The plagued one (first made for the removed Threefold Grave) is the
+# Hollow Congregation's Hollow Patch.
 VFX = 'RUNE_VFX'
 
 
@@ -976,15 +864,7 @@ def grave(model, effect, circle, inner, across, tint, deep, extra):
             ) + tuple({**layer, 'texture': 2 + k} for k, (_, layer) in enumerate(extra))}}
 
 
-FROST_TINT, FROST_DEEP = (0.55, 0.85, 1.0), (0.35, 0.6, 1.0)
 PLAGUE_TINT, PLAGUE_DEEP = (0.45, 1.0, 0.25), (0.25, 0.7, 0.1)
-BLOOD_TINT, BLOOD_DEEP = (1.0, 0.12, 0.08), (0.65, 0.02, 0.02)
-FROZEN = grave('DK_GraveFrozen', 7159, 'MagicCircle4', 'Circle_Cracks_01', 10.5, FROST_TINT, FROST_DEEP, (
-    ('ice_smoke_1_w_sheet', {'flat': True, 'spots': ring(2.6, 5, 0.12, 4.2), 'sheet': (4, 4), 'flip': 1.8,
-                             'tint': FROST_TINT, 'alpha': 0.55, 'pulse': 0, 'turn': 25.0}),
-    ('ice_pieces_2_white_sheet', {'spots': ring(3.6, 8, 0.3, 1.3), 'sheet': (4, 4), 'flip': 1.2,
-                                  'tint': (0.8, 0.94, 1.0), 'alpha': 0.85, 'rise': (2.2, 2.4), 'pulse': 0}),
-))
 PLAGUED = grave('DK_GravePlagued', 7160, 'MagicCircle9', 'magic_debuff_circle', 10.5, PLAGUE_TINT, PLAGUE_DEEP, (
     ('generic_smoke_1_sheet_bw', {'flat': True, 'spots': ring(2.4, 6, 0.12, 4.0), 'sheet': (4, 4), 'flip': 2.2,
                                   'tint': PLAGUE_TINT, 'alpha': 0.5, 'pulse': 0, 'turn': -30.0}),
@@ -995,20 +875,8 @@ PLAGUED = grave('DK_GravePlagued', 7160, 'MagicCircle9', 'magic_debuff_circle', 
 ))
 
 
-def crimson(model, effect):
-    return grave(model, effect, 'Circle_DragonLord_01', 'MagicCircle1', 12.5, BLOOD_TINT, BLOOD_DEEP, (
-        ('blood_explosion_ground_sheet', {'flat': True, 'spots': ring(3.4, 4, 0.1, 3.6, 30.0), 'sheet': (2, 2),
-                                          'tint': (0.7, 0.05, 0.05), 'alpha': 0.75, 'pulse': 0, 'blend': 2}),
-        ('new_blood_1_sheet', {'spots': ring(4.2, 6, 0.5, 1.4), 'sheet': (4, 4), 'flip': 0.9, 'alpha': 0.9,
-                               'pulse': 0, 'blend': 2}),
-    ))
-
-
 EFFECTS.update({
-    'GraveFrozenLine': FROZEN,
     'GraveDiseasedPatch': PLAGUED,
-    'GraveBloodCircle': crimson('DK_GraveCrimson', 7161),
-    'GraveBloodMarch': crimson('DK_GraveCrimsonMarch', 7162),
 })
 
 # Echoing Thunder, the Unbroken Onslaught and the Shattered Sun, rebuilt on the same layered looks: grounds of
@@ -1114,14 +982,8 @@ VISUALS = {
 # The five runes': their grounds (the persistent world slot; March of the Dead's on the Hero), and Blizzard looks cut
 # to the part we want (a state only, an impact only).
 VISUALS.update({
-    'GraveFrozenLine': {'copy': 9735, 'id': 16765, 'clear': ('precast', 'state', 'area'), 'kits': {
-        'persistent': (15714, {KIT_WORLD: 'GraveFrozenLine', 'procs': False})}},
     'GraveDiseasedPatch': {'copy': 9735, 'id': 16766, 'clear': ('precast', 'state', 'area'), 'kits': {
         'persistent': (15715, {KIT_WORLD: 'GraveDiseasedPatch', 'procs': False})}},
-    'GraveBloodCircle': {'copy': 9735, 'id': 16767, 'clear': ('precast', 'state', 'area'), 'kits': {
-        'persistent': (15716, {KIT_WORLD: 'GraveBloodCircle', 'procs': False})}},
-    'GraveBloodMarch': {'copy': 32, 'id': 16768, 'clear': ('precast', 'cast', 'impact'), 'kits': {
-        'state': (15717, {KIT_BASE: 'GraveBloodMarch', 'sound': None, 'procs': False})}},
     # The Weapon Wake: the ground torn open along it. Its rip, on each enemy: Cleave's hit and swing. Aftershock:
     # Shockwave's hit and Slam's.
     'OnslaughtWake': {'copy': 9735, 'id': 16769, 'clear': ('precast', 'cast', 'state', 'area'), 'kits': {
@@ -1130,9 +992,6 @@ VISUALS.update({
     'ScaldingGround': {'copy': 9735, 'id': 16770, 'clear': ('precast', 'cast', 'state', 'area'), 'kits': {
         'persistent': (15719, {KIT_BASE: FX_FLAMESTRIKE_GROUND, KIT_WORLD: 0, 'procs': False})}},
     # Icy Touch's, Plague Strike's and Blood Boil's hits without their casts on the Hero; Cleave's hit.
-    'GraveRimeHit': {'copy': 11152, 'id': 16772, 'clear': ('precast', 'cast'), 'kits': {}},
-    'GraveBlightHit': {'copy': 11624, 'id': 16773, 'clear': ('precast', 'cast', 'state'), 'kits': {}},
-    'GraveGoreHit': {'copy': 11117, 'id': 16774, 'clear': ('precast', 'cast'), 'kits': {}},
     'WakeHit': {'copy': 219, 'id': 16775, 'clear': ('precast', 'cast'), 'kits': {
         'impact': (15723, {KIT_CHEST: FX_CLEAVE_IMPACT, KIT_BASE: FX_CLEAVE_ARC})}},
     # The new hits and bursts (one-shot looks in an impact kit).
@@ -1165,8 +1024,8 @@ VISUALS.update({
         'impact': (15729, {KIT_CHEST: FX_SHADOW_HIGH_IMPACT, KIT_BASE: FX_SHADOWSTEPS})}},
 })
 
-ICONS = [RUNE_ICON, PARAGON_ICON, STORM_ICON, THUNDER_ICON, WELLSPRING_ICON, MIST_ICON,
-         GRAVE_ICON, ONSLAUGHT_ICON, DAWN_ICON, HOLLOW_ICON, SUN_ICON, BLADE_ICON, HUNT_ICON, 'Spell_Shadow_DeathPact',
+ICONS = [PARAGON_ICON, STORM_ICON, THUNDER_ICON, WELLSPRING_ICON, MIST_ICON,
+         ONSLAUGHT_ICON, DAWN_ICON, HOLLOW_ICON, SUN_ICON, BLADE_ICON, HUNT_ICON, 'Spell_Shadow_DeathPact',
          'Spell_Deathknight_ClassIcon', 'Spell_Deathknight_FrostPresence', 'Spell_Deathknight_UnholyPresence',
          'Spell_Deathknight_BloodPresence', 'Spell_Deathknight_IceTouch', 'Spell_Frost_ChillingBlast',
          'Spell_Shadow_PlagueCloud', 'Spell_Shadow_BlackPlague', 'Spell_Shadow_CreepingPlague',
@@ -1870,7 +1729,7 @@ ICONS += [EMBERS_ICON, WHITEFANG_ICON, 'Spell_Fire_Fireball', 'Spell_Fire_Incine
           'Spell_Frost_FrostShock', 'Spell_Frost_FrostBlast', 'Spell_Frost_ChainsOfIce', 'Spell_Frost_ArcticWinds',
           'Spell_Frost_FrostNova', 'Spell_Frost_ColdHearted']
 
-RUNE_AURAS = {90700, 90730, 90750, 90770, 90790, 90810, 90830, 90860, 90890, 90920, 90950, 90980, 91130, 91200, 91220,
+RUNE_AURAS = {90730, 90750, 90770, 90790, 90810, 90860, 90890, 90920, 90950, 90980, 91130, 91200, 91220,
               91240, 91260, 91280, 91300, 91320, 91340, 91380, 91400, 91430, 91450}
 for _spell in SPELLS:
     if _spell['id'] in RUNE_AURAS:
@@ -3360,27 +3219,26 @@ BORROWED_VISUALS = {
     143: (91173, 91248),  # Fire Blast: Fire hits
     250: (90862, 90983, 91133, 91384, 91911),  # Rupture: bleeds
     556: (90866,),  # Hamstring: a physical slow
-    785: (90831, 90986, 91179, 91480, 91486, 91487),  # Curse of the Elements: shadowy marks
+    785: (90986, 91179, 91480, 91486, 91487),  # Curse of the Elements: shadowy marks
     1263: (91203, 91302, 91325),  # Moonfire: Arcane damage over time
     # Clearcasting: empowerments
-    2736: (90701, 90707, 90987, 91180, 91201, 91206, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381,
-           91386, 91428, 91448, 91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
-           91835, 91836, 91839, 91843, 91844, 91865, 91887, 91888, 91913, 91915, 93090, 93095, 93269,
-           93293),
+    2736: (90987, 91180, 91201, 91206, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381, 91386, 91428, 91448,
+            91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744, 91835, 91836, 91839, 91843, 91844, 91865,
+            91887, 91888, 91913, 91915, 93090, 93095, 93269, 93293),
     3057: (91175,),  # Mind Blast: Shadow hits
-    3077: (90844, 90865, 90926, 91178),  # Flash Heal: heals
+    3077: (90865, 90926, 91178),  # Flash Heal: heals
     3239: (90733, 91308, 91322, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
     3444: (91919,),  # Earth Shock: Nature hits
     3445: (91246, 91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
-    4599: (90705, 91182),  # Death Wish: damage done
-    5119: (90709, 91132, 91171, 91177, 93015),  # Hemorrhage: physical hits
+    4599: (91182,),  # Death Wish: damage done
+    5119: (91132, 91171, 91177, 93015),  # Hemorrhage: physical hits
     7660: (91321,),  # Stormstrike: Nature marks
     7906: (91174,),  # Ice Lance: Frost hits
-    8629: (90841, 91735, 91739),  # Corruption: Shadow damage over time
+    8629: (91735, 91739),  # Corruption: Shadow damage over time
     10692: (93265,),  # Living Bomb: a Fire mark
-    11956: (90706, 90735, 91502, 91540),  # Sacred Shield: defences
+    11956: (90735, 91502, 91540),  # Sacred Shield: defences
     # Chains of Ice: Frost marks, slows and damage over time
-    12328: (90839, 91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811, 93221),
+    12328: (91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811, 93221),
     12994: (93190,),  # Riptide: the Wellspring
     13635: (91172,),  # Arcane hits
 }

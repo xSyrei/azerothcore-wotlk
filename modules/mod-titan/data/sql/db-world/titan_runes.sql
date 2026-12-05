@@ -1,6 +1,11 @@
--- Legendary Runes (src/runes.cpp; the spells 90700-91543: client-patch/patch_runes.py, in
--- titan_demon_hunter_spells.sql). The Rune of Fel Commandment's Felguard and Fel Summons' imp, its scripts and
--- its proc.
+-- Legendary Runes (src/runes.cpp; the spells 90730-91543: client-patch/patch_runes.py, in
+-- titan_demon_hunter_spells.sql). The runes' creatures. 910120-910121 were the removed Rune of Fel Commandment's
+-- Felguard and imp: deleted here, never reused.
+-- The removed runes' spells (Fel Commandment 90700-90729; the Threefold Grave 90830-90859 but for Bloodletting 90833
+-- and Hollow Flay 90834, the Unbroken Onslaught's and the Hollow Congregation's): gone from the spell data.
+DELETE FROM `spell_dbc` WHERE `ID` BETWEEN 90700 AND 90729
+    OR (`ID` BETWEEN 90830 AND 90859 AND `ID` NOT IN (90833, 90834));
+
 SET @FELGUARD := 910120;
 SET @IMP := 910121;
 SET @HOLLOW_ECHO := 910122;
@@ -16,12 +21,6 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@FELGUARD, 0, 0, 0, 0, 0, 'Felguard', 'Fel Commandment', NULL, 0, 1, 60, 0, 35, 0, 1, 1.14286, 1, 1, 20, 0, 0, 1,
-    2000, 2000, 1, 1, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
-    'npc_titan_rune_felguard', 0),
-(@IMP, 0, 0, 0, 0, 0, 'Fel Imp', 'Fel Commandment', NULL, 0, 1, 60, 0, 35, 0, 1, 1.14286, 1, 1, 20, 0, 0, 1,
-    2000, 2000, 1, 1, 8, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
-    'npc_titan_rune_fel_imp', 0),
 (@HOLLOW_ECHO, 0, 0, 0, 0, 0, 'Hollow Echo', 'Hollow Congregation', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
     0, 0, 1, 2000, 2000, 1, 1, 8, 33554434, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
     0, 'npc_titan_rune_hollow_echo', 0),
@@ -36,26 +35,16 @@ DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@FELGUARD, @IMP, @H
     @PHANTOM_ASSASSIN);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(@FELGUARD, 0, 14255, 1, 1, 0),
-(@IMP, 0, 4449, 1, 1, 0),
 (@HOLLOW_ECHO, 0, 11686, 1, 1, 0),
 (@SPECTRAL_BEAST, 0, 903, 1, 1, 0),
 (@PHANTOM_ASSASSIN, 0, 11686, 1, 1, 0);
 
--- The rune's aura grants Fel Command from its procs; Throw Glaive fires the volley.
+-- Throw Glaive: the Returning Glaive buries it. (The removed Fel Commandment's script and proc are deleted.)
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_fel_commandment',
     'spell_titan_rune_throw_glaive');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(90700, 'spell_titan_rune_fel_commandment'),
 (90111, 'spell_titan_rune_throw_glaive');
-
--- The rune's procs: melee abilities and harmful spells that hit (normal, crit or absorbed); the script picks the
--- ones that count.
 DELETE FROM `spell_proc` WHERE `SpellId` = 90700;
-INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
-    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
-    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(90700, 0, 0, 0, 0, 0, 65552, 1, 2, 1027, 0, 0, 0, 100, 0, 0);
 
 -- The Rune of the Sanctified Paragon: Consecration (every rank) toggles its aura; the aura's tick deals the ground's
 -- damage and runs the modifiers.
@@ -146,17 +135,14 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90813, 0, 0, 0, 0, 'Wandering Mist - Lingering Mist'),
 (90814, 0, 0, 0, 0, 'Wandering Mist - Jade Shelter');
 
--- The five runes after them. The Threefold Grave: Icy Touch, Plague Strike and Blood Strike (every rank) lay
--- their Graves.
+-- The runes after them. (The removed Threefold Grave's Icy Touch, Plague Strike and Blood Strike scripts are
+-- deleted.)
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_requiem', 'spell_titan_rune_scar_strike',
     'spell_titan_rune_grave_strike',
     'spell_titan_rune_wake_cut', 'spell_titan_rune_unbroken_onslaught', 'spell_titan_rune_dawn_vow',
     'spell_titan_rune_judgement', 'spell_titan_rune_dawn_echo', 'spell_titan_rune_mind_flay',
     'spell_titan_rune_mind_blast', 'spell_titan_rune_shattered_sun');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(-45477, 'spell_titan_rune_grave_strike'),
-(-45462, 'spell_titan_rune_grave_strike'),
-(-45902, 'spell_titan_rune_grave_strike'),
 -- Unbroken Onslaught (retired): its aura read every other melee ability (Mortal Strike and Bloodthirst cut its wake:
 -- the Crimson Tempo's now, below).
 (90860, 'spell_titan_rune_unbroken_onslaught'),
@@ -198,12 +184,6 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (90838, 90840, 90841, 90842, 90843, 90844, 90861, 90862, 90864, 90865,
     90894, 90895, 90900, 90922, 90923, 90924, 90925, 90926, 90953, 90955);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(90838, 0, 0, 0, 0, 'Threefold Grave - Frozen Grave'),
-(90840, 0, 0, 0, 0, 'Threefold Grave - Plagued Grave'),
-(90841, 0, 0, 0, 0, 'Threefold Grave - Grave Pestilence'),
-(90842, 0, 0, 0, 0, 'Threefold Grave - Crimson Grave'),
-(90843, 0, 0, 0, 0, 'Threefold Grave - Crimson Ward'),
-(90844, 0, 0, 0, 0, 'Threefold Grave - Grave Ward'),
 (90861, 0, 0, 0, 0, 'Unbroken Onslaught - Weapon Wake'),
 (90862, 0, 0, 0, 0, 'Unbroken Onslaught - Bloodletting'),
 (90864, 0, 0, 0, 0, 'Unbroken Onslaught - Aftershock'),
@@ -219,11 +199,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90953, 0, 0, 0, 0, 'Shattered Sun - Shatter'),
 (90955, 0, 0, 0, 0, 'Shattered Sun - Second Sunrise');
 
--- The runes' damage over time (Grave Pestilence, Bloodletting, Hollow Flay): periodic dummies whose ticks the script
--- deals as their own damage spells (90832-90834), the amount kept by the script.
+-- The runes' damage over time (Bloodletting, Hollow Flay, ...): periodic dummies whose ticks the script deals as their
+-- own damage spells (90833-90834, ...), the amount kept by the script.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(90841, 'spell_titan_rune_dot'),
 (90862, 'spell_titan_rune_dot'),
 (90922, 'spell_titan_rune_dot'),
 (90983, 'spell_titan_rune_dot'),
@@ -231,7 +210,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (90832, 90833, 90834, 90984, 91134);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(90832, 0, 0, 0, 0, 'Threefold Grave - Grave Pestilence tick'),
 (90833, 0, 0, 0, 0, 'Unbroken Onslaught - Bloodletting tick'),
 (90834, 0, 0, 0, 0, 'Hollow Congregation - Hollow Flay tick'),
 (90984, 0, 0, 0, 0, 'Spectral Blade - Open Wound tick'),

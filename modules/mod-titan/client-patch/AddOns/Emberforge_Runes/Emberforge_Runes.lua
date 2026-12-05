@@ -10,8 +10,7 @@
 -- modifier. A preview tries picks here only (Choose this rune binds it, its picks sent along); a bound rune's picks
 -- go to the server, and before level 8 it can be unlearned. Its questions and tooltip are the panel's own.
 -- The pieces are Art/Ui*.tga (build_rune_ui.py); the runes' words are Catalog.lua and Art.lua (build_rune_art.py).
--- Also here: the changed abilities' icons (Consecration with the Sanctified Paragon; Throw Glaive at 5 Fel Command,
--- glowing) and the rune button.
+-- Also here: the changed abilities' icons (Consecration with the Sanctified Paragon) and the rune button.
 --
 -- The server (mod-titan, src/runes.cpp) talks in addon whispers to the player, prefix EFRN:
 --   from server   S,<level>,<unlock level>,<spec>,<rune>,<m1>,<m2>,<m3>,<offers a.b.c or ->,<prompt 0|1>
@@ -2317,29 +2316,11 @@ if hooksecurefunc and GameTooltip then
 end
 
 -- Abilities a rune changes show the rune's look on the action bars: Consecration (any rank) the Sanctified
--- Paragon's icon while that rune is bound; Throw Glaive Chaos Bolt's icon at 5 Fel Command, with a pulsing border
--- (brighter, a purple rim in Metamorphosis): the client has no proc glow, so both are drawn over
--- each action button holding the ability. In the spellbook, Consecration shows the Paragon's icon too.
-local glow = { buttons = {}, phase = 0 }
+-- Paragon's icon while that rune is bound, on each action button holding it. In the spellbook too.
 local BAR_BUTTONS = { "ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRightButton", "MultiBarRightButton",
     "MultiBarLeftButton", "BonusActionButton" }
-local THROW_GLAIVE, FEL_COMMAND, METAMORPHOSIS = 90111, 90701, 90116
 local CONSECRATION, SANCTIFIED_PARAGON = 26573, 22
-local CHAOS_BOLT_ICON = "Interface\\Icons\\Ability_Warlock_ChaosBolt"
 local PARAGON_ICON = "Interface\\Icons\\Ability_Rune_SanctifiedParagon"
-
-local function Buff(spellId)
-    local name = GetSpellInfo(spellId)
-    if not name then
-        return nil
-    end
-    local found, _, _, count = UnitBuff("player", name)
-    return found and (count or 0) or nil
-end
-
-local function Stacks()
-    return Buff(FEL_COMMAND) or 0
-end
 
 -- A spellbook slot's spell name, or nil: GetSpellName raises an error on a slot past the book's end (the spellbook
 -- updates its empty buttons too).
@@ -2363,45 +2344,17 @@ local function ActionSpell(slot)
     return BookSpellName(id, subType) or (GetSpellInfo(id))
 end
 
--- What an ability looks like now: (icon, glow) while a rune changes it, else nil.
+-- What an ability looks like now: its icon while a rune changes it, else nil.
 local function Changed(spellName, state)
-    if not spellName then
-        return nil
-    end
-    if spellName == state.glaive and state.armed then
-        return CHAOS_BOLT_ICON, true
-    end
-    if spellName == state.consecration and state.paragon then
-        return PARAGON_ICON, false
+    if spellName and spellName == state.consecration and state.paragon then
+        return PARAGON_ICON
     end
     return nil
 end
 
 local function State()
-    return { glaive = GetSpellInfo(THROW_GLAIVE), consecration = GetSpellInfo(CONSECRATION),
-             armed = Stacks() >= 5, meta = Buff(METAMORPHOSIS) ~= nil,
+    return { consecration = GetSpellInfo(CONSECRATION),
              paragon = Bound(SANCTIFIED_PARAGON) and (state.level or 0) >= (state.base or 5) }
-end
-
-local function Overlay(button)
-    local overlay = glow.buttons[button]
-    if overlay then
-        return overlay
-    end
-    overlay = {}
-    overlay.border = button:CreateTexture(nil, "OVERLAY")
-    overlay.border:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
-    overlay.border:SetBlendMode("ADD")
-    overlay.border:SetWidth(button:GetWidth() * 1.9)
-    overlay.border:SetHeight(button:GetHeight() * 1.9)
-    overlay.border:SetPoint("CENTER")
-    overlay.felguard = button:CreateTexture(nil, "OVERLAY")
-    overlay.felguard:SetTexture("Interface\\Icons\\Spell_Shadow_SummonFelGuard")
-    overlay.felguard:SetWidth(14)
-    overlay.felguard:SetHeight(14)
-    overlay.felguard:SetPoint("BOTTOMRIGHT", -1, 1)
-    glow.buttons[button] = overlay
-    return overlay
 end
 
 -- The button's own icon swapped (so it keeps the icon's place inside the border, the cooldown sweep over it and the
@@ -2421,35 +2374,19 @@ local function SetIcon(button, path)
 end
 
 local function UpdateButton(button, state)
-    local icon, glowing = Changed(ActionSpell(button.action), state)
-    SetIcon(button, icon)
-    if icon and glowing then
-        local overlay, meta = Overlay(button), state.meta
-        overlay.border:SetVertexColor(meta and 0.75 or 0.35, meta and 0.45 or 1, meta and 1 or 0.3)
-        overlay.border:Show()
-        overlay.felguard:Hide()
-        return true
-    end
-    if glow.buttons[button] then
-        for _, texture in pairs(glow.buttons[button]) do
-            texture:Hide()
-        end
-    end
-    return false
+    SetIcon(button, Changed(ActionSpell(button.action), state))
 end
 
 local function UpdateGlow()
     local state = State()
-    local pulsing = false
     for _, bar in ipairs(BAR_BUTTONS) do
         for index = 1, 12 do
             local button = _G[bar .. index]
-            if button and button.action and UpdateButton(button, state) then
-                pulsing = true
+            if button and button.action then
+                UpdateButton(button, state)
             end
         end
     end
-    glow.armed = pulsing
 end
 -- Blizzard's own update sets the icon back from the action: the swap follows it.
 if hooksecurefunc and ActionButton_Update then
@@ -2531,17 +2468,6 @@ events:SetScript("OnEvent", function(_, event, prefix, message, channel, sender)
         end
     else
         UpdateGlow()
-    end
-end)
--- The glow pulses.
-events:SetScript("OnUpdate", function(_, elapsed)
-    if not glow.armed then
-        return
-    end
-    glow.phase = (glow.phase + elapsed * 3) % (2 * math.pi)
-    local alpha = 0.55 + 0.45 * math.sin(glow.phase)
-    for _, overlay in pairs(glow.buttons) do
-        overlay.border:SetAlpha(alpha)
     end
 end)
 

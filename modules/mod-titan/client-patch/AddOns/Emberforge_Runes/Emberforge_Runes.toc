@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Title: Emberforge Runes
-## Notes: The rune windows (/runes): the Halo of Epic, Rare and Uncommon runes, and the Legendary Rune panel: bind a rune to each specialization from level 5, and choose its three modifiers. Throw Glaive glows at 5 Fel Command. Rune trackers: what your rune builds up, as bars or buff icons of your own making (/runes bars).
+## Notes: The rune windows (/runes): the Halo of Epic, Rare and Uncommon runes, and the Legendary Rune panel: bind a rune to each specialization from level 5, and choose its three modifiers. Rune trackers: what your rune builds up, as bars or buff icons of your own making (/runes bars).
 ## Author: Project Emberforge
 ## OptionalDeps: Emberforge_Classless, ElvUI, LibSharedMedia-3.0, SharedMedia
 ## SavedVariablesPerCharacter: EmberforgeRunesDB
