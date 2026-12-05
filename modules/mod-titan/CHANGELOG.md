@@ -18,6 +18,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Rune descriptions can run longer.** The rune page's description now has room for up to three lines, and the
   medallion, slots and options move down to make space. The Splintered Crown's description and options are the
   first to use it.
+- **Smaller client updates.** The client patch is now split into three archives by how often each part changes:
+  `patch-enUS-4.MPQ` (game data, icons and UI, about 9 MB), `Data\patch-5.MPQ` (spell effects and sounds) and
+  `Data\patch-6.MPQ` (creature, item and login scene models). Most updates now only change the 9 MB archive instead of
+  an 82 MB one. The launcher installs the two new files on its own.
 - Fixed: the Icicles' missile and the Echoing Thunder field, and the Phoenix and Satellite Orb looks and two Grave
   grounds, shared effect slots, so one of each pair could show the wrong model.
 - Update your client patch.

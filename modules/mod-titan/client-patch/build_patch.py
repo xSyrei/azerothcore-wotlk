@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
-"""Build dist/patch-enUS-4.MPQ: everything Emberforge changes on the game client.
+"""Build Emberforge's game client patch, split by how often each part changes:
 
-It is a language patch (installed as Data\\enUS\\patch-enUS-4.MPQ): the client reads its DBC
-tables from the language archives, which outrank patches placed directly in Data\\.
+- dist/patch-enUS-4.MPQ (installed as Data\\enUS\\patch-enUS-4.MPQ): the DBC tables, icons and UI files, which
+  change with almost every update. It is a language patch: the client reads its DBC tables from the language
+  archives, which outrank patches placed directly in Data\\.
+- dist/patch-5.MPQ (installed as Data\\patch-5.MPQ): the spell effect models, their textures and the spell sounds,
+  which change when new visuals are added.
+- dist/patch-6.MPQ (installed as Data\\patch-6.MPQ): the custom models (items, creatures, the login scene, mount and
+  NPC textures), which rarely change.
+- dist/patch-4.MPQ (installed as Data\\patch-4.MPQ): the HD character models.
+
+Everything in patch-4/5/6 sits at Emberforge's own paths, so which archive outranks which never matters for them. An
+archive is only rewritten when its bytes change, so an update leaves the others alone (git and the launcher both
+compare the file).
+
+What goes in:
 
 - DBFilesClient: ChrClasses / CharBaseInfo (Hero class, patch_hero_class.py),
   Item / ItemDisplayInfo (custom items, patch_items.py), ItemRandomSuffix and SpellItemEnchantment
@@ -127,12 +139,14 @@ def main():
         for script in ('patch_hero_class.py', 'patch_items.py', 'patch_scaled_gear.py', 'patch_spells.py',
                        'patch_creatures.py', 'patch_characters.py', 'patch_void_elf.py'):
             subprocess.run([sys.executable, str(HERE / script), str(dbc_dir), str(tmp / 'dbc')], check=True)
+        # patch-enUS-4: the DBC tables, icons and UI; patch-5: spell effects and sounds; patch-6: models.
         entries = [(f'DBFilesClient\\{name}', (tmp / 'dbc' / name).read_bytes()) for name in DBCS]
+        effects, models = [], []
 
         for source, base, name, folder in MODELS:
             wowexport_to_m2.convert(HERE / source, base, name, tmp / name, folder)
             for suffix in ('.m2', '00.skin', '.blp'):
-                entries.append((f'{folder}\\{name}{suffix}', (tmp / name / f'{name}{suffix}').read_bytes()))
+                models.append((f'{folder}\\{name}{suffix}', (tmp / name / f'{name}{suffix}').read_bytes()))
 
         for source, name, folder, options in CREATURES:
             options = dict(options)
@@ -141,15 +155,14 @@ def main():
                 options['texture_dir'] = HERE / options['texture_dir']
             files = creature_gltf_to_m2.convert(HERE / source, meta, name, tmp / name, folder, **options)
             for f in files:
-                entries.append((f'{folder}\\{f}', (tmp / name / f).read_bytes()))
+                models.append((f'{folder}\\{f}', (tmp / name / f).read_bytes()))
 
         for retail, model, path in CHARACTERS:
-            entries.append((path, retarget_character.build(HERE / retail, HERE / model)))
+            models.append((path, retarget_character.build(HERE / retail, HERE / model)))
         # Retail's HD character models (models/character_gltf_to_m2.py's output, kept as built), at paths of their own
         # (Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2): a file at Blizzard's path never won over Blizzard's
         # own patches in Data\\. patch_characters.py points the race's model rows there. They go in an archive of
-        # their own, dist/patch-4.MPQ (installed as Data\\patch-4.MPQ): with them this one passed GitHub's 100 MB a
-        # file.
+        # their own, dist/patch-4.MPQ (installed as Data\\patch-4.MPQ).
         characters = []
         # Morphs: retail models converted as creatures (models/morphs/<folder>/, character_gltf_to_m2.py --morph):
         # Creature\\<name>\\, their textures in HD\\ (patch_creatures.py's displays name them)
@@ -174,7 +187,7 @@ def main():
 
         for name, folder in MOUNT_TEXTURES:
             with Image.open(HERE / 'mounts' / f'{name}.png') as image:
-                entries.append((f'{folder}\\{name}.blp', blp.encode_dxt(image)))
+                models.append((f'{folder}\\{name}.blp', blp.encode_dxt(image)))
 
         for spec in patch_spells.EFFECTS.values():
             shape = spec.get('shape', 'weapon')
@@ -194,12 +207,12 @@ def main():
                                      else HERE / 'spells' / exports)
             files = make(*textures, tmp / 'effects', spec['model'], patch_spells.EFFECTS_DIR, **options)
             for f in files:
-                entries.append((f'{patch_spells.EFFECTS_DIR}\\{f}', (tmp / 'effects' / f).read_bytes()))
+                effects.append((f'{patch_spells.EFFECTS_DIR}\\{f}', (tmp / 'effects' / f).read_bytes()))
 
         for spec in patch_spells.CHAIN_EFFECTS.values():
             with Image.open(HERE / 'spells' / f'{spec["texture"]}.png') as image:
                 data = blp.encode(image.convert('RGBA'))
-            entries.append((f'{patch_spells.EFFECTS_DIR}\\{spec["texture"]}.blp', data))
+            effects.append((f'{patch_spells.EFFECTS_DIR}\\{spec["texture"]}.blp', data))
 
         for spec in patch_spells.SOUNDS.values():
             for name in spec['files']:
@@ -207,12 +220,12 @@ def main():
                 # A damaged file (bytes lost or added, e.g. to line-ending conversion) plays as static.
                 if data[:4] != b'RIFF' or int.from_bytes(data[4:8], 'little') + 8 != len(data):
                     raise ValueError(f'sounds/{name}.wav: size does not match its RIFF header (damaged?)')
-                entries.append((f'{patch_spells.SOUNDS_DIR}\\{name}.wav', data))
+                effects.append((f'{patch_spells.SOUNDS_DIR}\\{name}.wav', data))
 
         # Our NPCs' baked skins (bake_npc.py)
         for png in sorted((HERE / 'textures' / 'BakedNpcTextures').glob('*.png')):
             with Image.open(png) as image:
-                entries.append((f'Textures\\BakedNpcTextures\\{png.stem}.blp', blp.encode(image.convert('RGBA'))))
+                models.append((f'Textures\\BakedNpcTextures\\{png.stem}.blp', blp.encode(image.convert('RGBA'))))
 
         for png in sorted((HERE / 'icons').glob('INV_*.png')) + sorted((HERE / 'icons' / 'spells').glob('*.png')):
             with Image.open(png) as image:
@@ -221,7 +234,7 @@ def main():
         scene_dir = tmp / 'login_scene'
         build_login_scene.build(scene_dir)
         for f in sorted(scene_dir.iterdir()):
-            entries.append((f'{build_login_scene.CLIENT_DIR}\\{f.name}', f.read_bytes()))
+            models.append((f'{build_login_scene.CLIENT_DIR}\\{f.name}', f.read_bytes()))
 
         for source in sorted((HERE / 'interface' / 'GlueXML').iterdir()):
             entries.append((f'Interface\\GlueXML\\{source.name}', source.read_bytes()))
@@ -245,17 +258,23 @@ def main():
         spell_classes_lua = spell_classes.build(dbc_dir, own)
         entries.append(('Interface\\FrameXML\\EmberforgeSpellClasses.lua', spell_classes_lua.encode()))
 
-        out = HERE / 'dist' / 'patch-enUS-4.MPQ'
-        out.parent.mkdir(exist_ok=True)
-        # A file several models share (the Firepit decals' textures) goes in once.
-        entries = list(dict(entries).items())
-        out.write_bytes(make_mpq.build(entries))
-        print(f'Wrote {out}:')
-        for name, data in entries:
-            print(f'  {name} ({len(data):,} bytes)')
-        out = HERE / 'dist' / 'patch-4.MPQ'
-        out.write_bytes(make_mpq.build(characters))
-        print(f'Wrote {out}: {len(characters)} HD character files, {out.stat().st_size:,} bytes')
+        for name, files in (('patch-enUS-4.MPQ', entries), ('patch-5.MPQ', effects), ('patch-6.MPQ', models),
+                            ('patch-4.MPQ', characters)):
+            write_archive(HERE / 'dist' / name, files)
+
+
+def write_archive(out, entries):
+    """Pack entries into out, rewriting it only when its bytes change."""
+    # A file several models share (the Firepit decals' textures) goes in once.
+    entries = list(dict(entries).items())
+    data = make_mpq.build(entries)
+    out.parent.mkdir(exist_ok=True)
+    unchanged = out.exists() and out.read_bytes() == data
+    if not unchanged:
+        out.write_bytes(data)
+    print(f'{"Unchanged" if unchanged else "Wrote"} {out}: {len(entries)} files, {len(data):,} bytes')
+    for name, file in entries:
+        print(f'  {name} ({len(file):,} bytes)')
 
 
 if __name__ == '__main__':

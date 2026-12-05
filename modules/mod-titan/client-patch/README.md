@@ -8,12 +8,22 @@ custom items (`Item.dbc`, `ItemDisplayInfo.dbc`) with their models and icons.
 
 ## The patch
 
-A ready-made build is in `dist/patch-enUS-4.MPQ`. **Install:** copy it into the client's
-`Data\enUS\` folder and delete the client's `Cache\` folder. It must be a language patch: the
-client reads its tables (`DBFilesClient`) from the language archives, which take priority over
-patches placed directly in `Data\`, so a `Data\patch-X.MPQ` would be ignored for class and item
-data. The launcher ships it to players automatically
-once it is part of the distributed client (see the launcher's `docs/CLIENT_DISTRIBUTION.md`).
+`build_patch.py` writes four archives, split by how often each part changes, so a small update only changes the
+small archive (players download less, and git stores less):
+
+| Archive | Installed as | Holds | Changes |
+|---|---|---|---|
+| `dist/patch-enUS-4.MPQ` | `Data\enUS\patch-enUS-4.MPQ` | DBC tables, icons, GlueXML and FrameXML, login art | Almost every update |
+| `dist/patch-5.MPQ` | `Data\patch-5.MPQ` | Spell effect models and textures, spell sounds | When visuals are added |
+| `dist/patch-6.MPQ` | `Data\patch-6.MPQ` | Item, creature and login scene models, mount and NPC textures | Rarely |
+| `dist/patch-4.MPQ` | `Data\patch-4.MPQ` | HD character models | Rarely |
+
+An archive whose contents did not change is not rewritten. **Install:** copy each into its folder and delete the
+client's `Cache\` folder. `patch-enUS-4` must be a language patch: the client reads its tables (`DBFilesClient`) from
+the language archives, which take priority over patches placed directly in `Data\`, so a `Data\patch-X.MPQ` would be
+ignored for class and item data. Everything in `patch-4/5/6` sits at Emberforge's own paths, so which archive outranks
+which never matters for them. `publish-client.ps1` ships all of them to players through the launcher (see the
+launcher's `docs/CLIENT_DISTRIBUTION.md`).
 
 ### Rebuilding it
 
@@ -31,7 +41,7 @@ once it is part of the distributed client (see the launcher's `docs/CLIENT_DISTR
    This patches the DBCs (ChrClasses, CharBaseInfo and CharStartOutfit with `patch_hero_class.py`;
    Item and ItemDisplayInfo with `patch_items.py`; Spell, SpellIcon and the spell visual tables with
    `patch_spells.py`), builds the spell effect models, converts the custom models, turns `icons/*.png` and `icons/spells/*.png` into BLP icons and packs
-   everything into `dist/patch-enUS-4.MPQ` with `make_mpq.py` (zlib-compressed sectors, as Blizzard's
+   everything into the archives above with `make_mpq.py` (zlib-compressed sectors, as Blizzard's
    patches; Spell.dbc alone is 48 MB uncompressed, and a `(listfile)` so it opens in Ladik's MPQ
    Editor).
 
@@ -228,7 +238,7 @@ Retail's HD player models in place of Blizzard's 3.3.5a ones (`build_patch.py`'s
 men and women). `models/character_gltf_to_m2.py` converts a wow.export glTF of
 `character/<race>/<sex>/<race><sex>_hd.m2`; its output is kept in `models/characters_hd/<race>_<sex>/` (the exports are
 ~100 MB each) and goes into an archive of its own, `dist/patch-4.MPQ`, installed as **`Data\\patch-4.MPQ`** (the main
-Data folder; with the models in it, `patch-enUS-4.MPQ` passed GitHub's 100 MB a file), at a path of its own,
+Data folder), at a path of its own,
 `Character\\<Race>\\<Sex>\\HD\\<Race><Sex>HD.m2`: a model at Blizzard's path (`BloodElfMale.m2`) never won over
 Blizzard's patches in `Data\\` (the game kept the old one), so `patch_characters.py` points the race's CreatureModelData
 rows (players' displays and NPCs) at the HD file. `.morph 90210` / `90211` show the models alone (no body skin: a morph
