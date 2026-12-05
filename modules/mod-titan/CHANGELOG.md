@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-05: Rune Trackers window fixes
+
+- **The selected tracker in the list showed as an empty purple box.** Its icon, name and value now show on it.
+- **Nothing spills out of the window anymore.** The window is taller, so Spark and Smooth fill, the text Size
+  slider (which could not be reached before) and Add marker sit inside their tabs; the Height box, the text
+  tokens, the marker hint and the last tab fit in the width; Scale and Spacing no longer overlap.
+- **The preview** shows whole stacks for trackers that count (no more "11.7 / 15"), and its spark no longer draws
+  over the bar's text.
+- Add marker now sits under your last marker and hides at five.
+
 ## 2026-12-04: Cleanup of retired rune data
 
 - **The Bind Spell School window shows one Bound Spell.** The leftover main-hand and off-hand slots from Twin Bind

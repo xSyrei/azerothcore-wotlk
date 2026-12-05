@@ -252,6 +252,13 @@ local function Style(bar)
         bar.box:SetPoint("BOTTOMRIGHT")
         bar.iconBox:SetPoint("TOPLEFT")
     end
+    -- The layers in order whatever the bar was parented to (the editor's preview is moved into the editor): the
+    -- box, its fill and spark, then the texts and markers above them.
+    local level = bar:GetFrameLevel()
+    bar.box:SetFrameLevel(level + 1)
+    bar.status:SetFrameLevel(level + 2)
+    bar.overlay:SetFrameLevel(level + 5)
+    bar.iconBox:SetFrameLevel(level + 1)
     bar.box:SetWidth(width)
     bar.iconBox:SetWidth(height)
     bar.iconBox:SetHeight(height)
@@ -613,8 +620,8 @@ end
 local selected                                     -- the tracker being edited
 local widgets = {}                                 -- each with .Update() from the selected tracker's settings
 local uid = 0
-local WIDTH, HEIGHT, LIST = 820, 572, 250          -- the window, and the list's width
-local PANE = WIDTH - LIST - 44                     -- the right pane's width
+local WIDTH, HEIGHT, LIST = 820, 650, 250          -- the window, and the list's width
+local PANE = WIDTH - LIST - 56                     -- the right pane's width (its anchors: LIST + 40 and -16)
 local COLUMN = 130                                 -- where a page's controls start, right of their labels
 local lastText                                     -- the text box a token goes into
 local FONT = "Interface\\AddOns\\Emberforge_Runes\\Fonts\\AlegreyaSans-Medium.ttf"
@@ -882,7 +889,7 @@ local function Check(parent, words, x, y, get, set, tip, global, switch)
 end
 
 -- A slider: a thin track filled with the accent up to its round knob, and its value in a box beside it (typed in,
--- Enter takes it). opts: width, global, range(), tip.
+-- Enter takes it). opts: width, box (its value box's width), gap, global, range(), tip.
 local function Slider(parent, x, y, low, high, step, get, set, opts)
     opts = opts or {}
     local width = opts.width or 150
@@ -911,8 +918,8 @@ local function Slider(parent, x, y, low, high, step, get, set, opts)
     slider.lo, slider.hi = low, high
     slider:SetMinMaxValues(low, high)
     slider:SetValueStep(step)
-    local box = Input(parent, 52, 24)
-    box:SetPoint("LEFT", slider, "RIGHT", 14, 0)
+    local box = Input(parent, opts.box or 52, 24)
+    box:SetPoint("LEFT", slider, "RIGHT", opts.gap or 14, 0)
     box:SetMaxLetters(6)
     box:SetJustifyH("CENTER")
     slider:SetScript("OnValueChanged", function(self, value)
@@ -1294,8 +1301,8 @@ local function DisplayPage(p)
     y = y - 40
     Rule(p, y + 8)
     RowLabel(p, "Texture:", y)
-    PickButton(p, COLUMN, y + 1, "statusbar", function(s) return s.texture end, function(s, v) s.texture = v end, 270)
-    p.shared = Label(p, "", COLUMN + 284, y - 7, 13, false, C.muted)
+    PickButton(p, COLUMN, y + 1, "statusbar", function(s) return s.texture end, function(s, v) s.texture = v end, 220)
+    p.shared = Label(p, "", COLUMN + 232, y - 7, 13, false, C.muted)
     y = y - 42
     RowLabel(p, "Colours:", y)
     Swatch(p, "Fill", COLUMN, y + 1, function(s) return s.color end)
@@ -1303,9 +1310,10 @@ local function DisplayPage(p)
     y = y - 44
     RowLabel(p, "Width:", y)
     Slider(p, COLUMN - 40, y, 60, 500, 2, function(s) return s.width end, function(s, v) s.width = v end,
-        { width = 120 })
-    Label(p, "Height:", 296, y - 6, 14, true)
-    Slider(p, 356, y, 6, 60, 1, function(s) return s.height end, function(s, v) s.height = v end, { width = 80 })
+        { width = 110, box = 46, gap = 10 })
+    Label(p, "Height:", 270, y - 6, 14, true)
+    Slider(p, 326, y, 6, 60, 1, function(s) return s.height end, function(s, v) s.height = v end,
+        { width = 80, box = 46, gap = 10 })
     y = y - 44
     RowLabel(p, "Rune icon:", y)
     Choice(p, COLUMN, y, { { "LEFT", "Left" }, { "RIGHT", "Right" }, { "OFF", "None" } },
@@ -1323,8 +1331,8 @@ local function TextPage(p)
     y = y - 22
     local boxes = {}
     for i, token in ipairs(T.TOKENS) do
-        local button = Button(p, token, 72, 22)
-        button:SetPoint("TOPLEFT", (i - 1) * 74, y)
+        local button = Button(p, token, 64, 22)
+        button:SetPoint("TOPLEFT", (i - 1) * 67, y)
         button:SetScript("OnClick", function()
             local box = lastText or boxes.center
             if box and S() then
@@ -1359,7 +1367,7 @@ local function MarkersPage(p)
     Slider(p, COLUMN, y, -1, 20, 1, function(s) return s.breaks end, function(s, v) s.breaks = v end,
         { width = 150, range = function() return -1, Most() end,
             tip = "A thin line across the bar at every step. -1: one per step when it counts to 12 or less." })
-    Label(p, "every; -1 auto, 0 none", COLUMN + 226, y - 7, 13, false, C.muted)
+    Label(p, "-1 auto, 0 none", COLUMN + 226, y - 7, 13, false, C.muted)
     y = y - 42
     Rule(p, y + 10)
     Label(p, "At", 0, y - 2, 13, true, C.muted)
@@ -1400,9 +1408,15 @@ local function MarkersPage(p)
         p.rows[i] = row
         y = y - 30
     end
+    local top = y + 5 * 30                          -- the first marker's row
     local add = Button(p, "+  Add marker", 140, 26)
-    add:SetPoint("TOPLEFT", 0, y - 4)
     add.Lit(true)
+    widgets[#widgets + 1] = { Update = function()
+        local count = S() and #S().marks or 0
+        add:ClearAllPoints()
+        add:SetPoint("TOPLEFT", 0, top - count * 30 - 4)
+        Shown(add, count < 5)
+    end }
     add:SetScript("OnClick", function()
         local s = S()
         if s and #s.marks < 5 then
@@ -1523,12 +1537,13 @@ local function BuildEditor()
         test.On(testing)
     end }
     Divider(560)
-    Label(editor, "Scale", 576, -56, 13, true)
-    Slider(editor, 576, -70, 0.5, 2, 0.05, function(db) return db.scale end,
-        function(db, v) db.scale = v end, { width = 70, global = true })
-    Label(editor, "Spacing", 700, -56, 13, true)
-    Slider(editor, 700, -70, 0, 20, 1, function(db) return db.spacing end,
-        function(db, v) db.spacing = v end, { width = 50, global = true, tip = "The gap between the bars." })
+    Label(editor, "Scale", 574, -56, 13, true)
+    Slider(editor, 574, -70, 0.5, 2, 0.05, function(db) return db.scale end,
+        function(db, v) db.scale = v end, { width = 64, box = 44, gap = 8, global = true })
+    Label(editor, "Spacing", 702, -56, 13, true)
+    Slider(editor, 702, -70, 0, 20, 1, function(db) return db.spacing end,
+        function(db, v) db.spacing = v end,
+        { width = 50, box = 44, gap = 8, global = true, tip = "The gap between the bars." })
     Rule(editor, -100, 1, -1)
 
     -- The list: a search, a heading per rune (click to fold it), a row per tracker with its look and live value.
@@ -1609,8 +1624,14 @@ local function BuildEditor()
         local row = CreateFrame("Button", nil, child)
         row:SetWidth(LIST - 30)
         row:SetHeight(44)
-        row.sel = Dress(CreateFrame("Frame", nil, row), C.accentFill, C.accent)
-        row.sel:SetAllPoints()
+        -- Selected: the accent's box, drawn on the row itself (a child frame would cover its icon and words).
+        local selFill, selEdge = Box(row, "BACKGROUND", "UIFill"), Box(row, "BORDER", "UIEdge")
+        row.Selected = function(on)
+            row.selected = on
+            selFill(C.accentFill, on and 0.85 or 0)
+            selEdge(C.accent, on and 1 or 0)
+        end
+        row.Selected(false)
         Box(row, "HIGHLIGHT", "UIFill")({ 1, 1, 1 }, 0.05)
         row.accent = row:CreateTexture(nil, "ARTWORK")
         row.accent:SetTexture(WHITE)
@@ -1658,7 +1679,7 @@ local function BuildEditor()
                 row.icon:SetTexture(T.Icon(rune))
                 row.accent:SetVertexColor(s.color[1] or 1, s.color[2] or 1, s.color[3] or 1)
                 row.mini:SetStatusBarColor(s.color[1] or 1, s.color[2] or 1, s.color[3] or 1)
-                Shown(row.sel, row.id == selected)
+                row.Selected(row.id == selected)
                 Shown(row.accent, row.id ~= selected)
             end
         end
@@ -1871,6 +1892,10 @@ local function BuildEditor()
             demo.id, demo.at, demo.left = selected, now, 0
             demo.most = data and data.most > 0 and data.most or 5
             demo.value = (math.sin(now * 1.1) * 0.5 + 0.5) * demo.most
+            local kind = T.Info(selected).kind
+            if kind ~= "pct" and kind ~= "time" and kind ~= "ready" then
+                demo.value = math.floor(demo.value + 0.5)
+            end
             if previewBuff:IsShown() and previewBuff.settings then
                 PaintBuff(previewBuff, demo, demo.value)
             elseif previewBar:IsShown() and previewBar.settings then
@@ -1894,7 +1919,7 @@ local function BuildEditor()
         editor.PaintRows()
     end
     editor:SetScript("OnShow", function()
-        editor.pages[1].shared:SetText(T.LSM() and "+ other add-on textures" or "")
+        editor.pages[1].shared:SetText(T.LSM() and "+ add-on textures" or "")
         editor.Page(editor.page or 1)
         editor.List()
         editor.Select(selected)

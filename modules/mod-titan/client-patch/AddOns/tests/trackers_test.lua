@@ -322,7 +322,7 @@ SlashCmdList["EMBERFORGERUNES"]("bars")
 local editor = EmberforgeTrackerEditor
 check(editor and editor.shown, "/runes bars opens the tracker editor")
 check(editor.rows[1] and editor.rows[1].shown and editor.rows[1].id == "72:1", "a list row for each active tracker")
-check(editor.rows[1].name.text == "Rot" and editor.rows[1].sel.shown, "the first one is selected")
+check(editor.rows[1].name.text == "Rot" and editor.rows[1].selected, "the first one is selected")
 check(editor.headers[1].text.text == "Plaguefield", "grouped under its rune")
 check(#editor.tabs == 5 and editor.pages[1].shown and not editor.pages[2].shown, "five option tabs, Display first")
 editor.tabs[4]:Click()
