@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-05: Rune abilities stay on your bars when you swap specializations
+
+- **Fixed: a rune's own abilities fell off your action bars when you swapped specializations.** Abilities a
+  Legendary Rune puts in another's place (Recall Glaive, Trueshot, Pistol Shot, Crimson Communion and the rest) now
+  come back to the same buttons when you swap back, as your other abilities do. A button whose ability you no longer
+  have is left empty instead of keeping the other specialization's.
+
 ## 2026-12-05: Rune fixes and minimap buttons
 
 - **Minimap buttons for the Combat Log and the Rune Trackers.** Two new round buttons sit on the minimap's edge

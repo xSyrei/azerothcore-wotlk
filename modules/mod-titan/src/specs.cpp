@@ -403,13 +403,32 @@ namespace
         for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
         {
             auto itr = spec.Actions.find(button);
-            if (itr != spec.Actions.end())
-                player->addActionButton(button, itr->second.first, itr->second.second);
-            else if (player->GetActionButton(button))
+            bool placed = itr != spec.Actions.end()
+                && player->addActionButton(button, itr->second.first, itr->second.second);
+            // Not placed (its spell not known yet): emptied, never left holding the other spec's action.
+            if (!placed && player->GetActionButton(button))
                 player->removeActionButton(button);
         }
         spec.Actions.clear();
         player->SendActionButtons(1);
+    }
+
+    // The spec's spell buttons PutBackActions could not place (their spell not known yet: a Legendary Rune's
+    // replacements, Recall Glaive, Trueshot and the like, are taught once the runes apply), placed now.
+    void PutBackRuneActions(Player* player, std::map<uint8, std::pair<uint32, uint8>> const& actions)
+    {
+        bool placed = false;
+        for (auto const& [button, action] : actions)
+        {
+            if (action.second != ACTION_BUTTON_SPELL || !player->HasSpell(action.first))
+                continue;
+            ActionButton const* now = player->GetActionButton(button);
+            if (now && now->GetAction() == action.first && now->GetType() == ACTION_BUTTON_SPELL)
+                continue;
+            placed = player->addActionButton(button, action.first, action.second) || placed;
+        }
+        if (placed)
+            player->SendActionButtons(1);
     }
 
     TalentEntry const* HeroTalent(uint32 talentId)
@@ -547,6 +566,7 @@ namespace
         building[player->GetGUID()] = index;
         PutBack(player, target);
         building.erase(player->GetGUID());
+        auto const actions = target.Actions;
         PutBackActions(player, target);
         Wildcard::EndSpecChange(player, kept);            // shared buffs, pet and totems stay; the rest go
         data->Active = index;
@@ -560,6 +580,7 @@ namespace
         Classless::SendKnown(player);
         Classless::SendState(player);
         LegendaryRunes::OnSpecChanged(player);
+        PutBackRuneActions(player, actions);
     }
 
     bool IsKnown(Player* player, uint8 kind, uint32 id)
