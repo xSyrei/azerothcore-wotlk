@@ -370,6 +370,12 @@ def _turn_z(angle):
     return (0.0, 0.0, math.sin(angle / 2), math.cos(angle / 2))
 
 
+def _turn_about(axis, angle):
+    """A quaternion (x, y, z, w) turning angle radians about axis (any length)."""
+    length = math.sqrt(sum(c * c for c in axis))
+    return tuple(c / length * math.sin(angle / 2) for c in axis) + (math.cos(angle / 2),)
+
+
 VENGEFUL_RETREAT_RING = {   # ground_burst's ring timing, after cfx_demonhunter_vengefulretreat_impactbase
     'scale': ([0, 450, 900], [0.35, 18.0, 18.0]),                       # yards across
     'fade': ([0, 167, 233, 300, 500, 900], [0x7FFF, 0x7FFF, 7638, 1783, 0, 0]),
@@ -1284,7 +1290,7 @@ def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, 
 
 def exported_model(*args, export, base, size=None, scale=1.0, center=False, offset=(0.0, 0.0, 0.0), turn=0.0,
                    trail_height=0.3, lifetime=0.4, duration=1000, fade=None, two_sided=False, max_texture=None,
-                   sequence=None, billboard=(), rotate=(0.0, 0.0)):
+                   sequence=None, billboard=(), rotate=(0.0, 0.0), own_axis=False):
     """A spell effect model from a wow.export model (OBJ + JSON + PNGs in the folder export): a spell
     missile (SpellVisual's missile model) or a model a kit attaches (chest, head...).
 
@@ -1293,7 +1299,8 @@ def exported_model(*args, export, base, size=None, scale=1.0, center=False, offs
     - the model scaled to size yards across (or by scale), its middle moved to the origin if center, then
       turned by rotate (degrees: a pitch about Y, then a yaw about Z) and moved by offset (yards: x forward, y
       left, z up), turning about Z every turn seconds (0: still; on a global sequence, so every model turning
-      as often keeps in step with the others); each
+      as often keeps in step with the others; own_axis: about its own length instead, the model's X axis as
+      rotate leaves it, through offset: a drill's spin); each
       texture unit with its first texture (at most max_texture pixels a side), its material (retail's blend
       mode 7 drawn additive; two_sided: both faces), its tint and its scrolling (texture transforms, on
       global sequences; their lengths are the last key's time, wow.export not exporting them);
@@ -1379,14 +1386,16 @@ def exported_model(*args, export, base, size=None, scale=1.0, center=False, offs
         pivots.append(tuple(sum(p[i] for p in positions[first:first + count]) / count for i in range(3)))
         vertex_bone[first:first + count] = [section_bone[card]] * count
     spin = empty_track()
+    axis, spin_pivot = ((0.0, 0.0, 1.0), (0.0, 0.0, 0.0)) if not own_axis else (turned((1.0, 0.0, 0.0)), offset)
     if turn:
         spin = track(blob, 1, [([lengths[SPIN_SEQUENCE] * i // 4 for i in range(5)],
-                                [tuple(comp_quat(c) for c in _turn_z(math.pi * i / 2)) for i in range(5)])], '4h')
+                                [tuple(comp_quat(c) for c in _turn_about(axis, math.pi * i / 2)) for i in range(5)])],
+                     '4h')
         spin = spin[:2] + struct.pack('<h', SPIN_SEQUENCE) + spin[4:]
     bones = b''
-    for rotation in (spin, empty_track()):
+    for rotation, pivot in ((spin, spin_pivot), (empty_track(), (0.0, 0.0, 0.0))):
         bones += struct.pack('<iIhHHH', -1, BONE_TRANSFORMED, -1, 0, 0, 0)
-        bones += empty_track() + rotation + empty_track() + struct.pack('<3f', 0, 0, 0)
+        bones += empty_track() + rotation + empty_track() + struct.pack('<3f', *pivot)
     for pivot in pivots:
         bones += struct.pack('<iIhHHH', -1, BONE_TRANSFORMED | BONE_BILLBOARD, 0, 0, 0, 0)
         bones += empty_track() + empty_track() + empty_track() + struct.pack('<3f', *pivot)

@@ -663,8 +663,8 @@ utility or a tradeoff) take one pick each, from three.
     (5 waiting at most), loosed 1 sec later for 40% of its damage (91221; Splintering Ice's shards 91228); Ice Lance
     looses 2. Every Icicle through `IcicleStrike` leaves Frostbite (91810, 5 stacks with Deepening Frostbite) and
     adds a Splinter (`AddSplinters`: 91222's stacks, the tracker, and the ring above the Hero's head: one hidden aura
-    an Icicle, 94960-94974, each its own small icicle model at its place on the ring, all turning together on a
-    global sequence). At 15 the next Ice Lance unleashes the Crown Volley (`CrownVolley`: 15 Icicles, 91223, flying
+    an Icicle, 94960-94974, each its own small icicle model at its place on an arc over the head, aimed where the
+    Hero looks and spinning about its own length, all in step on a global sequence). At 15 the next Ice Lance unleashes the Crown Volley (`CrownVolley`: 15 Icicles, 91223, flying
     from the ring 50 ms apart, the ring emptying as they go). Formation options hook Howling Blast, Cone of Cold,
     Frost Shock, Icy Touch (`CrownFormation`) and Blizzard (`HailTick`); Frozen Field lays Frost Trap's ice (91224)
     and ticks in `CrownFieldTick` (91225, its slow 91811); Cold Front is a family-3 cast-time modifier (91227, 2

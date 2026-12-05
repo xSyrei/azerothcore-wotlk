@@ -1446,19 +1446,27 @@ VISUALS.update({
     'PhoenixForm': {'copy': 32, 'id': 16799, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (15737, {KIT_BASE: 'PhoenixRetail', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
 })
-# The crown's ring (94960-94974): an Icicle above the Hero's head a Splinter, 15 about a circle, each its own hidden
-# aura (the server shows as many as there are Splinters) and model: the Icicles' icicle, small, upright and leaning
-# out, at its place on the ring; all turn together once every 12 sec (on a global sequence: in step). The Crown
-# Volley's Icicles fly from there (CrownVolleyBolt: the Icicles' bolt from 2.3 yards up, not 3).
-CROWN_RING, CROWN_RING_RADIUS, CROWN_RING_HEIGHT, CROWN_RING_SIZE, CROWN_RING_TURN = 15, 0.5, 0.45, 0.32, 12.0
-CROWN_RING_LEAN, CROWN_VOLLEY_DROP = -70.0, 2.3
+# The crown's ring (94960-94974): an Icicle above the Hero's head a Splinter, each its own hidden aura (the server
+# shows as many as there are Splinters) and model: the Icicles' icicle, small, in an arc above and just behind the
+# head (from the Hero's left to right), each aimed where the Hero looks (a little up) and spinning about its own
+# length once every 2 sec (on a global sequence: in step). The Crown Volley's Icicles fly from there
+# (CrownVolleyBolt: the Icicles' bolt from 2.3 yards up, not 3).
+CROWN_RING, CROWN_RING_RADIUS, CROWN_RING_HEIGHT, CROWN_RING_SIZE, CROWN_RING_SPIN = 15, 0.55, 0.15, 0.32, 2.0
+CROWN_RING_BACK, CROWN_RING_AIM, CROWN_VOLLEY_DROP = -0.05, -12.0, 2.3
+
+
+def _crown_arc(i):
+    """Where the ring's Icicle i sits: an arc from the Hero's left (15 degrees up) over the head to the right."""
+    angle = math.radians(15.0 + 150.0 * i / (CROWN_RING - 1))
+    return (CROWN_RING_BACK, round(CROWN_RING_RADIUS * math.cos(angle), 4),
+            round(CROWN_RING_HEIGHT + CROWN_RING_RADIUS * math.sin(angle), 4))
+
+
 EFFECTS.update({f'CrownIcicle{_i}': {
     'model': f'MAGE_CrownIcicle{_i}', 'effect': 8910 + _i, 'shape': 'model', 'textures': (),
     'options': {'export': 'MAGE_IcicleObj', 'base': 'mage_icicle', 'size': CROWN_RING_SIZE, 'center': True,
-                'rotate': (CROWN_RING_LEAN, 360.0 * _i / CROWN_RING),
-                'offset': (round(CROWN_RING_RADIUS * math.cos(2 * math.pi * _i / CROWN_RING), 4),
-                           round(CROWN_RING_RADIUS * math.sin(2 * math.pi * _i / CROWN_RING), 4), CROWN_RING_HEIGHT),
-                'turn': CROWN_RING_TURN, 'two_sided': True}} for _i in range(CROWN_RING)})
+                'rotate': (CROWN_RING_AIM, 0.0), 'offset': _crown_arc(_i), 'turn': CROWN_RING_SPIN,
+                'own_axis': True, 'two_sided': True}} for _i in range(CROWN_RING)})
 VISUALS.update({f'CrownIcicle{_i}': {'copy': 32, 'id': 17070 + _i, 'clear': ('precast', 'cast', 'impact'), 'kits': {
     'state': (16020 + _i, {KIT_HEAD: f'CrownIcicle{_i}', KIT_CHEST: 0, KIT_BASE: 0, 'sound': None, 'procs': False})}}
     for _i in range(CROWN_RING)})

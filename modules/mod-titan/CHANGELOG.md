@@ -6,10 +6,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 - **The Splintered Crown now builds to a Crown Volley.** Frostbolt still forms Icicles (40% of its damage, 1 sec
   later) and Ice Lance still looses 2. Every Icicle that strikes now adds a **Splinter** to your crown, and you can
-  see them: a ring of small Icicles gathers above your head, one per Splinter. At **15 Splinters**, your next Ice
-  Lance unleashes the **Crown Volley**: the whole ring flies at once, 15 Icicles split among the target and every
-  enemy within 10 yards (a lone target takes them all). The Icicles tracker now counts Splinters (0 to 15) instead
-  of Icicles waiting, which never got past 2.
+  see them: small Icicles gather in an arc above your head, one per Splinter, aimed where you look and spinning.
+  At **15 Splinters**, your next Ice Lance unleashes the **Crown Volley**: the whole arc flies at once, 15 Icicles
+  split among the target and every enemy within 10 yards (a lone target takes them all). The Icicles tracker now
+  counts Splinters (0 to 15) instead of Icicles waiting, which never got past 2.
 - **New slots and 15 new options:** Formation (what forms more Icicles: Howling Blast, Icy Touch, Frost Shock,
   Blizzard, Cone of Cold), Winter (how your Icicles strike: Glacial Spear, Splintering Ice, Permafrost, Deepening
   Frostbite, Brittle) and Arctic Force (how the crown is unleashed: Avalanche, Shatterpoint, Frozen Field, Refreeze,
