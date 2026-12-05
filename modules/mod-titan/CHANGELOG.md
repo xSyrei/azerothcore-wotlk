@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-05: Spellblade's bound school
+
+- **Your Bound Spell now powers its whole school.** While the Spellblade is bound, your other spells and abilities
+  of the Bound Spell's school deal **25% more**: bind Frostbolt and Frost Strike, Howling Blast and Frost Fever hit
+  harder; bind Fireball and Flame Shock does. Direct hits, weapon strikes and damage over time all count. The Bound
+  Spell itself and the blade's Spellstrikes and Unleashed burst are not raised (the stacks already raise them).
+
 ## 2026-12-05: Splintered Crown rework and fuller rune descriptions
 
 - **The Splintered Crown now builds to a Crown Volley.** Frostbolt still forms Icicles (40% of its damage, 1 sec

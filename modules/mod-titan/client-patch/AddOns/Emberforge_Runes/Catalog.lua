@@ -3589,7 +3589,9 @@ EmberforgeRunesCatalog = {
           "At 5 stacks you are Attuned (your Spellstrikes gain their " ..
           "school's effect: Fire burns, Frost slows, Arcane criticals add a stack, Nature arcs, Shadow and Holy " ..
           "heal); at 10, Spellsteel (Spellstrikes deal 50% more); at 15, Unleashed: your next Bound Spell is " ..
-          "instant and free, deals 100% more and bursts off your weapons for 250% of your blade power.",
+          "instant and free, deals 100% more and bursts off your weapons for 250% of your blade power. Your other " ..
+          "spells and abilities of the Bound Spell's school deal 25% more (Frostbolt bound: Frost Strike, Howling " ..
+          "Blast and Frost Fever).",
       extras = {
         { ability = "Sigil of Chains", text = "Becomes Spell Sigil (a blue and purple sigil): every enemy it pulls " ..
             "is Sigil-bound for 10 sec, and every Bound Spell that spends stacks also strikes each of them." },

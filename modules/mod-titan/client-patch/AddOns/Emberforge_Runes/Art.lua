@@ -3479,7 +3479,8 @@ EmberforgeRunesArt = {
                     "spell** to your weapons: each melee hit adds a **Spellstrike** of its " ..
                     "school, each melee ability stores a **Spellbound** stack, and the " ..
                     "stacks cast it faster and harder, up to **instant**. At 15 it is " ..
-                    "**Unleashed**.",
+                    "**Unleashed**. Your other abilities of its school deal **25% more** " ..
+                    "(Frostbolt bound: **Frost Strike**).",
             asks = {
                 "How the blade stores casting",
                 "How the Bound Spell is cast",

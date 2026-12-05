@@ -2459,6 +2459,9 @@ namespace
     constexpr float UNLEASHED_BURST = 2.5f, BLADE_NEAR = 8.0f;
     // Stored power: a Bound Spell that spends stacks (not Unleashed) deals 35% of the blade's power more a stack spent.
     constexpr float STORED_POWER = 0.35f;
+    // The bound school: the Hero's other spells and abilities of the Bound Spell's school (Frostbolt bound: Frost
+    // Strike, Howling Blast, Frost Fever's ticks) deal 25% more; not the Bound Spell, nor the blade's own spells.
+    constexpr float BOUND_SCHOOL_MORE = 1.25f;
     constexpr int32 STACK_MS = 500, STEEL_STACK_MS = 750, SPELLBOUND_MS = 20000, BLADE_TAG_MS = 3000;
     constexpr uint32 BIND_OPEN_MS = 60000;
     // Attuned: Fire burns 30% of the strike over 4 sec (3 burns at most), Frost slows 30% for 4 sec, Arcane's
@@ -11544,6 +11547,32 @@ namespace
             ConsumeMarks(player);
         Trace(player, Acore::StringFormat("Spellblade: landed {:.0f}{}{}", hit, cashIn ? ", cashed in" : "",
             unleashed ? ", Unleashed" : ""));
+    }
+
+    // The blade's own damage: the Spellstrikes, Unleashed's bursts, Attuned Fire's burn, Spell Sigil's hits.
+    bool BladeOwnDamage(uint32 spellId)
+    {
+        for (uint8 school = 0; school < BLADE_SCHOOLS; ++school)
+            if (spellId == SpellstrikeOf(school) || spellId == UnleashedOf(school)
+                || spellId == SPELL_SIGIL_BURST_FIRST + school)
+                return true;
+        return spellId == SPELL_BLADE_BURN || spellId == SPELL_BLADE_BURN_TICK;
+    }
+
+    // The bound school: a hit (or a tick) of another of the Hero's spells of the Bound Spell's school, 25% more.
+    void BoundSchoolHit(Player* player, float& damage, SpellInfo const* info)
+    {
+        LoadBound(player);
+        State const& state = StateOf(player);
+        if (state.BladeSchool == BLADE_NONE || !(info->GetSchoolMask() & BladeMask(state.BladeSchool))
+            || BladeOwnDamage(info->Id))
+            return;
+        SpellInfo const* bound = sSpellMgr->GetSpellInfo(state.BladeSpell);
+        if (!bound)
+            return;
+        std::vector<uint32> const firsts = DamageFirsts(bound);
+        if (std::find(firsts.begin(), firsts.end(), info->GetFirstRankSpell()->Id) == firsts.end())
+            damage *= BOUND_SCHOOL_MORE;
     }
 
     // A hit (or a tick) of the Hero's spells: the Bound Spell's spend raises it, and its first one lands the rest.
@@ -27023,7 +27052,7 @@ public:
     }
 };
 
-// The Spellblade: the Bound Spell's spends on its hits and ticks (BladeHit).
+// The Spellblade: the bound school's bonus (BoundSchoolHit) and the Bound Spell's spends (BladeHit) on hits and ticks.
 class titan_runes_spellblade_unit : public UnitScript
 {
 public:
@@ -27036,6 +27065,7 @@ public:
         if (!player || !target || damage <= 0 || !spellInfo || !player->HasAura(SPELL_RUNE_SPELLBLADE))
             return;
         float amount = float(damage);
+        BoundSchoolHit(player, amount, spellInfo);
         BladeHit(player, target, amount, spellInfo);
         damage = int32(amount);
     }
@@ -27047,6 +27077,7 @@ public:
         if (!player || !target || !damage || !spellInfo || !player->HasAura(SPELL_RUNE_SPELLBLADE))
             return;
         float amount = float(damage);
+        BoundSchoolHit(player, amount, spellInfo);
         BladeHit(player, target, amount, spellInfo);
         damage = uint32(amount);
     }

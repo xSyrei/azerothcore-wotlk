@@ -3902,7 +3902,8 @@ BATCH2_SPELLS += [
     # The Spellblade.
     buff(94420, 'Rune of the Spellblade', SPELLBLADE_ICON,
          'Bind a damage spell to your weapon: your melee hits strike with its school, your melee abilities store '
-         'Spellbound stacks, and the Bound Spell spends them to cast faster and hit harder.', DURATION_INFINITE,
+         'Spellbound stacks, and the Bound Spell spends them to cast faster and hit harder. Your other abilities of '
+         'its school deal 25% more.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94436, 'Spellbound', SPELLBLADE_ICON,
          'Each stack makes your next Bound Spell cast faster and hit harder. At 10, your Spellstrikes deal 50% more; '
