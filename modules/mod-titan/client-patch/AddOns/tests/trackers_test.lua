@@ -170,7 +170,7 @@ dofile(DIR .. "Trackers.lua")
 local T = EmberforgeTrackers
 local events
 for _, widget in ipairs(created) do
-    if widget.scripts.OnEvent then
+    if widget.scripts.OnEvent and widget.name ~= "EmberforgeTrackersMinimapButton" then
         events = widget
     end
 end
@@ -357,6 +357,13 @@ check(not editor.shown, "its close button closes it")       -- the loop clicked 
 editor:Show()
 SlashCmdList["EMBERFORGERUNEBARS"]()
 check(not editor.shown, "/runebars closes it again")
+
+-- The minimap button opens and closes the editor too.
+local mapButton = EmberforgeTrackersMinimapButton
+check(mapButton ~= nil, "a minimap button for the trackers")
+local wasShown = editor.shown
+mapButton.scripts.OnClick(mapButton, "LeftButton")
+check(editor.shown ~= wasShown, "the minimap button toggles the editor")
 
 if failures > 0 then
     print(failures .. " failed")

@@ -602,3 +602,86 @@ end)
 
 EmberforgeLog = { IsOn = function() return state.on end, State = state, Frame = frame, Marker = marker,
     Refresh = frame.Refresh }
+
+-- Minimap button: a scroll on the minimap's ring (drag it round; kept per character). Click opens the window,
+-- right-click starts or stops logging. A red dot on it while logging.
+do
+    local button = CreateFrame("Button", "EmberforgeLogMinimapButton", Minimap)
+    button:SetWidth(31)
+    button:SetHeight(31)
+    button:SetFrameStrata("MEDIUM")
+    button:SetFrameLevel(8)
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button:RegisterForDrag("LeftButton")
+    button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+    local back = button:CreateTexture(nil, "BACKGROUND")
+    back:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    back:SetWidth(20)
+    back:SetHeight(20)
+    back:SetPoint("TOPLEFT", 7, -5)
+    local icon = button:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture("Interface\\Icons\\INV_Scroll_03")
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    icon:SetWidth(18)
+    icon:SetHeight(18)
+    icon:SetPoint("TOPLEFT", 7, -6)
+    local border = button:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    border:SetWidth(53)
+    border:SetHeight(53)
+    border:SetPoint("TOPLEFT")
+    local live = button:CreateTexture(nil, "OVERLAY")
+    live:SetTexture("Interface\\COMMON\\Indicator-Red")
+    live:SetWidth(12)
+    live:SetHeight(12)
+    live:SetPoint("BOTTOMRIGHT", -3, 4)
+    live:Hide()
+
+    local function Place()
+        local angle = EmberforgeLogDB.minimapAngle or math.rad(235)
+        button:ClearAllPoints()
+        button:SetPoint("CENTER", Minimap, "CENTER", 80 * math.cos(angle), 80 * math.sin(angle))
+    end
+    local function Drag()
+        local x, y = GetCursorPosition()
+        local scale = Minimap:GetEffectiveScale()
+        local cx, cy = Minimap:GetCenter()
+        EmberforgeLogDB.minimapAngle = math.atan2(y / scale - cy, x / scale - cx)
+        Place()
+    end
+    button:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", Drag) end)
+    button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+    button:SetScript("OnClick", function(_, mouse)
+        if mouse == "RightButton" then
+            Send(state.on and "OFF" or "ON")
+        elseif frame:IsShown() then
+            frame:Hide()
+        else
+            frame:Show()
+        end
+    end)
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:AddLine("Emberforge Log")
+        GameTooltip:AddLine(state.on and "Logging is on." or "Logging is off.", 1, 1, 1)
+        GameTooltip:AddLine("Click: open the log window", 0.7, 0.7, 0.7)
+        GameTooltip:AddLine(state.on and "Right-click: stop logging" or "Right-click: start logging", 0.7, 0.7, 0.7)
+        GameTooltip:AddLine("Drag: move this button", 0.7, 0.7, 0.7)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    button:SetScript("OnEvent", Place)
+    button:RegisterEvent("PLAYER_LOGIN")
+    Place()
+
+    -- The red dot follows the window's refresh (logging turned on or off).
+    local refresh = frame.Refresh
+    function frame.Refresh(...)
+        if state.on then
+            live:Show()
+        else
+            live:Hide()
+        end
+        return refresh(...)
+    end
+end

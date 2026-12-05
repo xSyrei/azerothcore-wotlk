@@ -1990,3 +1990,66 @@ SlashCmdList["EMBERFORGERUNES"] = function(message)
 end
 SLASH_EMBERFORGERUNEBARS1 = "/runebars"
 SlashCmdList["EMBERFORGERUNEBARS"] = T.OpenEditor
+
+-- Minimap button: a rune on the minimap's ring (drag it round; kept for the account). Click opens the trackers'
+-- editor (/runebars).
+do
+    local button = CreateFrame("Button", "EmberforgeTrackersMinimapButton", Minimap)
+    button:SetWidth(31)
+    button:SetHeight(31)
+    button:SetFrameStrata("MEDIUM")
+    button:SetFrameLevel(8)
+    button:RegisterForDrag("LeftButton")
+    button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+    local back = button:CreateTexture(nil, "BACKGROUND")
+    back:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    back:SetWidth(20)
+    back:SetHeight(20)
+    back:SetPoint("TOPLEFT", 7, -5)
+    local icon = button:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture("Interface\\Icons\\INV_Misc_Rune_01")
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    icon:SetWidth(18)
+    icon:SetHeight(18)
+    icon:SetPoint("TOPLEFT", 7, -6)
+    local border = button:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    border:SetWidth(53)
+    border:SetHeight(53)
+    border:SetPoint("TOPLEFT")
+
+    local function Angle()
+        local db = type(EmberforgeTrackersDB) == "table" and EmberforgeTrackersDB or nil
+        return db and db.minimapAngle or math.rad(255)
+    end
+    local function Place()
+        local angle = Angle()
+        button:ClearAllPoints()
+        button:SetPoint("CENTER", Minimap, "CENTER", 80 * math.cos(angle), 80 * math.sin(angle))
+    end
+    local function Drag()
+        local x, y = GetCursorPosition()
+        local scale = Minimap:GetEffectiveScale()
+        local cx, cy = Minimap:GetCenter()
+        if type(EmberforgeTrackersDB) ~= "table" then
+            EmberforgeTrackersDB = {}
+        end
+        EmberforgeTrackersDB.minimapAngle = math.atan2(y / scale - cy, x / scale - cx)
+        Place()
+    end
+    button:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", Drag) end)
+    button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+    button:SetScript("OnClick", function() T.OpenEditor() end)
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:AddLine("Rune Trackers")
+        GameTooltip:AddLine("The bars that track your rune's build-up.", 1, 1, 1)
+        GameTooltip:AddLine("Click: open the trackers' editor (/runebars)", 0.7, 0.7, 0.7)
+        GameTooltip:AddLine("Drag: move this button", 0.7, 0.7, 0.7)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    button:SetScript("OnEvent", Place)
+    button:RegisterEvent("PLAYER_LOGIN")
+    Place()
+end

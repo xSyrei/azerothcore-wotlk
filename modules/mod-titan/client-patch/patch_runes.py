@@ -125,6 +125,7 @@ ALL_SCHOOLS = 0x7F
 EFFECT_SCHOOL_DAMAGE = 2
 TARGET_UNIT_TARGET_ENEMY = 6
 DURATION_10S, DURATION_20S, DURATION_3S, DURATION_INFINITE = 1, 18, 27, 21
+DURATION_16S, DURATION_18S = 387, 85        # SpellDuration.dbc
 RANGE_VISION = 6                                    # 100 yards: a bolt flies to whoever the script names
 PROC_DONE_MELEE_SPELL, PROC_DONE_MAGIC_SPELL_NEGATIVE = 0x10, 0x10000
 PROC_DONE_MELEE_AUTO_ATTACK, PROC_TAKEN_MELEE_ATTACKS = 0x4, 0x8 | 0x20     # swings; swings and melee abilities
@@ -863,7 +864,7 @@ SPELLS += [
          'Fireball on the Broken Core collapses it and gives every enemy it hits a new Sunshard.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**harmful(90951, 'Sunshard', 'Ability_Mage_LivingBomb', 'A Sunshard: Frostbolt fractures it.',
-               DURATION_15S, aura(AURA_DUMMY, 1, 0), FIRE, key='Sunshard')},
+               DURATION_10S, aura(AURA_DUMMY, 1, 0), FIRE, key='Sunshard')},
     strike(90953, 'Shatter', 'Spell_Frost_FrostNova', FROSTFIRE),
     look(90954, 'Shatter', 'Spell_Frost_FrostNova', VISUAL_FROST_NOVA),
     strike(90955, 'Second Sunrise', 'Spell_Fire_SoulBurn', FROSTFIRE),
@@ -1564,8 +1565,8 @@ SPELLS += [
          'power, and 75% of that on up to 4 others, and leaves Sunlight '
          'again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91321, 'Sunlight', 'Ability_Druid_EclipseOrange', 'Your Starfire on this target collides with it.',
-            DURATION_8S, aura(AURA_DUMMY, 1, 0), NATURE),
-    harmful(91322, 'Moonlight', 'Ability_Druid_Eclipse', 'Your Wrath on this target flares.', DURATION_8S,
+            DURATION_18S, aura(AURA_DUMMY, 1, 0), NATURE),
+    harmful(91322, 'Moonlight', 'Ability_Druid_Eclipse', 'Your Wrath on this target flares.', DURATION_18S,
             aura(AURA_DUMMY, 1, 0), ARCANE),
     strike(91323, 'Lunar Collision', 'Ability_Druid_Eclipse', ARCANE, VISUAL_LUNAR_ECLIPSE),
     strike(91324, 'Solar Flare', 'Ability_Druid_EclipseOrange', NATURE, VISUAL_SOLAR_ECLIPSE),
@@ -1751,19 +1752,19 @@ SPELLS += [
     strike(91424, 'Wild Embers', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
     strike(91425, 'Blazing Rake', 'Ability_Druid_Disembowel', FIRE, VISUAL_SCORCH),
     strike(91426, 'Molten Bite', 'Ability_Druid_FerociousBite', FIRE, VISUAL_SCORCH),
-    {**buff(91427, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Movement speed increased by 20%.', DURATION_3S,
+    {**buff(91427, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Movement speed increased by 20%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
+     'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
     {**buff(91428, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Your next Shred gives 10 Energy back.',
-            DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
+            DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+     'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
          'Fire Blast works in Cat Form. On an enemy bleeding from your Rake or Rip, it ignites Cinder Wound: 70% of '
          'your attack power plus 100% of your spell power as Fire damage over 6 sec. Flame Shock turns your next Claw '
          'into Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
-            DURATION_10S, aura(AURA_DUMMY, 1, 0), FROST),
+            DURATION_16S, aura(AURA_DUMMY, 1, 0), FROST),
     strike(91443, 'Shatter', 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
     dot(91444, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(91445, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST),
@@ -1932,12 +1933,13 @@ SPELLS += [
     strike(91488, 'Crimson Strike', 'Spell_Deathknight_BloodPresence', SHADOW, VISUAL_SHADOW_BOLT_HIT),
     # Blood Boil while bound: the client checks a Blood rune itself ("Not enough runes") whatever the server
     # waives, so the rune puts this in its place: Rage and a cooldown, the script casting the Hero's Blood Boil.
-    tank_action(91544, 'Blood Boil', 'Spell_DeathKnight_BloodBoil',
-                'Boils the blood of all enemies within 10 yards (your Blood Boil), linking up to 5 of them to you. '
+    tank_action(91544, 'Crimson Communion', 'Spell_DeathKnight_BloodBoil',
+                'Your Blood Boil, boiling the blood of all enemies within 10 yards and linking up to 5 of them to you. '
                 'Costs Rage instead of a Blood rune.', 6000, gcd=True),
     buff(91490, 'Rune of Red Communion', COMMUNION_ICON,
-         'Blood Boil links up to 5 enemies to you, and 22.5% of the damage you deal them heals you. Blood Strike on a '
-         'linked enemy hits it harder and the other linked enemies too. Death Strike becomes Sanguine Recall.',
+         'Blood Boil becomes Crimson Communion, linking up to 5 enemies to you, and 22.5% of the damage you deal them '
+         'heals you. Blood Strike on a linked enemy hits it harder and the other linked enemies too. Death Strike '
+         'becomes Sanguine Recall.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     # Primal Worldwarden: the totem and its anchor, Worldguard, the three commands, Magma Lash, Striding Heart and
     # Stoneblood Lash.
@@ -2299,8 +2301,8 @@ SPELLS += [
     # The Duelist.
     buff(91835, 'Loaded Steel', 'Ability_Rogue_SabreSlash',
          'Your next Sabre Slash deals 15% more and strikes one more enemy.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(91836, 'Loaded Powder', 'Spell_Fire_Fireball', 'Your next Pistol Shot explodes.', DURATION_8S,
-         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(91836, 'Loaded Powder', 'Spell_Fire_Fireball', 'Your next Pistol Shot explodes (a stack each).', DURATION_8S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     strike(91837, 'Powder Blast', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
     strike(91838, 'Storm Pistol', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
     buff(91839, 'Marked Shot', 'Ability_Hunter_SniperShot', 'Your next Sabre Slash deals 25% more damage.',
@@ -2447,7 +2449,7 @@ SPELLS += [
          'damage.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93316, 'Hungering Rift', RIFT_ICON,
-            'A rift hungers here, lashing this enemy and its caster\'s Corruption targets near it.', DURATION_12S,
+            'A rift hungers here, lashing this enemy and its caster\'s Corruption targets near it.', DURATION_6S,
             aura(AURA_DUMMY, 1, 0), SHADOW),
     strike(93317, 'Rift Lash', RIFT_ICON, SHADOW),
     dot(93318, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW, DURATION_6S, 'Shadow damage every second.'),
@@ -2463,7 +2465,7 @@ SPELLS += [
          'Strike and Icy Touch on them build Gale Force; at 5, Obliterate unleashes the Howling Storm on every marked '
          'enemy.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    harmful(93341, 'Northwind', NORTH_ICON, 'The Northwind gale shreds this enemy every second.', DURATION_8S,
+    harmful(93341, 'Northwind', NORTH_ICON, 'The Northwind gale shreds this enemy every second.', DURATION_18S,
             aura(AURA_DUMMY, 1, 0), FROST),
     strike(93342, 'Rimeblade', 'Spell_Frost_FrostBolt02', FROST),
     strike(93343, 'Howling North', 'Spell_DeathKnight_EmpowerRuneBlade2', FROST),
@@ -2478,8 +2480,8 @@ SPELLS += [
     strike(93350, 'Northwind Gale', 'Spell_Frost_ArcticWinds', FROST),
     dot(93351, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(93352, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST),
-    {**buff(93353, 'Northern Endurance', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 10%.', DURATION_6S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 10, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
+    {**buff(93353, 'Northern Endurance', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 10%.', DURATION_5S,
+            {1: aura(AURA_MOD_INCREASE_SPEED, 10, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
     buff(93354, 'Gale Force', 'Spell_Frost_ArcticWinds',
          'The Northwind gale howls 8% harder for each stack. At 5, your next Obliterate on a marked enemy unleashes '
          'the Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),

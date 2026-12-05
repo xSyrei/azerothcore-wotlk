@@ -3533,12 +3533,15 @@ namespace
     constexpr float PISTOL_AP = 1.1f, HEAVY_CALIBER = 1.4f, GUNSLINGER_SHARE = 0.65f, SCATTER_SHARE = 0.5f;
     constexpr float LOADED_STEEL = 1.15f, POWDER_AND_STEEL = 1.3f, LOADED_STEEL_SPLASH = 0.4f, MARKED_SHOT = 1.25f;
     constexpr float EVISCERATE_STEP = 0.1f, EVISCERATE_MOST = 0.5f, EYES_STEP = 0.15f, EYES_MOST = 0.75f;
-    constexpr float POWDER_AP = 0.2f, POWDER_SP = 0.2f, FLAME_PISTOL = 1.35f, LOADED_POWDER = 1.25f;
+    constexpr float POWDER_AP = 0.2f, POWDER_SP = 0.2f, FLAME_PISTOL = 1.35f;
+    // Loaded Powder: a Fire Blast loads 2 explosions instead of 1, waiting 16 sec instead of 8.
+    constexpr uint8 LOADED_POWDER_LOADS = 2;
+    constexpr int32 LOADED_POWDER_MS = 16000;
     constexpr float STORM_PISTOL_POWER = 0.25f, FROZEN_POWDER_AP = 0.2f, HEALING_POWDER_POWER = 0.3f;
     constexpr float ARCANE_POWDER = 1.25f;
     constexpr float SWEEPING_RADIUS = 5.0f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
     constexpr float POWDER_RADIUS = 8.0f, FROZEN_POWDER_RADIUS = 6.0f;
-    constexpr std::size_t SCATTER_TARGETS = 3, POWDER_TARGETS = 3, LOADED_POWDER_TARGETS = 5;
+    constexpr std::size_t SCATTER_TARGETS = 3, POWDER_TARGETS = 3, FLAME_PISTOL_TARGETS = 5;
     constexpr std::size_t FROZEN_POWDER_TARGETS = 3;
     // Broadside (35 Energy, 12 sec, a finishing move): 3 pistol blasts 0.25 sec apart, each 45% of attack power
     // plus 7% a combo point to its target and up to 7 more within 8 yards (its tooltip shows each point's).
@@ -11778,8 +11781,9 @@ namespace
     }
 
     // A Silver Ward of fresh (before rune power; Tempered Ward 40% more) on the ally, added to what is left of the
-    // last, 400% of spell power at most, 15 sec; worth: the Vigils it gives as it breaks (the Nova's none, Echoing
-    // Vigil half: the most of what it holds).
+    // last, 400% of spell power at most or fresh itself if more (a Nova or Greater Aegis spending many Vigils keeps
+    // all it lays: the cap only stops small Wards piling up), 15 sec; worth: the Vigils it gives as it breaks (the
+    // Nova's none, Echoing Vigil half: the most of what it holds).
     void LaySilverWard(Player* player, Unit* ally, float fresh, float worth)
     {
         if (fresh <= 0.0f || !player->HasAura(SPELL_RUNE_SILVER_AEGIS))
@@ -11790,7 +11794,8 @@ namespace
         bool held = ally->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID()) != nullptr;
         State::SilverWard& ward = state.Wards[ally->GetGUID()];
         ward.Worth = held ? std::max(ward.Worth, worth) : worth;
-        AddWard(player, ally, SPELL_SILVER_WARD, fresh, SilverPower(player) * WARD_MOST, SILVER_WARD_MS);
+        float most = std::max(SilverPower(player) * WARD_MOST, fresh);
+        AddWard(player, ally, SPELL_SILVER_WARD, fresh, most, SILVER_WARD_MS);
         AuraEffect* laid = ally->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID());
         ward.Size = laid ? float(laid->GetAmount()) : 0.0f;
         ward.HalfGiven = false;
@@ -12594,7 +12599,7 @@ namespace
     }
 
     // A spell of the Hero's landing with the Magma Heart (its first rank; crit: a critical hit): Chain Lightning and
-    // Lightning Bolt on a Flame Shocked enemy a Magma (Overcharge's crit 3, Fulgurite's Lightning Bolt 2), Earthen
+    // Lightning Bolt on a Flame Shocked enemy a Magma (Overcharge's crit 2 more, Fulgurite's Lightning Bolt 2), Earthen
     // Core's Earth Shock 3, Lava Burst there the eruption.
     void MagmaHit(Player* player, Unit* target, uint32 firstRank, bool crit)
     {
@@ -12605,13 +12610,14 @@ namespace
             case SPELL_LIGHTNING_BOLT:
                 if (!shocked)
                     break;
+            {
+                uint8 magma = firstRank == SPELL_LIGHTNING_BOLT && HasMagmaMarker(player, MOD_MAGMA_FULGURITE)
+                    ? FULGURITE_MAGMA : 1;
                 if (crit && HasMagmaMarker(player, MOD_MAGMA_OVERCHARGE))
-                    AddMagma(player, OVERCHARGE_MAGMA);
-                else if (firstRank == SPELL_LIGHTNING_BOLT && HasMagmaMarker(player, MOD_MAGMA_FULGURITE))
-                    AddMagma(player, FULGURITE_MAGMA);
-                else
-                    AddMagma(player, 1);
+                    magma += OVERCHARGE_MAGMA - 1;
+                AddMagma(player, magma);
                 break;
+            }
             case TankRunes::SPELL_EARTH_SHOCK:
                 if (shocked && HasMagmaMarker(player, MOD_MAGMA_EARTHEN))
                     AddMagma(player, EARTHEN_MAGMA);
@@ -16746,11 +16752,16 @@ namespace
         }
     }
 
-    // A Fire Blast hit: Loaded Powder, the next Pistol Shot within 8 sec explodes. (Arcane Powder answers Pistol
-    // Shot itself, Arcane Shot's button while the rune is bound: FirePistol.)
+    // A Fire Blast hit: Loaded Powder, the next Pistol Shot within 8 sec explodes (the option Loaded Powder: the
+    // next 2 within 16 sec, the buff's stacks). (Arcane Powder answers Pistol Shot itself, Arcane Shot's button while
+    // the rune is bound: FirePistol.)
     void DuelistStrike(Player* player, uint32 firstRank)
     {
-        if (firstRank == SPELL_FIRE_BLAST)
+        if (firstRank != SPELL_FIRE_BLAST)
+            return;
+        if (HasDuelistMarker(player, MOD_LOADED_POWDER))
+            SetHeroStacks(player, player, SPELL_LOADED_POWDER, LOADED_POWDER_LOADS, LOADED_POWDER_MS);
+        else
             Renew(player, SPELL_LOADED_POWDER);
     }
 
@@ -16808,16 +16819,18 @@ namespace
         }
         if (Knows(player, SPELL_SINISTER_STRIKE) || player->HasSpell(SPELL_SABRE_SLASH))
             Renew(player, SPELL_LOADED_STEEL);
-        if (player->HasAura(SPELL_LOADED_POWDER))
+        if (Aura* powder = player->GetAura(SPELL_LOADED_POWDER))
         {
-            player->RemoveAurasDueToSpell(SPELL_LOADED_POWDER);
+            if (powder->GetStackAmount() > 1)
+                powder->SetStackAmount(powder->GetStackAmount() - 1);
+            else
+                powder->Remove();
             bool flame = HasDuelistMarker(player, MOD_FLAME_PISTOL);
-            bool loaded = HasDuelistMarker(player, MOD_LOADED_POWDER);
             float blast = (ap * POWDER_AP + float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) * POWDER_SP)
                 * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE)
-                * (flame ? FLAME_PISTOL : loaded ? LOADED_POWDER : 1.0f);
+                * (flame ? FLAME_PISTOL : 1.0f);
             for (Unit* enemy : EnemiesIn(player, Circle(target->GetPosition(), POWDER_RADIUS),
-                flame || loaded ? LOADED_POWDER_TARGETS : POWDER_TARGETS))
+                flame ? FLAME_PISTOL_TARGETS : POWDER_TARGETS))
                 Strike(player, enemy, SPELL_POWDER_BLAST, blast);
         }
         if (HasDuelistMarker(player, MOD_STORM_PISTOL) && player->GetAuraOfRankedSpell(SPELL_LIGHTNING_SHIELD, me))

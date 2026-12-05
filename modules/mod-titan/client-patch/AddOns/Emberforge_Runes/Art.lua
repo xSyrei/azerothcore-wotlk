@@ -1587,8 +1587,8 @@ EmberforgeRunesArt = {
                 "The Sabre Slash after a Pistol Shot deals 30% more instead of 15%.",
                 "Eviscerate while Opening Shot is ready makes your next Pistol Shot " ..
                         "deal 15% more per combo point instead of 10% (up to 75%).",
-                "Fire Blast's powder explosion deals 25% more and hits up to 5 enemies " ..
-                        "instead of 3. It does not add to Flame Pistol.",
+                "A Fire Blast hit loads 2 powder explosions instead of 1, and they wait " ..
+                        "16 sec instead of 8: each of your next 2 Pistol Shots explodes.",
                 "Pistol Shot on your Hunter's Mark target makes your next Sabre Slash " ..
                         "within 6 sec deal 25% more damage.",
                 "Pistol Shot on an enemy with your Frost Fever bursts for 20% of your " ..
@@ -1843,11 +1843,11 @@ EmberforgeRunesArt = {
             hue = { 1, 0.341, 0.384 },
             inner = { 0.98, 0.863, 0.871 },
             built = true,
-            core = "**Blood Boil** links up to **5** enemies to you for 10 sec; **22.5%** " ..
-                    "of the damage you deal them heals you. **Blood Strike** on a linked " ..
-                    "enemy adds **Crimson Strike** and a **Communion Pulse** to the other " ..
-                    "links. **Death Strike** becomes **Sanguine Recall**: Shadow damage to " ..
-                    "every link and an absorb.",
+            core = "**Crimson Communion** (Blood Boil) links up to **5** enemies to you " ..
+                    "for 10 sec; **22.5%** of the damage you deal them heals you. **Blood " ..
+                    "Strike** on a linked enemy adds **Crimson Strike** and a **Communion " ..
+                    "Pulse** to the other links. **Death Strike** becomes **Sanguine " ..
+                    "Recall**: Shadow damage to every link and an absorb.",
             asks = {
                 "How your links hold",
                 "What your strikes on links add",
@@ -1873,12 +1873,12 @@ EmberforgeRunesArt = {
             texts = {
                 "Your selected enemy deals you 5% less damage while it is linked and " ..
                         "within 20 yards of you.",
-                "Blood Boil links up to 8 enemies instead of 5, and the rune's own " ..
-                        "damage to linked enemies is 12% higher.",
+                "Crimson Communion links up to 8 enemies instead of 5, and the rune's " ..
+                        "own damage to linked enemies is 12% higher.",
                 "Links last 15 sec instead of 10 and reach 30 yards instead of 20, and " ..
                         "Crimson Strike deals 80% of your attack power instead of 55%.",
-                "Blood Boil also puts your Corruption on one enemy it links (your " ..
-                        "selected enemy first), once every 18 sec.",
+                "Crimson Communion also puts your Corruption on one enemy it links " ..
+                        "(your selected enemy first), once every 18 sec.",
                 "Mangle (Bear) on a linked enemy also deals Crimson Strike and sends a " ..
                         "Communion Pulse, as Blood Strike does (sharing its once every 2 sec).",
                 "Blood Reclamation heals you for 27% of the damage instead of 22.5%.",

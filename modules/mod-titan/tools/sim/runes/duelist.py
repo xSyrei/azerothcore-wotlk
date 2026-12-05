@@ -45,10 +45,11 @@ FROZEN_POWDER_EVERY, EFFICIENT_EVERY = 8.0, 6.0
 PISTOL_AP, HEAVY_CALIBER, GUNSLINGER_SHARE, SCATTER_SHARE = 1.1, 1.4, 0.65, 0.5     # rework: 0.6 -> 1.1
 LOADED_STEEL, POWDER_AND_STEEL, LOADED_STEEL_SPLASH, MARKED_SHOT = 1.15, 1.3, 0.4, 1.25
 EVISCERATE_STEP, EVISCERATE_MOST, EYES_STEP, EYES_MOST = 0.1, 0.5, 0.15, 0.75
-POWDER_AP, POWDER_SP, FLAME_PISTOL, LOADED_POWDER = 0.2, 0.2, 1.35, 1.25
+POWDER_AP, POWDER_SP, FLAME_PISTOL = 0.2, 0.2, 1.35
+LOADED_POWDER_LOADS, LOADED_POWDER_SECONDS = 2, 16.0   # Loaded Powder: a Fire Blast loads 2, for 16 sec
 STORM_PISTOL_POWER, FROZEN_POWDER_AP = 0.25, 0.2
 ARCANE_POWDER, ARCANE_POWDER_SECONDS = 1.25, 12.0   # runes.cpp:1801; 91843 lasts 12 sec (patch_runes.py)
-POWDER_TARGETS, LOADED_POWDER_TARGETS, FROZEN_POWDER_TARGETS = 3, 5, 3
+POWDER_TARGETS, FLAME_PISTOL_TARGETS, FROZEN_POWDER_TARGETS = 3, 5, 3
 SCATTER_IN_CONE = 2             # of the 4 others (approximation)
 BROADSIDE_BLASTS, BROADSIDE_AP, BROADSIDE_AP_PER_POINT, BROADSIDE_TARGETS = 3, 0.45, 0.07, 8   # rework: 0.3, 0.05
 BROADSIDE_COOLDOWN = 12.0       # 91371's (patch_runes.py); rework: 20
@@ -143,13 +144,14 @@ def simulate(sim, picks):
             sim.hit('Pistol Shot (Scattershot)', shot * SCATTER_SHARE, 'physical', 'spell',
                     targets=min(SCATTER_IN_CONE, others), rune=True, crit=0.0)
         st['steel_until'] = sim.t + BUFF_SECONDS
-        if st['powder_until'] > sim.t:
-            st['powder_until'] = -1.0
-            flame, loaded = pick(0, 'Flame Pistol'), pick(1, 'Loaded Powder')
-            blast = (p.attack_power * POWDER_AP + p.spell_power * POWDER_SP) * (FLAME_PISTOL if flame else
-                                                                             LOADED_POWDER if loaded else 1.0)
+        if st['powder_until'] > sim.t and st.get('powder_loads', 1) > 0:
+            st['powder_loads'] = st.get('powder_loads', 1) - 1
+            if st['powder_loads'] <= 0:
+                st['powder_until'] = -1.0
+            flame = pick(0, 'Flame Pistol')
+            blast = (p.attack_power * POWDER_AP + p.spell_power * POWDER_SP) * (FLAME_PISTOL if flame else 1.0)
             sim.hit('Powder Blast', blast, 'fire', 'spell', rune=True,
-                    targets=LOADED_POWDER_TARGETS if flame or loaded else POWDER_TARGETS)
+                    targets=FLAME_PISTOL_TARGETS if flame else POWDER_TARGETS)
         if pick(0, 'Storm Pistol'):                                     # Lightning Shield on before the pull
             sim.hit('Storm Pistol', max(p.spell_power, D.effect(SS, 0)) * STORM_PISTOL_POWER, 'nature', 'spell',
                     rune=True)
@@ -192,7 +194,9 @@ def simulate(sim, picks):
         sim.hit('Fire Blast', (D.effect(FIRE_BLAST, 0) + D.coefficient(FIRE_BLAST) * p.spell_power) * PLAYER_POWER,
                 'fire', 'spell')
         if rune:
-            st['powder_until'] = sim.t + 8.0
+            loaded = pick(1, 'Loaded Powder')
+            st['powder_until'] = sim.t + (LOADED_POWDER_SECONDS if loaded else 8.0)
+            st['powder_loads'] = LOADED_POWDER_LOADS if loaded else 1
 
     def arcane_shot(sim):
         sim.hit('Arcane Shot', (D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * p.attack_power) * PLAYER_POWER,

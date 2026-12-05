@@ -2,6 +2,22 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-05: Rune fixes and minimap buttons
+
+- **Minimap buttons for the Combat Log and the Rune Trackers.** Two new round buttons sit on the minimap's edge
+  beside the other Emberforge buttons. The Log button opens the log window (right-click starts or stops logging; a
+  red dot shows while it logs), and the Trackers button opens the tracker editor. Drag either one around the
+  minimap to move it.
+- **Silver Aegis: a big ward is no longer cut down.** A Silver Ward larger than the usual cap now keeps its full
+  size instead of being trimmed to the cap.
+- **Duelist: Loaded Powder reworked.** A Fire Blast hit now loads 2 powder explosions instead of 1 and they wait
+  16 sec instead of 8, so each of your next 2 Pistol Shots explodes. Flame Pistol and Loaded Powder now work
+  together: with Flame Pistol, each loaded explosion is the bigger Flame Pistol blast that hits up to 5 enemies.
+- **Magma Heart: Overcharge and Fulgurite add up.** A Lava Burst crit with both now gives the Magma of each.
+- **Buff timers match the rune.** Sunshard, Sunlight and Moonlight, Northwind, Northern Endurance, Frozen Prey,
+  Hungering Rift and both Ember Rush buffs showed the wrong time left on their icons; they now show the real one.
+- **Red Communion's Blood Boil is now Crimson Communion**, so it no longer shares its name with the plain spell.
+
 ## 2026-12-05: Rune descriptions a new player can follow
 
 - **Every Legendary Rune's words are rewritten.** Each rune's description, its 15 options, its builds and its in-game

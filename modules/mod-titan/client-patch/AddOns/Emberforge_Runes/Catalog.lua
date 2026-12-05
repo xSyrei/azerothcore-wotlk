@@ -1521,8 +1521,8 @@ EmberforgeRunesCatalog = {
           text = "Eviscerate while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point " ..
               "instead of 10% (up to 75%)." },
         { name = "Loaded Powder",
-          text = "Fire Blast's powder explosion deals 25% more and hits up to 5 enemies instead of 3. It does not " ..
-              "add to Flame Pistol." },
+          text = "A Fire Blast hit loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each " ..
+              "of your next 2 Pistol Shots explodes." },
         { name = "Marked Shot",
           text = "Pistol Shot on your Hunter's Mark target makes your next Sabre Slash within 6 sec deal 25% more " ..
               "damage." },
@@ -1810,20 +1810,20 @@ EmberforgeRunesCatalog = {
       builtFrom = "Blood Boil (Crimson Communion)",
       spentWith = "Blood Strike and Sanguine Recall (Death Strike)",
       resource = "Crimson Links, 5 at once",
-      core = "Blood Boil costs 20 Rage instead of a Blood rune and has a 6 sec cooldown. It links up to 5 enemies " ..
-          "it hits to you for 10 sec: your selected enemy first, then the nearest. A new link past 5 replaces your " ..
-          "oldest (never your selected enemy). Blood Reclamation: in combat, 22.5% of all the damage you deal to " ..
-          "linked enemies heals you, gathered and healed once a second (at most 9% of your maximum health each " ..
-          "second). Blood Strike on a linked enemy also deals Crimson Strike to it, 55% of your attack power as " ..
-          "Shadow damage, and, once every 2 sec, sends a Communion Pulse: 30% of your attack power as Shadow damage " ..
-          "to every other linked enemy within 20 yards. Blood Strike on a linked enemy with your Corruption makes " ..
-          "it last 1 sec longer (up to 4 sec more), once every 2 sec. Death Strike becomes Sanguine Recall (18 sec " ..
-          "cooldown, free, off the global cooldown; needs a linked enemy within 20 yards): each linked enemy in " ..
-          "range takes 30% of your attack power as Shadow damage, and you get an absorb of 9% of your maximum " ..
-          "health, plus 1.5% for each linked enemy past the first (15% at most), for 5 sec. NPC attacks never " ..
-          "critically strike you, and your taunt (Taunt, Growl, Dark Command or Righteous Defense) becomes " ..
-          "Challenge (free, 30 yards, 8 sec cooldown).",
-      loop = "Blood Boil to link the pack, Blood Strike a linked enemy, Sanguine Recall before a big hit.",
+      core = "Blood Boil becomes Crimson Communion: 20 Rage instead of a Blood rune, a 6 sec cooldown. It links up " ..
+          "to 5 enemies it hits to you for 10 sec: your selected enemy first, then the nearest. A new link past 5 " ..
+          "replaces your oldest (never your selected enemy). Blood Reclamation: in combat, 22.5% of all the damage " ..
+          "you deal to linked enemies heals you, gathered and healed once a second (at most 9% of your maximum " ..
+          "health each second). Blood Strike on a linked enemy also deals Crimson Strike to it, 55% of your attack " ..
+          "power as Shadow damage, and, once every 2 sec, sends a Communion Pulse: 30% of your attack power as " ..
+          "Shadow damage to every other linked enemy within 20 yards. Blood Strike on a linked enemy with your " ..
+          "Corruption makes it last 1 sec longer (up to 4 sec more), once every 2 sec. Death Strike becomes " ..
+          "Sanguine Recall (18 sec cooldown, free, off the global cooldown; needs a linked enemy within 20 yards): " ..
+          "each linked enemy in range takes 30% of your attack power as Shadow damage, and you get an absorb of 9% " ..
+          "of your maximum health, plus 1.5% for each linked enemy past the first (15% at most), for 5 sec. NPC " ..
+          "attacks never critically strike you, and your taunt (Taunt, Growl, Dark Command or Righteous Defense) " ..
+          "becomes Challenge (free, 30 yards, 8 sec cooldown).",
+      loop = "Crimson Communion to link the pack, Blood Strike a linked enemy, Sanguine Recall before a big hit.",
       spells = {
         ["Death Strike"] = "Becomes Sanguine Recall.",
         ["Blood Boil"] = "Crimson Communion: links up to 5 enemies it hits to you for 10 sec. Costs 20 Rage and " ..
@@ -1835,14 +1835,14 @@ EmberforgeRunesCatalog = {
         { name = "Sovereign Bond",
           text = "Your selected enemy deals you 5% less damage while it is linked and within 20 yards of you." },
         { name = "Bloodbound Court",
-          text = "Blood Boil links up to 8 enemies instead of 5, and the rune's own damage to linked enemies is 12% " ..
-              "higher." },
+          text = "Crimson Communion links up to 8 enemies instead of 5, and the rune's own damage to linked enemies " ..
+              "is 12% higher." },
         { name = "Long Veins",
           text = "Links last 15 sec instead of 10 and reach 30 yards instead of 20, and Crimson Strike deals 80% of " ..
               "your attack power instead of 55%." },
         { name = "Corrupt Communion",
-          text = "Blood Boil also puts your Corruption on one enemy it links (your selected enemy first), once " ..
-              "every 18 sec." },
+          text = "Crimson Communion also puts your Corruption on one enemy it links (your selected enemy first), " ..
+              "once every 18 sec." },
         { name = "Thorned Communion",
           text = "Mangle (Bear) on a linked enemy also deals Crimson Strike and sends a Communion Pulse, as Blood " ..
               "Strike does (sharing its once every 2 sec)." },

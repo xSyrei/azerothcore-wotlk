@@ -132,7 +132,7 @@ def simulate(sim, picks):
             amount *= TEMPERED if has('Tempered Ward') else 1.0
             old = next((s for s in shields[a] if s['ward'] and s['until'] > sim.t + 1e-9), None)
             if old:
-                room = max(0.0, WARD_CAP * power - old['left'])
+                room = max(0.0, max(WARD_CAP * power, amount) - old['left'])     # a big Ward keeps all it lays
                 old['left'] += min(room, amount)
                 old['until'] = sim.t + seconds
                 old['half'] = old['left'] * 0.5
