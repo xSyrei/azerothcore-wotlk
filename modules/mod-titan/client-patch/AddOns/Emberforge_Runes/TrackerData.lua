@@ -31,7 +31,7 @@ T.CATALOG = {
     [32] = { { name = "Marked", color = { 0.6, 0.6, 0.85 }, kind = "time" } },
     [33] = { { name = "Spectral Beasts", color = { 0.45, 0.85, 0.7 } } },
     [34] = { { name = "Insight", color = { 0.75, 0.45, 1 }, marks = { { 3, "Unbound" } } } },
-    [35] = { { name = "Icicles", color = FROST } },
+    [35] = { { name = "Splinters", color = FROST } },
     [36] = { { name = "Phoenix Ember", color = FIRE, kind = "time" } },
     [37] = { { name = "Arcane Orb", color = { 0.7, 0.5, 1 }, kind = "ready" } },
     [38] = { { name = "Star", color = HOLY } },

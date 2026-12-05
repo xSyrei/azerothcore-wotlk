@@ -1284,14 +1284,16 @@ def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, 
 
 def exported_model(*args, export, base, size=None, scale=1.0, center=False, offset=(0.0, 0.0, 0.0), turn=0.0,
                    trail_height=0.3, lifetime=0.4, duration=1000, fade=None, two_sided=False, max_texture=None,
-                   sequence=None, billboard=()):
+                   sequence=None, billboard=(), rotate=(0.0, 0.0)):
     """A spell effect model from a wow.export model (OBJ + JSON + PNGs in the folder export): a spell
     missile (SpellVisual's missile model) or a model a kit attaches (chest, head...).
 
     Called as exported_model([trail texture,] out_dir, name, client_dir, export=..., base=...):
 
     - the model scaled to size yards across (or by scale), its middle moved to the origin if center, then
-      moved by offset (yards: x forward, y left, z up), turning about Z every turn seconds (0: still); each
+      turned by rotate (degrees: a pitch about Y, then a yaw about Z) and moved by offset (yards: x forward, y
+      left, z up), turning about Z every turn seconds (0: still; on a global sequence, so every model turning
+      as often keeps in step with the others); each
       texture unit with its first texture (at most max_texture pixels a side), its material (retail's blend
       mode 7 drawn additive; two_sided: both faces), its tint and its scrolling (texture transforms, on
       global sequences; their lengths are the last key's time, wow.export not exporting them);
@@ -1316,7 +1318,17 @@ def exported_model(*args, export, base, size=None, scale=1.0, center=False, offs
     hi = [max(p[i] for p in positions) for i in range(3)]
     factor = size / max(h - l for l, h in zip(lo, hi)) if size else scale
     middle = [(l + h) / 2 if center else 0.0 for l, h in zip(lo, hi)]
-    positions = [tuple((c - m) * factor + o for c, m, o in zip(p, middle, offset)) for p in positions]
+    pitch, yaw = (math.radians(a) for a in rotate)
+
+    def turned(v):
+        x, y, z = v
+        x, z = x * math.cos(pitch) + z * math.sin(pitch), -x * math.sin(pitch) + z * math.cos(pitch)
+        return x * math.cos(yaw) - y * math.sin(yaw), x * math.sin(yaw) + y * math.cos(yaw), z
+
+    positions = [tuple(c + o for c, o in zip(turned([(c - m) * factor for c, m in zip(p, middle)]), offset))
+                 for p in positions]
+    if any(rotate):
+        normals = [turned(n) for n in normals]
 
     # Textures: the ones the texture units draw, then the trail.
     units = info['skin']['textureUnits']

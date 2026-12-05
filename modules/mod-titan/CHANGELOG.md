@@ -2,6 +2,26 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-05: Splintered Crown rework and fuller rune descriptions
+
+- **The Splintered Crown now builds to a Crown Volley.** Frostbolt still forms Icicles (40% of its damage, 1 sec
+  later) and Ice Lance still looses 2. Every Icicle that strikes now adds a **Splinter** to your crown, and you can
+  see them: a ring of small Icicles gathers above your head, one per Splinter. At **15 Splinters**, your next Ice
+  Lance unleashes the **Crown Volley**: the whole ring flies at once, 15 Icicles split among the target and every
+  enemy within 10 yards (a lone target takes them all). The Icicles tracker now counts Splinters (0 to 15) instead
+  of Icicles waiting, which never got past 2.
+- **New slots and 15 new options:** Formation (what forms more Icicles: Howling Blast, Icy Touch, Frost Shock,
+  Blizzard, Cone of Cold), Winter (how your Icicles strike: Glacial Spear, Splintering Ice, Permafrost, Deepening
+  Frostbite, Brittle) and Arctic Force (how the crown is unleashed: Avalanche, Shatterpoint, Frozen Field, Refreeze,
+  Cold Front). Cone of Cold and Blizzard no longer loose Icicles on their own: take their Formation option.
+  **Your Splintered Crown picks were cleared**: choose again.
+- **Rune descriptions can run longer.** The rune page's description now has room for up to three lines, and the
+  medallion, slots and options move down to make space. The Splintered Crown's description and options are the
+  first to use it.
+- Fixed: the Icicles' missile and the Echoing Thunder field, and the Phoenix and Satellite Orb looks and two Grave
+  grounds, shared effect slots, so one of each pair could show the wrong model.
+- Update your client patch.
+
 ## 2026-12-05: Rune Trackers window fixes
 
 - **The selected tracker in the list showed as an empty purple box.** Its icon, name and value now show on it.

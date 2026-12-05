@@ -659,10 +659,16 @@ utility or a tradeoff) take one pick each, from three.
     (`spell_titan_rune_arcane_missile` on Arcane Missiles' missile strikes 91208 for as much while `MindChannel` is
     set). Unbound Mind drops the channel (its auras prevented): the Insight missiles alone, every 0.3 sec (91207
     retired).
-  - **The Splintered Crown** (35; Ranged; Frostbolt; reworked): a Frostbolt hit forms an Icicle (the crown 91222
-    counts them, 5 at most), loosed 1 sec later for 40% of its damage (91221; shards and pierces 91228). Cold Front
-    and Cold Snap are family-3 cast-time modifiers (91227, 91811); the cleaving options' "alone" halves ask
-    `CrownAlone` (no other enemy within 8 yards).
+  - **The Splintered Crown** (35; Ranged; Frostbolt and Ice Lance; reworked twice): a Frostbolt hit forms an Icicle
+    (5 waiting at most), loosed 1 sec later for 40% of its damage (91221; Splintering Ice's shards 91228); Ice Lance
+    looses 2. Every Icicle through `IcicleStrike` leaves Frostbite (91810, 5 stacks with Deepening Frostbite) and
+    adds a Splinter (`AddSplinters`: 91222's stacks, the tracker, and the ring above the Hero's head: one hidden aura
+    an Icicle, 94960-94974, each its own small icicle model at its place on the ring, all turning together on a
+    global sequence). At 15 the next Ice Lance unleashes the Crown Volley (`CrownVolley`: 15 Icicles, 91223, flying
+    from the ring 50 ms apart, the ring emptying as they go). Formation options hook Howling Blast, Cone of Cold,
+    Frost Shock, Icy Touch (`CrownFormation`) and Blizzard (`HailTick`); Frozen Field lays Frost Trap's ice (91224)
+    and ticks in `CrownFieldTick` (91225, its slow 91811); Cold Front is a family-3 cast-time modifier (91227, 2
+    charges). Picks cleared once by `titan_runes_zz_extended_reset12.sql`.
   - **Phoenix Wake** (36; Ranged; Pyroblast and Fire Blast): Pyroblast's Ember (91241) holds its damage; Fire Blast
     on its host calls the phoenix (910125, retail's Phoenix Flames bird): it dives from 8 yards above the Hero onto
     the host (FlightTick), burning what it passes over, and strikes it for 50%; its impact (`PhoenixImpact`) hits
@@ -749,10 +755,7 @@ utility or a tradeoff) take one pick each, from three.
     `titan_runes_zz_extended_reset2.sql`): markers 91795 (Crown), 91820 (Duelist), 91845 (Ember's), new spells after
     each. Our cores' numbers stay where above the document's (the Icicle's 30% of the Frostbolt, Pistol Shot's 60%,
     Cinder Wound's 150% AP + 100% SP); the Duelist takes its cadence (every third Slash) and 10 Energy.
-    - Crown: Ice Lance (`CrownIceLance`), Cone of Cold (`CrownCone`, 5 a cast: the extended hit script's counter),
-      Blizzard (`spell_titan_rune_blizzard_hit` on its damage spells, `HailTick`); every Icicle through
-      `IcicleStrike` (Frostbite 91810, Deep Freeze's count and 91813, Permafrost 91226, Cold Front, Gathering
-      Blizzard 91812: Icicles on the next Ice Lance). Cold Snap 91811.
+    - Crown: since reworked again (Splinters and the Crown Volley, above).
     - Duelist: Loaded Steel 91835 after a Pistol Shot (`SabreBonus` spends it), Dead Aim 91844 (Eviscerate with
       Opening Shot, `titan_runes_duelist_finisher`), Loaded Powder 91836 (Fire Blast) and its Powder Blast 91837.
       Broadside stays, without options.

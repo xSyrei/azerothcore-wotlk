@@ -124,8 +124,8 @@ EmberforgeRunesArt = {
                 "Damage: Judgment's bonus in the aura is a whole tick instead of half. " ..
                         "The aura keeps dealing damage.",
                 "Healing: the aura no longer deals damage; each second it heals every " ..
-                        "injured party member in range for 75% of a support pulse, and " ..
-                        "your Flash Heal on the most injured heals 30% more, once every 8 sec.",
+                        "injured party member in range for 75% of a support pulse, and your " ..
+                        "Flash Heal on the most injured heals 30% more, once every 8 sec.",
                 "The aura's damage generates 50% more threat. Needs a damaging " ..
                         "Manifestation (Sanctified Condemnation or Radiant Judgment).",
                 "An enemy hit by 3 ticks in a row has its movement speed reduced by 15% " ..
@@ -931,70 +931,69 @@ EmberforgeRunesArt = {
             hue = { 0.651, 0.98, 1 },
             inner = { 0.91, 0.965, 1 },
             built = true,
-            core = "Each **Frostbolt** that hits forms an **Icicle**: **40%** of its " ..
-                    "damage, 1 sec later. **Ice Lance**, **Cone of Cold** and **Blizzard** " ..
-                    "loose Icicles too; each leaves **Frostbite**.",
+            core = "**Frostbolt** forms an **Icicle** above you that strikes its target 1 " ..
+                    "sec later for **40%** of its damage; **Ice Lance** looses **2 " ..
+                    "Icicles** at its target. Every Icicle that strikes leaves " ..
+                    "**Frostbite** and adds a **Splinter** to your crown. At **15 " ..
+                    "Splinters**, your next **Ice Lance** unleashes the **Crown Volley**: " ..
+                    "**15 Icicles** split among its target and every enemy near it.",
             asks = {
-                "What the Icicles are",
-                "Winter's interaction",
-                "What they leave behind",
+                "What forms more Icicles",
+                "How your Icicles strike",
+                "How the crown is unleashed",
             },
             abilities = {
-                "Spear",
-                "Ice Lance",
-                "Cone of Cold",
-                "Blizzard",
-                "Splinter",
-                "Ice Lance",
-                "Cone of Cold",
-                "Blizzard",
-                "Fire Blast",
+                "Howling Blast",
                 "Icy Touch",
-                "Freeze",
-                "Ice Lance",
-                "Cone of Cold",
+                "Frost Shock",
                 "Blizzard",
-                "Front",
+                "Cone of Cold",
+                "Frostbolt",
+                "Icicles",
+                "Icicles",
+                "Frostbite",
+                "Icicles",
+                "Crown Volley",
+                "Crown Volley",
+                "Crown Volley",
+                "Crown",
+                "Frostbolt",
             },
             texts = {
-                "Frostbolt's Icicles deal 35% more: 54% of the Frostbolt's damage.",
-                "Ice Lance's two Icicles deal 35% of your spell power each instead of " ..
-                        "25%. The second also leaves a Frost wound of 20% of your spell power " ..
-                        "over 4 sec.",
-                "Cone of Cold looses 2 Icicles at each enemy it hits (up to 5), 15% of " ..
-                        "your spell power each. Alone, every third Frostbolt forms one more " ..
-                        "Icicle.",
-                "Blizzard looses an Icicle every second instead of every 2, each 15% of " ..
-                        "your spell power. Alone, Frostbolt's Icicles deal 25% more.",
-                "Frostbolt's Icicles also hit up to 2 other enemies within 8 yards for " ..
-                        "half their damage. Alone, they deal 30% more.",
-                "When both of Ice Lance's Icicles hit, your next Frostbolt within 6 sec " ..
-                        "casts 25% faster.",
-                "Your Frostbolt deals 25% more to an enemy in your Frostbite, and Cone " ..
-                        "of Cold's Icicles 30% more.",
-                "Each Frostbolt or Blizzard Icicle that strikes adds an Icicle to your " ..
-                        "next Ice Lance (8 sec, up to 3 more).",
-                "Fire Blast on an enemy in your Frostbite erupts in an Icicle: 60% of " ..
-                        "your spell power to it and up to 2 other enemies within 6 yards, once " ..
-                        "every 8 sec.",
-                "After your Icy Touch hits, your next 2 Frostbolts within 10 sec each " ..
-                        "form one more Icicle at 70% damage.",
-                "Every fifth Icicle that strikes an enemy freezes its heart: your next " ..
-                        "Frostbolt deals 40% more.",
-                "Ice Lance's second Icicle leaves Glacial Wound: 55% of your spell " ..
-                        "power over 6 sec. A new wound keeps what is left of the last.",
-                "Your Icicles slow their enemy by 20% for 3 sec; a Frostbolt Icicle on " ..
-                        "a slowed enemy deals 40% more.",
-                "Blizzard's and Cone of Cold's Icicles also hit up to 2 other enemies " ..
-                        "within 6 yards for 40% of their damage. Alone, Frostbolt's Icicles " ..
-                        "deal 30% more.",
-                "Every sixth Icicle strike makes your next Frostbolt within 5 sec " ..
-                        "instant. Ice Lance's two Icicles count as two.",
+                "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of " ..
+                        "your spell power each.",
+                "Icy Touch forms 2 Icicles above you: 1 sec later they strike its " ..
+                        "target for 25% of your spell power each.",
+                "Frost Shock looses 2 Icicles at its target, 25% of your spell power " ..
+                        "each, and each adds 2 Splinters instead of 1.",
+                "Every second of Blizzard's channel looses an Icicle at the enemy it " ..
+                        "damaged with the most health, 20% of your spell power.",
+                "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of " ..
+                        "your spell power each.",
+                "Frostbolt's Icicles deal 50% more: 60% of the Frostbolt's damage.",
+                "Your Icicles also hit up to 2 other enemies within 8 yards for half " ..
+                        "their damage. With no other enemy that close, they deal 30% more " ..
+                        "instead. Not the Crown Volley's.",
+                "Your Icicles slow their enemy by 20% for 3 sec and deal 25% more to a " ..
+                        "slowed enemy.",
+                "Frostbite stacks up to 5 times: your Frostbolt and Ice Lance deal 10% " ..
+                        "more to that enemy for each stack beyond the first (60% more at 5).",
+                "Your Icicles deal 50% more to a rooted or frozen enemy (Frost Nova, " ..
+                        "Freeze) and to one below 35% health.",
+                "The Crown Volley's Icicles deal 16% of your spell power each instead " ..
+                        "of 10%.",
+                "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 75% " ..
+                        "more each.",
+                "The Crown Volley freezes the ground where it strikes for 6 sec: " ..
+                        "enemies within 8 yards of it take 10% of your spell power every second " ..
+                        "and are slowed by 50%.",
+                "After the Crown Volley, your crown starts again with 5 Splinters.",
+                "The Crown Volley makes your next 2 Frostbolts within 15 sec instant.",
             },
             slots = {
                 "Formation",
                 "Winter",
-                "Aftermath",
+                "Arctic Force",
             },
         },
         [36] = {
@@ -3028,8 +3027,8 @@ EmberforgeRunesArt = {
                         "2 Radiance.",
                 "Your Rejuvenation's ticks can be critical (the Wings and the Blessing " ..
                         "follow); every two critical ticks give a Radiance.",
-                "Every heal of your Prayer of Mending gives a Radiance, critical or not: " ..
-                        "its first as well as each jump.",
+                "Every heal of your Prayer of Mending gives a Radiance, critical or " ..
+                        "not: its first as well as each jump.",
                 "Swiftmend is always critical, and gives 2 Radiance.",
                 "Wings of the Light always releases, and reaches up to 4 allies.",
                 "Guardian's Blessing heals for your Ancestral Awakening's share more " ..
@@ -3476,10 +3475,11 @@ EmberforgeRunesArt = {
             hue = { 0.604, 0.914, 1 },
             inner = { 0.906, 0.953, 1 },
             built = true,
-            core = "**Bind Spell School** (spellbook, General tab) binds any **damage spell** " ..
-                    "to your weapons: each melee hit adds a **Spellstrike** of its school, each " ..
-                    "melee ability stores a **Spellbound** stack, and the stacks cast it faster " ..
-                    "and harder, up to **instant**. At 15 it is **Unleashed**.",
+            core = "**Bind Spell School** (spellbook, General tab) binds any **damage " ..
+                    "spell** to your weapons: each melee hit adds a **Spellstrike** of its " ..
+                    "school, each melee ability stores a **Spellbound** stack, and the " ..
+                    "stacks cast it faster and harder, up to **instant**. At 15 it is " ..
+                    "**Unleashed**.",
             asks = {
                 "How the blade stores casting",
                 "How the Bound Spell is cast",
@@ -3505,16 +3505,22 @@ EmberforgeRunesArt = {
             texts = {
                 "A critical melee ability adds 2 stacks.",
                 "Your auto attacks have a 30% chance to add a stack.",
-                "Blink, Charge, Intercept, Shadowstep or Fel Rush adds 3 stacks (you need one of them).",
+                "Blink, Charge, Intercept, Shadowstep or Fel Rush adds 3 stacks (you " ..
+                        "need one of them).",
                 "Each stack stores 1 sec of casting (1.25 sec at 10 or more).",
                 "Your stacks last 40 sec, and Unleashed leaves you 3.",
                 "A Bound Spell that spends stacks deals 100% of your attack power more.",
                 "Unleashed casts your Bound Spell again 1 sec later, at 50%.",
-                "Unleashed resets Bind Spell School; binding another school gives 2 stacks.",
-                "Your Spellstrikes also hit up to 2 more enemies within 8 yards for 20%.",
-                "A Bound Spell that spends stacks deals damage as if your spell power were 75% higher.",
-                "After a Bound Spell cast from your stacks, your swings are 20% faster for 6 sec.",
-                "Each stack spent makes your Spellstrikes 4% stronger for 10 sec (40% at most).",
+                "Unleashed resets Bind Spell School; binding another school gives 2 " ..
+                        "stacks.",
+                "Your Spellstrikes also hit up to 2 more enemies within 8 yards for " ..
+                        "20%.",
+                "A Bound Spell that spends stacks deals damage as if your spell power " ..
+                        "were 75% higher.",
+                "After a Bound Spell cast from your stacks, your swings are 20% faster " ..
+                        "for 6 sec.",
+                "Each stack spent makes your Spellstrikes 4% stronger for 10 sec (40% " ..
+                        "at most).",
                 "Unleashed in another school than your last Unleashed deals 30% more.",
                 "Unleashed shields you for 30% of its damage for 10 sec.",
                 "Your Spellstrikes heal you for 10% of their damage.",

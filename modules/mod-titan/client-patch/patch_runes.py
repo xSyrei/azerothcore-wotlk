@@ -102,13 +102,13 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
 - five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Insight 91201, Insight
   Missile 91202, Arcane Echo 91203-91204, Mind Unbound 91205, Mental Reserves 91206, Unbound Mind's missile 91207),
-  the Splintered Crown 91220 (Icicle 91221, the crown 91222, Splinter Volley 91223, Frost Wound 91224-91225, Winter's
-  Grasp 91226, Cold Front 91227, Ice Splinter 91228), Phoenix Wake 91240 (Ember 91241, flight 91242, the phoenix's
-  aura 91243, Scorched Earth 91244-91245, Clinging Embers 91246-91247, Rebirth 91248 and its look 91259, Ashen Flock
-  91249), Astral Horizon 91260 (the Orb's aura 91261, Orb Bolt 91262, Wandering Star 91263, Prismatic Lance 91264,
-  Supernova 91265 and its look 91269, Astral Remnant 91266-91267), Guiding Light 91280 (the star 91281, its pulse
-  91282 and arrival 91283, its flight's look 91284, Sheltering Light 91285, Gentle Passage 91286, Afterglow 91287,
-  Parting Grace 91288-91289).
+  the Splintered Crown 91220 (Icicle 91221, the Splinters 91222, the Crown Volley's Icicle 91223, Frozen Field
+  91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228; the ring of Icicles 94960-94974), Phoenix
+  Wake 91240 (Ember 91241, flight 91242, the phoenix's aura 91243, Scorched Earth 91244-91245, Clinging Embers
+  91246-91247, Rebirth 91248 and its look 91259, Ashen Flock 91249), Astral Horizon 91260 (the Orb's aura 91261,
+  Orb Bolt 91262, Wandering Star 91263, Prismatic Lance 91264, Supernova 91265 and its look 91269, Astral Remnant
+  91266-91267), Guiding Light 91280 (the star 91281, its pulse 91282 and arrival 91283, its flight's look 91284,
+  Sheltering Light 91285, Gentle Passage 91286, Afterglow 91287, Parting Grace 91288-91289).
 """
 
 import math
@@ -1245,7 +1245,7 @@ ARCANE_BLAST_FLAG, FROSTBOLT_FLAG, PYROBLAST_FLAG, FIREBALL_FLAG = 0x20000000, 0
 DURATION_5S, DURATION_8S, DURATION_12S, DURATION_15S = 28, 31, 29, 8
 VISUAL_ARCANE_MISSILE, VISUAL_ICE_LANCE, VISUAL_FIRE_BLAST = 268, 7906, 143
 VISUAL_ARCANE_BARRAGE, VISUAL_ARCANE_HIT, VISUAL_PRAYER_JUMP = 9947, 13635, 9425
-FX_ICE_CROWN = 54                       # Spells\\Ice_Precast_Uber_Head: Frostbolt's ice about the head
+FROST_TRAP_GROUND = 3759                # Frost Trap Aura's SpellVisual: ice on the ground
 FX_MAGIC_HAND = 272                     # Spells\\Magic_PreCast_Hand: arcane light in the hands
 FX_ARCANE_POWER_CHEST = 2122            # spells\\arcanepower_state_chest: Arcane Power's swirl
 FX_ARCANE_EXPLOSION_BASE = 734          # Spells\\ArcaneExplosion_Base: Arcane Explosion's ring
@@ -1289,17 +1289,19 @@ SPELLS += [
     # The Splintered Crown.
     buff(91220, 'Rune of the Splintered Crown', CROWN_ICON,
          'A Frostbolt that hits forms an Icicle above you: 1 sec later it strikes the same enemy for 40% of the '
-         'Frostbolt\'s damage. Up to 5 wait at once.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Frostbolt\'s damage. Ice Lance looses 2 Icicles at its target. Every Icicle that strikes leaves Frostbite '
+         'and adds a Splinter to your crown; at 15, your next Ice Lance unleashes the Crown Volley: 15 Icicles split '
+         'among its target and the enemies near it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     missile(91221, 'Icicle', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 30.0),
-    shown(91222, 'Splintered Crown', CROWN_ICON, 'Icicles waiting to strike.', DURATION_INFINITE, key='FrostCrown'),
-    quickening(91223, 'Splinter Volley', 'Spell_Frost_FrostBolt02', 'Your next Frostbolt casts 10% faster.',
-               DURATION_5S, FROSTBOLT_FLAG, 10, charges=1),
-    dot(91224, 'Frost Wound', 'Spell_Frost_IceStorm', FROST, DURATION_6S, 'Frost damage every second.'),
-    strike(91225, 'Frost Wound', 'Spell_Frost_IceStorm', FROST),
+    shown(91222, 'Splintered Crown', CROWN_ICON,
+          'Splinters gathered. At 15, your next Ice Lance unleashes the Crown Volley.', DURATION_INFINITE),
+    missile(91223, 'Crown Volley', CROWN_ICON, FROST, VISUAL_ICE_LANCE, 30.0),
+    {**ground(91224, 'Frozen Field', 'Spell_Frost_FrostShock', None, DURATION_6S), 'visual': None},
+    strike(91225, 'Frozen Field', 'Spell_Frost_FrostShock', FROST),
     harmful(91226, 'Permafrost', 'Spell_Frost_FrostShock', 'Movement speed reduced by 20%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -20, 0), FROST),
-    quickening(91227, 'Cold Front', 'Spell_Frost_ColdHearted', 'Your next Frostbolt is instant.', DURATION_5S,
-               FROSTBOLT_FLAG, 100, charges=1),
+    quickening(91227, 'Cold Front', 'Spell_Frost_ColdHearted', 'Your next 2 Frostbolts are instant.', DURATION_15S,
+               FROSTBOLT_FLAG, 100, charges=2),
     missile(91228, 'Ice Splinter', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 36.0),
     # Phoenix Wake.
     buff(91240, 'Rune of Phoenix Wake', PHOENIX_ICON,
@@ -1359,12 +1361,15 @@ SPELLS += [
             {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_3S, 'SpellVisual': VISUAL_DASH}},
 ]
-# Their Arcane Echo's, Frost Wound's and Clinging Embers' ticks, their strikes: no crits of their own.
+# Their Arcane Echo's and Clinging Embers' ticks, their strikes: no crits of their own.
 for _spell in SPELLS:
-    if _spell['id'] in (91204, 91225, 91245, 91247, 91263, 91267):
+    if _spell['id'] in (91204, 91245, 91247, 91263, 91267):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-# The crown shows how many Icicles wait (up to 5).
-next(spell for spell in SPELLS if spell['id'] == 91222)['set']['StackAmount'] = 5
+# The crown shows its Splinters (up to 15); Frostbite stacks (Deepening Frostbite: up to 5).
+next(spell for spell in SPELLS if spell['id'] == 91222)['set']['StackAmount'] = 15
+# Frozen Field's ground: Frost Trap's ice (its look only).
+next(spell for spell in SPELLS if spell['id'] == 91224)['set']['SpellVisual'] = FROST_TRAP_GROUND
+next(spell for spell in SPELLS if spell['id'] == 91224).pop('visual')
 # Unbound Mind's missiles strike critically as Arcane Missiles' own do.
 next(spell for spell in SPELLS if spell['id'] == 91207)['set']['AttributesEx2'] = 0
 # Mental Reserves: a mage spell's modifier (its family's).
@@ -1388,9 +1393,6 @@ VISUALS.update({
     'MindUnbound': {'copy': 32, 'id': 16791, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (15730, {KIT_CHEST: FX_ARCANE_POWER_CHEST, KIT_LEFT_HAND: FX_MAGIC_HAND,
                           KIT_RIGHT_HAND: FX_MAGIC_HAND, KIT_BASE: 0, 'sound': None, 'procs': False})}},
-    # Icicles waiting: Frostbolt's ice about the head (the crown).
-    'FrostCrown': {'copy': 32, 'id': 16792, 'clear': ('precast', 'cast', 'impact'), 'kits': {
-        'state': (15731, {KIT_HEAD: FX_ICE_CROWN, KIT_CHEST: 0, KIT_BASE: 0, 'sound': None, 'procs': False})}},
     # The Orb's remnant: Arcane Explosion's ring, lingering.
     'AstralRemnant': {'copy': 9735, 'id': 16793, 'clear': ('precast', 'cast', 'state', 'area'), 'kits': {
         'persistent': (15732, {KIT_BASE: FX_ARCANE_EXPLOSION_BASE, KIT_WORLD: 0, 'procs': False})}},
@@ -1413,7 +1415,7 @@ FROZEN_ORB_BOLT, ICE_LANCE_MISSILE_SOUND, ICICLE_DROP = 15082, 3256, 3.0
 EFFECTS.update({
     # The icicle as a missile: exported_model's (the Fel Barrage ball's path, which flies; a missile built by the
     # creature converter showed nothing), from its glTF's mesh (gltf_to_wowexport.py) and a sidecar written for it.
-    'IcicleMissile': {'model': 'MAGE_Icicle', 'effect': 7157, 'shape': 'missile', 'textures': (),
+    'IcicleMissile': {'model': 'MAGE_Icicle', 'effect': 8926, 'shape': 'missile', 'textures': (),
                       'options': {'export': 'MAGE_IcicleObj', 'base': 'mage_icicle', 'size': 1.3, 'center': True,
                                   'two_sided': True}},
     'ArcaneOrbRetail': {'model': 'MAGE_ArcaneOrb', 'effect': 7158, 'shape': 'retail', 'textures': (),
@@ -1421,10 +1423,10 @@ EFFECTS.update({
                                     'center': True, 'spin': 3.0, 'lift': 1.2}},
     # Satellite's Orb: the same, circling whatever wears it 4 yards out (a turn every 4 sec), drawn by the client
     # itself (a creature steered around the Hero by the server stuttered).
-    'ArcaneOrbSatellite': {'model': 'MAGE_ArcaneOrbSatellite', 'effect': 7160, 'shape': 'retail', 'textures': (),
+    'ArcaneOrbSatellite': {'model': 'MAGE_ArcaneOrbSatellite', 'effect': 8927, 'shape': 'retail', 'textures': (),
                            'options': {'export': 'MAGE_ArcaneOrb/mage_arcaneorb_missile_fallback.gltf',
                                        'scale': 0.375, 'center': True, 'spin': 4.0, 'orbit': 4.0}},
-    'PhoenixRetail': {'model': 'MAGE_PhoenixFlames', 'effect': 7159, 'shape': 'retail', 'textures': (),
+    'PhoenixRetail': {'model': 'MAGE_PhoenixFlames', 'effect': 8928, 'shape': 'retail', 'textures': (),
                       'options': {'export': 'MAGE_PhoenixFlames/7fx_mage_phoenixsflames_missile.gltf', 'scale': 0.5,
                                   'center': True}},
 })
@@ -1444,9 +1446,31 @@ VISUALS.update({
     'PhoenixForm': {'copy': 32, 'id': 16799, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (15737, {KIT_BASE: 'PhoenixRetail', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
 })
+# The crown's ring (94960-94974): an Icicle above the Hero's head a Splinter, 15 about a circle, each its own hidden
+# aura (the server shows as many as there are Splinters) and model: the Icicles' icicle, small, upright and leaning
+# out, at its place on the ring; all turn together once every 12 sec (on a global sequence: in step). The Crown
+# Volley's Icicles fly from there (CrownVolleyBolt: the Icicles' bolt from 2.3 yards up, not 3).
+CROWN_RING, CROWN_RING_RADIUS, CROWN_RING_HEIGHT, CROWN_RING_SIZE, CROWN_RING_TURN = 15, 0.5, 0.45, 0.32, 12.0
+CROWN_RING_LEAN, CROWN_VOLLEY_DROP = -70.0, 2.3
+EFFECTS.update({f'CrownIcicle{_i}': {
+    'model': f'MAGE_CrownIcicle{_i}', 'effect': 8910 + _i, 'shape': 'model', 'textures': (),
+    'options': {'export': 'MAGE_IcicleObj', 'base': 'mage_icicle', 'size': CROWN_RING_SIZE, 'center': True,
+                'rotate': (CROWN_RING_LEAN, 360.0 * _i / CROWN_RING),
+                'offset': (round(CROWN_RING_RADIUS * math.cos(2 * math.pi * _i / CROWN_RING), 4),
+                           round(CROWN_RING_RADIUS * math.sin(2 * math.pi * _i / CROWN_RING), 4), CROWN_RING_HEIGHT),
+                'turn': CROWN_RING_TURN, 'two_sided': True}} for _i in range(CROWN_RING)})
+VISUALS.update({f'CrownIcicle{_i}': {'copy': 32, 'id': 17070 + _i, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+    'state': (16020 + _i, {KIT_HEAD: f'CrownIcicle{_i}', KIT_CHEST: 0, KIT_BASE: 0, 'sound': None, 'procs': False})}}
+    for _i in range(CROWN_RING)})
+VISUALS['CrownVolleyBolt'] = {**VISUALS['IcicleBolt'], 'id': 17085,
+                              'set': {**VISUALS['IcicleBolt']['set'],
+                                      VISUAL_MISSILE_CAST_OFFSET + 2: CROWN_VOLLEY_DROP},
+                              'kits': {'impact': (16035, {KIT_CHEST: FX_ICE_LANCE_IMPACT, 'sound': None})}}
+SPELLS += [{**buff(94960 + _i, 'Splintered Crown', CROWN_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                   hidden=True), 'visual': f'CrownIcicle{_i}'} for _i in range(CROWN_RING)]
 for _spell in SPELLS:
-    _key = {91221: 'IcicleBolt', 91228: 'IcicleBolt', 91243: 'PhoenixForm', 91261: 'ArcaneOrbForm',
-            91268: 'SatelliteForm'}.get(_spell['id'])
+    _key = {91221: 'IcicleBolt', 91223: 'CrownVolleyBolt', 91228: 'IcicleBolt', 91243: 'PhoenixForm',
+            91261: 'ArcaneOrbForm', 91268: 'SatelliteForm'}.get(_spell['id'])
     if _key:
         _spell['visual'] = _key
 for _spell in SPELLS:
@@ -2055,9 +2079,9 @@ EXTENDED_MODIFIERS = [
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'),
                          ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
-    (91795, CROWN_ICON, [('Glacial Spear', 'Twin Fangs', 'Frozen Volley', 'Hailstorm Crown', 'Splintering Ice'),
-                         ('Cold Snap', 'Brittle Impact', 'Gathering Blizzard', 'Frostfire Fracture', 'Runic Rime'),
-                         ('Deep Freeze', 'Glacial Wound', 'Permafrost', 'Whiteout', 'Cold Front')]),
+    (91795, CROWN_ICON, [('Howling Icicles', 'Icy Grasp', 'Frost Shards', 'Hailstorm', 'Cone of Icicles'),
+                         ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Brittle'),
+                         ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
     (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Storm Pistol'),
                            ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Marked Shot', 'Frozen Powder'),
                            ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Healing Powder', 'Arcane Powder')]),
@@ -2222,13 +2246,10 @@ SPELLS += [
     strike(91788, 'Devouring Command', 'Spell_Shadow_ShadowBolt', SHADOW, VISUAL_SHADOW_BOLT),
     # The Splintered Crown.
     harmful(91810, 'Frostbite', 'Spell_Frost_FrostArmor',
-            'Your Frostbolt and Ice Lance deal 20% more to this target.', DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
-    quickening(91811, 'Cold Snap', 'Spell_Frost_IceShard', 'Your next Frostbolt casts 25% faster.', DURATION_6S,
-               FROSTBOLT_FLAG, 25, charges=1),
-    buff(91812, 'Gathering Blizzard', 'Spell_Frost_IceStorm', 'Your next Ice Lance looses one more Icicle a stack.',
-         DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
-    buff(91813, 'Deep Freeze', 'Spell_Frost_FrostBolt02', 'Your next Frostbolt deals 40% more damage.', DURATION_15S,
-         {1: aura(AURA_DUMMY, 1, 0)}),
+            'Your Frostbolt and Ice Lance deal 20% more to this target, 10% more for each stack beyond the first.',
+            DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
+    harmful(91811, 'Frozen Field', 'Spell_Frost_FrostShock', 'Movement speed reduced by 50%.', DURATION_2S,
+            aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
     # The Duelist.
     buff(91835, 'Loaded Steel', 'Ability_Rogue_SabreSlash',
          'Your next Sabre Slash deals 15% more and strikes one more enemy.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -2448,6 +2469,8 @@ SPELLS += [
          {1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 1, PHYSICAL)}, hidden=True),
 ]
 next(spell for spell in SPELLS if spell['id'] == 93384)['set']['ProcCharges'] = 2
+# Frostbite stacks (the Splintered Crown's Deepening Frostbite: up to 5).
+next(spell for spell in SPELLS if spell['id'] == 91810)['set']['StackAmount'] = 5
 # Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
 # Aimed Shot's cooldown, cost and family (its talents' cost and cooldown cuts); released, the script looses the
 # rune's shot (93382).
@@ -3282,9 +3305,9 @@ BORROWED_VISUALS = {
     785: (90831, 90986, 91179, 91480, 91486, 91487),  # Curse of the Elements: shadowy marks
     1263: (91203, 91302, 91325),  # Moonfire: Arcane damage over time
     # Clearcasting: empowerments
-    2736: (90701, 90707, 90987, 91180, 91201, 91206, 91223, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381,
+    2736: (90701, 90707, 90987, 91180, 91201, 91206, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381,
            91386, 91428, 91448, 91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744,
-           91811, 91812, 91835, 91836, 91839, 91843, 91844, 91865, 91887, 91888, 91913, 91915, 93090, 93095, 93269,
+           91835, 91836, 91839, 91843, 91844, 91865, 91887, 91888, 91913, 91915, 93090, 93095, 93269,
            93293),
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90844, 90865, 90926, 91178),  # Flash Heal: heals
@@ -3299,7 +3322,7 @@ BORROWED_VISUALS = {
     10692: (93265,),  # Living Bomb: a Fire mark
     11956: (90706, 90735, 91502, 91540),  # Sacred Shield: defences
     # Chains of Ice: Frost marks, slows and damage over time
-    12328: (90839, 91224, 91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 93221),
+    12328: (90839, 91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811, 93221),
     12994: (93190,),  # Riptide: the Wellspring
     13635: (91172,),  # Arcane hits
 }

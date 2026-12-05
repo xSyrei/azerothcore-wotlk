@@ -1194,25 +1194,29 @@ local BUILD_LAYOUTS = {
         columns = { { 340, 800, 1260 }, { 570, 1030 } } },
 }
 local OPTIONS_BOTTOM = 830                          -- the modifiers end above the buttons
+local SUMMARY_Y = 672                               -- the picks, once all three are made
 local SUBTITLE_WIDTH = 1440                         -- the rune's words, across the stage
+local SUBTITLE_TOP, SUBTITLE_LINES = 140, 3         -- where they start; at most this many lines
+local ONE_LINE_BOTTOM = 172                         -- where one line of them ends (the layouts are made for that)
 build.eyebrow = Eyebrow(build, 52, "Legendary Rune")
 build.title = Text(build, SERIF, 46, CREAM)
 At(build.title, W / 2, 104)
 build.subtitle = Text(build, SANS, 21, MUTED, "CENTER", SUBTITLE_WIDTH)
-At(build.subtitle, W / 2, 158)
--- The rune's words on one line where they can be (a smaller size, down to 16): a second line would run under the
--- medallion (the Extended Options' smaller one sits higher). Still two, they rise to clear it.
+build.subtitle:SetJustifyV("TOP")
+build.subtitle:SetPoint("TOP", stage, "TOPLEFT", W / 2, -SUBTITLE_TOP)
+-- The rune's words in full, up to 3 lines (a smaller size, down to 16, where more would be needed). What they take
+-- past one line moves everything under them down (the medallion, the slots, the modifiers): the shift returned.
 local function FitSubtitle()
-    local size = 21
-    local function TwoLines()
-        return (build.subtitle:GetStringHeight() or 0) > size * 1.5
+    local size = 20
+    local function Lines()
+        return math.floor((build.subtitle:GetStringHeight() or 0) / (size * 1.15) + 0.5)
     end
     build.subtitle:SetFont(SANS, size)
-    while size > 16 and TwoLines() do
+    while size > 16 and Lines() > SUBTITLE_LINES do
         size = size - 1
         build.subtitle:SetFont(SANS, size)
     end
-    At(build.subtitle, W / 2, TwoLines() and 146 or 158)
+    return math.max(0, math.floor(SUBTITLE_TOP + (build.subtitle:GetStringHeight() or 0) - ONE_LINE_BOTTOM + 0.5))
 end
 build.medal = Medal(build, 188)
 -- The lines from each slot to the medallion, one set a layout: dots along the way (the client draws no lines).
@@ -1230,7 +1234,8 @@ for per, layout in pairs(BUILD_LAYOUTS) do
             local k = (from + (to - from) * index / count) / length
             local dot = Tex(build, "BORDER")
             dot:SetTexture(1, 1, 1)
-            At(dot, node[1] + dx * k, node[2] + dy * k, 2, 2)
+            dot.x, dot.y = node[1] + dx * k, node[2] + dy * k
+            At(dot, dot.x, dot.y, 2, 2)
             dot:Hide()
             dots[#dots + 1] = dot
         end
@@ -1269,6 +1274,7 @@ for slot = 1, 3 do
     end)
     build.nodes[slot] = button
 end
+build.summary = Text(build, SANS, 22, MUTED, "CENTER", 1200)
 build.heading = Text(build, SERIF, 40, CREAM)
 build.ask = Text(build, SANS, 21, MUTED, "CENTER", 1100)
 -- The modifiers: up to 5 (the Extended Options'), each a column that grows down to its longest words (its row's
@@ -1320,11 +1326,13 @@ local function PerSlot(rune)
     return rune and rune.mods and #rune.mods >= 15 and 5 or 3
 end
 
--- The medallion, the slots, the heading and the modifiers' inner places, as the layout for per choices has them.
-local function PlaceBuild(per)
+-- The medallion, the slots, the heading and the modifiers' inner places, as the layout for per choices has them,
+-- shift points lower (the rune's words past one line).
+local function PlaceBuild(per, shift)
     local layout = BUILD_LAYOUTS[per] or BUILD_LAYOUTS[3]
-    build.layout = layout
-    local mx, my, size = layout.medal[1], layout.medal[2], layout.medal[3]
+    shift = shift or 0
+    build.layout, build.top = layout, layout.top + shift
+    local mx, my, size = layout.medal[1], layout.medal[2] + shift, layout.medal[3]
     At(build.medal, mx, my, size, size)
     build.medal.glow:SetWidth(size * 1.7)
     build.medal.glow:SetHeight(size * 1.7)
@@ -1334,6 +1342,7 @@ local function PlaceBuild(per)
         for _, dots in ipairs(lines) do
             for _, dot in ipairs(dots) do
                 if each == per then
+                    At(dot, dot.x, dot.y + shift, 2, 2)
                     dot:Show()
                 else
                     dot:Hide()
@@ -1342,15 +1351,16 @@ local function PlaceBuild(per)
         end
     end
     for slot, node in ipairs(build.nodes) do
-        local x, y = layout.nodes[slot][1], layout.nodes[slot][2]
+        local x, y = layout.nodes[slot][1], layout.nodes[slot][2] + shift
         At(node, x, y)
         At(node.label, x, y + layout.label)
         At(node.status, x, y + layout.status)
         At(node.lock, x, y + layout.status, 22, 22)
     end
     build.heading:SetFont(SERIF, layout.headingSize)
-    At(build.heading, W / 2, layout.heading)
-    At(build.ask, W / 2, layout.ask)
+    At(build.heading, W / 2, layout.heading + shift)
+    At(build.ask, W / 2, layout.ask + shift)
+    At(build.summary, W / 2, SUMMARY_Y + shift)
     for _, option in ipairs(build.options) do
         local head = layout.head
         option.radio:ClearAllPoints()
@@ -1366,8 +1376,6 @@ local function PlaceBuild(per)
 end
 PlaceBuild(3)
 
-build.summary = Text(build, SANS, 22, MUTED, "CENTER", 1200)
-At(build.summary, W / 2, 672)
 build.left = Pill(build, 280, 52, "Back to all runes", "navy")
 At(build.left, 270, 860)
 build.right = Pill(build, 280, 52, "Confirm modifier", "navy")
@@ -1678,9 +1686,9 @@ local function DrawOptions(runeId)
         end
         rows[#rows + 1] = row
     end
-    local room = OPTIONS_BOTTOM - layout.top
+    local room = OPTIONS_BOTTOM - build.top
     local tallest = {}
-    for _, size in ipairs({ 20, 18, 17, 16, 15 }) do
+    for _, size in ipairs({ 20, 18, 17, 16, 15, 14 }) do
         local total = 0
         for r, row in ipairs(rows) do
             tallest[r] = 0
@@ -1695,7 +1703,7 @@ local function DrawOptions(runeId)
             break
         end
     end
-    local y = layout.top
+    local y = build.top
     for r, row in ipairs(rows) do
         local height = math.max(#rows > 1 and 110 or 160, layout.head + tallest[r] + 14)
         for _, place in ipairs(row) do
@@ -1723,8 +1731,7 @@ ShowBuild = function()
     end
     build.title:SetText(ShortName(rune))
     build.subtitle:SetText(Plain((art.runes[runeId] or {}).core or rune.loop or ""))
-    FitSubtitle()
-    PlaceBuild(PerSlot(rune))
+    PlaceBuild(PerSlot(rune), FitSubtitle())
     build.medal:SetRune(rune)
     if view.diagnostics then
         FillDiagnostics(rune)

@@ -922,70 +922,66 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SplinteredCrown",
-      keywords = "mage frost frostbolt icicle ice shard pierce slow instant crown ice lance cone of cold blizzard " ..
-          "hailstorm frostbite fire blast icy touch",
-      slots = { "Formation", "Winter", "Aftermath" },
+      keywords = "mage frost frostbolt icicle ice shard splinter volley crown ice lance cone of cold blizzard " ..
+          "hailstorm frostbite howling blast icy touch frost shock slow frozen field avalanche",
+      slots = { "Formation", "Winter", "Arctic Force" },
       builtFrom = "Frostbolt",
-      spentWith = "The Icicles fire on their own",
-      resource = "Icicles, up to 5 waiting",
-      core = "A Frostbolt that hits forms an Icicle in the crown above you: 1 sec later it flies at the same enemy " ..
-          "for 40% of that Frostbolt's damage. Up to 5 wait at once; an Icicle whose target dies melts. Every " ..
-          "Icicle leaves Frostbite for 6 sec: your Frostbolt and Ice Lance deal 20% more to that enemy. Ice Lance: " ..
-          "a hit looses 2 Icicles at its target, 25% of your spell power each. Cone of Cold: an Icicle at each " ..
-          "enemy it hits (up to 5), 15% of your spell power. Blizzard: every 2 sec of its channel, an Icicle at " ..
-          "the enemy it damaged with the most health, 20% of your spell power. Alone: no other enemy within 8 " ..
-          "yards of the Icicle's target.",
-      loop = "Frostbolt, Ice Lance, Cone of Cold or Blizzard; the Icicles strike on their own.",
+      spentWith = "Ice Lance",
+      resource = "Splinters, up to 15",
+      core = "A Frostbolt that hits forms an Icicle in the crown above you: 1 sec later it strikes the same enemy " ..
+          "for 40% of that Frostbolt's damage (up to 5 wait at once; one whose target dies melts). Ice Lance: a hit " ..
+          "looses 2 Icicles at its target, 25% of your spell power each. Every Icicle that strikes leaves Frostbite " ..
+          "for 6 sec (your Frostbolt and Ice Lance deal 20% more to that enemy) and adds a Splinter to your crown, " ..
+          "shown as an Icicle in the ring above your head. At 15 Splinters, your next Ice Lance unleashes the Crown " ..
+          "Volley: the ring's 15 Icicles, 10% of your spell power each, split among its target and every enemy " ..
+          "within 10 yards of it (a lone target takes them all). The crown then starts again.",
+      loop = "Frostbolt to form Icicles, Ice Lance to loose them; at 15 Splinters, Ice Lance unleashes the crown.",
       mods = {
+        { name = "Howling Icicles",
+          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your spell power each." },
+        { name = "Icy Grasp",
+          text = "Icy Touch forms 2 Icicles above you: 1 sec later they strike its target for 25% of your spell " ..
+              "power each." },
+        { name = "Frost Shards",
+          text = "Frost Shock looses 2 Icicles at its target, 25% of your spell power each, and each adds 2 " ..
+              "Splinters instead of 1." },
+        { name = "Hailstorm",
+          text = "Every second of Blizzard's channel looses an Icicle at the enemy it damaged with the most health, " ..
+              "20% of your spell power." },
+        { name = "Cone of Icicles",
+          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your spell power each." },
         { name = "Glacial Spear",
-          text = "Frostbolt's Icicles deal 35% more: 54% of the Frostbolt's damage." },
-        { name = "Twin Fangs",
-          text = "Ice Lance's two Icicles deal 35% of your spell power each instead of 25%. The second also leaves " ..
-              "a Frost wound of 20% of your spell power over 4 sec." },
-        { name = "Frozen Volley",
-          text = "Cone of Cold looses 2 Icicles at each enemy it hits (up to 5), 15% of your spell power each. " ..
-              "Alone, every third Frostbolt forms one more Icicle." },
-        { name = "Hailstorm Crown",
-          text = "Blizzard looses an Icicle every second instead of every 2, each 15% of your spell power. Alone, " ..
-              "Frostbolt's Icicles deal 25% more." },
+          text = "Frostbolt's Icicles deal 50% more: 60% of the Frostbolt's damage." },
         { name = "Splintering Ice",
-          text = "Frostbolt's Icicles also hit up to 2 other enemies within 8 yards for half their damage. Alone, " ..
-              "they deal 30% more." },
-        { name = "Cold Snap",
-          text = "When both of Ice Lance's Icicles hit, your next Frostbolt within 6 sec casts 25% faster." },
-        { name = "Brittle Impact",
-          text = "Your Frostbolt deals 25% more to an enemy in your Frostbite, and Cone of Cold's Icicles 30% more." },
-        { name = "Gathering Blizzard",
-          text = "Each Frostbolt or Blizzard Icicle that strikes adds an Icicle to your next Ice Lance (8 sec, up " ..
-              "to 3 more)." },
-        { name = "Frostfire Fracture",
-          text = "Fire Blast on an enemy in your Frostbite erupts in an Icicle: 60% of your spell power to it and " ..
-              "up to 2 other enemies within 6 yards, once every 8 sec." },
-        { name = "Runic Rime",
-          text = "After your Icy Touch hits, your next 2 Frostbolts within 10 sec each form one more Icicle at 70% " ..
-              "damage." },
-        { name = "Deep Freeze",
-          text = "Every fifth Icicle that strikes an enemy freezes its heart: your next Frostbolt deals 40% more." },
-        { name = "Glacial Wound",
-          text = "Ice Lance's second Icicle leaves Glacial Wound: 55% of your spell power over 6 sec. A new wound " ..
-              "keeps what is left of the last." },
+          text = "Your Icicles also hit up to 2 other enemies within 8 yards for half their damage. With no other " ..
+              "enemy that close, they deal 30% more instead. Not the Crown Volley's." },
         { name = "Permafrost",
-          text = "Your Icicles slow their enemy by 20% for 3 sec; a Frostbolt Icicle on a slowed enemy deals 40% " ..
-              "more." },
-        { name = "Whiteout",
-          text = "Blizzard's and Cone of Cold's Icicles also hit up to 2 other enemies within 6 yards for 40% of " ..
-              "their damage. Alone, Frostbolt's Icicles deal 30% more." },
+          text = "Your Icicles slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy." },
+        { name = "Deepening Frostbite",
+          text = "Frostbite stacks up to 5 times: your Frostbolt and Ice Lance deal 10% more to that enemy for each " ..
+              "stack beyond the first (60% more at 5)." },
+        { name = "Brittle",
+          text = "Your Icicles deal 50% more to a rooted or frozen enemy (Frost Nova, Freeze) and to one below 35% " ..
+              "health." },
+        { name = "Avalanche",
+          text = "The Crown Volley's Icicles deal 16% of your spell power each instead of 10%." },
+        { name = "Shatterpoint",
+          text = "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 75% more each." },
+        { name = "Frozen Field",
+          text = "The Crown Volley freezes the ground where it strikes for 6 sec: enemies within 8 yards of it take " ..
+              "10% of your spell power every second and are slowed by 50%." },
+        { name = "Refreeze",
+          text = "After the Crown Volley, your crown starts again with 5 Splinters." },
         { name = "Cold Front",
-          text = "Every sixth Icicle strike makes your next Frostbolt within 5 sec instant. Ice Lance's two " ..
-              "Icicles count as two." },
+          text = "The Crown Volley makes your next 2 Frostbolts within 15 sec instant." },
       },
       builds = {
-        { name = "The Lancer", mods = { "Twin Fangs", "Cold Snap", "Glacial Wound" },
-          text = "Ice Lance after Ice Lance." },
-        { name = "The Storm", mods = { "Hailstorm Crown", "Gathering Blizzard", "Whiteout" },
-          text = "Blizzard on the pack, then the lance." },
-        { name = "The Frostfire", mods = { "Splintering Ice", "Frostfire Fracture", "Deep Freeze" },
-          text = "Frostbolt, Fire Blast, and the crown breaks." },
+        { name = "The Avalanche", mods = { "Howling Icicles", "Splintering Ice", "Avalanche" },
+          text = "Howling Blast through the pack, then the volley on all of it." },
+        { name = "The Spear", mods = { "Icy Grasp", "Glacial Spear", "Shatterpoint" },
+          text = "One enemy, one great volley." },
+        { name = "The Permafrost", mods = { "Frost Shards", "Permafrost", "Frozen Field" },
+          text = "Slow them, splinter them, freeze the ground under them." },
       },
     },
     { id = 36,
