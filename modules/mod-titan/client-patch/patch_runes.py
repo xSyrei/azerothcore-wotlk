@@ -1447,31 +1447,31 @@ VISUALS.update({
     'PhoenixForm': {'copy': 32, 'id': 16799, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (15737, {KIT_BASE: 'PhoenixRetail', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
 })
-# The crown's ring (94960-94974): an Icicle above the Hero's head a Splinter, each its own hidden aura (the server
-# shows as many as there are Splinters) and model: the Icicles' icicle, small, in a loose arc above and just behind
-# the head (from the Hero's left to right), each aimed where the Hero looks (a little up) and spinning about its own
-# length. Each is nudged at random (a fixed seed: the same every build) in place, size, aim and spin, so the crown
-# looks gathered rather than set out. The Crown Volley's Icicles fly from their own places in it (94975-94989: a
-# look each, CrownVolleyBolt<i>, from Icicle i's place as the ring empties); the volley's damage (91223) carries no
-# missile of its own, only the impact.
-CROWN_RING, CROWN_RING_RADIUS, CROWN_RING_HEIGHT, CROWN_RING_SIZE, CROWN_RING_SPIN = 15, 0.55, 0.15, 0.32, 2.0
-CROWN_RING_BACK, CROWN_RING_AIM = -0.05, -12.0
+# The crown's ring (94960-94974): an Icicle about the Hero a Splinter, each its own hidden aura (the server shows as
+# many as there are Splinters) and model: the Icicles' icicle, small, hovering in a half circle around the Hero's back
+# at shoulder height (from their left side, round the back, to their right; retail's Icicles), each aimed where the
+# Hero looks (a little up) and spinning about its own length. Each is nudged at random (a fixed seed: the same every
+# build) in place, height, size and spin, a little in aim, so the crown looks gathered rather than set out. The Crown
+# Volley's Icicles fly from their own places in it (94975-94989: a look each, CrownVolleyBolt<i>, from Icicle i's
+# place as the ring empties, and its landing); the volley's damage (91223) shows nothing of its own.
+CROWN_RING, CROWN_RING_RADIUS, CROWN_RING_HEIGHT, CROWN_RING_SIZE = 15, 0.65, -0.35, 0.32
+CROWN_RING_FROM, CROWN_RING_TO, CROWN_RING_AIM = 95.0, 265.0, -8.0     # degrees about the Hero (0: ahead, 90: left)
 CROWN_HEAD_HEIGHT = 2.15            # the head attachment's height over the Hero's feet (the volley's offsets), yards
 _crown_random = random.Random(35)
-CROWN_JITTER = [{'angle': _crown_random.uniform(-5.0, 5.0), 'radius': _crown_random.uniform(-0.09, 0.09),
-                 'height': _crown_random.uniform(-0.08, 0.08), 'back': _crown_random.uniform(-0.12, 0.08),
-                 'size': _crown_random.uniform(0.82, 1.15), 'aim': _crown_random.uniform(-8.0, 8.0),
-                 'yaw': _crown_random.uniform(-7.0, 7.0), 'spin': _crown_random.uniform(1.5, 2.7)}
-                for _ in range(CROWN_RING)]
+CROWN_JITTER = [{'angle': _crown_random.uniform(-4.0, 4.0), 'radius': _crown_random.uniform(-0.07, 0.07),
+                 'height': _crown_random.uniform(-0.14, 0.14), 'size': _crown_random.uniform(0.85, 1.15),
+                 'aim': _crown_random.uniform(-3.0, 3.0), 'yaw': _crown_random.uniform(-4.0, 4.0),
+                 'spin': _crown_random.uniform(1.5, 2.7)} for _ in range(CROWN_RING)]
 
 
 def _crown_arc(i):
-    """Where the ring's Icicle i sits: a loose arc from the Hero's left (15 degrees up) over the head to the right."""
+    """Where the ring's Icicle i sits (from the head attachment): a loose half circle round the Hero's back."""
     jitter = CROWN_JITTER[i]
-    angle = math.radians(15.0 + 150.0 * i / (CROWN_RING - 1) + jitter['angle'])
+    angle = math.radians(CROWN_RING_FROM + (CROWN_RING_TO - CROWN_RING_FROM) * i / (CROWN_RING - 1)
+                         + jitter['angle'])
     radius = CROWN_RING_RADIUS + jitter['radius']
-    return (round(CROWN_RING_BACK + jitter['back'], 4), round(radius * math.cos(angle), 4),
-            round(CROWN_RING_HEIGHT + jitter['height'] + radius * math.sin(angle), 4))
+    return (round(radius * math.cos(angle), 4), round(radius * math.sin(angle), 4),
+            round(CROWN_RING_HEIGHT + jitter['height'], 4))
 
 
 EFFECTS.update({f'CrownIcicle{_i}': {
@@ -1484,15 +1484,20 @@ EFFECTS.update({f'CrownIcicle{_i}': {
 VISUALS.update({f'CrownIcicle{_i}': {'copy': 32, 'id': 17070 + _i, 'clear': ('precast', 'cast', 'impact'), 'kits': {
     'state': (16020 + _i, {KIT_HEAD: f'CrownIcicle{_i}', KIT_CHEST: 0, KIT_BASE: 0, 'sound': None, 'procs': False})}}
     for _i in range(CROWN_RING)})
-# The volley's damage: the impact alone (its Icicles' flight is the looks').
+# The volley's damage: nothing of its own (no missile: a missile without a model is the client's error cube). Its
+# Icicles' flight and their landing are the looks'.
+VISUAL_HAS_MISSILE = 7
 VISUALS['CrownVolleyBolt'] = {**VISUALS['IcicleBolt'], 'id': 17085,
-                              'set': {**VISUALS['IcicleBolt']['set'], VISUAL_MISSILE_MODEL: 0,
+                              'set': {**VISUALS['IcicleBolt']['set'], VISUAL_HAS_MISSILE: 0, VISUAL_MISSILE_MODEL: 0,
                                       VISUAL_MISSILE_SOUND: 0},
-                              'kits': {'impact': (16035, {KIT_CHEST: FX_ICE_LANCE_IMPACT, 'sound': None})}}
-# Icicle i's flight from its place in the ring (x forward, y left, z up from the Hero's feet).
+                              'kits': {}}
+# Icicle i's flight from its place in the ring (x forward, y left, z up from the Hero's feet), Ice Lance's shards
+# where it lands.
 for _i in range(CROWN_RING):
     _x, _y, _z = _crown_arc(_i)
-    VISUALS[f'CrownVolleyBolt{_i}'] = {**VISUALS['IcicleBolt'], 'id': 17086 + _i, 'kits': {},
+    VISUALS[f'CrownVolleyBolt{_i}'] = {**VISUALS['IcicleBolt'], 'id': 17086 + _i,
+                                       'kits': {'impact': (16036 + _i, {KIT_CHEST: FX_ICE_LANCE_IMPACT,
+                                                                       'sound': None})},
                                        'set': {**VISUALS['IcicleBolt']['set'], VISUAL_MISSILE_CAST_OFFSET: _x,
                                                VISUAL_MISSILE_CAST_OFFSET + 1: _y,
                                                VISUAL_MISSILE_CAST_OFFSET + 2: round(CROWN_HEAD_HEIGHT + _z, 4)}}
