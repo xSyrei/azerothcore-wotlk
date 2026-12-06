@@ -22,7 +22,6 @@ T.CATALOG = {
     [23] = { { name = "Charges", color = { 0.3, 0.6, 1 } } },
     [24] = { { name = "Thunder", color = { 0.45, 0.7, 1 }, kind = "pct" } },
     [25] = { { name = "Wellspring", color = { 0.2, 0.65, 1 }, kind = "pct" } },
-    [28] = { { name = "Weapon Wake", color = FIRE, kind = "time" } },
     [29] = { { name = "Dawn Mark", color = GOLD, kind = "time" } },
     [30] = { { name = "Hollow Echoes", color = SHADOW } },
     [31] = { { name = "Sunshards", color = { 1, 0.75, 0.25 } } },

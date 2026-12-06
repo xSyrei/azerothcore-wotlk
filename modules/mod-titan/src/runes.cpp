@@ -22102,7 +22102,9 @@ namespace LegendaryRunes
         switch (rune)
         {
             case RUNE_SANCTIFIED_PARAGON:
-                out.push_back(Laid(player, target, 1, SPELL_CONDEMNATION, 5));
+                // Condemnation builds only with Sanctified Condemnation: no tracker without it.
+                if (HasParagonMarker(player, MOD_SANCTIFIED_CONDEMNATION))
+                    out.push_back(Laid(player, target, 1, SPELL_CONDEMNATION, 5));
                 break;
             case RUNE_STORMBOUND_CONDUIT:
                 out.push_back({ 1, float(Charges(player)), float(ConduitMost(player)) });
@@ -22117,9 +22119,6 @@ namespace LegendaryRunes
             case RUNE_WELLSPRING:
                 out.push_back({ 1, std::clamp(state.WellStored * 100.0f / std::max(1.0f, WellMost(player)), 0.0f,
                     100.0f), 100.0f });
-                break;
-            case RUNE_UNBROKEN_ONSLAUGHT:
-                out.push_back(Window(1, SecondsUntil(state.WakeUntil), WAKE_MS / 1000.0f));
                 break;
             case RUNE_DAWNBOUND_CRUSADER:
             {
@@ -22184,12 +22183,17 @@ namespace LegendaryRunes
                 break;
             }
             case RUNE_DUELIST:
-                out.push_back({ 1, float(state.SabreHits),
-                    float(HasDuelistMarker(player, MOD_QUICK_DRAW) ? QUICK_DRAW_EVERY : OPENING_EVERY) });
+            {
+                // Full while Opening Shot is ready (the count starts over the moment it readies).
+                float most = float(HasDuelistMarker(player, MOD_QUICK_DRAW) ? QUICK_DRAW_EVERY : OPENING_EVERY);
+                out.push_back({ 1, player->HasAura(SPELL_OPENING_SHOT) ? most : float(state.SabreHits), most });
                 out.push_back(Worn(player, 2, SPELL_DEAD_AIM, 10));
                 break;
+            }
             case RUNE_STORMREAVER:
-                out.push_back(Worn(player, 1, SPELL_TEMPO, TEMPO_MOST));
+                // Tempo builds only with the Tempo option: no tracker without it.
+                if (HasStormreaverMarker(player, MOD_TEMPO))
+                    out.push_back(Worn(player, 1, SPELL_TEMPO, TEMPO_MOST));
                 break;
             case RUNE_EMBERS_WRATH:
             {
@@ -22309,15 +22313,23 @@ namespace LegendaryRunes
                 break;
             case RUNE_THORNSTORM:
                 out.push_back(Laid(player, target, 1, SPELL_THORN, THORNS_MOST));
-                out.push_back(Worn(player, 2, SPELL_NATURES_FURY, NATURES_FURY_MOST));
+                if (HasThornMarker(player, MOD_NATURES_FURY))
+                    out.push_back(Worn(player, 2, SPELL_NATURES_FURY, NATURES_FURY_MOST));
                 break;
             case RUNE_SOUL_HARVEST:
                 out.push_back(Worn(player, 1, SPELL_HARVESTED_SOULS, SOULS_MOST));
                 break;
             case RUNE_FEL_BARRAGE:
-                out.push_back(Laid(player, target, 1, SPELL_FEL_GLAIVE,
-                    HasBarrageMarker(player, MOD_RICOCHET_GLAIVES) ? RICOCHET_GLAIVES_MOST : FEL_GLAIVES_MOST));
+            {
+                // Every Fel Glaive hanging, over any enemy (Eye Beam overcharges them all), not only the target's.
+                uint32 now = Now();
+                uint8 hanging = 0;
+                for (State::FelGlaive const& glaive : state.FelGlaives)
+                    hanging += glaive.Until > now ? 1 : 0;
+                out.push_back({ 1, float(hanging),
+                    float(HasBarrageMarker(player, MOD_RICOCHET_GLAIVES) ? RICOCHET_GLAIVES_MOST : FEL_GLAIVES_MOST) });
                 break;
+            }
             case RUNE_SPELLBLADE:
             {
                 // The stacks, and the Bound Spell's cost: the stacks an instant cast of it takes (its notch).

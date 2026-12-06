@@ -2,6 +2,17 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-06: Rune tracker fixes
+
+- **Duelist: the Pistol Shot tracker is full when Opening Shot is ready.** It used to drop to empty the moment your
+  free Pistol Shot readied; it now stays full until you spend it.
+- **Fel Barrage: the tracker counts all your Fel Glaives.** It showed only the glaives over your current target;
+  it now counts every glaive you have hanging, which is what Eye Beam overcharges.
+- **Trackers for an option you haven't picked are hidden.** Sanctified Paragon's Condemnation, Stormreaver's Tempo
+  and Thornstorm's Nature's Fury bars now show only when you've picked the option that builds them, instead of
+  sitting empty.
+- The leftover tracker for the retired Unbroken Onslaught rune is gone.
+
 ## 2026-12-05: Rune abilities stay on your bars when you swap specializations
 
 - **Fixed: a rune's own abilities fell off your action bars when you swapped specializations.** Abilities a
