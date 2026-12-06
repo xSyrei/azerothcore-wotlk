@@ -128,7 +128,7 @@ data.specs = { active = 0, eyes = 0, loaded = false }
 local NO_EYES = "You don't have any Eyes of Unlearning. Visit Silas Darkmoon in any of the Main Cities."
 data.locks = {}
 local SPEC_PREFIX = "EFSP"
-local SPEC_NUMERALS = { [0] = "I", "II", "III", "IV" }
+local SPEC_NUMERALS = { [0] = "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV" }
 local LOCK_ICON = "Interface\\LFGFrame\\UI-LFG-ICON-LOCK"
 -- What the right panel's rows do on a right-click, and a spec's icon on a click (the block after the list).
 local SpecUI = {}

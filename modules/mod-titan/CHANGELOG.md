@@ -12,6 +12,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   and Thornstorm's Nature's Fury bars now show only when you've picked the option that builds them, instead of
   sitting empty.
 - The leftover tracker for the retired Unbroken Onslaught rune is gone.
+- **Fixed: an error when hovering or renaming Specialization V and up.** The tooltip and the rename window now
+  name every specialization up to XIV.
 
 ## 2026-12-05: Rune abilities stay on your bars when you swap specializations
 
