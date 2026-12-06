@@ -2,6 +2,15 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-06: Firepit: Molten Eruption can't overlap or land while you're stunned
+
+- **Molten Eruption hits a Hero once per volley.** Its rings land under up to 3 Heroes; Heroes standing together
+  could be hit by two or three rings at once, each worth most of their health. Now a Hero takes one ring per volley
+  at most.
+- **A danger on the floor can't hit a Hero who couldn't move.** A Hero stunned, feared or confused when a Firepit
+  ground danger goes off (or up to a second before) is spared it, so a boss's stun, like Lord Roccor's, can no
+  longer pin you in the fire. Soaks (the Forge Hammer) still count you.
+
 ## 2026-12-06: Rune tracker fixes
 
 - **Duelist: the Pistol Shot tracker is full when Opening Shot is ready.** It used to drop to empty the moment your

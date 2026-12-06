@@ -478,6 +478,8 @@ namespace
     }
     constexpr uint32 ERUPTION_EVERY_MS = 14000, ERUPTION_DELAY_MS = 3000, ERUPTION_TARGETS = 3;
     constexpr float ERUPTION_RADIUS = 6.0f, ERUPTION_DAMAGE = 0.3f;
+    // A Hero stunned, feared or confused this short a time before a danger lands could not step out of it: spared.
+    constexpr uint32 HELD_GRACE_MS = 1000;
     constexpr uint32 NOVA_EVERY_MS = 22000, NOVA_DELAY_MS = 4000;
     constexpr float NOVA_RADIUS = 12.0f, NOVA_DAMAGE = 0.5f;
     constexpr float ENRAGE_BELOW = 30.0f, ENRAGE_DAMAGE = 1.5f;
@@ -867,6 +869,7 @@ namespace
         bool exact = false;                             // its share as set (no BossGround)
         bool brittle = false;                           // the Colossus's Ironbreaker: Brittle, twice on the Brittle
         float soak = 0.0f;                              // a soak: this share split among everyone in it
+        uint32 volley = 0;                              // Molten Eruption's rings of one call (one hit a Hero)
     };
 
     struct Crack                                        // Cracked Earth's marked ground, then slowing ground
@@ -1974,6 +1977,10 @@ private:
             }
             ++it;
         }
+        if (!_blasts.empty())
+            for (Player* hero : Living())
+                if (hero->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_FLEEING | UNIT_STATE_CONFUSED))
+                    _heldUntil[hero->GetGUID()] = _runMs + HELD_GRACE_MS;
         for (std::size_t i = 0; i < _blasts.size();)
         {
             Blast& blast = _blasts[i];
@@ -2011,9 +2018,11 @@ private:
         Acore::Containers::RandomShuffle(heroes);
         if (heroes.size() > ERUPTION_TARGETS)
             heroes.resize(ERUPTION_TARGETS);
+        uint32 volley = ++_volleys;
         for (Player* hero : heroes)
         {
             Blast blast;
+            blast.volley = volley;
             blast.source = boss->GetGUID();
             blast.at = hero->GetPosition();
             blast.radius = ERUPTION_RADIUS;
@@ -2100,8 +2109,11 @@ private:
         std::vector<Player*> struck;
         for (Player* hero : Living())
             if (InShape(blast, at, hero) && std::abs(hero->GetPositionZ() - at.GetPositionZ()) <= 6.0f
-                && !IsProtected(hero))
+                && !IsProtected(hero) && !Held(blast, hero) && !StruckByVolley(blast, hero))
                 struck.push_back(hero);
+        if (blast.volley && std::none_of(_blasts.begin(), _blasts.end(),
+            [&blast](Blast const& other) { return other.volley == blast.volley; }))
+            _volleyStruck.erase(blast.volley);
         // A soak: its share split among everyone in it; left unsoaked, half of it on every Hero.
         if (blast.soak > 0.0f)
         {
@@ -2140,6 +2152,24 @@ private:
                 damage.GetResist(), false, 0);
             Unit::DealDamage(attacker, hero, damage.GetDamage(), nullptr, SPELL_DIRECT_DAMAGE, school, spell, false);
         }
+    }
+
+    // A Hero held (stunned, feared, confused) as a danger lands, or just before: it could not be dodged. A soak is
+    // stood in on purpose: it still counts them.
+    bool Held(Blast const& blast, Player* hero)
+    {
+        if (blast.soak > 0.0f)
+            return false;
+        auto itr = _heldUntil.find(hero->GetGUID());
+        return itr != _heldUntil.end() && itr->second > _runMs;
+    }
+
+    // Overlapping rings of one Molten Eruption volley strike a Hero once (records the Hero as struck).
+    bool StruckByVolley(Blast const& blast, Player* hero)
+    {
+        if (!blast.volley)
+            return false;
+        return !_volleyStruck[blast.volley].insert(hero->GetGUID()).second;
     }
 
     // Whether a Hero stands in a danger's shape (at: where it is centred as it goes off).
@@ -4585,6 +4615,7 @@ private:
                 boss->SetControlled(false, UNIT_STATE_ROOT);
         }
         _blasts.clear();
+        _volleyStruck.clear();
         _bosses.clear();
     }
 
@@ -4972,6 +5003,9 @@ private:
     std::map<ObjectGuid, uint32> _protected;        // revived Heroes: run ms their protection ends
     std::unordered_map<ObjectGuid, BossState> _bosses;
     std::vector<Blast> _blasts;
+    std::map<ObjectGuid, uint32> _heldUntil;        // run ms a Hero counts as held (HELD_GRACE_MS after control)
+    std::map<uint32, std::set<ObjectGuid>> _volleyStruck; // Heroes a Molten Eruption volley already struck
+    uint32 _volleys = 0;
     std::vector<Fx> _fx;                            // looks to come (FxTick)
     uint32 _timerMs = 0;                            // GrowTimers'
     std::vector<uint8> _affixes;                    // the world affixes active now
