@@ -45,9 +45,9 @@ namespace FirepitRaid
 {
     // An instance .fpraid made.
     bool IsRaid(Map const* map);
-    // Its multiplier on a creature's health (Marrowgar's; 1 for any other) and on its damage (every creature's there,
-    // his fury counted); 1 anywhere else.
-    float HealthMultiplier(Creature const* creature);
+    // A creature's health there set outright (Marrowgar's; 0 for any other, and anywhere else), and the multiplier on
+    // its damage (every creature's there, his fury counted; 1 anywhere else).
+    float FixedHealth(Creature const* creature);
     float DamageMultiplier(Creature const* creature);
     // The instance a player entering Icecrown Citadel goes to (the core's InstanceOverride::Destination, through
     // the Firepit's): 0 for the usual.

@@ -121,10 +121,10 @@ namespace
     }
 
     // A creature's health factor for a player at that level (bosses alike: no health of their own on top), and a
-    // Firepit wave's (or the test raid's) on it.
+    // Firepit wave's on it.
     float HealthFactorOf(Creature const* creature, uint8 level)
     {
-        return HealthFactor(level) * Firepit::HealthMultiplier(creature) * FirepitRaid::HealthMultiplier(creature);
+        return HealthFactor(level) * Firepit::HealthMultiplier(creature);
     }
 
     uint8 TargetLevel(Map* map);
@@ -647,6 +647,8 @@ void DungeonScaling::ApplyHealth(Creature* creature)
     bool full = creature->IsFullHealth();
     float pct = creature->GetHealthPct();
     float health = float(creature->GetCreateHealth()) * HealthFactorOf(creature, target);
+    if (float fixed = FirepitRaid::FixedHealth(creature); fixed > 0.0f)
+        health = fixed;                         // the test raid's boss: his own, set outright
     creature->SetStatFlatModifier(UNIT_MOD_HEALTH, BASE_VALUE, std::max(1.0f, health));
     creature->UpdateMaxHealth();
     if (full)

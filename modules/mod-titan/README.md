@@ -1501,9 +1501,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   (level 80, a raid group) are skipped: the core's `InstanceOverride::Destination` (through the Firepit's) sends them
   to it, and the teleport is GM mode's. Every `.fpraid` is a new instance; the raid difficulty is set to 10 normal.
 - **Only Marrowgar.** The hallway's trash is taken away as it loads; his room's ice walls stay shut after he dies.
-- **Scaled as a dungeon** (Dungeon scaling above: the group's lowest level, its health and damage passes), then his
-  health times `health` (2 unless given) by the group's size ((2 + Heroes) / 12: a full 10 all of it, 5 58%, one
-  25%), and all of the raid's damage times `damage` (1.5 unless given), both from 0.1 to 20. His spells are never
+- **Scaled as a dungeon** (Dungeon scaling above: the group's lowest level, its damage passes), but his health is
+  set outright: **150 million** for a full 10, times `health` (1 unless given), by the group's size ((2 + Heroes) /
+  12: 5 get 58%, 87.5 million; one 25%, 37.5 million). All of the raid's damage times `damage` (1.5 unless given);
+  both from 0.01 to 20. His spells are never
   capped (Bone Storm, Coldflame, the Bone Spikes'), and only Saber Lash (a weapon's) is cut by his damage modifier.
   GMs in GM mode don't count for the level: test with `.gm off`.
 - **Supercharged**, over the core's fight (untouched):

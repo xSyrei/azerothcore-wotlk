@@ -6,7 +6,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 - **GMs can now take a group into a raid test.** `.fpraid` takes the GM's group (up to 10, any level) straight into
   Lord Marrowgar's room in Icecrown Citadel, scaled to the group's level. Only Marrowgar is there, and he's built to be
-  brutal: far more health than any Firepit boss, and far more damage.
+  brutal: 150 million health for a full group of 10, and far more damage than any Firepit boss.
 - **His fight is the one you know, with everything turned up:**
   - Bone Spikes come twice as often, even during Bone Storm.
   - **Coldflame Nova**: when his bones blaze, eight lines of Coldflame burst out from him.

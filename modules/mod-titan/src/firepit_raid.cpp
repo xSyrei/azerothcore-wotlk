@@ -45,11 +45,11 @@
 // everyone is sent back where they stood, alive; a Hero who releases their spirit at once). Nothing drops, no
 // experience; each .fpraid is a new instance.
 //
-// The raid is scaled as a dungeon is (dungeon_scaling.cpp: the group's lowest level, its health and damage passes),
-// then by the test's multipliers: his health HEALTH_DEFAULT times (or .fpraid's), by the group's size (GroupShare: a
-// full 10 all of it); all of the raid's damage DAMAGE_DEFAULT times (or .fpraid's). His spells are not capped
-// (dungeon_scaling's SpellCap), and his own (Bone Storm, Coldflame) not cut by his damage modifier (only Saber Lash,
-// a weapon's).
+// The raid is scaled as a dungeon is (dungeon_scaling.cpp: the group's lowest level, its damage passes), then by
+// the test's: his health set outright, BOSS_HEALTH (150 million) for a full 10, times .fpraid's health (1 unless
+// given), by the group's size (GroupShare); all of the raid's damage DAMAGE_DEFAULT times (or .fpraid's). His spells
+// are not capped (dungeon_scaling's SpellCap), and his own (Bone Storm, Coldflame) not cut by his damage modifier
+// (only Saber Lash, a weapon's).
 //
 // Over the core's fight (boss_lord_marrowgar.cpp, untouched), supercharged:
 // - Bone Spike Barrage: another Bone Spike Graveyard every 12 sec, Bone Storm or not;
@@ -69,8 +69,9 @@ namespace
     constexpr uint32 NPC_BONE_SPIKES[] = { 36619, 38711, 38712 };
     constexpr uint32 GO_ICEWALLS[] = { 201910, 201911 };     // his room's way on (opened as he dies)
     constexpr uint8 MOST_PLAYERS = 10;
-    constexpr float HEALTH_DEFAULT = 2.0f, DAMAGE_DEFAULT = 1.5f;
-    constexpr float MULTIPLIER_LEAST = 0.1f, MULTIPLIER_MOST = 20.0f;
+    constexpr float BOSS_HEALTH = 150000000.0f;     // his, a full 10's (whatever their level)
+    constexpr float HEALTH_DEFAULT = 1.0f, DAMAGE_DEFAULT = 1.5f;
+    constexpr float MULTIPLIER_LEAST = 0.01f, MULTIPLIER_MOST = 20.0f;
     constexpr char const* DATA_KEY = "titan_fpraid";
 
     // His room: west of its gate (his own script's line), the group set down inside it facing him.
@@ -152,7 +153,7 @@ namespace
     // The test raid's own state, on its map (its thread's).
     struct Raid : public DataMap::Base
     {
-        float health = HEALTH_DEFAULT;          // his, the group's share counted
+        float health = BOSS_HEALTH;             // his, the group's share counted
         float damage = DAMAGE_DEFAULT;
         float fury = 0.0f;                      // Splintered Fury's damage on top
         Stage stage = Stage::Waiting;
@@ -533,10 +534,10 @@ namespace FirepitRaid
         return RaidOf(map) != nullptr;
     }
 
-    float HealthMultiplier(Creature const* creature)
+    float FixedHealth(Creature const* creature)
     {
         Raid const* raid = creature ? RaidOf(creature->FindMap()) : nullptr;
-        return raid && creature->GetEntry() == NPC_MARROWGAR ? raid->health : 1.0f;
+        return raid && creature->GetEntry() == NPC_MARROWGAR ? raid->health : 0.0f;
     }
 
     float DamageMultiplier(Creature const* creature)
@@ -623,8 +624,8 @@ namespace
             members[i]->TeleportTo(MAP_ICC, ARRIVAL.GetPositionX() + (i % 2 ? 2.0f : 0.0f),
                 ARRIVAL.GetPositionY() + offset, ARRIVAL.GetPositionZ(), ARRIVAL.GetOrientation(), TELE_TO_GM_MODE);
             ChatHandler(members[i]->GetSession()).PSendSysMessage("|cffff7f27Firepit Raid:|r Lord Marrowgar, "
-                "supercharged: {:.2f}x health, {:.2f}x damage. Nothing drops; you return 60 seconds after the fight.",
-                health, damage);
+                "supercharged: {:.0f} million health, {:.2f}x damage. Nothing drops; you return 60 seconds after the "
+                "fight.", BOSS_HEALTH * health * GroupShare(uint8(members.size())) / 1000000.0f, damage);
         }
         return true;
     }
@@ -650,7 +651,7 @@ public:
             setup = found->second;
         }
         Raid* raid = new Raid();
-        raid->health = setup.health * GroupShare(setup.players);
+        raid->health = BOSS_HEALTH * setup.health * GroupShare(setup.players);
         raid->damage = setup.damage;
         map->CustomData.Set(DATA_KEY, raid);
     }
