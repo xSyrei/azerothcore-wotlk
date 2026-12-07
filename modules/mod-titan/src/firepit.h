@@ -21,6 +21,7 @@
 #include "Define.h"
 
 class Creature;
+class Map;
 class Player;
 
 // The Firepit (firepit.cpp): an endless wave arena on a map of its own. Its creatures are scaled by
@@ -36,6 +37,21 @@ namespace Firepit
     // The share of the Firepit's damage a Hero (or their pet) takes by their role: a Healer all of it, a Tank 75%,
     // Melee, Ranged or no role 25%. 1 outside the Firepit. Their health is left as it is.
     float RoleDamageTaken(Player* hero);
+}
+
+// The Firepit's test raid (firepit_raid.cpp, .fpraid): Lord Marrowgar in an Icecrown Citadel of the group's own,
+// scaled by dungeon_scaling.cpp as a dungeon is, then by the test's multipliers.
+namespace FirepitRaid
+{
+    // An instance .fpraid made.
+    bool IsRaid(Map const* map);
+    // Its multiplier on a creature's health (Marrowgar's; 1 for any other) and on its damage (every creature's there,
+    // his fury counted); 1 anywhere else.
+    float HealthMultiplier(Creature const* creature);
+    float DamageMultiplier(Creature const* creature);
+    // The instance a player entering Icecrown Citadel goes to (the core's InstanceOverride::Destination, through
+    // the Firepit's): 0 for the usual.
+    uint32 Destination(Player* player, uint32 mapId);
 }
 
 namespace DungeonScaling

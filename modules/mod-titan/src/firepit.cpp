@@ -765,10 +765,11 @@ namespace
     // The group finder tab's requests (from any map's thread), answered on the world's (titan_firepit_world).
     std::vector<std::pair<ObjectGuid, std::string>> requests;
 
+    // The core's one hook, shared with the test raid (firepit_raid.cpp: its Icecrown Citadel).
     uint32 Destination(Player* player, uint32 mapId)
     {
         if (mapId != MAP_FIREPIT)
-            return 0;
+            return FirepitRaid::Destination(player, mapId);
         std::lock_guard guard(registryLock);
         auto destination = destinations.find(player->GetGUID());
         return destination != destinations.end() ? destination->second : 0;

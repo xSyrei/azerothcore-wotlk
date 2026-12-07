@@ -2,6 +2,22 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: A test raid: Lord Marrowgar, supercharged
+
+- **GMs can now take a group into a raid test.** `.fpraid` takes the GM's group (up to 10, any level) straight into
+  Lord Marrowgar's room in Icecrown Citadel, scaled to the group's level. Only Marrowgar is there, and he's built to be
+  brutal: far more health than any Firepit boss, and far more damage.
+- **His fight is the one you know, with everything turned up:**
+  - Bone Spikes come twice as often, even during Bone Storm.
+  - **Coldflame Nova**: when his bones blaze, eight lines of Coldflame burst out from him.
+  - **Storm Surge**: Bone Storm leaves extra Coldflame crosses wherever he goes.
+  - **Bone Shrapnel**: red circles appear under three of you. Get out within 3 seconds.
+  - **Splintering Spikes**: a Bone Spike you break bursts 3 seconds later. Step away.
+  - **Splintered Fury**: at 75%, 50% and 25% health he hits harder and shakes the room. Get into the green circle
+    around him within 4 seconds, then dodge the Coldflame that follows.
+  - **Death Throes**: under 20%, Bone Shrapnel comes twice as often, on five of you.
+- **It's a test.** Nothing drops. A minute after he dies or you wipe, everyone is sent back where they started, alive.
+
 ## 2026-12-07: The Firepit fights the whole party
 
 - **In groups of three or more, the enemies go after everyone, not just the tank.** Each has its own timer:

@@ -1492,6 +1492,35 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate, greatsword), tank/champion
   (plate, sword and shield), elder, eagle, monkey, hunt, bear; its armor, cloak, neck, two rings, two trinkets and weapons, at item level 120 unless given.
 
+### The test raid: Lord Marrowgar, supercharged (`.fpraid`)
+
+`firepit_raid.cpp`. A GM's test of a raid boss at level 60:
+
+- **`.fpraid [health] [damage]`** (GM) takes the GM's group (10 at most; alive, out of combat, out of any instance)
+  into a fresh Icecrown Citadel 10 normal of its own, set down inside Lord Marrowgar's room. ICC's own entry rules
+  (level 80, a raid group) are skipped: the core's `InstanceOverride::Destination` (through the Firepit's) sends them
+  to it, and the teleport is GM mode's. Every `.fpraid` is a new instance; the raid difficulty is set to 10 normal.
+- **Only Marrowgar.** The hallway's trash is taken away as it loads; his room's ice walls stay shut after he dies.
+- **Scaled as a dungeon** (Dungeon scaling above: the group's lowest level, its health and damage passes), then his
+  health times `health` (2 unless given) by the group's size ((2 + Heroes) / 12: a full 10 all of it, 5 58%, one
+  25%), and all of the raid's damage times `damage` (1.5 unless given), both from 0.1 to 20. His spells are never
+  capped (Bone Storm, Coldflame, the Bone Spikes'), and only Saber Lash (a weapon's) is cut by his damage modifier.
+  GMs in GM mode don't count for the level: test with `.gm off`.
+- **Supercharged**, over the core's fight (untouched):
+  - **Bone Spike Barrage**: another Bone Spike Graveyard every 12 sec, during Bone Storm too.
+  - **Coldflame Nova**: every 25 sec (not in Bone Storm), 2 sec after his emote, eight lines of Coldflame from him.
+  - **Storm Surge**: in Bone Storm, every 5 sec four more lines from where he is, turned from his own cross.
+  - **Bone Shrapnel**: every 16 sec, red 6 yard circles under three Heroes (never his target) for 3 sec: 45% of the
+    health of everyone in one.
+  - **Splintering Spikes**: a Bone Spike broken leaves an 8 yard circle, 3 sec: 35%.
+  - **Splintered Fury**: at 75%, 50% and 25% health his damage 15% more each time, and a **Bone Quake**: a green 16
+    yard circle where he stands for 4 sec; anyone outside it takes 75%, then a Coldflame Nova from him.
+  - **Death Throes**: under 20% health, Bone Shrapnel every 8 sec on five.
+  - The shares grow with `damage` over 1.5 and with his fury, 95% at most. They use the Firepit's floor decals.
+- **The end**: 60 sec after he dies or the group wipes (no pull for 20 min: at once), everyone is sent back where
+  they stood when it began, brought back if fallen; a Hero who releases their spirit goes at once. Their bind to the
+  instance is dropped. Nothing drops and there is no experience.
+
 ## The Void Elf
 
 A playable Alliance race in the Goblin's place: race 9, a ChrRaces row the client and the core already know but
@@ -1680,7 +1709,7 @@ Combat logging, Warcraft Logs style, on for a character until turned off, across
   from the level gap) is unchanged.
 - `InstanceOverride` (`InstanceSaveMgr.h`): a module may name the instance a player entering an instanced map goes to
   (`InstanceSaveMgr::PlayerGetDestinationInstanceId`) and raise an instance's player cap (`InstanceMap::GetMaxPlayers`):
-  the Firepit's runs, 10 on its map.
+  the Firepit's runs, 10 on its map, and the test raid's Icecrown Citadel (`.fpraid`).
 - `RACE_VOID_ELF` (9, `SharedDefines.h`; `// SKIP`, so the generated enum names are unchanged) and its starting
   flight path, Stormwind's (`PlayerTaxi.cpp`): the Void Elf.
 - `PlayerInfo::displayId_m` / `displayId_f` (`Player.h`) 32 bits, not 16: the Void Elf's displays (90214, 90215) were

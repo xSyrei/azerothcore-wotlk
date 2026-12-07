@@ -33,7 +33,8 @@
 #include "wildcard.h"
 #include <algorithm>
 
-// Dungeon scaling, Dragonflight's way: every 5-player dungeon is fought at every Hero's own level.
+// Dungeon scaling, Dragonflight's way: every 5-player dungeon is fought at every Hero's own level (and the Firepit's
+// test raid, firepit_raid.cpp, as one: its own multipliers on top, its spells never capped, no experience).
 //
 // The dungeon's creatures are at the group's lowest level (bosses BOSS_LEVELS over): the core's own stats for that
 // level (Creature::SelectLevel, through OnBeforeCreatureSelectLevel: health, mana, armor, melee damage), set when a
@@ -94,9 +95,10 @@ namespace
 
     bool granting = false;                      // our own experience, through OnPlayerGiveXP
 
+    // A 5-player dungeon, or the Firepit's test raid (firepit_raid.cpp).
     bool IsScaled(Map const* map)
     {
-        return map && map->IsDungeon() && !map->IsRaid() && map->GetInstanceId();
+        return map && map->IsDungeon() && map->GetInstanceId() && (!map->IsRaid() || FirepitRaid::IsRaid(map));
     }
 
     uint8 MaxLevel()
@@ -119,10 +121,10 @@ namespace
     }
 
     // A creature's health factor for a player at that level (bosses alike: no health of their own on top), and a
-    // Firepit wave's on it.
+    // Firepit wave's (or the test raid's) on it.
     float HealthFactorOf(Creature const* creature, uint8 level)
     {
-        return HealthFactor(level) * Firepit::HealthMultiplier(creature);
+        return HealthFactor(level) * Firepit::HealthMultiplier(creature) * FirepitRaid::HealthMultiplier(creature);
     }
 
     uint8 TargetLevel(Map* map);
@@ -313,15 +315,30 @@ namespace
         return (own > 0.0f && now > 0.0f ? now / own * DamageFactor(hit->GetLevel()) : 1.0f) * BOSS_DAMAGE_OTHERS;
     }
 
-    // A dungeon creature's damage (melee and spells) with its DamageModifier capped (MAX_DAMAGE_MODIFIER).
+    // A dungeon creature's damage (melee and spells) with its DamageModifier capped (MAX_DAMAGE_MODIFIER; a raid
+    // boss's of the test raid a dungeon boss's).
     float ModifierCap(Unit* attacker)
     {
         Creature* creature = attacker ? attacker->ToCreature() : nullptr;
         if (!creature || !IsDungeonCreature(creature) || !IsScaled(creature->GetMap()))
             return 1.0f;
         float modifier = creature->GetCreatureTemplate()->DamageModifier;
-        float cap = creature->IsDungeonBoss() ? MAX_BOSS_DAMAGE_MODIFIER : MAX_DAMAGE_MODIFIER;
+        float cap = creature->IsDungeonBoss() || (FirepitRaid::IsRaid(creature->GetMap()) && IsBoss(creature))
+            ? MAX_BOSS_DAMAGE_MODIFIER : MAX_DAMAGE_MODIFIER;
         return modifier > cap ? cap / modifier : 1.0f;
+    }
+
+    // A spell's: ModifierCap, but in the test raid only for one off the weapon (Saber Lash): its boss's own spells
+    // carry their amounts (Bone Storm, Coldflame), not cut by a raid boss's huge modifier.
+    float SpellModifierCap(Unit* attacker, SpellInfo const* spellInfo)
+    {
+        if (spellInfo && attacker && FirepitRaid::IsRaid(attacker->GetMap())
+            && !spellInfo->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE)
+            && !spellInfo->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL)
+            && !spellInfo->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
+            && !spellInfo->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG))
+            return 1.0f;
+        return ModifierCap(attacker);
     }
 
     // A creature's level and the stats the core gives it there (Creature::UpdateEntry's armor, then every stat).
@@ -385,7 +402,7 @@ namespace
                 float there = Damage(at, info->unit_class, info->expansion);
                 float scale = own > 0.0f ? there / own : 1.0f;
                 return scale * DamageFactor(player->GetLevel()) * Firepit::DamageMultiplier(enemy)
-                    * Firepit::RoleDamageTaken(player);
+                    * FirepitRaid::DamageMultiplier(enemy) * Firepit::RoleDamageTaken(player);
             }
 
         return 1.0f;
@@ -393,12 +410,13 @@ namespace
 
     // A dungeon creature's spell on a player, at most so many of its own swings at them (SPELL_HIT_SWINGS a hit,
     // SPELL_TICK_SWINGS a tick): a caster's spells carried far more than its blows (1,200-1,500 a cast against
-    // swings of 100 in the Firepit at level 15). A boss's are its mechanics: not capped. 0: no cap.
+    // swings of 100 in the Firepit at level 15). A boss's are its mechanics: not capped (the test raid's: none, its
+    // Coldflames' and Bone Spikes' alike). 0: no cap.
     float SpellCap(Unit* target, Unit* attacker, float swings)
     {
         Creature* enemy = EnemyOf(attacker);
         if (!enemy || !PlayerOf(target) || !IsScaled(enemy->GetMap()) || enemy->IsDungeonBoss()
-            || enemy->isWorldBoss() || Firepit::IsBoss(enemy))
+            || enemy->isWorldBoss() || Firepit::IsBoss(enemy) || FirepitRaid::IsRaid(enemy->GetMap()))
             return 0.0f;
         float swing = (enemy->GetFloatValue(UNIT_FIELD_MINDAMAGE) + enemy->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2.0f;
         swing *= DamageScale(target, attacker) * ModifierCap(attacker);
@@ -569,8 +587,9 @@ public:
 
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
     {
-        Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false) * ModifierCap(attacker)
-            * MechanicScale(target, attacker, spellInfo) * BossRoleScale(target, attacker));
+        Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
+            * SpellModifierCap(attacker, spellInfo) * MechanicScale(target, attacker, spellInfo)
+            * BossRoleScale(target, attacker));
         if (float most = SpellCap(target, attacker, SPELL_HIT_SWINGS); most > 0.0f && float(damage) > most)
             damage = int32(most);
     }
@@ -578,8 +597,9 @@ public:
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
         SpellInfo const* spellInfo) override
     {
-        Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false) * ModifierCap(attacker)
-            * MechanicScale(target, attacker, spellInfo) * BossRoleScale(target, attacker));
+        Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
+            * SpellModifierCap(attacker, spellInfo) * MechanicScale(target, attacker, spellInfo)
+            * BossRoleScale(target, attacker));
         if (float most = SpellCap(target, attacker, SPELL_TICK_SWINGS); most > 0.0f && float(damage) > most)
             damage = uint32(most);
     }
@@ -608,7 +628,7 @@ public:
     void OnUnitDeath(Unit* unit, Unit* killer) override
     {
         if (Creature* creature = EnemyOf(unit))
-            if (killer && IsScaled(creature->GetMap()))
+            if (killer && IsScaled(creature->GetMap()) && !FirepitRaid::IsRaid(creature->GetMap()))
                 RewardKill(creature);
     }
 };

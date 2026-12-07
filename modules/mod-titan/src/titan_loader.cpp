@@ -44,6 +44,7 @@ void AddSC_tank_runes();
 void AddSC_cross_faction();
 void AddSC_void_elf();
 void AddSC_firepit();
+void AddSC_firepit_raid();
 void AddSC_fireforged();
 void AddSC_rune_power();
 void AddSC_item_links();
@@ -82,6 +83,7 @@ void Addmod_titanScripts()
     AddSC_cross_faction();
     AddSC_void_elf();
     AddSC_firepit();
+    AddSC_firepit_raid();
     AddSC_fireforged();
     AddSC_rune_power();
     AddSC_item_links();
