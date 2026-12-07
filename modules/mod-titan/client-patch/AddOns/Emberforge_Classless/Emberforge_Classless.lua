@@ -4,8 +4,8 @@
 --
 -- This file: the data and the server's messages, the boxes the window is drawn with (and their ElvUI look), the role
 -- picker, the specializations' popups and icon picker, the Wildcard reveal, the minimap button and the hooks.
--- Window.lua lays out the window (header chips, the rail, My Build, Specializations, the Codex, the targeted
--- reroll); Odds.lua the roll odds panel beside it.
+-- Window.lua lays out the window (header chips, the specialization tabs, your abilities and talents, the Codex, the
+-- selection bar, the targeted reroll); Odds.lua the roll odds panel beside it.
 --
 -- The server (mod-titan, src/classless.cpp) sends the data as addon whispers to the player, prefix
 -- EFCL, and the window answers the same way:
@@ -127,9 +127,9 @@ local SPEC_NUMERALS = { [0] = "I", "II", "III", "IV", "V", "VI", "VII", "VIII", 
 local LOCK_ICON = "Interface\\LFGFrame\\UI-LFG-ICON-LOCK"
 -- The specializations' popups, icon picker and messages (the block after the drag helpers).
 local SpecUI = {}
--- What the window shows (Window.lua): page "build" (My Build), "codex" (a class: class, its tree tab spec 1-3 or
--- GENERAL, filter, allTrees) or "specs"; the search; My Build's sort; offsets: each scrolling list's first row.
-local view = { page = "build", class = nil, spec = 1, search = "", filter = "all", sort = "class", allTrees = false,
+-- What the window shows (Window.lua): the Codex's class, codexMode ("abilities" or "trees") and tree spec 1-3, its
+-- filter; the search; your abilities' sort; offsets: each scrolling list's first row (Window.lua adds selected).
+local view = { class = nil, codexMode = "abilities", spec = 1, search = "", filter = "all", sort = "class",
     offsets = {} }
 -- A capstone's roles (Wildcard::RoleMask bits: 2 Melee, 4 Ranged, 8 Healer, 16 Tank).
 local ROLE_NAMES = { "Melee", "Ranged", "Healer", "Tank" }
@@ -2068,10 +2068,6 @@ end
 -- The game's Talents button (and its key) opens this window: a Hero's talents are rolled, not spent in the game's own
 -- talent frame. The button shows from level 1 (the game hides it below 10) and stays pressed while the window is open.
 ToggleTalentFrame = function()
-    -- The Talents button and key open it on My Build (your talents are there), not the last page open.
-    if not frame:IsShown() then
-        view.page = "build"
-    end
     EmberforgeClassless_Toggle()
 end
 local function TalentButton()

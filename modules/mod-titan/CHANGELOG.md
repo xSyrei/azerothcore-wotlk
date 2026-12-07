@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: The Classless window on one screen
+
+- **Everything at once.** Your abilities, your talents and the Codex now sit side by side: no more pages to click
+  between. Abilities are two to a line (by class or A-Z), talents one per line with their rank and tree.
+- **Specializations are tabs** across the top: click one to switch, with Rename and Protect at the end and **+** for
+  the empty ones and the ones to buy.
+- **Click to select.** Click any of yours (several for several) and a bar appears along the bottom: Reroll them all,
+  a Targeted reroll on one ability, Protect, or Clear. Escape clears the selection before it closes the window.
+  Selecting one opens its class in the Codex, and a talent opens its tree.
+- **The Codex is the right-hand column**: the twelve classes as icons, then Abilities (with the Known, Learnable and
+  Later filters) or Talents (a tab per tree). One search filters all three columns.
+- The die and the shield still show on each row when you hover it.
+
 ## 2026-12-07: A new Classless window, with multi and targeted rerolls
 
 - **The Classless window (N) is rebuilt.** A rail on the left opens **My Build** (your abilities grouped by the
