@@ -865,7 +865,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (35395, 'spell_titan_rune_extended_hit');
 
 -- The striker runes (the Crimson Tempo, the Festering Host, the Returning Glaive, the Condemned, the Final Verdict,
--- the Rising Dragon; src/runes.cpp): the Festering Husk (913560, Raise Dead's ghoul at 0.8 scale, undead so Death Pact
+-- the Rising Dragon; src/runes.cpp): the Festering Ghoul (913560, Raise Dead's ghoul at 0.8 scale, undead so Death Pact
 -- can take it; out of reach, passive: its swings are the rune's strikes), and their classes' abilities to the runes
 -- (every rank).
 SET @FESTERING_HUSK := 913560;
@@ -878,7 +878,7 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@FESTERING_HUSK, 0, 0, 0, 0, 0, 'Festering Husk', '', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+(@FESTERING_HUSK, 0, 0, 0, 0, 0, 'Festering Ghoul', '', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
     0, 5, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
     'npc_titan_rune_flier', 0);
 
@@ -886,6 +886,39 @@ DELETE FROM `creature_template_model` WHERE `CreatureID` = @FESTERING_HUSK;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
 (@FESTERING_HUSK, 0, 24994, 0.8, 1, 0);
+
+-- The Festering Host's Army of the Dead: the Risen Lich (913561, a lich at 0.7 scale, by the Hero) and the Host
+-- Gargoyle (913562, a gargoyle at 0.8 scale, flying above them), passive and out of reach like the Ghoul: their bolts
+-- and strikes are the rune's (src/runes.cpp, ServantsTick).
+DELETE FROM `creature_template` WHERE `entry` IN (913561, 913562);
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(913561, 0, 0, 0, 0, 0, 'Risen Lich', '', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+    0, 5, 1, 2000, 2000, 1, 1, 8, 33554434, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0),
+(913562, 0, 0, 0, 0, 0, 'Host Gargoyle', '', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 2.5, 20,
+    0, 3, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (913561, 913562);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(913561, 0, 17444, 0.7, 1, 0),
+(913562, 0, 7534, 0.8, 1, 0);
+
+-- Ghoul Frenzy (no pet target needed: spell_titan_rune_ghoul_frenzy puts it on the ghoul) and Army of the Dead (the
+-- Festering Host's Army, at once: spell_titan_rune_extended_hit).
+DELETE FROM `spell_script_names` WHERE `spell_id` = 63560 AND `ScriptName` = 'spell_titan_rune_ghoul_frenzy';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 42650 AND `ScriptName` = 'spell_titan_rune_extended_hit';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(63560, 'spell_titan_rune_ghoul_frenzy'),
+(42650, 'spell_titan_rune_extended_hit');
 
 -- Their abilities' hits and casts: the Warrior's (the Tempo's Beats, the Condemned's Wounds and Sentence), the Death
 -- Knight's (the Husks), the Demon Hunter's (the glaive's Charges and recalls), the Paladin's (Zeal, the Verdict) and

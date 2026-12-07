@@ -2,6 +2,26 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: The Festering Host reworked
+
+- **Ghouls have no limit any more.** Every 2nd hit of your Frost Fever or Blood Plague raises a Festering Ghoul
+  beside that enemy, and Scourge Strike on a diseased enemy raises one too. Each stays 15 sec and claws for Shadow
+  damage, turning on a new enemy when its own dies.
+- **Death Coil and Blood Boil feast.** Each consumes up to 5 Ghouls and deals 25% more damage for every one.
+- **Ghoul Frenzy** no longer needs your Raise Dead ghoul: it sends your Ghouls into a frenzy, attacking 150% faster
+  for 5 sec.
+- **Army of the Dead** is instant and raises 10 Ghouls, 5 Risen Liches and 5 Gargoyles for 30 sec. While it stands,
+  Death Coil is a volley of 3 coils, each giving a different disease (Frost Fever, Blood Plague, Rotting Plague).
+- **15 new options** in three slots:
+  - **Horde**: Swollen Ghouls (40% more damage), Shambling Horde (2 Ghouls from Scourge Strike and Blood Strike),
+    Enduring Ghouls (25 sec), Gnawing Ghouls (their attacks extend your diseases), Plagueborn (a Ghoul every tick).
+  - **Feast**: Gluttonous Feast (up to 8), Corpse Echo (consumed Ghouls may rise again), Bursting Feast (they burst
+    on the pack and spread your diseases), Runic Feast (3 or more give a rune back), Bone Feast (Bone Shield charges).
+  - **Legion**: Endless Frenzy (10 sec and 3 Ghouls), Frenzied Feast (40% a Ghoul while frenzied), Grand Army (40 sec,
+    Liches and Gargoyles 30% stronger), Ebon Plague (15% more Shadow damage taken after a feast), Death Pact
+    (sacrifice a Ghoul instead of your pet).
+- Your Festering Host picks are cleared so you can choose again. Update your client to see the new text.
+
 ## 2026-12-07: Firepit achievements and realm firsts
 
 - **52 Firepit achievements.** A new category in your achievement window, The Firepit, with three sections:

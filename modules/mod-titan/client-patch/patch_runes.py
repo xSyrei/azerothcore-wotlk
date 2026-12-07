@@ -3353,9 +3353,9 @@ STRIKER_MODIFIERS = [
                           'Bladestorm Finale', 'Overpowering Crescendo'),
                          ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Enraged Cadence',
                           'Victorious Cadence')]),
-    (93631, HOST_ICON, [('Swollen Husks', 'Shambling Horde', 'Enduring Husks', 'Gnawing Husks', 'Bone Husks'),
-                        ('Corpse Echo', 'Defiling Burst', 'Plague Burst', 'Corpse Explosion', 'Blighted Burst'),
-                        ('Virulence', 'Ebon Plague', 'Death Pact', "Gargoyle's Host", 'Anti-Magic Feast')]),
+    (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
+                        ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Bone Feast'),
+                        ('Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Death Pact')]),
     (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Demonic Anchor', 'Felblade Anchor'),
                           ('Wide Recall', 'Rending Recall', 'Fel Rush Recall', 'Nova Recall', 'Eye of the Glaive'),
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Vengeful Catch',
@@ -3416,21 +3416,29 @@ STRIKER_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Festering Host.
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
-         'Every 3rd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
-         'Festering Husk that attacks that enemy. Death Coil bursts every Husk near its target, each harder for every '
-         'Husk bursting with it; bursting 3 or more gives a rune '
-         'back.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    strike(93646, 'Festering Husk', HOST_ICON, SHADOW, modifiers=True),
-    strike(93647, 'Husk Burst', 'Spell_Shadow_AbominationExplosion', SHADOW, modifiers=True),
-    buff(93648, 'Festering Husk', HOST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
-    look(93649, 'Husk Burst', HOST_ICON, 0, TARGET_UNIT_TARGET_ANY),
+         'Every 2nd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
+         'Festering Ghoul that attacks that enemy, with no limit. Death Coil and Blood Boil each consume up to 5 '
+         'Ghouls for 25% more damage apiece. Ghoul Frenzy speeds them up; Army of the Dead raises 10 Ghouls, 5 '
+         'Liches and 5 Gargoyles and makes Death Coil a volley of 3.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(93646, 'Festering Ghoul', HOST_ICON, SHADOW, modifiers=True),
+    strike(93647, 'Bursting Feast', 'Spell_Shadow_AbominationExplosion', SHADOW, modifiers=True),
+    buff(93648, 'Festering Ghoul', HOST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
+    look(93649, 'Ghoul Consumed', HOST_ICON, 0, TARGET_UNIT_TARGET_ANY),
     dot(93650, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW, DURATION_10S, 'Shadow damage every second.'),
     strike(93651, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW),
     harmful(93652, 'Ebon Plague', 'Spell_Shadow_UnholyStrength', 'Shadow damage taken from the Death Knight increased '
             'by 15%.', DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
-    buff(93653, 'Festering Husks', HOST_ICON, 'A Festering Husk a stack. Death Coil bursts them.', DURATION_INFINITE,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    buff(93653, 'Festering Ghouls', HOST_ICON, 'A Festering Ghoul a stack. Death Coil and Blood Boil consume up to 5.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=40),
     absorb(93654, 'Anti-Magic Feast', 'Spell_Shadow_AntiMagicShell', DURATION_10S),
+    buff(93655, 'Army of the Host', 'Spell_Shadow_UnholyStrength',
+         'Death Coil fires a volley of 3 coils, each giving a different disease.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(93656, 'Lich Bolt', 'Spell_Shadow_ShadowBolt', SHADOW, VISUAL_SHADOW_BOLT, modifiers=True),
+    strike(93657, 'Gargoyle Strike', HOST_ICON, NATURE, modifiers=True),
+    buff(93658, 'Frenzied Host', 'Spell_Shadow_UnholyFrenzy', 'Your Festering Ghouls attack 150% faster.',
+         DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
     # The Returning Glaive.
     buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
          'Throw Glaive buries your glaive in its target; Chaos Strike, Blade Dance and Eye Beam on that enemy add '
@@ -3524,7 +3532,7 @@ for _spell in STRIKER_SPELLS:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PALADIN_FAMILY}
 for _visual, _ids in ((4599, (93616,)), (5119, (93620, 93621, 93710, 93681)), (250, (93619, 93707, 93709, 93680)),
                       (3077, (93622, 93711)), (2736, (93624, 93736, 93739, 93743, 93856, 93860, 93861)),
-                      (3057, (93646, 93647, 93651, 93678, 93679)), (8629, (93648, 93650, 93677)),
+                      (3057, (93646, 93647, 93651, 93657, 93678, 93679)), (8629, (93648, 93650, 93677)),
                       (785, (93649, 93652, 93682)), (11956, (93654,)), (3239, (93706, 93740)),
                       (280, (93741, 93744)), (6, (93742,)), (7660, (93858, 93862))):
     for _spell in STRIKER_SPELLS:

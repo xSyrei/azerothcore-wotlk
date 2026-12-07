@@ -201,8 +201,8 @@ RUNES = [
      'Mortal Strike or Bloodthirst and your other blows',
      'M4 18 10 6l4 8 6-10M3 21h18'),
     (56, (120, 200, 80), 'Unholy · Festering Host',
-     'Your diseases raise Festering Husks; Death Coil bursts them together.',
-     'Scourge Strike and Death Coil',
+     'Your diseases raise a horde of Festering Ghouls; Death Coil and Blood Boil feast on them.',
+     'Your diseases, Death Coil and Blood Boil',
      'M12 3a5 5 0 0 0-5 5v3l-2 3h14l-2-3V8a5 5 0 0 0-5-5ZM9 17v4M15 17v4M12 17v4'),
     (57, (110, 235, 80), 'Havoc · Returning Glaive',
      'Bury the glaive, charge it with Chaos Strike, tear it back through them all.',
@@ -2356,38 +2356,37 @@ BUILT.update({
         'icons': [],
     },
     56: {
-        'core': 'Every 3rd hit of your **Frost Fever** or **Blood Plague**, and **Scourge Strike** on a diseased '
-                'enemy, raises a **Festering Husk**: a ghoul that attacks that enemy for 15 sec. Up to **3** at once. '
-                '**Death Coil** bursts every Husk near its target, each hitting harder for every Husk bursting with '
-                'it (**93%** of your attack power each at 3), and gives a rune back at 3.',
-        'slots': ['Rot', 'Burst', 'Plague'],
-        'asks': ['How your Husks rise and fight', 'How the Husks burst', 'What the bursts leave behind'],
+        'core': 'Every 2nd hit of your **Frost Fever** or **Blood Plague**, and **Scourge Strike** on a diseased '
+                'enemy, raises a **Festering Ghoul** beside that enemy, with no limit. **Death Coil** and **Blood '
+                'Boil** each consume up to **5** Ghouls, **25%** more damage apiece. **Ghoul Frenzy** speeds them '
+                'up; **Army of the Dead** raises 10 Ghouls, 5 Liches and 5 Gargoyles and makes Death Coil a volley '
+                'of 3.',
+        'slots': ['Horde', 'Feast', 'Legion'],
+        'asks': ['How your Ghouls rise and fight', 'What a feast gives', 'Ghoul Frenzy and the Army'],
         'texts': [
-            'Bursting Husks deal 40% more damage.',
-            'You can have up to 5 Husks at once instead of 3. Blood Strike on an enemy with your Frost Fever or Blood '
-            'Plague also raises one, once every 30 sec.',
-            'Husks stay 20 sec instead of 15, and their attacks deal 15% more.',
-            'Husks deal 25% more to the enemy your ghoul is attacking, and each Husk raised takes 10 sec off Raise '
-            "Dead's cooldown.",
-            'While Bone Shield is up, raising a Husk restores one of its charges (up to 3 every 20 sec), and your '
-            'Husks deal 35% more.',
-            'Each bursting Husk has a 20% chance to raise a new Husk beside its enemy.',
-            'A Husk standing in your Death and Decay bursts for 250% more instead of 50%.',
-            'Pestilence bursts Husks at 130% strength instead of 70%.',
-            'Corpse Explosion, while one of your Husks is within 30 yards of you, bursts every Husk you have at 130% '
-            'strength. No corpse needed.',
-            "Enemies a burst hits also take 15% of that burst's damage again over 10 sec, as Shadow damage.",
-            'Bursts make your Frost Fever and Blood Plague last 2 sec longer on every enemy they hit.',
-            'Enemies a burst hits take 15% more Shadow damage from you for 8 sec.',
-            'Death Pact sacrifices one of your Husks instead of your ghoul when you have one, healing you for 20% of '
-            'your maximum health.',
-            "Your Gargoyle's attacks raise a Husk beside their target, once every 8 sec.",
-            'Each Husk that bursts while Anti-Magic Shell is on you gives you a 10 sec shield absorbing 2% of your '
-            'maximum health (they add up).',
+            "Your Ghouls' attacks deal 40% more damage.",
+            'Scourge Strike on an enemy with your Frost Fever or Blood Plague raises 2 Ghouls instead of 1, and '
+            'Blood Strike on one raises 2 as well.',
+            'Ghouls stay 25 sec instead of 15.',
+            'Each Ghoul attack adds 1 sec to your Frost Fever and Blood Plague on its enemy (never past their full '
+            'duration).',
+            'Every hit of your Frost Fever or Blood Plague raises a Ghoul, not every 2nd.',
+            'Death Coil and Blood Boil consume up to 8 Ghouls instead of 5.',
+            'Each Ghoul consumed has a 20% chance to raise a new Ghoul beside its enemy.',
+            'Each Ghoul consumed bursts on its enemy for 25% of your attack power as Shadow damage, and 40% of that '
+            'to other enemies within 6 yards, giving them both diseases.',
+            'Consuming 3 or more Ghouls at once makes your rune closest to ready usable at once.',
+            'While Bone Shield is up, each Ghoul consumed restores one of its charges (up to 3 every 20 sec).',
+            'Ghoul Frenzy lasts 10 sec instead of 5 and raises 3 Ghouls beside your target.',
+            'While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%.',
+            'Your Army stands 40 sec instead of 30, and its Liches and Gargoyles deal 30% more.',
+            'Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from you '
+            'for 8 sec.',
+            'Death Pact sacrifices one of your Ghouls instead of your Raise Dead ghoul when you have one, healing '
+            'you for 20% of your maximum health.',
         ],
-        'abilities': ['Stronger', 'Five', 'Longer', 'Raise Dead', 'Bone Shield', 'Echo', 'Death and Decay',
-                      'Pestilence', 'Corpse Explosion', 'Unholy Blight', 'Diseases', 'Shadow', 'Death Pact',
-                      'Summon Gargoyle', 'Anti-Magic Shell'],
+        'abilities': ['Stronger', 'Two', 'Longer', 'Diseases', 'Every tick', 'Eight', 'Echo', 'Burst', 'Rune',
+                      'Bone Shield', 'Ghoul Frenzy', 'Frenzy', 'Army of the Dead', 'Shadow', 'Death Pact'],
         'icons': [],
     },
     57: {

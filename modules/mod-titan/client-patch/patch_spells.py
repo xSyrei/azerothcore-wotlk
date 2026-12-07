@@ -1507,14 +1507,18 @@ RUNE_FREED = {('Revenge', SPELLFAMILY_WARRIOR): CASTER_AURA_STATE, ('Execute', S
               ('Earth Shock', 11): 'form',                                # Ursoc's Champion (BearShockGate)
               # Their options' spells in Cat Form (spell_titan_rune_cat_cast): Phoenix Claws; Predator's Chill and
               # Clawing Cold; Moonfrost (Moonfire keeps its other forms' rule: Cat Form joins Moonkin Form).
-              ('Pyroblast', 3): 'form', ('Frostbolt', 3): 'form', ('Moonfire', 7): 'cat'}
+              ('Pyroblast', 3): 'form', ('Frostbolt', 3): 'form', ('Moonfire', 7): 'cat',
+              # The Festering Host: Ghoul Frenzy frenzies its Ghouls without Raise Dead's ghoul out (the server's
+              # spell_titan_rune_ghoul_frenzy puts it on the ghoul, and asks for one without the rune).
+              ('Ghoul Frenzy', 15): 'pet'}
+TARGET_UNIT_PET_ = 5
 FORM_CAT_STANCE = 1 << 0
 
 
 def rune_usability(spells):
     """Revenge without a block or dodge, Execute and Hammer of Wrath above 20% health, Deep Freeze on a target not
-    frozen, Ambush out of Stealth, Fire Blast or a Shock in a form, Moonfire in Cat Form: allowed here (the server
-    says no without the rune)."""
+    frozen, Ambush out of Stealth, Fire Blast or a Shock in a form, Moonfire in Cat Form, Ghoul Frenzy without a pet:
+    allowed here (the server says no without the rune)."""
     freed = 0
     for key, row in spells.rows.items():
         name = spells.string(row[NAME])
@@ -1526,6 +1530,10 @@ def rune_usability(spells):
             row[FIELDS['Attributes']] &= ~SPELL_ATTR0_ONLY_STEALTHED
         elif RUNE_FREED[rule] == 'form':
             row[FIELDS['Attributes']] &= ~SPELL_ATTR0_NOT_SHAPESHIFTED
+        elif RUNE_FREED[rule] == 'pet':
+            for column in range(EFFECT_FIELDS['TargetA'][0], EFFECT_FIELDS['TargetA'][0] + 3):
+                if row[column] == TARGET_UNIT_PET_:
+                    row[column] = TARGET_UNIT_CASTER
         elif RUNE_FREED[rule] == 'cat':
             if not row[FIELDS['Stances']]:      # no forms of its own: any form already (adding one would need it)
                 continue

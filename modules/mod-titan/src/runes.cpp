@@ -700,7 +700,11 @@ namespace
         SPELL_BLIGHTED_BURST_TICK       = 93651,
         SPELL_EBON_PLAGUE               = 93652,
         SPELL_HUSK_COUNT                = 93653,    // on the Hero: a stack a Husk
-        SPELL_ANTI_MAGIC_FEAST          = 93654,
+        SPELL_ANTI_MAGIC_FEAST          = 93654,    // retired with its option
+        SPELL_HOST_ARMY                 = 93655,    // on the Hero: the Army stands (Death Coil a volley)
+        SPELL_LICH_BOLT                 = 93656,    // a Lich's bolt (the Hero's damage)
+        SPELL_HOST_GARGOYLE_STRIKE      = 93657,    // a Gargoyle's strike (the Hero's damage)
+        SPELL_HOST_FRENZY               = 93658,    // on the Hero: the Ghouls frenzied
         // The Returning Glaive.
         SPELL_RUNE_RETURNING_GLAIVE     = 93660,
         SPELL_GLAIVE_MODIFIER_FIRST     = 93661,
@@ -853,6 +857,8 @@ namespace
         SPELL_SUMMON_GARGOYLE           = 49206,
         SPELL_GARGOYLE_STRIKE           = 51963,
         SPELL_GHOUL_CLAW                = 47468,
+        SPELL_GHOUL_FRENZY              = 63560,
+        SPELL_ARMY_OF_THE_DEAD          = 42650,
         SPELL_ANTI_MAGIC_SHELL          = 48707,
         SPELL_FEL_RUSH                  = 90103,
         SPELL_EYE_BEAM_TICK             = 90106,
@@ -2021,46 +2027,49 @@ namespace
     constexpr uint8 MORTAL_WHIPS = 2;
     constexpr int32 STORM_RAGE = 10, STORM_RAGE_MOST = 30;   // Rage in tenths
 
-    // The Festering Host's modifiers: slot (0 Rot, 1 Burst, 2 Plague) x 5 + choice.
+    // The Festering Host's modifiers: slot (0 Horde, 1 Feast, 2 Legion) x 5 + choice.
     enum HostModifier : uint8
     {
-        MOD_HOST_SWOLLEN, MOD_HOST_HORDE, MOD_HOST_ENDURING, MOD_HOST_GNAWING, MOD_HOST_BONE,
-        MOD_HOST_CORPSE_ECHO, MOD_HOST_DEFILING, MOD_HOST_PLAGUE_BURST, MOD_HOST_CORPSE_EXPLOSION, MOD_HOST_BLIGHTED,
-        MOD_HOST_VIRULENCE, MOD_HOST_EBON_PLAGUE, MOD_HOST_DEATH_PACT, MOD_HOST_GARGOYLE, MOD_HOST_FEAST,
+        MOD_HOST_SWOLLEN, MOD_HOST_HORDE, MOD_HOST_ENDURING, MOD_HOST_GNAWING, MOD_HOST_PLAGUEBORN,
+        MOD_HOST_GLUTTONY, MOD_HOST_CORPSE_ECHO, MOD_HOST_BURSTING, MOD_HOST_RUNIC, MOD_HOST_BONE,
+        MOD_HOST_ENDLESS_FRENZY, MOD_HOST_FRENZIED_FEAST, MOD_HOST_GRAND_ARMY, MOD_HOST_EBON_PLAGUE,
+        MOD_HOST_DEATH_PACT,
     };
 
-    // The Festering Host's tuning: Scourge Strike on an enemy with a disease of the Hero's raises a Festering Husk
-    // by it for 15 sec (3 at most, a 4th replacing the oldest), swinging every 2 sec for 16% of attack power as Shadow.
-    // Death Coil bursts every Husk within 10 yards of its target: each 31% of attack power for every Husk bursting, to
-    // the enemy it attacked, a tenth of that to the other enemies within 6 yards of it, giving them the diseases. The
-    // ghoul's Claw on a Husk's enemy: the Husks 20% faster for 6 sec; a Husk in the Hero's Death and Decay bursts 50%
-    // more; Pestilence bursts them at 70%.
-    constexpr uint32 HUSK_MS = 15000, ENDURING_HUSK_MS = 20000, HUSK_SWING_MS = 2000, HUSK_HASTE_MS = 6000;
-    constexpr std::size_t HUSKS = 3, HORDE_HUSKS = 5;
-    constexpr float HUSK_SWING_AP = 0.16f, HUSK_BURST_AP = 0.31f, HUSK_SPLASH = 0.1f, HUSK_SPLASH_RANGE = 6.0f;
-    constexpr float HUSK_BURST_RANGE = 10.0f, HUSK_HASTE = 1.2f, HUSK_DND = 1.5f, HUSK_PESTILENCE = 0.7f;
-    constexpr uint32 NPC_FESTERING_HUSK = 913560, NPC_DK_GHOUL = 26125;
-    // Its options: Swollen Husks (40% more), Shambling Horde (5, and Blood Strike raises one, 30 sec apart), Enduring
-    // Husks (20 sec, 15% harder swings), Gnawing Husks (25% more to the ghoul's target, 10 sec off Raise Dead a Husk),
-    // Bone Husks (a Bone Shield charge back a Husk, 3 every 20 sec; 35% more while it holds); Corpse Echo (20% a
-    // Husk: another where it burst), Defiling Burst (250% more in Death and Decay), Plague Burst (Pestilence 130%),
-    // Corpse Explosion (bursts every Husk for 130%, no corpse needed), Blighted Burst (15% over 10 sec); Virulence
-    // (the diseases 2 sec longer), Ebon Plague (15% more Shadow damage for 8 sec), Death Pact (on a Husk: 20% of
-    // maximum health), Gargoyle's Host (Gargoyle Strike raises one, 8 sec apart), Anti-Magic Feast (2% of maximum
-    // health absorbed a Husk in Anti-Magic Shell).
-    constexpr float SWOLLEN_HUSKS = 1.4f, ENDURING_SWING = 1.15f, GNAWING_HUSKS = 1.25f, BONE_HUSKS = 1.35f;
-    constexpr float CORPSE_ECHO_CHANCE = 20.0f, DEFILING_BURST = 3.5f, PLAGUE_BURST = 1.3f, CORPSE_BURST = 1.3f;
-    constexpr float BLIGHTED_SHARE = 0.15f, EBON_PLAGUE_PCT = 15.0f, HOST_PACT_PCT = 20.0f;
-    constexpr float FEAST_PCT = 2.0f * RUNE_THIRD, CORPSE_EXPLOSION_REACH = 30.0f;
-    constexpr int32 GNAWING_SOONER_MS = 10000, BLIGHTED_MS = 10000, EBON_PLAGUE_MS = 8000, VIRULENCE_MS = 2000;
-    constexpr uint32 HORDE_EVERY_MS = 30000, BONE_HUSK_EVERY_MS = 20000, GARGOYLE_HUSK_EVERY_MS = 8000;
-    // Its rune economy (it drained the Hero's runes: Icy Touch, Plague Strike and three Scourge Strikes a burst left
-    // nothing for their other runes): every 3rd tick of their Frost Fever or Blood Plague raises a Husk on the enemy
-    // it ticks on (4 sec apart at most), and a Death Coil bursting 3 Husks or more gives back the rune nearest ready.
-    constexpr uint8 HOST_TICKS_PER_HUSK = 3;
-    constexpr uint32 HOST_TICK_HUSK_EVERY_MS = 4000;
+    // The Festering Host's tuning: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a
+    // diseased enemy, raises a Festering Ghoul (a Husk) by that enemy for 15 sec, swinging every 2 sec for 16% of
+    // attack power as Shadow; when its enemy falls it turns on another nearby. No cap (HUSKS_GUARD only spares the
+    // server: the oldest goes past it). Death Coil and Blood Boil each consume up to 5 Ghouls (the nearest its target,
+    // the Hero's), 25% more damage a Ghoul. Ghoul Frenzy: the Ghouls swing 150% faster for 5 sec (no Raise Dead ghoul
+    // needed). Army of the Dead raises 10 Ghouls on the enemy, 5 Liches (a bolt every 2.5 sec, 30% of attack power) and
+    // 5 Gargoyles (a strike every 2 sec, 20%) for 30 sec; while it stands, Death Coil is a volley of 3 coils (the
+    // target and up to 2 enemies near it), each carrying another disease: Frost Fever, Blood Plague, Rotting Plague.
+    constexpr uint32 HUSK_MS = 15000, ENDURING_HUSK_MS = 25000, HUSK_SWING_MS = 2000, HUSK_HASTE_MS = 6000;
+    constexpr std::size_t HUSKS_GUARD = 40, HOST_FEAST = 5, GLUTTONY_FEAST = 8;
+    constexpr float HUSK_SWING_AP = 0.16f, HUSK_BURST_AP = 0.25f, HUSK_SPLASH = 0.4f, HUSK_SPLASH_RANGE = 6.0f;
+    constexpr float HUSK_HASTE = 1.2f, HUSK_RETARGET_RANGE = 30.0f, HOST_FEAST_PER = 0.25f, FRENZIED_FEAST_PER = 0.4f;
+    constexpr float HOST_FRENZY_RATE = 2.5f, VOLLEY_RANGE = 15.0f;
+    constexpr uint32 NPC_FESTERING_HUSK = 913560, NPC_HOST_LICH = 913561, NPC_HOST_GARGOYLE = 913562;
+    constexpr uint32 NPC_DK_GHOUL = 26125;
+    constexpr uint8 HOST_TICKS_PER_HUSK = 2, ARMY_GHOULS = 10, ARMY_LICHES = 5, ARMY_GARGOYLES = 5;
+    constexpr uint32 HOST_FRENZY_MS = 5000, ENDLESS_FRENZY_MS = 10000, ARMY_MS = 30000, GRAND_ARMY_MS = 40000;
+    constexpr uint32 LICH_BOLT_MS = 2500, GARGOYLE_STRIKE_MS = 2000;
+    constexpr uint32 HOST_COIL_WINDOW_MS = 3000, HOST_BOIL_WINDOW_MS = 600;
+    constexpr float LICH_BOLT_AP = 0.30f, GARGOYLE_STRIKE_AP = 0.20f, GRAND_ARMY_MORE = 1.3f;
+    // Its options: Swollen Ghouls (40% harder swings), Shambling Horde (Scourge Strike and Blood Strike on a diseased
+    // enemy raise 2), Enduring Ghouls (25 sec), Gnawing Ghouls (a swing gives 1 sec back to the Hero's Frost Fever and
+    // Blood Plague on its enemy), Plagueborn (every tick raises one); Gluttonous Feast (8 consumed), Corpse Echo (20% a
+    // Ghoul consumed: a new one on the enemy), Bursting Feast (each consumed bursts on its enemy: 25% of attack power,
+    // 40% of that to the others within 6 yards, the diseases given them), Runic Feast (3 or more consumed: a rune
+    // back), Bone Feast (a Bone Shield charge a Ghoul consumed, 3 every 20 sec); Endless Frenzy (10 sec, and 3 Ghouls
+    // on the target), Frenzied Feast (40% a Ghoul consumed while frenzied), Grand Army (40 sec, its Liches and
+    // Gargoyles 30% harder), Ebon Plague (a feast leaves 15% more Shadow damage taken for 8 sec), Death Pact (on a
+    // Ghoul: 20% of maximum health).
+    constexpr float SWOLLEN_HUSKS = 1.4f, CORPSE_ECHO_CHANCE = 20.0f, EBON_PLAGUE_PCT = 15.0f, HOST_PACT_PCT = 20.0f;
+    constexpr int32 EBON_PLAGUE_MS = 8000, GNAWING_MS = 1000;
+    constexpr uint32 BONE_HUSK_EVERY_MS = 20000;
+    constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, BONE_HUSK_CHARGES = 3;
     constexpr std::size_t HOST_RUNE_BACK_AT = 3;
-    constexpr uint8 BONE_HUSK_CHARGES = 3;
 
     // The Returning Glaive's modifiers: slot (0 Anchor, 1 Recall, 2 Fury) x 5 + choice.
     enum GlaiveModifier : uint8
@@ -3778,9 +3787,9 @@ namespace
             { RUNE_CRIMSON_TEMPO, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_MORTAL_STRIKE, SPELL_BLOODTHIRST } }, SPELL_RUNE_CRIMSON_TEMPO, SPELL_TEMPO_MODIFIER_FIRST,
               MAX_CHOICES },
-            // Melee DPS: Scourge Strike raises the Husks, Death Coil bursts them.
+            // Melee DPS: the diseases raise the Ghouls, Death Coil or Blood Boil consumes them.
             { RUNE_FESTERING_HOST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_SCOURGE_STRIKE }, { SPELL_DEATH_COIL_DK }, { SPELL_ICY_TOUCH, SPELL_PLAGUE_STRIKE } },
+              { { SPELL_DEATH_COIL_DK, TankRunes::SPELL_BLOOD_BOIL }, { SPELL_ICY_TOUCH, SPELL_PLAGUE_STRIKE } },
               SPELL_RUNE_FESTERING_HOST,
               SPELL_HOST_MODIFIER_FIRST, MAX_CHOICES },
             // DPS: Throw Glaive buries the glaive, Chaos Strike charges it (the recall needs no melee).
@@ -4011,15 +4020,11 @@ namespace
         if (rune == RUNE_FESTERING_HOST)
             switch (modifier)
             {
-                case MOD_HOST_GNAWING: return { { SPELL_RAISE_DEAD } };
+                case MOD_HOST_HORDE: return { { SPELL_SCOURGE_STRIKE, SPELL_BLOOD_STRIKE } };
                 case MOD_HOST_BONE: return { { SPELL_BONE_SHIELD } };
-                case MOD_HOST_DEFILING: return { { SPELL_DEATH_AND_DECAY } };
-                case MOD_HOST_PLAGUE_BURST: return { { SPELL_PESTILENCE } };
-                case MOD_HOST_CORPSE_EXPLOSION: return { { SPELL_CORPSE_EXPLOSION } };
-                case MOD_HOST_BLIGHTED: return { { SPELL_UNHOLY_BLIGHT } };
+                case MOD_HOST_ENDLESS_FRENZY: case MOD_HOST_FRENZIED_FEAST: return { { SPELL_GHOUL_FRENZY } };
+                case MOD_HOST_GRAND_ARMY: return { { SPELL_ARMY_OF_THE_DEAD } };
                 case MOD_HOST_DEATH_PACT: return { { SPELL_DEATH_PACT } };
-                case MOD_HOST_GARGOYLE: return { { SPELL_SUMMON_GARGOYLE } };
-                case MOD_HOST_FEAST: return { { SPELL_ANTI_MAGIC_SHELL } };
                 default: return {};
             }
         if (rune == RUNE_RETURNING_GLAIVE)
@@ -4776,7 +4781,19 @@ namespace
             uint32 Until = 0, SwingAt = 0;
         };
         std::vector<Husk> Husks;
-        uint32 HostHordeAt = 0, HostBoneAt = 0, HostGargoyleAt = 0, HostHasteUntil = 0, HostTickHuskAt = 0;
+        // The Army's Liches and Gargoyles (each striking its own beat), the Army's end, the volley's diseases still
+        // to land; a feast's damage (more) until its window ends; the frenzy's end.
+        struct Servant
+        {
+            ObjectGuid Body;
+            bool Lich = false;
+            uint32 StrikeAt = 0;
+        };
+        std::vector<Servant> Servants;
+        std::deque<uint32> HostVolley;
+        uint32 HostArmyUntil = 0, HostFrenzyUntil = 0, HostCoilUntil = 0, HostBoilUntil = 0;
+        float HostCoilMore = 1.0f, HostBoilMore = 1.0f;
+        uint32 HostBoneAt = 0, HostHasteUntil = 0;
         uint8 HostBoneCharges = 0, HostTicks = 0;
         bool HostPactHusk = false;                  // Death Pact is taking a Husk
         // The Returning Glaive: the enemy holding it (and Twin Glaives' second), its Charges, where it lies.
@@ -13275,6 +13292,7 @@ namespace
     }
 
     void HostDiseaseTick(Player* player, Unit* target, uint32 first);
+    void HostHit(Player* player, Unit* target, SpellInfo const* spellInfo, float& damage);
 
     // The rework's runes in the Hero's hooks (UnitScript, below): a tick of their damage over time (Smoldering Brand,
     // Ashen Brand, the Whispers' ticks, Undertow, Consecrated Burden).
@@ -13379,6 +13397,7 @@ namespace
             && DeathcallerKitSpell(spellInfo->GetFirstRankSpell()->Id))
             damage += DeathcallerKitBonus(player, spellInfo, false) * DungeonScaling::HeroDamageScale(target, player);
         damage *= SecondBatchTaken(player, target, spellInfo);
+        HostHit(player, target, spellInfo, damage);
         if (player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             BrandedHit(player, target);
         if (!spellInfo)
@@ -18816,7 +18835,7 @@ namespace
     }
 
     // The enemy carries a disease of the Hero's: Frost Fever or Blood Plague (both asked too much: a Hero with only
-    // Icy Touch or only Plague Strike never raised a Husk).
+    // Icy Touch or only Plague Strike never raised a Ghoul).
     bool Diseased(Player* player, Unit* enemy)
     {
         return enemy->HasAura(SPELL_FROST_FEVER, player->GetGUID())
@@ -18837,87 +18856,154 @@ namespace
         return unit && unit->GetEntry() == NPC_FESTERING_HUSK;
     }
 
+    bool HostFrenzied(Player* player)
+    {
+        return Now() < StateOf(player).HostFrenzyUntil;
+    }
+
+    bool HostArmyStands(Player* player)
+    {
+        return Now() < StateOf(player).HostArmyUntil;
+    }
+
     void ShowHusks(Player* player)
     {
-        SetStacks(player, player, SPELL_HUSK_COUNT, uint8(StateOf(player).Husks.size()));
+        SetStacks(player, player, SPELL_HUSK_COUNT, uint8(std::min<std::size_t>(StateOf(player).Husks.size(), 255)));
     }
 
     void DespawnHusk(Player* player, State::Husk const& husk)
     {
-        if (Creature* body = ObjectAccessor::GetCreature(*player, husk.Body))
-            if (TempSummon* summon = body->ToTempSummon())
-                summon->UnSummon();
+        Dismiss(player, husk.Body);
     }
 
+    // The Ghouls, the Army's Liches and Gargoyles, the frenzy and the Army's volley gone (death, logout, the rune).
     void DismissHusks(Player* player)
     {
         State& state = StateOf(player);
         for (State::Husk const& husk : state.Husks)
             DespawnHusk(player, husk);
         state.Husks.clear();
-        player->RemoveAurasDueToSpell(SPELL_HUSK_COUNT);
+        for (State::Servant const& servant : state.Servants)
+            Dismiss(player, servant.Body);
+        state.Servants.clear();
+        state.HostVolley.clear();
+        state.HostArmyUntil = state.HostFrenzyUntil = state.HostCoilUntil = state.HostBoilUntil = 0;
+        for (uint32 spell : { SPELL_HUSK_COUNT, SPELL_HOST_ARMY, SPELL_HOST_FRENZY })
+            player->RemoveAurasDueToSpell(spell);
     }
 
-    // The Husks deal more: on the ghoul's enemy (Gnawing Husks), under Bone Shield (Bone Husks).
-    float HuskMore(Player* player, Unit* enemy)
+    // A Ghoul's next enemy once its own is gone: the Hero's target, else the nearest enemy in the fight within 30
+    // yards of it.
+    Unit* HuskNextEnemy(Player* player, WorldObject* body)
     {
-        float more = 1.0f;
-        if (HasHostMarker(player, MOD_HOST_GNAWING))
-            if (Unit* ghoul = HostGhoul(player); ghoul && ghoul->GetVictim() == enemy)
-                more *= GNAWING_HUSKS;
-        if (HasHostMarker(player, MOD_HOST_BONE) && player->HasAura(SPELL_BONE_SHIELD))
-            more *= BONE_HUSKS;
-        return more;
+        Unit* victim = player->GetVictim();
+        if (Valid(player, victim) && body->IsWithinDistInMap(victim, HUSK_RETARGET_RANGE))
+            return victim;
+        for (Unit* enemy : EnemiesAround(player, body, HUSK_RETARGET_RANGE))
+            if (enemy->IsInCombatWith(player))
+                return enemy;
+        return nullptr;
     }
 
-    // A Festering Husk by the enemy: 15 sec (Enduring Husks 20), 3 at most (Shambling Horde 5), the oldest going.
-    void RaiseHusk(Player* player, Unit* enemy)
+    // A Festering Ghoul by the enemy: 15 sec (Enduring Ghouls 25; life: the Army's own). No cap but HUSKS_GUARD's.
+    void RaiseHusk(Player* player, Unit* enemy, uint32 life = 0)
     {
         if (!Valid(player, enemy))
             return;
         State& state = StateOf(player);
-        std::size_t most = HasHostMarker(player, MOD_HOST_HORDE) ? HORDE_HUSKS : HUSKS;
-        while (state.Husks.size() >= most)
+        while (state.Husks.size() >= HUSKS_GUARD)
         {
             DespawnHusk(player, state.Husks.front());
             state.Husks.erase(state.Husks.begin());
         }
-        uint32 life = HasHostMarker(player, MOD_HOST_ENDURING) ? ENDURING_HUSK_MS : HUSK_MS;
+        if (!life)
+            life = HasHostMarker(player, MOD_HOST_ENDURING) ? ENDURING_HUSK_MS : HUSK_MS;
         float angle = enemy->GetRelativeAngle(player) + frand(-1.5f, 1.5f);
         Position pos = enemy->GetNearPosition(enemy->GetCombatReach() + 0.5f, angle);
         TempSummon* body = player->GetMap()->SummonCreature(NPC_FESTERING_HUSK, pos,
             sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), life, player);
         if (!body)
         {
-            Trace(player, "Husk not raised: the Festering Husk creature (913560) is missing from the world database");
+            Trace(player, "Ghoul not raised: the Festering Husk creature (913560) is missing from the world database");
             return;
         }
         body->SetFaction(player->GetFaction());
         body->SetReactState(REACT_PASSIVE);
         body->AddAura(SPELL_HUSK_FORM, body);
+        if (HostFrenzied(player))
+            if (Aura* frenzy = body->AddAura(SPELL_GHOUL_FRENZY, body))
+                frenzy->SetDuration(int32(state.HostFrenzyUntil - Now()));
         body->GetMotionMaster()->MoveFollow(enemy, enemy->GetCombatReach() + 0.5f, angle);
         state.Husks.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, Now() + HUSK_SWING_MS });
         ShowHusks(player);
-        if (HasHostMarker(player, MOD_HOST_GNAWING))
-            Sooner(player, SPELL_RAISE_DEAD, GNAWING_SOONER_MS);
-        if (HasHostMarker(player, MOD_HOST_BONE))
-            if (Aura* bone = player->GetAura(SPELL_BONE_SHIELD))
-            {
-                if (Ready(state.HostBoneAt, BONE_HUSK_EVERY_MS))
-                {
-                    state.HostBoneAt = Now();
-                    state.HostBoneCharges = 0;
-                }
-                if (state.HostBoneCharges < BONE_HUSK_CHARGES && bone->GetCharges() < bone->CalcMaxCharges())
-                {
-                    ++state.HostBoneCharges;
-                    bone->SetCharges(bone->GetCharges() + 1);
-                }
-            }
-        Trace(player, Acore::StringFormat("Husk raised: {}", state.Husks.size()));
+        Trace(player, Acore::StringFormat("Ghoul raised: {}", state.Husks.size()));
     }
 
-    // The Husks' swings (16% of attack power every 2 sec; 20% faster after the ghoul's Claw), and their ends.
+    // One of the Army's Liches (by the Hero, bolting) or Gargoyles (above them, diving), for the Army's time.
+    void RaiseServant(Player* player, bool lich, uint8 index, uint32 life)
+    {
+        float angle = float(M_PI) + (float(index) - 2.0f) * 0.45f;     // a fan behind the Hero
+        float reach = lich ? 3.5f : 2.5f;
+        Position pos = player->GetNearPosition(reach, angle);
+        TempSummon* body = nullptr;
+        if (lich)
+        {
+            body = player->GetMap()->SummonCreature(NPC_HOST_LICH, pos,
+                sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), life, player);
+            if (body)
+            {
+                body->SetFaction(player->GetFaction());
+                body->SetReactState(REACT_PASSIVE);
+            }
+        }
+        else
+        {
+            pos.m_positionZ += 4.0f + float(index % 2);
+            body = SummonFlier(player, NPC_HOST_GARGOYLE, pos, life, SPELL_HUSK_FORM);
+        }
+        if (!body)
+        {
+            Trace(player, "Army servant not raised: creature 913561 or 913562 is missing from the world database");
+            return;
+        }
+        body->GetMotionMaster()->MoveFollow(player, reach, angle);
+        StateOf(player).Servants.push_back({ body->GetGUID(), lich,
+            Now() + 500 + uint32(index) * 300 });
+    }
+
+    // The Liches' bolts and the Gargoyles' strikes on the Hero's fight (the Hero's damage: the body casts it for them).
+    void ServantsTick(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        float more = HasHostMarker(player, MOD_HOST_GRAND_ARMY) ? GRAND_ARMY_MORE : 1.0f;
+        for (auto itr = state.Servants.begin(); itr != state.Servants.end();)
+        {
+            Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
+            if (!body || !body->IsAlive() || now >= state.HostArmyUntil)
+            {
+                Dismiss(player, itr->Body);
+                itr = state.Servants.erase(itr);
+                continue;
+            }
+            if (now >= itr->StrikeAt)
+            {
+                itr->StrikeAt = now + (itr->Lich ? LICH_BOLT_MS : GARGOYLE_STRIKE_MS);
+                if (Unit* enemy = HuskNextEnemy(player, player))
+                {
+                    int32 points = std::max<int32>(1, int32(AttackPower(player)
+                        * (itr->Lich ? LICH_BOLT_AP : GARGOYLE_STRIKE_AP) * more));
+                    body->SetFacingToObject(enemy);
+                    body->CastCustomSpell(enemy, itr->Lich ? SPELL_LICH_BOLT : SPELL_HOST_GARGOYLE_STRIKE, &points,
+                        nullptr, nullptr, true, nullptr, nullptr, player->GetGUID());
+                }
+            }
+            ++itr;
+        }
+    }
+
+    // The Ghouls' swings (16% of attack power every 2 sec: 20% faster after the ghoul's Claw, 150% in a frenzy),
+    // their ends and new enemies; the Army's servants; the frenzy's and the Army's ends.
     void HostTick(Player* player)
     {
         State& state = StateOf(player);
@@ -18927,6 +19013,16 @@ namespace
         {
             Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
             Unit* enemy = ObjectAccessor::GetUnit(*player, itr->Enemy);
+            if (body && body->IsAlive() && now < itr->Until && !Valid(player, enemy))
+            {
+                enemy = HuskNextEnemy(player, body);
+                if (enemy)
+                {
+                    itr->Enemy = enemy->GetGUID();
+                    body->GetMotionMaster()->MoveFollow(enemy, enemy->GetCombatReach() + 0.5f,
+                        enemy->GetRelativeAngle(body));
+                }
+            }
             if (!body || !body->IsAlive() || now >= itr->Until || !Valid(player, enemy))
             {
                 DespawnHusk(player, *itr);
@@ -18935,35 +19031,50 @@ namespace
             }
             if (now >= itr->SwingAt)
             {
-                float swing = AttackPower(player) * HUSK_SWING_AP * HuskMore(player, enemy);
-                if (HasHostMarker(player, MOD_HOST_ENDURING))
-                    swing *= ENDURING_SWING;
+                float swing = AttackPower(player) * HUSK_SWING_AP;
+                if (HasHostMarker(player, MOD_HOST_SWOLLEN))
+                    swing *= SWOLLEN_HUSKS;
                 body->SetFacingToObject(enemy);
                 body->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
                 Strike(player, enemy, SPELL_HUSK_SWING, swing);
-                bool hasted = state.HostHasteUntil && now < state.HostHasteUntil;
-                itr->SwingAt = now + uint32(float(HUSK_SWING_MS) / (hasted ? HUSK_HASTE : 1.0f));
+                if (HasHostMarker(player, MOD_HOST_GNAWING))
+                    for (uint32 disease : { uint32(SPELL_FROST_FEVER), uint32(SPELL_BLOOD_PLAGUE) })
+                        if (Aura* aura = enemy->GetAura(disease, player->GetGUID()))
+                            aura->SetDuration(std::min(aura->GetMaxDuration(), aura->GetDuration() + GNAWING_MS));
+                float rate = HostFrenzied(player) ? HOST_FRENZY_RATE
+                    : (state.HostHasteUntil && now < state.HostHasteUntil ? HUSK_HASTE : 1.0f);
+                itr->SwingAt = now + uint32(float(HUSK_SWING_MS) / rate);
             }
             ++itr;
         }
         if (state.Husks.size() != before)
             ShowHusks(player);
+        if (!state.Servants.empty())
+            ServantsTick(player);
+        if (state.HostArmyUntil && now >= state.HostArmyUntil)
+        {
+            state.HostArmyUntil = 0;
+            state.HostVolley.clear();
+            player->RemoveAurasDueToSpell(SPELL_HOST_ARMY);
+        }
+        if (state.HostFrenzyUntil && now >= state.HostFrenzyUntil)
+            state.HostFrenzyUntil = 0;
     }
 
-    // A tick of the Hero's Frost Fever or Blood Plague: every 3rd raises a Husk on its enemy (4 sec apart at most).
+    // A tick of the Hero's Frost Fever or Blood Plague: every 2nd raises a Ghoul on its enemy (Plagueborn: every one).
     void HostDiseaseTick(Player* player, Unit* target, uint32 first)
     {
         if (first != SPELL_FROST_FEVER && first != SPELL_BLOOD_PLAGUE)
             return;
         State& state = StateOf(player);
-        if (++state.HostTicks < HOST_TICKS_PER_HUSK || !Ready(state.HostTickHuskAt, HOST_TICK_HUSK_EVERY_MS))
+        uint8 every = HasHostMarker(player, MOD_HOST_PLAGUEBORN) ? 1 : HOST_TICKS_PER_HUSK;
+        if (++state.HostTicks < every)
             return;
         state.HostTicks = 0;
-        state.HostTickHuskAt = Now();
         RaiseHusk(player, target);
     }
 
-    // A full burst gives a rune back: the one of the Hero's nearest ready, ready now.
+    // Runic Feast: the Hero's rune nearest ready, ready now.
     void HostRuneBack(Player* player)
     {
         int32 slot = -1;
@@ -18973,158 +19084,246 @@ namespace
         if (slot < 0)
             return;
         player->SetRuneCooldown(uint8(slot), 0);
-        Trace(player, "Husks burst: a rune back");
+        Trace(player, "Runic Feast: a rune back");
     }
 
-    // The Husks within 10 yards of center burst (center nullptr: every one): each 31% of attack power for every Husk
-    // bursting with it, to its enemy, a tenth of that to the others within 6 yards of it (the diseases given them),
-    // and the options.
-    std::size_t HostBurst(Player* player, Unit* center, float share)
+    // Up to 5 Ghouls (Gluttonous Feast 8) consumed, the nearest the center first (within 40 yards of the Hero): each
+    // gone in a cloud, with its options (Corpse Echo, Bursting Feast, Bone Feast; Runic Feast for 3 or more). How
+    // many it took.
+    std::size_t HostFeast(Player* player, WorldObject* center)
     {
         State& state = StateOf(player);
-        std::vector<State::Husk> bursting;
-        std::vector<Creature*> bodies;
-        for (auto itr = state.Husks.begin(); itr != state.Husks.end();)
-        {
-            Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
-            if (body && body->IsAlive() && (!center || (body->GetMapId() == center->GetMapId()
-                && body->GetExactDist(center) <= HUSK_BURST_RANGE)))
-            {
-                bursting.push_back(*itr);
-                bodies.push_back(body);
-                itr = state.Husks.erase(itr);
-            }
-            else
-                ++itr;
-        }
-        if (bursting.empty())
+        std::size_t most = HasHostMarker(player, MOD_HOST_GLUTTONY) ? GLUTTONY_FEAST : HOST_FEAST;
+        std::vector<std::pair<float, std::size_t>> near;
+        for (std::size_t i = 0; i < state.Husks.size(); ++i)
+            if (Creature* body = ObjectAccessor::GetCreature(*player, state.Husks[i].Body);
+                body && body->IsAlive() && body->IsWithinDistInMap(player, 40.0f))
+                near.emplace_back(body->GetExactDist(center), i);
+        std::sort(near.begin(), near.end());
+        if (near.size() > most)
+            near.resize(most);
+        if (near.empty())
             return 0;
-        float count = float(bursting.size());
-        float feast = 0.0f;
-        std::vector<ObjectGuid> echoes;
-        for (std::size_t i = 0; i < bursting.size(); ++i)
+        std::vector<State::Husk> eaten;
+        for (auto const& [distance, index] : near)
+            eaten.push_back(state.Husks[index]);
+        state.Husks.erase(std::remove_if(state.Husks.begin(), state.Husks.end(), [&eaten](State::Husk const& husk)
         {
-            Creature* body = bodies[i];
-            Unit* enemy = ObjectAccessor::GetUnit(*player, bursting[i].Enemy);
+            return std::any_of(eaten.begin(), eaten.end(), [&husk](State::Husk const& gone)
+                { return gone.Body == husk.Body; });
+        }), state.Husks.end());
+        std::vector<ObjectGuid> echoes;
+        for (State::Husk const& husk : eaten)
+        {
+            Creature* body = ObjectAccessor::GetCreature(*player, husk.Body);
+            Unit* enemy = ObjectAccessor::GetUnit(*player, husk.Enemy);
+            if (body)
+                player->CastSpell(body, SPELL_HUSK_CLOUD, true);
             if (Valid(player, enemy))
             {
-                float each = AttackPower(player) * HUSK_BURST_AP * count * share * HuskMore(player, enemy);
-                if (HasHostMarker(player, MOD_HOST_SWOLLEN))
-                    each *= SWOLLEN_HUSKS;
-                if (InOwnGround(player, SPELL_DEATH_AND_DECAY, body))
-                    each *= HasHostMarker(player, MOD_HOST_DEFILING) ? DEFILING_BURST : HUSK_DND;
-                std::vector<std::pair<Unit*, float>> struck = { { enemy, each } };
-                for (Unit* other : EnemiesAround(player, body, HUSK_SPLASH_RANGE))
-                    if (other != enemy)
-                        struck.emplace_back(other, each * HUSK_SPLASH);
-                player->CastSpell(enemy, SPELL_HUSK_CLOUD, true);
-                for (auto const& [victim, amount] : struck)
+                if (HasHostMarker(player, MOD_HOST_BURSTING) && body)
                 {
-                    Strike(player, victim, SPELL_HUSK_BURST, amount);
-                    if (victim != enemy && victim->IsAlive())
-                    {
-                        player->CastSpell(victim, SPELL_FROST_FEVER, true);
-                        player->CastSpell(victim, SPELL_BLOOD_PLAGUE, true);
-                    }
-                    if (HasHostMarker(player, MOD_HOST_VIRULENCE))
-                        for (uint32 disease : { uint32(SPELL_FROST_FEVER), uint32(SPELL_BLOOD_PLAGUE) })
-                            if (Aura* aura = victim->GetAura(disease, player->GetGUID()))
+                    float each = AttackPower(player) * HUSK_BURST_AP;
+                    Strike(player, enemy, SPELL_HUSK_BURST, each);
+                    for (Unit* other : EnemiesAround(player, body, HUSK_SPLASH_RANGE))
+                        if (other != enemy)
+                        {
+                            Strike(player, other, SPELL_HUSK_BURST, each * HUSK_SPLASH);
+                            if (other->IsAlive())
                             {
-                                aura->SetMaxDuration(std::max(aura->GetMaxDuration(),
-                                    aura->GetDuration() + VIRULENCE_MS));
-                                aura->SetDuration(aura->GetDuration() + VIRULENCE_MS);
+                                player->CastSpell(other, SPELL_FROST_FEVER, true);
+                                player->CastSpell(other, SPELL_BLOOD_PLAGUE, true);
                             }
-                    if (HasHostMarker(player, MOD_HOST_EBON_PLAGUE) && victim->IsAlive())
-                        Lasting(player, victim, SPELL_EBON_PLAGUE, EBON_PLAGUE_MS);
-                    if (HasHostMarker(player, MOD_HOST_BLIGHTED) && victim->IsAlive())
-                        AddDot(player, victim, SPELL_BLIGHTED_BURST, amount * BLIGHTED_SHARE, BLIGHTED_MS);
+                        }
                 }
                 if (HasHostMarker(player, MOD_HOST_CORPSE_ECHO) && roll_chance_f(CORPSE_ECHO_CHANCE))
                     echoes.push_back(enemy->GetGUID());
             }
-            if (HasHostMarker(player, MOD_HOST_FEAST) && player->HasAura(SPELL_ANTI_MAGIC_SHELL))
-                feast += float(player->GetMaxHealth()) * FEAST_PCT / 100.0f;
-            DespawnHusk(player, bursting[i]);
+            DespawnHusk(player, husk);
         }
+        if (HasHostMarker(player, MOD_HOST_BONE))
+            if (Aura* bone = player->GetAura(SPELL_BONE_SHIELD))
+            {
+                if (Ready(state.HostBoneAt, BONE_HUSK_EVERY_MS))
+                {
+                    state.HostBoneAt = Now();
+                    state.HostBoneCharges = 0;
+                }
+                for (std::size_t i = 0; i < eaten.size() && state.HostBoneCharges < BONE_HUSK_CHARGES
+                    && bone->GetCharges() < bone->CalcMaxCharges(); ++i)
+                {
+                    ++state.HostBoneCharges;
+                    bone->SetCharges(bone->GetCharges() + 1);
+                }
+            }
+        if (HasHostMarker(player, MOD_HOST_RUNIC) && eaten.size() >= HOST_RUNE_BACK_AT)
+            HostRuneBack(player);
         ShowHusks(player);
-        if (feast > 0.0f)
-        {
-            if (AuraEffect const* shield = player->GetAuraEffect(SPELL_ANTI_MAGIC_FEAST, EFFECT_0))
-                feast += float(shield->GetAmount());
-            Ward(player, player, SPELL_ANTI_MAGIC_FEAST, feast);
-        }
         for (ObjectGuid guid : echoes)
             RaiseHusk(player, ObjectAccessor::GetUnit(*player, guid));
-        Trace(player, Acore::StringFormat("Husks burst: {}", bursting.size()));
-        return bursting.size();
+        Trace(player, Acore::StringFormat("Ghouls consumed: {}", eaten.size()));
+        return eaten.size();
     }
 
-    // Scourge Strike on an enemy with a disease of the Hero's raises a Husk; Shambling Horde's Blood Strike too (30
-    // sec apart).
-    void HostStrike(Player* player, Unit* target, uint32 first)
+    // A feast's damage: 25% more a Ghoul (Frenzied Feast: 40% while the Ghouls are frenzied).
+    float FeastMore(Player* player, std::size_t eaten)
+    {
+        float per = HasHostMarker(player, MOD_HOST_FRENZIED_FEAST) && HostFrenzied(player) ? FRENZIED_FEAST_PER
+            : HOST_FEAST_PER;
+        return 1.0f + per * float(eaten);
+    }
+
+    // Death Coil cast at an enemy: it consumes the Ghouls nearest it (its damage more, HostHit); while the Army
+    // stands, 2 more coils fly with it, at up to 2 other enemies near it (else at it), each to give its own disease.
+    void HostCoil(Player* player, Spell const* spell, Unit* target)
+    {
+        if (!Valid(player, target))
+            return;
+        State& state = StateOf(player);
+        state.HostCoilMore = FeastMore(player, HostFeast(player, target));
+        state.HostCoilUntil = Now() + HOST_COIL_WINDOW_MS;
+        if (!HostArmyStands(player))
+            return;
+        std::vector<Unit*> others;
+        for (Unit* enemy : EnemiesAround(player, target, VOLLEY_RANGE))
+            if (enemy != target && others.size() < 2)
+                others.push_back(enemy);
+        while (others.size() < 2)
+            others.push_back(target);
+        state.HostVolley = { uint32(SPELL_BLOOD_PLAGUE), uint32(SPELL_ROTTING_PLAGUE) };
+        for (Unit* enemy : others)
+            player->CastSpell(enemy, spell->GetSpellInfo()->Id, TRIGGERED_FULL_MASK);
+        Trace(player, "Death Coil volley");
+    }
+
+    void RottingPlague(Player* player, Unit* target);
+
+    // A coil of the volley landing (its main coil Frost Fever; the others the volley's next disease).
+    void HostVolleyHit(Player* player, Unit* target, bool original)
     {
         State& state = StateOf(player);
-        if (first == SPELL_SCOURGE_STRIKE)
-            Trace(player, Acore::StringFormat("Scourge Strike landed: Frost Fever {}, Blood Plague {}",
-                target->HasAura(SPELL_FROST_FEVER, player->GetGUID()) ? "yes" : "no",
-                target->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()) ? "yes" : "no"));
-        if (first == SPELL_SCOURGE_STRIKE && !Diseased(player, target))
-            Trace(player, "Scourge Strike: no Frost Fever or Blood Plague of yours on it, no Husk");
-        if (first == SPELL_SCOURGE_STRIKE && Diseased(player, target))
-            RaiseHusk(player, target);
-        else if (first == SPELL_BLOOD_STRIKE && HasHostMarker(player, MOD_HOST_HORDE) && Diseased(player, target)
-            && Ready(state.HostHordeAt, HORDE_EVERY_MS))
+        if (!HostArmyStands(player) || !Valid(player, target))
+            return;
+        uint32 disease = SPELL_FROST_FEVER;
+        if (!original)
         {
-            state.HostHordeAt = Now();
-            RaiseHusk(player, target);
+            if (state.HostVolley.empty())
+                return;
+            disease = state.HostVolley.front();
+            state.HostVolley.pop_front();
         }
+        if (disease == SPELL_ROTTING_PLAGUE)
+            RottingPlague(player, target);
+        else
+            player->CastSpell(target, disease, true);
     }
 
-    // A minion of the Hero's struck: the ghoul's Claw on a Husk's enemy, the Gargoyle's strike (Gargoyle's Host).
+    // A direct hit of the Hero's: Death Coil's damage after its feast; Blood Boil's first hit of a cast consumes
+    // the Ghouls nearest the Hero, the rest of the cast's hits share it. Ebon Plague on an enemy a feast struck.
+    void HostHit(Player* player, Unit* target, SpellInfo const* spellInfo, float& damage)
+    {
+        if (!spellInfo || !player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            return;
+        State& state = StateOf(player);
+        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        float more = 1.0f;
+        if (first == SPELL_DEATH_COIL_DAMAGE && Now() < state.HostCoilUntil)
+            more = state.HostCoilMore;
+        else if (first == TankRunes::SPELL_BLOOD_BOIL)
+        {
+            if (Now() >= state.HostBoilUntil)
+            {
+                state.HostBoilMore = FeastMore(player, HostFeast(player, player));
+                state.HostBoilUntil = Now() + HOST_BOIL_WINDOW_MS;
+            }
+            more = state.HostBoilMore;
+        }
+        else
+            return;
+        if (more <= 1.0f)
+            return;
+        damage *= more;
+        if (HasHostMarker(player, MOD_HOST_EBON_PLAGUE) && target->IsAlive())
+            Lasting(player, target, SPELL_EBON_PLAGUE, EBON_PLAGUE_MS);
+    }
+
+    // Scourge Strike on an enemy with a disease of the Hero's raises a Ghoul; Shambling Horde: 2, and Blood Strike's
+    // too.
+    void HostStrike(Player* player, Unit* target, uint32 first)
+    {
+        bool horde = HasHostMarker(player, MOD_HOST_HORDE);
+        if (!Diseased(player, target) || (first == SPELL_BLOOD_STRIKE && !horde))
+            return;
+        for (uint8 i = 0; i < (horde ? HORDE_HUSKS : 1); ++i)
+            RaiseHusk(player, target);
+    }
+
+    // The ghoul's Claw on a Ghoul's enemy: the Ghouls 20% faster for 6 sec.
     void HostMinion(Player* player, Unit* target, uint32 spellId)
     {
         State& state = StateOf(player);
-        if (spellId == SPELL_GHOUL_CLAW)
-        {
-            for (State::Husk const& husk : state.Husks)
-                if (husk.Enemy == target->GetGUID())
-                {
-                    state.HostHasteUntil = Now() + HUSK_HASTE_MS;
-                    return;
-                }
-        }
-        else if (spellId == SPELL_GARGOYLE_STRIKE && HasHostMarker(player, MOD_HOST_GARGOYLE)
-            && Ready(state.HostGargoyleAt, GARGOYLE_HUSK_EVERY_MS))
-        {
-            state.HostGargoyleAt = Now();
-            RaiseHusk(player, target);
-        }
+        if (spellId != SPELL_GHOUL_CLAW)
+            return;
+        for (State::Husk const& husk : state.Husks)
+            if (husk.Enemy == target->GetGUID())
+            {
+                state.HostHasteUntil = Now() + HUSK_HASTE_MS;
+                return;
+            }
     }
 
-    // Corpse Explosion (the option) with a Husk of the Hero's within 30 yards: every Husk bursts at 130%, no corpse
-    // needed; the cast paid for and done here (true: it ends).
-    bool HostCorpseExplosion(Player* player, SpellInfo const* spellInfo)
+    // Ghoul Frenzy: the Ghouls swing 150% faster for 5 sec (Endless Frenzy: 10, and 3 new Ghouls on the target).
+    void HostFrenzy(Player* player)
     {
-        if (!HasHostMarker(player, MOD_HOST_CORPSE_EXPLOSION))
-            return false;
-        bool near = false;
-        for (State::Husk const& husk : StateOf(player).Husks)
-            if (Creature* body = ObjectAccessor::GetCreature(*player, husk.Body);
-                body && body->IsWithinDistInMap(player, CORPSE_EXPLOSION_REACH))
-                near = true;
-        if (!near)
-            return false;
-        int32 cost = spellInfo->CalcPowerCost(player, spellInfo->GetSchoolMask());
-        if (spellInfo->PowerType < MAX_POWERS)
+        State& state = StateOf(player);
+        bool endless = HasHostMarker(player, MOD_HOST_ENDLESS_FRENZY);
+        uint32 ms = endless ? ENDLESS_FRENZY_MS : HOST_FRENZY_MS;
+        state.HostFrenzyUntil = Now() + ms;
+        if (endless)
+            if (Unit* target = HuskNextEnemy(player, player))
+                for (uint8 i = 0; i < ENDLESS_FRENZY_HUSKS; ++i)
+                    RaiseHusk(player, target);
+        for (State::Husk const& husk : state.Husks)
+            if (Creature* body = ObjectAccessor::GetCreature(*player, husk.Body))
+                if (Aura* frenzy = body->AddAura(SPELL_GHOUL_FRENZY, body))
+                    frenzy->SetDuration(int32(ms));
+        for (State::Husk& husk : state.Husks)             // the next swing now on the frenzy's beat
+            husk.SwingAt = std::min(husk.SwingAt, Now() + uint32(float(HUSK_SWING_MS) / HOST_FRENZY_RATE));
+        Lasting(player, player, SPELL_HOST_FRENZY, int32(ms));
+        Trace(player, Acore::StringFormat("Ghoul Frenzy: {} Ghouls", state.Husks.size()));
+    }
+
+    // Army of the Dead with an enemy in reach: at once, 10 Ghouls on it, 5 Liches and 5 Gargoyles at the Hero's side
+    // for 30 sec (Grand Army 40); Death Coil a volley meanwhile. Paid for and done here (true: the cast ends; false,
+    // no enemy: the Army as ever).
+    bool HostArmy(Player* player, SpellInfo const* spellInfo)
+    {
+        Unit* target = player->GetSelectedUnit();
+        if (!Valid(player, target) || !player->IsWithinDistInMap(target, HUSK_RETARGET_RANGE))
+            target = HuskNextEnemy(player, player);
+        if (!target)
         {
-            if (int32(player->GetPower(Powers(spellInfo->PowerType))) < cost)
-                return false;
-            if (cost > 0)
-                player->ModifyPower(Powers(spellInfo->PowerType), -cost);
+            std::vector<Unit*> near = EnemiesAround(player, player, HUSK_RETARGET_RANGE);
+            target = near.empty() ? nullptr : near.front();
         }
+        if (!target)
+            return false;
+        State& state = StateOf(player);
+        uint32 ms = HasHostMarker(player, MOD_HOST_GRAND_ARMY) ? GRAND_ARMY_MS : ARMY_MS;
         player->AddSpellAndCategoryCooldowns(spellInfo, 0);
         player->GetGlobalCooldownMgr().AddGlobalCooldown(spellInfo, 1500);
-        HostBurst(player, nullptr, CORPSE_BURST);
+        for (State::Servant const& servant : state.Servants)
+            Dismiss(player, servant.Body);
+        state.Servants.clear();
+        state.HostArmyUntil = Now() + ms;
+        for (uint8 i = 0; i < ARMY_GHOULS; ++i)
+            RaiseHusk(player, target, ms);
+        for (uint8 i = 0; i < ARMY_LICHES; ++i)
+            RaiseServant(player, true, i, ms);
+        for (uint8 i = 0; i < ARMY_GARGOYLES; ++i)
+            RaiseServant(player, false, i, ms);
+        Lasting(player, player, SPELL_HOST_ARMY, int32(ms));
+        Trace(player, "Army of the Host");
         return true;
     }
 
@@ -20193,12 +20392,9 @@ namespace
         {
             if (first == SPELL_SCOURGE_STRIKE || first == SPELL_BLOOD_STRIKE)
                 HostStrike(player, target, first);
-            else if (first == SPELL_DEATH_COIL_DK)
-            {
-                if (HostBurst(player, target, 1.0f) >= HOST_RUNE_BACK_AT)
-                    HostRuneBack(player);
-            }
         }
+        if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && first == SPELL_DEATH_COIL_DK)
+            HostVolleyHit(player, target, original);
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE))
             GlaiveHit(player, target, first, original);
         if (player->HasAura(SPELL_RUNE_FINAL_VERDICT))
@@ -20313,8 +20509,8 @@ namespace
             else if (first == SPELL_THUNDER_CLAP)
                 TempestClap(player);
         }
-        if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original && first == SPELL_PESTILENCE && target)
-            HostBurst(player, target, HasHostMarker(player, MOD_HOST_PLAGUE_BURST) ? PLAGUE_BURST : HUSK_PESTILENCE);
+        if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original && first == SPELL_DEATH_COIL_DK && target)
+            HostCoil(player, spell, target);
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && (original || first == SPELL_FEL_BARRAGE_PULSE))
             GlaiveCast(player, first);
         if (player->HasAura(SPELL_RUNE_FINAL_VERDICT) && original)
@@ -20350,7 +20546,7 @@ namespace
     }
 
     // A cast being checked (OnCheckCast): Executioner's Crescendo's free Execute (its Rage kept); the Festering
-    // Host's Corpse Explosion (done here: true ends the cast).
+    // Host's Army of the Dead (done here: true ends the cast).
     bool StrikerCheck(Player* player, Spell const* spell, StrikerSpell& cast)
     {
         if (spell->IsTriggered())
@@ -20361,8 +20557,8 @@ namespace
             cast.Rage = int32(player->GetPower(POWER_RAGE));
         if (first == SPELL_AMBUSH && player->HasAura(SPELL_RUNE_NIGHTMANTLE))
             cast.Stealthed = player->HasStealthAura();
-        if (first == SPELL_CORPSE_EXPLOSION && player->HasAura(SPELL_RUNE_FESTERING_HOST))
-            return HostCorpseExplosion(player, spell->GetSpellInfo());
+        if (first == SPELL_ARMY_OF_THE_DEAD && player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            return HostArmy(player, spell->GetSpellInfo());
         return false;
     }
 
@@ -20380,7 +20576,7 @@ namespace
         State& state = StateOf(player);
         if (state.TempoUntil || player->HasAura(SPELL_TEMPO_BEAT))
             TempoTick(player, diff);
-        if (!state.Husks.empty())
+        if (!state.Husks.empty() || !state.Servants.empty() || state.HostArmyUntil || state.HostFrenzyUntil)
             HostTick(player);
         if (state.GlaiveTarget)
             GlaiveTick(player);
@@ -22238,8 +22434,9 @@ namespace LegendaryRunes
                 break;
             case RUNE_FESTERING_HOST:
                 out.push_back({ 1, float(state.Husks.size()),
-                    float(HasHostMarker(player, MOD_HOST_HORDE) ? HORDE_HUSKS : HUSKS) });
-                out.push_back({ 2, float(state.HostTicks), float(HOST_TICKS_PER_HUSK) });
+                    float(HasHostMarker(player, MOD_HOST_GLUTTONY) ? GLUTTONY_FEAST : HOST_FEAST) });
+                out.push_back({ 2, float(state.HostTicks),
+                    float(HasHostMarker(player, MOD_HOST_PLAGUEBORN) ? 1 : HOST_TICKS_PER_HUSK) });
                 break;
             case RUNE_RETURNING_GLAIVE:
                 out.push_back({ 1, float(state.GlaiveCharges),
@@ -24499,6 +24696,47 @@ class spell_titan_rune_anchored : public AuraScript
     {
         AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_anchored::Gone, EFFECT_0, SPELL_AURA_DUMMY,
             AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Ghoul Frenzy, its own (the Hero's: its pet target lifted, rune_effects.cpp and patch_spells.py): without Raise
+// Dead's ghoul out and without the Festering Host, no pet (as ever). It lands on the Raise Dead ghoul, not the Hero;
+// with the Festering Host its Ghouls frenzy too (HostFrenzy).
+class spell_titan_rune_ghoul_frenzy : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_ghoul_frenzy);
+
+    SpellCastResult Check()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && !GetSpell()->IsTriggered() && !HostGhoul(player) && !player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            return SPELL_FAILED_NO_PET;
+        return SPELL_CAST_OK;
+    }
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || GetSpell()->IsTriggered())
+            return;
+        player->RemoveAurasDueToSpell(SPELL_GHOUL_FRENZY);
+        if (Unit* ghoul = HostGhoul(player))
+            player->AddAura(SPELL_GHOUL_FRENZY, ghoul);
+        if (player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            HostFrenzy(player);
+    }
+
+    void Landed()
+    {
+        if (GetHitUnit() == GetCaster())             // the Frenzy's haste is the ghoul's, never the Hero's
+            GetCaster()->RemoveAurasDueToSpell(SPELL_GHOUL_FRENZY);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_ghoul_frenzy::Check);
+        AfterCast += SpellCastFn(spell_titan_rune_ghoul_frenzy::Cast);
+        AfterHit += SpellHitFn(spell_titan_rune_ghoul_frenzy::Landed);
     }
 };
 
@@ -27118,6 +27356,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_recall_glaive);
     RegisterSpellScript(spell_titan_rune_anchored);
     RegisterSpellScript(spell_titan_rune_host_minion);
+    RegisterSpellScript(spell_titan_rune_ghoul_frenzy);
     RegisterSpellScript(spell_titan_rune_death_pact);
     new titan_runes_striker_unit();
     RegisterSpellScript(spell_titan_rune_nightmantle);

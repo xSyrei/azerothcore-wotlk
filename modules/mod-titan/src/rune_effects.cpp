@@ -478,6 +478,13 @@ public:
             case SPELL_DEEP_FREEZE:
                 spellInfo->TargetAuraState = 0;
                 break;
+            // Ghoul Frenzy (63560): the Festering Host's Ghouls frenzy without Raise Dead's ghoul out, so no pet target
+            // (spell_titan_rune_ghoul_frenzy puts it on the ghoul, and asks for one without the rune).
+            case 63560:
+                for (SpellEffectInfo& effect : spellInfo->Effects)
+                    if (effect.TargetA.GetTarget() == TARGET_UNIT_PET)
+                        effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
+                break;
             case SPELL_AMBUSH:
                 spellInfo->Attributes &= ~SPELL_ATTR0_ONLY_STEALTHED;
                 break;

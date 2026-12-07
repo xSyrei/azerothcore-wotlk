@@ -804,23 +804,26 @@ utility or a tradeoff) take one pick each, from three.
     Aim; Steady Shot's copy) is taught in Aimed Shot's place (`TeachTrueshot`); Steady Shot and Arcane Shot give
     Aim (93383, `TrueshotAimShot`), and its script looses the rune's own ranged shot (93382, `ReleaseTrueshot`;
     Deadeye's crit 93385 worn for its cast), its pierce in `TrueshotLanded` (`spell_titan_rune_trueshot_shot`).
-  - **The Rune Rework** (2026-11-29): every rune redesigned to a target band from the combat simulator (design docs
-    in `.agents/plans/rune-rework/`, one per rune, with its simulator prototype; `tools/sim` models each). Every
-    saved pick of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their
-    spells 93600 + (rune id - 55) x 30 (30 each), their own painted icons (icons/spells/Ability_Rune_<Name>, and
-    large/): **Crimson Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo
-    Wave over the pack), **Festering Host** (56; Death Knight; disease ticks (every 3rd, 4 sec apart) and
-    Scourge Strike raise Festering Husks, creature 913560, that Death Coil bursts; bursting 3 or more gives a rune
-    back, `HostRuneBack`), **Returning Glaive** (57; Demon Hunter; Throw Glaive anchors, Chaos Strike charges, Recall
-    Glaive tears back through the line), **Condemned** (58; Warrior; Rend marks, strikes carve Wounds, Execute passes
-    the Sentence), **Final Verdict** (59; Paladin; Zeal from Crusader Strike, Divine Storm, Exorcism, spent by
-    Judgement), **Sworn Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that
-    Avenger's Shield turns into wards), **Ashen Pyre** (61; Warlock; Immolate raises a Pyre, Cinders from Incinerate
-    and Shadow Bolt, Conflagrate collapses it), **Silver Aegis** (62; Priest healer; broken shields give Vigils,
-    Penance spends them as a group shield), **Rising Dragon** (63; Monk; different strikes coil a jade dragon that
-    Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments torn from the pack, eaten for
-    heals), **Thousand Whispers** (65; Priest; Whispers from Shadow Word: Pain and Mind Sear, broken by Mind Blast or
-    Shadow Word: Death as a Psychic Tide) and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
+  **The Rune Rework** (2026-11-29): every rune redesigned to a target band from the combat simulator (design docs in
+    `.agents/plans/rune-rework/`, one per rune, with its simulator prototype; `tools/sim` models each). Every saved pick
+    of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their spells 93600
+    + (rune id - 55) x 30 (30 each), their own painted icons (icons/spells/Ability_Rune_<Name>, and large/): **Crimson
+    Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo Wave over the pack),
+    **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise uncapped Festering Ghouls,
+    creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 40 a server guard only), that Death Coil and Blood
+    Boil consume for 25% more apiece (`HostFeast`, `HostCoil`, `HostHit`); Ghoul Frenzy (63560, retargeted to the
+    caster, `spell_titan_rune_ghoul_frenzy`) frenzies them; Army of the Dead (`HostArmy`) adds Risen Liches 913561 and
+    Host Gargoyles 913562 and a 3-coil disease volley, `HostVolleyHit`; reworked again 2026-12-07, picks cleared by
+    `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw Glaive anchors, Chaos Strike
+    charges, Recall Glaive tears back through the line), **Condemned** (58; Warrior; Rend marks, strikes carve Wounds,
+    Execute passes the Sentence), **Final Verdict** (59; Paladin; Zeal from Crusader Strike, Divine Storm, Exorcism,
+    spent by Judgement), **Sworn Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden
+    that Avenger's Shield turns into wards), **Ashen Pyre** (61; Warlock; Immolate raises a Pyre, Cinders from
+    Incinerate and Shadow Bolt, Conflagrate collapses it), **Silver Aegis** (62; Priest healer; broken shields give
+    Vigils, Penance spends them as a group shield), **Rising Dragon** (63; Monk; different strikes coil a jade dragon
+    that Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments torn from the pack, eaten
+    for heals), **Thousand Whispers** (65; Priest; Whispers from Shadow Word: Pain and Mind Sear, broken by Mind Blast
+    or Shadow Word: Death as a Psychic Tide) and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
   - **The second batch's new runes** (67-83; spells 94000 + (rune id - 67) x 30, creatures 913000 + rune id x 10):
     **Magma Heart** (73; Shaman, Elemental, AoE; 94180 on): Chain Lightning and Lightning Bolt add Magma (94196, the
