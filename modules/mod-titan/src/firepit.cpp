@@ -5937,8 +5937,9 @@ public:
 
 using namespace Acore::ChatCommands;
 
-// .firepit start [wave] (the GM's group, wherever they are), .firepit next, .firepit stop, and .firepit gear <mix>
-// [item level] [titan]: a whole Fireforged set with the stat mix named (.additem rolls any of the nine).
+// .firepit start [wave] (the GM's group, wherever they are), .firepit next, .firepit stop, and (any player)
+// .firepit gear <mix> [item level] [titan]: a whole Fireforged set with the stat mix named, for themselves (.additem
+// rolls any of the nine).
 class titan_firepit_commands : public CommandScript
 {
 public:
@@ -5951,7 +5952,7 @@ public:
             { "start", HandleStart, SEC_GAMEMASTER, Console::No },
             { "next", HandleNext, SEC_GAMEMASTER, Console::No },
             { "stop", HandleStop, SEC_GAMEMASTER, Console::No },
-            { "gear", HandleGear, SEC_GAMEMASTER, Console::No },
+            { "gear", HandleGear, SEC_PLAYER, Console::No },       // anyone: a set for themselves
         };
         static ChatCommandTable commandTable =
         {

@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Fireforged gear for everyone
+
+- **Any player can now type `.firepit gear <mix>`** to get a whole Fireforged set for themselves, no GM needed. Pick a
+  stat mix: `caster`, `healer`, `melee`, `tank`, `elder`, `eagle`, `monkey`, `hunt` or `bear`. Add an item level
+  (12-120, 120 if left out) and `titan` for Titanforged pieces, for example `.firepit gear healer 100 titan`. You get
+  armor, cloak, neck, two rings, two trinkets and weapons.
+
 ## 2026-12-07: A test raid: Lord Marrowgar, supercharged
 
 - **GMs can now take their whole group into a raid test.** `.fpraid` takes the GM's party or raid (up to 40, any
