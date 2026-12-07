@@ -437,10 +437,9 @@ def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE):
 
     bone_data = b''
     for bone in bones:
-        translation, rotation, flags = empty_track(), empty_track(), 0
+        translation, rotation, flags = empty_track(), empty_track(), BONE_TRANSFORMED   # as spell_effects' bones
         if bone['motion']:
             kind, period, f = bone['motion']
-            flags = BONE_TRANSFORMED
             times = [round(period * i / SAMPLES) for i in range(SAMPLES + 1)]
             if kind == 'rot':
                 quats = []
@@ -571,8 +570,11 @@ def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE):
                                   transform)
     sections_ref = skin.add(section_data, len(sections))
     batches_ref = skin.add(batch_data, len(sections))
+    # The most bones any section uses (as the creature converter writes it): a header under a section's count (21
+    # with 24-bone sections) kept the wings from showing in game.
+    most_bones = max(section[4] for section in sections)
     skin.data[:48] = struct.pack('<4s2I2I2I2I2II', b'SKIN', *lookup, *tris_ref, *props, *sections_ref,
-                                 *batches_ref, 21)
+                                 *batches_ref, max(21, most_bones))
     (out_dir / f'{name}00.skin').write_bytes(bytes(skin.data))
     return [f'{name}.m2', f'{name}00.skin'] + [f'{name}_{number}.blp' for number in range(len(images))]
 
