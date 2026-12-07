@@ -5796,7 +5796,9 @@ public:
             uint8 Armor;
             std::vector<uint32> Weapons;                // their first tiers' entries (PIECES)
         };
-        static std::array<Kit, 11> const KITS = { {
+        static std::array<Kit, 13> const KITS = { {
+            { "melee", MIX_TIGER, 4, { 917591 } },              // strength and agility both, a Pyre Greatsword
+            { "tank", MIX_CHAMPION, 4, { 917406, 917332 } },    // defense, a Pyre Blade and Pyre Bulwark
             { "bear", MIX_BEAR, 4, { 917406, 917332 } },        // Pyre Blade, Pyre Bulwark
             { "champion", MIX_CHAMPION, 4, { 917406, 917332 } },
             { "tiger", MIX_TIGER, 4, { 917591 } },              // Pyre Greatsword
@@ -5817,8 +5819,9 @@ public:
         if (!kit)
         {
             handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-120] [titan]. Mixes: caster or "
-                "sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), elder "
-                "(stamina, intellect, mp5), eagle (stamina, intellect), monkey, tiger, hunt, bear, champion.");
+                "sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), melee or "
+                "tiger (agility, strength, stamina), tank or champion (strength, stamina, defense), elder "
+                "(stamina, intellect, mp5), eagle (stamina, intellect), monkey, hunt, bear.");
             return true;
         }
         uint32 const level = std::clamp<uint32>(itemLevel.value_or(FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP),
