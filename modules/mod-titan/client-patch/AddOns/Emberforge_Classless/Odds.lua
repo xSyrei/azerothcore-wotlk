@@ -1,8 +1,8 @@
 -- Emberforge Classless: the roll odds panel, to the left of the Classless window. Every ability the Hero's next
--- ability roll can give (Wildcard, src/wildcard.cpp NextAbilityOdds), or on the window's Talents tab every talent
--- their next talent roll can give (NextTalentOdds), likeliest first, with its exact chance and weight; hovering one
--- shows how its weight is made. For tuning the Wildcard rolls; the "Roll odds" button on the window shows or hides
--- it (kept per character).
+-- ability roll can give (Wildcard, src/wildcard.cpp NextAbilityOdds), or (its Talents tab) every talent their next
+-- talent roll can give (NextTalentOdds), likeliest first, with its exact chance and weight; hovering one shows how
+-- its weight is made. For tuning the Wildcard rolls: off until "Show roll odds" under the window's gear turns it on
+-- (kept per character). The ability odds also feed the targeted reroll's list (Window.lua): odds.abilities.
 --
 -- Prefix EFCL (src/classless.cpp):
 --   to server     ODDS, TODDS
@@ -18,14 +18,13 @@
 local UI = EmberforgeClasslessUI
 local window = EmberforgeClassless
 local PREFIX = "EFCL"
-local WIDTH, ROW_HEIGHT, NOTES_TOP, LIST_BOTTOM = 330, 28, 60, 30
+local WIDTH, ROW_HEIGHT, NOTES_TOP, LIST_BOTTOM = 330, 28, 94, 30
 -- The list starts under the notes (however many lines they take), so the rows shown are as many as fit.
 local MAX_ROWS = 23
 local visibleRows = MAX_ROWS
 local TAGS = { [2] = "Melee", [4] = "Ranged", [8] = "Healer", [16] = "Tank" }
 
 local odds = { list = {}, incoming = nil, summary = nil, offset = 0, asked = 0, waiting = false, mode = "spells" }
-local TALENTS_TAB = 2           -- the window's right panel: Spells, Talents, Specs
 EmberforgeClasslessOdds = odds
 
 local panel = CreateFrame("Frame", "EmberforgeClasslessOddsPanel", window)
@@ -47,6 +46,36 @@ local subtitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"
 subtitle:SetPoint("TOP", 0, -40)
 subtitle:SetTextColor(unpack(UI.SUBTEXT))
 subtitle:SetText("Your next ability roll")
+
+-- Abilities or talents, and a close button.
+local modeTabs = {}
+for index, mode in ipairs({ { "spells", "Abilities" }, { "talents", "Talents" } }) do
+    local tab = CreateFrame("Button", nil, panel)
+    tab:SetWidth(100)
+    tab:SetHeight(24)
+    tab:SetPoint("TOP", (index - 1.5) * 106, -58)
+    UI.Box(tab, UI.CELL_FILL, UI.CELL_EDGE, true)
+    tab.label = tab:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    tab.label:SetPoint("CENTER")
+    tab.label:SetText(mode[2])
+    tab.mode = mode[1]
+    tab:SetScript("OnClick", function(self)
+        odds.SetMode(self.mode)
+    end)
+    modeTabs[index] = tab
+end
+local closeOdds = CreateFrame("Button", nil, panel)
+closeOdds:SetWidth(22)
+closeOdds:SetHeight(22)
+closeOdds:SetPoint("TOPRIGHT", -10, -10)
+closeOdds:SetNormalTexture(UI.ART .. "Close")
+closeOdds:SetHighlightTexture(UI.ART .. "RingHover", "ADD")
+closeOdds:SetScript("OnClick", function()
+    if EmberforgeClasslessDB then
+        EmberforgeClasslessDB.showOdds = nil
+    end
+    odds.Update()
+end)
 
 -- What shapes this roll (role, the Healer's heal-only share, the kit floor, the cooldown streak).
 local notes = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
@@ -259,6 +288,15 @@ end
 
 function odds.Refresh()
     local talents = odds.mode == "talents"
+    for _, tab in ipairs(modeTabs) do
+        if tab.mode == odds.mode then
+            UI.BoxColor(tab, UI.TAB_ON_FILL, UI.TAB_ON_EDGE)
+            tab.label:SetTextColor(1, 1, 1)
+        else
+            UI.BoxColor(tab, UI.CELL_FILL, UI.CELL_EDGE)
+            tab.label:SetTextColor(unpack(UI.GOLD))
+        end
+    end
     subtitle:SetText(talents and "Your next talent roll" or "Your next ability roll")
     local summary = odds.summary
     if not summary then
@@ -366,9 +404,7 @@ function odds.Ask(soon)
 end
 
 panel:SetScript("OnShow", function()
-    if not odds.ViewChanged() then
-        odds.Ask()
-    end
+    odds.Ask()
 end)
 panel:SetScript("OnUpdate", function()
     if odds.askAt and GetTime() >= odds.askAt then
@@ -376,19 +412,16 @@ panel:SetScript("OnUpdate", function()
     end
 end)
 
--- The window's right panel changed tab: talents on Talents, abilities otherwise. True when it asked anew.
-function odds.ViewChanged()
-    local mode = UI.view and UI.view.list == TALENTS_TAB and "talents" or "spells"
+-- The panel's tab: abilities ("spells") or talents.
+function odds.SetMode(mode)
     if mode == odds.mode then
-        return false
+        return
     end
     odds.mode, odds.list, odds.summary, odds.incoming, odds.offset = mode, {}, nil, nil, 0
     if panel:IsShown() then
         odds.Ask()
-        return true
     end
     odds.Refresh()
-    return false
 end
 
 function odds.OnMessage(message)
@@ -425,6 +458,10 @@ function odds.OnMessage(message)
                 utility = bits % 8 >= 4, cooldown = bits % 16 >= 8 })
         end
     elseif message == "WE" and odds.incoming and not odds.incoming.talents then
+        odds.abilities = odds.incoming.list         -- the targeted reroll's list (Window.lua)
+        if UI.OnAbilityOdds then
+            UI.OnAbilityOdds()
+        end
         if odds.mode == "spells" then
             odds.list, odds.summary, odds.waiting = odds.incoming.list, odds.incoming.summary, false
             odds.Refresh()
@@ -437,45 +474,20 @@ function odds.OnMessage(message)
     end
 end
 
--- The window's "Roll odds" button: shows or hides the panel (kept per character; on until hidden).
-local toggle = CreateFrame("Button", "EmberforgeClasslessOddsToggle", window)
-toggle:SetWidth(96)
-toggle:SetHeight(22)
-toggle:SetPoint("TOPLEFT", 16, -16)
-UI.Box(toggle, UI.PANEL_FILL, UI.PANEL_EDGE, true)
-toggle.label = toggle:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-toggle.label:SetPoint("CENTER")
-toggle:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+-- Shown while "Show roll odds" (the window's gear) is on; kept per character, off by default.
 local function Shown()
-    return not (EmberforgeClasslessDB and EmberforgeClasslessDB.hideOdds)
+    return EmberforgeClasslessDB and EmberforgeClasslessDB.showOdds
 end
 function odds.Update()
     -- The window stays on screen with the panel beside it.
     if Shown() then
         panel:Show()
-        toggle.label:SetText("Hide odds")
         window:SetClampRectInsets(-(WIDTH + 8), 0, 0, 0)
     else
         panel:Hide()
-        toggle.label:SetText("Roll odds")
         window:SetClampRectInsets(0, 0, 0, 0)
     end
 end
-toggle:SetScript("OnClick", function()
-    EmberforgeClasslessDB = EmberforgeClasslessDB or {}
-    EmberforgeClasslessDB.hideOdds = Shown() or nil
-    odds.Update()
-end)
-toggle:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-    GameTooltip:AddLine("Roll odds")
-    GameTooltip:AddLine("Every ability your next Wildcard ability roll can give, with its exact chance and weight."
-        .. " On the Talents tab: every talent your next talent roll can give.", 1, 1, 1, true)
-    GameTooltip:AddLine("Not shown: a slotted Skill or Talent Card (it comes instead of the roll), the level 60"
-        .. " capstone roll and rerolls (what is rerolled away counts as gone).", 0.7, 0.7, 0.7, true)
-    GameTooltip:Show()
-end)
-toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("CHAT_MSG_ADDON")
@@ -493,4 +505,4 @@ events:SetScript("OnEvent", function(_, event, prefix, message, _, sender)
         odds.Ask(true)      -- a new level, or a weapon (some abilities need one)
     end
 end)
-odds.panel, odds.toggle = panel, toggle
+odds.panel = panel

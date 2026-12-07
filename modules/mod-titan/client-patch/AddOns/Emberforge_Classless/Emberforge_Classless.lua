@@ -2,8 +2,10 @@
 -- and talents, choosing the starting kit after a Titan Tome of Selection, and Wildcard roll reveals.
 -- Open with N (the game's Talents key and button too), the minimap button, /classless or /cl.
 --
--- Layout: the class row on top, the role row under it; spec tabs over the ability grid (left), the spec's talent
--- tree with its prerequisite arrows (middle), and your spells, talents and specs with a search box (right).
+-- This file: the data and the server's messages, the boxes the window is drawn with (and their ElvUI look), the role
+-- picker, the specializations' popups and icon picker, the Wildcard reveal, the minimap button and the hooks.
+-- Window.lua lays out the window (header chips, the rail, My Build, Specializations, the Codex, the targeted
+-- reroll); Odds.lua the roll odds panel beside it.
 --
 -- The server (mod-titan, src/classless.cpp) sends the data as addon whispers to the player, prefix
 -- EFCL, and the window answers the same way:
@@ -19,28 +21,21 @@
 --                 K0 / K,<spell id>,...   R0 / R,<talent id>:<rank>,...   S,<picks left>,<locked>,<lock level>,<role>
 --                 G,<spell id>,<first rank id>,<level>   H,<talent id>,<spell id>,<rank>,<level>   O
 --                 I,<0|1>   spell ids on tooltips (GMs, .spellids)
--- Specializations (src/specs.cpp), prefix EFSP: the Specs tab lists the Hero's fourteen; right-click a spell or
--- talent to reroll it (an Eye of Unlearning) or lock it, a spec to activate or lock it; click a spec's icon to rename
--- it and choose its icon.
+-- Specializations (src/specs.cpp), prefix EFSP: the Hero's fourteen, each keeping its own build; the die on an
+-- ability or talent rerolls it (an Eye of Unlearning) and the shield protects ("locks") it.
 --   to server     LIST, ACTIVATE,<spec>, LOCK,<spec>,<0|1>, NAME,<spec>,<name>, ICON,<spec>,<icon>,
 --                 LOCKENTRY,<kind>,<id>,<0|1>, REROLL,<kind>,<id>   (kind: 0 ability by first rank, 1 talent),
+--                 MREROLL,<kind>,<id>.<id>...   (several at once, an Eye each),
+--                 TREROLL,<ability>,<target ability>,<max Eyes>   (rerolled until the target comes),
 --                 UNLEARN,<ability>   (free before the kit locks: the pick comes back)
---   from server   P,<active>,<eyes>   S,<spec>,<owned>,<locked>,<used>,<price>,<icon>,<name>   L0 / L,<kind>.<id>;...
---                 PE
+--   from server   P,<active>,<eyes>[,<capped>]   S,<spec>,<owned>,<locked>,<used>,<price>,<icon>,<name>
+--                 L0 / L,<kind>.<id>;...   PE
 
 local PREFIX = "EFCL"
 local ART = "Interface\\AddOns\\Emberforge_Classless\\Art\\"
 local WIDTH, HEIGHT = 1220, 756
-local PANEL_TOP, PANEL_HEIGHT = -218, 478
-local GRID_X, GRID_WIDTH, TREE_X, TREE_WIDTH, LIST_X, LIST_WIDTH = 20, 600, 628, 300, 936, 264
-local CELL_WIDTH, CELL_HEIGHT, CELL_STEP_X, CELL_STEP_Y, COLUMNS, ROWS = 182, 48, 188, 56, 3, 8
-local LIST_ROW_HEIGHT, LIST_ROWS = 42, 10
-local TALENT_ROWS, TALENT_COLUMNS, TALENT_SIZE = 11, 4, 32
-local TALENT_X, TALENT_Y, TALENT_STEP_X, TALENT_STEP_Y = 41, 14, 62, 41
 local EMBER = "|cffff8a1e"
-local YOUR_ABILITIES = 0
 local GENERAL = 4                   -- the spec tab for abilities outside the class's three trees
-local SPELLS, TALENTS, SPECS = 1, 2, 3
 
 -- Server class ids, alphabetical like the class row in game. Names are spelled out because the
 -- client's own class list calls the Paladin "Hero" on Emberforge. The client knows nothing of the
@@ -130,11 +125,12 @@ data.locks = {}
 local SPEC_PREFIX = "EFSP"
 local SPEC_NUMERALS = { [0] = "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV" }
 local LOCK_ICON = "Interface\\LFGFrame\\UI-LFG-ICON-LOCK"
--- What the right panel's rows do on a right-click, and a spec's icon on a click (the block after the list).
+-- The specializations' popups, icon picker and messages (the block after the drag helpers).
 local SpecUI = {}
--- spec: the spec tab (1-3, or GENERAL); tree: the talent tree shown (follows the last spec tab).
-local view = { class = nil, spec = 1, tree = 1, search = "", learnable = false, list = SPELLS,
-    gridOffset = 0, listOffset = 0 }
+-- What the window shows (Window.lua): page "build" (My Build), "codex" (a class: class, its tree tab spec 1-3 or
+-- GENERAL, filter, allTrees) or "specs"; the search; My Build's sort; offsets: each scrolling list's first row.
+local view = { page = "build", class = nil, spec = 1, search = "", filter = "all", sort = "class", allTrees = false,
+    offsets = {} }
 -- A capstone's roles (Wildcard::RoleMask bits: 2 Melee, 4 Ranged, 8 Healer, 16 Tank).
 local ROLE_NAMES = { "Melee", "Ranged", "Healer", "Tank" }
 local function HasRole(roles, role)
@@ -496,7 +492,44 @@ end
 local FLIPS = { { 0, 1, 0, 1 }, { 1, 0, 0, 1 }, { 0, 1, 1, 0 }, { 1, 0, 1, 0 } }
 local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
 
+-- With ElvUI loaded (and the window's "ElvUI look" on, the default), every box is drawn ElvUI's way instead: a flat
+-- fill with a 1 px border in ElvUI's own colors (E.media). A box's state colors (a known ability's gold edge, the
+-- selected tab's ember) still show, on the border. The art is the add-on's own: ElvUI is never loaded by it.
+local boxes = {}
+local theme = { flat = false }
+local NEUTRAL_EDGES, PANEL_FILLS = {}, {}
+
+local function ElvUIEngine()
+    if IsAddOnLoaded and IsAddOnLoaded("ElvUI") and ElvUI then
+        return unpack(ElvUI)
+    end
+end
+
+local function FlatColors(fill, edge)
+    local E = ElvUIEngine()
+    local media = E and E.media or {}
+    local border = media.bordercolor or { 0, 0, 0 }
+    local back = media.backdropcolor or { 0.1, 0.1, 0.1 }
+    local fade = media.backdropfadecolor or { 0.06, 0.06, 0.06, 0.8 }
+    local flatFill = fill
+    if PANEL_FILLS[fill] == "window" then
+        flatFill = { fade[1] or fade.r, fade[2] or fade.g, fade[3] or fade.b, 0.92 }
+    elseif PANEL_FILLS[fill] then
+        flatFill = { back[1] or back.r, back[2] or back.g, back[3] or back.b, 0.9 }
+    end
+    local flatEdge = NEUTRAL_EDGES[edge] and { border[1] or border.r, border[2] or border.g, border[3] or border.b, 1 }
+        or edge
+    return flatFill, flatEdge
+end
+
 local function BoxColor(target, fill, edge)
+    target.boxFillColor, target.boxEdgeColor = fill, edge
+    if target.flat then
+        local flatFill, flatEdge = FlatColors(fill, edge)
+        target:SetBackdropColor(unpack(flatFill))
+        target:SetBackdropBorderColor(unpack(flatEdge))
+        return
+    end
     for _, piece in ipairs(target.boxFill) do
         if piece.solid then
             piece:SetTexture(unpack(fill))
@@ -507,6 +540,30 @@ local function BoxColor(target, fill, edge)
     for _, piece in ipairs(target.boxEdge) do
         piece:SetVertexColor(unpack(edge))
     end
+end
+
+-- One box drawn the rounded way or the flat (ElvUI) way.
+local function StyleBox(target, flat)
+    target.flat = flat
+    for _, list in ipairs({ target.boxFill, target.boxEdge }) do
+        for _, piece in ipairs(list) do
+            if flat then
+                piece:Hide()
+            else
+                piece:Show()
+            end
+        end
+    end
+    if flat then
+        local E = ElvUIEngine()
+        local blank = E and E.media and E.media.blankTex or "Interface\\Buttons\\WHITE8X8"
+        local pixel = E and E.mult or 1
+        target:SetBackdrop({ bgFile = blank, edgeFile = blank, edgeSize = pixel,
+            insets = { left = 0, right = 0, top = 0, bottom = 0 } })
+    else
+        target:SetBackdrop(nil)
+    end
+    BoxColor(target, target.boxFillColor, target.boxEdgeColor)
 end
 
 local function Box(target, fill, edge, small)
@@ -553,7 +610,30 @@ local function Box(target, fill, edge, small)
     local rightEdge = Piece(target.boxEdge, "BORDER", "LineEdgeV", FLIPS[2])
     rightEdge:SetPoint("TOPLEFT", target, "TOPRIGHT", -size, -size)
     rightEdge:SetPoint("BOTTOMRIGHT", 0, size)
-    BoxColor(target, fill, edge)
+    boxes[#boxes + 1] = target
+    target.boxFillColor, target.boxEdgeColor = fill, edge
+    if theme.flat then
+        StyleBox(target, true)
+    else
+        BoxColor(target, fill, edge)
+    end
+end
+
+-- The look for every box made so far and every one made after: ElvUI's (flat) when ElvUI is loaded and the setting
+-- is on, else the add-on's own. Gives whether it is ElvUI's.
+local function ApplyTheme()
+    local flat = ElvUIEngine() ~= nil and not (EmberforgeClasslessDB and EmberforgeClasslessDB.ownLook)
+    if flat == theme.flat and theme.applied then
+        return flat
+    end
+    theme.flat, theme.applied = flat, true
+    for _, target in ipairs(boxes) do
+        StyleBox(target, flat)
+    end
+    for _, callback in ipairs(theme) do
+        callback(flat)
+    end
+    return flat
 end
 
 -- Colors (the creation screen's panel fill and gold edge).
@@ -564,20 +644,17 @@ local CELL_FILL, CELL_EDGE = { 0.075, 0.055, 0.043, 0.96 }, { 0.38, 0.29, 0.16, 
 local KNOWN_EDGE = { 0.95, 0.72, 0.35, 1 }
 local TAB_ON_FILL, TAB_ON_EDGE = { 0.3, 0.13, 0.03, 0.96 }, { 1, 0.72, 0.32, 1 }
 local SUBTEXT = { 0.86, 0.64, 0.32 }
+NEUTRAL_EDGES[WINDOW_EDGE], NEUTRAL_EDGES[PANEL_EDGE], NEUTRAL_EDGES[CELL_EDGE] = true, true, true
+PANEL_FILLS[WINDOW_FILL], PANEL_FILLS[PANEL_FILL], PANEL_FILLS[CELL_FILL] = "window", "panel", "panel"
 
 -- What Odds.lua (the roll odds panel beside the window) draws and reads with.
-EmberforgeClasslessUI = { Box = Box, ART = ART, GOLD = GOLD, SUBTEXT = SUBTEXT, WINDOW_FILL = WINDOW_FILL,
-    WINDOW_EDGE = WINDOW_EDGE, PANEL_FILL = PANEL_FILL, PANEL_EDGE = PANEL_EDGE, data = data, CLASS_INFO = CLASS_INFO,
-    ROLE_NAMES = ROLE_NAMES, Send = Send, view = view, TREES = TREES }
-
-local function Panel(parent, x, width)
-    local panel = CreateFrame("Frame", nil, parent)
-    panel:SetWidth(width)
-    panel:SetHeight(PANEL_HEIGHT)
-    panel:SetPoint("TOPLEFT", x, PANEL_TOP)
-    Box(panel, PANEL_FILL, PANEL_EDGE)
-    return panel
-end
+-- What Window.lua (the window's pages) and Odds.lua (the roll odds panel) draw and read with; more is added below.
+EmberforgeClasslessUI = { Box = Box, BoxColor = BoxColor, ApplyTheme = ApplyTheme, theme = theme,
+    ElvUIEngine = ElvUIEngine, ART = ART, GOLD = GOLD, SUBTEXT = SUBTEXT, WINDOW_FILL = WINDOW_FILL,
+    WINDOW_EDGE = WINDOW_EDGE, PANEL_FILL = PANEL_FILL, PANEL_EDGE = PANEL_EDGE, CELL_FILL = CELL_FILL,
+    CELL_EDGE = CELL_EDGE, KNOWN_EDGE = KNOWN_EDGE, TAB_ON_FILL = TAB_ON_FILL, TAB_ON_EDGE = TAB_ON_EDGE,
+    data = data, CLASS_INFO = CLASS_INFO, ROLE_NAMES = ROLE_NAMES, Send = Send, view = view, TREES = TREES }
+local UI = EmberforgeClasslessUI
 
 -- A square icon inside a rounded gold frame, with an ember glow behind it when lit.
 local function FramedIcon(parent, size)
@@ -612,47 +689,6 @@ local function LightIcon(icon, lit, frameColor)
     icon.frame:SetVertexColor(unpack(frameColor or (lit and KNOWN_EDGE or { 0.45, 0.42, 0.38, 1 })))
 end
 
--- Scrolling: the mouse wheel over a panel moves its list; a thin gold thumb shows where you are.
-local function Scrollbar(panel, top, height, key)
-    local bar = { height = height, key = key }
-    bar.track = panel:CreateTexture(nil, "ARTWORK")
-    bar.track:SetTexture(0, 0, 0, 0.5)
-    bar.track:SetWidth(4)
-    bar.track:SetHeight(height)
-    bar.track:SetPoint("TOPRIGHT", -9, top)
-    bar.thumb = panel:CreateTexture(nil, "OVERLAY")
-    bar.thumb:SetTexture(0.86, 0.64, 0.32, 0.9)
-    bar.thumb:SetWidth(4)
-    bar.top = top
-    panel:EnableMouseWheel(true)
-    panel:SetScript("OnMouseWheel", function(_, delta)
-        local offset = math.max(0, math.min(view[key] - delta, bar.max or 0))
-        if offset ~= view[key] then
-            view[key] = offset
-            Refresh()
-        end
-    end)
-    return bar
-end
-
--- Clamps the view's offset to the list, places the thumb and returns the offset.
-local function UpdateScrollbar(bar, total, visible)
-    bar.max = math.max(0, total - visible)
-    view[bar.key] = math.min(view[bar.key], bar.max)
-    if bar.max == 0 then
-        bar.track:Hide()
-        bar.thumb:Hide()
-    else
-        local thumb = math.max(24, bar.height * visible / total)
-        bar.thumb:SetHeight(thumb)
-        bar.thumb:ClearAllPoints()
-        bar.thumb:SetPoint("TOP", bar.track, "TOP", 0, -(bar.height - thumb) * view[bar.key] / bar.max)
-        bar.track:Show()
-        bar.thumb:Show()
-    end
-    return view[bar.key]
-end
-
 frame = CreateFrame("Frame", "EmberforgeClassless", UIParent)
 frame:SetWidth(WIDTH)
 frame:SetHeight(HEIGHT)
@@ -667,146 +703,6 @@ frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 Box(frame, WINDOW_FILL, WINDOW_EDGE)
 frame:Hide()
-tinsert(UISpecialFrames, "EmberforgeClassless")     -- Escape closes it
-
--- Its size: smaller than its art by default (SCALE_DEFAULT), and the grip in the bottom right corner scales it
--- (dragged right or left; kept per character). The top left corner stays where it is.
-local SCALE_MIN, SCALE_MAX, SCALE_DEFAULT = 0.5, 1.15, 0.78
-local function SetWindowScale(scale, save)
-    scale = math.max(SCALE_MIN, math.min(SCALE_MAX, scale))
-    local old, left, top = frame:GetScale(), frame:GetLeft(), frame:GetTop()
-    frame:SetScale(scale)
-    if left and top then
-        frame:ClearAllPoints()
-        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left * old / scale, top * old / scale)
-    end
-    if save and EmberforgeClasslessDB then
-        EmberforgeClasslessDB.scale = scale
-    end
-end
-frame:SetScale(SCALE_DEFAULT)
-local grip = CreateFrame("Button", nil, frame)
-grip:SetWidth(18)
-grip:SetHeight(18)
-grip:SetPoint("BOTTOMRIGHT", -6, 6)
-grip:SetFrameLevel(frame:GetFrameLevel() + 20)
-grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
-grip:SetScript("OnMouseDown", function(self)
-    self.from, self.scale = GetCursorPosition(), frame:GetScale()
-end)
-grip:SetScript("OnMouseUp", function(self)
-    self.from = nil
-end)
-grip:SetScript("OnUpdate", function(self)
-    if not self.from then
-        return
-    end
-    local x = GetCursorPosition()
-    local moved = (x - self.from) / UIParent:GetEffectiveScale()
-    SetWindowScale(self.scale * (1 + moved / (WIDTH * self.scale)), true)
-end)
-grip:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:AddLine("Window size")
-    GameTooltip:AddLine("Drag to make the window larger or smaller.", 1, 1, 1, true)
-    GameTooltip:Show()
-end)
-grip:SetScript("OnLeave", function()
-    GameTooltip:Hide()
-end)
-
-local headerGlow = frame:CreateTexture(nil, "BORDER")
-headerGlow:SetTexture(ART .. "HeaderGlow")
-headerGlow:SetBlendMode("ADD")
-headerGlow:SetWidth(760)
-headerGlow:SetHeight(150)
-headerGlow:SetPoint("TOP", 0, -1)
-
-local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
-title:SetFont("Fonts\\MORPHEUS.TTF", 22)
-title:SetShadowOffset(1, -1)
-title:SetPoint("TOP", 0, -14)
-title:SetTextColor(unpack(GOLD))
-title:SetText("Classless")
-local divider = frame:CreateTexture(nil, "ARTWORK")
-divider:SetTexture(ART .. "Divider")
-divider:SetWidth(460)
-divider:SetHeight(16)
-divider:SetPoint("TOP", 0, -36)
-
-local close = CreateFrame("Button", nil, frame)
-close:SetWidth(28)
-close:SetHeight(28)
-close:SetPoint("TOPRIGHT", -12, -12)
-close:SetNormalTexture(ART .. "Close")
-local closePushed = close:CreateTexture(nil, "ARTWORK")
-closePushed:SetTexture(ART .. "Close")
-closePushed:SetVertexColor(0.7, 0.7, 0.7)
-closePushed:SetAllPoints()
-close:SetPushedTexture(closePushed)
-close:SetHighlightTexture(ART .. "RingHover", "ADD")
-close:SetScript("OnClick", function() frame:Hide() end)
-
-local function ResetScrolls()
-    view.gridOffset = 0
-end
-
--- Class row: Abilities (your build, the Hero emblem), then the classes, as ringed portraits.
-local classButtons = {}
-local function ClassButton(index, id, label)
-    local button = CreateFrame("Button", nil, frame)
-    button:SetWidth(58)
-    button:SetHeight(58)
-    button:SetPoint("TOP", frame, "TOPLEFT", WIDTH / 2 + (index - (#CLASSES + 2) / 2) * 92, -58)
-    button.id = id
-    local portrait = button:CreateTexture(nil, "ARTWORK")
-    if id ~= YOUR_ABILITIES then
-        portrait:SetAllPoints()
-        -- Inside each circle's own rim, so the thin gold ring frames it.
-        SetClassPortrait(portrait, id, 0.015)
-        local ring = button:CreateTexture(nil, "OVERLAY")
-        ring:SetTexture(ART .. "Ring")
-        ring:SetWidth(64)
-        ring:SetHeight(64)
-        ring:SetPoint("CENTER")
-    else
-        portrait:SetTexture(ART .. "HeroEmblem")
-        portrait:SetWidth(64)
-        portrait:SetHeight(64)
-        portrait:SetPoint("CENTER")
-    end
-    local hover = button:CreateTexture(nil, "HIGHLIGHT")
-    hover:SetTexture(ART .. "RingHover")
-    hover:SetBlendMode("ADD")
-    hover:SetWidth(74)
-    hover:SetHeight(74)
-    hover:SetPoint("CENTER")
-    local glow = button:CreateTexture(nil, "OVERLAY")
-    glow:SetTexture(ART .. "RingSelected")
-    glow:SetBlendMode("ADD")
-    glow:SetWidth(74)
-    glow:SetHeight(74)
-    glow:SetPoint("CENTER")
-    button.glow = glow
-    local text = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    text:SetPoint("TOP", button, "BOTTOM", 0, -7)
-    text:SetText(label)
-    button.label = text
-    button:SetScript("OnClick", function(self)
-        local first = FirstSpec(self.id)
-        view.class, view.spec, view.tree = self.id, first, first ~= GENERAL and first or 1
-        ResetScrolls()
-        Refresh()
-    end)
-    classButtons[#classButtons + 1] = button
-end
-
-ClassButton(1, YOUR_ABILITIES, "Abilities")
-for index, class in ipairs(CLASSES) do
-    ClassButton(index + 1, class.id, class.name)
-end
 
 -- The four roles (server: Wildcard::Role) as the role row and the role picker describe them: what Wildcard rolls for
 -- each (src/wildcard.cpp), what gear made for the Hero favors (src/smoldering_cache.cpp StatWeight, ArmorSuitsRole,
@@ -846,58 +742,6 @@ local function RoleTooltip(owner, role, anchor)
     GameTooltip:AddDoubleLine("Holds", role.hands, 1, 0.82, 0, 1, 1, 1)
     GameTooltip:AddLine("Can't be changed in combat.", unpack(SUBTEXT))
     GameTooltip:Show()
-end
-
--- Role row, under the classes: the role the Hero plays (server: Wildcard::Role).
-local roleRow = {}
-do
-    local ROLES = ROLE_INFO
-    local WIDTH_EACH, GAP = 132, 10
-    local left = WIDTH / 2 - (#ROLES * WIDTH_EACH + (#ROLES - 1) * GAP) / 2
-    local caption = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    caption:SetPoint("RIGHT", frame, "TOPLEFT", left - 12, -162)
-    caption:SetTextColor(unpack(GOLD))
-    caption:SetText("Role")
-    local buttons = {}
-    for index, role in ipairs(ROLES) do
-        local button = CreateFrame("Button", nil, frame)
-        button:SetWidth(WIDTH_EACH)
-        button:SetHeight(28)
-        button:SetPoint("TOPLEFT", frame, "TOPLEFT", left + (index - 1) * (WIDTH_EACH + GAP), -148)
-        Box(button, CELL_FILL, CELL_EDGE, true)
-        local icon = button:CreateTexture(nil, "ARTWORK")
-        icon:SetTexture("Interface\\Icons\\" .. role.icon)
-        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        icon:SetWidth(20)
-        icon:SetHeight(20)
-        icon:SetPoint("LEFT", 6, 0)
-        button.label = button:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        button.label:SetPoint("LEFT", icon, "RIGHT", 8, 0)
-        button.label:SetText(role.name)
-        local hover = button:CreateTexture(nil, "HIGHLIGHT")
-        hover:SetTexture(1, 0.6, 0.2, 0.1)
-        hover:SetPoint("TOPLEFT", 2, -2)
-        hover:SetPoint("BOTTOMRIGHT", -2, 2)
-        button:SetScript("OnEnter", function(self) RoleTooltip(self, role, "ANCHOR_BOTTOM") end)
-        button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        button:SetScript("OnClick", function()
-            if data.role ~= role.id then
-                Send("ROLE," .. role.id)
-            end
-        end)
-        buttons[role.id] = button
-    end
-    function roleRow.Refresh()
-        for id, button in pairs(buttons) do
-            if id == data.role then
-                BoxColor(button, TAB_ON_FILL, TAB_ON_EDGE)
-                button.label:SetTextColor(1, 1, 1)
-            else
-                BoxColor(button, CELL_FILL, CELL_EDGE)
-                button.label:SetTextColor(unpack(GOLD))
-            end
-        end
-    end
 end
 
 -- Role picker: a Hero with no role yet (the server's state, S, says role 0) is shown the four roles side by side
@@ -1051,67 +895,7 @@ do
     end
 end
 
--- Tabs: small rounded boxes; the selected one glows ember.
-local function Tab(x, width, onClick)
-    local tab = CreateFrame("Button", nil, frame)
-    tab:SetWidth(width)
-    tab:SetHeight(26)
-    tab:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", x, PANEL_TOP + 6)
-    Box(tab, CELL_FILL, CELL_EDGE, true)
-    tab.label = tab:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    tab.label:SetPoint("CENTER", 0, 0)
-    tab:SetFontString(tab.label)
-    local hover = tab:CreateTexture(nil, "HIGHLIGHT")
-    hover:SetTexture(1, 0.6, 0.2, 0.1)
-    hover:SetPoint("TOPLEFT", 2, -2)
-    hover:SetPoint("BOTTOMRIGHT", -2, 2)
-    tab:SetScript("OnClick", onClick)
-    return tab
-end
-
-local function SelectTab(tab, selected)
-    if selected then
-        BoxColor(tab, TAB_ON_FILL, TAB_ON_EDGE)
-        tab.label:SetTextColor(1, 1, 1)
-    else
-        BoxColor(tab, CELL_FILL, CELL_EDGE)
-        tab.label:SetTextColor(unpack(GOLD))
-    end
-end
-
--- Spec tabs over the ability grid: the class's three trees, then General when it has abilities
--- outside them. The talent tree follows the last tree picked.
-local specButtons = {}
-for index = 1, 4 do
-    local button = Tab(GRID_X + (index - 1) * 128, 122, function(self)
-        view.spec = self.spec
-        if self.spec ~= GENERAL then
-            view.tree = self.spec
-        end
-        ResetScrolls()
-        Refresh()
-    end)
-    button.spec = index
-    specButtons[index] = button
-end
-
--- Right panel tabs: your spells, your talents, the specs you have points in.
-local listTabs = {}
-for index, label in ipairs({ "Spells", "Talents", "Specs" }) do
-    local tab = Tab(LIST_X + (index - 1) * (LIST_WIDTH + 3) / 3, LIST_WIDTH / 3 - 3, function(self)
-        view.list = self.list
-        view.listOffset = 0
-        Refresh()
-        if EmberforgeClasslessOdds then
-            EmberforgeClasslessOdds.ViewChanged()   -- the odds panel shows talents on the Talents tab
-        end
-    end)
-    tab.list = index
-    tab:SetText(label)
-    listTabs[index] = tab
-end
-
--- Ability grid ------------------------------------------------------------------------------------
+-- Ability rows, talents and the spell drag/link helpers ---------------------------------------------
 
 -- Dragging and linking. A known ability or talent spell drags from its spellbook entry (the highest rank known,
 -- by name) onto the action bars; a passive one has nothing to place. Shift-click links the rank known (else the
@@ -1172,500 +956,12 @@ local function DragHint(id)
     end
 end
 
-local grid = Panel(frame, GRID_X, GRID_WIDTH)
-local cells = {}
-local function OnCellEnter(self)
-    if not self.ability then
-        return
-    end
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    -- The rank the Hero knows (its highest, by name: the spellbook's), else the first rank.
-    local link = data.known[self.ability.id] and GetSpellLink(SpellName(self.ability.id))
-    local known = link and link:match("spell:(%d+)")
-    GameTooltip:SetHyperlink("spell:" .. (known or self.ability.id))
-    GameTooltip:AddLine((CLASS_NAMES[self.ability.class] or "") .. " - level " .. self.ability.level, 0.7, 0.7, 0.7)
-    if data.capstones[self.ability.id] then
-        GameTooltip:AddLine("Capstone: rolled at level 60 only, for " .. CapstoneRoles(self.ability.id) .. ".",
-            1, 0.5, 0.1, true)
-    end
-    for _, givers in ipairs(self.ability.requires or {}) do
-        local names, met, combo = {}, false, false
-        for _, giver in ipairs(givers) do
-            if giver == 0 then
-                combo = true     -- a finisher's: any ability awarding combo points (the server lists them all)
-            else
-                names[#names + 1] = SpellName(giver)
-                met = met or Knows(giver)
-            end
-        end
-        local text = #names > 0 and ("Requires " .. table.concat(names, " or ")) or "Requires a form no ability gives"
-        if combo then
-            text = "Requires an ability that awards combo points"
-        elseif givers.class then
-            local class = CLASS_NAMES[givers.class] or "class"
-            text = "Requires " .. (class:find("^[AEIOU]") and "an " or "a ") .. class .. " ability"
-            met = NeedMet(givers, self.ability)
-        end
-        if met then
-            GameTooltip:AddLine(text, 0.7, 0.7, 0.7, true)
-        else
-            GameTooltip:AddLine(text, 1, 0.3, 0.3, true)
-        end
-    end
-    if CanPick(self.ability) then
-        GameTooltip:AddLine("Click to choose this ability.", 0.3, 1, 0.3)
-    end
-    DragHint(self.ability.id)
-    GameTooltip:Show()
-end
-
-local function OnCellDrag(self)
-    if self.ability then
-        DragSpell(self.ability.id)
-    end
-end
-
-local function OnCellClick(self)
-    local ability = self.ability
-    if not ability then
-        return
-    end
-    if IsModifiedClick("CHATLINK") then
-        InsertLink(SpellChatLink(ability.id))
-    elseif CanPick(ability) then
-        StaticPopup_Show("EMBERFORGE_CLASSLESS_PICK", SpellName(ability.id), nil, ability.id)
-    end
-end
-
 local function RowHover(button)
     local hover = button:CreateTexture(nil, "HIGHLIGHT")
     hover:SetTexture(1, 0.6, 0.2, 0.08)
     hover:SetPoint("TOPLEFT", 2, -2)
     hover:SetPoint("BOTTOMRIGHT", -2, 2)
 end
-
-for index = 1, COLUMNS * ROWS do
-    local cell = CreateFrame("Button", nil, grid)
-    cell:SetWidth(CELL_WIDTH)
-    cell:SetHeight(CELL_HEIGHT)
-    local column, row = (index - 1) % COLUMNS, math.floor((index - 1) / COLUMNS)
-    cell:SetPoint("TOPLEFT", 14 + column * CELL_STEP_X, -14 - row * CELL_STEP_Y)
-    Box(cell, CELL_FILL, CELL_EDGE, true)
-    RowHover(cell)
-    cell.icon = FramedIcon(cell, 32)
-    cell.icon:SetPoint("LEFT", 9, 0)
-    cell.name = cell:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    cell.name:SetPoint("TOPLEFT", cell.icon, "TOPRIGHT", 9, -1)
-    cell.name:SetWidth(CELL_WIDTH - 60)
-    cell.name:SetHeight(14)
-    cell.name:SetJustifyH("LEFT")
-    cell.sub = cell:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    cell.sub:SetPoint("BOTTOMLEFT", cell.icon, "BOTTOMRIGHT", 9, 1)
-    cell:SetScript("OnEnter", OnCellEnter)
-    cell:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    cell:SetScript("OnClick", OnCellClick)
-    cell:RegisterForDrag("LeftButton")
-    cell:SetScript("OnDragStart", OnCellDrag)
-    cells[index] = cell
-end
-local gridBar = Scrollbar(grid, -14, ROWS * CELL_STEP_Y - 8, "gridOffset")
-
--- Over the grid where the spec tabs sit for a class: what the Abilities view lists.
-local gridTitle = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-gridTitle:SetPoint("BOTTOMLEFT", grid, "TOPLEFT", 6, 13)
-
-local empty = grid:CreateFontString(nil, "ARTWORK", "GameFontDisable")
-empty:SetPoint("TOP", 0, -40)
-
--- Talent tree -------------------------------------------------------------------------------------
-
-local tree = Panel(frame, TREE_X, TREE_WIDTH)
-local treeTitle = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-treeTitle:SetPoint("BOTTOM", tree, "TOP", 0, 13)
-
--- The art sits on its own layer inside the panel's edge: the spec background, darkened toward the
--- edges, then the prerequisite lines; the talent buttons above it all.
-local art = CreateFrame("Frame", nil, tree)
-art:SetPoint("TOPLEFT", 3, -3)
-art:SetPoint("BOTTOMRIGHT", -3, 3)
-local ART_WIDTH, ART_HEIGHT = TREE_WIDTH - 6, PANEL_HEIGHT - 6
-local backgrounds = {}
-for index, part in ipairs({ { "TopLeft", 0.8, 2 / 3 }, { "TopRight", 0.2, 2 / 3 }, { "BottomLeft", 0.8, 1 / 3 },
-    { "BottomRight", 0.2, 1 / 3 } }) do
-    local texture = art:CreateTexture(nil, "BACKGROUND")
-    texture:SetWidth(ART_WIDTH * part[2])
-    texture:SetHeight(ART_HEIGHT * part[3])
-    texture.part = part[1]
-    backgrounds[index] = texture
-end
-backgrounds[1]:SetPoint("TOPLEFT")
-backgrounds[2]:SetPoint("TOPLEFT", backgrounds[1], "TOPRIGHT")
-backgrounds[3]:SetPoint("TOPLEFT", backgrounds[1], "BOTTOMLEFT")
-backgrounds[4]:SetPoint("TOPLEFT", backgrounds[1], "BOTTOMRIGHT")
--- For classes the client has no talent trees for (yet).
-local treeNote = art:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-treeNote:SetPoint("CENTER", 0, 20)
-treeNote:SetText("No talent tree yet")
-local shade = art:CreateTexture(nil, "BORDER")
-shade:SetTexture(ART .. "Shade")
-shade:SetAllPoints()
-
-local function TalentLeft(col) return TALENT_X + col * TALENT_STEP_X end
-local function TalentTop(row) return -(TALENT_Y + row * TALENT_STEP_Y) end
-
-local talentButtons = {}
-local function OnTalentEnter(self)
-    local talent = self.talent
-    if not talent then
-        return
-    end
-    local rank = data.talentRanks[talent.id] or 0
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetHyperlink("spell:" .. talent.ranks[math.max(math.min(rank, #talent.ranks), 1)])
-    local ability = data.talentAbilities[talent.id]
-    if ability then
-        -- Learned as an ability: rolled with the abilities (a capstone at level 60 only), never as a talent.
-        local entry = data.abilities[ability]
-        GameTooltip:AddLine(rank > 0 and "Known" or "Not known", 1, 0.82, 0)
-        if data.capstones[ability] then
-            GameTooltip:AddLine("Capstone: learned as an ability, rolled at level 60 only, for "
-                .. CapstoneRoles(ability) .. ".", 1, 0.5, 0.1, true)
-        else
-            GameTooltip:AddLine("Learned as an ability: Wildcard ability rolls from level "
-                .. (entry and entry.level or 10) .. ", not talent rolls.", 0.6, 0.6, 0.6, true)
-        end
-    else
-        GameTooltip:AddLine("Rank " .. rank .. "/" .. #talent.ranks, 1, 0.82, 0)
-        if rank < #talent.ranks then
-            GameTooltip:AddLine("Wildcard grants talents at random from level 10.", 0.6, 0.6, 0.6)
-        end
-    end
-    DragHint(rank > 0 and talent.ranks[1] or nil)
-    GameTooltip:Show()
-end
-
-local function OnTalentClick(self)
-    if self.talent and IsModifiedClick("CHATLINK") then
-        InsertLink(TalentChatLink(self.talent))
-    end
-end
-
--- A talent owned drags its spell (an active one: one learned as an ability, or a talent that teaches a spell).
-local function OnTalentDrag(self)
-    if self.talent and (data.talentRanks[self.talent.id] or 0) > 0 then
-        DragSpell(self.talent.ranks[1])
-    end
-end
-
-for row = 1, TALENT_ROWS do
-    for column = 1, TALENT_COLUMNS do
-        local button = CreateFrame("Button", nil, art)
-        button:SetWidth(TALENT_SIZE)
-        button:SetHeight(TALENT_SIZE)
-        button:SetPoint("TOPLEFT", TalentLeft(column - 1), TalentTop(row - 1))
-        button.icon = FramedIcon(button, TALENT_SIZE)
-        button.icon:SetPoint("CENTER")
-        local badge = button:CreateTexture(nil, "OVERLAY")
-        badge:SetTexture(0.02, 0.015, 0.01, 0.9)
-        badge:SetWidth(14)
-        badge:SetHeight(12)
-        badge:SetPoint("BOTTOMRIGHT", 5, -4)
-        button.rank = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        button.rank:SetPoint("CENTER", badge, "CENTER", 0, 0)
-        local hover = button:CreateTexture(nil, "HIGHLIGHT")
-        hover:SetTexture(ART .. "IconGlow")
-        hover:SetBlendMode("ADD")
-        hover:SetWidth(TALENT_SIZE * 1.9)
-        hover:SetHeight(TALENT_SIZE * 1.9)
-        hover:SetPoint("CENTER")
-        button:SetScript("OnEnter", OnTalentEnter)
-        button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        button:SetScript("OnClick", OnTalentClick)
-        button:RegisterForDrag("LeftButton")
-        button:SetScript("OnDragStart", OnTalentDrag)
-        talentButtons[(row - 1) * TALENT_COLUMNS + column] = button
-    end
-end
-
--- Prerequisite arrows: lines between the talents and an arrowhead at the talent that needs the
--- other, gold once the prerequisite's rank is owned.
-local LIT, UNLIT = { 1, 0.74, 0.3, 1 }, { 0.5, 0.48, 0.45, 0.9 }
-local branches, arrowheads = { used = 0 }, { used = 0 }
-
-local function Pooled(pool, layer)
-    pool.used = pool.used + 1
-    local texture = pool[pool.used]
-    if not texture then
-        texture = art:CreateTexture(nil, layer)
-        pool[pool.used] = texture
-    end
-    texture:ClearAllPoints()
-    texture:Show()
-    return texture
-end
-
-local function Branch(x1, y1, x2, y2, lit)
-    local line = Pooled(branches, "ARTWORK")
-    line:SetTexture(unpack(lit and LIT or UNLIT))
-    if x1 == x2 then
-        line:SetWidth(3)
-        line:SetHeight(math.abs(y1 - y2))
-        line:SetPoint("TOPLEFT", x1 - 1.5, math.max(y1, y2))
-    else
-        line:SetWidth(math.abs(x1 - x2))
-        line:SetHeight(3)
-        line:SetPoint("TOPLEFT", math.min(x1, x2), y1 + 1.5)
-    end
-end
-
-local function Arrowhead(direction, x, y, lit)
-    local arrow = Pooled(arrowheads, "ARTWORK")
-    arrow:SetTexture(ART .. (direction == "down" and "ArrowDown" or "ArrowRight"))
-    if direction == "left" then
-        arrow:SetTexCoord(1, 0, 0, 1)
-    else
-        arrow:SetTexCoord(0, 1, 0, 1)
-    end
-    arrow:SetVertexColor(unpack(lit and LIT or UNLIT))
-    arrow:SetWidth(14)
-    arrow:SetHeight(14)
-    arrow:SetPoint("CENTER", art, "TOPLEFT", x, y)
-end
-
-local function DrawArrow(from, to)
-    local lit = (data.talentRanks[from.id] or 0) >= to.requiresRank
-    local half = TALENT_SIZE / 2
-    local fromX, fromY = TalentLeft(from.col) + half, TalentTop(from.row) - half
-    local toX, toY = TalentLeft(to.col) + half, TalentTop(to.row) - half
-    if from.row == to.row then
-        local side = to.col > from.col and 1 or -1
-        Branch(fromX + side * (half + 3), fromY, toX - side * (half + 8), toY, lit)
-        Arrowhead(side > 0 and "right" or "left", toX - side * (half + 7), toY, lit)
-    else
-        if from.col ~= to.col then
-            local side = to.col > from.col and 1 or -1
-            Branch(fromX + side * (half + 3), fromY, toX + 1.5 * side, fromY, lit)
-            Branch(toX, fromY, toX, toY + half + 8, lit)
-        else
-            Branch(fromX, fromY - half - 3, toX, toY + half + 8, lit)
-        end
-        Arrowhead("down", toX, toY + half + 7, lit)
-    end
-end
-
--- Your talents (Abilities view), listed over the dark tree panel.
-local talentRows = {}
-for index = 1, 13 do
-    local row = CreateFrame("Button", nil, art)
-    row:SetWidth(ART_WIDTH - 20)
-    row:SetHeight(32)
-    row:SetPoint("TOPLEFT", 10, -12 - (index - 1) * 35)
-    Box(row, CELL_FILL, CELL_EDGE, true)
-    row.icon = FramedIcon(row, 26)
-    row.icon:SetPoint("LEFT", 7, 0)
-    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.name:SetPoint("LEFT", row.icon, "RIGHT", 9, 0)
-    row.name:SetWidth(ART_WIDTH - 70)
-    row.name:SetJustifyH("LEFT")
-    row:SetScript("OnEnter", OnTalentEnter)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    row:SetScript("OnClick", OnTalentClick)
-    row:RegisterForDrag("LeftButton")
-    row:SetScript("OnDragStart", OnTalentDrag)
-    talentRows[index] = row
-end
-
--- Right panel: search, then your spells, talents or specs -------------------------------------------
-
-local list = Panel(frame, LIST_X, LIST_WIDTH)
-local searchBox = CreateFrame("Frame", nil, list)
-searchBox:SetHeight(26)
-searchBox:SetPoint("TOPLEFT", 10, -10)
-searchBox:SetPoint("TOPRIGHT", -10, -10)
-Box(searchBox, { 0, 0, 0, 0.7 }, CELL_EDGE, true)
-local magnifier = searchBox:CreateTexture(nil, "ARTWORK")
-magnifier:SetTexture(ART .. "Search")
-magnifier:SetVertexColor(unpack(SUBTEXT))
-magnifier:SetWidth(14)
-magnifier:SetHeight(14)
-magnifier:SetPoint("LEFT", 8, 0)
-local search = CreateFrame("EditBox", "EmberforgeClasslessSearch", searchBox)
-search:SetPoint("TOPLEFT", 26, 0)
-search:SetPoint("BOTTOMRIGHT", -6, 0)
-search:SetFontObject(GameFontHighlightSmall)
-search:SetAutoFocus(false)
-search:SetScript("OnTextChanged", function(self)
-    view.search = self:GetText() or ""
-    ResetScrolls()
-    Refresh()
-end)
-search:SetScript("OnEscapePressed", search.ClearFocus)
-search:SetScript("OnEnterPressed", search.ClearFocus)
-local searchHint = search:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-searchHint:SetPoint("LEFT", 0, 0)
-searchHint:SetText("Search abilities and talents")
-
-local function OnListEnter(self)
-    if self.mySpec then
-        SpecUI.Tooltip(self)
-    elseif self.talent then
-        OnTalentEnter(self)
-    else
-        OnCellEnter(self)
-    end
-end
-
-local function OnListClick(self, button)
-    if button == "RightButton" then
-        SpecUI.Options(self)
-        return
-    end
-    if self.mySpec then
-        return
-    end
-    if self.spec then
-        view.class, view.spec, view.tree = self.spec.class, self.spec.order, self.spec.order
-        ResetScrolls()
-        Refresh()
-    elseif self.talent then
-        OnTalentClick(self)
-    else
-        OnCellClick(self)
-    end
-end
-
-local function OnListDrag(self)
-    if self.mySpec or self.spec then
-        return
-    elseif self.talent then
-        OnTalentDrag(self)
-    else
-        OnCellDrag(self)
-    end
-end
-
-local listRows = {}
-for index = 1, LIST_ROWS do
-    local row = CreateFrame("Button", nil, list)
-    row:SetWidth(LIST_WIDTH - 36)
-    row:SetHeight(LIST_ROW_HEIGHT - 6)
-    row:SetPoint("TOPLEFT", 10, -46 - (index - 1) * LIST_ROW_HEIGHT)
-    Box(row, CELL_FILL, CELL_EDGE, true)
-    RowHover(row)
-    row.icon = FramedIcon(row, 26)
-    row.icon:SetPoint("LEFT", 7, 0)
-    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.name:SetPoint("LEFT", row.icon, "RIGHT", 9, 0)
-    row.name:SetWidth(LIST_WIDTH - 84)
-    row.name:SetJustifyH("LEFT")
-    row:SetScript("OnEnter", OnListEnter)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    row:SetScript("OnClick", OnListClick)
-    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    row:RegisterForDrag("LeftButton")
-    row:SetScript("OnDragStart", OnListDrag)
-    -- Locked: a padlock at the right end.
-    row.lock = row:CreateTexture(nil, "OVERLAY")
-    row.lock:SetTexture(LOCK_ICON)
-    row.lock:SetWidth(18)
-    row.lock:SetHeight(18)
-    row.lock:SetPoint("RIGHT", -8, 0)
-    row.lock:Hide()
-    -- A spec's icon: click it to choose another and rename the spec.
-    row.iconButton = CreateFrame("Button", nil, row)
-    row.iconButton:SetAllPoints(row.icon)
-    row.iconButton:SetScript("OnClick", function() SpecUI.Picker(row.mySpec) end)
-    row.iconButton:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("Click to rename this specialization and choose its icon.", 1, 0.82, 0, true)
-        GameTooltip:Show()
-    end)
-    row.iconButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    row.iconButton:Hide()
-    -- A small gear on the icon's bottom right: the spec's options, as a right-click on the row.
-    row.gear = CreateFrame("Button", nil, row)
-    row.gear:SetWidth(14)
-    row.gear:SetHeight(14)
-    row.gear:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 4, -4)
-    row.gear:SetFrameLevel(row.iconButton:GetFrameLevel() + 2)
-    row.gear.icon = row.gear:CreateTexture(nil, "OVERLAY")
-    row.gear.icon:SetAllPoints()
-    row.gear.icon:SetTexture("Interface\\Icons\\INV_Misc_Gear_01")
-    row.gear.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    row.gear:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    row.gear:SetScript("OnClick", function() SpecUI.Options(row) end)
-    row.gear:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("Edit this specialization.", 1, 0.82, 0, true)
-        GameTooltip:Show()
-    end)
-    row.gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    row.gear:Hide()
-    listRows[index] = row
-end
-local listBar = Scrollbar(list, -46, LIST_ROWS * LIST_ROW_HEIGHT - 6, "listOffset")
-
-local listEmpty = list:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-listEmpty:SetPoint("TOPLEFT", 14, -52)
-listEmpty:SetWidth(LIST_WIDTH - 28)
-listEmpty:SetJustifyH("LEFT")
-
--- Footer: the learnable filter and the tome status.
-local learnable = CreateFrame("CheckButton", "EmberforgeClasslessLearnable", frame)
-learnable:SetWidth(18)
-learnable:SetHeight(18)
-learnable:SetPoint("BOTTOMLEFT", 26, 22)
-Box(learnable, { 0, 0, 0, 0.7 }, CELL_EDGE, true)
-learnable:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
-learnable:SetHighlightTexture(ART .. "RingHover", "ADD")
-local learnableText = learnable:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-learnableText:SetPoint("LEFT", learnable, "RIGHT", 8, 0)
-learnableText:SetText("Learnable now only")
-learnable:SetScript("OnClick", function(self)
-    view.learnable = self:GetChecked() and true or false
-    ResetScrolls()
-    Refresh()
-end)
-
--- Hide locked: the locked abilities and talents left out of the lists. Kept per character.
-do
-    local hide = CreateFrame("CheckButton", "EmberforgeClasslessHideLocked", frame)
-    hide:SetWidth(18)
-    hide:SetHeight(18)
-    hide:SetPoint("LEFT", learnableText, "RIGHT", 18, 0)
-    Box(hide, { 0, 0, 0, 0.7 }, CELL_EDGE, true)
-    hide:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
-    hide:SetHighlightTexture(ART .. "RingHover", "ADD")
-    local text = hide:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    text:SetPoint("LEFT", hide, "RIGHT", 8, 0)
-    text:SetText("Hide locked")
-    hide:SetScript("OnClick", function(self)
-        EmberforgeClasslessDB.hideLocked = self:GetChecked() and true or false
-        ResetScrolls()
-        Refresh()
-    end)
-end
-
--- Instant rolls: the Wildcard roll opens straight on the prize. Kept per character.
-do
-    local instant = CreateFrame("CheckButton", "EmberforgeClasslessInstant", frame)
-    instant:SetWidth(18)
-    instant:SetHeight(18)
-    instant:SetPoint("BOTTOMRIGHT", -112, 22)
-    Box(instant, { 0, 0, 0, 0.7 }, CELL_EDGE, true)
-    instant:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
-    instant:SetHighlightTexture(ART .. "RingHover", "ADD")
-    local text = instant:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    text:SetPoint("LEFT", instant, "RIGHT", 8, 0)
-    text:SetText("Instant rolls")
-    instant:SetScript("OnClick", function(self)
-        EmberforgeClasslessDB.instantRolls = self:GetChecked() and true or false
-    end)
-end
-
-local status = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-status:SetPoint("BOTTOM", 0, 26)
-status:SetTextColor(unpack(SUBTEXT))
 
 StaticPopupDialogs["EMBERFORGE_CLASSLESS_PICK"] = {
     text = "Choose %s for your starting abilities?",
@@ -1679,8 +975,9 @@ StaticPopupDialogs["EMBERFORGE_CLASSLESS_PICK"] = {
     hideOnEscape = true,
 }
 
--- Specializations: the Specs tab's rows, the right-click options, the icon picker ---------------------------------
+-- Specializations: the reroll popups, the name and icon picker, the EFSP messages -------------------------------
 
+do
 do
     local function SendSpec(message)
         SendAddonMessage(SPEC_PREFIX, message, "WHISPER", UnitName("player"))
@@ -1701,190 +998,74 @@ do
         end
     end
 
-    function SpecUI.List()
-        local list = {}
-        if not data.specs.loaded then
-            return list
-        end
-        local search = view.search:lower()
-        for index = 0, 13 do
-            local spec = data.specs[index]
-            if spec and (search == "" or spec.name:lower():find(search, 1, true)) then
-                list[#list + 1] = spec
-            end
-        end
-        return list
-    end
+    SpecUI.Send, SpecUI.Icon, SpecUI.Thousands = SendSpec, SpecIcon, Thousands
 
-    function SpecUI.FillRow(row, spec)
-        row.icon:SetTexture(SpecIcon(spec))
-        row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-        local state
-        if spec.index == data.specs.active then
-            state = "|cff8dff8aActive|r"
-        elseif spec.owned then
-            state = spec.used and "|cffdca352Right-click to activate|r"
-                or "|cffdca352Empty: built by a prestige in it|r"
-        else
-            state = "|cff9a8a78Silas Darkmoon: " .. Thousands(spec.price) .. " Emberspark|r"
-        end
-        row.name:SetText((spec.owned and "|cffffffff" or "|cff9a8a78") .. spec.name .. "|r\n" .. state)
-        LightIcon(row.icon, spec.owned)
-        if spec.locked then
-            row.lock:Show()
-        end
-        if spec.owned then
-            row.iconButton:Show()
-        end
-        row.gear:Show()
-    end
-
-    function SpecUI.Tooltip(row)
-        local spec = data.specs[row.mySpec]
-        if not spec then
-            return
-        end
-        GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(spec.name .. "  (Specialization " .. SPEC_NUMERALS[spec.index] .. ")", 1, 0.82, 0)
-        if not spec.owned then
-            GameTooltip:AddLine("Buy it from Silas Darkmoon, in the Darkmoon window.", 0.8, 0.8, 0.8, true)
-        else
-            GameTooltip:AddLine(spec.index == data.specs.active and "Your active specialization."
-                or "Its own abilities and talents, kept while another is active.", 0.8, 0.8, 0.8, true)
-            if spec.locked then
-                GameTooltip:AddLine("Locked: its abilities and talents cannot be rerolled, and you cannot prestige "
-                    .. "until it is unlocked.", 1, 0.5, 0.3, true)
-            end
-            GameTooltip:AddLine("Right-click for options; click the icon to rename it.", 0.3, 1, 0.3, true)
-        end
-        GameTooltip:Show()
-    end
-
-    -- The options popup: a small menu at the cursor.
-    local menu = CreateFrame("Frame", "EmberforgeClasslessOptions", UIParent)
-    menu:SetFrameStrata("FULLSCREEN_DIALOG")
-    menu:SetWidth(200)
-    menu:EnableMouse(true)
-    menu:SetClampedToScreen(true)
-    Box(menu, WINDOW_FILL, WINDOW_EDGE, true)
-    menu:Hide()
-    tinsert(UISpecialFrames, "EmberforgeClasslessOptions")
-    menu.title = menu:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    menu.title:SetPoint("TOPLEFT", 12, -10)
-    menu.title:SetWidth(176)
-    menu.title:SetJustifyH("LEFT")
-    menu.buttons = {}
-    for index = 1, 4 do
-        local button = CreateFrame("Button", nil, menu)
-        button:SetWidth(176)
-        button:SetHeight(24)
-        Box(button, CELL_FILL, CELL_EDGE, true)
-        RowHover(button)
-        button.label = button:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-        button.label:SetPoint("CENTER", 0, 0)
-        button:SetScript("OnClick", function(self)
-            menu:Hide()
-            if self.action then
-                self.action()
-            end
-        end)
-        menu.buttons[index] = button
-    end
-    frame:HookScript("OnHide", function() menu:Hide() end)
-
-    local function ShowMenu(title, items)
-        menu.title:SetText(title)
-        local top = 16 + (menu.title:GetStringHeight() or 14)
-        for index, button in ipairs(menu.buttons) do
-            local item = items[index]
-            button:ClearAllPoints()
-            button:SetPoint("TOPLEFT", 12, -top - (index - 1) * 27)
-            if item then
-                button.label:SetText(item[1])
-                button.action = item[2]
-                button:Show()
-            else
-                button:Hide()
-            end
-        end
-        menu:SetHeight(top + #items * 27 + 8)
-        local x, y = GetCursorPosition()
-        local scale = UIParent:GetEffectiveScale()
-        menu:ClearAllPoints()
-        menu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale + 4, y / scale - 4)
-        menu:Show()
-    end
-
-    function SpecUI.Options(row)
-        if row.mySpec then
-            local spec = data.specs[row.mySpec]
-            if not spec then
-                return
-            end
-            if not spec.owned then
-                ShowMenu(spec.name .. "\n|cff9a8a78Buy it from Silas Darkmoon|r", { { CANCEL, nil } })
-                return
-            end
-            local items = {}
-            if spec.index ~= data.specs.active then
-                if spec.index > 0 and not data.specs.capped then
-                    -- Every specialization but the first opens at the level cap (specs.cpp).
-                    items[#items + 1] = { "|cff808080Activate  (reach level 60 first)|r", nil }
-                else
-                    items[#items + 1] = { "Activate", function() SendSpec("ACTIVATE," .. spec.index) end }
-                end
-            end
-            items[#items + 1] = { spec.locked and "Unlock" or "Lock", function()
-                SendSpec("LOCK," .. spec.index .. "," .. (spec.locked and 0 or 1))
-            end }
-            items[#items + 1] = { "Rename / icon", function() SpecUI.Picker(spec.index) end }
-            items[#items + 1] = { CANCEL, nil }
-            ShowMenu(spec.name, items)
-            return
-        end
-        local kind, id, name
-        if row.talent then
-            kind, id, name = 1, row.talent.id, SpellName(row.talent.ranks[1])
-        elseif row.ability and data.known[row.ability.id] then
-            kind, id, name = 0, row.ability.id, SpellName(row.ability.id)
-        else
-            return
-        end
-        local locked = data.locks[kind .. "." .. id]
-        local active = data.specs[data.specs.active]
-        local specLocked = active and active.locked
-        local items = {}
-        if not locked and not specLocked then
-            if kind == 0 and not data.locked then
-                -- Before the kit locks: free, the pick comes back.
-                items[#items + 1] = { "Unlearn  (free until level " .. data.lockLevel .. ")", function()
-                    SendSpec("UNLEARN," .. id)
-                end }
-            else
-                items[#items + 1] = { "Reroll  (1 Eye of Unlearning)", function()
-                    if (data.specs.eyes or 0) < 1 then
-                        -- No Eyes: say where they come from instead of asking.
-                        UIErrorsFrame:AddMessage(NO_EYES, 1, 0.1, 0.1)
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff2020" .. NO_EYES .. "|r")
-                        return
-                    end
-                    StaticPopup_Show("EMBERFORGE_CLASSLESS_REROLL", name, data.specs.eyes, { kind = kind, id = id })
-                end }
-            end
-        end
-        items[#items + 1] = { locked and "Unlock" or "Lock", function()
-            SendSpec("LOCKENTRY," .. kind .. "," .. id .. "," .. (locked and 0 or 1))
-        end }
-        items[#items + 1] = { CANCEL, nil }
-        ShowMenu(name .. (specLocked and "\n|cffff8040Your specialization is locked|r" or ""), items)
-    end
-
+    -- Rerolls (Window.lua asks): one ability or talent, several at once, or one ability until a target comes.
+    -- An ability's reroll offers the targeted reroll too (its third button).
     StaticPopupDialogs["EMBERFORGE_CLASSLESS_REROLL"] = {
+        text = "Spend an Eye of Unlearning to reroll %s?\n(You have %d.)",
+        button1 = ACCEPT,
+        button2 = CANCEL,
+        button3 = "Targeted...",
+        OnAccept = function(_, entry)
+            SendSpec("REROLL," .. entry.kind .. "," .. entry.id)
+        end,
+        OnAlt = function(_, entry)
+            if UI.OpenTargeted then
+                UI.OpenTargeted(entry.id)
+            end
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+    }
+    StaticPopupDialogs["EMBERFORGE_CLASSLESS_REROLL_TALENT"] = {
         text = "Spend an Eye of Unlearning to reroll %s?\n(You have %d.)",
         button1 = ACCEPT,
         button2 = CANCEL,
         OnAccept = function(_, entry)
             SendSpec("REROLL," .. entry.kind .. "," .. entry.id)
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+    }
+    StaticPopupDialogs["EMBERFORGE_CLASSLESS_MULTI"] = {
+        text = "Spend %s to reroll these?\n%s",
+        button1 = ACCEPT,
+        button2 = CANCEL,
+        OnAccept = function(_, batch)
+            for _, message in ipairs(batch) do
+                SendSpec(message)
+            end
+            if UI.SelectionSent then
+                UI.SelectionSent()
+            end
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+    }
+    StaticPopupDialogs["EMBERFORGE_CLASSLESS_TARGETED"] = {
+        text = "Reroll %s until %s comes?\nEach try spends an Eye of Unlearning; it stops as soon as it comes.",
+        button1 = ACCEPT,
+        button2 = CANCEL,
+        OnAccept = function(_, order)
+            SendSpec("TREROLL," .. order.slot .. "," .. order.target .. "," .. order.max)
+            if UI.TargetedSent then
+                UI.TargetedSent()
+            end
+        end,
+        timeout = 0,
+        whileDead = true,
+        hideOnEscape = true,
+    }
+    StaticPopupDialogs["EMBERFORGE_CLASSLESS_UNLEARN"] = {
+        text = "Unlearn %s?\nIt's free until level %d: your Tome of Selection pick comes back.",
+        button1 = ACCEPT,
+        button2 = CANCEL,
+        OnAccept = function(_, id)
+            SendSpec("UNLEARN," .. id)
         end,
         timeout = 0,
         whileDead = true,
@@ -2014,7 +1195,6 @@ do
         if not spec or not spec.owned then
             return
         end
-        menu:Hide()
         picker.spec = index
         chosen = spec.icon ~= "" and spec.icon or nil
         iconOffset = 0
@@ -2050,274 +1230,29 @@ do
         end
     end
 end
-
--- Refresh -------------------------------------------------------------------------------------------
-
-local function RefreshClassRow()
-    for _, button in ipairs(classButtons) do
-        if button.id == view.class and view.search == "" then
-            button.glow:Show()
-            button.label:SetTextColor(unpack(GOLD))
-        else
-            button.glow:Hide()
-            button.label:SetTextColor(0.9, 0.9, 0.9)
-        end
-    end
 end
 
-local function RefreshSpecs()
-    local trees = TREES[view.class]
-    for index, button in ipairs(specButtons) do
-        if not trees or view.search ~= "" or (index == GENERAL and not HasGeneral(view.class))
-            or (index ~= GENERAL and (not trees[index] or not SpecHasContent(view.class, index))) then
-            button:Hide()
-        else
-            button:SetText(index == GENERAL and "General" or trees[index][1])
-            SelectTab(button, button.spec == view.spec)
-            button:Show()
-        end
-    end
-    for _, tab in ipairs(listTabs) do
-        SelectTab(tab, tab.list == view.list)
-    end
-end
-
-local function RefreshGrid()
-    local abilities = GridAbilities()
-    local offset = UpdateScrollbar(gridBar, math.ceil(#abilities / COLUMNS), ROWS) * COLUMNS
-    local level = UnitLevel("player")
-    for index, cell in ipairs(cells) do
-        local ability = abilities[offset + index]
-        cell.ability = ability
-        if ability then
-            local known = data.known[ability.id]
-            cell.icon:SetTexture(SpellIcon(ability.id))
-            LightIcon(cell.icon, known, not known and ability.level <= level and CELL_EDGE or nil)
-            cell.name:SetText(SpellName(ability.id))
-            if view.class == YOUR_ABILITIES and view.search == "" then
-                cell.sub:SetText(CLASS_NAMES[ability.class] or "")
-                cell.sub:SetTextColor(unpack(SUBTEXT))
-            elseif known then
-                cell.sub:SetText("Known")
-                cell.sub:SetTextColor(1, 0.82, 0)
-            elseif CanPick(ability) then
-                cell.sub:SetText("Click to choose")
-                cell.sub:SetTextColor(1, 0.55, 0.12)
-            else
-                cell.sub:SetText("Level " .. ability.level)
-                if ability.level > level then
-                    cell.sub:SetTextColor(0.9, 0.25, 0.2)
-                else
-                    cell.sub:SetTextColor(unpack(SUBTEXT))
-                end
-            end
-            BoxColor(cell, CELL_FILL, known and KNOWN_EDGE or CELL_EDGE)
-            cell:Show()
-        else
-            cell:Hide()
-        end
-    end
-
-    if view.search ~= "" then
-        gridTitle:SetText("Search results  |cffffffff" .. #abilities .. "|r")
-    elseif view.class == YOUR_ABILITIES then
-        gridTitle:SetText("Your Abilities  |cffffffff" .. #abilities .. "|r")
-    else
-        gridTitle:SetText("")
-    end
-    if not data.loaded then
-        empty:SetText("Loading abilities...")
-    elseif #abilities == 0 then
-        empty:SetText(view.search ~= "" and "No ability matches your search."
-            or view.class == YOUR_ABILITIES and "You know no abilities yet." or "No abilities here.")
-    else
-        empty:SetText("")
-    end
-end
-
-local function RefreshTree()
-    for _, button in ipairs(talentButtons) do
-        button.talent = nil
-        button:Hide()
-    end
-    for _, row in ipairs(talentRows) do
-        row.talent = nil
-        row:Hide()
-    end
-    for _, pool in ipairs({ branches, arrowheads }) do
-        for index = 1, pool.used do
-            pool[index]:Hide()
-        end
-        pool.used = 0
-    end
-
-    treeNote:Hide()
-    if view.class == YOUR_ABILITIES or view.search ~= "" then
-        for _, texture in ipairs(backgrounds) do
-            texture:SetTexture(nil)
-        end
-        -- Searching: every class's talents that match (held ones lit); else yours, each counted once.
-        local searching = view.search ~= ""
-        local owned = searching and SearchTalents(view.search:lower()) or OwnedTalents()
-        treeTitle:SetText((searching and "Matching Talents" or "Your Talents") .. "  |cffffffff" .. #owned .. "|r")
-        for index, row in ipairs(talentRows) do
-            local talent = owned[index]
-            if talent then
-                local rank = data.talentRanks[talent.id] or 0
-                row.talent = talent
-                row.icon:SetTexture(SpellIcon(talent.ranks[1]))
-                LightIcon(row.icon, rank > 0)
-                local text = SpellName(talent.ranks[1]) .. "  " .. rank .. "/" .. #talent.ranks
-                if index == #talentRows and #owned > index then
-                    text = "+" .. (#owned - index + 1) .. " more"
-                end
-                row.name:SetText(text)
-                row:Show()
-            end
-        end
-        return
-    end
-
-    local trees = TREES[view.class]
-    local tab = data.trees[view.class] and data.trees[view.class][view.tree]
-    local info = trees and trees[view.tree]
-    for _, texture in ipairs(backgrounds) do
-        texture:SetTexture(info and info[2] and ("Interface\\TalentFrame\\" .. info[2] .. "-" .. texture.part)
-            or nil)
-    end
-    local byId = {}
-    for _, talent in ipairs(tab and data.talents[tab] or {}) do
-        byId[talent.id] = talent
-        local rank = data.talentRanks[talent.id] or 0
-        local button = talentButtons[talent.row * TALENT_COLUMNS + talent.col + 1]
-        if button then
-            button.talent = talent
-            button.icon:SetTexture(SpellIcon(talent.ranks[math.max(math.min(rank, #talent.ranks), 1)]))
-            LightIcon(button.icon, rank > 0)
-            button.rank:SetText(rank)
-            if rank == #talent.ranks then
-                button.rank:SetTextColor(1, 0.82, 0)
-            elseif rank > 0 then
-                button.rank:SetTextColor(0.4, 1, 0.4)
-            else
-                button.rank:SetTextColor(0.8, 0.8, 0.8)
-            end
-            button:Show()
-        end
-    end
-    for _, talent in pairs(byId) do
-        if byId[talent.requires] then
-            DrawArrow(byId[talent.requires], talent)
-        end
-    end
-    if info and not info[2] and not tab then
-        treeNote:Show()
-    end
-    local points = TreePoints(tab)
-    treeTitle:SetText(info and (info[1] .. "  |cffffffff" .. points .. (points == 1 and " talent" or " talents")
-        .. "|r") or "")
-end
-
-local function RefreshList()
-    local entries, emptyText
-    if view.list == TALENTS then
-        local search = view.search ~= "" and view.search:lower() or nil
-        entries, emptyText = OwnedTalents(search), search and "No talent of yours matches your search."
-            or "No talents yet. Wildcard rolls them from level 10."
-    elseif view.list == SPECS then
-        entries, emptyText = SpecUI.List(), "Loading your specializations..."
-    else
-        entries, emptyText = KnownAbilities(), "You know no abilities yet."
-    end
-    local offset = UpdateScrollbar(listBar, #entries, LIST_ROWS)
-    listEmpty:SetText(#entries == 0 and data.loaded and emptyText or "")
-    for index, row in ipairs(listRows) do
-        local entry = entries[offset + index]
-        row.ability, row.talent, row.spec, row.mySpec = nil, nil, nil, nil
-        row.lock:Hide()
-        row.iconButton:Hide()
-        row.gear:Hide()
-        if entry then
-            if view.list == TALENTS then
-                row.talent = entry
-                row.icon:SetTexture(SpellIcon(entry.ranks[1]))
-                row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-                row.name:SetText(SpellName(entry.ranks[1]) .. "  |cffdca352" .. data.talentRanks[entry.id] .. "/"
-                    .. #entry.ranks .. "|r")
-            elseif view.list == SPECS then
-                row.mySpec = entry.index
-                SpecUI.FillRow(row, entry)
-            else
-                row.ability = entry
-                row.icon:SetTexture(SpellIcon(entry.id))
-                row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-                row.name:SetText(SpellName(entry.id))
-            end
-            if view.list ~= SPECS then
-                LightIcon(row.icon, true)
-                if data.locks[(view.list == TALENTS and "1." or "0.") .. (row.talent and row.talent.id
-                    or entry.id)] then
-                    row.lock:Show()
-                end
-            end
-            row:Show()
-        else
-            row:Hide()
-        end
-    end
-    if view.search == "" then
-        searchHint:Show()
-    else
-        searchHint:Hide()
-    end
-end
-
-local function RefreshStatus()
-    if Picking() then
-        status:SetText(EMBER .. "Titan Tome of Selection:|r choose " .. data.picks .. " more "
-            .. (data.picks == 1 and "ability" or "abilities")
-            .. " - your abilities lock at level " .. data.lockLevel)
-    elseif not data.locked then
-        status:SetText("Reroll with the Tome of Randomization or choose with the Tome of Selection until level "
-            .. data.lockLevel)
-    elseif data.role == 0 then
-        status:SetText(EMBER .. "Choose your role|r under the classes: Melee, Ranged, Healer or Tank")
-    else
-        status:SetText("")
-    end
-end
-
+-- The window's contents (Window.lua) set UI.Refresh.
 function Refresh()
-    if not frame:IsShown() then
-        return
+    if UI.Refresh then
+        UI.Refresh()
     end
-    if view.class == nil then
-        view.class = next(data.known) and not Picking() and YOUR_ABILITIES or CLASSES[1].id
-    end
-    RefreshClassRow()
-    roleRow.Refresh()
-    RefreshSpecs()
-    RefreshGrid()
-    RefreshTree()
-    RefreshList()
-    RefreshStatus()
 end
 
-frame:SetScript("OnShow", function(self)
-    -- Fit small screens (4:3 has about 1024 units across).
-    local width, height = UIParent:GetWidth(), UIParent:GetHeight()
-    if width and height then
-        self:SetScale(math.min(1, (width - 20) / WIDTH, (height - 20) / HEIGHT))
-    end
-    SendAddonMessage(SPEC_PREFIX, "LIST", "WHISPER", UnitName("player"))
-    if not data.loaded and not data.loading then
-        data.loading = true
-        Send("LIST")
-    end
-    EmberforgeClasslessInstant:SetChecked(EmberforgeClasslessDB and EmberforgeClasslessDB.instantRolls)
-    EmberforgeClasslessHideLocked:SetChecked(EmberforgeClasslessDB and EmberforgeClasslessDB.hideLocked)
-    Refresh()
-end)
+-- For Window.lua.
+UI.frame, UI.WIDTH, UI.HEIGHT, UI.EMBER, UI.GENERAL, UI.NO_EYES = frame, WIDTH, HEIGHT, EMBER, GENERAL, NO_EYES
+UI.CLASSES, UI.CLASS_NAMES, UI.SetClassPortrait, UI.SPEC_NUMERALS = CLASSES, CLASS_NAMES, SetClassPortrait,
+    SPEC_NUMERALS
+UI.ROLE_INFO, UI.RoleTooltip, UI.SpecUI = ROLE_INFO, RoleTooltip, SpecUI
+UI.SpellName, UI.SpellIcon, UI.Knows, UI.NeedMet, UI.MissingNeed, UI.CanPick, UI.Picking = SpellName, SpellIcon,
+    Knows, NeedMet, MissingNeed, CanPick, Picking
+UI.AbilityTree, UI.SpecHasContent, UI.HasGeneral, UI.FirstSpec, UI.CapstoneRoles = AbilityTree, SpecHasContent,
+    HasGeneral, FirstSpec, CapstoneRoles
+UI.ByName, UI.ByLevelThenName, UI.HiddenLocked, UI.KnownAbilities, UI.OwnedTalents, UI.SearchTalents, UI.TreePoints =
+    ByName, ByLevelThenName, HiddenLocked, KnownAbilities, OwnedTalents, SearchTalents, TreePoints
+UI.FramedIcon, UI.LightIcon, UI.RowHover = FramedIcon, LightIcon, RowHover
+UI.SpellbookSlot, UI.DragSpell, UI.SpellChatLink, UI.TalentChatLink, UI.InsertLink, UI.DragHint = SpellbookSlot,
+    DragSpell, SpellChatLink, TalentChatLink, InsertLink, DragHint
 
 function EmberforgeClassless_Toggle()
     if frame:IsShown() then
@@ -3116,7 +2051,7 @@ end
 
 local function OnLogin()
     EmberforgeClasslessDB = EmberforgeClasslessDB or {}
-    frame:SetScale(math.max(SCALE_MIN, math.min(SCALE_MAX, EmberforgeClasslessDB.scale or SCALE_DEFAULT)))
+    UI.RestoreLayout()
     PlaceMinimapButton(EmberforgeClasslessDB.minimapAngle or math.rad(200))
     if not EmberforgeClasslessDB.boundKey and not GetBindingKey("EMBERFORGE_CLASSLESS_TOGGLE") then
         SetBinding("N", "EMBERFORGE_CLASSLESS_TOGGLE")
@@ -3133,10 +2068,9 @@ end
 -- The game's Talents button (and its key) opens this window: a Hero's talents are rolled, not spent in the game's own
 -- talent frame. The button shows from level 1 (the game hides it below 10) and stays pressed while the window is open.
 ToggleTalentFrame = function()
-    -- The Talents button and key open it on the Talents list (not the last one open).
+    -- The Talents button and key open it on My Build (your talents are there), not the last page open.
     if not frame:IsShown() then
-        view.list = TALENTS
-        view.listOffset = 0
+        view.page = "build"
     end
     EmberforgeClassless_Toggle()
 end
@@ -3279,7 +2213,6 @@ SLASH_EMBERFORGECLASSLESS2 = "/cl"
 SlashCmdList["EMBERFORGECLASSLESS"] = function(message)
     if message and message:lower():match("^%s*instant") then
         EmberforgeClasslessDB.instantRolls = not EmberforgeClasslessDB.instantRolls
-        EmberforgeClasslessInstant:SetChecked(EmberforgeClasslessDB.instantRolls)
         DEFAULT_CHAT_FRAME:AddMessage(EMBER .. "Classless:|r instant Wildcard rolls "
             .. (EmberforgeClasslessDB.instantRolls and "on" or "off") .. ".")
     else

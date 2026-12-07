@@ -2,6 +2,24 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: A new Classless window, with multi and targeted rerolls
+
+- **The Classless window (N) is rebuilt.** A rail on the left opens **My Build** (your abilities grouped by the
+  class they come from, your talents and your active specialization), **Specializations** (a card each) and the
+  **Codex** (any class: its abilities marked Known, Learnable or Later, and its talent trees, or all of them side by
+  side). Your role, active specialization, Eyes of Unlearning and talents sit as chips along the top, beside one
+  search for everything.
+- **No more right-clicking.** Every ability and talent of yours has a die to reroll it and a shield to protect it
+  ("Locked" is now "Protected"). Specializations have Activate, Rename and Protect buttons.
+- **Reroll several at once.** Select on My Build, pick abilities and talents, and reroll them all for an Eye each,
+  with one confirmation.
+- **Targeted reroll.** Search for the ability you want and pick one of yours to replace: it's rerolled again and
+  again, an Eye each time, until that ability comes or the Eyes you allowed run out. The window shows the chance per
+  try first.
+- **Options moved behind the gear:** Hide protected, Instant rolls, and the roll odds panel (now off until you turn
+  it on). Escape closes a menu first, then the window. The window remembers its size and where you put it.
+- **With ElvUI, the window takes ElvUI's look.** The gear switches it back.
+
 ## 2026-12-07: Healers toned down
 
 - **The Healer role no longer gives 60% spell haste.** Your heals cast at their normal speed.

@@ -33,6 +33,7 @@
 #include "Tokenize.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include <algorithm>
 #include <array>
 #include <map>
 #include <string>
@@ -45,13 +46,15 @@
 //
 // - Fourteen (MAX_SPECS): Specialization I and II free, III to XIV bought from Silas Darkmoon (the Darkmoon window,
 //   PRICES). One is active: its abilities and talents are the Hero's. Activating another (out of combat; the
-//   Classless window, right-click) keeps the active one's, takes them away and puts the other's back. One never built
+//   Classless window's Specializations page) keeps the active one's, takes them away and puts the other's back. One never built
 //   is empty (dormant): no abilities, talents, rune or bars, nothing rolled into it, until the Hero prestiges in it,
 //   which builds it from level 1 as a new Hero's (the other specs keep their builds). A spec put back gets what its
 //   level is owed since.
 // - Each has a name and an icon, chosen in the Classless window.
-// - A reroll (right-click an ability or talent) spends an Eye of Unlearning (cards.cpp): the ability for another the
-//   Hero can learn (a capstone for another capstone), the talent's ranks for as many of other talents.
+// - A reroll (the die on an ability or talent in the Classless window) spends an Eye of Unlearning (cards.cpp): the
+//   ability for another the Hero can learn (a capstone for another capstone), the talent's ranks for as many of other
+//   talents. Several can be rerolled at once (an Eye each), and a targeted reroll rerolls one ability again and again
+//   (an Eye each time, up to a number the Hero sets) until the ability they searched for comes.
 // - Locks: a locked ability or talent is never rerolled; a locked specialization's none are. Nothing locked can be
 //   prestiged: the Hero unlocks first. A prestige starts the active specialization over; the others keep their builds
 //   (names, icons and the bought ones stay).
@@ -69,6 +72,8 @@
 //                 L0 / L,<kind>.<id>;...   the active spec's locks (kind: 0 ability by first rank, 1 talent)   PE
 //   to server     LIST, ACTIVATE,<spec>, LOCK,<spec>,<0|1>, NAME,<spec>,<name>, ICON,<spec>,<icon>, BUY,<spec>,
 //                 LOCKENTRY,<kind>,<id>,<0|1>, REROLL,<kind>,<id>, UNLEARN,<ability> (free, before the kit locks),
+//                 MREROLL,<kind>,<id>.<id>... (several at once, an Eye each), TREROLL,<ability>,<target>,<max Eyes>
+//                   (one ability rerolled until the target comes or max Eyes are spent),
 //                 SLOT,<spec>,<slot>,<golden 0|1>,<kind>,<id> (id 0: the slot emptied)
 namespace
 {
@@ -77,6 +82,8 @@ namespace
     constexpr char const* SETTING_SOURCE = "mod-titan-specs";
     constexpr uint32 SETTING_ACTIVE = 0;
     constexpr uint32 SETTING_DORMANT = 1;       // the active spec is empty until the next prestige
+    constexpr std::size_t MAX_MULTI_REROLL = 40;  // abilities (or talents) in one multi-reroll
+    constexpr uint32 MAX_TARGETED_EYES = 100;   // Eyes one targeted reroll may spend
     constexpr char const* WILDCARD_SOURCE = "mod-titan-wildcard";       // wildcard.cpp's settings
     constexpr uint32 WILDCARD_GRANTED = 0, WILDCARD_PICKS = 1, WILDCARD_CAPSTONE = 3;
     using Specs::MAX_SPECS;
@@ -626,7 +633,7 @@ namespace
         auto entry = spec.Entries.find({ ENTRY_ABILITY, id });
         if (spec.Locked || (entry != spec.Entries.end() && entry->second.Locked))
         {
-            handler.SendSysMessage("Unlock it first (right-click it in the Classless window).");
+            handler.SendSysMessage("Unprotect it first (the shield on it in the Classless window).");
             return;
         }
         if (player->IsInCombat())
@@ -644,88 +651,248 @@ namespace
         Send(player);
     }
 
-    void Reroll(Player* player, uint8 kind, uint32 id)
+    // The Eyes of Unlearning ran out: where they come from, in chat and on screen.
+    void NoEyes(Player* player)
+    {
+        char const* text = "You don't have any Eyes of Unlearning. Visit Silas Darkmoon in any of the Main Cities.";
+        ChatHandler(player->GetSession()).SendSysMessage(text);
+        WorldPacket error(SMSG_NOTIFICATION, strlen(text) + 1);
+        error << text;
+        player->SendDirectMessage(&error);
+    }
+
+    // Whether an ability or talent of the Hero's may be rerolled now (it says why not): the specializations loaded,
+    // the entry the Hero's, neither it nor the specialization locked, out of combat.
+    bool MayReroll(Player* player, uint8 kind, uint32 id)
     {
         Loadouts* data = Loaded(player);
         ChatHandler handler(player->GetSession());
         if (!data)
         {
             handler.SendSysMessage("Your specializations are still loading. Try again in a moment.");
-            return;
+            return false;
         }
         if (kind > ENTRY_TALENT || !IsKnown(player, kind, id))
-            return;
+            return false;
         Spec& spec = data->Specs[data->Active];
         auto entry = spec.Entries.find({ kind, id });
         if (spec.Locked || (entry != spec.Entries.end() && entry->second.Locked))
         {
-            handler.SendSysMessage("Unlock it first (right-click it in the Classless window).");
-            return;
+            handler.SendSysMessage("Unprotect it first (the shield on it in the Classless window).");
+            return false;
         }
         if (player->IsInCombat())
         {
             handler.SendSysMessage("Not in combat.");
-            return;
+            return false;
         }
+        return true;
+    }
+
+    // One ability rerolled for an Eye: another learned in its place (a capstone for another capstone). Nothing to
+    // roll into: nothing changes, no Eye is spent, and it gives nullptr.
+    Wildcard::Ability const* RerollAbility(Player* player, Wildcard::Ability const* old)
+    {
+        // The new one first: the old one, still known, cannot come again; nor can its name for 25 rerolls.
+        std::string gone = Wildcard::Blacklist(player, old->Ranks.front().SpellId);
+        // A slotted Skill Card not come yet (more slotted than levelling gave) comes before any random one.
+        // Nothing needing the old one comes in its place (Wildcard::SetRerolling).
+        Wildcard::SetRerolling(old);
+        Wildcard::Ability const* rolled = old->Capstone ? Wildcard::GrantNewCapstone(player) : nullptr;
+        if (!old->Capstone && !(rolled = Wildcard::GrantSlotted(player)))
+            rolled = Wildcard::GrantRandom(player, "rerolled into");
+        Wildcard::SetRerolling(nullptr);
+        if (!rolled)
+        {
+            Wildcard::Unblacklist(player, gone);
+            return nullptr;
+        }
+        Wildcard::Unlearn(player, *old);
+        // The new one survives the old one going (they can share a spell: unlearning one took the other).
+        Wildcard::Relearn(player, *rolled);
+        Wildcard::CountReroll(player);
+        Cards::SpendEye(player, false);
+        return rolled;
+    }
+
+    // One talent rerolled for an Eye: its ranks for another talent's (a roll gives a talent at its top rank).
+    // Nothing else to roll into: the talent comes back, no Eye is spent, and it gives false.
+    bool RerollTalent(Player* player, uint32 id)
+    {
+        TalentEntry const* talent = HeroTalent(id);
+        uint8 rank = Wildcard::RemoveTalent(player, talent);
+        if (!rank)
+            return false;
+        // Every talent of its name (Toughness of any tree) stays out for 25 rerolls.
+        std::string gone = Wildcard::Blacklist(player, talent->RankID[0]);
+        // A slotted Talent Card not come yet comes before any random one.
+        if (!Wildcard::GrantSlottedTalent(player, true) && !Wildcard::GrantTalentExcept(player, id, true))
+        {
+            Wildcard::Unblacklist(player, gone);
+            Wildcard::SetQuiet(true);
+            Wildcard::LearnTalentRank(player, talent, rank - 1, false);
+            Wildcard::SetQuiet(false);
+            return false;
+        }
+        player->InitTalentForLevel();
+        Wildcard::CountReroll(player);
+        Cards::SpendEye(player, true);
+        return true;
+    }
+
+    void Reroll(Player* player, uint8 kind, uint32 id)
+    {
+        if (!MayReroll(player, kind, id))
+            return;
         if (!Cards::Eyes(player))
         {
-            char const* text = "You don't have any Eyes of Unlearning. Visit Silas Darkmoon in any of the Main Cities.";
-            handler.SendSysMessage(text);
-            WorldPacket error(SMSG_NOTIFICATION, strlen(text) + 1);
-            error << text;
-            player->SendDirectMessage(&error);
+            NoEyes(player);
+            return;
+        }
+        ChatHandler handler(player->GetSession());
+        if (kind == ENTRY_ABILITY)
+        {
+            Wildcard::Ability const* rolled = RerollAbility(player, Wildcard::FindAbility(id));
+            if (!rolled)
+                handler.SendSysMessage("There is nothing else to reroll it into.");
+            else
+                Classless::Reveal(player, *rolled, player->GetLevel());
+        }
+        else if (!RerollTalent(player, id))
+            handler.SendSysMessage("There is nothing else to reroll it into.");
+        Classless::SendKnown(player);
+        Send(player);
+    }
+
+    // Several abilities (or talents) rerolled at once, an Eye each: all of them may be rerolled and the Eyes cover
+    // them all, or none is. Each new one is revealed in turn.
+    void MultiReroll(Player* player, uint8 kind, std::vector<uint32> ids)
+    {
+        std::sort(ids.begin(), ids.end());
+        ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+        if (ids.empty() || ids.size() > MAX_MULTI_REROLL || kind > ENTRY_TALENT)
+            return;
+        for (uint32 id : ids)
+            if (!MayReroll(player, kind, id))
+                return;
+        ChatHandler handler(player->GetSession());
+        uint32 eyes = Cards::Eyes(player);
+        if (!eyes)
+        {
+            NoEyes(player);
+            return;
+        }
+        if (eyes < ids.size())
+        {
+            handler.PSendSysMessage("Rerolling {} needs {} Eyes of Unlearning; you have {}.",
+                kind == ENTRY_ABILITY ? "these abilities" : "these talents", ids.size(), eyes);
+            return;
+        }
+        uint32 done = 0;
+        for (uint32 id : ids)
+        {
+            // An earlier reroll can take one away (two abilities sharing a spell).
+            if (!IsKnown(player, kind, id))
+                continue;
+            if (kind == ENTRY_TALENT)
+            {
+                done += RerollTalent(player, id) ? 1 : 0;
+                continue;
+            }
+            if (Wildcard::Ability const* rolled = RerollAbility(player, Wildcard::FindAbility(id)))
+            {
+                Classless::Reveal(player, *rolled, player->GetLevel());
+                ++done;
+            }
+        }
+        if (done)
+            handler.PSendSysMessage("|cffff8000Wildcard:|r rerolled {} {} for {} {}.", done,
+                kind == ENTRY_ABILITY ? (done == 1 ? "ability" : "abilities") : (done == 1 ? "talent" : "talents"),
+                done, done == 1 ? "Eye of Unlearning" : "Eyes of Unlearning");
+        else
+            handler.SendSysMessage("There is nothing else to reroll them into.");
+        Classless::SendKnown(player);
+        Send(player);
+    }
+
+    // A chat link to an ability (its first rank).
+    std::string AbilityLink(Wildcard::Ability const* ability)
+    {
+        uint32 spellId = ability->Ranks.front().SpellId;
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+        return Acore::StringFormat("|cff71d5ff|Hspell:{}|h[{}]|h|r", spellId, info ? info->SpellName[0] : "?");
+    }
+
+    // A targeted reroll: one ability rerolled again and again, an Eye each time, until the one the Hero is after
+    // comes, or maxEyes are spent (or the Eyes run out). Only the last roll is revealed and announced. The target
+    // must be one a reroll can give now (its chance in the next roll's odds); capstones are left out.
+    void TargetedReroll(Player* player, uint32 id, uint32 targetId, uint32 maxEyes)
+    {
+        if (!MayReroll(player, ENTRY_ABILITY, id))
+            return;
+        ChatHandler handler(player->GetSession());
+        Wildcard::Ability const* old = Wildcard::FindAbility(id);
+        Wildcard::Ability const* target = Wildcard::FindAbility(targetId);
+        if (!target || !target->Offered || target == old)
+            return;
+        std::string const targetName = AbilityLink(target);
+        if (old->Capstone || target->Capstone)
+        {
+            handler.SendSysMessage("Capstones can't be targeted: reroll them one at a time.");
+            return;
+        }
+        if (Wildcard::KnownRank(player, *target) >= 0)
+        {
+            handler.PSendSysMessage("You already have {}.", targetName);
+            return;
+        }
+        uint32 const eyes = Cards::Eyes(player);
+        if (!eyes)
+        {
+            NoEyes(player);
+            return;
+        }
+        // The odds as this reroll sees them: nothing needing the ability rerolled away.
+        Wildcard::OddsSummary summary;
+        Wildcard::SetRerolling(old);
+        std::vector<Wildcard::AbilityOdds> odds = Wildcard::NextAbilityOdds(player, summary);
+        Wildcard::SetRerolling(nullptr);
+        bool possible = std::any_of(odds.begin(), odds.end(), [target](Wildcard::AbilityOdds const& entry)
+        {
+            return entry.Entry == target && entry.Chance > 0.0f;
+        });
+        if (!possible)
+        {
+            handler.PSendSysMessage("{} can't come from a reroll right now (your level, what it needs, or a recent "
+                "reroll keeps it out).", targetName);
             return;
         }
 
-        if (kind == ENTRY_ABILITY)
+        uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES });
+        uint32 spent = 0;
+        Wildcard::Ability const* current = old;
+        Wildcard::SetQuiet(true);
+        while (spent < budget && current != target)
         {
-            Wildcard::Ability const* old = Wildcard::FindAbility(id);
-            // The new one first: the old one, still known, cannot come again; nor can its name for 25 rerolls.
-            std::string gone = Wildcard::Blacklist(player, old->Ranks.front().SpellId);
-            // A slotted Skill Card not come yet (more slotted than levelling gave) comes before any random one.
-            // Nothing needing the old one comes in its place (Wildcard::SetRerolling).
-            Wildcard::SetRerolling(old);
-            Wildcard::Ability const* rolled = old->Capstone ? Wildcard::GrantNewCapstone(player) : nullptr;
-            if (!old->Capstone && !(rolled = Wildcard::GrantSlotted(player)))
-                rolled = Wildcard::GrantRandom(player, "rerolled into");
-            Wildcard::SetRerolling(nullptr);
+            Wildcard::Ability const* rolled = RerollAbility(player, current);
             if (!rolled)
-            {
-                Wildcard::Unblacklist(player, gone);
-                handler.SendSysMessage("There is nothing else to reroll it into.");
-                return;
-            }
-            Wildcard::Unlearn(player, *old);
-            // The new one survives the old one going (they can share a spell: unlearning one took the other).
-            Wildcard::Relearn(player, *rolled);
-            Wildcard::CountReroll(player);
-            Cards::SpendEye(player, false);
-            Classless::Reveal(player, *rolled, player->GetLevel());
+                break;
+            ++spent;
+            current = rolled;
         }
+        Wildcard::SetQuiet(false);
+        if (!spent)
+            handler.SendSysMessage("There is nothing else to reroll it into.");
         else
         {
-            // One talent for one: a roll gives a talent at its top rank (Wildcard counts talents, not their ranks).
-            // Nothing else to roll into: the talent comes back, and the Eye is kept.
-            TalentEntry const* talent = HeroTalent(id);
-            uint8 rank = Wildcard::RemoveTalent(player, talent);
-            if (!rank)
-                return;
-            // Every talent of its name (Toughness of any tree) stays out for 25 rerolls.
-            std::string gone = Wildcard::Blacklist(player, talent->RankID[0]);
-            // A slotted Talent Card not come yet comes before any random one.
-            if (!Wildcard::GrantSlottedTalent(player, true) && !Wildcard::GrantTalentExcept(player, id, true))
-            {
-                Wildcard::Unblacklist(player, gone);
-                Wildcard::SetQuiet(true);
-                Wildcard::LearnTalentRank(player, talent, rank - 1, false);
-                Wildcard::SetQuiet(false);
-                handler.SendSysMessage("There is nothing else to reroll it into.");
-                Classless::SendKnown(player);
-                return;
-            }
-            player->InitTalentForLevel();
-            Wildcard::CountReroll(player);
-            Cards::SpendEye(player, true);
+            std::string const got = AbilityLink(current);
+            if (current == target)
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll found {} after {} {}.", got, spent,
+                    spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning");
+            else
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {}. You now have {}.",
+                    targetName, spent, spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning", got);
+            Classless::Reveal(player, *current, player->GetLevel());
         }
         Classless::SendKnown(player);
         Send(player);
@@ -991,6 +1158,16 @@ public:
             SetEntryLock(player, uint8(std::min<uint32>(spec, 2)), number(2), number(3) == 1);
         else if (command == "REROLL" && parts.size() == 3)
             Reroll(player, uint8(std::min<uint32>(spec, 2)), number(2));
+        else if (command == "MREROLL" && parts.size() == 3)
+        {
+            std::vector<uint32> ids;
+            for (std::string_view part : Acore::Tokenize(parts[2], '.', false))
+                if (Optional<uint32> id = Acore::StringTo<uint32>(part))
+                    ids.push_back(*id);
+            MultiReroll(player, uint8(std::min<uint32>(spec, 2)), std::move(ids));
+        }
+        else if (command == "TREROLL" && parts.size() == 4)
+            TargetedReroll(player, spec, number(2), number(3));
         else if (command == "UNLEARN" && parts.size() == 2)
             UnlearnFree(player, spec);
         else if (command == "SLOT" && parts.size() == 6 && number(5) != UINT32_MAX)

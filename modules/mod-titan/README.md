@@ -136,7 +136,7 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   applies spell modifiers only to its own class's spells.
 - **Reroll blacklist**: a name rerolled away (an ability, or a talent of that name in every tree: Toughness) is not
   rolled again for 25 rerolls (`titan_reroll_blacklist`, db-characters).
-- **Roles**: Melee, Ranged, Healer or Tank, picked in the Classless window under the classes (not in
+- **Roles**: Melee, Ranged, Healer or Tank, picked with the Classless window's Role chip (not in
   combat; kept per character). Each is a buff (90603-90606, `client-patch/patch_player.py`): Melee and
   Ranged cause 50% less threat, Tank 200% more (and takes 5% less damage, with 5% more armor), Healer
   unchanged (its healing cut on the server: below).
@@ -188,16 +188,30 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
 - Grants are caught up at login and on every level change, so multi-level jumps and characters
   made before Wildcard get everything they are owed. Each grant is announced in chat.
 
-**Classless window** (**N**, the minimap button, `/classless` or `/cl`): every class's abilities by
-spec with the level each needs, each spec's talent tree beside them (your ranks lit, the rest
-greyed, prerequisite arrows drawn), an Abilities view of everything you own, your spells, talents and
-specs on the right, a search across all classes, and the picks after a Tome of Selection. Each random
-ability and talent rank from a level-up (level 8 on) is rolled on screen: a die shatters, the track
-opens between two gryphons and the icons spin down onto the prize, then the die re-forms and it
-all fades away; with **Instant rolls** (a check box in the window, or `/cl instant`) the track opens
-straight on the prize. Catching up at login grants without rolling. It is the `Emberforge_Classless` addon
-(`client-patch/AddOns/`); the server side is `src/classless.cpp`,
-talking to it in addon whispers (prefix `EFCL`, protocol in both files).
+**Classless window** (**N**, the minimap button, `/classless` or `/cl`). The header carries chips for the role (a
+menu to change it), the active specialization (a menu to switch), the Eyes of Unlearning and the talents, one search
+for everything, and the gear (Hide protected, Instant rolls, Show roll odds, ElvUI look, reset size and position). A
+rail on the left opens the pages:
+- **My Build**: your abilities grouped by the class each comes from (or A-Z), your talents (before level 10, how far
+  off the first is), and your active specialization (Rename, Protect). Each ability and talent has a die (reroll; an
+  X, free unlearn, before the kit locks) and a shield (protect). **Select** picks several to reroll at once, an Eye
+  each, one confirmation (`MREROLL`); **Targeted** rerolls one ability again and again until the one you searched for
+  comes, an Eye a try, up to the Eyes you allow (`TREROLL`; the targets and their chances are the next roll's odds).
+- **Specializations**: a card each (Activate, Rename, Protect); the empty ones and the ones still to buy fold into a
+  card each.
+- **Codex**: one class (the rail lists all twelve, with how many of your abilities come from each): its abilities by
+  tree, Known / Learnable / Later with filters, and the tree's talents (held lit, the rest dimmed, prerequisite arrows),
+  or **All trees** side by side. With a search, every class's matching abilities and talents. Picking the starting kit
+  after a Tome of Selection happens here (click an ability).
+
+Escape closes a menu or dialog first, then the window; the window moves by its header and scales by its grip, both
+kept per character. With ElvUI loaded it takes ElvUI's flat look unless the gear turns it off. Each random ability and
+talent rank from a level-up (level 8 on) is rolled on screen: a die shatters, the track opens between two gryphons
+and the icons spin down onto the prize, then the die re-forms and it all fades away; with **Instant rolls** (the gear,
+or `/cl instant`) the track opens straight on the prize. Catching up at login grants without rolling. It is the
+`Emberforge_Classless` addon (`client-patch/AddOns/`: `Window.lua` the pages, `Odds.lua` the roll odds panel); the
+server side is `src/classless.cpp` and `src/specs.cpp`, talking to it in addon whispers (prefixes `EFCL` and `EFSP`,
+protocol in the files).
 
 **GM commands** (`src/titan_commands.cpp`, GM accounts):
 - `.spellids [on|off]`: shows the spell id on every spell tooltip (the Classless window's abilities and talent
@@ -444,16 +458,16 @@ A Hero has fourteen loadouts of Wildcard abilities and talents (`Specs::MAX_SPEC
 database: `titan_specs`, `titan_spec_entries`, `data/sql/db-characters/titan_specs.sql`). Specialization I and II are
 free; III to XIV are bought from Silas Darkmoon, in the Darkmoon window: III for 25,000 Emberspark, each one after it
 25,000 more (IV 50,000 and so on, XIV 300,000). The Darkmoon window's list shows seven at a time and scrolls (mouse
-wheel); the Classless window's Specs tab lists all fourteen.
-- **Switching** (out of combat, not in a battleground): the Classless window's Specs tab, right-click a spec,
-  Activate (or the Darkmoon window's Specializations page). The active spec's abilities, talents and action bars are
+wheel); the Classless window's Specializations page has a card for each (the empty and the unbought folded).
+- **Switching** (out of combat, not in a battleground): the Classless window's Specializations page (Activate) or its
+  specialization chip (or the Darkmoon window's Specializations page). The active spec's abilities, talents and action bars are
   kept and the other's put back, with what its level is owed since. A spec never built is empty (dormant: no
   abilities, talents, rune or bars, nothing rolled into it, no picks, `Specs::IsDormant`) until the Hero prestiges
   while it is active: the prestige builds it from level 1 and the other specs keep their builds. Action bars:
   `titan_spec_actions`
   (`data/sql/db-characters/titan_spec_actions.sql`).
-- **Names and icons**: click a spec's icon in the Specs tab (or right-click, Rename / icon): a name and any of the
-  macro icons.
+- **Names and icons**: Rename on a spec's card (or on My Build's active specialization): a name and any of the macro
+  icons.
 - **Card slots**: each spec has 8, each holding one card of the account's collection (a Skill or Talent Card) and one
   Golden Card besides (`titan_spec_cards`, `data/sql/db-characters/titan_spec_cards.sql`). The server takes only cards
   the account owns (`Cards::Owns`); a card is in one place of a spec at a time (slotted again, it moves). They stay
@@ -467,11 +481,18 @@ wheel); the Classless window's Specs tab lists all fourteen.
   stance or pet unknown) or knows already is passed over. **They lock at level 8** (`Wildcard::LOCK_LEVEL`) in a built
   spec: the active one until a prestige takes it below 8, an inactive one built already for good; one never built
   stays open until the prestige that builds it.
-- **Rerolls**: right-click one of your spells or talents, Reroll: an Eye of Unlearning for another ability the Hero can
-  learn (a capstone for another capstone), or the talent for another talent. Before the kit locks (level 8) an
-  ability is **unlearned for free** instead (Unlearn): its pick comes back, to pick another.
-- **Locks**: right-click, Lock: a locked ability or talent is never rerolled, a locked spec's none are; padlocks show
-  on them. A locked spec cannot be prestiged: unlock it first (locked abilities and talents do not stop a prestige; it
+- **Rerolls**: the die on one of your abilities or talents (My Build): an Eye of Unlearning for another ability the
+  Hero can learn (a capstone for another capstone), or the talent for another talent. Before the kit locks (level 8)
+  an ability is **unlearned for free** instead (the X): its pick comes back, to pick another.
+  - **Several at once** (Select, `MREROLL,<kind>,<id>.<id>...`): each must be rerollable and the Eyes must cover them
+    all, or none is rerolled; each new one is revealed.
+  - **Targeted** (`TREROLL,<ability>,<target>,<max Eyes>`): the ability is rerolled, quietly, an Eye each time, until
+    the target comes or the Eyes allowed (at most 100) run out; only the last roll is revealed and a chat line says
+    how it went. The target must be one a reroll can give now (in `Wildcard::NextAbilityOdds` with the ability
+    counted as gone); capstones can't be targeted or targeted away.
+- **Protection** ("locks" in the code): the shield on an ability or talent, Protect on a spec: a protected ability
+  or talent is never rerolled, a protected spec's none are; a shield shows on them. A protected spec cannot be
+  prestiged: unprotect it first (protected abilities and talents do not stop a prestige; it
   clears them with the rest). A prestige starts the active spec over (a dormant one is built
   by it); the other specs keep their builds (names, icons and the ones bought stay).
 

@@ -22,7 +22,7 @@ Widget.__index = function(self, key)
     end
 end
 local function NewWidget(name)
-    local widget = setmetatable({ shown = true, scripts = {}, text = "" }, Widget)
+    local widget = setmetatable({ shown = true, scripts = {}, text = "", name = name }, Widget)
     if name then
         _G[name] = widget
     end
@@ -38,14 +38,38 @@ end
 function Widget:SetFrameLevel(level)
     self.level = level
 end
+local function RunHooks(self, event)
+    for _, hook in ipairs(self.hookList and self.hookList[event] or {}) do
+        hook(self)
+    end
+end
 function Widget:Show()
     local wasShown = self.shown
     self.shown = true
-    if not wasShown and self.scripts.OnShow then
-        self.scripts.OnShow(self)
+    if not wasShown then
+        if self.scripts.OnShow then
+            self.scripts.OnShow(self)
+        end
+        RunHooks(self, "OnShow")
     end
 end
-function Widget:Hide() self.shown = false end
+function Widget:Hide()
+    local wasShown = self.shown
+    self.shown = false
+    if wasShown then
+        if self.scripts.OnHide then
+            self.scripts.OnHide(self)
+        end
+        RunHooks(self, "OnHide")
+    end
+end
+function Widget:SetWidth(width) self.width = width end
+function Widget:GetWidth() return self.width end
+function Widget:SetHeight(height) self.height = height end
+function Widget:SetBackdrop(backdrop) self.backdrop = backdrop end
+function Widget:SetBackdropColor(...) self.backdropColor = { ... } end
+function Widget:SetBackdropBorderColor(...) self.backdropBorder = { ... } end
+function Widget:GetName() return self.name end
 function Widget:IsShown() return self.shown end
 function Widget:SetText(text) self.text = text end
 function Widget:GetText() return self.text end
@@ -63,7 +87,12 @@ function Widget:SetOwner(owner) self.owner = owner end
 function Widget:SetHyperlink(link) self.link = link end
 function Widget:Click() self.scripts.OnClick(self, "LeftButton") end
 
+tinsert, tremove = table.insert, table.remove
 UIParent = NewWidget("UIParent")
+local errors = {}
+UIErrorsFrame = { AddMessage = function(_, text) errors[#errors + 1] = text end }
+local chat = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = text end }
 function CreateFrame(_, name, _, template)
     local widget = NewWidget(name)
     if name and template == "UICheckButtonTemplate" then
@@ -142,10 +171,14 @@ function hooksecurefunc(target, name, hook)
     end
     hooks[name] = hook
 end
--- Hooked scripts are kept apart (the test reaches the addon through its own OnShow).
+-- Hooked scripts run after the script (Show and Hide); hooked[event] runs them all.
 function Widget:HookScript(event, handler)
+    self.hookList = self.hookList or {}
+    self.hookList[event] = self.hookList[event] or {}
+    tinsert(self.hookList[event], handler)
     self.hooked = self.hooked or {}
-    self.hooked[event] = handler
+    local widget = self
+    self.hooked[event] = function() RunHooks(widget, event) end
 end
 function Widget:SetButtonState(state) self.buttonState = state end
 function Widget:SetPoint() end
@@ -171,7 +204,6 @@ function GetShapeshiftFormInfo(index)
     local form = forms[index]
     return nil, form and form[1], form and form[2]
 end
-tinsert, tremove = table.insert, table.remove
 function strsplit(sep, text, limit)
     local parts, start = {}, 1
     while true do
@@ -191,6 +223,7 @@ function strsplit(sep, text, limit)
 end
 
 dofile(ADDON)
+dofile(ADDON:gsub("Emberforge_Classless%.lua$", "Window.lua"))
 local frame = EmberforgeClassless
 local function event(name, ...) frame.scripts.OnEvent(frame, name, ...) end
 local function server(message) event("CHAT_MSG_ADDON", "EFCL", message, "WHISPER", "Tester") end
@@ -209,12 +242,25 @@ local function upvalues(fn)
     end
     return values
 end
-local function shownCells(cells)
+-- The names on a pool's cards shown (abilities or talents).
+local function shown(pool)
     local names = {}
-    for _, cell in ipairs(cells) do
-        if cell.shown and cell.ability then names[#names + 1] = cell.name.text end
+    for index = 1, pool.used do
+        local card = pool[index]
+        if card.shown and (card.ability or card.talent) then names[#names + 1] = card.name.text end
     end
     return table.concat(names, ",")
+end
+local function cardOf(pool, name)
+    for index = 1, pool.used do
+        if pool[index].shown and pool[index].name.text == name then return pool[index] end
+    end
+end
+local function special(name)
+    for _, value in ipairs(UISpecialFrames) do
+        if value == name then return true end
+    end
+    return false
 end
 
 -- First login: N is bound to the window and the minimap button is placed.
@@ -277,86 +323,87 @@ check(picker.shown, "it asks once combat ends")
 picker.later:Click()
 check(not picker.shown, "Decide later puts it away")
 server("S,4,0,9,0")
-check(not picker.shown, "and it stays away for the session")
-local refresh = upvalues(frame.scripts.OnShow).Refresh
-local up = upvalues(refresh)
-local grid = upvalues(up.RefreshGrid)
-local classRow = upvalues(up.RefreshClassRow)
-local specs = upvalues(up.RefreshSpecs)
-local tree = upvalues(up.RefreshTree)
-local list = upvalues(up.RefreshList)
-local stat = upvalues(up.RefreshStatus)
-
-local mageButton, yourButton, druidButton
-for _, button in ipairs(classRow.classButtons) do
-    if button.id == 8 then mageButton = button end
-    if button.id == 11 then druidButton = button end
-    if button.id == 0 then yourButton = button end
+check(not picker.shown, "and it stays away for the session")local UI = EmberforgeClasslessUI
+local W = UI.W
+local view = UI.view
+local buildPage, codex, specsPage = W.pages.build, W.pages.codex, W.pages.specs
+local function specServer(message) event("CHAT_MSG_ADDON", "EFSP", message, "WHISPER", "Tester") end
+local function railItem(label)
+    for _, item in ipairs(W.railItems) do
+        if item.label.text == label then return item end
+    end
 end
-local function shownTabs(tabs)
+local function shownTabs()
     local names = {}
-    for _, button in ipairs(tabs) do
-        if button.shown then names[#names + 1] = button.text end
+    for index = 1, 4 do
+        local tab = codex.tabs[index]
+        if tab.shown then names[#names + 1] = tab.label.text end
     end
     return table.concat(names, ",")
 end
-check(#classRow.classButtons == 13 and yourButton.label.text == "Abilities", "class row has Abilities + 12 classes")
-local demonHunterButton, monkButton
-for _, button in ipairs(classRow.classButtons) do
-    if button.id == 12 then demonHunterButton = button end
-    if button.id == 10 then monkButton = button end
+local function typeSearch(text)
+    EmberforgeClasslessSearch.text = text
+    EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
 end
-check(demonHunterButton and demonHunterButton.label.text == "Demon Hunter" and monkButton.label.text == "Monk",
-    "Demon Hunter and Monk join the class row")
-check(stat.status.text:find("choose 4 more abilities", 1, true) ~= nil, "status shows 4 picks left")
+local function treeButton(tree, talentId)
+    for index = 1, tree.buttons.used do
+        local button = tree.buttons[index]
+        if button.shown and button.talent and button.talent.id == talentId then return button end
+    end
+end
+
+-- The rail: My Build, Specializations, then the twelve classes (Demon Hunter and Monk among them).
+check(#W.railItems == 14 and railItem("My Build") and railItem("Specializations"),
+    "the rail has My Build, Specializations and 12 classes")
+check(railItem("Demon Hunter") and railItem("Monk"), "Demon Hunter and Monk join the Codex")
+check(W.status.text:find("choose 4 more abilities", 1, true) ~= nil, "the rail shows 4 picks left")
+check(view.page == "codex", "a new Hero choosing a kit starts in the Codex")
+check(special("EmberforgeClassless"), "Escape closes the window when nothing is over it")
 
 -- Mage opens on its first tree (Arcane, no abilities here); tabs are the three trees.
-mageButton:Click()
-check(shownTabs(specs.specButtons) == "Arcane,Fire,Frost", "Mage spec tabs: Arcane, Fire, Frost (no General)")
-check(shownCells(grid.cells) == "", "Arcane lists no abilities here")
+railItem("Mage"):Click()
+check(view.page == "codex" and view.class == 8, "a class in the rail opens it in the Codex")
+check(shownTabs() == "Arcane,Fire,Frost", "Mage tabs: Arcane, Fire, Frost (no General)")
+check(shown(codex.rows) == "", "Arcane lists no abilities here")
+check(codex.summary.text:find("You know 0 of its 2 abilities", 1, true) ~= nil, "the class's summary")
 
 -- Fire: Fire abilities only, and the Fire talent tree with its background and owned rank.
-specs.specButtons[2]:Click()
-check(shownCells(grid.cells) == "Fireball", "Fire spec lists only Fire abilities")
-check(grid.cells[1].icon.desaturated and grid.cells[1].sub.text == "Click to choose",
-    "unknown Fireball is greyed and pickable at level 1")
-check(tree.treeTitle.text == "Fire  |cffffffff1 talent|r", "tree title shows Fire and the talents held")
-check(tree.backgrounds[1].texture == "Interface\\TalentFrame\\MageFire-TopLeft", "tree uses the Mage Fire background")
-local improvedFireball = tree.talentButtons[0 * 4 + 1 + 1]
-local improvedFireBlast = tree.talentButtons[0 * 4 + 2 + 1]
-check(improvedFireball.shown and improvedFireball.rank.text == 1 and not improvedFireball.icon.desaturated,
-    "Improved Fireball sits at row 1 col 2, rank 1, in color")
-check(improvedFireBlast.shown and improvedFireBlast.rank.text == 0 and improvedFireBlast.icon.desaturated,
-    "Improved Fire Blast is unowned and greyed")
-local otherShown = 0
-for index, button in ipairs(tree.talentButtons) do
-    if button.shown and button ~= improvedFireball and button ~= improvedFireBlast then otherShown = otherShown + 1 end
-end
-check(otherShown == 0, "only Fire talents are on the Fire tree")
-check(tree.branches.used == 0 and tree.arrowheads.used == 0, "no arrows on a tree without prerequisites")
+codex.tabs[2]:Click()
+check(shown(codex.rows) == "Fireball", "Fire lists only Fire abilities")
+check(codex.rows[1].icon.desaturated and codex.rows[1].pill.text.text == "Choose",
+    "unknown Fireball is greyed and can be chosen at level 1")
+check(codex.treePane.title.text == "Fire talents" and codex.treePane.count.text == "1 rolled",
+    "the tree pane names Fire and the talents held")
+check(codex.bigTree.backgrounds[1].texture == "Interface\\TalentFrame\\MageFire-TopLeft",
+    "the tree uses the Mage Fire background")
+local improvedFireball, improvedFireBlast = treeButton(codex.bigTree, 34), treeButton(codex.bigTree, 36)
+check(improvedFireball and improvedFireball.rank.text == 1 and improvedFireball.badge.shown
+    and not improvedFireball.icon.desaturated, "Improved Fireball: rank 1, in color")
+check(improvedFireBlast and improvedFireBlast.icon.desaturated and not improvedFireBlast.badge.shown,
+    "Improved Fire Blast is not held: dimmed, no rank badge")
+check(codex.bigTree.buttons.used == 2, "only Fire talents are on the Fire tree")
+check(codex.bigTree.lines.used == 0 and codex.bigTree.heads.used == 0, "no arrows on a tree without prerequisites")
 
--- Frost: Frostbolt, and Frostbite under Deflection with an unlit arrow (Deflection not owned).
-specs.specButtons[3]:Click()
-check(shownCells(grid.cells) == "Frostbolt", "Frost spec lists Frostbolt (Frost skill line)")
-check(grid.cells[1].sub.text == "Level 4" and grid.cells[1].sub.color[2] < 0.5, "Frostbolt shows a red Level 4")
-check(tree.talentButtons[1 * 4 + 0 + 1].shown, "Frostbite sits on row 2 of the Frost tree")
-local arrow = tree.arrowheads[1]
-check(tree.branches.used == 1 and tree.arrowheads.used == 1 and arrow.shown,
+-- Frost: Frostbolt (Later, level 4), and Frostbite under Deflection with an unlit arrow.
+codex.tabs[3]:Click()
+check(shown(codex.rows) == "Frostbolt" and codex.rows[1].pill.text.text == "Lv 4", "Frost lists Frostbolt, Lv 4")
+check(treeButton(codex.bigTree, 39) ~= nil, "Frostbite is on the Frost tree")
+local arrow = codex.bigTree.heads[1]
+check(codex.bigTree.lines.used == 1 and codex.bigTree.heads.used == 1 and arrow.shown,
     "Deflection -> Frostbite draws one line and one arrowhead")
-check(arrow.texture:find("ArrowDown", 1, true) and arrow.vertex[1] == 0.5 and tree.branches[1].texture == 0.5,
-    "the down arrow is grey while unmet")
+check(arrow.texture:find("ArrowDown", 1, true) and arrow.vertex[1] == 0.5, "the arrow is grey while unmet")
 server("R,38:1")
-check(tree.arrowheads[1].vertex[1] == 1 and tree.branches[1].texture == 1, "and gold once Deflection is owned")
+check(codex.bigTree.heads[1].vertex[1] == 1, "and gold once Deflection is held")
 server("R0")
 server("R,34:1")
 server("RE")
 
--- Picking: Frostbolt (level 4) is not pickable at level 1, Fireball is.
+-- Picking: Frostbolt (level 4) can't be chosen at level 1; Fireball can.
 popup = nil
-grid.cells[1]:Click()
+codex.rows[1]:Click()
 check(popup == nil, "clicking an ability above your level does nothing")
-specs.specButtons[2]:Click()
-grid.cells[1]:Click()
+codex.tabs[2]:Click()
+codex.rows[1]:Click()
 check(popup and popup.which == "EMBERFORGE_CLASSLESS_PICK" and popup.data == 133, "clicking Fireball asks to confirm")
 StaticPopupDialogs.EMBERFORGE_CLASSLESS_PICK.OnAccept(nil, popup.data)
 check(lastSent() == "PICK,133", "accepting sends PICK,133")
@@ -364,69 +411,76 @@ server("K0")
 server("K,133")
 server("KE")
 server("S,3,0,9")
-check(grid.cells[1].sub.text == "Known" and not grid.cells[1].icon.desaturated, "Fireball now shows as known")
-check(list.listRows[1].shown and list.listRows[1].name.text == "Fireball" and not list.listRows[2].shown,
-    "the Spells tab lists Fireball")
+check(codex.rows[1].pill.text.text == "Known" and not codex.rows[1].icon.desaturated, "Fireball now shows as known")
+check(not codex.rows[1].die.shown, "the Codex has no reroll buttons")
 
--- Learnable now: hides known and too-high abilities.
-EmberforgeClasslessLearnable.checked = true
-EmberforgeClasslessLearnable.scripts.OnClick(EmberforgeClasslessLearnable)
-check(shownCells(grid.cells) == "", "learnable now hides known Fireball")
-EmberforgeClasslessLearnable.checked = false
-EmberforgeClasslessLearnable.scripts.OnClick(EmberforgeClasslessLearnable)
+-- The filters: Learnable now leaves out the known Fireball; Known keeps it.
+codex.filters[3]:Click()
+check(shown(codex.rows) == "", "Learnable leaves out the known Fireball")
+codex.filters[2]:Click()
+check(shown(codex.rows) == "Fireball", "Known lists it")
+codex.filters[1]:Click()
+
+-- All trees: every tree of the class side by side.
+codex.allTrees:Click()
+check(not codex.abilities.shown and codex.wideTrees[2].shown
+    and codex.wideTrees[2].caption.text == "Fire  |cffffffff1|r", "All trees shows the three, with their talents")
+codex.allTrees:Click()
+check(codex.abilities.shown, "and back to one tree with the abilities")
 
 -- Demon Hunter and Monk: their own specs. The Demon Hunter's trees are on the warlock's art (no "no tree" note).
-demonHunterButton:Click()
--- Only specs with something in them (abilities or a talent tree): here Havoc alone.
-check(shownTabs(specs.specButtons) == "Havoc", "Demon Hunter specs: Havoc (Vengeance has nothing here)")
-specs.specButtons[1]:Click()
-check(shownCells(grid.cells) == "Chaos Strike", "Havoc lists the Demon Hunter's own Chaos Strike")
-check(not tree.treeNote.shown and tree.backgrounds[1].texture == "Interface\\TalentFrame\\WarlockSummoning-TopLeft",
+railItem("Demon Hunter"):Click()
+check(shownTabs() == "Havoc", "Demon Hunter: Havoc (Vengeance has nothing here)")
+check(shown(codex.rows) == "Chaos Strike", "Havoc lists the Demon Hunter's own Chaos Strike")
+check(not codex.bigTree.note.shown
+    and codex.bigTree.backgrounds[1].texture == "Interface\\TalentFrame\\WarlockSummoning-TopLeft",
     "Havoc on the Demonology art, no note")
--- Vengeance while picking (Tome of Selection): Soul Cleave, a finisher, needs a combo point builder (its need group
--- starts with the 0 marker, which the client's IsSpellKnown refuses). The grid and the tree both follow the tab.
+-- Vengeance while picking: Soul Cleave, a finisher, needs a combo point builder (its need group starts with the 0
+-- marker, which the client's IsSpellKnown refuses).
 server("T,12,2001,Vengeance")
 server("A,12.2001.1.90120;12.2001.1.90121.0/90120")
-server("S,3,0,9")                                   -- the state again (3 picks left): the window refreshes
-check(shownTabs(specs.specButtons) == "Havoc,Vengeance", "Vengeance shows once it has abilities")
-specs.specButtons[2]:Click()
-check(shownCells(grid.cells) == "Shear,Soul Cleave", "Vengeance lists Shear and Soul Cleave (no Havoc left over)")
-check(tree.treeTitle.text == "Vengeance  |cffffffff0 talents|r", "the tree follows the tab: Vengeance")
-specs.specButtons[1]:Click()
-check(tree.treeTitle.text == "Havoc  |cffffffff0 talents|r", "and back to Havoc")
-monkButton:Click()
-check(shownTabs(specs.specButtons) == "", "Monk: no spec tabs while none has anything")
-check(grid.empty.text == "No abilities here.", "Monk has no abilities yet")
+server("S,3,0,9")
+check(shownTabs() == "Havoc,Vengeance", "Vengeance shows once it has abilities")
+codex.tabs[2]:Click()
+check(shown(codex.rows) == "Shear,Soul Cleave", "Vengeance lists Shear and Soul Cleave (no Havoc left over)")
+check(codex.treePane.title.text == "Vengeance talents", "the tree follows the tab: Vengeance")
+railItem("Monk"):Click()
+check(shownTabs() == "" and codex.emptyList.line.text == "No abilities here yet.", "Monk: nothing yet")
 
 -- Abilities outside the three trees get a General tab (Wrath's skill line has no tree here).
-druidButton:Click()
-check(shownTabs(specs.specButtons) == "General" and specs.specButtons[4].selected ~= false,
-    "Druid: only General has abilities here, and opens on it")
-specs.specButtons[4]:Click()
-check(shownCells(grid.cells) == "Wrath"
-    and tree.backgrounds[1].texture == "Interface\\TalentFrame\\DruidBalance-TopLeft",
-    "General lists Wrath and keeps the last tree shown")
+railItem("Druid"):Click()
+check(shownTabs() == "General" and view.spec == 4, "Druid: only General has abilities here, and opens on it")
+check(shown(codex.rows) == "Wrath" and codex.bigTree.backgrounds[1].texture == "Interface\\TalentFrame\\DruidBalance-TopLeft",
+    "General lists Wrath beside the class's first tree")
 
--- Search covers every class.
-EmberforgeClasslessSearch.text = "r"
-EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
-check(shownCells(grid.cells) == "Chaos Strike,Fireball,Heroic Strike,Shear,Wrath,Frostbolt,Rend",
-    "search 'r' finds abilities of every class")
-check(shownTabs(specs.specButtons) == "", "spec tabs hide while searching")
-EmberforgeClasslessSearch.text = "fire blast"
-EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
-check(tree.treeTitle.text == "Matching Talents  |cffffffff1|r"
-    and tree.talentRows[1].name.text == "Improved Fire Blast  0/1",
-    "search finds talents too, ones not held among them (0 ranks)")
-EmberforgeClasslessSearch.text = ""
-EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
+-- One search for everything: on the Codex every class's abilities and talents.
+typeSearch("r")
+check(shown(codex.rows) == "Fireball,Chaos Strike,Heroic Strike,Shear,Wrath,Frostbolt,Rend",
+    "search 'r' finds abilities of every class: known, then learnable, then later")
+check(shownTabs() == "", "the tree tabs hide while searching")
+typeSearch("fire blast")
+check(shown(codex.talentRows) == "Improved Fire Blast" and codex.talentRows[1].sub.text == "Not rolled",
+    "search finds talents too, ones not held among them")
+railItem("Mage"):Click()
+check(view.search == "", "picking a class clears the search")
 
--- Right panel tabs: talents with ranks, then specs with points; a spec opens its tree.
-specs.listTabs[2]:Click()
-check(list.listRows[1].talent and list.listRows[1].name.text:find("Improved Fireball", 1, true) == 1,
-    "Talents tab lists Improved Fireball")
--- Specializations (prefix EFSP): the Specs tab lists the Hero's four; right-click for options.
-local function specServer(message) event("CHAT_MSG_ADDON", "EFSP", message, "WHISPER", "Tester") end
+-- My Build: your abilities by class (or A-Z), your talents, your active specialization.
+railItem("My Build"):Click()
+check(view.page == "build" and shown(buildPage.cards) == "Fireball", "My Build lists your abilities")
+check(buildPage.groups.used == 1 and buildPage.groups[1].label.text:find("Mage", 1, true) == 1,
+    "grouped by the class each comes from")
+buildPage.byName:Click()
+check(buildPage.groups.used == 0 and buildPage.cards[1].sub.text == "Mage", "A-Z: no groups, the class under each")
+buildPage.byClass:Click()
+check(shown(buildPage.talentCards) == "Improved Fireball"
+    and buildPage.talentCards[1].sub.text == "Rank 1/2  -  Fire", "your talents with rank and tree")
+typeSearch("zzz")
+check(view.page == "build" and shown(buildPage.cards) == ""
+    and buildPage.emptyAbilities.line.text:find("No ability of yours matches", 1, true) ~= nil,
+    "on My Build the search narrows your own")
+typeSearch("")
+
+-- Specializations (prefix EFSP), the Eyes and the header chips.
 specServer("P,0,3")
 specServer("S,0,1,0,1,0,,Specialization I")
 specServer("S,1,1,0,0,0,Spell_Fire_Fire,Fire Build")
@@ -435,75 +489,132 @@ specServer("S,3,0,0,0,50000,,Specialization IV")
 specServer("L0")
 specServer("L,1.34")
 specServer("PE")
-specs.listTabs[3]:Click()
-check(list.listRows[1].mySpec == 0 and list.listRows[1].name.text:find("Specialization I|r\n|cff8dff8aActive", 1, true),
-    "Specs tab lists Specialization I, active")
-check(list.listRows[2].name.text:find("Fire Build", 1, true) and list.listRows[2].icon.texture
-    == "Interface\\Icons\\Spell_Fire_Fire", "a spec's own name and icon")
-check(list.listRows[3].name.text:find("25,000 Emberspark", 1, true), "Specialization III is for sale")
-list.listRows[2].scripts.OnClick(list.listRows[2], "RightButton")
-local options = EmberforgeClasslessOptions
-check(options:IsShown() and options.buttons[1].label.text:find("reach level 60 first", 1, true),
-    "below the level cap the other specializations cannot be activated")
-options:Hide()
+check(W.chips.eyes.value.text == "3", "the Eyes chip shows 3")
+check(W.chips.spec.value.text:find("Specialization I", 1, true) == 1, "the specialization chip shows the active one")
+check(W.chips.role.value.text:find("Choose one", 1, true) ~= nil, "no role: the role chip asks for one")
+check(W.chips.talents.value.text == "1 talent", "the talents chip counts yours")
+check(buildPage.specName.text == "Specialization I" and buildPage.specState.text:find("Active", 1, true) == 1,
+    "My Build's active specialization card")
+local protectedTalent = buildPage.talentCards[1]
+check(protectedTalent.badge.shown and protectedTalent.protected, "a protected talent wears the shield")
+
+railItem("Specializations"):Click()
+check(view.page == "specs" and specsPage.cards.used == 3, "Specializations: the ready one, the empty, the to buy")
+local ready, emptyCard, forSale = specsPage.cards[1], specsPage.cards[2], specsPage.cards[3]
+check(ready.name.text:find("Specialization I", 1, true) == 1 and ready.buttons[1].label.text == "Active",
+    "the active card")
+check(emptyCard.name.text:find("Fire Build", 1, true) == 1 and emptyCard.buttons[1].disabled,
+    "the empty one folds into a card; below level 60 it can't be activated")
+check(forSale.name.text == "Specializations III, IV" and forSale.state.text:find("25,000 Emberspark", 1, true),
+    "the ones to buy fold into one card with the price")
 specServer("P,0,3,1")
-list.listRows[2].scripts.OnClick(list.listRows[2], "RightButton")
-check(options:IsShown() and options.buttons[1].label.text == "Activate" and options.buttons[2].label.text == "Lock",
-    "right-click a spec: Activate, Lock")
-options.buttons[1]:Click()
-check(sent[#sent][1] == "EFSP" and lastSent() == "ACTIVATE,1" and not options:IsShown(), "Activate asks the server")
-list.listRows[2].iconButton:Click()
-check(EmberforgeClasslessSpecIcon:IsShown() and EmberforgeClasslessSpecName.text == "Fire Build",
-    "the icon opens the picker with the name")
+specServer("PE")
+check(not specsPage.cards[2].buttons[1].disabled, "at level 60 it can")
+specsPage.cards[2].buttons[1]:Click()
+check(sent[#sent][1] == "EFSP" and lastSent() == "ACTIVATE,1", "Activate asks the server")
+specsPage.cards[1].buttons[2]:Click()
+check(EmberforgeClasslessSpecIcon:IsShown() and EmberforgeClasslessSpecName.text == "Specialization I",
+    "Rename opens the picker with the name")
+check(not special("EmberforgeClassless"), "with the picker open, Escape leaves the window be")
 EmberforgeClasslessSpecIcon:Hide()
-check(list.listRows[2].gear.shown, "a spec row shows the gear on its icon")
-list.listRows[2].gear:Click()
-check(options:IsShown() and options.buttons[1].label.text == "Activate", "the gear opens the spec's options")
-options:Hide()
-specs.listTabs[2]:Click()
-check(list.listRows[1].lock.shown, "a locked talent shows its padlock")
-list.listRows[1].scripts.OnClick(list.listRows[1], "RightButton")
-check(options.buttons[1].label.text == "Unlock" and options.buttons[2].label.text == "Cancel",
-    "a locked talent: no reroll, Unlock")
-options.buttons[1]:Click()
-check(lastSent() == "LOCKENTRY,1,34,0", "Unlock asks the server")
-specs.listTabs[1]:Click()
-list.listRows[1].scripts.OnClick(list.listRows[1], "RightButton")
-check(options.buttons[1].label.text:find("Unlearn", 1, true) == 1, "before the kit locks: Unlearn, free")
-options.buttons[1]:Click()
+specsPage.cards[1].buttons[3]:Click()
+check(lastSent() == "LOCK,0,1", "Protect asks the server")
+
+-- The header's menus: the specialization chip lists them; Escape closes the menu first.
+W.chips.spec:Click()
+check(W.specMenu.shown and not special("EmberforgeClassless"), "the specialization menu opens over the window")
+local manage = W.specMenu.items[W.specMenu.items.used]
+check(manage.label.text == "Manage specializations...", "and leads to the Specializations page")
+W.specMenu:Hide()
+check(not special("EmberforgeClassless") and W.escapeLater.shown, "the window comes back to Escape a frame later")
+W.escapeLater.scripts.OnUpdate(W.escapeLater)
+check(special("EmberforgeClassless"), "then Escape closes it again")
+W.chips.role:Click()
+check(W.roleMenu.shown and W.roleMenu.items.used == 4, "the role menu lists the four roles")
+W.roleMenu.items[4]:Click()
+check(lastSent() == "ROLE,4" and not W.roleMenu.shown, "choosing Tank sends ROLE,4 and closes it")
+
+-- On My Build: the shield (un)protects, the die unlearns before the kit locks and rerolls after.
+railItem("My Build"):Click()
+protectedTalent = buildPage.talentCards[1]
+protectedTalent.shield:Click()
+check(lastSent() == "LOCKENTRY,1,34,0", "the shield on a protected talent unprotects it")
+popup = nil
+protectedTalent.die:Click()
+check(popup == nil and errors[#errors]:find("Unprotect it first", 1, true), "a protected one can't be rerolled")
+local fireball = cardOf(buildPage.cards, "Fireball")
+check(fireball.die.icon.texture == "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "before the kit locks: the X")
+fireball.die:Click()
+check(popup and popup.which == "EMBERFORGE_CLASSLESS_UNLEARN" and popup.data == 133, "the X asks to unlearn")
+StaticPopupDialogs.EMBERFORGE_CLASSLESS_UNLEARN.OnAccept(nil, popup.data)
 check(lastSent() == "UNLEARN,133", "Unlearn goes to the server")
+check(buildPage.selectButton.disabled and buildPage.targeted.disabled, "no Select or Targeted before rerolls open")
 server("S,0,1,9")
-list.listRows[1].scripts.OnClick(list.listRows[1], "RightButton")
-check(options.buttons[1].label.text:find("Reroll", 1, true) == 1, "an ability: Reroll first")
-options.buttons[1]:Click()
-check(popup and popup.which == "EMBERFORGE_CLASSLESS_REROLL", "Reroll asks first")
+specServer("L0")
+specServer("PE")
+fireball = cardOf(buildPage.cards, "Fireball")
+check(fireball.die.icon.texture == "Interface\\Icons\\INV_Misc_Dice_01", "once locked: the die")
+fireball.die:Click()
+check(popup.which == "EMBERFORGE_CLASSLESS_REROLL" and popup.data.kind == 0 and popup.data.id == 133,
+    "the die asks to reroll")
 StaticPopupDialogs.EMBERFORGE_CLASSLESS_REROLL.OnAccept(nil, popup.data)
 check(lastSent() == "REROLL,0,133", "the reroll goes to the server")
+buildPage.talentCards[1].die:Click()
+check(popup.which == "EMBERFORGE_CLASSLESS_REROLL_TALENT" and popup.data.kind == 1, "a talent's reroll")
+specServer("P,0,0,1")
+popup = nil
+fireball.die:Click()
+check(popup == nil and errors[#errors] == UI.NO_EYES, "no Eyes: it says where they come from")
 
--- Abilities (your build): known abilities in the grid, owned talents in the tree panel.
-yourButton:Click()
-check(shownCells(grid.cells) == "Fireball" and grid.cells[1].sub.text == "Mage", "Abilities lists known abilities")
-check(tree.treeTitle.text == "Your Talents  |cffffffff1|r" and tree.talentRows[1].shown
-    and tree.talentRows[1].name.text == "Improved Fireball  1/2", "Abilities lists owned talents with ranks")
+-- Select: several at once, an Eye each, one confirmation.
+specServer("P,0,3,1")
+buildPage.selectButton:Click()
+check(view.selecting and buildPage.bar.shown and buildPage.go.disabled, "Select shows the bar, nothing picked yet")
+fireball = cardOf(buildPage.cards, "Fireball")
+check(not fireball.die.shown and fireball.checkBack.shown, "in select mode the cards show a check box")
+fireball:Click()
+buildPage.talentCards[1]:Click()
+check(view.selected["0.133"] and view.selected["1.34"], "clicking picks an ability and a talent")
+check(buildPage.go.label.text == "Reroll 2 (2 Eyes of Unlearning)", "the bar's button counts the Eyes")
+buildPage.go:Click()
+check(popup.which == "EMBERFORGE_CLASSLESS_MULTI" and popup.data[1] == "MREROLL,0,133"
+    and popup.data[2] == "MREROLL,1,34", "one confirmation for the lot")
+before = #sent
+StaticPopupDialogs.EMBERFORGE_CLASSLESS_MULTI.OnAccept(nil, popup.data)
+check(#sent == before + 2 and sent[#sent - 1][2] == "MREROLL,0,133" and lastSent() == "MREROLL,1,34",
+    "a message per kind")
+check(not view.selecting and not buildPage.bar.shown, "and select mode ends")
+specServer("P,0,1,1")
+buildPage.selectButton:Click()
+cardOf(buildPage.cards, "Fireball"):Click()
+buildPage.talentCards[1]:Click()
+popup = nil
+buildPage.go:Click()
+check(popup == nil and errors[#errors]:find("needs 2 Eyes of Unlearning; you have 1", 1, true),
+    "too few Eyes: it says how many it needs")
+buildPage.cancel:Click()
+check(not view.selecting, "Cancel leaves select mode")
+specServer("P,0,3,1")
 
 -- Dragging and linking: a known ability drags from its spellbook slot; a passive talent places nothing.
-grid.cells[1].scripts.OnDragStart(grid.cells[1])
+fireball = cardOf(buildPage.cards, "Fireball")
+fireball.scripts.OnDragStart(fireball)
 check(#picked == 1 and picked[1][1] == 1 and picked[1][2] == "spell", "dragging Fireball picks up its spellbook slot")
-tree.talentRows[1].scripts.OnDragStart(tree.talentRows[1])
+buildPage.talentCards[1].scripts.OnDragStart(buildPage.talentCards[1])
 check(#picked == 1, "a passive talent has nothing to drag")
-grid.cells[1].scripts.OnEnter(grid.cells[1])
+fireball.scripts.OnEnter(fireball)
 check(GameTooltip.lines[#GameTooltip.lines].text == "Drag to your action bars. Shift-click to link.",
     "the tooltip says Fireball can be dragged and linked")
 modified = true
-grid.cells[1]:Click()
+fireball:Click()
 check(inserted[1] == "[Fireball]", "shift-click links an ability")
-tree.talentRows[1]:Click()
+buildPage.talentCards[1]:Click()
 check(inserted[2] == "|cff4e96f7|Htalent:34:0|h[Improved Fireball]|h|r", "shift-click links a talent at its rank")
 modified = false
 
 -- Wildcard roll: the die bursts, the reel lands on the prize, the die re-forms and everything fades.
 local reveal = EmberforgeClasslessReveal
-local before = #sent
+before = #sent
 server("G,133,133")
 server("H,34,12338,2")
 check(reveal.shown and reveal.spinning, "a level-up ability starts the roll")
@@ -539,9 +650,7 @@ check(card.revealName.text == "Improved Fireball" and card.revealNote.text == "M
 reveal.scripts.OnUpdate(reveal, 4)
 check(not reveal.shown, "and once it fades the roll is gone")
 
--- Instant rolls: "/cl instant" or the window's check box; the roll opens on the prize.
-local chat = {}
-DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) chat[#chat + 1] = text end }
+-- Instant rolls: "/cl instant" or the gear; the roll opens on the prize.
 SlashCmdList.EMBERFORGECLASSLESS("instant")
 check(EmberforgeClasslessDB.instantRolls and chat[#chat]:find("instant Wildcard rolls on", 1, true) ~= nil,
     "/cl instant turns instant rolls on")
@@ -555,19 +664,28 @@ for _ = 1, 30 do
     if reveal.scripts.OnUpdate then reveal.scripts.OnUpdate(reveal, 0.1) end
 end
 check(not reveal.shown, "the whole instant roll is over in under four seconds")
-EmberforgeClasslessInstant.checked = false
-EmberforgeClasslessInstant.scripts.OnClick(EmberforgeClasslessInstant)
-check(EmberforgeClasslessDB.instantRolls == false, "the window's check box turns them off again")
+local function gearItem(label)
+    for index = 1, W.gearMenu.items.used do
+        if W.gearMenu.items[index].label.text == label then return W.gearMenu.items[index] end
+    end
+end
+W.gear:Click()
+check(W.gearMenu.shown and gearItem("Instant rolls") and gearItem("Show roll odds") and gearItem("Hide protected"),
+    "the gear holds the options")
+check(not gearItem("ElvUI look"), "no ElvUI option without ElvUI")
+gearItem("Instant rolls"):Click()
+check(not EmberforgeClasslessDB.instantRolls and W.gearMenu.shown, "the gear turns them off again, and stays open")
+W.gearMenu:Hide()
 
 -- Lock at level 9.
 playerLevel = 9
 server("S,0,1,9,1")
-check(stat.status.text == "", "no tome hints once the kit is locked (and a role chosen)")
-mageButton:Click()
-specs.specButtons[3]:Click()
+check(W.status.text:find("Escape", 1, true) == 1, "no tome hints once the kit is locked (and a role chosen)")
+railItem("Mage"):Click()
+codex.tabs[3]:Click()
 popup = nil
-grid.cells[1]:Click()
-check(grid.cells[1].ability and popup == nil, "no picking once locked (Frostbolt at level 9)")
+codex.rows[1]:Click()
+check(codex.rows[1].ability and popup == nil, "no picking once locked (Frostbolt at level 9)")
 
 -- The server can open the window (the Tome of Selection does); N and the minimap toggle it.
 frame:Hide()
@@ -578,13 +696,11 @@ check(not frame:IsShown(), "the N binding's toggle closes it")
 EmberforgeClasslessMinimapButton.scripts.OnClick(EmberforgeClasslessMinimapButton)
 check(frame:IsShown(), "the minimap button opens it")
 
--- The game's Talents button and key open the window.
+-- The game's Talents button and key open the window, on My Build.
 frame:Hide()
 ToggleTalentFrame()
-check(frame:IsShown(), "the Talents key opens the Classless window")
-frame.hooked.OnShow()
+check(frame:IsShown() and view.page == "build", "the Talents key opens the Classless window on My Build")
 check(TalentMicroButton.buttonState == "PUSHED" and TalentMicroButton.shown, "the Talents button shows it open")
-
 -- Leaving a stance: casting it again while it is up (action button, spellbook, stance bar), or right-clicking its
 -- buff, asks the server; another class's forms too (the Paladin client's stance bar never lists them).
 -- A warrior's stance has no buff (its aura is hidden): casting one always asks, and the server decides whether the
@@ -618,9 +734,9 @@ check(lastSent() == "CANCEL,2457", "casting the stance by name while in it leave
 -- A finisher needs a combo point builder: the server leads that group with a 0, and the tooltip names it in a line
 -- of its own (not every builder), red until one is known.
 server("A,4.38.1.2098.0/1752/53")
-EmberforgeClasslessSearch.text = "Eviscerate"
-EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
-local eviscerate = grid.cells[1]
+railItem("Rogue"):Click()
+typeSearch("Eviscerate")
+local eviscerate = codex.rows[1]
 eviscerate.scripts.OnEnter(eviscerate)
 local needLine
 for _, line in ipairs(GameTooltip.lines) do
@@ -630,17 +746,15 @@ for _, line in ipairs(GameTooltip.lines) do
 end
 check(needLine and needLine.text == "Requires an ability that awards combo points" and needLine.r == 1,
     "a finisher's tooltip asks for an ability that awards combo points, in red")
-EmberforgeClasslessSearch.text = ""
-EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
+typeSearch("")
 
 -- Poisons needs any other Rogue ability: the server sends the group as c4 (not every Rogue ability), the tooltip
 -- says "Requires a Rogue ability", red until one is known, then grey.
 SPELLS[90610] = "Poisons"
 server("A,4.253.20.90610.c4")
 local function poisonsNeed()
-    EmberforgeClasslessSearch.text = "Poisons"
-    EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
-    local cell = grid.cells[1]
+    typeSearch("Poisons")
+    local cell = codex.rows[1]
     cell.scripts.OnEnter(cell)
     for _, line in ipairs(GameTooltip.lines) do
         if line.text:find("^Requires") then
@@ -656,13 +770,12 @@ poisonsLine = poisonsNeed()
 check(poisonsLine and poisonsLine.r ~= 1, "a known Rogue ability meets it")
 server("K0")
 server("KE")
-EmberforgeClasslessSearch.text = ""
-EmberforgeClasslessSearch.scripts.OnTextChanged(EmberforgeClasslessSearch)
+typeSearch("")
 
 -- A talent learned as an ability (the server's Q list: Crusader Strike, Mortal Strike...) is lit on its tree but is
 -- not one of the Hero's talents: the Talents list and the points leave it out.
-local ownedTalents = upvalues(up.RefreshList).OwnedTalents
-local before = #ownedTalents()
+local ownedTalents = UI.OwnedTalents
+before = #ownedTalents()
 server("R,34:1")
 server("Q,133.34.0")
 check(#ownedTalents() == before - 1, "a talent learned as an ability leaves the Talents list")
@@ -672,21 +785,22 @@ before = #sent
 event("CHAT_MSG_ADDON", "OTHER", "O", "WHISPER", "Someone")
 check(#sent == before, "messages with another prefix are ignored")
 
--- The roll odds panel (Odds.lua): asked for when it shows, the server's odds listed likeliest first.
+-- The roll odds panel (Odds.lua): off until the gear's "Show roll odds"; asked for when it shows, listed likeliest
+-- first.
 local clock = 1000
 GetTime = GetTime or function() return clock end
 Widget.GetHeight = Widget.GetHeight or function() return 500 end
 dofile(ADDON:gsub("Emberforge_Classless%.lua$", "Odds.lua"))
 local odds = EmberforgeClasslessOdds
-check(odds and odds.panel and odds.toggle, "the odds panel loads")
-specs.listTabs[1]:Click()      -- on Spells (the Talents key above opened the window on Talents): ability odds
-frame:Hide()
+check(odds and odds.panel and not odds.toggle, "the odds panel loads, with no button of its own on the window")
 odds.Update()
+check(not odds.panel.shown, "it is off by default")
 before = #sent
-frame:Show()
-odds.panel.shown = false
-odds.panel:Show()
-check(lastSent() == "ODDS", "showing the panel asks for the odds")
+W.gear:Click()
+gearItem("Show roll odds"):Click()
+check(odds.panel.shown and EmberforgeClasslessDB.showOdds and lastSent() == "ODDS",
+    "the gear shows it (remembered) and it asks for the odds")
+W.gearMenu:Hide()
 odds.OnMessage("W0,3,3,70,0,1,0")
 odds.OnMessage("W,133.450.612345.30.2.3;116.300.300000")
 odds.OnMessage("W,5176.29.87655.5.0.12")
@@ -694,6 +808,7 @@ check(#odds.list == 0, "odds wait for the end of the list")
 odds.OnMessage("WE")
 check(#odds.list == 3 and odds.list[1].id == 133 and math.abs(odds.list[1].chance - 0.612345) < 1e-9,
     "the odds listed in the server's order")
+check(odds.abilities == odds.list, "and kept for the targeted reroll")
 check(odds.list[1].weight == 4.5 and odds.list[1].buildsOn and odds.list[1].resource and not odds.list[1].utility,
     "weight and factors read")
 check(odds.list[3].utility and odds.list[3].cooldown and odds.list[3].role == 5, "utility and cooldown bits")
@@ -715,19 +830,13 @@ check(#sent == before and odds.askAt ~= nil, "a change asks again a moment later
 odds.askAt = 0
 odds.panel.scripts.OnUpdate(odds.panel)
 check(lastSent() == "ODDS" and not odds.askAt, "and then asks")
-odds.toggle:Click()
-check(not odds.panel.shown and EmberforgeClasslessDB.hideOdds, "the button hides the panel, remembered")
-odds.toggle:Click()
-check(odds.panel.shown and not EmberforgeClasslessDB.hideOdds, "and shows it again")
 
--- The Talents tab: the panel shows the next talent roll's odds instead.
-specs.listTabs[2]:Click()
+-- Its Talents tab: the next talent roll's odds instead.
+odds.SetMode("talents")
 check(odds.mode == "talents" and lastSent() == "TODDS" and #odds.list == 0, "the Talents tab asks for talent odds")
 odds.OnMessage("WT0,1,40,25,0,0,30,70")
 odds.OnMessage("WT,12834.3.1200.180000.3.1;16462.5.100.20000.1.0")
 odds.OnMessage("WT,16929.3.100.150000.2.4")
-odds.OnMessage("WE")
-check(#odds.list == 0, "a stray ability list's end is not taken for the talents")
 odds.OnMessage("WTE")
 check(#odds.list == 3 and odds.list[1].id == 12834 and odds.list[1].kind == 3 and odds.list[1].speed
     and odds.list[1].rank == 3 and odds.list[1].weight == 12 and math.abs(odds.list[1].chance - 0.18) < 1e-9,
@@ -746,8 +855,76 @@ check(#sent == before and odds.askAt ~= nil, "a talent change asks again a momen
 odds.askAt = 0
 odds.panel.scripts.OnUpdate(odds.panel)
 check(lastSent() == "TODDS", "and asks for the talents again")
-specs.listTabs[1]:Click()
-check(odds.mode == "spells" and lastSent() == "ODDS", "back on Spells: the ability odds again")
+odds.OnMessage("W0,3,3,0,0,0,0")
+odds.OnMessage("W,116.300.300000;5176.29.87655.5.0.12")
+odds.OnMessage("WE")
+check(odds.mode == "talents" and #odds.abilities == 2, "ability odds still reach the targeted reroll on Talents")
+odds.SetMode("spells")
+check(odds.mode == "spells" and lastSent() == "ODDS", "back on Abilities: the ability odds again")
+W.gear:Click()
+gearItem("Show roll odds"):Click()
+check(not odds.panel.shown and not EmberforgeClasslessDB.showOdds, "the gear hides it again")
+W.gearMenu:Hide()
+
+-- Targeted reroll: one of yours, a target from the next roll's odds, at most so many Eyes.
+specServer("P,0,3,1")
+server("K0")
+server("K,133")
+server("KE")
+railItem("My Build"):Click()
+buildPage.targeted:Click()
+local dialog = W.targeted
+check(dialog.shown and lastSent() == "ODDS" and not special("EmberforgeClassless"),
+    "Targeted opens the dialog over the window and asks for the odds")
+check(dialog.state.slot == nil and dialog.start.disabled, "nothing picked: Start waits")
+odds.OnMessage("W0,3,3,0,0,0,0")
+odds.OnMessage("W,133.450.500000;116.300.300000;5176.29.200000")
+odds.OnMessage("WE")
+check(shown(dialog.slotRows) == "Fireball", "your abilities to replace")
+check(shown(dialog.targetRows) == "Frostbolt,Wrath" and dialog.targetRows[1].right.text == "30.0%",
+    "targets: what a reroll can give that you don't know, with each one's chance")
+dialog.find.text = "wra"
+dialog.find.scripts.OnTextChanged(dialog.find)
+check(shown(dialog.targetRows) == "Wrath", "the search narrows the targets")
+dialog.slotRows[1]:Click()
+dialog.targetRows[1]:Click()
+dialog.maxEdit.text = "5"
+dialog.maxEdit.scripts.OnTextChanged(dialog.maxEdit)
+check(dialog.state.slot == 133 and dialog.state.target == 5176 and dialog.state.max == 5, "picked: Fireball for Wrath")
+check(dialog.chance.text:find("About 20.0%% a try") and dialog.chance.text:find("Within 3 Eyes: about 49%%"),
+    "the chance per try and within the Eyes you have")
+check(not dialog.start.disabled and dialog.start.label.text == "Start  (up to 3 Eyes)", "Start counts the Eyes")
+dialog.start:Click()
+check(popup.which == "EMBERFORGE_CLASSLESS_TARGETED" and popup.data.slot == 133 and popup.data.target == 5176
+    and popup.data.max == 3, "Start asks first, capped at the Eyes you have")
+StaticPopupDialogs.EMBERFORGE_CLASSLESS_TARGETED.OnAccept(nil, popup.data)
+check(lastSent() == "TREROLL,133,5176,3" and not dialog.shown, "the targeted reroll goes to the server")
+W.escapeLater.scripts.OnUpdate(W.escapeLater)
+check(special("EmberforgeClassless"), "and Escape closes the window again")
+-- From an ability's reroll: its third button opens the dialog on that ability.
+cardOf(buildPage.cards, "Fireball").die:Click()
+StaticPopupDialogs.EMBERFORGE_CLASSLESS_REROLL.OnAlt(nil, popup.data)
+check(dialog.shown and dialog.state.slot == 133, "a reroll's Targeted button opens it on that ability")
+dialog:Hide()
+
+-- ElvUI loaded: the window takes ElvUI's flat look (on by default), and the gear turns it back.
+local box = buildPage.abilities
+check(not box.backdrop and box.boxFill[1].shown ~= false, "the window's own look without ElvUI")
+function IsAddOnLoaded(name) return name == "ElvUI" end
+ElvUI = { { media = { blankTex = "ElvBlank", bordercolor = { 0, 0, 0 }, backdropcolor = { 0.1, 0.1, 0.1 },
+    backdropfadecolor = { 0.05, 0.05, 0.05, 0.8 } }, mult = 1 } }
+frame:Hide()
+frame:Show()
+check(box.backdrop and box.backdrop.bgFile == "ElvBlank" and box.boxFill[1].shown == false,
+    "with ElvUI: flat, ElvUI's texture, no rounded pieces")
+check(box.backdropBorder[1] == 0 and box.backdropColor[1] == 0.1, "in ElvUI's colors")
+W.gear:Click()
+check(gearItem("ElvUI look"), "the gear offers the ElvUI look")
+gearItem("ElvUI look"):Click()
+check(EmberforgeClasslessDB.ownLook and box.backdrop == nil and box.boxFill[1].shown,
+    "turning it off brings the window's own look back")
+W.gearMenu:Hide()
+IsAddOnLoaded, ElvUI = nil, nil
 
 print(failures == 0 and "\nAll checks passed" or ("\n" .. failures .. " check(s) failed"))
 os.exit(failures == 0 and 0 or 1)

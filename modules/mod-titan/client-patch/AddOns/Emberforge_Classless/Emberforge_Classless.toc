@@ -1,7 +1,9 @@
 ## Interface: 30300
 ## Title: Emberforge Classless
-## Notes: The Classless window (N, /classless): every class's abilities and talent trees by spec, your abilities and talents, picking your starting kit, and Wildcard roll reveals.
+## Notes: The Classless window (N, /classless): your build, your specializations and every class's abilities and talent trees; rerolls (one, several or targeted), picking your starting kit, and Wildcard roll reveals.
 ## Author: Project Emberforge
+## OptionalDeps: ElvUI
 ## SavedVariablesPerCharacter: EmberforgeClasslessDB
 Emberforge_Classless.lua
+Window.lua
 Odds.lua

@@ -1111,8 +1111,8 @@ local function RefreshSpecs()
     svName:SetText(mine and mine.name or spec.name)
     svTag:SetText(active and "ACTIVE" or owned and "OWNED" or "NOT YET YOURS")
     svTag:SetTextColor(unpack(active and GREEN or owned and GOLD or { 0.85, 0.64, 0.42 }))
-    svText:SetText(spec.text .. (mine and mine.locked and "  Locked: it cannot be rerolled or prestiged until you "
-        .. "unlock it." or ""))
+    svText:SetText(spec.text .. (mine and mine.locked and "  Protected: it cannot be rerolled or prestiged until you "
+        .. "unprotect it." or ""))
     local stats = owned and { { Thousands(eyes.bought), "Eyes bought" },
         { Thousands(eyes.abilities), "Abilities rerolled" }, { Thousands(eyes.talents), "Talents rerolled" },
         { tostring(Slotting.Count(view.spec)), "Cards slotted" } }
