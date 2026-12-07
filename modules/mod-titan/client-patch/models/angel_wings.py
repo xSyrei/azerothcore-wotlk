@@ -3,18 +3,17 @@
 sky blue at the edge), as an animated 3.3.5a model (M2 264) for a spell visual kit's chest slot, shown for as long as
 the wearer's aura lasts (patch_spells.py: the Seraph Wings cloak's).
 
-Each wing is a bunch of thick streamers of light from the lower back, trailing out side by side and gently up
-and snaking like ribbons in the wind. Every streamer is a ribbon in the wing's plane (seen from behind and the front)
-with a softer, wider glow along it, in the plane and
-across it (seen from the side). It all moves:
+Each wing is a stack of broad, soft ribbons of light, one above another up the back, all sweeping the same way:
+up off the back, then a long run out to the side, their tips easing level (the look of a feathered wing drawn in
+light). Every ribbon is a soft band in the wing's plane (seen from behind and the front) with a fainter glow along
+it, in the plane and across it (seen from the side). It all moves:
 
 - the wings breathe: each wing slowly lifts and settles on its root bone;
-- the tendrils ripple: each rides a chain of JOINTS bones that sway in a wave running out from the back, every
-  tendril on its own beat, the vertices weighted between neighbouring joints so they bend smoothly;
-- the light flows: the core and glow textures scroll outward, the glow breathes brighter and dimmer;
-- energy pulses: bright comets of light race out along the main tendrils (a sparse texture scrolling fast);
-- light rays: two fans of thin beams behind the back, turning slowly opposite ways, flickering;
-- sparks: three swarms of motes that drift down off the wings and fade, each on its own beat.
+- the ribbons ripple: each rides a chain of JOINTS bones that sway in a wave running out from the back, every
+  ribbon on its own beat, the vertices weighted between neighbouring joints so they bend smoothly;
+- the light flows: the core and glow textures scroll outward, the glow breathes brighter and dimmer.
+
+(Comet pulses, light rays and sparks are built when PULSES, RAYS and SPARK_GROUPS ask for them; off for now.)
 
 Each tendril fades in from the back and out toward its tip: its length cut into pieces, each piece drawn in the
 batch of its strength (a batch has one opacity). Everything moves on global sequences (the model's one Stand loops
@@ -43,24 +42,23 @@ CLIENT_DIR = 'Spells\\Emberforge'
 CORE = (1.0, 1.0, 1.0)              # the tendrils' heart
 EDGE = (0.42, 0.80, 1.0)            # their glow
 LEVELS = 6                          # opacity steps along a tendril
-ROOT = (-0.30, 0.08, 0.10)          # where a wing leaves the back (the left one; the right mirrors it)
+ROOT = (-0.30, 0.06, 0.15)          # where a wing leaves the back (the left one; the right mirrors it)
 # Each tendril: angle up from straight out (degrees), length (yards), how far it bends down by its tip (degrees;
 # negative: it curves up), its width at its start (yards), its wave's phase, and where on the back it starts (yards up
 # from ROOT). Streamers of light, bunched on the lower back, trailing out side by side and gently up.
 TENDRILS = [
-    (6, 1.20, -8, 0.24, 0.0, -0.50),        # from the small of the back...
-    (9, 1.35, -8, 0.27, 1.9, -0.40),
-    (12, 1.45, -8, 0.30, 3.4, -0.30),
-    (15, 1.50, -6, 0.30, 0.9, -0.20),
-    (18, 1.45, -6, 0.28, 2.6, -0.10),       # ...close together, out and gently up, the tips below the head
+    (74, 2.55, 82, 0.44, 0.0, 0.24),        # stacked up the back, all sweeping the same way: up, then a long run out
+    (70, 2.40, 80, 0.44, 1.9, 0.08),
+    (66, 2.20, 78, 0.42, 3.4, -0.08),
+    (62, 1.95, 76, 0.38, 0.9, -0.24),
 ]
 # Each tendril's wisp: a thinner, fainter strand beside it (its angle, bend and length shifted, its wave its own).
-WISP = {'angle': -5, 'bend': -6, 'length': 0.80, 'width': 0.45, 'phase': 2.4}
-CURL = 8                            # degrees a tendril's tip flicks back up
-BEND_LATE = 1.2                     # how late along a tendril its bend comes (1: evenly)
-WAVE = 0.30                         # radians a tendril snakes (growing toward its tip)
+WISP = {'angle': -6, 'bend': 8, 'length': 0.88, 'width': 0.55, 'phase': 2.4}
+CURL = 0                            # degrees a tendril's tip flicks back up
+BEND_LATE = 0.65                     # how late along a tendril its bend comes (1: evenly)
+WAVE = 0.10                         # radians a tendril snakes (growing toward its tip)
 STEPS = 28                          # pieces along a tendril
-SWEEP_BACK = 0.35                   # yards a tendril leans back per yard along it
+SWEEP_BACK = 0.22                   # yards a tendril leans back per yard along it
 
 # Motion
 JOINTS = 6                          # bones along a tendril
@@ -76,21 +74,22 @@ GLOW_LOW = 0.7                      # its dimmest (times its opacity)
 CORE_FLOW = -0.9                    # texture repeats a second (one a yard): outward
 GLOW_FLOW = -0.55
 PULSE_SPACING = 2.4                 # yards between pulses on a tendril
+PULSES = False                      # comets racing out along the main tendrils
 PULSE_FLOW = -0.75                  # pulses a second passing a point (about 1.8 yards a second)
-RAYS = ((10, 24000, 0.22, 0), (7, -32000, 0.16, 1))   # count, ms per turn (negative: the other way), alpha, seed
+RAYS = ()   # count, ms per turn (negative: the other way), alpha, seed
 RAY_FLICKER_MS = 2600
-SPARK_GROUPS = ((5, 2600, 11), (4, 3400, 12))   # motes, ms per drift, seed
+SPARK_GROUPS = ()   # motes, ms per drift, seed
 SPARK_FALL = 0.9                    # yards a mote drifts down
 SPARK_SIZE = 0.07
-BLOOM = 0.26                        # half-size of the bloom on each shoulder blade
+BLOOM = 0.16                        # half-size of the bloom on each shoulder blade
 SAMPLES = 16                        # keys per loop of a motion
 
 CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T = range(6)
 
 
 def strength(t):
-    """A tendril's opacity a share t of the way out: in over the first 10%, out over the last 45%."""
-    return min(1.0, t / 0.10) * min(1.0, (1.0 - t) / 0.45)
+    """A tendril's opacity a share t of the way out: in softly over the first 35%, out over the last 40%."""
+    return min(1.0, t / 0.35) ** 1.5 * min(1.0, (1.0 - t) / 0.40)
 
 
 def start_of(side, rise):
@@ -236,7 +235,7 @@ def geometry():
 
     bones, chains, rays, sparks = rig()
     kinds = {'core': dict(texture=CORE_T, alpha=1.0, scroll=CORE_FLOW, pulse=None),
-             'glow': dict(texture=GLOW_T, alpha=0.55, scroll=GLOW_FLOW, pulse=(GLOW_MS, glow_alpha)),
+             'glow': dict(texture=GLOW_T, alpha=0.32, scroll=GLOW_FLOW, pulse=(GLOW_MS, glow_alpha)),
              'pulse': dict(texture=PULSE_T, alpha=0.95, scroll=PULSE_FLOW, pulse=None)}
     rng = np.random.default_rng(5)
     order = []
@@ -253,7 +252,7 @@ def geometry():
                 points, sideways = path(side, angle, length, bend, phase, rise)
                 ts = [i / STEPS for i in range(STEPS + 1)]
                 # A feather's vane: narrow at the quill, widest a third of the way out, to a point at the tip.
-                core_w = [width * (1.0 - 0.75 * t ** 1.5) for t in ts]  # thick, thinning as it trails out
+                core_w = [width * (0.35 + 0.65 * math.sin(math.pi * min(1.0, 0.25 + t))) * (1.0 - 0.6 * t ** 2) for t in ts]  # thick, thinning as it trails out
                 glow_w = [w * 2.6 + 0.06 for w in core_w]
                 backward = [(1.0, 0.0, 0.0)] * len(points)       # across the wing's plane (seen from the side)
 
@@ -262,7 +261,7 @@ def geometry():
                 strips = [('core', ribbon(points, sideways, core_w, along)),
                           ('glow', ribbon(points, sideways, glow_w, along)),
                           ('glow', ribbon(points, backward, [w * 0.6 for w in glow_w], along))]
-                if main:
+                if main and PULSES:
                     def spaced(s, n=length, o=offset):          # one pulse every PULSE_SPACING yards
                         return s * n / PULSE_SPACING + o
                     strips += [('pulse', ribbon(points, sideways, [w * 2.2 + 0.04 for w in core_w], spaced)),
@@ -295,7 +294,7 @@ def geometry():
     # Then a hot bloom on each shoulder blade, where the ribbons pour out of it.
     r_ = 0.30
     gx, gz = ROOT[0] - 0.02, ROOT[2] + 0.05
-    b = batch(('root',), texture=ROOT_T, alpha=0.75, scroll=None, pulse=(GLOW_MS, glow_alpha))
+    b = batch(('root',), texture=ROOT_T, alpha=0.35, scroll=None, pulse=(GLOW_MS, glow_alpha))
     add(b, [(gx, r_, gz - r_), (gx, -r_, gz - r_), (gx, r_, gz + r_), (gx, -r_, gz + r_)], QUAD_UVS, QUAD_TRIS,
         [[(0, 1.0)]] * 4)
     for side in (1, -1):
@@ -322,7 +321,7 @@ def geometry():
                          for sa, sb in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
                 add(b, verts, QUAD_UVS, QUAD_TRIS, [[(bone, 1.0)]] * 4)
 
-    order = [('ray', rays[0]), ('ray', rays[1]), ('root',)] + order + [('spark', s) for s in sparks]
+    order = [('ray', r) for r in rays] + [('root',)] + order + [('spark', s) for s in sparks]
     return bones, [batches[key] for key in order if key in batches]
 
 
@@ -395,8 +394,8 @@ def _strip(sigma, line, source, repeat_v, base, gain, colors):
 def textures(colors=(CORE, EDGE)):
     """The images; colors: the heart's and the glow's (red, green, blue, 0 to 1)."""
     # Core: the strands' flowing light; glow: the energy web's veins around it.
-    made = [_strip(0.34, 0.06, 'strands.png', 2, 0.2, 1.35, colors),
-            _strip(0.60, 0.0, 'energy_web.png', 1, 0.25, 0.75, colors)]
+    made = [_strip(0.62, 0.16, 'strands.png', 2, 0.55, 1.0, colors),
+            _strip(0.85, 0.0, 'energy_web.png', 1, 0.7, 0.55, colors)]
     # Root: a round glow, veined with the energy web.
     yy, xx = np.mgrid[0:128, 0:128]
     d = np.hypot(xx - 63.5, yy - 63.5) / 64

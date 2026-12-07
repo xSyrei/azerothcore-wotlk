@@ -255,7 +255,7 @@ def main():
         own = {spell['id']: 'MONK' if spell['id'] in monk else 'DEMONHUNTER' for spell in patch_spells.SPELLS}
         own.update(patch_spells.patch_runes.SPELL_CLASSES)         # the abilities runes teach, their class's
         own.update(patch_spells.patch_player.SPELL_CLASSES)        # Wildcard's own abilities (Poisons: the Rogue's)
-        for spell_id in patch_spells.patch_player.GENERAL_SPELLS:  # racials: no class, the General tab
+        for spell_id in patch_spells.patch_player.GENERAL_SPELLS:  # no class: the General tab
             own.pop(spell_id, None)
         spell_classes_lua = spell_classes.build(dbc_dir, own)
         entries.append(('Interface\\FrameXML\\EmberforgeSpellClasses.lua', spell_classes_lua.encode()))
