@@ -198,7 +198,7 @@ def main():
                     'model': spell_effects.exported_model, 'mist': spell_effects.mist,
                     'spun': spell_effects.spun_model, 'retail': spell_effects.retail_effect,
                     'suite': suite_effect.suite_effect, 'recolor': spell_effects.recolored,
-                    'wings': lambda out_dir, name, client_dir: angel_wings.wings(out_dir, name, client_dir)}[shape]
+                    'wings': angel_wings.wings}[shape]
             textures = [HERE / 'spells' / f'{t}.png' if t else None for t in spec.get('textures', (spec['model'],))]
             options = dict(spec.get('options', {}))
             if 'spec' in options:                       # an Effect Suite design (spells/<folder>/<name>.json)

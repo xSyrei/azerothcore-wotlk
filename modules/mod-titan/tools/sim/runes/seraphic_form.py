@@ -79,7 +79,7 @@ RADIANT_EVERY = _e('SF_RPEVERY', '3')      # Radiant Presence: every 3 sec, and 
 # ---- slot 3: Flare --------------------------------------------------------------------------------------------
 BLINDING = _e('SF_BLINDING', '1.4')
 ASCENSION_CRIT = _e('SF_ASC', '0.5')       # Ascension: Seraphic Flare's crit chance +50%
-GUARDIAN_RECEIVED = _e('SF_GUARD', '0.4')  # Guardian Flare: its target takes 40% more of your healing for 10 sec
+GUARDIAN_RECEIVED = _e('SF_GUARD', '0.4')  # Guardian Flare: each ally it heals takes 40% more of your healing
 REJUV_FLARE_TICKS = int(_e('SF_RFT', '3'))  # Rejuvenating Flare: lays Rejuvenation (9 sec) on its allies lacking one
 PRAYER_SHARE = _e('SF_PRAYER', '1.25')      # Prayer of Light: Prayer of Healing spends them as a Flare 25% stronger
 
@@ -249,7 +249,8 @@ def simulate(sim, picks):
         st['flares'] += 1
         st['spent'] += n
         if has('Guardian Flare'):
-            guarded[target] = sim.t + 10.0
+            for a in allies:
+                guarded[a] = sim.t + 10.0
 
     def flare(target):
         def fn(s):

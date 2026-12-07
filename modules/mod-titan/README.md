@@ -197,8 +197,8 @@ the gear (Hide protected, Instant rolls, Show roll odds, ElvUI look, reset size 
   line with rank and tree; before level 10, how far off the first is). Each has a die on hover (reroll; an X, free
   unlearn, before the kit locks) and a shield (protect).
 - **Selecting**: click any of yours to select it (several for several; a talent on a Codex tree too). The bar along
-  the bottom rerolls the selection, an Eye each, one confirmation (`MREROLL`); **Targeted** (one ability selected)
-  rerolls it again and again until the one you searched for comes, an Eye a try, up to the Eyes you allow
+  the bottom rerolls the selection, an Eye each, one confirmation (`MREROLL`); **Targeted** (one ability or talent
+  selected) rerolls it again and again until the one you searched for comes, an Eye a try, up to the Eyes you allow
   (`TREROLL`; the targets and their chances are the next roll's odds); **Protect** and **Clear**. Selecting one
   points the Codex at its class (a talent opens its tree).
 - **Codex** (the right-hand column): the twelve classes as icons, then **Abilities** (by tree, Known / Learnable /
@@ -487,10 +487,13 @@ wheel); the Classless window has a tab for each ready one (the empty and the unb
   an ability is **unlearned for free** instead (the X): its pick comes back, to pick another.
   - **Several at once** (select them, then the bar's Reroll; `MREROLL,<kind>,<id>.<id>...`): each must be rerollable and
     the Eyes must cover them all, or none is rerolled; each new one is revealed.
-  - **Targeted** (`TREROLL,<ability>,<target>,<max Eyes>`): the ability is rerolled, quietly, an Eye each time, until
-    the target comes or the Eyes allowed (at most 100) run out; only the last roll is revealed and a chat line says
-    how it went. The target must be one a reroll can give now (in `Wildcard::NextAbilityOdds` with the ability
-    counted as gone); capstones can't be targeted or targeted away.
+  - **Targeted** (`TREROLL,<id>,<target>,<max Eyes>,<kind>`, kind 0 an ability, 1 a talent): it is rerolled,
+    quietly, an Eye each time, until the target comes or the Eyes allowed (at most 100) run out; only the last roll is
+    revealed and a chat line says how it went. An ability's target must be one a reroll can give now (in
+    `Wildcard::NextAbilityOdds` with the ability counted as gone); capstones can't be targeted or targeted away. A
+    talent's (its first rank's spell) must be in `Wildcard::NextTalentOdds`, not one the Hero already has, and not a
+    talent's ability; the talent's points go to each new one as in a plain reroll. The talent reroll popup offers it
+    too (Targeted...).
 - **Protection** ("locks" in the code): the shield on an ability or talent, Protect on a spec: a protected ability
   or talent is never rerolled, a protected spec's none are; a shield shows on them. A protected spec cannot be
   prestiged: unprotect it first (protected abilities and talents do not stop a prestige; it

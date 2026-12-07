@@ -909,7 +909,11 @@ dialog.start:Click()
 check(popup.which == "EMBERFORGE_CLASSLESS_TARGETED" and popup.data.slot == 133 and popup.data.target == 5176
     and popup.data.max == 3, "Start asks first, capped at the Eyes you have")
 StaticPopupDialogs.EMBERFORGE_CLASSLESS_TARGETED.OnAccept(nil, popup.data)
-check(lastSent() == "TREROLL,133,5176,3" and not dialog.shown, "the targeted reroll goes to the server")
+check(lastSent() == "TREROLL,133,5176,3,0" and not dialog.shown, "the targeted reroll goes to the server")
+check(StaticPopupDialogs.EMBERFORGE_CLASSLESS_REROLL_TALENT.button3 == "Targeted...",
+    "a talent's reroll offers the targeted reroll too")
+StaticPopupDialogs.EMBERFORGE_CLASSLESS_TARGETED.OnAccept(nil, { slot = 2000, target = 12282, max = 4, kind = 1 })
+check(lastSent() == "TREROLL,2000,12282,4,1", "a targeted talent reroll goes to the server with its kind")
 W.escapeLater.scripts.OnUpdate(W.escapeLater)
 check(special("EmberforgeClassless"), "and Escape closes the window again")
 -- From an ability's reroll: its third button opens the dialog on that ability.

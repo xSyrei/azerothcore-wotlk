@@ -254,6 +254,11 @@ EFFECTS = {
     # Seraph Wings (the cloak's): wings of flowing light on the back, made by models/angel_wings.py (no textures of
     # ours: it draws its own).
     'SeraphWings': {'model': 'Seraph_Wings', 'effect': 8950, 'shape': 'wings', 'textures': ()},
+    # Its violet and crimson wings (the cloaks 910041 and 910042): the same wings in other colors.
+    'SeraphWingsViolet': {'model': 'Seraph_Wings_Violet', 'effect': 8951, 'shape': 'wings', 'textures': (),
+                          'options': {'core': (1.0, 0.92, 1.0), 'edge': (0.66, 0.32, 1.0)}},
+    'SeraphWingsCrimson': {'model': 'Seraph_Wings_Crimson', 'effect': 8952, 'shape': 'wings', 'textures': (),
+                           'options': {'core': (1.0, 0.92, 0.82), 'edge': (1.0, 0.18, 0.10)}},
     # Fiery Brand: retail's Illidari sigil flashing over the target's head for a second
     # (cfx_demonhunter_fierybrand_impactplayername), centered, a little smaller, seen from both sides.
     'FieryBrand': {'model': 'DH_FieryBrand', 'effect': 7114, 'shape': 'model', 'textures': (),
@@ -445,6 +450,10 @@ VISUALS = {
     # Seraph Wings: no cast, no sound, the wings on the back for as long as the cloak is worn.
     'SeraphWings': {'copy': 72, 'id': 17150, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16100, {KIT_CHEST: 'SeraphWings', 'sound': None, 'procs': False})}},
+    'SeraphWingsViolet': {'copy': 72, 'id': 17151, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16101, {KIT_CHEST: 'SeraphWingsViolet', 'sound': None, 'procs': False})}},
+    'SeraphWingsCrimson': {'copy': 72, 'id': 17152, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16102, {KIT_CHEST: 'SeraphWingsCrimson', 'sound': None, 'procs': False})}},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1036,6 +1045,31 @@ SPELLS.append({
 # spell made a hidden dummy aura that lasts until the cloak comes off (through death too), its visual the wings.
 SPELLS.append({
     'id': 94700, 'copy': 26669, 'name': 'Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit', 'visual': 'SeraphWings',
+    'description': 'Wings of flowing light unfurl from your back.', 'tooltip': 'Wings of flowing light.',
+    'set': {'Attributes': ATTR0_DO_NOT_DISPLAY | ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+            'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
+            'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
+            'SpellLevel': 1, 'SpellFamilyName': 0},
+    'clear': [1, 2, 3],
+    'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
+                    'TargetA': TARGET_UNIT_CASTER}},
+})
+# Its violet and crimson wings (cloaks 910041, 910042): the same aura, its visual in their colors.
+SPELLS.append({
+    'id': 94701, 'copy': 26669, 'name': 'Violet Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit',
+    'visual': 'SeraphWingsViolet',
+    'description': 'Wings of flowing light unfurl from your back.', 'tooltip': 'Wings of flowing light.',
+    'set': {'Attributes': ATTR0_DO_NOT_DISPLAY | ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+            'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
+            'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
+            'SpellLevel': 1, 'SpellFamilyName': 0},
+    'clear': [1, 2, 3],
+    'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
+                    'TargetA': TARGET_UNIT_CASTER}},
+})
+SPELLS.append({
+    'id': 94702, 'copy': 26669, 'name': 'Crimson Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit',
+    'visual': 'SeraphWingsCrimson',
     'description': 'Wings of flowing light unfurl from your back.', 'tooltip': 'Wings of flowing light.',
     'set': {'Attributes': ATTR0_DO_NOT_DISPLAY | ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
             'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,

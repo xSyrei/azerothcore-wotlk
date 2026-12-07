@@ -3179,8 +3179,8 @@ EmberforgeRunesCatalog = {
         { name = "Ascension",
           text = "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 50%." },
         { name = "Guardian Flare",
-          text = "Seraphic Flare's target receives 40% more of your healing for 10 sec, and each Flare takes 10 sec " ..
-              "off Guardian Seraph's 5 min wait." },
+          text = "Each ally Seraphic Flare heals receives 40% more of your healing for 10 sec, and each Flare " ..
+              "takes 10 sec off Guardian Seraph's 5 min wait." },
         { name = "Rejuvenating Flare",
           text = "Seraphic Flare puts a 9 sec Rejuvenation on each ally it heals who doesn't have yours." },
         { name = "Prayer of Light",

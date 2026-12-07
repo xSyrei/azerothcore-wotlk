@@ -26,7 +26,8 @@
 --   to server     LIST, ACTIVATE,<spec>, LOCK,<spec>,<0|1>, NAME,<spec>,<name>, ICON,<spec>,<icon>,
 --                 LOCKENTRY,<kind>,<id>,<0|1>, REROLL,<kind>,<id>   (kind: 0 ability by first rank, 1 talent),
 --                 MREROLL,<kind>,<id>.<id>...   (several at once, an Eye each),
---                 TREROLL,<ability>,<target ability>,<max Eyes>   (rerolled until the target comes),
+--                 TREROLL,<id>,<target>,<max Eyes>,<kind>   (rerolled until the target comes; kind 0 an ability,
+--                   1 a talent by talent id, its target by first rank),
 --                 UNLEARN,<ability>   (free before the kit locks: the pick comes back)
 --   from server   P,<active>,<eyes>[,<capped>]   S,<spec>,<owned>,<locked>,<used>,<price>,<icon>,<name>
 --                 L0 / L,<kind>.<id>;...   PE
@@ -1001,7 +1002,7 @@ do
     SpecUI.Send, SpecUI.Icon, SpecUI.Thousands = SendSpec, SpecIcon, Thousands
 
     -- Rerolls (Window.lua asks): one ability or talent, several at once, or one ability until a target comes.
-    -- An ability's reroll offers the targeted reroll too (its third button).
+    -- An ability's or talent's reroll offers the targeted reroll too (its third button).
     StaticPopupDialogs["EMBERFORGE_CLASSLESS_REROLL"] = {
         text = "Spend an Eye of Unlearning to reroll %s?\n(You have %d.)",
         button1 = ACCEPT,
@@ -1023,8 +1024,14 @@ do
         text = "Spend an Eye of Unlearning to reroll %s?\n(You have %d.)",
         button1 = ACCEPT,
         button2 = CANCEL,
+        button3 = "Targeted...",
         OnAccept = function(_, entry)
             SendSpec("REROLL," .. entry.kind .. "," .. entry.id)
+        end,
+        OnAlt = function(_, entry)
+            if UI.OpenTargeted then
+                UI.OpenTargeted(entry.id, 1)
+            end
         end,
         timeout = 0,
         whileDead = true,
@@ -1051,7 +1058,7 @@ do
         button1 = ACCEPT,
         button2 = CANCEL,
         OnAccept = function(_, order)
-            SendSpec("TREROLL," .. order.slot .. "," .. order.target .. "," .. order.max)
+            SendSpec("TREROLL," .. order.slot .. "," .. order.target .. "," .. order.max .. "," .. order.kind)
             if UI.TargetedSent then
                 UI.TargetedSent()
             end

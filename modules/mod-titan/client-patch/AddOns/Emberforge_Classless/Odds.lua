@@ -2,7 +2,7 @@
 -- ability roll can give (Wildcard, src/wildcard.cpp NextAbilityOdds), or (its Talents tab) every talent their next
 -- talent roll can give (NextTalentOdds), likeliest first, with its exact chance and weight; hovering one shows how
 -- its weight is made. For tuning the Wildcard rolls: off until "Show roll odds" under the window's gear turns it on
--- (kept per character). The ability odds also feed the targeted reroll's list (Window.lua): odds.abilities.
+-- (kept per character). The odds also feed the targeted reroll's lists (Window.lua): odds.abilities, odds.talents.
 --
 -- Prefix EFCL (src/classless.cpp):
 --   to server     ODDS, TODDS
@@ -439,6 +439,10 @@ function odds.OnMessage(message)
                 kind = tonumber(kind) or 1, speed = bits % 2 == 1, healing = bits % 4 >= 2, bear = bits % 8 >= 4 })
         end
     elseif message == "WTE" and odds.incoming and odds.incoming.talents then
+        odds.talents = odds.incoming.list           -- the targeted talent reroll's list (Window.lua)
+        if UI.OnTalentOdds then
+            UI.OnTalentOdds()
+        end
         if odds.mode == "talents" then
             odds.list, odds.summary, odds.waiting = odds.incoming.list, odds.incoming.summary, false
             odds.Refresh()

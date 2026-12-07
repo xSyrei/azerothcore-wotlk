@@ -2,6 +2,15 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Targeted talent rerolls, Guardian Flare
+
+- **Targeted rerolls now work on talents too.** Select one of your talents and press Targeted (or pick Targeted... in
+  a talent's reroll popup), choose the talent you want from the list with its chances, and set the most Eyes to spend.
+  The talent is rerolled again and again, an Eye a try, until the one you picked comes or the Eyes run out. Only the
+  last roll is shown, and a chat line tells you how it went. Talents you already have can't be picked.
+- **Guardian Flare** (Seraphic Form) now buffs every ally Seraphic Flare heals, not just its target: each takes 40%
+  more of your healing for 10 sec.
+
 ## 2026-12-07: Seraph Wings come alive
 
 - **Seraph Wings are now animated.** The wings slowly lift and settle as if breathing, every tendril ripples like it is

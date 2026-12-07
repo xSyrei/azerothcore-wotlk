@@ -2559,10 +2559,10 @@ namespace
     // every heal a Radiance), Swift Ascent (Swiftmend always crits, and gives 2); Wide Wings (always, 4 allies),
     // Ancestral Seraph (the Blessing their Ancestral Awakening's share more), Renewing Blessing (40%: their Renew on
     // the Blessing's ally without it), Verdant Wings (35% on allies with their Rejuvenation), Radiant Presence (every 3
-    // sec, can crit, half a Radiance a crit); Blinding Flare (40% more), Ascension (50% more crit), Guardian Flare (its
-    // target takes 40% more of their healing for 10 sec, 10 sec off Guardian Seraph), Rejuvenating Flare (a 9 sec
-    // Rejuvenation on each ally it heals without one), Prayer of Light (Prayer of Healing spends them as a Flare 25%
-    // stronger).
+    // sec, can crit, half a Radiance a crit); Blinding Flare (40% more), Ascension (50% more crit), Guardian Flare
+    // (every ally it heals takes 40% more of their healing for 10 sec, 10 sec off Guardian Seraph), Rejuvenating Flare
+    // (a 9 sec Rejuvenation on each ally it heals without one), Prayer of Light (Prayer of Healing spends them as a
+    // Flare 25% stronger).
     constexpr float CIRCLE_OF_RADIANCE = 1.2f, VERDANT_RADIANCE = 0.5f, VERDANT_WINGS_SHARE = 0.35f * RUNE_THIRD;
     constexpr float RENEWING_BLESSING_CHANCE = 40.0f, RADIANT_PRESENCE = 0.5f, BLINDING_FLARE = 1.4f;
     constexpr float ASCENSION_CRIT = 50.0f, GUARDIAN_FLARE_MORE = 1.4f, PRAYER_OF_LIGHT = 1.25f;
@@ -11842,7 +11842,8 @@ namespace
         }
         if (HasSeraphMarker(player, MOD_GUARDIAN_FLARE))
         {
-            Lasting(player, target, SPELL_GUARDIAN_FLARE, GUARDIAN_FLARE_MS);
+            for (Unit* ally : allies)
+                Lasting(player, ally, SPELL_GUARDIAN_FLARE, GUARDIAN_FLARE_MS);
             if (Aura* recharging = player->GetAura(SPELL_SERAPH_RECHARGING))
             {
                 if (recharging->GetDuration() <= GUARDIAN_FLARE_SOONER_MS)
@@ -23524,7 +23525,7 @@ public:
         if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
             && !WellOwnHeal(spellInfo->Id) && player->HasAura(SPELL_RUNE_WELLSPRING) && target == WellBearer(player))
             WellFill(player, target, spellInfo->GetFirstRankSpell()->Id, float(Effective(target, int32(heal))));
-        // Guardian Flare: its target takes 40% more of the Seraphic Hero's healing.
+        // Guardian Flare: every ally the Flare heals takes 40% more of the Seraphic Hero's healing.
         if (target && healer && heal && target->HasAura(SPELL_GUARDIAN_FLARE, healer->GetGUID()))
             heal = uint32(float(heal) * GUARDIAN_FLARE_MORE);
         if (target && healer && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_SOOTHING_MIST

@@ -334,12 +334,13 @@ def pose(bones, ms):
 # ---------------------------------------------------------------------------------------------------------------
 # Textures (RGB already lit: drawn additive), in the order of CORE_T...SPARK_T
 
-def _colored(alpha, white):
-    rgb = np.array(EDGE)[None, None, :] * (1 - white) + np.array(CORE)[None, None, :] * white
+def _colored(alpha, white, colors):
+    core, edge = colors
+    rgb = np.array(edge)[None, None, :] * (1 - white) + np.array(core)[None, None, :] * white
     return Image.fromarray(np.dstack([rgb * 255, alpha[..., None] * 255]).astype('uint8'))
 
 
-def _strip(sigma, line, flow, gain, rng):
+def _strip(sigma, line, flow, gain, rng, colors):
     """A tendril's texture: a soft band across (u) with flowing streaks along (v), tiling along v."""
     size_u, size_v = 64, 256
     u = (np.arange(size_u) + 0.5) / size_u * 2 - 1
@@ -354,16 +355,17 @@ def _strip(sigma, line, flow, gain, rng):
     heart = np.exp(-(u / line) ** 2) if line else np.zeros_like(u)
     alpha = np.clip(across[None, :] * ((1 - flow) + flow * streak) * gain + heart[None, :] * 0.6, 0, 1)
     white = np.clip(heart[None, :] * 1.2 + streak * across[None, :] * 0.25, 0, 1)[..., None]
-    return _colored(alpha, white)
+    return _colored(alpha, white, colors)
 
 
-def textures():
+def textures(colors=(CORE, EDGE)):
+    """The images; colors: the heart's and the glow's (red, green, blue, 0 to 1)."""
     rng = np.random.default_rng(7)
-    made = [_strip(0.30, 0.10, 0.55, 1.0, rng), _strip(0.55, 0.0, 0.45, 0.55, rng)]
+    made = [_strip(0.30, 0.10, 0.55, 1.0, rng, colors), _strip(0.55, 0.0, 0.45, 0.55, rng, colors)]
     # Root: a round glow.
     yy, xx = np.mgrid[0:128, 0:128]
     d = np.hypot(xx - 63.5, yy - 63.5) / 64
-    made.append(_colored(np.clip(np.exp(-(d / 0.42) ** 2) * 0.9, 0, 1), np.exp(-(d / 0.18) ** 2)[..., None]))
+    made.append(_colored(np.clip(np.exp(-(d / 0.42) ** 2) * 0.9, 0, 1), np.exp(-(d / 0.18) ** 2)[..., None], colors))
     # Pulse: one comet a repeat, a white head with a blue tail trailing behind it (the texture scrolls toward
     # smaller v, so the head leads at larger v).
     u = (np.arange(32) + 0.5) / 32 * 2 - 1
@@ -376,12 +378,12 @@ def textures():
     alpha = np.clip(tail[:, None] * np.exp(-(u[None, :] / narrow[:, None]) ** 2) * 1.2, 0, 1)
     head = np.exp(-(np.minimum(behind, ahead) / 0.03) ** 2)
     white = np.clip(head[:, None] * np.exp(-(u / 0.2) ** 2)[None, :] * 1.3, 0, 1)[..., None]
-    made.append(_colored(alpha, white))
+    made.append(_colored(alpha, white, colors))
     # Ray: bright at the base (v 0), fading out to its tip, soft across.
     v = (np.arange(128) + 0.5) / 128
     alpha = np.exp(-(u / 0.5) ** 2)[None, :] * ((1 - v) ** 1.6 * np.minimum(1, v / 0.08))[:, None]
     white = (np.exp(-(u / 0.22) ** 2)[None, :] * ((1 - v) ** 3)[:, None])[..., None]
-    made.append(_colored(np.clip(alpha, 0, 1), white))
+    made.append(_colored(np.clip(alpha, 0, 1), white, colors))
     # Spark: a round point of light with a little four-pointed glint.
     yy, xx = np.mgrid[0:64, 0:64]
     dx, dy = (xx - 31.5) / 32, (yy - 31.5) / 32
@@ -389,7 +391,7 @@ def textures():
     glint = (np.exp(-np.abs(dx) / 0.05) * np.exp(-np.abs(dy) / 0.5)
              + np.exp(-np.abs(dy) / 0.05) * np.exp(-np.abs(dx) / 0.5))
     alpha = np.clip(np.exp(-(d / 0.3) ** 2) + glint * 0.6, 0, 1) * (d < 1)
-    made.append(_colored(alpha, np.clip(np.exp(-(d / 0.15) ** 2) + glint * 0.4, 0, 1)[..., None]))
+    made.append(_colored(alpha, np.clip(np.exp(-(d / 0.15) ** 2) + glint * 0.4, 0, 1)[..., None], colors))
     return made
 
 
@@ -401,11 +403,12 @@ def _on_global(track_bytes, index):
     return track_bytes[:2] + struct.pack('<h', index) + track_bytes[4:]
 
 
-def wings(out_dir, name=NAME, client_dir=CLIENT_DIR):
-    """Writes <name>.m2, its skin and BLPs into out_dir (their textures named for client_dir); returns their names."""
+def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE):
+    """Writes <name>.m2, its skin and BLPs into out_dir (their textures named for client_dir), in the colors core (the
+    tendrils' heart) and edge (their glow); returns their names."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    images = textures()
+    images = textures((core, edge))
     for number, image in enumerate(images):
         (out_dir / f'{name}_{number}.blp').write_bytes(blp.encode(image))
     bones, batches = geometry()

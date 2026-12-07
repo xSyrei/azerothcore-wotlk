@@ -637,7 +637,7 @@ local function MakeRow(parent, height)
         else
             Tip(self, "Reroll", "Replace it with a random " .. (row.kind == 1 and "talent" or "ability")
                 .. " for an Eye of Unlearning (you have " .. Eyes() .. ")."
-                .. (row.kind == 0 and " Or a targeted reroll, until the one you want comes." or ""))
+                .. " Or a targeted reroll, until the one you want comes.")
         end
     end)
     row.meta = Text(row, "GameFontHighlightSmall", nil, SUBTEXT)
@@ -2359,13 +2359,15 @@ do
             return
         end
         local key = next(view.selected)
-        local id = key and tonumber(key:match("^0%.(%d+)$"))
-        UI.OpenTargeted(id)
+        if key then
+            local kind, id = key:match("^(%d)%.(%d+)$")
+            UI.OpenTargeted(tonumber(id), tonumber(kind))
+        end
     end)
     targeted:SetPoint("RIGHT", protect, "LEFT", -6, 0)
     targeted:SetScript("OnEnter", function(self)
-        Tip(self, "Targeted reroll", "Select one ability: it is rerolled again and again, an Eye each time, until "
-            .. "the ability you search for comes or the Eyes you allow are spent.")
+        Tip(self, "Targeted reroll", "Select one ability or talent: it is rerolled again and again, an Eye each "
+            .. "time, until the one you search for comes or the Eyes you allow are spent.")
     end)
     targeted:SetScript("OnLeave", HideTip)
     local reroll = Button(bar, 170, 28, "", function(self)
@@ -2422,7 +2424,7 @@ do
         bar.text:SetText(count .. " selected  |cff9a8a78" .. table.concat(parts, ", ") .. "|r")
         SetLabel(reroll, rerollable > 0 and ("Reroll  -  " .. EyesText(rerollable)) or "Reroll")
         Enable(reroll, rerollable > 0)
-        Enable(targeted, abilities == 1 and talents == 0 and rerollable == 1)
+        Enable(targeted, abilities + talents == 1 and rerollable == 1)
         SetLabel(protect, SelectedProtected() and "Unprotect" or "Protect")
         bar:Show()
     end
@@ -2448,7 +2450,7 @@ do
     dialog:Hide()
     Layer(dialog)
     frame:HookScript("OnHide", function() dialog:Hide() end)
-    local state = { slot = nil, target = nil, max = 10 }
+    local state = { slot = nil, target = nil, max = 10, kind = 0 }      -- kind 0 abilities, 1 talents
     W.targeted = dialog
     W.targetedState = state
     dialog.state = state
@@ -2462,8 +2464,13 @@ do
     intro:SetPoint("TOP", 0, -42)
     intro:SetWidth(DIALOG_WIDTH - 40)
     intro:SetJustifyH("CENTER")
-    intro:SetText("One of your abilities is rerolled again and again, an Eye of Unlearning each time, until the "
-        .. "ability you chose comes or the Eyes you allow are spent. Only the last roll is shown.")
+    local function IntroText()
+        local what = state.kind == 1 and "talent" or "ability"
+        return "One of your " .. (state.kind == 1 and "talents" or "abilities") .. " is rerolled again and again, an "
+            .. "Eye of Unlearning each time, until the " .. what .. " you chose comes or the Eyes you allow are spent. "
+            .. "Only the last roll is shown."
+    end
+    intro:SetText(IntroText())
 
     local function Column(x, caption)
         local pane = CreateFrame("Frame", nil, dialog)
@@ -2501,6 +2508,10 @@ do
         row:SetScript("OnEnter", function(self)
             if self.ability then
                 AbilityTooltip(self, self.ability)
+            elseif self.spell then
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetHyperlink("spell:" .. self.spell)
+                GameTooltip:Show()
             end
         end)
         row:SetScript("OnLeave", HideTip)
@@ -2559,17 +2570,34 @@ do
             return
         end
         local max = math.max(1, math.min(state.max, MAX_TARGETED, Eyes()))
-        StaticPopup_Show("EMBERFORGE_CLASSLESS_TARGETED", SpellName(state.slot), SpellName(state.target),
-            { slot = state.slot, target = state.target, max = max })
+        StaticPopup_Show("EMBERFORGE_CLASSLESS_TARGETED", EntryName(state.kind, state.slot), SpellName(state.target),
+            { slot = state.slot, target = state.target, max = max, kind = state.kind })
     end, "hot")
     start:SetPoint("BOTTOMRIGHT", -16, 14)
     local close = Button(dialog, 100, 30, CLOSE or "Close", function() dialog:Hide() end)
     close:SetPoint("RIGHT", start, "LEFT", -8, 0)
 
-    -- The abilities a reroll can give now: the next roll's odds (Odds.lua asks for them, ODDS).
+    -- What a reroll can give now: the next roll's odds (ODDS for abilities, TODDS for talents; Odds.lua reads
+    -- them). A talent's by its first rank.
     local function Candidates()
-        local odds = EmberforgeClasslessOdds and EmberforgeClasslessOdds.abilities
-        return odds
+        local odds = EmberforgeClasslessOdds
+        return odds and (state.kind == 1 and odds.talents or odds.abilities)
+    end
+
+    -- Talents held, by first rank (the talent odds name them so).
+    local function HeldTalent(firstRank)
+        for _, talent in pairs(data.talentById) do
+            if talent.ranks[1] == firstRank then
+                return (data.talentRanks[talent.id] or 0) > 0
+            end
+        end
+    end
+
+    local function Known(id)
+        if state.kind == 1 then
+            return HeldTalent(id)
+        end
+        return data.known[id]
     end
 
     local function ChanceOf(id)
@@ -2582,9 +2610,17 @@ do
 
     local function FillLists()
         local slotList = {}
-        for _, ability in ipairs(UI.KnownAbilities()) do
-            if not Protected(0, ability.id) and not data.capstones[ability.id] then
-                slotList[#slotList + 1] = ability
+        if state.kind == 1 then
+            for _, talent in ipairs(UI.OwnedTalents()) do
+                if not Protected(1, talent.id) then
+                    slotList[#slotList + 1] = { id = talent.id, spell = talent.ranks[1], talent = true }
+                end
+            end
+        else
+            for _, ability in ipairs(UI.KnownAbilities()) do
+                if not Protected(0, ability.id) and not data.capstones[ability.id] then
+                    slotList[#slotList + 1] = ability
+                end
             end
         end
         slotRows.Begin()
@@ -2599,10 +2635,11 @@ do
             local row = slotRows.Next()
             row:SetPoint("TOPLEFT", 10, y)
             row:SetPoint("RIGHT", -16, 0)
-            row.ability = ability
-            row.icon:SetTexture(SpellIcon(ability.id))
-            row.name:SetText(SpellName(ability.id))
-            row.right:SetText(UI.CLASS_NAMES[ability.class] or "")
+            row.ability = not ability.talent and ability or nil
+            row.spell = ability.spell
+            row.icon:SetTexture(SpellIcon(ability.spell or ability.id))
+            row.name:SetText(SpellName(ability.spell or ability.id))
+            row.right:SetText(ability.talent and "Talent" or UI.CLASS_NAMES[ability.class] or "")
             BoxColor(row, state.slot == ability.id and TAB_ON_FILL or CELL_FILL,
                 state.slot == ability.id and TAB_ON_EDGE or CELL_EDGE)
             row:SetScript("OnClick", function()
@@ -2612,16 +2649,17 @@ do
             y = y - 31
         end
         if #slotList == 0 then
-            slotEmpty.Set("", "Nothing to reroll.", "Your abilities are all protected or capstones.")
+            slotEmpty.Set("", "Nothing to reroll.", state.kind == 1 and "Your talents are all protected."
+                or "Your abilities are all protected or capstones.")
         else
             slotEmpty:Hide()
         end
-        slots.choice:SetText(state.slot and SpellName(state.slot) or "")
+        slots.choice:SetText(state.slot and EntryName(state.kind, state.slot) or "")
 
         local list, search = {}, (find:GetText() or ""):lower()
         local candidates = Candidates()
         for _, entry in ipairs(candidates or {}) do
-            if entry.chance > 0 and not data.capstones[entry.id] and not data.known[entry.id]
+            if entry.chance > 0 and not data.capstones[entry.id] and not Known(entry.id)
                     and (search == "" or SpellName(entry.id):lower():find(search, 1, true)) then
                 list[#list + 1] = entry
             end
@@ -2643,7 +2681,8 @@ do
             local row = targetRows.Next()
             row:SetPoint("TOPLEFT", 10, y)
             row:SetPoint("RIGHT", -16, 0)
-            row.ability = data.abilities[entry.id]
+            row.ability = state.kind == 0 and data.abilities[entry.id] or nil
+            row.spell = state.kind == 1 and entry.id or nil
             row.icon:SetTexture(SpellIcon(entry.id))
             row.name:SetText(SpellName(entry.id))
             row.right:SetText(string.format("%.1f%%", entry.chance * 100))
@@ -2658,9 +2697,9 @@ do
         if not candidates then
             targetEmpty.Set("", "Reading your roll odds...")
         elseif #list == 0 then
-            targetEmpty.Set("", search ~= "" and "No ability a reroll can give matches." or "A reroll can't give "
-                .. "you anything right now.", search ~= "" and "Only one you don't know yet, for your level and "
-                .. "what you know." or nil)
+            targetEmpty.Set("", search ~= "" and ("No " .. (state.kind == 1 and "talent" or "ability") .. " a reroll "
+                .. "can give matches.") or "A reroll can't give you anything right now.", search ~= "" and "Only one "
+                .. "you don't know yet, for your level and what you know." or nil)
         else
             targetEmpty:Hide()
         end
@@ -2674,7 +2713,8 @@ do
         local p = state.target and ChanceOf(state.target)
         local spend = math.min(max, eyes)
         if not state.slot or not state.target then
-            chance:SetText("Pick one of yours on the left and the ability you want on the right.")
+            chance:SetText("Pick one of yours on the left and the " .. (state.kind == 1 and "talent" or "ability")
+                .. " you want on the right.")
         elseif not p then
             chance:SetText("")
         else
@@ -2693,10 +2733,16 @@ do
         if not dialog:IsShown() then
             return
         end
-        if state.slot and (not data.known[state.slot] or Protected(0, state.slot)) then
+        local held
+        if state.kind == 1 then
+            held = (data.talentRanks[state.slot or 0] or 0) > 0
+        else
+            held = data.known[state.slot or 0]
+        end
+        if state.slot and (not held or Protected(state.kind, state.slot)) then
             state.slot = nil
         end
-        if state.target and data.known[state.target] then
+        if state.target and Known(state.target) then
             state.target = nil
         end
         FillLists()
@@ -2716,8 +2762,9 @@ do
         RefreshBottom()
     end)
 
-    -- slot: an ability of yours to reroll (first rank), or nil to choose in the dialog.
-    function UI.OpenTargeted(slot)
+    -- slot: an ability of yours to reroll (first rank) or a talent (talent id; kind 1), or nil to choose in the
+    -- dialog.
+    function UI.OpenTargeted(slot, kind)
         if not RerollsOpen() then
             Notice("Rerolls open once your abilities lock at level " .. data.lockLevel .. ".")
             return
@@ -2729,14 +2776,18 @@ do
             NoEyes()
             return
         end
+        state.kind = kind == 1 and 1 or 0
         state.slot = slot
         state.target = nil
+        intro:SetText(IntroText())
+        findHint:SetText(state.kind == 1 and "Search the talents a reroll can give"
+            or "Search the abilities a reroll can give")
         view.offsets.targetSlots, view.offsets.targetList = 0, 0
         find:SetText("")
         maxEdit:SetText(tostring(math.min(10, Eyes())))
         state.max = math.min(10, Eyes())
         dialog:Show()
-        UI.Send("ODDS")
+        UI.Send(state.kind == 1 and "TODDS" or "ODDS")
         dialog.Refresh()
     end
 
@@ -2749,6 +2800,7 @@ do
     function UI.OnAbilityOdds()
         dialog.Refresh()
     end
+    UI.OnTalentOdds = UI.OnAbilityOdds
 end
 
 -- Refresh and showing ------------------------------------------------------------------------------------------------
