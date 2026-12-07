@@ -50,6 +50,7 @@ void AddSC_rune_power();
 void AddSC_item_links();
 void AddSC_account_mounts();
 void AddSC_combat_log();
+void AddSC_cosmetics();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -89,4 +90,5 @@ void Addmod_titanScripts()
     AddSC_item_links();
     AddSC_account_mounts();
     AddSC_combat_log();
+    AddSC_cosmetics();
 }

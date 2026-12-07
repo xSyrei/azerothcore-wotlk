@@ -16,6 +16,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Seraph Wings are reshaped.** Each wing is now five thick streamers of light, bunched together on the lower back
   and trailing out side by side and gently up, the tips staying below the head. Fewer sparks, and the light no longer
   jumps each time its flow loops.
+- **Seraph Wings are now learned.** Using Seraph Wings (or its violet or crimson kind) teaches a spell in your
+  spellbook's General tab: cast it to put the wings on, cast it again to fold them away. Wearing one pair takes off the
+  others. Wings you had as a cloak arrive in your mailbox as the new item.
 - **Seraph Wings flow.** The streamers bend along their whole length, ripple outward in waves, and sway back
   away from your back and in again.
 

@@ -776,13 +776,25 @@ namespace
                 case SPELL_AURA_MOD_HEALING_PCT:
                 case SPELL_AURA_MOD_HEALING_DONE:
                 case SPELL_AURA_MOD_HEALING_DONE_PERCENT:
-                case SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT:
                     roles |= TAG_HEALER;
                     break;
+                // Spell power from a stat (MiscValueB the damage's, MiscValue the healing's): from Strength
+                // (Touched by the Light) a Tank's or melee fighter's, from any other a caster's.
+                case SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT:
+                case SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT:
+                {
+                    int32 stat = effect.ApplyAuraName == SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT
+                        ? effect.MiscValueB : effect.MiscValue;
+                    if (stat == STAT_STRENGTH)
+                        roles |= TAG_TANK | TAG_MELEE;
+                    else
+                        roles |= effect.ApplyAuraName == SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT
+                            ? TAG_RANGED | TAG_HEALER : TAG_HEALER;
+                    break;
+                }
                 case SPELL_AURA_MOD_SPELL_CRIT_CHANCE:
                 case SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL:
                 case SPELL_AURA_MOD_SPELL_HIT_CHANCE:
-                case SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT:
                 case SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK:
                     roles |= TAG_RANGED | TAG_HEALER;
                     break;
@@ -1188,6 +1200,7 @@ namespace
         { "Chaos Cleave", { "Chaos Strike" } }, { "Cycle of Hatred", { "Chaos Strike", "Eye Beam" } },
         { "Trail of Ruin", { "Blade Dance" } }, { "Unbound Chaos", { "Immolation Aura", "Fel Rush" } },
         { "Demonic", { "Eye Beam" } }, { "Eternal Reaping", { "Chaos Strike" } }, { "Inertia", { "Fel Rush" } },
+        { "Soul Rending", { "Fel Metamorphosis", "Chaos Strike" } },
         // Vengeance
         { "Shear Fury", { "Shear" } }, { "Infernal Armor", { "Immolation Aura" } },
         { "Razor Spikes", { "Demon Spikes" } }, { "Painbringer", { "Soul Cleave", "Spirit Bomb" } },
@@ -1430,7 +1443,9 @@ namespace
                         return 0;
                     return SuitsRole(player, SpellRoles(taught)) ? 1 : 0;
                 }
-                if (!effect.SpellClassMask)
+                // Spell power from a stat carries a stray class mask in the stock data (Touched by the Light's
+                // names Hammer of Justice) that the core never reads: judged by its stat below instead.
+                if (!effect.SpellClassMask || effect.ApplyAuraName == SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT)
                     continue;
                 masked = true;
                 for (SpellInfo const* known : knownSpells)

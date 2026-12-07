@@ -1041,12 +1041,14 @@ SPELLS.append({
     'set': {'SpellFamilyName': 0},
     'effects': {1: {'MiscValue': 910031}},
 })
-# Cosmetics: the Seraph Wings cloak (item 910040, titan_cosmetics.sql) wears this aura while equipped: Evasion's
-# spell made a hidden dummy aura that lasts until the cloak comes off (through death too), its visual the wings.
+# Cosmetics: Seraph Wings (item 910040, titan_cosmetics.sql) teaches this spell (the General tab): Evasion's spell
+# made a dummy aura on the caster that lasts until cancelled (through death too), its visual the wings; cast again
+# it folds them away (spell_titan_seraph_wings, src/cosmetics.cpp).
 SPELLS.append({
     'id': 94700, 'copy': 26669, 'name': 'Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit', 'visual': 'SeraphWings',
-    'description': 'Wings of flowing light unfurl from your back.', 'tooltip': 'Wings of flowing light.',
-    'set': {'Attributes': ATTR0_DO_NOT_DISPLAY | ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+    'description': 'Unfurl wings of flowing light from your back. Cast again to fold them away.',
+    'tooltip': 'Wings of flowing light.',
+    'set': {'Attributes': ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
             'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
             'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
             'SpellLevel': 1, 'SpellFamilyName': 0},
@@ -1054,12 +1056,13 @@ SPELLS.append({
     'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
                     'TargetA': TARGET_UNIT_CASTER}},
 })
-# Its violet and crimson wings (cloaks 910041, 910042): the same aura, its visual in their colors.
+# Its violet and crimson wings (items 910041, 910042): the same spell, its visual in their colors.
 SPELLS.append({
     'id': 94701, 'copy': 26669, 'name': 'Violet Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit',
     'visual': 'SeraphWingsViolet',
-    'description': 'Wings of flowing light unfurl from your back.', 'tooltip': 'Wings of flowing light.',
-    'set': {'Attributes': ATTR0_DO_NOT_DISPLAY | ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+    'description': 'Unfurl wings of flowing light from your back. Cast again to fold them away.',
+    'tooltip': 'Wings of flowing light.',
+    'set': {'Attributes': ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
             'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
             'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
             'SpellLevel': 1, 'SpellFamilyName': 0},
@@ -1070,8 +1073,9 @@ SPELLS.append({
 SPELLS.append({
     'id': 94702, 'copy': 26669, 'name': 'Crimson Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit',
     'visual': 'SeraphWingsCrimson',
-    'description': 'Wings of flowing light unfurl from your back.', 'tooltip': 'Wings of flowing light.',
-    'set': {'Attributes': ATTR0_DO_NOT_DISPLAY | ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+    'description': 'Unfurl wings of flowing light from your back. Cast again to fold them away.',
+    'tooltip': 'Wings of flowing light.',
+    'set': {'Attributes': ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
             'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
             'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
             'SpellLevel': 1, 'SpellFamilyName': 0},
