@@ -23,6 +23,7 @@
 class Creature;
 class Map;
 class Player;
+class Unit;
 
 // The Firepit (firepit.cpp): an endless wave arena on a map of its own. Its creatures are scaled by
 // dungeon_scaling.cpp like any dungeon's, then by their wave's multipliers.
@@ -49,6 +50,9 @@ namespace FirepitRaid
     // its damage (every creature's there, his fury counted; 1 anywhere else).
     float FixedHealth(Creature const* creature);
     float DamageMultiplier(Creature const* creature);
+    // Marrowgar's swing at a player there, set outright before armor (MELEE_HIT at .fpraid's default damage, times
+    // its multiplier and his fury); 0 for any other blow (dungeon_scaling.cpp's ModifyMeleeDamage scales those).
+    uint32 MeleeSwing(Unit const* target, Unit const* attacker);
     // The instance a player entering Icecrown Citadel goes to (the core's InstanceOverride::Destination, through
     // the Firepit's): 0 for the usual.
     uint32 Destination(Player* player, uint32 mapId);

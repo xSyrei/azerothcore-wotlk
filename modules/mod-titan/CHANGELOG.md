@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: The Marrowgar test fight actually starts
+
+- **Marrowgar's new mechanics, floor markers and boss timers now work.** Until now the fight never really began: it
+  was set up after Marrowgar had already spawned, so it never found him. You got a plain Marrowgar with none of the
+  new mechanics, no markers on the floor and no timer bars.
+- **Everyone in the group now arrives.** Party members could be sent to their hearthstone instead of into the fight if
+  they still had an old Icecrown Citadel lock. `.fpraid` now clears those locks first.
+- **Marrowgar hits much harder.** Each melee swing is about 5,000 damage before armor, scaled by `.fpraid`'s damage
+  multiplier (it used to be a few hundred).
+
 ## 2026-12-07: The test raid takes your whole group
 
 - **`.fpraid` now brings the GM's entire party or raid, up to 40.** Nobody needs to get ready first: anyone dead is

@@ -582,6 +582,12 @@ public:
 
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
+        // The test raid's Marrowgar swings for a set amount (armor still taken off after).
+        if (uint32 swing = FirepitRaid::MeleeSwing(target, attacker))
+        {
+            damage = swing;
+            return;
+        }
         Scale(damage, DamageScale(target, attacker) * ModifierCap(attacker) * BossRoleScale(target, attacker));
     }
 

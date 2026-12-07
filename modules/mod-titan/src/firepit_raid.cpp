@@ -101,6 +101,8 @@ namespace
     constexpr uint8 MOST_PLAYERS = 40;              // a whole raid group (the instance lets them all in)
     constexpr float BOSS_HEALTH = 150000000.0f;     // his, a full 10's (whatever their level)
     constexpr float HEALTH_DEFAULT = 1.0f, DAMAGE_DEFAULT = 1.5f;
+    constexpr float MELEE_HIT = 5000.0f;            // his swing before armor, at DAMAGE_DEFAULT (whatever their level)
+    constexpr float MELEE_SPREAD = 0.05f;           // each swing within this much of it
     constexpr float MULTIPLIER_LEAST = 0.01f, MULTIPLIER_MOST = 20.0f;
     constexpr char const* DATA_KEY = "titan_fpraid";
     constexpr char const* ADDON_PREFIX = "EFBM";
@@ -1378,6 +1380,19 @@ namespace FirepitRaid
         return raid ? raid->damage * (1.0f + raid->fury) : 1.0f;
     }
 
+    uint32 MeleeSwing(Unit const* target, Unit const* attacker)
+    {
+        Creature const* boss = attacker ? attacker->ToCreature() : nullptr;
+        if (!boss || boss->GetEntry() != NPC_MARROWGAR || !target || !target->GetCharmerOrOwnerPlayerOrPlayerItself())
+            return 0;
+        Raid const* raid = RaidOf(boss->FindMap());
+        if (!raid)
+            return 0;
+        float swing = MELEE_HIT * raid->damage / DAMAGE_DEFAULT * (1.0f + raid->fury)
+            * frand(1.0f - MELEE_SPREAD, 1.0f + MELEE_SPREAD);
+        return uint32(std::max(1.0f, swing));
+    }
+
     uint32 MaxPlayers(uint32 instanceId)
     {
         std::lock_guard guard(registryLock);
@@ -1396,6 +1411,22 @@ namespace FirepitRaid
 
 namespace
 {
+    // A creature of the raid's map seen: Marrowgar found, the hallway's trash marked to go (once each).
+    void Note(Raid* raid, Creature* creature)
+    {
+        if (!creature || !creature->IsInWorld())
+            return;
+        if (creature->GetEntry() == NPC_MARROWGAR)
+        {
+            raid->boss = creature->GetGUID();
+            return;
+        }
+        if (creature->GetPositionX() > GATE_X && !creature->IsSummon() && !creature->IsTrigger()
+            && creature->IsHostileToPlayers()
+            && std::find(raid->hallway.begin(), raid->hallway.end(), creature->GetGUID()) == raid->hallway.end())
+            raid->hallway.push_back(creature->GetGUID());
+    }
+
     // The GM's whole group (or the GM alone), as they are: the fallen brought back, everyone out of combat and off any
     // flight; only those offline, in a battleground or already on their way somewhere are left (named in `left`).
     void Gather(Player* leader, std::vector<Player*>& members, std::string& left)
@@ -1491,6 +1522,14 @@ namespace
             group->SetRaidDifficulty(RAID_DIFFICULTY_10MAN_NORMAL);
         for (Player* member : members)
         {
+            // Any other Icecrown Citadel lock (an earlier test's, a real one) would turn them away at the door
+            // (InstanceMap::AddPlayerToMap: sent to their hearth); the test's never counts, so none is kept.
+            member->SetPendingBind(0, 0);
+            for (Difficulty difficulty : { RAID_DIFFICULTY_10MAN_NORMAL, RAID_DIFFICULTY_25MAN_NORMAL,
+                RAID_DIFFICULTY_10MAN_HEROIC, RAID_DIFFICULTY_25MAN_HEROIC })
+                if (InstancePlayerBind* bind = sInstanceSaveMgr->PlayerGetBoundInstance(member->GetGUID(), MAP_ICC,
+                    difficulty); bind && bind->save && bind->save->GetInstanceId() != instanceId)
+                    sInstanceSaveMgr->PlayerUnbindInstance(member->GetGUID(), MAP_ICC, difficulty, true, member);
             member->SetRaidDifficulty(RAID_DIFFICULTY_10MAN_NORMAL);
             if (!member->GetGroup())
                 member->SendRaidDifficulty(false);
@@ -1535,6 +1574,9 @@ public:
         raid->health = BOSS_HEALTH * setup.health * GroupShare(setup.players);
         raid->damage = setup.damage;
         map->CustomData.Set(DATA_KEY, raid);
+        // An instance loads all its grids before this hook: Marrowgar and the hallway are already there.
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+            Note(raid, creature);
     }
 
     void OnDestroyInstance(MapInstanced* /*mapInstanced*/, Map* map) override
@@ -1574,17 +1616,8 @@ public:
 
     void OnCreatureAddWorld(Creature* creature) override
     {
-        Raid* raid = RaidOf(creature->GetMap());
-        if (!raid)
-            return;
-        if (creature->GetEntry() == NPC_MARROWGAR)
-        {
-            raid->boss = creature->GetGUID();
-            return;
-        }
-        if (creature->GetPositionX() > GATE_X && !creature->IsSummon() && !creature->IsTrigger()
-            && creature->IsHostileToPlayers())
-            raid->hallway.push_back(creature->GetGUID());
+        if (Raid* raid = RaidOf(creature->GetMap()))
+            Note(raid, creature);
     }
 };
 

@@ -1503,8 +1503,13 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   teleporting are left, and the GM is told who. ICC's own entry rules (level 80, a raid group, 10 players) are
   skipped: the core's `InstanceOverride::Destination` sends them to it, its `MaxPlayers` lets 40 in (both through the
   Firepit's), and the teleport is GM mode's. Every `.fpraid` is a new instance; the raid difficulty is set to 10
-  normal.
-- **Only Marrowgar.** The hallway's trash is taken away as it loads; his room's ice walls stay shut after he dies.
+  normal. Each Hero's other ICC locks (any difficulty) and pending lock are dropped first, as the core would turn
+  them away at the door (`InstanceMap::AddPlayerToMap`, to their hearth).
+- **Only Marrowgar.** The hallway's trash is taken away; his room's ice walls stay shut after he dies. An instance
+  loads all its grids before `OnCreateMap`, so the raid's state is made there and the creatures already loaded are
+  looked over then (Marrowgar found, the trash marked); any loaded later as they join the map.
+- **His swing** is set outright before armor: 5,000 at the default `damage` (scaled by `damage` / 1.5 and his fury,
+  ±5%), in place of dungeon scaling's (`FirepitRaid::MeleeSwing`, from `ModifyMeleeDamage`).
 - **Scaled as a dungeon** (Dungeon scaling above: the group's lowest level, its damage passes), but his health is
   set outright: **150 million** for a full 10, times `health` (1 unless given), by the group's size ((2 + Heroes) /
   12: 5 get 58%, 87.5 million; one 25%, 37.5 million; 25 get 225%, 337.5 million). All of the raid's damage times `damage` (1.5 unless given);
