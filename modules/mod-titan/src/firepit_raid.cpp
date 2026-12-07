@@ -36,6 +36,7 @@
 #include "WorldPacket.h"
 #include "Containers.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <mutex>
 #include <unordered_map>
@@ -132,12 +133,43 @@ namespace
     constexpr uint32 NPC_ICE_TOMB = 36980, GO_ICE_BLOCK = 201722;
     constexpr uint32 NPC_SKELETAL_SOLDIER = 37012;
 
-    // The Firepit's floor decals (titan_firepit.sql): a circle's outline in red (danger), green (safe) or purple
-    // (soak), and its timer filling to the edge over the warning (3 or 4 sec).
-    constexpr uint32 GO_DANGER_CIRCLE = 910160, GO_SAFE_CIRCLE = 910176, GO_SOAK_CIRCLE = 910192;
-    constexpr uint32 GO_DANGER_TIMER_3S = 910642, GO_DANGER_TIMER_4S = 910690, GO_SAFE_TIMER_4S = 910698;
-    constexpr uint32 GO_SOAK_TIMER_4S = 910706;
+    // The Firepit's floor indicators (titan_firepit.sql; firepit.cpp's Telegraph, the same objects): each shape's
+    // outline in a colour, a texture over it, and its timer growing to the edge over one of TIMER_WIND_UPS_MS (the
+    // longest that fits the warning, laid when that much is left). Danger: get out. Safe: stand here. Soak: share it.
+    // Arcane: something special. Frost: ice. The long red lines are one model each, 33 lengths (6 to 70 half-widths).
+    enum Decal : uint8
+    {
+        DECAL_CIRCLE, DECAL_RING, DECAL_CONE90, DECAL_CONE180, DECAL_CONE180_LARGE, DECAL_CONE120_LARGE,
+        DECAL_LINE_MID, DECAL_LINE_CAP,
+    };
+    enum Colour : uint8
+    {
+        COLOUR_DANGER, COLOUR_SAFE, COLOUR_SOAK, COLOUR_HEAL, COLOUR_ARCANE, COLOUR_FROST,
+    };
+    enum Style : int8
+    {
+        STYLE_PLAIN, STYLE_RUNIC, STYLE_CRACKED, STYLE_HAZARD, STYLE_SWIRL,
+    };
+    constexpr uint32 GO_DECAL_FIRST = 910160, DECALS_A_COLOUR = 16, DECAL_SHAPES = 8;
+    constexpr uint32 GO_STYLE_FIRST = 910256, STYLE_OBJECTS = 48;
+    constexpr uint32 GO_TIMER_FIRST = 910450, TIMER_OBJECTS = 48;
+    constexpr uint32 GO_LINE_FIRST = 911000, GO_LINE_STYLE_FIRST = 911050, GO_LINE_TIMER_FIRST = 911200;
+    constexpr uint32 LINE_LENGTHS = 33;
+    constexpr float LINE_SHORTEST = 6.0f, LINE_STEP = 2.0f;
+    constexpr std::array<uint32, 11> TIMER_WIND_UPS_MS = { 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000,
+        10000, 12000 };
+    constexpr uint32 TIMER_SLACK_MS = 50;
     constexpr float DECAL_LIFT = 0.15f;
+
+    // His room as the lines are cut to it: west of the gate, within the round hall or its square middle.
+    Position const ROOM_ROUND(-428.0f, 2211.0f, 42.1f, 0.0f);
+    constexpr float ROOM_RADIUS = 95.0f;
+    constexpr float ROOM_WEST = -430.0f, ROOM_SOUTH = 2110.0f, ROOM_NORTH = 2310.0f;
+
+    // Coldflame warned: a line 2.5 yards either side from where it starts, as far as the room goes.
+    constexpr float COLDFLAME_WIDTH = 2.5f, COLDFLAME_LENGTH = 90.0f, COLDFLAME_START = 2.5f;
+    constexpr uint32 SURGE_WARNING_MS = 1500, QUAKE_NOVA_MS = 1500;
+    constexpr float GRIP_STORM_RADIUS = 10.0f, PRISON_MARK_RADIUS = 3.0f, CHAINS_MARK_RADIUS = 1.5f;
 
     constexpr uint32 SPIKE_EVERY_MS = 12000;
     constexpr uint32 NOVA_EVERY_MS = 25000, NOVA_WARNING_MS = 2000;
@@ -237,6 +269,17 @@ namespace
         Danger,                                 // everyone in it is hit
         Safe,                                   // everyone outside it is hit
         Soak,                                   // shared by those in it, enough of them
+        Look,                                   // nothing of its own (Coldflame's lines, Grip's storm: a warning)
+    };
+
+    // A timer to lay once its blast has its wind-up left: its object (from the wind-up's first), where, how big.
+    struct TimerSpot
+    {
+        uint32 entry = 0;
+        Position at;
+        float facing = 0.0f;
+        float scale = 1.0f;
+        bool line = false;
     };
 
     struct Blast
@@ -246,7 +289,11 @@ namespace
         float share = 0.0f;
         uint32 ms = 0;
         Area area = Area::Danger;
-        bool nova = false;                      // a Coldflame Nova from him as it lands
+        uint8 lines = 0;                        // Coldflame lines from `at` as it lands, evenly from `facing`
+        float facing = 0.0f;
+        bool novaAfter = false;                 // a Coldflame Nova warned where it was, as it lands
+        uint8 windUp = 0;                       // its timers' TIMER_WIND_UPS_MS index
+        std::vector<TimerSpot> timers;          // laid once that little is left
         uint32 log = SPELL_LOG_SHRAPNEL;
         SpellSchoolMask school = SPELL_SCHOOL_MASK_NORMAL;
         ObjectGuid spared;                      // never hit (Marrow Shackles: his target)
@@ -258,6 +305,7 @@ namespace
         ObjectGuid hero;
         ObjectGuid tomb;
         uint32 ms = PRISON_MS;
+        std::vector<ObjectGuid> markers;        // the frost circle under it, its timer the shatter's
     };
 
     // The test raid's own state, on its map (its thread's).
@@ -271,7 +319,7 @@ namespace
         std::vector<ObjectGuid> hallway;        // trash to take away (seen as each was added)
         std::unordered_map<ObjectGuid, float> fixedHealth;  // his helpers' (the tombs, the soldiers)
         uint32 idleMs = 0, overMs = 0;
-        uint32 spikeMs = 0, novaMs = 0, novaWarnMs = 0, surgeMs = 0, shrapnelMs = 0;
+        uint32 spikeMs = 0, novaMs = 0, surgeMs = 0, shrapnelMs = 0;
         uint32 prisonMs = 0, shacklesMs = 0, shacklesRootMs = 0, gripMs = 0, gripStormMs = 0;
         uint32 chainsMs = 0, chainsLeftMs = 0, chainsTickMs = 0;
         uint32 collapseMs = 0;
@@ -281,7 +329,8 @@ namespace
         uint32 sinceLockdownMs = LOCKDOWN_GAP_MS;
         float sweepAngle = 0.0f;
         float graveRadius = 0.0f;               // the safe circle laid now (0: none)
-        ObjectGuid graveMarker;
+        std::vector<ObjectGuid> graveMarkers;   // the safe circle now, and where it closes to
+        std::vector<ObjectGuid> chainMarkers;   // an arcane mark under each chained Hero (laid again each second)
         std::vector<std::pair<ObjectGuid, ObjectGuid>> chains;
         std::vector<Prison> prisons;
         uint8 furyPassed = 0;
@@ -382,12 +431,12 @@ namespace
     }
 
     // A floor decal at its size (set before it joins the map: the client draws it at the size first sent).
-    GameObject* Lay(Map* map, uint32 entry, Position const& at, float scale)
+    GameObject* Lay(Map* map, uint32 entry, Position const& at, float scale, float facing = 0.0f)
     {
         GameObject* go = new GameObject();
         if (!go->Create(map->GenerateLowGuid<HighGuid::GameObject>(), entry, map, PHASEMASK_NORMAL,
-            at.GetPositionX(), at.GetPositionY(), FloorAt(map, at) + DECAL_LIFT, 0.0f,
-            G3D::Quat(0.0f, 0.0f, 0.0f, 1.0f), 100, GO_STATE_READY))
+            at.GetPositionX(), at.GetPositionY(), FloorAt(map, at) + DECAL_LIFT, facing,
+            G3D::Quat(0.0f, 0.0f, std::sin(facing / 2.0f), std::cos(facing / 2.0f)), 100, GO_STATE_READY))
         {
             delete go;
             return nullptr;
@@ -410,6 +459,95 @@ namespace
         guid.Clear();
     }
 
+    void Unlay(Map* map, std::vector<ObjectGuid>& guids)
+    {
+        for (ObjectGuid& guid : guids)
+            Unlay(map, guid);
+        guids.clear();
+    }
+
+    bool InRoom(float x, float y)
+    {
+        if (x > GATE_X)
+            return false;
+        return ROOM_ROUND.GetExactDist2d(x, y) <= ROOM_RADIUS || (x >= ROOM_WEST && y >= ROOM_SOUTH && y <= ROOM_NORTH);
+    }
+
+    uint8 WindUpOf(uint32 ms)
+    {
+        uint8 index = 0;
+        while (index + 1u < TIMER_WIND_UPS_MS.size() && TIMER_WIND_UPS_MS[index + 1] <= ms)
+            ++index;
+        return index;
+    }
+
+    // A shape on the floor in a colour and texture: into `into`, its timer (`timers`, if given) to come.
+    void Decal(Map* map, std::vector<ObjectGuid>& into, std::vector<TimerSpot>* timers, uint8 shape,
+        Position const& at, float facing, float scale, uint8 colour, int8 style)
+    {
+        std::vector<uint32> entries = { GO_DECAL_FIRST + colour * DECALS_A_COLOUR + shape };
+        if (style > STYLE_PLAIN)
+            entries.push_back(GO_STYLE_FIRST + uint32(style - 1) * STYLE_OBJECTS + colour * DECAL_SHAPES + shape);
+        for (uint32 entry : entries)
+            if (GameObject* go = Lay(map, entry, at, scale, facing))
+                into.push_back(go->GetGUID());
+        if (timers)
+            timers->push_back({ uint32(colour * DECAL_SHAPES + shape), at, facing, scale, false });
+    }
+
+    // A red line as one decal: from `from` along `facing` for `length` yards, `width` either side, cut to the room
+    // (from where it comes in to where it leaves); its model the nearest length in half-widths.
+    void DecalLine(Map* map, std::vector<ObjectGuid>& into, std::vector<TimerSpot>* timers, Position const& from,
+        float facing, float length, float width, int8 style)
+    {
+        float in = -1.0f, out = -1.0f;
+        for (float along = 0.0f; along <= length; along += 0.5f)
+        {
+            if (!InRoom(from.GetPositionX() + along * std::cos(facing), from.GetPositionY() + along * std::sin(facing)))
+            {
+                if (in >= 0.0f)
+                    break;
+                continue;
+            }
+            if (in < 0.0f)
+                in = along;
+            out = along;
+        }
+        if (in < 0.0f || out <= in)
+            return;
+        uint32 index = uint32(std::clamp(std::lround(((out - in) / width - LINE_SHORTEST) / LINE_STEP), 0L,
+            long(LINE_LENGTHS - 1)));
+        Position start(from.GetPositionX() + in * std::cos(facing), from.GetPositionY() + in * std::sin(facing),
+            from.GetPositionZ());
+        std::vector<uint32> entries = { GO_LINE_FIRST + index };
+        if (style > STYLE_PLAIN)
+            entries.push_back(GO_LINE_STYLE_FIRST + uint32(style - 1) * LINE_LENGTHS + index);
+        for (uint32 entry : entries)
+            if (GameObject* go = Lay(map, entry, start, width, facing))
+                into.push_back(go->GetGUID());
+        if (timers)
+            timers->push_back({ index, start, facing, width, true });
+    }
+
+    // A timer laid, all at once, as it has no more than its own wind-up left: it fills to the edge as the blow lands.
+    void LayTimers(Map* map, uint32 ms, uint8 windUp, std::vector<TimerSpot>& timers, std::vector<ObjectGuid>& into)
+    {
+        if (timers.empty() || ms > TIMER_WIND_UPS_MS[windUp] + TIMER_SLACK_MS)
+            return;
+        uint32 first = GO_TIMER_FIRST + uint32(windUp) * TIMER_OBJECTS;
+        uint32 lineFirst = GO_LINE_TIMER_FIRST + uint32(windUp) * LINE_LENGTHS;
+        for (TimerSpot const& spot : timers)
+            if (GameObject* go = Lay(map, (spot.line ? lineFirst : first) + spot.entry, spot.at, spot.scale,
+                spot.facing))
+                into.push_back(go->GetGUID());
+        timers.clear();
+    }
+
+    void LayTimers(Map* map, Blast& blast)
+    {
+        LayTimers(map, blast.ms, blast.windUp, blast.timers, blast.markers);
+    }
+
     void Look(Map* map, Position const& at, uint32 spell)
     {
         if (TempSummon* source = map->SummonCreature(NPC_ERUPTION, at, nullptr, 3000))
@@ -419,27 +557,48 @@ namespace
         }
     }
 
-    // A warned circle on the floor: danger (get out), safe (get in) or soak (share it).
-    Blast& Warn(Map* map, Raid* raid, Position const& at, float radius, uint32 ms, float share, Area area, uint32 log,
-        SpellSchoolMask school, bool nova = false)
+    Blast& NewBlast(Raid* raid, Position const& at, uint32 ms, Area area)
     {
         Blast blast;
         blast.at = at;
-        blast.radius = radius;
-        blast.share = share;
         blast.ms = ms;
         blast.area = area;
-        blast.nova = nova;
-        blast.log = log;
-        blast.school = school;
-        uint32 outline = area == Area::Safe ? GO_SAFE_CIRCLE : area == Area::Soak ? GO_SOAK_CIRCLE : GO_DANGER_CIRCLE;
-        uint32 timer = area == Area::Safe ? GO_SAFE_TIMER_4S : area == Area::Soak ? GO_SOAK_TIMER_4S
-            : ms >= 4000 ? GO_DANGER_TIMER_4S : GO_DANGER_TIMER_3S;
-        for (uint32 entry : { outline, timer })
-            if (GameObject* go = Lay(map, entry, at, radius))
-                blast.markers.push_back(go->GetGUID());
+        blast.windUp = WindUpOf(ms);
         raid->blasts.push_back(blast);
         return raid->blasts.back();
+    }
+
+    // A warned circle on the floor: danger (red: get out), safe (green: get in) or soak (purple: share it), in its
+    // texture, its timer filling to the edge as it lands.
+    Blast& Warn(Map* map, Raid* raid, Position const& at, float radius, uint32 ms, float share, Area area, uint32 log,
+        SpellSchoolMask school, int8 style = STYLE_PLAIN)
+    {
+        Blast& blast = NewBlast(raid, at, ms, area);
+        blast.radius = radius;
+        blast.share = share;
+        blast.log = log;
+        blast.school = school;
+        uint8 colour = area == Area::Safe ? COLOUR_SAFE : area == Area::Soak ? COLOUR_SOAK : COLOUR_DANGER;
+        Decal(map, blast.markers, &blast.timers, DECAL_CIRCLE, at, 0.0f, radius, colour, style);
+        LayTimers(map, blast);
+        return blast;
+    }
+
+    // Coldflame warned on the floor: `count` red lines evenly about `at` from `offset`, swirling; they run from there
+    // as it lands.
+    void WarnColdflame(Map* map, Raid* raid, Position const& at, uint8 count, float offset, uint32 ms)
+    {
+        Blast& blast = NewBlast(raid, at, ms, Area::Look);
+        blast.lines = count;
+        blast.facing = offset;
+        for (uint8 i = 0; i < count; ++i)
+        {
+            float angle = Position::NormalizeOrientation(offset + 2.0f * float(M_PI) * float(i) / float(count));
+            Position from(at.GetPositionX() + COLDFLAME_START * std::cos(angle),
+                at.GetPositionY() + COLDFLAME_START * std::sin(angle), at.GetPositionZ());
+            DecalLine(map, blast.markers, &blast.timers, from, angle, COLDFLAME_LENGTH, COLDFLAME_WIDTH, STYLE_SWIRL);
+        }
+        LayTimers(map, blast);
     }
 
     // A share of the Hero's maximum health, under the spell's name in the combat log (Brittle Bones and the like
@@ -464,17 +623,18 @@ namespace
         return std::min(SHARE_MOST, share * raid->damage / DAMAGE_DEFAULT * (1.0f + raid->fury));
     }
 
-    // Lines of Coldflame from him (the core's own: each runs off his facing as it is summoned), `count` evenly about
-    // him from `offset`.
-    void ColdflameLines(Creature* boss, uint8 count, float offset)
+    // Lines of Coldflame (the core's own: each runs off his facing as it is summoned), `count` evenly about `at` from
+    // `offset`.
+    void ColdflameLines(Creature* boss, Position const& at, uint8 count, float offset)
     {
-        float x = boss->GetPositionX(), y = boss->GetPositionY(), z = boss->GetPositionZ() + 2.5f;
+        float x = at.GetPositionX(), y = at.GetPositionY(), z = boss->GetPositionZ() + 2.5f;
         float facing = boss->GetOrientation();
         for (uint8 i = 0; i < count; ++i)
         {
             float angle = Position::NormalizeOrientation(offset + 2.0f * float(M_PI) * float(i) / float(count));
-            float nx = x + 2.5f * std::cos(angle), ny = y + 2.5f * std::sin(angle);
-            if (!boss->IsWithinLOS(nx, ny, z))
+            float nx = x + COLDFLAME_START * std::cos(angle), ny = y + COLDFLAME_START * std::sin(angle);
+            if (!InRoom(nx, ny) || !boss->GetMap()->isInLineOfSight(x, y, z, nx, ny, z, boss->GetPhaseMask(),
+                LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
                 continue;
             boss->SetOrientation(angle);
             boss->CastSpell(nx, ny, z, SPELL_COLDFLAME_LINE + (i % 4), true);
@@ -489,6 +649,12 @@ namespace
                 go->Delete();
         Creature* boss = map->GetCreature(raid->boss);
         if (!boss || !boss->IsAlive() || raid->stage != Stage::Fighting)
+            return;
+        if (blast.lines)
+            ColdflameLines(boss, blast.at, blast.lines, blast.facing);
+        if (blast.novaAfter)
+            WarnColdflame(map, raid, blast.at, 8, frand(0.0f, float(M_PI) / 4.0f), QUAKE_NOVA_MS);
+        if (blast.area == Area::Look)
             return;
         bool safe = blast.area == Area::Safe;
         Look(map, blast.at, safe ? SPELL_DUST_BLAST : SPELL_EXPLOSION);
@@ -521,12 +687,12 @@ namespace
                     else if (burst)
                         Hurt(boss, hero, Share(raid, SOAK_BURST_SHARE), blast.log, blast.school);
                     break;
+                case Area::Look:
+                    break;
             }
             if (in || safe)
                 hero->CastSpell(hero, safe ? SPELL_SHAKE_MEDIUM : SPELL_SHAKE_SMALL, true);
         }
-        if (blast.nova)
-            ColdflameLines(boss, 8, frand(0.0f, float(M_PI) / 4.0f));
     }
 
     void ClearBlasts(Map* map, Raid* raid)
@@ -543,7 +709,7 @@ namespace
         std::vector<Player*> targets = Pick(map, boss, count);
         for (Player* hero : targets)
             Warn(map, raid, hero->GetPosition(), SHRAPNEL_RADIUS, SHRAPNEL_MS, SHRAPNEL_SHARE, Area::Danger,
-                SPELL_LOG_SHRAPNEL, SPELL_SCHOOL_MASK_NORMAL);
+                SPELL_LOG_SHRAPNEL, SPELL_SCHOOL_MASK_NORMAL, STYLE_HAZARD);
         for (Player* hero : targets)
             Alert(hero, "Bone Shrapnel on |cffff3030YOU|r - move!", RED);
     }
@@ -553,8 +719,9 @@ namespace
         raid->fury += FURY_DAMAGE;
         boss->Yell("The bones splinter... and so will you!", LANG_UNIVERSAL);
         Alert(map, "Splintered Fury - get |cff40ff40CLOSE|r to him!", ORANGE);
-        Warn(map, raid, boss->GetPosition(), QUAKE_SAFE_RADIUS, QUAKE_MS, QUAKE_SHARE, Area::Safe, SPELL_LOG_QUAKE,
-            SPELL_SCHOOL_MASK_NORMAL, true);
+        Blast& quake = Warn(map, raid, boss->GetPosition(), QUAKE_SAFE_RADIUS, QUAKE_MS, QUAKE_SHARE, Area::Safe,
+            SPELL_LOG_QUAKE, SPELL_SCHOOL_MASK_NORMAL, STYLE_RUNIC);
+        quake.novaAfter = true;
     }
 
     // A creature of his at a share of his health (the dungeon's scaling keeps it: FirepitRaid::FixedHealth).
@@ -585,15 +752,25 @@ namespace
             hero->AttackStop();
             hero->InterruptNonMeleeSpells(true);
             boss->AddAura(SPELL_BONE_PRISON, hero);
-            raid->prisons.push_back({ hero->GetGUID(), tomb->GetGUID(), PRISON_MS });
+            // A frost circle under the tomb, its timer filling to the edge as the shatter comes (10 sec's own).
+            Prison prison;
+            prison.hero = hero->GetGUID();
+            prison.tomb = tomb->GetGUID();
+            std::vector<TimerSpot> timers;
+            Decal(map, prison.markers, &timers, DECAL_CIRCLE, hero->GetPosition(), 0.0f, PRISON_MARK_RADIUS,
+                COLOUR_FROST,
+                STYLE_RUNIC);
+            LayTimers(map, PRISON_MS, WindUpOf(PRISON_MS), timers, prison.markers);
+            raid->prisons.push_back(prison);
             names += (names.empty() ? "" : " and ") + hero->GetName();
         }
         if (!names.empty())
             Alert(map, "Bone Prison on " + names + " - |cff60c8ffBREAK THEM OUT|r!", FROST);
     }
 
-    void Free(Map* map, Prison const& prison, bool despawn)
+    void Free(Map* map, Prison& prison, bool despawn)
     {
+        Unlay(map, prison.markers);
         if (Player* hero = ObjectAccessor::GetPlayer(map, prison.hero))
             hero->RemoveAurasDueToSpell(SPELL_BONE_PRISON);
         if (Creature* tomb = map->GetCreature(prison.tomb))
@@ -635,7 +812,7 @@ namespace
 
     void FreeAll(Map* map, Raid* raid)
     {
-        for (Prison const& prison : raid->prisons)
+        for (Prison& prison : raid->prisons)
             Free(map, prison, true);
         raid->prisons.clear();
     }
@@ -644,7 +821,7 @@ namespace
     void Shackle(Map* map, Raid* raid, Creature* boss)
     {
         Blast& blast = Warn(map, raid, boss->GetPosition(), SHACKLES_RADIUS, SHACKLES_MS, SHACKLES_SHARE,
-            Area::Danger, SPELL_LOG_MARROW, SPELL_SCHOOL_MASK_FROST);
+            Area::Danger, SPELL_LOG_MARROW, SPELL_SCHOOL_MASK_FROST, STYLE_HAZARD);
         if (Unit* victim = boss->GetVictim())
             blast.spared = victim->GetGUID();
         raid->shacklesRootMs = SHACKLES_ROOT_MS;
@@ -657,6 +834,11 @@ namespace
             if (!hero->HasAura(SPELL_BONE_PRISON))
                 hero->JumpTo(boss, 8.0f);
         raid->gripStormMs = GRIP_STORM_AFTER_MS;
+        Blast& storm = NewBlast(raid, boss->GetPosition(), GRIP_STORM_AFTER_MS, Area::Look);
+        Decal(map, storm.markers, &storm.timers, DECAL_CIRCLE, boss->GetPosition(), 0.0f, GRIP_STORM_RADIUS,
+            COLOUR_DANGER,
+            STYLE_SWIRL);
+        LayTimers(map, storm);
         boss->Yell("Come to me... and be ground to dust!", LANG_UNIVERSAL);
         Alert(map, "Grip of the Ossuary - |cffff3030RUN|r from the storm!", RED);
     }
@@ -689,23 +871,35 @@ namespace
         if (!raid->chainsLeftMs)
             return;
         raid->chainsLeftMs = raid->chainsLeftMs > diff ? raid->chainsLeftMs - diff : 0;
+        if (!raid->chainsLeftMs)
+        {
+            raid->chains.clear();
+            Unlay(map, raid->chainMarkers);
+            return;
+        }
         if (raid->chainsTickMs > diff)
         {
             raid->chainsTickMs -= diff;
             return;
         }
         raid->chainsTickMs = TICK_MS;
+        // An arcane mark under each chained Hero (where they are now): red if too far from the other.
+        Unlay(map, raid->chainMarkers);
         for (auto const& [first, second] : raid->chains)
         {
             Player* a = ObjectAccessor::GetPlayer(map, first);
             Player* b = ObjectAccessor::GetPlayer(map, second);
-            if (!a || !b || !a->IsAlive() || !b->IsAlive() || a->GetExactDist2d(b) <= CHAINS_RANGE)
+            if (!a || !b || !a->IsAlive() || !b->IsAlive())
                 continue;
+            bool apart = a->GetExactDist2d(b) > CHAINS_RANGE;
             for (Player* hero : { a, b })
-                Hurt(boss, hero, Share(raid, CHAINS_SHARE), SPELL_BONE_CHAINS, SPELL_SCHOOL_MASK_SHADOW);
+            {
+                Decal(map, raid->chainMarkers, nullptr, DECAL_CIRCLE, hero->GetPosition(), 0.0f, CHAINS_MARK_RADIUS,
+                    apart ? COLOUR_DANGER : COLOUR_ARCANE, STYLE_RUNIC);
+                if (apart)
+                    Hurt(boss, hero, Share(raid, CHAINS_SHARE), SPELL_BONE_CHAINS, SPELL_SCHOOL_MASK_SHADOW);
+            }
         }
-        if (!raid->chainsLeftMs)
-            raid->chains.clear();
     }
 
     // Ossuary Collapse: everyone hit, and their bones the more brittle for it.
@@ -755,11 +949,16 @@ namespace
         float radius = GraveRadius(raid);
         if (radius != raid->graveRadius)
         {
-            Unlay(map, raid->graveMarker);
+            // The safe circle as it is now (runic), and, while it closes, the plain one it closes to.
+            Unlay(map, raid->graveMarkers);
             raid->graveRadius = radius;
             if (radius > 0.0f)
-                if (GameObject* go = Lay(map, GO_SAFE_CIRCLE, ROOM_MIDDLE, radius))
-                    raid->graveMarker = go->GetGUID();
+                Decal(map, raid->graveMarkers, nullptr, DECAL_CIRCLE, ROOM_MIDDLE, 0.0f, radius, COLOUR_SAFE,
+                    STYLE_RUNIC);
+            float closesTo = raid->ascendant ? std::min(GRAVE_NARROWEST, GRAVE_ASCENDANT) : GRAVE_NARROWEST;
+            if (raid->graveLeftMs && radius > closesTo)
+                Decal(map, raid->graveMarkers, nullptr, DECAL_CIRCLE, ROOM_MIDDLE, 0.0f, closesTo, COLOUR_SAFE,
+                    STYLE_PLAIN);
         }
         if (radius <= 0.0f)
             return;
@@ -774,7 +973,8 @@ namespace
                 Hurt(boss, hero, Share(raid, GRAVE_SHARE), SPELL_LOG_GRAVE, SPELL_SCHOOL_MASK_FROST);
     }
 
-    void UpdateSweep(Raid* raid, Creature* boss, uint32 diff)
+    // Femur Sweep: each step's two lines warned a step ahead (red, swirling), turning.
+    void UpdateSweep(Map* map, Raid* raid, Creature* boss, uint32 diff)
     {
         if (!raid->sweepLeftMs)
             return;
@@ -786,7 +986,7 @@ namespace
         }
         raid->sweepStepMs = SWEEP_STEP_MS;
         raid->sweepAngle = Position::NormalizeOrientation(raid->sweepAngle + SWEEP_TURN);
-        ColdflameLines(boss, 2, raid->sweepAngle);
+        WarnColdflame(map, raid, boss->GetPosition(), 2, raid->sweepAngle, SWEEP_STEP_MS);
     }
 
     // Soul Splinter: a soak circle under each picked Hero.
@@ -795,7 +995,7 @@ namespace
         std::vector<Player*> targets = Pick(map, boss, SOAK_CIRCLES, false);
         for (Player* hero : targets)
             Warn(map, raid, hero->GetPosition(), SOAK_RADIUS, SOAK_MS, SOAK_SHARE, Area::Soak,
-                SPELL_LOG_SOUL_SPLINTER, SPELL_SCHOOL_MASK_SHADOW);
+                SPELL_LOG_SOUL_SPLINTER, SPELL_SCHOOL_MASK_SHADOW, STYLE_RUNIC);
         if (!targets.empty())
             Alert(map, "Soul Splinter - |cffc070ffSTACK|r in the circles (3+ each)!", PURPLE);
     }
@@ -874,7 +1074,8 @@ namespace
         raid->overMs = RETURN_MS;
         ClearBlasts(map, raid);
         FreeAll(map, raid);
-        Unlay(map, raid->graveMarker);
+        Unlay(map, raid->graveMarkers);
+        Unlay(map, raid->chainMarkers);
         raid->graveRadius = 0.0f;
         raid->graveLeftMs = raid->chainsLeftMs = raid->sweepLeftMs = 0;
         raid->chains.clear();
@@ -951,21 +1152,17 @@ namespace
             raid->spikeMs = SPIKE_EVERY_MS;
             boss->CastSpell(boss, SPELL_BONE_SPIKE_GRAVEYARD, true);
         }
-        if (raid->novaWarnMs)
+        if (!storm && Due(raid->novaMs, diff))
         {
-            if (Due(raid->novaWarnMs, diff))
-                ColdflameLines(boss, 8, frand(0.0f, float(M_PI) / 4.0f));
-        }
-        else if (!storm && Due(raid->novaMs, diff))
-        {
-            raid->novaWarnMs = NOVA_WARNING_MS;
+            WarnColdflame(map, raid, boss->GetPosition(), 8, frand(0.0f, float(M_PI) / 4.0f), NOVA_WARNING_MS);
             Alert(map, "Coldflame Nova!", FROST);
             Next(map, raid->novaMs, NOVA_EVERY_MS, BAR_NOVA);
         }
         if (storm && Due(raid->surgeMs, diff))
         {
             raid->surgeMs = SURGE_EVERY_MS;
-            ColdflameLines(boss, 4, float(M_PI) / 8.0f + frand(0.0f, float(M_PI) / 4.0f));
+            WarnColdflame(map, raid, boss->GetPosition(), 4, float(M_PI) / 8.0f + frand(0.0f, float(M_PI) / 4.0f),
+                SURGE_WARNING_MS);
         }
         if (Due(raid->shrapnelMs, diff))
         {
@@ -1036,7 +1233,7 @@ namespace
             Alert(map, "Femur Sweep - watch the Coldflame!", FROST);
             Next(map, raid->sweepMs, SWEEP_EVERY_MS, BAR_SWEEP);
         }
-        UpdateSweep(raid, boss, diff);
+        UpdateSweep(map, raid, boss, diff);
         if (Due(raid->soakMs, diff))
         {
             Splinter(map, raid, boss);
@@ -1048,6 +1245,7 @@ namespace
             if (raid->blasts[i].ms > diff)
             {
                 raid->blasts[i].ms -= diff;
+                LayTimers(map, raid->blasts[i]);
                 ++i;
                 continue;
             }
@@ -1066,7 +1264,6 @@ namespace
         raid->storming = raid->gripStorm = false;
         raid->sinceLockdownMs = LOCKDOWN_GAP_MS;
         raid->spikeMs = SPIKE_EVERY_MS / 2;
-        raid->novaWarnMs = 0;
         raid->surgeMs = SURGE_EVERY_MS;
         raid->shacklesRootMs = raid->gripStormMs = 0;
         raid->chainsLeftMs = raid->graveLeftMs = raid->sweepLeftMs = 0;
@@ -1348,7 +1545,7 @@ public:
         if (IsBoneSpike(creature->GetEntry()) && raid->stage == Stage::Fighting)
         {
             Warn(creature->GetMap(), raid, creature->GetPosition(), SPLINTER_RADIUS, SPLINTER_MS, SPLINTER_SHARE,
-                Area::Danger, SPELL_LOG_SHRAPNEL, SPELL_SCHOOL_MASK_NORMAL);
+                Area::Danger, SPELL_LOG_SHRAPNEL, SPELL_SCHOOL_MASK_NORMAL, STYLE_CRACKED);
             Alert(creature->GetMap(), "A Bone Spike splinters - get clear!", RED);
         }
     }

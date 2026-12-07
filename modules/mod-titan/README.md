@@ -1540,6 +1540,15 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   - The shares grow with `damage` over 1.5 and with his fury, 95% at most (Brittle Bones on top). They use the
     Firepit's floor decals. The new debuffs and the combat log's names are client spells 93474-93479 and
     93446-93448 (`patch_runes.py`; their `spell_dbc` rows in `titan_demon_hunter_spells.sql`).
+- **Indicators** (the Firepit's floor decals and their timers, as `firepit.cpp`'s `Telegraph` lays them: the same
+  objects): every warning's timer fills to its edge as it lands, over the longest of the Firepit's wind-ups (1 to 12
+  sec) that fits. Red hazard circles for Bone Shrapnel and Marrow Shackles, red cracked ones for a splintering Bone
+  Spike, green runic for Bone Quake, purple runic for Soul Splinter. Coldflame (the Nova, Storm Surge, every Femur
+  Sweep step, the Nova after a Bone Quake) is warned as long red swirling lines from where it starts, cut to the room
+  (`DecalLine`, `InRoom`), and runs from exactly there (`ColdflameLines` from a point). A frost circle under each
+  Bone Prison, its 10 sec timer the shatter's; a red swirling circle where Grip's storm will spin; an arcane mark
+  under each chained Hero, laid again each second, red while too far from their partner; Closing Grave's green
+  runic circle as it is now, and the plain one it closes to.
 - **Boss mods** (the `Emberforge_BossMods` add-on, prefix `EFBM`, fields split by `~`): a timer bar for every
   mechanic above, Bone Storm (from the one seen) and Berserk (10 min), soonest at the top, red under 5 sec; a raid
   warning style message and sound as each comes (Bone Shrapnel and Bone Chains only to those they're on). The server

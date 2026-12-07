@@ -19,6 +19,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   - **Soul Splinter**: two purple circles. Get three or more of you into each, or it bursts on everyone.
   - **Bonelord Ascendant**: at half health two Ancient Skeletal Soldiers join him, the grave never fully opens again,
     and Grip comes more often.
+- **Every mechanic is marked on the floor**, like the Firepit's: circles in red (get out), green (get in) and purple
+  (share it) whose timers fill to the edge as they land. Coldflame is shown as red lines before it runs, Bone Prisons
+  have a frost circle that fills as the shatter comes, and chained Heroes have a mark under them that turns red when
+  they're too far apart.
 - **New add-on: Emberforge Boss Mods.** Timer bars count down to each mechanic, Bone Storm and Berserk, and turn red
   in the last 5 seconds. A warning flashes on screen as each one hits. Type `/efbm move` to drag the bars, and
   `/efbm test` to see them.
