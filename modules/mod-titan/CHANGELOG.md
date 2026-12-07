@@ -2,6 +2,21 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Firepit achievements and realm firsts
+
+- **52 Firepit achievements.** A new category in your achievement window, The Firepit, with three sections:
+  - **Waves**: clear wave 5, 10, 15 and on up to 150; clear deep waves alone; clear wave 30 as a pair, 45 as three,
+    or 30 with a full ten.
+  - **Bosses**: beat each of the six major bosses, all six for Lord of the Firepit, every ladder boss, beat a major
+    with 3 minutes to spare or with 10 seconds left, and Onyxia's own: crush three clutches, beat her with no one
+    caught in a Deep Breath, or beat her alone.
+  - **Feats of the Pit**: clear wave 25 with nobody falling, be brought back three times in a run, clear a wave at
+    peak Pressure, earn five pieces of spoils in a run, be the last Hero standing, 50 whelps in a run, big damage,
+    healing and toughness runs, and lifetime goals for runs finished, killing blows and bosses beaten.
+- **Realm firsts are here.** Seven Feats of Strength, one Hero each: Realm First! Level 60, Firepit waves 50, 100
+  and 150, wave 50 alone, Lord of the Firepit, and the first group to beat Onyxia in the Firepit (everyone in it).
+- Update your client to see the new achievements in your achievement window.
+
 ## 2026-12-07: Onyxia comes to the Firepit
 
 - **Wave 105 is now Onyxia, the Broodmother of the Firepit.** Her lair's fight, brought to the arena and made

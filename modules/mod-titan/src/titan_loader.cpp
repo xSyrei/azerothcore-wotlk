@@ -51,6 +51,7 @@ void AddSC_item_links();
 void AddSC_account_mounts();
 void AddSC_combat_log();
 void AddSC_cosmetics();
+void AddSC_firepit_achievements();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -91,4 +92,5 @@ void Addmod_titanScripts()
     AddSC_account_mounts();
     AddSC_combat_log();
     AddSC_cosmetics();
+    AddSC_firepit_achievements();
 }

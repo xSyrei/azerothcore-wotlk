@@ -17,6 +17,7 @@
 
 #include "firepit.h"
 #include "combat_log.h"
+#include "firepit_achievements.h"
 #include "firepit_gear.h"
 #include "fireforged.h"
 #include "fireforged_effects.h"
@@ -1045,6 +1046,8 @@ namespace
             float ignited = 1.0f;
         };
         std::map<ObjectGuid, Guard> guards;
+        uint8 crushed = 0;                              // her clutches crushed (Egg Smasher)
+        bool breathHit = false;                         // anyone caught in a Deep Breath (Holding Your Breath)
     };
 
     struct Fx                                           // a look to come (run ms), and the shake of those near
@@ -2232,6 +2235,8 @@ private:
                     + " the Forge Hammer: " + std::to_string(int32(std::lround(share * 100.0f))) + "% each.");
             }
         }
+        if (blast.log == SPELL_LOG_DEEP_BREATH && !struck.empty())
+            _major.breathHit = true;
         for (Player* hero : struck)
         {
             float own = share;
@@ -3666,6 +3671,7 @@ private:
                 {
                     Look(clutch.at, SPELL_EXPLOSION_SMALL);
                     Announce("The clutch is crushed!");
+                    ++_major.crushed;
                 }
                 else
                 {
@@ -4257,6 +4263,8 @@ private:
             boss->SetControlled(false, UNIT_STATE_ROOT);
             boss->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE);
         }
+        if (boss && !boss->IsAlive())
+            AchieveMajor();
         if (_major.kind == MAJOR_ONYXIA)
             EndOnyxia(boss);
         for (ObjectGuid const& guid : _major.edgeMarkers)
@@ -4310,6 +4318,102 @@ private:
         }
         if (boss && !boss->IsAlive())
             Cheer(100);                             // the boss beaten: the crowd roars
+    }
+
+    // ---- Achievements (firepit_achievements.h) ----------------------------------------------------------------
+
+    // The Heroes still in the run (standing or fallen; not those who left).
+    std::vector<Player*> InRun() const
+    {
+        std::vector<Player*> heroes;
+        for (auto const& [guid, record] : _records)
+            if (!record.left)
+                if (Player* player = ObjectAccessor::GetPlayer(instance, guid))
+                    heroes.push_back(player);
+        return heroes;
+    }
+
+    // A wave cleared: its waves' achievements for everyone in the run, and the run's feats of the moment.
+    void AchieveWave(std::vector<Player*> const& living)
+    {
+        bool fallen = std::any_of(_records.begin(), _records.end(),
+            [](auto const& entry) { return entry.second.deaths > 0; });
+        for (Player* hero : InRun())
+        {
+            FirepitAchievements::WaveCleared(hero, _wave, _groupSize);
+            if (_wave >= 25 && !fallen)
+                FirepitAchievements::Award(hero, FirepitAchievements::UNTOUCHABLE);
+            if (_pressure >= PRESSURE_MOST)
+                FirepitAchievements::Award(hero, FirepitAchievements::PRESSURE_COOKER);
+        }
+        if (living.size() == 1 && _groupSize >= 3)
+            FirepitAchievements::Award(living.front(), FirepitAchievements::LAST_ONE_STANDING);
+    }
+
+    // An enemy down: the bosses (the ladder's each), the whelps.
+    void AchieveFallen(Creature* enemy)
+    {
+        Enemy const* own = EnemyOf(enemy);
+        if (!own)
+            return;
+        if (enemy->GetEntry() == NPC_ONYXIAN_WHELP && ++_whelpsDown == 50)
+            for (Player* hero : InRun())
+                FirepitAchievements::Award(hero, FirepitAchievements::WHELP_WRANGLER);
+        if (!own->boss)
+            return;
+        ++_bossesDown;
+        for (uint8 i = 0; i < std::size(BOSSES); ++i)
+            if (BOSSES[i] == enemy->GetEntry())
+                for (Player* hero : InRun())
+                    FirepitAchievements::LadderDown(hero, i, uint8(std::size(BOSSES)));
+    }
+
+    // A major boss down: its achievement, and how it went (the Carnage clock, Onyxia's own).
+    void AchieveMajor()
+    {
+        ++_majorsDown;
+        std::vector<Player*> heroes = InRun();
+        for (Player* hero : heroes)
+        {
+            FirepitAchievements::MajorDown(hero, _major.kind);
+            if (_carnageMs >= 180000)
+                FirepitAchievements::Award(hero, FirepitAchievements::TIME_TO_SPARE);
+            else if (_carnageMs && _carnageMs <= 10000)
+                FirepitAchievements::Award(hero, FirepitAchievements::DOWN_TO_THE_WIRE);
+            if (_majorsDown >= 3)
+                FirepitAchievements::Award(hero, FirepitAchievements::CROWD_GOES_WILD);
+            if (_major.kind != MAJOR_ONYXIA)
+                continue;
+            FirepitAchievements::Award(hero, FirepitAchievements::REALM_FIRST_ONYXIA);
+            if (_major.crushed >= 3)
+                FirepitAchievements::Award(hero, FirepitAchievements::EGG_SMASHER);
+            if (!_major.breathHit)
+                FirepitAchievements::Award(hero, FirepitAchievements::HOLDING_YOUR_BREATH);
+            if (_groupSize == 1)
+                FirepitAchievements::Award(hero, FirepitAchievements::DRAGONSLAYER);
+        }
+    }
+
+    // The run over: each Hero's own feats in it, and their lifetime tallies.
+    void AchieveRun()
+    {
+        for (Player* hero : InRun())
+        {
+            Record const* record = RecordOf(hero);
+            if (!record)
+                continue;
+            if (record->resurrections >= 3)
+                FirepitAchievements::Award(hero, FirepitAchievements::NOT_TODAY);
+            if (record->loot >= 5)
+                FirepitAchievements::Award(hero, FirepitAchievements::SPOILS_OF_WAR);
+            if (record->damage >= 10000000)
+                FirepitAchievements::Award(hero, FirepitAchievements::DAMAGE_DEALER);
+            if (record->healing >= 5000000)
+                FirepitAchievements::Award(hero, FirepitAchievements::HEALING_HANDS);
+            if (record->taken >= 5000000 && !record->deaths)
+                FirepitAchievements::Award(hero, FirepitAchievements::UNBREAKABLE);
+            FirepitAchievements::RunFinished(hero, record->kills, _bossesDown);
+        }
     }
 
 public:
@@ -5462,6 +5566,7 @@ private:
             if (!enemy->IsAlive())
             {
                 EnemyFell(enemy);
+                AchieveFallen(enemy);
                 enemy->DespawnOrUnsummon(Milliseconds(CORPSE_MS));
                 continue;
             }
@@ -5568,6 +5673,7 @@ private:
         {
             _clearedWave = _wave;
             SaveRecords();                          // kept as it goes: a crash or a restart loses none of it
+            AchieveWave(living);
         }
         if (clear && !_echoes.empty())
             DismissEchoes();                        // the Echoes go as the wave clears
@@ -5693,6 +5799,7 @@ private:
                 _chest = chest->GetGUID();
 
         SaveRecords();
+        AchieveRun();
         for (Player* player : present)
             SendResults(player);
         if (TempSummon* keeper = instance->SummonCreature(NPC_KEEPER, Position(CENTER.GetPositionX() - 14.0f,
@@ -5752,6 +5859,7 @@ private:
     bool _breather = false;
     bool _preparing = false;                        // before a boss: its warning given
     uint32 _clearedWave = 0;                        // the run's highest fully cleared wave (records, checkpoints)
+    uint32 _bossesDown = 0, _majorsDown = 0, _whelpsDown = 0;   // the run's, for its achievements
     std::map<ObjectGuid, uint32> _protected;        // revived Heroes: run ms their protection ends
     std::unordered_map<ObjectGuid, BossState> _bosses;
     std::vector<Blast> _blasts;

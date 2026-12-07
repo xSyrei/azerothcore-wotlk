@@ -1500,6 +1500,16 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   that ignites). Phase 3: she lands (`Land`, `Landed`), every clutch left awakens at once, Bellowing Roar fears
   everyone and the floor erupts as it breaks; at 10% Broodmother's Fury (50% more damage, a half-arena Flame Breath, a
   Deep Breath from the ground every 30 sec). Her blows' shares are exact (`Blast::exact`); `Blast::knock` knocks back.
+- **Achievements** (`firepit_achievements.h/.cpp`; their names, texts, points and icons in
+  `client-patch/patch_achievements.py`, which writes the client's `Achievement.dbc` and `Achievement_Category.dbc`
+  and `titan_achievements.sql`'s `achievement_dbc` rows): 52 in a category of their own, **The Firepit** (Waves,
+  Bosses, Feats of the Pit; ids 5100-5151), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
+  Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all six major bosses). None has
+  criteria: the run grants them as they happen (`AchieveWave`, `AchieveFallen`, `AchieveMajor`, `AchieveRun`; the
+  realm first to the level cap as a Hero levels), a realm first only while the realm has none (the core's
+  `IsRealmCompleted`, its kill window for the group). Waves count from wherever the run started (a checkpoint too).
+  Lifetime counts (runs, killing blows, bosses, the ladder's bosses) in `titan_firepit_tally`. As the core does,
+  accounts of Moderator rank and up never earn realm firsts, and no one earns achievements in GM mode.
 - **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
   wave), `.firepit next` (the next wave
   now), `.firepit stop` (the run ends). GMs in GM mode do not count as standing: test with `.gm off`.

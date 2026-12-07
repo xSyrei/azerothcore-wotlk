@@ -1,0 +1,203 @@
+/*
+ * This file is part of the AzerothCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "firepit_achievements.h"
+#include "AchievementMgr.h"
+#include "DatabaseEnv.h"
+#include "DBCStores.h"
+#include "Player.h"
+#include "ScriptMgr.h"
+#include "World.h"
+#include "WorldConfig.h"
+#include <array>
+#include <mutex>
+#include <unordered_map>
+
+// The lifetime tallies (titan_firepit_tally): runs finished, killing blows, bosses fallen, the ladder's bosses down
+// (a bit each). Kept in memory while the Hero is online, saved as they change.
+namespace
+{
+    enum Tally : uint8 { TALLY_RUNS = 1, TALLY_KILLS, TALLY_BOSSES, TALLY_LADDER, TALLY_END };
+    using Tallies = std::array<uint64, TALLY_END>;
+
+    std::mutex talliesLock;
+    std::unordered_map<uint32, Tallies> tallies;
+
+    // Each: (the wave, the achievement) for any company, alone, a pair, three, ten.
+    struct WaveAward
+    {
+        uint32 wave;
+        uint32 id;
+    };
+    WaveAward const ANY_COMPANY[] = { { 5, 5100 }, { 10, 5101 }, { 15, 5102 }, { 20, 5103 }, { 25, 5104 },
+        { 30, 5105 }, { 40, 5106 }, { 50, 5107 }, { 60, 5108 }, { 75, 5109 }, { 90, 5110 }, { 100, 5111 },
+        { 105, 5112 }, { 120, 5113 }, { 150, 5114 } };
+    WaveAward const ALONE[] = { { 15, 5115 }, { 30, 5116 }, { 45, 5117 }, { 60, 5118 }, { 100, 5119 } };
+    constexpr uint32 PAIR_WAVE = 30, PAIR = 5120, THREE_WAVE = 45, THREE = 5121, TEN_WAVE = 30, TEN = 5122;
+    WaveAward const REALM_FIRSTS[] = { { 50, 5201 }, { 100, 5202 }, { 150, 5203 } };
+    constexpr uint32 REALM_FIRST_ALONE_WAVE = 50, REALM_FIRST_ALONE = 5204;
+
+    uint32 const MAJORS[] = { 0, 5123, 5124, 5125, 5126, 5127, 5128 };     // by MajorKind
+    constexpr uint32 LORD_OF_THE_FIREPIT = 5129, REALM_FIRST_LORD = 5206;
+
+    WaveAward const RUNS[] = { { 10, 5146 }, { 50, 5147 } };
+    WaveAward const KILLS[] = { { 1000, 5148 }, { 10000, 5149 } };
+    WaveAward const BOSSES[] = { { 25, 5150 }, { 100, 5151 } };
+
+    void Save(uint32 guid, uint8 tally, uint64 value)
+    {
+        CharacterDatabase.Execute("REPLACE INTO `titan_firepit_tally` (`guid`, `tally`, `value`) VALUES ({}, {}, {})",
+            guid, tally, value);
+    }
+
+    // The Hero's tally after `change` (from its value before), saved.
+    template<typename Change>
+    uint64 Update(Player* player, uint8 tally, Change change)
+    {
+        uint32 guid = player->GetGUID().GetCounter();
+        uint64 value;
+        {
+            std::lock_guard guard(talliesLock);
+            uint64& stored = tallies[guid][tally];
+            stored = change(stored);
+            value = stored;
+        }
+        Save(guid, tally, value);
+        return value;
+    }
+}
+
+namespace FirepitAchievements
+{
+    void Award(Player* player, uint32 id)
+    {
+        if (!player || player->HasAchieved(id))
+            return;
+        AchievementEntry const* entry = sAchievementStore.LookupEntry(id);
+        if (!entry)
+            return;
+        if ((entry->flags & (ACHIEVEMENT_FLAG_REALM_FIRST_REACH | ACHIEVEMENT_FLAG_REALM_FIRST_KILL))
+            && sAchievementMgr->IsRealmCompleted(entry))
+            return;
+        player->CompletedAchievement(entry);
+    }
+
+    void WaveCleared(Player* player, uint32 wave, uint32 groupSize)
+    {
+        for (WaveAward const& award : ANY_COMPANY)
+            if (wave >= award.wave)
+                Award(player, award.id);
+        for (WaveAward const& award : REALM_FIRSTS)
+            if (wave >= award.wave)
+                Award(player, award.id);
+        if (groupSize == 1)
+        {
+            for (WaveAward const& award : ALONE)
+                if (wave >= award.wave)
+                    Award(player, award.id);
+            if (wave >= REALM_FIRST_ALONE_WAVE)
+                Award(player, REALM_FIRST_ALONE);
+        }
+        if (groupSize == 2 && wave >= PAIR_WAVE)
+            Award(player, PAIR);
+        if (groupSize == 3 && wave >= THREE_WAVE)
+            Award(player, THREE);
+        if (groupSize >= 10 && wave >= TEN_WAVE)
+            Award(player, TEN);
+    }
+
+    void MajorDown(Player* player, uint8 kind)
+    {
+        if (!kind || kind >= std::size(MAJORS))
+            return;
+        Award(player, MAJORS[kind]);
+        for (uint8 k = 1; k < std::size(MAJORS); ++k)
+            if (!player->HasAchieved(MAJORS[k]))
+                return;
+        Award(player, LORD_OF_THE_FIREPIT);
+        Award(player, REALM_FIRST_LORD);
+    }
+
+    void LadderDown(Player* player, uint8 index, uint8 total)
+    {
+        uint64 all = (uint64(1) << total) - 1;
+        uint64 down = Update(player, TALLY_LADDER, [index](uint64 bits) { return bits | (uint64(1) << index); });
+        if ((down & all) == all)
+            Award(player, LADDER_CLIMBER);
+    }
+
+    void RunFinished(Player* player, uint32 kills, uint32 bosses)
+    {
+        auto check = [player](uint64 value, auto const& awards)
+        {
+            for (WaveAward const& award : awards)
+                if (value >= award.wave)
+                    Award(player, award.id);
+        };
+        check(Update(player, TALLY_RUNS, [](uint64 v) { return v + 1; }), RUNS);
+        check(Update(player, TALLY_KILLS, [kills](uint64 v) { return v + kills; }), KILLS);
+        check(Update(player, TALLY_BOSSES, [bosses](uint64 v) { return v + bosses; }), BOSSES);
+    }
+}
+
+// The tallies in and out with the Hero; the realm's first to the level cap (as they level: not at login, where it
+// would go to whoever logged in first, not whoever got there first).
+class titan_firepit_achievements : public PlayerScript
+{
+public:
+    titan_firepit_achievements() : PlayerScript("titan_firepit_achievements", {
+        PLAYERHOOK_ON_LOGIN,
+        PLAYERHOOK_ON_LOGOUT,
+        PLAYERHOOK_ON_LEVEL_CHANGED
+    }) { }
+
+    void OnPlayerLogin(Player* player) override
+    {
+        uint32 guid = player->GetGUID().GetCounter();
+        Tallies loaded{};
+        if (QueryResult result = CharacterDatabase.Query("SELECT `tally`, `value` FROM `titan_firepit_tally` "
+            "WHERE `guid` = {}", guid))
+            do
+            {
+                Field* fields = result->Fetch();
+                uint8 tally = fields[0].Get<uint8>();
+                if (tally < TALLY_END)
+                    loaded[tally] = fields[1].Get<uint64>();
+            } while (result->NextRow());
+        {
+            std::lock_guard guard(talliesLock);
+            tallies[guid] = loaded;
+        }
+    }
+
+    void OnPlayerLogout(Player* player) override
+    {
+        std::lock_guard guard(talliesLock);
+        tallies.erase(player->GetGUID().GetCounter());
+    }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        if (player->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+            FirepitAchievements::Award(player, FirepitAchievements::REALM_FIRST_LEVEL_CAP);
+    }
+};
+
+void AddSC_firepit_achievements()
+{
+    new titan_firepit_achievements();
+}
