@@ -3,7 +3,7 @@
 sky blue at the edge), as an animated 3.3.5a model (M2 264) for a spell visual kit's chest slot, shown for as long as
 the wearer's aura lasts (patch_spells.py: the Seraph Wings cloak's).
 
-Each wing is a stack of thick streamers of light, from the hip up to the shoulder blade, trailing out and up
+Each wing is a bunch of thick streamers of light from the lower back, trailing out side by side and gently up
 and snaking like ribbons in the wind. Every streamer is a ribbon in the wing's plane (seen from behind and the front)
 with a softer, wider glow along it, in the plane and
 across it (seen from the side). It all moves:
@@ -43,22 +43,22 @@ CLIENT_DIR = 'Spells\\Emberforge'
 CORE = (1.0, 1.0, 1.0)              # the tendrils' heart
 EDGE = (0.42, 0.80, 1.0)            # their glow
 LEVELS = 6                          # opacity steps along a tendril
-ROOT = (-0.30, 0.12, 0.10)          # where a wing leaves the back (the left one; the right mirrors it)
+ROOT = (-0.30, 0.08, 0.10)          # where a wing leaves the back (the left one; the right mirrors it)
 # Each tendril: angle up from straight out (degrees), length (yards), how far it bends down by its tip (degrees;
 # negative: it curves up), its width at its start (yards), its wave's phase, and where on the back it starts (yards up
-# from ROOT). Streamers of light, stacked from the hip up to the shoulder blade, trailing out and up.
+# from ROOT). Streamers of light, bunched on the lower back, trailing out side by side and gently up.
 TENDRILS = [
-    (34, 1.25, 14, 0.26, 0.0, -0.72),       # from the hip...
-    (30, 1.50, 14, 0.29, 1.9, -0.50),
-    (26, 1.75, 12, 0.32, 3.4, -0.28),
-    (24, 1.95, 12, 0.34, 0.9, -0.06),
-    (24, 2.00, 14, 0.32, 2.6, 0.16),        # ...up to the shoulder blade
+    (6, 1.20, -8, 0.24, 0.0, -0.50),        # from the small of the back...
+    (9, 1.35, -8, 0.27, 1.9, -0.40),
+    (12, 1.45, -8, 0.30, 3.4, -0.30),
+    (15, 1.50, -6, 0.30, 0.9, -0.20),
+    (18, 1.45, -6, 0.28, 2.6, -0.10),       # ...close together, out and gently up, the tips below the head
 ]
 # Each tendril's wisp: a thinner, fainter strand beside it (its angle, bend and length shifted, its wave its own).
 WISP = {'angle': -5, 'bend': -6, 'length': 0.80, 'width': 0.45, 'phase': 2.4}
 CURL = 8                            # degrees a tendril's tip flicks back up
 BEND_LATE = 1.2                     # how late along a tendril its bend comes (1: evenly)
-WAVE = 0.42                         # radians a tendril snakes (growing toward its tip)
+WAVE = 0.30                         # radians a tendril snakes (growing toward its tip)
 STEPS = 28                          # pieces along a tendril
 SWEEP_BACK = 0.35                   # yards a tendril leans back per yard along it
 
