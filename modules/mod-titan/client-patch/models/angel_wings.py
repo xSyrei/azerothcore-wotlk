@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """Seraph Wings: wings of flowing light on the back (an original design: fans of glowing tendrils, white at the core,
-sky blue at the edge), as a 3.3.5a model (M2 264) for a spell visual kit's chest slot, shown for as long as the
-wearer's aura lasts (patch_spells.py: the Seraph Wings cloak's).
+sky blue at the edge), as an animated 3.3.5a model (M2 264) for a spell visual kit's chest slot, shown for as long as
+the wearer's aura lasts (patch_spells.py: the Seraph Wings cloak's).
 
-wings() draws each wing as a fan of tendrils that rise from the shoulder blades, arch out and droop at the tips, every
-tendril a ribbon in the wing's plane (seen from behind and the front) and a softer, wider glow along the same path
-in the plane and across it (seen from the side). The light flows from the back out along every tendril (the textures
-scroll), and each tendril fades in from the back and out toward its tip: its length cut into pieces, each piece in
-the layer of its strength (spun_model draws a layer at one opacity). A soft glow sits where they meet the back.
+Each wing is a fan of tendrils that rise from the shoulder blades, arch out and droop at the tips: every tendril a
+ribbon in the wing's plane (seen from behind and the front) with a softer, wider glow along it, in the plane and
+across it (seen from the side). It all moves:
 
-The geometry goes through a glTF (spell_effects.spun_model reads glTF meshes), written next to the model's files.
+- the wings breathe: each wing slowly lifts and settles on its root bone;
+- the tendrils ripple: each rides a chain of JOINTS bones that sway in a wave running out from the back, every
+  tendril on its own beat, the vertices weighted between neighbouring joints so they bend smoothly;
+- the light flows: the core and glow textures scroll outward, the glow breathes brighter and dimmer;
+- energy pulses: bright comets of light race out along the main tendrils (a sparse texture scrolling fast);
+- light rays: two fans of thin beams behind the back, turning slowly opposite ways, flickering;
+- sparks: three swarms of motes that drift down off the wings and fade, each on its own beat.
 
-Model space (the chest attachment's): X forward, Y left, Z up. Usage: python3 angel_wings.py <out dir> [preview.png]
+Each tendril fades in from the back and out toward its tip: its length cut into pieces, each piece drawn in the
+batch of its strength (a batch has one opacity). Everything moves on global sequences (the model's one Stand loops
+underneath), so the state kit can play it as long as it likes.
+
+Model space (the chest attachment's): X forward, Y left, Z up. Usage: python3 angel_wings.py <out dir>
 """
 
-import json
 import math
 import struct
 import sys
@@ -24,7 +31,10 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from spell_effects import BLEND_ADD, spun_model     # noqa: E402
+import blp                                                               # noqa: E402
+from spell_effects import (ANIM_STAND, BLEND_ADD, BONE_TRANSFORMED, NO_DEPTH_WRITE, TWO_SIDED, UNLIT,  # noqa: E402
+                           WRAP_U, comp_quat)
+from wowexport_to_m2 import SEQUENCE_IN_MODEL, Blob, empty_track, track     # noqa: E402
 
 NAME = 'Seraph_Wings'
 CLIENT_DIR = 'Spells\\Emberforge'
@@ -47,6 +57,28 @@ WISP = {'angle': 7, 'bend': -10, 'length': 0.78, 'width': 0.45, 'phase': 2.4}
 CURL = 26                           # degrees a tendril's tip flicks back up
 STEPS = 28                          # pieces along a tendril
 SWEEP_BACK = 0.32                   # yards a tendril leans back per yard along it
+
+# Motion
+JOINTS = 4                          # bones along a tendril
+RIPPLE_MS = 3600                    # one sway of the tendrils
+RIPPLE = (2.5, 4.0, 5.5, 7.0)       # degrees each joint sways (they add up toward the tip)
+RIPPLE_LAG = 0.9                    # radians the wave runs behind, joint to joint
+BREATH_MS = 4800                    # a wing lifting and settling
+BREATH = 5.0                        # degrees it lifts
+GLOW_MS = 2400                      # the glow's brightening and dimming
+GLOW_LOW = 0.7                      # its dimmest (times its opacity)
+CORE_FLOW = -0.9                    # texture repeats a second (one a yard): outward
+GLOW_FLOW = -0.55
+PULSE_SPACING = 2.4                 # yards between pulses on a tendril
+PULSE_FLOW = -0.75                  # pulses a second passing a point (about 1.8 yards a second)
+RAYS = ((14, 24000, 0.7, 0), (9, -32000, 0.5, 1))   # count, ms per turn (negative: the other way), alpha, seed
+RAY_FLICKER_MS = 2600
+SPARK_GROUPS = ((14, 2300, 11), (12, 2900, 12), (12, 3500, 13))   # motes, ms per drift, seed
+SPARK_FALL = 0.9                    # yards a mote drifts down
+SPARK_SIZE = 0.07
+SAMPLES = 16                        # keys per loop of a motion
+
+CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T = range(6)
 
 
 def strength(t):
@@ -72,139 +104,461 @@ def path(side, angle, length, bend, phase, rise):
     return points, sideways
 
 
-def ribbon(points, across, widths, length):
-    """A strip along points, widths[i] wide along across[i]: per piece (vertices, uvs, triangles); u across, v along
-    (one texture repeat per yard)."""
+# ---------------------------------------------------------------------------------------------------------------
+# Bones: parent, pivot and motion: ('rot', ms per loop, f(t in 0..1) -> (axis, radians)), ('move', ms per loop,
+# f(t) -> (x, y, z)) or None (still).
+
+def axis_angle(axis, angle):
+    s = math.sin(angle / 2)
+    return (axis[0] * s, axis[1] * s, axis[2] * s, math.cos(angle / 2))
+
+
+def rig():
+    """The bones; per side and main tendril, its joints' bone numbers; the rays' and sparks' bones. Bone 0 is the
+    still root."""
+    bones = [{'parent': -1, 'pivot': (0.0, 0.0, 0.0), 'motion': None}]
+    chains = {}
+    for side in (1, -1):
+        wing = len(bones)
+        # Lifting about X: the left wing's tips up for a positive turn, the right's for a negative one.
+        bones.append({'parent': 0, 'pivot': (ROOT[0], ROOT[1] * side, ROOT[2]),
+                      'motion': ('rot', BREATH_MS,
+                                 lambda t, s=side: ((1.0, 0.0, 0.0),
+                                                    s * math.radians(BREATH) * math.sin(2 * math.pi * t)))})
+        for k, (angle, length, bend, width, phase, rise) in enumerate(TENDRILS):
+            points, _ = path(side, angle, length, bend, phase, rise)
+            parent, chain = wing, []
+            for j in range(JOINTS):
+                amp = math.radians(RIPPLE[j])
+
+                def sway(t, s=side, a=amp, j=j, ph=phase):
+                    return (1.0, 0.0, 0.25), s * a * math.sin(2 * math.pi * t + ph - j * RIPPLE_LAG)
+                bones.append({'parent': parent, 'pivot': points[round(j * STEPS / JOINTS)],
+                              'motion': ('rot', RIPPLE_MS, sway)})
+                parent = len(bones) - 1
+                chain.append(parent)
+            chains[(side, k)] = chain
+    rays = []
+    for _, period, _, _ in RAYS:
+        rays.append(len(bones))
+        way = 1 if period > 0 else -1
+        bones.append({'parent': 0, 'pivot': (ROOT[0] - 0.1, 0.0, ROOT[2] + 0.05),
+                      'motion': ('rot', abs(period), lambda t, w=way: ((1.0, 0.0, 0.0), w * 2 * math.pi * t))})
+    sparks = []
+    for _, period, _ in SPARK_GROUPS:
+        sparks.append(len(bones))
+        bones.append({'parent': 0, 'pivot': (0.0, 0.0, 0.0),
+                      'motion': ('move', period, lambda t: (-0.12 * t, 0.0, -SPARK_FALL * t))})
+    return bones, chains, rays, sparks
+
+
+def spark_alpha(t):
+    """A mote's opacity a share t through its drift: in quickly, out slowly."""
+    return min(1.0, t / 0.12) * min(1.0, (1.0 - t) / 0.55)
+
+
+def glow_alpha(t):
+    return GLOW_LOW + (1 - GLOW_LOW) * (0.5 + 0.5 * math.sin(2 * math.pi * t))
+
+
+def ray_alpha(t):
+    return 0.6 + 0.4 * (0.5 + 0.5 * math.sin(2 * math.pi * t)) * (0.85 + 0.15 * math.sin(6 * math.pi * t))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Geometry: batches, each {texture, alpha, pulse: (ms, f(t) -> opacity factor) or None, scroll: V repeats a second
+# or None, verts, uvs, tris, skin: per vertex [(bone, weight), ...]}, in drawing order.
+
+def ribbon(points, across, widths, v_of):
+    """A strip along points, widths[i] wide along across[i]: per piece (vertices, uvs, triangles, the share of the
+    way along at each vertex); u across, v = v_of(share)."""
     pieces = []
-    for i in range(len(points) - 1):
-        verts, uvs = [], []
+    n = len(points) - 1
+    for i in range(n):
+        verts, uvs, shares = [], [], []
         for j in (i, i + 1):
             p, d, w = points[j], across[j], widths[j] / 2
-            v = j / (len(points) - 1) * length
+            share = j / n
             verts += [tuple(p[k] - d[k] * w for k in range(3)), tuple(p[k] + d[k] * w for k in range(3))]
-            uvs += [(0.0, v), (1.0, v)]
-        pieces.append((verts, uvs, [0, 1, 2, 2, 1, 3]))
+            uvs += [(0.0, v_of(share)), (1.0, v_of(share))]
+            shares += [share, share]
+        pieces.append((verts, uvs, [0, 1, 2, 2, 1, 3], shares))
     return pieces
 
 
+def chain_skin(chain, share):
+    """A tendril vertex a share of the way out, weighted between the joints either side of it."""
+    position = share * JOINTS
+    j = min(JOINTS - 1, int(position))
+    frac = position - j
+    if j + 1 < JOINTS:
+        return [(chain[j], 1.0 - frac), (chain[j + 1], frac)]
+    return [(chain[j], 1.0)]
+
+
+QUAD_UVS = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)]
+QUAD_TRIS = [0, 1, 2, 2, 1, 3]
+
+
 def geometry():
-    """The meshes, by layer: core and glow at each opacity level, and the glow at the root."""
-    layers = {(kind, level): ([], [], []) for kind in ('core', 'glow') for level in range(1, LEVELS + 1)}
+    """The bones and the batches."""
+    batches = {}
 
-    def add(key, piece):
-        verts, uvs, tris = layers[key]
-        base = len(verts)
-        verts += piece[0]
-        uvs += piece[1]
-        tris += [base + t for t in piece[2]]
+    def batch(key, **spec):
+        if key not in batches:
+            batches[key] = {'verts': [], 'uvs': [], 'tris': [], 'skin': [], **spec}
+        return batches[key]
 
+    def add(b, verts, uvs, tris, skins):
+        base = len(b['verts'])
+        b['verts'] += verts
+        b['uvs'] += uvs
+        b['tris'] += [base + t for t in tris]
+        b['skin'] += skins
+
+    bones, chains, rays, sparks = rig()
+    kinds = {'core': dict(texture=CORE_T, alpha=1.0, scroll=CORE_FLOW, pulse=None),
+             'glow': dict(texture=GLOW_T, alpha=0.55, scroll=GLOW_FLOW, pulse=(GLOW_MS, glow_alpha)),
+             'pulse': dict(texture=PULSE_T, alpha=0.95, scroll=PULSE_FLOW, pulse=None)}
+    rng = np.random.default_rng(5)
+    order = []
     for side in (1, -1):
-        strands = []
-        for angle, length, bend, width, phase, rise in TENDRILS:
-            strands.append((angle, length, bend, width, phase, rise))
-            strands.append((angle + WISP['angle'], length * WISP['length'], bend + WISP['bend'],
-                            width * WISP['width'], phase + WISP['phase'], rise))
-        for angle, length, bend, width, phase, rise in strands:
-            points, sideways = path(side, angle, length, bend, phase, rise)
-            ts = [i / STEPS for i in range(STEPS + 1)]
-            core_w = [width * (1.0 - 0.85 * t) for t in ts]
-            glow_w = [w * 3.4 + 0.06 for w in core_w]
-            backward = [(1.0, 0.0, 0.0)] * len(points)  # across the wing's plane (seen from the side)
-            for kind, strips in (('core', [ribbon(points, sideways, core_w, length)]),
-                                 ('glow', [ribbon(points, sideways, glow_w, length),
-                                           ribbon(points, backward, [w * 0.6 for w in glow_w], length)])):
-                for strip in strips:
-                    for i, piece in enumerate(strip):
+        order += [(kind, side, level) for kind in ('glow', 'pulse', 'core') for level in range(1, LEVELS + 1)]
+        for k, tendril in enumerate(TENDRILS):
+            angle, length, bend, width, phase, rise = tendril
+            chain = chains[(side, k)]
+            offset = rng.uniform(0, 1)                      # this tendril's pulses, out of step with the others
+            strands = [(tendril, True),
+                       ((angle + WISP['angle'], length * WISP['length'], bend + WISP['bend'],
+                         width * WISP['width'], phase + WISP['phase'], rise), False)]
+            for (angle, length, bend, width, phase, rise), main in strands:
+                points, sideways = path(side, angle, length, bend, phase, rise)
+                ts = [i / STEPS for i in range(STEPS + 1)]
+                core_w = [width * (1.0 - 0.85 * t) for t in ts]
+                glow_w = [w * 3.4 + 0.06 for w in core_w]
+                backward = [(1.0, 0.0, 0.0)] * len(points)       # across the wing's plane (seen from the side)
+
+                def along(s, n=length):                         # one repeat a yard
+                    return s * n
+                strips = [('core', ribbon(points, sideways, core_w, along)),
+                          ('glow', ribbon(points, sideways, glow_w, along)),
+                          ('glow', ribbon(points, backward, [w * 0.6 for w in glow_w], along))]
+                if main:
+                    def spaced(s, n=length, o=offset):          # one pulse every PULSE_SPACING yards
+                        return s * n / PULSE_SPACING + o
+                    strips += [('pulse', ribbon(points, sideways, [w * 2.2 + 0.04 for w in core_w], spaced)),
+                               ('pulse', ribbon(points, backward, [w * 1.4 + 0.03 for w in core_w], spaced))]
+                for kind, strip in strips:
+                    for i, (verts, uvs, tris, shares) in enumerate(strip):
                         level = round(strength((i + 0.5) / STEPS) * LEVELS)
                         if level:
-                            add((kind, level), piece)
-    # The glow where the wings leave the back: a card facing back over both roots.
-    r = 0.26
-    cx, cz = ROOT[0] - 0.02, ROOT[2] + 0.05
-    layers[('root', LEVELS)] = ([(cx, r, cz - r), (cx, -r, cz - r), (cx, r, cz + r), (cx, -r, cz + r)],
-                                [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)], [0, 1, 2, 2, 1, 3])
-    return {key: mesh for key, mesh in layers.items() if mesh[2]}
+                            spec = kinds[kind]
+                            b = batch((kind, side, level), **{**spec, 'alpha': spec['alpha'] * level / LEVELS})
+                            add(b, verts, uvs, tris, [chain_skin(chain, s) for s in shares])
+
+    # Light rays: thin beams fanning out behind the back in its plane, each fan on its turning bone.
+    cx, cz = ROOT[0] - 0.1, ROOT[2] + 0.05
+    for (count, _, alpha, seed), bone in zip(RAYS, rays):
+        r = np.random.default_rng(seed)
+        b = batch(('ray', bone), texture=RAY_T, alpha=alpha, scroll=None, pulse=(RAY_FLICKER_MS, ray_alpha))
+        for i in range(count):
+            a = 2 * math.pi * (i + r.uniform(-0.3, 0.3)) / count
+            reach, half = r.uniform(0.9, 1.9), r.uniform(0.05, 0.11)
+            dy, dz = math.cos(a), math.sin(a)                   # in the Y-Z plane
+            ny, nz = -dz, dy
+            x = cx - 0.004 * i                                  # a hair apart: no shimmer where they cross
+            verts = [(x, ny * 0.015, cz + nz * 0.015), (x, -ny * 0.015, cz - nz * 0.015),
+                     (x, dy * reach + ny * half, cz + dz * reach + nz * half),
+                     (x, dy * reach - ny * half, cz + dz * reach - nz * half)]
+            add(b, verts, QUAD_UVS, QUAD_TRIS, [[(bone, 1.0)]] * 4)
+
+    # The glow where the wings leave the back: a card facing back over both roots, breathing with the glow.
+    r_ = 0.30
+    gx, gz = ROOT[0] - 0.02, ROOT[2] + 0.05
+    b = batch(('root',), texture=ROOT_T, alpha=0.75, scroll=None, pulse=(GLOW_MS, glow_alpha))
+    add(b, [(gx, r_, gz - r_), (gx, -r_, gz - r_), (gx, r_, gz + r_), (gx, -r_, gz + r_)], QUAD_UVS, QUAD_TRIS,
+        [[(0, 1.0)]] * 4)
+
+    # Sparks: motes scattered along the tendrils (three crossed cards each: they read from any side), each swarm
+    # drifting down and fading on its bone.
+    for (motes, period, seed), bone in zip(SPARK_GROUPS, sparks):
+        r = np.random.default_rng(seed)
+        b = batch(('spark', bone), texture=SPARK_T, alpha=1.0, scroll=None, pulse=(period, spark_alpha))
+        for _ in range(motes):
+            side = 1 if r.uniform() < 0.5 else -1
+            angle, length, bend, width, phase, rise = TENDRILS[r.integers(len(TENDRILS))]
+            points, _ = path(side, angle, length, bend, phase, rise)
+            p = points[int(r.uniform(0.25, 0.95) * STEPS)]
+            p = (p[0] + r.uniform(-0.1, 0.1), p[1] + r.uniform(-0.15, 0.15), p[2] + r.uniform(-0.15, 0.15))
+            size = SPARK_SIZE * r.uniform(0.6, 1.4)
+            for a_, b_ in (((0, 1, 0), (0, 0, 1)), ((1, 0, 0), (0, 0, 1)), ((1, 0, 0), (0, 1, 0))):
+                verts = [tuple(p[k] + (sa * a_[k] + sb * b_[k]) * size for k in range(3))
+                         for sa, sb in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
+                add(b, verts, QUAD_UVS, QUAD_TRIS, [[(bone, 1.0)]] * 4)
+
+    order = [('ray', rays[0]), ('ray', rays[1]), ('root',)] + order + [('spark', s) for s in sparks]
+    return bones, [batches[key] for key in order if key in batches]
 
 
-def textures(out_dir):
-    """The tendril core (a bright line with flowing streaks: tiling along its length), the glow (soft, faint
-    streaks) and the root's round glow; RGB already lit (drawn additive)."""
-    rng = np.random.default_rng(7)
+# ---------------------------------------------------------------------------------------------------------------
+# Posing (the client's bone math, for previews): each bone's model-space matrix at a time in ms.
+
+def _quat_matrix(q):
+    x, y, z, w = q
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def pose(bones, ms):
+    mats = []
+    for bone in bones:
+        local = np.eye(4)
+        if bone['motion']:
+            kind, period, f = bone['motion']
+            t = (ms % period) / period
+            m = np.eye(4)
+            if kind == 'rot':
+                axis, angle = f(t)
+                m[:3, :3] = _quat_matrix(axis_angle(np.array(axis) / np.linalg.norm(axis), angle))
+            else:
+                m[:3, 3] = f(t)
+            to, back = np.eye(4), np.eye(4)
+            to[:3, 3] = bone['pivot']
+            back[:3, 3] = [-c for c in bone['pivot']]
+            local = to @ m @ back
+        mats.append(local if bone['parent'] < 0 else mats[bone['parent']] @ local)
+    return mats
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Textures (RGB already lit: drawn additive), in the order of CORE_T...SPARK_T
+
+def _colored(alpha, white):
+    rgb = np.array(EDGE)[None, None, :] * (1 - white) + np.array(CORE)[None, None, :] * white
+    return Image.fromarray(np.dstack([rgb * 255, alpha[..., None] * 255]).astype('uint8'))
+
+
+def _strip(sigma, line, flow, gain, rng):
+    """A tendril's texture: a soft band across (u) with flowing streaks along (v), tiling along v."""
     size_u, size_v = 64, 256
     u = (np.arange(size_u) + 0.5) / size_u * 2 - 1
     v = np.arange(size_v) / size_v
-    # Streaks: a few waves along the length (whole numbers of them: it tiles), shifting a little across.
     streak = np.zeros((size_v, size_u))
-    for freq in (2, 3, 5, 7, 11):
+    for freq in (2, 3, 5, 7, 11):          # whole numbers of waves along it: it tiles
         phase = rng.uniform(0, 2 * np.pi, size=size_u)
         phase = np.convolve(np.tile(phase, 3), np.ones(9) / 9, 'same')[size_u:2 * size_u]
         streak += np.sin(2 * np.pi * freq * v[:, None] + phase[None, :]) / freq ** 0.6
     streak = (streak - streak.min()) / (streak.max() - streak.min())
-    made = []
-    for name, sigma, line, flow, gain in (('core', 0.30, 0.10, 0.55, 1.0), ('glow', 0.55, 0.0, 0.45, 0.55)):
-        across = np.exp(-(u / sigma) ** 2)
-        heart = np.exp(-(u / line) ** 2) if line else np.zeros_like(u)
-        alpha = across[None, :] * ((1 - flow) + flow * streak) * gain
-        alpha = np.clip(alpha + heart[None, :] * 0.6, 0, 1)
-        white = np.clip(heart[None, :] * 1.2 + streak * across[None, :] * 0.25, 0, 1)[..., None]
-        rgb = np.array(EDGE)[None, None, :] * (1 - white) + np.array(CORE)[None, None, :] * white
-        rgba = np.dstack([rgb * 255, alpha[..., None] * 255]).astype('uint8')
-        path = out_dir / f'src_{name}.png'
-        Image.fromarray(rgba).save(path)
-        made.append(path)
+    across = np.exp(-(u / sigma) ** 2)
+    heart = np.exp(-(u / line) ** 2) if line else np.zeros_like(u)
+    alpha = np.clip(across[None, :] * ((1 - flow) + flow * streak) * gain + heart[None, :] * 0.6, 0, 1)
+    white = np.clip(heart[None, :] * 1.2 + streak * across[None, :] * 0.25, 0, 1)[..., None]
+    return _colored(alpha, white)
+
+
+def textures():
+    rng = np.random.default_rng(7)
+    made = [_strip(0.30, 0.10, 0.55, 1.0, rng), _strip(0.55, 0.0, 0.45, 0.55, rng)]
+    # Root: a round glow.
     yy, xx = np.mgrid[0:128, 0:128]
     d = np.hypot(xx - 63.5, yy - 63.5) / 64
-    alpha = np.clip(np.exp(-(d / 0.42) ** 2) * 0.9, 0, 1)
-    white = np.exp(-(d / 0.18) ** 2)[..., None]
-    rgb = np.array(EDGE)[None, None, :] * (1 - white) + np.array(CORE)[None, None, :] * white
-    path = out_dir / 'src_root.png'
-    Image.fromarray(np.dstack([rgb * 255, alpha[..., None] * 255]).astype('uint8')).save(path)
-    made.append(path)
+    made.append(_colored(np.clip(np.exp(-(d / 0.42) ** 2) * 0.9, 0, 1), np.exp(-(d / 0.18) ** 2)[..., None]))
+    # Pulse: one comet a repeat, a white head with a blue tail trailing behind it (the texture scrolls toward
+    # smaller v, so the head leads at larger v).
+    u = (np.arange(32) + 0.5) / 32 * 2 - 1
+    v = np.arange(256) / 256
+    behind = (0.3 - v) % 1.0                            # how far back along the tail
+    ahead = 1.0 - behind                                # how far in front of the head
+    tail = np.exp(-behind / 0.10) * np.exp(-(ahead / 0.025) ** 2 * (ahead < 0.2)) * (behind < 0.5)
+    tail = np.maximum(tail, np.exp(-(ahead / 0.025) ** 2))          # the head's soft front
+    narrow = 0.28 + 0.25 * np.clip(behind / 0.3, 0, 1)              # the tail spreads a little
+    alpha = np.clip(tail[:, None] * np.exp(-(u[None, :] / narrow[:, None]) ** 2) * 1.2, 0, 1)
+    head = np.exp(-(np.minimum(behind, ahead) / 0.03) ** 2)
+    white = np.clip(head[:, None] * np.exp(-(u / 0.2) ** 2)[None, :] * 1.3, 0, 1)[..., None]
+    made.append(_colored(alpha, white))
+    # Ray: bright at the base (v 0), fading out to its tip, soft across.
+    v = (np.arange(128) + 0.5) / 128
+    alpha = np.exp(-(u / 0.5) ** 2)[None, :] * ((1 - v) ** 1.6 * np.minimum(1, v / 0.08))[:, None]
+    white = (np.exp(-(u / 0.22) ** 2)[None, :] * ((1 - v) ** 3)[:, None])[..., None]
+    made.append(_colored(np.clip(alpha, 0, 1), white))
+    # Spark: a round point of light with a little four-pointed glint.
+    yy, xx = np.mgrid[0:64, 0:64]
+    dx, dy = (xx - 31.5) / 32, (yy - 31.5) / 32
+    d = np.hypot(dx, dy)
+    glint = (np.exp(-np.abs(dx) / 0.05) * np.exp(-np.abs(dy) / 0.5)
+             + np.exp(-np.abs(dy) / 0.05) * np.exp(-np.abs(dx) / 0.5))
+    alpha = np.clip(np.exp(-(d / 0.3) ** 2) + glint * 0.6, 0, 1) * (d < 1)
+    made.append(_colored(alpha, np.clip(np.exp(-(d / 0.15) ** 2) + glint * 0.4, 0, 1)[..., None]))
     return made
 
 
-def write_gltf(meshes, path):
-    """meshes (M2 axes) as a glTF (X forward, Y up, Z right) of one primitive each."""
-    data, views, accessors, out = b'', [], [], []
-    for verts, uvs, tris in meshes:
-        index = len(accessors)
-        for values, kind, fmt in (([(x, z, -y) for x, y, z in verts], 'VEC3', '3f'), (uvs, 'VEC2', '2f'),
-                                  (tris, 'SCALAR', 'I')):
-            flat = [c for value in values for c in (value if isinstance(value, tuple) else (value,))]
-            chunk = struct.pack(f'<{len(flat)}{fmt[-1]}', *flat)
-            views.append({'buffer': 0, 'byteOffset': len(data), 'byteLength': len(chunk)})
-            accessors.append({'bufferView': len(views) - 1, 'count': len(values), 'type': kind,
-                              'componentType': 5125 if kind == 'SCALAR' else 5126})
-            data += chunk
-        out.append({'primitives': [{'attributes': {'POSITION': index, 'TEXCOORD_0': index + 1},
-                                    'indices': index + 2}]})
-    path.with_suffix('.bin').write_bytes(data)
-    path.write_text(json.dumps({'asset': {'version': '2.0'}, 'buffers': [{'uri': path.with_suffix('.bin').name,
-                                'byteLength': len(data)}], 'bufferViews': views, 'accessors': accessors,
-                                'meshes': out}))
+# ---------------------------------------------------------------------------------------------------------------
+# The M2: every bone, opacity and scroll on a global sequence; each batch its own skin section, its bones that
+# section's palette.
+
+def _on_global(track_bytes, index):
+    return track_bytes[:2] + struct.pack('<h', index) + track_bytes[4:]
 
 
 def wings(out_dir, name=NAME, client_dir=CLIENT_DIR):
     """Writes <name>.m2, its skin and BLPs into out_dir (their textures named for client_dir); returns their names."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    core, glow, root = textures(out_dir)
-    meshes = geometry()
-    keys = list(meshes)
-    gltf = out_dir / 'src_wings.gltf'
-    write_gltf([meshes[key] for key in keys], gltf)
-    texture_of = {'core': 0, 'glow': 1, 'root': 2}
-    alpha_of = {'core': 1.0, 'glow': 0.55, 'root': 0.7}
-    flow = {'core': (0.0, -0.9), 'glow': (0.0, -0.55), 'root': None}  # outward, a yard a second and a bit less
-    layers = [{'mesh': n, 'texture': texture_of[kind], 'alpha': alpha_of[kind] * level / LEVELS,
-               'scroll': flow[kind], 'blend': BLEND_ADD}
-              for n, (kind, level) in enumerate(keys)]
-    # Glow first, then the cores over it, the root glow last.
-    order = sorted(range(len(layers)), key=lambda n: ('glow', 'core', 'root').index(keys[n][0]))
-    return spun_model(core, glow, root, out_dir, name, client_dir, export=str(gltf),
-                      layers=[layers[n] for n in order], duration=4000)
+    images = textures()
+    for number, image in enumerate(images):
+        (out_dir / f'{name}_{number}.blp').write_bytes(blp.encode(image))
+    bones, batches = geometry()
+
+    blob = Blob(0x130)
+    globals_ms = []
+
+    def global_sequence(ms):
+        if ms not in globals_ms:
+            globals_ms.append(ms)
+        return globals_ms.index(ms)
+
+    bone_data = b''
+    for bone in bones:
+        translation, rotation, flags = empty_track(), empty_track(), 0
+        if bone['motion']:
+            kind, period, f = bone['motion']
+            flags = BONE_TRANSFORMED
+            times = [round(period * i / SAMPLES) for i in range(SAMPLES + 1)]
+            if kind == 'rot':
+                quats = []
+                for i in range(SAMPLES + 1):
+                    axis, angle = f(i / SAMPLES)
+                    norm = math.sqrt(sum(c * c for c in axis))
+                    q = axis_angle(tuple(c / norm for c in axis), angle)
+                    if quats and sum(a * b for a, b in zip(q, quats[-1])) < 0:
+                        q = tuple(-c for c in q)            # the short way between keys
+                    quats.append(q)
+                rotation = _on_global(track(blob, 1, [(times, [tuple(comp_quat(c) for c in q) for q in quats])],
+                                            '4h'), global_sequence(period))
+            else:
+                moves = [tuple(map(float, f(i / SAMPLES))) for i in range(SAMPLES + 1)]
+                translation = _on_global(track(blob, 1, [(times, moves)], '3f'), global_sequence(period))
+        bone_data += struct.pack('<iIhHHH', -1, flags, bone['parent'], 0, 0, 0)
+        bone_data += translation + rotation + empty_track() + struct.pack('<3f', *bone['pivot'])
+    bones_ref = blob.add(bone_data, len(bones))
+
+    vertex_data, skin_props, tris_all, sections, combos, every = b'', [], [], [], [], []
+    for b in batches:
+        first, start = len(vertex_data) // 48, len(tris_all)
+        palette = sorted({bone for skin in b['skin'] for bone, w in skin if w > 0})
+        local = {bone: i for i, bone in enumerate(palette)}
+        influence = 1
+        for p, uv, skin in zip(b['verts'], b['uvs'], b['skin']):
+            skin = [(bone, w) for bone, w in skin if w > 0][:4]
+            weights = [round(w * 255) for _, w in skin]
+            weights[0] += 255 - sum(weights)
+            influence = max(influence, len(skin))
+            pad = [0] * (4 - len(skin))
+            vertex_data += struct.pack('<3f4B4B3f2f2f', *p, *weights, *pad, *[bone for bone, _ in skin], *pad,
+                                       0.0, 0.0, 1.0, *uv, 0.0, 0.0)
+            skin_props.append(tuple([local[bone] for bone, _ in skin] + pad))
+            every.append(p)
+        tris_all += [first + t for t in b['tris']]
+        pts = np.array(b['verts'])
+        center = pts.mean(axis=0)
+        sections.append((first, len(b['verts']), start, len(b['tris']), len(palette), len(combos), influence,
+                         palette[0], tuple(map(float, center)), float(np.linalg.norm(pts - center, axis=1).max())))
+        combos += palette
+    vertex_count = len(vertex_data) // 48
+    if vertex_count > 0xFFFF or len(tris_all) > 0xFFFF:
+        raise ValueError(f'{name}: {vertex_count} vertices, {len(tris_all)} indices: over 65535')
+    every = np.array(every)
+    lo = tuple(float(c) - 0.8 for c in every.min(axis=0))   # room for the sway and the drifting motes
+    hi = tuple(float(c) + 0.8 for c in every.max(axis=0))
+    radius = math.dist(lo, hi) / 2
+
+    colors, scrolls = b'', []
+    for b in batches:
+        colors += track(blob, 0, [([0], [(1.0, 1.0, 1.0)])], '3f')
+        full = b['alpha'] * 0x7FFF
+        if b['pulse']:
+            period, f = b['pulse']
+            times = [round(period * i / SAMPLES) for i in range(SAMPLES + 1)]
+            values = [round(full * f(i / SAMPLES)) for i in range(SAMPLES + 1)]
+            colors += _on_global(track(blob, 1, [(times, values)], 'h'), global_sequence(period))
+        else:
+            colors += track(blob, 0, [([0], [round(full)])], 'h')
+        if b['scroll'] is not None and b['scroll'] not in scrolls:
+            scrolls.append(b['scroll'])
+    transforms = b''
+    for speed in scrolls:
+        moving = track(blob, 1, [([0, 1000], [(0.0, 0.0, 0.0), (0.0, float(speed), 0.0)])], '3f')
+        transforms += _on_global(moving, global_sequence(1000)) + empty_track() + empty_track()
+    still = len(scrolls)                                    # a transform that never moves, for the rest
+    transforms += empty_track() * 3
+
+    name_ref = blob.add(name.encode() + b'\0', len(name) + 1)
+    globals_ref = blob.array('I', globals_ms)
+    sequences = blob.add(struct.pack('<HHIfIhHIII6ffhH', ANIM_STAND, 0, 4000, 0.0, SEQUENCE_IN_MODEL, 0x7FFF,
+                                     0, 0, 0, 0, *lo, *hi, radius, -1, 0), 1)
+    key_bones = blob.array('h', [-1])
+    vertices_ref = blob.add(vertex_data, vertex_count)
+    colors_ref = blob.add(colors, len(batches))
+    textures_blob = b''
+    for number in range(len(images)):
+        texture_path = f'{client_dir}\\{name}_{number}.blp'
+        ref = blob.add(texture_path.encode() + b'\0', len(texture_path) + 1)
+        wrap = WRAP_U | 0x2 if number in (CORE_T, GLOW_T, PULSE_T) else 0     # the scrolling ones repeat
+        textures_blob += struct.pack('<II2I', 0, wrap, *ref)
+    textures_ref = blob.add(textures_blob, len(images))
+    weights_ref = blob.add(track(blob, 0, [([0], [0x7FFF])], 'h'), 1)
+    transforms_ref = blob.add(transforms, len(scrolls) + 1)
+    replaceable_lookup = blob.array('h', [-1])
+    materials_ref = blob.array('HH', [(UNLIT | TWO_SIDED | NO_DEPTH_WRITE, BLEND_ADD)])
+    bone_lookup = blob.array('H', combos)
+    texture_lookup = blob.array('H', list(range(len(images))))
+    texture_unit_lookup = blob.array('H', [0])
+    transparency_lookup = blob.array('H', [0])
+    transform_lookup = blob.array('H', list(range(len(scrolls) + 1)))
+
+    header = struct.pack('<4sI', b'MD20', 264)
+    header += struct.pack('<2I', *name_ref) + struct.pack('<I', 0)
+    header += struct.pack('<2I', *globals_ref)
+    header += struct.pack('<2I', *sequences) + struct.pack('<2I', 0, 0)            # no sequence lookup
+    header += struct.pack('<2I', *bones_ref) + struct.pack('<2I', *key_bones)
+    header += struct.pack('<2I', *vertices_ref) + struct.pack('<I', 1)
+    header += struct.pack('<2I', *colors_ref) + struct.pack('<2I', *textures_ref)
+    header += struct.pack('<2I', *weights_ref) + struct.pack('<2I', *transforms_ref)
+    header += struct.pack('<2I', *replaceable_lookup) + struct.pack('<2I', *materials_ref)
+    header += struct.pack('<2I', *bone_lookup) + struct.pack('<2I', *texture_lookup)
+    header += struct.pack('<2I', *texture_unit_lookup) + struct.pack('<2I', *transparency_lookup)
+    header += struct.pack('<2I', *transform_lookup)
+    header += struct.pack('<7f', *lo, *hi, radius) + struct.pack('<7f', *[0.0] * 7)
+    header += struct.pack('<2I', 0, 0) * 3                                          # collision
+    header += struct.pack('<2I', 0, 0) * 2                                          # attachments
+    header += struct.pack('<2I', 0, 0) * 2                                          # events, lights
+    header += struct.pack('<2I', 0, 0) * 2                                          # cameras
+    header += struct.pack('<2I', 0, 0) * 2                                          # ribbons, particles
+    assert len(header) == 0x130
+    blob.data[:0x130] = header
+    (out_dir / f'{name}.m2').write_bytes(bytes(blob.data))
+
+    skin = Blob(48)
+    lookup = skin.array('H', list(range(vertex_count)))
+    tris_ref = skin.array('H', tris_all)
+    props = skin.array('4B', skin_props)
+    section_data, batch_data = b'', b''
+    for number, (first, count, start, index_count, bone_count, combo, influence, center_bone, center,
+                 sort_radius) in enumerate(sections):
+        section_data += struct.pack('<10H3f3ff', 0, 0, first, count, start, index_count, bone_count, combo,
+                                    influence, center_bone, *center, *center, sort_radius)
+        b = batches[number]
+        transform = scrolls.index(b['scroll']) if b['scroll'] is not None else still
+        batch_data += struct.pack('<Bb11H', 16, 0, 0, number, number, number, 0, 0, 1, b['texture'], 0, 0,
+                                  transform)
+    sections_ref = skin.add(section_data, len(sections))
+    batches_ref = skin.add(batch_data, len(sections))
+    skin.data[:48] = struct.pack('<4s2I2I2I2I2II', b'SKIN', *lookup, *tris_ref, *props, *sections_ref,
+                                 *batches_ref, 21)
+    (out_dir / f'{name}00.skin').write_bytes(bytes(skin.data))
+    return [f'{name}.m2', f'{name}00.skin'] + [f'{name}_{number}.blp' for number in range(len(images))]
 
 
 if __name__ == '__main__':
-    files = wings(sys.argv[1])
-    print('\n'.join(files))
+    print('\n'.join(wings(sys.argv[1])))

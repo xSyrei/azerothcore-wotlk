@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Seraph Wings come alive
+
+- **Seraph Wings are now animated.** The wings slowly lift and settle as if breathing, every tendril ripples like it is
+  caught in a breeze, comets of light race out along them, two fans of light rays turn slowly behind your back, and
+  sparks drift down off the wings and fade. Update your client to see it.
+
 ## 2026-12-07: Seraph Wings
 
 - **A new cosmetic cloak: Seraph Wings.** Wear it and wings of flowing light unfurl from your back: fans of glowing
