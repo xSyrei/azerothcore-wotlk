@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Kill Your Hundred (wave 100)
+
+- Wave 100 is no longer the Firepit Champion's. It is **Kill Your Hundred**: a hundred enemies, each with half the
+  wave's health, and three of the ladder's bosses. The first boss enters with the wave, the second when a third of
+  the Hundred have fallen, the third at two thirds. The field holds half again as many enemies, reinforcements come
+  in fast, no Pressure builds, and wave 101 waits until everything is dead. The boss mods add-on counts the Hundred.
+- No Marked for Carnage at wave 100. The Firepit Champion now comes at wave 120, after Onyxia at 105.
+
 ## 2026-12-07: Onyxia, Queen of the Firepit
 
 - **Wave 105 is a new fight.** Onyxia now runs on a single 10-minute clock with four phases. At 9:40 she starts

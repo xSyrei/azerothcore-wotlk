@@ -276,16 +276,16 @@ namespace
     // Flamebound: within 10 yd of each other, 30% more damage and half the damage taken (solo: 15% more).
     constexpr float FLAMEBOUND_RANGE = 10.0f, FLAMEBOUND_DAMAGE = 1.3f, FLAMEBOUND_SOLO = 1.15f;
     constexpr float FLAMEBOUND_TAKEN = 0.5f;
-    // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 100, 105 and every 15
-    // after: one boss, a 5 min limit from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at
-    // zero the arena kills everyone standing. Waves 45-100 bring the five majors, 105 Onyxia, and from 120 the six
+    // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 105 and every 15 after:
+    // one boss, a 5 min limit from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero
+    // the arena kills everyone standing. Waves 45-90 bring four majors, 105 Onyxia, 120 the Champion, then the six
     // come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`).
     enum MajorKind : uint8 { MAJOR_NONE, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN, MAJOR_CHAMPION,
         MAJOR_ONYXIA };
     uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132 };   // titan_firepit.sql
     // The cycle from wave 105, a major every 15 waves.
-    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN,
-        MAJOR_CHAMPION };
+    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_CHAMPION, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON,
+        MAJOR_WARDEN };
     constexpr uint32 NPC_WEB_ANCHOR = 910155;
     constexpr uint32 SPELL_CINDERWEB = 93491;           // its slow (client-patch/patch_runes.py)
     constexpr uint32 SPELL_PHYSICAL_LOG = 845;          // the combat log's name for a boss's blow (Cleave)
@@ -540,7 +540,7 @@ namespace
 
     bool IsCarnage(uint32 wave)
     {
-        return wave == 45 || wave == 60 || wave == 75 || wave == 90 || wave == 100 || wave == 105
+        return wave == 45 || wave == 60 || wave == 75 || wave == 90 || wave == 105
             || (wave > 105 && (wave - 105) % 15 == 0);
     }
 
@@ -552,7 +552,6 @@ namespace
             case 60: return MAJOR_COLOSSUS;
             case 75: return MAJOR_MATRON;
             case 90: return MAJOR_WARDEN;
-            case 100: return MAJOR_CHAMPION;
             default: return wave >= 105 && IsCarnage(wave)
                 ? MAJOR_CYCLE[((wave - 105) / 15) % std::size(MAJOR_CYCLE)] : MAJOR_NONE;
         }
@@ -660,6 +659,13 @@ namespace
     constexpr uint32 WAVE_DAMAGE_FROM = 30, WAVE_LATE_FROM = 45;
     constexpr float GROUP_HEALTH = 0.8f, GROUP_DAMAGE = 0.1f, GROUP_STEEPNESS = 0.12f;
     constexpr uint32 BOSS_EVERY = 5, LOOT_EVERY = 15;
+    // Kill Your Hundred (wave 100): a hundred of the roster's enemies (each at HUNDRED_HEALTH of the wave's health)
+    // and three of the ladder's bosses (no major: the first as the wave opens, the next as a third and two thirds of
+    // the Hundred fall). The field holds half again as many, the reinforcements enter every HUNDRED_REINFORCE_MS, no
+    // Pressure builds, and the waves wait until all of it is down.
+    constexpr uint32 HUNDRED_WAVE = 100, HUNDRED_ENEMIES = 100, HUNDRED_BOSSES = 3, HUNDRED_REINFORCE_MS = 600;
+    constexpr uint32 HUNDRED_LADDER[HUNDRED_BOSSES] = { 100, 95, 85 };    // the ladder's bosses of these waves
+    constexpr float HUNDRED_HEALTH = 0.5f;
     constexpr float TANK_THREAT = 500.0f, TANK_LEAD = 1.5f;        // tank priority (Prioritize)
     // The field's cap: 12 enemies alive and 5 more for each Hero (the run's own size). Those past it wait in the
     // reinforcements' queue, entering 2 sec after room opens. Pressure: the cap full 30 sec running, the enemies deal
@@ -840,6 +846,7 @@ namespace
         uint32 vengefulUntil = 0;                   // game ms
         ObjectGuid partner;                         // Flamebound's other
         bool scripted = false;                      // Onyxia's adds: moved by her script, not sent into the fight
+        bool hundred = false;                       // one of Kill Your Hundred's hundred
     };
 
     // What the Keeper (or .firepit start) sets up for a run: who goes in, from which wave, and where each came from.
@@ -1939,7 +1946,11 @@ private:
             }
 
         bool bossWave = _wave % BOSS_EVERY == 0;
-        uint32 count = bossWave ? 0 : std::min(WAVE_MOST_ALL, std::min(WAVE_MOST, WAVE_BASE + _wave / WAVE_GROWTH)
+        _hundred = _wave == HUNDRED_WAVE;
+        _hundredDown = 0;
+        _hundredBosses = 0;
+        uint32 count = _hundred ? HUNDRED_ENEMIES : bossWave ? 0 : std::min(WAVE_MOST_ALL,
+            std::min(WAVE_MOST, WAVE_BASE + _wave / WAVE_GROWTH)
             + std::max<uint32>(_groupSize, 1) - 1);  // one more for each other Hero; a boss comes alone
 
         std::vector<uint32> kinds;
@@ -1986,7 +1997,7 @@ private:
             _queue.push_back({ entry, false, SPAWN_SPREAD_MS * i / std::max<uint32>(1, count) });
         }
 
-        if (!bossWave)
+        if (!bossWave || _hundred)
             AssignRoles(firstOfWave);
         std::string text = "Wave " + std::to_string(_wave);
         // A new chapter (its first wave, never a boss's): its dungeon's enemies pour in.
@@ -1994,7 +2005,13 @@ private:
         if ((_wave - 1) % CHAPTER_WAVES == 0 && chapter < std::size(FirepitRoster::CHAPTERS))
             text += ": the foes of " + std::string(FirepitRoster::CHAPTERS[chapter]) + " pour in!";
         std::string segment = "Wave " + std::to_string(_wave);
-        if (bossWave)
+        if (_hundred)
+        {
+            text += ": KILL YOUR HUNDRED! A hundred foes pour in, and three of the Ring's champions with them!";
+            segment += ": Kill Your Hundred";
+            HundredBoss();
+        }
+        else if (bossWave)
         {
             uint32 entry = BossAt(_wave);
             _queue.push_back({ entry, true, 0 });
@@ -2044,6 +2061,11 @@ private:
         own->boss = spawn.boss;
         own->role = RoleOf(spawn.entry, spawn.boss);
         own->look = LookOf(spawn.entry, spawn.boss);
+        if (_hundred && wave == HUNDRED_WAVE && !spawn.boss)
+        {
+            own->hundred = true;
+            own->health *= HUNDRED_HEALTH;
+        }
         if (spawn.boss && enemy->GetScriptName().rfind("boss_", 0) != 0
             && enemy->GetCreatureTemplate()->rank != CREATURE_ELITE_WORLDBOSS)
         {
@@ -6835,6 +6857,8 @@ private:
                 continue;
             if (!enemy->IsAlive())
             {
+                if (Enemy const* fallen = EnemyOf(enemy); fallen && fallen->hundred)
+                    HundredFell();
                 EnemyFell(enemy);
                 AchieveFallen(enemy);
                 enemy->DespawnOrUnsummon(Milliseconds(CORPSE_MS));
@@ -6869,15 +6893,15 @@ private:
                 Spawn next = _reinforcements.front();
                 _reinforcements.erase(_reinforcements.begin());
                 SpawnOne(next);
-                _reinforceMs = REINFORCE_MS;
+                _reinforceMs = _hundred ? HUNDRED_REINFORCE_MS : REINFORCE_MS;
             }
         }
         else
-            _reinforceMs = REINFORCE_MS;
+            _reinforceMs = _hundred ? HUNDRED_REINFORCE_MS : REINFORCE_MS;
 
         // Pressure: the cap full 30 sec running, 5% more damage a stack (4 at most); 10 sec under it clears it.
         uint8 pressure = _pressure;
-        if (_enemies.size() >= MostAlive())
+        if (_enemies.size() >= MostAlive() && !_hundred)
         {
             _reliefMs = 0;
             _fullMs += TICK_MS;
@@ -6921,6 +6945,9 @@ private:
 
         if (living.empty())
         {
+            if (_hundred)
+                Mod("Z~hundred");
+            _hundred = false;
             Announce("The Firepit claims its last challenger.", true);
             Cheer(100, true);
             _phase = Phase::ENDING;
@@ -6940,6 +6967,15 @@ private:
         if (bossAlive || (_wave % BOSS_EVERY == 0 && !_queue.empty()))
             _waveMs = std::max<uint32>(_waveMs, BOSS_BREATHER_MS);
         bool clear = _enemies.empty() && _queue.empty() && _reinforcements.empty();
+        if (_hundred && !clear)
+            _waveMs = std::max<uint32>(_waveMs, BOSS_BREATHER_MS);     // the Hundred: the waves wait for all of it
+        else if (_hundred)
+        {
+            _hundred = false;
+            Mod("Z~hundred");
+            Announce("The Hundred is slain! The crowd has never seen the like.", true);
+            Cheer(100);
+        }
         if (clear && _wave > _clearedWave)
         {
             _clearedWave = _wave;
@@ -6963,8 +6999,13 @@ private:
             _preparing = true;
             uint32 entry = BossAt(_wave + 1);
             CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry);
-            Announce("Wave " + std::to_string(_wave + 1) + ": " + (info ? info->Name : std::string("a boss"))
-                + " enters the Ring in " + std::to_string((_waveMs + 999) / 1000) + " sec. Prepare!", true);
+            if (_wave + 1 == HUNDRED_WAVE)
+                Announce("Wave " + std::to_string(HUNDRED_WAVE) + ": KILL YOUR HUNDRED in "
+                    + std::to_string((_waveMs + 999) / 1000) + " sec. A hundred foes and three champions. Prepare!",
+                    true);
+            else
+                Announce("Wave " + std::to_string(_wave + 1) + ": " + (info ? info->Name : std::string("a boss"))
+                    + " enters the Ring in " + std::to_string((_waveMs + 999) / 1000) + " sec. Prepare!", true);
         }
         if (!_waveMs)
         {
@@ -6980,7 +7021,45 @@ private:
     // The field's cap (MOST_ALIVE_*).
     uint32 MostAlive() const
     {
-        return MOST_ALIVE_BASE + MOST_ALIVE_A_HERO * _groupSize;
+        uint32 most = MOST_ALIVE_BASE + MOST_ALIVE_A_HERO * _groupSize;
+        return _hundred ? most * 3 / 2 : most;
+    }
+
+    // ---- Kill Your Hundred (wave 100) ------------------------------------------------------------------------
+
+    // The next of its three bosses (the ladder's, never a major): straight into the Ring, the field full or not.
+    void HundredBoss()
+    {
+        if (_hundredBosses >= HUNDRED_BOSSES)
+            return;
+        uint32 wave = HUNDRED_LADDER[_hundredBosses++];
+        uint32 entry = BOSSES[(wave / BOSS_EVERY - 1) % std::size(BOSSES)];
+        _queue.push_back({ entry, true, 0, 0, HUNDRED_WAVE });
+        if (_hundredBosses > 1)
+            if (CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry))
+            {
+                Announce(info->Name + " joins the Hundred!", true);
+                ModWarn(info->Name + " enters the Ring!");
+            }
+        HundredStatus();
+    }
+
+    void HundredFell()
+    {
+        ++_hundredDown;
+        uint32 next = HUNDRED_ENEMIES * _hundredBosses / HUNDRED_BOSSES;      // a third, then two thirds
+        if (_hundredBosses < HUNDRED_BOSSES && _hundredDown >= next)
+            HundredBoss();
+        else if (_hundredDown % 25 == 0 && _hundredDown < HUNDRED_ENEMIES)
+            Announce(std::to_string(_hundredDown) + " of the Hundred have fallen. "
+                + std::to_string(HUNDRED_ENEMIES - _hundredDown) + " to go!");
+        HundredStatus();
+    }
+
+    void HundredStatus()
+    {
+        Mod("S~hundred~The Hundred: " + std::to_string(_hundredDown) + "/" + std::to_string(HUNDRED_ENEMIES)
+            + "  |  Champions " + std::to_string(_hundredBosses) + "/" + std::to_string(HUNDRED_BOSSES));
     }
 
     // F,<bosses>,<tanks>,<melee>,<ranged>,<casters>,<healers>,<queued>,<badges>: the Enemy Forces tracker (LookOf).
@@ -7160,6 +7239,8 @@ private:
     Major _major;
     std::vector<Web> _webs;
     uint32 _carnageMs = 0;                          // Marked for Carnage's time left (0: none)
+    bool _hundred = false;                          // Kill Your Hundred under way (wave 100)
+    uint32 _hundredDown = 0, _hundredBosses = 0;    // its hundred fallen, its bosses sent in
     bool _onyDealing = false;                       // Onyxia's script dealing her blow (not a swing of hers)
     std::vector<ObjectGuid> _crowd;                 // the Spectators
     std::vector<ObjectGuid> _natives, _enemies;

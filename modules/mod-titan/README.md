@@ -1406,10 +1406,15 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   numbers, through firepit_gear.py, and `src/fireforged_effects.h`); `src/fireforged.cpp` sets the equip auras from the
   piece's item level (L = clamp(item level / 90, 0.25, 2), P 225 L, A 335 L, R 160 L), raises the percentage effects'
   hits and runs the procs (15%, 30 sec apart, a roll a cast).
+- **Kill Your Hundred** (wave 100: `HUNDRED_*`, `HundredBoss`, `HundredFell`, `HundredStatus`): no major, a
+  hundred of the roster's enemies (each at half the wave's health) and three of the ladder's bosses (the ladder's of
+  waves 100, 95 and 85): the first as the wave opens, the second as a third of the Hundred fall, the third at two
+  thirds. The field holds half again as many, reinforcements enter every 0.6 sec, no Pressure builds, and the next
+  wave waits until all of it is down. The boss mods add-on's status line counts the Hundred and the champions.
 - **Marked for Carnage and the major bosses** (`IsCarnage`, `MajorAt`, `BossAt`, `StartMajor`, `MajorTick`,
-  `MajorSecond`): waves 45, 60, 75, 90, 100, 105 and every 15 after bring a major boss (910150-910154: the Ashfleet
-  Captain, the Ironbound Colossus, the Cinder Matron, the Furnace Warden, the Firepit Champion; 910132 at 105: Onyxia;
-  the six in turn again from 120, Onyxia first: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's 10) (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
+  `MajorSecond`): waves 45, 60, 75, 90, 105 and every 15 after bring a major boss (910150-910153 at 45-90: the
+  Ashfleet Captain, the Ironbound Colossus, the Cinder Matron, the Furnace Warden; 910132 at 105: Onyxia; 910154 at
+  120: the Firepit Champion; then the six in turn, the cycle starting with Onyxia at 105: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's 10) (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
   Exposed Core, Webstorm, Furnace Cycle, the Champion's weapons), and an enrage (Final Stand, Unstable Forge, Meltdown,
