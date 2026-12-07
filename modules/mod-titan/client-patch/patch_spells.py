@@ -259,6 +259,14 @@ EFFECTS = {
                           'options': {'core': (1.0, 0.92, 1.0), 'edge': (0.66, 0.32, 1.0)}},
     'SeraphWingsCrimson': {'model': 'Seraph_Wings_Crimson', 'effect': 8952, 'shape': 'wings', 'textures': (),
                            'options': {'core': (1.0, 0.92, 0.82), 'edge': (1.0, 0.18, 0.10)}},
+    # In-game test builds of the wings (GM .aura 94703-94705): each vertex on one bone, nothing but the root bone,
+    # and written by spun_model; which of them shows tells what the client refuses in the full one.
+    'SeraphWingsRigid': {'model': 'Seraph_Wings_Rigid', 'effect': 8953, 'shape': 'wings', 'textures': (),
+                         'options': {'mode': 'rigid'}},
+    'SeraphWingsStill': {'model': 'Seraph_Wings_Still', 'effect': 8954, 'shape': 'wings', 'textures': (),
+                         'options': {'mode': 'still'}},
+    'SeraphWingsSpun': {'model': 'Seraph_Wings_Spun', 'effect': 8955, 'shape': 'wings', 'textures': (),
+                        'options': {'mode': 'spun'}},
     # Fiery Brand: retail's Illidari sigil flashing over the target's head for a second
     # (cfx_demonhunter_fierybrand_impactplayername), centered, a little smaller, seen from both sides.
     'FieryBrand': {'model': 'DH_FieryBrand', 'effect': 7114, 'shape': 'model', 'textures': (),
@@ -454,6 +462,9 @@ VISUALS = {
         'state': (16101, {KIT_CHEST: 'SeraphWingsViolet', 'sound': None, 'procs': False})}},
     'SeraphWingsCrimson': {'copy': 72, 'id': 17152, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16102, {KIT_CHEST: 'SeraphWingsCrimson', 'sound': None, 'procs': False})}},
+    **{f'SeraphWings{test}': {'copy': 72, 'id': 17153 + n, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16103 + n, {KIT_CHEST: f'SeraphWings{test}', 'sound': None, 'procs': False})}}
+       for n, test in enumerate(('Rigid', 'Still', 'Spun'))},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1079,6 +1090,21 @@ SPELLS.append({
     'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
                     'TargetA': TARGET_UNIT_CASTER}},
 })
+# The wings' in-game tests (GM .aura): visible auras (a buff to see and right-click off), 94703-94705 the test builds
+# (each vertex on one bone, no bone moving, spun_model's layout), 94706 the full wings on a shown aura.
+for n, (test, visual) in enumerate((('Rigid', 'SeraphWingsRigid'), ('Still', 'SeraphWingsStill'),
+                                    ('Spun', 'SeraphWingsSpun'), ('Shown', 'SeraphWings'))):
+    SPELLS.append({
+        'id': 94703 + n, 'copy': 26669, 'name': f'Seraph Wings Test ({test})', 'icon': 'Spell_Holy_DivineSpirit',
+        'visual': visual, 'description': 'A test of the Seraph Wings.', 'tooltip': 'Seraph Wings test.',
+        'set': {'Attributes': ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+                'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
+                'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
+                'SpellLevel': 1, 'SpellFamilyName': 0},
+        'clear': [1, 2, 3],
+        'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
+                        'TargetA': TARGET_UNIT_CASTER}},
+    })
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's
 SPELLS += patch_player.SPELLS       # every Hero's (Emberforged Hero)

@@ -22,6 +22,7 @@ underneath), so the state kit can play it as long as it likes.
 Model space (the chest attachment's): X forward, Y left, Z up. Usage: python3 angel_wings.py <out dir>
 """
 
+import json
 import math
 import struct
 import sys
@@ -33,7 +34,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blp                                                               # noqa: E402
 from spell_effects import (ANIM_STAND, BLEND_ADD, BONE_TRANSFORMED, NO_DEPTH_WRITE, TWO_SIDED, UNLIT,  # noqa: E402
-                           WRAP_U, comp_quat)
+                           WRAP_U, comp_quat, spun_model)
 from wowexport_to_m2 import SEQUENCE_IN_MODEL, Blob, empty_track, track     # noqa: E402
 
 NAME = 'Seraph_Wings'
@@ -417,15 +418,62 @@ def _on_global(track_bytes, index):
     return track_bytes[:2] + struct.pack('<h', index) + track_bytes[4:]
 
 
-def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE):
+def _write_gltf(meshes, path):
+    """meshes (M2 axes) as a glTF (X forward, Y up, Z right) of one primitive each, for spun_model."""
+    data, views, accessors, out = b'', [], [], []
+    for verts, uvs, tris in meshes:
+        index = len(accessors)
+        for values, kind, fmt in (([(x, z, -y) for x, y, z in verts], 'VEC3', '3f'), (uvs, 'VEC2', '2f'),
+                                  (tris, 'SCALAR', 'I')):
+            flat = [c for value in values for c in (value if isinstance(value, tuple) else (value,))]
+            chunk = struct.pack(f'<{len(flat)}{fmt[-1]}', *flat)
+            views.append({'buffer': 0, 'byteOffset': len(data), 'byteLength': len(chunk)})
+            accessors.append({'bufferView': len(views) - 1, 'count': len(values), 'type': kind,
+                              'componentType': 5125 if kind == 'SCALAR' else 5126})
+            data += chunk
+        out.append({'primitives': [{'attributes': {'POSITION': index, 'TEXCOORD_0': index + 1},
+                                    'indices': index + 2}]})
+    path.with_suffix('.bin').write_bytes(data)
+    path.write_text(json.dumps({'asset': {'version': '2.0'}, 'buffers': [{'uri': path.with_suffix('.bin').name,
+                                'byteLength': len(data)}], 'bufferViews': views, 'accessors': accessors,
+                                'meshes': out}))
+
+
+def _spun(images, batches, out_dir, name, client_dir):
+    """The wings still (as rigged, no bone motion) through spell_effects.spun_model: a bone per batch, its texture
+    scrolling; the layout of the first Seraph Wings."""
+    paths = []
+    for number, image in enumerate(images):
+        path = out_dir / f'src_{name}_{number}.png'
+        image.save(path)
+        paths.append(path)
+    gltf = out_dir / f'src_{name}.gltf'
+    _write_gltf([(b['verts'], b['uvs'], b['tris']) for b in batches], gltf)
+    layers = [{'mesh': n, 'texture': b['texture'], 'alpha': b['alpha'], 'blend': BLEND_ADD,
+               'scroll': (0.0, b['scroll']) if b['scroll'] is not None else None} for n, b in enumerate(batches)]
+    return spun_model(*paths, out_dir, name, client_dir, export=str(gltf), layers=layers, duration=4000)
+
+
+def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE, mode='full'):
     """Writes <name>.m2, its skin and BLPs into out_dir (their textures named for client_dir), in the colors core (the
-    tendrils' heart) and edge (their glow); returns their names."""
+    tendrils' heart) and edge (their glow); returns their names. mode (in-game test builds): 'full' (the rig,
+    tendrils weighted between joints), 'rigid' (each vertex on one bone), 'still' (no bones but the root, nothing
+    moving) or 'spun' (still, written by spell_effects.spun_model)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     images = textures((core, edge))
+    bones, batches = geometry()
+    if mode == 'spun':
+        return _spun(images, batches, out_dir, name, client_dir)
     for number, image in enumerate(images):
         (out_dir / f'{name}_{number}.blp').write_bytes(blp.encode(image))
-    bones, batches = geometry()
+    if mode == 'rigid':
+        for b in batches:
+            b['skin'] = [[max(skin, key=lambda bw: bw[1])[:1] + (1.0,)] for skin in b['skin']]
+    elif mode == 'still':
+        bones = [dict(bones[0], motion=None)]
+        for b in batches:
+            b['skin'] = [[(0, 1.0)]] * len(b['skin'])
 
     blob = Blob(0x130)
     globals_ms = []
