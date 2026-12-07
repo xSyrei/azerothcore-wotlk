@@ -9,8 +9,6 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Flash Heal, Renew, Prayer of Mending and the rest) and every heal of a healer's Legendary Rune (Guiding Light,
   the Seraphic Form, the Sanctified Paragon and the rest). A tank's or a damage dealer's own healing, like Death
   Strike, leech or potions, is not cut. Shields are unchanged.
-- **No single heal can fill a health bar.** One heal, or one tick of a heal over time, now heals at most 40% of
-  its target's maximum health. This counts for every Hero, whatever the role.
 
 ## 2026-12-06: Firepit: Molten Eruption can't overlap or land while you're stunned
 

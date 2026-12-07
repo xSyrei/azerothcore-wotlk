@@ -1115,8 +1115,7 @@ The role chosen in the Classless window puts on its own buff (90603-90606, `clie
 -50% (Melee, Ranged), unchanged (Healer, no spell haste) or +200% (Tank, with 5% less damage taken and 5% more armor). Healing
 (`rune_power.cpp`, after every other bonus): the healer's heals are 40% less whoever casts them and whatever their role
 (`HEALER_HEALING_POWER`: the heals of abilities tagged for the Healer role, `Wildcard::IsHealerHeal`, and of a
-healer rune, `LegendaryRunes::HoldsHealerRune`; a role is changed at will, so it carries no cut), and no single heal of a player's, a tick included, heals more than 40% of
-its target's health (`HEAL_MOST_SHARE`); shields are unchanged. Ranged keeps the usual cast times.
+healer rune, `LegendaryRunes::HoldsHealerRune`; a role is changed at will, so it carries no cut); no heal is capped and shields are unchanged. Ranged keeps the usual cast times.
 
 ## Dungeon Journal
 `/journal` or `/dj` (the `Emberforge_Journal` addon, `client-patch/AddOns/`; server side `src/journal.cpp`, addon

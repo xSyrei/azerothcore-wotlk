@@ -45,9 +45,8 @@ namespace
     // cannot carry a cut): the healer's abilities' heals (Wildcard::IsHealerHeal: abilities tagged for the Healer
     // role, every rank, what they trigger, their scripted and totem heals) and a healer rune's heals
     // (LegendaryRunes::HoldsHealerRune) HEALER_HEALING_POWER times; a tank's or a damage dealer's own healing (Death
-    // Strike, leech, potions) is not cut. And no single heal of a player's (or what is theirs), a tick included, more
-    // than HEAL_MOST_SHARE of its target's health: one heal never fills a health bar. Shields are left as they are.
-    constexpr float HEALER_HEALING_POWER = 0.6f, HEAL_MOST_SHARE = 0.4f;
+    // Strike, leech, potions) is not cut, and no heal is capped. Shields are left as they are.
+    constexpr float HEALER_HEALING_POWER = 0.6f;
     // A tank deals 15% more on top, everything they (and their pets) deal to a creature: their abilities, swings and
     // runes (the rework left a tank's damage short; most of it is their own abilities): the Hero holding one of the
     // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
@@ -203,13 +202,8 @@ public:
                 Raise(heal, plan);
         if (rune)
             Raise(heal, RUNE_HEALING_POWER);
-        if (heal && player)
-        {
-            if (rune ? LegendaryRunes::HoldsHealerRune(player) : Wildcard::IsHealerHeal(spellInfo->Id))
-                Raise(heal, HEALER_HEALING_POWER);
-            if (target)
-                heal = std::min(heal, uint32(float(target->GetMaxHealth()) * HEAL_MOST_SHARE));
-        }
+        if (heal && player && (rune ? LegendaryRunes::HoldsHealerRune(player) : Wildcard::IsHealerHeal(spellInfo->Id)))
+            Raise(heal, HEALER_HEALING_POWER);
         if (rune)
         {
             lastHealSpell = spellInfo->Id;
