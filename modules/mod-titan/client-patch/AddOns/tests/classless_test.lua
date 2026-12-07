@@ -553,7 +553,7 @@ server("S,0,1,9")
 specServer("L0")
 specServer("PE")
 fireball = cardOf(buildPage.cards, "Fireball")
-check(fireball.die.icon.texture == "Interface\\Icons\\INV_Misc_Dice_01", "once locked: the die")
+check(fireball.die.icon.texture == "Interface\\AddOns\\Emberforge_Classless\\Art\\Reroll", "once locked: the die")
 fireball.die:Click()
 check(popup.which == "EMBERFORGE_CLASSLESS_REROLL" and popup.data.kind == 0 and popup.data.id == 133,
     "the die asks to reroll")

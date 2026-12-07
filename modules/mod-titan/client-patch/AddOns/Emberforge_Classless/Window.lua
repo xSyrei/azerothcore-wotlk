@@ -23,7 +23,8 @@ local GENERAL, EMBER = UI.GENERAL, UI.EMBER
 
 local HEADER_TOP, BODY_TOP, RAIL_X, RAIL_WIDTH, MAIN_X = -14, -62, 16, 196, 224
 local MAIN_WIDTH, BODY_HEIGHT = WIDTH - MAIN_X - 16, HEIGHT - 62 - 16
-local DIE_ICON, SHIELD_ICON = "Interface\\Icons\\INV_Misc_Dice_01", "Interface\\Icons\\Spell_Holy_PowerWordShield"
+-- The line icons (build_classless_icons.py): white, tinted here.
+local DIE_ICON, SHIELD_ICON, GEAR_ICON = ART .. "Reroll", ART .. "Shield", ART .. "Gear"
 local UNLEARN_ICON, EYE_ICON = "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "Interface\\Icons\\Spell_Shadow_EvilEye"
 local PROTECTED_COLOR = { 0.61, 0.78, 1, 1 }
 local GREEN, GREY, RED = { 0.55, 0.95, 0.45 }, { 0.62, 0.58, 0.52 }, { 1, 0.35, 0.3 }
@@ -465,8 +466,13 @@ local function ActionButton(card, texture, size)
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetAllPoints()
     button.icon:SetTexture(texture)
-    button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    button.icon:SetVertexColor(unpack(GOLD))
+    -- Hovered: the icon lights up (a square highlight sat badly on a line icon).
+    button.glow = button:CreateTexture(nil, "HIGHLIGHT")
+    button.glow:SetAllPoints()
+    button.glow:SetTexture(texture)
+    button.glow:SetBlendMode("ADD")
+    button.glow:SetVertexColor(1, 0.85, 0.4, 0.6)
     button:SetScript("OnLeave", function()
         HideTip()
         card:GetScript("OnLeave")(card)
@@ -541,12 +547,21 @@ local function MakeCard(parent)
     card.pill.text:SetJustifyH("CENTER")
     card.pill:Hide()
     -- The shield badge on a protected one's icon.
-    card.badge = card:CreateTexture(nil, "OVERLAY")
-    card.badge:SetTexture(SHIELD_ICON)
-    card.badge:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    card.badge:SetWidth(14)
-    card.badge:SetHeight(14)
-    card.badge:SetPoint("BOTTOMRIGHT", card.icon, "BOTTOMRIGHT", 4, -4)
+    -- (A frame of its own over the icon: a dark shield behind a gold one, so it reads over any icon.)
+    card.badge = CreateFrame("Frame", nil, card)
+    card.badge:SetWidth(16)
+    card.badge:SetHeight(16)
+    card.badge:SetPoint("BOTTOMRIGHT", card.icon, "BOTTOMRIGHT", 5, -5)
+    card.badge:SetFrameLevel(card:GetFrameLevel() + 3)
+    local shade = card.badge:CreateTexture(nil, "BACKGROUND")
+    shade:SetTexture(SHIELD_ICON)
+    shade:SetVertexColor(0, 0, 0, 0.9)
+    shade:SetPoint("TOPLEFT", -2, 1)
+    shade:SetPoint("BOTTOMRIGHT", 2, -3)
+    local shield = card.badge:CreateTexture(nil, "ARTWORK")
+    shield:SetTexture(SHIELD_ICON)
+    shield:SetVertexColor(unpack(GOLD))
+    shield:SetAllPoints()
     card.badge:Hide()
     -- Your own: the die and the shield, dim until the card is hovered.
     card.shield = ActionButton(card, SHIELD_ICON, 18)
@@ -635,7 +650,14 @@ local function FillCard(card, entry, isTalent, sub, subColor)
         end
     end
     if actions then
-        card.die.icon:SetTexture(card.kind == 0 and not RerollsOpen() and UNLEARN_ICON or DIE_ICON)
+        local icon = card.kind == 0 and not RerollsOpen() and UNLEARN_ICON or DIE_ICON
+        card.die.icon:SetTexture(icon)
+        card.die.glow:SetTexture(icon)
+        if icon == DIE_ICON then
+            card.die.icon:SetVertexColor(unpack(GOLD))
+        else
+            card.die.icon:SetVertexColor(1, 1, 1)
+        end
         card.die:SetAlpha(0.4)
         card.shield:SetAlpha(card.protected and 1 or 0.4)
         card.shield.icon:SetDesaturated(not card.protected)
@@ -1143,10 +1165,10 @@ do
     Box(gear, CELL_FILL, CELL_EDGE, true)
     UI.RowHover(gear)
     local cog = gear:CreateTexture(nil, "ARTWORK")
-    cog:SetTexture("Interface\\Icons\\INV_Misc_Gear_01")
-    cog:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    cog:SetWidth(20)
-    cog:SetHeight(20)
+    cog:SetTexture(GEAR_ICON)
+    cog:SetVertexColor(unpack(GOLD))
+    cog:SetWidth(18)
+    cog:SetHeight(18)
     cog:SetPoint("CENTER")
     gear:SetScript("OnClick", function(self)
         gearMenu.Toggle(self)
