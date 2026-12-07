@@ -2,6 +2,20 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Onyxia comes to the Firepit
+
+- **Wave 105 is now Onyxia, the Broodmother of the Firepit.** Her lair's fight, brought to the arena and made
+  meaner. Her eggs lie in clutches around the edge: step on one and it cracks into a whelp, and every so often a
+  clutch starts to hatch: stand on it to crush it (two of you in a group of five or more), or it bursts into whelps.
+  On the ground she breathes fire in front, sweeps her tail behind (knocking you away) and buffets everyone near her.
+  At 65% she takes to the air: Fireballs rain under you, she flies to the edge and Deep Breaths across the whole
+  arena (get to the sides or die), whelps pour in through both gates, and Onyxian Lair Guards join the fight. At 35%
+  she lands and the whole brood awakens at once, and her Bellowing Roar sends everyone running as the floor erupts.
+  At 10% she loses it entirely. You have 8 minutes. After 105 she comes round again with the other major bosses.
+- **Seraph Wings are reshaped again.** Four broad, soft ribbons of light on each side, stacked up the back and
+  sweeping up and out like a pair of wings. No more lightning-like strands or sparks. Update your client to see them.
+- **Seraph Wings are in the General tab** of your spellbook now, not the Demon Hunter's. Update your client.
+
 ## 2026-12-07: Targeted talent rerolls, Guardian Flare
 
 - **Targeted rerolls now work on talents too.** Select one of your talents and press Targeted (or pick Targeted... in

@@ -1405,8 +1405,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   hits and runs the procs (15%, 30 sec apart, a roll a cast).
 - **Marked for Carnage and the major bosses** (`IsCarnage`, `MajorAt`, `BossAt`, `StartMajor`, `MajorTick`,
   `MajorSecond`): waves 45, 60, 75, 90, 100, 105 and every 15 after bring a major boss (910150-910154: the Ashfleet
-  Captain, the Ironbound Colossus, the Cinder Matron, the Furnace Warden, the Firepit Champion; in turn again from 105)
-  and a 5 min limit from its entry (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
+  Captain, the Ironbound Colossus, the Cinder Matron, the Furnace Warden, the Firepit Champion; 910132 at 105: Onyxia;
+  the six in turn again from 120, Onyxia first: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's 8) (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
   Exposed Core, Webstorm, Furnace Cycle, the Champion's weapons), and an enrage (Final Stand, Unstable Forge, Meltdown,
@@ -1489,7 +1489,19 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   their peak and the most at once, damage, healing, damage taken, kills, boss kills, biggest hit dealt and taken, falls
   (and the wave of the last), resurrections, spoils and what felled them; sortable, with a Share button. `/firepit`
   opens the last results.
-- **GM**: `.firepit start [wave]` (the GM's group wherever they are, from that wave), `.firepit next` (the next wave
+- **Onyxia, the Broodmother of the Firepit** (wave 105; `OnyxiaTick`, the header comment in `firepit.cpp` has every
+  number): her lair's fight in the arena, made worse. Six clutches of eggs about the edge (`LayClutches`, object
+  910148): a Hero within 1.6 yd of an egg cracks it into an Onyxian Whelp (910133); every 25 sec a clutch awakens, a
+  soak circle on it for 8 sec, crushed by a Hero standing in it (two with five alive) or every egg hatches two whelps.
+  Phase 1 (to 65%): Flame Breath (a front cone), Tail Sweep (a rear cone, knocked away), Wing Buffet (around her,
+  knocked away). Phase 2 (to 35%, 80 sec at most): she flies over the middle (`TakeOff`; the floor check and the
+  re-engage skip her while `airborne`): Fireballs under Heroes, Deep Breath (she flies to the edge and breathes a
+  22 yd lane across the arena: death), whelp swarms from both gates, Onyxian Lair Guards (910134: Blast Nova, a weapon
+  that ignites). Phase 3: she lands (`Land`, `Landed`), every clutch left awakens at once, Bellowing Roar fears
+  everyone and the floor erupts as it breaks; at 10% Broodmother's Fury (50% more damage, a half-arena Flame Breath, a
+  Deep Breath from the ground every 30 sec). Her blows' shares are exact (`Blast::exact`); `Blast::knock` knocks back.
+- **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
+  wave), `.firepit next` (the next wave
   now), `.firepit stop` (the run ends). GMs in GM mode do not count as standing: test with `.gm off`.
 - **Anyone**: `.firepit gear <mix> [item level] [titan]` gives the player a whole Fireforged set with that stat mix
   (`.additem` rolls any of the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate,

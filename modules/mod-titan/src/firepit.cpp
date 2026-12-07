@@ -276,11 +276,15 @@ namespace
     constexpr float FLAMEBOUND_RANGE = 10.0f, FLAMEBOUND_DAMAGE = 1.3f, FLAMEBOUND_SOLO = 1.15f;
     constexpr float FLAMEBOUND_TAKEN = 0.5f;
     // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 100, 105 and every 15
-    // after: one boss, a 5 min limit from its entry (warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero the
-    // arena kills everyone standing. Waves 45-100 bring the five majors (and they come round again after 105),
-    // each a scripted encounter (`MajorTick`).
-    enum MajorKind : uint8 { MAJOR_NONE, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN, MAJOR_CHAMPION };
-    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154 };   // titan_firepit.sql
+    // after: one boss, a 5 min limit from its entry (Onyxia's 8; warned at 2:00, 1:00, 0:30 and the last 10 sec), at
+    // zero the arena kills everyone standing. Waves 45-100 bring the five majors, 105 Onyxia, and from 120 the six
+    // come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`).
+    enum MajorKind : uint8 { MAJOR_NONE, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN, MAJOR_CHAMPION,
+        MAJOR_ONYXIA };
+    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132 };   // titan_firepit.sql
+    // The cycle from wave 105, a major every 15 waves.
+    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN,
+        MAJOR_CHAMPION };
     constexpr uint32 NPC_WEB_ANCHOR = 910155;
     constexpr uint32 SPELL_CINDERWEB = 93491;           // its slow (client-patch/patch_runes.py)
     constexpr uint32 SPELL_PHYSICAL_LOG = 845;          // the combat log's name for a boss's blow (Cleave)
@@ -363,6 +367,59 @@ namespace
     constexpr uint32 EDGE_SHRINK_EVERY_MS = 8000;
     constexpr float EDGE_STEP = 4.0f, EDGE_LEAST = 18.0f, EDGE_SHARE = 0.10f;
 
+    // Onyxia, the Broodmother of the Firepit (wave 105, and her turns in the cycle after): her lair's fight brought
+    // to the arena, then made worse. Three times a major's health, 8 min on the Carnage clock. Her blows' shares are
+    // exact (no BossGround).
+    // - Her brood: six clutches of five eggs about the arena's edge. Step within 1.6 yd of an egg and it cracks: a
+    //   whelp. Brood Awakening: every 25 sec (from 20) a clutch glows, a 6 yd circle on it, 8 sec: Heroes in it as it
+    //   ends crush it (two needed with five or more alive), else every egg in it hatches two whelps.
+    // Phase 1 (100% to 65%), on the ground:
+    // - Flame Breath: every 14 sec a 25 yd cone before her (2.5 sec), 70%.
+    // - Tail Sweep: every 11 sec a 20 yd cone behind her (2 sec), 40% and knocked away.
+    // - Wing Buffet: every 24 sec 14 yd about her (2.5 sec), 25% and knocked away.
+    // Phase 2 (65% to 35%, 80 sec at most): she takes to the air over the middle (ranged reach her, melee can't);
+    // - Fireball: every 3 sec (2.5 in a group of five or more) a 5 yd circle under a Hero (2.5 sec), 35%;
+    // - Deep Breath: every 22 sec (the first at 10) she flies to the edge and breathes across the whole arena: a
+    //   lane 22 yd wide (6 sec), 150% (death);
+    // - Whelp Swarms: every 25 sec 4 whelps, one more a Hero past the first (10 at most), from both gates;
+    // - Lair Guards: every 35 sec an Onyxian Lair Guard (two with five Heroes or more): every 12 sec a Blast Nova,
+    //   10 yd about it (3 sec), 35%; and its weapon ignites, 10% more damage every 10 sec it lives.
+    // Phase 3 (35%): she lands and THE BROOD AWAKENS: every clutch left awakens at once (10 sec). Flame Breath, Tail
+    // Sweep and Wing Buffet faster; Lair Guards still come; and
+    // - Bellowing Roar: every 20 sec she roars, fearing every Hero (3 sec); as it breaks, the floor erupts under every
+    //   Hero and six spots more (2.5 sec), 35%, each leaving a burning pool.
+    // - Broodmother's Fury (10%): 50% more damage, her Flame Breath the whole half before her, and a Deep Breath from
+    //   the ground every 30 sec.
+    constexpr uint32 NPC_ONYXIAN_WHELP = 910133, NPC_LAIR_GUARD = 910134;      // titan_firepit.sql
+    constexpr uint32 GO_ONYXIAN_EGG = 910148;
+    constexpr float ONYXIA_HEALTH = 3.0f, WHELP_HEALTH = 0.12f, LAIR_GUARD_HEALTH = 1.5f;
+    constexpr uint32 ONYXIA_CARNAGE_MS = 480000;
+    constexpr uint8 CLUTCHES = 6, CLUTCH_EGGS = 5;
+    constexpr float CLUTCH_RADIUS = 42.0f, CLUTCH_SPREAD = 2.5f, EGG_CRACK = 1.6f, CLUTCH_SOAK = 6.0f;
+    constexpr uint32 AWAKEN_FIRST_MS = 20000, AWAKEN_EVERY_MS = 25000, AWAKEN_MS = 8000, BROOD_AWAKENS_MS = 10000;
+    constexpr uint8 HATCH_WHELPS = 2;
+    constexpr uint32 BREATH_EVERY_MS = 14000, BREATH_MS = 2500, SWEEP_EVERY_MS = 11000, SWEEP_MS = 2000;
+    constexpr uint32 BUFFET_EVERY_MS = 24000, BUFFET_MS = 2500;
+    constexpr float BREATH_REACH = 25.0f, BREATH_SHARE = 0.70f, SWEEP_REACH = 20.0f, SWEEP_SHARE = 0.40f;
+    constexpr float BUFFET_RADIUS = 14.0f, BUFFET_SHARE = 0.25f;
+    constexpr uint8 AIR_AT = 65, LAND_AT = 35, FURY_AT = 10;
+    constexpr uint32 AIR_MOST_MS = 80000, FIREBALL_EVERY_MS = 3000, FIREBALL_GROUP_MS = 2500, FIREBALL_MS = 2500;
+    constexpr float FIREBALL_RADIUS = 5.0f, FIREBALL_SHARE = 0.35f;
+    constexpr uint32 DEEP_BREATH_FIRST_MS = 10000, DEEP_BREATH_EVERY_MS = 22000, DEEP_BREATH_MS = 6000;
+    constexpr uint32 FURY_BREATH_EVERY_MS = 30000;
+    constexpr float DEEP_BREATH_HALF_WIDTH = 11.0f, DEEP_BREATH_SHARE = 1.5f, FLY_HEIGHT = 16.0f, FLY_SPEED = 18.0f;
+    constexpr uint32 SWARM_EVERY_MS = 25000, SWARM_FIRST_MS = 8000, GUARD_EVERY_MS = 35000, GUARD_FIRST_MS = 15000;
+    constexpr uint8 SWARM_WHELPS = 4, SWARM_MOST = 10;
+    constexpr uint32 NOVA_GUARD_EVERY_MS = 12000, NOVA_GUARD_MS = 3000, IGNITE_EVERY_MS = 10000;
+    constexpr float NOVA_GUARD_RADIUS = 10.0f, NOVA_GUARD_SHARE = 0.35f, IGNITE_MORE = 1.10f, IGNITE_MOST = 2.0f;
+    constexpr uint32 ROAR_EVERY_MS = 20000, ROAR_FEAR_MS = 3000, ROAR_ERUPT_MS = 2500;
+    constexpr float ROAR_RADIUS = 5.0f, ROAR_SHARE = 0.35f;
+    constexpr uint8 ROAR_SPOTS = 6;
+    constexpr float FURY_DAMAGE = 1.5f, KNOCK_SPEED = 22.0f, KNOCK_UP = 8.0f;
+    constexpr uint32 SPELL_BELLOWING_ROAR = 18431;      // her lair's own: fears every enemy about her
+    constexpr uint32 SPELL_LOG_FLAME_BREATH = 18435, SPELL_LOG_TAIL_SWEEP = 68867, SPELL_LOG_WING_BUFFET = 18500;
+    constexpr uint32 SPELL_LOG_FIREBALL = 18392, SPELL_LOG_DEEP_BREATH = 17086, SPELL_LOG_BLAST_NOVA = 68958;
+
     // The bosses' words (each one yelled across the arena): the majors' as they enter, at each phase (the Champion's
     // weapons), at their enrage and as they fall.
     struct MajorLines
@@ -401,6 +458,12 @@ namespace
             "Enough games. The Executioner's Blade ends this!" },
           "THE FIREPIT ANSWERS! The whole arena burns with me!",
           "You... are the champions now. The crowd... is yours..." },
+        { { "So the Firepit throws me its little champions. Come closer, morsels. The brood is hungry.",
+            "You stand in MY lair now. Every ember in this pit is a child of mine." },
+          { "This dance bores me. I will burn you all from above!",
+            "ENOUGH! Now you will know the Broodmother's wrath! My brood, AWAKEN!", "" },
+          "I will not fall to vermin like you! BURN, ALL OF YOU!",
+          "The brood... will remember... this..." },
     };
     // The ladder's bosses (BOSSES, below): each one's own words as it enters and as it falls.
     struct LadderLines
@@ -461,8 +524,8 @@ namespace
             case 75: return MAJOR_MATRON;
             case 90: return MAJOR_WARDEN;
             case 100: return MAJOR_CHAMPION;
-            default: return wave >= 105 && IsCarnage(wave) ? uint8(MAJOR_CAPTAIN + ((wave - 105) / 15) % 5)
-                : MAJOR_NONE;
+            default: return wave >= 105 && IsCarnage(wave)
+                ? MAJOR_CYCLE[((wave - 105) / 15) % std::size(MAJOR_CYCLE)] : MAJOR_NONE;
         }
     }
 
@@ -906,6 +969,7 @@ namespace
         bool brittle = false;                           // the Colossus's Ironbreaker: Brittle, twice on the Brittle
         float soak = 0.0f;                              // a soak: this share split among everyone in it
         uint32 volley = 0;                              // Molten Eruption's rings of one call (one hit a Hero)
+        bool knock = false;                             // knocks those it strikes away from where it lands
     };
 
     struct Crack                                        // Cracked Earth's marked ground, then slowing ground
@@ -961,6 +1025,26 @@ namespace
         std::vector<ObjectGuid> ventMarkers;            // the walls' burning markers
         std::vector<ObjectGuid> cores;
         std::map<ObjectGuid, uint32> brittle;
+        // Onyxia's: her eggs, her flight, her brood's timers (ms to each), her Lair Guards' (to their next Blast Nova,
+        // their weapon's next ignition).
+        struct Clutch
+        {
+            Position at;
+            std::vector<ObjectGuid> eggs;
+            std::vector<Position> eggAt;
+            std::vector<ObjectGuid> markers;            // awake: its circle
+            uint32 hatchAt = 0;                         // run ms (0: asleep)
+        };
+        std::vector<Clutch> clutches;
+        bool airborne = false, breathing = false;
+        uint32 airMs = 0, fireballMs = 0, deepBreathMs = 0, swarmMs = 0, guardMs = 0, awakenMs = 0, roarMs = 0;
+        uint32 eruptMs = 0, breathReturnMs = 0, landMs = 0;
+        struct Guard
+        {
+            uint32 novaMs = 6000, igniteMs = IGNITE_EVERY_MS;
+            float ignited = 1.0f;
+        };
+        std::map<ObjectGuid, Guard> guards;
     };
 
     struct Fx                                           // a look to come (run ms), and the shake of those near
@@ -1898,6 +1982,10 @@ private:
         own->boss = spawn.boss;
         own->role = RoleOf(spawn.entry, spawn.boss);
         own->look = LookOf(spawn.entry, spawn.boss);
+        if (spawn.entry == NPC_ONYXIAN_WHELP)       // Onyxia's brood: many and frail, her guards stout
+            own->health *= WHELP_HEALTH;
+        else if (spawn.entry == NPC_LAIR_GUARD)
+            own->health *= LAIR_GUARD_HEALTH;
         if (spawn.boss && enemy->GetScriptName().rfind("boss_", 0) != 0
             && enemy->GetCreatureTemplate()->rank != CREATURE_ELITE_WORLDBOSS)
         {
@@ -2163,6 +2251,8 @@ private:
             attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), school, damage.GetAbsorb(),
                 damage.GetResist(), false, 0);
             Unit::DealDamage(attacker, hero, damage.GetDamage(), nullptr, SPELL_DIRECT_DAMAGE, school, spell, false);
+            if (blast.knock && hero->IsAlive())
+                hero->KnockbackFrom(at.GetPositionX(), at.GetPositionY(), KNOCK_SPEED, KNOCK_UP);
         }
     }
 
@@ -3200,10 +3290,22 @@ private:
             _major.deckhandMs = 15000;
             _major.strayMs = 5000;
         }
-        _carnageMs = IsCarnage(_wave) ? CARNAGE_MS : 0;
+        if (kind == MAJOR_ONYXIA)
+        {
+            _major.phase = 1;
+            _major.t1 = 7000;                           // Flame Breath
+            _major.t2 = 5000;                           // Tail Sweep
+            _major.t3 = 15000;                          // Wing Buffet
+            _major.awakenMs = AWAKEN_FIRST_MS;
+            _major.guardMs = GUARD_FIRST_MS;
+            if (Enemy* own = EnemyOf(boss))
+                own->health *= ONYXIA_HEALTH;
+            LayClutches();
+        }
+        _carnageMs = IsCarnage(_wave) ? (kind == MAJOR_ONYXIA ? ONYXIA_CARNAGE_MS : CARNAGE_MS) : 0;
         if (_carnageMs)
-            Announce("MARKED FOR CARNAGE: defeat " + boss->GetName() + " within 5 minutes, or the arena detonates!",
-                true);
+            Announce("MARKED FOR CARNAGE: defeat " + boss->GetName() + " within " + std::to_string(_carnageMs / 60000)
+                + " minutes, or the arena detonates!", true);
     }
 
     // Each update with a major boss: its phases (queued, never two at once), its enrage, its abilities.
@@ -3221,6 +3323,11 @@ private:
         {
             _major.stunUntil = 0;
             boss->SetControlled(false, UNIT_STATE_STUNNED);
+        }
+        if (_major.kind == MAJOR_ONYXIA)
+        {
+            OnyxiaTick(boss, diff);
+            return;
         }
         uint8 health = uint8(boss->GetHealthPct());
         while (!_major.thresholds.empty() && health <= _major.thresholds.front())
@@ -3469,6 +3576,482 @@ private:
         }
     }
 
+    // ---- Onyxia, the Broodmother of the Firepit -------------------------------------------------------------------
+
+    // Her brood: six clutches of eggs about the arena's edge, clear of the gates.
+    void LayClutches()
+    {
+        for (uint8 c = 0; c < CLUTCHES; ++c)
+        {
+            float angle = float(M_PI) / 4.0f + 2.0f * float(M_PI) * float(c) / float(CLUTCHES);
+            Major::Clutch clutch;
+            float cx = CENTER.GetPositionX() + CLUTCH_RADIUS * std::cos(angle);
+            float cy = CENTER.GetPositionY() + CLUTCH_RADIUS * std::sin(angle);
+            clutch.at = Position(cx, cy, FloorAt(cx, cy));
+            for (uint8 e = 0; e < CLUTCH_EGGS; ++e)
+            {
+                float a = 2.0f * float(M_PI) * float(e) / float(CLUTCH_EGGS) + frand(-0.3f, 0.3f);
+                float d = e ? CLUTCH_SPREAD * frand(0.7f, 1.0f) : 0.0f;
+                float x = cx + d * std::cos(a), y = cy + d * std::sin(a);
+                Position at(x, y, FloorAt(x, y));
+                if (GameObject* egg = Lay(GO_ONYXIAN_EGG, at, frand(0.0f, 2.0f * float(M_PI)), frand(0.9f, 1.2f)))
+                {
+                    clutch.eggs.push_back(egg->GetGUID());
+                    clutch.eggAt.push_back(at);
+                }
+            }
+            _major.clutches.push_back(clutch);
+        }
+    }
+
+    // Whelps out of the shell (or the gates) at `at`, each a step from it.
+    void Hatch(Position const& at, uint8 count)
+    {
+        for (uint8 i = 0; i < count; ++i)
+        {
+            float a = frand(0.0f, 2.0f * float(M_PI)), d = frand(0.5f, 2.0f);
+            float x = at.GetPositionX() + d * std::cos(a), y = at.GetPositionY() + d * std::sin(a);
+            Position spot(x, y, FloorAt(x, y), a);
+            SpawnOne(Spawn{ NPC_ONYXIAN_WHELP, false, 0, 0 }, &spot);
+        }
+    }
+
+    void DropEggs(Major::Clutch& clutch)
+    {
+        DeleteAll(clutch.eggs);
+        clutch.eggs.clear();
+        clutch.eggAt.clear();
+    }
+
+    // A clutch awakens: a soak circle on it, `ms` to crush it.
+    void Awaken(Major::Clutch& clutch, uint32 ms)
+    {
+        clutch.hatchAt = _runMs + ms;
+        Zone(clutch.markers, DECAL_CIRCLE, clutch.at, 0.0f, CLUTCH_SOAK, DECAL_SOAK, STYLE_RUNIC);
+    }
+
+    void AwakenOne()
+    {
+        std::vector<Major::Clutch*> asleep;
+        for (Major::Clutch& clutch : _major.clutches)
+            if (!clutch.hatchAt && !clutch.eggs.empty())
+                asleep.push_back(&clutch);
+        if (asleep.empty())
+            return;
+        Awaken(*asleep[urand(0, uint32(asleep.size()) - 1)], AWAKEN_MS);
+        Announce(std::string("BROOD AWAKENING: a clutch of eggs is hatching! Stand on it to crush it")
+            + (Living().size() >= 5 ? " (two Heroes)!" : "!"), true);
+    }
+
+    // Each update: eggs trodden on crack; an awakened clutch, its time up, is crushed or hatches.
+    void ClutchesTick()
+    {
+        std::vector<Player*> heroes = Living();
+        std::size_t need = heroes.size() >= 5 ? 2 : 1;
+        for (Major::Clutch& clutch : _major.clutches)
+        {
+            if (clutch.hatchAt)
+            {
+                if (_runMs < clutch.hatchAt)
+                    continue;
+                clutch.hatchAt = 0;
+                DeleteAll(clutch.markers);
+                clutch.markers.clear();
+                std::size_t on = std::count_if(heroes.begin(), heroes.end(), [&clutch](Player* hero)
+                    {
+                        return hero->GetExactDist2d(clutch.at.GetPositionX(), clutch.at.GetPositionY())
+                            <= CLUTCH_SOAK;
+                    });
+                if (on >= need)
+                {
+                    Look(clutch.at, SPELL_EXPLOSION_SMALL);
+                    Announce("The clutch is crushed!");
+                }
+                else
+                {
+                    for (Position const& at : clutch.eggAt)
+                        Hatch(at, HATCH_WHELPS);
+                    Announce("The clutch HATCHES: whelps swarm the arena!", true);
+                }
+                DropEggs(clutch);
+                continue;
+            }
+            for (std::size_t e = 0; e < clutch.eggs.size();)
+            {
+                Position const& at = clutch.eggAt[e];
+                Player* crusher = nullptr;
+                for (Player* hero : heroes)
+                    if (hero->GetExactDist2d(at.GetPositionX(), at.GetPositionY()) <= EGG_CRACK)
+                        crusher = hero;
+                if (!crusher)
+                {
+                    ++e;
+                    continue;
+                }
+                if (GameObject* egg = instance->GetGameObject(clutch.eggs[e]))
+                    egg->Delete();
+                Hatch(at, 1);
+                ChatHandler(crusher->GetSession()).SendNotification("You stepped on an egg: a whelp hatches!");
+                clutch.eggs.erase(clutch.eggs.begin() + e);
+                clutch.eggAt.erase(clutch.eggAt.begin() + e);
+            }
+        }
+        _major.clutches.erase(std::remove_if(_major.clutches.begin(), _major.clutches.end(),
+            [](Major::Clutch const& clutch) { return clutch.eggs.empty() && !clutch.hatchAt; }), _major.clutches.end());
+    }
+
+    // A gate's mouth, a few yards in.
+    Position GateMouth(uint8 gate)
+    {
+        Position const& g = GATES[gate % std::size(GATES)];
+        float a = std::atan2(CENTER.GetPositionY() - g.GetPositionY(), CENTER.GetPositionX() - g.GetPositionX());
+        float x = g.GetPositionX() + 6.0f * std::cos(a), y = g.GetPositionY() + 6.0f * std::sin(a);
+        return Position(x, y, FloorAt(x, y), a);
+    }
+
+    void Swarm()
+    {
+        uint8 count = uint8(std::min<std::size_t>(SWARM_MOST, SWARM_WHELPS + Living().size() - 1));
+        Hatch(GateMouth(0), uint8((count + 1) / 2));
+        Hatch(GateMouth(1), uint8(count / 2));
+        Announce("Whelps pour in from both gates!");
+    }
+
+    void CallGuard()
+    {
+        uint8 count = Living().size() >= 5 ? 2 : 1;
+        for (uint8 i = 0; i < count; ++i)
+        {
+            Position at = GateMouth(urand(0, 1));
+            SpawnOne(Spawn{ NPC_LAIR_GUARD, false, 0, 0 }, &at);
+        }
+        Announce(count > 1 ? "Two Onyxian Lair Guards enter the arena!" : "An Onyxian Lair Guard enters the arena!");
+    }
+
+    // The Lair Guards: their Blast Novas, their weapons igniting the longer they live.
+    void GuardsTick(uint32 diff)
+    {
+        for (auto it = _major.guards.begin(); it != _major.guards.end();)
+        {
+            Creature* guard = instance->GetCreature(it->first);
+            it = guard && guard->IsAlive() ? std::next(it) : _major.guards.erase(it);
+        }
+        for (ObjectGuid const& guid : _enemies)
+        {
+            Creature* guard = instance->GetCreature(guid);
+            if (!guard || !guard->IsAlive() || guard->GetEntry() != NPC_LAIR_GUARD)
+                continue;
+            Major::Guard& state = _major.guards[guid];
+            if (Due(state.novaMs, diff, NOVA_GUARD_EVERY_MS))
+            {
+                guard->SetControlled(true, UNIT_STATE_ROOT);
+                Blast nova = Circle(guard->GetPosition(), NOVA_GUARD_RADIUS, NOVA_GUARD_SHARE);
+                nova.nova = true;
+                nova.exact = true;
+                nova.log = SPELL_LOG_BLAST_NOVA;
+                Danger(guard, nova, NOVA_GUARD_MS);
+            }
+            if (Due(state.igniteMs, diff, IGNITE_EVERY_MS) && state.ignited < IGNITE_MOST)
+                if (Enemy* own = EnemyOf(guard))
+                {
+                    float more = std::min(IGNITE_MORE, IGNITE_MOST / state.ignited);
+                    state.ignited *= more;
+                    own->damage *= more;
+                }
+        }
+    }
+
+    // Flame Breath: a cone before her (the Fury: the whole half), rooted and facing her victim till it lands.
+    void FlameBreath(Creature* boss)
+    {
+        if (Unit* victim = boss->GetVictim())
+            boss->SetFacingToObject(victim);
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        Blast cone = Circle(boss->GetPosition(), _major.enraged ? BREATH_REACH + 5.0f : BREATH_REACH, BREATH_SHARE);
+        cone.shape = SHAPE_CONE;
+        cone.facing = boss->GetOrientation();
+        cone.halfArc = _major.enraged ? float(M_PI) / 2.0f : float(M_PI) / 6.0f;
+        cone.release = true;
+        cone.exact = true;
+        cone.log = SPELL_LOG_FLAME_BREATH;
+        Danger(boss, cone, BREATH_MS);
+        Announce(boss->GetName() + " draws in a FLAME BREATH: get out of the front!");
+    }
+
+    void TailSweep(Creature* boss)
+    {
+        Blast cone = Circle(boss->GetPosition(), SWEEP_REACH, SWEEP_SHARE);
+        cone.shape = SHAPE_CONE;
+        cone.facing = Position::NormalizeOrientation(boss->GetOrientation() + float(M_PI));
+        cone.halfArc = float(M_PI) / 4.0f;
+        cone.physical = true;
+        cone.exact = true;
+        cone.knock = true;
+        cone.log = SPELL_LOG_TAIL_SWEEP;
+        Danger(boss, cone, SWEEP_MS);
+    }
+
+    void WingBuffet(Creature* boss)
+    {
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        Blast buffet = Circle(boss->GetPosition(), BUFFET_RADIUS, BUFFET_SHARE);
+        buffet.nova = true;
+        buffet.physical = true;
+        buffet.exact = true;
+        buffet.knock = true;
+        buffet.log = SPELL_LOG_WING_BUFFET;
+        Danger(boss, buffet, BUFFET_MS);
+        Announce(boss->GetName() + " raises her wings: get away from her!");
+    }
+
+    // Deep Breath: a lane across the whole arena through its middle. In the air she flies to its edge first; on the
+    // ground (the Fury) she breathes along her facing.
+    void DeepBreath(Creature* boss, bool fromAir)
+    {
+        float angle = fromAir ? frand(0.0f, 2.0f * float(M_PI))
+            : Position::NormalizeOrientation(boss->GetOrientation() + float(M_PI));
+        float sx = CENTER.GetPositionX() + ARENA_RADIUS * std::cos(angle);
+        float sy = CENTER.GetPositionY() + ARENA_RADIUS * std::sin(angle);
+        if (fromAir)
+        {
+            float ex = CENTER.GetPositionX() + (ARENA_RADIUS - 6.0f) * std::cos(angle);
+            float ey = CENTER.GetPositionY() + (ARENA_RADIUS - 6.0f) * std::sin(angle);
+            boss->GetMotionMaster()->MovePoint(0, Position(ex, ey, CENTER.GetPositionZ() + FLY_HEIGHT),
+                FORCED_MOVEMENT_NONE, FLY_SPEED, false);
+            _major.breathing = true;
+            _major.breathReturnMs = DEEP_BREATH_MS + 1000;
+        }
+        else
+            boss->SetControlled(true, UNIT_STATE_ROOT);
+        Blast lane = Circle(Position(sx, sy, FloorAt(sx, sy)), DEEP_BREATH_HALF_WIDTH, DEEP_BREATH_SHARE);
+        lane.shape = SHAPE_LINE;
+        lane.facing = Position::NormalizeOrientation(angle + float(M_PI));
+        lane.length = ARENA_RADIUS * 2.0f;
+        lane.exact = true;
+        lane.release = !fromAir;
+        lane.log = SPELL_LOG_DEEP_BREATH;
+        Danger(boss, lane, DEEP_BREATH_MS);
+        boss->TextEmote(boss->GetName() + " takes in a DEEP BREATH...", nullptr, true);
+        Announce("DEEP BREATH: the whole lane burns, get to the sides!", true);
+    }
+
+    void Fireball(Creature* boss)
+    {
+        Player* hero = RandomHero();
+        if (!hero)
+            return;
+        Blast ball = Circle(hero->GetPosition(), FIREBALL_RADIUS, FIREBALL_SHARE);
+        ball.exact = true;
+        ball.log = SPELL_LOG_FIREBALL;
+        Danger(boss, ball, FIREBALL_MS);
+    }
+
+    void TakeOff(Creature* boss)
+    {
+        boss->Yell(MAJOR_LINES[MAJOR_ONYXIA].Phase[0], LANG_UNIVERSAL);
+        _major.phase = 2;
+        _major.airborne = true;
+        _major.airMs = AIR_MOST_MS;
+        _major.fireballMs = 4000;
+        _major.deepBreathMs = DEEP_BREATH_FIRST_MS;
+        _major.swarmMs = SWARM_FIRST_MS;
+        boss->AttackStop();
+        boss->SetReactState(REACT_PASSIVE);
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        boss->SetCanFly(true);
+        boss->SetDisableGravity(true);
+        boss->GetMotionMaster()->Clear();
+        boss->GetMotionMaster()->MoveTakeoff(0, Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
+            CENTER.GetPositionZ() + FLY_HEIGHT), FLY_SPEED);
+        Announce(boss->GetName() + " TAKES TO THE AIR: Fireballs, Deep Breaths and her brood. Ranged, bring her down!",
+            true);
+    }
+
+    void Land(Creature* boss)
+    {
+        boss->Yell(MAJOR_LINES[MAJOR_ONYXIA].Phase[1], LANG_UNIVERSAL);
+        _major.phase = 3;
+        _major.breathing = false;
+        _major.landMs = 3500;
+        boss->GetMotionMaster()->Clear();
+        boss->GetMotionMaster()->MoveLand(0, Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
+            FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY())), FLY_SPEED);
+        _major.t1 = 8000;
+        _major.t2 = 6000;
+        _major.t3 = 14000;
+        _major.roarMs = 9000;
+        bool any = false;
+        for (Major::Clutch& clutch : _major.clutches)
+            if (!clutch.hatchAt && !clutch.eggs.empty())
+            {
+                Awaken(clutch, BROOD_AWAKENS_MS);
+                any = true;
+            }
+        Announce(any ? "SHE LANDS, AND THE BROOD AWAKENS: every clutch is hatching, split up and crush them!"
+            : "She lands: the last of her fury!", true);
+    }
+
+    // Her landing done: on the ground again, back in the fight.
+    void Landed(Creature* boss)
+    {
+        _major.airborne = false;
+        boss->SetCanFly(false);
+        boss->SetDisableGravity(false);
+        boss->SetReactState(REACT_AGGRESSIVE);
+        boss->NearTeleportTo(boss->GetPositionX(), boss->GetPositionY(),
+            FloorAt(boss->GetPositionX(), boss->GetPositionY()), boss->GetOrientation());
+        Engage(boss);
+    }
+
+    // Bellowing Roar: every Hero feared; as it breaks, the floor erupts under them and about the arena.
+    void Roar(Creature* boss)
+    {
+        boss->HandleEmoteCommand(EMOTE_ONESHOT_ROAR);
+        for (Player* hero : Living())
+            if (!IsProtected(hero))
+                if (Aura* fear = boss->AddAura(SPELL_BELLOWING_ROAR, hero))
+                {
+                    fear->SetMaxDuration(int32(ROAR_FEAR_MS));
+                    fear->SetDuration(int32(ROAR_FEAR_MS));
+                }
+        _major.eruptMs = ROAR_FEAR_MS;
+        Announce(boss->GetName() + " lets out a BELLOWING ROAR: the floor will erupt as it breaks!", true);
+    }
+
+    void RoarEruptions(Creature* boss)
+    {
+        for (Player* hero : Living())
+        {
+            Blast spot = Circle(hero->GetPosition(), ROAR_RADIUS, ROAR_SHARE);
+            spot.exact = true;
+            spot.pool = true;
+            Danger(boss, spot, ROAR_ERUPT_MS);
+        }
+        for (uint8 i = 0; i < ROAR_SPOTS; ++i)
+        {
+            float a = frand(0.0f, 2.0f * float(M_PI)), d = frand(ARRIVAL_RADIUS, ARENA_RADIUS - 6.0f);
+            float x = CENTER.GetPositionX() + d * std::cos(a), y = CENTER.GetPositionY() + d * std::sin(a);
+            Blast spot = Circle(Position(x, y, FloorAt(x, y)), ROAR_RADIUS, ROAR_SHARE);
+            spot.exact = true;
+            spot.pool = true;
+            Danger(boss, spot, ROAR_ERUPT_MS);
+        }
+    }
+
+    void Fury(Creature* boss)
+    {
+        _major.enraged = true;
+        boss->Yell(MAJOR_LINES[MAJOR_ONYXIA].Enrage, LANG_UNIVERSAL);
+        if (Enemy* own = EnemyOf(boss))
+            own->damage *= FURY_DAMAGE;
+        if (Aura* aura = boss->AddAura(SPELL_ASHEN_EMPOWERMENT, boss))
+        {
+            aura->SetMaxDuration(int32(ONYXIA_CARNAGE_MS));
+            aura->SetDuration(int32(ONYXIA_CARNAGE_MS));
+        }
+        _major.deepBreathMs = 8000;
+        Announce("BROODMOTHER'S FURY: her breath sweeps half the arena, and the Deep Breath comes from the ground!",
+            true);
+    }
+
+    void OnyxiaTick(Creature* boss, uint32 diff)
+    {
+        uint8 health = uint8(boss->GetHealthPct());
+        bool group = Living().size() >= 5;
+        ClutchesTick();
+        GuardsTick(diff);
+        if (Due(_major.awakenMs, diff, AWAKEN_EVERY_MS))
+            AwakenOne();
+        switch (_major.phase)
+        {
+            case 1:
+                if (health <= AIR_AT)
+                {
+                    TakeOff(boss);
+                    break;
+                }
+                if (Due(_major.t1, diff, BREATH_EVERY_MS))
+                    FlameBreath(boss);
+                if (Due(_major.t2, diff, SWEEP_EVERY_MS))
+                    TailSweep(boss);
+                if (Due(_major.t3, diff, BUFFET_EVERY_MS))
+                    WingBuffet(boss);
+                break;
+            case 2:
+                _major.airMs = _major.airMs > diff ? _major.airMs - diff : 0;
+                if (_major.breathing)
+                {
+                    if (Due(_major.breathReturnMs, diff, 0))
+                    {
+                        _major.breathing = false;
+                        boss->GetMotionMaster()->MovePoint(0, Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
+                            CENTER.GetPositionZ() + FLY_HEIGHT), FORCED_MOVEMENT_NONE, FLY_SPEED, false);
+                    }
+                    break;
+                }
+                if (health <= LAND_AT || !_major.airMs)
+                {
+                    Land(boss);
+                    break;
+                }
+                if (Due(_major.deepBreathMs, diff, DEEP_BREATH_EVERY_MS))
+                    DeepBreath(boss, true);
+                else if (Due(_major.fireballMs, diff, group ? FIREBALL_GROUP_MS : FIREBALL_EVERY_MS))
+                    Fireball(boss);
+                if (Due(_major.swarmMs, diff, SWARM_EVERY_MS))
+                    Swarm();
+                if (Due(_major.guardMs, diff, GUARD_EVERY_MS))
+                    CallGuard();
+                break;
+            case 3:
+                if (_major.landMs)
+                {
+                    if (Due(_major.landMs, diff, 0))
+                        Landed(boss);
+                    break;
+                }
+                if (!_major.enraged && health <= FURY_AT)
+                    Fury(boss);
+                if (Due(_major.t1, diff, BREATH_EVERY_MS - 3000))
+                    FlameBreath(boss);
+                if (Due(_major.t2, diff, SWEEP_EVERY_MS - 2000))
+                    TailSweep(boss);
+                if (Due(_major.t3, diff, BUFFET_EVERY_MS - 4000))
+                    WingBuffet(boss);
+                if (Due(_major.roarMs, diff, ROAR_EVERY_MS))
+                    Roar(boss);
+                if (_major.eruptMs && Due(_major.eruptMs, diff, 0))
+                    RoarEruptions(boss);
+                if (Due(_major.guardMs, diff, GUARD_EVERY_MS))
+                    CallGuard();
+                if (_major.enraged && Due(_major.deepBreathMs, diff, FURY_BREATH_EVERY_MS))
+                    DeepBreath(boss, false);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Her end: her eggs gone, and if she fell from the air, down to the floor.
+    void EndOnyxia(Creature* boss)
+    {
+        for (Major::Clutch& clutch : _major.clutches)
+        {
+            DeleteAll(clutch.markers);
+            DeleteAll(clutch.eggs);
+        }
+        _major.clutches.clear();
+        if (boss && _major.airborne)
+        {
+            boss->SetCanFly(false);
+            boss->SetDisableGravity(false);
+            boss->NearTeleportTo(boss->GetPositionX(), boss->GetPositionY(),
+                FloorAt(boss->GetPositionX(), boss->GetPositionY()), boss->GetOrientation());
+        }
+        if (boss && boss->IsAlive())
+            boss->SetReactState(REACT_AGGRESSIVE);
+    }
+
     void StartPhase(Creature* boss)
     {
         uint8 index = _major.kind == MAJOR_CHAMPION ? _major.weapon : _major.phaseCount;
@@ -3674,6 +4257,8 @@ private:
             boss->SetControlled(false, UNIT_STATE_ROOT);
             boss->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE);
         }
+        if (_major.kind == MAJOR_ONYXIA)
+            EndOnyxia(boss);
         for (ObjectGuid const& guid : _major.edgeMarkers)
             if (GameObject* marker = instance->GetGameObject(guid))
                 marker->Delete();
@@ -4880,6 +5465,11 @@ private:
                 enemy->DespawnOrUnsummon(Milliseconds(CORPSE_MS));
                 continue;
             }
+            if (_major.airborne && guid == _major.guid)
+            {
+                alive.push_back(guid);                  // Onyxia in the air: her flight is her own
+                continue;
+            }
             if (enemy->GetExactDist2d(CENTER.GetPositionX(), CENTER.GetPositionY()) > ARENA_RADIUS
                 || enemy->GetPositionZ() > CENTER.GetPositionZ() + ARENA_HEIGHT)
             {
@@ -5937,7 +6527,8 @@ public:
 
 using namespace Acore::ChatCommands;
 
-// .firepit start [wave] (the GM's group, wherever they are), .firepit next, .firepit stop, and (any player)
+// .firepit [wave] or .firepit start [wave] (the GM's group, wherever they are, into a fresh run from that wave),
+// .firepit next, .firepit stop, and (any player)
 // .firepit gear <mix> [item level] [titan] [affixed]: a whole Fireforged set with the stat mix named, for
 // themselves (.additem rolls any of the nine).
 class titan_firepit_commands : public CommandScript
@@ -5953,6 +6544,7 @@ public:
             { "next", HandleNext, SEC_GAMEMASTER, Console::No },
             { "stop", HandleStop, SEC_GAMEMASTER, Console::No },
             { "gear", HandleGear, SEC_PLAYER, Console::No },       // anyone: a set for themselves
+            { "", HandleStart, SEC_GAMEMASTER, Console::No },      // .firepit 105: the same as .firepit start 105
         };
         static ChatCommandTable commandTable =
         {
