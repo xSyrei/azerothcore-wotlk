@@ -5,8 +5,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 ## 2026-12-07: Healers toned down
 
 - **The Healer role no longer gives 60% spell haste.** Your heals cast at their normal speed.
-- **Healer-role Heroes heal 40% less.** Everything you heal is cut, Legendary Rune heals and your pets' heals
-  included. Shields are unchanged.
+- **Healing spells and healer runes heal 40% less**, whatever your role: the healer's abilities (Chain Heal,
+  Flash Heal, Renew, Prayer of Mending and the rest) and every heal of a healer's Legendary Rune (Guiding Light,
+  the Seraphic Form, the Sanctified Paragon and the rest). A tank's or a damage dealer's own healing, like Death
+  Strike, leech or potions, is not cut. Shields are unchanged.
 - **No single heal can fill a health bar.** One heal, or one tick of a heal over time, now heals at most 40% of
   its target's maximum health. This counts for every Hero, whatever the role.
 

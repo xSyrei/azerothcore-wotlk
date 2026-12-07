@@ -22021,14 +22021,14 @@ namespace LegendaryRunes
         return StateOf(player).Debug;
     }
 
-    // A rune for healers (the Seraphic Form, Guiding Light, the Dawnbound Crusader ...); one for every role (the
-    // Sanctified Paragon) only while the Hero is in the Healer role.
+    // A rune for healers bound (the Seraphic Form, Guiding Light, the Dawnbound Crusader, the Sanctified Paragon ...),
+    // whatever the Hero's role: a role can be changed at will, the rune cannot be shed as easily.
     bool HoldsHealerRune(Player* player)
     {
-        uint8 healer = Wildcard::RoleMask(Wildcard::ROLE_HEALER), tank = Wildcard::RoleMask(Wildcard::ROLE_TANK);
+        uint8 healer = Wildcard::RoleMask(Wildcard::ROLE_HEALER);
         for (RuneDef const& rune : Catalog())
             if ((rune.Roles & healer) && player->HasAura(rune.Aura))
-                return !(rune.Roles & tank) || Wildcard::GetRole(player) == Wildcard::ROLE_HEALER;
+                return true;
         return false;
     }
 
