@@ -5938,7 +5938,7 @@ public:
 using namespace Acore::ChatCommands;
 
 // .firepit start [wave] (the GM's group, wherever they are), .firepit next, .firepit stop, and (any player)
-// .firepit gear <mix> [item level] [titan]: a whole Fireforged set with the stat mix named, for themselves (.additem
+// .firepit gear <mix> [item level] [titan] [affixed]: a whole Fireforged set with the stat mix named, for themselves (.additem
 // rolls any of the nine).
 class titan_firepit_commands : public CommandScript
 {
@@ -5984,7 +5984,7 @@ public:
     // A set for the mix: its armor (cloth, leather, mail or plate), the cloak, neck, two rings, two trinkets and the
     // mix's weapons, at the tier of the item level (the highest, 120, without one), Titanforged if asked.
     static bool HandleGear(ChatHandler* handler, std::string mixName, Optional<uint32> itemLevel,
-        Optional<std::string> titanforged)
+        Optional<std::string> first, Optional<std::string> second)
     {
         using namespace FirepitGear;
         struct Kit
@@ -5993,21 +5993,24 @@ public:
             Mix Stats;
             uint8 Armor;
             std::vector<uint32> Weapons;                // their first tiers' entries (PIECES)
+            Wildcard::Role Role;                        // the effects' pool (affixed)
+            bool Caster;
         };
+        using W = Wildcard::Role;
         static std::array<Kit, 13> const KITS = { {
-            { "melee", MIX_TIGER, 4, { 917591 } },              // strength and agility both, a Pyre Greatsword
-            { "tank", MIX_CHAMPION, 4, { 917406, 917332 } },    // defense, a Pyre Blade and Pyre Bulwark
-            { "bear", MIX_BEAR, 4, { 917406, 917332 } },        // Pyre Blade, Pyre Bulwark
-            { "champion", MIX_CHAMPION, 4, { 917406, 917332 } },
-            { "tiger", MIX_TIGER, 4, { 917591 } },              // Pyre Greatsword
-            { "monkey", MIX_MONKEY, 2, { 917517, 917517 } },    // two Pyre Daggers
-            { "hunt", MIX_HUNT, 3, { 917739, 917776 } },        // Pyre Halberd, Pyre Longbow
-            { "eagle", MIX_EAGLE, 3, { 917702, 917850 } },      // Pyre Staff, Pyre Wand
-            { "elder", MIX_ELDER, 3, { 917443, 917332 } },      // Pyre Mace, Pyre Bulwark
-            { "sorcerer", MIX_SORCERER, 1, { 917702, 917850 } },
-            { "caster", MIX_SORCERER, 1, { 917702, 917850 } },
-            { "owl", MIX_OWL, 1, { 917702, 917850 } },
-            { "healer", MIX_OWL, 1, { 917702, 917850 } },
+            { "melee", MIX_TIGER, 4, { 917591 }, W::ROLE_MELEE, false },           // a Pyre Greatsword
+            { "tank", MIX_CHAMPION, 4, { 917406, 917332 }, W::ROLE_TANK, false },  // Pyre Blade and Bulwark
+            { "bear", MIX_BEAR, 4, { 917406, 917332 }, W::ROLE_TANK, false },
+            { "champion", MIX_CHAMPION, 4, { 917406, 917332 }, W::ROLE_TANK, false },
+            { "tiger", MIX_TIGER, 4, { 917591 }, W::ROLE_MELEE, false },
+            { "monkey", MIX_MONKEY, 2, { 917517, 917517 }, W::ROLE_MELEE, false }, // two Pyre Daggers
+            { "hunt", MIX_HUNT, 3, { 917739, 917776 }, W::ROLE_RANGED, false },    // Pyre Halberd, Longbow
+            { "eagle", MIX_EAGLE, 3, { 917702, 917850 }, W::ROLE_RANGED, true },   // Pyre Staff, Pyre Wand
+            { "elder", MIX_ELDER, 3, { 917443, 917332 }, W::ROLE_HEALER, true },   // Pyre Mace, Bulwark
+            { "sorcerer", MIX_SORCERER, 1, { 917702, 917850 }, W::ROLE_RANGED, true },
+            { "caster", MIX_SORCERER, 1, { 917702, 917850 }, W::ROLE_RANGED, true },
+            { "owl", MIX_OWL, 1, { 917702, 917850 }, W::ROLE_HEALER, true },
+            { "healer", MIX_OWL, 1, { 917702, 917850 }, W::ROLE_HEALER, true },
         } };
         std::transform(mixName.begin(), mixName.end(), mixName.begin(), ::tolower);
         Kit const* kit = nullptr;
@@ -6016,8 +6019,8 @@ public:
                 kit = &each;
         if (!kit)
         {
-            handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-120] [titan]. Mixes: caster or "
-                "sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), melee or "
+            handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-120] [titan] [affixed]. Mixes: "
+                "caster or sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), melee or "
                 "tiger (agility, strength, stamina), tank or champion (strength, stamina, defense), elder "
                 "(stamina, intellect, mp5), eagle (stamina, intellect), monkey, hunt, bear.");
             return true;
@@ -6025,7 +6028,23 @@ public:
         uint32 const level = std::clamp<uint32>(itemLevel.value_or(FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP),
             FIRST_ITEM_LEVEL, FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP);
         uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
-        bool const titan = titanforged && !titanforged->empty();
+        // The words after it, either order: titan (Titanforged), affixed (every piece a bonus effect and a minor one).
+        bool titan = false, affixed = false;
+        for (Optional<std::string> word : { first, second })
+        {
+            if (!word)
+                continue;
+            std::transform(word->begin(), word->end(), word->begin(), ::tolower);
+            if (*word == "titan" || *word == "titanforged")
+                titan = true;
+            else if (*word == "affixed" || *word == "affix")
+                affixed = true;
+            else
+            {
+                handler->PSendSysMessage("Unknown option '{}': use titan and/or affixed.", *word);
+                return true;
+            }
+        }
 
         std::vector<uint32> firsts;
         for (Piece const& piece : PIECES)
@@ -6050,12 +6069,26 @@ public:
             }
             if (Item* item = player->StoreNewItem(dest, entry, true, -int32(SUFFIX[kit->Stats])))
             {
+                // Affixed: as an Epic spoil's, a bonus effect then a minor one (not the same effect), the kit's pool.
+                if (affixed)
+                {
+                    std::size_t slot = 0;
+                    int32 major = -1;
+                    if (uint32 enchant = Fireforged::RollEffect(player, uint8(kit->Role), kit->Caster, tier, false))
+                    {
+                        item->SetEnchantment(MODIFIER_SLOTS[slot++], enchant, 0, 0);
+                        major = Fireforged::EffectOfEnchant(enchant);
+                    }
+                    if (uint32 enchant = Fireforged::RollEffect(player, uint8(kit->Role), kit->Caster, tier, true,
+                        major))
+                        item->SetEnchantment(MODIFIER_SLOTS[slot], enchant, 0, 0);
+                }
                 player->SendNewItem(item, 1, true, false);
                 ++given;
             }
         }
-        handler->PSendSysMessage("Gave {} Fireforged pieces, item level {}.", given,
-            FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
+        handler->PSendSysMessage("Gave {} {}Fireforged pieces{}, item level {}.", given, titan ? "Titanforged " : "",
+            affixed ? " with effects" : "", FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
         return true;
     }
 

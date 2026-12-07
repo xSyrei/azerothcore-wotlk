@@ -1491,7 +1491,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Anyone**: `.firepit gear <mix> [item level] [titan]` gives the player a whole Fireforged set with that stat mix
   (`.additem` rolls any of the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate,
   greatsword), tank/champion (plate, sword and shield), elder, eagle, monkey, hunt, bear; its armor, cloak, neck, two
-  rings, two trinkets and weapons, at item level 120 unless given.
+  rings, two trinkets and weapons, at item level 120 unless given. `titan`: Titanforged pieces; `affixed` (either
+  order): every piece an Epic spoil's effects, a bonus effect and a minor one (`Fireforged::RollEffect`, from the
+  kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
 
 ### The test raid: Lord Marrowgar, supercharged (`.fpraid`)
 

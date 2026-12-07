@@ -6,8 +6,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 - **Any player can now type `.firepit gear <mix>`** to get a whole Fireforged set for themselves, no GM needed. Pick a
   stat mix: `caster`, `healer`, `melee`, `tank`, `elder`, `eagle`, `monkey`, `hunt` or `bear`. Add an item level
-  (12-120, 120 if left out) and `titan` for Titanforged pieces, for example `.firepit gear healer 100 titan`. You get
-  armor, cloak, neck, two rings, two trinkets and weapons.
+  (12-120, 120 if left out), `titan` for Titanforged pieces, and `affixed` to give every piece a bonus effect and a
+  minor effect, like an Epic Firepit drop (rolled for the mix's role). For example
+  `.firepit gear healer 100 titan affixed`. You get armor, cloak, neck, two rings, two trinkets and weapons.
 
 ## 2026-12-07: A test raid: Lord Marrowgar, supercharged
 
