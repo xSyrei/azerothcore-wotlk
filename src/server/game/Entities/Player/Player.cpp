@@ -1409,7 +1409,11 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
         return false;
     }
 
-    if (!GetSession()->HasPermission(rbac::RBAC_PERM_SKIP_CHECK_DISABLE_MAP) && sDisableMgr->IsDisabledFor(DISABLE_TYPE_MAP, mapid, this))
+    // Project Emberforge: a module's own instance for this player (the Firepit's test raid) is open even on a map
+    // closed to everyone else (InstanceOverride::Destination).
+    bool const sentByModule = InstanceOverride::Destination && InstanceOverride::Destination(this, mapid);
+    if (!sentByModule && !GetSession()->HasPermission(rbac::RBAC_PERM_SKIP_CHECK_DISABLE_MAP)
+        && sDisableMgr->IsDisabledFor(DISABLE_TYPE_MAP, mapid, this))
     {
         LOG_ERROR("entities.player", "Player ({}, name: {}) tried to enter a forbidden map {}", GetGUID().ToString(), GetName(), mapid);
         SendTransferAborted(mapid, TRANSFER_ABORT_MAP_NOT_ALLOWED);

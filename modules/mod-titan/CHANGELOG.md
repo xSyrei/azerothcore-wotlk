@@ -7,8 +7,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Marrowgar's new mechanics, floor markers and boss timers now work.** Until now the fight never really began: it
   was set up after Marrowgar had already spawned, so it never found him. You got a plain Marrowgar with none of the
   new mechanics, no markers on the floor and no timer bars.
-- **Everyone in the group now arrives.** Party members could be sent to their hearthstone instead of into the fight if
-  they still had an old Icecrown Citadel lock. `.fpraid` now clears those locks first.
+- **Everyone in the group now arrives.** Party members were turned away at the door because raids are still
+  closed to players, and only the GM was let through. The test raid now lets in everyone it brings. It also clears
+  any old Icecrown Citadel lock first. Raids stay closed otherwise.
 - **Marrowgar hits much harder.** Each melee swing is about 5,000 damage before armor, scaled by `.fpraid`'s damage
   multiplier (it used to be a few hundred).
 

@@ -1504,7 +1504,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   skipped: the core's `InstanceOverride::Destination` sends them to it, its `MaxPlayers` lets 40 in (both through the
   Firepit's), and the teleport is GM mode's. Every `.fpraid` is a new instance; the raid difficulty is set to 10
   normal. Each Hero's other ICC locks (any difficulty) and pending lock are dropped first, as the core would turn
-  them away at the door (`InstanceMap::AddPlayerToMap`, to their hearth).
+  them away at the door (`InstanceMap::AddPlayerToMap`, to their hearth). ICC stays closed (`titan_locked_raids.sql`);
+  `Player::TeleportTo` skips the map's disable for a player the core's `InstanceOverride::Destination` has an instance
+  for, as only GMs (`RBAC_PERM_SKIP_CHECK_DISABLE_MAP`) got past it before.
 - **Only Marrowgar.** The hallway's trash is taken away; his room's ice walls stay shut after he dies. An instance
   loads all its grids before `OnCreateMap`, so the raid's state is made there and the creatures already loaded are
   looked over then (Marrowgar found, the trash marked); any loaded later as they join the map.
