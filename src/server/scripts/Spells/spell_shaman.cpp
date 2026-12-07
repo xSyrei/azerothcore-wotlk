@@ -2154,7 +2154,20 @@ class spell_sha_windfury_weapon : public AuraScript
         bool mainHand = slot == EQUIPMENT_SLOT_MAINHAND;
         uint32 spellId = mainHand ? SPELL_SHAMAN_WINDFURY_ATTACK_MH : SPELL_SHAMAN_WINDFURY_ATTACK_OH;
 
+        // The attack power bonus of the rank on this weapon: the rank whose enchantment it holds (rank 1's if none).
         SpellInfo const* windfurySpellInfo = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_WINDFURY_WEAPON_R1);
+        for (SpellInfo const* rank = windfurySpellInfo; rank; rank = rank->GetNextRankSpell())
+        {
+            bool held = false;
+            uint32 enchantId = uint32(rank->Effects[EFFECT_0].MiscValue);
+            for (uint8 enchantSlot = 0; enchantSlot < MAX_ENCHANTMENT_SLOT && !held; ++enchantSlot)
+                held = item->GetEnchantmentId(EnchantmentSlot(enchantSlot)) == enchantId;
+            if (held)
+            {
+                windfurySpellInfo = rank;
+                break;
+            }
+        }
         int32 bonus = windfurySpellInfo ? windfurySpellInfo->Effects[EFFECT_1].CalcValue(player) : 0;
         bonus = int32(bonus * player->GetAttackTime(mainHand ? BASE_ATTACK : OFF_ATTACK) / 1000.f);
 

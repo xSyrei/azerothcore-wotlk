@@ -485,6 +485,21 @@ public:
                     if (effect.TargetA.GetTarget() == TARGET_UNIT_PET)
                         effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
                 break;
+            // Windfury Attack, main hand (25504) and off hand (33750): their weapon requirement, checked even on
+            // the imbue's triggered cast, left out swords, two-handed swords and polearms in the main hand and every
+            // two-hander in the off hand, so with Titan's Grip (or such a weapon) Windfury never struck. Any melee
+            // weapon, as the imbue itself goes on (Windfury Weapon's mask).
+            case 25504:
+            case 33750:
+                spellInfo->EquippedItemSubClassMask = (1 << ITEM_SUBCLASS_WEAPON_AXE) | (1 << ITEM_SUBCLASS_WEAPON_AXE2)
+                    | (1 << ITEM_SUBCLASS_WEAPON_MACE) | (1 << ITEM_SUBCLASS_WEAPON_MACE2)
+                    | (1 << ITEM_SUBCLASS_WEAPON_POLEARM) | (1 << ITEM_SUBCLASS_WEAPON_SWORD)
+                    | (1 << ITEM_SUBCLASS_WEAPON_SWORD2) | (1 << ITEM_SUBCLASS_WEAPON_STAFF)
+                    | (1 << ITEM_SUBCLASS_WEAPON_EXOTIC) | (1 << ITEM_SUBCLASS_WEAPON_EXOTIC2)
+                    | (1 << ITEM_SUBCLASS_WEAPON_FIST) | (1 << ITEM_SUBCLASS_WEAPON_MISC)
+                    | (1 << ITEM_SUBCLASS_WEAPON_DAGGER) | (1 << ITEM_SUBCLASS_WEAPON_SPEAR);
+                spellInfo->EquippedItemInventoryTypeMask = 0;
+                break;
             case SPELL_AMBUSH:
                 spellInfo->Attributes &= ~SPELL_ATTR0_ONLY_STEALTHED;
                 break;

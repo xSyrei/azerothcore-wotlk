@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Windfury Weapon fixed
+
+- **Windfury Weapon now strikes with any melee weapon.** Its extra attacks never fired with a sword, two-handed sword
+  or polearm in your main hand, or with any two-hander in your off hand (Titan's Grip). They now work with every
+  melee weapon the imbue goes on.
+- **Windfury's extra attacks now use your rank's attack power bonus.** They always used the first rank's (46 attack
+  power); a level 60 Hero's Windfury Weapon now adds 333.
+
 ## 2026-12-07: The Festering Host reworked
 
 - **Ghouls have no limit any more.** Every 2nd hit of your Frost Fever or Blood Plague raises a Festering Ghoul
