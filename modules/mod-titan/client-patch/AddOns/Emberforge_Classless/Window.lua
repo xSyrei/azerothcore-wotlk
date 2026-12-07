@@ -1410,19 +1410,19 @@ local function TreeView(parent, width, height)
     tree:SetHeight(height)
     local stepX = math.min(96, (width - 30 - TALENT_SIZE) / 3)
     local left = (width - 3 * stepX - TALENT_SIZE) / 2
+    -- The tree's art: Blizzard's four pieces (256 and 64 wide, 256 and 128 tall) show only their top-left 296 by 332
+    -- in the talent frame; below and right of that they are empty dark. That part is stretched over the whole tree.
+    local ART_W, ART_H = 296, 332
     tree.backgrounds = {}
-    for index, part in ipairs({ { "TopLeft", 0.8, 2 / 3 }, { "TopRight", 0.2, 2 / 3 }, { "BottomLeft", 0.8, 1 / 3 },
-        { "BottomRight", 0.2, 1 / 3 } }) do
+    for index, part in ipairs({ { "TopLeft", 256, 256 }, { "TopRight", ART_W - 256, 256 },
+        { "BottomLeft", 256, ART_H - 256 }, { "BottomRight", ART_W - 256, ART_H - 256 } }) do
         local texture = tree:CreateTexture(nil, "BACKGROUND")
-        texture:SetWidth(width * part[2])
-        texture:SetHeight(height * part[3])
+        texture:SetWidth(width * part[2] / ART_W)
+        texture:SetHeight(height * part[3] / ART_H)
+        texture:SetTexCoord(0, part[2] < 256 and part[2] / 64 or 1, 0, part[3] < 256 and part[3] / 128 or 1)
         texture.part = part[1]
         tree.backgrounds[index] = texture
     end
-    tree.backgrounds[1]:SetPoint("TOPLEFT")
-    tree.backgrounds[2]:SetPoint("TOPLEFT", tree.backgrounds[1], "TOPRIGHT")
-    tree.backgrounds[3]:SetPoint("TOPLEFT", tree.backgrounds[1], "BOTTOMLEFT")
-    tree.backgrounds[4]:SetPoint("TOPLEFT", tree.backgrounds[1], "BOTTOMRIGHT")
     local shade = tree:CreateTexture(nil, "BORDER")
     shade:SetTexture(ART .. "Shade")
     shade:SetAllPoints()
