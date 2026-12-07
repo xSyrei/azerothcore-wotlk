@@ -1496,14 +1496,18 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 
 `firepit_raid.cpp`. A GM's test of a raid boss at level 60:
 
-- **`.fpraid [health] [damage]`** (GM) takes the GM's group (10 at most; alive, out of combat, out of any instance)
-  into a fresh Icecrown Citadel 10 normal of its own, set down inside Lord Marrowgar's room. ICC's own entry rules
-  (level 80, a raid group) are skipped: the core's `InstanceOverride::Destination` (through the Firepit's) sends them
-  to it, and the teleport is GM mode's. Every `.fpraid` is a new instance; the raid difficulty is set to 10 normal.
+- **`.fpraid [health] [damage]`** (GM) takes the GM's whole party or raid (up to 40) into a fresh Icecrown Citadel 10
+  normal of its own, set down in rows of five inside Lord Marrowgar's room. Everyone comes as they are: the fallen
+  are brought back, everyone is taken out of combat, off any flight and out of any other instance (they return to
+  where the GM stood, or their hearth if the GM was in one too); only those offline, in a battleground or already
+  teleporting are left, and the GM is told who. ICC's own entry rules (level 80, a raid group, 10 players) are
+  skipped: the core's `InstanceOverride::Destination` sends them to it, its `MaxPlayers` lets 40 in (both through the
+  Firepit's), and the teleport is GM mode's. Every `.fpraid` is a new instance; the raid difficulty is set to 10
+  normal.
 - **Only Marrowgar.** The hallway's trash is taken away as it loads; his room's ice walls stay shut after he dies.
 - **Scaled as a dungeon** (Dungeon scaling above: the group's lowest level, its damage passes), but his health is
   set outright: **150 million** for a full 10, times `health` (1 unless given), by the group's size ((2 + Heroes) /
-  12: 5 get 58%, 87.5 million; one 25%, 37.5 million). All of the raid's damage times `damage` (1.5 unless given);
+  12: 5 get 58%, 87.5 million; one 25%, 37.5 million; 25 get 225%, 337.5 million). All of the raid's damage times `damage` (1.5 unless given);
   both from 0.01 to 20. His spells are never
   capped (Bone Storm, Coldflame, the Bone Spikes'), and only Saber Lash (a weapon's) is cut by his damage modifier.
   GMs in GM mode don't count for the level: test with `.gm off`.
@@ -1548,8 +1552,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   (`DecalLine`, `InRoom`), and runs from exactly there (`ColdflameLines` from a point). A frost circle under each
   Bone Prison, its 10 sec timer the shatter's; a red swirling circle where Grip's storm will spin; an arcane mark
   under each chained Hero, laid again each second, red while too far from their partner; Closing Grave's green
-  runic circle as it is now, and the plain one it closes to.
-- **Boss mods** (the `Emberforge_BossMods` add-on, prefix `EFBM`, fields split by `~`): a timer bar for every
+  runic circle as it is now, and the plain one it closes to. Decals lie on his room's floor (42.08, as the core's
+  Coldflame takes it) unless the map's height is within 1.5 yards of it; one the server can't create or add is logged
+  (`module`, "Firepit Raid: decal ...").
+- **Boss mods** (the `Emberforge_BossMods` add-on, prefix `EFBM`; shipped like every add-on, its own `--add` in the
+  launcher's `prepare-client.js`, fields split by `~`): a timer bar for every
   mechanic above, Bone Storm (from the one seen) and Berserk (10 min), soonest at the top, red under 5 sec; a raid
   warning style message and sound as each comes (Bone Shrapnel and Bone Chains only to those they're on). The server
   sends `B~id~ms~label~icon` (a bar), `X~id`, `W~text~rrggbb` and `E` (all cleared, as the fight begins and ends).

@@ -22,6 +22,7 @@
 #include "GameObject.h"
 #include "Group.h"
 #include "InstanceSaveMgr.h"
+#include "Log.h"
 #include "Map.h"
 #include "MapMgr.h"
 #include "ObjectAccessor.h"
@@ -42,16 +43,18 @@
 #include <unordered_map>
 #include <vector>
 
-// The Firepit's test raid (.fpraid, GM): the GM's group (10 at most) taken into a fresh Icecrown Citadel 10 (normal)
-// of its own, straight into Lord Marrowgar's room, whatever their level (the map's own entry rules aside: the core's
-// InstanceOverride::Destination sends them to it, through firepit.cpp's). Only Marrowgar is there: the hallway's
+// The Firepit's test raid (.fpraid, GM): the GM's whole party or raid (up to 40; the fallen brought back, everyone out
+// of combat, out of any instance or flight; only those offline, in a battleground or already teleporting left behind)
+// taken into a fresh Icecrown Citadel 10 (normal) of its own, straight into Lord Marrowgar's room, whatever their
+// level (the map's own entry rules aside: the core's InstanceOverride::Destination sends them to it and its
+// MaxPlayers lets them all in, through firepit.cpp's). Only Marrowgar is there: the hallway's
 // trash is gone, his room's ice walls stay shut, and the run ends with him (60 sec after he dies or the group wipes,
 // everyone is sent back where they stood, alive; a Hero who releases their spirit at once). Nothing drops, no
 // experience; each .fpraid is a new instance.
 //
 // The raid is scaled as a dungeon is (dungeon_scaling.cpp: the group's lowest level, its damage passes), then by
 // the test's: his health set outright, BOSS_HEALTH (150 million) for a full 10, times .fpraid's health (1 unless
-// given), by the group's size (GroupShare); all of the raid's damage DAMAGE_DEFAULT times (or .fpraid's). His spells
+// given), by the group's size (GroupShare: more than 10, more); all of the raid's damage DAMAGE_DEFAULT times (or .fpraid's). His spells
 // are not capped (dungeon_scaling's SpellCap), and his own (Bone Storm, Coldflame) not cut by his damage modifier
 // (only Saber Lash, a weapon's).
 //
@@ -94,7 +97,8 @@ namespace
     constexpr uint32 NPC_MARROWGAR = 36612;
     constexpr uint32 NPC_BONE_SPIKES[] = { 36619, 38711, 38712 };
     constexpr uint32 GO_ICEWALLS[] = { 201910, 201911 };     // his room's way on (opened as he dies)
-    constexpr uint8 MOST_PLAYERS = 10;
+    constexpr uint8 FULL_GROUP = 10;                // his health is BOSS_HEALTH for this many
+    constexpr uint8 MOST_PLAYERS = 40;              // a whole raid group (the instance lets them all in)
     constexpr float BOSS_HEALTH = 150000000.0f;     // his, a full 10's (whatever their level)
     constexpr float HEALTH_DEFAULT = 1.0f, DAMAGE_DEFAULT = 1.5f;
     constexpr float MULTIPLIER_LEAST = 0.01f, MULTIPLIER_MOST = 20.0f;
@@ -105,7 +109,9 @@ namespace
     constexpr float GATE_X = -337.0f;
     Position const ARRIVAL(-352.0f, 2211.0f, 42.6f, float(M_PI));
     constexpr float ARRIVAL_SPREAD = 2.5f;
+    constexpr uint8 ARRIVAL_ROW = 5;
     Position const ROOM_MIDDLE(-405.0f, 2211.0f, 42.1f, 0.0f);
+    constexpr float ROOM_FLOOR_Z = 42.08f, ROOM_FLOOR_SLACK = 1.5f;     // his spawn's height
 
     constexpr uint32 RETURN_MS = 60000;         // after the kill or the wipe
     constexpr uint32 IDLE_MS = 20 * 60000;      // no pull this long: everyone home
@@ -341,10 +347,10 @@ namespace
         std::vector<Blast> blasts;
     };
 
-    // A full 10 takes all of his health, fewer less: (2 + players) / 12 (5: 58%; one: 25%).
+    // A full 10 takes all of his health, fewer less, more more: (2 + players) / 12 (5: 58%; one: 25%; 25: 225%).
     float GroupShare(uint8 players)
     {
-        return float(2 + std::clamp<uint8>(players, 1, MOST_PLAYERS)) / float(2 + MOST_PLAYERS);
+        return float(2 + std::clamp<uint8>(players, 1, MOST_PLAYERS)) / float(2 + FULL_GROUP);
     }
 
     Raid* RaidOf(Map const* map)
@@ -424,10 +430,12 @@ namespace
         return picked;
     }
 
+    // The floor under a point: the map's height there if it is near his room's floor (flat, as the core's Coldflame
+    // takes it), else that floor (a height found under the room's floor or over it would hide the decal).
     float FloorAt(Map* map, Position const& at)
     {
-        float z = map->GetHeight(at.GetPositionX(), at.GetPositionY(), at.GetPositionZ() + 2.0f);
-        return std::fabs(z - at.GetPositionZ()) > 4.0f ? at.GetPositionZ() : z;
+        float z = map->GetHeight(at.GetPositionX(), at.GetPositionY(), ROOM_FLOOR_Z + 2.0f);
+        return std::fabs(z - ROOM_FLOOR_Z) > ROOM_FLOOR_SLACK ? ROOM_FLOOR_Z : z;
     }
 
     // A floor decal at its size (set before it joins the map: the client draws it at the size first sent).
@@ -438,6 +446,8 @@ namespace
             at.GetPositionX(), at.GetPositionY(), FloorAt(map, at) + DECAL_LIFT, facing,
             G3D::Quat(0.0f, 0.0f, std::sin(facing / 2.0f), std::cos(facing / 2.0f)), 100, GO_STATE_READY))
         {
+            LOG_ERROR("module", "Firepit Raid: decal {} not created at ({}, {}) on map {}", entry, at.GetPositionX(),
+                at.GetPositionY(), map->GetId());
             delete go;
             return nullptr;
         }
@@ -446,6 +456,8 @@ namespace
         go->SetSpawnedByDefault(false);
         if (!map->AddToMap(go))
         {
+            LOG_ERROR("module", "Firepit Raid: decal {} not added to map {} at ({}, {})", entry, map->GetId(),
+                at.GetPositionX(), at.GetPositionY());
             delete go;
             return nullptr;
         }
@@ -1366,6 +1378,12 @@ namespace FirepitRaid
         return raid ? raid->damage * (1.0f + raid->fury) : 1.0f;
     }
 
+    uint32 MaxPlayers(uint32 instanceId)
+    {
+        std::lock_guard guard(registryLock);
+        return setups.count(instanceId) ? MOST_PLAYERS : 0;
+    }
+
     uint32 Destination(Player* player, uint32 mapId)
     {
         if (mapId != MAP_ICC)
@@ -1378,38 +1396,71 @@ namespace FirepitRaid
 
 namespace
 {
-    // The GM's group (or the GM alone): online, alive, out of combat and of any instance, 10 at most.
-    bool Gather(Player* leader, std::vector<Player*>& members, std::string& why)
+    // The GM's whole group (or the GM alone), as they are: the fallen brought back, everyone out of combat and off any
+    // flight; only those offline, in a battleground or already on their way somewhere are left (named in `left`).
+    void Gather(Player* leader, std::vector<Player*>& members, std::string& left)
     {
         members.clear();
-        if (Group* group = leader->GetGroup())
+        std::vector<Player*> group;
+        if (Group* raidGroup = leader->GetGroup())
         {
-            for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-                if (Player* member = ref->GetSource(); member && member->IsInWorld() && member->GetSession())
-                    members.push_back(member);
+            for (GroupReference* ref = raidGroup->GetFirstMember(); ref; ref = ref->next())
+                if (Player* member = ref->GetSource())
+                    group.push_back(member);
         }
         else
-            members.push_back(leader);
-        if (members.size() > MOST_PLAYERS)
+            group.push_back(leader);
+        for (Player* member : group)
         {
-            why = "The test raid takes at most 10.";
-            return false;
-        }
-        for (Player* member : members)
-            if (!member->IsAlive() || member->IsInCombat() || member->GetMap()->Instanceable()
-                || member->IsBeingTeleported())
+            if (!member->IsInWorld() || !member->GetSession() || member->IsBeingTeleported()
+                || member->InBattleground() || members.size() >= MOST_PLAYERS)
             {
-                why = member->GetName() + " must be alive, out of combat and out of any instance.";
-                return false;
+                left += (left.empty() ? "" : ", ") + member->GetName();
+                continue;
             }
+            members.push_back(member);
+        }
+    }
+
+    // Where a Hero goes back to: where they stood, unless that was inside an instance (then where the GM stood, if
+    // not in one either; else their hearth).
+    bool HomeOf(Player* member, Player* leader, WorldLocation& home)
+    {
+        if (!member->GetMap()->Instanceable())
+            home = member->GetWorldLocation();
+        else if (!leader->GetMap()->Instanceable())
+            home = leader->GetWorldLocation();
+        else
+            return false;
         return true;
+    }
+
+    // Ready to go: alive, out of combat, off any flight.
+    void Ready(Player* member)
+    {
+        if (!member->IsAlive())
+        {
+            member->ResurrectPlayer(1.0f);
+            member->SpawnCorpseBones();
+        }
+        member->CombatStop(true);
+        if (member->IsInFlight())
+        {
+            member->GetMotionMaster()->MovementExpired();
+            member->CleanupAfterTaxiFlight();
+        }
     }
 
     bool StartRaid(Player* leader, float health, float damage, std::string& why)
     {
         std::vector<Player*> members;
-        if (!Gather(leader, members, why))
+        std::string left;
+        Gather(leader, members, left);
+        if (members.empty())
+        {
+            why = "No one in the group can go.";
             return false;
+        }
         uint32 instanceId = sMapMgr->GenerateInstanceId();
         if (!sInstanceSaveMgr->AddInstanceSave(MAP_ICC, instanceId, RAID_DIFFICULTY_10MAN_NORMAL))
         {
@@ -1424,10 +1475,17 @@ namespace
             setup.players = uint8(members.size());
             for (Player* member : members)
             {
-                homes[member->GetGUID()] = member->GetWorldLocation();
+                WorldLocation home;
+                if (HomeOf(member, leader, home))
+                    homes[member->GetGUID()] = home;
+                else
+                    homes.erase(member->GetGUID());
                 destinations[member->GetGUID()] = instanceId;
             }
         }
+        if (!left.empty())
+            ChatHandler(leader->GetSession()).PSendSysMessage("|cffff7f27Firepit Raid:|r left behind (offline, in a "
+                "battleground or already teleporting): {}.", left);
         // The map's difficulty is the entering player's (ICC's four share the map): 10 normal for everyone.
         if (Group* group = leader->GetGroup())
             group->SetRaidDifficulty(RAID_DIFFICULTY_10MAN_NORMAL);
@@ -1437,12 +1495,15 @@ namespace
             if (!member->GetGroup())
                 member->SendRaidDifficulty(false);
         }
-        // GM mode's teleport: the map's own rules (level 80, a raid group) not asked.
+        // GM mode's teleport: the map's own rules (level 80, a raid group) not asked; the instance lets in up to 40
+        // (FirepitRaid::MaxPlayers). Rows of five, facing him.
         for (std::size_t i = 0; i < members.size(); ++i)
         {
-            float offset = (float(i) - float(members.size() - 1) / 2.0f) * ARRIVAL_SPREAD;
-            members[i]->TeleportTo(MAP_ICC, ARRIVAL.GetPositionX() + (i % 2 ? 2.0f : 0.0f),
-                ARRIVAL.GetPositionY() + offset, ARRIVAL.GetPositionZ(), ARRIVAL.GetOrientation(), TELE_TO_GM_MODE);
+            Ready(members[i]);
+            float across = (float(i % ARRIVAL_ROW) - float(ARRIVAL_ROW - 1) / 2.0f) * ARRIVAL_SPREAD;
+            float back = float(i / ARRIVAL_ROW) * ARRIVAL_SPREAD;
+            members[i]->TeleportTo(MAP_ICC, ARRIVAL.GetPositionX() + back, ARRIVAL.GetPositionY() + across,
+                ARRIVAL.GetPositionZ(), ARRIVAL.GetOrientation(), TELE_TO_GM_MODE);
             ChatHandler(members[i]->GetSession()).PSendSysMessage("|cffff7f27Firepit Raid:|r Lord Marrowgar, "
                 "supercharged: {:.0f} million health, {:.2f}x damage. Nothing drops; you return 60 seconds after the "
                 "fight.", BOSS_HEALTH * health * GroupShare(uint8(members.size())) / 1000000.0f, damage);

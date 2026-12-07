@@ -783,8 +783,12 @@ namespace
 
     uint32 MaxPlayers(uint32 instanceId)
     {
-        std::lock_guard guard(registryLock);
-        return firepits.count(instanceId) ? MOST_PLAYERS : 0;
+        {
+            std::lock_guard guard(registryLock);
+            if (firepits.count(instanceId))
+                return MOST_PLAYERS;
+        }
+        return FirepitRaid::MaxPlayers(instanceId);
     }
 
     void SendAddon(Player* player, std::string const& payload)

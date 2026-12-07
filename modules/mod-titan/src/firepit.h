@@ -52,6 +52,9 @@ namespace FirepitRaid
     // The instance a player entering Icecrown Citadel goes to (the core's InstanceOverride::Destination, through
     // the Firepit's): 0 for the usual.
     uint32 Destination(Player* player, uint32 mapId);
+    // The players a .fpraid instance lets in (the core's InstanceOverride::MaxPlayers, through the Firepit's): a whole
+    // raid group; 0 for any other instance.
+    uint32 MaxPlayers(uint32 instanceId);
 }
 
 namespace DungeonScaling

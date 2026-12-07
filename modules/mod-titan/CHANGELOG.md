@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: The test raid takes your whole group
+
+- **`.fpraid` now brings the GM's entire party or raid, up to 40.** Nobody needs to get ready first: anyone dead is
+  brought back, and anyone in combat, on a flight or in another instance comes along. Only players who are offline,
+  in a battleground or already teleporting stay behind, and the GM is told who. Marrowgar's health grows past 10
+  players (337.5 million for 25).
+
 ## 2026-12-07: Marrowgar gets meaner, and boss timers
 
 - **Lord Marrowgar's test fight has nine new mechanics.** Some lock you down:
