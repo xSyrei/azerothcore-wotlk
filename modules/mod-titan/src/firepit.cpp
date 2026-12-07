@@ -5938,8 +5938,8 @@ public:
 using namespace Acore::ChatCommands;
 
 // .firepit start [wave] (the GM's group, wherever they are), .firepit next, .firepit stop, and (any player)
-// .firepit gear <mix> [item level] [titan] [affixed]: a whole Fireforged set with the stat mix named, for themselves (.additem
-// rolls any of the nine).
+// .firepit gear <mix> [item level] [titan] [affixed]: a whole Fireforged set with the stat mix named, for
+// themselves (.additem rolls any of the nine).
 class titan_firepit_commands : public CommandScript
 {
 public:
@@ -6020,8 +6020,8 @@ public:
         if (!kit)
         {
             handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-120] [titan] [affixed]. Mixes: "
-                "caster or sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), melee or "
-                "tiger (agility, strength, stamina), tank or champion (strength, stamina, defense), elder "
+                "caster or sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), "
+                "melee or tiger (agility, strength, stamina), tank or champion (strength, stamina, defense), elder "
                 "(stamina, intellect, mp5), eagle (stamina, intellect), monkey, hunt, bear.");
             return true;
         }
