@@ -2,33 +2,27 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-07: A ready check before the test raid
+## 2026-12-07: A test raid: Lord Marrowgar, supercharged
 
-- **`.fpraid` now starts a ready check.** Everyone in the group gets a Ready / Not Ready popup, just like queuing the
-  Firepit as a group, and has 40 seconds to answer. Once everyone is ready, the whole group goes in together. If
-  anyone says not ready, or time runs out, nobody goes. A GM on their own still goes straight in.
-
-## 2026-12-07: The Marrowgar test fight actually starts
-
-- **Marrowgar's new mechanics, floor markers and boss timers now work.** Until now the fight never really began: it
-  was set up after Marrowgar had already spawned, so it never found him. You got a plain Marrowgar with none of the
-  new mechanics, no markers on the floor and no timer bars.
-- **Everyone in the group now arrives.** Party members were turned away at the door because raids are still
-  closed to players, and only the GM was let through. The test raid now lets in everyone it brings. It also clears
-  any old Icecrown Citadel lock first. Raids stay closed otherwise.
-- **Marrowgar hits much harder.** Each melee swing is about 5,000 damage before armor, scaled by `.fpraid`'s damage
-  multiplier (it used to be a few hundred).
-
-## 2026-12-07: The test raid takes your whole group
-
-- **`.fpraid` now brings the GM's entire party or raid, up to 40.** Nobody needs to get ready first: anyone dead is
-  brought back, and anyone in combat, on a flight or in another instance comes along. Only players who are offline,
-  in a battleground or already teleporting stay behind, and the GM is told who. Marrowgar's health grows past 10
-  players (337.5 million for 25).
-
-## 2026-12-07: Marrowgar gets meaner, and boss timers
-
-- **Lord Marrowgar's test fight has nine new mechanics.** Some lock you down:
+- **GMs can now take their whole group into a raid test.** `.fpraid` takes the GM's party or raid (up to 40, any
+  level) straight into Lord Marrowgar's room in Icecrown Citadel, scaled to the group's level. Only Marrowgar is there.
+- **A ready check first.** Everyone gets a Ready / Not Ready popup, just like queuing the Firepit as a group, and has
+  40 seconds to answer. Once everyone is ready, the whole group goes in together, wherever they are: anyone dead is
+  brought back, and anyone in combat, on a flight or in another instance comes along. If anyone says not ready, or time
+  runs out, nobody goes. Players who are offline, in a battleground or already teleporting aren't asked, and the GM is
+  told who. A GM on their own goes straight in.
+- **Built to be brutal:** 150 million health for a group of 10, more for bigger groups (337.5 million for 25), and
+  melee swings of about 5,000 before armor.
+- **His fight is the one you know, with everything turned up:**
+  - Bone Spikes come twice as often, even during Bone Storm.
+  - **Coldflame Nova**: when his bones blaze, eight lines of Coldflame burst out from him.
+  - **Storm Surge**: Bone Storm leaves extra Coldflame crosses wherever he goes.
+  - **Bone Shrapnel**: red circles appear under three of you. Get out within 3 seconds.
+  - **Splintering Spikes**: a Bone Spike you break bursts 3 seconds later. Step away.
+  - **Splintered Fury**: at 75%, 50% and 25% health he hits harder and shakes the room. Get into the green circle
+    around him within 4 seconds, then dodge the Coldflame that follows.
+  - **Death Throes**: under 20%, Bone Shrapnel comes twice as often, on five of you.
+- **And nine new mechanics.** Some lock you down:
   - **Bone Prison**: two of you are frozen in ice. Break them out within 10 seconds, or the prison shatters and hits
     everyone hard, the one inside hardest.
   - **Marrow Shackles**: a red circle appears around him. Get out fast: 1.5 seconds later everyone is rooted, and then
@@ -50,21 +44,6 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **New add-on: Emberforge Boss Mods.** Timer bars count down to each mechanic, Bone Storm and Berserk, and turn red
   in the last 5 seconds. A warning flashes on screen as each one hits. Type `/efbm move` to drag the bars, and
   `/efbm test` to see them.
-
-## 2026-12-07: A test raid: Lord Marrowgar, supercharged
-
-- **GMs can now take a group into a raid test.** `.fpraid` takes the GM's group (up to 10, any level) straight into
-  Lord Marrowgar's room in Icecrown Citadel, scaled to the group's level. Only Marrowgar is there, and he's built to be
-  brutal: 150 million health for a full group of 10, and far more damage than any Firepit boss.
-- **His fight is the one you know, with everything turned up:**
-  - Bone Spikes come twice as often, even during Bone Storm.
-  - **Coldflame Nova**: when his bones blaze, eight lines of Coldflame burst out from him.
-  - **Storm Surge**: Bone Storm leaves extra Coldflame crosses wherever he goes.
-  - **Bone Shrapnel**: red circles appear under three of you. Get out within 3 seconds.
-  - **Splintering Spikes**: a Bone Spike you break bursts 3 seconds later. Step away.
-  - **Splintered Fury**: at 75%, 50% and 25% health he hits harder and shakes the room. Get into the green circle
-    around him within 4 seconds, then dodge the Coldflame that follows.
-  - **Death Throes**: under 20%, Bone Shrapnel comes twice as often, on five of you.
 - **It's a test.** Nothing drops. A minute after he dies or you wipe, everyone is sent back where they started, alive.
 
 ## 2026-12-07: The Firepit fights the whole party
