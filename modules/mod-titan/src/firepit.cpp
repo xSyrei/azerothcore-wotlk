@@ -5740,7 +5740,8 @@ public:
 
 using namespace Acore::ChatCommands;
 
-// .firepit start [wave] (the GM's group, wherever they are), .firepit next, .firepit stop.
+// .firepit start [wave] (the GM's group, wherever they are), .firepit next, .firepit stop, and .firepit gear <mix>
+// [item level] [titan]: a whole Fireforged set with the stat mix named (.additem rolls any of the nine).
 class titan_firepit_commands : public CommandScript
 {
 public:
@@ -5753,6 +5754,7 @@ public:
             { "start", HandleStart, SEC_GAMEMASTER, Console::No },
             { "next", HandleNext, SEC_GAMEMASTER, Console::No },
             { "stop", HandleStop, SEC_GAMEMASTER, Console::No },
+            { "gear", HandleGear, SEC_GAMEMASTER, Console::No },
         };
         static ChatCommandTable commandTable =
         {
@@ -5778,6 +5780,81 @@ public:
             return true;
         }
         run->SkipWave();
+        return true;
+    }
+
+    // A set for the mix: its armor (cloth, leather, mail or plate), the cloak, neck, two rings, two trinkets and the
+    // mix's weapons, at the tier of the item level (the highest, 120, without one), Titanforged if asked.
+    static bool HandleGear(ChatHandler* handler, std::string mixName, Optional<uint32> itemLevel,
+        Optional<std::string> titanforged)
+    {
+        using namespace FirepitGear;
+        struct Kit
+        {
+            char const* Name;
+            Mix Stats;
+            uint8 Armor;
+            std::vector<uint32> Weapons;                // their first tiers' entries (PIECES)
+        };
+        static std::array<Kit, 11> const KITS = { {
+            { "bear", MIX_BEAR, 4, { 917406, 917332 } },        // Pyre Blade, Pyre Bulwark
+            { "champion", MIX_CHAMPION, 4, { 917406, 917332 } },
+            { "tiger", MIX_TIGER, 4, { 917591 } },              // Pyre Greatsword
+            { "monkey", MIX_MONKEY, 2, { 917517, 917517 } },    // two Pyre Daggers
+            { "hunt", MIX_HUNT, 3, { 917739, 917776 } },        // Pyre Halberd, Pyre Longbow
+            { "eagle", MIX_EAGLE, 3, { 917702, 917850 } },      // Pyre Staff, Pyre Wand
+            { "elder", MIX_ELDER, 3, { 917443, 917332 } },      // Pyre Mace, Pyre Bulwark
+            { "sorcerer", MIX_SORCERER, 1, { 917702, 917850 } },
+            { "caster", MIX_SORCERER, 1, { 917702, 917850 } },
+            { "owl", MIX_OWL, 1, { 917702, 917850 } },
+            { "healer", MIX_OWL, 1, { 917702, 917850 } },
+        } };
+        std::transform(mixName.begin(), mixName.end(), mixName.begin(), ::tolower);
+        Kit const* kit = nullptr;
+        for (Kit const& each : KITS)
+            if (mixName == each.Name)
+                kit = &each;
+        if (!kit)
+        {
+            handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-120] [titan]. Mixes: caster or "
+                "sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), elder "
+                "(stamina, intellect, mp5), eagle (stamina, intellect), monkey, tiger, hunt, bear, champion.");
+            return true;
+        }
+        uint32 const level = std::clamp<uint32>(itemLevel.value_or(FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP),
+            FIRST_ITEM_LEVEL, FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP);
+        uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
+        bool const titan = titanforged && !titanforged->empty();
+
+        std::vector<uint32> firsts;
+        for (Piece const& piece : PIECES)
+            if (piece.ArmorType == kit->Armor)
+                firsts.push_back(piece.First);
+        // The cloak, the neck, two rings and two trinkets.
+        firsts.insert(firsts.end(), { 917184, 917221, 917258, 917258, 917295, 917295 });
+        firsts.insert(firsts.end(), kit->Weapons.begin(), kit->Weapons.end());
+
+        Player* player = handler->GetSession()->GetPlayer();
+        uint32 given = 0;
+        for (uint32 first : firsts)
+        {
+            uint32 entry = first + tier + (titan ? TITAN_OFFSET : 0);
+            if (!sObjectMgr->GetItemTemplate(entry))
+                entry = first + tier;
+            ItemPosCountVec dest;
+            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
+            {
+                handler->SendSysMessage("Your bags are full.");
+                break;
+            }
+            if (Item* item = player->StoreNewItem(dest, entry, true, -int32(SUFFIX[kit->Stats])))
+            {
+                player->SendNewItem(item, 1, true, false);
+                ++given;
+            }
+        }
+        handler->PSendSysMessage("Gave {} Fireforged pieces, item level {}.", given,
+            FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
         return true;
     }
 

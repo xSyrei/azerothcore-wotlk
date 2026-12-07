@@ -1479,6 +1479,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   opens the last results.
 - **GM**: `.firepit start [wave]` (the GM's group wherever they are, from that wave), `.firepit next` (the next wave
   now), `.firepit stop` (the run ends). GMs in GM mode do not count as standing: test with `.gm off`.
+  `.firepit gear <mix> [item level] [titan]` gives a whole Fireforged set with that stat mix (`.additem` rolls any of
+  the nine): caster/sorcerer, healer/owl, elder, eagle (cloth or mail, staff and wand), monkey, tiger, hunt, bear,
+  champion; its armor, cloak, neck, two rings, two trinkets and weapons, at item level 120 unless given.
 
 ## The Void Elf
 
