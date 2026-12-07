@@ -83,7 +83,7 @@ function IsPartyLeader() return leader end
 local sent, popups = {}, {}
 function SendAddonMessage(prefix, message) sent[#sent + 1] = message end
 StaticPopupDialogs = {}
-function StaticPopup_Show(which, text) popups[#popups + 1] = { which, text } end
+function StaticPopup_Show(which, text, extra) popups[#popups + 1] = { which, text, extra } end
 function StaticPopup_Hide(which) popups.hidden = which end
 function ShowUIPanel(frame) frame:Show(); if frame.scripts.OnShow then frame.scripts.OnShow(frame) end end
 function HideUIPanel(frame) frame:Hide() end
@@ -180,6 +180,16 @@ StaticPopupDialogs.EMBERFORGE_FIREPIT_PROPOSAL.OnAccept()
 check(sent[#sent] == "ACCEPT", "accepting tells the server")
 server("QG")
 check(not debug.finder.shown and popups.hidden == "EMBERFORGE_FIREPIT_PROPOSAL", "going in closes the queue")
+leader = true
+
+leader = false
+server("QP,Gamemaster,4,40,1,Lord Marrowgar's test raid")
+check(popups[#popups][1] == "EMBERFORGE_FIREPIT_RAID_PROPOSAL" and popups[#popups][2] == "Gamemaster"
+    and popups[#popups][3] == "Lord Marrowgar's test raid", "a test raid's ready check has its own popup")
+StaticPopupDialogs.EMBERFORGE_FIREPIT_RAID_PROPOSAL.OnAccept()
+check(sent[#sent] == "ACCEPT", "readying up tells the server")
+server("QC,Healer declined.")
+check(popups.hidden == "EMBERFORGE_FIREPIT_PROPOSAL", "a cancelled ready check closes its popup")
 leader = true
 
 MiniMapLFGFrame.scripts.OnClick(MiniMapLFGFrame, "LeftButton")

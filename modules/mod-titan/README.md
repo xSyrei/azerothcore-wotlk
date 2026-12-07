@@ -1496,8 +1496,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 
 `firepit_raid.cpp`. A GM's test of a raid boss at level 60:
 
-- **`.fpraid [health] [damage]`** (GM) takes the GM's whole party or raid (up to 40) into a fresh Icecrown Citadel 10
-  normal of its own, set down in rows of five inside Lord Marrowgar's room. Everyone comes as they are: the fallen
+- **`.fpraid [health] [damage]`** (GM) asks first: the GM's group gets the Firepit's ready check (`Firepit::Propose`,
+  the queue's own proposal: 40 sec, QP with a sixth field naming it, so Emberforge_Firepit shows a Ready / Not
+  Ready popup of its own; a decline or the time running out cancels it, and the GM is told who was not asked).
+  Once all have readied, it takes the group as it is then (the GM alone: at once), the whole party or raid (up to
+  40), into a fresh Icecrown Citadel 10 normal of its own, set down in rows of five inside Lord Marrowgar's room. Everyone comes as they are: the fallen
   are brought back, everyone is taken out of combat, off any flight and out of any other instance (they return to
   where the GM stood, or their hearth if the GM was in one too); only those offline, in a battleground or already
   teleporting are left, and the GM is told who. ICC's own entry rules (level 80, a raid group, 10 players) are

@@ -54,6 +54,7 @@
 #include <random>
 #include "WorldSession.h"
 #include <algorithm>
+#include <functional>
 #include <array>
 #include <cmath>
 #include <map>
@@ -5348,6 +5349,7 @@ namespace
         std::vector<ObjectGuid> members;
         std::unordered_map<ObjectGuid, uint8> answers;      // 0 waiting, 1 accepted, 2 declined
         uint32 expiresAt = 0;
+        std::function<bool(Player*, std::string&)> start;  // not a run: what all accepting starts (Firepit::Propose)
     };
     std::unordered_map<ObjectGuid, Proposal> proposals;      // by leader
 
@@ -5478,7 +5480,10 @@ namespace
         // Everyone in: the group as it is now goes.
         Player* lead = ObjectAccessor::FindConnectedPlayer(leader);
         std::string why = "The group's leader is gone.";
-        if (lead && StartRun(lead, proposal.startWave, true, why))
+        bool started = false;
+        if (lead)
+            started = proposal.start ? proposal.start(lead, why) : StartRun(lead, proposal.startWave, true, why);
+        if (started)
         {
             ToMembers(proposal, "QG");
             proposals.erase(leader);
@@ -5548,6 +5553,34 @@ namespace
         for (ObjectGuid const& leader : expired)
             CancelProposal(leader, "Not everyone accepted in time.");
     }
+}
+
+bool Firepit::Propose(Player* leader, std::vector<Player*> const& members, std::string const& what,
+    std::function<bool(Player* leader, std::string& why)> start, std::string& why)
+{
+    std::vector<Player*> asked = members;
+    if (std::find(asked.begin(), asked.end(), leader) == asked.end())
+        asked.insert(asked.begin(), leader);
+    for (Player* member : asked)
+        if (ProposalOf(member->GetGUID()))
+        {
+            why = member->GetName() + " is already being asked (a Firepit queue or a test raid).";
+            return false;
+        }
+    Proposal& proposal = proposals[leader->GetGUID()];
+    proposal.expiresAt = GameTime::GetGameTimeMS().count() + PROPOSAL_MS;
+    proposal.start = std::move(start);
+    for (Player* member : asked)
+    {
+        proposal.members.push_back(member->GetGUID());
+        proposal.answers[member->GetGUID()] = member == leader ? 1 : 0;
+    }
+    ToMembers(proposal, "QP," + Clean(leader->GetName()) + ',' + std::to_string(asked.size()) + ','
+        + std::to_string(PROPOSAL_MS / 1000) + ",1," + Clean(what));
+    for (Player* member : asked)
+        ToMembers(proposal, "QA," + Clean(member->GetName()) + ',' + std::to_string(proposal.answers[
+            member->GetGUID()]));
+    return true;
 }
 
 float Firepit::HealthMultiplier(Creature const* creature)

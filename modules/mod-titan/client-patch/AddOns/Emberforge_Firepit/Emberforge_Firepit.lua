@@ -19,7 +19,8 @@
 --   OPEN  open the queue (the Firepit Keeper sent you)
 --   S,<best solo>,<duo>,<trio>,<group>,<in a proposal 0|1>,<level it opens at>,<latest start wave>   then each
 --     bracket's leaderboard: L,<bracket 1-4>,<rank>,<name>,<wave>,<group size> ... LE
---   QP,<leader>,<Heroes>,<sec>,<start wave>   your group's leader queued: accept or decline
+--   QP,<leader>,<Heroes>,<sec>,<start wave>[,<what>]   your group's leader queued: accept or decline (with <what>:
+--     not the Firepit but that, e.g. .fpraid's test raid, on its own popup)
 --   QA,<name>,<0 waiting|1 accepted|2 declined>    QC,<why>   the queue ended    QG   everyone accepted: going in
 -- To the server: STATE, QUEUE[,<start wave>] (alone: straight in; a leader: the group is asked), ACCEPT, DECLINE,
 -- LEAVE, EXIT (the eye's Teleport out: home, where you came in from).
@@ -1054,6 +1055,22 @@ StaticPopupDialogs["EMBERFORGE_FIREPIT_PROPOSAL"] = {
     whileDead = 1,
     hideOnEscape = 0,
 }
+-- The same ready check for something else (.fpraid's test raid: QP's <what>).
+StaticPopupDialogs["EMBERFORGE_FIREPIT_RAID_PROPOSAL"] = {
+    text = "%s is taking your group into %s. Ready?",
+    button1 = READY or "Ready",
+    button2 = NOT_READY or "Not Ready",
+    OnAccept = StaticPopupDialogs["EMBERFORGE_FIREPIT_PROPOSAL"].OnAccept,
+    OnCancel = StaticPopupDialogs["EMBERFORGE_FIREPIT_PROPOSAL"].OnCancel,
+    timeout = 40,
+    whileDead = 1,
+    hideOnEscape = 0,
+}
+
+local function HideProposals()
+    StaticPopup_Hide("EMBERFORGE_FIREPIT_RAID_PROPOSAL")
+    StaticPopup_Hide("EMBERFORGE_FIREPIT_PROPOSAL")
+end
 
 -- In the group finder's place (it and Player vs. Player close; their tabs follow this window).
 local function OpenFinder()
@@ -1085,23 +1102,30 @@ local function OnQueueMessage(kind, fields)
         table.insert(board[bracket], { rank = tonumber(fields[3]) or 0, name = fields[4] or "?",
             wave = tonumber(fields[5]) or 0, size = tonumber(fields[6]) or 1 })
     elseif kind == "QP" then
+        local what = fields[6] ~= "" and fields[6] or nil
         queue.state, queue.leader, queue.why, queue.answers = "proposal", fields[2], nil, {}
+        queue.what = what
         if fields[2] ~= UnitName("player") then
             if PlaySound then
                 PlaySound("ReadyCheck")
             end
-            local from = tonumber(fields[5]) or 1
-            StaticPopup_Show("EMBERFORGE_FIREPIT_PROPOSAL", fields[2], from > 1 and (" from wave " .. from) or "")
+            if what then
+                StaticPopup_Show("EMBERFORGE_FIREPIT_RAID_PROPOSAL", fields[2], what)
+            else
+                local from = tonumber(fields[5]) or 1
+                StaticPopup_Show("EMBERFORGE_FIREPIT_PROPOSAL", fields[2], from > 1 and (" from wave " .. from) or "")
+            end
         end
     elseif kind == "QA" then
         queue.answers[fields[2] or "?"] = tonumber(fields[3]) or 0
     elseif kind == "QC" then
-        queue.state, queue.answers, queue.why = nil, {}, fields[2]
-        StaticPopup_Hide("EMBERFORGE_FIREPIT_PROPOSAL")
-        DEFAULT_CHAT_FRAME:AddMessage("|cffff7f2aThe Firepit:|r " .. (fields[2] or "the queue ended."))
+        local title = queue.what and "Ready check" or "The Firepit"
+        queue.state, queue.answers, queue.why, queue.what = nil, {}, fields[2], nil
+        HideProposals()
+        DEFAULT_CHAT_FRAME:AddMessage("|cffff7f2a" .. title .. ":|r " .. (fields[2] or "the queue ended."))
     elseif kind == "QG" then
-        queue.state, queue.answers, queue.why = nil, {}, nil
-        StaticPopup_Hide("EMBERFORGE_FIREPIT_PROPOSAL")
+        queue.state, queue.answers, queue.why, queue.what = nil, {}, nil, nil
+        HideProposals()
         finder:Hide()
     else
         return false

@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: A ready check before the test raid
+
+- **`.fpraid` now starts a ready check.** Everyone in the group gets a Ready / Not Ready popup, just like queuing the
+  Firepit as a group, and has 40 seconds to answer. Once everyone is ready, the whole group goes in together. If
+  anyone says not ready, or time runs out, nobody goes. A GM on their own still goes straight in.
+
 ## 2026-12-07: The Marrowgar test fight actually starts
 
 - **Marrowgar's new mechanics, floor markers and boss timers now work.** Until now the fight never really began: it

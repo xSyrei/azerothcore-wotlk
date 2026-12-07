@@ -1748,9 +1748,29 @@ public:
     {
         float h = std::clamp(health.value_or(HEALTH_DEFAULT), MULTIPLIER_LEAST, MULTIPLIER_MOST);
         float d = std::clamp(damage.value_or(DAMAGE_DEFAULT), MULTIPLIER_LEAST, MULTIPLIER_MOST);
-        std::string why;
-        if (!StartRaid(handler->GetSession()->GetPlayer(), h, d, why))
-            handler->SendSysMessage(why);
+        Player* gm = handler->GetSession()->GetPlayer();
+        std::vector<Player*> members;
+        std::string left, why;
+        Gather(gm, members, left);
+        // Alone: straight in. A group: the Firepit's ready check first; all accepting, the group as it is then goes
+        // (StartRaid gathers it again).
+        if (members.size() <= 1)
+        {
+            if (!StartRaid(gm, h, d, why))
+                handler->SendSysMessage(why);
+            return true;
+        }
+        auto start = [h, d](Player* leader, std::string& reason) { return StartRaid(leader, h, d, reason); };
+        if (!Firepit::Propose(gm, members, "Lord Marrowgar's test raid", start, why))
+        {
+            handler->SendSysMessage("|cffff7f27Firepit Raid:|r " + why);
+            return true;
+        }
+        handler->PSendSysMessage("|cffff7f27Firepit Raid:|r ready check sent to {} players (40 seconds). Everyone "
+            "goes in once all have accepted.", members.size());
+        if (!left.empty())
+            handler->PSendSysMessage("|cffff7f27Firepit Raid:|r not asked (offline, in a battleground or already "
+                "teleporting): {}.", left);
         return true;
     }
 };
