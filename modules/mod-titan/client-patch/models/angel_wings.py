@@ -340,32 +340,44 @@ def _colored(alpha, white, colors):
     return Image.fromarray(np.dstack([rgb * 255, alpha[..., None] * 255]).astype('uint8'))
 
 
-def _strip(sigma, line, flow, gain, rng, colors):
-    """A tendril's texture: a soft band across (u) with flowing streaks along (v), tiling along v."""
+SOURCES = Path(__file__).resolve().parent / 'seraph_textures'      # the hand-made greyscale sources
+
+
+def _source(name, size_u, size_v, repeat_v=1):
+    """A source image's light (white over black: its grey times its alpha), 0 to 1, resized to size_u x size_v with
+    repeat_v whole copies along v (the sources tile, so the result does too)."""
+    image = Image.open(SOURCES / name).convert('RGBA')
+    image = image.resize((size_u, size_v // repeat_v), Image.LANCZOS)
+    a = np.asarray(image).astype(float) / 255
+    light = a[..., :3].mean(axis=2) * a[..., 3]
+    light = np.tile(light, (repeat_v, 1))
+    return light / max(light.max(), 1e-6)
+
+
+def _strip(sigma, line, source, repeat_v, base, gain, colors):
+    """A tendril's texture: a soft band across (u) filled with a source's flowing light along (v), tiling along v."""
     size_u, size_v = 64, 256
     u = (np.arange(size_u) + 0.5) / size_u * 2 - 1
-    v = np.arange(size_v) / size_v
-    streak = np.zeros((size_v, size_u))
-    for freq in (2, 3, 5, 7, 11):          # whole numbers of waves along it: it tiles
-        phase = rng.uniform(0, 2 * np.pi, size=size_u)
-        phase = np.convolve(np.tile(phase, 3), np.ones(9) / 9, 'same')[size_u:2 * size_u]
-        streak += np.sin(2 * np.pi * freq * v[:, None] + phase[None, :]) / freq ** 0.6
-    streak = (streak - streak.min()) / (streak.max() - streak.min())
+    light = _source(source, size_u, size_v, repeat_v)
     across = np.exp(-(u / sigma) ** 2)
     heart = np.exp(-(u / line) ** 2) if line else np.zeros_like(u)
-    alpha = np.clip(across[None, :] * ((1 - flow) + flow * streak) * gain + heart[None, :] * 0.6, 0, 1)
-    white = np.clip(heart[None, :] * 1.2 + streak * across[None, :] * 0.25, 0, 1)[..., None]
+    alpha = np.clip(across[None, :] * (base + (1 - base) * light) * gain + heart[None, :] * 0.5, 0, 1)
+    white = np.clip(heart[None, :] * 1.1 + light ** 2 * across[None, :] * 0.8, 0, 1)[..., None]
     return _colored(alpha, white, colors)
 
 
 def textures(colors=(CORE, EDGE)):
     """The images; colors: the heart's and the glow's (red, green, blue, 0 to 1)."""
-    rng = np.random.default_rng(7)
-    made = [_strip(0.30, 0.10, 0.55, 1.0, rng, colors), _strip(0.55, 0.0, 0.45, 0.55, rng, colors)]
-    # Root: a round glow.
+    # Core: the strands' flowing light; glow: the energy web's veins around it.
+    made = [_strip(0.34, 0.06, 'strands.png', 2, 0.2, 1.35, colors),
+            _strip(0.60, 0.0, 'energy_web.png', 1, 0.25, 0.75, colors)]
+    # Root: a round glow, veined with the energy web.
     yy, xx = np.mgrid[0:128, 0:128]
     d = np.hypot(xx - 63.5, yy - 63.5) / 64
-    made.append(_colored(np.clip(np.exp(-(d / 0.42) ** 2) * 0.9, 0, 1), np.exp(-(d / 0.18) ** 2)[..., None], colors))
+    web = _source('energy_web.png', 128, 128)
+    alpha = np.exp(-(d / 0.42) ** 2) * (0.55 + 0.6 * web)
+    made.append(_colored(np.clip(alpha, 0, 1), np.clip(np.exp(-(d / 0.18) ** 2) + web * 0.1, 0, 1)[..., None],
+                         colors))
     # Pulse: one comet a repeat, a white head with a blue tail trailing behind it (the texture scrolls toward
     # smaller v, so the head leads at larger v).
     u = (np.arange(32) + 0.5) / 32 * 2 - 1
@@ -379,10 +391,12 @@ def textures(colors=(CORE, EDGE)):
     head = np.exp(-(np.minimum(behind, ahead) / 0.03) ** 2)
     white = np.clip(head[:, None] * np.exp(-(u / 0.2) ** 2)[None, :] * 1.3, 0, 1)[..., None]
     made.append(_colored(alpha, white, colors))
-    # Ray: bright at the base (v 0), fading out to its tip, soft across.
+    # Ray: a smoky beam (the smoke column), bright at the base (v 0), fading out to its tip.
     v = (np.arange(128) + 0.5) / 128
-    alpha = np.exp(-(u / 0.5) ** 2)[None, :] * ((1 - v) ** 1.6 * np.minimum(1, v / 0.08))[:, None]
-    white = (np.exp(-(u / 0.22) ** 2)[None, :] * ((1 - v) ** 3)[:, None])[..., None]
+    smoke = _source('smoke.png', 32, 128)
+    fade = ((1 - v) ** 1.6 * np.minimum(1, v / 0.08))[:, None]
+    alpha = (np.exp(-(u / 0.5) ** 2)[None, :] * 0.35 + smoke * 0.9) * fade
+    white = np.clip(smoke ** 2 * ((1 - v) ** 3)[:, None] * 1.2, 0, 1)[..., None]
     made.append(_colored(np.clip(alpha, 0, 1), white, colors))
     # Spark: a round point of light with a little four-pointed glint.
     yy, xx = np.mgrid[0:64, 0:64]

@@ -10,6 +10,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   last roll is shown, and a chat line tells you how it went. Talents you already have can't be picked.
 - **Guardian Flare** (Seraphic Form) now buffs every ally Seraphic Flare heals, not just its target: each takes 40%
   more of your healing for 10 sec.
+- **Seraph Wings have new textures.** The tendrils now carry wispy strands of light, their glow is veined with
+  flowing energy, and the light rays behind your back are smoky beams. Update your client to see them.
 
 ## 2026-12-07: Seraph Wings come alive
 
