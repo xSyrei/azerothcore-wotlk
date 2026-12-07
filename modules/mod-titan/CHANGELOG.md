@@ -13,6 +13,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Seraph Wings have new textures.** The tendrils now carry wispy strands of light, their glow is veined with
   flowing energy, and the light rays behind your back are smoky beams. Update your client to see them.
 - **Seraph Wings now show up in game.** The animated wings didn't appear at all; update your client.
+- **Seraph Wings are reshaped.** Each wing is now a few long ribbons of light pouring from a bright glow on the
+  shoulder blade, rising past the head and trailing out and down. They are smaller, with fewer sparks, and the light
+  no longer jumps each time its flow loops.
 
 ## 2026-12-07: Seraph Wings come alive
 

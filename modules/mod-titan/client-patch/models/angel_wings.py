@@ -3,8 +3,9 @@
 sky blue at the edge), as an animated 3.3.5a model (M2 264) for a spell visual kit's chest slot, shown for as long as
 the wearer's aura lasts (patch_spells.py: the Seraph Wings cloak's).
 
-Each wing is a fan of tendrils that rise from the shoulder blades, arch out and droop at the tips: every tendril a
-ribbon in the wing's plane (seen from behind and the front) with a softer, wider glow along it, in the plane and
+Each wing is shaped like a wing: an arm of light (its leading edge) rising out from the shoulder blade, and feathers
+of light hanging from points along it, the inner ones nearly straight down, the outer ones sweeping out and up to the
+tip. Every tendril (the arm and each feather) is a ribbon in the wing's plane (seen from behind and the front) with a softer, wider glow along it, in the plane and
 across it (seen from the side). It all moves:
 
 - the wings breathe: each wing slowly lifts and settles on its root bone;
@@ -42,22 +43,25 @@ CLIENT_DIR = 'Spells\\Emberforge'
 CORE = (1.0, 1.0, 1.0)              # the tendrils' heart
 EDGE = (0.42, 0.80, 1.0)            # their glow
 LEVELS = 6                          # opacity steps along a tendril
-ROOT = (-0.30, 0.10, 0.18)          # where a wing leaves the back (the left one; the right mirrors it)
-# Each tendril: angle up from straight out (degrees), length (yards), how far it bends down by its tip (degrees),
-# its width at the back (yards), its wave's phase, and where on the back it starts (yards up from ROOT).
+ROOT = (-0.30, 0.15, 0.18)          # where a wing leaves the back (the left one; the right mirrors it)
+# Each tendril: angle up from straight out (degrees), length (yards), how far it bends down by its tip (degrees;
+# negative: it curves up), its width at its start (yards), its wave's phase, and where it starts: -1 at ROOT (the
+# first, the wing's arm), else that share of the way along the arm (the feathers hanging from it).
 TENDRILS = [
-    (12, 2.40, 52, 0.15, 0.0, -0.10),
-    (28, 2.95, 70, 0.19, 1.3, -0.04),
-    (44, 3.30, 88, 0.21, 2.1, 0.02),
-    (60, 3.45, 98, 0.20, 0.7, 0.07),
-    (76, 3.25, 108, 0.17, 2.9, 0.11),
-    (92, 2.80, 118, 0.14, 1.7, 0.14),
+    (84, 2.45, 150, 0.12, 0.0, -1),         # ribbons of light: up past the head, then out and trailing down
+    (72, 2.55, 140, 0.13, 1.3, -1),
+    (60, 2.50, 128, 0.13, 2.1, -1),
+    (48, 2.30, 114, 0.12, 0.7, -1),
+    (36, 2.05, 100, 0.11, 2.9, -1),
+    (24, 1.75, 86, 0.10, 1.7, -1),
 ]
 # Each tendril's wisp: a thinner, fainter strand beside it (its angle, bend and length shifted, its wave its own).
-WISP = {'angle': 7, 'bend': -10, 'length': 0.78, 'width': 0.45, 'phase': 2.4}
-CURL = 26                           # degrees a tendril's tip flicks back up
+WISP = {'angle': 6, 'bend': 10, 'length': 0.86, 'width': 0.5, 'phase': 2.4}
+CURL = 8                            # degrees a tendril's tip flicks back up
+BEND_LATE = 2.0                     # how late along a tendril its bend comes (1: evenly)
+WAVE = 0.30                         # radians a tendril snakes (growing toward its tip)
 STEPS = 28                          # pieces along a tendril
-SWEEP_BACK = 0.32                   # yards a tendril leans back per yard along it
+SWEEP_BACK = 0.28                   # yards a tendril leans back per yard along it
 
 # Motion
 JOINTS = 4                          # bones along a tendril
@@ -72,11 +76,12 @@ CORE_FLOW = -0.9                    # texture repeats a second (one a yard): out
 GLOW_FLOW = -0.55
 PULSE_SPACING = 2.4                 # yards between pulses on a tendril
 PULSE_FLOW = -0.75                  # pulses a second passing a point (about 1.8 yards a second)
-RAYS = ((14, 24000, 0.7, 0), (9, -32000, 0.5, 1))   # count, ms per turn (negative: the other way), alpha, seed
+RAYS = ((12, 24000, 0.35, 0), (8, -32000, 0.25, 1))   # count, ms per turn (negative: the other way), alpha, seed
 RAY_FLICKER_MS = 2600
-SPARK_GROUPS = ((14, 2300, 11), (12, 2900, 12), (12, 3500, 13))   # motes, ms per drift, seed
+SPARK_GROUPS = ((5, 2600, 11), (4, 3400, 12))   # motes, ms per drift, seed
 SPARK_FALL = 0.9                    # yards a mote drifts down
 SPARK_SIZE = 0.07
+BLOOM = 0.34                        # half-size of the bloom on each shoulder blade
 SAMPLES = 16                        # keys per loop of a motion
 
 CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T = range(6)
@@ -87,15 +92,23 @@ def strength(t):
     return min(1.0, t / 0.10) * min(1.0, (1.0 - t) / 0.45)
 
 
-def path(side, angle, length, bend, phase, rise):
+def start_of(side, along):
+    """Where a tendril starts: at ROOT (along -1), else that share of the way along the wing's arm."""
+    if along < 0:
+        return ROOT[0], ROOT[1] * side, ROOT[2]
+    angle, length, bend, _, phase, arm_along = TENDRILS[0]
+    return path(side, angle, length, bend, phase, arm_along)[0][round(along * STEPS)]
+
+
+def path(side, angle, length, bend, phase, along):
     """Points (M2 axes) along a tendril and the in-plane sideways direction at each: side 1 left, -1 right."""
     points, sideways = [], []
-    x, y, z = ROOT[0], ROOT[1] * side, ROOT[2] + rise
+    x, y, z = start_of(side, along)
     step = length / STEPS
     for i in range(STEPS + 1):
         t = i / STEPS
-        a = (math.radians(angle - bend * t ** 1.2 + CURL * t ** 6)
-             + 0.20 * math.sin(2 * math.pi * 1.2 * t + phase) * t)
+        a = (math.radians(angle - bend * t ** BEND_LATE + CURL * t ** 6)
+             + WAVE * math.sin(2 * math.pi * 1.1 * t + phase) * t)
         out, up = math.cos(a), math.sin(a)
         points.append((x, y, z))
         sideways.append((0.0, -up * side, out))         # in the wing's plane, square to the tendril
@@ -126,9 +139,11 @@ def rig():
                       'motion': ('rot', BREATH_MS,
                                  lambda t, s=side: ((1.0, 0.0, 0.0),
                                                     s * math.radians(BREATH) * math.sin(2 * math.pi * t)))})
-        for k, (angle, length, bend, width, phase, rise) in enumerate(TENDRILS):
-            points, _ = path(side, angle, length, bend, phase, rise)
-            parent, chain = wing, []
+        for k, (angle, length, bend, width, phase, along) in enumerate(TENDRILS):
+            points, _ = path(side, angle, length, bend, phase, along)
+            # The arm on the wing's bone; a feather on the arm's joint where it starts (it rides the arm's sway).
+            parent = wing if along < 0 else chains[(side, 0)][min(JOINTS - 1, int(along * JOINTS))]
+            chain = []
             for j in range(JOINTS):
                 amp = math.radians(RIPPLE[j])
 
@@ -226,16 +241,17 @@ def geometry():
     for side in (1, -1):
         order += [(kind, side, level) for kind in ('glow', 'pulse', 'core') for level in range(1, LEVELS + 1)]
         for k, tendril in enumerate(TENDRILS):
-            angle, length, bend, width, phase, rise = tendril
+            angle, length, bend, width, phase, along = tendril
             chain = chains[(side, k)]
             offset = rng.uniform(0, 1)                      # this tendril's pulses, out of step with the others
             strands = [(tendril, True),
                        ((angle + WISP['angle'], length * WISP['length'], bend + WISP['bend'],
-                         width * WISP['width'], phase + WISP['phase'], rise), False)]
-            for (angle, length, bend, width, phase, rise), main in strands:
-                points, sideways = path(side, angle, length, bend, phase, rise)
+                         width * WISP['width'], phase + WISP['phase'], along), False)]
+            for (angle, length, bend, width, phase, along), main in strands:
+                points, sideways = path(side, angle, length, bend, phase, along)
                 ts = [i / STEPS for i in range(STEPS + 1)]
-                core_w = [width * (1.0 - 0.85 * t) for t in ts]
+                # A feather's vane: narrow at the quill, widest a third of the way out, to a point at the tip.
+                core_w = [width * (1.0 - 0.8 * t ** 0.8) for t in ts]   # wide at the shoulder, to a wisp
                 glow_w = [w * 3.4 + 0.06 for w in core_w]
                 backward = [(1.0, 0.0, 0.0)] * len(points)       # across the wing's plane (seen from the side)
 
@@ -264,7 +280,7 @@ def geometry():
         b = batch(('ray', bone), texture=RAY_T, alpha=alpha, scroll=None, pulse=(RAY_FLICKER_MS, ray_alpha))
         for i in range(count):
             a = 2 * math.pi * (i + r.uniform(-0.3, 0.3)) / count
-            reach, half = r.uniform(0.9, 1.9), r.uniform(0.05, 0.11)
+            reach, half = r.uniform(0.6, 1.25), r.uniform(0.04, 0.08)
             dy, dz = math.cos(a), math.sin(a)                   # in the Y-Z plane
             ny, nz = -dz, dy
             x = cx - 0.004 * i                                  # a hair apart: no shimmer where they cross
@@ -274,11 +290,18 @@ def geometry():
             add(b, verts, QUAD_UVS, QUAD_TRIS, [[(bone, 1.0)]] * 4)
 
     # The glow where the wings leave the back: a card facing back over both roots, breathing with the glow.
+    # Then a hot bloom on each shoulder blade, where the ribbons pour out of it.
     r_ = 0.30
     gx, gz = ROOT[0] - 0.02, ROOT[2] + 0.05
     b = batch(('root',), texture=ROOT_T, alpha=0.75, scroll=None, pulse=(GLOW_MS, glow_alpha))
     add(b, [(gx, r_, gz - r_), (gx, -r_, gz - r_), (gx, r_, gz + r_), (gx, -r_, gz + r_)], QUAD_UVS, QUAD_TRIS,
         [[(0, 1.0)]] * 4)
+    for side in (1, -1):
+        cy, cz, h = (ROOT[1] + 0.12) * side, ROOT[2] + 0.22, BLOOM
+        for a_ in ((0, 1, 0), (1, 0, 0)):                # facing back, and facing the side
+            verts = [(gx - 0.03 + (sa * a_[0]) * h, cy + sa * a_[1] * h, cz + sb * h)
+                     for sa, sb in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
+            add(b, verts, QUAD_UVS, QUAD_TRIS, [[(0, 1.0)]] * 4)
 
     # Sparks: motes scattered along the tendrils (three crossed cards each: they read from any side), each swarm
     # drifting down and fading on its bone.
@@ -287,8 +310,8 @@ def geometry():
         b = batch(('spark', bone), texture=SPARK_T, alpha=1.0, scroll=None, pulse=(period, spark_alpha))
         for _ in range(motes):
             side = 1 if r.uniform() < 0.5 else -1
-            angle, length, bend, width, phase, rise = TENDRILS[r.integers(len(TENDRILS))]
-            points, _ = path(side, angle, length, bend, phase, rise)
+            angle, length, bend, width, phase, along = TENDRILS[r.integers(len(TENDRILS))]
+            points, _ = path(side, angle, length, bend, phase, along)
             p = points[int(r.uniform(0.25, 0.95) * STEPS)]
             p = (p[0] + r.uniform(-0.1, 0.1), p[1] + r.uniform(-0.15, 0.15), p[2] + r.uniform(-0.15, 0.15))
             size = SPARK_SIZE * r.uniform(0.6, 1.4)
@@ -552,8 +575,11 @@ def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE, mode=
             scrolls.append(b['scroll'])
     transforms = b''
     for speed in scrolls:
-        moving = track(blob, 1, [([0, 1000], [(0.0, 0.0, 0.0), (0.0, float(speed), 0.0)])], '3f')
-        transforms += _on_global(moving, global_sequence(1000)) + empty_track() + empty_track()
+        # One whole repeat per loop (1/|speed| seconds): the texture is the same at either end, so nothing jumps
+        # when the loop starts over.
+        period = round(1000 / abs(speed))
+        moving = track(blob, 1, [([0, period], [(0.0, 0.0, 0.0), (0.0, math.copysign(1.0, speed), 0.0)])], '3f')
+        transforms += _on_global(moving, global_sequence(period)) + empty_track() + empty_track()
     still = len(scrolls)                                    # a transform that never moves, for the rest
     transforms += empty_track() * 3
 
