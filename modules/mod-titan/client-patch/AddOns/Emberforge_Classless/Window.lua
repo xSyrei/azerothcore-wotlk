@@ -118,6 +118,7 @@ local function Pane(parent, x, y, width, height, title)
     Box(pane, PANEL_FILL, PANEL_EDGE)
     if title then
         pane.title = Text(pane, "GameFontNormal", 13, GOLD)
+        pane.title:SetText(title)
         pane.title:SetPoint("TOPLEFT", 14, -12)
         pane.count = Text(pane, "GameFontHighlightSmall", nil, SUBTEXT)
         pane.count:SetPoint("LEFT", pane.title, "RIGHT", 8, 0)
@@ -1964,8 +1965,9 @@ do
         UI.SetClassPortrait(button.portrait, class.id, 0.015)
         button.ring = button:CreateTexture(nil, "OVERLAY")
         button.ring:SetTexture(ART .. "RingSelected")
-        button.ring:SetWidth(SIZE + 12)
-        button.ring:SetHeight(SIZE + 12)
+        button.ring:SetBlendMode("ADD")
+        button.ring:SetWidth(SIZE + 8)
+        button.ring:SetHeight(SIZE + 8)
         button.ring:SetPoint("CENTER")
         button:SetHighlightTexture(ART .. "RingHover", "ADD")
         button.class = class.id
@@ -2213,8 +2215,7 @@ do
             else
                 button.ring:Hide()
             end
-            button.portrait:SetDesaturated(not on and not button.mine)
-            button:SetAlpha((on or button.mine) and 1 or 0.6)
+            button:SetAlpha((on or button.mine) and 1 or 0.55)
         end
 
         local searching = search ~= ""

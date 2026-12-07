@@ -364,6 +364,8 @@ end
 -- One screen: your abilities, your talents and the Codex side by side; the Codex's twelve classes in a row.
 check(build.abilities.shown and build.talents.shown and codex.pane.shown,
     "your abilities, your talents and the Codex show at once")
+check(codex.pane.title.text == "Codex" and build.abilities.title.text == "Abilities"
+    and build.talents.title.text == "Talents", "each column has its heading")
 check(#codex.classes == 12 and classButton("Demon Hunter") and classButton("Monk"),
     "the Codex has the twelve classes, Demon Hunter and Monk among them")
 check(W.status.text:find("choose 4 more abilities", 1, true) ~= nil, "the Codex shows 4 picks left")
