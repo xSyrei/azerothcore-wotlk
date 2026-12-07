@@ -29,6 +29,7 @@ ITEMS = [
     (910020, 1, 0, -1, 7, 34796, 18, 0),   # Emberforged Satchel (a 30-slot bag, the Glacial Bag's look)
     (910021, 15, 0, -1, 1, 9515, 0, 0),    # Prestige Gear Cache (an ornate box)
     (910030, 15, 5, -1, 4, 59462, 0, 0),   # Reins of the Swift Phantom Stalker (the Swift Spectral Tiger's reins)
+    (910040, 4, 1, -1, 7, 59001, 16, 0),   # Seraph Wings (a cloak: Drape of the Skyborn's look; its aura the wings)
 ]
 
 # Custom displays: (id, model file, model texture, inventory icon, item group sound, helmet geoset visibility)

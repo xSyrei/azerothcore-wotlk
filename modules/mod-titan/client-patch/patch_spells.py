@@ -127,6 +127,7 @@ ONE_HANDED_WEAPONS = 0xA091     # one-handed axes, maces and swords, fist weapon
 TWO_HANDED_WEAPONS = 0x0562     # two-handed axes, maces and swords, polearms, staves (in the off hand: Titan's Grip)
 ITEM_CLASS_WEAPON = 2
 SPELL_ATTR3_REQUIRES_MAIN_HAND_WEAPON = 0x400
+SPELL_ATTR3_DEATH_PERSISTENT = 0x100000
 # The client starts (and keeps) auto-attacking on a melee ability with this (Sinister Strike has it); without it,
 # using one turned auto-attack off.
 SPELL_ATTR1_INITIATE_COMBAT, SPELL_ATTR0_PASSIVE, DMG_CLASS_MELEE_ATTACK = 0x200, 0x40, 2
@@ -250,6 +251,9 @@ EFFECTS = {
     'DemonSpikes': {'model': 'DH_DemonSpikes', 'effect': 7113, 'shape': 'model', 'textures': (),
                     'options': {'export': 'DH_DemonSpikes', 'base': 'cfx_demonhunter_demonspikes_statechest',
                                 'max_texture': 512, 'scale': 0.8, 'offset': (-0.25, 0.0, 0.0)}},
+    # Seraph Wings (the cloak's): wings of flowing light on the back, made by models/angel_wings.py (no textures of
+    # ours: it draws its own).
+    'SeraphWings': {'model': 'Seraph_Wings', 'effect': 8950, 'shape': 'wings', 'textures': ()},
     # Fiery Brand: retail's Illidari sigil flashing over the target's head for a second
     # (cfx_demonhunter_fierybrand_impactplayername), centered, a little smaller, seen from both sides.
     'FieryBrand': {'model': 'DH_FieryBrand', 'effect': 7114, 'shape': 'model', 'textures': (),
@@ -438,6 +442,9 @@ VISUALS = {
     'DemonSpikes': {'copy': 72, 'id': 16724, 'clear': ('precast', 'impact'), 'kits': {
         'cast': (15640, {HANDS: 0}),
         'state': (15641, {KIT_CHEST: 'DemonSpikes', 'sound': None, 'procs': False})}},  # not Evasion's fade
+    # Seraph Wings: no cast, no sound, the wings on the back for as long as the cloak is worn.
+    'SeraphWings': {'copy': 72, 'id': 17150, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16100, {KIT_CHEST: 'SeraphWings', 'sound': None, 'procs': False})}},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1024,6 +1031,19 @@ SPELLS.append({
     'tooltip': 'Increases speed by $s2%.',
     'set': {'SpellFamilyName': 0},
     'effects': {1: {'MiscValue': 910031}},
+})
+# Cosmetics: the Seraph Wings cloak (item 910040, titan_cosmetics.sql) wears this aura while equipped: Evasion's
+# spell made a hidden dummy aura that lasts until the cloak comes off (through death too), its visual the wings.
+SPELLS.append({
+    'id': 94700, 'copy': 26669, 'name': 'Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit', 'visual': 'SeraphWings',
+    'description': 'Wings of flowing light unfurl from your back.', 'tooltip': 'Wings of flowing light.',
+    'set': {'Attributes': ATTR0_DO_NOT_DISPLAY | ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+            'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
+            'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
+            'SpellLevel': 1, 'SpellFamilyName': 0},
+    'clear': [1, 2, 3],
+    'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
+                    'TargetA': TARGET_UNIT_CASTER}},
 })
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's

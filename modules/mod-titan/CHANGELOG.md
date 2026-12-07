@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Seraph Wings
+
+- **A new cosmetic cloak: Seraph Wings.** Wear it and wings of flowing light unfurl from your back: fans of glowing
+  tendrils, white at the heart and sky blue at the edge, with the light streaming out along them. The cloak has no
+  stats; it is worn for its look. Untick Show Cloak in the Interface options to show only the wings. GMs hand it out
+  for now. Update your client to see them.
+
 ## 2026-12-07: Fireforged gear for everyone
 
 - **Any player can now type `.firepit gear <mix>`** to get a whole Fireforged set for themselves, no GM needed. Pick a
