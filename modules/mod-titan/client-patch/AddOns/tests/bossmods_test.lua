@@ -37,6 +37,7 @@ function Widget:Show() self.shown = true end
 function Widget:Hide() self.shown = false end
 function Widget:IsShown() return self.shown end
 function Widget:SetText(text) self.text = text end
+function Widget:GetStringHeight() return 12 end
 function Widget:SetTexture(texture) self.texture = texture end
 function Widget:SetValue(value) self.value = value end
 function Widget:SetMinMaxValues(low, high) self.min, self.max = low, high end
@@ -150,6 +151,20 @@ for i = 1, 14 do
     server("B~b" .. i .. "~" .. (i * 1000 + 10000) .. "~Bar " .. i .. "~")
 end
 check(bar(12).shown and (not bar(13) or not bar(13).shown), "twelve bars at most")
+
+-- Status lines (Onyxia's tracker): shown above the bars in id order, replaced, removed, cleared with the rest.
+server("E")
+server("S~2~Marked: Ana to West")
+server("S~1~Wave 105  |  Onyxia 74%")
+check(EmberforgeBossModsStatus.shown and EmberforgeBossModsStatus.text.text
+    == "Wave 105  |  Onyxia 74%\nMarked: Ana to West", "status lines in order")
+server("S~2~Locked: the gates' lane")
+check(EmberforgeBossModsStatus.text.text:find("Locked") and not EmberforgeBossModsStatus.text.text:find("Ana"),
+    "a status line replaced")
+server("Z~2")
+check(EmberforgeBossModsStatus.text.text == "Wave 105  |  Onyxia 74%", "a status line removed")
+server("E")
+check(not EmberforgeBossModsStatus.shown and next(EmberforgeBossMods.lines()) == nil, "E clears the status lines")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

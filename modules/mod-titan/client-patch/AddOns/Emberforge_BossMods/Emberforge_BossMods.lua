@@ -1,12 +1,14 @@
 -- Emberforge Boss Mods: timer bars for what a boss of ours does next, and a warning on screen as it comes. The
 -- server runs the mechanics and says when (mod-titan src/firepit_raid.cpp: the Firepit's test raid, Lord Marrowgar
--- supercharged); this only shows it.
+-- supercharged; src/firepit.cpp: Onyxia, wave 105); this only shows it.
 --
 -- Addon messages from the server, prefix EFBM, fields split by "~":
 --   B~<id>~<ms>~<label>~<icon>   a bar: <label> in <ms>, <icon> from Interface\Icons (a bar of that id replaced)
 --   X~<id>                       that bar gone
 --   W~<text>~<colour>            a warning on screen (raid warning style, <colour> as rrggbb) and its sound
---   E                            every bar gone (the fight over or begun)
+--   S~<id>~<text>                a status line (above the bars, in <id> order): its text, a line of that id replaced
+--   Z~<id>                       that status line gone
+--   E                            every bar and status line gone (the fight over or begun)
 --
 -- /efbm move unlocks the bars to drag them (again to lock), /efbm reset puts them back, /efbm test shows a few.
 local PREFIX = "EFBM"
@@ -130,6 +132,40 @@ local function Draw()
     end
 end
 
+-- The status lines (Onyxia's tracker: her health and clock, the mark, the nests, the guards' casts): above the bars.
+local lines = {}                                -- id -> text
+local status = CreateFrame("Frame", "EmberforgeBossModsStatus", UIParent)
+status:SetWidth(BAR_WIDTH + BAR_HEIGHT)
+status:SetHeight(BAR_HEIGHT)
+status:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", 0, BAR_GAP)
+status.back = status:CreateTexture(nil, "BACKGROUND")
+status.back:SetAllPoints(status)
+status.back:SetTexture(0, 0, 0, 0.55)
+status.text = status:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+status.text:SetPoint("TOPLEFT", status, "TOPLEFT", 4, -4)
+status.text:SetWidth(BAR_WIDTH + BAR_HEIGHT - 8)
+status.text:SetJustifyH("LEFT")
+status:Hide()
+
+local function DrawStatus()
+    local ids = {}
+    for id in pairs(lines) do
+        ids[#ids + 1] = id
+    end
+    if #ids == 0 then
+        status:Hide()
+        return
+    end
+    table.sort(ids)
+    local shown = {}
+    for _, id in ipairs(ids) do
+        shown[#shown + 1] = lines[id]
+    end
+    status.text:SetText(table.concat(shown, "\n"))
+    status:SetHeight(status.text:GetStringHeight() + 8)
+    status:Show()
+end
+
 local function StartBar(id, ms, label, icon)
     local seconds = (tonumber(ms) or 0) / 1000
     if seconds <= 0 then
@@ -175,8 +211,16 @@ local function Handle(message)
         bars[fields[2]] = nil
     elseif kind == "W" and fields[2] then
         Warn(fields[2], fields[3])
+    elseif kind == "S" and fields[2] then
+        lines[fields[2]] = fields[3] ~= "" and fields[3] or nil
+        DrawStatus()
+    elseif kind == "Z" and fields[2] then
+        lines[fields[2]] = nil
+        DrawStatus()
     elseif kind == "E" then
         bars = {}
+        lines = {}
+        DrawStatus()
     end
     Draw()
 end
@@ -236,4 +280,5 @@ SlashCmdList.EMBERFORGEBOSSMODS = function(text)
 end
 
 -- For the offline test.
-EmberforgeBossMods = { bars = function() return bars end, frames = frames, Handle = Handle, Draw = Draw }
+EmberforgeBossMods = { bars = function() return bars end, lines = function() return lines end, frames = frames,
+    Handle = Handle, Draw = Draw }

@@ -1409,7 +1409,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Marked for Carnage and the major bosses** (`IsCarnage`, `MajorAt`, `BossAt`, `StartMajor`, `MajorTick`,
   `MajorSecond`): waves 45, 60, 75, 90, 100, 105 and every 15 after bring a major boss (910150-910154: the Ashfleet
   Captain, the Ironbound Colossus, the Cinder Matron, the Furnace Warden, the Firepit Champion; 910132 at 105: Onyxia;
-  the six in turn again from 120, Onyxia first: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's 8) (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
+  the six in turn again from 120, Onyxia first: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's 10) (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
   Exposed Core, Webstorm, Furnace Cycle, the Champion's weapons), and an enrage (Final Stand, Unstable Forge, Meltdown,
@@ -1492,17 +1492,25 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   their peak and the most at once, damage, healing, damage taken, kills, boss kills, biggest hit dealt and taken, falls
   (and the wave of the last), resurrections, spoils and what felled them; sortable, with a Share button. `/firepit`
   opens the last results.
-- **Onyxia, the Broodmother of the Firepit** (wave 105; `OnyxiaTick`, the header comment in `firepit.cpp` has every
-  number): her lair's fight in the arena, made worse. Six clutches of eggs about the edge (`LayClutches`, object
-  910148): a Hero within 1.6 yd of an egg cracks it into an Onyxian Whelp (910133); every 25 sec a clutch awakens, a
-  soak circle on it for 8 sec, crushed by a Hero standing in it (two with five alive) or every egg hatches two whelps.
-  Phase 1 (to 65%): Flame Breath (a front cone), Tail Sweep (a rear cone, knocked away), Wing Buffet (around her,
-  knocked away). Phase 2 (to 35%, 80 sec at most): she flies over the middle (`TakeOff`; the floor check and the
-  re-engage skip her while `airborne`): Fireballs under Heroes, Deep Breath (she flies to the edge and breathes a
-  22 yd lane across the arena: death), whelp swarms from both gates, Onyxian Lair Guards (910134: Blast Nova, a weapon
-  that ignites). Phase 3: she lands (`Land`, `Landed`), every clutch left awakens at once, Bellowing Roar fears
-  everyone and the floor erupts as it breaks; at 10% Broodmother's Fury (50% more damage, a half-arena Flame Breath, a
-  Deep Breath from the ground every 30 sec). Her blows' shares are exact (`Blast::exact`); `Blast::knock` knocks back.
+- **Onyxia, Queen of the Firepit** (wave 105; `OnyxiaTick`, the header comment in `firepit.cpp` has every number): a
+  scripted 10 min fight on one clock (`_major.fightMs`; the Carnage clock its limit, `ONYXIA_CARNAGE_MS`), its events
+  at fixed times (`Timeline`), each a step machine (`SeqTick`: `GateStep`, `FlightStep`, `HatchStep`, `RingStep`,
+  `DoubleStep`) that holds her rotation (`OnyRotation`: Royal Bite with Scorched Armor, Tail Sweep then Wing Buffet)
+  while it runs. She stays rooted at the middle facing north on the ground. Baits (`OnyBait`, `OnyLock`): a marked
+  Hero (not her tank, unless alone) stands on a lit pad, and at lock its lane (`LaneBlast`: the gates' lane, the
+  diagonals, the offset diagonals through the flank pockets) is laid and fires 2 sec later; a dead mark is replaced
+  while 2.5 sec are left (`BaitWatch`). Four nests (`LayNests`; eggs are creatures, 910135, sealed until they hatch:
+  1, 2 or 3 a nest by group size) go Cold, Heating, Hatching (6 sec), Spent (`Heat`, `StartHatch`, `NestsTick`); a
+  diagonal breath heats its two (`LaneNests`), a Broodguard's finished Stoke the Clutch its own
+  (`spell_titan_firepit_stoke`). Her adds (`OnySpawn`, `OnyScale`: a share of her health, her damage,
+  `Enemy::scripted` keeping the tick's Engage off them): Onyxian Whelps (910133) run to her and feed Hatchling's Fury;
+  Onyxian Broodguards (910134: `GuardTick`, Stoke interrupted by an interrupt, stun, taunt or a pull off the nest,
+  then 8 sec fighting; no nest left: Flame Cleave at the middle); Royal Warders (910136: `WarderTick`, Broodshield on
+  their nest's eggs until taunted or moved). Floor fire (`Major::Fire`, `FiresTick`: the rim from phase 3, Crossfire's
+  lane, the Ring of Cinders with its gaps, egg and Royal Hatch fires) burns 12% a second. Her blows are whole
+  (`Blast::full`, `OnyHurt`: no role's cut) and leave Charred Flesh (`Blast::charred`, `Char`). The tracker: boss-mod
+  bars and warnings, and status lines (`OnyStatus`: EFBM `S`/`Z`). At 9:40 she casts The Firepit Falls; at 10:00 the
+  clock kills every Hero standing.
 - **Achievements** (`firepit_achievements.h/.cpp`; their names, texts, points and icons in
   `client-patch/patch_achievements.py`, which writes the client's `Achievement.dbc` and `Achievement_Category.dbc`
   and `titan_achievements.sql`'s `achievement_dbc` rows): 52 in a category of their own, **The Firepit** (Waves,

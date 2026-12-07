@@ -2,6 +2,37 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Onyxia, Queen of the Firepit
+
+- **Wave 105 is a new fight.** Onyxia now runs on a single 10-minute clock with four phases. At 9:40 she starts
+  casting **The Firepit Falls**, and at 10:00 everyone still standing dies. Kill her first. The fight is for 1-10
+  Heroes and scales with the group's size.
+- **Bait her breath.** Several times a fight, one Hero is marked. Stand on a lit pad and her Deep Breath fires down
+  that pad's lane 2 seconds after the bait locks. It deals 110% of your health, so get off the line. Miss the bait
+  and she picks the target herself, and it's worse.
+- **Her nests.** Four nests of eggs sit by the braziers. Breaths down a diagonal and the Onyxian Broodguards' **Stoke
+  the Clutch** heat them. Two heat hits start a 6-second hatch. Break the eggs or face the whelps, which run to
+  her and feed **Hatchling's Fury** (faster attacks).
+- **Her court.**
+  - **Broodguards** stoke the nests: interrupt, stun, taunt or pull them away.
+  - **Royal Warders** shield the eggs in the Royal Hatch: taunt them or move them out.
+  - Her adds now scale with her, so her whelps are no longer paper.
+- **Her phases.**
+  - Gate baits on the ground.
+  - Three flights with Crossfire and a Landing Crush, each followed by 8 seconds where she takes 20% more damage.
+  - **The Royal Hatch:** burn one clutch with her own breath and stop the other.
+  - **Ring of Cinders:** a burning ring, and a roar if you're still inside it.
+  - **Double Deep Breath:** two breaths, then one pale pocket that is the only safe spot from Queen's Roar.
+- **Her hits hurt.** Her blows deal their full damage whatever your role. The heavy ones leave **Charred Flesh**:
+  12% less healing taken and a burn, stacking four times. **Royal Bite** makes her next two swings at the tank 50%
+  harder.
+- **The boss mods** show her clock, the marked Hero and their pads, all four nests' states and the Broodguards'
+  casts.
+- **Fixed:** Underbog Frenzies, Drakkari Frenzies and Proto-Drake Riders in the Firepit could not reach anyone on the
+  dry floor. They flew to the middle and evaded every attack. They now walk.
+- **Achievements:** Egg Smasher is now "empty three of her nests without a whelp hatching", and Whelp Wrangler needs
+  10 whelps.
+
 ## 2026-12-07: Windfury Weapon fixed
 
 - **Windfury Weapon now strikes with any melee weapon.** Its extra attacks never fired with a sword, two-handed sword

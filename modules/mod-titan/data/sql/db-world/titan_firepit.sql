@@ -113,15 +113,18 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@WEB_ANCHOR, 0, 16213, 1, 1, 0),
 (@SLAG_CORE, 0, 2172, 1.4, 1, 0);
 
--- Onyxia, the Broodmother of the Firepit (src/firepit.cpp: wave 105, and her turns in the cycle after): a major
--- boss (elite, the majors' strength, her lair's look scaled to the arena), her Onyxian Whelps (from her eggs and the
--- gates: frail, fast, many) and her Onyxian Lair Guards (Blast Nova, a weapon that ignites); her eggs (Onyxia Egg's
--- look, plain objects: the fight cracks and hatches them).
+-- Onyxia, Queen of the Firepit (src/firepit.cpp: wave 105, and her turns in the cycle after): a major boss (elite, the
+-- majors' strength, her lair's look scaled to the arena); her adds, their health and damage hers (the script's
+-- shares): Onyxian Whelps (hatched from her eggs, running to feed her), Onyxian Broodguards (Stoke the Clutch on her
+-- nests), Royal Warders (shielding the Royal Hatch's eggs); her eggs (a Twilight Egg's look: rooted, passive, sealed
+-- until they hatch). The old egg object (@ONYXIAN_EGG) no longer laid.
 SET @ONYXIA := 910132;
 SET @ONYXIAN_WHELP := 910133;
 SET @LAIR_GUARD := 910134;
+SET @EGG := 910135;
+SET @ROYAL_WARDER := 910136;
 SET @ONYXIAN_EGG := 910148;
-DELETE FROM `creature_template` WHERE `entry` IN (@ONYXIA, @ONYXIAN_WHELP, @LAIR_GUARD);
+DELETE FROM `creature_template` WHERE `entry` IN (@ONYXIA, @ONYXIAN_WHELP, @LAIR_GUARD, @EGG, @ROYAL_WARDER);
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
     `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
     `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
@@ -130,22 +133,31 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@ONYXIA, 0, 0, 0, 0, 0, 'Onyxia', 'Broodmother of the Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 2.5,
+(@ONYXIA, 0, 0, 0, 0, 0, 'Onyxia', 'Queen of the Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 2.5,
     20, 1, 0, 7.5, 1800, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 6, 2, 1, 1, 0, 0, 1,
     0, 0, '', 0),
 (@ONYXIAN_WHELP, 0, 0, 0, 0, 0, 'Onyxian Whelp', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1.2, 1.6, 1, 1, 20,
     0, 0, 1.5, 1500, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 1, 0, 0, 1,
     0, 0, '', 0),
-(@LAIR_GUARD, 0, 0, 0, 0, 0, 'Onyxian Lair Guard', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
+(@LAIR_GUARD, 0, 0, 0, 0, 0, 'Onyxian Broodguard', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
     1, 0, 4, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1.5, 1, 1, 1, 0, 0, 1,
+    0, 0, '', 0),
+(@EGG, 0, 0, 0, 0, 0, 'Onyxian Egg', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1, 1, 1, 0,
+    0, 0, 0, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 1, 0, 0, 1,
+    0, 0, '', 0),
+(@ROYAL_WARDER, 0, 0, 0, 0, 0, 'Royal Warder', 'Onyxia''s Court', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1,
+    20, 1, 0, 4, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1.5, 1, 1, 1, 0, 0, 1,
     0, 0, '', 0);
 
-DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@ONYXIA, @ONYXIAN_WHELP, @LAIR_GUARD);
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@ONYXIA, @ONYXIAN_WHELP, @LAIR_GUARD, @EGG,
+    @ROYAL_WARDER);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
 (@ONYXIA, 0, 8570, 0.55, 1, 0),
 (@ONYXIAN_WHELP, 0, 397, 1, 1, 0),
-(@LAIR_GUARD, 0, 12891, 1, 1, 0);
+(@LAIR_GUARD, 0, 12891, 1, 1, 0),
+(@EGG, 0, 28014, 1, 1, 0),
+(@ROYAL_WARDER, 0, 12891, 1.25, 1, 0);
 
 DELETE FROM `gameobject_template` WHERE `entry` = @ONYXIAN_EGG;
 INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`,
@@ -1394,3 +1406,8 @@ INSERT INTO `spell_enchant_proc_data` (`entry`, `customChance`, `PPMChance`, `pr
 (40001, 0, 2.5, 0, 0),
 (40002, 0, 5, 0, 0),
 (40003, 0, 2.5, 0, 0);
+
+-- Roster creatures the world data keeps off dry land (Underbog Frenzy, Drakkari Frenzy: water only; the Proto-Drake
+-- Rider: water and air): on the arena's floor they could not path to anyone, flew to the middle and evaded, never to
+-- be hit. They walk too now (still swimming in their own waters).
+UPDATE `creature_template_movement` SET `Ground` = 1 WHERE `CreatureId` IN (20465, 24849, 29834);

@@ -2546,6 +2546,47 @@ SPELLS += [
 ]
 ICONS += ['Spell_Frost_FrozenCore', 'Spell_Frost_FrostNova', 'Spell_Frost_Glacier', 'Ability_Warrior_Shockwave',
           'Spell_Frost_ArcticWinds', 'Spell_Shadow_SoulLeech_3']
+# Onyxia, Queen of the Firepit (wave 105; src/firepit.cpp's Onyxia section): her debuffs on Heroes (Scorched Armor's
+# harder swings and Charred Flesh's burn the server's; the healing cut the aura's own), her brood's fury and shield,
+# her Broodguards' casts (Stoke the Clutch 4 sec, Flame Cleave 2.5 sec: interruptible, their effects the server's),
+# her last cast (20 sec, not to be interrupted), and her blows' names in the log.
+AURA_DAMAGE_IMMUNITY = 40
+DURATION_14S = 305                              # SpellDuration.dbc
+_scorched = harmful(93960, 'Scorched Armor', 'Spell_Fire_SoulBurn',
+                    "Onyxia's next two melee swings against you deal 50% more damage.", DURATION_14S,
+                    aura(AURA_DUMMY, 1, 0), FIRE)
+_charred = harmful(93961, 'Charred Flesh', 'Spell_Fire_Immolation',
+                   'Healing taken reduced by $s1% and burning for 0.75% of your maximum health every second, a stack.',
+                   DURATION_15S, aura(AURA_MOD_HEALING_PCT, -12, 0), FIRE)
+_charred['set']['StackAmount'] = 4
+for _spell in (_scorched, _charred):
+    _spell['set']['Dispel'] = DISPEL_NONE
+    _spell['set']['AttributesEx3'] &= ~SPELL_ATTR3_DOT_STACKING
+_falls = strike(93966, 'The Firepit Falls', 'Spell_Fire_Volcano', FIRE, 0,
+                'The arena collapses into the pit: everyone still standing dies.')
+_falls['set'].update({'CastingTimeIndex': 8, 'RangeIndex': 1, 'InterruptFlags': 0})
+_falls['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+_stoke = strike(93964, 'Stoke the Clutch', 'Spell_Fire_Fire', FIRE, 0, 'Stokes a nest: its eggs closer to hatching.')
+_stoke['set'].update({'CastingTimeIndex': 15, 'RangeIndex': 1})
+_stoke['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+_cleave = strike(93965, 'Flame Cleave', 'Spell_Fire_Flare', FIRE, 0, 'Cleaves fire in a wedge before the Broodguard.')
+_cleave['set'].update({'CastingTimeIndex': 19, 'RangeIndex': 1})
+_cleave['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+SPELLS += [
+    _scorched, _charred, _stoke, _cleave, _falls,
+    buff(93962, "Hatchling's Fury", 'INV_Misc_Head_Dragon_Black', 'Attack speed increased by $s1%.', DURATION_20S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 5, 0)}, stacks=6),
+    buff(93963, 'Broodshield', 'Spell_Holy_PowerWordBarrier', 'Immune to damage while a Royal Warder guards the nest.',
+         DURATION_INFINITE, {1: aura(AURA_DAMAGE_IMMUNITY, 0, ALL_SCHOOLS)}),
+    strike(93967, 'Royal Bite', 'Ability_Druid_Mangle2', PHYSICAL),
+    strike(93968, "Queen's Roar", 'Spell_Fire_Fire', FIRE),
+    strike(93969, 'Landing Crush', 'Ability_Warrior_Shockwave', PHYSICAL),
+    strike(93970, 'Cinderfall', 'Spell_Fire_Fireball02', FIRE),
+    strike(93971, 'Burning Floor', 'Spell_Fire_Fire', FIRE),
+]
+ICONS += ['Spell_Fire_SoulBurn', 'Spell_Fire_Immolation', 'Spell_Fire_Volcano', 'Spell_Fire_Fire', 'Spell_Fire_Flare',
+          'INV_Misc_Head_Dragon_Black', 'Spell_Holy_PowerWordBarrier', 'Ability_Druid_Mangle2',
+          'Spell_Fire_Fireball02']
 # The Fireforged bonus effects (tools/scaling/firepit_effects.py: The Firepit Ignites): each one's equip spell (its
 # values at item level 90; the server sets each piece's own), its proc's buff (the server's values too), and Thundering
 # Strike's hit.
