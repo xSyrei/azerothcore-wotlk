@@ -16,6 +16,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Seraph Wings are reshaped.** Each wing is now five thick streamers of light, stacked from the hip up to the
   shoulder blade and trailing out and up, snaking like ribbons in the wind. Fewer sparks, and the light no longer
   jumps each time its flow loops.
+- **Seraph Wings flow.** The streamers bend along their whole length, ripple outward in waves, and sway back
+  away from your back and in again.
 
 ## 2026-12-07: Seraph Wings come alive
 

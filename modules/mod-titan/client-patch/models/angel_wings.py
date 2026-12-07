@@ -63,10 +63,12 @@ STEPS = 28                          # pieces along a tendril
 SWEEP_BACK = 0.35                   # yards a tendril leans back per yard along it
 
 # Motion
-JOINTS = 4                          # bones along a tendril
+JOINTS = 6                          # bones along a tendril
+FLUTTER = 0.8                       # the backward swing, times RIPPLE
+TRAIL = 2.5                         # degrees each joint leans back (they add up toward the tip)
 RIPPLE_MS = 3600                    # one sway of the tendrils
-RIPPLE = (3.0, 5.0, 7.0, 9.0)       # degrees each joint sways (they add up toward the tip)
-RIPPLE_LAG = 0.9                    # radians the wave runs behind, joint to joint
+RIPPLE = (2.5, 3.5, 4.5, 5.5, 6.5, 7.5)       # degrees each joint sways (they add up toward the tip)
+RIPPLE_LAG = 0.8                    # radians the wave runs behind, joint to joint
 BREATH_MS = 4800                    # a wing lifting and settling
 BREATH = 5.0                        # degrees it lifts
 GLOW_MS = 2400                      # the glow's brightening and dimming
@@ -142,7 +144,13 @@ def rig():
                 amp = math.radians(RIPPLE[j])
 
                 def sway(t, s=side, a=amp, j=j, ph=phase):
-                    return (1.0, 0.0, 0.25), s * a * math.sin(2 * math.pi * t + ph - j * RIPPLE_LAG)
+                    # Up and down in the wing's plane (with a faster second wave on it), and back and forth away
+                    # from the back around a lean back: a wave running out along the streamer.
+                    w = 2 * math.pi * t + ph - j * RIPPLE_LAG
+                    lift = s * a * (math.sin(w) + 0.35 * math.sin(2 * w + 1.1))
+                    back = s * (math.radians(TRAIL) + FLUTTER * a * math.sin(w + 1.4))
+                    size = math.hypot(lift, back)
+                    return (lift / size, 0.0, back / size), size
                 bones.append({'parent': parent, 'pivot': points[round(j * STEPS / JOINTS)],
                               'motion': ('rot', RIPPLE_MS, sway)})
                 parent = len(bones) - 1
