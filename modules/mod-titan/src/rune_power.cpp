@@ -41,8 +41,10 @@ namespace
 {
     constexpr float RUNE_DAMAGE_POWER = 2.0f, RUNE_HEALING_POWER = 3.0f, RUNE_SHIELD_POWER = 3.0f;
     constexpr float PLAYER_DAMAGE_POWER = 1.3f;
-    // (The healer nerfs are reverted: no 30% cut on healer abilities and healer runes' heals and shields, no cap of
-    // 40% of the target's health on a rune heal.)
+    // Healing (after every other bonus): a Healer-role Hero's heals (abilities, runes, pets') HEALER_HEALING_POWER
+    // times; and no single heal of a player's (or what is theirs), a tick included, more than HEAL_MOST_SHARE of its
+    // target's health: one heal never fills a health bar. Shields are left as they are.
+    constexpr float HEALER_HEALING_POWER = 0.6f, HEAL_MOST_SHARE = 0.4f;
     // A tank deals 15% more on top, everything they (and their pets) deal to a creature: their abilities, swings and
     // runes (the rework left a tank's damage short; most of it is their own abilities): the Hero holding one of the
     // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
@@ -197,8 +199,16 @@ public:
             if (float plan = PlanPower(healer, spellInfo->Id, Output::Heal); plan != 1.0f)
                 Raise(heal, plan);
         if (rune)
-        {
             Raise(heal, RUNE_HEALING_POWER);
+        if (heal && player)
+        {
+            if (Wildcard::GetRole(player) == Wildcard::ROLE_HEALER)
+                Raise(heal, HEALER_HEALING_POWER);
+            if (target)
+                heal = std::min(heal, uint32(float(target->GetMaxHealth()) * HEAL_MOST_SHARE));
+        }
+        if (rune)
+        {
             lastHealSpell = spellInfo->Id;
             lastHealAmount = heal;
         }

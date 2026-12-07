@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Healers toned down
+
+- **The Healer role no longer gives 60% spell haste.** Your heals cast at their normal speed.
+- **Healer-role Heroes heal 40% less.** Everything you heal is cut, Legendary Rune heals and your pets' heals
+  included. Shields are unchanged.
+- **No single heal can fill a health bar.** One heal, or one tick of a heal over time, now heals at most 40% of
+  its target's maximum health. This counts for every Hero, whatever the role.
+
 ## 2026-12-06: Firepit: Molten Eruption can't overlap or land while you're stunned
 
 - **Molten Eruption hits a Hero once per volley.** Its rings land under up to 3 Heroes; Heroes standing together

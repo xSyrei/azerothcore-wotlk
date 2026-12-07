@@ -139,7 +139,7 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
 - **Roles**: Melee, Ranged, Healer or Tank, picked in the Classless window under the classes (not in
   combat; kept per character). Each is a buff (90603-90606, `client-patch/patch_player.py`): Melee and
   Ranged cause 50% less threat, Tank 200% more (and takes 5% less damage, with 5% more armor), Healer
-  unchanged (and 60% spell haste).
+  unchanged (its healing cut on the server: below).
   A Hero with no role is asked for one: the Classless addon's **role picker** (`EmberforgeRolePicker`) shows the
   four side by side, each with its stat priority (what `smoldering_cache.cpp`'s `StatWeight` favors), what it rolls,
   its armor types, what it holds and its buff, and a button that sends `ROLE`. It opens when the state (`S`) says
@@ -1112,10 +1112,10 @@ delayed by 0.05 sec a hit instead of 0.5, a channel loses 2.5% of its time inste
 off and hit often; the full pushback left casters unable to finish a spell.
 
 The role chosen in the Classless window puts on its own buff (90603-90606, `client-patch/patch_player.py`): threat
--50% (Melee, Ranged), unchanged (Healer, with 60% spell haste: aura 216) or +200% (Tank, with 5% less damage taken
-and 5% more armor). The healer nerfs are reverted: no 30% less healing (it had moved onto the healer abilities and
-runes, `rune_power.cpp`), no cap of 40% of the target's health on a rune heal, and Guiding Light's pulse is 45% of a
-Prayer of Mending again; Ranged keeps the usual cast times.
+-50% (Melee, Ranged), unchanged (Healer, no spell haste) or +200% (Tank, with 5% less damage taken and 5% more armor). Healing
+(`rune_power.cpp`, after every other bonus): a Healer-role Hero heals 40% less (`HEALER_HEALING_POWER`, everything
+they and their pets heal, runes included), and no single heal of a player's, a tick included, heals more than 40% of
+its target's health (`HEAL_MOST_SHARE`); shields are unchanged. Ranged keeps the usual cast times.
 
 ## Dungeon Journal
 `/journal` or `/dj` (the `Emberforge_Journal` addon, `client-patch/AddOns/`; server side `src/journal.cpp`, addon

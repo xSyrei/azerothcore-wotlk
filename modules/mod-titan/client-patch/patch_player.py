@@ -115,15 +115,11 @@ ROLES = [
     (90605, 'Healer', 'Spell_Holy_FlashHeal', 0),
     (90606, 'Tank', 'Ability_Warrior_DefensiveStance', 200),
 ]
-# The Tank's more: 5% less damage taken, 5% more armor. The Healer's: 60% spell haste (cast times 1 / 1.6 of the usual;
-# taken away with the healer nerfs, given back with their revert).
-AURA_HASTE_SPELLS = 216
-HEALER_HASTE_PCT = 60
+# The Tank's more: 5% less damage taken, 5% more armor. The Healer has no more (its spell haste is gone for good;
+# its healing is cut on the server instead: rune_power.cpp, HEALER_HEALING_POWER).
 TANK_EXTRA = (aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -5, ALL_SCHOOLS),
               aura(AURA_MOD_RESISTANCE_PCT, 5, SCHOOL_MASK_NORMAL))
-HEALER_EXTRA = (aura(AURA_HASTE_SPELLS, HEALER_HASTE_PCT, 0),)
-EXTRAS = {'Tank': (TANK_EXTRA, ' Damage taken reduced by 5%, armor increased by 5%.'),
-          'Healer': (HEALER_EXTRA, f' Spell haste increased by {HEALER_HASTE_PCT}%.')}
+EXTRAS = {'Tank': (TANK_EXTRA, ' Damage taken reduced by 5%, armor increased by 5%.')}
 SPELLS += [role(spell_id, name, icon, threat,
                 (f'Threat caused {"reduced" if threat < 0 else "increased"} by {abs(threat)}%.' if threat
                  else 'Threat caused unchanged.') + EXTRAS.get(name, ((), ''))[1],
