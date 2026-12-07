@@ -2,6 +2,29 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: The Firepit fights the whole party
+
+- **In groups of three or more, the enemies go after everyone, not just the tank.** Each has its own timer:
+  - **Rending Wound** (from wave 1): melee enemies make Heroes near them bleed. It stacks up to 3 times and can't be
+    dispelled.
+  - **Ground Slam** (from wave 1): a melee enemy next to two or more of you marks the ground around itself. Get out
+    within 2.5 seconds.
+  - **Searing Hex** (from wave 5): casters set a few of you burning for 12 seconds. It's Magic, so dispel it.
+  - **Mortal Wound** (from wave 10): the target of a melee enemy, usually the tank, takes 40% less healing for 8
+    seconds.
+  - **Flame Wave** (from wave 10): a caster spends 2.5 seconds gathering fire that burns the whole party. Interrupt
+    or stun it.
+  - **Curse of Ash** (from wave 15): a few of you deal 20% less damage for 15 seconds. It's a Curse.
+
+  Their damage grows with the waves. Solo and duo runs are unchanged.
+- **No more free refills.** Clearing a wave no longer restores your health and mana; what a wave takes stays taken.
+  A cleared boss wave still raises the fallen.
+- **Boss waves come on time.** The boss no longer waits for the field to be cleared: when the wave's timer runs out,
+  the boss enters, and whatever is still alive fights beside it. You get a 20-second warning before it arrives. The
+  timer only stops while a boss is alive.
+- **Affix attacks can overlap.** Two arena dangers can now land at the same moment (a third still waits). Keep
+  moving.
+
 ## 2026-12-07: The Classless window on one screen
 
 - **Everything at once.** Your abilities, your talents and the Codex now sit side by side: no more pages to click

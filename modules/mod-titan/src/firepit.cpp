@@ -47,6 +47,8 @@
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "SpellScript.h"
+#include "SpellScriptLoader.h"
 #include "TemporarySummon.h"
 #include "WorldPacket.h"
 #include <random>
@@ -76,8 +78,9 @@
 // - Alone in a run, damage on the Hero by their role (RoleDamageTaken: every hit and mechanic of the run, their pet's
 //   too): a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25%. Their health is unchanged. A group
 //   takes it all, whatever the role.
-// - Every wave cleared restores the Heroes standing to full health and mana (Restore, CLEAR_RESTORE): a Hero with no
-//   heal no longer wears down wave by wave.
+// - Nothing restores the Heroes between waves: what a wave took stays taken (a boss wave's clear raises the fallen).
+// - Three Heroes or more: the enemies turn on the whole party (PartyTactics), not only whoever holds them: bleeds,
+//   burns, Mortal Wounds, curses, Ground Slams and Flame Waves.
 // - The dead stay down (no release: they stay where they fell); a battle resurrection brings them back. The last
 //   death ends the run: everyone is brought back at full, each Hero who survived a 15th wave gets a chest of their
 //   own (a piece of gear at their level a 15 waves; epic from wave 45), the results go to the Emberforge_Firepit
@@ -178,8 +181,8 @@ namespace
     // World affixes (The Firepit Ignites): arena-wide rules, not buffs on enemies. A new one enters at waves 10, 20,
     // 30 and 40; from 50, every 10 waves the oldest gives way to the next; four at most. The order is the week's own
     // (a seed of the week: every group sees the same schedule; a checkpoint start the set of its wave). Each one's
-    // timer starts fresh as it enters. Their damage is a share of the Hero's maximum health; no two major dangers
-    // resolve within 3 sec of one another (the later waits).
+    // timer starts fresh as it enters. Their damage is a share of the Hero's maximum health; two major dangers may
+    // resolve together, a third within 3 sec of them waits (MAJOR_STACK: move and you live through both).
     enum Affix : uint8
     {
         AFFIX_NONE, AFFIX_MOLTEN_GROUND, AFFIX_CINDER_WINDS, AFFIX_SEARING_BRAND, AFFIX_EMBERFALL,
@@ -208,6 +211,7 @@ namespace
         "every fallen enemy's allies near it grow 8% stronger for 20 sec, up to 10 times",
         "each wave two enemies are Flamebound: together they deal 30% more and take half damage, keep them apart" };
     constexpr uint32 AFFIX_FIRST = 10, AFFIX_EVERY = 10, AFFIXES_MOST = 4, MAJOR_SPACING_MS = 3000;
+    constexpr std::size_t MAJOR_STACK = 2;              // dangers that may resolve within MAJOR_SPACING_MS together
     constexpr uint32 WEEK_SECONDS = 7 * 24 * 3600;
     // The affixes are meant to stay with the Heroes, not come and go: most leave something behind (pools, a wall of
     // fire, frozen ground, fire trails) or build up (Bolstering, Vengeful Flame, a Brand that spreads), and what they
@@ -279,6 +283,34 @@ namespace
     constexpr uint32 NPC_WEB_ANCHOR = 910155;
     constexpr uint32 SPELL_CINDERWEB = 93491;           // its slow (client-patch/patch_runes.py)
     constexpr uint32 SPELL_PHYSICAL_LOG = 845;          // the combat log's name for a boss's blow (Cleave)
+
+    // Party tactics (PartyTactics): with PARTY_FROM Heroes or more in the run, the enemies spread their harm over the
+    // party, so a tank holding everything is no longer the whole fight. Each on its own timer, by an enemy of the
+    // kind (melee: the tanks and fighters; casters: the ranged, casters and healers; a boss alone does all of them),
+    // never a major boss (its own fight). Damage is a share of each Hero's maximum health, times PartyScale(wave).
+    // - Rending Wound (1+): a melee enemy rends up to 1 + Heroes / 4 Heroes within 10 yd (else its target): a Bleed,
+    //   1% a second a stack, 3 stacks, 10 sec, no dispel.
+    // - Ground Slam (1+): a melee enemy near two Heroes or more marks 8 yd around itself; 2.5 sec later 15%
+    //   (Physical) to anyone still in it.
+    // - Searing Hex (5+): a caster hexes 1 + Heroes / 3 Heroes: 1.5% a second as Fire, 12 sec, Magic (dispel it).
+    // - Mortal Wound (10+): a melee enemy wounds its target: healing taken -40%, 8 sec.
+    // - Flame Wave (10+): a caster casts it (2.5 sec, interrupt or stun it): 10% as Fire to every Hero.
+    // - Curse of Ash (15+): a caster curses 1 + Heroes / 4 Heroes: damage done -20%, 15 sec, a Curse.
+    constexpr uint32 PARTY_FROM = 3;
+    constexpr uint32 SPELL_RENDING_WOUND = 93493, SPELL_SEARING_HEX = 93494, SPELL_MORTAL_WOUND = 93495;
+    constexpr uint32 SPELL_CURSE_OF_ASH = 93496, SPELL_FLAME_WAVE = 93497;      // client-patch/patch_runes.py
+    constexpr uint32 SPELL_FIRE_LOG = 11307;            // the combat log's name for a fire burn (Fire Nova)
+    constexpr uint32 REND_EVERY_MS = 10000, SLAM_EVERY_MS = 14000, HEX_EVERY_MS = 12000, WOUND_EVERY_MS = 15000;
+    constexpr uint32 WAVE_EVERY_MS = 25000, CURSE_EVERY_MS = 20000, SLAM_DELAY_MS = 2500;
+    constexpr uint32 HEX_FROM = 5, WOUND_FROM = 10, FLAME_WAVE_FROM = 10, CURSE_FROM = 15;
+    constexpr float REND_SHARE = 0.01f, HEX_SHARE = 0.015f, SLAM_SHARE = 0.15f, FLAME_WAVE_SHARE = 0.10f;
+    constexpr float REND_RANGE = 10.0f, SLAM_RADIUS = 8.0f;
+    constexpr uint8 REND_STACKS = 3;
+    // The party's damage climbs with the waves: 1 + wave / 40, 2.5 at most.
+    inline float PartyScale(uint32 wave)
+    {
+        return std::min(2.5f, 1.0f + float(wave) / 40.0f);
+    }
     constexpr uint32 CARNAGE_MS = 300000, PHASE_MS = 12000, WEBSTORM_MS = 8000, WEAPON_LEAST_MS = 10000;
     constexpr float FINAL_STAND_DAMAGE = 1.2f, EXPOSED_TAKEN = 1.2f, TRIAL_TAKEN = 0.5f;
     // The Ironbound Colossus (wave 60, and its turns in the cycle after 105): the Firepit's first wall, built for a
@@ -511,17 +543,14 @@ namespace
 
     // The Firepit Ignites (its design doc): a wave every 75 sec, or 10 sec after the last enemy dies; 20 sec after a
     // boss falls. A wave's enemies: min(24, 4 + wave / 3) + (Heroes - 1), 32 at most (the pressure is many enemies,
-    // not big hits: wave 30 brings 14, wave 60 24); every 5th wave one boss alone, the waves' timer stopped while it
-    // lives.
+    // not big hits: wave 30 brings 14, wave 60 24); every 5th wave a boss (with whoever the wave before left alive),
+    // the waves' timer stopped while it lives.
     constexpr uint32 COUNTDOWN_MS = 10000, WAVE_MS = 75000, BREATHER_MS = 10000, BOSS_BREATHER_MS = 20000;
-    // Before a boss wave: the field cleared, then BOSS_PREP_MS to prepare. A boss wave cleared with a Hero standing:
-    // the fallen rise at the pit's edge with half their health and mana, protected for PROTECT_MS (ended early by
-    // their own attack).
+    // Before a boss wave: the warning BOSS_PREP_MS ahead, the field cleared or not. A boss wave cleared with a Hero
+    // standing: the fallen rise at the pit's edge with half their health and mana, protected for PROTECT_MS (ended
+    // early by their own attack).
     constexpr uint32 BOSS_PREP_MS = 20000, PROTECT_MS = 5000;
     constexpr float REVIVE_SHARE = 0.5f;
-    // Every wave cleared: the Heroes standing are restored to this share of their health and mana. Without it a Hero
-    // with no heal wore down wave by wave (no healing in three waves, dead on the third) while Healers went deep.
-    constexpr float CLEAR_RESTORE = 1.0f;
     constexpr uint32 SPAWN_SPREAD_MS = 4000, TICK_MS = 1000, END_DELAY_MS = 4000, CORPSE_MS = 3000;
     constexpr uint32 WAVE_BASE = 4, WAVE_GROWTH = 3, WAVE_MOST = 24, WAVE_MOST_ALL = 32;
     // The waves' scaling, of a level-scaled dungeon enemy's (n the wave, g the Heroes in the run):
@@ -867,6 +896,7 @@ namespace
         int32 crack = -1;                               // Cracked Earth: its crack (index in _cracks)
         uint32 log = 0;                                 // the combat log's spell (0: the eruption's)
         bool exact = false;                             // its share as set (no BossGround)
+        bool minor = false;                             // an enemy's (Ground Slam): not a major danger (Spaced)
         bool brittle = false;                           // the Colossus's Ironbreaker: Brittle, twice on the Brittle
         float soak = 0.0f;                              // a soak: this share split among everyone in it
         uint32 volley = 0;                              // Molten Eruption's rings of one call (one hit a Hero)
@@ -1667,30 +1697,6 @@ private:
                 SendAddon(player, "A," + Clean(text) + ',' + (urgent ? "1" : "0"));
     }
 
-    // A wave cleared: every Hero standing is restored (CLEAR_RESTORE of their health and mana).
-    void Restore()
-    {
-        bool any = false;
-        for (auto const& ref : instance->GetPlayers())
-        {
-            Player* player = ref.GetSource();
-            if (!player || !player->IsAlive() || player->IsGameMaster())
-                continue;
-            uint32 health = uint32(player->GetMaxHealth() * CLEAR_RESTORE);
-            if (player->GetHealth() < health)
-                player->SetHealth(health);
-            if (player->getPowerType() == POWER_MANA)
-            {
-                uint32 mana = uint32(player->GetMaxPower(POWER_MANA) * CLEAR_RESTORE);
-                if (player->GetPower(POWER_MANA) < mana)
-                    player->SetPower(POWER_MANA, mana);
-            }
-            any = true;
-        }
-        if (any)
-            Announce("Wave cleared: the Firepit's embers restore you.", false);
-    }
-
     // A boss wave cleared with a Hero standing: every fallen Hero rises at the pit's edge, half their health and
     // mana, protected for 5 sec.
     void Recover()
@@ -1863,7 +1869,7 @@ private:
         // Its own wave: one waiting with the reinforcements keeps it (a loot wave's boss earns its spoils, a major
         // starts its fight, as they would have).
         uint32 const wave = spawn.wave ? spawn.wave : _wave;
-        if (_enemies.size() >= MostAlive())
+        if (_enemies.size() >= MostAlive() && !spawn.boss)    // a boss always enters, the field full or not
         {
             Spawn later = spawn;
             later.wave = wave;
@@ -3785,18 +3791,24 @@ private:
         }
     }
 
-    // A major danger's resolution, ms from now, moved later until no other resolves within 3 sec of it.
+    // A major danger's resolution, ms from now: it may share its moment with one other (MAJOR_STACK), moved later
+    // past them while as many already resolve within 3 sec of it. A danger's blasts (one under each Hero) resolve
+    // at one moment: they count once.
     uint32 Spaced(uint32 ms) const
     {
         for (bool moved = true; moved;)
         {
             moved = false;
+            std::vector<uint32> near;
             for (Blast const& blast : _blasts)
-                if ((blast.ms > ms ? blast.ms - ms : ms - blast.ms) < MAJOR_SPACING_MS)
-                {
-                    ms = blast.ms + MAJOR_SPACING_MS;
-                    moved = true;
-                }
+                if (!blast.minor && (blast.ms > ms ? blast.ms - ms : ms - blast.ms) < MAJOR_SPACING_MS
+                    && std::find(near.begin(), near.end(), blast.ms) == near.end())
+                    near.push_back(blast.ms);
+            if (near.size() >= MAJOR_STACK)
+            {
+                ms = *std::max_element(near.begin(), near.end()) + MAJOR_SPACING_MS;
+                moved = true;
+            }
         }
         return ms;
     }
@@ -3829,6 +3841,161 @@ private:
             spell, false);
     }
 
+    // Party tactics' harm: a share of the Hero's maximum health in a school, its log's spell named.
+    void PartyHurt(Unit* attacker, Player* hero, float share, SpellSchoolMask school, uint32 logSpell)
+    {
+        if (!attacker || !hero->IsAlive() || IsProtected(hero))
+            return;
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
+        DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * share * Firepit::RoleDamageTaken(hero)),
+            spell, school, SPELL_DIRECT_DAMAGE);
+        Unit::CalcAbsorbResist(damage);
+        attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), school, damage.GetAbsorb(),
+            damage.GetResist(), false, 0);
+        Unit::DealDamage(attacker, hero, damage.GetDamage(), nullptr, SPELL_DIRECT_DAMAGE, school, spell, false);
+    }
+
+    // An enemy for a party ability: a random living one of the kind (melee: tanks and fighters; else the ranged,
+    // casters and healers) fighting now; a boss when it is the only one; never a major boss.
+    Creature* PartyEnemy(bool melee) const
+    {
+        std::vector<Creature*> kind, any;
+        for (ObjectGuid const& guid : _enemies)
+        {
+            Creature* enemy = instance->GetCreature(guid);
+            Enemy const* own = EnemyOf(enemy);
+            if (!enemy || !own || !enemy->IsAlive() || !enemy->IsInCombat() || enemy->HasUnitState(UNIT_STATE_CASTING)
+                || enemy->HasUnitState(UNIT_STATE_STUNNED) || enemy->GetEntry() == NPC_ASHEN_ECHO
+                || (own->boss && MajorAt(own->wave)))
+                continue;
+            any.push_back(enemy);
+            bool isMelee = own->look == LOOK_TANK || own->look == LOOK_MELEE || own->look == LOOK_BOSS;
+            if (isMelee == melee)
+                kind.push_back(enemy);
+        }
+        std::vector<Creature*> const& from = kind.empty() ? any : kind;
+        return from.empty() ? nullptr : from[urand(0, uint32(from.size()) - 1)];
+    }
+
+    // Up to `count` living Heroes in a random order, those within `range` of `near` first (range 0: any).
+    std::vector<Player*> PartyTargets(uint32 count, Unit const* near = nullptr, float range = 0.0f) const
+    {
+        std::vector<Player*> heroes;
+        for (Player* hero : Living())
+            if (!range || !near || near->GetExactDist2d(hero) <= range)
+                heroes.push_back(hero);
+        Acore::Containers::RandomShuffle(heroes);
+        if (heroes.size() > count)
+            heroes.resize(count);
+        return heroes;
+    }
+
+    // Party tactics (PARTY_FROM Heroes or more): each ability on its own timer, from its wave; the bleeds and hexes
+    // burn once a second.
+    void PartyTactics(uint32 diff)
+    {
+        if (_phase != Phase::RUNNING || _groupSize < PARTY_FROM)
+            return;
+        uint32 const heroes = uint32(Living().size());
+        float const scale = PartyScale(_wave);
+
+        if (Due(_rendMs, diff, REND_EVERY_MS))
+            if (Creature* enemy = PartyEnemy(true))
+            {
+                std::vector<Player*> targets = PartyTargets(1 + heroes / 4, enemy, REND_RANGE);
+                if (targets.empty())
+                    if (Player* victim = enemy->GetVictim() ? enemy->GetVictim()->ToPlayer() : nullptr)
+                        targets.push_back(victim);
+                for (Player* hero : targets)
+                    if (Aura* aura = enemy->AddAura(SPELL_RENDING_WOUND, hero))
+                        if (aura->GetStackAmount() > REND_STACKS)
+                            aura->SetStackAmount(REND_STACKS);
+            }
+
+        if (Due(_slamMs, diff, SLAM_EVERY_MS))
+            if (Creature* enemy = PartyEnemy(true))
+                if (PartyTargets(heroes, enemy, SLAM_RADIUS).size() >= 2)
+                {
+                    Blast blast;
+                    blast.source = enemy->GetGUID();
+                    blast.at = enemy->GetPosition();
+                    blast.radius = SLAM_RADIUS;
+                    blast.share = SLAM_SHARE * scale;
+                    blast.ms = SLAM_DELAY_MS;
+                    blast.physical = true;
+                    blast.exact = true;
+                    blast.minor = true;
+                    Telegraph(blast);
+                    _blasts.push_back(blast);
+                    Announce(enemy->GetName() + " winds up a Ground Slam: get out of it!");
+                }
+
+        if (_wave >= HEX_FROM && Due(_hexMs, diff, HEX_EVERY_MS))
+            if (Creature* enemy = PartyEnemy(false))
+                for (Player* hero : PartyTargets(1 + heroes / 3))
+                    enemy->AddAura(SPELL_SEARING_HEX, hero);
+
+        if (_wave >= WOUND_FROM && Due(_woundMs, diff, WOUND_EVERY_MS))
+            if (Creature* enemy = PartyEnemy(true))
+                if (Unit* victim = enemy->GetVictim(); victim && victim->ToPlayer())
+                    enemy->AddAura(SPELL_MORTAL_WOUND, victim);
+
+        if (_wave >= FLAME_WAVE_FROM && Due(_flameWaveMs, diff, WAVE_EVERY_MS))
+            if (Creature* enemy = PartyEnemy(false))
+            {
+                enemy->CastSpell(enemy, SPELL_FLAME_WAVE, false);
+                if (enemy->HasUnitState(UNIT_STATE_CASTING))
+                    Announce(enemy->GetName() + " gathers a Flame Wave: interrupt it, or brace!");
+            }
+
+        if (_wave >= CURSE_FROM && Due(_curseMs, diff, CURSE_EVERY_MS))
+            if (Creature* enemy = PartyEnemy(false))
+                for (Player* hero : PartyTargets(1 + heroes / 4))
+                    enemy->AddAura(SPELL_CURSE_OF_ASH, hero);
+
+        // The bleeds and hexes: a second's burn each, from whoever laid it (the Firepit, should it be gone).
+        _partySecondMs += diff;
+        if (_partySecondMs < 1000)
+            return;
+        _partySecondMs -= 1000;
+        for (Player* hero : Living())
+        {
+            uint8 rend = 0;
+            Unit* renderer = nullptr;
+            Unit* hexer = nullptr;
+            bool hexed = false;
+            for (auto const& [id, application] : hero->GetAppliedAuras())
+            {
+                Aura const* aura = application->GetBase();
+                if (id == SPELL_RENDING_WOUND)
+                {
+                    rend = uint8(std::min<uint32>(REND_STACKS * 2, rend + aura->GetStackAmount()));
+                    renderer = renderer ? renderer : aura->GetCaster();
+                }
+                else if (id == SPELL_SEARING_HEX)
+                {
+                    hexed = true;
+                    hexer = hexer ? hexer : aura->GetCaster();
+                }
+            }
+            if (rend)
+                PartyHurt(renderer ? renderer : AffixSource(), hero, REND_SHARE * scale * float(rend),
+                    SPELL_SCHOOL_MASK_NORMAL, SPELL_RENDING_WOUND);
+            if (hexed)
+                PartyHurt(hexer ? hexer : AffixSource(), hero, HEX_SHARE * scale, SPELL_SCHOOL_MASK_FIRE,
+                    SPELL_SEARING_HEX);
+        }
+    }
+
+public:
+    // A Flame Wave's cast done (spell_titan_firepit_flame_wave): every Hero burns.
+    void FlameWave(Unit* caster)
+    {
+        for (Player* hero : Living())
+            PartyHurt(caster, hero, FLAME_WAVE_SHARE * PartyScale(_wave), SPELL_SCHOOL_MASK_FIRE, SPELL_FLAME_WAVE);
+    }
+
+private:
     void Affixes(uint32 diff)
     {
         if (_phase != Phase::RUNNING)
@@ -4685,6 +4852,7 @@ private:
         Mechanics(diff);
         MajorTick(diff);
         Affixes(diff);
+        PartyTactics(diff);
         CheckLoot();
 
         _waveMs = _waveMs > diff ? _waveMs - diff : 0;
@@ -4811,33 +4979,21 @@ private:
         {
             _breather = true;
             bool bossWave = _wave % BOSS_EVERY == 0;
-            Restore();                              // every wave cleared: the standing are restored
             if (bossWave)
                 Recover();                          // a boss wave cleared: the fallen rise
             _waveMs = std::min(_waveMs, bossWave ? BOSS_BREATHER_MS : BREATHER_MS);
         }
-        // Before a boss: the field cleared first (the timer held), then 20 sec to prepare.
-        if (!_waveMs && (_wave + 1) % BOSS_EVERY == 0 && !_preparing)
+        // Before a boss: the wave's own timer runs on (enemies left alive stay and fight beside the boss); its last
+        // 20 sec (BOSS_PREP_MS) are the warning. Only a boss alive holds the timer.
+        if ((_wave + 1) % BOSS_EVERY == 0 && !_preparing && _waveMs && _waveMs <= BOSS_PREP_MS)
         {
-            if (!clear)
-            {
-                if (!_holding)
-                    Announce("The next wave is a boss's: clear the field to face it.");
-                _holding = true;
-                _waveMs = TICK_MS;
-            }
-            else
-            {
-                _holding = false;
-                _preparing = true;
-                _waveMs = BOSS_PREP_MS;
-                uint32 entry = BossAt(_wave + 1);
-                CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry);
-                Announce("Wave " + std::to_string(_wave + 1) + ": " + (info ? info->Name : std::string("a boss"))
-                    + " enters the Ring in 20 sec. Prepare!", true);
-            }
+            _preparing = true;
+            uint32 entry = BossAt(_wave + 1);
+            CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry);
+            Announce("Wave " + std::to_string(_wave + 1) + ": " + (info ? info->Name : std::string("a boss"))
+                + " enters the Ring in " + std::to_string((_waveMs + 999) / 1000) + " sec. Prepare!", true);
         }
-        else if (!_waveMs)
+        if (!_waveMs)
         {
             _preparing = false;
             StartWave(_wave + 1);
@@ -4998,7 +5154,7 @@ private:
     uint32 _reinforceMs = REINFORCE_MS, _fullMs = 0, _reliefMs = 0;
     uint8 _pressure = 0;                            // Pressure's stacks
     bool _breather = false;
-    bool _holding = false, _preparing = false;      // before a boss: waiting for the field to clear, the prep
+    bool _preparing = false;                        // before a boss: its warning given
     uint32 _clearedWave = 0;                        // the run's highest fully cleared wave (records, checkpoints)
     std::map<ObjectGuid, uint32> _protected;        // revived Heroes: run ms their protection ends
     std::unordered_map<ObjectGuid, BossState> _bosses;
@@ -5006,6 +5162,9 @@ private:
     std::map<ObjectGuid, uint32> _heldUntil;        // run ms a Hero counts as held (HELD_GRACE_MS after control)
     std::map<uint32, std::set<ObjectGuid>> _volleyStruck; // Heroes a Molten Eruption volley already struck
     uint32 _volleys = 0;
+    // Party tactics' timers (PartyTactics), each ability's next, staggered from the start; and the once-a-second burn.
+    uint32 _rendMs = 4000, _slamMs = 9000, _hexMs = 6000, _woundMs = 11000, _flameWaveMs = 16000, _curseMs = 13000;
+    uint32 _partySecondMs = 0;
     std::vector<Fx> _fx;                            // looks to come (FxTick)
     uint32 _timerMs = 0;                            // GrowTimers'
     std::vector<uint8> _affixes;                    // the world affixes active now
@@ -5874,8 +6033,27 @@ public:
     }
 };
 
+// Flame Wave (party tactics): its cast done, every Hero in the run burns (an interrupt or a stun stops it first).
+class spell_titan_firepit_flame_wave : public SpellScript
+{
+    PrepareSpellScript(spell_titan_firepit_flame_wave);
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* caster = GetCaster())
+            if (FirepitInstance* run = RunOf(caster->GetMap()))
+                run->FlameWave(caster);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_titan_firepit_flame_wave::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 void AddSC_firepit()
 {
+    RegisterSpellScript(spell_titan_firepit_flame_wave);
     new titan_firepit_map();
     new titan_firepit_world();
     new titan_firepit_unit();

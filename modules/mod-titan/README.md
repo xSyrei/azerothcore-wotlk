@@ -1282,31 +1282,40 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   the last's), each bringing up to 4 of its most common ordinary enemies (no C++ script, no boss, trigger, civilian,
   vendor, vehicle, critter or totem, nothing unattackable), one a wave, the newest six in a wave; its first wave's news
   names it. Healers (by name) come one a wave at most, two alive at once at most (`IsHealer`). Health (`WaveHealth`) is
-  (0.70 + S (0.05 (n-1) + 0.0008 (n-1)^2 + 0.003 max(0, n-45)^2)) x 0.8 of a level-scaled dungeon enemy's (each a
-  fifth less: the waves bring many more; `DENSITY_HEALTH`), 80% more for each Hero past the first; damage
-  (`WaveDamage`) 1 + S (0.015 a wave from 30 to 45, 0.02 a wave after), 10% more a Hero; S = 1 + 0.12 a Hero past the
-  first (a group's curve is steeper). The pressure is density, sustained damage from many, not one-shots. Alone wave
-  45 is 3.6x health and 1.23x damage, 65 6.7x and 1.63x; five Heroes at 65 40.5x and 2.7x. A boss's warned blows on
-  the floor punish hard (`BossGround`): their share of health times 1.6 at waves 5-15, 2.2 at 20-30, 2.6 at 35-45,
-  3.0 from 50, 85% of a Hero's health at most (nearly a one-shot when caught low). Every 5th wave is one boss alone
-  (`BOSSES`), 2.0x health and 1.1x damage at waves 5-25, 2.2x
-  and 1.15x at 30-40, 2.5x and 1.2x from 45 (`BossHealth`, `BossDamage`); the waves' timer waits while it lives, 20 sec
-  after it falls. Survivors stay. At the field's cap (12 alive and 5 more a Hero: `MostAlive`) the rest wait as
+  (0.70 + S (0.05 (n-1) + 0.0008 (n-1)^2 + 0.003 max(0, n-45)^2)) x 0.8 of a level-scaled dungeon enemy's (each a fifth
+  less: the waves bring many more; `DENSITY_HEALTH`), 80% more for each Hero past the first; damage (`WaveDamage`) 1 + S
+  (0.015 a wave from 30 to 45, 0.02 a wave after), 10% more a Hero; S = 1 + 0.12 a Hero past the first (a group's curve
+  is steeper). The pressure is density, sustained damage from many, not one-shots. Alone wave 45 is 3.6x health and
+  1.23x damage, 65 6.7x and 1.63x; five Heroes at 65 40.5x and 2.7x. A boss's warned blows on the floor punish hard
+  (`BossGround`): their share of health times 1.6 at waves 5-15, 2.2 at 20-30, 2.6 at 35-45, 3.0 from 50, 85% of a
+  Hero's health at most (nearly a one-shot when caught low). Every 5th wave is a boss (with whatever the wave before
+  left alive; a boss enters past the field's cap) (`BOSSES`), 2.0x health and 1.1x damage at waves 5-25, 2.2x and 1.15x
+  at 30-40, 2.5x and 1.2x from 45 (`BossHealth`, `BossDamage`); the waves' timer waits while it lives, 20 sec after it
+  falls. Survivors stay. At the field's cap (12 alive and 5 more a Hero: `MostAlive`) the rest wait as
   **reinforcements**, one entering 2 sec after room opens; and **Pressure** builds: the cap full 30 sec running, enemies
   deal 5% more, 5% more every 30 sec after (20% at most), cleared by 10 sec under the cap (`Enemy::pressure`). No one is
-  killed by it. **Before a boss** the timer holds until the field is clear, then 20 sec to prepare (`_holding`,
-  `_preparing`); a cleared boss wave with a Hero standing revives the fallen at the pit's edge (half health and
-  mana, 5 sec protected: `Recover`, `IsProtected`). Records and checkpoints use the highest fully cleared wave
-  (`_clearedWave`). **Tank priority** (`Tank`, `Prioritize`): at a wave's start and as each enemy enters, it turns
-  to the run's first living tank, its threat there raised to the most of its own, 500, or 150% of anyone else's.
-  The H message's last three fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that
+  killed by it. **Before a boss** the wave's timer runs on, the field clear or not; its last 20 sec are the warning
+  (`_preparing`). Only a boss alive stops the timer; a cleared boss wave with a Hero standing revives the fallen at the
+  pit's edge (half health and mana, 5 sec protected: `Recover`, `IsProtected`). Records and checkpoints use the highest
+  fully cleared wave (`_clearedWave`). **Tank priority** (`Tank`, `Prioritize`): at a wave's start and as each enemy
+  enters, it turns to the run's first living tank, its threat there raised to the most of its own, 500, or 150% of
+  anyone else's. The H message's last three fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that
   stray off the floor (past 52 yards, or up in the stands) are put back on its edge.
 - **Damage by role, solo** (`RoleDamageTaken`, `ROLE_DAMAGE_*`): in a run started alone, every hit and mechanic on the
   Hero (or their pet) is scaled by their role: a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25% (a
   damage dealer could not get past wave 10). A group's run takes it all, whatever the role. It stacks with the wave's multipliers and dungeons' boss factors; health is unchanged.
-- **Restored between waves** (`Restore`, `CLEAR_RESTORE`): every cleared wave brings the Heroes standing back to full
-  health and mana (a boss wave's fallen still rise at half). A Hero with no heal wore down wave by wave: a level 60
-  Melee Hero's log showed no healing in three waves, 8,200 damage taken across them, dead on the third.
+- **Nothing restores between waves**: what a wave took stays taken (a boss wave's fallen still rise at half).
+- **Party tactics** (`PartyTactics`, three Heroes or more: `PARTY_FROM`): a tank holding everything was the whole
+  fight, so the enemies spread their harm over the party, each ability on its own timer, by an enemy of the kind
+  (melee: tanks and fighters; casters: the ranged, casters and healers; a lone boss does all; never a major boss),
+  shares of max health times `PartyScale` (1 + wave / 40, 2.5 at most): **Rending Wound** (93493, wave 1+, every 10
+  sec: a Bleed on 1 + Heroes / 4 within 10 yd of a melee enemy, 1% a second a stack, 3 stacks, 10 sec, no dispel),
+  **Ground Slam** (1+, every 14 sec, a melee enemy near 2 Heroes: 8 yd around it, 2.5 sec warning, 15% Physical; a
+  minor blast, not spaced), **Searing Hex** (93494, 5+, every 12 sec: 1 + Heroes / 3 Heroes, 1.5% a second as Fire,
+  12 sec, Magic), **Mortal Wound** (93495, 10+, every 15 sec: a melee enemy's target, healing taken -40%, 8 sec),
+  **Flame Wave** (93497, 10+, every 25 sec: a caster's 2.5 sec cast, interruptible; done, 10% Fire on every Hero:
+  `spell_titan_firepit_flame_wave`, `titan_firepit_party.sql`), **Curse of Ash** (93496, 15+, every 20 sec: 1 +
+  Heroes / 4 Heroes, damage done -20%, 15 sec, a Curse). The bleeds and hexes burn once a second from the server.
 - **World affixes** (`Affix`, `AffixesAt`, `UpdateAffixes`, `Affixes`): a new one at waves 10, 20, 30, 40; from 50 every
   10 waves the oldest replaced; four at most; the order a shuffle seeded by the week (`AffixRotation`), so every group
   (and a checkpoint start) gets the same set for a wave; each one's timer fresh as it enters. They are built to stay:
@@ -1315,16 +1324,16 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   ring), Cinder Winds (a 14 yd lane blasted as a line blast after 4 sec: 20% and the slow 93480, then a wall of fire 12
   sec at 5%/sec, `WindsTick`), Searing Brand (93481: 3%/sec rising 1% a second to 8%, 12 sec, spreading within 8 yd,
   `BrandHero`; put out by 3 sec 8 yd from everyone, solo from where it struck), Emberfall (under every Hero and 5 spots,
-  20% in 5 yd, each a pool). Damage is a share of max health from an invisible source (`AffixSource`, `Burn`); no two
-  dangers resolve within 3 sec (`Spaced`). The tracker's X message lists them. The expanded pool: Bolstering (93482:
-  every death stacks 12% damage and health on the enemies within 25 yd, 10 at most), Mending Embers (93483: every enemy
-  within 20 yd 5% every 2 sec), Cinder Shield (93484, 35% of health; broken, a burst), Ashen Echo (910129, 93485: 25%
-  more damage for 20 sec), Volatile Remains (each leaving a pool), Shackling Chains (93489: two pairs from 4 Heroes,
-  4%/sec apart), Burning Pursuit (93486, a fixate, 50% more damage, a fire trail), Cracked Earth (93490, frozen ground
-  25 sec at 50% slow), Vengeful Flame (93487, every enemy within 15 yd, 10 stacks), Flamebound (93488: 30% more and half
-  damage taken together, `FlameboundTaken`); their damage bonuses kept in `Enemy::affix` (`EnemyAffixTick`); roles
-  chosen at a wave's start (`AssignRoles`, `ApplyRole`), deaths handled in `EnemyFell`; Searing Brand and Shackling
-  Chains never together (`Incompatible`).
+  20% in 5 yd, each a pool). Damage is a share of max health from an invisible source (`AffixSource`, `Burn`); two
+  dangers may resolve together, a third within 3 sec of them waits (`Spaced`, `MAJOR_STACK`). The tracker's X message
+  lists them. The expanded pool: Bolstering (93482: every death stacks 12% damage and health on the enemies within 25
+  yd, 10 at most), Mending Embers (93483: every enemy within 20 yd 5% every 2 sec), Cinder Shield (93484, 35% of health;
+  broken, a burst), Ashen Echo (910129, 93485: 25% more damage for 20 sec), Volatile Remains (each leaving a pool),
+  Shackling Chains (93489: two pairs from 4 Heroes, 4%/sec apart), Burning Pursuit (93486, a fixate, 50% more damage, a
+  fire trail), Cracked Earth (93490, frozen ground 25 sec at 50% slow), Vengeful Flame (93487, every enemy within 15 yd,
+  10 stacks), Flamebound (93488: 30% more and half damage taken together, `FlameboundTaken`); their damage bonuses kept
+  in `Enemy::affix` (`EnemyAffixTick`); roles chosen at a wave's start (`AssignRoles`, `ApplyRole`), deaths handled in
+  `EnemyFell`; Searing Brand and Shackling Chains never together (`Incompatible`).
 - **Fireforged looks** (tools/scaling/firepit_gear.py `FIREPIT_LOOKS`): the Firepit's armor is its own set, not the
   Leveling Scaled pool's: by armor and slot, the Blackwing Lair sets' displays (cloth Nemesis, leather Bloodfang, mail
   Dragonstalker, plate Wrath); weapons, cloaks and jewelry keep the pool's.

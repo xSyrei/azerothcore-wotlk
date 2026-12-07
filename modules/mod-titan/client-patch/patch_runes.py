@@ -2493,6 +2493,32 @@ SPELLS.append({**look(93492, 'Ashfleet Cannonball', 'Spell_Fire_Fire', 14685, TA
 ICONS += ['Ability_Warrior_BattleShout', 'Spell_Fire_SealOfFire', 'Spell_Shadow_DemonicEmpathy', 'Ability_Rogue_Sprint',
           'Spell_Fire_Incinerate', 'Spell_Fire_TotemOfWrath', 'Spell_Fire_FireArmor', 'Spell_Shadow_ShadowWordDominate',
           'Spell_Nature_Earthquake']
+# The Firepit's party tactics (src/firepit.cpp PartyTactics: three Heroes or more): the enemies' bleeds, hexes,
+# wounds and curses on Heroes (each enemy's own, the burns the server's), and the Flame Wave they cast: 2.5 sec,
+# interruptible, its burn on every Hero the server's (spell_titan_firepit_flame_wave).
+DISPEL_CURSE = 2
+_rending = harmful(93493, 'Rending Wound', 'Ability_Gouge', 'Bleeding for 1% of your maximum health every second '
+                   'a stack.', DURATION_10S, aura(AURA_DUMMY, 1, 0), PHYSICAL)
+_rending['set'].update({'Dispel': DISPEL_NONE, 'SpellMechanic': MECHANIC_BLEED, 'StackAmount': 3})
+_curse = harmful(93496, 'Curse of Ash', 'Spell_Shadow_CurseOfMannoroth', 'Damage done reduced by 20%.',
+                 DURATION_15S, aura(AURA_MOD_DAMAGE_PERCENT_DONE, -20, ALL_SCHOOLS), SHADOW)
+_curse['set']['Dispel'] = DISPEL_CURSE
+_wound = harmful(93495, 'Mortal Wound', 'Ability_CriticalStrike', 'Healing taken reduced by 40%.', DURATION_8S,
+                 aura(AURA_MOD_HEALING_PCT, -40, 0), PHYSICAL)
+_wound['set']['Dispel'] = DISPEL_NONE
+# One of each a Hero (the hex, the wound, the curse): a second enemy's refreshes it rather than adding its own.
+_hex = harmful(93494, 'Searing Hex', 'Spell_Fire_Incinerate', 'Burning for 1.5% of your maximum health every second.',
+               DURATION_12S, aura(AURA_DUMMY, 1, 0), FIRE)
+for _spell in (_hex, _wound, _curse):
+    _spell['set']['AttributesEx3'] &= ~SPELL_ATTR3_DOT_STACKING
+_flame_wave = strike(93497, 'Flame Wave', 'Spell_Fire_SelfDestruct', FIRE, 5199,
+                     'Gathers a wave of fire that burns every Hero in the Ring.')
+_flame_wave['set'].update({'CastingTimeIndex': 19, 'RangeIndex': 1})
+_flame_wave['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+SPELLS += [
+    _rending, _hex, _wound, _curse, _flame_wave,
+]
+ICONS += ['Ability_Gouge', 'Spell_Shadow_CurseOfMannoroth', 'Ability_CriticalStrike', 'Spell_Fire_SelfDestruct']
 # The Fireforged bonus effects (tools/scaling/firepit_effects.py: The Firepit Ignites): each one's equip spell (its
 # values at item level 90; the server sets each piece's own), its proc's buff (the server's values too), and Thundering
 # Strike's hit.
