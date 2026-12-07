@@ -42,15 +42,15 @@ CLIENT_DIR = 'Spells\\Emberforge'
 CORE = (1.0, 1.0, 1.0)              # the tendrils' heart
 EDGE = (0.42, 0.80, 1.0)            # their glow
 LEVELS = 6                          # opacity steps along a tendril
-ROOT = (-0.30, 0.06, 0.15)          # where a wing leaves the back (the left one; the right mirrors it)
+ROOT = (-0.30, 0.06, -0.22)         # where a wing leaves the back (the left one; the right mirrors it): mid-back
 # Each tendril: angle up from straight out (degrees), length (yards), how far it bends down by its tip (degrees;
 # negative: it curves up), its width at its start (yards), its wave's phase, and where on the back it starts (yards up
 # from ROOT). Streamers of light, bunched on the lower back, trailing out side by side and gently up.
 TENDRILS = [
-    (74, 2.55, 82, 0.44, 0.0, 0.24),        # stacked up the back, all sweeping the same way: up, then a long run out
-    (70, 2.40, 80, 0.44, 1.9, 0.08),
-    (66, 2.20, 78, 0.42, 3.4, -0.08),
-    (62, 1.95, 76, 0.38, 0.9, -0.24),
+    (60, 2.45, 68, 0.44, 0.0, 0.24),        # stacked up the back, all sweeping the same way: up, then a long run out
+    (54, 2.30, 64, 0.44, 1.9, 0.08),        # (the top tips end about a third of a yard above the head)
+    (48, 2.10, 60, 0.42, 3.4, -0.08),
+    (42, 1.90, 56, 0.38, 0.9, -0.24),
 ]
 # Each tendril's wisp: a thinner, fainter strand beside it (its angle, bend and length shifted, its wave its own).
 WISP = {'angle': -6, 'bend': 8, 'length': 0.88, 'width': 0.55, 'phase': 2.4}
