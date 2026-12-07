@@ -1509,7 +1509,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   GMs in GM mode don't count for the level: test with `.gm off`.
 - **Supercharged**, over the core's fight (untouched):
   - **Bone Spike Barrage**: another Bone Spike Graveyard every 12 sec, during Bone Storm too.
-  - **Coldflame Nova**: every 25 sec (not in Bone Storm), 2 sec after his emote, eight lines of Coldflame from him.
+  - **Coldflame Nova**: every 25 sec (not in Bone Storm), 2 sec after the warning, eight lines of Coldflame from him.
   - **Storm Surge**: in Bone Storm, every 5 sec four more lines from where he is, turned from his own cross.
   - **Bone Shrapnel**: every 16 sec, red 6 yard circles under three Heroes (never his target) for 3 sec: 45% of the
     health of everyone in one.
@@ -1517,7 +1517,34 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   - **Splintered Fury**: at 75%, 50% and 25% health his damage 15% more each time, and a **Bone Quake**: a green 16
     yard circle where he stands for 4 sec; anyone outside it takes 75%, then a Coldflame Nova from him.
   - **Death Throes**: under 20% health, Bone Shrapnel every 8 sec on five.
-  - The shares grow with `damage` over 1.5 and with his fury, 95% at most. They use the Firepit's floor decals.
+- **Lockdowns** (none starts within 8 sec of another; one due then waits 5 sec, its bar sent again):
+  - **Bone Prison**: every 40 sec (first at 20), two Heroes (never his target) stunned in an Ice Tomb (Sindragosa's
+    tomb and ice, its AI left idle) of 0.4% of his health. Break it within 10 sec or it shatters: 40% to everyone,
+    80% to the one inside.
+  - **Marrow Shackles**: every 35 sec (first at 28), a red 12 yard circle about him; 1.5 sec later everyone is rooted
+    for 3 sec, and 1.5 sec after that it blasts: 70% to everyone in it but his target.
+  - **Grip of the Ossuary**: every 60 sec (first at 55; 40 in Bonelord Ascendant; never in Bone Storm) everyone is
+    pulled onto him, and 1.5 sec later he spins an 8 sec Bone Storm (the core's spell) where he stands: run.
+- **The rest**:
+  - **Bone Chains**: every 60 sec (first at 10), the Heroes chained in pairs (each told whom to) for 15 sec: 8% a
+    second to both while over 12 yards apart.
+  - **Ossuary Collapse**: every 30 sec (first at 15), 35% to everyone and a stack of **Brittle Bones** (10% more
+    damage taken a stack, 8 at most, never gone: the fight's soft enrage; the core's spells count it too).
+  - **Closing Grave**: every 75 sec (first at 65), a green circle about the room's middle, shrinking from 55 to 25
+    yards over 15 sec and held 15 more: 10% a second outside it.
+  - **Femur Sweep**: every 50 sec (first at 38), for 10 sec, two lines of Coldflame from him every 1.25 sec, turning.
+  - **Soul Splinter**: every 45 sec (first at 33), a purple 5 yard soak circle under two Heroes for 4 sec: three or
+    more in one share it (25% each); fewer and it bursts (25% to those in it, 40% to everyone else).
+  - **Bonelord Ascendant** (50%): two Ancient Skeletal Soldiers (3% of his health each) join, the grave is never
+    wider than 45 yards again (10% a second outside it for the rest of the fight), and Grip comes every 40 sec.
+  - The shares grow with `damage` over 1.5 and with his fury, 95% at most (Brittle Bones on top). They use the
+    Firepit's floor decals. The new debuffs and the combat log's names are client spells 93474-93479 and
+    93446-93448 (`patch_runes.py`; their `spell_dbc` rows in `titan_demon_hunter_spells.sql`).
+- **Boss mods** (the `Emberforge_BossMods` add-on, prefix `EFBM`, fields split by `~`): a timer bar for every
+  mechanic above, Bone Storm (from the one seen) and Berserk (10 min), soonest at the top, red under 5 sec; a raid
+  warning style message and sound as each comes (Bone Shrapnel and Bone Chains only to those they're on). The server
+  sends `B~id~ms~label~icon` (a bar), `X~id`, `W~text~rrggbb` and `E` (all cleared, as the fight begins and ends).
+  `/efbm move` unlocks the bars to drag (again to lock), `/efbm reset`, `/efbm test`.
 - **The end**: 60 sec after he dies or the group wipes (no pull for 20 min: at once), everyone is sent back where
   they stood when it began, brought back if fallen; a Hero who releases their spirit goes at once. Their bind to the
   instance is dropped. Nothing drops and there is no experience.

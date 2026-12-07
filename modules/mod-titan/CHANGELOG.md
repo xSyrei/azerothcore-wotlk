@@ -2,6 +2,27 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Marrowgar gets meaner, and boss timers
+
+- **Lord Marrowgar's test fight has nine new mechanics.** Some lock you down:
+  - **Bone Prison**: two of you are frozen in ice. Break them out within 10 seconds, or the prison shatters and hits
+    everyone hard, the one inside hardest.
+  - **Marrow Shackles**: a red circle appears around him. Get out fast: 1.5 seconds later everyone is rooted, and then
+    it blasts. His tank is spared.
+  - **Grip of the Ossuary**: he pulls everyone onto him, then spins a short Bone Storm. Run.
+- **The others:**
+  - **Bone Chains**: you're chained to another Hero for 15 seconds. Stay within 12 yards of them or you both bleed.
+  - **Ossuary Collapse**: the room shakes, hurting everyone and leaving **Brittle Bones**, which makes you take 10%
+    more damage per stack. The stacks never go away, so a long fight gets deadly.
+  - **Closing Grave**: a green circle around the middle of the room shrinks. Stay inside it.
+  - **Femur Sweep**: for 10 seconds, turning lines of Coldflame sweep out from him.
+  - **Soul Splinter**: two purple circles. Get three or more of you into each, or it bursts on everyone.
+  - **Bonelord Ascendant**: at half health two Ancient Skeletal Soldiers join him, the grave never fully opens again,
+    and Grip comes more often.
+- **New add-on: Emberforge Boss Mods.** Timer bars count down to each mechanic, Bone Storm and Berserk, and turn red
+  in the last 5 seconds. A warning flashes on screen as each one hits. Type `/efbm move` to drag the bars, and
+  `/efbm test` to see them.
+
 ## 2026-12-07: A test raid: Lord Marrowgar, supercharged
 
 - **GMs can now take a group into a raid test.** `.fpraid` takes the GM's group (up to 10, any level) straight into

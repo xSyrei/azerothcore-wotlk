@@ -2519,6 +2519,33 @@ SPELLS += [
     _rending, _hex, _wound, _curse, _flame_wave,
 ]
 ICONS += ['Ability_Gouge', 'Spell_Shadow_CurseOfMannoroth', 'Ability_CriticalStrike', 'Spell_Fire_SelfDestruct']
+# The Firepit's test raid, Lord Marrowgar supercharged (src/firepit_raid.cpp): his debuffs (the effects the server's
+# but Brittle Bones' damage taken and the root and stun, which are these auras' own) and his blows' names in the log.
+MECHANIC_ROOT, MECHANIC_STUN = 7, 12
+_bone_chains = harmful(93474, 'Bone Chains', 'Spell_Shadow_ShadowWordDominate',
+                       'Chained to another Hero: 8% of your maximum health every second while more than 12 yards '
+                       'apart.', DURATION_15S, aura(AURA_DUMMY, 1, 0), SHADOW)
+_brittle = harmful(93475, 'Brittle Bones', 'Spell_Frost_FrozenCore', 'Damage taken increased by $s1%.',
+                   DURATION_INFINITE, aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, 10, ALL_SCHOOLS), FROST)
+_brittle['set']['StackAmount'] = 8
+_shackles = harmful(93476, 'Marrow Shackles', 'Spell_Frost_FrostNova', 'Rooted.', DURATION_3S,
+                    aura(AURA_MOD_ROOT, 0, 0), FROST)
+_shackles['set']['SpellMechanic'] = MECHANIC_ROOT
+_prison = harmful(93477, 'Bone Prison', 'Spell_Frost_Glacier', 'Entombed. Break the prison before it shatters!',
+                  DURATION_INFINITE, aura(12, 0, 0), FROST)    # AURA_MOD_STUN
+for _spell in (_bone_chains, _brittle, _shackles, _prison):
+    _spell['set'].update({'Dispel': DISPEL_NONE})
+    _spell['set']['AttributesEx3'] &= ~SPELL_ATTR3_DOT_STACKING
+SPELLS += [
+    _bone_chains, _brittle, _shackles, _prison,
+    strike(93478, 'Ossuary Collapse', 'Ability_Warrior_Shockwave', PHYSICAL),
+    strike(93479, 'Closing Grave', 'Spell_Frost_ArcticWinds', FROST),
+    strike(93446, 'Soul Splinter', 'Spell_Shadow_SoulLeech_3', SHADOW),
+    strike(93447, 'Shattered Prison', 'Spell_Frost_Glacier', FROST),
+    strike(93448, 'Marrow Blast', 'Spell_Frost_FrostNova', FROST),
+]
+ICONS += ['Spell_Frost_FrozenCore', 'Spell_Frost_FrostNova', 'Spell_Frost_Glacier', 'Ability_Warrior_Shockwave',
+          'Spell_Frost_ArcticWinds', 'Spell_Shadow_SoulLeech_3']
 # The Fireforged bonus effects (tools/scaling/firepit_effects.py: The Firepit Ignites): each one's equip spell (its
 # values at item level 90; the server sets each piece's own), its proc's buff (the server's values too), and Thundering
 # Strike's hit.

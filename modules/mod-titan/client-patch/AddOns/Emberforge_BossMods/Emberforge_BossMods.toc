@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: Emberforge Boss Mods
+## Notes: Timer bars and on-screen warnings for Emberforge's own boss mechanics (the Firepit's test raid: Lord Marrowgar, supercharged). /efbm move, reset or test.
+## Author: Project Emberforge
+## SavedVariables: EmberforgeBossModsDB
+Emberforge_BossMods.lua
