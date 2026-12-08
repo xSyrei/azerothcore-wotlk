@@ -46,7 +46,7 @@ namespace
     };
     WaveAward const ANY_COMPANY[] = { { 5, 5100 }, { 10, 5101 }, { 15, 5102 }, { 20, 5103 }, { 25, 5104 },
         { 30, 5105 }, { 40, 5106 }, { 50, 5107 }, { 60, 5108 }, { 75, 5109 }, { 90, 5110 }, { 100, 5111 },
-        { 105, 5112 }, { 120, 5113 }, { 150, 5114 } };
+        { 105, 5112 }, { 120, 5113 }, { 150, 5114 }, { 200, 5158 } };
     WaveAward const ALONE[] = { { 15, 5115 }, { 30, 5116 }, { 45, 5117 }, { 60, 5118 }, { 100, 5119 } };
     constexpr uint32 PAIR_WAVE = 30, PAIR = 5120, THREE_WAVE = 45, THREE = 5121, TEN_WAVE = 30, TEN = 5122;
     WaveAward const REALM_FIRSTS[] = { { 50, 5201 }, { 100, 5202 }, { 150, 5203 } };
@@ -56,7 +56,7 @@ namespace
     constexpr uint32 LORD_OF_THE_FIREPIT = 5129, REALM_FIRST_LORD = 5206;
 
     WaveAward const RUNS[] = { { 10, 5146 }, { 50, 5147 } };
-    WaveAward const KILLS[] = { { 1000, 5148 }, { 10000, 5149 }, { 100000, 5154 } };
+    WaveAward const KILLS[] = { { 1000, 5148 }, { 10000, 5149 }, { 100000, 5154 }, { 1000000, 5160 } };
     WaveAward const BOSSES[] = { { 25, 5150 }, { 100, 5151 } };
 
     // The Blazing Champion's Wings: taught on clearing wave 105 (firepit.cpp), as Dragonfire is earned.
@@ -85,6 +85,13 @@ namespace
         { 5152, 186, 0 },       // Blazing Vanquisher: Blazing Vanquisher %s
         { 5153, 0, 94708 },     // Flamewreath (a deathless run, waves 1 to 130): Flamewreath
         { 5154, 0, 94707 },     // A Hundred Thousand Fallen (100,000 killing blows): Ember Footprints
+        { 5155, 187, 94709 },   // Blink of an Ember (wave 100 in a minute): %s the Firestorm, Phoenix Wings
+        { 5156, 188, 94710 },   // The Undying (waves 1-100 alone, never falling): %s the Undying, Molten Wings
+        { 5157, 0, 94711 },     // Sixfold Crown (six majors in one run): Ashen Wings
+        { 5158, 189, 94712 },   // Two Hundred Waves (wave 200): %s, Inferno Incarnate, Wings of the Inferno
+        { 5159, 0, 94713 },     // Wildfire Run (wave 50 in 20 min from wave 1): Cinderstorm
+        { 5160, 190, 0 },       // A Million Fallen (1,000,000 killing blows): %s the Endless
+        { 5161, 0, 94714 },     // Perfect Forge (the Forgewarden, no beam hits): Runeforged Glow
     };
 
     // The achievement's reward for a Hero who has it and not yet its title or spell.

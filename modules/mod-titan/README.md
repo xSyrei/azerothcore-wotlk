@@ -1763,6 +1763,24 @@ are (`spell_titan_cosmetic_toggle`):
 - **Flamewreath** (94708, the Flamewreath achievement): a halo of fire over the head, a thin golden ring lying flat
   with small flames standing up all around it, the runes' fire flipbooks (effect 8955, visual 17155, kit 16105,
   head slot; a `mist` model).
+- **The legends' rewards** (the Firepit's hardest achievements, 5155-5161; checked in `AchieveWave`,
+  `AchieveMajor`, `WaveCleared` and `RunFinished`):
+  - **Blink of an Ember** (5155): wave 100 cleared within 60 sec of its start (`_waveStartMs`). Title *the
+    Firestorm* (187) and **Phoenix Wings** (94709).
+  - **The Undying** (5156): waves 1 to 100 in one run alone, never falling. Title *the Undying* (188) and **Molten
+    Wings** (94710).
+  - **Sixfold Crown** (5157): six major bosses in one run (`SIXFOLD_MAJORS`). **Ashen Wings** (94711).
+  - **Two Hundred Waves** (5158): wave 200. Title *Inferno Incarnate* (189) and the **Wings of the Inferno** (94712).
+  - **Wildfire Run** (5159): wave 50 within 20 min of a run begun at wave 1 (the run's clock, breathers counted).
+    **Cinderstorm** (94713): a whirlwind of fire about the body (effect 8960, visual 17160, kit 16110, base slot; a
+    `mist` model of the runes' fire flipbooks and sparks).
+  - **A Million Fallen** (5160): 1,000,000 Firepit killing blows. Title *the Endless* (190).
+  - **Perfect Forge** (5161): the Forgewarden down with no one struck by a beam (`Major::forgeHit`).
+    **Runeforged Glow** (94714), a weapon glow (the Rune of the Fallen Crusader's, 3368).
+  The four wings are one pair at a time with the others: `models/angel_wings.py`'s `PROFILES` (phoenix: seven swept
+  feathers a side and fire comets; molten: five heavy slow slabs, slag dripping; ashen: six ragged smoke plumes, ash
+  falling; inferno: eight tongues a side, fire comets, two turning fans of light, four ember swarms), effects
+  8956-8959, visuals 17156-17159, kits 16106-16109, chest slot.
 
 ## Transmogrification
 `modules/mod-transmog` (AzerothCore's module, added with its history; AGPL-3.0) through a Transmogrifier

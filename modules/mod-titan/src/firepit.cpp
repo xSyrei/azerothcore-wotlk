@@ -386,6 +386,7 @@ namespace
     // shrinks). A Searing Brand on a Hero. Overload (70% and 35%): it roots in the middle and two forges at a time
     // fire beams that cross on a Hero, three times. Meltdown (25%): all of it quicker.
     constexpr float WARDEN_HEALTH = 3.0f;
+    constexpr uint32 SIXFOLD_MAJORS = 6;                // Sixfold Crown: major bosses down in one run
     constexpr uint32 GO_RUNEFORGE = 910978;             // titan_firepit.sql
     constexpr uint8 RUNEFORGES = 6;
     constexpr uint32 FORGE_CRUSH_EVERY_MS = 16000, FORGE_CRUSH_MS = 3500;
@@ -1192,6 +1193,7 @@ namespace
         std::array<std::string, 4> status;              // the tracker's lines last sent
         uint8 crushed = 0;                              // nests emptied with no whelp out (Egg Smasher)
         bool breathHit = false;                         // anyone caught in a Deep Breath (Holding Your Breath)
+        bool forgeHit = false;                          // anyone struck by a Forgewarden's beam (Perfect Forge)
     };
 
     struct Fx                                           // a look to come (run ms), and the shake of those near
@@ -2184,6 +2186,7 @@ private:
                     enemy->AI()->AttackStart(tank);
                 }
         _waveMs = WAVE_MS;
+        _waveStartMs = _runMs;
         _breather = false;
         UpdateAffixes();
         for (Player* player : Living())
@@ -2574,6 +2577,8 @@ private:
         }
         if (blast.log == SPELL_LOG_DEEP_BREATH && !struck.empty())
             _major.breathHit = true;
+        if (_major.kind == MAJOR_WARDEN && blast.shape == SHAPE_LINE && !struck.empty())
+            _major.forgeHit = true;
         for (Player* hero : struck)
         {
             float own = share;
@@ -5900,6 +5905,10 @@ private:
     {
         constexpr uint32 VANQUISHER_KILLS = 100000, FLAMEWREATH_WAVE = 130, FLAMEWREATH_GROUP = 5;
         constexpr uint64 VANQUISHER_DAMAGE = 1000000000;
+        // The legends: wave 100 cleared within a minute of its start; waves 1 to 100 alone, never falling; wave 50
+        // within 20 minutes of a run begun at wave 1 (the run's clock: the breathers count).
+        constexpr uint32 BLINK_WAVE = 100, BLINK_MS = 60000, UNDYING_WAVE = 100, WILDFIRE_WAVE = 50;
+        constexpr uint32 WILDFIRE_MS = 20 * MINUTE * IN_MILLISECONDS;
         bool fallen = std::any_of(_records.begin(), _records.end(),
             [](auto const& entry) { return entry.second.deaths > 0; });
         uint32 began = _setup.carry ? _setup.carry->startWave : _setup.startWave;
@@ -5915,6 +5924,12 @@ private:
                 FirepitAchievements::Award(hero, FirepitAchievements::BLAZING_VANQUISHER);
             if (_pressure >= PRESSURE_MOST)
                 FirepitAchievements::Award(hero, FirepitAchievements::PRESSURE_COOKER);
+            if (_wave == BLINK_WAVE && _runMs - _waveStartMs <= BLINK_MS)
+                FirepitAchievements::Award(hero, FirepitAchievements::BLINK_OF_AN_EMBER);
+            if (_wave >= UNDYING_WAVE && began == 1 && !fallen && _groupSize == 1)
+                FirepitAchievements::Award(hero, FirepitAchievements::THE_UNDYING);
+            if (_wave >= WILDFIRE_WAVE && began == 1 && _runMs <= WILDFIRE_MS)
+                FirepitAchievements::Award(hero, FirepitAchievements::WILDFIRE_RUN);
         }
         if (living.size() == 1 && _groupSize >= 3)
             FirepitAchievements::Award(living.front(), FirepitAchievements::LAST_ONE_STANDING);
@@ -5965,6 +5980,10 @@ private:
                 FirepitAchievements::Award(hero, FirepitAchievements::DOWN_TO_THE_WIRE);
             if (_majorsDown >= 3)
                 FirepitAchievements::Award(hero, FirepitAchievements::CROWD_GOES_WILD);
+            if (_majorsDown >= SIXFOLD_MAJORS)
+                FirepitAchievements::Award(hero, FirepitAchievements::SIXFOLD_CROWN);
+            if (_major.kind == MAJOR_WARDEN && !_major.forgeHit)
+                FirepitAchievements::Award(hero, FirepitAchievements::PERFECT_FORGE);
             if (_major.kind != MAJOR_ONYXIA)
                 continue;
             FirepitAchievements::Award(hero, FirepitAchievements::REALM_FIRST_ONYXIA);
@@ -7548,6 +7567,7 @@ private:
     bool _preparing = false;                        // before a boss: its warning given
     uint32 _clearedWave = 0;                        // the run's highest fully cleared wave (records, checkpoints)
     uint32 _bossesDown = 0, _majorsDown = 0, _whelpsDown = 0;   // the run's, for its achievements
+    uint32 _waveStartMs = 0;                            // run ms the wave began (Blink of an Ember)
     std::map<ObjectGuid, uint32> _protected;        // revived Heroes: run ms their protection ends
     std::unordered_map<ObjectGuid, BossState> _bosses;
     std::vector<Blast> _blasts;

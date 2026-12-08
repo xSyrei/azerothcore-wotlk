@@ -2,6 +2,22 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Legends of the Firepit
+
+Seven new achievements for the very best, with new wings, effects and titles:
+- **Blink of an Ember**: clear wave 100, Kill Your Hundred, within 60 seconds of its start. Rewards **Phoenix
+  Wings** and the title **the Firestorm**.
+- **The Undying**: clear waves 1 to 100 in one run alone, without falling once. Rewards **Molten Wings** and the title
+  **the Undying**.
+- **Sixfold Crown**: defeat six major bosses in one run. Rewards **Ashen Wings**.
+- **Two Hundred Waves**: clear wave 200. Rewards the **Wings of the Inferno**, the greatest wings yet, and the title
+  **Inferno Incarnate**.
+- **Wildfire Run**: clear wave 50 within 20 minutes of starting a run at wave 1. Rewards **Cinderstorm**, a whirlwind
+  of fire around you.
+- **A Million Fallen**: land the killing blow on 1,000,000 enemies in the Firepit. Rewards the title **the Endless**.
+- **Perfect Forge**: defeat the Forgewarden without anyone being hit by a Rune Blast or Overload beam. Rewards
+  **Runeforged Glow**, a new weapon glow.
+
 ## 2026-12-08: Tank and caster runes hit every enemy
 
 - Every area hit of the **tank and caster runes** now strikes every enemy in reach, no target cap. Tanks hold and

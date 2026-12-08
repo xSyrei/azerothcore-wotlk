@@ -29,15 +29,17 @@
 // Emberforge cosmetics (titan_cosmetics.sql), each a spell in the General tab: cast it to put it on, cast again to
 // take it off (spell_titan_cosmetic_toggle).
 // - Wings, one pair at a time: Seraph Wings (94700, violet 94701, crimson 94702), taught by their items, and the
-//   Blazing Champion's Wings (94703, the Firepit's wave 105).
+//   Blazing Champion's Wings (94703, the Firepit's wave 105), and the Firepit legends' wings: Phoenix Wings (94709),
+//   Molten Wings (94710), Ashen Wings (94711) and the Wings of the Inferno (94712).
 // - Weapon glows, one at a time (spell_titan_weapon_glow): Emberglow (94704), Frostfire Glow (94705), Searing Glow
-//   (94706). While one is on, the weapons show a stock enchantment's glow (the visible item's enchantment field:
-//   how other clients draw it too) over their own; the Hero's real enchantments are untouched.
-// - Ember Footprints (94707) and Flamewreath (94708), alongside anything.
+//   (94706), Runeforged Glow (94714). While one is on, the weapons show a stock enchantment's glow (the visible
+//   item's enchantment field: how other clients draw it too) over their own; the Hero's real enchantments are
+//   untouched.
+// - Ember Footprints (94707), Flamewreath (94708) and Cinderstorm (94713), alongside anything.
 // The Firepit's cosmetics are its achievements' rewards (firepit_achievements.cpp).
 namespace
 {
-    constexpr uint32 SPELL_SERAPH_WINGS[] = { 94700, 94701, 94702, 94703 };
+    constexpr uint32 SPELL_SERAPH_WINGS[] = { 94700, 94701, 94702, 94703, 94709, 94710, 94711, 94712 };
 
     struct Glow
     {
@@ -48,6 +50,7 @@ namespace
         { 94704, 803 },                 // Emberglow: Fiery Weapon's flames
         { 94705, 1894 },                // Frostfire Glow: Icy Weapon's cold blue
         { 94706, 3789 },                // Searing Glow: Berserking's crimson
+        { 94714, 3368 },                // Runeforged Glow: the Rune of the Fallen Crusader's
     };
     constexpr uint8 GLOW_SLOTS[] = { EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND, EQUIPMENT_SLOT_RANGED };
 

@@ -58,6 +58,13 @@ INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Ti
 (5152, -1, -1, 0, 'Blazing Vanquisher', 15103, 50, 16, 0, 3819, 0, 0),
 (5153, -1, -1, 0, 'Flamewreath', 15103, 50, 17, 0, 192, 0, 0),
 (5154, -1, -1, 0, 'A Hundred Thousand Fallen', 15103, 50, 18, 0, 2127, 0, 0),
+(5155, -1, -1, 0, 'Blink of an Ember', 15103, 50, 19, 0, 1920, 0, 0),
+(5156, -1, -1, 0, 'The Undying', 15103, 50, 20, 0, 3601, 0, 0),
+(5157, -1, -1, 0, 'Sixfold Crown', 15103, 50, 21, 0, 3849, 0, 0),
+(5158, -1, -1, 0, 'Two Hundred Waves', 15101, 50, 24, 0, 2128, 0, 0),
+(5159, -1, -1, 0, 'Wildfire Run', 15103, 50, 22, 0, 1784, 0, 0),
+(5160, -1, -1, 0, 'A Million Fallen', 15103, 50, 23, 0, 3372, 0, 0),
+(5161, -1, -1, 0, 'Perfect Forge', 15102, 25, 15, 0, 2132, 0, 0),
 (5200, -1, -1, 0, 'Realm First! Level 60', 81, 0, 1, 256, 3273, 0, 0),
 (5201, -1, -1, 0, 'Realm First! Firepit Wave 50', 81, 0, 2, 256, 1137, 0, 0),
 (5202, -1, -1, 0, 'Realm First! Firepit Wave 100', 81, 0, 3, 256, 3819, 0, 0),
@@ -67,7 +74,7 @@ INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Ti
 (5206, -1, -1, 0, 'Realm First! Lord of the Firepit', 81, 0, 7, 256, 3849, 0, 0);
 
 -- The titles some of them grant (src/firepit_achievements.cpp gives them).
-DELETE FROM `chartitles_dbc` WHERE `ID` BETWEEN 178 AND 186;
+DELETE FROM `chartitles_dbc` WHERE `ID` BETWEEN 178 AND 190;
 INSERT INTO `chartitles_dbc` (`ID`, `Condition_ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `Name1_Lang_enUS`, `Name1_Lang_Mask`, `Mask_ID`) VALUES
 (178, 0, 'Firepit Challenger %s', 16712190, 'Firepit Challenger %s', 16712190, 143),
 (179, 0, '%s the Unburnt', 16712190, '%s the Unburnt', 16712190, 144),
@@ -77,4 +84,8 @@ INSERT INTO `chartitles_dbc` (`ID`, `Condition_ID`, `Name_Lang_enUS`, `Name_Lang
 (183, 0, '%s, Lord of the Arena', 16712190, '%s, Lord of the Arena', 16712190, 148),
 (184, 0, '%s, Onyxia''s Bane', 16712190, '%s, Onyxia''s Bane', 16712190, 149),
 (185, 0, '%s the Queen-Slayer', 16712190, '%s the Queen-Slayer', 16712190, 150),
-(186, 0, 'Blazing Vanquisher %s', 16712190, 'Blazing Vanquisher %s', 16712190, 151);
+(186, 0, 'Blazing Vanquisher %s', 16712190, 'Blazing Vanquisher %s', 16712190, 151),
+(187, 0, '%s the Firestorm', 16712190, '%s the Firestorm', 16712190, 152),
+(188, 0, '%s the Undying', 16712190, '%s the Undying', 16712190, 153),
+(189, 0, '%s, Inferno Incarnate', 16712190, '%s, Inferno Incarnate', 16712190, 154),
+(190, 0, '%s the Endless', 16712190, '%s the Endless', 16712190, 155);

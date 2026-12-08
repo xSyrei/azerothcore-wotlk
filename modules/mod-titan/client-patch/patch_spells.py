@@ -191,6 +191,9 @@ ICONS.append('Ability_Mount_SpectralTiger')         # the Swift Phantom Stalker'
 # The Firepit's cosmetics (the client's own icons): the weapon glows, Ember Footprints, Flamewreath.
 ICONS += ['Spell_Fire_FlameTounge', 'Spell_Frost_FrostBrand', 'Spell_Fire_SealOfFire', 'Spell_Fire_BurningSpeed',
           'Spell_Fire_SunKey']
+ICONS += [name for name in ('Spell_Fire_Incinerate', 'Spell_Shaman_LavaFlow', 'Spell_Shadow_RainOfFire',
+                            'Spell_Shadow_SummonInfernal', 'Spell_Fire_SelfDestruct',
+                            'Spell_DeathKnight_EmpowerRuneBlade') if name not in ICONS]
 
 # Our effect models and their SpellVisualEffectName ids. "shape" picks the builder in
 # models/spell_effects.py: "weapon" (weapon_trail, for both weapons; the default) or "body"
@@ -286,6 +289,33 @@ EFFECTS = {
                          'turn': 6.0, 'pulse': 0, 'cards': tuple((0.235, 0.46, 0.2) for _ in range(9))},
                         {'texture': 2, 'sheet': (4, 4), 'flip': 0.9, 'tint': (1.0, 0.72, 0.32), 'alpha': 0.9,
                          'turn': 6.0, 'pulse': 0, 'cards': tuple((0.235, 0.47, 0.16) for _ in range(9))})}},
+    # The Firepit legends' wings (its hardest achievements): angel_wings.py's PROFILES, each its own shape and motion.
+    # Phoenix Wings: seven swept feathers of flame a side, comets of fire racing out, a white-gold heart, a gold edge.
+    'PhoenixWings': {'model': 'Phoenix_Wings', 'effect': 8956, 'shape': 'wings', 'textures': (),
+                     'options': {'core': (1.0, 0.96, 0.72), 'edge': (1.0, 0.58, 0.08), 'profile': 'phoenix'}},
+    # Molten Wings: heavy, slow slabs of molten rock, a white-hot heart, a deep orange glow, slag dripping.
+    'MoltenWings': {'model': 'Molten_Wings', 'effect': 8957, 'shape': 'wings', 'textures': (),
+                    'options': {'core': (1.0, 0.86, 0.55), 'edge': (0.85, 0.22, 0.02), 'profile': 'molten'}},
+    # Ashen Wings: ragged plumes of drifting smoke, pale ash at the heart, smouldering ember at the edge.
+    'AshenWings': {'model': 'Ashen_Wings', 'effect': 8958, 'shape': 'wings', 'textures': (),
+                   'options': {'core': (0.82, 0.80, 0.78), 'edge': (0.75, 0.24, 0.08), 'profile': 'ashen'}},
+    # Wings of the Inferno: the greatest; eight towering tongues of hellfire a side, light rays turning behind, a
+    # storm of embers; a white-gold heart, a blood-red glow.
+    'InfernoWings': {'model': 'Inferno_Wings', 'effect': 8959, 'shape': 'wings', 'textures': (),
+                     'options': {'core': (1.0, 0.90, 0.55), 'edge': (0.95, 0.10, 0.02), 'profile': 'inferno'}},
+    # Cinderstorm (Wildfire Run): a whirlwind of fire about the body (the base slot, Z up): flame wisps circling at
+    # three heights one way, thin tongues the other, sparks climbing through them.
+    'Cinderstorm': {'model': 'FP_Cinderstorm', 'effect': 8960, 'shape': 'mist',
+                    'textures': ('RUNE_VFX/fire_wisps_2x2', 'RUNE_VFX/fire_tongues_4x4', 'RUNE_VFX/sun_star'),
+                    'options': {'layers': (
+                        {'texture': 0, 'sheet': (2, 2), 'flip': 0.36, 'tint': (1.0, 0.45, 0.12), 'alpha': 0.7,
+                         'turn': 2.4, 'pulse': 1.2,
+                         'cards': tuple((0.85, z, 0.42) for z in (0.3, 0.9, 1.5) for _ in range(4))},
+                        {'texture': 1, 'sheet': (4, 4), 'flip': 0.8, 'tint': (1.0, 0.68, 0.28), 'alpha': 0.75,
+                         'turn': -3.2, 'pulse': 0, 'cards': tuple((0.7, 0.35, 0.36) for _ in range(6))},
+                        {'texture': 2, 'tint': (1.0, 0.8, 0.4), 'alpha': 0.9, 'turn': 1.8, 'pulse': 1.6,
+                         'rise': (1.8, 1.6), 'cards': tuple((0.6 + 0.08 * (i % 3), 0.1, 0.09) for i in range(10))},
+                    )}},
     # Fiery Brand: retail's Illidari sigil flashing over the target's head for a second
     # (cfx_demonhunter_fierybrand_impactplayername), centered, a little smaller, seen from both sides.
     'FieryBrand': {'model': 'DH_FieryBrand', 'effect': 7114, 'shape': 'model', 'textures': (),
@@ -487,6 +517,16 @@ VISUALS = {
         'state': (16104, {KIT_BASE: 'EmberFootprints', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
     'Flamewreath': {'copy': 72, 'id': 17155, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16105, {KIT_HEAD: 'Flamewreath', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
+    'PhoenixWings': {'copy': 72, 'id': 17156, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16106, {KIT_CHEST: 'PhoenixWings', 'sound': None, 'procs': False})}},
+    'MoltenWings': {'copy': 72, 'id': 17157, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16107, {KIT_CHEST: 'MoltenWings', 'sound': None, 'procs': False})}},
+    'AshenWings': {'copy': 72, 'id': 17158, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16108, {KIT_CHEST: 'AshenWings', 'sound': None, 'procs': False})}},
+    'InfernoWings': {'copy': 72, 'id': 17159, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16109, {KIT_CHEST: 'InfernoWings', 'sound': None, 'procs': False})}},
+    'Cinderstorm': {'copy': 72, 'id': 17160, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16110, {KIT_BASE: 'Cinderstorm', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1170,6 +1210,25 @@ SPELLS += [
     _cosmetic(94708, 'Flamewreath', 'Spell_Fire_SunKey',
               'Crown yourself with a halo of living flame, earned by a deathless climb of the Firepit. Cast again '
               'to put it out.', 'Crowned in flame.', visual='Flamewreath'),
+    # The Firepit legends' rewards (its hardest achievements).
+    _cosmetic(94709, 'Phoenix Wings', 'Spell_Fire_Incinerate',
+              'Unfurl the wings of a phoenix, earned by clearing the Hundred in a minute. Cast again to fold them '
+              'away.', 'Wings of the phoenix.', visual='PhoenixWings'),
+    _cosmetic(94710, 'Molten Wings', 'Spell_Shaman_LavaFlow',
+              'Unfurl wings of molten rock, earned by a hundred waves alone without falling. Cast again to fold them '
+              'away.', 'Wings of molten rock.', visual='MoltenWings'),
+    _cosmetic(94711, 'Ashen Wings', 'Spell_Shadow_RainOfFire',
+              'Unfurl wings of smoke and smouldering ash, earned by six crowns in one run. Cast again to fold them '
+              'away.', 'Wings of ash.', visual='AshenWings'),
+    _cosmetic(94712, 'Wings of the Inferno', 'Spell_Shadow_SummonInfernal',
+              'Unfurl the towering wings of the Inferno, earned by surviving two hundred waves of the Firepit. Cast '
+              'again to fold them away.', 'Wings of the Inferno.', visual='InfernoWings'),
+    _cosmetic(94713, 'Cinderstorm', 'Spell_Fire_SelfDestruct',
+              'Wrap yourself in a whirlwind of fire, earned by racing to wave 50. Cast again to put it out.',
+              'In a whirlwind of fire.', visual='Cinderstorm'),
+    _cosmetic(94714, 'Runeforged Glow', 'Spell_DeathKnight_EmpowerRuneBlade',
+              'Wreathe your weapons in the runeforges\' pale glow, earned by a flawless Forgewarden. Cast again to '
+              'put it out.', 'Weapons aglow.', periodic=True),
 ]
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's

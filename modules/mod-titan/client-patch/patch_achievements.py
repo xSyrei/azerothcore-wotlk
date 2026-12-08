@@ -114,6 +114,18 @@ ACHIEVEMENTS = [
      'With at least 5 Heroes, clear waves 1 to 130 of the Firepit in one run without a single Hero falling.', 0),
     (5154, FEATS, 50, 2127, 'A Hundred Thousand Fallen',
      'Land the killing blow on 100,000 enemies in the Firepit.', 0),
+    # The pit's legends: the hardest it asks.
+    (5155, FEATS, 50, 1920, 'Blink of an Ember',
+     'Clear wave 100 of the Firepit, Kill Your Hundred, within 60 seconds of its start.', 0),
+    (5156, FEATS, 50, 3601, 'The Undying',
+     'Clear waves 1 to 100 of the Firepit in one run alone, without falling once.', 0),
+    (5157, FEATS, 50, 3849, 'Sixfold Crown', 'Defeat six major bosses of the Firepit in one run.', 0),
+    (5158, WAVES, 50, 2128, 'Two Hundred Waves', 'Clear wave 200 of the Firepit.', 0),
+    (5159, FEATS, 50, 1784, 'Wildfire Run',
+     'Clear wave 50 of the Firepit within 20 minutes of starting the run at wave 1.', 0),
+    (5160, FEATS, 50, 3372, 'A Million Fallen', 'Land the killing blow on 1,000,000 enemies in the Firepit.', 0),
+    (5161, BOSSES, 25, 2132, 'Perfect Forge',
+     'Defeat the Forgewarden in the Firepit without anyone being struck by a Rune Blast or an Overload beam.', 0),
     # The realm's firsts (Feats of Strength): one Hero each (a kill's: the whole group in the moment).
     (5200, FEATS_OF_STRENGTH, 0, 3273, 'Realm First! Level 60', 'First Hero on the realm to reach level 60.',
      REALM_FIRST_REACH),
@@ -143,17 +155,24 @@ TITLES = [
     (184, 149, "%s, Onyxia's Bane", 5128),
     (185, 150, '%s the Queen-Slayer', 5135),
     (186, 151, 'Blazing Vanquisher %s', 5152),
+    (187, 152, '%s the Firestorm', 5155),
+    (188, 153, '%s the Undying', 5156),
+    (189, 154, '%s, Inferno Incarnate', 5158),
+    (190, 155, '%s the Endless', 5160),
 ]
 # Cosmetic spells (src/cosmetics.cpp), by the achievement granting each.
 COSMETICS = {5110: 'Emberglow', 5113: 'Frostfire Glow', 5154: 'Ember Footprints', 5151: 'Searing Glow',
-             5153: 'Flamewreath'}
+             5153: 'Flamewreath', 5155: 'Phoenix Wings', 5156: 'Molten Wings', 5157: 'Ashen Wings',
+             5158: 'Wings of the Inferno', 5159: 'Cinderstorm', 5161: 'Runeforged Glow'}
 
 
 def reward_text(aid):
-    """The achievement window's reward line."""
-    for _, _, name, achievement in TITLES:
-        if achievement == aid:
-            return 'Title Reward: ' + name.replace('%s', '<Name>')
+    """The achievement window's reward line (a title, a cosmetic, or both)."""
+    title = next((name.replace('%s', '<Name>') for _, _, name, achievement in TITLES if achievement == aid), None)
+    if title and aid in COSMETICS:
+        return f'Reward: {COSMETICS[aid]} and the title {title}'
+    if title:
+        return 'Title Reward: ' + title
     return f'Reward: {COSMETICS[aid]}' if aid in COSMETICS else ''
 
 

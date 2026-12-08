@@ -496,12 +496,90 @@ def _spun(images, batches, out_dir, name, client_dir):
     return spun_model(*paths, out_dir, name, client_dir, export=str(gltf), layers=layers, duration=4000)
 
 
-def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE, mode='full', blaze=False):
-    """The wings (blaze: ablaze, BLAZE's shape and motion for the module's own while they are made)."""
-    if not blaze:
+# The Firepit legends' wings (its hardest achievements): each a PROFILES entry, its shape and motion over the
+# defaults; their colors their visuals' (patch_spells.py).
+PROFILES = {
+    'blaze': BLAZE,
+    # Phoenix Wings (Blink of an Ember): seven long, swept feathers of flame a side, comets of fire racing out along
+    # them, a slow proud beat, embers streaming up.
+    'phoenix': {
+        'TENDRILS': [
+            (72, 2.95, 74, 0.46, 0.0, 0.36),
+            (65, 2.85, 70, 0.48, 1.3, 0.22),
+            (58, 2.70, 66, 0.48, 2.6, 0.08),
+            (51, 2.50, 62, 0.46, 0.4, -0.06),
+            (44, 2.25, 58, 0.42, 1.9, -0.20),
+            (37, 1.95, 53, 0.38, 3.1, -0.33),
+            (30, 1.60, 48, 0.32, 0.8, -0.45),
+        ],
+        'WAVE': 0.13, 'RIPPLE_MS': 2200, 'RIPPLE': (3.0, 4.0, 5.0, 6.0, 7.0, 8.0), 'RIPPLE_LAG': 1.0,
+        'BREATH_MS': 3400, 'BREATH': 8.0, 'GLOW_MS': 1100, 'GLOW_LOW': 0.6, 'CORE_FLOW': -1.8, 'GLOW_FLOW': -1.2,
+        'PULSES': True, 'PULSE_FLOW': -1.1, 'PULSE_SPACING': 2.0,
+        'SPARK_GROUPS': ((18, 1700, 5), (18, 2100, 13), (16, 2700, 9)), 'SPARK_FALL': -1.9, 'SPARK_SIZE': 0.06,
+        'BLOOM': 0.26,
+    },
+    # Molten Wings (The Undying): five heavy slabs of molten rock a side, broad and slow, their white-hot heart
+    # crawling outward, the glow throbbing like a forge; drips of slag falling off them.
+    'molten': {
+        'TENDRILS': [
+            (62, 2.55, 66, 0.62, 0.0, 0.26),
+            (54, 2.40, 62, 0.62, 1.7, 0.10),
+            (46, 2.20, 58, 0.58, 3.2, -0.06),
+            (38, 1.95, 54, 0.52, 0.7, -0.22),
+            (30, 1.65, 50, 0.44, 2.3, -0.36),
+        ],
+        'WISP': {'angle': -5, 'bend': 6, 'length': 0.82, 'width': 0.45, 'phase': 2.0},
+        'WAVE': 0.06, 'RIPPLE_MS': 4600, 'RIPPLE': (1.5, 2.0, 2.5, 3.0, 3.5, 4.0), 'RIPPLE_LAG': 0.6,
+        'BREATH_MS': 5600, 'BREATH': 4.0, 'GLOW_MS': 1800, 'GLOW_LOW': 0.45, 'CORE_FLOW': -0.5, 'GLOW_FLOW': -0.3,
+        'SPARK_GROUPS': ((12, 2200, 4), (12, 2900, 8)), 'SPARK_FALL': 1.3, 'SPARK_SIZE': 0.08, 'BLOOM': 0.24,
+    },
+    # Ashen Wings (Sixfold Crown): six long, ragged plumes of drifting smoke a side, lit by embers at the edge, a
+    # lazy beat; ash falling off them.
+    'ashen': {
+        'TENDRILS': [
+            (68, 2.80, 72, 0.50, 0.0, 0.32),
+            (60, 2.65, 68, 0.50, 2.1, 0.17),
+            (52, 2.45, 64, 0.48, 0.8, 0.02),
+            (44, 2.20, 60, 0.44, 2.9, -0.13),
+            (36, 1.90, 55, 0.40, 1.4, -0.27),
+            (28, 1.55, 50, 0.34, 3.4, -0.40),
+        ],
+        'WAVE': 0.15, 'RIPPLE_MS': 4200, 'RIPPLE': (3.0, 4.0, 5.0, 6.0, 7.0, 8.0), 'RIPPLE_LAG': 1.2,
+        'BREATH_MS': 6000, 'BREATH': 6.0, 'GLOW_MS': 3000, 'GLOW_LOW': 0.75, 'CORE_FLOW': -0.6, 'GLOW_FLOW': -0.4,
+        'SPARK_GROUPS': ((16, 3200, 6), (16, 4100, 10), (14, 5000, 2)), 'SPARK_FALL': 1.1, 'SPARK_SIZE': 0.05,
+        'BLOOM': 0.18,
+    },
+    # Wings of the Inferno (Two Hundred Waves): the greatest, eight towering tongues of hellfire a side beating
+    # hard, fire racing out along them, two fans of light turning behind, a storm of embers.
+    'inferno': {
+        'TENDRILS': [
+            (76, 3.20, 76, 0.52, 0.0, 0.40),
+            (69, 3.10, 72, 0.54, 1.2, 0.27),
+            (62, 2.95, 68, 0.54, 2.5, 0.14),
+            (55, 2.75, 64, 0.52, 0.3, 0.01),
+            (48, 2.50, 60, 0.48, 1.7, -0.12),
+            (41, 2.20, 56, 0.44, 3.0, -0.25),
+            (34, 1.85, 51, 0.38, 0.9, -0.37),
+            (27, 1.50, 46, 0.32, 2.2, -0.48),
+        ],
+        'WAVE': 0.18, 'RIPPLE_MS': 1300, 'RIPPLE': (4.0, 5.0, 6.0, 7.0, 8.0, 9.0), 'RIPPLE_LAG': 1.2,
+        'BREATH_MS': 2200, 'BREATH': 9.0, 'GLOW_MS': 600, 'GLOW_LOW': 0.5, 'CORE_FLOW': -2.8, 'GLOW_FLOW': -2.0,
+        'PULSES': True, 'PULSE_FLOW': -1.6, 'PULSE_SPACING': 1.8,
+        'RAYS': ((9, 14000, 0.35, 3), (7, -19000, 0.25, 8)),
+        'SPARK_GROUPS': ((20, 1300, 7), (20, 1700, 11), (18, 2200, 3), (16, 2800, 5)), 'SPARK_FALL': -2.2,
+        'SPARK_SIZE': 0.065, 'BLOOM': 0.30,
+    },
+}
+
+
+def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE, mode='full', blaze=False,
+          profile=None):
+    """The wings (blaze, or a PROFILES name: its shape and motion for the module's own while they are made)."""
+    profile = PROFILES[profile] if profile else BLAZE if blaze else None
+    if not profile:
         return _wings(out_dir, name, client_dir, core, edge, mode)
-    kept = {key: globals()[key] for key in BLAZE}
-    globals().update(BLAZE)
+    kept = {key: globals()[key] for key in profile}
+    globals().update(profile)
     try:
         return _wings(out_dir, name, client_dir, core, edge, mode)
     finally:

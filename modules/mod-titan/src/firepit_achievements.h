@@ -22,7 +22,7 @@
 
 class Player;
 
-// Emberforge's achievements: the Firepit's (5100-5154) and the realm's firsts (5200-5206). Their names, texts,
+// Emberforge's achievements: the Firepit's (5100-5161) and the realm's firsts (5200-5206). Their names, texts,
 // points and icons are client-patch/patch_achievements.py's (the client's tables and titan_achievements.sql's
 // achievement_dbc rows); none has criteria: they are granted here, from the Firepit's moments (firepit.cpp).
 namespace FirepitAchievements
@@ -33,6 +33,9 @@ namespace FirepitAchievements
         UNTOUCHABLE = 5137, NOT_TODAY = 5138, PRESSURE_COOKER = 5139, SPOILS_OF_WAR = 5140,
         LAST_ONE_STANDING = 5141, WHELP_WRANGLER = 5142, DAMAGE_DEALER = 5143, HEALING_HANDS = 5144,
         UNBREAKABLE = 5145, BLAZING_VANQUISHER = 5152, FLAMEWREATH = 5153,
+        // The pit's legends: the hardest.
+        BLINK_OF_AN_EMBER = 5155, THE_UNDYING = 5156, SIXFOLD_CROWN = 5157, WILDFIRE_RUN = 5159,
+        PERFECT_FORGE = 5161,
         // The bosses.
         LADDER_CLIMBER = 5130, TIME_TO_SPARE = 5131, DOWN_TO_THE_WIRE = 5132, EGG_SMASHER = 5133,
         HOLDING_YOUR_BREATH = 5134, DRAGONSLAYER = 5135, CROWD_GOES_WILD = 5136,
@@ -41,7 +44,7 @@ namespace FirepitAchievements
     };
 
     // The achievement for the Hero, unless they have it (or, a realm first, the realm has). Some carry a reward: a
-    // title (CharTitles 178-186, patch_achievements.py's TITLES) or a cosmetic spell (src/cosmetics.cpp), given as
+    // title (CharTitles 178-190, patch_achievements.py's TITLES) or a cosmetic spell (src/cosmetics.cpp), given as
     // they are earned and, at login, to whoever earned the achievement before it had one.
     void Award(Player* player, uint32 id);
 
