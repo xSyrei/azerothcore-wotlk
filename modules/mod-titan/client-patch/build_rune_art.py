@@ -409,7 +409,7 @@ BUILT = {
             'You deal 3% more Nature damage for each charge above 3 your shield holds (18% more at 9).',
             'While you are in combat, your shield gains a charge every 3 sec.',
             'Earth Shock becomes Storm Lance, a 30-yard line of lightning. It strikes its target for 20% of your '
-            'power plus 10% for each charge you hold, and up to 4 other enemies in the line for a quarter of that. It '
+            'power plus 10% for each charge you hold, and every other enemy in the line for a quarter of that. It '
             'uses up no charges.',
             'Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards of its target for 30% of its '
             'damage each.',
@@ -468,8 +468,7 @@ BUILT = {
             "Each time an enemy's hit uses up one of your Lightning Shield orbs, you gain Thunder equal to 1% of your "
             'maximum health, once every 3 sec.',
             'While you stand in your own Consecration, attacks you dodge, parry or block add 30% more Thunder.',
-            "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%, and hits up to 8 enemies "
-            'instead of 5.',
+            "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%.",
             "Revenge's Thunder Ward is 15% larger.",
             'Enemies hit by a Thunder Strike attack 4% slower for 6 sec.',
             "A Thunder Strike on an enemy with your Flame Shock also burns it for 40% of the strike's damage over 6 "
@@ -780,8 +779,8 @@ BUILT = {
             'of one second of your Mind Flay.',
             "Mind Blast sends each echo's barrage at a different enemy with your Shadow Word: Pain, your target "
             'first. Echoes left over fire at your target.',
-            "Instead of bolts, each echo screams in a line toward Mind Blast's target, hitting up to 5 enemies along "
-            'it for 90% of one second of your Mind Flay each.',
+            "Instead of bolts, each echo screams in a line toward Mind Blast's target, hitting every enemy along it "
+            'for 90% of one second of your Mind Flay each.',
             'Shadow Bolt turns your oldest echo on its target with a Shadow hit of 30% of your spell power, once '
             'every 8 sec. It fires no barrage.',
             "A Frostbolt on an echo's enemy makes that echo's next barrage hit one other enemy within 8 yards with "
@@ -847,12 +846,12 @@ BUILT = {
             'to every enemy the fracture splashes.',
             'Chain Lightning embeds a Sunshard in every enemy it hits. Fracturing those Sunshards also deals 65% of '
             'your spell power as Nature damage to their enemy.',
-            'A fracture also bursts in a cone up to 12 yards away from you, hitting up to 4 other enemies for 60% of '
+            'A fracture also bursts in a cone up to 12 yards away from you, hitting every other enemy in it for 60% of '
             "the fracture's damage. With no other enemy within 8 yards, the target takes 25% more.",
-            "A fracture also pierces up to 3 enemies behind its target, within 15 yards, for 110% of the fracture's "
+            "A fracture also pierces every enemy behind its target, within 15 yards, for 110% of the fracture's "
             'damage. With no other enemy within 8 yards, the target takes 25% more.',
             'A fracture leaves scalding ground 6 yards around it for 4 sec, dealing 11% of your spell power as '
-            'Frostfire damage each second to up to 5 enemies in it.',
+            'Frostfire damage each second to every enemy in it.',
             'Ice Lance also fractures a Sunshard, once every 6 sec.',
             'Fractures deal 25% more to an enemy with your Flame Shock, and such a fracture spreads your Flame Shock '
             'to every enemy it splashes, once every 6 sec.',
@@ -860,7 +859,7 @@ BUILT = {
             'The collapse also fractures one other Sunshard within 8 yards at half damage. With none near, it strikes '
             'its own target for half a fracture (45% of your spell power).',
             '1 sec after the collapse, it strikes again for 60% of its damage on every enemy it hit.',
-            'Ice Lance on a Broken Core deals 70% of your spell power instead of 35%, to it and up to 2 other enemies '
+            'Ice Lance on a Broken Core deals 70% of your spell power instead of 35%, to it and every other enemy '
             'within 6 yards, and your next Fireball within 6 sec casts 20% faster.',
             'Frostfire Bolt does both jobs, 15% stronger: it fractures a Sunshard, collapses a Broken Core, or embeds '
             'a Sunshard in an enemy with neither.',
@@ -971,13 +970,13 @@ BUILT = {
     33: {
         'core': '**Kill Command** and **Multi-Shot** unleash **Spectral Beasts**, ghostly copies of your pet, for '
                 '**10 sec** (up to **8**). Each bites its prey every **1.5 sec** for **11%** of your ranged attack '
-                'power and tears up to **2** enemies near it for 90% as much. During **Bestial Wrath**, a beast joins '
-                'every second.',
+                'power and tears **every** other enemy near it for 90% as much. During **Bestial Wrath**, a beast '
+                'joins every second.',
         'slots': ['Spectral Beast', 'The Hunt', 'Final Attack'],
         'asks': ['How the beasts bite', 'How the pack hunts', 'What a beast does as it fades'],
         'texts': [
             'Spectral Beasts bite and tear 25% harder.',
-            "A beast's tear reaches up to 3 other enemies instead of 2, for 80% of its bite instead of 90%.",
+            "A beast's tear reaches enemies within 8 yards instead of 5 and deals 100% of its bite instead of 90%.",
             'Each bite and tear also makes its enemy bleed for 10% of it every second for 4 sec. A new bleed '
             'refreshes the old one rather than stacking.',
             "A beast's bite deals 50% more to an enemy with your Hunter's Mark instead of 15%.",
@@ -993,7 +992,7 @@ BUILT = {
             'tearing too.',
             "As a Spectral Beast's time runs out, Multi-Shot's cooldown drops by 1 sec.",
             "As a Spectral Beast's time runs out, it pounces on the enemy with your Hunter's Mark for 45% of your "
-            'ranged attack power, and up to 2 enemies within 5 yards of it for half that.',
+            'ranged attack power, and every other enemy within 5 yards of it for half that.',
             "As a Spectral Beast's time runs out with your Mend Pet on your pet, it heals your pet for 15% of its "
             'maximum health and bites its prey for 40% of your ranged attack power, tearing too.',
         ],
@@ -1049,15 +1048,15 @@ BUILT = {
             'A Starfire hit gives 2 Insight and makes your next Arcane Blast within 6 sec deal 50% more. Once every 6 '
             'sec.',
             'Insight missiles deal 25% more damage to their target.',
-            'Each Insight missile also hits up to 2 other enemies within 8 yards of its target for 35% of its damage. '
+            'Each Insight missile also hits every other enemy within 8 yards of its target for 35% of its damage. '
             'With no other enemy that close, it deals 25% more instead.',
             'Insight missiles leave Arcane Echo on their target: 40% of their damage again over 6 sec. A new Echo '
             'adds to what is left of the last.',
             'A Frostbolt hit gives 1 Insight (once every 8 sec) and readies your next empowered Arcane Missiles '
-            'within 15 sec: it fires 4 extra Insight missiles, and its first one also hits 2 other enemies within 8 '
+            'within 15 sec: it fires 4 extra Insight missiles, and its first one also hits every other enemy within 8 '
             'yards for half.',
             'Finishing an empowered Arcane Missiles charges you for 6 sec: your next Arcane Blast also deals 60% of '
-            'your Arcane spell power, or your next Arcane Explosion also deals 30% of it to up to 5 enemies within 8 '
+            'your Arcane spell power, or your next Arcane Explosion also deals 30% of it to every enemy within 8 '
             'yards.',
             'An empowered Arcane Missiles does not channel: you fire only its Insight missiles, one every 0.3 sec, '
             '10% stronger, and you are free to move and cast.',
@@ -1121,7 +1120,7 @@ BUILT = {
             'your power.',
             'Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your power each.',
             "Frostbolt's Icicles deal 50% more: 60% of the Frostbolt's damage.",
-            'Your Icicles also hit up to 2 other enemies within 8 yards for half their damage. With no other enemy '
+            'Your Icicles also hit every other enemy within 8 yards for half their damage. With no other enemy '
             "that close, they deal 30% more instead. Not the Crown Volley's.",
             'Your Icicles slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy.',
             'Frostbite stacks up to 5 times: your Frostbolt and Ice Lance deal 10% more to that enemy for each stack '
@@ -1191,20 +1190,20 @@ BUILT = {
             "Pyroblast's damage.",
             'After its strike, the phoenix swoops through up to 2 other enemies within 10 yards of its target, '
             "striking each for 40% of the Pyroblast's damage. Alone, its strike deals 30% more.",
-            'The first time each phoenix flies through your Flamestrike, it deals 40% of your Fire spell power to up '
-            'to 4 enemies in it. Alone, its strike deals 25% more.',
+            'The first time each phoenix flies through your Flamestrike, it deals 40% of your Fire spell power to '
+            'every enemy in it. Alone, its strike deals 25% more.',
             "A Scorch hit on the Ember's target makes every hit of your next phoenix deal 30% more (lasts 8 sec).",
-            'The phoenix leaves a trail of fire that lasts 4 sec: each second, up to 5 enemies on it burn for 12% of '
+            'The phoenix leaves a trail of fire that lasts 4 sec: each second, every enemy on it burns for 12% of '
             "the Pyroblast's damage. Standing on several patches still burns once.",
             'Every enemy the phoenix hits also burns for 40% of that hit over 6 sec. A new burn adds to what is left '
             'of the last.',
-            "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's damage on up to 5 enemies within 6 "
+            "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's damage on every enemy within 6 "
             "yards of it. Ashen Flock's three phoenixes burst only once.",
-            "When the phoenix's flight ends, your Flame Shock on its target spreads to up to 4 enemies within 8 "
+            "When the phoenix's flight ends, your Flame Shock on its target spreads to every enemy within 8 "
             'yards. Its hits on enemies near its target deal 30% more to those with your Flame Shock. Alone, its '
             'strike on a Flame Shocked target deals 35% more.',
-            "When the phoenix's flight ends, it leaves a nest of fire for 6 sec: each second, up to 5 enemies within "
-            "6 yards of it take 6% of the Pyroblast's damage.",
+            "When the phoenix's flight ends, it leaves a nest of fire for 6 sec: each second, every enemy within 6 "
+            "yards of it takes 6% of the Pyroblast's damage.",
         ],
         'abilities': [
             'Talon',
@@ -1244,12 +1243,11 @@ BUILT = {
     37: {
         'core': '**Arcane Barrage** sets an **Arcane Orb** loose, once every **12 sec**. For **6 sec** it fires a '
                 "**bolt** every second, **20%** of the Barrage's damage, at its target or the nearest enemy. Each "
-                'bolt **bursts** for **60%** on up to **4** enemies near the one it hits.',
+                'bolt **bursts** for **60%** on **every** enemy near the one it hits.',
         'slots': ['Orbit', 'Discharge', 'Ending'],
         'asks': ['How the Orb moves', 'How its bolts hit', 'What it does when its time ends'],
         'texts': [
-            "Each enemy the Orb flies through takes 2 bolts' damage (40% of the Barrage's damage), once per enemy, up "
-            'to 5 enemies.',
+            "Each enemy the Orb flies through takes 2 bolts' damage (40% of the Barrage's damage), once per enemy.",
             "The Orb flies to its target's spot and stays there. Its bolts deal 20% more to enemies within 5 yards of "
             'it.',
             'The Orb circles you for 8 sec instead of 6, and fires its bolts from you at enemies up to 40 yards away '
@@ -1259,23 +1257,23 @@ BUILT = {
             "The Orb's bolts deal 30% more to your Moonfire target, and their bursts spread that Moonfire to the "
             'enemies they hit.',
             "The Orb's hits deal 20% more to its target.",
-            "Each bolt also strikes up to 2 other enemies within the Orb's reach for 50% of its damage. With no other "
+            "Each bolt also strikes every other enemy within the Orb's reach for 50% of its damage. With no other "
             'enemy in reach, it strikes its target again for 35%.',
-            'Each bolt becomes a lance that also pierces up to 3 enemies up to 10 yards behind its target for 80% of '
+            'Each bolt becomes a lance that also pierces every enemy up to 10 yards behind its target for 80% of '
             'its damage. With no other enemy within 8 yards of its target, it deals 15% more.',
             'While the Orb is out, each of your Arcane Missiles that hits its target makes the Orb fire an extra bolt '
             'at it (up to 5 for each channel).',
             "A Fire Blast hit on the Orb's target makes the Orb flare: 2 bolts' worth of damage to every enemy within "
             '8 yards of the Orb. Once every 8 sec.',
-            "When the Orb's time ends, it explodes for 4.5 bolts (90% of the Barrage's damage) on up to 5 enemies "
+            "When the Orb's time ends, it explodes for 4.5 bolts (90% of the Barrage's damage) on every enemy "
             'within 8 yards.',
             "When the Orb's time ends, it fires 3 last bolts at your current target (else its own), each worth 1.3 "
             "bolts (26% of the Barrage's damage) and bursting like any bolt.",
-            "When the Orb's time ends, it leaves a field for 6 sec: each second, up to 5 enemies within 6 yards of it "
-            'take 80% of a bolt.',
+            "When the Orb's time ends, it leaves a field for 6 sec: each second, every enemy within 6 yards of it "
+            'takes 80% of a bolt.',
             "Each Arcane Blast hit on the Orb's target, and each Arcane Explosion within 8 yards of it (once every 2 "
-            'sec), gives it a charge, up to 5. When its time ends, it bursts for 1.5 bolts per charge on up to 5 '
-            'enemies within 8 yards.',
+            'sec), gives it a charge, up to 5. When its time ends, it bursts for 1.5 bolts per charge on every '
+            'enemy within 8 yards.',
             "When the Orb's time ends, it shrinks and lasts 4 sec longer, firing 4 more bolts, one a second, at 85% "
             'strength. They burst too.',
         ],
@@ -1385,14 +1383,14 @@ BUILT = {
     },
     39: {
         'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **75%** of '
-                "the Starfire's damage, hits up to **2** enemies near it for 30% of that, and leaves **Moonlit "
+                "the Starfire's damage, hits **every** other enemy near it for 30% of that, and leaves **Moonlit "
                 'Prey**. **Wrath** on Moonlit Prey calls the owl back for **30%** of your spell power.',
         'slots': ['Guardian', 'Descent', 'Blessing'],
         'asks': ['What kind of owl comes', 'When and where the owls strike', 'What the owls give you'],
         'texts': [
             "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby enemies "
             'are unchanged.',
-            'Each dive strikes up to 4 other enemies within 6 yards for 35% of its damage, instead of 2 for 30%.',
+            'Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%.',
             'Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike hits '
             'nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 sec cost '
             '20% less mana.',
@@ -1401,7 +1399,7 @@ BUILT = {
             'it hunts, Starfire calls owls as usual.',
             'Half of each dive is Frost damage, and 1 sec later the owl strikes again for 20% of the dive as Frost. A '
             'Frostbolt hit on an enemy an owl is about to dive on bursts for 25% of your Frost spell power on it and '
-            'up to 2 others within 6 yards (once per owl).',
+            'every other enemy within 6 yards (once per owl).',
             'Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec cast '
             '10% faster.',
             'Owls wait 3 sec instead of 1, then dive for 20% more damage.',
@@ -1409,7 +1407,7 @@ BUILT = {
             'to 8 sec more for each cast.',
             "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl is waiting to dive or a "
             'Sentinel is hunting, makes it strike that target for 25% of your Arcane spell power. Once every 6 sec.',
-            'The return strike also deals 15% of your Nature spell power to up to 4 other enemies within 6 yards.',
+            'The return strike also deals 15% of your Nature spell power to every other enemy within 6 yards.',
             'Each owl strike wounds its target for 60% of that strike again over 6 sec. A new wound adds to what is '
             'left of the last.',
             'Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
@@ -1457,8 +1455,9 @@ BUILT = {
     },
     40: {
         'core': '**Wrath** leaves **Sunlight**. **Starfire** on Sunlight **collides** for **100%** of your Arcane '
-                'spell power (**90%** to 4 enemies near it) and leaves **Moonlight**. **Wrath** on Moonlight '
-                '**flares** for **40%** of your Nature spell power (**75%** to 4 near it) and leaves Sunlight again.',
+                'spell power (**90%** to every other enemy near it) and leaves **Moonlight**. **Wrath** on Moonlight '
+                '**flares** for **40%** of your Nature spell power (**75%** to every other enemy near it) and leaves '
+                'Sunlight again.',
         'slots': ['Collision', 'Alignment', 'Flare'],
         'asks': ['What the collision does', 'What changes between your casts', 'What the flare does'],
         'texts': [
@@ -1469,7 +1468,7 @@ BUILT = {
             'next second of damage at once.',
             'A collision on your Flame Shock target also deals 45% of your Fire spell power as Fire damage to every '
             'enemy the collision strikes.',
-            '2 sec after a collision, an aftershock hits up to 5 enemies within 8 yards of its target for 30% of the '
+            '2 sec after a collision, an aftershock hits every enemy within 8 yards of its target for 30% of the '
             "collision's damage.",
             'Sunlight and Moonlight last 22 sec instead of 18. Each full second Sunlight was on an enemy adds 5% to '
             'the collision on it, up to 25%.',
@@ -1481,10 +1480,10 @@ BUILT = {
             'enemy the collision hits that does not have it.',
             'The flare deals 80% more: 72% of your Nature spell power.',
             'Each flare makes your next Starfire within 5 sec cast 50% faster and cost 20% less mana.',
-            'Each flare leaves a field for 4 sec: each second, up to 5 enemies within 6 yards of it take 12% of your '
+            'Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 12% of your '
             'Arcane spell power. Up to 4 fields can be out at once.',
             'Flares on your Insect Swarm target deal 40% more and spread that Insect Swarm, with the time it has '
-            'left, to up to 4 enemies within 8 yards that lack it.',
+            'left, to every enemy within 8 yards that lacks it.',
             'Every third flare also sets off a collision on its target (nearby hits included), without using up or '
             'leaving Sunlight or Moonlight.',
         ],
@@ -1526,12 +1525,12 @@ BUILT = {
     41: {
         'core': "**Barkskin** in Bear Form raises **Ursoc's Guard** for **16 sec**, absorbing **48%** of your maximum "
                 'health. **Maul** releases the **impact**: **75%** of your attack power plus everything the guard has '
-                'absorbed, on up to **3** enemies in front of you. The guard stays up.',
+                'absorbed, on **every** enemy in front of you. The guard stays up.',
         'slots': ['Impact', 'Guard', 'Resolve'],
         'asks': ['What the impact does', 'How the guard grows and protects', 'What the impact gives back'],
         'texts': [
             'The impact deals 30% more damage.',
-            'The impact hits up to 6 enemies instead of 3.',
+            'The impact deals 10% more for each enemy it strikes past the first (50% more at most).',
             'Maul no longer releases the impact. It comes on its own when the guard is used up or runs out, deals 25% '
             'more, and counts everything the guard absorbed.',
             'If your Earth Shield heals you during the guard, the impact deals 20% more. No extra Earth Shield charge '
@@ -1926,8 +1925,8 @@ BUILT.update({
             '4 sec, once for each command.',
             'Judgment repeats your last command (if given within 10 sec) at half strength, once every 8 sec.',
             'Worldguard reduces damage taken by 11% instead of 8%. It still needs a shield equipped.',
-            "Your commands reach 12 yards from the totem, Flame Shock's hits up to 8 enemies, and the Frost hold "
-            'grows by 1.6% for each enemy held instead of 1% (9.6% at most).',
+            'Your commands reach 12 yards from the totem, and the Frost hold grows by 1.6% for each enemy held '
+            'instead of 1% (9.6% at most).',
             "Place Worldheart's cooldown is 5 sec instead of 8, and placing the totem makes you move 25% faster for 3 "
             'sec; meanwhile enemies in your Frost hold deal you 10% less.',
             'Standing in your Consecration while Worldguard is up gives you an absorb of 6% of your maximum health '
@@ -1988,8 +1987,8 @@ BUILT.update({
             'Soul Siphon on your Frost Fever target also deals 10% of your spell power as Frost damage and heals '
             '0.75% more each second.',
             'Dark Intercession reduces damage taken by 22% instead of 15%.',
-            'During Dark Intercession, Covenant Lash hits up to 7 other enemies for 75% of its damage, instead of 4 '
-            'for 50%.',
+            'During Dark Intercession, Covenant Lash hits the other enemies within 6 yards for 75% of its damage '
+            'instead of 50%.',
             "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you for 6% of your maximum health.",
             'While bound, Judgment during Dark Intercession lashes its target for 25% of your spell power as '
             'Shadowflame damage, with extra threat, once every 6 sec.',
@@ -2041,7 +2040,7 @@ BUILT.update({
             'Lashes deal 30% more to enemies carrying your Shadow Word: Pain.',
             'A new Rift that Seed of Corruption opens lashes at once.',
             'Each lash also deals 50% of its damage again as Shadow damage over 6 sec to every enemy it hits.',
-            'Every third lash of a Rift erupts for 27% of your spell power on up to 5 enemies within 8 yards of its '
+            'Every third lash of a Rift erupts for 27% of your spell power on every enemy within 8 yards of its '
             'host. If the host dies before then, it erupts for half.',
             'Each lash makes its Rift last 1 sec longer (up to 4 sec more for each Rift). When the host dies, the '
             'Rift moves to another of your Corruption targets within 15 yards.',
@@ -2123,15 +2122,14 @@ BUILT.update({
     51: {
         'core': '**Steady Shot** and **Arcane Shot** build **Aim** (5 at most). **Aimed Shot** becomes **Trueshot**: '
                 'a **1.5 sec** cast standing still that uses all your Aim, adding **25%** of your ranged attack power '
-                'for each, and pierces up to **4** enemies behind its target for **20%**.',
+                'for each, and pierces **every** enemy behind its target for **20%**.',
         'slots': ['Shot', 'Mark', 'Recovery'],
         'asks': ['What the shot hits besides its target',
                  'What makes the shot hit harder',
                  'What comes with or after the shot'],
         'texts': [
             "Trueshot's pierce deals 40% of its damage instead of 20%.",
-            'Trueshot always pierces the wider line, as after Multi-Shot, hits up to 6 enemies behind its target '
-            'instead of 4, and the pierced take 50% more.',
+            'Trueshot always pierces the wider line, as after Multi-Shot, and the pierced take 50% more.',
             "Trueshot on your Hunter's Mark target also bounces to up to 2 other enemies within 8 yards of it for 30% "
             'of its damage.',
             'Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 at most), and you can hold up to 7 '
@@ -2564,7 +2562,7 @@ BUILT.update({
         'core': '**Immolate** raises a **Pyre** on its target. **Incinerate** and **Shadow Bolt** on that enemy add '
                 '**Cinders** (up to **5**), and the Pyre burns it every 2 sec for **5%** of your Fire spell power per '
                 'Cinder. **Conflagrate** collapses it for **50%** of your spell power plus **40%** per Cinder, and '
-                '30% of that to up to 4 enemies nearby.',
+                '30% of that to every other enemy nearby.',
         'slots': ['Kindling', 'Collapse', 'Ash'],
         'asks': ['How the Pyre gains Cinders', 'What the collapse does', 'What the collapse leaves behind'],
         'texts': [
@@ -2582,8 +2580,8 @@ BUILT.update({
             'Every enemy the collapse hits also burns for 45% of the damage it took over 6 sec.',
             'Each Cinder a collapse spends takes 1.2 sec off the cast time of your next Soul Fire within 10 sec (6 '
             'sec at 5 Cinders).',
-            "A collapse rains ash where the Pyre's enemy stood for 6 sec: each second, up to 5 enemies within 8 yards "
-            'take 10% of your Fire spell power as Fire damage.',
+            "A collapse rains ash where the Pyre's enemy stood for 6 sec: each second, every enemy within 8 yards "
+            'takes 10% of your Fire spell power as Fire damage.',
             'Each Cinder a collapse spends raises your Fire damage by 5% for 10 sec (25% at most).',
             "Conflagrate and your Immolate deal 40% more to the Pyre's enemy.",
         ],
@@ -2908,22 +2906,22 @@ BUILT.update({
         'core': 'Each **Shadow Bolt** or **Incinerate** that hits calls a **Wild Imp** for **15 sec** (up to **6**); '
                 'every **2 sec** each hurls a **Fel Firebolt** at your target. **Soul Fire** casts **1 sec** faster '
                 'per imp, and as it lands every imp **implodes** on its target for **55%** of your Fire spell power, '
-                'splashing up to 4 nearby enemies.',
+                'splashing every other enemy nearby.',
         'slots': ['Summoning', 'Command', 'Pact'],
         'asks': ['What calls more imps', 'What the implosion does', 'What your imps do while out'],
         'texts': [
             'A critical Shadow Bolt or Incinerate calls 1 more imp.',
             'Searing Pain calls an imp, at most once every 6 sec.',
             'Your imps stay 20 sec instead of 15, and up to 8 can be out instead of 6.',
-            'Every 4th imp you call brings a Felguard for 12 sec: every 2 sec it strikes its enemy and the 2 nearest '
-            'enemies within 5 yards for 22% of your Fire spell power.',
+            'Every 4th imp you call brings a Felguard for 12 sec: every 2 sec it strikes its enemy and every other '
+            'enemy within 5 yards for 22% of your Fire spell power.',
             'Immolate calls 2 imps.',
             "Each imp's implosion deals 35% more.",
             'The implosion hits the other enemies for 80% of its damage instead of 35%.',
             'Soul Fire deals 12% more for each imp it implodes.',
             'After the imps implode, Soul Fire calls 1 fresh imp.',
             'A Soul Fire that implodes 5 or more imps calls a Felguard for 10 sec: every 2 sec it strikes its enemy '
-            'and the 2 nearest enemies within 5 yards for 22% of your Fire spell power.',
+            'and every other enemy within 5 yards for 22% of your Fire spell power.',
             'Each imp out raises your Fire and Shadow damage by 2%.',
             'Each Fel Firebolt also burns its enemy for 40% of its damage over 6 sec.',
             'Fel Firebolts deal 25% more to an enemy with your Corruption.',
@@ -2954,7 +2952,7 @@ BUILT.update({
         'core': '**Holy Fire** lights the **Penitent Flame** on its target for **12 sec**; it burns every second, '
                 'harder for each **Fervor**. Each **Smite** on that enemy adds a Fervor (up to **5**). Your next '
                 '**Holy Fire** on it **absolves** it: **50%** of your Holy spell power plus **40% per Fervor**, '
-                'splashing up to 4 nearby enemies.',
+                'splashing every other enemy nearby.',
         'slots': ['Fervor', 'Absolution', 'Radiance'],
         'asks': ['What adds more Fervor', 'What the absolution does', 'What else the Flame does'],
         'texts': [
@@ -3000,7 +2998,7 @@ BUILT.update({
     79: {
         'core': 'Each tick of your **Corruption** or **Unstable Affliction** harvests a **Soul Fragment** (up to '
                 '**10**). Each tick of **Drain Soul** reaps up to **4**: a **Soul Reap** of **31%** of your Shadow '
-                'spell power per Fragment on its target, and **15%** of that to up to 4 enemies near it. **Haunt** '
+                'spell power per Fragment on its target, and **15%** of that to every other enemy near it. **Haunt** '
                 'harvests **2**.',
         'slots': ['Harvest', 'Reaping', 'Soulbound'],
         'asks': ['What harvests more Fragments', 'What the Soul Reap does', 'What reaping gives you'],
@@ -3018,8 +3016,8 @@ BUILT.update({
             'Shadow Bolt also reaps up to 2 Fragments on its target.',
             'Each Fragment you reap raises your Shadow damage by 1% for 12 sec, up to 10%.',
             'Each Soul Reap hits its target again 2 sec later for 35% of its damage.',
-            'Every 5th Fragment you reap makes the souls wail: 30% of your Shadow spell power as Shadow damage to up '
-            'to 5 enemies within 10 yards of the target.',
+            'Every 5th Fragment you reap makes the souls wail: 30% of your Shadow spell power as Shadow damage to '
+            'every enemy within 10 yards of the target.',
             "Each Soul Reap's target also burns for 30% of the reap's damage over 6 sec.",
             'Every 3 Fragments you reap make your next Shadow Bolt within 15 sec instant and 50% stronger.',
         ],

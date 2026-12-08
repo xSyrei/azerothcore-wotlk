@@ -501,6 +501,11 @@ wheel); the Classless window has a tab for each ready one (the empty and the unb
   by it); the other specs keep their builds (names, icons and the ones bought stay).
 
 ## Legendary Runes
+
+Area hits of the tank and caster runes (and the DPS runes ranged Heroes can take: Stormbound Conduit, Wild Hunt) have
+no enemy cap: every enemy in reach (`UNCAPPED` in `src/runes.cpp` and `src/tank_runes.cpp`; the counts below that
+say otherwise are their old caps). Chains, bounces, placed objects and the melee and healer runes keep theirs.
+
 From level 1 a Hero binds a **Legendary Rune** to each specialization (the panel opens by itself from level 5 while
 none is bound) (`src/runes.cpp`; the design: the
 "Emberforge Legendary Runes" doc). A rune is a loop: a builder makes a resource, a spender cashes it in with an
@@ -655,7 +660,7 @@ utility or a tradeoff) take one pick each, from three.
   1.5 sec for 11% of the Hero's ranged attack power (Spectral Bite 91132) and tears up to 2 other enemies within 5
   yards for 90% as much (raised by what raises the pet's damage and not the Hero's: `PetBonus`); its prey dead, it hunts on (the Hero's target, else the nearest enemy); 8 out at most (the
   oldest goes). During **Bestial Wrath** (on the pet), Kill Command recovers in 5 sec and a 4 sec beast joins every
-  second. Alpha Predator (25% more), Pack Ravager (the tear 3 at 80%), Ghostfang (a refreshing bleed on each bitten
+  second. Alpha Predator (25% more), Pack Ravager (the tear within 8 yd at 100%), Ghostfang (a refreshing bleed on each bitten
   and torn, 91133); Fixed Prey, Long Hunt (14 sec, Bestial Wrath's 6), Scattering Volley (its marker 93157 also gives
   Multi-Shot one more target: a spell modifier); and as a beast fades Final Pounce (a bite at 150%), Frenzied Farewell
   (4 bites at 40%) or Parting Howl (Multi-Shot 1 sec sooner; 91135, its old aura on the pet, retired).
@@ -910,10 +915,11 @@ utility or a tradeoff) take one pick each, from three.
     Rolling Mist (90813, once Lingering Mist) on a
     channel begun on another ally within a second. Wild Hunt: Arcane Shot's and Storm Hunt's charges
     (`HuntArcane`, `HuntStorm`) spent by the beast's next bite.
-  - **Ursoc's Champion** (41; Tank; Bear Form, Barkskin, Maul): Barkskin in Bear Form raises Ursoc's Guard (91341,
+  - **Ursoc's Champion** (41; Tank; Bear Form, Barkskin; Maul optional: without it the guard's end releases the
+    impact, as Unbroken Champion does at 100%): Barkskin in Bear Form raises Ursoc's Guard (91341,
     16% of maximum health, 16 sec; Barkskin's cooldown 30 sec shorter, each main-hand swing in Bear Form 3 sec more:
     the rune's aura 91340 procs on the Hero's swings, Maul's through its script); Swipe (and Earthshock Roar) grow
-    it (`GrowGuard`); Maul releases the impact once a guard (91342, a 10-yard cone, 3 enemies): 75% AP plus all it
+    it (`GrowGuard`); Maul releases the impact once a guard (91342, a 10-yard cone, every enemy in it): 75% AP plus all it
     absorbed (that part at most 40% of maximum health), and the guard stays. Mangle's mark (91910, 6 sec) has its
     target deal the Hero 5% less (`UrsocTakenShare`, the `titan_runes_taken` hooks).
   - **Duelist** (42; Melee; Sinister Strike): the rune teaches Sabre Slash (91370, Sinister Strike rank 1's copy;

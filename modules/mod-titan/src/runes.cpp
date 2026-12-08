@@ -1387,7 +1387,9 @@ namespace
     constexpr int32 LIGHTNING_ROD_MS = 6000, CONDUIT_AFTERSHOCK_MS = 6000;
     constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 1, MAELSTROM_CONDUIT_CHARGES = 2, LIGHTNING_ROD_CHARGES = 1;
     constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5;
-    constexpr std::size_t BALL_TARGETS = 8, STORM_LANCE_TARGETS = 5, CHAIN_FULMINATION_ARCS = 2;
+    // The tank and caster runes' area hits: no cap, every enemy in reach (their old caps' names kept as UNCAPPED).
+    constexpr std::size_t UNCAPPED = 1000;
+    constexpr std::size_t BALL_TARGETS = UNCAPPED, STORM_LANCE_TARGETS = UNCAPPED, CHAIN_FULMINATION_ARCS = 2;
     constexpr uint32 NPC_BALL_LIGHTNING = 910128;
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
     constexpr uint32 LIGHTNING_SHIELD_FAMILY_FLAG = 0x400;      // SpellFamilyFlags0
@@ -1413,7 +1415,7 @@ namespace
     constexpr float THUNDER_HOLD_PCT = 20.0f, FIELD_HOLD_PCT = 30.0f, THUNDERFIELD_RADIUS = 8.0f;
     constexpr int32 THUNDERFIELD_MS = 16000, THUNDER_WARD_MS = 10000, STORMSTEP_CHANCE = 300;     // hundredths of %
     constexpr float STRIKE_AP = 0.5f, STRIKE_SHARE = 0.5f, CLAP_AP = 0.25f, CLAP_SHARE = 0.25f, CLAP_RADIUS = 8.0f;
-    constexpr std::size_t CLAP_TARGETS = 5;
+    constexpr std::size_t CLAP_TARGETS = UNCAPPED;
     constexpr float THUNDER_SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER (90776 is a rune shield)
     // Its options: Storm Reflexes (Stormstep 5% each), Bulwark Thunder (a block 22%), Rolling Front (Thunder Clap
     // charges 2% of maximum health before it releases), Stormheart (each Lightning Shield orb an enemy's hit takes:
@@ -1431,7 +1433,7 @@ namespace
     constexpr float FLAME_ECHO_SHARE = 0.4f, FROST_ECHO_AP = 0.25f, COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
     constexpr float COMMANDING_LESS_PCT = 3.0f, SHELTERING_WARD = 1.15f, DEAFENING_IMPACT_LESS_PCT = 4.0f;
     constexpr float STORM_REVENGE_WARD = 1.35f, TIDAL_SHIELD_SHARE = 0.08f;
-    constexpr std::size_t REVERBERATING_TARGETS = 8;
+    constexpr std::size_t REVERBERATING_TARGETS = UNCAPPED;
     constexpr int32 DEAFENING_PEAL_MS = 6000, FLAME_ECHO_MS = 6000, FROST_ECHO_MS = 3000, COMMANDING_MS = 6000;
     constexpr int32 STORM_REVENGE_RAGE = 100;       // Rage in tenths
     constexpr uint32 STORMHEART_EVERY_MS = 3000, STORM_REVENGE_EVERY_MS = 8000, TIDAL_SHIELD_EVERY_MS = 6000;
@@ -1616,7 +1618,7 @@ namespace
     constexpr float PAINFUL = 1.3f, TORMENT_SHARE = 0.5f, RIFT_COLLAPSE_POWER = 0.27f;
     constexpr float LAST_GASP_POWER = 0.27f, LAST_GASP_DEATH = 0.5f, LAST_GASP_RADIUS = 8.0f, DOOM_ECHO_POWER = 0.6f;
     constexpr float APPETITE_REACH = 15.0f;
-    constexpr std::size_t LAST_GASP_TARGETS = 5;
+    constexpr std::size_t LAST_GASP_TARGETS = UNCAPPED;
     constexpr int32 HAUNTED_MAW_MS = 1000, HAUNTED_MAW_MOST_MS = 4000, APPETITE_MS = 1000, APPETITE_MOST_MS = 4000;
     constexpr int32 TORMENT_MS = 6000;
 
@@ -1679,7 +1681,7 @@ namespace
     constexpr float TRUESHOT_PIERCE_SHARE = 0.2f, TRUESHOT_LINE = 15.0f, TRUESHOT_CRIT = 2.0f;
     constexpr float TRUESHOT_HALF_WIDTH = 1.5f, WIDE_HALF_WIDTH = 3.0f, MULTI_PIERCE_MORE = 1.2f, EXPOSED_MORE = 1.2f;
     constexpr float ARCANE_PAYLOAD_POWER = 0.3f;
-    constexpr std::size_t TRUESHOT_PIERCES = 4;
+    constexpr std::size_t TRUESHOT_PIERCES = UNCAPPED;
     constexpr uint8 AIM_MOST = 5;
     constexpr int32 TRUESHOT_EXPOSED_MS = 6000, AIM_MS = 20000, STEADY_CUT_MS = 1000;
     constexpr uint32 TRUESHOT_CHARGE_MS = 8000;
@@ -1696,7 +1698,7 @@ namespace
     constexpr float CALIBRATION_RAP = 0.75f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f, ARCANE_ARROW_POWER = 1.1f;
     constexpr float VENOM_ARROW_RAP = 0.4f, STEADY_AIM_RAP = 0.45f, DEADEYE_PER_AIM = 6.0f, EXECUTIONER_MORE = 1.5f;
     constexpr float FOLLOW_UP_MORE = 1.35f;
-    constexpr std::size_t WIDE_PIERCES = 6, RICOCHETS = 2;
+    constexpr std::size_t WIDE_PIERCES = UNCAPPED, RICOCHETS = 2;
     constexpr uint8 SCATTERED_AIM_EACH = 2, SCATTERED_AIM_MOST = 7, WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2;
     constexpr uint8 QUICK_RECOVERY_AIM = 2, STEADY_RECOVERY_SHOTS = 2;
     constexpr int32 FOLLOW_UP_MS = 6000, STEADY_RECOVERY_CUT_MS = 2000, STEADY_RECOVERY_MS = 15000;
@@ -2289,7 +2291,7 @@ namespace
     constexpr float PYRE_BURN_POWER = 0.05f, COLLAPSE_BASE = 0.5f, COLLAPSE_PER_CINDER = 0.4f, COLLAPSE_SPLASH = 0.3f;
     constexpr float COLLAPSE_RANGE = 8.0f, SHADOWBURN_COLLAPSE = 0.7f;
     constexpr uint32 PYRE_BURN_MS = 2000;
-    constexpr std::size_t COLLAPSE_OTHERS = 4;
+    constexpr std::size_t COLLAPSE_OTHERS = UNCAPPED;
     // Its options: Dry Tinder (a critical Incinerate or Shadow Bolt 2), Deep Pyre (8), Searing Kindling (Searing Pain
     // 2), Smoldering Brand (an Immolate tick 1), Doom Kindling (their Curse of Doom there: the burn twice as hard);
     // Cataclysm (35% more to the Pyre's enemy), Wildfire (the others 60%), Updraft (the next 3 Incinerates or Shadow
@@ -2304,7 +2306,7 @@ namespace
     constexpr float RAIN_OF_ASH_RADIUS = 8.0f, KINDLED_PER_CINDER = 5.0f, KINDLED_MOST = 25.0f, ASHEN_BRAND = 1.4f;
     constexpr int32 SMOLDERING_MS = 6000;
     constexpr uint32 RAIN_OF_ASH_MS = 6000, RAIN_OF_ASH_TICK_MS = 1000;
-    constexpr std::size_t RAIN_OF_ASH_TARGETS = 5;
+    constexpr std::size_t RAIN_OF_ASH_TARGETS = UNCAPPED;
 
     // The Soul Harvest's modifiers: slot (0 Harvest, 1 Reaping, 2 Soulbound) x 5 + choice.
     enum HarvestModifier : uint8
@@ -2320,7 +2322,7 @@ namespace
     // Haunt harvests 2.
     constexpr uint8 SOULS_MOST = 10, DRAIN_REAP = 4, HAUNT_HARVEST = 2;
     constexpr float SOUL_REAP_POWER = 0.31f, SOUL_REAP_SPLASH = 0.15f, SOUL_REAP_RANGE = 8.0f;
-    constexpr std::size_t SOUL_REAP_OTHERS = 4;
+    constexpr std::size_t SOUL_REAP_OTHERS = UNCAPPED;
     // Its options: Bountiful Harvest (Corruption's ticks 2), Agonized Souls (every other Curse of Agony tick 1),
     // Siphoning Harvest (Drain Life's ticks 2), Unstable Harvest (Unstable Affliction's ticks 2), Haunted Harvest
     // (Haunt 5); Ravenous Reaping (30% more), Soul Rend (the others 45%), Final Harvest (twice below 35% health),
@@ -2336,7 +2338,7 @@ namespace
     constexpr float TORMENTED_SHARE = 0.3f;
     constexpr int32 TORMENTED_MS = 6000;
     constexpr uint32 SOUL_ECHO_MS = 2000;
-    constexpr std::size_t WAILING_TARGETS = 5;
+    constexpr std::size_t WAILING_TARGETS = UNCAPPED;
 
     // The Fel Barrage's modifiers: slot (0 Glaives, 1 Barrage, 2 Overcharge) x 5 + choice.
     enum BarrageModifier : uint8
@@ -2356,7 +2358,7 @@ namespace
     constexpr uint32 FEL_GLAIVE_MS = 8000, FEL_BOLT_MS = 1000, FEL_OVERCHARGED_MS = 250, FEL_BALL_FALL_MS = 400;
     constexpr uint32 EYE_BEAM_MS = 2000, FEL_BARRAGE_MS = 3000;
     constexpr float FEL_BOLT_AP = 0.043f, FEL_BURST_SHARE = 0.5f, FEL_BURST_RANGE = 6.0f;
-    constexpr std::size_t FEL_BURST_OTHERS = 4;
+    constexpr std::size_t FEL_BURST_OTHERS = UNCAPPED;
     // Its options: Lingering Glaives (10 sec), Glaive Legion (Throw Glaive 2.5 sec), Ricochet Glaives (the ricochet
     // target's too, 5 at most), Demonic Glaives (twice as fast in Metamorphosis), Vengeful Glaives (Vengeful Retreat
     // leaves 2 over the target); Fel Bombardment (the others 75%), Searing Bolts (25% more over 4 sec), Focused Fire
@@ -2598,7 +2600,7 @@ namespace
     constexpr float MAGMA_ERUPT_BASE = 0.4f, MAGMA_ERUPT_PER = 0.18f, HEART_RANGE = 8.0f, LAVA_POOL_POWER = 0.05f;
     constexpr int32 MAGMA_MS = 30000;
     constexpr uint32 LAVA_POOL_MS = 8000, LAVA_POOL_TICK_MS = 1000;
-    constexpr std::size_t HEART_TARGETS = 8;
+    constexpr std::size_t HEART_TARGETS = UNCAPPED;
     // Its options: Overcharge (a critical Chain Lightning or Lightning Bolt 3), Smoldering Core (their Flame Shock's
     // ticks, 1 a second at most), Earthen Core (Earth Shock on a Flame Shocked enemy 3), Thunderous Heart
     // (Thunderstorm fills it), Fulgurite (Lightning Bolt 2); Violent Eruption (30% more), Molten Core (60% more to
@@ -2633,7 +2635,7 @@ namespace
     constexpr float IMPLOSION_RANGE = 8.0f;
     constexpr uint32 WILD_IMP_MS = 15000, FEL_FIREBOLT_MS = 2000;
     constexpr int32 SOUL_FIRE_CUT_MS = 1000, SOUL_FIRE_CUT_MOST = 5;
-    constexpr std::size_t IMPLOSION_OTHERS = 4;
+    constexpr std::size_t IMPLOSION_OTHERS = UNCAPPED;
     // Its options: Twin Summons (a critical Shadow Bolt or Incinerate 2), Searing Summons (Searing Pain one, once
     // every 6 sec), Legion's Reach (20 sec, 8 out), Felguard Vanguard (every 4th imp brings a Felguard for 12 sec: its
     // swing every 2 sec strikes its enemy and the 2 nearest within 5 yards for 22% of spell power), Infernal Brand
@@ -2650,7 +2652,7 @@ namespace
     constexpr int32 DEMONIC_PACT_PER = 2, BURNING_LEGION_MS = 6000, EMPOWERED_LEGION_MS = 6000;
     constexpr uint32 SEARING_SUMMONS_MS = 6000, REACH_IMP_MS = 20000, VANGUARD_MS = 12000, ARRIVAL_MS = 10000;
     constexpr uint32 FELGUARD_SWING_MS = 2000, FRENZIED_BOLT_MS = 1500;
-    constexpr std::size_t FELGUARD_CLEAVE = 2;
+    constexpr std::size_t FELGUARD_CLEAVE = UNCAPPED;
 
     // The Penitent Flame's modifiers: slot (0 Fervor, 1 Absolution, 2 Radiance) x 5 + choice.
     enum PenitentModifier : uint8
@@ -2670,7 +2672,7 @@ namespace
     constexpr float ABSOLVE_SPLASH = 0.25f, ABSOLVE_RANGE = 8.0f;
     constexpr int32 PENITENT_MS = 12000;
     constexpr uint32 PENITENT_BURN_MS = 1000;
-    constexpr std::size_t ABSOLVE_OTHERS = 4;
+    constexpr std::size_t ABSOLVE_OTHERS = UNCAPPED;
     // Its options: Zealous Fire (a critical Smite 2), Deep Penitence (8), Mind's Fervor (Mind Blast 2), Painful
     // Penitence (a Shadow Word: Pain tick there 1), Sacred Kindling (Holy Fire's burn there, one every 2 sec); Wrath
     // of the Light (35% more to it), Spreading Penance (the others 60%), Lingering Zeal (2 kept), Kindled Censer (Holy
@@ -2704,7 +2706,7 @@ namespace
     constexpr float CONSECRATED_GROUND_POWER = 0.05f;
     constexpr int32 HALLOWED_MS = 12000;
     constexpr uint32 CONSECRATED_GROUND_EVERY_MS = 1000;
-    constexpr std::size_t HALLOWED_TARGETS = 20;
+    constexpr std::size_t HALLOWED_TARGETS = UNCAPPED;
     // Its options: Deep Sanctity (8), Searing Exorcism (50% of an Exorcism to every other enemy in the ground), Divine
     // Fervor (a critical Exorcism 3), Shocking Hallow (Holy Shock there 3, 50% of it to the others), Sanctified
     // Consecration (the burn 50% more, a Sanctity every 2 sec); Exorcist's Wrath (30% more), Lingering Sanctity (3
@@ -2991,7 +2993,7 @@ namespace
     constexpr float HOLLOW_SHARE = 0.45f, BARRAGE_SHARE = 0.6f, UNISON_BARRAGE = 1.2f, SCREAM_SHARE = 1.5f;
     constexpr float HOLLOW_RANGE = 40.0f, SCREAM_WIDTH = 2.0f;
     constexpr float LAST_WORD_TICKS = 3.0f;
-    constexpr std::size_t SCREAM_TARGETS = 5;
+    constexpr std::size_t SCREAM_TARGETS = UNCAPPED;
     // The Extended Options: each distinct damage over time of the Hero's on an echo's target, 5% more (5 at most).
     // Its interactions: a barrage ending on their Shadow Word: Pain target leaves a patch, 18% of spell power a
     // second to up to 5 enemies for 4 sec (renewed); one barrage bolt of each echo also strikes another of their
@@ -3008,7 +3010,7 @@ namespace
     constexpr float FOLLOWING = 1.15f, HAUNTED = 1.2f, HAUNTED_RANGE = 10.0f, POSSESSION = 1.2f, PLAGUE_SERMON = 1.2f;
     constexpr float MOONLIT_POWER = 0.1f, DEVOURING_POWER = 0.3f, FROSTBOUND_SHARE = 0.5f, PROCESSION = 1.3f;
     constexpr float SILENT_WITNESS = 1.25f, FEEDING = 1.2f, WITNESS_POWER = 0.3f, PATCH_RADIUS = 6.0f;
-    constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = 5;
+    constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = UNCAPPED;
 
     // The Shattered Sun's modifiers: slot (0 Sunshard, 1 Fracture, 2 Collapse) x 5 + choice.
     enum SunModifier : uint8
@@ -3025,7 +3027,8 @@ namespace
     // yards, each taking a new Sunshard. Ice Lance on a Broken Core: 35% as Frost, once a Core; a fracture on their
     // Flame Shock target makes it 2 sec longer (6 sec an application). "Alone": no other enemy within 8 yards of
     // the host (the cleaving options' single-target half).
-    constexpr std::size_t SHARD_HOSTS = 5, FRACTURE_TARGETS = 4, COLLAPSE_TARGETS = 4, SUN_TARGETS = 5;
+    constexpr std::size_t SHARD_HOSTS = 5, FRACTURE_TARGETS = UNCAPPED, COLLAPSE_TARGETS = UNCAPPED;
+    constexpr std::size_t SUN_TARGETS = UNCAPPED;
     constexpr int32 SUNSHARD_MS = 10000, BROKEN_CORE_MS = 8000, SUN_FLAME_MS = 2000, SUN_FLAME_MOST_MS = 6000;
     constexpr float FRACTURE_HOST = 0.9f, FRACTURE_SPLASH = 0.55f, FRACTURE_RADIUS = 8.0f, COLLAPSE_POWER = 0.6f;
     constexpr float COLLAPSE_RADIUS = 6.0f, CORE_LANCE_POWER = 0.35f;
@@ -3049,7 +3052,7 @@ namespace
     constexpr float SCALDING_RADIUS = 6.0f, SCALDING_POWER = 0.11f, FLAME_BURST_HOST = 1.25f;
     constexpr float IMPLOSION = 1.5f, CHAIN_RADIUS = 8.0f, CHAIN_SHARE = 0.5f, SUNRISE_SHARE = 0.6f;
     constexpr float SHATTERING_LANCE_POWER = 0.7f, SHATTERING_RADIUS = 6.0f, FROSTFIRE_SHARE = 1.15f;
-    constexpr std::size_t SOLAR_LANCE_TARGETS = 3, SHATTERING_TARGETS = 2;
+    constexpr std::size_t SOLAR_LANCE_TARGETS = UNCAPPED, SHATTERING_TARGETS = UNCAPPED;
     constexpr uint32 SCALDING_MS = 4000, SUNRISE_DELAY_MS = 1000, ORBIT_DELAY_MS = 2000;
     constexpr uint32 FROZEN_FLASH_EVERY_MS = 6000, FLAME_BURST_EVERY_MS = 6000;
 
@@ -3107,7 +3110,7 @@ namespace
     constexpr uint32 BITE_MS = 1500, FAREWELL_SPACING_MS = 150;
     constexpr uint32 FAREWELL_BITES = 4;
     constexpr float BITE_RAP = 0.11f, RAVAGER_SHARE = 0.9f, BEAST_RANGE = 40.0f, RAVAGER_RADIUS = 5.0f;
-    constexpr std::size_t RAVAGER_TARGETS = 2;
+    constexpr std::size_t RAVAGER_TARGETS = UNCAPPED;
     // Its options: Alpha Predator (bites and tears 25% harder), Pack Ravager (the tear up to 3 for 80%), Ghostfang
     // (each bite and tear a refreshing bleed of 10% of it a second, 4 sec), Marked Alpha (the marked target 50% more
     // instead of 15%), Frostfang (their Frost Fever target: 2.5% of ranged attack power as Frost a bite); Fixed Prey
@@ -3115,9 +3118,10 @@ namespace
     // marker's spell modifier), Arcane Hunt, Storm Hunt; and as a beast fades, Final Pounce (a bite at 150%, its tear
     // too), Frenzied Farewell (4 quick bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Marked Finale, Healing
     // Companion.
-    constexpr float ALPHA_PREDATOR = 1.25f, PACK_RAVAGER_SHARE = 0.8f, GHOSTFANG_SHARE = 0.1f, MARKED_ALPHA = 1.5f;
+    constexpr float PACK_RAVAGER_RADIUS = 8.0f;
+    constexpr float ALPHA_PREDATOR = 1.25f, PACK_RAVAGER_SHARE = 1.0f, GHOSTFANG_SHARE = 0.1f, MARKED_ALPHA = 1.5f;
     constexpr float POUNCE = 1.5f, FAREWELL_SHARE = 0.4f;
-    constexpr std::size_t PACK_RAVAGER_TARGETS = 3;
+    constexpr std::size_t PACK_RAVAGER_TARGETS = UNCAPPED;
     constexpr int32 GHOSTFANG_MS = 4000, PARTING_MULTI_MS = 1000;
     constexpr uint32 LONG_HUNT_MS = 14000, LONG_WRATH_MS = 6000;
     // Its interactions: the beasts 15% more on the Hero's marked target; Arcane Shot on a beast's target, its next
@@ -3150,7 +3154,7 @@ namespace
     constexpr float UNBOUND_BONUS = 1.1f, FRACTURED_SHARE = 0.35f, FRACTURED_ALONE = 1.25f, FRACTURED_RADIUS = 8.0f;
     constexpr float ARCANE_ECHO_SHARE = 0.4f, RESERVES_MANA_PCT = 3.0f;
     constexpr int32 ARCANE_ECHO_MS = 6000, ARCANE_CHARGE_MS = 6000;
-    constexpr std::size_t FRACTURED_TARGETS = 2;
+    constexpr std::size_t FRACTURED_TARGETS = UNCAPPED;
     // Its interactions: Arcane Barrage spends up to 2 Insight, 15% more each and an enemy within 8 yards each for
     // 30% of its hit; an empowered channel completed makes the next Arcane Blast instant (6 sec); a Lightning Bolt
     // hit grants Insight (8 sec apart); Arcane Explosion hitting 3 or more grants 1 (once a cast). Its options:
@@ -3172,7 +3176,7 @@ namespace
     constexpr float BARRAGE_STEP = 0.15f, BARRAGE_SPLASH = 0.3f, BARRAGE_RANGE = 8.0f, STORM_CONDUIT = 1.5f;
     constexpr float SHARDS_SHARE = 0.5f, SHARDS_RADIUS = 8.0f, CHARGE_BLAST_POWER = 0.6f, ARCANE_CHARGE_POWER = 0.3f;
     constexpr float ARCANE_CHARGE_RADIUS = 8.0f, CLARITY_POWER = 0.2f;
-    constexpr std::size_t SHARDS_TARGETS = 2, ARCANE_CHARGE_TARGETS = 5, EXPLOSION_INSIGHT_ENEMIES = 3;
+    constexpr std::size_t SHARDS_TARGETS = UNCAPPED, ARCANE_CHARGE_TARGETS = UNCAPPED, EXPLOSION_INSIGHT_ENEMIES = 3;
 
     // The Splintered Crown's modifiers (its second rework): slot (0 Formation, 1 Winter, 2 Arctic Force) x 5 +
     // choice; its picks reset, titan_runes_zz_extended_reset12.sql.
@@ -3209,7 +3213,7 @@ namespace
     constexpr float FROSTBITE_STACK_BONUS = 0.1f, BRITTLE = 1.5f, AVALANCHE_POWER = 0.45f, SHATTERPOINT = 1.3f;
     constexpr float FROZEN_FIELD_POWER = 0.1f, FROZEN_FIELD_RADIUS = 8.0f;
     constexpr int32 BRITTLE_BELOW = 35;
-    constexpr std::size_t SPLINTERING_TARGETS = 2, AREA_ICICLES = 5, FROZEN_FIELD_TARGETS = 20;
+    constexpr std::size_t SPLINTERING_TARGETS = UNCAPPED, AREA_ICICLES = 5, FROZEN_FIELD_TARGETS = UNCAPPED;
 
     // Phoenix Wake's modifiers (its Extended Options): slot (0 Phoenix, 1 Flight, 2 Wake) x 5 + choice; each
     // slot's first three are the ones it had.
@@ -3238,8 +3242,9 @@ namespace
     constexpr float WILD_FLIGHT_RANGE = 10.0f, VISIT_REACH = 2.0f, STRIKE_REACH = 3.0f, REBIRTH_RADIUS = 6.0f;
     constexpr float PHOENIX_DROP = 8.0f, PHOENIX_BEHIND = 2.0f;     // where it appears: above, behind the Hero
     constexpr float SCORCH_SPACING = 4.0f, SCORCH_HALF_WIDTH = 1.5f, SCORCH_REACH = 60.0f;
-    constexpr std::size_t CROSS_TARGETS = 4, IMPACT_TARGETS = 4, WILD_FLIGHT_VISITS = 2, REBIRTH_TARGETS = 5;
-    constexpr std::size_t SCORCH_TARGETS = 5, NEST_TARGETS = 5;
+    constexpr std::size_t CROSS_TARGETS = UNCAPPED, IMPACT_TARGETS = UNCAPPED, WILD_FLIGHT_VISITS = 2;
+    constexpr std::size_t REBIRTH_TARGETS = UNCAPPED;
+    constexpr std::size_t SCORCH_TARGETS = UNCAPPED, NEST_TARGETS = UNCAPPED;
     // Its interactions: every enemy the strike or the impact hits burns for 30% of spell power over 6 sec (Phoenix
     // Burn, once a release); a direct Pyroblast on a Phoenix Burn target 15% more; crossing the Hero's Flame Shock
     // target erupts for 20% of spell power to up to 3 within 6 yards (once a phoenix). Its options: Sun Talon 35%
@@ -3255,7 +3260,7 @@ namespace
     constexpr float ERUPTION_RADIUS = 6.0f, FLAMEKEEPER = 1.35f, LAVA_FLOCK_SHARE = 0.6f, WILDFIRE_RADIUS = 8.0f;
     constexpr float BLAZING_PATH_POWER = 0.4f, HOT_PURSUIT = 1.3f, WILDFIRE_RETURN_ALONE = 1.35f;
     constexpr float WILDFIRE_IMPACT = 1.3f;
-    constexpr std::size_t ERUPTION_TARGETS = 3, BLAZING_PATH_TARGETS = 4, WILDFIRE_TARGETS = 4;
+    constexpr std::size_t ERUPTION_TARGETS = UNCAPPED, BLAZING_PATH_TARGETS = UNCAPPED, WILDFIRE_TARGETS = UNCAPPED;
 
     // Astral Horizon's modifiers (its Extended Options): slot (0 Orbit, 1 Discharge, 2 Ending) x 5 + choice; each
     // slot's first three are the ones it had.
@@ -3291,8 +3296,9 @@ namespace
     constexpr float WANDERING_HALF_WIDTH = 2.0f, SUPERNOVA_BOLTS = 4.5f, SUPERNOVA_RADIUS = 8.0f, DYING_SHARE = 1.3f;
     constexpr float REMNANT_RADIUS = 6.0f, REMNANT_SHARE = 0.8f, BINARY_SHARE = 0.85f, BINARY_SCALE = 0.6f;
     constexpr float BURST_SHARE = 0.6f, BURST_RADIUS = 6.0f, UNSTABLE_SHARE = 1.5f, UNSTABLE_RADIUS = 8.0f;
-    constexpr std::size_t CONSTELLATION_TARGETS = 2, LANCE_TARGETS = 3, WANDERING_TARGETS = 5, BURST_TARGETS = 4;
-    constexpr std::size_t SUPERNOVA_TARGETS = 5, REMNANT_TARGETS = 5, UNSTABLE_TARGETS = 5;
+    constexpr std::size_t CONSTELLATION_TARGETS = UNCAPPED, LANCE_TARGETS = UNCAPPED, WANDERING_TARGETS = UNCAPPED;
+    constexpr std::size_t BURST_TARGETS = UNCAPPED;
+    constexpr std::size_t SUPERNOVA_TARGETS = UNCAPPED, REMNANT_TARGETS = UNCAPPED, UNSTABLE_TARGETS = UNCAPPED;
     // Its interactions: Arcane Blast on its victim, the next bolt 35% more; Arcane Explosion within 8 yards of it, a
     // bolt's worth to up to 5 within 8 yards of it (4 sec apart).
     constexpr uint32 ORB_PULSE_EVERY_MS = 4000, ORBITAL_LIGHTNING_EVERY_MS = 4000, SPARK_EVERY_MS = 8000;
@@ -3300,7 +3306,7 @@ namespace
     constexpr uint8 RESONANCE_MOST = 5, UNSTABLE_MOST = 5;
     constexpr float ORB_LAUNCH_SHARE = 1.0f, BLAST_EMPOWER = 1.35f, ORB_PULSE_RANGE = 8.0f, STARWARD = 1.3f;
     constexpr float ORBITAL_BOLTS = 3.0f, SPARK_BOLTS = 2.0f, SPARK_RADIUS = 8.0f;
-    constexpr std::size_t ORB_PULSE_TARGETS = 5;
+    constexpr std::size_t ORB_PULSE_TARGETS = UNCAPPED;
 
     // Guiding Light's modifiers (its Extended Options): slot (0 Radiance, 1 Guidance, 2 Farewell) x 5 + choice;
     // each slot's first three are the ones it had (the rework: Rising Star and Quickened Light took Gentle
@@ -3366,7 +3372,7 @@ namespace
     constexpr float PATIENT_VIGIL = 1.2f, LUNAR_WOUND_SHARE = 0.6f, TWILIGHT_HUNT = 1.25f, TWILIGHT_OWL = 0.65f;
     constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.3f, FEATHER_ECHO = 0.2f, EXPOSED_STARFIRE = 1.25f;
     constexpr int32 LUNAR_WOUND_MS = 6000, TWILIGHT_HUNT_MS = 5000;
-    constexpr std::size_t SILVER_WINGS_TARGETS = 4, OWL_CLEAVE_TARGETS = 2;
+    constexpr std::size_t SILVER_WINGS_TARGETS = UNCAPPED, OWL_CLEAVE_TARGETS = UNCAPPED;
     // Its interactions: the dive leaves Moonlit Prey (8 sec); a direct Wrath on it calls the owl back through it,
     // 30% of spell power as Nature (the return strike); a dive on the Hero's Moonfire target, the Moonfire 2 sec
     // longer (6 sec an application); on their Hunter's Mark target, 20% more, and the return strike also at one more
@@ -3387,7 +3393,7 @@ namespace
     constexpr float SENTINEL_SHARE = 0.45f, FEATHER_POWER = 0.25f, FEATHER_RADIUS = 6.0f, GUIDANCE = 1.15f;
     constexpr float COMMAND_POWER = 0.25f, SUN_AND_MOON_POWER = 0.15f, SUN_AND_MOON_RADIUS = 6.0f;
     constexpr float EXPOSED_POWER = 0.5f, MARK_SEARCH = 60.0f;
-    constexpr std::size_t FEATHER_TARGETS = 2, SUN_AND_MOON_TARGETS = 4;
+    constexpr std::size_t FEATHER_TARGETS = UNCAPPED, SUN_AND_MOON_TARGETS = UNCAPPED;
 
     // Astral Convergence's modifiers (its Extended Options): slot (0 Collision, 1 Alignment, 2 Flare) x 5 + choice;
     // each slot's first three are the ones it had, so earlier picks keep their meaning (the rework's Lunar
@@ -3417,8 +3423,9 @@ namespace
     constexpr float INSECT_RENEWAL = 1.4f, LUNAR_SHOCK_SHARE = 0.3f;
     constexpr float SPLASH_RADIUS = 8.0f, CONVERGING_RADIUS = 12.0f, EVENTIDE_RADIUS = 6.0f, ECHO_RANGE = 8.0f;
     constexpr float LUNAR_SHOCK_RADIUS = 8.0f;
-    constexpr std::size_t MAX_MARKED = 5, SPLASH_TARGETS = 4, EVENTIDE_TARGETS = 5, LUNAR_SHOCK_TARGETS = 5;
-    constexpr std::size_t RENEWAL_TARGETS = 4, MAX_EVENTIDES = 4;
+    constexpr std::size_t MAX_MARKED = 5, SPLASH_TARGETS = UNCAPPED, EVENTIDE_TARGETS = UNCAPPED;
+    constexpr std::size_t LUNAR_SHOCK_TARGETS = UNCAPPED;
+    constexpr std::size_t RENEWAL_TARGETS = UNCAPPED, MAX_EVENTIDES = 4;
 
     // Ursoc's Champion's modifiers (its Extended Options, a redesign): slot (0 Impact, 1 Guard, 2 Resolve) x 5 +
     // choice; its picks reset (titan_runes_zz_extended_reset3.sql). Rolling Guard took Long Guard's place.
@@ -3450,7 +3457,9 @@ namespace
     constexpr float GUARD_SHIELD_POWER = 3.0f;      // rune_power.cpp's RUNE_SHIELD_POWER (91341 is a rune shield)
     constexpr uint8 SWIPE_TIMES = 1, ROLLING_TIMES = 3;
     constexpr float URSOC_REACH = 10.0f, URSOC_ARC = float(M_PI) / 3.0f;
-    constexpr std::size_t URSOC_TARGETS = 3, PACKBREAKER_TARGETS = 6, MARK_TARGETS = 4;
+    constexpr std::size_t URSOC_TARGETS = UNCAPPED, PACKBREAKER_TARGETS = UNCAPPED, MARK_TARGETS = UNCAPPED;
+    // Packbreaker: the impact 10% stronger for each enemy it strikes past the first, 50% at most.
+    constexpr float PACKBREAKER_PER_ENEMY = 0.1f, PACKBREAKER_MOST = 0.5f;
 
     // The Duelist's modifiers (its Extended Options, a redesign): slot (0 Pistol, 1 Powder, 2 Footwork) x 5 + choice;
     // its picks reset (titan_runes_zz_extended_reset2.sql).
@@ -3730,9 +3739,9 @@ namespace
             { RUNE_ASTRAL_CONVERGENCE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_WRATH }, { SPELL_STARFIRE } }, SPELL_RUNE_ASTRAL_CONVERGENCE,
               SPELL_CONVERGENCE_MODIFIER_FIRST, MAX_CHOICES },
-            // Tanks: Barkskin in Bear Form raises the guard, Maul releases it.
+            // Tanks: Barkskin in Bear Form raises the guard, Maul releases it (without Maul: the guard's end).
             { RUNE_URSOCS_CHAMPION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
-              { { SPELL_BEAR_FORM, SPELL_DIRE_BEAR_FORM }, { SPELL_BARKSKIN }, { SPELL_MAUL } },
+              { { SPELL_BEAR_FORM, SPELL_DIRE_BEAR_FORM }, { SPELL_BARKSKIN } },
               SPELL_RUNE_URSOCS_CHAMPION, SPELL_URSOC_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Sinister Strike readies the pistol (the rune teaches Pistol Shot).
             { RUNE_DUELIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
@@ -4477,7 +4486,7 @@ namespace
         if (rune == RUNE_URSOCS_CHAMPION)
             switch (modifier)
             {
-                case MOD_UNBROKEN_CHAMPION: case MOD_BEARS_MOMENTUM: return { { SPELL_MAUL } };
+                case MOD_BEARS_MOMENTUM: return { { SPELL_MAUL } };
                 case MOD_STONEGUARD: return { { SPELL_EARTH_SHIELD } };
                 case MOD_THUNDERBEAR: return { { SPELL_THUNDER_CLAP } };
                 case MOD_ROLLING_GUARD: return { { SPELL_SWIPE_BEAR } };
@@ -16050,6 +16059,8 @@ namespace
         std::vector<Unit*> struck = EnemiesIn(player, cone,
             HasUrsocMarker(player, MOD_PACKBREAKER) ? PACKBREAKER_TARGETS : URSOC_TARGETS);
         player->CastSpell(player, SPELL_URSOC_BLOW_LOOK, true);
+        if (HasUrsocMarker(player, MOD_PACKBREAKER) && struck.size() > 1)
+            blow *= 1.0f + std::min(PACKBREAKER_MOST, PACKBREAKER_PER_ENEMY * float(struck.size() - 1));
         float dealt = 0.0f;
         for (Unit* enemy : struck)
         {
@@ -16160,7 +16171,7 @@ namespace
     }
 
     // The guard out: it ends with Bear Form. Unbroken Champion: its end (used up or run out) releases the impact,
-    // 125%.
+    // 125%; without Maul known, its end releases it too (100%).
     void GuardTick(Player* player)
     {
         State& state = StateOf(player);
@@ -16175,8 +16186,9 @@ namespace
         bool ending = !guard || guard->GetBase()->GetDuration() <= GUARD_END_MS;
         if (!ending)
             return;
-        if (HasUrsocMarker(player, MOD_UNBROKEN_CHAMPION) && !state.GuardReleased)
-            Release(player, guard ? guard->GetAmount() : 0, UNBROKEN_CHAMPION, true);
+        bool unbroken = HasUrsocMarker(player, MOD_UNBROKEN_CHAMPION);
+        if ((unbroken || !Knows(player, SPELL_MAUL)) && !state.GuardReleased)
+            Release(player, guard ? guard->GetAmount() : 0, unbroken ? UNBROKEN_CHAMPION : 1.0f, true);
         else if (!guard)
             EndGuard(player);
     }
@@ -27180,15 +27192,15 @@ private:
         me->CastCustomSpell(prey, spellId, &damage, nullptr, nullptr, true);
     }
 
-    // The tear: up to 2 other enemies within 5 yards of the prey for 90% (Pack Ravager: 3 for 80%), each bleeding
-    // with Ghostfang.
+    // The tear: every other enemy within 5 yards of the prey for 90% (Pack Ravager: within 8 yards, 100%), each
+    // bleeding with Ghostfang.
     void Tear(Player* hero, Unit* prey, float amount, uint32 spellId)
     {
         bool ravager = HasHuntMarker(hero, MOD_PACK_RAVAGER);
         std::size_t most = ravager ? PACK_RAVAGER_TARGETS : RAVAGER_TARGETS, count = 0;
         float torn = amount * (ravager ? PACK_RAVAGER_SHARE : RAVAGER_SHARE);
         bool ghostfang = HasHuntMarker(hero, MOD_GHOSTFANG);
-        for (Unit* enemy : EnemiesAround(hero, prey, RAVAGER_RADIUS))
+        for (Unit* enemy : EnemiesAround(hero, prey, ravager ? PACK_RAVAGER_RADIUS : RAVAGER_RADIUS))
             if (enemy != prey && count++ < most)
             {
                 Smite(enemy, spellId, torn);

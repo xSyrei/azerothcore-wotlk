@@ -247,7 +247,9 @@ namespace
     // kept for the hold's time as it was set.
     constexpr float FROST_PER_ENEMY = 1.0f, FROST_MOST = 6.0f, WIDE_PER_ENEMY = 1.6f, WIDE_MOST = 9.6f;
     constexpr float FROST_RADIUS = 10.0f, COMMAND_RADIUS = 8.0f, WIDE_RADIUS = 12.0f;
-    constexpr uint32 COMMAND_TARGETS = 5, WIDE_TARGETS = 8, FROST_TARGETS = 8;
+    // The tank runes' area hits: no cap, every enemy in reach (FROST_SHOWN: the tracker's full bar).
+    constexpr uint32 UNCAPPED = 1000;
+    constexpr uint32 COMMAND_TARGETS = UNCAPPED, WIDE_TARGETS = UNCAPPED, FROST_TARGETS = UNCAPPED, FROST_SHOWN = 8;
     constexpr int32 COMMAND_MS = 4000, FROST_HOLD_MS = 12000, COMMAND_MEMORY_MS = 10000;
     // Striding Heart's kite: while its speed is on the Hero, those in their Frost hold deal them 10% less.
     constexpr float STRIDING_LESS_PCT = 10.0f;
@@ -255,7 +257,7 @@ namespace
     constexpr uint32 ECHO_EVERY_MS = 6000, RESONANT_EVERY_MS = 4000;
     constexpr float MAGMA_AP = 0.2f, MOLTEN_AP = 0.3f, MAGMA_HALF_WIDTH = 1.5f, MOLTEN_HALF_WIDTH = 2.5f;
     constexpr float MAGMA_RANGE = 20.0f, MAGMA_DECAL_STEP = 4.0f;
-    constexpr uint32 MAGMA_TARGETS = 5, MAGMA_TICKS = 4;
+    constexpr uint32 MAGMA_TARGETS = UNCAPPED, MAGMA_TICKS = 4;
     constexpr float STONEBLOOD_PCT = 1.5f;
     constexpr uint32 STONEBLOOD_EVERY_MS = 4000;
     // Its Extended Options: Bloodstone Command (Blood Strike within 6 sec of an Earth command: 2% absorb, once a
@@ -286,7 +288,7 @@ namespace
     constexpr float HOLLOW_PCT = 16.0f, UNFETTERED_HOLLOW_PCT = 20.0f;
     constexpr int32 HOLLOW_MS = 15000;
     constexpr float LASH_SP = 0.8f, LASH_CLEAVE_RANGE = 6.0f, LASH_CLEAVE = 0.5f, REBUKE_CLEAVE = 0.75f;
-    constexpr uint32 LASH_CLEAVE_TARGETS = 4, REBUKE_TARGETS = 7;
+    constexpr uint32 LASH_CLEAVE_TARGETS = UNCAPPED, REBUKE_TARGETS = UNCAPPED;
     constexpr float HUNGRY_MANA_PCT = 1.0f, HUNGRY_HEAL_PCT = 0.5f;
     constexpr uint32 HUNGRY_EVERY_MS = 2000;
     constexpr float SIPHON_SP = 0.45f, SIPHON_HEAL = 1.25f, DEEP_HEAL = 2.25f;
@@ -1508,7 +1510,7 @@ namespace TankRunes
                 uint32 held = 0;
                 for (auto const& [guid, hold] : state.Frost)
                     held += hold.Until > now ? 1 : 0;
-                out.push_back({ 2, float(std::min(held, FROST_TARGETS)), float(FROST_TARGETS) });
+                out.push_back({ 2, float(std::min(held, FROST_SHOWN)), float(FROST_SHOWN) });
                 out.push_back(window(3, state.AnchorUntil > now ? (state.AnchorUntil - now) / 1000.0f : 0.0f,
                     ANCHOR_MS / 1000.0f));
                 break;

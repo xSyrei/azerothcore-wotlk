@@ -794,7 +794,7 @@ SPELLS += [
 
     buff(91130, 'Rune of the Wild Hunt', HUNT_ICON,
          "Kill Command unleashes a Spectral Beast in your pet's likeness for 10 sec, and Multi-Shot one at each enemy "
-         'it hits: each bites every 1.5 sec for 11% of your ranged attack power and tears up to 2 other enemies '
+         'it hits: each bites every 1.5 sec for 11% of your ranged attack power and tears every other enemy '
          'nearby for 90% as much. During Bestial Wrath, Kill Command recovers in 5 sec and a beast joins the hunt '
          'every second.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91131, 'Spectral Beast', HUNT_ICON, '', DURATION_INFINITE,
@@ -1188,7 +1188,7 @@ SPELLS += [
     # Astral Horizon.
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
          'Arcane Barrage also sets an Arcane Orb loose, at most once every 12 sec. For 6 sec it fires a bolt every '
-         "second for 20% of the Barrage's damage, and each bolt bursts on up to 4 enemies near the one it "
+         "second for 20% of the Barrage's damage, and each bolt bursts on every enemy near the one it "
          'hits.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91261, 'Arcane Orb', HORIZON_ICON, '', DURATION_INFINITE,
@@ -1400,7 +1400,7 @@ SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
          "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire's "
-         'damage and up to 2 others nearby for 30% of that. Wrath on its prey calls it back. Up to 3 wait at '
+         'damage and every other enemy nearby for 30% of that. Wrath on its prey calls it back. Up to 3 wait at '
          'once.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
@@ -1420,8 +1420,8 @@ SPELLS += [
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
          'Wrath leaves Sunlight. Starfire on Sunlight collides for 100% of your Arcane spell power, and 90% of that '
-         'on up to 4 others nearby, and leaves Moonlight. Wrath on Moonlight flares for 40% of your Nature spell '
-         'power, and 75% of that on up to 4 others, and leaves Sunlight '
+         'on every other enemy nearby, and leaves Moonlight. Wrath on Moonlight flares for 40% of your Nature spell '
+         'power, and 75% of that on every other enemy nearby, and leaves Sunlight '
          'again.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91321, 'Sunlight', 'Ability_Druid_EclipseOrange', 'Your Starfire on this target collides with it.',
             DURATION_18S, aura(AURA_DUMMY, 1, 0), NATURE),
@@ -1443,7 +1443,8 @@ SPELLS += [
     {**buff(91340, "Rune of Ursoc's Champion", URSOC_ICON,
             "Barkskin in Bear Form raises Ursoc's Guard, a shield worth 48% of your maximum health for 16 sec; each "
             'swing in Bear Form brings Barkskin back sooner. Maul during it releases the impact: 75% of your attack '
-            'power plus all the guard absorbed. The guard stays up.',
+            'power plus all the guard absorbed. The guard stays up. Without Maul, the impact releases when the '
+            'guard ends.',
             DURATION_INFINITE,
             {1: aura(AURA_DUMMY, 1, 0)}),
      # Its procs: the Hero's swings (the script brings Barkskin back sooner in Bear Form).
@@ -1861,7 +1862,7 @@ SPELLS += [
     heal(91527, 'Soul Siphon', SIPHON_ICON, ''),
     absorb(91528, 'Siphoning Ward', 'Spell_Shadow_LifeDrain02', DURATION_3S),
     tank_action(91529, 'Dark Intercession', 'Spell_Shadow_AntiShadow',
-                '15% less damage taken for 6 sec; Covenant Lash also strikes up to 4 enemies within 6 yards of its '
+                '15% less damage taken for 6 sec; Covenant Lash also strikes every enemy within 6 yards of its '
                 'victim for 50% of its damage.', 30000),
     buff(91530, 'Rune of the Black Covenant', COVENANT_ICON,
          'Summon Voidwalker becomes Bind: Voidwalker, which binds your Voidwalker to you as Covenant Armor. While '
@@ -2118,7 +2119,7 @@ SPELLS += [
     strike(91689, 'Shocking Clarity', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
     buff(91690, 'Arcane Charge', 'Spell_Nature_WispSplode',
          'Your next Arcane Blast also strikes for 60% of your spell power, or your next Arcane Explosion bursts for '
-         '30% of it on up to 5 enemies.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+         '30% of it on every enemy within 8 yards.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Guiding Light.
     periodic_heal(91710, 'Guiding Trail', 'Spell_Holy_Renew', 'Healing every 2 sec.', DURATION_6S),
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
@@ -2347,7 +2348,7 @@ SPELLS += [
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
          'Aimed Shot becomes Trueshot: a 1.5 sec cast, standing still, that uses all your Aim (built by Steady Shot '
-         'and Arcane Shot) and pierces up to 4 enemies behind its target.',
+         'and Arcane Shot) and pierces every enemy behind its target.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93378, 'Exposed Target', 'Ability_Hunter_SniperShot',
             'Your next Arcane Shot or Chimera Shot here deals more damage.', DURATION_6S, aura(AURA_DUMMY, 1, 0),
@@ -2387,8 +2388,8 @@ for _id, _cast, _text in ((93376, CAST_1_5S, '1.5 sec'), (93377, 19, '2.5 sec'))
     SPELLS.append({'id': _id, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRUESHOT_ICON,
                    'description': 'Wind up for ' + _text + ', standing still, and loose a shot for 100% of your '
                                   'ranged weapon damage plus 70% of your ranged attack power, plus '
-                                  + ('45' if _id == 93377 else '25') + '% of it for each Aim you spend, piercing up '
-                                  'to 4 enemies behind its target.', 'tooltip': '',
+                                  + ('45' if _id == 93377 else '25') + '% of it for each Aim you spend, piercing '
+                                  'every enemy behind its target.', 'tooltip': '',
                    'set': {**AIMED_SHOT_FAMILY, 'CastingTimeIndex': _cast, 'RecoveryTime': 10000, 'ManaCost': 0,
                            'ManaCostPercentage': 8, 'SpellVisual': 0, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
                    'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1,
@@ -2416,7 +2417,7 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
          {'CastingTimeIndex': 19, 'Speed': 0.0, 'ManaCost': 0, 'ManaCostPercentage': 10}, TARGET_UNIT_TARGET_ENEMY),
         (93244, EARTH_SHOCK_SPELL, 'Storm Lance', 'Ability_ThunderBolt',
          'Hurl a lance of lightning 30 yards long: 20% of your power plus 10% for each Lightning Shield charge you '
-         'hold to its target, and a quarter of that to up to 4 others in its line. It spends no charges.',
+         'hold to its target, and a quarter of that to every other enemy in its line. It spends no charges.',
          (0x100000, 0, 0),
          {'ManaCost': 0, 'ManaCostPercentage': 18}, TARGET_UNIT_TARGET_ENEMY)):
     SPELLS.append({'id': _id, 'copy': _copy, 'name': _name, 'icon': _icon, 'description': _text, 'tooltip': '',

@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Tank and caster runes hit every enemy
+
+- Every area hit of the **tank and caster runes** now strikes every enemy in reach, no target cap. Tanks hold and
+  hurt whole packs, and ranged Heroes keep up with melee on area damage. Stormbound Conduit and Wild Hunt (usable by
+  ranged Heroes) are included. Melee and healer runes, chains and bounces are unchanged.
+- **Ursoc's Champion** no longer needs Maul. Without Maul, the impact releases when the guard ends.
+- With no cap left to raise, two options are new: **Packbreaker** (Ursoc's Champion) makes the impact deal 10% more
+  for each enemy it strikes past the first (50% more at most), and **Pack Ravager** (Wild Hunt) makes a beast's tear
+  reach 8 yards instead of 5, at 100% of its bite.
+
 ## 2026-12-08: Firepit boss reworks
 
 - **The Forgewarden** (wave 90) replaces the Furnace Warden: six runeforges ring the arena. They fire **Rune Blasts**,
