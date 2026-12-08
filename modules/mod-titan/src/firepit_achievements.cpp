@@ -58,6 +58,46 @@ namespace
     WaveAward const KILLS[] = { { 1000, 5148 }, { 10000, 5149 } };
     WaveAward const BOSSES[] = { { 25, 5150 }, { 100, 5151 } };
 
+    // The achievements' rewards: a title (CharTitles.dbc ids, patch_achievements.py's TITLES, chartitles_dbc) or a
+    // cosmetic spell (src/cosmetics.cpp: the weapon glows, Ember Footprints, Flamewreath).
+    struct Reward
+    {
+        uint32 achievement;
+        uint32 title;
+        uint32 spell;
+    };
+    Reward const REWARDS[] = {
+        { 5104, 178, 0 },       // Trial by Ember (wave 25): Firepit Challenger %s
+        { 5107, 179, 0 },       // Burning Bright (wave 50): %s the Unburnt
+        { 5109, 180, 0 },       // Inferno (wave 75): %s of the Firepit
+        { 5110, 0, 94704 },     // Pyre Lord (wave 90): Emberglow
+        { 5111, 181, 0 },       // The Hundredth Wave (wave 100): Pitlord %s
+        { 5113, 0, 94705 },     // Beyond the Flame (wave 120): Frostfire Glow
+        { 5114, 182, 0 },       // Eternal Flame (wave 150): %s of the Depths
+        { 5128, 184, 0 },       // Broodmother's End (Onyxia): %s, Onyxia's Bane
+        { 5129, 183, 0 },       // Lord of the Firepit (all six majors): %s, Lord of the Arena
+        { 5135, 185, 0 },       // Dragonslayer (Onyxia alone): %s the Queen-Slayer
+        { 5148, 0, 94707 },     // A Thousand Fallen (1,000 killing blows): Ember Footprints
+        { 5151, 0, 94706 },     // Boss Hunter (100 bosses): Searing Glow
+        { 5152, 186, 0 },       // Blazing Vanquisher: Blazing Vanquisher %s
+        { 5153, 0, 94708 },     // Flamewreath (a deathless run, waves 1 to 130): Flamewreath
+    };
+
+    // The achievement's reward for a Hero who has it and not yet its title or spell.
+    void GiveReward(Player* player, uint32 achievement)
+    {
+        for (Reward const& reward : REWARDS)
+        {
+            if (reward.achievement != achievement)
+                continue;
+            if (CharTitlesEntry const* title = reward.title ? sCharTitlesStore.LookupEntry(reward.title) : nullptr)
+                if (!player->HasTitle(title))
+                    player->SetTitle(title);
+            if (reward.spell && !player->HasSpell(reward.spell))
+                player->learnSpell(reward.spell);
+        }
+    }
+
     void Save(uint32 guid, uint8 tally, uint64 value)
     {
         CharacterDatabase.Execute("REPLACE INTO `titan_firepit_tally` (`guid`, `tally`, `value`) VALUES ({}, {}, {})",
@@ -162,8 +202,14 @@ public:
     titan_firepit_achievements() : PlayerScript("titan_firepit_achievements", {
         PLAYERHOOK_ON_LOGIN,
         PLAYERHOOK_ON_LOGOUT,
-        PLAYERHOOK_ON_LEVEL_CHANGED
+        PLAYERHOOK_ON_LEVEL_CHANGED,
+        PLAYERHOOK_ON_ACHI_COMPLETE
     }) { }
+
+    void OnPlayerAchievementComplete(Player* player, AchievementEntry const* achievement) override
+    {
+        GiveReward(player, achievement->ID);
+    }
 
     void OnPlayerLogin(Player* player) override
     {
@@ -182,6 +228,10 @@ public:
             std::lock_guard guard(talliesLock);
             tallies[guid] = loaded;
         }
+        // Rewards for achievements earned before they carried one.
+        for (Reward const& reward : REWARDS)
+            if (player->HasAchieved(reward.achievement))
+                GiveReward(player, reward.achievement);
     }
 
     void OnPlayerLogout(Player* player) override

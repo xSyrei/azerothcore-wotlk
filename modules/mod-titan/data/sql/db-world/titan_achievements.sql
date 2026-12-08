@@ -55,6 +55,8 @@ INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Ti
 (5149, -1, -1, 0, 'Ten Thousand Fallen', 15103, 25, 13, 0, 3139, 0, 0),
 (5150, -1, -1, 0, 'Bossbreaker', 15103, 10, 14, 0, 3442, 0, 0),
 (5151, -1, -1, 0, 'Boss Hunter', 15103, 25, 15, 0, 45, 0, 0),
+(5152, -1, -1, 0, 'Blazing Vanquisher', 15103, 50, 16, 0, 3819, 0, 0),
+(5153, -1, -1, 0, 'Flamewreath', 15103, 50, 17, 0, 192, 0, 0),
 (5200, -1, -1, 0, 'Realm First! Level 60', 81, 0, 1, 256, 3273, 0, 0),
 (5201, -1, -1, 0, 'Realm First! Firepit Wave 50', 81, 0, 2, 256, 1137, 0, 0),
 (5202, -1, -1, 0, 'Realm First! Firepit Wave 100', 81, 0, 3, 256, 3819, 0, 0),
@@ -62,3 +64,16 @@ INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Ti
 (5204, -1, -1, 0, 'Realm First! Lone Flame', 81, 0, 5, 256, 37, 0, 0),
 (5205, -1, -1, 0, 'Realm First! Broodmother of the Firepit', 81, 0, 6, 512, 3820, 0, 0),
 (5206, -1, -1, 0, 'Realm First! Lord of the Firepit', 81, 0, 7, 256, 3849, 0, 0);
+
+-- The titles some of them grant (src/firepit_achievements.cpp gives them).
+DELETE FROM `chartitles_dbc` WHERE `ID` BETWEEN 178 AND 186;
+INSERT INTO `chartitles_dbc` (`ID`, `Condition_ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `Name1_Lang_enUS`, `Name1_Lang_Mask`, `Mask_ID`) VALUES
+(178, 0, 'Firepit Challenger %s', 16712190, 'Firepit Challenger %s', 16712190, 143),
+(179, 0, '%s the Unburnt', 16712190, '%s the Unburnt', 16712190, 144),
+(180, 0, '%s of the Firepit', 16712190, '%s of the Firepit', 16712190, 145),
+(181, 0, 'Pitlord %s', 16712190, 'Pitlord %s', 16712190, 146),
+(182, 0, '%s of the Depths', 16712190, '%s of the Depths', 16712190, 147),
+(183, 0, '%s, Lord of the Arena', 16712190, '%s, Lord of the Arena', 16712190, 148),
+(184, 0, '%s, Onyxia''s Bane', 16712190, '%s, Onyxia''s Bane', 16712190, 149),
+(185, 0, '%s the Queen-Slayer', 16712190, '%s the Queen-Slayer', 16712190, 150),
+(186, 0, 'Blazing Vanquisher %s', 16712190, 'Blazing Vanquisher %s', 16712190, 151);

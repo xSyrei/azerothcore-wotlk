@@ -1539,14 +1539,21 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   clock kills every Hero standing.
 - **Achievements** (`firepit_achievements.h/.cpp`; their names, texts, points and icons in
   `client-patch/patch_achievements.py`, which writes the client's `Achievement.dbc` and `Achievement_Category.dbc`
-  and `titan_achievements.sql`'s `achievement_dbc` rows): 52 in a category of their own, **The Firepit** (Waves,
-  Bosses, Feats of the Pit; ids 5100-5151), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
+  and `titan_achievements.sql`'s `achievement_dbc` rows): 54 in a category of their own, **The Firepit** (Waves,
+  Bosses, Feats of the Pit; ids 5100-5153), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
   Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all six major bosses). None has
   criteria: the run grants them as they happen (`AchieveWave`, `AchieveFallen`, `AchieveMajor`, `AchieveRun`; the
   realm first to the level cap as a Hero levels), a realm first only while the realm has none (the core's
   `IsRealmCompleted`, its kill window for the group). Waves count from wherever the run started (a checkpoint too).
   Lifetime counts (runs, killing blows, bosses, the ladder's bosses) in `titan_firepit_tally`. As the core does,
   accounts of Moderator rank and up never earn realm firsts, and no one earns achievements in GM mode.
+  **Blazing Vanquisher** (5152): a Hero's own 1,000 killing blows and 100,000,000 damage in one run; **Flamewreath**
+  (5153): a run begun at wave 1 clearing wave 130 with no Hero ever fallen (the Depths' half counted: the records come
+  down). **Titles** (CharTitles 178-186, bits 143-151: the client's `CharTitles.dbc` and `chartitles_dbc` rows, both
+  from `patch_achievements.py`'s `TITLES`): Firepit Challenger (wave 25), the Unburnt (50), of the Firepit (75),
+  Pitlord (100), of the Depths (150), Lord of the Arena (all six majors), Onyxia's Bane (Onyxia), the Queen-Slayer
+  (Onyxia alone), Blazing Vanquisher. The cosmetics above too; each shows as the achievement's reward line. Given as
+  the achievement is earned (`OnPlayerAchievementComplete`) and at login to whoever earned it before.
 - **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
   wave), `.firepit next` (the next wave
   now), `.firepit stop` (the run ends). GMs in GM mode do not count as standing: test with `.gm off`.
@@ -1700,7 +1707,7 @@ the row playable is most of it.
 A cosmetic, Seraph Wings (910040, `data/sql/db-world/titan_cosmetics.sql`, given out with `.additem 910040`): a
 consumable that teaches spell 94700 for good, shown in the spellbook's General tab. Cast, the spell puts on a buff
 (through death too, until cancelled) whose state visual (17150, kit 16100) puts wings of flowing light on the back;
-cast again, it folds them away (`spell_titan_seraph_wings`, `src/cosmetics.cpp`). The same in violet (910041, spell
+cast again, it folds them away (`spell_titan_cosmetic_toggle`, `src/cosmetics.cpp`). The same in violet (910041, spell
 94701) and crimson (910042, 94702); putting on one pair takes off the others. An original design: each wing is five
 thick streamers of light, white at the heart and sky blue at the edge, bunched on the lower back and trailing out side
 by side and gently up. They are animated: each wing slowly lifts and settles, every streamer bends and ripples in a
@@ -1716,7 +1723,21 @@ The **Blazing Champion's Wings** (spell 94703, item 910043, effect 8953, visual 
 option) makes them bigger and longer, faster rippling, a quicker flicker of glow, and embers rising off them instead
 of sparks falling, white-gold at the heart and orange-red at the edge. Every Hero in the run learns them on clearing
 the Firepit's wave 105 (`AwardBlazingWings`, `src/firepit.cpp`); the item is for a GM's hand. They share
-`spell_titan_seraph_wings`, so they take off the Seraph Wings and back.
+`spell_titan_cosmetic_toggle`, so they take off the Seraph Wings and back.
+
+### The Firepit's cosmetics
+Rewards of Firepit achievements (`REWARDS`, `src/firepit_achievements.cpp`), toggles in the General tab as the wings
+are (`spell_titan_cosmetic_toggle`):
+- **Weapon glows**, one at a time: **Emberglow** (94704, Pyre Lord, wave 90), **Frostfire Glow** (94705, Beyond the
+  Flame, wave 120) and **Searing Glow** (94706, Boss Hunter, 100 bosses). No visual of their own: while one is on,
+  the main hand, off hand and ranged weapon show a stock enchantment's glow (Fiery Weapon 803, Icy Weapon 1894,
+  Berserking 3789) in the visible item's enchantment field, both halves (`spell_titan_weapon_glow`, and the
+  `titan_weapon_glows` PlayerScript for weapons put on later); the real enchantments are untouched. The aura ticks
+  every 5 seconds to show it again over an enchantment applied meanwhile (the core writes that field directly).
+- **Ember Footprints** (94707, A Thousand Fallen): a low ribbon of glowing embers left behind the feet (effect 8954,
+  visual 17154, kit 16104, base slot; `build_patch.py`'s `ribbon` shape, `spells/FP_Cosmetics/` textures).
+- **Flamewreath** (94708, the Flamewreath achievement): a halo of fire over the head, a white-hot ring over a ring of
+  flame tongues turning against it (effect 8955, visual 17155, kit 16105, head slot; a `zone` model).
 
 ## Transmogrification
 `modules/mod-transmog` (AzerothCore's module, added with its history; AGPL-3.0) through a Transmogrifier

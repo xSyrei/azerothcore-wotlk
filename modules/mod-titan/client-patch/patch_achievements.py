@@ -6,6 +6,10 @@ firsts that fit a level 60 realm (Feats of Strength). One list, two outputs:
 - the server's achievement_dbc rows (data/sql/db-world/titan_achievements.sql), so it knows them: the Firepit grants
   them from code (src/firepit_achievements.cpp), none has criteria.
 
+Some carry a reward (the achievement window's reward line): a title (TITLES: the client's CharTitles.dbc and the
+server's chartitles_dbc rows, in the same SQL file) or a cosmetic spell (COSMETICS). src/firepit_achievements.cpp's
+REWARDS gives them: keep the three in step.
+
 The ids here are the ones src/firepit_achievements.h names: keep the two in step.
 
 Usage: python3 patch_achievements.py <dbc dir> <out dir>
@@ -21,7 +25,7 @@ from patch_spells import Dbc  # noqa: E402
 HERE = Path(__file__).resolve().parent
 SQL = HERE.parent / 'data' / 'sql' / 'db-world' / 'titan_achievements.sql'
 
-ACHIEVEMENT_FIELDS, CATEGORY_FIELDS = 62, 20
+ACHIEVEMENT_FIELDS, CATEGORY_FIELDS, TITLE_FIELDS = 62, 20, 37
 LOCALES = 16                                    # the string columns' locales, then their mask
 ENUS_MASK = 0x00FF01FE                          # the client's own rows' mask with only enUS set
 REALM_FIRST_REACH, REALM_FIRST_KILL = 0x100, 0x200
@@ -103,6 +107,11 @@ ACHIEVEMENTS = [
     (5149, FEATS, 25, 3139, 'Ten Thousand Fallen', 'Land the killing blow on 10,000 enemies in the Firepit.', 0),
     (5150, FEATS, 10, 3442, 'Bossbreaker', 'Defeat 25 bosses in the Firepit.', 0),
     (5151, FEATS, 25, 45, 'Boss Hunter', 'Defeat 100 bosses in the Firepit.', 0),
+    # The pit's crowns: one run each.
+    (5152, FEATS, 50, 3819, 'Blazing Vanquisher',
+     'Land 1,000 killing blows and deal 100,000,000 damage in one Firepit run.', 0),
+    (5153, FEATS, 50, 192, 'Flamewreath',
+     'Clear waves 1 to 130 of the Firepit in one run without a single Hero falling.', 0),
     # The realm's firsts (Feats of Strength): one Hero each (a kill's: the whole group in the moment).
     (5200, FEATS_OF_STRENGTH, 0, 3273, 'Realm First! Level 60', 'First Hero on the realm to reach level 60.',
      REALM_FIRST_REACH),
@@ -119,6 +128,31 @@ ACHIEVEMENTS = [
     (5206, FEATS_OF_STRENGTH, 0, 3849, 'Realm First! Lord of the Firepit',
      'First on the realm to defeat all six of the Firepit\'s major bosses.', REALM_FIRST_REACH),
 ]
+
+# Titles: (CharTitles id, its bit (the player's known titles), name (%s: the Hero's), the achievement granting it).
+# After the client's own (ids to 177, bits to 142; at most 191 bits).
+TITLES = [
+    (178, 143, 'Firepit Challenger %s', 5104),
+    (179, 144, '%s the Unburnt', 5107),
+    (180, 145, '%s of the Firepit', 5109),
+    (181, 146, 'Pitlord %s', 5111),
+    (182, 147, '%s of the Depths', 5114),
+    (183, 148, '%s, Lord of the Arena', 5129),
+    (184, 149, "%s, Onyxia's Bane", 5128),
+    (185, 150, '%s the Queen-Slayer', 5135),
+    (186, 151, 'Blazing Vanquisher %s', 5152),
+]
+# Cosmetic spells (src/cosmetics.cpp), by the achievement granting each.
+COSMETICS = {5110: 'Emberglow', 5113: 'Frostfire Glow', 5148: 'Ember Footprints', 5151: 'Searing Glow',
+             5153: 'Flamewreath'}
+
+
+def reward_text(aid):
+    """The achievement window's reward line."""
+    for _, _, name, achievement in TITLES:
+        if achievement == aid:
+            return 'Title Reward: ' + name.replace('%s', '<Name>')
+    return f'Reward: {COSMETICS[aid]}' if aid in COSMETICS else ''
 
 
 def lang(dbc, text):
@@ -137,12 +171,21 @@ def build(source, out):
             raise ValueError(f'achievement {aid} is the client\'s own')
         order[category] = order.get(category, 0) + 1
         row = ([aid, 0xFFFFFFFF, 0xFFFFFFFF, 0] + lang(achievements, name) + lang(achievements, description)
-               + [category, points, order[category], flags, icon] + lang(achievements, '') + [0, 0])
+               + [category, points, order[category], flags, icon] + lang(achievements, reward_text(aid)) + [0, 0])
         assert len(row) == ACHIEVEMENT_FIELDS
         achievements.rows[aid] = tuple(row)
+    titles = Dbc(source / 'CharTitles.dbc', TITLE_FIELDS)
+    bits = {row[-1] for row in titles.rows.values()}
+    for tid, bit, name, _ in TITLES:
+        if tid in titles.rows or bit in bits or bit >= 192:
+            raise ValueError(f'title {tid} (bit {bit}) is taken')
+        row = [tid, 0] + lang(titles, name) + lang(titles, name) + [bit]      # the same for her
+        assert len(row) == TITLE_FIELDS
+        titles.rows[tid] = tuple(row)
     out.mkdir(parents=True, exist_ok=True)
     categories.save(out / 'Achievement_Category.dbc')
     achievements.save(out / 'Achievement.dbc')
+    titles.save(out / 'CharTitles.dbc')
 
 
 def sql():
@@ -155,13 +198,19 @@ def sql():
         lines.append(f'({aid}, -1, -1, 0, {text(name)}, {category}, {points}, {order[category]}, {flags}, {icon}, '
                      '0, 0)')
     first, last = ACHIEVEMENTS[0][0], ACHIEVEMENTS[-1][0]
+    titles = [f'({tid}, 0, {text(name)}, {ENUS_MASK}, {text(name)}, {ENUS_MASK}, {bit})'
+              for tid, bit, name, _ in TITLES]
     return ('-- Emberforge\'s achievements (client-patch/patch_achievements.py writes this file, and the client\'s '
             'tables):\n-- the Firepit\'s and the realm\'s firsts. The server grants them from code '
             '(src/firepit_achievements.cpp).\n'
             f'DELETE FROM `achievement_dbc` WHERE `ID` BETWEEN {first} AND {last};\n'
             'INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Title_Lang_enUS`, '
             '`Category`, `Points`,\n    `Ui_Order`, `Flags`, `IconID`, `Minimum_Criteria`, `Shares_Criteria`) '
-            'VALUES\n' + ',\n'.join(lines) + ';\n')
+            'VALUES\n' + ',\n'.join(lines) + ';\n\n'
+            '-- The titles some of them grant (src/firepit_achievements.cpp gives them).\n'
+            f'DELETE FROM `chartitles_dbc` WHERE `ID` BETWEEN {TITLES[0][0]} AND {TITLES[-1][0]};\n'
+            'INSERT INTO `chartitles_dbc` (`ID`, `Condition_ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, '
+            '`Name1_Lang_enUS`, `Name1_Lang_Mask`, `Mask_ID`) VALUES\n' + ',\n'.join(titles) + ';\n')
 
 
 def main():

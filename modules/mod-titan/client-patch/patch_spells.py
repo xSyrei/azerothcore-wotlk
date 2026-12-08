@@ -188,6 +188,9 @@ ICONS = ['Ability_DemonHunter_ChaosStrike', 'Ability_DemonHunter_BladeDance', 'A
 ICONS += [name for name in patch_talents.ICONS + patch_monk.ICONS + patch_player.ICONS + patch_runes.ICONS
           if name not in ICONS]
 ICONS.append('Ability_Mount_SpectralTiger')         # the Swift Phantom Stalker's (the client's own)
+# The Firepit's cosmetics (the client's own icons): the weapon glows, Ember Footprints, Flamewreath.
+ICONS += ['Spell_Fire_FlameTounge', 'Spell_Frost_FrostBrand', 'Spell_Fire_SealOfFire', 'Spell_Fire_BurningSpeed',
+          'Spell_Fire_SunKey']
 
 # Our effect models and their SpellVisualEffectName ids. "shape" picks the builder in
 # models/spell_effects.py: "weapon" (weapon_trail, for both weapons; the default) or "body"
@@ -263,6 +266,21 @@ EFFECTS = {
     # embers rising), a white-gold heart, an orange-red glow.
     'BlazingWings': {'model': 'Blazing_Champion_Wings', 'effect': 8953, 'shape': 'wings', 'textures': (),
                      'options': {'core': (1.0, 0.93, 0.6), 'edge': (1.0, 0.32, 0.04), 'blaze': True}},
+    # Ember Footprints (the Firepit's): a low ribbon of glowing embers left behind the feet as the Hero walks (the
+    # base slot: the model's own frame, Z up, so the ribbon stands 0.3 yards tall; it lives 1.2 seconds).
+    'EmberFootprints': {'model': 'FP_EmberFootprints', 'effect': 8954, 'shape': 'ribbon',
+                        'textures': ('FP_Cosmetics/EmberFootprints_Trail',),
+                        'options': {'above': 0.3, 'below': 0.0, 'turn': (0.0, 0.0, 0.0, 1.0), 'lifetime': 1.2,
+                                    'edges_per_second': 20.0}},
+    # Flamewreath (the Firepit's deathless run): a halo of fire over the head (the head slot), a white-hot ring
+    # over a ring of flame tongues, the two turning against each other and breathing.
+    'Flamewreath': {'model': 'FP_Flamewreath', 'effect': 8955, 'shape': 'zone',
+                    'textures': ('FP_Cosmetics/Flamewreath_Ring', 'FP_Cosmetics/Flamewreath_Flames'),
+                    'options': {'layers': (
+                        {'texture': 1, 'size': 1.0, 'height': 0.42, 'turn': -5.0, 'tint': (1.0, 0.38, 0.06),
+                         'alpha': 0.9, 'blend': BLEND_ADD, 'pulse': (1.3, 0.6)},
+                        {'texture': 0, 'size': 0.75, 'height': 0.43, 'turn': 8.0, 'tint': (1.0, 0.82, 0.4),
+                         'blend': BLEND_ADD, 'pulse': (2.1, 0.75)})}},
     # Fiery Brand: retail's Illidari sigil flashing over the target's head for a second
     # (cfx_demonhunter_fierybrand_impactplayername), centered, a little smaller, seen from both sides.
     'FieryBrand': {'model': 'DH_FieryBrand', 'effect': 7114, 'shape': 'model', 'textures': (),
@@ -460,6 +478,10 @@ VISUALS = {
         'state': (16102, {KIT_CHEST: 'SeraphWingsCrimson', 'sound': None, 'procs': False})}},
     'BlazingWings': {'copy': 72, 'id': 17153, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16103, {KIT_CHEST: 'BlazingWings', 'sound': None, 'procs': False})}},
+    'EmberFootprints': {'copy': 72, 'id': 17154, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16104, {KIT_BASE: 'EmberFootprints', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
+    'Flamewreath': {'copy': 72, 'id': 17155, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16105, {KIT_HEAD: 'Flamewreath', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1049,7 +1071,7 @@ SPELLS.append({
 })
 # Cosmetics: Seraph Wings (item 910040, titan_cosmetics.sql) teaches this spell (the General tab): Evasion's spell
 # made a dummy aura on the caster that lasts until cancelled (through death too), its visual the wings; cast again
-# it folds them away (spell_titan_seraph_wings, src/cosmetics.cpp).
+# it folds them away (spell_titan_cosmetic_toggle, src/cosmetics.cpp).
 SPELLS.append({
     'id': 94700, 'copy': 26669, 'name': 'Seraph Wings', 'icon': 'Spell_Holy_DivineSpirit', 'visual': 'SeraphWings',
     'description': 'Unfurl wings of flowing light from your back. Cast again to fold them away.',
@@ -1104,6 +1126,46 @@ SPELLS.append({
     'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
                     'TargetA': TARGET_UNIT_CASTER}},
 })
+# The Firepit's cosmetics, each a toggle as the wings are (spell_titan_cosmetic_toggle, src/cosmetics.cpp), taught by
+# its achievement (src/firepit_achievements.cpp). The weapon glows: no visual of their own; while one is on, the
+# server shows a stock enchantment's glow on the weapons (Fiery Weapon's, Icy Weapon's, Berserking's), its aura
+# ticking every 5 seconds to keep it shown over a new enchantment.
+def _cosmetic(spell_id, name, icon, description, tooltip, visual=None, periodic=False):
+    spell = {
+        'id': spell_id, 'copy': 26669, 'name': name, 'icon': icon, 'description': description, 'tooltip': tooltip,
+        'set': {'Attributes': ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+                'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
+                'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
+                'SpellLevel': 1, 'SpellFamilyName': 0},
+        'clear': [1, 2, 3],
+        'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_PERIODIC_DUMMY if periodic else AURA_DUMMY,
+                        'Amplitude': 5000 if periodic else 0, 'BasePoints': 0, 'DieSides': 0,
+                        'TargetA': TARGET_UNIT_CASTER}},
+    }
+    if visual:
+        spell['visual'] = visual
+    else:
+        spell['set']['SpellVisual'] = 0
+    return spell
+
+
+SPELLS += [
+    _cosmetic(94704, 'Emberglow', 'Spell_Fire_FlameTounge',
+              'Wreathe your weapons in a smouldering ember glow. Cast again to put it out.', 'Weapons aglow.',
+              periodic=True),
+    _cosmetic(94705, 'Frostfire Glow', 'Spell_Frost_FrostBrand',
+              'Wreathe your weapons in the cold blue fire of the Depths. Cast again to put it out.',
+              'Weapons aglow.', periodic=True),
+    _cosmetic(94706, 'Searing Glow', 'Spell_Fire_SealOfFire',
+              'Wreathe your weapons in a searing crimson glow. Cast again to put it out.', 'Weapons aglow.',
+              periodic=True),
+    _cosmetic(94707, 'Ember Footprints', 'Spell_Fire_BurningSpeed',
+              'Leave a trail of glowing embers wherever you walk. Cast again to put them out.',
+              'Walking on embers.', visual='EmberFootprints'),
+    _cosmetic(94708, 'Flamewreath', 'Spell_Fire_SunKey',
+              'Crown yourself with a halo of living flame, earned by a deathless climb of the Firepit. Cast again '
+              'to put it out.', 'Crowned in flame.', visual='Flamewreath'),
+]
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's
 SPELLS += patch_player.SPELLS       # every Hero's (Emberforged Hero)

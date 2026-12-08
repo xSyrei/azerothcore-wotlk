@@ -5756,16 +5756,26 @@ private:
         return heroes;
     }
 
-    // A wave cleared: its waves' achievements for everyone in the run, and the run's feats of the moment.
+    // A wave cleared: its waves' achievements for everyone in the run, and the run's feats of the moment: Blazing
+    // Vanquisher (a Hero's 1,000 killing blows and 100,000,000 damage in the run), Flamewreath (the run begun at
+    // wave 1 and wave 130 cleared with no Hero ever fallen, the Depths' half included: the records come down).
     void AchieveWave(std::vector<Player*> const& living)
     {
+        constexpr uint32 VANQUISHER_KILLS = 1000, FLAMEWREATH_WAVE = 130;
+        constexpr uint64 VANQUISHER_DAMAGE = 100000000;
         bool fallen = std::any_of(_records.begin(), _records.end(),
             [](auto const& entry) { return entry.second.deaths > 0; });
+        uint32 began = _setup.carry ? _setup.carry->startWave : _setup.startWave;
         for (Player* hero : InRun())
         {
             FirepitAchievements::WaveCleared(hero, _wave, _groupSize);
             if (_wave >= 25 && !fallen)
                 FirepitAchievements::Award(hero, FirepitAchievements::UNTOUCHABLE);
+            if (_wave >= FLAMEWREATH_WAVE && began == 1 && !fallen)
+                FirepitAchievements::Award(hero, FirepitAchievements::FLAMEWREATH);
+            if (Record const* record = RecordOf(hero);
+                record && record->kills >= VANQUISHER_KILLS && record->damage >= VANQUISHER_DAMAGE)
+                FirepitAchievements::Award(hero, FirepitAchievements::BLAZING_VANQUISHER);
             if (_pressure >= PRESSURE_MOST)
                 FirepitAchievements::Award(hero, FirepitAchievements::PRESSURE_COOKER);
         }

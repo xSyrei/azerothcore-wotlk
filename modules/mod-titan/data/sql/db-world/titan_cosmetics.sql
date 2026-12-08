@@ -1,6 +1,6 @@
 -- Emberforge cosmetics. Seraph Wings: a consumable (Spell_Holy_DivineIntervention's icon) that teaches spell 94700 for
 -- good, in the spellbook's General tab: cast, it puts wings of flowing light on the back (a buff that lasts until
--- cancelled, through death too); cast again, it folds them away (spell_titan_seraph_wings, src/cosmetics.cpp).
+-- cancelled, through death too); cast again, it folds them away (spell_titan_cosmetic_toggle, src/cosmetics.cpp).
 -- The wings: client-patch/models/angel_wings.py; spell, visual and effect in patch_spells.py, its spell_dbc row in
 -- titan_demon_hunter_spells.sql, the Item.dbc row in patch_items.py. Given out with .additem 910040. The same in
 -- violet (910041, spell 94701) and crimson (910042, spell 94702); wearing one pair takes off the others. The
@@ -24,10 +24,22 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (@WINGS + 3, 0, 8, -1, 'Blazing Champion''s Wings', 12931, 5, 1, 0, 0, 0, -1, -1, 1, 1, 0, 1, @LEARNING, 0, -1,
     @WINGS_SPELL + 3, 6, 1, 'Teaches you to unfurl blazing wings of flame from your back.', 4, 0);
 
--- Casting the wings again folds them away; one pair at a time.
-DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_seraph_wings';
+-- Casting a cosmetic again takes it off; one pair of wings at a time, one weapon glow at a time
+-- (spell_titan_cosmetic_toggle). The Firepit's cosmetics (its achievements' rewards, src/firepit_achievements.cpp):
+-- the weapon glows Emberglow (94704), Frostfire Glow (94705) and Searing Glow (94706), their weapons shown in a stock
+-- enchantment's glow (spell_titan_weapon_glow); Ember Footprints (94707); Flamewreath (94708), a halo of fire.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_seraph_wings', 'spell_titan_cosmetic_toggle',
+    'spell_titan_weapon_glow');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(@WINGS_SPELL, 'spell_titan_seraph_wings'),
-(@WINGS_SPELL + 1, 'spell_titan_seraph_wings'),
-(@WINGS_SPELL + 2, 'spell_titan_seraph_wings'),
-(@WINGS_SPELL + 3, 'spell_titan_seraph_wings');
+(@WINGS_SPELL, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 1, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 2, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 3, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 4, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 5, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 6, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 7, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 8, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 4, 'spell_titan_weapon_glow'),
+(@WINGS_SPELL + 5, 'spell_titan_weapon_glow'),
+(@WINGS_SPELL + 6, 'spell_titan_weapon_glow');

@@ -128,7 +128,8 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'AnimationData.dbc', 'Talent.dbc', 'TalentTab.dbc', 'SpellChainEffects.dbc', 'CreatureDisplayInfoExtra.dbc',
         'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc', 'CharacterFacialHairStyles.dbc',
         'CharSections.dbc', 'ChrRaces.dbc', 'Faction.dbc', 'SkillRaceClassInfo.dbc', 'SkillLineAbility.dbc',
-        'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc', 'Achievement.dbc', 'Achievement_Category.dbc']
+        'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc', 'Achievement.dbc', 'Achievement_Category.dbc',
+        'CharTitles.dbc']
 
 
 def main():
@@ -193,6 +194,7 @@ def main():
         for spec in patch_spells.EFFECTS.values():
             shape = spec.get('shape', 'weapon')
             make = {'weapon': spell_effects.weapon_trail, 'body': spell_effects.body_trail,
+                    'ribbon': spell_effects.ribbon_trail,
                     'beam': spell_effects.beam, 'burst': spell_effects.ground_burst,
                     'zone': spell_effects.ground_zone, 'missile': spell_effects.exported_model,
                     'model': spell_effects.exported_model, 'mist': spell_effects.mist,
