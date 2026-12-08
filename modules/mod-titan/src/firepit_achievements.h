@@ -45,6 +45,10 @@ namespace FirepitAchievements
     // they are earned and, at login, to whoever earned the achievement before it had one.
     void Award(Player* player, uint32 id);
 
+    // Every reward above (titles and cosmetic spells) and the Blazing Champion's Wings, without the achievements: a
+    // GM's test (.firepit rewards). How many were new.
+    uint32 GiveAllRewards(Player* player);
+
     // A wave cleared in a run of `groupSize` Heroes: the wave achievements (alone, a pair, three, ten too) and the
     // realm's firsts for it.
     void WaveCleared(Player* player, uint32 wave, uint32 groupSize);

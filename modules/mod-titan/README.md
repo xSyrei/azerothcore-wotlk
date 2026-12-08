@@ -1556,7 +1556,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   the achievement is earned (`OnPlayerAchievementComplete`) and at login to whoever earned it before.
 - **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
   wave), `.firepit next` (the next wave
-  now), `.firepit stop` (the run ends). GMs in GM mode do not count as standing: test with `.gm off`.
+  now), `.firepit stop` (the run ends), `.firepit rewards` (every Firepit title and cosmetic, and the Blazing
+  Champion's Wings, to the GM or the player they target, without the achievements: to test them). GMs in GM mode do not count as standing: test with `.gm off`.
 - **Anyone**: `.firepit gear <mix> [item level] [titan]` gives the player a whole Fireforged set with that stat mix
   (`.additem` rolls any of the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate,
   greatsword), tank/champion (plate, sword and shield), elder, eagle, monkey, hunt, bear; its armor, cloak, neck, two

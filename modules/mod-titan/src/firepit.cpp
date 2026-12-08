@@ -8226,7 +8226,8 @@ public:
 using namespace Acore::ChatCommands;
 
 // .firepit [wave] or .firepit start [wave] (the GM's group, wherever they are, into a fresh run from that wave),
-// .firepit next, .firepit stop, and (any player)
+// .firepit next, .firepit stop, .firepit rewards (every Firepit title and cosmetic, to the GM or the player they
+// target, without the achievements: to test them), and (any player)
 // .firepit gear <mix> [item level] [titan] [affixed]: a whole Fireforged set with the stat mix named, for
 // themselves (.additem rolls any of the nine).
 class titan_firepit_commands : public CommandScript
@@ -8241,6 +8242,7 @@ public:
             { "start", HandleStart, SEC_GAMEMASTER, Console::No },
             { "next", HandleNext, SEC_GAMEMASTER, Console::No },
             { "stop", HandleStop, SEC_GAMEMASTER, Console::No },
+            { "rewards", HandleRewards, SEC_GAMEMASTER, Console::No },
             { "gear", HandleGear, SEC_PLAYER, Console::No },       // anyone: a set for themselves
             { "", HandleStart, SEC_GAMEMASTER, Console::No },      // .firepit 105: the same as .firepit start 105
         };
@@ -8256,6 +8258,20 @@ public:
         std::string why;
         if (!StartRun(handler->GetSession()->GetPlayer(), wave.value_or(1), true, why))
             handler->SendSysMessage(why);
+        return true;
+    }
+
+    static bool HandleRewards(ChatHandler* handler)
+    {
+        Player* player = handler->getSelectedPlayerOrSelf();
+        if (!player)
+        {
+            handler->SendSysMessage("No player selected.");
+            return true;
+        }
+        uint32 given = FirepitAchievements::GiveAllRewards(player);
+        handler->SendSysMessage(player->GetName() + ": " + std::to_string(given) + " Firepit rewards given (9 titles, "
+            "6 cosmetics in the General tab; already known ones skipped).");
         return true;
     }
 

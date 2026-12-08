@@ -136,6 +136,32 @@ namespace FirepitAchievements
         player->CompletedAchievement(entry);
     }
 
+    uint32 GiveAllRewards(Player* player)
+    {
+        constexpr uint32 SPELL_BLAZING_WINGS = 94703;       // the wave 105 clear's (firepit.cpp), no achievement's
+        uint32 given = 0;
+        for (Reward const& reward : REWARDS)
+        {
+            if (CharTitlesEntry const* title = reward.title ? sCharTitlesStore.LookupEntry(reward.title) : nullptr)
+                if (!player->HasTitle(title))
+                {
+                    player->SetTitle(title);
+                    ++given;
+                }
+            if (reward.spell && !player->HasSpell(reward.spell))
+            {
+                player->learnSpell(reward.spell);
+                ++given;
+            }
+        }
+        if (!player->HasSpell(SPELL_BLAZING_WINGS))
+        {
+            player->learnSpell(SPELL_BLAZING_WINGS);
+            ++given;
+        }
+        return given;
+    }
+
     void WaveCleared(Player* player, uint32 wave, uint32 groupSize)
     {
         for (WaveAward const& award : ANY_COMPANY)
