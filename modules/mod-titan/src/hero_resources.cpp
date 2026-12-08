@@ -263,7 +263,8 @@ constexpr int32 BUFF_SHORTEST_MS = 2 * MINUTE * IN_MILLISECONDS, BUFF_LONGEST_MS
 constexpr uint32 BUFF_MOST_COOLDOWN_MS = 30 * IN_MILLISECONDS;
 constexpr std::array<uint32, 3> NOT_BUFFS = { 5384, 7870, 45659 };
 
-static bool IsClassBuff(SpellInfo const* spellInfo)
+// The spells of the classes' skill lines.
+static std::unordered_set<uint32> const& ClassSpells()
 {
     static std::unordered_set<uint32> const classSpells = []
     {
@@ -275,7 +276,12 @@ static bool IsClassBuff(SpellInfo const* spellInfo)
                     spells.insert(ability->Spell);
         return spells;
     }();
-    if (!classSpells.count(spellInfo->Id) || spellInfo->IsPassive() || !spellInfo->DurationEntry
+    return classSpells;
+}
+
+static bool IsClassBuff(SpellInfo const* spellInfo)
+{
+    if (!ClassSpells().count(spellInfo->Id) || spellInfo->IsPassive() || !spellInfo->DurationEntry
         || std::find(NOT_BUFFS.begin(), NOT_BUFFS.end(), spellInfo->Id) != NOT_BUFFS.end())
         return false;
     int32 duration = spellInfo->DurationEntry->Duration[0];
@@ -313,6 +319,62 @@ static bool IsClassBuff(SpellInfo const* spellInfo)
         any = true;
     }
     return any;
+}
+
+// Damage spells cast 35% faster: a class's spell (or one of Emberforge's own, 90000-94999, of a class's family), not
+// passive, with a cast time, dealing damage (directly, by weapon, or over time) and healing nobody. Heals keep theirs.
+// Its cast time entry is replaced by one of 65% the time, rounded half up, keeping the entry's id; the client patch
+// does the same (patch_spells.py, faster_damage_casts).
+constexpr uint32 OWN_SPELLS_FIRST = 90000, OWN_SPELLS_LAST = 94999;
+
+static bool IsHeroDamageCast(SpellInfo const* spellInfo)
+{
+    bool const own = spellInfo->Id >= OWN_SPELLS_FIRST && spellInfo->Id <= OWN_SPELLS_LAST
+        && spellInfo->SpellFamilyName;
+    if ((!own && !ClassSpells().count(spellInfo->Id)) || spellInfo->IsPassive() || !spellInfo->CastTimeEntry
+        || spellInfo->CastTimeEntry->CastTime <= 0)
+        return false;
+    bool damage = false;
+    for (SpellEffectInfo const& effect : spellInfo->Effects)
+    {
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_HEAL: case SPELL_EFFECT_HEAL_PCT: case SPELL_EFFECT_HEAL_MAX_HEALTH:
+                return false;
+            case SPELL_EFFECT_SCHOOL_DAMAGE: case SPELL_EFFECT_HEALTH_LEECH: case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE: case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+                damage = true;
+                break;
+            default:
+                break;
+        }
+        if (!effect.IsAura())
+            continue;
+        switch (effect.ApplyAuraName)
+        {
+            case SPELL_AURA_PERIODIC_HEAL:
+                return false;
+            case SPELL_AURA_PERIODIC_DAMAGE: case SPELL_AURA_PERIODIC_LEECH: case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                damage = true;
+                break;
+            default:
+                break;
+        }
+    }
+    return damage;
+}
+
+static SpellCastTimesEntry const* FasterCast(SpellCastTimesEntry const* entry)
+{
+    static std::unordered_map<uint32, SpellCastTimesEntry> faster;   // a node's address never changes
+    auto [it, added] = faster.try_emplace(entry->ID);
+    if (added)
+    {
+        it->second.ID = entry->ID;
+        it->second.CastTime = (entry->CastTime * 65 + 50) / 100;
+    }
+    return &it->second;
 }
 
 class titan_runic_power_to_rage : public GlobalScript
@@ -474,6 +536,9 @@ public:
 
         PhysicalForms(spellInfo);
         PointBlank(spellInfo);
+
+        if (IsHeroDamageCast(spellInfo))
+            spellInfo->CastTimeEntry = FasterCast(spellInfo->CastTimeEntry);
 
         if (IsClassBuff(spellInfo))
             if (SpellDurationEntry const* thirtyMinutes = sSpellDurationStore.LookupEntry(BUFF_DURATION_INDEX))

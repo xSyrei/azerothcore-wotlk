@@ -152,7 +152,7 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc', 'CharacterFacialHairStyles.dbc',
         'CharSections.dbc', 'ChrRaces.dbc', 'Faction.dbc', 'SkillRaceClassInfo.dbc', 'SkillLineAbility.dbc',
         'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc', 'Achievement.dbc', 'Achievement_Category.dbc',
-        'CharTitles.dbc', 'ItemSet.dbc']
+        'CharTitles.dbc', 'ItemSet.dbc', 'SpellCastTimes.dbc']
 
 
 def main():

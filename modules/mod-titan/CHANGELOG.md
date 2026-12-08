@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Damage spells cast 35% faster
+
+- **Every damage spell with a cast time now casts 35% faster.** Frostbolt, Fireball, Shadow Bolt, Lightning Bolt,
+  Wrath, Starfire, Smite, Mind Blast, Chaos Bolt, Lava Burst, Steady Shot and the rest all apply for every Hero.
+  It is not tied to a role. A 2.5 sec Frostbolt now casts in 1.63 sec, and a 3.5 sec Pyroblast in 2.28 sec.
+- **Heals keep their cast times.** So does any spell that both damages and heals, and channeled spells (Arcane
+  Missiles, Mind Flay, Blizzard) are unchanged.
+
 ## 2026-12-08: Emberforge Engine 0.30: safer exits and logins
 
 - The Emberforge Engine (the launcher's `d3d9.dll`) no longer touches the game's connection to the server while the

@@ -1614,6 +1614,53 @@ def reduce_mana_costs(spells):
     return reduced
 
 
+DAMAGE_EFFECTS = {2, 9, 17, 31, 58, 121}     # school damage, health leech, the weapon damages
+HEAL_EFFECTS = {10, 67, 136}                 # heal, heal max health, heal pct
+DAMAGE_AURAS, HEAL_AURAS = {3, 53, 89}, {8}  # periodic damage, leech, damage percent; periodic heal
+
+
+def cast_share(time):
+    """65% of a cast time, rounded half up (as the server's FasterCast, src/hero_resources.cpp)."""
+    return (time * 65 + 50) // 100
+
+
+def faster_damage_casts(spells, source, out):
+    """Damage spells cast 35% faster, heals keep theirs: a class's spell (or one of our own of a class's family), not
+    passive, with a cast time, dealing damage (directly, by weapon or over time) and healing nobody. Each cast time
+    used gets a copy at 65% in SpellCastTimes.dbc. The server does the same at load (hero_resources.cpp,
+    IsHeroDamageCast), so this runs after write_sql (spell_dbc rows keep the game's cast time)."""
+    times = Dbc(source / 'SpellCastTimes.dbc', 4)
+    lines = {key: row[1] for key, row in Dbc(source / 'SkillLine.dbc', 56).rows.items()}
+    class_spells = {row[2] for row in Dbc(source / 'SkillLineAbility.dbc', 14).rows.values()
+                    if lines.get(row[1]) == SKILL_CATEGORY_CLASS}
+    effect, aura = EFFECT_FIELDS['Effect'][0], EFFECT_FIELDS['Aura'][0]
+    faster, next_id, changed = {}, max(times.rows) + 1, 0
+    for key, row in spells.rows.items():
+        own = key in OWN_SPELLS and row[FIELDS['SpellFamilyName']]
+        if not (own or key in class_spells) or row[FIELDS['Attributes']] & SPELL_ATTR0_PASSIVE:
+            continue
+        index = row[FIELDS['CastingTimeIndex']]
+        entry = times.rows.get(index)
+        if not entry or struct.unpack('<i', struct.pack('<I', entry[1]))[0] <= 0:
+            continue
+        effects = [row[effect + n] for n in range(3)]
+        auras = [row[aura + n] for n in range(3)]
+        if any(e in HEAL_EFFECTS for e in effects) or any(a in HEAL_AURAS for a in auras):
+            continue
+        if not (any(e in DAMAGE_EFFECTS for e in effects) or any(a in DAMAGE_AURAS for a in auras)):
+            continue
+        if index not in faster:
+            faster[index] = next_id
+            times.rows[next_id] = (next_id, cast_share(entry[1]), entry[2], cast_share(entry[3]))
+            next_id += 1
+        row = list(row)
+        row[FIELDS['CastingTimeIndex']] = faster[index]
+        spells.rows[key] = tuple(row)
+        changed += 1
+    times.save(out / 'SpellCastTimes.dbc')
+    return changed
+
+
 SPELL_ATTR0_NOT_SHAPESHIFTED, SPELL_ATTR2_ALLOW_WHILE_NOT_SHAPESHIFTED = 0x10000, 0x80000
 ENERGY, SPELLFAMILY_DRUID = 3, 7
 FORM_CAT_MASK, FORM_BEARS_MASK = 1 << 0, (1 << 4) | (1 << 7)          # Cat Form; Bear and Dire Bear Form
@@ -2131,11 +2178,12 @@ def main():
     if sql:
         write_sql(spells, sql, talent_sql(tabs, talents))
     mana = reduce_mana_costs(spells)
+    faster = faster_damage_casts(spells, source, out)
     spells.save(out / 'Spell.dbc')
     print(f'Wrote {out / "Spell.dbc"} ({len(SPELLS)} spells, Runic Power turned into Rage in {renamed} spells, '
           f'rune costs left to the server in {len(runes)}, '
           f'reagents dropped from {reagents}, stances freed in {stances}, usable in Cat or Bear Form {forms}, '
-          f'mana costs cut in {mana}, {buffs} buffs at 30 min) '
+          f'mana costs cut in {mana}, {faster} damage casts 35% faster, {buffs} buffs at 30 min) '
           f'and {out / "SpellIcon.dbc"}')
     if sql:
         print(f'Wrote {sql}')
