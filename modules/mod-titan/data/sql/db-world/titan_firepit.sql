@@ -88,7 +88,7 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
 (@MATRON, 0, 0, 0, 0, 0, 'Cinder Matron', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
     1, 0, 7.5, 1800, 2000, 1, 1, 1, 0, 2048, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 6, 2, 1, 1, 0, 0, 1,
     0, 0, '', 0),
-(@WARDEN, 0, 0, 0, 0, 0, 'Furnace Warden', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
+(@WARDEN, 0, 0, 0, 0, 0, 'Forgewarden', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
     1, 0, 7.5, 1800, 2000, 1, 1, 1, 0, 2048, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 6, 2, 1, 1, 0, 0, 1,
     0, 0, '', 0),
 (@CHAMPION, 0, 0, 0, 0, 0, 'Firepit Champion', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
@@ -652,6 +652,17 @@ INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconNa
 DELETE FROM `gameobject_template_addon` WHERE `entry` IN (910448, 910449);
 INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`, `maxgold`) VALUES
 (910448, 0, 16, 0, 0), (910449, 0, 16, 0, 0);
+
+-- The Forgewarden's runeforges (src/firepit.cpp RaiseRuneforges): Acherus's runeforge model, six round the rim for
+-- its fight; unselectable.
+DELETE FROM `gameobject_template` WHERE `entry` = 910978;
+INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`,
+    `size`, `ScriptName`, `VerifiedBuild`) VALUES
+(910978, 5, 8175, 'Forgewarden Runeforge', '', '', '', 1.6, '', 0);
+
+DELETE FROM `gameobject_template_addon` WHERE `entry` = 910978;
+INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`, `maxgold`) VALUES
+(910978, 0, 16, 0, 0);
 
 -- The Firepit's map (760): Trial of the Champion's arena (map 650's Directory, so its terrain) under its own name and
 -- sky (the client patch's Map.dbc row, client-patch/hd/make_atmosphere.py). Its terrain files are map 650's, copied by

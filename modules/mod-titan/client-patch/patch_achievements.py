@@ -72,7 +72,7 @@ ACHIEVEMENTS = [
     (5123, BOSSES, 10, 656, 'Scuttled', 'Defeat the Ashfleet Captain in the Firepit.', 0),
     (5124, BOSSES, 10, 3859, 'Iron Will', 'Defeat the Ironbound Colossus in the Firepit.', 0),
     (5125, BOSSES, 10, 1256, 'Web Breaker', 'Defeat the Cinder Matron in the Firepit.', 0),
-    (5126, BOSSES, 10, 2132, 'Furnace Cooled', 'Defeat the Furnace Warden in the Firepit.', 0),
+    (5126, BOSSES, 10, 2132, 'Furnace Cooled', 'Defeat the Forgewarden in the Firepit.', 0),
     (5127, BOSSES, 10, 1648, 'Champion of the Pit', 'Defeat the Firepit Champion.', 0),
     (5128, BOSSES, 25, 3820, "Broodmother's End", 'Defeat Onyxia, the Broodmother of the Firepit.', 0),
     (5129, BOSSES, 50, 3849, 'Lord of the Firepit', 'Defeat all six of the Firepit\'s major bosses.', 0),

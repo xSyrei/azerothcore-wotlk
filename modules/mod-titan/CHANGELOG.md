@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Firepit boss reworks
+
+- **The Forgewarden** (wave 90) replaces the Furnace Warden: six runeforges ring the arena. They fire **Rune Blasts**,
+  beams straight across the arena at a Hero, and lob **Molten Bolts** that leave burning ground for the rest of the
+  fight, so carry them to the edge. At 70% and 35% it **Overloads**: two forges at a time fire beams that cross on a
+  Hero. Its Forge Crush hits harder and wider, it brands a Hero, and it has three times a major boss's health.
+- **The Cinder Matron** (wave 75) has 2.5 times the health and uses her abilities about twice as often.
+- **The Ironbound Colossus** (wave 60) is easier to read: its Flame Vent walls no longer spin (the burning markers and
+  the damage could drift apart); they stand still for 15 seconds, and its other area attacks wait while they burn.
+
 ## 2026-12-08: Boss adds are a threat
 
 - Every creature a Firepit boss brings now has **10% of the boss's health**: the Ashfleet Captain's deckhands, the

@@ -376,13 +376,33 @@ namespace
     constexpr float CORE_SHARE = ADD_SHARE, CORE_RADIUS = 30.0f, CORE_RADIUS_NEAR = 20.0f;
     constexpr float SHOCK_BAND = 10.0f, SHOCK_SHARE = 0.3f;
     constexpr uint8 SHOCK_BANDS = 4;
+    // The Cinder Matron (wave 75): her health, and how often her three abilities come.
+    constexpr float MATRON_HEALTH = 2.5f;
+    constexpr uint32 MATRON_SPIT_EVERY_MS = 12000, MATRON_SPIT_TARGETS = 3, MATRON_MANDIBLES_EVERY_MS = 11000;
+    constexpr uint32 MATRON_WEB_EVERY_MS = 22000;
+    // The Forgewarden (wave 90): three times a major's health, six runeforges round the rim (GO_RUNEFORGE). Its Crush:
+    // a wide cone before it. Rune Blast: a forge fires a beam across the arena at a Hero. Molten Bolts: forges lob
+    // bolts at Heroes, each leaving burning ground for the rest of the fight (FORGE_POOLS_MOST at most: the arena
+    // shrinks). A Searing Brand on a Hero. Overload (70% and 35%): it roots in the middle and two forges at a time
+    // fire beams that cross on a Hero, three times. Meltdown (25%): all of it quicker.
+    constexpr float WARDEN_HEALTH = 3.0f;
+    constexpr uint32 GO_RUNEFORGE = 910978;             // titan_firepit.sql
+    constexpr uint8 RUNEFORGES = 6;
+    constexpr uint32 FORGE_CRUSH_EVERY_MS = 16000, FORGE_CRUSH_MS = 3500;
+    constexpr float FORGE_CRUSH_REACH = 10.0f, FORGE_CRUSH_SHARE = 0.35f;
+    constexpr uint32 RUNE_BLAST_EVERY_MS = 14000, RUNE_BLAST_MELTDOWN_MS = 9000, RUNE_BLAST_MS = 3500;
+    constexpr float RUNE_BLAST_HALF_WIDTH = 3.0f, RUNE_BLAST_SHARE = 0.3f;
+    constexpr uint32 BOLTS_EVERY_MS = 18000, BOLTS_MELTDOWN_MS = 12000, BOLTS_MS = 3500;
+    constexpr float BOLT_RADIUS = 5.0f, BOLT_SHARE = 0.2f, FORGE_POOL_RADIUS = 6.0f, FORGE_POOL_SHARE = 0.06f;
+    constexpr std::size_t FORGE_POOLS_MOST = 18;
+    constexpr uint32 FORGE_BRAND_EVERY_MS = 30000;
+    constexpr uint32 OVERLOAD_MS = 3000;                // each crossing's warning
+    constexpr float OVERLOAD_SHARE = 0.35f;
     constexpr float OVERPRESSURE_SHARE = 0.9f, OVERPRESSURE_DAMAGE = 1.25f, COLOSSUS_HEALTH = 2.5f;
-    constexpr uint32 VENTS_EVERY_MS = 55000, VENTS_FIRST_MS = 25000, VENTS_MS = 30000, VENTS_WARNING_MS = 3000;
+    constexpr uint32 VENTS_EVERY_MS = 55000, VENTS_FIRST_MS = 25000, VENTS_MS = 15000, VENTS_WARNING_MS = 3000;
     constexpr uint32 VENTS_RUN_MOST_MS = 6000, VENTS_CHECK_MS = 500;
     constexpr uint32 SPELL_LOW_POLY_FIRE = 51195;       // Cosmetic - Low Poly Fire: each marker's flames
-    constexpr float VENTS_SPIN = float(M_PI) / 36.0f;   // radians a second (5 degrees)
     constexpr float VENTS_HALF_WIDTH = 2.5f, VENTS_SHARE = 0.25f, VENTS_SPACING = 3.5f, VENTS_INNER = 4.0f;
-    constexpr uint8 VENTS_CIRCLE_STEPS = 48;
     constexpr uint32 EDGE_SHRINK_EVERY_MS = 8000;
     constexpr float EDGE_STEP = 4.0f, EDGE_LEAST = 18.0f, EDGE_SHARE = 0.10f;
 
@@ -507,11 +527,11 @@ namespace
           { "Up, up into the dark! Let the webs burn around you!", "The storm of silk and fire returns!", "" },
           "",
           "My web... unravels..." },
-        { { "The furnace never sleeps, and neither shall you. Feed the flames!",
-            "I am the Warden of this forge. None leave it unburned." },
-          { "The cycle turns! Every vent, every fire, AWAKEN!", "Again the furnace roars! Burn, all of you!", "" },
-          "Meltdown! Let the whole furnace pour out!",
-          "The fires... go out..." },
+        { { "The forges never sleep, and neither shall you. Feed the flames!",
+            "I am the Forgewarden. Every rune here answers to me, and none leave unburned." },
+          { "Overload! Every forge, every rune, FIRE!", "Again the forges roar! Burn, all of you!", "" },
+          "Meltdown! Let every forge pour out!",
+          "The forges... go cold..." },
         { { "Champions of the Firepit! I have bled on this sand for a hundred waves. Show me you are worthy!",
             "The crowd wants blood, and I always give the crowd what it wants!" },
           { "Let's see you stand against the Ironbreaker!", "The Ashen Glaive sings for you!",
@@ -1066,6 +1086,7 @@ namespace
         bool knock = false;                             // knocks those it strikes away from where it lands
         bool full = false;                              // its share whole, no role's cut (Onyxia's)
         bool charred = false;                           // a stack of Charred Flesh on those it strikes (Onyxia's)
+        bool forgePool = false;                         // a Molten Bolt's: burning ground for the rest of the fight
     };
 
     struct Crack                                        // Cracked Earth's marked ground, then slowing ground
@@ -1116,8 +1137,8 @@ namespace
         float edgeRadius = 0.0f;
         uint32 ventsMs = 0, ventsUntil = 0, ventsActiveAt = 0, ventsRunUntil = 0;   // run ms (but ventsMs)
         uint32 ventsCheckMs = 0;
-        bool ventsRunning = false, ventsSpinning = false;
-        float ventsAngle = 0.0f;                        // the first wall's angle as the spin starts
+        bool ventsRunning = false;
+        float ventsAngle = 0.0f;                        // the first wall's angle
         std::vector<ObjectGuid> ventMarkers;            // the walls' burning markers
         std::vector<ObjectGuid> cores;
         std::map<ObjectGuid, uint32> brittle;
@@ -1195,6 +1216,7 @@ namespace
         std::vector<ObjectGuid> markers;                // its decal
         uint32 until = 0;                               // run ms
         float radius = 0.0f, share = 0.0f;              // its reach, its burn a second
+        bool lasting = false;                           // the Forgewarden's (FORGE_POOLS_MOST of its own)
     };
 
     struct Wind                                         // Cinder Winds' wall of fire, left in its lane
@@ -2494,7 +2516,9 @@ private:
             crack.until = _runMs + CRACKED_MS;
             Zone(crack.markers, DECAL_CIRCLE, crack.at, 0.0f, CRACKED_RADIUS, DECAL_FROST, STYLE_CRACKED);
         }
-        if (blast.pool)
+        if (blast.forgePool)
+            LayPool(at, FORGE_POOL_RADIUS, FORGE_POOL_SHARE, 0, true);
+        else if (blast.pool)
             LayPool(at, blast.poolRadius ? blast.poolRadius : blast.radius, POOL_SHARE, MOLTEN_POOL_MS);
         if (blast.wind)
         {
@@ -2754,21 +2778,25 @@ private:
     }
 
     // Burning ground: `share` a second within `radius` for `ms`, a cracked red decal; never on the revival ring; 14
-    // at most (the oldest goes).
-    void LayPool(Position const& at, float radius, float share, uint32 ms)
+    // at most (the oldest goes). Lasting (the Forgewarden's): until its fight ends, FORGE_POOLS_MOST of its own.
+    void LayPool(Position const& at, float radius, float share, uint32 ms, bool lasting = false)
     {
         if (at.GetExactDist2d(&CENTER) <= ARRIVAL_RADIUS + radius)
             return;
-        if (_pools.size() >= POOLS_MOST)
+        std::size_t most = lasting ? FORGE_POOLS_MOST : POOLS_MOST;
+        auto ofKind = [lasting](Pool const& p) { return p.lasting == lasting; };
+        if (std::size_t(std::count_if(_pools.begin(), _pools.end(), ofKind)) >= most)
         {
-            DeleteAll(_pools.front().markers);
-            _pools.erase(_pools.begin());
+            auto oldest = std::find_if(_pools.begin(), _pools.end(), ofKind);
+            DeleteAll(oldest->markers);
+            _pools.erase(oldest);
         }
         Pool pool;
         pool.at = at;
-        pool.until = _runMs + ms;
+        pool.until = lasting ? std::numeric_limits<uint32>::max() : _runMs + ms;
         pool.radius = radius;
         pool.share = share;
+        pool.lasting = lasting;
         Zone(pool.markers, DECAL_CIRCLE, at, 0.0f, radius, DECAL_DANGER, STYLE_CRACKED);
         _pools.push_back(pool);
     }
@@ -3183,6 +3211,110 @@ private:
         }
     }
 
+    // ---- The Forgewarden's runeforges --------------------------------------------------------------------------
+
+    // Six runeforges round the rim, facing the middle, each flaring up as it enters (their mouths in _major.cannons).
+    void RaiseRuneforges()
+    {
+        for (uint8 i = 0; i < RUNEFORGES; ++i)
+        {
+            float a = float(i) * 2.0f * float(M_PI) / RUNEFORGES;
+            float facing = Position::NormalizeOrientation(a + float(M_PI));
+            float x = CENTER.GetPositionX() + (ARENA_RADIUS - 3.0f) * std::cos(a);
+            float y = CENTER.GetPositionY() + (ARENA_RADIUS - 3.0f) * std::sin(a);
+            float z = FloorAt(x, y);
+            if (GameObject* forge = instance->SummonGameObject(GO_RUNEFORGE, x, y, z, facing, 0.0f, 0.0f,
+                std::sin(facing / 2.0f), std::cos(facing / 2.0f), 0))
+                _major.props.push_back(forge->GetGUID());
+            Position mouth(x + 1.5f * std::cos(facing), y + 1.5f * std::sin(facing), z + 1.5f);
+            _major.cannons.push_back(mouth);
+            Queue(mouth, SPELL_EXPLOSION_SMALL, 600 + i * 250, i + 1 == RUNEFORGES ? SPELL_SHAKE_SMALL : 0);
+        }
+    }
+
+    // The runeforge nearest a point (its index), or the farthest.
+    uint8 ForgeNear(Position const& at, bool farthest = false) const
+    {
+        uint8 best = 0;
+        for (uint8 i = 1; i < _major.cannons.size(); ++i)
+        {
+            float d = _major.cannons[i].GetExactDist2d(&at), b = _major.cannons[best].GetExactDist2d(&at);
+            if (farthest ? d > b : d < b)
+                best = i;
+        }
+        return best;
+    }
+
+    // A Rune Blast: a beam from a runeforge across the arena through `at`, the forge flaring as it fires.
+    void RuneBlast(Creature* boss, uint8 forge, Position const& at, float share, uint32 ms)
+    {
+        if (forge >= _major.cannons.size())
+            return;
+        Position const& mouth = _major.cannons[forge];
+        Blast line = Circle(Position(mouth.GetPositionX(), mouth.GetPositionY(), FloorAt(mouth.GetPositionX(),
+            mouth.GetPositionY())), RUNE_BLAST_HALF_WIDTH, share);
+        line.shape = SHAPE_LINE;
+        line.facing = mouth.GetAngle(&at);
+        line.length = ARENA_RADIUS * 2.0f;
+        Danger(boss, line, ms);
+        Queue(mouth, SPELL_MUZZLE_FLASH, ms > 600 ? ms - 600 : 0);
+        Queue(mouth, SPELL_EXPLOSION_SMALL, ms);
+    }
+
+    // Rune Blasts at Heroes (two in its Meltdown), each from the forge farthest from its Hero: the beam crosses the
+    // whole arena.
+    void RuneBlasts(Creature* boss)
+    {
+        std::vector<Player*> heroes = Living();
+        if (heroes.empty() || _major.cannons.empty())
+            return;
+        Acore::Containers::RandomShuffle(heroes);
+        std::size_t count = std::min<std::size_t>(heroes.size(), _major.enraged ? 2 : 1);
+        for (std::size_t i = 0; i < count; ++i)
+            RuneBlast(boss, ForgeNear(heroes[i]->GetPosition(), true), heroes[i]->GetPosition(), RUNE_BLAST_SHARE,
+                RUNE_BLAST_MS);
+        Announce("A runeforge charges a Rune Blast: step off the beam!");
+    }
+
+    // Molten Bolts: lobbed from the nearest forges at Heroes (one alone, two, three among 4 or more), each leaving
+    // burning ground for the rest of the fight. Drop them at the edge!
+    void MoltenBolts(Creature* boss, bool solo)
+    {
+        std::vector<Player*> heroes = Living();
+        if (heroes.empty() || _major.cannons.empty())
+            return;
+        Acore::Containers::RandomShuffle(heroes);
+        std::size_t count = std::min<std::size_t>(heroes.size(), solo ? 1 : heroes.size() >= 4 ? 3 : 2);
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            Blast bolt = Circle(heroes[i]->GetPosition(), BOLT_RADIUS, BOLT_SHARE);
+            bolt.forgePool = true;
+            bolt.style = STYLE_CRACKED;
+            bolt.cannon = uint8(ForgeNear(bolt.at) + 1);
+            Danger(boss, bolt, BOLTS_MS);
+        }
+        Announce("Molten Bolts arc from the runeforges: carry them to the edge, the ground they hit burns for good!",
+            true);
+    }
+
+    // Overload: two forges fire beams that cross on a Hero.
+    void Overload(Creature* boss)
+    {
+        Player* hero = RandomHero();
+        if (!hero || _major.cannons.size() < 2)
+            return;
+        std::vector<uint8> forges;
+        for (uint8 i = 0; i < _major.cannons.size(); ++i)
+            if (_major.cannons[i].GetExactDist2d(hero) > 20.0f)
+                forges.push_back(i);
+        if (forges.size() < 2)
+            return;
+        Acore::Containers::RandomShuffle(forges);
+        RuneBlast(boss, forges[0], hero->GetPosition(), OVERLOAD_SHARE, OVERLOAD_MS);
+        RuneBlast(boss, forges[1], hero->GetPosition(), OVERLOAD_SHARE, OVERLOAD_MS);
+        Announce("Two runeforges OVERLOAD on " + hero->GetName() + ": get out of the crossing beams!", true);
+    }
+
     // ---- The major bosses and Marked for Carnage ------------------------------------------------------------
 
     // The boss a boss wave brings: a major at Carnage waves, else the ladder's.
@@ -3341,7 +3473,6 @@ private:
         _major.ventsAngle = frand(0.0f, 2.0f * float(M_PI));
         _major.ventsActiveAt = _runMs + VENTS_WARNING_MS;
         _major.ventsUntil = _major.ventsActiveAt + VENTS_MS;
-        _major.ventsSpinning = false;
         uint32 lasts = VENTS_WARNING_MS + VENTS_MS + 1000;
         for (uint8 wall = 0; wall < 3; ++wall)
         {
@@ -3359,8 +3490,8 @@ private:
                 _major.ventMarkers.push_back(marker->GetGUID());
             }
         }
-        Announce(boss->GetName() + " splits the arena in three: the FLAME VENTS spin in 3 sec, keep ahead of "
-            "them!", true);
+        Announce(boss->GetName() + " splits the arena in three: the FLAME VENTS ignite in 3 sec, stay out of the "
+            "walls!", true);
     }
 
     void ClearVents()
@@ -3370,19 +3501,10 @@ private:
                 marker->DespawnOrUnsummon();
         _major.ventMarkers.clear();
         _major.ventsUntil = 0;
-        _major.ventsSpinning = false;
     }
 
-    // The walls' angle now (the first's): still through the warning, then 5 degrees a second.
-    float VentsAngle() const
-    {
-        if (_runMs <= _major.ventsActiveAt)
-            return _major.ventsAngle;
-        return _major.ventsAngle + VENTS_SPIN * float(_runMs - _major.ventsActiveAt) / 1000.0f;
-    }
-
-    // The run to the middle, the walls rising, their spin (each marker circling the middle at its own distance's
-    // speed, so a wall turns whole), their burn, their end.
+    // The run to the middle, the walls rising (still: what burns is exactly where the flames stand), their burn,
+    // their end.
     void VentsTick(Creature* boss, uint32 diff)
     {
         if (_major.ventsRunning && (_major.phase || boss->GetExactDist2d(&CENTER) <= 3.0f
@@ -3409,17 +3531,6 @@ private:
             Announce("The Flame Vents die down.");
             return;
         }
-        if (!_major.ventsSpinning && _runMs >= _major.ventsActiveAt)
-        {
-            _major.ventsSpinning = true;
-            for (ObjectGuid const& guid : _major.ventMarkers)
-                if (Creature* marker = instance->GetCreature(guid))
-                {
-                    float r = marker->GetExactDist2d(&CENTER);
-                    marker->GetMotionMaster()->MoveCirclePath(CENTER.GetPositionX(), CENTER.GetPositionY(),
-                        marker->GetPositionZ(), r, false, VENTS_CIRCLE_STEPS, FORCED_MOVEMENT_NONE, VENTS_SPIN * r);
-                }
-        }
         if (_runMs < _major.ventsActiveAt || !Due(_major.ventsCheckMs, diff, VENTS_CHECK_MS))
             return;
         for (Player* hero : Living())
@@ -3427,12 +3538,12 @@ private:
                 Burn(boss, hero, VENTS_SHARE * float(VENTS_CHECK_MS) / 1000.0f, SPELL_ERUPTION_LOG);
     }
 
-    // A Hero standing in one of the walls (from the middle to the edge, at their angle now).
+    // A Hero standing in one of the walls (from the middle to the edge).
     bool InVent(Player* hero) const
     {
         float dx = hero->GetPositionX() - CENTER.GetPositionX();
         float dy = hero->GetPositionY() - CENTER.GetPositionY();
-        float first = VentsAngle();
+        float first = _major.ventsAngle;
         for (uint8 i = 0; i < 3; ++i)
         {
             float angle = first + 2.0f * float(M_PI) * float(i) / 3.0f;
@@ -3586,6 +3697,19 @@ private:
         _major.t2 = 14000;
         _major.t3 = 20000;
         _major.t4 = 12000;
+        if (kind == MAJOR_MATRON)
+            if (Enemy* own = EnemyOf(boss))
+                own->health *= MATRON_HEALTH;
+        if (kind == MAJOR_WARDEN)
+        {
+            RaiseRuneforges();
+            _major.t1 = 8000;                           // Crush
+            _major.t2 = 6000;                           // Rune Blast
+            _major.t3 = 11000;                          // Molten Bolts
+            _major.t4 = 20000;                          // Searing Brand
+            if (Enemy* own = EnemyOf(boss))
+                own->health *= WARDEN_HEALTH;
+        }
         if (kind == MAJOR_COLOSSUS)
         {
             _major.t1 = 9000;                           // Ironbreaker
@@ -3723,6 +3847,9 @@ private:
             case MAJOR_COLOSSUS:
                 if (due(_major.t1, IRONBREAKER_EVERY_MS))
                     Ironbreaker(boss);
+                // While the vents burn (and it runs to raise them), nothing else lands on the floor: one thing to read.
+                if (_major.ventsUntil || _major.ventsRunning)
+                    break;
                 if (due(_major.t2, RUPTURE_EVERY_MS))
                 {
                     UnderHeroes(boss, solo ? 1 : RUPTURE_TARGETS, RUPTURE_RADIUS, RUPTURE_SHARE, RUPTURE_MS, true);
@@ -3735,40 +3862,30 @@ private:
                 if (due(_major.ventsMs, VENTS_EVERY_MS))
                     FlameVents(boss);
                 break;
+            // The Matron: her fire spit on up to 3 Heroes every 12 sec, the Mandibles every 11, the Cinderweb every 22
+            // (twice as often as she began; her health MATRON_HEALTH times a major's).
             case MAJOR_MATRON:
-                if (due(_major.t1, 24000))
+                if (due(_major.t1, MATRON_SPIT_EVERY_MS))
                 {
-                    UnderHeroes(boss, 1, 4.0f, 0.18f, 4000, true);
+                    UnderHeroes(boss, solo ? 1 : MATRON_SPIT_TARGETS, 4.0f, 0.18f, 4000, true);
                     Announce(boss->GetName() + " spits fire: move away!");
                 }
-                if (due(_major.t2, 20000))
+                if (due(_major.t2, MATRON_MANDIBLES_EVERY_MS))
                     Cone(boss, 7.0f, float(M_PI) / 4.0f, 0.23f, 3000, true, "its Rending Mandibles");
-                if (due(_major.t3, 35000))
+                if (due(_major.t3, MATRON_WEB_EVERY_MS))
                     Cinderweb(boss);
                 break;
             case MAJOR_WARDEN:
-                if (due(_major.t1, 22000))
-                    Cone(boss, 7.0f, float(M_PI) / 4.0f, 0.25f, 4000, true, "a Warden's Crush");
-                if (due(_major.t2, _major.enraged ? 22000 : 28000))
-                {
-                    for (uint32 i = 0; i < 2; ++i)
-                    {
-                        float angle = frand(0.0f, 2.0f * float(M_PI)), radius = frand(ARRIVAL_RADIUS, 40.0f);
-                        float x = CENTER.GetPositionX() + radius * std::cos(angle);
-                        float y = CENTER.GetPositionY() + radius * std::sin(angle);
-                        Danger(boss, Circle(Position(x, y, FloorAt(x, y)), 4.0f, 0.18f), 5000);
-                    }
-                    Announce("Furnace Vents glow: stay clear!");
-                }
-                if (due(_major.t3, 40000))
-                {
-                    _major.side = !_major.side;
-                    Blast half = Circle(CENTER, ARENA_RADIUS, 0.25f);
-                    half.shape = SHAPE_HALF;
-                    half.facing = _major.side ? 0.0f : float(M_PI);
-                    Danger(boss, half, 6000);
-                    Announce("Divided Furnace: half the arena glows, cross to the other side!", true);
-                }
+                if (due(_major.t1, FORGE_CRUSH_EVERY_MS))
+                    Cone(boss, FORGE_CRUSH_REACH, float(M_PI) / 3.0f, FORGE_CRUSH_SHARE, FORGE_CRUSH_MS, true,
+                        "a Forge Crush");
+                if (due(_major.t2, _major.enraged ? RUNE_BLAST_MELTDOWN_MS : RUNE_BLAST_EVERY_MS))
+                    RuneBlasts(boss);
+                if (due(_major.t3, _major.enraged ? BOLTS_MELTDOWN_MS : BOLTS_EVERY_MS))
+                    MoltenBolts(boss, solo);
+                if (due(_major.t4, FORGE_BRAND_EVERY_MS))
+                    if (Player* hero = RandomHero())
+                        BrandHero(hero, false);
                 break;
             case MAJOR_CHAMPION:
                 if (due(_major.t1, 20000))
@@ -5525,8 +5642,10 @@ private:
                 Announce(boss->GetName() + " climbs out of reach: WEBSTORM!", true);
                 break;
             case MAJOR_WARDEN:
+                boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(), CENTER.GetPositionZ(),
+                    boss->GetOrientation());
                 boss->SetControlled(true, UNIT_STATE_ROOT);
-                Announce(boss->GetName() + ": FURNACE CYCLE! The arena erupts in sections!", true);
+                Announce(boss->GetName() + ": OVERLOAD! The runeforges fire in pairs, watch the beams!", true);
                 break;
             case MAJOR_CHAMPION:
                 // A weapon change: its signature, kept at least 10 sec.
@@ -5580,6 +5699,8 @@ private:
             float angle = frand(0.0f, 2.0f * float(M_PI));
             if (_major.kind == MAJOR_CAPTAIN)           // Trial by Fire: a volley under every Hero, and more
                 Volley(boss, 3, 7.0f, 3500);
+            else if (_major.kind == MAJOR_WARDEN)       // Overload: two forges' beams crossing on a Hero
+                Overload(boss);
             else
                 Third(boss, angle, 0.2f, 4000);
         }
@@ -5595,7 +5716,7 @@ private:
         Engage(boss);
     }
 
-    // Final Stand (the Captain), Unstable Forge (the Colossus: Molten Rupture sooner), Meltdown (the Warden),
+    // Final Stand (the Captain), Unstable Forge (the Colossus: Molten Rupture sooner), Meltdown (the Forgewarden),
     // the Firepit Answers (the Champion: the arena's edge ignites).
     void Enrage(Creature* boss)
     {
@@ -5621,7 +5742,7 @@ private:
                     aura->SetDuration(int32(CARNAGE_MS));
                 }
                 Announce(boss->GetName() + (_major.kind == MAJOR_CAPTAIN ? " makes a FINAL STAND!"
-                    : " melts down: its vents quicken!"), true);
+                    : " melts down: its runeforges fire faster!"), true);
                 break;
             case MAJOR_COLOSSUS:
                 _major.edgeRadius = ARENA_RADIUS - 2.0f;
@@ -5699,6 +5820,15 @@ private:
         for (ObjectGuid const& guid : _major.edgeMarkers)
             if (GameObject* marker = instance->GetGameObject(guid))
                 marker->Delete();
+        // The Forgewarden's burning ground goes out with it.
+        for (auto it = _pools.begin(); it != _pools.end();)
+            if (it->lasting)
+            {
+                DeleteAll(it->markers);
+                it = _pools.erase(it);
+            }
+            else
+                ++it;
         // The Captain's last: a huge blast, and his guns blow with him.
         if (boss && !boss->IsAlive() && _major.kind == MAJOR_CAPTAIN)
         {

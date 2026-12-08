@@ -1428,11 +1428,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   wave waits until all of it is down. The boss mods add-on's status line counts the Hundred and the champions.
 - **Marked for Carnage and the major bosses** (`IsCarnage`, `MajorAt`, `BossAt`, `StartMajor`, `MajorTick`,
   `MajorSecond`): waves 45, 60, 75, 90, 105 and every 15 after bring a major boss (910150-910153 at 45-90: the
-  Ashfleet Captain, the Ironbound Colossus, the Cinder Matron, the Furnace Warden; 910132 at 105: Onyxia; 910154 at
+  Ashfleet Captain, the Ironbound Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910154 at
   120: the Firepit Champion; then the six in turn, the cycle starting with Onyxia at 105: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's 10) (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
-  Exposed Core, Webstorm, Furnace Cycle, the Champion's weapons), and an enrage (Final Stand, Unstable Forge, Meltdown,
+  Exposed Core, Webstorm, Overload, the Champion's weapons), and an enrage (Final Stand, Unstable Forge, Meltdown,
   the Firepit Answers' burning edge). The Matron's Cinderweb: three lines with Web Anchors (910155, 10% of the Matron's
   health) and the slow 93491. Their damage taken is `MajorTaken`'s. The bosses yell (`MAJOR_LINES`: entry, phases
   or weapons, enrage, fall; `LADDER_LINES` for the ladder's on entry).
@@ -1450,10 +1450,20 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   Overpressure (50% to all, it 25% stronger). At 25% the forge breaks open: the edge burns inward 4 yd every 8 sec to
   18 yd, 10% a second beyond it. Flame Vents (`FlameVents`, `RaiseVents`, `VentsTick`, `InVent`): every 55 sec it runs
   to the middle and roots; three walls from there to the edge a third apart, rows of burning markers (910141 with
-  51195) that spin after 3 sec, 5 degrees a second for 30 sec (each circling the middle at its distance's speed), 25%
-  a second. Its health is 2.5
+  51195) that ignite after 3 sec and stay put for 15 sec, 25% a second; its other area abilities wait while they burn
+  (and while it runs to them). Its health is 2.5
   times a major's; immune while shielded (and `MajorTaken` x0); Overpressure 90%. Blasts carry `exact` (no
   BossGround), `brittle` and `soak`.
+- **The Cinder Matron** (wave 75): 2.5 times a major's health (`MATRON_HEALTH`); Spit at 3 Heroes every 12 sec,
+  Rending Mandibles every 11, Cinderweb every 22 (`MATRON_*`).
+- **The Forgewarden** (wave 90, 910153: `RaiseRuneforges`, `RuneBlasts`, `MoltenBolts`, `Overload`): 3 times a
+  major's health (`WARDEN_HEALTH`); six runeforges (910978, Acherus's model) round the rim, their mouths in
+  `_major.cannons`. Forge Crush, a 120 degree cone of 35% every 16 sec; Rune Blast every 14 sec (9 in its Meltdown,
+  two at once): a 6 yd beam from the forge farthest from a Hero, across the arena, 30%; Molten Bolts every 18 sec
+  (12): from the nearest forges at 1-3 Heroes, 20% within 5 yd, each leaving a 6 yd pool (6% a second) for the rest
+  of the fight (`Blast::forgePool`, `Pool::lasting`, 18 at most of its own: the floor shrinks); a Searing Brand every
+  30 sec. Overload (70%, 35%): rooted in the middle, three times 4 sec apart two forges fire beams crossing on a Hero
+  (35%). Meltdown at 25%. Its pools go out with it.
 - **Boss mechanics** from wave 15 (`MECHANICS_FROM`), each a share of the Hero's own health (it is about moving, not
   gear): **Molten Eruption** (15+, every 14 sec): a ring of flame under up to 3 Heroes, erupting 3 sec later, 30% to
   anyone within 6 yd (its source the invisible Molten Eruption, 910141). **Searing Nova** (30+, every 22 sec): the
