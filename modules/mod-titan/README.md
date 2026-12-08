@@ -1286,7 +1286,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   mailed spoil, and ends the run for anyone still there after 30 sec. A run started past wave 105 (the 110
   checkpoint on) starts down there. Tier 2: every wave past 105 has twice the health and twice the damage
   (`TIER2_HEALTH`, `TIER2_DAMAGE`, in `WaveHealth` and `WaveDamage`). The map: Map.dbc row with 649's Directory as
-  a dungeon, the Firepit's difficulties and loading screen and a darker light (`make_atmosphere.py`), the server's
+  a dungeon, the Firepit's difficulties and loading screen and a bright icy blue light (`make_atmosphere.py`), the server's
   rows in `titan_firepit.sql`, and `tools/firepit-map.sh` copies map 649's files as 761's. The ring (`Arena`: each
   instance's own `CENTER`, `ARENA_RADIUS`, `SPAWN_RADIUS_*`): centre (738, 140, 142.2), 48 yards, enemies in 34-42
   yards out (worked out from Anub'arak's burrows: to be checked in game). No stands or crowd down there; the braziers

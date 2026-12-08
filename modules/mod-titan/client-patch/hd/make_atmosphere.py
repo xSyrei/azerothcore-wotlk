@@ -20,7 +20,8 @@ holds up to 16 (time of day, value) keys.
   (icons/ui/FirepitLoading.png; the 4:3 screen its middle). The server's own copy: titan_firepit.sql (map_dbc, mapdifficulty_dbc) and the
   ac-firepit-map service (docker-compose.yml: map 650's terrain data as the map's).
 - The Firepit Depths (DEPTHS_MAP): Trial of the Crusader's (649: its Directory, so its lower ring, where the run goes
-  on after wave 105) as a dungeon with the Firepit's difficulties and loading screen, under a darker light of its own.
+  on after wave 105) as a dungeon with the Firepit's difficulties and loading screen, under an icy blue light of
+  its own.
 
 Usage: python3 make_atmosphere.py <dir with original DBCs (Light, LightParams, LightIntBand, LightFloatBand)>
 """
@@ -66,16 +67,16 @@ FIREPIT_COLOURS = {                     # LightIntBand band: colour (all day)
 }
 FIREPIT_FOG_END, FIREPIT_FOG_START = 160.0 * 36, 0.2    # the fog's end (yards x 36) and where it starts (its share)
 # The Firepit Depths: Trial of the Crusader's (map 649: its Directory, so its lower ring) as a dungeon (its
-# MapDifficulty rows Trial of the Champion's), the Firepit's loading screen, a darker, nearer light of its own.
+# MapDifficulty rows Trial of the Champion's), the Firepit's loading screen, a bright, icy blue light of its own.
 DEPTHS_MAP, DEPTHS_SOURCE_MAP, DEPTHS_NAME = 761, 649, 'The Firepit Depths'
-DEPTHS_COLOURS = {
-    0: (104, 46, 30),                   # ambient: dimmer, deeper red
-    1: (236, 120, 64),                  # diffuse
-    2: (30, 6, 4), 3: (48, 10, 4), 4: (70, 16, 6), 5: (96, 24, 8), 6: (124, 36, 10),
-    7: (96, 30, 10),                    # fog: dark ember
-    9: (255, 150, 80), 10: (220, 90, 30),
+DEPTHS_COLOURS = {                      # icy blue and bright: the frozen ring under the fire
+    0: (118, 148, 180),                 # ambient: cool, bright enough that faces and armour read
+    1: (200, 230, 255),                 # diffuse: pale ice
+    2: (8, 20, 40), 3: (14, 34, 62), 4: (22, 52, 90), 5: (34, 74, 118), 6: (52, 100, 146),    # the sky, deep to ice
+    7: (70, 122, 162),                  # fog: glacial blue
+    9: (214, 240, 255), 10: (120, 190, 240),
 }
-DEPTHS_FOG_END, DEPTHS_FOG_START = 110.0 * 36, 0.1
+DEPTHS_FOG_END, DEPTHS_FOG_START = 150.0 * 36, 0.2
 WATER_BANDS = {14: BAND_HORIZON, 15: BAND_SKY_LOW, 16: BAND_HORIZON, 17: BAND_SKY_LOW}
 
 
