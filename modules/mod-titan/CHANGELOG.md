@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-07: Festering Host fixes
+
+- Army of the Dead's Risen Liches are half the size and stand at the back of the pack.
+- Army of the Dead with Festering Host now shows its cooldown on your action bar.
+
+## 2026-12-07: The Firepit Depths
+
+- Clearing wave 105 now breaks the Firepit. The floor cracks apart, the Ring erupts, and you're thrown up and fall
+  into the **Firepit Depths**, the ring far below. Your run goes on down there from wave 106, and everything you've
+  earned comes down with you.
+- **Tier 2**: every wave in the Depths has twice the health and deals twice the damage.
+- Starting from a checkpoint past wave 105 (wave 110 or later) starts your run in the Depths.
+
 ## 2026-12-07: Kill Your Hundred (wave 100)
 
 - Wave 100 is no longer the Firepit Champion's. It is **Kill Your Hundred**: a hundred enemies, each with half the

@@ -664,6 +664,26 @@ DELETE FROM `instance_template` WHERE `map` = @MAP;
 INSERT INTO `instance_template` (`map`, `parent`, `script`, `allowMount`) VALUES
 (@MAP, 0, '', 0);
 
+-- The Firepit Depths (761): Trial of the Crusader's (map 649's Directory, so its lower ring, where the run goes on
+-- after wave 105) as a dungeon like the Firepit's own (the client patch's Map.dbc row, client-patch/hd/
+-- make_atmosphere.py). Its terrain files are map 649's, copied by the ac-firepit-map service (tools/firepit-map.sh).
+SET @DEPTHS := 761;
+DELETE FROM `map_dbc` WHERE `ID` = @DEPTHS;
+INSERT INTO `map_dbc` (`ID`, `Directory`, `InstanceType`, `Flags`, `PVP`, `MapName_Lang_enUS`, `MapName_Lang_Mask`,
+    `AreaTableID`, `LoadingScreenID`, `MinimapIconScale`, `CorpseMapID`, `CorpseX`, `CorpseY`, `TimeOfDayOverride`,
+    `ExpansionID`, `RaidOffset`, `MaxPlayers`) VALUES
+(@DEPTHS, 'ArgentTournamentRaid', 1, 29, 0, 'The Firepit Depths', 16712190, 0, 255, 1, 571, 8515.29, 736.14, -1, 2,
+    0, 0);
+
+DELETE FROM `mapdifficulty_dbc` WHERE `MapID` = @DEPTHS;
+INSERT INTO `mapdifficulty_dbc` (`ID`, `MapID`, `Difficulty`, `RaidDuration`, `MaxPlayers`, `Difficultystring`) VALUES
+(756, @DEPTHS, 0, 0, 5, 'DUNGEON_DIFFICULTY_5PLAYER'),
+(757, @DEPTHS, 1, 86400, 5, 'DUNGEON_DIFFICULTY_5PLAYER_HEROIC');
+
+DELETE FROM `instance_template` WHERE `map` = @DEPTHS;
+INSERT INTO `instance_template` (`map`, `parent`, `script`, `allowMount`) VALUES
+(@DEPTHS, 0, '', 0);
+
 -- The Fireforged bonus effects' equip spells (tools/scaling/firepit_effects.py, src/fireforged.cpp): their amounts
 -- from their piece's item level.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_fireforged_equip';

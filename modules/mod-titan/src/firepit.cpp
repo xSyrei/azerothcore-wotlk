@@ -59,6 +59,7 @@
 #include <array>
 #include <cmath>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <unordered_map>
 #include <unordered_set>
@@ -91,21 +92,31 @@ namespace
 {
     constexpr uint32 MAP_FIREPIT = 760;                 // Trial of the Champion's arena under its own sky
                                                         // (titan_firepit.sql, the client patch's Map.dbc)
+    constexpr uint32 MAP_DEPTHS = 761;                  // the Firepit Depths: Trial of the Crusader's lower ring
+                                                        // (the run past wave 105: Tier 2)
+    constexpr uint32 DESCENT_WAVE = 105;                // its clear sends the run down into the Depths
+
+    bool IsFirepitMap(uint32 mapId) { return mapId == MAP_FIREPIT || mapId == MAP_DEPTHS; }
     constexpr uint32 MOST_PLAYERS = 10;
     constexpr uint32 NPC_KEEPER = 910140;
     constexpr uint32 GO_SPOILS = 910140;
     constexpr uint32 ENEMY_FACTION = 14;                // hostile to everyone
     constexpr char const* PREFIX = "EFFP";
 
-    Position const CENTER = { 746.5f, 618.5f, 411.2f, 4.71f };
+    Position const FIREPIT_CENTER = { 746.5f, 618.5f, 411.2f, 4.71f };
+    // The Depths' ring (Trial of the Crusader's lower level, where Anub'arak is fought): its middle from the circle
+    // through his four burrows (boss_anubarak_trial.cpp), the floor some 58 yards out to them.
+    Position const DEPTHS_CENTER = { 738.0f, 140.0f, 142.2f, 3.14f };
     Position const GATES[] = {                          // dressed with lava pillars (no enemy comes through them:
         { 746.67f, 684.08f, 412.5f, 4.65f },           // the tunnels behind are not all walkable)
         { 805.23f, 618.04f, 412.39f, 3.146f },
     };
     // The enemies come in on the arena's floor, around its edge (the floor is 54 yards out all round; the stands above
     // it). An enemy off the floor (farther out, or up in the stands) is put back in.
-    constexpr float SPAWN_RADIUS_MIN = 38.0f, SPAWN_RADIUS_MAX = 46.0f;
-    constexpr float ARENA_RADIUS = 52.0f;
+    constexpr float FIREPIT_SPAWN_MIN = 38.0f, FIREPIT_SPAWN_MAX = 46.0f;
+    constexpr float FIREPIT_RADIUS = 52.0f;
+    constexpr float DEPTHS_SPAWN_MIN = 34.0f, DEPTHS_SPAWN_MAX = 42.0f;
+    constexpr float DEPTHS_RADIUS = 48.0f;
     constexpr float ARENA_HEIGHT = 8.0f;                // above the centre's floor: off it
     constexpr float ARRIVAL_RADIUS = 9.0f;              // the Heroes come in around the pit, not in it
 
@@ -658,6 +669,9 @@ namespace
     constexpr float DENSITY_HEALTH = 0.8f;
     constexpr uint32 WAVE_DAMAGE_FROM = 30, WAVE_LATE_FROM = 45;
     constexpr float GROUP_HEALTH = 0.8f, GROUP_DAMAGE = 0.1f, GROUP_STEEPNESS = 0.12f;
+    // Tier 2 (the Depths, past DESCENT_WAVE): the waves' enemies twice as hardy and twice as deadly as the curve
+    // alone makes them.
+    constexpr float TIER2_HEALTH = 2.0f, TIER2_DAMAGE = 2.0f;
     constexpr uint32 BOSS_EVERY = 5, LOOT_EVERY = 15;
     // Kill Your Hundred (wave 100): a hundred of the roster's enemies (each at HUNDRED_HEALTH of the wave's health)
     // and three of the ladder's bosses (no major: the first as the wave opens, the next as a third and two thirds of
@@ -849,12 +863,16 @@ namespace
         bool hundred = false;                       // one of Kill Your Hundred's hundred
     };
 
+    struct Carry;
+
     // What the Keeper (or .firepit start) sets up for a run: who goes in, from which wave, and where each came from.
+    // A run gone down into the Depths: what it carries from the Firepit above (its records, spoils earned, counts).
     struct Setup
     {
         std::vector<ObjectGuid> players;
         std::unordered_map<ObjectGuid, WorldLocation> homes;
         uint32 startWave = 1;
+        std::shared_ptr<Carry> carry;
     };
 
     // Shared with the core's hooks (any thread): the runs being set up, who goes where, the Firepit's instances.
@@ -863,13 +881,14 @@ namespace
     std::unordered_map<ObjectGuid, uint32> destinations;
     std::unordered_set<uint32> firepits;
     std::vector<std::pair<ObjectGuid, uint32>> unbinds;    // players who left a run: their bind to it to drop
+    std::vector<Setup> descents;                        // runs going down into the Depths (opened on the world's)
     // The group finder tab's requests (from any map's thread), answered on the world's (titan_firepit_world).
     std::vector<std::pair<ObjectGuid, std::string>> requests;
 
     // The core's one hook, shared with the test raid (firepit_raid.cpp: its Icecrown Citadel).
     uint32 Destination(Player* player, uint32 mapId)
     {
-        if (mapId != MAP_FIREPIT)
+        if (!IsFirepitMap(mapId))
             return FirepitRaid::Destination(player, mapId);
         std::lock_guard guard(registryLock);
         auto destination = destinations.find(player->GetGUID());
@@ -879,7 +898,7 @@ namespace
     // No gear wear in the Firepit (deaths and hits alike): the core's hook (InstanceOverride::KeepsDurability).
     bool KeepsDurability(Player* player)
     {
-        return player->GetMapId() == MAP_FIREPIT;
+        return IsFirepitMap(player->GetMapId());
     }
 
     uint32 MaxPlayers(uint32 instanceId)
@@ -920,7 +939,8 @@ namespace
         float late = float(wave > WAVE_LATE_FROM ? wave - WAVE_LATE_FROM : 0);
         float curve = WAVE_HEALTH_LINEAR * n + WAVE_HEALTH_SQUARE * n * n + WAVE_HEALTH_LATE * late * late;
         return (WAVE_HEALTH_BASE + Steepness(group) * curve) * DENSITY_HEALTH
-            * (1.0f + GROUP_HEALTH * float(std::max<uint32>(group, 1) - 1));
+            * (1.0f + GROUP_HEALTH * float(std::max<uint32>(group, 1) - 1))
+            * (wave > DESCENT_WAVE ? TIER2_HEALTH : 1.0f);
     }
 
     // The wave's enemies' damage, for a run of `group` Heroes.
@@ -930,7 +950,8 @@ namespace
             WAVE_LATE_FROM - WAVE_DAMAGE_FROM));
         float late = float(wave > WAVE_LATE_FROM ? wave - WAVE_LATE_FROM : 0);
         return (1.0f + Steepness(group) * (WAVE_DAMAGE_MID * mid + WAVE_DAMAGE_LATE * late))
-            * (1.0f + GROUP_DAMAGE * float(std::max<uint32>(group, 1) - 1));
+            * (1.0f + GROUP_DAMAGE * float(std::max<uint32>(group, 1) - 1))
+            * (wave > DESCENT_WAVE ? TIER2_DAMAGE : 1.0f);
     }
 
     // One Hero's run.
@@ -947,6 +968,21 @@ namespace
         bool down = false;
         bool left = false;
     };
+
+    // What a run takes down into the Depths.
+    struct Carry
+    {
+        std::map<ObjectGuid, Record> records;
+        uint32 runMs = 0, kills = 0, clearedWave = 0, bossesDown = 0, majorsDown = 0, whelpsDown = 0;
+        uint32 startWave = 1;                       // the wave the run began at, above
+    };
+
+    // The Firepit's fall (after wave 105): the scene's length, when the Heroes are thrown up, how high they come in
+    // over the Depths (falling slowly into it), and how long the old instance waits for them to have gone.
+    constexpr uint32 DESCENT_CRACKS = 7, DESCENT_CRACK_MS = 1000, DESCENT_THROW_MS = 8000, DESCENT_GO_MS = 9500;
+    constexpr uint32 DESCENT_WAIT_MS = 30000, DEPTHS_COUNTDOWN_MS = 15000;
+    constexpr float DESCENT_CRACK_STEP = 7.0f, DESCENT_DROP = 14.0f;
+    constexpr uint32 SPELL_SLOW_FALL = 130;
 
     struct Spawn
     {
@@ -1162,6 +1198,8 @@ namespace
         RUNNING,
         ENDING,         // the last one fell
         DONE,
+        DESCENT,        // wave 105 cleared: the Firepit's floor gives way (the scene)
+        DESCENDED,      // the run gone on in the Depths: this instance waits to be emptied
     };
 }
 
@@ -1504,7 +1542,21 @@ class FirepitInstance : public InstanceScript
 public:
     // The run's setup is taken as the script is made: the Firepit's instance has a save (StartRun makes it), so the
     // core loads it rather than calling Initialize (InstanceMap::CreateInstanceScript, for a module's script).
-    explicit FirepitInstance(InstanceMap* map) : InstanceScript(map) { TakeSetup(); }
+    explicit FirepitInstance(InstanceMap* map) : InstanceScript(map)
+    {
+        Arena();
+        TakeSetup();
+    }
+
+    // The ring this instance fights in: the Firepit's own, or the Depths' below it.
+    void Arena()
+    {
+        _depths = instance->GetId() == MAP_DEPTHS;
+        CENTER = _depths ? DEPTHS_CENTER : FIREPIT_CENTER;
+        ARENA_RADIUS = _depths ? DEPTHS_RADIUS : FIREPIT_RADIUS;
+        SPAWN_RADIUS_MIN = _depths ? DEPTHS_SPAWN_MIN : FIREPIT_SPAWN_MIN;
+        SPAWN_RADIUS_MAX = _depths ? DEPTHS_SPAWN_MAX : FIREPIT_SPAWN_MAX;
+    }
 
     void Initialize() override { TakeSetup(); }
 
@@ -1517,7 +1569,21 @@ public:
             _setup = setup->second;
             setups.erase(setup);
         }
+        else
+            return;                                 // taken already (the constructor's, then Initialize)
         _groupSize = std::max<uint32>(1, uint32(_setup.players.size()));
+        if (Carry const* carry = _setup.carry.get())
+        {
+            _records = carry->records;
+            for (auto& [guid, record] : _records)
+                record.left = true;                 // until they come in
+            _runMs = carry->runMs;
+            _kills = carry->kills;
+            _clearedWave = carry->clearedWave;
+            _bossesDown = carry->bossesDown;
+            _majorsDown = carry->majorsDown;
+            _whelpsDown = carry->whelpsDown;
+        }
     }
 
     // The Depths' own creatures go as they load (they would come back in a week, after the instance is long gone).
@@ -1537,8 +1603,15 @@ public:
         {
             Decorate();
             _phase = Phase::COUNTDOWN;
-            _timer = COUNTDOWN_MS;
-            Announce("The Firepit roars to life. The first wave comes in 10 seconds.");
+            _timer = _setup.carry ? DEPTHS_COUNTDOWN_MS : COUNTDOWN_MS;
+            if (_setup.carry)
+                Announce("The Depths. Tier 2: every foe here is twice as hardy and twice as deadly. Wave "
+                    + std::to_string(_setup.startWave) + " comes in 15 seconds.", true);
+            else if (_depths)
+                Announce("The Firepit Depths roar to life. Tier 2: every foe here is twice as hardy and twice as "
+                    "deadly. The first wave comes in 10 seconds.", true);
+            else
+                Announce("The Firepit roars to life. The first wave comes in 10 seconds.");
         }
         SendAddon(player, "INTRO");
         SendHud(player);
@@ -1547,6 +1620,16 @@ public:
 
     void OnPlayerLeave(Player* player) override
     {
+        if (_phase == Phase::DESCENT || _phase == Phase::DESCENDED)
+        {
+            // Gone down with the run (its records and spoils with it): only this instance's bind dropped. Their
+            // destination is the Depths' now.
+            if (auto record = _records.find(player->GetGUID()); record != _records.end())
+                record->second.left = true;
+            std::lock_guard guard(registryLock);
+            unbinds.emplace_back(player->GetGUID(), instance->GetInstanceId());
+            return;
+        }
         auto record = _records.find(player->GetGUID());
         if (record != _records.end())
         {
@@ -1617,6 +1700,20 @@ public:
                     Finish();
                 else
                     _timer -= diff;
+                break;
+            case Phase::DESCENT:
+                DescentTick(diff);
+                break;
+            case Phase::DESCENDED:
+                // Anyone still here once the others have long gone (the Depths could not open, or they never left):
+                // their run ends here, as if the last one fell.
+                if (_timer > diff)
+                    _timer -= diff;
+                else if (!instance->GetPlayers().IsEmpty())
+                {
+                    _phase = Phase::ENDING;
+                    _timer = 0;
+                }
                 break;
             default:
                 break;
@@ -1823,7 +1920,9 @@ private:
 
     void Decorate()
     {
-        SeatCrowd();
+        if (!_depths)
+            SeatCrowd();                            // the Depths have no stands
+        float const reach = ARENA_RADIUS / FIREPIT_RADIUS;
         auto place = [this](uint32 entry, float x, float y, float facing)
         {
             instance->SummonGameObject(entry, x, y, FloorAt(x, y), facing, 0.0f, 0.0f, std::sin(facing / 2.0f),
@@ -1833,10 +1932,13 @@ private:
             for (uint32 i = 0; i < ring.count; ++i)
             {
                 float angle = ring.turn + 2.0f * float(M_PI) * float(i) / float(ring.count);
-                place(ring.entry, CENTER.GetPositionX() + ring.radius * std::cos(angle),
-                    CENTER.GetPositionY() + ring.radius * std::sin(angle), angle + float(M_PI));
+                place(ring.entry, CENTER.GetPositionX() + ring.radius * reach * std::cos(angle),
+                    CENTER.GetPositionY() + ring.radius * reach * std::sin(angle), angle + float(M_PI));
             }
         for (Position const& gate : GATES)
+        {
+            if (_depths)
+                break;                              // the Firepit's gates only
         {
             float toward = std::atan2(CENTER.GetPositionY() - gate.GetPositionY(),
                 CENTER.GetPositionX() - gate.GetPositionX());
@@ -1846,6 +1948,7 @@ private:
                 place(GO_LAVA_PILLAR, gate.GetPositionX() + GATE_PILLAR_SPREAD * std::cos(across),
                     gate.GetPositionY() + GATE_PILLAR_SPREAD * std::sin(across), toward);
             }
+        }
         }
     }
 
@@ -1884,6 +1987,98 @@ private:
         }
         if (n)
             Announce("The boss wave is cleared: the fallen rise again!", true);
+    }
+
+    // ---- The Firepit's fall (wave 105 cleared) -------------------------------------------------------------------
+
+    // The scene: the floor cracks out from the pit, eruptions and quakes, the crowd's roar; at its height the Heroes
+    // are thrown up as it shatters, and they come in high over the Depths, falling slowly into its ring (Descend, on
+    // the world's thread: a new instance of map 761 with everything the run carries).
+    void BeginDescent()
+    {
+        Recover();                                  // the boss wave's clear: the fallen rise to go down with them
+        ClearMechanics();
+        Mod("E");
+        _phase = Phase::DESCENT;
+        _timer = 0;
+        _descentStep = 0;
+        CombatLog::EndSegment(instance, CombatLog::RESULT_CLEARED);
+        CombatLog::EndReport(instance);
+        Announce("Onyxia's fall cracks the Firepit to its roots. The floor is giving way!", true);
+        ModWarn("THE FIREPIT FALLS");
+        Shake(CENTER, 0.0f, SPELL_SHAKE_MEDIUM);
+        Zone(_descentDecals, DECAL_CIRCLE, CENTER, 0.0f, 5.0f, DECAL_DANGER, STYLE_CRACKED);
+        Cheer(100);
+    }
+
+    void DescentTick(uint32 diff)
+    {
+        _timer += diff;
+        _runMs += diff;
+        FxTick();
+        // A ring of cracks a second, each farther out, with eruptions in it.
+        while (_descentStep < DESCENT_CRACKS && _timer >= (_descentStep + 1) * DESCENT_CRACK_MS)
+        {
+            float radius = DESCENT_CRACK_STEP * float(++_descentStep);
+            Zone(_descentDecals, DECAL_RING, CENTER, frand(0.0f, 2.0f * float(M_PI)), radius, DECAL_DANGER,
+                STYLE_CRACKED);
+            for (uint32 i = 0; i < 2 + _descentStep / 2; ++i)
+            {
+                float a = frand(0.0f, 2.0f * float(M_PI)), d = frand(radius - DESCENT_CRACK_STEP, radius);
+                float x = CENTER.GetPositionX() + d * std::cos(a), y = CENTER.GetPositionY() + d * std::sin(a);
+                Queue(Position(x, y, FloorAt(x, y)), _descentStep % 3 ? SPELL_EXPLOSION_SMALL : SPELL_EXPLOSION,
+                    urand(0, 800), SPELL_SHAKE_SMALL);
+            }
+            Cheer(60);
+            if (_descentStep == 4)
+                Announce("The Ring is breaking apart beneath you!", true);
+        }
+        if (_descentStep == DESCENT_CRACKS && _timer >= DESCENT_THROW_MS)
+        {
+            ++_descentStep;
+            Look(CENTER, SPELL_EXPLOSION_HUGE);
+            Shake(CENTER, 0.0f, SPELL_SHAKE_MEDIUM);
+            Announce("THE FIREPIT FALLS! Down into the Depths!", true);
+            for (Player* hero : Living())
+            {
+                hero->CombatStop(true);
+                if (Aura* fall = hero->AddAura(SPELL_SLOW_FALL, hero))
+                {
+                    fall->SetMaxDuration(12000);
+                    fall->SetDuration(12000);
+                }
+                hero->KnockbackFrom(CENTER.GetPositionX(), CENTER.GetPositionY(), 4.0f, 16.0f);
+            }
+        }
+        if (_timer < DESCENT_GO_MS)
+            return;
+
+        // Down they go: everyone here, with the run's records and counts (their spoils with them).
+        auto carry = std::make_shared<Carry>();
+        carry->records = _records;
+        carry->runMs = _runMs;
+        carry->kills = _kills;
+        carry->clearedWave = _clearedWave;
+        carry->bossesDown = _bossesDown;
+        carry->majorsDown = _majorsDown;
+        carry->whelpsDown = _whelpsDown;
+        carry->startWave = _setup.carry ? _setup.carry->startWave : _setup.startWave;
+        Setup below;
+        below.startWave = DESCENT_WAVE + 1;
+        below.carry = carry;
+        for (auto const& ref : instance->GetPlayers())
+            if (Player* player = ref.GetSource(); player && !player->IsGameMaster())
+            {
+                below.players.push_back(player->GetGUID());
+                if (auto home = _setup.homes.find(player->GetGUID()); home != _setup.homes.end())
+                    below.homes[player->GetGUID()] = home->second;
+            }
+        DeleteAll(_descentDecals);
+        _descentDecals.clear();
+        _phase = Phase::DESCENDED;
+        _timer = DESCENT_WAIT_MS;
+        std::lock_guard guard(registryLock);
+        descents.push_back(std::move(below));
     }
 
 public:
@@ -6981,6 +7176,11 @@ private:
             _clearedWave = _wave;
             SaveRecords();                          // kept as it goes: a crash or a restart loses none of it
             AchieveWave(living);
+            if (_wave == DESCENT_WAVE && !_depths)
+            {
+                BeginDescent();                     // the Firepit falls: the run goes on in the Depths
+                return;
+            }
         }
         if (clear && !_echoes.empty())
             DismissEchoes();                        // the Echoes go as the wave clears
@@ -7185,7 +7385,7 @@ private:
         SendAddon(player, "RUN," + std::to_string(reached) + ',' + std::to_string(_runMs / 1000) + ','
             + std::to_string(_groupSize) + ',' + std::to_string(_kills) + ','
             + std::to_string(uint32(std::lround((1.0f + GROUP_HEALTH * float(_groupSize - 1)) * 100.0f))) + ','
-            + std::to_string(_setup.startWave));
+            + std::to_string(_setup.carry ? _setup.carry->startWave : _setup.startWave));
         for (auto const& [guid, record] : _records)
             SendAddon(player, "P," + Clean(record.name) + ',' + std::to_string(record.level) + ','
                 + std::to_string(record.peakWave) + ',' + std::to_string(record.peakAlive) + ','
@@ -7200,6 +7400,12 @@ private:
     }
 
     Setup _setup;
+    // The ring (Arena): named as the Firepit's constants were, so every piece of the fight works in either.
+    Position CENTER = FIREPIT_CENTER;
+    float ARENA_RADIUS = FIREPIT_RADIUS, SPAWN_RADIUS_MIN = FIREPIT_SPAWN_MIN, SPAWN_RADIUS_MAX = FIREPIT_SPAWN_MAX;
+    bool _depths = false;                           // the Firepit Depths (Tier 2: waves past DESCENT_WAVE)
+    uint32 _descentStep = 0;                        // the Firepit's fall: its cracks so far
+    std::vector<ObjectGuid> _descentDecals;
     uint32 _groupSize = 1;
     Phase _phase = Phase::WAITING;
     uint32 _timer = 0, _wave = 0, _waveMs = 0, _tickMs = 0, _runMs = 0, _kills = 0;
@@ -7254,7 +7460,7 @@ private:
 
     FirepitInstance* RunOf(Map* map)
     {
-        if (!map || map->GetId() != MAP_FIREPIT || !map->IsDungeon())
+        if (!map || !IsFirepitMap(map->GetId()) || !map->IsDungeon())
             return nullptr;
         InstanceMap* instanceMap = map->ToInstanceMap();
         return instanceMap ? dynamic_cast<FirepitInstance*>(instanceMap->GetInstanceScript()) : nullptr;
@@ -7304,36 +7510,64 @@ private:
         return true;
     }
 
+    // A run's instance made on the map (760 or the Depths' 761), its setup registered, and its Heroes sent in around
+    // the ring's middle (`drop` yards above its floor). From the world's thread.
+    bool OpenRun(uint32 mapId, Setup setup, std::vector<Player*> const& members, float drop)
+    {
+        uint32 instanceId = sMapMgr->GenerateInstanceId();
+        if (!sInstanceSaveMgr->AddInstanceSave(mapId, instanceId, DUNGEON_DIFFICULTY_NORMAL))
+            return false;
+        {
+            std::lock_guard guard(registryLock);
+            for (ObjectGuid const& guid : setup.players)
+                destinations[guid] = instanceId;
+            setups[instanceId] = std::move(setup);
+            firepits.insert(instanceId);
+        }
+        Position const& center = mapId == MAP_DEPTHS ? DEPTHS_CENTER : FIREPIT_CENTER;
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            float angle = 2.0f * float(M_PI) * float(i) / float(members.size());
+            members[i]->TeleportTo(mapId, center.GetPositionX() + ARRIVAL_RADIUS * std::cos(angle),
+                center.GetPositionY() + ARRIVAL_RADIUS * std::sin(angle), center.GetPositionZ() + drop,
+                angle + float(M_PI));
+        }
+        return true;
+    }
+
+    // A run gone down from the Firepit (DescentTick): the Depths opened for those still with it.
+    void Descend(Setup setup)
+    {
+        std::vector<Player*> members;
+        for (ObjectGuid const& guid : setup.players)
+            if (Player* player = ObjectAccessor::FindConnectedPlayer(guid); player && player->IsInWorld())
+                members.push_back(player);
+        if (members.empty())
+            return;
+        if (!OpenRun(MAP_DEPTHS, std::move(setup), members, DESCENT_DROP))
+            for (Player* member : members)
+                ChatHandler(member->GetSession()).SendSysMessage("|cffff7f27The Firepit:|r the Depths could not "
+                    "be opened. Your run ends here.");
+    }
+
     // A new run: its instance made, everyone sent in.
     bool StartRun(Player* leader, uint32 startWave, bool anywhere, std::string& why)
     {
         std::vector<Player*> members;
         if (!Gather(leader, anywhere, members, why))
             return false;
-        uint32 instanceId = sMapMgr->GenerateInstanceId();
-        if (!sInstanceSaveMgr->AddInstanceSave(MAP_FIREPIT, instanceId, DUNGEON_DIFFICULTY_NORMAL))
+        Setup setup;
+        setup.startWave = std::max<uint32>(1, startWave);
+        for (Player* member : members)
+        {
+            setup.players.push_back(member->GetGUID());
+            setup.homes[member->GetGUID()] = member->GetWorldLocation();
+        }
+        // Past wave 105 the run starts below, in the Depths.
+        if (!OpenRun(setup.startWave > DESCENT_WAVE ? MAP_DEPTHS : MAP_FIREPIT, std::move(setup), members, 0.0f))
         {
             why = "The Firepit could not be lit.";
             return false;
-        }
-        {
-            std::lock_guard guard(registryLock);
-            Setup& setup = setups[instanceId];
-            setup.startWave = std::max<uint32>(1, startWave);
-            for (Player* member : members)
-            {
-                setup.players.push_back(member->GetGUID());
-                setup.homes[member->GetGUID()] = member->GetWorldLocation();
-                destinations[member->GetGUID()] = instanceId;
-            }
-            firepits.insert(instanceId);
-        }
-        for (std::size_t i = 0; i < members.size(); ++i)
-        {
-            float angle = 2.0f * float(M_PI) * float(i) / float(members.size());
-            members[i]->TeleportTo(MAP_FIREPIT, CENTER.GetPositionX() + ARRIVAL_RADIUS * std::cos(angle),
-                CENTER.GetPositionY() + ARRIVAL_RADIUS * std::sin(angle), CENTER.GetPositionZ(),
-                angle + float(M_PI));
         }
         return true;
     }
@@ -7571,7 +7805,7 @@ namespace
         {
             // In the Firepit's arena with no run there (the server restarted, or the run ended while they were
             // away): back on their feet, unbound, and home.
-            if (player->GetMapId() != MAP_FIREPIT || RunOf(player->GetMap()))
+            if (!IsFirepitMap(player->GetMapId()) || RunOf(player->GetMap()))
                 return;
             if (!player->IsAlive())
             {
@@ -7677,7 +7911,7 @@ public:
     // from the world's thread (HandleRequest's STRANDED).
     void OnPlayerEnterAll(Map* map, Player* player) override
     {
-        if (map->GetId() != MAP_FIREPIT || player->IsGameMaster() || RunOf(map))
+        if (!IsFirepitMap(map->GetId()) || player->IsGameMaster() || RunOf(map))
             return;
         std::lock_guard guard(registryLock);
         requests.emplace_back(player->GetGUID(), "STRANDED");
@@ -7686,7 +7920,7 @@ public:
     void OnBeforeCreateInstanceScript(InstanceMap* map, InstanceScript** script, bool /*load*/,
         std::string /*data*/, uint32 /*completedEncounterMask*/) override
     {
-        if (map->GetId() != MAP_FIREPIT)
+        if (!IsFirepitMap(map->GetId()))
             return;
         bool ours;
         {
@@ -7725,11 +7959,15 @@ public:
     {
         std::vector<std::pair<ObjectGuid, std::string>> asked;
         std::vector<std::pair<ObjectGuid, uint32>> pending;
+        std::vector<Setup> down;
         {
             std::lock_guard guard(registryLock);
             asked.swap(requests);
             pending.swap(unbinds);
+            down.swap(descents);
         }
+        for (Setup& setup : down)
+            Descend(std::move(setup));
         for (auto const& [guid, request] : asked)
             if (Player* player = ObjectAccessor::FindConnectedPlayer(guid))
                 HandleRequest(player, request);
@@ -7741,17 +7979,20 @@ public:
         for (auto const& [guid, instanceId] : pending)
         {
             Player* player = ObjectAccessor::FindConnectedPlayer(guid);
-            if (player && player->GetMapId() == MAP_FIREPIT && player->GetInstanceId() == instanceId)
+            if (player && IsFirepitMap(player->GetMapId()) && player->GetInstanceId() == instanceId)
                 continue;                               // back in it
             if (player && player->IsBeingTeleported())
             {
                 later.emplace_back(guid, instanceId);   // still on the way out
                 continue;
             }
-            InstancePlayerBind* bind = sInstanceSaveMgr->PlayerGetBoundInstance(guid, MAP_FIREPIT,
-                DUNGEON_DIFFICULTY_NORMAL);
-            if (bind && bind->save && bind->save->GetInstanceId() == instanceId)
-                sInstanceSaveMgr->PlayerUnbindInstance(guid, MAP_FIREPIT, DUNGEON_DIFFICULTY_NORMAL, true, player);
+            for (uint32 mapId : { MAP_FIREPIT, MAP_DEPTHS })
+            {
+                InstancePlayerBind* bind = sInstanceSaveMgr->PlayerGetBoundInstance(guid, mapId,
+                    DUNGEON_DIFFICULTY_NORMAL);
+                if (bind && bind->save && bind->save->GetInstanceId() == instanceId)
+                    sInstanceSaveMgr->PlayerUnbindInstance(guid, mapId, DUNGEON_DIFFICULTY_NORMAL, true, player);
+            }
         }
         if (!later.empty())
         {

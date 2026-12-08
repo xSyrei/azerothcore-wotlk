@@ -19,6 +19,8 @@ holds up to 16 (time of day, value) keys.
   near and thickens to orange, a red sky. Its loading screen: the arena's gate opening on a crowded ring
   (icons/ui/FirepitLoading.png; the 4:3 screen its middle). The server's own copy: titan_firepit.sql (map_dbc, mapdifficulty_dbc) and the
   ac-firepit-map service (docker-compose.yml: map 650's terrain data as the map's).
+- The Firepit Depths (DEPTHS_MAP): Trial of the Crusader's (649: its Directory, so its lower ring, where the run goes
+  on after wave 105) as a dungeon with the Firepit's difficulties and loading screen, under a darker light of its own.
 
 Usage: python3 make_atmosphere.py <dir with original DBCs (Light, LightParams, LightIntBand, LightFloatBand)>
 """
@@ -63,6 +65,17 @@ FIREPIT_COLOURS = {                     # LightIntBand band: colour (all day)
     9: (255, 178, 104), 10: (255, 120, 50),     # sun and its halo (where the sky shows)
 }
 FIREPIT_FOG_END, FIREPIT_FOG_START = 160.0 * 36, 0.2    # the fog's end (yards x 36) and where it starts (its share)
+# The Firepit Depths: Trial of the Crusader's (map 649: its Directory, so its lower ring) as a dungeon (its
+# MapDifficulty rows Trial of the Champion's), the Firepit's loading screen, a darker, nearer light of its own.
+DEPTHS_MAP, DEPTHS_SOURCE_MAP, DEPTHS_NAME = 761, 649, 'The Firepit Depths'
+DEPTHS_COLOURS = {
+    0: (104, 46, 30),                   # ambient: dimmer, deeper red
+    1: (236, 120, 64),                  # diffuse
+    2: (30, 6, 4), 3: (48, 10, 4), 4: (70, 16, 6), 5: (96, 24, 8), 6: (124, 36, 10),
+    7: (96, 30, 10),                    # fog: dark ember
+    9: (255, 150, 80), 10: (220, 90, 30),
+}
+DEPTHS_FOG_END, DEPTHS_FOG_START = 110.0 * 36, 0.1
 WATER_BANDS = {14: BAND_HORIZON, 15: BAND_SKY_LOW, 16: BAND_HORIZON, 17: BAND_SKY_LOW}
 
 
@@ -178,11 +191,12 @@ def appended(data, rows):
     return bytes(data[:20] + body + data[20 + count * size:])
 
 
-def firepit_light(source, params_data, int_data, float_data):
-    """The Firepit's Light, its LightParams (a copy of the default's, a new id past every band's) and their bands."""
-    light = Dbc(Path(source, 'Light.dbc'))
-    params, ints, floats = Dbc.__new__(Dbc), Dbc.__new__(Dbc), Dbc.__new__(Dbc)
-    for dbc, data in ((params, params_data), (ints, int_data), (floats, float_data)):
+def firepit_light(light_data, params_data, int_data, float_data, map_id=FIREPIT_MAP, colours=FIREPIT_COLOURS,
+                  fog=(FIREPIT_FOG_END, FIREPIT_FOG_START)):
+    """A Firepit map's Light, its LightParams (a copy of the default's, a new id past every band's) and their
+    bands."""
+    light, params, ints, floats = Dbc.__new__(Dbc), Dbc.__new__(Dbc), Dbc.__new__(Dbc), Dbc.__new__(Dbc)
+    for dbc, data in ((light, light_data), (params, params_data), (ints, int_data), (floats, float_data)):
         dbc.data = bytearray(data)
         dbc.count, dbc.fields, dbc.size, _ = struct.unpack_from('<4I', dbc.data, 4)
     ids = lambda dbc: [struct.unpack_from('<I', dbc.data, o)[0] for o in dbc.rows()]
@@ -198,10 +212,10 @@ def firepit_light(source, params_data, int_data, float_data):
         source_band = old_ints[FIREPIT_TEMPLATE_PARAMS * 18 - 17 + band]
         row = bytearray(ints.data[source_band[0]:source_band[0] + ints.size])
         struct.pack_into('<I', row, 0, new_params * 18 - 17 + band)
-        if band in FIREPIT_COLOURS:
+        if band in colours:
             struct.pack_into('<I', row, 4, 1)
             struct.pack_into('<16I', row, 8, *([0] * 16))
-            struct.pack_into('<16I', row, 72, *([pack(FIREPIT_COLOURS[band])] * 16))
+            struct.pack_into('<16I', row, 72, *([pack(colours[band])] * 16))
         int_rows.append(bytes(row))
     for band in range(6):
         source_band = old_floats[FIREPIT_TEMPLATE_PARAMS * 6 - 5 + band]
@@ -210,7 +224,7 @@ def firepit_light(source, params_data, int_data, float_data):
         if band in (0, 1):
             struct.pack_into('<I', row, 4, 1)
             struct.pack_into('<16I', row, 8, *([0] * 16))
-            struct.pack_into('<16f', row, 72, *([FIREPIT_FOG_END if band == 0 else FIREPIT_FOG_START] * 16))
+            struct.pack_into('<16f', row, 72, *([fog[0] if band == 0 else fog[1]] * 16))
         float_rows.append(bytes(row))
 
     # Light: id, map, position (x = 17066.666 - world y, y = world z, z = 17066.666 - world x; all x 36), falloff
@@ -221,7 +235,7 @@ def firepit_light(source, params_data, int_data, float_data):
     underwater, _, storm_underwater, death = struct.unpack_from('<4I', default, 4)
     position = (0.0, 0.0, 0.0) if FIREPIT_AT == (0.0, 0.0, 0.0) else ((17066.666 - wy) * 36, wz * 36,
                                                                      (17066.666 - wx) * 36)
-    light_row = struct.pack('<2I5f8I', max(light_ids) + 1, FIREPIT_MAP, *position,
+    light_row = struct.pack('<2I5f8I', max(light_ids) + 1, map_id, *position,
                             FIREPIT_REACH[0] * 36, FIREPIT_REACH[1] * 36, new_params,
                             underwater, new_params, storm_underwater, death, 0, 0, 0)
     return (appended(bytes(light.data), [light_row]), appended(bytes(params.data), [bytes(params_row)]),
@@ -275,6 +289,17 @@ def firepit_map(source):
     row[58] = raw[58]                   # MinimapIconScale, CorpseX, CorpseY: floats as they were
     row[60], row[61] = raw[60], raw[61]
     maps = with_strings(maps, [row], {'name': FIREPIT_NAME})
+    depths = list(next(r for r in rows_of(maps) if r[0] == DEPTHS_SOURCE_MAP))
+    raw = struct.unpack_from('<66f', maps, 20 + rows_of(maps).index(depths) * struct.unpack_from('<I', maps, 12)[0])
+    depths[0] = DEPTHS_MAP
+    depths[2] = 1                       # a dungeon (the raid's own is 2)
+    depths[5] = 'name'
+    depths[22] = 0
+    for i in range(23, 57):
+        depths[i] = 0 if i not in (39, 56) else depths[i]
+    depths[57] = screen_id
+    depths[58], depths[60], depths[61] = raw[58], raw[60], raw[61]
+    maps = with_strings(maps, [depths], {'name': DEPTHS_NAME})
 
     difficulties = Path(source, 'MapDifficulty.dbc').read_bytes()
     next_id = max(r[0] for r in rows_of(difficulties)) + 1
@@ -283,6 +308,12 @@ def firepit_map(source):
         if r[1] == FIREPIT_SOURCE_MAP:
             copy = list(r)
             copy[0], copy[1] = next_id, FIREPIT_MAP
+            copies.append(copy)
+            next_id += 1
+    for r in rows_of(difficulties):
+        if r[1] == FIREPIT_SOURCE_MAP:      # the Depths: a dungeon's difficulties, as the Firepit's
+            copy = list(r)
+            copy[0], copy[1] = next_id, DEPTHS_MAP
             copies.append(copy)
             next_id += 1
     difficulties = with_strings(difficulties, copies, {})
@@ -303,7 +334,10 @@ def main():
         sys.exit(__doc__)
     source = sys.argv[1]
     floats, fogs = float_bands(source)
-    light, params, ints, floats, firepit = firepit_light(source, light_params(source), int_bands(source), floats)
+    light, params, ints, floats, firepit = firepit_light(Path(source, 'Light.dbc').read_bytes(),
+                                                         light_params(source), int_bands(source), floats)
+    light, params, ints, floats, depths = firepit_light(light, params, ints, floats, DEPTHS_MAP, DEPTHS_COLOURS,
+                                                        (DEPTHS_FOG_END, DEPTHS_FOG_START))
     maps, difficulties, screens, screen_id, files = firepit_map(source)
     entries = [
         ('DBFilesClient\\Map.dbc', maps),
@@ -315,7 +349,8 @@ def main():
         ('DBFilesClient\\LightFloatBand.dbc', floats),
         ('DBFilesClient\\LightIntBand.dbc', ints),
     ]
-    print(f'The Firepit: map {FIREPIT_MAP}, LightParams {firepit}, loading screen {screen_id}')
+    print(f'The Firepit: map {FIREPIT_MAP}, LightParams {firepit}, loading screen {screen_id}; the Depths: map '
+          f'{DEPTHS_MAP}, LightParams {depths}')
     OUT.write_bytes(make_mpq.build(entries))
     print(f'Wrote {OUT} (fog pulled in for {fogs} outdoor lights, {OUT.stat().st_size / 2 ** 20:.1f} MB)')
 

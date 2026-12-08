@@ -97,7 +97,7 @@ namespace
     constexpr uint32 MAX_SECONDS = 4 * 3600;            // the longest encounter graphed
     constexpr uint32 KEEP_PER_ACCOUNT = 25;
     constexpr uint32 KEEP_DAYS = 60;
-    constexpr uint32 MAP_FIREPIT = 760;
+    constexpr uint32 MAP_FIREPIT = 760, MAP_DEPTHS = 761;     // the Firepit and its Depths (firepit.cpp)
 
     enum ReportKind : uint8 { REPORT_WORLD, REPORT_DUNGEON, REPORT_FIREPIT, REPORT_RAID };
 
@@ -872,7 +872,8 @@ namespace
             rec.key = key;
             Map* map = player->GetMap();
             rec.mapId = map->GetId();
-            rec.kind = map->GetId() == MAP_FIREPIT ? REPORT_FIREPIT : map->IsRaid() ? REPORT_RAID
+            rec.kind = map->GetId() == MAP_FIREPIT || map->GetId() == MAP_DEPTHS ? REPORT_FIREPIT
+                : map->IsRaid() ? REPORT_RAID
                 : map->IsDungeon() ? REPORT_DUNGEON : REPORT_WORLD;
             if (rec.kind == REPORT_FIREPIT)
                 rec.zone = "The Firepit";
@@ -902,7 +903,7 @@ namespace
     bool Records(Map* map, uint8 mode)
     {
         if (mode == MODE_FIREPIT)
-            return map->GetId() == MAP_FIREPIT;
+            return map->GetId() == MAP_FIREPIT || map->GetId() == MAP_DEPTHS;
         if (mode == MODE_INSTANCES)
             return map->Instanceable();
         return true;
@@ -1309,7 +1310,7 @@ public:
 
     void OnBeforeSetBossState(uint32 /*id*/, EncounterState newState, EncounterState oldState, Map* map) override
     {
-        if (!map || map->GetId() == MAP_FIREPIT || newState == oldState)
+        if (!map || map->GetId() == MAP_FIREPIT || map->GetId() == MAP_DEPTHS || newState == oldState)
             return;
         if (newState == IN_PROGRESS)
             CombatLog::BeginSegment(map, "", CombatLog::SEGMENT_BOSS);

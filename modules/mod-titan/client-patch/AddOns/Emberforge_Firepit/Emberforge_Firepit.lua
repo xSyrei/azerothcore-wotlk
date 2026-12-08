@@ -1141,6 +1141,7 @@ end
 -- Firepit it shows too, its menu offering the way out. The dungeon finder's own uses of it are left as they were.
 
 local FIREPIT_MAP_NAME = "The Firepit"     -- the client patch's Map.dbc (client-patch/hd/make_atmosphere.py)
+local DEPTHS_MAP_NAME = "The Firepit Depths"    -- its lower ring, where the run goes on past wave 105
 local MUSIC = "Interface\\AddOns\\Emberforge_Firepit\\PressurePoint.mp3"  -- the Firepit's own, on a loop inside
 local inside = false
 local eye = MiniMapLFGFrame
@@ -1191,7 +1192,7 @@ local function CheckInside()
     if GetInstanceInfo then
         name, kind = GetInstanceInfo()
     end
-    SetInside(name == FIREPIT_MAP_NAME and kind ~= "none")
+    SetInside((name == FIREPIT_MAP_NAME or name == DEPTHS_MAP_NAME) and kind ~= "none")
 end
 
 local function EyeMenu()

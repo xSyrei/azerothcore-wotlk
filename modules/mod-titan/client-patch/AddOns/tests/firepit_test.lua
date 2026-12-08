@@ -207,6 +207,9 @@ StaticPopupDialogs.EMBERFORGE_FIREPIT_EXIT.OnAccept()
 check(sent[#sent] == "EXIT", "and then asks the server to send you out")
 events.scripts.OnEvent(events, "PLAYER_ENTERING_WORLD")
 check(not MiniMapLFGFrame.shown and not debug.Inside() and not music, "out of the Firepit, the eye and music go")
+instanceName, instanceKind = "The Firepit Depths", "party"
+events.scripts.OnEvent(events, "PLAYER_ENTERING_WORLD")
+check(MiniMapLFGFrame.shown and debug.Inside(), "down in the Depths (past wave 105) is the Firepit too")
 instanceName, instanceKind = "The Firepit", "party"
 events.scripts.OnEvent(events, "PLAYER_ENTERING_WORLD")
 check(MiniMapLFGFrame.shown, "a Hero who logs in inside sees the eye")

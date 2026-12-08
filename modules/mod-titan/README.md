@@ -1276,6 +1276,21 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   `tools/firepit-map.sh <DataDir>`). The arena: centre (746.5, 618.5), floor 54 yards out; the enemies come in on the
   floor around its edge (38-46 yards out: the gates' tunnels are not all walkable). The zone name the client shows
   is still the terrain's own.
+- **The Depths and Tier 2** (761, "The Firepit Depths": `MAP_DEPTHS`, `DESCENT_WAVE`, `BeginDescent`,
+  `DescentTick`, `Descend`, `OpenRun`, `Carry`): wave 105 cleared, the Firepit falls. A 10 sec scene: rings of cracks
+  run out from the pit a second at a time with eruptions and quakes, the crowd roars, then a great blast throws the
+  Heroes up (Slow Fall) and the run goes down. The world's thread opens a new instance of map 761 (Trial of the
+  Crusader's lower ring, where Anub'arak is fought) with everything the run carries (each Hero's record, so the spoils
+  they earned, the kills, the time, the cleared wave and the achievements' counts); they come in high over its ring
+  and fall slowly into it, and wave 106 starts 15 sec later. The old instance lets them go without a fall or a
+  mailed spoil, and ends the run for anyone still there after 30 sec. A run started past wave 105 (the 110
+  checkpoint on) starts down there. Tier 2: every wave past 105 has twice the health and twice the damage
+  (`TIER2_HEALTH`, `TIER2_DAMAGE`, in `WaveHealth` and `WaveDamage`). The map: Map.dbc row with 649's Directory as
+  a dungeon, the Firepit's difficulties and loading screen and a darker light (`make_atmosphere.py`), the server's
+  rows in `titan_firepit.sql`, and `tools/firepit-map.sh` copies map 649's files as 761's. The ring (`Arena`: each
+  instance's own `CENTER`, `ARENA_RADIUS`, `SPAWN_RADIUS_*`): centre (738, 140, 142.2), 48 yards, enemies in 34-42
+  yards out (worked out from Anub'arak's burrows: to be checked in game). No stands or crowd down there; the braziers
+  follow the ring's size. The Firepit add-on knows the map by its name.
 - **The arena dressed**: each run places the client's own fire (`DECOR_RINGS`, game objects 910141-910147): a low
   fire pit in the middle, sixteen Dark Iron braziers along the wall, embers and smoke rising by it, lava pillars at both
   gates (nothing tall or bright where the fighting is). The Heroes arrive around the pit, and

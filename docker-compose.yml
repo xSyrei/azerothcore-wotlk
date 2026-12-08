@@ -180,7 +180,7 @@ services:
     volumes:
       - ${DOCKER_VOL_DATA:-ac-client-data}:/azerothcore/env/dist/data
 
-  # Emberforge: the Firepit's map (760) is map 650's terrain, collision and navigation, copied into the data volume.
+  # Emberforge: the Firepit's maps (760, 761) are maps 650's and 649's terrain, collision and navigation, copied in.
   ac-firepit-map:
     container_name: ac-firepit-map
     image: acore/ac-wotlk-client-data:${DOCKER_IMAGE_TAG:-master}
