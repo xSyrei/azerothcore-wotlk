@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Blazing Champion's Wings
+
+- Clearing the Firepit's wave 105 now earns everyone in the run the **Blazing Champion's Wings**: wings of living
+  flame, bigger than the Seraph Wings, with embers rising off them. Find them in your spellbook's General tab.
+- Onyxia, Queen of the Firepit, has 10 million health when you face her alone.
+
 ## 2026-12-07: Festering Host fixes
 
 - Army of the Dead's Risen Liches are half the size and stand at the back of the pack.

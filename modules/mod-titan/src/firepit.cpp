@@ -95,6 +95,7 @@ namespace
     constexpr uint32 MAP_DEPTHS = 761;                  // the Firepit Depths: Trial of the Crusader's lower ring
                                                         // (the run past wave 105: Tier 2)
     constexpr uint32 DESCENT_WAVE = 105;                // its clear sends the run down into the Depths
+    constexpr uint32 SPELL_BLAZING_WINGS = 94703;   // the Blazing Champion's Wings: clearing wave 105 teaches them
 
     bool IsFirepitMap(uint32 mapId) { return mapId == MAP_FIREPIT || mapId == MAP_DEPTHS; }
     constexpr uint32 MOST_PLAYERS = 10;
@@ -414,6 +415,7 @@ namespace
     constexpr uint32 SPELL_FIREPIT_FALLS = 93966, SPELL_ROYAL_BITE = 93967, SPELL_QUEENS_ROAR = 93968;
     constexpr uint32 SPELL_LANDING_CRUSH = 93969, SPELL_CINDERFALL = 93970, SPELL_BURNING_FLOOR = 93971;
     constexpr float ONYXIA_HEALTH = 3.5f;
+    constexpr uint32 ONYXIA_SOLO_HEALTH = 10000000;    // a lone Hero's Onyxia: 10M outright
     constexpr uint32 ONYXIA_CARNAGE_MS = 600000;
     // Her adds' health, a share of hers (their damage her own multiplier).
     constexpr float WHELP_SHARE = 0.004f, BROODGUARD_SHARE = 0.03f, WARDER_SHARE = 0.03f, EGG_SHARE = 0.0025f;
@@ -3576,7 +3578,16 @@ private:
             _major.biteMs = 9000;
             _major.sweepMs = 15000;
             if (Enemy* own = EnemyOf(boss))
+            {
                 own->health *= ONYXIA_HEALTH;
+                if (_groupSize <= 1)                    // alone: a flat 10M, a ten-minute fight's worth
+                {
+                    own->health = 1.0f;
+                    DungeonScaling::ApplyHealth(boss);
+                    if (boss->GetMaxHealth())
+                        own->health = float(ONYXIA_SOLO_HEALTH) / float(boss->GetMaxHealth());
+                }                                       // (the spawn applies it after)
+            }
         }
         // Onyxia's clock is her own (10 min, every one of her turns); the others' the Carnage clock's.
         _carnageMs = kind == MAJOR_ONYXIA ? ONYXIA_CARNAGE_MS : IsCarnage(_wave) ? CARNAGE_MS : 0;
@@ -5784,6 +5795,19 @@ private:
             FirepitAchievements::Award(living.front(), FirepitAchievements::LAST_ONE_STANDING);
     }
 
+    // Wave 105 cleared: every Hero in the run learns the Blazing Champion's Wings (titan_cosmetics.sql, 94703).
+    void AwardBlazingWings()
+    {
+        for (Player* hero : InRun())
+        {
+            if (hero->HasSpell(SPELL_BLAZING_WINGS))
+                continue;
+            hero->learnSpell(SPELL_BLAZING_WINGS);
+            ChatHandler(hero->GetSession()).SendSysMessage(
+                "|cffff7a1aYou have earned the Blazing Champion's Wings!|r Find them in your spellbook.");
+        }
+    }
+
     // An enemy down: the bosses (the ladder's each), the whelps.
     void AchieveFallen(Creature* enemy)
     {
@@ -7178,6 +7202,7 @@ private:
             AchieveWave(living);
             if (_wave == DESCENT_WAVE && !_depths)
             {
+                AwardBlazingWings();                // the Firepit broken: its champions' wings
                 BeginDescent();                     // the Firepit falls: the run goes on in the Depths
                 return;
             }

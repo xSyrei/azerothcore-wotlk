@@ -86,6 +86,24 @@ SAMPLES = 16                        # keys per loop of a motion
 
 CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T = range(6)
 
+# The Blazing Champion's Wings (the Firepit's wave 105): the same wings ablaze. Five longer, broader tongues of
+# flame a side, licking fast and restless (a quick ripple, a deeper wave), their fire racing out along them and
+# flickering bright and dim, the wings beating harder; embers rise off them in three swarms. Its colors are its
+# visual's (patch_spells.py): a white-gold heart, an orange-red glow.
+BLAZE = {
+    'TENDRILS': [
+        (66, 2.70, 70, 0.50, 0.0, 0.30),
+        (58, 2.55, 66, 0.50, 1.9, 0.13),
+        (50, 2.35, 62, 0.48, 3.4, -0.03),
+        (43, 2.10, 58, 0.44, 0.9, -0.19),
+        (36, 1.80, 52, 0.38, 2.6, -0.33),
+    ],
+    'WAVE': 0.17, 'RIPPLE_MS': 1500, 'RIPPLE': (3.5, 4.5, 5.5, 6.5, 7.5, 8.5), 'RIPPLE_LAG': 1.1,
+    'BREATH_MS': 2600, 'BREATH': 6.5, 'GLOW_MS': 700, 'GLOW_LOW': 0.55, 'CORE_FLOW': -2.4, 'GLOW_FLOW': -1.7,
+    'SPARK_GROUPS': ((16, 1500, 7), (16, 1900, 11), (14, 2400, 3)), 'SPARK_FALL': -1.6, 'SPARK_SIZE': 0.06,
+    'BLOOM': 0.22,
+}
+
 
 def strength(t):
     """A tendril's opacity a share t of the way out: in softly over the first 35%, out over the last 40%."""
@@ -478,7 +496,19 @@ def _spun(images, batches, out_dir, name, client_dir):
     return spun_model(*paths, out_dir, name, client_dir, export=str(gltf), layers=layers, duration=4000)
 
 
-def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE, mode='full'):
+def wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE, mode='full', blaze=False):
+    """The wings (blaze: ablaze, BLAZE's shape and motion for the module's own while they are made)."""
+    if not blaze:
+        return _wings(out_dir, name, client_dir, core, edge, mode)
+    kept = {key: globals()[key] for key in BLAZE}
+    globals().update(BLAZE)
+    try:
+        return _wings(out_dir, name, client_dir, core, edge, mode)
+    finally:
+        globals().update(kept)
+
+
+def _wings(out_dir, name=NAME, client_dir=CLIENT_DIR, core=CORE, edge=EDGE, mode='full'):
     """Writes <name>.m2, its skin and BLPs into out_dir (their textures named for client_dir), in the colors core (the
     tendrils' heart) and edge (their glow); returns their names. mode (in-game test builds): 'full' (the rig,
     tendrils weighted between joints), 'rigid' (each vertex on one bone), 'still' (no bones but the root, nothing

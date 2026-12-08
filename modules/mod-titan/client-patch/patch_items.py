@@ -32,6 +32,7 @@ ITEMS = [
     (910040, 0, 8, -1, 4, 12931, 0, 0),    # Seraph Wings (teaches its spell: Spell_Holy_DivineIntervention's icon)
     (910041, 0, 8, -1, 4, 12931, 0, 0),    # Violet Seraph Wings
     (910042, 0, 8, -1, 4, 12931, 0, 0),    # Crimson Seraph Wings
+    (910043, 0, 8, -1, 4, 12931, 0, 0),    # Blazing Champion's Wings (the Firepit's wave 105)
 ]
 
 # Custom displays: (id, model file, model texture, inventory icon, item group sound, helmet geoset visibility)

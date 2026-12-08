@@ -259,6 +259,10 @@ EFFECTS = {
                           'options': {'core': (1.0, 0.92, 1.0), 'edge': (0.66, 0.32, 1.0)}},
     'SeraphWingsCrimson': {'model': 'Seraph_Wings_Crimson', 'effect': 8952, 'shape': 'wings', 'textures': (),
                            'options': {'core': (1.0, 0.92, 0.82), 'edge': (1.0, 0.18, 0.10)}},
+    # The Blazing Champion's Wings (the Firepit's wave 105): the wings ablaze (angel_wings.py's BLAZE: bigger, faster,
+    # embers rising), a white-gold heart, an orange-red glow.
+    'BlazingWings': {'model': 'Blazing_Champion_Wings', 'effect': 8953, 'shape': 'wings', 'textures': (),
+                     'options': {'core': (1.0, 0.93, 0.6), 'edge': (1.0, 0.32, 0.04), 'blaze': True}},
     # Fiery Brand: retail's Illidari sigil flashing over the target's head for a second
     # (cfx_demonhunter_fierybrand_impactplayername), centered, a little smaller, seen from both sides.
     'FieryBrand': {'model': 'DH_FieryBrand', 'effect': 7114, 'shape': 'model', 'textures': (),
@@ -454,6 +458,8 @@ VISUALS = {
         'state': (16101, {KIT_CHEST: 'SeraphWingsViolet', 'sound': None, 'procs': False})}},
     'SeraphWingsCrimson': {'copy': 72, 'id': 17152, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16102, {KIT_CHEST: 'SeraphWingsCrimson', 'sound': None, 'procs': False})}},
+    'BlazingWings': {'copy': 72, 'id': 17153, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16103, {KIT_CHEST: 'BlazingWings', 'sound': None, 'procs': False})}},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1075,6 +1081,21 @@ SPELLS.append({
     'visual': 'SeraphWingsCrimson',
     'description': 'Unfurl wings of flowing light from your back. Cast again to fold them away.',
     'tooltip': 'Wings of flowing light.',
+    'set': {'Attributes': ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
+            'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
+            'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,
+            'SpellLevel': 1, 'SpellFamilyName': 0},
+    'clear': [1, 2, 3],
+    'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
+                    'TargetA': TARGET_UNIT_CASTER}},
+})
+# The Blazing Champion's Wings (item 910043): earned by clearing the Firepit's wave 105 (src/firepit.cpp teaches it).
+SPELLS.append({
+    'id': 94703, 'copy': 26669, 'name': "Blazing Champion's Wings", 'icon': 'Spell_Fire_Burnout',
+    'visual': 'BlazingWings',
+    'description': 'Unfurl blazing wings of flame from your back, earned by breaking the Firepit. Cast again to fold '
+                   'them away.',
+    'tooltip': 'Wings of living flame.',
     'set': {'Attributes': ATTR0_DO_NOT_LOG, 'AttributesEx3': SPELL_ATTR3_DEATH_PERSISTENT,
             'Category': 0, 'CategoryRecoveryTime': 0, 'RecoveryTime': 0, 'StartRecoveryCategory': 0,
             'StartRecoveryTime': 0, 'PowerType': 0, 'ManaCost': 0, 'DurationIndex': 21, 'BaseLevel': 1,

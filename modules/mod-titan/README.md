@@ -1705,6 +1705,13 @@ turn behind the back, and a few sparks drift down. The wings are a spell effect 
 `client-patch/models/angel_wings.py` at patch build time (`build_patch.py`'s `wings` shape): a skinned M2 of its
 own, everything moving on global sequences (texture scrolls move one whole repeat a loop, so nothing jumps).
 
+The **Blazing Champion's Wings** (spell 94703, item 910043, effect 8953, visual 17153, kit 16103,
+`Spells\Emberforge\Blazing_Champion_Wings.m2`) are the wings ablaze: `angel_wings.py`'s `BLAZE` profile (`blaze`
+option) makes them bigger and longer, faster rippling, a quicker flicker of glow, and embers rising off them instead
+of sparks falling, white-gold at the heart and orange-red at the edge. Every Hero in the run learns them on clearing
+the Firepit's wave 105 (`AwardBlazingWings`, `src/firepit.cpp`); the item is for a GM's hand. They share
+`spell_titan_seraph_wings`, so they take off the Seraph Wings and back.
+
 ## Transmogrification
 `modules/mod-transmog` (AzerothCore's module, added with its history; AGPL-3.0) through a Transmogrifier
 (190010, `npc_transmogrifier`) beside the Keeper of the Ember in Stormwind and Orgrimmar

@@ -20,11 +20,12 @@
 #include "SpellScript.h"
 #include "SpellScriptLoader.h"
 
-// Emberforge cosmetics (titan_cosmetics.sql). Seraph Wings (94700, violet 94701, crimson 94702): taught by their
+// Emberforge cosmetics (titan_cosmetics.sql). Seraph Wings (94700, violet 94701, crimson 94702) and the Blazing
+// Champion's Wings (94703, the Firepit's wave 105): taught by their
 // items, cast to put the wings on, cast again to fold them away; putting on one pair takes off the others.
 namespace
 {
-    constexpr uint32 SPELL_SERAPH_WINGS[] = { 94700, 94701, 94702 };
+    constexpr uint32 SPELL_SERAPH_WINGS[] = { 94700, 94701, 94702, 94703 };
 }
 
 class spell_titan_seraph_wings : public SpellScript

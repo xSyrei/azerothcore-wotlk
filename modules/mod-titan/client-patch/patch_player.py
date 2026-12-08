@@ -239,7 +239,7 @@ SPELLS[[_s['id'] for _s in SPELLS].index(94601)]['set'] = {**RACIAL, 'ProcFlags'
 # The spellbook's class tab (interface/spell_classes.py, build_patch.py), and the spells of no class: the General tab
 # (the Void Elf's racials, the Spellblade's Bind Spell School, the Seraph Wings cosmetics).
 SPELL_CLASSES = {90610: 'ROGUE'}
-GENERAL_SPELLS = set(range(94600, 94606)) | {94510} | set(range(94700, 94703))
+GENERAL_SPELLS = set(range(94600, 94606)) | {94510} | set(range(94700, 94704))
 
 ICONS = [ICON] + [icon for _, _, icon, _ in ROLES] + [PRESTIGE_ICON, POISONS_ICON, SPATIAL_RIFT_ICON, ENTROPIC_ICON,
                                                        CHILL_ICON, CALM_ICON, ETHEREAL_ICON]
