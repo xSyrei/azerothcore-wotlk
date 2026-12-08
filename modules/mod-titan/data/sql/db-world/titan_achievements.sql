@@ -57,6 +57,7 @@ INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Ti
 (5151, -1, -1, 0, 'Boss Hunter', 15103, 25, 15, 0, 45, 0, 0),
 (5152, -1, -1, 0, 'Blazing Vanquisher', 15103, 50, 16, 0, 3819, 0, 0),
 (5153, -1, -1, 0, 'Flamewreath', 15103, 50, 17, 0, 192, 0, 0),
+(5154, -1, -1, 0, 'A Hundred Thousand Fallen', 15103, 50, 18, 0, 2127, 0, 0),
 (5200, -1, -1, 0, 'Realm First! Level 60', 81, 0, 1, 256, 3273, 0, 0),
 (5201, -1, -1, 0, 'Realm First! Firepit Wave 50', 81, 0, 2, 256, 1137, 0, 0),
 (5202, -1, -1, 0, 'Realm First! Firepit Wave 100', 81, 0, 3, 256, 3819, 0, 0),

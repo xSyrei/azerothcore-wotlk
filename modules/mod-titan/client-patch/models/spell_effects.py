@@ -84,13 +84,14 @@ def body_trail(texture, out_dir, name, client_dir, height=0.8, **options):
 
 
 def ribbon_trail(texture, out_dir, name, client_dir, above, below, turn, duration=600, lifetime=0.25,
-                 edges_per_second=50.0, color=(1.0, 1.0, 1.0)):
+                 edges_per_second=50.0, color=(1.0, 1.0, 1.0), position=(0.0, 0.0, 0.0)):
     """Write <name>.m2, <name>00.skin and <name>.blp into out_dir.
 
     above, below: yards the ribbon spans along its bone's Z axis, turned by the quaternion turn.
     duration: milliseconds of each of the two animations; the kit removes the model when they are
     done. lifetime: seconds each stretch of trail lasts before it fades. color: red, green, blue
-    (0 to 1) the texture is tinted with, for gray textures.
+    (0 to 1) the texture is tinted with, for gray textures. position: yards (x, y, z) the ribbon's middle sits from
+    the attachment.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -125,10 +126,10 @@ def ribbon_trail(texture, out_dir, name, client_dir, above, below, turn, duratio
     replaceable_lookup = blob.array('h', [-1])
     materials_ref = blob.array('HH', [(UNLIT | TWO_SIDED | NO_DEPTH_WRITE, BLEND_ALPHA)])
 
-    ribbon = _ribbon_record(blob, 0, (0.0, 0.0, 0.0), above, below, edges_per_second, lifetime, color, 0, 0)
+    ribbon = _ribbon_record(blob, 0, tuple(position), above, below, edges_per_second, lifetime, color, 0, 0)
     ribbons_ref = blob.add(ribbon, 1)
 
-    reach = max(above, below)
+    reach = max(above, below) + max(abs(v) for v in position)
     lo, hi = (-reach, -reach, -reach), (reach, reach, reach)
     header = struct.pack('<4sI', b'MD20', 264)
     header += struct.pack('<2I', *name_ref) + struct.pack('<I', 0)

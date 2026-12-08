@@ -7,13 +7,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Titles** for Firepit achievements: **Firepit Challenger** (wave 25), **the Unburnt** (wave 50), **of the
   Firepit** (wave 75), **Pitlord** (wave 100), **of the Depths** (wave 150), **Lord of the Arena** (all six major
   bosses), **Onyxia's Bane** (defeat Onyxia) and **the Queen-Slayer** (defeat Onyxia alone).
-- New feat **Blazing Vanquisher**: land 1,000 killing blows and deal 100 million damage in one run. Its title:
+- New feat **Blazing Vanquisher**: land 100,000 killing blows and deal 1 billion damage in one run. Its title:
   **Blazing Vanquisher**.
 - **Weapon glows**, cosmetic only, one at a time: **Emberglow** (wave 90), **Frostfire Glow** (wave 120) and
   **Searing Glow** (100 Firepit bosses).
-- **Ember Footprints** (1,000 Firepit killing blows): a trail of glowing embers behind you as you walk.
-- New feat **Flamewreath**: clear waves 1 to 130 in one run without anyone falling. It earns the **Flamewreath**, a
-  halo of living flame over your head.
+- **Ember Footprints** (new feat: 100,000 Firepit killing blows): a trail of glowing embers behind you as you
+  walk.
+- New feat **Flamewreath**: with at least 5 Heroes, clear waves 1 to 130 in one run without anyone falling. It
+  earns the **Flamewreath**, a halo of living flame over your head.
 - Already earned one of these achievements? You get its reward the next time you log in. The cosmetics are in your
   spellbook's General tab: cast to put on, cast again to take off.
 

@@ -267,20 +267,25 @@ EFFECTS = {
     'BlazingWings': {'model': 'Blazing_Champion_Wings', 'effect': 8953, 'shape': 'wings', 'textures': (),
                      'options': {'core': (1.0, 0.93, 0.6), 'edge': (1.0, 0.32, 0.04), 'blaze': True}},
     # Ember Footprints (the Firepit's): a low ribbon of glowing embers left behind the feet as the Hero walks (the
-    # base slot: the model's own frame, Z up, so the ribbon stands 0.3 yards tall; it lives 1.2 seconds).
+    # base slot: the model's own frame, Z up, so the ribbon stands 0.35 yards tall, lifted 0.2 off the ground; it lives
+    # 1.2 seconds).
     'EmberFootprints': {'model': 'FP_EmberFootprints', 'effect': 8954, 'shape': 'ribbon',
                         'textures': ('FP_Cosmetics/EmberFootprints_Trail',),
-                        'options': {'above': 0.3, 'below': 0.0, 'turn': (0.0, 0.0, 0.0, 1.0), 'lifetime': 1.2,
-                                    'edges_per_second': 20.0}},
-    # Flamewreath (the Firepit's deathless run): a halo of fire over the head (the head slot), a white-hot ring
-    # over a ring of flame tongues, the two turning against each other and breathing.
-    'Flamewreath': {'model': 'FP_Flamewreath', 'effect': 8955, 'shape': 'zone',
-                    'textures': ('FP_Cosmetics/Flamewreath_Ring', 'FP_Cosmetics/Flamewreath_Flames'),
+                        'options': {'above': 0.35, 'below': 0.0, 'turn': (0.0, 0.0, 0.0, 1.0), 'lifetime': 1.2,
+                                    'edges_per_second': 20.0, 'position': (0.0, 0.0, 0.2)}},
+    # Flamewreath (the Firepit's deathless run): a halo of fire over the head (the head slot): a thin golden ring
+    # lying flat, turning, and small flames standing up all around it (the runes' fire flipbooks, RUNE_VFX: soft
+    # wisps flickering, thin tongues licking up through them), circling with it.
+    'Flamewreath': {'model': 'FP_Flamewreath', 'effect': 8955, 'shape': 'mist',
+                    'textures': ('FP_Cosmetics/Flamewreath_Ring', 'RUNE_VFX/fire_wisps_2x2',
+                                 'RUNE_VFX/fire_tongues_4x4'),
                     'options': {'layers': (
-                        {'texture': 1, 'size': 1.0, 'height': 0.42, 'turn': -5.0, 'tint': (1.0, 0.38, 0.06),
-                         'alpha': 0.9, 'blend': BLEND_ADD, 'pulse': (1.3, 0.6)},
-                        {'texture': 0, 'size': 0.75, 'height': 0.43, 'turn': 8.0, 'tint': (1.0, 0.82, 0.4),
-                         'blend': BLEND_ADD, 'pulse': (2.1, 0.75)})}},
+                        {'texture': 0, 'flat': True, 'spots': ((0.0, 0.0, 0.4, 0.6, 0.0),),
+                         'tint': (1.0, 0.78, 0.36), 'alpha': 0.95, 'turn': 8.0, 'pulse': 2.2},
+                        {'texture': 1, 'sheet': (2, 2), 'flip': 0.32, 'tint': (1.0, 0.42, 0.12), 'alpha': 0.8,
+                         'turn': 6.0, 'pulse': 0, 'cards': tuple((0.235, 0.46, 0.2) for _ in range(9))},
+                        {'texture': 2, 'sheet': (4, 4), 'flip': 0.9, 'tint': (1.0, 0.72, 0.32), 'alpha': 0.9,
+                         'turn': 6.0, 'pulse': 0, 'cards': tuple((0.235, 0.47, 0.16) for _ in range(9))})}},
     # Fiery Brand: retail's Illidari sigil flashing over the target's head for a second
     # (cfx_demonhunter_fierybrand_impactplayername), centered, a little smaller, seen from both sides.
     'FieryBrand': {'model': 'DH_FieryBrand', 'effect': 7114, 'shape': 'model', 'textures': (),

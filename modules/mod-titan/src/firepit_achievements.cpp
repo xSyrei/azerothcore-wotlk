@@ -16,6 +16,7 @@
  */
 
 #include "firepit_achievements.h"
+#include "AccountMgr.h"
 #include "AchievementMgr.h"
 #include "DatabaseEnv.h"
 #include "DBCStores.h"
@@ -55,8 +56,11 @@ namespace
     constexpr uint32 LORD_OF_THE_FIREPIT = 5129, REALM_FIRST_LORD = 5206;
 
     WaveAward const RUNS[] = { { 10, 5146 }, { 50, 5147 } };
-    WaveAward const KILLS[] = { { 1000, 5148 }, { 10000, 5149 } };
+    WaveAward const KILLS[] = { { 1000, 5148 }, { 10000, 5149 }, { 100000, 5154 } };
     WaveAward const BOSSES[] = { { 25, 5150 }, { 100, 5151 } };
+
+    // The Blazing Champion's Wings: taught on clearing wave 105 (firepit.cpp), as Dragonfire is earned.
+    constexpr uint32 SPELL_BLAZING_WINGS = 94703, DRAGONFIRE = 5112;
 
     // The achievements' rewards: a title (CharTitles.dbc ids, patch_achievements.py's TITLES, chartitles_dbc) or a
     // cosmetic spell (src/cosmetics.cpp: the weapon glows, Ember Footprints, Flamewreath).
@@ -77,10 +81,10 @@ namespace
         { 5128, 184, 0 },       // Broodmother's End (Onyxia): %s, Onyxia's Bane
         { 5129, 183, 0 },       // Lord of the Firepit (all six majors): %s, Lord of the Arena
         { 5135, 185, 0 },       // Dragonslayer (Onyxia alone): %s the Queen-Slayer
-        { 5148, 0, 94707 },     // A Thousand Fallen (1,000 killing blows): Ember Footprints
         { 5151, 0, 94706 },     // Boss Hunter (100 bosses): Searing Glow
         { 5152, 186, 0 },       // Blazing Vanquisher: Blazing Vanquisher %s
         { 5153, 0, 94708 },     // Flamewreath (a deathless run, waves 1 to 130): Flamewreath
+        { 5154, 0, 94707 },     // A Hundred Thousand Fallen (100,000 killing blows): Ember Footprints
     };
 
     // The achievement's reward for a Hero who has it and not yet its title or spell.
@@ -138,7 +142,6 @@ namespace FirepitAchievements
 
     uint32 GiveAllRewards(Player* player)
     {
-        constexpr uint32 SPELL_BLAZING_WINGS = 94703;       // the wave 105 clear's (firepit.cpp), no achievement's
         uint32 given = 0;
         for (Reward const& reward : REWARDS)
         {
@@ -160,6 +163,35 @@ namespace FirepitAchievements
             ++given;
         }
         return given;
+    }
+
+    uint32 TakeUnearnedRewards(Player* player)
+    {
+        uint32 taken = 0;
+        auto take = [player, &taken](uint32 spell)
+        {
+            if (!player->HasSpell(spell))
+                return;
+            player->RemoveAurasDueToSpell(spell);
+            player->removeSpell(spell, SPEC_MASK_ALL, false);
+            ++taken;
+        };
+        for (Reward const& reward : REWARDS)
+        {
+            if (player->HasAchieved(reward.achievement))
+                continue;
+            if (CharTitlesEntry const* title = reward.title ? sCharTitlesStore.LookupEntry(reward.title) : nullptr)
+                if (player->HasTitle(title))
+                {
+                    player->SetTitle(title, true);
+                    ++taken;
+                }
+            if (reward.spell)
+                take(reward.spell);
+        }
+        if (!player->HasAchieved(DRAGONFIRE))
+            take(SPELL_BLAZING_WINGS);
+        return taken;
     }
 
     void WaveCleared(Player* player, uint32 wave, uint32 groupSize)
@@ -258,6 +290,15 @@ public:
         for (Reward const& reward : REWARDS)
             if (player->HasAchieved(reward.achievement))
                 GiveReward(player, reward.achievement);
+        // Ember Footprints were briefly A Thousand Fallen's reward: theirs only who have A Hundred Thousand Fallen
+        // (a GM keeps a tester's, .firepit rewards).
+        constexpr uint32 SPELL_EMBER_FOOTPRINTS = 94707, HUNDRED_THOUSAND_FALLEN = 5154;
+        if (player->HasSpell(SPELL_EMBER_FOOTPRINTS) && !player->HasAchieved(HUNDRED_THOUSAND_FALLEN)
+            && AccountMgr::IsPlayerAccount(player->GetSession()->GetSecurity()))
+        {
+            player->RemoveAurasDueToSpell(SPELL_EMBER_FOOTPRINTS);
+            player->removeSpell(SPELL_EMBER_FOOTPRINTS, SPEC_MASK_ALL, false);
+        }
     }
 
     void OnPlayerLogout(Player* player) override

@@ -109,9 +109,11 @@ ACHIEVEMENTS = [
     (5151, FEATS, 25, 45, 'Boss Hunter', 'Defeat 100 bosses in the Firepit.', 0),
     # The pit's crowns: one run each.
     (5152, FEATS, 50, 3819, 'Blazing Vanquisher',
-     'Land 1,000 killing blows and deal 100,000,000 damage in one Firepit run.', 0),
+     'Land 100,000 killing blows and deal 1,000,000,000 damage in one Firepit run.', 0),
     (5153, FEATS, 50, 192, 'Flamewreath',
-     'Clear waves 1 to 130 of the Firepit in one run without a single Hero falling.', 0),
+     'With at least 5 Heroes, clear waves 1 to 130 of the Firepit in one run without a single Hero falling.', 0),
+    (5154, FEATS, 50, 2127, 'A Hundred Thousand Fallen',
+     'Land the killing blow on 100,000 enemies in the Firepit.', 0),
     # The realm's firsts (Feats of Strength): one Hero each (a kill's: the whole group in the moment).
     (5200, FEATS_OF_STRENGTH, 0, 3273, 'Realm First! Level 60', 'First Hero on the realm to reach level 60.',
      REALM_FIRST_REACH),
@@ -143,7 +145,7 @@ TITLES = [
     (186, 151, 'Blazing Vanquisher %s', 5152),
 ]
 # Cosmetic spells (src/cosmetics.cpp), by the achievement granting each.
-COSMETICS = {5110: 'Emberglow', 5113: 'Frostfire Glow', 5148: 'Ember Footprints', 5151: 'Searing Glow',
+COSMETICS = {5110: 'Emberglow', 5113: 'Frostfire Glow', 5154: 'Ember Footprints', 5151: 'Searing Glow',
              5153: 'Flamewreath'}
 
 

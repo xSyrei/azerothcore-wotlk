@@ -5757,12 +5757,13 @@ private:
     }
 
     // A wave cleared: its waves' achievements for everyone in the run, and the run's feats of the moment: Blazing
-    // Vanquisher (a Hero's 1,000 killing blows and 100,000,000 damage in the run), Flamewreath (the run begun at
-    // wave 1 and wave 130 cleared with no Hero ever fallen, the Depths' half included: the records come down).
+    // Vanquisher (a Hero's 100,000 killing blows and 1,000,000,000 damage in the run), Flamewreath (a run of 5 Heroes
+    // or more, begun at wave 1, wave 130 cleared with no Hero ever fallen, the Depths' half included: the records
+    // come down).
     void AchieveWave(std::vector<Player*> const& living)
     {
-        constexpr uint32 VANQUISHER_KILLS = 1000, FLAMEWREATH_WAVE = 130;
-        constexpr uint64 VANQUISHER_DAMAGE = 100000000;
+        constexpr uint32 VANQUISHER_KILLS = 100000, FLAMEWREATH_WAVE = 130, FLAMEWREATH_GROUP = 5;
+        constexpr uint64 VANQUISHER_DAMAGE = 1000000000;
         bool fallen = std::any_of(_records.begin(), _records.end(),
             [](auto const& entry) { return entry.second.deaths > 0; });
         uint32 began = _setup.carry ? _setup.carry->startWave : _setup.startWave;
@@ -5771,7 +5772,7 @@ private:
             FirepitAchievements::WaveCleared(hero, _wave, _groupSize);
             if (_wave >= 25 && !fallen)
                 FirepitAchievements::Award(hero, FirepitAchievements::UNTOUCHABLE);
-            if (_wave >= FLAMEWREATH_WAVE && began == 1 && !fallen)
+            if (_wave >= FLAMEWREATH_WAVE && began == 1 && !fallen && _groupSize >= FLAMEWREATH_GROUP)
                 FirepitAchievements::Award(hero, FirepitAchievements::FLAMEWREATH);
             if (Record const* record = RecordOf(hero);
                 record && record->kills >= VANQUISHER_KILLS && record->damage >= VANQUISHER_DAMAGE)
@@ -8227,7 +8228,8 @@ using namespace Acore::ChatCommands;
 
 // .firepit [wave] or .firepit start [wave] (the GM's group, wherever they are, into a fresh run from that wave),
 // .firepit next, .firepit stop, .firepit rewards (every Firepit title and cosmetic, to the GM or the player they
-// target, without the achievements: to test them), and (any player)
+// target, without the achievements: to test them), .firepit resetrewards (takes back those whose achievement they
+// lack), and (any player)
 // .firepit gear <mix> [item level] [titan] [affixed]: a whole Fireforged set with the stat mix named, for
 // themselves (.additem rolls any of the nine).
 class titan_firepit_commands : public CommandScript
@@ -8243,6 +8245,7 @@ public:
             { "next", HandleNext, SEC_GAMEMASTER, Console::No },
             { "stop", HandleStop, SEC_GAMEMASTER, Console::No },
             { "rewards", HandleRewards, SEC_GAMEMASTER, Console::No },
+            { "resetrewards", HandleResetRewards, SEC_GAMEMASTER, Console::No },
             { "gear", HandleGear, SEC_PLAYER, Console::No },       // anyone: a set for themselves
             { "", HandleStart, SEC_GAMEMASTER, Console::No },      // .firepit 105: the same as .firepit start 105
         };
@@ -8272,6 +8275,20 @@ public:
         uint32 given = FirepitAchievements::GiveAllRewards(player);
         handler->SendSysMessage(player->GetName() + ": " + std::to_string(given) + " Firepit rewards given (9 titles, "
             "6 cosmetics in the General tab; already known ones skipped).");
+        return true;
+    }
+
+    static bool HandleResetRewards(ChatHandler* handler)
+    {
+        Player* player = handler->getSelectedPlayerOrSelf();
+        if (!player)
+        {
+            handler->SendSysMessage("No player selected.");
+            return true;
+        }
+        uint32 taken = FirepitAchievements::TakeUnearnedRewards(player);
+        handler->SendSysMessage(player->GetName() + ": " + std::to_string(taken)
+            + " Firepit rewards taken back (those whose achievement they have not earned).");
         return true;
     }
 

@@ -22,7 +22,7 @@
 
 class Player;
 
-// Emberforge's achievements: the Firepit's (5100-5153) and the realm's firsts (5200-5206). Their names, texts,
+// Emberforge's achievements: the Firepit's (5100-5154) and the realm's firsts (5200-5206). Their names, texts,
 // points and icons are client-patch/patch_achievements.py's (the client's tables and titan_achievements.sql's
 // achievement_dbc rows); none has criteria: they are granted here, from the Firepit's moments (firepit.cpp).
 namespace FirepitAchievements
@@ -48,6 +48,10 @@ namespace FirepitAchievements
     // Every reward above (titles and cosmetic spells) and the Blazing Champion's Wings, without the achievements: a
     // GM's test (.firepit rewards). How many were new.
     uint32 GiveAllRewards(Player* player);
+
+    // Takes back every reward whose achievement the Hero has not earned (.firepit resetrewards; the Blazing
+    // Champion's Wings: Dragonfire, wave 105). How many were taken.
+    uint32 TakeUnearnedRewards(Player* player);
 
     // A wave cleared in a run of `groupSize` Heroes: the wave achievements (alone, a pair, three, ten too) and the
     // realm's firsts for it.

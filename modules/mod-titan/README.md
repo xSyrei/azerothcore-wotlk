@@ -1539,16 +1539,16 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   clock kills every Hero standing.
 - **Achievements** (`firepit_achievements.h/.cpp`; their names, texts, points and icons in
   `client-patch/patch_achievements.py`, which writes the client's `Achievement.dbc` and `Achievement_Category.dbc`
-  and `titan_achievements.sql`'s `achievement_dbc` rows): 54 in a category of their own, **The Firepit** (Waves,
-  Bosses, Feats of the Pit; ids 5100-5153), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
+  and `titan_achievements.sql`'s `achievement_dbc` rows): 55 in a category of their own, **The Firepit** (Waves,
+  Bosses, Feats of the Pit; ids 5100-5154), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
   Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all six major bosses). None has
   criteria: the run grants them as they happen (`AchieveWave`, `AchieveFallen`, `AchieveMajor`, `AchieveRun`; the
   realm first to the level cap as a Hero levels), a realm first only while the realm has none (the core's
   `IsRealmCompleted`, its kill window for the group). Waves count from wherever the run started (a checkpoint too).
   Lifetime counts (runs, killing blows, bosses, the ladder's bosses) in `titan_firepit_tally`. As the core does,
   accounts of Moderator rank and up never earn realm firsts, and no one earns achievements in GM mode.
-  **Blazing Vanquisher** (5152): a Hero's own 1,000 killing blows and 100,000,000 damage in one run; **Flamewreath**
-  (5153): a run begun at wave 1 clearing wave 130 with no Hero ever fallen (the Depths' half counted: the records come
+  **Blazing Vanquisher** (5152): a Hero's own 100,000 killing blows and 1,000,000,000 damage in one run;
+  **Flamewreath** (5153): a run of 5 Heroes or more begun at wave 1 clearing wave 130 with no Hero ever fallen (the Depths' half counted: the records come
   down). **Titles** (CharTitles 178-186, bits 143-151: the client's `CharTitles.dbc` and `chartitles_dbc` rows, both
   from `patch_achievements.py`'s `TITLES`): Firepit Challenger (wave 25), the Unburnt (50), of the Firepit (75),
   Pitlord (100), of the Depths (150), Lord of the Arena (all six majors), Onyxia's Bane (Onyxia), the Queen-Slayer
@@ -1557,7 +1557,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
   wave), `.firepit next` (the next wave
   now), `.firepit stop` (the run ends), `.firepit rewards` (every Firepit title and cosmetic, and the Blazing
-  Champion's Wings, to the GM or the player they target, without the achievements: to test them). GMs in GM mode do not count as standing: test with `.gm off`.
+  Champion's Wings, to the GM or the player they target, without the achievements: to test them),
+  `.firepit resetrewards` (takes back every one of those whose achievement they have not earned; the wings: wave
+  105's Dragonfire). GMs in GM mode do not count as standing: test with `.gm off`.
 - **Anyone**: `.firepit gear <mix> [item level] [titan]` gives the player a whole Fireforged set with that stat mix
   (`.additem` rolls any of the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate,
   greatsword), tank/champion (plate, sword and shield), elder, eagle, monkey, hunt, bear; its armor, cloak, neck, two
@@ -1735,10 +1737,12 @@ are (`spell_titan_cosmetic_toggle`):
   Berserking 3789) in the visible item's enchantment field, both halves (`spell_titan_weapon_glow`, and the
   `titan_weapon_glows` PlayerScript for weapons put on later); the real enchantments are untouched. The aura ticks
   every 5 seconds to show it again over an enchantment applied meanwhile (the core writes that field directly).
-- **Ember Footprints** (94707, A Thousand Fallen): a low ribbon of glowing embers left behind the feet (effect 8954,
-  visual 17154, kit 16104, base slot; `build_patch.py`'s `ribbon` shape, `spells/FP_Cosmetics/` textures).
-- **Flamewreath** (94708, the Flamewreath achievement): a halo of fire over the head, a white-hot ring over a ring of
-  flame tongues turning against it (effect 8955, visual 17155, kit 16105, head slot; a `zone` model).
+- **Ember Footprints** (94707, A Hundred Thousand Fallen: 100,000 Firepit killing blows): a ribbon of glowing
+  embers left behind the feet, lifted 0.2 yards (effect 8954, visual 17154, kit 16104, base slot; `build_patch.py`'s
+  `ribbon` shape, `spells/FP_Cosmetics/` textures).
+- **Flamewreath** (94708, the Flamewreath achievement): a halo of fire over the head, a thin golden ring lying flat
+  with small flames standing up all around it, the runes' fire flipbooks (effect 8955, visual 17155, kit 16105,
+  head slot; a `mist` model).
 
 ## Transmogrification
 `modules/mod-transmog` (AzerothCore's module, added with its history; AGPL-3.0) through a Transmogrifier
