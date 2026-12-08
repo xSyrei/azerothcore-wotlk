@@ -2,11 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-08: Melee talents that never rolled
+## 2026-12-08: Deep Wounds and Soul Rending fixes
 
 - **Deep Wounds** can now be rolled. Like Trauma, Flurry, Unbridled Wrath and the other talents that trigger off any
   melee swing without naming an ability, it was never offered to anyone. Each now rolls for a Hero who knows an
   ability that strikes with their weapon (Heroic Strike, Mortal Strike, Sinister Strike...).
+- **Soul Rending** now heals off all the damage you deal, from any class's abilities: ranged attacks and shots, damage
+  over time and bleeds, and the damage of runes and procs. Before, it healed only off melee and direct hits, so it
+  mostly worked with Demon Hunter abilities.
 
 ## 2026-12-08: BONEEEEESTO- Well that was awkward
 

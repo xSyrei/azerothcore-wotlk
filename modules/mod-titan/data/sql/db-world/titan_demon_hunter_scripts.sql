@@ -176,3 +176,14 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (90161, 90162);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (90161, 0, 0, 0, 0, 'Infernal Armor'),
 (90162, 0, 0, 0, 0, 'Feast of Souls');
+
+-- Soul Rending (every rank): heals off all the damage a Hero deals, any class's, not only what the talent's own data
+-- covered (melee and direct spell hits, never triggered): ranged attacks and shots, damage over time and bleeds, and
+-- triggered damage (runes' strikes, procs) as well. 0x51154: melee, ranged, spells of every damage class, periodic.
+DELETE FROM `spell_proc` WHERE `SpellId` IN (90241, 90242, 90243);
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(90241, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 100, 0, 0),
+(90242, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 100, 0, 0),
+(90243, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 100, 0, 0);
