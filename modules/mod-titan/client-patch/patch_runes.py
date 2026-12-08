@@ -2547,9 +2547,10 @@ SPELLS += [
 ICONS += ['Spell_Frost_FrozenCore', 'Spell_Frost_FrostNova', 'Spell_Frost_Glacier', 'Ability_Warrior_Shockwave',
           'Spell_Frost_ArcticWinds', 'Spell_Shadow_SoulLeech_3']
 # Onyxia, Queen of the Firepit (wave 105; src/firepit.cpp's Onyxia section): her debuffs on Heroes (Scorched Armor's
-# harder swings and Charred Flesh's burn the server's; the healing cut the aura's own), her brood's fury and shield,
-# her Broodguards' casts (Stoke the Clutch 4 sec, Flame Cleave 2.5 sec: interruptible, their effects the server's),
-# her last cast (20 sec, not to be interrupted), and her blows' names in the log.
+# harder swings and Charred Flesh's burn the server's; the healing cut the aura's own), Brood's Vengeance (her stacks,
+# their effect the server's) and her brood's shield, her Brood Commander's Call of the Brood (a 60 sec channel with
+# Fire Channeling's look, on an egg: not to be interrupted), her Broodguards' Flame Cleave (2.5 sec, interruptible,
+# its effect the server's), her last cast (20 sec, not to be interrupted), and her blows' names in the log.
 AURA_DAMAGE_IMMUNITY = 40
 DURATION_14S = 305                              # SpellDuration.dbc
 _scorched = harmful(93960, 'Scorched Armor', 'Spell_Fire_SoulBurn',
@@ -2566,16 +2567,23 @@ _falls = strike(93966, 'The Firepit Falls', 'Spell_Fire_Volcano', FIRE, 0,
                 'The arena collapses into the pit: everyone still standing dies.')
 _falls['set'].update({'CastingTimeIndex': 8, 'RangeIndex': 1, 'InterruptFlags': 0})
 _falls['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
-_stoke = strike(93964, 'Stoke the Clutch', 'Spell_Fire_Fire', FIRE, 0, 'Stokes a nest: its eggs closer to hatching.')
-_stoke['set'].update({'CastingTimeIndex': 15, 'RangeIndex': 1})
-_stoke['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+FIRE_CHANNELING, DURATION_60S, SPELL_ATTR1_CHANNELED = 45845, 3, 0x4      # Spell.dbc, SpellDuration.dbc
+_call = {'id': 93964, 'copy': FIRE_CHANNELING, 'name': 'Call of the Brood', 'icon': 'INV_Misc_Head_Dragon_Black',
+         'description': 'Calls a clutch of eggs to hatch: when the channel ends, the whelps pour out, and Onyxia grows '
+                        'stronger for every egg left.',
+         'tooltip': '', 'set': {'DurationIndex': DURATION_60S, 'RangeIndex': RANGE_30, 'InterruptFlags': 0,
+                                'ChannelInterruptFlags': 0, 'AuraInterruptFlags': 0, 'SchoolMask': FIRE,
+                                'AttributesEx': SPELL_ATTR1_CHANNELED},
+         'effects': {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_DUMMY, 'BasePoints': 0, 'DieSides': 0,
+                         'TargetA': TARGET_UNIT_TARGET_ANY}}}
 _cleave = strike(93965, 'Flame Cleave', 'Spell_Fire_Flare', FIRE, 0, 'Cleaves fire in a wedge before the Broodguard.')
 _cleave['set'].update({'CastingTimeIndex': 19, 'RangeIndex': 1})
 _cleave['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
 SPELLS += [
-    _scorched, _charred, _stoke, _cleave, _falls,
-    buff(93962, "Hatchling's Fury", 'INV_Misc_Head_Dragon_Black', 'Attack speed increased by $s1%.', DURATION_20S,
-         {1: aura(AURA_MOD_MELEE_HASTE, 5, 0)}, stacks=6),
+    _scorched, _charred, _call, _cleave, _falls,
+    buff(93962, "Brood's Vengeance", 'INV_Misc_Head_Dragon_Black',
+         'Healed 20% and dealing 20% more damage for every egg that hatched under a Brood Commander\'s call.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 20, 0)}, stacks=100),
     buff(93963, 'Broodshield', 'Spell_Holy_PowerWordBarrier', 'Immune to damage while a Royal Warder guards the nest.',
          DURATION_INFINITE, {1: aura(AURA_DAMAGE_IMMUNITY, 0, ALL_SCHOOLS)}),
     strike(93967, 'Royal Bite', 'Ability_Druid_Mangle2', PHYSICAL),

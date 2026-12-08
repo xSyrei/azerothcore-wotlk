@@ -1519,15 +1519,21 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   while it runs. She stays rooted at the middle facing north on the ground. Baits (`OnyBait`, `OnyLock`): a marked
   Hero (not her tank, unless alone) stands on a lit pad, and at lock its lane (`LaneBlast`: the gates' lane, the
   diagonals, the offset diagonals through the flank pockets) is laid and fires 2 sec later; a dead mark is replaced
-  while 2.5 sec are left (`BaitWatch`). Four nests (`LayNests`; eggs are creatures, 910135, sealed until they hatch:
-  1, 2 or 3 a nest by group size) go Cold, Heating, Hatching (6 sec), Spent (`Heat`, `StartHatch`, `NestsTick`); a
-  diagonal breath heats its two (`LaneNests`), a Broodguard's finished Stoke the Clutch its own
-  (`spell_titan_firepit_stoke`). Her adds (`OnySpawn`, `OnyScale`: a share of her health, her damage,
-  `Enemy::scripted` keeping the tick's Engage off them): Onyxian Whelps (910133) run to her and feed Hatchling's Fury;
-  Onyxian Broodguards (910134: `GuardTick`, Stoke interrupted by an interrupt, stun, taunt or a pull off the nest,
-  then 8 sec fighting; no nest left: Flame Cleave at the middle); Royal Warders (910136: `WarderTick`, Broodshield on
-  their nest's eggs until taunted or moved). Floor fire (`Major::Fire`, `FiresTick`: the rim from phase 3, Crossfire's
-  lane, the Ring of Cinders with its gaps, egg and Royal Hatch fires) burns 12% a second. Her blows are whole
+  while 2.5 sec are left (`BaitWatch`). Four nests (`LayNests`, `LayEgg`; eggs are creatures, 910135, 1, 2 or 3 a
+  nest by group size) stay sealed until a **Brood Commander** (910137, `SpawnCommander`, `CommanderTick`: one at a
+  time, at 0:20, 2:40, the Royal Hatch at 5:05 and 7:40, a late one waiting for the last to fall) walks in to the
+  fullest nest and channels Call of the Brood (93964, 60 sec, Fire Channeling's look, on an egg: `StartRitual`). His
+  nest's eggs open for the call. Kill him (immune to interrupts, stuns, fears, knockbacks and taunts) and it stops
+  (`StopRitual`: the eggs sealed again); break every egg and it fails (`BreakRitual`: he fights on); let it run out
+  (`HatchRitual`) and 20 whelps come for the Heroes, and for each egg left she heals 20% and deals 20% more damage for
+  good (`Avenge`, `Vengeance()`: her blows through `OnyHurt` and `Detonate`, her swings through `Enemy::damage`;
+  Brood's Vengeance, 93962, shows the stacks). Her breath over an egg (a Deep Breath, a missed bait's cone:
+  `BreathEggs`) hatches it at once (4 whelps), and 3 sec later a new egg is laid in its place. Her adds (`OnySpawn`,
+  `OnyScale`: a share of her health, her damage, `Enemy::scripted` keeping the tick's Engage off them): Onyxian
+  Whelps (910133) attack the Heroes; Onyxian Broodguards (910134: `GuardTick`, Flame Cleave in the fight); Royal
+  Warders (910136: `WarderTick`, Broodshield on their nest's eggs until taunted or moved). Floor fire (`Major::Fire`,
+  `FiresTick`: the rim from phase 3, Crossfire's lane, the Ring of Cinders with its gaps, broken eggs' fires) burns
+  12% a second. Her blows are whole
   (`Blast::full`, `OnyHurt`: no role's cut) and leave Charred Flesh (`Blast::charred`, `Char`). The tracker: boss-mod
   bars and warnings, and status lines (`OnyStatus`: EFBM `S`/`Z`). At 9:40 she casts The Firepit Falls; at 10:00 the
   clock kills every Hero standing.

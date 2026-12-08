@@ -394,27 +394,34 @@ namespace
     //   harder, 14 sec); Tail Sweep behind her (2 sec, 30%, knocked south) then Wing Buffet on a flank (2 sec, 30%).
     // - Baits: a Hero marked (not the tank, unless alone) runs to a lit pad; at lock the lane is laid, and it fires
     //   2 sec later, 110%. A miss: her own pick, and worse.
-    // - Nests: Cold, Heating (one heat), Hatching (a second: 6 sec, then every egg left a whelp), Spent. A diagonal
-    //   breath heats its two nests, a Broodguard's finished Stoke the Clutch its own. A killed egg leaves fire 8 sec.
-    // - Her adds scale with her (shares of her health, her damage): Broodguards stoke (4 sec: interrupt, stun, taunt or
-    //   move them off the nest), Royal Warders shield their nest's eggs (taunt or move them), whelps run to her and
-    //   feed her Hatchling's Fury (5% attack speed a stack, six at most, 20 sec).
+    // - Nests: sealed (nothing reaches their eggs) till a Brood Commander's Call of the Brood. One commander at a
+    //   time walks in by a gate to the fullest nest and channels it for 60 sec, plain to see (the channel's fire on
+    //   an egg, his cast bar, the boss mod's bar). Its eggs open: break them. Kill him and the call stops (the eggs
+    //   sealed again, for a later one); break every egg and the call fails (he fights on); let it run out and 20
+    //   whelps come for the Heroes, and for each egg left Onyxia heals 20% of her health and deals 20% more damage
+    //   for the rest of the fight (Brood's Vengeance, a stack an egg). Commanders at 0:20, 2:40, the Royal Hatch
+    //   (5:05) and 7:40. A broken egg leaves fire 8 sec.
+    // - Her breath over an egg (a Deep Breath, a missed bait's cone): it hatches at once (4 whelps), and 3 sec later
+    //   a new egg is laid in its place.
+    // - Her adds scale with her (shares of her health, her damage): Broodguards fight (Flame Cleave), Royal Warders
+    //   shield their nest's eggs (taunt or move them), whelps attack the Heroes.
     // 0:00 The Broodmother: gate baits at 0:42, 1:24, 2:06 (each through the other gate; a Broodguard from the far
     //   one; a miss: a cone at the marked Hero, and a Broodguard from each gate).
-    // 2:25 The Pit Ignites: three flights (2:30, 3:20, 4:10): a diagonal bait (Crossfire: its two nests heated, the
-    //   lane burning till she lands), Landing Crush (60%), then 8 sec of 20% more damage taken. The second brings a
+    // 2:25 The Pit Ignites: three flights (2:30, 3:20, 4:10): a diagonal bait (Crossfire: the lane burning till she
+    //   lands), Landing Crush (60%), then 8 sec of 20% more damage taken. The second brings a
     //   Broodguard, the third Cinderfall.
-    // 4:55 Her Burning Court: the floor's rim burns. The Royal Hatch (5:05): each side's hottest nest cracks, a gate
-    //   bait burns one, the other hatches (Royal Warders shield it). Ring of Cinders (5:40, 6:22, 7:04): a burning
-    //   ring about her, a gate bait, out through the breath's gaps in 3 sec before Queen's Roar (140% inside, 30% out).
+    // 4:55 Her Burning Court: the floor's rim burns. The Royal Hatch (5:05): her commander for the fullest nest, a
+    //   Royal Warder shielding its eggs (and one more to fight, from 7 Heroes), a gate bait. Ring of Cinders (5:40,
+    //   6:22, 7:04): a burning ring about her, a gate bait, out through the breath's gaps in 3 sec before Queen's
+    //   Roar (140% inside, 30% out).
     // 7:30 The Last Breath: Double Deep Breath (7:50, 8:35, 9:20): a gate bait, then a brazier bait whose diagonal
     //   leaves one pale pocket: 2.5 sec to reach it before Queen's Roar (50% in it, 140% anywhere else). A last
     //   Broodguard at 9:15.
     // 9:40 The Firepit Falls: a 20 sec cast; at 10:00 every Hero standing dies.
     constexpr uint32 NPC_ONYXIAN_WHELP = 910133, NPC_BROODGUARD = 910134, NPC_ONYXIAN_EGG = 910135;
-    constexpr uint32 NPC_ROYAL_WARDER = 910136;                                 // titan_firepit.sql
-    constexpr uint32 SPELL_SCORCHED_ARMOR = 93960, SPELL_CHARRED_FLESH = 93961, SPELL_HATCHLINGS_FURY = 93962;
-    constexpr uint32 SPELL_BROODSHIELD = 93963, SPELL_STOKE = 93964, SPELL_FLAME_CLEAVE = 93965;
+    constexpr uint32 NPC_ROYAL_WARDER = 910136, NPC_BROOD_COMMANDER = 910137;   // titan_firepit.sql
+    constexpr uint32 SPELL_SCORCHED_ARMOR = 93960, SPELL_CHARRED_FLESH = 93961, SPELL_BROODS_VENGEANCE = 93962;
+    constexpr uint32 SPELL_BROODSHIELD = 93963, SPELL_CALL_OF_THE_BROOD = 93964, SPELL_FLAME_CLEAVE = 93965;
     constexpr uint32 SPELL_FIREPIT_FALLS = 93966, SPELL_ROYAL_BITE = 93967, SPELL_QUEENS_ROAR = 93968;
     constexpr uint32 SPELL_LANDING_CRUSH = 93969, SPELL_CINDERFALL = 93970, SPELL_BURNING_FLOOR = 93971;
     constexpr float ONYXIA_HEALTH = 3.5f;
@@ -422,22 +429,28 @@ namespace
     constexpr uint32 ONYXIA_CARNAGE_MS = 600000;
     // Her adds' health, a share of hers (their damage her own multiplier).
     constexpr float WHELP_SHARE = 0.004f, BROODGUARD_SHARE = 0.03f, WARDER_SHARE = 0.03f, EGG_SHARE = 0.0025f;
+    constexpr float COMMANDER_SHARE = 0.06f;
+    // The Brood Commanders' calls (the Royal Hatch's its own), their whelps, her vengeance an egg.
+    constexpr uint32 ONY_COMMANDER_AT[] = { 20000, 160000, 460000 };
+    constexpr uint32 RITUAL_MS = 60000, EGG_AGAIN_MS = 3000;
+    constexpr uint8 RITUAL_WHELPS = 20, BREATH_WHELPS = 4;
+    constexpr float VENGEANCE_HEAL = 0.2f, VENGEANCE_DAMAGE = 0.2f;
     // The clock (ms from her entry).
     constexpr uint32 ONY_GATE_AT[] = { 42000, 84000, 126000 };
     constexpr uint32 ONY_FLIGHT_AT[] = { 150000, 200000, 250000 };
     constexpr uint32 ONY_RING_AT[] = { 340000, 382000, 424000 };
     constexpr uint32 ONY_DOUBLE_AT[] = { 470000, 515000, 560000 };
     constexpr uint32 ONY_P2_AT = 145000, ONY_P3_AT = 295000, ONY_HATCH_AT = 305000, ONY_P4_AT = 450000;
-    constexpr uint32 ONY_LAST_GUARD_AT = 555000, ONY_LAST_GUARD_STOKE_AT = 569500, ONY_FALLS_AT = 580000;
-    constexpr uint32 RING_GUARD_LEAD_MS = 2500;         // a ring's Broodguard: in before its bait, to stoke at lock
+    constexpr uint32 ONY_LAST_GUARD_AT = 555000, ONY_FALLS_AT = 580000;
+    constexpr uint32 RING_GUARD_LEAD_MS = 2500;         // a ring's Broodguard: in just before its bait
     constexpr uint32 BAIT_MS = 4000, LOCK_MS = 2000, ROYAL_BAIT_MS = 6000, DOUBLE_BAIT_MS = 5000;
     constexpr uint32 DOUBLE_BAIT_SOLO_MS = 7000, REMARK_LEAST_MS = 2500;
-    constexpr uint32 HATCH_MS = 6000, ROYAL_HATCH_MS = 4000, ROYAL_HATCH_SMALL_MS = 8000, EGG_FIRE_MS = 8000;
-    constexpr uint32 ROYAL_FIRE_MS = 25000, ROAR_DELAY_MS = 3000, POCKET_MS = 2500, DIAG_FIRE_AFTER_MS = 5000;
+    constexpr uint32 EGG_FIRE_MS = 8000;
+    constexpr uint32 ROAR_DELAY_MS = 3000, POCKET_MS = 2500, DIAG_FIRE_AFTER_MS = 5000;
     constexpr uint32 CINDER_MS = 2500, CRUSH_MS = 3000, EXPOSED_MS = 8000, SETTLE_MS = 5000;
     constexpr uint32 BITE_EVERY_MS = 18000, SWEEP_EVERY_MS = 24000, SWEEP_MS = 2000, BUFFET_MS = 2000;
-    constexpr uint32 STOKE_FIGHT_MS = 8000, STOKE_AGAIN_MS = 1500, CLEAVE_EVERY_MS = 10000, ADD_TICK_MS = 250;
-    constexpr uint8 SCORCHED_SWINGS = 2, FURY_MOST = 6, CHARRED_MOST = 4;
+    constexpr uint32 CLEAVE_EVERY_MS = 10000, ADD_TICK_MS = 250;
+    constexpr uint8 SCORCHED_SWINGS = 2, CHARRED_MOST = 4;
     constexpr float SCORCHED_MORE = 1.5f, CHARRED_BURN = 0.0075f;
     constexpr float BREATH_SHARE = 1.1f, RING_SAFE_SHARE = 0.3f, POCKET_SHARE = 0.5f, ROAR_SHARE = 1.4f;
     constexpr float FLOOR_SHARE = 0.12f, BITE_SHARE = 0.35f, SWEEP_SHARE = 0.30f, BUFFET_SHARE = 0.30f;
@@ -445,18 +458,18 @@ namespace
     // The arena's marks (yards).
     constexpr float GATE_PAD_RADIUS = 40.0f, BRAZIER_PAD_RADIUS = 42.0f, POCKET_PAD_RADIUS = 40.0f, PAD_SIZE = 4.5f;
     constexpr float GATE_SPAWN_RADIUS = 49.0f, NEST_DISTANCE = 33.0f, NEST_TILT = 0.30f, NEST_SIZE = 5.0f;
-    constexpr float NEST_PULLED = 8.0f, LANE_GATE_HALF = 9.0f, LANE_DIAG_HALF = 7.0f, DIAG_FIRE_SKIP = 8.0f;
+    constexpr float LANE_GATE_HALF = 9.0f, LANE_DIAG_HALF = 7.0f, DIAG_FIRE_SKIP = 8.0f;
     constexpr float POCKET_OFFSET = 9.0f, POCKET_SIZE = 3.5f, RING_INNER = 13.0f, RING_OUTER = 17.0f;
     constexpr float RING_GAP = 4.5f, RIM_FIRE = 46.0f, CRUSH_RADIUS = 10.0f, CINDER_RADIUS = 6.0f;
-    constexpr float ROYAL_FIRE_RADIUS = 9.0f, EGG_FIRE_RADIUS = 3.0f, CONSUME_REACH = 4.0f, LANDING_CONSUME = 8.0f;
+    constexpr float EGG_FIRE_RADIUS = 3.0f;
     constexpr float SWEEP_REACH = 20.0f, BUFFET_REACH = 20.0f, CLEAVE_REACH = 10.0f, FLY_HEIGHT = 14.0f;
     constexpr float FLY_SPEED = 18.0f, KNOCK_SPEED = 22.0f, KNOCK_UP = 8.0f;
     constexpr uint32 SPELL_LOG_FLAME_BREATH = 18435, SPELL_LOG_TAIL_SWEEP = 68867, SPELL_LOG_WING_BUFFET = 18500;
     constexpr uint32 SPELL_LOG_DEEP_BREATH = 17086;
     enum OnyNest : uint8 { NEST_NW, NEST_SW, NEST_NE, NEST_SE, NESTS };
-    enum OnyNestState : uint8 { NEST_COLD, NEST_HEATING, NEST_HATCHING, NEST_SPENT };
-    enum OnyAdd : uint8 { ADD_WHELP, ADD_GUARD, ADD_WARDER };
-    enum OnyAct : uint8 { ONY_MOVING, ONY_HOLD, ONY_STOKING, ONY_FIGHTING, ONY_CENTER, ONY_SHIELD, ONY_ENGAGED };
+    enum OnyNestState : uint8 { NEST_COLD, NEST_RITUAL, NEST_SPENT };
+    enum OnyAdd : uint8 { ADD_WHELP, ADD_GUARD, ADD_WARDER, ADD_COMMANDER };
+    enum OnyAct : uint8 { ONY_MOVING, ONY_CALLING, ONY_CENTER, ONY_SHIELD, ONY_ENGAGED };
     enum OnySeq : uint8 { SEQ_NONE, SEQ_GATE, SEQ_FLIGHT, SEQ_HATCH, SEQ_RING, SEQ_DOUBLE };
     enum OnyLane : uint8 { LANE_GATES, LANE_D1, LANE_D2, LANE_D1_POCKET, LANE_D2_POCKET };
     enum OnyFire : uint8 { FIRE_TIMED, FIRE_DIAG, FIRE_RING, FIRE_RIM };
@@ -1110,11 +1123,12 @@ namespace
         struct Nest
         {
             Position at;
-            uint8 state = 0, heat = 0, side = 0;        // NEST_*; its gate (0 West, 1 East)
-            uint32 hatchLeft = 0;                       // Hatching: ms left
-            bool royal = false;                         // the Royal Hatch's cracking: its countdown its own
-            bool royalRunning = false;                  // its hatch running in the Royal Hatch (held no more)
+            uint8 state = 0, side = 0;                  // NEST_*; its gate (0 West, 1 East)
+            uint32 ritualLeft = 0;                      // Call of the Brood: ms left
+            uint8 pending = 0;                          // eggs to be laid again (her breath hatched them)
+            uint32 pendingAt = 0;                       // run ms they are laid
             bool whelped = false;                       // a whelp out of it (Egg Smasher: none)
+            ObjectGuid commander;                       // its Brood Commander, calling it
             std::vector<ObjectGuid> eggs, markers;
         };
         struct Add
@@ -1122,8 +1136,6 @@ namespace
             ObjectGuid guid;
             uint8 kind = 0, state = 0, side = 0;        // ADD_*, ONY_*; the gate it came in by
             int8 nest = -1;                             // its nest (-1: none, to the middle)
-            uint32 stateMs = 0;                         // a Broodguard's fight or its next Stoke's wait
-            uint32 holdUntil = 0;                       // fight ms its first Stoke waits for
             uint32 cleaveMs = 0;
             bool cleaving = false;
             Blast cleave;
@@ -1145,7 +1157,8 @@ namespace
         uint8 ringGuards = 0, gateNeed = 2, ringSide = 0, nextSide = 0, burnSide = 0, pocket = 0, lane = 0;
         uint32 seqStart = 0, seqAt = 0, baitLockAt = 0, biteMs = 0, sweepMs = 0, buffetMs = 0, fireTickMs = 0;
         uint32 addMs = 0;
-        int8 royalNest[2] = { -1, -1 };
+        uint8 commandersDone = 0, vengeance = 0;        // Brood's Vengeance: eggs hatched under a call
+        float vengeanceBase = 0.0f;                     // her damage before it
         ObjectGuid mark, lastMark;
         std::vector<Position> pads;
         std::vector<uint8> padLanes, padSides;          // each pad's lane, its side
@@ -2496,6 +2509,13 @@ private:
         if (Creature* boss = blast.source ? instance->GetCreature(blast.source) : nullptr)
             if (Enemy const* own = EnemyOf(boss); own && own->boss && !blast.exact)
                 share = std::min(BOSS_GROUND_MOST, share * BossGround(_wave));
+        if (_major.kind == MAJOR_ONYXIA && blast.source && blast.source == _major.guid)
+        {
+            share *= Vengeance();                       // Brood's Vengeance: her blows harder
+            if (blast.log == SPELL_LOG_DEEP_BREATH || blast.log == SPELL_LOG_FLAME_BREATH)
+                if (Creature* her = instance->GetCreature(blast.source))
+                    BreathEggs(her, blast, at);
+        }
         std::vector<Player*> struck;
         for (Player* hero : Living())
             if (InShape(blast, at, hero) && std::abs(hero->GetPositionZ() - at.GetPositionZ()) <= 6.0f
@@ -2569,7 +2589,7 @@ private:
     }
 
     // Whether a Hero stands in a danger's shape (at: where it is centred as it goes off).
-    static bool InShape(Blast const& blast, Position const& at, Player* hero)
+    static bool InShape(Blast const& blast, Position const& at, WorldObject const* hero)
     {
         float dx = hero->GetPositionX() - at.GetPositionX(), dy = hero->GetPositionY() - at.GetPositionY();
         float distance = std::hypot(dx, dy);
@@ -3925,16 +3945,6 @@ private:
         }
     }
 
-    // The two nests a diagonal heats (the gates' lane heats none).
-    static std::vector<uint8> LaneNests(uint8 lane)
-    {
-        if (lane == LANE_D1 || lane == LANE_D1_POCKET)
-            return { NEST_NW, NEST_SE };
-        if (lane == LANE_D2 || lane == LANE_D2_POCKET)
-            return { NEST_NE, NEST_SW };
-        return {};
-    }
-
     // Where a lane meets the circle of `radius` (back: its other end).
     Position LaneEnd(uint8 lane, bool back, float radius) const
     {
@@ -3974,6 +3984,8 @@ private:
     {
         if (!attacker || !hero->IsAlive() || IsProtected(hero))
             return;
+        if (_major.kind == MAJOR_ONYXIA && attacker->GetGUID() == _major.guid)
+            share *= Vengeance();                       // Brood's Vengeance
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
         if (!spell)
             spell = sSpellMgr->GetSpellInfo(SPELL_ERUPTION_LOG);
@@ -4041,11 +4053,10 @@ private:
             nests += std::string("  ") + NEST_NAMES[n] + " ";
             switch (nest.state)
             {
-                case NEST_COLD: nests += nest.royal ? "Cracking" : "Cold"; break;
-                case NEST_HEATING: nests += nest.royal ? "Cracking" : "Heating"; break;
-                case NEST_HATCHING:
-                    nests += "Hatching " + std::to_string((nest.hatchLeft + 999) / 1000) + "s"
-                        + (Held(nest) ? " (held)" : "");
+                case NEST_COLD: nests += std::to_string(nest.eggs.size() + nest.pending) + " eggs"; break;
+                case NEST_RITUAL:
+                    nests += "CALLED " + std::to_string((nest.ritualLeft + 999) / 1000) + "s ("
+                        + std::to_string(nest.eggs.size()) + " eggs)";
                     break;
                 default: nests += "Spent"; break;
             }
@@ -4053,8 +4064,12 @@ private:
         now[2] = nests;
         std::string casts;
         for (Major::Add const& add : _major.adds)
-            if (add.kind == ADD_GUARD && add.state == ONY_STOKING && add.nest >= 0)
-                casts += (casts.empty() ? "Stoking: " : ", ") + std::string(NEST_NAMES[add.nest]);
+            if (add.kind == ADD_COMMANDER && add.nest >= 0)
+                casts = std::string(add.state == ONY_CALLING ? "Brood Commander calling the "
+                    : "Brood Commander to the ") + NEST_NAMES[add.nest] + " nest";
+        if (_major.vengeance)
+            casts += (casts.empty() ? "" : "  |  ") + std::string("Brood's Vengeance x")
+                + std::to_string(_major.vengeance);
         now[3] = casts;
         for (uint8 i = 0; i < now.size(); ++i)
             if (now[i] != _major.status[i])
@@ -4110,6 +4125,22 @@ private:
         }
     }
 
+    // An egg of a nest's: rooted, passive, sealed unless its nest is being called.
+    void LayEgg(Creature* boss, uint8 n, float angle, float distance)
+    {
+        Major::Nest& nest = _major.nests[n];
+        float x = nest.at.GetPositionX() + distance * std::cos(angle);
+        float y = nest.at.GetPositionY() + distance * std::sin(angle);
+        TempSummon* egg = instance->SummonCreature(NPC_ONYXIAN_EGG, Position(x, y, FloorAt(x, y), angle));
+        if (!egg)
+            return;
+        OnyScale(boss, egg, EGG_SHARE);
+        egg->SetReactState(REACT_PASSIVE);
+        egg->SetControlled(true, UNIT_STATE_ROOT);
+        Expose(egg, nest.state == NEST_RITUAL);
+        nest.eggs.push_back(egg->GetGUID());
+    }
+
     void LayNests(Creature* boss)
     {
         for (uint8 n = 0; n < NESTS; ++n)
@@ -4120,23 +4151,12 @@ private:
             nest.at = OnyAt(NestAngle(n), NEST_DISTANCE);
             uint8 count = EggsPerNest();
             for (uint8 e = 0; e < count; ++e)
-            {
-                float a = 2.0f * float(M_PI) * float(e) / float(count) + 0.4f, d = count > 1 ? 1.8f : 0.0f;
-                float x = nest.at.GetPositionX() + d * std::cos(a), y = nest.at.GetPositionY() + d * std::sin(a);
-                TempSummon* egg = instance->SummonCreature(NPC_ONYXIAN_EGG, Position(x, y, FloorAt(x, y), a));
-                if (!egg)
-                    continue;
-                OnyScale(boss, egg, EGG_SHARE);
-                egg->SetReactState(REACT_PASSIVE);
-                egg->SetControlled(true, UNIT_STATE_ROOT);
-                Expose(egg, false);
-                nest.eggs.push_back(egg->GetGUID());
-            }
+                LayEgg(boss, n, 2.0f * float(M_PI) * float(e) / float(count) + 0.4f, count > 1 ? 1.8f : 0.0f);
             PaintNest(n);
         }
     }
 
-    // Its circle: cold blue, heating amber, hatching red, cracking (the Royal Hatch's) arcane; spent: none.
+    // Its circle: sealed blue, called red; spent: none.
     void PaintNest(uint8 n)
     {
         Major::Nest& nest = _major.nests[n];
@@ -4144,84 +4164,157 @@ private:
         nest.markers.clear();
         if (nest.state == NEST_SPENT)
             return;
-        if (nest.state == NEST_HATCHING)
+        if (nest.state == NEST_RITUAL)
             Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_DANGER, STYLE_SWIRL);
-        else if (nest.royal)
-            Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_ARCANE, STYLE_SWIRL);
-        else if (nest.state == NEST_HEATING)
-            Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_SOAK, STYLE_RUNIC);
         else
             Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_FROST, STYLE_PLAIN);
     }
 
-    // A hatching nest's countdown held: in the Royal Hatch (but the chosen nest's own), and in a Double Deep Breath
-    // from its diagonal's impact to the roar.
-    bool Held(Major::Nest const& nest) const
-    {
-        if (_major.seq == SEQ_HATCH)
-            return !nest.royalRunning;
-        return _major.seq == SEQ_DOUBLE && _major.seqStep >= 5;
-    }
-
-    void OpenEggs(Major::Nest& nest)
+    void OpenEggs(Major::Nest& nest, bool open)
     {
         for (ObjectGuid const& guid : nest.eggs)
             if (Creature* egg = instance->GetCreature(guid))
-                Expose(egg, true);
+                Expose(egg, open);
     }
 
-    void StartHatch(uint8 n, uint32 ms)
+    // Call of the Brood begun: the nest's eggs open, 60 sec to break them or kill its caller.
+    void StartRitual(uint8 n, ObjectGuid const& commander)
     {
         Major::Nest& nest = _major.nests[n];
-        nest.state = NEST_HATCHING;
-        nest.hatchLeft = ms;
-        OpenEggs(nest);
+        nest.state = NEST_RITUAL;
+        nest.ritualLeft = RITUAL_MS;
+        nest.commander = commander;
+        OpenEggs(nest, true);
         PaintNest(n);
-        ModBar(std::string("nest") + NEST_NAMES[n], ms, std::string(NEST_NAMES[n]) + " nest hatches",
-            "INV_Misc_Head_Dragon_Black");
-        std::string text = std::string("The ") + NEST_NAMES[n] + " nest is HATCHING: break its eggs!";
+        ModBar(std::string("nest") + NEST_NAMES[n], RITUAL_MS, std::string("Call of the Brood (") + NEST_NAMES[n]
+            + ")", "INV_Misc_Head_Dragon_Black");
+        std::string text = std::string("The Brood Commander calls the ") + NEST_NAMES[n]
+            + " clutch: break its eggs or kill him within 60 sec!";
         Announce(text, true);
         ModWarn(text, "ff3020");
     }
 
-    // A heat hit (a diagonal breath, a finished Stoke): Cold to Heating, Heating to Hatching. A hatching or spent
-    // nest, or one the Royal Hatch has chosen, takes no more.
-    void Heat(uint8 n)
+    // The call stopped (its commander dead): the eggs sealed again, for a later one.
+    void StopRitual(uint8 n)
     {
         Major::Nest& nest = _major.nests[n];
-        if (nest.state == NEST_SPENT || nest.state == NEST_HATCHING || nest.royal)
+        if (nest.state != NEST_RITUAL)
             return;
-        if (++nest.heat >= 2)
-        {
-            StartHatch(n, HATCH_MS);
-            return;
-        }
-        nest.state = NEST_HEATING;
+        nest.state = NEST_COLD;
+        nest.ritualLeft = 0;
+        nest.commander.Clear();
+        OpenEggs(nest, false);
         PaintNest(n);
-        Announce(std::string("The ") + NEST_NAMES[n] + " nest is heating: once more and it hatches!");
+        Mod(std::string("X~nest") + NEST_NAMES[n]);
+        Announce(std::string("The Brood Commander falls: the ") + NEST_NAMES[n] + " clutch goes quiet.", true);
     }
 
-    // Every egg left a whelp, running for her.
-    void HatchNest(Creature* boss, uint8 n)
+    // A call over: its commander, alive, into the fight.
+    void FreeCommander(Major::Nest& nest)
+    {
+        Creature* commander = nest.commander ? instance->GetCreature(nest.commander) : nullptr;
+        nest.commander.Clear();
+        if (!commander || !commander->IsAlive())
+            return;
+        commander->InterruptNonMeleeSpells(false);
+        commander->SetControlled(false, UNIT_STATE_ROOT);
+        if (Major::Add* add = AddOf(commander->GetGUID()))
+        {
+            add->kind = ADD_GUARD;
+            GuardToCenter(*add, commander);
+        }
+    }
+
+    // Every egg of a called clutch broken: the call fails.
+    void BreakRitual(uint8 n)
+    {
+        FreeCommander(_major.nests[n]);
+        Announce(std::string("The ") + NEST_NAMES[n] + " clutch is BROKEN: the Brood Commander's call fails!", true);
+        Spend(n);
+    }
+
+    // The call run out: 20 whelps for the Heroes, her vengeance for each egg left.
+    void HatchRitual(Creature* boss, uint8 n)
     {
         Major::Nest& nest = _major.nests[n];
-        uint32 out = 0;
+        uint32 left = 0;
         for (ObjectGuid const& guid : nest.eggs)
             if (Creature* egg = instance->GetCreature(guid))
             {
                 if (egg->IsAlive())
-                {
-                    SpawnWhelp(boss, egg->GetPosition());
-                    ++out;
-                }
+                    ++left;
                 egg->DespawnOrUnsummon();
             }
         nest.eggs.clear();
-        nest.whelped = nest.whelped || out;
+        nest.pending = 0;
+        for (uint8 i = 0; i < RITUAL_WHELPS; ++i)
+        {
+            float a = frand(0.0f, 2.0f * float(M_PI)), d = frand(1.0f, NEST_SIZE);
+            float x = nest.at.GetPositionX() + d * std::cos(a), y = nest.at.GetPositionY() + d * std::sin(a);
+            SpawnWhelp(boss, Position(x, y, FloorAt(x, y), a));
+        }
+        nest.whelped = true;
+        FreeCommander(nest);
         Spend(n);
-        if (out)
-            Announce(std::to_string(out) + (out == 1 ? " whelp hatches" : " whelps hatch") + " from the "
-                + NEST_NAMES[n] + " nest: stop them before they reach her!", true);
+        Announce(std::to_string(RITUAL_WHELPS) + " whelps pour out of the " + NEST_NAMES[n] + " nest!", true);
+        Avenge(boss, left);
+    }
+
+    float Vengeance() const
+    {
+        return 1.0f + VENGEANCE_DAMAGE * float(_major.vengeance);
+    }
+
+    // Brood's Vengeance: for each egg hatched under a call, 20% of her health back and 20% more damage, for good.
+    void Avenge(Creature* boss, uint32 eggs)
+    {
+        if (!eggs || !boss->IsAlive())
+            return;
+        Enemy* own = EnemyOf(boss);
+        if (own && !_major.vengeance)
+            _major.vengeanceBase = own->damage;
+        _major.vengeance = uint8(std::min<uint32>(100, _major.vengeance + eggs));
+        if (own)
+            own->damage = _major.vengeanceBase * Vengeance();
+        boss->ModifyHealth(int32(float(boss->GetMaxHealth()) * VENGEANCE_HEAL * float(eggs)));
+        boss->SetAuraStack(SPELL_BROODS_VENGEANCE, boss, _major.vengeance);
+        boss->Yell("My children live! You will burn for every one you spared.", LANG_UNIVERSAL);
+        std::string text = std::to_string(eggs) + (eggs == 1 ? " egg" : " eggs") + " hatched: Onyxia heals "
+            + std::to_string(int32(std::lround(VENGEANCE_HEAL * 100.0f * float(eggs)))) + "% and now deals "
+            + std::to_string(int32(std::lround((Vengeance() - 1.0f) * 100.0f))) + "% more damage!";
+        Announce(text, true);
+        ModWarn(text, "ff1010");
+    }
+
+    // Her breath over an egg: it hatches at once (its whelps for the Heroes), and another is laid in its place.
+    void BreathEggs(Creature* boss, Blast const& blast, Position const& at)
+    {
+        uint32 hatched = 0;
+        for (Major::Nest& nest : _major.nests)
+        {
+            if (nest.state == NEST_SPENT)
+                continue;
+            for (auto it = nest.eggs.begin(); it != nest.eggs.end();)
+            {
+                Creature* egg = instance->GetCreature(*it);
+                if (!egg || !egg->IsAlive() || !InShape(blast, at, egg))
+                {
+                    ++it;
+                    continue;
+                }
+                for (uint8 i = 0; i < BREATH_WHELPS; ++i)
+                    SpawnWhelp(boss, egg->GetPosition());
+                egg->DespawnOrUnsummon();
+                it = nest.eggs.erase(it);
+                ++nest.pending;
+                nest.pendingAt = _runMs + EGG_AGAIN_MS;
+                nest.whelped = true;
+                ++hatched;
+            }
+        }
+        if (hatched)
+            Announce(std::string("Her breath hatches ") + std::to_string(hatched) + (hatched == 1 ? " egg" : " eggs")
+                + ": WHELPS! And a new egg is laid for every one.", true);
     }
 
     void Spend(uint8 n)
@@ -4232,30 +4325,15 @@ private:
         if (!nest.whelped)
             ++_major.crushed;
         nest.state = NEST_SPENT;
-        nest.hatchLeft = 0;
-        nest.royal = nest.royalRunning = false;
+        nest.ritualLeft = 0;
+        nest.pending = 0;
+        nest.commander.Clear();
         PaintNest(n);
         Mod(std::string("X~nest") + NEST_NAMES[n]);
     }
 
-    // The Royal Hatch's burn: the clutch gone, no whelps, no patches of fire of the eggs' own.
-    void BurnNest(uint8 n)
-    {
-        Major::Nest& nest = _major.nests[n];
-        for (ObjectGuid const& guid : nest.eggs)
-            if (Creature* egg = instance->GetCreature(guid))
-                egg->DespawnOrUnsummon();
-        nest.eggs.clear();
-        Spend(n);
-        Look(nest.at, SPELL_EXPLOSION);
-        Major::Fire fire;
-        fire.shape = Circle(nest.at, ROYAL_FIRE_RADIUS, FLOOR_SHARE);
-        fire.until = _runMs + ROYAL_FIRE_MS;
-        Zone(fire.markers, DECAL_CIRCLE, nest.at, 0.0f, ROYAL_FIRE_RADIUS, DECAL_DANGER, STYLE_CRACKED);
-        _major.fires.push_back(fire);
-    }
-
-    // Each update: the eggs killed (fire where each fell), the empty nests spent, the countdowns run.
+    // Each update: her breath's eggs laid again, the broken ones gone (fire where each fell), the empty nests spent,
+    // the calls run.
     void NestsTick(Creature* boss, uint32 diff)
     {
         for (uint8 n = 0; n < NESTS; ++n)
@@ -4263,6 +4341,12 @@ private:
             Major::Nest& nest = _major.nests[n];
             if (nest.state == NEST_SPENT)
                 continue;
+            if (nest.pending && _runMs >= nest.pendingAt)
+            {
+                for (; nest.pending; --nest.pending)
+                    LayEgg(boss, n, frand(0.0f, 2.0f * float(M_PI)), nest.eggs.empty() ? 0.0f : 1.8f);
+                Announce(std::string("New eggs are laid in the ") + NEST_NAMES[n] + " nest.");
+            }
             for (auto it = nest.eggs.begin(); it != nest.eggs.end();)
             {
                 Creature* egg = instance->GetCreature(*it);
@@ -4283,46 +4367,36 @@ private:
                 }
                 it = nest.eggs.erase(it);
             }
-            if (nest.eggs.empty())
+            if (nest.eggs.empty() && !nest.pending)
             {
-                Spend(n);
+                if (nest.state == NEST_RITUAL)
+                    BreakRitual(n);
+                else
+                    Spend(n);
                 continue;
             }
-            if (nest.state != NEST_HATCHING || Held(nest))
+            if (nest.state != NEST_RITUAL)
                 continue;
-            if (nest.hatchLeft > diff)
-                nest.hatchLeft -= diff;
+            if (nest.ritualLeft > diff)
+                nest.ritualLeft -= diff;
             else
-                HatchNest(boss, n);
+                HatchRitual(boss, n);
         }
     }
 
-    // The unspent nest on a side nearest a point (-1: none).
-    int8 NearestNest(uint8 side, Position const& from) const
+    // The sealed nest with the most eggs (ties: the first of NW, SW, NE, SE); -1: none.
+    int8 FullestNest() const
     {
         int8 best = -1;
+        std::size_t most = 0;
         for (uint8 n = 0; n < NESTS; ++n)
         {
             Major::Nest const& nest = _major.nests[n];
-            if (nest.side != side || nest.state == NEST_SPENT || nest.eggs.empty())
+            std::size_t eggs = nest.eggs.size() + nest.pending;
+            if (nest.state != NEST_COLD || !eggs || eggs <= most)
                 continue;
-            if (best < 0 || from.GetExactDist2d(&nest.at) < from.GetExactDist2d(&_major.nests[best].at))
-                best = int8(n);
-        }
-        return best;
-    }
-
-    // The hottest unspent nest (of a side, or of both: side 2); ties to the first in NW, SW, NE, SE.
-    int8 HottestNest(uint8 side) const
-    {
-        int8 best = -1;
-        for (uint8 n = 0; n < NESTS; ++n)
-        {
-            Major::Nest const& nest = _major.nests[n];
-            if ((side < 2 && nest.side != side) || nest.state == NEST_SPENT || nest.eggs.empty())
-                continue;
-            if (best < 0 || nest.heat > _major.nests[best].heat)
-                best = int8(n);
+            best = int8(n);
+            most = eggs;
         }
         return best;
     }
@@ -4358,10 +4432,11 @@ private:
         return nullptr;
     }
 
+    // A whelp, straight for the Heroes.
     void SpawnWhelp(Creature* boss, Position const& at)
     {
         if (Creature* whelp = OnySpawn(boss, NPC_ONYXIAN_WHELP, at, WHELP_SHARE, ADD_WHELP, 0))
-            whelp->GetMotionMaster()->MovePoint(1, _major.airborne ? CENTER : boss->GetPosition());
+            Unleash(whelp);
     }
 
     uint32 GuardsAlive() const
@@ -4370,9 +4445,15 @@ private:
             [](Major::Add const& add) { return add.kind == ADD_GUARD; }));
     }
 
-    // A Broodguard through a gate, for the nearest unspent nest its side (nest: one chosen; -1: the middle). A missed
-    // bait's own is skipped past two alive (1-3 Heroes) or three (4-10); the scheduled ones never are.
-    void SpawnGuard(Creature* boss, uint8 side, bool penalty, uint32 holdUntil = 0, int8 nest = -2)
+    bool CommanderAlive() const
+    {
+        return std::any_of(_major.adds.begin(), _major.adds.end(),
+            [](Major::Add const& add) { return add.kind == ADD_COMMANDER; });
+    }
+
+    // A Broodguard through a gate, into the fight. A missed bait's own is skipped past two alive (1-3 Heroes) or
+    // three (4-10); the scheduled ones never are.
+    void SpawnGuard(Creature* boss, uint8 side, bool penalty)
     {
         if (penalty && GuardsAlive() >= (_major.size <= 3 ? 2u : 3u))
             return;
@@ -4381,20 +4462,39 @@ private:
         Creature* guard = OnySpawn(boss, NPC_BROODGUARD, at, BROODGUARD_SHARE, ADD_GUARD, side);
         if (!guard)
             return;
+        GuardToCenter(_major.adds.back(), guard);
+        Announce(std::string("An Onyxian Broodguard charges in from the ") + SideName(side) + " gate!", true);
+    }
+
+    // A Brood Commander through the fullest nest's gate, for that nest (none left: none comes). Nothing but his death
+    // stops his call: no interrupt, stun, fear, knockback or taunt takes him.
+    void SpawnCommander(Creature* boss)
+    {
+        int8 n = FullestNest();
+        if (n < 0)
+            return;
+        uint8 side = _major.nests[n].side;
+        Position at = OnyAt(GateAngle(side), GATE_SPAWN_RADIUS);
+        at.SetOrientation(GateAngle(side) + float(M_PI));
+        Creature* commander = OnySpawn(boss, NPC_BROOD_COMMANDER, at, COMMANDER_SHARE, ADD_COMMANDER, side);
+        if (!commander)
+            return;
         Major::Add& add = _major.adds.back();
-        add.holdUntil = holdUntil;
-        add.nest = nest == -2 ? NearestNest(side, at) : nest;
-        if (add.nest < 0)
-            GuardToCenter(add, guard);
-        else
-        {
-            add.state = ONY_MOVING;
-            guard->GetMotionMaster()->MovePoint(1, _major.nests[add.nest].at);
-        }
-        std::string text = std::string("An Onyxian Broodguard enters from the ") + SideName(side) + " gate"
-            + (add.nest >= 0 ? std::string(" for the ") + NEST_NAMES[add.nest] + " nest: interrupt its Stoke!"
-                : ": no nest left, it heads for the middle.");
+        add.nest = n;
+        add.state = ONY_MOVING;
+        for (uint32 mechanic : { MECHANIC_STUN, MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SILENCE, MECHANIC_INTERRUPT,
+            MECHANIC_KNOCKOUT, MECHANIC_SAPPED, MECHANIC_POLYMORPH, MECHANIC_HORROR, MECHANIC_DISORIENTED,
+            MECHANIC_FREEZE, MECHANIC_BANISH, MECHANIC_CHARM, MECHANIC_SLEEP, MECHANIC_TURN, MECHANIC_GRIP })
+            commander->ApplySpellImmune(0, IMMUNITY_MECHANIC, mechanic, true);
+        commander->ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_TAUNT, true);
+        commander->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_ATTACK_ME, true);
+        commander->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_KNOCK_BACK, true);
+        commander->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_INTERRUPT_CAST, true);
+        commander->GetMotionMaster()->MovePoint(1, _major.nests[n].at);
+        std::string text = std::string("A Brood Commander enters from the ") + SideName(side) + " gate for the "
+            + NEST_NAMES[n] + " nest: kill him or break the eggs!";
         Announce(text, true);
+        ModWarn(text, "ffb020");
     }
 
     // A Royal Warder through a gate for its nest (none: it fights at once).
@@ -4427,15 +4527,6 @@ private:
         Engage(add);
     }
 
-    void Restrain(Creature* add)
-    {
-        if (Enemy* own = EnemyOf(add))
-            own->scripted = true;
-        add->SetReactState(REACT_PASSIVE);
-        add->AttackStop();
-        add->GetMotionMaster()->Clear();
-    }
-
     void GuardToCenter(Major::Add& add, Creature* guard)
     {
         add.state = ONY_CENTER;
@@ -4444,133 +4535,80 @@ private:
         Unleash(guard);
     }
 
-    void GuardFight(Major::Add& add, Creature* guard, bool interrupted)
+    // A Broodguard (or a commander done calling) in the fight: Flame Cleave every 10 sec at whoever it fights.
+    void GuardTick(Major::Add& add, Creature* guard, uint32 elapsed)
     {
-        Mod("X~stoke" + std::to_string(add.guid.GetCounter()));
-        add.state = ONY_FIGHTING;
-        add.stateMs = STOKE_FIGHT_MS;
-        Unleash(guard);
-        if (interrupted)
-            Announce("The Broodguard's Stoke is stopped: it fights for 8 sec.");
-    }
-
-    void Stoke(Major::Add& add, Creature* guard)
-    {
-        guard->StopMoving();
-        guard->GetMotionMaster()->Clear();
-        if (guard->CastSpell(guard, SPELL_STOKE, false) != SPELL_CAST_OK)
+        if (add.cleaving)
         {
-            add.state = ONY_HOLD;
-            add.stateMs = STOKE_AGAIN_MS;
+            if (!guard->HasUnitState(UNIT_STATE_CASTING))
+            {
+                DeleteAll(add.cleave.markers);
+                add.cleave.markers.clear();
+                add.cleaving = false;            // interrupted
+            }
             return;
         }
-        add.state = ONY_STOKING;
-        std::string nest = add.nest >= 0 ? NEST_NAMES[add.nest] : "";
-        ModBar("stoke" + std::to_string(add.guid.GetCounter()), 4000, "Stoke the Clutch (" + nest + ")",
-            "Spell_Fire_Fire");
-        ModWarn("Broodguard stoking the " + nest + " nest: INTERRUPT!", "ffb020");
+        add.cleaveMs = add.cleaveMs > elapsed ? add.cleaveMs - elapsed : 0;
+        if (add.cleaveMs || !guard->GetVictim())
+            return;
+        add.cleaveMs = CLEAVE_EVERY_MS;
+        guard->SetFacingToObject(guard->GetVictim());
+        if (guard->CastSpell(guard, SPELL_FLAME_CLEAVE, false) != SPELL_CAST_OK)
+            return;
+        add.cleave = Circle(guard->GetPosition(), CLEAVE_REACH, CLEAVE_SHARE);
+        add.cleave.shape = SHAPE_CONE;
+        add.cleave.facing = guard->GetAngle(guard->GetVictim());
+        add.cleave.halfArc = float(M_PI) / 4.0f;
+        add.cleave.exact = add.cleave.full = add.cleave.charred = true;
+        add.cleave.source = guard->GetGUID();
+        add.cleave.ms = 2500;
+        add.cleave.log = SPELL_FLAME_CLEAVE;
+        Telegraph(add.cleave);
+        add.cleaving = true;
     }
 
-    void GuardTick(Creature* boss, Major::Add& add, Creature* guard, uint32 elapsed)
+    // A Brood Commander: to his nest, then Call of the Brood on one of its eggs till the call is over (cast again on
+    // another egg if the one he channels on breaks).
+    void CommanderTick(Major::Add& add, Creature* commander)
     {
-        (void)boss;
-        bool taunted = guard->HasAuraType(SPELL_AURA_MOD_TAUNT);
-        Major::Nest const* nest = add.nest >= 0 ? &_major.nests[add.nest] : nullptr;
-        bool lost = !nest || nest->state == NEST_SPENT || nest->eggs.empty();
-        switch (add.state)
+        if (add.nest < 0)
+            return;
+        Major::Nest& nest = _major.nests[add.nest];
+        if (add.state == ONY_MOVING)
         {
-            case ONY_MOVING:
-            case ONY_HOLD:
-                if (lost)
+            if (nest.state != NEST_COLD || (nest.eggs.empty() && !nest.pending))
+            {
+                add.nest = FullestNest();
+                if (add.nest < 0)
                 {
-                    add.nest = NearestNest(add.side, guard->GetPosition());
-                    if (add.nest < 0)
-                    {
-                        GuardToCenter(add, guard);
-                        break;
-                    }
-                    add.state = ONY_MOVING;
-                    guard->GetMotionMaster()->MovePoint(1, _major.nests[add.nest].at);
-                    break;
+                    add.kind = ADD_GUARD;
+                    GuardToCenter(add, commander);
+                    return;
                 }
-                if (taunted)
-                {
-                    GuardFight(add, guard, false);
-                    break;
-                }
-                if (add.state == ONY_MOVING)
-                {
-                    if (guard->GetExactDist2d(&nest->at) > 3.0f)
-                    {
-                        if (guard->GetMotionMaster()->GetCurrentMovementGeneratorType() != POINT_MOTION_TYPE)
-                            guard->GetMotionMaster()->MovePoint(1, nest->at);
-                        break;
-                    }
-                    add.state = ONY_HOLD;
-                    add.stateMs = 0;
-                    guard->StopMoving();
-                }
-                add.stateMs = add.stateMs > elapsed ? add.stateMs - elapsed : 0;
-                if (!add.stateMs && _major.fightMs >= add.holdUntil)
-                    Stoke(add, guard);
-                break;
-            case ONY_STOKING:
-                if (lost)
-                {
-                    guard->InterruptNonMeleeSpells(false);
-                    Mod("X~stoke" + std::to_string(add.guid.GetCounter()));
-                    add.state = ONY_MOVING;
-                    break;
-                }
-                if (taunted || guard->GetExactDist2d(&nest->at) > NEST_PULLED)
-                {
-                    guard->InterruptNonMeleeSpells(false);
-                    GuardFight(add, guard, true);
-                }
-                else if (!guard->HasUnitState(UNIT_STATE_CASTING))
-                    GuardFight(add, guard, true);        // interrupted, stunned, feared
-                break;
-            case ONY_FIGHTING:
-                add.stateMs = add.stateMs > elapsed ? add.stateMs - elapsed : 0;
-                if (add.stateMs)
-                    break;
-                Restrain(guard);
-                add.state = ONY_MOVING;
-                if (!lost)
-                    guard->GetMotionMaster()->MovePoint(1, nest->at);
-                break;
-            case ONY_CENTER:
-                if (add.cleaving)
-                {
-                    if (!guard->HasUnitState(UNIT_STATE_CASTING))
-                    {
-                        DeleteAll(add.cleave.markers);
-                        add.cleave.markers.clear();
-                        add.cleaving = false;            // interrupted
-                    }
-                    break;
-                }
-                add.cleaveMs = add.cleaveMs > elapsed ? add.cleaveMs - elapsed : 0;
-                if (add.cleaveMs || !guard->GetVictim())
-                    break;
-                add.cleaveMs = CLEAVE_EVERY_MS;
-                guard->SetFacingToObject(guard->GetVictim());
-                if (guard->CastSpell(guard, SPELL_FLAME_CLEAVE, false) != SPELL_CAST_OK)
-                    break;
-                add.cleave = Circle(guard->GetPosition(), CLEAVE_REACH, CLEAVE_SHARE);
-                add.cleave.shape = SHAPE_CONE;
-                add.cleave.facing = guard->GetAngle(guard->GetVictim());
-                add.cleave.halfArc = float(M_PI) / 4.0f;
-                add.cleave.exact = add.cleave.full = add.cleave.charred = true;
-                add.cleave.source = guard->GetGUID();
-                add.cleave.ms = 2500;
-                add.cleave.log = SPELL_FLAME_CLEAVE;
-                Telegraph(add.cleave);
-                add.cleaving = true;
-                break;
-            default:
-                break;
+                commander->GetMotionMaster()->MovePoint(1, _major.nests[add.nest].at);
+                return;
+            }
+            if (commander->GetExactDist2d(&nest.at) > 3.0f)
+            {
+                if (commander->GetMotionMaster()->GetCurrentMovementGeneratorType() != POINT_MOTION_TYPE)
+                    commander->GetMotionMaster()->MovePoint(1, nest.at);
+                return;
+            }
+            commander->StopMoving();
+            commander->GetMotionMaster()->Clear();
+            commander->SetControlled(true, UNIT_STATE_ROOT);
+            add.state = ONY_CALLING;
+            StartRitual(uint8(add.nest), add.guid);
         }
+        if (nest.state != NEST_RITUAL || commander->HasUnitState(UNIT_STATE_CASTING))
+            return;
+        for (ObjectGuid const& guid : nest.eggs)
+            if (Creature* egg = instance->GetCreature(guid); egg && egg->IsAlive())
+            {
+                commander->SetFacingToObject(egg);
+                commander->CastSpell(egg, SPELL_CALL_OF_THE_BROOD, true);
+                return;
+            }
     }
 
     void WarderEngage(Major::Add& add, Creature* warder)
@@ -4615,32 +4653,7 @@ private:
                 warder->AddAura(SPELL_BROODSHIELD, egg);
     }
 
-    // A whelp at her: eaten, a stack of Hatchling's Fury.
-    void Feed(Creature* boss, Creature* whelp)
-    {
-        whelp->DespawnOrUnsummon();
-        if (Aura* aura = boss->GetAura(SPELL_HATCHLINGS_FURY))
-        {
-            aura->SetStackAmount(uint8(std::min<uint32>(FURY_MOST, aura->GetStackAmount() + 1u)));
-            aura->RefreshDuration();
-        }
-        else
-            boss->AddAura(SPELL_HATCHLINGS_FURY, boss);
-        Announce("A whelp reaches Onyxia: Hatchling's Fury!");
-    }
-
-    void WhelpTick(Creature* boss, Creature* whelp)
-    {
-        if (!_major.airborne && whelp->GetExactDist2d(boss) <= boss->GetCombatReach() + CONSUME_REACH)
-        {
-            Feed(boss, whelp);
-            return;
-        }
-        if (whelp->GetMotionMaster()->GetCurrentMovementGeneratorType() != POINT_MOTION_TYPE)
-            whelp->GetMotionMaster()->MovePoint(1, _major.airborne ? CENTER : boss->GetPosition());
-    }
-
-    void AddsTick(Creature* boss, uint32 elapsed)
+    void AddsTick(uint32 elapsed)
     {
         for (std::size_t i = 0; i < _major.adds.size();)
         {
@@ -4654,15 +4667,16 @@ private:
                     for (ObjectGuid const& guid : _major.nests[add.nest].eggs)
                         if (Creature* egg = instance->GetCreature(guid))
                             egg->RemoveAurasDueToSpell(SPELL_BROODSHIELD);
-                if (add.kind == ADD_GUARD)
-                    Mod("X~stoke" + std::to_string(add.guid.GetCounter()));
+                if (add.kind == ADD_COMMANDER && add.nest >= 0 && _major.nests[add.nest].commander == add.guid)
+                    StopRitual(uint8(add.nest));
                 _major.adds.erase(_major.adds.begin() + i);
                 continue;
             }
             switch (add.kind)
             {
-                case ADD_WHELP: WhelpTick(boss, creature); break;
-                case ADD_GUARD: GuardTick(boss, add, creature, elapsed); break;
+                case ADD_WHELP: break;                  // a plain enemy: the fight's own Engage
+                case ADD_GUARD: GuardTick(add, creature, elapsed); break;
+                case ADD_COMMANDER: CommanderTick(add, creature); break;
                 default: WarderTick(add, creature); break;
             }
             ++i;
@@ -4967,10 +4981,6 @@ private:
         _major.padMarkers.clear();
         DeleteAll(_major.seqMarkers);
         _major.seqMarkers.clear();
-        for (uint8 n = 0; n < NESTS; ++n)                // held countdowns resume: their bars again
-            if (_major.nests[n].state == NEST_HATCHING)
-                ModBar(std::string("nest") + NEST_NAMES[n], _major.nests[n].hatchLeft,
-                    std::string(NEST_NAMES[n]) + " nest hatches", "INV_Misc_Head_Dragon_Black");
         Settle(SETTLE_MS);
     }
 
@@ -5051,7 +5061,7 @@ private:
             CENTER.GetPositionZ() + FLY_HEIGHT), FLY_SPEED);
     }
 
-    // Her landing: at her middle, on the ground again, every whelp waiting there eaten; 8 sec exposed.
+    // Her landing: at her middle, on the ground again; 8 sec exposed.
     void Landed(Creature* boss)
     {
         _major.airborne = false;
@@ -5064,11 +5074,6 @@ private:
         boss->SetReactState(REACT_AGGRESSIVE);
         Engage(boss);
         _major.exposedUntil = _runMs + EXPOSED_MS;
-        for (Major::Add const& add : _major.adds)
-            if (add.kind == ADD_WHELP)
-                if (Creature* whelp = instance->GetCreature(add.guid); whelp && whelp->IsAlive()
-                    && whelp->GetExactDist2d(&CENTER) <= LANDING_CONSUME)
-                    Feed(boss, whelp);
         for (Major::Fire& fire : _major.fires)
             if (fire.tag == FIRE_DIAG)
                 fire.until = _runMs + DIAG_FIRE_AFTER_MS;
@@ -5095,8 +5100,8 @@ private:
             ModWarn("Cinderfall on " + names + ": move!", "ff5020");
     }
 
-    // The Pit Ignites: a flight pass. Two brazier pads (one each diagonal); Crossfire down the one baited, its two
-    // nests heated, the lane left burning; Landing Crush; 8 sec exposed.
+    // The Pit Ignites: a flight pass. Two brazier pads (one each diagonal); Crossfire down the one baited, the lane
+    // left burning; Landing Crush; 8 sec exposed.
     void FlightStep(Creature* boss, uint8 step)
     {
         switch (step)
@@ -5128,8 +5133,6 @@ private:
                 break;
             }
             case 3:
-                for (uint8 n : LaneNests(_major.lane))
-                    Heat(n);
                 BurnDiagonal(_major.lane);
                 _major.seqAt = _major.seqStart + 9000;
                 break;
@@ -5155,82 +5158,40 @@ private:
         }
     }
 
-    // The Royal Hatch: each side's hottest nest cracks; a gate bait burns one, the other hatches.
+    // The Royal Hatch: her Brood Commander for the fullest nest (one at a time: one already out keeps his own), a
+    // Royal Warder shielding the called nest's eggs (one more to fight, from 7 Heroes), and a gate bait.
     void HatchStep(Creature* boss, uint8 step)
     {
         switch (step)
         {
             case 0:
-                for (uint8 side = 0; side < 2; ++side)
-                {
-                    int8 n = HottestNest(side);
-                    _major.royalNest[side] = n;
-                    if (n < 0)
-                        continue;
-                    _major.nests[n].royal = true;
-                    OpenEggs(_major.nests[n]);
-                    PaintNest(uint8(n));
-                    if (_major.size >= 7)
-                        SpawnWarder(boss, side, n);
-                }
+            {
+                if (!CommanderAlive())
+                    SpawnCommander(boss);
+                int8 n = -1;
+                for (Major::Add const& add : _major.adds)
+                    if (add.kind == ADD_COMMANDER)
+                        n = add.nest;
+                uint8 side = n >= 0 ? _major.nests[n].side : 0;
+                SpawnWarder(boss, side, n);
                 if (_major.size >= 7)
-                    for (uint8 side = 0; side < 2; ++side)
-                        if (_major.royalNest[side] < 0)
-                            SpawnWarder(boss, side, -1);
+                    SpawnWarder(boss, uint8(1 - side), -1);
+                _major.ringSide = uint8(1 - side);
                 OnyBait(boss, GatePads(2), ROYAL_BAIT_MS);
-                Announce("THE ROYAL HATCH: both gates open, her chosen clutches crack! Bait her breath onto one!",
-                    true);
+                Announce("THE ROYAL HATCH: her Brood Commander comes under a Royal Warder's shield! Bait her breath "
+                    "onto a gate pad!", true);
                 _major.seqAt = _major.seqStart + ROYAL_BAIT_MS;
                 break;
+            }
             case 1:
-            {
-                int8 chosen = OnyLock();
-                if (chosen >= 0)
-                    _major.burnSide = _major.padSides[chosen];
-                else                                    // a miss: the side opposite the hottest (ties: West burns)
-                {
-                    auto heat = [this](int8 n) { return n < 0 ? -1 : int32(_major.nests[n].heat); };
-                    int32 west = heat(_major.royalNest[0]), east = heat(_major.royalNest[1]);
-                    _major.burnSide = west > east ? 1 : 0;
-                }
-                uint8 burn = _major.burnSide, keep = uint8(1 - burn);
+                if (OnyLock() < 0)
+                    MissCone(boss);
+                else
+                    OnyBreath(boss, LANE_GATES);
                 boss->Yell("You've kept them warm for me.", LANG_UNIVERSAL);
-                OnyBreath(boss, LANE_GATES);
-                ModWarn(std::string("Burn ") + (burn ? "east" : "west") + ". Pull Warder " + (keep ? "east" : "west")
-                    + ". Eggs now!");
-                if (_major.size >= 4 && _major.size <= 6)
-                    SpawnWarder(boss, _major.royalNest[keep] >= 0 ? keep : burn, _major.royalNest[keep]);
-                _major.seqAt = _major.seqStart + ROYAL_BAIT_MS + LOCK_MS;
+                _major.seqAt = _major.seqStart + ROYAL_BAIT_MS + LOCK_MS + 500;
                 break;
-            }
-            case 2:
-            {
-                uint8 burn = _major.burnSide, keep = uint8(1 - burn);
-                if (_major.royalNest[burn] >= 0)
-                    BurnNest(uint8(_major.royalNest[burn]));
-                uint32 hatch = _major.size <= 3 ? ROYAL_HATCH_SMALL_MS : ROYAL_HATCH_MS;
-                if (int8 n = _major.royalNest[keep]; n >= 0 && _major.nests[n].state != NEST_SPENT)
-                {
-                    _major.nests[n].royalRunning = true;
-                    StartHatch(uint8(n), hatch);
-                }
-                if (_major.size <= 3)
-                    SpawnWarder(boss, _major.royalNest[keep] >= 0 ? keep : burn, _major.royalNest[keep]);
-                _major.ringSide = keep;
-                _major.seqAt = _major.seqStart + ROYAL_BAIT_MS + LOCK_MS + hatch + 500;
-                break;
-            }
             default:
-                for (uint8 n = 0; n < NESTS; ++n)
-                {
-                    Major::Nest& nest = _major.nests[n];
-                    nest.royal = nest.royalRunning = false;
-                    if (nest.state != NEST_HATCHING)
-                        for (ObjectGuid const& guid : nest.eggs)
-                            if (Creature* egg = instance->GetCreature(guid))
-                                Expose(egg, false);
-                    PaintNest(n);
-                }
                 _major.hatchDone = true;
                 EndSeq();
                 break;
@@ -5351,8 +5312,6 @@ private:
                 break;
             }
             case 4:
-                for (uint8 n : LaneNests(_major.lane))
-                    Heat(n);
                 ModBar("roar", POCKET_MS, "Queen's Roar", "Spell_Fire_Fire");
                 ModWarn("Dodge two. Pale pocket. Heal.", "ff3020");
                 _major.seqAt = _major.fightMs + POCKET_MS;
@@ -5425,19 +5384,25 @@ private:
         }
         if (_major.falls)
             return;
-        // A ring's Broodguard (the second and third): in early enough to stoke as its bait locks.
+        // A ring's Broodguard (the second and third): in just before its bait.
         for (uint8 i = 1; i < std::size(ONY_RING_AT); ++i)
             if (!(_major.ringGuards & (1 << i)) && now + RING_GUARD_LEAD_MS >= ONY_RING_AT[i])
             {
                 _major.ringGuards |= uint8(1 << i);
-                SpawnGuard(boss, _major.nextSide, false, ONY_RING_AT[i] + BAIT_MS);
+                SpawnGuard(boss, _major.nextSide, false);
                 _major.nextSide ^= 1;
             }
         if (!_major.lastGuard && now >= ONY_LAST_GUARD_AT)
         {
             _major.lastGuard = true;
-            int8 nest = HottestNest(2);
-            SpawnGuard(boss, nest >= 0 ? _major.nests[nest].side : 1, false, ONY_LAST_GUARD_STOKE_AT, nest);
+            SpawnGuard(boss, _major.nextSide, false);
+        }
+        // Her Brood Commanders (the Royal Hatch's its own): one at a time, a late one waiting for the last to fall.
+        if (_major.commandersDone < std::size(ONY_COMMANDER_AT) && now >= ONY_COMMANDER_AT[_major.commandersDone]
+            && !CommanderAlive())
+        {
+            ++_major.commandersDone;
+            SpawnCommander(boss);
         }
         if (_major.seq)
             return;
@@ -5471,7 +5436,7 @@ private:
         _major.addMs += diff;
         if (_major.addMs >= ADD_TICK_MS)
         {
-            AddsTick(boss, _major.addMs);
+            AddsTick(_major.addMs);
             _major.addMs = 0;
         }
         if (Due(_major.fireTickMs, diff, 1000))
@@ -5923,24 +5888,6 @@ public:
             hero->RemoveAurasDueToSpell(SPELL_SCORCHED_ARMOR);
             _major.scorched.erase(it);
         }
-    }
-
-    // A Broodguard's Stoke the Clutch done (spell_titan_firepit_stoke): its nest a heat hit, its next in a moment.
-    void StokeDone(Unit* caster)
-    {
-        if (_major.kind != MAJOR_ONYXIA)
-            return;
-        Major::Add* add = AddOf(caster->GetGUID());
-        if (!add || add->kind != ADD_GUARD || add->state != ONY_STOKING)
-            return;
-        Mod("X~stoke" + std::to_string(add->guid.GetCounter()));
-        if (add->nest >= 0)
-        {
-            Announce(std::string("A Broodguard stokes the ") + NEST_NAMES[add->nest] + " nest!", true);
-            Heat(uint8(add->nest));
-        }
-        add->state = ONY_HOLD;
-        add->stateMs = STOKE_AGAIN_MS;
     }
 
     // A Broodguard's Flame Cleave done (spell_titan_firepit_flame_cleave): its wedge strikes.
@@ -8456,24 +8403,7 @@ class spell_titan_firepit_flame_wave : public SpellScript
     }
 };
 
-// Onyxia's Broodguards (wave 105): Stoke the Clutch's cast done heats their nest; Flame Cleave's strikes its wedge.
-class spell_titan_firepit_stoke : public SpellScript
-{
-    PrepareSpellScript(spell_titan_firepit_stoke);
-
-    void HandleDummy(SpellEffIndex /*effIndex*/)
-    {
-        if (Unit* caster = GetCaster())
-            if (FirepitInstance* run = RunOf(caster->GetMap()))
-                run->StokeDone(caster);
-    }
-
-    void Register() override
-    {
-        OnEffectHitTarget += SpellEffectFn(spell_titan_firepit_stoke::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
+// Onyxia's Broodguards (wave 105): Flame Cleave's cast done strikes its wedge.
 class spell_titan_firepit_flame_cleave : public SpellScript
 {
     PrepareSpellScript(spell_titan_firepit_flame_cleave);
@@ -8495,7 +8425,6 @@ class spell_titan_firepit_flame_cleave : public SpellScript
 void AddSC_firepit()
 {
     RegisterSpellScript(spell_titan_firepit_flame_wave);
-    RegisterSpellScript(spell_titan_firepit_stoke);
     RegisterSpellScript(spell_titan_firepit_flame_cleave);
     new titan_firepit_map();
     new titan_firepit_world();

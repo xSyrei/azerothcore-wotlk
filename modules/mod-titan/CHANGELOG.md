@@ -2,6 +2,21 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Onyxia's Brood Commanders
+
+- Onyxia's eggs now only hatch one way: a **Brood Commander** walks in from a gate to the fullest nest and channels
+  **Call of the Brood** for 60 seconds. You can see it: fire streams from him into an egg, and his cast bar and the
+  boss-mod bar count it down. One comes at 0:20, 2:40, the Royal Hatch (5:05) and 7:40, never more than one at a time.
+- While he channels, that nest's eggs can be attacked. **Kill him** and the call stops (the eggs seal up again for a
+  later commander). **Break every egg** and the call fails. Interrupts, stuns, fears, knockbacks and taunts don't
+  work on him.
+- If the call finishes, **20 whelps** pour out and come for you, and for **every egg left alive** Onyxia heals 20% of
+  her health and deals 20% more damage for the rest of the fight (Brood's Vengeance).
+- **Her breath over an egg hatches it on the spot** (4 whelps), and a new egg is laid in its place 3 seconds later.
+  Watch where you bait her Double Deep Breath: each pocket's diagonal runs through a nest.
+- Her breaths no longer heat nests, Broodguards no longer stoke them (they just fight), and whelps attack you instead
+  of running to feed her.
+
 ## 2026-12-08: Blazing Champion's Wings
 
 - Clearing the Firepit's wave 105 now earns everyone in the run the **Blazing Champion's Wings**: wings of living

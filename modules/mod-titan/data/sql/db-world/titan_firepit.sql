@@ -115,16 +115,18 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 
 -- Onyxia, Queen of the Firepit (src/firepit.cpp: wave 105, and her turns in the cycle after): a major boss (elite, the
 -- majors' strength, her lair's look scaled to the arena); her adds, their health and damage hers (the script's
--- shares): Onyxian Whelps (hatched from her eggs, running to feed her), Onyxian Broodguards (Stoke the Clutch on her
--- nests), Royal Warders (shielding the Royal Hatch's eggs); her eggs (a Twilight Egg's look: rooted, passive, sealed
--- until they hatch). The old egg object (@ONYXIAN_EGG) no longer laid.
+-- shares): Onyxian Whelps (hatched from her eggs, for the Heroes), Onyxian Broodguards (fighters), Royal Warders
+-- (shielding a called nest's eggs), Brood Commanders (calling a nest to hatch: a Broodguard's look, bigger); her eggs
+-- (a Twilight Egg's look: rooted, passive, sealed until a call). The old egg object (@ONYXIAN_EGG) no longer laid.
 SET @ONYXIA := 910132;
 SET @ONYXIAN_WHELP := 910133;
 SET @LAIR_GUARD := 910134;
 SET @EGG := 910135;
 SET @ROYAL_WARDER := 910136;
+SET @BROOD_COMMANDER := 910137;
 SET @ONYXIAN_EGG := 910148;
-DELETE FROM `creature_template` WHERE `entry` IN (@ONYXIA, @ONYXIAN_WHELP, @LAIR_GUARD, @EGG, @ROYAL_WARDER);
+DELETE FROM `creature_template` WHERE `entry` IN (@ONYXIA, @ONYXIAN_WHELP, @LAIR_GUARD, @EGG, @ROYAL_WARDER,
+    @BROOD_COMMANDER);
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
     `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
     `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
@@ -147,17 +149,21 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     0, 0, '', 0),
 (@ROYAL_WARDER, 0, 0, 0, 0, 0, 'Royal Warder', 'Onyxia''s Court', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1,
     20, 1, 0, 4, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1.5, 1, 1, 1, 0, 0, 1,
-    0, 0, '', 0);
+    0, 0, '', 0),
+(@BROOD_COMMANDER, 0, 0, 0, 0, 0, 'Brood Commander', 'Onyxia''s Court', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1,
+    1, 20, 1, 0, 4, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1.5, 1, 1, 1, 0, 0,
+    1, 0, 0, '', 0);
 
 DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@ONYXIA, @ONYXIAN_WHELP, @LAIR_GUARD, @EGG,
-    @ROYAL_WARDER);
+    @ROYAL_WARDER, @BROOD_COMMANDER);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
 (@ONYXIA, 0, 8570, 0.55, 1, 0),
 (@ONYXIAN_WHELP, 0, 397, 1, 1, 0),
 (@LAIR_GUARD, 0, 12891, 1, 1, 0),
 (@EGG, 0, 28014, 1, 1, 0),
-(@ROYAL_WARDER, 0, 12891, 1.25, 1, 0);
+(@ROYAL_WARDER, 0, 12891, 1.25, 1, 0),
+(@BROOD_COMMANDER, 0, 12891, 1.5, 1, 0);
 
 DELETE FROM `gameobject_template` WHERE `entry` = @ONYXIAN_EGG;
 INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`,

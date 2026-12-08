@@ -3,10 +3,9 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_firepit_flame
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93497, 'spell_titan_firepit_flame_wave');
 
--- Onyxia's Broodguards (src/firepit.cpp, wave 105): Stoke the Clutch's cast done heats their nest; Flame Cleave's
--- strikes its wedge.
+-- Onyxia's Broodguards (src/firepit.cpp, wave 105): Flame Cleave's cast done strikes its wedge (Stoke the Clutch's
+-- script retired: 93964 is the Brood Commander's Call of the Brood, all the server's).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_firepit_stoke',
     'spell_titan_firepit_flame_cleave');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(93964, 'spell_titan_firepit_stoke'),
 (93965, 'spell_titan_firepit_flame_cleave');
