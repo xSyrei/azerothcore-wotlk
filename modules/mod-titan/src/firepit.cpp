@@ -228,6 +228,9 @@ namespace
         "every fallen enemy's allies near it grow 8% stronger for 20 sec, up to 10 times",
         "each wave two enemies are Flamebound: together they deal 30% more and take half damage, keep them apart" };
     constexpr uint32 AFFIX_FIRST = 10, AFFIX_EVERY = 10, AFFIXES_MOST = 4, MAJOR_SPACING_MS = 3000;
+    // Every add a boss brings (deckhands, Slag Cores, Web Anchors, Onyxia's whelps, guards and commanders): this
+    // share of the boss's own health, whatever its template or wave, so it is a threat (`ShareBossHealth`).
+    constexpr float ADD_SHARE = 0.10f;
     constexpr std::size_t MAJOR_STACK = 2;              // dangers that may resolve within MAJOR_SPACING_MS together
     constexpr uint32 WEEK_SECONDS = 7 * 24 * 3600;
     // The affixes are meant to stay with the Heroes, not come and go: most leave something behind (pools, a wall of
@@ -370,7 +373,7 @@ namespace
     constexpr uint32 CONDUIT_EVERY_MS = 24000, CONDUIT_MS = 3500, CONDUIT_TARGETS = 2;
     constexpr float CONDUIT_HALF_WIDTH = 1.5f, CONDUIT_SHARE = 0.3f;
     constexpr uint32 SHATTER_MS = 20000, SHOCK_EVERY_MS = 4000, SHOCK_MS = 3000, SHATTER_CORES = 3;
-    constexpr float CORE_SHARE = 0.025f, CORE_RADIUS = 30.0f, CORE_RADIUS_NEAR = 20.0f;
+    constexpr float CORE_SHARE = ADD_SHARE, CORE_RADIUS = 30.0f, CORE_RADIUS_NEAR = 20.0f;
     constexpr float SHOCK_BAND = 10.0f, SHOCK_SHARE = 0.3f;
     constexpr uint8 SHOCK_BANDS = 4;
     constexpr float OVERPRESSURE_SHARE = 0.9f, OVERPRESSURE_DAMAGE = 1.25f, COLOSSUS_HEALTH = 2.5f;
@@ -428,8 +431,8 @@ namespace
     constexpr uint32 ONYXIA_SOLO_HEALTH = 10000000;    // a lone Hero's Onyxia: 10M outright
     constexpr uint32 ONYXIA_CARNAGE_MS = 600000;
     // Her adds' health, a share of hers (their damage her own multiplier).
-    constexpr float WHELP_SHARE = 0.004f, BROODGUARD_SHARE = 0.03f, WARDER_SHARE = 0.03f, EGG_SHARE = 0.0025f;
-    constexpr float COMMANDER_SHARE = 0.06f;
+    constexpr float WHELP_SHARE = ADD_SHARE, BROODGUARD_SHARE = ADD_SHARE, WARDER_SHARE = ADD_SHARE;
+    constexpr float EGG_SHARE = 0.0025f, COMMANDER_SHARE = ADD_SHARE;
     // The Brood Commanders' calls (the Royal Hatch's its own), their whelps, her vengeance an egg.
     constexpr uint32 ONY_COMMANDER_AT[] = { 20000, 160000, 460000 };
     constexpr uint32 RITUAL_MS = 60000, EGG_AGAIN_MS = 3000;
@@ -2315,6 +2318,9 @@ private:
         enemy->SetFullHealth();
         for (uint16 index : { UNIT_FIELD_HEALTH, UNIT_FIELD_MAXHEALTH })
             enemy->ForceValuesUpdateAtIndex(index);
+        if (spawn.entry == NPC_DECKHAND)            // the Captain's crew: a share of his health
+            if (Creature* boss = instance->GetCreature(_major.guid); boss && boss->IsAlive())
+                ShareBossHealth(boss, enemy, ADD_SHARE);
         _enemies.push_back(enemy->GetGUID());
         // A 15th wave's boss: its fall earns the run a piece of spoils (not the wave the run started at).
         if (spawn.boss && wave % LOOT_EVERY == 0 && wave > _setup.startWave)
@@ -3500,13 +3506,7 @@ private:
             core->SetControlled(true, UNIT_STATE_ROOT);
             Enemy* own = core->CustomData.GetDefault<Enemy>("titan_firepit");
             own->wave = _wave;
-            own->health = 1.0f;
-            DungeonScaling::ApplyHealth(core);
-            float target = float(boss->GetMaxHealth()) * CORE_SHARE;
-            if (core->GetMaxHealth())
-                own->health = target / float(core->GetMaxHealth());
-            DungeonScaling::ApplyHealth(core);
-            core->SetFullHealth();
+            ShareBossHealth(boss, core, CORE_SHARE);
             core->SetFacingToObject(boss);
             core->SetGuidValue(UNIT_FIELD_CHANNEL_OBJECT, boss->GetGUID());
             core->SetUInt32Value(UNIT_CHANNEL_SPELL, SPELL_ECHO_CHANNEL);
@@ -3821,10 +3821,8 @@ private:
                 anchor->SetReactState(REACT_PASSIVE);
                 anchor->SetControlled(true, UNIT_STATE_ROOT);
                 Enemy* own = anchor->CustomData.GetDefault<Enemy>("titan_firepit");
-                own->health = WaveHealth(_wave, _groupSize) * 0.2f;
                 own->wave = _wave;
-                DungeonScaling::ApplyHealth(anchor);
-                anchor->SetFullHealth();
+                ShareBossHealth(boss, anchor, ADD_SHARE);
                 web.anchor = anchor->GetGUID();
             }
             _webs.push_back(web);
@@ -4086,6 +4084,23 @@ private:
         return _major.size <= 3 ? 1 : _major.size <= 6 ? 2 : 3;
     }
 
+    // A boss's add (or egg): `share` of the boss's health, its own template's and its wave's set aside.
+    void ShareBossHealth(Creature* boss, Creature* add, float share)
+    {
+        Enemy* own = add->CustomData.GetDefault<Enemy>("titan_firepit");
+        own->health = 1.0f;
+        uint32 want = std::max<uint32>(1, uint32(float(boss->GetMaxHealth()) * share));
+        DungeonScaling::ApplyHealth(add);
+        if (float now = float(add->GetMaxHealth()); now > 0.0f)
+            own->health = float(want) / now;
+        DungeonScaling::ApplyHealth(add);
+        if (add->GetMaxHealth() < want * 9 / 10 || add->GetMaxHealth() > want * 11 / 10)
+            add->SetMaxHealth(want);                    // not scaled here: set outright
+        add->SetFullHealth();
+        for (uint16 index : { UNIT_FIELD_HEALTH, UNIT_FIELD_MAXHEALTH })
+            add->ForceValuesUpdateAtIndex(index);
+    }
+
     // An add or egg of hers: her share of health (its own template's set aside), her damage.
     void OnyScale(Creature* boss, Creature* add, float share)
     {
@@ -4098,16 +4113,7 @@ private:
         own->scripted = true;
         add->SetFaction(ENEMY_FACTION);
         add->SetHomePosition(CENTER);
-        uint32 want = std::max<uint32>(1, uint32(float(boss->GetMaxHealth()) * share));
-        DungeonScaling::ApplyHealth(add);
-        if (float now = float(add->GetMaxHealth()); now > 0.0f)
-            own->health = float(want) / now;
-        DungeonScaling::ApplyHealth(add);
-        if (add->GetMaxHealth() < want * 9 / 10 || add->GetMaxHealth() > want * 11 / 10)
-            add->SetMaxHealth(want);                    // not scaled here: set outright
-        add->SetFullHealth();
-        for (uint16 index : { UNIT_FIELD_HEALTH, UNIT_FIELD_MAXHEALTH })
-            add->ForceValuesUpdateAtIndex(index);
+        ShareBossHealth(boss, add, share);
     }
 
     // An egg open to the Heroes (hatching, cracking) or sealed (cold, heating: not even area damage reaches it).

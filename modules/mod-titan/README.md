@@ -1433,15 +1433,19 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
   Exposed Core, Webstorm, Furnace Cycle, the Champion's weapons), and an enrage (Final Stand, Unstable Forge, Meltdown,
-  the Firepit Answers' burning edge). The Matron's Cinderweb: three lines with Web Anchors (910155, 20% of an enemy's
+  the Firepit Answers' burning edge). The Matron's Cinderweb: three lines with Web Anchors (910155, 10% of the Matron's
   health) and the slow 93491. Their damage taken is `MajorTaken`'s. The bosses yell (`MAJOR_LINES`: entry, phases
   or weapons, enrage, fall; `LADDER_LINES` for the ladder's on entry).
+- **Boss adds** (`ADD_SHARE`, `ShareBossHealth`): every creature a boss brings (the Captain's deckhands, Slag
+  Cores, Web Anchors, Onyxia's whelps, Broodguards, Warders and Brood Commanders, the Bonelord's soldiers) has 10%
+  of its boss's maximum health, so each is a threat; what is broken rather than fought (eggs, kegs, ice tombs) keeps
+  its own small share.
 - **The Ironbound Colossus** (wave 60, `Ironbreaker`, `ForgeHammer`, `MagmaConduits`, `ColossusAlways`,
   `RaiseCores`, `ShatterTick`, `LayForgeEdge`): the group of five's wall. Forge Heat on everyone every 2 sec (1.5%,
   0.5% more each 30 sec, 4% at most; half again once broken open); Ironbreaker, a cone of 55% exact that leaves its
   victims Brittle 25 sec (twice on the Brittle); Molten Rupture under 3 Heroes with pools; the Forge Hammer, a soak of
   160% split among those in it (unsoaked: 80% on everyone; solo 50%); Magma Conduits, lines to 2 Heroes. Core Shatter
-  (70%, 35%): rooted in the middle, no damage taken, 3 Slag Cores (910131, 2.5% of its own health each, channelling)
+  (70%, 35%): rooted in the middle, no damage taken, 3 Slag Cores (910131, 10% of its own health each, channelling)
   and shockwaves rolling out in 10 yd bands; all cores down in 20 sec exposes it (20% more taken, 12 sec), else
   Overpressure (50% to all, it 25% stronger). At 25% the forge breaks open: the edge burns inward 4 yd every 8 sec to
   18 yd, 10% a second beyond it. Flame Vents (`FlameVents`, `RaiseVents`, `VentsTick`, `InVent`): every 55 sec it runs

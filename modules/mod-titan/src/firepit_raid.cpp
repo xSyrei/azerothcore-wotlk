@@ -217,7 +217,7 @@ namespace
     constexpr uint8 SOAK_CIRCLES = 2, SOAK_ENOUGH = 3;
     constexpr float SOAK_RADIUS = 5.0f, SOAK_SHARE = 0.25f, SOAK_BURST_SHARE = 0.40f;
     constexpr uint8 ASCENDANT_BELOW = 50;
-    constexpr float SOLDIER_HEALTH = 0.03f;
+    constexpr float SOLDIER_HEALTH = 0.10f;          // a tenth of his: a threat, as every boss's add
     constexpr uint32 TICK_MS = 1000;
     constexpr uint32 STORM_FIRST_MS = 50000, STORM_EVERY_MS = 92500;   // the core's: its warning, then 3 sec on
     constexpr uint32 BERSERK_MS = 10 * 60000;

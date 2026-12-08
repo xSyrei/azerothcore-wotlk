@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Boss adds are a threat
+
+- Every creature a Firepit boss brings now has **10% of the boss's health**: the Ashfleet Captain's deckhands, the
+  Colossus's Slag Cores, the Cinder Matron's Web Anchors, Onyxia's whelps, Broodguards, Warders and Brood Commanders,
+  and Marrowgar's skeletal soldiers. They no longer fall in one or two hits.
+
 ## 2026-12-08: Firepit titles and cosmetics
 
 - **Titles** for Firepit achievements: **Firepit Challenger** (wave 25), **the Unburnt** (wave 50), **of the
