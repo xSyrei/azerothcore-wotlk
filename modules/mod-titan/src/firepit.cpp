@@ -1389,6 +1389,7 @@ namespace
     constexpr uint32 FIREFORGED_CAP_OVER_LEVEL = 30, FIREFORGED_CAP_A_LOOT_WAVE = 3;
     constexpr uint32 WEAKEST_SLOTS = 3;                 // the spoil's slot is one of the Hero's this many weakest
     constexpr uint32 TITANFORGED_IN = 200;
+    constexpr uint32 TIER_SET_ONE_IN = 5;               // an Epic armor spoil: its tier set piece instead
     constexpr uint32 EPIC_FROM = 45;                    // Rare below (The Firepit Ignites)
     constexpr EnchantmentSlot MODIFIER_SLOTS[] = { EnchantmentSlot(PROP_ENCHANTMENT_SLOT_0 + 3),
         EnchantmentSlot(PROP_ENCHANTMENT_SLOT_0 + 4) };
@@ -1617,6 +1618,37 @@ namespace
         return Fireforged::RollEffect(player, uint8(profile.role), caster, tier, minor, except);
     }
 
+    // Firepit Tier II's tier sets: a Hero's by role (and, ranged, by primary stat).
+    TierSet SetOf(Profile const& profile)
+    {
+        switch (profile.role)
+        {
+            case Wildcard::ROLE_TANK: return SET_UNBREAKING_GUARD;
+            case Wildcard::ROLE_HEALER: return SET_UNYIELDING_MEDIC;
+            case Wildcard::ROLE_RANGED:
+                return profile.primary == PRIMARY_INTELLECT ? SET_BRILLIANT_SCHOLAR : SET_TRAINED_SNIPER;
+            case Wildcard::ROLE_MELEE: return SET_BLOODIED_CONTENDER;
+            default:
+                return profile.primary == PRIMARY_INTELLECT ? SET_BRILLIANT_SCHOLAR : SET_BLOODIED_CONTENDER;
+        }
+    }
+
+    // A set's slot (SET_INVENTORY order) for an inventory type, -1 for none (a chest: any chest or robe).
+    int32 SetSlotOf(uint8 inventoryType)
+    {
+        if (inventoryType == INVTYPE_ROBE)
+            inventoryType = INVTYPE_CHEST;
+        for (uint32 slot = 0; slot < SET_PIECES; ++slot)
+            if (SET_INVENTORY[slot] == inventoryType)
+                return int32(slot);
+        return -1;
+    }
+
+    uint32 SetPieceEntry(TierSet set, uint32 slot, uint32 tier)
+    {
+        return TIER_SET_FIRST + (uint32(set) * SET_PIECES + slot) * TIERS + tier;
+    }
+
     // A Hero's spoils: a piece for each wave earned at, each in another of their weakest slots.
     std::vector<Spoil> Fireforged(Player* player, std::vector<uint32> const& waves)
     {
@@ -1687,6 +1719,16 @@ namespace
             }
             if (!sObjectMgr->GetItemTemplate(entry))
                 continue;
+            // An Epic armor piece: 1 in TIER_SET_ONE_IN is the Hero's tier set piece for it instead (never
+            // Titanforged: the set is its own prize).
+            int32 const setSlot = SetSlotOf(PIECES[chosen.piece].InventoryType);
+            if (epic && setSlot >= 0 && urand(1, TIER_SET_ONE_IN) == 1)
+                if (uint32 piece = SetPieceEntry(SetOf(profile), uint32(setSlot), tier);
+                    sObjectMgr->GetItemTemplate(piece))
+                {
+                    entry = piece;
+                    titan = false;
+                }
             // Every piece a minor effect (a small steady stat); an Epic one its bonus effect too.
             std::vector<uint32> effect;
             int32 major = -1;
@@ -1698,7 +1740,9 @@ namespace
                 }
             if (uint32 enchant = RollEffect(player, profile, tier, true, major))
                 effect.push_back(enchant);
-            spoils.push_back({ entry, -int32(SUFFIX[mix]), titan, effect });
+            // Firepit Tier II (below the Descent): its stats a quarter higher, and so tagged.
+            uint16 const suffix = wave > DESCENT_WAVE ? TIER2_SUFFIX[mix] : SUFFIX[mix];
+            spoils.push_back({ entry, -int32(suffix), titan, effect });
         }
         return spoils;
     }
@@ -10034,6 +10078,7 @@ public:
             { "rewards", HandleRewards, SEC_GAMEMASTER, Console::No },
             { "resetrewards", HandleResetRewards, SEC_GAMEMASTER, Console::No },
             { "gear", HandleGear, SEC_PLAYER, Console::No },       // anyone: a set for themselves
+            { "tierset", HandleTierSet, SEC_GAMEMASTER, Console::No },
             { "", HandleStart, SEC_GAMEMASTER, Console::No },      // .firepit 105: the same as .firepit start 105
         };
         static ChatCommandTable commandTable =
@@ -10199,6 +10244,64 @@ public:
         }
         handler->PSendSysMessage("Gave {} {}Fireforged pieces{}, item level {}.", given, titan ? "Titanforged " : "",
             affixed ? " with effects" : "", FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
+        return true;
+    }
+
+    // Firepit Tier II: a tier set's 8 pieces at the tier of the item level (the highest, 120, without one), with
+    // the set's Tier II stats.
+    static bool HandleTierSet(ChatHandler* handler, std::string setName, Optional<uint32> itemLevel)
+    {
+        using namespace FirepitGear;
+        struct Choice
+        {
+            char const* Name;
+            TierSet Set;
+            Mix Stats;
+        };
+        static std::array<Choice, MAX_TIER_SETS> const SETS = { {
+            { "contender", SET_BLOODIED_CONTENDER, MIX_TIGER },
+            { "guard", SET_UNBREAKING_GUARD, MIX_CHAMPION },
+            { "scholar", SET_BRILLIANT_SCHOLAR, MIX_SORCERER },
+            { "medic", SET_UNYIELDING_MEDIC, MIX_OWL },
+            { "sniper", SET_TRAINED_SNIPER, MIX_HUNT },
+        } };
+        std::transform(setName.begin(), setName.end(), setName.begin(), ::tolower);
+        Choice const* choice = nullptr;
+        for (Choice const& each : SETS)
+            if (setName == each.Name)
+                choice = &each;
+        if (!choice)
+        {
+            handler->SendSysMessage("Usage: .firepit tierset <set> [item level 12-120]. Sets: contender (Bloodied "
+                "Contender, melee), guard (Unbreaking Guard, tank), scholar (Brilliant Scholar, caster), medic "
+                "(Unyielding Medic, healer), sniper (Trained Sniper, ranged).");
+            return true;
+        }
+        uint32 const level = std::clamp<uint32>(itemLevel.value_or(FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP),
+            FIRST_ITEM_LEVEL, FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP);
+        uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
+
+        Player* player = handler->GetSession()->GetPlayer();
+        uint32 given = 0;
+        for (uint32 slot = 0; slot < SET_PIECES; ++slot)
+        {
+            uint32 entry = SetPieceEntry(choice->Set, slot, tier);
+            if (!sObjectMgr->GetItemTemplate(entry))
+                continue;
+            ItemPosCountVec dest;
+            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
+            {
+                handler->SendSysMessage("Your bags are full.");
+                break;
+            }
+            if (Item* item = player->StoreNewItem(dest, entry, true, -int32(TIER2_SUFFIX[choice->Stats])))
+            {
+                player->SendNewItem(item, 1, true, false);
+                ++given;
+            }
+        }
+        handler->PSendSysMessage("Gave {} pieces of {}, item level {}.", given, SET_NAMES[choice->Set],
+            FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
         return true;
     }
 

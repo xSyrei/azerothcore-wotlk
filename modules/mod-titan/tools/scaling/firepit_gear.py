@@ -10,6 +10,11 @@ their amounts scaled by the core from the template's item level and quality. A T
 roll) is the same piece with every stat doubled: a template of its own (its tag) and suffixes of its own (TITAN_SUFFIX,
 each mix's allocations x2).
 
+Firepit Tier II (the Depths, past wave 105): every spoil carries a Tier II suffix (TIER2_SUFFIX: the mix's stats
+x TIER2_STATS; the client tags it "Firepit Tier II"), and one in five of the armor ones is a piece of the Hero's role's
+tier set (TIER_SETS: eight pieces, 2/4/6 piece bonuses, the looks of a Black Temple set), a template per tier as the
+other pieces' (TIER_SET_FIRST), in its ItemSet (ITEM_SET_FIRST; the bonuses' spells: client-patch/patch_tier_sets.py).
+
 Modifiers: from wave 30 a spoil may carry a chance-on-hit or equip effect, from wave 90 a second (src/firepit.cpp
 says how likely): the procs of the game's famous weapons and trinkets (Hand of Justice, Dragonspine Trophy,
 Thunderfury, Darkmoon Cards ...) and its weapon enchantments, in the item's free random-property enchantment slots
@@ -54,6 +59,38 @@ ARMOR_FACTOR, DPS_FACTOR = 1.2, 1.25    # an epic's armor and weapon damage over
 TITAN_SUFFIX = 22000            # + mix index (2000-21999 are titan_scaled_gear.sql's to clear)
 TITAN_STATS = 2                 # a Titanforged piece's stats: twice a Fireforged one's
 SUFFIX_GROUP = scaled.SUFFIX_GROUP
+TIER2_SUFFIX = 22100            # + mix index: Firepit Tier II's suffixes, each mix's allocations x TIER2_STATS
+TIER2_STATS = 1.25
+
+# Firepit Tier II's tier sets: one a role, eight pieces, a template per piece and item level tier (TIER_SET_FIRST + set
+# x 8 x TIERS + slot x TIERS + tier), in an ItemSet of their own (ITEM_SET_FIRST + set) whose bonuses are spells
+# (SET_SPELL_FIRST on, three a set: 2, 4 and 6 pieces; client-patch/patch_tier_sets.py writes them). Looks: Black
+# Temple and Sunwell's sets, by slot (inventory type: head, shoulders, chest/robe, wrists, hands, waist, legs, feet).
+TIER_SET_FIRST = 1040000        # past Dungeon Scaled gear's copies (920000 on, made at start-up)
+ITEM_SET_FIRST = 950            # the client's ItemSet.dbc ends at 901
+SET_SPELL_FIRST = 94715
+SET_SLOTS = (1, 3, 5, 9, 10, 6, 7, 8)       # the inventory types, in set order (a cloth chest is a robe: 20)
+SET_THRESHOLDS = (2, 4, 6)
+ARMOR_TYPES = {'cloth': 1, 'leather': 2, 'mail': 3, 'plate': 4}
+TIER_SETS = [
+    # name, role (src/firepit.cpp), armor, piece names in SET_SLOTS order, displays in SET_SLOTS order
+    ('Bloodied Contender', 'melee', 'plate',          # Onslaught Battlegear
+     ('Helm', 'Pauldrons', 'Breastplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'),
+     (49684, 45661, 45658, 48347, 45659, 48360, 45660, 48372)),
+    ('Unbreaking Guard', 'tank', 'plate',             # Lightbringer Armor
+     ('Faceguard', 'Shoulderguards', 'Chestguard', 'Wristguards', 'Handguards', 'Waistguard', 'Legguards',
+      'Stompers'),
+     (45684, 45884, 45683, 48314, 45685, 48355, 45686, 48366)),
+    ('Brilliant Scholar', 'caster', 'cloth',          # Tempest Regalia
+     ('Cowl', 'Mantle', 'Robes', 'Cuffs', 'Gloves', 'Cord', 'Leggings', 'Slippers'),
+     (45449, 45126, 45119, 48316, 45121, 48354, 45122, 48365)),
+    ('Unyielding Medic', 'healer', 'cloth',           # Vestments of Absolution
+     ('Hood', 'Shoulderpads', 'Vestments', 'Bracers', 'Handwraps', 'Belt', 'Breeches', 'Treads'),
+     (45770, 44978, 44979, 48321, 44977, 48356, 44976, 48367)),
+    ('Trained Sniper', 'sniper', 'mail',              # Gronnstalker's Armor
+     ('Helmet', 'Spaulders', 'Hauberk', 'Bracers', 'Gloves', 'Belt', 'Leggings', 'Boots'),
+     (45680, 45682, 45678, 48315, 45679, 48353, 45681, 48364)),
+]
 
 # Modifiers. Roles: P physical (melee, tanks, hunters), C caster, H healer, T tank. Era: from level 10 (0), 40 (1),
 # 50 (2). Kind: W a weapon's (chance on hit: a combat spell, its chance in percent), E any piece's (an equip spell).
@@ -190,10 +227,35 @@ def build():
                                       'delay': scaled.SPEED[piece['weapon']] if piece['weapon'] else 0,
                                       'quality': QUALITY_RARE if rare else QUALITY_EPIC,
                                       'socket': SOCKET_PRISMATIC if titan else 0})
+    for set_index, (set_name, _, armor, names, looks) in enumerate(TIER_SETS):
+        for slot, inventory in enumerate(SET_SLOTS):
+            want = (20, 5) if inventory == 5 else (inventory,)
+            piece = next(p for p in pieces if p['armor'] == armor and p['inventory'] in want and not p['weapon'])
+            for tier in range(TIERS):
+                il = item_level(tier)
+                templates.append({**piece, 'display': looks[slot], 'name': f"{set_name}'s {names[slot]}",
+                                  'entry': TIER_SET_FIRST + (set_index * len(SET_SLOTS) + slot) * TIERS + tier,
+                                  'item_level': il, 'damage': (0, 0), 'delay': 0, 'quality': QUALITY_EPIC,
+                                  'armor_value': round(scaled.ARMOR_PER_LEVEL[armor] * il * piece['share']
+                                                       * ARMOR_FACTOR),
+                                  'socket': 0, 'itemset': ITEM_SET_FIRST + set_index})
     titan = [{'id': TITAN_SUFFIX + i, 'mix': x['mix'], 'name': '', 'internal': f"titanforged_{x['mix']}",
               'enchants': x['enchants'], 'alloc': [a * TITAN_STATS for a in x['alloc']]}
              for i, x in enumerate(base_suffixes)]
+    titan += [{'id': TIER2_SUFFIX + i, 'mix': x['mix'], 'name': x['name'], 'internal': f"firepit_tier2_{x['mix']}",
+               'enchants': x['enchants'], 'alloc': [round(a * TIER2_STATS) for a in x['alloc']]}
+              for i, x in enumerate(base_suffixes)]
     return pieces, templates, base_suffixes, titan, titan_offset
+
+
+def item_sets():
+    """[(id, name, the first tier's pieces, the bonuses' spells, thresholds)] for ItemSet rows."""
+    rows = []
+    for set_index, (set_name, *_rest) in enumerate(TIER_SETS):
+        first = TIER_SET_FIRST + set_index * len(SET_SLOTS) * TIERS
+        rows.append((ITEM_SET_FIRST + set_index, set_name, [first + slot * TIERS for slot in range(len(SET_SLOTS))],
+                     [SET_SPELL_FIRST + set_index * 4 + i for i in range(len(SET_THRESHOLDS))], SET_THRESHOLDS))
+    return rows
 
 
 # The server's spellitemenchantment_dbc and itemrandomsuffix_dbc hold a name of 100 characters at most (the client's
@@ -206,6 +268,8 @@ def sql_text(text):
 
 
 def write_sql(templates, titan):
+    sets = [t for t in templates if 'itemset' in t]
+    templates = [t for t in templates if 'itemset' not in t]
     epic = [t for t in templates if t['entry'] < RARE_FIRST]
     last = FIRST_ITEM + len(epic) - 1
     last_rare = max(t['entry'] for t in templates)
@@ -232,8 +296,28 @@ def write_sql(templates, titan):
     lines.append(',\n'.join(rows) + ';')
     lines += [
         '',
-        '-- The Titanforged suffixes: each stat mix\'s, every stat doubled (nameless: the tag is under the item name).',
-        f'DELETE FROM `itemrandomsuffix_dbc` WHERE `ID` BETWEEN {TITAN_SUFFIX} AND {TITAN_SUFFIX + 99};',
+        "-- Firepit Tier II's tier sets: their pieces (in their ItemSet) and the sets (the bonuses' spells: the client",
+        '-- patch\'s patch_tier_sets.py, in titan_demon_hunter_spells.sql).',
+        f'DELETE FROM `item_template` WHERE `entry` BETWEEN {TIER_SET_FIRST} AND {max(t["entry"] for t in sets)};',
+        'INSERT INTO `item_template` (`entry`, `class`, `subclass`, `name`, `displayid`,',
+        '    `Quality`, `SellPrice`, `InventoryType`, `ItemLevel`, `RequiredLevel`,',
+        '    `stackable`, `armor`, `bonding`, `Material`, `sheath`, `MaxDurability`, `RandomSuffix`, `itemset`,',
+        '    `VerifiedBuild`) VALUES',
+        ',\n'.join(f"({t['entry']}, {t['class']}, {t['subclass']}, {sql_text(t['name'])}, {t['display']}, "
+                   f"{t['quality']}, {t['item_level'] * 4}, {t['inventory']}, {t['item_level']}, {REQUIRED_LEVEL}, "
+                   f"1, {t['armor_value']}, {BIND_ON_PICKUP}, {t['material']}, {t['sheath']}, {t['durability']}, "
+                   f"{SUFFIX_GROUP}, {t['itemset']}, 0)" for t in sets) + ';',
+        '',
+        f'DELETE FROM `itemset_dbc` WHERE `ID` BETWEEN {ITEM_SET_FIRST} AND {ITEM_SET_FIRST + len(TIER_SETS) - 1};',
+        'INSERT INTO `itemset_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `ItemID_1`, `ItemID_2`, `ItemID_3`,',
+        '    `ItemID_4`, `ItemID_5`, `ItemID_6`, `ItemID_7`, `ItemID_8`, `SetSpellID_1`, `SetSpellID_2`,',
+        '    `SetSpellID_3`, `SetThreshold_1`, `SetThreshold_2`, `SetThreshold_3`) VALUES',
+        ',\n'.join(f"({x[0]}, {sql_text(x[1])}, 16712190, " + ', '.join(map(str, x[2] + x[3] + list(x[4]))) + ')'
+                   for x in item_sets()) + ';',
+        '',
+        "-- The Titanforged suffixes: each stat mix's, every stat doubled (nameless: the tag is under the item name);",
+        "-- and Firepit Tier II's, each stat x TIER2_STATS (the client tags them).",
+        f'DELETE FROM `itemrandomsuffix_dbc` WHERE `ID` BETWEEN {TITAN_SUFFIX} AND {TIER2_SUFFIX + 99};',
         'INSERT INTO `itemrandomsuffix_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `InternalName`,',
         '    `Enchantment_1`, `Enchantment_2`, `Enchantment_3`, `Enchantment_4`, `Enchantment_5`, `AllocationPct_1`,',
         '    `AllocationPct_2`, `AllocationPct_3`, `AllocationPct_4`, `AllocationPct_5`) VALUES',
@@ -288,7 +372,28 @@ def write_header(pieces, base, titan, titan_offset):
         '        MAX_MIXES',
         '    };',
         f'    constexpr uint16 SUFFIX[MAX_MIXES] = {{ {", ".join(str(x["id"]) for x in base)} }};',
-        f'    constexpr uint16 TITAN_SUFFIX[MAX_MIXES] = {{ {", ".join(str(x["id"]) for x in titan)} }};',
+        '    constexpr uint16 TITAN_SUFFIX[MAX_MIXES] = {{ {} }};'.format(
+            ', '.join(str(x['id']) for x in titan[:len(base)])),
+        '    // Firepit Tier II\'s (the Depths): every stat x 1.25, the client\'s "Firepit Tier II" tag.',
+        '    constexpr uint16 TIER2_SUFFIX[MAX_MIXES] = {{ {} }};'.format(
+            ', '.join(str(x['id']) for x in titan[len(base):])),
+        '',
+        "    // Firepit Tier II's tier sets (TIER_SETS): a piece's template is TIER_SET_FIRST + (set x SET_PIECES"
+        " + its",
+        '    // slot) x TIERS + tier; the slots by inventory type in SET_INVENTORY order (a chest: any chest or robe).',
+        '    enum TierSet : uint8',
+        '    {',
+        *[f"        SET_{name.upper().replace(' ', '_')},   // {role}, {armor}" for name, role, armor, *_ in TIER_SETS],
+        '        MAX_TIER_SETS',
+        '    };',
+        f'    constexpr uint32 TIER_SET_FIRST = {TIER_SET_FIRST}, SET_PIECES = {len(SET_SLOTS)};',
+        f'    constexpr uint32 ITEM_SET_FIRST = {ITEM_SET_FIRST};',
+        f'    constexpr uint8 SET_INVENTORY[SET_PIECES] = {{ {", ".join(map(str, SET_SLOTS))} }};',
+        '    constexpr char const* SET_NAMES[MAX_TIER_SETS] = {',
+        *[f'        "{name}",' for name, *_ in TIER_SETS],
+        '    };',
+        '    constexpr uint8 SET_ARMOR[MAX_TIER_SETS] = { '
+        + ', '.join(str(ARMOR_TYPES[armor]) for _, _, armor, *_ in TIER_SETS) + ' };',
         '',
         '    // A piece: its first tier\'s Fireforged template (tier t: First + t), its item class and subclass,',
         '    // inventory type and armor type (ITEM_SUBCLASS_ARMOR_CLOTH..PLATE for the armor sets, 0 otherwise).',
@@ -347,6 +452,8 @@ def write_client(templates, titan):
         'items': [[t['entry'], t['class'], t['subclass'], -1, t['material'], t['display'], t['inventory'],
                    t['sheath']] for t in templates],
         'suffixes': [[x['id'], x['name'], x['internal'], x['enchants'], x['alloc']] for x in titan],
+        'sets': [[set_id, name, items, spells, list(thresholds)]
+                 for set_id, name, items, spells, thresholds in item_sets()],
         'enchants': [[x['id'], x['type'], x['amount'], x['spell'], x['name']]
                      for x in [m[4] for m in modifiers() if m[4]] + effect_enchants()],
     }, separators=(',', ':')))

@@ -37,6 +37,9 @@ do
     local TAG_COLOR = "|cff1eff00"
     -- A Fireforged piece's Titanforged template: its own + FIREFORGED_TITAN (src/firepit_gear.h TITAN_OFFSET).
     local FIREFORGED_FIRST, FIREFORGED_TITAN, FIREFORGED_LAST = 916000, 1887, 919773
+    -- Firepit Tier II's tier sets (src/firepit_gear.h TIER_SET_FIRST) and its suffixes (TIER2_SUFFIX).
+    local TIER_SET_FIRST, TIER_SET_LAST = 1040000, 1041479
+    local TIER2_SUFFIX_FIRST, TIER2_SUFFIX_LAST = 22100, 22108
     local TAGS = {
         { first = 912000, last = 915059, text = "Leveling Scaled", color = TAG_COLOR },
     }
@@ -47,11 +50,16 @@ do
                 return tag.color .. tag.text .. "|r\n"
             end
         end
+        -- Firepit Tier II: a tier set piece, or a piece with a Tier II suffix (a quarter more stats).
+        local suffix = tonumber(link:match("item:%d+:%-?%d+:%-?%d+:%-?%d+:%-?%d+:%-?%d+:(%-?%d+)"))
+        local tier2 = (id and id >= TIER_SET_FIRST and id <= TIER_SET_LAST)
+            or (suffix and -suffix >= TIER2_SUFFIX_FIRST and -suffix <= TIER2_SUFFIX_LAST)
+        local tier2Tag = tier2 and "|cffff4020Firepit Tier II|r\n" or ""
         if id and id >= FIREFORGED_FIRST and id <= FIREFORGED_LAST then
             local titan = id >= FIREFORGED_FIRST + FIREFORGED_TITAN
-            return titan and "|cffffcc33Titanforged Fireforged|r\n" or "|cffff7f2aFireforged|r\n"
+            return tier2Tag .. (titan and "|cffffcc33Titanforged Fireforged|r\n" or "|cffff7f2aFireforged|r\n")
         end
-        return ""
+        return tier2Tag
     end
     local function AddItemLevel(tooltip)
         if tooltip.emberforgeItemLevel then

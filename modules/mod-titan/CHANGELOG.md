@@ -2,6 +2,23 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Firepit Tier II tier sets
+
+- **Five tier sets** now drop in the Firepit, each 8 pieces with 2, 4 and 6-piece bonuses:
+  - **Bloodied Contender** (melee, plate): more physical damage, more crit, and melee crits trigger Blood Frenzy
+    (15% attack speed for 8 sec).
+  - **Unbreaking Guard** (tank, plate): more Stamina, less damage taken, and a dodge, parry or block wards you for 4%
+    of your maximum health.
+  - **Brilliant Scholar** (caster, cloth): more spell damage, more spell haste, and spell crits trigger Brilliance
+    (10% spell damage for 8 sec).
+  - **Unyielding Medic** (healer, cloth): more healing, more spell crit, and critical heals heal for 20% more over 6
+    sec.
+  - **Trained Sniper** (ranged, mail): more ranged attack power, more crit, and ranged crits trigger Steady Aim (15%
+    ranged attack speed for 8 sec).
+- From wave 45 on, an armor piece from the Firepit has a 1 in 5 chance to be your role's tier set piece instead.
+- **Firepit Tier II**: gear earned past wave 105, in the Depths, has a quarter more stats and is tagged "Firepit Tier
+  II".
+
 ## 2026-12-08: Deep Wounds and Soul Rending fixes
 
 - **Deep Wounds** can now be rolled. Like Trauma, Flurry, Unbridled Wrath and the other talents that trigger off any

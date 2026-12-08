@@ -47,6 +47,8 @@ DISPLAYS = [
 
 ITEM_FIELDS = 8
 DISPLAY_FIELDS = 25
+ITEM_SET_FIELDS = 53     # ID, Name_Lang[16] + mask, ItemID[17], SetSpellID[8], SetThreshold[8], skill, rank
+LANG_MASK = 16712190
 
 
 class Dbc:
@@ -102,6 +104,22 @@ def main():
         items.rows[row[0]] = tuple(v & 0xFFFFFFFF for v in row)
     items.save(out / 'Item.dbc')
     print(f'Wrote {out / "Item.dbc"} ({len(ITEMS) + len(scaled)} custom items)')
+
+    # Firepit Tier II's tier sets (tools/scaling/firepit_gear.py): the set's name, its pieces (the tooltip lists them)
+    # and its 2, 4 and 6 piece bonuses' spells (patch_tier_sets.py).
+    sets = Dbc(source / 'ItemSet.dbc', ITEM_SET_FIELDS)
+    tier_sets = json.loads((HERE / 'firepit_gear.json').read_text())['sets']
+    for set_id, name, pieces, spells, thresholds in tier_sets:
+        row = [0] * ITEM_SET_FIELDS
+        row[0] = set_id
+        row[1] = sets.add_string(name)              # Name_Lang enUS
+        row[17] = LANG_MASK
+        row[18:18 + len(pieces)] = pieces           # ItemID[17]
+        row[35:35 + len(spells)] = spells           # SetSpellID[8]
+        row[43:43 + len(thresholds)] = thresholds   # SetThreshold[8]
+        sets.rows[set_id] = tuple(row)
+    sets.save(out / 'ItemSet.dbc')
+    print(f'Wrote {out / "ItemSet.dbc"} ({len(tier_sets)} tier sets)')
 
     displays = Dbc(source / 'ItemDisplayInfo.dbc', DISPLAY_FIELDS)
     for display_id, model, texture, icon, group_sound, helmet_vis in DISPLAYS:

@@ -1609,6 +1609,31 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   rings, two trinkets and weapons, at item level 120 unless given. `titan`: Titanforged pieces; `affixed` (either
   order): every piece an Epic spoil's effects, a bonus effect and a minor one (`Fireforged::RollEffect`, from the
   kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
+- **GM**: `.firepit tierset <set> [item level]` gives the 8 pieces of a Firepit Tier II tier set at item level 120
+  unless given, with the set's Tier II stats: contender, guard, scholar, medic, sniper.
+
+### Firepit Tier II tier sets
+
+Five 8-piece sets (head, shoulders, chest, wrists, hands, waist, legs, feet), each with 2/4/6-piece bonuses, on
+existing looks. Made by `tools/scaling/firepit_gear.py` (`TIER_SETS`): item templates from `TIER_SET_FIRST`
+(1040000; a piece is `TIER_SET_FIRST + (set x 8 + slot) x TIERS + tier`, Epic, armor as the matching Fireforged
+piece's), `itemset_dbc` rows and the client's `ItemSet.dbc` (950-954, `patch_items.py`). The bonuses are hidden
+passive spells 94715-94734 (`client-patch/patch_tier_sets.py`); their procs in `titan_tier_sets.sql`, the Guard and
+Medic 6-piece in `src/tier_sets.cpp`.
+
+| Set | Role, armor | 2 piece | 4 piece | 6 piece |
+| --- | --- | --- | --- | --- |
+| Bloodied Contender | Melee, plate | +4% physical damage | +3% critical strike | Melee crits: Blood Frenzy, +15% melee haste for 8 sec |
+| Unbreaking Guard | Tank, plate | +6% Stamina | -4% damage taken | Dodge, parry or block: a ward of 4% max health for 8 sec (6 sec cooldown) |
+| Brilliant Scholar | Caster, cloth | +4% spell damage | +5% spell haste | Spell crits: Brilliance, +10% spell damage for 8 sec |
+| Unyielding Medic | Healer, cloth | +4% healing | +4% spell crit | Critical heals: 20% of the heal again over 6 sec on the target |
+| Trained Sniper | Ranged, mail | +6% ranged attack power | +3% critical strike | Ranged crits: Steady Aim, +15% ranged haste for 8 sec |
+
+**Drops**: an Epic Firepit spoil (wave 45 on) for one of the eight armor slots is, 1 time in 5
+(`TIER_SET_ONE_IN`), the Hero's set piece for that slot instead: Tank Guard, Healer Medic, Melee Contender, Ranged
+Scholar (Intellect) or Sniper. Never Titanforged. **Firepit Tier II affix**: every spoil past wave 105 (the Depths)
+rolls its mix's Tier II suffix (`TIER2_SUFFIX`, 22100-22108: the same names, stats x1.25). Emberforge_Resources tags
+a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
 
 ### The test raid: Lord Marrowgar, supercharged (`.fpraid`)
 

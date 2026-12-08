@@ -28,6 +28,31 @@ namespace FirepitGear
     };
     constexpr uint16 SUFFIX[MAX_MIXES] = { 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008 };
     constexpr uint16 TITAN_SUFFIX[MAX_MIXES] = { 22000, 22001, 22002, 22003, 22004, 22005, 22006, 22007, 22008 };
+    // Firepit Tier II's (the Depths): every stat x 1.25, the client's "Firepit Tier II" tag.
+    constexpr uint16 TIER2_SUFFIX[MAX_MIXES] = { 22100, 22101, 22102, 22103, 22104, 22105, 22106, 22107, 22108 };
+
+    // Firepit Tier II's tier sets (TIER_SETS): a piece's template is TIER_SET_FIRST + (set x SET_PIECES + its
+    // slot) x TIERS + tier; the slots by inventory type in SET_INVENTORY order (a chest: any chest or robe).
+    enum TierSet : uint8
+    {
+        SET_BLOODIED_CONTENDER,   // melee, plate
+        SET_UNBREAKING_GUARD,   // tank, plate
+        SET_BRILLIANT_SCHOLAR,   // caster, cloth
+        SET_UNYIELDING_MEDIC,   // healer, cloth
+        SET_TRAINED_SNIPER,   // sniper, mail
+        MAX_TIER_SETS
+    };
+    constexpr uint32 TIER_SET_FIRST = 1040000, SET_PIECES = 8;
+    constexpr uint32 ITEM_SET_FIRST = 950;
+    constexpr uint8 SET_INVENTORY[SET_PIECES] = { 1, 3, 5, 9, 10, 6, 7, 8 };
+    constexpr char const* SET_NAMES[MAX_TIER_SETS] = {
+        "Bloodied Contender",
+        "Unbreaking Guard",
+        "Brilliant Scholar",
+        "Unyielding Medic",
+        "Trained Sniper",
+    };
+    constexpr uint8 SET_ARMOR[MAX_TIER_SETS] = { 4, 4, 1, 1, 3 };
 
     // A piece: its first tier's Fireforged template (tier t: First + t), its item class and subclass,
     // inventory type and armor type (ITEM_SUBCLASS_ARMOR_CLOTH..PLATE for the armor sets, 0 otherwise).
