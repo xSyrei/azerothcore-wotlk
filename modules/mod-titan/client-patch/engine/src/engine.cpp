@@ -55,7 +55,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.29"
+#define EMBERFORGE_ENGINE_VERSION "0.30"
 
 namespace
 {
@@ -431,6 +431,44 @@ namespace
         return CallWindowProcA(g_gameWndProc, hwnd, msg, wParam, lParam);
     }
 
+    // The game's window watched for its end (destroyed, or Windows ending the session): from then on the engine leaves
+    // the game's connection alone (SpellMods::Closing). Its close button alone is not the end: the game may ask first.
+    struct Watched
+    {
+        HWND Window;
+        WNDPROC Next;
+    };
+    Watched g_watched[4] = {};
+
+    LRESULT CALLBACK CloseWatchWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    {
+        if (msg == WM_DESTROY)
+            SpellMods::Closing("its window destroyed");
+        else if (msg == WM_ENDSESSION && wParam)
+            SpellMods::Closing("Windows ending the session");
+        for (const Watched &watched : g_watched)
+            if (watched.Window == hwnd && watched.Next)
+                return CallWindowProcA(watched.Next, hwnd, msg, wParam, lParam);
+        return DefWindowProcA(hwnd, msg, wParam, lParam);
+    }
+
+    void WatchClose(HWND window)
+    {
+        if (!window)
+            return;
+        for (const Watched &watched : g_watched)
+            if (watched.Window == window)
+                return;
+        for (Watched &watched : g_watched)
+            if (!watched.Window)
+            {
+                watched.Window = window;
+                watched.Next = reinterpret_cast<WNDPROC>(
+                    SetWindowLongPtrA(window, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(CloseWatchWndProc)));
+                return;
+            }
+    }
+
     class Device final : public Device9Forward
     {
     public:
@@ -439,6 +477,7 @@ namespace
         {
             m_pure = (behavior & D3DCREATE_PUREDEVICE) != 0;
             g_device = this;
+            WatchClose(window);
             // Players see the looks locked in here; only a Game Master's own saved ones (Emberforge.ini) are read,
             // once the server has said so (DrawPanel).
             Defaults(params);
@@ -2513,6 +2552,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved)
     }
     else if (reason == DLL_PROCESS_DETACH)
     {
+        SpellMods::Closing(reserved ? "the game ended" : "the engine unloaded");
         Log(reserved ? "game closed" : "unloaded");
     }
     (void)module;

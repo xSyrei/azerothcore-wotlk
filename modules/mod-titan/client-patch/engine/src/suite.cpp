@@ -112,23 +112,16 @@ namespace
 
 namespace Suite
 {
-    // Each frame, with the spell modifiers' handler: the Suite's opcode listened for while the game is connected.
+    // Each frame, before the spell modifiers' keeper runs: the Suite's opcodes handed to it, once.
     void Tick()
     {
-        if (!g_installed)
+        static bool kept = false;
+        if (kept || !g_installed)
             return;
-        uintptr_t connection = *reinterpret_cast<uintptr_t *>(CONNECTION);
-        if (!connection)
-            return;
-        auto *slot = reinterpret_cast<Handler *>(connection + HANDLERS + SUITE_OPCODE * 4);
-        if (*slot != &OnOpenSuite)
-            reinterpret_cast<SetHandler>(SET_HANDLER)(SUITE_OPCODE, &OnOpenSuite, nullptr);
-        auto *gm = reinterpret_cast<Handler *>(connection + HANDLERS + GM_OPCODE * 4);
-        if (*gm != &OnGameMaster)
-            reinterpret_cast<SetHandler>(SET_HANDLER)(GM_OPCODE, &OnGameMaster, nullptr);
-        auto *prefs = reinterpret_cast<Handler *>(connection + HANDLERS + PREFS_OPCODE * 4);
-        if (*prefs != &OnPrefs)
-            reinterpret_cast<SetHandler>(SET_HANDLER)(PREFS_OPCODE, &OnPrefs, nullptr);
+        kept = true;
+        Keep(SUITE_OPCODE, &OnOpenSuite);
+        Keep(GM_OPCODE, &OnGameMaster);
+        Keep(PREFS_OPCODE, &OnPrefs);
     }
 
     bool GameMaster()

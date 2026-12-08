@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Emberforge Engine 0.30: safer exits and logins
+
+- The Emberforge Engine (the launcher's `d3d9.dll`) no longer touches the game's connection to the server while the
+  game is starting it, logging out or quitting. It used to re-attach its listeners every frame, even while the game
+  was tearing the connection down, which can crash the game on exit (and sometimes at launch). If the game still
+  crashes, `Emberforge.log` now records what the engine did with the connection just before.
+
 ## 2026-12-08: 109 talents can roll again
 
 - **109 talents that could never be rolled now can.** Each now rolls when it is useful to you:

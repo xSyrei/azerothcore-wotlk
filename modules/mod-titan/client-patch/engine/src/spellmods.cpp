@@ -168,6 +168,81 @@ namespace
         g_active = true;
         return 1;
     }
+
+    // The engine's opcodes (these, the Suite's) kept on the game's connection. The game builds, clears and tears down
+    // its connection around logging in, out and quitting, and setting a handler on one being built or torn down is
+    // a fatal error. So: never while the game closes (its window's close, or the engine unloading); on a connection
+    // only once it has stood KEEP_SETTLE ms; set again on the same connection only after the game has left ours
+    // cleared for KEEP_RESET ms (its logout or quit clears them, then destroys it). Each change is logged
+    // (Emberforge.log), to show what the engine last did should the game still fail.
+    struct Kept
+    {
+        uint32_t Opcode;
+        Handler Handle;
+        uintptr_t Connection;       // the one it was last set on
+        DWORD ClearedSince;         // its slot found cleared there (0: not)
+    };
+    constexpr DWORD KEEP_SETTLE = 1000, KEEP_RESET = 3000;
+    Kept g_kept[8];
+    uint32_t g_keptCount = 0;
+    uintptr_t g_connection = 0;
+    DWORD g_connectionSince = 0;
+    bool g_closing = false;
+
+    void Keep(uint32_t opcode, Handler handler)
+    {
+        if (g_keptCount < sizeof(g_kept) / sizeof(g_kept[0]))
+            g_kept[g_keptCount++] = { opcode, handler, 0, 0 };
+    }
+
+    void EngineClosing(const char *why)
+    {
+        if (g_closing)
+            return;
+        g_closing = true;
+        Log("game closing (%s): the engine's handlers left alone", why);
+    }
+
+    void KeepHandlers()
+    {
+        if (g_closing || !g_installed)
+            return;
+        uintptr_t connection = *reinterpret_cast<uintptr_t *>(CONNECTION);
+        DWORD now = GetTickCount();
+        if (connection != g_connection)
+        {
+            Log("connection %p (was %p)", reinterpret_cast<void *>(connection), reinterpret_cast<void *>(g_connection));
+            g_connection = connection;
+            g_connectionSince = now;
+        }
+        if (!connection || now - g_connectionSince < KEEP_SETTLE)
+            return;
+        for (uint32_t i = 0; i < g_keptCount; ++i)
+        {
+            Kept &kept = g_kept[i];
+            auto *slot = reinterpret_cast<Handler *>(connection + HANDLERS + kept.Opcode * 4);
+            if (*slot == kept.Handle)
+            {
+                kept.ClearedSince = 0;
+                continue;
+            }
+            if (kept.Connection == connection)
+            {
+                if (!kept.ClearedSince)
+                {
+                    kept.ClearedSince = now ? now : 1;
+                    Log("opcode 0x%X cleared by the game", kept.Opcode);
+                    continue;
+                }
+                if (now - kept.ClearedSince < KEEP_RESET)
+                    continue;
+            }
+            reinterpret_cast<SetHandler>(SET_HANDLER)(kept.Opcode, kept.Handle, nullptr);
+            kept.Connection = connection;
+            kept.ClearedSince = 0;
+            Log("opcode 0x%X listened for on connection %p", kept.Opcode, reinterpret_cast<void *>(connection));
+        }
+    }
 }
 
 namespace SpellMods
@@ -203,20 +278,17 @@ namespace SpellMods
         VirtualProtect(code, 5, old, &old);
         FlushInstructionCache(GetCurrentProcess(), code, 5);
         g_installed = true;
+        Keep(OPCODE, &OnModifiers);
         Log("spell modifiers by family: lookup replaced");
     }
 
     void Tick()
     {
-        if (!g_installed)
-            return;
-        // The handler, set again while there is a connection (the game clears and sets its own as it logs in and
-        // out; with none, SetMessageHandler is a fatal error).
-        uintptr_t connection = *reinterpret_cast<uintptr_t *>(CONNECTION);
-        if (!connection)
-            return;
-        auto *slot = reinterpret_cast<Handler *>(connection + HANDLERS + OPCODE * 4);
-        if (*slot != &OnModifiers)
-            reinterpret_cast<SetHandler>(SET_HANDLER)(OPCODE, &OnModifiers, nullptr);
+        KeepHandlers();
+    }
+
+    void Closing(const char *why)
+    {
+        EngineClosing(why);
     }
 }
