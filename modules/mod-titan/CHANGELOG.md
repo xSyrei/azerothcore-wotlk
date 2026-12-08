@@ -10,6 +10,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Soul Rending** now heals off all the damage you deal, from any class's abilities: ranged attacks and shots, damage
   over time and bleeds, and the damage of runes and procs. Before, it healed only off melee and direct hits, so it
   mostly worked with Demon Hunter abilities.
+- **Soul Rending works in Bear and Cat Form.** Every Demon Hunter and Monk talent was set to need a weapon, and the
+  game turns off a weapon talent's effects in a feral form, so they never triggered while shapeshifted. None of them
+  need a weapon now.
 
 ## 2026-12-08: BONEEEEESTO- Well that was awkward
 

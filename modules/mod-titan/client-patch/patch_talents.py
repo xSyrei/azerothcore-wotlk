@@ -526,8 +526,10 @@ def spells():
                 out.append({
                     'id': spell_id, 'copy': TALENT_TEMPLATE, 'name': name, 'rank': f'Rank {rank}', 'icon': icon,
                     'description': description(rank), 'clear': [1, 2, 3],
+                    # No weapon needed (the template's, Cruelty's): a proc of a talent asking for one never came in
+                    # Bear or Cat Form (Soul Rending's heal in Bear Form with Ursoc's Champion).
                     'set': {'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0, 'ProcFlags': 0, 'ProcChance': 101,
-                            **own, **extra},
+                            **ANY_WEAPON, **own, **extra},
                     'effects': effects(rank),
                 })
     for helper in HELPERS + patch_monk_talents.HELPERS:
