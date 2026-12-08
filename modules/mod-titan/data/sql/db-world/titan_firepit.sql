@@ -173,6 +173,33 @@ DELETE FROM `gameobject_template_addon` WHERE `entry` = @ONYXIAN_EGG;
 INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`, `maxgold`) VALUES
 (@ONYXIAN_EGG, 0, 16, 0, 0);
 
+-- Lord Marrowgar, the Bone Tempest (src/firepit.cpp: wave 120, and his turns in the cycle after; the Depths): a major
+-- boss (elite, the majors' strength, the citadel's look scaled to the ring); his Bone Spikes (the citadel's spike's
+-- look: rooted, passive, their health a share of his; alone, the Cracked Base the Impaled break).
+SET @MARROWGAR := 910138;
+SET @BONE_SPIKE := 910139;
+DELETE FROM `creature_template` WHERE `entry` IN (@MARROWGAR, @BONE_SPIKE);
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@MARROWGAR, 0, 0, 0, 0, 0, 'Lord Marrowgar', 'The Bone Tempest', NULL, 0, 60, 60, 0, 14, 0, 1, 1.42857, 1, 1,
+    20, 1, 0, 7.5, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 6, 1, 1, 1, 0, 0, 1,
+    0, 0, '', 0),
+(@BONE_SPIKE, 0, 0, 0, 0, 0, 'Bone Spike', 'Cracked Base', NULL, 0, 60, 60, 0, 14, 0, 1, 1, 1, 1, 0,
+    0, 0, 0, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 1, 0, 0, 0,
+    0, 0, '', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@MARROWGAR, @BONE_SPIKE);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@MARROWGAR, 0, 31119, 0.8, 1, 0),
+(@BONE_SPIKE, 0, 31124, 1, 1, 0);
+
 -- The Ashfleet Captain's crew and powder (src/firepit.cpp, his fight): Ashfleet Deckhands boarding from his cannons
 -- (retail's Freehold Shipmate, display 90209: client-patch models/freehold_shipmate; a cutlass, the Defias Pirate's),
 -- and the lit Powder Kegs he rolls in (the fused keg, display 26252: rooted, passive; kill one before its fuse runs

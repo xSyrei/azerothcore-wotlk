@@ -8,9 +8,14 @@
 --   W~<text>~<colour>            a warning on screen (raid warning style, <colour> as rrggbb) and its sound
 --   S~<id>~<text>                a status line (above the bars, in <id> order): its text, a line of that id replaced
 --   Z~<id>                       that status line gone
---   E                            every bar and status line gone (the fight over or begun)
+--   A~<ms>~<label>~<icon>        a big button in the middle of the screen for <ms> (Lord Marrowgar's Break Free, on
+--                                an Impaled Hero): clicked (or /efbm free, for a macro or a key), it tells the server
+--                                (prefix EFFP, "FREE")
+--   H                            that button gone
+--   E                            every bar, status line and the button gone (the fight over or begun)
 --
--- /efbm move unlocks the bars to drag them (again to lock), /efbm reset puts them back, /efbm test shows a few.
+-- /efbm move unlocks the bars to drag them (again to lock), /efbm reset puts them back, /efbm test shows a few,
+-- /efbm free presses the button while it is up.
 local PREFIX = "EFBM"
 local BAR_WIDTH, BAR_HEIGHT, BAR_GAP = 220, 20, 3
 local MOST_BARS = 12
@@ -194,6 +199,65 @@ local function Warn(text, colour)
     PlaySound("RaidWarning")
 end
 
+-- The action button (A): one at a time, its time left counting down on it.
+local free = CreateFrame("Button", "EmberforgeBossModsAction", UIParent)
+free:SetWidth(64)
+free:SetHeight(64)
+free:SetPoint("CENTER", UIParent, "CENTER", 0, -120)
+free:SetFrameStrata("HIGH")
+free:RegisterForClicks("AnyUp")
+free.icon = free:CreateTexture(nil, "ARTWORK")
+free.icon:SetAllPoints(free)
+free.glow = free:CreateTexture(nil, "OVERLAY")
+free.glow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+free.glow:SetBlendMode("ADD")
+free.glow:SetAllPoints(free)
+free.label = free:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+free.label:SetPoint("TOP", free, "BOTTOM", 0, -4)
+free.left = free:CreateFontString(nil, "OVERLAY", "NumberFontNormalLarge")
+free.left:SetPoint("CENTER", free, "CENTER", 0, 0)
+free:Hide()
+
+local function HideAction()
+    free.ends = nil
+    free:Hide()
+end
+
+local function PressAction()
+    if not free.ends then
+        return false
+    end
+    SendAddonMessage("EFFP", "FREE", "WHISPER", UnitName("player"))
+    HideAction()
+    return true
+end
+free:SetScript("OnClick", PressAction)
+
+local function ShowAction(ms, label, icon)
+    ms = tonumber(ms) or 0
+    if ms <= 0 then
+        HideAction()
+        return
+    end
+    free.ends = GetTime() + ms / 1000
+    free.icon:SetTexture(ICONS .. ((icon and icon ~= "") and icon or "INV_Misc_QuestionMark"))
+    free.label:SetText(label or "")
+    free:Show()
+    PlaySound("RaidWarning")
+end
+
+local function DrawAction()
+    if not free.ends then
+        return
+    end
+    local left = free.ends - GetTime()
+    if left <= 0 then
+        HideAction()
+    else
+        free.left:SetText(string.format("%.1f", left))
+    end
+end
+
 local function Split(message)
     local fields = {}
     for field in (message .. "~"):gmatch("(.-)~") do
@@ -217,12 +281,18 @@ local function Handle(message)
     elseif kind == "Z" and fields[2] then
         lines[fields[2]] = nil
         DrawStatus()
+    elseif kind == "A" and fields[2] then
+        ShowAction(fields[2], fields[3], fields[4])
+    elseif kind == "H" then
+        HideAction()
     elseif kind == "E" then
         bars = {}
         lines = {}
+        HideAction()
         DrawStatus()
     end
     Draw()
+    DrawAction()
 end
 
 local events = CreateFrame("Frame")
@@ -239,11 +309,12 @@ end)
 local elapsed = 0
 events:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
-    if elapsed < 0.05 or not next(bars) and not frames[1] then
+    if elapsed < 0.05 or not next(bars) and not frames[1] and not free.ends then
         return
     end
     elapsed = 0
     Draw()
+    DrawAction()
 end)
 
 local function Unlock(on)
@@ -273,12 +344,14 @@ SlashCmdList.EMBERFORGEBOSSMODS = function(text)
         StartBar("test3", 30000, "Grip of the Ossuary", "Spell_DeathKnight_Strangulate")
         Warn("Emberforge Boss Mods: test warning", "ff9020")
         Draw()
+    elseif command == "free" then
+        PressAction()
     else
         DEFAULT_CHAT_FRAME:AddMessage("|cffff7f27Emberforge Boss Mods:|r /efbm move (unlock or lock the bars), "
-            .. "/efbm reset (put them back), /efbm test")
+            .. "/efbm reset (put them back), /efbm test, /efbm free (press Break Free)")
     end
 end
 
 -- For the offline test.
 EmberforgeBossMods = { bars = function() return bars end, lines = function() return lines end, frames = frames,
-    Handle = Handle, Draw = Draw }
+    Handle = Handle, Draw = Draw, action = free }

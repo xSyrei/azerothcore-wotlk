@@ -1434,8 +1434,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   wave waits until all of it is down. The boss mods add-on's status line counts the Hundred and the champions.
 - **Marked for Carnage and the major bosses** (`IsCarnage`, `MajorAt`, `BossAt`, `StartMajor`, `MajorTick`,
   `MajorSecond`): waves 45, 60, 75, 90, 105 and every 15 after bring a major boss (910150-910153 at 45-90: the
-  Ashfleet Captain, the Ironbound Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910154 at
-  120: the Firepit Champion; then the six in turn, the cycle starting with Onyxia at 105: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's 10) (the H message's 12th field), at zero every Hero standing dies. Each is scripted on
+  Ashfleet Captain, the Ironbound Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910138 at
+  120: Lord Marrowgar; 910154 at 135: the Firepit Champion; then the seven in turn, the cycle starting with Onyxia at
+  105: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's and Marrowgar's 10) (the H message's 12th field), at
+  zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
   Exposed Core, Webstorm, Overload, the Champion's weapons), and an enrage (Final Stand, Unstable Forge, Meltdown,
@@ -1557,11 +1559,32 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   (`Blast::full`, `OnyHurt`: no role's cut) and leave Charred Flesh (`Blast::charred`, `Char`). The tracker: boss-mod
   bars and warnings, and status lines (`OnyStatus`: EFBM `S`/`Z`). At 9:40 she casts The Firepit Falls; at 10:00 the
   clock kills every Hero standing.
+- **Lord Marrowgar, The Bone Tempest** (wave 120, always in the Depths; `MarrowTick`, the constants block after
+  `LANE_NAMES` in `firepit.cpp` has every number): a scripted 10 min fight on one clock (`_major.fightMs`; the Carnage
+  clock its limit, `MARROW_CLOCK_MS`), health 1.75x a major's (11M alone). Phases at fixed times (`MgTimeline`):
+  Bones of the Fallen (0:00), Bone Storm (2:15), The Graveyard Rises (4:45), The Last Bone Storm (7:30), Nothing
+  Remains (9:40: his last cast, 93976; at 10:00 the clock kills every Hero standing). With 4 Heroes or more, **Creeping
+  Death** (93972, `Creep`) takes 5% of each Hero's maximum health every 3 sec from 0:03. His rotation (`MgRotation`,
+  held while a sequence runs and while a lone Hero is held, `MgHold`): **Bone Slice** (`BoneSlice`, `SliceTick`: a 1.75
+  sec wedge, 70% of a Hero's health alone, split evenly by everyone in it), **Bone Spike Graveyard** (`Graveyard`,
+  `RaiseSpike`: Bone Spikes, 910139, impale a Hero, 1 alone or 2 in a group; the spike stays as an obstacle until
+  broken, `BreakSpike`). **Impaled** (93973, `Impale`, `ImpalesTick`) roots the Hero (4 sec alone, nothing else
+  striking them meanwhile; 6 in a group, where the others can break the spike's Cracked Base); a **Break Free**
+  button (EFBM `A`, at once alone, after 2 sec in a group; clicked: EFFP `FREE`, `MgFreeRequests`) shatters it.
+  **Coldflame** (`Coldflame`, `Ignite`: the first aimed through a spike, a line that stops at the first spike it meets
+  and branches ±90° from it, the branches ending there; its look 93977, harmless, the server burns: `ColdsBurn`).
+  **Bone Storm** (93974's look on him; `StormStep`): he charges between the cardinal pads (`MgCharge`, `ChargeTick`,
+  `Sweep`: swept hits, the orbiting spikes shattered in his path), a Hero **Marked for the Storm** (93975, `MgBait`)
+  choosing between two pads; spikes orbit him (`RiseSpikes`, `OrbitTick`: 2 alone, 4 in a group), and at the wall he
+  is stunned and takes more damage for 6 sec (`Recover`). The Graveyard Rises (`RisesStep`): spikes erupt in waves
+  (`EruptionsTick`). The Last Bone Storm (`LastStep`): two routes previewed (`MgPreview`), the outer ring burning
+  with a marked crossing (`LightRing`, `InCrossing`). The tracker: boss-mod bars and warnings, and four status lines
+  (`MgStatus`). Defeating him: **The Bone Tempest** (5162).
 - **Achievements** (`firepit_achievements.h/.cpp`; their names, texts, points and icons in
   `client-patch/patch_achievements.py`, which writes the client's `Achievement.dbc` and `Achievement_Category.dbc`
   and `titan_achievements.sql`'s `achievement_dbc` rows): 55 in a category of their own, **The Firepit** (Waves,
   Bosses, Feats of the Pit; ids 5100-5154), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
-  Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all six major bosses). None has
+  Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all seven major bosses). None has
   criteria: the run grants them as they happen (`AchieveWave`, `AchieveFallen`, `AchieveMajor`, `AchieveRun`; the
   realm first to the level cap as a Hero levels), a realm first only while the realm has none (the core's
   `IsRealmCompleted`, its kill window for the group). Waves count from wherever the run started (a checkpoint too).
@@ -1571,7 +1594,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   **Flamewreath** (5153): a run of 5 Heroes or more begun at wave 1 clearing wave 130 with no Hero ever fallen (the Depths' half counted: the records come
   down). **Titles** (CharTitles 178-186, bits 143-151: the client's `CharTitles.dbc` and `chartitles_dbc` rows, both
   from `patch_achievements.py`'s `TITLES`): Firepit Challenger (wave 25), the Unburnt (50), of the Firepit (75),
-  Pitlord (100), of the Depths (150), Lord of the Arena (all six majors), Onyxia's Bane (Onyxia), the Queen-Slayer
+  Pitlord (100), of the Depths (150), Lord of the Arena (all seven majors), Onyxia's Bane (Onyxia), the Queen-Slayer
   (Onyxia alone), Blazing Vanquisher. The cosmetics above too; each shows as the achievement's reward line. Given as
   the achievement is earned (`OnPlayerAchievementComplete`) and at login to whoever earned it before.
 - **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
@@ -1665,8 +1688,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   launcher's `prepare-client.js`, fields split by `~`): a timer bar for every
   mechanic above, Bone Storm (from the one seen) and Berserk (10 min), soonest at the top, red under 5 sec; a raid
   warning style message and sound as each comes (Bone Shrapnel and Bone Chains only to those they're on). The server
-  sends `B~id~ms~label~icon` (a bar), `X~id`, `W~text~rrggbb` and `E` (all cleared, as the fight begins and ends).
-  `/efbm move` unlocks the bars to drag (again to lock), `/efbm reset`, `/efbm test`.
+  sends `B~id~ms~label~icon` (a bar), `X~id`, `W~text~rrggbb`, `S~id~text`/`Z~id` (status lines),
+  `A~ms~label~icon` (a big action button for that long, Marrowgar's Break Free: clicked or `/efbm free`, it whispers
+  EFFP `FREE` back), `H` (the button gone) and `E` (all cleared, as the fight begins and ends).
+  `/efbm move` unlocks the bars to drag (again to lock), `/efbm reset`, `/efbm test`, `/efbm free`.
 - **The end**: 60 sec after he dies or the group wipes (no pull for 20 min: at once), everyone is sent back where
   they stood when it began, brought back if fallen; a Hero who releases their spirit goes at once. Their bind to the
   instance is dropped. Nothing drops and there is no experience.

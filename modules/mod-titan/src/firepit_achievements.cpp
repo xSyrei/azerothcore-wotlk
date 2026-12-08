@@ -52,7 +52,7 @@ namespace
     WaveAward const REALM_FIRSTS[] = { { 50, 5201 }, { 100, 5202 }, { 150, 5203 } };
     constexpr uint32 REALM_FIRST_ALONE_WAVE = 50, REALM_FIRST_ALONE = 5204;
 
-    uint32 const MAJORS[] = { 0, 5123, 5124, 5125, 5126, 5127, 5128 };     // by MajorKind
+    uint32 const MAJORS[] = { 0, 5123, 5124, 5125, 5126, 5127, 5128, 5162 };   // by MajorKind
     constexpr uint32 LORD_OF_THE_FIREPIT = 5129, REALM_FIRST_LORD = 5206;
 
     WaveAward const RUNS[] = { { 10, 5146 }, { 50, 5147 } };
@@ -79,7 +79,7 @@ namespace
         { 5113, 0, 94705 },     // Beyond the Flame (wave 120): Frostfire Glow
         { 5114, 182, 0 },       // Eternal Flame (wave 150): %s of the Depths
         { 5128, 184, 0 },       // Broodmother's End (Onyxia): %s, Onyxia's Bane
-        { 5129, 183, 0 },       // Lord of the Firepit (all six majors): %s, Lord of the Arena
+        { 5129, 183, 0 },       // Lord of the Firepit (all seven majors): %s, Lord of the Arena
         { 5135, 185, 0 },       // Dragonslayer (Onyxia alone): %s the Queen-Slayer
         { 5151, 0, 94706 },     // Boss Hunter (100 bosses): Searing Glow
         { 5152, 186, 0 },       // Blazing Vanquisher: Blazing Vanquisher %s

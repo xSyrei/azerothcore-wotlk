@@ -2,6 +2,26 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: Wave 120, Lord Marrowgar, The Bone Tempest
+
+A new major boss waits at **wave 120** of the Firepit Depths: **Lord Marrowgar, The Bone Tempest**, a 10 minute fight
+in five phases.
+- **Bones of the Fallen**: Bone Slice cleaves a wedge before him; share it with a second Hero to split the damage.
+  Bone Spikes impale Heroes and stay standing as obstacles. Coldflame runs along the floor, stops at the first spike
+  it meets and branches off it.
+- **Impaled**: you're pinned for 4 seconds alone (6 in a group). Break the spike to free a friend, or press the
+  **Break Free** button that appears (at once alone, after 2 seconds in a group; `/efbm free` works in a macro).
+- **Bone Storm**: he charges from wall to wall, shattering the spikes in his path. One Hero is **Marked for the
+  Storm** and picks which of two pads he charges to. When he hits the wall he is stunned and takes more damage for 6
+  seconds.
+- **The Graveyard Rises** and **The Last Bone Storm**: spikes erupt in waves, then two previewed routes and a burning
+  outer ring with one marked crossing.
+- **Nothing Remains**: at 9:40 he ends it. Beat him before then.
+- With 4 or more Heroes, **Creeping Death** drains 5% of everyone's health every 3 seconds for the whole fight.
+- Defeating him earns **The Bone Tempest** achievement. **Lord of the Firepit** now asks for all seven major
+  bosses.
+- The Firepit Champion moves to wave 135; the majors then come in turn every 15 waves.
+
 ## 2026-12-08: Legends of the Firepit
 
 Seven new achievements for the very best, with new wings, effects and titles:

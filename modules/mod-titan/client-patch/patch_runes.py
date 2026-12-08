@@ -2596,6 +2596,39 @@ SPELLS += [
 ICONS += ['Spell_Fire_SoulBurn', 'Spell_Fire_Immolation', 'Spell_Fire_Volcano', 'Spell_Fire_Fire', 'Spell_Fire_Flare',
           'INV_Misc_Head_Dragon_Black', 'Spell_Holy_PowerWordBarrier', 'Ability_Druid_Mangle2',
           'Spell_Fire_Fireball02']
+# Lord Marrowgar, The Bone Tempest (wave 120; src/firepit.cpp's Marrowgar section): Creeping Death (the world affix of
+# a group's fight: its damage the server's), Impaled (a root for as long as the script says), Marked for the Storm (a
+# bait: the server's), his Bone Storm's look on him (Bone Storm's own spin, nothing triggered), Coldflame's look (the
+# real fire on the floor, harmless: the server burns), and his last cast (20 sec, not to be interrupted).
+BONE_STORM, COLDFLAME = 69076, 69146               # Spell.dbc: Lord Marrowgar's own
+_creeping = harmful(93972, 'Creeping Death', 'Spell_Shadow_DeathScream',
+                    'The Bone Tempest draws the life out of you: 5% of your maximum health every 3 seconds.',
+                    DURATION_INFINITE, aura(AURA_DUMMY, 1, 0), SHADOW)
+_impaled = harmful(93973, 'Impaled', 'Ability_Warrior_Revenge',
+                   'Pinned on a Bone Spike. Break Free, or break the spike!', DURATION_INFINITE,
+                   aura(AURA_MOD_ROOT, 0, 0), PHYSICAL)
+_impaled['set']['SpellMechanic'] = MECHANIC_ROOT
+_marked = harmful(93975, 'Marked for the Storm', 'Spell_Shadow_SoulLeech_3',
+                  'The Bone Storm comes for you: lead it to a pad.', DURATION_INFINITE, aura(AURA_DUMMY, 1, 0),
+                  PHYSICAL)
+for _spell in (_creeping, _impaled, _marked):
+    _spell['set'].update({'Dispel': DISPEL_NONE})
+    _spell['set']['AttributesEx3'] &= ~SPELL_ATTR3_DOT_STACKING
+_remains = strike(93976, 'Nothing Remains', 'Spell_Shadow_DeathScream', SHADOW, 0,
+                  'The Bone Tempest tears the arena apart: everyone still standing dies.')
+_remains['set'].update({'CastingTimeIndex': 8, 'RangeIndex': 1, 'InterruptFlags': 0})
+_remains['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+SPELLS += [
+    _creeping, _impaled, _marked, _remains,
+    {'id': 93974, 'copy': BONE_STORM, 'name': 'Bone Storm', 'icon': 'Ability_Whirlwind',
+     'description': 'Spinning through the arena: everything in his path is struck.', 'tooltip': '',
+     'set': {'DurationIndex': DURATION_INFINITE, 'Dispel': DISPEL_NONE},
+     'effects': {1: {'Aura': AURA_DUMMY, 'Amplitude': 0, 'TriggerSpell': 0}}, 'clear': [2, 3]},
+    {'id': 93977, 'copy': COLDFLAME, 'name': 'Coldflame', 'icon': 'Spell_Fire_BlueFlameRing',
+     'description': '', 'tooltip': '', 'set': {'Dispel': DISPEL_NONE},
+     'effects': {1: {'Aura': AURA_DUMMY, 'Amplitude': 0, 'TriggerSpell': 0}}, 'clear': [2, 3]},
+]
+ICONS += ['Spell_Shadow_DeathScream', 'Ability_Warrior_Revenge', 'Ability_Whirlwind', 'Spell_Fire_BlueFlameRing']
 # The Fireforged bonus effects (tools/scaling/firepit_effects.py: The Firepit Ignites): each one's equip spell (its
 # values at item level 90; the server sets each piece's own), its proc's buff (the server's values too), and Thundering
 # Strike's hit.

@@ -75,7 +75,7 @@ ACHIEVEMENTS = [
     (5126, BOSSES, 10, 2132, 'Furnace Cooled', 'Defeat the Forgewarden in the Firepit.', 0),
     (5127, BOSSES, 10, 1648, 'Champion of the Pit', 'Defeat the Firepit Champion.', 0),
     (5128, BOSSES, 25, 3820, "Broodmother's End", 'Defeat Onyxia, the Broodmother of the Firepit.', 0),
-    (5129, BOSSES, 50, 3849, 'Lord of the Firepit', 'Defeat all six of the Firepit\'s major bosses.', 0),
+    (5129, BOSSES, 50, 3849, 'Lord of the Firepit', 'Defeat all seven of the Firepit\'s major bosses.', 0),
     (5130, BOSSES, 25, 3582, 'Ladder Climber',
      'Defeat every one of the Firepit\'s thirteen ladder bosses, from Gorosh the Dervish to Emperor Dagran '
      'Thaurissan.', 0),
@@ -126,6 +126,7 @@ ACHIEVEMENTS = [
     (5160, FEATS, 50, 3372, 'A Million Fallen', 'Land the killing blow on 1,000,000 enemies in the Firepit.', 0),
     (5161, BOSSES, 25, 2132, 'Perfect Forge',
      'Defeat the Forgewarden in the Firepit without anyone being struck by a Rune Blast or an Overload beam.', 0),
+    (5162, BOSSES, 25, 4159, 'The Bone Tempest', 'Defeat Lord Marrowgar in the Firepit Depths.', 0),
     # The realm's firsts (Feats of Strength): one Hero each (a kill's: the whole group in the moment).
     (5200, FEATS_OF_STRENGTH, 0, 3273, 'Realm First! Level 60', 'First Hero on the realm to reach level 60.',
      REALM_FIRST_REACH),
@@ -140,7 +141,7 @@ ACHIEVEMENTS = [
     (5205, FEATS_OF_STRENGTH, 0, 3820, 'Realm First! Broodmother of the Firepit',
      'Participated in the realm first defeat of Onyxia in the Firepit.', REALM_FIRST_KILL),
     (5206, FEATS_OF_STRENGTH, 0, 3849, 'Realm First! Lord of the Firepit',
-     'First on the realm to defeat all six of the Firepit\'s major bosses.', REALM_FIRST_REACH),
+     'First on the realm to defeat all seven of the Firepit\'s major bosses.', REALM_FIRST_REACH),
 ]
 
 # Titles: (CharTitles id, its bit (the player's known titles), name (%s: the Hero's), the achievement granting it).

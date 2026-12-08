@@ -296,14 +296,15 @@ namespace
     constexpr float FLAMEBOUND_TAKEN = 0.5f;
     // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 105 and every 15 after:
     // one boss, a 5 min limit from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero
-    // the arena kills everyone standing. Waves 45-90 bring four majors, 105 Onyxia, 120 the Champion, then the six
-    // come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`).
+    // the arena kills everyone standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 135 the
+    // Champion, then the seven come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`,
+    // Marrowgar's `MarrowTick`).
     enum MajorKind : uint8 { MAJOR_NONE, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN, MAJOR_CHAMPION,
-        MAJOR_ONYXIA };
-    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132 };   // titan_firepit.sql
+        MAJOR_ONYXIA, MAJOR_MARROWGAR };
+    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132, 910138 };  // titan_firepit.sql
     // The cycle from wave 105, a major every 15 waves.
-    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_CHAMPION, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON,
-        MAJOR_WARDEN };
+    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_CHAMPION, MAJOR_CAPTAIN, MAJOR_COLOSSUS,
+        MAJOR_MATRON, MAJOR_WARDEN };
     constexpr uint32 NPC_WEB_ANCHOR = 910155;
     constexpr uint32 SPELL_CINDERWEB = 93491;           // its slow (client-patch/patch_runes.py)
     constexpr uint32 SPELL_PHYSICAL_LOG = 845;          // the combat log's name for a boss's blow (Cleave)
@@ -501,6 +502,81 @@ namespace
     char const* const LANE_NAMES[] = { "the gates' lane", "the NW-SE diagonal", "the NE-SW diagonal",
         "the NW-SE diagonal (west pocket)", "the NE-SW diagonal (east pocket)" };
 
+    // Lord Marrowgar, the Bone Tempest (wave 120, and his turns in the cycle after; the Depths): one 10 min clock from
+    // his entry, five phases on it. Three mechanics feed each other: Bone Spike Graveyard leaves spikes on the floor,
+    // Coldflame branches off them, and his storms pull them into orbit and charge through them. His blows' shares are
+    // of each Hero's maximum health, whole (Bone Slice and his charges physical: armor takes its part).
+    // The arena: he holds its middle; four impact points, North and South on the floor (34 yd out), East and West
+    // just inside the gates (40 yd); the wall beyond each (45 yd) where a charge ends.
+    // - Creeping Death (a world affix, 4 Heroes or more at the pull; never off once on): from 0:03, every 3 sec, 5% of
+    //   each living Hero's maximum health, through every phase, till he dies or the clock runs out.
+    // - Bone Slice: every 12 sec a 90 degree wedge before him, 12 yd, locked 1.75 sec: 70% to one alone in it, a
+    //   second beside the tank splits 100% between them; he holds his facing 1 sec after.
+    // - Bone Spike Graveyard: every 16 sec a Hero (two of 3 or more; not the tank, unless alone) marked, their spot
+    //   locked and telegraphed 2.5 sec; a spike erupts there and stays (6 at most, the oldest crumbling). Caught:
+    //   20% and Impaled (rooted; 4 sec alone, 6 with a group, then free to move, the spike still up). Break the
+    //   spike (its health a share of his) or press Break Free (the boss mod's button: at once alone, after 2 sec
+    //   with a group). Alone, nothing else can strike an Impaled Hero's spot till they are free.
+    // - Coldflame: every 14 sec a blue seam from him toward a Hero (2.5 sec), then fire along it (30%), burning 7 sec
+    //   (8% a second). A seam that strikes a standing spike stops there and two branches (one either side, 18 yd)
+    //   are telegraphed 2 sec and ignite; a branch never branches. The first after a spike stands aims through it.
+    // 0:00 Bones of the Fallen: the ground rotation. 2:15 Bone Storm: three sequences (2:15, 3:05, 3:55) of three
+    //   charges between impact points, each previewed 2 sec, 45% along its corridor, a Coldflame trail behind it
+    //   (6 sec); then back to the middle. 4:45 The Graveyard Rises: three sequences (4:45, 5:45, 6:45): his axe at
+    //   the middle, the floor's spikes (2 alone, 3 for two or three, 4 for more; the rest break; none: one from the
+    //   middle) into orbit about him, 4 sec harmless before their touch hurts (35%); Marked for the Storm: two
+    //   opposite pads lit, the bait's pad picks the route (a miss: the first), 2 sec to step off the line; he
+    //   charges to the wall (60%), shattering the spikes on his line (one is always on it as he passes), and
+    //   recovers 6 sec there (20% more damage taken). 7:30 The Last Bone Storm: three sequences (7:30, 8:18, 9:05):
+    //   a bait charge to the wall, the outer ring burning about it (70 degrees either side, past 33 yd) but for a
+    //   crossing along his line; both routes on from there shown with it; a second bait (another Hero with a
+    //   group) to a pad either side picks the next charge, wall to wall; 6 sec recovery. 9:40 Nothing Remains: back
+    //   to the middle, a 20 sec cast; at 10:00 every Hero standing dies.
+    constexpr uint32 NPC_BONE_SPIKE = 910139;           // titan_firepit.sql
+    constexpr uint32 SPELL_CREEPING_DEATH = 93972, SPELL_IMPALED = 93973, SPELL_BONE_STORM_LOOK = 93974;
+    constexpr uint32 SPELL_MARKED_FOR_STORM = 93975, SPELL_NOTHING_REMAINS = 93976, SPELL_COLDFLAME_LOOK = 93977;
+    constexpr uint32 SPELL_LOG_BONE_SLICE = 69055, SPELL_LOG_IMPALE = 69062, SPELL_LOG_BONE_STORM = 69075;
+    constexpr uint32 SPELL_LOG_COLDFLAME = 69146;       // the citadel's own names in the log
+    constexpr float MARROW_HEALTH = 1.75f;
+    constexpr uint32 MARROW_SOLO_HEALTH = 11000000;     // a lone Hero's Marrowgar: 11M outright
+    constexpr uint32 MARROW_CLOCK_MS = 600000;
+    constexpr uint32 MG_STORM_AT = 135000, MG_RISES_AT = 285000, MG_LAST_AT = 450000, MG_FINAL_AT = 580000;
+    constexpr uint32 MG_STORMS_AT[] = { 135000, 185000, 235000 };
+    constexpr uint32 MG_RISINGS_AT[] = { 285000, 345000, 405000 };
+    constexpr uint32 MG_LASTS_AT[] = { 450000, 498000, 545000 };
+    constexpr uint8 CREEPING_FROM = 4;
+    constexpr uint32 CREEPING_FIRST_MS = 3000, CREEPING_EVERY_MS = 3000;
+    constexpr float CREEPING_SHARE = 0.05f;
+    constexpr uint32 SLICE_FIRST_MS = 6000, SLICE_EVERY_MS = 12000, SLICE_MS = 1750, SLICE_PAUSE_MS = 1000;
+    constexpr float SLICE_REACH = 12.0f, SLICE_ALONE = 0.7f, SLICE_SHARED = 1.0f;
+    constexpr uint32 SPIKES_FIRST_MS = 9000, SPIKES_EVERY_MS = 16000, SPIKES_MS = 2500;
+    constexpr uint32 IMPALE_SOLO_MS = 4000, IMPALE_GROUP_MS = 6000, FREE_GROUP_MS = 2000;
+    constexpr float SPIKE_MARK_RADIUS = 2.5f, IMPALE_SHARE = 0.2f, SPIKE_SHARE = 0.004f, SPIKE_SOLO_SHARE = 0.002f;
+    constexpr std::size_t SPIKES_MOST = 6;
+    constexpr uint32 COLD_FIRST_MS = 13000, COLD_EVERY_MS = 14000, COLD_MS = 2500, BRANCH_MS = 2000;
+    constexpr uint32 COLD_BURN_MS = 7000, TRAIL_BURN_MS = 6000;
+    constexpr float COLD_HALF = 2.0f, COLD_SHARE = 0.3f, COLD_BURN_SHARE = 0.08f, BRANCH_LENGTH = 18.0f;
+    constexpr float COLD_SPIKE_REACH = 1.5f, COLD_FLAME_STEP = 5.0f;
+    constexpr uint32 COLD_LOOK_EVERY_MS = 2500;         // SPELL_COLDFLAME_LOOK's fire lasts 3 sec: cast again
+    constexpr float MG_PAD_FLOOR = 34.0f, MG_PAD_GATE = 40.0f, MG_WALL = 45.0f, MG_PAD_SIZE = 4.5f;
+    constexpr float CHARGE_SPEED = 30.0f, STORM_SPEED = 26.0f, CHARGE_HALF = 3.5f;
+    constexpr float STORM_SHARE = 0.45f, CHARGE_SHARE = 0.6f;
+    constexpr uint32 STORM_CHARGES = 3, STORM_PREVIEW_MS = 2000, STORM_REST_MS = 800, MG_SETTLE_MS = 3000;
+    constexpr uint32 MG_WALK_MOST_MS = 5000;            // to the middle; any longer and he is put there
+    constexpr uint32 MG_BAIT_MS = 6000, MG_BAIT_SOLO_MS = 7000, MG_LOCK_MS = 2000, RECOVER_MS = 6000;
+    constexpr uint32 RISE_MS = 1500, ORBIT_SHOW_MS = 4000, ORBIT_STEP_MS = 400, ORBIT_HIT_AGAIN_MS = 2000;
+    constexpr float ORBIT_RADIUS = 13.0f, ORBIT_TURN = 0.5f, ORBIT_LIFT = 2.5f, ORBIT_REACH = 3.0f;
+    constexpr float ORBIT_SHARE = 0.35f;
+    constexpr uint32 FINAL_FIRE_LINGER_MS = 2000;
+    constexpr float RING_FIRE_INNER = 33.0f, RING_FIRE_ARC = 70.0f * float(M_PI) / 180.0f, CROSSING_HALF = 4.0f;
+    constexpr float RING_FIRE_SHARE = 0.12f;
+    enum MgPad : uint8 { MG_NORTH, MG_WEST, MG_SOUTH, MG_EAST, MG_PADS };
+    char const* const MG_PAD_NAMES[] = { "North", "West", "South", "East" };
+    enum MgSeq : uint8 { MG_SEQ_NONE, MG_SEQ_STORM, MG_SEQ_RISES, MG_SEQ_LAST, MG_SEQ_FINAL };
+    enum MgCold : uint8 { COLD_SEAM, COLD_BRANCH, COLD_TRAIL, COLD_RING };
+    char const* const MG_PHASES[] = { "", "Bones of the Fallen", "Bone Storm", "The Graveyard Rises",
+        "The Last Bone Storm", "Nothing Remains" };
+
     // The bosses' words (each one yelled across the arena): the majors' as they enter, at each phase (the Champion's
     // weapons), at their enrage and as they fall.
     struct MajorLines
@@ -546,6 +622,11 @@ namespace
             "Enough games. Breathe your last, little champions!" },
           "The Firepit falls with me! ALL OF IT!",
           "The brood... will remember... this..." },
+        { { "The Scourge will wash over this pit! Your bones will join my storm!",
+            "Fresh bones for the tempest. Come, let me grind you to dust!" },
+          { "BONE STORM!", "Rise, my spikes! Dance about me!", "The last storm comes for you all!" },
+          "Nothing remains. NOTHING!",
+          "The storm... falls still..." },
     };
     // The ladder's bosses (BOSSES, below): each one's own words as it enters and as it falls.
     struct LadderLines
@@ -1065,6 +1146,7 @@ namespace
         float facing = 0.0f, inner = 0.0f, length = 0.0f, halfArc = 0.0f;
         bool physical = false;                          // a Physical blow, else Fire
         bool release = false;                           // its boss let go of its wind-up as it lands
+        bool harmless = false;                          // a warning only (a route previewed): it strikes no one
         std::vector<ObjectGuid> markers;                // its decals (deleted as it lands)
         std::vector<TimerSpot> timers;                  // its timers (LayTimers), till they are laid
         uint8 timerWindUp = 0;                          // its timers' TIMER_WIND_UPS_MS index
@@ -1194,6 +1276,47 @@ namespace
         uint8 crushed = 0;                              // nests emptied with no whelp out (Egg Smasher)
         bool breathHit = false;                         // anyone caught in a Deep Breath (Holding Your Breath)
         bool forgeHit = false;                          // anyone struck by a Forgewarden's beam (Perfect Forge)
+        // Lord Marrowgar's (fightMs his clock, and Onyxia's phase, sequence, bait, pads, marks, tracker and size):
+        // his Bone Spikes (on the floor, or risen into orbit about him), the Heroes they hold, his Coldflame (seams,
+        // branches, trails, the burning ring), his rotation, the charge in flight.
+        struct Spike
+        {
+            ObjectGuid guid;
+            Position at;
+            bool orbit = false;
+            float angle = 0.0f;                         // in orbit: its angle at orbitStart
+        };
+        struct Impale
+        {
+            ObjectGuid hero, spike;
+            uint32 until = 0, offerAt = 0;              // fightMs: the root's end; Break Free offered from
+            bool offered = false;
+        };
+        struct Cold
+        {
+            Blast shape;                                // where it burns (InShape)
+            uint8 kind = 0;                             // COLD_*
+            uint32 igniteAt = 0, until = 0, lookMs = 0;  // fightMs; the flames' next cast
+            bool lit = false;
+            float gapHalf = 0.0f, gapFacing = 0.0f;     // the burning ring's crossing: along its line from the middle
+            std::vector<ObjectGuid> markers, flames;
+        };
+        std::vector<Spike> spikes;
+        std::vector<Impale> impales;
+        std::vector<Cold> colds;
+        std::map<ObjectGuid, uint32> orbitHit;          // fightMs each Hero's orbit touch may come again
+        Blast slice;
+        uint32 sliceMs = 0, spikeMs = 0, coldMs = 0, creepMs = 0, sliceAt = 0, sliceUntil = 0, walkUntil = 0;
+        uint32 orbitStart = 0, orbitLiveAt = 0, chargeUntil = 0, recoverUntil = 0, nextSeqAt = 0;
+        bool creeping = false, demoDone = false, scripted = false, charging = false, chargeTrail = false;
+        bool walking = false, orbiting = false;
+        uint8 stormsDone = 0, risingsDone = 0, lastsDone = 0, charges = 0, padAt = 0, route = 0, route2 = 0;
+        float chargeShare = 0.0f;
+        Position chargeFrom, chargeTo, chargeLast;
+        std::vector<ObjectGuid> chargeStruck, routeMarkers;
+        ObjectGuid mark2;                               // the Last Bone Storm's second bait (with a group)
+        std::vector<std::pair<Position, uint32>> erupting;     // Bone Spikes to come: where, fightMs
+        uint32 holdUntil = 0, orbitMoveMs = 0;          // alone: an Impaled Hero's window kept through the rise
     };
 
     struct Fx                                           // a look to come (run ms), and the shake of those near
@@ -2491,6 +2614,8 @@ private:
         for (ObjectGuid const& guid : blast.markers)
             if (GameObject* marker = instance->GetGameObject(guid))
                 marker->Delete();
+        if (blast.harmless)
+            return;
         Creature* boss = instance->GetCreature(blast.source);
         if (blast.release && boss)
             boss->SetControlled(false, UNIT_STATE_ROOT);
@@ -2642,7 +2767,9 @@ private:
                 float along = dx * c + dy * s, side = -dx * s + dy * c;
                 return along >= 0.0f && along <= blast.length && std::fabs(side) <= blast.radius;
             }
-            case SHAPE_RING: return distance >= blast.inner && distance <= blast.radius;
+            case SHAPE_RING:                            // an arc of it, given one (Marrowgar's burning ring)
+                return distance >= blast.inner && distance <= blast.radius
+                    && (blast.halfArc <= 0.0f || within(std::atan2(dy, dx)));
             case SHAPE_HALF: return dx * c + dy * s >= 0.0f;
             case SHAPE_SECTOR: return within(std::atan2(dy, dx));
             default: return distance <= blast.radius;
@@ -3751,8 +3878,27 @@ private:
                 }                                       // (the spawn applies it after)
             }
         }
-        // Onyxia's clock is her own (10 min, every one of her turns); the others' the Carnage clock's.
-        _carnageMs = kind == MAJOR_ONYXIA ? ONYXIA_CARNAGE_MS : IsCarnage(_wave) ? CARNAGE_MS : 0;
+        if (kind == MAJOR_MARROWGAR)                    // his floor set on his first tick (his health set by then)
+        {
+            _major.phase = 1;
+            _major.size = uint8(std::clamp<std::size_t>(Living().size(), 1, MOST_PLAYERS));
+            _major.creeping = _major.size >= CREEPING_FROM;
+            if (Enemy* own = EnemyOf(boss))
+            {
+                own->health *= MARROW_HEALTH;
+                if (_groupSize <= 1)                    // alone: a flat 11M, a ten-minute fight's worth
+                {
+                    own->health = 1.0f;
+                    DungeonScaling::ApplyHealth(boss);
+                    if (boss->GetMaxHealth())
+                        own->health = float(MARROW_SOLO_HEALTH) / float(boss->GetMaxHealth());
+                }
+            }
+        }
+        // Onyxia's and Marrowgar's clocks are their own (10 min, every one of their turns); the others' the Carnage
+        // clock's.
+        _carnageMs = kind == MAJOR_ONYXIA ? ONYXIA_CARNAGE_MS : kind == MAJOR_MARROWGAR ? MARROW_CLOCK_MS
+            : IsCarnage(_wave) ? CARNAGE_MS : 0;
         if (_carnageMs)
             Announce("MARKED FOR CARNAGE: defeat " + boss->GetName() + " within " + std::to_string(_carnageMs / 60000)
                 + " minutes, or the arena detonates!", true);
@@ -3777,6 +3923,11 @@ private:
         if (_major.kind == MAJOR_ONYXIA)
         {
             OnyxiaTick(boss, diff);
+            return;
+        }
+        if (_major.kind == MAJOR_MARROWGAR)
+        {
+            MarrowTick(boss, diff);
             return;
         }
         uint8 health = uint8(boss->GetHealthPct());
@@ -5609,6 +5760,1467 @@ private:
             boss->SetReactState(REACT_AGGRESSIVE);
     }
 
+    // ---- Lord Marrowgar, the Bone Tempest ---------------------------------------------------------------------------
+
+    // An impact point's angle (North 0, a quarter turn West), the point, and the wall beyond it.
+    static float MgAngle(uint8 pad)
+    {
+        return float(pad) * float(M_PI) / 2.0f;
+    }
+
+    Position MgPad(uint8 pad) const
+    {
+        return OnyAt(MgAngle(pad), pad == MG_NORTH || pad == MG_SOUTH ? MG_PAD_FLOOR : MG_PAD_GATE);
+    }
+
+    Position MgWall(uint8 pad) const
+    {
+        return OnyAt(MgAngle(pad), MG_WALL);
+    }
+
+    // ---- His harm ----
+
+    // A share of the Hero's maximum health, whole, in his name; a physical blow's armor takes its part.
+    void MgHurt(Unit* attacker, Player* hero, float share, uint32 logSpell, SpellSchoolMask school)
+    {
+        if (!attacker || !hero->IsAlive() || IsProtected(hero))
+            return;
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
+        if (!spell)
+            spell = sSpellMgr->GetSpellInfo(SPELL_ERUPTION_LOG);
+        uint32 amount = uint32(float(hero->GetMaxHealth()) * share);
+        if (school == SPELL_SCHOOL_MASK_NORMAL)
+            amount = Unit::CalcArmorReducedDamage(attacker, hero, amount, nullptr);
+        DamageInfo damage(attacker, hero, amount, spell, school, SPELL_DIRECT_DAMAGE);
+        Unit::CalcAbsorbResist(damage);
+        attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), school, damage.GetAbsorb(),
+            damage.GetResist(), false, 0);
+        Unit::DealDamage(attacker, hero, damage.GetDamage(), nullptr, SPELL_DIRECT_DAMAGE, school, spell, false);
+    }
+
+    // A Hero held now (alone and Impaled, in their escape window): nothing of his strikes their spot.
+    bool HeldNow(Player* hero) const
+    {
+        auto itr = _heldUntil.find(hero->GetGUID());
+        return itr != _heldUntil.end() && itr->second > _runMs;
+    }
+
+    // Alone, the end of an Impaled Hero's escape window (fightMs; 0: none): his next lethal move waits for it.
+    uint32 MgHold() const
+    {
+        if (_major.size > 1)
+            return 0;
+        uint32 hold = _major.holdUntil;
+        for (Major::Impale const& impale : _major.impales)
+            hold = std::max(hold, impale.until);
+        return hold > _major.fightMs ? hold : 0;
+    }
+
+    bool MgImpaled(Player* hero) const
+    {
+        return std::any_of(_major.impales.begin(), _major.impales.end(),
+            [hero](Major::Impale const& impale) { return impale.hero == hero->GetGUID(); });
+    }
+
+    // The boss mod to one Hero (the Break Free button).
+    void ModTo(Player* hero, std::string const& payload)
+    {
+        std::string const message = std::string("EFBM\t") + payload;
+        WorldPacket data;
+        ChatHandler::BuildChatPacket(data, CHAT_MSG_WHISPER, LANG_ADDON, hero, hero, message);
+        hero->SendDirectMessage(&data);
+    }
+
+    static float SegmentDistance(Position const& p, Position const& a, Position const& b)
+    {
+        float dx = b.GetPositionX() - a.GetPositionX(), dy = b.GetPositionY() - a.GetPositionY();
+        float length = dx * dx + dy * dy;
+        float t = 0.0f;
+        if (length > 0.0f)
+            t = std::clamp(((p.GetPositionX() - a.GetPositionX()) * dx + (p.GetPositionY() - a.GetPositionY()) * dy)
+                / length, 0.0f, 1.0f);
+        return std::hypot(p.GetPositionX() - (a.GetPositionX() + t * dx),
+            p.GetPositionY() - (a.GetPositionY() + t * dy));
+    }
+
+    // A line from `from` to `to`, `half` yards either side, as a danger's shape.
+    Blast MgLine(Position const& from, Position const& to, float half, float share)
+    {
+        Blast blast = Circle(from, half, share);
+        blast.shape = SHAPE_LINE;
+        blast.facing = std::atan2(to.GetPositionY() - from.GetPositionY(), to.GetPositionX() - from.GetPositionX());
+        blast.length = std::max(1.0f, from.GetExactDist2d(&to));
+        return blast;
+    }
+
+    // A charge's route warned (it strikes no one itself: he does, as he passes).
+    void MgPreview(Creature* boss, Position const& from, Position const& to, uint32 ms)
+    {
+        Blast blast = MgLine(from, to, CHARGE_HALF, 0.0f);
+        blast.harmless = true;
+        blast.style = STYLE_HAZARD;
+        Danger(boss, blast, ms);
+    }
+
+    // ---- His tracker ----
+
+    static std::string MgClock(uint32 ms)
+    {
+        uint32 seconds = (ms + 999) / 1000;
+        return std::to_string(seconds / 60) + ":" + (seconds % 60 < 10 ? "0" : "") + std::to_string(seconds % 60);
+    }
+
+    // Each second: the wave, his health and clock; his phase and Creeping Death's next tick; the Impaled and their
+    // time; the bait, the charge, or the next sequence.
+    void MgStatus(Creature* boss)
+    {
+        std::array<std::string, 4> now;
+        now[0] = "Wave " + std::to_string(_wave) + "  |  Marrowgar " + std::to_string(int32(boss->GetHealthPct()))
+            + "%  |  " + MgClock(_carnageMs) + " left";
+        now[1] = MG_PHASES[std::min<uint8>(_major.phase, 5)];
+        if (_major.creeping && _major.fightMs < MARROW_CLOCK_MS)
+            now[1] += "  |  Creeping Death in " + std::to_string((_major.creepMs + 999) / 1000) + "s";
+        for (Major::Impale const& impale : _major.impales)
+            if (Player* hero = ObjectAccessor::GetPlayer(*boss, impale.hero))
+                now[2] += (now[2].empty() ? "Impaled: " : ", ") + Clean(hero->GetName()) + " "
+                    + std::to_string((impale.until > _major.fightMs ? impale.until - _major.fightMs + 999 : 0) / 1000)
+                    + "s";
+        now[3] = _major.markText;
+        if (now[3].empty() && !_major.seq && _major.nextSeqAt > _major.fightMs)
+            now[3] = "Next charges in " + MgClock(_major.nextSeqAt - _major.fightMs);
+        for (uint8 i = 0; i < now.size(); ++i)
+            if (now[i] != _major.status[i])
+            {
+                _major.status[i] = now[i];
+                Mod(now[i].empty() ? "Z~" + std::to_string(i + 1) : "S~" + std::to_string(i + 1) + "~" + now[i]);
+            }
+    }
+
+    // ---- Creeping Death ----
+
+    void Creep(Creature* boss, uint32 diff)
+    {
+        // The hard wipe first: no tick at (or past) the clock's end.
+        if (!_major.creeping || !_carnageMs || _major.fightMs + 500 >= MARROW_CLOCK_MS)
+            return;
+        if (!Due(_major.creepMs, diff, CREEPING_EVERY_MS))
+            return;
+        for (Player* hero : Living())
+        {
+            if (!hero->HasAura(SPELL_CREEPING_DEATH))
+                boss->AddAura(SPELL_CREEPING_DEATH, hero);
+            MgHurt(boss, hero, CREEPING_SHARE, SPELL_CREEPING_DEATH, SPELL_SCHOOL_MASK_SHADOW);
+        }
+    }
+
+    // ---- His Bone Spikes ----
+
+    // A spike up from the floor: its share of his health, rooted, passive; the oldest on the floor crumbles past
+    // SPIKES_MOST.
+    Creature* RaiseSpike(Creature* boss, Position const& at)
+    {
+        auto onFloor = [](Major::Spike const& spike) { return !spike.orbit; };
+        if (std::size_t(std::count_if(_major.spikes.begin(), _major.spikes.end(), onFloor)) >= SPIKES_MOST)
+            BreakSpike(std::find_if(_major.spikes.begin(), _major.spikes.end(), onFloor)->guid, false);
+        Position spot(at.GetPositionX(), at.GetPositionY(), FloorAt(at.GetPositionX(), at.GetPositionY()),
+            frand(0.0f, 2.0f * float(M_PI)));
+        TempSummon* spike = instance->SummonCreature(NPC_BONE_SPIKE, spot);
+        if (!spike)
+            return nullptr;
+        OnyScale(boss, spike, _major.size == 1 ? SPIKE_SOLO_SHARE : SPIKE_SHARE);
+        spike->SetReactState(REACT_PASSIVE);
+        spike->SetControlled(true, UNIT_STATE_ROOT);
+        spike->ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_TAUNT, true);
+        spike->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_ATTACK_ME, true);
+        spike->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_KNOCK_BACK, true);
+        Major::Spike state;
+        state.guid = spike->GetGUID();
+        state.at = spot;
+        _major.spikes.push_back(state);
+        Look(spot, SPELL_DUST_BLAST);
+        return spike;
+    }
+
+    // A spike gone (shattered, or crumbled): its obstacle cleared at once; whoever it held is freed (ImpalesTick).
+    void BreakSpike(ObjectGuid guid, bool shatter)
+    {
+        for (auto it = _major.spikes.begin(); it != _major.spikes.end(); ++it)
+            if (it->guid == guid)
+            {
+                if (Creature* spike = instance->GetCreature(guid))
+                {
+                    Look(spike->GetPosition(), shatter ? SPELL_EXPLOSION_SMALL : SPELL_DUST_BLAST);
+                    spike->DespawnOrUnsummon();
+                }
+                _major.spikes.erase(it);
+                return;
+            }
+    }
+
+    // Spikes broken by the Heroes: gone.
+    void SpikesTick()
+    {
+        std::vector<ObjectGuid> broken;
+        for (Major::Spike const& spike : _major.spikes)
+        {
+            Creature* creature = instance->GetCreature(spike.guid);
+            if (!creature || !creature->IsAlive())
+                broken.push_back(spike.guid);
+        }
+        for (ObjectGuid const& guid : broken)
+            BreakSpike(guid, true);
+    }
+
+    // Bone Spike Graveyard: a Hero marked (two of 3 or more; not his tank, unless alone), their spot locked.
+    void Graveyard(Creature* boss)
+    {
+        uint8 count = _major.size >= 3 ? 2 : 1;
+        Unit* tank = boss->GetVictim();
+        std::vector<Player*> heroes = Living(), pick;
+        for (Player* hero : heroes)
+            if (hero != tank && !MgImpaled(hero))
+                pick.push_back(hero);
+        if (pick.empty())
+            for (Player* hero : heroes)
+                if (!MgImpaled(hero))
+                    pick.push_back(hero);
+        Acore::Containers::RandomShuffle(pick);
+        if (pick.size() > count)
+            pick.resize(count);
+        std::string names;
+        for (Player* hero : pick)
+        {
+            Blast mark = Circle(hero->GetPosition(), SPIKE_MARK_RADIUS, 0.0f);
+            mark.harmless = true;
+            mark.style = STYLE_RUNIC;
+            Danger(boss, mark, SPIKES_MS);
+            _major.erupting.push_back({ hero->GetPosition(), _major.fightMs + SPIKES_MS });
+            ChatHandler(hero->GetSession()).SendNotification("A Bone Spike erupts under you: MOVE!");
+            names += (names.empty() ? "" : " and ") + Clean(hero->GetName());
+        }
+        if (names.empty())
+            return;
+        ModBar("spikes", SPIKES_MS, "Bone Spike Graveyard", "Ability_Warrior_Shockwave");
+        ModWarn("Bone Spikes under " + names + ": step off!", "e8e8e8");
+    }
+
+    void EruptionsTick(Creature* boss)
+    {
+        for (auto it = _major.erupting.begin(); it != _major.erupting.end();)
+        {
+            if (_major.fightMs < it->second)
+            {
+                ++it;
+                continue;
+            }
+            Position at = it->first;
+            it = _major.erupting.erase(it);
+            if (Creature* spike = RaiseSpike(boss, at))
+                for (Player* hero : Living())
+                    if (hero->GetExactDist2d(&at) <= SPIKE_MARK_RADIUS && !MgImpaled(hero) && !HeldNow(hero))
+                        Impale(boss, hero, spike);
+        }
+    }
+
+    // Caught: 20%, rooted (4 sec alone, 6 with a group: then free to move, the spike still up), Break Free offered
+    // (at once alone, after 2 sec with a group). Alone, nothing else strikes them meanwhile.
+    void Impale(Creature* boss, Player* hero, Creature* spike)
+    {
+        MgHurt(boss, hero, IMPALE_SHARE, SPELL_LOG_IMPALE, SPELL_SCHOOL_MASK_NORMAL);
+        if (!hero->IsAlive())
+            return;
+        bool solo = _major.size == 1;
+        uint32 ms = solo ? IMPALE_SOLO_MS : IMPALE_GROUP_MS;
+        if (Aura* aura = boss->AddAura(SPELL_IMPALED, hero))
+        {
+            aura->SetMaxDuration(int32(ms));
+            aura->SetDuration(int32(ms));
+        }
+        Major::Impale impale;
+        impale.hero = hero->GetGUID();
+        impale.spike = spike->GetGUID();
+        impale.until = _major.fightMs + ms;
+        impale.offerAt = _major.fightMs + (solo ? 0 : FREE_GROUP_MS);
+        _major.impales.push_back(impale);
+        if (solo)
+            _heldUntil[hero->GetGUID()] = _runMs + ms;
+        ChatHandler(hero->GetSession()).SendNotification(solo
+            ? "IMPALED: break its Cracked Base, or press Break Free!"
+            : "IMPALED: your allies can break the spike, Break Free in 2 sec!");
+        ModWarn(Clean(hero->GetName()) + " is IMPALED: break the spike!", "f0f0f0");
+    }
+
+    void Unimpale(Player* hero)
+    {
+        hero->RemoveAurasDueToSpell(SPELL_IMPALED);
+        ModTo(hero, "H");
+    }
+
+    // Each update: the freed (the spike broken, their time up, or gone), Break Free offered when due.
+    void ImpalesTick(Creature* boss)
+    {
+        for (auto it = _major.impales.begin(); it != _major.impales.end();)
+        {
+            Player* hero = ObjectAccessor::GetPlayer(*boss, it->hero);
+            ObjectGuid spike = it->spike;
+            bool up = std::any_of(_major.spikes.begin(), _major.spikes.end(),
+                [spike](Major::Spike const& s) { return s.guid == spike; });
+            if (!hero || !hero->IsAlive() || !up || _major.fightMs >= it->until || hero->GetMap() != instance)
+            {
+                if (hero)
+                {
+                    Unimpale(hero);
+                    if (hero->IsAlive() && up)
+                        ChatHandler(hero->GetSession()).SendNotification("You tear free of the spike!");
+                }
+                it = _major.impales.erase(it);
+                continue;
+            }
+            if (!it->offered && _major.fightMs >= it->offerAt)
+            {
+                it->offered = true;
+                ModTo(hero, "A~" + std::to_string(it->until - _major.fightMs) + "~Break Free~Ability_Warrior_Revenge");
+            }
+            ++it;
+        }
+    }
+
+    // Break Free pressed (the boss mod's button, through the world's thread): the spike shatters.
+    void MgFreeRequests(Creature* boss)
+    {
+        std::vector<ObjectGuid> asked;
+        {
+            std::lock_guard guard(_freeLock);
+            asked.swap(_freeAsked);
+        }
+        for (ObjectGuid const& guid : asked)
+            for (Major::Impale const& impale : _major.impales)
+                if (impale.hero == guid && impale.offered)
+                {
+                    if (Player* hero = ObjectAccessor::GetPlayer(*boss, guid))
+                        Announce(Clean(hero->GetName()) + " breaks free!");
+                    BreakSpike(impale.spike, true);
+                    break;
+                }
+    }
+
+    // ---- Coldflame ----
+
+    // A seam: pending (blue, its timer) till it ignites.
+    void Seam(Creature* boss, uint8 kind, Position const& from, float facing, float length, uint32 ms)
+    {
+        Major::Cold cold;
+        cold.kind = kind;
+        cold.shape = Circle(from, COLD_HALF, kind == COLD_TRAIL ? 0.0f : COLD_SHARE);
+        cold.shape.shape = SHAPE_LINE;
+        cold.shape.facing = facing;
+        cold.shape.length = length;
+        cold.igniteAt = _major.fightMs + ms;
+        if (ms)
+        {
+            Blast pending = cold.shape;
+            pending.harmless = true;
+            pending.colour = DECAL_FROST;
+            pending.style = STYLE_RUNIC;
+            Danger(boss, pending, ms);
+        }
+        _major.colds.push_back(cold);
+    }
+
+    // How far a line from `from` along `facing` runs inside the arena.
+    float ReachInside(Position const& from, float facing) const
+    {
+        float last = 0.0f;
+        for (float along = 0.0f; along <= 2.0f * ARENA_RADIUS; along += 1.0f)
+        {
+            float x = from.GetPositionX() + along * std::cos(facing);
+            float y = from.GetPositionY() + along * std::sin(facing);
+            if (std::hypot(x - CENTER.GetPositionX(), y - CENTER.GetPositionY()) > ARENA_RADIUS)
+                break;
+            last = along;
+        }
+        return last;
+    }
+
+    // From him toward a Hero (not his tank, unless alone); the first after a spike stands aims through it.
+    void Coldflame(Creature* boss)
+    {
+        Position from = boss->GetPosition();
+        Position toward;
+        bool aimed = false;
+        if (!_major.demoDone)
+            for (Major::Spike const& spike : _major.spikes)
+                if (!spike.orbit && spike.at.GetExactDist2d(&from) > 6.0f)
+                {
+                    toward = spike.at;
+                    aimed = _major.demoDone = true;
+                    break;
+                }
+        if (!aimed)
+        {
+            Unit* tank = boss->GetVictim();
+            std::vector<Player*> pick;
+            for (Player* hero : Living())
+                if (hero != tank && !HeldNow(hero))
+                    pick.push_back(hero);
+            if (pick.empty())
+                for (Player* hero : Living())
+                    if (!HeldNow(hero))
+                        pick.push_back(hero);
+            if (pick.empty())
+                return;
+            toward = pick[urand(0, uint32(pick.size()) - 1)]->GetPosition();
+        }
+        float facing = std::atan2(toward.GetPositionY() - from.GetPositionY(),
+            toward.GetPositionX() - from.GetPositionX());
+        Position start(from.GetPositionX() + 2.0f * std::cos(facing), from.GetPositionY() + 2.0f * std::sin(facing),
+            from.GetPositionZ());
+        Seam(boss, COLD_SEAM, start, facing, ReachInside(start, facing), COLD_MS);
+        ModBar("coldflame", COLD_MS, "Coldflame", "Spell_Frost_FrostShock");
+        if (aimed)
+            Announce(boss->GetName() + "'s Coldflame runs at a Bone Spike: it will branch either side of it!", true);
+    }
+
+    // Its fire laid (the flames' look and their floor), its strike; a seam that runs into a standing spike stops there
+    // and two branches are warned off it.
+    void Ignite(Creature* boss, Major::Cold& cold, std::vector<Major::Cold>& branches)
+    {
+        cold.lit = true;
+        cold.until = _major.fightMs + (cold.kind == COLD_TRAIL ? TRAIL_BURN_MS : COLD_BURN_MS);
+        Position from = cold.shape.at;
+        float facing = cold.shape.facing, c = std::cos(facing), s = std::sin(facing);
+        Major::Spike const* struck = nullptr;
+        float nearest = cold.shape.length;
+        if (cold.kind == COLD_SEAM)
+            for (Major::Spike const& spike : _major.spikes)
+            {
+                if (spike.orbit)
+                    continue;
+                float dx = spike.at.GetPositionX() - from.GetPositionX();
+                float dy = spike.at.GetPositionY() - from.GetPositionY();
+                float along = dx * c + dy * s, side = -dx * s + dy * c;
+                if (along >= 0.0f && along < nearest && std::fabs(side) <= COLD_HALF + COLD_SPIKE_REACH)
+                {
+                    nearest = along;
+                    struck = &spike;
+                }
+            }
+        if (struck)
+        {
+            cold.shape.length = std::max(1.0f, nearest);
+            for (float turn : { float(M_PI) / 2.0f, -float(M_PI) / 2.0f })
+            {
+                float branch = Position::NormalizeOrientation(facing + turn);
+                Position start(struck->at.GetPositionX() + 1.5f * std::cos(branch),
+                    struck->at.GetPositionY() + 1.5f * std::sin(branch), struck->at.GetPositionZ());
+                Major::Cold next;
+                next.kind = COLD_BRANCH;
+                next.shape = Circle(start, COLD_HALF, COLD_SHARE);
+                next.shape.shape = SHAPE_LINE;
+                next.shape.facing = branch;
+                next.shape.length = std::min(BRANCH_LENGTH, ReachInside(start, branch));
+                next.igniteAt = _major.fightMs + BRANCH_MS;
+                Blast pending = next.shape;
+                pending.harmless = true;
+                pending.colour = DECAL_FROST;
+                pending.style = STYLE_RUNIC;
+                Danger(boss, pending, BRANCH_MS);
+                branches.push_back(next);
+            }
+            ModWarn("Coldflame hits a spike: it branches!", "60c8ff");
+        }
+        if (cold.shape.share > 0.0f)
+            for (Player* hero : Living())
+                if (InShape(cold.shape, cold.shape.at, hero) && !HeldNow(hero))
+                    MgHurt(boss, hero, cold.shape.share, SPELL_LOG_COLDFLAME, SPELL_SCHOOL_MASK_FROST);
+        ZoneLine(cold.markers, from, facing, cold.shape.length, COLD_HALF, DECAL_FROST, STYLE_SWIRL);
+        for (float along = 1.0f; along <= cold.shape.length; along += COLD_FLAME_STEP)
+            Flame(cold, Position(from.GetPositionX() + along * c, from.GetPositionY() + along * s,
+                from.GetPositionZ()));
+    }
+
+    // A flame's look on the floor (Coldflame's own fire, cast by a friendly, invisible source: it harms no one).
+    void Flame(Major::Cold& cold, Position const& at)
+    {
+        if (at.GetExactDist2d(&CENTER) > ARENA_RADIUS)
+            return;
+        Position spot(at.GetPositionX(), at.GetPositionY(), FloorAt(at.GetPositionX(), at.GetPositionY()));
+        uint32 life = cold.until > _major.fightMs ? cold.until - _major.fightMs + 500 : 1000;
+        if (TempSummon* source = instance->SummonCreature(NPC_ERUPTION, spot, nullptr, life))
+        {
+            source->SetFaction(35);
+            source->CastSpell(source, SPELL_COLDFLAME_LOOK, true);
+            cold.flames.push_back(source->GetGUID());
+        }
+    }
+
+    // The burning ring of the Last Bone Storm: past 33 yd, 70 degrees either side of the charge's wall; its
+    // crossing along his line from the middle kept clear (and marked).
+    void LightRing(uint8 pad)
+    {
+        Major::Cold cold;
+        cold.kind = COLD_RING;
+        cold.shape = Circle(CENTER, ARENA_RADIUS + 5.0f, 0.0f);
+        cold.shape.shape = SHAPE_RING;
+        cold.shape.inner = RING_FIRE_INNER;
+        cold.shape.facing = MgAngle(pad);
+        cold.shape.halfArc = RING_FIRE_ARC;
+        cold.gapHalf = CROSSING_HALF;
+        cold.gapFacing = MgAngle(pad);
+        cold.lit = true;
+        cold.igniteAt = _major.fightMs;
+        cold.until = _major.fightMs + 60000;            // put out as his recovery ends
+        for (float radius : { RING_FIRE_INNER + 4.0f, ARENA_RADIUS - 3.0f })
+            for (float a = -RING_FIRE_ARC; a <= RING_FIRE_ARC + 0.01f; a += 6.0f / radius)
+            {
+                Position at = OnyAt(cold.gapFacing + a, radius);
+                if (InCrossing(cold, at))
+                    continue;
+                Zone(cold.markers, DECAL_CIRCLE, at, 0.0f, 4.0f, DECAL_FROST, STYLE_SWIRL);
+                if (std::fmod(std::fabs(a) * radius, 12.0f) < 6.0f)
+                    Flame(cold, at);
+            }
+        Position crossing = OnyAt(cold.gapFacing, RING_FIRE_INNER - 3.0f);
+        ZoneLine(cold.markers, crossing, cold.gapFacing, ARENA_RADIUS - RING_FIRE_INNER + 3.0f, CROSSING_HALF,
+            DECAL_SAFE, STYLE_PLAIN);
+        _major.colds.push_back(cold);
+    }
+
+    bool InCrossing(Major::Cold const& cold, Position const& at) const
+    {
+        if (cold.gapHalf <= 0.0f)
+            return false;
+        float dx = at.GetPositionX() - CENTER.GetPositionX(), dy = at.GetPositionY() - CENTER.GetPositionY();
+        float c = std::cos(cold.gapFacing), s = std::sin(cold.gapFacing);
+        return dx * c + dy * s > 0.0f && std::fabs(-dx * s + dy * c) <= cold.gapHalf;
+    }
+
+    bool InCold(Major::Cold const& cold, Player* hero) const
+    {
+        return cold.lit && InShape(cold.shape, cold.shape.at, hero) && !InCrossing(cold, hero->GetPosition());
+    }
+
+    // His charge's trail: Coldflame along where he went, at once.
+    void LayTrail(Creature* boss, Position const& from, Position const& to)
+    {
+        float length = from.GetExactDist2d(&to);
+        if (length < 2.0f)
+            return;
+        float facing = std::atan2(to.GetPositionY() - from.GetPositionY(), to.GetPositionX() - from.GetPositionX());
+        Seam(boss, COLD_TRAIL, from, facing, length, 0);
+    }
+
+    // Each update: the seams due lit (their branches added after).
+    void ColdsIgnite(Creature* boss)
+    {
+        std::vector<Major::Cold> branches;
+        for (Major::Cold& cold : _major.colds)
+            if (!cold.lit && _major.fightMs >= cold.igniteAt)
+                Ignite(boss, cold, branches);
+        for (Major::Cold& branch : branches)
+            _major.colds.push_back(std::move(branch));
+    }
+
+    void ClearCold(Major::Cold const& cold)
+    {
+        DeleteAll(cold.markers);
+        for (ObjectGuid const& guid : cold.flames)
+            if (Creature* flame = instance->GetCreature(guid))
+                flame->DespawnOrUnsummon();
+    }
+
+    // Each second: the fires gone out, every Hero in one burnt (once), the flames' looks renewed.
+    void ColdsBurn(Creature* boss)
+    {
+        for (auto it = _major.colds.begin(); it != _major.colds.end();)
+            if (it->lit && _major.fightMs >= it->until)
+            {
+                ClearCold(*it);
+                it = _major.colds.erase(it);
+            }
+            else
+                ++it;
+        for (Player* hero : Living())
+        {
+            if (HeldNow(hero))
+                continue;
+            float share = 0.0f;
+            for (Major::Cold const& cold : _major.colds)
+                if (InCold(cold, hero))
+                    share = std::max(share, cold.kind == COLD_RING ? RING_FIRE_SHARE : COLD_BURN_SHARE);
+            if (share > 0.0f)
+                MgHurt(boss, hero, share, SPELL_LOG_COLDFLAME, SPELL_SCHOOL_MASK_FROST);
+        }
+        for (Major::Cold& cold : _major.colds)
+        {
+            if (!cold.lit)
+                continue;
+            cold.lookMs = cold.lookMs > 1000 ? cold.lookMs - 1000 : 0;
+            if (cold.lookMs)
+                continue;
+            cold.lookMs = COLD_LOOK_EVERY_MS;
+            for (ObjectGuid const& guid : cold.flames)
+                if (Creature* flame = instance->GetCreature(guid))
+                    flame->CastSpell(flame, SPELL_COLDFLAME_LOOK, true);
+        }
+    }
+
+    // ---- Bone Slice ----
+
+    // His facing locked on his tank, a wedge before him (1.75 sec); 1 sec held after the swing.
+    void BoneSlice(Creature* boss)
+    {
+        Unit* victim = boss->GetVictim();
+        if (!victim)
+            return;
+        float facing = boss->GetAngle(victim);
+        boss->AttackStop();
+        boss->SetReactState(REACT_PASSIVE);
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        boss->SetFacingTo(facing);
+        Blast cone = Circle(boss->GetPosition(), SLICE_REACH, 0.0f);
+        cone.shape = SHAPE_CONE;
+        cone.facing = facing;
+        cone.halfArc = float(M_PI) / 4.0f;
+        cone.physical = cone.harmless = true;
+        _major.slice = cone;
+        Danger(boss, cone, SLICE_MS);
+        _major.sliceAt = _major.fightMs + SLICE_MS;
+        ModBar("slice", SLICE_MS, "Bone Slice", "Ability_Warrior_Cleave");
+    }
+
+    // The swing: 70% to one alone in the wedge, 100% split between two or more; then his pause, then his tank again.
+    void SliceTick(Creature* boss)
+    {
+        if (_major.sliceAt && _major.fightMs >= _major.sliceAt)
+        {
+            _major.sliceAt = 0;
+            _major.sliceUntil = _major.fightMs + SLICE_PAUSE_MS;
+            boss->SetFacingTo(_major.slice.facing);
+            boss->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK2HTIGHT);
+            std::vector<Player*> in;
+            for (Player* hero : Living())
+                if (InShape(_major.slice, _major.slice.at, hero) && !HeldNow(hero) && !IsProtected(hero))
+                    in.push_back(hero);
+            float share = in.size() >= 2 ? SLICE_SHARED / float(in.size()) : SLICE_ALONE;
+            for (Player* hero : in)
+                MgHurt(boss, hero, share, SPELL_LOG_BONE_SLICE, SPELL_SCHOOL_MASK_NORMAL);
+            if (in.size() >= 2)
+                Announce("Bone Slice shared by " + std::to_string(in.size()) + ": "
+                    + std::to_string(int32(std::lround(share * 100.0f))) + "% each.");
+        }
+        if (_major.sliceUntil && _major.fightMs >= _major.sliceUntil)
+        {
+            _major.sliceUntil = 0;
+            if (!_major.scripted)
+                MgRelease(boss);
+        }
+    }
+
+    // ---- His rotation ----
+
+    void MgSettle(uint32 ms)
+    {
+        _major.sliceMs = std::max(_major.sliceMs, ms);
+        _major.spikeMs = std::max(_major.spikeMs, ms / 2);
+        _major.coldMs = std::max(_major.coldMs, ms + 2000);
+    }
+
+    // Bone Slice, Bone Spike Graveyard, Coldflame (alone and Impaled: nothing new till free).
+    void MgRotation(Creature* boss, uint32 diff)
+    {
+        if (_major.sliceAt || _major.sliceUntil || MgHold())
+            return;
+        if (Due(_major.sliceMs, diff, SLICE_EVERY_MS))
+        {
+            BoneSlice(boss);
+            return;
+        }
+        if (Due(_major.spikeMs, diff, SPIKES_EVERY_MS))
+            Graveyard(boss);
+        if (Due(_major.coldMs, diff, COLD_EVERY_MS))
+            Coldflame(boss);
+    }
+
+    // ---- His moves ----
+
+    // His own to move: passive, out of the fight (the run's tick leaves him be).
+    void MgHoldBoss(Creature* boss)
+    {
+        _major.scripted = true;
+        _major.walking = false;
+        _major.sliceAt = _major.sliceUntil = 0;
+        if (Unit* victim = boss->GetVictim())
+            _major.lastMark = victim->GetGUID();        // his tank, spared the first bait
+        boss->InterruptNonMeleeSpells(false);
+        boss->AttackStop();
+        boss->SetReactState(REACT_PASSIVE);
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        boss->GetMotionMaster()->Clear();
+    }
+
+    // Back into the fight.
+    void MgRelease(Creature* boss)
+    {
+        _major.scripted = _major.walking = false;
+        boss->RemoveAurasDueToSpell(SPELL_BONE_STORM_LOOK);
+        boss->SetControlled(false, UNIT_STATE_STUNNED);
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        boss->SetReactState(REACT_AGGRESSIVE);
+        Engage(boss);
+    }
+
+    // To the middle (true: there; any longer than MG_WALK_MOST_MS and he is put there).
+    bool MgToCenter(Creature* boss)
+    {
+        float x = CENTER.GetPositionX(), y = CENTER.GetPositionY();
+        if (boss->GetExactDist2d(x, y) <= 2.0f || (_major.walking && _major.fightMs >= _major.walkUntil))
+        {
+            if (boss->GetExactDist2d(x, y) > 2.0f)
+                boss->NearTeleportTo(x, y, FloorAt(x, y), boss->GetOrientation());
+            boss->StopMoving();
+            boss->GetMotionMaster()->Clear();
+            _major.walking = false;
+            return true;
+        }
+        if (!_major.walking)
+        {
+            _major.walking = true;
+            _major.walkUntil = _major.fightMs + MG_WALK_MOST_MS;
+        }
+        if (boss->GetMotionMaster()->GetCurrentMovementGeneratorType() != POINT_MOTION_TYPE)
+            boss->GetMotionMaster()->MovePoint(1, x, y, FloorAt(x, y), FORCED_MOVEMENT_NONE, 0.0f, 0.0f, false);
+        return false;
+    }
+
+    // A charge to `to`: those he passes struck once (`share`), a Coldflame trail behind it (`trail`).
+    void MgCharge(Creature* boss, Position const& to, float speed, float share, bool trail)
+    {
+        _major.charging = true;
+        _major.chargeFrom = _major.chargeLast = boss->GetPosition();
+        _major.chargeTo = to;
+        _major.chargeShare = share;
+        _major.chargeTrail = trail;
+        _major.chargeStruck.clear();
+        _major.chargeUntil = _major.fightMs + uint32(boss->GetExactDist2d(&to) / speed * 1000.0f) + 800;
+        boss->SetFacingTo(boss->GetAngle(&to));
+        boss->GetMotionMaster()->Clear();
+        boss->GetMotionMaster()->MoveCharge(to.GetPositionX(), to.GetPositionY(),
+            FloorAt(to.GetPositionX(), to.GetPositionY()), speed);
+    }
+
+    // Each update with a charge in flight: the Heroes he passed struck, the orbiting spikes on his line shattered;
+    // landed (or out of time: put there), his trail laid.
+    void ChargeTick(Creature* boss)
+    {
+        Position now = boss->GetPosition();
+        bool there = now.GetExactDist2d(&_major.chargeTo) <= 1.5f || _major.fightMs >= _major.chargeUntil;
+        if (there && now.GetExactDist2d(&_major.chargeTo) > 1.5f)
+        {
+            now = _major.chargeTo;
+            now.m_positionZ = FloorAt(now.GetPositionX(), now.GetPositionY());
+            boss->NearTeleportTo(now.GetPositionX(), now.GetPositionY(), now.GetPositionZ(), boss->GetOrientation());
+        }
+        Sweep(boss, _major.chargeLast, now);
+        _major.chargeLast = now;
+        if (!there)
+            return;
+        _major.charging = false;
+        boss->GetMotionMaster()->Clear();
+        Shake(now, 25.0f, SPELL_SHAKE_SMALL);
+        Look(now, SPELL_DUST_BLAST);
+        if (_major.chargeTrail)
+            LayTrail(boss, _major.chargeFrom, now);
+    }
+
+    void Sweep(Creature* boss, Position const& a, Position const& b)
+    {
+        for (Player* hero : Living())
+        {
+            if (std::find(_major.chargeStruck.begin(), _major.chargeStruck.end(), hero->GetGUID())
+                != _major.chargeStruck.end() || HeldNow(hero)
+                || std::fabs(hero->GetPositionZ() - b.GetPositionZ()) > 6.0f
+                || SegmentDistance(hero->GetPosition(), a, b) > CHARGE_HALF)
+                continue;
+            _major.chargeStruck.push_back(hero->GetGUID());
+            MgHurt(boss, hero, _major.chargeShare, SPELL_LOG_BONE_STORM, SPELL_SCHOOL_MASK_NORMAL);
+            if (hero->IsAlive())
+                hero->KnockbackFrom(b.GetPositionX(), b.GetPositionY(), 12.0f, 6.0f);
+        }
+        std::vector<ObjectGuid> shattered;
+        for (Major::Spike const& spike : _major.spikes)
+            if (spike.orbit)
+                if (Creature* creature = instance->GetCreature(spike.guid))
+                    if (SegmentDistance(creature->GetPosition(), a, b) <= CHARGE_HALF + 1.5f)
+                        shattered.push_back(spike.guid);
+        for (ObjectGuid const& guid : shattered)
+            BreakSpike(guid, true);
+        if (!shattered.empty())
+            ModWarn("He shatters " + std::to_string(shattered.size())
+                + (shattered.size() == 1 ? " spike!" : " spikes!"), "e8e8e8");
+    }
+
+    // ---- The orbit ----
+
+    // The Graveyard Rises: the floor's spikes lift where they stand (2 alone, 3 for two or three, 4 for more; the
+    // rest break; none: one from the middle). Anyone Impaled is freed first (alone, their window still held).
+    void RiseSpikes(Creature* boss)
+    {
+        uint8 most = _major.size == 1 ? 2 : _major.size <= 3 ? 3 : 4;
+        for (Major::Impale const& impale : _major.impales)
+        {
+            if (_major.size == 1)
+                _major.holdUntil = std::max(_major.holdUntil, impale.until);
+            if (Player* hero = ObjectAccessor::GetPlayer(*boss, impale.hero))
+                Unimpale(hero);
+        }
+        _major.impales.clear();
+        if (std::none_of(_major.spikes.begin(), _major.spikes.end(), [](Major::Spike const& s) { return !s.orbit; }))
+            RaiseSpike(boss, CENTER);
+        std::vector<ObjectGuid> extra;
+        uint8 risen = 0;
+        for (Major::Spike& spike : _major.spikes)
+        {
+            Creature* creature = instance->GetCreature(spike.guid);
+            if (!creature || spike.orbit)
+                continue;
+            if (risen >= most)
+            {
+                extra.push_back(spike.guid);
+                continue;
+            }
+            ++risen;
+            spike.orbit = true;
+            creature->SetControlled(false, UNIT_STATE_ROOT);
+            creature->SetCanFly(true);
+            creature->SetDisableGravity(true);
+            creature->GetMotionMaster()->Clear();
+            creature->GetMotionMaster()->MovePoint(1, spike.at.GetPositionX(), spike.at.GetPositionY(),
+                spike.at.GetPositionZ() + ORBIT_LIFT, FORCED_MOVEMENT_NONE, 3.0f, 0.0f, false);
+        }
+        for (ObjectGuid const& guid : extra)
+            BreakSpike(guid, true);
+        _major.orbiting = false;
+        _major.orbitHit.clear();
+    }
+
+    // Their slots as the bait starts: the first on `pad`'s line as he crosses the orbit at `impactMs`, the rest
+    // evenly about him; they fly there in RISE_MS and turn from then, harmless for ORBIT_SHOW_MS (alone, and longer
+    // while an Impaled Hero's window holds).
+    void OrbitFrom(uint8 pad, uint32 impactMs)
+    {
+        _major.orbitStart = _major.fightMs + RISE_MS;
+        _major.orbitLiveAt = std::max(_major.orbitStart + ORBIT_SHOW_MS, MgHold());
+        float base = MgAngle(pad) - ORBIT_TURN * float(impactMs - _major.orbitStart) / 1000.0f;
+        std::vector<Major::Spike*> orbit;
+        for (Major::Spike& spike : _major.spikes)
+            if (spike.orbit)
+                orbit.push_back(&spike);
+        for (std::size_t i = 0; i < orbit.size(); ++i)
+        {
+            orbit[i]->angle = base + 2.0f * float(M_PI) * float(i) / float(orbit.size());
+            if (Creature* creature = instance->GetCreature(orbit[i]->guid))
+            {
+                Position slot = OnyAt(orbit[i]->angle, ORBIT_RADIUS);
+                float speed = std::max(2.0f, creature->GetExactDist2d(&slot) / (float(RISE_MS) / 1000.0f));
+                creature->GetMotionMaster()->Clear();
+                creature->GetMotionMaster()->MovePoint(1, slot.GetPositionX(), slot.GetPositionY(),
+                    slot.GetPositionZ() + ORBIT_LIFT, FORCED_MOVEMENT_NONE, speed, 0.0f, false);
+            }
+        }
+        _major.orbiting = true;
+        _major.orbitMoveMs = RISE_MS;
+        Zone(_major.seqMarkers, DECAL_RING, CENTER, 0.0f, ORBIT_RADIUS + ORBIT_REACH, DECAL_ARCANE, STYLE_RUNIC);
+    }
+
+    // Each update: the orbiting spikes on along their circle; their touch, once live (35%, knocked away).
+    void OrbitTick(Creature* boss, uint32 diff)
+    {
+        if (!_major.orbiting)
+            return;
+        if (Due(_major.orbitMoveMs, diff, ORBIT_STEP_MS) && _major.fightMs >= _major.orbitStart)
+        {
+            float elapsed = float(_major.fightMs - _major.orbitStart + ORBIT_STEP_MS) / 1000.0f;
+            for (Major::Spike const& spike : _major.spikes)
+                if (spike.orbit)
+                    if (Creature* creature = instance->GetCreature(spike.guid))
+                    {
+                        Position next = OnyAt(spike.angle + ORBIT_TURN * elapsed, ORBIT_RADIUS);
+                        creature->GetMotionMaster()->MovePoint(1, next.GetPositionX(), next.GetPositionY(),
+                            next.GetPositionZ() + ORBIT_LIFT, FORCED_MOVEMENT_NONE,
+                            ORBIT_RADIUS * ORBIT_TURN * 1.1f, 0.0f, false);
+                    }
+        }
+        if (_major.fightMs < _major.orbitLiveAt)
+            return;
+        for (Player* hero : Living())
+        {
+            uint32& again = _major.orbitHit[hero->GetGUID()];
+            if (again > _major.fightMs || HeldNow(hero))
+                continue;
+            for (Major::Spike const& spike : _major.spikes)
+            {
+                Creature* creature = spike.orbit ? instance->GetCreature(spike.guid) : nullptr;
+                if (!creature || hero->GetExactDist2d(creature) > ORBIT_REACH)
+                    continue;
+                again = _major.fightMs + ORBIT_HIT_AGAIN_MS;
+                MgHurt(boss, hero, ORBIT_SHARE, SPELL_LOG_IMPALE, SPELL_SCHOOL_MASK_NORMAL);
+                if (hero->IsAlive())
+                    hero->KnockbackFrom(creature->GetPositionX(), creature->GetPositionY(), 14.0f, 7.0f);
+                break;
+            }
+        }
+    }
+
+    // The orbit over: the spikes left in it crumble.
+    void EndOrbit()
+    {
+        std::vector<ObjectGuid> left;
+        for (Major::Spike const& spike : _major.spikes)
+            if (spike.orbit)
+                left.push_back(spike.guid);
+        for (ObjectGuid const& guid : left)
+            BreakSpike(guid, false);
+        _major.orbiting = false;
+    }
+
+    // ---- Baits ----
+
+    // A Hero marked: not his tank (unless alone), nor Impaled (with a group); the second bait not the first's.
+    void MgMark(Creature* boss, bool second)
+    {
+        std::vector<Player*> heroes = Living(), pick;
+        if (heroes.empty())
+        {
+            _major.mark.Clear();
+            return;
+        }
+        for (Player* hero : heroes)
+            if (hero->GetGUID() != _major.lastMark && !(second && hero->GetGUID() == _major.mark2)
+                && (_major.size == 1 || !MgImpaled(hero)))
+                pick.push_back(hero);
+        if (pick.empty())
+            pick = heroes;
+        Player* hero = pick[urand(0, uint32(pick.size()) - 1)];
+        _major.mark = hero->GetGUID();
+        if (!second)
+            _major.mark2 = hero->GetGUID();
+        boss->AddAura(SPELL_MARKED_FOR_STORM, hero);
+        std::string pads;
+        for (std::size_t i = 0; i < _major.padLanes.size(); ++i)
+            pads += std::string(i ? " or " : "") + MG_PAD_NAMES[_major.padLanes[i]];
+        _major.markText = "Marked for the Storm: " + Clean(hero->GetName()) + " to " + pads;
+        ChatHandler(hero->GetSession()).SendNotification("MARKED FOR THE STORM: stand on a lit pad!");
+        ModWarn(Clean(hero->GetName()) + " is marked: bait " + pads + ". Off the line after!", "ffaa33");
+    }
+
+    // Lit pads (MgPad), the lock `ms` from now, the mark.
+    void MgBait(Creature* boss, std::vector<uint8> const& pads, uint32 ms, bool second)
+    {
+        DeleteAll(_major.padMarkers);
+        _major.padMarkers.clear();
+        _major.pads.clear();
+        _major.padLanes.clear();
+        for (uint8 pad : pads)
+        {
+            _major.pads.push_back(MgPad(pad));
+            _major.padLanes.push_back(pad);
+            Zone(_major.padMarkers, DECAL_CIRCLE, MgPad(pad), 0.0f, MG_PAD_SIZE, DECAL_ARCANE, STYLE_RUNIC);
+        }
+        _major.baitLockAt = _major.fightMs + ms;
+        MgMark(boss, second);
+        ModBar("bait", ms, "Charge locks", "Ability_Hunter_MarkedForDeath");
+    }
+
+    // A dead or gone mark, time enough left: another.
+    void MgBaitWatch(Creature* boss)
+    {
+        if (!_major.baitLockAt || _major.fightMs >= _major.baitLockAt)
+            return;
+        bool marked = false;
+        for (Player* hero : Living())
+            if (hero->GetGUID() == _major.mark)
+                marked = true;
+        if (!marked && _major.baitLockAt - _major.fightMs >= REMARK_LEAST_MS)
+            MgMark(boss, _major.seq == MG_SEQ_LAST && _major.seqStep > 6);
+    }
+
+    // The lock: the pad the mark stands on (a miss: the first, his own). Pads out, the mark's aura gone.
+    uint8 MgLock()
+    {
+        int8 chosen = -1;
+        for (Player* hero : Living())
+            if (hero->GetGUID() == _major.mark)
+            {
+                for (std::size_t i = 0; i < _major.pads.size(); ++i)
+                    if (hero->GetExactDist2d(&_major.pads[i]) <= MG_PAD_SIZE + 1.0f)
+                        chosen = int8(i);
+                hero->RemoveAurasDueToSpell(SPELL_MARKED_FOR_STORM);
+            }
+        DeleteAll(_major.padMarkers);
+        _major.padMarkers.clear();
+        _major.baitLockAt = 0;
+        _major.mark.Clear();
+        uint8 pad = _major.padLanes.empty() ? MG_NORTH : _major.padLanes[chosen < 0 ? 0 : chosen];
+        if (chosen < 0)
+        {
+            Announce(std::string("The bait is MISSED: he charges ") + MG_PAD_NAMES[pad] + "!", true);
+            ModWarn(std::string("Missed! He charges ") + MG_PAD_NAMES[pad] + ": off the line!", "ff3020");
+        }
+        return pad;
+    }
+
+    // ---- The sequences ----
+
+    void MgSeq(Creature* boss, uint8 seq)
+    {
+        MgHoldBoss(boss);
+        _major.seq = seq;
+        _major.seqStep = 0;
+        _major.seqStart = _major.seqAt = _major.fightMs;
+    }
+
+    void MgEndSeq(Creature* boss)
+    {
+        _major.seq = MG_SEQ_NONE;
+        _major.baitLockAt = 0;
+        _major.mark.Clear();
+        _major.markText.clear();
+        for (std::vector<ObjectGuid>* markers : { &_major.padMarkers, &_major.seqMarkers, &_major.routeMarkers })
+        {
+            DeleteAll(*markers);
+            markers->clear();
+        }
+        for (Player* hero : Living())
+            hero->RemoveAurasDueToSpell(SPELL_MARKED_FOR_STORM);
+        MgRelease(boss);
+        MgSettle(MG_SETTLE_MS);
+    }
+
+    // Steps that would bring a lethal move wait while an Impaled Hero alone is in their window (true: wait).
+    bool MgWait()
+    {
+        uint32 hold = MgHold();
+        if (!hold)
+            return false;
+        --_major.seqStep;
+        _major.seqAt = hold;
+        return true;
+    }
+
+    // Steps waiting on him (his walk, his charge): this step again shortly.
+    void MgAgain()
+    {
+        --_major.seqStep;
+        _major.seqAt = _major.fightMs + 100;
+    }
+
+    void MgSeqTick(Creature* boss)
+    {
+        while (_major.seq && _major.fightMs >= _major.seqAt)
+        {
+            uint8 step = _major.seqStep++;
+            switch (_major.seq)
+            {
+                case MG_SEQ_STORM: StormStep(boss, step); break;
+                case MG_SEQ_RISES: RisesStep(boss, step); break;
+                case MG_SEQ_LAST: LastStep(boss, step); break;
+                default: FinalStep(boss, step); break;
+            }
+        }
+    }
+
+    // Bone Storm: three charges between impact points, each previewed, a trail behind; back to the middle.
+    void StormStep(Creature* boss, uint8 step)
+    {
+        switch (step)
+        {
+            case 0:
+                if (!MgToCenter(boss))
+                    return MgAgain();
+                boss->AddAura(SPELL_BONE_STORM_LOOK, boss);
+                _major.charges = 0;
+                _major.padAt = MG_PADS;
+                ModWarn("BONE STORM: watch his routes!", "ff9020");
+                break;
+            case 1:
+            {
+                if (MgWait())
+                    return;
+                uint8 pad = uint8(urand(0, MG_PADS - 1));
+                if (pad == _major.padAt)
+                    pad = uint8((pad + urand(1, MG_PADS - 1)) % MG_PADS);
+                _major.route = pad;
+                MgPreview(boss, boss->GetPosition(), MgPad(pad), STORM_PREVIEW_MS);
+                _major.markText = std::string("Bone Storm: charging to the ") + MG_PAD_NAMES[pad] + " ("
+                    + std::to_string(_major.charges + 1) + "/" + std::to_string(STORM_CHARGES) + ")";
+                ModBar("charge", STORM_PREVIEW_MS, "Bone Storm charge", "Ability_Whirlwind");
+                _major.seqAt = _major.fightMs + STORM_PREVIEW_MS;
+                break;
+            }
+            case 2:
+                MgCharge(boss, MgPad(_major.route), STORM_SPEED, STORM_SHARE, true);
+                break;
+            case 3:
+                if (_major.charging)
+                    return MgAgain();
+                _major.padAt = _major.route;
+                if (++_major.charges < STORM_CHARGES)
+                    _major.seqStep = 1;
+                _major.seqAt = _major.fightMs + STORM_REST_MS;
+                break;
+            case 4:
+                boss->RemoveAurasDueToSpell(SPELL_BONE_STORM_LOOK);
+                _major.markText.clear();
+                if (!MgToCenter(boss))
+                    return MgAgain();
+                break;
+            default:
+                ++_major.stormsDone;
+                MgEndSeq(boss);
+                break;
+        }
+    }
+
+    // The Graveyard Rises: his axe at the middle, the spikes into orbit, a bait for the charge through them; his
+    // recovery at the wall.
+    void RisesStep(Creature* boss, uint8 step)
+    {
+        switch (step)
+        {
+            case 0:
+                if (!MgToCenter(boss))
+                    return MgAgain();
+                boss->SetControlled(true, UNIT_STATE_ROOT);
+                boss->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK2HTIGHT);
+                Shake(CENTER, 0.0f, SPELL_SHAKE_MEDIUM);
+                Look(CENTER, SPELL_DUST_BLAST);
+                RiseSpikes(boss);
+                Announce("THE GRAVEYARD RISES: the spikes orbit him. Bait his charge through them!", true);
+                _major.seqAt = _major.fightMs + RISE_MS;
+                break;
+            case 1:
+            {
+                if (MgWait())
+                    return;
+                uint32 ms = _major.size == 1 ? MG_BAIT_SOLO_MS : MG_BAIT_MS;
+                uint8 first = uint8(urand(0, MG_PADS - 1)), second = uint8((first + 2) % MG_PADS);
+                uint32 impact = _major.fightMs + ms + MG_LOCK_MS
+                    + uint32(ORBIT_RADIUS / CHARGE_SPEED * 1000.0f);
+                OrbitFrom(first, impact);
+                MgBait(boss, { first, second }, ms, false);
+                ModWarn(std::string("Spikes up. Bait ") + MG_PAD_NAMES[first] + " or " + MG_PAD_NAMES[second]
+                    + ". Off the line. Hit him.", "ffaa33");
+                _major.seqAt = _major.fightMs + ms;
+                break;
+            }
+            case 2:
+                _major.route = MgLock();
+                boss->SetControlled(false, UNIT_STATE_ROOT);
+                boss->AddAura(SPELL_BONE_STORM_LOOK, boss);
+                MgPreview(boss, boss->GetPosition(), MgWall(_major.route), MG_LOCK_MS);
+                _major.markText = std::string("Charge: to the ") + MG_PAD_NAMES[_major.route] + " wall";
+                ModBar("charge", MG_LOCK_MS, "Bone Storm charge", "Ability_Whirlwind");
+                _major.seqAt = _major.fightMs + MG_LOCK_MS;
+                break;
+            case 3:
+                MgCharge(boss, MgWall(_major.route), CHARGE_SPEED, CHARGE_SHARE, true);
+                break;
+            case 4:
+                if (_major.charging)
+                    return MgAgain();
+                Recover(boss);
+                _major.seqAt = _major.fightMs + RECOVER_MS;
+                break;
+            default:
+                EndOrbit();
+                ++_major.risingsDone;
+                MgEndSeq(boss);
+                break;
+        }
+    }
+
+    // At the wall: stunned 6 sec, 20% more damage taken.
+    void Recover(Creature* boss)
+    {
+        boss->RemoveAurasDueToSpell(SPELL_BONE_STORM_LOOK);
+        boss->SetControlled(true, UNIT_STATE_STUNNED);
+        _major.exposedUntil = _runMs + RECOVER_MS;
+        _major.recoverUntil = _major.fightMs + RECOVER_MS;
+        _major.markText = "He recovers at the wall: HIT HIM (+20%)";
+        ModBar("recover", RECOVER_MS, "Marrowgar recovers (+20%)", "Ability_Warrior_Sunder");
+        ModWarn("He hits the wall: HIT HIM!", "40ff40");
+    }
+
+    // The Last Bone Storm: a bait charge to the wall, the outer ring burning about it but for a crossing; a second
+    // bait to a pad either side picks the next, wall to wall; his recovery.
+    void LastStep(Creature* boss, uint8 step)
+    {
+        uint32 ms = _major.size == 1 ? MG_BAIT_SOLO_MS : MG_BAIT_MS;
+        switch (step)
+        {
+            case 0:
+                if (!MgToCenter(boss))
+                    return MgAgain();
+                boss->AddAura(SPELL_BONE_STORM_LOOK, boss);
+                break;
+            case 1:
+            {
+                if (MgWait())
+                    return;
+                uint8 first = uint8(urand(0, MG_PADS - 1));
+                MgBait(boss, { first, uint8((first + 2) % MG_PADS) }, ms, false);
+                _major.seqAt = _major.fightMs + ms;
+                break;
+            }
+            case 2:
+                _major.route = MgLock();
+                MgPreview(boss, boss->GetPosition(), MgWall(_major.route), MG_LOCK_MS);
+                // Both routes on from his wall, shown with it.
+                for (uint8 turn : { 1, 3 })
+                {
+                    Position from = MgWall(_major.route), to = MgWall(uint8((_major.route + turn) % MG_PADS));
+                    Blast line = MgLine(from, to, CHARGE_HALF, 0.0f);
+                    ZoneLine(_major.routeMarkers, from, line.facing, line.length, CHARGE_HALF, DECAL_ARCANE,
+                        STYLE_RUNIC);
+                }
+                _major.markText = std::string("Charge: to the ") + MG_PAD_NAMES[_major.route]
+                    + " wall, then " + MG_PAD_NAMES[(_major.route + 1) % MG_PADS] + " or "
+                    + MG_PAD_NAMES[(_major.route + 3) % MG_PADS];
+                ModBar("charge", MG_LOCK_MS, "Bone Storm charge", "Ability_Whirlwind");
+                _major.seqAt = _major.fightMs + MG_LOCK_MS;
+                break;
+            case 3:
+                MgCharge(boss, MgWall(_major.route), CHARGE_SPEED, CHARGE_SHARE, false);
+                break;
+            case 4:
+                if (_major.charging)
+                    return MgAgain();
+                LightRing(_major.route);
+                Announce("The outer ring burns about him: through the CROSSING!", true);
+                break;
+            case 5:
+            {
+                if (MgWait())
+                    return;
+                uint8 left = uint8((_major.route + 1) % MG_PADS), right = uint8((_major.route + 3) % MG_PADS);
+                MgBait(boss, { left, right }, ms, true);
+                ModWarn(std::string("Through the crossing! Bait ") + MG_PAD_NAMES[left] + " or "
+                    + MG_PAD_NAMES[right] + "!", "ffaa33");
+                _major.seqAt = _major.fightMs + ms;
+                break;
+            }
+            case 6:
+            {
+                _major.route2 = MgLock();
+                DeleteAll(_major.routeMarkers);
+                _major.routeMarkers.clear();
+                MgPreview(boss, boss->GetPosition(), MgWall(_major.route2), MG_LOCK_MS);
+                _major.markText = std::string("Charge: to the ") + MG_PAD_NAMES[_major.route2] + " wall";
+                ModBar("charge", MG_LOCK_MS, "Bone Storm charge", "Ability_Whirlwind");
+                _major.seqAt = _major.fightMs + MG_LOCK_MS;
+                break;
+            }
+            case 7:
+                MgCharge(boss, MgWall(_major.route2), CHARGE_SPEED, CHARGE_SHARE, false);
+                break;
+            case 8:
+                if (_major.charging)
+                    return MgAgain();
+                Recover(boss);
+                for (Major::Cold& cold : _major.colds)
+                    if (cold.kind == COLD_RING)
+                        cold.until = _major.fightMs + RECOVER_MS;
+                _major.seqAt = _major.fightMs + RECOVER_MS;
+                break;
+            default:
+                ++_major.lastsDone;
+                MgEndSeq(boss);
+                break;
+        }
+    }
+
+    // Nothing Remains: back to the middle, the 20 sec cast.
+    void FinalStep(Creature* boss, uint8 step)
+    {
+        if (step == 0)
+        {
+            if (!MgToCenter(boss))
+                return MgAgain();
+            boss->SetControlled(true, UNIT_STATE_ROOT);
+            boss->SetFacingTo(0.0f);
+            boss->CastSpell(boss, SPELL_NOTHING_REMAINS, false);
+            return;
+        }
+        _major.seqAt = std::numeric_limits<uint32>::max();     // nothing more: the clock ends it
+    }
+
+    // The final cast at 9:40: whatever sequence is running stops where it is (its hazards burn out on their own).
+    void MgFinal(Creature* boss)
+    {
+        _major.falls = true;
+        if (_major.seq)
+        {
+            _major.charging = false;
+            EndOrbit();
+            _major.baitLockAt = 0;
+            _major.mark.Clear();
+            for (std::vector<ObjectGuid>* markers : { &_major.padMarkers, &_major.seqMarkers, &_major.routeMarkers })
+            {
+                DeleteAll(*markers);
+                markers->clear();
+            }
+            for (Player* hero : Living())
+                hero->RemoveAurasDueToSpell(SPELL_MARKED_FOR_STORM);
+        }
+        boss->SetControlled(false, UNIT_STATE_STUNNED);
+        boss->RemoveAurasDueToSpell(SPELL_BONE_STORM_LOOK);
+        MgSeq(boss, MG_SEQ_FINAL);
+        _major.markText = "NOTHING REMAINS: kill him before 10:00!";
+        boss->Yell(MAJOR_LINES[MAJOR_MARROWGAR].Enrage, LANG_UNIVERSAL);
+        ModBar("final", MARROW_CLOCK_MS - MG_FINAL_AT, "Nothing Remains", "Spell_Shadow_DeathScream");
+        ModWarn("NOTHING REMAINS: 20 sec to kill him!", "ff1010");
+        Announce("NOTHING REMAINS: kill Lord Marrowgar in 20 sec or the Depths take everyone!", true);
+    }
+
+    // ---- His clock ----
+
+    void MgSetup(Creature* boss)
+    {
+        _major.laid = true;
+        boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(),
+            FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY()), 0.0f);
+        _major.sliceMs = SLICE_FIRST_MS;
+        _major.spikeMs = SPIKES_FIRST_MS;
+        _major.coldMs = COLD_FIRST_MS;
+        _major.creepMs = CREEPING_FIRST_MS;
+        Mod("E");
+        ModBar("clock", MARROW_CLOCK_MS, "The Depths take everyone", "Spell_Shadow_DeathScream");
+        if (_major.creeping)
+        {
+            for (Player* hero : Living())
+                boss->AddAura(SPELL_CREEPING_DEATH, hero);
+            Announce("CREEPING DEATH: every 3 sec, 5% of everyone's health, until he falls.", true);
+        }
+        Announce("The Bone Tempest: kill him before the clock runs out. Bone Storm at 2:15.", true);
+    }
+
+    void MgTimeline(Creature* boss)
+    {
+        uint32 now = _major.fightMs;
+        MajorLines const& lines = MAJOR_LINES[MAJOR_MARROWGAR];
+        if (_major.phase == 1 && now >= MG_STORM_AT)
+        {
+            _major.phase = 2;
+            boss->Yell(lines.Phase[0], LANG_UNIVERSAL);
+            Announce("BONE STORM: he charges between the impact points. Watch his routes!", true);
+        }
+        else if (_major.phase == 2 && now >= MG_RISES_AT)
+        {
+            _major.phase = 3;
+            boss->Yell(lines.Phase[1], LANG_UNIVERSAL);
+        }
+        else if (_major.phase == 3 && now >= MG_LAST_AT)
+        {
+            _major.phase = 4;
+            boss->Yell(lines.Phase[2], LANG_UNIVERSAL);
+            Announce("THE LAST BONE STORM: two charges, the ring burns. Find the crossing!", true);
+        }
+        else if (_major.phase == 4 && now >= MG_FINAL_AT)
+        {
+            _major.phase = 5;
+            MgFinal(boss);
+        }
+        if (_major.falls)
+            return;
+        // The next sequence, and its bar.
+        uint32 next = 0;
+        uint8 seq = MG_SEQ_NONE;
+        if (_major.stormsDone < std::size(MG_STORMS_AT))
+            next = MG_STORMS_AT[_major.stormsDone], seq = MG_SEQ_STORM;
+        else if (_major.risingsDone < std::size(MG_RISINGS_AT))
+            next = MG_RISINGS_AT[_major.risingsDone], seq = MG_SEQ_RISES;
+        else if (_major.lastsDone < std::size(MG_LASTS_AT))
+            next = MG_LASTS_AT[_major.lastsDone], seq = MG_SEQ_LAST;
+        else
+            next = MG_FINAL_AT;
+        // A sequence of a phase gone by (it ran long): skipped.
+        if ((seq == MG_SEQ_STORM && now >= MG_RISES_AT) || (seq == MG_SEQ_RISES && now >= MG_LAST_AT))
+        {
+            if (seq == MG_SEQ_STORM)
+                _major.stormsDone = uint8(std::size(MG_STORMS_AT));
+            else
+                _major.risingsDone = uint8(std::size(MG_RISINGS_AT));
+            return;
+        }
+        if (next != _major.nextSeqAt && next > now)
+        {
+            _major.nextSeqAt = next;
+            char const* label = seq == MG_SEQ_STORM ? "Bone Storm" : seq == MG_SEQ_RISES ? "The Graveyard Rises"
+                : seq == MG_SEQ_LAST ? "The Last Bone Storm" : "Nothing Remains";
+            ModBar("next", next - now, label, "Ability_Whirlwind");
+        }
+        if (_major.seq || seq == MG_SEQ_NONE || now < next || _major.sliceAt || _major.sliceUntil)
+            return;
+        MgSeq(boss, seq);
+    }
+
+    void MarrowTick(Creature* boss, uint32 diff)
+    {
+        if (!_major.laid)
+            MgSetup(boss);
+        _major.fightMs += diff;
+        MgFreeRequests(boss);
+        MgTimeline(boss);
+        MgBaitWatch(boss);
+        if (_major.charging)
+            ChargeTick(boss);
+        MgSeqTick(boss);
+        if (!_major.seq && !_major.falls && !_major.scripted)
+            MgRotation(boss, diff);
+        SliceTick(boss);
+        SpikesTick();
+        EruptionsTick(boss);
+        ImpalesTick(boss);
+        ColdsIgnite(boss);
+        OrbitTick(boss, diff);
+        Creep(boss, diff);
+        if (Due(_major.fireTickMs, diff, 1000))
+        {
+            ColdsBurn(boss);
+            MgStatus(boss);
+        }
+    }
+
+    // His end (won, or the run gone): his spikes, the Impaled freed, his fires and marks, the debuffs, the button
+    // and the tracker cleared.
+    void EndMarrowgar(Creature* boss)
+    {
+        for (Major::Spike const& spike : _major.spikes)
+            if (Creature* creature = instance->GetCreature(spike.guid))
+                creature->DespawnOrUnsummon();
+        for (Major::Cold const& cold : _major.colds)
+            ClearCold(cold);
+        for (std::vector<ObjectGuid>* markers : { &_major.padMarkers, &_major.seqMarkers, &_major.routeMarkers })
+            DeleteAll(*markers);
+        for (auto const& ref : instance->GetPlayers())
+            if (Player* player = ref.GetSource())
+                for (uint32 spell : { SPELL_CREEPING_DEATH, SPELL_IMPALED, SPELL_MARKED_FOR_STORM })
+                    player->RemoveAurasDueToSpell(spell);
+        Mod("H");
+        Mod("E");
+        if (boss)
+        {
+            boss->RemoveAurasDueToSpell(SPELL_BONE_STORM_LOOK);
+            boss->SetControlled(false, UNIT_STATE_STUNNED);
+            if (boss->IsAlive())
+            {
+                boss->InterruptNonMeleeSpells(false);
+                boss->SetReactState(REACT_AGGRESSIVE);
+            }
+        }
+    }
+
     void StartPhase(Creature* boss)
     {
         uint8 index = _major.kind == MAJOR_CHAMPION ? _major.weapon : _major.phaseCount;
@@ -5822,6 +7434,8 @@ private:
             AchieveMajor();
         if (_major.kind == MAJOR_ONYXIA)
             EndOnyxia(boss);
+        if (_major.kind == MAJOR_MARROWGAR)
+            EndMarrowgar(boss);
         for (ObjectGuid const& guid : _major.edgeMarkers)
             if (GameObject* marker = instance->GetGameObject(guid))
                 marker->Delete();
@@ -6019,6 +7633,13 @@ private:
     }
 
 public:
+    // Break Free pressed on the boss mod's button (Marrowgar's Bone Spikes): the world's thread asks, his tick answers.
+    void BreakFree(ObjectGuid hero)
+    {
+        std::lock_guard guard(_freeLock);
+        _freeAsked.push_back(hero);
+    }
+
     // How many Heroes the run started with (1: a solo run).
     uint32 GroupSize() const
     {
@@ -7209,9 +8830,9 @@ private:
                 enemy->DespawnOrUnsummon(Milliseconds(CORPSE_MS));
                 continue;
             }
-            if (_major.airborne && guid == _major.guid)
+            if ((_major.airborne || _major.scripted) && guid == _major.guid)
             {
-                alive.push_back(guid);                  // Onyxia in the air: her flight is her own
+                alive.push_back(guid);                  // Onyxia in the air, Marrowgar storming: theirs to move
                 continue;
             }
             if (enemy->GetExactDist2d(CENTER.GetPositionX(), CENTER.GetPositionY()) > ARENA_RADIUS
@@ -7572,6 +9193,8 @@ private:
     std::unordered_map<ObjectGuid, BossState> _bosses;
     std::vector<Blast> _blasts;
     std::map<ObjectGuid, uint32> _heldUntil;        // run ms a Hero counts as held (HELD_GRACE_MS after control)
+    std::mutex _freeLock;                           // Break Free presses (the world's thread) for MarrowTick
+    std::vector<ObjectGuid> _freeAsked;
     std::map<uint32, std::set<ObjectGuid>> _volleyStruck; // Heroes a Molten Eruption volley already struck
     uint32 _volleys = 0;
     // Party tactics' timers (PartyTactics), each ability's next, staggered from the start; and the once-a-second burn.
@@ -7945,6 +9568,11 @@ namespace
             Answer(player, true);
         else if (request == "DECLINE")
             Answer(player, false);
+        else if (request == "FREE")
+        {
+            if (FirepitInstance* run = RunOf(player->GetMap()))
+                run->BreakFree(player->GetGUID());
+        }
         else if (request == "EXIT")
         {
             if (FirepitInstance* run = RunOf(player->GetMap()))

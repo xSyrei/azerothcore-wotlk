@@ -46,7 +46,11 @@ function Widget:SetPoint(...) self.point = { ... } end
 function Widget:GetPoint() return "TOPLEFT", UIParent, "TOPLEFT", 50, -60 end
 function Widget:EnableMouse(on) self.mouse = on end
 
+function Widget:RegisterForClicks() end
 function CreateFrame(_, name) return NewWidget(name) end
+local sent = {}
+function SendAddonMessage(prefix, message, channel, target) sent[#sent + 1] = { prefix, message, channel, target } end
+function UnitName() return "Brannoc" end
 UIParent = NewWidget()
 local warnings = {}
 RaidWarningFrame = NewWidget()
@@ -165,6 +169,33 @@ server("Z~2")
 check(EmberforgeBossModsStatus.text.text == "Wave 105  |  Onyxia 74%", "a status line removed")
 server("E")
 check(not EmberforgeBossModsStatus.shown and next(EmberforgeBossMods.lines()) == nil, "E clears the status lines")
+
+-- The action button (Marrowgar's Break Free): shown with its time, pressed (a click or /efbm free) tells the server,
+-- gone when pressed, when its time runs out, on H and on E.
+local action = EmberforgeBossMods.action
+server("A~4000~Break Free~Ability_Warrior_Revenge")
+check(action.shown and action.label.text == "Break Free" and action.icon.texture:find("Ability_Warrior_Revenge"),
+    "A shows the button")
+tick(1)
+check(action.left.text == "3.0", "the button counts down")
+action.scripts.OnClick(action)
+check(sent[#sent] and sent[#sent][1] == "EFFP" and sent[#sent][2] == "FREE" and sent[#sent][4] == "Brannoc"
+    and not action.shown, "a click sends FREE and hides it")
+local before = #sent
+SlashCmdList.EMBERFORGEBOSSMODS("free")
+check(#sent == before, "/efbm free does nothing with no button up")
+server("A~2000~Break Free~Ability_Warrior_Revenge")
+SlashCmdList.EMBERFORGEBOSSMODS("free")
+check(#sent == before + 1 and not action.shown, "/efbm free presses it")
+server("A~2000~Break Free~")
+tick(2.1)
+check(not action.shown, "the button goes when its time runs out")
+server("A~5000~Break Free~")
+server("H")
+check(not action.shown, "H hides it")
+server("A~5000~Break Free~")
+server("E")
+check(not action.shown, "E hides it")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

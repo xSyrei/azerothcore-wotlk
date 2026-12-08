@@ -65,6 +65,7 @@ INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Ti
 (5159, -1, -1, 0, 'Wildfire Run', 15103, 50, 22, 0, 1784, 0, 0),
 (5160, -1, -1, 0, 'A Million Fallen', 15103, 50, 23, 0, 3372, 0, 0),
 (5161, -1, -1, 0, 'Perfect Forge', 15102, 25, 15, 0, 2132, 0, 0),
+(5162, -1, -1, 0, 'The Bone Tempest', 15102, 25, 16, 0, 4159, 0, 0),
 (5200, -1, -1, 0, 'Realm First! Level 60', 81, 0, 1, 256, 3273, 0, 0),
 (5201, -1, -1, 0, 'Realm First! Firepit Wave 50', 81, 0, 2, 256, 1137, 0, 0),
 (5202, -1, -1, 0, 'Realm First! Firepit Wave 100', 81, 0, 3, 256, 3819, 0, 0),
