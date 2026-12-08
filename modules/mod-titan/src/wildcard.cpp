@@ -1480,12 +1480,28 @@ namespace
                 }
             }
 
+            std::vector<std::string> const& named = TalentNames(talentInfo->RankID[0]);
+
+            // A proc on any melee swing naming no ability (Deep Wounds, Trauma, Flurry, Unbridled Wrath): for a Hero
+            // knowing an ability that strikes with the weapon. It fell to the class rule below and, naming nothing,
+            // never rolled.
+            if (named.empty() && (spellInfo->ProcFlags & PROC_FLAG_DONE_MELEE_AUTO_ATTACK))
+            {
+                for (SpellInfo const* known : knownSpells)
+                    if (known->DmgClass == SPELL_DAMAGE_CLASS_MELEE && (known->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE)
+                        || known->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL)
+                        || known->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG)
+                        || known->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)))
+                        return 3;
+                return 0;
+            }
+
             // Scripted (a dummy): its words name an ability the Hero knows ("Your Ambush and Backstab ..."). Any ability
             // of its class let them roll before: Waylay with Sinister Strike, Taste for Blood without Rend.
             if (!(tabInfo->ClassMask & knownClasses))
                 return 0;
-            for (std::string const& named : TalentNames(talentInfo->RankID[0]))
-                if (knownNames.count(named))
+            for (std::string const& ability : named)
+                if (knownNames.count(ability))
                     return 2;
             return 0;
         };
