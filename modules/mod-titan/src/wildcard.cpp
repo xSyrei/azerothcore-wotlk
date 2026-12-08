@@ -1266,6 +1266,169 @@ namespace
     // Talents for a resource the Hero uses rather than an ability (Turn the Tables: any combo point move).
     std::pair<char const*, uint32> const TALENT_RESOURCE_NEEDS[] = {
         { "Turn the Tables", ResourceTalents::COMBO_POINTS },
+        { "Setup", ResourceTalents::COMBO_POINTS },
+        { "Shattered Souls", ResourceTalents::COMBO_POINTS },
+        { "Ancient Teachings", ResourceTalents::COMBO_POINTS },
+        { "Energy Burst", ResourceTalents::COMBO_POINTS },
+    };
+
+    // Talents improving what an ability makes rather than the ability itself (its damage's own spell, the poison or
+    // imbue it applies, its form's passive, the disease it spreads, a pet or demon), with what they need, any one of.
+    // Their modifiers reached no ability's own spell, so they never rolled. By first rank: some share a name with
+    // another class's talent (the Hunter's Ferocity, the Druid's).
+    constexpr char const* NEED_BERSERKER_STANCE[] = { "Berserker Stance" };
+    constexpr char const* NEED_JUDGEMENT[] = { "Judgement of Light", "Judgement of Wisdom", "Judgement of Justice" };
+    constexpr char const* NEED_POISONS[] = { "Poisons" };
+    constexpr char const* NEED_DISEASE[] = { "Icy Touch", "Plague Strike" };
+    constexpr char const* NEED_UNHOLY_PRESENCE[] = { "Unholy Presence" };
+    constexpr char const* NEED_SHAMAN_SPELL[] = { "Lightning Bolt", "Chain Lightning", "Earth Shock", "Flame Shock",
+        "Frost Shock", "Lava Burst" };
+    constexpr char const* NEED_RESTORATIVE_TOTEM[] = { "Mana Spring Totem", "Healing Stream Totem" };
+    constexpr char const* NEED_IMBUE[] = { "Windfury Weapon", "Flametongue Weapon", "Earthliving Weapon" };
+    constexpr char const* NEED_ENHANCING_TOTEM[] = { "Strength of Earth Totem", "Flametongue Totem" };
+    constexpr char const* NEED_FROSTBRAND[] = { "Frostbrand Weapon" };
+    constexpr char const* NEED_WINDFURY_TOTEM[] = { "Windfury Totem" };
+    constexpr char const* NEED_SPELLSTONE[] = { "Create Spellstone" };
+    constexpr char const* NEED_HEALTHSTONE[] = { "Create Healthstone" };
+    constexpr char const* NEED_SOUL_FIRE[] = { "Shadow Bolt", "Incinerate", "Soul Fire" };
+    constexpr char const* NEED_DEMON[] = { "Summon Imp", "Summon Voidwalker", "Summon Succubus", "Summon Felhunter",
+        "Summon Felguard" };
+    constexpr char const* NEED_TRAP[] = { "Frost Trap", "Snake Trap" };
+    constexpr char const* NEED_BEAR_FORM[] = { "Bear Form", "Dire Bear Form" };
+    constexpr char const* NEED_CAT_FORM[] = { "Cat Form" };
+    constexpr char const* NEED_BLADE_DANCE[] = { "Blade Dance" };
+    constexpr char const* NEED_FEL_RUSH[] = { "Fel Rush" };
+    constexpr char const* NEED_EYE_BEAM[] = { "Eye Beam" };
+    constexpr char const* NEED_IMMOLATION_AURA[] = { "Immolation Aura" };
+    constexpr char const* NEED_VIVIFY[] = { "Vivify" };
+    constexpr char const* NEED_ESSENCE_FONT[] = { "Essence Font" };
+    constexpr char const* NEED_CHI_JI[] = { "Invoke Chi-Ji, the Red Crane" };
+    constexpr char const* NEED_JADE_WIND[] = { "Refreshing Jade Wind", "Invoke Chi-Ji, the Red Crane" };
+    constexpr char const* NEED_CRANE_KICK[] = { "Spinning Crane Kick" };
+    constexpr char const* NEED_FISTS_OF_FURY[] = { "Fists of Fury" };
+    constexpr char const* NEED_FURY_OR_DRAGON[] = { "Fists of Fury", "Whirling Dragon Punch" };
+    constexpr char const* NEED_DRAGON_PUNCH[] = { "Whirling Dragon Punch" };
+    constexpr char const* NEED_SEF[] = { "Storm, Earth, and Fire" };
+    struct TalentNeedsById
+    {
+        uint32 FirstRank;
+        std::span<char const* const> Abilities;
+    };
+    constexpr TalentNeedsById TALENT_NEEDS_BY_ID[] = {
+        { 29759, NEED_BERSERKER_STANCE },   // Improved Berserker Stance
+        { 20335, NEED_JUDGEMENT },          // Heart of the Crusader
+        { 14113, NEED_POISONS },            // Improved Poisons
+        { 51625, NEED_POISONS },            // Deadly Brew
+        { 58426, NEED_STEALTH },            // Overkill
+        { 49036, NEED_DISEASE },            // Epidemic
+        { 50391, NEED_UNHOLY_PRESENCE },    // Improved Unholy Presence
+        { 30160, NEED_SHAMAN_SPELL },       // Elemental Devastation
+        { 16187, NEED_RESTORATIVE_TOTEM },  // Restorative Totems
+        { 16266, NEED_IMBUE },              // Elemental Weapons
+        { 16259, NEED_ENHANCING_TOTEM },    // Enhancing Totems
+        { 63373, NEED_FROSTBRAND },         // Frozen Power
+        { 29192, NEED_WINDFURY_TOTEM },     // Improved Windfury Totem
+        { 18767, NEED_SPELLSTONE },         // Master Conjuror (the Firestone is banned)
+        { 18692, NEED_HEALTHSTONE },        // Improved Healthstone
+        { 63156, NEED_SOUL_FIRE },          // Decimation
+        { 19184, NEED_TRAP },               // Entrapment
+        // The Hunter's pet: Tame Beast.
+        { 34453, NEED_HUNTER_PET },         // Animal Handler
+        { 19590, NEED_HUNTER_PET },         // Bestial Discipline
+        { 19583, NEED_HUNTER_PET },         // Endurance Training
+        { 19598, NEED_HUNTER_PET },         // Ferocity (the Hunter's)
+        { 19621, NEED_HUNTER_PET },         // Frenzy
+        { 34466, NEED_HUNTER_PET },         // Serpent's Swiftness
+        { 19609, NEED_HUNTER_PET },         // Thick Hide (the Hunter's)
+        { 19616, NEED_HUNTER_PET },         // Unleashed Fury
+        // The Warlock's demon: any of their summons.
+        { 35691, NEED_DEMON },              // Demonic Knowledge
+        { 30319, NEED_DEMON },              // Demonic Resilience (the Warlock's)
+        { 30242, NEED_DEMON },              // Demonic Tactics
+        { 47230, NEED_DEMON },              // Fel Synergy
+        { 18731, NEED_DEMON },              // Fel Vitality
+        { 18769, NEED_DEMON },              // Unholy Power
+        { 23785, NEED_DEMON },              // Master Demonologist
+        // The Druid's forms (their passives).
+        { 33853, NEED_BEAR_FORM },          // Survival of the Fittest
+        { 57878, NEED_BEAR_FORM },          // Natural Reaction
+        { 57873, NEED_BEAR_FORM },          // Protector of the Pack
+        { 33859, NEED_CAT_FORM },           // Predatory Instincts
+        { 17056, NEED_FERAL_FORM },         // Furor
+        // Demon Hunter and Monk: their abilities' damage and healing spells.
+        { 90215, NEED_BLADE_DANCE },        // Dancing with Fate
+        { 90231, NEED_FEL_RUSH },           // Fel Mastery
+        { 90249, NEED_EYE_BEAM },           // Looks Can Kill
+        { 90256, NEED_IMMOLATION_AURA },    // Agonizing Flames
+        { 90434, NEED_VIVIFY },             // Tear of Morning
+        { 90418, NEED_ESSENCE_FONT },       // Upwelling
+        { 90439, NEED_JADE_WIND },          // Jade Bond
+        { 90446, NEED_CHI_JI },             // Celestial Flock
+        { 90474, NEED_CRANE_KICK },         // Dance of Chi-Ji
+        { 90462, NEED_CRANE_KICK },         // Fast Feet
+        { 90466, NEED_FISTS_OF_FURY },      // Open Palm Strikes
+        { 90495, NEED_FURY_OR_DRAGON },     // Transfer the Power
+        { 90479, NEED_DRAGON_PUNCH },       // Whirling Dragon
+        { 90490, NEED_SEF },                // Storm's Fury
+    };
+
+    // General talents the stat rules cannot read (regeneration, armor penetration, defensive procs, utility): the
+    // Generic pool, for the roles given (0: any). They named no ability, so they never rolled. By first rank.
+    struct GeneralTalent
+    {
+        uint32 FirstRank;
+        uint8 Roles;
+    };
+    constexpr uint8 FIGHTER = TAG_MELEE | TAG_TANK, CASTER = TAG_RANGED | TAG_HEALER;
+    constexpr GeneralTalent GENERAL_TALENTS[] = {
+        // Warrior
+        { 12296, FIGHTER },         // Anger Management
+        { 29623, FIGHTER },         // Endless Rage
+        { 12300, FIGHTER },         // Iron Will
+        { 12284, FIGHTER },         // Mace Specialization
+        { 20504, FIGHTER },         // Weapon Mastery
+        { 16487, FIGHTER },         // Blood Craze
+        { 23584, TAG_MELEE },       // Dual Wield Specialization
+        { 12317, FIGHTER },         // Enrage
+        { 29801, TAG_MELEE },       // Rampage
+        // Paladin
+        { 9799, TAG_TANK },         // Eye for an Eye
+        { 26022, 0 },               // Pursuit of Justice
+        { 53501, TAG_MELEE },       // Sheath of Light
+        { 9453, 0 },                // Unyielding Faith
+        { 20177, FIGHTER },         // Reckoning
+        { 31785, TAG_TANK },        // Spiritual Attunement
+        { 9452, FIGHTER },          // Vindication
+        // Hunter
+        { 34500, TAG_RANGED },      // Expose Weakness
+        { 19290, 0 },               // Surefooted
+        // Rogue
+        { 13715, TAG_MELEE },       // Dual Wield Specialization
+        { 13709, TAG_MELEE },       // Mace Specialization
+        { 31130, TAG_MELEE },       // Nerves of Steel
+        { 31122, TAG_MELEE },       // Vitality
+        { 31208, 0 },               // Fleet Footed
+        { 14983, TAG_MELEE },       // Vigor
+        { 31228, FIGHTER },         // Cheat Death
+        { 31211, FIGHTER },         // Enveloping Shadows
+        // Priest
+        { 47509, TAG_HEALER },      // Divine Aegis
+        { 14521, CASTER },          // Meditation
+        { 14522, 0 },               // Unbreakable Will
+        { 27811, 0 },               // Blessed Recovery
+        { 15270, CASTER },          // Spirit Tap
+        // Death Knight
+        { 48978, FIGHTER },         // Bladed Armor
+        { 49004, FIGHTER },         // Scent of Blood
+        { 49145, TAG_TANK },        // Spell Deflection
+        { 49015, FIGHTER },         // Vendetta
+        { 49186, TAG_TANK },        // Frigid Dreadplate
+        // Mage
+        { 28574, CASTER },          // Arcane Fortitude
+        { 18462, CASTER },          // Arcane Meditation
+        // Monk, Demon Hunter
+        { 90556, CASTER },          // Meditative Breathing
+        { 90285, FIGHTER },         // Last Resort
     };
 
     // How much likelier a talent improving an ability the Hero knows is than one only for a class they have an
@@ -1420,6 +1583,13 @@ namespace
             for (auto const& [needsName, powers] : TALENT_RESOURCE_NEEDS)
                 if (name == needsName)
                     return (powers & knownPowers) ? 3 : 0;
+            for (TalentNeedsById const& needs : TALENT_NEEDS_BY_ID)
+                if (talentInfo->RankID[0] == needs.FirstRank)
+                    return std::any_of(needs.Abilities.begin(), needs.Abilities.end(),
+                        [&](char const* ability) { return knownNames.count(ability) != 0; }) ? 3 : 0;
+            for (GeneralTalent const& general : GENERAL_TALENTS)
+                if (talentInfo->RankID[0] == general.FirstRank)
+                    return SuitsRole(player, general.Roles) ? 1 : 0;
 
             // A talent for every spell of a kind ("all means all"): for a Hero knowing any of that kind.
             if (GlobalReach(spellInfo->Id, spellInfo) >= 0)

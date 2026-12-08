@@ -2,6 +2,20 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: 109 talents can roll again
+
+- **109 talents that could never be rolled now can.** Each now rolls when it is useful to you:
+  - **Talents for what an ability makes** roll with that ability: Survival of the Fittest, Natural Reaction and
+    Protector of the Pack with Bear Form; Epidemic with Icy Touch or Plague Strike; Improved Poisons with Poisons;
+    Elemental Weapons with a weapon imbue; the totem talents with their totems; and Demon Hunter and Monk talents such
+    as Dancing with Fate, Agonizing Flames, Fast Feet and Upwelling with their abilities.
+  - **Pet and demon talents** (Unleashed Fury, Ferocity, Frenzy, Fel Vitality, Demonic Tactics...) roll if you have
+    Tame Beast or a demon summon.
+  - **General talents** (Anger Management, Vitality, Vigor, Meditation, Divine Aegis, Bladed Armor, Cheat Death,
+    Last Resort, Pursuit of Justice...) are now in the general pool for the roles they suit.
+  - **Talents that follow another** (Trail of Ruin, Cobra Strikes, Improved Spirit Tap...) roll once you have the
+    talent before them.
+
 ## 2026-12-08: Firepit Tier II tier sets
 
 - **Five tier sets** now drop in the Firepit, each 8 pieces with 2, 4 and 6-piece bonuses:
