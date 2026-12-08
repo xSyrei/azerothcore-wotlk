@@ -1,6 +1,6 @@
 -- Emberforge creature displays (the Demon Hunter's demon forms, Chi-Ji, the Keeper of the Ember):
 -- written by client-patch/patch_creatures.py --sql, which puts the same rows in the client patch.
-DELETE FROM `creaturemodeldata_dbc` WHERE `ID` IN (3501, 3502, 3503, 3504, 3505, 3507, 3508, 3509, 3510, 3511, 3512, 3514, 3515);
+DELETE FROM `creaturemodeldata_dbc` WHERE `ID` IN (3501, 3502, 3503, 3504, 3505, 3507, 3508, 3509, 3510, 3511, 3512, 3514, 3515, 3516);
 INSERT INTO `creaturemodeldata_dbc` VALUES
 (3501,0,'Creature\\DemonHunterMeta\\DHMetaMale.mdx',0,1.0,3,4,18.0,12.0,1.0,0,0,0,2655,0.6111,2.031,0.0,-3.87,-1.33,-0.01,0.79,1.33,6.7,0.1,1.0,0.0,0.0,0.0),
 (3502,0,'Creature\\DemonHunterMeta\\DHMetaFemale.mdx',0,1.0,3,4,18.0,12.0,1.0,0,0,0,2655,0.6111,2.031,0.0,-4.43,-1.64,0.0,0.5,1.64,7.03,0.1,1.0,0.0,0.0,0.0),
@@ -14,9 +14,10 @@ INSERT INTO `creaturemodeldata_dbc` VALUES
 (3511,0,'Character\\BloodElf\\Female\\HD\\BloodElfFemaleHD.mdx',1,1.0,1,1,12.0,10.0,1.0,0,0,0,2156,0.6111,2.031,1.158007,-0.6,-0.6,0.0,0.6,0.6,2.1,1.0,1.0,0.0,0.0,0.0),
 (3512,0,'Creature\\VoidElfFemale\\VoidElfFemale.mdx',1,1.0,1,1,12.0,10.0,1.0,0,0,0,2156,0.6111,2.031,1.158007,-0.6,-0.6,0.0,0.6,0.6,2.1,1.0,1.0,0.0,0.0,0.0),
 (3514,2052,'Character\\VoidElf\\Male\\VoidElfMale.mdx',1,1.0,1,1,12.0,10.0,1.0,0,0,0,2155,0.6111,2.031,1.166132,-0.6,-0.6,0.0,0.6,0.6,2.3,1.0,1.0,0.0,0.0,0.0),
-(3515,2052,'Character\\VoidElf\\Female\\VoidElfFemale.mdx',1,1.0,1,1,12.0,10.0,1.0,0,0,0,2156,0.6111,2.031,1.158007,-0.6,-0.6,0.0,0.6,0.6,2.1,1.0,1.0,0.0,0.0,0.0);
+(3515,2052,'Character\\VoidElf\\Female\\VoidElfFemale.mdx',1,1.0,1,1,12.0,10.0,1.0,0,0,0,2156,0.6111,2.031,1.158007,-0.6,-0.6,0.0,0.6,0.6,2.1,1.0,1.0,0.0,0.0,0.0),
+(3516,0,'Creature\\FrostbloodVanquisher\\FrostbloodVanquisher.mdx',0,1.0,3,5,24.0,16.0,1.0,0,0,0,2147,0.6111,2.031,2.930889,-6.96,-5.47,-0.43,4.18,5.47,6.75,1.0,1.0,0.0,0.0,0.0);
 
-DELETE FROM `creaturedisplayinfo_dbc` WHERE `ID` IN (90201, 90202, 90203, 90204, 90205, 90207, 90208, 90209, 90210, 90211, 90212, 90214, 90215, 90206, 90213);
+DELETE FROM `creaturedisplayinfo_dbc` WHERE `ID` IN (90201, 90202, 90203, 90204, 90205, 90207, 90208, 90209, 90210, 90211, 90212, 90214, 90215, 90216, 90206, 90213);
 INSERT INTO `creaturedisplayinfo_dbc` VALUES
 (90201,3501,0,0,0.6,255,'','','','',-1,0,0,0,0,0),
 (90202,3502,0,0,0.6,255,'','','','',-1,0,0,0,0,0),
@@ -31,6 +32,7 @@ INSERT INTO `creaturedisplayinfo_dbc` VALUES
 (90212,3512,0,0,1.0,255,'','','','',1,0,0,0,0,0),
 (90214,3514,0,0,1.0,255,'','','','',1,0,0,0,0,0),
 (90215,3515,0,0,1.0,255,'','','','',1,0,0,0,0,0),
+(90216,3516,0,0,1.0,255,'','','','',0,0,0,0,0,0),
 (90206,53,0,90206,1.0,255,'','','','',1,0,0,0,0,0),
 (90213,2626,0,0,1.5,255,'PhantomStalkerArmored','PhantomStalkerSaddle','','',1,0,0,0,0,0);
 
@@ -38,7 +40,7 @@ DELETE FROM `creaturedisplayinfoextra_dbc` WHERE `ID` IN (90206);
 INSERT INTO `creaturedisplayinfoextra_dbc` VALUES
 (90206,3,0,2,4,4,7,6,90002,0,0,13116,0,13117,16368,0,0,0,0,0,'EF-Keeper.blp');
 
-DELETE FROM `creature_model_info` WHERE `DisplayID` IN (90201, 90202, 90203, 90204, 90205, 90207, 90208, 90209, 90210, 90211, 90212, 90214, 90215, 90206, 90213);
+DELETE FROM `creature_model_info` WHERE `DisplayID` IN (90201, 90202, 90203, 90204, 90205, 90207, 90208, 90209, 90210, 90211, 90212, 90214, 90215, 90216, 90206, 90213);
 INSERT INTO `creature_model_info` (`DisplayID`, `BoundingRadius`, `CombatReach`, `Gender`, `DisplayID_Other_Gender`) VALUES
 (90201,0.6,2.0,0,90202),
 (90202,0.6,2.0,1,90201),
@@ -53,6 +55,7 @@ INSERT INTO `creature_model_info` (`DisplayID`, `BoundingRadius`, `CombatReach`,
 (90212,0.6,2.0,1,0),
 (90214,0.6,2.0,0,90215),
 (90215,0.6,2.0,1,90214),
+(90216,0.6,2.0,2,0),
 (90206,0.347,1.5,0,0),
 (90213,0.0,0.0,2,0);
 

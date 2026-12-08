@@ -92,6 +92,7 @@ namespace
         { 5159, 0, 94713 },     // Wildfire Run (wave 50 in 20 min from wave 1): Cinderstorm
         { 5160, 190, 0 },       // A Million Fallen (1,000,000 killing blows): %s the Endless
         { 5161, 0, 94714 },     // Perfect Forge (the Forgewarden, no beam hits): Runeforged Glow
+        { 5163, 0, 90621 },     // BONEEEEESTO- (Lord Marrowgar within 4 min): Scorched Frostblood Vanquisher
     };
 
     // The achievement's reward for a Hero who has it and not yet its title or spell.

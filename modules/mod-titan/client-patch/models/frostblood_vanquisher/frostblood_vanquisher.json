@@ -1,0 +1,207 @@
+{
+  "comment": "Written by hand (the export came without wow.export's meta data): the user's melted Frostbrood Vanquisher. Torso, wings and head alpha keyed and two-sided (their alpha cuts the rotted holes); armor and saddle opaque (their alpha a shine mask); each painted part's embers (textures/*_embers.png, masked to the body by its holes) a second unit on top, unlit and additive, so they glow in the dark. The frost reflection and cloud layers of Blizzard's model left out.",
+  "textures": [
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/ridingundeaddraketorsoblue.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/ridingundeaddrakewingblue.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/ridingundeaddrakeheadblue.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/armoredridingundeaddrake_armor.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/saddleundeaddrake.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/ridingundeaddraketorsoblue_embers.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/ridingundeaddrakewingblue_embers.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/ridingundeaddrakeheadblue_embers.blp"
+    },
+    {
+      "fileNameInternal": "creature/frostbloodvanquisher/armoredridingundeaddrake_armor_embers.blp"
+    }
+  ],
+  "textureCombos": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "materials": [
+    {
+      "flags": 4,
+      "blendingMode": 1
+    },
+    {
+      "flags": 0,
+      "blendingMode": 0
+    },
+    {
+      "flags": 17,
+      "blendingMode": 4
+    }
+  ],
+  "skin": {
+    "textureUnits": [
+      {
+        "skinSectionIndex": 0,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 0,
+        "textureComboIndex": 5,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 1,
+        "textureComboIndex": 1,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 1,
+        "textureComboIndex": 6,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 2,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 2,
+        "textureComboIndex": 5,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 3,
+        "textureComboIndex": 2,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 3,
+        "textureComboIndex": 7,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 4,
+        "textureComboIndex": 2,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 4,
+        "textureComboIndex": 7,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 5,
+        "textureComboIndex": 1,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 5,
+        "textureComboIndex": 6,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 6,
+        "textureComboIndex": 1,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 6,
+        "textureComboIndex": 6,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 7,
+        "textureComboIndex": 4,
+        "textureCount": 1,
+        "materialIndex": 1,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 8,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 8,
+        "textureComboIndex": 5,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      },
+      {
+        "skinSectionIndex": 9,
+        "textureComboIndex": 3,
+        "textureCount": 1,
+        "materialIndex": 1,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 9,
+        "textureComboIndex": 8,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1
+      }
+    ]
+  },
+  "collisionBox": {
+    "min": [
+      -6.96,
+      -5.47,
+      -0.43
+    ],
+    "max": [
+      4.18,
+      5.47,
+      6.75
+    ]
+  },
+  "collisionSphereRadius": 7.2
+}

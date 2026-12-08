@@ -359,9 +359,9 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     client composites, 6 the hair, 2 the cape) or 'path' (a texture the caller writes itself), whose skin may carry
     'submeshIds' (each mesh's geoset id: a mesh wanted as several geosets is listed once per geoset), and whose
     layers may use uvSet -1 (environment mapped: the eye's reflection); animations: the sequence list in place of
-    ANIMATIONS; attachments: [(id, bone, position)] in place of ATTACHMENTS; sequence_flags: {animation id: flags}
-    in place of PLAYED_ONCE; cameras: [(type, fov, far, near, position, target)]; sequence_speeds: {animation id:
-    move speed} in place of the foot-travel estimate (a character's: its reference model's)."""
+    ANIMATIONS; attachments: [(id, bone or its name, position)] in place of ATTACHMENTS; sequence_flags: {animation
+    id: flags} in place of PLAYED_ONCE; cameras: [(type, fov, far, near, position, target)]; sequence_speeds:
+    {animation id: move speed} in place of the foot-travel estimate (a character's: its reference model's)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     export = export or Export(export_dir)
@@ -664,6 +664,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
                         + np.array(offset)) for attachment_id, (bone_name, offset) in sorted(ATTACHMENTS.items())
                        if bone_name in export.names]
     for attachment_id, bone, position in attachments:
+        if isinstance(bone, str):                          # a bone by name (a mount's seat on its saddle bone)
+            bone = export.names.index(bone)
         visible = struct.pack('<HH2I2I', 0, NONE16, *blob.array('II', [blob.array('I', [0])]),
                               *blob.array('II', [blob.array('B', [1])]))
         attachment_data += struct.pack('<IHH3f', attachment_id, bone, 0, *position) + visible

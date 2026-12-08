@@ -1802,6 +1802,14 @@ are (`spell_titan_cosmetic_toggle`):
   - **A Million Fallen** (5160): 1,000,000 Firepit killing blows. Title *the Endless* (190).
   - **Perfect Forge** (5161): the Forgewarden down with no one struck by a beam (`Major::forgeHit`).
     **Runeforged Glow** (94714), a weapon glow (the Rune of the Fallen Crusader's, 3368).
+  - **BONEEEEESTO- Well that was awkward** (5163): Lord Marrowgar down within 4 min of his pull (`Major::fightMs`
+    under `MARROW_SWIFT_MS`). **Scorched Frostblood Vanquisher** (spell 90621), a 310% flying mount (the Icebound
+    Frostbrood Vanquisher's spell, 72807, on creature 910032, display 90216: `titan_mounts.sql`). Its model is the
+    user's melted Frostbrood Vanquisher (`client-patch/models/frostblood_vanquisher`: wow.export's glTF trimmed to a
+    mount's animations, meta data by hand), converted by `creature_gltf_to_m2.py`: torso, wings and head alpha keyed
+    (their rotted holes), armor and saddle opaque, each part's embers a second unlit additive unit (masked to the
+    body); retail's mount flight (MountFlightIdle, Run, ...) on 3.3.5a's Fly animations (`build_patch.py`'s
+    `VANQUISHER_ANIMATIONS`), the rider on the saddle's seat (attachment 0, `VANQUISHER_ATTACHMENTS`).
   The four wings are one pair at a time with the others: `models/angel_wings.py`'s `PROFILES` (phoenix: seven swept
   feathers a side and fire comets; molten: five heavy slow slabs, slag dripping; ashen: six ragged smoke plumes, ash
   falling; inferno: eight tongues a side, fire comets, two turning fans of light, four ember swarms), effects

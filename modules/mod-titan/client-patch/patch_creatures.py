@@ -63,10 +63,14 @@ CREATURES = [
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.3)),
     (90215, 3515, 'Character\\VoidElf\\Female\\VoidElfFemale.mdx', 2209, 15475, 1.0, 1,
      (-0.6, -0.6, 0.0, 0.6, 0.6, 2.1)),
+    # The Scorched Frostblood Vanquisher (mount creature 910032, spell 90621): the user's melted Frostbrood Vanquisher
+    # (models/frostblood_vanquisher), copying the Icebound Frostbrood Vanquisher's (model 3287, display 31154).
+    (90216, 3516, 'Creature\\FrostbloodVanquisher\\FrostbloodVanquisher.mdx', 3287, 31154, 1.0, 2,
+     (-6.96, -5.47, -0.43, 4.18, 5.47, 6.75)),
 ]
 PLAYER_DISPLAYS = {90214, 90215}                    # the Void Elf's (ChrRaces' displays for race 9)
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,
-                90209: 0, 90210: 90211, 90211: 90210, 90212: 0, 90214: 90215, 90215: 90214}
+                90209: 0, 90210: 90211, 90211: 90210, 90212: 0, 90214: 90215, 90215: 90214, 90216: 0}
 BOUNDING_RADIUS = 0.6
 COMBAT_REACH = 2.0
 EXTRA_FIELDS = 21

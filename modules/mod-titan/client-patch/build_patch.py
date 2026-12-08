@@ -79,6 +79,23 @@ BLADE_DANCE = {'replace': creature_gltf_to_m2.BLADE_DANCE_EVERYWHERE,
 # A cat's own animations (3.3.5a has them too: the Cat Form plays them), and its stealth, rest and emotes.
 CAT_ANIMATIONS = {anim: [(anim, 0)] for anim in (9, 50, 55, 60, 61, 69, 96, 97, 98, 99, 100, 101, 118, 119, 120,
                                                  143, 170, 171, 172, 173, 174, 175, 187, 223, 225)}
+# A flying mount's animations: retail's mount flight (MountFlightIdle 548, Backwards 550, Left 552, Right 554, Run 556,
+# Sprint 558, Walk 560, WalkBackwards 562, Start 564, Land 572, LandRun 574) on 3.3.5a's Fly variants (AnimationData
+# 229 on: FlyStand, FlyWalk, FlyRun, ...) and its Fly (135) and Hover (193); and the drake's other ground ones.
+VANQUISHER_ANIMATIONS = {
+    9: [(9, 0)], 92: [(92, 0)], 93: [(93, 0)], 94: [(94, 0)], 118: [(118, 0)], 183: [(183, 0)], 184: [(184, 0)],
+    193: [(548, 0), (548, 1)], 229: [(548, 0), (548, 1)], 135: [(556, 0), (556, 1)], 234: [(556, 0), (556, 1)],
+    233: [(560, 0)], 242: [(562, 0)], 240: [(552, 0)], 241: [(554, 0)], 321: [(554, 0)], 322: [(552, 0)],
+    372: [(558, 0), (558, 1)], 236: [(564, 0)], 200: [(572, 0)], 429: [(572, 0)], 416: [(574, 0)],
+}
+# Their move speeds (yards a second the animation is made for): flight at the 310% mount's 28.7.
+VANQUISHER_SPEEDS = {92: 7.0, 93: 7.0, 135: 28.7, 234: 28.7, 372: 28.7, 321: 28.7, 322: 28.7, 233: 2.5, 242: 4.5,
+                     240: 7.0, 241: 7.0}
+# Its attachments (M2 axes, yards): the rider on the saddle's seat (0, the mount point), and the head's, breath's and
+# name's on their bones.
+VANQUISHER_ATTACHMENTS = [(0, 'Chest', (0.75, 0.0, 2.95)), (11, 'Head', (2.12, 0.0, 3.3)),
+                          (17, '_Breath', (3.25, 0.0, 3.07)), (18, '_Name', (0.14, 0.0, 5.03)),
+                          (19, 'Root', (0.0, 0.0, 0.0)), (20, 'Head', (2.12, 0.0, 3.13))]
 CREATURES = [
     # The Firepit's end-of-run cache (retail's challenge chest, a gameobject: patch_creatures.GAMEOBJECTS), its open,
     # opened and close animations; Closed is its Stand.
@@ -100,6 +117,11 @@ CREATURES = [
     # The Ashfleet Deckhand: retail's Freehold Shipmate (its animations trimmed to a fighter's), meta data by hand
     ('models/freehold_shipmate', 'FreeholdShipmate', 'Creature\\FreeholdShipmate',
      {'meta': 'freehold_shipmate.json'}),
+    # The Scorched Frostblood Vanquisher (a flying mount: BONEEEEESTO-'s reward): the user's melted Frostbrood
+    # Vanquisher, its meta data by hand (embers an unlit additive layer), flight on 3.3.5a's Fly animations
+    ('models/frostblood_vanquisher', 'FrostbloodVanquisher', 'Creature\\FrostbloodVanquisher',
+     {'meta': 'frostblood_vanquisher.json', 'replace': VANQUISHER_ANIMATIONS, 'move_speeds': VANQUISHER_SPEEDS,
+      'attachments': VANQUISHER_ATTACHMENTS}),
 ]
 # (retail glTF folder, Blizzard's 3.3.5a model, client path): character models given the Demon Hunter's
 # animations (models/retarget_character.py)

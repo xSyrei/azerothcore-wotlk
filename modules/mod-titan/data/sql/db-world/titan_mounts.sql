@@ -33,3 +33,28 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (@REINS, 15, 5, -1, 'Reins of the Swift Phantom Stalker', 59462, 4, 1, 100000, 0, -1, -1, 40, 40, 762, 150, 1, 1,
     55884, 0, 330, 3000, @STALKER_SPELL, 6, 1, 'Teaches you how to summon this mount.  This is a very fast mount.',
     4, 0);
+
+-- The Scorched Frostblood Vanquisher: the user's melted Frostbrood Vanquisher (display 90216, client-patch's
+-- models/frostblood_vanquisher, patch_creatures.py), summoned by spell 90621 (the Icebound Frostbrood Vanquisher's,
+-- 72807: a 310% flying mount; patch_spells.py). No reins: BONEEEEESTO- Well that was awkward (achievement 5163,
+-- Lord Marrowgar within 4 min) teaches it (src/firepit_achievements.cpp), and the account keeps it.
+SET @VANQUISHER := 910032;
+SET @VANQUISHER_DISPLAY := 90216;
+
+DELETE FROM `creature_template` WHERE `entry` = @VANQUISHER;
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@VANQUISHER, 0, 0, 0, 0, 0, 'Scorched Frostblood Vanquisher', '', NULL, 0, 1, 2, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+    0, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 2,
+    '', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` = @VANQUISHER;
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@VANQUISHER, 0, @VANQUISHER_DISPLAY, 1, 1, 0);

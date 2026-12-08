@@ -127,6 +127,8 @@ ACHIEVEMENTS = [
     (5161, BOSSES, 25, 2132, 'Perfect Forge',
      'Defeat the Forgewarden in the Firepit without anyone being struck by a Rune Blast or an Overload beam.', 0),
     (5162, BOSSES, 25, 4159, 'The Bone Tempest', 'Defeat Lord Marrowgar in the Firepit Depths.', 0),
+    (5163, BOSSES, 25, 3913, 'BONEEEEESTO- Well that was awkward',
+     'Defeat Lord Marrowgar in the Firepit Depths within 4 minutes of the pull.', 0),
     # The realm's firsts (Feats of Strength): one Hero each (a kill's: the whole group in the moment).
     (5200, FEATS_OF_STRENGTH, 0, 3273, 'Realm First! Level 60', 'First Hero on the realm to reach level 60.',
      REALM_FIRST_REACH),
@@ -161,10 +163,11 @@ TITLES = [
     (189, 154, '%s, Inferno Incarnate', 5158),
     (190, 155, '%s the Endless', 5160),
 ]
-# Cosmetic spells (src/cosmetics.cpp), by the achievement granting each.
+# Cosmetic spells (src/cosmetics.cpp) and mounts, by the achievement granting each.
 COSMETICS = {5110: 'Emberglow', 5113: 'Frostfire Glow', 5154: 'Ember Footprints', 5151: 'Searing Glow',
              5153: 'Flamewreath', 5155: 'Phoenix Wings', 5156: 'Molten Wings', 5157: 'Ashen Wings',
-             5158: 'Wings of the Inferno', 5159: 'Cinderstorm', 5161: 'Runeforged Glow'}
+             5158: 'Wings of the Inferno', 5159: 'Cinderstorm', 5161: 'Runeforged Glow',
+             5163: 'Scorched Frostblood Vanquisher'}
 
 
 def reward_text(aid):

@@ -188,6 +188,7 @@ ICONS = ['Ability_DemonHunter_ChaosStrike', 'Ability_DemonHunter_BladeDance', 'A
 ICONS += [name for name in patch_talents.ICONS + patch_monk.ICONS + patch_player.ICONS + patch_runes.ICONS
           if name not in ICONS]
 ICONS.append('Ability_Mount_SpectralTiger')         # the Swift Phantom Stalker's (the client's own)
+ICONS.append('Ability_Mount_RedFrostWyrm_01')       # the Scorched Frostblood Vanquisher's (the client's own)
 # The Firepit's cosmetics (the client's own icons): the weapon glows, Ember Footprints, Flamewreath.
 ICONS += ['Spell_Fire_FlameTounge', 'Spell_Frost_FrostBrand', 'Spell_Fire_SealOfFire', 'Spell_Fire_BurningSpeed',
           'Spell_Fire_SunKey']
@@ -1113,6 +1114,17 @@ SPELLS.append({
     'tooltip': 'Increases speed by $s2%.',
     'set': {'SpellFamilyName': 0},
     'effects': {1: {'MiscValue': 910031}},
+})
+# The Scorched Frostblood Vanquisher (BONEEEEESTO- Well that was awkward, achievement 5163: Lord Marrowgar within 4
+# min, src/firepit_achievements.cpp): the Icebound Frostbrood Vanquisher's spell (72807: a 310% flying mount) on
+# creature 910032 (display 90216, patch_creatures.py).
+SPELLS.append({
+    'id': 90621, 'copy': 72807, 'name': 'Scorched Frostblood Vanquisher',
+    'icon': 'Ability_Mount_RedFrostWyrm_01',
+    'description': 'Summons and dismisses a rideable Scorched Frostblood Vanquisher, still smoldering from the '
+                   'Firepit. This is a very fast flying mount.',
+    'set': {'SpellFamilyName': 0},
+    'effects': {1: {'MiscValue': 910032}},
 })
 # Cosmetics: Seraph Wings (item 910040, titan_cosmetics.sql) teaches this spell (the General tab): Evasion's spell
 # made a dummy aura on the caster that lasts until cancelled (through death too), its visual the wings; cast again

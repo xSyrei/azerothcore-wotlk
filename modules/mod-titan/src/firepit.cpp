@@ -388,6 +388,7 @@ namespace
     // fire beams that cross on a Hero, three times. Meltdown (25%): all of it quicker.
     constexpr float WARDEN_HEALTH = 3.0f;
     constexpr uint32 SIXFOLD_MAJORS = 6;                // Sixfold Crown: major bosses down in one run
+    constexpr uint32 MARROW_SWIFT_MS = 240000;          // BONEEEEESTO-: Lord Marrowgar down within 4 min
     constexpr uint32 GO_RUNEFORGE = 910978;             // titan_firepit.sql
     constexpr uint8 RUNEFORGES = 6;
     constexpr uint32 FORGE_CRUSH_EVERY_MS = 16000, FORGE_CRUSH_MS = 3500;
@@ -7598,6 +7599,8 @@ private:
                 FirepitAchievements::Award(hero, FirepitAchievements::SIXFOLD_CROWN);
             if (_major.kind == MAJOR_WARDEN && !_major.forgeHit)
                 FirepitAchievements::Award(hero, FirepitAchievements::PERFECT_FORGE);
+            if (_major.kind == MAJOR_MARROWGAR && _major.fightMs < MARROW_SWIFT_MS)
+                FirepitAchievements::Award(hero, FirepitAchievements::BONESTORM_AWKWARD);
             if (_major.kind != MAJOR_ONYXIA)
                 continue;
             FirepitAchievements::Award(hero, FirepitAchievements::REALM_FIRST_ONYXIA);

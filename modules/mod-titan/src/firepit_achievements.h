@@ -22,7 +22,7 @@
 
 class Player;
 
-// Emberforge's achievements: the Firepit's (5100-5162) and the realm's firsts (5200-5206). Their names, texts,
+// Emberforge's achievements: the Firepit's (5100-5163) and the realm's firsts (5200-5206). Their names, texts,
 // points and icons are client-patch/patch_achievements.py's (the client's tables and titan_achievements.sql's
 // achievement_dbc rows); none has criteria: they are granted here, from the Firepit's moments (firepit.cpp).
 namespace FirepitAchievements
@@ -35,7 +35,7 @@ namespace FirepitAchievements
         UNBREAKABLE = 5145, BLAZING_VANQUISHER = 5152, FLAMEWREATH = 5153,
         // The pit's legends: the hardest.
         BLINK_OF_AN_EMBER = 5155, THE_UNDYING = 5156, SIXFOLD_CROWN = 5157, WILDFIRE_RUN = 5159,
-        PERFECT_FORGE = 5161,
+        PERFECT_FORGE = 5161, BONESTORM_AWKWARD = 5163,
         // The bosses.
         LADDER_CLIMBER = 5130, TIME_TO_SPARE = 5131, DOWN_TO_THE_WIRE = 5132, EGG_SMASHER = 5133,
         HOLDING_YOUR_BREATH = 5134, DRAGONSLAYER = 5135, CROWD_GOES_WILD = 5136,

@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-08: BONEEEEESTO- Well that was awkward
+
+- A new achievement: **BONEEEEESTO- Well that was awkward**. Defeat Lord Marrowgar in the Firepit Depths within 4
+  minutes of the pull.
+- It rewards a new flying mount, the **Scorched Frostblood Vanquisher**: a Frostbrood Vanquisher melted down in the
+  Firepit, embers still glowing through its bones. Like every mount, the whole account keeps it.
+
 ## 2026-12-08: Wave 120, Lord Marrowgar, The Bone Tempest
 
 A new major boss waits at **wave 120** of the Firepit Depths: **Lord Marrowgar, The Bone Tempest**, a 10 minute fight
