@@ -18939,11 +18939,12 @@ namespace
         Trace(player, Acore::StringFormat("Ghoul raised: {}", state.Husks.size()));
     }
 
-    // One of the Army's Liches (by the Hero, bolting) or Gargoyles (above them, diving), for the Army's time.
+    // One of the Army's Liches (at the back of the pack, bolting) or Gargoyles (above the Hero, diving), for the
+    // Army's time.
     void RaiseServant(Player* player, bool lich, uint8 index, uint32 life)
     {
-        float angle = float(M_PI) + (float(index) - 2.0f) * 0.45f;     // a fan behind the Hero
-        float reach = lich ? 3.5f : 2.5f;
+        float angle = float(M_PI) + (float(index) - 2.0f) * (lich ? 0.3f : 0.45f);    // a fan behind the Hero
+        float reach = lich ? 7.0f : 2.5f;
         Position pos = player->GetNearPosition(reach, angle);
         TempSummon* body = nullptr;
         if (lich)
@@ -19311,6 +19312,11 @@ namespace
         State& state = StateOf(player);
         uint32 ms = HasHostMarker(player, MOD_HOST_GRAND_ARMY) ? GRAND_ARMY_MS : ARMY_MS;
         player->AddSpellAndCategoryCooldowns(spellInfo, 0);
+        // The cast ends here (OnCheckCast), so the client never starts its own cooldown: it is told outright.
+        WorldPacket cooldown;
+        player->BuildCooldownPacket(cooldown, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id,
+            player->GetSpellCooldownDelay(spellInfo->Id));
+        player->SendDirectMessage(&cooldown);
         player->GetGlobalCooldownMgr().AddGlobalCooldown(spellInfo, 1500);
         for (State::Servant const& servant : state.Servants)
             Dismiss(player, servant.Body);

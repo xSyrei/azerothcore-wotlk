@@ -887,7 +887,7 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
     `VerifiedBuild`) VALUES
 (@FESTERING_HUSK, 0, 24994, 0.8, 1, 0);
 
--- The Festering Host's Army of the Dead: the Risen Lich (913561, a lich at 0.7 scale, by the Hero) and the Host
+-- The Festering Host's Army of the Dead: the Risen Lich (913561, a lich at 0.35 scale, at the back of the pack) and the Host
 -- Gargoyle (913562, a gargoyle at 0.8 scale, flying above them), passive and out of reach like the Ghoul: their bolts
 -- and strikes are the rune's (src/runes.cpp, ServantsTick).
 DELETE FROM `creature_template` WHERE `entry` IN (913561, 913562);
@@ -909,7 +909,7 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
 DELETE FROM `creature_template_model` WHERE `CreatureID` IN (913561, 913562);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(913561, 0, 17444, 0.7, 1, 0),
+(913561, 0, 17444, 0.35, 1, 0),
 (913562, 0, 7534, 0.8, 1, 0);
 
 -- Ghoul Frenzy (no pet target needed: spell_titan_rune_ghoul_frenzy puts it on the ghoul) and Army of the Dead (the
