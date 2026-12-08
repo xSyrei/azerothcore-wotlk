@@ -2382,11 +2382,10 @@ BUILT.update({
             'Your Army stands 40 sec instead of 30, and its Liches and Gargoyles deal 30% more.',
             'Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from you '
             'for 8 sec.',
-            'Death Pact sacrifices one of your Ghouls instead of your Raise Dead ghoul when you have one, healing '
-            'you for 20% of your maximum health.',
+            "Army of the Dead's cooldown is reduced to 2 min.",
         ],
         'abilities': ['Stronger', 'Two', 'Longer', 'Diseases', 'Every tick', 'Eight', 'Echo', 'Burst', 'Rune',
-                      'Bone Shield', 'Ghoul Frenzy', 'Frenzy', 'Army of the Dead', 'Shadow', 'Death Pact'],
+                      'Bone Shield', 'Ghoul Frenzy', 'Frenzy', 'Army of the Dead', 'Shadow', 'Cooldown'],
         'icons': [],
     },
     57: {

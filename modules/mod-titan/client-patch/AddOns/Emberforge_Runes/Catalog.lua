@@ -2523,9 +2523,8 @@ EmberforgeRunesCatalog = {
         { name = "Ebon Plague",
           text = "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from " ..
               "you for 8 sec." },
-        { name = "Death Pact",
-          text = "Death Pact sacrifices one of your Ghouls instead of your Raise Dead ghoul when you have one, " ..
-              "healing you for 20% of your maximum health." },
+        { name = "Restless Legion",
+          text = "Army of the Dead's cooldown is reduced to 2 min." },
       },
       builds = {
         { name = "The Glutton", mods = { "Plagueborn", "Gluttonous Feast", "Ebon Plague" },

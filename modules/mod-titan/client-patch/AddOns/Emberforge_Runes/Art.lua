@@ -2510,7 +2510,7 @@ EmberforgeRunesArt = {
                 "Frenzy",
                 "Army of the Dead",
                 "Shadow",
-                "Death Pact",
+                "Cooldown",
             },
             texts = {
                 "Your Ghouls' attacks deal 40% more damage.",
@@ -2540,8 +2540,7 @@ EmberforgeRunesArt = {
                         "deal 30% more.",
                 "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take " ..
                         "15% more Shadow damage from you for 8 sec.",
-                "Death Pact sacrifices one of your Ghouls instead of your Raise Dead " ..
-                        "ghoul when you have one, healing you for 20% of your maximum health.",
+                "Army of the Dead's cooldown is reduced to 2 min.",
             },
             slots = {
                 "Horde",

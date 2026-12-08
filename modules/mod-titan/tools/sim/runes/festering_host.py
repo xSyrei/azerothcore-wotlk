@@ -14,7 +14,7 @@ Death Coil (40 Rage), Ghoul Frenzy (U, 10 sec), Army of the Dead (BFU, 10 min: o
 only with Bone Feast. The global cooldown 1.5 sec, not hasted.
 
 Approximations: expected values; the pack's 5 enemies close together (the diseases spread to them once Blood Boil or
-a burst hits them, ticking on all). Corpse Echo's 20% as an expected count. Death Pact is survival.
+a burst hits them, ticking on all). Corpse Echo's 20% as an expected count. Restless Legion is the Army's cooldown (2 min).
 """
 
 import data as D
@@ -24,7 +24,7 @@ RUNE, NAME, ROLE, PROFILE = 56, 'Festering Host', 'damage', 'striker'
 SLOTS = [
     ['Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'],
     ['Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Bone Feast'],
-    ['Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Death Pact'],
+    ['Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Restless Legion'],
 ]
 
 # ---- the rune's numbers (src/runes.cpp) ------------------------------------------------------------------------

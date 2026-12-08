@@ -2033,7 +2033,7 @@ namespace
         MOD_HOST_SWOLLEN, MOD_HOST_HORDE, MOD_HOST_ENDURING, MOD_HOST_GNAWING, MOD_HOST_PLAGUEBORN,
         MOD_HOST_GLUTTONY, MOD_HOST_CORPSE_ECHO, MOD_HOST_BURSTING, MOD_HOST_RUNIC, MOD_HOST_BONE,
         MOD_HOST_ENDLESS_FRENZY, MOD_HOST_FRENZIED_FEAST, MOD_HOST_GRAND_ARMY, MOD_HOST_EBON_PLAGUE,
-        MOD_HOST_DEATH_PACT,
+        MOD_HOST_RESTLESS_LEGION,
     };
 
     // The Festering Host's tuning: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a
@@ -2063,9 +2063,10 @@ namespace
     // 40% of that to the others within 6 yards, the diseases given them), Runic Feast (3 or more consumed: a rune
     // back), Bone Feast (a Bone Shield charge a Ghoul consumed, 3 every 20 sec); Endless Frenzy (10 sec, and 3 Ghouls
     // on the target), Frenzied Feast (40% a Ghoul consumed while frenzied), Grand Army (40 sec, its Liches and
-    // Gargoyles 30% harder), Ebon Plague (a feast leaves 15% more Shadow damage taken for 8 sec), Death Pact (on a
-    // Ghoul: 20% of maximum health).
-    constexpr float SWOLLEN_HUSKS = 1.4f, CORPSE_ECHO_CHANCE = 20.0f, EBON_PLAGUE_PCT = 15.0f, HOST_PACT_PCT = 20.0f;
+    // Gargoyles 30% harder), Ebon Plague (a feast leaves 15% more Shadow damage taken for 8 sec), Restless Legion
+    // (Army of the Dead's cooldown 2 min).
+    constexpr float SWOLLEN_HUSKS = 1.4f, CORPSE_ECHO_CHANCE = 20.0f, EBON_PLAGUE_PCT = 15.0f;
+    constexpr uint32 RESTLESS_LEGION_MS = 120000;
     constexpr int32 EBON_PLAGUE_MS = 8000, GNAWING_MS = 1000;
     constexpr uint32 BONE_HUSK_EVERY_MS = 20000;
     constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, BONE_HUSK_CHARGES = 3;
@@ -4024,7 +4025,7 @@ namespace
                 case MOD_HOST_BONE: return { { SPELL_BONE_SHIELD } };
                 case MOD_HOST_ENDLESS_FRENZY: case MOD_HOST_FRENZIED_FEAST: return { { SPELL_GHOUL_FRENZY } };
                 case MOD_HOST_GRAND_ARMY: return { { SPELL_ARMY_OF_THE_DEAD } };
-                case MOD_HOST_DEATH_PACT: return { { SPELL_DEATH_PACT } };
+                case MOD_HOST_RESTLESS_LEGION: return { { SPELL_ARMY_OF_THE_DEAD } };
                 default: return {};
             }
         if (rune == RUNE_RETURNING_GLAIVE)
@@ -4795,7 +4796,6 @@ namespace
         float HostCoilMore = 1.0f, HostBoilMore = 1.0f;
         uint32 HostBoneAt = 0, HostHasteUntil = 0;
         uint8 HostBoneCharges = 0, HostTicks = 0;
-        bool HostPactHusk = false;                  // Death Pact is taking a Husk
         // The Returning Glaive: the enemy holding it (and Twin Glaives' second), its Charges, where it lies.
         ObjectGuid GlaiveTarget, GlaiveTwin;
         Position GlaiveAt;
@@ -19312,6 +19312,9 @@ namespace
         State& state = StateOf(player);
         uint32 ms = HasHostMarker(player, MOD_HOST_GRAND_ARMY) ? GRAND_ARMY_MS : ARMY_MS;
         player->AddSpellAndCategoryCooldowns(spellInfo, 0);
+        if (HasHostMarker(player, MOD_HOST_RESTLESS_LEGION))         // Restless Legion: 2 min at most
+            player->AddSpellCooldown(spellInfo->Id, 0, std::min(player->GetSpellCooldownDelay(spellInfo->Id),
+                RESTLESS_LEGION_MS));
         // The cast ends here (OnCheckCast), so the client never starts its own cooldown: it is told outright.
         WorldPacket cooldown;
         player->BuildCooldownPacket(cooldown, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id,
@@ -24765,33 +24768,22 @@ class spell_titan_rune_host_minion : public SpellScript
     }
 };
 
-// Death Pact with the Festering Host: never a Husk (the ghoul is taken), unless with Death Pact (the option) a Husk
-// stands: it is taken instead, healing 20% of maximum health.
+// Death Pact with the Festering Host: never a Husk (the ghoul, or another undead minion, is taken).
 class spell_titan_rune_death_pact : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_death_pact);
 
-    // The minion the Pact takes: a Husk with the option, else the ghoul (an undead minion not a Husk).
+    // The minion the Pact takes: the ghoul (an undead minion not a Husk).
     Unit* Chosen()
     {
         Player* player = GetCaster()->ToPlayer();
         if (!player)
             return nullptr;
-        Unit* ghoul = nullptr;
-        Unit* husk = nullptr;
         for (Unit* controlled : player->m_Controlled)
-        {
-            if (!controlled->IsAlive() || controlled->GetCreatureType() != CREATURE_TYPE_UNDEAD
-                || !controlled->IsWithinDist(player, 100.0f, false))
-                continue;
-            if (IsHusk(controlled))
-                husk = husk ? husk : controlled;
-            else
-                ghoul = ghoul ? ghoul : controlled;
-        }
-        if (husk && player->HasAura(SPELL_RUNE_FESTERING_HOST) && HasHostMarker(player, MOD_HOST_DEATH_PACT))
-            return husk;
-        return ghoul;
+            if (controlled->IsAlive() && controlled->GetCreatureType() == CREATURE_TYPE_UNDEAD
+                && controlled->IsWithinDist(player, 100.0f, false) && !IsHusk(controlled))
+                return controlled;
+        return nullptr;
     }
 
     SpellCastResult CheckMinion()
@@ -24806,17 +24798,6 @@ class spell_titan_rune_death_pact : public SpellScript
         if (!chosen)
             return;
         targets.push_back(chosen);
-        if (Player* player = GetCaster()->ToPlayer(); player && IsHusk(chosen))
-            StateOf(player).HostPactHusk = true;
-    }
-
-    void Heal(SpellEffIndex /*effIndex*/)
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player || !StateOf(player).HostPactHusk)
-            return;
-        StateOf(player).HostPactHusk = false;
-        SetEffectValue(int32(HOST_PACT_PCT));
     }
 
     void Register() override
@@ -24824,7 +24805,6 @@ class spell_titan_rune_death_pact : public SpellScript
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_death_pact::CheckMinion);
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_titan_rune_death_pact::Choose, EFFECT_1,
             TARGET_UNIT_DEST_AREA_ALLY);
-        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_death_pact::Heal, EFFECT_2, SPELL_EFFECT_HEAL);
     }
 };
 

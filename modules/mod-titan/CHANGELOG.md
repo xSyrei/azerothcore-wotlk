@@ -6,6 +6,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 - Army of the Dead's Risen Liches are half the size and stand at the back of the pack.
 - Army of the Dead with Festering Host now shows its cooldown on your action bar.
+- New option **Restless Legion** replaces Death Pact in the Legion slot: Army of the Dead's cooldown is reduced to 2 min.
+  If you had Death Pact picked, you now have Restless Legion.
 
 ## 2026-12-07: The Firepit Depths
 

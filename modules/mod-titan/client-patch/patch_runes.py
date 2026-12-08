@@ -3396,7 +3396,7 @@ STRIKER_MODIFIERS = [
                           'Victorious Cadence')]),
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Bone Feast'),
-                        ('Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Death Pact')]),
+                        ('Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Restless Legion')]),
     (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Demonic Anchor', 'Felblade Anchor'),
                           ('Wide Recall', 'Rending Recall', 'Fel Rush Recall', 'Nova Recall', 'Eye of the Glaive'),
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Vengeful Catch',
