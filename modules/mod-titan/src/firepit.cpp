@@ -122,11 +122,14 @@ namespace
     constexpr float ARRIVAL_RADIUS = 9.0f;              // the Heroes come in around the pit, not in it
 
     // The arena dressed for the Firepit (titan_firepit.sql: game objects of the client's own fire): the pit in the
-    // middle, braziers along the wall, embers rising, lava pillars at the gates.
+    // middle, braziers along the wall, embers rising, lava pillars at the gates. The Depths burn blue: a Vrykul
+    // blue brazier for each one, a blue campfire for the pit (DepthsDecor).
     enum Decor : uint32
     {
         GO_DARK_IRON_BRAZIER = 910141,
+        GO_BLUE_BRAZIER = 910142,
         GO_FIRE_PIT = 910143,
+        GO_BLUE_FIRE_PIT = 910145,
         GO_LAVA_PILLAR = 910144,
         GO_EMBERS = 910146,
     };
@@ -1934,14 +1937,14 @@ private:
             for (uint32 i = 0; i < ring.count; ++i)
             {
                 float angle = ring.turn + 2.0f * float(M_PI) * float(i) / float(ring.count);
-                place(ring.entry, CENTER.GetPositionX() + ring.radius * reach * std::cos(angle),
+                uint32 entry = _depths ? DepthsDecor(ring.entry) : ring.entry;
+                place(entry, CENTER.GetPositionX() + ring.radius * reach * std::cos(angle),
                     CENTER.GetPositionY() + ring.radius * reach * std::sin(angle), angle + float(M_PI));
             }
         for (Position const& gate : GATES)
         {
             if (_depths)
                 break;                              // the Firepit's gates only
-        {
             float toward = std::atan2(CENTER.GetPositionY() - gate.GetPositionY(),
                 CENTER.GetPositionX() - gate.GetPositionX());
             for (float side : { -1.0f, 1.0f })
@@ -1951,6 +1954,16 @@ private:
                     gate.GetPositionY() + GATE_PILLAR_SPREAD * std::sin(across), toward);
             }
         }
+    }
+
+    // The Depths' fire is blue.
+    static uint32 DepthsDecor(uint32 entry)
+    {
+        switch (entry)
+        {
+            case GO_DARK_IRON_BRAZIER: return GO_BLUE_BRAZIER;
+            case GO_FIRE_PIT: return GO_BLUE_FIRE_PIT;
+            default: return entry;
         }
     }
 

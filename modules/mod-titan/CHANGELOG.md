@@ -7,7 +7,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - Clearing the Firepit's wave 105 now earns everyone in the run the **Blazing Champion's Wings**: wings of living
   flame, bigger than the Seraph Wings, with embers rising off them. Find them in your spellbook's General tab.
 - Onyxia, Queen of the Firepit, has 10 million health when you face her alone.
-- The Firepit Depths are brighter, lit in an icy blue.
+- The Firepit Depths are brighter, lit in an icy blue, and their braziers burn with blue fire.
 
 ## 2026-12-07: Festering Host fixes
 
