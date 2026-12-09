@@ -4989,6 +4989,8 @@ namespace
         uint32 HealingFlameAt = 0;
         uint32 HailTimer = 0;                       // the Splintered Crown: Blizzard's second, the rest refill
         uint32 CrownRestTimer = 0;
+        uint32 OpenerTimer = 0, OpenerCombatMs = 0;  // the caster's opener: rest, and combat, since primed (ms)
+        uint16 Primed = 0;                          // the openers ready (OpenerFlag)
         Position PatchAt;                           // the Shadow Word: Pain patch (PatchUntil 0: none)
         uint32 PatchMap = 0, PatchUntil = 0, PatchTimer = 0;
         float PatchTick = 0.0f;
@@ -5115,6 +5117,32 @@ namespace
     State& StateOf(Player* player)
     {
         return states[player->GetGUID().GetCounter()];
+    }
+
+    // The caster's opener. Out of combat 3 sec, the slow-building caster runes ready their opener: the first of it
+    // in the next pull starts the build where it would be some seconds in (spent in the first 15 sec of combat, or
+    // gone). Penitent Flame: Holy Fire lights it at full Fervor and absolves at once. Exorcist: the first Exorcism
+    // hallows with full Sanctity. Infernal Legion: 4 more Wild Imps. Hollow Congregation: Mind Flay calls 3 echoes.
+    // Deathcaller: 5 Wraiths. Elune's Guardian: the first Starfire calls 3 owls. Hungering Rift: Shadow Bolt opens a
+    // Rift (no Corruption needed) that lashes at once. Thousand Whispers: the first Whisper lands 8. Astral
+    // Convergence: the first Starfire collides without Sunlight. Soul Harvest: Fragments refill out of combat.
+    enum OpenerFlag : uint16
+    {
+        OPENER_FLAME = 0x001, OPENER_HALLOW = 0x002, OPENER_LEGION = 0x004, OPENER_ECHOES = 0x008,
+        OPENER_WRAITHS = 0x010, OPENER_OWLS = 0x020, OPENER_RIFT = 0x040, OPENER_WHISPERS = 0x080,
+        OPENER_COLLISION = 0x100, OPENER_ALL = 0x1FF
+    };
+    constexpr uint32 OPENER_REST_MS = 3000, OPENER_WINDOW_MS = 15000, OPENER_OWL_SPACING_MS = 300;
+    constexpr uint8 OPENER_IMPS = 4;
+
+    // The opener spent, if ready.
+    bool TakeOpener(Player* player, uint16 flag)
+    {
+        State& state = StateOf(player);
+        if (!(state.Primed & flag))
+            return false;
+        state.Primed &= uint16(~flag);
+        return true;
     }
 
     // The active specialization's rune in a slot (0 the first, 1 the second).
@@ -7834,8 +7862,12 @@ namespace
         if (firstRank == SPELL_SHADOW_BOLT)
             if (State::RiftState* rift = RiftOn(player, target))
                 rift->Pending = true;
-        if (OwnCorruption(player, target))
-            OpenRift(player, target);
+        bool opener = !RiftOn(player, target) && TakeOpener(player, OPENER_RIFT);
+        if (!opener && !OwnCorruption(player, target))
+            return;
+        State::RiftState* rift = OpenRift(player, target);
+        if (opener)
+            Lash(player, *rift, target);
     }
 
     // Seed of Corruption's detonation (the Hero's own) about its seeded enemy: a Rift opened there (renewed); Seeded
@@ -11665,6 +11697,8 @@ namespace
     {
         if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))
             return;
+        if (TakeOpener(player, OPENER_WHISPERS))
+            count = RESTLESS_MOST;
         uint8 most = HasWhisperMarker(player, MOD_RESTLESS_WHISPERS) ? RESTLESS_MOST : WHISPERS_MOST;
         SetHeroStacks(player, enemy, SPELL_WHISPER, std::min<uint32>(most, WhispersOn(player, enemy) + count));
     }
@@ -12243,6 +12277,8 @@ namespace
     {
         if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_INFERNAL_LEGION))
             return;
+        if (TakeOpener(player, OPENER_LEGION))
+            count += OPENER_IMPS;
         State& state = StateOf(player);
         bool reach = HasLegionMarker(player, MOD_LEGION_REACH);
         std::size_t most = reach ? REACH_MOST : LEGION_MOST;
@@ -12570,6 +12606,12 @@ namespace
             if (PenitentOf(player) == target)
                 Absolve(player, target, 1.0f, false);
             LightFlame(player, target);
+            if (target->IsAlive() && TakeOpener(player, OPENER_FLAME))
+            {
+                StateOf(player).Fervor = HasPenitentMarker(player, MOD_PENITENT_DEEP) ? DEEP_FERVOR_MOST : FERVOR_MOST;
+                ShowFlame(player, target, true);
+                Absolve(player, target, 1.0f, true);
+            }
             return;
         }
         if (PenitentOf(player) != target)
@@ -12736,6 +12778,8 @@ namespace
                 }
                 if (crit && HasExorcistMarker(player, MOD_DIVINE_FERVOR))
                     count += FERVOR_SANCTITY - 1;
+                if (TakeOpener(player, OPENER_HALLOW))
+                    count = DEEP_SANCTITY_MOST;
                 AddSanctity(player, count);
                 if (HasExorcistMarker(player, MOD_SEARING_EXORCISM) && dealt > 0)
                     for (Unit* enemy : EnemiesIn(player, Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS))
@@ -12842,6 +12886,8 @@ namespace
     {
         if (!count || !player->HasAura(SPELL_RUNE_DEATHCALLER))
             return;
+        if (TakeOpener(player, OPENER_WRAITHS))
+            count = std::max(count, WRAITHS_MOST);
         State& state = StateOf(player);
         for (uint8 i = 0; i < count; ++i)
         {
@@ -14100,6 +14146,34 @@ namespace
             return;
         state.CrownRestTimer -= CROWN_REST_MS;
         AddSplinters(player, 1);
+    }
+
+    // The caster's opener readied after 3 sec out of combat (alive), Soul Harvest's Fragments refilled with it;
+    // unspent 15 sec into a pull, it is gone.
+    void OpenerTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (player->IsInCombat())
+        {
+            state.OpenerTimer = 0;
+            if (state.Primed && (state.OpenerCombatMs += diff) >= OPENER_WINDOW_MS)
+                state.Primed = 0;
+            return;
+        }
+        state.OpenerCombatMs = 0;
+        if (!player->IsAlive())
+        {
+            state.OpenerTimer = 0;
+            return;
+        }
+        if ((state.OpenerTimer += diff) < OPENER_REST_MS)
+            return;
+        state.OpenerTimer -= OPENER_REST_MS;
+        if (state.Primed != OPENER_ALL)
+            Trace(player, "Caster opener ready");
+        state.Primed = OPENER_ALL;
+        if (player->HasAura(SPELL_RUNE_SOUL_HARVEST))
+            SetHeroStacks(player, player, SPELL_HARVESTED_SOULS, SOULS_MOST);
     }
 
     // Frozen Field: each second for 6 sec, every enemy within 8 yards of where the full crown struck takes 15% of
@@ -15586,16 +15660,20 @@ namespace
         }
         if (state.Owls >= MAX_OWLS)
             return;
-        ++state.Owls;
-        ++state.Feathers[victim->GetGUID()].first;
+        uint8 calls = TakeOpener(player, OPENER_OWLS) ? MAX_OWLS : 1;
         uint32 delay = HasOwlMarker(player, MOD_SWIFT_JUDGMENT) ? SWIFT_DELAY_MS
             : HasOwlMarker(player, MOD_PATIENT_VIGIL) ? VIGIL_DELAY_MS : OWL_DELAY_MS;
         ObjectGuid guid = victim->GetGUID();
-        player->m_Events.AddEventAtOffset([player, guid, owl]()
+        for (uint8 i = 0; i < calls && state.Owls < MAX_OWLS; ++i)
         {
-            if (player->IsInWorld())
-                OwlDive(player, guid, owl);
-        }, Milliseconds(delay));
+            ++state.Owls;
+            ++state.Feathers[guid].first;
+            player->m_Events.AddEventAtOffset([player, guid, owl]()
+            {
+                if (player->IsInWorld())
+                    OwlDive(player, guid, owl);
+            }, Milliseconds(delay + i * OPENER_OWL_SPACING_MS));
+        }
     }
 
     // A direct Wrath on the Hero's Moonlit Prey: the owl's return strike, 30% of their spell power as Nature (on
@@ -15951,15 +16029,16 @@ namespace
     void ConvergenceStarfire(Player* player, Unit* enemy)
     {
         Aura* sunlight = enemy->GetAura(SPELL_SUNLIGHT, player->GetGUID());
-        if (!sunlight)
+        if (!sunlight && !TakeOpener(player, OPENER_COLLISION))
             return;
         float bonus = 1.0f;
-        if (HasConvergenceMarker(player, MOD_LONG_TWILIGHT))
+        if (sunlight && HasConvergenceMarker(player, MOD_LONG_TWILIGHT))
         {
             int32 held = sunlight->GetMaxDuration() - sunlight->GetDuration();
             bonus += std::min(TWILIGHT_MOST, TWILIGHT_STEP * float(held / int32(TWILIGHT_STEP_MS)));
         }
-        enemy->RemoveAurasDueToSpell(SPELL_SUNLIGHT, player->GetGUID());
+        if (sunlight)
+            enemy->RemoveAurasDueToSpell(SPELL_SUNLIGHT, player->GetGUID());
         float collision = CollisionDamage(player, bonus);
         Trace(player, Acore::StringFormat("Lunar Collision for {}", int32(collision)));
         Collide(player, enemy, collision);
@@ -23192,7 +23271,10 @@ class spell_titan_rune_mind_flay : public SpellScript
     void Start()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (player && player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))
+        if (!player || !player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))
+            return;
+        std::size_t calls = TakeOpener(player, OPENER_ECHOES) ? MAX_HOLLOW_ECHOES : 1;
+        for (std::size_t i = 0; i < calls; ++i)
             CallEcho(player, GetExplTargetUnit());
     }
 
@@ -23701,6 +23783,7 @@ public:
             BlizzardTick(player, diff);
             CrownRestTick(player, diff);
         }
+        OpenerTick(player, diff);
         if (StateOf(player).CrownFieldUntil)
             CrownFieldTick(player, diff);
         if (StateOf(player).GuardShield)

@@ -49,6 +49,7 @@ CHAOS_IMPS = 2
 SOUL_FIRE_AT = 5                       # the rotation's Soul Fire: 5 imps out (Legion's Reach 7), or 3 and the oldest
                                        # going within the cast
 # ---- slot 1: Summoning ----------------------------------------------------------------------------------------
+OPENER_IMPS = 4                        # the caster's opener: the pull's first call, 4 imps more
 TWIN_CRIT = 2                          # a critical Shadow Bolt or Incinerate: 2 imps
 SEARING_IMPS, SEARING_EVERY = 1, 6.0   # Searing Pain calls an imp, once every 6 sec
 REACH_MOST, REACH_SEC = 8, 20.0        # Legion's Reach: 8 imps, each 20 sec
@@ -104,7 +105,7 @@ def play(sim, picks, policy):
     crit = sim.p.spell_crit
     enemies = list(range(sim.target.count))
     dots = {}
-    st = {'imps': [], 'called': 0, 'felguards': [], 'empowered': -1.0}
+    st = {'opener': True, 'imps': [], 'called': 0, 'felguards': [], 'empowered': -1.0}
     most = REACH_MOST if has("Legion's Reach") else IMPS_MOST
 
     def imps_out():
@@ -168,6 +169,9 @@ def play(sim, picks, policy):
     def call_imps(n):
         if not rune:
             return
+        if st['opener']:                                # the caster's opener: 4 more imps with the first call
+            st['opener'] = False
+            n += OPENER_IMPS
         for _ in range(int(n)):
             imps_out()
             if len(st['imps']) >= most:

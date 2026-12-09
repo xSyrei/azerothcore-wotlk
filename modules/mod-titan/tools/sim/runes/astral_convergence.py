@@ -117,7 +117,7 @@ def play(sim, picks, policy):
     land = sim.spell_land()
     enemies = list(range(sim.target.count))
     st = sim.state
-    st.update(phase='W', frozen_used=set(), bolt_at={}, twin_at=-99.0, eventide=0)
+    st.update(opener=True, phase='W', frozen_used=set(), bolt_at={}, twin_at=-99.0, eventide=0)
     dots = {}
     marks = {e: {'sun': -1.0, 'sun_start': 0.0, 'moon': -1.0, 'sun_at': None} for e in enemies}
 
@@ -325,6 +325,10 @@ def play(sim, picks, policy):
             core('Starfire', D.effect(STARFIRE, 0) + coef(STARFIRE) * sp)
             if rune and sunlit(e):
                 collide(e)
+            elif rune and st['opener']:                 # the caster's opener: the first Starfire collides unlit
+                st['opener'] = False
+                marks[e]['sun_start'] = s.t
+                collide(e)
         return effect
 
     # ---- the rotation ----------------------------------------------------------------------------------------------
@@ -367,6 +371,9 @@ def play(sim, picks, policy):
             return lambda: sim.use('Starfire', starfire(0), cast=D.cast_time(STARFIRE))
         if policy.get('flame') and dot_left('Flame Shock (over time)', 0) < 1.0 and sim.ready('Flame Shock'):
             return lambda: sim.use('Flame Shock', flame_shock, cooldown=D.cooldown(FLAME_SHOCK))
+        if st['opener']:                                # the caster's opener: Starfire first, colliding unlit
+            cast, _ = instant('Starfire')
+            return lambda: sim.use('Starfire', starfire(0), cast=cast)
         batch = enemies[:policy.get('batch', 1)]
         lit = [e for e in batch if sunlit(e) or marks[e]['sun_at'] is not None]
         if st['phase'] == 'W' and len(lit) == len(batch):

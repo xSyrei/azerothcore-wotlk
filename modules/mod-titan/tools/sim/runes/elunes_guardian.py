@@ -46,6 +46,7 @@ SLOTS = [
     ['Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen"],
 ]
 
+OPENER_OWL_SPACING = 0.3                                # the caster's opener's owls, 0.3 sec apart
 MAX_OWLS = 3                                            # runes.cpp:1694
 OWL_DELAY, SWIFT_DELAY, VIGIL_DELAY, FLOCK_SPACING = 1.0, 0.1, 3.0, 1.0   # runes.cpp:1695
 FLOCK_ATTACKS = 3                                       # runes.cpp:1696 WATCHFUL_ATTACKS
@@ -133,7 +134,7 @@ def play(sim, picks, policy):
     enemies = list(range(sim.target.count))
     others = enemies[1:]
     st = sim.state
-    st.update(owls=0, owl_count=0, sentinel_gen=0, sentinel_until=-1.0, feathers={}, command_at=-99.0,
+    st.update(opener=True, owls=0, owl_count=0, sentinel_gen=0, sentinel_until=-1.0, feathers={}, command_at=-99.0,
               exposed_at=-99.0, marked=False)
     dots = {}               # (name, enemy) -> {'until', 'tick', 'alive', 'ext'}
     debuffs = {}            # (name, enemy) -> until
@@ -300,10 +301,15 @@ def play(sim, picks, policy):
             return
         if st['owls'] >= MAX_OWLS:
             return
-        st['owls'] += 1
-        st['feathers'].setdefault(victim, [0, 0])[0] += 1
+        calls = MAX_OWLS if st['opener'] else 1             # the caster's opener: the first Starfire, 3 owls
+        st['opener'] = False
         delay = SWIFT_DELAY if has('Swift Judgment') else VIGIL_DELAY if has('Patient Vigil') else OWL_DELAY
-        sim.at(delay, owl_dive, victim, owl)
+        for i in range(calls):
+            if st['owls'] >= MAX_OWLS:
+                break
+            st['owls'] += 1
+            st['feathers'].setdefault(victim, [0, 0])[0] += 1
+            sim.at(delay + i * OPENER_OWL_SPACING, owl_dive, victim, owl)
 
     def owl_return(enemy):
         if not debuff('Moonlit Prey', enemy):
@@ -374,6 +380,8 @@ def play(sim, picks, policy):
             def mark(s):
                 st['marked'] = True
             return lambda: sim.use("Hunter's Mark", mark)
+        if rune and st['opener']:                       # the caster's opener: Starfire first, 3 owls
+            return lambda: sim.use('Starfire', starfire, cast=D.cast_time(STARFIRE))
         for enemy in (enemies if policy.get('moonfire_all', True) else enemies[:1]):
             if dot_left('Moonfire (over time)', enemy) < 1.0:
                 return lambda e=enemy: sim.use('Moonfire', moonfire(e))

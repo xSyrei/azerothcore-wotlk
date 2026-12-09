@@ -82,7 +82,7 @@ def simulate(sim, picks):
     sp, ap = sim.p.spell_power, sim.p.attack_power
     n = sim.target.count
     crit = sim.p.spell_crit
-    st = {'sanctity': 0.0, 'ground': -1.0, 'consec': -1.0, 'consec_next': 0.0, 'wrath': 0.0, 'wrath_until': -1.0,
+    st = {'opener': True, 'sanctity': 0.0, 'ground': -1.0, 'consec': -1.0, 'consec_next': 0.0, 'wrath': 0.0, 'wrath_until': -1.0,
           'censure': -1.0, 'zealous': 0}
     most = DEEP_MOST if has('Deep Sanctity') else SANCTITY_MOST
 
@@ -168,6 +168,9 @@ def simulate(sim, picks):
         if st['zealous'] > 0:
             st['zealous'] -= 1
             count = ZEALOUS_SANCTITY
+        if st['opener']:                                # the caster's opener: the first Exorcism hallows full
+            st['opener'] = False
+            count = most
         add(count + ((FERVOR_CRIT - 1) * crit if has('Divine Fervor') else 0.0))
         if has('Searing Exorcism'):
             share('Searing Exorcism', dealt * SEARING_SHARE, n - 1)

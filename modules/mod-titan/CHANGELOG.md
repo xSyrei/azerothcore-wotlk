@@ -2,6 +2,27 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-09: Casters open the pull hot
+
+Melee runes pay out on the first swing; ten caster runes needed 8 to 12 seconds of dots and summons before they did
+anything. Now, after 3 seconds out of combat, each of them readies an **opener** for the next pull (lost if you don't
+use it in the first 15 seconds):
+
+- **Penitent Flame:** your first Holy Fire lights the Flame at full Fervor and absolves at once, keeping the Fervor.
+- **Exorcist:** your first Exorcism fills your Sanctity, so the first Judgement detonates for full.
+- **Infernal Legion:** the first Wild Imps you call bring 4 more.
+- **Hollow Congregation:** your first Mind Flay calls 3 Hollow Echoes at once.
+- **Deathcaller:** the first Wraith you raise raises 5.
+- **Elune's Guardian:** your first Starfire calls 3 owls.
+- **Hungering Rift:** your first Shadow Bolt or Death Coil opens a Rift on an enemy without one, even without your
+  Corruption, and it lashes at once.
+- **Thousand Whispers:** the first Whisper you add lands 8.
+- **Astral Convergence:** your first Starfire collides even without Sunlight.
+- **Soul Harvest:** your Soul Fragments refill to 10 out of combat, ready for the first reap.
+
+In the simulator, these runes' damage over the first 5 seconds of a pack pull went from 400 to 2,500 DPS to
+1,400 to 22,000. Exorcist, Infernal Legion and Penitent Flame now open as hard as melee does.
+
 ## 2026-12-09: The Splintered Crown, reworked: Frostbolt builds, Ice Lance spends
 
 - **Frostbolt fills the crown.** A Frostbolt that hits looses 2 Icicles at its target (20% of its damage each) and

@@ -527,7 +527,9 @@ EmberforgeRunesCatalog = {
           "on Mind Blast's target: each fires a barrage of 3 shadow bolts, 0.4 sec apart, each 60% of one second of " ..
           "your Mind Flay. A barrage that ends on an enemy with your Shadow Word: Pain leaves a shadowy patch there " ..
           "for 4 sec, dealing 18% of your spell power each second to up to 5 enemies in it. The first bolt of each " ..
-          "barrage also strikes another enemy with your Corruption within 8 yards for half.",
+          "barrage also strikes another enemy with your Corruption within 8 yards for half. " ..
+          "Opener: after 3 sec out of combat, your first Mind Flay of the next pull calls 3 Hollow Echoes at " ..
+          "once. An opener not used in the first 15 sec of the pull is lost.",
       loop = "Mind Flay to call your echoes, then Mind Blast to turn their barrages on your target.",
       mods = {
         { name = "Following Shadows",
@@ -1186,7 +1188,9 @@ EmberforgeRunesCatalog = {
           "Wrath on an enemy with Moonlit Prey calls the owl back through it: this return strike deals 30% of your " ..
           "Nature spell power and uses up the Prey. An owl diving on your Moonfire target makes that Moonfire last " ..
           "2 sec longer, up to 6 sec more for each cast. Owls dive 20% harder on your Hunter's Mark target, and " ..
-          "there the return strike also hits one other enemy within 8 yards for half.",
+          "there the return strike also hits one other enemy within 8 yards for half. " ..
+          "Opener: after 3 sec out of combat, your first Starfire of the next pull calls 3 owls at once. An " ..
+          "opener not used in the first 15 sec of the pull is lost.",
       loop = "Starfire to send owls diving; Wrath the enemies they mark to call them back.",
       mods = {
         { name = "Moonpiercer",
@@ -1265,7 +1269,10 @@ EmberforgeRunesCatalog = {
           "Moonlight at once (the oldest loses it). A collision on your Moonfire target also hits the nearest other " ..
           "enemy within 8 yards for 40% of it. Each flare on your Insect Swarm target makes it last 2 sec longer, " ..
           "up to 6 sec more for each cast. Lightning Bolt on an enemy with Moonlight also flares, for 75% of a " ..
-          "normal flare, but leaves no Sunlight; once every 6 sec per enemy.",
+          "normal flare, but leaves no Sunlight; once every 6 sec per enemy. " ..
+          "Opener: after 3 sec out of combat, your first Starfire of the next pull on an enemy without " ..
+          "Sunlight still makes a Lunar Collision. An opener not used in the first 15 sec of the pull is " ..
+          "lost.",
       loop = "Wrath, then Starfire, then Wrath on the same enemy; that last Wrath starts the cycle again.",
       mods = {
         { name = "Perfect Alignment",
@@ -1996,7 +2003,10 @@ EmberforgeRunesCatalog = {
           "Bolt on a Rift's host renews the Rift and makes its next lash deal 20% more. Death Coil that hits your " ..
           "Corruption target opens or renews a Rift there. Seed of Corruption's explosion opens or renews a Rift on " ..
           "the enemy you seeded, and puts your Corruption on every enemy it hits that lacks it. While you channel " ..
-          "Drain Soul on a Rift's host, that Rift lashes every 1.5 sec.",
+          "Drain Soul on a Rift's host, that Rift lashes every 1.5 sec. " ..
+          "Opener: after 3 sec out of combat, your first Shadow Bolt or Death Coil of the next pull opens a " ..
+          "Rift on an enemy without one, even without your Corruption, and it lashes at once. An opener not " ..
+          "used in the first 15 sec of the pull is lost.",
       loop = "Corruption and your other damage over time, Shadow Bolt to open a Rift; in a pack, Seed of " ..
           "Corruption.",
       mods = {
@@ -3075,7 +3085,9 @@ EmberforgeRunesCatalog = {
           "each tick of Mind Flay adds one to its target. Mind Blast unleashes a Psychic Tide at its target: every " ..
           "enemy within 10 yards of it that carries your Whispers takes 16% of your Shadow spell power as Shadow " ..
           "damage for each Whisper, and Mind Blast's target takes 60% more. The Tide spends those Whispers. Shadow " ..
-          "Word: Death unleashes the Tide too.",
+          "Word: Death unleashes the Tide too. " ..
+          "Opener: after 3 sec out of combat, the first Whisper you add in the next pull adds 8 instead. An " ..
+          "opener not used in the first 15 sec of the pull is lost.",
       loop = "Shadow Word: Pain on your target, Mind Sear into packs, then Mind Blast and Shadow Word: Death on " ..
           "cooldown.",
       mods = {
@@ -3416,7 +3428,9 @@ EmberforgeRunesCatalog = {
           "damage. Soul Fire's cast is 1 sec faster for each imp out (5 sec at most). When Soul Fire lands, every " ..
           "imp implodes on its target: each deals 55% of your Fire spell power as Fire damage to it and 35% of that " ..
           "to up to 4 other enemies within 8 yards, and the imps are gone. Chaos Bolt calls 2 imps; during " ..
-          "Metamorphosis, Shadow Bolt and Incinerate call 2.",
+          "Metamorphosis, Shadow Bolt and Incinerate call 2. " ..
+          "Opener: after 3 sec out of combat, the first Wild Imps you call in the next pull bring 4 more. An " ..
+          "opener not used in the first 15 sec of the pull is lost.",
       loop = "Corruption and Immolate up, Shadow Bolt four or five times, then a quick Soul Fire to implode the " ..
           "imps.",
       mods = {
@@ -3482,7 +3496,10 @@ EmberforgeRunesCatalog = {
           "Fervor too. Every second the Flame deals 4% of your Holy spell power, plus 4% per Fervor, as Holy " ..
           "damage. Holy Fire on the Penitent enemy absolves it before lighting a fresh Flame: 50% of your Holy " ..
           "spell power plus 40% per Fervor as Holy damage to it, and 25% of that to up to 4 other enemies within 8 " ..
-          "yards. The Fervor is spent.",
+          "yards. The Fervor is spent. " ..
+          "Opener: after 3 sec out of combat, your first Holy Fire of the next pull lights the Flame at full " ..
+          "Fervor and absolves at once, keeping the Fervor. An opener not used in the first 15 sec of the " ..
+          "pull is lost.",
       loop = "Holy Fire, then Smite four or five times on the same enemy, then Holy Fire again.",
       mods = {
         { name = "Zealous Fire",
@@ -3542,7 +3559,8 @@ EmberforgeRunesCatalog = {
           "enemy, harvests a Soul Fragment: a wisp flies from the enemy to you. You hold up to 10; they fade if you " ..
           "gain or spend none for 30 sec. Each tick of your Drain Soul reaps up to 4 of them in a Soul Reap on " ..
           "Drain Soul's target: 31% of your Shadow spell power per Fragment as Shadow damage, and 15% of that to up " ..
-          "to 4 other enemies within 8 yards of it. Haunt harvests 2 Fragments when it hits.",
+          "to 4 other enemies within 8 yards of it. Haunt harvests 2 Fragments when it hits. " ..
+          "Opener: after 3 sec out of combat, your Soul Fragments fill to 10.",
       loop = "Keep Corruption and Unstable Affliction up, then channel Drain Soul; stop it to renew a fading spell.",
       mods = {
         { name = "Bountiful Harvest",
@@ -3965,7 +3983,9 @@ EmberforgeRunesCatalog = {
           "detonates it: every enemy in the ground takes 30% of your spell power as Holy damage for each Sanctity, " ..
           "and the Judgement's target takes 50% more. Holy Wrath counts each Sanctity 1.5 times. The detonation " ..
           "spends the Sanctity. While your Consecration lasts, the Hallowed Ground also burns: 5% of your spell " ..
-          "power as Holy damage each second to every enemy in it. Your Judgements reach 30 yards.",
+          "power as Holy damage each second to every enemy in it. Your Judgements reach 30 yards. " ..
+          "Opener: after 3 sec out of combat, your first Exorcism of the next pull fills your Sanctity. An " ..
+          "opener not used in the first 15 sec of the pull is lost.",
       loop = "Exorcism for Sanctity; detonate at 4 or more with Judgement or Holy Wrath; Consecration on cooldown.",
       mods = {
         { name = "Deep Sanctity",
@@ -4034,7 +4054,9 @@ EmberforgeRunesCatalog = {
           "infects its target with Blood Plague if it has none, and 30% of the time turns a spent rune into a ready " ..
           "Death rune. Each Death Coil hurls your oldest Wraith: it strikes the coil's target for 50% of the coil's " ..
           "damage as Frost or Shadow damage, then bounces to another enemy within 15 yards for 25% of that and " ..
-          "gives it its disease (Frost Fever or Blood Plague).",
+          "gives it its disease (Frost Fever or Blood Plague). " ..
+          "Opener: after 3 sec out of combat, the first Wraith you raise in the next pull raises 5. An opener " ..
+          "not used in the first 15 sec of the pull is lost.",
       loop = "Keep your three diseases up; Death Coil whenever a Wraith waits; Horn of Winter on cooldown.",
       mods = {
         { name = "Hungering Dead",

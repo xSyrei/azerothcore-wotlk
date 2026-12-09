@@ -84,7 +84,7 @@ def play(sim, picks, policy):
     crit = sim.p.spell_crit
     enemies = list(range(sim.target.count))
     dots = {}
-    st = {'fervor': 0.0, 'until': -1.0, 'martyr': -1.0, 'surge': 0.0}
+    st = {'fervor': 0.0, 'until': -1.0, 'martyr': -1.0, 'surge': 0.0, 'opener': True}
     most = DEEP_MOST if has('Deep Penitence') else FERVOR_MOST
 
     def holy_more():
@@ -167,6 +167,10 @@ def play(sim, picks, policy):
         if rune:
             absolve()
             light()
+            if st['opener']:                            # the caster's opener: full Fervor, absolved at once
+                st['opener'] = False
+                st['fervor'] = most
+                absolve(keep=True)
         more = SACRED_MORE if has('Sacred Fire') and lit() else 1.0
         s.hit('Holy Fire', (D.effect(HOLY_FIRE, 0) + coef(HOLY_FIRE) * sp) * more * holy_more(), 'holy', 'spell')
 

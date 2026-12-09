@@ -121,7 +121,7 @@ def play(sim, picks, policy):
     enemies = list(range(sim.target.count))
     dots, debuffs, seeds = {}, {}, {}
     rifts = []                                  # open Rifts: dicts
-    st = {'gen': 0}
+    st = {'gen': 0, 'opener': True}
     most_rifts = FOURTH_MOUTH if has('Fourth Mouth') else MAX_RIFTS
     rift_sec = LINGERING_RIFT_SEC if has('Lingering Rift') else RIFT_SEC
     others_share = GAPING_SHARE if has('Gaping Maw') else OTHERS_SHARE
@@ -318,13 +318,21 @@ def play(sim, picks, policy):
         r = rift_on(e)
         if r:
             r['pending'] = True
-        if dot_active('Corruption', e):
-            open_rift(e)
+        opener = not r and st.pop('opener', False)      # the caster's opener: a Rift, no Corruption, lashing now
+        if opener or dot_active('Corruption', e):
+            r = open_rift(e)
+            if opener:
+                lash(r)
 
     def death_coil_lands(s, e):
         deal('Death Coil', D.effect(DEATH_COIL, 0) + coef(DEATH_COIL) * sp, 'shadow', 'spell', [e])
-        if rune and dot_active('Corruption', e):
-            open_rift(e)
+        if not rune:
+            return
+        opener = not rift_on(e) and st.pop('opener', False)
+        if opener or dot_active('Corruption', e):
+            r = open_rift(e)
+            if opener:
+                lash(r)
 
     def haunt_lands(s, e):
         deal('Haunt', D.effect(HAUNT, 0) + coef(HAUNT) * sp, 'shadow', 'spell', [e])
@@ -346,6 +354,9 @@ def play(sim, picks, policy):
         return enemies[:1]
 
     def rotation(sim):
+        if rune and st.get('opener') and not seeding:   # the caster's opener: Shadow Bolt first, a Rift at once
+            return lambda: sim.use('Shadow Bolt', lambda s: s.at(travel(SHADOW_BOLT), shadow_bolt_lands, 0),
+                                   cast=D.cast_time(SHADOW_BOLT))
         for name in kit:
             spell = DOTS[name]
             cast = sim.hasted(D.cast_time(spell))

@@ -103,7 +103,7 @@ def play(sim, picks, policy):
     dots = {}
     whispers = [0.0] * len(enemies)
     most = RESTLESS_MOST if has('Restless Whispers') else WHISPERS_MOST
-    st = {'undertow': [-1.0] * len(enemies), 'searing': -1.0}
+    st = {'undertow': [-1.0] * len(enemies), 'searing': -1.0, 'opener': True}
 
     def more_on(e):
         return 1.0 + (UNDERTOW if has('Undertow') and st['undertow'][e] > sim.t + 1e-9 else 0.0)
@@ -115,6 +115,9 @@ def play(sim, picks, policy):
 
     def whisper(e, n=1):
         if rune:
+            if st['opener']:                            # the caster's opener: the pull's first Whisper lands 8
+                st['opener'] = False
+                n = RESTLESS_MOST
             whispers[e] = min(most, whispers[e] + n)
 
     def dot_left(name, e):

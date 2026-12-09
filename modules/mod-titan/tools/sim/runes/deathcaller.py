@@ -116,7 +116,7 @@ def play(sim, picks, policy):
         sp = (D.effect(DEATH_COIL, 0) + 0.15 * ap) * WRAITH_COIL_SHARE / WRAITH_POWER
     n = sim.target.count
     crit = sim.p.spell_crit
-    st = {'runes': {'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, 'wraiths': [], 'hurled': 0,
+    st = {'opener': True, 'runes': {'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, 'wraiths': [], 'hurled': 0,
           'mark': [-1.0] * n, 'harvest': 0.0, 'harvest_until': -1.0, 'dnd': -1.0}
     sim.resource('rage', 0, 100, 0)
     disease = {(k, e): -1.0 for k in ('ff', 'bp') for e in range(n)}
@@ -155,6 +155,9 @@ def play(sim, picks, policy):
     def raise_wraith(kind, count=1.0):
         if not rune or count <= 0:
             return
+        if st['opener']:                                # the caster's opener: the first raise, 5 Wraiths
+            st['opener'] = False
+            count = max(count, WRAITHS_MOST)
         alive()
         st['wraiths'].append([kind, sim.t + WRAITH_SEC, count])
         while sum(w[2] for w in st['wraiths']) > WRAITHS_MOST + 1e-9:

@@ -621,6 +621,16 @@ utility or a tradeoff) take one pick each, from three.
   over: a **Wandering Mist** (90811) heals the most injured other ally within 20 yards for 60% of it (`Wander`, from
   titan_runes_unit's heal hook; `MistHeal` its follow-ups). Holy Thread and Chain of Jade weave Holy Shock and Chain
   Heal into the channel (`MistWeave` in the extended hit's check); Lingering Mist is 93143.
+- **The caster's opener** (`OpenerTick`, `TakeOpener`; `State::Primed`, one `OpenerFlag` bit a rune). After 3 sec out
+  of combat and alive, every opener is readied; one not spent in the first 15 sec of combat is lost. Each is spent by
+  its rune's first trigger in the pull: Penitent Flame, Holy Fire lights at full Fervor and absolves at once (the
+  Fervor kept); the Exorcist, the first Exorcism hallows with full Sanctity; the Infernal Legion, the first call brings
+  4 more Wild Imps; the Hollow Congregation, Mind Flay calls 3 echoes; the Deathcaller, the first raise is 5 Wraiths;
+  Elune's Guardian, the first Starfire calls 3 owls (0.3 sec apart); the Hungering Rift, Shadow Bolt or Death Coil
+  opens a Rift on an enemy without one (no Corruption needed) that lashes at once; the Thousand Whispers, the first
+  Whisper lands 8; Astral Convergence, the first Starfire on an unlit enemy collides anyway. Soul Harvest has no flag:
+  its Fragments are set to 10 each time the opener is readied. Melee runes pay out on their first swings; these ten
+  took 8 to 12 sec of dots and summons to start (the sim's 5 sec pack DPS: 400 to 2,500 before, 1,400 to 22,000 after).
 - **Changing a rune:** `.unbindrune [1|2]` (any player, out of combat; a GM's with a Hero selected does it for them)
   lets go of the active specialization's runes (1 the first, 2 the second, none given both) and their modifiers and
   opens the panel to bind again.

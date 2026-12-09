@@ -106,7 +106,8 @@ def play(sim, picks, policy):
     enemies = list(range(sim.target.count))
     dots, haunted = {}, {}
     most, reap_each = MOST, REAP_EACH
-    st = {'souls': 0.0, 'reaped': 0.0, 'gathered': 0.0, 'gathered_until': -1.0, 'trance': False}
+    st = {'souls': float(MOST),  # the caster's opener: Fragments refill out of combat
+           'opening': True, 'reaped': 0.0, 'gathered': 0.0, 'gathered_until': -1.0, 'trance': False}
     haunt_on = HAUNT or has('Haunted Harvest') or has('Haunting Reap')
 
     def health():
@@ -220,6 +221,18 @@ def play(sim, picks, policy):
     # ---- the rotation -----------------------------------------------------------------------------------------------
     def rotation(sim):
         ua_cast = sim.hasted(D.cast_time(UNSTABLE))
+        if rune and st['opening'] and st['souls'] >= reap_each:   # the caster's opener: reap the full Fragments
+            if has('Haunting Reap') and sim.ready('Haunt'):
+                return lambda: sim.use('Haunt', lambda s: s.at(TRAVEL, haunt), cast=D.cast_time(HAUNT_SPELL),
+                                       cooldown=D.cooldown(HAUNT_SPELL))
+            drain_tick = sim.hasted(D.amplitude(DRAIN_SOUL, 1) / 1000.0)
+
+            def open_drain():
+                sim.busy_until = sim.t + max(drain_tick, sim.gcd())
+                sim.counts['Drain Soul (ticks)'] += 1
+                sim.at(drain_tick, drain_soul_tick)
+            return open_drain
+        st['opening'] = False
         targets = enemies if policy['spread'] else [0]
         for e in targets:
             if dot_left('Corruption', e) < 0.1:

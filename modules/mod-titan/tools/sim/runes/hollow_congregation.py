@@ -85,7 +85,7 @@ def _play(sim, picks, split):
     pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
     pack = sim.target.count > 1
     st = sim.state
-    st.update(echoes=[], serial=0, patch=0, dots={})
+    st.update(echoes=[], serial=0, patch=0, dots={}, opener=True)
     land = sim.spell_land()
 
     flay_tick = power(sim, D.effect(MIND_FLAY, 2), D.coefficient(58381))     # 121 + 0.257 SP (58381's row)
@@ -199,11 +199,15 @@ def _play(sim, picks, split):
 
     def mind_flay():
         if rune_on:
-            call_echo()                                         # OnCast: as the channel begins
+            for _ in range(MAX_HOLLOW_ECHOES if st['opener'] else 1):   # the caster's opener: the first, 3
+                call_echo()                                     # OnCast: as the channel begins
+            st['opener'] = False
         sim.channel('Mind Flay', D.duration(MIND_FLAY), 3,
                     lambda s: core(s, 'Mind Flay', flay_tick, 'shadow'))
 
     def rotation(sim):
+        if rune_on and st['opener']:                    # the caster's opener: Mind Flay first, 3 echoes
+            return mind_flay
         if st['dots'].get('Shadow Word: Pain', 0) <= sim.t + 1e-9:
             return lambda: sim.use('Shadow Word: Pain', lambda s: dot('Shadow Word: Pain', SWP))
         if st['dots'].get('Corruption', 0) <= sim.t + 1e-9:
