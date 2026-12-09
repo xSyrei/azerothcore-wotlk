@@ -700,10 +700,18 @@ utility or a tradeoff) take one pick each, from three.
     (Splintering Ice); Deepening Frostbite leaves Frostbite (91810) and raises Frostbolt and Ice Lance
     (`CrownBoltDamage`); Frozen Field lays Frost Trap's ice (91224) and ticks in `CrownFieldTick` (91225, its slow
     91811). The options kept their places (Brittle became Shatter), so picks were not reset.
-  - **Phoenix Wake** (36; Ranged; Pyroblast and Fire Blast): Pyroblast's Ember (91241) holds its damage; Fire Blast
-    on its host calls the phoenix (910125, retail's Phoenix Flames bird): it dives from 8 yards above the Hero onto
-    the host (FlightTick), burning what it passes over, and strikes it for 50%; its impact (`PhoenixImpact`) hits
-    up to 4 others within 8 yards for 40%, and every enemy struck burns (Phoenix Burn, once a release).
+  - **Phoenix Wake** (36; Ranged; Pyroblast and Fire Blast; v3): Fire Blast becomes Phoenix Strike (91250,
+    `TeachPhoenix`, a stand-in): 2 charges kept by the server (`StrikeCharges`, one at a time, 12 sec; shown as
+    91251's stacks and, at none, as the button's cooldown; `spell_titan_rune_phoenix_strike` refuses a cast without
+    one). Its phoenix (910125, retail's Phoenix Flames bird) dives onto the target (`FlightTick`): 100% of spell power,
+    50% to every other enemy within 8 yards (`PhoenixImpact`), each burning (Phoenix Burn 91635, once a strike). Each
+    strike gives 2 Phoenix Flames (91252, a mage cast-time modifier with charges: Pyroblast and Flamestrike instant,
+    4 at most). An instant Pyroblast (`GetCastTime() == 0` at BeforeCast; Hot Streak's count) lays Phoenix Burn, and
+    any Pyroblast deals 20% more to a burning enemy; an instant Flamestrike leaves the Phoenix Nest (91642-91643, one
+    at a time, `spell_titan_rune_flamestrike_nest`); a critical Fireball takes 2 sec off the recharge
+    (`spell_titan_rune_fireball_phoenix`). Every 6th instant (91255's stacks) is Ascension (91253, the PhoenixForm
+    look, 8 sec): recharge twice as fast, Fireball becomes Phoenix Flight (91254, `PhoenixDash`: 10 yards ahead,
+    60% to every enemy within 3 yards of the path, 91242), and Rebirth (91248) as it ends: 100% within 10 yards.
   - **Astral Horizon** (37; Ranged; Arcane Barrage): Barrage sets the Arcane Orb loose (910126, retail's Arcane
     Orb; once every 12 sec): 6 sec, a bolt a second (91262, cast by the Orb, the Hero's) for 20% of the Barrage,
     each bursting on up to 4 others within 6 yards of its target for 60% (`OrbBurst`, 91665).
@@ -747,11 +755,13 @@ utility or a tradeoff) take one pick each, from three.
       Explosion on 3 or more, 1 Insight (`MindExplosion`). Storm Conduit 91686, Starfall Equation 91687, Missile
       Shards, Arcane Charge 91690 (spent as 91688), Mental Reserves 91206 (Arcane Blast 30% more), Kindled Thought
       (Fire Blast, `MindFireBlast`; Evocative Mind's place), Shocking Clarity 91689 (for each Insight spent).
-    - Phoenix Wake: Phoenix Burn 91635-91636 (once an enemy a release), Pyroblast 15% more on it, Flame Shock
-      eruption 91637 (once a phoenix). Flamekeeper (35% more on the strike; 91638 retired), Lava Flock (a bird at
-      60%), Blazing Path 91639 (the Flamestrike's dynamic object, once a bird), Hot Pursuit 91640 (all the
-      release's hits), Wildfire Return (Flame Shock spread), Phoenix Nest 91642-91643 (Emberguard's place, 91641
-      retired).
+    - Phoenix Wake (v3, its picks reset by `titan_runes_zz_extended_reset14.sql`): Third Talon (3 charges),
+      Broadwing (12 yards, 75%), Searing Talon 91256 (Pyroblasts 25% more on the target, 8 sec), Twin Phoenix (a
+      second bird for half, 0.25 sec later), Hot Scorch (a Flame from Scorch, 10 sec apart); Spreading Burn,
+      Nest Call 91257 (the Nest's end: 60% within 8 yards), Living Flames (the Hero's Living Bomb), Cleaving Pyre
+      91258, Eternal Flame (a critical instant Pyroblast: the Flame back); Long, Swift and Endless Ascension,
+      Scorched Path 91244-91245 (Phoenix Flight's trail), Healing Ashes (Rebirth and Flight heal, 91864). The old
+      Ember (91241), Clinging Embers (91246-91247), Ashen Flock (91249) and 91637-91641 are retired.
     - Astral Horizon: the launch 91660 (1 bolt), Arcane Blast's 35% empower, Arcane Explosion's pulse 91661.
       Orbital Lightning 91662 (3 bolts, bursting), Starward Satellite (the bursts spread Moonfire), Arcane
       Resonance (Shattering Orbit's place; the missile script), Distant Spark 91664 (Fire Blast), Unstable Orb

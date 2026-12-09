@@ -83,8 +83,10 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Missile 91202, Arcane Echo 91203-91204, Mind Unbound 91205, Mental Reserves 91206, Unbound Mind's missile 91207),
   the Splintered Crown 91220 (Icicle 91221, the Splinters 91222, the Crown Volley's Icicle 91223, Frozen Field
   91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228; the ring of Icicles 94960-94974), Phoenix
-  Wake 91240 (Ember 91241, flight 91242, the phoenix's aura 91243, Scorched Earth 91244-91245, Clinging Embers
-  91246-91247, Rebirth 91248 and its look 91259, Ashen Flock 91249), Astral Horizon 91260 (the Orb's aura 91261,
+  Wake 91240 (Phoenix Strike's hits 91242, the phoenix's aura 91243, Scorched Path 91244-91245, Rebirth 91248 and its
+  look 91259, Phoenix Strike 91250 and its charges 91251, Phoenix Flames 91252, Ascension 91253, Phoenix Flight
+  91254, Rising Phoenix 91255, Searing Talon 91256, Nest Call 91257, Cleaving Pyre 91258; 91241 and 91246-91249
+  retired), Astral Horizon 91260 (the Orb's aura 91261,
   Orb Bolt 91262, Wandering Star 91263, Prismatic Lance 91264, Supernova 91265 and its look 91269, Astral Remnant
   91266-91267), Guiding Light 91280 (the star 91281, its pulse 91282 and arrival 91283, its flight's look 91284,
   Sheltering Light 91285, Gentle Passage 91286, Afterglow 91287, Parting Grace 91288-91289).
@@ -1103,6 +1105,7 @@ AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, SPELLMOD_COST = 108, 10, 14
 SPELLMOD_DAMAGE = 0
 MAGE_FAMILY = 3
 ARCANE_BLAST_FLAG, FROSTBOLT_FLAG, PYROBLAST_FLAG, FIREBALL_FLAG = 0x20000000, 0x20, 0x400000, 0x1
+FLAMESTRIKE_FLAG = 0x4
 DURATION_5S, DURATION_8S, DURATION_12S, DURATION_15S = 28, 31, 29, 8
 VISUAL_ARCANE_MISSILE, VISUAL_ICE_LANCE, VISUAL_FIRE_BLAST = 268, 7906, 143
 VISUAL_ARCANE_BARRAGE, VISUAL_ARCANE_HIT, VISUAL_PRAYER_JUMP = 9947, 13635, 9425
@@ -1170,24 +1173,33 @@ SPELLS += [
     missile(91228, 'Ice Splinter', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 36.0),
     # Phoenix Wake.
     buff(91240, 'Rune of Phoenix Wake', PHOENIX_ICON,
-         'Pyroblast leaves a Phoenix Ember on its target for 8 sec. Fire Blast on that enemy calls a phoenix that '
-         'dives onto it from behind you, burning the enemies it flies over and the enemies around its '
-         'target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    harmful(91241, 'Phoenix Ember', 'Spell_Fire_Burnout', 'A phoenix sleeps in this ember. Fire Blast wakes it.',
-            DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE, key='Sunshard'),
-    strike(91242, 'Phoenix Flight', 'Spell_Fire_Burnout', FIRE, VISUAL_FIRE_BLAST),
+         'Fire Blast becomes Phoenix Strike: 2 charges, a phoenix that dives onto your target, and 2 Phoenix '
+         'Flames that make Pyroblast and Flamestrike instant. Every 6th instant one, you become the phoenix for 8 '
+         'sec.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(91242, 'Phoenix Strike', 'Spell_Fire_Burnout', FIRE, VISUAL_FIRE_BLAST),
     # The phoenix's and the Orb's looks are their auras' states: shown auras (a hidden one's state is not drawn).
     {**shown(91243, 'Phoenix', PHOENIX_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_INFINITE}},
-    ground(91244, 'Scorched Earth', 'Spell_Fire_Fire', 'ScaldingGround', DURATION_4S),
-    strike(91245, 'Scorched Earth', 'Spell_Fire_Fire', FIRE),
-    dot(91246, 'Clinging Embers', 'Spell_Fire_Immolation', FIRE, DURATION_6S, 'Fire damage every second.'),
-    strike(91247, 'Clinging Embers', 'Spell_Fire_Immolation', FIRE),
+    ground(91244, 'Scorched Path', 'Spell_Fire_Fire', 'ScaldingGround', DURATION_4S),
+    strike(91245, 'Scorched Path', 'Spell_Fire_Fire', FIRE),
     strike(91248, 'Rebirth', 'Spell_Fire_SelfDestruct', FIRE),
-    quickening(91249, 'Ashen Flock', 'Spell_Fire_Burnout', 'Your next Pyroblast casts 5% faster a stack.',
-               DURATION_6S, PYROBLAST_FLAG, 5, stacks=3),
     look(91259, 'Rebirth', 'Spell_Fire_SelfDestruct', 0),
+    # Phoenix Wake v3: Phoenix Strike's charges, the Flames, the climb to Ascension and the form.
+    buff(91251, 'Phoenix Strike', PHOENIX_ICON, 'Phoenix Strike charges ready.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
+    quickening(91252, 'Phoenix Flames', 'Spell_Fire_Burnout',
+               'Your next Pyroblast or Flamestrike is instant (a charge each).', DURATION_15S,
+               PYROBLAST_FLAG | FLAMESTRIKE_FLAG, 100, charges=2),
+    {**shown(91253, 'Ascension', PHOENIX_ICON,
+             'You are the phoenix: Phoenix Strike recharges twice as fast and Fireball is Phoenix Flight.',
+             DURATION_8S, key='PhoenixForm'),
+     'set': {**SHOWN, 'DurationIndex': DURATION_8S}},
+    buff(91255, 'Rising Phoenix', 'Spell_Fire_Burnout', 'Instant Pyroblasts and Flamestrikes toward Ascension.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
+    harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 25% more damage from the Hero's Pyroblasts.",
+            DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE),
+    strike(91258, 'Cleaving Pyre', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
     # Astral Horizon.
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
          'Arcane Barrage also sets an Arcane Orb loose, at most once every 12 sec. For 6 sec it fires a bolt every '
@@ -1229,7 +1241,7 @@ SPELLS += [
 ]
 # Their Arcane Echo's and Clinging Embers' ticks, their strikes: no crits of their own.
 for _spell in SPELLS:
-    if _spell['id'] in (91204, 91245, 91247, 91263, 91267):
+    if _spell['id'] in (91204, 91245, 91263, 91267):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 # The crown shows its Splinters (up to 15); Frostbite stacks (Deepening Frostbite: up to 5).
 next(spell for spell in SPELLS if spell['id'] == 91222)['set']['StackAmount'] = 15
@@ -1966,9 +1978,10 @@ EXTENDED_MODIFIERS = [
                                 'Lunar Aftershock'),
                                ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'),
                                ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse')]),
-    (91620, PHOENIX_ICON, [('Sun Talon', 'Broadwing', 'Ashen Flock', 'Flamekeeper', 'Lava Flock'),
-                           ('Homeward Flame', 'Death Spiral', 'Wild Flight', 'Blazing Path', 'Hot Pursuit'),
-                           ('Scorched Earth', 'Clinging Embers', 'Rebirth', 'Wildfire Return', 'Phoenix Nest')]),
+    (91620, PHOENIX_ICON, [('Third Talon', 'Broadwing', 'Searing Talon', 'Twin Phoenix', 'Hot Scorch'),
+                           ('Spreading Burn', 'Nest Call', 'Living Flames', 'Cleaving Pyre', 'Eternal Flame'),
+                           ('Long Ascension', 'Swift Ascension', 'Scorched Path', 'Endless Ascension',
+                            'Healing Ashes')]),
     (91645, HORIZON_ICON, [('Wandering Star', 'Event Horizon', 'Satellite', 'Orbital Lightning',
                             'Starward Satellite'),
                            ('Astral Focus', 'Constellation', 'Prismatic Lance', 'Arcane Resonance', 'Distant Spark'),
@@ -2095,14 +2108,28 @@ SPELLS += [
     # Phoenix Wake.
     dot(91635, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91636, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE),
-    strike(91637, 'Phoenix Eruption', 'Spell_Fire_SelfDestruct', FIRE, VISUAL_FIRE_NOVA),
-    strike(91638, 'Flamekeeper', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
-    strike(91639, 'Blazing Path', 'Spell_Fire_SelfDestruct', FIRE, VISUAL_FIRE_BLAST),
-    buff(91640, 'Hot Pursuit', 'Spell_Fire_SoulBurn', "All of your next phoenix's hits deal 30% more damage.",
-         DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}),
-    absorb(91641, 'Emberguard', 'Spell_Fire_FireArmor', DURATION_6S),
     ground(91642, 'Phoenix Nest', 'Spell_Fire_SealOfFire', 'ScaldingGround', DURATION_6S),
     strike(91643, 'Phoenix Nest', 'Spell_Fire_SealOfFire', FIRE),
+    strike(91257, 'Nest Call', 'Spell_Fire_SealOfFire', FIRE, VISUAL_FIRE_NOVA),
+    # 91637-91641 (Phoenix Eruption, Flamekeeper, Blazing Path, Hot Pursuit, Emberguard): retired by v3.
+]
+# Phoenix Wake's Phoenix Strike (Fire Blast's place; its charges the script's) and Phoenix Flight (Fireball's place
+# in Ascension): mana, on the global cooldown; the scripts do the rest.
+PHOENIX_STRIKE = action(91250, 'Phoenix Strike', PHOENIX_ICON,
+                        'Call a phoenix that dives onto your target: 100% of your spell power as Fire to it and 50% to '
+                        'every other enemy within 8 yards, all of them burning. Gives 2 Phoenix Flames. 2 charges, '
+                        '12 sec each.', 0, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_30,
+                        visual=VISUAL_FIRE_BLAST)
+PHOENIX_DASH = action(91254, 'Phoenix Flight', PHOENIX_ICON,
+                      'Surge 10 yards ahead as the phoenix: 60% of your spell power as Fire to every enemy within 3 '
+                      'yards of your path.', 0, visual=VISUAL_DASH)
+for _spell in (PHOENIX_STRIKE, PHOENIX_DASH):
+    _spell['set'] = {**_spell['set'], 'ManaCost': 0, 'ManaCostPercentage': 9 if _spell is PHOENIX_DASH else 21,
+                     'SchoolMask': FIRE, 'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}
+    _spell['tooltip'] = _spell['description']
+    SPELL_CLASSES[_spell['id']] = 'MAGE'
+SPELLS += [PHOENIX_STRIKE, PHOENIX_DASH]
+SPELLS += [
     # Astral Horizon.
     strike(91660, 'Arcane Orb', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
     strike(91661, 'Orb Pulse', 'Spell_Nature_WispSplode', ARCANE, VISUAL_ARCANE_HIT),
@@ -3338,7 +3365,7 @@ for _spell in SPELLS:
     if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91615, 91619, 91636, 91637, 91638, 91639, 91660, 91661, 91662, 91688, 91689, 91736, 91737,
+    if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91660, 91661, 91662, 91688, 91689, 91736, 91737,
                         91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
                         91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
@@ -3361,14 +3388,14 @@ BORROWED_VISUALS = {
     785: (90986, 91179, 91480, 91486, 91487),  # Curse of the Elements: shadowy marks
     1263: (91203, 91302, 91325),  # Moonfire: Arcane damage over time
     # Clearcasting: empowerments
-    2736: (90987, 91180, 91201, 91206, 91227, 91249, 91304, 91305, 91306, 91327, 91328, 91381, 91386, 91428, 91448,
-            91463, 91468, 91640, 91685, 91686, 91687, 91742, 91743, 91744, 91835, 91836, 91839, 91843, 91844, 91865,
+    2736: (90987, 91180, 91201, 91206, 91227, 91304, 91305, 91306, 91327, 91328, 91381, 91386, 91428, 91448,
+            91463, 91468, 91685, 91686, 91687, 91742, 91743, 91744, 91835, 91836, 91839, 91843, 91844, 91865,
             91887, 91888, 91913, 91915, 93090, 93095, 93269, 93293),
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90865, 90926, 91178),  # Flash Heal: heals
     3239: (90733, 91308, 91322, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
     3444: (91919,),  # Earth Shock: Nature hits
-    3445: (91246, 91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
+    3445: (91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
     4599: (91182,),  # Death Wish: damage done
     5119: (91132, 91171, 91177, 93015),  # Hemorrhage: physical hits
     7660: (91321,),  # Stormstrike: Nature marks

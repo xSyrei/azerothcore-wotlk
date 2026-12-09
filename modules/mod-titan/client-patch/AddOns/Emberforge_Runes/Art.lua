@@ -173,8 +173,8 @@ EmberforgeRunesArt = {
                 "While you are in combat, your shield gains a charge every 3 sec.",
                 "Earth Shock becomes Storm Lance, a 30-yard line of lightning. It " ..
                         "strikes its target for 20% of your power plus 10% for each charge you " ..
-                        "hold, and up to 4 other enemies in the line for a quarter of that. It " ..
-                        "uses up no charges.",
+                        "hold, and every other enemy in the line for a quarter of that. It uses " ..
+                        "up no charges.",
                 "Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards " ..
                         "of its target for 30% of its damage each.",
                 "Fulmination also burns its target for 40% of its damage again as " ..
@@ -237,7 +237,7 @@ EmberforgeRunesArt = {
                 "While you stand in your own Consecration, attacks you dodge, parry or " ..
                         "block add 30% more Thunder.",
                 "Thunder Clap's Thunder Strike deals 50% of the Thunder released " ..
-                        "instead of 25%, and hits up to 8 enemies instead of 5.",
+                        "instead of 25%.",
                 "Revenge's Thunder Ward is 15% larger.",
                 "Enemies hit by a Thunder Strike attack 4% slower for 6 sec.",
                 "A Thunder Strike on an enemy with your Flame Shock also burns it for " ..
@@ -587,7 +587,7 @@ EmberforgeRunesArt = {
                         "Shadow Word: Pain, your target first. Echoes left over fire at your " ..
                         "target.",
                 "Instead of bolts, each echo screams in a line toward Mind Blast's " ..
-                        "target, hitting up to 5 enemies along it for 90% of one second of your " ..
+                        "target, hitting every enemy along it for 90% of one second of your " ..
                         "Mind Flay each.",
                 "Shadow Bolt turns your oldest echo on its target with a Shadow hit of " ..
                         "30% of your spell power, once every 8 sec. It fires no barrage.",
@@ -659,14 +659,14 @@ EmberforgeRunesArt = {
                         "those Sunshards also deals 65% of your spell power as Nature damage to " ..
                         "their enemy.",
                 "A fracture also bursts in a cone up to 12 yards away from you, hitting " ..
-                        "up to 4 other enemies for 60% of the fracture's damage. With no other " ..
-                        "enemy within 8 yards, the target takes 25% more.",
-                "A fracture also pierces up to 3 enemies behind its target, within 15 " ..
+                        "every other enemy in it for 60% of the fracture's damage. With no " ..
+                        "other enemy within 8 yards, the target takes 25% more.",
+                "A fracture also pierces every enemy behind its target, within 15 " ..
                         "yards, for 110% of the fracture's damage. With no other enemy within 8 " ..
                         "yards, the target takes 25% more.",
                 "A fracture leaves scalding ground 6 yards around it for 4 sec, dealing " ..
-                        "11% of your spell power as Frostfire damage each second to up to 5 " ..
-                        "enemies in it.",
+                        "11% of your spell power as Frostfire damage each second to every enemy " ..
+                        "in it.",
                 "Ice Lance also fractures a Sunshard, once every 6 sec.",
                 "Fractures deal 25% more to an enemy with your Flame Shock, and such a " ..
                         "fracture spreads your Flame Shock to every enemy it splashes, once " ..
@@ -678,7 +678,7 @@ EmberforgeRunesArt = {
                 "1 sec after the collapse, it strikes again for 60% of its damage on " ..
                         "every enemy it hit.",
                 "Ice Lance on a Broken Core deals 70% of your spell power instead of " ..
-                        "35%, to it and up to 2 other enemies within 6 yards, and your next " ..
+                        "35%, to it and every other enemy within 6 yards, and your next " ..
                         "Fireball within 6 sec casts 20% faster.",
                 "Frostfire Bolt does both jobs, 15% stronger: it fractures a Sunshard, " ..
                         "collapses a Broken Core, or embeds a Sunshard in an enemy with " ..
@@ -773,7 +773,7 @@ EmberforgeRunesArt = {
             core = "**Kill Command** and **Multi-Shot** unleash **Spectral Beasts**, " ..
                     "ghostly copies of your pet, for **10 sec** (up to **8**). Each bites " ..
                     "its prey every **1.5 sec** for **11%** of your ranged attack power and " ..
-                    "tears up to **2** enemies near it for 90% as much. During **Bestial " ..
+                    "tears **every** other enemy near it for 90% as much. During **Bestial " ..
                     "Wrath**, a beast joins every second.",
             asks = {
                 "How the beasts bite",
@@ -799,8 +799,8 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "Spectral Beasts bite and tear 25% harder.",
-                "A beast's tear reaches up to 3 other enemies instead of 2, for 80% of " ..
-                        "its bite instead of 90%.",
+                "A beast's tear reaches enemies within 8 yards instead of 5 and deals " ..
+                        "100% of its bite instead of 90%.",
                 "Each bite and tear also makes its enemy bleed for 10% of it every " ..
                         "second for 4 sec. A new bleed refreshes the old one rather than " ..
                         "stacking.",
@@ -824,8 +824,8 @@ EmberforgeRunesArt = {
                 "As a Spectral Beast's time runs out, Multi-Shot's cooldown drops by 1 " ..
                         "sec.",
                 "As a Spectral Beast's time runs out, it pounces on the enemy with your " ..
-                        "Hunter's Mark for 45% of your ranged attack power, and up to 2 enemies " ..
-                        "within 5 yards of it for half that.",
+                        "Hunter's Mark for 45% of your ranged attack power, and every other " ..
+                        "enemy within 5 yards of it for half that.",
                 "As a Spectral Beast's time runs out with your Mend Pet on your pet, it " ..
                         "heals your pet for 15% of its maximum health and bites its prey for " ..
                         "40% of your ranged attack power, tearing too.",
@@ -884,18 +884,18 @@ EmberforgeRunesArt = {
                 "A Starfire hit gives 2 Insight and makes your next Arcane Blast within " ..
                         "6 sec deal 50% more. Once every 6 sec.",
                 "Insight missiles deal 25% more damage to their target.",
-                "Each Insight missile also hits up to 2 other enemies within 8 yards of " ..
-                        "its target for 35% of its damage. With no other enemy that close, it " ..
-                        "deals 25% more instead.",
+                "Each Insight missile also hits every other enemy within 8 yards of its " ..
+                        "target for 35% of its damage. With no other enemy that close, it deals " ..
+                        "25% more instead.",
                 "Insight missiles leave Arcane Echo on their target: 40% of their " ..
                         "damage again over 6 sec. A new Echo adds to what is left of the last.",
                 "A Frostbolt hit gives 1 Insight (once every 8 sec) and readies your " ..
                         "next empowered Arcane Missiles within 15 sec: it fires 4 extra Insight " ..
-                        "missiles, and its first one also hits 2 other enemies within 8 yards " ..
+                        "missiles, and its first one also hits every other enemy within 8 yards " ..
                         "for half.",
                 "Finishing an empowered Arcane Missiles charges you for 6 sec: your " ..
                         "next Arcane Blast also deals 60% of your Arcane spell power, or your " ..
-                        "next Arcane Explosion also deals 30% of it to up to 5 enemies within 8 " ..
+                        "next Arcane Explosion also deals 30% of it to every enemy within 8 " ..
                         "yards.",
                 "An empowered Arcane Missiles does not channel: you fire only its " ..
                         "Insight missiles, one every 0.3 sec, 10% stronger, and you are free to " ..
@@ -930,8 +930,8 @@ EmberforgeRunesArt = {
                     "full, it looses **2 more Icicles** instead. **Ice Lance** looses the " ..
                     "crown: an **Icicle** for each Splinter, **40%** of your power each, " ..
                     "and each **shatters** onto every enemy near its target. A full crown " ..
-                    "makes your next **Frostbolt instant**. **Blizzard** refills the crown," ..
-                    " and it refills itself out of combat.",
+                    "makes your next **Frostbolt instant**. **Blizzard** refills the crown, " ..
+                    "and it refills itself out of combat.",
             asks = {
                 "What fills the crown",
                 "How your Icicles strike",
@@ -955,8 +955,8 @@ EmberforgeRunesArt = {
                 "Frostbolt",
             },
             texts = {
-                "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of" ..
-                        " your power each, and each adds a Splinter.",
+                "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of " ..
+                        "your power each, and each adds a Splinter.",
                 "Icy Touch works as a Frostbolt: 2 Icicles strike its target 1 sec " ..
                         "later for 25% of your power each, and it adds 2 Splinters (4 on a " ..
                         "critical strike).",
@@ -979,8 +979,8 @@ EmberforgeRunesArt = {
                 "Your Icicles and shatters deal double damage to a rooted or frozen " ..
                         "enemy (Frost Nova, Freeze), and 50% more to one below 35% health.",
                 "The crown's Icicles deal 50% more: 60% of your power each.",
-                "The crown's shatters deal 60% more: 19% of your power onto every enemy" ..
-                        " near the target.",
+                "The crown's shatters deal 60% more: 19% of your power onto every enemy " ..
+                        "near the target.",
                 "Loosing a full crown freezes the ground under the target for 6 sec: " ..
                         "enemies within 8 yards take 15% of your power every second and are " ..
                         "slowed by 50%.",
@@ -1002,79 +1002,69 @@ EmberforgeRunesArt = {
             hue = { 1, 0.694, 0.341 },
             inner = { 1, 0.918, 0.863 },
             built = true,
-            core = "**Pyroblast** leaves a **Phoenix Ember** on its target for **8 sec**. " ..
-                    "**Fire Blast** on that enemy calls a **phoenix** that dives from " ..
-                    "behind you onto it, burning the enemies it flies over, striking it for " ..
-                    "**50%** of the Pyroblast's damage and enemies near it for **40%**. " ..
-                    "Everything it strikes catches **Phoenix Burn**.",
+            core = "**Fire Blast** becomes **Phoenix Strike**: **2 charges**, a phoenix " ..
+                    "that dives onto your target for **100%** of your spell power and " ..
+                    "**50%** to every enemy near it, all of them burning, and **2 Phoenix " ..
+                    "Flames**: your next **Pyroblast** or **Flamestrike** is **instant**. " ..
+                    "Instant Pyroblasts burn their target; instant Flamestrikes leave a " ..
+                    "**Phoenix Nest**. Every **6th** instant one, you **become the " ..
+                    "phoenix** for **8 sec**: Fireball becomes **Phoenix Flight**, and you " ..
+                    "burst in **Rebirth** as it ends.",
             asks = {
-                "How strong the phoenix is",
-                "How the phoenix flies",
-                "What it leaves when its flight ends",
+                "How Phoenix Strike hits",
+                "What your instant spells do",
+                "How the phoenix form plays",
             },
             abilities = {
                 "Talon",
                 "Broadwing",
-                "Flock",
-                "Flame Shock",
-                "Lava Burst",
-                "Homeward",
-                "Spiral",
-                "Wild",
-                "Flamestrike",
+                "Talon",
+                "Twin",
                 "Scorch",
-                "Trail",
-                "Embers",
-                "Rebirth",
-                "Flame Shock",
+                "Burn",
                 "Nest",
+                "Living Bomb",
+                "Pyre",
+                "Flame",
+                "Ascension",
+                "Ascension",
+                "Flight",
+                "Ascension",
+                "Rebirth",
             },
             texts = {
-                "The phoenix's strike on its target deals 35% more: about 68% of the " ..
-                        "Pyroblast's damage instead of 50%.",
-                "The phoenix's path is 6 yards wide instead of 3. Enemies it flies over " ..
-                        "take 35% of the Pyroblast's damage instead of 25%, and enemies near " ..
-                        "its target 50% instead of 40%.",
-                "Three smaller phoenixes dive instead of one, each dealing 40% of the " ..
-                        "usual damage (120% in all). Each one that ends its flight makes your " ..
-                        "next Pyroblast cast 5% faster, up to 15%, for 6 sec.",
-                "If the Ember's target has your Flame Shock, the phoenix strikes it for " ..
-                        "35% more.",
-                "A Lava Burst hit on the Ember's target adds one more, smaller phoenix " ..
-                        "to the next dive, dealing 60% of the usual damage (once for each " ..
-                        "Ember).",
-                "The phoenix flies twice as fast, 40 yards a second. When its flight " ..
-                        "ends, your Fire Blast's cooldown is 2 sec shorter.",
-                "After its strike, the phoenix circles its target for 2 sec, then " ..
-                        "strikes it again for 35% of the Pyroblast's damage.",
-                "After its strike, the phoenix swoops through up to 2 other enemies " ..
-                        "within 10 yards of its target, striking each for 40% of the " ..
-                        "Pyroblast's damage. Alone, its strike deals 30% more.",
-                "The first time each phoenix flies through your Flamestrike, it deals " ..
-                        "40% of your Fire spell power to up to 4 enemies in it. Alone, its " ..
-                        "strike deals 25% more.",
-                "A Scorch hit on the Ember's target makes every hit of your next " ..
-                        "phoenix deal 30% more (lasts 8 sec).",
-                "The phoenix leaves a trail of fire that lasts 4 sec: each second, up " ..
-                        "to 5 enemies on it burn for 12% of the Pyroblast's damage. Standing on " ..
-                        "several patches still burns once.",
-                "Every enemy the phoenix hits also burns for 40% of that hit over 6 " ..
-                        "sec. A new burn adds to what is left of the last.",
-                "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's " ..
-                        "damage on up to 5 enemies within 6 yards of it. Ashen Flock's three " ..
-                        "phoenixes burst only once.",
-                "When the phoenix's flight ends, your Flame Shock on its target spreads " ..
-                        "to up to 4 enemies within 8 yards. Its hits on enemies near its target " ..
-                        "deal 30% more to those with your Flame Shock. Alone, its strike on a " ..
-                        "Flame Shocked target deals 35% more.",
-                "When the phoenix's flight ends, it leaves a nest of fire for 6 sec: " ..
-                        "each second, up to 5 enemies within 6 yards of it take 6% of the " ..
-                        "Pyroblast's damage.",
+                "Phoenix Strike holds 3 charges instead of 2.",
+                "The phoenix's impact reaches every enemy within 12 yards of its target " ..
+                        "instead of 8, for 75% of your spell power instead of 50%.",
+                "Phoenix Strike sears its target for 8 sec: your Pyroblasts deal 25% " ..
+                        "more to it.",
+                "A second, smaller phoenix dives a moment after the first, for half its " ..
+                        "damage. Each enemy still catches Phoenix Burn once.",
+                "A Scorch hit gives you a Phoenix Flame, once every 10 sec.",
+                "An instant Pyroblast also lays Phoenix Burn on every enemy within 8 " ..
+                        "yards of its target.",
+                "As your Phoenix Nest burns out, it erupts: 60% of your spell power as " ..
+                        "Fire to every enemy within 8 yards of it.",
+                "An instant Pyroblast plants your Living Bomb on its target. An instant " ..
+                        "Flamestrike plants it on up to 2 enemies within 8 yards of where it " ..
+                        "lands.",
+                "An instant Pyroblast also strikes up to 2 other enemies within 8 yards " ..
+                        "of its target for 50% of its damage.",
+                "A critical instant Pyroblast gives you back a Phoenix Flame.",
+                "Ascension lasts 12 sec instead of 8.",
+                "Every 4th instant Pyroblast or Flamestrike calls Ascension instead of " ..
+                        "every 6th.",
+                "Phoenix Flight leaves a trail of fire for 4 sec: each second, every " ..
+                        "enemy on it burns for 15% of your spell power.",
+                "Each instant Pyroblast or Flamestrike in Ascension makes it last 1 sec " ..
+                        "longer, up to 6 sec more.",
+                "Rebirth heals you for 3% of your health for each enemy it hits, up to " ..
+                        "30%. Each Phoenix Flight heals you for 3%.",
             },
             slots = {
-                "Phoenix",
-                "Flight",
-                "Wake",
+                "Strike",
+                "Flames",
+                "Ascension",
             },
         },
         [37] = {
@@ -1088,7 +1078,7 @@ EmberforgeRunesArt = {
             core = "**Arcane Barrage** sets an **Arcane Orb** loose, once every **12 " ..
                     "sec**. For **6 sec** it fires a **bolt** every second, **20%** of the " ..
                     "Barrage's damage, at its target or the nearest enemy. Each bolt " ..
-                    "**bursts** for **60%** on up to **4** enemies near the one it hits.",
+                    "**bursts** for **60%** on **every** enemy near the one it hits.",
             asks = {
                 "How the Orb moves",
                 "How its bolts hit",
@@ -1113,7 +1103,7 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "Each enemy the Orb flies through takes 2 bolts' damage (40% of the " ..
-                        "Barrage's damage), once per enemy, up to 5 enemies.",
+                        "Barrage's damage), once per enemy.",
                 "The Orb flies to its target's spot and stays there. Its bolts deal 20% " ..
                         "more to enemies within 5 yards of it.",
                 "The Orb circles you for 8 sec instead of 6, and fires its bolts from " ..
@@ -1123,12 +1113,12 @@ EmberforgeRunesArt = {
                 "The Orb's bolts deal 30% more to your Moonfire target, and their " ..
                         "bursts spread that Moonfire to the enemies they hit.",
                 "The Orb's hits deal 20% more to its target.",
-                "Each bolt also strikes up to 2 other enemies within the Orb's reach " ..
-                        "for 50% of its damage. With no other enemy in reach, it strikes its " ..
-                        "target again for 35%.",
-                "Each bolt becomes a lance that also pierces up to 3 enemies up to 10 " ..
-                        "yards behind its target for 80% of its damage. With no other enemy " ..
-                        "within 8 yards of its target, it deals 15% more.",
+                "Each bolt also strikes every other enemy within the Orb's reach for " ..
+                        "50% of its damage. With no other enemy in reach, it strikes its target " ..
+                        "again for 35%.",
+                "Each bolt becomes a lance that also pierces every enemy up to 10 yards " ..
+                        "behind its target for 80% of its damage. With no other enemy within 8 " ..
+                        "yards of its target, it deals 15% more.",
                 "While the Orb is out, each of your Arcane Missiles that hits its " ..
                         "target makes the Orb fire an extra bolt at it (up to 5 for each " ..
                         "channel).",
@@ -1136,16 +1126,16 @@ EmberforgeRunesArt = {
                         "worth of damage to every enemy within 8 yards of the Orb. Once every 8 " ..
                         "sec.",
                 "When the Orb's time ends, it explodes for 4.5 bolts (90% of the " ..
-                        "Barrage's damage) on up to 5 enemies within 8 yards.",
+                        "Barrage's damage) on every enemy within 8 yards.",
                 "When the Orb's time ends, it fires 3 last bolts at your current target " ..
                         "(else its own), each worth 1.3 bolts (26% of the Barrage's damage) and " ..
                         "bursting like any bolt.",
-                "When the Orb's time ends, it leaves a field for 6 sec: each second, up " ..
-                        "to 5 enemies within 6 yards of it take 80% of a bolt.",
+                "When the Orb's time ends, it leaves a field for 6 sec: each second, " ..
+                        "every enemy within 6 yards of it takes 80% of a bolt.",
                 "Each Arcane Blast hit on the Orb's target, and each Arcane Explosion " ..
                         "within 8 yards of it (once every 2 sec), gives it a charge, up to 5. " ..
-                        "When its time ends, it bursts for 1.5 bolts per charge on up to 5 " ..
-                        "enemies within 8 yards.",
+                        "When its time ends, it bursts for 1.5 bolts per charge on every enemy " ..
+                        "within 8 yards.",
                 "When the Orb's time ends, it shrinks and lasts 4 sec longer, firing 4 " ..
                         "more bolts, one a second, at 85% strength. They burst too.",
             },
@@ -1239,10 +1229,10 @@ EmberforgeRunesArt = {
             inner = { 0.925, 0.933, 1 },
             built = true,
             core = "Each **Starfire** that hits calls a **lunar owl**: 1 sec later it " ..
-                    "dives on that enemy for **75%** of the Starfire's damage, hits up to " ..
-                    "**2** enemies near it for 30% of that, and leaves **Moonlit Prey**. " ..
-                    "**Wrath** on Moonlit Prey calls the owl back for **30%** of your spell " ..
-                    "power.",
+                    "dives on that enemy for **75%** of the Starfire's damage, hits " ..
+                    "**every** other enemy near it for 30% of that, and leaves **Moonlit " ..
+                    "Prey**. **Wrath** on Moonlit Prey calls the owl back for **30%** of " ..
+                    "your spell power.",
             asks = {
                 "What kind of owl comes",
                 "When and where the owls strike",
@@ -1268,8 +1258,8 @@ EmberforgeRunesArt = {
             texts = {
                 "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's " ..
                         "damage. Their hits on nearby enemies are unchanged.",
-                "Each dive strikes up to 4 other enemies within 6 yards for 35% of its " ..
-                        "damage, instead of 2 for 30%.",
+                "Each dive strikes the other enemies within 6 yards for 35% of its " ..
+                        "damage instead of 30%.",
                 "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each " ..
                         "(120% in all). Every strike hits nearby enemies; only the first lays " ..
                         "Moonlit Prey. The last makes your next Starfire within 5 sec cost 20% " ..
@@ -1281,7 +1271,7 @@ EmberforgeRunesArt = {
                 "Half of each dive is Frost damage, and 1 sec later the owl strikes " ..
                         "again for 20% of the dive as Frost. A Frostbolt hit on an enemy an owl " ..
                         "is about to dive on bursts for 25% of your Frost spell power on it and " ..
-                        "up to 2 others within 6 yards (once per owl).",
+                        "every other enemy within 6 yards (once per owl).",
                 "Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your " ..
                         "next Starfire within 5 sec cast 10% faster.",
                 "Owls wait 3 sec instead of 1, then dive for 20% more damage.",
@@ -1290,8 +1280,8 @@ EmberforgeRunesArt = {
                 "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an " ..
                         "owl is waiting to dive or a Sentinel is hunting, makes it strike that " ..
                         "target for 25% of your Arcane spell power. Once every 6 sec.",
-                "The return strike also deals 15% of your Nature spell power to up to 4 " ..
-                        "other enemies within 6 yards.",
+                "The return strike also deals 15% of your Nature spell power to every " ..
+                        "other enemy within 6 yards.",
                 "Each owl strike wounds its target for 60% of that strike again over 6 " ..
                         "sec. A new wound adds to what is left of the last.",
                 "Every third owl makes your next Starfire within 5 sec instant, and you " ..
@@ -1321,10 +1311,10 @@ EmberforgeRunesArt = {
             inner = { 1, 0.941, 0.882 },
             built = true,
             core = "**Wrath** leaves **Sunlight**. **Starfire** on Sunlight **collides** " ..
-                    "for **100%** of your Arcane spell power (**90%** to 4 enemies near it) " ..
-                    "and leaves **Moonlight**. **Wrath** on Moonlight **flares** for " ..
-                    "**40%** of your Nature spell power (**75%** to 4 near it) and leaves " ..
-                    "Sunlight again.",
+                    "for **100%** of your Arcane spell power (**90%** to every other enemy " ..
+                    "near it) and leaves **Moonlight**. **Wrath** on Moonlight **flares** " ..
+                    "for **40%** of your Nature spell power (**75%** to every other enemy " ..
+                    "near it) and leaves Sunlight again.",
             asks = {
                 "What the collision does",
                 "What changes between your casts",
@@ -1357,8 +1347,8 @@ EmberforgeRunesArt = {
                         "second of damage at once.",
                 "A collision on your Flame Shock target also deals 45% of your Fire " ..
                         "spell power as Fire damage to every enemy the collision strikes.",
-                "2 sec after a collision, an aftershock hits up to 5 enemies within 8 " ..
-                        "yards of its target for 30% of the collision's damage.",
+                "2 sec after a collision, an aftershock hits every enemy within 8 yards " ..
+                        "of its target for 30% of the collision's damage.",
                 "Sunlight and Moonlight last 22 sec instead of 18. Each full second " ..
                         "Sunlight was on an enemy adds 5% to the collision on it, up to 25%.",
                 "The collision leaves Moonlight for 6 sec on the nearby enemies it hits " ..
@@ -1374,12 +1364,12 @@ EmberforgeRunesArt = {
                 "The flare deals 80% more: 72% of your Nature spell power.",
                 "Each flare makes your next Starfire within 5 sec cast 50% faster and " ..
                         "cost 20% less mana.",
-                "Each flare leaves a field for 4 sec: each second, up to 5 enemies " ..
-                        "within 6 yards of it take 12% of your Arcane spell power. Up to 4 " ..
-                        "fields can be out at once.",
+                "Each flare leaves a field for 4 sec: each second, every enemy within 6 " ..
+                        "yards of it takes 12% of your Arcane spell power. Up to 4 fields can " ..
+                        "be out at once.",
                 "Flares on your Insect Swarm target deal 40% more and spread that " ..
-                        "Insect Swarm, with the time it has left, to up to 4 enemies within 8 " ..
-                        "yards that lack it.",
+                        "Insect Swarm, with the time it has left, to every enemy within 8 yards " ..
+                        "that lacks it.",
                 "Every third flare also sets off a collision on its target (nearby hits " ..
                         "included), without using up or leaving Sunlight or Moonlight.",
             },
@@ -1400,7 +1390,7 @@ EmberforgeRunesArt = {
             core = "**Barkskin** in Bear Form raises **Ursoc's Guard** for **16 sec**, " ..
                     "absorbing **48%** of your maximum health. **Maul** releases the " ..
                     "**impact**: **75%** of your attack power plus everything the guard has " ..
-                    "absorbed, on up to **3** enemies in front of you. The guard stays up.",
+                    "absorbed, on **every** enemy in front of you. The guard stays up.",
             asks = {
                 "What the impact does",
                 "How the guard grows and protects",
@@ -1425,7 +1415,8 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "The impact deals 30% more damage.",
-                "The impact hits up to 6 enemies instead of 3.",
+                "The impact deals 10% more for each enemy it strikes past the first " ..
+                        "(50% more at most).",
                 "Maul no longer releases the impact. It comes on its own when the guard " ..
                         "is used up or runs out, deals 25% more, and counts everything the " ..
                         "guard absorbed.",
@@ -1877,9 +1868,8 @@ EmberforgeRunesArt = {
                         "strength, once every 8 sec.",
                 "Worldguard reduces damage taken by 11% instead of 8%. It still needs a " ..
                         "shield equipped.",
-                "Your commands reach 12 yards from the totem, Flame Shock's hits up to " ..
-                        "8 enemies, and the Frost hold grows by 1.6% for each enemy held " ..
-                        "instead of 1% (9.6% at most).",
+                "Your commands reach 12 yards from the totem, and the Frost hold grows " ..
+                        "by 1.6% for each enemy held instead of 1% (9.6% at most).",
                 "Place Worldheart's cooldown is 5 sec instead of 8, and placing the " ..
                         "totem makes you move 25% faster for 3 sec; meanwhile enemies in your " ..
                         "Frost hold deal you 10% less.",
@@ -1961,8 +1951,8 @@ EmberforgeRunesArt = {
                 "Soul Siphon on your Frost Fever target also deals 10% of your spell " ..
                         "power as Frost damage and heals 0.75% more each second.",
                 "Dark Intercession reduces damage taken by 22% instead of 15%.",
-                "During Dark Intercession, Covenant Lash hits up to 7 other enemies for " ..
-                        "75% of its damage, instead of 4 for 50%.",
+                "During Dark Intercession, Covenant Lash hits the other enemies within " ..
+                        "6 yards for 75% of its damage instead of 50%.",
                 "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you " ..
                         "for 6% of your maximum health.",
                 "While bound, Judgment during Dark Intercession lashes its target for " ..
@@ -2033,8 +2023,8 @@ EmberforgeRunesArt = {
                 "A new Rift that Seed of Corruption opens lashes at once.",
                 "Each lash also deals 50% of its damage again as Shadow damage over 6 " ..
                         "sec to every enemy it hits.",
-                "Every third lash of a Rift erupts for 27% of your spell power on up to " ..
-                        "5 enemies within 8 yards of its host. If the host dies before then, it " ..
+                "Every third lash of a Rift erupts for 27% of your spell power on every " ..
+                        "enemy within 8 yards of its host. If the host dies before then, it " ..
                         "erupts for half.",
                 "Each lash makes its Rift last 1 sec longer (up to 4 sec more for each " ..
                         "Rift). When the host dies, the Rift moves to another of your " ..
@@ -2132,7 +2122,7 @@ EmberforgeRunesArt = {
             core = "**Steady Shot** and **Arcane Shot** build **Aim** (5 at most). **Aimed " ..
                     "Shot** becomes **Trueshot**: a **1.5 sec** cast standing still that " ..
                     "uses all your Aim, adding **25%** of your ranged attack power for " ..
-                    "each, and pierces up to **4** enemies behind its target for **20%**.",
+                    "each, and pierces **every** enemy behind its target for **20%**.",
             asks = {
                 "What the shot hits besides its target",
                 "What makes the shot hit harder",
@@ -2157,9 +2147,8 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "Trueshot's pierce deals 40% of its damage instead of 20%.",
-                "Trueshot always pierces the wider line, as after Multi-Shot, hits up " ..
-                        "to 6 enemies behind its target instead of 4, and the pierced take 50% " ..
-                        "more.",
+                "Trueshot always pierces the wider line, as after Multi-Shot, and the " ..
+                        "pierced take 50% more.",
                 "Trueshot on your Hunter's Mark target also bounces to up to 2 other " ..
                         "enemies within 8 yards of it for 30% of its damage.",
                 "Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 " ..
@@ -2903,7 +2892,7 @@ EmberforgeRunesArt = {
                     "**Shadow Bolt** on that enemy add **Cinders** (up to **5**), and the " ..
                     "Pyre burns it every 2 sec for **5%** of your Fire spell power per " ..
                     "Cinder. **Conflagrate** collapses it for **50%** of your spell power " ..
-                    "plus **40%** per Cinder, and 30% of that to up to 4 enemies nearby.",
+                    "plus **40%** per Cinder, and 30% of that to every other enemy nearby.",
             asks = {
                 "How the Pyre gains Cinders",
                 "What the collapse does",
@@ -2948,8 +2937,8 @@ EmberforgeRunesArt = {
                 "Each Cinder a collapse spends takes 1.2 sec off the cast time of your " ..
                         "next Soul Fire within 10 sec (6 sec at 5 Cinders).",
                 "A collapse rains ash where the Pyre's enemy stood for 6 sec: each " ..
-                        "second, up to 5 enemies within 8 yards take 10% of your Fire spell " ..
-                        "power as Fire damage.",
+                        "second, every enemy within 8 yards takes 10% of your Fire spell power " ..
+                        "as Fire damage.",
                 "Each Cinder a collapse spends raises your Fire damage by 5% for 10 sec " ..
                         "(25% at most).",
                 "Conflagrate and your Immolate deal 40% more to the Pyre's enemy.",
@@ -3448,7 +3437,7 @@ EmberforgeRunesArt = {
                     "for **15 sec** (up to **6**); every **2 sec** each hurls a **Fel " ..
                     "Firebolt** at your target. **Soul Fire** casts **1 sec** faster per " ..
                     "imp, and as it lands every imp **implodes** on its target for **55%** " ..
-                    "of your Fire spell power, splashing up to 4 nearby enemies.",
+                    "of your Fire spell power, splashing every other enemy nearby.",
             asks = {
                 "What calls more imps",
                 "What the implosion does",
@@ -3477,8 +3466,8 @@ EmberforgeRunesArt = {
                 "Your imps stay 20 sec instead of 15, and up to 8 can be out instead of " ..
                         "6.",
                 "Every 4th imp you call brings a Felguard for 12 sec: every 2 sec it " ..
-                        "strikes its enemy and the 2 nearest enemies within 5 yards for 22% of " ..
-                        "your Fire spell power.",
+                        "strikes its enemy and every other enemy within 5 yards for 22% of your " ..
+                        "Fire spell power.",
                 "Immolate calls 2 imps.",
                 "Each imp's implosion deals 35% more.",
                 "The implosion hits the other enemies for 80% of its damage instead of " ..
@@ -3486,8 +3475,8 @@ EmberforgeRunesArt = {
                 "Soul Fire deals 12% more for each imp it implodes.",
                 "After the imps implode, Soul Fire calls 1 fresh imp.",
                 "A Soul Fire that implodes 5 or more imps calls a Felguard for 10 sec: " ..
-                        "every 2 sec it strikes its enemy and the 2 nearest enemies within 5 " ..
-                        "yards for 22% of your Fire spell power.",
+                        "every 2 sec it strikes its enemy and every other enemy within 5 yards " ..
+                        "for 22% of your Fire spell power.",
                 "Each imp out raises your Fire and Shadow damage by 2%.",
                 "Each Fel Firebolt also burns its enemy for 40% of its damage over 6 " ..
                         "sec.",
@@ -3514,7 +3503,7 @@ EmberforgeRunesArt = {
                     "sec**; it burns every second, harder for each **Fervor**. Each " ..
                     "**Smite** on that enemy adds a Fervor (up to **5**). Your next **Holy " ..
                     "Fire** on it **absolves** it: **50%** of your Holy spell power plus " ..
-                    "**40% per Fervor**, splashing up to 4 nearby enemies.",
+                    "**40% per Fervor**, splashing every other enemy nearby.",
             asks = {
                 "What adds more Fervor",
                 "What the absolution does",
@@ -3578,7 +3567,7 @@ EmberforgeRunesArt = {
             core = "Each tick of your **Corruption** or **Unstable Affliction** harvests a " ..
                     "**Soul Fragment** (up to **10**). Each tick of **Drain Soul** reaps up " ..
                     "to **4**: a **Soul Reap** of **31%** of your Shadow spell power per " ..
-                    "Fragment on its target, and **15%** of that to up to 4 enemies near " ..
+                    "Fragment on its target, and **15%** of that to every other enemy near " ..
                     "it. **Haunt** harvests **2**.",
             asks = {
                 "What harvests more Fragments",
@@ -3621,7 +3610,7 @@ EmberforgeRunesArt = {
                 "Each Soul Reap hits its target again 2 sec later for 35% of its " ..
                         "damage.",
                 "Every 5th Fragment you reap makes the souls wail: 30% of your Shadow " ..
-                        "spell power as Shadow damage to up to 5 enemies within 10 yards of the " ..
+                        "spell power as Shadow damage to every enemy within 10 yards of the " ..
                         "target.",
                 "Each Soul Reap's target also burns for 30% of the reap's damage over 6 " ..
                         "sec.",

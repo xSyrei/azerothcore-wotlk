@@ -1,64 +1,56 @@
-"""Rune of Phoenix Wake (36), ranged spell damage, AoE (its rework: .agents/plans/rune-rework/
-36_PhoenixWake.md): src/runes.cpp PhoenixImpact (:8191), ReleasePhoenix (:8229), PhoenixLands (:8292), NestTick
-(:8353), FlightTick (:8411); constants at runes.cpp:1607-1645; spell scripts spell_titan_rune_pyroblast_ember and
-spell_titan_rune_fire_blast_phoenix. Hot Pursuit raises every hit of that release (its spiral and visits too).
+"""Rune of Phoenix Wake (36), ranged spell damage, AoE (v3: .agents/plans/mage-runes-v3/mage-runes-v3.PHOENIX.md):
+src/runes.cpp PhoenixStrike, LaunchPhoenix, PhoenixImpact, PhoenixPyroblast, PhoenixFlamestrike, PhoenixInstant,
+Ascend, EndAscension, PhoenixDash, NestTick, PhoenixTick; spell scripts spell_titan_rune_pyroblast_ember,
+spell_titan_rune_flamestrike_nest, spell_titan_rune_fireball_phoenix, spell_titan_rune_phoenix_strike and
+spell_titan_rune_phoenix_flight.
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
 
-The kit (with and without the rune): Pyroblast (18809), Fire Blast (10199), Scorch (10207) and, in a pack,
-Flamestrike (10216, 15% more for a Hero). Without the rune: Fire Blast on cooldown, Scorch the filler, Flamestrike
-kept burning in a pack (by trial).
+The kit: Fireball (25306), Pyroblast (18809), Fire Blast (10199), Scorch (10207), Living Bomb when an option needs
+it and, in a pack, Flamestrike (10216, 15% more for a Hero). Without the rune: Fire Blast on cooldown, Fireball the
+filler, Flamestrike kept burning in a pack (by trial).
 
-The rune (its rework's numbers): Pyroblast leaves the Ember (8 sec); Fire Blast on it calls the phoenix: it dives
-onto the host at 20 yards a second, burning enemies under its path for 25% of the Pyroblast's damage; it strikes
-the host for 65% (was 55%) and its impact burns every other enemy within 8 yards (up to 4) for 40% (new); Phoenix
-Burn (30% of spell power over 6 sec) on every enemy the strike or impact hits (was the host alone). Pyroblast deals
-15% more to a Phoenix Burn target (kept).
+The rune: Fire Blast becomes Phoenix Strike (2 charges, 12 sec each, one at a time; instant, on the global
+cooldown): 100% of spell power to its target and 50% to every other enemy within 8 yards, each burning (Phoenix
+Burn, 30% of spell power over 6 sec), and 2 Phoenix Flames (4 at most): Pyroblast and Flamestrike instant. An
+instant Pyroblast burns its target; any Pyroblast deals 20% more to a burning enemy. An instant Flamestrike leaves a
+Phoenix Nest (6% of spell power a second, 6 sec; one at a time). A critical Fireball: the recharge 2 sec sooner (its expected
+value: the crit chance times 2 sec). The 6th instant: Ascension (8 sec): recharge twice as fast, Fireball becomes
+Phoenix Flight (instant, 60% of spell power to every enemy within 3 yards of a 10 yard path), Rebirth as it ends
+(100% to every enemy within 10 yards).
 
-Approximations (as today): the Hero 32 yards off; 5 enemies within 6 yards of the host; the path crosses 1 of the
-others (Broadwing 2, each of Ashen Flock's birds 1); Wild Flight visits 2; Rebirth and Phoenix Nest (where it lands)
-all 5
-(the Nest: 4 sec of its 6 the pack stays in it, the host alone all 6); Scorched Earth's trail holds half an enemy alone,
-1.5 in a pack. Flame Shock (29228) / Lava Burst (51505, a Hero's first rank from 55) cast when their option needs
-them. "Alone" = no other enemy within 8 yards of the host.
+Approximations: the pack is 5 enemies within 6 yards of the target, all in the impact, the Nest and Rebirth; a
+Phoenix Flight crosses 3 of them (alone, the target); Scorched Path's trail holds half an enemy alone, 1.5 in a
+pack. Phoenix Flames last long enough to be spent (they are, at once). Hot Streak's instant Pyroblasts are not
+modelled (the profile has no Hot Streak).
 """
 
 import data as D
-from runes._batch_d_caster import RuneDot, best_of, core, flamestrike, power, rune
+from runes._batch_d_caster import RuneDot, best_of, core, flamestrike, living_bomb, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 36, 'Phoenix Wake', 'damage', 'healer'
 SLOTS = [
-    ['Sun Talon', 'Broadwing', 'Ashen Flock', 'Flamekeeper', 'Lava Flock'],
-    ['Homeward Flame', 'Death Spiral', 'Wild Flight', 'Blazing Path', 'Hot Pursuit'],
-    ['Scorched Earth', 'Clinging Embers', 'Rebirth', 'Wildfire Return', 'Phoenix Nest'],
+    ['Third Talon', 'Broadwing', 'Searing Talon', 'Twin Phoenix', 'Hot Scorch'],
+    ['Spreading Burn', 'Nest Call', 'Living Flames', 'Cleaving Pyre', 'Eternal Flame'],
+    ['Long Ascension', 'Swift Ascension', 'Scorched Path', 'Endless Ascension', 'Healing Ashes'],
 ]
 
-# ---- the core (rework) ---------------------------------------------------------------------------------------
-EMBER_S, PHOENIX_HOST, PHOENIX_CROSS = 8.0, 0.5, 0.25
-IMPACT_SHARE, IMPACT_TARGETS = 0.4, 4
-PHOENIX_BURN_S, PHOENIX_BURN_POWER, BURNING_PYROBLAST = 6.0, 0.3, 1.15
-PHOENIX_SPEED, HOMEWARD_SPEED, DISTANCE = 20.0, 40.0, 32.0
-CROSS_TARGETS = 4
+# ---- the core (v3) --------------------------------------------------------------------------------------------
+STRIKE_CHARGES, THIRD_TALON_CHARGES, RECHARGE_S, FIREBALL_CUT_S = 2, 3, 12.0, 2.0
+STRIKE_POWER, STRIKE_SPLASH, STRIKE_FLAMES, FLAMES_MOST = 1.0, 0.5, 2, 4
+PHOENIX_BURN_S, PHOENIX_BURN_POWER, BURNING_PYROBLAST = 6.0, 0.3, 1.2
+NEST_SHARE, NEST_S = 0.06, 6
+ASCEND_AT, ASCENSION_S = 6, 8.0
+FLIGHT_POWER, FLIGHT_PACK_TARGETS, REBIRTH_POWER = 0.6, 3, 1.0
+TRAVEL_S = 32.0 / 20.0                                   # the dive: 32 yards at 20 a second
 # ---- the options ---------------------------------------------------------------------------------------------
-SUN_TALON = 1.35
-BROADWING_CROSS, BROADWING_IMPACT = 0.35, 0.5            # path 6 yd, crossing 35%, impact 50%
-FLOCK_BIRDS, FLOCK_SHARE, FLOCK_STEP, FLOCK_STACKS, FLOCK_S = 3, 0.4, 0.05, 3, 6.0   # 3 birds, 40% each
-FLAMEKEEPER = 1.35                                       # on your Flame Shock target: the strike 35% more
-LAVA_FLOCK_SHARE = 0.6                                   # Lava Burst on the host: a bird of 60% more
-HOMEWARD_S = 2.0
-SPIRAL_S, SPIRAL_SHARE = 2.0, 0.35
-WILD_FLIGHT_VISITS, WILD_FLIGHT_SHARE, WILD_FLIGHT_ALONE = 2, 0.4, 1.3
-BLAZING_PATH_POWER, BLAZING_PATH_TARGETS, BLAZING_ALONE = 0.4, 4, 1.25
-HOT_PURSUIT, HOT_PURSUIT_S = 1.3, 8.0                  # all the next phoenix's hits
-SCORCH_SHARE, SCORCH_TICKS, SCORCH_ON_TRAIL, PACK_SCORCH_ON_TRAIL = 0.12, 4, 0.5, 1.5
-CLINGING_SHARE, CLINGING_S = 0.4, 6.0
-REBIRTH_SHARE, REBIRTH_TARGETS = 0.3, 5
-# Wildfire Return: spreads Flame Shock; alone the strike 35% more
-WILDFIRE_TARGETS, WILDFIRE_ALONE, WILDFIRE_IMPACT = 4, 1.35, 1.3
-PYRE_SHARE, PYRE_S, PYRE_TARGETS, PACK_PYRE_TICKS = 0.06, 6, 5, 4
+BROADWING_SPLASH, SEARING_TALON, SEARING_TALON_S, TWIN_SHARE, HOT_SCORCH_EVERY = 0.75, 1.25, 8.0, 0.5, 10.0
+NEST_CALL_POWER, LIVING_FLAMES_TARGETS, PYRE_OTHERS, PYRE_SHARE = 0.6, 2, 2, 0.5
+LONG_ASCENSION_S, SWIFT_ASCEND_AT, ENDLESS_STEP_S, ENDLESS_MOST_S = 12.0, 4, 1.0, 6.0
+SCORCH_SHARE, SCORCH_TICKS, SCORCH_ON_TRAIL, PACK_SCORCH_ON_TRAIL = 0.15, 4, 0.5, 1.5
 
-PYROBLAST, FIRE_BLAST, SCORCH, FLAMESTRIKE = D.rank_at(11366), D.rank_at(2136), D.rank_at(2948), D.rank_at(2120)
-FLAME_SHOCK, LAVA_BURST = D.rank_at(8050), D.rank_at(51505)
+FIREBALL, PYROBLAST, FIRE_BLAST = D.rank_at(133), D.rank_at(11366), D.rank_at(2136)
+SCORCH, FLAMESTRIKE = D.rank_at(2948), D.rank_at(2120)
 
 
 def simulate(sim, picks):
@@ -71,174 +63,185 @@ def play(sim, picks, strategy):
     pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
     n = sim.target.count
     pack = n > 1
-    alone = not pack
     sp = sim.p.spell_power
+    crit = sim.p.spell_crit
     st = sim.state
-    st.update(ember=None, ember_until=0.0, burn_until=0.0, fs=0.0, flock=0, flock_until=0.0, shock_until={},
-              lava=False)
+    most = THIRD_TALON_CHARGES if pick(0, 'Third Talon') else STRIKE_CHARGES
+    st.update(charges=most, progress=0.0, last=0.0, flames=0, eternal=0.0, rising=0, ascend_until=0.0, grown=0.0,
+              burn_until=0.0, talon_until=0.0, fs=0.0, hot_scorch=-99.0, bombs_until=0.0, nest=0)
     burn = RuneDot(sim, 'Phoenix Burn', 'fire', can_crit=False)
-    clinging = RuneDot(sim, 'Clinging Embers', 'fire')
-    shock_needed = pick(0, 'Flamekeeper') or pick(2, 'Wildfire Return')
+    ascend_at = SWIFT_ASCEND_AT if pick(2, 'Swift Ascension') else ASCEND_AT
 
-    def flight_hit(source, amount, targets=1, key='A'):
-        dealt = rune(sim, source, amount, 'fire', targets=targets)
-        if pick(2, 'Clinging Embers') and dealt:
-            clinging.add(key, amount * CLINGING_SHARE, CLINGING_S, targets=targets)
+    def ascended():
+        return st['ascend_until'] > sim.t + 1e-9
 
-    def shocked(key):
-        return st['shock_until'].get(key, -1) > sim.t
+    def recharge():
+        """Phoenix Strike's charges, one at a time, twice as fast in Ascension (its time counted lazily)."""
+        dt = sim.t - st['last']
+        st['last'] = sim.t
+        if st['charges'] >= most:
+            st['progress'] = 0.0
+            return
+        st['progress'] += dt * (2.0 if ascended() else 1.0)
+        while st['progress'] >= RECHARGE_S and st['charges'] < most:
+            st['progress'] -= RECHARGE_S
+            st['charges'] += 1
+        if st['charges'] >= most:
+            st['progress'] = 0.0
 
-    def release(pyro):
-        flock = pick(0, 'Ashen Flock')
-        birds = FLOCK_BIRDS if flock else 1
-        share = FLOCK_SHARE if flock else 1.0
-        shares = [share] * birds
-        if pick(0, 'Lava Flock') and st['lava']:
-            shares.append(LAVA_FLOCK_SHARE)
-        st['lava'] = False
-        broad = pick(0, 'Broadwing')
-        cross = pyro * (BROADWING_CROSS if broad else PHOENIX_CROSS)
-        impact = pyro * (BROADWING_IMPACT if broad else IMPACT_SHARE)
-        speed = HOMEWARD_SPEED if pick(1, 'Homeward Flame') else PHOENIX_SPEED
-        travel = DISTANCE / speed
-        bonus = SUN_TALON if pick(0, 'Sun Talon') else 1.0
-        pursuit = 1.0
-        if pick(0, 'Flamekeeper') and shocked('A'):
-            bonus *= FLAMEKEEPER
-        if sim.aura('Hot Pursuit'):
-            sim.remove('Hot Pursuit')
-            bonus *= HOT_PURSUIT
-            pursuit = HOT_PURSUIT
-            cross *= HOT_PURSUIT
-            impact *= HOT_PURSUIT
-        if pick(2, 'Wildfire Return') and pack and shocked('A'):
-            impact *= WILDFIRE_IMPACT
-        if alone:
-            if pick(1, 'Wild Flight'):
-                bonus *= WILD_FLIGHT_ALONE
-            if pick(1, 'Blazing Path'):
-                bonus *= BLAZING_ALONE
-            if pick(2, 'Wildfire Return') and shocked('A'):
-                bonus *= WILDFIRE_ALONE
-        crossed = ((2 if broad else 1) if pack else 0)
-        others = min(IMPACT_TARGETS, n - 1)
-
-        def strike(sim):
-            for sh in shares:
-                if crossed:
-                    flight_hit('Phoenix (crossing)', cross * sh, targets=min(crossed, CROSS_TARGETS, n - 1),
-                               key='cross')
-                if pick(1, 'Blazing Path') and pack and st['fs'] > sim.t:
-                    rune(sim, 'Blazing Path', sp * BLAZING_PATH_POWER * sh, 'fire',
-                         targets=min(BLAZING_PATH_TARGETS, n), can_crit=False)
-                flight_hit('Phoenix', pyro * PHOENIX_HOST * sh * bonus)
-                if others:
-                    flight_hit('Phoenix (impact)', impact * sh, targets=others, key='impact')
-            burn.add('A', sp * PHOENIX_BURN_POWER, PHOENIX_BURN_S)
-            if others:
-                burn.add('impact', sp * PHOENIX_BURN_POWER, PHOENIX_BURN_S, targets=others)
+    def lay_burn(targets=1, key='A'):
+        burn.add(key, sp * PHOENIX_BURN_POWER, PHOENIX_BURN_S, targets=targets)
+        if key == 'A':
             st['burn_until'] = sim.t + PHOENIX_BURN_S
-            after = 0.0
-            if pick(1, 'Death Spiral'):
-                after = SPIRAL_S
-                sim.at(SPIRAL_S, lambda s: [flight_hit('Phoenix (spiral)', pyro * SPIRAL_SHARE * sh * pursuit)
-                                            for sh in shares])
-            elif pick(1, 'Wild Flight') and pack:
-                visits = min(WILD_FLIGHT_VISITS, n - 1)
-                after = visits * 6.0 / speed
-                sim.at(after, lambda s: [flight_hit('Phoenix (visits)', pyro * WILD_FLIGHT_SHARE * sh * pursuit,
-                                                    targets=visits, key='visit') for sh in shares])
-            sim.at(after, lands)
 
-        def lands(sim):
-            if flock:
-                st['flock'] = min(FLOCK_STACKS, (st['flock'] if st['flock_until'] > sim.t else 0) + birds)
-                st['flock_until'] = sim.t + FLOCK_S
-            if pick(1, 'Homeward Flame'):
-                sim.reduce_cooldown('Fire Blast', HOMEWARD_S)
-            if pick(2, 'Rebirth'):
-                rune(sim, 'Rebirth', pyro * REBIRTH_SHARE, 'fire', targets=min(REBIRTH_TARGETS, n))
-            if pick(2, 'Wildfire Return') and pack and shocked('A'):
-                for i in range(WILDFIRE_TARGETS if n > 1 else 0):
-                    if not shocked('T%d' % i):
-                        flame_shock_dot('T%d' % i)
-            if pick(2, 'Phoenix Nest'):
-                for i in range(1, PYRE_S + 1):
-                    on = min(PYRE_TARGETS, n) if (not pack or i <= PACK_PYRE_TICKS) else 1
-                    sim.at(float(i), lambda s, on=on: rune(s, 'Phoenix Nest', pyro * PYRE_SHARE, 'fire', targets=on))
+    def add_flames(count):
+        st['flames'] = min(FLAMES_MOST, st['flames'] + count)
 
-        if pick(2, 'Scorched Earth'):
-            on = PACK_SCORCH_ON_TRAIL if pack else SCORCH_ON_TRAIL
-            for i in range(1, SCORCH_TICKS + 1):
-                sim.at(travel + i - 0.5, lambda s: rune(s, 'Scorched Earth', pyro * SCORCH_SHARE, 'fire', targets=on))
-        sim.at(travel, strike)
+    # ---- Ascension -----------------------------------------------------------------------------------------------
+    def ascend():
+        st['rising'] = 0
+        st['grown'] = 0.0
+        st['ascend_until'] = sim.t + (LONG_ASCENSION_S if pick(2, 'Long Ascension') else ASCENSION_S)
+        sim.at(st['ascend_until'] - sim.t, form_ends)
 
-    # ---- the Hero's spells -------------------------------------------------------------------------------------
-    def pyroblast(sim):
+    def form_ends(sim):
+        if st['ascend_until'] > sim.t + 1e-6:
+            sim.at(st['ascend_until'] - sim.t, form_ends)          # Endless Ascension moved its end
+            return
+        recharge()
+        st['ascend_until'] = 0.0
+        rune(sim, 'Rebirth', sp * REBIRTH_POWER, 'fire', targets=n)
+
+    def instant():
+        if ascended():
+            if pick(2, 'Endless Ascension') and st['grown'] < ENDLESS_MOST_S:
+                st['grown'] += ENDLESS_STEP_S
+                st['ascend_until'] += ENDLESS_STEP_S
+            return
+        st['rising'] += 1
+        if st['rising'] >= ascend_at:
+            recharge()
+            ascend()
+
+    def living_flames(targets):
+        if st['bombs_until'] <= sim.t + 1e-9:
+            ends = sim.t
+            for _ in range(targets):
+                ends = living_bomb(sim, n)
+            st['bombs_until'] = ends
+
+    # ---- the Hero's spells ---------------------------------------------------------------------------------------
+    def phoenix_strike(sim):
+        recharge()
+        st['charges'] -= 1
+        others = n - 1
+        splash = BROADWING_SPLASH if pick(0, 'Broadwing') else STRIKE_SPLASH
+        birds = [1.0] + ([TWIN_SHARE] if pick(0, 'Twin Phoenix') else [])
+
+        def impact(sim):
+            for share in birds:
+                rune(sim, 'Phoenix Strike', sp * STRIKE_POWER * share, 'fire')
+                if others:
+                    rune(sim, 'Phoenix Strike (impact)', sp * STRIKE_POWER * splash * share, 'fire', targets=others)
+            lay_burn()
+            if others:
+                lay_burn(others, 'impact')
+
+        sim.at(TRAVEL_S, impact)
+        add_flames(STRIKE_FLAMES)
+        if pick(0, 'Searing Talon'):
+            st['talon_until'] = sim.t + SEARING_TALON_S
+
+    def pyroblast(sim, quick):
         amount = power(sim, D.effect(PYROBLAST, 0), D.coefficient(PYROBLAST))
         if rune_on and st['burn_until'] > sim.t:
             amount *= BURNING_PYROBLAST
+        if st['talon_until'] > sim.t:
+            amount *= SEARING_TALON
         dealt = core(sim, 'Pyroblast', amount, 'fire')
         tick = power(sim, D.effect(PYROBLAST, 1), D.coefficient(PYROBLAST, 'dot')) * sim.spell_land()
         for i in range(1, 5):
             sim.at(3.0 * i, lambda s: core(s, 'Pyroblast', tick, 'fire', kind='dot'))
+        if not quick:
+            return
+        lay_burn()
+        if pick(1, 'Spreading Burn') and pack:
+            lay_burn(n - 1, 'impact')
+        if pick(1, 'Cleaving Pyre') and pack:
+            rune(sim, 'Cleaving Pyre', dealt * PYRE_SHARE, 'fire', targets=min(PYRE_OTHERS, n - 1), can_crit=False)
+        if pick(1, 'Living Flames'):
+            living_flames(1)
+        if pick(1, 'Eternal Flame'):
+            st['eternal'] += crit
+            if st['eternal'] >= 1.0:
+                st['eternal'] -= 1.0
+                add_flames(1)
+        instant()
+
+    def instant_flamestrike(sim):
+        st['fs'] = flamestrike(sim, n)
+        # One Nest at a time: a new one takes the last one's place (no Nest Call for the one replaced).
+        st['nest'] += 1
+        nest = st['nest']
+
+        def nest_tick(s, last):
+            if st['nest'] != nest:
+                return
+            rune(s, 'Phoenix Nest', sp * NEST_SHARE, 'fire', targets=n, can_crit=False)
+            if last and pick(1, 'Nest Call'):
+                rune(s, 'Nest Call', sp * NEST_CALL_POWER, 'fire', targets=n, can_crit=False)
+
+        for i in range(1, NEST_S + 1):
+            sim.at(float(i), nest_tick, i == NEST_S)
+        if pick(1, 'Living Flames'):
+            living_flames(min(LIVING_FLAMES_TARGETS, n))
+        instant()
+
+    def phoenix_flight(sim):
+        rune(sim, 'Phoenix Flight', sp * FLIGHT_POWER, 'fire', targets=min(FLIGHT_PACK_TARGETS, n))
+        if pick(2, 'Scorched Path'):
+            on = PACK_SCORCH_ON_TRAIL if pack else SCORCH_ON_TRAIL
+            for i in range(1, SCORCH_TICKS + 1):
+                sim.at(float(i), lambda s: rune(s, 'Scorched Path', sp * SCORCH_SHARE, 'fire', targets=on,
+                                                can_crit=False))
+
+    def fireball(sim):
+        core(sim, 'Fireball', power(sim, D.effect(FIREBALL, 0), D.coefficient(FIREBALL)), 'fire')
         if rune_on:
-            st['ember'], st['ember_until'] = dealt, sim.t + EMBER_S
+            recharge()
+            if st['charges'] < most:
+                st['progress'] += crit * FIREBALL_CUT_S
 
     def fire_blast(sim):
         core(sim, 'Fire Blast', power(sim, D.effect(FIRE_BLAST, 0), D.coefficient(FIRE_BLAST)), 'fire')
-        if rune_on and st['ember'] is not None and st['ember_until'] > sim.t:
-            pyro = st['ember'] * sim.spell_land()
-            st['ember'] = None
-            release(pyro)
 
     def scorch(sim):
         core(sim, 'Scorch', power(sim, D.effect(SCORCH, 0), D.coefficient(SCORCH)), 'fire')
-        if pick(1, 'Hot Pursuit') and st['ember'] is not None and st['ember_until'] > sim.t:
-            sim.apply('Hot Pursuit', HOT_PURSUIT_S)
-
-    def flame_shock_dot(key):
-        tick = power(sim, D.effect(FLAME_SHOCK, 1), D.coefficient(FLAME_SHOCK, 'dot')) * sim.spell_land()
-        st['shock_until'][key] = sim.t + D.duration(FLAME_SHOCK)
-        for i in range(1, 7):
-            sim.at(3.0 * i, lambda s: core(s, 'Flame Shock', tick, 'fire', kind='dot'))
-
-    def flame_shock(sim):
-        core(sim, 'Flame Shock', power(sim, D.effect(FLAME_SHOCK, 0), D.coefficient(FLAME_SHOCK)), 'fire')
-        flame_shock_dot('A')
-
-    def lava_burst(sim):
-        core(sim, 'Lava Burst', power(sim, D.effect(LAVA_BURST, 0), D.coefficient(LAVA_BURST)), 'fire')
-        if st['ember'] is not None and st['ember_until'] > sim.t:
-            st['lava'] = True
-
-    def pyro_cast(spend=True):
-        cast = D.cast_time(PYROBLAST)
-        if st['flock_until'] > sim.t and st['flock']:
-            cast *= 1.0 - FLOCK_STEP * st['flock']
-        if spend:
-            st['flock'], st['flock_until'] = 0, 0.0
-        return cast
+        if pick(0, 'Hot Scorch') and sim.t - st['hot_scorch'] >= HOT_SCORCH_EVERY:
+            st['hot_scorch'] = sim.t
+            add_flames(1)
 
     def rotation(sim):
-        ember = st['ember'] is not None and st['ember_until'] > sim.t + 1e-9
-        if strategy == 'flamestrike' and st['fs'] <= sim.t + 1e-9:
-            def fs(sim):
-                st['fs'] = flamestrike(sim, n)
-            return lambda: sim.use('Flamestrike', fs, cast=D.cast_time(FLAMESTRIKE))
-        if shock_needed and not shocked('A') and sim.ready('Flame Shock'):
-            return lambda: sim.use('Flame Shock', flame_shock, cooldown=D.cooldown(FLAME_SHOCK))
-        if sim.ready('Fire Blast') and (not rune_on or ember):
-            if pick(1, 'Hot Pursuit') and ember and not sim.aura('Hot Pursuit'):
-                return lambda: sim.use('Scorch', scorch, cast=D.cast_time(SCORCH))
-            if pick(0, 'Lava Flock') and ember and not st['lava'] and sim.ready('Lava Burst'):
-                return lambda: sim.use('Lava Burst', lava_burst, cast=D.cast_time(LAVA_BURST),
-                                       cooldown=D.cooldown(LAVA_BURST))
-            return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
-        if rune_on and not ember:
-            cast = sim.hasted(pyro_cast(False))
-            if sim.cooldown_left('Fire Blast') <= cast + sim.gcd():
-                return lambda: sim.use('Pyroblast', pyroblast, cast=pyro_cast())
-        return lambda: sim.use('Scorch', scorch, cast=D.cast_time(SCORCH))
+        if not rune_on:
+            if strategy == 'flamestrike' and st['fs'] <= sim.t + 1e-9:
+                def fs(sim):
+                    st['fs'] = flamestrike(sim, n)
+                return lambda: sim.use('Flamestrike', fs, cast=D.cast_time(FLAMESTRIKE))
+            if sim.ready('Fire Blast'):
+                return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
+            return lambda: sim.use('Fireball', fireball, cast=D.cast_time(FIREBALL))
+        recharge()
+        if st['flames']:
+            st['flames'] -= 1
+            if strategy == 'flamestrike':
+                return lambda: sim.use('Flamestrike', instant_flamestrike)
+            return lambda: sim.use('Pyroblast', lambda s: pyroblast(s, True))
+        if st['charges'] > 0:
+            return lambda: sim.use('Phoenix Strike', phoenix_strike)
+        if ascended():
+            return lambda: sim.use('Phoenix Flight', phoenix_flight)
+        if pick(0, 'Hot Scorch') and sim.t - st['hot_scorch'] >= HOT_SCORCH_EVERY:
+            return lambda: sim.use('Scorch', scorch, cast=D.cast_time(SCORCH))
+        return lambda: sim.use('Fireball', fireball, cast=D.cast_time(FIREBALL))
 
     sim.run(rotation)

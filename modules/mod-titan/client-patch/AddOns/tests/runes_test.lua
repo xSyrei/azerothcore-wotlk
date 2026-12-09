@@ -250,7 +250,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
 -- builds naming real options.
 for id, firsts in pairs({ [34] = { "Accelerated Thought", "Focused Intention", "Unbound Mind" },
-    [36] = { "Sun Talon", "Homeward Flame", "Scorched Earth" },
+    [36] = { "Third Talon", "Spreading Burn", "Long Ascension" },
     [37] = { "Wandering Star", "Astral Focus", "Supernova" },
     [38] = { "Steady Light", "Rising Star", "Final Benediction" },
     [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },

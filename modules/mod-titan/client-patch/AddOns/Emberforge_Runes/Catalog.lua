@@ -949,76 +949,74 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Fire)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_PhoenixWake",
-      keywords = "mage fire pyroblast fire blast phoenix ember bird burn trail flock flame shock lava burst " ..
-          "flamestrike scorch nest impact",
-      slots = { "Phoenix", "Flight", "Wake" },
-      builtFrom = "Pyroblast",
-      spentWith = "Fire Blast",
-      resource = "A Phoenix Ember, 8 sec",
-      core = "A Pyroblast that hits leaves a Phoenix Ember on its target for 8 sec. Only one Ember exists at a " ..
-          "time: a new Pyroblast hit moves it. Fire Blast on the Ember's target uses it up and calls a phoenix: it " ..
-          "appears high behind you and dives onto that enemy at 20 yards a second. On the way it burns up to 4 " ..
-          "enemies it flies over for 25% of that Pyroblast's damage each. It strikes its target for 50%, and up to " ..
-          "4 other enemies within 8 yards of the target for 40%. Every enemy that strike hits catches Phoenix Burn: " ..
-          "30% of your Fire spell power over 6 sec. Your Pyroblast deals 15% more to an enemy with your Phoenix " ..
-          "Burn. If the phoenix flies over your Flame Shock target, it erupts for 20% of your Fire spell power on " ..
-          "up to 3 enemies within 6 yards (once per phoenix). \"Alone\" below means no other enemy within 8 yards " ..
-          "of the phoenix's target.",
-      loop = "Pyroblast an enemy, then Fire Blast it to send the phoenix; Pyroblast hits harder on burning enemies.",
+      keywords = "mage fire pyroblast fire blast phoenix strike flames ascension flight rebirth burn nest " ..
+          "flamestrike scorch fireball living bomb instant charges form",
+      slots = { "Strike", "Flames", "Ascension" },
+      builtFrom = "Phoenix Strike",
+      spentWith = "Pyroblast and Flamestrike",
+      resource = "Phoenix Flames, up to 4",
+      core = "Fire Blast becomes Phoenix Strike. It holds 2 charges and each recharges in 12 sec, one at a time. " ..
+          "Phoenix Strike calls a phoenix that dives from behind you onto your target: 100% of your Fire spell " ..
+          "power to it and 50% to every other enemy within 8 yards, and every enemy it hits catches Phoenix Burn " ..
+          "(30% of your spell power over 6 sec). Each Phoenix Strike gives you 2 Phoenix Flames (4 at most): " ..
+          "your next Pyroblast or Flamestrike is instant, a Flame each. An instant Pyroblast lays Phoenix Burn " ..
+          "on its target, and your Pyroblast deals 20% more to an enemy with your Phoenix Burn. An instant " ..
+          "Flamestrike leaves a Phoenix Nest where it lands: 6% of your spell power every second to every enemy " ..
+          "within 6 yards, for 6 sec. A critical Fireball brings Phoenix Strike's next charge 2 sec sooner. " ..
+          "Every 6th instant Pyroblast or Flamestrike, you ascend and become the phoenix for 8 sec: Phoenix " ..
+          "Strike recharges twice as fast, and Fireball becomes Phoenix Flight, an instant surge 10 yards ahead " ..
+          "that deals 60% of your spell power to every enemy within 3 yards of your path (usable while moving). " ..
+          "As Ascension ends, you burst in Rebirth: 100% of your spell power to every enemy within 10 yards. Any " ..
+          "instant Pyroblast counts, Hot Streak's too.",
+      loop = "Phoenix Strike, then the two instant Pyroblasts (or Flamestrikes on a pack); Fireball while it " ..
+          "recharges. Every 6th instant, become the phoenix and Phoenix Flight through the pack.",
       mods = {
-        { name = "Sun Talon",
-          text = "The phoenix's strike on its target deals 35% more: about 68% of the Pyroblast's damage instead of " ..
-              "50%." },
+        { name = "Third Talon",
+          text = "Phoenix Strike holds 3 charges instead of 2." },
         { name = "Broadwing",
-          text = "The phoenix's path is 6 yards wide instead of 3. Enemies it flies over take 35% of the " ..
-              "Pyroblast's damage instead of 25%, and enemies near its target 50% instead of 40%." },
-        { name = "Ashen Flock",
-          text = "Three smaller phoenixes dive instead of one, each dealing 40% of the usual damage (120% in all). " ..
-              "Each one that ends its flight makes your next Pyroblast cast 5% faster, up to 15%, for 6 sec." },
-        { name = "Flamekeeper",
-          text = "If the Ember's target has your Flame Shock, the phoenix strikes it for 35% more." },
-        { name = "Lava Flock",
-          text = "A Lava Burst hit on the Ember's target adds one more, smaller phoenix to the next dive, dealing " ..
-              "60% of the usual damage (once for each Ember)." },
-        { name = "Homeward Flame",
-          text = "The phoenix flies twice as fast, 40 yards a second. When its flight ends, your Fire Blast's " ..
-              "cooldown is 2 sec shorter." },
-        { name = "Death Spiral",
-          text = "After its strike, the phoenix circles its target for 2 sec, then strikes it again for 35% of the " ..
-              "Pyroblast's damage." },
-        { name = "Wild Flight",
-          text = "After its strike, the phoenix swoops through up to 2 other enemies within 10 yards of its target, " ..
-              "striking each for 40% of the Pyroblast's damage. Alone, its strike deals 30% more." },
-        { name = "Blazing Path",
-          text = "The first time each phoenix flies through your Flamestrike, it deals 40% of your Fire spell power " ..
-              "to up to 4 enemies in it. Alone, its strike deals 25% more." },
-        { name = "Hot Pursuit",
-          text = "A Scorch hit on the Ember's target makes every hit of your next phoenix deal 30% more (lasts 8 " ..
-              "sec)." },
-        { name = "Scorched Earth",
-          text = "The phoenix leaves a trail of fire that lasts 4 sec: each second, up to 5 enemies on it burn for " ..
-              "12% of the Pyroblast's damage. Standing on several patches still burns once." },
-        { name = "Clinging Embers",
-          text = "Every enemy the phoenix hits also burns for 40% of that hit over 6 sec. A new burn adds to what " ..
-              "is left of the last." },
-        { name = "Rebirth",
-          text = "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's damage on up to 5 enemies " ..
-              "within 6 yards of it. Ashen Flock's three phoenixes burst only once." },
-        { name = "Wildfire Return",
-          text = "When the phoenix's flight ends, your Flame Shock on its target spreads to up to 4 enemies within " ..
-              "8 yards. Its hits on enemies near its target deal 30% more to those with your Flame Shock. Alone, " ..
-              "its strike on a Flame Shocked target deals 35% more." },
-        { name = "Phoenix Nest",
-          text = "When the phoenix's flight ends, it leaves a nest of fire for 6 sec: each second, up to 5 enemies " ..
-              "within 6 yards of it take 6% of the Pyroblast's damage." },
+          text = "The phoenix's impact reaches every enemy within 12 yards of its target instead of 8, for 75% " ..
+              "of your spell power instead of 50%." },
+        { name = "Searing Talon",
+          text = "Phoenix Strike sears its target for 8 sec: your Pyroblasts deal 25% more to it." },
+        { name = "Twin Phoenix",
+          text = "A second, smaller phoenix dives a moment after the first, for half its damage. Each enemy " ..
+              "still catches Phoenix Burn once." },
+        { name = "Hot Scorch",
+          text = "A Scorch hit gives you a Phoenix Flame, once every 10 sec." },
+        { name = "Spreading Burn",
+          text = "An instant Pyroblast also lays Phoenix Burn on every enemy within 8 yards of its target." },
+        { name = "Nest Call",
+          text = "As your Phoenix Nest burns out, it erupts: 60% of your spell power as Fire to every enemy " ..
+              "within 8 yards of it." },
+        { name = "Living Flames",
+          text = "An instant Pyroblast plants your Living Bomb on its target. An instant Flamestrike plants it " ..
+              "on up to 2 enemies within 8 yards of where it lands." },
+        { name = "Cleaving Pyre",
+          text = "An instant Pyroblast also strikes up to 2 other enemies within 8 yards of its target for 50% " ..
+              "of its damage." },
+        { name = "Eternal Flame",
+          text = "A critical instant Pyroblast gives you back a Phoenix Flame." },
+        { name = "Long Ascension",
+          text = "Ascension lasts 12 sec instead of 8." },
+        { name = "Swift Ascension",
+          text = "Every 4th instant Pyroblast or Flamestrike calls Ascension instead of every 6th." },
+        { name = "Scorched Path",
+          text = "Phoenix Flight leaves a trail of fire for 4 sec: each second, every enemy on it burns for 15% " ..
+              "of your spell power." },
+        { name = "Endless Ascension",
+          text = "Each instant Pyroblast or Flamestrike in Ascension makes it last 1 sec longer, up to 6 sec " ..
+              "more." },
+        { name = "Healing Ashes",
+          text = "Rebirth heals you for 3% of your health for each enemy it hits, up to 30%. Each Phoenix Flight " ..
+              "heals you for 3%." },
       },
       builds = {
-        { name = "The Sun", mods = { "Sun Talon", "Homeward Flame", "Scorched Earth" },
-          text = "One fast, hard-hitting phoenix that leaves a trail of fire behind it." },
-        { name = "The Pyre", mods = { "Broadwing", "Death Spiral", "Clinging Embers" },
-          text = "A wide phoenix that strikes its target twice and leaves everything it hits burning." },
-        { name = "The Flock", mods = { "Ashen Flock", "Wild Flight", "Rebirth" },
-          text = "Three phoenixes that swoop through nearby enemies and burst where they land." },
+        { name = "The Firestorm", mods = { "Twin Phoenix", "Nest Call", "Swift Ascension" },
+          text = "Flamestrike into nests that erupt, and the phoenix form often." },
+        { name = "The Pyre", mods = { "Searing Talon", "Cleaving Pyre", "Long Ascension" },
+          text = "Hard instant Pyroblasts that cleave, and a long phoenix form." },
+        { name = "The Eternal", mods = { "Third Talon", "Eternal Flame", "Endless Ascension" },
+          text = "More Flames, and a phoenix form that keeps going." },
       },
     },
     { id = 37,

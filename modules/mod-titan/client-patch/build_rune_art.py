@@ -1173,58 +1173,54 @@ BUILT = {
         ],
     },
     36: {
-        'core': '**Pyroblast** leaves a **Phoenix Ember** on its target for **8 sec**. **Fire Blast** on that enemy '
-                'calls a **phoenix** that dives from behind you onto it, burning the enemies it flies over, striking '
-                "it for **50%** of the Pyroblast's damage and enemies near it for **40%**. Everything it strikes "
-                'catches **Phoenix Burn**.',
-        'slots': ['Phoenix', 'Flight', 'Wake'],
-        'asks': ['How strong the phoenix is', 'How the phoenix flies', 'What it leaves when its flight ends'],
+        'core': '**Fire Blast** becomes **Phoenix Strike**: **2 charges**, a phoenix that dives onto your target '
+                'for **100%** of your spell power and **50%** to every enemy near it, all of them burning, and **2 '
+                'Phoenix Flames**: your next **Pyroblast** or **Flamestrike** is **instant**. Instant Pyroblasts '
+                'burn their target; instant Flamestrikes leave a **Phoenix Nest**. Every **6th** instant one, you '
+                '**become the phoenix** for **8 sec**: Fireball becomes **Phoenix Flight**, and you burst in '
+                '**Rebirth** as it ends.',
+        'slots': ['Strike', 'Flames', 'Ascension'],
+        'asks': ['How Phoenix Strike hits', 'What your instant spells do', 'How the phoenix form plays'],
         'texts': [
-            "The phoenix's strike on its target deals 35% more: about 68% of the Pyroblast's damage instead of 50%.",
-            "The phoenix's path is 6 yards wide instead of 3. Enemies it flies over take 35% of the Pyroblast's "
-            'damage instead of 25%, and enemies near its target 50% instead of 40%.',
-            'Three smaller phoenixes dive instead of one, each dealing 40% of the usual damage (120% in all). Each '
-            'one that ends its flight makes your next Pyroblast cast 5% faster, up to 15%, for 6 sec.',
-            "If the Ember's target has your Flame Shock, the phoenix strikes it for 35% more.",
-            "A Lava Burst hit on the Ember's target adds one more, smaller phoenix to the next dive, dealing 60% of "
-            'the usual damage (once for each Ember).',
-            "The phoenix flies twice as fast, 40 yards a second. When its flight ends, your Fire Blast's cooldown is "
-            '2 sec shorter.',
-            'After its strike, the phoenix circles its target for 2 sec, then strikes it again for 35% of the '
-            "Pyroblast's damage.",
-            'After its strike, the phoenix swoops through up to 2 other enemies within 10 yards of its target, '
-            "striking each for 40% of the Pyroblast's damage. Alone, its strike deals 30% more.",
-            'The first time each phoenix flies through your Flamestrike, it deals 40% of your Fire spell power to '
-            'every enemy in it. Alone, its strike deals 25% more.',
-            "A Scorch hit on the Ember's target makes every hit of your next phoenix deal 30% more (lasts 8 sec).",
-            'The phoenix leaves a trail of fire that lasts 4 sec: each second, every enemy on it burns for 12% of '
-            "the Pyroblast's damage. Standing on several patches still burns once.",
-            'Every enemy the phoenix hits also burns for 40% of that hit over 6 sec. A new burn adds to what is left '
-            'of the last.',
-            "When the phoenix's flight ends, it bursts for 30% of the Pyroblast's damage on every enemy within 6 "
-            "yards of it. Ashen Flock's three phoenixes burst only once.",
-            "When the phoenix's flight ends, your Flame Shock on its target spreads to every enemy within 8 "
-            'yards. Its hits on enemies near its target deal 30% more to those with your Flame Shock. Alone, its '
-            'strike on a Flame Shocked target deals 35% more.',
-            "When the phoenix's flight ends, it leaves a nest of fire for 6 sec: each second, every enemy within 6 "
-            "yards of it takes 6% of the Pyroblast's damage.",
+            'Phoenix Strike holds 3 charges instead of 2.',
+            "The phoenix's impact reaches every enemy within 12 yards of its target instead of 8, for 75% of your "
+            'spell power instead of 50%.',
+            'Phoenix Strike sears its target for 8 sec: your Pyroblasts deal 25% more to it.',
+            'A second, smaller phoenix dives a moment after the first, for half its damage. Each enemy still '
+            'catches Phoenix Burn once.',
+            'A Scorch hit gives you a Phoenix Flame, once every 10 sec.',
+            'An instant Pyroblast also lays Phoenix Burn on every enemy within 8 yards of its target.',
+            'As your Phoenix Nest burns out, it erupts: 60% of your spell power as Fire to every enemy within 8 '
+            'yards of it.',
+            'An instant Pyroblast plants your Living Bomb on its target. An instant Flamestrike plants it on up to '
+            '2 enemies within 8 yards of where it lands.',
+            'An instant Pyroblast also strikes up to 2 other enemies within 8 yards of its target for 50% of its '
+            'damage.',
+            'A critical instant Pyroblast gives you back a Phoenix Flame.',
+            'Ascension lasts 12 sec instead of 8.',
+            'Every 4th instant Pyroblast or Flamestrike calls Ascension instead of every 6th.',
+            'Phoenix Flight leaves a trail of fire for 4 sec: each second, every enemy on it burns for 15% of your '
+            'spell power.',
+            'Each instant Pyroblast or Flamestrike in Ascension makes it last 1 sec longer, up to 6 sec more.',
+            'Rebirth heals you for 3% of your health for each enemy it hits, up to 30%. Each Phoenix Flight heals '
+            'you for 3%.',
         ],
         'abilities': [
             'Talon',
             'Broadwing',
-            'Flock',
-            'Flame Shock',
-            'Lava Burst',
-            'Homeward',
-            'Spiral',
-            'Wild',
-            'Flamestrike',
+            'Talon',
+            'Twin',
             'Scorch',
-            'Trail',
-            'Embers',
-            'Rebirth',
-            'Flame Shock',
+            'Burn',
             'Nest',
+            'Living Bomb',
+            'Pyre',
+            'Flame',
+            'Ascension',
+            'Ascension',
+            'Flight',
+            'Ascension',
+            'Rebirth',
         ],
         'icons': [
             'M4 4l6 6M10 4v6H4M20 20l-6-6M14 20v-6h6',
