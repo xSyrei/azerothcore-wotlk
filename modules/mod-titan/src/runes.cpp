@@ -24305,9 +24305,12 @@ class spell_titan_rune_fel_tempest : public SpellScript
     void Cast()
     {
         Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        if (player && player->HasAura(SPELL_RUNE_FEL_TEMPEST))
-            FelTempestCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetExplTargetUnit(),
-                !GetSpell()->IsTriggered());
+        if (!player || !player->HasAura(SPELL_RUNE_FEL_TEMPEST))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        Trace(player, Acore::StringFormat("Fel Tempest saw {} (first rank {}), triggered flags {:#x}",
+            GetSpellInfo()->Id, first, uint32(GetSpell()->GetTriggeredCastFlags())));
+        FelTempestCast(player, first, GetExplTargetUnit(), !GetSpell()->IsTriggered());
     }
 
     void Hit()
@@ -26600,6 +26603,10 @@ public:
     {
         if (!spell->IsTriggered() && player->HasAura(SPELL_RUNE_SPELLBLADE))
             BladeSpellCast(player, spell);
+        // .runedebug: every cast of a Hero with the Fel Tempest, scripted or not (which spell the storms miss).
+        if (player->HasAura(SPELL_RUNE_FEL_TEMPEST))
+            Trace(player, Acore::StringFormat("cast {} ({}), triggered flags {:#x}", spell->GetSpellInfo()->Id,
+                spell->GetSpellInfo()->SpellName[0], uint32(spell->GetTriggeredCastFlags())));
     }
 
     void OnPlayerUpdate(Player* player, uint32 diff) override

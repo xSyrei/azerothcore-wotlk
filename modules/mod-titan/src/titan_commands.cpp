@@ -236,7 +236,8 @@ public:
     {
         Player* player = handler->GetSession()->GetPlayer();
         handler->SendSysMessage(LegendaryRunes::ToggleDebug(player)
-            ? "Rune debug on: the Splintered Crown's and Phoenix Wake's steps show here. .runedebug again to stop."
+            ? "Rune debug on: the Splintered Crown's, Phoenix Wake's and Fel Tempest's steps show here. "
+            ".runedebug again to stop."
             : "Rune debug off.");
         return true;
     }
