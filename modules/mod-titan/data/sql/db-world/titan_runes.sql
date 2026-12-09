@@ -273,22 +273,20 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@RUNE_BALL_LIGHTNING, 0, 11686, 1, 1, 0),
 (@RUNE_TEMPORAL_ANOMALY, 0, 11686, 1, 1, 0);
 
--- Arcane Blast and Arcane Explosion grant Insight, Arcane Missiles spends it (its channel's end: the volley
--- completed; its own missile: an empowered channel's are the rune's, Astral Horizon's Arcane Resonance); Frostbolt
--- forms the Icicles; Phoenix Wake hears Pyroblast, Flamestrike, Fireball, Phoenix Strike and Phoenix Flight; Arcane
--- Barrage sets the Orb loose;
+-- Arcane Mind hears Arcane Blast, Arcane Explosion, Arcane Missiles' own missile, Arcane Barrage and Mind Unbound
+-- (Astral Horizon too: Arcane Resonance, the Orb); Frostbolt forms the Icicles; Phoenix Wake hears Pyroblast,
+-- Flamestrike, Fireball, Phoenix Strike and Phoenix Flight; Arcane Barrage sets the Orb loose;
 -- Prayer of Mending places the Guiding Star, Flash Heal and Greater Heal move it (every rank).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_arcane_blast',
     'spell_titan_rune_arcane_explosion', 'spell_titan_rune_arcane_missiles', 'spell_titan_rune_arcane_missiles_channel',
     'spell_titan_rune_arcane_missile', 'spell_titan_rune_frostbolt_icicle', 'spell_titan_rune_pyroblast_ember',
     'spell_titan_rune_fire_blast_phoenix', 'spell_titan_rune_flamestrike_nest', 'spell_titan_rune_fireball_phoenix',
     'spell_titan_rune_phoenix_strike', 'spell_titan_rune_phoenix_flight', 'spell_titan_rune_arcane_barrage',
-    'spell_titan_rune_prayer_of_mending', 'spell_titan_rune_guiding_heal');
+    'spell_titan_rune_prayer_of_mending', 'spell_titan_rune_guiding_heal', 'spell_titan_rune_mind_unbound');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-30451, 'spell_titan_rune_arcane_blast'),
 (-1449, 'spell_titan_rune_arcane_explosion'),
 (-5143, 'spell_titan_rune_arcane_missiles'),
-(-5143, 'spell_titan_rune_arcane_missiles_channel'),
 (-7268, 'spell_titan_rune_arcane_missile'),
 (-116, 'spell_titan_rune_frostbolt_icicle'),
 (-11366, 'spell_titan_rune_pyroblast_ember'),
@@ -297,24 +295,24 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (91250, 'spell_titan_rune_phoenix_strike'),
 (91254, 'spell_titan_rune_phoenix_flight'),
 (-44425, 'spell_titan_rune_arcane_barrage'),
+(91207, 'spell_titan_rune_mind_unbound'),
 (-33076, 'spell_titan_rune_prayer_of_mending'),
 (-2061, 'spell_titan_rune_guiding_heal'),
 (-2060, 'spell_titan_rune_guiding_heal');
 
--- Their damage over time: Arcane Echo, Frost Wound.
+-- Their damage over time: Frost Wound.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (91203, 91224, 91246) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(91203, 'spell_titan_rune_dot'),
 (91224, 'spell_titan_rune_dot');
 
 -- Their strikes, heals and absorbs are shares of the Hero's own hits and heals: no bonuses of their own.
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (91202, 91204, 91207, 91208, 91221, 91225, 91228, 91242, 91245, 91247,
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (91202, 91204, 91207, 91208, 91209, 91221, 91225, 91228, 91242, 91245, 91247,
     91248, 91257, 91258, 91262, 91263, 91264, 91265, 91267, 91282, 91283, 91285, 91286, 91287, 91288);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(91202, 0, 0, 0, 0, 'Arcane Mind - Insight Missile'),
-(91204, 0, 0, 0, 0, 'Arcane Mind - Arcane Echo tick'),
-(91207, 0, 0, 0, 0, 'Arcane Mind - Unbound Mind missile'),
-(91208, 0, 0, 0, 0, 'Arcane Mind - Insight Missile (the channel)'),
+(91202, 0, 0, 0, 0, 'Arcane Mind - Mind Echo'),
+(91204, 0, 0, 0, 0, 'Arcane Mind - Collapse'),
+(91208, 0, 0, 0, 0, 'Arcane Mind - Splitting Missiles'),
+(91209, 0, 0, 0, 0, 'Arcane Mind - Echoing Barrage'),
 (91221, 0, 0, 0, 0, 'Splintered Crown - Icicle'),
 (91225, 0, 0, 0, 0, 'Splintered Crown - Frost Wound tick'),
 (91228, 0, 0, 0, 0, 'Splintered Crown - Ice Splinter'),

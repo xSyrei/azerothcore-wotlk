@@ -1032,76 +1032,69 @@ BUILT = {
         ],
     },
     34: {
-        'core': '**Arcane Blast** gives you **Arcane Insight** (up to **4**). At **3 or more**, your next **Arcane '
-                'Missiles** spends it all: it costs no mana and fires **2 Insight missiles** for each Insight, each '
-                "**75%** of an Arcane Missile's damage. When it finishes, your next **Arcane Blast** is instant.",
-        'slots': ['Invocation', 'Manifestation', 'Adaptation'],
-        'asks': ['What gives you more Insight', 'What the Insight missiles do', 'What the empowered channel does'],
+        'core': '**Pressure**: your Arcane damage is up to **60%** higher as your mana falls, all of it at **20%** '
+                'mana or less. **Arcane Blast** burns **4%** of your maximum mana, **1.5%** more for each of its '
+                'stacks; **Arcane Explosion** burns **2%** and deals **150%** more. **Arcane Missiles** is free and '
+                'each missile gives **3%** back; **Arcane Barrage** spends **15%**. Evocation becomes **Mind '
+                'Unbound** (1 min): all your mana back, **10 sec** of free Arcane spells and instant Arcane Blasts '
+                'that echo for **100%**.',
+        'slots': ['Pressure', 'Steering', 'Unbound'],
+        'asks': ['How Pressure builds', 'How you steer your mana', 'What Mind Unbound does'],
         'texts': [
-            'Every third Arcane Blast that hits gives 2 Insight instead of 1.',
-            'A critical Arcane Blast gives 2 extra Insight. An Arcane Explosion that gives Insight and crits gives 1 '
-            'extra.',
-            'Insight stacks up to 6 instead of 4. The volley still caps at 8 missiles, but spending 5 or 6 makes each '
-            'deal 30% more for each Insight above 4 (60% more at 6).',
-            'A Lightning Bolt hit on an enemy your Arcane Blast hit in the last 15 sec makes the Insight missiles of '
-            'your next empowered Arcane Missiles within 8 sec deal 50% more.',
-            'A Starfire hit gives 2 Insight and makes your next Arcane Blast within 6 sec deal 50% more. Once every 6 '
+            'Pressure reaches its full 60% at 40% mana instead of 20%.',
+            'At 10% mana or less, Pressure gives 20% more on top (80% in all).',
+            'At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health instead '
+            '(not below 35% health).',
+            'Falling to 20% mana or less fires a free Arcane Barrage at your target that spends no mana. Once every 20 '
             'sec.',
-            'Insight missiles deal 25% more damage to their target.',
-            'Each Insight missile also hits every other enemy within 8 yards of its target for 35% of its damage. '
-            'With no other enemy that close, it deals 25% more instead.',
-            'Insight missiles leave Arcane Echo on their target: 40% of their damage again over 6 sec. A new Echo '
-            'adds to what is left of the last.',
-            'A Frostbolt hit gives 1 Insight (once every 8 sec) and readies your next empowered Arcane Missiles '
-            'within 15 sec: it fires 4 extra Insight missiles, and its first one also hits every other enemy within 8 '
-            'yards for half.',
-            'Finishing an empowered Arcane Missiles charges you for 6 sec: your next Arcane Blast also deals 60% of '
-            'your Arcane spell power, or your next Arcane Explosion also deals 30% of it to every enemy within 8 '
-            'yards.',
-            'An empowered Arcane Missiles does not channel: you fire only its Insight missiles, one every 0.3 sec, '
-            '10% stronger, and you are free to move and cast.',
-            'Finishing an empowered Arcane Missiles restores 3% of your maximum mana, and your Arcane Blasts deal 30% '
-            'more for 6 sec.',
-            'All the Insight missiles fly as the channel starts, 0.15 sec apart, and deal 20% more. Interrupting the '
-            'channel no longer loses them.',
-            'A Fire Blast hit within 6 sec of finishing an empowered Arcane Missiles fires 4 Insight missiles at its '
-            'target (once for each empowered channel).',
-            'Finishing an empowered Arcane Missiles while your Lightning Shield is up strikes its target for 20% of '
-            'your Nature spell power as Nature damage for each Insight spent.',
+            'Below 50% mana, Arcane Blast casts 20% faster.',
+            'Each Arcane Missile also hits another enemy within 8 yards of its target for 40% of its damage.',
+            'Arcane Barrage also hits up to 2 other enemies within 8 yards of its target for 50% of its damage.',
+            'Arcane Explosion deals 25% more and gives 1% of your maximum mana back for each enemy it hits (5% at '
+            'most).',
+            'Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more.',
+            'Each Arcane Missile gives 4% of your maximum mana back instead of 3%.',
+            'Mind Unbound lasts 15 sec instead of 10.',
+            "Mind Unbound's echoes deal 150% of Arcane Blast's damage instead of 100%.",
+            'Falling to 10% mana or less in combat while Mind Unbound is ready unleashes it on its own (its cooldown '
+            'starts).',
+            'As Mind Unbound ends, it collapses on your target: 150% of your spell power as Arcane damage to it and '
+            'every enemy within 10 yards.',
+            "Each Arcane Barrage takes 5 sec off Mind Unbound's cooldown.",
         ],
         'abilities': [
-            'Accelerate',
-            'Expand',
-            'Patience',
-            'Lightning Bolt',
-            'Starfire',
+            'Descent',
+            'Brink',
+            'Overdraw',
+            'Reserve',
             'Focus',
-            'Fracture',
+            'Split',
             'Echo',
-            'Frostbolt',
-            'Charge',
-            'Unbound',
-            'Reserves',
-            'Overclock',
-            'Fire Blast',
-            'Lightning Shield',
+            'Siphon',
+            'Deep',
+            'Rest',
+            'Long',
+            'Perfect',
+            'Unbidden',
+            'Collapse',
+            'Rush',
         ],
         'icons': [
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12h.01',
-            'M5 4h14M5 20h14M7 4c0 5 10 11 10 16M17 4c0 5-10 11-10 16',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z',
+            'M4 4l16 16M14 20h6v-6',
+            'M3 20h18M6 20l6-14 6 14',
+            'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z',
+            'M12 3v12M7 10l5 5 5-5M5 21h14',
             'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
             'M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M15 15l3 3',
             'M3 12h4l3-7 4 14 3-7h4',
-            'M12 2v20M4 7l16 10M20 7 4 17',
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12h.01',
-            'M4 18l6-6-6-6M12 18h8',
+            'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z',
+            'M12 3v14M6 11l6 6 6-6M4 21h16',
             'M6 4h12v4l-4 4 4 4v4H6v-4l4-4-4-4Z',
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
-            'M3 12c3-6 15-6 18 0M3 12c3 6 15 6 18 0M12 9v6',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6ZM13 7l-3 5h4l-3 5',
+            'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
+            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12h.01',
+            'M4 18l6-6-6-6M12 18h8',
         ],
     },
     35: {

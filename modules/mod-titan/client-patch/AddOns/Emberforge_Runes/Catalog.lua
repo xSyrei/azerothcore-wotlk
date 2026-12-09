@@ -803,76 +803,66 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Arcane)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ArcaneMind",
-      keywords = "mage arcane blast missiles insight channel mana burst volley lightning bolt starfire frostbolt " ..
-          "explosion fire blast barrage",
-      slots = { "Invocation", "Manifestation", "Adaptation" },
+      keywords = "mage arcane blast missiles barrage explosion evocation mana pressure unbound echo burst",
+      slots = { "Pressure", "Steering", "Unbound" },
       builtFrom = "Arcane Blast",
       spentWith = "Arcane Missiles",
-      resource = "Arcane Insight, up to 4",
-      core = "Each Arcane Blast that hits gives you 1 Arcane Insight, a buff that stacks up to 4 and lasts 15 sec " ..
-          "(each new stack renews it). With 3 or more, your next Arcane Missiles spends all of it: it costs no " ..
-          "mana, and 2 Insight missiles fly with the channel for each Insight spent, each dealing 75% of an Arcane " ..
-          "Missile's damage. The channel's own missiles count as Insight missiles too. If the channel is " ..
-          "interrupted, the missiles not yet fired are lost. When this empowered Arcane Missiles finishes, your " ..
-          "next Arcane Blast within 6 sec is instant. Arcane Explosion that hits 3 or more enemies gives 1 Insight " ..
-          "(once a cast). A Lightning Bolt hit gives 1 Insight, once every 8 sec. Arcane Barrage spends up to 2 " ..
-          "Insight: it deals 15% more for each, and hits one other enemy within 8 yards for 30% of its damage for " ..
-          "each.",
-      loop = "Arcane Blast until you have 3 Insight, then Arcane Missiles, then the instant Arcane Blast it gives.",
+      resource = "Pressure, up to 60% (your mana spent)",
+      core = "Pressure raises your Arcane damage by up to 60% as your mana falls: none at full mana, all of it at " ..
+          "20% mana or less (the buff shows the bonus as its stacks). Arcane Blast burns 4% of your maximum " ..
+          "mana, 1.5% more for each of its own stacks, and can't be cast without it; Arcane Explosion burns 2% " ..
+          "and deals 150% more. Arcane Missiles costs no mana and each missile gives 3% of your maximum mana " ..
+          "back. Arcane Barrage spends 15% (whatever is left, at most) and clears Arcane Blast's stacks. " ..
+          "Evocation becomes Mind Unbound (1 min cooldown): it restores all your mana, and for 10 sec your " ..
+          "Arcane spells cost nothing, Arcane Blast is instant and echoes for 100% of its damage, and Pressure " ..
+          "holds at 60%.",
+      loop = "Arcane Blast and Barrage your mana down into Pressure, Arcane Missiles when it runs dry, and Mind " ..
+          "Unbound for a burst of free, instant, echoing Arcane Blasts.",
       mods = {
-        { name = "Accelerated Thought",
-          text = "Every third Arcane Blast that hits gives 2 Insight instead of 1." },
-        { name = "Expanding Intellect",
-          text = "A critical Arcane Blast gives 2 extra Insight. An Arcane Explosion that gives Insight and crits " ..
-              "gives 1 extra." },
-        { name = "Patient Calculation",
-          text = "Insight stacks up to 6 instead of 4. The volley still caps at 8 missiles, but spending 5 or 6 " ..
-              "makes each deal 30% more for each Insight above 4 (60% more at 6)." },
-        { name = "Storm Conduit",
-          text = "A Lightning Bolt hit on an enemy your Arcane Blast hit in the last 15 sec makes the Insight " ..
-              "missiles of your next empowered Arcane Missiles within 8 sec deal 50% more." },
-        { name = "Starfall Equation",
-          text = "A Starfire hit gives 2 Insight and makes your next Arcane Blast within 6 sec deal 50% more. Once " ..
-              "every 6 sec." },
-        { name = "Focused Intention",
-          text = "Insight missiles deal 25% more damage to their target." },
-        { name = "Fractured Thought",
-          text = "Each Insight missile also hits up to 2 other enemies within 8 yards of its target for 35% of its " ..
-              "damage. With no other enemy that close, it deals 25% more instead." },
-        { name = "Lingering Equation",
-          text = "Insight missiles leave Arcane Echo on their target: 40% of their damage again over 6 sec. A new " ..
-              "Echo adds to what is left of the last." },
-        { name = "Missile Shards",
-          text = "A Frostbolt hit gives 1 Insight (once every 8 sec) and readies your next empowered Arcane " ..
-              "Missiles within 15 sec: it fires 4 extra Insight missiles, and its first one also hits 2 other " ..
-              "enemies within 8 yards for half." },
-        { name = "Arcane Charge",
-          text = "Finishing an empowered Arcane Missiles charges you for 6 sec: your next Arcane Blast also deals " ..
-              "60% of your Arcane spell power, or your next Arcane Explosion also deals 30% of it to up to 5 " ..
-              "enemies within 8 yards." },
-        { name = "Unbound Mind",
-          text = "An empowered Arcane Missiles does not channel: you fire only its Insight missiles, one every 0.3 " ..
-              "sec, 10% stronger, and you are free to move and cast." },
-        { name = "Mental Reserves",
-          text = "Finishing an empowered Arcane Missiles restores 3% of your maximum mana, and your Arcane Blasts " ..
-              "deal 30% more for 6 sec." },
-        { name = "Overclocked Intellect",
-          text = "All the Insight missiles fly as the channel starts, 0.15 sec apart, and deal 20% more. " ..
-              "Interrupting the channel no longer loses them." },
-        { name = "Kindled Thought",
-          text = "A Fire Blast hit within 6 sec of finishing an empowered Arcane Missiles fires 4 Insight missiles " ..
-              "at its target (once for each empowered channel)." },
-        { name = "Shocking Clarity",
-          text = "Finishing an empowered Arcane Missiles while your Lightning Shield is up strikes its target for " ..
-              "20% of your Nature spell power as Nature damage for each Insight spent." },
+        { name = "Steep Descent",
+          text = "Pressure reaches its full 60% at 40% mana instead of 20%." },
+        { name = "Brink",
+          text = "At 10% mana or less, Pressure gives 20% more on top (80% in all)." },
+        { name = "Overdraw",
+          text = "At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health " ..
+              "instead (not below 35% health)." },
+        { name = "Last Reserve",
+          text = "Falling to 20% mana or less fires a free Arcane Barrage at your target that spends no mana. Once " ..
+              "every 20 sec." },
+        { name = "Deep Focus",
+          text = "Below 50% mana, Arcane Blast casts 20% faster." },
+        { name = "Splitting Missiles",
+          text = "Each Arcane Missile also hits another enemy within 8 yards of its target for 40% of its damage." },
+        { name = "Echoing Barrage",
+          text = "Arcane Barrage also hits up to 2 other enemies within 8 yards of its target for 50% of its " ..
+              "damage." },
+        { name = "Siphoning Explosion",
+          text = "Arcane Explosion deals 25% more and gives 1% of your maximum mana back for each enemy it hits (5% " ..
+              "at most)." },
+        { name = "Deep Barrage",
+          text = "Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more." },
+        { name = "Restful Missiles",
+          text = "Each Arcane Missile gives 4% of your maximum mana back instead of 3%." },
+        { name = "Long Unbound",
+          text = "Mind Unbound lasts 15 sec instead of 10." },
+        { name = "Perfect Echo",
+          text = "Mind Unbound's echoes deal 150% of Arcane Blast's damage instead of 100%." },
+        { name = "Unbidden Mind",
+          text = "Falling to 10% mana or less in combat while Mind Unbound is ready unleashes it on its own (its " ..
+              "cooldown starts)." },
+        { name = "Collapse",
+          text = "As Mind Unbound ends, it collapses on your target: 150% of your spell power as Arcane damage to " ..
+              "it and every enemy within 10 yards." },
+        { name = "Mind Rush",
+          text = "Each Arcane Barrage takes 5 sec off Mind Unbound's cooldown." },
       },
       builds = {
-        { name = "The Focus", mods = { "Accelerated Thought", "Focused Intention", "Unbound Mind" },
-          text = "Build Insight faster, hit harder with each missile, and fire the volley without channeling." },
-        { name = "The Storm", mods = { "Expanding Intellect", "Fractured Thought", "Mental Reserves" },
-          text = "Crits build Insight, missiles splash onto nearby enemies, and each volley restores mana." },
-        { name = "The Patient", mods = { "Patient Calculation", "Lingering Equation", "Overclocked Intellect" },
-          text = "Bank up to 6 Insight, then fire every missile at once and let them echo." },
+        { name = "The Brink", mods = { "Overdraw", "Deep Barrage", "Long Unbound" },
+          text = "Live at the bottom of your mana: Arcane Blasts paid in health, deep Barrages, a long Mind Unbound." },
+        { name = "The Storm", mods = { "Steep Descent", "Deep Barrage", "Collapse" },
+          text = "Full Pressure from 40% mana for Arcane Explosion, and Mind Unbound ends in a collapse on the pack." },
+        { name = "The Rush", mods = { "Brink", "Echoing Barrage", "Mind Rush" },
+          text = "Barrages that echo and bring Mind Unbound back sooner, with Brink's extra Pressure near empty." },
       },
     },
     { id = 35,

@@ -79,8 +79,9 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Leap 91183, Earthen Grip 91184;
 - the Wild Hunt, 91130: the Spectral Beast's look 91131, Spectral Bite 91132, Ghostfang 91133 and its tick 91134,
   Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
-- five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Insight 91201, Insight
-  Missile 91202, Arcane Echo 91203-91204, Mind Unbound 91205, Mental Reserves 91206, Unbound Mind's missile 91207),
+- five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Pressure 91201, Mind
+  Echo 91202, Overdraw 91203, Collapse 91204, Mind Unbound 91205 and its action 91207, Deep Focus 91206, Splitting
+  Missiles 91208, Echoing Barrage 91209),
   the Splintered Crown 91220 (Icicle 91221, the Splinters 91222, the Crown Volley's Icicle 91223, Frozen Field
   91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228; the ring of Icicles 94960-94974), Phoenix
   Wake 91240 (Phoenix Strike's hits 91242, the phoenix's aura 91243, Scorched Path 91244-91245, Rebirth 91248 and its
@@ -1104,11 +1105,13 @@ PHOENIX_ICON, HORIZON_ICON, GUIDING_ICON = 'Ability_Rune_PhoenixWake', 'Ability_
 AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, SPELLMOD_COST = 108, 10, 14
 SPELLMOD_DAMAGE = 0
 MAGE_FAMILY = 3
+ARCANE_MISSILES_FLAG, ARCANE_EXPLOSION_FLAG, ARCANE_BARRAGE_FLAG1 = 0x800, 0x1000, 0x8000
 ARCANE_BLAST_FLAG, FROSTBOLT_FLAG, PYROBLAST_FLAG, FIREBALL_FLAG = 0x20000000, 0x20, 0x400000, 0x1
 FLAMESTRIKE_FLAG = 0x4
 DURATION_5S, DURATION_8S, DURATION_12S, DURATION_15S = 28, 31, 29, 8
 VISUAL_ARCANE_MISSILE, VISUAL_ICE_LANCE, VISUAL_FIRE_BLAST = 268, 7906, 143
 VISUAL_ARCANE_BARRAGE, VISUAL_ARCANE_HIT, VISUAL_PRAYER_JUMP = 9947, 13635, 9425
+EVOCATION_VISUAL = 2756
 FROST_TRAP_GROUND = 3759                # Frost Trap Aura's SpellVisual: ice on the ground
 FX_MAGIC_HAND = 272                     # Spells\\Magic_PreCast_Hand: arcane light in the hands
 FX_ARCANE_POWER_CHEST = 2122            # spells\\arcanepower_state_chest: Arcane Power's swirl
@@ -1133,24 +1136,36 @@ def quickening(spell_id, name, icon, text, duration, flag, pct, stacks=0, charge
 
 
 SPELLS += [
-    # Arcane Mind.
+    # Arcane Mind (its third rework).
     buff(91200, 'Rune of Arcane Mind', MIND_ICON,
-         'Arcane Blast gives you Arcane Insight, up to 4. At 3 or more, your next Arcane Missiles spends it all: it '
-         "costs no mana, and 2 Insight missiles fly with it for each Insight, each 75% of an Arcane Missile's "
-         'damage.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(91201, 'Arcane Insight', 'Spell_Arcane_MindMastery',
-         'At 3 or more, your next Arcane Missiles spends all your Insight: it costs no mana and fires 2 Insight '
-         'missiles for each.', DURATION_15S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
-    missile(91202, 'Insight Missile', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_MISSILE, 24.0),
-    dot(91203, 'Arcane Echo', 'Spell_Arcane_StarFire', ARCANE, DURATION_6S, 'Arcane damage every second.'),
-    strike(91204, 'Arcane Echo', 'Spell_Arcane_StarFire', ARCANE),
+         'Pressure: your Arcane damage is up to 60% higher as your mana falls, all of it at 20% mana or less. Arcane '
+         'Blast burns 4% of your maximum mana, 1.5% more for each of its stacks; Arcane Explosion burns 2% and deals '
+         '150% more. Arcane Missiles costs no mana and each missile gives 3% back; Arcane Barrage spends 15% and '
+         "clears Arcane Blast's stacks. Evocation becomes Mind Unbound (1 min): all your mana back, and for 10 sec "
+         'your Arcane spells cost nothing, Arcane Blast is instant and echoes for 100% of its damage, and Pressure '
+         'holds at 60%.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0),
+          2: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST), 'Mask': ARCANE_MISSILES_FLAG}}),
+    shown(91201, 'Pressure', 'Spell_Arcane_MindMastery',
+          'Your Arcane damage is increased by 1% for each application.', DURATION_INFINITE),
+    strike(91202, 'Mind Echo', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
+    buff(91203, 'Overdraw', 'Spell_Shadow_ManaBurn',
+         'Arcane Blast burns no mana; each cast costs 4% of your maximum health instead.', DURATION_INFINITE,
+         {1: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST), 'Mask': ARCANE_BLAST_FLAG}}),
+    strike(91204, 'Collapse', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
     shown(91205, 'Mind Unbound', 'Spell_Arcane_MindMastery',
-          'Your next Arcane Missiles spends your Arcane Insight.', DURATION_15S, key='MindUnbound'),
-    {**buff(91206, 'Mental Reserves', 'Spell_Shadow_ManaBurn', 'Arcane Blast deals 30% more damage.', DURATION_6S,
-            {1: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DAMAGE), 'Mask': ARCANE_BLAST_FLAG}})},
-    {**missile(91207, 'Arcane Missiles', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_MISSILE, 24.0)},
-    # An empowered channel's own missile, the rune's (its look the Arcane Missile's own, arriving).
-    strike(91208, 'Insight Missile', 'Spell_Nature_StarFall', ARCANE),
+          'Your Arcane spells cost no mana, Arcane Blast is instant and echoes for 100% of its damage, and Pressure '
+          'holds at 60%.', DURATION_INFINITE, key='MindUnbound',
+          effects={1: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST),
+                       'Mask': (ARCANE_BLAST_FLAG | ARCANE_MISSILES_FLAG | ARCANE_EXPLOSION_FLAG,
+                                ARCANE_BARRAGE_FLAG1, 0)},
+                   2: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
+    buff(91206, 'Deep Focus', 'Spell_Arcane_MindMastery', "Arcane Blast's cast time is reduced by 20%.",
+         DURATION_INFINITE,
+         {1: {**aura(AURA_ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
+    # 91207: Mind Unbound, the action (below, after the global cooldown's category).
+    strike(91208, 'Splitting Missiles', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_HIT),
+    strike(91209, 'Echoing Barrage', 'Spell_Arcane_StarFire', ARCANE, VISUAL_ARCANE_HIT),
     # The Splintered Crown.
     buff(91220, 'Rune of the Splintered Crown', CROWN_ICON,
          'A Frostbolt that hits looses 2 Icicles at its target and adds 2 Splinters to your crown, 4 on a critical '
@@ -1241,17 +1256,18 @@ SPELLS += [
 ]
 # Their Arcane Echo's and Clinging Embers' ticks, their strikes: no crits of their own.
 for _spell in SPELLS:
-    if _spell['id'] in (91204, 91245, 91263, 91267):
+    if _spell['id'] in (91202, 91208, 91209, 91245, 91263, 91267):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 # The crown shows its Splinters (up to 15); Frostbite stacks (Deepening Frostbite: up to 5).
 next(spell for spell in SPELLS if spell['id'] == 91222)['set']['StackAmount'] = 15
 # Frozen Field's ground: Frost Trap's ice (its look only).
 next(spell for spell in SPELLS if spell['id'] == 91224)['set']['SpellVisual'] = FROST_TRAP_GROUND
 next(spell for spell in SPELLS if spell['id'] == 91224).pop('visual')
-# Unbound Mind's missiles strike critically as Arcane Missiles' own do.
-next(spell for spell in SPELLS if spell['id'] == 91207)['set']['AttributesEx2'] = 0
-# Mental Reserves: a mage spell's modifier (its family's).
-next(spell for spell in SPELLS if spell['id'] == 91206)['set']['SpellFamilyName'] = MAGE_FAMILY
+# Arcane Mind's spell modifiers: a mage spell's (their family's). Pressure shows its percentage (Brink: up to 80).
+for _spell in SPELLS:
+    if _spell['id'] in (91200, 91203, 91205, 91206):
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY}
+next(spell for spell in SPELLS if spell['id'] == 91201)['set']['StackAmount'] = 80
 
 NEW_MODIFIERS = [
 ]
@@ -1986,12 +2002,10 @@ EXTENDED_MODIFIERS = [
                             'Starward Satellite'),
                            ('Astral Focus', 'Constellation', 'Prismatic Lance', 'Arcane Resonance', 'Distant Spark'),
                            ('Supernova', 'Dying Light', 'Astral Remnant', 'Unstable Orb', 'Binary Star')]),
-    (91670, MIND_ICON, [('Accelerated Thought', 'Expanding Intellect', 'Patient Calculation', 'Storm Conduit',
-                         'Starfall Equation'),
-                        ('Focused Intention', 'Fractured Thought', 'Lingering Equation', 'Missile Shards',
-                         'Arcane Charge'),
-                        ('Unbound Mind', 'Mental Reserves', 'Overclocked Intellect', 'Kindled Thought',
-                         'Shocking Clarity')]),
+    (91670, MIND_ICON, [('Steep Descent', 'Brink', 'Overdraw', 'Last Reserve', 'Deep Focus'),
+                        ('Splitting Missiles', 'Echoing Barrage', 'Siphoning Explosion', 'Deep Barrage',
+                         'Restful Missiles'),
+                        ('Long Unbound', 'Perfect Echo', 'Unbidden Mind', 'Collapse', 'Mind Rush')]),
     (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Earthen Star', 'Moonlit Star'),
                            ('Rising Star', 'Quickened Light', 'Seeking Light', 'Chain Guidance', 'Holy Passage'),
                            ('Final Benediction', 'Afterglow', 'Parting Grace', 'Tidal Farewell',
@@ -2129,6 +2143,15 @@ for _spell in (PHOENIX_STRIKE, PHOENIX_DASH):
     _spell['tooltip'] = _spell['description']
     SPELL_CLASSES[_spell['id']] = 'MAGE'
 SPELLS += [PHOENIX_STRIKE, PHOENIX_DASH]
+# Arcane Mind's Mind Unbound (Evocation's place): free, on the global cooldown, 1 min; the script does the rest.
+MIND_UNBOUND = action(91207, 'Mind Unbound', MIND_ICON,
+                      'Restores all your mana. For 10 sec your Arcane spells cost no mana, Arcane Blast is instant and '
+                      'echoes for 100% of its damage, and Pressure holds at 60%.', 60000, visual=EVOCATION_VISUAL)
+MIND_UNBOUND['set'] = {**MIND_UNBOUND['set'], 'SchoolMask': ARCANE, 'StartRecoveryCategory': GCD_CATEGORY,
+                       'StartRecoveryTime': 1500}
+MIND_UNBOUND['tooltip'] = MIND_UNBOUND['description']
+SPELL_CLASSES[91207] = 'MAGE'
+SPELLS.append(MIND_UNBOUND)
 SPELLS += [
     # Astral Horizon.
     strike(91660, 'Arcane Orb', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
@@ -2138,18 +2161,8 @@ SPELLS += [
     strike(91664, 'Distant Spark', 'Spell_Fire_Fireball', ARCANE, VISUAL_ARCANE_HIT),
     strike(91665, 'Orb Burst', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
     strike(91666, 'Unstable Orb', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
-    # Arcane Mind.
-    quickening(91685, 'Mind Flow', MIND_ICON, 'Your next Arcane Blast is instant.', DURATION_6S, ARCANE_BLAST_FLAG,
-               100, charges=1),
-    buff(91686, 'Storm Conduit', 'Spell_Nature_Lightning', 'Your next Insight volley deals 50% more damage.',
-         DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(91687, 'Starfall Equation', 'Spell_Arcane_StarFire', 'Your next Arcane Blast deals 50% more damage.',
-         DURATION_6S, {1: {**aura(AURA_ADD_PCT_MODIFIER, 50, SPELLMOD_DAMAGE), 'Mask': ARCANE_BLAST_FLAG}}),
-    strike(91688, 'Arcane Charge', 'Spell_Nature_WispSplode', ARCANE, VISUAL_ARCANE_HIT),
-    strike(91689, 'Shocking Clarity', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
-    buff(91690, 'Arcane Charge', 'Spell_Nature_WispSplode',
-         'Your next Arcane Blast also strikes for 60% of your spell power, or your next Arcane Explosion bursts for '
-         '30% of it on every enemy within 8 yards.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+    # 91685-91690 (Arcane Mind's Mind Flow, Storm Conduit, Starfall Equation, Arcane Charge, Shocking Clarity):
+    # retired by its third rework.
     # Guiding Light.
     periodic_heal(91710, 'Guiding Trail', 'Spell_Holy_Renew', 'Healing every 2 sec.', DURATION_6S),
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
@@ -3365,12 +3378,10 @@ for _spell in SPELLS:
     if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91660, 91661, 91662, 91688, 91689, 91736, 91737,
+    if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91660, 91661, 91662, 91736, 91737,
                         91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
                         91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-    if _spell['id'] == 91687:
-        _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY, 'ProcCharges': 1}
     if _spell['id'] == 91710:
         _spell['effects'][1]['Amplitude'] = 2000
         _spell['tooltip'] = 'Healing every 2 sec.'
@@ -3386,10 +3397,10 @@ BORROWED_VISUALS = {
     250: (90862, 90983, 91133, 91384, 91911),  # Rupture: bleeds
     556: (90866,),  # Hamstring: a physical slow
     785: (90986, 91179, 91480, 91486, 91487),  # Curse of the Elements: shadowy marks
-    1263: (91203, 91302, 91325),  # Moonfire: Arcane damage over time
+    1263: (91302, 91325),  # Moonfire: Arcane damage over time
     # Clearcasting: empowerments
-    2736: (90987, 91180, 91201, 91206, 91227, 91304, 91305, 91306, 91327, 91328, 91381, 91386, 91428, 91448,
-            91463, 91468, 91685, 91686, 91687, 91742, 91743, 91744, 91835, 91836, 91839, 91843, 91844, 91865,
+    2736: (90987, 91180, 91227, 91304, 91305, 91306, 91327, 91328, 91381, 91386, 91428, 91448,
+            91463, 91468, 91742, 91743, 91744, 91835, 91836, 91839, 91843, 91844, 91865,
             91887, 91888, 91913, 91915, 93090, 93095, 93269, 93293),
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90865, 90926, 91178),  # Flash Heal: heals

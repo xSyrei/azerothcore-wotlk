@@ -249,7 +249,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
     and convergence.mods[15].name == "Total Eclipse", "Astral Convergence: its 15 Extended Options, by slot")
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
 -- builds naming real options.
-for id, firsts in pairs({ [34] = { "Accelerated Thought", "Focused Intention", "Unbound Mind" },
+for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
     [36] = { "Third Talon", "Spreading Burn", "Long Ascension" },
     [37] = { "Wandering Star", "Astral Focus", "Supernova" },
     [38] = { "Steady Light", "Rising Star", "Final Benediction" },

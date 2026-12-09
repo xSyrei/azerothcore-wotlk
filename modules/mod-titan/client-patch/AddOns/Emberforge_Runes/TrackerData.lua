@@ -27,7 +27,7 @@ T.CATALOG = {
     [31] = { { name = "Sunshards", color = { 1, 0.75, 0.25 } } },
     [32] = { { name = "Marked", color = { 0.6, 0.6, 0.85 }, kind = "time" } },
     [33] = { { name = "Spectral Beasts", color = { 0.45, 0.85, 0.7 } } },
-    [34] = { { name = "Insight", color = { 0.75, 0.45, 1 }, marks = { { 3, "Unbound" } } } },
+    [34] = { { name = "Pressure", color = { 0.75, 0.45, 1 }, marks = { { 60, "Full" } } } },
     [35] = { { name = "Splinters", color = FROST } },
     [36] = { { name = "Phoenix Strike", color = FIRE }, { name = "Phoenix Flames", color = { 1, 0.75, 0.25 } },
         { name = "Rising Phoenix", color = { 1, 0.45, 0.2 } } },

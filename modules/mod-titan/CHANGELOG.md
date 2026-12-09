@@ -2,6 +2,27 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-09: Arcane Mind, reworked: Pressure and Mind Unbound
+
+Arcane Mind drops Insight. It now plays as a mana game: the lower your mana, the harder you hit.
+
+- **Pressure.** Your Arcane damage is up to 60% higher as your mana falls, all of it at 20% mana or less. The
+  buff shows the bonus, and the rune tracker shows it as a bar.
+- **Arcane Blast burns your mana.** It burns 4% of your maximum mana, 1.5% more for each of its stacks, and can't
+  be cast without it. Arcane Explosion burns 2% and deals 150% more.
+- **Steer it back.** Arcane Missiles costs no mana, and each missile gives 3% of your mana back. Arcane Barrage
+  spends 15% and clears Arcane Blast's stacks.
+- **Evocation becomes Mind Unbound** (1 minute cooldown; you get it even without Evocation). It restores all your
+  mana. For 10 seconds your Arcane spells cost nothing, Arcane Blast is instant and echoes for 100% of its damage,
+  and Pressure holds at 60%.
+- **15 new options** in three slots: Pressure (Steep Descent, Brink, Overdraw, Last Reserve, Deep Focus), Steering
+  (Splitting Missiles, Echoing Barrage, Siphoning Explosion, Deep Barrage, Restful Missiles) and Unbound (Long
+  Unbound, Perfect Echo, Unbidden Mind, Collapse, Mind Rush).
+- **Your Arcane Mind picks are reset** so you can choose again.
+
+In the simulator, Arcane Mind's best build went from 8,800 to 19,100 DPS on a pack and from 5,100 to 10,300 on a
+single target.
+
 ## 2026-12-09: Phoenix Wake, reworked: Phoenix Strike, Phoenix Flames and Ascension
 
 Phoenix Wake no longer waits on an Ember. It changes how a Fire Mage plays:

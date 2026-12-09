@@ -677,12 +677,21 @@ utility or a tradeoff) take one pick each, from three.
 - **Five from their own dossiers** (runes 34 to 38; spells 91200 to 91298, each rune's markers 10 on from its
   first). Their numbers are shares of the ability that drives them (the dossiers' % spell power, kept in ratio);
   `.agents/plans/new-lres/` has the redesign notes.
-  - **Arcane Mind** (34; Ranged; Arcane Blast and Arcane Missiles; reworked): Arcane Blast grants Arcane Insight
-    (91201, up to 4); at 3 Arcane Missiles spends it, free, with 2 Insight missiles (91202) an Insight spent (8 at
-    most) at 75% of one of its own; the empowered channel's own missiles are the rune's too
-    (`spell_titan_rune_arcane_missile` on Arcane Missiles' missile strikes 91208 for as much while `MindChannel` is
-    set). Unbound Mind drops the channel (its auras prevented): the Insight missiles alone, every 0.3 sec (91207
-    retired).
+  - **Arcane Mind** (34; Ranged; Arcane Blast and Arcane Missiles; v3, its picks reset by
+    `titan_runes_zz_extended_reset15.sql`): Pressure (`Pressure`, `MindPressure` in `titan_runes_unit`'s direct and
+    periodic hooks) raises the Hero's Arcane damage up to 60% as their mana falls (all of it at 20% or less; Mind
+    Unbound holds it at 60%; the rune's shares of hits, Mind Echo 91202, Splitting Missiles 91208 and Echoing Barrage
+    91209, left out), shown as 91201's stacks (`MindTick`) and on the tracker. Arcane Blast burns 4% of maximum mana,
+    1.5% more a stack of its own debuff (36032), Arcane Explosion 2% (`MindBurn`/`MindCast`; their CheckCast fails
+    with no power below it); Explosion's hits 150% more (`MindExplosionMore`). Arcane Missiles is free (91200's cost
+    modifier, family 3) and each missile gives 3% back (`MindMissile`); Arcane Barrage spends 15% and clears 36032
+    (`MindBarrage`; not a triggered one). Mind Unbound (91207, `TeachMind`: in Evocation's place, or learned alone
+    without it; 1 min) gives all the mana back and 10 sec of 91205: Arcane spells free (cost -1000%, above Arcane
+    Blast's stacking cost), Arcane Blast instant, each echoed for 100% (`MindBlast`). Options (markers 91670):
+    Pressure (Steep Descent, Brink, Overdraw 91203 with a 35% health floor, Last Reserve, Deep Focus 91206), Steering
+    (Splitting Missiles, Echoing Barrage, Siphoning Explosion, Deep Barrage, Restful Missiles), Unbound (Long Unbound,
+    Perfect Echo, Unbidden Mind: its cooldown started by hand, Collapse 91204, Mind Rush). Insight and its spells
+    (91685-91690, 91203's echo) retired.
   - **The Splintered Crown** (35; Ranged; Frostbolt and Ice Lance; reworked three times: Frostbolt builds the
     crown, Ice Lance spends it). A Frostbolt hit (`CrownFrostbolt`, from `spell_titan_rune_frostbolt_icicle`) forms
     2 Icicles (8 waiting at most), loosed 1 sec later for 20% of its damage each (91221; 2 more with the crown already
@@ -750,11 +759,7 @@ utility or a tradeoff) take one pick each, from three.
     Scorch, Arcane Shot, Fire Blast, Chain Heal, Holy Shock; Evocation's script retired); Starfire, Arcane Blast, Arcane
     Explosion, Arcane Barrage and Pyroblast through their rune scripts. "Castable while moving" is instant (Mind
     Flow 91685, the next Arcane Blast).
-    - Arcane Mind: Barrage spends up to 2 Insight (15% more each, one enemy within 8 yd each for 30%); an
-      empowered channel completed (`MindComplete`) grants Mind Flow; Lightning Bolt Insight (8 sec apart); Arcane
-      Explosion on 3 or more, 1 Insight (`MindExplosion`). Storm Conduit 91686, Starfall Equation 91687, Missile
-      Shards, Arcane Charge 91690 (spent as 91688), Mental Reserves 91206 (Arcane Blast 30% more), Kindled Thought
-      (Fire Blast, `MindFireBlast`; Evocative Mind's place), Shocking Clarity 91689 (for each Insight spent).
+    - Arcane Mind (v3): see its entry above; its options no longer reach other classes' spells.
     - Phoenix Wake (v3, its picks reset by `titan_runes_zz_extended_reset14.sql`): Third Talon (3 charges),
       Broadwing (12 yards, 75%), Searing Talon 91256 (Pyroblasts 25% more on the target, 8 sec), Twin Phoenix (a
       second bird for half, 0.25 sec later), Hot Scorch (a Flame from Scorch, 10 sec apart); Spreading Burn,
