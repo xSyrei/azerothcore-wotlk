@@ -703,11 +703,11 @@ utility or a tradeoff) take one pick each, from three.
   - **Phoenix Wake** (36; Ranged; Pyroblast and Fire Blast; v3): Fire Blast becomes Phoenix Strike (91250,
     `TeachPhoenix`, a stand-in): 2 charges kept by the server (`StrikeCharges`, one at a time, 12 sec; shown as
     91251's stacks and, at none, as the button's cooldown; `spell_titan_rune_phoenix_strike` refuses a cast without
-    one). Its phoenix (910125, retail's Phoenix Flames bird) dives onto the target (`FlightTick`): 100% of spell power,
-    50% to every other enemy within 8 yards (`PhoenixImpact`), each burning (Phoenix Burn 91635, once a strike). Each
+    one). Its phoenix (910125, retail's Phoenix Flames bird) dives onto the target (`FlightTick`): 150% of spell power,
+    60% to every other enemy within 8 yards (`PhoenixImpact`), each burning (Phoenix Burn 91635, once a strike). Each
     strike gives 2 Phoenix Flames (91252, a mage cast-time modifier with charges: Pyroblast and Flamestrike instant,
     4 at most). An instant Pyroblast (`GetCastTime() == 0` at BeforeCast; Hot Streak's count) lays Phoenix Burn, and
-    any Pyroblast deals 20% more to a burning enemy; an instant Flamestrike leaves the Phoenix Nest (91642-91643, one
+    any Pyroblast deals 50% more to a burning enemy; an instant Flamestrike leaves the Phoenix Nest (91642-91643, one
     at a time, `spell_titan_rune_flamestrike_nest`); a critical Fireball takes 2 sec off the recharge
     (`spell_titan_rune_fireball_phoenix`). Every 6th instant (91255's stacks) is Ascension (91253, the PhoenixForm
     look, 8 sec): recharge twice as fast, Fireball becomes Phoenix Flight (91254, `PhoenixDash`: 10 yards ahead,

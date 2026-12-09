@@ -1003,8 +1003,8 @@ EmberforgeRunesArt = {
             inner = { 1, 0.918, 0.863 },
             built = true,
             core = "**Fire Blast** becomes **Phoenix Strike**: **2 charges**, a phoenix " ..
-                    "that dives onto your target for **100%** of your spell power and " ..
-                    "**50%** to every enemy near it, all of them burning, and **2 Phoenix " ..
+                    "that dives onto your target for **150%** of your spell power and " ..
+                    "**60%** to every enemy near it, all of them burning, and **2 Phoenix " ..
                     "Flames**: your next **Pyroblast** or **Flamestrike** is **instant**. " ..
                     "Instant Pyroblasts burn their target; instant Flamestrikes leave a " ..
                     "**Phoenix Nest**. Every **6th** instant one, you **become the " ..
@@ -1035,7 +1035,7 @@ EmberforgeRunesArt = {
             texts = {
                 "Phoenix Strike holds 3 charges instead of 2.",
                 "The phoenix's impact reaches every enemy within 12 yards of its target " ..
-                        "instead of 8, for 75% of your spell power instead of 50%.",
+                        "instead of 8, for 90% of your spell power instead of 60%.",
                 "Phoenix Strike sears its target for 8 sec: your Pyroblasts deal 25% " ..
                         "more to it.",
                 "A second, smaller phoenix dives a moment after the first, for half its " ..

@@ -956,11 +956,11 @@ EmberforgeRunesCatalog = {
       spentWith = "Pyroblast and Flamestrike",
       resource = "Phoenix Flames, up to 4",
       core = "Fire Blast becomes Phoenix Strike. It holds 2 charges and each recharges in 12 sec, one at a time. " ..
-          "Phoenix Strike calls a phoenix that dives from behind you onto your target: 100% of your Fire spell " ..
-          "power to it and 50% to every other enemy within 8 yards, and every enemy it hits catches Phoenix Burn " ..
+          "Phoenix Strike calls a phoenix that dives from behind you onto your target: 150% of your Fire spell " ..
+          "power to it and 60% to every other enemy within 8 yards, and every enemy it hits catches Phoenix Burn " ..
           "(30% of your spell power over 6 sec). Each Phoenix Strike gives you 2 Phoenix Flames (4 at most): " ..
           "your next Pyroblast or Flamestrike is instant, a Flame each. An instant Pyroblast lays Phoenix Burn " ..
-          "on its target, and your Pyroblast deals 20% more to an enemy with your Phoenix Burn. An instant " ..
+          "on its target, and your Pyroblast deals 50% more to an enemy with your Phoenix Burn. An instant " ..
           "Flamestrike leaves a Phoenix Nest where it lands: 6% of your spell power every second to every enemy " ..
           "within 6 yards, for 6 sec. A critical Fireball brings Phoenix Strike's next charge 2 sec sooner. " ..
           "Every 6th instant Pyroblast or Flamestrike, you ascend and become the phoenix for 8 sec: Phoenix " ..
@@ -974,8 +974,8 @@ EmberforgeRunesCatalog = {
         { name = "Third Talon",
           text = "Phoenix Strike holds 3 charges instead of 2." },
         { name = "Broadwing",
-          text = "The phoenix's impact reaches every enemy within 12 yards of its target instead of 8, for 75% " ..
-              "of your spell power instead of 50%." },
+          text = "The phoenix's impact reaches every enemy within 12 yards of its target instead of 8, for 90% " ..
+              "of your spell power instead of 60%." },
         { name = "Searing Talon",
           text = "Phoenix Strike sears its target for 8 sec: your Pyroblasts deal 25% more to it." },
         { name = "Twin Phoenix",

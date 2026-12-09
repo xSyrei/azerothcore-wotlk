@@ -3234,9 +3234,9 @@ namespace
 
     // Phoenix Wake's tuning (v3). Phoenix Strike: 2 charges (Third Talon 3), 12 sec each, one at a time (twice as
     // fast in Ascension; a critical Fireball 2 sec off). Its phoenix dives from 8 yards above the Hero at 20 yards a
-    // second onto the target: 100% of spell power to it and 50% to every other enemy within 8 yards (Broadwing: 12
-    // yards, 75%), each burning (Phoenix Burn, 30% over 6 sec); Twin Phoenix a second bird for half. Each strike: 2
-    // Phoenix Flames (4 at most). An instant Pyroblast lays Phoenix Burn; a Pyroblast on a Burning enemy 20% more.
+    // second onto the target: 150% of spell power to it and 60% to every other enemy within 8 yards (Broadwing: 12
+    // yards, 90%), each burning (Phoenix Burn, 30% over 6 sec); Twin Phoenix a second bird for half. Each strike: 2
+    // Phoenix Flames (4 at most). An instant Pyroblast lays Phoenix Burn; a Pyroblast on a Burning enemy 50% more.
     // An instant Flamestrike: a Phoenix Nest (6% a second, 6 yards, 6 sec). The 6th instant (Swift Ascension 4th):
     // Ascension, 8 sec (Long 12; Endless +1 an instant, 6 at most); Phoenix Flight 10 yards ahead, 60% to every enemy
     // within 3 yards of its path; Rebirth 100% to every enemy within 10 yards as it ends.
@@ -3247,7 +3247,7 @@ namespace
     constexpr uint32 PHOENIX_MAX_MS = 8000, REPATH_MS = 300, TWIN_DELAY_MS = 250;
     constexpr uint32 SCORCH_MS = 4000, SCORCH_TICK_MS = 1000, NEST_MS = 6000, NEST_TICK_MS = 1000;
     constexpr int32 SEARING_TALON_MS = 8000;
-    constexpr float STRIKE_POWER = 1.0f, STRIKE_SPLASH = 0.5f, BROADWING_SPLASH = 0.75f, PHOENIX_TWIN_SHARE = 0.5f;
+    constexpr float STRIKE_POWER = 1.5f, STRIKE_SPLASH = 0.4f, BROADWING_SPLASH = 0.6f, PHOENIX_TWIN_SHARE = 0.5f;
     constexpr float IMPACT_RADIUS = 8.0f, BROADWING_RADIUS = 12.0f, BURN_SPREAD_RADIUS = 8.0f, PYRE_RADIUS = 8.0f;
     constexpr float PYRE_SHARE = 0.5f, SEARING_TALON_MORE = 1.25f, NEST_CALL_POWER = 0.6f, NEST_CALL_RADIUS = 8.0f;
     constexpr float FLIGHT_POWER = 0.6f, FLIGHT_DISTANCE = 10.0f, FLIGHT_HALF_WIDTH = 3.0f, FLIGHT_SPEED = 30.0f;
@@ -3259,7 +3259,7 @@ namespace
     constexpr std::size_t IMPACT_TARGETS = UNCAPPED, REBIRTH_TARGETS = UNCAPPED, FLIGHT_TARGETS = UNCAPPED;
     constexpr std::size_t SCORCH_TARGETS = UNCAPPED, NEST_TARGETS = UNCAPPED, LIVING_FLAMES_TARGETS = 2;
     constexpr int32 PHOENIX_BURN_MS = 6000;
-    constexpr float PHOENIX_BURN_POWER = 0.3f, BURNING_PYROBLAST = 1.2f;
+    constexpr float PHOENIX_BURN_POWER = 0.3f, BURNING_PYROBLAST = 1.5f;
 
     // Astral Horizon's modifiers (its Extended Options): slot (0 Orbit, 1 Discharge, 2 Ending) x 5 + choice; each
     // slot's first three are the ones it had.
@@ -24197,7 +24197,7 @@ class spell_titan_rune_frostbolt_icicle : public SpellScript
     bool _empowered = false;
 };
 
-// Pyroblast (every rank) with Phoenix Wake: 20% more on a Burning enemy (Searing Talon 25% more again); an
+// Pyroblast (every rank) with Phoenix Wake: 50% more on a Burning enemy (Searing Talon 25% more again); an
 // instant one lays Phoenix Burn and counts toward Ascension. Ember's Wrath's Pyroblast as before.
 class spell_titan_rune_pyroblast_ember : public SpellScript
 {

@@ -11,9 +11,9 @@ it and, in a pack, Flamestrike (10216, 15% more for a Hero). Without the rune: F
 filler, Flamestrike kept burning in a pack (by trial).
 
 The rune: Fire Blast becomes Phoenix Strike (2 charges, 12 sec each, one at a time; instant, on the global
-cooldown): 100% of spell power to its target and 50% to every other enemy within 8 yards, each burning (Phoenix
+cooldown): 150% of spell power to its target and 60% to every other enemy within 8 yards, each burning (Phoenix
 Burn, 30% of spell power over 6 sec), and 2 Phoenix Flames (4 at most): Pyroblast and Flamestrike instant. An
-instant Pyroblast burns its target; any Pyroblast deals 20% more to a burning enemy. An instant Flamestrike leaves a
+instant Pyroblast burns its target; any Pyroblast deals 50% more to a burning enemy. An instant Flamestrike leaves a
 Phoenix Nest (6% of spell power a second, 6 sec; one at a time). A critical Fireball: the recharge 2 sec sooner (its expected
 value: the crit chance times 2 sec). The 6th instant: Ascension (8 sec): recharge twice as fast, Fireball becomes
 Phoenix Flight (instant, 60% of spell power to every enemy within 3 yards of a 10 yard path), Rebirth as it ends
@@ -37,14 +37,14 @@ SLOTS = [
 
 # ---- the core (v3) --------------------------------------------------------------------------------------------
 STRIKE_CHARGES, THIRD_TALON_CHARGES, RECHARGE_S, FIREBALL_CUT_S = 2, 3, 12.0, 2.0
-STRIKE_POWER, STRIKE_SPLASH, STRIKE_FLAMES, FLAMES_MOST = 1.0, 0.5, 2, 4
-PHOENIX_BURN_S, PHOENIX_BURN_POWER, BURNING_PYROBLAST = 6.0, 0.3, 1.2
+STRIKE_POWER, STRIKE_SPLASH, STRIKE_FLAMES, FLAMES_MOST = 1.5, 0.4, 2, 4
+PHOENIX_BURN_S, PHOENIX_BURN_POWER, BURNING_PYROBLAST = 6.0, 0.3, 1.5
 NEST_SHARE, NEST_S = 0.06, 6
 ASCEND_AT, ASCENSION_S = 6, 8.0
 FLIGHT_POWER, FLIGHT_PACK_TARGETS, REBIRTH_POWER = 0.6, 3, 1.0
 TRAVEL_S = 32.0 / 20.0                                   # the dive: 32 yards at 20 a second
 # ---- the options ---------------------------------------------------------------------------------------------
-BROADWING_SPLASH, SEARING_TALON, SEARING_TALON_S, TWIN_SHARE, HOT_SCORCH_EVERY = 0.75, 1.25, 8.0, 0.5, 10.0
+BROADWING_SPLASH, SEARING_TALON, SEARING_TALON_S, TWIN_SHARE, HOT_SCORCH_EVERY = 0.6, 1.25, 8.0, 0.5, 10.0
 NEST_CALL_POWER, LIVING_FLAMES_TARGETS, PYRE_OTHERS, PYRE_SHARE = 0.6, 2, 2, 0.5
 LONG_ASCENSION_S, SWIFT_ASCEND_AT, ENDLESS_STEP_S, ENDLESS_MOST_S = 12.0, 4, 1.0, 6.0
 SCORCH_SHARE, SCORCH_TICKS, SCORCH_ON_TRAIL, PACK_SCORCH_ON_TRAIL = 0.15, 4, 0.5, 1.5

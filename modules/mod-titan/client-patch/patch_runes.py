@@ -2116,7 +2116,7 @@ SPELLS += [
 # Phoenix Wake's Phoenix Strike (Fire Blast's place; its charges the script's) and Phoenix Flight (Fireball's place
 # in Ascension): mana, on the global cooldown; the scripts do the rest.
 PHOENIX_STRIKE = action(91250, 'Phoenix Strike', PHOENIX_ICON,
-                        'Call a phoenix that dives onto your target: 100% of your spell power as Fire to it and 50% to '
+                        'Call a phoenix that dives onto your target: 150% of your spell power as Fire to it and 60% to '
                         'every other enemy within 8 yards, all of them burning. Gives 2 Phoenix Flames. 2 charges, '
                         '12 sec each.', 0, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_30,
                         visual=VISUAL_FIRE_BLAST)

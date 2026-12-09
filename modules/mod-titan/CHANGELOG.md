@@ -7,9 +7,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 Phoenix Wake no longer waits on an Ember. It changes how a Fire Mage plays:
 
 - **Fire Blast becomes Phoenix Strike.** It holds 2 charges, each back in 12 seconds. A phoenix dives onto your
-  target: 100% of your spell power to it and 50% to every other enemy within 8 yards, all of them burning.
+  target: 150% of your spell power to it and 60% to every other enemy within 8 yards, all of them burning.
 - **Phoenix Flames.** Each Phoenix Strike makes your next 2 Pyroblasts or Flamestrikes instant (up to 4 saved). An
-  instant Pyroblast sets its target burning, and Pyroblast deals 20% more to a burning enemy. An instant
+  instant Pyroblast sets its target burning, and Pyroblast deals 50% more to a burning enemy. An instant
   Flamestrike leaves a Phoenix Nest that burns everything in it for 6 seconds.
 - **Fireball keeps it going.** A critical Fireball brings your next Phoenix Strike 2 seconds sooner.
 - **Ascension.** Every 6th instant Pyroblast or Flamestrike, you become the phoenix for 8 seconds. Phoenix Strike
@@ -21,7 +21,7 @@ Phoenix Wake no longer waits on an Ember. It changes how a Fire Mage plays:
   Endless Ascension, Scorched Path, Healing Ashes).
 - **Your Phoenix Wake picks are reset** so you can choose again.
 
-In the simulator, Phoenix Wake's best build went from 14,200 to 17,200 DPS on a pack and from 4,500 to 5,900 on a
+In the simulator, Phoenix Wake's best build went from 14,200 to 18,200 DPS on a pack and from 4,500 to 7,000 on a
 single target, and its first Phoenix Strike lands the moment the pull starts.
 
 ## 2026-12-09: Casters open the pull hot
