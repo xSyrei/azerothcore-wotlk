@@ -31,7 +31,7 @@ T.CATALOG = {
     [35] = { { name = "Splinters", color = FROST } },
     [36] = { { name = "Phoenix Strike", color = FIRE }, { name = "Phoenix Flames", color = { 1, 0.75, 0.25 } },
         { name = "Rising Phoenix", color = { 1, 0.45, 0.2 } } },
-    [37] = { { name = "Arcane Orb", color = { 0.7, 0.5, 1 }, kind = "ready" } },
+    [37] = { { name = "Place Star", color = { 0.7, 0.5, 1 } }, { name = "Stars", color = { 0.55, 0.65, 1 } } },
     [38] = { { name = "Star", color = HOLY } },
     [39] = { { name = "Owls", color = { 0.7, 0.8, 1 } } },
     [40] = { { name = "Marked", color = { 0.95, 0.85, 0.5 } } },

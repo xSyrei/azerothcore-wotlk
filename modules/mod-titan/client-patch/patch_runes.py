@@ -87,10 +87,11 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Wake 91240 (Phoenix Strike's hits 91242, the phoenix's aura 91243, Scorched Path 91244-91245, Rebirth 91248 and its
   look 91259, Phoenix Strike 91250 and its charges 91251, Phoenix Flames 91252, Ascension 91253, Phoenix Flight
   91254, Rising Phoenix 91255, Searing Talon 91256, Nest Call 91257, Cleaving Pyre 91258; 91241 and 91246-91249
-  retired), Astral Horizon 91260 (the Orb's aura 91261,
-  Orb Bolt 91262, Wandering Star 91263, Prismatic Lance 91264, Supernova 91265 and its look 91269, Astral Remnant
-  91266-91267), Guiding Light 91280 (the star 91281, its pulse 91282 and arrival 91283, its flight's look 91284,
-  Sheltering Light 91285, Gentle Passage 91286, Afterglow 91287, Parting Grace 91288-91289).
+  retired), Astral Horizon 91260 (a Star's aura 91261, Star Bolt 91262, Starlight Beam 91263, Astral Field 91264,
+  Collapse 91265 and its look 91269, Lingering Collapse 91266-91267, Place Star 91268; its hit 91660, its charges
+  91661, the Field's slow 91662, Stellar Fuel 91664, Binding Beams' slow 91665), Guiding Light 91280 (the star
+  91281, its pulse 91282 and arrival 91283, its flight's look 91284, Sheltering Light 91285, Gentle Passage 91286,
+  Afterglow 91287, Parting Grace 91288-91289).
 """
 
 import math
@@ -1215,25 +1216,25 @@ SPELLS += [
     harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 25% more damage from the Hero's Pyroblasts.",
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE),
     strike(91258, 'Cleaving Pyre', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
-    # Astral Horizon.
+    # Astral Horizon (its third rework).
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
-         'Arcane Barrage also sets an Arcane Orb loose, at most once every 12 sec. For 6 sec it fires a bolt every '
-         "second for 20% of the Barrage's damage, and each bolt bursts on every enemy near the one it "
-         'hits.', DURATION_INFINITE,
+         'Arcane Barrage becomes Place Star (3 charges, 8 sec each): 50% of your spell power as Arcane damage to its '
+         "target and a Star at the next corner of a triangle around it for 24 sec, up to 3. Each Star fires a bolt "
+         'every 2 sec. Two Stars within 25 yards link with a beam that burns every enemy touching it twice a second; '
+         'three close the Astral Field, burning and slowing every enemy inside. Arcane Blast on an enemy in the Field '
+         'or on a beam makes every Star fire at it. Arcane Explosion within 8 yards of a Star collapses it: a burst '
+         'on every enemy within 10 yards, and a charge back.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
-    {**shown(91261, 'Arcane Orb', HORIZON_ICON, '', DURATION_INFINITE,
+    {**shown(91261, 'Star', HORIZON_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_INFINITE}},
-    missile(91262, 'Orb Bolt', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_BARRAGE, 22.0),
-    strike(91263, 'Wandering Star', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
-    missile(91264, 'Prismatic Lance', 'Spell_Arcane_PrismaticCloak', ARCANE, VISUAL_ARCANE_BARRAGE, 45.0),
-    strike(91265, 'Supernova', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
-    ground(91266, 'Astral Remnant', 'Spell_Arcane_Arcane04', 'AstralRemnant', DURATION_6S),
-    strike(91267, 'Astral Remnant', 'Spell_Arcane_Arcane04', ARCANE),
-    {**buff(91268, 'Arcane Orb', HORIZON_ICON, 'An Arcane Orb circles you, firing at your enemies.', DURATION_6S,
-            {1: aura(AURA_DUMMY, 1, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
-    look(91269, 'Supernova', 'Spell_Arcane_Blast', 0),
+    missile(91262, 'Star Bolt', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_BARRAGE, 22.0),
+    strike(91263, 'Starlight Beam', 'Spell_Arcane_PrismaticCloak', ARCANE),
+    strike(91264, 'Astral Field', HORIZON_ICON, ARCANE),
+    strike(91265, 'Collapse', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
+    ground(91266, 'Lingering Collapse', 'Spell_Arcane_Arcane04', 'AstralRemnant', DURATION_6S),
+    strike(91267, 'Lingering Collapse', 'Spell_Arcane_Arcane04', ARCANE),
+    look(91269, 'Collapse', 'Spell_Arcane_Blast', 0),
     # Guiding Light.
     buff(91280, 'Rune of Guiding Light', GUIDING_ICON,
          'Prayer of Mending places a Guiding Star on its target instead: for 12 sec it heals them every 2 sec, a '
@@ -1256,7 +1257,7 @@ SPELLS += [
 ]
 # Their Arcane Echo's and Clinging Embers' ticks, their strikes: no crits of their own.
 for _spell in SPELLS:
-    if _spell['id'] in (91202, 91208, 91209, 91245, 91263, 91267):
+    if _spell['id'] in (91202, 91208, 91209, 91245):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 # The crown shows its Splinters (up to 15); Frostbite stacks (Deepening Frostbite: up to 5).
 next(spell for spell in SPELLS if spell['id'] == 91222)['set']['StackAmount'] = 15
@@ -1400,7 +1401,7 @@ SPELLS += [{**buff(94960 + _i, 'Splintered Crown', CROWN_ICON, '', DURATION_INFI
                    hidden=True), 'visual': f'CrownIcicle{_i}'} for _i in range(CROWN_RING)]
 for _spell in SPELLS:
     _key = {91221: 'IcicleBolt', 91223: 'CrownVolleyBolt', 91228: 'IcicleBolt', 91243: 'PhoenixForm',
-            91261: 'ArcaneOrbForm', 91268: 'SatelliteForm'}.get(_spell['id'])
+            91261: 'ArcaneOrbForm'}.get(_spell['id'])
     if _key:
         _spell['visual'] = _key
 for _spell in SPELLS:
@@ -1998,10 +1999,9 @@ EXTENDED_MODIFIERS = [
                            ('Spreading Burn', 'Nest Call', 'Living Flames', 'Cleaving Pyre', 'Eternal Flame'),
                            ('Long Ascension', 'Swift Ascension', 'Scorched Path', 'Endless Ascension',
                             'Healing Ashes')]),
-    (91645, HORIZON_ICON, [('Wandering Star', 'Event Horizon', 'Satellite', 'Orbital Lightning',
-                            'Starward Satellite'),
-                           ('Astral Focus', 'Constellation', 'Prismatic Lance', 'Arcane Resonance', 'Distant Spark'),
-                           ('Supernova', 'Dying Light', 'Astral Remnant', 'Unstable Orb', 'Binary Star')]),
+    (91645, HORIZON_ICON, [('Wandering Stars', 'Fourth Star', 'Orbiting Stars', 'Gravity Stars', 'Bright Stars'),
+                           ('Binding Beams', 'Sharp Angles', 'Tethered Beams', 'Focusing Lens', 'Wide Field'),
+                           ('Grand Collapse', 'Lingering Collapse', 'Supernova', 'Reforming Stars', 'Stellar Fuel')]),
     (91670, MIND_ICON, [('Steep Descent', 'Brink', 'Overdraw', 'Last Reserve', 'Deep Focus'),
                         ('Splitting Missiles', 'Echoing Barrage', 'Siphoning Explosion', 'Deep Barrage',
                          'Restful Missiles'),
@@ -2152,15 +2152,28 @@ MIND_UNBOUND['set'] = {**MIND_UNBOUND['set'], 'SchoolMask': ARCANE, 'StartRecove
 MIND_UNBOUND['tooltip'] = MIND_UNBOUND['description']
 SPELL_CLASSES[91207] = 'MAGE'
 SPELLS.append(MIND_UNBOUND)
+# Astral Horizon's Place Star (Arcane Barrage's place; its charges the script's): mana, on the global cooldown.
+PLACE_STAR = action(91268, 'Place Star', HORIZON_ICON,
+                    'Strike your target for 50% of your spell power as Arcane damage and place a Star at the next '
+                    'corner of a triangle around it for 24 sec. Each Star fires a bolt every 2 sec, links with '
+                    'the others by beams, and three close the Astral Field. 3 charges, 8 sec each.', 0,
+                    target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_40, visual=VISUAL_ARCANE_BARRAGE)
+PLACE_STAR['set'] = {**PLACE_STAR['set'], 'ManaCost': 0, 'ManaCostPercentage': 18, 'SchoolMask': ARCANE,
+                     'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}
+PLACE_STAR['tooltip'] = PLACE_STAR['description']
+SPELL_CLASSES[91268] = 'MAGE'
+SPELLS.append(PLACE_STAR)
 SPELLS += [
-    # Astral Horizon.
-    strike(91660, 'Arcane Orb', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
-    strike(91661, 'Orb Pulse', 'Spell_Nature_WispSplode', ARCANE, VISUAL_ARCANE_HIT),
-    strike(91662, 'Orbital Lightning', 'Spell_Nature_Lightning', NATURE, VISUAL_LIGHTNING_BOLT),
-    absorb(91663, 'Astral Shelter', 'Spell_Holy_PowerWordShield', DURATION_6S),
-    strike(91664, 'Distant Spark', 'Spell_Fire_Fireball', ARCANE, VISUAL_ARCANE_HIT),
-    strike(91665, 'Orb Burst', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
-    strike(91666, 'Unstable Orb', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
+    # Astral Horizon (its third rework; 91663 and 91666 retired).
+    strike(91660, 'Place Star', HORIZON_ICON, ARCANE, VISUAL_ARCANE_HIT),
+    buff(91661, 'Place Star', HORIZON_ICON, 'Place Star charges ready.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
+    harmful(91662, 'Astral Field', HORIZON_ICON, 'Movement speed reduced by 30%.', DURATION_2S,
+            aura(AURA_MOD_DECREASE_SPEED, -30, 0), ARCANE),
+    quickening(91664, 'Stellar Fuel', 'Spell_Arcane_Blast', 'Your next Arcane Blast is instant and deals 50% more.',
+               DURATION_15S, ARCANE_BLAST_FLAG, 100, charges=1),
+    harmful(91665, 'Binding Beams', 'Spell_Arcane_PrismaticCloak', 'Movement speed reduced by 50%.', DURATION_2S,
+            aura(AURA_MOD_DECREASE_SPEED, -50, 0), ARCANE),
     # 91685-91690 (Arcane Mind's Mind Flow, Storm Conduit, Starfall Equation, Arcane Charge, Shocking Clarity):
     # retired by its third rework.
     # Guiding Light.
@@ -3378,7 +3391,7 @@ for _spell in SPELLS:
     if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91660, 91661, 91662, 91736, 91737,
+    if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91736, 91737,
                         91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
                         91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}

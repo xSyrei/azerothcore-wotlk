@@ -235,8 +235,8 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91136, 0, 0, 0, 0, 'Wild Hunt - Final Pounce');
 
 -- Five more (their own dossiers): Arcane Mind, the Splintered Crown, Phoenix Wake, Astral Horizon, Guiding Light.
--- Phoenix Wake's phoenix and Astral Horizon's Arcane Orb: invisible creatures wearing retail's Phoenix Flames bird
--- and Arcane Orb (their auras' looks, client-patch/patch_runes.py); they fly where the rune sends them, out of reach.
+-- Phoenix Wake's phoenix and Astral Horizon's Stars: invisible creatures wearing retail's Phoenix Flames bird and
+-- Arcane Orb (their auras' looks, client-patch/patch_runes.py); they fly where the rune sends them, out of reach.
 SET @RUNE_PHOENIX := 910125;
 SET @RUNE_ARCANE_ORB := 910126;
 SET @RUNE_BALL_LIGHTNING := 910128;     -- the Stormbound Conduit's: wearing the Spark of Ionar's crackle (52667)
@@ -254,7 +254,7 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
 (@RUNE_PHOENIX, 0, 0, 0, 0, 0, 'Phoenix', 'Phoenix Wake', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 3, 20, 0, 2, 1,
     2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
     'npc_titan_rune_flier', 0),
-(@RUNE_ARCANE_ORB, 0, 0, 0, 0, 0, 'Arcane Orb', 'Astral Horizon', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+(@RUNE_ARCANE_ORB, 0, 0, 0, 0, 0, 'Star', 'Astral Horizon', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
     0, 6, 1, 2000, 2000, 1, 1, 8, 33554434, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
     0, 'npc_titan_rune_flier', 0),
 (@RUNE_BALL_LIGHTNING, 0, 0, 0, 0, 0, 'Ball Lightning', 'Stormbound Conduit', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286,
@@ -274,19 +274,19 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@RUNE_TEMPORAL_ANOMALY, 0, 11686, 1, 1, 0);
 
 -- Arcane Mind hears Arcane Blast, Arcane Explosion, Arcane Missiles' own missile, Arcane Barrage and Mind Unbound
--- (Astral Horizon too: Arcane Resonance, the Orb); Frostbolt forms the Icicles; Phoenix Wake hears Pyroblast,
--- Flamestrike, Fireball, Phoenix Strike and Phoenix Flight; Arcane Barrage sets the Orb loose;
+-- (Astral Horizon too: Arcane Blast's Starlight Volley, Arcane Explosion's collapse, Place Star); Frostbolt forms
+-- the Icicles; Phoenix Wake hears Pyroblast, Flamestrike, Fireball, Phoenix Strike and Phoenix Flight;
 -- Prayer of Mending places the Guiding Star, Flash Heal and Greater Heal move it (every rank).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_arcane_blast',
     'spell_titan_rune_arcane_explosion', 'spell_titan_rune_arcane_missiles', 'spell_titan_rune_arcane_missiles_channel',
     'spell_titan_rune_arcane_missile', 'spell_titan_rune_frostbolt_icicle', 'spell_titan_rune_pyroblast_ember',
     'spell_titan_rune_fire_blast_phoenix', 'spell_titan_rune_flamestrike_nest', 'spell_titan_rune_fireball_phoenix',
     'spell_titan_rune_phoenix_strike', 'spell_titan_rune_phoenix_flight', 'spell_titan_rune_arcane_barrage',
-    'spell_titan_rune_prayer_of_mending', 'spell_titan_rune_guiding_heal', 'spell_titan_rune_mind_unbound');
+    'spell_titan_rune_prayer_of_mending', 'spell_titan_rune_guiding_heal', 'spell_titan_rune_mind_unbound',
+    'spell_titan_rune_place_star');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-30451, 'spell_titan_rune_arcane_blast'),
 (-1449, 'spell_titan_rune_arcane_explosion'),
-(-5143, 'spell_titan_rune_arcane_missiles'),
 (-7268, 'spell_titan_rune_arcane_missile'),
 (-116, 'spell_titan_rune_frostbolt_icicle'),
 (-11366, 'spell_titan_rune_pyroblast_ember'),
@@ -296,6 +296,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (91254, 'spell_titan_rune_phoenix_flight'),
 (-44425, 'spell_titan_rune_arcane_barrage'),
 (91207, 'spell_titan_rune_mind_unbound'),
+(91268, 'spell_titan_rune_place_star'),
 (-33076, 'spell_titan_rune_prayer_of_mending'),
 (-2061, 'spell_titan_rune_guiding_heal'),
 (-2060, 'spell_titan_rune_guiding_heal');
@@ -322,11 +323,11 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91248, 0, 0, 0, 0, 'Phoenix Wake - Rebirth'),
 (91257, 0, 0, 0, 0, 'Phoenix Wake - Nest Call'),
 (91258, 0, 0, 0, 0, 'Phoenix Wake - Cleaving Pyre'),
-(91262, 0, 0, 0, 0, 'Astral Horizon - Orb Bolt'),
-(91263, 0, 0, 0, 0, 'Astral Horizon - Wandering Star'),
-(91264, 0, 0, 0, 0, 'Astral Horizon - Prismatic Lance'),
-(91265, 0, 0, 0, 0, 'Astral Horizon - Supernova'),
-(91267, 0, 0, 0, 0, 'Astral Horizon - Astral Remnant tick'),
+(91262, 0, 0, 0, 0, 'Astral Horizon - Star Bolt'),
+(91263, 0, 0, 0, 0, 'Astral Horizon - Starlight Beam'),
+(91264, 0, 0, 0, 0, 'Astral Horizon - Astral Field'),
+(91265, 0, 0, 0, 0, 'Astral Horizon - Collapse'),
+(91267, 0, 0, 0, 0, 'Astral Horizon - Lingering Collapse tick'),
 (91282, 0, 0, 0, 0, 'Guiding Light - Guiding Star'),
 (91283, 0, 0, 0, 0, 'Guiding Light - arrival'),
 (91285, 0, 0, 0, 0, 'Guiding Light - Sheltering Light'),
@@ -488,10 +489,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91638, 0, 0, 0, 0, 'Phoenix Wake - Flamekeeper'),
 (91639, 0, 0, 0, 0, 'Phoenix Wake - Blazing Path'),
 (91641, 0, 0, 0, 0, 'Phoenix Wake - Emberguard'),
-(91660, 0, 0, 0, 0, 'Astral Horizon - Arcane Orb launch'),
-(91661, 0, 0, 0, 0, 'Astral Horizon - Orb Pulse'),
-(91662, 0, 0, 0, 0, 'Astral Horizon - Orbital Lightning'),
-(91663, 0, 0, 0, 0, 'Astral Horizon - Astral Shelter'),
+(91660, 0, 0, 0, 0, 'Astral Horizon - Place Star'),
 (91688, 0, 0, 0, 0, 'Arcane Mind - Arcane Charge'),
 (91689, 0, 0, 0, 0, 'Arcane Mind - Shocking Clarity'),
 (91710, 0, 0, 0, 0, 'Guiding Light - Guiding Trail'),

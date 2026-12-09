@@ -1234,75 +1234,67 @@ BUILT = {
         ],
     },
     37: {
-        'core': '**Arcane Barrage** sets an **Arcane Orb** loose, once every **12 sec**. For **6 sec** it fires a '
-                "**bolt** every second, **20%** of the Barrage's damage, at its target or the nearest enemy. Each "
-                'bolt **bursts** for **60%** on **every** enemy near the one it hits.',
-        'slots': ['Orbit', 'Discharge', 'Ending'],
-        'asks': ['How the Orb moves', 'How its bolts hit', 'What it does when its time ends'],
+        'core': '**Arcane Barrage** becomes **Place Star** (**3 charges**, 8 sec each): it strikes its target and '
+                'sets a **Star** at the next corner of a **triangle** around it for **24 sec**, up to **3**. Each '
+                'Star fires a **bolt** every 2 sec. Two Stars link with a **beam** that burns every enemy touching '
+                'it; three close the **Astral Field**, burning and slowing every enemy inside. **Arcane Blast** on '
+                'an enemy in the Field or on a beam makes **every Star fire** at it. **Arcane Explosion** near a '
+                'Star **collapses** it: a burst on every enemy within 10 yards, and a **charge back**.',
+        'slots': ['Stars', 'Lines', 'Collapse'],
+        'asks': ['What a Star is', 'How the beams and the Field work', 'What a collapse does'],
         'texts': [
-            "Each enemy the Orb flies through takes 2 bolts' damage (40% of the Barrage's damage), once per enemy.",
-            "The Orb flies to its target's spot and stays there. Its bolts deal 20% more to enemies within 5 yards of "
-            'it.',
-            'The Orb circles you for 8 sec instead of 6, and fires its bolts from you at enemies up to 40 yards away '
-            'instead of 10.',
-            "A Lightning Bolt hit on the Orb's target calls down 3 bolts' worth of Nature damage on it, bursting like "
-            'a bolt. Once every 4 sec.',
-            "The Orb's bolts deal 30% more to your Moonfire target, and their bursts spread that Moonfire to the "
-            'enemies they hit.',
-            "The Orb's hits deal 20% more to its target.",
-            "Each bolt also strikes every other enemy within the Orb's reach for 50% of its damage. With no other "
-            'enemy in reach, it strikes its target again for 35%.',
-            'Each bolt becomes a lance that also pierces every enemy up to 10 yards behind its target for 80% of '
-            'its damage. With no other enemy within 8 yards of its target, it deals 15% more.',
-            'While the Orb is out, each of your Arcane Missiles that hits its target makes the Orb fire an extra bolt '
-            'at it (up to 5 for each channel).',
-            "A Fire Blast hit on the Orb's target makes the Orb flare: 2 bolts' worth of damage to every enemy within "
-            '8 yards of the Orb. Once every 8 sec.',
-            "When the Orb's time ends, it explodes for 4.5 bolts (90% of the Barrage's damage) on every enemy "
-            'within 8 yards.',
-            "When the Orb's time ends, it fires 3 last bolts at your current target (else its own), each worth 1.3 "
-            "bolts (26% of the Barrage's damage) and bursting like any bolt.",
-            "When the Orb's time ends, it leaves a field for 6 sec: each second, every enemy within 6 yards of it "
-            'takes 80% of a bolt.',
-            "Each Arcane Blast hit on the Orb's target, and each Arcane Explosion within 8 yards of it (once every 2 "
-            'sec), gives it a charge, up to 5. When its time ends, it bursts for 1.5 bolts per charge on every '
-            'enemy within 8 yards.',
-            "When the Orb's time ends, it shrinks and lasts 4 sec longer, firing 4 more bolts, one a second, at 85% "
-            'strength. They burst too.',
+            'Your Stars drift toward the nearest enemy within 15 yards (until 3 yards from it) and fire a bolt every '
+            '1.6 sec instead of 2.',
+            'You can have up to 4 Stars, placed as a square around the target; four close a square Astral Field.',
+            'Your Stars circle you 7 yards out instead of being placed by the target, and they never fade (a new one '
+            'still replaces the oldest).',
+            'Every 3 sec, each Star pulls the enemies within 10 yards of it 3 yards closer (not bosses).',
+            'Star bolts deal 35% more damage.',
+            'Beams deal 30% more damage and slow the enemies touching them by 50%.',
+            'The Astral Field deals 40% more damage.',
+            'A beam also links you to each of your Stars within 30 yards; enemies touching it burn too.',
+            "Arcane Blast's Star bolts deal 40% more damage.",
+            'The Astral Field also covers 3 yards beyond its sides.',
+            'A collapse collapses all your Stars at once, each one dealing 25% more and giving a charge back.',
+            'A collapse leaves a field for 6 sec: each second, every enemy within 8 yards takes 4% of your spell '
+            'power as Arcane damage.',
+            'A Star that fades at the end of its 24 sec bursts like a collapse for 50% more.',
+            'A collapsed Star forms again where it was 4 sec later (once for each Star).',
+            'A collapse makes your next Arcane Blast instant and deal 50% more.',
         ],
         'abilities': [
             'Wander',
-            'Horizon',
-            'Satellite',
-            'Lightning Bolt',
-            'Moonfire',
-            'Focus',
-            'Constellation',
-            'Lance',
-            'Arcane Missiles',
-            'Fire Blast',
-            'Nova',
-            'Dying',
-            'Remnant',
-            'Unstable',
-            'Binary',
+            'Fourth',
+            'Orbit',
+            'Gravity',
+            'Bright',
+            'Binding',
+            'Sharp',
+            'Tether',
+            'Lens',
+            'Wide',
+            'Grand',
+            'Linger',
+            'Supernova',
+            'Reform',
+            'Fuel',
         ],
         'icons': [
             'M4 18 20 6M14 6h6v6',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12h.01',
+            'M5 5h14v14H5Z',
             'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 3a9 9 0 0 1 9 9',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z',
+            'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3 12h4M17 12h4M12 3v4M12 17v4',
+            'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z',
+            'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',
+            'M12 4 21 20H3Z',
+            'M4 20 20 4M4 20h.01M20 4h.01',
             'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-            'M5 5h.01M19 5h.01M12 12h.01M5 19h.01M19 19h.01M5 5l7 7 7-7M5 19l7-7 7 7',
-            'M2 12h20M16 7l5 5-5 5',
-            'M12 2v20M4 7l16 10M20 7 4 17',
-            'M2 12h20M16 7l5 5-5 5M6 7v10',
+            'M12 2 23 21H1Z',
             'M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
-            'M12 4v12M8 12l4 4 4-4M6 20h12',
             'M3 17c3-3 6-3 9 0s6 3 9 0M12 4v8',
-            'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
+            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12h.01',
+            'M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
         ],
     },
     38: {

@@ -721,17 +721,24 @@ utility or a tradeoff) take one pick each, from three.
     (`spell_titan_rune_fireball_phoenix`). Every 6th instant (91255's stacks) is Ascension (91253, the PhoenixForm
     look, 8 sec): recharge twice as fast, Fireball becomes Phoenix Flight (91254, `PhoenixDash`: 10 yards ahead,
     60% to every enemy within 3 yards of the path, 91242), and Rebirth (91248) as it ends: 100% within 10 yards.
-  - **Astral Horizon** (37; Ranged; Arcane Barrage): Barrage sets the Arcane Orb loose (910126, retail's Arcane
-    Orb; once every 12 sec): 6 sec, a bolt a second (91262, cast by the Orb, the Hero's) for 20% of the Barrage,
-    each bursting on up to 4 others within 6 yards of its target for 60% (`OrbBurst`, 91665).
-    Satellite: no creature; the Hero wears the Orb circling them (91268, its look turning 4 yards out, the client's
-    own animation) and its bolts fly from them.
+  - **Astral Horizon** (37; Ranged; Arcane Barrage; its third rework, `.agents/plans/mage-runes-v3/`): Arcane
+    Barrage becomes Place Star (91268, `spell_titan_rune_place_star`; 3 charges, 8 sec each, shown as 91661's
+    stacks, `ShowStarCharges`): 50% of Arcane spell power (`StarPower`) to its target (91660) and a Star (910126, the
+    Arcane Orb's look, 91261) at the next corner of a triangle 6 yards about it (`StarCorner`), 24 sec, 3 at most;
+    it clears Arcane Blast's stacks. Each Star fires a Star Bolt (91262, 16%) every 2 sec. Stars within 25 yards
+    link in a ring (`StarOrder`, `LinkStars`: each Star's channel set to the next, Cosmetic Purple Beam 38632):
+    every enemy on a beam takes 4% twice a second (91263); three close the Astral Field (`InAstralField`): 13% a
+    second (91264) and a 30% slow (91662). Arcane Blast on an enemy in the Field or on a beam: every Star a bolt
+    (`StarVolley`). Arcane Explosion within 8 yards of a Star collapses the nearest (`HorizonExplosion`): 38% within
+    10 yards (91265, look 91269) and a charge back. Options: Wandering, Fourth, Orbiting, Gravity and Bright Stars;
+    Binding Beams (91665), Sharp Angles, Tethered Beams, Focusing Lens, Wide Field; Grand Collapse, Lingering
+    Collapse (91266-91267), Supernova, Reforming Stars, Stellar Fuel (91664: Arcane Blast instant, 50% more).
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
     `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
-  - Astral Horizon's Orb flies at 20 yards a second until an enemy is within 3 yards, then drifts at 1.5 (Event
-    Horizon: stops), always 0.5 yard over the ground (`OrbFly`).
+  - Astral Horizon's Stars float 1.5 yards over the ground; Orbiting Stars and Wandering Stars move them every 0.5
+    sec (`MoveStars`), and the beams and the Field follow their bodies.
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
     dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303).
   - **Astral Convergence** (40; Ranged; Wrath and Starfire; its rework made it the druid family's AoE rune):
@@ -767,10 +774,8 @@ utility or a tradeoff) take one pick each, from three.
       91258, Eternal Flame (a critical instant Pyroblast: the Flame back); Long, Swift and Endless Ascension,
       Scorched Path 91244-91245 (Phoenix Flight's trail), Healing Ashes (Rebirth and Flight heal, 91864). The old
       Ember (91241), Clinging Embers (91246-91247), Ashen Flock (91249) and 91637-91641 are retired.
-    - Astral Horizon: the launch 91660 (1 bolt), Arcane Blast's 35% empower, Arcane Explosion's pulse 91661.
-      Orbital Lightning 91662 (3 bolts, bursting), Starward Satellite (the bursts spread Moonfire), Arcane
-      Resonance (Shattering Orbit's place; the missile script), Distant Spark 91664 (Fire Blast), Unstable Orb
-      91666 (Evoked Remnant's), Binary Star (Astral Shelter's: the Orb lives 4 sec more at 85%; 91663 retired).
+    - Astral Horizon (v3, its picks reset by `titan_runes_zz_extended_reset16.sql`): see its entry above; the Orb
+      and its options are retired (91663, 91666 unused; the Arcane Missiles script went with Arcane Resonance).
     - Guiding Light: Greater Heal's ward 91711, Earth Shield arrival heal (the Renew trail 91710 unused since the
       rework).
       Earthen Star, Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell, Renewed Farewell.

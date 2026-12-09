@@ -1014,76 +1014,67 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Arcane)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralHorizon",
-      keywords = "mage arcane barrage orb star bolt cleave pierce explosion field arcane blast arcane explosion " ..
-          "burst lightning bolt moonfire arcane missiles fire blast unstable binary",
-      slots = { "Orbit", "Discharge", "Ending" },
-      builtFrom = "Arcane Barrage",
-      spentWith = "The Orb fires on its own",
-      resource = "One Arcane Orb, 6 sec",
-      core = "Arcane Barrage that hits also sets an Arcane Orb loose, at most once every 12 sec. As it is set loose " ..
-          "it strikes the Barrage's target for one bolt; a bolt is 20% of that Barrage's damage. The Orb flies " ..
-          "toward that target at 20 yards a second until it reaches an enemy, then drifts on at 1.5 yards a second. " ..
-          "For 6 sec it fires a bolt every second at its target if that enemy is within 10 yards of the Orb, else " ..
-          "at the nearest enemy that close. Each bolt bursts as it hits: up to 4 other enemies within 6 yards of " ..
-          "the enemy hit take 60% of the bolt. A new Orb replaces the last. Your Arcane Blast on the Orb's target " ..
-          "makes its next bolt deal 35% more. Arcane Explosion cast within 8 yards of the Orb also hits up to 5 " ..
-          "enemies within 8 yards of it for a bolt each, once every 4 sec.",
-      loop = "Arcane Barrage to loose the Orb, then Arcane Blast its target while the bolts burst through the pack.",
+      keywords = "mage arcane barrage place star stars beam beams triangle field astral field collapse charges " ..
+          "arcane blast arcane explosion slow pull square orbit supernova",
+      slots = { "Stars", "Lines", "Collapse" },
+      builtFrom = "Place Star (3 charges)",
+      spentWith = "Arcane Explosion collapses a Star",
+      resource = "Up to 3 Stars, 24 sec each",
+      core = "Arcane Barrage becomes Place Star (3 charges, 8 sec each). It strikes its target for 50% of your " ..
+          "spell power as Arcane damage and sets a Star at the next corner of a triangle 6 yards around it, for " ..
+          "24 sec; you can have 3, and a new one replaces the oldest. It also clears Arcane Blast's stacks. Each " ..
+          "Star fires a Star Bolt every 2 sec at your target if it is within 30 yards of the Star, else at the " ..
+          "nearest enemy. Two Stars within 25 yards link with a beam: every enemy touching it takes damage twice " ..
+          "a second. Three close the Astral Field: every enemy inside takes damage every second and is slowed by " ..
+          "30%. Your Arcane Blast on an enemy in the Field or on a beam makes every Star fire a bolt at it. Your " ..
+          "Arcane Explosion within 8 yards of a Star collapses the nearest one: a burst on every enemy within 10 " ..
+          "yards of it, and a charge of Place Star back.",
+      loop = "Place three Stars around your target, then Arcane Blast it inside the Field. In a pack, stand among " ..
+          "them and Arcane Explosion collapses a Star with every cast; place it again with the charge you get back.",
       mods = {
-        { name = "Wandering Star",
-          text = "Each enemy the Orb flies through takes 2 bolts' damage (40% of the Barrage's damage), once per " ..
-              "enemy, up to 5 enemies." },
-        { name = "Event Horizon",
-          text = "The Orb flies to its target's spot and stays there. Its bolts deal 20% more to enemies within 5 " ..
-              "yards of it." },
-        { name = "Satellite",
-          text = "The Orb circles you for 8 sec instead of 6, and fires its bolts from you at enemies up to 40 " ..
-              "yards away instead of 10." },
-        { name = "Orbital Lightning",
-          text = "A Lightning Bolt hit on the Orb's target calls down 3 bolts' worth of Nature damage on it, " ..
-              "bursting like a bolt. Once every 4 sec." },
-        { name = "Starward Satellite",
-          text = "The Orb's bolts deal 30% more to your Moonfire target, and their bursts spread that Moonfire to " ..
-              "the enemies they hit." },
-        { name = "Astral Focus",
-          text = "The Orb's hits deal 20% more to its target." },
-        { name = "Constellation",
-          text = "Each bolt also strikes up to 2 other enemies within the Orb's reach for 50% of its damage. With " ..
-              "no other enemy in reach, it strikes its target again for 35%." },
-        { name = "Prismatic Lance",
-          text = "Each bolt becomes a lance that also pierces up to 3 enemies up to 10 yards behind its target for " ..
-              "80% of its damage. With no other enemy within 8 yards of its target, it deals 15% more." },
-        { name = "Arcane Resonance",
-          text = "While the Orb is out, each of your Arcane Missiles that hits its target makes the Orb fire an " ..
-              "extra bolt at it (up to 5 for each channel)." },
-        { name = "Distant Spark",
-          text = "A Fire Blast hit on the Orb's target makes the Orb flare: 2 bolts' worth of damage to every enemy " ..
-              "within 8 yards of the Orb. Once every 8 sec." },
+        { name = "Wandering Stars",
+          text = "Your Stars drift toward the nearest enemy within 15 yards (until 3 yards from it) and fire a bolt " ..
+              "every 1.6 sec instead of 2." },
+        { name = "Fourth Star",
+          text = "You can have up to 4 Stars, placed as a square around the target; four close a square Astral " ..
+              "Field." },
+        { name = "Orbiting Stars",
+          text = "Your Stars circle you 7 yards out instead of being placed by the target, and they never fade (a " ..
+              "new one still replaces the oldest)." },
+        { name = "Gravity Stars",
+          text = "Every 3 sec, each Star pulls the enemies within 10 yards of it 3 yards closer (not bosses)." },
+        { name = "Bright Stars",
+          text = "Star bolts deal 35% more damage." },
+        { name = "Binding Beams",
+          text = "Beams deal 30% more damage and slow the enemies touching them by 50%." },
+        { name = "Sharp Angles",
+          text = "The Astral Field deals 40% more damage." },
+        { name = "Tethered Beams",
+          text = "A beam also links you to each of your Stars within 30 yards; enemies touching it burn too." },
+        { name = "Focusing Lens",
+          text = "Arcane Blast's Star bolts deal 40% more damage." },
+        { name = "Wide Field",
+          text = "The Astral Field also covers 3 yards beyond its sides." },
+        { name = "Grand Collapse",
+          text = "A collapse collapses all your Stars at once, each one dealing 25% more and giving a charge back." },
+        { name = "Lingering Collapse",
+          text = "A collapse leaves a field for 6 sec: each second, every enemy within 8 yards takes 4% of your " ..
+              "spell power as Arcane damage." },
         { name = "Supernova",
-          text = "When the Orb's time ends, it explodes for 4.5 bolts (90% of the Barrage's damage) on up to 5 " ..
-              "enemies within 8 yards." },
-        { name = "Dying Light",
-          text = "When the Orb's time ends, it fires 3 last bolts at your current target (else its own), each worth " ..
-              "1.3 bolts (26% of the Barrage's damage) and bursting like any bolt." },
-        { name = "Astral Remnant",
-          text = "When the Orb's time ends, it leaves a field for 6 sec: each second, up to 5 enemies within 6 " ..
-              "yards of it take 80% of a bolt." },
-        { name = "Unstable Orb",
-          text = "Each Arcane Blast hit on the Orb's target, and each Arcane Explosion within 8 yards of it (once " ..
-              "every 2 sec), gives it a charge, up to 5. When its time ends, it bursts for 1.5 bolts per charge on " ..
-              "up to 5 enemies within 8 yards." },
-        { name = "Binary Star",
-          text = "When the Orb's time ends, it shrinks and lasts 4 sec longer, firing 4 more bolts, one a second, " ..
-              "at 85% strength. They burst too." },
+          text = "A Star that fades at the end of its 24 sec bursts like a collapse for 50% more." },
+        { name = "Reforming Stars",
+          text = "A collapsed Star forms again where it was 4 sec later (once for each Star)." },
+        { name = "Stellar Fuel",
+          text = "A collapse makes your next Arcane Blast instant and deal 50% more." },
       },
       builds = {
-        { name = "The Comet", mods = { "Wandering Star", "Astral Focus", "Supernova" },
-          text = "An Orb that tears through the pack, hits its target harder, and ends in a big explosion." },
-        { name = "The Star", mods = { "Event Horizon", "Constellation", "Dying Light" },
-          text = "An Orb that parks on its target, hits two more enemies with every bolt, and fires a last volley." },
-        { name = "The Moon", mods = { "Satellite", "Prismatic Lance", "Astral Remnant" },
-          text = "An Orb that circles you, lances lines of enemies up to 40 yards away, and leaves a damaging " ..
-              "field." },
+        { name = "The Constellation", mods = { "Bright Stars", "Focusing Lens", "Supernova" },
+          text = "Three Stars around the boss and Arcane Blast inside the Field: every cast is a volley of bolts, " ..
+              "and each Star bursts as it fades." },
+        { name = "The Square", mods = { "Fourth Star", "Wide Field", "Lingering Collapse" },
+          text = "A square Field wide enough for the whole pack, collapsed one Star at a time into burning ground." },
+        { name = "The Gravity Well", mods = { "Gravity Stars", "Binding Beams", "Grand Collapse" },
+          text = "Stars that drag the pack together onto slowing beams, then all collapse at once." },
       },
     },
     { id = 38,

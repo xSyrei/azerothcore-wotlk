@@ -1,25 +1,28 @@
-"""Rune of Astral Horizon (37), ranged spell damage, AoE (its rework: .agents/plans/rune-rework/
-37_AstralHorizon.md): src/runes.cpp OrbStrike (:8606), OrbBurst (:8625), HorizonStrike (:8678), HorizonMissile
-(:8700), LaunchOrb (:8752), OrbVolley (:8811), OrbEnding (:8864); constants at runes.cpp:1653-1690; spell scripts
-spell_titan_rune_arcane_barrage, _arcane_blast, _arcane_explosion, _arcane_missile (Arcane Resonance),
-spell_titan_rune_extended_hit (Lightning Bolt, Fire Blast).
+"""Rune of Astral Horizon (37), ranged spell damage (its third rework: .agents/plans/mage-runes-v3/
+mage-runes-v3.HORIZON.md): src/runes.cpp PlaceStar, StarCorner, StarsTick (bolts, beams, the Field), StarVolley,
+CollapseStar, HorizonExplosion; spell scripts spell_titan_rune_place_star, _arcane_blast, _arcane_explosion.
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
 
-The kit (with and without the rune): Arcane Barrage (44425), Arcane Blast (30451) and, in a pack, Arcane Explosion
-(10202). Without the rune: 4 Arcane Blasts then Barrage; in a pack Arcane Explosion spam.
+The kit: Arcane Blast (30451), Arcane Missiles (25345), Arcane Barrage (44425) and, in a pack, Arcane Explosion
+(10202). Arcane Blast's buff (36032: 15% Arcane damage a stack, 4, 6 sec) goes as Missiles or Barrage (Place Star
+with the rune) is cast. Without the rune: 4 Arcane Blasts then Barrage; in a pack Arcane Explosion spam.
 
-The rune (its rework's numbers): Barrage sets the Orb loose (12 sec apart, 6 sec); it strikes its victim for 2
-bolts as it goes, then a bolt a second (20% of the Barrage's damage) at its victim within 10 yards. New: each bolt
-bursts on impact, hitting every other enemy within 6 yards of its victim (up to 4) for 60% of the bolt. Arcane
-Blast on the victim: the next bolt 35% more; Arcane Explosion within 8 yards of the Orb: a bolt to up to 5 near it
-(4 sec apart) (both kept). Starfire's interaction is retired (Orbital Lightning and the burst cover it).
+The rune (all its hits rune strikes, a share of spell power):
+- Arcane Barrage becomes Place Star: 3 charges, 8 sec each. It strikes its target and sets a Star at the next
+  corner of a triangle around it (6 yards out) for 24 sec; up to 3 Stars (a new one replaces the oldest).
+- Each Star fires a Star Bolt every 2 sec at the nearest enemy.
+- Two Stars link with a beam (within 25 yards): an enemy touching it burns twice a second. Three close the Astral
+  Field: every enemy inside burns every second (and is slowed).
+- Arcane Blast on an enemy in the Field or on a beam: every Star fires a Star Bolt at it (Starlight Volley).
+- Arcane Explosion within 8 yards of a Star collapses the nearest: a burst on every enemy within 10 yards of it,
+  and a charge of Place Star back.
+Options: SLOTS below.
 
-Approximations (as today): the Hero 30 yards off; the Orb at its victim in about 1.3 sec, drifting on 4 yards;
-Event Horizon's from the second bolt; 5 enemies clumped within 4 yards of the victim (the burst finds all 4 others,
-Prismatic Lance's line 1.5, Wandering Star passes 3); at the end Supernova 4 (Event Horizon 5), Astral Remnant 3
-(5); Satellite's end is at the Hero (none at range, all 5 in the Arcane Explosion rotation). Lightning Bolt /
-Moonfire / Arcane Missiles / Fire Blast cast when their option needs them, at their level 60 ranks.
+Approximations: one boss (a triangle around it: inside the Field, on no beam), or 5 enemies within about 5 yards of
+the target (3 of them inside the Field, 2 on each beam; all of them within a collapse's 10 yards); in a pack the
+Hero stands in it to cast Arcane Explosion, so every Explosion collapses a Star while one is up. Orbiting Stars
+circle the Hero: the Hero stands by the boss (or in the pack) and it is inside them.
 """
 
 import data as D
@@ -27,46 +30,46 @@ from runes._batch_d_caster import best_of, core, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 37, 'Astral Horizon', 'damage', 'healer'
 SLOTS = [
-    ['Wandering Star', 'Event Horizon', 'Satellite', 'Orbital Lightning', 'Starward Satellite'],
-    ['Astral Focus', 'Constellation', 'Prismatic Lance', 'Arcane Resonance', 'Distant Spark'],
-    ['Supernova', 'Dying Light', 'Astral Remnant', 'Unstable Orb', 'Binary Star'],
+    ['Wandering Stars', 'Fourth Star', 'Orbiting Stars', 'Gravity Stars', 'Bright Stars'],
+    ['Binding Beams', 'Sharp Angles', 'Tethered Beams', 'Focusing Lens', 'Wide Field'],
+    ['Grand Collapse', 'Lingering Collapse', 'Supernova', 'Reforming Stars', 'Stellar Fuel'],
 ]
 
-# ---- the core (rework) ---------------------------------------------------------------------------------------
-ORB_COOLDOWN_S, ORB_S, SATELLITE_S, ORB_BOLT_S = 12.0, 6.0, 8.0, 1.0
-ORB_BOLT_SHARE, ORB_LAUNCH_SHARE, BLAST_EMPOWER = 0.2, 1.0, 1.35
-BURST_SHARE, BURST_TARGETS = 0.6, 4
-ORB_PULSE_EVERY_S, ORB_PULSE_TARGETS = 4.0, 5
+# ---- the core (v3) --------------------------------------------------------------------------------------------
+STAR_CHARGES, STAR_RECHARGE_S, STAR_S, STARS_MOST = 3, 8.0, 24.0, 3
+PLACE_POWER, BOLT_POWER, BOLT_EVERY_S = 0.5, 0.16, 2.0
+BEAM_POWER, BEAM_EVERY_S, FIELD_POWER, FIELD_EVERY_S = 0.04, 0.5, 0.13, 1.0
+COLLAPSE_POWER = 0.38
 # ---- the options ---------------------------------------------------------------------------------------------
-WANDERING_SHARE, WANDERING_TARGETS, PACK_WANDERING = 2.0, 5, 3
-EVENT_HORIZON = 1.2
-SATELLITE_ALONE = 1.0
-ORBITAL_EVERY_S, ORBITAL_BOLTS = 4.0, 3.0             # Lightning Bolt on the victim: a 2-bolt Nature strike
-STARWARD = 1.3                                       # bolts on your Moonfire target 30% more; they spread Moonfire
-ASTRAL_FOCUS = 1.2
-CONSTELLATION_SHARE, CONSTELLATION_TARGETS, CONSTELLATION_ALONE = 0.5, 2, 0.35
-LANCE_SHARE, PACK_LANCE, LANCE_ALONE = 0.8, 1.5, 1.15
-RESONANCE_MOST = 5                                    # Arcane Missiles at the victim: a bolt with each missile
-SPARK_EVERY_S, SPARK_BOLTS = 8.0, 2.0                 # Fire Blast on the victim: 2 bolts' worth to it and all near
-SUPERNOVA_BOLTS, SUPERNOVA_TARGETS = 4.5, 5
-DYING_BOLTS, DYING_SHARE, DYING_SPACING_S = 3, 1.3, 0.25
-REMNANT_TICKS, REMNANT_TARGETS, REMNANT_SHARE = 5, 5, 0.8
-UNSTABLE_MOST, UNSTABLE_TARGETS, UNSTABLE_SHARE = 5, 5, 1.5
-BINARY_S, BINARY_SHARE = 4, 0.85
-END_COVER = {'drift': {'supernova': 4, 'remnant': 3}, 'horizon': {'supernova': 5, 'remnant': 5},
-             'satellite': {'supernova': 0, 'remnant': 0}, 'satellite near': {'supernova': 5, 'remnant': 5}}
+WANDERING_EVERY_S = 1.6                     # Wandering Stars: a bolt every 1.6 sec
+BRIGHT_MORE = 1.35                          # Bright Stars: bolts 35% more
+BINDING_MORE, SHARP_MORE, LENS_MORE = 1.3, 1.4, 1.4
+GRAND_MORE = 1.25                           # Grand Collapse: every Star at once, 25% more each
+LINGER_S, LINGER_POWER = 6, 0.04             # Lingering Collapse: a field, a tick a second
+SUPERNOVA_MORE = 1.5                        # a Star fading at its end bursts as a collapse, 50% more
+REFORM_S = 4.0                              # Reforming Stars: a collapsed Star back where it was 4 sec later, once
+FUEL_MORE = 1.5                             # Stellar Fuel: a collapse, the next Arcane Blast instant, 50% more
+# Who is touched, by kind: (Field, each beam, tethers) in a pack of 5; one boss: the Field only.
+PACK = {'base': (3, 2, 1), 'wide': (5, 2, 1), 'gravity': (5, 3, 2), 'orbit': (4, 2, 1), 'square': (3, 2, 1)}
+
 BLAST_STEP, BLAST_STACKS, BLAST_S, RESET_STACKS = 0.15, 4, 6.0, 4
 
-ARCANE_BLAST, ARCANE_BARRAGE, ARCANE_EXPLOSION = D.rank_at(30451), D.rank_at(44425), D.rank_at(1449)
-LIGHTNING_BOLT, MOONFIRE, ARCANE_MISSILES, FIRE_BLAST = D.rank_at(403), D.rank_at(8921), D.rank_at(5143), \
-    D.rank_at(2136)
+ARCANE_BLAST, ARCANE_MISSILES, ARCANE_BARRAGE = D.rank_at(30451), D.rank_at(5143), D.rank_at(44425)
+ARCANE_EXPLOSION = D.rank_at(1449)
 MISSILE = D.row(ARCANE_MISSILES)[D.E['Trigger'] + 1]
+MISSILE_BASE_S = D.duration(ARCANE_MISSILES)
+MISSILE_COUNT = int(round(MISSILE_BASE_S / (D.amplitude(ARCANE_MISSILES, 1) / 1000.0)))
 
 
 def simulate(sim, picks):
-    strategies = ['cycle', 'orb'] + (['explosion', 'explosion lite'] if sim.target.count > 1 else [])
+    pack = sim.target.count > 1
     if picks is None:
-        strategies = ['cycle'] + (['explosion'] if sim.target.count > 1 else [])
+        strategies = ['blast'] + (['explosion'] if pack else [])
+    else:
+        strategies = [('blast', greedy) for greedy in (False, True)] + [('collapse', greedy) for greedy in (False,
+                                                                                                         True)]
+        if pack:
+            strategies += [('explosion', greedy) for greedy in (False, True)]
     best_of(sim, strategies, lambda s, strategy: play(s, picks, strategy))
 
 
@@ -75,196 +78,184 @@ def play(sim, picks, strategy):
     pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
     n = sim.target.count
     pack = n > 1
-    near = strategy in ('explosion', 'explosion lite')
-    lite = strategy == 'explosion lite'          # no other spell woven in: Arcane Explosion and Barrage only
     st = sim.state
-    st.update(orb_ready=0.0, orb=None, pulse_at=-99.0, bolt_at=-99.0, spark_at=-99.0, moon_until=0.0,
-              moon_spread=0.0)
+    sp = sim.p.spell_power
+    most_stars = 4 if pick(0, 'Fourth Star') else STARS_MOST
+    most_charges = STAR_CHARGES
+    st.update(charges=most_charges, progress=0.0, last=0.0, stars=[], fuel=False, seq=0, linger_until=0.0)
+    mode, greedy = strategy if rune_on else (strategy, False)
+    shape = ('wide' if pick(1, 'Wide Field') else 'gravity' if pick(0, 'Gravity Stars')
+             else 'orbit' if pick(0, 'Orbiting Stars') else 'square' if pick(0, 'Fourth Star') else 'base')
+    in_field, on_beam, on_tether = PACK[shape] if pack else (1, 0, 1)
+    missile = power(sim, D.effect(MISSILE, 0), D.coefficient(MISSILE))
 
+    # ---- Place Star's charges, one at a time ----------------------------------------------------------------------
+    def recharge():
+        dt = sim.t - st['last']
+        st['last'] = sim.t
+        if st['charges'] >= most_charges:
+            st['progress'] = 0.0
+            return
+        st['progress'] += dt
+        while st['progress'] >= STAR_RECHARGE_S and st['charges'] < most_charges:
+            st['progress'] -= STAR_RECHARGE_S
+            st['charges'] += 1
+        if st['charges'] >= most_charges:
+            st['progress'] = 0.0
+
+    def gain_charge():
+        recharge()
+        st['charges'] = min(most_charges, st['charges'] + 1)
+
+    # ---- the Stars ------------------------------------------------------------------------------------------------
+    def live():
+        st['stars'] = [s for s in st['stars'] if s['until'] > sim.t + 1e-9 or s['forever']]
+        return st['stars']
+
+    def field_up():
+        return len(live()) >= 3
+
+    def beams():
+        count = len(live())
+        return 0 if count < 2 else 1 if count == 2 else count
+
+    def bolt_share():
+        return BOLT_POWER * (BRIGHT_MORE if pick(0, 'Bright Stars') else 1.0)
+
+    def star_bolt(sim, star):
+        if star not in st['stars'] or (star['until'] <= sim.t + 1e-9 and not star['forever']):
+            return
+        rune(sim, 'Star Bolt', sp * bolt_share())
+        sim.at(WANDERING_EVERY_S if pick(0, 'Wandering Stars') else BOLT_EVERY_S, star_bolt, star)
+
+    def fade(sim, star):
+        """A Star's natural end: Supernova bursts it as a collapse."""
+        if star not in st['stars'] or star['forever']:
+            return
+        st['stars'].remove(star)
+        if pick(2, 'Supernova'):
+            burst(sim, SUPERNOVA_MORE)
+
+    def add_star(reformed=False):
+        if len(live()) >= most_stars:
+            oldest = min(st['stars'], key=lambda s: s['born'])
+            st['stars'].remove(oldest)
+        st['seq'] += 1
+        star = {'born': sim.t, 'until': sim.t + STAR_S, 'forever': pick(0, 'Orbiting Stars'), 'seq': st['seq'],
+                'reformed': reformed}
+        st['stars'].append(star)
+        sim.at(BOLT_EVERY_S, star_bolt, star)
+        if not star['forever']:
+            sim.at(STAR_S, fade, star)
+
+    def place_star(sim):
+        recharge()
+        st['charges'] -= 1
+        sim.remove('Arcane Blast')
+        rune(sim, 'Place Star', sp * PLACE_POWER)
+        add_star()
+
+    def burst(sim, more=1.0):
+        rune(sim, 'Collapse', sp * COLLAPSE_POWER * more, targets=n)
+        if pick(2, 'Lingering Collapse'):
+            st['linger_until'] = sim.t + LINGER_S     # one field at a time: a new one replaces it
+
+    def collapse_one(sim, star, more=1.0):
+        st['stars'].remove(star)
+        burst(sim, more)
+        gain_charge()
+        if pick(2, 'Stellar Fuel'):
+            st['fuel'] = True
+        if pick(2, 'Reforming Stars') and not star['reformed']:
+            def back(s):
+                add_star(reformed=True)
+            sim.at(REFORM_S, back)
+
+    def collapse(sim):
+        stars = live()
+        if not stars:
+            return
+        grand = pick(2, 'Grand Collapse')
+        for star in (list(stars) if grand else [min(stars, key=lambda s: s['born'])]):
+            collapse_one(sim, star, GRAND_MORE if grand else 1.0)
+
+    # ---- the Stars' ticks: beams twice a second, the Field every second ---------------------------------------
+    def beams_tick(sim):
+        if not rune_on:
+            return
+        more = (BINDING_MORE if pick(1, 'Binding Beams') else 1.0)
+        touched = beams() * on_beam
+        if pick(1, 'Tethered Beams') and live():
+            touched += on_tether
+        if touched:
+            rune(sim, 'Starlight Beam', sp * BEAM_POWER * more * touched)
+
+    def field_tick(sim):
+        if not rune_on or not field_up():
+            return
+        rune(sim, 'Astral Field', sp * FIELD_POWER * (SHARP_MORE if pick(1, 'Sharp Angles') else 1.0),
+             targets=in_field)
+
+    def linger_tick(sim):
+        if st['linger_until'] > sim.t + 1e-9:
+            rune(sim, 'Lingering Collapse', sp * LINGER_POWER, targets=n)
+
+    sim.every(BEAM_EVERY_S, beams_tick)
+    sim.every(1.0, linger_tick)
+    sim.every(FIELD_EVERY_S, field_tick)
+
+    # ---- the Hero's spells -----------------------------------------------------------------------------------------
     def blast_mult():
         return 1.0 + BLAST_STEP * sim.stacks('Arcane Blast')
 
-    def orb_out():
-        return st['orb'] is not None and st['orb']['until'] > sim.t + 1e-9
-
-    def kind():
-        return ('horizon' if pick(0, 'Event Horizon') else
-                ('satellite near' if near else 'satellite') if pick(0, 'Satellite') else 'drift')
-
-    def bursts():
-        # the burst reaches the others about the victim; a Satellite away from the pack reaches them too (its bolt
-        # lands at the victim)
-        return min(BURST_TARGETS, n - 1)
-
-    # ---- the Orb -----------------------------------------------------------------------------------------------
-    def strike(orb, share, source='Orb Bolt', victim=True, targets=1, horizon=False, can_crit=True):
-        amount = orb['bolt'] * share * orb.get('scale', 1.0)
-        if horizon and pick(0, 'Event Horizon'):
-            amount *= EVENT_HORIZON
-        if victim and pick(1, 'Astral Focus'):
-            amount *= ASTRAL_FOCUS
-        if victim and pick(0, 'Starward Satellite') and st['moon_until'] > sim.t:
-            amount *= STARWARD
-        rune(sim, source, amount, targets=targets, can_crit=can_crit)
-        return amount
-
-    def bolt(orb, share, horizon, source='Orb Bolt'):
-        """One bolt at the victim and its burst about it."""
-        amount = strike(orb, share, source, horizon=horizon)
-        if pack:
-            rune(sim, source + ' (burst)', amount * BURST_SHARE / (ASTRAL_FOCUS if pick(1, 'Astral Focus') else 1.0),
-                 targets=bursts())
-            if pick(0, 'Starward Satellite'):
-                st['moon_spread'] = sim.t + 12.0
-
-    def volley(sim, orb, i):
-        if st['orb'] is not orb:
-            return
-        first = orb['empower']
-        orb['empower'] = 1.0
-        horizon = i >= 2
-        if pick(1, 'Prismatic Lance'):
-            bolt(orb, first * (LANCE_ALONE if not pack else 1.0), horizon, 'Prismatic Lance')
-            if pack:
-                strike(orb, LANCE_SHARE, 'Prismatic Lance', victim=False, targets=min(PACK_LANCE, n - 1),
-                       horizon=horizon)
-        else:
-            bolt(orb, first, horizon)
-        if pick(1, 'Constellation'):
-            strike(orb, CONSTELLATION_SHARE if pack else CONSTELLATION_ALONE, 'Constellation', victim=not pack,
-                   targets=min(CONSTELLATION_TARGETS, n - 1) if pack else 1, horizon=horizon)
-
-    def ending(sim, orb):
-        if st['orb'] is not orb:
-            return
-        cover = END_COVER[kind()]
-        k = kind()
-        if pick(2, 'Supernova'):
-            hit = min(cover['supernova'], n) if pack else (0 if k == 'satellite' else 1)
-            if hit:
-                strike(orb, SUPERNOVA_BOLTS, 'Supernova', victim=False, targets=hit, horizon=True)
-        if pick(2, 'Dying Light'):
-            for j in range(DYING_BOLTS):
-                sim.at(j * DYING_SPACING_S, lambda s: bolt(orb, DYING_SHARE, True, 'Dying Light'))
-        if pick(2, 'Astral Remnant'):
-            hit = min(cover['remnant'], n) if pack else (0 if k == 'satellite' else 1)
-            for j in range(1, REMNANT_TICKS + 1):
-                if hit:
-                    sim.at(float(j), lambda s: strike(orb, REMNANT_SHARE, 'Astral Remnant', victim=False,
-                                                      targets=hit))
-        if pick(2, 'Unstable Orb') and orb['charges']:
-            hit = min(cover['supernova'], n) if pack else (0 if k == 'satellite' else 1)
-            if hit:
-                strike(orb, UNSTABLE_SHARE * orb['charges'], 'Unstable Orb', victim=False, targets=hit,
-                       horizon=True)
-        if pick(2, 'Binary Star'):
-            small = dict(orb, scale=BINARY_SHARE, empower=1.0)
-            st['binary'] = small
-            for j in range(1, BINARY_S + 1):
-                sim.at(float(j), lambda s: bolt(small, 1.0, False, 'Binary Star') if st.get('binary') is small
-                       else None)
-
-    def launch(dealt):
-        if sim.t < st['orb_ready'] - 1e-9 or dealt <= 0:
-            return
-        st['orb_ready'] = sim.t + ORB_COOLDOWN_S
-        satellite = pick(0, 'Satellite')
-        orb = {'bolt': dealt * ORB_BOLT_SHARE, 'until': sim.t + (SATELLITE_S if satellite else ORB_S),
-               'empower': 1.0, 'charges': 0}
-        st['orb'] = orb
-        st['binary'] = None
-        strike(orb, ORB_LAUNCH_SHARE, 'Orb Launch', can_crit=False)
-        if pick(0, 'Wandering Star'):
-            strike(orb, WANDERING_SHARE, 'Wandering Star', victim=False,
-                   targets=min(PACK_WANDERING, WANDERING_TARGETS, n) if pack else 1)
-        bolts = int(round((SATELLITE_S if satellite else ORB_S) / ORB_BOLT_S))
-        for i in range(1, bolts + 1):
-            sim.at(i * ORB_BOLT_S, volley, orb, i)
-        sim.at(bolts * ORB_BOLT_S, ending, orb)
-
-    # ---- the Hero's spells -------------------------------------------------------------------------------------
-    def arcane_blast(sim):
-        dealt = core(sim, 'Arcane Blast', power(sim, D.effect(ARCANE_BLAST, 0), D.coefficient(ARCANE_BLAST))
-                     * blast_mult())
+    def arcane_blast(sim, fueled=False):
+        core(sim, 'Arcane Blast', power(sim, D.effect(ARCANE_BLAST, 0), D.coefficient(ARCANE_BLAST))
+             * blast_mult() * (FUEL_MORE if fueled else 1.0))
         sim.apply('Arcane Blast', BLAST_S, 1, most=BLAST_STACKS)
-        if rune_on and orb_out() and dealt:
-            st['orb']['empower'] = BLAST_EMPOWER
-            if pick(2, 'Unstable Orb'):
-                st['orb']['charges'] = min(UNSTABLE_MOST, st['orb']['charges'] + 1)
+        if rune_on and (field_up() or beams() or pick(1, 'Tethered Beams')):
+            for _ in live():
+                rune(sim, 'Starlight Volley', sp * bolt_share() * (LENS_MORE if pick(1, 'Focusing Lens') else 1.0))
 
     def arcane_explosion(sim):
         core(sim, 'Arcane Explosion', power(sim, D.effect(ARCANE_EXPLOSION, 0), D.coefficient(ARCANE_EXPLOSION))
              * blast_mult(), targets=n)
-        if rune_on and orb_out():
-            if pick(2, 'Unstable Orb') and sim.t - st['pulse_at'] >= ORB_PULSE_EVERY_S / 2:
-                st['orb']['charges'] = min(UNSTABLE_MOST, st['orb']['charges'] + 1)
-            if sim.t - st['pulse_at'] >= ORB_PULSE_EVERY_S:
-                st['pulse_at'] = sim.t
-                strike(st['orb'], 1.0, 'Orb Pulse', victim=False, targets=min(ORB_PULSE_TARGETS, n), can_crit=False,
-                       horizon=True)
+        if rune_on and mode in ('explosion', 'collapse'):
+            collapse(sim)
 
-    def arcane_barrage(sim):
-        sim.remove('Arcane Blast')
-        dealt = core(sim, 'Arcane Barrage', power(sim, D.effect(ARCANE_BARRAGE, 0), D.coefficient(ARCANE_BARRAGE)))
-        if rune_on:
-            launch(dealt)
-
-    def lightning_bolt(sim):
-        core(sim, 'Lightning Bolt', power(sim, D.effect(LIGHTNING_BOLT, 0), D.coefficient(LIGHTNING_BOLT)), 'nature')
-        if orb_out() and sim.t - st['bolt_at'] >= ORBITAL_EVERY_S:
-            st['bolt_at'] = sim.t
-            bolt(st['orb'], ORBITAL_BOLTS, True, 'Orbital Lightning')
-
-    def moonfire(sim):
-        core(sim, 'Moonfire', power(sim, D.effect(MOONFIRE, 1), D.coefficient(MOONFIRE)), 'arcane')
-        tick = power(sim, D.effect(MOONFIRE, 0), D.coefficient(MOONFIRE, 'dot')) * sim.spell_land()
-        for i in range(1, 5):
-            # Starward Satellite: the bursts spread it to the others about the victim while they come
-            sim.at(3.0 * i, lambda s: core(s, 'Moonfire', tick, 'arcane', kind='dot',
-                                           targets=n if st['moon_spread'] > s.t else 1))
-        st['moon_until'] = sim.t + D.duration(MOONFIRE)
-
-    def fire_blast(sim):
-        core(sim, 'Fire Blast', power(sim, D.effect(FIRE_BLAST, 0), D.coefficient(FIRE_BLAST)), 'fire')
-        if orb_out() and sim.t - st['spark_at'] >= SPARK_EVERY_S:
-            st['spark_at'] = sim.t
-            strike(st['orb'], SPARK_BOLTS, 'Distant Spark', victim=False, targets=n, horizon=True)
+    def own_missile(sim):
+        core(sim, 'Arcane Missiles', missile * blast_mult())
 
     def missiles(sim):
+        sim.channel('Arcane Missiles', MISSILE_BASE_S, MISSILE_COUNT, own_missile)
         sim.remove('Arcane Blast')
-        missile = power(sim, D.effect(MISSILE, 0), D.coefficient(MISSILE))
-        orb = st['orb']
-        count = {'n': 0}
 
-        def tick(s):
-            core(s, 'Arcane Missiles', missile)
-            if st['orb'] is orb and orb_out() and count['n'] < RESONANCE_MOST:
-                count['n'] += 1
-                bolt(orb, 1.0, True, 'Arcane Resonance')
-        sim.channel('Arcane Missiles', D.duration(ARCANE_MISSILES), 5, tick)
-
-    def barrage():
-        return lambda: sim.use('Arcane Barrage', arcane_barrage, cooldown=D.cooldown(ARCANE_BARRAGE))
+    def barrage(sim):
+        sim.remove('Arcane Blast')
+        core(sim, 'Arcane Barrage', power(sim, D.effect(ARCANE_BARRAGE, 0), D.coefficient(ARCANE_BARRAGE)))
 
     def rotation(sim):
-        orb_ready = rune_on and sim.t >= st['orb_ready'] - 1e-9
-        if rune_on and pick(0, 'Starward Satellite') and st['moon_until'] <= sim.t + 1.0:
-            return lambda: sim.use('Moonfire', moonfire)
-        if rune_on and orb_out() and not lite:
-            if pick(1, 'Distant Spark') and sim.ready('Fire Blast') and sim.t - st['spark_at'] >= SPARK_EVERY_S:
-                return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
-            if pick(1, 'Arcane Resonance') and st['orb']['until'] - sim.t >= 3.0 and not st['orb'].get('resonated'):
-                st['orb']['resonated'] = True
-                return lambda: missiles(sim)
-            if pick(0, 'Orbital Lightning') and sim.t - st['bolt_at'] >= ORBITAL_EVERY_S:
-                return lambda: sim.use('Lightning Bolt', lightning_bolt, cast=D.cast_time(LIGHTNING_BOLT))
-        if near:
-            if orb_ready and sim.ready('Arcane Barrage'):
-                return barrage()
+        if not rune_on:
+            if strategy == 'explosion':
+                return lambda: sim.use('Arcane Explosion', arcane_explosion)
+            if sim.stacks('Arcane Blast') >= RESET_STACKS and sim.ready('Arcane Barrage'):
+                return lambda: sim.use('Arcane Barrage', barrage, cooldown=D.cooldown(ARCANE_BARRAGE))
+            return lambda: sim.use('Arcane Blast', arcane_blast, cast=D.cast_time(ARCANE_BLAST))
+        recharge()
+        stars = live()
+        soon = [s for s in stars if not s['forever'] and s['until'] - sim.t < 1.5]
+        want = len(stars) - len(soon) < min(3, most_stars) or (most_stars == 4 and len(stars) < 4)
+        if st['charges'] > 0 and (want or (greedy and st['charges'] >= most_charges - 0)
+                                  or (st['charges'] >= most_charges and sim.stacks('Arcane Blast') >= 3)):
+            return lambda: sim.use('Place Star', place_star)
+        if mode == 'explosion' or (mode == 'collapse' and stars and (st['charges'] < 1 or greedy)):
             return lambda: sim.use('Arcane Explosion', arcane_explosion)
-        if sim.ready('Arcane Barrage') and (sim.stacks('Arcane Blast') >= RESET_STACKS
-                                            or (strategy == 'orb' and orb_ready)):
-            return barrage()
+        if sim.stacks('Arcane Blast') >= RESET_STACKS and st['charges'] > 0:
+            return lambda: sim.use('Place Star', place_star)
+        if st['fuel']:
+            def fueled(s):
+                arcane_blast(s, fueled=True)
+            st['fuel'] = False
+            return lambda: sim.use('Arcane Blast', fueled)
         return lambda: sim.use('Arcane Blast', arcane_blast, cast=D.cast_time(ARCANE_BLAST))
 
     sim.run(rotation)

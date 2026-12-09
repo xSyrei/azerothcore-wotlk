@@ -2,6 +2,28 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-09: Astral Horizon, reworked: Place Star, beams and the Astral Field
+
+Astral Horizon drops the Arcane Orb. You now draw constellations on the battlefield.
+
+- **Arcane Barrage becomes Place Star.** It holds 3 charges, each back in 8 seconds. It strikes your target for
+  50% of your spell power and sets a Star at the next corner of a triangle around it for 24 seconds (up to 3; a
+  new one replaces the oldest). It also clears Arcane Blast's stacks.
+- **Stars fire on their own.** Each Star fires a bolt every 2 seconds at your target, or at the nearest enemy.
+- **Beams and the Astral Field.** Two Stars link with a beam that burns every enemy touching it twice a second.
+  Three close the Astral Field, which burns every enemy inside every second and slows them by 30%.
+- **Arcane Blast calls the Stars.** Arcane Blast on an enemy in the Field or on a beam makes every Star fire a bolt
+  at it.
+- **Arcane Explosion collapses a Star.** Cast within 8 yards of a Star, it collapses the nearest one: a burst on
+  every enemy within 10 yards, and a charge of Place Star back.
+- **15 new options** in three slots: Stars (Wandering Stars, Fourth Star, Orbiting Stars, Gravity Stars, Bright
+  Stars), Lines (Binding Beams, Sharp Angles, Tethered Beams, Focusing Lens, Wide Field) and Collapse (Grand
+  Collapse, Lingering Collapse, Supernova, Reforming Stars, Stellar Fuel).
+- **Your Astral Horizon picks are reset** so you can choose again.
+
+In the simulator, Astral Horizon's best build went from 14,200 to 19,300 DPS on a pack and from 4,700 to 10,100 on
+a single target.
+
 ## 2026-12-09: Arcane Mind, reworked: Pressure and Mind Unbound
 
 Arcane Mind drops Insight. It now plays as a mana game: the lower your mana, the harder you hit.
