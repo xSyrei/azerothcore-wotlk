@@ -925,17 +925,17 @@ EmberforgeRunesArt = {
             hue = { 0.651, 0.98, 1 },
             inner = { 0.91, 0.965, 1 },
             built = true,
-            core = "**Frostbolt** forms an **Icicle** above you that strikes its target 1 " ..
-                    "sec later for **40%** of its damage; **Ice Lance** looses **2 " ..
-                    "Icicles** at its target. Every Icicle that strikes leaves " ..
-                    "**Frostbite** and adds a **Splinter** to your crown. At **15 " ..
-                    "Splinters**, your next **Ice Lance** unleashes the **Crown Volley**: " ..
-                    "**15 Icicles**, 30% of your power each, split among its target and " ..
-                    "every enemy near it.",
+            core = "**Frostbolt** looses **2 Icicles** at its target and adds **2 " ..
+                    "Splinters** to your crown, **4** on a critical strike; with the crown " ..
+                    "full, it looses **2 more Icicles** instead. **Ice Lance** looses the " ..
+                    "crown: an **Icicle** for each Splinter, **40%** of your power each, " ..
+                    "and each **shatters** onto every enemy near its target. A full crown " ..
+                    "makes your next **Frostbolt instant**. **Blizzard** refills the crown," ..
+                    " and it refills itself out of combat.",
             asks = {
-                "What forms more Icicles",
+                "What fills the crown",
                 "How your Icicles strike",
-                "How the crown is unleashed",
+                "What a full crown does",
             },
             abilities = {
                 "Howling Blast",
@@ -947,42 +947,46 @@ EmberforgeRunesArt = {
                 "Icicles",
                 "Icicles",
                 "Frostbite",
-                "Icicles",
-                "Crown Volley",
-                "Crown Volley",
-                "Crown Volley",
+                "Shatter",
+                "Crown",
+                "Shatters",
+                "Crown",
                 "Crown",
                 "Frostbolt",
             },
             texts = {
-                "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of " ..
-                        "your power each.",
-                "Icy Touch forms 2 Icicles above you: 1 sec later they strike its " ..
-                        "target for 25% of your power each.",
+                "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of" ..
+                        " your power each, and each adds a Splinter.",
+                "Icy Touch works as a Frostbolt: 2 Icicles strike its target 1 sec " ..
+                        "later for 25% of your power each, and it adds 2 Splinters (4 on a " ..
+                        "critical strike).",
                 "Frost Shock looses 2 Icicles at its target, 25% of your power each, " ..
-                        "and each adds 2 Splinters instead of 1.",
-                "Every second of Blizzard's channel looses an Icicle at the enemy it " ..
-                        "damaged with the most health, 20% of your power.",
+                        "and each adds a Splinter.",
+                "Blizzard adds 3 Splinters a second instead of 2, and each second it " ..
+                        "looses an Icicle at the enemy it damaged with the most health, 15% of " ..
+                        "your power.",
                 "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of " ..
-                        "your power each.",
-                "Frostbolt's Icicles deal 50% more: 60% of the Frostbolt's damage.",
-                "Your Icicles also hit up to 2 other enemies within 8 yards for half " ..
-                        "their damage. With no other enemy that close, they deal 30% more " ..
-                        "instead. Not the Crown Volley's.",
-                "Your Icicles slow their enemy by 20% for 3 sec and deal 25% more to a " ..
-                        "slowed enemy.",
-                "Frostbite stacks up to 5 times: your Frostbolt and Ice Lance deal 10% " ..
-                        "more to that enemy for each stack beyond the first (60% more at 5).",
-                "Your Icicles deal 50% more to a rooted or frozen enemy (Frost Nova, " ..
-                        "Freeze) and to one below 35% health.",
-                "The Crown Volley's Icicles deal 45% of your power each instead of 30%.",
-                "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 30% " ..
-                        "more each.",
-                "The Crown Volley freezes the ground where it strikes for 6 sec: " ..
-                        "enemies within 8 yards of it take 10% of your power every second and " ..
-                        "are slowed by 50%.",
-                "After the Crown Volley, your crown starts again with 5 Splinters.",
-                "The Crown Volley makes your next 2 Frostbolts within 15 sec instant.",
+                        "your power each, and each adds a Splinter.",
+                "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each.",
+                "Your other Icicles shatter too, not only the crown's: each also hits " ..
+                        "every other enemy within 8 yards for 35% of its damage. With no other " ..
+                        "enemy that close, it deals 30% more instead.",
+                "Your Icicles and shatters slow their enemy by 20% for 3 sec and deal " ..
+                        "25% more to a slowed enemy.",
+                "Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your " ..
+                        "Frostbolt and Ice Lance deal 10% more to that enemy for each stack " ..
+                        "(50% more at 5).",
+                "Your Icicles and shatters deal double damage to a rooted or frozen " ..
+                        "enemy (Frost Nova, Freeze), and 50% more to one below 35% health.",
+                "The crown's Icicles deal 50% more: 60% of your power each.",
+                "The crown's shatters deal 60% more: 19% of your power onto every enemy" ..
+                        " near the target.",
+                "Loosing a full crown freezes the ground under the target for 6 sec: " ..
+                        "enemies within 8 yards take 15% of your power every second and are " ..
+                        "slowed by 50%.",
+                "After you loose a full crown, the next one starts with 5 Splinters.",
+                "Loosing a full crown makes your next 3 Frostbolts instant instead of " ..
+                        "1, and each adds 4 Splinters.",
             },
             slots = {
                 "Formation",

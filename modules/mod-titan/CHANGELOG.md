@@ -2,6 +2,22 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-09: The Splintered Crown, reworked: Frostbolt builds, Ice Lance spends
+
+- **Frostbolt fills the crown.** A Frostbolt that hits looses 2 Icicles at its target (20% of its damage each) and
+  adds 2 Splinters to your crown, 4 on a critical strike. With the crown already full (15), a Frostbolt looses 2 more
+  Icicles instead, so nothing is wasted.
+- **Ice Lance spends it.** Ice Lance looses the whole crown: an Icicle for each Splinter, 40% of your power each, and
+  every one shatters onto every enemy within 8 yards of the target. A pack now takes far more than one enemy.
+- **A full crown keeps you going.** Loosing a full crown makes your next Frostbolt instant, and it adds 4 Splinters.
+- **Blizzard refills the crown.** Each second of its channel adds 2 Splinters: Blizzard, Ice Lance, repeat.
+- **No more slow start.** Out of combat the crown refills itself in 3 seconds, so every pull opens with a full crown.
+- **Ice Lance no longer builds the crown,** and Frostbite is now part of the Deepening Frostbite option only.
+- **The options follow the new crown.** Brittle is now **Shatter**: your Icicles and shatters deal double damage to a
+  rooted or frozen enemy, and 50% more to one below 35% health. Hailstorm makes Blizzard add 3 Splinters a second,
+  Cold Front makes the next 3 Frostbolts instant, Avalanche and Shatterpoint raise the crown's Icicles and shatters,
+  and Refreeze and Frozen Field trigger on a full crown. Your picks are kept.
+
 ## 2026-12-08: Damage spells cast 35% faster
 
 - **Every damage spell with a cast time now casts 35% faster.** Frostbolt, Fireball, Shadow Bolt, Lightning Bolt,

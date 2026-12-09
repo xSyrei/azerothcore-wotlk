@@ -878,67 +878,68 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SplinteredCrown",
-      keywords = "mage frost frostbolt icicle ice shard splinter volley crown ice lance cone of cold blizzard " ..
-          "hailstorm frostbite howling blast icy touch frost shock slow frozen field avalanche",
+      keywords = "mage frost frostbolt icicle ice shard splinter shatter crown ice lance cone of cold blizzard " ..
+          "hailstorm frostbite howling blast icy touch frost shock slow frozen field avalanche cold front",
       slots = { "Formation", "Winter", "Arctic Force" },
       builtFrom = "Frostbolt",
       spentWith = "Ice Lance",
       resource = "Splinters, up to 15",
-      core = "A Frostbolt that hits forms an Icicle in the crown above you: 1 sec later it strikes the same enemy " ..
-          "for 40% of that Frostbolt's damage (up to 5 wait at once; one whose target dies melts). Ice Lance: a hit " ..
-          "looses 2 Icicles at its target, 25% of your power each (your Frost spell power, or half your attack " ..
-          "power if higher). Every Icicle that strikes leaves Frostbite for 6 sec (your Frostbolt and Ice Lance " ..
-          "deal 20% more to that enemy) and adds a Splinter to your crown, shown as an Icicle in the ring above " ..
-          "your head. At 15 Splinters, your next Ice Lance unleashes the Crown Volley: the ring's 15 Icicles, 30% " ..
-          "of your power each, split among its target and every enemy within 10 yards of it (a lone target takes " ..
-          "them all). The crown then starts again.",
-      loop = "Frostbolt to form Icicles, Ice Lance to loose them; at 15 Splinters, Ice Lance unleashes the crown.",
+      core = "A Frostbolt that hits forms 2 Icicles above you: 1 sec later they strike the same enemy for 20% of " ..
+          "that Frostbolt's damage each. It also adds 2 Splinters to your crown, 4 on a critical strike, shown as " ..
+          "Icicles in the ring above your head. With the crown already full (15), a Frostbolt looses 2 more " ..
+          "Icicles instead. Ice Lance looses the crown: one Icicle for each Splinter, 40% of your power each (your " ..
+          "Frost spell power, or half your attack power if higher), and each one shatters onto every other enemy " ..
+          "within 8 yards of its target for 12%. Loosing a full crown makes your next Frostbolt instant, and it " ..
+          "adds 4 Splinters. Each second of Blizzard's channel adds 2 Splinters, and out of combat the crown " ..
+          "refills itself in 3 sec, so every fight opens with it full.",
+      loop = "Frostbolt (or Blizzard) fills the crown; Ice Lance looses it and shatters it on everything nearby.",
       mods = {
         { name = "Howling Icicles",
-          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your power each." },
+          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each " ..
+              "adds a Splinter." },
         { name = "Icy Grasp",
-          text = "Icy Touch forms 2 Icicles above you: 1 sec later they strike its target for 25% of your power " ..
-              "each." },
+          text = "Icy Touch works as a Frostbolt: it forms 2 Icicles above you that strike its target 1 sec later " ..
+              "for 25% of your power each, and adds 2 Splinters (4 on a critical strike)." },
         { name = "Frost Shards",
-          text = "Frost Shock looses 2 Icicles at its target, 25% of your power each, and each adds 2 Splinters " ..
-              "instead of 1." },
+          text = "Frost Shock looses 2 Icicles at its target, 25% of your power each, and each adds a Splinter." },
         { name = "Hailstorm",
-          text = "Every second of Blizzard's channel looses an Icicle at the enemy it damaged with the most health, " ..
-              "20% of your power." },
+          text = "Blizzard adds 3 Splinters a second instead of 2, and each second it looses an Icicle at the enemy " ..
+              "it damaged with the most health, 15% of your power." },
         { name = "Cone of Icicles",
-          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your power each." },
+          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each " ..
+              "adds a Splinter." },
         { name = "Glacial Spear",
-          text = "Frostbolt's Icicles deal 50% more: 60% of the Frostbolt's damage." },
+          text = "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each." },
         { name = "Splintering Ice",
-          text = "Your Icicles also hit up to 2 other enemies within 8 yards for half their damage. With no other " ..
-              "enemy that close, they deal 30% more instead. Not the Crown Volley's." },
+          text = "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 " ..
+              "yards for 35% of its damage. With no other enemy that close, it deals 30% more instead." },
         { name = "Permafrost",
-          text = "Your Icicles slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy." },
+          text = "Your Icicles and shatters slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy." },
         { name = "Deepening Frostbite",
-          text = "Frostbite stacks up to 5 times: your Frostbolt and Ice Lance deal 10% more to that enemy for each " ..
-              "stack beyond the first (60% more at 5)." },
-        { name = "Brittle",
-          text = "Your Icicles deal 50% more to a rooted or frozen enemy (Frost Nova, Freeze) and to one below 35% " ..
-              "health." },
+          text = "Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal " ..
+              "10% more to that enemy for each stack (50% more at 5)." },
+        { name = "Shatter",
+          text = "Your Icicles and shatters deal double damage to a rooted or frozen enemy (Frost Nova, Freeze), " ..
+              "and 50% more to one below 35% health." },
         { name = "Avalanche",
-          text = "The Crown Volley's Icicles deal 45% of your power each instead of 30%." },
+          text = "The crown's Icicles deal 50% more: 60% of your power each." },
         { name = "Shatterpoint",
-          text = "All 15 of the Crown Volley's Icicles strike Ice Lance's target, 30% more each." },
+          text = "The crown's shatters deal 60% more: 19% of your power onto every enemy near the target." },
         { name = "Frozen Field",
-          text = "The Crown Volley freezes the ground where it strikes for 6 sec: enemies within 8 yards of it take " ..
-              "10% of your power every second and are slowed by 50%." },
+          text = "Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take " ..
+              "15% of your power every second and are slowed by 50%." },
         { name = "Refreeze",
-          text = "After the Crown Volley, your crown starts again with 5 Splinters." },
+          text = "After you loose a full crown, the next one starts with 5 Splinters." },
         { name = "Cold Front",
-          text = "The Crown Volley makes your next 2 Frostbolts within 15 sec instant." },
+          text = "Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 Splinters." },
       },
       builds = {
-        { name = "The Avalanche", mods = { "Howling Icicles", "Splintering Ice", "Avalanche" },
-          text = "Howling Blast through the pack, then the volley on all of it." },
-        { name = "The Spear", mods = { "Icy Grasp", "Glacial Spear", "Shatterpoint" },
-          text = "One enemy, one great volley." },
-        { name = "The Permafrost", mods = { "Frost Shards", "Permafrost", "Frozen Field" },
-          text = "Slow them, splinter them, freeze the ground under them." },
+        { name = "The Avalanche", mods = { "Cone of Icicles", "Splintering Ice", "Shatterpoint" },
+          text = "Cone of Cold to fill the crown, then shatter it across the whole pack." },
+        { name = "The Spear", mods = { "Frost Shards", "Deepening Frostbite", "Cold Front" },
+          text = "One enemy: Frostbolt, Ice Lance, three instant Frostbolts, again." },
+        { name = "The Blizzard", mods = { "Hailstorm", "Shatter", "Frozen Field" },
+          text = "Blizzard to fill the crown, Frost Nova, then Ice Lance onto the frozen pack." },
       },
     },
     { id = 36,

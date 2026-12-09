@@ -1150,20 +1150,23 @@ SPELLS += [
     strike(91208, 'Insight Missile', 'Spell_Nature_StarFall', ARCANE),
     # The Splintered Crown.
     buff(91220, 'Rune of the Splintered Crown', CROWN_ICON,
-         'A Frostbolt that hits forms an Icicle above you: 1 sec later it strikes the same enemy for 40% of the '
-         'Frostbolt\'s damage. Ice Lance looses 2 Icicles at its target. Every Icicle that strikes leaves Frostbite '
-         'and adds a Splinter to your crown; at 15, your next Ice Lance unleashes the Crown Volley: 15 Icicles split '
-         'among its target and the enemies near it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'A Frostbolt that hits looses 2 Icicles at its target and adds 2 Splinters to your crown, 4 on a critical '
+         'strike; with the crown full, it looses 2 more Icicles instead. Ice Lance looses the crown: an Icicle for '
+         'each Splinter, each shattering onto every enemy near its target. A full crown makes your next Frostbolt '
+         'instant. Blizzard refills the crown, and it refills itself out of combat.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
     missile(91221, 'Icicle', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 30.0),
     shown(91222, 'Splintered Crown', CROWN_ICON,
-          'Splinters gathered. At 15, your next Ice Lance unleashes the Crown Volley.', DURATION_INFINITE),
+          'Splinters gathered. Ice Lance looses them all as Icicles; at 15, Frostbolt looses 2 more Icicles.',
+          DURATION_INFINITE),
     missile(91223, 'Crown Volley', CROWN_ICON, FROST, VISUAL_ICE_LANCE, 30.0),
     {**ground(91224, 'Frozen Field', 'Spell_Frost_FrostShock', None, DURATION_6S), 'visual': None},
     strike(91225, 'Frozen Field', 'Spell_Frost_FrostShock', FROST),
     harmful(91226, 'Permafrost', 'Spell_Frost_FrostShock', 'Movement speed reduced by 20%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -20, 0), FROST),
-    quickening(91227, 'Cold Front', 'Spell_Frost_ColdHearted', 'Your next 2 Frostbolts are instant.', DURATION_15S,
-               FROSTBOLT_FLAG, 100, charges=2),
+    quickening(91227, 'Cold Front', 'Spell_Frost_ColdHearted',
+               'Your next Frostbolt is instant and adds 4 Splinters to your crown.', DURATION_15S,
+               FROSTBOLT_FLAG, 100, charges=1),
     missile(91228, 'Ice Splinter', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 36.0),
     # Phoenix Wake.
     buff(91240, 'Rune of Phoenix Wake', PHOENIX_ICON,
@@ -1988,7 +1991,7 @@ EXTENDED_MODIFIERS = [
                          ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
     (91795, CROWN_ICON, [('Howling Icicles', 'Icy Grasp', 'Frost Shards', 'Hailstorm', 'Cone of Icicles'),
-                         ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Brittle'),
+                         ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
     (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Storm Pistol'),
                            ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Marked Shot', 'Frozen Powder'),
@@ -2154,7 +2157,7 @@ SPELLS += [
     strike(91788, 'Devouring Command', 'Spell_Shadow_ShadowBolt', SHADOW, VISUAL_SHADOW_BOLT),
     # The Splintered Crown.
     harmful(91810, 'Frostbite', 'Spell_Frost_FrostArmor',
-            'Your Frostbolt and Ice Lance deal 20% more to this target, 10% more for each stack beyond the first.',
+            'Your Frostbolt and Ice Lance deal 10% more to this target for each stack.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
     harmful(91811, 'Frozen Field', 'Spell_Frost_FrostShock', 'Movement speed reduced by 50%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
