@@ -152,7 +152,7 @@ namespace
     };
     enum Colour : uint8
     {
-        COLOUR_DANGER, COLOUR_SAFE, COLOUR_SOAK, COLOUR_HEAL, COLOUR_ARCANE, COLOUR_FROST,
+        COLOUR_DANGER, COLOUR_SAFE, COLOUR_STUN, COLOUR_INTERRUPT, COLOUR_ARCANE, COLOUR_SILENCE,     // firepit.cpp's
     };
     enum Style : int8
     {
@@ -592,7 +592,7 @@ namespace
         blast.share = share;
         blast.log = log;
         blast.school = school;
-        uint8 colour = area == Area::Safe ? COLOUR_SAFE : area == Area::Soak ? COLOUR_SOAK : COLOUR_DANGER;
+        uint8 colour = area == Area::Safe ? COLOUR_SAFE : area == Area::Soak ? COLOUR_SAFE : COLOUR_DANGER;
         Decal(map, blast.markers, &blast.timers, DECAL_CIRCLE, at, 0.0f, radius, colour, style);
         LayTimers(map, blast);
         return blast;
@@ -772,7 +772,7 @@ namespace
             prison.tomb = tomb->GetGUID();
             std::vector<TimerSpot> timers;
             Decal(map, prison.markers, &timers, DECAL_CIRCLE, hero->GetPosition(), 0.0f, PRISON_MARK_RADIUS,
-                COLOUR_FROST,
+                COLOUR_SAFE,
                 STYLE_RUNIC);
             LayTimers(map, PRISON_MS, WindUpOf(PRISON_MS), timers, prison.markers);
             raid->prisons.push_back(prison);

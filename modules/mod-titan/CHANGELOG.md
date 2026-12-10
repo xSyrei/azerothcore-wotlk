@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-10: Firepit control on the floor, Mending Embers gone
+
+- **No more stuns, silences or interrupts on you in the Firepit.** Every enemy ability that would stun, silence or
+  interrupt you now lays a coloured zone on the floor instead, and lands 2 seconds later on anyone still standing in
+  it: **yellow** stuns, **blue** silences, **purple** interrupts your cast (and locks that school for 3 sec). Step out,
+  or stop casting in the purple.
+- **Mending Embers is gone** from the affix rotation.
+
 ## 2026-12-10: Righteous Fury for every ability
 
 - Righteous Fury raises the threat of every ability and attack (melee, any school), not only Holy spells

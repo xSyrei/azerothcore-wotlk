@@ -43,6 +43,7 @@
 #include "Player.h"
 #include "Containers.h"
 #include "Random.h"
+#include "AllSpellScript.h"
 #include "ScriptMgr.h"
 #include "ScriptedGossip.h"
 #include "SpellAuraEffects.h"
@@ -136,8 +137,9 @@ namespace
     // The area decals (client-patch build_firepit_decals.py): each shape's outline (a faint fill, a bright rim)
     // and its timer (GO_TIMER_FIRST: the fill that grows to the edge as the blow comes), a yard of radius (a line's
     // piece: a yard either side of its axis, 2 yards long), scaled to the area; in six colours, 16 objects a colour
-    // (its 8 outlines, then 8 old timers no longer laid). Danger: get out. Safe: stand here. Soak: share it. Heal:
-    // a helpful area. Arcane: magic, something special. Frost: slowing, frozen ground.
+    // (its 8 outlines, then 8 old timers no longer laid). Danger (red): get out. Safe (light blue): stand here, or
+    // frozen, slowing ground. Arcane (light blue): magic, something special. The roster's control, never cast at a
+    // Hero but laid on the floor (ControlCast): Stun yellow, Interrupt purple, Silence blue.
     enum Decal : uint8
     {
         DECAL_CIRCLE, DECAL_RING, DECAL_CONE90, DECAL_CONE180, DECAL_CONE180_LARGE, DECAL_CONE120_LARGE,
@@ -145,8 +147,49 @@ namespace
     };
     enum DecalColour : uint8
     {
-        DECAL_DANGER, DECAL_SAFE, DECAL_SOAK, DECAL_HEAL, DECAL_ARCANE, DECAL_FROST,
+        DECAL_DANGER, DECAL_SAFE, DECAL_STUN, DECAL_INTERRUPT, DECAL_ARCANE, DECAL_SILENCE,
     };
+    // The roster's stuns, silences and interrupts at Heroes (their own spells, any creature in a run): never cast,
+    // a floor zone in their colour instead (ControlCast), landing CONTROL_MS later on every Hero still in it. Its
+    // reach: the spell's own (CONTROL_LEAST to CONTROL_MOST), a single target's CONTROL_LEAST around them. One a
+    // caster every CONTROL_EVERY_MS (the casts between are lost). A stun 1 to 3 sec (the spell's), a silence 2 to
+    // 4, an interrupt the spell cast stopped and its school locked CONTROL_LOCK_MS.
+    enum Control : uint8
+    {
+        CONTROL_NONE, CONTROL_STUN, CONTROL_SILENCE, CONTROL_INTERRUPT,
+    };
+    constexpr uint32 CONTROL_MS = 2000, CONTROL_EVERY_MS = 6000, CONTROL_LOCK_MS = 3000;
+    constexpr float CONTROL_LEAST = 4.0f, CONTROL_MOST = 12.0f;
+    constexpr uint32 SPELL_ZONE_STUN = 56, SPELL_ZONE_SILENCE = 15487;     // Stun, Silence: the zones' own
+    bool landingControl = false;                        // a zone's control going on: not stripped (OnAuraApply)
+
+    // The control a spell puts on its enemies, if any (a stun before a silence before an interrupt).
+    uint8 ControlOf(SpellInfo const* spell)
+    {
+        uint8 found = CONTROL_NONE;
+        for (SpellEffectInfo const& effect : spell->Effects)
+        {
+            if (!effect.IsEffect() || (effect.TargetA.GetTarget() == TARGET_UNIT_CASTER && !effect.HasRadius()))
+                continue;
+            if (effect.IsAura(SPELL_AURA_MOD_STUN))
+                return CONTROL_STUN;
+            if (effect.IsAura(SPELL_AURA_MOD_SILENCE) || effect.IsAura(SPELL_AURA_MOD_PACIFY_SILENCE))
+                found = CONTROL_SILENCE;
+            else if (effect.Effect == SPELL_EFFECT_INTERRUPT_CAST && found == CONTROL_NONE)
+                found = CONTROL_INTERRUPT;
+        }
+        return found;
+    }
+
+    // The widest reach of a spell's control effects (0: a single target).
+    float ControlReach(SpellInfo const* spell, Unit* caster)
+    {
+        float reach = 0.0f;
+        for (SpellEffectInfo const& effect : spell->Effects)
+            if (effect.IsEffect() && effect.HasRadius())
+                reach = std::max(reach, effect.CalcRadius(caster));
+        return reach;
+    }
     constexpr uint32 GO_DECAL_FIRST = 910160, DECALS_A_COLOUR = 16;
     // Their textured overlays, laid over the fill in the colour's glow: runic (a sigil), cracked (molten cracks),
     // hazard (warning stripes), swirl (a smoky spiral); 48 objects a style (8 a colour) from GO_STYLE_FIRST.
@@ -204,7 +247,8 @@ namespace
     {
         AFFIX_NONE, AFFIX_MOLTEN_GROUND, AFFIX_CINDER_WINDS, AFFIX_SEARING_BRAND, AFFIX_EMBERFALL,
         // The expanded pool: priority targets, movement, pressure.
-        AFFIX_BOLSTERING, AFFIX_MENDING_EMBERS, AFFIX_CINDER_SHIELD, AFFIX_ASHEN_ECHO, AFFIX_VOLATILE_REMAINS,
+        AFFIX_BOLSTERING, AFFIX_MENDING_EMBERS /* retired */, AFFIX_CINDER_SHIELD, AFFIX_ASHEN_ECHO,
+        AFFIX_VOLATILE_REMAINS,
         AFFIX_SHACKLING_CHAINS, AFFIX_BURNING_PURSUIT, AFFIX_CRACKED_EARTH, AFFIX_VENGEFUL_FLAME, AFFIX_FLAMEBOUND,
         AFFIX_END
     };
@@ -218,7 +262,7 @@ namespace
             "get 8 yards from everyone for 3 sec",
         "every 18 sec embers fall under every Hero and across the arena, each leaving a burning pool",
         "every fallen enemy bolsters the enemies near it: more damage and more health, stacking up to 10 times",
-        "every 20 sec an enemy mends every enemy around it for 10 sec: kill it",
+        "",                                                     // Mending Embers: retired
         "each wave one enemy wears a Cinder Shield and deals 30% more while it holds; it bursts when it breaks",
         "every 25 sec an Ashen Echo channels into an enemy: kill or stun it, or that enemy rages for 20 sec",
         "every fallen enemy leaves an ember that explodes 3 sec later and burns where it lay",
@@ -255,7 +299,7 @@ namespace
     constexpr float EMBER_RADIUS = 5.0f, EMBER_SHARE = 0.20f, EMBER_APART = 10.0f, EMBER_REACH = 40.0f;
     constexpr uint32 SPELL_CINDER_WINDS = 93480, SPELL_SEARING_BRAND = 93481;   // client-patch/patch_runes.py
     // The expanded pool's (their looks the client patch's; their effects the server's, but the speeds).
-    constexpr uint32 SPELL_BOLSTERED = 93482, SPELL_MENDING_EMBERS = 93483, SPELL_CINDER_SHIELD = 93484;
+    constexpr uint32 SPELL_BOLSTERED = 93482, SPELL_CINDER_SHIELD = 93484;
     constexpr uint32 SPELL_ASHEN_EMPOWERMENT = 93485, SPELL_BURNING_PURSUIT = 93486, SPELL_VENGEFUL_FLAME = 93487;
     constexpr uint32 SPELL_FLAMEBOUND = 93488, SPELL_SHACKLING_CHAINS = 93489, SPELL_CRACKED_EARTH = 93490;
     constexpr uint32 SPELL_ECHO_CHANNEL = 689;          // its beam only (Drain Life's), set as its channel
@@ -263,9 +307,6 @@ namespace
     // Bolstering: each fallen enemy, every other within 25 yd: 12% more damage and health a stack, 10 at most.
     constexpr float BOLSTER_RANGE = 25.0f, BOLSTER_MORE = 0.12f;
     constexpr uint8 BOLSTER_MOST = 10;
-    // Mending Embers: 10 sec, every 2 sec every other enemy within 20 yd mended 5%.
-    constexpr uint32 MENDING_EVERY_MS = 20000, MENDING_MS = 10000, MENDING_TICK_MS = 2000;
-    constexpr float MENDING_RANGE = 20.0f, MENDING_PCT = 5.0f;
     // Cinder Shield: an absorb of 35% of its health, 30% more damage while it holds; broken, a 7 yd burst after 2 sec,
     // 15%.
     constexpr float CINDER_SHIELD_SHARE = 0.35f, CINDER_SHIELD_DAMAGE = 1.3f;
@@ -704,7 +745,8 @@ namespace
     {
         std::vector<uint8> rotation;
         for (uint8 affix = AFFIX_NONE + 1; affix < AFFIX_END; ++affix)
-            rotation.push_back(affix);
+            if (affix != AFFIX_MENDING_EMBERS)          // retired: never rolled
+                rotation.push_back(affix);
         std::mt19937 week(uint32(GameTime::GetGameTime().count() / WEEK_SECONDS));
         std::shuffle(rotation.begin(), rotation.end(), week);
         return rotation;
@@ -1171,6 +1213,8 @@ namespace
         bool full = false;                              // its share whole, no role's cut (Onyxia's)
         bool charred = false;                           // a stack of Charred Flesh on those it strikes (Onyxia's)
         bool forgePool = false;                         // a Molten Bolt's: burning ground for the rest of the fight
+        uint8 control = CONTROL_NONE;                   // a roster spell's control (ControlCast): only that, landing
+        uint32 controlMs = 0;                           // its stun's or silence's length
     };
 
     struct Crack                                        // Cracked Earth's marked ground, then slowing ground
@@ -2036,6 +2080,39 @@ public:
         CharacterDatabase.CommitTransaction(trans);
     }
 
+    // A roster creature's spell that would stun, silence or interrupt a Hero (any of them, whatever its target): not
+    // cast, a zone in its colour on the floor instead, under its target (or where it is aimed, or around the caster
+    // for one around itself). true: the cast is stopped (a zone laid, or the caster's last too recent).
+    bool ControlCast(Creature* caster, Spell* spell)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint8 control = ControlOf(info);
+        if (!control || !caster->IsAlive())
+            return false;
+        float reach = ControlReach(info, caster);
+        Unit* target = spell->m_targets.GetUnitTarget();
+        bool atHero = target && target != caster && target->IsControlledByPlayer();
+        if (!atHero && !reach)
+            return false;                               // at itself or another creature: theirs to have
+        uint32& until = _controlUntil[caster->GetGUID()];
+        if (until > _runMs)
+            return true;
+        until = _runMs + CONTROL_EVERY_MS;
+        Position at = atHero ? target->GetPosition()
+            : spell->m_targets.HasDst() ? spell->m_targets.GetDstPos()->GetPosition() : caster->GetPosition();
+        Blast blast = Circle(at, std::clamp(reach, CONTROL_LEAST, CONTROL_MOST), 0.0f);
+        blast.control = control;
+        blast.minor = blast.exact = true;
+        blast.colour = control == CONTROL_STUN ? DECAL_STUN : control == CONTROL_SILENCE ? DECAL_SILENCE
+            : DECAL_INTERRUPT;
+        blast.style = control == CONTROL_STUN ? STYLE_HAZARD : STYLE_RUNIC;
+        int32 lasts = info->GetMaxDuration();
+        blast.controlMs = control == CONTROL_STUN ? uint32(std::clamp(lasts > 0 ? lasts : 2000, 1000, 3000))
+            : uint32(std::clamp(lasts > 0 ? lasts : 3000, 2000, 4000));
+        Danger(caster, blast, CONTROL_MS);
+        return true;
+    }
+
     // .titandiag: the run's state and its major boss's (finding why an encounter stands idle).
     std::vector<std::string> Diagnose()
     {
@@ -2678,6 +2755,41 @@ private:
         Announce(boss->GetName() + " gathers a Searing Nova: get away from it!", true);
     }
 
+    // A control zone landing: every Hero still in it stunned, silenced, or their cast stopped and its school locked.
+    void LandControl(Blast const& blast)
+    {
+        Creature* caster = instance->GetCreature(blast.source);
+        Unit* source = caster && caster->IsAlive() ? caster : nullptr;
+        for (Player* hero : Living())
+        {
+            if (!InShape(blast, blast.at, hero) || std::abs(hero->GetPositionZ() - blast.at.GetPositionZ()) > 6.0f
+                || IsProtected(hero))
+                continue;
+            if (blast.control == CONTROL_INTERRUPT)
+            {
+                Spell* casting = hero->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                if (!casting)
+                    casting = hero->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+                if (!casting)
+                    continue;
+                SpellSchoolMask school = casting->GetSpellInfo()->GetSchoolMask();
+                hero->InterruptNonMeleeSpells(false);
+                hero->ProhibitSpellSchool(school, CONTROL_LOCK_MS);
+                ChatHandler(hero->GetSession()).SendNotification("Interrupted: you were casting in the purple!");
+                continue;
+            }
+            landingControl = true;
+            Aura* aura = (source ? source : static_cast<Unit*>(hero))->AddAura(
+                blast.control == CONTROL_STUN ? SPELL_ZONE_STUN : SPELL_ZONE_SILENCE, hero);
+            landingControl = false;
+            if (aura)
+            {
+                aura->SetMaxDuration(int32(blast.controlMs));
+                aura->SetDuration(int32(blast.controlMs));
+            }
+        }
+    }
+
     void Detonate(Blast const& blast)
     {
         if (GameObject* marker = instance->GetGameObject(blast.marker))
@@ -2687,6 +2799,11 @@ private:
                 marker->Delete();
         if (blast.harmless)
             return;
+        if (blast.control)
+        {
+            LandControl(blast);
+            return;
+        }
         Creature* boss = instance->GetCreature(blast.source);
         if (blast.release && boss)
             boss->SetControlled(false, UNIT_STATE_ROOT);
@@ -2713,7 +2830,7 @@ private:
         {
             Crack& crack = _cracks[blast.crack];
             crack.until = _runMs + CRACKED_MS;
-            Zone(crack.markers, DECAL_CIRCLE, crack.at, 0.0f, CRACKED_RADIUS, DECAL_FROST, STYLE_CRACKED);
+            Zone(crack.markers, DECAL_CIRCLE, crack.at, 0.0f, CRACKED_RADIUS, DECAL_SAFE, STYLE_CRACKED);
         }
         if (blast.forgePool)
             LayPool(at, FORGE_POOL_RADIUS, FORGE_POOL_SHARE, 0, true);
@@ -3624,7 +3741,7 @@ private:
         blast.soak = solo ? HAMMER_SOLO : HAMMER_TOTAL;
         blast.exact = true;
         blast.physical = true;
-        blast.colour = DECAL_SOAK;
+        blast.colour = DECAL_SAFE;
         Danger(boss, blast, HAMMER_MS);
         Announce(solo ? "The Forge Hammer falls on you: brace!"
             : "The Forge Hammer falls on " + hero->GetName() + ": STACK IN THE CIRCLE, three or more!", true);
@@ -4517,7 +4634,7 @@ private:
         if (nest.state == NEST_RITUAL)
             Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_DANGER, STYLE_SWIRL);
         else
-            Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_FROST, STYLE_PLAIN);
+            Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_SAFE, STYLE_PLAIN);
     }
 
     void OpenEggs(Major::Nest& nest, bool open)
@@ -6191,7 +6308,7 @@ private:
         {
             Blast pending = cold.shape;
             pending.harmless = true;
-            pending.colour = DECAL_FROST;
+            pending.colour = DECAL_SAFE;
             pending.style = STYLE_RUNIC;
             Danger(boss, pending, ms);
         }
@@ -6293,7 +6410,7 @@ private:
                 next.igniteAt = _major.fightMs + BRANCH_MS;
                 Blast pending = next.shape;
                 pending.harmless = true;
-                pending.colour = DECAL_FROST;
+                pending.colour = DECAL_SAFE;
                 pending.style = STYLE_RUNIC;
                 Danger(boss, pending, BRANCH_MS);
                 branches.push_back(next);
@@ -6304,7 +6421,7 @@ private:
             for (Player* hero : Living())
                 if (InShape(cold.shape, cold.shape.at, hero) && !HeldNow(hero))
                     MgHurt(boss, hero, cold.shape.share, SPELL_LOG_COLDFLAME, SPELL_SCHOOL_MASK_FROST);
-        ZoneLine(cold.markers, from, facing, cold.shape.length, COLD_HALF, DECAL_FROST, STYLE_SWIRL);
+        ZoneLine(cold.markers, from, facing, cold.shape.length, COLD_HALF, DECAL_SAFE, STYLE_SWIRL);
         for (float along = 1.0f; along <= cold.shape.length; along += COLD_FLAME_STEP)
             Flame(cold, Position(from.GetPositionX() + along * c, from.GetPositionY() + along * s,
                 from.GetPositionZ()));
@@ -6347,7 +6464,7 @@ private:
                 Position at = OnyAt(cold.gapFacing + a, radius);
                 if (InCrossing(cold, at))
                     continue;
-                Zone(cold.markers, DECAL_CIRCLE, at, 0.0f, 4.0f, DECAL_FROST, STYLE_SWIRL);
+                Zone(cold.markers, DECAL_CIRCLE, at, 0.0f, 4.0f, DECAL_SAFE, STYLE_SWIRL);
                 if (std::fmod(std::fabs(a) * radius, 12.0f) < 6.0f)
                     Flame(cold, at);
             }
@@ -7808,7 +7925,6 @@ private:
             case AFFIX_CINDER_WINDS: return WINDS_EVERY_MS;
             case AFFIX_SEARING_BRAND: return BRAND_EVERY_MS;
             case AFFIX_EMBERFALL: return EMBER_EVERY_MS;
-            case AFFIX_MENDING_EMBERS: return MENDING_EVERY_MS;
             case AFFIX_ASHEN_ECHO: return ECHO_EVERY_MS;
             case AFFIX_SHACKLING_CHAINS: return CHAINS_EVERY_MS;
             case AFFIX_BURNING_PURSUIT: return PURSUIT_EVERY_MS;
@@ -8043,7 +8159,6 @@ private:
                 case AFFIX_CINDER_WINDS: CinderWinds(); break;
                 case AFFIX_SEARING_BRAND: SearingBrand(); break;
                 case AFFIX_EMBERFALL: Emberfall(); break;
-                case AFFIX_MENDING_EMBERS: MendingEmbers(); break;
                 case AFFIX_ASHEN_ECHO: AshenEcho(); break;
                 case AFFIX_SHACKLING_CHAINS: ShacklingChains(); break;
                 case AFFIX_BURNING_PURSUIT: BurningPursuit(); break;
@@ -8060,7 +8175,6 @@ private:
         WindsTick();
         MajorSecond();
         BrandsTick();
-        MendingTick();
         ChainsTick();
         PursuitTick();
         CracksTick();
@@ -8266,53 +8380,6 @@ public:
     }
 
 private:
-    void MendingEmbers()
-    {
-        std::vector<Creature*> fighters = Fighters();
-        if (fighters.empty())
-            return;
-        Creature* mender = fighters[urand(0, uint32(fighters.size()) - 1)];
-        _mender = mender->GetGUID();
-        _mendLeft = MENDING_MS;
-        _mendTick = 0;
-        if (Aura* aura = mender->AddAura(SPELL_MENDING_EMBERS, mender))
-        {
-            aura->SetMaxDuration(int32(MENDING_MS));
-            aura->SetDuration(int32(MENDING_MS));
-        }
-        Announce(mender->GetName() + " is Mending Embers: kill it before it heals every enemy around it!", true);
-    }
-
-    void MendingTick()
-    {
-        if (!_mender)
-            return;
-        Creature* mender = instance->GetCreature(_mender);
-        _mendLeft = _mendLeft > 1000 ? _mendLeft - 1000 : 0;
-        if (!mender || !mender->IsAlive() || !_mendLeft)
-        {
-            if (mender)
-                mender->RemoveAurasDueToSpell(SPELL_MENDING_EMBERS);
-            _mender.Clear();
-            return;
-        }
-        _mendTick += 1000;
-        if (_mendTick < MENDING_TICK_MS)
-            return;
-        _mendTick = 0;
-        // Every other enemy within 20 yd, 5% of its health.
-        for (ObjectGuid const& guid : _enemies)
-            if (Creature* other = instance->GetCreature(guid); other && other != mender && other->IsAlive()
-                && other->GetHealthPct() < 100.0f && mender->GetExactDist2d(other) <= MENDING_RANGE)
-            {
-                uint32 amount = uint32(other->CountPctFromMaxHealth(int32(MENDING_PCT)));
-                Unit::DealHeal(mender, other, amount);
-                HealInfo heal(mender, other, amount, sSpellMgr->GetSpellInfo(SPELL_MENDING_EMBERS),
-                    SPELL_SCHOOL_MASK_FIRE);
-                mender->SendHealSpellLog(heal);
-            }
-    }
-
     void AshenEcho()
     {
         std::vector<ObjectGuid> living;
@@ -8780,7 +8847,6 @@ private:
         _cracks.clear();
         _pursuers.clear();
         _flameboundWaiting.clear();
-        _mender.Clear();
         _volatile = 0;
         _pools.clear();
         _winds.clear();
@@ -8810,6 +8876,7 @@ private:
         _blasts.clear();
         _volleyStruck.clear();
         _bosses.clear();
+        _controlUntil.clear();
     }
 
     // At the nearest living Hero.
@@ -9109,7 +9176,7 @@ private:
 
     // F,<bosses>,<tanks>,<melee>,<ranged>,<casters>,<healers>,<queued>,<badges>: the Enemy Forces tracker (LookOf).
     // Only the living, hostile enemies the wave's clear needs, each once in its look (the Ashen Echo, web anchors and
-    // spectators never); the reinforcements apart; badges for the Bolstered and Mending ones.
+    // spectators never); the reinforcements apart; a badge for the Bolstered.
     void SendForces(Player* player)
     {
         uint32 counts[LOOKS] = {};
@@ -9124,8 +9191,6 @@ private:
         std::string badges;
         if (bolstered)
             badges += "Bolstered";
-        if (Creature* mender = instance->GetCreature(_mender); mender && mender->IsAlive())
-            badges += badges.empty() ? "Mending" : " Mending";
         std::string text = "F";
         for (uint32 count : counts)
             text += ',' + std::to_string(count);
@@ -9283,8 +9348,8 @@ private:
     std::vector<Brand> _brands;
     uint32 _secondMs = 0;                           // the affixes' once-a-second work
     ObjectGuid _affixSource;                        // the Firepit itself: what deals the affixes' burns
-    ObjectGuid _mender;
-    uint32 _mendLeft = 0, _mendTick = 0, _volatile = 0;
+    uint32 _volatile = 0;
+    std::unordered_map<ObjectGuid, uint32> _controlUntil;   // run ms each caster may lay a control zone again
     std::vector<ObjectGuid> _flameboundWaiting;
     std::vector<Echo> _echoes;
     std::vector<Chain> _chains;
@@ -9866,7 +9931,21 @@ class titan_firepit_unit : public UnitScript
 {
 public:
     titan_firepit_unit() : UnitScript("titan_firepit_unit", true, { UNITHOOK_ON_DAMAGE, UNITHOOK_ON_HEAL,
-        UNITHOOK_ON_UNIT_DEATH }) { }
+        UNITHOOK_ON_UNIT_DEATH, UNITHOOK_ON_AURA_APPLY }) { }
+
+    // A stun or silence a creature put on a Hero some other way than its cast (a script's aura, a proc): gone at once
+    // (its time run out: the next update takes it off). A control zone's own stays (landingControl).
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        if (landingControl || !unit || !aura || !unit->IsPlayer() || !RunOf(unit->GetMap()))
+            return;
+        Unit* caster = aura->GetCaster();
+        if (!caster || !caster->ToCreature() || caster->IsControlledByPlayer())
+            return;
+        uint8 control = ControlOf(aura->GetSpellInfo());
+        if (control == CONTROL_STUN || control == CONTROL_SILENCE)
+            aura->SetDuration(0);
+    }
 
     // Nothing in the Firepit drops anything (no items, no coin, no skinning): the end-of-run cache is its only loot.
     void OnUnitDeath(Unit* unit, Unit* /*killer*/) override
@@ -10387,6 +10466,22 @@ class spell_titan_firepit_flame_cleave : public SpellScript
     }
 };
 
+// The roster's stuns, silences and interrupts at Heroes: laid on the floor instead (FirepitInstance::ControlCast).
+class titan_firepit_control : public AllSpellScript
+{
+public:
+    titan_firepit_control() : AllSpellScript("titan_firepit_control", { ALLSPELLHOOK_CAN_PREPARE }) { }
+
+    bool CanPrepare(Spell* spell, SpellCastTargets const* /*targets*/, AuraEffect const* /*triggeredByAura*/) override
+    {
+        Creature* caster = spell->GetCaster() ? spell->GetCaster()->ToCreature() : nullptr;
+        if (!caster || caster->IsControlledByPlayer())
+            return true;
+        FirepitInstance* run = RunOf(caster->GetMap());
+        return !run || !run->ControlCast(caster, spell);
+    }
+};
+
 void AddSC_firepit()
 {
     RegisterSpellScript(spell_titan_firepit_flame_wave);
@@ -10394,6 +10489,7 @@ void AddSC_firepit()
     new titan_firepit_map();
     new titan_firepit_world();
     new titan_firepit_unit();
+    new titan_firepit_control();
     new titan_firepit_player();
     new npc_titan_firepit_keeper();
     new go_titan_firepit_spoils();

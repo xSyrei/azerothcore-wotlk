@@ -1397,13 +1397,21 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   20% in 5 yd, each a pool). Damage is a share of max health from an invisible source (`AffixSource`, `Burn`); two
   dangers may resolve together, a third within 3 sec of them waits (`Spaced`, `MAJOR_STACK`). The tracker's X message
   lists them. The expanded pool: Bolstering (93482: every death stacks 12% damage and health on the enemies within 25
-  yd, 10 at most), Mending Embers (93483: every enemy within 20 yd 5% every 2 sec), Cinder Shield (93484, 35% of health;
+  yd, 10 at most), Mending Embers (retired: never rolled, its slot kept), Cinder Shield (93484, 35% of health;
   broken, a burst), Ashen Echo (910129, 93485: 25% more damage for 20 sec), Volatile Remains (each leaving a pool),
   Shackling Chains (93489: two pairs from 4 Heroes, 4%/sec apart), Burning Pursuit (93486, a fixate, 50% more damage, a
   fire trail), Cracked Earth (93490, frozen ground 25 sec at 50% slow), Vengeful Flame (93487, every enemy within 15 yd,
   10 stacks), Flamebound (93488: 30% more and half damage taken together, `FlameboundTaken`); their damage bonuses kept
   in `Enemy::affix` (`EnemyAffixTick`); roles chosen at a wave's start (`AssignRoles`, `ApplyRole`), deaths handled in
   `EnemyFell`; Searing Brand and Shackling Chains never together (`Incompatible`).
+- **Control zones** (`ControlCast`, `titan_firepit_control`): a roster creature's spell that would stun, silence or
+  interrupt a Hero (a stun or silence aura, or an interrupt, on anyone but itself) is never cast. A zone is laid on the
+  floor instead, under its target (or at its aim, or around the caster for one around itself; the spell's reach, 4 to
+  12 yards): yellow a stun, blue a silence, purple an interrupt (the decal slots soak, frost and heal, repainted in
+  `build_firepit_decals.PALETTES`; what used them before is light blue as it was). 2 sec later every Hero still in it is
+  stunned 1-3 sec or silenced 2-4 sec (the spell's own length; Stun 56, Silence 15487), or, if casting, has the cast
+  stopped and its school locked 3 sec. One zone a caster every 6 sec. A stun or silence a creature puts on a Hero any
+  other way (a script's aura, a proc) is taken off at once (`OnAuraApply`).
 - **Fireforged looks** (tools/scaling/firepit_gear.py `FIREPIT_LOOKS`): the Firepit's armor is its own set, not the
   Leveling Scaled pool's: by armor and slot, the Blackwing Lair sets' displays (cloth Nemesis, leather Bloodfang, mail
   Dragonstalker, plate Wrath); weapons, cloaks and jewelry keep the pool's.

@@ -39,16 +39,20 @@ OUT = HERE / 'spells' / 'FP_Decals'
 SIZE = 512
 REACH = 0.92                                    # the shape's radius, of the texture's half
 # Each colour's fill, timer, rim core and rim glow. Red: the pit's fire, deep and hot (a white-gold core); light blue:
-# cold, clear light (a near-white core).
+# cold, clear light (a near-white core). The roster's control zones (src/firepit.cpp ControlCast), each its own: yellow
+# a stun, purple an interrupt, deep blue a silence (the slots soak, heal and frost: their names kept for the models').
 RED = ((150, 26, 8), (235, 64, 18), (255, 214, 160), (255, 66, 14))
 LIGHT_BLUE = ((40, 112, 190), (96, 184, 255), (226, 246, 255), (84, 178, 255))
+YELLOW = ((165, 128, 8), (255, 212, 36), (255, 250, 206), (255, 214, 34))
+PURPLE = ((92, 26, 150), (178, 82, 255), (242, 218, 255), (170, 70, 255))
+BLUE = ((12, 34, 170), (36, 84, 255), (204, 218, 255), (34, 92, 255))
 PALETTES = {
     'danger': RED,
     'safe': LIGHT_BLUE,
-    'soak': LIGHT_BLUE,
-    'heal': LIGHT_BLUE,
+    'soak': YELLOW,             # DECAL_STUN
+    'heal': PURPLE,             # DECAL_INTERRUPT
     'arcane': LIGHT_BLUE,
-    'frost': LIGHT_BLUE,
+    'frost': BLUE,              # DECAL_SILENCE
 }
 # (name, kind, its rim's width and the fill's edge band, in yards of a 1 yard radius)
 SHAPES = [
