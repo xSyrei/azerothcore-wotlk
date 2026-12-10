@@ -14,6 +14,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Caster Legendary Runes:** a spell that kills its target now still sets off the rune's splash on the enemies
   around it.
 - **Arcane Mind:** Mind Unbound now needs Evocation, as every other replacement ability needs its base.
+- **Arcane Mind with Astral Horizon:** Place Star now counts as Arcane Barrage for Arcane Mind. It spends Arcane
+  Mind's mana, and Deep Barrage, Echoing Barrage and Mind Rush work with it. Last Reserve places a free Star (no
+  charge used), and Mind Unbound makes Place Star free.
 - **Spells cast from the hands:** missiles (Arcane Missiles, Frostbolt and the rest) now leave the caster's hands
   instead of their feet on every HD character model.
 - **`.firepit tierset <set> [item level]`** is now open to every player, as `.firepit gear` is: it gives you the 8

@@ -2158,8 +2158,11 @@ PLACE_STAR = action(91268, 'Place Star', HORIZON_ICON,
                     'corner of a triangle around it for 24 sec. Each Star fires a bolt every 2 sec, links with '
                     'the others by beams, and three close the Astral Field. 3 charges, 8 sec each.', 0,
                     target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_40, visual=VISUAL_ARCANE_BARRAGE)
+# Arcane Barrage's family flags: what changes Arcane Barrage changes it (Mind Unbound's free Arcane spells).
 PLACE_STAR['set'] = {**PLACE_STAR['set'], 'ManaCost': 0, 'ManaCostPercentage': 18, 'SchoolMask': ARCANE,
-                     'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}
+                     'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500,
+                     'SpellFamilyName': MAGE_FAMILY, 'SpellFamilyFlags0': 0,
+                     'SpellFamilyFlags1': ARCANE_BARRAGE_FLAG1, 'SpellFamilyFlags2': 0}
 PLACE_STAR['tooltip'] = PLACE_STAR['description']
 SPELL_CLASSES[91268] = 'MAGE'
 SPELLS.append(PLACE_STAR)

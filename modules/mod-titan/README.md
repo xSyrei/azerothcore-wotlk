@@ -695,7 +695,10 @@ utility or a tradeoff) take one pick each, from three.
     Pressure (Steep Descent, Brink, Overdraw 91203 with a 35% health floor, Last Reserve, Deep Focus 91206), Steering
     (Splitting Missiles, Echoing Barrage, Siphoning Explosion, Deep Barrage, Restful Missiles), Unbound (Long Unbound,
     Perfect Echo, Unbidden Mind: its cooldown started by hand, Collapse 91204, Mind Rush). Insight and its spells
-    (91685-91690, 91203's echo) retired.
+    (91685-91690, 91203's echo) retired. With Astral Horizon, Place Star is its Arcane Barrage
+    (`PlaceHorizonStar`): it spends the mana, Deep Barrage raises its strike, Echoing Barrage echoes it (as Pressure
+    raised it), Mind Rush shortens Mind Unbound; Last Reserve places a free Star (no charge, no mana); and it carries
+    Arcane Barrage's family flags (3, 0x8000 in the second word), so Mind Unbound makes it free.
   - **The Splintered Crown** (35; Ranged; Frostbolt and Ice Lance; reworked three times: Frostbolt builds the
     crown, Ice Lance spends it). A Frostbolt hit (`CrownFrostbolt`, from `spell_titan_rune_frostbolt_icicle`) forms
     2 Icicles (8 waiting at most), loosed 1 sec later for 20% of its damage each (91221; 2 more with the crown already

@@ -13414,6 +13414,8 @@ namespace
             damage *= MARTYRS_MORE;
     }
 
+    void PlaceHorizonStar(Player* player, Unit* target, bool free = false);
+
     // ---- Arcane Mind -------------------------------------------------------------------------------------------
 
     bool HasMindMarker(Unit* unit, uint8 modifier)
@@ -13553,7 +13555,10 @@ namespace
             {
                 state.LastReserveAt = Now();
                 uint32 barrage = KnownRank(player, SPELL_ARCANE_BARRAGE);
-                player->CastSpell(target, barrage ? barrage : uint32(SPELL_ARCANE_BARRAGE), true);
+                if (player->HasSpell(SPELL_PLACE_STAR))     // Astral Horizon's, in Arcane Barrage's place
+                    PlaceHorizonStar(player, target, true);
+                else
+                    player->CastSpell(target, barrage ? barrage : uint32(SPELL_ARCANE_BARRAGE), true);
             }
         state.MindLow = low;
         if (mana <= UNBIDDEN_AT && !unbound && HasMindMarker(player, MOD_UNBIDDEN_MIND)
@@ -14881,17 +14886,29 @@ namespace
     }
 
     // Place Star (Arcane Barrage's place): a charge, Arcane Blast's stacks gone, its strike, a Star by its target.
-    void PlaceHorizonStar(Player* player, Unit* target)
+    // It is Arcane Mind's Arcane Barrage too: the mana it spends, Deep Barrage, Echoing Barrage, Mind Rush. A free
+    // one (Last Reserve's) takes no charge and spends no mana.
+    void PlaceHorizonStar(Player* player, Unit* target, bool free)
     {
         State& state = StateOf(player);
-        ReadyStars(player);
-        if (!state.StarCharges)
-            return;
-        if (state.StarCharges-- >= STAR_CHARGES)
-            state.StarRecharge = 0;
-        ShowStarCharges(player);
+        if (!free)
+        {
+            ReadyStars(player);
+            if (!state.StarCharges)
+                return;
+            if (state.StarCharges-- >= STAR_CHARGES)
+                state.StarRecharge = 0;
+            ShowStarCharges(player);
+        }
         player->RemoveAurasDueToSpell(SPELL_ARCANE_BLAST_STACKS);
-        StrikeAs(player, target, SPELL_PLACE_STAR_HIT, StarPower(player) * PLACE_POWER, SPELL_ARCANE_BARRAGE);
+        bool mind = player->HasAura(SPELL_RUNE_ARCANE_MIND);
+        if (mind)
+            MindBarrage(player, free);
+        float strike = StarPower(player) * PLACE_POWER
+            * (mind && HasMindMarker(player, MOD_DEEP_BARRAGE) ? DEEP_BARRAGE_MORE : 1.0f);
+        StrikeAs(player, target, SPELL_PLACE_STAR_HIT, strike, SPELL_ARCANE_BARRAGE);
+        if (mind)   // the echoes share the hit as Pressure raised it (theirs is left out)
+            MindBarrageHit(player, target, strike * (1.0f + Pressure(player)));
         AddStar(player, StarCorner(player, target), false);
     }
 
