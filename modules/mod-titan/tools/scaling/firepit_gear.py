@@ -13,7 +13,8 @@ each mix's allocations x2).
 Firepit Tier II (the Depths, past wave 105): every spoil carries a Tier II suffix (TIER2_SUFFIX: the mix's stats
 x TIER2_STATS; the client tags it "Firepit Tier II"), and one in five of the armor ones is a piece of the Hero's role's
 tier set (TIER_SETS: eight pieces, 2/4/6 piece bonuses, the looks of a Black Temple set), a template per tier as the
-other pieces' (TIER_SET_FIRST), in its ItemSet (ITEM_SET_FIRST; the bonuses' spells: client-patch/patch_tier_sets.py).
+other pieces' (TIER_SET_FIRST), in its ItemSet (ITEM_SET_FIRST; the bonuses' spells: client-patch/patch_tier_sets.py),
+with a Titanforged piece's prismatic socket: with its effects (src/firepit.cpp) it outdoes a Titanforged one.
 
 Modifiers: from wave 30 a spoil may carry a chance-on-hit or equip effect, from wave 90 a second (src/firepit.cpp
 says how likely): the procs of the game's famous weapons and trinkets (Hand of Justice, Dragonspine Trophy,
@@ -245,7 +246,7 @@ def build():
                                   'item_level': il, 'damage': (0, 0), 'delay': 0, 'quality': QUALITY_EPIC,
                                   'armor_value': round(scaled.ARMOR_PER_LEVEL[armor] * il * piece['share']
                                                        * ARMOR_FACTOR),
-                                  'socket': 0, 'itemset': ITEM_SET_FIRST + set_index})
+                                  'socket': SOCKET_PRISMATIC, 'itemset': ITEM_SET_FIRST + set_index})
     titan = [{'id': TITAN_SUFFIX + i, 'mix': x['mix'], 'name': '', 'internal': f"titanforged_{x['mix']}",
               'enchants': x['enchants'], 'alloc': [a * TITAN_STATS for a in x['alloc']]}
              for i, x in enumerate(base_suffixes)]
@@ -309,11 +310,11 @@ def write_sql(templates, titan):
         'INSERT INTO `item_template` (`entry`, `class`, `subclass`, `name`, `displayid`,',
         '    `Quality`, `SellPrice`, `InventoryType`, `ItemLevel`, `RequiredLevel`,',
         '    `stackable`, `armor`, `bonding`, `Material`, `sheath`, `MaxDurability`, `RandomSuffix`, `itemset`,',
-        '    `VerifiedBuild`) VALUES',
+        '    `socketColor_1`, `VerifiedBuild`) VALUES',
         ',\n'.join(f"({t['entry']}, {t['class']}, {t['subclass']}, {sql_text(t['name'])}, {t['display']}, "
                    f"{t['quality']}, {t['item_level'] * 4}, {t['inventory']}, {t['item_level']}, {REQUIRED_LEVEL}, "
                    f"1, {t['armor_value']}, {BIND_ON_PICKUP}, {t['material']}, {t['sheath']}, {t['durability']}, "
-                   f"{SUFFIX_GROUP}, {t['itemset']}, 0)" for t in sets) + ';',
+                   f"{SUFFIX_GROUP}, {t['itemset']}, {t['socket']}, 0)" for t in sets) + ';',
         '',
         f'DELETE FROM `itemset_dbc` WHERE `ID` BETWEEN {ITEM_SET_FIRST} AND {ITEM_SET_FIRST + len(TIER_SETS) - 1};',
         'INSERT INTO `itemset_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `ItemID_1`, `ItemID_2`, `ItemID_3`,',

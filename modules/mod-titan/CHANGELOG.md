@@ -9,6 +9,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   account, and the Keeper mails you a letter saying so.
 - **Hit Chance** is a new white stat on Firepit spoils ("+2% Hit Chance"). Melee and ranged damage dealers' pieces
   from item level 40 can roll it with stamina and their main stat. It adds to melee, ranged and spell hit chance.
+- **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
+  and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
+  Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
+  pieces now come with their effects too. Pieces you already have get the socket.
 - **Armored to the Teeth** can now be rolled: Melee and Tank Heroes get it as a general talent, as they do Bladed
   Armor. It never came up before.
 - **Brilliant Scholar (4 pieces):** now reduces your spells' global cooldown by 50%, down to 0.5 sec (was +5% spell

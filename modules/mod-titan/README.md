@@ -1695,14 +1695,16 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
 - **Anyone**: `.firepit tierset <set> [item level]` gives the player the 8 pieces of a Firepit Tier II tier set for
   the spoil item level given (120 unless given; the pieces themselves are 130 or higher), with the set's Tier II
-  stats: contender, guard, scholar, medic, sniper.
+  stats and, as dropped ones, a bonus effect and a minor one each (the set's role's pool): contender, guard,
+  scholar, medic, sniper.
 
 ### Firepit Tier II tier sets
 
 Five 8-piece sets (head, shoulders, chest, wrists, hands, waist, legs, feet), each with 2/4/6-piece bonuses, on
 existing looks. Made by `tools/scaling/firepit_gear.py` (`TIER_SETS`): item templates from `TIER_SET_FIRST`
 (1040000; a piece is `TIER_SET_FIRST + (set x 8 + slot) x TIERS + tier`, Epic, armor as the matching Fireforged
-piece's; item level 130 at least, else 10 above the spoil it replaces: `SET_ITEM_LEVEL_MIN`, `SET_OVER`),
+piece's, a prismatic socket as a Titanforged one's; item level 130 at least, else 10 above the spoil it replaces:
+`SET_ITEM_LEVEL_MIN`, `SET_OVER`),
 `itemset_dbc` rows and the client's `ItemSet.dbc` (950-954, `patch_items.py`). The bonuses are hidden
 passive spells 94715-94734 (`client-patch/patch_tier_sets.py`); their procs in `titan_tier_sets.sql`, the Guard and
 Medic 6-piece in `src/tier_sets.cpp`.
@@ -1717,7 +1719,8 @@ Medic 6-piece in `src/tier_sets.cpp`.
 
 **Drops**: an Epic Firepit spoil (wave 45 on) for one of the eight armor slots is, 1 time in 5
 (`TIER_SET_ONE_IN`), the Hero's set piece for that slot instead: Tank Guard, Healer Medic, Melee Contender, Ranged
-Scholar (Intellect) or Sniper. Never Titanforged. **Firepit Tier II affix**: every spoil past wave 105 (the Depths)
+Scholar (Intellect) or Sniper, with an Epic spoil's effects. Never Titanforged: its socket and higher item level
+already put it above a Titanforged piece of the item level it replaces, its set bonuses on top. **Firepit Tier II affix**: every spoil past wave 105 (the Depths)
 rolls its mix's Tier II suffix (`TIER2_SUFFIX`, 22100-22108: the same names, stats x1.25). Emberforge_Resources tags
 a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
 

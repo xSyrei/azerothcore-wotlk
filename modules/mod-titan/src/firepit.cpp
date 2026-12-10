@@ -1803,7 +1803,7 @@ namespace
             if (!sObjectMgr->GetItemTemplate(entry))
                 continue;
             // An Epic armor piece: 1 in TIER_SET_ONE_IN is the Hero's tier set piece for it instead (never
-            // Titanforged: the set is its own prize).
+            // Titanforged: a set piece has its prismatic socket already, and its effects below as any Epic's).
             int32 const setSlot = SetSlotOf(PIECES[chosen.piece].InventoryType);
             if (epic && setSlot >= 0 && urand(1, TIER_SET_ONE_IN) == 1)
                 if (uint32 piece = SetPieceEntry(SetOf(profile), uint32(setSlot), tier);
@@ -10568,7 +10568,7 @@ public:
     }
 
     // Firepit Tier II: a tier set's 8 pieces at the tier of the item level (the highest, 120, without one), with
-    // the set's Tier II stats.
+    // the set's Tier II stats and, as a dropped one's, a bonus effect and a minor one each (its role's pool).
     static bool HandleTierSet(ChatHandler* handler, std::string setName, Optional<uint32> itemLevel)
     {
         using namespace FirepitGear;
@@ -10577,13 +10577,16 @@ public:
             char const* Name;
             TierSet Set;
             Mix Stats;
+            Wildcard::Role Role;                        // the effects' pool
+            bool Caster;
         };
+        using W = Wildcard::Role;
         static std::array<Choice, MAX_TIER_SETS> const SETS = { {
-            { "contender", SET_BLOODIED_CONTENDER, MIX_TIGER },
-            { "guard", SET_UNBREAKING_GUARD, MIX_CHAMPION },
-            { "scholar", SET_BRILLIANT_SCHOLAR, MIX_SORCERER },
-            { "medic", SET_UNYIELDING_MEDIC, MIX_OWL },
-            { "sniper", SET_TRAINED_SNIPER, MIX_HUNT },
+            { "contender", SET_BLOODIED_CONTENDER, MIX_TIGER, W::ROLE_MELEE, false },
+            { "guard", SET_UNBREAKING_GUARD, MIX_CHAMPION, W::ROLE_TANK, false },
+            { "scholar", SET_BRILLIANT_SCHOLAR, MIX_SORCERER, W::ROLE_RANGED, true },
+            { "medic", SET_UNYIELDING_MEDIC, MIX_OWL, W::ROLE_HEALER, true },
+            { "sniper", SET_TRAINED_SNIPER, MIX_HUNT, W::ROLE_RANGED, false },
         } };
         std::transform(setName.begin(), setName.end(), setName.begin(), ::tolower);
         Choice const* choice = nullptr;
@@ -10618,11 +10621,21 @@ public:
             }
             if (Item* item = player->StoreNewItem(dest, entry, true, -int32(TIER2_SUFFIX[choice->Stats])))
             {
+                std::size_t effectSlot = 0;
+                int32 major = -1;
+                if (uint32 enchant = Fireforged::RollEffect(player, uint8(choice->Role), choice->Caster, tier, false))
+                {
+                    item->SetEnchantment(MODIFIER_SLOTS[effectSlot++], enchant, 0, 0);
+                    major = Fireforged::EffectOfEnchant(enchant);
+                }
+                if (uint32 enchant = Fireforged::RollEffect(player, uint8(choice->Role), choice->Caster, tier, true,
+                    major))
+                    item->SetEnchantment(MODIFIER_SLOTS[effectSlot], enchant, 0, 0);
                 player->SendNewItem(item, 1, true, false);
                 ++given;
             }
         }
-        handler->PSendSysMessage("Gave {} pieces of {}, item level {}.", given, SET_NAMES[choice->Set],
+        handler->PSendSysMessage("Gave {} pieces of {} with effects, item level {}.", given, SET_NAMES[choice->Set],
             setLevel);
         return true;
     }
