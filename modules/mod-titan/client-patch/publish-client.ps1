@@ -9,9 +9,24 @@
 # only what changed, drops files no longer shipped (old addon files, ReShade), raises the version (1.0.2 -> 1.0.3,
 # or -Version 1.1.0)
 # and uploads the manifest last. Launchers then show Update. Purge Cloudflare's cache after.
-param([string]$Version)
+#
+# It first brings the repository up to date (git pull): built files in dist\ and AddOns\ that differ from the
+# repository's on this PC (a local build) are put back first, as they are never edited here, so the pull can't stop
+# on them. Then it runs the new copy of itself. -NoPull skips that.
+param([string]$Version, [switch]$NoPull)
 
 $ErrorActionPreference = 'Stop'
+if (-not $NoPull) {
+    $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+    git -C $repo checkout -- modules/mod-titan/client-patch/dist modules/mod-titan/client-patch/AddOns
+    if ($LASTEXITCODE -ne 0) { throw 'Could not put back the built files; nothing was published.' }
+    git -C $repo pull --ff-only
+    if ($LASTEXITCODE -ne 0) { throw 'git pull failed; nothing was published.' }
+    $again = @{ NoPull = $true }
+    if ($Version) { $again.Version = $Version }
+    & (Join-Path $PSScriptRoot 'publish-client.ps1') @again
+    return
+}
 $cdn = 'https://cdn.projectemberforge.com/client/'
 $bucket = 'r2:emberforge-cdn/client/'
 $here = $PSScriptRoot
