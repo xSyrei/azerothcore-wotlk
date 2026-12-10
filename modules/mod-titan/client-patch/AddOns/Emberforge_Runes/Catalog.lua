@@ -589,74 +589,69 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Fireball, Frostbolt)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ShatteredSun",
-      keywords = "mage fire frost arcane shards shatter explosion fireball frostbolt frostfire sunshard fracture " ..
-          "broken core collapse ice lance flame shock moonfire chain lightning frostfire bolt",
-      slots = { "Sunshard", "Fracture", "Collapse" },
-      builtFrom = "Fireball",
-      spentWith = "Frostbolt, then Fireball",
-      resource = "Sunshards, in up to 5 enemies",
-      core = "Fireball embeds a Sunshard in its target for 10 sec. Up to 5 enemies can carry one; a sixth replaces " ..
-          "the oldest, and a Sunshard is lost if its enemy dies. Frostbolt on an enemy with a Sunshard fractures " ..
-          "it: 90% of your spell power as Frostfire damage to that enemy and 55% to up to 4 other enemies within 8 " ..
-          "yards, and the enemy's core breaks (Broken Core, 8 sec). Your next Fireball on a Broken Core collapses " ..
-          "it: 60% of your spell power as Frostfire damage to that enemy and up to 4 others within 6 yards, and " ..
-          "every enemy it hits gets a new Sunshard. Ice Lance on a Broken Core deals 35% of your spell power as " ..
-          "Frost damage, once per core. A fracture on an enemy with your Flame Shock makes it last 2 sec longer (up " ..
-          "to 6 sec more per Flame Shock).",
-      loop = "Fireball to shard, Frostbolt to fracture, then Fireball on the Broken Core to collapse it and shard " ..
-          "them all.",
+      keywords = "mage fire frost sun dawn dusk eclipse shatter sear moonfrost fireball frostbolt fire blast ice " ..
+          "lance frostfire bolt flamestrike blizzard rhythm cycle day night",
+      slots = { "Dawn", "Dusk", "Eclipse" },
+      builtFrom = "Time: the sun turns on its own",
+      spentWith = "Your first Fire or Frost spell in each Eclipse",
+      resource = "The sun: Dawn, Dusk and the Eclipse between them",
+      core = "A sun turns over you. Your first Fire or Frost spell raises it and shatters it at once; then it " ..
+          "turns between Dawn and Dusk, 8 sec each, with a 2 sec Eclipse between them. Dawn: your Fire spells " ..
+          "deal 25% more, Fireball casts 20% faster, and each Fireball or Fire Blast sears its target and every " ..
+          "enemy within 8 yards of it for 15% of its hit. Dusk: your Frost spells deal 25% more, Frostbolt casts " ..
+          "20% faster, and each Frostbolt or Ice Lance strikes its target again as Moonfrost for 30% of its hit. " ..
+          "Frostfire Bolt counts as both. The first Fire or Frost spell you cast in the Eclipse shatters the sun: " ..
+          "90% of your spell power as Frost damage to every enemy within 10 yards of its target. A Fire spell " ..
+          "brings Dawn next, a Frost spell Dusk (Frostfire Bolt, the other half); cast nothing and the sun turns " ..
+          "to the other half. Fire Blast and Ice Lance push the sun 3 sec on, once each Dawn or Dusk. After 6 sec " ..
+          "out of combat the sun sets.",
+      loop = "Fire on a pack at Dawn, Frost on a boss at Dusk; at each Eclipse, the school you cast picks the next " ..
+          "half. Stay in the one you like, or swing between them.",
       mods = {
-        { name = "Twin Suns",
-          text = "A fracture embeds a Sunshard in every enemy it splashes that has neither a Sunshard nor a Broken " ..
-              "Core. With no other enemy within 8 yards, it deals 25% more to its target." },
-        { name = "Orbiting Sun",
-          text = "2 sec after a fracture, its shard swings back and strikes the same enemy for 35% of the " ..
-              "fracture's damage." },
-        { name = "Solar Anchor",
-          text = "A Sunshard stays where its enemy stood for its 10 sec, even if that enemy dies, and Frostbolt on " ..
-              "any enemy within 6 yards of it fractures it. Fractures deal 30% more to their target." },
-        { name = "Lunar Shard",
-          text = "A fracture on an enemy with your Moonfire also deals 45% of your spell power as Arcane damage to " ..
-              "it and to every enemy the fracture splashes." },
-        { name = "Storm Shard",
-          text = "Chain Lightning embeds a Sunshard in every enemy it hits. Fracturing those Sunshards also deals " ..
-              "65% of your spell power as Nature damage to their enemy." },
-        { name = "Splinterstorm",
-          text = "A fracture also bursts in a cone up to 12 yards away from you, hitting up to 4 other enemies for " ..
-              "60% of the fracture's damage. With no other enemy within 8 yards, the target takes 25% more." },
-        { name = "Solar Lance",
-          text = "A fracture also pierces up to 3 enemies behind its target, within 15 yards, for 110% of the " ..
-              "fracture's damage. With no other enemy within 8 yards, the target takes 25% more." },
-        { name = "Scalding Ground",
-          text = "A fracture leaves scalding ground 6 yards around it for 4 sec, dealing 11% of your spell power as " ..
-              "Frostfire damage each second to up to 5 enemies in it." },
-        { name = "Frozen Flash",
-          text = "Ice Lance also fractures a Sunshard, once every 6 sec." },
-        { name = "Flame Burst",
-          text = "Fractures deal 25% more to an enemy with your Flame Shock, and such a fracture spreads your Flame " ..
-              "Shock to every enemy it splashes, once every 6 sec." },
-        { name = "Implosion",
-          text = "The collapse deals 50% more damage." },
-        { name = "Chain Reaction",
-          text = "The collapse also fractures one other Sunshard within 8 yards at half damage. With none near, it " ..
-              "strikes its own target for half a fracture (45% of your spell power)." },
-        { name = "Second Sunrise",
-          text = "1 sec after the collapse, it strikes again for 60% of its damage on every enemy it hit." },
-        { name = "Shattering Lance",
-          text = "Ice Lance on a Broken Core deals 70% of your spell power instead of 35%, to it and up to 2 other " ..
-              "enemies within 6 yards, and your next Fireball within 6 sec casts 20% faster." },
-        { name = "Frostfire Collapse",
-          text = "Frostfire Bolt does both jobs, 15% stronger: it fractures a Sunshard, collapses a Broken Core, or " ..
-              "embeds a Sunshard in an enemy with neither." },
+        { name = "Kindling Dawn",
+          text = "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal 10% more, up to 50%." },
+        { name = "Blazing Dawn",
+          text = "Your first Flamestrike each Dawn is instant." },
+        { name = "Wildfire Dawn",
+          text = "Dawn sears harder and wider: 22% of the hit, to every enemy within 12 yards of the target." },
+        { name = "Warm Dawn",
+          text = "Dawn mends you for 1% of your maximum health every second." },
+        { name = "Midsummer",
+          text = "Your Fire spells deal 50% more at Dawn instead of 25%." },
+        { name = "Deep Dusk",
+          text = "Moonfrost strikes for 45% of the hit instead of 30%." },
+        { name = "Howling Dusk",
+          text = "Blizzard deals 60% more at Dusk." },
+        { name = "Shattering Dusk",
+          text = "Moonfrost also bursts on every other enemy within 8 yards of its target for 25% of its damage." },
+        { name = "Twilight Ward",
+          text = "Dusk shields you for 10% of your maximum health for 8 sec as it begins." },
+        { name = "Midwinter",
+          text = "Your Frost spells deal 50% more at Dusk instead of 25%." },
+        { name = "Long Eclipse",
+          text = "The Eclipse lasts 3 sec and keeps both halves' 25% through it, and the first two spells you " ..
+              "cast in it each shatter the sun." },
+        { name = "Burning Ice",
+          text = "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% of your spell power as " ..
+              "Frost damage each second to every enemy in it." },
+        { name = "Total Eclipse",
+          text = "Every third shatter deals 100% more damage." },
+        { name = "Orbiting Shards",
+          text = "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire Blast, Frostbolt, Ice " ..
+              "Lance or Frostfire Bolt that hits sends one at its target for 40% of your spell power." },
+        { name = "Frostfire Eclipse",
+          text = "Frostfire Bolt deals 30% more, and when it shatters the sun the shatter deals 50% more." },
       },
       builds = {
-        { name = "The Twin Suns", mods = { "Twin Suns", "Scalding Ground", "Chain Reaction" },
-          text = "Fractures spread new Sunshards and burn the ground, and each collapse sets off another shard." },
-        { name = "The Lance", mods = { "Orbiting Sun", "Solar Lance", "Implosion" },
-          text = "Focus one enemy: fractures hit it twice and pierce those behind it, and the collapse hits 50% " ..
-              "harder." },
-        { name = "The Frostfire Mage", mods = { "Solar Anchor", "Splinterstorm", "Second Sunrise" },
-          text = "Fractures burst in a cone through the pack, and every collapse strikes twice." },
+        { name = "The Long Night", mods = { "Midsummer", "Deep Dusk", "Orbiting Shards" },
+          text = "For one enemy: live at Dusk, where every Frostbolt strikes twice, and each shatter leaves shards " ..
+              "for your next hits." },
+        { name = "The Wildfire", mods = { "Wildfire Dawn", "Shattering Dusk", "Burning Ice" },
+          text = "For a pack: Dawn sears everything near your target, Moonfrost bursts through them at Dusk, and " ..
+              "each shatter leaves burning ice." },
+        { name = "The Frostfire Mage", mods = { "Blazing Dawn", "Midwinter", "Frostfire Eclipse" },
+          text = "Frostfire Bolt is always in season: shatter with it for 50% more, an instant Flamestrike each " ..
+              "Dawn, and a hard Dusk." },
       },
     },
     { id = 32,

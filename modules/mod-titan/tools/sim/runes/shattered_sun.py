@@ -1,72 +1,69 @@
-"""Rune of the Shattered Sun (31), ranged spell damage, AoE (its rework: .agents/plans/rune-rework/
-31_ShatteredSun.md): src/runes.cpp Embed (:5164), Fracture (:5211), Collapse (:5344), SunSpell (:5407); constants
-at runes.cpp:1414-1452; spell_titan_rune_shattered_sun (Fireball, Frostbolt, Ice Lance, Chain Lightning, Frostfire
-Bolt). Frostfire Collapse's collapse is 15% stronger too; Chain Reaction's lone strike also in a pack when no shard
-is near.
+"""Rune of the Shattered Sun (31), ranged spell damage (its third rework: .agents/plans/mage-runes-v3/
+mage-runes-v3.SUN.md): src/runes.cpp SunCast (the rise, the Eclipse's shatter, the pushes), SunHit (Sear and
+Moonfrost), SunMore (Dawn's and Dusk's 25%), SunTick (the cycle); spell_titan_rune_shattered_sun.
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
 
-The kit (with and without the rune): Fireball (25306), Frostbolt (25304), Ice Lance (30455). Without the rune:
-Fireball (the stronger filler); there is no area spell in this kit, as today.
+The kit: Fireball (25306), Frostbolt (25304), Fire Blast (10199), Ice Lance (30455); Flamestrike, Blizzard and
+Frostfire Bolt when an option needs them. Without the rune: Fireball.
 
-The rune (its rework's numbers):
-- Fireball embeds a Sunshard in its target (10 sec); up to 5 enemies hold one (was 2).
-- Frostbolt on a shard fractures it: 90% of spell power Frostfire to the host (was 45%) and 55% to every other
-  enemy within 8 yards, up to 5 (was 25% to 4 within 6); the host's core breaks (8 sec).
-- Fireball on a Broken Core collapses it: 60% of spell power to the host and to up to 4 enemies within 6 yards of
-  it (was 40% to the host alone), and every enemy it hits takes a Sunshard (the host's own a new one).
-- Ice Lance on a Broken Core: 35% of spell power (was 20%), once a core.
-The loop in a pack: Fireball (shards on all), then Frostbolts at shard hosts (each a fracture), Fireball on a
-Broken Core (collapse: shards on all again); the number of Frostbolts between Fireballs picked by trial (1-5). Alone:
-Fireball, Ice Lance, Frostbolt (or without the Ice Lance), by trial.
+The rune (its hits rune strikes):
+- A sun rides over the Hero: it rises with their first Fire or Frost spell (which shatters it), then turns between
+  Dawn and Dusk, 8 sec each, with a 2 sec Eclipse between them.
+- Dawn: Fire spells 25% more, Fireball casts 20% faster, and each Fireball or Fire Blast sears every other enemy
+  within 8 yards of its target for 25% of its hit.
+- Dusk: Frost spells 25% more, Frostbolt casts 20% faster, and each Frostbolt or Ice Lance strikes its target again
+  as Moonfrost for 50% of its hit.
+- The Eclipse: the first Fire or Frost spell cast in it shatters the sun (Frostfire, a share of spell power, to its
+  target and every enemy within 10 yards); a Fire spell brings Dawn next, a Frost spell Dusk (Frostfire Bolt the
+  other half). Unshattered, the sun turns to the other half.
+- Fire Blast and Ice Lance push the sun 3 sec on, twice a half.
+Options: SLOTS below.
 
-Approximations: 5 enemies clumped within 6 yards (every splash reaches all); a cone 2, a lance line 1; Moonfire /
-Flame Shock / Chain Lightning / Frostfire Bolt cast when their option needs them, at their level 60 ranks.
+Approximations: 5 enemies clumped within 8 yards; a spell's school at the time it lands (its cast time from when it
+starts); the player's plan by trial: which half they keep (Dawn, Dusk, or each in turn) and how many pushes a half
+(0-2).
 """
 
 import data as D
-from runes._batch_d_caster import RuneDot, best_of, core, power, rune
+from runes._batch_d_caster import best_of, core, flamestrike, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 31, 'Shattered Sun', 'damage', 'healer'
 SLOTS = [
-    ['Twin Suns', 'Orbiting Sun', 'Solar Anchor', 'Lunar Shard', 'Storm Shard'],
-    ['Splinterstorm', 'Solar Lance', 'Scalding Ground', 'Frozen Flash', 'Flame Burst'],
-    ['Implosion', 'Chain Reaction', 'Second Sunrise', 'Shattering Lance', 'Frostfire Collapse'],
+    ['Kindling Dawn', 'Blazing Dawn', 'Wildfire Dawn', 'Warm Dawn', 'Midsummer'],
+    ['Deep Dusk', 'Howling Dusk', 'Shattering Dusk', 'Twilight Ward', 'Midwinter'],
+    ['Long Eclipse', 'Burning Ice', 'Total Eclipse', 'Orbiting Shards', 'Frostfire Eclipse'],
 ]
 
-# ---- the core (rework) ---------------------------------------------------------------------------------------
-MAX_HOSTS, SUNSHARD_S, BROKEN_CORE_S = 5, 10.0, 8.0
-FRACTURE_HOST, FRACTURE_SPLASH, SPLASH_TARGETS = 0.9, 0.55, 4
-COLLAPSE_POWER, COLLAPSE_TARGETS, CORE_LANCE_POWER = 0.6, 4, 0.35
+# ---- the core (v3) --------------------------------------------------------------------------------------------
+HALF_S, ECLIPSE_S, HALF_MORE, HALF_QUICK = 8.0, 2.0, 1.25, 0.8
+SEAR_SHARE, MOONFROST_SHARE, SHATTER_POWER = 0.15, 0.3, 0.9
+PUSH_S, PUSHES_MOST = 3.0, 1
 # ---- the options ---------------------------------------------------------------------------------------------
-TWIN_ALONE = 1.25                              # Twin Suns: a fracture shards the splashed; alone the host 25% more
-ORBIT_DELAY_S, ORBIT_SHARE = 2.0, 0.35         # Orbiting Sun: 2 sec later the shard strikes the host again, 35%
-SOLAR_ANCHOR = 1.3
-LUNAR_POWER = 0.45                             # Lunar Shard: fracture on Moonfire target, 35% SP Arcane to all hit
-STORM_POWER = 0.65                           # Storm Shard: Chain Lightning embeds in all it hits; 65% SP Nature to host
-SPLINTER_SHARE, PACK_CONE, SPLINTER_ALONE = 0.6, 2, 1.25
-LANCE_SHARE, PACK_LANCE, LANCE_ALONE = 1.1, 1, 1.25
-SCALDING_POWER, SCALDING_TICKS, SUN_TARGETS = 0.11, 4, 5
-FROZEN_FLASH_EVERY_S = 6.0
-FLAME_BURST_EVERY_S, FLAME_BURST_HOST = 6.0, 1.25
-IMPLOSION = 1.5
-CHAIN_SHARE = 0.5
-SUNRISE_SHARE, SUNRISE_DELAY_S = 0.6, 1.0
-SHATTERING_LANCE_POWER, SHATTERING_HASTE, SHATTERING_S, SHATTERING_TARGETS = 0.7, 0.8, 6.0, 2
-FROSTFIRE_SHARE = 1.15                          # Frostfire Collapse: Frostfire Bolt fractures and collapses
+KINDLING_STEP, KINDLING_MOST = 0.1, 5           # Kindling Dawn: each Fireball at Dawn the next 10% more (5 most)
+BLAZING_COUNT = 1                               # Blazing Dawn: an instant Flamestrike a Dawn
+WILDFIRE_SHARE = 0.22                           # Wildfire Dawn: Sear 22%
+MIDSUMMER_MORE = 1.5                            # Midsummer, Midwinter: 50% more
+DEEP_SHARE = 0.45                               # Deep Dusk: Moonfrost 45%
+HOWLING_MORE = 1.6                              # Howling Dusk: Blizzard 60% more at Dusk
+SHATTERING_SHARE = 0.25                         # Shattering Dusk: Moonfrost bursts on the others for half
+LONG_ECLIPSE_S, LONG_SHATTERS, LONG_SECOND = 3.0, 2, 1.0   # Long Eclipse: 3 sec, two shatters
+BURNING_POWER, BURNING_S = 0.12, 4              # Burning Ice: a tick a second
+TOTAL_EVERY, TOTAL_MORE = 3, 2.0                # Total Eclipse: every third shatter, 100% more
+ORBIT_SHARDS, ORBIT_POWER, ORBIT_S = 3, 0.4, 10.0
+FROSTFIRE_MORE, FROSTFIRE_SHATTER = 1.3, 1.5    # Frostfire Eclipse: 30% more; its shatter 50% more
 
-FIREBALL, FROSTBOLT, ICE_LANCE = D.rank_at(133), D.rank_at(116), D.rank_at(30455)
-MOONFIRE, FLAME_SHOCK, CHAIN_LIGHTNING, FROSTFIRE = D.rank_at(8921), D.rank_at(8050), D.rank_at(421), D.rank_at(44614)
+FIREBALL, FROSTBOLT, ICE_LANCE, FIRE_BLAST = D.rank_at(133), D.rank_at(116), D.rank_at(30455), D.rank_at(2136)
+FROSTFIRE, BLIZZARD = D.rank_at(44614), D.rank_at(10)
+BLIZZARD_TICK = D.row(BLIZZARD)[D.E['Trigger'] + 1]
+FIRE, FROST, BOTH = 'fire', 'frost', 'frostfire'
 
 
 def simulate(sim, picks):
     if picks is None:
         best_of(sim, ['fireball'], lambda s, strategy: play(s, picks, strategy))
         return
-    if sim.target.count > 1:
-        strategies = [('pack', k) for k in range(1, 6)]
-    else:
-        strategies = [('alone', True), ('alone', False)]
+    strategies = [(keep, pushes) for keep in ('dawn', 'dusk', 'swing') for pushes in range(PUSHES_MOST + 1)]
     best_of(sim, strategies, lambda s, strategy: play(s, picks, strategy))
 
 
@@ -75,221 +72,225 @@ def play(sim, picks, strategy):
     pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
     n = sim.target.count
     pack = n > 1
-    keys = ['A'] + ['T%d' % i for i in range(1, n)]
-    sp = sim.p.spell_power * sim.spell_land()
+    sp = sim.p.spell_power
     st = sim.state
-    st.update(shards={}, cores={}, lanced=set(), ff_at=-99.0, fb_at=-99.0, scald=0, frosts=0, moon_until=0.0,
-              shock_until={})
-    shock = RuneDot(sim, 'Flame Shock', 'fire', can_crit=False)
+    keep, push_plan = strategy if rune_on else ('dawn', 0)
+    eclipse_s = LONG_ECLIPSE_S if pick(2, 'Long Eclipse') else ECLIPSE_S
+    st.update(phase='down', ends=0.0, last='dusk', pushes=0, kindled=0, shattered=0, shatters=0, orbits=0,
+              orbit_until=0.0, blazing=0, burning_until=0.0)
 
-    def has_shard(key):
-        return st['shards'].get(key, -1) > sim.t + 1e-9
+    # ---- the sun ------------------------------------------------------------------------------------------------
+    def half_more(half):
+        if half == 'dawn':
+            return MIDSUMMER_MORE if pick(0, 'Midsummer') else HALF_MORE
+        return MIDSUMMER_MORE if pick(1, 'Midwinter') else HALF_MORE
 
-    def has_core(key):
-        return st['cores'].get(key, -1) > sim.t + 1e-9
+    def begin(phase):
+        st['phase'] = phase
+        if phase == 'eclipse':
+            st['ends'] = sim.t + eclipse_s
+            st['shattered'] = 0
+        else:
+            st['ends'] = sim.t + HALF_S
+            st['last'], st['pushes'], st['kindled'], st['blazing'] = phase, 0, 0, 0
 
-    def embed(key):
-        live = [k for k in st['shards'] if has_shard(k) and k != key]
-        st['shards'] = {k: st['shards'][k] for k in sorted(live, key=lambda k: st['shards'][k])}
-        while len(st['shards']) >= MAX_HOSTS:
-            st['shards'].pop(next(iter(st['shards'])))
-        st['shards'][key] = sim.t + SUNSHARD_S
-
-    def scald_tick(sim, serial, tick):
-        if st['scald'] == serial:
-            rune(sim, 'Scalding Ground', tick, 'fire', targets=min(SUN_TARGETS, n))
-
-    def fracture(key, scale=1.0):
-        st['shards'].pop(key, None)
-        main = sp * FRACTURE_HOST * scale
-        if pick(0, 'Twin Suns') and not pack:
-            main *= TWIN_ALONE
-        if pick(0, 'Solar Anchor'):
-            main *= SOLAR_ANCHOR
-        if pick(1, 'Splinterstorm') and not pack:
-            main *= SPLINTER_ALONE
-        if pick(1, 'Solar Lance') and not pack:
-            main *= LANCE_ALONE
-        if pick(1, 'Flame Burst') and st['shock_until'].get(key, -1) > sim.t:
-            main *= FLAME_BURST_HOST
-        rune(sim, 'Fracture', main, 'frost')
-        others = [k for k in keys if k != key][:SPLASH_TARGETS]
-        if others:
-            rune(sim, 'Fracture (splash)', sp * FRACTURE_SPLASH * scale, 'frost', targets=len(others))
-        if pick(0, 'Twin Suns'):
-            for k in others:
-                if not has_shard(k) and not has_core(k):
-                    embed(k)
-        if pick(0, 'Orbiting Sun'):
-            sim.at(ORBIT_DELAY_S, lambda s: rune(s, 'Fracture (orbiting)', main * ORBIT_SHARE, 'frost'))
-        if pick(0, 'Lunar Shard') and st['moon_until'] > sim.t and key == 'A':
-            rune(sim, 'Lunar Shard', sp * LUNAR_POWER, 'arcane', targets=1 + len(others), can_crit=False)
-        if pick(0, 'Storm Shard') and st.get('storm_host', {}).get(key, -1) > sim.t:
-            rune(sim, 'Storm Shard', sp * STORM_POWER, 'nature', can_crit=False)
-        if pick(1, 'Splinterstorm') and pack:
-            rune(sim, 'Fracture (splinters)', main * SPLINTER_SHARE, 'frost', targets=min(PACK_CONE, n - 1))
-        if pick(1, 'Solar Lance') and pack:
-            rune(sim, 'Fracture (lance)', main * LANCE_SHARE, 'frost', targets=min(PACK_LANCE, n - 1))
-        if pick(1, 'Flame Burst') and sim.t - st['fb_at'] >= FLAME_BURST_EVERY_S \
-                and st['shock_until'].get(key, -1) > sim.t:
-            st['fb_at'] = sim.t
-            for k in others:
-                flame_shock_dot(k)
-        st['cores'][key] = sim.t + BROKEN_CORE_S
-        st['lanced'].discard(key)
-        if pick(1, 'Scalding Ground'):
-            st['scald'] += 1
-            for i in range(1, SCALDING_TICKS + 1):
-                sim.at(float(i), scald_tick, st['scald'], sp * SCALDING_POWER)
-
-    def collapse(key, scale=1.0):
-        if not has_core(key):
-            return False
-        st['cores'].pop(key)
-        st['lanced'].discard(key)
-        amount = sp * COLLAPSE_POWER * scale * (IMPLOSION if pick(2, 'Implosion') else 1.0)
-        hit = [key] + [k for k in keys if k != key][:COLLAPSE_TARGETS]
-        rune(sim, 'Collapse', amount, 'fire', targets=len(hit))
-        if pick(2, 'Chain Reaction'):
-            other = next((k for k in keys if k != key and has_shard(k)), None)
-            if other:
-                fracture(other, CHAIN_SHARE)
+    def advance():
+        while st['phase'] != 'down' and sim.t >= st['ends'] - 1e-9:
+            if st['phase'] == 'eclipse':
+                begin('dusk' if st['last'] == 'dawn' else 'dawn')
             else:
-                rune(sim, 'Collapse (chain)', sp * FRACTURE_HOST * CHAIN_SHARE, 'frost')
-        if pick(2, 'Second Sunrise'):
-            again = amount * SUNRISE_SHARE
-            sim.at(SUNRISE_DELAY_S, lambda s: rune(s, 'Collapse (Second Sunrise)', again, 'fire', targets=len(hit)))
-        for k in hit:
-            embed(k)
-        return True
+                begin('eclipse')
+
+    def phase_at(t):
+        """The phase at time t, as things stand (no pushes)."""
+        phase, ends, last = st['phase'], st['ends'], st['last']
+        while phase != 'down' and t >= ends - 1e-9:
+            if phase == 'eclipse':
+                phase, ends = ('dusk' if last == 'dawn' else 'dawn'), ends + HALF_S
+                last = phase
+            else:
+                phase, ends = 'eclipse', ends + eclipse_s
+        return phase
+
+    def shatter(school):
+        st['shatters'] += 1
+        more = TOTAL_MORE if pick(2, 'Total Eclipse') and st['shatters'] % TOTAL_EVERY == 0 else 1.0
+        if st['shattered']:
+            more *= LONG_SECOND
+        if pick(2, 'Frostfire Eclipse') and school == BOTH:
+            more *= FROSTFIRE_SHATTER
+        rune(sim, 'Shatter', sp * SHATTER_POWER * more, 'frost', targets=n)
+        if pick(2, 'Burning Ice'):
+            st['burning_until'] = sim.t + BURNING_S
+        if pick(2, 'Orbiting Shards'):
+            st['orbits'], st['orbit_until'] = ORBIT_SHARDS, sim.t + ORBIT_S
+        nxt = 'dawn' if school == FIRE else 'dusk' if school == FROST else ('dusk' if st['last'] == 'dawn'
+                                                                              else 'dawn')
+        st['shattered'] += 1
+        most = LONG_SHATTERS if pick(2, 'Long Eclipse') else 1
+        if st['phase'] == 'down' or st['shattered'] >= most:
+            begin(nxt)
+        else:
+            st['last'] = 'dusk' if nxt == 'dawn' else 'dawn'     # the Eclipse's end turns to nxt
+
+    def cast_done(school):
+        """A Fire or Frost spell cast: the rise, or the Eclipse's shatter."""
+        if not rune_on:
+            return
+        advance()
+        if st['phase'] in ('down', 'eclipse'):
+            shatter(school)
+
+    def push():
+        advance()
+        if st['phase'] in ('dawn', 'dusk') and st['pushes'] < PUSHES_MOST:
+            st['pushes'] += 1
+            st['ends'] = max(sim.t, st['ends'] - PUSH_S)
+            advance()
+
+    def burning_tick(sim):
+        if st['burning_until'] > sim.t + 1e-9:
+            rune(sim, 'Burning Ice', sp * BURNING_POWER, 'frost', targets=n)
+
+    sim.every(1.0, burning_tick)
+
+    def more_for(school):
+        advance()
+        phase = st['phase']
+        if phase == 'dawn' and school in (FIRE, BOTH):
+            return half_more('dawn')
+        if phase == 'dusk' and school in (FROST, BOTH):
+            return half_more('dusk')
+        if phase == 'eclipse' and pick(2, 'Long Eclipse'):
+            return HALF_MORE                            # Long Eclipse: both halves' 25% hold through it
+        return 1.0
+
+    def after_hit(school, dealt, single=True):
+        """Sear (Dawn), Moonfrost (Dusk), an Orbiting Shard."""
+        if not rune_on:
+            return
+        phase = st['phase']
+        if single and phase == 'dawn' and school in (FIRE, BOTH):
+            share = WILDFIRE_SHARE if pick(0, 'Wildfire Dawn') else SEAR_SHARE
+            rune(sim, 'Sear', dealt * share, 'fire', targets=n)
+        if single and phase == 'dusk' and school in (FROST, BOTH):
+            echo = rune(sim, 'Moonfrost', dealt * (DEEP_SHARE if pick(1, 'Deep Dusk') else MOONFROST_SHARE), 'frost')
+            if pick(1, 'Shattering Dusk') and pack:
+                rune(sim, 'Moonfrost (burst)', echo * SHATTERING_SHARE, 'frost', targets=n - 1)
+        if st['orbits'] and st['orbit_until'] > sim.t:
+            st['orbits'] -= 1
+            rune(sim, 'Orbiting Shard', sp * ORBIT_POWER, 'frost')
 
     # ---- the Hero's spells -------------------------------------------------------------------------------------
-    def fireball(key):
+    def bolt(name, spell, index, school, extra=1.0):
         def land(sim):
-            core(sim, 'Fireball', power(sim, D.effect(FIREBALL, 0), D.coefficient(FIREBALL)), 'fire')
-            tick = D.effect(FIREBALL, 1) * sim.spell_land()
-            for i in range(1, 5):
-                sim.at(2.0 * i, lambda s: core(s, 'Fireball', tick, 'fire', kind='dot'))
-            if rune_on and not collapse(key):
-                embed(key)
+            cast_done(school)
+            kindled = 1.0 + KINDLING_STEP * st['kindled'] if spell == FIREBALL and st['phase'] == 'dawn' else 1.0
+            dealt = core(sim, name, power(sim, D.effect(spell, index), D.coefficient(spell)) * more_for(school)
+                         * extra * kindled, school if school != BOTH else 'frost')
+            if spell == FIREBALL:
+                tick = D.effect(FIREBALL, 1) * sim.spell_land() * more_for(FIRE)
+                for i in range(1, 5):
+                    sim.at(2.0 * i, lambda s: core(s, 'Fireball', tick, 'fire', kind='dot'))
+                if pick(0, 'Kindling Dawn') and st['phase'] == 'dawn':
+                    st['kindled'] = min(KINDLING_MOST, st['kindled'] + 1)
+            after_hit(school, dealt)
+            if spell in (FIRE_BLAST, ICE_LANCE):
+                push()
         return land
 
-    def frostfire(key):
-        def land(sim):
-            core(sim, 'Frostfire Bolt', power(sim, D.effect(FROSTFIRE, 1), D.coefficient(FROSTFIRE)), 'frost')
-            if has_core(key):
-                collapse(key, FROSTFIRE_SHARE)
-            elif has_shard(key):
-                fracture(key, FROSTFIRE_SHARE)
-            else:
-                embed(key)
-        return land
-
-    def frostbolt(key):
-        def land(sim):
-            core(sim, 'Frostbolt', power(sim, D.effect(FROSTBOLT, 1), D.coefficient(FROSTBOLT)), 'frost')
-            if rune_on and has_shard(key):
-                fracture(key)
-        return land
-
-    def ice_lance(key):
-        def land(sim):
-            core(sim, 'Ice Lance', power(sim, D.effect(ICE_LANCE, 0), D.coefficient(ICE_LANCE)), 'frost')
-            if has_core(key) and key not in st['lanced']:
-                st['lanced'].add(key)
-                shattering = pick(2, 'Shattering Lance')
-                rune(sim, 'Core Lance', sp * (SHATTERING_LANCE_POWER if shattering else CORE_LANCE_POWER), 'frost',
-                     can_crit=False)
-                if shattering and pack:
-                    rune(sim, 'Core Lance (shards)', sp * SHATTERING_LANCE_POWER, 'frost', can_crit=False,
-                         targets=min(SHATTERING_TARGETS, n - 1))
-                if shattering:
-                    sim.apply('Shattering Lance', SHATTERING_S)
-            if pick(1, 'Frozen Flash') and sim.t - st['ff_at'] >= FROZEN_FLASH_EVERY_S and has_shard(key):
-                st['ff_at'] = sim.t
-                fracture(key)
-        return land
-
-    def moonfire(sim):
-        core(sim, 'Moonfire', power(sim, D.effect(MOONFIRE, 1), D.coefficient(MOONFIRE)), 'arcane')
-        tick = power(sim, D.effect(MOONFIRE, 0), D.coefficient(MOONFIRE, 'dot')) * sim.spell_land()
-        for i in range(1, 5):
-            sim.at(3.0 * i, lambda s: core(s, 'Moonfire', tick, 'arcane', kind='dot'))
-        st['moon_until'] = sim.t + D.duration(MOONFIRE)
-
-    def flame_shock_dot(key):
-        tick = power(sim, D.effect(FLAME_SHOCK, 1), D.coefficient(FLAME_SHOCK, 'dot')) * sim.spell_land()
-        st['shock_until'][key] = sim.t + D.duration(FLAME_SHOCK)
-        for i in range(1, 7):
-            sim.at(3.0 * i, lambda s: core(s, 'Flame Shock', tick, 'fire', kind='dot'))
-
-    def flame_shock(sim):
-        core(sim, 'Flame Shock', power(sim, D.effect(FLAME_SHOCK, 0), D.coefficient(FLAME_SHOCK)), 'fire')
-        flame_shock_dot('A')
-
-    def chain_lightning(sim):
-        base = power(sim, D.effect(CHAIN_LIGHTNING, 0), D.coefficient(CHAIN_LIGHTNING))
-        hosts = keys[:3]
-        for i, k in enumerate(hosts):
-            core(sim, 'Chain Lightning', base * 0.7 ** i, 'nature')
-            if not has_core(k):
-                embed(k)
-            st.setdefault('storm_host', {})[k] = sim.t + SUNSHARD_S
-
-    def fireball_cast():
+    def fireball_cast(at):
         cast = D.cast_time(FIREBALL)
-        if sim.aura('Shattering Lance'):
-            cast *= SHATTERING_HASTE
-            sim.remove('Shattering Lance')
-        return cast
+        return cast * HALF_QUICK if rune_on and phase_at(at) == 'dawn' else cast
 
-    def cast_fireball(key):
-        if pick(2, 'Frostfire Collapse'):
-            return lambda: sim.use('Frostfire Bolt', frostfire(key), cast=D.cast_time(FROSTFIRE))
-        return lambda: sim.use('Fireball', fireball(key), cast=fireball_cast())
+    def frostbolt_cast(at):
+        cast = D.cast_time(FROSTBOLT)
+        return cast * HALF_QUICK if rune_on and phase_at(at) == 'dusk' else cast
 
-    def cast_frostbolt(key):
-        if pick(2, 'Frostfire Collapse'):
-            return lambda: sim.use('Frostfire Bolt', frostfire(key), cast=D.cast_time(FROSTFIRE))
-        return lambda: sim.use('Frostbolt', frostbolt(key), cast=D.cast_time(FROSTBOLT))
+    def flamestrike_now(sim):
+        cast_done(FIRE)
+        more = more_for(FIRE)
+        flamestrike(sim, n) if more == 1.0 else _flamestrike_more(sim, more)
+
+    def _flamestrike_more(sim, more):
+        fs = D.rank_at(2120)
+        core(sim, 'Flamestrike', power(sim, D.effect(fs, 0), D.coefficient(fs)) * 1.15 * more, 'fire', targets=n)
+        per_tick = power(sim, D.effect(fs, 1), D.coefficient(fs, 'dot') or 0.0) * 1.15 * more
+        period = D.amplitude(fs, 1) / 1000.0
+        for i in range(1, int(round(D.duration(fs) / period)) + 1):
+            sim.at(period * i, lambda s: core(s, 'Flamestrike', per_tick * s.spell_land(), 'fire', targets=n,
+                                              kind='dot'))
+
+    def blizzard(sim):
+        cast_done(FROST)
+        tick = power(sim, D.effect(BLIZZARD_TICK, 0), D.coefficient(BLIZZARD_TICK))
+        ticks = int(round(D.duration(BLIZZARD) / (D.amplitude(BLIZZARD, 1) / 1000.0)))
+
+        def on_tick(s):
+            more = more_for(FROST) * (HOWLING_MORE if pick(1, 'Howling Dusk') and st['phase'] == 'dusk' else 1.0)
+            core(s, 'Blizzard', tick * more, 'frost', targets=n)
+        sim.channel('Blizzard', D.duration(BLIZZARD), ticks, on_tick)
+
+    def use_fireball():
+        return lambda: sim.use('Fireball', bolt('Fireball', FIREBALL, 0, FIRE), cast=fireball_cast(sim.t))
+
+    def use_frostbolt():
+        return lambda: sim.use('Frostbolt', bolt('Frostbolt', FROSTBOLT, 1, FROST), cast=frostbolt_cast(sim.t))
+
+    def use_frostfire():
+        return lambda: sim.use('Frostfire Bolt', bolt('Frostfire Bolt', FROSTFIRE, 1, BOTH, FROSTFIRE_MORE),
+                               cast=D.cast_time(FROSTFIRE))
+
+    def use_fire_blast():
+        return lambda: sim.use('Fire Blast', bolt('Fire Blast', FIRE_BLAST, 0, FIRE), cooldown=D.cooldown(FIRE_BLAST))
+
+    def use_ice_lance():
+        return lambda: sim.use('Ice Lance', bolt('Ice Lance', ICE_LANCE, 0, FROST))
 
     def rotation(sim):
         if not rune_on:
-            return lambda: sim.use('Fireball', fireball('A'), cast=fireball_cast())
-        # option upkeep
-        if pick(0, 'Lunar Shard') and st['moon_until'] <= sim.t + 1.0:
-            return lambda: sim.use('Moonfire', moonfire)
-        if pick(1, 'Flame Burst') and st['shock_until'].get('A', -1) <= sim.t and sim.ready('Flame Shock'):
-            return lambda: sim.use('Flame Shock', flame_shock, cooldown=D.cooldown(FLAME_SHOCK))
-        if pick(0, 'Storm Shard') and sim.ready('Chain Lightning') and not any(has_shard(k) for k in keys):
-            return lambda: sim.use('Chain Lightning', chain_lightning, cast=D.cast_time(CHAIN_LIGHTNING),
-                                   cooldown=D.cooldown(CHAIN_LIGHTNING))
-        kind, arg = strategy
-        if kind == 'alone':
-            if arg and has_core('A') and 'A' not in st['lanced']:
-                return lambda: sim.use('Ice Lance', ice_lance('A'))
-            if pick(1, 'Frozen Flash') and sim.t - st['ff_at'] >= FROZEN_FLASH_EVERY_S and has_shard('A'):
-                return lambda: sim.use('Ice Lance', ice_lance('A'))
-            if has_core('A'):
-                return cast_fireball('A')
-            if has_shard('A'):
-                return cast_frostbolt('A')
-            return cast_fireball('A')
-        # pack: Frostbolts at shard hosts (up to arg between collapses), then a collapse
-        if pick(1, 'Frozen Flash') and sim.t - st['ff_at'] >= FROZEN_FLASH_EVERY_S:
-            host = next((k for k in keys if has_shard(k)), None)
-            if host:
-                return lambda: sim.use('Ice Lance', ice_lance(host))
-        if pick(2, 'Shattering Lance'):
-            core_host = next((k for k in keys if has_core(k) and k not in st['lanced']), None)
-            if core_host and not sim.aura('Shattering Lance'):
-                return lambda: sim.use('Ice Lance', ice_lance(core_host))
-        host = next((k for k in keys if has_shard(k) and not has_core(k)), None)
-        cored = next((k for k in keys if has_core(k)), None)
-        if host and (st['frosts'] < arg or not cored):
-            st['frosts'] += 1
-            return cast_frostbolt(host)
-        st['frosts'] = 0
-        return cast_fireball(cored or 'A')
+            return use_fireball()
+        advance()
+        phase = st['phase']
+        want = keep if keep != 'swing' else ('dusk' if st['last'] == 'dawn' else 'dawn')
+        frostfire = pick(2, 'Frostfire Eclipse')
+        if phase in ('down', 'eclipse'):
+            # the shatter: an instant of the half wanted next, else a cast that ends in time
+            if frostfire and keep == 'swing':
+                if sim.hasted(D.cast_time(FROSTFIRE)) < st['ends'] - sim.t or phase == 'down':
+                    return use_frostfire()
+            room = st['ends'] - sim.t
+            if want == 'dawn' and (phase == 'down' or sim.hasted(D.cast_time(FIREBALL)) < room):
+                return use_fireball()
+            if want == 'dusk' and (phase == 'down' or sim.hasted(D.cast_time(FROSTBOLT)) < room):
+                return use_frostbolt()
+            if want == 'dawn' and sim.ready('Fire Blast'):
+                return use_fire_blast()
+            return use_ice_lance()
+        left = st['ends'] - sim.t
+        if pick(0, 'Blazing Dawn') and phase == 'dawn' and st['blazing'] < BLAZING_COUNT and pack:
+            st['blazing'] += 1
+            return lambda: sim.use('Flamestrike', flamestrike_now)
+        if pick(1, 'Howling Dusk') and phase == 'dusk' and pack and left > 4.0:
+            return _blizzard_now()
+        if st['pushes'] < push_plan and left > PUSH_S:
+            if phase == 'dawn' and sim.ready('Fire Blast'):
+                return use_fire_blast()
+            if phase == 'dusk':
+                return use_ice_lance()
+        # a cast that lands in the coming Eclipse: the school of the half wanted next
+        lands = phase_at(sim.t + sim.hasted(fireball_cast(sim.t) if phase == 'dawn' else frostbolt_cast(sim.t)))
+        if lands == 'eclipse':
+            if frostfire and keep == 'swing':
+                return use_frostfire()
+            return use_fireball() if want == 'dawn' else use_frostbolt()
+        if frostfire and phase_at(sim.t + sim.hasted(D.cast_time(FROSTFIRE))) == phase:
+            return use_frostfire()
+        return use_fireball() if phase == 'dawn' else use_frostbolt()
+
+    def _blizzard_now():
+        def go():
+            blizzard(sim)
+        return go
 
     sim.run(rotation)

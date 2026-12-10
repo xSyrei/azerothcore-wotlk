@@ -2,6 +2,29 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-10: The Shattered Sun, reworked: Dawn, Dusk and the Eclipse
+
+The Shattered Sun drops Sunshards. It now plays as a rhythm: a sun turns over you, and you ride it.
+
+- **The sun.** Your first Fire or Frost spell raises it and shatters it at once. Then it turns between Dawn and
+  Dusk, 8 seconds each, with a 2 second Eclipse between them. Out of combat for 6 seconds, it sets.
+- **Dawn.** Your Fire spells deal 25% more and Fireball casts 20% faster. Fireball and Fire Blast sear their target
+  and every enemy within 8 yards for 15% of their hit.
+- **Dusk.** Your Frost spells deal 25% more and Frostbolt casts 20% faster. Frostbolt and Ice Lance strike their
+  target again as Moonfrost for 30% of their hit.
+- **The Eclipse.** The first Fire or Frost spell you cast in it shatters the sun: 90% of your spell power to every
+  enemy within 10 yards of its target. Its school picks what comes next: Dawn after a Fire spell, Dusk after a
+  Frost one. Frostfire Bolt counts as both. Stay in the half you like, or swing between them.
+- **Steer it.** Fire Blast and Ice Lance push the sun 3 seconds on, once each Dawn or Dusk, so the Eclipse lands
+  when you want it.
+- **15 new options** in three slots: Dawn (Kindling Dawn, Blazing Dawn, Wildfire Dawn, Warm Dawn, Midsummer), Dusk
+  (Deep Dusk, Howling Dusk, Shattering Dusk, Twilight Ward, Midwinter) and Eclipse (Long Eclipse, Burning Ice, Total
+  Eclipse, Orbiting Shards, Frostfire Eclipse).
+- **Your Shattered Sun picks are reset** so you can choose again.
+
+In the simulator, the Shattered Sun's best build went from 7,300 to 9,800 DPS on a single target, and from 22,000
+to 20,000 on a pack (the old shards spread too far).
+
 ## 2026-12-09: Astral Horizon, reworked: Place Star, beams and the Astral Field
 
 Astral Horizon drops the Arcane Orb. You now draw constellations on the battlefield.

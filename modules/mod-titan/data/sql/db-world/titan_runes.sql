@@ -158,18 +158,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- The Hollow Congregation: Mind Flay calls the echoes, Mind Blast commands them (every rank).
 (-15407, 'spell_titan_rune_mind_flay'),
 (-8092, 'spell_titan_rune_mind_blast'),
--- The Shattered Sun: its fire spells (Fireball, Pyroblast, Fire Blast, Scorch) and frost spells (Frostbolt, Ice
--- Lance, Frost Nova, Cone of Cold), Chain Lightning (Storm Shard) and Frostfire Bolt (Frostfire Collapse), every
--- rank.
+-- The Shattered Sun: the hits that Sear at Dawn and call Moonfrost at Dusk (Fireball, Fire Blast, Frostbolt, Ice
+-- Lance, Frostfire Bolt), every rank; the sun's turning reads every Fire or Frost cast (its PlayerScript).
 (-133, 'spell_titan_rune_shattered_sun'),
-(-11366, 'spell_titan_rune_shattered_sun'),
 (-2136, 'spell_titan_rune_shattered_sun'),
-(-2948, 'spell_titan_rune_shattered_sun'),
 (-116, 'spell_titan_rune_shattered_sun'),
 (-30455, 'spell_titan_rune_shattered_sun'),
-(-122, 'spell_titan_rune_shattered_sun'),
-(-120, 'spell_titan_rune_shattered_sun'),
-(-421, 'spell_titan_rune_shattered_sun'),
 (-44614, 'spell_titan_rune_shattered_sun');
 
 -- Unbroken Onslaught's procs: melee abilities that hit (normal, crit or absorbed); the script picks the ones that
@@ -197,7 +191,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90925, 0, 0, 0, 0, 'Hollow Congregation - Last Word'),
 (90926, 0, 0, 0, 0, 'Hollow Congregation - Shadow Mend'),
 (90953, 0, 0, 0, 0, 'Shattered Sun - Shatter'),
-(90955, 0, 0, 0, 0, 'Shattered Sun - Second Sunrise');
+(90955, 0, 0, 0, 0, 'Shattered Sun - Sear');
 
 -- The runes' damage over time (Bloodletting, Hollow Flay, ...): periodic dummies whose ticks the script deals as their
 -- own damage spells (90833-90834, ...), the amount kept by the script.
@@ -482,7 +476,7 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (91636, 91637, 91638, 91639, 916
     93241, 93242, 93266, 93267, 93268, 93270, 93291, 93292, 93317, 93319, 93320, 93321, 93322, 93323, 93324, 93342,
     93343, 93345, 93347, 93348, 93350, 93352, 93354, 93379, 93380, 93381, 93382, 93388, 93390, 93392, 93394, 93395,
     93397, 93399, 93417, 93418, 93419, 93422, 93423, 93441, 93442, 93443, 93444, 93445, 93466, 93467, 93469, 93471,
-    93472);
+    93472, 93272);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (91636, 0, 0, 0, 0, 'Phoenix Wake - Phoenix Burn tick'),
 (91637, 0, 0, 0, 0, 'Phoenix Wake - Phoenix Eruption'),
@@ -554,10 +548,11 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93220, 0, 0, 0, 0, 'Echoing Thunder - Frost Echo'),
 (93241, 0, 0, 0, 0, 'Stormbound Conduit - Starbound Circuit'),
 (93242, 0, 0, 0, 0, 'Stormbound Conduit - Shocking Surge'),
-(93266, 0, 0, 0, 0, 'Shattered Sun - Lunar Shard'),
-(93267, 0, 0, 0, 0, 'Shattered Sun - Storm Shard'),
-(93268, 0, 0, 0, 0, 'Shattered Sun - Broken Core (Ice Lance)'),
-(93270, 0, 0, 0, 0, 'Shattered Sun - Icy Shelter'),
+(93266, 0, 0, 0, 0, 'Shattered Sun - Moonfrost'),
+(93267, 0, 0, 0, 0, 'Shattered Sun - Burning Ice'),
+(93268, 0, 0, 0, 0, 'Shattered Sun - Orbiting Shard'),
+(93270, 0, 0, 0, 0, 'Shattered Sun - Twilight Ward'),
+(93272, 0, 0, 0, 0, 'Shattered Sun - Warm Dawn'),
 (93291, 0, 0, 0, 0, 'Dawnbound Crusader - Crusader''s Flame'),
 (93292, 0, 0, 0, 0, 'Dawnbound Crusader - Frostfire Dawn'),
 (93317, 0, 0, 0, 0, 'Hungering Rift - Rift Lash'),

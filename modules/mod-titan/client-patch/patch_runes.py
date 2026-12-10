@@ -70,8 +70,8 @@ The five after them (their own concept docs), each with its markers 20 on from i
   and damage 90894-90895, their looks 90896-90897, Sunburst's 90898, Sacred Ground 90899, Radiant Ward 90900;
 - the Hollow Congregation, 90920: the echo's look 90921, Hollow Flay 90922, the barrage's bolt 90923, Accusation
   90924, Last Word 90925, Shadow Mend 90926;
-- the Shattered Sun, 90950: Sunshard 90951 (stacks), Shatter 90953 and its look 90954, Second
-  Sunrise 90955 and its look 90956, Scalding Ground 90957;
+- the Shattered Sun, 90950 (its third rework): Dawn 90951, Shatter 90953 and its looks 90954 and 90956, Sear
+  90955, Burning Ice's ground 90957, Dusk 90958; Eclipse and the options' spells 93265-93273;
 - the Spectral Blade, 90980: Phantom Strike 90981, Open Wound 90983 and its tick 90984, Vanishing Act 90985, Marked
   for Murder 90986; modifiers' markers 91120-91128;
 - Runes of Enhancement: 91170, the source of the Uncommons' spell modifiers (family 99); the Epics' and Rares'
@@ -756,16 +756,19 @@ SPELLS += [
      'set': {**HEAL_SET, 'SchoolMask': SHADOW, 'AttributesEx2': 0, 'SpellVisual': 0}},
 
     buff(90950, 'Rune of the Shattered Sun', SUN_ICON,
-         'Fireball embeds a Sunshard. Frostbolt fractures it, hitting nearby enemies and breaking its core; your next '
-         'Fireball on the Broken Core collapses it and gives every enemy it hits a new Sunshard.',
+         'A sun turns over you, Dawn and Dusk for 8 sec each with a 2 sec Eclipse between them; your first Fire or '
+         'Frost spell raises it. Dawn: your Fire spells deal 25% more, Fireball casts 20% faster, and Fireball and '
+         'Fire Blast sear their target and every enemy within 8 yards for 15% of their hit. Dusk: your Frost spells '
+         'deal 25% more, Frostbolt casts 20% faster, and Frostbolt and Ice Lance strike their target again as '
+         'Moonfrost for 30% of their hit. The first Fire or Frost spell you cast in the Eclipse shatters the sun: '
+         '90% of your spell power to every enemy within 10 yards of its target, and Dawn comes next after a Fire '
+         'spell, Dusk after a Frost one. Fire Blast and Ice Lance push the sun 3 sec on, once each Dawn or Dusk.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**harmful(90951, 'Sunshard', 'Ability_Mage_LivingBomb', 'A Sunshard: Frostbolt fractures it.',
-               DURATION_10S, aura(AURA_DUMMY, 1, 0), FIRE, key='Sunshard')},
     strike(90953, 'Shatter', 'Spell_Frost_FrostNova', FROSTFIRE),
     look(90954, 'Shatter', 'Spell_Frost_FrostNova', VISUAL_FROST_NOVA),
-    strike(90955, 'Second Sunrise', 'Spell_Fire_SoulBurn', FROSTFIRE),
-    look(90956, 'Second Sunrise', 'Spell_Fire_SoulBurn', VISUAL_BLAST_WAVE),
-    ground(90957, 'Scalding Ground', 'Spell_Fire_Incinerate', 'ScaldingGround', DURATION_6S),
+    strike(90955, 'Sear', 'Spell_Fire_SoulBurn', FIRE),
+    look(90956, 'Shatter', 'Spell_Fire_SoulBurn', VISUAL_BLAST_WAVE),
+    ground(90957, 'Burning Ice', 'Spell_Fire_Incinerate', 'ScaldingGround', DURATION_6S),
 ]
 # ---- The Spectral Blade (90980; markers 91120 on) and the Wild Hunt (91130; markers 91150 on): 91000-91106 are
 # patch_ranks.py's.
@@ -822,7 +825,6 @@ LEGEND_MODIFIERS = [
     # 90970-90978 retired.
 ]
 next(spell for spell in SPELLS if spell['id'] == 90923)['set']['Speed'] = 20.0
-next(spell for spell in SPELLS if spell['id'] == 90951)['set']['StackAmount'] = 8
 # Bloodletting's tick is a bleed: armor never reduces it (Unit::IsDamageReducedByArmor).
 next(spell for spell in SPELLS if spell['id'] == 90833)['effects'][1]['Mechanic'] = 15
 SPELLS += [buff(first + slot * 3 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
@@ -2074,10 +2076,9 @@ EXTENDED_MODIFIERS = [
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
                          ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
-    (93250, SUN_ICON, [('Twin Suns', 'Orbiting Sun', 'Solar Anchor', 'Lunar Shard', 'Storm Shard'),
-                       ('Splinterstorm', 'Solar Lance', 'Scalding Ground', 'Frozen Flash', 'Flame Burst'),
-                       ('Implosion', 'Chain Reaction', 'Second Sunrise', 'Shattering Lance',
-                        'Frostfire Collapse')]),
+    (93250, SUN_ICON, [('Kindling Dawn', 'Blazing Dawn', 'Wildfire Dawn', 'Warm Dawn', 'Midsummer'),
+                       ('Deep Dusk', 'Howling Dusk', 'Shattering Dusk', 'Twilight Ward', 'Midwinter'),
+                       ('Long Eclipse', 'Burning Ice', 'Total Eclipse', 'Orbiting Shards', 'Frostfire Eclipse')]),
     (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Hellmaw', 'Haunted Maw'),
                         ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'),
                         ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
@@ -2341,16 +2342,26 @@ SPELLS += [
             aura(AURA_DUMMY, 1, 0), NATURE),
     dot(95461, 'Aftershock', 'Spell_Nature_EarthShock', NATURE, DURATION_6S, 'Nature damage every second.'),
     strike(95462, 'Aftershock', 'Spell_Nature_EarthShock', NATURE, modifiers=True),
-    # The Shattered Sun.
-    harmful(93265, 'Broken Core', 'Ability_Mage_FrostFireBolt', 'Your next Fireball here collapses it.',
-            DURATION_8S, aura(AURA_DUMMY, 1, 0), FROSTFIRE),
-    strike(93266, 'Lunar Shard', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_HIT),
-    strike(93267, 'Storm Shard', 'Spell_Nature_Lightning', NATURE, VISUAL_LIGHTNING_BOLT),
-    strike(93268, 'Broken Core', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
-    quickening(93269, 'Shattering Lance', 'Spell_Frost_FrostBolt02', 'Your next Fireball casts 20% faster.',
-               DURATION_6S, FIREBALL_FLAG, 20, charges=1),
-    absorb(93270, 'Icy Shelter', 'Spell_Frost_FrostNova', DURATION_6S),
-    ground(93271, 'Solar Anchor', 'Ability_Mage_LivingBomb', 'ScaldingGround', DURATION_10S),
+    # The Shattered Sun (its third rework): the sun's turns, then its options' spells.
+    quickening(90951, 'Dawn', 'Spell_Fire_Fireball02',
+               'Dawn: your Fire spells deal 25% more and Fireball casts 20% faster. Fireball and Fire Blast sear.',
+               DURATION_10S, FIREBALL_FLAG, 20),
+    quickening(90958, 'Dusk', 'Spell_Frost_FrostBolt02',
+               'Dusk: your Frost spells deal 25% more and Frostbolt casts 20% faster. Frostbolt and Ice Lance call '
+               'Moonfrost.', DURATION_10S, FROSTBOLT_FLAG, 20),
+    shown(93265, 'Eclipse', SUN_ICON, 'The first Fire or Frost spell you cast shatters the sun.', DURATION_5S),
+    strike(93266, 'Moonfrost', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
+    strike(93267, 'Burning Ice', 'Spell_Fire_Incinerate', FROSTFIRE),
+    strike(93268, 'Orbiting Shard', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE),
+    quickening(93269, 'Blazing Dawn', 'Spell_Fire_SelfDestruct', 'Your next Flamestrike is instant.',
+               DURATION_10S, FLAMESTRIKE_FLAG, 100, charges=1),
+    absorb(93270, 'Twilight Ward', 'Spell_Frost_FrostArmor', DURATION_8S),
+    buff(93271, 'Kindling', 'Spell_Fire_Fireball02', 'Your Fireball deals 10% more for each application.',
+         DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    heal(93272, 'Warm Dawn', 'Spell_Fire_SoulBurn', 'The dawn mends you.'),
+    buff(93273, 'Orbiting Shards', 'Spell_Frost_IceShard',
+         'Your next Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt sends a shard at its target.',
+         DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
     # The Dawnbound Crusader.
     harmful(93290, 'Dawn Mark', 'Spell_Holy_SearingLight', 'Marked by the dawn.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), HOLY),
@@ -3381,7 +3392,7 @@ for _spell in SPELLS:
     if _spell['id'] in (93300, 93325, 93360, 93400, 93425, 93450, 93750, 93780, 93810, 93870, 93900, 93930):
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
 for _spell in SPELLS:
-    if _spell['id'] in (93015, 93065, 93117, 93165, 93166, 93216, 93217, 93219, 93220, 93266, 93267, 93268, 93291,
+    if _spell['id'] in (93015, 93065, 93117, 93165, 93166, 93216, 93217, 93219, 93220, 93291,
                         93292):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:                               # the runes' procs (spell_proc has their rules)
@@ -3425,7 +3436,6 @@ BORROWED_VISUALS = {
     7660: (91321,),  # Stormstrike: Nature marks
     7906: (91174,),  # Ice Lance: Frost hits
     8629: (91735, 91739),  # Corruption: Shadow damage over time
-    10692: (93265,),  # Living Bomb: a Fire mark
     11956: (90735, 91502, 91540),  # Sacred Shield: defences
     # Chains of Ice: Frost marks, slows and damage over time
     12328: (91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811, 93221),

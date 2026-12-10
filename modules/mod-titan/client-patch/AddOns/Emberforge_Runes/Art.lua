@@ -617,77 +617,66 @@ EmberforgeRunesArt = {
             hue = { 0.604, 0.957, 1 },
             inner = { 0.906, 0.961, 0.988 },
             built = true,
-            core = "**Fireball** embeds a **Sunshard** (up to 5 enemies). **Frostbolt** on " ..
-                    "it **fractures** it: **90%** of your spell power as Frostfire to that " ..
-                    "enemy, **55%** to others within 8 yards, and its core breaks. Your " ..
-                    "next **Fireball** on the **Broken Core** collapses it for **60%** to " ..
-                    "it and enemies near it, and shards them all.",
+            core = "A **sun** turns over you: **Dawn** and **Dusk**, 8 sec each, with a 2 " ..
+                    "sec **Eclipse** between. **Dawn**: Fire **25%** more, **Fireball** 20% " ..
+                    "faster, Fireball and Fire Blast **sear** enemies near their target for " ..
+                    "15%. **Dusk**: Frost **25%** more, **Frostbolt** 20% faster, Frostbolt " ..
+                    "and Ice Lance strike again as **Moonfrost** for 30%. The first spell " ..
+                    "in the **Eclipse** **shatters** the sun (**90%** of spell power around " ..
+                    "its target) and its school picks the next half.",
             asks = {
-                "Where Sunshards go",
-                "How a fracture breaks out",
-                "What the collapse brings",
+                "What Dawn gives",
+                "What Dusk gives",
+                "What the Eclipse brings",
             },
             abilities = {
-                "Twin",
-                "Orbit",
-                "Anchor",
-                "Moonfire",
-                "Chain Lightning",
-                "Splinter",
-                "Lance",
-                "Scald",
-                "Ice Lance",
-                "Flame Shock",
-                "Implode",
-                "Chain",
-                "Sunrise",
-                "Ice Lance",
+                "Kindle",
+                "Flamestrike",
+                "Wildfire",
+                "Warmth",
+                "Midsummer",
+                "Deep Dusk",
+                "Blizzard",
+                "Shatter",
+                "Ward",
+                "Midwinter",
+                "Long",
+                "Burning Ice",
+                "Total",
+                "Shards",
                 "Frostfire Bolt",
             },
             texts = {
-                "A fracture embeds a Sunshard in every enemy it splashes that has " ..
-                        "neither a Sunshard nor a Broken Core. With no other enemy within 8 " ..
-                        "yards, it deals 25% more to its target.",
-                "2 sec after a fracture, its shard swings back and strikes the same " ..
-                        "enemy for 35% of the fracture's damage.",
-                "A Sunshard stays where its enemy stood for its 10 sec, even if that " ..
-                        "enemy dies, and Frostbolt on any enemy within 6 yards of it fractures " ..
-                        "it. Fractures deal 30% more to their target.",
-                "A fracture on an enemy with your Moonfire also deals 45% of your spell " ..
-                        "power as Arcane damage to it and to every enemy the fracture splashes.",
-                "Chain Lightning embeds a Sunshard in every enemy it hits. Fracturing " ..
-                        "those Sunshards also deals 65% of your spell power as Nature damage to " ..
-                        "their enemy.",
-                "A fracture also bursts in a cone up to 12 yards away from you, hitting " ..
-                        "every other enemy in it for 60% of the fracture's damage. With no " ..
-                        "other enemy within 8 yards, the target takes 25% more.",
-                "A fracture also pierces every enemy behind its target, within 15 " ..
-                        "yards, for 110% of the fracture's damage. With no other enemy within 8 " ..
-                        "yards, the target takes 25% more.",
-                "A fracture leaves scalding ground 6 yards around it for 4 sec, dealing " ..
-                        "11% of your spell power as Frostfire damage each second to every enemy " ..
-                        "in it.",
-                "Ice Lance also fractures a Sunshard, once every 6 sec.",
-                "Fractures deal 25% more to an enemy with your Flame Shock, and such a " ..
-                        "fracture spreads your Flame Shock to every enemy it splashes, once " ..
-                        "every 6 sec.",
-                "The collapse deals 50% more damage.",
-                "The collapse also fractures one other Sunshard within 8 yards at half " ..
-                        "damage. With none near, it strikes its own target for half a fracture " ..
-                        "(45% of your spell power).",
-                "1 sec after the collapse, it strikes again for 60% of its damage on " ..
-                        "every enemy it hit.",
-                "Ice Lance on a Broken Core deals 70% of your spell power instead of " ..
-                        "35%, to it and every other enemy within 6 yards, and your next " ..
-                        "Fireball within 6 sec casts 20% faster.",
-                "Frostfire Bolt does both jobs, 15% stronger: it fractures a Sunshard, " ..
-                        "collapses a Broken Core, or embeds a Sunshard in an enemy with " ..
-                        "neither.",
+                "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal " ..
+                        "10% more, up to 50%.",
+                "Your first Flamestrike each Dawn is instant.",
+                "Dawn sears harder and wider: 22% of the hit, to every enemy within 12 " ..
+                        "yards of the target.",
+                "Dawn mends you for 1% of your maximum health every second.",
+                "Your Fire spells deal 50% more at Dawn instead of 25%.",
+                "Moonfrost strikes for 45% of the hit instead of 30%.",
+                "Blizzard deals 60% more at Dusk.",
+                "Moonfrost also bursts on every other enemy within 8 yards of its " ..
+                        "target for 25% of its damage.",
+                "Dusk shields you for 10% of your maximum health for 8 sec as it " ..
+                        "begins.",
+                "Your Frost spells deal 50% more at Dusk instead of 25%.",
+                "The Eclipse lasts 3 sec and keeps both halves' 25% through it, and the " ..
+                        "first two spells you cast in it each shatter the sun.",
+                "The shatter leaves burning ice 8 yards around it for 4 sec, dealing " ..
+                        "12% of your spell power as Frost damage each second to every enemy in " ..
+                        "it.",
+                "Every third shatter deals 100% more damage.",
+                "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, " ..
+                        "Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt that hits sends one " ..
+                        "at its target for 40% of your spell power.",
+                "Frostfire Bolt deals 30% more, and when it shatters the sun the " ..
+                        "shatter deals 50% more.",
             },
             slots = {
-                "Sunshard",
-                "Fracture",
-                "Collapse",
+                "Dawn",
+                "Dusk",
+                "Eclipse",
             },
         },
         [32] = {

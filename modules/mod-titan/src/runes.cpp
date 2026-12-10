@@ -298,20 +298,24 @@ namespace
         // 90940-90948: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_SHATTERED_SUN        = 90950,
-        SPELL_SUNSHARD                  = 90951,
-        SPELL_FRACTURE                  = 90953,
-        SPELL_FRACTURE_LOOK             = 90954,    // a ring of ice about where it breaks
-        SPELL_COLLAPSE                  = 90955,
-        SPELL_COLLAPSE_LOOK             = 90956,
-        SPELL_SCALDING_GROUND           = 90957,
+        SPELL_DAWN                      = 90951,    // Fire 25% more, Fireball 20% quicker (90951-90957: its third
+        SPELL_SHATTER                   = 90953,    // rework's; the Sunshards' retired)
+        SPELL_SHATTER_LOOK              = 90954,    // a ring of ice about where it breaks
+        SPELL_SEAR                      = 90955,
+        SPELL_SHATTER_FIRE_LOOK         = 90956,
+        SPELL_BURNING_ICE               = 90957,    // its ground
+        SPELL_DUSK                      = 90958,    // Frost 25% more, Frostbolt 20% quicker
         SPELL_SUN_MODIFIER_FIRST        = 93250,    // + slot * 5 + choice (90970-90978 retired)
-        SPELL_BROKEN_CORE               = 93265,
-        SPELL_LUNAR_SHARD               = 93266,
-        SPELL_STORM_SHARD               = 93267,
-        SPELL_CORE_LANCE                = 93268,    // Ice Lance on a Broken Core
-        SPELL_SHATTERING_LANCE          = 93269,    // the next Fireball's cast 20% quicker
-        // 93270: Icy Shelter's absorb, retired (Frostfire Collapse took its place)
-        SPELL_SOLAR_ANCHOR              = 93271,    // the anchored shards' ground
+        SPELL_ECLIPSE                   = 93265,
+        SPELL_MOONFROST                 = 93266,
+        SPELL_BURNING_ICE_TICK          = 93267,
+        SPELL_ORBITING_SHARD            = 93268,
+        SPELL_BLAZING_DAWN              = 93269,    // the Dawn's first Flamestrike instant
+        SPELL_TWILIGHT_WARD             = 93270,
+        SPELL_KINDLING                  = 93271,    // Kindling Dawn's stacks
+        SPELL_WARM_DAWN                 = 93272,
+        SPELL_ORBITING_SHARDS           = 93273,    // their stacks
+        SPELL_BLIZZARD_TICK             = 42208,    // Blizzard's hits (first rank)
         SPELL_FROSTFIRE_BOLT            = 44614,    // first rank (a Hero's from 55)
 
         SPELL_RUNE_SPECTRAL_BLADE       = 90980,
@@ -3014,49 +3018,49 @@ namespace
     constexpr float SILENT_WITNESS = 1.25f, FEEDING = 1.2f, WITNESS_POWER = 0.3f, PATCH_RADIUS = 6.0f;
     constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = UNCAPPED;
 
-    // The Shattered Sun's modifiers: slot (0 Sunshard, 1 Fracture, 2 Collapse) x 5 + choice.
+    // The Shattered Sun's modifiers (its third rework): slot (0 Dawn, 1 Dusk, 2 Eclipse) x 5 + choice.
     enum SunModifier : uint8
     {
-        MOD_TWIN_SUNS, MOD_ORBITING_SUN, MOD_SOLAR_ANCHOR, MOD_LUNAR_SHARD, MOD_STORM_SHARD,
-        MOD_SPLINTERSTORM, MOD_SOLAR_LANCE, MOD_SCALDING_GROUND, MOD_FROZEN_FLASH, MOD_FLAME_BURST,
-        MOD_IMPLOSION, MOD_CHAIN_REACTION, MOD_SECOND_SUNRISE, MOD_SHATTERING_LANCE, MOD_FROSTFIRE_COLLAPSE,
+        MOD_KINDLING_DAWN, MOD_BLAZING_DAWN, MOD_WILDFIRE_DAWN, MOD_WARM_DAWN, MOD_MIDSUMMER,
+        MOD_DEEP_DUSK, MOD_HOWLING_DUSK, MOD_SHATTERING_DUSK, MOD_TWILIGHT_WARD, MOD_MIDWINTER,
+        MOD_LONG_ECLIPSE, MOD_BURNING_ICE, MOD_SUN_TOTAL_ECLIPSE, MOD_ORBITING_SHARDS, MOD_FROSTFIRE_ECLIPSE,
     };
 
-    // The Shattered Sun's tuning (its rework): Fireball (the Hero's own) embeds a Sunshard in its target for 10 sec,
-    // in 5 enemies at most (a new one replaces the oldest). Frostbolt on a shard fractures it: 90% of the Hero's
-    // Fire and Frost spell power (SunPower) to the host, 55% to every other enemy within 8 yards of it (up to 4),
-    // and the host's Broken Core (8 sec): their next Fireball there collapses it for 60% to it and up to 4 within 6
-    // yards, each taking a new Sunshard. Ice Lance on a Broken Core: 35% as Frost, once a Core; a fracture on their
-    // Flame Shock target makes it 2 sec longer (6 sec an application). "Alone": no other enemy within 8 yards of
-    // the host (the cleaving options' single-target half).
-    constexpr std::size_t SHARD_HOSTS = 5, FRACTURE_TARGETS = UNCAPPED, COLLAPSE_TARGETS = UNCAPPED;
-    constexpr std::size_t SUN_TARGETS = UNCAPPED;
-    constexpr int32 SUNSHARD_MS = 10000, BROKEN_CORE_MS = 8000, SUN_FLAME_MS = 2000, SUN_FLAME_MOST_MS = 6000;
-    constexpr float FRACTURE_HOST = 0.9f, FRACTURE_SPLASH = 0.55f, FRACTURE_RADIUS = 8.0f, COLLAPSE_POWER = 0.6f;
-    constexpr float COLLAPSE_RADIUS = 6.0f, CORE_LANCE_POWER = 0.35f;
-    // Its options: Twin Suns (a fracture embeds a shard in every enemy it splashes that holds none; alone the host
-    // 25% more), Orbiting Sun (2 sec later the host again for 35% of its hit), Solar Anchor (the shard stays where
-    // its host stood, 10 sec: Frostbolt on any enemy within 6 yards of it fractures it, the host 30% more), Lunar
-    // Shard (a fracture on their Moonfire target: 45% as Arcane to it and every enemy splashed), Storm Shard (Chain
-    // Lightning embeds in every enemy it strikes: their fractures 65% as Nature to the host); Splinterstorm (a 12
-    // yard cone away from the Hero as well, up to 4 others 60% of the host's; alone the host 25% more), Solar Lance
-    // (up to 3 behind the host within 15 yards, 110% of the host's; alone 25% more), Scalding Ground (6 yards, 4
-    // sec, 11% a second to up to 5), Frozen Flash (Ice Lance fractures too, 6 sec apart), Flame Burst (their Flame
-    // Shock spread to every enemy splashed, 6 sec apart; a host in it 25% more); Implosion (the collapse 50% more),
-    // Chain Reaction (the collapse fractures one shard within 8 yards at half; none, the host for half a
-    // fracture), Second Sunrise (1 sec later 60% of the collapse again on all it hit), Shattering Lance (Ice Lance's
-    // Core hit 70%, to it and 2 within 6 yards, the next Fireball 20% quicker for 6 sec), Frostfire Collapse
-    // (Frostfire Bolt fractures a shard and collapses a Core, each 15% stronger; on neither it embeds).
-    constexpr float TWIN_ALONE = 1.25f, ORBIT_SHARE = 0.35f, SOLAR_ANCHOR = 1.3f, ANCHOR_REACH = 6.0f;
-    constexpr float LUNAR_POWER = 0.45f, STORM_SHARD_POWER = 0.65f, SPLINTER_RANGE = 12.0f, SPLINTER_SHARE = 0.6f;
-    constexpr float SPLINTER_HALF_ARC = float(M_PI) / 4, SPLINTER_ALONE = 1.25f, SOLAR_LANCE_RANGE = 15.0f;
-    constexpr float SOLAR_LANCE_SHARE = 1.1f, SOLAR_LANCE_HALF_WIDTH = 2.0f, SOLAR_LANCE_ALONE = 1.25f;
-    constexpr float SCALDING_RADIUS = 6.0f, SCALDING_POWER = 0.11f, FLAME_BURST_HOST = 1.25f;
-    constexpr float IMPLOSION = 1.5f, CHAIN_RADIUS = 8.0f, CHAIN_SHARE = 0.5f, SUNRISE_SHARE = 0.6f;
-    constexpr float SHATTERING_LANCE_POWER = 0.7f, SHATTERING_RADIUS = 6.0f, FROSTFIRE_SHARE = 1.15f;
-    constexpr std::size_t SOLAR_LANCE_TARGETS = UNCAPPED, SHATTERING_TARGETS = UNCAPPED;
-    constexpr uint32 SCALDING_MS = 4000, SUNRISE_DELAY_MS = 1000, ORBIT_DELAY_MS = 2000;
-    constexpr uint32 FROZEN_FLASH_EVERY_MS = 6000, FLAME_BURST_EVERY_MS = 6000;
+    // The sun's turn (State::SunPhase): down (none; the Hero's first Fire or Frost spell raises it), Dawn, Dusk, the
+    // Eclipse between them.
+    enum SunTurn : uint8
+    {
+        SUN_DOWN, SUN_DAWN, SUN_DUSK, SUN_ECLIPSE,
+    };
+
+    // The Shattered Sun's tuning (its third rework, .agents/plans/mage-runes-v3): a sun turns over the Hero, Dawn and
+    // Dusk 8 sec each with a 2 sec Eclipse between them. Dawn: Fire 25% more (SunMore), Fireball 20% quicker (its
+    // aura), each Fireball, Fire Blast or Frostfire Bolt sears its target and every enemy within 8 yards for 15% of
+    // its hit. Dusk: Frost 25% more, Frostbolt 20% quicker, each Frostbolt, Ice Lance or Frostfire Bolt strikes its
+    // target again as Moonfrost for 30%. The first Fire or Frost spell cast in the Eclipse (or with the sun down)
+    // shatters it: 90% of spell power to every enemy within 10 yards of its target, and its school picks the half
+    // next (Frostfire: the other one). Fire Blast and Ice Lance push a half 3 sec on, once a half. Out of combat 6
+    // sec, the sun sets.
+    constexpr uint32 SUN_HALF_MS = 8000, SUN_ECLIPSE_MS = 2000, SUN_PUSH_MS = 3000, SUN_SET_MS = 6000;
+    constexpr uint32 SUN_PUSHES = 1;
+    constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.3f;
+    constexpr float SUN_SHATTER_POWER = 0.9f, SUN_SHATTER_RADIUS = 10.0f;
+    // Its options: Kindling Dawn (each Fireball at Dawn the next 10% stronger, 5 at most), Blazing Dawn (the Dawn's
+    // first Flamestrike instant), Wildfire Dawn (Sear 22%, 12 yards), Warm Dawn (1% of maximum health a second at
+    // Dawn), Midsummer (Fire 50% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (Blizzard 60% more at
+    // Dusk), Shattering Dusk (Moonfrost bursts on every other enemy within 8 yards for 25% of it), Twilight Ward
+    // (Dusk shields 10% of maximum health, 8 sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both
+    // halves' 25% held in it, two spells shatter it), Burning Ice (the shatter's ground: 12% of spell power a second
+    // for 4 sec), Total Eclipse (every third shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear
+    // or Moonfrost spell's hit sends one, 40% of spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more,
+    // its shatter 50% more).
+    constexpr float KINDLING_STEP = 0.1f, WILDFIRE_SHARE = 0.22f, WILDFIRE_RADIUS = 12.0f, WARM_DAWN_PCT = 1.0f;
+    constexpr float SUN_MIDSUMMER = 1.5f, DEEP_DUSK_SHARE = 0.45f, HOWLING_DUSK = 1.6f, SHATTERING_DUSK = 0.25f;
+    constexpr float SHATTERING_DUSK_RADIUS = 8.0f, TWILIGHT_WARD_PCT = 10.0f, BURNING_ICE_POWER = 0.12f;
+    constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 2.0f, ORBITING_SHARD_POWER = 0.4f;
+    constexpr float FROSTFIRE_ECLIPSE = 1.3f, FROSTFIRE_SHATTER = 1.5f;
+    constexpr uint32 KINDLING_MOST = 5, LONG_ECLIPSE_MS = 3000, LONG_ECLIPSE_SHATTERS = 2, BURNING_ICE_MS = 4000;
+    constexpr uint32 SUN_TOTAL_EVERY = 3, ORBITING_SHARDS = 3, ORBITING_SHARDS_MS = 10000;
 
     // The Spectral Blade's modifiers (its Extended Options): slot (0 Execution Style, 1 Timing, 2 Aftermath) x 5 +
     // choice; each slot's first three are the ones it had (Quick Death is Fatal Opening now, Patient Killer Perfect
@@ -4307,11 +4311,9 @@ namespace
         if (rune == RUNE_SHATTERED_SUN)
             switch (modifier)
             {
-                case MOD_LUNAR_SHARD: return { { SPELL_MOONFIRE } };
-                case MOD_STORM_SHARD: return { { SPELL_CHAIN_LIGHTNING } };
-                case MOD_FROZEN_FLASH: case MOD_SHATTERING_LANCE: return { { SPELL_ICE_LANCE } };
-                case MOD_FLAME_BURST: return { { SPELL_FLAME_SHOCK } };
-                case MOD_FROSTFIRE_COLLAPSE: return { { SPELL_FROSTFIRE_BOLT } };
+                case MOD_BLAZING_DAWN: return { { SPELL_FLAMESTRIKE } };
+                case MOD_HOWLING_DUSK: return { { SPELL_BLIZZARD } };
+                case MOD_FROSTFIRE_ECLIPSE: return { { SPELL_FROSTFIRE_BOLT } };
                 default: break;
             }
         if (rune == RUNE_STORMBOUND_CONDUIT)
@@ -4921,20 +4923,14 @@ namespace
         std::vector<float> TrackLefts;              // and its times (seconds), as sent at TrackSentAt (game ms)
         uint32 TrackSentAt = 0;
 
-        // The Shattered Sun: the enemies holding shards.
-        struct Sunshard
-        {
-            ObjectGuid Host;
-            Position At;                            // where its host stood (Solar Anchor)
-            uint32 Map = 0, Until = 0;              // game ms
-            bool Storm = false;                     // Storm Shard: Chain Lightning's
-        };
-        std::vector<Sunshard> Shards;               // oldest first
-        std::set<ObjectGuid> CoreLanced;            // Broken Cores Ice Lance has struck
-        uint32 FrozenFlashAt = 0, FlameBurstAt = 0;
-        Position ScaldAt;                           // Scalding Ground (ScaldUntil 0: none)
-        uint32 ScaldMap = 0, ScaldUntil = 0, ScaldTimer = 0;
-        float ScaldTick = 0.0f;
+        // The Shattered Sun: the sun's turn (SunTurn), when it ends (game ms), the half it last held and the one
+        // its Eclipse turns to; the half's pushes, the Eclipse's shatters, every shatter (Total Eclipse); Burning
+        // Ice's ground.
+        uint8 SunPhase = 0, SunLast = 2, SunNext = 1;
+        uint32 SunEnds = 0, SunPushes = 0, SunShattered = 0, SunShatters = 0, SunIdle = 0, WarmTimer = 0;
+        Position BurnAt;
+        uint32 BurnMap = 0, BurnUntil = 0, BurnTimer = 0;
+        float BurnTick = 0.0f;
 
         // The Wild Hunt: its Spectral Beasts (oldest first), and Bestial Wrath's calling.
         std::vector<ObjectGuid> SpectralBeasts;
@@ -7190,355 +7186,272 @@ namespace
         return RunePower(player, SpellSchoolMask(SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST), SPELL_FIREBALL);
     }
 
-    // Solar Anchor's shards on the ground (their look).
-    void DrawAnchors(Player* player)
+    bool SunRuneSpell(uint32 id)
     {
-        if (!HasSunMarker(player, MOD_SOLAR_ANCHOR))
+        return id == SPELL_SHATTER || id == SPELL_SEAR || id == SPELL_MOONFROST || id == SPELL_BURNING_ICE_TICK
+            || id == SPELL_ORBITING_SHARD;
+    }
+
+    // The Hero's auras of the sun's turns, all gone (a new turn, the sun down).
+    void SunClearAuras(Player* player)
+    {
+        for (uint32 spell : { SPELL_DAWN, SPELL_DUSK, SPELL_ECLIPSE, SPELL_BLAZING_DAWN, SPELL_KINDLING })
+            player->RemoveAurasDueToSpell(spell);
+    }
+
+    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Flamestrike, Twilight Ward's shield), or the
+    // Eclipse (2 sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
+    void SunBegin(Player* player, uint8 turn)
+    {
+        State& state = StateOf(player);
+        SunClearAuras(player);
+        state.SunPhase = turn;
+        state.WarmTimer = 0;
+        if (turn == SUN_ECLIPSE)
+        {
+            uint32 ms = HasSunMarker(player, MOD_LONG_ECLIPSE) ? LONG_ECLIPSE_MS : SUN_ECLIPSE_MS;
+            state.SunEnds = Now() + ms;
+            state.SunShattered = 0;
+            state.SunNext = state.SunLast == SUN_DAWN ? SUN_DUSK : SUN_DAWN;
+            Lasting(player, player, SPELL_ECLIPSE, int32(ms));
             return;
-        std::vector<Position> points;
-        for (State::Sunshard const& shard : StateOf(player).Shards)
-            if (shard.Map == player->GetMapId())
-                points.push_back(shard.At);
-        PlaceDecals(player, SPELL_SOLAR_ANCHOR, points);
+        }
+        state.SunEnds = Now() + SUN_HALF_MS;
+        state.SunLast = turn;
+        state.SunPushes = 0;
+        Lasting(player, player, turn == SUN_DAWN ? SPELL_DAWN : SPELL_DUSK, int32(SUN_HALF_MS));
+        if (turn == SUN_DAWN && HasSunMarker(player, MOD_BLAZING_DAWN))
+            Lasting(player, player, SPELL_BLAZING_DAWN, int32(SUN_HALF_MS));
+        if (turn == SUN_DUSK && HasSunMarker(player, MOD_TWILIGHT_WARD))
+        {
+            int32 shield = std::max<int32>(1, int32(player->GetMaxHealth() * TWILIGHT_WARD_PCT / 100.0f));
+            player->RemoveAurasDueToSpell(SPELL_TWILIGHT_WARD);
+            player->CastCustomSpell(player, SPELL_TWILIGHT_WARD, &shield, nullptr, nullptr, true);
+        }
     }
 
-    // A Sunshard in the target for 10 sec (5 hosts at most: a new one replaces the oldest). storm: Chain
-    // Lightning's (Storm Shard).
-    void Embed(Player* player, Unit* target, bool storm)
+    // The sun sets: no turn, its auras and Burning Ice gone.
+    void SunDown(Player* player)
     {
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
-        auto old = std::find_if(state.Shards.begin(), state.Shards.end(),
-            [target](State::Sunshard const& shard) { return shard.Host == target->GetGUID(); });
-        if (old != state.Shards.end())
-            state.Shards.erase(old);
-        while (state.Shards.size() >= SHARD_HOSTS)
-        {
-            if (Unit* host = ObjectAccessor::GetUnit(*player, state.Shards.front().Host))
-                host->RemoveAurasDueToSpell(SPELL_SUNSHARD, me);
-            state.Shards.erase(state.Shards.begin());
-        }
-        State::Sunshard shard;
-        shard.Host = target->GetGUID();
-        shard.At = target->GetPosition();
-        shard.Map = player->GetMapId();
-        shard.Until = Now() + SUNSHARD_MS;
-        shard.Storm = storm;
-        state.Shards.push_back(shard);
-        Lasting(player, target, SPELL_SUNSHARD, SUNSHARD_MS);
-        DrawAnchors(player);
+        SunClearAuras(player);
+        player->RemoveAurasDueToSpell(SPELL_ORBITING_SHARDS);
+        state.SunPhase = SUN_DOWN;
+        state.SunLast = SUN_DUSK;
+        state.SunShatters = 0;
+        state.BurnUntil = 0;
+        player->RemoveDynObject(SPELL_BURNING_ICE);
     }
 
-    // The shard a frost spell on the target fractures: its own, or (Solar Anchor) one lying within 6 yards of it.
-    std::vector<State::Sunshard>::iterator ShardFor(Player* player, Unit* target)
+    // The half's aura kept to its end (a push, Kindling Dawn's stacks).
+    void SunRefresh(Player* player)
     {
         State& state = StateOf(player);
-        bool anchor = HasSunMarker(player, MOD_SOLAR_ANCHOR);
-        return std::find_if(state.Shards.begin(), state.Shards.end(), [&](State::Sunshard const& shard)
-        {
-            if (shard.Host == target->GetGUID())
-                return true;
-            return anchor && shard.Map == player->GetMapId() && target->GetExactDist2d(&shard.At) <= ANCHOR_REACH;
-        });
-    }
-
-    bool HoldsShard(Player* player, Unit* enemy)
-    {
-        std::vector<State::Sunshard> const& shards = StateOf(player).Shards;
-        return std::any_of(shards.begin(), shards.end(),
-            [enemy](State::Sunshard const& shard) { return shard.Host == enemy->GetGUID(); });
-    }
-
-    // A fracture on the host (scale: Chain Reaction's half, Frostfire Collapse's 15% more): Frostfire to it and its
-    // splash about it (the options' shapes), its Broken Core, their Flame Shock longer, Scalding Ground.
-    void Fracture(Player* player, Unit* host, State::Sunshard shard, float scale)
-    {
-        State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
-        if (Unit* old = ObjectAccessor::GetUnit(*player, shard.Host))
-            old->RemoveAurasDueToSpell(SPELL_SUNSHARD, me);
-        std::vector<Unit*> others;
-        for (Unit* enemy : EnemiesAround(player, host, FRACTURE_RADIUS))
-            if (enemy != host && others.size() < FRACTURE_TARGETS)
-                others.push_back(enemy);
-        bool alone = others.empty();
-        Aura* flame = host->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me);
-        float power = SunPower(player);
-        float main = power * FRACTURE_HOST * scale;
-        if (alone && HasSunMarker(player, MOD_TWIN_SUNS))
-            main *= TWIN_ALONE;
-        if (HasSunMarker(player, MOD_SOLAR_ANCHOR))
-            main *= SOLAR_ANCHOR;
-        if (alone && HasSunMarker(player, MOD_SPLINTERSTORM))
-            main *= SPLINTER_ALONE;
-        if (alone && HasSunMarker(player, MOD_SOLAR_LANCE))
-            main *= SOLAR_LANCE_ALONE;
-        if (flame && HasSunMarker(player, MOD_FLAME_BURST))
-            main *= FLAME_BURST_HOST;
-        Position at = host->GetPosition();
-        host->CastSpell(host, SPELL_FRACTURE_LOOK, true);
-        Strike(player, host, SPELL_FRACTURE, main);
-        if (shard.Storm)
-            Strike(player, host, SPELL_STORM_SHARD,
-                RunePower(player, SPELL_SCHOOL_MASK_NATURE, 0) * STORM_SHARD_POWER);
-        for (Unit* enemy : others)
-            Strike(player, enemy, SPELL_FRACTURE, power * FRACTURE_SPLASH * scale);
-        // Lunar Shard: on the Hero's Moonfire target, Arcane to it and to every enemy splashed.
-        if (HasSunMarker(player, MOD_LUNAR_SHARD) && host->GetAuraOfRankedSpell(SPELL_MOONFIRE, me))
-        {
-            float lunar = RunePower(player, SPELL_SCHOOL_MASK_ARCANE, 0) * LUNAR_POWER;
-            Strike(player, host, SPELL_LUNAR_SHARD, lunar);
-            for (Unit* enemy : others)
-                Strike(player, enemy, SPELL_LUNAR_SHARD, lunar);
-        }
-        // Twin Suns: a shard in every enemy splashed that holds none (nor a Broken Core).
-        if (HasSunMarker(player, MOD_TWIN_SUNS))
-            for (Unit* enemy : others)
-                if (enemy->IsAlive() && !HoldsShard(player, enemy) && !enemy->GetAura(SPELL_BROKEN_CORE, me))
-                    Embed(player, enemy, false);
-        // Splinterstorm: a burst in a cone away from the Hero too, up to 4 more for 60% of the host's.
-        if (HasSunMarker(player, MOD_SPLINTERSTORM))
-        {
-            float facing = player->GetAngle(host);
-            std::size_t count = 1;
-            for (Unit* enemy : EnemiesAround(player, host, SPLINTER_RANGE))
-                if (enemy != host && count < SUN_TARGETS
-                    && InArc(at, facing, enemy->GetPosition(), SPLINTER_HALF_ARC))
-                {
-                    ++count;
-                    Strike(player, enemy, SPELL_FRACTURE, main * SPLINTER_SHARE);
-                }
-        }
-        if (HasSunMarker(player, MOD_SOLAR_LANCE))
-        {
-            Position end = Toward(at, player->GetAngle(host), SOLAR_LANCE_RANGE);
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(player, host, SOLAR_LANCE_RANGE))
-                if (enemy != host && count < SOLAR_LANCE_TARGETS
-                    && SegmentDist(enemy->GetPosition(), at, end) <= SOLAR_LANCE_HALF_WIDTH
-                    && player->GetExactDist2d(enemy) > player->GetExactDist2d(host))
-                {
-                    ++count;
-                    Strike(player, enemy, SPELL_FRACTURE, main * SOLAR_LANCE_SHARE);
-                }
-        }
-        // Orbiting Sun: 2 sec later the shard swings back, the host again for 35% of its hit.
-        if (HasSunMarker(player, MOD_ORBITING_SUN))
-        {
-            ObjectGuid hostGuid = host->GetGUID();
-            float orbit = main * ORBIT_SHARE;
-            player->m_Events.AddEventAtOffset([player, hostGuid, orbit]()
+        int32 left = std::max<int32>(1, int32(state.SunEnds) - int32(Now()));
+        for (uint32 spell : { SPELL_DAWN, SPELL_DUSK, SPELL_BLAZING_DAWN, SPELL_KINDLING })
+            if (Aura* aura = player->GetAura(spell))
             {
-                Unit* target = ObjectAccessor::GetUnit(*player, hostGuid);
-                if (!player->IsInWorld() || !player->IsAlive() || !Valid(player, target))
-                    return;
-                target->CastSpell(target, SPELL_FRACTURE_LOOK, true);
-                Strike(player, target, SPELL_FRACTURE, orbit);
-            }, Milliseconds(ORBIT_DELAY_MS));
-        }
-        if (flame)
-        {
-            ExtendAura(flame, SUN_FLAME_MS, SUN_FLAME_MOST_MS);
-            if (HasSunMarker(player, MOD_FLAME_BURST) && Ready(state.FlameBurstAt, FLAME_BURST_EVERY_MS)
-                && flame->GetDuration() > 0)
-            {
-                state.FlameBurstAt = Now();
-                for (Unit* enemy : others)
-                    if (enemy->IsAlive() && !enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-                        if (Aura* copy = player->AddAura(flame->GetId(), enemy))
-                        {
-                            copy->SetMaxDuration(flame->GetDuration());
-                            copy->SetDuration(flame->GetDuration());
-                        }
+                aura->SetMaxDuration(left);
+                aura->SetDuration(left);
             }
-        }
-        if (host->IsAlive())
-        {
-            Lasting(player, host, SPELL_BROKEN_CORE, BROKEN_CORE_MS);
-            state.CoreLanced.erase(host->GetGUID());
-        }
-        if (HasSunMarker(player, MOD_SCALDING_GROUND))
-        {
-            state.ScaldAt = at;
-            state.ScaldMap = player->GetMapId();
-            state.ScaldUntil = Now() + SCALDING_MS;
-            state.ScaldTick = power * SCALDING_POWER;
-            state.ScaldTimer = 0;
-            PlaceDecals(player, SPELL_SCALDING_GROUND, { at });
-        }
     }
 
-    // A frost spell (Frostbolt; Ice Lance with Frozen Flash; Frostfire Bolt) on the target: the shard it reaches
-    // fractures.
-    void SunFrost(Player* player, Unit* target, float scale)
+    // The sun shatters about center (the spell's target, its ground, or the Hero): Frostfire to every enemy within
+    // 10 yards; Burning Ice, Orbiting Shards; mask, the spell's school, picks the half next.
+    void SunShatter(Player* player, Unit* target, Position const& center, uint32 mask)
     {
         State& state = StateOf(player);
-        auto shard = ShardFor(player, target);
-        if (shard == state.Shards.end())
-            return;
-        State::Sunshard taken = *shard;
-        state.Shards.erase(shard);
-        DrawAnchors(player);
-        Fracture(player, target, taken, scale);
-    }
-
-    // Fireball (or Frostfire Bolt: scale) on a Broken Core: the collapse, 60% (Implosion 50% more) to the host and
-    // up to 4 within 6 yards of it, each taking a new Sunshard; Chain Reaction, Second Sunrise. False: no Core.
-    bool Collapse(Player* player, Unit* host, float scale)
-    {
-        State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
-        if (!host->GetAura(SPELL_BROKEN_CORE, me))
-            return false;
-        host->RemoveAurasDueToSpell(SPELL_BROKEN_CORE, me);
-        state.CoreLanced.erase(host->GetGUID());
+        bool fire = mask & SPELL_SCHOOL_MASK_FIRE, frost = mask & SPELL_SCHOOL_MASK_FROST;
+        float more = 1.0f;
+        ++state.SunShatters;
+        if (HasSunMarker(player, MOD_SUN_TOTAL_ECLIPSE) && state.SunShatters % SUN_TOTAL_EVERY == 0)
+            more *= SUN_TOTAL_MORE;
+        if (fire && frost && HasSunMarker(player, MOD_FROSTFIRE_ECLIPSE))
+            more *= FROSTFIRE_SHATTER;
         float power = SunPower(player);
-        float collapse = power * COLLAPSE_POWER * scale * (HasSunMarker(player, MOD_IMPLOSION) ? IMPLOSION : 1.0f);
-        std::vector<Unit*> hit = { host };
-        for (Unit* enemy : EnemiesAround(player, host, COLLAPSE_RADIUS))
-            if (enemy != host && hit.size() <= COLLAPSE_TARGETS)
-                hit.push_back(enemy);
-        host->CastSpell(host, SPELL_COLLAPSE_LOOK, true);
-        for (Unit* enemy : hit)
-            Strike(player, enemy, SPELL_COLLAPSE, collapse);
-        if (HasSunMarker(player, MOD_CHAIN_REACTION))
+        std::vector<Unit*> hit = EnemiesIn(player, Circle(center, SUN_SHATTER_RADIUS), UNCAPPED);
+        Unit* look = Valid(player, target) ? target : hit.empty() ? nullptr : hit.front();
+        if (look)
         {
-            bool chained = false;
-            for (Unit* other : EnemiesAround(player, host, CHAIN_RADIUS))
-            {
-                auto shard = std::find_if(state.Shards.begin(), state.Shards.end(),
-                    [other](State::Sunshard const& each) { return each.Host == other->GetGUID(); });
-                if (other == host || shard == state.Shards.end())
-                    continue;
-                State::Sunshard taken = *shard;
-                state.Shards.erase(shard);
-                DrawAnchors(player);
-                Fracture(player, other, taken, CHAIN_SHARE);
-                chained = true;
-                break;
-            }
-            if (!chained && host->IsAlive())
-                Strike(player, host, SPELL_FRACTURE, power * FRACTURE_HOST * CHAIN_SHARE);
-        }
-        if (HasSunMarker(player, MOD_SECOND_SUNRISE))
-        {
-            std::vector<ObjectGuid> struck;
-            for (Unit* enemy : hit)
-                struck.push_back(enemy->GetGUID());
-            float again = collapse * SUNRISE_SHARE;
-            player->m_Events.AddEventAtOffset([player, struck, again]()
-            {
-                if (!player->IsInWorld() || !player->IsAlive())
-                    return;
-                for (ObjectGuid const& guid : struck)
-                    if (Unit* target = ObjectAccessor::GetUnit(*player, guid); Valid(player, target))
-                    {
-                        if (guid == struck.front())
-                            target->CastSpell(target, SPELL_COLLAPSE_LOOK, true);
-                        Strike(player, target, SPELL_COLLAPSE, again);
-                    }
-            }, Milliseconds(SUNRISE_DELAY_MS));
+            look->CastSpell(look, SPELL_SHATTER_LOOK, true);
+            look->CastSpell(look, SPELL_SHATTER_FIRE_LOOK, true);
         }
         for (Unit* enemy : hit)
-            if (enemy->IsAlive())
-                Embed(player, enemy, false);
-        return true;
+            Strike(player, enemy, SPELL_SHATTER, power * SUN_SHATTER_POWER * more);
+        if (HasSunMarker(player, MOD_BURNING_ICE))
+        {
+            state.BurnAt = center;
+            state.BurnMap = player->GetMapId();
+            state.BurnUntil = Now() + BURNING_ICE_MS;
+            state.BurnTick = power * BURNING_ICE_POWER;
+            state.BurnTimer = 0;
+            PlaceDecals(player, SPELL_BURNING_ICE, { center });
+        }
+        if (HasSunMarker(player, MOD_ORBITING_SHARDS))
+        {
+            player->RemoveAurasDueToSpell(SPELL_ORBITING_SHARDS);
+            Lasting(player, player, SPELL_ORBITING_SHARDS, int32(ORBITING_SHARDS_MS));
+            if (Aura* shards = player->GetAura(SPELL_ORBITING_SHARDS))
+                shards->SetStackAmount(uint8(ORBITING_SHARDS));
+        }
+        uint8 next = fire && !frost ? SUN_DAWN : frost && !fire ? SUN_DUSK
+            : (state.SunLast == SUN_DAWN ? SUN_DUSK : SUN_DAWN);
+        if (state.SunPhase == SUN_DOWN)
+        {
+            SunBegin(player, next);
+            return;
+        }
+        state.SunNext = next;
+        uint32 most = HasSunMarker(player, MOD_LONG_ECLIPSE) ? LONG_ECLIPSE_SHATTERS : 1;
+        if (++state.SunShattered >= most)
+            SunBegin(player, next);
     }
 
-    // The Shattered Sun's spells (the Hero's own): Fireball (collapse, else a shard), Frostbolt (a fracture), Ice
-    // Lance (its Core hit; Frozen Flash), Chain Lightning (Storm Shard), Frostfire Bolt (Frostfire Collapse).
-    void SunSpell(Player* player, Unit* target, uint32 firstRank)
+    // A Fire or Frost spell the Hero casts (not triggered, harmful): with the sun down it rises and shatters, in the
+    // Eclipse it shatters; Fire Blast and Ice Lance push a half 3 sec on (once a half).
+    void SunCast(Player* player, Spell* spell)
     {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 mask = info->GetSchoolMask() & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST);
+        if (!mask || info->IsPositive() || SunRuneSpell(info->Id))
+            return;
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
-        switch (firstRank)
+        state.SunIdle = 0;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (target && !player->IsValidAttackTarget(target))
+            target = nullptr;
+        if (state.SunPhase == SUN_DOWN || state.SunPhase == SUN_ECLIPSE)
         {
-            case SPELL_FIREBALL:
-                if (!Collapse(player, target, 1.0f) && target->IsAlive())
-                    Embed(player, target, false);
-                break;
-            case SPELL_FROSTFIRE_BOLT:
-                if (!HasSunMarker(player, MOD_FROSTFIRE_COLLAPSE) || Collapse(player, target, FROSTFIRE_SHARE))
-                    break;
-                if (ShardFor(player, target) != state.Shards.end())
-                    SunFrost(player, target, FROSTFIRE_SHARE);
-                else if (target->IsAlive())
-                    Embed(player, target, false);
-                break;
-            case SPELL_CHAIN_LIGHTNING:
-                if (HasSunMarker(player, MOD_STORM_SHARD) && target->IsAlive()
-                    && !target->GetAura(SPELL_BROKEN_CORE, me))
-                    Embed(player, target, true);
-                break;
-            case SPELL_FROSTBOLT:
-                SunFrost(player, target, 1.0f);
-                break;
-            case SPELL_ICE_LANCE:
-                if (target->GetAura(SPELL_BROKEN_CORE, me) && state.CoreLanced.insert(target->GetGUID()).second)
-                {
-                    bool shattering = HasSunMarker(player, MOD_SHATTERING_LANCE);
-                    float lance = RunePower(player, SPELL_SCHOOL_MASK_FROST, 0)
-                        * (shattering ? SHATTERING_LANCE_POWER : CORE_LANCE_POWER);
-                    Strike(player, target, SPELL_CORE_LANCE, lance);
-                    if (shattering)
-                    {
-                        std::size_t count = SHATTERING_TARGETS;
-                        for (Unit* enemy : EnemiesAround(player, target, SHATTERING_RADIUS))
-                            if (enemy != target && count)
-                            {
-                                Strike(player, enemy, SPELL_CORE_LANCE, lance);
-                                --count;
-                            }
-                        player->RemoveAurasDueToSpell(SPELL_SHATTERING_LANCE);
-                        player->CastSpell(player, SPELL_SHATTERING_LANCE, true);
-                    }
-                }
-                if (HasSunMarker(player, MOD_FROZEN_FLASH) && Ready(state.FrozenFlashAt, FROZEN_FLASH_EVERY_MS)
-                    && ShardFor(player, target) != state.Shards.end())
-                {
-                    state.FrozenFlashAt = Now();
-                    SunFrost(player, target, 1.0f);
-                }
-                break;
-            default:
-                break;
+            Position center = target ? target->GetPosition()
+                : spell->m_targets.HasDst() ? spell->m_targets.GetDstPos()->GetPosition() : player->GetPosition();
+            SunShatter(player, target, center, mask);
+            return;
+        }
+        uint32 first = info->GetFirstRankSpell()->Id;
+        if ((first == SPELL_FIRE_BLAST || first == SPELL_ICE_LANCE) && state.SunPushes < SUN_PUSHES)
+        {
+            ++state.SunPushes;
+            state.SunEnds = std::max(Now(), state.SunEnds - std::min(state.SunEnds, SUN_PUSH_MS));
+            SunRefresh(player);
         }
     }
 
-    // Scalding Ground's ticks; the shards' times.
+    // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball, Howling Dusk's Blizzard), Long Eclipse's
+    // in the Eclipse, Frostfire Eclipse's Frostfire Bolt: on every Fire or Frost hit and tick of the Hero's.
+    void SunMore(Unit* attacker, float& damage, SpellInfo const* spellInfo)
+    {
+        Player* player = attacker ? attacker->ToPlayer() : nullptr;
+        if (!player || !spellInfo || damage <= 0.0f || SunRuneSpell(spellInfo->Id)
+            || !player->HasAura(SPELL_RUNE_SHATTERED_SUN))
+            return;
+        uint32 mask = spellInfo->GetSchoolMask();
+        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        State const& state = StateOf(player);
+        float more = 1.0f;
+        if (state.SunPhase == SUN_DAWN && (mask & SPELL_SCHOOL_MASK_FIRE))
+        {
+            more = HasSunMarker(player, MOD_MIDSUMMER) ? SUN_MIDSUMMER : SUN_HALF_MORE;
+            if (first == SPELL_FIREBALL)
+                if (Aura* kindling = player->GetAura(SPELL_KINDLING))
+                    more *= 1.0f + KINDLING_STEP * kindling->GetStackAmount();
+        }
+        else if (state.SunPhase == SUN_DUSK && (mask & SPELL_SCHOOL_MASK_FROST))
+        {
+            more = HasSunMarker(player, MOD_MIDWINTER) ? SUN_MIDSUMMER : SUN_HALF_MORE;
+            if (first == SPELL_BLIZZARD_TICK && HasSunMarker(player, MOD_HOWLING_DUSK))
+                more *= HOWLING_DUSK;
+        }
+        else if (state.SunPhase == SUN_ECLIPSE && (mask & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST))
+            && HasSunMarker(player, MOD_LONG_ECLIPSE))
+            more = SUN_HALF_MORE;
+        if (first == SPELL_FROSTFIRE_BOLT && HasSunMarker(player, MOD_FROSTFIRE_ECLIPSE))
+            more *= FROSTFIRE_ECLIPSE;
+        damage *= more;
+    }
+
+    // Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt struck (dealt: its hit): Sear at Dawn (and
+    // Kindling Dawn's stack), Moonfrost at Dusk (Shattering Dusk), an Orbiting Shard.
+    void SunHit(Player* player, Unit* target, uint32 firstRank, float dealt)
+    {
+        State& state = StateOf(player);
+        bool fire = firstRank == SPELL_FIREBALL || firstRank == SPELL_FIRE_BLAST || firstRank == SPELL_FROSTFIRE_BOLT;
+        bool frost = firstRank == SPELL_FROSTBOLT || firstRank == SPELL_ICE_LANCE || firstRank == SPELL_FROSTFIRE_BOLT;
+        if (state.SunPhase == SUN_DAWN && fire && dealt > 0.0f)
+        {
+            bool wild = HasSunMarker(player, MOD_WILDFIRE_DAWN);
+            float sear = dealt * (wild ? WILDFIRE_SHARE : SEAR_SHARE);
+            for (Unit* enemy : EnemiesAround(player, target, wild ? WILDFIRE_RADIUS : SEAR_RADIUS))
+                Strike(player, enemy, SPELL_SEAR, sear);
+        }
+        if (state.SunPhase == SUN_DAWN && firstRank == SPELL_FIREBALL && HasSunMarker(player, MOD_KINDLING_DAWN))
+        {
+            Aura* kindling = player->GetAura(SPELL_KINDLING);
+            uint8 stacks = kindling ? kindling->GetStackAmount() : 0;
+            Lasting(player, player, SPELL_KINDLING, std::max<int32>(1, int32(state.SunEnds) - int32(Now())));
+            if (Aura* fresh = player->GetAura(SPELL_KINDLING))
+                fresh->SetStackAmount(uint8(std::min<uint32>(KINDLING_MOST, stacks + 1)));
+        }
+        if (state.SunPhase == SUN_DUSK && frost && dealt > 0.0f && target->IsAlive())
+        {
+            float echo = dealt * (HasSunMarker(player, MOD_DEEP_DUSK) ? DEEP_DUSK_SHARE : MOONFROST_SHARE);
+            target->CastSpell(target, SPELL_SHATTER_LOOK, true);
+            Strike(player, target, SPELL_MOONFROST, echo);
+            if (HasSunMarker(player, MOD_SHATTERING_DUSK))
+                for (Unit* enemy : EnemiesAround(player, target, SHATTERING_DUSK_RADIUS))
+                    if (enemy != target)
+                        Strike(player, enemy, SPELL_MOONFROST, echo * SHATTERING_DUSK);
+        }
+        if (Aura* shards = player->GetAura(SPELL_ORBITING_SHARDS); shards && Valid(player, target))
+        {
+            Strike(player, target, SPELL_ORBITING_SHARD, SunPower(player) * ORBITING_SHARD_POWER);
+            if (shards->GetStackAmount() > 1)
+                shards->SetStackAmount(shards->GetStackAmount() - 1);
+            else
+                player->RemoveAurasDueToSpell(SPELL_ORBITING_SHARDS);
+        }
+    }
+
+    // The sun's turning (and its setting, 6 sec out of combat); Warm Dawn; Burning Ice's ticks.
     void SunTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
-        std::size_t before = state.Shards.size();
-        auto gone = [player](State::Sunshard const& shard)
+        if (state.BurnUntil)
         {
-            Unit* host = ObjectAccessor::GetUnit(*player, shard.Host);
-            bool anchored = HasSunMarker(player, MOD_SOLAR_ANCHOR);
-            return Now() >= shard.Until || (!anchored && (!host || !host->IsAlive()));
-        };
-        state.Shards.erase(std::remove_if(state.Shards.begin(), state.Shards.end(), gone), state.Shards.end());
-        if (state.Shards.size() != before)
-        {
-            if (state.Shards.empty())
-                player->RemoveDynObject(SPELL_SOLAR_ANCHOR);
-            else
-                DrawAnchors(player);
+            if (Now() >= state.BurnUntil || state.BurnMap != player->GetMapId())
+            {
+                state.BurnUntil = 0;
+                player->RemoveDynObject(SPELL_BURNING_ICE);
+            }
+            else if ((state.BurnTimer += diff) >= 1000)
+            {
+                state.BurnTimer = 0;
+                int32 damage = std::max<int32>(1, int32(state.BurnTick));
+                for (Unit* enemy : EnemiesIn(player, Circle(state.BurnAt, BURNING_ICE_RADIUS), UNCAPPED))
+                    player->CastCustomSpell(enemy, SPELL_BURNING_ICE_TICK, &damage, nullptr, nullptr, true);
+            }
         }
-        if (!state.ScaldUntil)
+        if (state.SunPhase == SUN_DOWN)
             return;
-        if (Now() >= state.ScaldUntil || state.ScaldMap != player->GetMapId())
+        if (!player->HasAura(SPELL_RUNE_SHATTERED_SUN))
         {
-            state.ScaldUntil = 0;
-            player->RemoveDynObject(SPELL_SCALDING_GROUND);
+            SunDown(player);
             return;
         }
-        state.ScaldTimer += diff;
-        if (state.ScaldTimer < 1000)
+        if (player->IsInCombat())
+            state.SunIdle = 0;
+        else if ((state.SunIdle += diff) >= SUN_SET_MS)
+        {
+            SunDown(player);
             return;
-        state.ScaldTimer = 0;
-        int32 damage = std::max<int32>(1, int32(state.ScaldTick));
-        for (Unit* enemy : EnemiesIn(player, Circle(state.ScaldAt, SCALDING_RADIUS), SUN_TARGETS))
-            player->CastCustomSpell(enemy, SPELL_FRACTURE, &damage, nullptr, nullptr, true);
+        }
+        if (Now() >= state.SunEnds)
+            SunBegin(player, state.SunPhase == SUN_ECLIPSE ? state.SunNext : SUN_ECLIPSE);
+        if (state.SunPhase == SUN_DAWN && HasSunMarker(player, MOD_WARM_DAWN) && (state.WarmTimer += diff) >= 1000)
+        {
+            state.WarmTimer = 0;
+            int32 heal = std::max<int32>(1, int32(player->GetMaxHealth() * WARM_DAWN_PCT / 100.0f));
+            player->CastCustomSpell(player, SPELL_WARM_DAWN, &heal, nullptr, nullptr, true);
+        }
     }
 
     // ---- The Hungering Rift ------------------------------------------------------------------------------------
@@ -9250,19 +9163,12 @@ namespace
         player->RemoveDynObject(SPELL_HOLLOW_PATCH);
         for (uint32 spell : { SPELL_PHANTOM_OPENING, SPELL_FATAL_OPENING, SPELL_BLEEDING_FOLLOW })
             player->RemoveAurasDueToSpell(spell);
-        for (State::Sunshard const& shard : state.Shards)
-            if (Unit* host = ObjectAccessor::GetUnit(*player, shard.Host))
-                host->RemoveAurasDueToSpell(SPELL_SUNSHARD, player->GetGUID());
-        state.Shards.clear();
-        state.CoreLanced.clear();
+        SunDown(player);
         CloseRifts(player);
         state.NorthFieldUntil = 0;
         state.NorthwindAt = state.EnduranceUntil = state.MendingUntil = 0;
         player->RemoveDynObject(SPELL_NORTH_FIELD);
         player->RemoveAurasDueToSpell(SPELL_GALE_FORCE);
-        player->RemoveDynObject(SPELL_SOLAR_ANCHOR);
-        state.ScaldUntil = 0;
-        player->RemoveDynObject(SPELL_SCALDING_GROUND);
         DismissBeast(player);
         ClearNewest(player);
         ClearStrikers(player);
@@ -22594,8 +22500,15 @@ namespace LegendaryRunes
                 out.push_back({ 1, float(state.HollowEchoes.size()), float(MAX_HOLLOW_ECHOES) });
                 break;
             case RUNE_SHATTERED_SUN:
-                out.push_back({ 1, float(state.Shards.size()), 5.0f });
+            {
+                float left = state.SunPhase == SUN_DOWN ? 0.0f
+                    : std::max(0.0f, (int32(state.SunEnds) - int32(Now())) / 1000.0f);
+                float eclipse = (HasSunMarker(player, MOD_LONG_ECLIPSE) ? LONG_ECLIPSE_MS : SUN_ECLIPSE_MS) / 1000.0f;
+                out.push_back(Window(1, state.SunPhase == SUN_DAWN ? left : 0.0f, SUN_HALF_MS / 1000.0f));
+                out.push_back(Window(2, state.SunPhase == SUN_DUSK ? left : 0.0f, SUN_HALF_MS / 1000.0f));
+                out.push_back(Window(3, state.SunPhase == SUN_ECLIPSE ? left : 0.0f, eclipse));
                 break;
+            }
             case RUNE_SPECTRAL_BLADE:
             {
                 Aura* mark = target ? target->GetAura(SPELL_MARKED_FOR_MURDER, player->GetGUID()) : nullptr;
@@ -23425,9 +23338,8 @@ class spell_titan_rune_mind_blast : public SpellScript
     }
 };
 
-// The Shattered Sun's spells (the Hero's own, every rank): Fireball (a collapse, a shard), Frostbolt (a fracture),
-// Ice Lance, Chain Lightning (each enemy it strikes) and Frostfire Bolt (SunSpell); the others it was once
-// registered on do nothing now.
+// The Shattered Sun's hits (the Hero's own, every rank): Fireball and Fire Blast sear at Dawn, Frostbolt and Ice
+// Lance call Moonfrost at Dusk, Frostfire Bolt does both (SunHit, its damage dealt).
 class spell_titan_rune_shattered_sun : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_shattered_sun);
@@ -23440,8 +23352,8 @@ class spell_titan_rune_shattered_sun : public SpellScript
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
         if (first == SPELL_FIREBALL || first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE
-            || first == SPELL_CHAIN_LIGHTNING || first == SPELL_FROSTFIRE_BOLT)
-            SunSpell(player, target, first);
+            || first == SPELL_FIRE_BLAST || first == SPELL_FROSTFIRE_BOLT)
+            SunHit(player, target, first, float(GetHitDamage()));
     }
 
     void Register() override
@@ -23883,7 +23795,7 @@ public:
             WakeTick(player, diff);
         if (player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
             DawnTick(player, diff);
-        if (player->HasAura(SPELL_RUNE_SHATTERED_SUN))
+        if (player->HasAura(SPELL_RUNE_SHATTERED_SUN) || StateOf(player).SunPhase || StateOf(player).BurnUntil)
             SunTick(player, diff);
         if (player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || !StateOf(player).Rifts.empty())
             RiftTick(player, diff);
@@ -23961,6 +23873,7 @@ public:
         float amount = float(damage);
         ReworkedHit(target, attacker, amount, spellInfo);
         MindPressure(attacker, amount, spellInfo);
+        SunMore(attacker, amount, spellInfo);
         damage = int32(amount);
     }
 
@@ -23990,6 +23903,7 @@ public:
         {
             float amount = float(damage);
             MindPressure(attacker, amount, spellInfo);
+            SunMore(attacker, amount, spellInfo);
             damage = uint32(amount);
         }
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
@@ -26900,6 +26814,8 @@ public:
     {
         if (!spell->IsTriggered() && player->HasAura(SPELL_RUNE_SPELLBLADE))
             BladeSpellCast(player, spell);
+        if (!spell->IsTriggered() && player->HasAura(SPELL_RUNE_SHATTERED_SUN))
+            SunCast(player, spell);
         // .runedebug: every cast of a Hero with the Fel Tempest, scripted or not (which spell the storms miss).
         if (player->HasAura(SPELL_RUNE_FEL_TEMPEST))
             Trace(player, Acore::StringFormat("cast {} ({}), triggered flags {:#x}", spell->GetSpellInfo()->Id,

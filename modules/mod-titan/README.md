@@ -649,13 +649,17 @@ utility or a tradeoff) take one pick each, from three.
   tick); Mind Blast turns every echo on its target in a barrage (3 bolts, 60% of a tick each). Gathering (4), Lasting
   Echoes (15 sec), Last Word; Unison, Dissonance, Accusation; Fervor (25% more while flaying), Shadow Mend (10% back
   as healing, 90926), Swift Command (Mind Blast 0.5 sec sooner per echo).
-- **The Rune of the Shattered Sun** (rune 31; Ranged DPS; a fire and a frost spell). Fire spells (Fireball,
-  Pyroblast, Fire Blast, Scorch) embed a **Sunshard** in their target (90951, stacking to 5, 15 sec); a frost spell
-  (Frostbolt, Ice Lance, Frost Nova, Cone of Cold) shatters every shard in its target: 25% of its damage per shard (at
-  least level x 4 + 40% of spell power) to each enemy within 8 yards. Wildfire (Fireball and Pyroblast embed 2),
-  Spreading Sun (and 1 in 2 nearby), Heavy Sun (8 shards); Wide Burst (12 yards), Scalding Ground, Chain Reaction
-  (shards within 10 yards shatter at half); Implosion (40% more to the target), Second Sunrise (again at 40%, 2 sec
-  on), Frozen Core (40% slow, 90952).
+- **The Rune of the Shattered Sun** (rune 31; Ranged DPS; Fireball and Frostbolt; its third rework, the Mage v3
+  concepts). A sun turns over the Hero (`SunBegin`, `SunTick`): the first Fire or Frost spell raises it, then Dawn
+  (90951) and Dusk (90958), 8 sec each, with a 2 sec Eclipse (93265) between; 6 sec out of combat it sets
+  (`SunDown`). Dawn: Fire 25% more (`SunMore`), Fireball 20% quicker (its aura's spell modifier), Fireball and Fire
+  Blast sear their target and every enemy within 8 yards for 15% of the hit (Sear 90955). Dusk: Frost 25% more,
+  Frostbolt 20% quicker, Frostbolt and Ice Lance strike again as Moonfrost (93266) for 30% (`SunHit`). The first
+  Fire or Frost cast in the Eclipse (`SunCast`, the PlayerScript's spell cast hook) shatters it (`SunShatter`: 90%
+  of spell power, 90953, every enemy within 10 yards of its target) and its school picks the next half. Fire Blast
+  and Ice Lance push a half 3 sec on, once a half. Options: Kindling Dawn (93271), Blazing Dawn (93269), Wildfire
+  Dawn, Warm Dawn (93272), Midsummer; Deep Dusk, Howling Dusk, Shattering Dusk, Twilight Ward (93270), Midwinter;
+  Long Eclipse, Burning Ice (90957, 93267), Total Eclipse, Orbiting Shards (93273, 93268), Frostfire Eclipse.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 290% of Eviscerate's damage (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping up to 2 other enemies within 8 yards for 30% of it
@@ -923,10 +927,8 @@ utility or a tradeoff) take one pick each, from three.
     `ChargeThunder`, `ThunderAvoided`, `StormstepChance`, `ReleaseThunder`, `ThunderStrike`, `ThunderClap`,
     `ThunderAbility`, `ThunderTakenShare` (the Thunderfield ground 93215; 90772 unused). The Stormbound Conduit:
     Conductive 93240 holds the bolt's hit (`ConduitHit`, `ChainArc`, `ShieldArc`); its aura no longer procs. The
-    Shattered Sun (reworked: 5 hosts, the fracture's splash and the
-    collapse's area): shards kept in the Hero's state (`Embed`, `Fracture`, `Collapse`, `SunSpell`; Chain Lightning
-    for Storm Shard, Frostfire Bolt for Frostfire Collapse, Icy Shelter's absorb 93270 retired), Broken Core 93265,
-    Solar Anchor's ground 93271. The Dawnbound Crusader: Dawn Vow 90891
+    Shattered Sun (reworked again, Dawn, Dusk and Eclipse: above; picks cleared by
+    `titan_runes_zz_extended_reset17.sql`). The Dawnbound Crusader: Dawn Vow 90891
     taught in Beacon of Light's place (`TeachDawn`), the vow 90892, Judgment's mark 93290 (`DawnAbility`,
     `DawnEcho`). Extended hit now also on Riptide, Renew, Revenge, Chain Lightning, Lava Lash and Starfire.
   - **Taught abilities replace the Hero's own** (`LegendaryRunes::ReplaceAbility`, runes.h): each is taught only
