@@ -53,7 +53,7 @@ CLONE_AMBUSH = 2.40             # a clone's mirror of its Ambush
 CLONE_SHARE = 0.85              # its mirror of Backstab and Hemorrhage (and Eviscerate: the interaction)
 SWING_SHARE = 0.85              # and of the Hero's swings
 CLONE_S, CLONES = 8.0, 3
-SWEEP_SHARE, SWEEP_TARGETS = 0.25, 2
+SWEEP_SHARE, SWEEP_TARGETS = 0.25, 1000
 STEALTH_CLONES = 2              # interaction: an Ambush from Stealth or Vanish
 SHADOWSTEP_SHADES = 2           # interaction
 # Slot 1
@@ -66,7 +66,7 @@ UNSEEN_BLADE_ENERGY = 15        # Unseen Blade: Backstab from any side, for 15 m
 TWIN_CLONES, TWIN_S = 2, 6.0    # Twin Shadows: two clones an Ambush, each 6 sec
 LASTING_S = 11.0
 MIRROR_EDGE = 1.30              # Mirror Edge: the clones' mirrors (swings, Backstab, Hemorrhage)
-UMBRAL_SHARE, UMBRAL_TARGETS = 0.35, 4
+UMBRAL_SHARE, UMBRAL_TARGETS = 0.35, 1000
 DANCE_MORE_S = 2.0              # Dance of Shadows: Shadow Dance 2 sec longer, its Shadow Ambushes two clones
 # Slot 3
 FUEL_ENERGY = 7                # Shadow's Fuel: a clone called

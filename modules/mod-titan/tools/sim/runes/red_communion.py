@@ -120,7 +120,7 @@ def rune_strike(sim, source, amount, school, targets=1):
 
 
 BOIL_COOLDOWN = 6.0                                     # tank_runes.cpp:198 (and 20 Rage, :197)
-LINKS, COURT_LINKS = 5, 8                               # :199
+LINKS, COURT_LINKS = 1000, 1000                               # :199
 LINK_SEC, LONG_LINK_SEC = 10.0, 15.0                    # :200
 RECLAIM_EVERY = 2.0                                     # :202
 RECLAIM_PCT, FEAST_PCT, RECLAIM_PER_LINK = 1.5, 2.0, 0.15   # :203
@@ -147,8 +147,8 @@ LEECH_EVERY = 1.0                           # gathered and healed once a second
 LEECH_MOST_PCT = 3.0                        # at most 3% of maximum health a second before rune power (9% after)
 SOVEREIGN_NEW_LESS = 0.05                   # Sovereign Bond: 8% -> 5%
 CRIMSON_STRIKE_AP = 0.55                    # Blood Strike on a linked enemy: 55% of AP more as Shadow (rune strike)
-CORRUPT_NEW_TARGETS, CORRUPT_NEW_EVERY = 1, 18.0     # Corrupt Communion: one linked enemy, 18 sec apart
-COURT_MORE = 1.12                           # Bloodbound Court: 8 links, and the rune's strikes on links deal 12% more
+CORRUPT_NEW_TARGETS, CORRUPT_NEW_EVERY = 1000, 18.0     # Corrupt Communion: one linked enemy, 18 sec apart
+COURT_MORE = 1.25                           # Bloodbound Court: 8 links, and the rune's strikes on links deal 12% more
 LONG_VEINS_STRIKE_AP = 0.8                  # Long Veins: 15 sec links, 30 yards; Crimson Strike 80% of AP
 
 BLOOD_STRIKE, BLOOD_BOIL, DEATH_STRIKE = D.rank_at(45902), D.rank_at(48721), D.rank_at(49998)

@@ -40,7 +40,7 @@
 // The Tank Collection (the compendium's dossiers 02, 06 and 07), Rank I values throughout (the server has no rune
 // ranks). Each works through its rune's aura and modifier markers (runes.cpp binds them):
 //
-// - Red Communion (46): Blood Boil links up to 5 enemies it hits to the Hero for 10 sec (the Hero's selected enemy
+// - Red Communion (46): Blood Boil links every enemy it hits to the Hero for 10 sec (the Hero's selected enemy
 //   first, then the nearest; a full set replaces its oldest other link). Blood Reclamation, the leech: 7.5% of all
 //   the damage the Hero deals to linked enemies heals them, gathered and healed once a second, at most 3% of maximum
 //   health a second before rune power. An original Blood Strike hit on a linked enemy deals 55% of attack power to
@@ -48,7 +48,7 @@
 //   yards, once every 2 sec. Sanguine Recall (taught; 18 sec, free, off the global cooldown): 30% of attack power to
 //   each link in range and an absorb of 3% of maximum health plus 0.5% for each further link, 5% at most, for 5 sec.
 //   Modifiers: Sovereign Bond (the selected linked enemy in range deals 5% less damage to the Hero), Bloodbound
-//   Court (8 links, the rune's strikes on links 12% more), Long Veins (15 sec, 30 yards, Crimson Strike 80%);
+//   Court (the rune's strikes on links 25% more), Long Veins (15 sec, 30 yards, Crimson Strike 80%);
 //   Crimson Feast (the leech 9%), Arterial Echo (Blood Strike also leaves 35% of attack power over 4 sec on its
 //   linked victim, a refresh keeping the unpaid damage up to 200% of a fresh one), Shared Weakness (pulsed enemies
 //   deal 8% less magic damage to the Hero for 4 sec); Coagulated Throne (5%, 7% at most), Rapid Recall (14 sec),
@@ -56,14 +56,14 @@
 // - Primal Worldwarden (47): the Worldheart Totem (taught; 30 min, follows 4 yards behind; 6 sec) gives Worldguard
 //   while a shield is on (8% less damage taken, 200% more threat). An original Earth, Flame or Frost Shock commands
 //   it: Earth an absorb of 3% of maximum health for 4 sec (the larger of the old and new kept), Flame 40% of attack
-//   power as Fire damage to up to 5 enemies within 8 yards of the totem, Frost a hold on up to 8 within 10 yards for
+//   power as Fire damage to every enemy within 8 yards of the totem, Frost a hold on all within 10 yards for
 //   12 sec: slowed by 35%, dealing the Hero 6% less plus 1% for each enemy held (6% more at most). An original
 //   Stormstrike repeats the last command (10 sec remembered) at 60% once every 6 sec. Lava Lash while the totem is
 //   out draws a magma line from the Hero to it (20 yards at most) for 4 sec: every second 20% of attack power as Fire
-//   damage to up to 5 enemies within 1.5 yards of it. Place Worldheart (taught; 8 sec, off the global cooldown)
+//   damage to every enemy within 1.5 yards of it. Place Worldheart (taught; 8 sec, off the global cooldown)
 //   anchors the totem at the Hero's target (or the Hero) within 20 yards for 6 sec. Modifiers: Earthen Command (5%,
 //   the echo 3%), Flame Dominion (60%, and a heal of 2% plus 0.5% an enemy burned), Winter Command (the hold from
-//   9%, 45% slow); Deepstone Heart (11%), Wide Communion (12 yards, Flame 8 targets, the hold 1.6% an enemy),
+//   9%, 45% slow); Deepstone Heart (11%), Wide Communion (12 yards, the hold 1.6% an enemy),
 //   Striding Heart (5 sec, 25% speed for 3 sec after, the held 10% less meanwhile); Resonant Strikes (Lava Lash
 //   echoes too, an echo every 4 sec), Molten Causeway (30%, 2.5 yards each side), Stoneblood Lash (Lava Lash heals
 //   1.5%, once every 4 sec).
@@ -76,12 +76,12 @@
 //   Life, Drain Life's are Soul Siphon (a 3 sec channel at 70% speed, 6% of base mana, 15 sec: each second 45% of
 //   spell power as Shadow damage and 1.25% of maximum health back; its victim Hollowed for 15 sec, dealing the Hero
 //   16% less). Dark Intercession (taught; 30 sec, free, off the global cooldown): 15% less damage taken for 6 sec,
-//   Covenant Lash meanwhile hitting up to 4 more enemies within 6 yards of its victim for 50%. The Hero's Curse of
+//   Covenant Lash meanwhile hitting every other enemy within 6 yards of its victim for 50%. The Hero's Curse of
 //   Weakness has its victim deal 6% less Physical damage to them, Curse of Tongues 6% less magic damage.
 //   Modifiers: Abyssal Plate (armor past the cap 1.6% a 1,000, 18% at most), Nether Insulation (18% less magic
 //   damage taken), Hungry Covenant (Lash: 1% of base mana back and 0.5% of maximum health healed, once every 2 sec),
 //   Blood Pact, Earthen Pact; Deep Extraction (Siphon heals 2.25%), Siphoning Ward, Unfettered Drain (no slow, 30
-//   yards, Hollowed 20%), Corrupted Drain, Frostbound Siphon; Guardian Manifest (22%), Legion's Rebuke (7 more, 75%),
+//   yards, Hollowed 20%), Corrupted Drain, Frostbound Siphon; Guardian Manifest (22%), Legion's Rebuke (all, 75%),
 //   Frequent Petition (24 sec, and a 2% heal), Judgment of the Void, Blood Intercession (their numbers below).
 // - The foundation, while any of them is bound: NPC attacks never critically strike the Hero; Red Communion and the
 //   Primal Worldwarden also teach Challenge (a free 30-yard taunt off the global cooldown, 8 sec). The Black
@@ -202,7 +202,7 @@ namespace
     // Red Communion's numbers. Blood Boil: Rage and a cooldown instead of its rune.
     constexpr int32 BLOOD_BOIL_RAGE = 20;
     constexpr uint32 BLOOD_BOIL_COOLDOWN_MS = 6000;
-    constexpr uint32 LINKS = 5, COURT_LINKS = 8;
+    constexpr uint32 LINKS = 1000, COURT_LINKS = 1000, LINKS_SHOWN = 8;   // no cap (LINKS_SHOWN: the bar)
     constexpr int32 LINK_MS = 10000, LONG_LINK_MS = 15000;
     constexpr float LINK_RANGE = 20.0f, LONG_LINK_RANGE = 30.0f;
     constexpr uint32 RECLAIM_EVERY_MS = 2000;       // the pulse's
@@ -214,7 +214,7 @@ namespace
     constexpr uint32 LEECH_EVERY_MS = 1000;
     // Blood Strike on a link: Crimson Strike, 55% of attack power as Shadow (Long Veins 80%); the pulse 30%. Bloodbound
     // Court: the rune's own strikes on links 12% more.
-    constexpr float CRIMSON_STRIKE_AP = 0.55f, LONG_VEINS_STRIKE_AP = 0.8f, COURT_MORE = 1.12f;
+    constexpr float CRIMSON_STRIKE_AP = 0.55f, LONG_VEINS_STRIKE_AP = 0.8f, COURT_MORE = 1.25f;
     constexpr float PULSE_AP = 0.3f, RECALL_AP = 0.3f, BLOOD_FOR_BLOOD_AP = 0.45f;
     constexpr float RECALL_ABSORB = 3.0f, THRONE_ABSORB = 5.0f, RECALL_PER_LINK = 0.5f;
     constexpr float RECALL_CAP = 5.0f, THRONE_CAP = 7.0f, BLOOD_FOR_BLOOD_HEAL = 2.0f;
@@ -230,7 +230,7 @@ namespace
     // apart), Holy Communion (their Holy Shock on themselves with a link: 2% absorb, 10 sec apart).
     constexpr int32 CORRUPTION_EXTEND_MS = 1000, CORRUPTION_MOST_MS = 4000, COMMUNION_WARD_MS = 4000;
     constexpr uint32 CORRUPTION_EVERY_MS = 2000, CORRUPT_COMMUNION_EVERY_MS = 18000, EARTHBOUND_EVERY_MS = 6000;
-    constexpr uint32 DEATHS_RECALL_EVERY_MS = 8000, HOLY_COMMUNION_EVERY_MS = 10000, CORRUPT_TARGETS = 1;
+    constexpr uint32 DEATHS_RECALL_EVERY_MS = 8000, HOLY_COMMUNION_EVERY_MS = 10000, CORRUPT_TARGETS = 1000;
     constexpr int32 DEATHS_RECALL_MS = 2000;
     constexpr float RENDING_AP = 0.25f, EARTHBOUND_PCT = 1.0f, HOLY_COMMUNION_PCT = 2.0f;
 
@@ -242,7 +242,7 @@ namespace
     constexpr float EARTH_ABSORB = 3.0f, EARTHEN_ABSORB = 5.0f;
     constexpr float FLAME_AP = 0.4f, DOMINION_AP = 0.6f, DOMINION_HEAL_PCT = 2.0f, DOMINION_PER_ENEMY = 0.5f;
     constexpr float FROST_SLOW = 35.0f, WINTER_SLOW = 45.0f, FROST_REDUCTION = 6.0f, WINTER_REDUCTION = 9.0f;
-    // The Frost hold (its rework): up to 8 enemies within 10 yards of the totem for 12 sec, each dealing the Hero 6%
+    // The Frost hold (its rework): every enemy within 10 yards of the totem for 12 sec, each dealing the Hero 6%
     // less (Winter Command 9%) plus 1% for each enemy held (6% more at most; Wide Communion 1.6%, 9.6% at most),
     // kept for the hold's time as it was set.
     constexpr float FROST_PER_ENEMY = 1.0f, FROST_MOST = 6.0f, WIDE_PER_ENEMY = 1.6f, WIDE_MOST = 9.6f;
@@ -1494,8 +1494,8 @@ namespace TankRunes
         {
             case RED_COMMUNION:
             {
-                bool court = Communion(player, MOD_BLOODBOUND_COURT);
-                out.push_back({ 1, float(LiveLinks(player).size()), float(court ? COURT_LINKS : LINKS) });
+                std::size_t links = std::min<std::size_t>(LiveLinks(player).size(), LINKS_SHOWN);
+                out.push_back({ 1, float(links), float(LINKS_SHOWN) });
                 bool rapid = Communion(player, MOD_RAPID_RECALL);
                 out.push_back(back(2, SPELL_SANGUINE_RECALL, RECALL_COOLDOWN - (rapid ? RAPID_RECALL_MS / 1000.0f
                     : 0.0f)));

@@ -51,11 +51,11 @@ ROGUE_SHARE = 1.3               # hero_resources.cpp:570: every Rogue ability 30
 # runes.cpp:1451-1471
 PHANTOM_RUSH = 8.0              # rework: 4
 PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS, CLEAVE_SHARE = 2.9, 1.3, 1.15, 0.4    # rework: 2.0, 1.4, 0.5
-CORE_CLEAVE_SHARE, CORE_CLEAVE_TARGETS = 0.3, 2  # rework: the phantom's sweep (new, core)
+CORE_CLEAVE_SHARE, CORE_CLEAVE_TARGETS = 0.3, 1000  # rework: the phantom's sweep (new, core)
 PATIENT_KILLER, OPEN_WOUND = 1.3, 1.2          # rework: 1.4
 PHANTOM_DELAY, QUICK_DEATH, PATIENT_KILLER_DELAY, CUT_SPACING, CUTS = 0.6, 0.1, 2.0, 0.2, 3
 OPEN_WOUND_SECONDS, OPEN_WOUND_TICKS = 4.0, 4
-CLEAVE_TARGETS = 3              # rework: (Shadow Cleave: 3 others for 40%, instead of the core's 2 for 30%)
+CLEAVE_TARGETS = 1000              # rework: (Shadow Cleave: 3 others for 40%, instead of the core's 2 for 30%)
 BACKSTAB_MARK_SECONDS, PHANTOM_DOT_SECONDS = 6.0, 6.0
 BACKSTAB_MARK, MARKED_FOR_MURDER, PHANTOM_WOUND_SHARE, FROST_PHANTOM = 1.25, 1.4, 0.2, 0.2
 FLAME_PHANTOM, MARKED_EXECUTION, CORRUPTED_SHARE = 0.2, 0.5, 0.25

@@ -780,7 +780,7 @@ VISUAL_VANISH = 255                         # Vanish: its puff of smoke (the cas
 SPELLS += [
     buff(90980, 'Rune of the Spectral Blade', BLADE_ICON,
          "Eviscerate calls a phantom assassin behind its target: a moment later it strikes for 290% of Eviscerate's "
-         'damage, sweeping up to 2 other enemies within 8 yards for 30% of it, and your Energy regenerates 100% '
+         'damage, sweeping every other enemy within 8 yards for 30% of it, and your Energy regenerates 100% '
          'faster for 8 sec.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**strike(90981, 'Phantom Strike', 'Ability_Rogue_Eviscerate', SHADOW, VISUAL_GHOSTLY_STRIKE),
@@ -1554,7 +1554,7 @@ PISTOL_SHOT['tooltip'] = PISTOL_SHOT['description']
 PISTOL_SHOT['unset'] = {'Attributes': 0x10000}      # Evasion's "not while shapeshifted": usable in stealth or a form
 BROADSIDE = action(91371, 'Broadside', 'INV_Weapon_Rifle_01',
                    'Finishing move: three pistol blasts explode on an enemy within 20 yards, each dealing Fire damage '
-                   '(45% of your attack power, plus 7% per combo point) to it and up to 7 other enemies within 8 '
+                   '(45% of your attack power, plus 7% per combo point) to it and every other enemy within 8 '
                    'yards. A blast deals:\r\n'
                    '   1 point  : ${$AP*52/100} damage\r\n'
                    '   2 points: ${$AP*59/100} damage\r\n'
@@ -1828,10 +1828,11 @@ SPELLS += [
     # Blood Boil while bound: the client checks a Blood rune itself ("Not enough runes") whatever the server
     # waives, so the rune puts this in its place: Rage and a cooldown, the script casting the Hero's Blood Boil.
     tank_action(91544, 'Crimson Communion', 'Spell_DeathKnight_BloodBoil',
-                'Your Blood Boil, boiling the blood of all enemies within 10 yards and linking up to 5 of them to you. '
-                'Costs Rage instead of a Blood rune.', 6000, gcd=True),
+                'Your Blood Boil, boiling the blood of all enemies within 10 yards and linking every one of them to '
+                'you. Costs Rage instead of a Blood rune.', 6000, gcd=True),
     buff(91490, 'Rune of Red Communion', COMMUNION_ICON,
-         'Blood Boil becomes Crimson Communion, linking up to 5 enemies to you, and 22.5% of the damage you deal them '
+         'Blood Boil becomes Crimson Communion, linking every enemy it hits to you, and 22.5% of the damage you deal '
+         'them '
          'heals you. Blood Strike on a linked enemy hits it harder and the other linked enemies too. Death Strike '
          'becomes Sanguine Recall.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -2108,12 +2109,12 @@ SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1
                 hidden=True)
            for first, icon, modifiers in EXTENDED_MODIFIERS
            for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
-# The Wild Hunt's Scattering Volley (93157): its marker also lets Multi-Shot (the Hunter's, its family flag) hit one
-# more enemy.
+# The Wild Hunt's Scattering Volley (93157): its marker also lets Multi-Shot (the Hunter's, its family flag) hit every
+# enemy in reach (20 more: no cap in practice).
 SPELLMOD_JUMP_TARGETS, MULTI_SHOT_FLAG = 17, 0x1000
 _volley = next(spell for spell in SPELLS if spell['id'] == 93157)
 _volley['effects'] = {**_volley['effects'],
-                      2: {**aura(AURA_ADD_FLAT_MODIFIER, 1, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
+                      2: {**aura(AURA_ADD_FLAT_MODIFIER, 20, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
 _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
     # Astral Convergence.
@@ -2388,7 +2389,7 @@ SPELLS += [
     strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
     # Howling North.
     buff(93325, 'Rune of Howling North', NORTH_ICON,
-         'Howling Blast marks up to 5 enemies with Northwind, and a gale hits them every second. Obliterate, Frost '
+         'Howling Blast marks every enemy it hits with Northwind, and a gale hits them every second. Obliterate, Frost '
          'Strike and Icy Touch on them build Gale Force; at 5, Obliterate unleashes the Howling Storm on every marked '
          'enemy.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -2474,7 +2475,7 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
          'damage as Nature damage to every enemy within 8 yards. Stormbringer resets it.', (0, 0x10, 0),
          {'RangeIndex': RANGE_20, 'Speed': THUNDERBOMB_SPEED}, TARGET_UNIT_TARGET_ENEMY),
         (93093, LAVA_LASH_SPELL, 'Magma Breaker', 'Spell_Shaman_LavaFlow',
-         'Break the ground before you: 35% of your weapon damage as Fire damage to up to 8 enemies in a 10 yard '
+         'Break the ground before you: 35% of your weapon damage as Fire damage to every enemy in a 10 yard '
          'cone, spreading your Flame Shock to every one of them.', (0, 0, 0x4),
          {'RangeIndex': 1, 'FacingCasterFlags': 0, 'EquippedItemClass': -1, 'EquippedItemSubClassMask': 0,
           'EquippedItemInventoryTypeMask': 0}, TARGET_UNIT_CASTER),
@@ -3892,8 +3893,8 @@ SECOND_BATCH += [
                tuple(a | b for a, b in zip(CHAIN_LIGHTNING_FLAGS, LIGHTNING_BOLT_FLAGS)), AURA_ADD_PCT_MODIFIER,
                SPELLMOD_CASTING_TIME, -100),
     family_mod(94203, 'Conductive Pool', 'Spell_Nature_ChainLightning',
-               'Chain Lightning strikes 2 more enemies while your Lava Pool burns.', DURATION_8S, SHAMAN_FAMILY,
-               CHAIN_LIGHTNING_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_JUMP_TARGETS, 2),
+               'Chain Lightning jumps to every enemy in its reach while your Lava Pool burns.', DURATION_8S,
+               SHAMAN_FAMILY, CHAIN_LIGHTNING_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_JUMP_TARGETS, 20),
     harmful(94204, 'Obsidian Pool', 'Spell_Shaman_LavaFlow', "Takes 10% more of the shaman's Fire damage.",
             DURATION_2S, aura(AURA_DUMMY, 1, 0), FIRE),
     # The Infernal Legion.

@@ -45,19 +45,19 @@ CLAW, CLAW_AP = 3009, 0.07                      # pet Claw at 56; spell_bonus_da
 BEAST_SECONDS, WRATH_BEAST_SECONDS, WRATH_CALL, WRATH_KILL_COMMAND = 10.0, 4.0, 1.0, 5.0
 MAX_BEASTS, BITE_EVERY, FIRST_BITE, FAREWELL_SPACING, FAREWELL_BITES = 8, 1.5, 0.3, 0.15, 4
 BITE_RAP = 0.11                                 # a bite: 11% of ranged attack power
-CLEAVE_SHARE, CLEAVE_TARGETS = 0.9, 2           # the core's tear (Pack Ravager's today)
+CLEAVE_SHARE, CLEAVE_TARGETS = 0.9, 1000           # the core's tear (Pack Ravager's today)
 MULTI_BEASTS = 3                                # Multi-Shot: a beast at each enemy it hits
 HUNT_MARK, ARCANE_CHARGE, HUNT_CHARGE_SECONDS = 1.15, 1.2, 6.0
 # Slot 1
 ALPHA_PREDATOR = 1.25
-RAVAGER_SHARE, RAVAGER_TARGETS = 0.8, 3         # Pack Ravager: the tear reaches 3
+RAVAGER_SHARE, RAVAGER_TARGETS = 1.0, 1000         # Pack Ravager: the tear reaches 3
 GHOSTFANG_SHARE, GHOSTFANG_SECONDS = 0.1, 4.0   # a bleed of 10% of the bite a second, 4 sec (one a target)
 MARKED_ALPHA = 1.5                              # the marked target 50% more instead of 15%
 FROSTFANG_RAP = 0.025                           # Frost Fever target: 2.5% of ranged attack power as Frost a bite
 # Slot 2
 FIXED_PREY = 1.2
 LONG_HUNT_SECONDS, LONG_WRATH_SECONDS = 14.0, 6.0
-VOLLEY_TARGETS = 4                              # Scattering Volley: Multi-Shot up to 4 enemies (a beast at each)
+VOLLEY_TARGETS = 1000                              # Scattering Volley: Multi-Shot on every enemy (a beast at each)
 ARCANE_HUNT = 1.8                               # Arcane Shot: the next bite there 80% more
 STORM_HUNT_SP, STORM_HUNT_EVERY = 0.2, 6.0      # spell power: nothing on striker
 # Slot 3

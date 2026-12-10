@@ -605,7 +605,7 @@ utility or a tradeoff) take one pick each, from three.
   Stormstep (90773): the Hero's dodge and parry against their target's swings 3% higher (the roll's
   `OnBeforeRollMeleeOutcomeAgainst` hook). Revenge releases it all as Thunder Ward (90776, tripled by rune power,
   10 sec, what is left added) with a Thunder Strike on its target (90774: 50% AP + 50% of the Thunder); Thunder
-  Clap releases it the same way, its strike on up to 5 enemies about the Hero (25% + 25%), and lays the
+  Clap releases it the same way, its strike on every enemy about the Hero (25% + 25%), and lays the
   Thunderfield (93215, 16 sec). Shield Slam is not the rune's. Deafening Peal 90777, Commanding Thunder 90778.
 - **The Rune of the Wellspring** (rune 25; Healers; Chain Heal and Riptide; reworked). Riptide places the Hero's
   **Wellspring** (93190) on its target for 20 sec (renewed by Riptide there, moved by Riptide on another ally, what it
@@ -662,16 +662,16 @@ utility or a tradeoff) take one pick each, from three.
   Long Eclipse, Burning Ice (90957, 93267), Total Eclipse, Orbiting Shards (93273, 93268), Frostfire Eclipse.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 290% of Eviscerate's damage (Phantom Strike
-  90981: Shadow, cannot crit, triggers no poisons), sweeping up to 2 other enemies within 8 yards for 30% of it
+  90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 30% of it
   (`PhantomSweep`), and Phantom Rush (90987) doubles Energy regeneration for 8 sec. Executioner (30% more), Thousand
-  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep 3 enemies at 40%); Fatal Opening
+  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 40%); Fatal Opening
   (0.1 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20% more over 4 sec, 90983, the
   swept too); Death Follows (the nearest enemy within 10 yards if the victim died), Vanishing Act (30% speed, 3 sec,
   90985), Marked for Murder (Backstab's mark 40% instead of 25%, 90986).
 - **The Rune of the Wild Hunt** (rune 33; DPS with a pet; Kill Command, Bestial Wrath or Multi-Shot). Kill Command
   keeps its effect and unleashes a **Spectral Beast** (910123: the pet's look, Ghost Visual, no threat) on the pet's
   target (else the Hero's) for 10 sec, and Multi-Shot one at each enemy it hits (`HuntMultiShot`); each bites every
-  1.5 sec for 11% of the Hero's ranged attack power (Spectral Bite 91132) and tears up to 2 other enemies within 5
+  1.5 sec for 11% of the Hero's ranged attack power (Spectral Bite 91132) and tears every other enemy within 5
   yards for 90% as much (raised by what raises the pet's damage and not the Hero's: `PetBonus`); its prey dead, it hunts on (the Hero's target, else the nearest enemy); 8 out at most (the
   oldest goes). During **Bestial Wrath** (on the pet), Kill Command recovers in 5 sec and a 4 sec beast joins every
   second. Alpha Predator (25% more), Pack Ravager (the tear within 8 yd at 100%), Ghostfang (a refreshing bleed on each bitten
@@ -746,9 +746,9 @@ utility or a tradeoff) take one pick each, from three.
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
     dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303).
   - **Astral Convergence** (40; Ranged; Wrath and Starfire; its rework made it the druid family's AoE rune):
-    Wrath's Sunlight (91321), Starfire's collision (91323, 100% of Arcane spell power, 90% of it on up to 4 more
+    Wrath's Sunlight (91321), Starfire's collision (91323, 100% of Arcane spell power, 90% of it on every other enemy
     within 8 yards: `Collide`) and Moonlight (91322), Wrath's flare (91324, 40% of Nature spell power, 75% of it on
-    up to 4 more within 8 yards) and fresh Sunlight; 5 enemies marked at most. The spell power is never less than
+    every other enemy within 8 yards) and fresh Sunlight; 5 enemies marked at most. The spell power is never less than
     the known Starfire rank's average damage (`ConvergencePower`), with the school's damage done bonuses. The first
     rune with its **Extended Options**: 5 choices a slot (`RuneDef::Choices`), markers 91600 + slot * 5 + choice
     (91330-91338 retired; the old three stay first in each slot, so saved picks keep their meaning), new spells 91615
@@ -1011,7 +1011,7 @@ utility or a tradeoff) take one pick each, from three.
   - **The Tank Collection** (their compendium; `src/tank_runes.cpp`, Rank I values: the server has no rune ranks).
     Each wears Tank Foundation (91543: NPC attacks never critically strike) while bound; Red Communion and the
     Primal Worldwarden also teach Challenge (91542: a free 30-yard taunt off the global cooldown, 8 sec).
-    - **Red Communion** (46; Tank; Blood Boil): Blood Boil links up to 5 enemies (Crimson Link 91480, 10 sec; the
+    - **Red Communion** (46; Tank; Blood Boil): Blood Boil links every enemy it hits (Crimson Link 91480, 10 sec; the
       selected enemy first, the oldest other link replaced). Blood Reclamation is a leech: 7.5% of all the damage the
       Hero deals their links (`UnitScript::OnDamage`, after absorbs) heals them once a second through 91485 (rune
       power triples it), at most 3% of maximum health a second before rune power (what the cap holds back waits,
@@ -1023,7 +1023,7 @@ utility or a tradeoff) take one pick each, from three.
       client checks a Blood rune itself, so the real one would say "Not enough runes").
     - **Primal Worldwarden** (47; Tank; Earth, Flame or Frost Shock): Worldheart Totem (91500, taught; creature
       910127, follows 4 yards behind, teleported back past 30) gives Worldguard (91502: +200% threat, 8% less damage)
-      while a shield is on. Original Shocks command it: Frost a hold on up to 8 enemies within 10 yards of it for 12
+      while a shield is on. Original Shocks command it: Frost a hold on every enemy within 10 yards of it for 12
       sec (91505, a 35% slow; 6% less damage to the Hero plus 1% an enemy held, 6% more at most, kept server-side as
       it was set), Earth an absorb (91503, the larger kept), Flame 40% AP to 5 enemies within 8 yards of it (91504).
       Stormstrike repeats the last command (10 sec) at 60%, once every 6 sec; Lava Lash lays a magma line to the

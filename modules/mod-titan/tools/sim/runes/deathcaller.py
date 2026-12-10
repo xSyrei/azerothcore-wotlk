@@ -65,7 +65,7 @@ RESTLESS_EVERY, RESTLESS_POWER = 4.0, 0.15
 HORN_POWER = 0.50              # Horn of Winter: each Wraith at the Hero's side strikes their target, not spent
 FROZEN_MORE = 1.40             # Frost Wraiths' strikes
 # ---- slot 2: Ricochet -----------------------------------------------------------------------------------------
-LONG_RICOCHETS, LONG_SHARE = 2, 0.40
+LONG_RICOCHETS, LONG_SHARE = 1000, 0.40
 REBOUND = 0.25                 # after its ricochet it rebounds onto the coil's target: 30% of its strike
 REAPER_BELOW, REAPER_MORE = 0.35, 1.6
 FESTERING_PER = 0.12           # 12% more for each of the Hero's diseases on its enemy

@@ -53,7 +53,7 @@ STORM_MORE, STORM_STACKS, STORM_ENEMIES = 1.5, 2, 3
 CRITICAL_EDGE_STACKS, FLURRY_CHANCE, BLINKSTEP_STACKS = 2, 0.30, 3
 TEMPERED_SEC, TEMPERED_STEEL_SEC, LINGERING_LEFT = 1.0, 1.25, 3
 # ---- slot 2: Spell ---------------------------------------------------------------------------------------------
-ECHO_SHARE, ECHO_SEC, REBIND_STACKS, CLEAVE_SHARE, CLEAVE_TARGETS = 0.5, 1.0, 2, 0.2, 2
+ECHO_SHARE, ECHO_SEC, REBIND_STACKS, CLEAVE_SHARE, CLEAVE_TARGETS = 0.5, 1.0, 2, 0.2, 1000
 # Steelcaster: a Bound Spell that spends stacks, STEELCASTER_AP of attack power more; Spellweaver: as if the Hero's
 # spell power were SPELLWEAVER_SP more (its coefficient of it). Both by the cast's multipliers.
 STEELCASTER_AP = float(__import__('os').environ.get('SB_AP', '1.5'))

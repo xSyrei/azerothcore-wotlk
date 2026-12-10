@@ -54,7 +54,7 @@ ROD_SEC, ROD_CHARGES = 6.0, 1                                  # NEW: Lightning 
 GALVANIZE_PCT = 0.03                                           # CHANGED (2% today)
 BATTERY_EVERY = 3.0                                            # NEW: Storm Battery, a charge every 3 sec
 LANCE_BASE, LANCE_A_CHARGE, LANCE_HITS = 0.2, 0.1, 3           # CHANGED (30% + 10% of it a charge today)
-CHAIN_FULMINATION_SHARE, CHAIN_FULMINATION_ARCS, CHAIN_BONUS = 0.3, 2, 1.2    # CHANGED: 20% more on its target
+CHAIN_FULMINATION_SHARE, CHAIN_FULMINATION_ARCS, CHAIN_BONUS = 0.3, 1000, 1.2    # CHANGED: 20% more on its target
 AFTERSHOCK_SHARE, AFTERSHOCK_SEC = 0.4, 6.0                    # NEW (replaces Thunderstorm Release)
 STATIC_SURGE_CHARGES, STATIC_SURGE_SECONDS = 5, 10.0           # runes.cpp:918; 93247's duration
 BALL_ZAPS_AT, BALL_BURST_AT = (1.5, 2.0), 2.14
@@ -124,7 +124,7 @@ def _play(sim, picks, threshold):
         if n > 1:
             forked = has('Forked Conduit')
             strike('Stormbound Arc', hit * (FORKED_ARC if forked else CONDUIT_ARC),
-                   targets=min(n - 1, 2 if forked else 1))
+                   targets=min(n - 1, 1000 if forked else 1))
         if has('Overload'):
             strike('Overload', hit * OVERLOAD_SHARE * OVERLOAD_CHANCE)
             add(OVERLOAD_CHANCE)

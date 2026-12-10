@@ -54,7 +54,7 @@ SLOTS = [
 TEMPO_S = 8.0                   # DOSSIER
 BEATS, BEAT_PHYSICAL = 4, 0.05  # TUNED (the dossier: 4%)
 CRESCENDO_MORE = 1.50           # TUNED (the dossier: 40%)
-WAVE_TARGETS = 4                # DOSSIER: up to 4 other enemies within 8 yards
+WAVE_TARGETS = 1000                # DOSSIER: up to 4 other enemies within 8 yards
 WAVE_AP = 0.57                  # TUNED: a Beat spent, of attack power, to its target too (the dossier: 60% of the
                                 # Crescendo's hit, on the others only)
 OVERPOWER_BEATS = 2             # DOSSIER: the first Overpower in each Tempo
@@ -66,8 +66,8 @@ FIFTH_BEAT_MORE = 1.90          # TUNED (the dossier: 55%)
 REND_TICK_MORE = 0.20           # DOSSIER (Rending Beat: Rend counts as two Beats)
 SWEEP_BEAT_WEAPON = 0.4         # TUNED (Sweeping Rhythm; the dossier: 15%)
 # Slot 2
-THUNDER_TARGETS = 8             # DOSSIER
-THUNDER_MORE = 1.20             # TUNED (the dossier: none; 8 targets alone does nothing on a pack of 5)
+THUNDER_TARGETS = 1000             # DOSSIER
+THUNDER_MORE = 1.50             # uncapped AoE: the option is now 50% more to the others
 BLOODIED_SHARE, BLOODIED_S = 0.60, 6.0  # TUNED (the dossier: 30%)
 EXECUTIONER_MORE, EXECUTIONER_S = 0.80, 5.0     # TUNED (the dossier: 20%, in Execute range only)
 FINALE_MORE = 0.25              # DOSSIER

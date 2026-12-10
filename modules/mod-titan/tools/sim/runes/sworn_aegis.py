@@ -77,7 +77,7 @@ LASTING_SEC, LASTING_MORE = 22.0, 1.05        # Lasting Aegis: 22 sec, 5% more
 BULWARK_SELF, BULWARK_ALLY = 0.535, 0.0125   # Bulwark of Faith: yours 7% larger, the party's half
 SHARED_SELF, SHARED_ALLY = 0.50, 0.05         # Shared Aegis: the party's twice as large
 ECHO_ADD = 0.015                        # Hammer of the Righteous: to each ward holding (of maximum health)
-RETURN_TARGETS, RETURN_STRIKE = 2, 1.6  # Avenger's Return: 2 more enemies, its strike 60% more
+RETURN_TARGETS, RETURN_STRIKE = 1000, 1.6  # Avenger's Return: 2 more enemies, its strike 60% more
 SWORN_CD, SWORN_MORE = 60.0, 1.5        # Hand of the Sworn: 60 sec; the Burden gathers 50% more meanwhile
 GUARDIAN_CD, GUARDIAN_ALLY, GUARDIAN_MORE = 60.0, 0.05, 3.0   # Divine Guardian: 60 sec shorter; allies' wards
 # 5% of your health; the Burden gathers three times as fast in it

@@ -52,13 +52,13 @@ TRUESHOT_CAST, STEADY_AIM_CAST = 1.5, 2.5          # hasted
 TRUESHOT_COOLDOWN = 10.0                           # Aimed Shot's
 SHOT_WEAPON, SHOT_RAP, AIM_RAP = 1.0, 0.7, 0.25
 AIM_MOST, AIM_SECONDS, STEADY_COOLDOWN_CUT = 5, 20.0, 1.0
-PIERCE_SHARE, PIERCES, MULTI_PIERCE_MORE = 0.2, 4, 1.2
+PIERCE_SHARE, PIERCES, MULTI_PIERCE_MORE = 0.2, 1000, 1.2
 PAYLOAD_RAP = 0.3
 PIERCED, PIERCED_WIDE = 2, 3                        # of the 4 others (approximation)
 # Slot 1 (the pierce).
 PIERCING_SHARE = 0.4
-WIDE_PIERCES, WIDE_MORE = 6, 1.5                                  # Wide Trajectory: the wide line always, up to 6
-RICOCHET_SHARE, RICOCHETS = 0.3, 2
+WIDE_PIERCES, WIDE_MORE = 1000, 1.5                                  # Wide Trajectory: the wide line always, up to 6
+RICOCHET_SHARE, RICOCHETS = 0.3, 1000
 SCATTER_AIM_EACH, SCATTER_AIM_MOST, SCATTER_HOLD = 2, 4, 7    # Scattered Aim: 2 Aim an enemy past the first, 4 most
 CALIBRATION_SHARE = 2.5                             # the payload on every pierced enemy: 75% of ranged attack power
 # Slot 2 (the mark).

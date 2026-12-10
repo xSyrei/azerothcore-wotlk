@@ -35,7 +35,7 @@ SLOTS = [
 NORTHWIND_S, NORTH_FIELD_S, NORTH_DOT_S, GALE_FORCE_S = 18.0, 4.0, 6.0, 20.0
 GALE_AP, GALE_STACK, GALE_MOST = 0.07, 0.08, 5                # a tick each second; +8% a stack, up to 5
 STORM_AP, NORTH_WIND_AP, NORTH_FIELD_POWER = 1.0, 0.12, 0.1
-NORTHWIND_TARGETS, NORTH_FIELD_TARGETS, ICY_WHIP = 5, 3, 2
+NORTHWIND_TARGETS, NORTH_FIELD_TARGETS, ICY_WHIP = 1000, 1000, 2
 PIERCED = 2                                                     # of the pack's other 4
 # Slot 1
 GLACIAL_EDGE = 1.25

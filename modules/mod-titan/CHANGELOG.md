@@ -2,6 +2,26 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-10: Rune AoE uncapped
+
+Every rune's area hit now reaches every enemy in its range. Nothing stops at 2, 3, 5 or 8 targets any more.
+
+- **No more target caps.** Sweeps, cleaves, splashes, bursts, pierces, arcs, bounces, ground effects, spreads and
+  links all hit every enemy in their reach. This covers melee, ranged, caster and tank runes alike. Single-target
+  effects that pick one other enemy (a Wraith's bounce, the Conduit's arc, a claw's second strike) stay single.
+- **Options that only added targets now do something new:**
+  - Thundering Crescendo: the Crescendo Wave deals 50% more to the other enemies it hits.
+  - Flame Pistol: Fire Blast's powder explosion deals 60% more.
+  - Bloodbound Court: the rune's own damage to linked enemies is 25% higher.
+  - Shadow Cleave, Umbral Sweep, Silver Wings, Legion's Rebuke: keep their bigger share of the damage.
+  - Wide Trajectory, Packbreaker, Wide Communion and Reverberating Impact: keep their other effects.
+- **Options that bounced to a few more enemies now bounce to all of them:**
+  - Long Ricochet, Forked Conduit, Chain Fulmination, Wildfire Claws, Firestorm Pounce and Marked Ricochet.
+  - Avenger's Return, Echoing Barrage, Spellcleave, Living Flames, Marked Finale and Barrage Glaives.
+  - Conductive Pool: Chain Lightning jumps to every enemy in its reach while your Lava Pool lasts.
+  - Scattering Volley: Multi-Shot hits every enemy in its reach, with a beast at each.
+- **Tooltips and the rune panel** no longer say "up to N enemies".
+
 ## 2026-12-10: The Shattered Sun, reworked: Dawn, Dusk and the Eclipse
 
 The Shattered Sun drops Sunshards. It now plays as a rhythm: a sun turns over you, and you ride it.

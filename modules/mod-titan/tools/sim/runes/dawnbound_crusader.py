@@ -75,7 +75,7 @@ STEADFAST_SHARE, TORCH_POWER = _e('DC_STEAD', '0.3'), _e('DC_TORCH', '0.3')
 DAWNFIRE_MORE = _e('DC_DAWNFIRE_MORE', '0.5')      # Dawnfire: the strike this much more (on top of it)
 DAWNFIRE_SHARE = _e('DC_DAWNFIRE', '1.0')          # and heals the most injured near the vow for this much of it
 TORCH_EVERY = 6.0                                  # Passing the Torch: Dawn Vow's cooldown, off the global cooldown
-DAWNWAVE_TARGETS, SUNBURST_TARGETS = 3, 2
+DAWNWAVE_TARGETS, SUNBURST_TARGETS = 1000, 2
 AFTERIMAGE_S, OATH_S, OATH_MOST_S, DAWN_CHARGE_S, OATH_EVERY = 6.0, 2.0, 6.0, 6.0, 6.0
 
 ALLIES, TANK = 5, 0

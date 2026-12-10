@@ -154,8 +154,8 @@ EmberforgeRunesArt = {
                         "others within 8 yards. Adds 2 charges.",
                 "Lightning Bolt has a 25% chance to strike its target again for half " ..
                         "its damage and add 1 more charge.",
-                "Lightning Bolt deals 20% more, and its arc hits 2 other enemies for " ..
-                        "40% of its damage each instead of 1 for 20%.",
+                "Lightning Bolt deals 20% more, and its arc hits every other enemy " ..
+                        "within 10 yards for 40% of its damage each, instead of one for 20%.",
                 "Chain Lightning adds 1 more charge for each enemy it hits, on top of " ..
                         "its 2.",
                 "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly), plus " ..
@@ -175,8 +175,8 @@ EmberforgeRunesArt = {
                         "strikes its target for 20% of your power plus 10% for each charge you " ..
                         "hold, and every other enemy in the line for a quarter of that. It uses " ..
                         "up no charges.",
-                "Fulmination deals 20% more, and arcs to 2 more enemies within 10 yards " ..
-                        "of its target for 30% of its damage each.",
+                "Fulmination deals 20% more, and arcs to every other enemy within 10 " ..
+                        "yards of its target for 30% of its damage each.",
                 "Fulmination also burns its target for 40% of its damage again as " ..
                         "Nature damage over 6 sec.",
                 "Your shield holds up to 12 charges instead of 9. Full Charge then " ..
@@ -505,8 +505,8 @@ EmberforgeRunesArt = {
                         "315%. If your Flame Shock is on that enemy, it also deals 50% of your " ..
                         "power as Fire damage.",
                 "The echo runs in a line from your vowed ally to your marked enemy, " ..
-                        "healing up to 3 allies and striking up to 3 enemies along it for 70% " ..
-                        "each. A lone marked enemy takes the full strike.",
+                        "healing up to 3 allies and striking every enemy along it for 70% each. " ..
+                        "A lone marked enemy takes the full strike.",
                 "Each echo also heals up to 2 more allies near your vow for 25% of its " ..
                         "heal each.",
                 "Each echo leaves holy ground 4 yards around your vowed ally for 4 sec. " ..
@@ -718,8 +718,8 @@ EmberforgeRunesArt = {
                 "The phantom deals 30% more damage: 377% of Eviscerate's damage.",
                 "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's " ..
                         "damage in all. Each cut sweeps nearby enemies too.",
-                "The phantom's sweep hits up to 3 other enemies for 40% of its strike " ..
-                        "(116% of Eviscerate's damage each) instead of 2 for 30%.",
+                "The phantom's sweep hits the other enemies for 40% of its strike (116% " ..
+                        "of Eviscerate's damage each) instead of 30%.",
                 "The phantom's strike on an enemy with your Frost Fever also deals 20% " ..
                         "of your attack power as Frost damage.",
                 "The phantom's strike on an enemy with your Flame Shock also deals 20% " ..
@@ -801,7 +801,7 @@ EmberforgeRunesArt = {
                         "(they still hunt on when it dies).",
                 "Spectral Beasts hunt for 14 sec instead of 10, and Bestial Wrath's " ..
                         "beasts for 6 sec instead of 4.",
-                "Multi-Shot hits up to 4 enemies, sending a beast at each.",
+                "Multi-Shot hits every enemy, sending a beast at each.",
                 "Arcane Shot's stronger next bite deals 80% more instead of 20%.",
                 "Lightning Bolt sends all your beasts to its target, and the next beast " ..
                         "bite within 6 sec adds 20% of your spell power as Nature damage. Once " ..
@@ -873,7 +873,7 @@ EmberforgeRunesArt = {
                 "Below 50% mana, Arcane Blast casts 20% faster.",
                 "Each Arcane Missile also hits another enemy within 8 yards of its " ..
                         "target for 40% of its damage.",
-                "Arcane Barrage also hits up to 2 other enemies within 8 yards of its " ..
+                "Arcane Barrage also hits every other enemy within 8 yards of its " ..
                         "target for 50% of its damage.",
                 "Arcane Explosion deals 25% more and gives 1% of your maximum mana back " ..
                         "for each enemy it hits (5% at most).",
@@ -1024,10 +1024,9 @@ EmberforgeRunesArt = {
                 "As your Phoenix Nest burns out, it erupts: 60% of your spell power as " ..
                         "Fire to every enemy within 8 yards of it.",
                 "An instant Pyroblast plants your Living Bomb on its target. An instant " ..
-                        "Flamestrike plants it on up to 2 enemies within 8 yards of where it " ..
-                        "lands.",
-                "An instant Pyroblast also strikes up to 2 other enemies within 8 yards " ..
-                        "of its target for 50% of its damage.",
+                        "Flamestrike plants it on every enemy within 8 yards of where it lands.",
+                "An instant Pyroblast also strikes every other enemy within 8 yards of " ..
+                        "its target for 50% of its damage.",
                 "A critical instant Pyroblast gives you back a Phoenix Flame.",
                 "Ascension lasts 12 sec instead of 8.",
                 "Every 4th instant Pyroblast or Flamestrike calls Ascension instead of " ..
@@ -1457,10 +1456,9 @@ EmberforgeRunesArt = {
                 "Pistol Shot deals 40% more damage.",
                 "Pistol Shot fires twice, 0.25 sec apart, each for 65% of its damage; " ..
                         "it still grants only 1 combo point.",
-                "Pistol Shot spreads in a cone: up to 3 other enemies in front of you, " ..
-                        "as far as 10 yards past its target, take half its damage.",
-                "Fire Blast's powder explosion deals 35% more and hits up to 5 enemies " ..
-                        "instead of 3.",
+                "Pistol Shot spreads in a cone: every other enemy in front of you, as " ..
+                        "far as 10 yards past its target, take half its damage.",
+                "Fire Blast's powder explosion deals 60% more.",
                 "Pistol Shot while your Lightning Shield is up also deals 25% of your " ..
                         "Nature spell power as Nature damage to its target.",
                 "The Sabre Slash after a Pistol Shot deals 30% more instead of 15%.",
@@ -1471,8 +1469,8 @@ EmberforgeRunesArt = {
                 "Pistol Shot on your Hunter's Mark target makes your next Sabre Slash " ..
                         "within 6 sec deal 25% more damage.",
                 "Pistol Shot on an enemy with your Frost Fever bursts for 20% of your " ..
-                        "attack power as Frost damage on up to 3 enemies within 6 yards of it. " ..
-                        "Once every 8 sec.",
+                        "attack power as Frost damage on every enemy within 6 yards of it. Once " ..
+                        "every 8 sec.",
                 "Every second Sabre Slash that hits readies Opening Shot, instead of " ..
                         "every third.",
                 "Pistol Shot makes you move 25% faster for 4 sec.",
@@ -1527,8 +1525,8 @@ EmberforgeRunesArt = {
             texts = {
                 "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 " ..
                         "yards away that bursts 1 sec later for 65% of your weapon damage as " ..
-                        "Nature damage to up to 10 enemies within 8 yards. Each enemy hit " ..
-                        "counts as hit by Stormstrike, and Stormbringer resets it.",
+                        "Nature damage to every enemy within 8 yards. Each enemy hit counts as " ..
+                        "hit by Stormstrike, and Stormbringer resets it.",
                 "Stormstrike uses up to 3 of your Lightning Shield charges, never the " ..
                         "last one, each striking its target with a discharge.",
                 "Stormstrike deals 100% more damage when no other enemy is within 8 " ..
@@ -1537,10 +1535,10 @@ EmberforgeRunesArt = {
                         "of its damage as Nature damage.",
                 "Stormbringer's chance is 45% instead of 20%.",
                 "Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire " ..
-                        "damage to up to 8 enemies in a 10-yard cone in front of you, and your " ..
+                        "damage to every enemy in a 10-yard cone in front of you, and your " ..
                         "Flame Shock on any of them spreads to all of them.",
-                "Lava Lash spreads your Flame Shock from its target to up to 4 enemies " ..
-                        "within 8 yards that lack it.",
+                "Lava Lash spreads your Flame Shock from its target to every enemy " ..
+                        "within 8 yards that lacks it.",
                 "Lava Lash burns its target for 40% of your attack power as Fire damage " ..
                         "over 6 sec, and each other enemy its Eruption hits for a quarter of " ..
                         "that. A new burn adds to what is left of the last.",
@@ -1549,8 +1547,8 @@ EmberforgeRunesArt = {
                 "Lava Lash deals your last Stormstrike's damage again as Fire damage to " ..
                         "its target, and 40% of that to each other enemy its Eruption hits.",
                 "Stormstrike and Lava Lash raise a storm around you for 16 sec: every 2 " ..
-                        "sec it deals 8% of your attack power as Nature damage to up to 5 " ..
-                        "enemies within 8 yards.",
+                        "sec it deals 8% of your attack power as Nature damage to every enemy " ..
+                        "within 8 yards.",
                 "Each time you follow Stormstrike with Lava Lash, or Lava Lash with " ..
                         "Stormstrike, you gain a stack of Tempo for 10 sec: 4% more damage " ..
                         "each, up to 5 stacks.",
@@ -1558,8 +1556,8 @@ EmberforgeRunesArt = {
                         "your melee attack speed rises by 40% for 6 sec.",
                 "Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, " ..
                         "you gain 3 stacks of Maelstrom Weapon.",
-                "Each discharge also strikes up to 3 other enemies within 8 yards of " ..
-                        "its target for half its damage.",
+                "Each discharge also strikes every other enemy within 8 yards of its " ..
+                        "target for half its damage.",
             },
             slots = {
                 "Stormstrike",
@@ -1605,7 +1603,7 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "Cinder Wound deals 30% more damage.",
-                "Blazing Strike hits up to 2 other enemies within 5 yards for half its " ..
+                "Blazing Strike hits every other enemy within 5 yards for half its " ..
                         "damage, instead of one for its full damage. With no other enemy that " ..
                         "close, its target takes 25% more.",
                 "Cinder Wound deals 15% more damage.",
@@ -1618,8 +1616,8 @@ EmberforgeRunesArt = {
                 "Ferocious Bite on your Cinder Wound also deals the wound's next 2-sec " ..
                         "hit at once. The wound loses that hit, so it deals the same damage, " ..
                         "sooner.",
-                "Fire Blast on your Flame Shock target copies its Cinder Wound to up to " ..
-                        "3 enemies instead of 1.",
+                "Fire Blast on your Flame Shock target copies its Cinder Wound to every " ..
+                        "enemy within 8 yards of it instead of one.",
                 "Pyroblast works in Cat Form. Pyroblast on your Cinder Wound target " ..
                         "bursts for 40% of your spell power as Fire damage, once every 8 sec.",
                 "Swipe with an enemy that has your Cinder Wound within 8 yards copies " ..
@@ -1680,8 +1678,8 @@ EmberforgeRunesArt = {
             texts = {
                 "The shatter deals 15% more damage.",
                 "The shatter deals 45% more to an enemy below 35% health.",
-                "The shatter also hits up to 3 other enemies within 8 yards of its " ..
-                        "target for 40% of its damage.",
+                "The shatter also hits every other enemy within 8 yards of its target " ..
+                        "for 40% of its damage.",
                 "A shatter while your Lightning Shield is on you also deals 20% of your " ..
                         "spell power as Nature damage.",
                 "Flame Shock works in Cat Form. A shatter on your Flame Shock target " ..
@@ -1698,8 +1696,8 @@ EmberforgeRunesArt = {
                         "that Moonfire last 2 sec longer, up to 6 sec more for each cast.",
                 "Frost Shock also readies your next Swipe (whichever of Claw or Swipe " ..
                         "comes first): it becomes Glacial Burst, 100% of your attack power as " ..
-                        "Frost damage to up to 8 enemies within 8 yards, each slowed by 50% for " ..
-                        "4 sec. It does not shatter Frozen Prey.",
+                        "Frost damage to every enemy within 8 yards, each slowed by 50% for 4 " ..
+                        "sec. It does not shatter Frozen Prey.",
                 "Shattering Frozen Prey gives you 8 Energy, once every 9 sec.",
                 "Shattering slows the enemy by 30% for 3 sec, and your next Shred " ..
                         "within 10 sec deals 30% more damage.",
@@ -1752,8 +1750,7 @@ EmberforgeRunesArt = {
             texts = {
                 "Your selected enemy deals you 5% less damage while it is linked and " ..
                         "within 20 yards of you.",
-                "Crimson Communion links up to 8 enemies instead of 5, and the rune's " ..
-                        "own damage to linked enemies is 12% higher.",
+                "The rune's own damage to linked enemies is 25% higher.",
                 "Links last 15 sec instead of 10 and reach 30 yards instead of 20, and " ..
                         "Crimson Strike deals 80% of your attack power instead of 55%.",
                 "Crimson Communion also puts your Corruption on one enemy it links " ..
@@ -2051,8 +2048,7 @@ EmberforgeRunesArt = {
             texts = {
                 "The gale deals 25% more damage.",
                 "Obliterate on a marked enemy also deals 40% of your attack power as " ..
-                        "Frost damage to it, and half that to up to 2 enemies in a line behind " ..
-                        "it.",
+                        "Frost damage to it, and half that to every enemy in a line behind it.",
                 "Obliterate and Frost Strike give 2 stacks of Gale Force instead of 1.",
                 "The Howling Storm deals 60% more damage.",
                 "Each second, the gale also hits one other enemy within 5 yards of each " ..
@@ -2120,8 +2116,8 @@ EmberforgeRunesArt = {
                 "Trueshot's pierce deals 40% of its damage instead of 20%.",
                 "Trueshot always pierces the wider line, as after Multi-Shot, and the " ..
                         "pierced take 50% more.",
-                "Trueshot on your Hunter's Mark target also bounces to up to 2 other " ..
-                        "enemies within 8 yards of it for 30% of its damage.",
+                "Trueshot on your Hunter's Mark target also bounces to every other " ..
+                        "enemy within 8 yards of it for 30% of its damage.",
                 "Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 " ..
                         "at most), and you can hold up to 7 Aim instead of 5.",
                 "Silencing Shot's extra Arcane damage also hits every enemy Trueshot " ..
@@ -2381,8 +2377,8 @@ EmberforgeRunesArt = {
                     "each different melee ability adds a **Beat** (up to **4**, **5%** " ..
                     "Physical damage each); repeating one loses a Beat. At 4 Beats, your " ..
                     "next Mortal Strike or Bloodthirst is a **Crescendo**: **150%** more " ..
-                    "damage, and a **Crescendo Wave** hits up to 5 enemies for **57%** of " ..
-                    "your attack power per Beat.",
+                    "damage, and a **Crescendo Wave** hits every enemy for **57%** of your " ..
+                    "attack power per Beat.",
             asks = {
                 "How you gain Beats",
                 "What the Crescendo does",
@@ -2416,8 +2412,7 @@ EmberforgeRunesArt = {
                 "While Sweeping Strikes is on you, each Beat you gain also strikes " ..
                         "another enemy within 8 yards of your target for 40% of your weapon " ..
                         "damage.",
-                "The Crescendo Wave hits up to 8 other enemies instead of 4, and deals " ..
-                        "20% more to them.",
+                "The Crescendo Wave deals 50% more to the other enemies it hits.",
                 "The Crescendo also makes its target bleed for 60% of its damage over 6 " ..
                         "sec.",
                 "After a Crescendo, your next Execute within 5 sec can be used at any " ..
@@ -2624,8 +2619,8 @@ EmberforgeRunesArt = {
                 "Heroic Strike and Cleave on the Condemned carve a Wound and give you " ..
                         "back 5 Rage.",
                 "The Sentence's axe deals 30% more.",
-                "The axe deals 10% more, and also strikes up to 4 other enemies within " ..
-                        "8 yards of the Condemned for 25% of its damage.",
+                "The axe deals 10% more, and also strikes every other enemy within 8 " ..
+                        "yards of the Condemned for 25% of its damage.",
                 "The Sentence also makes the Condemned bleed for 15% of the axe's " ..
                         "damage over 6 sec.",
                 "Each Bladestorm spin that hits the Condemned carves a Wound, and each " ..
@@ -2831,7 +2826,7 @@ EmberforgeRunesArt = {
                 "Your party's Aegis Wards are twice as large (15% of the Burden each).",
                 "Hammer of the Righteous adds 4.5% of your maximum health to every " ..
                         "Aegis Ward of yours still holding.",
-                "Avenger's Shield also hits 2 more enemies near its target, and its " ..
+                "Avenger's Shield also hits every other enemy near its target, and its " ..
                         "Burden damage is 60% higher.",
                 "Hand of Sacrifice's cooldown is 1 min shorter, and the Burden fills " ..
                         "50% faster while it lasts.",
@@ -3386,7 +3381,8 @@ EmberforgeRunesArt = {
                 "Your Lava Pool deals twice as much damage.",
                 "Enemies in your Lava Pool take 10% more Fire damage from you.",
                 "Your Flame Shock deals 60% more to enemies in your Lava Pool.",
-                "While your Lava Pool lasts, Chain Lightning jumps to 2 more enemies.",
+                "While your Lava Pool lasts, Chain Lightning jumps to every enemy in " ..
+                        "its reach.",
                 "Every 2 sec, if your Lava Pool burned 2 or more enemies that second, " ..
                         "it adds a Magma.",
             },
@@ -3649,8 +3645,7 @@ EmberforgeRunesArt = {
                         "power.",
                 "Eye Beam's overcharge lasts 2 sec longer: 4 sec in all.",
                 "Eye Beam's cooldown is 20 sec instead of 30.",
-                "Fel Barrage also hangs a Fel Glaive over up to 3 enemies within 30 " ..
-                        "yards.",
+                "Fel Barrage also hangs a Fel Glaive over every enemy within 30 yards.",
                 "For 5 sec after Fel Rush, your fel bolts deal 30% more.",
                 "Enemies hit by your Eye Beam take 20% more from your fel bolts for 8 " ..
                         "sec.",
@@ -3716,7 +3711,7 @@ EmberforgeRunesArt = {
                         "for 50% of its damage.",
                 "Unleashed resets Bind Spell School's cooldown, and binding a spell of " ..
                         "a different school gives you 2 Spellbound stacks.",
-                "Your Spellstrikes also hit up to 2 other enemies within 8 yards of the " ..
+                "Your Spellstrikes also hit every other enemy within 8 yards of the " ..
                         "target for 20% of their damage.",
                 "A Bound Spell that spends stacks deals damage as if your spell power " ..
                         "were 75% higher (140% of that bonus for an instant spell's spend, 200% " ..
@@ -3853,8 +3848,7 @@ EmberforgeRunesArt = {
                 "Clones stay 11 sec instead of 8.",
                 "Clones repeat your auto attacks, Backstabs and Hemorrhages for 130% of " ..
                         "their damage instead of 85%.",
-                "Each clone strike hits up to 4 other enemies for 35% instead of 2 for " ..
-                        "25%.",
+                "Each clone strike hits the other enemies for 35% instead of 25%.",
                 "Shadow Dance lasts 2 sec longer, and each Shadow Ambush during it " ..
                         "calls two clones.",
                 "Each clone called gives you 7 Energy.",
@@ -4044,8 +4038,8 @@ EmberforgeRunesArt = {
                 "Horn of Winter makes every Wraith at your side strike your target for " ..
                         "72% of a hurled Wraith's strike, and you keep them.",
                 "Frost Wraiths strike 40% harder.",
-                "A hurled Wraith bounces to 2 other enemies instead of 1, each for 40% " ..
-                        "of its strike instead of 25%.",
+                "A hurled Wraith bounces to every other enemy within 15 yards instead " ..
+                        "of one, each for 40% of its strike instead of 25%.",
                 "After bouncing, the Wraith strikes the coil's target again for 25% of " ..
                         "its strike.",
                 "Wraiths strike 60% harder at enemies below 35% health.",
@@ -4180,14 +4174,14 @@ EmberforgeRunesArt = {
                 "Arcane Shot loads a Bomb, once every 12 sec.",
                 "Every enemy a Bomb hits also bleeds for 30% of that damage over 6 sec.",
                 "Bombs deal 25% more to the enemy you throw them at.",
-                "Each Bomb also hits up to 4 other enemies within 8 yards of its target " ..
-                        "for 20% of its damage.",
+                "Each Bomb also hits every other enemy within 8 yards of its target for " ..
+                        "20% of its damage.",
                 "Each volley sets the ground under its target on fire for 6 sec: every " ..
-                        "second, up to 5 enemies within 6 yards take 3.5% of your attack power " ..
-                        "as Fire damage.",
+                        "second, every enemy within 6 yards takes 3.5% of your attack power as " ..
+                        "Fire damage.",
                 "Bombs deal 15% more to an enemy with your Serpent Sting on it, and " ..
-                        "each volley puts your Serpent Sting on its target and up to 4 other " ..
-                        "enemies within 8 yards.",
+                        "each volley puts your Serpent Sting on its target and every other " ..
+                        "enemy within 8 yards.",
                 "Every Bomb that bursts takes 2.5 sec off your traps and Black Arrow " ..
                         "instead of 1 sec.",
                 "Each Bomb deals 20% more for every other Bomb in the same volley (60% " ..

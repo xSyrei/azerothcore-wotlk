@@ -44,7 +44,7 @@ SLAM_WOUNDS = 2
 CRUEL_LESS = 5.0                # Cruel Strikes: Heroic Strike and Cleave on the Condemned, Rage less
 # Slot 2
 HEAVY_SENTENCE = 0.30
-PUBLIC_SHARE, PUBLIC_TARGETS, PUBLIC_MORE = 0.25, 4, 0.10
+PUBLIC_SHARE, PUBLIC_TARGETS, PUBLIC_MORE = 0.25, 1000, 0.10
 BLEEDING_SHARE, BLEEDING_S = 0.15, 6.0
 STEEL_SOONER = 30.0             # a Sentence, off Bladestorm's cooldown
 REACH_BELOW, REACH_MORE = 0.35, 0.60

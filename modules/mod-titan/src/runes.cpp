@@ -1379,7 +1379,7 @@ namespace
     // Lightning Rod (Earth Shock or Storm Lance marks its target 6 sec: Lightning Bolts at it 1 charge more),
     // Galvanize (3% more Nature damage a charge over 3), Storm Battery (a charge every 3 sec in combat). The
     // Release: Storm Lance (Earth Shock's place: a lance 30 yards long, 20% of power and 10% more of power a charge
-    // held on its target, a quarter of that to up to 4 others in its line; no charges spent), Chain Fulmination (20%
+    // held on its target, a quarter of that to the others in its line; no charges spent), Chain Fulmination (20%
     // more, and 30% of it to 2 more within 10 yards), Aftershock (40% of the Fulmination again over 6 sec), Overflow
     // (12 charges; Full Charge 75% more), Static Surge (5 charges or more released: the next Lightning Bolt instant).
     constexpr float BALL_ZAP = 0.1f, BALL_BURST = 0.38f, BALL_OTHERS = 0.5f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f;
@@ -1393,9 +1393,10 @@ namespace
     constexpr int32 LIGHTNING_ROD_MS = 6000, CONDUIT_AFTERSHOCK_MS = 6000;
     constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 1, MAELSTROM_CONDUIT_CHARGES = 2, LIGHTNING_ROD_CHARGES = 1;
     constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5;
-    // The tank and caster runes' area hits: no cap, every enemy in reach (their old caps' names kept as UNCAPPED).
+    // The runes' area hits: no cap, every enemy in reach (their old caps' names kept as UNCAPPED).
     constexpr std::size_t UNCAPPED = 1000;
-    constexpr std::size_t BALL_TARGETS = UNCAPPED, STORM_LANCE_TARGETS = UNCAPPED, CHAIN_FULMINATION_ARCS = 2;
+    constexpr std::size_t FORKED_ARCS = UNCAPPED;
+    constexpr std::size_t BALL_TARGETS = UNCAPPED, STORM_LANCE_TARGETS = UNCAPPED, CHAIN_FULMINATION_ARCS = UNCAPPED;
     constexpr uint32 NPC_BALL_LIGHTNING = 910128;
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
     constexpr uint32 LIGHTNING_SHIELD_FAMILY_FLAG = 0x400;      // SpellFamilyFlags0
@@ -1540,7 +1541,7 @@ namespace
     constexpr float RAKE_BEHIND = 2.0f, RAKE_BEYOND = 14.0f;
     constexpr float BLEED_SHARE = 0.3f;                         // of the wake's hit, every second
     constexpr int32 BLEED_TICKS = 4;
-    constexpr std::size_t WAKE_TARGETS = 6;
+    constexpr std::size_t WAKE_TARGETS = UNCAPPED;
     constexpr float SECOND_WIND_PCT = 1.0f;                     // of maximum health, an enemy the wake hits
 
     // The Dawnbound Crusader's modifiers: slot (0 Echo, 1 Light, 2 Grace) x 5 + choice (the rework: Dawnfire took
@@ -1584,7 +1585,7 @@ namespace
     // Dawnfire's strike as it lands (rune power doubles it); the heal of what it dealt is in rune power's healing
     // list (tripled), so it is stored as a third.
     constexpr float DAWNFIRE_DEALT = 2.0f;
-    constexpr std::size_t DAWNWAVE_TARGETS = 3, SUNBURST_TARGETS = 2;
+    constexpr std::size_t DAWNWAVE_TARGETS = UNCAPPED, DAWNWAVE_ALLIES = 3, SUNBURST_TARGETS = 2;
     constexpr int32 EARTHEN_OATH_MS = 4000, AFTERIMAGE_MS = 6000, OATH_MS = 2000, OATH_MOST_MS = 6000;
     constexpr uint32 SACRED_MS = 4000, DAWN_CHARGE_MS = 6000;
 
@@ -1636,19 +1637,19 @@ namespace
         MOD_NORTHERN_ENDURANCE, MOD_ICY_WOUND, MOD_COLD_RECOVERY, MOD_WINTERS_MENDING, MOD_GLACIAL_FLOW,
     };
 
-    // Howling North's tuning: Howling Blast marks up to 5 enemies it hits with Northwind for 18 sec, and the
+    // Howling North's tuning: Howling Blast marks every enemy it hits with Northwind for 18 sec, and the
     // Northwind gale shreds each marked enemy every second for 7% of attack power as Frost, 8% more for each stack of
     // Gale Force (the Hero's, 20 sec, up to 5). Obliterate and Frost Strike on a marked enemy whip the gale up a
     // stack, Icy Touch 2; Frost Strike there also deals 12% of attack power as Frost (the wind behind it). Obliterate
     // on a marked enemy at 5 stacks unleashes the Howling Storm: 100% of attack power as Frost on every marked enemy,
     // and the gale calms to no stacks. Chains of Ice on a marked enemy freezes the ground under it for 4 sec: 10% of
-    // the higher of spell power and attack power a second to up to 3 enemies.
+    // the higher of spell power and attack power a second to every enemy.
     constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_DOT_MS = 6000;
     constexpr uint32 NORTHWIND_WINDOW_MS = 500, GALE_EVERY_MS = 1000;
     constexpr uint8 GALE_MOST = 5, NORTH_STRIKE_WHIP = 1, NORTH_ICY_WHIP = 2;
     constexpr float GALE_AP = 0.07f, GALE_STACK = 0.08f, STORM_AP = 1.0f, NORTH_WIND_AP = 0.12f;
     constexpr float NORTH_FIELD_POWER = 0.1f, NORTH_FIELD_RADIUS = 6.0f, NORTHWIND_RANGE = 40.0f;
-    constexpr std::size_t NORTHWIND_TARGETS = 5, NORTH_FIELD_TARGETS = 3;
+    constexpr std::size_t NORTHWIND_TARGETS = UNCAPPED, NORTH_FIELD_TARGETS = UNCAPPED;
     // Its options: Glacial Edge (the gale 25% more), Rimeblade (Obliterate on a mark: a blade for 40% of attack
     // power, piercing up to 2 behind for half), Winter's Reach (Obliterate and Frost Strike whip 2), Eye of the Storm
     // (the storm 60% more), Rime Shards (each gale tick: 30% of it to one other enemy within 5 yards); Sharpened Wind
@@ -1664,7 +1665,7 @@ namespace
     constexpr float DECAYING_ICE = 1.4f, ENDURANCE_STRIKE = 1.5f, ICY_WOUND_SHARE = 0.3f, WINTERS_MENDING = 1.3f;
     constexpr float GLACIAL_FLOW = 1.5f;
     constexpr uint8 WINTERS_REACH_WHIP = 2, SHARPENED_WHIP = 4, HORN_WHIP = 2, COLD_RECOVERY_KEEP = 1;
-    constexpr std::size_t RIMEBLADE_PIERCES = 2;
+    constexpr std::size_t RIMEBLADE_PIERCES = UNCAPPED;
     constexpr int32 WINTERS_MENDING_MS = 6000, ENDURANCE_MS = 6000, ENDURANCE_SPEED_MS = 5000;
 
     // Trueshot's modifiers (its redesign): slot (0 Shot, 1 Mark, 2 Recovery) x 5 + choice.
@@ -1679,7 +1680,7 @@ namespace
     // Each Steady Shot and Arcane Shot that hits gives 1 Aim (5 at most, 20 sec, renewed by each); each Steady Shot
     // also takes 1 sec off Trueshot's cooldown. Trueshot spends all the Aim: the rune's own shot (ranged: the Hero's
     // crit, armor applies) for 100% of the ranged weapon's damage plus 70% of ranged attack power plus 25% of it an
-    // Aim, piercing up to 4 enemies behind its target (15 yards) for 20% of its hit. Its hit on their Hunter's Mark
+    // Aim, piercing every enemy behind its target (15 yards) for 20% of its hit. Its hit on their Hunter's Mark
     // target leaves Exposed Target (6 sec): their next Arcane Shot or Chimera Shot 20% more. Multi-Shot: the next
     // Trueshot within 8 sec a wider line and 20% more to the pierced. Silencing Shot: the next within 8 sec 30% of
     // ranged attack power as Arcane to its target.
@@ -1692,7 +1693,7 @@ namespace
     constexpr int32 TRUESHOT_EXPOSED_MS = 6000, AIM_MS = 20000, STEADY_CUT_MS = 1000;
     constexpr uint32 TRUESHOT_CHARGE_MS = 8000;
     // Its options: Piercing Shot (the pierce 40%), Wide Trajectory (always the wide line, up to 6, the pierced 50%
-    // more), Marked Ricochet (their marked target: 2 more within 8 yards, 30% of the hit), Scattered Aim (Multi-Shot
+    // more), Marked Ricochet (their marked target: the others within 8 yards, 30%), Scattered Aim (Multi-Shot
     // 2 Aim an enemy past the first, 4 at most; 7 held), Arcane Calibration (the payload also on every pierced enemy,
     // 75% of ranged attack power); Perfect Shot (25% more to its target), Marked Weakness (Exposed Target: the next 2
     // shots there 60% more), Arcane Arrow (the payload 110%), Venom Arrow (their Serpent Sting target: 40% of ranged
@@ -1704,7 +1705,7 @@ namespace
     constexpr float CALIBRATION_RAP = 0.75f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f, ARCANE_ARROW_POWER = 1.1f;
     constexpr float VENOM_ARROW_RAP = 0.4f, STEADY_AIM_RAP = 0.45f, DEADEYE_PER_AIM = 6.0f, EXECUTIONER_MORE = 1.5f;
     constexpr float FOLLOW_UP_MORE = 1.35f;
-    constexpr std::size_t WIDE_PIERCES = UNCAPPED, RICOCHETS = 2;
+    constexpr std::size_t WIDE_PIERCES = UNCAPPED, RICOCHETS = UNCAPPED;
     constexpr uint8 SCATTERED_AIM_EACH = 2, SCATTERED_AIM_MOST = 7, WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2;
     constexpr uint8 QUICK_RECOVERY_AIM = 2, STEADY_RECOVERY_SHOTS = 2;
     constexpr int32 FOLLOW_UP_MS = 6000, STEADY_RECOVERY_CUT_MS = 2000, STEADY_RECOVERY_MS = 15000;
@@ -1859,23 +1860,23 @@ namespace
     // The Crimson Tempo's tuning: Mortal Strike or Bloodthirst opens a Tempo for 8 sec (renewed by each). In it, each
     // of the Hero's melee abilities unlike the one before it adds a Beat (4 at most; 5% Physical damage each), a repeat
     // loses one. At 4 Beats Mortal Strike or Bloodthirst is a Crescendo: 150% more, and a Crescendo Wave of 57% of
-    // attack power for each Beat spent, to its target and up to 4 other enemies within 8 yards. Overpower's first in a
+    // attack power for each Beat spent, to its target and every other enemy within 8 yards. Overpower's first in a
     // Tempo adds 2 Beats; Whirlwind's first makes it 2 sec longer; Execute at 4 Beats releases the Wave at 50%.
     constexpr uint32 TEMPO_MS = 8000, QUICK_TEMPO_MS = 10000, TEMPO_WHIRL_MS = 2000, TEMPO_CHECK_MS = 500;
     constexpr uint8 TEMPO_BEATS = 4, FIFTH_BEATS = 5, OVERPOWER_BEATS = 2;
     constexpr int32 BEAT_PCT = 5, ENRAGED_BEAT_PCT = 6;
     constexpr float CRESCENDO = 2.5f, FIFTH_CRESCENDO = 2.9f, WAVE_AP = 0.57f, WAVE_RANGE = 8.0f;
     constexpr float EXECUTE_WAVE = 0.5f;
-    constexpr std::size_t WAVE_OTHERS = 4, THUNDERING_OTHERS = 8;
+    constexpr std::size_t WAVE_OTHERS = UNCAPPED;
     // Its options: Quickened Tempo (10 sec), Forgiving Rhythm (a repeat adds a Beat), Fifth Beat (5 Beats, 190%
     // more), Rending Beat (Rend 2 Beats, its ticks 20% harder in Tempo), Sweeping Rhythm (in Sweeping Strikes, each
-    // Beat strikes another enemy for 40% of a weapon swing); Thundering Crescendo (8 others, 20% more to them),
+    // Beat strikes another enemy for 40% of a weapon swing); Thundering Crescendo (50% more to the others),
     // Bloodied Crescendo (60% of the hit over 6 sec), Executioner's Crescendo (the next Execute within 5 sec at any
     // health, free, 80% more), Bladestorm Finale (Bladestorm at full Beats spends them: each spin 25% more and a Wave
     // at 40%), Overpowering Crescendo (Overpower ready, as after a dodge); Battle Trance (20 Rage), Second Wind (3% of
     // maximum health), Lingering Tempo (1 Beat left, 15 sec apart), Enraged Cadence (6% a Beat in Death Wish, 15 sec
     // off its cooldown a Crescendo), Victorious Cadence (Victory Rush for 10 sec).
-    constexpr float RENDING_BEAT = 1.2f, SWEEPING_SHARE = 0.4f, SWEEPING_RANGE = 8.0f, THUNDERING_MORE = 1.2f;
+    constexpr float RENDING_BEAT = 1.2f, SWEEPING_SHARE = 0.4f, SWEEPING_RANGE = 8.0f, THUNDERING_MORE = 1.5f;
     constexpr float BLOODIED_SHARE = 0.6f, EXECUTIONERS_MORE = 1.8f, BLADESTORM_MORE = 1.25f, BLADESTORM_WAVE = 0.4f;
     constexpr float TEMPO_SECOND_WIND_PCT = 3.0f * RUNE_THIRD;    // rune power triples it
     constexpr int32 BLOODIED_MS = 6000, EXECUTIONERS_MS = 5000, BATTLE_TRANCE_RAGE = 200, VICTORIOUS_MS = 10000;
@@ -1901,7 +1902,7 @@ namespace
     constexpr float WOUND_PCT = 3.0f, DEEP_CUTS_PCT = 5.0f, AXE_AP = 0.7f, CONDEMNED_EXECUTE_PCT = 20.0f;
     // Its options: Deep Cuts (5% a Wound), Patient Blade (7, 5 below 20%), Rending Cuts (Rend 15% harder a Wound),
     // Measured Slam (Slam 2), Cruel Strikes (Heroic Strike and Cleave a Wound and 5 Rage back); Heavy Sentence (30%
-    // more), Public Execution (10% more, 25% of it to up to 4 others within 8 yards), Bleeding Sentence (15% over 6
+    // more), Public Execution (10% more, 25% of it to the others within 8 yards), Bleeding Sentence (15% over 6
     // sec), Sentence of Steel (Bladestorm's spins carve, a Sentence 30 sec off its cooldown), Final Sentence (60% more
     // below 35% health); Blood Price (20 Rage), Grim Resolve (4% of maximum health), Open Wounds (1 Wound left),
     // Berserker's Oath (Berserker Rage 2 Wounds and 10 Rage), Wrathful Oath (Mortal Strike 3 in Death Wish, a Sentence
@@ -1913,7 +1914,7 @@ namespace
     constexpr int32 BLEEDING_SENTENCE_MS = 6000, CRUEL_RAGE = 50, BLOOD_PRICE_RAGE = 200, BERSERKER_RAGE_GAIN = 100;
     constexpr int32 STEEL_SOONER_MS = 30000, WRATHFUL_OATH_SOONER_MS = 10000;
     constexpr uint8 BERSERKER_WOUNDS = 2, WRATHFUL_WOUNDS = 3;
-    constexpr std::size_t PUBLIC_TARGETS = 4;
+    constexpr std::size_t PUBLIC_TARGETS = UNCAPPED;
 
     // The Venomweaver's modifiers: slot (0 Venom, 1 Burst, 2 Recovery) x 5 + choice.
     enum VenomModifier : uint8
@@ -1942,7 +1943,7 @@ namespace
     constexpr float POISON_BOMB_RANGE = 8.0f;
     constexpr uint8 VENOM_STRIKE_TOXIN = 2, POISON_BOMB_TICKS = 6, DOSAGE_DOSES = 5;
     constexpr uint32 POISON_BOMB_MS = 6000, POISON_BOMB_TICK_MS = 1000;
-    constexpr std::size_t VENOM_STRIKE_TARGETS = 20, POISON_BOMB_TARGETS = 20;
+    constexpr std::size_t VENOM_STRIKE_TARGETS = UNCAPPED, POISON_BOMB_TARGETS = UNCAPPED;
     // Its options: Virulent Coating (a Deadly Poison dose 2), Mutilating Venom (Mutilate 2), Shivved Venom (Shiv 5),
     // Seeping Venom (Deadly Poison's ticks 1 each), Cruel Venom (1.5% more Nature damage from the Hero a Toxin);
     // Lethal Dose (15% more), Clinging Cloud (the cloud coats its own target too), Pandemic (half the Toxin burst,
@@ -1956,7 +1957,7 @@ namespace
     constexpr float LEECHING_SHARE = 0.1f * RUNE_THIRD, VENOM_DAMAGE_POWER = 2.0f;     // the burst as dealt: x2
     constexpr uint32 VENOM_RUSH_ENERGY = 5;
     constexpr int32 COLD_VENOM_SOONER_MS = 15000, ENVENOMED_BLADES_MS = 6000;
-    constexpr std::size_t VENOM_CLOUD_TARGETS = 20;
+    constexpr std::size_t VENOM_CLOUD_TARGETS = UNCAPPED;
     // Deadly Poison's damage over time, by rank: the cloud's dose (the best for the Hero's level).
     constexpr std::array<uint32, 9> VENOM_DEADLY_RANKS = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
         57970 };
@@ -1975,12 +1976,12 @@ namespace
     // Nightmantle of 6 sec at 5 Shades, the only way to Ambush in combat but Vanish: an Ambush once a fight.) Each
     // Ambush calls a Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first
     // called mirrors the Ambush for 240% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs,
-    // Hemorrhages and Eviscerates on its enemy for 85%, and cuts up to 2 other enemies within 5 yards of it for 25% of
+    // Hemorrhages and Eviscerates on its enemy for 85%, and cuts every other enemy within 5 yards of it for 25% of
     // that, as Shadow. An Ambush from Stealth or Vanish calls two; Shadowstep gathers 2 Shades and the clones step to
     // its target.
     constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, SHADOWSTEP_SHADES = 2, AMBUSH_SHADES = 3;
     constexpr int32 SHADE_MS = 30000, CLONE_MS = 8000;
-    constexpr std::size_t NIGHT_CLONES = 3, CLONE_SWEEP_TARGETS = 2;
+    constexpr std::size_t NIGHT_CLONES = 3, CLONE_SWEEP_TARGETS = UNCAPPED;
     constexpr float CLONE_AMBUSH = 2.4f, CLONE_SHARE = 0.85f, CLONE_SWEEP = 0.25f, CLONE_SWEEP_RANGE = 5.0f;
     constexpr float CLONE_BEHIND = 1.5f;
     constexpr uint32 NPC_SHADOW_CLONE = 913680;
@@ -1996,7 +1997,7 @@ namespace
     constexpr uint8 DEEP_SHADES = 8;
     constexpr int32 FADING_SOONER_MS = 30000;
     constexpr uint8 QUICK_SHADES = 3;
-    constexpr std::size_t UMBRAL_TARGETS = 4;
+    constexpr std::size_t UMBRAL_TARGETS = UNCAPPED;
     constexpr float MIRROR_EDGE = 1.3f, UMBRAL_SHARE = 0.35f, NIGHTS_EDGE = 1.4f, EXECUTIONERS_SHADE = 2.0f;
     constexpr uint32 SHADOWS_FUEL_ENERGY = 7;
 
@@ -2266,7 +2267,7 @@ namespace
     // of maximum health), Consecrated Burden (a Consecration tick 0.25% an enemy, 1% at most), Judged Burden (a
     // Judgement 5%); Lasting Aegis (22 sec, 5% more), Bulwark of Faith (the Hero's 7% larger, the party's half),
     // Shared Aegis (the party's twice), Righteous Echo (Hammer of the Righteous adds 1.5% of maximum health to every
-    // ward holding), Avenger's Return (2 more enemies, the strike 60% more); Hand of the Sworn (Hand of Sacrifice 1
+    // ward holding), Avenger's Return (all near it, the strike 60% more); Hand of the Sworn (Hand of Sacrifice 1
     // min sooner, 50% more Burden in it), Divine Guardian (Divine Protection 1 min sooner, each party member a ward of
     // 5% of maximum health, three times as fast), Righteous Intercession (Righteous Defense 5%, its target 6% less for
     // 6 sec), Sanctified Oath (the Oath's damage 35% lower, its Burden whole), Unbroken Vow (the Hero's ward used up:
@@ -2278,7 +2279,7 @@ namespace
     constexpr float INTERCESSION_PCT = 5.0f, INTERCESSION_LESS = 0.94f, SANCTIFIED_LESS = 0.65f, VOW_PCT = 3.0f;
     constexpr float AVENGERS_RETURN_RANGE = 10.0f;
     constexpr int32 LASTING_MS = 22000, INTERCESSION_MS = 6000, HAND_SOONER_MS = 60000, GUARDIAN_SOONER_MS = 60000;
-    constexpr std::size_t RETURN_MORE = 2;
+    constexpr std::size_t RETURN_MORE = UNCAPPED;
 
     // The Ashen Pyre's modifiers: slot (0 Kindling, 1 Collapse, 2 Ash) x 5 + choice.
     enum PyreModifier : uint8
@@ -2291,7 +2292,7 @@ namespace
     // The Ashen Pyre's tuning (61_AshenPyre.md). Immolate raises the Pyre on its enemy while it lasts (one: Immolate
     // elsewhere moves it, Cinders and all). Incinerate or Shadow Bolt on it adds a Cinder (5 at most). Every 2 sec it
     // burns its enemy for 5% of the Hero's spell power a Cinder. Conflagrate there collapses it: 50% of spell power and
-    // 40% a Cinder to it, 30% of that to up to 4 other enemies within 8 yards; the Cinders spent, the Immolate kept.
+    // 40% a Cinder to it, 30% of that to every other enemy within 8 yards; the Cinders spent, the Immolate kept.
     // Chaos Bolt there adds 2, Soul Fire 3; Shadowburn collapses it at 70%.
     constexpr uint8 CINDERS_MOST = 5, CHAOS_CINDERS = 2, SOUL_FIRE_CINDERS = 3;
     constexpr float PYRE_BURN_POWER = 0.05f, COLLAPSE_BASE = 0.5f, COLLAPSE_PER_CINDER = 0.4f, COLLAPSE_SPLASH = 0.3f;
@@ -2324,7 +2325,7 @@ namespace
 
     // The Soul Harvest's tuning (79_SoulHarvest.md). Every tick of the Hero's Corruption or Unstable Affliction on
     // any enemy harvests a Soul Fragment (10 at most, on the Hero); each tick of their Drain Soul reaps up to 4: a
-    // Soul Reap each on its target, 31% of their Shadow spell power, and 15% of it to up to 4 others within 8 yards.
+    // Soul Reap each on its target, 31% of their Shadow spell power, and 15% of it to the others within 8 yards.
     // Haunt harvests 2.
     constexpr uint8 SOULS_MOST = 10, DRAIN_REAP = 4, HAUNT_HARVEST = 2;
     constexpr float SOUL_REAP_POWER = 0.31f, SOUL_REAP_SPLASH = 0.15f, SOUL_REAP_RANGE = 8.0f;
@@ -2334,7 +2335,7 @@ namespace
     // (Haunt 5); Ravenous Reaping (30% more), Soul Rend (the others 45%), Final Harvest (twice below 35% health),
     // Haunting Reap (Haunt reaps them all, 30% more each), Shadow Reaping (Shadow Bolt reaps 2); Gathered Souls (1%
     // more Shadow damage a Fragment reaped for 12 sec, 10% at most), Soul Echo (again 2 sec on at 35%), Wailing Souls
-    // (every 5th reaped: 30% of spell power to up to 5 within 10 yards), Tormented Souls (30% more over 6 sec),
+    // (every 5th reaped: 30% of spell power to all within 10 yards), Tormented Souls (30% more over 6 sec),
     // Soul Trance (every 3 reaped: the next Shadow Bolt instant and 50% stronger).
     constexpr uint8 BOUNTIFUL_HARVEST = 2, SIPHONING_HARVEST = 2, UNSTABLE_HARVEST = 2, HAUNTED_HARVEST = 5;
     constexpr uint8 SHADOW_REAP = 2, WAILING_EVERY = 5, TRANCE_EVERY = 3;
@@ -2370,7 +2371,7 @@ namespace
     // leaves 2 over the target); Fel Bombardment (the others 75%), Searing Bolts (25% more over 4 sec), Focused Fire
     // (30% more on an enemy alone), Volatile Glaives (a glaive running out: 15% of attack power within 8 yards),
     // Searing Gaze (Eye Beam's ticks 8% of attack power more); Lasting Overcharge (2 sec longer), Chaos Gaze (Eye
-    // Beam 20 sec), Barrage Glaives (Fel Barrage throws one at up to 3 enemies within 30 yards), Momentum (after Fel
+    // Beam 20 sec), Barrage Glaives (Fel Barrage throws one at each enemy within 30 yards), Momentum (after Fel
     // Rush the bolts 30% more for 5 sec), Burning Gaze (Eye Beam's enemies take 20% more from them for 8 sec).
     constexpr uint8 RICOCHET_GLAIVES_MOST = 5, VENGEFUL_GLAIVES = 2;
     constexpr uint32 LINGERING_GLAIVE_MS = 10000, DEMONIC_BOLT_MS = 500, LASTING_OVERCHARGE_MS = 2000;
@@ -2380,7 +2381,7 @@ namespace
     constexpr float FEL_MOMENTUM_MORE = 1.3f;
     constexpr float BURNING_GAZE_MORE = 1.2f, BARRAGE_GLAIVES_RANGE = 30.0f;
     constexpr int32 SEARING_BOLTS_MS = 4000;
-    constexpr std::size_t BARRAGE_GLAIVES = 3;
+    constexpr std::size_t BARRAGE_GLAIVES = UNCAPPED;
 
     // The Spellblade's modifiers: slot (0 Steel, 1 Spell, 2 Bond) x 5 + choice.
     enum SpellbladeModifier : uint8
@@ -2431,7 +2432,7 @@ namespace
     // Blinkstep (movement abilities 3), Tempered Store (0.75 sec a stack, 1 at 10 or more), Lingering Charge (40
     // sec; Unleashed leaves 5). Spell: Steelcaster (a Bound Spell that spends stacks, 100% of the attack power
     // more), Spell Echo (Unleashed again 1 sec later at 50%), Rebind (Unleashed resets Bind Spell School; another
-    // school bound: 2 stacks), Spellcleave (the Spellstrikes 30% to 2 more within 8 yards), Spellweaver (a Bound
+    // school bound: 2 stacks), Spellcleave (the Spellstrikes 30% to all within 8 yards), Spellweaver (a Bound
     // Spell that spends stacks, as if the spell power were 75% more). Both by the cast's own multipliers.
     // Bond: Battle Tempo (a spend: swings 20% faster for 6 sec), Spellsurge (a stack spent: the Spellstrikes 4%
     // stronger for 10 sec, 40% at most), Elemental Rhythm (Unleashed in another school than the last: 30% more),
@@ -2444,7 +2445,7 @@ namespace
     constexpr float SURGE_MOST = 0.4f, RHYTHM_MORE = 1.3f, WARDING_SHARE = 0.3f, SIPHON_SHARE = 0.1f;
     constexpr uint32 ECHO_MS = 1000, SURGE_MS = 10000;
     constexpr int32 WARDING_MS = 10000;
-    constexpr std::size_t SPELLCLEAVE_OTHERS = 2;
+    constexpr std::size_t SPELLCLEAVE_OTHERS = UNCAPPED;
 
     // The Silver Aegis's modifiers: slot (0 Ward, 1 Vigil, 2 Penance) x 5 + choice.
     enum SilverModifier : uint8
@@ -2613,7 +2614,7 @@ namespace
     // Lava Burst's target), Surging Magma (the next 2 Chain Lightnings or Lightning Bolts instant), Aftershock (2 sec
     // later 35% again), Flowing Lava (Lava Burst 3 sec sooner: its marker's own); Searing Pool (twice as hard),
     // Obsidian Pool (10% more of the Hero's Fire damage taken there), Shocking Pool (their Flame Shock 60% more
-    // there), Conductive Pool (Chain Lightning 2 more targets while it burns: the buff's own), Heartfire Pool (every 2
+    // there), Conductive Pool (Chain Lightning jumps uncapped while it burns: the buff's own), Heartfire Pool (every 2
     // sec it burns 2 or more, a Magma).
     constexpr uint8 OVERCHARGE_MAGMA = 3, EARTHEN_MAGMA = 3, FULGURITE_MAGMA = 2, HEARTFIRE_AT = 2, HEARTFIRE_EVERY = 2;
     constexpr float VIOLENT_ERUPTION = 1.3f, MOLTEN_CORE_MORE = 1.6f, MAGMA_AFTERSHOCK_SHARE = 0.35f;
@@ -2633,7 +2634,7 @@ namespace
     // by its enemy for 15 sec (6 out at most: a new one sends the oldest home); every 2 sec each throws a Fel
     // Firebolt at the Hero's target (its own enemy when they have none) for 11% of their Fire spell power. Soul Fire
     // casts 1 sec faster an imp out (5 at most), and as it lands every imp implodes on its target for 55% of spell
-    // power, 35% of that to up to 4 other enemies within 8 yards; the imps gone. Chaos Bolt calls 2; in
+    // power, 35% of that to every other enemy within 8 yards; the imps gone. Chaos Bolt calls 2; in
     // Metamorphosis, Shadow Bolt and Incinerate 2.
     constexpr uint32 NPC_WILD_IMP = 913740, NPC_LEGION_FELGUARD = 913741;
     constexpr uint8 LEGION_MOST = 6, CHAOS_IMPS = 2;
@@ -2671,7 +2672,7 @@ namespace
     // The Penitent Flame's tuning (75_PenitentFlame.md). Holy Fire lights the Penitent Flame on its enemy for 12 sec
     // (one: Holy Fire elsewhere moves it, its Fervor gone). Each Smite on it adds a Fervor (5 at most) and renews it.
     // Every second it burns its enemy for 4% of the Hero's Holy spell power and 4% more a Fervor. Holy Fire on it
-    // absolves it first: 50% of spell power and 40% a Fervor to it, 25% of that to up to 4 others within 8 yards; the
+    // absolves it first: 50% of spell power and 40% a Fervor to it, 25% of that to the others within 8 yards; the
     // new Flame without Fervor. Each Penance bolt on it adds a Fervor.
     constexpr uint8 FERVOR_MOST = 5;
     constexpr float PENITENT_BURN = 0.04f, PENITENT_BURN_PER = 0.04f, ABSOLVE_BASE = 0.5f, ABSOLVE_PER = 0.4f;
@@ -2764,13 +2765,13 @@ namespace
     // Its options: Hungering Dead (a critical coil's Wraith twice), Plague Wraiths (Shadow Wraiths 15% more, 12% of
     // the strike to every other enemy within 8 yards), Restless Dead (every 4 sec each waiting Wraith 15% at their
     // target), Horn of the Dead (Horn of Winter: each waiting Wraith 50% at their target, kept), Frozen Wraiths (Frost
-    // 40% more); Long Ricochet (2 others, 40%), Rebound (25% of the strike again on the target), Reaper's Coil (60%
+    // 40% more); Long Ricochet (all others, 40%), Rebound (25% of the strike again on the target), Reaper's Coil (60%
     // more under 35% health), Festering Coil (12% more a disease of theirs on the enemy), Decaying Ricochet (60% more
     // in their Death and Decay); Bitter Frost (a Frost Wraith's strike 30% again over 6 sec), Soul Harvest (each strike 2%
     // Frost and Shadow damage, 10% at most, 10 sec), Wraith Bomb (every 5th hurled: 35% to every enemy within 8 yards),
     // Necrotic Mark (10% more of their Frost and Shadow taken, 8 sec), Legion of the Dead (Death and Decay: each
     // waiting Wraith 35% at every enemy in it, kept).
-    constexpr uint8 LONG_RICOCHETS = 2, WRAITH_BOMB_EVERY = 5;
+    constexpr uint8 WRAITH_BOMB_EVERY = 5;
     constexpr float PLAGUE_WRAITHS_MORE = 1.15f, PLAGUE_WRAITHS_SPLASH = 0.12f, WRAITH_NEAR = 8.0f;
     constexpr float RESTLESS_DEAD_POWER = 0.15f, HORN_OF_THE_DEAD_POWER = 0.5f, FROZEN_WRAITHS_MORE = 1.4f;
     constexpr float LONG_RICOCHET_SHARE = 0.4f, REBOUND_SHARE = 0.25f, REAPERS_COIL_MORE = 1.6f;
@@ -2892,9 +2893,9 @@ namespace
     // Its options: Packed Powder (a Fire trap or Black Arrow 3), Black Powder (50% more on their Black Arrow's enemy),
     // Serpent Powder (Serpent Sting on an enemy without it: 1), Clipped Fuse (Wing Clip 1, once every 12 sec), Primed
     // Shells (Arcane Shot 1, once every 12 sec); Shrapnel Bomb (30% of a burst again over 6 sec), Heavy Charge (25%
-    // more to the enemy thrown at), Wide Blast (up to 4 others within 8 yards, 20%), Napalm (6 sec of burning ground
-    // where a volley bursts: 3.5% of attack power a second to up to 5 within 6 yards), Serpent Bomb (15% more on their
-    // Serpent Sting's enemy; a volley renews the sting there and lays it on up to 4 within 8 yards); Chain Reaction
+    // more to the enemy thrown at), Wide Blast (the others within 8 yards, 20%), Napalm (6 sec of burning ground
+    // where a volley bursts: 3.5% of attack power a second to all within 6 yards), Serpent Bomb (15% more on their
+    // Serpent Sting's enemy; a volley renews the sting there and lays it on all within 8 yards); Chain Reaction
     // (2.5 sec a burst), Cluster Volley (20% more a Bomb for every other in its volley), Trapper's Ambush (a trap of
     // theirs springing: a free Bomb at 50% on the enemy that sprang it), Powder Keg (a volley of 3 or more: one more),
     // Last Rites (50% more on an enemy below 35% health).
@@ -2905,7 +2906,8 @@ namespace
     constexpr float LAST_RITES_BELOW = 35.0f;
     constexpr int32 SHRAPNEL_MS = 6000, CHAIN_REACTION_MS = 2500;
     constexpr uint32 CLIPPED_FUSE_MS = 12000, PRIMED_SHELLS_MS = 12000, NAPALM_MS = 6000, NAPALM_TICK_MS = 1000;
-    constexpr std::size_t WIDE_BLAST_OTHERS = 4, NAPALM_TARGETS = 5, SERPENT_BOMB_OTHERS = 4;
+    constexpr std::size_t WIDE_BLAST_OTHERS = UNCAPPED, NAPALM_TARGETS = UNCAPPED, SERPENT_BOMB_OTHERS = UNCAPPED;
+    constexpr std::size_t LONG_RICOCHETS = UNCAPPED;
 
     // The Fel Tempest's modifiers: slot (0 Storm, 1 Fury, 2 Wake) x 5 + choice.
     enum FelTempestModifier : uint8
@@ -3002,7 +3004,7 @@ namespace
     constexpr std::size_t SCREAM_TARGETS = UNCAPPED;
     // The Extended Options: each distinct damage over time of the Hero's on an echo's target, 5% more (5 at most).
     // Its interactions: a barrage ending on their Shadow Word: Pain target leaves a patch, 18% of spell power a
-    // second to up to 5 enemies for 4 sec (renewed); one barrage bolt of each echo also strikes another of their
+    // second to every enemy for 4 sec (renewed); one barrage bolt of each echo also strikes another of their
     // Corruption targets within 8 yards for half. New options: Following Shadows 15% more (the echoes follow the
     // Hero), Haunted Ground 20% more and 10 yards farther (they stay), Possession 20% more (each keeps to and follows
     // its own target), Plague Sermon (barrage bolts on their Corruption target 20% more), Moonlit Congregation (a
@@ -3073,7 +3075,7 @@ namespace
     };
 
     // The Spectral Blade's tuning: Eviscerate's phantom strikes for 290% of its damage, 0.6 sec later; it cannot
-    // crit and triggers nothing (a spell of its own). Its strike sweeps up to 2 other enemies within 8 yards for 30%
+    // crit and triggers nothing (a spell of its own). Its strike sweeps every other enemy within 8 yards for 30%
     // of it (Shadow Cleave: 3 for 40%). Each phantom's strike: Phantom Rush, Energy regenerating twice as fast for
     // 8 sec.
     constexpr uint32 PHANTOM_RUSH_MS = 8000;
@@ -3083,7 +3085,7 @@ namespace
     constexpr uint32 PHANTOM_DELAY_MS = 600, QUICK_DEATH_MS = 100, PATIENT_KILLER_MS = 2000, CUT_SPACING_MS = 200;
     constexpr uint32 CUTS = 3;
     constexpr int32 OPEN_WOUND_MS = 4000, OPEN_WOUND_TICKS = 4, VANISHING_ACT_MS = 3000;
-    constexpr std::size_t CLEAVE_TARGETS = 3, SWEEP_TARGETS = 2;
+    constexpr std::size_t CLEAVE_TARGETS = UNCAPPED, SWEEP_TARGETS = UNCAPPED;
     // Its interactions: a Backstab hit marks its target for 6 sec, the phantom spending it for 25% more (Marked for
     // Murder 40%); the phantom's hit makes the next Sinister Strike 10 Energy cheaper (6 sec); on the Hero's Shadow
     // Word: Pain target, Phantom Wound: 20% of it over 6 sec. New options: Frost Phantom (their Frost Fever target:
@@ -3107,7 +3109,7 @@ namespace
     };
 
     // The Wild Hunt's tuning: a Spectral Beast bites its prey every 1.5 sec for 11% of the Hero's ranged attack
-    // power and tears up to 2 other enemies within 5 yards of it for 90% as much, for 10 sec (a Kill Command's or
+    // power and tears every other enemy within 5 yards of it for 90% as much, for 10 sec (a Kill Command's or
     // a Multi-Shot's, one at each enemy it hits) or 4 sec (Bestial Wrath's: one a second while it lasts); 8 out at
     // most. Its prey dead, it hunts on: the Hero's target, else the nearest enemy. In Bestial Wrath, Kill Command
     // comes back in 5 sec.
@@ -3117,7 +3119,7 @@ namespace
     constexpr uint32 FAREWELL_BITES = 4;
     constexpr float BITE_RAP = 0.11f, RAVAGER_SHARE = 0.9f, BEAST_RANGE = 40.0f, RAVAGER_RADIUS = 5.0f;
     constexpr std::size_t RAVAGER_TARGETS = UNCAPPED;
-    // Its options: Alpha Predator (bites and tears 25% harder), Pack Ravager (the tear up to 3 for 80%), Ghostfang
+    // Its options: Alpha Predator (bites and tears 25% harder), Pack Ravager (8 yards, 100%), Ghostfang
     // (each bite and tear a refreshing bleed of 10% of it a second, 4 sec), Marked Alpha (the marked target 50% more
     // instead of 15%), Frostfang (their Frost Fever target: 2.5% of ranged attack power as Frost a bite); Fixed Prey
     // (the first prey 20% more), Long Hunt (14 sec; Bestial Wrath's 6), Scattering Volley (Multi-Shot up to 4: its
@@ -3175,7 +3177,7 @@ namespace
     constexpr float SIPHON_MORE = 1.25f, PERFECT_ECHO_SHARE = 1.5f, OVERDRAW_HEALTH_FLOOR = 35.0f;
     constexpr int32 LONG_UNBOUND_MS = 15000;
     constexpr uint32 LAST_RESERVE_EVERY_MS = 20000, MIND_RUSH_MS = 5000, SIPHON_MOST = 5;
-    constexpr std::size_t ECHOING_TARGETS = 2;
+    constexpr std::size_t ECHOING_TARGETS = UNCAPPED;
 
     // The Splintered Crown's modifiers (its third rework kept the second's, Brittle become Shatter): slot (0 Formation,
     // 1 Winter, 2 Arctic Force) x 5 + choice.
@@ -3236,7 +3238,7 @@ namespace
     // Ascension, 8 sec (Long 12; Endless +1 an instant, 6 at most); Phoenix Flight 10 yards ahead, 60% to every enemy
     // within 3 yards of its path; Rebirth 100% to every enemy within 10 yards as it ends.
     constexpr uint8 STRIKE_CHARGES = 2, THIRD_TALON_CHARGES = 3, STRIKE_FLAMES = 2, FLAMES_MOST = 4;
-    constexpr uint8 ASCEND_AT = 6, SWIFT_ASCEND_AT = 4, CLEAVE_OTHERS = 2;
+    constexpr uint8 ASCEND_AT = 6, SWIFT_ASCEND_AT = 4;
     constexpr uint32 STRIKE_RECHARGE_MS = 12000, FIREBALL_CUT_MS = 2000, ASCENSION_MS = 8000, LONG_ASCENSION_MS = 12000;
     constexpr uint32 ENDLESS_STEP_MS = 1000, ENDLESS_MOST_MS = 6000, HOT_SCORCH_EVERY_MS = 10000;
     constexpr uint32 PHOENIX_MAX_MS = 8000, REPATH_MS = 300, TWIN_DELAY_MS = 250;
@@ -3252,7 +3254,8 @@ namespace
     constexpr float PHOENIX_DROP = 8.0f, PHOENIX_BEHIND = 2.0f, PHOENIX_SIDE = 2.0f;
     constexpr float SCORCH_SPACING = 3.0f, SCORCH_HALF_WIDTH = 1.5f, SCORCH_REACH = 60.0f;
     constexpr std::size_t IMPACT_TARGETS = UNCAPPED, REBIRTH_TARGETS = UNCAPPED, FLIGHT_TARGETS = UNCAPPED;
-    constexpr std::size_t SCORCH_TARGETS = UNCAPPED, NEST_TARGETS = UNCAPPED, LIVING_FLAMES_TARGETS = 2;
+    constexpr std::size_t SCORCH_TARGETS = UNCAPPED, NEST_TARGETS = UNCAPPED, LIVING_FLAMES_TARGETS = UNCAPPED;
+    constexpr std::size_t CLEAVE_OTHERS = UNCAPPED;
     constexpr int32 PHOENIX_BURN_MS = 6000;
     constexpr float PHOENIX_BURN_POWER = 0.3f, BURNING_PYROBLAST = 1.5f;
 
@@ -3370,7 +3373,7 @@ namespace
     // Frostbolt on an owl's victim before it dives, a burst of 25% of spell power on it and 2 more within 6 yards),
     // Lunar Guidance (on their Moonfire target 15% more, 4 sec longer, 8 at most), Command the Hunt (Arcane Shot or
     // Aimed Shot on the marked target with an owl out: 25% of spell power, 6 sec apart), Sun and Moon (the return
-    // strike also 15% to up to 4 within 6 yards), Hunter's Pursuit (an owl on the marked target lays Exposed Prey, 4
+    // strike also 15% to all within 6 yards), Hunter's Pursuit (an owl on the marked target lays Exposed Prey, 4
     // sec apart; their next Starfire there spends it for 25% more, or Arcane, Aimed or Steady Shot for 50% of spell
     // power), Elune's Chosen (every second owl dives twice, 0.5 sec apart). The rework's Frostfeather strikes again
     // 1 sec later for 20% as Frost; Twilight Hunt's Wrath on Moonlit Prey also calls an owl, 65% of the Wrath.
@@ -3395,9 +3398,9 @@ namespace
     };
 
     // Astral Convergence's tuning (its rework, the druid family's AoE rune): Wrath leaves Sunlight (18 sec);
-    // Starfire on it collides for 100% of the Hero's Arcane spell power, and 90% of that on up to 4 others within 8
+    // Starfire on it collides for 100% of the Hero's Arcane spell power, and 90% of that on the others within 8
     // yards, and leaves Moonlight (18 sec); Wrath on Moonlight flares for 40% of their Nature spell power, and 75% of
-    // that on up to 4 others within 8 yards, and leaves fresh Sunlight. 5 enemies marked at most. Its interactions:
+    // that on the others within 8 yards, and leaves fresh Sunlight. 5 enemies marked at most. Its interactions:
     // a collision on the Hero's Moonfire target hits one more within 8 yards for 40% of it; a flare extends their
     // Insect Swarm 2 sec (6 sec at most an application); a Lightning Bolt spends Moonlight for a flare of 75%, no
     // Sunlight after (6 sec a target).
@@ -3472,7 +3475,7 @@ namespace
     constexpr float PISTOL_AP = 1.1f, HEAVY_CALIBER = 1.4f, GUNSLINGER_SHARE = 0.65f, SCATTER_SHARE = 0.5f;
     constexpr float LOADED_STEEL = 1.15f, POWDER_AND_STEEL = 1.3f, LOADED_STEEL_SPLASH = 0.4f, MARKED_SHOT = 1.25f;
     constexpr float EVISCERATE_STEP = 0.1f, EVISCERATE_MOST = 0.5f, EYES_STEP = 0.15f, EYES_MOST = 0.75f;
-    constexpr float POWDER_AP = 0.2f, POWDER_SP = 0.2f, FLAME_PISTOL = 1.35f;
+    constexpr float POWDER_AP = 0.2f, POWDER_SP = 0.2f, FLAME_PISTOL = 1.6f;
     // Loaded Powder: a Fire Blast loads 2 explosions instead of 1, waiting 16 sec instead of 8.
     constexpr uint8 LOADED_POWDER_LOADS = 2;
     constexpr int32 LOADED_POWDER_MS = 16000;
@@ -3480,13 +3483,13 @@ namespace
     constexpr float ARCANE_POWDER = 1.25f;
     constexpr float SWEEPING_RADIUS = 5.0f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
     constexpr float POWDER_RADIUS = 8.0f, FROZEN_POWDER_RADIUS = 6.0f;
-    constexpr std::size_t SCATTER_TARGETS = 3, POWDER_TARGETS = 3, FLAME_PISTOL_TARGETS = 5;
-    constexpr std::size_t FROZEN_POWDER_TARGETS = 3;
+    constexpr std::size_t SCATTER_TARGETS = UNCAPPED, POWDER_TARGETS = UNCAPPED;
+    constexpr std::size_t FROZEN_POWDER_TARGETS = UNCAPPED;
     // Broadside (35 Energy, 12 sec, a finishing move): 3 pistol blasts 0.25 sec apart, each 45% of attack power
-    // plus 7% a combo point to its target and up to 7 more within 8 yards (its tooltip shows each point's).
+    // plus 7% a combo point to its target and all others within 8 yards (its tooltip shows each point's).
     constexpr uint32 BROADSIDE_BLASTS = 3, BROADSIDE_SPACING_MS = 250;
     constexpr float BROADSIDE_AP = 0.45f, BROADSIDE_AP_PER_POINT = 0.07f, BROADSIDE_RADIUS = 8.0f;
-    constexpr std::size_t BROADSIDE_TARGETS = 8;
+    constexpr std::size_t BROADSIDE_TARGETS = UNCAPPED;
 
     // The Stormreaver's modifiers (its redesign): slot (0 Stormstrike, 1 Lava Lash, 2 the Storm) x 5 + choice; its
     // picks reset (titan_runes_zz_extended_reset7.sql).
@@ -3513,10 +3516,10 @@ namespace
     // with no other enemy within 8 yards), Echoing Strike (it strikes twice more over 2 sec, 40% each, as Nature),
     // Overcharge (Stormbringer's chance 45%). Lava Lash: Magma Breaker (Lava Lash's place: a 10 yard cone, 35% of
     // weapon damage as Fire to up to 8, spreading Flame Shock to all it hits), Molten Spread (Lava Lash spreads their
-    // Flame Shock to up to 4 within 8 yards), White-Hot (a burn of 40% of attack power over 6 sec, a quarter of it on
+    // Flame Shock to all within 8 yards), White-Hot (a burn of 40% of attack power over 6 sec, a quarter of it on
     // each other enemy its Eruption hits), Hot Hand (the reset's chance 60%, a reset Lava Lash 60% more), Cinder Echo
     // (the last Stormstrike again as Fire, 40% of it on each other enemy its Eruption hits). The Storm: Stormfront
-    // (Stormstrike and Lava Lash raise it for 16 sec: every 2 sec, 8% of attack power as Nature to up to 5 within 8
+    // (Stormstrike and Lava Lash raise it for 16 sec: every 2 sec, 8% of attack power as Nature to all within 8
     // yards), Tempo (alternating the two: a stack, 4% more damage each, up to 5), Ride the Lightning (a reset: 40%
     // melee haste for 6 sec), Maelstrom (a reset: 3 Maelstrom Weapon stacks), Violent Grounding (a discharge hits 3
     // more within 8 yards for half).
@@ -3531,8 +3534,9 @@ namespace
     constexpr uint32 LAVA_RESET_EVERY_MS = 1500;
     constexpr uint32 FLAMETONGUE_FAMILY_FLAG = 0x200000;       // SpellFamilyFlags0: Flametongue Weapon's aura
     constexpr uint8 STATIC_STRIKES = 3, TEMPO_MOST = 5, MAELSTROM_STACKS = 3;
-    constexpr std::size_t THUNDERBOMB_TARGETS = 10, MAGMA_TARGETS = 8, SPREAD_TARGETS = 4, STORM_TARGETS = 5;
-    constexpr std::size_t GROUNDING_TARGETS = 3, STORM_ERUPTION_TARGETS = 10;
+    constexpr std::size_t THUNDERBOMB_TARGETS = UNCAPPED, MAGMA_TARGETS = UNCAPPED, SPREAD_TARGETS = UNCAPPED;
+    constexpr std::size_t STORM_TARGETS = UNCAPPED;
+    constexpr std::size_t GROUNDING_TARGETS = UNCAPPED, STORM_ERUPTION_TARGETS = UNCAPPED;
 
     // Ember's Wrath's modifiers (its Extended Options, a redesign): slot (0 Ignition, 1 Claws, 2 Instinct) x 5 +
     // choice; its picks reset (titan_runes_zz_extended_reset2.sql). Burning Claws: the Kindled Claw, Blazing Strike.
@@ -3561,7 +3565,7 @@ namespace
     constexpr float FROZEN_EMBERS_AP = 0.2f, PHOENIX_CLAWS_POWER = 0.4f, WILDFIRE_SWIPE_SHARE = 0.5f;
     constexpr float FLAME_TIPPED = 0.4f, PHOENIX_SCAR_AP = 0.2f, HEALING_FLAME_PCT = 2.0f, BURNING_RAKE = 0.3f;
     constexpr float EMBER_SPREAD_RANGE = 8.0f;
-    constexpr std::size_t WILDFIRE_CLAWS_TARGETS = 2, FIRESTORM_TARGETS = 3;
+    constexpr std::size_t WILDFIRE_CLAWS_TARGETS = UNCAPPED, FIRESTORM_TARGETS = UNCAPPED;
 
     // Whitefang's modifiers (its Extended Options, a redesign): slot (0 Shatter, 1 Hunt, 2 Instinct) x 5 + choice;
     // its picks reset (titan_runes_zz_extended_reset3.sql).
@@ -3586,19 +3590,19 @@ namespace
     constexpr float KILLING_FROST = 1.45f, KILLING_FROST_BELOW_PCT = 35.0f;
     constexpr float FROSTBOLT_CHILL = 1.15f, PREDATORS_CHILL = 1.2f, FROZEN_WOUND_AP = 0.25f, FROZEN_WOUND_MORE = 2.0f;
     constexpr float FANG_COLD_BLOOD_AP = 0.2f, FANG_SPELL_POWER = 0.2f, MENDING_PCT = 2.0f, PACK_FROST_RADIUS = 8.0f;
-    constexpr std::size_t GLACIAL_CLAWS_TARGETS = 3;
+    constexpr std::size_t GLACIAL_CLAWS_TARGETS = UNCAPPED;
 
     // The shocks' empowered strikes (both runes): Flame Shock or Frost Shock (in Cat Form too) empowers the next Claw
     // or Swipe within 10 sec (Frost Shock's Swipe only with Glacial Burst). Claw: a second enemy within 5 yards takes
     // its hit again (Fire or Frost), and both bleed (60% of attack power over 6 sec: a bleed Fire Blast ignites) or
-    // are frostbitten (100% over 6 sec, 30% slower). Swipe: Fiery Explosion, 55% of attack power to up to 8 enemies
+    // are frostbitten (100% over 6 sec, 30% slower). Swipe: Fiery Explosion, 55% of attack power to every enemy
     // within 8 yards, each left with a whole Cinder Wound; Glacial Burst, 100% of attack power, each slowed 50% for 4
     // sec (no shatter).
     constexpr int32 EMPOWER_MS = 10000, CLAW_DOT_MS = 6000, FROSTBITE_SLOW_MS = 6000, GLACIAL_SLOW_MS = 4000;
     constexpr float CLAW_SECOND_SHARE = 1.0f, BLAZING_BLEED_AP = 0.6f, FROSTBITE_AP = 1.0f;
     constexpr float FIERY_EXPLOSION_AP = 0.55f, GLACIAL_BURST_AP = 1.0f, FIERY_WOUND_SHARE = 1.0f;
     constexpr float CLAW_SECOND_RADIUS = 5.0f, NOVA_RADIUS = 8.0f;
-    constexpr std::size_t NOVA_TARGETS = 8;
+    constexpr std::size_t NOVA_TARGETS = UNCAPPED;
 
     // The Sanctified Paragon's tuning (the rework's: the damage pulse a whole Consecration tick, 5% more for each
     // other enemy in it, up to 4; the healing and protection Manifestations' pulse kept at 40% of a tick).
@@ -6771,7 +6775,7 @@ namespace
                 };
                 std::vector<Unit*> path;
                 for (Unit* ally : InjuredAllies(player, vow, reach, nullptr))
-                    if (path.size() < DAWNWAVE_TARGETS && onPath(ally))
+                    if (path.size() < DAWNWAVE_ALLIES && onPath(ally))
                         path.push_back(ally);
                 if (!path.empty())
                     allies = path;
@@ -6781,7 +6785,7 @@ namespace
                 if (enemies.size() > 1)
                     strikeShare = DAWNWAVE_SHARE;
             }
-            healed = std::min(DAWNWAVE_TARGETS, allies.size());
+            healed = std::min(DAWNWAVE_ALLIES, allies.size());
         }
         for (std::size_t i = 0; i < healed; ++i)
             DawnTouch(player, vow, allies[i], heal * healShare, true);
@@ -7051,7 +7055,7 @@ namespace
         }
     }
 
-    // The Shadow Word: Pain patch: 18% of spell power a second to up to 5 enemies in it.
+    // The Shadow Word: Pain patch: 18% of spell power a second to every enemy in it.
     void HollowPatchTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -9195,8 +9199,8 @@ namespace
             player->CastCustomSpell(enemy, SPELL_PHANTOM_STRIKE, &points, nullptr, nullptr, true);
     }
 
-    // The phantom's sweep: up to 2 other enemies within 8 yards of its victim for 30% of its strike (Shadow Cleave:
-    // 3 for 40%), struck or (Open Wound) bleeding as the victim does.
+    // The phantom's sweep: every other enemy within 8 yards of its victim for 30% of its strike (Shadow Cleave:
+    // 40%), struck or (Open Wound) bleeding as the victim does.
     void PhantomSweep(Player* player, Unit* victim, float amount)
     {
         bool cleave = HasBladeMarker(player, MOD_SHADOW_CLEAVE);
@@ -9438,7 +9442,7 @@ namespace
                 int32(WRATH_KILL_COMMAND_MS) - int32(player->GetSpellCooldownDelay(SPELL_KILL_COMMAND)));
     }
 
-    // Multi-Shot: a beast at each enemy it hits (3; Scattering Volley 4), for 10 sec.
+    // Multi-Shot: a beast at each enemy it hits (3; Scattering Volley all), for 10 sec.
     void HuntMultiShot(Player* player, Unit* target)
     {
         Unleash(player, BEAST_MS, target);
@@ -10060,7 +10064,7 @@ namespace
     }
 
     // The collapse: 50% of the Hero's Fire spell power and 40% a Cinder (share of it: Shadowburn's 70%, Chaos
-    // Collapse's 60%) to the Pyre's enemy (Cataclysm 35% more), 30% of that (Wildfire 60%) to up to 4 others within
+    // Collapse's 60%) to the Pyre's enemy (Cataclysm 35% more), 30% of that (Wildfire 60%) to the others within
     // 8 yards, and what the Ash options leave; the Cinders spent unless kept (Chaos Collapse; Rekindle keeps 2).
     void CollapsePyre(Player* player, Unit* host, float share, bool keep)
     {
@@ -10229,7 +10233,7 @@ namespace
     }
 
     // Up to most Fragments reaped into the target (more: Haunting Reap's 30%): a Soul Reap each, 31% of the Hero's
-    // Shadow spell power, 15% of it (Soul Rend 45%) to up to 4 others within 8 yards; then the Soulbound options.
+    // Shadow spell power, 15% of it (Soul Rend 45%) to the others within 8 yards; then the Soulbound options.
     void ReapSouls(Player* player, Unit* target, uint8 most, float more = 1.0f)
     {
         uint8 held = HeldSouls(player);
@@ -10419,7 +10423,7 @@ namespace
     }
 
     // A glaive's bolt: its fel ball falls on the enemy, then 4.3% of attack power as Shadow to it (Focused Fire 30%
-    // more if alone) and half (Fel Bombardment 75%) to up to 4 others within 6 yards; Momentum and Burning Gaze
+    // more if alone) and half (Fel Bombardment 75%) to the others within 6 yards; Momentum and Burning Gaze
     // raise it, Searing Bolts burns its enemy; a Rage.
     void FelBolt(Player* player, Unit* host)
     {
@@ -12265,7 +12269,7 @@ namespace
     }
 
     // Soul Fire landing: every imp out implodes on its target (55% of Fire spell power each, Violent Implosion 35%
-    // more; 35% of that to up to 4 others within 8 yards, Wide Implosion 80%), then Felguard's Arrival (5 or more)
+    // more; 35% of that to the others within 8 yards, Wide Implosion 80%), then Felguard's Arrival (5 or more)
     // and Rising Legion's fresh imp.
     void LegionImplode(Player* player, Unit* target)
     {
@@ -12414,7 +12418,7 @@ namespace
     }
 
     // The absolution (Holy Fire's share 1, Lashing Penance's half): 50% of Holy spell power and 40% a Fervor to the
-    // Penitent enemy (Wrath of the Light 35% more), 25% of that to up to 4 others within 8 yards (Spreading Penance
+    // Penitent enemy (Wrath of the Light 35% more), 25% of that to the others within 8 yards (Spreading Penance
     // 60%); Smoldering Penance's burn on each struck, Martyr's Mark; the Fervor spent unless kept (Lingering Zeal 2).
     void Absolve(Player* player, Unit* host, float share, bool keep)
     {
@@ -13596,7 +13600,7 @@ namespace
             player->ModifySpellCooldown(SPELL_MIND_UNBOUND_CAST, -int32(MIND_RUSH_MS));
     }
 
-    // An Arcane Barrage hit: Echoing Barrage, 2 more enemies within 8 yards of its target struck for 50% of it.
+    // An Arcane Barrage hit: Echoing Barrage, every other enemy within 8 yards of its target struck for 50% of it.
     void MindBarrageHit(Player* player, Unit* target, float hit)
     {
         if (!HasMindMarker(player, MOD_ECHOING_BARRAGE) || hit <= 0.0f)
@@ -14287,7 +14291,7 @@ namespace
         PhoenixInstant(player);
     }
 
-    // An instant Flamestrike: a Phoenix Nest where it lands; Living Flames' bombs on up to 2 enemies in it.
+    // An instant Flamestrike: a Phoenix Nest where it lands; Living Flames' bombs on every enemy in it.
     void PhoenixFlamestrike(Player* player, Position const& at)
     {
         PlaceNest(player, at);
@@ -15519,7 +15523,7 @@ namespace
     // One owl strike from the sky on its victim (pierce: Moonpiercer's, on the victim alone; strikes: how many its
     // owl makes, Lunar Flock's 3). Its first (a summon's): on the Hero's Hunter's Mark target 20% more, on their
     // Moonfire target (Lunar Guidance) 15% more; Frostfeather, half of it as Frost and 20% again as Frost 1 sec
-    // later; then Moonlit Prey, their Moonfire longer. Every strike cleaves (unpierced): 30% to up to 2 others
+    // later; then Moonlit Prey, their Moonfire longer. Every strike cleaves (unpierced): 30% to the others
     // within 6 yards, or Silver Wings' 35% to up to 4 on the first; Lunar Wound: 60% of what the victim took again
     // over 6 sec, an old wound kept up to twice the owl's whole; Hunter's Pursuit: Exposed Prey on the marked
     // target.
@@ -15699,7 +15703,7 @@ namespace
     }
 
     // A direct Wrath on the Hero's Moonlit Prey: the owl's return strike, 30% of their spell power as Nature (on
-    // their Hunter's Mark target, also one more within 8 yards for half; Sun and Moon, 15% to up to 4 within 6
+    // their Hunter's Mark target, also one more within 8 yards for half; Sun and Moon, 15% to all within 6
     // yards); Twilight Hunt, an owl called for 65% of the Wrath's damage, and the next Wrath there 25% more.
     void OwlReturn(Player* player, Unit* enemy, float wrath)
     {
@@ -15846,7 +15850,7 @@ namespace
             rupture->SetDuration(rupture->GetDuration() - period);
     }
 
-    // The collision's and the flare's splash: up to 4 other enemies within 8 yards of the target (Converging Skies:
+    // The collision's and the flare's splash: every other enemy within 8 yards of the target (Converging Skies:
     // 12), and what it multiplies their share by (Converging Skies: 30% more).
     std::vector<Unit*> ConvergenceSplash(Player* player, Unit* target)
     {
@@ -15879,7 +15883,7 @@ namespace
     // instead); Crossed Horizons leaves 6 sec of Moonlight on the splashed (unmarked ones). On the Hero's Moonfire
     // target, 40% to one more within 8 yards, and Twin Moons spreads that Moonfire to every splashed enemy lacking
     // it; on their Flame Shock target, Flame Eclipse's 45% of their Fire spell power on every enemy struck; Lunar
-    // Aftershock, 30% of it to up to 5 enemies about the target 2 sec later.
+    // Aftershock, 30% of it to every enemy about the target 2 sec later.
     void Collide(Player* player, Unit* enemy, float collision)
     {
         ObjectGuid me = player->GetGUID();
@@ -15955,7 +15959,7 @@ namespace
     // 80% more; Insect Renewal 40% more on their Insect Swarm target; scale: a Lightning Bolt's 75%, Tidal Flare's
     // 100%), and 75% of it on the splash (Crossed Horizons: 80% more on a Moonlit one, its Moonlight spent), ending
     // the sequence. Total Eclipse: every third collides there too, marks untouched. Insect Renewal spreads their
-    // Insect Swarm there to up to 4 within 8 yards lacking it; then it is 2 sec longer (6 sec an application at
+    // Insect Swarm there to all within 8 yards lacking it; then it is 2 sec longer (6 sec an application at
     // most). Astral Rupture's next tick now; Lunar Dominance, Steady Orbit; Eventide's field (they overlap).
     void SolarFlare(Player* player, Unit* enemy, float scale)
     {
@@ -16068,7 +16072,7 @@ namespace
             Mark(player, enemy, SPELL_MOONLIGHT);
     }
 
-    // Eventide's fields (they overlap): 12% of the Hero's Arcane spell power every second to up to 5 enemies within
+    // Eventide's fields (they overlap): 12% of the Hero's Arcane spell power every second to every enemy within
     // 6 yards, 4 sec each: its ticks timed from when it was laid, the one on its last moment still landing (4 in
     // all).
     void EventideTick(Player* player, uint32 /*diff*/)
@@ -16505,7 +16509,7 @@ namespace
                 * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE)
                 * (flame ? FLAME_PISTOL : 1.0f);
             for (Unit* enemy : EnemiesIn(player, Circle(target->GetPosition(), POWDER_RADIUS),
-                flame ? FLAME_PISTOL_TARGETS : POWDER_TARGETS))
+                POWDER_TARGETS))
                 Strike(player, enemy, SPELL_POWDER_BLAST, blast);
         }
         if (HasDuelistMarker(player, MOD_STORM_PISTOL) && player->GetAuraOfRankedSpell(SPELL_LIGHTNING_SHIELD, me))
@@ -16570,7 +16574,7 @@ namespace
         return 0;
     }
 
-    // Broadside: 3 blasts at its target (45% of attack power plus 7% a combo point, to it and up to 7 within 8 yards
+    // Broadside: 3 blasts at its target (45% of attack power plus 7% a combo point, to it and all within 8 yards
     // each), the last a great explosion.
     void FireBroadside(Player* player, Unit* target, uint8 points)
     {
@@ -16755,12 +16759,12 @@ namespace
         AddCharges(player, charges);
     }
 
-    // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: 2 at 40%),
+    // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: all at 40%),
     // Overload.
     void ConduitBolt(Player* player, Unit* target, float hit)
     {
         bool forked = HasStormMarker(player, MOD_FORKED_CONDUIT);
-        std::size_t count = forked ? 2 : 1;
+        std::size_t count = forked ? FORKED_ARCS : 1;
         for (Unit* enemy : EnemiesAround(player, target, ARC_RANGE))
             if (enemy != target && count)
             {
@@ -16996,7 +17000,7 @@ namespace
         RenewFor(player, SPELL_STORMFRONT, STORMFRONT_MS);
     }
 
-    // A pulse every 2 sec: 15% of attack power as Nature damage to up to 5 enemies within 8 yards.
+    // A pulse every 2 sec: 15% of attack power as Nature damage to every enemy within 8 yards.
     void StormfrontTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -17023,7 +17027,7 @@ namespace
     }
 
     // A discharge of Lightning Shield at the target: the shield's rank's damage, a third of spell power and 10% of
-    // attack power (Violent Grounding: half again to up to 3 more within 8 yards).
+    // attack power (Violent Grounding: half again to all others within 8 yards).
     void Discharge(Player* player, Unit* target, AuraEffect* shield)
     {
         SpellInfo const* info = sSpellMgr->GetSpellInfo(sSpellMgr->GetSpellWithRank(SPELL_LIGHTNING_SHIELD_DAMAGE,
@@ -17732,7 +17736,7 @@ namespace
         Trace(player, fire ? "Blazing Strike" : "Frostfang Strike");
     }
 
-    // Kindled or Frostbitten Swipe to up to 8 enemies within 8 yards: Fiery Explosion (55% of attack power) leaves a
+    // Kindled or Frostbitten Swipe to every enemy within 8 yards: Fiery Explosion (55% of attack power) leaves a
     // whole Cinder Wound on each, Glacial Burst (100%) slows them 50%.
     void EmpoweredSwipe(Player* player, bool fire)
     {
@@ -18026,15 +18030,15 @@ namespace
         SetBeats(player, beats);
     }
 
-    // The Crescendo Wave: 57% of attack power a Beat, to the primary and up to 4 other enemies within 8 yards of it
-    // (Thundering Crescendo: 8, 20% more to them); the Physical bonuses and the Beats raise it.
+    // The Crescendo Wave: 57% of attack power a Beat, to the primary and every other enemy within 8 yards of it
+    // (Thundering Crescendo: 50% more to them); the Physical bonuses and the Beats raise it.
     void CrescendoWave(Player* player, Unit* primary, uint8 beats, float share)
     {
         float amount = AttackPower(player) * WAVE_AP * float(beats) * share;
         if (amount < 1.0f)
             return;
         bool thundering = HasTempoMarker(player, MOD_TEMPO_THUNDERING);
-        std::size_t others = thundering ? THUNDERING_OTHERS : WAVE_OTHERS;
+        std::size_t others = WAVE_OTHERS;
         WorldObject* center = primary ? static_cast<WorldObject*>(primary) : static_cast<WorldObject*>(player);
         if (Valid(player, primary))
             Strike(player, primary, SPELL_CRESCENDO_WAVE, amount);
@@ -18579,7 +18583,7 @@ namespace
             NightGather(player, 1);
     }
 
-    // A clone's strike on its enemy (Shadow, what was dealt times its share), and its sweep: up to 2 other enemies
+    // A clone's strike on its enemy (Shadow, what was dealt times its share), and its sweep: every other enemy
     // within 5 yards for 25% (Umbral Sweep: 4 for 35%).
     void NightStrike(Player* player, Creature* clone, Unit* target, float amount)
     {
@@ -21059,7 +21063,7 @@ namespace
     {
         if (Creature* body = StormBody(player, storm))
             storm.At = body->GetPosition();
-        std::vector<Unit*> struck = EnemiesIn(player, Circle(storm.At, StormReach(player, storm.Greater)), 40);
+        std::vector<Unit*> struck = EnemiesIn(player, Circle(storm.At, StormReach(player, storm.Greater)), UNCAPPED);
         if (struck.empty())
             return;
         for (Unit* enemy : struck)
@@ -21288,7 +21292,7 @@ namespace
     {
         if (!FieldUp(player))
             return {};
-        return EnemiesIn(player, Circle(StateOf(player).PlagueAt, FIELD_RADIUS), 40);
+        return EnemiesIn(player, Circle(StateOf(player).PlagueAt, FIELD_RADIUS), UNCAPPED);
     }
 
     uint8 DiseasesOn(Player* player, Unit* enemy)
@@ -26310,7 +26314,7 @@ class spell_titan_rune_aegis_ward : public AuraScript
 };
 
 // Avenger's Shield with the Sworn Aegis: the Burden as it leaves the hand (thrown), 10% of it as Holy damage to each
-// enemy it hits (Avenger's Return: 60% more, and 2 more enemies about its target struck so), the wards as it returns.
+// enemy it hits (Avenger's Return: 60% more, and all about its target struck so), the wards as it returns.
 class spell_titan_rune_avengers_shield : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_avengers_shield);
@@ -27373,7 +27377,7 @@ class spell_titan_rune_kill_command : public SpellScript
 
 // The Wild Hunt's Spectral Beast (910123): the Hero's pet's look, ghostly, no threat; for 10 sec (Kill Command's,
 // Multi-Shot's) or 4 (Bestial Wrath's) it chases its prey and bites every 1.5 sec for 11% of the Hero's ranged
-// attack power (raised as the pet is), tearing up to 2 other enemies within 5 yards for 90% as much (Alpha Predator 25% more; Pack
+// attack power (raised as the pet is), tearing every other enemy within 5 yards for 90% as much (Alpha Predator 25% more; Pack
 // Ravager: 3 for 80%; Ghostfang: a refreshing bleed of a tenth of each a second). Its prey dead, it hunts on: the
 // Hero's target, else the nearest enemy. As it fades: Final Pounce (a bite at 150%), Frenzied Farewell (4 quick
 // bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Marked Finale or Healing Companion.

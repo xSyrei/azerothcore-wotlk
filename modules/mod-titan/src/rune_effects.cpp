@@ -146,7 +146,7 @@ namespace
     constexpr std::array<uint32, 9> DEADLY_POISON = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969, 57970 };
 
     constexpr float NEARBY = 8.0f;
-    constexpr uint32 OPEN_VEIN_TICKS = 4, OPEN_VEIN_MS = 2000, BURST_SPREAD = 3, CIRCLE_MORE = 5;
+    constexpr uint32 OPEN_VEIN_TICKS = 4, OPEN_VEIN_MS = 2000, BURST_SPREAD = 1000, CIRCLE_MORE = 5;
 
     struct Trim
     {
