@@ -947,7 +947,7 @@ public:
 // Fel Armor (every rank) adds spell damage only (its share of Spirit and its flat bonus), though its tooltip says
 // spell power: a hidden aura (90609, client-patch/patch_player.py) adds as much healing while it lasts. Kept equal to
 // Fel Armor's own numbers whenever they change, not only when it is cast: a recast over it, or Demonic Aegis coming
-// while it is up (spell_titan_demonic_aegis), raised its spell damage and left the healing at the old numbers.
+// while it is up (titan_effect_modifier_refresh), raised its spell damage and left the healing at the old numbers.
 class spell_titan_fel_armor_healing : public AuraScript
 {
     PrepareAuraScript(spell_titan_fel_armor_healing);
@@ -989,37 +989,76 @@ class spell_titan_fel_armor_healing : public AuraScript
     }
 };
 
-// Demonic Aegis (every rank): Demon Armor and Fel Armor 10/20/30% stronger. Its modifier only reaches an armor cast
-// after it (the core recalculates passive auras alone when a modifier comes), and a Hero's talents come in play, at a
-// level's roll, with the armor up for its 30 minutes and saved over logouts: the tooltip said 65 spell power and the
-// Hero had 50 until the armor ran out. The armors already up are recalculated as it comes. (The core's own script,
-// spell_warl_demonic_aegis, takes them off as it goes.)
-class spell_titan_demonic_aegis : public AuraScript
+// A talent changing spells' numbers (Frost Warding's Ice Armor, Improved Devotion Aura, Demonic Aegis's Demon Armor:
+// a percent or flat modifier on their effects) reaches the buffs already up, as it comes and as it goes. The core
+// recalculates passive and permanent auras alone then, and a Hero's talents come and go in play (a level's roll, a
+// reroll) with their 30-minute buffs up, saved over logouts with their numbers: Ice Armor's tooltip said 840 armor
+// with Frost Warding and the buff gave 560 until it ran out. Every player's, any of their auras the modifier names
+// (the core's spell_warl_demonic_aegis still takes the warlock's armors off as Demonic Aegis goes). Replaces
+// spell_titan_demonic_aegis, which did so for Demonic Aegis alone.
+class titan_effect_modifier_refresh : public UnitScript
 {
-    PrepareAuraScript(spell_titan_demonic_aegis);
+public:
+    titan_effect_modifier_refresh() : UnitScript("titan_effect_modifier_refresh", true,
+        { UNITHOOK_ON_AURA_APPLY, UNITHOOK_ON_AURA_REMOVE }) { }
 
-    void Apply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    // The effects of an aura a modifier on SPELLMOD_ALL_EFFECTS or SPELLMOD_EFFECT1-3 changes (0: none).
+    static uint8 ChangedEffects(SpellModifier const* mod)
     {
-        Unit* target = GetTarget();
-        flag96 const& armors = aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].SpellClassMask;
-        std::vector<Aura*> affected;
-        for (auto const& [spellId, application] : target->GetAppliedAuras())
+        if (!mod)
+            return 0;
+        switch (mod->op)
         {
-            Aura* aura = application->GetBase();
-            if (!aura->IsPassive() && aura->GetCasterGUID() == target->GetGUID()
-                && aura->GetSpellInfo()->IsAffected(SPELLFAMILY_WARLOCK, armors))
-                affected.push_back(aura);
+            case SPELLMOD_ALL_EFFECTS: return (1 << MAX_SPELL_EFFECTS) - 1;
+            case SPELLMOD_EFFECT1: return 1 << EFFECT_0;
+            case SPELLMOD_EFFECT2: return 1 << EFFECT_1;
+            case SPELLMOD_EFFECT3: return 1 << EFFECT_2;
+            default: return 0;
         }
-        for (Aura* aura : affected)
-            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
-                if (AuraEffect* effect = aura->GetEffect(i))
-                    effect->RecalculateAmount();
     }
 
-    void Register() override
+    static void Refresh(Unit* unit, Aura const* talent)
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_titan_demonic_aegis::Apply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER,
-            AURA_EFFECT_HANDLE_REAL);
+        Player* player = unit ? unit->ToPlayer() : nullptr;
+        // Passive ones only (talents, set bonuses): a proc's short modifier leaves the buffs be.
+        if (!player || !talent || !talent->IsPassive() || talent->GetOwner() != player)
+            return;
+        std::vector<std::pair<AuraEffect*, SpellModifier const*>> mods;
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            if (AuraEffect* effect = talent->GetEffect(i); effect && ChangedEffects(effect->GetSpellModifier()))
+                mods.emplace_back(effect, effect->GetSpellModifier());
+        if (mods.empty())
+            return;
+        // Gathered first: a recalculation may add an aura (Fel Armor's healing half).
+        std::vector<AuraEffect*> changed;
+        for (auto const& [spellId, aura] : player->GetOwnedAuras())
+        {
+            if (aura == talent || aura->IsRemoved() || aura->GetCasterGUID() != player->GetGUID())
+                continue;
+            uint8 effects = 0;
+            for (auto const& [effect, mod] : mods)
+                if (aura->GetSpellInfo()->IsAffectedBySpellMod(mod))
+                    effects |= ChangedEffects(mod);
+            // A shield keeps what is left of it.
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (AuraEffect* effect = (effects & (1 << i)) ? aura->GetEffect(i) : nullptr;
+                    effect && effect->GetAuraType() != SPELL_AURA_SCHOOL_ABSORB
+                    && effect->GetAuraType() != SPELL_AURA_MANA_SHIELD)
+                    changed.push_back(effect);
+        }
+        for (AuraEffect* effect : changed)
+            effect->RecalculateAmount();
+    }
+
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        Refresh(unit, aura);
+    }
+
+    // The modifier is off the Hero by now (the aura's effects are removed first).
+    void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode /*mode*/) override
+    {
+        Refresh(unit, aurApp ? aurApp->GetBase() : nullptr);
     }
 };
 
@@ -1142,7 +1181,7 @@ class spell_titan_focused_rage : public AuraScript
 void AddSC_hero_resources()
 {
     RegisterSpellScript(spell_titan_fel_armor_healing);
-    RegisterSpellScript(spell_titan_demonic_aegis);
+    new titan_effect_modifier_refresh();
     RegisterSpellScript(spell_titan_focused_rage);
     new titan_hero_item_armor();
     new hero_resources();

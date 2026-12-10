@@ -171,13 +171,12 @@ DELETE FROM `spell_group` WHERE `id` IN (1029, 1025, 1036, 1056, 1054, 1094, 109
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (1029, 1025, 1036, 1056, 1054, 1094, 1095);
 DELETE FROM `spell_group` WHERE (`id` = 1022 AND `spell_id` = -1020) OR (`id` = 1048 AND `spell_id` IN (-1047, -1046));
 
--- Demonic Aegis (every rank) recalculates the Demon Armor or Fel Armor already up as it comes; Focused Rage (every
--- rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp, spell_titan_demonic_aegis,
--- spell_titan_focused_rage). Demonic Aegis keeps the core's spell_warl_demonic_aegis beside it.
+-- Focused Rage (every rank) cuts a Hero's other classes' offensive Rage abilities too (src/hero_resources.cpp,
+-- spell_titan_focused_rage). Demonic Aegis's own script is gone: every talent changing spells' numbers now reaches
+-- the buffs already up (titan_effect_modifier_refresh); it keeps the core's spell_warl_demonic_aegis.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (-30143, -29787)
     AND `ScriptName` IN ('spell_titan_demonic_aegis', 'spell_titan_focused_rage');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(-30143, 'spell_titan_demonic_aegis'),
 (-29787, 'spell_titan_focused_rage');
 
 -- The rogues' poisons (Instant, Deadly, Wound, Crippling, Mind-numbing, Anesthetic: every rank) are the Hero's too,

@@ -35,6 +35,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Starfire's damage before its crit bonus (was 75% of the crit hit; Moonpiercer 78%, was 90%), Twilight Hunt's owl
   for 57% of the Wrath before its crit (was 65%), Command the Hunt deals 19% of your Arcane spell power (was 25%) and
   Hunter's Pursuit's Exposed Prey 38% (was 50%).
+- **Fixed: talents that strengthen a buff did not reach it while it was up.** Frost Warding's Ice Armor, Improved
+  Devotion Aura, Demonic Aegis's Demon Armor and every other such talent now update the buff the moment the talent
+  arrives (a level-up roll, a reroll) or leaves, instead of waiting for it to run out: the tooltip said 840 armor and
+  the buff gave 560.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
