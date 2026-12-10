@@ -875,7 +875,8 @@ namespace
     constexpr float PRESSURE_DAMAGE = 0.05f;
     // Roster enemies that hit far above their kind in the arena: their damage times this. The Hellfire Imp casts
     // Fireball without pause from range at random Heroes and its data carries 6 times a creature's damage (the
-    // scaling's cap: 3), so a few of them shredded a Hero.
+    // scaling's cap: 3), so a few of them shredded a Hero. The Mana Leech burns mana for damage and explodes as it
+    // dies (Arcane Explosion around it): a pack killed together stacked its explosions on whoever stood there.
     struct DamageTuning
     {
         uint32 Entry;
@@ -883,6 +884,7 @@ namespace
     };
     constexpr DamageTuning DAMAGE_TUNING[] = {
         { 17477, 0.5f },        // Hellfire Imp
+        { 19306, 0.4f },        // Mana Leech
     };
     float TunedDamage(uint32 entry)
     {

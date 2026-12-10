@@ -11,6 +11,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   from item level 40 can roll it with stamina and their main stat. It adds to melee, ranged and spell hit chance.
 - **Hellfire Imps (Firepit) nerfed:** they now deal half as much damage. Their nonstop Fireballs from range
   shredded Heroes.
+- **Mana Leeches (Firepit) nerfed:** they now deal 40% of their old damage, their Mana Burn and the Arcane
+  Explosion they set off as they die alike. A pack killed together no longer stacks deadly explosions.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
