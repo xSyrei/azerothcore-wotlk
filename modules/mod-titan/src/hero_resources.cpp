@@ -377,6 +377,9 @@ static SpellCastTimesEntry const* FasterCast(SpellCastTimesEntry const* entry)
     return &it->second;
 }
 
+// Righteous Fury: its threat (effect 1) for every school.
+static constexpr uint32 RIGHTEOUS_FURY = 25780;
+
 class titan_runic_power_to_rage : public GlobalScript
 {
 public:
@@ -513,6 +516,11 @@ public:
 
         if (spellInfo->PowerType == POWER_RUNIC_POWER)
             spellInfo->PowerType = POWER_RAGE;
+
+        // Righteous Fury: more threat from every ability and attack (any school, melee too), not only Holy spells, as
+        // the client patch says (patch_spells.py, RIGHTEOUS_FURY).
+        if (spellInfo->Id == RIGHTEOUS_FURY)
+            spellInfo->Effects[EFFECT_0].MiscValue = SPELL_SCHOOL_MASK_ALL;
 
         // Maelstrom Weapon (every rank) with any weapon: the talent asks for the Shaman's own (no two-handed sword,
         // polearm...), and a Hero wields what they like. Passive, so the core would neither apply nor proc it

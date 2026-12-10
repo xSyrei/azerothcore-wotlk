@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-10: Righteous Fury for every ability
+
+- Righteous Fury raises the threat of every ability and attack (melee, any school), not only Holy spells
+  (`hero_resources.cpp`, `patch_spells.py`). Its tooltip says so.
+
 ## 2026-12-10: Rune AoE uncapped
 
 Every rune's area hit now reaches every enemy in its range. Nothing stops at 2, 3, 5 or 8 targets any more.
