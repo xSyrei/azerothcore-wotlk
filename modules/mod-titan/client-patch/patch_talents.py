@@ -196,8 +196,9 @@ HAVOC = [
                '4 sec.',
      lambda r: {1: dummy(20 * r)}, {}),
     ('Soul Rending', 8, 0, 'Spell_Shadow_LifeDrain', None, 3,
-     lambda r: f'You heal for {4 * r}% of the damage you deal, twice as much in Fel Metamorphosis.',
-     lambda r: {1: dummy(4 * r)}, {'ProcFlags': PROC_FLAGS_DONE_DAMAGE, 'ProcChance': 100}),
+     lambda r: f'Your attacks and spells have a 15% chance to heal you for {r}% of your maximum health, twice as '
+               'much in Fel Metamorphosis. This cannot occur more than once every 1 sec.',
+     lambda r: {1: dummy(r)}, {'ProcFlags': PROC_FLAGS_DONE_DAMAGE, 'ProcChance': 15}),
     ('Know Your Enemy', 8, 2, 'Ability_Hunter_MasterMarksman', None, 2,
      lambda r: f'Your Demon Hunter abilities deal {10 * r}% more damage with critical strikes.',
      lambda r: {1: mod(SPELLMOD_CRIT_DAMAGE_BONUS, ALL_DAMAGE, 10 * r)}, {}),

@@ -734,8 +734,9 @@ private:
     Seconds _ready = 0s;
 };
 
-// Soul Rending (talent, 90241-90243): heals the Demon Hunter for (the talent's number)% of the damage they
-// deal, twice as much in Metamorphosis.
+// Soul Rending (talent, 90241-90243): a hit has a 15% chance, once a second at most (spell_proc), to heal the Hero
+// for (the talent's number: 1/2/3)% of their maximum health, twice as much in Metamorphosis. It healed a share of the
+// damage dealt: a caster's 145K splash crit healed 17K, a full heal, and a big pull left no work for a healer.
 class spell_titan_dh_soul_rending : public AuraScript
 {
     PrepareAuraScript(spell_titan_dh_soul_rending);
@@ -751,14 +752,12 @@ class spell_titan_dh_soul_rending : public AuraScript
         return damage && damage->GetDamage() && GetTarget()->IsAlive();
     }
 
-    void Leech(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    void Leech(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
         int32 pct = aurEff->GetAmount() * (target->HasAura(SPELL_METAMORPHOSIS) ? 2 : 1);
-        float dealt = DungeonScaling::Unscaled(eventInfo.GetActionTarget(), target,
-            float(eventInfo.GetDamageInfo()->GetDamage()));
-        CastWithValue(target, SPELL_SOUL_RENDING, CalculatePct(int32(dealt), pct), target);
+        CastWithValue(target, SPELL_SOUL_RENDING, int32(target->CountPctFromMaxHealth(pct)), target);
     }
 
     void Register() override

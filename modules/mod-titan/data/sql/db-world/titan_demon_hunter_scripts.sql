@@ -180,10 +180,12 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 -- Soul Rending (every rank): heals off all the damage a Hero deals, any class's, not only what the talent's own data
 -- covered (melee and direct spell hits, never triggered): ranged attacks and shots, damage over time and bleeds, and
 -- triggered damage (runes' strikes, procs) as well. 0x51154: melee, ranged, spells of every damage class, periodic.
+-- A 15% chance a hit, once a second at most: the heal is a share of the Hero's maximum health (it was a share of the
+-- damage dealt, and a big pull's hits outhealed any healer).
 DELETE FROM `spell_proc` WHERE `SpellId` IN (90241, 90242, 90243);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(90241, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 100, 0, 0),
-(90242, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 100, 0, 0),
-(90243, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 100, 0, 0);
+(90241, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 15, 1000, 0),
+(90242, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 15, 1000, 0),
+(90243, 0, 0, 0, 0, 0, 332116, 1, 2, 0, 2, 0, 0, 15, 1000, 0);

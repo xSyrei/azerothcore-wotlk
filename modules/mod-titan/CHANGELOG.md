@@ -39,6 +39,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Devotion Aura, Demonic Aegis's Demon Armor and every other such talent now update the buff the moment the talent
   arrives (a level-up roll, a reroll) or leaves, instead of waiting for it to run out: the tooltip said 840 armor and
   the buff gave 560.
+- **Soul Rending reworked:** it healed a share of all the damage you dealt (12% at rank 3, 24% in Fel
+  Metamorphosis), so a big pull healed far past anything a healer could do. Now your attacks and spells have a 15%
+  chance to heal you for 1% / 2% / 3% of your maximum health by rank, twice as much in Fel Metamorphosis, at most once
+  every second.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
