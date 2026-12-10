@@ -1158,9 +1158,10 @@ EmberforgeRunesCatalog = {
       builtFrom = "Starfire",
       spentWith = "The owls dive on their own",
       resource = "Lunar owls, up to 3 waiting",
-      core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 56% of that " ..
-          "Starfire's damage, strikes every other enemy within 6 yards for 30% of that, and marks its target " ..
-          "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. Your " ..
+      core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 65% of that " ..
+          "Starfire's damage (before its critical strike bonus), strikes every other enemy within 6 yards for " ..
+          "30% of that, and marks its target with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at " ..
+          "once; one whose target dies fades. Your " ..
           "Wrath on an enemy with Moonlit Prey calls the owl back through it: this return strike deals 30% of your " ..
           "Nature spell power and uses up the Prey. An owl diving on your Moonfire target makes that Moonfire last " ..
           "2 sec longer, up to 6 sec more for each cast. Owls dive 20% harder on your Hunter's Mark target, and " ..
@@ -1170,7 +1171,7 @@ EmberforgeRunesCatalog = {
       loop = "Starfire to send owls diving; Wrath the enemies they mark to call them back.",
       mods = {
         { name = "Moonpiercer",
-          text = "Owls deal 20% more to the enemy they dive on: 67% of the Starfire's damage. Their hits on nearby " ..
+          text = "Owls deal 20% more to the enemy they dive on: 78% of the Starfire's damage. Their hits on nearby " ..
               "enemies are unchanged." },
         { name = "Silver Wings",
           text = "Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%." },
@@ -1207,7 +1208,7 @@ EmberforgeRunesCatalog = {
         { name = "Guiding Wings",
           text = "Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec." },
         { name = "Twilight Hunt",
-          text = "Your Wrath on Moonlit Prey also calls an owl that dives for 49% of that Wrath's damage, and the " ..
+          text = "Your Wrath on Moonlit Prey also calls an owl that dives for 57% of that Wrath's damage, and the " ..
               "return strike makes your next Wrath on that enemy within 5 sec deal 25% more." },
         { name = "Hunter's Pursuit",
           text = "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once " ..

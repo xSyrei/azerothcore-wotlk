@@ -65,13 +65,13 @@ EXPOSED_POWER, MOONFROST = 0.25, 1.2                    # runes.cpp:1720
 FEATHER_TARGETS, SUN_AND_MOON_TARGETS = 1000, 1000            # runes.cpp:1721
 SWIFT_SPEED, BUFF_SEC = 0.10, 5.0                       # patch_runes.py:1427-1431 (91304, 91306: 5 sec, 1 charge)
 # ---- the rework (rune-rework/39_ElunesGuardian.md): NEW / CHANGED ----
-OWL_SHARE = 0.56                                        # CHANGED (37.5% then; 75% cut by a quarter)
+OWL_SHARE = 0.65                                        # CHANGED (37.5%, 75%, 56%; now of the uncrit hit)
 CLEAVE_SHARE, CLEAVE_TARGETS = 0.3, 1000                   # NEW core: a dive also strikes 2 others within 6 yards
 RETURN_POWER = 0.3                                      # CHANGED (20% today)
 PATIENT_VIGIL = 1.2                                     # CHANGED (30% today)
 MOONPIERCER = 1.2                                       # CHANGED (40% today)
 FROST_ECHO = 0.2                                        # CHANGED Frostfeather: a second, Frost strike 1 sec later
-TWILIGHT_OWL = 0.49                                     # CHANGED Twilight Hunt: Wrath on Moonlit Prey calls an owl
+TWILIGHT_OWL = 0.57                                     # CHANGED Twilight Hunt: Wrath on Moonlit Prey calls an owl
 EXPOSED_POWER = 0.38                                    # CHANGED Hunter's Pursuit (25% today)
 CHOSEN_EVERY = 2                                        # NEW Elune's Chosen: every second owl dives twice
 LUNAR_WOUND_SHARE = 0.6                                 # CHANGED (as much again today)

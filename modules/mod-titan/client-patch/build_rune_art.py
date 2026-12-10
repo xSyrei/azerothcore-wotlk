@@ -1358,13 +1358,13 @@ BUILT = {
         ],
     },
     39: {
-        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **56%** of '
-                "the Starfire's damage, hits **every** other enemy near it for 30% of that, and leaves **Moonlit "
-                'Prey**. **Wrath** on Moonlit Prey calls the owl back for **30%** of your spell power.',
+        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **65%** of '
+                "the Starfire's damage (before its crit), hits **every** other enemy near it for 30% of that, and "
+                'leaves **Moonlit Prey**. **Wrath** on Moonlit Prey calls the owl back for **30%** of your spell power.',
         'slots': ['Guardian', 'Descent', 'Blessing'],
         'asks': ['What kind of owl comes', 'When and where the owls strike', 'What the owls give you'],
         'texts': [
-            "Owls deal 20% more to the enemy they dive on: 67% of the Starfire's damage. Their hits on nearby enemies "
+            "Owls deal 20% more to the enemy they dive on: 78% of the Starfire's damage. Their hits on nearby enemies "
             'are unchanged.',
             'Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%.',
             'Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike hits '
@@ -1387,7 +1387,7 @@ BUILT = {
             'Each owl strike wounds its target for 60% of that strike again over 6 sec. A new wound adds to what is '
             'left of the last.',
             'Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
-            "Your Wrath on Moonlit Prey also calls an owl that dives for 49% of that Wrath's damage, and the return "
+            "Your Wrath on Moonlit Prey also calls an owl that dives for 57% of that Wrath's damage, and the return "
             'strike makes your next Wrath on that enemy within 5 sec deal 25% more.',
             "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once every 4 "
             'sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or Steady Shot on it '
