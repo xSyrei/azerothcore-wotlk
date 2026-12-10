@@ -23723,6 +23723,11 @@ public:
     void OnPlayerLogout(Player* player) override
     {
         ClearCombat(player);
+        // The Bound Spell's modifiers die with the Player: forget their addresses, or a later modifier given the same
+        // address (anyone's talent, buff or charge) would be forced onto the old Bound Spell's ranks until restart.
+        if (auto itr = states.find(player->GetGUID().GetCounter()); itr != states.end())
+            for (SpellModifier* mod : itr->second.BladeMods)
+                bladeModFirst.erase(mod);
         states.erase(player->GetGUID().GetCounter());
     }
 
