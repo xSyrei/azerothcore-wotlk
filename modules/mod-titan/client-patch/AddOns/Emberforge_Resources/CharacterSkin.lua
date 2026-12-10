@@ -7,6 +7,11 @@
 -- arrows in its bottom left corner, the weapons centered at its bottom, the character between them. Only the
 -- Character tab: Reputation, Skills and the rest keep their own look (what is moved here goes back when the tab
 -- closes). Hiding the stats column (StatPanel.lua) narrows the window back.
+--
+-- The title bar holds the name (left) and the level line (right); the title menu and the Equipment Manager's button
+-- sit under it, over the model (the game's own, moved: they were under the new frame, or on the level line).
+-- CharacterElvUI.lua redraws all of it in ElvUI's look when ElvUI is loaded.
+local _, ns = ...
 local ART = "Interface\\AddOns\\Emberforge_Resources\\Art\\"
 local EDGE = { 0.55, 0.45, 0.35 }
 local SLOTS = { "Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist", "Legs",
@@ -52,9 +57,13 @@ title:SetBackdropBorderColor(EDGE[1], EDGE[2], EDGE[3], 1)
 -- The name and level, in and under the title bar: the window's own would sit under the new frame, so they are
 -- hidden while the tab shows and these show the same text.
 local name = title:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-name:SetPoint("CENTER")
+name:SetPoint("LEFT", 26, 0)
+name:SetJustifyH("LEFT")
 name:SetTextColor(1, 1, 1)
-local level = skin:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+local level = title:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+level:SetPoint("RIGHT", -10, 0)
+level:SetJustifyH("RIGHT")
+name:SetPoint("RIGHT", level, "LEFT", -8, 0)
 
 -- The portrait, drawn again over the new frame, in a gold ring.
 local portrait = skin:CreateTexture(nil, "ARTWORK")
@@ -84,6 +93,7 @@ for _, name in ipairs(SLOTS) do
         frame:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 3, -3)
         frame:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 10 })
         frame.slot = button:GetID()
+        frame.button = button
         slotFrames[#slotFrames + 1] = frame
     end
 end
@@ -95,7 +105,8 @@ local function ColorSlots()
         if color then
             frame:SetBackdropBorderColor(color.r, color.g, color.b, 1)
         else
-            frame:SetBackdropBorderColor(EDGE[1], EDGE[2], EDGE[3], 1)
+            local edge = ns.CharacterSkin and ns.CharacterSkin.edge or EDGE
+            frame:SetBackdropBorderColor(edge[1], edge[2], edge[3], 1)
         end
     end
 end
@@ -219,12 +230,21 @@ local function Apply()
         inset:SetPoint("TOPLEFT", CharacterHeadSlot, "TOPRIGHT", 6, 4)
         inset:SetPoint("BOTTOMRIGHT", CharacterTrinket1Slot, "BOTTOMLEFT", -6, -4)
     end
-    -- The level line between the title bar and the model, centered over the model.
-    level:ClearAllPoints()
-    level:SetPoint("TOP", title, "BOTTOM", 0, -16)
-    level:SetPoint("LEFT", inset, "LEFT", 0, 0)
-    level:SetPoint("RIGHT", inset, "RIGHT", 0, 0)
-    level:SetJustifyH("CENTER")
+    -- The title menu under the title bar, centered over the model; the Equipment Manager's button at its right.
+    local titles = PlayerTitleDropDown or PlayerTitleFrame
+    if titles then
+        Move(titles, "TOP", title, "BOTTOM", 0, -1)
+        titles:SetFrameLevel(skin:GetFrameLevel() + 10)
+    end
+    if GearManagerToggleButton then
+        if titles then
+            Move(GearManagerToggleButton, "LEFT", titles, "RIGHT", -8, 2)
+        else
+            Move(GearManagerToggleButton, "TOPRIGHT", inset, "TOPRIGHT", -6, 28)
+        end
+        GearManagerToggleButton:SetFrameLevel(skin:GetFrameLevel() + 10)
+        GearManagerToggleButton:Show()
+    end
     -- The weapons centered at the bottom of the model, inside it: the off hand in the middle.
     if CharacterMainHandSlot and CharacterSecondaryHandSlot then
         local step = CharacterSecondaryHandSlot:GetLeft() and CharacterMainHandSlot:GetLeft()
@@ -249,6 +269,28 @@ local function Apply()
     PlaceTabs()
 end
 
+-- The Equipment Manager (gear sets): the game hides its button unless the option is on; on for every Hero. Its
+-- window opens at the right of the whole window (the stats column was where it opened).
+local function GearManager()
+    if GetCVar and SetCVar and GetCVar("equipmentManager") ~= "1" then
+        SetCVar("equipmentManager", "1")
+    end
+end
+skin:RegisterEvent("PLAYER_LOGIN")
+if GearManagerDialog then
+    GearManagerDialog:HookScript("OnShow", function(self)
+        if PaperDollFrame:IsShown() then
+            self:ClearAllPoints()
+            self:SetPoint("TOPLEFT", skin, "TOPRIGHT", 2, 0)
+        end
+    end)
+end
+
+-- For CharacterElvUI.lua: the pieces it redraws, and the layout to run again.
+ns.CharacterSkin = { skin = skin, title = title, name = name, level = level, portrait = portrait, ring = ring,
+    inset = inset, insetFill = insetFill, background = background, slotFrames = slotFrames, Apply = Apply,
+    Restore = Restore }
+
 PaperDollFrame:HookScript("OnShow", Apply)
 PaperDollFrame:HookScript("OnHide", Restore)
 if EmberforgeStatPanel then
@@ -263,7 +305,9 @@ for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED", "
     skin:RegisterEvent(event)
 end
 skin:SetScript("OnEvent", function(_, event, unit)
-    if event == "UNIT_PORTRAIT_UPDATE" then
+    if event == "PLAYER_LOGIN" then
+        GearManager()
+    elseif event == "UNIT_PORTRAIT_UPDATE" then
         if unit == "player" then
             SetPortraitTexture(portrait, "player")
         end

@@ -252,6 +252,12 @@ is not painted).
   (face, ears, neck) keeps its own texture, the right half at 1024 x 1024 (DXT), named in the model: painted into the
   3.3.5a face regions instead, the first build showed the race's old face and hair textures over the new head in game,
   at 128 x 96 texels.
+- **Cast points and events.** The converter writes no M2 events, and its `$CSR` / `$CSL` bones sat at the origin under a
+  helper bone, so every missile (Arcane Missiles, Frostbolt) left from the character's feet.
+  `models/add_character_events.py <HD.m2> <3.3.5a .m2>` (run once on each built model, in place) moves `$CSR` / `$CSL`
+  to the hands (the HandRight / HandLeft attachments' parent and rest point) and copies the 3.3.5a model's events
+  (`$CSL`, `$CSR`, `$CAH`, `$CST`, footsteps…) onto the matching key bones, offsets scaled by height, timestamps per
+  animation stretched to the HD sequences. The Void Elf takes the Blood Elf's.
 - **Geosets.** wow.export names meshes by group and position (`Gloves1`, `Ears2`; `GeosetN` by position, so the
   converter tells the body from the flat placeholder quad by its shape); `GEOSETS` gives each its 3.3.5a geoset.
   Retail-only groups a bare character always shows (feet, torso, hands, neck, head) join the body. Submeshes never share

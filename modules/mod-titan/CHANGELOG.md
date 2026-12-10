@@ -14,6 +14,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Caster Legendary Runes:** a spell that kills its target now still sets off the rune's splash on the enemies
   around it.
 - **Arcane Mind:** Mind Unbound now needs Evocation, as every other replacement ability needs its base.
+- **Spells cast from the hands:** missiles (Arcane Missiles, Frostbolt and the rest) now leave the caster's hands
+  instead of their feet on every HD character model.
+- **Character window with ElvUI:** the window now has an ElvUI look when ElvUI is on. Your title no longer covers
+  your level, race and class, and the Equipment Manager (gear sets) button is back beside it.
 
 ## 2026-12-10: The Affix Compendium: sixteen new Firepit affixes
 

@@ -12,6 +12,10 @@ local FLIPS = { { 0, 1, 0, 1 }, { 1, 0, 0, 1 }, { 0, 1, 1, 0 }, { 1, 0, 1, 0 } }
 local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
 
 function ns.BoxColor(target, fill, edge)
+    if target.flatColor then
+        target.flatColor(target, fill, edge)
+        return
+    end
     for _, piece in ipairs(target.boxFill) do
         if piece.solid then
             piece:SetTexture(unpack(fill))
@@ -36,8 +40,12 @@ function ns.BoxShown(target, shown)
     end
 end
 
+-- Every box made (CharacterElvUI.lua draws them flat with ElvUI).
+ns.boxes = {}
+
 function ns.Box(target, fill, edge)
     target.boxFill, target.boxEdge = {}, {}
+    ns.boxes[#ns.boxes + 1] = target
     local function Piece(list, layer, file, flip)
         local texture = target:CreateTexture(nil, layer)
         if file then

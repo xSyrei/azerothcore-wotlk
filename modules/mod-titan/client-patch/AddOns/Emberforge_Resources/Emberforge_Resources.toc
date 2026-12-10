@@ -8,6 +8,7 @@ Emberforge_Resources.lua
 Box.lua
 StatPanel.lua
 CharacterSkin.lua
+CharacterElvUI.lua
 RuneCosts.lua
 Runes.lua
 ComboFinishers.lua
