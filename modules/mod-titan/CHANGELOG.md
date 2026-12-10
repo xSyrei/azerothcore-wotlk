@@ -31,6 +31,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   - **Risen Bones:** every 30 sec each Bone Spike on the floor raises a Risen Skeleton that walks to him. Each one
     that reaches him heals him 2% and makes his blows 5% harder for the rest of the fight.
   - **Coldflame Cross:** from The Graveyard Rises on, his Coldflame runs four ways from him at once.
+- **Elune's Guardian nerfed:** Lunar Owl damage is cut by 25%. Owls now dive for 56% of the Starfire's damage
+  (was 75%; Moonpiercer 67%, was 90%), Twilight Hunt's owl for 49% of the Wrath (was 65%), Command the Hunt deals 19%
+  of your Arcane spell power (was 25%) and Hunter's Pursuit's Exposed Prey 38% (was 50%).
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
