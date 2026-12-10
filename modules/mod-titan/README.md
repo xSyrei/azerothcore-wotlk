@@ -1647,13 +1647,13 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   `LANE_NAMES` in `firepit.cpp` has every number): a scripted 10 min fight on one clock (`_major.fightMs`; the Carnage
   clock its limit, `MARROW_CLOCK_MS`), health 3.5x a major's (15M alone); his combat reach set to 10 yd (`MgSetup`:
   his model's own, 16 yd at his scale, let him strike from afar without moving). Phases at fixed times (`MgTimeline`):
-  Bones of the Fallen (0:00), Bone Storm (2:15), The Graveyard Rises (4:45), The Last Bone Storm (7:30), Nothing
+  Bones of the Fallen (0:00), Bone Storm (2:00), The Graveyard Rises (5:15), The Last Bone Storm (7:30), Nothing
   Remains (9:40: his last cast, 93976; at 10:00 the clock kills every Hero standing). With 4 Heroes or more, **Creeping
   Death** (93972, `Creep`) takes 5% of each Hero's maximum health every 3 sec from 0:03. His rotation (`MgRotation`,
   held while a sequence runs and while a lone Hero is held, `MgHold`): **Bone Slice** (`BoneSlice`, `SliceTick`: a 1.75
   sec wedge, 90% of a Hero's health alone, 130% split evenly by everyone in it), **Bone Spike Graveyard**
-  (`Graveyard`, `RaiseSpike`: Bone Spikes, 910139, impale a Hero, 1 alone or 2 in a group; their health 1.2% of his,
-  0.6% alone, twice that and larger for a spike that caught no one; the spike stays as an obstacle until broken,
+  (`Graveyard`, `RaiseSpike`: Bone Spikes, 910139, impale a Hero, 1 alone or 2 in a group; their health 10% of his,
+  15% and larger for a spike that caught no one; the spike stays as an obstacle until broken,
   `BreakSpike`). **Impaled** (93973, `Impale`, `ImpalesTick`: 35%) roots the Hero (4 sec alone, nothing else
   striking them meanwhile; 6 in a group, stunned too, where the others can break the spike's Cracked Base); a
   **Break Free** button (EFBM `A`, at once alone,
@@ -1665,7 +1665,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   the server burns: `ColdsBurn`); from The Graveyard Rises on, a **Coldflame Cross** of four seams a quarter turn
   apart. **Calcification** (`Calcify`): him above 75%, 50% and 25% as phases 2, 3 and 4 begin, a stack of Calcified
   Bone each (his blows 20% harder, 10% less damage taken: `MgDealt`, `Marrowed`, `MajorTaken`; on the tracker).
-  **Bone Storm** (93974's look on him; `StormStep`: four sequences of four charges, 1.5 sec previews, 5 yd either
+  **Bone Storm** (93974's look on him; `StormStep`: six sequences of six charges, 1.2 sec previews, 5 yd either
   side of his line, 60%): he charges between the cardinal pads (`MgCharge`, `ChargeTick`,
   `Sweep`: swept hits, the orbiting spikes shattered in his path), a Hero **Marked for the Storm** (93975, `MgBait`)
   choosing between two pads (the charge 80%); spikes orbit him (`RiseSpikes`, `OrbitTick`: 2 alone, 4 in a group,

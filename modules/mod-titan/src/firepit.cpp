@@ -578,7 +578,7 @@ namespace
     // - Bone Spike Graveyard: every 16 sec a Hero (two of 3 or more; not the tank, unless alone) marked, their spot
     //   locked and telegraphed 2.5 sec; a spike erupts there and stays (6 at most, the oldest crumbling). Caught:
     //   35% and Impaled (rooted; 4 sec alone, 6 with a group, then free to move, the spike still up; with a group,
-    //   stunned too). Break the spike (its health a share of his; one that caught no one twice that) or press Break
+    //   stunned too). Break the spike (10% of his health; 15% for one that caught no one) or press Break
     //   Free (the boss mod's button: at once alone, after 2 sec with a group). Alone, nothing else can strike an
     //   Impaled Hero's spot till they are free.
     // - Risen Bones: every 30 sec each spike standing on the floor raises a Risen Skeleton (its health a share of
@@ -589,10 +589,10 @@ namespace
     //   From The Graveyard Rises on, a Coldflame Cross: four seams from him, a quarter turn apart.
     // - Calcification: as Bone Storm, The Graveyard Rises and The Last Bone Storm begin, him above 75%, 50% and 25%
     //   in turn: a stack of Calcified Bone for the fight (his blows 20% harder, 10% less damage taken, each).
-    // 0:00 Bones of the Fallen: the ground rotation. 2:15 Bone Storm: four sequences (2:15, 2:50, 3:25, 4:00) of
-    //   four charges between impact points, each previewed 1.5 sec, 60% along its corridor (5 yd either side), a
-    //   Coldflame trail behind it (6 sec); then back to the middle. 4:45 The Graveyard Rises: three sequences
-    //   (4:45, 5:45, 6:45): his axe at the middle, the floor's spikes (2 alone, 3 for two or three, 4 for more; the
+    // 0:00 Bones of the Fallen: the ground rotation. 2:00 Bone Storm: six sequences (every 30 sec from 2:00) of
+    //   six charges between impact points, each previewed 1.2 sec, 60% along its corridor (5 yd either side), a
+    //   Coldflame trail behind it (6 sec); then back to the middle. 5:15 The Graveyard Rises: three sequences
+    //   (5:15, 6:00, 6:45): his axe at the middle, the floor's spikes (2 alone, 3 for two or three, 4 for more; the
     //   rest break; none: one from the middle) into orbit about him, 4 sec harmless before their touch hurts (45%);
     //   Marked for the Storm: two opposite pads lit, the bait's pad picks the route (a miss: the first), 2 sec to
     //   step off the line; he charges to the wall (80%), shattering the spikes on his line (one is always on it as
@@ -610,9 +610,9 @@ namespace
     constexpr float MARROW_HEALTH = 3.5f;
     constexpr uint32 MARROW_SOLO_HEALTH = 15000000;     // a lone Hero's Marrowgar: 15M outright
     constexpr uint32 MARROW_CLOCK_MS = 600000;
-    constexpr uint32 MG_STORM_AT = 135000, MG_RISES_AT = 285000, MG_LAST_AT = 450000, MG_FINAL_AT = 580000;
-    constexpr uint32 MG_STORMS_AT[] = { 135000, 170000, 205000, 240000 };
-    constexpr uint32 MG_RISINGS_AT[] = { 285000, 345000, 405000 };
+    constexpr uint32 MG_STORM_AT = 120000, MG_RISES_AT = 315000, MG_LAST_AT = 450000, MG_FINAL_AT = 580000;
+    constexpr uint32 MG_STORMS_AT[] = { 120000, 150000, 180000, 210000, 240000, 270000 };
+    constexpr uint32 MG_RISINGS_AT[] = { 315000, 360000, 405000 };
     constexpr uint32 MG_LASTS_AT[] = { 450000, 498000, 545000 };
     constexpr uint8 CREEPING_FROM = 4;
     constexpr uint32 CREEPING_FIRST_MS = 3000, CREEPING_EVERY_MS = 3000;
@@ -621,9 +621,9 @@ namespace
     constexpr float SLICE_REACH = 12.0f, SLICE_ALONE = 0.9f, SLICE_SHARED = 1.3f;
     constexpr uint32 SPIKES_FIRST_MS = 9000, SPIKES_EVERY_MS = 16000, SPIKES_MS = 2500;
     constexpr uint32 IMPALE_SOLO_MS = 4000, IMPALE_GROUP_MS = 6000, FREE_GROUP_MS = 2000;
-    constexpr float SPIKE_MARK_RADIUS = 2.5f, IMPALE_SHARE = 0.35f, SPIKE_SHARE = 0.012f, SPIKE_SOLO_SHARE = 0.006f;
+    constexpr float SPIKE_MARK_RADIUS = 2.5f, IMPALE_SHARE = 0.35f, SPIKE_SHARE = 0.10f, SPIKE_SOLO_SHARE = 0.10f;
     constexpr std::size_t SPIKES_MOST = 6;
-    constexpr float SPIKE_MISSED_HEALTH = 2.0f, SPIKE_MISSED_SCALE = 1.3f;   // a spike that caught no one
+    constexpr float SPIKE_MISSED_HEALTH = 1.5f, SPIKE_MISSED_SCALE = 1.3f;   // a spike that caught no one
     constexpr float MG_COMBAT_REACH = 10.0f;    // his model's own (16 yd at his scale) let him strike from afar
     constexpr uint32 RISEN_FIRST_MS = 30000, RISEN_EVERY_MS = 30000, RISEN_STEP_MS = 1000;
     constexpr float RISEN_SHARE = 0.005f, RISEN_SOLO_SHARE = 0.0025f, RISEN_REACH = 5.0f, RISEN_SPEED = 1.0f;
@@ -637,9 +637,9 @@ namespace
     constexpr float COLD_SPIKE_REACH = 1.5f, COLD_FLAME_STEP = 5.0f;
     constexpr uint32 COLD_LOOK_EVERY_MS = 2500;         // SPELL_COLDFLAME_LOOK's fire lasts 3 sec: cast again
     constexpr float MG_PAD_FLOOR = 34.0f, MG_PAD_GATE = 40.0f, MG_WALL = 45.0f, MG_PAD_SIZE = 4.5f;
-    constexpr float CHARGE_SPEED = 30.0f, STORM_SPEED = 32.0f, CHARGE_HALF = 3.5f, STORM_HALF = 5.0f;
+    constexpr float CHARGE_SPEED = 30.0f, STORM_SPEED = 40.0f, CHARGE_HALF = 3.5f, STORM_HALF = 5.0f;
     constexpr float STORM_SHARE = 0.6f, CHARGE_SHARE = 0.8f;
-    constexpr uint32 STORM_CHARGES = 4, STORM_PREVIEW_MS = 1500, STORM_REST_MS = 500, MG_SETTLE_MS = 3000;
+    constexpr uint32 STORM_CHARGES = 6, STORM_PREVIEW_MS = 1200, STORM_REST_MS = 400, MG_SETTLE_MS = 3000;
     constexpr uint32 MG_WALK_MOST_MS = 5000;            // to the middle; any longer and he is put there
     constexpr uint32 MG_BAIT_MS = 6000, MG_BAIT_SOLO_MS = 7000, MG_LOCK_MS = 2000, RECOVER_MS = 6000;
     constexpr uint32 RISE_MS = 1500, ORBIT_SHOW_MS = 4000, ORBIT_STEP_MS = 400, ORBIT_HIT_AGAIN_MS = 2000;
@@ -7383,7 +7383,7 @@ private:
                 boss->AddAura(SPELL_CREEPING_DEATH, hero);
             Announce("CREEPING DEATH: every 3 sec, 5% of everyone's health, until he falls.", true);
         }
-        Announce("The Bone Tempest: kill him before the clock runs out. Bone Storm at 2:15.", true);
+        Announce("The Bone Tempest: kill him before the clock runs out. Bone Storm at 2:00.", true);
     }
 
     void MgTimeline(Creature* boss)
