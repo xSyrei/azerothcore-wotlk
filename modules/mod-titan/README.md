@@ -1681,8 +1681,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   rings, two trinkets and weapons, at item level 120 unless given. `titan`: Titanforged pieces; `affixed` (either
   order): every piece an Epic spoil's effects, a bonus effect and a minor one (`Fireforged::RollEffect`, from the
   kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
-- **GM**: `.firepit tierset <set> [item level]` gives the 8 pieces of a Firepit Tier II tier set for the spoil
-  item level given (120 unless given; the pieces themselves are 130 or higher), with the set's Tier II stats: contender, guard, scholar, medic, sniper.
+- **Anyone**: `.firepit tierset <set> [item level]` gives the player the 8 pieces of a Firepit Tier II tier set for
+  the spoil item level given (120 unless given; the pieces themselves are 130 or higher), with the set's Tier II
+  stats: contender, guard, scholar, medic, sniper.
 
 ### Firepit Tier II tier sets
 

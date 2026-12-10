@@ -10398,7 +10398,7 @@ public:
             { "rewards", HandleRewards, SEC_GAMEMASTER, Console::No },
             { "resetrewards", HandleResetRewards, SEC_GAMEMASTER, Console::No },
             { "gear", HandleGear, SEC_PLAYER, Console::No },       // anyone: a set for themselves
-            { "tierset", HandleTierSet, SEC_GAMEMASTER, Console::No },
+            { "tierset", HandleTierSet, SEC_PLAYER, Console::No }, // anyone: a tier set for themselves
             { "", HandleStart, SEC_GAMEMASTER, Console::No },      // .firepit 105: the same as .firepit start 105
         };
         static ChatCommandTable commandTable =

@@ -16,6 +16,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Arcane Mind:** Mind Unbound now needs Evocation, as every other replacement ability needs its base.
 - **Spells cast from the hands:** missiles (Arcane Missiles, Frostbolt and the rest) now leave the caster's hands
   instead of their feet on every HD character model.
+- **`.firepit tierset <set> [item level]`** is now open to every player, as `.firepit gear` is: it gives you the 8
+  pieces of a Firepit Tier II set (contender, guard, scholar, medic or sniper).
 - **Character window with ElvUI:** the window now has an ElvUI look when ElvUI is on. Your title no longer covers
   your level, race and class, and the Equipment Manager (gear sets) button is back beside it.
 
