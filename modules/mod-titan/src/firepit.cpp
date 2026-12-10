@@ -300,9 +300,10 @@ namespace
     constexpr uint32 INFERNO_EVERY_MS = 30000, INFERNO_WARN_MS = 3000;
     constexpr float INFERNO_RADIUS = 5.0f, INFERNO_SPEED = 9.0f, INFERNO_SHARE = 0.25f, INFERNO_KNOCK = 12.0f;
     // Vengeful: every enemy a Hero kills sends an untargetable ghost from the arena's edge, fixed on that Hero for
-    // 15 sec and slower than them; reaching them, 20% as Shadow and gone.
-    constexpr uint32 VENGEFUL_MS = 15000;
-    constexpr float VENGEFUL_SHARE = 0.20f, VENGEFUL_REACH = 2.5f, VENGEFUL_SPEED = 0.8f, VENGEFUL_EDGE = 2.0f;
+    // 15 sec at half speed; reaching them, 20% as Shadow and gone. At most 5 out at once (a kill past that sends
+    // none) until the Depths: after wave 105 (DESCENT_WAVE) there is no cap.
+    constexpr uint32 VENGEFUL_MS = 15000, VENGEFUL_MOST = 5;
+    constexpr float VENGEFUL_SHARE = 0.20f, VENGEFUL_REACH = 2.5f, VENGEFUL_SPEED = 0.5f, VENGEFUL_EDGE = 2.0f;
     // Burning Trail: every 24 sec a Hero (two of 4 or more) for 8 sec; each second a 3 yd patch under them, 3% a
     // second, until the wave ends (32 at most: the oldest goes).
     constexpr uint32 TRAIL_EVERY_MS = 24000, TRAIL_MS = 8000;
@@ -8692,9 +8693,12 @@ private:
     }
 
     // Vengeful: a kill's ghost, rising at the arena's edge on the side away from its killer (somewhere along the
-    // far half, at random) and hunting them; untargetable, it cannot be struck, slowed or stunned, only outrun.
+    // far half, at random) and hunting them; untargetable, it cannot be struck, slowed or stunned, only outrun. None
+    // while 5 are out, up to wave 105.
     void Vengeful(Player* prey)
     {
+        if (_wave <= DESCENT_WAVE && _ghosts.size() >= VENGEFUL_MOST)
+            return;
         float away = CENTER.GetAbsoluteAngle(prey) + float(M_PI) + frand(-float(M_PI) / 2.0f, float(M_PI) / 2.0f);
         float reach = ARENA_RADIUS - VENGEFUL_EDGE;
         Position at(CENTER.GetPositionX() + reach * std::cos(away), CENTER.GetPositionY() + reach * std::sin(away),

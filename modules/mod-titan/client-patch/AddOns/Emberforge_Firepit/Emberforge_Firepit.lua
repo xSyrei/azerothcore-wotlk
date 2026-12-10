@@ -239,8 +239,8 @@ local AFFIX_TEXTS = {
         .. "20 sec. Drop it at the edge.",
     ["Inferno"] = "Every 30 sec a firestorm crosses the arena along a marked path. Touching it burns and knocks you "
         .. "aside.",
-    ["Vengeful"] = "Every 25 sec a ghost rises and hunts a Hero for 10 sec, striking as it reaches them. Slow it, "
-        .. "stun it or kill it.",
+    ["Vengeful"] = "Every enemy you kill sends an untargetable ghost after you at half speed. Outrun it: it hits "
+        .. "for 20% of your health if it reaches you, and fades after 15 sec. At most 5 at once until wave 105.",
     ["Burning Trail"] = "Every 24 sec a Hero scorches the ground under them for 8 sec. It burns until the wave ends.",
     ["Necrotic"] = "Enemies' melee attacks stack a poison: 2% less healing received a stack, 50% at most.",
     ["Fortified"] = "The wave's enemies, but its bosses, have 25% more health.",

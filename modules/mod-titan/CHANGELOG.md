@@ -80,8 +80,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Client crash fixed (ERROR #132 near some humanoid NPCs, e.g. in Trial of the Champion):** the patched skin table
   had its rows out of the order the game reads them in. Update your client to get the fix.
 - **Vengeful (Firepit) reworked:** every enemy you kill now sends a ghost after you from the arena's edge. Ghosts
-  can't be targeted, slowed or stunned: they are slower than you, so keep moving. One that reaches you deals 20% of
-  your health and is gone; one that doesn't catch you within 15 sec fades. The old timed ghost is gone.
+  can't be targeted, slowed or stunned, but they move at half speed, so keep moving. One that reaches you deals 20%
+  of your health and is gone; one that doesn't catch you within 15 sec fades. Only 5 ghosts can be out at once: a
+  kill while 5 are hunting sends none. After wave 105, in the Depths, there is no limit. The old timed ghost is
+  gone.
 - **Astral Horizon reworked (Astral Charges):** Place Star is gone and Arcane Barrage is back on your bars. Each
   Arcane Blast that hits gives an Astral Charge (up to 5), and each Arcane Missiles channel you finish gives 1. Every
   charge shows as a small Star circling you. Arcane Barrage spends them all: 25% more damage per charge, and with any

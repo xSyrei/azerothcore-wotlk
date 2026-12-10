@@ -1412,7 +1412,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   **Inferno** (30 sec: a firestorm along a marked path from near the wall, 3 sec warned, 9 yd/sec: 25% and knocked
   aside, once a Hero; `Storm`, `StormsTick`); **Vengeful** (no timer: every enemy a Hero kills, `Killed`, sends a ghost,
   910129, from the arena's edge on the far half from them, not selectable or attackable and immune to all, following
-  them 15 sec at 80% speed; reaching them, 20% Shadow and gone; `Ghost`, `GhostsTick`); **Burning Trail** (24 sec: a
+  them 15 sec at 50% speed; reaching them, 20% Shadow and gone; at most 5 out at once, `VENGEFUL_MOST`, until
+  `DESCENT_WAVE` (105), none past that; `Ghost`, `GhostsTick`); **Burning Trail** (24 sec: a
   Hero, two of 4+, 8 sec, a 3 yd patch under them each second at 3%/sec until the wave clears, 32 at most; `TrailsTick`,
   `WaveAffixesEnd`); **Necrotic** (an enemy's melee hit, bosses' too: a stack every 1.5 sec at most, 2% less healing
   received a stack, 25 at most, 7 sec; `DealDamage` on `DIRECT_DAMAGE`, `ModifyHealReceived`); **Fortified** (the wave's
