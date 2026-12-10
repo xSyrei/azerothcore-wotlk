@@ -160,6 +160,7 @@ public:
         uint32 IdleTimer = IDLE_RESYNC_INTERVAL;     // the first update sends them
         uint8 Cooling = 0;      // runes cooling down at the last update, a bit each
         int16 ComboPoints = -1; // the combo points last sent (-1: none sent yet)
+        std::string Runes;      // the rune state last sent to the addon (empty: none sent yet)
     };
 
     // Combo points, likewise: the client keeps them only for a Rogue or Druid, so a Hero's never showed. The
@@ -173,6 +174,27 @@ public:
         WorldPacket data;
         ChatHandler::BuildChatPacket(data, CHAT_MSG_WHISPER, LANG_ADDON, player, player,
             "EFCP\t" + std::to_string(points));
+        player->SendDirectMessage(&data);
+    }
+
+    // The runes for the Emberforge_Resources addon (Runes.lua: rune spells dim on the action bars while their runes
+    // are not ready): prefix EFRN, then each rune's type (0 Blood, 1 Unholy, 2 Frost, 3 Death) and r (ready) or -.
+    // The client's own GetRuneCooldown cannot tell: SMSG_RESYNC_RUNES gives every rune, ready ones too, a start
+    // time, and the client calls a rune ready only without one (it clears that only for a real Death Knight's).
+    // Sent when it changes and with every resync (an addon reloaded since hears it within 10 sec).
+    static void SendRunes(Player* player, State& state, bool force)
+    {
+        std::string runes;
+        for (uint8 i = 0; i < MAX_RUNES; ++i)
+        {
+            runes += char('0' + player->GetCurrentRune(i));
+            runes += player->GetRuneCooldown(i) ? '-' : 'r';
+        }
+        if (!force && runes == state.Runes)
+            return;
+        state.Runes = runes;
+        WorldPacket data;
+        ChatHandler::BuildChatPacket(data, CHAT_MSG_WHISPER, LANG_ADDON, player, player, "EFRN\t" + runes);
         player->SendDirectMessage(&data);
     }
 
@@ -193,10 +215,12 @@ public:
         state.Cooling = cooling;
 
         state.Timer += diff;
+        bool resynced = false;
         if (changed || (cooling && state.Timer >= RESYNC_INTERVAL))
         {
             state.Timer = 0;
             Resync(player);
+            resynced = true;
         }
         if (!cooling)
         {
@@ -206,8 +230,10 @@ public:
             {
                 state.IdleTimer = 0;
                 Resync(player);
+                resynced = true;
             }
         }
+        SendRunes(player, state, resynced && !changed);
 
         for (uint8 i = 0; i < MAX_RUNES; ++i)
             if (ready & (1 << i))
