@@ -1645,7 +1645,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   standing.
 - **Lord Marrowgar, The Bone Tempest** (wave 120, always in the Depths; `MarrowTick`, the constants block after
   `LANE_NAMES` in `firepit.cpp` has every number): a scripted 10 min fight on one clock (`_major.fightMs`; the Carnage
-  clock its limit, `MARROW_CLOCK_MS`), health 3.5x a major's (15M alone); his combat reach set to 5 yd (`MgSetup`:
+  clock its limit, `MARROW_CLOCK_MS`), health 3.5x a major's (15M alone); his combat reach set to 10 yd (`MgSetup`:
   his model's own, 16 yd at his scale, let him strike from afar without moving). Phases at fixed times (`MgTimeline`):
   Bones of the Fallen (0:00), Bone Storm (2:15), The Graveyard Rises (4:45), The Last Bone Storm (7:30), Nothing
   Remains (9:40: his last cast, 93976; at 10:00 the clock kills every Hero standing). With 4 Heroes or more, **Creeping

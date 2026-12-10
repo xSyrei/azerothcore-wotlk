@@ -624,7 +624,7 @@ namespace
     constexpr float SPIKE_MARK_RADIUS = 2.5f, IMPALE_SHARE = 0.35f, SPIKE_SHARE = 0.012f, SPIKE_SOLO_SHARE = 0.006f;
     constexpr std::size_t SPIKES_MOST = 6;
     constexpr float SPIKE_MISSED_HEALTH = 2.0f, SPIKE_MISSED_SCALE = 1.3f;   // a spike that caught no one
-    constexpr float MG_COMBAT_REACH = 5.0f;     // his model's own (16 yd at his scale) let him strike from afar
+    constexpr float MG_COMBAT_REACH = 10.0f;    // his model's own (16 yd at his scale) let him strike from afar
     constexpr uint32 RISEN_FIRST_MS = 30000, RISEN_EVERY_MS = 30000, RISEN_STEP_MS = 1000;
     constexpr float RISEN_SHARE = 0.005f, RISEN_SOLO_SHARE = 0.0025f, RISEN_REACH = 5.0f, RISEN_SPEED = 1.0f;
     constexpr float RISEN_HEAL = 0.02f, RISEN_DEALT = 0.05f;
