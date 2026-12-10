@@ -9,6 +9,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   account, and the Keeper mails you a letter saying so.
 - **Hit Chance** is a new white stat on Firepit spoils ("+2% Hit Chance"). Melee and ranged damage dealers' pieces
   from item level 40 can roll it with stamina and their main stat. It adds to melee, ranged and spell hit chance.
+- **Armored to the Teeth** can now be rolled: Melee and Tank Heroes get it as a general talent, as they do Bladed
+  Armor. It never came up before.
 - **Brilliant Scholar (4 pieces):** now reduces your spells' global cooldown by 50%, down to 0.5 sec (was +5% spell
   haste).
 - **Caster Legendary Runes:** a spell that kills its target now still sets off the rune's splash on the enemies

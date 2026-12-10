@@ -1391,6 +1391,7 @@ namespace
         { 23584, TAG_MELEE },       // Dual Wield Specialization
         { 12317, FIGHTER },         // Enrage
         { 29801, TAG_MELEE },       // Rampage
+        { 61216, FIGHTER },         // Armored to the Teeth
         // Paladin
         { 9799, TAG_TANK },         // Eye for an Eye
         { 26022, 0 },               // Pursuit of Justice
