@@ -125,7 +125,7 @@ RUNES = [
      'Pyroblast and Fire Blast',
      'M3 10c4 0 6 2 9 6 3-4 5-6 9-6-2 4-5 8-9 10-4-2-7-6-9-10ZM12 4v5'),
     (37, (205, 120, 255), 'Arcane · Astral Horizon',
-     'Arcane Barrage sets an Arcane Orb loose that fires on its own.',
+     'Arcane Blast charges Arcane Barrage with circling Stars.',
      'Arcane Barrage',
      'M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M2 15c6-5 14-9 20-5'),
     (38, (255, 205, 110), 'Holy · Guiding Light',
@@ -1026,8 +1026,9 @@ BUILT = {
     34: {
         'core': '**Pressure**: your Arcane damage is up to **60%** higher as your mana falls, all of it at **20%** '
                 'mana or less. **Arcane Blast** burns **4%** of your maximum mana, **1.5%** more for each of its '
-                'stacks; **Arcane Explosion** burns **2%** and deals **150%** more. **Arcane Missiles** is free and '
-                'each missile gives **3%** back; **Arcane Barrage** spends **15%**. Evocation becomes **Mind '
+                'stacks; **Arcane Explosion** burns **2%** and deals **150%** more. **Arcane Missiles** is free; at '
+                '**20%** or less it deals **30%** more and each missile gives **3%** back (never above 20%); **Arcane '
+                'Barrage** spends **15%**. Evocation becomes **Mind '
                 'Unbound** (1 min): all your mana back, **10 sec** of free Arcane spells and instant Arcane Blasts '
                 'that echo for **100%**.',
         'slots': ['Pressure', 'Steering', 'Unbound'],
@@ -1045,7 +1046,7 @@ BUILT = {
             'Arcane Explosion deals 25% more and gives 1% of your maximum mana back for each enemy it hits (5% at '
             'most).',
             'Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more.',
-            'Each Arcane Missile gives 4% of your maximum mana back instead of 3%.',
+            'At the bottom, each Arcane Missile gives 4% of your maximum mana back instead of 3%.',
             'Mind Unbound lasts 15 sec instead of 10.',
             "Mind Unbound's echoes deal 150% of Arcane Blast's damage instead of 100%.",
             'Falling to 10% mana or less in combat while Mind Unbound is ready unleashes it on its own (its cooldown '
@@ -1226,50 +1227,48 @@ BUILT = {
         ],
     },
     37: {
-        'core': '**Arcane Barrage** becomes **Place Star** (**3 charges**, 8 sec each): it strikes its target and '
-                'sets a **Star** at the next corner of a **triangle** around it for **24 sec**, up to **3**. Each '
-                'Star fires a **bolt** every 2 sec. Two Stars link with a **beam** that burns every enemy touching '
-                'it; three close the **Astral Field**, burning and slowing every enemy inside. **Arcane Blast** on '
-                'an enemy in the Field or on a beam makes **every Star fire** at it. **Arcane Explosion** near a '
-                'Star **collapses** it: a burst on every enemy within 10 yards, and a **charge back**.',
-        'slots': ['Stars', 'Lines', 'Collapse'],
-        'asks': ['What a Star is', 'How the beams and the Field work', 'What a collapse does'],
+        'core': '**Arcane Blast** gives an **Astral Charge** (up to **5**), a finished **Arcane Missiles** 1, each a '
+                'small **Star** circling you. **Arcane Barrage** spends them: **25% more** damage each, and **50%** '
+                'of its damage to every other enemy within 8 yards. At **5**, it leaves a **Starburst** on its '
+                'target: **25%** to every enemy within 10 yards 2 sec later. In **Arcane Power** (taught if you '
+                'lack it), Barrage is **fully charged** and spends nothing.',
+        'slots': ['Charging', 'Barrage', 'Arcane Power'],
+        'asks': ['How you charge', 'What Arcane Barrage does with them', 'What Arcane Power adds'],
         'texts': [
-            'Your Stars drift toward the nearest enemy within 15 yards (until 3 yards from it) and fire a bolt every '
-            '1.6 sec instead of 2.',
-            'You can have up to 4 Stars, placed as a square around the target; four close a square Astral Field.',
-            'Your Stars circle you 7 yards out instead of being placed by the target, and they never fade (a new one '
-            'still replaces the oldest).',
-            'Every 3 sec, each Star pulls the enemies within 10 yards of it 3 yards closer (not bosses).',
-            'Star bolts deal 35% more damage.',
-            'Beams deal 30% more damage and slow the enemies touching them by 50%.',
-            'The Astral Field deals 40% more damage.',
-            'A beam also links you to each of your Stars within 30 yards; enemies touching it burn too.',
-            "Arcane Blast's Star bolts deal 40% more damage.",
-            'The Astral Field also covers 3 yards beyond its sides.',
-            'A collapse collapses all your Stars at once, each one dealing 25% more and giving a charge back.',
-            'A collapse leaves a field for 6 sec: each second, every enemy within 8 yards takes 4% of your spell '
-            'power as Arcane damage.',
-            'A Star that fades at the end of its 24 sec bursts like a collapse for 50% more.',
-            'A collapsed Star forms again where it was 4 sec later (once for each Star).',
-            'A collapse makes your next Arcane Blast instant and deal 50% more.',
+            'You can hold up to 7 Astral Charges instead of 5.',
+            'An Arcane Blast with no charges gives 2 instead of 1.',
+            'At full charges (or in Arcane Power), Arcane Blast deals 20% more damage.',
+            'A finished Arcane Missiles channel gives 2 charges instead of 1.',
+            'Your charges never fade while you are in combat.',
+            "Arcane Barrage's cleave deals 75% of its damage instead of 50%, within 10 yards instead of 8.",
+            'Arcane Barrage no longer cleaves, but deals 40% more for each charge instead of 25%.',
+            "The Starburst deals 40% of the Barrage's damage instead of 25%.",
+            'For each charge it spends, Arcane Barrage also looses a Star Bolt at another enemy within 15 yards of '
+            'its target for 25% of its damage.',
+            "Arcane Barrage's cleave leaves a Star Field for 6 sec: each second, every enemy within 8 yards takes 6% "
+            "of the Barrage's damage.",
+            'In Arcane Power, each Arcane Blast that hits resets Arcane Barrage\'s cooldown.',
+            'When Arcane Power ends, you gain full Astral Charges.',
+            "In Arcane Power, Arcane Barrage's cleave deals 100% of its damage.",
+            "Each Arcane Barrage that spends 5 charges or more takes 5 sec off Arcane Power's cooldown.",
+            'In Arcane Power, Arcane Barrage costs no mana.',
         ],
         'abilities': [
-            'Wander',
-            'Fourth',
-            'Orbit',
-            'Gravity',
-            'Bright',
-            'Binding',
-            'Sharp',
-            'Tether',
-            'Lens',
+            'Deep',
+            'Quick',
+            'Overcharge',
+            'Missile',
+            'Steady',
             'Wide',
-            'Grand',
-            'Linger',
-            'Supernova',
-            'Reform',
-            'Fuel',
+            'Focused',
+            'Starburst',
+            'Ricochet',
+            'Field',
+            'Endless',
+            'Afterglow',
+            'Empowered',
+            'Recharge',
+            'Free',
         ],
         'icons': [
             'M4 18 20 6M14 6h6v6',

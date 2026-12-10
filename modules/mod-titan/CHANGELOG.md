@@ -38,16 +38,19 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Vengeful (Firepit) reworked:** every enemy you kill now sends a ghost after you from the arena's edge. Ghosts
   can't be targeted, slowed or stunned: they are slower than you, so keep moving. One that reaches you deals 20% of
   your health and is gone; one that doesn't catch you within 15 sec fades. The old timed ghost is gone.
-- **Arcane Mind:** Arcane Blast, Arcane Missiles, Arcane Barrage and Place Star deal 15% more. While Mind Unbound is
-  up, Arcane Blast also hits every other enemy within 10 yards of its target for 50%.
-- **Astral Horizon:** every Star Bolt now also hits every other enemy in the Astral Field. With Arcane Mind, a
-  Star's collapse gives 3% of your mana and each Star Bolt 0.5%, and while Mind Unbound is up your Stars fire twice
-  as fast and every Arcane Blast makes them all fire, wherever the target stands.
-- **Orbiting Stars reworked:** your Stars now stand still in a triangle around you instead of circling, so they no
-  longer jitter. Move 8 yards away and they glide back around you.
-- **Arcane Mind with Astral Horizon:** Place Star now counts as Arcane Barrage for Arcane Mind. It spends Arcane
-  Mind's mana, and Deep Barrage, Echoing Barrage and Mind Rush work with it. Last Reserve places a free Star (no
-  charge used), and Mind Unbound makes Place Star free.
+- **Astral Horizon reworked (Astral Charges):** Place Star is gone and Arcane Barrage is back on your bars. Each
+  Arcane Blast that hits gives an Astral Charge (up to 5), and each Arcane Missiles channel you finish gives 1. Every
+  charge shows as a small Star circling you. Arcane Barrage spends them all: 25% more damage per charge, and with any
+  charge it also hits every other enemy within 8 yards for 50% of its damage. A Barrage that spends 5 leaves a
+  Starburst on its target, which bursts 2 sec later for 25% to every enemy within 10 yards. While Arcane Power is up,
+  Barrage counts as fully charged and spends nothing; the rune teaches you Arcane Power if you don't have it. All 15
+  options are new, and your Astral Horizon picks have been reset.
+- **Arcane Mind:** Arcane Blast, Arcane Missiles and Arcane Barrage deal 15% more. While Mind Unbound is up, Arcane
+  Blast also hits every other enemy within 10 yards of its target for 50%. Arcane Missiles is now your spell for the
+  bottom of your mana: at 20% mana or less (40% with Steep Descent), or in Mind Unbound, it deals 30% more, and only
+  there do its missiles give mana back (never above that line). Blast until you reach the bottom, then Missiles.
+- **Arcane Mind with Astral Horizon:** Arcane Barrage gives 2% of your mana back for each charge it spends, Mind
+  Unbound counts as Arcane Power, and each Arcane Blast during it gives 2 charges.
 - **Spells cast from the hands:** missiles (Arcane Missiles, Frostbolt and the rest) now leave the caster's hands
   instead of their feet on every HD character model.
 - **`.firepit tierset <set> [item level]`** is now open to every player, as `.firepit gear` is: it gives you the 8

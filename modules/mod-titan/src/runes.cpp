@@ -385,15 +385,15 @@ namespace
         SPELL_REBIRTH_LOOK              = 91259,
 
         SPELL_RUNE_ASTRAL_HORIZON       = 91260,
-        SPELL_STAR_FORM                 = 91261,    // on a Star: no threat, its look
-        SPELL_STAR_BOLT                 = 91262,
-        SPELL_STARLIGHT_BEAM            = 91263,
-        SPELL_ASTRAL_FIELD              = 91264,
-        SPELL_STAR_COLLAPSE             = 91265,
-        SPELL_LINGERING_COLLAPSE        = 91266,    // its ground (its look only)
-        SPELL_LINGERING_COLLAPSE_TICK   = 91267,
-        SPELL_PLACE_STAR                = 91268,    // Arcane Barrage's place
-        SPELL_STAR_COLLAPSE_LOOK             = 91269,
+        SPELL_STAR_FORM                 = 91261,    // on a Starburst's Star: no threat, its look
+        SPELL_STAR_BOLT                 = 91262,    // Ricochet's bolt
+        SPELL_ASTRAL_CLEAVE             = 91263,    // Arcane Barrage's cleave
+        // 91264: the Astral Field, retired (Astral Horizon's fourth rework)
+        SPELL_STARBURST                 = 91265,
+        SPELL_STAR_FIELD                = 91266,    // its ground (its look only)
+        SPELL_STAR_FIELD_TICK           = 91267,
+        SPELL_PLACE_STAR                = 91268,    // retired: taken off the Heroes who had it, Barrage back
+        SPELL_STARBURST_LOOK            = 91269,
         // 91270-91278: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_GUIDING_LIGHT        = 91280,
@@ -450,12 +450,10 @@ namespace
         SPELL_PHOENIX_NEST              = 91642,    // the nest's ground
         SPELL_PHOENIX_NEST_TICK         = 91643,
         SPELL_HORIZON_MODIFIER_FIRST    = 91645,
-        SPELL_PLACE_STAR_HIT            = 91660,    // Place Star's strike on its target
-        SPELL_STAR_CHARGES              = 91661,    // Place Star's charges (a stack each)
-        SPELL_ASTRAL_FIELD_SLOW         = 91662,
-        // 91663: Astral Shelter's absorb, retired
-        SPELL_STELLAR_FUEL              = 91664,
-        SPELL_BINDING_BEAMS_SLOW        = 91665,
+        // 91660: Place Star's strike, retired (Astral Horizon's fourth rework)
+        SPELL_ASTRAL_CHARGE             = 91661,    // Astral Charge (a stack each)
+        // 91662: the Field's slow, 91663: Astral Shelter's absorb, 91664: Stellar Fuel, 91665: Binding Beams' slow:
+        // retired
         // 91666: Unstable Orb, retired (Astral Horizon's third rework)
         SPELL_MIND_MODIFIER_FIRST       = 91670,
         // 91685-91690: Arcane Mind's Insight options' spells, retired by its third rework.
@@ -484,6 +482,8 @@ namespace
         SPELL_FROZEN_FIELD_SLOW         = 91811,    // Frozen Field's slow; 91812, 91813 retired
         SPELL_CROWN_ICICLE_FIRST        = 94960,    // the ring above the Hero's head: an Icicle a Splinter (15)
         SPELL_CROWN_VOLLEY_LOOK_FIRST   = 94975,    // + ring place: a volley Icicle's flight from its place (a look)
+        SPELL_ASTRAL_STAR_FIRST         = 94940,    // + i: Astral Charge's Stars circling the Hero (7), hidden
+        SPELL_ASTRAL_POWER              = 94947,    // Arcane Power, taught by Astral Horizon to a Hero without it
         SPELL_DUELIST_MODIFIER_FIRST    = 91820,
         SPELL_LOADED_STEEL              = 91835,    // the next Sabre Slash 15% more and a second enemy
         SPELL_LOADED_POWDER             = 91836,    // the next Pistol Shot explodes
@@ -3154,13 +3154,14 @@ namespace
 
     // Arcane Mind's tuning (its third rework): Pressure, the Hero's Arcane damage up to 60% more as their mana
     // falls (all of it at 20% or less); Arcane Blast burns 4% of maximum mana, 1.5% more a stack of its own (it needs
-    // it), Arcane Explosion 2% (and deals 150% more); Arcane Missiles is free and gives 3% back a missile, Arcane
-    // Barrage spends 15% and clears Arcane Blast's stacks; Mind Unbound (in Evocation's place, 1 min) gives it all
+    // it), Arcane Explosion 2% (and deals 150% more); Arcane Missiles is free and, at the bottom (Pressure whole),
+    // deals 30% more and gives 3% back a missile, never past the bottom (above it, nothing); Arcane Barrage spends
+    // 15% and clears Arcane Blast's stacks; Mind Unbound (in Evocation's place, 1 min) gives it all
     // back and 10 sec of free Arcane spells, instant Arcane Blasts (each echoed for 100%) and Pressure held at 60%.
     constexpr float PRESSURE_MOST = 0.6f, PRESSURE_FULL_AT = 0.2f, MIND_ECHO_SHARE = 1.0f;
     constexpr float BLAST_BURN_PCT = 4.0f, BLAST_BURN_STEP_PCT = 1.5f, EXPLOSION_BURN_PCT = 2.0f;
     constexpr float EXPLOSION_MORE = 2.5f;
-    constexpr float MISSILE_MANA_PCT = 3.0f, BARRAGE_MANA_PCT = 15.0f;
+    constexpr float MISSILE_MANA_PCT = 3.0f, BARRAGE_MANA_PCT = 15.0f, MISSILE_BOTTOM_MORE = 1.3f;
     constexpr int32 UNBOUND_MS = 10000;
     constexpr uint32 MIND_UNBOUND_COOLDOWN_MS = 60000;
     // Its options: Steep Descent (all of it at 40%), Brink (10% or less: 20% more on top), Overdraw (10% or less:
@@ -3264,52 +3265,41 @@ namespace
     constexpr int32 PHOENIX_BURN_MS = 6000;
     constexpr float PHOENIX_BURN_POWER = 0.3f, BURNING_PYROBLAST = 1.5f;
 
-    // Astral Horizon's modifiers (its third rework): slot (0 Stars, 1 Lines, 2 Collapse) x 5 + choice.
+    // Astral Horizon's modifiers (its fourth rework): slot (0 Charging, 1 Barrage, 2 Arcane Power) x 5 + choice.
     enum HorizonModifier : uint8
     {
-        MOD_WANDERING_STARS, MOD_FOURTH_STAR, MOD_ORBITING_STARS, MOD_GRAVITY_STARS, MOD_BRIGHT_STARS,
-        MOD_BINDING_BEAMS, MOD_SHARP_ANGLES, MOD_TETHERED_BEAMS, MOD_FOCUSING_LENS, MOD_WIDE_FIELD,
-        MOD_GRAND_COLLAPSE, MOD_LINGERING_COLLAPSE, MOD_SUPERNOVA, MOD_REFORMING_STARS, MOD_STELLAR_FUEL,
+        MOD_DEEP_CHARGE, MOD_QUICK_START, MOD_OVERCHARGED_BLAST, MOD_MISSILE_CHARGE, MOD_STEADY_CHARGE,
+        MOD_WIDE_BARRAGE, MOD_FOCUSED_BARRAGE, MOD_BIGGER_STARBURST, MOD_RICOCHET, MOD_STAR_FIELD,
+        MOD_ENDLESS_POWER, MOD_POWER_AFTERGLOW, MOD_EMPOWERED_CLEAVE, MOD_RECHARGED_POWER, MOD_FREE_POWER,
     };
 
-    // Astral Horizon's tuning (its third rework: .agents/plans/mage-runes-v3/): Arcane Barrage becomes Place Star (3
-    // charges, 8 sec each): 50% of spell power as Arcane to its target, and a Star at the next corner of a triangle 6
-    // yards about it for 24 sec, 3 at most (a new one replaces the oldest). Each Star fires a Star Bolt every 2 sec at
-    // the Hero's target within 30 yards of it, else the nearest enemy there (16%). Two Stars within 25 yards link with
-    // a beam: every enemy touching it 4% twice a second. Three close the Astral Field: every enemy inside 13% every
-    // second, slowed 30%. Arcane Blast on an enemy in the Field or on a beam: every Star a Star Bolt at it. Arcane
-    // Explosion within 8 yards of a Star collapses the nearest: 38% to every enemy within 10 yards of it, and a charge
-    // back. Options: Wandering Stars (they drift to the nearest enemy, a bolt every 1.6 sec), Fourth Star (4 at most: a
-    // square), Orbiting Stars (7 yards about the Hero, never fading; the Hero 8 yards from them, they glide back about
-    // them), Gravity Stars (every 3 sec each pulls enemies within 10 yards 3 yards in), Bright Stars (bolts 35% more);
-    // Binding Beams (30% more, 50% slower), Sharp Angles (the Field 40% more), Tethered Beams (a beam from the Hero to
-    // each Star within 30 yards), Focusing Lens (Arcane Blast's bolts 40% more), Wide Field (3 yards beyond its sides);
-    // Grand Collapse (every Star at once, 25% more each), Lingering Collapse (8 yards, 6 sec, 4% a second), Supernova
-    // (a Star fading at its end bursts as a collapse, 50% more), Reforming Stars (a collapsed Star back where it was 4
-    // sec later, once), Stellar Fuel (a collapse: the next Arcane Blast instant, 50% more). Its sim:
-    // tools/sim/runes/astral_horizon.py.
-    constexpr uint8 STAR_CHARGES = 3, STARS_MOST = 3, FOURTH_STARS_MOST = 4;
-    constexpr uint32 STAR_RECHARGE_MS = 8000, HORIZON_STAR_MS = 24000, STAR_BOLT_MS = 2000, WANDERING_BOLT_MS = 1600;
-    constexpr uint32 STAR_BEAM_MS = 500, STAR_FIELD_MS = 1000, GRAVITY_MS = 3000, HORIZON_MOVE_MS = 500;
-    constexpr uint32 LINGER_MS = 6000, LINGER_TICK_MS = 1000, REFORM_MS = 4000;
-    constexpr int32 FIELD_SLOW_MS = 1500, BINDING_SLOW_MS = 1000, STELLAR_FUEL_MS = 15000;
-    constexpr uint32 STAR_FOREVER_MS = 3600000;         // Orbiting Stars: never fading (dismissed with the rune)
-    constexpr float PLACE_POWER = 0.5f, STAR_BOLT_POWER = 0.16f, BEAM_POWER = 0.04f, FIELD_POWER = 0.13f;
-    constexpr float STAR_COLLAPSE_POWER = 0.38f, LINGER_POWER = 0.04f, SUPERNOVA_MORE = 1.5f, GRAND_MORE = 1.25f;
-    constexpr float BRIGHT_MORE = 1.35f, BINDING_MORE = 1.3f, SHARP_MORE = 1.4f, LENS_MORE = 1.4f;
-    constexpr float STELLAR_FUEL_MORE = 1.5f;
-    // Every Star Bolt also strikes every other enemy inside the Astral Field. With Arcane Mind too: each Star's
-    // collapse gives 3% of maximum mana back and each bolt a Star fires 0.5%; in Mind Unbound the Stars fire twice
-    // as fast and every Arcane Blast (each one echoed) looses a volley wherever its target is.
-    constexpr float STAR_COLLAPSE_MANA_PCT = 3.0f, STAR_BOLT_MANA_PCT = 0.5f;
-    constexpr uint32 UNBOUND_BOLT_SPEED = 2;
-    constexpr float STAR_CORNER = 6.0f, STAR_HEIGHT = 1.5f, STAR_REACH = 30.0f, BEAM_REACH = 25.0f;
-    constexpr float BEAM_HALF_WIDTH = 1.5f, WIDE_FIELD = 3.0f, COLLAPSE_NEAR = 8.0f, STAR_COLLAPSE_RADIUS = 10.0f;
-    constexpr float LINGER_RADIUS = 8.0f, ORBIT_RADIUS = 7.0f, TETHER_REACH = 30.0f;
-    constexpr float ORBIT_LEASH = 8.0f, ORBIT_GLIDE_SPEED = 12.0f;  // Orbiting Stars: when, how fast they re-form
-    constexpr float GRAVITY_RADIUS = 10.0f, GRAVITY_PULL = 3.0f, STAR_WANDER_RANGE = 15.0f, STAR_WANDER_SPEED = 1.5f;
-    constexpr float STAR_WANDER_CLOSE = 3.0f;
-    constexpr uint32 SPELL_STARLIGHT_LINK = 38632;      // Cosmetic Purple Beam: a beam's look, set as a channel
+    // Astral Horizon's tuning (its fourth rework: Stars, beams and the Field gone). Astral Charge: each Arcane Blast
+    // that hits gives a charge (5 at most), a finished Arcane Missiles channel one; they fade 20 sec after the last
+    // was gained, and each shows as a small Star circling the Hero. Arcane Barrage spends them all: 25% more damage a
+    // charge, and with one or more, 50% of its hit to every other enemy within 8 yards of its target; at 5 or more a
+    // Starburst too, a Star left on the target that bursts 2 sec later for 25% of the hit on every enemy within 10
+    // yards of it. Arcane Power (taught while bound to a Hero without it): Barrage fully charged while it lasts,
+    // spending nothing. With Arcane Mind: Barrage gives 2% of maximum mana back a charge spent, Mind Unbound counts
+    // as Arcane Power, and each Arcane Blast in it gives 2 charges.
+    // Options: Deep Charge (7 at most), Quick Start (a Blast at none: 2), Overcharged Blast (Arcane Blast 20% more at
+    // full charge), Missile Charge (Missiles 2), Steady Charge (never fading in combat); Wide Barrage (the cleave 75%,
+    // 10 yards), Focused Barrage (no cleave, 40% a charge), Bigger Starburst (40%), Ricochet (a Star Bolt a charge at
+    // another enemy within 15 yards of the target, 25% of the hit each), Star Field (the cleave leaves ground 8 yards
+    // across for 6 sec, 6% of the hit a second); Endless Power (in Arcane Power each Arcane Blast resets Barrage's
+    // cooldown), Afterglow (Arcane Power over: full charges), Empowered Cleave (in Arcane Power the cleave 100%),
+    // Recharged Power (a full Barrage: Arcane Power's cooldown 5 sec shorter), Free Power (in Arcane Power Barrage
+    // costs no mana). Its sim: tools/sim/runes/astral_horizon.py.
+    constexpr uint8 CHARGES_MOST = 5, DEEP_CHARGES_MOST = 7, CHARGES_FULL = 5, QUICK_START_CHARGES = 2;
+    constexpr uint8 MISSILE_CHARGES = 1, MISSILE_CHARGE_CHARGES = 2, UNBOUND_BLAST_CHARGES = 2;
+    constexpr uint32 CHARGE_FADE_MS = 20000, STARBURST_MS = 2000, STAR_FIELD_MS = 6000, STAR_FIELD_TICK_MS = 1000;
+    constexpr int32 RECHARGED_POWER_MS = 5000;
+    constexpr float CHARGE_MORE = 0.25f, FOCUSED_CHARGE_MORE = 0.4f, OVERCHARGED_MORE = 1.2f;
+    constexpr float ASTRAL_CLEAVE_SHARE = 0.5f, WIDE_CLEAVE_SHARE = 0.75f, EMPOWERED_CLEAVE_SHARE = 1.0f;
+    constexpr float ASTRAL_CLEAVE_RADIUS = 8.0f, WIDE_CLEAVE_RADIUS = 10.0f;
+    constexpr float STARBURST_SHARE = 0.25f, BIGGER_STARBURST_SHARE = 0.4f, STARBURST_RADIUS = 10.0f;
+    constexpr float ASTRAL_RICOCHET_SHARE = 0.25f, ASTRAL_RICOCHET_RADIUS = 15.0f;
+    constexpr float STAR_FIELD_SHARE = 0.06f, STAR_FIELD_RADIUS = 8.0f;
+    constexpr float CHARGE_MANA_PCT = 2.0f, STAR_HEIGHT = 1.5f;
 
     // Guiding Light's modifiers (its Extended Options): slot (0 Radiance, 1 Guidance, 2 Farewell) x 5 + choice;
     // each slot's first three are the ones it had (the rework: Rising Star and Quickened Light took Gentle
@@ -3728,9 +3718,9 @@ namespace
             { RUNE_PHOENIX_WAKE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_PYROBLAST }, { SPELL_FIRE_BLAST } }, SPELL_RUNE_PHOENIX_WAKE,
               SPELL_PHOENIX_MODIFIER_FIRST, MAX_CHOICES },
-            // Ranged DPS: Arcane Barrage becomes Place Star.
+            // Ranged DPS: Arcane Blast (or Missiles) charges Arcane Barrage.
             { RUNE_ASTRAL_HORIZON, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_ARCANE_BARRAGE } }, SPELL_RUNE_ASTRAL_HORIZON,
+              { { SPELL_ARCANE_BARRAGE }, { SPELL_ARCANE_BLAST, SPELL_ARCANE_MISSILES } }, SPELL_RUNE_ASTRAL_HORIZON,
               SPELL_HORIZON_MODIFIER_FIRST, MAX_CHOICES },
             // Healers: Prayer of Mending places the star, Flash Heal or Greater Heal moves it.
             { RUNE_GUIDING_LIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
@@ -4414,12 +4404,11 @@ namespace
         if (rune == RUNE_ASTRAL_HORIZON)
             switch (modifier)
             {
-                case MOD_FOCUSING_LENS: return { { SPELL_ARCANE_BLAST } };
-                case MOD_GRAND_COLLAPSE:
-                case MOD_LINGERING_COLLAPSE:
-                case MOD_REFORMING_STARS:
-                    return { { SPELL_ARCANE_EXPLOSION } };
-                case MOD_STELLAR_FUEL: return { { SPELL_ARCANE_EXPLOSION }, { SPELL_ARCANE_BLAST } };
+                case MOD_QUICK_START:
+                case MOD_OVERCHARGED_BLAST:
+                case MOD_ENDLESS_POWER:
+                    return { { SPELL_ARCANE_BLAST } };
+                case MOD_MISSILE_CHARGE: return { { SPELL_ARCANE_MISSILES } };
                 default: return {};
             }
         // The Tank Collection's (tank_runes.cpp's enums, by number: slot x 5 + choice).
@@ -5001,24 +4990,22 @@ namespace
         uint32 NestMap = 0, NestUntil = 0, NestTimer = 0;
         float NestTick = 0.0f;
 
-        // Astral Horizon: its Stars (oldest first), Place Star's charges, Lingering Collapse's field and the
-        // collapsed Stars to reform.
-        struct Star
+        // Astral Horizon: Astral Charge (when the last was gained), the Starbursts to come, Star Field's ground
+        // (StarFieldUntil 0: none), whether Arcane Power (or Mind Unbound) was up at the last look.
+        struct Starburst
         {
-            ObjectGuid Guid;
+            ObjectGuid Body, Target;
             Position At;
-            uint32 Until = 0, BoltTimer = 0, Slot = 0;      // Slot: Orbiting Stars' place about the Hero
-            bool Reformed = false;
+            uint32 When = 0;
+            float Amount = 0.0f;
         };
-        std::vector<Star> Stars;
-        std::vector<std::pair<Position, uint32>> Reforms;   // where, when (game ms)
-        uint8 StarCharges = 0;
-        bool StarsReady = false, FieldUp = false;
-        uint32 StarRecharge = 0, StarBeamTimer = 0, StarFieldTimer = 0, StarPullTimer = 0, StarMoveTimer = 0;
-        uint32 StarSlots = 0;                               // Orbiting Stars: the next place handed out
-        Position OrbitAt;                                   // Orbiting Stars: the middle of their ring
-        Position LingerAt;                                  // Lingering Collapse (LingerUntil 0: none)
-        uint32 LingerMap = 0, LingerUntil = 0, LingerTimer = 0;
+        uint8 AstralCharges = 0, ChargesShown = 0;
+        uint32 ChargedAt = 0;
+        bool PowerUp = false;
+        std::vector<Starburst> Starbursts;
+        Position StarFieldAt;
+        uint32 StarFieldMap = 0, StarFieldUntil = 0, StarFieldTimer = 0;
+        float StarFieldTick = 0.0f;
 
         // Guiding Light.
         ObjectGuid StarBearer;
@@ -13454,8 +13441,6 @@ namespace
             damage *= MARTYRS_MORE;
     }
 
-    void PlaceHorizonStar(Player* player, Unit* target, bool free = false);
-
     // ---- Arcane Mind -------------------------------------------------------------------------------------------
 
     bool HasMindMarker(Unit* unit, uint8 modifier)
@@ -13501,8 +13486,8 @@ namespace
         return pressure;
     }
 
-    // Pressure on a hit or a tick of the Hero's Arcane damage (the rune's shares of hits it already raised left out:
-    // Mind Echo, Splitting Missiles, Echoing Barrage).
+    // Pressure on a hit or a tick of the Hero's Arcane damage (the shares of hits it already raised left out: Mind
+    // Echo, Splitting Missiles, Echoing Barrage; Astral Horizon's cleave, Ricochet, Starburst and Star Field).
     void MindPressure(Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
@@ -13510,11 +13495,12 @@ namespace
             || !player->HasAura(SPELL_RUNE_ARCANE_MIND))
             return;
         uint32 id = spellInfo->Id;
-        if (id == SPELL_MIND_ECHO || id == SPELL_SPLITTING_MISSILE || id == SPELL_ECHOING_BARRAGE)
+        if (id == SPELL_MIND_ECHO || id == SPELL_SPLITTING_MISSILE || id == SPELL_ECHOING_BARRAGE
+            || id == SPELL_ASTRAL_CLEAVE || id == SPELL_STAR_BOLT || id == SPELL_STARBURST
+            || id == SPELL_STAR_FIELD_TICK)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        bool single = first == SPELL_ARCANE_BLAST || first == SPELL_ARCANE_MISSILE || first == SPELL_ARCANE_BARRAGE
-            || id == SPELL_PLACE_STAR_HIT;
+        bool single = first == SPELL_ARCANE_BLAST || first == SPELL_ARCANE_MISSILE || first == SPELL_ARCANE_BARRAGE;
         damage *= (1.0f + Pressure(player)) * (single ? MIND_FOCUS_MORE : 1.0f);
     }
 
@@ -13598,10 +13584,7 @@ namespace
             {
                 state.LastReserveAt = Now();
                 uint32 barrage = KnownRank(player, SPELL_ARCANE_BARRAGE);
-                if (player->HasSpell(SPELL_PLACE_STAR))     // Astral Horizon's, in Arcane Barrage's place
-                    PlaceHorizonStar(player, target, true);
-                else
-                    player->CastSpell(target, barrage ? barrage : uint32(SPELL_ARCANE_BARRAGE), true);
+                player->CastSpell(target, barrage ? barrage : uint32(SPELL_ARCANE_BARRAGE), true);
             }
         state.MindLow = low;
         if (mana <= UNBIDDEN_AT && !unbound && HasMindMarker(player, MOD_UNBIDDEN_MIND)
@@ -13662,12 +13645,30 @@ namespace
                 Strike(player, enemy, SPELL_MIND_ECHO, hit * UNBOUND_SPLASH_SHARE);
     }
 
-    // One of Arcane Missiles' own missiles: 1% of maximum mana back (Restful Missiles 2%); Splitting Missiles, an
-    // enemy within 8 yards of its target struck for 40% of it.
+    // The bottom of the Hero's mana: where Pressure is all of it (20% or less; Steep Descent 40%).
+    float MindBottom(Player* player)
+    {
+        return HasMindMarker(player, MOD_STEEP_DESCENT) ? STEEP_FULL_AT : PRESSURE_FULL_AT;
+    }
+
+    // Arcane Missiles' missiles at the bottom (or in Mind Unbound): 30% more.
+    float MindMissileMore(Player* player)
+    {
+        return player->HasAura(SPELL_MIND_UNBOUND) || ManaShare(player) <= MindBottom(player) ? MISSILE_BOTTOM_MORE
+            : 1.0f;
+    }
+
+    // One of Arcane Missiles' own missiles: at the bottom, 3% of maximum mana back (Restful Missiles 4%), never past
+    // the bottom (Pressure kept whole); above it, none. Splitting Missiles, an enemy within 8 yards of its target
+    // struck for 40% of it.
     void MindMissile(Player* player, Unit* target, float hit)
     {
-        MindMana(player, SPELL_RUNE_ARCANE_MIND,
-            HasMindMarker(player, MOD_RESTFUL_MISSILES) ? RESTFUL_MANA_PCT : MISSILE_MANA_PCT);
+        float bottom = MindBottom(player);
+        float mana = ManaShare(player);
+        if (mana <= bottom)
+            MindMana(player, SPELL_RUNE_ARCANE_MIND, std::min(
+                HasMindMarker(player, MOD_RESTFUL_MISSILES) ? RESTFUL_MANA_PCT : MISSILE_MANA_PCT,
+                (bottom - mana) * 100.0f));
         if (!HasMindMarker(player, MOD_SPLITTING_MISSILES) || hit <= 0.0f)
             return;
         for (Unit* enemy : EnemiesAround(player, target, SPLITTING_RADIUS))
@@ -14669,661 +14670,271 @@ namespace
         return Marked(unit, SPELL_HORIZON_MODIFIER_FIRST, modifier);
     }
 
-    // The Stars' power: the Hero's Arcane spell power (Arcane Blast's average at least).
-    float StarPower(Player* player)
+    uint8 ChargesMost(Player* player)
     {
-        return RunePower(player, SPELL_SCHOOL_MASK_ARCANE, SPELL_ARCANE_BLAST);
+        return HasHorizonMarker(player, MOD_DEEP_CHARGE) ? DEEP_CHARGES_MOST : CHARGES_MOST;
     }
 
-    uint8 StarsMost(Player* player)
+    // Arcane Power up (the Hero's own or the rune's), or Mind Unbound with Arcane Mind: Barrage fully charged.
+    bool HorizonPower(Player* player)
     {
-        return HasHorizonMarker(player, MOD_FOURTH_STAR) ? FOURTH_STARS_MOST : STARS_MOST;
+        return player->HasAura(SPELL_ARCANE_POWER) || player->HasAura(SPELL_ASTRAL_POWER)
+            || (player->HasAura(SPELL_MIND_UNBOUND) && player->HasAura(SPELL_RUNE_ARCANE_MIND));
     }
 
-    // A Star Bolt's damage (Bright Stars 35% more).
-    float StarBoltDamage(Player* player)
+    // The charges an Arcane Barrage cast now spends: all the Hero has, or (in Arcane Power) the most.
+    uint8 ChargesToSpend(Player* player)
     {
-        return StarPower(player) * STAR_BOLT_POWER * (HasHorizonMarker(player, MOD_BRIGHT_STARS) ? BRIGHT_MORE : 1.0f);
+        return HorizonPower(player) ? ChargesMost(player) : StateOf(player).AstralCharges;
     }
 
-    // Place Star's charges shown (a stack each); with none, its button waits the time to the next one.
-    void ShowStarCharges(Player* player)
+    // Astral Charge shown: its stacks on the Hero's bar (none: gone) and a Star circling them for each (all of them
+    // in Arcane Power).
+    void ShowAstralCharges(Player* player)
     {
         State& state = StateOf(player);
-        SetHeroStacks(player, player, SPELL_STAR_CHARGES, state.StarCharges);
-        if (state.StarCharges)
+        SetHeroStacks(player, player, SPELL_ASTRAL_CHARGE, state.AstralCharges);
+        uint8 stars = HorizonPower(player) ? ChargesMost(player) : state.AstralCharges;
+        state.ChargesShown = stars;
+        for (uint8 i = 0; i < DEEP_CHARGES_MOST; ++i)
         {
-            if (player->HasSpellCooldown(SPELL_PLACE_STAR))
-                player->RemoveSpellCooldown(SPELL_PLACE_STAR, true);
+            uint32 star = SPELL_ASTRAL_STAR_FIRST + i;
+            bool has = player->HasAura(star);
+            if (i < stars && !has)
+                player->AddAura(star, player);
+            else if (i >= stars && has)
+                player->RemoveAurasDueToSpell(star);
+        }
+    }
+
+    void GainCharges(Player* player, uint8 count)
+    {
+        State& state = StateOf(player);
+        state.AstralCharges = uint8(std::min<uint32>(ChargesMost(player), state.AstralCharges + count));
+        state.ChargedAt = Now();
+        ShowAstralCharges(player);
+    }
+
+    void ClearHorizon(Player* player)
+    {
+        State& state = StateOf(player);
+        state.AstralCharges = 0;
+        state.PowerUp = false;
+        for (State::Starburst const& burst : state.Starbursts)
+            Dismiss(player, burst.Body);
+        state.Starbursts.clear();
+        state.StarFieldUntil = 0;
+        player->RemoveDynObject(SPELL_STAR_FIELD);
+        player->RemoveAurasDueToSpell(SPELL_ASTRAL_CHARGE);
+        for (uint8 i = 0; i < DEEP_CHARGES_MOST; ++i)
+            player->RemoveAurasDueToSpell(SPELL_ASTRAL_STAR_FIRST + i);
+        state.ChargesShown = 0;
+    }
+
+    // An Arcane Blast hit: a charge (Quick Start: 2 at none; Arcane Mind's Mind Unbound: 2); Endless Power, Barrage's
+    // cooldown reset in Arcane Power.
+    void HorizonBlast(Player* player)
+    {
+        State& state = StateOf(player);
+        uint8 count = 1;
+        if (!state.AstralCharges && HasHorizonMarker(player, MOD_QUICK_START))
+            count = QUICK_START_CHARGES;
+        if (player->HasAura(SPELL_MIND_UNBOUND) && player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            count = std::max(count, UNBOUND_BLAST_CHARGES);
+        GainCharges(player, count);
+        if (HasHorizonMarker(player, MOD_ENDLESS_POWER) && HorizonPower(player))
+            if (uint32 barrage = KnownRank(player, SPELL_ARCANE_BARRAGE); barrage && player->HasSpellCooldown(barrage))
+                player->RemoveSpellCooldown(barrage, true);
+    }
+
+    // Overcharged Blast: Arcane Blast 20% more at full charge (or in Arcane Power).
+    float HorizonBlastMore(Player* player)
+    {
+        return HasHorizonMarker(player, MOD_OVERCHARGED_BLAST) && ChargesToSpend(player) >= ChargesMost(player)
+            ? OVERCHARGED_MORE : 1.0f;
+    }
+
+    // A finished Arcane Missiles channel: a charge (Missile Charge: 2).
+    void HorizonMissiles(Player* player)
+    {
+        GainCharges(player, HasHorizonMarker(player, MOD_MISSILE_CHARGE) ? MISSILE_CHARGE_CHARGES : MISSILE_CHARGES);
+    }
+
+    // Arcane Barrage's damage for the charges it spends: 25% more a charge (Focused Barrage 40%).
+    float BarrageMore(Player* player, uint8 spent)
+    {
+        float each = HasHorizonMarker(player, MOD_FOCUSED_BARRAGE) ? FOCUSED_CHARGE_MORE : CHARGE_MORE;
+        return 1.0f + float(spent) * each;
+    }
+
+    // An Arcane Barrage cast: its charges gone (none in Arcane Power); Free Power, its mana back in Arcane Power;
+    // with Arcane Mind, 2% of maximum mana back a charge it spends.
+    void HorizonBarrageCast(Player* player, uint8 spent, int32 cost)
+    {
+        State& state = StateOf(player);
+        bool power = HorizonPower(player);
+        if (!power)
+            state.AstralCharges = 0;
+        ShowAstralCharges(player);
+        if (power && cost > 0 && HasHorizonMarker(player, MOD_FREE_POWER))
+            player->ModifyPower(POWER_MANA, cost);
+        if (spent && player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            MindMana(player, SPELL_RUNE_ARCANE_MIND, CHARGE_MANA_PCT * float(spent));
+        if (spent >= CHARGES_FULL && !power && HasHorizonMarker(player, MOD_RECHARGED_POWER))
+            for (uint32 spell : { uint32(SPELL_ARCANE_POWER), uint32(SPELL_ASTRAL_POWER) })
+                if (player->GetSpellCooldownDelay(spell))
+                    player->ModifySpellCooldown(spell, -RECHARGED_POWER_MS);
+    }
+
+    // Its hit on the target, the charges it spent: the cleave (50% within 8 yards; Wide Barrage 75% within 10,
+    // Empowered Cleave 100% in Arcane Power, Focused Barrage none) and Star Field's ground; Ricochet's bolts; at 5
+    // charges or more a Starburst (a Star on the target, following it, bursting 2 sec later).
+    void HorizonBarrageHit(Player* player, Unit* target, float hit, uint8 spent)
+    {
+        if (!spent || hit <= 0.0f)
             return;
-        }
-        uint32 left = STAR_RECHARGE_MS - std::min(STAR_RECHARGE_MS, state.StarRecharge);
-        player->AddSpellCooldown(SPELL_PLACE_STAR, 0, left);
-        WorldPacket data;
-        player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, SPELL_PLACE_STAR, left);
-        player->SendDirectMessage(&data);
-    }
-
-    // Place Star's charges set when first needed (all of them).
-    void ReadyStars(Player* player)
-    {
-        State& state = StateOf(player);
-        if (state.StarsReady)
-            return;
-        state.StarsReady = true;
-        state.StarCharges = STAR_CHARGES;
-        state.StarRecharge = 0;
-        ShowStarCharges(player);
-    }
-
-    void GainStarCharge(Player* player)
-    {
-        State& state = StateOf(player);
-        ReadyStars(player);
-        if (state.StarCharges >= STAR_CHARGES)
-            return;
-        if (++state.StarCharges >= STAR_CHARGES)
-            state.StarRecharge = 0;
-        ShowStarCharges(player);
-    }
-
-    // A Star's body (the Arcane Orb's look, flying where it is told); nullptr: gone.
-    Creature* StarBody(Player* player, State::Star const& star)
-    {
-        Creature* body = star.Guid ? ObjectAccessor::GetCreature(*player, star.Guid) : nullptr;
-        return body && body->IsAlive() && body->IsInMap(player) ? body : nullptr;
-    }
-
-    // A Star gone: its beam's look off, its body fading a moment after (its burst's look plays).
-    void FadeStar(Player* player, State::Star const& star)
-    {
-        Creature* body = StarBody(player, star);
-        if (!body)
-            return;
-        body->SetGuidValue(UNIT_FIELD_CHANNEL_OBJECT, ObjectGuid::Empty);
-        body->SetUInt32Value(UNIT_CHANNEL_SPELL, 0);
-        body->GetMotionMaster()->Clear();
-        body->DespawnOrUnsummon(Milliseconds(500));
-    }
-
-    void DismissStars(Player* player)
-    {
-        State& state = StateOf(player);
-        for (State::Star const& star : state.Stars)
-            Dismiss(player, star.Guid);
-        state.Stars.clear();
-        state.Reforms.clear();
-        state.FieldUp = false;
-        state.LingerUntil = 0;
-        player->RemoveDynObject(SPELL_LINGERING_COLLAPSE);
-    }
-
-    // The Stars in order about their middle (counterclockwise): each one's beam runs to the next, a closed ring
-    // from three on.
-    std::vector<std::size_t> StarOrder(State const& state)
-    {
-        std::vector<std::size_t> order;
-        for (std::size_t i = 0; i < state.Stars.size(); ++i)
-            order.push_back(i);
-        if (order.size() < 3)
-            return order;
-        float x = 0.0f, y = 0.0f;
-        for (State::Star const& star : state.Stars)
+        if (!HasHorizonMarker(player, MOD_FOCUSED_BARRAGE))
         {
-            x += star.At.GetPositionX();
-            y += star.At.GetPositionY();
-        }
-        Position middle(x / float(order.size()), y / float(order.size()), 0.0f);
-        std::sort(order.begin(), order.end(), [&state, &middle](std::size_t a, std::size_t b)
-        {
-            return middle.GetAngle(&state.Stars[a].At) < middle.GetAngle(&state.Stars[b].At);
-        });
-        return order;
-    }
-
-    // The lines that burn: each Star's beam to the next within 25 yards (two Stars: one), and Tethered Beams' from
-    // the Hero to each Star within 30 yards.
-    std::vector<std::pair<Position, Position>> StarBeams(Player* player)
-    {
-        State& state = StateOf(player);
-        std::vector<std::pair<Position, Position>> beams;
-        std::vector<std::size_t> order = StarOrder(state);
-        std::size_t count = order.size();
-        for (std::size_t i = 0; count >= 2 && i < count; ++i)
-        {
-            if (i + 1 == count && count < 3)
-                break;
-            Position const& from = state.Stars[order[i]].At;
-            Position const& to = state.Stars[order[(i + 1) % count]].At;
-            if (from.GetExactDist2d(&to) <= BEAM_REACH)
-                beams.push_back({ from, to });
-        }
-        if (HasHorizonMarker(player, MOD_TETHERED_BEAMS))
-            for (State::Star const& star : state.Stars)
-                if (player->GetExactDist2d(&star.At) <= TETHER_REACH)
-                    beams.push_back({ player->GetPosition(), star.At });
-        return beams;
-    }
-
-    bool OnBeam(Player* player, Unit* unit)
-    {
-        float reach = BEAM_HALF_WIDTH + unit->GetCombatReach() * 0.5f;
-        Position at = unit->GetPosition();
-        for (auto const& [from, to] : StarBeams(player))
-            if (SegmentDist(at, from, to) <= reach)
-                return true;
-        return false;
-    }
-
-    // Inside the Astral Field (its ring closed): within the Stars' ring, or (Wide Field) 3 yards beyond its sides.
-    bool InAstralField(Player* player, Unit* unit)
-    {
-        State& state = StateOf(player);
-        if (!state.FieldUp)
-            return false;
-        std::vector<std::size_t> order = StarOrder(state);
-        float reach = unit->GetCombatReach() * 0.5f + (HasHorizonMarker(player, MOD_WIDE_FIELD) ? WIDE_FIELD : 0.0f);
-        Position at = unit->GetPosition();
-        bool inside = true;
-        for (std::size_t i = 0; i < order.size(); ++i)
-        {
-            Position const& a = state.Stars[order[i]].At;
-            Position const& b = state.Stars[order[(i + 1) % order.size()]].At;
-            float cross = (b.GetPositionX() - a.GetPositionX()) * (at.GetPositionY() - a.GetPositionY())
-                - (b.GetPositionY() - a.GetPositionY()) * (at.GetPositionX() - a.GetPositionX());
-            if (cross >= 0.0f)
-                continue;
-            inside = false;
-            if (SegmentDist(at, a, b) <= reach)
-                return true;
-        }
-        return inside;
-    }
-
-    // The beams' looks (each Star's channel to the next about the ring) and the Field: up while three Stars or
-    // more are linked all the way round.
-    void LinkStars(Player* player)
-    {
-        State& state = StateOf(player);
-        std::vector<std::size_t> order = StarOrder(state);
-        std::size_t count = order.size();
-        bool field = count >= 3;
-        for (std::size_t i = 0; i < count; ++i)
-        {
-            State::Star const& star = state.Stars[order[i]];
-            State::Star const* next = count >= 2 && (i + 1 < count || count >= 3)
-                ? &state.Stars[order[(i + 1) % count]] : nullptr;
-            bool linked = next && star.At.GetExactDist2d(&next->At) <= BEAM_REACH;
-            if (!linked && count >= 3)
-                field = false;
-            Creature* body = StarBody(player, star);
-            Creature* other = linked ? StarBody(player, *next) : nullptr;
-            if (!body)
-                continue;
-            body->SetGuidValue(UNIT_FIELD_CHANNEL_OBJECT, other ? other->GetGUID() : ObjectGuid::Empty);
-            body->SetUInt32Value(UNIT_CHANNEL_SPELL, other ? SPELL_STARLIGHT_LINK : 0);
-        }
-        state.FieldUp = field;
-    }
-
-    // Orbiting Stars: a Star's place in the ring about `middle` (its slot's corner of the triangle or square).
-    // The ring stands still: circling, each Star was sent on a new path twice a second, and they shook.
-    Position OrbitPlace(Player* player, Position const& middle, uint32 slot)
-    {
-        float angle = float(2 * M_PI) * float(slot) / float(StarsMost(player));
-        Position at = Toward(middle, angle, ORBIT_RADIUS);
-        float z = middle.GetPositionZ();
-        player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
-        at.m_positionZ = z + STAR_HEIGHT;
-        return at;
-    }
-
-    // Where Place Star sets its Star: the corner of a triangle (Fourth Star: a square) 6 yards about the target,
-    // the first beyond it from the Hero, then the corner farthest from the Stars that stay.
-    Position StarCorner(Player* player, Unit* target)
-    {
-        State& state = StateOf(player);
-        uint8 most = StarsMost(player);
-        std::size_t first = state.Stars.size() >= most ? state.Stars.size() + 1 - most : 0;
-        float facing = player->GetAngle(target);
-        Position best = target->GetPosition();
-        float widest = -1.0f;
-        for (uint8 i = 0; i < most; ++i)
-        {
-            Position corner = Toward(target->GetPosition(), facing + float(2 * M_PI) * i / most, STAR_CORNER);
-            float gap = 1000.0f;
-            for (std::size_t j = first; j < state.Stars.size(); ++j)
-                gap = std::min(gap, corner.GetExactDist2d(&state.Stars[j].At));
-            if (gap > widest + 0.01f)
+            bool wide = HasHorizonMarker(player, MOD_WIDE_BARRAGE);
+            float share = wide ? WIDE_CLEAVE_SHARE : ASTRAL_CLEAVE_SHARE;
+            if (HorizonPower(player) && HasHorizonMarker(player, MOD_EMPOWERED_CLEAVE))
+                share = EMPOWERED_CLEAVE_SHARE;
+            for (Unit* enemy : EnemiesAround(player, target, wide ? WIDE_CLEAVE_RADIUS : ASTRAL_CLEAVE_RADIUS))
+                if (enemy != target)
+                    Strike(player, enemy, SPELL_ASTRAL_CLEAVE, hit * share);
+            if (HasHorizonMarker(player, MOD_STAR_FIELD))
             {
-                best = corner;
-                widest = gap;
+                State& state = StateOf(player);
+                Position at = target->GetPosition();
+                float z = at.GetPositionZ();
+                player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
+                at.m_positionZ = z;
+                state.StarFieldAt = at;
+                state.StarFieldMap = player->GetMapId();
+                state.StarFieldUntil = Now() + STAR_FIELD_MS;
+                state.StarFieldTimer = 0;
+                state.StarFieldTick = hit * STAR_FIELD_SHARE;
+                PlaceDecals(player, SPELL_STAR_FIELD, { at });
             }
         }
-        float z = best.GetPositionZ();
-        player->UpdateGroundPositionZ(best.GetPositionX(), best.GetPositionY(), z);
-        best.m_positionZ = z + STAR_HEIGHT;
-        return best;
-    }
-
-    // A new Star at `at` for 24 sec (Orbiting Stars: in a free place about the Hero, never fading); a Star more
-    // than the most replaces the oldest.
-    void AddStar(Player* player, Position at, bool reformed)
-    {
-        State& state = StateOf(player);
-        uint8 most = StarsMost(player);
-        while (state.Stars.size() >= most)
+        if (HasHorizonMarker(player, MOD_RICOCHET))
         {
-            FadeStar(player, state.Stars.front());
-            state.Stars.erase(state.Stars.begin());
-        }
-        bool orbit = HasHorizonMarker(player, MOD_ORBITING_STARS);
-        State::Star star;
-        star.Reformed = reformed;
-        star.Until = Now() + (orbit ? STAR_FOREVER_MS : HORIZON_STAR_MS);
-        if (orbit)
-        {
-            for (uint32 slot = 0; slot < most; ++slot)
-                if (std::none_of(state.Stars.begin(), state.Stars.end(),
-                    [slot](State::Star const& other) { return other.Slot == slot; }))
+            uint8 bolts = spent;
+            for (Unit* enemy : EnemiesAround(player, target, ASTRAL_RICOCHET_RADIUS))
+                if (enemy != target && bolts)
                 {
-                    star.Slot = slot;
-                    break;
+                    Strike(player, enemy, SPELL_STAR_BOLT, hit * ASTRAL_RICOCHET_SHARE);
+                    --bolts;
                 }
-            if (state.Stars.empty())
-                state.OrbitAt = player->GetPosition();
-            at = OrbitPlace(player, state.OrbitAt, star.Slot);
         }
-        star.At = at;
-        uint32 lasts = orbit ? STAR_FOREVER_MS : HORIZON_STAR_MS + 1000;
-        if (TempSummon* body = SummonFlier(player, NPC_RUNE_ARCANE_ORB, at, lasts, SPELL_STAR_FORM))
-            star.Guid = body->GetGUID();
-        state.Stars.push_back(star);
-        LinkStars(player);
+        if (spent < CHARGES_FULL)
+            return;
+        State::Starburst burst;
+        burst.Target = target->GetGUID();
+        burst.At = target->GetPosition();
+        burst.At.m_positionZ += STAR_HEIGHT;
+        burst.When = Now() + STARBURST_MS;
+        burst.Amount = hit
+            * (HasHorizonMarker(player, MOD_BIGGER_STARBURST) ? BIGGER_STARBURST_SHARE : STARBURST_SHARE);
+        if (TempSummon* body = SummonFlier(player, NPC_RUNE_ARCANE_ORB, burst.At, STARBURST_MS + 1000, SPELL_STAR_FORM))
+        {
+            burst.Body = body->GetGUID();
+            body->GetMotionMaster()->MoveFollow(target, 0.0f, 0.0f);
+        }
+        StateOf(player).Starbursts.push_back(burst);
     }
 
-    // A hit of a Star's (cast by its body, the Hero's; from the Hero if it has none).
-    void StarStrike(Player* player, State::Star const& star, Unit* enemy, uint32 spellId, float amount)
+    // A Starburst due: where its Star is (else its target, else where it was left), every enemy within 10 yards.
+    void Burst(Player* player, State::Starburst const& burst)
     {
-        int32 points = std::max<int32>(1, int32(amount));
-        Unit* from = StarBody(player, star);
-        if (!from)
-            from = player;
-        from->CastCustomSpell(enemy, spellId, &points, nullptr, nullptr, true, nullptr, nullptr, player->GetGUID());
+        Creature* body = burst.Body ? ObjectAccessor::GetCreature(*player, burst.Body) : nullptr;
+        if (body && (!body->IsAlive() || !body->IsInMap(player)))
+            body = nullptr;
+        Unit* target = ObjectAccessor::GetUnit(*player, burst.Target);
+        Position at = body ? body->GetPosition()
+            : (target && target->IsAlive() && target->IsInMap(player) ? target->GetPosition() : burst.At);
+        if (body)
+        {
+            body->CastSpell(body, SPELL_STARBURST_LOOK, true);
+            body->GetMotionMaster()->Clear();
+            body->DespawnOrUnsummon(Milliseconds(500));
+        }
+        for (Unit* enemy : EnemiesIn(player, Circle(at, STARBURST_RADIUS), UNCAPPED))
+            Strike(player, enemy, SPELL_STARBURST, burst.Amount);
     }
 
-    // A Star's bolt goes to the Hero's target within 30 yards of it, else the nearest enemy there.
-    Unit* StarTarget(Player* player, Position const& at)
-    {
-        Unit* chosen = player->GetSelectedUnit();
-        if (Valid(player, chosen) && chosen->GetExactDist2d(&at) <= STAR_REACH)
-            return chosen;
-        Unit* nearest = nullptr;
-        for (Unit* enemy : EnemiesIn(player, Circle(at, STAR_REACH), UNCAPPED))
-            if (!nearest || enemy->GetExactDist2d(&at) < nearest->GetExactDist2d(&at))
-                nearest = enemy;
-        return nearest;
-    }
-
-    // Place Star (Arcane Barrage's place): a charge, Arcane Blast's stacks gone, its strike, a Star by its target.
-    // It is Arcane Mind's Arcane Barrage too: the mana it spends, Deep Barrage, Echoing Barrage, Mind Rush. A free
-    // one (Last Reserve's) takes no charge and spends no mana.
-    void PlaceHorizonStar(Player* player, Unit* target, bool free)
+    void BurnStarField(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
-        if (!free)
-        {
-            ReadyStars(player);
-            if (!state.StarCharges)
-                return;
-            if (state.StarCharges-- >= STAR_CHARGES)
-                state.StarRecharge = 0;
-            ShowStarCharges(player);
-        }
-        player->RemoveAurasDueToSpell(SPELL_ARCANE_BLAST_STACKS);
-        bool mind = player->HasAura(SPELL_RUNE_ARCANE_MIND);
-        if (mind)
-            MindBarrage(player, free);
-        float strike = StarPower(player) * PLACE_POWER
-            * (mind && HasMindMarker(player, MOD_DEEP_BARRAGE) ? DEEP_BARRAGE_MORE : 1.0f);
-        StrikeAs(player, target, SPELL_PLACE_STAR_HIT, strike, SPELL_ARCANE_BARRAGE);
-        if (mind)   // the echoes share the hit as Pressure raised it (theirs is left out)
-            MindBarrageHit(player, target, strike * (1.0f + Pressure(player)));
-        AddStar(player, StarCorner(player, target), false);
-    }
-
-    // A Star's bolt: its enemy and every other enemy inside the Astral Field struck; with Arcane Mind, 0.5% of
-    // maximum mana back (a bolt, however many it strikes).
-    void StarBolt(Player* player, State::Star const& star, Unit* enemy, float bolt)
-    {
-        StarStrike(player, star, enemy, SPELL_STAR_BOLT, bolt);
-        if (StateOf(player).FieldUp)
-            for (Unit* other : EnemiesIn(player, Circle(star.At, STAR_REACH), UNCAPPED))
-                if (other != enemy && InAstralField(player, other))
-                    StarStrike(player, star, other, SPELL_STAR_BOLT, bolt);
-        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindMana(player, SPELL_RUNE_ARCANE_MIND, STAR_BOLT_MANA_PCT);
-    }
-
-    // Arcane Blast on an enemy in the Field or on a beam (`anywhere`: Arcane Mind's Mind Unbound, wherever it is):
-    // every Star a Star Bolt at it (Focusing Lens 40% more).
-    void StarVolley(Player* player, Unit* enemy, bool anywhere)
-    {
-        State& state = StateOf(player);
-        if (state.Stars.empty() || !enemy->IsAlive()
-            || (!anywhere && !InAstralField(player, enemy) && !OnBeam(player, enemy)))
+        if (!state.StarFieldUntil)
             return;
-        float bolt = StarBoltDamage(player) * (HasHorizonMarker(player, MOD_FOCUSING_LENS) ? LENS_MORE : 1.0f);
-        std::vector<State::Star> stars = state.Stars;
-        for (State::Star const& star : stars)
-            StarBolt(player, star, enemy, bolt);
-    }
-
-    // A Star's burst where it is: every enemy within 10 yards (more: Grand Collapse's, Supernova's); Lingering
-    // Collapse's field there (a new one replaces it).
-    void StarBurst(Player* player, State::Star const& star, float more)
-    {
-        if (Creature* body = StarBody(player, star))
-            body->CastSpell(body, SPELL_STAR_COLLAPSE_LOOK, true);
-        float amount = StarPower(player) * STAR_COLLAPSE_POWER * more;
-        for (Unit* enemy : EnemiesIn(player, Circle(star.At, STAR_COLLAPSE_RADIUS), UNCAPPED))
-            StarStrike(player, star, enemy, SPELL_STAR_COLLAPSE, amount);
-        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindMana(player, SPELL_RUNE_ARCANE_MIND, STAR_COLLAPSE_MANA_PCT);
-        if (!HasHorizonMarker(player, MOD_LINGERING_COLLAPSE))
-            return;
-        State& state = StateOf(player);
-        Position at = star.At;
-        float z = at.GetPositionZ();
-        player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
-        at.m_positionZ = z;
-        state.LingerAt = at;
-        state.LingerMap = player->GetMapId();
-        state.LingerUntil = Now() + LINGER_MS;
-        state.LingerTimer = 0;
-        PlaceDecals(player, SPELL_LINGERING_COLLAPSE, { at });
-    }
-
-    // Arcane Explosion within 8 yards of a Star collapses the nearest (Grand Collapse: every one, 25% more each):
-    // its burst, a charge of Place Star back for each; Reforming Stars (each back 4 sec later, once), Stellar Fuel.
-    void HorizonExplosion(Player* player)
-    {
-        State& state = StateOf(player);
-        std::size_t nearest = state.Stars.size();
-        float closest = COLLAPSE_NEAR;
-        for (std::size_t i = 0; i < state.Stars.size(); ++i)
-            if (float distance = player->GetExactDist2d(&state.Stars[i].At); distance <= closest)
-            {
-                nearest = i;
-                closest = distance;
-            }
-        if (nearest == state.Stars.size())
-            return;
-        bool grand = HasHorizonMarker(player, MOD_GRAND_COLLAPSE);
-        std::vector<State::Star> gone;
-        if (grand)
-            gone.swap(state.Stars);
-        else
+        if (Now() >= state.StarFieldUntil || player->GetMapId() != state.StarFieldMap)
         {
-            gone.push_back(state.Stars[nearest]);
-            state.Stars.erase(state.Stars.begin() + nearest);
-        }
-        LinkStars(player);
-        for (State::Star const& star : gone)
-        {
-            StarBurst(player, star, grand ? GRAND_MORE : 1.0f);
-            FadeStar(player, star);
-            GainStarCharge(player);
-            if (HasHorizonMarker(player, MOD_REFORMING_STARS) && !star.Reformed)
-                state.Reforms.push_back({ star.At, Now() + REFORM_MS });
-        }
-        if (HasHorizonMarker(player, MOD_STELLAR_FUEL))
-            if (Aura* fuel = player->AddAura(SPELL_STELLAR_FUEL, player))
-            {
-                fuel->SetMaxDuration(STELLAR_FUEL_MS);
-                fuel->SetDuration(STELLAR_FUEL_MS);
-            }
-    }
-
-    // Wandering Stars drift toward the nearest enemy within 15 yards (1.5 yards a second, to 3 yards of it);
-    // Orbiting Stars stand about the Hero until they are 8 yards from their ring. Returns whether any moved.
-    bool MoveStars(Player* player)
-    {
-        State& state = StateOf(player);
-        bool orbit = HasHorizonMarker(player, MOD_ORBITING_STARS);
-        if (!orbit && !HasHorizonMarker(player, MOD_WANDERING_STARS))
-            return false;
-        float step = float(HORIZON_MOVE_MS) / 1000.0f;
-        for (State::Star& star : state.Stars)
-        {
-            Position to;
-            if (orbit)
-                continue;
-            else
-            {
-                Unit* nearest = nullptr;
-                for (Unit* enemy : EnemiesIn(player, Circle(star.At, STAR_WANDER_RANGE), UNCAPPED))
-                    if (!nearest || enemy->GetExactDist2d(&star.At) < nearest->GetExactDist2d(&star.At))
-                        nearest = enemy;
-                float distance = nearest ? nearest->GetExactDist2d(&star.At) : 0.0f;
-                if (distance <= STAR_WANDER_CLOSE)
-                    continue;
-                to = Toward(star.At, star.At.GetAngle(nearest),
-                    std::min(STAR_WANDER_SPEED * step, distance - STAR_WANDER_CLOSE));
-                float z = to.GetPositionZ();
-                player->UpdateGroundPositionZ(to.GetPositionX(), to.GetPositionY(), z);
-                to.m_positionZ = z + STAR_HEIGHT;
-            }
-            if (Creature* body = StarBody(player, star))
-                body->GetMotionMaster()->MovePoint(0, to, FORCED_MOVEMENT_NONE,
-                    std::max(1.0f, body->GetExactDist(&to) / step), false);
-            else
-                star.At = to;
-        }
-        if (!orbit || state.Stars.empty() || player->GetExactDist2d(&state.OrbitAt) <= ORBIT_LEASH)
-            return !orbit;
-        // Orbiting Stars: the Hero 8 yards from their ring's middle, it forms again about them, each Star gliding
-        // straight to its place (one path, not one every half second).
-        state.OrbitAt = player->GetPosition();
-        for (State::Star& star : state.Stars)
-        {
-            Position to = OrbitPlace(player, state.OrbitAt, star.Slot);
-            if (Creature* body = StarBody(player, star))
-                body->GetMotionMaster()->MovePoint(0, to, FORCED_MOVEMENT_NONE, ORBIT_GLIDE_SPEED, false);
-            else
-                star.At = to;
-        }
-        return true;
-    }
-
-    // Gravity Stars: each Star pulls the enemies within 10 yards of it 3 yards in (bosses and the held stay).
-    void GravityPull(Player* player)
-    {
-        for (State::Star const& star : StateOf(player).Stars)
-            for (Unit* enemy : EnemiesIn(player, Circle(star.At, GRAVITY_RADIUS), UNCAPPED))
-            {
-                Creature* creature = enemy->ToCreature();
-                float distance = enemy->GetExactDist2d(&star.At);
-                if (!creature || creature->isWorldBoss() || creature->IsDungeonBoss() || distance < 2.0f
-                    || creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED))
-                    continue;
-                Position to = Toward(enemy->GetPosition(), enemy->GetAngle(&star.At),
-                    std::min(GRAVITY_PULL, distance - 1.5f));
-                float x = to.GetPositionX(), y = to.GetPositionY(), z = enemy->GetPositionZ();
-                enemy->UpdateAllowedPositionZ(x, y, z);
-                creature->GetMotionMaster()->MoveJump(x, y, z, 20.0f, 3.0f);
-            }
-    }
-
-    void LingerTick(Player* player, uint32 diff)
-    {
-        State& state = StateOf(player);
-        if (!state.LingerUntil)
-            return;
-        if (Now() >= state.LingerUntil || player->GetMapId() != state.LingerMap)
-        {
-            state.LingerUntil = 0;
-            player->RemoveDynObject(SPELL_LINGERING_COLLAPSE);
+            state.StarFieldUntil = 0;
+            player->RemoveDynObject(SPELL_STAR_FIELD);
             return;
         }
-        state.LingerTimer += diff;
-        if (state.LingerTimer < LINGER_TICK_MS)
+        state.StarFieldTimer += diff;
+        if (state.StarFieldTimer < STAR_FIELD_TICK_MS)
             return;
-        state.LingerTimer -= LINGER_TICK_MS;
-        float amount = StarPower(player) * LINGER_POWER;
-        for (Unit* enemy : EnemiesIn(player, Circle(state.LingerAt, LINGER_RADIUS), UNCAPPED))
-            Strike(player, enemy, SPELL_LINGERING_COLLAPSE_TICK, amount);
+        state.StarFieldTimer -= STAR_FIELD_TICK_MS;
+        for (Unit* enemy : EnemiesIn(player, Circle(state.StarFieldAt, STAR_FIELD_RADIUS), UNCAPPED))
+            Strike(player, enemy, SPELL_STAR_FIELD_TICK, state.StarFieldTick);
     }
 
-    // The Stars' time: Place Star's charges come back (8 sec each); Stars reform (Reforming Stars) and fade
-    // (Supernova: a burst, 50% more); they move (Orbiting, Wandering); each fires a Star Bolt every 2 sec (Wandering
-    // 1.6); the beams burn twice a second, the Field every second (both slow: the Field always, the beams with
-    // Binding Beams); Gravity Stars pull every 3 sec.
+    // Astral Horizon's time: the charges fade 20 sec after the last (Steady Charge: never in combat); Arcane Power
+    // coming or going shows the Stars again (Afterglow: going, full charges); Starbursts burst; Star Field burns.
     void HorizonTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
-        bool bound = player->HasAura(SPELL_RUNE_ASTRAL_HORIZON);
-        if (bound && state.StarsReady && state.StarCharges < STAR_CHARGES)
+        if (!player->HasAura(SPELL_RUNE_ASTRAL_HORIZON) || !player->IsAlive())
         {
-            state.StarRecharge += diff;
-            if (state.StarRecharge >= STAR_RECHARGE_MS)
-            {
-                state.StarRecharge -= STAR_RECHARGE_MS;
-                if (++state.StarCharges >= STAR_CHARGES)
-                    state.StarRecharge = 0;
-                ShowStarCharges(player);
-            }
-        }
-        LingerTick(player, diff);
-        if (!bound || !player->IsAlive())
-        {
-            if (!state.Stars.empty() || !state.Reforms.empty())
-                DismissStars(player);
+            if (state.AstralCharges || state.ChargesShown || !state.Starbursts.empty() || state.StarFieldUntil)
+                ClearHorizon(player);
             return;
         }
         uint32 now = Now();
-        bool changed = false;
-        for (std::size_t i = 0; i < state.Reforms.size();)
+        if (state.AstralCharges && now - state.ChargedAt >= CHARGE_FADE_MS
+            && !(player->IsInCombat() && HasHorizonMarker(player, MOD_STEADY_CHARGE)))
         {
-            if (now < state.Reforms[i].second)
+            state.AstralCharges = 0;
+            ShowAstralCharges(player);
+        }
+        bool power = HorizonPower(player);
+        if (power != state.PowerUp)
+        {
+            state.PowerUp = power;
+            if (!power && HasHorizonMarker(player, MOD_POWER_AFTERGLOW))
+                GainCharges(player, ChargesMost(player));
+            else
+                ShowAstralCharges(player);
+        }
+        for (std::size_t i = 0; i < state.Starbursts.size();)
+        {
+            if (now < state.Starbursts[i].When)
             {
                 ++i;
                 continue;
             }
-            Position at = state.Reforms[i].first;
-            state.Reforms.erase(state.Reforms.begin() + i);
-            AddStar(player, at, true);
+            State::Starburst burst = state.Starbursts[i];
+            state.Starbursts.erase(state.Starbursts.begin() + i);
+            Burst(player, burst);
         }
-        for (std::size_t i = 0; i < state.Stars.size();)
-        {
-            State::Star star = state.Stars[i];
-            bool lost = star.Guid && !StarBody(player, star);
-            if (now < star.Until && !lost)
-            {
-                ++i;
-                continue;
-            }
-            state.Stars.erase(state.Stars.begin() + i);
-            changed = true;
-            if (!lost && HasHorizonMarker(player, MOD_SUPERNOVA))
-                StarBurst(player, star, SUPERNOVA_MORE);
-            FadeStar(player, star);
-        }
-        state.StarMoveTimer += diff;
-        if (state.StarMoveTimer >= HORIZON_MOVE_MS)
-        {
-            state.StarMoveTimer = 0;
-            changed = MoveStars(player) || changed;
-        }
-        for (State::Star& star : state.Stars)
-            if (Creature* body = StarBody(player, star))
-                star.At = body->GetPosition();
-        if (changed)
-            LinkStars(player);
-        if (state.Stars.empty())
-            return;
-        uint32 every = HasHorizonMarker(player, MOD_WANDERING_STARS) ? WANDERING_BOLT_MS : STAR_BOLT_MS;
-        if (player->HasAura(SPELL_MIND_UNBOUND) && player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            every /= UNBOUND_BOLT_SPEED;
-        float bolt = StarBoltDamage(player);
-        std::vector<std::size_t> firing;
-        for (std::size_t i = 0; i < state.Stars.size(); ++i)
-        {
-            state.Stars[i].BoltTimer += diff;
-            if (state.Stars[i].BoltTimer < every)
-                continue;
-            state.Stars[i].BoltTimer -= every;
-            firing.push_back(i);
-        }
-        std::vector<State::Star> stars = state.Stars;
-        for (std::size_t i : firing)
-            if (Unit* enemy = StarTarget(player, stars[i].At))
-                StarBolt(player, stars[i], enemy, bolt);
-        state.StarBeamTimer += diff;
-        if (state.StarBeamTimer >= STAR_BEAM_MS)
-        {
-            state.StarBeamTimer -= STAR_BEAM_MS;
-            bool binding = HasHorizonMarker(player, MOD_BINDING_BEAMS);
-            float amount = StarPower(player) * BEAM_POWER * (binding ? BINDING_MORE : 1.0f);
-            for (auto const& [from, to] : StarBeams(player))
-            {
-                Shape line;
-                line.From = from;
-                line.To = to;
-                line.HalfWidth = BEAM_HALF_WIDTH;
-                for (Unit* enemy : EnemiesIn(player, line, UNCAPPED))
-                {
-                    Strike(player, enemy, SPELL_STARLIGHT_BEAM, amount);
-                    if (binding && enemy->IsAlive())
-                        Lasting(player, enemy, SPELL_BINDING_BEAMS_SLOW, BINDING_SLOW_MS);
-                }
-            }
-        }
-        state.StarFieldTimer += diff;
-        if (state.StarFieldTimer >= STAR_FIELD_MS)
-        {
-            state.StarFieldTimer -= STAR_FIELD_MS;
-            if (state.FieldUp)
-            {
-                float amount = StarPower(player) * FIELD_POWER
-                    * (HasHorizonMarker(player, MOD_SHARP_ANGLES) ? SHARP_MORE : 1.0f);
-                Position middle = stars.front().At;
-                float reach = 0.0f;
-                for (State::Star const& star : stars)
-                    reach = std::max(reach, middle.GetExactDist2d(&star.At));
-                for (Unit* enemy : EnemiesIn(player, Circle(middle, reach + WIDE_FIELD), UNCAPPED))
-                    if (InAstralField(player, enemy))
-                    {
-                        Strike(player, enemy, SPELL_ASTRAL_FIELD, amount);
-                        if (enemy->IsAlive())
-                            Lasting(player, enemy, SPELL_ASTRAL_FIELD_SLOW, FIELD_SLOW_MS);
-                    }
-            }
-        }
-        if (HasHorizonMarker(player, MOD_GRAVITY_STARS))
-        {
-            state.StarPullTimer += diff;
-            if (state.StarPullTimer >= GRAVITY_MS)
-            {
-                state.StarPullTimer -= GRAVITY_MS;
-                GravityPull(player);
-            }
-        }
+        BurnStarField(player, diff);
     }
 
-    // Astral Horizon teaches Place Star in Arcane Barrage's place while it is bound; unbound, it goes (and the
-    // Stars, the charges).
+    // Astral Horizon teaches Arcane Power (its own, 94947) to a Hero without it while it is bound; Place Star (its
+    // third rework's) goes from everyone, Arcane Barrage back on their bars.
     void TeachHorizon(Player* player, bool bound)
     {
-        LegendaryRunes::ReplaceAbility(player, SPELL_PLACE_STAR, { SPELL_ARCANE_BARRAGE }, bound);
-        if (bound)
-            return;
-        DismissStars(player);
-        StateOf(player).StarsReady = false;
-        for (uint32 spell : { SPELL_STAR_CHARGES, SPELL_STELLAR_FUEL })
-            player->RemoveAurasDueToSpell(spell);
-        if (player->HasSpellCooldown(SPELL_PLACE_STAR))
-            player->RemoveSpellCooldown(SPELL_PLACE_STAR, true);
+        LegendaryRunes::ReplaceAbility(player, SPELL_PLACE_STAR, { SPELL_ARCANE_BARRAGE }, false);
+        bool teach = bound && !KnownRank(player, SPELL_ARCANE_POWER);
+        if (teach && !player->HasSpell(SPELL_ASTRAL_POWER))
+            player->learnSpell(SPELL_ASTRAL_POWER);
+        else if (!teach && player->HasSpell(SPELL_ASTRAL_POWER))
+            player->removeSpell(SPELL_ASTRAL_POWER, SPEC_MASK_ALL, false);
+        if (!bound)
+            ClearHorizon(player);
     }
 
     // ---- Guiding Light -----------------------------------------------------------------------------------------
@@ -18138,10 +17749,7 @@ namespace
         state.UnboundUntil = 0;
         state.MindLow = false;
         DismissPhoenixes(player);
-        DismissStars(player);
-        state.StarsReady = false;
-        for (uint32 spell : { SPELL_STAR_CHARGES, SPELL_STELLAR_FUEL })
-            player->RemoveAurasDueToSpell(spell);
+        ClearHorizon(player);
         ClearStar(player);
         ClearDruids(player);
         ClearDuelists(player);
@@ -22587,7 +22195,7 @@ namespace LegendaryRunes
         { SPELL_VENOM_BURST, SPELL_FAN_OF_KNIVES, true }, { SPELL_VENOM_BURST_HIT, SPELL_FAN_OF_KNIVES, false },
         { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true }, { SPELL_SHADOW_AMBUSH, SPELL_AMBUSH, true },
         { SPELL_PHOENIX_STRIKE, SPELL_FIRE_BLAST, true }, { SPELL_PHOENIX_DASH, SPELL_FIREBALL, true },
-        { SPELL_MIND_UNBOUND_CAST, SPELL_EVOCATION, true }, { SPELL_PLACE_STAR, SPELL_ARCANE_BARRAGE, true },
+        { SPELL_MIND_UNBOUND_CAST, SPELL_EVOCATION, true },
     } };
 
     uint32 StandsFor(uint32 spellId)
@@ -22617,7 +22225,7 @@ namespace LegendaryRunes
             || firstRank == SPELL_GUARDIAN_SPIRIT || firstRank == SPELL_TREE_OF_LIFE || firstRank == SPELL_MIND_FLAY
             || firstRank == SPELL_FAN_OF_KNIVES || firstRank == SPELL_HUNGER_FOR_BLOOD || firstRank == SPELL_AMBUSH
             || firstRank == SPELL_SIGIL_OF_CHAINS || firstRank == SPELL_FIRE_BLAST || firstRank == SPELL_FIREBALL
-            || firstRank == SPELL_EVOCATION || firstRank == SPELL_ARCANE_BARRAGE
+            || firstRank == SPELL_EVOCATION || firstRank == SPELL_ARCANE_BARRAGE || firstRank == SPELL_ARCANE_POWER
             || TankRunes::IsReplacedBase(firstRank);
     }
 
@@ -22818,9 +22426,8 @@ namespace LegendaryRunes
                 break;
             }
             case RUNE_ASTRAL_HORIZON:
-                // Place Star's charges and the Stars up.
-                out.push_back({ 1, float(state.StarsReady ? state.StarCharges : STAR_CHARGES), float(STAR_CHARGES) });
-                out.push_back({ 2, float(state.Stars.size()), float(StarsMost(player)) });
+                // Astral Charge (in Arcane Power, all of it).
+                out.push_back({ 1, float(ChargesToSpend(player)), float(ChargesMost(player)) });
                 break;
             case RUNE_GUIDING_LIGHT:
                 out.push_back({ 1, float(state.StarFocus), float(StarSteps(player)) });
@@ -24097,8 +23704,8 @@ public:
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND) || StateOf(player).UnboundUntil
             || player->HasAura(SPELL_PRESSURE))
             MindTick(player);
-        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON) || !StateOf(player).Stars.empty()
-            || StateOf(player).LingerUntil || StateOf(player).StarsReady)
+        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON) || StateOf(player).AstralCharges
+            || StateOf(player).ChargesShown || !StateOf(player).Starbursts.empty() || StateOf(player).StarFieldUntil)
             HorizonTick(player, diff);
         if (player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
             StarTick(player, diff);
@@ -24312,8 +23919,8 @@ public:
     }
 };
 
-// Arcane Blast (every rank): Arcane Mind's burn (Overdraw's health instead) and Mind Unbound's echo;
-// Astral Horizon, the Stars' Starlight Volley and Stellar Fuel (instant by its aura, 50% more here, then gone).
+// Arcane Blast (every rank): Arcane Mind's burn (Overdraw's health instead) and Mind Unbound's echo; Astral
+// Horizon, a charge (Overcharged Blast: 20% more at full charge).
 class spell_titan_rune_arcane_blast : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_blast);
@@ -24328,27 +23935,18 @@ class spell_titan_rune_arcane_blast : public SpellScript
         return SPELL_CAST_OK;
     }
 
-    void Fuel()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        _fueled = player && player->HasAura(SPELL_STELLAR_FUEL) && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON);
-    }
-
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (!player)
-            return;
-        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
+        if (player && player->HasAura(SPELL_RUNE_ARCANE_MIND))
             MindCast(player, true);
-        if (_fueled)
-            player->RemoveAurasDueToSpell(SPELL_STELLAR_FUEL);
     }
 
     void More()
     {
-        if (_fueled && GetHitUnit() && GetHitDamage() > 0)
-            SetHitDamage(int32(float(GetHitDamage()) * STELLAR_FUEL_MORE));
+        Player* player = GetCaster()->ToPlayer();
+        if (player && GetHitUnit() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
+            SetHitDamage(int32(float(GetHitDamage()) * HorizonBlastMore(player)));
     }
 
     void Hit()
@@ -24360,23 +23958,19 @@ class spell_titan_rune_arcane_blast : public SpellScript
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
             MindBlast(player, target, HitDamage(this));
         if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            StarVolley(player, target, player->HasAura(SPELL_RUNE_ARCANE_MIND) && player->HasAura(SPELL_MIND_UNBOUND));
+            HorizonBlast(player);
     }
 
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_arcane_blast::Check);
-        BeforeCast += SpellCastFn(spell_titan_rune_arcane_blast::Fuel);
         OnCast += SpellCastFn(spell_titan_rune_arcane_blast::Cast);
         OnHit += SpellHitFn(spell_titan_rune_arcane_blast::More);
         AfterHit += SpellHitFn(spell_titan_rune_arcane_blast::Hit);
     }
-
-    bool _fueled = false;
 };
 
-// Arcane Explosion (every rank): Arcane Mind's burn, its hits 150% more, Siphoning Explosion once a cast; Astral
-// Horizon, a Star near collapses.
+// Arcane Explosion (every rank): Arcane Mind's burn, its hits 150% more, Siphoning Explosion once a cast.
 class spell_titan_rune_arcane_explosion : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_explosion);
@@ -24415,8 +24009,6 @@ class spell_titan_rune_arcane_explosion : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player)
             return;
-        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            HorizonExplosion(player);
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
             MindExplosion(player, _hits);
     }
@@ -24433,10 +24025,18 @@ class spell_titan_rune_arcane_explosion : public SpellScript
     uint32 _hits = 0;
 };
 
-// Arcane Missiles' own missile (every rank): Arcane Mind's mana back (and Splitting Missiles).
+// Arcane Missiles' own missile (every rank): Arcane Mind's, 30% more at the bottom of the Hero's mana and its mana
+// back there (and Splitting Missiles).
 class spell_titan_rune_arcane_missile : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_missile);
+
+    void More()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && GetHitUnit() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            SetHitDamage(int32(float(GetHitDamage()) * MindMissileMore(player)));
+    }
 
     void Hit()
     {
@@ -24450,7 +24050,28 @@ class spell_titan_rune_arcane_missile : public SpellScript
 
     void Register() override
     {
+        OnHit += SpellHitFn(spell_titan_rune_arcane_missile::More);
         AfterHit += SpellHitFn(spell_titan_rune_arcane_missile::Hit);
+    }
+};
+
+// Arcane Missiles' channel (every rank), run to its end: Astral Horizon's charge.
+class spell_titan_rune_arcane_missiles_channel : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_arcane_missiles_channel);
+
+    void Done(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (player && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE
+            && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
+            HorizonMissiles(player);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_arcane_missiles_channel::Done, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -24603,34 +24224,6 @@ class spell_titan_rune_phoenix_strike : public SpellScript
     }
 };
 
-// Place Star (Arcane Barrage's place with Astral Horizon): its charges, its strike and the Star.
-class spell_titan_rune_place_star : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_place_star);
-
-    SpellCastResult Check()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player)
-            return SPELL_CAST_OK;
-        ReadyStars(player);
-        return StateOf(player).StarCharges ? SPELL_CAST_OK : SPELL_FAILED_NOT_READY;
-    }
-
-    void Hit()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (Unit* target = GetHitUnit(); player && target)
-            PlaceHorizonStar(player, target);
-    }
-
-    void Register() override
-    {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_place_star::Check);
-        AfterHit += SpellHitFn(spell_titan_rune_place_star::Hit);
-    }
-};
-
 // Phoenix Flight (Fireball's place in Ascension): the surge ahead.
 class spell_titan_rune_phoenix_flight : public SpellScript
 {
@@ -24649,17 +24242,29 @@ class spell_titan_rune_phoenix_flight : public SpellScript
 };
 
 // Arcane Barrage (every rank): Arcane Mind's mana spent (Deep Barrage: more of it, 40% more damage), Arcane Blast's
-// stacks gone, Echoing Barrage, Mind Rush.
+// stacks gone, Echoing Barrage, Mind Rush; Astral Horizon, its Astral Charge spent (taken as it is cast, the hit
+// coming later): 25% more a charge, its cleave, Starburst and the options'.
 class spell_titan_rune_arcane_barrage : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_barrage);
 
-    void Deep()
+    void Charges()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (player && GetHitUnit() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_ARCANE_MIND)
-            && HasMindMarker(player, MOD_DEEP_BARRAGE))
-            SetHitDamage(int32(float(GetHitDamage()) * DEEP_BARRAGE_MORE));
+        _spent = player && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON) ? ChargesToSpend(player) : 0;
+    }
+
+    void More()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !GetHitUnit() || GetHitDamage() <= 0)
+            return;
+        float more = player->HasAura(SPELL_RUNE_ARCANE_MIND) && HasMindMarker(player, MOD_DEEP_BARRAGE)
+            ? DEEP_BARRAGE_MORE : 1.0f;
+        if (_spent)
+            more *= BarrageMore(player, _spent);
+        if (more != 1.0f)
+            SetHitDamage(int32(float(GetHitDamage()) * more));
     }
 
     void Hit()
@@ -24670,21 +24275,30 @@ class spell_titan_rune_arcane_barrage : public SpellScript
             return;
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
             MindBarrageHit(player, target, HitDamage(this));
+        if (_spent)
+            HorizonBarrageHit(player, target, HitDamage(this), _spent);
     }
 
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (player && player->HasAura(SPELL_RUNE_ARCANE_MIND))
+        if (!player)
+            return;
+        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
             MindBarrage(player, GetSpell()->IsTriggered());
+        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
+            HorizonBarrageCast(player, _spent, GetSpell()->GetPowerCost());
     }
 
     void Register() override
     {
-        OnHit += SpellHitFn(spell_titan_rune_arcane_barrage::Deep);
+        BeforeCast += SpellCastFn(spell_titan_rune_arcane_barrage::Charges);
+        OnHit += SpellHitFn(spell_titan_rune_arcane_barrage::More);
         AfterHit += SpellHitFn(spell_titan_rune_arcane_barrage::Hit);
         AfterCast += SpellCastFn(spell_titan_rune_arcane_barrage::Cast);
     }
+
+    uint8 _spent = 0;
 };
 
 // Mind Unbound (Arcane Mind's, in Evocation's place): all the Hero's mana back, and the Hero unbound.
@@ -28051,12 +27665,12 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_arcane_blast);
     RegisterSpellScript(spell_titan_rune_arcane_explosion);
     RegisterSpellScript(spell_titan_rune_arcane_missile);
+    RegisterSpellScript(spell_titan_rune_arcane_missiles_channel);
     RegisterSpellScript(spell_titan_rune_frostbolt_icicle);
     RegisterSpellScript(spell_titan_rune_pyroblast_ember);
     RegisterSpellScript(spell_titan_rune_flamestrike_nest);
     RegisterSpellScript(spell_titan_rune_fireball_phoenix);
     RegisterSpellScript(spell_titan_rune_phoenix_strike);
-    RegisterSpellScript(spell_titan_rune_place_star);
     RegisterSpellScript(spell_titan_rune_phoenix_flight);
     RegisterSpellScript(spell_titan_rune_arcane_barrage);
     RegisterSpellScript(spell_titan_rune_mind_unbound);

@@ -251,7 +251,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
 -- builds naming real options.
 for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
     [36] = { "Third Talon", "Spreading Burn", "Long Ascension" },
-    [37] = { "Wandering Stars", "Binding Beams", "Grand Collapse" },
+    [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
     [38] = { "Steady Light", "Rising Star", "Final Benediction" },
     [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },
     [30] = { "Following Shadows", "Unison", "Last Word" },

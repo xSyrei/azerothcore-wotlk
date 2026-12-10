@@ -806,14 +806,17 @@ EmberforgeRunesCatalog = {
       core = "Pressure raises your Arcane damage by up to 60% as your mana falls: none at full mana, all of it at " ..
           "20% mana or less (the buff shows the bonus as its stacks). Arcane Blast burns 4% of your maximum " ..
           "mana, 1.5% more for each of its own stacks, and can't be cast without it; Arcane Explosion burns 2% " ..
-          "and deals 150% more. Arcane Missiles costs no mana and each missile gives 3% of your maximum mana " ..
-          "back. Arcane Barrage spends 15% (whatever is left, at most) and clears Arcane Blast's stacks. " ..
+          "and deals 150% more. Arcane Missiles costs no mana and is your spell for the bottom: at 20% mana or " ..
+          "less it deals 30% more and each missile gives 3% of your maximum mana back, never lifting you above " ..
+          "20% (so Pressure stays whole); above 20% it gives nothing back. " ..
+          "Arcane Barrage spends 15% (whatever is left, at most) and clears Arcane Blast's stacks. " ..
           "Arcane Blast, Arcane Missiles and Arcane Barrage deal 15% more. " ..
           "Evocation becomes Mind Unbound (1 min cooldown): it restores all your mana, and for 10 sec your " ..
           "Arcane spells cost nothing, Arcane Blast is instant, echoes for 100% of its damage and strikes every " ..
           "other enemy within 10 yards of its target for 50%, and Pressure holds at 60%.",
-      loop = "Arcane Blast and Barrage your mana down into Pressure, Arcane Missiles when it runs dry, and Mind " ..
-          "Unbound for a burst of free, instant, echoing Arcane Blasts.",
+      loop = "Arcane Blast until you are at the bottom (20% mana), then Arcane Missiles while you stay there: " ..
+          "it hits harder and keeps you there. When Mind Unbound is ready, use it to refill for a burst of " ..
+          "free, instant, echoing Arcane Blasts, then Blast back down.",
       mods = {
         { name = "Steep Descent",
           text = "Pressure reaches its full 60% at 40% mana instead of 20%." },
@@ -838,7 +841,7 @@ EmberforgeRunesCatalog = {
         { name = "Deep Barrage",
           text = "Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more." },
         { name = "Restful Missiles",
-          text = "Each Arcane Missile gives 4% of your maximum mana back instead of 3%." },
+          text = "At the bottom, each Arcane Missile gives 4% of your maximum mana back instead of 3%." },
         { name = "Long Unbound",
           text = "Mind Unbound lasts 15 sec instead of 10." },
         { name = "Perfect Echo",
@@ -1010,70 +1013,65 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Arcane)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralHorizon",
-      keywords = "mage arcane barrage place star stars beam beams triangle field astral field collapse charges " ..
-          "arcane blast arcane explosion slow pull square orbit supernova",
-      slots = { "Stars", "Lines", "Collapse" },
-      builtFrom = "Place Star (3 charges)",
-      spentWith = "Arcane Explosion collapses a Star",
-      resource = "Up to 3 Stars, 24 sec each",
-      core = "Arcane Barrage becomes Place Star (3 charges, 8 sec each). It strikes its target for 50% of your " ..
-          "spell power as Arcane damage and sets a Star at the next corner of a triangle 6 yards around it, for " ..
-          "24 sec; you can have 3, and a new one replaces the oldest. It also clears Arcane Blast's stacks. Each " ..
-          "Star fires a Star Bolt every 2 sec at your target if it is within 30 yards of the Star, else at the " ..
-          "nearest enemy. Two Stars within 25 yards link with a beam: every enemy touching it takes damage twice " ..
-          "a second. Three close the Astral Field: every enemy inside takes damage every second and is slowed by " ..
-          "30%. Your Arcane Blast on an enemy in the Field or on a beam makes every Star fire a bolt at it. Your " ..
-          "Arcane Explosion within 8 yards of a Star collapses the nearest one: a burst on every enemy within 10 " ..
-          "yards of it, and a charge of Place Star back. Every Star Bolt also strikes every other enemy inside " ..
-          "the Astral Field. With Arcane Mind bound too: each collapse gives 3% of your maximum mana back and " ..
-          "each bolt a Star fires 0.5%; in Mind Unbound the Stars fire twice as fast, and every Arcane Blast " ..
-          "makes every Star fire at its target wherever it stands.",
-      loop = "Place three Stars around your target, then Arcane Blast it inside the Field. In a pack, stand among " ..
-          "them and Arcane Explosion collapses a Star with every cast; place it again with the charge you get back.",
+      keywords = "mage arcane barrage blast missiles astral charge charges cleave starburst arcane power " ..
+          "stars ricochet field",
+      slots = { "Charging", "Barrage", "Arcane Power" },
+      builtFrom = "Arcane Blast (and Arcane Missiles)",
+      spentWith = "Arcane Barrage",
+      resource = "Astral Charge, up to 5",
+      core = "Each Arcane Blast that hits gives you an Astral Charge, up to 5, and an Arcane Missiles channel you " ..
+          "finish gives 1. Each charge shows as a small Star circling you; they fade 20 sec after the last one " ..
+          "you gained. Arcane Barrage spends them all: it deals 25% more damage for each charge, and with at " ..
+          "least one, it also deals 50% of its damage to every other enemy within 8 yards of its target. A " ..
+          "Barrage that spends 5 leaves a Star on its target that follows it and bursts 2 sec later for 25% of " ..
+          "the Barrage's damage to every enemy within 10 yards. While Arcane Power is up, Arcane Barrage counts " ..
+          "as fully charged and spends nothing; the rune teaches you Arcane Power if you don't have it. With " ..
+          "Arcane Mind bound too: Arcane Barrage gives 2% of your maximum mana back for each charge it spends, " ..
+          "Mind Unbound counts as Arcane Power, and each Arcane Blast in it gives 2 charges.",
+      loop = "Arcane Blast five times, then Arcane Barrage: a big hit, a cleave and a Starburst on the pack. " ..
+          "In Arcane Power, every Barrage is a full one, so weave one in after each Blast.",
       mods = {
-        { name = "Wandering Stars",
-          text = "Your Stars drift toward the nearest enemy within 15 yards (until 3 yards from it) and fire a bolt " ..
-              "every 1.6 sec instead of 2." },
-        { name = "Fourth Star",
-          text = "You can have up to 4 Stars, placed as a square around the target; four close a square Astral " ..
-              "Field." },
-        { name = "Orbiting Stars",
-          text = "Your Stars stand in a triangle 7 yards around you instead of by the target, and they never fade (a " ..
-              "new one still replaces the oldest). Move 8 yards away and they glide back around you." },
-        { name = "Gravity Stars",
-          text = "Every 3 sec, each Star pulls the enemies within 10 yards of it 3 yards closer (not bosses)." },
-        { name = "Bright Stars",
-          text = "Star bolts deal 35% more damage." },
-        { name = "Binding Beams",
-          text = "Beams deal 30% more damage and slow the enemies touching them by 50%." },
-        { name = "Sharp Angles",
-          text = "The Astral Field deals 40% more damage." },
-        { name = "Tethered Beams",
-          text = "A beam also links you to each of your Stars within 30 yards; enemies touching it burn too." },
-        { name = "Focusing Lens",
-          text = "Arcane Blast's Star bolts deal 40% more damage." },
-        { name = "Wide Field",
-          text = "The Astral Field also covers 3 yards beyond its sides." },
-        { name = "Grand Collapse",
-          text = "A collapse collapses all your Stars at once, each one dealing 25% more and giving a charge back." },
-        { name = "Lingering Collapse",
-          text = "A collapse leaves a field for 6 sec: each second, every enemy within 8 yards takes 4% of your " ..
-              "spell power as Arcane damage." },
-        { name = "Supernova",
-          text = "A Star that fades at the end of its 24 sec bursts like a collapse for 50% more." },
-        { name = "Reforming Stars",
-          text = "A collapsed Star forms again where it was 4 sec later (once for each Star)." },
-        { name = "Stellar Fuel",
-          text = "A collapse makes your next Arcane Blast instant and deal 50% more." },
+        { name = "Deep Charge",
+          text = "You can hold up to 7 Astral Charges instead of 5." },
+        { name = "Quick Start",
+          text = "An Arcane Blast with no charges gives 2 instead of 1." },
+        { name = "Overcharged Blast",
+          text = "At full charges (or in Arcane Power), Arcane Blast deals 20% more damage." },
+        { name = "Missile Charge",
+          text = "A finished Arcane Missiles channel gives 2 charges instead of 1." },
+        { name = "Steady Charge",
+          text = "Your charges never fade while you are in combat." },
+        { name = "Wide Barrage",
+          text = "Arcane Barrage's cleave deals 75% of its damage instead of 50%, within 10 yards instead of 8." },
+        { name = "Focused Barrage",
+          text = "Arcane Barrage no longer cleaves, but deals 40% more for each charge instead of 25%." },
+        { name = "Bigger Starburst",
+          text = "The Starburst deals 40% of the Barrage's damage instead of 25%." },
+        { name = "Ricochet",
+          text = "For each charge it spends, Arcane Barrage also looses a Star Bolt at another enemy within 15 " ..
+              "yards of its target for 25% of its damage." },
+        { name = "Star Field",
+          text = "Arcane Barrage's cleave leaves a Star Field on its target's ground for 6 sec: each second, " ..
+              "every enemy within 8 yards takes 6% of the Barrage's damage." },
+        { name = "Endless Power",
+          text = "In Arcane Power, each Arcane Blast that hits resets Arcane Barrage's cooldown." },
+        { name = "Afterglow",
+          text = "When Arcane Power ends, you gain full Astral Charges." },
+        { name = "Empowered Cleave",
+          text = "In Arcane Power, Arcane Barrage's cleave deals 100% of its damage." },
+        { name = "Recharged Power",
+          text = "Each Arcane Barrage that spends 5 charges or more takes 5 sec off Arcane Power's cooldown." },
+        { name = "Free Power",
+          text = "In Arcane Power, Arcane Barrage costs no mana." },
       },
       builds = {
-        { name = "The Constellation", mods = { "Bright Stars", "Focusing Lens", "Supernova" },
-          text = "Three Stars around the boss and Arcane Blast inside the Field: every cast is a volley of bolts, " ..
-              "and each Star bursts as it fades." },
-        { name = "The Square", mods = { "Fourth Star", "Wide Field", "Lingering Collapse" },
-          text = "A square Field wide enough for the whole pack, collapsed one Star at a time into burning ground." },
-        { name = "The Gravity Well", mods = { "Gravity Stars", "Binding Beams", "Grand Collapse" },
-          text = "Stars that drag the pack together onto slowing beams, then all collapse at once." },
+        { name = "The Meteor", mods = { "Overcharged Blast", "Focused Barrage", "Recharged Power" },
+          text = "Hard Blasts at full charge, then one enormous single-target Barrage, and Arcane Power back " ..
+              "sooner for it." },
+        { name = "The Starfall", mods = { "Deep Charge", "Bigger Starburst", "Empowered Cleave" },
+          text = "Seven charges into a Barrage that cleaves the pack and drops a full-strength Starburst on it." },
+        { name = "The Barrage Storm", mods = { "Quick Start", "Ricochet", "Endless Power" },
+          text = "In Arcane Power, a full Barrage after every Blast, each one bouncing Star Bolts through the pack." },
       },
     },
     { id = 38,

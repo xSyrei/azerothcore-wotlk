@@ -343,7 +343,7 @@ def move_speed(export, key, planted):
 
 def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None, replace=None, move_speeds=None,
             scale=1.0, center=False, spin=0.0, orbit=0.0, lift=0.0, texture_dir=None, export=None, animations=None,
-            attachments=None, sequence_flags=None, cameras=None, sequence_speeds=None):
+            attachments=None, sequence_flags=None, cameras=None, sequence_speeds=None, phase=0.0):
     """texture_name: use the textures of that already converted model instead of writing its own; texture_dir:
     the folder its textures come from (the export's textures/ by default: another skin of the same model).
     replace: {animation id: sources} replacing (or adding) entries of ANIMATIONS; move_speeds: their move speeds.
@@ -351,8 +351,9 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     its mesh moved to the origin (a missile flies along its middle; an effect a kit attaches sits on its point);
     spin: its Stand turns it once about its up axis every spin seconds (its root bones'; retail's own spin is often
     texture scrolling, which a glTF has not); orbit: its mesh moved that many yards out (+X) first, so the spin
-    carries it around the origin (a satellite circling whatever wears it); lift: the whole model raised that many
-    yards (an effect on a creature's feet floating above the ground).
+    carries it around the origin (a satellite circling whatever wears it), phase degrees round from +X (satellites
+    of one ring apart); lift: the whole model raised that many yards (an effect on a creature's feet floating above
+    the ground).
 
     For character models (character_gltf_to_m2.py): export: an Export already prepared (geosets merged, UVs moved);
     json_path may be the meta as a dict, whose textures may carry 'type' (the M2 texture type: 1 the body the
@@ -381,10 +382,11 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         export.pivots = export.pivots + np.array([0.0, 0.0, lift])
     if orbit:
         roots = [bone for bone, parent in enumerate(export.parents) if parent < 0]
-        export.positions = export.positions + np.array([orbit, 0.0, 0.0])
+        out = np.array([orbit * np.cos(np.radians(phase)), orbit * np.sin(np.radians(phase)), 0.0])
+        export.positions = export.positions + out
         for bone in range(len(export.pivots)):
             if bone not in roots:
-                export.pivots[bone] = export.pivots[bone] + np.array([orbit, 0.0, 0.0])
+                export.pivots[bone] = export.pivots[bone] + out
     if spin and (0, 0) in export.animations:
         period = int(spin * 1000)
         _, channels = export.animations[(0, 0)]

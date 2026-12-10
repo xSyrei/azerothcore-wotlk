@@ -695,10 +695,11 @@ utility or a tradeoff) take one pick each, from three.
     Pressure (Steep Descent, Brink, Overdraw 91203 with a 35% health floor, Last Reserve, Deep Focus 91206), Steering
     (Splitting Missiles, Echoing Barrage, Siphoning Explosion, Deep Barrage, Restful Missiles), Unbound (Long Unbound,
     Perfect Echo, Unbidden Mind: its cooldown started by hand, Collapse 91204, Mind Rush). Insight and its spells
-    (91685-91690, 91203's echo) retired. With Astral Horizon, Place Star is its Arcane Barrage
-    (`PlaceHorizonStar`): it spends the mana, Deep Barrage raises its strike, Echoing Barrage echoes it (as Pressure
-    raised it), Mind Rush shortens Mind Unbound; Last Reserve places a free Star (no charge, no mana); and it carries
-    Arcane Barrage's family flags (3, 0x8000 in the second word), so Mind Unbound makes it free.
+    (91685-91690, 91203's echo) retired. Arcane Missiles is the bottom-of-mana spell (`MindBottom`,
+    `MindMissileMore`, `MindMissile`): at 20% or less (Steep Descent 40%) or in Mind Unbound it deals 30% more, and its
+    refund (3% a missile, Restful Missiles 4%) comes only there and never lifts the mana above the bottom. With Astral
+    Horizon: Barrage gives 2% of maximum mana back a charge it spends, Mind Unbound counts as Arcane Power, and each
+    Arcane Blast in it gives 2 charges; Last Reserve casts the real Barrage.
   - **The Splintered Crown** (35; Ranged; Frostbolt and Ice Lance; reworked three times: Frostbolt builds the
     crown, Ice Lance spends it). A Frostbolt hit (`CrownFrostbolt`, from `spell_titan_rune_frostbolt_icicle`) forms
     2 Icicles (8 waiting at most), loosed 1 sec later for 20% of its damage each (91221; 2 more with the crown already
@@ -728,26 +729,23 @@ utility or a tradeoff) take one pick each, from three.
     (`spell_titan_rune_fireball_phoenix`). Every 6th instant (91255's stacks) is Ascension (91253, the PhoenixForm
     look, 8 sec): recharge twice as fast, Fireball becomes Phoenix Flight (91254, `PhoenixDash`: 10 yards ahead,
     60% to every enemy within 3 yards of the path, 91242), and Rebirth (91248) as it ends: 100% within 10 yards.
-  - **Astral Horizon** (37; Ranged; Arcane Barrage; its third rework, `.agents/plans/mage-runes-v3/`): Arcane
-    Barrage becomes Place Star (91268, `spell_titan_rune_place_star`; 3 charges, 8 sec each, shown as 91661's
-    stacks, `ShowStarCharges`): 50% of Arcane spell power (`StarPower`) to its target (91660) and a Star (910126, the
-    Arcane Orb's look, 91261) at the next corner of a triangle 6 yards about it (`StarCorner`), 24 sec, 3 at most;
-    it clears Arcane Blast's stacks. Each Star fires a Star Bolt (91262, 16%) every 2 sec. Stars within 25 yards
-    link in a ring (`StarOrder`, `LinkStars`: each Star's channel set to the next, Cosmetic Purple Beam 38632):
-    every enemy on a beam takes 4% twice a second (91263); three close the Astral Field (`InAstralField`): 13% a
-    second (91264) and a 30% slow (91662). Arcane Blast on an enemy in the Field or on a beam: every Star a bolt
-    (`StarVolley`). Arcane Explosion within 8 yards of a Star collapses the nearest (`HorizonExplosion`): 38% within
-    10 yards (91265, look 91269) and a charge back. Options: Wandering, Fourth, Orbiting, Gravity and Bright Stars;
-    Binding Beams (91665), Sharp Angles, Tethered Beams, Focusing Lens, Wide Field; Grand Collapse, Lingering
-    Collapse (91266-91267), Supernova, Reforming Stars, Stellar Fuel (91664: Arcane Blast instant, 50% more).
+  - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
+    Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
+    the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1
+    (`spell_titan_rune_arcane_missiles_channel`, `HorizonMissiles`); up to 5, fading 20 sec after the last
+    (`HorizonTick`). Arcane Barrage spends them all (`HorizonBarrageCast`): 25% more a charge (`BarrageMore`), and
+    with one or more 50% of its hit to every other enemy within 8 yards (Astral Cleave 91263); at 5 a Starburst
+    (`HorizonBarrageHit`, `Burst`: a Star 91261 following the target, 2 sec later 25% of the hit within 10 yards,
+    91265, look 91269). In Arcane Power (taught as 94947 to a Hero without it, `TeachHorizon`) Barrage counts as
+    fully charged and spends nothing (`HorizonPower`). Options: Deep Charge (7), Quick Start, Overcharged Blast,
+    Missile Charge, Steady Charge; Wide Barrage, Focused Barrage, Bigger Starburst (40%), Ricochet (Star Bolt 91262),
+    Star Field (91266-91267, 6% of the hit a second); Endless Power, Afterglow, Empowered Cleave, Recharged Power,
+    Free Power. Place Star (91268) is retired: `TeachHorizon` takes it back and puts Arcane Barrage on its buttons;
+    91660, 91662-91665 and 91264 are retired. Picks reset by `titan_runes_zz_extended_reset18.sql`.
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
     `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
-  - Astral Horizon's Stars float 1.5 yards over the ground; Wandering Stars move them every 0.5 sec (`MoveStars`),
-    and the beams and the Field follow their bodies. Orbiting Stars stand still about the Hero (`OrbitAt`) and glide
-    to a new ring, one path each, once the Hero is 8 yards from its middle (circling, re-aimed twice a second, they
-    shook).
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
     dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303).
   - **Astral Convergence** (40; Ranged; Wrath and Starfire; its rework made it the druid family's AoE rune):
@@ -783,8 +781,7 @@ utility or a tradeoff) take one pick each, from three.
       91258, Eternal Flame (a critical instant Pyroblast: the Flame back); Long, Swift and Endless Ascension,
       Scorched Path 91244-91245 (Phoenix Flight's trail), Healing Ashes (Rebirth and Flight heal, 91864). The old
       Ember (91241), Clinging Embers (91246-91247), Ashen Flock (91249) and 91637-91641 are retired.
-    - Astral Horizon (v3, its picks reset by `titan_runes_zz_extended_reset16.sql`): see its entry above; the Orb
-      and its options are retired (91663, 91666 unused; the Arcane Missiles script went with Arcane Resonance).
+    - Astral Horizon (v4, its picks reset by `titan_runes_zz_extended_reset18.sql`): see its entry above.
     - Guiding Light: Greater Heal's ward 91711, Earth Shield arrival heal (the Renew trail 91710 unused since the
       rework).
       Earthen Star, Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell, Renewed Farewell.

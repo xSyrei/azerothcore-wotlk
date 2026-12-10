@@ -87,11 +87,11 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Wake 91240 (Phoenix Strike's hits 91242, the phoenix's aura 91243, Scorched Path 91244-91245, Rebirth 91248 and its
   look 91259, Phoenix Strike 91250 and its charges 91251, Phoenix Flames 91252, Ascension 91253, Phoenix Flight
   91254, Rising Phoenix 91255, Searing Talon 91256, Nest Call 91257, Cleaving Pyre 91258; 91241 and 91246-91249
-  retired), Astral Horizon 91260 (a Star's aura 91261, Star Bolt 91262, Starlight Beam 91263, Astral Field 91264,
-  Collapse 91265 and its look 91269, Lingering Collapse 91266-91267, Place Star 91268; its hit 91660, its charges
-  91661, the Field's slow 91662, Stellar Fuel 91664, Binding Beams' slow 91665), Guiding Light 91280 (the star
-  91281, its pulse 91282 and arrival 91283, its flight's look 91284, Sheltering Light 91285, Gentle Passage 91286,
-  Afterglow 91287, Parting Grace 91288-91289).
+  retired), Astral Horizon 91260 (a Starburst's Star 91261, Ricochet's Star Bolt 91262, Astral Cleave 91263,
+  Starburst 91265 and its look 91269, Star Field 91266-91267, Astral Charge 91661, its Stars 94940-94946, its Arcane
+  Power 94947; Place Star 91268 kept only to take it back; 91264, 91660 and 91662-91666 retired), Guiding Light
+  91280 (the star 91281, its pulse 91282 and arrival 91283, its flight's look 91284, Sheltering Light 91285, Gentle
+  Passage 91286, Afterglow 91287, Parting Grace 91288-91289).
 """
 
 import math
@@ -1141,11 +1141,11 @@ SPELLS += [
     # Arcane Mind (its third rework).
     buff(91200, 'Rune of Arcane Mind', MIND_ICON,
          'Pressure: up to 60% more Arcane damage as your mana falls, all of it at 20% or less. Arcane Blast '
-         'burns 4% of maximum mana, 1.5% more a stack; Arcane Explosion burns 2% and deals 150% more. Arcane '
-         "Missiles is free, each missile 3% back; Arcane Barrage spends 15% and clears Arcane Blast's stacks. Arcane "
-         'Blast, Missiles and Barrage deal 15% more. Evocation becomes Mind Unbound (1 min): all your mana back; for '
-         '10 sec Arcane spells are free, Arcane Blast instant, echoes for 100% and hits enemies within 10 yards '
-         'for 50%, and Pressure holds at 60%.', DURATION_INFINITE,
+         'burns 4% of maximum mana, 1.5% more a stack; Arcane Explosion burns 2%, deals 150% more. Arcane '
+         'Missiles is free; at 20% or less it deals 30% more, each missile 3% back (not above 20%). Barrage '
+         "spends 15%, clears Blast's stacks. Blast, Missiles and Barrage deal 15% more. Evocation becomes Mind "
+         'Unbound (1 min): all mana back; for 10 sec Arcane spells are free, Blast instant, echoes for 100% and '
+         'hits enemies within 10 yards for 50%, Pressure at 60%.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0),
           2: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST), 'Mask': ARCANE_MISSILES_FLAG}}),
     shown(91201, 'Pressure', 'Spell_Arcane_MindMastery',
@@ -1217,25 +1217,23 @@ SPELLS += [
     harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 25% more damage from the Hero's Pyroblasts.",
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE),
     strike(91258, 'Cleaving Pyre', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
-    # Astral Horizon (its third rework).
+    # Astral Horizon (its fourth rework; 91264, the Astral Field, retired).
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
-         'Arcane Barrage becomes Place Star (3 charges): 50% of spell power as Arcane damage and a Star at a corner '
-         'of a triangle around the target, 24 sec, up to 3. Stars bolt every 2 sec, also hitting every enemy in the '
-         'Field; two within 25 yards link by a beam, three close the Astral Field. Arcane Blast on an enemy in it or '
-         'on a beam: every Star fires at it. Arcane Explosion near a Star collapses it (10 yard burst, a charge '
-         'back). With Arcane Mind: a collapse 3% mana, a bolt 0.5%; in Mind Unbound, Stars fire twice as fast '
-         'and at every Arcane Blast.', DURATION_INFINITE,
+         'Arcane Blast gives an Astral Charge (5 at most), a finished Arcane Missiles 1; they fade after 20 sec. '
+         'Arcane Barrage spends them: 25% more damage each, and 50% of its damage to every other enemy within 8 '
+         'yards. At 5, it leaves a Star on the target that bursts 2 sec later for 25% within 10 yards. In Arcane '
+         'Power (taught if you lack it), Barrage is fully charged and spends nothing. With Arcane Mind: 2% mana '
+         'back a charge spent; Mind Unbound counts as Arcane Power, and its Blasts give 2.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91261, 'Star', HORIZON_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_INFINITE}},
     missile(91262, 'Star Bolt', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_BARRAGE, 22.0),
-    strike(91263, 'Starlight Beam', 'Spell_Arcane_PrismaticCloak', ARCANE),
-    strike(91264, 'Astral Field', HORIZON_ICON, ARCANE),
-    strike(91265, 'Collapse', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
-    ground(91266, 'Lingering Collapse', 'Spell_Arcane_Arcane04', 'AstralRemnant', DURATION_6S),
-    strike(91267, 'Lingering Collapse', 'Spell_Arcane_Arcane04', ARCANE),
-    look(91269, 'Collapse', 'Spell_Arcane_Blast', 0),
+    strike(91263, 'Astral Cleave', 'Spell_Arcane_StarFire', ARCANE, VISUAL_ARCANE_HIT),
+    strike(91265, 'Starburst', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
+    ground(91266, 'Star Field', 'Spell_Arcane_Arcane04', 'AstralRemnant', DURATION_6S),
+    strike(91267, 'Star Field', 'Spell_Arcane_Arcane04', ARCANE),
+    look(91269, 'Starburst', 'Spell_Arcane_Blast', 0),
     # Guiding Light.
     buff(91280, 'Rune of Guiding Light', GUIDING_ICON,
          'Prayer of Mending places a Guiding Star on its target instead: for 12 sec it heals them every 2 sec, a '
@@ -1400,6 +1398,20 @@ SPELLS += [{**look(94975 + _i, 'Crown Volley', CROWN_ICON, 0, TARGET_UNIT_TARGET
             'visual': f'CrownVolleyBolt{_i}'} for _i in range(CROWN_RING)]
 SPELLS += [{**buff(94960 + _i, 'Splintered Crown', CROWN_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                    hidden=True), 'visual': f'CrownIcicle{_i}'} for _i in range(CROWN_RING)]
+# Astral Charge's Stars (94940-94946): a small Arcane Orb circling the Hero's chest 1.4 yards out (a turn every 3
+# sec) a charge, each its own hidden aura (the server shows as many as there are charges, all of them in Arcane
+# Power) and model, drawn by the client (a creature steered round the Hero stuttered). Each sits at its own place
+# round the ring, filled across it (0, 180, 90, 270, 45, 225, 135 degrees) so any number of them stands apart.
+ASTRAL_STARS, ASTRAL_STAR_PHASES = 7, (0.0, 180.0, 90.0, 270.0, 45.0, 225.0, 135.0)
+EFFECTS.update({f'AstralStar{_i}': {
+    'model': f'MAGE_AstralStar{_i}', 'effect': 8940 + _i, 'shape': 'retail', 'textures': (),
+    'options': {'export': 'MAGE_ArcaneOrb/mage_arcaneorb_missile_fallback.gltf', 'scale': 0.2, 'center': True,
+                'spin': 3.0, 'orbit': 1.4, 'phase': ASTRAL_STAR_PHASES[_i]}} for _i in range(ASTRAL_STARS)})
+VISUALS.update({f'AstralStar{_i}': {'copy': 32, 'id': 17101 + _i, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+    'state': (16060 + _i, {KIT_CHEST: f'AstralStar{_i}', KIT_BASE: 0, 'sound': None, 'procs': False})}}
+    for _i in range(ASTRAL_STARS)})
+SPELLS += [{**buff(94940 + _i, 'Astral Charge', HORIZON_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+                   hidden=True), 'visual': f'AstralStar{_i}'} for _i in range(ASTRAL_STARS)]
 for _spell in SPELLS:
     _key = {91221: 'IcicleBolt', 91223: 'CrownVolleyBolt', 91228: 'IcicleBolt', 91243: 'PhoenixForm',
             91261: 'ArcaneOrbForm'}.get(_spell['id'])
@@ -2001,9 +2013,9 @@ EXTENDED_MODIFIERS = [
                            ('Spreading Burn', 'Nest Call', 'Living Flames', 'Cleaving Pyre', 'Eternal Flame'),
                            ('Long Ascension', 'Swift Ascension', 'Scorched Path', 'Endless Ascension',
                             'Healing Ashes')]),
-    (91645, HORIZON_ICON, [('Wandering Stars', 'Fourth Star', 'Orbiting Stars', 'Gravity Stars', 'Bright Stars'),
-                           ('Binding Beams', 'Sharp Angles', 'Tethered Beams', 'Focusing Lens', 'Wide Field'),
-                           ('Grand Collapse', 'Lingering Collapse', 'Supernova', 'Reforming Stars', 'Stellar Fuel')]),
+    (91645, HORIZON_ICON, [('Deep Charge', 'Quick Start', 'Overcharged Blast', 'Missile Charge', 'Steady Charge'),
+                           ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
+                           ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
     (91670, MIND_ICON, [('Steep Descent', 'Brink', 'Overdraw', 'Last Reserve', 'Deep Focus'),
                         ('Splitting Missiles', 'Echoing Barrage', 'Siphoning Explosion', 'Deep Barrage',
                          'Restful Missiles'),
@@ -2154,11 +2166,9 @@ MIND_UNBOUND['set'] = {**MIND_UNBOUND['set'], 'SchoolMask': ARCANE, 'StartRecove
 MIND_UNBOUND['tooltip'] = MIND_UNBOUND['description']
 SPELL_CLASSES[91207] = 'MAGE'
 SPELLS.append(MIND_UNBOUND)
-# Astral Horizon's Place Star (Arcane Barrage's place; its charges the script's): mana, on the global cooldown.
-PLACE_STAR = action(91268, 'Place Star', HORIZON_ICON,
-                    'Strike your target for 50% of your spell power as Arcane damage and place a Star at the next '
-                    'corner of a triangle around it for 24 sec. Each Star fires a bolt every 2 sec, links with '
-                    'the others by beams, and three close the Astral Field. 3 charges, 8 sec each.', 0,
+# Astral Horizon's Place Star (its third rework's, retired by the fourth): still defined, so the server can take it
+# off the Heroes who had it and put Arcane Barrage back on their bars; never taught again.
+PLACE_STAR = action(91268, 'Place Star', HORIZON_ICON, 'Retired: Astral Horizon charges Arcane Barrage now.', 0,
                     target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_40, visual=VISUAL_ARCANE_BARRAGE)
 # Arcane Barrage's family flags: what changes Arcane Barrage changes it (Mind Unbound's free Arcane spells).
 PLACE_STAR['set'] = {**PLACE_STAR['set'], 'ManaCost': 0, 'ManaCostPercentage': 18, 'SchoolMask': ARCANE,
@@ -2167,18 +2177,18 @@ PLACE_STAR['set'] = {**PLACE_STAR['set'], 'ManaCost': 0, 'ManaCostPercentage': 1
                      'SpellFamilyFlags1': ARCANE_BARRAGE_FLAG1, 'SpellFamilyFlags2': 0}
 PLACE_STAR['tooltip'] = PLACE_STAR['description']
 SPELL_CLASSES[91268] = 'MAGE'
+SPELL_CLASSES[94947] = 'MAGE'
 SPELLS.append(PLACE_STAR)
 SPELLS += [
-    # Astral Horizon (its third rework; 91663 and 91666 retired).
-    strike(91660, 'Place Star', HORIZON_ICON, ARCANE, VISUAL_ARCANE_HIT),
-    buff(91661, 'Place Star', HORIZON_ICON, 'Place Star charges ready.', DURATION_INFINITE,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
-    harmful(91662, 'Astral Field', HORIZON_ICON, 'Movement speed reduced by 30%.', DURATION_2S,
-            aura(AURA_MOD_DECREASE_SPEED, -30, 0), ARCANE),
-    quickening(91664, 'Stellar Fuel', 'Spell_Arcane_Blast', 'Your next Arcane Blast is instant and deals 50% more.',
-               DURATION_15S, ARCANE_BLAST_FLAG, 100, charges=1),
-    harmful(91665, 'Binding Beams', 'Spell_Arcane_PrismaticCloak', 'Movement speed reduced by 50%.', DURATION_2S,
-            aura(AURA_MOD_DECREASE_SPEED, -50, 0), ARCANE),
+    # Astral Horizon (its fourth rework; 91660 and 91662-91666 retired).
+    buff(91661, 'Astral Charge', HORIZON_ICON, 'Your next Arcane Barrage deals 25% more damage for each charge.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
+    # Its Arcane Power, taught to a Hero without the Mage's own (Arcane Power itself, as it is).
+    {'id': 94947, 'copy': 12042, 'name': 'Arcane Power', 'icon': 'Spell_Nature_Lightning',
+     'description': 'When activated, your spells deal 20% more damage while costing 20% more mana to cast. This '
+                    'effect lasts 15 sec.',
+     'tooltip': 'Spell damage increased by 20%. Mana cost increased by 20%.',
+     'set': {'SpellFamilyName': MAGE_FAMILY}},
     # 91685-91690 (Arcane Mind's Mind Flow, Storm Conduit, Starfall Equation, Arcane Charge, Shocking Clarity):
     # retired by its third rework.
     # Guiding Light.

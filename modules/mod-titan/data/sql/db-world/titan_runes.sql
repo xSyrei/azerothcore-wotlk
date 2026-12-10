@@ -268,7 +268,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@RUNE_TEMPORAL_ANOMALY, 0, 11686, 1, 1, 0);
 
 -- Arcane Mind hears Arcane Blast, Arcane Explosion, Arcane Missiles' own missile, Arcane Barrage and Mind Unbound
--- (Astral Horizon too: Arcane Blast's Starlight Volley, Arcane Explosion's collapse, Place Star); Frostbolt forms
+-- (Astral Horizon too: Arcane Blast's and a finished Arcane Missiles channel's charges, Arcane Barrage spending
+-- them; Place Star retired); Frostbolt forms
 -- the Icicles; Phoenix Wake hears Pyroblast, Flamestrike, Fireball, Phoenix Strike and Phoenix Flight;
 -- Prayer of Mending places the Guiding Star, Flash Heal and Greater Heal move it (every rank).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_arcane_blast',
@@ -282,6 +283,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-30451, 'spell_titan_rune_arcane_blast'),
 (-1449, 'spell_titan_rune_arcane_explosion'),
 (-7268, 'spell_titan_rune_arcane_missile'),
+(-5143, 'spell_titan_rune_arcane_missiles_channel'),
 (-116, 'spell_titan_rune_frostbolt_icicle'),
 (-11366, 'spell_titan_rune_pyroblast_ember'),
 (-2120, 'spell_titan_rune_flamestrike_nest'),
@@ -290,7 +292,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (91254, 'spell_titan_rune_phoenix_flight'),
 (-44425, 'spell_titan_rune_arcane_barrage'),
 (91207, 'spell_titan_rune_mind_unbound'),
-(91268, 'spell_titan_rune_place_star'),
 (-33076, 'spell_titan_rune_prayer_of_mending'),
 (-2061, 'spell_titan_rune_guiding_heal'),
 (-2060, 'spell_titan_rune_guiding_heal');
