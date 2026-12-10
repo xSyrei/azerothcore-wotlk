@@ -6486,6 +6486,16 @@ namespace
         return enemy && enemy->IsAlive() && enemy->IsInMap(player) && player->IsValidAttackTarget(enemy);
     }
 
+    // An enemy the Hero may hit, or one just fallen (its corpse still there, not a friend): a hit's splash, chain or
+    // area still lands about it when the hit (or what came before a delayed payoff) killed it. What acts on the
+    // enemy itself (its damage, auras, stacks) needs it alive: Valid.
+    bool Hostile(Player* player, Unit* enemy)
+    {
+        if (!enemy || enemy == player || !enemy->IsInWorld() || !enemy->IsInMap(player))
+            return false;
+        return enemy->IsAlive() ? player->IsValidAttackTarget(enemy) : !player->IsFriendlyTo(enemy);
+    }
+
     // ---- Unbroken Onslaught ------------------------------------------------------------------------------------
 
     bool HasOnslaughtMarker(Unit* unit, uint8 modifier)
@@ -7008,7 +7018,8 @@ namespace
         auto corrupted = [me](Unit* unit) { return unit->GetAuraOfRankedSpell(SPELL_CORRUPTION, me) != nullptr; };
         int32 points = std::max<int32>(1, int32(amount
             * (HasHollowMarker(hero, MOD_PLAGUE_SERMON) && corrupted(at) ? PLAGUE_SERMON : 1.0f)));
-        EchoStrike(echo, me, at, SPELL_HOLLOW_BOLT, points);
+        if (at->IsAlive())
+            EchoStrike(echo, me, at, SPELL_HOLLOW_BOLT, points);
         int32 half = std::max<int32>(1, int32(amount * CORRUPTION_SHARE));
         if (first)
             for (Unit* other : EnemiesAround(hero, at, SPLIT_RANGE_HOLLOW))
@@ -7151,7 +7162,7 @@ namespace
                 {
                     Player* hero = ObjectAccessor::GetPlayer(*echo, owner);
                     Unit* at = ObjectAccessor::GetUnit(*echo, victimGuid);
-                    if (!hero || !at || !at->IsAlive())
+                    if (!hero || !Hostile(hero, at))       // fallen: the scream and splits still go about it
                         return;
                     Shape line;
                     line.From = echo->GetPosition();
@@ -7169,7 +7180,7 @@ namespace
                 {
                     Player* hero = ObjectAccessor::GetPlayer(*echo, owner);
                     Unit* at = ObjectAccessor::GetUnit(*echo, victimGuid);
-                    if (!hero || !at || !at->IsAlive())
+                    if (!hero || !Hostile(hero, at))       // fallen: the scream and splits still go about it
                         return;
                     HollowBolt(echo, hero, at, bolt, b == 0, frostbound);
                     if (b + 1 == BARRAGE_BOLTS)
@@ -7395,11 +7406,14 @@ namespace
             if (Aura* fresh = player->GetAura(SPELL_KINDLING))
                 fresh->SetStackAmount(uint8(std::min<uint32>(KINDLING_MOST, stacks + 1)));
         }
-        if (state.SunPhase == SUN_DUSK && frost && dealt > 0.0f && target->IsAlive())
+        if (state.SunPhase == SUN_DUSK && frost && dealt > 0.0f)
         {
             float echo = dealt * (HasSunMarker(player, MOD_DEEP_DUSK) ? DEEP_DUSK_SHARE : MOONFROST_SHARE);
-            target->CastSpell(target, SPELL_SHATTER_LOOK, true);
-            Strike(player, target, SPELL_MOONFROST, echo);
+            if (target->IsAlive())                  // fallen to the hit: Shattering Dusk still breaks about it
+            {
+                target->CastSpell(target, SPELL_SHATTER_LOOK, true);
+                Strike(player, target, SPELL_MOONFROST, echo);
+            }
             if (HasSunMarker(player, MOD_SHATTERING_DUSK))
                 for (Unit* enemy : EnemiesAround(player, target, SHATTERING_DUSK_RADIUS))
                     if (enemy != target)
@@ -7757,8 +7771,17 @@ namespace
     void RiftSeed(Player* player, ObjectGuid seeded)
     {
         Unit* host = ObjectAccessor::GetUnit(*player, seeded);
-        if (!player->IsInWorld() || !player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || !Valid(player, host))
+        if (!player->IsInWorld() || !player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || !Hostile(player, host))
             return;
+        if (!host->IsAlive())
+        {
+            // The detonation killed it: no Rift opens there, but the lash it would give still strikes about it.
+            State::RiftState* rift = RiftOn(player, host);
+            State::RiftState once;
+            if (rift ? HasRiftMarker(player, MOD_BROOD_MAW) : HasRiftMarker(player, MOD_SEEDED_GROUND))
+                Lash(player, rift ? *rift : once, host);
+            return;
+        }
         bool fresh = false;
         State::RiftState* rift = OpenRift(player, host, &fresh);
         if ((fresh && HasRiftMarker(player, MOD_SEEDED_GROUND)) || (!fresh && HasRiftMarker(player, MOD_BROOD_MAW)))
@@ -9637,8 +9660,11 @@ namespace
         return DungeonScaling::Unscaled(script->GetHitUnit(), script->GetCaster(), float(script->GetHitDamage()));
     }
 
+    // A rune's hit on the target (none on a fallen one: a payoff about it still strikes the others).
     void Strike(Player* player, Unit* target, uint32 spellId, float amount)
     {
+        if (!target->IsAlive())
+            return;
         int32 points = std::max<int32>(1, int32(amount));
         player->CastCustomSpell(target, spellId, &points, nullptr, nullptr, true);
     }
@@ -10077,14 +10103,14 @@ namespace
         bool smoldering = HasPyreMarker(player, MOD_SMOLDERING_ASH);
         host->CastSpell(host, SPELL_PYRE_COLLAPSE_LOOK, true);
         Strike(player, host, SPELL_PYRE_COLLAPSE, main);
-        if (smoldering)
+        if (smoldering && host->IsAlive())
             AddDot(player, host, SPELL_SMOLDERING_ASH, main * SMOLDERING_SHARE, SMOLDERING_MS);
         std::size_t others = 0;
         for (Unit* enemy : EnemiesAround(player, host, COLLAPSE_RANGE))
             if (enemy != host && others++ < COLLAPSE_OTHERS)
             {
                 Strike(player, enemy, SPELL_PYRE_COLLAPSE, splash);
-                if (smoldering)
+                if (smoldering && enemy->IsAlive())
                     AddDot(player, enemy, SPELL_SMOLDERING_ASH, splash * SMOLDERING_SHARE, SMOLDERING_MS);
             }
         Trace(player, Acore::StringFormat("Pyre collapses, {} Cinders, {:.0f}", cinders, main));
@@ -10157,15 +10183,17 @@ namespace
         Strike(player, host, SPELL_PYRE_BURN, burn);
     }
 
-    // A spell of the Hero's landing with the Ashen Pyre (its first rank).
+    // A spell of the Hero's landing with the Ashen Pyre (its first rank). The Pyre's enemy fallen to it (its
+    // Immolate gone with it, the Pyre not yet closed): a collapse still breaks about it.
     void PyreHit(Player* player, Unit* target, uint32 firstRank)
     {
         if (firstRank == SPELL_IMMOLATE)
         {
-            RaisePyre(player, target);
+            if (target->IsAlive())
+                RaisePyre(player, target);
             return;
         }
-        if (PyreOf(player) != target)
+        if (target->IsAlive() ? PyreOf(player) != target : StateOf(player).PyreHost != target->GetGUID())
             return;
         switch (firstRank)
         {
@@ -10238,7 +10266,9 @@ namespace
     {
         uint8 held = HeldSouls(player);
         uint8 reaped = std::min(held, most);
-        if (!reaped || !target->IsAlive())
+        // A target that fell to the hit: reaped about it still, while there is an enemy there (else they are kept).
+        std::vector<Unit*> around = EnemiesAround(player, target, SOUL_REAP_RANGE);
+        if (!reaped || (!target->IsAlive() && around.empty()))
             return;
         SetHeroStacks(player, player, SPELL_HARVESTED_SOULS, held - reaped);
         float each = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_SHADOW_BOLT) * SOUL_REAP_POWER * more;
@@ -10250,13 +10280,13 @@ namespace
         Strike(player, target, SPELL_SOUL_REAP, amount);
         float splash = amount * (HasHarvestMarker(player, MOD_SOUL_REND) ? SOUL_REND_SPLASH : SOUL_REAP_SPLASH);
         std::size_t others = 0;
-        for (Unit* enemy : EnemiesAround(player, target, SOUL_REAP_RANGE))
+        for (Unit* enemy : around)
             if (enemy != target && others++ < SOUL_REAP_OTHERS)
                 Strike(player, enemy, SPELL_SOUL_REAP, splash);
         Trace(player, Acore::StringFormat("Soul Reap: {} Fragment(s), {:.0f}", reaped, amount));
-        if (HasHarvestMarker(player, MOD_TORMENTED_SOULS))
+        if (HasHarvestMarker(player, MOD_TORMENTED_SOULS) && target->IsAlive())
             AddDot(player, target, SPELL_TORMENTED_SOULS, amount * TORMENTED_SHARE, TORMENTED_MS);
-        if (HasHarvestMarker(player, MOD_SOUL_ECHO))
+        if (HasHarvestMarker(player, MOD_SOUL_ECHO) && target->IsAlive())
         {
             ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
             float echo = amount * SOUL_ECHO_SHARE;
@@ -10337,7 +10367,7 @@ namespace
                 return;
             if (harvest)
                 HarvestSouls(player, unit, harvest);
-            if (reap && unit->IsAlive() && player->IsValidAttackTarget(unit))
+            if (reap && Hostile(player, unit))     // a tick that killed it: reaped about it still
                 ReapSouls(player, unit, DRAIN_REAP);
         }, 1ms);
     }
@@ -10464,7 +10494,7 @@ namespace
     }
 
     // The glaives' clock: a bolt from each every second (overcharged every 0.25 sec, Demonic Glaives' 0.5 in
-    // Metamorphosis); glaives run out (Volatile Glaives' burst) or go with their enemy.
+    // Metamorphosis); glaives run out or go with their enemy (Volatile Glaives' burst either way, about its body).
     void FelGlaiveTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -10495,7 +10525,7 @@ namespace
                 continue;
             }
             changed.insert(glaive.Host);
-            if (there && HasBarrageMarker(player, MOD_VOLATILE_GLAIVES))
+            if (HasBarrageMarker(player, MOD_VOLATILE_GLAIVES) && Hostile(player, host))
             {
                 float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * VOLATILE_GLAIVE_AP
                     * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
@@ -12000,7 +12030,7 @@ namespace
                 if (!player->IsInWorld() || player->GetGUID() != guid)
                     return;
                 Unit* again = ObjectAccessor::GetUnit(*player, hostGuid);
-                if (Valid(player, again))
+                if (Hostile(player, again))         // fallen since: it still erupts about the body
                     MagmaBurst(player, again, SPELL_MAGMA_AFTERSHOCK, shockMain, shockEach);
             }, Milliseconds(MAGMA_AFTERSHOCK_MS));
         }
@@ -12041,10 +12071,10 @@ namespace
 
     // A spell of the Hero's landing with the Magma Heart (its first rank; crit: a critical hit): Chain Lightning and
     // Lightning Bolt on a Flame Shocked enemy a Magma (Overcharge's crit 2 more, Fulgurite's Lightning Bolt 2), Earthen
-    // Core's Earth Shock 3, Lava Burst there the eruption.
-    void MagmaHit(Player* player, Unit* target, uint32 firstRank, bool crit)
+    // Core's Earth Shock 3, Lava Burst there the eruption. shocked: the enemy wore the Hero's Flame Shock as the spell
+    // struck (one that killed it: gone with it, and the hit still counts).
+    void MagmaHit(Player* player, Unit* target, uint32 firstRank, bool crit, bool shocked)
     {
-        bool shocked = Shocked(player, target);
         switch (firstRank)
         {
             case SPELL_CHAIN_LIGHTNING:
@@ -12134,10 +12164,29 @@ namespace
         return body;
     }
 
+    Unit* LegionTarget(Player* player, ObjectGuid enemy);
+
+    // Whom a call of the legion goes to: the enemy; one that fell to the call's spell still counts it, the demons
+    // going to the Hero's target, else the nearest enemy about the body (within 40 yards of the Hero).
+    Unit* LegionHost(Player* player, Unit* enemy)
+    {
+        if (Valid(player, enemy))
+            return enemy;
+        if (!Hostile(player, enemy))
+            return nullptr;
+        if (Unit* chosen = LegionTarget(player, ObjectGuid::Empty))
+            return chosen;
+        for (Unit* other : EnemiesAround(player, enemy, 40.0f))
+            if (player->IsWithinDistInMap(other, 40.0f))
+                return other;
+        return nullptr;
+    }
+
     // A Felguard of the legion by the enemy for ms (Felguard Vanguard, Felguard's Arrival).
     void CallFelguard(Player* player, Unit* enemy, uint32 ms)
     {
-        if (!Valid(player, enemy))
+        enemy = LegionHost(player, enemy);
+        if (!enemy)
             return;
         if (TempSummon* body = LegionBody(player, enemy, NPC_LEGION_FELGUARD, ms))
         {
@@ -12150,7 +12199,8 @@ namespace
     // 4th brings a Felguard (Felguard Vanguard).
     void CallImps(Player* player, Unit* enemy, uint8 count)
     {
-        if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_INFERNAL_LEGION))
+        enemy = count && player->HasAura(SPELL_RUNE_INFERNAL_LEGION) ? LegionHost(player, enemy) : nullptr;
+        if (!enemy)
             return;
         if (TakeOpener(player, OPENER_LEGION))
             count += OPENER_IMPS;
@@ -12339,7 +12389,9 @@ namespace
                     CallImps(player, target, BRAND_IMPS);
                 break;
             case SPELL_SOUL_FIRE:
-                LegionImplode(player, target);
+                // Its target fallen to it: the imps implode about it while another enemy is there (else kept).
+                if (target->IsAlive() || !EnemiesAround(player, target, IMPLOSION_RANGE).empty())
+                    LegionImplode(player, target);
                 break;
             default:
                 break;
@@ -12478,8 +12530,11 @@ namespace
     {
         if (firstRank == SPELL_HOLY_FIRE)
         {
-            if (PenitentOf(player) == target)
+            // The Penitent enemy fallen to it (the Flame gone with it, not yet quenched): absolved about it still.
+            if (target->IsAlive() ? PenitentOf(player) == target : StateOf(player).PenitentHost == target->GetGUID())
                 Absolve(player, target, 1.0f, false);
+            if (!target->IsAlive())
+                return;
             LightFlame(player, target);
             if (target->IsAlive() && TakeOpener(player, OPENER_FLAME))
             {
@@ -12857,13 +12912,13 @@ namespace
     // Wraith's 12% to every other enemy within 8 yards), Necrotic Mark, Soul Harvest.
     void WraithStruck(Player* player, Unit* enemy, bool frost, float amount)
     {
-        if (frost && HasDeathcallerMarker(player, MOD_BITTER_FROST))
+        if (frost && HasDeathcallerMarker(player, MOD_BITTER_FROST) && enemy->IsAlive())
             AddDot(player, enemy, SPELL_BITTER_FROST, amount * BITTER_FROST_SHARE, BITTER_FROST_MS);
         if (!frost && HasDeathcallerMarker(player, MOD_PLAGUE_WRAITHS))
             for (Unit* other : EnemiesAround(player, enemy, WRAITH_NEAR))
                 if (other != enemy)
                     Strike(player, other, SPELL_PLAGUE_WRAITH_BURST, amount * PLAGUE_WRAITHS_SPLASH);
-        if (HasDeathcallerMarker(player, MOD_NECROTIC_MARK))
+        if (HasDeathcallerMarker(player, MOD_NECROTIC_MARK) && enemy->IsAlive())
             Lasting(player, enemy, SPELL_NECROTIC_MARK, NECROTIC_MARK_MS);
         if (HasDeathcallerMarker(player, MOD_SOUL_HARVEST))
         {
@@ -12953,20 +13008,23 @@ namespace
     void DeathcallerHit(Player* player, Unit* target, uint32 spellId, uint32 firstRank, bool crit, uint8& howled,
         float damage)
     {
+        bool alive = target->IsAlive();
         if (spellId == SPELL_DEATH_COIL_DAMAGE)
         {
-            if (!target->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()))
+            if (alive && !target->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()))
                 player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
             if (damage > 0.0f)
                 StateOf(player).LastCoil = crit ? damage / DEATHCALLER_CRIT : damage;
-            HurlWraith(player, target, crit, StateOf(player).LastCoil);
+            // Its target fallen to the coil: the Wraith still ricochets from it while another is there (else kept).
+            if (alive || !EnemiesAround(player, target, WRAITH_RICOCHET_RANGE).empty())
+                HurlWraith(player, target, crit, StateOf(player).LastCoil);
             DeathRune(player);
         }
         else if (firstRank == SPELL_ICY_TOUCH)
             RaiseWraith(player, true);
-        else if (firstRank == SPELL_BLOOD_STRIKE)
+        else if (firstRank == SPELL_BLOOD_STRIKE && alive)
             player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
-        else if (firstRank == SPELL_SCOURGE_STRIKE)
+        else if (firstRank == SPELL_SCOURGE_STRIKE && alive)
             RottingPlague(player, target);
         else if (firstRank == SPELL_HOWLING_BLAST && howled < HOWLING_WRAITHS
             && target->HasAura(SPELL_FROST_FEVER, player->GetGUID()))
@@ -13120,8 +13178,9 @@ namespace
     }
 
     // A Hurricane tick on an enemy tears out every Thorn there: 25% of the Hero's Nature spell power each, and what the
-    // options do with them. The first tick pulls first.
-    void TearThorns(Player* player, Unit* enemy)
+    // options do with them. The first tick pulls first. fallenThorns: a tick that killed it, the Thorns it wore as it
+    // struck (gone with it): torn all the same, about the body.
+    void TearThorns(Player* player, Unit* enemy, uint8 fallenThorns = 0)
     {
         State& state = StateOf(player);
         bool first = state.StormAt && Now() - state.StormAt <= STORM_FIRST_TICK_MS;
@@ -13130,7 +13189,7 @@ namespace
             state.StormPulled = true;
             StormPull(player);
         }
-        uint8 thorns = ThornsOn(player, enemy);
+        uint8 thorns = enemy->IsAlive() ? ThornsOn(player, enemy) : fallenThorns;
         if (!thorns)
             return;
         float per = RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_INSECT_SWARM) * THORN_POWER;
@@ -13152,9 +13211,9 @@ namespace
                     Strike(player, other, SPELL_CYCLONE_OF_THORNS, amount * CYCLONE_SHARE);
                     break;
                 }
-        if (HasThornMarker(player, MOD_LINGERING_BARBS))
+        if (HasThornMarker(player, MOD_LINGERING_BARBS) && enemy->IsAlive())
             AddDot(player, enemy, SPELL_LINGERING_BARBS, amount * LINGERING_BARBS_SHARE, LINGERING_BARBS_MS);
-        if (HasThornMarker(player, MOD_FESTERING_THORNS))
+        if (HasThornMarker(player, MOD_FESTERING_THORNS) && enemy->IsAlive())
             Lasting(player, enemy, SPELL_FESTERING_THORNS, FESTERING_THORNS_MS);
         if (HasThornMarker(player, MOD_NATURES_FURY))
         {
@@ -13502,14 +13561,11 @@ namespace
             UnleashMind(player, true);
     }
 
-    // Arcane Mind teaches Mind Unbound, in Evocation's place when the Hero knows it; unbound, it goes (and its
-    // auras).
+    // Arcane Mind teaches Mind Unbound in Evocation's place, only to a Hero who knows Evocation (as every replacement
+    // needs its base); unbound, it goes (and its auras).
     void TeachMind(Player* player, bool bound)
     {
-        if (!bound || KnownRank(player, SPELL_EVOCATION))
-            LegendaryRunes::ReplaceAbility(player, SPELL_MIND_UNBOUND_CAST, { SPELL_EVOCATION }, bound);
-        else if (!player->HasSpell(SPELL_MIND_UNBOUND_CAST))
-            player->learnSpell(SPELL_MIND_UNBOUND_CAST);
+        LegendaryRunes::ReplaceAbility(player, SPELL_MIND_UNBOUND_CAST, { SPELL_EVOCATION }, bound);
         if (bound)
             return;
         if (player->HasSpell(SPELL_MIND_UNBOUND_CAST))
@@ -13745,8 +13801,9 @@ namespace
         State& state = StateOf(player);
         if (state.Icicles)
             --state.Icicles;
+        // Its victim fallen (the Frostbolt killed it): it still shatters there, Splintering Ice onto the others.
         Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
-        if (!player->IsAlive() || !Valid(player, victim) || !player->IsWithinDistInMap(victim, ICICLE_RANGE))
+        if (!player->IsAlive() || !Hostile(player, victim) || !player->IsWithinDistInMap(victim, ICICLE_RANGE))
         {
             Trace(player, "Icicle melted: its target is gone or out of reach");
             return;
@@ -13828,10 +13885,12 @@ namespace
                 uint8 place = state.VolleyLeft;         // the ring's Icicle that leaves it now
                 ShowCrown(player);
                 Unit* victim = ObjectAccessor::GetUnit(*player, guid);
-                if (player->IsAlive() && Valid(player, victim) && player->IsWithinDistInMap(victim, ICICLE_RANGE))
+                // Its victim fallen (to the Ice Lance, or an Icicle before): it still shatters onto the others.
+                if (player->IsAlive() && Hostile(player, victim) && player->IsWithinDistInMap(victim, ICICLE_RANGE))
                 {
                     // Its flight from its place in the ring (the damage's own spell shows only the impact).
-                    player->CastSpell(victim, SPELL_CROWN_VOLLEY_LOOK_FIRST + place, true);
+                    if (victim->IsAlive())
+                        player->CastSpell(victim, SPELL_CROWN_VOLLEY_LOOK_FIRST + place, true);
                     CrownShatter(player, victim, icicle, shatter);
                 }
             }, Milliseconds(VOLLEY_SPACING_MS * i));
@@ -13892,7 +13951,7 @@ namespace
                     player->m_Events.AddEventAtOffset([player, guid, icicle]()
                     {
                         Unit* target = ObjectAccessor::GetUnit(*player, guid);
-                        if (player->IsInWorld() && player->IsAlive() && Valid(player, target))
+                        if (player->IsInWorld() && player->IsAlive() && Hostile(player, target))
                             IcicleStrike(player, target, icicle, SHARDS_SPLINTERS);
                     }, Milliseconds(TWIN_SPACING_MS));
                 }
@@ -14169,12 +14228,12 @@ namespace
             player->m_Events.AddEventAtOffset([player, guid, release]()
             {
                 Unit* host = ObjectAccessor::GetUnit(*player, guid);
-                if (player->IsInWorld() && player->IsAlive() && Valid(player, host))
+                if (player->IsInWorld() && player->IsAlive() && Hostile(player, host))
                     LaunchPhoenix(player, host, release, PHOENIX_TWIN_SHARE, PHOENIX_SIDE);
             }, Milliseconds(TWIN_DELAY_MS));
         }
         AddFlames(player, STRIKE_FLAMES);
-        if (HasPhoenixMarker(player, MOD_SEARING_TALON))
+        if (HasPhoenixMarker(player, MOD_SEARING_TALON) && target->IsAlive())
             Lasting(player, target, SPELL_SEARING_TALON, SEARING_TALON_MS);
         Trace(player, Acore::StringFormat("Phoenix Strike on {}: {} charge(s) left", target->GetName(),
             state.StrikeCharges));
@@ -14423,7 +14482,7 @@ namespace
     }
 
     // The phoenixes in flight: each dives onto its target (its course renewed every 0.3 sec: the target moves) and
-    // strikes it; its target gone, it fades.
+    // strikes it; its target fallen, it still dives onto the body and splashes about it; gone, it fades.
     void FlightTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -14434,7 +14493,7 @@ namespace
             Creature* bird = ObjectAccessor::GetCreature(*player, flight.Bird);
             Unit* host = ObjectAccessor::GetUnit(*player, flight.Host);
             if (!bird || !bird->IsAlive() || !player->IsAlive() || !bird->IsInMap(player)
-                || now - flight.Born >= PHOENIX_MAX_MS || !Valid(player, host))
+                || now - flight.Born >= PHOENIX_MAX_MS || !Hostile(player, host))
             {
                 Dismiss(player, flight.Bird);
                 itr = state.Flights.erase(itr);
@@ -15600,9 +15659,9 @@ namespace
         }
     }
 
-    // An owl's dive on its victim (gone: it fades). Lunar Flock: 3 strikes 1 sec apart, 40% each, the last making
-    // the next Starfire 20% cheaper; Moonpiercer 20% more on its own victim (not the cleave's others); Elune's
-    // Chosen: every second owl dives again, whole, 0.5 sec later.
+    // An owl's dive on its victim (fallen: it still cleaves about it; gone: it fades). Lunar Flock: 3 strikes 1 sec
+    // apart, 40% each, the last making the next Starfire 20% cheaper; Moonpiercer 20% more on its own victim (not
+    // the cleave's others); Elune's Chosen: every second owl dives again, whole, 0.5 sec later.
     void OwlDive(Player* player, ObjectGuid victimGuid, float owl)
     {
         State& state = StateOf(player);
@@ -15618,7 +15677,7 @@ namespace
                 state.Feathers.erase(feathers);
         }
         Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
-        if (!player->IsAlive() || !Valid(player, victim))
+        if (!player->IsAlive() || !Hostile(player, victim))
             return;
         float pierce = HasOwlMarker(player, MOD_MOONPIERCER) ? MOONPIERCER : 1.0f;
         if (HasOwlMarker(player, MOD_LUNAR_FLOCK))
@@ -15626,7 +15685,7 @@ namespace
                 player->m_Events.AddEventAtOffset([player, victimGuid, owl, pierce, i]()
                 {
                     Unit* target = ObjectAccessor::GetUnit(*player, victimGuid);
-                    if (!player->IsInWorld() || !player->IsAlive() || !Valid(player, target))
+                    if (!player->IsInWorld() || !player->IsAlive() || !Hostile(player, target))
                         return;
                     OwlStrike(player, target, owl * WATCHFUL_SHARE, i == 0, pierce, WATCHFUL_ATTACKS);
                     if (i + 1 == WATCHFUL_ATTACKS)
@@ -15640,7 +15699,7 @@ namespace
             player->m_Events.AddEventAtOffset([player, victimGuid, owl, pierce]()
             {
                 Unit* target = ObjectAccessor::GetUnit(*player, victimGuid);
-                if (player->IsInWorld() && player->IsAlive() && Valid(player, target))
+                if (player->IsInWorld() && player->IsAlive() && Hostile(player, target))
                     OwlStrike(player, target, owl, true, pierce);
             }, Milliseconds(CHOSEN_DELAY_MS));
         }
@@ -15704,18 +15763,20 @@ namespace
 
     // A direct Wrath on the Hero's Moonlit Prey: the owl's return strike, 30% of their spell power as Nature (on
     // their Hunter's Mark target, also one more within 8 yards for half; Sun and Moon, 15% to all within 6
-    // yards); Twilight Hunt, an owl called for 65% of the Wrath's damage, and the next Wrath there 25% more.
-    void OwlReturn(Player* player, Unit* enemy, float wrath)
+    // yards); Twilight Hunt, an owl called for 65% of the Wrath's damage, and the next Wrath there 25% more. prey,
+    // marked: the enemy wore the Moonlit Prey, the Hunter's Mark as the Wrath struck (a Wrath that killed it: its
+    // auras gone with it, the strikes about it still made).
+    void OwlReturn(Player* player, Unit* enemy, float wrath, bool prey, bool marked)
     {
         ObjectGuid me = player->GetGUID();
-        if (!enemy->HasAura(SPELL_MOONLIT_PREY, me))
+        if (!prey)
             return;
         if (HasOwlMarker(player, MOD_TWILIGHT_HUNT))
             CallOwl(player, enemy, wrath * TWILIGHT_OWL / OWL_SHARE);
         enemy->RemoveAurasDueToSpell(SPELL_MOONLIT_PREY, me);
         float strike = RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_STARFIRE) * RETURN_POWER;
         Strike(player, enemy, SPELL_OWL_RETURN, strike);
-        if (enemy->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
+        if (marked)
             for (Unit* other : EnemiesAround(player, enemy, RETURN_RANGE))
                 if (other != enemy)
                 {
@@ -15898,7 +15959,8 @@ namespace
         if (HasConvergenceMarker(player, MOD_ASTRAL_RUPTURE))
         {
             enemy->CastSpell(enemy, SPELL_COLLISION_LOOK, true);
-            AddDot(player, enemy, SPELL_ASTRAL_RUPTURE, collision * RUPTURE_SHARE, RUPTURE_MS);
+            if (enemy->IsAlive())
+                AddDot(player, enemy, SPELL_ASTRAL_RUPTURE, collision * RUPTURE_SHARE, RUPTURE_MS);
             for (Unit* other : splashed)
                 AddDot(player, other, SPELL_ASTRAL_RUPTURE, splash * RUPTURE_SHARE, RUPTURE_MS);
         }
@@ -16023,20 +16085,21 @@ namespace
         }
     }
 
-    // Wrath: on Moonlight, the flare; then (or else) it leaves Sunlight.
-    void ConvergenceWrath(Player* player, Unit* enemy)
+    // Wrath: on Moonlight (moonlit: it wore it as the Wrath struck; a Wrath that killed it still flares about it),
+    // the flare; then (or else) it leaves Sunlight.
+    void ConvergenceWrath(Player* player, Unit* enemy, bool moonlit)
     {
-        if (enemy->HasAura(SPELL_MOONLIGHT, player->GetGUID()))
+        if (moonlit)
             SolarFlare(player, enemy, 1.0f);
         if (enemy->IsAlive())
             Mark(player, enemy, SPELL_SUNLIGHT);
     }
 
     // A Lightning Bolt's direct hit on Moonlight: a flare of 75%, no Sunlight after (6 sec apart on each enemy);
-    // Tidal Flare: 100%, and fresh Sunlight.
-    void ConvergenceBolt(Player* player, Unit* enemy)
+    // Tidal Flare: 100%, and fresh Sunlight (moonlit: as ConvergenceWrath's).
+    void ConvergenceBolt(Player* player, Unit* enemy, bool moonlit)
     {
-        if (!enemy->HasAura(SPELL_MOONLIGHT, player->GetGUID()))
+        if (!moonlit)
             return;
         std::map<ObjectGuid, uint32>& flares = StateOf(player).BoltFlares;
         for (auto it = flares.begin(); it != flares.end();)
@@ -16051,18 +16114,18 @@ namespace
     }
 
     // Starfire on Sunlight: the collision (Long Twilight 5% more for each second the Sunlight was on, up to 25%),
-    // then Moonlight.
-    void ConvergenceStarfire(Player* player, Unit* enemy)
+    // then Moonlight. fallenSun: a Starfire that killed it, how long the Sunlight it wore had been on (-1: none); the
+    // collision still breaks about it.
+    void ConvergenceStarfire(Player* player, Unit* enemy, int32 fallenSun = -1)
     {
         Aura* sunlight = enemy->GetAura(SPELL_SUNLIGHT, player->GetGUID());
-        if (!sunlight && !TakeOpener(player, OPENER_COLLISION))
+        int32 held = sunlight ? sunlight->GetMaxDuration() - sunlight->GetDuration()
+            : enemy->IsAlive() ? -1 : fallenSun;
+        if (held < 0 && (!enemy->IsAlive() || !TakeOpener(player, OPENER_COLLISION)))
             return;
         float bonus = 1.0f;
-        if (sunlight && HasConvergenceMarker(player, MOD_LONG_TWILIGHT))
-        {
-            int32 held = sunlight->GetMaxDuration() - sunlight->GetDuration();
+        if (held >= 0 && HasConvergenceMarker(player, MOD_LONG_TWILIGHT))
             bonus += std::min(TWILIGHT_MOST, TWILIGHT_STEP * float(held / int32(TWILIGHT_STEP_MS)));
-        }
         if (sunlight)
             enemy->RemoveAurasDueToSpell(SPELL_SUNLIGHT, player->GetGUID());
         float collision = CollisionDamage(player, bonus);
@@ -16946,10 +17009,11 @@ namespace
     }
 
     // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Chain Lightning (Supercharge, a charge
-    // an enemy it hits; its own 2 come as it is cast), Earth Shock (Lightning Rod, Fulmination).
+    // an enemy it hits; its own 2 come as it is cast), Earth Shock (Lightning Rod, Fulmination). A hit that killed
+    // its target counts: the arcs and the chain go on from the body.
     void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage)
     {
-        if (!player->IsValidAttackTarget(target))
+        if (!Hostile(player, target))
             return;
         if (firstRank == SPELL_LIGHTNING_BOLT && damage > 0.0f)
             ConduitBolt(player, target, damage);
@@ -16958,7 +17022,10 @@ namespace
         else if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
         {
             LightningRod(player, target);
-            Fulminate(player, target, false);
+            // Fallen: released only where Chain Fulmination carries it on to another (else the charges kept).
+            if (target->IsAlive() || (HasStormMarker(player, MOD_CHAIN_FULMINATION)
+                && !EnemiesAround(player, target, ARC_RANGE).empty()))
+                Fulminate(player, target, false);
         }
     }
 
@@ -17288,9 +17355,10 @@ namespace
                 Strike(player, other, SPELL_ERUPTION, eruption);
             break;
         }
-        if (!target || !target->IsAlive())
+        if (!target)
             return;
-        if (HasStormreaverMarker(player, MOD_MOLTEN_SPREAD))
+        bool alive = target->IsAlive();             // fallen to it: White-Hot and Cinder Echo still reach the others
+        if (alive && HasStormreaverMarker(player, MOD_MOLTEN_SPREAD))
             if (Aura* shock = target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
             {
                 std::vector<Unit*> near = EnemiesAround(player, target, SPREAD_RANGE);
@@ -17304,7 +17372,8 @@ namespace
         {
             float burn = player->GetTotalAttackPowerValue(BASE_ATTACK) * WHITE_HOT_AP
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
-            AddDot(player, target, SPELL_WHITE_HOT_BURN, burn, WHITE_HOT_MS);
+            if (alive)
+                AddDot(player, target, SPELL_WHITE_HOT_BURN, burn, WHITE_HOT_MS);
             for (Unit* other : erupted)
                 if (other->IsAlive())
                     AddDot(player, other, SPELL_WHITE_HOT_BURN, burn * WHITE_HOT_SPLASH, WHITE_HOT_MS);
@@ -17416,15 +17485,10 @@ namespace
         return target->GetAura(SPELL_CINDER_WOUND_SPREAD, player->GetGUID());
     }
 
-    // What is left of the Hero's Cinder Wound there spreads to up to count enemies within 8 yards without one, for
-    // its remaining time (share of it).
-    void SpreadCinder(Player* player, Unit* from, std::size_t count, float share)
+    // A Cinder Wound's left (its damage still to come, ms its time) spread to up to count enemies within 8 yards of
+    // the unit (alive or fallen) without one.
+    void SpreadCinderLeft(Player* player, Unit* from, float left, int32 ms, std::size_t count)
     {
-        Aura* wound = CinderAura(player, from);
-        if (!wound)
-            return;
-        float left = DotLeft(player, from, wound->GetId()) * share;
-        int32 ms = wound->GetDuration();
         if (left <= 0.0f || ms <= 0)
             return;
         for (Unit* enemy : EnemiesAround(player, from, EMBER_SPREAD_RANGE))
@@ -17435,11 +17499,20 @@ namespace
             }
     }
 
+    // What is left of the Hero's Cinder Wound there spreads to up to count enemies within 8 yards without one, for
+    // its remaining time (share of it).
+    void SpreadCinder(Player* player, Unit* from, std::size_t count, float share)
+    {
+        if (Aura* wound = CinderAura(player, from))
+            SpreadCinderLeft(player, from, DotLeft(player, from, wound->GetId()) * share, wound->GetDuration(), count);
+    }
+
     // Fire Blast landed: it ignites the Hero's Rake or Rip victim (Ashen Renewal: 10 Energy, 8 sec apart); on their
     // Flame Shock target with the wound, it spreads (Firestorm Pounce: to 3). Ember Rush: speed, and the next Shred
     // 10 Energy back; Frozen Embers on their Frost Fever target; Healing Flame on a bleeding one in their
-    // Rejuvenation.
-    void CatFireBlast(Player* player, Unit* target)
+    // Rejuvenation. fallenLeft, fallenMs: a Fire Blast that killed it, the wound it wore as it struck on their Flame
+    // Shock target (gone with it): it still spreads from the body.
+    void CatFireBlast(Player* player, Unit* target, float fallenLeft = 0.0f, int32 fallenMs = 0)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
@@ -17466,11 +17539,16 @@ namespace
             Report(player, SPELL_HEALING_FLAME, 'H', heal);
             player->CastCustomSpell(player, SPELL_HEALING_FLAME, &heal, nullptr, nullptr, true);
         }
-        if (target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me) && HasCinderWound(player, target)
-            && Ready(state.FlameSpreadAt, FLAME_SPREAD_EVERY_MS))
+        bool alive = target->IsAlive();
+        if ((alive ? target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me) && HasCinderWound(player, target)
+            : fallenLeft > 0.0f) && Ready(state.FlameSpreadAt, FLAME_SPREAD_EVERY_MS))
         {
             state.FlameSpreadAt = Now();
-            SpreadCinder(player, target, HasEmbersMarker(player, MOD_FIRESTORM_POUNCE) ? FIRESTORM_TARGETS : 1, 1.0f);
+            std::size_t count = HasEmbersMarker(player, MOD_FIRESTORM_POUNCE) ? FIRESTORM_TARGETS : 1;
+            if (alive)
+                SpreadCinder(player, target, count, 1.0f);
+            else
+                SpreadCinderLeft(player, target, fallenLeft, fallenMs, count);
         }
         if (!target->IsAlive() || !HasOwnRakeOrRip(player, target))
             return;
@@ -19280,26 +19358,26 @@ namespace
             Unit* enemy = ObjectAccessor::GetUnit(*player, husk.Enemy);
             if (body)
                 player->CastSpell(body, SPELL_HUSK_CLOUD, true);
-            if (Valid(player, enemy))
+            // Its own enemy fallen (or gone): the burst still splashes the others about the Ghoul.
+            if (HasHostMarker(player, MOD_HOST_BURSTING) && body && (Hostile(player, enemy) || !enemy))
             {
-                if (HasHostMarker(player, MOD_HOST_BURSTING) && body)
-                {
-                    float each = AttackPower(player) * HUSK_BURST_AP;
+                float each = AttackPower(player) * HUSK_BURST_AP;
+                if (Valid(player, enemy))
                     Strike(player, enemy, SPELL_HUSK_BURST, each);
-                    for (Unit* other : EnemiesAround(player, body, HUSK_SPLASH_RANGE))
-                        if (other != enemy)
+                for (Unit* other : EnemiesAround(player, body, HUSK_SPLASH_RANGE))
+                    if (other != enemy)
+                    {
+                        Strike(player, other, SPELL_HUSK_BURST, each * HUSK_SPLASH);
+                        if (other->IsAlive())
                         {
-                            Strike(player, other, SPELL_HUSK_BURST, each * HUSK_SPLASH);
-                            if (other->IsAlive())
-                            {
-                                player->CastSpell(other, SPELL_FROST_FEVER, true);
-                                player->CastSpell(other, SPELL_BLOOD_PLAGUE, true);
-                            }
+                            player->CastSpell(other, SPELL_FROST_FEVER, true);
+                            player->CastSpell(other, SPELL_BLOOD_PLAGUE, true);
                         }
-                }
-                if (HasHostMarker(player, MOD_HOST_CORPSE_ECHO) && roll_chance_f(CORPSE_ECHO_CHANCE))
-                    echoes.push_back(enemy->GetGUID());
+                    }
             }
+            if (Valid(player, enemy) && HasHostMarker(player, MOD_HOST_CORPSE_ECHO)
+                && roll_chance_f(CORPSE_ECHO_CHANCE))
+                echoes.push_back(enemy->GetGUID());
             DespawnHusk(player, husk);
         }
         if (HasHostMarker(player, MOD_HOST_BONE))
@@ -24657,14 +24735,26 @@ class spell_titan_rune_starfire : public SpellScript
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
             CallOwl(player, target, HitDamage(this));
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE))
-            ConvergenceStarfire(player, target);
+            ConvergenceStarfire(player, target, _sunHeld);
+    }
+
+    // The Sunlight it wears as the Starfire strikes (a Starfire that kills it: gone by the after-hit).
+    void Lit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        Aura* sunlight = player && target ? target->GetAura(SPELL_SUNLIGHT, player->GetGUID()) : nullptr;
+        _sunHeld = sunlight ? sunlight->GetMaxDuration() - sunlight->GetDuration() : -1;
     }
 
     void Register() override
     {
+        OnHit += SpellHitFn(spell_titan_rune_starfire::Lit);
         OnHit += SpellHitFn(spell_titan_rune_starfire::Exposed);
         AfterHit += SpellHitFn(spell_titan_rune_starfire::Hit);
     }
+
+    int32 _sunHeld = -1;
 };
 
 // Wrath (every rank): Twilight Hunt's 25% more on its marked target (the mark spent); Elune's Guardian's return
@@ -24677,7 +24767,14 @@ class spell_titan_rune_wrath : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || !target->HasAura(SPELL_TWILIGHT_HUNT, player->GetGUID()))
+        if (!player || !target)
+            return;
+        // What it wears as the Wrath strikes (a Wrath that kills it: gone by the after-hit).
+        ObjectGuid me = player->GetGUID();
+        _prey = target->HasAura(SPELL_MOONLIT_PREY, me);
+        _marked = target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me) != nullptr;
+        _moonlit = target->HasAura(SPELL_MOONLIGHT, me);
+        if (!target->HasAura(SPELL_TWILIGHT_HUNT, me))
             return;
         target->RemoveAurasDueToSpell(SPELL_TWILIGHT_HUNT, player->GetGUID());
         SetHitDamage(int32(GetHitDamage() * TWILIGHT_HUNT));
@@ -24689,10 +24786,13 @@ class spell_titan_rune_wrath : public SpellScript
         Unit* target = GetHitUnit();
         if (!player || !target || GetHitDamage() <= 0)
             return;
+        ObjectGuid me = player->GetGUID();
+        bool alive = target->IsAlive();
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            OwlReturn(player, target, HitDamage(this));
+            OwlReturn(player, target, HitDamage(this), alive ? target->HasAura(SPELL_MOONLIT_PREY, me) : _prey,
+                alive ? target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me) != nullptr : _marked);
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE))
-            ConvergenceWrath(player, target);
+            ConvergenceWrath(player, target, alive ? target->HasAura(SPELL_MOONLIGHT, me) : _moonlit);
     }
 
     void Register() override
@@ -24700,6 +24800,10 @@ class spell_titan_rune_wrath : public SpellScript
         OnHit += SpellHitFn(spell_titan_rune_wrath::Hunted);
         AfterHit += SpellHitFn(spell_titan_rune_wrath::Hit);
     }
+
+    bool _prey = false;
+    bool _marked = false;
+    bool _moonlit = false;
 };
 
 // The Extended Options' other abilities (every rank): their direct hits and heals, to the runes that answer them.
@@ -24806,7 +24910,8 @@ class spell_titan_rune_extended_hit : public SpellScript
                 if (player->HasAura(SPELL_RUNE_WILD_HUNT))
                     HuntStorm(player, target);
                 if (convergence)
-                    ConvergenceBolt(player, target);
+                    ConvergenceBolt(player, target,
+                        target->IsAlive() ? target->HasAura(SPELL_MOONLIGHT, player->GetGUID()) : _moonlit);
                 break;
             case SPELL_ICE_LANCE:
                 if (player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
@@ -24871,6 +24976,8 @@ class spell_titan_rune_extended_hit : public SpellScript
                 float(GetHitHeal()))));
         // The heal as cast, before a crit (by AfterHit the core keeps only what it healed: nothing on a full ally).
         _castHeal = float(std::max(0, GetHitHeal()));
+        // Astral Convergence's Moonlight as it strikes (a hit that kills: gone by the after-hit).
+        _moonlit = player && target && target->HasAura(SPELL_MOONLIGHT, player->GetGUID());
         if (!player || !target || GetHitDamage() <= 0)
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
@@ -24969,6 +25076,7 @@ class spell_titan_rune_extended_hit : public SpellScript
     uint8 _icicles = 0;                             // the Splintered Crown's Icicles by this cast
     uint8 _opened = 0;                              // Blooms opened, allies grown, by this cast
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
+    bool _moonlit = false;                          // its target in the Hero's Moonlight as it struck (OnHit)
     uint8 _groveBefore = 0;
     bool _groveFull = false;
     int32 _groveOwnMs = 0;
@@ -25413,9 +25521,9 @@ class spell_titan_rune_ashen_pyre : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_ASHEN_PYRE) || !player->IsValidAttackTarget(target))
+        if (!player || !target || !player->HasAura(SPELL_RUNE_ASHEN_PYRE) || !Hostile(player, target))
             return;
-        if (_immolate && _left > 0 && !target->HasAura(_immolate, player->GetGUID()))
+        if (_immolate && _left > 0 && target->IsAlive() && !target->HasAura(_immolate, player->GetGUID()))
             if (Aura* immolate = player->AddAura(_immolate, target))
                 immolate->SetDuration(_left);
         PyreHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id);
@@ -25471,9 +25579,17 @@ class spell_titan_rune_magma_heart : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_MAGMA_HEART) || !player->IsValidAttackTarget(target))
+        if (!player || !target || !player->HasAura(SPELL_RUNE_MAGMA_HEART) || !Hostile(player, target))
             return;
-        MagmaHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
+        MagmaHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target),
+            target->IsAlive() ? Shocked(player, target) : _shocked);
+    }
+
+    // Its Flame Shock as the spell strikes (a hit that kills: gone by the after-hit).
+    void Struck()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        _shocked = player && Shocked(player, GetHitUnit());
     }
 
     void Cast()
@@ -25485,9 +25601,12 @@ class spell_titan_rune_magma_heart : public SpellScript
 
     void Register() override
     {
+        OnHit += SpellHitFn(spell_titan_rune_magma_heart::Struck);
         AfterHit += SpellHitFn(spell_titan_rune_magma_heart::Hit);
         AfterCast += SpellCastFn(spell_titan_rune_magma_heart::Cast);
     }
+
+    bool _shocked = false;
 };
 
 // The Infernal Legion: Shadow Bolt, Incinerate, Chaos Bolt, Searing Pain, Immolate and Soul Fire landing (LegionHit);
@@ -25500,7 +25619,8 @@ class spell_titan_rune_infernal_legion : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_INFERNAL_LEGION) || !player->IsValidAttackTarget(target))
+        // A killing blow counts: Soul Fire's implosion still bursts about its target, the imps go to another.
+        if (!player || !target || !player->HasAura(SPELL_RUNE_INFERNAL_LEGION) || !Hostile(player, target))
             return;
         LegionHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
     }
@@ -25528,7 +25648,7 @@ class spell_titan_rune_penitent_flame : public SpellScript
     {
         Player* player = ReworkedHero(this);
         Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_PENITENT_FLAME) || !player->IsValidAttackTarget(target))
+        if (!player || !target || !player->HasAura(SPELL_RUNE_PENITENT_FLAME) || !Hostile(player, target))
             return;
         PenitentHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
     }
@@ -25569,7 +25689,7 @@ class spell_titan_rune_soul_harvest : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SOUL_HARVEST)
-            || !player->IsValidAttackTarget(target))
+            || !Hostile(player, target))           // a killing blow counts: what it reaps strikes about it
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
         if (first == SPELL_HAUNT)
@@ -25768,8 +25888,9 @@ class spell_titan_rune_thousand_whispers : public SpellScript
     {
         Player* player = ReworkedHero(this);
         Unit* target = GetHitUnit();
+        // A killing Mind Blast or Shadow Word: Death still sends the Tide about its target.
         if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS)
-            || !player->IsValidAttackTarget(target))
+            || !Hostile(player, target))
             return;
         uint32 first = IsMindSearTick(GetSpellInfo()->Id) ? uint32(SPELL_MIND_SEAR_DAMAGE)
             : GetSpellInfo()->GetFirstRankSpell()->Id;
@@ -25785,7 +25906,7 @@ class spell_titan_rune_thousand_whispers : public SpellScript
                 break;
             case SPELL_MIND_SEAR_DAMAGE:
                 AddWhispers(player, target, 1);
-                if (!target->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()))
+                if (target->IsAlive() && !target->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()))
                     RenewOwn(player, target, SPELL_SHADOW_WORD_PAIN);
                 if (!_tick)
                     _tick = HitDamage(this);
@@ -25908,8 +26029,9 @@ class spell_titan_rune_exorcist : public SpellScript
     {
         Player* player = ReworkedHero(this);
         Unit* target = GetHitUnit();
+        // A killing blow counts: Exorcism still hallows (and sears) about its target, Judgement still detonates.
         if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_EXORCIST)
-            || !player->IsValidAttackTarget(target))
+            || !Hostile(player, target))
             return;
         ExorcistHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, int32(HitDamage(this)),
             HitCrit(GetSpell(), target));
@@ -25939,8 +26061,9 @@ class spell_titan_rune_deathcaller : public SpellScript
     {
         Player* player = ReworkedHero(this);
         Unit* target = GetHitUnit();
+        // A killing Death Coil still hurls its Wraith: the ricochet and the bomb about its target.
         if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_DEATHCALLER)
-            || !player->IsValidAttackTarget(target))
+            || !Hostile(player, target))
             return;
         DeathcallerHit(player, target, GetSpellInfo()->Id, GetSpellInfo()->GetFirstRankSpell()->Id,
             HitCrit(GetSpell(), target), _howled, HitDamage(this));
@@ -26006,7 +26129,9 @@ class spell_titan_rune_thornstorm : public SpellScript
     void Damage()
     {
         Unit* target = GetHitUnit();
-        if (Player* player = Hero(target); player && StormTick() && GetHitDamage() > 0)
+        Player* player = Hero(target);
+        _thorns = player ? ThornsOn(player, target) : 0;    // a tick that kills: gone by the after-hit
+        if (player && StormTick() && GetHitDamage() > 0)
             SetHitDamage(int32(float(GetHitDamage()) * StormTickMore(player, target)));
     }
 
@@ -26015,7 +26140,13 @@ class spell_titan_rune_thornstorm : public SpellScript
         Unit* target = GetHitUnit();
         Player* player = Hero(target);
         if (!player)
+        {
+            // A Hurricane tick that killed it: its Thorns torn all the same (their splash about it).
+            if (Player* hero = ReworkedHero(this); hero && StormTick() && _thorns && target && !target->IsAlive()
+                && hero->HasAura(SPELL_RUNE_THORNSTORM) && Hostile(hero, target))
+                TearThorns(hero, target, _thorns);
             return;
+        }
         SpellInfo const* info = GetSpellInfo();
         if (StormTick())
             TearThorns(player, target);
@@ -26043,6 +26174,8 @@ class spell_titan_rune_thornstorm : public SpellScript
         AfterHit += SpellHitFn(spell_titan_rune_thornstorm::Hit);
         AfterCast += SpellCastFn(spell_titan_rune_thornstorm::Cast);
     }
+
+    uint8 _thorns = 0;
 };
 
 // The Silver Aegis: Power Word: Shield, Flash Heal, Binding Heal, Pain Suppression, Renew, Prayer of Mending's cast
@@ -26698,18 +26831,40 @@ class spell_titan_rune_embers_fire_blast : public SpellScript
         return CatFormGate(GetCaster(), GetCaster()->HasAura(SPELL_RUNE_EMBERS_WRATH));
     }
 
+    // The Cinder Wound on the Hero's Flame Shock target as it strikes (a Fire Blast that kills: gone by the
+    // after-hit).
+    void Wound()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        _left = 0.0f;
+        _ms = 0;
+        if (!player || !target || !player->HasAura(SPELL_RUNE_EMBERS_WRATH)
+            || !target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
+            return;
+        if (Aura* wound = CinderAura(player, target))
+        {
+            _left = DotLeft(player, target, wound->GetId());
+            _ms = wound->GetDuration();
+        }
+    }
+
     void Ignite()
     {
         Player* player = GetCaster()->ToPlayer();
         if (Unit* target = GetHitUnit(); player && target && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
-            CatFireBlast(player, target);
+            CatFireBlast(player, target, _left, _ms);
     }
 
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_embers_fire_blast::Check);
+        OnHit += SpellHitFn(spell_titan_rune_embers_fire_blast::Wound);
         AfterHit += SpellHitFn(spell_titan_rune_embers_fire_blast::Ignite);
     }
+
+    float _left = 0.0f;
+    int32 _ms = 0;
 };
 
 // Cat Form with Ember's Wrath or Whitefang bound: the Flame Cat or the Ice Cat, once the form has set its own look.
@@ -27123,7 +27278,7 @@ class spell_titan_rune_lava_lash : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_STORMREAVER) && player->IsValidAttackTarget(target))
+        if (player && target && player->HasAura(SPELL_RUNE_STORMREAVER) && Hostile(player, target))
             LavaLashed(player, { target }, target);
     }
 
@@ -27316,7 +27471,9 @@ class spell_titan_rune_stormreaver : public AuraScript
             return false;
         AfterProcs(player, [guid = struck->GetGUID()](Player* hero)
         {
-            if (Unit* enemy = ProcUnit(hero, guid); enemy && hero->IsValidAttackTarget(enemy))
+            // Its target fallen to the blow: Violent Grounding's arcs still leave the body.
+            if (Unit* enemy = ProcUnit(hero, guid); Hostile(hero, enemy)
+                && (enemy->IsAlive() || HasStormreaverMarker(hero, MOD_VIOLENT_GROUNDING)))
                 StormDischarge(hero, enemy);
         });
         return false;

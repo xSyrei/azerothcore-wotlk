@@ -53,6 +53,7 @@ void AddSC_combat_log();
 void AddSC_cosmetics();
 void AddSC_firepit_achievements();
 void AddSC_tier_sets();
+void AddSC_hit_chance();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -95,4 +96,5 @@ void Addmod_titanScripts()
     AddSC_cosmetics();
     AddSC_firepit_achievements();
     AddSC_tier_sets();
+    AddSC_hit_chance();
 }

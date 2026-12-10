@@ -57,6 +57,15 @@ def main():
         row[14] = enchants.add_string(f'{GREEN}{name}|r')  # Name_Lang enUS, green as an Equip: line is
         row[30] = LANG_MASK
         enchants.rows[enchant_id] = tuple(row)
+    # Our own white stats (Hit Chance): a stat enchantment the suffix sizes ("+$i% Hit Chance").
+    for enchant_id, stat, name in data.get('stat_enchants', []):
+        row = [0] * ENCHANT_FIELDS
+        row[0] = enchant_id
+        row[2] = 5                              # Effect[0]: ITEM_ENCHANTMENT_TYPE_STAT
+        row[11] = stat                          # EffectArg[0]: the stat
+        row[14] = enchants.add_string(name)     # white, as the suffix's other stats
+        row[30] = LANG_MASK
+        enchants.rows[enchant_id] = tuple(row)
     enchants.save(out / 'SpellItemEnchantment.dbc')
     print(f'Wrote {out / "SpellItemEnchantment.dbc"} ({len(ours)} Fireforged modifiers)')
 

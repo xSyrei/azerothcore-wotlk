@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-10: Ember Sparks from the Firepit, Hit Chance on gear, caster rune fixes
+
+- **Firepit Ember Sparks:** every Hero in the run earns 25 Ember Sparks for each wave cleared and 200 for each boss
+  killed. Collect them from the end-of-run chest. If you leave without collecting them, they are still added to your
+  account, and the Keeper mails you a letter saying so.
+- **Hit Chance** is a new white stat on Firepit spoils ("+2% Hit Chance"). Melee and ranged damage dealers' pieces
+  from item level 40 can roll it with stamina and their main stat. It adds to melee, ranged and spell hit chance.
+- **Brilliant Scholar (4 pieces):** now reduces your spells' global cooldown by 50%, down to 0.5 sec (was +5% spell
+  haste).
+- **Caster Legendary Runes:** a spell that kills its target now still sets off the rune's splash on the enemies
+  around it.
+- **Arcane Mind:** Mind Unbound now needs Evocation, as every other replacement ability needs its base.
+
 ## 2026-12-10: The Affix Compendium: sixteen new Firepit affixes
 
 Every Firepit affix has been replaced. The rotation now draws from these sixteen, each with its own icon on the wave

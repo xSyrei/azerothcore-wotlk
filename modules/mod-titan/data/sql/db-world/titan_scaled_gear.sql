@@ -5,6 +5,12 @@ DELETE FROM `item_template` WHERE `entry` BETWEEN 911000 AND 911999;
 DELETE FROM `spellitemenchantment_dbc` WHERE `ID` BETWEEN 30000 AND 39999;
 DELETE FROM `itemrandomsuffix_dbc` WHERE `ID` BETWEEN 2000 AND 21999;
 
+-- Hit Chance: a stat of our own (src/hit_chance.cpp), its amount from the suffix.
+DELETE FROM `spellitemenchantment_dbc` WHERE `ID` = 46000;
+INSERT INTO `spellitemenchantment_dbc` (`ID`, `Charges`, `Effect_1`, `EffectPointsMin_1`, `EffectPointsMax_1`,
+    `EffectArg_1`, `Name_Lang_enUS`, `Name_Lang_Mask`) VALUES
+(46000, 0, 5, 0, 0, 200, '+$i% Hit Chance', 16712190);
+
 -- A template per piece and level: item level = level + 5, a green's armor and damage there.
 DELETE FROM `item_template` WHERE `entry` BETWEEN 912000 AND 915059;
 -- (SoundOverrideSubclass, AllowableClass and AllowableRace: their default, -1.)
@@ -3085,18 +3091,26 @@ INSERT INTO `itemrandomsuffix_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `I
 (2005, '', 16712190, 'scaled_Sorcerer', 2803, 2804, 2824, 0, 0, 6048, 6048, 7076, 0, 0),
 (2006, '', 16712190, 'scaled_Elder', 2803, 2804, 2816, 0, 0, 6048, 6048, 2420, 0, 0),
 (2007, '', 16712190, 'scaled_Champion', 2805, 2803, 2813, 0, 0, 6048, 8467, 6048, 0, 0),
-(2008, '', 16712190, 'scaled_Hunt', 2825, 2802, 2803, 0, 0, 16712, 4722, 5750, 0, 0);
+(2008, '', 16712190, 'scaled_Hunt', 2825, 2802, 2803, 0, 0, 16712, 4722, 5750, 0, 0),
+(2009, '', 16712190, 'scaled_Falcon', 2802, 2803, 46000, 0, 0, 6048, 6048, 334, 0, 0),
+(2010, '', 16712190, 'scaled_Wolf', 2805, 2803, 46000, 0, 0, 6048, 6048, 334, 0, 0),
+(2011, '', 16712190, 'scaled_Seer', 2803, 2804, 46000, 0, 0, 6048, 6048, 334, 0, 0),
+(2012, '', 16712190, 'scaled_Hawk', 2825, 2803, 46000, 0, 0, 16712, 5750, 334, 0, 0);
 
 -- The group the templates name (RandomSuffix 9110): for items made without the cache (a GM's
 -- .additem), any suffix; the cache picks its own.
 DELETE FROM `item_enchantment_template` WHERE `entry` = 9110;
 INSERT INTO `item_enchantment_template` (`entry`, `ench`, `chance`) VALUES
-(9110, 2000, 11.11),
-(9110, 2001, 11.11),
-(9110, 2002, 11.11),
-(9110, 2003, 11.11),
-(9110, 2004, 11.11),
-(9110, 2005, 11.11),
-(9110, 2006, 11.11),
-(9110, 2007, 11.11),
-(9110, 2008, 11.11);
+(9110, 2000, 7.69),
+(9110, 2001, 7.69),
+(9110, 2002, 7.69),
+(9110, 2003, 7.69),
+(9110, 2004, 7.69),
+(9110, 2005, 7.69),
+(9110, 2006, 7.69),
+(9110, 2007, 7.69),
+(9110, 2008, 7.69),
+(9110, 2009, 7.69),
+(9110, 2010, 7.69),
+(9110, 2011, 7.69),
+(9110, 2012, 7.69);

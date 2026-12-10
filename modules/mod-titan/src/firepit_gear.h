@@ -24,12 +24,16 @@ namespace FirepitGear
         MIX_ELDER,
         MIX_CHAMPION,
         MIX_HUNT,
+        MIX_FALCON,
+        MIX_WOLF,
+        MIX_SEER,
+        MIX_HAWK,
         MAX_MIXES
     };
-    constexpr uint16 SUFFIX[MAX_MIXES] = { 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008 };
-    constexpr uint16 TITAN_SUFFIX[MAX_MIXES] = { 22000, 22001, 22002, 22003, 22004, 22005, 22006, 22007, 22008 };
+    constexpr uint16 SUFFIX[MAX_MIXES] = { 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012 };
+    constexpr uint16 TITAN_SUFFIX[MAX_MIXES] = { 22000, 22001, 22002, 22003, 22004, 22005, 22006, 22007, 22008, 22009, 22010, 22011, 22012 };
     // Firepit Tier II's (the Depths): every stat x 1.25, the client's "Firepit Tier II" tag.
-    constexpr uint16 TIER2_SUFFIX[MAX_MIXES] = { 22100, 22101, 22102, 22103, 22104, 22105, 22106, 22107, 22108 };
+    constexpr uint16 TIER2_SUFFIX[MAX_MIXES] = { 22100, 22101, 22102, 22103, 22104, 22105, 22106, 22107, 22108, 22109, 22110, 22111, 22112 };
 
     // Firepit Tier II's tier sets (TIER_SETS): a piece's template is TIER_SET_FIRST + (set x SET_PIECES + its
     // slot) x TIERS + tier; the slots by inventory type in SET_INVENTORY order (a chest: any chest or robe).

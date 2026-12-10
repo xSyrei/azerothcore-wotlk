@@ -7182,6 +7182,10 @@ INSERT INTO `itemrandomsuffix_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `I
 (22006, '', 16712190, 'titanforged_Elder', 2803, 2804, 2816, 0, 0, 12096, 12096, 4840, 0, 0),
 (22007, '', 16712190, 'titanforged_Champion', 2805, 2803, 2813, 0, 0, 12096, 16934, 12096, 0, 0),
 (22008, '', 16712190, 'titanforged_Hunt', 2825, 2802, 2803, 0, 0, 33424, 9444, 11500, 0, 0),
+(22009, '', 16712190, 'titanforged_Falcon', 2802, 2803, 46000, 0, 0, 12096, 12096, 668, 0, 0),
+(22010, '', 16712190, 'titanforged_Wolf', 2805, 2803, 46000, 0, 0, 12096, 12096, 668, 0, 0),
+(22011, '', 16712190, 'titanforged_Seer', 2803, 2804, 46000, 0, 0, 12096, 12096, 668, 0, 0),
+(22012, '', 16712190, 'titanforged_Hawk', 2825, 2803, 46000, 0, 0, 33424, 11500, 668, 0, 0),
 (22100, '', 16712190, 'firepit_tier2_Bear', 2805, 2803, 0, 0, 0, 9582, 13415, 0, 0, 0),
 (22101, '', 16712190, 'firepit_tier2_Monkey', 2802, 2803, 0, 0, 0, 9582, 9582, 0, 0, 0),
 (22102, '', 16712190, 'firepit_tier2_Eagle', 2803, 2804, 0, 0, 0, 9582, 9582, 0, 0, 0),
@@ -7190,7 +7194,11 @@ INSERT INTO `itemrandomsuffix_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `I
 (22105, '', 16712190, 'firepit_tier2_Sorcerer', 2803, 2804, 2824, 0, 0, 7560, 7560, 8845, 0, 0),
 (22106, '', 16712190, 'firepit_tier2_Elder', 2803, 2804, 2816, 0, 0, 7560, 7560, 3025, 0, 0),
 (22107, '', 16712190, 'firepit_tier2_Champion', 2805, 2803, 2813, 0, 0, 7560, 10584, 7560, 0, 0),
-(22108, '', 16712190, 'firepit_tier2_Hunt', 2825, 2802, 2803, 0, 0, 20890, 5902, 7188, 0, 0);
+(22108, '', 16712190, 'firepit_tier2_Hunt', 2825, 2802, 2803, 0, 0, 20890, 5902, 7188, 0, 0),
+(22109, '', 16712190, 'firepit_tier2_Falcon', 2802, 2803, 46000, 0, 0, 7560, 7560, 418, 0, 0),
+(22110, '', 16712190, 'firepit_tier2_Wolf', 2805, 2803, 46000, 0, 0, 7560, 7560, 418, 0, 0),
+(22111, '', 16712190, 'firepit_tier2_Seer', 2803, 2804, 46000, 0, 0, 7560, 7560, 418, 0, 0),
+(22112, '', 16712190, 'firepit_tier2_Hawk', 2825, 2803, 46000, 0, 0, 20890, 7188, 418, 0, 0);
 
 -- The modifiers: famous procs as enchantments (their name is the item's; the client shows it on the piece),
 -- no longer rolled (pieces made before keep them); and the bonus effects (tools/scaling/firepit_effects.py),

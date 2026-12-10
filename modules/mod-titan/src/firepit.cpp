@@ -23,6 +23,7 @@
 #include "fireforged_effects.h"
 #include "firepit_roster.h"
 #include "wildcard.h"
+#include "emberspark.h"
 #include "Chat.h"
 #include "CommandScript.h"
 #include "Creature.h"
@@ -1140,12 +1141,17 @@ namespace
         uint32 peakWave = 0, peakAlive = 0, mostAlive = 0;
         uint32 kills = 0, bossKills = 0, deaths = 0, deathWave = 0, resurrections = 0, loot = 0;
         std::vector<uint32> lootWaves;              // the waves each piece was earned at
+        uint32 sparks = 0;                          // Ember Sparks earned and not yet paid (the chest, or mailed)
         uint64 damage = 0, healing = 0, taken = 0;
         uint32 biggestHit = 0, biggestTaken = 0;
         std::string killer;
         bool down = false;
         bool left = false;
     };
+
+    // Ember Sparks (the account currency): each wave cleared, each boss killed, for every Hero in the run then; paid
+    // from the run's chest, or by mail to one who leaves without taking them.
+    constexpr uint32 SPARKS_PER_WAVE = 25, SPARKS_PER_BOSS = 200;
 
     // What a run takes down into the Depths.
     struct Carry
@@ -1525,6 +1531,23 @@ namespace
         }
     }
 
+    // A Precision mix (Hit Chance its third stat: tools/scaling/scaled_gear.py) for the damage dealers, offered beside
+    // their others from item level PRECISION_FROM (below it the percent rounds to nothing).
+    constexpr uint32 PRECISION_FROM = 40;
+
+    Mix PrecisionOf(Profile const& profile)
+    {
+        switch (profile.role)
+        {
+            case Wildcard::ROLE_MELEE:
+                return profile.primary == PRIMARY_AGILITY ? MIX_FALCON : MIX_WOLF;
+            case Wildcard::ROLE_RANGED:
+                return profile.primary == PRIMARY_INTELLECT ? MIX_SEER : MIX_HAWK;
+            default:
+                return MAX_MIXES;
+        }
+    }
+
     uint8 ArmorTypeOf(Profile const& profile)
     {
         switch (profile.role)
@@ -1762,6 +1785,9 @@ namespace
             target = std::min(target, cap);
             bool titan = urand(1, TITANFORGED_IN) == 1;
             Mix mix = mixes[urand(0, uint32(mixes.size()) - 1)];
+            if (Mix precision = PrecisionOf(profile); precision != MAX_MIXES && target >= PRECISION_FROM
+                && urand(0, uint32(mixes.size())) == 0)
+                mix = precision;                        // as likely as each of the role's others
             uint32 tier = TierAtLeast(target);
             if (tier && FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP > cap)
                 --tier;                                 // the tier at or under the cap
@@ -1919,6 +1945,7 @@ public:
                     MailSpoils(player, unclaimed->second);
                     _spoils.erase(unclaimed);
                 }
+                PaySparks(player, record->second, true);
             }
         }
         std::lock_guard guard(registryLock);
@@ -2093,6 +2120,46 @@ public:
         CharacterDatabase.CommitTransaction(trans);
     }
 
+    // Every Hero in the run now earns amount Ember Sparks (paid at its end).
+    void EarnSparks(uint32 amount)
+    {
+        for (Player* hero : InRun())
+            if (Record* record = RecordOf(hero))
+                record->sparks += amount;
+    }
+
+    // A Hero's Ember Sparks paid to their account: from the chest, or (mailed) a letter from the Keeper saying so.
+    void PaySparks(Player* player, Record& record, bool mailed)
+    {
+        if (!record.sparks)
+            return;
+        uint32 amount = record.sparks;
+        record.sparks = 0;
+        Emberspark::Add(player->GetSession()->GetAccountId(), amount, "firepit");
+        if (!mailed)
+        {
+            Emberspark::Announce(player, amount, "from the Firepit");
+            return;
+        }
+        CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+        MailDraft("Ember Sparks of the Firepit", Acore::StringFormat("You left the Firepit without collecting your "
+            "Ember Sparks: {} have been added to your account.", Emberspark::Format(amount)))
+            .SendMailTo(trans, MailReceiver(player->GetGUID().GetCounter()), MailSender(MAIL_CREATURE, NPC_KEEPER),
+                MAIL_CHECK_MASK_COPIED);
+        CharacterDatabase.CommitTransaction(trans);
+    }
+
+    // Anything left in the run's chest: a Hero's spoils, or Ember Sparks of one still in the run.
+    bool ChestHolds() const
+    {
+        if (!_spoils.empty())
+            return true;
+        for (auto const& [guid, record] : _records)
+            if (record.sparks && !record.left)
+                return true;
+        return false;
+    }
+
     // A roster creature's spell that would stun, silence or interrupt a Hero (any of them, whatever its target): not
     // cast, a zone in its colour on the floor instead, under its target (or where it is aimed, or around the caster
     // for one around itself). true: the cast is stopped (a zone laid, or the caster's last too recent).
@@ -2183,8 +2250,19 @@ public:
             return {};
         std::vector<Spoil> items = std::move(spoils->second);
         _spoils.erase(spoils);
-        gone = _spoils.empty();
+        gone = !ChestHolds();
         return items;
+    }
+
+    // The run's chest: the Hero's Ember Sparks paid from it (false: none waiting); gone as TakeSpoils.
+    bool TakeSparks(GameObject* chest, Player* player, bool& gone)
+    {
+        Record* record = chest->GetGUID() == _chest ? RecordOf(player) : nullptr;
+        if (!record || !record->sparks)
+            return false;
+        PaySparks(player, *record, false);
+        gone = !ChestHolds();
+        return true;
     }
 
     // Where the Hero came from (the Keeper's side), else nowhere.
@@ -7612,6 +7690,7 @@ private:
         if (!own->boss)
             return;
         ++_bossesDown;
+        EarnSparks(SPARKS_PER_BOSS);
         for (uint8 i = 0; i < std::size(BOSSES); ++i)
             if (BOSSES[i] == enemy->GetEntry())
                 for (Player* hero : InRun())
@@ -9191,6 +9270,7 @@ private:
         if (clear && _wave > _clearedWave)
         {
             _clearedWave = _wave;
+            EarnSparks(SPARKS_PER_WAVE);
             SaveRecords();                          // kept as it goes: a crash or a restart loses none of it
             AchieveWave(living);
             if (_wave == DESCENT_WAVE && !_depths)
@@ -9353,8 +9433,8 @@ private:
             if (!items.empty())
                 _spoils[player->GetGUID()] = items;
         }
-        // One great chest for the run, before the Keeper: each Hero takes their own from it.
-        if (!_spoils.empty())
+        // One great chest for the run, before the Keeper: each Hero takes their own from it (spoils, Ember Sparks).
+        if (ChestHolds())
             if (GameObject* chest = instance->SummonGameObject(GO_SPOILS, CENTER.GetPositionX() + SPOILS_OFFSET,
                 CENTER.GetPositionY(), FloorAt(CENTER.GetPositionX() + SPOILS_OFFSET, CENTER.GetPositionY()),
                 float(M_PI), 0.0f, 0.0f, 1.0f, 0.0f, SPOILS_SECONDS))
@@ -10235,10 +10315,17 @@ public:
         FirepitInstance* run = RunOf(chest->GetMap());
         bool gone = false;
         std::vector<Spoil> items = run ? run->TakeSpoils(chest, player, gone) : std::vector<Spoil>();
+        bool sparks = run && run->TakeSparks(chest, player, gone);
         if (items.empty())
         {
-            ChatHandler(player->GetSession()).SendSysMessage("Nothing in the chest is yours: no boss of a 15th wave "
-                "fell for you this run, or you took your spoils already.");
+            if (!sparks)
+                ChatHandler(player->GetSession()).SendSysMessage("Nothing in the chest is yours: no boss of a "
+                    "15th wave fell for you this run, or you took your spoils already.");
+            else if (gone)
+            {
+                chest->SetRespawnTime(0);
+                chest->Delete();
+            }
             return true;
         }
         CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();

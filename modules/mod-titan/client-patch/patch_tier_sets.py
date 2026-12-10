@@ -14,6 +14,8 @@ AURA_DUMMY, AURA_PROC_TRIGGER_SPELL, AURA_MOD_DAMAGE_PERCENT_TAKEN = 4, 42, 87
 AURA_MOD_SPELL_CRIT_CHANCE, AURA_MOD_DAMAGE_PERCENT_DONE, AURA_MOD_HEALING_DONE_PERCENT = 57, 79, 136
 AURA_MOD_TOTAL_STAT_PERCENTAGE, AURA_MOD_MELEE_HASTE, AURA_MOD_RANGED_HASTE = 137, 138, 140
 AURA_MOD_RANGED_ATTACK_POWER_PCT, AURA_HASTE_SPELLS, AURA_MOD_CRIT_PCT = 167, 216, 290
+AURA_ADD_PCT_MODIFIER, SPELLMOD_GLOBAL_COOLDOWN = 108, 21
+ALL_FLAGS = (0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)   # family 0's modifiers reach every family's spells
 PHYSICAL, MAGIC, ALL_SCHOOLS = 0x1, 0x7E, 0x7F
 STAT_STAMINA = 2
 DURATION_INFINITE = 21
@@ -67,7 +69,10 @@ SPELLS = [
     {**absorb(S + 7, 'Unbreaking Ward', GUARD_ICON, DURATION_8S), 'description': 'Absorbs damage.'},
     # Brilliant Scholar (Caster)
     bonus(S + 8, SCHOLAR_ICON, 'Increases your spell damage by 4%.', {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, MAGIC)}),
-    bonus(S + 9, SCHOLAR_ICON, 'Increases your spell haste by 5%.', {1: aura(AURA_HASTE_SPELLS, 5, 0)}),
+    # The server halves the global cooldown itself (src/tier_sets.cpp: past the game's 1 sec floor); the modifier is
+    # the client's prediction of it.
+    bonus(S + 9, SCHOLAR_ICON, 'Your spells\' global cooldowns are reduced by 50%, to as low as 0.5 sec.',
+          {1: {**aura(AURA_ADD_PCT_MODIFIER, -50, SPELLMOD_GLOBAL_COOLDOWN), 'Mask': ALL_FLAGS}}),
     proc(S + 10, SCHOLAR_ICON, 'Your spell critical strikes grant Brilliance, increasing your spell damage by 10% '
          'for 8 sec.', S + 11, PROC_DONE_SPELLS),
     buff(S + 11, 'Brilliance', SCHOLAR_ICON, 'Spell damage increased by 10%.', DURATION_8S,
@@ -88,3 +93,18 @@ SPELLS = [
     buff(S + 19, 'Steady Aim', SNIPER_ICON, 'Ranged attack speed increased by 15%.', DURATION_8S,
          {1: aura(AURA_MOD_RANGED_HASTE, 15, 0)}),
 ]
+
+# The Brilliant Scholar's 4 piece reaches every class's spells: its own family is none (family 0's modifiers apply to
+# every family's spells, the server's and the engine's alike).
+for _spell in SPELLS:
+    if _spell['id'] == S + 9:
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': 0}
+
+# Hit Chance, the gear's white stat (tools/scaling/scaled_gear.py HIT): the wearer's total in one hidden passive aura,
+# melee and ranged (54) and spells (55); src/hit_chance.cpp sets both amounts from what they wear.
+HIT_CHANCE_SPELL = 94740
+AURA_MOD_HIT_CHANCE, AURA_MOD_SPELL_HIT_CHANCE = 54, 55
+SPELLS.append({**bonus(HIT_CHANCE_SPELL, SCHOLAR_ICON, 'Hit Chance from your gear.',
+                       {1: aura(AURA_MOD_HIT_CHANCE, 0, 0), 2: aura(AURA_MOD_SPELL_HIT_CHANCE, 0, ALL_SCHOOLS)}),
+               'name': 'Hit Chance'})
+SPELLS[-1]['set'] = {**SPELLS[-1]['set'], 'SpellFamilyName': 0}

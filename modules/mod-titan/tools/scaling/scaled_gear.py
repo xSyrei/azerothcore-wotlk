@@ -45,6 +45,13 @@ def item_level(level):
 # Blizzard's generic "+$i" enchantments, their amount from the suffix (SpellItemEnchantment.dbc).
 AGI, STA, INT, STR, SPI, SP, AP, DEF, MP5 = 2802, 2803, 2804, 2805, 2806, 2824, 2825, 2813, 2816
 
+# Emberforge's own white stat: Hit Chance, in whole percent ("+2% Hit Chance"). An enchantment of ours (HIT) naming
+# a stat the game has none of (HIT_CHANCE_STAT); src/hit_chance.cpp gives the wearer the percent (melee, ranged and
+# spells), its amount from the suffix as any stat's. HIT_ALLOC: about +1% on a chest at item level 40, +3% at 120.
+HIT, HIT_CHANCE_STAT = 46000, 200
+HIT_ALLOC = 290
+HIT_ENCHANT = {'id': HIT, 'stat': HIT_CHANCE_STAT, 'name': '+$i% Hit Chance'}
+
 # Stat mixes: Wrath's suffixes' allocations (ItemRandomSuffix.dbc 68 Bear, 78 Monkey, 69 Eagle, 9 Owl, 14 Tiger,
 # 85 Sorcerer, 73 Elder, 75 Champion, 50 Hunt), then Emberforge's: every mix carries stamina (Owl, Tiger and Hunt
 # gain ADDED_STAMINA; Hunt gives up its intellect for it: a suffix keeps to 3 stats, Fireforged modifiers take the
@@ -62,6 +69,11 @@ BASE_MIXES = {
     'Elder': [(STA, 5259), (INT, 5259), (MP5, 2104)],
     'Champion': [(STR, 5259), (STA, round(5259 * TANK_STAMINA)), (DEF, 5259)],
     'Hunt': [(AP, 14532), (AGI, 4106), (STA, ADDED_STAMINA)],
+    # The Precision mixes (Hit Chance as their third stat; less of the others for it): the Firepit's spoils only.
+    'Falcon': [(AGI, 5259), (STA, 5259), (HIT, HIT_ALLOC)],
+    'Wolf': [(STR, 5259), (STA, 5259), (HIT, HIT_ALLOC)],
+    'Seer': [(STA, 5259), (INT, 5259), (HIT, HIT_ALLOC)],
+    'Hawk': [(AP, 14532), (STA, ADDED_STAMINA), (HIT, HIT_ALLOC)],
 }
 MIXES = {mix: [(stat, round(alloc * GEAR_BOOST)) for stat, alloc in stats] for mix, stats in BASE_MIXES.items()}
 assert all(len(stats) <= 3 for stats in MIXES.values())
@@ -184,6 +196,12 @@ def write_sql(templates, suffixes):
         f'DELETE FROM `spellitemenchantment_dbc` WHERE `ID` BETWEEN {OLD_ENCHANTS[0]} AND {OLD_ENCHANTS[1]};',
         f'DELETE FROM `itemrandomsuffix_dbc` WHERE `ID` BETWEEN {SUFFIX_BASE} AND {SUFFIX_BASE + OLD_SUFFIXES};',
         '',
+        '-- Hit Chance: a stat of our own (src/hit_chance.cpp), its amount from the suffix.',
+        f"DELETE FROM `spellitemenchantment_dbc` WHERE `ID` = {HIT};",
+        'INSERT INTO `spellitemenchantment_dbc` (`ID`, `Charges`, `Effect_1`, `EffectPointsMin_1`, `EffectPointsMax_1`,',
+        '    `EffectArg_1`, `Name_Lang_enUS`, `Name_Lang_Mask`) VALUES',
+        f"({HIT}, 0, 5, 0, 0, {HIT_CHANCE_STAT}, {sql_text(HIT_ENCHANT['name'])}, 16712190);",
+        '',
         '-- A template per piece and level: item level = level + 5, a green\'s armor and damage there.',
         f'DELETE FROM `item_template` WHERE `entry` BETWEEN {FIRST_ITEM} AND {last};',
         '-- (SoundOverrideSubclass, AllowableClass and AllowableRace: their default, -1.)',
@@ -278,6 +296,7 @@ def write_client(templates, suffixes):
         'items': [[t['entry'], t['class'], t['subclass'], -1, t['material'], t['display'], t['inventory'],
                    t['sheath']] for t in templates],
         'suffixes': [[x['id'], x['name'], x['internal'], x['enchants'], x['alloc']] for x in suffixes],
+        'stat_enchants': [[HIT_ENCHANT['id'], HIT_ENCHANT['stat'], HIT_ENCHANT['name']]],
     }, separators=(',', ':')))
 
 
