@@ -9,6 +9,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   account, and the Keeper mails you a letter saying so.
 - **Hit Chance** is a new white stat on Firepit spoils ("+2% Hit Chance"). Melee and ranged damage dealers' pieces
   from item level 40 can roll it with stamina and their main stat. It adds to melee, ranged and spell hit chance.
+- **Hellfire Imps (Firepit) nerfed:** they now deal half as much damage. Their nonstop Fireballs from range
+  shredded Heroes.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

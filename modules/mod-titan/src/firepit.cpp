@@ -873,6 +873,24 @@ namespace
     constexpr uint32 MOST_ALIVE_BASE = 12, MOST_ALIVE_A_HERO = 5, REINFORCE_MS = 2000;
     constexpr uint32 PRESSURE_EVERY_MS = 30000, PRESSURE_RELIEF_MS = 10000, PRESSURE_MOST = 4;
     constexpr float PRESSURE_DAMAGE = 0.05f;
+    // Roster enemies that hit far above their kind in the arena: their damage times this. The Hellfire Imp casts
+    // Fireball without pause from range at random Heroes and its data carries 6 times a creature's damage (the
+    // scaling's cap: 3), so a few of them shredded a Hero.
+    struct DamageTuning
+    {
+        uint32 Entry;
+        float Damage;
+    };
+    constexpr DamageTuning DAMAGE_TUNING[] = {
+        { 17477, 0.5f },        // Hellfire Imp
+    };
+    float TunedDamage(uint32 entry)
+    {
+        for (DamageTuning const& tuning : DAMAGE_TUNING)
+            if (tuning.Entry == entry)
+                return tuning.Damage;
+        return 1.0f;
+    }
     // A boss (unless the dungeon scaling already counts it one: a boss_ script or a boss's rank, with its own
     // health): waves 5-25 2.0 times the health and 1.1 times the damage of the wave's enemies, 30-40 2.2 and 1.15,
     // 45 on 2.5 and 1.2.
@@ -2674,7 +2692,7 @@ private:
             return;
         Enemy* own = enemy->CustomData.GetDefault<Enemy>("titan_firepit");
         own->health = WaveHealth(wave, _groupSize);
-        own->damage = WaveDamage(wave, _groupSize);
+        own->damage = WaveDamage(wave, _groupSize) * TunedDamage(spawn.entry);
         own->pressure = 1.0f + PRESSURE_DAMAGE * float(_pressure);
         own->wave = wave;
         own->boss = spawn.boss;
