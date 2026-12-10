@@ -1645,16 +1645,18 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   standing.
 - **Lord Marrowgar, The Bone Tempest** (wave 120, always in the Depths; `MarrowTick`, the constants block after
   `LANE_NAMES` in `firepit.cpp` has every number): a scripted 10 min fight on one clock (`_major.fightMs`; the Carnage
-  clock its limit, `MARROW_CLOCK_MS`), health 3.5x a major's (15M alone). Phases at fixed times (`MgTimeline`):
+  clock its limit, `MARROW_CLOCK_MS`), health 3.5x a major's (15M alone); his combat reach set to 5 yd (`MgSetup`:
+  his model's own, 16 yd at his scale, let him strike from afar without moving). Phases at fixed times (`MgTimeline`):
   Bones of the Fallen (0:00), Bone Storm (2:15), The Graveyard Rises (4:45), The Last Bone Storm (7:30), Nothing
   Remains (9:40: his last cast, 93976; at 10:00 the clock kills every Hero standing). With 4 Heroes or more, **Creeping
   Death** (93972, `Creep`) takes 5% of each Hero's maximum health every 3 sec from 0:03. His rotation (`MgRotation`,
   held while a sequence runs and while a lone Hero is held, `MgHold`): **Bone Slice** (`BoneSlice`, `SliceTick`: a 1.75
   sec wedge, 90% of a Hero's health alone, 130% split evenly by everyone in it), **Bone Spike Graveyard**
   (`Graveyard`, `RaiseSpike`: Bone Spikes, 910139, impale a Hero, 1 alone or 2 in a group; their health 1.2% of his,
-  0.6% alone; the spike stays as an obstacle until broken, `BreakSpike`). **Impaled** (93973, `Impale`,
-  `ImpalesTick`: 35%) roots the Hero (4 sec alone, stunned too and nothing else striking them meanwhile; 6 in a
-  group, where the others can break the spike's Cracked Base); a **Break Free** button (EFBM `A`, at once alone,
+  0.6% alone, twice that and larger for a spike that caught no one; the spike stays as an obstacle until broken,
+  `BreakSpike`). **Impaled** (93973, `Impale`, `ImpalesTick`: 35%) roots the Hero (4 sec alone, nothing else
+  striking them meanwhile; 6 in a group, stunned too, where the others can break the spike's Cracked Base); a
+  **Break Free** button (EFBM `A`, at once alone,
   after 2 sec in a group; clicked: EFFP `FREE`, `MgFreeRequests`) shatters it. **Risen Bones** (`RisenTick`): every
   30 sec each spike on the floor raises a Risen Skeleton (910105, passive, 0.5% of his health, 0.25% alone; 8 at
   most) that walks to him; one that reaches him heals him 2% and makes his blows 5% harder for the fight.

@@ -17,8 +17,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   - Twice the health with a group (3.5x a major boss's), 15M alone (was 11M).
   - His blows hit about 30% harder: Bone Slice 90% of your health alone (130% shared), Coldflame 40% (burning
     10% a second), Bone Storm charges 60%, his wall charges 80%, orbiting spikes 45%, the burning ring 15%.
-  - Bone Spikes have three times the health. Being Impaled now takes 35% of your health, and alone it stuns you
-    too: press Break Free.
+  - Bone Spikes have three times the health, and a spike that misses everyone stands with double that (and
+    looks bigger): take the hit, or leave a tougher spike. Being Impaled now takes 35% of your health, and in a
+    group it stuns you too.
+  - He now moves: he walks in to his tank and follows them. Before, he could strike anyone within about 19 yd
+    from where he stood.
   - Bone Storm comes more often and faster: four sequences of four charges, each previewed 1.5 sec (was 2), and
     his path is wider (5 yd either side).
   - **Calcification:** if he is still above 75% when Bone Storm begins, 50% when The Graveyard Rises begins, or 25%

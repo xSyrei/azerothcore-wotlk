@@ -577,9 +577,10 @@ namespace
     //   second beside the tank splits 130% between them; he holds his facing 1 sec after.
     // - Bone Spike Graveyard: every 16 sec a Hero (two of 3 or more; not the tank, unless alone) marked, their spot
     //   locked and telegraphed 2.5 sec; a spike erupts there and stays (6 at most, the oldest crumbling). Caught:
-    //   35% and Impaled (rooted; 4 sec alone, 6 with a group, then free to move, the spike still up; alone, stunned
-    //   too). Break the spike (its health a share of his) or press Break Free (the boss mod's button: at once
-    //   alone, after 2 sec with a group). Alone, nothing else can strike an Impaled Hero's spot till they are free.
+    //   35% and Impaled (rooted; 4 sec alone, 6 with a group, then free to move, the spike still up; with a group,
+    //   stunned too). Break the spike (its health a share of his; one that caught no one twice that) or press Break
+    //   Free (the boss mod's button: at once alone, after 2 sec with a group). Alone, nothing else can strike an
+    //   Impaled Hero's spot till they are free.
     // - Risen Bones: every 30 sec each spike standing on the floor raises a Risen Skeleton (its health a share of
     //   his) that walks to him; one that reaches him heals him 2% and his blows grow 5% harder (for the fight).
     // - Coldflame: every 14 sec a blue seam from him toward a Hero (2.5 sec), then fire along it (40%), burning 7 sec
@@ -622,6 +623,8 @@ namespace
     constexpr uint32 IMPALE_SOLO_MS = 4000, IMPALE_GROUP_MS = 6000, FREE_GROUP_MS = 2000;
     constexpr float SPIKE_MARK_RADIUS = 2.5f, IMPALE_SHARE = 0.35f, SPIKE_SHARE = 0.012f, SPIKE_SOLO_SHARE = 0.006f;
     constexpr std::size_t SPIKES_MOST = 6;
+    constexpr float SPIKE_MISSED_HEALTH = 2.0f, SPIKE_MISSED_SCALE = 1.3f;   // a spike that caught no one
+    constexpr float MG_COMBAT_REACH = 5.0f;     // his model's own (16 yd at his scale) let him strike from afar
     constexpr uint32 RISEN_FIRST_MS = 30000, RISEN_EVERY_MS = 30000, RISEN_STEP_MS = 1000;
     constexpr float RISEN_SHARE = 0.005f, RISEN_SOLO_SHARE = 0.0025f, RISEN_REACH = 5.0f, RISEN_SPEED = 1.0f;
     constexpr float RISEN_HEAL = 0.02f, RISEN_DEALT = 0.05f;
@@ -6092,7 +6095,7 @@ private:
 
     // A spike up from the floor: its share of his health, rooted, passive; the oldest on the floor crumbles past
     // SPIKES_MOST.
-    Creature* RaiseSpike(Creature* boss, Position const& at)
+    Creature* RaiseSpike(Creature* boss, Position const& at, float health = 1.0f)
     {
         auto onFloor = [](Major::Spike const& spike) { return !spike.orbit; };
         if (std::size_t(std::count_if(_major.spikes.begin(), _major.spikes.end(), onFloor)) >= SPIKES_MOST)
@@ -6102,7 +6105,9 @@ private:
         TempSummon* spike = instance->SummonCreature(NPC_BONE_SPIKE, spot);
         if (!spike)
             return nullptr;
-        OnyScale(boss, spike, _major.size == 1 ? SPIKE_SOLO_SHARE : SPIKE_SHARE);
+        OnyScale(boss, spike, (_major.size == 1 ? SPIKE_SOLO_SHARE : SPIKE_SHARE) * health);
+        if (health > 1.0f)
+            spike->SetObjectScale(SPIKE_MISSED_SCALE);
         spike->SetReactState(REACT_PASSIVE);
         spike->SetControlled(true, UNIT_STATE_ROOT);
         spike->ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_TAUNT, true);
@@ -6190,14 +6195,22 @@ private:
             }
             Position at = it->first;
             it = _major.erupting.erase(it);
-            if (Creature* spike = RaiseSpike(boss, at))
-                for (Player* hero : Living())
-                    if (hero->GetExactDist2d(&at) <= SPIKE_MARK_RADIUS && !MgImpaled(hero) && !HeldNow(hero))
-                        Impale(boss, hero, spike);
+            std::vector<Player*> caught;
+            for (Player* hero : Living())
+                if (hero->GetExactDist2d(&at) <= SPIKE_MARK_RADIUS && !MgImpaled(hero) && !HeldNow(hero))
+                    caught.push_back(hero);
+            // Pick your poison: a spike that catches no one stands with twice the health.
+            Creature* spike = RaiseSpike(boss, at, caught.empty() ? SPIKE_MISSED_HEALTH : 1.0f);
+            if (!spike)
+                continue;
+            for (Player* hero : caught)
+                Impale(boss, hero, spike);
+            if (caught.empty())
+                ModWarn("The spike missed: it stands with DOUBLE health!", "e8e8e8");
         }
     }
 
-    // Caught: 35%, rooted (4 sec alone, 6 with a group: then free to move, the spike still up; alone, stunned too),
+    // Caught: 35%, rooted (4 sec alone, 6 with a group: then free to move, the spike still up; with a group, stunned),
     // Break Free offered (at once alone, after 2 sec with a group). Alone, nothing else strikes them meanwhile.
     void Impale(Creature* boss, Player* hero, Creature* spike)
     {
@@ -6218,13 +6231,12 @@ private:
         impale.offerAt = _major.fightMs + (solo ? 0 : FREE_GROUP_MS);
         _major.impales.push_back(impale);
         if (solo)
-        {
             _heldUntil[hero->GetGUID()] = _runMs + ms;
+        else
             hero->SetControlled(true, UNIT_STATE_STUNNED);
-        }
         ChatHandler(hero->GetSession()).SendNotification(solo
-            ? "IMPALED and STUNNED: press Break Free!"
-            : "IMPALED: your allies can break the spike, Break Free in 2 sec!");
+            ? "IMPALED: break its Cracked Base, or press Break Free!"
+            : "IMPALED and STUNNED: your allies can break the spike, Break Free in 2 sec!");
         ModWarn(Clean(hero->GetName()) + " is IMPALED: break the spike!", "f0f0f0");
     }
 
@@ -7355,6 +7367,7 @@ private:
     void MgSetup(Creature* boss)
     {
         _major.laid = true;
+        boss->SetFloatValue(UNIT_FIELD_COMBATREACH, MG_COMBAT_REACH);   // in to his tank: he walks the arena
         boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(),
             FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY()), 0.0f);
         _major.sliceMs = SLICE_FIRST_MS;
@@ -7462,6 +7475,8 @@ private:
         {
             ColdsBurn(boss);
             MgStatus(boss);
+            if (boss->GetCombatReach() > MG_COMBAT_REACH)   // a scale or model change restores the model's own
+                boss->SetFloatValue(UNIT_FIELD_COMBATREACH, MG_COMBAT_REACH);
         }
     }
 
