@@ -232,12 +232,79 @@ hud.event = Label(hud, 14, { 1, 0.62, 0.3 })
 hud.event:SetPoint("TOPLEFT", HUD_PAD, -212)
 hud.event:SetWidth(HUD_W - HUD_PAD * 2)
 hud.event:SetJustifyH("LEFT")
--- The world affixes active now (X), at the bottom.
-hud.affixes = Label(hud, 13, { 1, 0.78, 0.45 })
-hud.affixes:SetPoint("BOTTOMLEFT", HUD_PAD, 12)
-hud.affixes:SetWidth(HUD_W - HUD_PAD * 2)
+-- The world affixes active now (X), at the bottom: each one's icon (the Affix Compendium's, Interface\Icons\
+-- Firepit_Affix_*), what it does on hover, and their names beside them.
+local AFFIX_TEXTS = {
+    ["Molten Ground"] = "Every 20 sec a Hero is marked; 3 sec later a lava pool forms where they stand, burning for "
+        .. "20 sec. Drop it at the edge.",
+    ["Inferno"] = "Every 30 sec a firestorm crosses the arena along a marked path. Touching it burns and knocks you "
+        .. "aside.",
+    ["Vengeful"] = "Every 25 sec a ghost rises and hunts a Hero for 10 sec, striking as it reaches them. Slow it, "
+        .. "stun it or kill it.",
+    ["Burning Trail"] = "Every 24 sec a Hero scorches the ground under them for 8 sec. It burns until the wave ends.",
+    ["Necrotic"] = "Enemies' melee attacks stack a poison: 2% less healing received a stack, 50% at most.",
+    ["Fortified"] = "The wave's enemies, but its bosses, have 25% more health.",
+    ["Blazing Winds"] = "Every 40 sec a burning wind takes 8% of every Hero's health each second for 8 sec.",
+    ["Eruption"] = "Every 30 sec a quarter of the ring erupts and burns for 15 sec. Get out of it.",
+    ["Stampede"] = "Every 28 sec a gate rattles and a war beast charges down its marked lane 5 sec later.",
+    ["Falling Debris"] = "Every 26 sec burning wreckage crashes down in marked circles, leaving rubble for 15 sec "
+        .. "that blocks movement and sight.",
+    ["Ashen Winds"] = "Every 35 sec embers show a gust's way; 5 sec later it drives everyone across the arena for "
+        .. "6 sec.",
+    ["Rupture"] = "Every 32 sec three sections of the floor crack and erupt in turn, 2 sec apart, throwing Heroes "
+        .. "into the air.",
+    ["Marked for Destruction"] = "Every 30 sec a large circle under a Hero detonates 5 sec later, its damage "
+        .. "shared among everyone in it. Empty, it hits everyone.",
+    ["Soul Tethers"] = "Every 25 sec two Heroes are tethered for 8 sec, both burning while more than 10 yards apart.",
+    ["Flame Jets"] = "Every 22 sec vents on the wall glow, then shoot streams of flame toward the middle for 6 sec.",
+    ["Shattered Ground"] = "Every 26 sec a large area cracks, then collapses into a burning crater for 15 sec, "
+        .. "slowing those caught.",
+}
+local AFFIX_ICON, AFFIX_GAP, AFFIXES_SHOWN = 24, 4, 4
+hud.affixIcons = {}
+for i = 1, AFFIXES_SHOWN do
+    local icon = CreateFrame("Frame", nil, hud)
+    icon:SetWidth(AFFIX_ICON)
+    icon:SetHeight(AFFIX_ICON)
+    icon:SetPoint("BOTTOMLEFT", HUD_PAD + (i - 1) * (AFFIX_ICON + AFFIX_GAP), 10)
+    icon.texture = icon:CreateTexture(nil, "ARTWORK")
+    icon.texture:SetAllPoints()
+    icon.texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    icon:EnableMouse(true)
+    icon:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(self.affix or "", EMBER[1], EMBER[2], EMBER[3])
+        GameTooltip:AddLine(AFFIX_TEXTS[self.affix] or "", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    icon:Hide()
+    hud.affixIcons[i] = icon
+end
+hud.affixes = Label(hud, 11, { 1, 0.78, 0.45 })
 hud.affixes:SetJustifyH("LEFT")
 hud.affixes:SetText("")
+
+-- The affixes active now: their icons (four at most), their names beside them.
+local function ShowAffixes(names)
+    for i, icon in ipairs(hud.affixIcons) do
+        local affix = names[i]
+        icon.affix = affix
+        if affix then
+            icon.texture:SetTexture("Interface\\Icons\\Firepit_Affix_" .. affix:gsub(" ", "_"))
+            icon:Show()
+        else
+            icon:Hide()
+        end
+    end
+    local shown = math.min(#names, AFFIXES_SHOWN)
+    local left = HUD_PAD + shown * (AFFIX_ICON + AFFIX_GAP) + (shown > 0 and 2 or 0)
+    hud.affixes:ClearAllPoints()
+    hud.affixes:SetPoint("BOTTOMLEFT", left, 10)
+    hud.affixes:SetWidth(HUD_W - HUD_PAD - left)
+    hud.affixes:SetHeight(AFFIX_ICON)
+    hud.affixes:SetText(table.concat(names, ", "))
+end
 
 local hudState = { seen = 0, left = 0, eventAt = 0 }
 
@@ -1282,7 +1349,7 @@ local function OnMessage(message)
         for i = 2, #fields do
             names[#names + 1] = fields[i]
         end
-        hud.affixes:SetText(#names > 0 and ("Affixes: " .. table.concat(names, ", ")) or "")
+        ShowAffixes(names)
     elseif kind == "INTRO" then
         SetInside(true)
         ShowIntro()

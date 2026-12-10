@@ -38,10 +38,14 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
     `VerifiedBuild`) VALUES
 (@ERUPTION, 0, 11686, 1, 1, 0);
 
--- The Ashen Echo (src/firepit.cpp, the Ashen Echo affix): a fire spirit at the arena's edge channelling into an
--- enemy; attackable, it never fights back.
-SET @ASHEN_ECHO := 910129;
-DELETE FROM `creature_template` WHERE `entry` = @ASHEN_ECHO;
+-- The world affixes' own (src/firepit.cpp, the Affix Compendium's): Vengeful's ghost (the Ashen Echo's entry, that
+-- affix retired), rising from the floor to hunt a Hero, attackable, slowed and stunned like any enemy, never fighting
+-- back; Stampede's war beast (a kodo), charging down its lane, a look only (its blow the server's); Falling Debris'
+-- rubble (Burning Steppes boulders), solid, for 15 sec where the wreckage landed.
+SET @VENGEFUL_GHOST := 910129;
+SET @WAR_BEAST := 910104;
+SET @DEBRIS_RUBBLE := 910149;
+DELETE FROM `creature_template` WHERE `entry` IN (@VENGEFUL_GHOST, @WAR_BEAST);
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
     `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
     `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
@@ -50,14 +54,26 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@ASHEN_ECHO, 0, 0, 0, 0, 0, 'Ashen Echo', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
-    0, 2, 1, 2000, 2000, 1, 1, 8, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+(@VENGEFUL_GHOST, 0, 0, 0, 0, 0, 'Vengeful Ghost', 'The Firepit', NULL, 0, 60, 60, 0, 14, 0, 1, 1.14286, 1, 1, 20,
+    0, 5, 1, 2000, 2000, 1, 1, 8, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+    0, '', 0),
+(@WAR_BEAST, 0, 0, 0, 0, 0, 'Firepit War Beast', 'The Firepit', NULL, 0, 60, 60, 0, 35, 0, 1, 1.14286, 1, 1, 0,
+    0, 0, 1, 2000, 2000, 1, 1, 1, 33554432, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
     0, '', 0);
 
-DELETE FROM `creature_template_model` WHERE `CreatureID` = @ASHEN_ECHO;
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@VENGEFUL_GHOST, @WAR_BEAST);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(@ASHEN_ECHO, 0, 4607, 1, 1, 0);
+(@VENGEFUL_GHOST, 0, 146, 1, 1, 0),
+(@WAR_BEAST, 0, 1230, 1.4, 1, 0);
+
+DELETE FROM `gameobject_template` WHERE `entry` = @DEBRIS_RUBBLE;
+INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`,
+    `size`, `ScriptName`, `VerifiedBuild`) VALUES
+(@DEBRIS_RUBBLE, 5, 5737, 'Burning Rubble', '', '', '', 1.0, '', 0);
+DELETE FROM `gameobject_template_addon` WHERE `entry` = @DEBRIS_RUBBLE;
+INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`, `maxgold`) VALUES
+(@DEBRIS_RUBBLE, 0, 16, 0, 0);
 
 -- The major bosses (src/firepit.cpp, Marked for Carnage: waves 45, 60, 75, 90, 100, then every 15 from 105; Onyxia's
 -- own, below): elite,

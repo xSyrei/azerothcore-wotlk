@@ -1386,24 +1386,38 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   **Flame Wave** (93497, 10+, every 25 sec: a caster's 2.5 sec cast, interruptible; done, 10% Fire on every Hero:
   `spell_titan_firepit_flame_wave`, `titan_firepit_party.sql`), **Curse of Ash** (93496, 15+, every 20 sec: 1 +
   Heroes / 4 Heroes, damage done -20%, 15 sec, a Curse). The bleeds and hexes burn once a second from the server.
-- **World affixes** (`Affix`, `AffixesAt`, `UpdateAffixes`, `Affixes`): a new one at waves 10, 20, 30, 40; from 50 every
-  10 waves the oldest replaced; four at most; the order a shuffle seeded by the week (`AffixRotation`), so every group
-  (and a checkpoint start) gets the same set for a wave; each one's timer fresh as it enters. They are built to stay:
-  what they leave lies on the floor as a lasting decal (`Zone`, `ZoneLine`; no smoke) until it ends. Molten Ground
-  (every 14 sec under every Hero, 15%, then a pool 40 sec at 4%/sec; `LayPool`, 14 pools at most, never on the revival
-  ring), Cinder Winds (a 14 yd lane blasted as a line blast after 4 sec: 20% and the slow 93480, then a wall of fire 12
-  sec at 5%/sec, `WindsTick`), Searing Brand (93481: 3%/sec rising 1% a second to 8%, 12 sec, spreading within 8 yd,
-  `BrandHero`; put out by 3 sec 8 yd from everyone, solo from where it struck), Emberfall (under every Hero and 5 spots,
-  20% in 5 yd, each a pool). Damage is a share of max health from an invisible source (`AffixSource`, `Burn`); two
-  dangers may resolve together, a third within 3 sec of them waits (`Spaced`, `MAJOR_STACK`). The tracker's X message
-  lists them. The expanded pool: Bolstering (93482: every death stacks 12% damage and health on the enemies within 25
-  yd, 10 at most), Mending Embers (retired: never rolled, its slot kept), Cinder Shield (93484, 35% of health;
-  broken, a burst), Ashen Echo (910129, 93485: 25% more damage for 20 sec), Volatile Remains (each leaving a pool),
-  Shackling Chains (93489: two pairs from 4 Heroes, 4%/sec apart), Burning Pursuit (93486, a fixate, 50% more damage, a
-  fire trail), Cracked Earth (93490, frozen ground 25 sec at 50% slow), Vengeful Flame (93487, every enemy within 15 yd,
-  10 stacks), Flamebound (93488: 30% more and half damage taken together, `FlameboundTaken`); their damage bonuses kept
-  in `Enemy::affix` (`EnemyAffixTick`); roles chosen at a wave's start (`AssignRoles`, `ApplyRole`), deaths handled in
-  `EnemyFell`; Searing Brand and Shackling Chains never together (`Incompatible`).
+- **World affixes** (`Affix`, `AffixesAt`, `UpdateAffixes`, `Affixes`): the Affix Compendium's sixteen (the old pool
+  retired). A new one at waves 10, 20, 30, 40; from 50 every 10 waves the oldest replaced; four at most; the order a
+  shuffle seeded by the week (`AffixRotation`), so every group (and a checkpoint start) gets the same set for a wave;
+  each one's timer fresh as it enters. Damage is a share of max health from an invisible source (`AffixSource`,
+  `Burn`, `PartyHurt`); two dangers may resolve together, a third within 3 sec of them waits (`Spaced`,
+  `MAJOR_STACK`). Each has its own spell, 93981 on in the enum's order (`SpellOf`: a mark, debuff or buff, and its
+  blows' name in the combat log), with the Compendium's icon (`icons/spells/Firepit_Affix_*.png`, 64x64). Blazing
+  Winds and Necrotic never together (`Incompatible`). **Molten Ground** (20 sec: one Hero, two of 4+, none in a pool,
+  marked 3 sec; then a 6 yd pool where they stand, 20 sec at 3%/sec; `Mark`, `MarksTick`, `LayPool` with
+  `POOL_MOLTEN`: two solo, six in a group); **Inferno** (30 sec: a firestorm along a marked path from near the wall,
+  3 sec warned, 9 yd/sec: 25% and knocked aside, once a Hero; `Storm`, `StormsTick`); **Vengeful** (25 sec: a ghost,
+  910129, two among 4+, never two on a Hero, rising 15 yd off and following its Hero 10 sec at 80% speed; reaching
+  them, 30% Shadow and gone; its health 35% of a wave enemy's, slowed, stunned or killed like any enemy; `Ghost`,
+  `GhostsTick`); **Burning Trail** (24 sec: a Hero, two of 4+, 8 sec, a 3 yd patch under them each second at 3%/sec
+  until the wave clears, 32 at most; `TrailsTick`, `WaveAffixesEnd`); **Necrotic** (an enemy's melee hit, bosses'
+  too: a stack every 1.5 sec at most, 2% less healing received a stack, 25 at most, 7 sec; `DealDamage` on
+  `DIRECT_DAMAGE`, `ModifyHealReceived`); **Fortified** (the wave's enemies but its bosses 25% more health and the
+  93986 buff; the forces badge); **Blazing Winds** (40 sec: 3 sec warned, then 8%/sec on every Hero for 8 sec);
+  **Eruption** (30 sec: a quarter of the ring, 4 sec, 10%, then burning 15 sec at 6%/sec; `Hazard`, `LayHazard`,
+  `HazardsTick`); **Stampede** (28 sec: one of four gates, a 12 yd lane marked 5 sec; a war beast, 910104, charges down
+  it at 28 yd/sec: 35% Physical and knocked aside); **Falling Debris** (26 sec: a 4 yd circle under every Hero and
+  three more, 4 sec, 25%; rubble where each lands, 910149, solid for 15 sec; `RubbleTick`); **Ashen Winds** (35 sec:
+  three harmless ember lanes show the way for 5 sec, then a push a second for 6 sec, a short hop the Heroes can run
+  against; `GustTick`); **Rupture** (32 sec: the ring in thirds, erupting in turn from 3 sec, 2 sec apart, 25% and
+  thrown into the air); **Marked for Destruction** (30 sec: an 8 yd circle under a Hero, 5 sec, a soak of 90%, 45%
+  solo, split among those in it; empty, half of it on everyone; `Blast::soakName`); **Soul Tethers** (25 sec, two
+  Heroes or more: a pair, two of 4+, 8 sec, 5%/sec Shadow each while over 10 yd apart; `TethersTick`); **Flame Jets**
+  (22 sec: three of eight vents on the wall, four among 4+, never the last ones, a 5 yd stream to the revival ring:
+  4 sec, 10%, then 10%/sec for 6 sec); **Shattered Ground** (26 sec: a 10 yd circle, under a Hero where a crater may
+  lie, 5 sec, 20% Physical and 40% slower 3 sec, then a crater 15 sec at 4%/sec; `POOL_CRATER`). The Forgewarden keeps
+  the old Searing Brand as his own (`BrandHero`, `BrandsTick`). The tracker's X message lists them: the add-on shows
+  each one's icon with what it does on hover, their names beside.
 - **Control zones** (`ControlCast`, `titan_firepit_control`): a roster creature's spell that would stun, silence or
   interrupt a Hero (a stun or silence aura, or an interrupt, on anyone but itself) is never cast. A zone is laid on the
   floor instead, under its target (or at its aim, or around the caster for one around itself; the spell's reach, 4 to
@@ -1465,7 +1479,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   by name, Ranged for a mage-class creature, else Melee; `Enemy::role`, the waves' mix) and its look (`LookOf`: boss,
   tank by an off-hand shield or 4x health, ranged by a bow, gun, crossbow or thrown weapon, caster by a mana class,
   healer, else melee; `Enemy::look`), sent each tick as the F message (the looks' counts of the living, the
-  reinforcements and queue, Bolstered/Mending badges; the Ashen Echo, web anchors and spectators never count), shown
+  reinforcements and queue, a Fortified badge; Vengeful's ghosts, web anchors and spectators never count), shown
   by the add-on as icons (Art/Role*.tga, cut by build_firepit_art.py from icons/ui/FirepitRoles.png). Across waves at most `MostHealers` healers (1, then 2 from wave 16) and `MostRanged` ranged (2, 3 from 16, 4
   from 31) alive, a pick past it a frontliner. The Spectators (910156, unselectable): one in each of Trial of the
   Champion's 63 stand seats (`SEATS`), dressed as roster enemies (`SeatCrowd`), cheering (`Cheer`) at waves, boss

@@ -222,7 +222,7 @@ check(debug.hud.timer.text == "0:42" and debug.hud.bar.value == 42 and debug.hud
     and debug.hud.standing.text:find("2|r / 3", 1, true), "time left on the bar, enemies and Heroes standing")
 server("H,45,30,1,1,2,2,0,0,16,0,187")
 check(debug.hud.boss.text:find("CARNAGE 3:07", 1, true), "Marked for Carnage: its clock on the tracker")
-server("F,1,2,10,3,2,1,3,Bolstered")
+server("F,1,2,10,3,2,1,3,Fortified")
 check(debug.hud.forces.text:find("ENEMY FORCES 19", 1, true)
     and debug.hud.forces.text:find("RoleBoss:20:20:0:-2|t1", 1, true)
     and debug.hud.forces.text:find("RoleTank:20:20:0:-2|t2", 1, true)
@@ -230,15 +230,23 @@ check(debug.hud.forces.text:find("ENEMY FORCES 19", 1, true)
     and debug.hud.forces.text:find("RoleRanged:20:20:0:-2|t3", 1, true)
     and debug.hud.forces.text:find("RoleCaster:20:20:0:-2|t2", 1, true)
     and debug.hud.forces.text:find("RoleHealer:20:20:0:-2|t1", 1, true)
-    and debug.hud.forces.text:find("Queued 3", 1, true) and debug.hud.forces.text:find("Bolstered", 1, true),
+    and debug.hud.forces.text:find("Queued 3", 1, true) and debug.hud.forces.text:find("Fortified", 1, true),
     "the Enemy Forces: each kind's icon and count, the queue and the badges")
 server("F,1,0,0,0,0,0,0,")
 check(not debug.hud.forces.text:find("RoleTank", 1, true), "a kind with none: no icon")
 server("F,0,0,0,0,0,0,4,")
 check(debug.hud.forces.text:find("ENEMY FORCES 0", 1, true) and debug.hud.forces.text:find("INCOMING 4", 1, true),
     "no enemies but a queue: incoming")
-server("X,Molten Ground,Emberfall")
-check(debug.hud.affixes.text == "Affixes: Molten Ground, Emberfall", "the active affixes on the tracker")
+server("X,Molten Ground,Marked for Destruction")
+check(debug.hud.affixes.text == "Molten Ground, Marked for Destruction", "the active affixes on the tracker")
+check(debug.hud.affixIcons[1].shown and debug.hud.affixIcons[2].shown and not debug.hud.affixIcons[3].shown
+    and debug.hud.affixIcons[2].texture.texture == "Interface\\Icons\\Firepit_Affix_Marked_for_Destruction",
+    "each affix its icon, the rest hidden")
+GameTooltip.lines = {}
+debug.hud.affixIcons[1].scripts.OnEnter(debug.hud.affixIcons[1])
+check(table.concat(GameTooltip.lines, "|"):find("lava pool", 1, true), "hovering an affix's icon says what it does")
+server("X")
+check(debug.hud.affixes.text == "" and not debug.hud.affixIcons[1].shown, "no affixes: no icons")
 server("H,12,30,16,0,2,2,0,2,16,5")
 check(debug.hud.boss.text:find("PRESSURE +10%", 1, true)
     and debug.hud.enemies.text:find("16", 1, true) and debug.hud.enemies.text:find("/ 16 +5", 1, true),

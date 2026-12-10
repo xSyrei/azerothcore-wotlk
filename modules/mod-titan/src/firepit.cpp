@@ -238,103 +238,120 @@ namespace
     // - Enrage (45+): under 30% health, the boss's damage x1.5.
     constexpr uint32 MECHANICS_FROM = 15, NOVA_FROM = 30, ENRAGE_FROM = 45;
 
-    // World affixes (The Firepit Ignites): arena-wide rules, not buffs on enemies. A new one enters at waves 10, 20,
-    // 30 and 40; from 50, every 10 waves the oldest gives way to the next; four at most. The order is the week's own
-    // (a seed of the week: every group sees the same schedule; a checkpoint start the set of its wave). Each one's
-    // timer starts fresh as it enters. Their damage is a share of the Hero's maximum health; two major dangers may
-    // resolve together, a third within 3 sec of them waits (MAJOR_STACK: move and you live through both).
+    // World affixes (The Firepit Ignites; the Affix Compendium's sixteen): arena-wide rules, not buffs on enemies. A
+    // new one enters at waves 10, 20, 30 and 40; from 50, every 10 waves the oldest gives way to the next; four at
+    // most. The order is the week's own (a seed of the week: every group sees the same schedule; a checkpoint start
+    // the set of its wave). Each one's timer starts fresh as it enters. Their damage is a share of the Hero's maximum
+    // health; two major dangers may resolve together, a third within 3 sec of them waits (MAJOR_STACK).
     enum Affix : uint8
     {
-        AFFIX_NONE, AFFIX_MOLTEN_GROUND, AFFIX_CINDER_WINDS, AFFIX_SEARING_BRAND, AFFIX_EMBERFALL,
-        // The expanded pool: priority targets, movement, pressure.
-        AFFIX_BOLSTERING, AFFIX_MENDING_EMBERS /* retired */, AFFIX_CINDER_SHIELD, AFFIX_ASHEN_ECHO,
-        AFFIX_VOLATILE_REMAINS,
-        AFFIX_SHACKLING_CHAINS, AFFIX_BURNING_PURSUIT, AFFIX_CRACKED_EARTH, AFFIX_VENGEFUL_FLAME, AFFIX_FLAMEBOUND,
+        AFFIX_NONE, AFFIX_MOLTEN_GROUND, AFFIX_INFERNO, AFFIX_VENGEFUL, AFFIX_BURNING_TRAIL, AFFIX_NECROTIC,
+        AFFIX_FORTIFIED, AFFIX_BLAZING_WINDS, AFFIX_ERUPTION, AFFIX_STAMPEDE, AFFIX_FALLING_DEBRIS, AFFIX_ASHEN_WINDS,
+        AFFIX_RUPTURE, AFFIX_MARKED, AFFIX_SOUL_TETHERS, AFFIX_FLAME_JETS, AFFIX_SHATTERED_GROUND,
         AFFIX_END
     };
-    char const* const AFFIX_NAMES[] = { "", "Molten Ground", "Cinder Winds", "Searing Brand", "Emberfall",
-        "Bolstering", "Mending Embers", "Cinder Shield", "Ashen Echo", "Volatile Remains", "Shackling Chains",
-        "Burning Pursuit", "Cracked Earth", "Vengeful Flame", "Flamebound" };
+    char const* const AFFIX_NAMES[] = { "", "Molten Ground", "Inferno", "Vengeful", "Burning Trail", "Necrotic",
+        "Fortified", "Blazing Winds", "Eruption", "Stampede", "Falling Debris", "Ashen Winds", "Rupture",
+        "Marked for Destruction", "Soul Tethers", "Flame Jets", "Shattered Ground" };
     char const* const AFFIX_TEXTS[] = { "",
-        "every 14 sec the ground erupts under every Hero and leaves a burning pool for 40 sec: the floor fills up",
-        "every 22 sec a burning wind blasts a lane across the arena and leaves a wall of fire in it for 12 sec",
-        "every 20 sec Heroes are branded, burning harder each second and spreading to anyone within 8 yards: "
-            "get 8 yards from everyone for 3 sec",
-        "every 18 sec embers fall under every Hero and across the arena, each leaving a burning pool",
-        "every fallen enemy bolsters the enemies near it: more damage and more health, stacking up to 10 times",
-        "",                                                     // Mending Embers: retired
-        "each wave one enemy wears a Cinder Shield and deals 30% more while it holds; it bursts when it breaks",
-        "every 25 sec an Ashen Echo channels into an enemy: kill or stun it, or that enemy rages for 20 sec",
-        "every fallen enemy leaves an ember that explodes 3 sec later and burns where it lay",
-        "every 25 sec two Heroes are chained, burning every second while apart: get within 12 yards for 3 sec",
-        "every 20 sec an enemy hunts a Hero for 10 sec, faster and harder, leaving fire in its wake",
-        "every 20 sec the ground cracks: leave the ring before it erupts; it stays frozen and slows for 25 sec",
-        "every fallen enemy's allies near it grow 8% stronger for 20 sec, up to 10 times",
-        "each wave two enemies are Flamebound: together they deal 30% more and take half damage, keep them apart" };
+        "every 20 sec a Hero is marked and a lava pool forms where they stand 3 sec later: drop it at the edge",
+        "every 30 sec a firestorm sweeps across the arena along a marked path: touching it burns and knocks aside",
+        "every 25 sec a ghost rises and hunts a Hero for 10 sec, striking as it reaches them: slow, stun or kill it",
+        "every 24 sec a Hero leaves scorched ground behind them for 8 sec; it burns until the wave ends",
+        "enemies' melee attacks stack a poison cutting healing received by 2% a stack, 50% at most",
+        "the wave's enemies, but its bosses, have 25% more health",
+        "every 40 sec a burning wind takes 8% of every Hero's health each second for 8 sec",
+        "every 30 sec a quarter of the ring erupts and burns for 15 sec: get out of it",
+        "every 28 sec a gate rattles and a war beast charges down its lane 5 sec later",
+        "every 26 sec burning wreckage crashes down in marked circles, leaving rubble for 15 sec",
+        "every 35 sec drifting embers show a gust's way, then it drives everyone across the arena for 6 sec",
+        "every 32 sec three sections of the floor crack and erupt in turn, 2 sec apart, throwing Heroes into the air",
+        "every 30 sec a large circle under a Hero detonates 5 sec later, its damage shared among everyone in it",
+        "every 25 sec two Heroes are tethered for 8 sec, both burning while more than 10 yards apart",
+        "every 22 sec vents on the wall glow, then shoot streams of flame toward the middle for 6 sec",
+        "every 26 sec a large area cracks, then collapses into a burning crater for 15 sec, slowing those caught" };
     constexpr uint32 AFFIX_FIRST = 10, AFFIX_EVERY = 10, AFFIXES_MOST = 4, MAJOR_SPACING_MS = 3000;
     // Every add a boss brings (deckhands, Slag Cores, Web Anchors, Onyxia's whelps, guards and commanders): this
     // share of the boss's own health, whatever its template or wave, so it is a threat (`ShareBossHealth`).
     constexpr float ADD_SHARE = 0.10f;
     constexpr std::size_t MAJOR_STACK = 2;              // dangers that may resolve within MAJOR_SPACING_MS together
     constexpr uint32 WEEK_SECONDS = 7 * 24 * 3600;
-    // The affixes are meant to stay with the Heroes, not come and go: most leave something behind (pools, a wall of
-    // fire, frozen ground, fire trails) or build up (Bolstering, Vengeful Flame, a Brand that spreads), and what they
-    // leave lies on the floor as a decal (Zone), never as smoke to see through.
-    // Molten Ground: every Hero (5 at most), 4 sec, 15% within 4.5 yd; a pool for 40 sec, 4% a second (14 at most:
-    // the oldest goes).
-    constexpr uint32 MOLTEN_EVERY_MS = 14000, MOLTEN_DELAY_MS = 4000, MOLTEN_POOL_MS = 40000, MOLTEN_TARGETS = 5;
-    constexpr float MOLTEN_RADIUS = 4.5f, MOLTEN_SHARE = 0.15f, POOL_SHARE = 0.04f;
-    constexpr std::size_t POOLS_MOST = 14;
-    // Cinder Winds: a lane 14 yd wide across the arena, 4 sec warning, 20% and slowed; then a wall of fire in the
-    // lane for 12 sec, 5% a second.
-    constexpr uint32 WINDS_EVERY_MS = 22000, WINDS_WARNING_MS = 4000, FIREWALL_MS = 12000;
-    constexpr float WINDS_HALF_WIDTH = 7.0f, WINDS_OFFSET = 20.0f, WINDS_SHARE = 0.20f, FIREWALL_SHARE = 0.05f;
-    // Searing Brand: a Hero (two of 4 or more) for 12 sec, 3% a second and 1% more each second (8% at most); a Hero
-    // within 8 yd of a branded one is branded too; 8 yd from every other Hero (solo: from where it struck) for 3 sec
-    // puts it out.
-    constexpr uint32 BRAND_EVERY_MS = 20000, BRAND_MS = 12000, BRAND_CLEAR_MS = 3000;
+    // Each affix's mark, debuff, buff or combat log name (client-patch/patch_runes.py: its icon the Compendium's).
+    constexpr uint32 SPELL_AFFIX_FIRST = 93981;         // + affix - 1: Molten Ground 93981 ... Shattered Ground 93996
+    constexpr uint32 NPC_VENGEFUL_GHOST = 910129, NPC_WAR_BEAST = 910104;   // titan_firepit.sql
+    constexpr uint32 GO_DEBRIS_RUBBLE = 910149;         // titan_firepit.sql: Burning Steppes boulders, solid
+    constexpr uint32 SPELL_ASHEN_EMPOWERMENT = 93485;   // the bosses' empowerment (client-patch/patch_runes.py)
+    constexpr uint32 SPELL_ECHO_CHANNEL = 689;          // a channel's beam only (Drain Life's): the Slag Cores'
+    // The Forgewarden's Searing Brand (a world affix once): a Hero for 12 sec, 3% a second and 1% more each second
+    // (8% at most); a Hero within 8 yd of a branded one is branded too; 8 yd from every other Hero (solo: from where
+    // it struck) for 3 sec puts it out.
+    constexpr uint32 SPELL_SEARING_BRAND = 93481;       // client-patch/patch_runes.py
+    constexpr uint32 BRAND_MS = 12000, BRAND_CLEAR_MS = 3000;
     constexpr float BRAND_SHARE = 0.03f, BRAND_RAMP = 0.01f, BRAND_MOST = 0.08f, BRAND_APART = 8.0f;
-    // Emberfall: under every Hero and 5 spots apart, 4 sec, 20% within 5 yd; each leaves a pool.
-    constexpr uint32 EMBER_EVERY_MS = 18000, EMBER_DELAY_MS = 4000, EMBER_SPOTS = 5;
-    constexpr float EMBER_RADIUS = 5.0f, EMBER_SHARE = 0.20f, EMBER_APART = 10.0f, EMBER_REACH = 40.0f;
-    constexpr uint32 SPELL_CINDER_WINDS = 93480, SPELL_SEARING_BRAND = 93481;   // client-patch/patch_runes.py
-    // The expanded pool's (their looks the client patch's; their effects the server's, but the speeds).
-    constexpr uint32 SPELL_BOLSTERED = 93482, SPELL_CINDER_SHIELD = 93484;
-    constexpr uint32 SPELL_ASHEN_EMPOWERMENT = 93485, SPELL_BURNING_PURSUIT = 93486, SPELL_VENGEFUL_FLAME = 93487;
-    constexpr uint32 SPELL_FLAMEBOUND = 93488, SPELL_SHACKLING_CHAINS = 93489, SPELL_CRACKED_EARTH = 93490;
-    constexpr uint32 SPELL_ECHO_CHANNEL = 689;          // its beam only (Drain Life's), set as its channel
-    constexpr uint32 NPC_ASHEN_ECHO = 910129;           // titan_firepit.sql
-    // Bolstering: each fallen enemy, every other within 25 yd: 12% more damage and health a stack, 10 at most.
-    constexpr float BOLSTER_RANGE = 25.0f, BOLSTER_MORE = 0.12f;
-    constexpr uint8 BOLSTER_MOST = 10;
-    // Cinder Shield: an absorb of 35% of its health, 30% more damage while it holds; broken, a 7 yd burst after 2 sec,
-    // 15%.
-    constexpr float CINDER_SHIELD_SHARE = 0.35f, CINDER_SHIELD_DAMAGE = 1.3f;
-    constexpr float CINDER_BURST_RADIUS = 7.0f, CINDER_BURST_SHARE = 0.15f;
-    constexpr uint32 CINDER_BURST_MS = 2000;
-    // Ashen Echo: every 25 sec at the edge, an 8 sec channel; done, its enemy empowered 20 sec (25% more damage).
-    constexpr uint32 ECHO_EVERY_MS = 25000, ECHO_CHANNEL_MS = 8000, ECHO_BUFF_MS = 20000;
-    constexpr float ECHO_DAMAGE = 1.25f;
-    // Volatile Remains: an ember 3 sec, 15% within 6 yd, six at most; a pool where it went off.
-    constexpr uint32 VOLATILE_DELAY_MS = 3000, VOLATILE_MOST = 6;
-    constexpr float VOLATILE_RADIUS = 6.0f, VOLATILE_SHARE = 0.15f;
-    // Shackling Chains: 12 sec, two pairs of 4 or more Heroes; over 12 yd apart 4% a second each; 3 sec together
-    // breaks it (solo: a point, 6 yd).
-    constexpr uint32 CHAINS_EVERY_MS = 25000, CHAINS_MS = 12000, CHAINS_BREAK_MS = 3000;
-    constexpr float CHAINS_APART = 12.0f, CHAINS_SOLO = 6.0f, CHAINS_SHARE = 0.04f;
-    // Burning Pursuit: 10 sec fixed on a Hero, faster, 50% more damage, a 3 yd pool in its wake every 2 sec.
-    constexpr uint32 PURSUIT_EVERY_MS = 20000, PURSUIT_MS = 10000, TRAIL_EVERY_MS = 2000, TRAIL_MS = 12000;
-    constexpr float PURSUIT_DAMAGE = 1.5f, TRAIL_RADIUS = 3.0f;
-    // Cracked Earth: a 12 yd circle, 5 sec, 20%, then frozen ground slowing 50% on it for 25 sec.
-    constexpr uint32 CRACKED_EVERY_MS = 20000, CRACKED_DELAY_MS = 5000, CRACKED_MS = 25000;
-    constexpr float CRACKED_RADIUS = 12.0f, CRACKED_SHARE = 0.20f;
-    constexpr int32 CRACKED_SLOW = -50;                 // % movement speed on the frozen ground
-    // Vengeful Flame: each fallen enemy, every other within 15 yd: 8% a stack, 20 sec, 10 at most.
-    constexpr uint32 VENGEFUL_MS = 20000, VENGEFUL_MOST = 10;
-    constexpr float VENGEFUL_RANGE = 15.0f, VENGEFUL_DAMAGE = 0.08f;
-    // Flamebound: within 10 yd of each other, 30% more damage and half the damage taken (solo: 15% more).
-    constexpr float FLAMEBOUND_RANGE = 10.0f, FLAMEBOUND_DAMAGE = 1.3f, FLAMEBOUND_SOLO = 1.15f;
-    constexpr float FLAMEBOUND_TAKEN = 0.5f;
+    // Molten Ground: every 20 sec one Hero (two of 4 or more; never one standing in a pool) marked 3 sec, then a 6 yd
+    // pool where they stand for 20 sec, 3% a second; two of its pools at most solo, six in a group (the oldest goes).
+    constexpr uint32 MOLTEN_EVERY_MS = 20000, MOLTEN_MARK_MS = 3000, MOLTEN_POOL_MS = 20000;
+    constexpr float MOLTEN_RADIUS = 6.0f, MOLTEN_SHARE = 0.03f, POOL_SHARE = 0.04f;
+    constexpr std::size_t MOLTEN_POOLS_SOLO = 2, MOLTEN_POOLS_GROUP = 6, POOLS_MOST = 14;
+    constexpr uint32 BLAST_POOL_MS = 40000;            // a blast's burning pool (Blast::pool), the bosses'
+    // Inferno: every 30 sec a firestorm 5 yd across, its path marked 3 sec, crossing the arena at 9 yd a second from
+    // near the wall: 25% and knocked aside, once a Hero.
+    constexpr uint32 INFERNO_EVERY_MS = 30000, INFERNO_WARN_MS = 3000;
+    constexpr float INFERNO_RADIUS = 5.0f, INFERNO_SPEED = 9.0f, INFERNO_SHARE = 0.25f, INFERNO_KNOCK = 12.0f;
+    // Vengeful: every 25 sec a ghost (two among 4 or more, never two on a Hero) fixed on a Hero for 10 sec, slower
+    // than them; reaching them, 30% as Shadow and gone. Its health a third of a wave enemy's.
+    constexpr uint32 VENGEFUL_EVERY_MS = 25000, VENGEFUL_MS = 10000;
+    constexpr float VENGEFUL_SHARE = 0.30f, VENGEFUL_REACH = 2.5f, VENGEFUL_SPEED = 0.8f, VENGEFUL_HEALTH = 0.35f;
+    // Burning Trail: every 24 sec a Hero (two of 4 or more) for 8 sec; each second a 3 yd patch under them, 3% a
+    // second, until the wave ends (32 at most: the oldest goes).
+    constexpr uint32 TRAIL_EVERY_MS = 24000, TRAIL_MS = 8000;
+    constexpr float TRAIL_RADIUS = 3.0f, TRAIL_SHARE = 0.03f;
+    constexpr std::size_t TRAIL_MOST = 32;
+    // Necrotic: an enemy's melee hit (bosses' too) a stack, one every 1.5 sec a Hero; 2% less healing received a
+    // stack, 25 at most; 7 sec, renewed with each.
+    constexpr uint32 NECROTIC_GATE_MS = 1500, NECROTIC_MS = 7000;
+    constexpr uint8 NECROTIC_MOST = 25;
+    constexpr float NECROTIC_CUT = 0.02f;
+    // Fortified: the wave's enemies (never its bosses) 25% more health.
+    constexpr float FORTIFIED_HEALTH = 1.25f;
+    // Blazing Winds: every 40 sec, 3 sec warned, 8 sec of 8% a second on every Hero.
+    constexpr uint32 BLAZING_EVERY_MS = 40000, BLAZING_WARN_MS = 3000, BLAZING_MS = 8000;
+    constexpr float BLAZING_SHARE = 0.08f;
+    // Eruption: every 30 sec a quarter of the ring, 4 sec warned, 10% as it erupts, then 6% a second for 15 sec.
+    constexpr uint32 SECTION_EVERY_MS = 30000, SECTION_WARN_MS = 4000, SECTION_MS = 15000;
+    constexpr float SECTION_SHARE = 0.10f, SECTION_BURN = 0.06f;
+    // Stampede: every 28 sec a lane 12 yd wide from a gate; 5 sec later its war beast charges down it at 28 yd a
+    // second: 35% Physical and knocked aside.
+    constexpr uint32 STAMPEDE_EVERY_MS = 28000, STAMPEDE_WARN_MS = 5000;
+    constexpr float STAMPEDE_HALF_WIDTH = 6.0f, STAMPEDE_SHARE = 0.35f, STAMPEDE_KNOCK = 16.0f, STAMPEDE_SPEED = 28.0f;
+    // Falling Debris: every 26 sec a circle under every Hero and three more, 4 sec, 25% within 4 yd; rubble where
+    // each landed for 15 sec.
+    constexpr uint32 DEBRIS_EVERY_MS = 26000, DEBRIS_WARN_MS = 4000, DEBRIS_RUBBLE_MS = 15000, DEBRIS_EXTRA = 3;
+    constexpr float DEBRIS_RADIUS = 4.0f, DEBRIS_SHARE = 0.25f, DEBRIS_APART = 9.0f;
+    // Ashen Winds: every 35 sec, embers show its way for 5 sec; then for 6 sec a push each second (a short hop the
+    // Heroes can run against).
+    constexpr uint32 ASHEN_EVERY_MS = 35000, ASHEN_WARN_MS = 5000, ASHEN_MS = 6000;
+    constexpr float ASHEN_PUSH = 5.0f, ASHEN_LIFT = 1.5f;
+    // Rupture: every 32 sec three thirds of the ring cracked; the first erupts after 3 sec, the others 2 sec apart:
+    // 25% and thrown into the air.
+    constexpr uint32 SPLIT_EVERY_MS = 32000, SPLIT_FIRST_MS = 3000, SPLIT_STEP_MS = 2000;
+    constexpr float SPLIT_SHARE = 0.25f, SPLIT_LIFT = 14.0f;
+    // Marked for Destruction: every 30 sec an 8 yd circle under a Hero, 5 sec; 90% shared among those in it (45%
+    // solo); no one in it, half of that on every Hero.
+    constexpr uint32 MARKED_EVERY_MS = 30000, MARKED_WARN_MS = 5000;
+    constexpr float MARKED_RADIUS = 8.0f, MARKED_SHARE = 0.90f, MARKED_SOLO = 0.45f;
+    // Soul Tethers (two Heroes or more): every 25 sec two Heroes (two pairs of 4 or more) for 8 sec; more than 10 yd
+    // apart, 5% a second each as Shadow.
+    constexpr uint32 TETHER_EVERY_MS = 25000, TETHER_MS = 8000;
+    constexpr float TETHER_APART = 10.0f, TETHER_SHARE = 0.05f;
+    // Flame Jets: every 22 sec three of the eight vents on the wall (four among 4 or more, never the last ones) glow
+    // 4 sec, then a stream 5 yd wide to the middle's ring: 10% as it ignites, then 10% a second for 6 sec.
+    constexpr uint32 JETS_EVERY_MS = 22000, JETS_WARN_MS = 4000, JETS_MS = 6000, JETS_VENTS = 8;
+    constexpr float JETS_HALF_WIDTH = 2.5f, JETS_SHARE = 0.10f;
+    // Shattered Ground: every 26 sec a 10 yd circle cracks 5 sec, then 20% Physical and 40% slower for 3 sec; a crater
+    // burning 4% a second for 15 sec.
+    constexpr uint32 SHATTER_EVERY_MS = 26000, SHATTER_WARN_MS = 5000, SHATTER_CRATER_MS = 15000;
+    constexpr float SHATTER_RADIUS = 10.0f, SHATTER_SHARE = 0.20f, SHATTER_BURN = 0.04f;
     // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 105 and every 15 after:
     // one boss, a 5 min limit from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero
     // the arena kills everyone standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 135 the
@@ -736,11 +753,11 @@ namespace
         }
     }
 
-    // Two that never share the arena: a forced spread and a forced closeness.
+    // Two that never share the arena.
     bool Incompatible(uint8 a, uint8 b)
     {
-        return (a == AFFIX_SEARING_BRAND && b == AFFIX_SHACKLING_CHAINS)
-            || (a == AFFIX_SHACKLING_CHAINS && b == AFFIX_SEARING_BRAND);
+        // Blazing Winds' burn on everyone with Necrotic's cut healing: no group heals through it.
+        return (a == AFFIX_BLAZING_WINDS && b == AFFIX_NECROTIC) || (a == AFFIX_NECROTIC && b == AFFIX_BLAZING_WINDS);
     }
 
     // The week's order of every affix.
@@ -748,8 +765,7 @@ namespace
     {
         std::vector<uint8> rotation;
         for (uint8 affix = AFFIX_NONE + 1; affix < AFFIX_END; ++affix)
-            if (affix != AFFIX_MENDING_EMBERS)          // retired: never rolled
-                rotation.push_back(affix);
+            rotation.push_back(affix);
         std::mt19937 week(uint32(GameTime::GetGameTime().count() / WEEK_SECONDS));
         std::shuffle(rotation.begin(), rotation.end(), week);
         return rotation;
@@ -1017,17 +1033,10 @@ namespace
         float health = 1.0f;
         float damage = 1.0f;
         float pressure = 1.0f;                      // Pressure's 5% a stack
-        float affix = 1.0f;                         // the affixes' (Cinder Shield, Vengeful Flame, Flamebound)
         uint32 wave = 0;
         bool boss = false;
-        uint8 vengeful = 0;                         // Vengeful Flame's stacks
-        uint8 bolster = 0;                          // Bolstering's stacks
-        bool shielded = false;                      // its Cinder Shield up last second
-        uint32 trailMs = 0;                         // Burning Pursuit: to its next pool
         uint8 role = 0;                             // the waves' mix (FORCE_*: healers and casters kept few)
         uint8 look = LOOK_MELEE;                    // the Enemy Forces tracker's icon (LOOK_*)
-        uint32 vengefulUntil = 0;                   // game ms
-        ObjectGuid partner;                         // Flamebound's other
         bool scripted = false;                      // Onyxia's adds: moved by her script, not sent into the fight
         bool hundred = false;                       // one of Kill Your Hundred's hundred
     };
@@ -1158,10 +1167,8 @@ namespace
         uint32 entry;
         bool boss;
         uint32 dueMs;
-        uint8 role = 0;                             // an affix's chosen (SPAWN_*)
         uint32 wave = 0;                            // the wave it belongs to (0: the current one)
     };
-    enum : uint8 { SPAWN_BOLSTERED = 1, SPAWN_CINDER_SHIELD = 2, SPAWN_FLAMEBOUND = 4 };
 
     // A boss's mechanics' timers, and a blast on its way (a warning on the floor, then the hit).
     struct BossState
@@ -1200,17 +1207,16 @@ namespace
         uint8 colour = 0;                               // its decals' DecalColour
         int8 style = -1;                                // its decals' DecalStyle (STYLE_AUTO: StyleOf)
         uint8 cannon = 0;                               // the Ashfleet's cannon that fires it (its index + 1)
-        bool wind = false;                              // Cinder Winds: slows, and leaves a wall of fire
         ObjectGuid keg;                                 // a Powder Keg's fuse (destroyed: no blast)
         float poolRadius = 0.0f;                        // with pool: the pool's reach (0: the blast's)
         bool launched = false;                          // its cannonball on its way
-        bool volatileEmber = false;                     // Volatile Remains' (three at most)
-        int32 crack = -1;                               // Cracked Earth: its crack (index in _cracks)
+        uint8 affix = 0;                                // a world affix's (Affix): its own effect as it lands
         uint32 log = 0;                                 // the combat log's spell (0: the eruption's)
         bool exact = false;                             // its share as set (no BossGround)
         bool minor = false;                             // an enemy's (Ground Slam): not a major danger (Spaced)
         bool brittle = false;                           // the Colossus's Ironbreaker: Brittle, twice on the Brittle
         float soak = 0.0f;                              // a soak: this share split among everyone in it
+        char const* soakName = "the Forge Hammer";      // a soak's name, its share told as it lands
         uint32 volley = 0;                              // Molten Eruption's rings of one call (one hit a Hero)
         bool knock = false;                             // knocks those it strikes away from where it lands
         bool full = false;                              // its share whole, no role's cut (Onyxia's)
@@ -1220,20 +1226,10 @@ namespace
         uint32 controlMs = 0;                           // its stun's or silence's length
     };
 
-    struct Crack                                        // Cracked Earth's marked ground, then slowing ground
+    struct Tether                                       // Soul Tethers: two Heroes, till run ms `until`
     {
-        Position at;
-        std::vector<ObjectGuid> markers;
-        uint32 until = 0;                               // run ms (0: not erupted yet)
-        bool done = false;
-    };
-
-    struct Chain                                        // Shackling Chains
-    {
-        ObjectGuid a, b;                                // b empty: solo, chained to its point
-        Position point;
-        std::vector<ObjectGuid> markers;                // solo: its spot's ring
-        uint32 left = 0, togetherMs = 0;
+        ObjectGuid a, b;
+        uint32 until = 0;
     };
 
     struct Web                                          // the Cinder Matron's web line
@@ -1364,37 +1360,61 @@ namespace
         float shakeRange = 0.0f;
     };
 
-    struct Echo                                         // Ashen Echo's channel
+    struct Ghost                                        // Vengeful: a ghost fixed on a Hero, till run ms `until`
     {
-        ObjectGuid echo, target;
-        uint32 left = 0;
+        ObjectGuid ghost, target;
+        uint32 until = 0;
+    };
+
+    struct Mark                                         // a Hero an affix singles out (Molten Ground, Burning Trail)
+    {
+        ObjectGuid hero;
+        uint8 affix = 0;
+        uint32 until = 0;                               // run ms its mark ends (Molten Ground's pool forms)
+    };
+
+    struct Storm                                        // Inferno's firestorm, Stampede's war beast: along its
+    {                                                   // marked path from run ms `startAt`
+        Position from;
+        float facing = 0.0f, length = 0.0f;
+        uint32 startAt = 0, lookMs = 0;
+        uint8 affix = 0;
+        float halfWidth = 0.0f, depth = 0.0f;           // what it strikes: across its path, and along it
+        float speed = 0.0f, share = 0.0f, knock = 0.0f, last = 0.0f;   // last: how far it had come
+        bool physical = false, running = false;
+        ObjectGuid beast;                               // Stampede's
+        std::set<ObjectGuid> struck;                    // the Heroes it has hit (once each)
+        std::vector<ObjectGuid> markers;                // its path
     };
 
     // A danger's shape: a circle, a cone before its source, a line, a ring, half the arena, or a third of it.
     enum : uint8 { SHAPE_CIRCLE, SHAPE_CONE, SHAPE_LINE, SHAPE_RING, SHAPE_HALF, SHAPE_SECTOR };
 
-    struct Pool                                         // burning ground (Molten Ground, Emberfall, embers, trails)
+    enum : uint8 { POOL_PLAIN, POOL_MOLTEN, POOL_TRAIL, POOL_CRATER };
+    struct Pool                                         // burning ground (Molten Ground, trails, craters, blasts')
     {
         Position at;
         std::vector<ObjectGuid> markers;                // its decal
         uint32 until = 0;                               // run ms
         float radius = 0.0f, share = 0.0f;              // its reach, its burn a second
         bool lasting = false;                           // the Forgewarden's (FORGE_POOLS_MOST of its own)
+        uint8 kind = POOL_PLAIN;                        // POOL_*: each affix's capped on its own
     };
 
-    struct Wind                                         // Cinder Winds' wall of fire, left in its lane
-    {
-        Position from;                                  // the lane's start, at the arena's edge
-        float angle = 0.0f;                             // along the lane
-        uint32 until = 0;                               // run ms
-        std::vector<ObjectGuid> markers;
-    };
-
-    struct Brand                                        // Searing Brand on a Hero
+    struct Brand                                        // the Forgewarden's Searing Brand on a Hero
     {
         ObjectGuid hero;
         Position at;                                    // where it struck (solo: the place to leave)
         uint32 left = 0, apartMs = 0, burned = 0;       // burned: its seconds so far (it burns harder each)
+    };
+
+    struct Hazard                                       // ground burning a while in a blast's shape (Eruption's
+    {                                                   // quarter, Flame Jets' streams)
+        Blast shape;                                    // where (InShape at `at`), its decals in shape.markers
+        Position at;
+        uint32 until = 0;                               // run ms
+        float share = 0.0f;                             // a second
+        uint32 log = 0;
     };
 
     enum class Phase : uint8
@@ -2494,7 +2514,6 @@ private:
             ranged += role == FORCE_RANGED ? 1 : 0;
         }
         uint32 healersNow = 0, rangedNow = 0;
-        std::size_t firstOfWave = _queue.size();
         for (uint32 i = 0; i < count && !kinds.empty(); ++i)
         {
             uint32 entry = i == 0 ? kinds.back() : kinds[urand(0, uint32(kinds.size()) - 1)];
@@ -2512,8 +2531,6 @@ private:
             _queue.push_back({ entry, false, SPAWN_SPREAD_MS * i / std::max<uint32>(1, count) });
         }
 
-        if (!bossWave || _hundred)
-            AssignRoles(firstOfWave);
         std::string text = "Wave " + std::to_string(_wave);
         // A new chapter (its first wave, never a boss's): its dungeon's enemies pour in.
         uint32 chapter = (_wave - 1) / CHAPTER_WAVES;
@@ -2576,6 +2593,9 @@ private:
         own->boss = spawn.boss;
         own->role = RoleOf(spawn.entry, spawn.boss);
         own->look = LookOf(spawn.entry, spawn.boss);
+        bool fortified = Active(AFFIX_FORTIFIED) && !spawn.boss;
+        if (fortified)
+            own->health *= FORTIFIED_HEALTH;
         if (_hundred && wave == HUNDRED_WAVE && !spawn.boss)
         {
             own->hundred = true;
@@ -2617,7 +2637,8 @@ private:
             _lootBosses.push_back(enemy->GetGUID());
             _lootWave = wave;
         }
-        ApplyRole(enemy, spawn.role);
+        if (fortified)
+            enemy->AddAura(SpellOf(AFFIX_FORTIFIED), enemy);
         Engage(enemy);
     }
 
@@ -2817,31 +2838,11 @@ private:
             return;
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(blast.nova ? SPELL_FIRE_NOVA
             : blast.log ? blast.log : SPELL_ERUPTION_LOG);
-        if (blast.volatileEmber && _volatile)
-            --_volatile;
-        if (blast.crack >= 0 && std::size_t(blast.crack) < _cracks.size())
-        {
-            Crack& crack = _cracks[blast.crack];
-            crack.until = _runMs + CRACKED_MS;
-            Zone(crack.markers, DECAL_CIRCLE, crack.at, 0.0f, CRACKED_RADIUS, DECAL_SAFE, STYLE_CRACKED);
-        }
         if (blast.forgePool)
             LayPool(at, FORGE_POOL_RADIUS, FORGE_POOL_SHARE, 0, true);
         else if (blast.pool)
-            LayPool(at, blast.poolRadius ? blast.poolRadius : blast.radius, POOL_SHARE, MOLTEN_POOL_MS);
-        if (blast.wind)
-        {
-            Wind wind;
-            wind.from = blast.at;
-            wind.angle = blast.facing;
-            wind.until = _runMs + FIREWALL_MS;
-            ZoneLine(wind.markers, blast.at, blast.facing, blast.length, blast.radius, DECAL_DANGER, STYLE_SWIRL);
-            _winds.push_back(wind);
-            for (Player* hero : Living())
-                if (InShape(blast, at, hero))
-                    hero->AddAura(SPELL_CINDER_WINDS, hero);
-        }
-        if (blast.physical)
+            LayPool(at, blast.poolRadius ? blast.poolRadius : blast.radius, POOL_SHARE, BLAST_POOL_MS);
+        if (blast.physical && !blast.affix)
             spell = sSpellMgr->GetSpellInfo(SPELL_PHYSICAL_LOG);
         SpellSchoolMask school = blast.physical ? SPELL_SCHOOL_MASK_NORMAL : SPELL_SCHOOL_MASK_FIRE;
         float share = blast.share;
@@ -2871,13 +2872,13 @@ private:
                     if (!IsProtected(hero))
                         struck.push_back(hero);
                 share = blast.soak * 0.5f;
-                Announce("No one caught the Forge Hammer: it shakes the WHOLE arena!", true);
+                Announce(std::string("No one caught ") + blast.soakName + ": it shakes the WHOLE arena!", true);
             }
             else
             {
                 share = blast.soak / float(struck.size());
                 Announce(std::to_string(struck.size()) + (struck.size() == 1 ? " Hero takes" : " Heroes take")
-                    + " the Forge Hammer: " + std::to_string(int32(std::lround(share * 100.0f))) + "% each.");
+                    + " " + blast.soakName + ": " + std::to_string(int32(std::lround(share * 100.0f))) + "% each.");
             }
         }
         if (blast.log == SPELL_LOG_DEEP_BREATH && !struck.empty())
@@ -2908,6 +2909,8 @@ private:
             if (blast.charred && hero->IsAlive())
                 Char(boss ? static_cast<Unit*>(boss) : attacker, hero);
         }
+        if (blast.affix)
+            AffixLanded(blast, at, struck);
     }
 
     // A Hero held (stunned, feared, confused) as a danger lands, or just before: it could not be dodged. A soak is
@@ -3089,14 +3092,19 @@ private:
                 go->Delete();
     }
 
-    // Burning ground: `share` a second within `radius` for `ms`, a cracked red decal; never on the revival ring; 14
-    // at most (the oldest goes). Lasting (the Forgewarden's): until its fight ends, FORGE_POOLS_MOST of its own.
-    void LayPool(Position const& at, float radius, float share, uint32 ms, bool lasting = false)
+    // Burning ground: `share` a second within `radius` for `ms` (0: till the wave ends, a Burning Trail's), a cracked
+    // red decal; never on the revival ring; each kind capped (the oldest goes): 14 blasts' pools, Molten Ground's two
+    // solo (six in a group), Burning Trail's 32, Shattered Ground's craters 4. Lasting (the Forgewarden's): until its
+    // fight ends, FORGE_POOLS_MOST of its own.
+    void LayPool(Position const& at, float radius, float share, uint32 ms, bool lasting = false,
+        uint8 kind = POOL_PLAIN)
     {
         if (at.GetExactDist2d(&CENTER) <= ARRIVAL_RADIUS + radius)
             return;
-        std::size_t most = lasting ? FORGE_POOLS_MOST : POOLS_MOST;
-        auto ofKind = [lasting](Pool const& p) { return p.lasting == lasting; };
+        std::size_t most = lasting ? FORGE_POOLS_MOST : kind == POOL_MOLTEN
+            ? (_groupSize == 1 ? MOLTEN_POOLS_SOLO : MOLTEN_POOLS_GROUP) : kind == POOL_TRAIL ? TRAIL_MOST
+            : kind == POOL_CRATER ? 4 : POOLS_MOST;
+        auto ofKind = [lasting, kind](Pool const& p) { return p.lasting == lasting && p.kind == kind; };
         if (std::size_t(std::count_if(_pools.begin(), _pools.end(), ofKind)) >= most)
         {
             auto oldest = std::find_if(_pools.begin(), _pools.end(), ofKind);
@@ -3105,10 +3113,11 @@ private:
         }
         Pool pool;
         pool.at = at;
-        pool.until = lasting ? std::numeric_limits<uint32>::max() : _runMs + ms;
+        pool.until = lasting || !ms ? std::numeric_limits<uint32>::max() : _runMs + ms;
         pool.radius = radius;
         pool.share = share;
         pool.lasting = lasting;
+        pool.kind = kind;
         Zone(pool.markers, DECAL_CIRCLE, at, 0.0f, radius, DECAL_DANGER, STYLE_CRACKED);
         _pools.push_back(pool);
     }
@@ -3123,7 +3132,7 @@ private:
         return radius > DECAL_LARGE ? DECAL_CONE180_LARGE : DECAL_CONE180;
     }
 
-    // A blast's texture when it names none: the Searing Nova swirls, Molten Ground and Cracked Earth crack (and the
+    // A blast's texture when it names none: the Searing Nova swirls, a burning pool's blast cracks (and the
     // arena's halves and thirds), a physical blow and a line are hazard-striped, a ring is a runic sigil.
     static int8 StyleOf(Blast const& blast)
     {
@@ -3131,7 +3140,7 @@ private:
             return blast.style;
         if (blast.nova)
             return STYLE_SWIRL;
-        if (blast.pool || blast.crack >= 0 || blast.shape == SHAPE_HALF || blast.shape == SHAPE_SECTOR)
+        if (blast.pool || blast.shape == SHAPE_HALF || blast.shape == SHAPE_SECTOR)
             return STYLE_CRACKED;
         if (blast.physical || blast.shape == SHAPE_LINE)
             return STYLE_HAZARD;
@@ -7774,15 +7783,27 @@ private:
         switch (affix)
         {
             case AFFIX_MOLTEN_GROUND: return MOLTEN_EVERY_MS;
-            case AFFIX_CINDER_WINDS: return WINDS_EVERY_MS;
-            case AFFIX_SEARING_BRAND: return BRAND_EVERY_MS;
-            case AFFIX_EMBERFALL: return EMBER_EVERY_MS;
-            case AFFIX_ASHEN_ECHO: return ECHO_EVERY_MS;
-            case AFFIX_SHACKLING_CHAINS: return CHAINS_EVERY_MS;
-            case AFFIX_BURNING_PURSUIT: return PURSUIT_EVERY_MS;
-            case AFFIX_CRACKED_EARTH: return CRACKED_EVERY_MS;
-            default: return 0;                          // a wave's start or a death sets it off, not a timer
+            case AFFIX_INFERNO: return INFERNO_EVERY_MS;
+            case AFFIX_VENGEFUL: return VENGEFUL_EVERY_MS;
+            case AFFIX_BURNING_TRAIL: return TRAIL_EVERY_MS;
+            case AFFIX_BLAZING_WINDS: return BLAZING_EVERY_MS;
+            case AFFIX_ERUPTION: return SECTION_EVERY_MS;
+            case AFFIX_STAMPEDE: return STAMPEDE_EVERY_MS;
+            case AFFIX_FALLING_DEBRIS: return DEBRIS_EVERY_MS;
+            case AFFIX_ASHEN_WINDS: return ASHEN_EVERY_MS;
+            case AFFIX_RUPTURE: return SPLIT_EVERY_MS;
+            case AFFIX_MARKED: return MARKED_EVERY_MS;
+            case AFFIX_SOUL_TETHERS: return TETHER_EVERY_MS;
+            case AFFIX_FLAME_JETS: return JETS_EVERY_MS;
+            case AFFIX_SHATTERED_GROUND: return SHATTER_EVERY_MS;
+            default: return 0;                          // always on (Necrotic, Fortified), not a timer
         }
+    }
+
+    // An affix's own spell: its mark, debuff or buff, its blows' name in the combat log.
+    static uint32 SpellOf(uint8 affix)
+    {
+        return SPELL_AFFIX_FIRST + affix - 1;
     }
 
     // A major danger's resolution, ms from now: it may share its moment with one other (MAJOR_STACK), moved later
@@ -7859,7 +7880,7 @@ private:
             Creature* enemy = instance->GetCreature(guid);
             Enemy const* own = EnemyOf(enemy);
             if (!enemy || !own || !enemy->IsAlive() || !enemy->IsInCombat() || enemy->HasUnitState(UNIT_STATE_CASTING)
-                || enemy->HasUnitState(UNIT_STATE_STUNNED) || enemy->GetEntry() == NPC_ASHEN_ECHO
+                || enemy->HasUnitState(UNIT_STATE_STUNNED)
                 || (own->boss && MajorAt(own->wave)))
                 continue;
             any.push_back(enemy);
@@ -8008,29 +8029,38 @@ private:
             switch (affix)
             {
                 case AFFIX_MOLTEN_GROUND: MoltenGround(); break;
-                case AFFIX_CINDER_WINDS: CinderWinds(); break;
-                case AFFIX_SEARING_BRAND: SearingBrand(); break;
-                case AFFIX_EMBERFALL: Emberfall(); break;
-                case AFFIX_ASHEN_ECHO: AshenEcho(); break;
-                case AFFIX_SHACKLING_CHAINS: ShacklingChains(); break;
-                case AFFIX_BURNING_PURSUIT: BurningPursuit(); break;
-                case AFFIX_CRACKED_EARTH: CrackedEarth(); break;
+                case AFFIX_INFERNO: Inferno(); break;
+                case AFFIX_VENGEFUL: Vengeful(); break;
+                case AFFIX_BURNING_TRAIL: BurningTrail(); break;
+                case AFFIX_BLAZING_WINDS: BlazingWinds(); break;
+                case AFFIX_ERUPTION: Eruption(); break;
+                case AFFIX_STAMPEDE: Stampede(); break;
+                case AFFIX_FALLING_DEBRIS: FallingDebris(); break;
+                case AFFIX_ASHEN_WINDS: AshenWinds(); break;
+                case AFFIX_RUPTURE: Rupture(); break;
+                case AFFIX_MARKED: MarkedForDestruction(); break;
+                case AFFIX_SOUL_TETHERS: SoulTethers(); break;
+                case AFFIX_FLAME_JETS: FlameJets(); break;
+                case AFFIX_SHATTERED_GROUND: ShatteredGround(); break;
                 default: break;
             }
         }
-        EchoesTick(diff);
+        StormsTick(diff);
+        GhostsTick();
+        MarksTick();
+        GustTick();
         _secondMs += diff;
         if (_secondMs < 1000)
             return;
         _secondMs -= 1000;
         PoolsTick();
-        WindsTick();
+        HazardsTick();
         MajorSecond();
+        TrailsTick();
+        BlazingTick();
+        TethersTick();
+        RubbleTick();
         BrandsTick();
-        ChainsTick();
-        PursuitTick();
-        CracksTick();
-        EnemyAffixTick();
     }
 
     bool Active(uint8 affix) const
@@ -8054,429 +8084,192 @@ private:
         return fighters;
     }
 
-    // A normal wave's start: the affixes' chosen among its enemies (each takes effect as it enters).
-    void AssignRoles(std::size_t first)
+    // An affix's mark (or debuff) on a unit for `ms` (0: the spell's own length).
+    Aura* Debuff(Unit* unit, uint8 affix, uint32 ms)
     {
-        std::vector<std::size_t> picks;
-        for (std::size_t i = first; i < _queue.size(); ++i)
-            if (!_queue[i].boss)
-                picks.push_back(i);
-        Acore::Containers::RandomShuffle(picks);
-        std::size_t used = 0;
-        auto take = [&](uint8 role)
+        Aura* aura = unit->AddAura(SpellOf(affix), unit);
+        if (aura && ms)
         {
-            if (used < picks.size())
-                _queue[picks[used++]].role |= role;
-        };
-        if (Active(AFFIX_CINDER_SHIELD))
-            take(SPAWN_CINDER_SHIELD);
-        if (Active(AFFIX_FLAMEBOUND) && picks.size() - used >= 2)
+            aura->SetMaxDuration(int32(ms));
+            aura->SetDuration(int32(ms));
+        }
+        return aura;
+    }
+
+    // A random spot on the floor between the revival ring (and `clear` past it) and `edge` yards inside the wall,
+    // `apart` yards from every one of `taken`, or none after 60 tries.
+    std::optional<Position> FreeSpot(float clear, float edge, float apart, std::vector<Position> const& taken)
+    {
+        for (uint32 tries = 0; tries < 60; ++tries)
         {
-            _flameboundWaiting.clear();
-            take(SPAWN_FLAMEBOUND);
-            take(SPAWN_FLAMEBOUND);
+            float angle = frand(0.0f, 2.0f * float(M_PI)), radius = frand(ARRIVAL_RADIUS + clear, ARENA_RADIUS - edge);
+            float x = CENTER.GetPositionX() + radius * std::cos(angle);
+            float y = CENTER.GetPositionY() + radius * std::sin(angle);
+            Position at(x, y, FloorAt(x, y));
+            if (std::all_of(taken.begin(), taken.end(), [&at, apart](Position const& p)
+                { return p.GetExactDist2d(&at) >= apart; }))
+                return at;
+        }
+        return std::nullopt;
+    }
+
+    bool InPool(WorldObject const* hero) const
+    {
+        return std::any_of(_pools.begin(), _pools.end(), [hero](Pool const& pool)
+        {
+            return hero->GetExactDist2d(pool.at.GetPositionX(), pool.at.GetPositionY()) <= pool.radius;
+        });
+    }
+
+    bool Marked(Player const* hero, uint8 affix) const
+    {
+        return std::any_of(_marks.begin(), _marks.end(), [hero, affix](Mark const& mark)
+        {
+            return mark.hero == hero->GetGUID() && mark.affix == affix;
+        });
+    }
+
+    // A world affix's blast as it lands (Detonate): the ground it leaves, the slow, the throw, the rubble.
+    void AffixLanded(Blast const& blast, Position const& at, std::vector<Player*> const& struck)
+    {
+        switch (blast.affix)
+        {
+            case AFFIX_ERUPTION:
+                LayHazard(blast, at, SECTION_MS, SECTION_BURN);
+                break;
+            case AFFIX_FLAME_JETS:
+                LayHazard(blast, at, JETS_MS, JETS_SHARE);
+                break;
+            case AFFIX_RUPTURE:
+                for (Player* hero : struck)
+                    if (hero->IsAlive())
+                        hero->KnockbackFrom(hero->GetPositionX(), hero->GetPositionY(), 0.0f, SPLIT_LIFT);
+                break;
+            case AFFIX_SHATTERED_GROUND:
+                for (Player* hero : struck)
+                    if (hero->IsAlive())
+                        Debuff(hero, AFFIX_SHATTERED_GROUND, 0);
+                LayPool(at, blast.radius, SHATTER_BURN, SHATTER_CRATER_MS, false, POOL_CRATER);
+                break;
+            case AFFIX_FALLING_DEBRIS:
+                if (at.GetExactDist2d(&CENTER) > ARRIVAL_RADIUS + 2.0f)
+                    if (GameObject* rubble = Lay(GO_DEBRIS_RUBBLE, Position(at.GetPositionX(), at.GetPositionY(),
+                        FloorAt(at.GetPositionX(), at.GetPositionY())), frand(0.0f, 2.0f * float(M_PI)), 1.0f))
+                        _rubble.emplace_back(rubble->GetGUID(), _runMs + DEBRIS_RUBBLE_MS);
+                break;
+            default:
+                break;
         }
     }
 
-    // An enemy entering with an affix's role: Cinder Shield, Flamebound.
-    void ApplyRole(Creature* enemy, uint8 role)
+    // Ground burning a while in a blast's own shape (Eruption's quarter, Flame Jets' streams), its decals laid anew.
+    void LayHazard(Blast const& blast, Position const& at, uint32 ms, float share)
     {
-        if (role & SPAWN_CINDER_SHIELD)
-            if (Aura* aura = enemy->AddAura(SPELL_CINDER_SHIELD, enemy))
-                if (AuraEffect* effect = aura->GetEffect(EFFECT_0))
-                    effect->ChangeAmount(int32(float(enemy->GetMaxHealth()) * CINDER_SHIELD_SHARE));
-        if (role & SPAWN_FLAMEBOUND)
+        Hazard hazard;
+        hazard.shape = blast;
+        hazard.shape.markers.clear();
+        hazard.shape.timers.clear();
+        hazard.shape.at = at;
+        hazard.shape.ms = std::numeric_limits<uint32>::max() / 2;   // no timers: a lasting zone
+        hazard.shape.style = STYLE_CRACKED;
+        Telegraph(hazard.shape);
+        hazard.shape.timers.clear();
+        hazard.at = at;
+        hazard.until = _runMs + ms;
+        hazard.share = share;
+        hazard.log = blast.log;
+        _hazards.push_back(std::move(hazard));
+    }
+
+    void HazardsTick()
+    {
+        Unit* source = _hazards.empty() ? nullptr : AffixSource();
+        for (std::size_t i = 0; i < _hazards.size();)
         {
-            _flameboundWaiting.push_back(enemy->GetGUID());
-            if (_flameboundWaiting.size() == 2)
+            Hazard const& hazard = _hazards[i];
+            if (_runMs >= hazard.until)
             {
-                Creature* a = instance->GetCreature(_flameboundWaiting[0]);
-                Creature* b = instance->GetCreature(_flameboundWaiting[1]);
-                if (a && b)
-                {
-                    EnemyOf(a)->partner = b->GetGUID();
-                    EnemyOf(b)->partner = a->GetGUID();
-                    a->AddAura(SPELL_FLAMEBOUND, a);
-                    b->AddAura(SPELL_FLAMEBOUND, b);
-                    Announce(a->GetName() + " and " + b->GetName() + " are Flamebound: keep them apart!");
-                }
-                _flameboundWaiting.clear();
-            }
-        }
-    }
-
-    // An enemy fallen: Bolstering and Vengeful Flame on the enemies near it; Volatile Remains.
-    void EnemyFell(Creature* enemy)
-    {
-        Enemy* own = EnemyOf(enemy);
-        if (!own || own->boss)
-            return;
-        if (Active(AFFIX_VOLATILE_REMAINS) && _volatile < VOLATILE_MOST)
-        {
-            ++_volatile;
-            Blast blast;
-            blast.at = enemy->GetPosition();
-            blast.radius = VOLATILE_RADIUS;
-            blast.share = VOLATILE_SHARE;
-            blast.ms = VOLATILE_DELAY_MS;
-            blast.volatileEmber = true;
-            blast.pool = true;
-            blast.poolRadius = VOLATILE_RADIUS - 2.0f;
-            Telegraph(blast);
-            _blasts.push_back(blast);
-        }
-        bool bolstering = Active(AFFIX_BOLSTERING), vengeful = Active(AFFIX_VENGEFUL_FLAME);
-        if (!bolstering && !vengeful)
-            return;
-        for (Creature* other : Fighters())
-        {
-            if (other == enemy)
-                continue;
-            float apart = enemy->GetExactDist2d(other);
-            Enemy* near = EnemyOf(other);
-            if (bolstering && apart <= BOLSTER_RANGE && near->bolster < BOLSTER_MOST)
-            {
-                // 12% more health (and as much healed) and 12% more damage a stack.
-                ++near->bolster;
-                uint32 more = uint32(float(other->GetMaxHealth()) * BOLSTER_MORE);
-                other->SetMaxHealth(other->GetMaxHealth() + more);
-                other->ModifyHealth(int32(more));
-                if (Aura* aura = other->GetAura(SPELL_BOLSTERED))
-                {
-                    aura->SetStackAmount(near->bolster);
-                    aura->RefreshDuration();
-                }
-                else if (Aura* fresh = other->AddAura(SPELL_BOLSTERED, other))
-                    fresh->SetStackAmount(near->bolster);
-            }
-            if (vengeful && apart <= VENGEFUL_RANGE)
-            {
-                near->vengeful = uint8(std::min<uint32>(VENGEFUL_MOST, near->vengeful + 1u));
-                near->vengefulUntil = _runMs + VENGEFUL_MS;
-                if (Aura* aura = other->GetAura(SPELL_VENGEFUL_FLAME))
-                {
-                    aura->SetStackAmount(near->vengeful);
-                    aura->RefreshDuration();
-                }
-                else if (Aura* fresh = other->AddAura(SPELL_VENGEFUL_FLAME, other))
-                    fresh->SetStackAmount(near->vengeful);
-            }
-        }
-    }
-
-    // Each second: each enemy's affix damage (Cinder Shield, Vengeful Flame, Flamebound, Bolstering, an Ashen
-    // Echo's empowerment, Burning Pursuit); a Cinder Shield's burst as it breaks; a hunter's trail of fire.
-    void EnemyAffixTick()
-    {
-        bool solo = _groupSize == 1;
-        for (Creature* enemy : Fighters())
-        {
-            Enemy* own = EnemyOf(enemy);
-            float more = 1.0f + BOLSTER_MORE * float(own->bolster);
-            bool shielded = enemy->HasAura(SPELL_CINDER_SHIELD);
-            if (shielded)
-                more *= CINDER_SHIELD_DAMAGE;
-            else if (own->shielded)
-            {
-                Blast burst = Circle(enemy->GetPosition(), CINDER_BURST_RADIUS, CINDER_BURST_SHARE);
-                burst.ms = CINDER_BURST_MS;
-                burst.source = enemy->GetGUID();
-                Telegraph(burst);
-                _blasts.push_back(burst);
-                Announce(enemy->GetName() + "'s Cinder Shield breaks: it bursts, step away!");
-            }
-            own->shielded = shielded;
-            if (own->vengeful && _runMs >= own->vengefulUntil)
-            {
-                own->vengeful = 0;
-                enemy->RemoveAurasDueToSpell(SPELL_VENGEFUL_FLAME);
-            }
-            more *= 1.0f + VENGEFUL_DAMAGE * float(own->vengeful);
-            if (enemy->HasAura(SPELL_ASHEN_EMPOWERMENT))
-                more *= ECHO_DAMAGE;
-            if (_pursuers.count(enemy->GetGUID()))
-            {
-                more *= PURSUIT_DAMAGE;
-                own->trailMs += 1000;
-                if (own->trailMs >= TRAIL_EVERY_MS)
-                {
-                    own->trailMs = 0;
-                    LayPool(enemy->GetPosition(), TRAIL_RADIUS, POOL_SHARE, TRAIL_MS);
-                }
-            }
-            if (own->partner)
-            {
-                Creature* partner = instance->GetCreature(own->partner);
-                if (!partner || !partner->IsAlive())
-                {
-                    own->partner.Clear();
-                    enemy->RemoveAurasDueToSpell(SPELL_FLAMEBOUND);
-                }
-                else if (enemy->GetExactDist2d(partner) <= FLAMEBOUND_RANGE)
-                    more *= solo ? FLAMEBOUND_SOLO : FLAMEBOUND_DAMAGE;
-            }
-            own->affix = more;
-        }
-    }
-
-public:
-    // Flamebound: two partners within 10 yd of each other take half damage (keep them apart).
-    void FlameboundTaken(Creature* victim, uint32& damage)
-    {
-        Enemy* own = EnemyOf(victim);
-        if (!own || own->boss || !own->partner || _groupSize == 1)
-            return;
-        Creature* partner = instance->GetCreature(own->partner);
-        if (partner && partner->IsAlive() && victim->GetExactDist2d(partner) <= FLAMEBOUND_RANGE)
-            damage = uint32(float(damage) * FLAMEBOUND_TAKEN);
-    }
-
-private:
-    void AshenEcho()
-    {
-        std::vector<ObjectGuid> living;
-        for (ObjectGuid const& guid : _enemies)
-            if (Creature* enemy = instance->GetCreature(guid); enemy && enemy->IsAlive())
-                living.push_back(guid);
-        if (living.empty())
-            return;
-        Creature* target = instance->GetCreature(living[urand(0, uint32(living.size()) - 1)]);
-        float angle = frand(0.0f, 2.0f * float(M_PI));
-        float x = CENTER.GetPositionX() + SPAWN_RADIUS_MIN * std::cos(angle);
-        float y = CENTER.GetPositionY() + SPAWN_RADIUS_MIN * std::sin(angle);
-        TempSummon* echo = instance->SummonCreature(NPC_ASHEN_ECHO, Position(x, y, FloorAt(x, y), angle + float(M_PI)));
-        if (!echo || !target)
-            return;
-        echo->SetFaction(ENEMY_FACTION);
-        echo->SetReactState(REACT_PASSIVE);
-        echo->SetControlled(true, UNIT_STATE_ROOT);
-        echo->SetFacingToObject(target);
-        echo->SetGuidValue(UNIT_FIELD_CHANNEL_OBJECT, target->GetGUID());
-        echo->SetUInt32Value(UNIT_CHANNEL_SPELL, SPELL_ECHO_CHANNEL);
-        _echoes.push_back({ echo->GetGUID(), target->GetGUID(), ECHO_CHANNEL_MS });
-        Announce("An Ashen Echo channels into " + target->GetName() + ": kill or stun it!", true);
-    }
-
-    // Each update: an Echo stunned, silenced, feared or slain is broken; its channel done, its target empowered.
-    void EchoesTick(uint32 diff)
-    {
-        for (std::size_t i = 0; i < _echoes.size();)
-        {
-            Echo& echo = _echoes[i];
-            Creature* source = instance->GetCreature(echo.echo);
-            Creature* target = instance->GetCreature(echo.target);
-            bool broken = !source || !source->IsAlive() || !target || !target->IsAlive()
-                || source->HasAuraType(SPELL_AURA_MOD_STUN) || source->HasAuraType(SPELL_AURA_MOD_SILENCE)
-                || source->HasAuraType(SPELL_AURA_MOD_FEAR) || source->HasAuraType(SPELL_AURA_MOD_CONFUSE);
-            echo.left = echo.left > diff ? echo.left - diff : 0;
-            if (!broken && !echo.left)
-                if (Aura* aura = target->AddAura(SPELL_ASHEN_EMPOWERMENT, target))
-                {
-                    aura->SetMaxDuration(int32(ECHO_BUFF_MS));
-                    aura->SetDuration(int32(ECHO_BUFF_MS));
-                    Announce(target->GetName() + " is empowered by the Ashen Echo!");
-                }
-            if (broken || !echo.left)
-            {
-                if (source)
-                    source->DespawnOrUnsummon(Milliseconds(broken && source->IsAlive() ? 0 : CORPSE_MS));
-                _echoes.erase(_echoes.begin() + i);
-                continue;
-            }
-            ++i;
-        }
-    }
-
-    void DismissEchoes()
-    {
-        for (Echo const& echo : _echoes)
-            if (Creature* source = instance->GetCreature(echo.echo))
-                source->DespawnOrUnsummon();
-        _echoes.clear();
-    }
-
-    // Shackling Chains: two Heroes (two pairs among 4 or more); solo, the Hero and their spot (an arcane ring).
-    void ShacklingChains()
-    {
-        std::vector<Player*> heroes = Living();
-        if (heroes.empty())
-            return;
-        Acore::Containers::RandomShuffle(heroes);
-        if (heroes.size() == 1)
-        {
-            Chain chain;
-            chain.a = heroes[0]->GetGUID();
-            chain.left = CHAINS_MS;
-            chain.point = heroes[0]->GetPosition();
-            heroes[0]->AddAura(SPELL_SHACKLING_CHAINS, heroes[0]);
-            Zone(chain.markers, DECAL_CIRCLE, chain.point, 0.0f, CHAINS_SOLO, DECAL_ARCANE, STYLE_RUNIC);
-            _chains.push_back(chain);
-            Announce("Shackling Chains bind you to this spot: stay within 6 yards of it for 3 sec!", true);
-            return;
-        }
-        std::size_t pairs = heroes.size() >= 4 ? 2 : 1;
-        for (std::size_t i = 0; i < pairs; ++i)
-        {
-            Chain chain;
-            chain.a = heroes[i * 2]->GetGUID();
-            chain.b = heroes[i * 2 + 1]->GetGUID();
-            chain.left = CHAINS_MS;
-            heroes[i * 2]->AddAura(SPELL_SHACKLING_CHAINS, heroes[i * 2]);
-            heroes[i * 2 + 1]->AddAura(SPELL_SHACKLING_CHAINS, heroes[i * 2 + 1]);
-            _chains.push_back(chain);
-            Announce("Shackling Chains bind " + heroes[i * 2]->GetName() + " and " + heroes[i * 2 + 1]->GetName()
-                + ": get within 12 yards of each other for 3 sec!", true);
-        }
-    }
-
-    void ChainsTick()
-    {
-        Unit* source = _chains.empty() ? nullptr : AffixSource();
-        for (std::size_t i = 0; i < _chains.size();)
-        {
-            Chain& chain = _chains[i];
-            Player* a = ObjectAccessor::GetPlayer(instance, chain.a);
-            Player* b = chain.b ? ObjectAccessor::GetPlayer(instance, chain.b) : nullptr;
-            chain.left = chain.left > 1000 ? chain.left - 1000 : 0;
-            bool done = !a || !a->IsAlive() || (chain.b && (!b || !b->IsAlive())) || !chain.left;
-            if (!done)
-            {
-                bool close = b ? a->GetExactDist2d(b) <= CHAINS_APART
-                    : a->GetExactDist2d(chain.point.GetPositionX(), chain.point.GetPositionY()) <= CHAINS_SOLO;
-                chain.togetherMs = close ? chain.togetherMs + 1000 : 0;
-                if (chain.togetherMs >= CHAINS_BREAK_MS)
-                    done = true;
-                else if (!close)
-                {
-                    Burn(source, a, CHAINS_SHARE, SPELL_SHACKLING_CHAINS);
-                    if (b)
-                        Burn(source, b, CHAINS_SHARE, SPELL_SHACKLING_CHAINS);
-                }
-            }
-            if (done)
-            {
-                for (Player* hero : { a, b })
-                    if (hero)
-                        hero->RemoveAurasDueToSpell(SPELL_SHACKLING_CHAINS);
-                DeleteAll(chain.markers);
-                _chains.erase(_chains.begin() + i);
-                continue;
-            }
-            ++i;
-        }
-    }
-
-    void BurningPursuit()
-    {
-        std::vector<Creature*> fighters = Fighters();
-        std::vector<Player*> heroes = Living();
-        if (fighters.empty() || heroes.empty())
-            return;
-        Creature* hunter = fighters[urand(0, uint32(fighters.size()) - 1)];
-        Player* prey = heroes[urand(0, uint32(heroes.size()) - 1)];
-        hunter->GetThreatMgr().FixateTarget(prey);
-        if (hunter->AI())
-            hunter->AI()->AttackStart(prey);
-        if (Aura* aura = hunter->AddAura(SPELL_BURNING_PURSUIT, hunter))
-        {
-            aura->SetMaxDuration(int32(PURSUIT_MS));
-            aura->SetDuration(int32(PURSUIT_MS));
-        }
-        _pursuers[hunter->GetGUID()] = _runMs + PURSUIT_MS;
-        Announce(hunter->GetName() + " hunts " + prey->GetName() + "!", true);
-    }
-
-    void PursuitTick()
-    {
-        for (auto itr = _pursuers.begin(); itr != _pursuers.end();)
-        {
-            Creature* hunter = instance->GetCreature(itr->first);
-            if (hunter && _runMs < itr->second && hunter->IsAlive())
-            {
-                ++itr;
-                continue;
-            }
-            if (hunter)
-            {
-                hunter->GetThreatMgr().ClearFixate();
-                hunter->RemoveAurasDueToSpell(SPELL_BURNING_PURSUIT);
-            }
-            itr = _pursuers.erase(itr);
-        }
-    }
-
-    void CrackedEarth()
-    {
-        float angle = frand(0.0f, 2.0f * float(M_PI));
-        float radius = frand(ARRIVAL_RADIUS + CRACKED_RADIUS, ARENA_RADIUS - CRACKED_RADIUS);
-        float x = CENTER.GetPositionX() + radius * std::cos(angle);
-        float y = CENTER.GetPositionY() + radius * std::sin(angle);
-        Crack crack;
-        crack.at = Position(x, y, FloorAt(x, y));
-        _cracks.push_back(crack);
-        Blast blast;
-        blast.at = crack.at;
-        blast.radius = CRACKED_RADIUS;
-        blast.share = CRACKED_SHARE;
-        blast.ms = Spaced(CRACKED_DELAY_MS);
-        blast.crack = int32(_cracks.size() - 1);
-        Telegraph(blast);
-        _blasts.push_back(blast);
-        Announce("Cracked Earth: the ground splits, get out of the marked ring! It freezes over for 25 sec.", true);
-    }
-
-    // The cracked ground after it erupts: 30% slower on it for 10 sec; then gone.
-    void CracksTick()
-    {
-        for (Crack& crack : _cracks)
-        {
-            if (!crack.until || crack.done)
-                continue;
-            if (_runMs >= crack.until)
-            {
-                crack.done = true;
-                for (ObjectGuid const& guid : crack.markers)
-                    if (GameObject* marker = instance->GetGameObject(guid))
-                        marker->Delete();
+                DeleteAll(hazard.shape.markers);
+                _hazards.erase(_hazards.begin() + i);
                 continue;
             }
             for (Player* hero : Living())
-                if (hero->GetExactDist2d(crack.at.GetPositionX(), crack.at.GetPositionY()) <= CRACKED_RADIUS)
-                    if (Aura* aura = hero->AddAura(SPELL_CRACKED_EARTH, hero))
-                        if (AuraEffect* slow = aura->GetEffect(EFFECT_0))
-                            slow->ChangeAmount(CRACKED_SLOW);
+                if (InShape(hazard.shape, hazard.at, hero)
+                    && std::abs(hero->GetPositionZ() - hazard.at.GetPositionZ()) <= 6.0f)
+                    Burn(source, hero, hazard.share, hazard.log);
+            ++i;
         }
-        if (std::all_of(_cracks.begin(), _cracks.end(), [](Crack const& c) { return c.done; })
-            && std::none_of(_blasts.begin(), _blasts.end(), [](Blast const& b) { return b.crack >= 0; }))
-            _cracks.clear();
     }
 
+    // Molten Ground: one Hero (two of 4 or more), none already marked or standing in a pool: a pool where they
+    // stand as the mark ends (MarksTick).
     void MoltenGround()
     {
-        std::vector<Player*> heroes = Living();
+        std::vector<Player*> heroes;
+        for (Player* hero : Living())
+            if (!InPool(hero) && !Marked(hero, AFFIX_MOLTEN_GROUND))
+                heroes.push_back(hero);
         Acore::Containers::RandomShuffle(heroes);
-        std::stable_sort(heroes.begin(), heroes.end(), [this](Player* a, Player* b)
+        std::size_t count = Living().size() >= 4 ? 2 : 1;
+        for (std::size_t i = 0; i < heroes.size() && i < count; ++i)
         {
-            return !_moltenLast.count(a->GetGUID()) && _moltenLast.count(b->GetGUID());
-        });
-        if (heroes.size() > MOLTEN_TARGETS)
-            heroes.resize(MOLTEN_TARGETS);
-        _moltenLast.clear();
-        uint32 ms = Spaced(MOLTEN_DELAY_MS);
-        for (Player* hero : heroes)
-        {
-            _moltenLast.insert(hero->GetGUID());
-            Blast blast;
-            blast.at = hero->GetPosition();
-            blast.radius = MOLTEN_RADIUS;
-            blast.share = MOLTEN_SHARE;
-            blast.ms = ms;
-            blast.pool = true;
-            Telegraph(blast);
-            _blasts.push_back(blast);
+            Debuff(heroes[i], AFFIX_MOLTEN_GROUND, MOLTEN_MARK_MS);
+            _marks.push_back({ heroes[i]->GetGUID(), AFFIX_MOLTEN_GROUND, _runMs + MOLTEN_MARK_MS });
+            Announce("Molten Ground marks " + heroes[i]->GetName() + ": take the lava pool to the edge!", true);
         }
-        if (!heroes.empty())
-            Announce("Molten Ground: the floor erupts under you, move!");
+    }
+
+    // Burning Trail: one Hero (two of 4 or more) for 8 sec, scorching the ground under them each second (TrailsTick).
+    void BurningTrail()
+    {
+        std::vector<Player*> heroes;
+        for (Player* hero : Living())
+            if (!Marked(hero, AFFIX_BURNING_TRAIL))
+                heroes.push_back(hero);
+        Acore::Containers::RandomShuffle(heroes);
+        std::size_t count = Living().size() >= 4 ? 2 : 1;
+        for (std::size_t i = 0; i < heroes.size() && i < count; ++i)
+        {
+            Debuff(heroes[i], AFFIX_BURNING_TRAIL, TRAIL_MS);
+            _marks.push_back({ heroes[i]->GetGUID(), AFFIX_BURNING_TRAIL, _runMs + TRAIL_MS });
+            Announce("Burning Trail on " + heroes[i]->GetName() + ": lead the fire where no one needs to stand!",
+                true);
+        }
+    }
+
+    // Each update: the marks run out (Molten Ground's pool forms where its Hero stands).
+    void MarksTick()
+    {
+        for (std::size_t i = 0; i < _marks.size();)
+        {
+            Mark const& mark = _marks[i];
+            if (_runMs < mark.until)
+            {
+                ++i;
+                continue;
+            }
+            if (mark.affix == AFFIX_MOLTEN_GROUND)
+                if (Player* hero = ObjectAccessor::GetPlayer(instance, mark.hero); hero && hero->IsAlive())
+                    LayPool(hero->GetPosition(), MOLTEN_RADIUS, MOLTEN_SHARE, MOLTEN_POOL_MS, false, POOL_MOLTEN);
+            _marks.erase(_marks.begin() + i);
+        }
+    }
+
+    // Each second: scorched ground under each Hero leaving a Burning Trail (not on a patch already there).
+    void TrailsTick()
+    {
+        for (Mark const& mark : _marks)
+        {
+            if (mark.affix != AFFIX_BURNING_TRAIL)
+                continue;
+            Player* hero = ObjectAccessor::GetPlayer(instance, mark.hero);
+            if (!hero || !hero->IsAlive())
+                continue;
+            Position at = hero->GetPosition();
+            if (std::none_of(_pools.begin(), _pools.end(), [&at](Pool const& pool)
+                { return pool.kind == POOL_TRAIL && pool.at.GetExactDist2d(&at) < TRAIL_RADIUS; }))
+                LayPool(at, TRAIL_RADIUS, TRAIL_SHARE, 0, false, POOL_TRAIL);
+        }
     }
 
     void PoolsTick()
@@ -8491,61 +8284,535 @@ private:
                 _pools.erase(_pools.begin() + i);
                 continue;
             }
+            uint32 log = pool.kind == POOL_MOLTEN ? SpellOf(AFFIX_MOLTEN_GROUND)
+                : pool.kind == POOL_TRAIL ? SpellOf(AFFIX_BURNING_TRAIL)
+                : pool.kind == POOL_CRATER ? SpellOf(AFFIX_SHATTERED_GROUND) : SPELL_ERUPTION_LOG;
             for (Player* hero : Living())
                 if (hero->GetExactDist2d(pool.at.GetPositionX(), pool.at.GetPositionY()) <= pool.radius
                     && std::abs(hero->GetPositionZ() - pool.at.GetPositionZ()) <= 6.0f)
-                    Burn(source, hero, pool.share, SPELL_ERUPTION_LOG);
+                    Burn(source, hero, pool.share, log);
             ++i;
         }
     }
 
-    // Cinder Winds: a lane across the arena (a third of it off the middle at most), blasted after its warning; it
-    // slows those in it and leaves a wall of fire there (Detonate).
-    void CinderWinds()
+    // A path across the arena from near the wall (a third of it off the middle at most), `reach` yards each side of
+    // the middle.
+    Storm StormPath(float reach)
     {
         float angle = frand(0.0f, 2.0f * float(M_PI));
-        float offset = frand(-WINDS_OFFSET, WINDS_OFFSET);
+        float offset = frand(-ARENA_RADIUS / 3.0f, ARENA_RADIUS / 3.0f);
         float across = angle + float(M_PI) / 2.0f;
-        float cx = CENTER.GetPositionX() + offset * std::cos(across), cy = CENTER.GetPositionY() + offset
-            * std::sin(across);
-        float sx = cx - ARENA_RADIUS * std::cos(angle), sy = cy - ARENA_RADIUS * std::sin(angle);
-        Blast blast = Circle(Position(sx, sy, CENTER.GetPositionZ()), WINDS_HALF_WIDTH, WINDS_SHARE);
-        blast.shape = SHAPE_LINE;
-        blast.facing = angle;
-        blast.length = ARENA_RADIUS * 2.0f;
-        blast.wind = true;
-        blast.style = STYLE_SWIRL;
-        blast.log = SPELL_CINDER_WINDS;
-        blast.ms = Spaced(WINDS_WARNING_MS);
-        Telegraph(blast);
-        _blasts.push_back(blast);
-        Announce("Cinder Winds: a burning wind gathers, get out of its lane!", true);
+        float cx = CENTER.GetPositionX() + offset * std::cos(across);
+        float cy = CENTER.GetPositionY() + offset * std::sin(across);
+        Storm storm;
+        storm.from = Position(cx - reach * std::cos(angle), cy - reach * std::sin(angle), CENTER.GetPositionZ());
+        storm.facing = angle;
+        storm.length = reach * 2.0f;
+        return storm;
     }
 
-    // The walls of fire: 5% a second to those in them, until they burn out.
-    void WindsTick()
+    // Inferno: a firestorm crossing the arena along its marked path (StormsTick).
+    void Inferno()
     {
-        Unit* source = _winds.empty() ? nullptr : AffixSource();
-        for (std::size_t i = 0; i < _winds.size();)
+        Storm storm = StormPath(ARENA_RADIUS - 4.0f);
+        storm.startAt = _runMs + INFERNO_WARN_MS;
+        storm.affix = AFFIX_INFERNO;
+        storm.halfWidth = INFERNO_RADIUS;
+        storm.depth = INFERNO_RADIUS;
+        storm.speed = INFERNO_SPEED;
+        storm.share = INFERNO_SHARE;
+        storm.knock = INFERNO_KNOCK;
+        ZoneLine(storm.markers, storm.from, storm.facing, storm.length, INFERNO_RADIUS, DECAL_DANGER, STYLE_SWIRL);
+        _storms.push_back(storm);
+        Announce("Inferno: a firestorm gathers at the wall, keep clear of its path!", true);
+    }
+
+    // Stampede: one of the four gates rattles; its war beast charges straight across 5 sec later.
+    void Stampede()
+    {
+        float gate = float(urand(0, 3)) * float(M_PI) / 2.0f;
+        float reach = ARENA_RADIUS - 2.0f;
+        Storm storm;
+        storm.from = Position(CENTER.GetPositionX() + reach * std::cos(gate),
+            CENTER.GetPositionY() + reach * std::sin(gate), CENTER.GetPositionZ());
+        storm.facing = Position::NormalizeOrientation(gate + float(M_PI));
+        storm.length = reach * 2.0f;
+        storm.startAt = _runMs + STAMPEDE_WARN_MS;
+        storm.affix = AFFIX_STAMPEDE;
+        storm.halfWidth = STAMPEDE_HALF_WIDTH;
+        storm.depth = 3.0f;
+        storm.speed = STAMPEDE_SPEED;
+        storm.share = STAMPEDE_SHARE;
+        storm.knock = STAMPEDE_KNOCK;
+        storm.physical = true;
+        ZoneLine(storm.markers, storm.from, storm.facing, storm.length, STAMPEDE_HALF_WIDTH, DECAL_DANGER,
+            STYLE_HAZARD);
+        Position at(storm.from.GetPositionX(), storm.from.GetPositionY(),
+            FloorAt(storm.from.GetPositionX(), storm.from.GetPositionY()), storm.facing);
+        if (TempSummon* beast = instance->SummonCreature(NPC_WAR_BEAST, at))
         {
-            Wind const& wind = _winds[i];
-            if (_runMs >= wind.until)
+            beast->SetFaction(35);
+            beast->SetReactState(REACT_PASSIVE);
+            beast->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
+            beast->HandleEmoteCommand(EMOTE_ONESHOT_ROAR);
+            storm.beast = beast->GetGUID();
+        }
+        _storms.push_back(storm);
+        Announce("Stampede: a gate rattles, a war beast will charge down the marked lane!", true);
+    }
+
+    // Each update: the firestorms and war beasts on their way, each Hero in their path struck once (and knocked
+    // aside, away from the path).
+    void StormsTick(uint32 diff)
+    {
+        for (std::size_t i = 0; i < _storms.size();)
+        {
+            Storm& storm = _storms[i];
+            if (_runMs < storm.startAt)
             {
-                DeleteAll(wind.markers);
-                _winds.erase(_winds.begin() + i);
+                ++i;
                 continue;
             }
-            float c = std::cos(wind.angle), sn = std::sin(wind.angle);
+            float c = std::cos(storm.facing), s = std::sin(storm.facing);
+            float along = float(_runMs - storm.startAt) / 1000.0f * storm.speed;
+            Creature* beast = storm.beast ? instance->GetCreature(storm.beast) : nullptr;
+            if (beast && !storm.running)
+            {
+                storm.running = true;
+                float ex = storm.from.GetPositionX() + storm.length * c;
+                float ey = storm.from.GetPositionY() + storm.length * s;
+                beast->SetSpeedRate(MOVE_RUN, storm.speed / 7.0f);
+                beast->GetMotionMaster()->MovePoint(0, ex, ey, FloorAt(ex, ey));
+            }
+            if (along > storm.length)
+            {
+                DeleteAll(storm.markers);
+                if (beast)
+                    beast->DespawnOrUnsummon();
+                _storms.erase(_storms.begin() + i);
+                continue;
+            }
+            float x = storm.from.GetPositionX() + along * c, y = storm.from.GetPositionY() + along * s;
+            Position at(x, y, FloorAt(x, y));
+            storm.lookMs += diff;
+            if (!beast && storm.lookMs >= 300 && at.GetExactDist2d(&CENTER) <= ARENA_RADIUS)
+            {
+                storm.lookMs = 0;
+                Look(at, SPELL_EXPLOSION_SMALL);
+            }
+            float back = std::max(0.0f, storm.last) - storm.depth, ahead = along + storm.depth;
+            storm.last = along;
+            Unit* source = AffixSource();
             for (Player* hero : Living())
             {
-                float dx = hero->GetPositionX() - wind.from.GetPositionX();
-                float dy = hero->GetPositionY() - wind.from.GetPositionY();
-                if (std::abs(-dx * sn + dy * c) <= WINDS_HALF_WIDTH)
-                    Burn(source, hero, FIREWALL_SHARE, SPELL_CINDER_WINDS);
+                float dx = hero->GetPositionX() - storm.from.GetPositionX();
+                float dy = hero->GetPositionY() - storm.from.GetPositionY();
+                float onPath = dx * c + dy * s, side = -dx * s + dy * c;
+                if (onPath < back || onPath > ahead || std::fabs(side) > storm.halfWidth
+                    || std::abs(hero->GetPositionZ() - at.GetPositionZ()) > 6.0f
+                    || !storm.struck.insert(hero->GetGUID()).second)
+                    continue;
+                PartyHurt(source, hero, storm.share, storm.physical ? SPELL_SCHOOL_MASK_NORMAL
+                    : SPELL_SCHOOL_MASK_FIRE, SpellOf(storm.affix));
+                if (hero->IsAlive() && !IsProtected(hero))
+                {
+                    float away = storm.facing + (side >= 0.0f ? float(M_PI) : -float(M_PI)) / 2.0f;
+                    hero->KnockbackFrom(hero->GetPositionX() - 2.0f * std::cos(away),
+                        hero->GetPositionY() - 2.0f * std::sin(away), storm.knock, KNOCK_UP);
+                }
             }
             ++i;
         }
     }
+
+    // Vengeful: a ghost (two among 4 or more) rising at least 15 yd from the Hero it hunts, never two on a Hero.
+    void Vengeful()
+    {
+        std::vector<Player*> heroes;
+        for (Player* hero : Living())
+            if (std::none_of(_ghosts.begin(), _ghosts.end(),
+                [hero](Ghost const& g) { return g.target == hero->GetGUID(); }))
+                heroes.push_back(hero);
+        Acore::Containers::RandomShuffle(heroes);
+        std::size_t count = Living().size() >= 4 ? 2 : 1;
+        for (std::size_t i = 0; i < heroes.size() && i < count; ++i)
+        {
+            Player* prey = heroes[i];
+            std::optional<Position> at = FreeSpot(4.0f, 5.0f, 15.0f, { prey->GetPosition() });
+            if (!at)
+                continue;
+            at->SetOrientation(at->GetAbsoluteAngle(prey));
+            TempSummon* ghost = instance->SummonCreature(NPC_VENGEFUL_GHOST, *at);
+            if (!ghost)
+                continue;
+            Enemy* own = ghost->CustomData.GetDefault<Enemy>("titan_firepit");
+            own->health = WaveHealth(_wave, _groupSize) * VENGEFUL_HEALTH;
+            own->wave = _wave;
+            ghost->SetFaction(ENEMY_FACTION);
+            ghost->SetReactState(REACT_PASSIVE);
+            DungeonScaling::ApplyHealth(ghost);
+            ghost->SetFullHealth();
+            ghost->SetWalk(false);
+            ghost->SetSpeedRate(MOVE_RUN, VENGEFUL_SPEED);
+            ghost->GetMotionMaster()->MoveFollow(prey, 0.0f, 0.0f);
+            Debuff(prey, AFFIX_VENGEFUL, VENGEFUL_MS);
+            _ghosts.push_back({ ghost->GetGUID(), prey->GetGUID(), _runMs + VENGEFUL_MS });
+            Announce("A vengeful ghost rises and hunts " + prey->GetName() + ": slow it, stun it or kill it!", true);
+        }
+    }
+
+    // Each update: a ghost reaching its Hero (not held) strikes and is gone; its 10 sec over, it fades.
+    void GhostsTick()
+    {
+        for (std::size_t i = 0; i < _ghosts.size();)
+        {
+            Ghost const& g = _ghosts[i];
+            Creature* ghost = instance->GetCreature(g.ghost);
+            Player* prey = ObjectAccessor::GetPlayer(instance, g.target);
+            bool gone = !ghost || !ghost->IsAlive() || !prey || !prey->IsAlive() || _runMs >= g.until;
+            bool held = ghost && (ghost->HasUnitState(UNIT_STATE_STUNNED) || ghost->HasUnitState(UNIT_STATE_ROOT)
+                || ghost->HasUnitState(UNIT_STATE_CONFUSED) || ghost->HasUnitState(UNIT_STATE_FLEEING));
+            if (!gone && !held && ghost->GetExactDist2d(prey) <= VENGEFUL_REACH)
+            {
+                PartyHurt(ghost, prey, VENGEFUL_SHARE, SPELL_SCHOOL_MASK_SHADOW, SpellOf(AFFIX_VENGEFUL));
+                gone = true;
+            }
+            else if (!gone && !held
+                && ghost->GetMotionMaster()->GetCurrentMovementGeneratorType() != FOLLOW_MOTION_TYPE)
+                ghost->GetMotionMaster()->MoveFollow(prey, 0.0f, 0.0f);
+            if (gone)
+            {
+                if (prey)
+                    prey->RemoveAurasDueToSpell(SpellOf(AFFIX_VENGEFUL));
+                if (ghost)
+                    ghost->DespawnOrUnsummon(Milliseconds(ghost->IsAlive() ? 0 : CORPSE_MS));
+                _ghosts.erase(_ghosts.begin() + i);
+                continue;
+            }
+            ++i;
+        }
+    }
+
+    void DismissGhosts()
+    {
+        for (Ghost const& g : _ghosts)
+        {
+            if (Creature* ghost = instance->GetCreature(g.ghost))
+                ghost->DespawnOrUnsummon();
+            if (Player* prey = ObjectAccessor::GetPlayer(instance, g.target))
+                prey->RemoveAurasDueToSpell(SpellOf(AFFIX_VENGEFUL));
+        }
+        _ghosts.clear();
+    }
+
+    // The wave cleared: its ghosts go, its Burning Trails' ground goes out.
+    void WaveAffixesEnd()
+    {
+        for (auto it = _pools.begin(); it != _pools.end();)
+        {
+            if (it->kind != POOL_TRAIL)
+            {
+                ++it;
+                continue;
+            }
+            DeleteAll(it->markers);
+            it = _pools.erase(it);
+        }
+        if (!_ghosts.empty())
+            DismissGhosts();
+    }
+
+    // Blazing Winds: 3 sec warned, then 8 sec of burning on every Hero (BlazingTick).
+    void BlazingWinds()
+    {
+        _blazingAt = _runMs + BLAZING_WARN_MS;
+        _blazingTicks = BLAZING_MS / 1000;
+        Announce("Blazing Winds rise: in 3 sec everyone burns for 8 sec, heal up!", true);
+    }
+
+    void BlazingTick()
+    {
+        if (!_blazingTicks || _runMs < _blazingAt)
+            return;
+        bool first = _blazingTicks == BLAZING_MS / 1000;
+        Unit* source = AffixSource();
+        for (Player* hero : Living())
+        {
+            if (first)
+                Debuff(hero, AFFIX_BLAZING_WINDS, BLAZING_MS);
+            Burn(source, hero, BLAZING_SHARE, SpellOf(AFFIX_BLAZING_WINDS));
+        }
+        --_blazingTicks;
+    }
+
+    // Eruption: a quarter of the ring (from any side), warned, then burning 15 sec (AffixLanded).
+    void Eruption()
+    {
+        Blast blast;
+        blast.at = CENTER;
+        blast.radius = ARENA_RADIUS;
+        blast.shape = SHAPE_SECTOR;
+        blast.facing = frand(0.0f, 2.0f * float(M_PI));
+        blast.halfArc = float(M_PI) / 4.0f;
+        blast.share = SECTION_SHARE;
+        blast.ms = Spaced(SECTION_WARN_MS);
+        blast.affix = AFFIX_ERUPTION;
+        blast.log = SpellOf(AFFIX_ERUPTION);
+        blast.exact = true;
+        Telegraph(blast);
+        _blasts.push_back(blast);
+        Announce("Eruption: a quarter of the ring is closing off, get out of it!", true);
+    }
+
+    // Falling Debris: a circle under every Hero and three more apart; rubble where each lands (AffixLanded).
+    void FallingDebris()
+    {
+        std::vector<Position> spots;
+        for (Player* hero : Living())
+            spots.push_back(hero->GetPosition());
+        std::size_t under = spots.size();
+        while (spots.size() < under + DEBRIS_EXTRA)
+        {
+            std::optional<Position> at = FreeSpot(DEBRIS_RADIUS, 5.0f, DEBRIS_APART, spots);
+            if (!at)
+                break;
+            spots.push_back(*at);
+        }
+        uint32 ms = Spaced(DEBRIS_WARN_MS);
+        for (Position const& at : spots)
+        {
+            Blast blast = Circle(at, DEBRIS_RADIUS, DEBRIS_SHARE);
+            blast.ms = ms;
+            blast.affix = AFFIX_FALLING_DEBRIS;
+            blast.log = SpellOf(AFFIX_FALLING_DEBRIS);
+            blast.exact = true;
+            Telegraph(blast);
+            _blasts.push_back(blast);
+        }
+        Announce("Falling Debris: burning wreckage is coming down, get out of the circles!", true);
+    }
+
+    void RubbleTick()
+    {
+        for (auto it = _rubble.begin(); it != _rubble.end();)
+        {
+            if (_runMs < it->second)
+            {
+                ++it;
+                continue;
+            }
+            if (GameObject* rubble = instance->GetGameObject(it->first))
+                rubble->Delete();
+            it = _rubble.erase(it);
+        }
+    }
+
+    // Ashen Winds: embers drift the gust's way for 5 sec (three harmless lanes across the arena), then it blows
+    // for 6 sec (GustTick).
+    void AshenWinds()
+    {
+        _gustFacing = frand(0.0f, 2.0f * float(M_PI));
+        _gustAt = _runMs + ASHEN_WARN_MS;
+        _gustUntil = _gustAt + ASHEN_MS;
+        _gustNextMs = _gustAt;
+        float c = std::cos(_gustFacing), s = std::sin(_gustFacing);
+        for (float offset : { -ARENA_RADIUS / 2.5f, 0.0f, ARENA_RADIUS / 2.5f })
+        {
+            float x = CENTER.GetPositionX() - ARENA_RADIUS * c - offset * s;
+            float y = CENTER.GetPositionY() - ARENA_RADIUS * s + offset * c;
+            Blast embers = Circle(Position(x, y, CENTER.GetPositionZ()), 1.5f, 0.0f);
+            embers.shape = SHAPE_LINE;
+            embers.facing = _gustFacing;
+            embers.length = ARENA_RADIUS * 2.0f;
+            embers.harmless = true;
+            embers.colour = DECAL_ARCANE;
+            embers.style = STYLE_SWIRL;
+            embers.ms = ASHEN_WARN_MS;
+            embers.minor = true;
+            Telegraph(embers);
+            _blasts.push_back(embers);
+        }
+        Announce("Ashen Winds: embers drift across the arena, a gust follows them in 5 sec. Brace!", true);
+    }
+
+    // Each update while it blows: a push a second on every Hero, the gust's way (a short hop: they can run against
+    // it).
+    void GustTick()
+    {
+        if (!_gustUntil || _runMs < _gustNextMs)
+            return;
+        if (_runMs >= _gustUntil)
+        {
+            _gustUntil = 0;
+            return;
+        }
+        bool first = _gustNextMs == _gustAt;
+        _gustNextMs += 1000;
+        float c = std::cos(_gustFacing), s = std::sin(_gustFacing);
+        for (Player* hero : Living())
+        {
+            if (IsProtected(hero))
+                continue;
+            if (first)
+                Debuff(hero, AFFIX_ASHEN_WINDS, ASHEN_MS);
+            hero->KnockbackFrom(hero->GetPositionX() - 2.0f * c, hero->GetPositionY() - 2.0f * s, ASHEN_PUSH,
+                ASHEN_LIFT);
+        }
+    }
+
+    // Rupture: the ring cut in thirds, each erupting in turn (one way round), 2 sec apart.
+    void Rupture()
+    {
+        float first = frand(0.0f, 2.0f * float(M_PI));
+        float turn = urand(0, 1) ? 1.0f : -1.0f;
+        uint32 ms = Spaced(SPLIT_FIRST_MS);
+        for (uint32 i = 0; i < 3; ++i)
+        {
+            Blast blast;
+            blast.at = CENTER;
+            blast.radius = ARENA_RADIUS;
+            blast.shape = SHAPE_SECTOR;
+            blast.facing = Position::NormalizeOrientation(first + turn * float(i) * 2.0f * float(M_PI) / 3.0f);
+            blast.halfArc = float(M_PI) / 3.0f;
+            blast.share = SPLIT_SHARE;
+            blast.ms = ms + i * SPLIT_STEP_MS;
+            blast.affix = AFFIX_RUPTURE;
+            blast.log = SpellOf(AFFIX_RUPTURE);
+            blast.exact = true;
+            Telegraph(blast);
+            _blasts.push_back(blast);
+        }
+        Announce("Rupture: the floor cracks in three and erupts in turn, step into the part that has gone off!", true);
+    }
+
+    // Marked for Destruction: a large circle under one Hero; its blast shared among everyone in it (Detonate's soak).
+    void MarkedForDestruction()
+    {
+        std::vector<Player*> heroes = Living();
+        if (heroes.empty())
+            return;
+        Player* hero = heroes[urand(0, uint32(heroes.size()) - 1)];
+        Blast blast = Circle(hero->GetPosition(), MARKED_RADIUS, 0.0f);
+        blast.soak = heroes.size() == 1 ? MARKED_SOLO : MARKED_SHARE;
+        blast.soakName = "Marked for Destruction";
+        blast.colour = DECAL_SAFE;
+        blast.ms = Spaced(MARKED_WARN_MS);
+        blast.affix = AFFIX_MARKED;
+        blast.log = SpellOf(AFFIX_MARKED);
+        Telegraph(blast);
+        _blasts.push_back(blast);
+        Debuff(hero, AFFIX_MARKED, MARKED_WARN_MS);
+        Announce(heroes.size() == 1 ? "Marked for Destruction: stand in the circle and take it, brace!"
+            : "Marked for Destruction under " + hero->GetName() + ": stand in the circle together to share it!", true);
+    }
+
+    // Soul Tethers (two Heroes or more): one pair (two among 4 or more) for 8 sec (TethersTick).
+    void SoulTethers()
+    {
+        std::vector<Player*> heroes = Living();
+        if (heroes.size() < 2)
+            return;
+        Acore::Containers::RandomShuffle(heroes);
+        std::size_t pairs = heroes.size() >= 4 ? 2 : 1;
+        for (std::size_t i = 0; i < pairs; ++i)
+        {
+            Player* a = heroes[i * 2];
+            Player* b = heroes[i * 2 + 1];
+            Debuff(a, AFFIX_SOUL_TETHERS, TETHER_MS);
+            Debuff(b, AFFIX_SOUL_TETHERS, TETHER_MS);
+            _tethers.push_back({ a->GetGUID(), b->GetGUID(), _runMs + TETHER_MS });
+            Announce("Soul Tethers bind " + a->GetName() + " and " + b->GetName() + ": stay within 10 yards!", true);
+        }
+    }
+
+    void TethersTick()
+    {
+        Unit* source = _tethers.empty() ? nullptr : AffixSource();
+        for (std::size_t i = 0; i < _tethers.size();)
+        {
+            Tether const& tether = _tethers[i];
+            Player* a = ObjectAccessor::GetPlayer(instance, tether.a);
+            Player* b = ObjectAccessor::GetPlayer(instance, tether.b);
+            if (!a || !b || !a->IsAlive() || !b->IsAlive() || _runMs >= tether.until)
+            {
+                for (Player* hero : { a, b })
+                    if (hero)
+                        hero->RemoveAurasDueToSpell(SpellOf(AFFIX_SOUL_TETHERS));
+                _tethers.erase(_tethers.begin() + i);
+                continue;
+            }
+            if (a->GetExactDist2d(b) > TETHER_APART)
+                for (Player* hero : { a, b })
+                    PartyHurt(source, hero, TETHER_SHARE, SPELL_SCHOOL_MASK_SHADOW, SpellOf(AFFIX_SOUL_TETHERS));
+            ++i;
+        }
+    }
+
+    // Flame Jets: three of the eight vents (four among 4 or more), never the last ones again, a stream each to the
+    // revival ring; it ignites, then burns 6 sec (AffixLanded).
+    void FlameJets()
+    {
+        std::vector<uint8> vents;
+        for (uint8 vent = 0; vent < JETS_VENTS; ++vent)
+            if (std::find(_lastVents.begin(), _lastVents.end(), vent) == _lastVents.end())
+                vents.push_back(vent);
+        Acore::Containers::RandomShuffle(vents);
+        vents.resize(std::min<std::size_t>(vents.size(), Living().size() >= 4 ? 4 : 3));
+        _lastVents = vents;
+        uint32 ms = Spaced(JETS_WARN_MS);
+        float wall = ARENA_RADIUS - 1.0f;
+        for (uint8 vent : vents)
+        {
+            float angle = (float(vent) + 0.5f) * 2.0f * float(M_PI) / float(JETS_VENTS);
+            Position from(CENTER.GetPositionX() + wall * std::cos(angle),
+                CENTER.GetPositionY() + wall * std::sin(angle), CENTER.GetPositionZ());
+            Blast blast = Circle(from, JETS_HALF_WIDTH, JETS_SHARE);
+            blast.shape = SHAPE_LINE;
+            blast.facing = Position::NormalizeOrientation(angle + float(M_PI));
+            blast.length = wall - ARRIVAL_RADIUS;
+            blast.ms = ms;
+            blast.affix = AFFIX_FLAME_JETS;
+            blast.log = SpellOf(AFFIX_FLAME_JETS);
+            blast.exact = true;
+            Telegraph(blast);
+            _blasts.push_back(blast);
+        }
+        Announce("Flame Jets: vents glow on the wall, stay out of their streams!");
+    }
+
+    // Shattered Ground: a large circle (under a Hero, when one stands where a crater may lie) cracks, then collapses
+    // into a burning crater (AffixLanded).
+    void ShatteredGround()
+    {
+        std::vector<Player*> heroes = Living();
+        Acore::Containers::RandomShuffle(heroes);
+        std::optional<Position> at;
+        for (Player* hero : heroes)
+        {
+            float out = hero->GetExactDist2d(&CENTER);
+            if (out > ARRIVAL_RADIUS + SHATTER_RADIUS && out < ARENA_RADIUS - SHATTER_RADIUS / 2.0f)
+            {
+                at = hero->GetPosition();
+                break;
+            }
+        }
+        if (!at)
+            at = FreeSpot(SHATTER_RADIUS, SHATTER_RADIUS, 0.0f, {});
+        if (!at)
+            return;
+        Blast blast = Circle(*at, SHATTER_RADIUS, SHATTER_SHARE);
+        blast.physical = true;
+        blast.ms = Spaced(SHATTER_WARN_MS);
+        blast.affix = AFFIX_SHATTERED_GROUND;
+        blast.log = SpellOf(AFFIX_SHATTERED_GROUND);
+        blast.style = STYLE_CRACKED;
+        blast.exact = true;
+        Telegraph(blast);
+        _blasts.push_back(blast);
+        Announce("Shattered Ground: the floor cracks and is about to collapse, get off it!", true);
+    }
+
+    // ---- The Forgewarden's Searing Brand (a world affix once, his alone now) ---------------------------------
 
     // A Brand on the Hero (none already there): 12 sec, burning harder each second.
     void BrandHero(Player* hero, bool spread)
@@ -8569,20 +8836,6 @@ private:
               "to anyone near you and burns harder every second."
             : "|cffff7f27Searing Brand:|r move 8 yards from where it struck and stay away 3 sec to put it out. It "
               "burns harder every second.");
-    }
-
-    // Searing Brand: one Hero (two among 4 or more), not one already branded.
-    void SearingBrand()
-    {
-        std::vector<Player*> heroes;
-        for (Player* hero : Living())
-            if (std::none_of(_brands.begin(), _brands.end(),
-                [hero](Brand const& b) { return b.hero == hero->GetGUID(); }))
-                heroes.push_back(hero);
-        Acore::Containers::RandomShuffle(heroes);
-        std::size_t count = Living().size() >= 4 ? 2 : 1;
-        for (std::size_t i = 0; i < heroes.size() && i < count; ++i)
-            BrandHero(heroes[i], false);
     }
 
     // Each second: a Brand burns (3%, 1% more each second, 8% at most) and spreads to every Hero within 8 yd; 3 sec
@@ -8639,70 +8892,72 @@ private:
             BrandHero(hero, true);
     }
 
-    // Emberfall: under every Hero and 5 spots apart across the arena; each leaves a pool.
-    void Emberfall()
+public:
+    // Necrotic: an enemy's melee hit on a Hero (a boss's too), a stack at most every 1.5 sec, 7 sec renewed.
+    void Necrotic(Player* hero)
     {
-        std::vector<Position> spots;
-        for (Player* hero : Living())
-            spots.push_back(hero->GetPosition());
-        std::size_t under = spots.size();
-        for (uint32 tries = 0; spots.size() < under + EMBER_SPOTS && tries < 60; ++tries)
-        {
-            float angle = frand(0.0f, 2.0f * float(M_PI)), radius = frand(ARRIVAL_RADIUS + EMBER_RADIUS, EMBER_REACH);
-            float x = CENTER.GetPositionX() + radius * std::cos(angle);
-            float y = CENTER.GetPositionY() + radius * std::sin(angle);
-            Position at(x, y, FloorAt(x, y));
-            if (std::all_of(spots.begin(), spots.end(), [&at](Position const& p) { return p.GetExactDist2d(&at)
-                >= EMBER_APART; }))
-                spots.push_back(at);
-        }
-        uint32 ms = Spaced(EMBER_DELAY_MS);
-        for (Position const& at : spots)
-        {
-            Blast blast;
-            blast.at = at;
-            blast.radius = EMBER_RADIUS;
-            blast.share = EMBER_SHARE;
-            blast.ms = ms;
-            blast.pool = true;
-            blast.poolRadius = EMBER_RADIUS - 1.0f;
-            Telegraph(blast);
-            _blasts.push_back(blast);
-        }
-        Announce("Emberfall: embers rain down on everyone, stay out of the circles!");
+        if (_phase != Phase::RUNNING || !Active(AFFIX_NECROTIC) || IsProtected(hero))
+            return;
+        uint32& next = _necroticAt[hero->GetGUID()];
+        if (_runMs < next)
+            return;
+        next = _runMs + NECROTIC_GATE_MS;
+        Aura* aura = hero->GetAura(SpellOf(AFFIX_NECROTIC));
+        uint8 stacks = aura ? uint8(std::min<uint32>(NECROTIC_MOST, aura->GetStackAmount() + 1u)) : 1;
+        if (!aura)
+            aura = Debuff(hero, AFFIX_NECROTIC, NECROTIC_MS);
+        if (!aura)
+            return;
+        aura->SetStackAmount(stacks);
+        aura->SetMaxDuration(int32(NECROTIC_MS));
+        aura->SetDuration(int32(NECROTIC_MS));
     }
 
+    // Healing on a Hero with Necrotic: 2% less a stack.
+    static void NecroticHeal(Unit* target, uint32& heal)
+    {
+        if (Aura* aura = target->GetAura(SpellOf(AFFIX_NECROTIC)))
+            heal = uint32(float(heal) * std::max(0.0f, 1.0f - NECROTIC_CUT * float(aura->GetStackAmount())));
+    }
+
+private:
     void ClearAffixes()
     {
         for (Pool const& pool : _pools)
             DeleteAll(pool.markers);
-        for (Wind const& wind : _winds)
-            for (ObjectGuid const& guid : wind.markers)
-                if (GameObject* marker = instance->GetGameObject(guid))
-                    marker->Delete();
+        for (Hazard const& hazard : _hazards)
+            DeleteAll(hazard.shape.markers);
+        for (Storm const& storm : _storms)
+        {
+            DeleteAll(storm.markers);
+            if (Creature* beast = storm.beast ? instance->GetCreature(storm.beast) : nullptr)
+                beast->DespawnOrUnsummon();
+        }
+        for (auto const& [guid, until] : _rubble)
+            if (GameObject* rubble = instance->GetGameObject(guid))
+                rubble->Delete();
+        for (Mark const& mark : _marks)
+            if (Player* hero = ObjectAccessor::GetPlayer(instance, mark.hero))
+                hero->RemoveAurasDueToSpell(SpellOf(mark.affix));
         for (Brand const& brand : _brands)
             if (Player* hero = ObjectAccessor::GetPlayer(instance, brand.hero))
                 hero->RemoveAurasDueToSpell(SPELL_SEARING_BRAND);
-        for (Chain const& chain : _chains)
-        {
-            for (ObjectGuid const& guid : { chain.a, chain.b })
-                if (Player* hero = guid ? ObjectAccessor::GetPlayer(instance, guid) : nullptr)
-                    hero->RemoveAurasDueToSpell(SPELL_SHACKLING_CHAINS);
-            DeleteAll(chain.markers);
-        }
-        for (Crack const& crack : _cracks)
-            for (ObjectGuid const& guid : crack.markers)
-                if (GameObject* marker = instance->GetGameObject(guid))
-                    marker->Delete();
-        DismissEchoes();
-        _chains.clear();
-        _cracks.clear();
-        _pursuers.clear();
-        _flameboundWaiting.clear();
-        _volatile = 0;
+        for (Tether const& tether : _tethers)
+            for (ObjectGuid const& guid : { tether.a, tether.b })
+                if (Player* hero = ObjectAccessor::GetPlayer(instance, guid))
+                    hero->RemoveAurasDueToSpell(SpellOf(AFFIX_SOUL_TETHERS));
+        DismissGhosts();
         _pools.clear();
-        _winds.clear();
+        _hazards.clear();
+        _storms.clear();
+        _rubble.clear();
+        _marks.clear();
+        _tethers.clear();
         _brands.clear();
+        _necroticAt.clear();
+        _lastVents.clear();
+        _blazingTicks = 0;
+        _gustUntil = 0;
         _affixes.clear();
         _affixMs.clear();
         if (Creature* source = instance->GetCreature(_affixSource))
@@ -8817,7 +9072,6 @@ private:
             {
                 if (Enemy const* fallen = EnemyOf(enemy); fallen && fallen->hundred)
                     HundredFell();
-                EnemyFell(enemy);
                 AchieveFallen(enemy);
                 enemy->DespawnOrUnsummon(Milliseconds(CORPSE_MS));
                 continue;
@@ -8946,8 +9200,8 @@ private:
                 return;
             }
         }
-        if (clear && !_echoes.empty())
-            DismissEchoes();                        // the Echoes go as the wave clears
+        if (clear)
+            WaveAffixesEnd();                       // the ghosts go and the trails go out as the wave clears
         if (clear && !_breather)
         {
             _breather = true;
@@ -8998,7 +9252,7 @@ private:
             return;
         uint32 wave = HUNDRED_LADDER[_hundredBosses++];
         uint32 entry = BOSSES[(wave / BOSS_EVERY - 1) % std::size(BOSSES)];
-        _queue.push_back({ entry, true, 0, 0, HUNDRED_WAVE });
+        _queue.push_back({ entry, true, 0, HUNDRED_WAVE });
         if (_hundredBosses > 1)
             if (CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry))
             {
@@ -9027,22 +9281,18 @@ private:
     }
 
     // F,<bosses>,<tanks>,<melee>,<ranged>,<casters>,<healers>,<queued>,<badges>: the Enemy Forces tracker (LookOf).
-    // Only the living, hostile enemies the wave's clear needs, each once in its look (the Ashen Echo, web anchors and
-    // spectators never); the reinforcements apart; a badge for the Bolstered.
+    // Only the living, hostile enemies the wave's clear needs, each once in its look (Vengeful's ghosts, web anchors
+    // and spectators never); the reinforcements apart; a badge while Fortified is.
     void SendForces(Player* player)
     {
         uint32 counts[LOOKS] = {};
-        bool bolstered = false;
         for (ObjectGuid const& guid : _enemies)
             if (Creature* enemy = instance->GetCreature(guid); enemy && enemy->IsAlive())
                 if (Enemy* own = EnemyOf(enemy))
-                {
                     ++counts[std::min<uint8>(own->look, LOOKS - 1)];
-                    bolstered |= own->bolster > 0;
-                }
         std::string badges;
-        if (bolstered)
-            badges += "Bolstered";
+        if (Active(AFFIX_FORTIFIED))
+            badges += "Fortified";
         std::string text = "F";
         for (uint32 count : counts)
             text += ',' + std::to_string(count);
@@ -9194,19 +9444,22 @@ private:
     uint32 _timerMs = 0;                            // GrowTimers'
     std::vector<uint8> _affixes;                    // the world affixes active now
     std::map<uint8, uint32> _affixMs;               // each one's next trigger (ms)
-    std::set<ObjectGuid> _moltenLast;               // Molten Ground's last marked
     std::vector<Pool> _pools;
-    std::vector<Wind> _winds;
-    std::vector<Brand> _brands;
+    std::vector<Brand> _brands;                     // the Forgewarden's Searing Brands
+    std::vector<Hazard> _hazards;                   // Eruption's quarters, Flame Jets' streams
+    std::vector<Storm> _storms;                     // Inferno's firestorms, Stampede's beasts
+    std::vector<Mark> _marks;                       // Molten Ground's and Burning Trail's Heroes
+    std::vector<Ghost> _ghosts;                     // Vengeful's
+    std::vector<Tether> _tethers;                   // Soul Tethers'
+    std::vector<std::pair<ObjectGuid, uint32>> _rubble;   // Falling Debris': each one's end (run ms)
+    std::unordered_map<ObjectGuid, uint32> _necroticAt;  // run ms each Hero may take a Necrotic stack again
+    std::vector<uint8> _lastVents;                  // Flame Jets' last (never twice running)
+    uint32 _blazingAt = 0, _blazingTicks = 0;       // Blazing Winds: its first burn (run ms), its burns to come
+    uint32 _gustAt = 0, _gustUntil = 0, _gustNextMs = 0;    // Ashen Winds (run ms; _gustUntil 0: none)
+    float _gustFacing = 0.0f;
     uint32 _secondMs = 0;                           // the affixes' once-a-second work
     ObjectGuid _affixSource;                        // the Firepit itself: what deals the affixes' burns
-    uint32 _volatile = 0;
     std::unordered_map<ObjectGuid, uint32> _controlUntil;   // run ms each caster may lay a control zone again
-    std::vector<ObjectGuid> _flameboundWaiting;
-    std::vector<Echo> _echoes;
-    std::vector<Chain> _chains;
-    std::map<ObjectGuid, uint32> _pursuers;         // Burning Pursuit: run ms each one's fixate ends
-    std::vector<Crack> _cracks;
     Major _major;
     std::vector<Web> _webs;
     uint32 _carnageMs = 0;                          // Marked for Carnage's time left (0: none)
@@ -9667,7 +9920,7 @@ float Firepit::RoleDamageTaken(Player* hero)
 float Firepit::DamageMultiplier(Creature const* creature)
 {
     Enemy const* own = creature ? creature->CustomData.Get<Enemy>("titan_firepit") : nullptr;
-    return own ? own->damage * own->pressure * own->affix : 1.0f;
+    return own ? own->damage * own->pressure : 1.0f;
 }
 
 bool Firepit::IsBoss(Creature const* creature)
@@ -9783,7 +10036,24 @@ class titan_firepit_unit : public UnitScript
 {
 public:
     titan_firepit_unit() : UnitScript("titan_firepit_unit", true, { UNITHOOK_ON_DAMAGE, UNITHOOK_ON_HEAL,
-        UNITHOOK_ON_UNIT_DEATH, UNITHOOK_ON_AURA_APPLY }) { }
+        UNITHOOK_ON_UNIT_DEATH, UNITHOOK_ON_AURA_APPLY, UNITHOOK_MODIFY_HEAL_RECEIVED }) { }
+
+    // Necrotic: an enemy's melee hit (direct damage, never a spell's) on a Hero in a run.
+    uint32 DealDamage(Unit* attacker, Unit* victim, uint32 damage, DamageEffectType type) override
+    {
+        if (type != DIRECT_DAMAGE || !damage || !attacker || !victim || !victim->IsPlayer() || !attacker->ToCreature()
+            || attacker->IsControlledByPlayer())
+            return damage;
+        if (FirepitInstance* run = RunOf(victim->GetMap()))
+            run->Necrotic(victim->ToPlayer());
+        return damage;
+    }
+
+    void ModifyHealReceived(Unit* target, Unit* /*healer*/, uint32& heal, SpellInfo const* /*spell*/) override
+    {
+        if (target && heal && target->IsPlayer() && RunOf(target->GetMap()))
+            FirepitInstance::NecroticHeal(target, heal);
+    }
 
     // A stun or silence a creature put on a Hero some other way than its cast (a script's aura, a proc): gone at once
     // (its time run out: the next update takes it off). A control zone's own stays (landingControl).
@@ -9820,7 +10090,6 @@ public:
         if (Player* player = attacker->GetCharmerOrOwnerPlayerOrPlayerItself(); player && victim->ToCreature())
         {
             run->Unprotect(player);                 // a revived Hero's attack ends their protection
-            run->FlameboundTaken(victim->ToCreature(), damage);
             run->MajorTaken(victim->ToCreature(), damage);
             run->Damage(player, damage);
         }

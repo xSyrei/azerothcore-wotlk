@@ -2,6 +2,39 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-10: The Affix Compendium: sixteen new Firepit affixes
+
+Every Firepit affix has been replaced. The rotation now draws from these sixteen, each with its own icon on the wave
+tracker (hover it to see what it does):
+
+- **Molten Ground:** every 20 sec a Hero is marked; 3 sec later a lava pool forms where they stand and burns for 20
+  sec. Take it to the edge.
+- **Inferno:** every 30 sec a firestorm crosses the arena along a marked path. It burns and knocks you aside.
+- **Vengeful:** every 25 sec a ghost rises and hunts a Hero for 10 sec. It hits hard when it reaches them. Slow it,
+  stun it or kill it.
+- **Burning Trail:** every 24 sec a Hero scorches the ground under them for 8 sec. The fire stays until the wave
+  ends.
+- **Necrotic:** enemy melee attacks (bosses' too) stack a poison: 2% less healing received a stack, 50% at most.
+- **Fortified:** the wave's enemies have 25% more health. Bosses don't.
+- **Blazing Winds:** every 40 sec everyone burns for 8% of their health each second for 8 sec.
+- **Eruption:** every 30 sec a quarter of the ring erupts and keeps burning for 15 sec.
+- **Stampede:** every 28 sec a gate rattles and a war beast charges down the marked lane 5 sec later.
+- **Falling Debris:** every 26 sec burning wreckage lands in marked circles and leaves rubble for 15 sec.
+- **Ashen Winds:** every 35 sec drifting embers show a gust's direction; 5 sec later it pushes everyone across the
+  arena for 6 sec. You can still run against it.
+- **Rupture:** every 32 sec the floor cracks in three and erupts in turn, 2 sec apart, throwing you into the air.
+  Step into the part that has already gone off.
+- **Marked for Destruction:** every 30 sec a large circle appears under a Hero and detonates 5 sec later, its damage
+  split among everyone inside. If nobody is inside, everyone takes damage.
+- **Soul Tethers** (groups only): every 25 sec two Heroes are tethered for 8 sec and burn while more than 10 yards
+  apart.
+- **Flame Jets:** every 22 sec vents on the wall glow, then fire streams toward the middle for 6 sec.
+- **Shattered Ground:** every 26 sec a large area cracks, then collapses into a burning crater for 15 sec. Anyone
+  caught is slowed.
+
+Gone: Cinder Winds, Searing Brand (the Forgewarden still uses it), Emberfall, Bolstering, Cinder Shield, Ashen Echo,
+Volatile Remains, Shackling Chains, Burning Pursuit, Cracked Earth, Vengeful Flame and Flamebound.
+
 ## 2026-12-10: Onyxia reworked, tier sets at item level 130
 
 - **Firepit tier sets start at item level 130.** Every Firepit Tier II tier set piece is now item level 130 at

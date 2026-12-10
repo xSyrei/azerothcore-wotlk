@@ -2665,6 +2665,49 @@ SPELLS += [
 ICONS += ['Spell_Fire_SoulBurn', 'Spell_Fire_Immolation', 'Spell_Fire_Volcano', 'Spell_Fire_Fire', 'Spell_Fire_Flare',
           'INV_Misc_Head_Dragon_Black', 'Spell_Holy_PowerWordBarrier', 'Ability_Druid_Mangle2',
           'Spell_Fire_Fireball02']
+# The Firepit's world affixes, the Affix Compendium's sixteen (src/firepit.cpp's world affixes; 93480-93491 the old
+# pool's, retired): each one's icon ours (icons/spells/Firepit_Affix_*.png, the Firepit tracker's too). A mark on the
+# Heroes it singles out (their effects the server's, but Shattered Ground's slow), Fortified on the enemies it
+# strengthens, the rest the combat log's names for their blows. Not to be dispelled, but Necrotic (a poison).
+DURATION_7S = 165                                   # SpellDuration.dbc
+_AFFIX_SPELLS = [
+    (93981, 'Molten Ground', 'Molten_Ground', DURATION_3S, 'A lava pool forms where you stand in 3 sec: take it to '
+     'the edge of the arena.'),
+    (93982, 'Inferno', 'Inferno', DURATION_2S, 'Struck by a firestorm.'),
+    (93983, 'Vengeful', 'Vengeful', DURATION_10S, 'A vengeful ghost hunts you, striking as it reaches you. Slow it, '
+     'stun it or kill it.'),
+    (93984, 'Burning Trail', 'Burning_Trail', DURATION_8S, 'The ground beneath you scorches every second, burning '
+     'until the wave ends.'),
+    (93985, 'Necrotic', 'Necrotic', DURATION_7S, 'Healing received reduced by 2% a stack.'),
+    (93986, 'Fortified', 'Fortified', DURATION_INFINITE, 'Health increased by 25%.'),
+    (93987, 'Blazing Winds', 'Blazing_Winds', DURATION_8S, 'Burning for 8% of your maximum health every second.'),
+    (93988, 'Eruption', 'Eruption', DURATION_2S, 'Burning in a closed-off section of the ring.'),
+    (93989, 'Stampede', 'Stampede', DURATION_2S, 'Trampled by a war beast.'),
+    (93990, 'Falling Debris', 'Falling_Debris', DURATION_2S, 'Struck by burning wreckage.'),
+    (93991, 'Ashen Winds', 'Ashen_Winds', DURATION_6S, 'A gust drives you across the arena.'),
+    (93992, 'Rupture', 'Rupture', DURATION_2S, 'Thrown into the air by an erupting floor.'),
+    (93993, 'Marked for Destruction', 'Marked_for_Destruction', DURATION_5S, 'A detonation under you in 5 sec, its '
+     'damage shared among everyone in it.'),
+    (93994, 'Soul Tethers', 'Soul_Tethers', DURATION_8S, 'Tethered to another Hero: both of you take Shadow damage '
+     'every second while more than 10 yards apart.'),
+    (93995, 'Flame Jets', 'Flame_Jets', DURATION_2S, 'Struck by a stream of flame.'),
+    (93996, 'Shattered Ground', 'Shattered_Ground', DURATION_3S, 'Movement speed reduced by 40%.'),
+]
+for _id, _name, _icon, _duration, _text in _AFFIX_SPELLS:
+    _icon = 'Firepit_Affix_' + _icon
+    if _id == 93986:
+        SPELLS.append(buff(_id, _name, _icon, _text, _duration, {1: aura(AURA_DUMMY, 25, 0)}))
+        ICONS.append(_icon)
+        continue
+    _school = SHADOW if _id in (93983, 93994) else PHYSICAL if _id in (93989, 93990, 93996) else FIRE
+    _effect = aura(AURA_MOD_DECREASE_SPEED, -40, 0) if _id == 93996 else aura(AURA_DUMMY, 1, 0)
+    _spell = harmful(_id, _name, _icon, _text, _duration, _effect, _school)
+    if _id == 93985:
+        _spell['set']['StackAmount'] = 25
+    else:
+        _spell['set']['Dispel'] = DISPEL_NONE
+    SPELLS.append(_spell)
+    ICONS.append(_icon)
 # Lord Marrowgar, The Bone Tempest (wave 120; src/firepit.cpp's Marrowgar section): Creeping Death (the world affix of
 # a group's fight: its damage the server's), Impaled (a root for as long as the script says), Marked for the Storm (a
 # bait: the server's), his Bone Storm's look on him (Bone Storm's own spin, nothing triggered), Coldflame's look (the
