@@ -2092,6 +2092,14 @@ def sql_columns():
     return re.findall(r'^\s+`(\w+)` (\w+)( unsigned)?', table[:table.index('PRIMARY KEY')], re.M)
 
 
+def sql_text_limits():
+    """spell_dbc's varchar columns' lengths, by column index: a longer text fails the server's import."""
+    schema = (HERE.parents[2] / 'data' / 'sql' / 'base' / 'db_world' / 'spell_dbc.sql').read_text()
+    table = schema[schema.index('CREATE TABLE `spell_dbc`'):]
+    columns = re.findall(r'^\s+`\w+` (\w+)(?:\((\d+)\))?', table[:table.index('PRIMARY KEY')], re.M)
+    return {i: int(size) for i, (kind, size) in enumerate(columns) if kind == 'varchar' and size}
+
+
 def talent_sql(tabs, talents):
     """`talenttab_dbc` and `talent_dbc` rows of the Demon Hunter's trees."""
     tab_ids = [tab[0] for tab in patch_talents.TABS]
@@ -2123,6 +2131,13 @@ def write_sql(spells, path, talent_lines=()):
              f'DELETE FROM `spell_dbc` WHERE `ID` IN ({ids});',
              'INSERT INTO `spell_dbc` VALUES']
     values = []
+    limits = sql_text_limits()
+    too_long = [f"{spell['id']} column {columns[c][0]}: {len(spells.string(spells.rows[spell['id']][c]))} > {size}"
+                for spell in SPELLS for c, size in limits.items()
+                if c in STRING_COLUMNS and len(spells.string(spells.rows[spell['id']][c])) > size]
+    if too_long:
+        raise ValueError('texts too long for spell_dbc (the server would refuse the import):\n  '
+                         + '\n  '.join(too_long))
     for spell in SPELLS:
         row = spells.rows[spell['id']]
         out = []

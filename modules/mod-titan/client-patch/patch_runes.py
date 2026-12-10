@@ -756,13 +756,12 @@ SPELLS += [
      'set': {**HEAL_SET, 'SchoolMask': SHADOW, 'AttributesEx2': 0, 'SpellVisual': 0}},
 
     buff(90950, 'Rune of the Shattered Sun', SUN_ICON,
-         'A sun turns over you, Dawn and Dusk for 8 sec each with a 2 sec Eclipse between them; your first Fire or '
-         'Frost spell raises it. Dawn: your Fire spells deal 25% more, Fireball casts 20% faster, and Fireball and '
-         'Fire Blast sear their target and every enemy within 8 yards for 15% of their hit. Dusk: your Frost spells '
-         'deal 25% more, Frostbolt casts 20% faster, and Frostbolt and Ice Lance strike their target again as '
-         'Moonfrost for 30% of their hit. The first Fire or Frost spell you cast in the Eclipse shatters the sun: '
-         '90% of your spell power to every enemy within 10 yards of its target, and Dawn comes next after a Fire '
-         'spell, Dusk after a Frost one. Fire Blast and Ice Lance push the sun 3 sec on, once each Dawn or Dusk.',
+         'Your first Fire or Frost spell raises a sun: Dawn and Dusk for 8 sec each, a 2 sec Eclipse between. '
+         'Dawn: Fire spells deal 25% more, Fireball casts 20% faster, Fireball and Fire Blast '
+         'sear enemies within 8 yards for 15% of their hit. Dusk: Frost spells deal 25% more, Frostbolt casts 20% '
+         'faster, Frostbolt and Ice Lance strike again for 30%. Your first Fire or Frost spell in the Eclipse '
+         'shatters the sun (90% of your spell power to enemies within 10 yards) and picks what comes next. Fire '
+         'Blast and Ice Lance push the sun 3 sec on, once a phase.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(90953, 'Shatter', 'Spell_Frost_FrostNova', FROSTFIRE),
     look(90954, 'Shatter', 'Spell_Frost_FrostNova', VISUAL_FROST_NOVA),
@@ -1220,12 +1219,11 @@ SPELLS += [
     strike(91258, 'Cleaving Pyre', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
     # Astral Horizon (its third rework).
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
-         'Arcane Barrage becomes Place Star (3 charges, 8 sec each): 50% of your spell power as Arcane damage to its '
-         "target and a Star at the next corner of a triangle around it for 24 sec, up to 3. Each Star fires a bolt "
-         'every 2 sec. Two Stars within 25 yards link with a beam that burns every enemy touching it twice a second; '
-         'three close the Astral Field, burning and slowing every enemy inside. Arcane Blast on an enemy in the Field '
-         'or on a beam makes every Star fire at it. Arcane Explosion within 8 yards of a Star collapses it: a burst '
-         'on every enemy within 10 yards, and a charge back.', DURATION_INFINITE,
+         'Arcane Barrage becomes Place Star (3 charges): 50% of your spell power as Arcane damage and a Star at a '
+         "corner of a triangle around the target for 24 sec, up to 3. Stars fire a bolt every 2 sec; two within 25 "
+         'yards link with a burning beam, three close the Astral Field, burning and slowing enemies inside. Arcane '
+         'Blast on an enemy in the Field or on a beam makes every Star fire at it. Arcane Explosion within 8 yards '
+         'of a Star collapses it: a burst on enemies within 10 yards, and a charge back.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91261, 'Star', HORIZON_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
