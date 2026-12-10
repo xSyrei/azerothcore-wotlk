@@ -1645,21 +1645,29 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   standing.
 - **Lord Marrowgar, The Bone Tempest** (wave 120, always in the Depths; `MarrowTick`, the constants block after
   `LANE_NAMES` in `firepit.cpp` has every number): a scripted 10 min fight on one clock (`_major.fightMs`; the Carnage
-  clock its limit, `MARROW_CLOCK_MS`), health 1.75x a major's (11M alone). Phases at fixed times (`MgTimeline`):
+  clock its limit, `MARROW_CLOCK_MS`), health 3.5x a major's (15M alone). Phases at fixed times (`MgTimeline`):
   Bones of the Fallen (0:00), Bone Storm (2:15), The Graveyard Rises (4:45), The Last Bone Storm (7:30), Nothing
   Remains (9:40: his last cast, 93976; at 10:00 the clock kills every Hero standing). With 4 Heroes or more, **Creeping
   Death** (93972, `Creep`) takes 5% of each Hero's maximum health every 3 sec from 0:03. His rotation (`MgRotation`,
   held while a sequence runs and while a lone Hero is held, `MgHold`): **Bone Slice** (`BoneSlice`, `SliceTick`: a 1.75
-  sec wedge, 70% of a Hero's health alone, split evenly by everyone in it), **Bone Spike Graveyard** (`Graveyard`,
-  `RaiseSpike`: Bone Spikes, 910139, impale a Hero, 1 alone or 2 in a group; the spike stays as an obstacle until
-  broken, `BreakSpike`). **Impaled** (93973, `Impale`, `ImpalesTick`) roots the Hero (4 sec alone, nothing else
-  striking them meanwhile; 6 in a group, where the others can break the spike's Cracked Base); a **Break Free**
-  button (EFBM `A`, at once alone, after 2 sec in a group; clicked: EFFP `FREE`, `MgFreeRequests`) shatters it.
-  **Coldflame** (`Coldflame`, `Ignite`: the first aimed through a spike, a line that stops at the first spike it meets
-  and branches ±90° from it, the branches ending there; its look 93977, harmless, the server burns: `ColdsBurn`).
-  **Bone Storm** (93974's look on him; `StormStep`): he charges between the cardinal pads (`MgCharge`, `ChargeTick`,
+  sec wedge, 90% of a Hero's health alone, 130% split evenly by everyone in it), **Bone Spike Graveyard**
+  (`Graveyard`, `RaiseSpike`: Bone Spikes, 910139, impale a Hero, 1 alone or 2 in a group; their health 1.2% of his,
+  0.6% alone; the spike stays as an obstacle until broken, `BreakSpike`). **Impaled** (93973, `Impale`,
+  `ImpalesTick`: 35%) roots the Hero (4 sec alone, stunned too and nothing else striking them meanwhile; 6 in a
+  group, where the others can break the spike's Cracked Base); a **Break Free** button (EFBM `A`, at once alone,
+  after 2 sec in a group; clicked: EFFP `FREE`, `MgFreeRequests`) shatters it. **Risen Bones** (`RisenTick`): every
+  30 sec each spike on the floor raises a Risen Skeleton (910105, passive, 0.5% of his health, 0.25% alone; 8 at
+  most) that walks to him; one that reaches him heals him 2% and makes his blows 5% harder for the fight.
+  **Coldflame** (`Coldflame`, `Ignite`: 40%, burning 10% a second; the first aimed through a spike, a line that
+  stops at the first spike it meets and branches ±90° from it, the branches ending there; its look 93977, harmless,
+  the server burns: `ColdsBurn`); from The Graveyard Rises on, a **Coldflame Cross** of four seams a quarter turn
+  apart. **Calcification** (`Calcify`): him above 75%, 50% and 25% as phases 2, 3 and 4 begin, a stack of Calcified
+  Bone each (his blows 20% harder, 10% less damage taken: `MgDealt`, `Marrowed`, `MajorTaken`; on the tracker).
+  **Bone Storm** (93974's look on him; `StormStep`: four sequences of four charges, 1.5 sec previews, 5 yd either
+  side of his line, 60%): he charges between the cardinal pads (`MgCharge`, `ChargeTick`,
   `Sweep`: swept hits, the orbiting spikes shattered in his path), a Hero **Marked for the Storm** (93975, `MgBait`)
-  choosing between two pads; spikes orbit him (`RiseSpikes`, `OrbitTick`: 2 alone, 4 in a group), and at the wall he
+  choosing between two pads (the charge 80%); spikes orbit him (`RiseSpikes`, `OrbitTick`: 2 alone, 4 in a group,
+  45%), and at the wall he
   is stunned and takes more damage for 6 sec (`Recover`). The Graveyard Rises (`RisesStep`): spikes erupt in waves
   (`EruptionsTick`). The Last Bone Storm (`LastStep`): two routes previewed (`MgPreview`), the outer ring burning
   with a marked crossing (`LightRing`, `InCrossing`). The tracker: boss-mod bars and warnings, and four status lines

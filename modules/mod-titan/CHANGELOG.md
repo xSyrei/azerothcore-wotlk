@@ -13,6 +13,20 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   shredded Heroes.
 - **Mana Leeches (Firepit) nerfed:** they now deal 40% of their old damage, their Mana Burn and the Arcane
   Explosion they set off as they die alike. A pack killed together no longer stacks deadly explosions.
+- **Lord Marrowgar (Firepit wave 120) is much harder:**
+  - Twice the health with a group (3.5x a major boss's), 15M alone (was 11M).
+  - His blows hit about 30% harder: Bone Slice 90% of your health alone (130% shared), Coldflame 40% (burning
+    10% a second), Bone Storm charges 60%, his wall charges 80%, orbiting spikes 45%, the burning ring 15%.
+  - Bone Spikes have three times the health. Being Impaled now takes 35% of your health, and alone it stuns you
+    too: press Break Free.
+  - Bone Storm comes more often and faster: four sequences of four charges, each previewed 1.5 sec (was 2), and
+    his path is wider (5 yd either side).
+  - **Calcification:** if he is still above 75% when Bone Storm begins, 50% when The Graveyard Rises begins, or 25%
+    when The Last Bone Storm begins, he gains a stack of Calcified Bone for the rest of the fight: 20% harder
+    blows and 10% less damage taken each.
+  - **Risen Bones:** every 30 sec each Bone Spike on the floor raises a Risen Skeleton that walks to him. Each one
+    that reaches him heals him 2% and makes his blows 5% harder for the rest of the fight.
+  - **Coldflame Cross:** from The Graveyard Rises on, his Coldflame runs four ways from him at once.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
