@@ -22,6 +22,7 @@
 #include "rune_tiers.h"
 #include "Chat.h"
 #include "Config.h"
+#include "Log.h"
 #include "GameTime.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
@@ -30,6 +31,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <unordered_map>
 #include "DBCStores.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -62,10 +64,11 @@ using namespace Acore::ChatCommands;
 // - .ees (Administrators only): opens the Emberforge Effect Suite on your own computer. The server sends opcode 0x51B,
 //   which the client's Emberforge Engine (d3d9.dll) answers by starting the launcher's Suite window: every spell visual
 //   and effect model of the game, effects kept in <install>\Emberforge\Effects.
-// - .titandiag: what the server holds for the selected Hero (or you) and for itself, for when something works again
-//   only after a restart: its uptime and map threads, Blood Presence's heal aura, the Hollow Congregation's echoes,
-//   the Bound Spell's modifiers, and in the Firepit the run's and its major boss's state (Onyxia's phase, sequence,
-//   victim, combat, AI). Run it while the problem is happening, before any restart.
+// - .titandiag (anyone: their own; a GM's the selected Hero's): what the server holds for the Hero and for itself,
+//   for when something works again only after a restart: its uptime and map threads, Blood Presence's heal aura, the
+//   Hollow Congregation's echoes, the Bound Spell's modifiers, and in the Firepit the run's and its major boss's
+//   state (Onyxia's phase, sequence, victim, combat, AI). Shown in chat and written to the server log (Server.log,
+//   "titandiag"), so an admin can read a player's later. A player's once every 10 seconds.
 class titan_commandscript : public CommandScript
 {
 public:
@@ -87,7 +90,7 @@ public:
             { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
             { "critinfo", HandleCritInfo, SEC_GAMEMASTER, Console::No },
             { "ees", HandleEffectSuite, SEC_ADMINISTRATOR, Console::No },
-            { "titandiag", HandleDiag, SEC_GAMEMASTER, Console::No },
+            { "titandiag", HandleDiag, SEC_PLAYER, Console::No },
         };
         return commandTable;
     }
@@ -322,19 +325,41 @@ public:
     static bool HandleDiag(ChatHandler* handler)
     {
         static constexpr uint32 BLOOD_PRESENCE = 48266, BLOOD_PRESENCE_HEAL = 63611;
-        Player* target = handler->getSelectedPlayerOrSelf();
+        static constexpr Seconds EVERY = 10s;
+        static std::unordered_map<ObjectGuid, Seconds> lastAsked;   // a player's own: once in EVERY, for the log
+        Player* player = handler->GetSession()->GetPlayer();
+        bool gm = handler->GetSession()->GetSecurity() >= SEC_GAMEMASTER;
+        Player* target = gm ? handler->getSelectedPlayerOrSelf() : player;
         if (!target)
             return false;
+        Seconds now = GameTime::GetGameTime();
+        if (!gm)
+        {
+            auto [itr, first] = lastAsked.try_emplace(player->GetGUID(), now);
+            if (!first && now - itr->second < EVERY)
+            {
+                handler->SendErrorMessage("Once every 10 seconds.", false);
+                return false;
+            }
+            itr->second = now;
+        }
         uint32 up = GameTime::GetUptime().count();
-        handler->PSendSysMessage("|cffff7f2aDiagnosis of {}:|r server up {}d {}h {}m, map threads {}",
-            target->GetName(), up / 86400, up % 86400 / 3600, up % 3600 / 60,
-            sConfigMgr->GetOption<int32>("MapUpdate.Threads", 1, false));
-        handler->PSendSysMessage("Blood Presence: {}, its heal aura: {}", target->HasAura(BLOOD_PRESENCE),
-            target->HasAura(BLOOD_PRESENCE_HEAL));
+        std::vector<std::string> lines;
+        lines.push_back(Acore::StringFormat("Diagnosis of {} (asked by {}): server up {}d {}h {}m, map threads {}, "
+            "map {} instance {}", target->GetName(), player->GetName(), up / 86400, up % 86400 / 3600, up % 3600 / 60,
+            sConfigMgr->GetOption<int32>("MapUpdate.Threads", 1, false), target->GetMapId(), target->GetInstanceId()));
+        lines.push_back(Acore::StringFormat("Blood Presence: {}, its heal aura: {}", target->HasAura(BLOOD_PRESENCE),
+            target->HasAura(BLOOD_PRESENCE_HEAL)));
         for (std::string const& line : LegendaryRunes::Diagnose(target))
-            handler->SendSysMessage(line);
+            lines.push_back(line);
         for (std::string const& line : Firepit::Diagnose(target))
+            lines.push_back(line);
+        for (std::string const& line : lines)
+        {
             handler->SendSysMessage(line);
+            LOG_INFO("module", "mod-titan: titandiag: {}", line);
+        }
+        handler->SendSysMessage("|cffff7f2aSaved to the server's log for the admins.|r");
         return true;
     }
 
