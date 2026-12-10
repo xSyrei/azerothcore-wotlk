@@ -342,7 +342,7 @@ namespace
     constexpr float ASHEN_HALF_WIDTH = 4.0f, ASHEN_SHARE = 0.06f;
     // Rupture: every 32 sec three thirds of the ring cracked; the first erupts after 3 sec, the others 2 sec apart:
     // 25% and thrown into the air.
-    constexpr uint32 SPLIT_EVERY_MS = 32000, SPLIT_FIRST_MS = 3000, SPLIT_STEP_MS = 2000;
+    constexpr uint32 SPLIT_EVERY_MS = 32000, SPLIT_FIRST_MS = 3000, SPLIT_STEP_MS = 3000;
     constexpr float SPLIT_SHARE = 0.25f, SPLIT_LIFT = 14.0f;
     // Marked for Destruction: every 30 sec an 8 yd circle under a Hero, 5 sec; 90% shared among those in it (45%
     // solo); no one in it, half of that on every Hero.
@@ -1272,6 +1272,8 @@ namespace
         bool forgePool = false;                         // a Molten Bolt's: burning ground for the rest of the fight
         uint8 control = CONTROL_NONE;                   // a roster spell's control (ControlCast): only that, landing
         uint32 controlMs = 0;                           // its stun's or silence's length
+        uint8 chain = 0;                                // Rupture: the sections still to erupt after this one
+        float chainTurn = 0.0f;                         // Rupture: the way round they go (1 or -1)
     };
 
     struct Tether                                       // Soul Tethers: two Heroes, till run ms `until`
@@ -8443,6 +8445,9 @@ private:
                 for (Player* hero : struck)
                     if (hero->IsAlive())
                         hero->KnockbackFrom(hero->GetPositionX(), hero->GetPositionY(), 0.0f, SPLIT_LIFT);
+                if (blast.chain)
+                    RuptureSection(blast.facing + blast.chainTurn * 2.0f * float(M_PI) / 3.0f, blast.chainTurn,
+                        SPLIT_STEP_MS, blast.chain - 1);
                 break;
             case AFFIX_SHATTERED_GROUND:
                 for (Player* hero : struck)
@@ -8955,29 +8960,33 @@ private:
         }
     }
 
-    // Rupture: the ring cut in thirds, each erupting in turn (one way round), 2 sec apart.
+    // Rupture: the ring cut in thirds, each erupting in turn (one way round), 3 sec apart. Only the next section to
+    // go off is marked, its warning laid as the one before it erupts (AffixLanded), so the rest of the floor stays
+    // readable.
     void Rupture()
     {
-        float first = frand(0.0f, 2.0f * float(M_PI));
         float turn = urand(0, 1) ? 1.0f : -1.0f;
-        uint32 ms = Spaced(SPLIT_FIRST_MS);
-        for (uint32 i = 0; i < 3; ++i)
-        {
-            Blast blast;
-            blast.at = CENTER;
-            blast.radius = ARENA_RADIUS;
-            blast.shape = SHAPE_SECTOR;
-            blast.facing = Position::NormalizeOrientation(first + turn * float(i) * 2.0f * float(M_PI) / 3.0f);
-            blast.halfArc = float(M_PI) / 3.0f;
-            blast.share = SPLIT_SHARE;
-            blast.ms = ms + i * SPLIT_STEP_MS;
-            blast.affix = AFFIX_RUPTURE;
-            blast.log = SpellOf(AFFIX_RUPTURE);
-            blast.exact = true;
-            Telegraph(blast);
-            _blasts.push_back(blast);
-        }
+        RuptureSection(frand(0.0f, 2.0f * float(M_PI)), turn, Spaced(SPLIT_FIRST_MS), 2);
         Announce("Rupture: the floor cracks in three and erupts in turn, step into the part that has gone off!", true);
+    }
+
+    void RuptureSection(float facing, float turn, uint32 ms, uint8 chain)
+    {
+        Blast blast;
+        blast.at = CENTER;
+        blast.radius = ARENA_RADIUS;
+        blast.shape = SHAPE_SECTOR;
+        blast.facing = Position::NormalizeOrientation(facing);
+        blast.halfArc = float(M_PI) / 3.0f;
+        blast.share = SPLIT_SHARE;
+        blast.ms = ms;
+        blast.affix = AFFIX_RUPTURE;
+        blast.log = SpellOf(AFFIX_RUPTURE);
+        blast.exact = true;
+        blast.chain = chain;
+        blast.chainTurn = turn;
+        Telegraph(blast);
+        _blasts.push_back(blast);
     }
 
     // Marked for Destruction: a large circle under one Hero; its blast shared among everyone in it (Detonate's soak).

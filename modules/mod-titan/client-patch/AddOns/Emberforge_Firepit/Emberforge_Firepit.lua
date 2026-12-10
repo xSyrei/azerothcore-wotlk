@@ -251,8 +251,8 @@ local AFFIX_TEXTS = {
         .. "that blocks movement and sight.",
     ["Ashen Winds"] = "Every 35 sec embers show a gust's way; 5 sec later it drives everyone across the arena for "
         .. "6 sec.",
-    ["Rupture"] = "Every 32 sec three sections of the floor crack and erupt in turn, 2 sec apart, throwing Heroes "
-        .. "into the air.",
+    ["Rupture"] = "Every 32 sec three sections of the floor crack and erupt in turn, 3 sec apart, throwing Heroes "
+        .. "into the air. Only the next section to erupt is marked.",
     ["Marked for Destruction"] = "Every 30 sec a large circle under a Hero detonates 5 sec later, its damage "
         .. "shared among everyone in it. Empty, it hits everyone.",
     ["Soul Tethers"] = "Every 25 sec two Heroes are tethered for 8 sec, both burning while more than 10 yards apart.",

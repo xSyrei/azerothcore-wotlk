@@ -1427,7 +1427,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   circle under every Hero and one more, 4 sec, 25%; rubble where each lands, 910149, solid for 15 sec; `RubbleTick`);
   **Ashen Winds** (35 sec: three ember lanes, 4 yd either side, shown 5 sec; then the gust burns down them for 6 sec,
   6%/sec on every Hero in one; no push, which stopped casts; `GustTick`); **Rupture** (32 sec: the ring in thirds,
-  erupting in turn from 3 sec, 2 sec apart, 25% and thrown into the air); **Marked for Destruction** (30 sec: an 8 yd
+  erupting in turn from 3 sec, 3 sec apart, 25% and thrown into the air; only the next section to go off is marked,
+  its warning laid as the one before erupts); **Marked for Destruction** (30 sec: an 8 yd
   circle under a Hero, 5 sec, a soak of 90%, 45% solo, split among those in it; empty, half of it on everyone;
   `Blast::soakName`); **Soul Tethers** (25 sec, two Heroes or more: a pair, two of 4+, 8 sec, 5%/sec Shadow each while
   over 10 yd apart; `TethersTick`); **Flame Jets** (22 sec: three of eight vents on the wall, four among 4+, never the

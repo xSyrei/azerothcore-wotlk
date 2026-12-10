@@ -52,6 +52,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   second instead of every 1.5 sec, up to 70% less healing instead of 50%.
 - **Falling Debris drops fewer circles:** one beside the circles under each Hero instead of three, so there is
   less rubble in the way. It works the same in the Depths.
+- **Rupture is easier to read:** it no longer covers the whole floor in warnings. Only the next section to erupt is
+  marked, and its warning appears as the one before it goes off, so you can still see everything else on the floor.
+  Each section now gets the same 3 sec warning as the first.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
@@ -129,7 +132,7 @@ tracker (hover it to see what it does):
 - **Falling Debris:** every 26 sec burning wreckage lands in marked circles and leaves rubble for 15 sec.
 - **Ashen Winds:** every 35 sec drifting embers show a gust's direction; 5 sec later it pushes everyone across the
   arena for 6 sec. You can still run against it.
-- **Rupture:** every 32 sec the floor cracks in three and erupts in turn, 2 sec apart, throwing you into the air.
+- **Rupture:** every 32 sec the floor cracks in three and erupts in turn, 3 sec apart, throwing you into the air.
   Step into the part that has already gone off.
 - **Marked for Destruction:** every 30 sec a large circle appears under a Hero and detonates 5 sec later, its damage
   split among everyone inside. If nobody is inside, everyone takes damage.
