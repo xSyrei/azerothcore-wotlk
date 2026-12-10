@@ -272,6 +272,12 @@ namespace
         "every 22 sec vents on the wall glow, then shoot streams of flame toward the middle for 6 sec",
         "every 26 sec a large area cracks, then collapses into a burning crater for 15 sec, slowing those caught" };
     constexpr uint32 AFFIX_FIRST = 10, AFFIX_EVERY = 10, AFFIXES_MOST = 4, MAJOR_SPACING_MS = 3000;
+    // The Depths (past DESCENT_WAVE): every affix but Falling Debris strikes 50% harder (its blows, pools, burns) and
+    // comes a quarter sooner; Fortified 50% more health; Necrotic stacks each second, 35 at most (70%); Vengeful has
+    // no cap (VENGEFUL_MOST).
+    constexpr float DEPTHS_AFFIX_DAMAGE = 1.5f, DEPTHS_AFFIX_EVERY = 0.75f, DEPTHS_FORTIFIED_HEALTH = 1.5f;
+    constexpr uint32 DEPTHS_NECROTIC_GATE_MS = 1000;
+    constexpr uint8 DEPTHS_NECROTIC_MOST = 35;
     // Every add a boss brings (deckhands, Slag Cores, Web Anchors, Onyxia's whelps, guards and commanders): this
     // share of the boss's own health, whatever its template or wave, so it is a threat (`ShareBossHealth`).
     constexpr float ADD_SHARE = 0.10f;
@@ -326,9 +332,9 @@ namespace
     // second: 35% Physical and knocked aside.
     constexpr uint32 STAMPEDE_EVERY_MS = 28000, STAMPEDE_WARN_MS = 5000;
     constexpr float STAMPEDE_HALF_WIDTH = 6.0f, STAMPEDE_SHARE = 0.35f, STAMPEDE_KNOCK = 16.0f, STAMPEDE_SPEED = 28.0f;
-    // Falling Debris: every 26 sec a circle under every Hero and three more, 4 sec, 25% within 4 yd; rubble where
-    // each landed for 15 sec.
-    constexpr uint32 DEBRIS_EVERY_MS = 26000, DEBRIS_WARN_MS = 4000, DEBRIS_RUBBLE_MS = 15000, DEBRIS_EXTRA = 3;
+    // Falling Debris: every 26 sec a circle under every Hero and one more, 4 sec, 25% within 4 yd; rubble where each
+    // landed for 15 sec. The same in the Depths.
+    constexpr uint32 DEBRIS_EVERY_MS = 26000, DEBRIS_WARN_MS = 4000, DEBRIS_RUBBLE_MS = 15000, DEBRIS_EXTRA = 1;
     constexpr float DEBRIS_RADIUS = 4.0f, DEBRIS_SHARE = 0.25f, DEBRIS_APART = 9.0f;
     // Ashen Winds: every 35 sec three ember lanes across the arena, 5 sec; then the gust burns down them for 6 sec,
     // 6%/sec on every Hero in one. No push: a knock-back stopped every caster's cast.
@@ -2722,7 +2728,7 @@ private:
         own->look = LookOf(spawn.entry, spawn.boss);
         bool fortified = Active(AFFIX_FORTIFIED) && !spawn.boss;
         if (fortified)
-            own->health *= FORTIFIED_HEALTH;
+            own->health *= wave > DESCENT_WAVE ? DEPTHS_FORTIFIED_HEALTH : FORTIFIED_HEALTH;
         if (_hundred && wave == HUNDRED_WAVE && !spawn.boss)
         {
             own->hundred = true;
@@ -2990,6 +2996,9 @@ private:
         if (blast.volley && std::none_of(_blasts.begin(), _blasts.end(),
             [&blast](Blast const& other) { return other.volley == blast.volley; }))
             _volleyStruck.erase(blast.volley);
+        // An affix's blow in the Depths (AffixHarm), its soak's too.
+        float const harm = AffixHarm(blast.log);
+        share *= harm;
         // A soak: its share split among everyone in it; left unsoaked, half of it on every Hero.
         if (blast.soak > 0.0f)
         {
@@ -2998,12 +3007,12 @@ private:
                 for (Player* hero : Living())
                     if (!IsProtected(hero))
                         struck.push_back(hero);
-                share = blast.soak * 0.5f;
+                share = blast.soak * harm * 0.5f;
                 Announce(std::string("No one caught ") + blast.soakName + ": it shakes the WHOLE arena!", true);
             }
             else
             {
-                share = blast.soak / float(struck.size());
+                share = blast.soak * harm / float(struck.size());
                 Announce(std::to_string(struck.size()) + (struck.size() == 1 ? " Hero takes" : " Heroes take")
                     + " " + blast.soakName + ": " + std::to_string(int32(std::lround(share * 100.0f))) + "% each.");
             }
@@ -8047,7 +8056,28 @@ private:
         SendAddon(player, text);
     }
 
-    static uint32 AffixEvery(uint8 affix)
+    // An affix's period, a quarter shorter in the Depths (Falling Debris's kept).
+    uint32 AffixEvery(uint8 affix) const
+    {
+        uint32 every = AffixBaseEvery(affix);
+        return Deep() && affix != AFFIX_FALLING_DEBRIS ? uint32(float(every) * DEPTHS_AFFIX_EVERY) : every;
+    }
+
+    bool Deep() const
+    {
+        return _wave > DESCENT_WAVE;
+    }
+
+    // An affix's harm in the Depths: 50% more for every affix's blows but Falling Debris's (by its log spell).
+    float AffixHarm(uint32 logSpell) const
+    {
+        if (!Deep() || logSpell < SPELL_AFFIX_FIRST || logSpell >= SPELL_AFFIX_FIRST + AFFIX_END - 1
+            || logSpell == SpellOf(AFFIX_FALLING_DEBRIS))
+            return 1.0f;
+        return DEPTHS_AFFIX_DAMAGE;
+    }
+
+    static uint32 AffixBaseEvery(uint8 affix)
     {
         switch (affix)
         {
@@ -8115,6 +8145,7 @@ private:
         if (!attacker || !hero->IsAlive() || IsProtected(hero))
             return;
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
+        share *= AffixHarm(logSpell);
         DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * share * Firepit::RoleDamageTaken(hero)),
             spell, SPELL_SCHOOL_MASK_FIRE, SPELL_DIRECT_DAMAGE);
         Unit::CalcAbsorbResist(damage);
@@ -8130,6 +8161,7 @@ private:
         if (!attacker || !hero->IsAlive() || IsProtected(hero))
             return;
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
+        share *= AffixHarm(logSpell);
         DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * share * Firepit::RoleDamageTaken(hero)),
             spell, school, SPELL_DIRECT_DAMAGE);
         Unit::CalcAbsorbResist(damage);
@@ -8826,7 +8858,7 @@ private:
         Announce("Eruption: a quarter of the ring is closing off, get out of it!", true);
     }
 
-    // Falling Debris: a circle under every Hero and three more apart; rubble where each lands (AffixLanded).
+    // Falling Debris: a circle under every Hero and one more apart; rubble where each lands (AffixLanded).
     void FallingDebris()
     {
         std::vector<Position> spots;
@@ -9164,9 +9196,10 @@ public:
         uint32& next = _necroticAt[hero->GetGUID()];
         if (_runMs < next)
             return;
-        next = _runMs + NECROTIC_GATE_MS;
+        next = _runMs + (Deep() ? DEPTHS_NECROTIC_GATE_MS : NECROTIC_GATE_MS);
         Aura* aura = hero->GetAura(SpellOf(AFFIX_NECROTIC));
-        uint8 stacks = aura ? uint8(std::min<uint32>(NECROTIC_MOST, aura->GetStackAmount() + 1u)) : 1;
+        uint8 most = Deep() ? DEPTHS_NECROTIC_MOST : NECROTIC_MOST;
+        uint8 stacks = aura ? uint8(std::min<uint32>(most, aura->GetStackAmount() + 1u)) : 1;
         if (!aura)
             aura = Debuff(hero, AFFIX_NECROTIC, NECROTIC_MS);
         if (!aura)

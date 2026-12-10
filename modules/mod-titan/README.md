@@ -1407,7 +1407,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   `PartyHurt`); two dangers may resolve together, a third within 3 sec of them waits (`Spaced`, `MAJOR_STACK`). Each has
   its own spell, 93981 on in the enum's order (`SpellOf`: a mark, debuff or buff, and its blows' name in the combat
   log), with the Compendium's icon (`icons/spells/Firepit_Affix_*.png`, 64x64). Blazing Winds and Necrotic never
-  together (`Incompatible`). **Molten Ground** (20 sec: one Hero, two of 4+, none in a pool, marked 3 sec; then a 6 yd
+  together (`Incompatible`). In the Depths (`Deep`: past wave 105) every affix but Falling Debris hits 50% harder
+  (`AffixHarm`, by its log spell, in `Burn`, `PartyHurt` and a blast's landing, soaks too) and comes a quarter
+  sooner (`AffixEvery`); Fortified gives 50% more health, Necrotic stacks once a second up to 35 (70%), and
+  Vengeful has no ghost cap (`DEPTHS_*`). **Molten Ground** (20 sec: one Hero, two of 4+, none in a pool, marked 3 sec; then a 6 yd
   pool where they stand, 20 sec at 3%/sec; `Mark`, `MarksTick`, `LayPool` with `POOL_MOLTEN`: two solo, six in a group);
   **Inferno** (30 sec: a firestorm along a marked path from near the wall, 3 sec warned, 9 yd/sec: 25% and knocked
   aside, once a Hero; `Storm`, `StormsTick`); **Vengeful** (no timer: every enemy a Hero kills, `Killed`, sends a ghost,
@@ -1421,7 +1424,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   then 8%/sec on every Hero for 8 sec); **Eruption** (30 sec: a quarter of the ring, 4 sec, 10%, then burning 15 sec at
   6%/sec; `Hazard`, `LayHazard`, `HazardsTick`); **Stampede** (28 sec: one of four gates, a 12 yd lane marked 5 sec; a
   war beast, 910104, charges down it at 28 yd/sec: 35% Physical and knocked aside); **Falling Debris** (26 sec: a 4 yd
-  circle under every Hero and three more, 4 sec, 25%; rubble where each lands, 910149, solid for 15 sec; `RubbleTick`);
+  circle under every Hero and one more, 4 sec, 25%; rubble where each lands, 910149, solid for 15 sec; `RubbleTick`);
   **Ashen Winds** (35 sec: three ember lanes, 4 yd either side, shown 5 sec; then the gust burns down them for 6 sec,
   6%/sec on every Hero in one; no push, which stopped casts; `GustTick`); **Rupture** (32 sec: the ring in thirds,
   erupting in turn from 3 sec, 2 sec apart, 25% and thrown into the air); **Marked for Destruction** (30 sec: an 8 yd

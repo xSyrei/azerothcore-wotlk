@@ -47,6 +47,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   the moment the runes are back.** The game's own rune timers never marked a Hero's runes as ready, so the
   buttons never changed. The server now tells your add-ons which runes are ready. This works on Blizzard's bars
   and ElvUI's. Update the server, client patch and add-ons.
+- **Firepit affixes are harder in the Depths (after wave 105).** Every affix except Falling Debris deals 50% more
+  damage and comes 25% more often. Fortified enemies have 50% more health instead of 25%. Necrotic stacks once a
+  second instead of every 1.5 sec, up to 70% less healing instead of 50%.
+- **Falling Debris drops fewer circles:** one beside the circles under each Hero instead of three, so there is
+  less rubble in the way. It works the same in the Depths.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
