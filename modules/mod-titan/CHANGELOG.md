@@ -28,6 +28,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
     rune looks for one.
   - Dawn Vow counts as Beacon of Light for Scarlet Benediction, and Challenge as Righteous Defense for the Sworn
     Aegis.
+- **Ashen Winds (Firepit) reworked:** the gust no longer pushes anyone, so it no longer stops your casts. The three
+  ember lanes now show where it will blow; 5 sec later it burns down them for 6 sec, 6% of your health a second to
+  anyone standing in one. Step out of the lanes and keep casting.
+- **Firepit enemies no longer knock you back** with their own spells (Knock Away, War Stomp and the like): those are
+  not cast in a run. Bosses' and affixes' knock-backs stay, and are always marked on the floor first.
+- **Client crash fixed (ERROR #132 near some humanoid NPCs, e.g. in Trial of the Champion):** the patched skin table
+  had its rows out of the order the game reads them in. Update your client to get the fix.
 - **Arcane Mind with Astral Horizon:** Place Star now counts as Arcane Barrage for Arcane Mind. It spends Arcane
   Mind's mana, and Deep Barrage, Echoing Barrage and Mind Rush work with it. Last Reserve places a free Star (no
   charge used), and Mind Unbound makes Place Star free.

@@ -1422,8 +1422,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   `HazardsTick`); **Stampede** (28 sec: one of four gates, a 12 yd lane marked 5 sec; a war beast, 910104, charges down
   it at 28 yd/sec: 35% Physical and knocked aside); **Falling Debris** (26 sec: a 4 yd circle under every Hero and
   three more, 4 sec, 25%; rubble where each lands, 910149, solid for 15 sec; `RubbleTick`); **Ashen Winds** (35 sec:
-  three harmless ember lanes show the way for 5 sec, then a push a second for 6 sec, a short hop the Heroes can run
-  against; `GustTick`); **Rupture** (32 sec: the ring in thirds, erupting in turn from 3 sec, 2 sec apart, 25% and
+  three ember lanes, 4 yd either side, shown 5 sec; then the gust burns down them for 6 sec, 6%/sec on every Hero in
+  one; no push, which stopped casts; `GustTick`); **Rupture** (32 sec: the ring in thirds, erupting in turn from 3 sec, 2 sec apart, 25% and
   thrown into the air); **Marked for Destruction** (30 sec: an 8 yd circle under a Hero, 5 sec, a soak of 90%, 45%
   solo, split among those in it; empty, half of it on everyone; `Blast::soakName`); **Soul Tethers** (25 sec, two
   Heroes or more: a pair, two of 4+, 8 sec, 5%/sec Shadow each while over 10 yd apart; `TethersTick`); **Flame Jets**

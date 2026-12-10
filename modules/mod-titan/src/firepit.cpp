@@ -265,7 +265,7 @@ namespace
         "every 30 sec a quarter of the ring erupts and burns for 15 sec: get out of it",
         "every 28 sec a gate rattles and a war beast charges down its lane 5 sec later",
         "every 26 sec burning wreckage crashes down in marked circles, leaving rubble for 15 sec",
-        "every 35 sec drifting embers show a gust's way, then it drives everyone across the arena for 6 sec",
+        "every 35 sec three ember lanes cross the arena; 5 sec later a gust burns down them for 6 sec",
         "every 32 sec three sections of the floor crack and erupt in turn, 2 sec apart, throwing Heroes into the air",
         "every 30 sec a large circle under a Hero detonates 5 sec later, its damage shared among everyone in it",
         "every 25 sec two Heroes are tethered for 8 sec, both burning while more than 10 yards apart",
@@ -329,10 +329,10 @@ namespace
     // each landed for 15 sec.
     constexpr uint32 DEBRIS_EVERY_MS = 26000, DEBRIS_WARN_MS = 4000, DEBRIS_RUBBLE_MS = 15000, DEBRIS_EXTRA = 3;
     constexpr float DEBRIS_RADIUS = 4.0f, DEBRIS_SHARE = 0.25f, DEBRIS_APART = 9.0f;
-    // Ashen Winds: every 35 sec, embers show its way for 5 sec; then for 6 sec a push each second (a short hop the
-    // Heroes can run against).
+    // Ashen Winds: every 35 sec three ember lanes across the arena, 5 sec; then the gust burns down them for 6 sec,
+    // 6%/sec on every Hero in one. No push: a knock-back stopped every caster's cast.
     constexpr uint32 ASHEN_EVERY_MS = 35000, ASHEN_WARN_MS = 5000, ASHEN_MS = 6000;
-    constexpr float ASHEN_PUSH = 5.0f, ASHEN_LIFT = 1.5f;
+    constexpr float ASHEN_HALF_WIDTH = 4.0f, ASHEN_SHARE = 0.06f;
     // Rupture: every 32 sec three thirds of the ring cracked; the first erupts after 3 sec, the others 2 sec apart:
     // 25% and thrown into the air.
     constexpr uint32 SPLIT_EVERY_MS = 32000, SPLIT_FIRST_MS = 3000, SPLIT_STEP_MS = 2000;
@@ -2166,6 +2166,13 @@ public:
     bool ControlCast(Creature* caster, Spell* spell)
     {
         SpellInfo const* info = spell->GetSpellInfo();
+        // The roster's own knock-backs and pulls at Heroes (Knock Away, a War Stomp's): never cast in a run. Thrown
+        // about every few seconds, a caster lost every cast. The bosses' and affixes' are laid on the floor first.
+        for (SpellEffectInfo const& effect : info->Effects)
+            if ((effect.Effect == SPELL_EFFECT_KNOCK_BACK || effect.Effect == SPELL_EFFECT_KNOCK_BACK_DEST
+                    || effect.Effect == SPELL_EFFECT_PULL_TOWARDS || effect.Effect == SPELL_EFFECT_PULL_TOWARDS_DEST)
+                && !(effect.TargetA.GetTarget() == TARGET_UNIT_CASTER && !effect.HasRadius()))
+                return caster->IsAlive();
         uint8 control = ControlOf(info);
         if (!control || !caster->IsAlive())
             return false;
@@ -8686,8 +8693,8 @@ private:
         }
     }
 
-    // Ashen Winds: embers drift the gust's way for 5 sec (three harmless lanes across the arena), then it blows
-    // for 6 sec (GustTick).
+    // Ashen Winds: three ember lanes across the arena for 5 sec, then the gust burns down them for 6 sec
+    // (GustTick).
     void AshenWinds()
     {
         _gustFacing = frand(0.0f, 2.0f * float(M_PI));
@@ -8699,23 +8706,22 @@ private:
         {
             float x = CENTER.GetPositionX() - ARENA_RADIUS * c - offset * s;
             float y = CENTER.GetPositionY() - ARENA_RADIUS * s + offset * c;
-            Blast embers = Circle(Position(x, y, CENTER.GetPositionZ()), 1.5f, 0.0f);
+            Blast embers = Circle(Position(x, y, CENTER.GetPositionZ()), ASHEN_HALF_WIDTH, 0.0f);
             embers.shape = SHAPE_LINE;
             embers.facing = _gustFacing;
             embers.length = ARENA_RADIUS * 2.0f;
             embers.harmless = true;
             embers.colour = DECAL_ARCANE;
             embers.style = STYLE_SWIRL;
-            embers.ms = ASHEN_WARN_MS;
+            embers.ms = ASHEN_WARN_MS + ASHEN_MS;
             embers.minor = true;
             Telegraph(embers);
             _blasts.push_back(embers);
         }
-        Announce("Ashen Winds: embers drift across the arena, a gust follows them in 5 sec. Brace!", true);
+        Announce("Ashen Winds: a gust burns down the ember lanes in 5 sec. Get out of them!", true);
     }
 
-    // Each update while it blows: a push a second on every Hero, the gust's way (a short hop: they can run against
-    // it).
+    // Each update while it blows: once a second, ASHEN_SHARE on every Hero in a lane (no push).
     void GustTick()
     {
         if (!_gustUntil || _runMs < _gustNextMs)
@@ -8725,17 +8731,19 @@ private:
             _gustUntil = 0;
             return;
         }
-        bool first = _gustNextMs == _gustAt;
         _gustNextMs += 1000;
         float c = std::cos(_gustFacing), s = std::sin(_gustFacing);
+        Unit* source = AffixSource();
         for (Player* hero : Living())
         {
-            if (IsProtected(hero))
+            float dx = hero->GetPositionX() - CENTER.GetPositionX(), dy = hero->GetPositionY() - CENTER.GetPositionY();
+            float side = -dx * s + dy * c;              // across the gust: the lanes at 0 and +-ARENA_RADIUS / 2.5
+            bool inLane = false;
+            for (float offset : { -ARENA_RADIUS / 2.5f, 0.0f, ARENA_RADIUS / 2.5f })
+                inLane = inLane || std::fabs(side - offset) <= ASHEN_HALF_WIDTH;
+            if (!inLane || IsProtected(hero) || std::fabs(hero->GetPositionZ() - CENTER.GetPositionZ()) > 6.0f)
                 continue;
-            if (first)
-                Debuff(hero, AFFIX_ASHEN_WINDS, ASHEN_MS);
-            hero->KnockbackFrom(hero->GetPositionX() - 2.0f * c, hero->GetPositionY() - 2.0f * s, ASHEN_PUSH,
-                ASHEN_LIFT);
+            PartyHurt(source, hero, ASHEN_SHARE, SPELL_SCHOOL_MASK_FIRE, SpellOf(AFFIX_ASHEN_WINDS));
         }
     }
 

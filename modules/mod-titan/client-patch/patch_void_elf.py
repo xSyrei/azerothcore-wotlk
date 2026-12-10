@@ -184,7 +184,10 @@ def look(source, out):
         if section == SECTION_UNDERWEAR:
             row[4], row[5] = (sections.add_string(t.format(gender)) for t in UNDERWEAR)
         keep.append(row)
-    sections.rows = keep
+    # The client indexes CharSections in file order (Wow.exe 0x4F3DD0): each race, sex, section and variation's
+    # rows must be together, or its tables keep pointers to memory never written (a crash: ERROR #132 at 0x4E7DC1).
+    # patch_characters.py's save sorted the rows by ID, which scatters them: write them grouped.
+    sections.rows = sorted(keep, key=lambda r: (r[1], r[2], r[3], r[8], r[9], r[0]))
     sections.save(out / 'CharSections.dbc')
 
     hair = read('CharHairGeosets.dbc', 6)
