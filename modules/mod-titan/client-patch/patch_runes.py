@@ -1140,12 +1140,12 @@ def quickening(spell_id, name, icon, text, duration, flag, pct, stacks=0, charge
 SPELLS += [
     # Arcane Mind (its third rework).
     buff(91200, 'Rune of Arcane Mind', MIND_ICON,
-         'Pressure: your Arcane damage is up to 60% higher as your mana falls, all of it at 20% mana or less. Arcane '
-         'Blast burns 4% of your maximum mana, 1.5% more for each of its stacks; Arcane Explosion burns 2% and deals '
-         '150% more. Arcane Missiles costs no mana and each missile gives 3% back; Arcane Barrage spends 15% and '
-         "clears Arcane Blast's stacks. Evocation becomes Mind Unbound (1 min): all your mana back, and for 10 sec "
-         'your Arcane spells cost nothing, Arcane Blast is instant and echoes for 100% of its damage, and Pressure '
-         'holds at 60%.', DURATION_INFINITE,
+         'Pressure: up to 60% more Arcane damage as your mana falls, all of it at 20% or less. Arcane Blast '
+         'burns 4% of maximum mana, 1.5% more a stack; Arcane Explosion burns 2% and deals 150% more. Arcane '
+         "Missiles is free, each missile 3% back; Arcane Barrage spends 15% and clears Arcane Blast's stacks. Arcane "
+         'Blast, Missiles and Barrage deal 15% more. Evocation becomes Mind Unbound (1 min): all your mana back; for '
+         '10 sec Arcane spells are free, Arcane Blast instant, echoes for 100% and hits enemies within 10 yards '
+         'for 50%, and Pressure holds at 60%.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0),
           2: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST), 'Mask': ARCANE_MISSILES_FLAG}}),
     shown(91201, 'Pressure', 'Spell_Arcane_MindMastery',
@@ -1156,8 +1156,8 @@ SPELLS += [
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST), 'Mask': ARCANE_BLAST_FLAG}}),
     strike(91204, 'Collapse', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
     shown(91205, 'Mind Unbound', 'Spell_Arcane_MindMastery',
-          'Your Arcane spells cost no mana, Arcane Blast is instant and echoes for 100% of its damage, and Pressure '
-          'holds at 60%.', DURATION_INFINITE, key='MindUnbound',
+          'Your Arcane spells cost no mana, Arcane Blast is instant, echoes for 100% of its damage and hits enemies '
+          'within 10 yards of its target for 50%, and Pressure holds at 60%.', DURATION_INFINITE, key='MindUnbound',
           effects={1: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST),
                        'Mask': (ARCANE_BLAST_FLAG | ARCANE_MISSILES_FLAG | ARCANE_EXPLOSION_FLAG,
                                 ARCANE_BARRAGE_FLAG1, 0)},
@@ -1219,11 +1219,12 @@ SPELLS += [
     strike(91258, 'Cleaving Pyre', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
     # Astral Horizon (its third rework).
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
-         'Arcane Barrage becomes Place Star (3 charges): 50% of your spell power as Arcane damage and a Star at a '
-         "corner of a triangle around the target for 24 sec, up to 3. Stars fire a bolt every 2 sec; two within 25 "
-         'yards link with a burning beam, three close the Astral Field, burning and slowing enemies inside. Arcane '
-         'Blast on an enemy in the Field or on a beam makes every Star fire at it. Arcane Explosion within 8 yards '
-         'of a Star collapses it: a burst on enemies within 10 yards, and a charge back.', DURATION_INFINITE,
+         'Arcane Barrage becomes Place Star (3 charges): 50% of spell power as Arcane damage and a Star at a corner '
+         'of a triangle around the target, 24 sec, up to 3. Stars bolt every 2 sec, also hitting every enemy in the '
+         'Field; two within 25 yards link by a beam, three close the Astral Field. Arcane Blast on an enemy in it or '
+         'on a beam: every Star fires at it. Arcane Explosion near a Star collapses it (10 yard burst, a charge '
+         'back). With Arcane Mind: a collapse 3% mana, a bolt 0.5%; in Mind Unbound, Stars fire twice as fast '
+         'and at every Arcane Blast.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91261, 'Star', HORIZON_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
@@ -2145,8 +2146,9 @@ for _spell in (PHOENIX_STRIKE, PHOENIX_DASH):
 SPELLS += [PHOENIX_STRIKE, PHOENIX_DASH]
 # Arcane Mind's Mind Unbound (Evocation's place): free, on the global cooldown, 1 min; the script does the rest.
 MIND_UNBOUND = action(91207, 'Mind Unbound', MIND_ICON,
-                      'Restores all your mana. For 10 sec your Arcane spells cost no mana, Arcane Blast is instant and '
-                      'echoes for 100% of its damage, and Pressure holds at 60%.', 60000, visual=EVOCATION_VISUAL)
+                      'Restores all your mana. For 10 sec your Arcane spells cost no mana, Arcane Blast is instant, '
+                      'echoes for 100% of its damage and hits enemies within 10 yards of its target for 50%, and '
+                      'Pressure holds at 60%.', 60000, visual=EVOCATION_VISUAL)
 MIND_UNBOUND['set'] = {**MIND_UNBOUND['set'], 'SchoolMask': ARCANE, 'StartRecoveryCategory': GCD_CATEGORY,
                        'StartRecoveryTime': 1500}
 MIND_UNBOUND['tooltip'] = MIND_UNBOUND['description']

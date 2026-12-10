@@ -808,9 +808,10 @@ EmberforgeRunesCatalog = {
           "mana, 1.5% more for each of its own stacks, and can't be cast without it; Arcane Explosion burns 2% " ..
           "and deals 150% more. Arcane Missiles costs no mana and each missile gives 3% of your maximum mana " ..
           "back. Arcane Barrage spends 15% (whatever is left, at most) and clears Arcane Blast's stacks. " ..
+          "Arcane Blast, Arcane Missiles and Arcane Barrage deal 15% more. " ..
           "Evocation becomes Mind Unbound (1 min cooldown): it restores all your mana, and for 10 sec your " ..
-          "Arcane spells cost nothing, Arcane Blast is instant and echoes for 100% of its damage, and Pressure " ..
-          "holds at 60%.",
+          "Arcane spells cost nothing, Arcane Blast is instant, echoes for 100% of its damage and strikes every " ..
+          "other enemy within 10 yards of its target for 50%, and Pressure holds at 60%.",
       loop = "Arcane Blast and Barrage your mana down into Pressure, Arcane Missiles when it runs dry, and Mind " ..
           "Unbound for a burst of free, instant, echoing Arcane Blasts.",
       mods = {
@@ -1023,7 +1024,10 @@ EmberforgeRunesCatalog = {
           "a second. Three close the Astral Field: every enemy inside takes damage every second and is slowed by " ..
           "30%. Your Arcane Blast on an enemy in the Field or on a beam makes every Star fire a bolt at it. Your " ..
           "Arcane Explosion within 8 yards of a Star collapses the nearest one: a burst on every enemy within 10 " ..
-          "yards of it, and a charge of Place Star back.",
+          "yards of it, and a charge of Place Star back. Every Star Bolt also strikes every other enemy inside " ..
+          "the Astral Field. With Arcane Mind bound too: each collapse gives 3% of your maximum mana back and " ..
+          "each bolt a Star fires 0.5%; in Mind Unbound the Stars fire twice as fast, and every Arcane Blast " ..
+          "makes every Star fire at its target wherever it stands.",
       loop = "Place three Stars around your target, then Arcane Blast it inside the Field. In a pack, stand among " ..
           "them and Arcane Explosion collapses a Star with every cast; place it again with the charge you get back.",
       mods = {
@@ -1034,8 +1038,8 @@ EmberforgeRunesCatalog = {
           text = "You can have up to 4 Stars, placed as a square around the target; four close a square Astral " ..
               "Field." },
         { name = "Orbiting Stars",
-          text = "Your Stars circle you 7 yards out instead of being placed by the target, and they never fade (a " ..
-              "new one still replaces the oldest)." },
+          text = "Your Stars stand in a triangle 7 yards around you instead of by the target, and they never fade (a " ..
+              "new one still replaces the oldest). Move 8 yards away and they glide back around you." },
         { name = "Gravity Stars",
           text = "Every 3 sec, each Star pulls the enemies within 10 yards of it 3 yards closer (not bosses)." },
         { name = "Bright Stars",

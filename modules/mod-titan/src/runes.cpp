@@ -1233,6 +1233,7 @@ namespace
         SPELL_BESTIAL_WRATH         = 19574,
         SPELL_ARCANE_BLAST          = 30451,        // first ranks
         SPELL_ARCANE_MISSILES       = 5143,
+        SPELL_ARCANE_MISSILE        = 7268,         // Arcane Missiles' own missile
         SPELL_ARCANE_EXPLOSION      = 1449,
         SPELL_ARCANE_BARRAGE        = 44425,
         SPELL_EVOCATION             = 12051,
@@ -3178,6 +3179,9 @@ namespace
     constexpr float SIPHON_MORE = 1.25f, PERFECT_ECHO_SHARE = 1.5f, OVERDRAW_HEALTH_FLOOR = 35.0f;
     constexpr int32 LONG_UNBOUND_MS = 15000;
     constexpr uint32 LAST_RESERVE_EVERY_MS = 20000, MIND_RUSH_MS = 5000, SIPHON_MOST = 5;
+    // Its single target: Arcane Blast, Arcane Missiles' missiles and Arcane Barrage (Place Star's strike) 15% more.
+    // In Mind Unbound an Arcane Blast also strikes every other enemy within 10 yards of its target for 50% of it.
+    constexpr float MIND_FOCUS_MORE = 1.15f, UNBOUND_SPLASH_SHARE = 0.5f, UNBOUND_SPLASH_RADIUS = 10.0f;
     constexpr std::size_t ECHOING_TARGETS = UNCAPPED;
 
     // The Splintered Crown's modifiers (its third rework kept the second's, Brittle become Shatter): slot (0 Formation,
@@ -3268,35 +3272,41 @@ namespace
         MOD_GRAND_COLLAPSE, MOD_LINGERING_COLLAPSE, MOD_SUPERNOVA, MOD_REFORMING_STARS, MOD_STELLAR_FUEL,
     };
 
-    // Astral Horizon's tuning (its third rework: .agents/plans/mage-runes-v3/): Arcane Barrage becomes Place Star
-    // (3 charges, 8 sec each): 50% of spell power as Arcane to its target, and a Star at the next corner of a
-    // triangle 6 yards about it for 24 sec, 3 at most (a new one replaces the oldest). Each Star fires a Star Bolt
-    // every 2 sec at the Hero's target within 30 yards of it, else the nearest enemy there (16%). Two Stars within
-    // 25 yards link with a beam: every enemy touching it 4% twice a second. Three close the Astral Field: every
-    // enemy inside 13% every second, slowed 30%. Arcane Blast on an enemy in the Field or on a beam: every Star a
-    // Star Bolt at it. Arcane Explosion within 8 yards of a Star collapses the nearest: 38% to every enemy within 10
-    // yards of it, and a charge back. Options: Wandering Stars (they drift to the nearest enemy, a bolt every 1.6
-    // sec), Fourth Star (4 at most: a square), Orbiting Stars (7 yards about the Hero, circling, never fading),
-    // Gravity Stars (every 3 sec each pulls enemies within 10 yards 3 yards in), Bright Stars (bolts 35% more);
-    // Binding Beams (30% more, 50% slower), Sharp Angles (the Field 40% more), Tethered Beams (a beam from the Hero
-    // to each Star within 30 yards), Focusing Lens (Arcane Blast's bolts 40% more), Wide Field (3 yards beyond its
-    // sides); Grand Collapse (every Star at once, 25% more each), Lingering Collapse (8 yards, 6 sec, 4% a
-    // second), Supernova (a Star fading at its end bursts as a collapse, 50% more), Reforming Stars (a collapsed
-    // Star back where it was 4 sec later, once), Stellar Fuel (a collapse: the next Arcane Blast instant, 50%
-    // more). Its sim: tools/sim/runes/astral_horizon.py.
+    // Astral Horizon's tuning (its third rework: .agents/plans/mage-runes-v3/): Arcane Barrage becomes Place Star (3
+    // charges, 8 sec each): 50% of spell power as Arcane to its target, and a Star at the next corner of a triangle 6
+    // yards about it for 24 sec, 3 at most (a new one replaces the oldest). Each Star fires a Star Bolt every 2 sec at
+    // the Hero's target within 30 yards of it, else the nearest enemy there (16%). Two Stars within 25 yards link with
+    // a beam: every enemy touching it 4% twice a second. Three close the Astral Field: every enemy inside 13% every
+    // second, slowed 30%. Arcane Blast on an enemy in the Field or on a beam: every Star a Star Bolt at it. Arcane
+    // Explosion within 8 yards of a Star collapses the nearest: 38% to every enemy within 10 yards of it, and a charge
+    // back. Options: Wandering Stars (they drift to the nearest enemy, a bolt every 1.6 sec), Fourth Star (4 at most: a
+    // square), Orbiting Stars (7 yards about the Hero, never fading; the Hero 8 yards from them, they glide back about
+    // them), Gravity Stars (every 3 sec each pulls enemies within 10 yards 3 yards in), Bright Stars (bolts 35% more);
+    // Binding Beams (30% more, 50% slower), Sharp Angles (the Field 40% more), Tethered Beams (a beam from the Hero to
+    // each Star within 30 yards), Focusing Lens (Arcane Blast's bolts 40% more), Wide Field (3 yards beyond its sides);
+    // Grand Collapse (every Star at once, 25% more each), Lingering Collapse (8 yards, 6 sec, 4% a second), Supernova
+    // (a Star fading at its end bursts as a collapse, 50% more), Reforming Stars (a collapsed Star back where it was 4
+    // sec later, once), Stellar Fuel (a collapse: the next Arcane Blast instant, 50% more). Its sim:
+    // tools/sim/runes/astral_horizon.py.
     constexpr uint8 STAR_CHARGES = 3, STARS_MOST = 3, FOURTH_STARS_MOST = 4;
     constexpr uint32 STAR_RECHARGE_MS = 8000, HORIZON_STAR_MS = 24000, STAR_BOLT_MS = 2000, WANDERING_BOLT_MS = 1600;
     constexpr uint32 STAR_BEAM_MS = 500, STAR_FIELD_MS = 1000, GRAVITY_MS = 3000, HORIZON_MOVE_MS = 500;
-    constexpr uint32 LINGER_MS = 6000, LINGER_TICK_MS = 1000, REFORM_MS = 4000, ORBIT_TURN_MS = 12000;
+    constexpr uint32 LINGER_MS = 6000, LINGER_TICK_MS = 1000, REFORM_MS = 4000;
     constexpr int32 FIELD_SLOW_MS = 1500, BINDING_SLOW_MS = 1000, STELLAR_FUEL_MS = 15000;
     constexpr uint32 STAR_FOREVER_MS = 3600000;         // Orbiting Stars: never fading (dismissed with the rune)
     constexpr float PLACE_POWER = 0.5f, STAR_BOLT_POWER = 0.16f, BEAM_POWER = 0.04f, FIELD_POWER = 0.13f;
     constexpr float STAR_COLLAPSE_POWER = 0.38f, LINGER_POWER = 0.04f, SUPERNOVA_MORE = 1.5f, GRAND_MORE = 1.25f;
     constexpr float BRIGHT_MORE = 1.35f, BINDING_MORE = 1.3f, SHARP_MORE = 1.4f, LENS_MORE = 1.4f;
     constexpr float STELLAR_FUEL_MORE = 1.5f;
+    // Every Star Bolt also strikes every other enemy inside the Astral Field. With Arcane Mind too: each Star's
+    // collapse gives 3% of maximum mana back and each bolt a Star fires 0.5%; in Mind Unbound the Stars fire twice
+    // as fast and every Arcane Blast (each one echoed) looses a volley wherever its target is.
+    constexpr float STAR_COLLAPSE_MANA_PCT = 3.0f, STAR_BOLT_MANA_PCT = 0.5f;
+    constexpr uint32 UNBOUND_BOLT_SPEED = 2;
     constexpr float STAR_CORNER = 6.0f, STAR_HEIGHT = 1.5f, STAR_REACH = 30.0f, BEAM_REACH = 25.0f;
     constexpr float BEAM_HALF_WIDTH = 1.5f, WIDE_FIELD = 3.0f, COLLAPSE_NEAR = 8.0f, STAR_COLLAPSE_RADIUS = 10.0f;
     constexpr float LINGER_RADIUS = 8.0f, ORBIT_RADIUS = 7.0f, TETHER_REACH = 30.0f;
+    constexpr float ORBIT_LEASH = 8.0f, ORBIT_GLIDE_SPEED = 12.0f;  // Orbiting Stars: when, how fast they re-form
     constexpr float GRAVITY_RADIUS = 10.0f, GRAVITY_PULL = 3.0f, STAR_WANDER_RANGE = 15.0f, STAR_WANDER_SPEED = 1.5f;
     constexpr float STAR_WANDER_CLOSE = 3.0f;
     constexpr uint32 SPELL_STARLIGHT_LINK = 38632;      // Cosmetic Purple Beam: a beam's look, set as a channel
@@ -5006,6 +5016,7 @@ namespace
         bool StarsReady = false, FieldUp = false;
         uint32 StarRecharge = 0, StarBeamTimer = 0, StarFieldTimer = 0, StarPullTimer = 0, StarMoveTimer = 0;
         uint32 StarSlots = 0;                               // Orbiting Stars: the next place handed out
+        Position OrbitAt;                                   // Orbiting Stars: the middle of their ring
         Position LingerAt;                                  // Lingering Collapse (LingerUntil 0: none)
         uint32 LingerMap = 0, LingerUntil = 0, LingerTimer = 0;
 
@@ -13501,7 +13512,10 @@ namespace
         uint32 id = spellInfo->Id;
         if (id == SPELL_MIND_ECHO || id == SPELL_SPLITTING_MISSILE || id == SPELL_ECHOING_BARRAGE)
             return;
-        damage *= 1.0f + Pressure(player);
+        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        bool single = first == SPELL_ARCANE_BLAST || first == SPELL_ARCANE_MISSILE || first == SPELL_ARCANE_BARRAGE
+            || id == SPELL_PLACE_STAR_HIT;
+        damage *= (1.0f + Pressure(player)) * (single ? MIND_FOCUS_MORE : 1.0f);
     }
 
     // An aura of the Hero's on while `on` holds (Overdraw's, Deep Focus's).
@@ -13635,13 +13649,17 @@ namespace
         }
     }
 
-    // A direct Arcane Blast hit in Mind Unbound: its Mind Echo, 50% of it (Perfect Echo 100%).
+    // A direct Arcane Blast hit in Mind Unbound: its Mind Echo, 100% of it (Perfect Echo 150%), and every other
+    // enemy within 10 yards of its target struck for 50% of it.
     void MindBlast(Player* player, Unit* target, float hit)
     {
         if (!player->HasAura(SPELL_MIND_UNBOUND))
             return;
         float share = HasMindMarker(player, MOD_PERFECT_ECHO) ? PERFECT_ECHO_SHARE : MIND_ECHO_SHARE;
         Strike(player, target, SPELL_MIND_ECHO, hit * share);
+        for (Unit* enemy : EnemiesAround(player, target, UNBOUND_SPLASH_RADIUS))
+            if (enemy != target)
+                Strike(player, enemy, SPELL_MIND_ECHO, hit * UNBOUND_SPLASH_SHARE);
     }
 
     // One of Arcane Missiles' own missiles: 1% of maximum mana back (Restful Missiles 2%); Splitting Missiles, an
@@ -14848,13 +14866,15 @@ namespace
         state.FieldUp = field;
     }
 
-    // Orbiting Stars: a Star's place about the Hero (its slot's angle, the ring turning once every 12 sec), ms on.
-    Position OrbitPlace(Player* player, uint32 slot, uint32 ms = 0)
+    // Orbiting Stars: a Star's place in the ring about `middle` (its slot's corner of the triangle or square).
+    // The ring stands still: circling, each Star was sent on a new path twice a second, and they shook.
+    Position OrbitPlace(Player* player, Position const& middle, uint32 slot)
     {
-        float turn = float((Now() + ms) % ORBIT_TURN_MS) / float(ORBIT_TURN_MS);
-        float angle = float(2 * M_PI) * (turn + float(slot) / float(StarsMost(player)));
-        Position at = Toward(player->GetPosition(), angle, ORBIT_RADIUS);
-        at.m_positionZ = player->GetPositionZ() + STAR_HEIGHT;
+        float angle = float(2 * M_PI) * float(slot) / float(StarsMost(player));
+        Position at = Toward(middle, angle, ORBIT_RADIUS);
+        float z = middle.GetPositionZ();
+        player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
+        at.m_positionZ = z + STAR_HEIGHT;
         return at;
     }
 
@@ -14910,7 +14930,9 @@ namespace
                     star.Slot = slot;
                     break;
                 }
-            at = OrbitPlace(player, star.Slot);
+            if (state.Stars.empty())
+                state.OrbitAt = player->GetPosition();
+            at = OrbitPlace(player, state.OrbitAt, star.Slot);
         }
         star.At = at;
         uint32 lasts = orbit ? STAR_FOREVER_MS : HORIZON_STAR_MS + 1000;
@@ -14970,16 +14992,31 @@ namespace
         AddStar(player, StarCorner(player, target), false);
     }
 
-    // Arcane Blast on an enemy in the Field or on a beam: every Star a Star Bolt at it (Focusing Lens 40% more).
-    void StarVolley(Player* player, Unit* enemy)
+    // A Star's bolt: its enemy and every other enemy inside the Astral Field struck; with Arcane Mind, 0.5% of
+    // maximum mana back (a bolt, however many it strikes).
+    void StarBolt(Player* player, State::Star const& star, Unit* enemy, float bolt)
+    {
+        StarStrike(player, star, enemy, SPELL_STAR_BOLT, bolt);
+        if (StateOf(player).FieldUp)
+            for (Unit* other : EnemiesIn(player, Circle(star.At, STAR_REACH), UNCAPPED))
+                if (other != enemy && InAstralField(player, other))
+                    StarStrike(player, star, other, SPELL_STAR_BOLT, bolt);
+        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            MindMana(player, SPELL_RUNE_ARCANE_MIND, STAR_BOLT_MANA_PCT);
+    }
+
+    // Arcane Blast on an enemy in the Field or on a beam (`anywhere`: Arcane Mind's Mind Unbound, wherever it is):
+    // every Star a Star Bolt at it (Focusing Lens 40% more).
+    void StarVolley(Player* player, Unit* enemy, bool anywhere)
     {
         State& state = StateOf(player);
-        if (state.Stars.empty() || !enemy->IsAlive() || (!InAstralField(player, enemy) && !OnBeam(player, enemy)))
+        if (state.Stars.empty() || !enemy->IsAlive()
+            || (!anywhere && !InAstralField(player, enemy) && !OnBeam(player, enemy)))
             return;
         float bolt = StarBoltDamage(player) * (HasHorizonMarker(player, MOD_FOCUSING_LENS) ? LENS_MORE : 1.0f);
         std::vector<State::Star> stars = state.Stars;
         for (State::Star const& star : stars)
-            StarStrike(player, star, enemy, SPELL_STAR_BOLT, bolt);
+            StarBolt(player, star, enemy, bolt);
     }
 
     // A Star's burst where it is: every enemy within 10 yards (more: Grand Collapse's, Supernova's); Lingering
@@ -14991,6 +15028,8 @@ namespace
         float amount = StarPower(player) * STAR_COLLAPSE_POWER * more;
         for (Unit* enemy : EnemiesIn(player, Circle(star.At, STAR_COLLAPSE_RADIUS), UNCAPPED))
             StarStrike(player, star, enemy, SPELL_STAR_COLLAPSE, amount);
+        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            MindMana(player, SPELL_RUNE_ARCANE_MIND, STAR_COLLAPSE_MANA_PCT);
         if (!HasHorizonMarker(player, MOD_LINGERING_COLLAPSE))
             return;
         State& state = StateOf(player);
@@ -15046,8 +15085,8 @@ namespace
             }
     }
 
-    // Orbiting Stars circle the Hero; Wandering Stars drift toward the nearest enemy within 15 yards (1.5 yards a
-    // second, to 3 yards of it). Returns whether any moved.
+    // Wandering Stars drift toward the nearest enemy within 15 yards (1.5 yards a second, to 3 yards of it);
+    // Orbiting Stars stand about the Hero until they are 8 yards from their ring. Returns whether any moved.
     bool MoveStars(Player* player)
     {
         State& state = StateOf(player);
@@ -15059,7 +15098,7 @@ namespace
         {
             Position to;
             if (orbit)
-                to = OrbitPlace(player, star.Slot, HORIZON_MOVE_MS);
+                continue;
             else
             {
                 Unit* nearest = nullptr;
@@ -15078,6 +15117,19 @@ namespace
             if (Creature* body = StarBody(player, star))
                 body->GetMotionMaster()->MovePoint(0, to, FORCED_MOVEMENT_NONE,
                     std::max(1.0f, body->GetExactDist(&to) / step), false);
+            else
+                star.At = to;
+        }
+        if (!orbit || state.Stars.empty() || player->GetExactDist2d(&state.OrbitAt) <= ORBIT_LEASH)
+            return !orbit;
+        // Orbiting Stars: the Hero 8 yards from their ring's middle, it forms again about them, each Star gliding
+        // straight to its place (one path, not one every half second).
+        state.OrbitAt = player->GetPosition();
+        for (State::Star& star : state.Stars)
+        {
+            Position to = OrbitPlace(player, state.OrbitAt, star.Slot);
+            if (Creature* body = StarBody(player, star))
+                body->GetMotionMaster()->MovePoint(0, to, FORCED_MOVEMENT_NONE, ORBIT_GLIDE_SPEED, false);
             else
                 star.At = to;
         }
@@ -15191,6 +15243,8 @@ namespace
         if (state.Stars.empty())
             return;
         uint32 every = HasHorizonMarker(player, MOD_WANDERING_STARS) ? WANDERING_BOLT_MS : STAR_BOLT_MS;
+        if (player->HasAura(SPELL_MIND_UNBOUND) && player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            every /= UNBOUND_BOLT_SPEED;
         float bolt = StarBoltDamage(player);
         std::vector<std::size_t> firing;
         for (std::size_t i = 0; i < state.Stars.size(); ++i)
@@ -15204,7 +15258,7 @@ namespace
         std::vector<State::Star> stars = state.Stars;
         for (std::size_t i : firing)
             if (Unit* enemy = StarTarget(player, stars[i].At))
-                StarStrike(player, stars[i], enemy, SPELL_STAR_BOLT, bolt);
+                StarBolt(player, stars[i], enemy, bolt);
         state.StarBeamTimer += diff;
         if (state.StarBeamTimer >= STAR_BEAM_MS)
         {
@@ -24306,7 +24360,7 @@ class spell_titan_rune_arcane_blast : public SpellScript
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
             MindBlast(player, target, HitDamage(this));
         if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            StarVolley(player, target);
+            StarVolley(player, target, player->HasAura(SPELL_RUNE_ARCANE_MIND) && player->HasAura(SPELL_MIND_UNBOUND));
     }
 
     void Register() override

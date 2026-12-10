@@ -257,7 +257,7 @@ namespace
     char const* const AFFIX_TEXTS[] = { "",
         "every 20 sec a Hero is marked and a lava pool forms where they stand 3 sec later: drop it at the edge",
         "every 30 sec a firestorm sweeps across the arena along a marked path: touching it burns and knocks aside",
-        "every 25 sec a ghost rises and hunts a Hero for 10 sec, striking as it reaches them: slow, stun or kill it",
+        "every enemy you kill sends an untargetable ghost from the arena's edge after you: outrun it for 15 sec",
         "every 24 sec a Hero leaves scorched ground behind them for 8 sec; it burns until the wave ends",
         "enemies' melee attacks stack a poison cutting healing received by 2% a stack, 50% at most",
         "the wave's enemies, but its bosses, have 25% more health",
@@ -299,10 +299,10 @@ namespace
     // near the wall: 25% and knocked aside, once a Hero.
     constexpr uint32 INFERNO_EVERY_MS = 30000, INFERNO_WARN_MS = 3000;
     constexpr float INFERNO_RADIUS = 5.0f, INFERNO_SPEED = 9.0f, INFERNO_SHARE = 0.25f, INFERNO_KNOCK = 12.0f;
-    // Vengeful: every 25 sec a ghost (two among 4 or more, never two on a Hero) fixed on a Hero for 10 sec, slower
-    // than them; reaching them, 30% as Shadow and gone. Its health a third of a wave enemy's.
-    constexpr uint32 VENGEFUL_EVERY_MS = 25000, VENGEFUL_MS = 10000;
-    constexpr float VENGEFUL_SHARE = 0.30f, VENGEFUL_REACH = 2.5f, VENGEFUL_SPEED = 0.8f, VENGEFUL_HEALTH = 0.35f;
+    // Vengeful: every enemy a Hero kills sends an untargetable ghost from the arena's edge, fixed on that Hero for
+    // 15 sec and slower than them; reaching them, 20% as Shadow and gone.
+    constexpr uint32 VENGEFUL_MS = 15000;
+    constexpr float VENGEFUL_SHARE = 0.20f, VENGEFUL_REACH = 2.5f, VENGEFUL_SPEED = 0.8f, VENGEFUL_EDGE = 2.0f;
     // Burning Trail: every 24 sec a Hero (two of 4 or more) for 8 sec; each second a 3 yd patch under them, 3% a
     // second, until the wave ends (32 at most: the oldest goes).
     constexpr uint32 TRAIL_EVERY_MS = 24000, TRAIL_MS = 8000;
@@ -2064,6 +2064,8 @@ public:
             if (own && own->boss)
                 ++record->bossKills;
         }
+        if (Active(AFFIX_VENGEFUL) && enemy->GetEntry() != NPC_VENGEFUL_GHOST && killer->IsAlive())
+            Vengeful(killer);
     }
 
     void KilledBy(Player* player, Creature* killer)
@@ -7870,7 +7872,6 @@ private:
         {
             case AFFIX_MOLTEN_GROUND: return MOLTEN_EVERY_MS;
             case AFFIX_INFERNO: return INFERNO_EVERY_MS;
-            case AFFIX_VENGEFUL: return VENGEFUL_EVERY_MS;
             case AFFIX_BURNING_TRAIL: return TRAIL_EVERY_MS;
             case AFFIX_BLAZING_WINDS: return BLAZING_EVERY_MS;
             case AFFIX_ERUPTION: return SECTION_EVERY_MS;
@@ -8116,7 +8117,6 @@ private:
             {
                 case AFFIX_MOLTEN_GROUND: MoltenGround(); break;
                 case AFFIX_INFERNO: Inferno(); break;
-                case AFFIX_VENGEFUL: Vengeful(); break;
                 case AFFIX_BURNING_TRAIL: BurningTrail(); break;
                 case AFFIX_BLAZING_WINDS: BlazingWinds(); break;
                 case AFFIX_ERUPTION: Eruption(); break;
@@ -8511,43 +8511,35 @@ private:
         }
     }
 
-    // Vengeful: a ghost (two among 4 or more) rising at least 15 yd from the Hero it hunts, never two on a Hero.
-    void Vengeful()
+    // Vengeful: a kill's ghost, rising at the arena's edge on the side away from its killer (somewhere along the
+    // far half, at random) and hunting them; untargetable, it cannot be struck, slowed or stunned, only outrun.
+    void Vengeful(Player* prey)
     {
-        std::vector<Player*> heroes;
-        for (Player* hero : Living())
-            if (std::none_of(_ghosts.begin(), _ghosts.end(),
-                [hero](Ghost const& g) { return g.target == hero->GetGUID(); }))
-                heroes.push_back(hero);
-        Acore::Containers::RandomShuffle(heroes);
-        std::size_t count = Living().size() >= 4 ? 2 : 1;
-        for (std::size_t i = 0; i < heroes.size() && i < count; ++i)
-        {
-            Player* prey = heroes[i];
-            std::optional<Position> at = FreeSpot(4.0f, 5.0f, 15.0f, { prey->GetPosition() });
-            if (!at)
-                continue;
-            at->SetOrientation(at->GetAbsoluteAngle(prey));
-            TempSummon* ghost = instance->SummonCreature(NPC_VENGEFUL_GHOST, *at);
-            if (!ghost)
-                continue;
-            Enemy* own = ghost->CustomData.GetDefault<Enemy>("titan_firepit");
-            own->health = WaveHealth(_wave, _groupSize) * VENGEFUL_HEALTH;
-            own->wave = _wave;
-            ghost->SetFaction(ENEMY_FACTION);
-            ghost->SetReactState(REACT_PASSIVE);
-            DungeonScaling::ApplyHealth(ghost);
-            ghost->SetFullHealth();
-            ghost->SetWalk(false);
-            ghost->SetSpeedRate(MOVE_RUN, VENGEFUL_SPEED);
-            ghost->GetMotionMaster()->MoveFollow(prey, 0.0f, 0.0f);
-            Debuff(prey, AFFIX_VENGEFUL, VENGEFUL_MS);
-            _ghosts.push_back({ ghost->GetGUID(), prey->GetGUID(), _runMs + VENGEFUL_MS });
-            Announce("A vengeful ghost rises and hunts " + prey->GetName() + ": slow it, stun it or kill it!", true);
-        }
+        float away = CENTER.GetAbsoluteAngle(prey) + float(M_PI) + frand(-float(M_PI) / 2.0f, float(M_PI) / 2.0f);
+        float reach = ARENA_RADIUS - VENGEFUL_EDGE;
+        Position at(CENTER.GetPositionX() + reach * std::cos(away), CENTER.GetPositionY() + reach * std::sin(away),
+            CENTER.GetPositionZ());
+        at.m_positionZ = instance->GetHeight(prey->GetPhaseMask(), at.GetPositionX(), at.GetPositionY(),
+            CENTER.GetPositionZ() + 10.0f);
+        if (at.GetPositionZ() <= INVALID_HEIGHT)
+            at.m_positionZ = CENTER.GetPositionZ();
+        at.SetOrientation(at.GetAbsoluteAngle(prey));
+        TempSummon* ghost = instance->SummonCreature(NPC_VENGEFUL_GHOST, at);
+        if (!ghost)
+            return;
+        ghost->SetFaction(ENEMY_FACTION);
+        ghost->SetReactState(REACT_PASSIVE);
+        ghost->SetUnitFlag(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
+        ghost->SetImmuneToAll(true);
+        ghost->SetWalk(false);
+        ghost->SetSpeedRate(MOVE_RUN, VENGEFUL_SPEED);
+        ghost->GetMotionMaster()->MoveFollow(prey, 0.0f, 0.0f);
+        Debuff(prey, AFFIX_VENGEFUL, VENGEFUL_MS);
+        _ghosts.push_back({ ghost->GetGUID(), prey->GetGUID(), _runMs + VENGEFUL_MS });
     }
 
-    // Each update: a ghost reaching its Hero (not held) strikes and is gone; its 10 sec over, it fades.
+    // Each update: a ghost reaching its Hero strikes and is gone; its 15 sec over, it fades. The Hero's mark stays
+    // while another ghost still hunts them.
     void GhostsTick()
     {
         for (std::size_t i = 0; i < _ghosts.size();)
@@ -8556,19 +8548,19 @@ private:
             Creature* ghost = instance->GetCreature(g.ghost);
             Player* prey = ObjectAccessor::GetPlayer(instance, g.target);
             bool gone = !ghost || !ghost->IsAlive() || !prey || !prey->IsAlive() || _runMs >= g.until;
-            bool held = ghost && (ghost->HasUnitState(UNIT_STATE_STUNNED) || ghost->HasUnitState(UNIT_STATE_ROOT)
-                || ghost->HasUnitState(UNIT_STATE_CONFUSED) || ghost->HasUnitState(UNIT_STATE_FLEEING));
-            if (!gone && !held && ghost->GetExactDist2d(prey) <= VENGEFUL_REACH)
+            if (!gone && ghost->GetExactDist2d(prey) <= VENGEFUL_REACH)
             {
                 PartyHurt(ghost, prey, VENGEFUL_SHARE, SPELL_SCHOOL_MASK_SHADOW, SpellOf(AFFIX_VENGEFUL));
                 gone = true;
             }
-            else if (!gone && !held
-                && ghost->GetMotionMaster()->GetCurrentMovementGeneratorType() != FOLLOW_MOTION_TYPE)
+            else if (!gone && ghost->GetMotionMaster()->GetCurrentMovementGeneratorType() != FOLLOW_MOTION_TYPE)
                 ghost->GetMotionMaster()->MoveFollow(prey, 0.0f, 0.0f);
             if (gone)
             {
-                if (prey)
+                ObjectGuid const target = g.target;
+                std::size_t const hunting = std::count_if(_ghosts.begin(), _ghosts.end(),
+                    [target](Ghost const& other) { return other.target == target; });
+                if (prey && hunting <= 1)
                     prey->RemoveAurasDueToSpell(SpellOf(AFFIX_VENGEFUL));
                 if (ghost)
                     ghost->DespawnOrUnsummon(Milliseconds(ghost->IsAlive() ? 0 : CORPSE_MS));

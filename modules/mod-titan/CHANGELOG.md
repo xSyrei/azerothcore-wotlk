@@ -35,6 +35,16 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   not cast in a run. Bosses' and affixes' knock-backs stay, and are always marked on the floor first.
 - **Client crash fixed (ERROR #132 near some humanoid NPCs, e.g. in Trial of the Champion):** the patched skin table
   had its rows out of the order the game reads them in. Update your client to get the fix.
+- **Vengeful (Firepit) reworked:** every enemy you kill now sends a ghost after you from the arena's edge. Ghosts
+  can't be targeted, slowed or stunned: they are slower than you, so keep moving. One that reaches you deals 20% of
+  your health and is gone; one that doesn't catch you within 15 sec fades. The old timed ghost is gone.
+- **Arcane Mind:** Arcane Blast, Arcane Missiles, Arcane Barrage and Place Star deal 15% more. While Mind Unbound is
+  up, Arcane Blast also hits every other enemy within 10 yards of its target for 50%.
+- **Astral Horizon:** every Star Bolt now also hits every other enemy in the Astral Field. With Arcane Mind, a
+  Star's collapse gives 3% of your mana and each Star Bolt 0.5%, and while Mind Unbound is up your Stars fire twice
+  as fast and every Arcane Blast makes them all fire, wherever the target stands.
+- **Orbiting Stars reworked:** your Stars now stand still in a triangle around you instead of circling, so they no
+  longer jitter. Move 8 yards away and they glide back around you.
 - **Arcane Mind with Astral Horizon:** Place Star now counts as Arcane Barrage for Arcane Mind. It spends Arcane
   Mind's mana, and Deep Barrage, Echoing Barrage and Mind Rush work with it. Last Reserve places a free Star (no
   charge used), and Mind Unbound makes Place Star free.
@@ -53,8 +63,8 @@ tracker (hover it to see what it does):
 - **Molten Ground:** every 20 sec a Hero is marked; 3 sec later a lava pool forms where they stand and burns for 20
   sec. Take it to the edge.
 - **Inferno:** every 30 sec a firestorm crosses the arena along a marked path. It burns and knocks you aside.
-- **Vengeful:** every 25 sec a ghost rises and hunts a Hero for 10 sec. It hits hard when it reaches them. Slow it,
-  stun it or kill it.
+- **Vengeful:** every enemy you kill sends an untargetable ghost after you from the arena's edge. Outrun it: it hits
+  for 20% of your health if it reaches you, and fades after 15 sec. (Reworked later the same day; see the top.)
 - **Burning Trail:** every 24 sec a Hero scorches the ground under them for 8 sec. The fire stays until the wave
   ends.
 - **Necrotic:** enemy melee attacks (bosses' too) stack a poison: 2% less healing received a stack, 50% at most.

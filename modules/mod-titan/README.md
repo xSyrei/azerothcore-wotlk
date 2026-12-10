@@ -744,8 +744,10 @@ utility or a tradeoff) take one pick each, from three.
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
     `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
-  - Astral Horizon's Stars float 1.5 yards over the ground; Orbiting Stars and Wandering Stars move them every 0.5
-    sec (`MoveStars`), and the beams and the Field follow their bodies.
+  - Astral Horizon's Stars float 1.5 yards over the ground; Wandering Stars move them every 0.5 sec (`MoveStars`),
+    and the beams and the Field follow their bodies. Orbiting Stars stand still about the Hero (`OrbitAt`) and glide
+    to a new ring, one path each, once the Hero is 8 yards from its middle (circling, re-aimed twice a second, they
+    shook).
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
     dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303).
   - **Astral Convergence** (40; Ranged; Wrath and Starfire; its rework made it the druid family's AoE rune):
@@ -1403,35 +1405,34 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **World affixes** (`Affix`, `AffixesAt`, `UpdateAffixes`, `Affixes`): the Affix Compendium's sixteen (the old pool
   retired). A new one at waves 10, 20, 30, 40; from 50 every 10 waves the oldest replaced; four at most; the order a
   shuffle seeded by the week (`AffixRotation`), so every group (and a checkpoint start) gets the same set for a wave;
-  each one's timer fresh as it enters. Damage is a share of max health from an invisible source (`AffixSource`,
-  `Burn`, `PartyHurt`); two dangers may resolve together, a third within 3 sec of them waits (`Spaced`,
-  `MAJOR_STACK`). Each has its own spell, 93981 on in the enum's order (`SpellOf`: a mark, debuff or buff, and its
-  blows' name in the combat log), with the Compendium's icon (`icons/spells/Firepit_Affix_*.png`, 64x64). Blazing
-  Winds and Necrotic never together (`Incompatible`). **Molten Ground** (20 sec: one Hero, two of 4+, none in a pool,
-  marked 3 sec; then a 6 yd pool where they stand, 20 sec at 3%/sec; `Mark`, `MarksTick`, `LayPool` with
-  `POOL_MOLTEN`: two solo, six in a group); **Inferno** (30 sec: a firestorm along a marked path from near the wall,
-  3 sec warned, 9 yd/sec: 25% and knocked aside, once a Hero; `Storm`, `StormsTick`); **Vengeful** (25 sec: a ghost,
-  910129, two among 4+, never two on a Hero, rising 15 yd off and following its Hero 10 sec at 80% speed; reaching
-  them, 30% Shadow and gone; its health 35% of a wave enemy's, slowed, stunned or killed like any enemy; `Ghost`,
-  `GhostsTick`); **Burning Trail** (24 sec: a Hero, two of 4+, 8 sec, a 3 yd patch under them each second at 3%/sec
-  until the wave clears, 32 at most; `TrailsTick`, `WaveAffixesEnd`); **Necrotic** (an enemy's melee hit, bosses'
-  too: a stack every 1.5 sec at most, 2% less healing received a stack, 25 at most, 7 sec; `DealDamage` on
-  `DIRECT_DAMAGE`, `ModifyHealReceived`); **Fortified** (the wave's enemies but its bosses 25% more health and the
-  93986 buff; the forces badge); **Blazing Winds** (40 sec: 3 sec warned, then 8%/sec on every Hero for 8 sec);
-  **Eruption** (30 sec: a quarter of the ring, 4 sec, 10%, then burning 15 sec at 6%/sec; `Hazard`, `LayHazard`,
-  `HazardsTick`); **Stampede** (28 sec: one of four gates, a 12 yd lane marked 5 sec; a war beast, 910104, charges down
-  it at 28 yd/sec: 35% Physical and knocked aside); **Falling Debris** (26 sec: a 4 yd circle under every Hero and
-  three more, 4 sec, 25%; rubble where each lands, 910149, solid for 15 sec; `RubbleTick`); **Ashen Winds** (35 sec:
-  three ember lanes, 4 yd either side, shown 5 sec; then the gust burns down them for 6 sec, 6%/sec on every Hero in
-  one; no push, which stopped casts; `GustTick`); **Rupture** (32 sec: the ring in thirds, erupting in turn from 3 sec, 2 sec apart, 25% and
-  thrown into the air); **Marked for Destruction** (30 sec: an 8 yd circle under a Hero, 5 sec, a soak of 90%, 45%
-  solo, split among those in it; empty, half of it on everyone; `Blast::soakName`); **Soul Tethers** (25 sec, two
-  Heroes or more: a pair, two of 4+, 8 sec, 5%/sec Shadow each while over 10 yd apart; `TethersTick`); **Flame Jets**
-  (22 sec: three of eight vents on the wall, four among 4+, never the last ones, a 5 yd stream to the revival ring:
-  4 sec, 10%, then 10%/sec for 6 sec); **Shattered Ground** (26 sec: a 10 yd circle, under a Hero where a crater may
-  lie, 5 sec, 20% Physical and 40% slower 3 sec, then a crater 15 sec at 4%/sec; `POOL_CRATER`). The Forgewarden keeps
-  the old Searing Brand as his own (`BrandHero`, `BrandsTick`). The tracker's X message lists them: the add-on shows
-  each one's icon with what it does on hover, their names beside.
+  each one's timer fresh as it enters. Damage is a share of max health from an invisible source (`AffixSource`, `Burn`,
+  `PartyHurt`); two dangers may resolve together, a third within 3 sec of them waits (`Spaced`, `MAJOR_STACK`). Each has
+  its own spell, 93981 on in the enum's order (`SpellOf`: a mark, debuff or buff, and its blows' name in the combat
+  log), with the Compendium's icon (`icons/spells/Firepit_Affix_*.png`, 64x64). Blazing Winds and Necrotic never
+  together (`Incompatible`). **Molten Ground** (20 sec: one Hero, two of 4+, none in a pool, marked 3 sec; then a 6 yd
+  pool where they stand, 20 sec at 3%/sec; `Mark`, `MarksTick`, `LayPool` with `POOL_MOLTEN`: two solo, six in a group);
+  **Inferno** (30 sec: a firestorm along a marked path from near the wall, 3 sec warned, 9 yd/sec: 25% and knocked
+  aside, once a Hero; `Storm`, `StormsTick`); **Vengeful** (no timer: every enemy a Hero kills, `Killed`, sends a ghost,
+  910129, from the arena's edge on the far half from them, not selectable or attackable and immune to all, following
+  them 15 sec at 80% speed; reaching them, 20% Shadow and gone; `Ghost`, `GhostsTick`); **Burning Trail** (24 sec: a
+  Hero, two of 4+, 8 sec, a 3 yd patch under them each second at 3%/sec until the wave clears, 32 at most; `TrailsTick`,
+  `WaveAffixesEnd`); **Necrotic** (an enemy's melee hit, bosses' too: a stack every 1.5 sec at most, 2% less healing
+  received a stack, 25 at most, 7 sec; `DealDamage` on `DIRECT_DAMAGE`, `ModifyHealReceived`); **Fortified** (the wave's
+  enemies but its bosses 25% more health and the 93986 buff; the forces badge); **Blazing Winds** (40 sec: 3 sec warned,
+  then 8%/sec on every Hero for 8 sec); **Eruption** (30 sec: a quarter of the ring, 4 sec, 10%, then burning 15 sec at
+  6%/sec; `Hazard`, `LayHazard`, `HazardsTick`); **Stampede** (28 sec: one of four gates, a 12 yd lane marked 5 sec; a
+  war beast, 910104, charges down it at 28 yd/sec: 35% Physical and knocked aside); **Falling Debris** (26 sec: a 4 yd
+  circle under every Hero and three more, 4 sec, 25%; rubble where each lands, 910149, solid for 15 sec; `RubbleTick`);
+  **Ashen Winds** (35 sec: three ember lanes, 4 yd either side, shown 5 sec; then the gust burns down them for 6 sec,
+  6%/sec on every Hero in one; no push, which stopped casts; `GustTick`); **Rupture** (32 sec: the ring in thirds,
+  erupting in turn from 3 sec, 2 sec apart, 25% and thrown into the air); **Marked for Destruction** (30 sec: an 8 yd
+  circle under a Hero, 5 sec, a soak of 90%, 45% solo, split among those in it; empty, half of it on everyone;
+  `Blast::soakName`); **Soul Tethers** (25 sec, two Heroes or more: a pair, two of 4+, 8 sec, 5%/sec Shadow each while
+  over 10 yd apart; `TethersTick`); **Flame Jets** (22 sec: three of eight vents on the wall, four among 4+, never the
+  last ones, a 5 yd stream to the revival ring: 4 sec, 10%, then 10%/sec for 6 sec); **Shattered Ground** (26 sec: a 10
+  yd circle, under a Hero where a crater may lie, 5 sec, 20% Physical and 40% slower 3 sec, then a crater 15 sec at
+  4%/sec; `POOL_CRATER`). The Forgewarden keeps the old Searing Brand as his own (`BrandHero`, `BrandsTick`). The
+  tracker's X message lists them: the add-on shows each one's icon with what it does on hover, their names beside.
 - **Control zones** (`ControlCast`, `titan_firepit_control`): a roster creature's spell that would stun, silence or
   interrupt a Hero (a stun or silence aura, or an interrupt, on anyone but itself) is never cast. A zone is laid on the
   floor instead, under its target (or at its aim, or around the caster for one around itself; the spell's reach, 4 to
