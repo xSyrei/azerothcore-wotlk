@@ -26,10 +26,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (94409, 'spell_titan_rune_dot'),
 (94448, 'spell_titan_rune_dot');
 
--- Spell Sigil (the Spellblade's Sigil of Chains): the sigil's arming and pull, as Sigil of Chains'.
+-- Spell Sigil (the Spellblade's Sigil of Chains): the sigil's arming and pull, as Sigil of Chains'; the Soul
+-- Reliquary's Chained Souls cuts its cooldown as it does Sigil of Chains'.
 DELETE FROM `spell_script_names` WHERE `spell_id` = 94511;
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(94511, 'spell_titan_dh_sigil_of_chains');
+(94511, 'spell_titan_dh_sigil_of_chains'),
+(94511, 'spell_titan_rune_soul_reliquary');
 
 -- The Spellblade's aura procs on the Hero's melee hits that land, auto attacks and melee abilities (hit or crit).
 DELETE FROM `spell_proc` WHERE `SpellId` = 94420;

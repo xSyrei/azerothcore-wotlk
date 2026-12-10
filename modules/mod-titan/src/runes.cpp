@@ -1148,6 +1148,7 @@ namespace
         SPELL_HAMMER_OF_THE_RIGHTEOUS   = 53595,
         SPELL_HAND_OF_SACRIFICE         = 6940,
         SPELL_RIGHTEOUS_DEFENSE         = 31789,
+        SPELL_TANK_CHALLENGE            = 91542,    // the Tank Collection's taunt, in Righteous Defense's place
         SPELL_DIVINE_PROTECTION         = 498,
         SPELL_BLESSING_OF_SANCTUARY     = 20911,
         SPELL_SHEAR                     = 90124,    // the Demon Hunter's (patch_spells.py)
@@ -4610,6 +4611,7 @@ namespace
         float Strike = 0.0f, Splash = 0.0f; // its hit on the target, and on each other enemy within Radius
         float Radius = 0.0f;
         uint32 Born = 0, Repath = 0;
+        bool Lead = false;                  // the strike's own bird (not Twin Phoenix's second): Fire Blast's hit
     };
 
     // One of Astral Convergence's Eventide fields: where, on which map, until when, its last tick (game ms) and
@@ -5125,6 +5127,14 @@ namespace
             if (player->HasSpell(id) || player->HasTalent(id, player->GetActiveSpec()))
                 return true;
         return false;
+    }
+
+    // The caster's Renew on the unit, or their Reversion (Scarlet Benediction's Renew) in its place.
+    Aura* OwnRenew(Unit* unit, ObjectGuid caster)
+    {
+        if (Aura* renew = unit->GetAuraOfRankedSpell(SPELL_RENEW, caster))
+            return renew;
+        return unit->GetAura(SPELL_REVERSION_HOT, caster);
     }
 
     // Every rank of the abilities the active specialization's slotted Skill Cards will bring.
@@ -6198,7 +6208,7 @@ namespace
         bool low = ally->GetHealthPct() < COCOON_BELOW_PCT;
         player->CastCustomSpell(ally, SPELL_WANDERING_MIST, &amount, nullptr, nullptr, true);
         if (HasMistMarker(player, MOD_RENEWING_MIST) && Ready(state.RenewingMistAt, RENEWING_MIST_EVERY_MS))
-            if (Aura* renew = ally->GetAuraOfRankedSpell(SPELL_RENEW, me))
+            if (Aura* renew = OwnRenew(ally, me))
             {
                 state.RenewingMistAt = Now();
                 ExtendAura(renew, MIST_RENEW_MS, MIST_RENEW_MOST_MS);
@@ -6251,7 +6261,7 @@ namespace
         {
             Unit* ally = allies[i];
             float amount = heal * WANDER_SHARE * (drifting ? DRIFTING_SHARE : 1.0f);
-            if (ally->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
+            if (OwnRenew(ally, player->GetGUID()))
                 amount *= HasMistMarker(player, MOD_RENEWING_BREATH) ? BREATH_RENEW : MIST_RENEW;
             if (HasMistMarker(player, MOD_GATHERING_MISTS) && ally->GetHealthPct() < GATHERING_BELOW_PCT)
                 amount *= GATHERING_MISTS;
@@ -6850,7 +6860,7 @@ namespace
             PlaceDecals(player, SPELL_SACRED_GROUND, { state.SacredAt });
         }
         if (HasDawnMarker(player, MOD_RENEWED_OATH))
-            if (Aura* renew = vow->GetAuraOfRankedSpell(SPELL_RENEW, me))
+            if (Aura* renew = OwnRenew(vow, me))
                 ExtendAura(renew, OATH_MS, OATH_MOST_MS);
         if (scale >= 1.0f && vow->GetAura(SPELL_DAWN_AFTERIMAGE, me))
         {
@@ -7000,6 +7010,14 @@ namespace
             echo->AI()->SetGUID(target ? target->GetGUID() : ObjectGuid::Empty, 0);
     }
 
+    // Mind Flay begun (or Void Lash, its place): an echo called (the opener's: every one).
+    void HollowFlay(Player* player, Unit* target)
+    {
+        std::size_t calls = TakeOpener(player, OPENER_ECHOES) ? MAX_HOLLOW_ECHOES : 1;
+        for (std::size_t i = 0; i < calls; ++i)
+            CallEcho(player, target);
+    }
+
     // An echo's strike, struck as the Hero's own (their spell crit chance; the echo only where it comes from).
     void EchoStrike(Creature* echo, ObjectGuid hero, Unit* at, uint32 spellId, int32 amount)
     {
@@ -7056,7 +7074,7 @@ namespace
             PlaceDecals(player, SPELL_HOLLOW_PATCH, { state.PatchAt });
         }
         if (HasHollowMarker(player, MOD_RENEWED_WITNESS) && Ready(state.WitnessAt, WITNESS_EVERY_MS)
-            && player->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
+            && OwnRenew(player, player->GetGUID()))
         {
             state.WitnessAt = Now();
             int32 heal = std::max<int32>(1, int32(RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST, false)
@@ -7322,13 +7340,16 @@ namespace
             SunBegin(player, next);
     }
 
-    // A Fire or Frost spell the Hero casts (not triggered, harmful): with the sun down it rises and shatters, in the
-    // Eclipse it shatters; Fire Blast and Ice Lance push a half 3 sec on (once a half).
+    // A Fire or Frost spell the Hero casts (not triggered, harmful; a replacement as its base: Phoenix Flight as
+    // Fireball): with the sun down it rises and shatters, in the Eclipse it shatters; Fire Blast and Ice Lance
+    // (Phoenix Strike as Fire Blast) push a half 3 sec on (once a half).
     void SunCast(Player* player, Spell* spell)
     {
         SpellInfo const* info = spell->GetSpellInfo();
         uint32 mask = info->GetSchoolMask() & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST);
-        if (!mask || info->IsPositive() || SunRuneSpell(info->Id))
+        uint32 first = LegendaryRunes::StandsFor(info->Id);
+        SpellInfo const* as = first == info->GetFirstRankSpell()->Id ? info : sSpellMgr->GetSpellInfo(first);
+        if (!mask || !as || as->IsPositive() || SunRuneSpell(info->Id))
             return;
         State& state = StateOf(player);
         state.SunIdle = 0;
@@ -7342,7 +7363,6 @@ namespace
             SunShatter(player, target, center, mask);
             return;
         }
-        uint32 first = info->GetFirstRankSpell()->Id;
         if ((first == SPELL_FIRE_BLAST || first == SPELL_ICE_LANCE) && state.SunPushes < SUN_PUSHES)
         {
             ++state.SunPushes;
@@ -7360,7 +7380,7 @@ namespace
             || !player->HasAura(SPELL_RUNE_SHATTERED_SUN))
             return;
         uint32 mask = spellInfo->GetSchoolMask();
-        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        uint32 first = LegendaryRunes::CountsAs(spellInfo);     // Phoenix Flight's main hit: Fireball
         State const& state = StateOf(player);
         float more = 1.0f;
         if (state.SunPhase == SUN_DAWN && (mask & SPELL_SCHOOL_MASK_FIRE))
@@ -8303,11 +8323,12 @@ namespace
             * player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
     }
 
-    // The Hero's Beacon of Light's ally, if any is near.
+    // The Hero's Beacon of Light's ally (or their Dawn Vow's, Beacon's stand-in), if any is near.
     Unit* BeaconOf(Player* player)
     {
         for (Unit* ally : AlliesAround(player, 100.0f))
-            if (ally->HasAura(SPELL_BEACON_OF_LIGHT, player->GetGUID()))
+            if (ally->HasAura(SPELL_BEACON_OF_LIGHT, player->GetGUID())
+                || ally->HasAura(SPELL_DAWN_VOWED, player->GetGUID()))
                 return ally;
         return nullptr;
     }
@@ -8643,6 +8664,8 @@ namespace
         LegendaryRunes::CountHitAs(0, 0);
     }
 
+    void ScarletAsBase(Player* player, std::vector<Unit*> const& allies, uint32 base);
+
     // Verdant Embrace (Binding Heal's or Divine Favor's place): a leap to the ally, 350% of spell power, Echoed. Its
     // heal, Reversion's and Dream Breath's are their bases' (Binding Heal, Renew, Prayer of Healing): raw spell power,
     // the core adding the Hero's healing bonuses and the talents for the base.
@@ -8657,6 +8680,7 @@ namespace
         Mend(player, ally, SPELL_VERDANT_EMBRACE_HEAL,
             float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * VERDANT_POWER);
         AddEcho(player, ally);
+        ScarletAsBase(player, { ally }, SPELL_BINDING_HEAL);
     }
 
     // Reversion (Renew's place): 25% of spell power every 2 sec for 12 sec; counts as Renew for the rune.
@@ -8666,6 +8690,7 @@ namespace
             int32(TickBeforeHealingDone(player, RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * REVERSION_TICK)));
         Lasting(player, ally, SPELL_REVERSION_HOT, REVERSION_MS, &tick);
         ScarletRenew(player, ally, REVERSION_MS);
+        ScarletAsBase(player, { ally }, SPELL_RENEW);
     }
 
     // Dream Breath (Prayer of Healing's place): up to 5 allies in a 15 yard cone before the Hero, most injured first,
@@ -8677,7 +8702,7 @@ namespace
         float heal = float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * DREAM_BREATH_POWER
             * (spent ? DREAM_BREATH_SPENT : 1.0f);
         int32 tick = std::max<int32>(1, int32(heal * DREAM_BREATH_HOT / float(DREAM_BREATH_HOT_MS / IN_MILLISECONDS)));
-        std::size_t healed = 0;
+        std::vector<Unit*> healed;
         for (Unit* ally : MostInjured(player, DREAM_BREATH_RANGE))
         {
             if (ally == player || !player->isInFront(ally, DREAM_BREATH_ARC))
@@ -8686,9 +8711,11 @@ namespace
             Lasting(player, ally, SPELL_DREAM_BREATH_HOT, DREAM_BREATH_HOT_MS, &tick);
             if (spent)
                 AddEcho(player, ally);
-            if (++healed >= DREAM_BREATH_ALLIES)
+            healed.push_back(ally);
+            if (healed.size() >= DREAM_BREATH_ALLIES)
                 break;
         }
+        ScarletAsBase(player, healed, SPELL_PRAYER_OF_HEALING);
     }
 
     // Spiritbloom (Greater Heal's or Holy Light's place): 200% of spell power on the ally, counting as the heal it
@@ -8702,6 +8729,7 @@ namespace
         uint32 healSpell = priest ? SPELL_SPIRITBLOOM_PRIEST : SPELL_SPIRITBLOOM_PALADIN;
         float heal = float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * SPIRITBLOOM_POWER;
         MendAs(player, ally, healSpell, heal, priest ? SPELL_GREATER_HEAL : SPELL_HOLY_LIGHT);
+        ScarletAsBase(player, { ally }, priest ? SPELL_GREATER_HEAL : SPELL_HOLY_LIGHT);
         std::vector<Unit*> allies = InjuredAllies(player, ally, SPIRITBLOOM_RANGE, ally);
         if (allies.size() > SPIRITBLOOM_ALLIES)
             allies.resize(SPIRITBLOOM_ALLIES);
@@ -9265,7 +9293,7 @@ namespace
             AddDot(player, victim, SPELL_CORRUPTED_BLADE, amount * CORRUPTED_SHARE, PHANTOM_DOT_MS);
         State& state = StateOf(player);
         if (HasBladeMarker(player, MOD_RESTORING_PHANTOM) && Ready(state.RestoringAt, RESTORING_EVERY_MS)
-            && player->GetAuraOfRankedSpell(SPELL_RENEW, me))
+            && OwnRenew(player, me))
         {
             state.RestoringAt = Now();
             int32 heal = std::max<int32>(1, int32(RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_EVISCERATE, false)
@@ -11520,8 +11548,9 @@ namespace
                     }
                 break;
             case SPELL_SIGIL_OF_CHAINS:
+            case SPELL_SPELL_SIGIL:                         // the Spellblade's Sigil of Chains
                 if (HasReliquaryMarker(player, MOD_CHAINED_SOULS))
-                    CutCooldownSoon(player, SPELL_SIGIL_OF_CHAINS, CHAINED_SOONER_MS);
+                    CutCooldownSoon(player, spellId, CHAINED_SOONER_MS);
                 break;
             case SPELL_FIERY_BRAND:
                 if (HasReliquaryMarker(player, MOD_BRANDED_HARVEST))
@@ -14174,11 +14203,27 @@ namespace
             LayBurn(player, enemy);
     }
 
+    void DuelistStrike(Player* player, uint32 firstRank);
+    void CatFireBlast(Player* player, Unit* target, float fallenLeft, int32 fallenMs);
+    void TrapperHit(Player* player, Unit* target, uint32 first, bool fresh);
+
     // A phoenix reaches its target: its hit there, the splash on every other enemy within 8 yards (Broadwing 12),
-    // each burning.
+    // each burning. The strike's own bird's hit is Fire Blast's (Phoenix Strike stands in for it): the Shattered
+    // Sun's Sear, the Duelist's Loaded Powder, Ember's Wrath's ignition.
     void PhoenixImpact(Player* player, Flight const& flight, Unit* host)
     {
-        Strike(player, host, SPELL_PHOENIX_FLIGHT, flight.Strike);
+        if (flight.Lead)
+        {
+            StrikeAs(player, host, SPELL_PHOENIX_FLIGHT, flight.Strike, SPELL_FIRE_BLAST);
+            if (player->HasAura(SPELL_RUNE_SHATTERED_SUN))
+                SunHit(player, host, SPELL_FIRE_BLAST, flight.Strike);
+            if (player->HasAura(SPELL_RUNE_DUELIST))
+                DuelistStrike(player, SPELL_FIRE_BLAST);
+            if (player->HasAura(SPELL_RUNE_EMBERS_WRATH) && host->IsAlive())
+                CatFireBlast(player, host, 0.0f, 0);
+        }
+        else
+            Strike(player, host, SPELL_PHOENIX_FLIGHT, flight.Strike);
         PhoenixBurn(player, host, flight.Release);
         for (Unit* enemy : EnemiesAround(player, host, flight.Radius))
             if (enemy != host)
@@ -14212,6 +14257,7 @@ namespace
         flight.Strike = power * STRIKE_POWER * share;
         flight.Splash = power * STRIKE_POWER * (broad ? BROADWING_SPLASH : STRIKE_SPLASH) * share;
         flight.Radius = broad ? BROADWING_RADIUS : IMPACT_RADIUS;
+        flight.Lead = share >= 1.0f;
         flight.Born = Now();
         state.Flights.push_back(flight);
     }
@@ -14388,7 +14434,8 @@ namespace
     }
 
     // Phoenix Flight (Fireball's place in the form): a surge 10 yards ahead, 60% of spell power to every enemy within
-    // 3 yards of its path; Scorched Path's burning ground along it; Healing Ashes 3% of the Hero's health.
+    // 3 yards of its path (the first one's hit Fireball's: Kindling Dawn, the Shattered Sun's Sear); Scorched Path's
+    // burning ground along it; Healing Ashes 3% of the Hero's health.
     void PhoenixDash(Player* player)
     {
         State& state = StateOf(player);
@@ -14399,8 +14446,19 @@ namespace
         path.To = to;
         path.HalfWidth = FLIGHT_HALF_WIDTH;
         float hit = PhoenixPower(player) * FLIGHT_POWER;
+        Unit* first = nullptr;
         for (Unit* enemy : EnemiesIn(player, path, FLIGHT_TARGETS))
-            Strike(player, enemy, SPELL_PHOENIX_FLIGHT, hit);
+        {
+            if (first)
+            {
+                Strike(player, enemy, SPELL_PHOENIX_FLIGHT, hit);
+                continue;
+            }
+            first = enemy;
+            StrikeAs(player, enemy, SPELL_PHOENIX_FLIGHT, hit, SPELL_FIREBALL);
+        }
+        if (first && player->HasAura(SPELL_RUNE_SHATTERED_SUN))
+            SunHit(player, first, SPELL_FIREBALL, hit);
         if (HasPhoenixMarker(player, MOD_SCORCHED_PATH))
         {
             state.ScorchTick = PhoenixPower(player) * SCORCH_SHARE;
@@ -15255,7 +15313,7 @@ namespace
         float heal = StarPulse(player, bearer);
         if (state.StarGrownOn == bearer->GetGUID())
             heal *= 1.0f + GUARDIAN_STEP * float(state.StarFocus);
-        if (bearer->GetAuraOfRankedSpell(SPELL_RENEW, me))
+        if (OwnRenew(bearer, me))
             heal *= RENEW_PULSE;
         if (HasGuidingMarker(player, MOD_MOONLIT_STAR) && bearer->GetAuraOfRankedSpell(SPELL_REJUVENATION, me))
             heal *= MOONLIT_PULSE;
@@ -15441,6 +15499,32 @@ namespace
         else if (firstRank == SPELL_CHAIN_HEAL && primary == bearer && ally != bearer
             && HasGuidingMarker(player, MOD_CHAIN_GUIDANCE))
             Mend(player, ally, SPELL_STAR_PULSE, GrownPulse(player, bearer) * CHAIN_GUIDANCE_SHARE);
+    }
+
+    // A Scarlet Benediction replacement (Verdant Embrace, Reversion, Dream Breath, Spiritbloom) landing on allies
+    // (the main one first) as its base: the Silver Aegis (Prayer of Shielding: one Nova on everyone it healed), the
+    // Seraphic Form's Prayer of Light and Guiding Light's Greater Heal, whose scripts sit on the base's own ids.
+    void ScarletAsBase(Player* player, std::vector<Unit*> const& allies, uint32 base)
+    {
+        if (allies.empty())
+            return;
+        Unit* main = allies.front();
+        if (player->HasAura(SPELL_RUNE_SILVER_AEGIS))
+        {
+            if (base == SPELL_PRAYER_OF_HEALING && HasSilverMarker(player, MOD_PRAYER_OF_SHIELDING))
+            {
+                if (float each = NovaWard(player, SpendVigils(player), PRAYER_OF_SHIELDING); each > 0.0f)
+                    for (Unit* ally : allies)
+                        NovaOn(player, ally, each);
+            }
+            else
+                SilverHit(player, main, base);
+        }
+        if (base == SPELL_PRAYER_OF_HEALING && player->HasAura(SPELL_RUNE_SERAPHIC_FORM)
+            && HasSeraphMarker(player, MOD_PRAYER_OF_LIGHT))
+            SpendRadiance(player, main, PRAYER_OF_LIGHT);
+        if (base == SPELL_GREATER_HEAL && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
+            GuidingHeal(player, main, base, nullptr);
     }
 
     // Its natural end on its bearer, of the pulse as grown. Final Benediction: a heal of 2.5 pulses; Afterglow: 3.25
@@ -16524,6 +16608,22 @@ namespace
             Renew(player, SPELL_LOADED_POWDER);
     }
 
+    // Pistol Shot, Arcane Shot's place, answering the other rune as Arcane Shot would (once a shot): Trueshot's Aim,
+    // the Wild Hunt's charged bite, Elune's Guardian's Command the Hunt, the Wildfire Trapper's Primed Shells.
+    void DuelistAsArcaneShot(Player* player, Unit* target)
+    {
+        if (player->HasAura(SPELL_RUNE_TRUESHOT))
+            TrueshotAimShot(player, SPELL_ARCANE_SHOT);
+        if (!target->IsAlive())
+            return;
+        if (player->HasAura(SPELL_RUNE_WILD_HUNT))
+            HuntArcane(player, target);
+        if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
+            OwlShot(player, target, SPELL_ARCANE_SHOT);
+        if (player->HasAura(SPELL_RUNE_WILDFIRE_TRAPPER))
+            TrapperHit(player, target, SPELL_TRAPPER_ARCANE_SHOT, false);
+    }
+
     // Pistol Shot on its target: 110% of attack power (Heavy Caliber 40% more; Dead Aim, Arcane Powder) and a combo
     // point; Gunslinger, twice at 65%; Scattershot, a 10-yard cone, up to 3 more for half. Then Loaded Steel, the
     // powder's explosion, Storm Pistol, Marked Shot, Frozen Powder, Cut and Run, Efficient Duelist, Healing Powder,
@@ -16545,6 +16645,8 @@ namespace
             player->RemoveAurasDueToSpell(SPELL_ARCANE_POWDER);
             shot *= ARCANE_POWDER;
         }
+        if (player->HasAura(SPELL_RUNE_TRUESHOT))       // Arcane Shot's place: Exposed Target, Follow-Up Shot
+            shot = TrueshotDamage(player, target, SPELL_ARCANE_SHOT, shot, false);
         if (HasDuelistMarker(player, MOD_GUNSLINGER))
         {
             Strike(player, target, SPELL_PISTOL_DAMAGE, shot * GUNSLINGER_SHARE);
@@ -16560,6 +16662,7 @@ namespace
         else
             Strike(player, target, SPELL_PISTOL_DAMAGE, shot);
         Trace(player, Acore::StringFormat("Pistol Shot for {}", int32(shot)));
+        DuelistAsArcaneShot(player, target);
         if (HasDuelistMarker(player, MOD_SCATTERSHOT))
         {
             Shape cone;
@@ -16615,7 +16718,7 @@ namespace
             player->ModifyPower(POWER_ENERGY, PISTOL_COST);
         }
         if (HasDuelistMarker(player, MOD_HEALING_POWDER) && Ready(state.HealingPowderAt, HEALING_POWDER_EVERY_MS)
-            && player->GetAuraOfRankedSpell(SPELL_RENEW, me))
+            && OwnRenew(player, me))
         {
             state.HealingPowderAt = Now();
             int32 heal = std::max<int32>(1, int32(RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_SINISTER_STRIKE,
@@ -20444,6 +20547,8 @@ namespace
         SpellInfo const* rank = sSpellMgr->GetSpellInfo(KnownRank(player, SPELL_MIND_FLAY));
         float tick = rank ? float(std::max(1, rank->Effects[EFFECT_2].CalcValue(player))) : 1.0f;
         StrikeAs(player, target, SPELL_VOID_LASH_HIT, tick * float(LASH_TICKS), SPELL_MIND_FLAY);
+        if (player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))      // Mind Flay's place: its echo called
+            HollowFlay(player, target);
     }
 
     // A tick of the Hero's damage over time (ReworkedTick): Unending Pain's 20% and Tormented Wound's 60% on Shadow
@@ -23431,9 +23536,7 @@ class spell_titan_rune_mind_flay : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))
             return;
-        std::size_t calls = TakeOpener(player, OPENER_ECHOES) ? MAX_HOLLOW_ECHOES : 1;
-        for (std::size_t i = 0; i < calls; ++i)
-            CallEcho(player, GetExplTargetUnit());
+        HollowFlay(player, GetExplTargetUnit());
     }
 
     void Register() override
@@ -23521,6 +23624,9 @@ class spell_titan_rune_trueshot_shot : public SpellScript
         if (GetHitDamage() <= 0)
             StateOf(player).TrueshotShot = 0.0f;
         TrueshotLanded(player, target, crit);
+        // Aimed Shot's place: Elune's Guardian's Command the Hunt and Exposed Prey.
+        if (GetHitDamage() > 0 && target->IsAlive() && player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
+            OwlShot(player, target, SPELL_AIMED_SHOT);
     }
 
     void Register() override
@@ -24050,7 +24156,8 @@ public:
             heal = uint32(GroveTick(player, target, spellInfo->GetFirstRankSpell()->Id, float(heal)));
         if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
             && !WellOwnHeal(spellInfo->Id) && player->HasAura(SPELL_RUNE_WELLSPRING) && target == WellBearer(player))
-            WellFill(player, target, spellInfo->GetFirstRankSpell()->Id, float(Effective(target, int32(heal))));
+            WellFill(player, target, LegendaryRunes::StandsFor(spellInfo->Id),
+                float(Effective(target, int32(heal))));
         // Guardian Flare: every ally the Flare heals takes 40% more of the Seraphic Hero's healing.
         if (target && healer && heal && target->HasAura(SPELL_GUARDIAN_FLARE, healer->GetGUID()))
             heal = uint32(float(heal) * GUARDIAN_FLARE_MORE);
@@ -25598,7 +25705,8 @@ class spell_titan_rune_magma_heart : public SpellScript
         Unit* target = GetHitUnit();
         if (!player || !target || !player->HasAura(SPELL_RUNE_MAGMA_HEART) || !Hostile(player, target))
             return;
-        MagmaHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target),
+        // Ball Lightning's and Storm Lance's main hits count as Lightning Bolt and Earth Shock.
+        MagmaHit(player, target, LegendaryRunes::CountsAs(GetSpellInfo()), HitCrit(GetSpell(), target),
             target->IsAlive() ? Shocked(player, target) : _shocked);
     }
 
@@ -26546,7 +26654,8 @@ class spell_titan_rune_avengers_shield : public SpellScript
     float _burden = 0.0f;
 };
 
-// The Sworn Aegis's other abilities, as cast (SwornAbility).
+// The Sworn Aegis's other abilities, as cast (SwornAbility). Challenge (Red Communion's or the Primal Worldwarden's
+// taunt, Righteous Defense's place) is Righteous Defense for a Hero who knows it, the Hero its ally.
 class spell_titan_rune_sworn_ability : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_sworn_ability);
@@ -26554,8 +26663,13 @@ class spell_titan_rune_sworn_ability : public SpellScript
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (player && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_SWORN_AEGIS))
-            SwornAbility(player, GetExplTargetUnit(), GetSpellInfo()->GetFirstRankSpell()->Id);
+        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
+            return;
+        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first != SPELL_TANK_CHALLENGE)
+            SwornAbility(player, GetExplTargetUnit(), first);
+        else if (Knows(player, SPELL_RIGHTEOUS_DEFENSE))
+            SwornAbility(player, player, SPELL_RIGHTEOUS_DEFENSE);
     }
 
     void Register() override

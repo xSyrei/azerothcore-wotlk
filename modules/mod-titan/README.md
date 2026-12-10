@@ -946,7 +946,18 @@ utility or a tradeoff) take one pick each, from three.
     Sanguine Recall for Death Strike, the Worldheart Totem for Stoneskin Totem (also the Worldwarden's need), Place
     Worldheart for Totemic Recall, Dark Intercession for Shadow Ward, Challenge for a taunt (Taunt, Growl, Dark
     Command, Righteous Defense), Bind: Voidwalker for Summon Voidwalker (forgotten: unbound, and it fails without
-    it). Covenant Lash, Soul Siphon and Crimson Communion swap as before.
+    it). Covenant Lash, Soul Siphon and Crimson Communion swap as before. Another bound rune's own reaction to the
+    base fires for the replacement too: Phoenix Strike's lead phoenix as Fire Blast and Phoenix Flight's first hit as
+    Fireball (the Shattered Sun's Sear, push, Kindling and Fire cast; the Duelist's Loaded Powder; Ember's Wrath's
+    ignition; `PhoenixImpact`, `PhoenixDash`, `SunCast`), Pistol Shot as Arcane Shot (`DuelistAsArcaneShot`:
+    Trueshot's damage and Aim, the Wild Hunt, Elune's Guardian, the Wildfire Trapper's Primed Shells; once a shot),
+    the Trueshot shot as Aimed Shot (Elune's Guardian), Void Lash as Mind Flay (the Hollow Congregation's echo,
+    `HollowFlay`), Ball Lightning's and Storm Lance's main hits for the Magma Heart (93243, 93245 bound), Spell Sigil
+    for the Soul Reliquary's Chained Souls (94511 bound), Challenge as Righteous Defense for the Sworn Aegis (91542
+    bound; a Hero who knows it, the Hero its ally), Dawn Vow as the Scarlet Benediction's beacon (`BeaconOf`), the
+    Scarlet Benediction's four as their bases for the Silver Aegis, the Seraphic Form's Prayer of Light and Guiding
+    Light's Greater Heal (`ScarletAsBase`), and Reversion as a Renew wherever a rune looks for one (`OwnRenew`;
+    Wellspring's Renewing Spring by `StandsFor`).
   - **Extended Options, Black Covenant, Wandering Mist, Wild Hunt**: markers 93100 (Covenant; 91531-91539 retired),
     93125 (Mist; 90820-90828 retired), 93150 (Hunt; 91150-91158 retired). Picks whose options left or moved are
     cleared once by `titan_runes_zz_extended_reset4.sql`. Black Covenant: Blood Pact and Earthen Pact through

@@ -14,6 +14,20 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Caster Legendary Runes:** a spell that kills its target now still sets off the rune's splash on the enemies
   around it.
 - **Arcane Mind:** Mind Unbound now needs Evocation, as every other replacement ability needs its base.
+- **Replacement abilities count as what they replace:** when one Legendary Rune replaces an ability, your other
+  runes now react to the replacement as they did to the original:
+  - Phoenix Strike counts as Fire Blast and Phoenix Flight as Fireball, for the Shattered Sun, the Duelist and
+    Ember's Wrath.
+  - Ball Lightning and Storm Lance count as Lightning Bolt and Earth Shock for the Magma Heart.
+  - Pistol Shot counts as Arcane Shot for Trueshot, the Wild Hunt, Elune's Guardian and the Wildfire Trapper.
+    Trueshot's shot counts as Aimed Shot for Elune's Guardian.
+  - Void Lash counts as Mind Flay for the Hollow Congregation.
+  - Spell Sigil counts as Sigil of Chains for the Soul Reliquary.
+  - Scarlet Benediction's heals count as Binding Heal, Renew, Prayer of Healing and Greater Heal or Holy Light, for
+    the Silver Aegis, the Seraphic Form, Guiding Light and the Wellspring. Reversion counts as your Renew wherever a
+    rune looks for one.
+  - Dawn Vow counts as Beacon of Light for Scarlet Benediction, and Challenge as Righteous Defense for the Sworn
+    Aegis.
 - **Arcane Mind with Astral Horizon:** Place Star now counts as Arcane Barrage for Arcane Mind. It spends Arcane
   Mind's mana, and Deep Barrage, Echoing Barrage and Mind Rush work with it. Last Reserve places a free Star (no
   charge used), and Mind Unbound makes Place Star free.
