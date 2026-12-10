@@ -137,7 +137,7 @@ local function Draw()
     end
 end
 
--- The status lines (Onyxia's tracker: her health and clock, the mark, the nests, the guards' casts): above the bars.
+-- The status lines (Onyxia's tracker: her health and clock, the mark, her eggs, Brood Command): above the bars.
 local lines = {}                                -- id -> text
 local status = CreateFrame("Frame", "EmberforgeBossModsStatus", UIParent)
 status:SetWidth(BAR_WIDTH + BAR_HEIGHT)

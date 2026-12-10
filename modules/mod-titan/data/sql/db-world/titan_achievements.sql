@@ -36,7 +36,7 @@ INSERT INTO `achievement_dbc` (`ID`, `Faction`, `Instance_Id`, `Supercedes`, `Ti
 (5130, -1, -1, 0, 'Ladder Climber', 15102, 25, 8, 0, 3582, 0, 0),
 (5131, -1, -1, 0, 'With Time to Spare', 15102, 10, 9, 0, 1784, 0, 0),
 (5132, -1, -1, 0, 'Down to the Wire', 15102, 10, 10, 0, 58, 0, 0),
-(5133, -1, -1, 0, 'Egg Smasher', 15102, 10, 11, 0, 1514, 0, 0),
+(5133, -1, -1, 0, 'Walking on Eggshells', 15102, 10, 11, 0, 1514, 0, 0),
 (5134, -1, -1, 0, 'Holding Your Breath', 15102, 25, 12, 0, 2328, 0, 0),
 (5135, -1, -1, 0, 'Dragonslayer', 15102, 50, 13, 0, 1699, 0, 0),
 (5136, -1, -1, 0, 'The Crowd Goes Wild', 15102, 25, 14, 0, 278, 0, 0),

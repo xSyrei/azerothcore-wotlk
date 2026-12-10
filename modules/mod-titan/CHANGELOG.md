@@ -2,6 +2,29 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-10: Onyxia reworked, tier sets at item level 130
+
+- **Firepit tier sets start at item level 130.** Every Firepit Tier II tier set piece is now item level 130 at
+  least (10 above the spoil it replaces). Pieces you already own show the new item level and armor but keep the
+  stats they dropped with. Clear your `Cache` folder if a tooltip still shows the old item level.
+- **Onyxia moves.** She now follows her tank between her breath sequences instead of standing rooted at the middle,
+  and goes back to the middle for each bait.
+- **Searing Spit:** every 9 sec she spits fire at the Hero farthest from her (two from 5 Heroes): a 6 yard circle,
+  2.5 sec to get out. Standing at range is no longer safe.
+- **Eggs everywhere.** The four nests are gone. Her eggs now cover the whole floor (more with more Heroes), and
+  anyone who steps on one hatches a whelp that goes straight for them. Her bait breaths hatch the eggs in their
+  lane. Every 30 sec a few new eggs are laid. Watch your feet during dives and the dance.
+- **Brood Commanders** no longer channel on a nest. They charge in through the gates and fight (0:20, 2:40, 5:05,
+  7:40), and they don't wait for the last one to die. While a commander lives, Onyxia takes **25% less damage** and
+  every enemy deals **5% more**, for each commander alive. Kill them fast. Brood's Vengeance is gone.
+- **Searing Dives:** in The Pit Ignites she takes off and races down the lanes: 3, then 4, then 5 lanes in a row,
+  each shown 2 sec before she dives down it, then Landing Crush.
+- **The Safety Dance** replaces the Royal Hatch (5:05): she rises and the floor erupts in four strips. Only the
+  **blue** strip is safe, and it marches across the arena and back, faster in the second half. She lands exposed.
+- **Royal Warders** are gone.
+- **Achievement:** Egg Smasher is now **Walking on Eggshells**: defeat Onyxia in the Firepit without anyone stepping
+  on one of her eggs.
+
 ## 2026-12-10: Firepit control on the floor, Mending Embers gone
 
 - **No more stuns, silences or interrupts on you in the Firepit.** Every enemy ability that would stun, silence or

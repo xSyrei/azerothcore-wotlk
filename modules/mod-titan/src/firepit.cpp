@@ -454,95 +454,98 @@ namespace
     // Carnage clock's place), four phases on it, the fight scripted to the second. Her blows' shares are of each Hero's
     // maximum health, whole (no role's cut, no BossGround): her fight is meant to hurt, and her heavier blows leave
     // Charred Flesh (healing taken 12% less, 0.75% of maximum health burnt a second, a stack: four at most, 15 sec).
-    // The arena: she holds its middle, facing north; the West and East gates each a bait pad 40 yd in; a nest of eggs
-    // just inward of each diagonal brazier (NW and SW served from the West gate, NE and SE from the East); three lanes
-    // for her breath: the gates' (east-west) and the two diagonals.
+    // The arena: her breath sequences hold her at its middle, facing north; between them she follows her tank. The
+    // West and East gates each a bait pad 40 yd in; lanes for her breath: the gates' (east-west), north-south and the
+    // two diagonals.
     // - Ground rotation: Royal Bite on her tank every 18 sec (35%, Scorched Armor: her next two swings at them 50%
-    //   harder, 14 sec); Tail Sweep behind her (2 sec, 30%, knocked south) then Wing Buffet on a flank (2 sec, 30%).
+    //   harder, 14 sec); Tail Sweep behind her (2 sec, 30%, knocked back) then Wing Buffet on a flank (2 sec, 30%);
+    //   Searing Spit every 9 sec at the Hero farthest from her (two from 5 Heroes; not her tank): a 6 yd circle,
+    //   2.5 sec, 40%. Standing back is never safe.
+    // - Eggs: all over the floor (14, and 2 a Hero, 34 at most), out of reach of every attack. A Hero who steps on
+    //   one hatches it: a whelp (two in the Last Breath) at them. Her breath down a bait's lane (a Deep Breath, a
+    //   missed bait's cone) hatches every egg in it. Every 30 sec up to 6 new ones are laid, clear of the Heroes.
+    // - Brood Commanders (0:20, 2:40, 5:05, 7:40, through a gate, into the fight; none waits for the last): while
+    //   one lives, Brood Command: she takes 25% less damage (a commander; 75% at most) and every enemy of hers deals
+    //   5% more. They shrug off stuns, fear, knockback and taunts: kill them.
     // - Baits: a Hero marked (not the tank, unless alone) runs to a lit pad; at lock the lane is laid, and it fires
     //   2 sec later, 110%. A miss: her own pick, and worse.
-    // - Nests: sealed (nothing reaches their eggs) till a Brood Commander's Call of the Brood. One commander at a
-    //   time walks in by a gate to the fullest nest and channels it for 60 sec, plain to see (the channel's fire on
-    //   an egg, his cast bar, the boss mod's bar). Its eggs open: break them. Kill him and the call stops (the eggs
-    //   sealed again, for a later one); break every egg and the call fails (he fights on); let it run out and 20
-    //   whelps come for the Heroes, and for each egg left Onyxia heals 20% of her health and deals 20% more damage
-    //   for the rest of the fight (Brood's Vengeance, a stack an egg). Commanders at 0:20, 2:40, the Royal Hatch
-    //   (5:05) and 7:40. A broken egg leaves fire 8 sec.
-    // - Her breath over an egg (a Deep Breath, a missed bait's cone): it hatches at once (4 whelps), and 3 sec later
-    //   a new egg is laid in its place.
-    // - Her adds scale with her (shares of her health, her damage): Broodguards fight (Flame Cleave), Royal Warders
-    //   shield their nest's eggs (taunt or move them), whelps attack the Heroes.
+    // - Her adds scale with her (shares of her health, her damage): Broodguards and commanders fight (Flame Cleave),
+    //   whelps attack the Heroes.
     // 0:00 The Broodmother: gate baits at 0:42, 1:24, 2:06 (each through the other gate; a Broodguard from the far
     //   one; a miss: a cone at the marked Hero, and a Broodguard from each gate).
-    // 2:25 The Pit Ignites: three flights (2:30, 3:20, 4:10): a diagonal bait (Crossfire: the lane burning till she
-    //   lands), Landing Crush (60%), then 8 sec of 20% more damage taken. The second brings a
-    //   Broodguard, the third Cinderfall.
-    // 4:55 Her Burning Court: the floor's rim burns. The Royal Hatch (5:05): her commander for the fullest nest, a
-    //   Royal Warder shielding its eggs (and one more to fight, from 7 Heroes), a gate bait. Ring of Cinders (5:40,
-    //   6:22, 7:04): a burning ring about her, a gate bait, out through the breath's gaps in 3 sec before Queen's
-    //   Roar (140% inside, 30% out).
+    // 2:25 The Pit Ignites: three flights (2:30, 3:20, 4:10) of Searing Dives, 3, 4 then 5 of them: a lane laid red,
+    //   2 sec, and she races down it (90%), straight into the next; Landing Crush (60%) at the middle, then 8 sec of
+    //   20% more damage taken. The second brings a Broodguard, the third Cinderfall.
+    // 4:55 Her Burning Court: the floor's rim burns. The Safety Dance (5:05): she rises, the floor in four strips
+    //   north to south, all but one erupting (70%), the safe one (blue) marching across and back, every 2.8 sec then
+    //   every 2 sec; she lands exposed. Ring of Cinders (5:40, 6:22, 7:04): a burning ring about her, a gate bait,
+    //   out through the breath's gaps in 3 sec before Queen's Roar (140% inside, 30% out).
     // 7:30 The Last Breath: Double Deep Breath (7:50, 8:35, 9:20): a gate bait, then a brazier bait whose diagonal
     //   leaves one pale pocket: 2.5 sec to reach it before Queen's Roar (50% in it, 140% anywhere else). A last
     //   Broodguard at 9:15.
     // 9:40 The Firepit Falls: a 20 sec cast; at 10:00 every Hero standing dies.
     constexpr uint32 NPC_ONYXIAN_WHELP = 910133, NPC_BROODGUARD = 910134, NPC_ONYXIAN_EGG = 910135;
-    constexpr uint32 NPC_ROYAL_WARDER = 910136, NPC_BROOD_COMMANDER = 910137;   // titan_firepit.sql
-    constexpr uint32 SPELL_SCORCHED_ARMOR = 93960, SPELL_CHARRED_FLESH = 93961, SPELL_BROODS_VENGEANCE = 93962;
-    constexpr uint32 SPELL_BROODSHIELD = 93963, SPELL_CALL_OF_THE_BROOD = 93964, SPELL_FLAME_CLEAVE = 93965;
+    constexpr uint32 NPC_BROOD_COMMANDER = 910137;      // titan_firepit.sql (910136: the retired Royal Warder)
+    constexpr uint32 SPELL_SCORCHED_ARMOR = 93960, SPELL_CHARRED_FLESH = 93961, SPELL_BROOD_COMMAND = 93962;
+    constexpr uint32 SPELL_FLAME_CLEAVE = 93965;
     constexpr uint32 SPELL_FIREPIT_FALLS = 93966, SPELL_ROYAL_BITE = 93967, SPELL_QUEENS_ROAR = 93968;
     constexpr uint32 SPELL_LANDING_CRUSH = 93969, SPELL_CINDERFALL = 93970, SPELL_BURNING_FLOOR = 93971;
+    constexpr uint32 SPELL_FIRE_ERUPTION = 93978, SPELL_SEARING_DIVE = 93979, SPELL_SEARING_SPIT = 93980;
     constexpr float ONYXIA_HEALTH = 3.5f;
     constexpr uint32 ONYXIA_SOLO_HEALTH = 10000000;    // a lone Hero's Onyxia: 10M outright
     constexpr uint32 ONYXIA_CARNAGE_MS = 600000;
     // Her adds' health, a share of hers (their damage her own multiplier).
-    constexpr float WHELP_SHARE = ADD_SHARE, BROODGUARD_SHARE = ADD_SHARE, WARDER_SHARE = ADD_SHARE;
+    constexpr float WHELP_SHARE = ADD_SHARE, BROODGUARD_SHARE = ADD_SHARE;
     constexpr float EGG_SHARE = 0.0025f, COMMANDER_SHARE = ADD_SHARE;
-    // The Brood Commanders' calls (the Royal Hatch's its own), their whelps, her vengeance an egg.
-    constexpr uint32 ONY_COMMANDER_AT[] = { 20000, 160000, 460000 };
-    constexpr uint32 RITUAL_MS = 60000, EGG_AGAIN_MS = 3000;
-    constexpr uint8 RITUAL_WHELPS = 20, BREATH_WHELPS = 4;
-    constexpr float VENGEANCE_HEAL = 0.2f, VENGEANCE_DAMAGE = 0.2f;
+    // Her eggs: how many on the floor, where, a touch's reach, the floor topped up.
+    constexpr uint32 EGGS_BASE = 14, EGGS_A_HERO = 2, EGGS_MOST = 34, EGG_RELAY_MS = 30000, EGG_RELAY_MOST = 6;
+    constexpr uint8 BREATH_WHELPS = 1;
+    constexpr float EGG_INNER = 9.0f, EGG_RIM = 5.0f, EGG_SPACING = 5.0f, EGG_PAD_CLEAR = 6.0f;
+    constexpr float EGG_HERO_CLEAR = 6.0f, EGG_TOUCH = 1.75f;
+    // Brood Command, a Brood Commander alive.
+    constexpr float COMMAND_TAKEN = 0.25f, COMMAND_TAKEN_MOST = 0.75f, COMMAND_DEALT = 0.05f;
+    constexpr uint32 ONY_COMMANDER_AT[] = { 20000, 160000, 305000, 460000 };
     // The clock (ms from her entry).
     constexpr uint32 ONY_GATE_AT[] = { 42000, 84000, 126000 };
     constexpr uint32 ONY_FLIGHT_AT[] = { 150000, 200000, 250000 };
     constexpr uint32 ONY_RING_AT[] = { 340000, 382000, 424000 };
     constexpr uint32 ONY_DOUBLE_AT[] = { 470000, 515000, 560000 };
-    constexpr uint32 ONY_P2_AT = 145000, ONY_P3_AT = 295000, ONY_HATCH_AT = 305000, ONY_P4_AT = 450000;
+    constexpr uint32 ONY_P2_AT = 145000, ONY_P3_AT = 295000, ONY_DANCE_AT = 305000, ONY_P4_AT = 450000;
     constexpr uint32 ONY_LAST_GUARD_AT = 555000, ONY_FALLS_AT = 580000;
     constexpr uint32 RING_GUARD_LEAD_MS = 2500;         // a ring's Broodguard: in just before its bait
-    constexpr uint32 BAIT_MS = 4000, LOCK_MS = 2000, ROYAL_BAIT_MS = 6000, DOUBLE_BAIT_MS = 5000;
+    constexpr uint32 BAIT_MS = 4000, LOCK_MS = 2000, DOUBLE_BAIT_MS = 5000;
     constexpr uint32 DOUBLE_BAIT_SOLO_MS = 7000, REMARK_LEAST_MS = 2500;
-    constexpr uint32 EGG_FIRE_MS = 8000;
-    constexpr uint32 ROAR_DELAY_MS = 3000, POCKET_MS = 2500, DIAG_FIRE_AFTER_MS = 5000;
+    constexpr uint32 ROAR_DELAY_MS = 3000, POCKET_MS = 2500;
     constexpr uint32 CINDER_MS = 2500, CRUSH_MS = 3000, EXPOSED_MS = 8000, SETTLE_MS = 5000;
     constexpr uint32 BITE_EVERY_MS = 18000, SWEEP_EVERY_MS = 24000, SWEEP_MS = 2000, BUFFET_MS = 2000;
+    constexpr uint32 SPIT_FIRST_MS = 7000, SPIT_EVERY_MS = 9000, SPIT_MS = 2500;
+    constexpr uint32 PASS_WARN_MS = 2000, ANCHOR_MOST_MS = 3000;
+    constexpr uint32 DANCE_FIRST_MS = 4000, DANCE_STEP_MS = 2800, DANCE_FAST_MS = 2000;
+    constexpr uint8 DANCE_STRIPS = 4, DANCE_STEPS = 10;
     constexpr uint32 CLEAVE_EVERY_MS = 10000, ADD_TICK_MS = 250;
     constexpr uint8 SCORCHED_SWINGS = 2, CHARRED_MOST = 4;
     constexpr float SCORCHED_MORE = 1.5f, CHARRED_BURN = 0.0075f;
     constexpr float BREATH_SHARE = 1.1f, RING_SAFE_SHARE = 0.3f, POCKET_SHARE = 0.5f, ROAR_SHARE = 1.4f;
     constexpr float FLOOR_SHARE = 0.12f, BITE_SHARE = 0.35f, SWEEP_SHARE = 0.30f, BUFFET_SHARE = 0.30f;
     constexpr float CRUSH_SHARE = 0.6f, CINDER_SHARE = 0.5f, CLEAVE_SHARE = 0.4f;
+    constexpr float PASS_SHARE = 0.9f, DANCE_SHARE = 0.7f, SPIT_SHARE = 0.4f, SPIT_RADIUS = 6.0f;
     // The arena's marks (yards).
     constexpr float GATE_PAD_RADIUS = 40.0f, BRAZIER_PAD_RADIUS = 42.0f, POCKET_PAD_RADIUS = 40.0f, PAD_SIZE = 4.5f;
-    constexpr float GATE_SPAWN_RADIUS = 49.0f, NEST_DISTANCE = 33.0f, NEST_TILT = 0.30f, NEST_SIZE = 5.0f;
-    constexpr float LANE_GATE_HALF = 9.0f, LANE_DIAG_HALF = 7.0f, DIAG_FIRE_SKIP = 8.0f;
+    constexpr float GATE_SPAWN_RADIUS = 49.0f;
+    constexpr float LANE_GATE_HALF = 9.0f, LANE_DIAG_HALF = 7.0f, LANE_NS_HALF = 8.0f, PASS_END = 46.0f;
     constexpr float POCKET_OFFSET = 9.0f, POCKET_SIZE = 3.5f, RING_INNER = 13.0f, RING_OUTER = 17.0f;
     constexpr float RING_GAP = 4.5f, RIM_FIRE = 46.0f, CRUSH_RADIUS = 10.0f, CINDER_RADIUS = 6.0f;
-    constexpr float EGG_FIRE_RADIUS = 3.0f;
     constexpr float SWEEP_REACH = 20.0f, BUFFET_REACH = 20.0f, CLEAVE_REACH = 10.0f, FLY_HEIGHT = 14.0f;
     constexpr float FLY_SPEED = 18.0f, KNOCK_SPEED = 22.0f, KNOCK_UP = 8.0f;
+    constexpr float PASS_SPEED = 30.0f, SWEEP_SPEED = 60.0f, ANCHOR_SPEED = 20.0f;
     constexpr uint32 SPELL_LOG_FLAME_BREATH = 18435, SPELL_LOG_TAIL_SWEEP = 68867, SPELL_LOG_WING_BUFFET = 18500;
     constexpr uint32 SPELL_LOG_DEEP_BREATH = 17086;
-    enum OnyNest : uint8 { NEST_NW, NEST_SW, NEST_NE, NEST_SE, NESTS };
-    enum OnyNestState : uint8 { NEST_COLD, NEST_RITUAL, NEST_SPENT };
-    enum OnyAdd : uint8 { ADD_WHELP, ADD_GUARD, ADD_WARDER, ADD_COMMANDER };
-    enum OnyAct : uint8 { ONY_MOVING, ONY_CALLING, ONY_CENTER, ONY_SHIELD, ONY_ENGAGED };
-    enum OnySeq : uint8 { SEQ_NONE, SEQ_GATE, SEQ_FLIGHT, SEQ_HATCH, SEQ_RING, SEQ_DOUBLE };
-    enum OnyLane : uint8 { LANE_GATES, LANE_D1, LANE_D2, LANE_D1_POCKET, LANE_D2_POCKET };
-    enum OnyFire : uint8 { FIRE_TIMED, FIRE_DIAG, FIRE_RING, FIRE_RIM };
-    char const* const NEST_NAMES[] = { "NW", "SW", "NE", "SE" };
+    enum OnyAdd : uint8 { ADD_WHELP, ADD_GUARD, ADD_COMMANDER };
+    enum OnySeq : uint8 { SEQ_NONE, SEQ_GATE, SEQ_FLIGHT, SEQ_DANCE, SEQ_RING, SEQ_DOUBLE };
+    enum OnyLane : uint8 { LANE_GATES, LANE_D1, LANE_D2, LANE_D1_POCKET, LANE_D2_POCKET, LANE_NS };
+    enum OnyFire : uint8 { FIRE_TIMED, FIRE_RING, FIRE_RIM };
     char const* const LANE_NAMES[] = { "the gates' lane", "the NW-SE diagonal", "the NE-SW diagonal",
-        "the NW-SE diagonal (west pocket)", "the NE-SW diagonal (east pocket)" };
+        "the NW-SE diagonal (west pocket)", "the NE-SW diagonal (east pocket)", "the north-south lane" };
 
     // Lord Marrowgar, the Bone Tempest (wave 120, and his turns in the cycle after; the Depths): one 10 min clock from
     // his entry, five phases on it. Three mechanics feed each other: Bone Spike Graveyard leaves spikes on the floor,
@@ -1270,24 +1273,12 @@ namespace
         std::vector<ObjectGuid> ventMarkers;            // the walls' burning markers
         std::vector<ObjectGuid> cores;
         std::map<ObjectGuid, uint32> brittle;
-        // Onyxia's: her clock (fightMs), her nests, her adds' scripts, the floor's fires, the sequence running and its
+        // Onyxia's: her clock (fightMs), her eggs, her adds' scripts, the floor's fires, the sequence running and its
         // bait, her rotation, the tracker's lines.
-        struct Nest
-        {
-            Position at;
-            uint8 state = 0, side = 0;                  // NEST_*; its gate (0 West, 1 East)
-            uint32 ritualLeft = 0;                      // Call of the Brood: ms left
-            uint8 pending = 0;                          // eggs to be laid again (her breath hatched them)
-            uint32 pendingAt = 0;                       // run ms they are laid
-            bool whelped = false;                       // a whelp out of it (Egg Smasher: none)
-            ObjectGuid commander;                       // its Brood Commander, calling it
-            std::vector<ObjectGuid> eggs, markers;
-        };
         struct Add
         {
             ObjectGuid guid;
-            uint8 kind = 0, state = 0, side = 0;        // ADD_*, ONY_*; the gate it came in by
-            int8 nest = -1;                             // its nest (-1: none, to the middle)
+            uint8 kind = 0, side = 0;                   // ADD_*; the gate it came in by
             uint32 cleaveMs = 0;
             bool cleaving = false;
             Blast cleave;
@@ -1301,16 +1292,18 @@ namespace
             uint8 tag = 0;                              // FIRE_*: what clears it
             std::vector<ObjectGuid> markers;
         };
-        std::array<Nest, NESTS> nests;
+        std::vector<ObjectGuid> eggs;
         std::vector<Add> adds;
         std::vector<Fire> fires;
-        bool laid = false, airborne = false, falls = false, hatchDone = false, lastGuard = false;
+        bool laid = false, airborne = false, falls = false, danceDone = false, lastGuard = false, anchored = false;
         uint8 size = 1, seq = 0, seqStep = 0, gatesDone = 0, flightsDone = 0, ringsDone = 0, doublesDone = 0;
         uint8 ringGuards = 0, gateNeed = 2, ringSide = 0, nextSide = 0, burnSide = 0, pocket = 0, lane = 0;
         uint32 seqStart = 0, seqAt = 0, baitLockAt = 0, biteMs = 0, sweepMs = 0, buffetMs = 0, fireTickMs = 0;
-        uint32 addMs = 0;
-        uint8 commandersDone = 0, vengeance = 0;        // Brood's Vengeance: eggs hatched under a call
-        float vengeanceBase = 0.0f;                     // her damage before it
+        uint32 addMs = 0, eggMs = 0, spitMs = 0, anchorBy = 0;
+        uint8 commandersDone = 0, command = 0;          // Brood Command: commanders alive
+        uint8 lastLane = 0xFF, danceSafe = 0;           // the last Searing Dive's lane; the dance's safe strip
+        int8 danceDir = 1;
+        Position passTo;                                // the end of the lane she dives down
         ObjectGuid mark, lastMark;
         std::vector<Position> pads;
         std::vector<uint8> padLanes, padSides;          // each pad's lane, its side
@@ -1318,7 +1311,7 @@ namespace
         std::map<ObjectGuid, uint8> scorched;           // Scorched Armor: her swings left at each Hero
         std::string markText;
         std::array<std::string, 4> status;              // the tracker's lines last sent
-        uint8 crushed = 0;                              // nests emptied with no whelp out (Egg Smasher)
+        uint32 touched = 0;                             // eggs stepped on (Walking on Eggshells: none)
         bool breathHit = false;                         // anyone caught in a Deep Breath (Holding Your Breath)
         bool forgeHit = false;                          // anyone struck by a Forgewarden's beam (Perfect Forge)
         // Lord Marrowgar's (fightMs his clock, and Onyxia's phase, sequence, bait, pads, marks, tracker and size):
@@ -2857,7 +2850,6 @@ private:
                 share = std::min(BOSS_GROUND_MOST, share * BossGround(_wave));
         if (_major.kind == MAJOR_ONYXIA && blast.source && blast.source == _major.guid)
         {
-            share *= Vengeance();                       // Brood's Vengeance: her blows harder
             if (blast.log == SPELL_LOG_DEEP_BREATH || blast.log == SPELL_LOG_FLAME_BREATH)
                 if (Creature* her = instance->GetCreature(blast.source))
                     BreathEggs(her, blast, at);
@@ -4048,7 +4040,7 @@ private:
             _major.deckhandMs = 15000;
             _major.strayMs = 5000;
         }
-        if (kind == MAJOR_ONYXIA)                       // her nests laid on her first tick (her health set by then)
+        if (kind == MAJOR_ONYXIA)                       // her eggs laid on her first tick (her health set by then)
         {
             _major.phase = 1;
             _major.size = uint8(std::clamp<std::size_t>(Living().size(), 1, MOST_PLAYERS));
@@ -4376,13 +4368,6 @@ private:
         return side ? "East" : "West";
     }
 
-    static float NestAngle(uint8 nest)
-    {
-        float const angles[NESTS] = { float(M_PI) / 4.0f + NEST_TILT, 3.0f * float(M_PI) / 4.0f - NEST_TILT,
-            -float(M_PI) / 4.0f - NEST_TILT, -3.0f * float(M_PI) / 4.0f + NEST_TILT };
-        return angles[nest];
-    }
-
     // A Double Deep Breath's pale pocket: on her flank, where its diagonal crosses the gates' lane.
     Position Pocket(uint8 side) const
     {
@@ -4400,6 +4385,7 @@ private:
             case LANE_D1: angle = -3.0f * float(M_PI) / 4.0f; break;
             case LANE_D2: angle = 3.0f * float(M_PI) / 4.0f; break;
             case LANE_D1_POCKET: angle = -3.0f * float(M_PI) / 4.0f; through = Pocket(0); break;
+            case LANE_NS: angle = 0.0f; half = LANE_NS_HALF; break;
             default: angle = 3.0f * float(M_PI) / 4.0f; through = Pocket(1); break;
         }
     }
@@ -4443,8 +4429,8 @@ private:
     {
         if (!attacker || !hero->IsAlive() || IsProtected(hero))
             return;
-        if (_major.kind == MAJOR_ONYXIA && attacker->GetGUID() == _major.guid)
-            share *= Vengeance();                       // Brood's Vengeance
+        if (_major.kind == MAJOR_ONYXIA)
+            share *= CommandDealt();                    // Brood Command (the damage hook skips her script's blows)
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
         if (!spell)
             spell = sSpellMgr->GetSpellInfo(SPELL_ERUPTION_LOG);
@@ -4496,7 +4482,7 @@ private:
         Mod("W~" + text + "~" + colour);
     }
 
-    // The tracker (each second): the wave, her health and clock; the mark; the nests; the guards' casts.
+    // The tracker (each second): the wave, her health and clock; the mark; her eggs; Brood Command.
     void OnyStatus(Creature* boss)
     {
         std::array<std::string, 4> now;
@@ -4505,31 +4491,11 @@ private:
             + "%  |  " + std::to_string(left / 60) + ":" + (left % 60 < 10 ? "0" : "") + std::to_string(left % 60)
             + " to the Firepit's fall";
         now[1] = _major.markText;
-        std::string nests = "Nests:";
-        for (uint8 n = 0; n < NESTS; ++n)
-        {
-            Major::Nest const& nest = _major.nests[n];
-            nests += std::string("  ") + NEST_NAMES[n] + " ";
-            switch (nest.state)
-            {
-                case NEST_COLD: nests += std::to_string(nest.eggs.size() + nest.pending) + " eggs"; break;
-                case NEST_RITUAL:
-                    nests += "CALLED " + std::to_string((nest.ritualLeft + 999) / 1000) + "s ("
-                        + std::to_string(nest.eggs.size()) + " eggs)";
-                    break;
-                default: nests += "Spent"; break;
-            }
-        }
-        now[2] = nests;
-        std::string casts;
-        for (Major::Add const& add : _major.adds)
-            if (add.kind == ADD_COMMANDER && add.nest >= 0)
-                casts = std::string(add.state == ONY_CALLING ? "Brood Commander calling the "
-                    : "Brood Commander to the ") + NEST_NAMES[add.nest] + " nest";
-        if (_major.vengeance)
-            casts += (casts.empty() ? "" : "  |  ") + std::string("Brood's Vengeance x")
-                + std::to_string(_major.vengeance);
-        now[3] = casts;
+        now[2] = "Eggs on the floor: " + std::to_string(_major.eggs.size()) + " (don't step on them)";
+        if (_major.command)
+            now[3] = "Brood Command x" + std::to_string(_major.command) + ": she takes "
+                + std::to_string(int32(std::lround((1.0f - CommandTaken()) * 100.0f))) + "% less, her brood deals "
+                + std::to_string(int32(std::lround((CommandDealt() - 1.0f) * 100.0f))) + "% more";
         for (uint8 i = 0; i < now.size(); ++i)
             if (now[i] != _major.status[i])
             {
@@ -4538,11 +4504,12 @@ private:
             }
     }
 
-    // ---- Her nests ----
+    // ---- Her eggs ----
 
-    uint8 EggsPerNest() const
+    // Eggs on the floor at once: more with more Heroes.
+    uint32 EggsWanted() const
     {
-        return _major.size <= 3 ? 1 : _major.size <= 6 ? 2 : 3;
+        return std::min<uint32>(EGGS_MOST, EGGS_BASE + EGGS_A_HERO * _major.size);
     }
 
     // A boss's add (or egg): `share` of the boss's health, its own template's and its wave's set aside.
@@ -4577,295 +4544,136 @@ private:
         ShareBossHealth(boss, add, share);
     }
 
-    // An egg open to the Heroes (hatching, cracking) or sealed (cold, heating: not even area damage reaches it).
-    static void Expose(Creature* egg, bool open)
+    // Where an egg may lie: on the floor between her reach and the rim, clear of the pads, the other eggs and (laid
+    // during the fight) the Heroes.
+    bool EggSpotFree(Position const& at, bool clearOfHeroes) const
     {
-        if (open)
+        float out = at.GetExactDist2d(&CENTER);
+        if (out < EGG_INNER || out > ARENA_RADIUS - EGG_RIM)
+            return false;
+        for (uint8 side = 0; side < 2; ++side)
+            if (at.GetExactDist2d(OnyAt(GateAngle(side), GATE_PAD_RADIUS)) < EGG_PAD_CLEAR
+                || at.GetExactDist2d(Pocket(side)) < EGG_PAD_CLEAR)
+                return false;
+        for (uint8 lane : { LANE_D1, LANE_D2, LANE_D1_POCKET, LANE_D2_POCKET })
+            for (bool back : { false, true })
+            {
+                Position pad = LaneEnd(lane, back, lane == LANE_D1 || lane == LANE_D2 ? BRAZIER_PAD_RADIUS
+                    : POCKET_PAD_RADIUS);
+                if (at.GetExactDist2d(&pad) < EGG_PAD_CLEAR)
+                    return false;
+            }
+        for (ObjectGuid const& guid : _major.eggs)
+            if (Creature* egg = instance->GetCreature(guid); egg && egg->GetExactDist2d(&at) < EGG_SPACING)
+                return false;
+        if (clearOfHeroes)
+            for (Player* hero : Living())
+                if (hero->GetExactDist2d(&at) < EGG_HERO_CLEAR)
+                    return false;
+        return true;
+    }
+
+    // An egg somewhere free on the floor: rooted, passive, out of reach of every attack (only a touch, or her
+    // breath, hatches it).
+    bool LayEgg(Creature* boss, bool clearOfHeroes)
+    {
+        for (uint8 tries = 0; tries < 30; ++tries)
         {
-            egg->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
-            egg->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
-        }
-        else
-        {
+            float a = frand(0.0f, 2.0f * float(M_PI));
+            float r = std::sqrt(frand(EGG_INNER * EGG_INNER, (ARENA_RADIUS - EGG_RIM) * (ARENA_RADIUS - EGG_RIM)));
+            Position at = OnyAt(a, r);
+            if (!EggSpotFree(at, clearOfHeroes))
+                continue;
+            at.SetOrientation(frand(0.0f, 2.0f * float(M_PI)));
+            TempSummon* egg = instance->SummonCreature(NPC_ONYXIAN_EGG, at);
+            if (!egg)
+                return false;
+            OnyScale(boss, egg, EGG_SHARE);
+            egg->SetReactState(REACT_PASSIVE);
+            egg->SetControlled(true, UNIT_STATE_ROOT);
             egg->SetUnitFlag(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
             egg->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, true);
+            _major.eggs.push_back(egg->GetGUID());
+            return true;
         }
+        return false;
     }
 
-    // An egg of a nest's: rooted, passive, sealed unless its nest is being called.
-    void LayEgg(Creature* boss, uint8 n, float angle, float distance)
+    // The floor topped up to its count (at most `most` this time); how many were laid.
+    uint32 LayEggs(Creature* boss, uint32 most, bool clearOfHeroes)
     {
-        Major::Nest& nest = _major.nests[n];
-        float x = nest.at.GetPositionX() + distance * std::cos(angle);
-        float y = nest.at.GetPositionY() + distance * std::sin(angle);
-        TempSummon* egg = instance->SummonCreature(NPC_ONYXIAN_EGG, Position(x, y, FloorAt(x, y), angle));
-        if (!egg)
-            return;
-        OnyScale(boss, egg, EGG_SHARE);
-        egg->SetReactState(REACT_PASSIVE);
-        egg->SetControlled(true, UNIT_STATE_ROOT);
-        Expose(egg, nest.state == NEST_RITUAL);
-        nest.eggs.push_back(egg->GetGUID());
+        uint32 laid = 0;
+        while (_major.eggs.size() < EggsWanted() && laid < most && LayEgg(boss, clearOfHeroes))
+            ++laid;
+        return laid;
     }
 
-    void LayNests(Creature* boss)
+    // An egg cracked open: its whelps out, at `hero` if one touched it (else at the nearest Hero).
+    void Hatch(Creature* boss, Creature* egg, uint8 whelps, Player* hero)
     {
-        for (uint8 n = 0; n < NESTS; ++n)
-        {
-            Major::Nest& nest = _major.nests[n];
-            nest = Major::Nest();
-            nest.side = n == NEST_NW || n == NEST_SW ? 0 : 1;
-            nest.at = OnyAt(NestAngle(n), NEST_DISTANCE);
-            uint8 count = EggsPerNest();
-            for (uint8 e = 0; e < count; ++e)
-                LayEgg(boss, n, 2.0f * float(M_PI) * float(e) / float(count) + 0.4f, count > 1 ? 1.8f : 0.0f);
-            PaintNest(n);
-        }
+        for (uint8 i = 0; i < whelps; ++i)
+            if (Creature* whelp = SpawnWhelp(boss, egg->GetPosition()); whelp && hero && hero->IsAlive()
+                && whelp->AI())
+                whelp->AI()->AttackStart(hero);
+        egg->DespawnOrUnsummon();
     }
 
-    // Its circle: sealed blue, called red; spent: none.
-    void PaintNest(uint8 n)
-    {
-        Major::Nest& nest = _major.nests[n];
-        DeleteAll(nest.markers);
-        nest.markers.clear();
-        if (nest.state == NEST_SPENT)
-            return;
-        if (nest.state == NEST_RITUAL)
-            Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_DANGER, STYLE_SWIRL);
-        else
-            Zone(nest.markers, DECAL_CIRCLE, nest.at, 0.0f, NEST_SIZE, DECAL_SAFE, STYLE_PLAIN);
-    }
-
-    void OpenEggs(Major::Nest& nest, bool open)
-    {
-        for (ObjectGuid const& guid : nest.eggs)
-            if (Creature* egg = instance->GetCreature(guid))
-                Expose(egg, open);
-    }
-
-    // Call of the Brood begun: the nest's eggs open, 60 sec to break them or kill its caller.
-    void StartRitual(uint8 n, ObjectGuid const& commander)
-    {
-        Major::Nest& nest = _major.nests[n];
-        nest.state = NEST_RITUAL;
-        nest.ritualLeft = RITUAL_MS;
-        nest.commander = commander;
-        OpenEggs(nest, true);
-        PaintNest(n);
-        ModBar(std::string("nest") + NEST_NAMES[n], RITUAL_MS, std::string("Call of the Brood (") + NEST_NAMES[n]
-            + ")", "INV_Misc_Head_Dragon_Black");
-        std::string text = std::string("The Brood Commander calls the ") + NEST_NAMES[n]
-            + " clutch: break its eggs or kill him within 60 sec!";
-        Announce(text, true);
-        ModWarn(text, "ff3020");
-    }
-
-    // The call stopped (its commander dead): the eggs sealed again, for a later one.
-    void StopRitual(uint8 n)
-    {
-        Major::Nest& nest = _major.nests[n];
-        if (nest.state != NEST_RITUAL)
-            return;
-        nest.state = NEST_COLD;
-        nest.ritualLeft = 0;
-        nest.commander.Clear();
-        OpenEggs(nest, false);
-        PaintNest(n);
-        Mod(std::string("X~nest") + NEST_NAMES[n]);
-        Announce(std::string("The Brood Commander falls: the ") + NEST_NAMES[n] + " clutch goes quiet.", true);
-    }
-
-    // A call over: its commander, alive, into the fight.
-    void FreeCommander(Major::Nest& nest)
-    {
-        Creature* commander = nest.commander ? instance->GetCreature(nest.commander) : nullptr;
-        nest.commander.Clear();
-        if (!commander || !commander->IsAlive())
-            return;
-        commander->InterruptNonMeleeSpells(false);
-        commander->SetControlled(false, UNIT_STATE_ROOT);
-        if (Major::Add* add = AddOf(commander->GetGUID()))
-        {
-            add->kind = ADD_GUARD;
-            GuardToCenter(*add, commander);
-        }
-    }
-
-    // Every egg of a called clutch broken: the call fails.
-    void BreakRitual(uint8 n)
-    {
-        FreeCommander(_major.nests[n]);
-        Announce(std::string("The ") + NEST_NAMES[n] + " clutch is BROKEN: the Brood Commander's call fails!", true);
-        Spend(n);
-    }
-
-    // The call run out: 20 whelps for the Heroes, her vengeance for each egg left.
-    void HatchRitual(Creature* boss, uint8 n)
-    {
-        Major::Nest& nest = _major.nests[n];
-        uint32 left = 0;
-        for (ObjectGuid const& guid : nest.eggs)
-            if (Creature* egg = instance->GetCreature(guid))
-            {
-                if (egg->IsAlive())
-                    ++left;
-                egg->DespawnOrUnsummon();
-            }
-        nest.eggs.clear();
-        nest.pending = 0;
-        for (uint8 i = 0; i < RITUAL_WHELPS; ++i)
-        {
-            float a = frand(0.0f, 2.0f * float(M_PI)), d = frand(1.0f, NEST_SIZE);
-            float x = nest.at.GetPositionX() + d * std::cos(a), y = nest.at.GetPositionY() + d * std::sin(a);
-            SpawnWhelp(boss, Position(x, y, FloorAt(x, y), a));
-        }
-        nest.whelped = true;
-        FreeCommander(nest);
-        Spend(n);
-        Announce(std::to_string(RITUAL_WHELPS) + " whelps pour out of the " + NEST_NAMES[n] + " nest!", true);
-        Avenge(boss, left);
-    }
-
-    float Vengeance() const
-    {
-        return 1.0f + VENGEANCE_DAMAGE * float(_major.vengeance);
-    }
-
-    // Brood's Vengeance: for each egg hatched under a call, 20% of her health back and 20% more damage, for good.
-    void Avenge(Creature* boss, uint32 eggs)
-    {
-        if (!eggs || !boss->IsAlive())
-            return;
-        Enemy* own = EnemyOf(boss);
-        if (own && !_major.vengeance)
-            _major.vengeanceBase = own->damage;
-        _major.vengeance = uint8(std::min<uint32>(100, _major.vengeance + eggs));
-        if (own)
-            own->damage = _major.vengeanceBase * Vengeance();
-        boss->ModifyHealth(int32(float(boss->GetMaxHealth()) * VENGEANCE_HEAL * float(eggs)));
-        boss->SetAuraStack(SPELL_BROODS_VENGEANCE, boss, _major.vengeance);
-        boss->Yell("My children live! You will burn for every one you spared.", LANG_UNIVERSAL);
-        std::string text = std::to_string(eggs) + (eggs == 1 ? " egg" : " eggs") + " hatched: Onyxia heals "
-            + std::to_string(int32(std::lround(VENGEANCE_HEAL * 100.0f * float(eggs)))) + "% and now deals "
-            + std::to_string(int32(std::lround((Vengeance() - 1.0f) * 100.0f))) + "% more damage!";
-        Announce(text, true);
-        ModWarn(text, "ff1010");
-    }
-
-    // Her breath over an egg: it hatches at once (its whelps for the Heroes), and another is laid in its place.
+    // Her breath over eggs: each hatches at once.
     void BreathEggs(Creature* boss, Blast const& blast, Position const& at)
     {
         uint32 hatched = 0;
-        for (Major::Nest& nest : _major.nests)
+        for (auto it = _major.eggs.begin(); it != _major.eggs.end();)
         {
-            if (nest.state == NEST_SPENT)
-                continue;
-            for (auto it = nest.eggs.begin(); it != nest.eggs.end();)
+            Creature* egg = instance->GetCreature(*it);
+            if (!egg || !egg->IsAlive() || !InShape(blast, at, egg))
             {
-                Creature* egg = instance->GetCreature(*it);
-                if (!egg || !egg->IsAlive() || !InShape(blast, at, egg))
-                {
-                    ++it;
-                    continue;
-                }
-                for (uint8 i = 0; i < BREATH_WHELPS; ++i)
-                    SpawnWhelp(boss, egg->GetPosition());
-                egg->DespawnOrUnsummon();
-                it = nest.eggs.erase(it);
-                ++nest.pending;
-                nest.pendingAt = _runMs + EGG_AGAIN_MS;
-                nest.whelped = true;
-                ++hatched;
+                ++it;
+                continue;
             }
+            Hatch(boss, egg, BREATH_WHELPS, nullptr);
+            it = _major.eggs.erase(it);
+            ++hatched;
         }
         if (hatched)
             Announce(std::string("Her breath hatches ") + std::to_string(hatched) + (hatched == 1 ? " egg" : " eggs")
-                + ": WHELPS! And a new egg is laid for every one.", true);
+                + ": WHELPS!", true);
     }
 
-    void Spend(uint8 n)
+    // Each add tick: an egg a Hero walks into hatches (a whelp for them); the floor topped up now and then.
+    void EggsTick(Creature* boss, uint32 elapsed)
     {
-        Major::Nest& nest = _major.nests[n];
-        if (nest.state == NEST_SPENT)
+        std::vector<Player*> const heroes = Living();
+        for (auto it = _major.eggs.begin(); it != _major.eggs.end();)
+        {
+            Creature* egg = instance->GetCreature(*it);
+            if (!egg || !egg->IsAlive())
+            {
+                it = _major.eggs.erase(it);
+                continue;
+            }
+            Player* toucher = nullptr;
+            for (Player* hero : heroes)
+                if (!IsProtected(hero) && hero->GetExactDist2d(egg) <= EGG_TOUCH
+                    && std::abs(hero->GetPositionZ() - egg->GetPositionZ()) <= 4.0f)
+                    toucher = hero;
+            if (!toucher)
+            {
+                ++it;
+                continue;
+            }
+            ++_major.touched;
+            Hatch(boss, egg, _major.phase >= 4 ? 2 : 1, toucher);
+            ChatHandler(toucher->GetSession()).SendNotification("You stepped on an egg: a whelp hatches!");
+            Announce(Clean(toucher->GetName()) + " steps on an egg: a whelp hatches!");
+            it = _major.eggs.erase(it);
+        }
+        _major.eggMs += elapsed;
+        if (_major.eggMs < EGG_RELAY_MS || _major.falls)
             return;
-        if (!nest.whelped)
-            ++_major.crushed;
-        nest.state = NEST_SPENT;
-        nest.ritualLeft = 0;
-        nest.pending = 0;
-        nest.commander.Clear();
-        PaintNest(n);
-        Mod(std::string("X~nest") + NEST_NAMES[n]);
-    }
-
-    // Each update: her breath's eggs laid again, the broken ones gone (fire where each fell), the empty nests spent,
-    // the calls run.
-    void NestsTick(Creature* boss, uint32 diff)
-    {
-        for (uint8 n = 0; n < NESTS; ++n)
-        {
-            Major::Nest& nest = _major.nests[n];
-            if (nest.state == NEST_SPENT)
-                continue;
-            if (nest.pending && _runMs >= nest.pendingAt)
-            {
-                for (; nest.pending; --nest.pending)
-                    LayEgg(boss, n, frand(0.0f, 2.0f * float(M_PI)), nest.eggs.empty() ? 0.0f : 1.8f);
-                Announce(std::string("New eggs are laid in the ") + NEST_NAMES[n] + " nest.");
-            }
-            for (auto it = nest.eggs.begin(); it != nest.eggs.end();)
-            {
-                Creature* egg = instance->GetCreature(*it);
-                if (egg && egg->IsAlive())
-                {
-                    ++it;
-                    continue;
-                }
-                if (egg)
-                {
-                    Major::Fire fire;
-                    fire.shape = Circle(egg->GetPosition(), EGG_FIRE_RADIUS, FLOOR_SHARE);
-                    fire.until = _runMs + EGG_FIRE_MS;
-                    Zone(fire.markers, DECAL_CIRCLE, egg->GetPosition(), 0.0f, EGG_FIRE_RADIUS, DECAL_DANGER,
-                        STYLE_CRACKED);
-                    _major.fires.push_back(fire);
-                    egg->DespawnOrUnsummon(Milliseconds(500));
-                }
-                it = nest.eggs.erase(it);
-            }
-            if (nest.eggs.empty() && !nest.pending)
-            {
-                if (nest.state == NEST_RITUAL)
-                    BreakRitual(n);
-                else
-                    Spend(n);
-                continue;
-            }
-            if (nest.state != NEST_RITUAL)
-                continue;
-            if (nest.ritualLeft > diff)
-                nest.ritualLeft -= diff;
-            else
-                HatchRitual(boss, n);
-        }
-    }
-
-    // The sealed nest with the most eggs (ties: the first of NW, SW, NE, SE); -1: none.
-    int8 FullestNest() const
-    {
-        int8 best = -1;
-        std::size_t most = 0;
-        for (uint8 n = 0; n < NESTS; ++n)
-        {
-            Major::Nest const& nest = _major.nests[n];
-            std::size_t eggs = nest.eggs.size() + nest.pending;
-            if (nest.state != NEST_COLD || !eggs || eggs <= most)
-                continue;
-            best = int8(n);
-            most = eggs;
-        }
-        return best;
+        _major.eggMs = 0;
+        if (uint32 laid = LayEggs(boss, EGG_RELAY_MOST, true))
+            Announce(std::string("Onyxia's brood lays ") + std::to_string(laid) + (laid == 1 ? " new egg" : " new eggs")
+                + ": watch your step.");
     }
 
     // ---- Her adds ----
@@ -4900,10 +4708,12 @@ private:
     }
 
     // A whelp, straight for the Heroes.
-    void SpawnWhelp(Creature* boss, Position const& at)
+    Creature* SpawnWhelp(Creature* boss, Position const& at)
     {
-        if (Creature* whelp = OnySpawn(boss, NPC_ONYXIAN_WHELP, at, WHELP_SHARE, ADD_WHELP, 0))
+        Creature* whelp = OnySpawn(boss, NPC_ONYXIAN_WHELP, at, WHELP_SHARE, ADD_WHELP, 0);
+        if (whelp)
             Unleash(whelp);
+        return whelp;
     }
 
     uint32 GuardsAlive() const
@@ -4912,10 +4722,10 @@ private:
             [](Major::Add const& add) { return add.kind == ADD_GUARD; }));
     }
 
-    bool CommanderAlive() const
+    uint32 CommandersAlive() const
     {
-        return std::any_of(_major.adds.begin(), _major.adds.end(),
-            [](Major::Add const& add) { return add.kind == ADD_COMMANDER; });
+        return uint32(std::count_if(_major.adds.begin(), _major.adds.end(),
+            [](Major::Add const& add) { return add.kind == ADD_COMMANDER; }));
     }
 
     // A Broodguard through a gate, into the fight. A missed bait's own is skipped past two alive (1-3 Heroes) or
@@ -4933,22 +4743,17 @@ private:
         Announce(std::string("An Onyxian Broodguard charges in from the ") + SideName(side) + " gate!", true);
     }
 
-    // A Brood Commander through the fullest nest's gate, for that nest (none left: none comes). Nothing but his death
-    // stops his call: no interrupt, stun, fear, knockback or taunt takes him.
+    // A Brood Commander through a gate, into the fight: while he lives, Brood Command (BroodCommand). Nothing takes
+    // him out of it but his death: no stun, fear, knockback or taunt.
     void SpawnCommander(Creature* boss)
     {
-        int8 n = FullestNest();
-        if (n < 0)
-            return;
-        uint8 side = _major.nests[n].side;
+        uint8 side = _major.nextSide;
+        _major.nextSide ^= 1;
         Position at = OnyAt(GateAngle(side), GATE_SPAWN_RADIUS);
         at.SetOrientation(GateAngle(side) + float(M_PI));
         Creature* commander = OnySpawn(boss, NPC_BROOD_COMMANDER, at, COMMANDER_SHARE, ADD_COMMANDER, side);
         if (!commander)
             return;
-        Major::Add& add = _major.adds.back();
-        add.nest = n;
-        add.state = ONY_MOVING;
         for (uint32 mechanic : { MECHANIC_STUN, MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SILENCE, MECHANIC_INTERRUPT,
             MECHANIC_KNOCKOUT, MECHANIC_SAPPED, MECHANIC_POLYMORPH, MECHANIC_HORROR, MECHANIC_DISORIENTED,
             MECHANIC_FREEZE, MECHANIC_BANISH, MECHANIC_CHARM, MECHANIC_SLEEP, MECHANIC_TURN, MECHANIC_GRIP })
@@ -4956,33 +4761,39 @@ private:
         commander->ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_TAUNT, true);
         commander->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_ATTACK_ME, true);
         commander->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_KNOCK_BACK, true);
-        commander->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_INTERRUPT_CAST, true);
-        commander->GetMotionMaster()->MovePoint(1, _major.nests[n].at);
-        std::string text = std::string("A Brood Commander enters from the ") + SideName(side) + " gate for the "
-            + NEST_NAMES[n] + " nest: kill him or break the eggs!";
+        GuardToCenter(_major.adds.back(), commander);
+        std::string text = std::string("A Brood Commander enters from the ") + SideName(side)
+            + " gate: while he lives Onyxia takes 25% less damage and her brood hits 5% harder. KILL HIM!";
         Announce(text, true);
         ModWarn(text, "ffb020");
     }
 
-    // A Royal Warder through a gate for its nest (none: it fights at once).
-    void SpawnWarder(Creature* boss, uint8 side, int8 nest)
+    // Brood Command: for each Brood Commander alive, Onyxia takes 25% less damage (75% at most) and every enemy of
+    // hers deals 5% more; her aura's stacks show it.
+    void BroodCommand(Creature* boss)
     {
-        Position at = OnyAt(GateAngle(side), GATE_SPAWN_RADIUS);
-        Creature* warder = OnySpawn(boss, NPC_ROYAL_WARDER, at, WARDER_SHARE, ADD_WARDER, side);
-        if (!warder)
+        uint8 now = uint8(CommandersAlive());
+        if (now == _major.command)
             return;
-        Major::Add& add = _major.adds.back();
-        add.nest = nest;
-        if (nest < 0)
-        {
-            WarderEngage(add, warder);
-            Announce(std::string("A Royal Warder enters from the ") + SideName(side) + " gate to fight.", true);
-            return;
-        }
-        add.state = ONY_MOVING;
-        warder->GetMotionMaster()->MovePoint(1, _major.nests[nest].at);
-        Announce(std::string("A Royal Warder enters from the ") + SideName(side) + " gate to shield the "
-            + NEST_NAMES[nest] + " eggs: taunt it or move it out of the nest!", true);
+        bool fewer = now < _major.command;
+        _major.command = now;
+        if (now)
+            boss->SetAuraStack(SPELL_BROOD_COMMAND, boss, now);
+        else
+            boss->RemoveAurasDueToSpell(SPELL_BROOD_COMMAND);
+        if (fewer)
+            Announce(now ? std::string("A Brood Commander falls: ") + std::to_string(now) + " still command her brood."
+                : std::string("The last Brood Commander falls: Onyxia is open again!"), true);
+    }
+
+    float CommandTaken() const
+    {
+        return 1.0f - std::min(COMMAND_TAKEN_MOST, COMMAND_TAKEN * float(_major.command));
+    }
+
+    float CommandDealt() const
+    {
+        return 1.0f + COMMAND_DEALT * float(_major.command);
     }
 
     // Into the fight as any enemy (the tick's Engage keeps it there).
@@ -4996,13 +4807,11 @@ private:
 
     void GuardToCenter(Major::Add& add, Creature* guard)
     {
-        add.state = ONY_CENTER;
-        add.nest = -1;
         add.cleaveMs = CLEAVE_EVERY_MS / 2;
         Unleash(guard);
     }
 
-    // A Broodguard (or a commander done calling) in the fight: Flame Cleave every 10 sec at whoever it fights.
+    // A Broodguard (or a Brood Commander) in the fight: Flame Cleave every 10 sec at whoever it fights.
     void GuardTick(Major::Add& add, Creature* guard, uint32 elapsed)
     {
         if (add.cleaving)
@@ -5034,93 +4843,7 @@ private:
         add.cleaving = true;
     }
 
-    // A Brood Commander: to his nest, then Call of the Brood on one of its eggs till the call is over (cast again on
-    // another egg if the one he channels on breaks).
-    void CommanderTick(Major::Add& add, Creature* commander)
-    {
-        if (add.nest < 0)
-            return;
-        Major::Nest& nest = _major.nests[add.nest];
-        if (add.state == ONY_MOVING)
-        {
-            if (nest.state != NEST_COLD || (nest.eggs.empty() && !nest.pending))
-            {
-                add.nest = FullestNest();
-                if (add.nest < 0)
-                {
-                    add.kind = ADD_GUARD;
-                    GuardToCenter(add, commander);
-                    return;
-                }
-                commander->GetMotionMaster()->MovePoint(1, _major.nests[add.nest].at);
-                return;
-            }
-            if (commander->GetExactDist2d(&nest.at) > 3.0f)
-            {
-                if (commander->GetMotionMaster()->GetCurrentMovementGeneratorType() != POINT_MOTION_TYPE)
-                    commander->GetMotionMaster()->MovePoint(1, nest.at);
-                return;
-            }
-            commander->StopMoving();
-            commander->GetMotionMaster()->Clear();
-            commander->SetControlled(true, UNIT_STATE_ROOT);
-            add.state = ONY_CALLING;
-            StartRitual(uint8(add.nest), add.guid);
-        }
-        if (nest.state != NEST_RITUAL || commander->HasUnitState(UNIT_STATE_CASTING))
-            return;
-        for (ObjectGuid const& guid : nest.eggs)
-            if (Creature* egg = instance->GetCreature(guid); egg && egg->IsAlive())
-            {
-                commander->SetFacingToObject(egg);
-                commander->CastSpell(egg, SPELL_CALL_OF_THE_BROOD, true);
-                return;
-            }
-    }
-
-    void WarderEngage(Major::Add& add, Creature* warder)
-    {
-        if (add.nest >= 0)
-            for (ObjectGuid const& guid : _major.nests[add.nest].eggs)
-                if (Creature* egg = instance->GetCreature(guid))
-                    egg->RemoveAurasDueToSpell(SPELL_BROODSHIELD);
-        add.state = ONY_ENGAGED;
-        Unleash(warder);
-    }
-
-    void WarderTick(Major::Add& add, Creature* warder)
-    {
-        if (add.state == ONY_ENGAGED)
-            return;
-        Major::Nest const* nest = add.nest >= 0 ? &_major.nests[add.nest] : nullptr;
-        bool lost = !nest || nest->state == NEST_SPENT || nest->eggs.empty();
-        bool pulled = add.state == ONY_SHIELD && nest && warder->GetExactDist2d(&nest->at) > NEST_SIZE + 3.0f;
-        if (lost || pulled || warder->HasAuraType(SPELL_AURA_MOD_TAUNT))
-        {
-            if (!lost)
-                Announce(std::string("The Royal Warder is pulled off: the ") + NEST_NAMES[add.nest]
-                    + " eggs are open!", true);
-            WarderEngage(add, warder);
-            return;
-        }
-        if (add.state == ONY_MOVING)
-        {
-            if (warder->GetExactDist2d(&nest->at) > 3.0f)
-            {
-                if (warder->GetMotionMaster()->GetCurrentMovementGeneratorType() != POINT_MOTION_TYPE)
-                    warder->GetMotionMaster()->MovePoint(1, nest->at);
-                return;
-            }
-            warder->StopMoving();
-            add.state = ONY_SHIELD;
-        }
-        for (ObjectGuid const& guid : nest->eggs)
-            if (Creature* egg = instance->GetCreature(guid); egg && egg->IsAlive()
-                && !egg->HasAura(SPELL_BROODSHIELD))
-                warder->AddAura(SPELL_BROODSHIELD, egg);
-    }
-
-    void AddsTick(uint32 elapsed)
+    void AddsTick(Creature* boss, uint32 elapsed)
     {
         for (std::size_t i = 0; i < _major.adds.size();)
         {
@@ -5130,24 +4853,15 @@ private:
             {
                 if (add.cleaving)
                     DeleteAll(add.cleave.markers);
-                if (add.kind == ADD_WARDER && add.nest >= 0)
-                    for (ObjectGuid const& guid : _major.nests[add.nest].eggs)
-                        if (Creature* egg = instance->GetCreature(guid))
-                            egg->RemoveAurasDueToSpell(SPELL_BROODSHIELD);
-                if (add.kind == ADD_COMMANDER && add.nest >= 0 && _major.nests[add.nest].commander == add.guid)
-                    StopRitual(uint8(add.nest));
                 _major.adds.erase(_major.adds.begin() + i);
                 continue;
             }
-            switch (add.kind)
-            {
-                case ADD_WHELP: break;                  // a plain enemy: the fight's own Engage
-                case ADD_GUARD: GuardTick(add, creature, elapsed); break;
-                case ADD_COMMANDER: CommanderTick(add, creature); break;
-                default: WarderTick(add, creature); break;
-            }
+            if (add.kind != ADD_WHELP)                  // a whelp: a plain enemy, the fight's own Engage
+                GuardTick(add, creature, elapsed);
             ++i;
         }
+        BroodCommand(boss);
+        EggsTick(boss, elapsed);
     }
 
     // ---- The floor's fires ----
@@ -5213,27 +4927,6 @@ private:
         _major.fires.push_back(fire);
     }
 
-    // Crossfire's lane left burning (but its middle, the way to her north kept open): out from 8 yd both ways.
-    void BurnDiagonal(uint8 lane)
-    {
-        Position through;
-        float angle, half;
-        LaneLine(lane, through, angle, half);
-        for (float a : { angle, angle + float(M_PI) })
-        {
-            Position from(through.GetPositionX() + DIAG_FIRE_SKIP * std::cos(a),
-                through.GetPositionY() + DIAG_FIRE_SKIP * std::sin(a), CENTER.GetPositionZ());
-            Major::Fire fire;
-            fire.shape = Circle(from, half, FLOOR_SHARE);
-            fire.shape.shape = SHAPE_LINE;
-            fire.shape.facing = a;
-            fire.shape.length = ARENA_RADIUS;
-            fire.tag = FIRE_DIAG;
-            LayLine(fire.markers, nullptr, from, a, ARENA_RADIUS, half, STYLE_CRACKED);
-            _major.fires.push_back(fire);
-        }
-    }
-
     // ---- Her rotation ----
 
     // Her specials held back a while (a landing, a sequence's end): the tank back north first. Overdue ones dropped.
@@ -5266,7 +4959,9 @@ private:
         cone.facing = Position::NormalizeOrientation(facing);
         cone.halfArc = float(M_PI) / 4.0f;
         cone.physical = cone.knock = cone.exact = cone.full = cone.charred = true;
+        cone.release = true;                            // she holds still for it
         cone.log = log;
+        boss->SetControlled(true, UNIT_STATE_ROOT);
         Danger(boss, cone, ms);
     }
 
@@ -5274,6 +4969,8 @@ private:
     {
         if (Due(_major.biteMs, diff, BITE_EVERY_MS))
             RoyalBite(boss);
+        if (Due(_major.spitMs, diff, SPIT_EVERY_MS))
+            SearingSpit(boss);
         if (_major.buffetMs && Due(_major.buffetMs, diff, 0))
         {
             bool left = urand(0, 1);
@@ -5431,14 +5128,16 @@ private:
 
     // ---- The sequences ----
 
-    void OnySeq(uint8 seq)
+    void OnySeq(Creature* boss, uint8 seq)
     {
         _major.seq = seq;
         _major.seqStep = 0;
         _major.seqStart = _major.seqAt = _major.fightMs;
+        if (seq == SEQ_GATE || seq == SEQ_RING || seq == SEQ_DOUBLE)
+            Anchor(boss);                               // its lanes run through the middle
     }
 
-    void EndSeq()
+    void EndSeq(Creature* boss)
     {
         _major.seq = SEQ_NONE;
         _major.baitLockAt = 0;
@@ -5449,6 +5148,7 @@ private:
         DeleteAll(_major.seqMarkers);
         _major.seqMarkers.clear();
         Settle(SETTLE_MS);
+        Release(boss);
     }
 
     void SeqTick(Creature* boss)
@@ -5460,7 +5160,7 @@ private:
             {
                 case SEQ_GATE: GateStep(boss, step); break;
                 case SEQ_FLIGHT: FlightStep(boss, step); break;
-                case SEQ_HATCH: HatchStep(boss, step); break;
+                case SEQ_DANCE: DanceStep(boss, step); break;
                 case SEQ_RING: RingStep(boss, step); break;
                 default: DoubleStep(boss, step); break;
             }
@@ -5509,7 +5209,7 @@ private:
             }
             default:
                 ++_major.gatesDone;
-                EndSeq();
+                EndSeq(boss);
                 break;
         }
     }
@@ -5517,6 +5217,7 @@ private:
     void TakeOff(Creature* boss)
     {
         _major.airborne = true;
+        _major.anchored = false;
         boss->InterruptNonMeleeSpells(false);
         boss->AttackStop();
         boss->SetReactState(REACT_PASSIVE);
@@ -5524,11 +5225,11 @@ private:
         boss->SetCanFly(true);
         boss->SetDisableGravity(true);
         boss->GetMotionMaster()->Clear();
-        boss->GetMotionMaster()->MoveTakeoff(0, Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
+        boss->GetMotionMaster()->MoveTakeoff(0, Position(boss->GetPositionX(), boss->GetPositionY(),
             CENTER.GetPositionZ() + FLY_HEIGHT), FLY_SPEED);
     }
 
-    // Her landing: at her middle, on the ground again; 8 sec exposed.
+    // Her landing: at her middle, on the ground again; 8 sec exposed (EndSeq lets her move again).
     void Landed(Creature* boss)
     {
         _major.airborne = false;
@@ -5537,15 +5238,19 @@ private:
         boss->GetMotionMaster()->Clear();
         boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(),
             FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY()), 0.0f);
-        boss->SetControlled(true, UNIT_STATE_ROOT);
         boss->SetReactState(REACT_AGGRESSIVE);
         Engage(boss);
         _major.exposedUntil = _runMs + EXPOSED_MS;
-        for (Major::Fire& fire : _major.fires)
-            if (fire.tag == FIRE_DIAG)
-                fire.until = _runMs + DIAG_FIRE_AFTER_MS;
         ModBar("exposed", EXPOSED_MS, "Onyxia exposed (+20%)", "Ability_Warrior_Sunder");
         Announce("She lands: EXPOSED, 20% more damage for 8 sec!", true);
+    }
+
+    // Down to her landing at the middle from wherever her flight left her.
+    void LandAtMiddle(Creature* boss)
+    {
+        boss->GetMotionMaster()->Clear();
+        boss->GetMotionMaster()->MoveLand(0, Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
+            FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY())), PASS_SPEED);
     }
 
     void Cinderfall(Creature* boss)
@@ -5567,102 +5272,240 @@ private:
             ModWarn("Cinderfall on " + names + ": move!", "ff5020");
     }
 
-    // The Pit Ignites: a flight pass. Two brazier pads (one each diagonal); Crossfire down the one baited, the lane
-    // left burning; Landing Crush; 8 sec exposed.
+    // A Searing Dive: a lane (never the last one again) laid red; she flies to its end nearest her as it warns, and
+    // races down it as it lands (LaneSweep).
+    void LanePass(Creature* boss)
+    {
+        uint8 const lanes[] = { LANE_GATES, LANE_NS, LANE_D1, LANE_D2 };
+        uint8 lane = lanes[urand(0, 3)];
+        while (lane == _major.lastLane)
+            lane = lanes[urand(0, 3)];
+        _major.lastLane = lane;
+        Position from = LaneEnd(lane, false, PASS_END), to = LaneEnd(lane, true, PASS_END);
+        if (boss->GetExactDist2d(&to) < boss->GetExactDist2d(&from))
+            std::swap(from, to);
+        _major.passTo = to;
+        boss->GetMotionMaster()->Clear();
+        boss->GetMotionMaster()->MovePoint(0, from.GetPositionX(), from.GetPositionY(),
+            CENTER.GetPositionZ() + FLY_HEIGHT, FORCED_MOVEMENT_NONE, PASS_SPEED, 0.0f, false);
+        Blast blast = LaneBlast(lane, PASS_SHARE);
+        blast.exact = blast.full = blast.charred = true;
+        blast.log = SPELL_SEARING_DIVE;
+        blast.style = STYLE_HAZARD;
+        Danger(boss, blast, PASS_WARN_MS);
+        ModBar("pass", PASS_WARN_MS, "Searing Dive", "Spell_Fire_SelfDestruct");
+        ModWarn(std::string("She dives down ") + LANE_NAMES[lane] + ": OFF IT!");
+    }
+
+    // Down the lane laid last, end to end, as its fire lands.
+    void LaneSweep(Creature* boss)
+    {
+        boss->GetMotionMaster()->Clear();
+        boss->GetMotionMaster()->MovePoint(0, _major.passTo.GetPositionX(), _major.passTo.GetPositionY(),
+            CENTER.GetPositionZ() + FLY_HEIGHT, FORCED_MOVEMENT_NONE, SWEEP_SPEED, 0.0f, false);
+    }
+
+    // The Pit Ignites: a flight of Searing Dives (3, 4, then 5 of them), one straight after another down the lanes;
+    // then Landing Crush at the middle and 8 sec exposed. The second brings a Broodguard, the third Cinderfall.
     void FlightStep(Creature* boss, uint8 step)
     {
-        switch (step)
+        uint8 const passes = uint8(3 + std::min<uint8>(_major.flightsDone, 2));
+        if (step == 0)
         {
-            case 0:
-                TakeOff(boss);
-                if (_major.flightsDone == 1)
-                {
-                    SpawnGuard(boss, _major.nextSide, false);
-                    _major.nextSide ^= 1;
-                }
-                OnyBait(boss, { { LaneEnd(LANE_D1, urand(0, 1), BRAZIER_PAD_RADIUS), LANE_D1 },
-                    { LaneEnd(LANE_D2, urand(0, 1), BRAZIER_PAD_RADIUS), LANE_D2 } }, BAIT_MS);
-                Announce(boss->GetName() + " takes to the air: bait her Crossfire onto a diagonal!", true);
-                _major.seqAt = _major.seqStart + 500;
-                break;
-            case 1:
-                if (_major.flightsDone == 2)
-                    Cinderfall(boss);
-                _major.seqAt = _major.seqStart + BAIT_MS;
-                break;
-            case 2:
+            TakeOff(boss);
+            _major.lastLane = 0xFF;
+            if (_major.flightsDone == 1)
             {
-                int8 chosen = OnyLock();
-                uint8 lane = chosen >= 0 ? _major.padLanes[chosen] : (urand(0, 1) ? LANE_D1 : LANE_D2);
-                OnyBreath(boss, lane);
-                ModWarn(std::string("Crossfire down ") + LANE_NAMES[lane] + ": off it!");
-                _major.seqAt = _major.seqStart + BAIT_MS + LOCK_MS;
-                break;
+                SpawnGuard(boss, _major.nextSide, false);
+                _major.nextSide ^= 1;
             }
-            case 3:
-                BurnDiagonal(_major.lane);
-                _major.seqAt = _major.seqStart + 9000;
-                break;
-            case 4:
+            Announce(boss->GetName() + " takes to the air: she dives down the lanes, " + std::to_string(passes)
+                + " times!", true);
+            _major.seqAt = _major.fightMs + 1500;
+            return;
+        }
+        if (step <= passes)
+        {
+            if (step > 1)
+                LaneSweep(boss);
+            LanePass(boss);
+            if (step == 2 && _major.flightsDone == 2)
+                Cinderfall(boss);
+            _major.seqAt = _major.fightMs + PASS_WARN_MS;
+            return;
+        }
+        if (step == passes + 1)
+        {
+            LaneSweep(boss);
+            _major.seqAt = _major.fightMs + 1200;
+            return;
+        }
+        if (step == passes + 2)
+        {
+            Blast crush = Circle(CENTER, CRUSH_RADIUS, CRUSH_SHARE);
+            crush.exact = crush.full = crush.charred = true;
+            crush.physical = true;
+            crush.log = SPELL_LANDING_CRUSH;
+            Danger(boss, crush, CRUSH_MS);
+            LandAtMiddle(boss);
+            ModWarn("Landing Crush: clear the middle!", "ff5020");
+            _major.seqAt = _major.fightMs + CRUSH_MS;
+            return;
+        }
+        Landed(boss);
+        ++_major.flightsDone;
+        EndSeq(boss);
+        Settle(SETTLE_MS + 1000);
+    }
+
+    // The Safety Dance's floor: four strips across the arena (north to south), every one but the safe one erupting
+    // `ms` from now; the safe one painted blue.
+    void DanceStrips(Creature* boss, uint8 safe, uint32 ms)
+    {
+        DeleteAll(_major.seqMarkers);
+        _major.seqMarkers.clear();
+        float const width = 2.0f * ARENA_RADIUS / float(DANCE_STRIPS);
+        for (uint8 i = 0; i < DANCE_STRIPS; ++i)
+        {
+            float off = (float(i) - float(DANCE_STRIPS - 1) / 2.0f) * width;
+            Position from(CENTER.GetPositionX() + off, CENTER.GetPositionY() - 60.0f, CENTER.GetPositionZ());
+            if (i == safe)
             {
-                Blast crush = Circle(CENTER, CRUSH_RADIUS, CRUSH_SHARE);
-                crush.exact = crush.full = crush.charred = true;
-                crush.physical = true;
-                crush.log = SPELL_LANDING_CRUSH;
-                Danger(boss, crush, CRUSH_MS);
-                boss->GetMotionMaster()->MoveLand(0, Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
-                    FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY())), FLY_HEIGHT / 3.0f);
-                ModWarn("Landing Crush: clear the middle!", "ff5020");
-                _major.seqAt = _major.seqStart + 9000 + CRUSH_MS;
-                break;
+                ZoneLine(_major.seqMarkers, from, float(M_PI) / 2.0f, 120.0f, width / 2.0f, DECAL_SAFE, STYLE_RUNIC);
+                continue;
             }
-            default:
-                Landed(boss);
-                ++_major.flightsDone;
-                EndSeq();
-                Settle(SETTLE_MS + 1000);
-                break;
+            Blast blast = Circle(from, width / 2.0f, DANCE_SHARE);
+            blast.shape = SHAPE_LINE;
+            blast.facing = float(M_PI) / 2.0f;
+            blast.length = 120.0f;
+            blast.exact = blast.full = blast.charred = true;
+            blast.log = SPELL_FIRE_ERUPTION;
+            blast.style = STYLE_SWIRL;
+            Danger(boss, blast, ms);
         }
     }
 
-    // The Royal Hatch: her Brood Commander for the fullest nest (one at a time: one already out keeps his own), a
-    // Royal Warder shielding the called nest's eggs (one more to fight, from 7 Heroes), and a gate bait.
-    void HatchStep(Creature* boss, uint8 step)
+    static char const* StripName(uint8 strip)
     {
-        switch (step)
+        char const* const names[] = { "the far south strip", "the south strip", "the north strip",
+            "the far north strip" };
+        return names[std::min<uint8>(strip, DANCE_STRIPS - 1)];
+    }
+
+    // The Safety Dance: she rises, and the floor erupts strip by strip; one strip safe at a time, the safe one
+    // marching across the arena and back, faster as it goes. She lands at the middle after, exposed.
+    void DanceStep(Creature* boss, uint8 step)
+    {
+        if (step == 0)
         {
-            case 0:
-            {
-                if (!CommanderAlive())
-                    SpawnCommander(boss);
-                int8 n = -1;
-                for (Major::Add const& add : _major.adds)
-                    if (add.kind == ADD_COMMANDER)
-                        n = add.nest;
-                uint8 side = n >= 0 ? _major.nests[n].side : 0;
-                SpawnWarder(boss, side, n);
-                if (_major.size >= 7)
-                    SpawnWarder(boss, uint8(1 - side), -1);
-                _major.ringSide = uint8(1 - side);
-                OnyBait(boss, GatePads(2), ROYAL_BAIT_MS);
-                Announce("THE ROYAL HATCH: her Brood Commander comes under a Royal Warder's shield! Bait her breath "
-                    "onto a gate pad!", true);
-                _major.seqAt = _major.seqStart + ROYAL_BAIT_MS;
-                break;
-            }
-            case 1:
-                if (OnyLock() < 0)
-                    MissCone(boss);
-                else
-                    OnyBreath(boss, LANE_GATES);
-                boss->Yell("You've kept them warm for me.", LANG_UNIVERSAL);
-                _major.seqAt = _major.seqStart + ROYAL_BAIT_MS + LOCK_MS + 500;
-                break;
-            default:
-                _major.hatchDone = true;
-                EndSeq();
-                break;
+            TakeOff(boss);
+            _major.danceSafe = urand(0, 1) ? 0 : DANCE_STRIPS - 1;
+            _major.danceDir = _major.danceSafe ? -1 : 1;
+            boss->Yell("Dance for your queen, little champions! DANCE!", LANG_UNIVERSAL);
+            Announce("THE SAFETY DANCE: the floor erupts in strips. Stand in the BLUE strip, and follow it!", true);
+            ModWarn("Safety Dance: stay in the BLUE strip!", "40a0ff");
+            _major.seqAt = _major.fightMs + 2000;
+            return;
         }
+        if (step <= DANCE_STEPS)
+        {
+            uint32 ms = step == 1 ? DANCE_FIRST_MS : step <= DANCE_STEPS / 2 ? DANCE_STEP_MS : DANCE_FAST_MS;
+            DanceStrips(boss, _major.danceSafe, ms);
+            if (step == 1)
+                ModWarn(std::string("Safe: ") + StripName(_major.danceSafe) + "!", "40a0ff");
+            if (step == DANCE_STEPS / 2 + 1)
+                ModWarn("FASTER!", "ff3020");
+            int8 next = int8(_major.danceSafe) + _major.danceDir;
+            if (next < 0 || next >= int8(DANCE_STRIPS))
+            {
+                _major.danceDir = int8(-_major.danceDir);
+                next = int8(_major.danceSafe) + _major.danceDir;
+            }
+            _major.danceSafe = uint8(next);
+            _major.seqAt = _major.fightMs + ms;
+            return;
+        }
+        if (step == DANCE_STEPS + 1)
+        {
+            DeleteAll(_major.seqMarkers);
+            _major.seqMarkers.clear();
+            LandAtMiddle(boss);
+            _major.seqAt = _major.fightMs + 2000;
+            return;
+        }
+        Landed(boss);
+        _major.danceDone = true;
+        EndSeq(boss);
+    }
+
+    // To the middle for a breath sequence (its lanes run through it): there she holds, facing north, till it ends.
+    void Anchor(Creature* boss)
+    {
+        _major.anchored = true;
+        _major.anchorBy = _major.fightMs + ANCHOR_MOST_MS;
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        boss->GetMotionMaster()->Clear();
+        boss->GetMotionMaster()->MovePoint(0, Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
+            FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY())), FORCED_MOVEMENT_NONE, ANCHOR_SPEED);
+    }
+
+    // Each update while anchoring: at the middle (or out of time, put there), held.
+    void AnchorTick(Creature* boss)
+    {
+        if (!_major.anchored || _major.airborne || boss->HasUnitState(UNIT_STATE_ROOT))
+            return;
+        bool there = boss->GetExactDist2d(&CENTER) <= 2.0f;
+        if (!there && _major.fightMs < _major.anchorBy)
+            return;
+        if (!there)
+            boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(),
+                FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY()), 0.0f);
+        boss->StopMoving();
+        boss->GetMotionMaster()->Clear();
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        boss->SetFacingTo(0.0f);
+    }
+
+    // Free to move again: after her tank.
+    void Release(Creature* boss)
+    {
+        _major.anchored = false;
+        if (_major.airborne || !boss->IsAlive())
+            return;
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        boss->SetReactState(REACT_AGGRESSIVE);
+        if (Unit* victim = boss->GetVictim())
+            boss->GetMotionMaster()->MoveChase(victim);
+        else
+            Engage(boss);
+    }
+
+    // Searing Spit: a ball of fire at the Heroes farthest from her (one, two from 5 Heroes; not her tank unless
+    // alone), so that standing back is never safe.
+    void SearingSpit(Creature* boss)
+    {
+        std::vector<Player*> heroes = Living();
+        Unit* tank = boss->GetVictim();
+        if (heroes.size() > 1)
+            heroes.erase(std::remove(heroes.begin(), heroes.end(), tank), heroes.end());
+        if (heroes.empty())
+            return;
+        std::sort(heroes.begin(), heroes.end(), [boss](Player* a, Player* b)
+        {
+            return boss->GetExactDist2d(a) > boss->GetExactDist2d(b);
+        });
+        heroes.resize(std::min<std::size_t>(heroes.size(), _major.size >= 5 ? 2 : 1));
+        std::string names;
+        for (Player* hero : heroes)
+        {
+            Blast spit = Circle(hero->GetPosition(), SPIT_RADIUS, SPIT_SHARE);
+            spit.exact = spit.full = spit.charred = true;
+            spit.log = SPELL_SEARING_SPIT;
+            Danger(boss, spit, SPIT_MS);
+            names += (names.empty() ? "" : " and ") + Clean(hero->GetName());
+            ChatHandler(hero->GetSession()).SendNotification("Searing Spit on you: move!");
+        }
+        ModWarn("Searing Spit at " + names + ": move!", "ff7020");
     }
 
     // Ring of Cinders: a burning ring about her (a way out to the lit pad), a gate bait; the breath cuts its gaps,
@@ -5728,7 +5571,7 @@ private:
                 ClearFires(FIRE_RING);
                 _major.ringSide ^= 1;
                 ++_major.ringsDone;
-                EndSeq();
+                EndSeq(boss);
                 break;
         }
     }
@@ -5796,7 +5639,7 @@ private:
                 DeleteAll(_major.pocketMarkers);
                 _major.pocketMarkers.clear();
                 ++_major.doublesDone;
-                EndSeq();
+                EndSeq(boss);
                 break;
             }
         }
@@ -5809,12 +5652,12 @@ private:
         _major.laid = true;
         boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(),
             FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY()), 0.0f);
-        boss->SetControlled(true, UNIT_STATE_ROOT);
-        LayNests(boss);
+        _major.spitMs = SPIT_FIRST_MS;
+        LayEggs(boss, EggsWanted(), true);
         Mod("E");
         ModBar("clock", ONYXIA_CARNAGE_MS, "The Firepit Falls", "Spell_Fire_Volcano");
-        Announce("Queen of the Firepit: kill her before the clock runs out. Eggs " + std::to_string(EggsPerNest())
-            + " a nest.", true);
+        Announce("Queen of the Firepit: kill her before the clock runs out. Her eggs cover the floor: don't step on "
+            "them!", true);
     }
 
     void Timeline(Creature* boss)
@@ -5864,9 +5707,8 @@ private:
             _major.lastGuard = true;
             SpawnGuard(boss, _major.nextSide, false);
         }
-        // Her Brood Commanders (the Royal Hatch's its own): one at a time, a late one waiting for the last to fall.
-        if (_major.commandersDone < std::size(ONY_COMMANDER_AT) && now >= ONY_COMMANDER_AT[_major.commandersDone]
-            && !CommanderAlive())
+        // Her Brood Commanders: each on time, whoever else still stands.
+        if (_major.commandersDone < std::size(ONY_COMMANDER_AT) && now >= ONY_COMMANDER_AT[_major.commandersDone])
         {
             ++_major.commandersDone;
             SpawnCommander(boss);
@@ -5874,17 +5716,17 @@ private:
         if (_major.seq)
             return;
         if (_major.phase == 1 && _major.gatesDone < std::size(ONY_GATE_AT) && now >= ONY_GATE_AT[_major.gatesDone])
-            OnySeq(SEQ_GATE);
+            OnySeq(boss, SEQ_GATE);
         else if (_major.phase == 2 && _major.flightsDone < std::size(ONY_FLIGHT_AT)
             && now >= ONY_FLIGHT_AT[_major.flightsDone])
-            OnySeq(SEQ_FLIGHT);
-        else if (_major.phase == 3 && !_major.hatchDone && now >= ONY_HATCH_AT)
-            OnySeq(SEQ_HATCH);
+            OnySeq(boss, SEQ_FLIGHT);
+        else if (_major.phase == 3 && !_major.danceDone && now >= ONY_DANCE_AT)
+            OnySeq(boss, SEQ_DANCE);
         else if (_major.phase == 3 && _major.ringsDone < std::size(ONY_RING_AT) && now >= ONY_RING_AT[_major.ringsDone])
-            OnySeq(SEQ_RING);
+            OnySeq(boss, SEQ_RING);
         else if (_major.phase == 4 && _major.doublesDone < std::size(ONY_DOUBLE_AT)
             && now >= ONY_DOUBLE_AT[_major.doublesDone])
-            OnySeq(SEQ_DOUBLE);
+            OnySeq(boss, SEQ_DOUBLE);
     }
 
     void OnyxiaTick(Creature* boss, uint32 diff)
@@ -5892,18 +5734,16 @@ private:
         if (!_major.laid)
             OnySetup(boss);
         _major.fightMs += diff;
-        if (!_major.airborne && !boss->HasUnitState(UNIT_STATE_ROOT))
-            boss->SetControlled(true, UNIT_STATE_ROOT);
+        AnchorTick(boss);
         Timeline(boss);
         BaitWatch(boss);
         SeqTick(boss);
         if (!_major.seq && !_major.airborne && !_major.falls)
             OnyRotation(boss, diff);
-        NestsTick(boss, diff);
         _major.addMs += diff;
         if (_major.addMs >= ADD_TICK_MS)
         {
-            AddsTick(_major.addMs);
+            AddsTick(boss, _major.addMs);
             _major.addMs = 0;
         }
         if (Due(_major.fireTickMs, diff, 1000))
@@ -5917,13 +5757,10 @@ private:
     // floor if she fell from the air.
     void EndOnyxia(Creature* boss)
     {
-        for (Major::Nest& nest : _major.nests)
-        {
-            DeleteAll(nest.markers);
-            for (ObjectGuid const& guid : nest.eggs)
-                if (Creature* egg = instance->GetCreature(guid))
-                    egg->DespawnOrUnsummon();
-        }
+        for (ObjectGuid const& guid : _major.eggs)
+            if (Creature* egg = instance->GetCreature(guid))
+                egg->DespawnOrUnsummon();
+        _major.eggs.clear();
         for (Major::Add const& add : _major.adds)
         {
             if (add.cleaving)
@@ -5945,7 +5782,11 @@ private:
                 FloorAt(boss->GetPositionX(), boss->GetPositionY()), boss->GetOrientation());
         }
         if (boss && boss->IsAlive())
+        {
+            boss->SetControlled(false, UNIT_STATE_ROOT);
+            boss->RemoveAurasDueToSpell(SPELL_BROOD_COMMAND);
             boss->SetReactState(REACT_AGGRESSIVE);
+        }
     }
 
     // ---- Lord Marrowgar, the Bone Tempest ---------------------------------------------------------------------------
@@ -7791,7 +7632,7 @@ private:
             if (_major.kind != MAJOR_ONYXIA)
                 continue;
             FirepitAchievements::Award(hero, FirepitAchievements::REALM_FIRST_ONYXIA);
-            if (_major.crushed >= 3)
+            if (!_major.touched)
                 FirepitAchievements::Award(hero, FirepitAchievements::EGG_SMASHER);
             if (!_major.breathHit)
                 FirepitAchievements::Award(hero, FirepitAchievements::HOLDING_YOUR_BREATH);
@@ -7842,7 +7683,18 @@ public:
         if (!_major.guid || victim->GetGUID() != _major.guid)
             return;
         float factor = _major.taken * (_runMs < _major.exposedUntil ? EXPOSED_TAKEN : 1.0f);
+        if (_major.kind == MAJOR_ONYXIA)
+            factor *= CommandTaken();                   // Brood Command
         damage = uint32(float(damage) * factor);
+    }
+
+    // Brood Command: every enemy's blow at a Hero harder for each Brood Commander alive (her script's own blows are
+    // raised where they are dealt).
+    void Commanded(uint32& damage)
+    {
+        if (_onyDealing || _major.kind != MAJOR_ONYXIA || !_major.command)
+            return;
+        damage = uint32(float(damage) * CommandDealt());
     }
 
     // Scorched Armor: Onyxia's next two swings at the bitten Hero 50% harder (her own blows, dealt by the script,
@@ -9981,6 +9833,7 @@ public:
                 return;
             }
             run->Scorch(attacker->ToCreature(), player, damage);
+            run->Commanded(damage);
             run->Taken(player, damage);
         }
     }
@@ -10393,12 +10246,14 @@ public:
         uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
 
         Player* player = handler->GetSession()->GetPlayer();
-        uint32 given = 0;
+        uint32 given = 0, setLevel = 0;
         for (uint32 slot = 0; slot < SET_PIECES; ++slot)
         {
             uint32 entry = SetPieceEntry(choice->Set, slot, tier);
-            if (!sObjectMgr->GetItemTemplate(entry))
+            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
+            if (!proto)
                 continue;
+            setLevel = proto->ItemLevel;            // a set piece's own (130 at least: firepit_gear.py)
             ItemPosCountVec dest;
             if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
             {
@@ -10412,7 +10267,7 @@ public:
             }
         }
         handler->PSendSysMessage("Gave {} pieces of {}, item level {}.", given, SET_NAMES[choice->Set],
-            FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
+            setLevel);
         return true;
     }
 

@@ -1496,7 +1496,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   health) and the slow 93491. Their damage taken is `MajorTaken`'s. The bosses yell (`MAJOR_LINES`: entry, phases
   or weapons, enrage, fall; `LADDER_LINES` for the ladder's on entry).
 - **Boss adds** (`ADD_SHARE`, `ShareBossHealth`): every creature a boss brings (the Captain's deckhands, Slag
-  Cores, Web Anchors, Onyxia's whelps, Broodguards, Warders and Brood Commanders, the Bonelord's soldiers) has 10%
+  Cores, Web Anchors, Onyxia's whelps, Broodguards and Brood Commanders, the Bonelord's soldiers) has 10%
   of its boss's maximum health, so each is a threat; what is broken rather than fought (eggs, kegs, ice tombs) keeps
   its own small share.
 - **The Ironbound Colossus** (wave 60, `Ironbreaker`, `ForgeHammer`, `MagmaConduits`, `ColossusAlways`,
@@ -1587,29 +1587,29 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   opens the last results.
 - **Onyxia, Queen of the Firepit** (wave 105; `OnyxiaTick`, the header comment in `firepit.cpp` has every number): a
   scripted 10 min fight on one clock (`_major.fightMs`; the Carnage clock its limit, `ONYXIA_CARNAGE_MS`), its events
-  at fixed times (`Timeline`), each a step machine (`SeqTick`: `GateStep`, `FlightStep`, `HatchStep`, `RingStep`,
-  `DoubleStep`) that holds her rotation (`OnyRotation`: Royal Bite with Scorched Armor, Tail Sweep then Wing Buffet)
-  while it runs. She stays rooted at the middle facing north on the ground. Baits (`OnyBait`, `OnyLock`): a marked
-  Hero (not her tank, unless alone) stands on a lit pad, and at lock its lane (`LaneBlast`: the gates' lane, the
-  diagonals, the offset diagonals through the flank pockets) is laid and fires 2 sec later; a dead mark is replaced
-  while 2.5 sec are left (`BaitWatch`). Four nests (`LayNests`, `LayEgg`; eggs are creatures, 910135, 1, 2 or 3 a
-  nest by group size) stay sealed until a **Brood Commander** (910137, `SpawnCommander`, `CommanderTick`: one at a
-  time, at 0:20, 2:40, the Royal Hatch at 5:05 and 7:40, a late one waiting for the last to fall) walks in to the
-  fullest nest and channels Call of the Brood (93964, 60 sec, Fire Channeling's look, on an egg: `StartRitual`). His
-  nest's eggs open for the call. Kill him (immune to interrupts, stuns, fears, knockbacks and taunts) and it stops
-  (`StopRitual`: the eggs sealed again); break every egg and it fails (`BreakRitual`: he fights on); let it run out
-  (`HatchRitual`) and 20 whelps come for the Heroes, and for each egg left she heals 20% and deals 20% more damage for
-  good (`Avenge`, `Vengeance()`: her blows through `OnyHurt` and `Detonate`, her swings through `Enemy::damage`;
-  Brood's Vengeance, 93962, shows the stacks). Her breath over an egg (a Deep Breath, a missed bait's cone:
-  `BreathEggs`) hatches it at once (4 whelps), and 3 sec later a new egg is laid in its place. Her adds (`OnySpawn`,
-  `OnyScale`: a share of her health, her damage, `Enemy::scripted` keeping the tick's Engage off them): Onyxian
-  Whelps (910133) attack the Heroes; Onyxian Broodguards (910134: `GuardTick`, Flame Cleave in the fight); Royal
-  Warders (910136: `WarderTick`, Broodshield on their nest's eggs until taunted or moved). Floor fire (`Major::Fire`,
-  `FiresTick`: the rim from phase 3, Crossfire's lane, the Ring of Cinders with its gaps, broken eggs' fires) burns
-  12% a second. Her blows are whole
-  (`Blast::full`, `OnyHurt`: no role's cut) and leave Charred Flesh (`Blast::charred`, `Char`). The tracker: boss-mod
-  bars and warnings, and status lines (`OnyStatus`: EFBM `S`/`Z`). At 9:40 she casts The Firepit Falls; at 10:00 the
-  clock kills every Hero standing.
+  at fixed times (`Timeline`), each a step machine (`SeqTick`: `GateStep`, `FlightStep`, `DanceStep`, `RingStep`,
+  `DoubleStep`) that holds her rotation (`OnyRotation`: Royal Bite with Scorched Armor, Tail Sweep then Wing Buffet,
+  each wedge holding her still; Searing Spit at the Hero farthest from her, two from 5 Heroes) while it runs.
+  Between sequences she follows her tank; a bait sequence first takes her to the middle, facing north, and holds her
+  there till it ends (`Anchor`, `AnchorTick`, `Release`). Baits (`OnyBait`, `OnyLock`): a marked Hero (not her tank,
+  unless alone) stands on a lit pad, and at lock its lane (`LaneBlast`: the gates' lane, north-south, the diagonals,
+  the offset diagonals through the flank pockets) is laid and fires 2 sec later; a dead mark is replaced while
+  2.5 sec are left (`BaitWatch`). **Eggs** (910135; `LayEggs`, `EggsTick`): 14 and 2 a Hero (34 at most) all over the
+  floor, clear of the pads, untargetable; a Hero who steps within 1.75 yd hatches one (a whelp at them, two in the
+  Last Breath); her bait breath over an egg (`BreathEggs`) hatches it; every 30 sec up to 6 more are laid, clear of
+  the Heroes. **Brood Commanders** (910137, `SpawnCommander`: 0:20, 2:40, 5:05, 7:40, through alternate gates, into
+  the fight with Flame Cleave, immune to stuns, fears, knockbacks and taunts): while any live, Brood Command
+  (`BroodCommand`; 93962 shows the stacks): she takes 25% less damage a commander (`MajorTaken`, 75% at most) and
+  every enemy deals 5% more (`Commanded` in the damage hook; her script's blows in `OnyHurt`). The Pit Ignites'
+  flights are Searing Dives (`LanePass`, `LaneSweep`: 3, 4, then 5 lanes laid red for 2 sec, never the same twice
+  running, and she races down each); the Safety Dance (`DanceStrips`, 5:05) erupts every strip of four but the blue
+  one, which marches across and back. Her adds (`OnySpawn`, `OnyScale`: a share of her health, her damage,
+  `Enemy::scripted` keeping the tick's Engage off them): Onyxian Whelps (910133) attack the Heroes; Onyxian
+  Broodguards (910134: `GuardTick`, Flame Cleave in the fight). Floor fire (`Major::Fire`, `FiresTick`: the rim from
+  phase 3, the Ring of Cinders with its gaps) burns 12% a second. Her blows are whole (`Blast::full`, `OnyHurt`: no
+  role's cut) and leave Charred Flesh (`Blast::charred`, `Char`). The tracker: boss-mod bars and warnings, and status
+  lines (`OnyStatus`: EFBM `S`/`Z`). At 9:40 she casts The Firepit Falls; at 10:00 the clock kills every Hero
+  standing.
 - **Lord Marrowgar, The Bone Tempest** (wave 120, always in the Depths; `MarrowTick`, the constants block after
   `LANE_NAMES` in `firepit.cpp` has every number): a scripted 10 min fight on one clock (`_major.fightMs`; the Carnage
   clock its limit, `MARROW_CLOCK_MS`), health 1.75x a major's (11M alone). Phases at fixed times (`MgTimeline`):
@@ -1660,15 +1660,16 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   rings, two trinkets and weapons, at item level 120 unless given. `titan`: Titanforged pieces; `affixed` (either
   order): every piece an Epic spoil's effects, a bonus effect and a minor one (`Fireforged::RollEffect`, from the
   kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
-- **GM**: `.firepit tierset <set> [item level]` gives the 8 pieces of a Firepit Tier II tier set at item level 120
-  unless given, with the set's Tier II stats: contender, guard, scholar, medic, sniper.
+- **GM**: `.firepit tierset <set> [item level]` gives the 8 pieces of a Firepit Tier II tier set for the spoil
+  item level given (120 unless given; the pieces themselves are 130 or higher), with the set's Tier II stats: contender, guard, scholar, medic, sniper.
 
 ### Firepit Tier II tier sets
 
 Five 8-piece sets (head, shoulders, chest, wrists, hands, waist, legs, feet), each with 2/4/6-piece bonuses, on
 existing looks. Made by `tools/scaling/firepit_gear.py` (`TIER_SETS`): item templates from `TIER_SET_FIRST`
 (1040000; a piece is `TIER_SET_FIRST + (set x 8 + slot) x TIERS + tier`, Epic, armor as the matching Fireforged
-piece's), `itemset_dbc` rows and the client's `ItemSet.dbc` (950-954, `patch_items.py`). The bonuses are hidden
+piece's; item level 130 at least, else 10 above the spoil it replaces: `SET_ITEM_LEVEL_MIN`, `SET_OVER`),
+`itemset_dbc` rows and the client's `ItemSet.dbc` (950-954, `patch_items.py`). The bonuses are hidden
 passive spells 94715-94734 (`client-patch/patch_tier_sets.py`); their procs in `titan_tier_sets.sql`, the Guard and
 Medic 6-piece in `src/tier_sets.cpp`.
 

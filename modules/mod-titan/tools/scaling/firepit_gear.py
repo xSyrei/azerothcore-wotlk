@@ -68,6 +68,8 @@ TIER2_STATS = 1.25
 # Temple and Sunwell's sets, by slot (inventory type: head, shoulders, chest/robe, wrists, hands, waist, legs, feet).
 TIER_SET_FIRST = 1040000        # past Dungeon Scaled gear's copies (920000 on, made at start-up)
 ITEM_SET_FIRST = 950            # the client's ItemSet.dbc ends at 901
+SET_ITEM_LEVEL_MIN = 130        # a tier set piece's item level: at least this, else SET_OVER above the spoil it replaces
+SET_OVER = 10
 SET_SPELL_FIRST = 94715
 SET_SLOTS = (1, 3, 5, 9, 10, 6, 7, 8)       # the inventory types, in set order (a cloth chest is a robe: 20)
 SET_THRESHOLDS = (2, 4, 6)
@@ -199,6 +201,11 @@ def item_level(tier):
     return FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP
 
 
+def set_item_level(tier):
+    """A tier set piece's item level: SET_OVER above the spoil it replaces, never under SET_ITEM_LEVEL_MIN."""
+    return max(SET_ITEM_LEVEL_MIN, item_level(tier) + SET_OVER)
+
+
 def build():
     pieces, _, base_suffixes = scaled.build()
     titan_offset = len(pieces) * TIERS
@@ -232,7 +239,7 @@ def build():
             want = (20, 5) if inventory == 5 else (inventory,)
             piece = next(p for p in pieces if p['armor'] == armor and p['inventory'] in want and not p['weapon'])
             for tier in range(TIERS):
-                il = item_level(tier)
+                il = set_item_level(tier)
                 templates.append({**piece, 'display': looks[slot], 'name': f"{set_name}'s {names[slot]}",
                                   'entry': TIER_SET_FIRST + (set_index * len(SET_SLOTS) + slot) * TIERS + tier,
                                   'item_level': il, 'damage': (0, 0), 'delay': 0, 'quality': QUALITY_EPIC,

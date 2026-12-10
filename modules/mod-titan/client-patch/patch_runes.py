@@ -2614,8 +2614,8 @@ SPELLS += [
 ICONS += ['Spell_Frost_FrozenCore', 'Spell_Frost_FrostNova', 'Spell_Frost_Glacier', 'Ability_Warrior_Shockwave',
           'Spell_Frost_ArcticWinds', 'Spell_Shadow_SoulLeech_3']
 # Onyxia, Queen of the Firepit (wave 105; src/firepit.cpp's Onyxia section): her debuffs on Heroes (Scorched Armor's
-# harder swings and Charred Flesh's burn the server's; the healing cut the aura's own), Brood's Vengeance (her stacks,
-# their effect the server's) and her brood's shield, her Brood Commander's Call of the Brood (a 60 sec channel with
+# harder swings and Charred Flesh's burn the server's; the healing cut the aura's own), Brood Command (her stacks,
+# their effect the server's) and her retired brood's shield, her Brood Commander's Call of the Brood (a 60 sec channel with
 # Fire Channeling's look, on an egg: not to be interrupted), her Broodguards' Flame Cleave (2.5 sec, interruptible,
 # its effect the server's), her last cast (20 sec, not to be interrupted), and her blows' names in the log.
 AURA_DAMAGE_IMMUNITY = 40
@@ -2648,9 +2648,9 @@ _cleave['set'].update({'CastingTimeIndex': 19, 'RangeIndex': 1})
 _cleave['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
 SPELLS += [
     _scorched, _charred, _call, _cleave, _falls,
-    buff(93962, "Brood's Vengeance", 'INV_Misc_Head_Dragon_Black',
-         'Healed 20% and dealing 20% more damage for every egg that hatched under a Brood Commander\'s call.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 20, 0)}, stacks=100),
+    buff(93962, 'Brood Command', 'INV_Misc_Head_Dragon_Black',
+         'Damage taken reduced by 25% for each Brood Commander alive (75% at most); her brood deals 5% more damage '
+         'for each.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 25, 0)}, stacks=10),
     buff(93963, 'Broodshield', 'Spell_Holy_PowerWordBarrier', 'Immune to damage while a Royal Warder guards the nest.',
          DURATION_INFINITE, {1: aura(AURA_DAMAGE_IMMUNITY, 0, ALL_SCHOOLS)}),
     strike(93967, 'Royal Bite', 'Ability_Druid_Mangle2', PHYSICAL),
@@ -2658,6 +2658,9 @@ SPELLS += [
     strike(93969, 'Landing Crush', 'Ability_Warrior_Shockwave', PHYSICAL),
     strike(93970, 'Cinderfall', 'Spell_Fire_Fireball02', FIRE),
     strike(93971, 'Burning Floor', 'Spell_Fire_Fire', FIRE),
+    strike(93978, 'Fire Eruption', 'Spell_Fire_Volcano', FIRE),
+    strike(93979, 'Searing Dive', 'Spell_Fire_SelfDestruct', FIRE),
+    strike(93980, 'Searing Spit', 'Spell_Fire_Fireball02', FIRE),
 ]
 ICONS += ['Spell_Fire_SoulBurn', 'Spell_Fire_Immolation', 'Spell_Fire_Volcano', 'Spell_Fire_Fire', 'Spell_Fire_Flare',
           'INV_Misc_Head_Dragon_Black', 'Spell_Holy_PowerWordBarrier', 'Ability_Druid_Mangle2',
