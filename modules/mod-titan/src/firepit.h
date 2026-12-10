@@ -46,6 +46,8 @@ namespace Firepit
     // the time running out cancels it. False (and `why`) if any of them is already being asked.
     bool Propose(Player* leader, std::vector<Player*> const& members, std::string const& what,
         std::function<bool(Player* leader, std::string& why)> start, std::string& why);
+    // .titandiag: the Hero's run's state and its major boss's (none outside the Firepit).
+    std::vector<std::string> Diagnose(Player* player);
 }
 
 // The Firepit's test raid (firepit_raid.cpp, .fpraid): Lord Marrowgar in an Icecrown Citadel of the group's own,

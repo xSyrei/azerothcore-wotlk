@@ -19,6 +19,7 @@
 #define MOD_TITAN_RUNES_H
 
 #include "Define.h"
+#include <string>
 #include <vector>
 
 class Player;
@@ -47,6 +48,9 @@ namespace LegendaryRunes
     // .runedebug: the newest runes' steps (Icicles, the Ember, the phoenix) told to the Hero in chat, or no more.
     // true: now on.
     bool ToggleDebug(Player* player);
+    // .titandiag: the rune state the server holds for the Hero (their Hollow Echoes, their Bound Spell's modifiers),
+    // and the whole server's (players kept, modifiers watched), for finding what a restart puts right.
+    std::vector<std::string> Diagnose(Player* player);
     // Whether .runedebug is on for the Hero.
     bool IsDebugging(Player* player);
     // Whether the Hero's bound rune is a healer's (its heals and shields 30% less: rune_power.cpp).

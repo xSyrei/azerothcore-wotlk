@@ -22179,6 +22179,30 @@ namespace LegendaryRunes
         uint32 countingSpell = 0, countingAs = 0;
     }
 
+    std::vector<std::string> Diagnose(Player* player)
+    {
+        std::vector<std::string> lines;
+        lines.push_back(Acore::StringFormat("Runes: {} players kept, {} Bound Spell modifiers watched", states.size(),
+            bladeModFirst.size()));
+        auto itr = states.find(player->GetGUID().GetCounter());
+        if (itr == states.end())
+        {
+            lines.push_back("No rune state for this Hero.");
+            return lines;
+        }
+        State const& state = itr->second;
+        std::size_t live = 0;
+        for (ObjectGuid const& guid : state.HollowEchoes)
+            if (Creature* echo = ObjectAccessor::GetCreature(*player, guid); echo && echo->IsAlive())
+                ++live;
+        std::size_t watched = std::count_if(state.BladeMods.begin(), state.BladeMods.end(),
+            [](SpellModifier* mod) { return bladeModFirst.contains(mod); });
+        lines.push_back(Acore::StringFormat("Hollow Congregation: rune aura {}, echoes {} kept ({} alive)",
+            player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION), state.HollowEchoes.size(), live));
+        lines.push_back(Acore::StringFormat("Bound Spell modifiers: {} ({} watched)", state.BladeMods.size(), watched));
+        return lines;
+    }
+
     void CountHitAs(uint32 spellId, uint32 base)
     {
         countingSpell = spellId;

@@ -16,10 +16,12 @@
  */
 
 #include "wildcard.h"
+#include "firepit.h"
 #include "emberspark.h"
 #include "runes.h"
 #include "rune_tiers.h"
 #include "Chat.h"
+#include "Config.h"
 #include "GameTime.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
@@ -60,6 +62,10 @@ using namespace Acore::ChatCommands;
 // - .ees (Administrators only): opens the Emberforge Effect Suite on your own computer. The server sends opcode 0x51B,
 //   which the client's Emberforge Engine (d3d9.dll) answers by starting the launcher's Suite window: every spell visual
 //   and effect model of the game, effects kept in <install>\Emberforge\Effects.
+// - .titandiag: what the server holds for the selected Hero (or you) and for itself, for when something works again
+//   only after a restart: its uptime and map threads, Blood Presence's heal aura, the Hollow Congregation's echoes,
+//   the Bound Spell's modifiers, and in the Firepit the run's and its major boss's state (Onyxia's phase, sequence,
+//   victim, combat, AI). Run it while the problem is happening, before any restart.
 class titan_commandscript : public CommandScript
 {
 public:
@@ -81,6 +87,7 @@ public:
             { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
             { "critinfo", HandleCritInfo, SEC_GAMEMASTER, Console::No },
             { "ees", HandleEffectSuite, SEC_ADMINISTRATOR, Console::No },
+            { "titandiag", HandleDiag, SEC_GAMEMASTER, Console::No },
         };
         return commandTable;
     }
@@ -309,6 +316,25 @@ public:
         handler->PSendSysMessage("Weapon: {} (skill {}: {} of {}, the max {}) -> {:+.2f}%",
             weapon ? weapon->GetTemplate()->Name1 : std::string("none"), skill, target->GetSkillValue(skill),
             target->GetMaxSkillValue(skill), most, (weaponSkill - most) * 0.04f);
+        return true;
+    }
+
+    static bool HandleDiag(ChatHandler* handler)
+    {
+        static constexpr uint32 BLOOD_PRESENCE = 48266, BLOOD_PRESENCE_HEAL = 63611;
+        Player* target = handler->getSelectedPlayerOrSelf();
+        if (!target)
+            return false;
+        uint32 up = GameTime::GetUptime().count();
+        handler->PSendSysMessage("|cffff7f2aDiagnosis of {}:|r server up {}d {}h {}m, map threads {}",
+            target->GetName(), up / 86400, up % 86400 / 3600, up % 3600 / 60,
+            sConfigMgr->GetOption<int32>("MapUpdate.Threads", 1, false));
+        handler->PSendSysMessage("Blood Presence: {}, its heal aura: {}", target->HasAura(BLOOD_PRESENCE),
+            target->HasAura(BLOOD_PRESENCE_HEAL));
+        for (std::string const& line : LegendaryRunes::Diagnose(target))
+            handler->SendSysMessage(line);
+        for (std::string const& line : Firepit::Diagnose(target))
+            handler->SendSysMessage(line);
         return true;
     }
 

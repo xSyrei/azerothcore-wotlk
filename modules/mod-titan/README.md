@@ -1049,6 +1049,9 @@ utility or a tradeoff) take one pick each, from three.
     difference from the level's maximum) with their weapon and its skill.
   - `.runedebug` (anyone) tells the Splintered Crown's and Phoenix Wake's steps in chat (Icicle formed and loosed,
     the Ember placed, Fire Blast on its host, the phoenix summoned, its strike, why it went), to find where one stops.
+  - `.titandiag` (GM), for what works again only after a restart: the server's uptime and map threads, the selected
+    Hero's Blood Presence heal aura (63611), Hollow Congregation echoes and Bound Spell modifiers, and in the Firepit
+    the run's and its major boss's state (Onyxia's phase, sequence, victim, combat, AI). Run it while it is broken.
 - A Hero's buff on their own pet or summon lands whatever its level (`hero_resources.cpp`): the core drops a positive
   aura's target more than 10 levels below the spell ("Target is too low level": Bestial Wrath, level 40).
 - Scripts in `titan_runes.sql`; spells 90750-91543 (`patch_runes.py`); their looks from the curated VFX library

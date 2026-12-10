@@ -2036,6 +2036,32 @@ public:
         CharacterDatabase.CommitTransaction(trans);
     }
 
+    // .titandiag: the run's state and its major boss's (finding why an encounter stands idle).
+    std::vector<std::string> Diagnose()
+    {
+        std::vector<std::string> lines;
+        lines.push_back(Acore::StringFormat("Firepit: wave {}, run {} s, phase {}, blasts {}", _wave, _runMs / 1000,
+            uint32(_phase), _blasts.size()));
+        if (!_major.guid)
+            return lines;
+        Creature* boss = instance->GetCreature(_major.guid);
+        lines.push_back(Acore::StringFormat("Major {}: phase {}, fight {} s, seq {} (step {}), airborne {}, falls {}, "
+            "stun until {}", uint32(_major.kind), uint32(_major.phase), _major.fightMs / 1000, uint32(_major.seq),
+            uint32(_major.seqStep), _major.airborne, _major.falls, _major.stunUntil));
+        if (!boss)
+        {
+            lines.push_back("Its boss is not on the map.");
+            return lines;
+        }
+        Unit* victim = boss->GetVictim();
+        lines.push_back(Acore::StringFormat("Boss {}: alive {}, in combat {}, AI {}, react {}, victim {}, threat list "
+            "{}, rooted {}, stunned {}, casting {}", boss->GetName(), boss->IsAlive(), boss->IsInCombat(),
+            boss->IsAIEnabled, uint32(boss->GetReactState()), victim ? victim->GetName() : std::string("none"),
+            boss->GetThreatMgr().GetThreatListSize(), boss->HasUnitState(UNIT_STATE_ROOT),
+            boss->HasUnitState(UNIT_STATE_STUNNED), boss->HasUnitState(UNIT_STATE_CASTING)));
+        return lines;
+    }
+
     // .firepit next: the timer out now.
     void SkipWave()
     {
@@ -9693,6 +9719,12 @@ bool Firepit::Propose(Player* leader, std::vector<Player*> const& members, std::
         ToMembers(proposal, "QA," + Clean(member->GetName()) + ',' + std::to_string(proposal.answers[
             member->GetGUID()]));
     return true;
+}
+
+std::vector<std::string> Firepit::Diagnose(Player* player)
+{
+    FirepitInstance* run = RunOf(player->GetMap());
+    return run ? run->Diagnose() : std::vector<std::string>();
 }
 
 float Firepit::HealthMultiplier(Creature const* creature)
