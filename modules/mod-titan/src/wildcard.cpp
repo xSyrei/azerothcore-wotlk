@@ -291,8 +291,9 @@ namespace
     constexpr uint32 SPELL_TAME_BEAST = 1515;
     constexpr uint32 SPELL_COLD_BLOOD = 14177;     // "your next offensive ability": every class's (GlobalReach)
     // Talents (first ranks) whose words name a resource beside an effect needing none (resource_talents.h aside):
-    // Predatory Strikes, Quick Recovery, Fel Vitality.
-    constexpr uint32 RESOURCE_WORDS_ASIDE[] = { 16972, 31244, 18731 };
+    // Predatory Strikes, Quick Recovery, Fel Vitality, Furor (its Rage and Energy come with the form itself, its
+    // Intellect in Moonkin Form).
+    constexpr uint32 RESOURCE_WORDS_ASIDE[] = { 16972, 31244, 18731, 17056 };
     constexpr uint32 TAMER_SPELLS[] = { 883, 2641, 982 }; // Call Pet, Dismiss Pet, Revive Pet
 
     // Group versions of a buff: learned with the buff once the Hero's level reaches them (the rank-ups give them, as a
@@ -642,9 +643,29 @@ namespace
         }
     }
 
+    // Whether a spell heals and whether it damages, by its own effects or (viaTriggers) the spells it triggers too:
+    // Arcane Missiles' and Penance's bolts, Tranquility's and Hurricane's ticks.
+    void HealsAndDamages(SpellInfo const* spell, bool viaTriggers, bool& heals, bool& damages, uint8 depth = 0)
+    {
+        heals = heals || spell->HasEffect(SPELL_EFFECT_HEAL) || spell->HasEffect(SPELL_EFFECT_HEAL_PCT)
+            || spell->HasAura(SPELL_AURA_PERIODIC_HEAL);
+        damages = damages || spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE)
+            || spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spell->HasAura(SPELL_AURA_PERIODIC_LEECH)
+            || spell->HasEffect(SPELL_EFFECT_HEALTH_LEECH);
+        if (!viaTriggers || depth >= 1)
+            return;
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE)
+                || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL)
+                || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE))
+                if (SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell))
+                    HealsAndDamages(triggered, true, heals, damages, depth + 1);
+    }
+
     // A talent whose words reach every spell of a kind (global_talents.h): -1 when it is not one, else whether its
-    // modifiers reach checkSpell (any class's: titan_global_talents).
-    int GlobalReach(uint32 talentSpellId, SpellInfo const* checkSpell)
+    // modifiers reach checkSpell (any class's: titan_global_talents). viaTriggers (the Wildcard pool): a spell
+    // dealing its damage or healing through the spells it triggers counts too; its modifiers reach those.
+    int GlobalReach(uint32 talentSpellId, SpellInfo const* checkSpell, bool viaTriggers = false)
     {
         static std::unordered_map<uint32, GlobalTalents::Entry> const entries = []
         {
@@ -672,11 +693,8 @@ namespace
         if (checkSpell->IsPassive())
             return 0;
 
-        bool heals = checkSpell->HasEffect(SPELL_EFFECT_HEAL) || checkSpell->HasEffect(SPELL_EFFECT_HEAL_PCT)
-            || checkSpell->HasAura(SPELL_AURA_PERIODIC_HEAL);
-        bool damages = checkSpell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE)
-            || checkSpell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || checkSpell->HasAura(SPELL_AURA_PERIODIC_LEECH)
-            || checkSpell->HasEffect(SPELL_EFFECT_HEALTH_LEECH);
+        bool heals = false, damages = false;
+        HealsAndDamages(checkSpell, viaTriggers, heals, damages);
         switch (itr->second.Kind)
         {
             case GlobalTalents::HEALING:
@@ -752,7 +770,6 @@ namespace
         { "Relentless Strikes", 1u << POWER_ENERGY },
         { "Endless Rage", 1u << POWER_RAGE },
         { "King of the Jungle", (1u << POWER_ENERGY) | (1u << POWER_RAGE) },
-        { "Furor", (1u << POWER_ENERGY) | (1u << POWER_RAGE) },
         { "Primal Precision", 1u << POWER_ENERGY },
         { "Overkill", 1u << POWER_ENERGY },
     };
@@ -1243,6 +1260,7 @@ namespace
     constexpr char const* NEED_STEALTH[] = { "Stealth" };
     constexpr char const* NEED_HUNTER_PET[] = { "Tame Beast" };
     constexpr char const* NEED_FERAL_FORM[] = { "Cat Form", "Bear Form", "Dire Bear Form" };
+    constexpr char const* NEED_SHAPESHIFT[] = { "Cat Form", "Bear Form", "Dire Bear Form", "Moonkin Form" };
     constexpr char const* NEED_DEFENSIVE_STANCE[] = { "Defensive Stance" };
     constexpr char const* NEED_FROST_SPELL[] = { "Frostbolt", "Ice Lance", "Frost Nova", "Cone of Cold", "Blizzard",
         "Frostfire Bolt", "Deep Freeze", "Frost Shock", "Icy Touch", "Howling Blast" };
@@ -1373,7 +1391,7 @@ namespace
         { 57878, NEED_BEAR_FORM },          // Natural Reaction
         { 57873, NEED_BEAR_FORM },          // Protector of the Pack
         { 33859, NEED_CAT_FORM },           // Predatory Instincts
-        { 17056, NEED_FERAL_FORM },         // Furor
+        { 17056, NEED_SHAPESHIFT },         // Furor (Rage, Energy or, in Moonkin Form, Intellect)
         { 16972, NEED_FERAL_FORM },         // Predatory Strikes (its finisher part reaches only finishers)
         { 17003, NEED_FERAL_FORM },         // Heart of the Wild (its Intellect read as a caster's)
         // The Hunter's: Marked for Death's data reaches Distracting Shot, Longevity's (a stray mask) Wing Clip.
@@ -1642,7 +1660,7 @@ namespace
             if (GlobalReach(spellInfo->Id, spellInfo) >= 0)
             {
                 for (SpellInfo const* known : knownSpells)
-                    if (GlobalReach(spellInfo->Id, known) == 1)
+                    if (GlobalReach(spellInfo->Id, known, true) == 1)
                         return 3;
                 return 0;
             }
@@ -1779,7 +1797,7 @@ namespace
                 return true;
             for (SpellInfo const* heal : pool.KnownHeals)
             {
-                if (GlobalReach(spellInfo->Id, heal) == 1)
+                if (GlobalReach(spellInfo->Id, heal, true) == 1)
                     return true;
                 for (SpellEffectInfo const& effect : spellInfo->GetEffects())
                     if (effect.SpellClassMask && heal->IsAffected(spellInfo->SpellFamilyName, effect.SpellClassMask))

@@ -80,6 +80,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   leftover talent-tree arrow. Talents no longer need the talent above them in the old tree (Expose Weakness, Nature's
   Grace, Primal Gore, Lethality and others too), except one that improves the talent it names (Improved Icy Talons
   still needs Icy Talons).
+- **Burnout and Furor roll for more Heroes:** Burnout and the other talents for all spells now count spells that deal
+  their damage or healing through the spells they trigger (Arcane Missiles, Penance, Hurricane, Tranquility and the
+  like), so knowing one of those is enough. Furor no longer needs a Rage or Energy ability (its Rage and Energy come
+  with the form) and rolls with Moonkin Form too.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
