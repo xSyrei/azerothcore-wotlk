@@ -55,6 +55,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Rupture is easier to read:** it no longer covers the whole floor in warnings. Only the next section to erupt is
   marked, and its warning appears as the one before it goes off, so you can still see everything else on the floor.
   Each section now gets the same 3 sec warning as the first.
+- **Wildcard talent fixes:** Predatory Strikes and Heart of the Wild now roll for any Hero with Cat Form, Bear Form
+  or Dire Bear Form (they needed a finishing move, and Heart of the Wild only rolled for casters). Marked for Death
+  now needs a real Hunter shot (Distracting Shot no longer counts), and Longevity needs Bestial Wrath, Intimidation
+  or a pet (Wing Clip and Concussive Shot no longer count).
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

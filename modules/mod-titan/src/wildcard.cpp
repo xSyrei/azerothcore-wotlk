@@ -287,6 +287,7 @@ namespace
     // level is 30, which left a Hero below it with no way to bring a dead pet back).
     constexpr uint32 SPELL_TAME_BEAST = 1515;
     constexpr uint32 SPELL_COLD_BLOOD = 14177;     // "your next offensive ability": every class's (GlobalReach)
+    constexpr uint32 SPELL_PREDATORY_STRIKES = 16972;   // its first rank
     constexpr uint32 TAMER_SPELLS[] = { 883, 2641, 982 }; // Call Pet, Dismiss Pet, Revive Pet
 
     // Group versions of a buff: learned with the buff once the Hero's level reaches them (the rank-ups give them, as a
@@ -1296,6 +1297,9 @@ namespace
     constexpr char const* NEED_TRAP[] = { "Frost Trap", "Snake Trap" };
     constexpr char const* NEED_BEAR_FORM[] = { "Bear Form", "Dire Bear Form" };
     constexpr char const* NEED_CAT_FORM[] = { "Cat Form" };
+    constexpr char const* NEED_HUNTER_SHOTS[] = { "Aimed Shot", "Arcane Shot", "Chimera Shot", "Kill Shot",
+        "Multi-Shot", "Steady Shot" };
+    constexpr char const* NEED_BEAST_COOLDOWNS[] = { "Bestial Wrath", "Intimidation", "Tame Beast" };
     constexpr char const* NEED_BLADE_DANCE[] = { "Blade Dance" };
     constexpr char const* NEED_FEL_RUSH[] = { "Fel Rush" };
     constexpr char const* NEED_EYE_BEAM[] = { "Eye Beam" };
@@ -1355,6 +1359,11 @@ namespace
         { 57873, NEED_BEAR_FORM },          // Protector of the Pack
         { 33859, NEED_CAT_FORM },           // Predatory Instincts
         { 17056, NEED_FERAL_FORM },         // Furor
+        { 16972, NEED_FERAL_FORM },         // Predatory Strikes (its finisher part reaches only finishers)
+        { 17003, NEED_FERAL_FORM },         // Heart of the Wild (its Intellect read as a caster's)
+        // The Hunter's: Marked for Death's data reaches Distracting Shot, Longevity's (a stray mask) Wing Clip.
+        { 53241, NEED_HUNTER_SHOTS },       // Marked for Death
+        { 53262, NEED_BEAST_COOLDOWNS },    // Longevity
         // Demon Hunter and Monk: their abilities' damage and healing spells.
         { 90215, NEED_BLADE_DANCE },        // Dancing with Fate
         { 90231, NEED_FEL_RUSH },           // Fel Mastery
@@ -1558,8 +1567,10 @@ namespace
                     return 0;
             // The resources its words name (Energy, Rage, mana, combo points, a pet's Focus: resource_talents.h,
             // for the dummies and procs whose data names none): the Hero uses one of them.
+            // Predatory Strikes' words name combo points, but its Attack Power in the forms needs none.
             for (ResourceTalents::Entry const& entry : ResourceTalents::ENTRIES)
-                if (entry.SpellId == talentInfo->RankID[0] && !(entry.Uses & knownPowers))
+                if (entry.SpellId == talentInfo->RankID[0] && entry.SpellId != SPELL_PREDATORY_STRIKES
+                    && !(entry.Uses & knownPowers))
                     return 0;
 
             // Built on a talent the Hero has as an ability (Improved Tree of Life on Tree of Life): it improves that
