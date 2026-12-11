@@ -3442,13 +3442,12 @@ namespace
     };
 
     // Elune's Guardian's tuning: a direct Starfire hit calls a lunar owl (3 waiting at most) that dives 1 sec later
-    // for 74% of that Starfire's damage before its critical strike bonus (the rework's 75% of the crit included: a
-    // lone owl build at 100% spell crit killed a 10M Onyxia in 40 sec), each strike also at up to
+    // for 75% of that Starfire's damage (the rework's, twice the Extended Options' 37.5%), each strike also at up to
     // 2 others within 6 yards for 30% of it (the core's cleave; Silver Wings' 4 at 35% instead, the first strike).
     constexpr uint8 MAX_OWLS = 3, GUIDING_EVERY = 3, CHOSEN_EVERY = 2;
     constexpr uint32 OWL_DELAY_MS = 1000, SWIFT_DELAY_MS = 100, VIGIL_DELAY_MS = 3000, WATCHFUL_SPACING_MS = 1000;
     constexpr uint32 WATCHFUL_ATTACKS = 3, FEATHER_ECHO_MS = 1000, CHOSEN_DELAY_MS = 500;
-    constexpr float OWL_SHARE = 0.74f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.35f, WATCHFUL_SHARE = 0.4f;
+    constexpr float OWL_SHARE = 0.75f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.35f, WATCHFUL_SHARE = 0.4f;
     constexpr float PATIENT_VIGIL = 1.2f, LUNAR_WOUND_SHARE = 0.6f, TWILIGHT_HUNT = 1.25f, TWILIGHT_OWL = 0.65f;
     constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.3f, FEATHER_ECHO = 0.2f, EXPOSED_STARFIRE = 1.25f;
     constexpr int32 LUNAR_WOUND_MS = 6000, TWILIGHT_HUNT_MS = 5000;
@@ -3460,9 +3459,9 @@ namespace
     // and at 6 sec, 45% each; a Starfire while it hunts an owl as usual), Frostfeather (half the dive as Frost; a
     // Frostbolt on an owl's victim before it dives, a burst of 25% of spell power on it and 2 more within 6 yards),
     // Lunar Guidance (on their Moonfire target 15% more, 4 sec longer, 8 at most), Command the Hunt (Arcane Shot or
-    // Aimed Shot on the marked target with an owl out: 21% of spell power, 6 sec apart), Sun and Moon (the return
+    // Aimed Shot on the marked target with an owl out: 25% of spell power, 6 sec apart), Sun and Moon (the return
     // strike also 15% to all within 6 yards), Hunter's Pursuit (an owl on the marked target lays Exposed Prey, 4
-    // sec apart; their next Starfire there spends it for 25% more, or Arcane, Aimed or Steady Shot for 43% of spell
+    // sec apart; their next Starfire there spends it for 25% more, or Arcane, Aimed or Steady Shot for 50% of spell
     // power), Elune's Chosen (every second owl dives twice, 0.5 sec apart). The rework's Frostfeather strikes again
     // 1 sec later for 20% as Frost; Twilight Hunt's Wrath on Moonlit Prey also calls an owl, 65% of the Wrath.
     constexpr int32 MOONLIT_PREY_MS = 8000, OWL_MOONFIRE_MS = 2000, OWL_MOONFIRE_MOST_MS = 6000, GUIDANCE_MS = 4000;
@@ -3471,8 +3470,8 @@ namespace
     constexpr uint32 EXPOSED_EVERY_MS = 4000;
     constexpr float RETURN_POWER = 0.3f, MARKED_OWL = 1.2f, RETURN_SPLIT = 0.5f, RETURN_RANGE = 8.0f;
     constexpr float SENTINEL_SHARE = 0.45f, FEATHER_POWER = 0.25f, FEATHER_RADIUS = 6.0f, GUIDANCE = 1.15f;
-    constexpr float COMMAND_POWER = 0.21f, SUN_AND_MOON_POWER = 0.15f, SUN_AND_MOON_RADIUS = 6.0f;
-    constexpr float EXPOSED_POWER = 0.43f, MARK_SEARCH = 60.0f;
+    constexpr float COMMAND_POWER = 0.25f, SUN_AND_MOON_POWER = 0.15f, SUN_AND_MOON_RADIUS = 6.0f;
+    constexpr float EXPOSED_POWER = 0.5f, MARK_SEARCH = 60.0f;
     constexpr std::size_t FEATHER_TARGETS = UNCAPPED, SUN_AND_MOON_TARGETS = UNCAPPED;
 
     // Astral Convergence's modifiers (its Extended Options): slot (0 Collision, 1 Alignment, 2 Flare) x 5 + choice;
@@ -13565,16 +13564,6 @@ namespace
         return false;
     }
 
-    // A hit's damage without its critical strike bonus (the caster's own crit multiplier taken back out).
-    float Uncrit(Spell* spell, Unit* caster, Unit* target, float damage)
-    {
-        if (!HitCrit(spell, target))
-            return damage;
-        constexpr uint32 BASE = 10000;
-        uint32 crit = Unit::SpellCriticalDamageBonus(caster, spell->GetSpellInfo(), BASE, target);
-        return crit > BASE ? damage * BASE / crit : damage;
-    }
-
     // The Hero's mana, a share of its most (1 without any).
     float ManaShare(Player* player)
     {
@@ -15615,7 +15604,7 @@ namespace
         }, Milliseconds(SENTINEL_EVERY_MS));
     }
 
-    // A direct Starfire hit calls an owl (3 waiting at most): 74% of the Starfire's uncrit damage, diving 1 sec later
+    // A direct Starfire hit calls an owl (3 waiting at most): 75% of the Starfire's damage, diving 1 sec later
     // (Swift Judgment 0.1; Patient Vigil 3, 20% more). Sentinel of the Hunt, with a Hunter's Mark of the Hero's out:
     // the Sentinel instead, at once, unless one still hunts (its 3 attacks land; this Starfire's owl as usual).
     void CallOwl(Player* player, Unit* victim, float starfire)
@@ -15689,7 +15678,7 @@ namespace
     }
 
     // Arcane Shot, Aimed Shot or Steady Shot hitting: Command the Hunt (Arcane or Aimed Shot on the marked target,
-    // an owl or the Sentinel out: 21% of spell power, 6 sec apart); Hunter's Pursuit's Exposed Prey spent (43% of
+    // an owl or the Sentinel out: 25% of spell power, 6 sec apart); Hunter's Pursuit's Exposed Prey spent (50% of
     // spell power).
     void OwlShot(Player* player, Unit* enemy, uint32 firstRank)
     {
@@ -25180,7 +25169,7 @@ class spell_titan_rune_starfire : public SpellScript
         if (!player || !target || GetHitDamage() <= 0)
             return;
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            CallOwl(player, target, Uncrit(GetSpell(), player, target, HitDamage(this)));
+            CallOwl(player, target, HitDamage(this));
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE))
             ConvergenceStarfire(player, target, _sunHeld);
     }
@@ -25236,8 +25225,7 @@ class spell_titan_rune_wrath : public SpellScript
         ObjectGuid me = player->GetGUID();
         bool alive = target->IsAlive();
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            OwlReturn(player, target, Uncrit(GetSpell(), player, target, HitDamage(this)),
-                alive ? target->HasAura(SPELL_MOONLIT_PREY, me) : _prey,
+            OwlReturn(player, target, HitDamage(this), alive ? target->HasAura(SPELL_MOONLIT_PREY, me) : _prey,
                 alive ? target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me) != nullptr : _marked);
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE))
             ConvergenceWrath(player, target, alive ? target->HasAura(SPELL_MOONLIGHT, me) : _moonlit);

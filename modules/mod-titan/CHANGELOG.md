@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-11: Bone Spikes, Arctic Ascension visuals
 
+- **Elune's Guardian nerfs reverted:** the Lunar Owls are back to 75% of the Starfire that called them, critical
+  strikes included (Twilight Hunt's owl 65% of the Wrath, Command the Hunt 25% of spell power, Exposed Prey 50%).
 - **Bone Spikes nerfed:** Lord Marrowgar's Bone Spikes now have a flat 1 million health, alone or in a group (no
   longer a share of his health, which grew with your group). A spike that misses everyone has 1.5 million.
 - **Arctic Ascension visuals fixed:** the Glacial Storm tornado now shows as a solid, spinning funnel of ice (it was

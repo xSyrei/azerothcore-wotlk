@@ -1226,10 +1226,9 @@ EmberforgeRunesCatalog = {
       builtFrom = "Starfire",
       spentWith = "The owls dive on their own",
       resource = "Lunar owls, up to 3 waiting",
-      core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 74% of that " ..
-          "Starfire's damage (before its critical strike bonus), strikes every other enemy within 6 yards for " ..
-          "30% of that, and marks its target with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at " ..
-          "once; one whose target dies fades. Your " ..
+      core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 75% of that " ..
+          "Starfire's damage, strikes every other enemy within 6 yards for 30% of that, and marks its target " ..
+          "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. Your " ..
           "Wrath on an enemy with Moonlit Prey calls the owl back through it: this return strike deals 30% of your " ..
           "Nature spell power and uses up the Prey. An owl diving on your Moonfire target makes that Moonfire last " ..
           "2 sec longer, up to 6 sec more for each cast. Owls dive 20% harder on your Hunter's Mark target, and " ..
@@ -1239,7 +1238,7 @@ EmberforgeRunesCatalog = {
       loop = "Starfire to send owls diving; Wrath the enemies they mark to call them back.",
       mods = {
         { name = "Moonpiercer",
-          text = "Owls deal 20% more to the enemy they dive on: 89% of the Starfire's damage. Their hits on nearby " ..
+          text = "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby " ..
               "enemies are unchanged." },
         { name = "Silver Wings",
           text = "Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%." },
@@ -1265,7 +1264,7 @@ EmberforgeRunesCatalog = {
               "2, up to 8 sec more for each cast." },
         { name = "Command the Hunt",
           text = "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl is waiting to dive or a " ..
-              "Sentinel is hunting, makes it strike that target for 21% of your Arcane spell power. Once every 6 " ..
+              "Sentinel is hunting, makes it strike that target for 25% of your Arcane spell power. Once every 6 " ..
               "sec." },
         { name = "Sun and Moon",
           text = "The return strike also deals 15% of your Nature spell power to every other enemy within 6 " ..
@@ -1281,7 +1280,7 @@ EmberforgeRunesCatalog = {
         { name = "Hunter's Pursuit",
           text = "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once " ..
               "every 4 sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or " ..
-              "Steady Shot on it deals an extra 43% of your Arcane spell power." },
+              "Steady Shot on it deals an extra 50% of your Arcane spell power." },
         { name = "Elune's Chosen",
           text = "Every second owl dives twice: a second full dive 0.5 sec after the first." },
       },
