@@ -125,7 +125,9 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   Abilities that only work with another wait for it (`PAIRED_ABILITIES`: Conflagrate for Immolate, Ice Lance for a
   Frost chill, Obliterate and Scourge Strike for a disease, Swiftmend for a heal over time, the Judgements for any
   Seal, Envenom for Poisons...), and Poisons for any Rogue ability (`CLASS_ABILITIES`).
-- **Talents**: about 70% of the talent rolls improve an ability the Hero knows (one its class masks modify; a
+- **No roll is absurdly rare** (`WEIGHT_FLOOR`): no ability's weight, nor a linked talent's, falls below half its
+  pool's average (utility aside, at a quarter).
+- **Talents**: about 60% of the talent rolls improve an ability the Hero knows (one its class masks modify; a
   scripted talent: one of its class's abilities), the rest are talents for everyone suiting the role (stats, all
   damage or healing, armor and avoidance, talents teaching an ability for the role); either pool stands in for the
   other. **"All means all"**: a talent whose words reach every spell of a kind ("all your healing spells", "your
@@ -488,8 +490,11 @@ wheel); the Classless window has a tab for each ready one (the empty and the unb
   - **Several at once** (select them, then the bar's Reroll; `MREROLL,<kind>,<id>.<id>...`): each must be rerollable and
     the Eyes must cover them all, or none is rerolled; each new one is revealed.
   - **Targeted** (`TREROLL,<id>,<target>,<max Eyes>,<kind>`, kind 0 an ability, 1 a talent): it is rerolled,
-    quietly, an Eye each time, until the target comes or the Eyes allowed (at most 100) run out; only the last roll is
-    revealed and a chat line says how it went. An ability's target must be one a reroll can give now (in
+    quietly, an Eye each time, until the target comes or the Eyes allowed (at most 300) run out; only the last roll is
+    revealed and a chat line says how it went. **Bad-luck protection**: the Eyes spent hunting one target are kept
+    (`Wildcard::HuntSpent`, the character's settings) until it comes or another is hunted, and each try forces it in
+    with chance (spent / 300) squared, so it is sure to come by 300 Eyes (`HUNT_GUARANTEE`); the window's odds count
+    it (`WH,<talent>,<target>,<spent>,<300>` with the odds). An ability's target must be one a reroll can give now (in
     `Wildcard::NextAbilityOdds` with the ability counted as gone); capstones can't be targeted or targeted away. A
     talent's (its first rank's spell) must be in `Wildcard::NextTalentOdds`, not one the Hero already has, and not a
     talent's ability; the talent's points go to each new one as in a plain reroll. The talent reroll popup offers it

@@ -189,7 +189,7 @@ function odds.Factors(entry)
         lines[#lines + 1] = { "Spends a resource you already use", "x1.15" }
     end
     if entry.utility then
-        lines[#lines + 1] = { "Utility (teleport, portal, conjure)", "x0.1" }
+        lines[#lines + 1] = { "Utility (teleport, portal, conjure)", "x0.25" }
     end
     return lines
 end

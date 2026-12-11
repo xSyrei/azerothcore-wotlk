@@ -1451,6 +1451,9 @@ namespace
     // And a talent quickening an ability the Hero knows (its cast time cut, or spell haste), this many times as likely
     // again: casting faster is what Heroes asked for most.
     constexpr uint32 SPEED_WEIGHT = 3;
+    // No roll's weight (ability or talent improving one) falls below this share of the pool's average: the rare ones
+    // (no role, a class's scripted talent among quickening ones) came once in a thousand rolls. Utility aside.
+    constexpr float WEIGHT_FLOOR = 0.5f;
 
     // A talent quickening casts: a cast time cut (a spell modifier) or spell haste.
     bool SpeedTalent(SpellInfo const* spellInfo)
@@ -1718,6 +1721,17 @@ namespace
                 pool.Generic.emplace_back(talentInfo, top);
         }
 
+        // None below WEIGHT_FLOOR of the average (a class's scripted talent at 1 among quickening ones at 12).
+        if (!pool.Weights.empty())
+        {
+            uint32 total = 0;
+            for (uint32 weight : pool.Weights)
+                total += weight;
+            uint32 floor = uint32(std::ceil(WEIGHT_FLOOR * float(total) / float(pool.Weights.size())));
+            for (uint32& weight : pool.Weights)
+                weight = std::max(weight, floor);
+        }
+
         for (SpellInfo const* known : knownSpells)
             if (SpellRoles(known) & TAG_HEALER)
                 pool.KnownHeals.push_back(known);
@@ -1782,10 +1796,10 @@ namespace
         return bear;
     }
 
-    // About 70% of the rolls improve an ability the Hero knows (one for an ability's own SPECIFIC_WEIGHT times as
+    // About 60% of the rolls improve an ability the Hero knows (one for an ability's own SPECIFIC_WEIGHT times as
     // likely as a scripted talent only for its class), the rest are talents for everyone that suit the role
     // (stats, all damage or healing, defense...); either pool stands in when the other is empty.
-    constexpr uint32 LINKED_PCT = 70;
+    constexpr uint32 LINKED_PCT = 60;
 
     // Learns a random talent from any class tree at its top rank, the way Player::LearnTalent does once its checks
     // pass; with reveal the player's Classless window spins for it.
@@ -2943,9 +2957,9 @@ namespace Wildcard
 
     // Utility spells: the Mage's conjured food and water (rolled only for a Ranged Hero), and every class's
     // teleports and portals. A Mage's are rolled only for a Hero who knows another Mage ability that is not one of
-    // them; all are a tenth as likely as any other ability (Weight).
+    // them; all are a quarter as likely as any other ability (Weight).
     constexpr char const* CONJURES[] = { "Conjure Food", "Conjure Water", "Conjure Refreshment" };
-    constexpr float UTILITY_WEIGHT = 0.1f;
+    constexpr float UTILITY_WEIGHT = 0.25f;
 
     bool IsUtility(std::string const& name)
     {
@@ -3094,6 +3108,28 @@ namespace Wildcard
             return Weight(facts, ability) * RoleWeight(player, ability)
                 * (IsUtility(FirstRankName(ability.Ranks.front().SpellId)) ? UTILITY_WEIGHT : 1.0f);
         }
+
+        // A pool's weights (RollWeight), none but utility below WEIGHT_FLOOR of the average.
+        std::vector<float> PoolWeights(Player* player, RollFacts const& facts,
+            std::vector<Ability const*> const& candidates)
+        {
+            std::vector<float> weights;
+            std::vector<bool> utility;
+            float total = 0.0f;
+            for (Ability const* ability : candidates)
+            {
+                weights.push_back(RollWeight(player, facts, *ability));
+                utility.push_back(IsUtility(FirstRankName(ability->Ranks.front().SpellId)));
+                total += weights.back();
+            }
+            if (weights.empty())
+                return weights;
+            float floor = WEIGHT_FLOOR * total / float(weights.size());
+            for (std::size_t i = 0; i < weights.size(); ++i)
+                if (!utility[i])
+                    weights[i] = std::max(weights[i], floor);
+            return weights;
+        }
     }
 
     std::vector<TalentOdds> NextTalentOdds(Player* player, TalentOddsSummary& summary)
@@ -3209,19 +3245,21 @@ namespace Wildcard
                 summary.HealOnlyPct = HEALER_HEALING_PCT;
             summary.KitNeed |= pool.KitNeed;
             summary.NoCooldown |= pool.NoCooldown;
+            std::vector<float> const weights = PoolWeights(player, facts, pool.Candidates);
             float total = 0.0f;
-            for (Ability const* ability : pool.Candidates)
-                total += RollWeight(player, facts, *ability);
+            for (float weight : weights)
+                total += weight;
             if (total <= 0.0f)
                 continue;
-            for (Ability const* ability : pool.Candidates)
+            for (std::size_t i = 0; i < pool.Candidates.size(); ++i)
             {
+                Ability const* ability = pool.Candidates[i];
                 auto [it, added] = index.emplace(ability, odds.size());
                 if (added)
                 {
                     AbilityOdds entry;
                     entry.Entry = ability;
-                    entry.Weight = RollWeight(player, facts, *ability);
+                    entry.Weight = weights[i];
                     SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(ability->Ranks.front().SpellId);
                     uint32 schools = DamageSchools(spellInfo);
                     for (uint8 school = 0; school < MAX_SPELL_SCHOOL; ++school)
@@ -3237,7 +3275,7 @@ namespace Wildcard
                     entry.Cooldown = IsCooldown(ability->Ranks.front().SpellId);
                     odds.push_back(entry);
                 }
-                odds[it->second].Chance += share * odds[it->second].Weight / total;
+                odds[it->second].Chance += share * weights[i] / total;
             }
             summary.Candidates = std::max<uint32>(summary.Candidates, pool.Candidates.size());
         }
@@ -3260,13 +3298,10 @@ namespace Wildcard
         if (candidates.empty())
             return nullptr;
 
-        std::vector<float> weights;
+        std::vector<float> const weights = PoolWeights(player, facts, candidates);
         float total = 0.0f;
-        for (Ability const* ability : candidates)
-        {
-            weights.push_back(RollWeight(player, facts, *ability));
-            total += weights.back();
-        }
+        for (float weight : weights)
+            total += weight;
         float roll = frand(0.0f, total);
         std::size_t chosen = 0;
         for (; chosen + 1 < candidates.size() && roll >= weights[chosen]; ++chosen)
