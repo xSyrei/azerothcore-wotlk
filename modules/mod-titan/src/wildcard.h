@@ -239,6 +239,11 @@ namespace Wildcard
     // it in with chance (spent / HUNT_GUARANTEE) squared, so it comes by HUNT_GUARANTEE Eyes at the latest.
     constexpr uint32 HUNT_GUARANTEE = 300;
     uint32 HuntSpent(Player* player, bool talent, uint32 targetSpell);
+    // A target no roll gives now (what it needs is missing: Burnout with no spell, Furor with no form): a targeted
+    // reroll still forces it in at this share of an average entry's chance each try (HUNT_OUTSIDE_SHARE / the
+    // entries the roll can give), the pity on top. Window.lua shows the same.
+    constexpr float HUNT_OUTSIDE_SHARE = 0.5f;
+    float HuntOutsideChance(std::size_t possible);
     void SetHuntSpent(Player* player, bool talent, uint32 targetSpell, uint32 spent);
     float HuntForce(uint32 spent);
     // The target hunted now (0: none) and the Eyes spent on it.

@@ -851,8 +851,8 @@ namespace
     }
 
     // A targeted reroll: one ability rerolled again and again, an Eye each time, until the one the Hero is after
-    // comes, or maxEyes are spent (or the Eyes run out). Only the last roll is revealed and announced. The target
-    // must be one a reroll can give now (its chance in the next roll's odds); capstones are left out.
+    // comes, or maxEyes are spent (or the Eyes run out). Only the last roll is revealed and announced. Any ability
+    // the level allows (capstones left out): one a reroll can't give now at Wildcard::HuntOutsideChance a try.
     void TargetedReroll(Player* player, uint32 id, uint32 targetId, uint32 maxEyes)
     {
         if (!MayReroll(player, ENTRY_ABILITY, id))
@@ -884,16 +884,26 @@ namespace
         Wildcard::SetRerolling(old);
         std::vector<Wildcard::AbilityOdds> odds = Wildcard::NextAbilityOdds(player, summary);
         Wildcard::SetRerolling(nullptr);
+        // Any ability the level allows: one a roll can't give now (what it needs is missing) at a lower chance.
+        if (target->Ranks.front().Level > player->GetLevel())
+        {
+            handler.PSendSysMessage("{} comes at level {}.", targetName, target->Ranks.front().Level);
+            return;
+        }
+        if (!Wildcard::FitsPlayer(player, *target))
+            return;
+        // A Hero keeps one kind of pet: a beast tamer can't summon demons too.
+        if (Wildcard::PetConflict(player, *target))
+        {
+            handler.PSendSysMessage("{} summons another kind of pet than the one you have.", targetName);
+            return;
+        }
         bool possible = std::any_of(odds.begin(), odds.end(), [target](Wildcard::AbilityOdds const& entry)
         {
             return entry.Entry == target && entry.Chance > 0.0f;
         });
-        if (!possible)
-        {
-            handler.PSendSysMessage("{} can't come from a reroll right now (your level, what it needs, or a recent "
-                "reroll keeps it out).", targetName);
-            return;
-        }
+        float const outside = possible ? 0.0f : Wildcard::HuntOutsideChance(std::size_t(std::count_if(odds.begin(),
+            odds.end(), [](Wildcard::AbilityOdds const& entry) { return entry.Chance > 0.0f; })));
 
         uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES });
         uint32 spent = 0;
@@ -903,7 +913,7 @@ namespace
         Wildcard::SetQuiet(true);
         while (spent < budget && current != target)
         {
-            bool force = frand(0.0f, 1.0f) < Wildcard::HuntForce(hunted + 1);
+            bool force = frand(0.0f, 1.0f) < Wildcard::HuntForce(hunted + 1) || frand(0.0f, 1.0f) < outside;
             Wildcard::Ability const* rolled = RerollAbility(player, current, force ? target : nullptr);
             if (!rolled)
                 break;
@@ -951,8 +961,7 @@ namespace
 
     // A targeted talent reroll: one talent rerolled again and again, an Eye each time, until the talent the Hero is
     // after (targetSpell: its first rank) comes, or maxEyes are spent (or the Eyes run out). Only the last roll is
-    // revealed and announced. The target must be one a talent roll can give now (its chance in the next roll's
-    // odds).
+    // revealed and announced. Any talent: one a talent roll can't give now at Wildcard::HuntOutsideChance a try.
     void TargetedTalentReroll(Player* player, uint32 id, uint32 targetSpell, uint32 maxEyes)
     {
         if (!MayReroll(player, ENTRY_TALENT, id))
@@ -978,16 +987,13 @@ namespace
         }
         Wildcard::TalentOddsSummary summary;
         std::vector<Wildcard::TalentOdds> odds = Wildcard::NextTalentOdds(player, summary);
+        // Any talent: one a roll can't give now (what it needs is missing) at a lower chance.
         bool possible = std::any_of(odds.begin(), odds.end(), [target](Wildcard::TalentOdds const& entry)
         {
             return entry.Entry == target && entry.Chance > 0.0f;
         });
-        if (!possible)
-        {
-            handler.PSendSysMessage("{} can't come from a reroll right now (your level, what it needs, or a recent "
-                "reroll keeps it out).", targetName);
-            return;
-        }
+        float const outside = possible ? 0.0f : Wildcard::HuntOutsideChance(std::size_t(std::count_if(odds.begin(),
+            odds.end(), [](Wildcard::TalentOdds const& entry) { return entry.Chance > 0.0f; })));
 
         uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES });
         uint32 spent = 0, current = id;
@@ -996,7 +1002,7 @@ namespace
         while (spent < budget && current != target->TalentID)
         {
             std::set<uint32> before = HeldTalents(player);
-            bool force = frand(0.0f, 1.0f) < Wildcard::HuntForce(hunted + 1);
+            bool force = frand(0.0f, 1.0f) < Wildcard::HuntForce(hunted + 1) || frand(0.0f, 1.0f) < outside;
             if (!RerollTalent(player, current, false, force ? target : nullptr))
                 break;
             ++spent;

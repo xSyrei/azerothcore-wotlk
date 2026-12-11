@@ -892,8 +892,14 @@ odds.OnMessage("W0,3,3,0,0,0,0")
 odds.OnMessage("W,133.450.500000;116.300.300000;5176.29.200000")
 odds.OnMessage("WE")
 check(shown(dialog.slotRows) == "Fireball", "your abilities to replace")
-check(shown(dialog.targetRows) == "Frostbolt,Wrath" and dialog.targetRows[1].right.text == "30.0%",
-    "targets: what a reroll can give that you don't know, with each one's chance")
+check(shown(dialog.targetRows) == "Frostbolt,Wrath,Chaos Strike,Eviscerate,Heroic Strike,Rend,Shear"
+    and dialog.targetRows[1].right.text == "30.0%",
+    "targets: what a reroll can give that you don't know, with each one's chance, then every other one")
+check(dialog.targetRows[3].right.text == "|cff9a8a7816.67%|r",
+    "one the next roll can't give: half an average entry's chance (3 can come), greyed")
+dialog.targetRows[3]:Click()
+check(dialog.chance.text:find("^Your abilities don't call for it") and dialog.chance.text:find("About 16.67%% a try"),
+    "and the dialog says it comes less often")
 dialog.find.text = "wra"
 dialog.find.scripts.OnTextChanged(dialog.find)
 check(shown(dialog.targetRows) == "Wrath", "the search narrows the targets")
@@ -902,7 +908,7 @@ dialog.targetRows[1]:Click()
 dialog.maxEdit.text = "5"
 dialog.maxEdit.scripts.OnTextChanged(dialog.maxEdit)
 check(dialog.state.slot == 133 and dialog.state.target == 5176 and dialog.state.max == 5, "picked: Fireball for Wrath")
-check(dialog.chance.text:find("About 20.0%% a try") and dialog.chance.text:find("Within 3 Eyes: about 49%%"),
+check(dialog.chance.text:find("About 20.00%% a try") and dialog.chance.text:find("Within 3 Eyes: about 49%%"),
     "the chance per try and within the Eyes you have")
 check(not dialog.start.disabled and dialog.start.label.text == "Start  (up to 3 Eyes)", "Start counts the Eyes")
 dialog.start:Click()

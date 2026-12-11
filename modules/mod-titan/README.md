@@ -499,9 +499,12 @@ wheel); the Classless window has a tab for each ready one (the empty and the unb
     revealed and a chat line says how it went. **Bad-luck protection**: the Eyes spent hunting one target are kept
     (`Wildcard::HuntSpent`, the character's settings) until it comes or another is hunted, and each try forces it in
     with chance (spent / 300) squared, so it is sure to come by 300 Eyes (`HUNT_GUARANTEE`); the window's odds count
-    it (`WH,<talent>,<target>,<spent>,<300>` with the odds). An ability's target must be one a reroll can give now (in
-    `Wildcard::NextAbilityOdds` with the ability counted as gone); capstones can't be targeted or targeted away. A
-    talent's (its first rank's spell) must be in `Wildcard::NextTalentOdds`, not one the Hero already has, and not a
+    it (`WH,<talent>,<target>,<spent>,<300>` with the odds). **Anything can be targeted**: what a roll can give now
+    (in `Wildcard::NextAbilityOdds` with the ability counted as gone, or `Wildcard::NextTalentOdds`) comes at its own
+    odds; any other is forced in each try at `HUNT_OUTSIDE_SHARE` (0.5) of an average entry's chance (0.5 / the
+    entries the roll can give: `Wildcard::HuntOutsideChance`), the pity on top. The window lists those after the rest,
+    their chance greyed. An ability still needs the level of its first rank, the Hero's race, and no pet of another
+    kind; capstones can't be targeted or targeted away. A talent (its first rank's spell) can be any not held and not a
     talent's ability; the talent's points go to each new one as in a plain reroll. The talent reroll popup offers it
     too (Targeted...).
 - **Protection** ("locks" in the code): the shield on an ability or talent, Protect on a spec: a protected ability

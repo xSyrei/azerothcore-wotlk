@@ -2600,10 +2600,53 @@ do
         return data.known[id]
     end
 
+    -- Everything a targeted reroll can aim at: what the next roll can give, at its odds, then every other one not
+    -- known (a talent of any tree, an ability the level allows) at HUNT_OUTSIDE_SHARE of an average entry's chance
+    -- (src/wildcard.h; the server forces it in at that chance each try, the pity on top). nil: odds not read yet.
+    local OUTSIDE_SHARE = 0.5
+    local function Targets()
+        local candidates = Candidates()
+        if not candidates then
+            return nil
+        end
+        local list, seen, possible = {}, {}, 0
+        for _, entry in ipairs(candidates) do
+            if entry.chance > 0 then
+                possible = possible + 1
+                seen[entry.id] = true
+                if not data.capstones[entry.id] and not Known(entry.id) then
+                    list[#list + 1] = entry
+                end
+            end
+        end
+        local outside, others = OUTSIDE_SHARE / math.max(1, possible), {}
+        if state.kind == 1 then
+            for id, talent in pairs(data.talentById) do
+                local first = talent.ranks[1]
+                if first and not seen[first] and not data.talentAbilities[id] and not Known(first) then
+                    seen[first] = true
+                    others[#others + 1] = { id = first, chance = outside, outside = true }
+                end
+            end
+        else
+            local level = UnitLevel("player")
+            for id, ability in pairs(data.abilities) do
+                if not seen[id] and not data.capstones[id] and not Known(id) and (ability.level or 0) <= level then
+                    others[#others + 1] = { id = id, chance = outside, outside = true }
+                end
+            end
+        end
+        table.sort(others, function(a, b) return (SpellName(a.id) or "") < (SpellName(b.id) or "") end)
+        for _, entry in ipairs(others) do
+            list[#list + 1] = entry
+        end
+        return list
+    end
+
     local function ChanceOf(id)
-        for _, entry in ipairs(Candidates() or {}) do
+        for _, entry in ipairs(Targets() or {}) do
             if entry.id == id then
-                return entry.chance
+                return entry.chance, entry.outside
             end
         end
     end
@@ -2657,10 +2700,9 @@ do
         slots.choice:SetText(state.slot and EntryName(state.kind, state.slot) or "")
 
         local list, search = {}, (find:GetText() or ""):lower()
-        local candidates = Candidates()
+        local candidates = Targets()
         for _, entry in ipairs(candidates or {}) do
-            if entry.chance > 0 and not data.capstones[entry.id] and not Known(entry.id)
-                    and (search == "" or SpellName(entry.id):lower():find(search, 1, true)) then
+            if search == "" or (SpellName(entry.id) or ""):lower():find(search, 1, true) then
                 list[#list + 1] = entry
             end
         end
@@ -2685,7 +2727,8 @@ do
             row.spell = state.kind == 1 and entry.id or nil
             row.icon:SetTexture(SpellIcon(entry.id))
             row.name:SetText(SpellName(entry.id))
-            row.right:SetText(string.format("%.1f%%", entry.chance * 100))
+            -- One the next roll can't give (what it needs is missing): its lower targeted chance, greyed.
+            row.right:SetText(string.format(entry.outside and "|cff9a8a78%.2f%%|r" or "%.1f%%", entry.chance * 100))
             BoxColor(row, state.target == entry.id and TAB_ON_FILL or CELL_FILL,
                 state.target == entry.id and TAB_ON_EDGE or CELL_EDGE)
             row:SetScript("OnClick", function()
@@ -2697,9 +2740,9 @@ do
         if not candidates then
             targetEmpty.Set("", "Reading your roll odds...")
         elseif #list == 0 then
-            targetEmpty.Set("", search ~= "" and ("No " .. (state.kind == 1 and "talent" or "ability") .. " a reroll "
-                .. "can give matches.") or "A reroll can't give you anything right now.", search ~= "" and "Only one "
-                .. "you don't know yet, for your level and what you know." or nil)
+            targetEmpty.Set("", search ~= "" and ("No " .. (state.kind == 1 and "talent" or "ability")
+                .. " matches.") or "A reroll can't give you anything right now.", search ~= "" and "Only one "
+                .. "you don't know yet, for your level." or nil)
         else
             targetEmpty:Hide()
         end
@@ -2710,7 +2753,10 @@ do
         local eyes = Eyes()
         local max = math.max(1, math.min(state.max, MAX_TARGETED))
         eyesLabel:SetText((max == 1 and "Eye" or "Eyes") .. "  |cff9a8a78(you have " .. eyes .. ")|r")
-        local p = state.target and ChanceOf(state.target)
+        local p, outside
+        if state.target then
+            p, outside = ChanceOf(state.target)
+        end
         local spend = math.min(max, eyes)
         if not state.slot or not state.target then
             chance:SetText("Pick one of yours on the left and the " .. (state.kind == 1 and "talent" or "ability")
@@ -2729,7 +2775,8 @@ do
                 miss = miss * (1 - p) * (1 - share * share)
             end
             local sure = math.max(1, guarantee - spent)
-            chance:SetText(string.format("About %.1f%% a try, rising with each Eye spent on it: it is sure to come "
+            chance:SetText(string.format((outside and "Your abilities don't call for it, so it comes less often: "
+                or "") .. "About %.2f%% a try, rising with each Eye spent on it: it is sure to come "
                 .. "within %d more %s. Within %d %s: about %.0f%%.", p * 100, sure, sure == 1 and "Eye" or "Eyes",
                 spend, spend == 1 and "Eye" or "Eyes", (1 - miss) * 100))
         end

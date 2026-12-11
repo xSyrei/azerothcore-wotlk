@@ -84,6 +84,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   their damage or healing through the spells they trigger (Arcane Missiles, Penance, Hurricane, Tranquility and the
   like), so knowing one of those is enough. Furor no longer needs a Rage or Energy ability (its Rage and Energy come
   with the form) and rolls with Moonkin Form too.
+- **Targeted reroll can aim at anything:** The targeted reroll now lists every ability and talent you don't have, not
+  only what your next roll can give. What the roll can give comes at its usual odds; anything else comes less often
+  (half an average entry's chance each try, greyed in the list), and the 300-Eye guarantee still covers it. An ability
+  still needs your level for it.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

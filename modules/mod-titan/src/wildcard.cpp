@@ -3552,6 +3552,11 @@ namespace Wildcard
         spent = targetSpell ? player->GetPlayerSetting(SETTING_SOURCE, SETTING_HUNT_SPENT).value : 0;
     }
 
+    float HuntOutsideChance(std::size_t possible)
+    {
+        return HUNT_OUTSIDE_SHARE / float(std::max<std::size_t>(possible, 1));
+    }
+
     float HuntForce(uint32 spent)
     {
         float share = std::min(1.0f, float(spent) / float(HUNT_GUARANTEE));
