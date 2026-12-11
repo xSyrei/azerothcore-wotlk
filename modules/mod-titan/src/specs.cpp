@@ -25,6 +25,7 @@
 #include "DBCStores.h"
 #include "DatabaseEnv.h"
 #include "Player.h"
+#include "Random.h"
 #include "ScriptMgr.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -86,7 +87,7 @@ namespace
     constexpr uint32 SETTING_ACTIVE = 0;
     constexpr uint32 SETTING_DORMANT = 1;       // the active spec is empty until the next prestige
     constexpr std::size_t MAX_MULTI_REROLL = 40;  // abilities (or talents) in one multi-reroll
-    constexpr uint32 MAX_TARGETED_EYES = 100;   // Eyes one targeted reroll may spend
+    constexpr uint32 MAX_TARGETED_EYES = Wildcard::HUNT_GUARANTEE;   // Eyes one targeted reroll may spend
     constexpr char const* WILDCARD_SOURCE = "mod-titan-wildcard";       // wildcard.cpp's settings
     constexpr uint32 WILDCARD_GRANTED = 0, WILDCARD_PICKS = 1, WILDCARD_CAPSTONE = 3;
     using Specs::MAX_SPECS;
@@ -692,17 +693,27 @@ namespace
         return true;
     }
 
-    // One ability rerolled for an Eye: another learned in its place (a capstone for another capstone). Nothing to
-    // roll into: nothing changes, no Eye is spent, and it gives nullptr.
-    Wildcard::Ability const* RerollAbility(Player* player, Wildcard::Ability const* old)
+    // One ability rerolled for an Eye: another learned in its place (a capstone for another capstone; forced: that
+    // one, a targeted reroll's bad-luck protection). Nothing to roll into: nothing changes, no Eye is spent, and it
+    // gives nullptr.
+    Wildcard::Ability const* RerollAbility(Player* player, Wildcard::Ability const* old,
+        Wildcard::Ability const* forced = nullptr)
     {
         // The new one first: the old one, still known, cannot come again; nor can its name for 25 rerolls.
         std::string gone = Wildcard::Blacklist(player, old->Ranks.front().SpellId);
         // A slotted Skill Card not come yet (more slotted than levelling gave) comes before any random one.
         // Nothing needing the old one comes in its place (Wildcard::SetRerolling).
         Wildcard::SetRerolling(old);
-        Wildcard::Ability const* rolled = old->Capstone ? Wildcard::GrantNewCapstone(player) : nullptr;
-        if (!old->Capstone && !(rolled = Wildcard::GrantSlotted(player)))
+        Wildcard::Ability const* rolled = nullptr;
+        if (forced)
+        {
+            Wildcard::LearnQuiet(player, *forced);
+            if (Wildcard::KnownRank(player, *forced) >= 0)
+                rolled = forced;
+        }
+        else if (old->Capstone)
+            rolled = Wildcard::GrantNewCapstone(player);
+        else if (!(rolled = Wildcard::GrantSlotted(player)))
             rolled = Wildcard::GrantRandom(player, "rerolled into");
         Wildcard::SetRerolling(nullptr);
         if (!rolled)
@@ -718,10 +729,20 @@ namespace
         return rolled;
     }
 
-    // One talent rerolled for an Eye: its ranks for another talent's (a roll gives a talent at its top rank).
-    // Nothing else to roll into: the talent comes back, no Eye is spent, and it gives false. reveal: the Classless
-    // window spins for the new one.
-    bool RerollTalent(Player* player, uint32 id, bool reveal = true)
+    // A talent's top rank (index into RankID).
+    uint8 TopTalentRank(TalentEntry const* talent)
+    {
+        uint8 top = 0;
+        for (uint8 rank = 0; rank < MAX_TALENT_RANK; ++rank)
+            if (talent->RankID[rank])
+                top = rank;
+        return top;
+    }
+
+    // One talent rerolled for an Eye: its ranks for another talent's (a roll gives a talent at its top rank; forced:
+    // that one, a targeted reroll's bad-luck protection). Nothing else to roll into: the talent comes back, no Eye is
+    // spent, and it gives false. reveal: the Classless window spins for the new one.
+    bool RerollTalent(Player* player, uint32 id, bool reveal = true, TalentEntry const* forced = nullptr)
     {
         TalentEntry const* talent = HeroTalent(id);
         uint8 rank = Wildcard::RemoveTalent(player, talent);
@@ -730,7 +751,9 @@ namespace
         // Every talent of its name (Toughness of any tree) stays out for 25 rerolls.
         std::string gone = Wildcard::Blacklist(player, talent->RankID[0]);
         // A slotted Talent Card not come yet comes before any random one.
-        if (!Wildcard::GrantSlottedTalent(player, reveal) && !Wildcard::GrantTalentExcept(player, id, reveal))
+        bool granted = forced ? Wildcard::LearnTalentRank(player, forced, TopTalentRank(forced), reveal)
+            : Wildcard::GrantSlottedTalent(player, reveal) || Wildcard::GrantTalentExcept(player, id, reveal);
+        if (!granted)
         {
             Wildcard::Unblacklist(player, gone);
             Wildcard::SetQuiet(true);
@@ -874,17 +897,22 @@ namespace
 
         uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES });
         uint32 spent = 0;
+        uint32 const targetSpell = target->Ranks.front().SpellId;
+        uint32 hunted = Wildcard::HuntSpent(player, false, targetSpell);
         Wildcard::Ability const* current = old;
         Wildcard::SetQuiet(true);
         while (spent < budget && current != target)
         {
-            Wildcard::Ability const* rolled = RerollAbility(player, current);
+            bool force = frand(0.0f, 1.0f) < Wildcard::HuntForce(hunted + 1);
+            Wildcard::Ability const* rolled = RerollAbility(player, current, force ? target : nullptr);
             if (!rolled)
                 break;
             ++spent;
+            ++hunted;
             current = rolled;
         }
         Wildcard::SetQuiet(false);
+        Wildcard::SetHuntSpent(player, false, targetSpell, current == target ? 0 : hunted);
         if (!spent)
             handler.SendSysMessage("There is nothing else to reroll it into.");
         else
@@ -894,8 +922,9 @@ namespace
                 handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll found {} after {} {}.", got, spent,
                     spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning");
             else
-                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {}. You now have {}.",
-                    targetName, spent, spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning", got);
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {}. You now have {}. "
+                    "{} of {} Eyes toward it: it is sure to come by the last.", targetName, spent,
+                    spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning", got, hunted, Wildcard::HUNT_GUARANTEE);
             Classless::Reveal(player, *current, player->GetLevel());
         }
         Classless::SendKnown(player);
@@ -962,13 +991,16 @@ namespace
 
         uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES });
         uint32 spent = 0, current = id;
+        uint32 hunted = Wildcard::HuntSpent(player, true, targetSpell);
         Wildcard::SetQuiet(true);
         while (spent < budget && current != target->TalentID)
         {
             std::set<uint32> before = HeldTalents(player);
-            if (!RerollTalent(player, current, false))
+            bool force = frand(0.0f, 1.0f) < Wildcard::HuntForce(hunted + 1);
+            if (!RerollTalent(player, current, false, force ? target : nullptr))
                 break;
             ++spent;
+            ++hunted;
             uint32 rolled = 0;
             for (uint32 held : HeldTalents(player))
                 if (!before.count(held))
@@ -978,6 +1010,7 @@ namespace
             current = rolled;
         }
         Wildcard::SetQuiet(false);
+        Wildcard::SetHuntSpent(player, true, targetSpell, current == target->TalentID ? 0 : hunted);
         TalentEntry const* got = sTalentStore.LookupEntry(current);
         if (!spent)
             handler.SendSysMessage("There is nothing else to reroll it into.");
@@ -987,8 +1020,10 @@ namespace
                 handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll found {} after {} {}.", targetName,
                     spent, spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning");
             else
-                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {}. You now have {}.",
-                    targetName, spent, spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning", TalentLink(got));
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {}. You now have {}. "
+                    "{} of {} Eyes toward it: it is sure to come by the last.", targetName, spent,
+                    spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning", TalentLink(got), hunted,
+                    Wildcard::HUNT_GUARANTEE);
             if (uint8 rank = Wildcard::TalentRank(player, got))
                 Classless::RevealTalent(player, got->TalentID, got->RankID[rank - 1], rank, player->GetLevel());
         }

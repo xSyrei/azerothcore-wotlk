@@ -424,8 +424,22 @@ function odds.SetMode(mode)
     odds.Refresh()
 end
 
+-- A targeted reroll's bad-luck protection (src/classless.cpp SendHunt): the target hunted (talent or ability, its
+-- first rank), the Eyes spent on it, the Eyes it is sure to come by.
+odds.hunt = { talent = false, id = 0, spent = 0, guarantee = 300 }
+
+-- The Eyes spent hunting a target so far (0 if another is hunted).
+function odds.HuntSpent(talent, id)
+    local hunt = odds.hunt
+    return (hunt.id == id and hunt.talent == (talent and true or false)) and hunt.spent or 0
+end
+
 function odds.OnMessage(message)
-    if message:sub(1, 4) == "WT0," then
+    if message:sub(1, 3) == "WH," then
+        local _, talent, id, spent, guarantee = strsplit(",", message)
+        odds.hunt = { talent = talent == "1", id = tonumber(id) or 0, spent = tonumber(spent) or 0,
+            guarantee = tonumber(guarantee) or 300 }
+    elseif message:sub(1, 4) == "WT0," then
         local _, role, linked, forRole, heals, healPct, bearPct, linkedPct = strsplit(",", message)
         odds.incoming = { talents = true, list = {}, summary = { role = tonumber(role) or 0,
             linked = tonumber(linked) or 0, forRole = tonumber(forRole) or 0, heals = tonumber(heals) or 0,

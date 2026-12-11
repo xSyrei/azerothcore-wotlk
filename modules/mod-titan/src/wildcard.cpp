@@ -96,6 +96,9 @@ namespace
     constexpr uint32 SETTING_CAPSTONE_GRANTED = 3;
     constexpr uint32 SETTING_REROLLS = 4;           // rerolls made: the blacklist's clock
     constexpr uint32 SETTING_COOLDOWN_STREAK = 5;   // ability rolls in a row that gave a cooldown
+    constexpr uint32 SETTING_HUNT_TARGET = 6;       // a targeted reroll's target (HuntSpent): its first rank's spell
+    constexpr uint32 SETTING_HUNT_SPENT = 7;        // and the Eyes spent on it so far
+    constexpr uint32 HUNT_TALENT_BIT = 0x80000000;  // the target a talent's
     constexpr uint32 BLACKLIST_REROLLS = 25;        // a name rerolled away is not rolled for this many rerolls
 
     // Each Hero's blacklist: name (English, first rank's) -> the reroll count it lasts until (titan_reroll_blacklist).
@@ -3446,6 +3449,35 @@ namespace Wildcard
     void CatchUpNow(Player* player)
     {
         CatchUp(player, true, false);
+    }
+
+    uint32 HuntSpent(Player* player, bool talent, uint32 targetSpell)
+    {
+        uint32 key = targetSpell | (talent ? HUNT_TALENT_BIT : 0);
+        if (player->GetPlayerSetting(SETTING_SOURCE, SETTING_HUNT_TARGET).value != key)
+            return 0;
+        return player->GetPlayerSetting(SETTING_SOURCE, SETTING_HUNT_SPENT).value;
+    }
+
+    void SetHuntSpent(Player* player, bool talent, uint32 targetSpell, uint32 spent)
+    {
+        player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_HUNT_TARGET, spent ? targetSpell | (talent ? HUNT_TALENT_BIT
+            : 0) : 0);
+        player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_HUNT_SPENT, spent);
+    }
+
+    void HuntState(Player* player, bool& talent, uint32& targetSpell, uint32& spent)
+    {
+        uint32 key = player->GetPlayerSetting(SETTING_SOURCE, SETTING_HUNT_TARGET).value;
+        talent = (key & HUNT_TALENT_BIT) != 0;
+        targetSpell = key & ~HUNT_TALENT_BIT;
+        spent = targetSpell ? player->GetPlayerSetting(SETTING_SOURCE, SETTING_HUNT_SPENT).value : 0;
+    }
+
+    float HuntForce(uint32 spent)
+    {
+        float share = std::min(1.0f, float(spent) / float(HUNT_GUARANTEE));
+        return share * share;
     }
 
     void LearnQuiet(Player* player, Ability const& ability)

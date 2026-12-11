@@ -356,6 +356,17 @@ namespace Classless
         SendTalentRanks(player);
     }
 
+    // A targeted reroll's bad-luck protection (the targeted reroll window's odds): WH,<talent 0|1>,<target's first
+    // rank>,<Eyes spent on it>,<the Eyes it is sure by>.
+    void SendHunt(Player* player)
+    {
+        bool talent = false;
+        uint32 target = 0, spent = 0;
+        Wildcard::HuntState(player, talent, target, spent);
+        SendAddon(player, Acore::StringFormat("WH,{},{},{},{}", talent ? 1 : 0, target, spent,
+            Wildcard::HUNT_GUARANTEE));
+    }
+
     // The odds panel: every ability the next ability roll can give, its weight and chance.
     void SendOdds(Player* player)
     {
@@ -377,6 +388,7 @@ namespace Classless
             summary.HealOnlyPct, summary.KitNeed, summary.NoCooldown ? 1 : 0,
             summary.OffRole ? 1 : 0));
         SendBatched(player, "W,", items, ';');
+        SendHunt(player);
         SendAddon(player, "WE");
     }
 
@@ -401,6 +413,7 @@ namespace Classless
         SendAddon(player, Acore::StringFormat("WT0,{},{},{},{},{},{},{}", uint32(summary.HeroRole), summary.Linked,
             summary.ForRole, summary.Heals, summary.HealPct, summary.BearPct, summary.LinkedPct));
         SendBatched(player, "WT,", items, ';');
+        SendHunt(player);
         SendAddon(player, "WTE");
     }
 

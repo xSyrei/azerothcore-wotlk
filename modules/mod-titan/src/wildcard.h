@@ -233,6 +233,16 @@ namespace Wildcard
     Ability const* GrantNewCapstone(Player* player);
     // Whether the Hero knows a capstone.
     bool KnowsCapstone(Player* player);
+
+    // A targeted reroll's bad-luck protection (specs.cpp): the Eyes spent hunting one target (talent: a talent's,
+    // else an ability's; targetSpell its first rank), kept until it comes or the Hero hunts another. Each try forces
+    // it in with chance (spent / HUNT_GUARANTEE) squared, so it comes by HUNT_GUARANTEE Eyes at the latest.
+    constexpr uint32 HUNT_GUARANTEE = 300;
+    uint32 HuntSpent(Player* player, bool talent, uint32 targetSpell);
+    void SetHuntSpent(Player* player, bool talent, uint32 targetSpell, uint32 spent);
+    float HuntForce(uint32 spent);
+    // The target hunted now (0: none) and the Eyes spent on it.
+    void HuntState(Player* player, bool& talent, uint32& targetSpell, uint32& spent);
     // Learns the ability again if it is not known (a reroll's new one, lost as the old one was unlearned).
     void Relearn(Player* player, Ability const& ability);
     uint8 TalentRank(Player const* player, TalentEntry const* talentInfo);

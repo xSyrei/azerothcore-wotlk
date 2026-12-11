@@ -38,7 +38,7 @@ local UNLEARN_ICON, EYE_ICON = "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "Inte
 local PROTECTED_COLOR = { 0.61, 0.78, 1, 1 }
 local GREEN, GREY, RED = { 0.55, 0.95, 0.45 }, { 0.62, 0.58, 0.52 }, { 1, 0.35, 0.3 }
 local MAX_PER_MESSAGE = 25                  -- ids in one MREROLL (an addon message holds 255 characters)
-local MAX_TARGETED = 100                    -- src/specs.cpp MAX_TARGETED_EYES
+local MAX_TARGETED = 300                    -- src/specs.cpp MAX_TARGETED_EYES (Wildcard::HUNT_GUARANTEE)
 
 local W = {}                                -- the window's parts, shared between the blocks below
 UI.W = W
@@ -2718,10 +2718,20 @@ do
         elseif not p then
             chance:SetText("")
         else
-            local within = 1 - (1 - p) ^ spend
-            chance:SetText(string.format("About %.1f%% a try (each try's odds are its own: they change with what "
-                .. "you know). Within %d %s: about %.0f%%.", p * 100, spend, spend == 1 and "Eye" or "Eyes",
-                within * 100))
+            -- Each try: its own odds, or forced in with chance (spent / guarantee) squared (src/specs.cpp).
+            local tables = EmberforgeClasslessOdds
+            local hunt = tables and tables.hunt or { guarantee = 300 }
+            local guarantee = hunt.guarantee or 300
+            local spent = tables and tables.HuntSpent(state.kind == 1, state.target) or 0
+            local miss = 1
+            for try = 1, spend do
+                local share = math.min(1, (spent + try) / guarantee)
+                miss = miss * (1 - p) * (1 - share * share)
+            end
+            local sure = math.max(1, guarantee - spent)
+            chance:SetText(string.format("About %.1f%% a try, rising with each Eye spent on it: it is sure to come "
+                .. "within %d more %s. Within %d %s: about %.0f%%.", p * 100, sure, sure == 1 and "Eye" or "Eyes",
+                spend, spend == 1 and "Eye" or "Eyes", (1 - miss) * 100))
         end
         local ready = state.slot and state.target and eyes > 0
         SetLabel(start, "Start  (up to " .. math.max(1, math.min(max, eyes)) .. " " .. (math.min(max, eyes) == 1
