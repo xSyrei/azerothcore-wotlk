@@ -397,6 +397,12 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
                 channels[(bone, 'rotation')] = (times, turns)
         export.animations[(0, 0)] = (period, channels)
     meta = json_path if isinstance(json_path, dict) else json.loads(Path(json_path).read_text())
+    # 'uvStretch': {mesh index: [u, v, u, v]}: that mesh's UV set 1 box stretched to the whole texture. Retail's effect
+    # cards (an elemental's swirl of snow) draw a corner of their UVs through a texture transform a glTF lacks.
+    for mesh, box in (meta.get('uvStretch') or {}).items():
+        verts = np.unique(export.meshes[int(mesh)][1])
+        lo, hi = np.array(box[:2], np.float64), np.array(box[2:], np.float64)
+        export.uv0[verts] = (export.uv0[verts] - lo) / (hi - lo)
     texture_files = [Path(t['fileNameInternal']).stem for t in meta['textures']]
     texture_info = {Path(t['fileNameInternal']).stem: t for t in meta['textures']}
     bone_count = len(export.names)

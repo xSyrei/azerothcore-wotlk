@@ -585,9 +585,9 @@ namespace
     // - Bone Spike Graveyard: every 16 sec a Hero (two of 3 or more; not the tank, unless alone) marked, their spot
     //   locked and telegraphed 2.5 sec; a spike erupts there and stays (6 at most, the oldest crumbling). Caught:
     //   35% and Impaled (rooted; 4 sec alone, 6 with a group, then free to move, the spike still up; with a group,
-    //   stunned too). Break the spike (10% of his health; 15% for one that caught no one) or press Break
-    //   Free (the boss mod's button: at once alone, after 2 sec with a group). Alone, nothing else can strike an
-    //   Impaled Hero's spot till they are free.
+    //   stunned too). Break the spike (1M health flat, alone or with a group; 1.5M for one that caught no one) or
+    //   press Break Free (the boss mod's button: at once alone, after 2 sec with a group). Alone, nothing else can
+    //   strike an Impaled Hero's spot till they are free.
     // - Risen Bones: every 30 sec each spike standing on the floor raises a Risen Skeleton (its health a share of
     //   his) that walks to him; one that reaches him heals him 2% and his blows grow 5% harder (for the fight).
     // - Coldflame: every 14 sec a blue seam from him toward a Hero (2.5 sec), then fire along it (40%), burning 7 sec
@@ -628,7 +628,8 @@ namespace
     constexpr float SLICE_REACH = 12.0f, SLICE_ALONE = 0.9f, SLICE_SHARED = 1.3f;
     constexpr uint32 SPIKES_FIRST_MS = 9000, SPIKES_EVERY_MS = 16000, SPIKES_MS = 2500;
     constexpr uint32 IMPALE_SOLO_MS = 4000, IMPALE_GROUP_MS = 6000, FREE_GROUP_MS = 2000;
-    constexpr float SPIKE_MARK_RADIUS = 2.5f, IMPALE_SHARE = 0.35f, SPIKE_SHARE = 0.10f, SPIKE_SOLO_SHARE = 0.10f;
+    constexpr float SPIKE_MARK_RADIUS = 2.5f, IMPALE_SHARE = 0.35f, SPIKE_SHARE = 0.10f;
+    constexpr float SPIKE_HEALTH = 1000000.0f;   // flat, alone or with a group (a missed one 1.5x)
     constexpr std::size_t SPIKES_MOST = 6;
     constexpr float SPIKE_MISSED_HEALTH = 1.5f, SPIKE_MISSED_SCALE = 1.3f;   // a spike that caught no one
     constexpr float MG_COMBAT_REACH = 10.0f;    // his model's own (16 yd at his scale) let him strike from afar
@@ -4662,9 +4663,14 @@ private:
     // A boss's add (or egg): `share` of the boss's health, its own template's and its wave's set aside.
     void ShareBossHealth(Creature* boss, Creature* add, float share)
     {
+        HealthTo(add, std::max<uint32>(1, uint32(float(boss->GetMaxHealth()) * share)));
+    }
+
+    // An add's health set to want outright (its scaling's multiplier fitted to it, so a rescale keeps it).
+    void HealthTo(Creature* add, uint32 want)
+    {
         Enemy* own = add->CustomData.GetDefault<Enemy>("titan_firepit");
         own->health = 1.0f;
-        uint32 want = std::max<uint32>(1, uint32(float(boss->GetMaxHealth()) * share));
         DungeonScaling::ApplyHealth(add);
         if (float now = float(add->GetMaxHealth()); now > 0.0f)
             own->health = float(want) / now;
@@ -6117,7 +6123,8 @@ private:
         TempSummon* spike = instance->SummonCreature(NPC_BONE_SPIKE, spot);
         if (!spike)
             return nullptr;
-        OnyScale(boss, spike, (_major.size == 1 ? SPIKE_SOLO_SHARE : SPIKE_SHARE) * health);
+        OnyScale(boss, spike, SPIKE_SHARE);
+        HealthTo(spike, uint32(SPIKE_HEALTH * health));
         if (health > 1.0f)
             spike->SetObjectScale(SPIKE_MISSED_SCALE);
         spike->SetReactState(REACT_PASSIVE);
@@ -6218,7 +6225,7 @@ private:
             for (Player* hero : caught)
                 Impale(boss, hero, spike);
             if (caught.empty())
-                ModWarn("The spike missed: it stands with DOUBLE health!", "e8e8e8");
+                ModWarn("The spike missed: it stands with 50% more health!", "e8e8e8");
         }
     }
 

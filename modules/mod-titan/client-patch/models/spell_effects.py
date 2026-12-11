@@ -1247,7 +1247,7 @@ def recolor(image, tint, brightness=1.0):
 
 
 def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, meshes=None, alpha=(), scale=1.0,
-                  center=False, spin=0.0, orbit=0.0, lift=0.0, phase=0.0):
+                  center=False, spin=0.0, orbit=0.0, lift=0.0, phase=0.0, swap=None):
     """A retail spell effect from a wow.export glTF (export: the .gltf; its textures beside it), its meshes and their
     bone animation (swings, spins, growing) carried over by creature_gltf_to_m2: every mesh drawn additive, unlit,
     both faces, in its texture recolored to tint (recolor; None: its own colors). alpha: the materials (by name) drawn
@@ -1256,6 +1256,8 @@ def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, 
     (phase: degrees round it, for satellites of one ring);
     lift: yards it is raised.
     meshes: the glTF meshes to draw (None: all).
+    swap: {material: texture} drawn in another of the export's textures (a mask retail multiplies with a scrolling
+    texture a glTF lacks, drawn alone nearly invisible: the scrolling one instead; alpha still names the material).
     The export has no wow.export meta data, so its texture units are made here (one per mesh, its material's
     texture); texture scrolling and layer fades are not in a glTF and are left out. Writes <name>.m2,
     <name>00.skin and its BLPs."""
@@ -1264,8 +1266,10 @@ def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, 
     export = Path(export)
     gltf = json.loads(export.read_text())
     materials = [gltf['materials'][mesh['primitives'][0]['material']]['name'] for mesh in gltf['meshes']]
+    swap = swap or {}
+    textures = [swap.get(material, material) for material in materials]
     drawn = range(len(materials)) if meshes is None else meshes
-    used = sorted({materials[i] for i in drawn}, key=materials.index)
+    used = sorted({textures[i] for i in drawn}, key=textures.index)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         (tmp / 'textures').mkdir()
@@ -1281,7 +1285,7 @@ def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, 
                 'textureCombos': list(range(len(used))),
                 'materials': [{'flags': UNLIT | TWO_SIDED | NO_DEPTH_WRITE, 'blendingMode': BLEND_ADD},
                               {'flags': UNLIT | TWO_SIDED, 'blendingMode': BLEND_ALPHA}],
-                'skin': {'textureUnits': [{'skinSectionIndex': i, 'textureComboIndex': used.index(materials[i]),
+                'skin': {'textureUnits': [{'skinSectionIndex': i, 'textureComboIndex': used.index(textures[i]),
                                            'textureCount': 1, 'materialIndex': int(materials[i] in alpha),
                                            'priority': 0} for i in drawn]},
                 'collisionBox': {'min': [0, 0, 0], 'max': [0, 0, 0]}, 'collisionSphereRadius': 0}

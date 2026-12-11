@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-11: Bone Spikes, Arctic Ascension visuals
+
+- **Bone Spikes nerfed:** Lord Marrowgar's Bone Spikes now have a flat 1 million health, alone or in a group (no
+  longer a share of his health, which grew with your group). A spike that misses everyone has 1.5 million.
+- **Arctic Ascension visuals fixed:** the Glacial Storm tornado now shows as a solid, spinning funnel of ice (it was
+  nearly invisible in daylight, leaving only a ring on the ground), and the Glacial Guardian is held together by its
+  swirl of snow, a frosted vortex below it and glowing eyes (it looked like loose chunks of ice).
+
 ## 2026-12-10: Ember Sparks from the Firepit, Hit Chance on gear, caster rune fixes
 
 - **Firepit Ember Sparks:** every Hero in the run earns 25 Ember Sparks for each wave cleared and 200 for each boss

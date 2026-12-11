@@ -4754,17 +4754,22 @@ ICONS += [ARCTIC_ICON, GLACIAL_STORM_ICON, GLACIAL_GUARDIAN_ICON]
 # Guardian's (94637, on creature 913841): the small tornado under it, its swirl of snow.
 GLACIAL_STORM_EXPORT = 'MAGE_GlacialStorm/8fx_jaina_blisteringtornado.gltf'
 ICE_BLUE = (0.45, 0.8, 1.0)
+# Its funnel (meshes 0 and 3) is drawn by retail in a mask times a scrolling swirl a glTF lacks: alone, the mask is
+# nearly invisible in daylight (the storm showed as its bright foot only). The swirl itself instead, alpha blended;
+# its wisps (1, 2) additive; the whole turning once every 1.5 sec.
+GLACIAL_STORM_LOOK = {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3), 'tint': ICE_BLUE,
+                      'swap': {'7fx_wavey_mask_horizontal2': '8fx_ribbonswirlfull_a_tornado'},
+                      'alpha': ('7fx_wavey_mask_horizontal2',)}
 EFFECTS.update({
     'GlacialStormFunnel': {'model': 'MAGE_GlacialStorm', 'effect': 8970, 'shape': 'retail', 'textures': (),
-                           'options': {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3), 'tint': ICE_BLUE,
-                                       'brightness': 0.7, 'scale': 0.25, 'lift': 1.6}},
+                           'options': {**GLACIAL_STORM_LOOK, 'brightness': 1.5, 'scale': 0.25, 'lift': 1.6,
+                                       'spin': 1.5}},
     'ArcticAscendSwirl': {'model': 'MAGE_ArcticAscendSwirl', 'effect': 8971, 'shape': 'retail', 'textures': (),
-                          'options': {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3), 'tint': ICE_BLUE,
-                                      'brightness': 0.6, 'scale': 0.07, 'lift': 0.3}},
+                          'options': {**GLACIAL_STORM_LOOK, 'brightness': 1.2, 'scale': 0.07, 'lift': 0.3,
+                                      'spin': 1.0}},
     'GlacialGuardianSwirl': {'model': 'MAGE_GlacialGuardianSwirl', 'effect': 8972, 'shape': 'retail',
-                             'textures': (), 'options': {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3),
-                                                         'tint': ICE_BLUE, 'brightness': 0.6, 'scale': 0.045,
-                                                         'lift': 0.25}},
+                             'textures': (), 'options': {**GLACIAL_STORM_LOOK, 'brightness': 1.2, 'scale': 0.045,
+                                                         'lift': 0.25, 'spin': 1.0}},
 })
 VISUALS.update({
     'GlacialStorm': {'copy': 32, 'id': 17120, 'clear': ('precast', 'cast', 'impact'), 'kits': {
