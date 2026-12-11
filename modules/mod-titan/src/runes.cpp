@@ -162,6 +162,7 @@ namespace
     constexpr uint8 RUNE_SPIRIT_TRIAD = 82;         // the second batch's (67-83), each its own doc
     constexpr uint8 RUNE_VOID_KNIGHT = 83;
     constexpr uint8 RUNE_ARCTIC_ASCENSION = 84;     // its doc .agents/plans/arctic-ascension
+    constexpr uint8 RUNE_FLAME_SPEAKER = 85;        // its doc .agents/plans/phoenix-flame-speaker
     constexpr uint8 RUNE_MAGMA_HEART = 73;          // the second batch's new runes (67-83), each its own doc
     constexpr uint8 RUNE_INFERNAL_LEGION = 74;
     constexpr uint8 RUNE_PENITENT_FLAME = 75;
@@ -367,22 +368,20 @@ namespace
 
         SPELL_RUNE_PHOENIX_WAKE         = 91240,
         // 91241: the Phoenix Ember, retired (v3: Phoenix Strike calls the phoenix)
-        SPELL_PHOENIX_FLIGHT            = 91242,    // the phoenix's hits, and Phoenix Flight's
+        SPELL_PHOENIX_DIVE              = 91242,    // the Phoenix's dive (v4; v3's Phoenix Strike and Flight hits)
         SPELL_PHOENIX_FORM              = 91243,    // on the phoenix: no threat
-        SPELL_SCORCHED_EARTH            = 91244,    // Scorched Path's ground
-        SPELL_SCORCHED_EARTH_TICK       = 91245,
-        // 91246-91247 (Clinging Embers), 91249 (Ashen Flock): retired by v3
-        SPELL_REBIRTH                   = 91248,
-        // 91250-91258: its first 9 markers once; v3's spells now
-        SPELL_PHOENIX_STRIKE            = 91250,    // Fire Blast's place
-        SPELL_PHOENIX_CHARGES           = 91251,    // its charges, a stack each
-        SPELL_PHOENIX_FLAMES            = 91252,    // Pyroblast and Flamestrike instant, a charge each
-        SPELL_ASCENSION                 = 91253,    // the form (the phoenix's look)
-        SPELL_PHOENIX_DASH              = 91254,    // Phoenix Flight: Fireball's place in the form
-        SPELL_RISING_PHOENIX            = 91255,    // instants toward the form, a stack each
+        // 91244-91245 (Scorched Path), 91246-91247 (Clinging Embers), 91249 (Ashen Flock): retired
+        SPELL_PHOENIX_WAKE_BURST        = 91248,    // Rise of the Phoenix's end (v3's Rebirth)
+        // 91250-91258: its first 9 markers once; v3's spells, then v4's
+        SPELL_PHOENIX_STRIKE            = 91250,    // v3's, in Fire Blast's place: retired, taken off the Heroes
+        SPELL_BLAST_CHARGES             = 91251,    // Fire Blast's charges, a stack each
+        SPELL_PHOENIX_KINDLING          = 91252,    // Kindling, a stack each
+        SPELL_RISE_FORM                 = 91253,    // Rise of the Phoenix on the Hero (the phoenix's look)
+        SPELL_PHOENIX_DASH              = 91254,    // v3's Phoenix Flight in Fireball's place: retired likewise
+        SPELL_RISE_OF_THE_PHOENIX       = 91255,    // the button, in Combustion's place
         SPELL_SEARING_TALON             = 91256,    // Searing Talon: Pyroblasts 25% more
-        SPELL_NEST_CALL                 = 91257,    // Nest Call's eruption
-        SPELL_CLEAVING_PYRE             = 91258,
+        // 91257: Nest Call, retired
+        SPELL_CINDER_STORM              = 91258,    // Cinder Storm's splash (v3's Cleaving Pyre)
         SPELL_REBIRTH_LOOK              = 91259,
 
         SPELL_RUNE_ASTRAL_HORIZON       = 91260,
@@ -445,11 +444,10 @@ namespace
         // 91616-91618: Frozen Eclipse's buff, Insect Renewal's haste and Astral Ward's absorb, retired
         SPELL_LUNAR_AFTERSHOCK          = 91619,    // its strike
         SPELL_PHOENIX_MODIFIER_FIRST    = 91620,
-        SPELL_PHOENIX_BURN              = 91635,    // its tick 91636
+        SPELL_PHOENIX_BURN              = 91635,    // Blazing Talon's burn (v4), its tick 91636
         SPELL_PHOENIX_BURN_TICK         = 91636,
-        // 91637-91641 (Phoenix Eruption, Flamekeeper, Blazing Path, Hot Pursuit, Emberguard): retired
-        SPELL_PHOENIX_NEST              = 91642,    // the nest's ground
-        SPELL_PHOENIX_NEST_TICK         = 91643,
+        // 91637-91641 (Phoenix Eruption, Flamekeeper, Blazing Path, Hot Pursuit, Emberguard), 91642-91643 (v3's
+        // Phoenix Nest): retired
         SPELL_HORIZON_MODIFIER_FIRST    = 91645,
         // 91660: Place Star's strike, retired (Astral Horizon's fourth rework)
         SPELL_ASTRAL_CHARGE             = 91661,    // Astral Charge (a stack each)
@@ -3029,6 +3027,69 @@ namespace
     constexpr float WIDENING_GYRE_REACH = 9.0f, BITING_GALE_PER_STACK = 0.04f, IRON_GRIP_RADIUS = 15.0f;
     constexpr float CATACLYSM_SHARE = 0.3f, WHITEOUT_POWER = 1.5f, WHITEOUT_RADIUS = 8.0f;
 
+    // ---- The Rune of the Flame Speaker (85; .agents/plans/phoenix-flame-speaker): its spells (94650 on), its
+    // modifiers and tuning ---------------------------------------------------------------------------------------
+    enum SpeakerSpells : uint32
+    {
+        SPELL_RUNE_FLAME_SPEAKER        = 94650,
+        SPELL_SPEAKER_MODIFIER_FIRST    = 94651,
+        SPELL_INFERNO_SERMON            = 94666,    // the button, in Dragon's Breath's place
+        SPELL_SERMON_FORM               = 94667,    // on the Hero while it lasts: Flamestrike instant
+        SPELL_WORD_OF_FLAME             = 94668,    // a Word's ground (its look)
+        SPELL_WORD_BURN                 = 94669,    // a Word's second
+        SPELL_WORD_ERUPTION                  = 94670,
+        SPELL_SERMON_CONE               = 94671,    // the Sermon's cone
+        SPELL_PILLAR_OF_FLAME           = 94672,    // Pillar of Flame's ground (its look)
+        SPELL_PILLAR_BURN               = 94673,
+        SPELL_SEARING_GROUND            = 94674,    // Searing Ground's slow
+        SPELL_DRAGON_TONGUE             = 94675,    // Dragon Tongue's burn, its tick 94676
+        SPELL_DRAGON_TONGUE_TICK        = 94676,
+        SPELL_WORD_ERUPTION_LOOK             = 94677,    // an eruption, on each Word (cast by an enemy in it)
+        // The Mage's (first ranks): what the rune plays into.
+        SPELL_SPEAKER_BLAST_WAVE        = 11113,
+        SPELL_SPEAKER_DRAGONS_BREATH    = 31661,
+    };
+
+    // The Flame Speaker's modifiers: slot (0 Word, 1 Eruption, 2 Sermon) x 5 + choice.
+    enum SpeakerModifier : uint8
+    {
+        MOD_SPEAKER_WIDE_WORDS, MOD_SPEAKER_LAST_WORDS, MOD_SPEAKER_FOURTH_WORD, MOD_SPEAKER_SEARING_GROUND,
+        MOD_SPEAKER_KINDLED_GROUND,
+        MOD_SPEAKER_CHAIN_ERUPTION, MOD_SPEAKER_MOLTEN_BURST, MOD_SPEAKER_ECHOING_SPEECH, MOD_SPEAKER_BOMB_LITANY,
+        MOD_SPEAKER_PILLAR_OF_FLAME,
+        MOD_SPEAKER_LONG_SERMON, MOD_SPEAKER_DRAGON_TONGUE, MOD_SPEAKER_FIRE_AND_BRIMSTONE, MOD_SPEAKER_FINAL_WORD,
+        MOD_SPEAKER_SERMON_OF_ASH,
+    };
+
+    // The Flame Speaker's tuning (tools/sim/runes/flame_speaker.py). Flamestrike lays a Word of Flame where it
+    // lands: 8 yards, 12 sec, 3 at once (a 4th: the oldest goes); each second 4.5% of Fire spell power to every enemy
+    // in it. Blast Wave makes every Word within 30 yards of the Hero erupt (60% to every enemy in it) and grow 2 yards (3 times at most). A Living Bomb
+    // exploding inside a Word plants a fresh one on an enemy within 10 yards of it without one (6 of the Hero's at
+    // most). Dragon's Breath becomes the Inferno Sermon (1.5 min): a cone of fire 12 yards ahead (100%), a Word under
+    // the enemies it struck; for 10 sec Flamestrike is instant and the Words burn twice as fast.
+    constexpr uint32 WORD_MS = 12000, WORD_TICK_MS = 1000, SERMON_MS = 10000;
+    constexpr std::size_t WORDS_MOST = 3, SPEAKER_BOMBS_MOST = 6, SMALL_WORDS_MOST = 6;
+    constexpr uint8 WORD_GROWS = 3;
+    constexpr float WORD_RADIUS = 8.0f, WORD_GROW = 2.0f, WORD_POWER = 0.045f, ERUPT_POWER = 0.6f;
+    constexpr float SPEAK_RANGE = 30.0f, BOMB_REACH = 10.0f, SERMON_POWER = 1.0f, SERMON_REACH = 12.0f;
+    constexpr float SERMON_WORD_AHEAD = 8.0f, SERMON_SPEED = 2.0f;
+    // Its options. Word: Wide Words (11 yards), Last Words (a Word a new one takes the place of erupts as it goes,
+    // for half), Fourth Word (4 at once), Searing Ground (enemies in a Word slowed 40%), Kindled Ground (a Word 6%
+    // more for each second it has burned, 60% at most).
+    // Eruption: Chain Eruption (an eruption sets off another Word within 10 yards of it once more, for half),
+    // Molten Burst (eruptions 30% more), Echoing Speech (Blast Wave's cooldown 30% shorter), Bomb Litany (an eruption
+    // plants a Living Bomb on the healthiest enemy in it without one), Pillar of Flame (an eruption leaves a pillar
+    // for 3 sec: 10% a second to every enemy within 4 yards). Sermon: Long Sermon (15 sec), Dragon Tongue (the cone
+    // burns them for 60% more over 6 sec), Fire and Brimstone (in the Sermon a Living Bomb's explosion lays a small
+    // Word: 5 yards, 6 sec, 6 at most, not counted), Final Word (as the Sermon ends every Word erupts twice), Sermon
+    // of Ash (the Sermon makes Blast Wave ready again).
+    constexpr uint32 LONG_SERMON_MS = 15000, SMALL_WORD_MS = 6000, PILLAR_MS = 3000;
+    constexpr int32 SEARING_GROUND_MS = 1500, DRAGON_TONGUE_MS = 6000;
+    constexpr std::size_t FOURTH_WORDS_MOST = 4;
+    constexpr float WIDE_WORD_RADIUS = 11.0f, KINDLED_GROUND_PER_SECOND = 0.06f, KINDLED_GROUND_MOST = 0.6f;
+    constexpr float CHAIN_REACH = 10.0f, CHAIN_SHARE = 0.5f, MOLTEN_MORE = 1.3f, ECHOING_CUT = 0.3f;
+    constexpr float LAST_WORDS_SHARE = 0.5f, PILLAR_POWER = 0.1f, PILLAR_RADIUS = 4.0f, DRAGON_TONGUE_SHARE = 0.6f, SMALL_WORD_RADIUS = 5.0f;
+
     // The Plaguefield's modifiers: slot (0 Ground, 1 Eruption, 2 Harvest) x 5 + choice.
     enum FieldModifier : uint8
     {
@@ -3313,43 +3374,46 @@ namespace
     constexpr int32 SHATTER_BELOW = 35;
     constexpr std::size_t AREA_ICICLES = 5, FROZEN_FIELD_TARGETS = UNCAPPED;
 
-    // Phoenix Wake's modifiers (v3): slot (0 Strike, 1 Flames, 2 Ascension) x 5 + choice.
+    // Phoenix Wake's modifiers (v4): slot (0 Kindling, 1 Pyroblast, 2 Rise) x 5 + choice.
     enum PhoenixModifier : uint8
     {
-        MOD_THIRD_TALON, MOD_BROADWING, MOD_SEARING_TALON, MOD_TWIN_PHOENIX, MOD_HOT_SCORCH,
-        MOD_SPREADING_BURN, MOD_NEST_CALL, MOD_LIVING_FLAMES, MOD_CLEAVING_PYRE, MOD_ETERNAL_FLAME,
-        MOD_LONG_ASCENSION, MOD_SWIFT_ASCENSION, MOD_SCORCHED_PATH, MOD_ENDLESS_ASCENSION, MOD_HEALING_ASHES,
+        MOD_SEARING_BLAST, MOD_EMBER_HEART, MOD_FIRESTARTER, MOD_LINGERING_HEAT, MOD_FUEL_THE_FIRE,
+        MOD_TWIN_PHOENIX, MOD_SEARING_TALON, MOD_PYROMANIAC, MOD_BLAZING_TALON, MOD_HEAT_WAVE,
+        MOD_LONG_RISE, MOD_PHOENIX_FURY, MOD_REBORN, MOD_ASHES_TO_ASHES, MOD_CINDER_STORM,
     };
 
-    // Phoenix Wake's tuning (v3). Phoenix Strike: 2 charges (Third Talon 3), 12 sec each, one at a time (twice as
-    // fast in Ascension; a critical Fireball 2 sec off). Its phoenix dives from 8 yards above the Hero at 20 yards a
-    // second onto the target: 150% of spell power to it and 60% to every other enemy within 8 yards (Broadwing: 12
-    // yards, 90%), each burning (Phoenix Burn, 30% over 6 sec); Twin Phoenix a second bird for half. Each strike: 2
-    // Phoenix Flames (4 at most). An instant Pyroblast lays Phoenix Burn; a Pyroblast on a Burning enemy 50% more.
-    // An instant Flamestrike: a Phoenix Nest (6% a second, 6 yards, 6 sec). The 6th instant (Swift Ascension 4th):
-    // Ascension, 8 sec (Long 12; Endless +1 an instant, 6 at most); Phoenix Flight 10 yards ahead, 60% to every enemy
-    // within 3 yards of its path; Rebirth 100% to every enemy within 10 yards as it ends.
-    constexpr uint8 STRIKE_CHARGES = 2, THIRD_TALON_CHARGES = 3, STRIKE_FLAMES = 2, FLAMES_MOST = 4;
-    constexpr uint8 ASCEND_AT = 6, SWIFT_ASCEND_AT = 4;
-    constexpr uint32 STRIKE_RECHARGE_MS = 12000, FIREBALL_CUT_MS = 2000, ASCENSION_MS = 8000, LONG_ASCENSION_MS = 12000;
-    constexpr uint32 ENDLESS_STEP_MS = 1000, ENDLESS_MOST_MS = 6000, HOT_SCORCH_EVERY_MS = 10000;
+    // Phoenix Wake's tuning (v4: .agents/plans/phoenix-flame-speaker; tools/sim/runes/phoenix_wake.py). Kindling
+    // (10 at most): a Fireball hit 2 (a crit 3), a Fire Blast hit 3. Fire Blast: 2 charges, 8 sec each, one at a
+    // time; a crit gives Hot Streak. A Pyroblast spends every Kindling, 10% more damage each; one at full Kindling
+    // calls the Phoenix, diving onto the target for 100% of its hit. Combustion becomes Rise of the Phoenix (2 min):
+    // 12 sec in the phoenix's form (91253: Fire spells always crit), Kindling full and never spent, Fire Blast
+    // recharging 4 times as fast, every Pyroblast calling the Phoenix; as it ends, Phoenix Wake: each enemy takes 60%
+    // of the damage the Hero dealt it in the window.
+    constexpr uint32 SPELL_COMBUSTION = 11129, SPELL_HOT_STREAK = 48108;
+    constexpr uint8 PHOENIX_KINDLING_MOST = 10, EMBER_HEART_MOST = 15, FIREBALL_KINDLING = 2;
+    constexpr uint8 FIREBALL_CRIT_KINDLING = 3, BLAST_KINDLING = 3, FUEL_KINDLING = 3, HEAT_WAVE_KINDLING = 5;
+    constexpr uint8 BLAST_CHARGES = 2, SEARING_BLAST_CHARGES = 4, RISE_RECHARGE_SPEED = 4;
+    constexpr uint32 BLAST_RECHARGE_MS = 8000, RISE_MS = 12000, LONG_RISE_MS = 18000, REBORN_CUT_MS = 10000;
+    constexpr uint32 ASHES_MORE_MS = 4000, ASHES_MOST = 3;
     constexpr uint32 PHOENIX_MAX_MS = 8000, REPATH_MS = 300, TWIN_DELAY_MS = 250;
-    constexpr uint32 SCORCH_MS = 4000, SCORCH_TICK_MS = 1000, NEST_MS = 6000, NEST_TICK_MS = 1000;
-    constexpr int32 SEARING_TALON_MS = 8000;
-    constexpr float STRIKE_POWER = 1.5f, STRIKE_SPLASH = 0.4f, BROADWING_SPLASH = 0.6f, PHOENIX_TWIN_SHARE = 0.5f;
-    constexpr float IMPACT_RADIUS = 8.0f, BROADWING_RADIUS = 12.0f, BURN_SPREAD_RADIUS = 8.0f, PYRE_RADIUS = 8.0f;
-    constexpr float PYRE_SHARE = 0.5f, SEARING_TALON_MORE = 1.25f, NEST_CALL_POWER = 0.6f, NEST_CALL_RADIUS = 8.0f;
-    constexpr float FLIGHT_POWER = 0.6f, FLIGHT_DISTANCE = 10.0f, FLIGHT_HALF_WIDTH = 3.0f, FLIGHT_SPEED = 30.0f;
-    constexpr float REBIRTH_POWER = 1.0f, REBIRTH_RADIUS = 10.0f, ASHES_PCT = 3.0f, ASHES_MOST_PCT = 30.0f;
-    constexpr float SCORCH_SHARE = 0.15f, NEST_SHARE = 0.06f, NEST_RADIUS = 6.0f;
+    constexpr int32 SEARING_TALON_MS = 8000, PHOENIX_BURN_MS = 6000;
+    constexpr float KINDLING_MORE = 0.1f, DIVE_SHARE = 1.0f, PHOENIX_TWIN_SHARE = 0.5f, PHOENIX_WAKE_SHARE = 0.6f;
+    constexpr float FURY_WAKE_SHARE = 0.9f, SEARING_TALON_MORE = 1.25f, BLAZING_TALON_SHARE = 0.4f;
+    constexpr float CINDER_STORM_SHARE = 0.6f, CINDER_STORM_RADIUS = 8.0f, FIRESTARTER_ABOVE_PCT = 80.0f;
+    constexpr float ASHES_SEEK = 30.0f;
     constexpr float PHOENIX_SPEED = 20.0f, PHOENIX_HEIGHT = 2.0f, STRIKE_REACH = 3.0f, TWIN_SCALE = 0.6f;
     constexpr float PHOENIX_DROP = 8.0f, PHOENIX_BEHIND = 2.0f, PHOENIX_SIDE = 2.0f;
-    constexpr float SCORCH_SPACING = 3.0f, SCORCH_HALF_WIDTH = 1.5f, SCORCH_REACH = 60.0f;
-    constexpr std::size_t IMPACT_TARGETS = UNCAPPED, REBIRTH_TARGETS = UNCAPPED, FLIGHT_TARGETS = UNCAPPED;
-    constexpr std::size_t SCORCH_TARGETS = UNCAPPED, NEST_TARGETS = UNCAPPED, LIVING_FLAMES_TARGETS = UNCAPPED;
-    constexpr std::size_t CLEAVE_OTHERS = UNCAPPED;
-    constexpr int32 PHOENIX_BURN_MS = 6000;
-    constexpr float PHOENIX_BURN_POWER = 0.3f, BURNING_PYROBLAST = 1.5f;
+    // Shares of the Hero's own hits (their player power in them) struck as rune damage (its rune power again):
+    // taken out first (rune_power.cpp's RUNE_DAMAGE_POWER).
+    constexpr float PHOENIX_RUNE_POWER = 2.0f;
+    // Its options. Kindling: Searing Blast (4 charges), Ember Heart (15 Kindling), Firestarter (Fireball and Fire
+    // Blast twice the Kindling on an enemy above 80% health), Lingering Heat (a Pyroblast keeps half), Fuel the Fire
+    // (a Fire Blast crit 3 more). Pyroblast: Twin Phoenix (a second bird for half), Searing Talon (the dive marks the
+    // target: Pyroblasts 25% more for 8 sec), Pyromaniac (a Pyroblast gives a Fire Blast charge back), Blazing Talon
+    // (the dive burns 40% more over 6 sec), Heat Wave (a Pyroblast crit leaves 5 Kindling). Rise: Long Rise (18 sec),
+    // Phoenix Fury (the Wake 90%), Reborn (a Pyroblast crit takes 10 sec off its cooldown), Ashes to Ashes (an enemy
+    // falling in the window: its Wake on the nearest enemy at once, the window 4 sec longer, 3 times), Cinder Storm
+    // (Pyroblasts in the window splash 60% on every enemy within 8 yards).
 
     // Astral Horizon's modifiers (its fourth rework): slot (0 Charging, 1 Barrage, 2 Arcane Power) x 5 + choice.
     enum HorizonModifier : uint8
@@ -3939,6 +4003,11 @@ namespace
             // storms on it (the rune gives all three buttons).
             { RUNE_ARCTIC_ASCENSION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_BLIZZARD } }, SPELL_RUNE_ARCTIC_ASCENSION, SPELL_ARCTIC_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Flamestrike speaks Words of Flame into the ground, Blast Wave makes them erupt, Living Bombs
+            // chain through them; Dragon's Breath becomes the Inferno Sermon (the rune gives it).
+            { RUNE_FLAME_SPEAKER, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_FLAMESTRIKE }, { SPELL_SPEAKER_BLAST_WAVE } }, SPELL_RUNE_FLAME_SPEAKER,
+              SPELL_SPEAKER_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Chain Lightning and Lightning Bolt fill the Heart, Lava Burst erupts it into a Lava Pool.
             { RUNE_MAGMA_HEART, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FLAME_SHOCK }, { SPELL_LAVA_BURST }, { SPELL_CHAIN_LIGHTNING, SPELL_LIGHTNING_BOLT } },
@@ -4485,12 +4554,8 @@ namespace
                 default: break;
             }
         if (rune == RUNE_PHOENIX_WAKE)
-            switch (modifier)
-            {
-                case MOD_HOT_SCORCH: return { { SPELL_SCORCH } };
-                case MOD_LIVING_FLAMES: return { { SPELL_LIVING_BOMB } };
-                default: return {};
-            }
+            return modifier == MOD_FIRESTARTER ? std::vector<std::vector<uint32>>{ { SPELL_FIREBALL } }
+                : std::vector<std::vector<uint32>>{};
         if (rune == RUNE_ASTRAL_HORIZON)
             switch (modifier)
             {
@@ -4692,15 +4757,14 @@ namespace
         std::array<uint8, SLOTS> Mods = {};         // 1 to 3; 0 none yet
     };
 
-    // A phoenix of Phoenix Wake, diving from above the Hero onto Phoenix Strike's target.
+    // A phoenix of Phoenix Wake, diving from above the Hero onto its target: its hit there (the Phoenix's dive, or
+    // the Wake's as Rise of the Phoenix ends).
     struct Flight
     {
         ObjectGuid Bird, Host;
-        uint32 Release = 0;                 // the strike it belongs to (Twin Phoenix's birds share one)
-        float Strike = 0.0f, Splash = 0.0f; // its hit on the target, and on each other enemy within Radius
-        float Radius = 0.0f;
+        float Strike = 0.0f;
         uint32 Born = 0, Repath = 0;
-        bool Lead = false;                  // the strike's own bird (not Twin Phoenix's second): Fire Blast's hit
+        bool Wake = false;
     };
 
     // One of Astral Convergence's Eventide fields: where, on which map, until when, its last tick (game ms) and
@@ -5063,23 +5127,14 @@ namespace
         uint32 CrownFieldMap = 0, CrownFieldUntil = 0, CrownFieldTimer = 0;
         float CrownBolt = 0.0f;                                 // the crown's power: Frostbolt's running average
 
-        // Phoenix Wake.
-        uint8 StrikeCharges = 0;                    // Phoenix Strike's (StrikeReady: its charges were set)
-        bool StrikeReady = false;
-        uint32 StrikeRecharge = 0;                  // the next charge's progress (ms)
-        uint8 Rising = 0;                           // instants toward Ascension
-        uint32 AscendUntil = 0, AscendGrown = 0;    // the form (game ms), Endless Ascension's added time
-        uint32 HotScorchAt = 0;                     // Hot Scorch's last Flame (game ms)
-        uint32 Releases = 0;
+        // Phoenix Wake: Kindling, Fire Blast's charges (BlastReady: they were set) and the next one's progress (ms),
+        // Rise of the Phoenix (game ms; RiseGrown: Ashes to Ashes' times), the damage dealt each enemy in it, the
+        // phoenixes in flight.
+        uint8 Kindling = 0, BlastCharges = 0, RiseGrown = 0;
+        bool BlastReady = false;
+        uint32 BlastRecharge = 0, RiseUntil = 0, RiseMap = 0;
+        std::map<ObjectGuid, float> RiseDealt;
         std::vector<Flight> Flights;
-        std::vector<std::pair<Position, uint32>> Scorch;    // Scorched Path's patches: where, when
-        uint32 ScorchMap = 0, ScorchTimer = 0;
-        float ScorchTick = 0.0f;
-        uint32 BurnRelease = 0;                     // the strike whose enemies burn
-        std::set<ObjectGuid> Burned;                // the enemies that strike has burnt (once each)
-        Position NestAt;                            // Phoenix Nest (NestUntil 0: none)
-        uint32 NestMap = 0, NestUntil = 0, NestTimer = 0;
-        float NestTick = 0.0f;
 
         // Astral Horizon: Astral Charge (when the last was gained), the Starbursts to come, Star Field's ground
         // (StarFieldUntil 0: none), whether Arcane Power (or Mind Unbound) was up at the last look.
@@ -5181,6 +5236,19 @@ namespace
         uint32 GuardianMap = 0, GuardianUntil = 0, GuardianSlamAt = 0;
         std::map<ObjectGuid, float> GuardianDealt;
         uint32 AscendedUntil = 0, AscendedNextStorm = 0;
+        // The Flame Speaker: its Words (oldest first; Fire and Brimstone's small ones apart), the Inferno Sermon's end
+        // (game ms).
+        struct Word
+        {
+            Position At;
+            uint32 Map = 0, Laid = 0, Until = 0, Timer = 0;
+            float Radius = 0.0f;
+            uint8 Grown = 0;
+            bool Small = false;
+        };
+        std::deque<Word> Words;
+        std::vector<std::pair<Position, uint32>> Pillars;   // Pillar of Flame's: where, until (game ms)
+        uint32 PillarMap = 0, PillarTimer = 0, SermonUntil = 0;
         // The Plaguefield: where it lies (PlagueUntil 0: none), when it was laid, its second's timer (game ms).
         Position PlagueAt;
         uint32 PlagueMap = 0, PlagueLaid = 0, PlagueUntil = 0, PlagueTimer = 0;
@@ -6524,6 +6592,7 @@ namespace
             case SPELL_ASTRAL_RUPTURE: return SPELL_ASTRAL_RUPTURE_TICK;
             case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
+            case SPELL_DRAGON_TONGUE: return SPELL_DRAGON_TONGUE_TICK;
             case SPELL_FLAME_ECHO: return SPELL_FLAME_ECHO_TICK;
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
             case SPELL_ICY_WOUND: return SPELL_ICY_WOUND_TICK;
@@ -14252,122 +14321,168 @@ namespace
         return RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_PYROBLAST);
     }
 
-    uint8 StrikeMost(Player* player)
+    uint8 KindlingMost(Player* player)
     {
-        return HasPhoenixMarker(player, MOD_THIRD_TALON) ? THIRD_TALON_CHARGES : STRIKE_CHARGES;
+        return HasPhoenixMarker(player, MOD_EMBER_HEART) ? EMBER_HEART_MOST : PHOENIX_KINDLING_MOST;
     }
 
-    bool Ascended(Player* player)
+    uint8 BlastMost(Player* player)
     {
-        uint32 until = StateOf(player).AscendUntil;
-        return until && Now() < until;
+        return HasPhoenixMarker(player, MOD_SEARING_BLAST) ? SEARING_BLAST_CHARGES : BLAST_CHARGES;
     }
 
-    // Phoenix Strike's charges shown (a stack each); with none, its button waits the time to the next one.
-    void ShowStrikeCharges(Player* player)
+    bool Risen(Player* player)
     {
         State& state = StateOf(player);
-        SetHeroStacks(player, player, SPELL_PHOENIX_CHARGES, state.StrikeCharges);
-        if (state.StrikeCharges)
+        return state.RiseUntil && Now() < state.RiseUntil;
+    }
+
+    // Kindling shown (a stack each; in Rise of the Phoenix, all of it).
+    void ShowKindling(Player* player)
+    {
+        uint8 shown = Risen(player) ? KindlingMost(player) : StateOf(player).Kindling;
+        SetHeroStacks(player, player, SPELL_PHOENIX_KINDLING, shown);
+    }
+
+    void GainKindling(Player* player, uint8 count)
+    {
+        State& state = StateOf(player);
+        state.Kindling = uint8(std::min<uint32>(KindlingMost(player), state.Kindling + count));
+        ShowKindling(player);
+    }
+
+    // Fire Blast's charges shown (a stack each); with none, its button waits the time to the next one (4 times as
+    // fast in Rise of the Phoenix).
+    void ShowBlastCharges(Player* player)
+    {
+        State& state = StateOf(player);
+        SetHeroStacks(player, player, SPELL_BLAST_CHARGES, state.BlastCharges);
+        uint32 rank = KnownRank(player, SPELL_FIRE_BLAST);
+        if (!rank)
+            return;
+        if (state.BlastCharges)
         {
-            if (player->HasSpellCooldown(SPELL_PHOENIX_STRIKE))
-                player->RemoveSpellCooldown(SPELL_PHOENIX_STRIKE, true);
+            if (player->HasSpellCooldown(rank))
+                player->RemoveSpellCooldown(rank, true);
             return;
         }
-        uint32 speed = Ascended(player) ? 2 : 1;
-        uint32 left = (STRIKE_RECHARGE_MS - std::min(STRIKE_RECHARGE_MS, state.StrikeRecharge)) / speed;
-        player->AddSpellCooldown(SPELL_PHOENIX_STRIKE, 0, left);
+        uint32 speed = Risen(player) ? RISE_RECHARGE_SPEED : 1;
+        uint32 left = (BLAST_RECHARGE_MS - std::min(BLAST_RECHARGE_MS, state.BlastRecharge)) / speed;
+        player->AddSpellCooldown(rank, 0, left);
         WorldPacket data;
-        player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, SPELL_PHOENIX_STRIKE, left);
+        player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, rank, left);
         player->SendDirectMessage(&data);
     }
 
-    // Phoenix Strike's charges set when first needed (all of them), and kept to the most the Hero can hold.
-    void ReadyStrikes(Player* player)
+    // Fire Blast's charges set when first needed (all of them), and kept to the most the Hero can hold.
+    void ReadyBlasts(Player* player)
     {
         State& state = StateOf(player);
-        if (!state.StrikeReady)
+        if (!state.BlastReady)
         {
-            state.StrikeReady = true;
-            state.StrikeCharges = StrikeMost(player);
-            state.StrikeRecharge = 0;
-            ShowStrikeCharges(player);
+            state.BlastReady = true;
+            state.BlastCharges = BlastMost(player);
+            state.BlastRecharge = 0;
+            ShowBlastCharges(player);
         }
-        else if (state.StrikeCharges > StrikeMost(player))
+        else if (state.BlastCharges > BlastMost(player))
         {
-            state.StrikeCharges = StrikeMost(player);
-            ShowStrikeCharges(player);
+            state.BlastCharges = BlastMost(player);
+            ShowBlastCharges(player);
         }
     }
 
-    // Phoenix Flames: Pyroblast and Flamestrike instant, a charge a cast (4 at most).
-    void AddFlames(Player* player, uint8 count)
+    void GainBlast(Player* player)
     {
-        Aura* flames = player->GetAura(SPELL_PHOENIX_FLAMES);
-        uint8 now = flames ? flames->GetCharges() : 0;
-        uint8 total = uint8(std::min<uint32>(FLAMES_MOST, now + count));
-        if (!flames)
-            flames = player->AddAura(SPELL_PHOENIX_FLAMES, player);
-        if (!flames)
+        State& state = StateOf(player);
+        ReadyBlasts(player);
+        if (state.BlastCharges >= BlastMost(player))
             return;
-        flames->SetCharges(total);
-        flames->RefreshDuration();
-        Trace(player, Acore::StringFormat("Phoenix Flames: {}", total));
+        if (++state.BlastCharges >= BlastMost(player))
+            state.BlastRecharge = 0;
+        ShowBlastCharges(player);
     }
 
-    // Phoenix Burn: 30% of spell power over 6 sec (renewed).
-    void LayBurn(Player* player, Unit* enemy)
+    // Firestarter: the enemy above 80% health, twice the Kindling.
+    uint8 Firestarter(Player* player, Unit* target, uint8 count)
     {
-        if (enemy->IsAlive())
-            AddDot(player, enemy, SPELL_PHOENIX_BURN, PhoenixPower(player) * PHOENIX_BURN_POWER, PHOENIX_BURN_MS);
+        return HasPhoenixMarker(player, MOD_FIRESTARTER) && target->GetHealthPct() > FIRESTARTER_ABOVE_PCT
+            ? uint8(count * 2) : count;
     }
 
-    // Phoenix Burn on an enemy a strike hit, once an enemy a strike (Twin Phoenix's birds share it).
-    void PhoenixBurn(Player* player, Unit* enemy, uint32 release)
+    // A Fireball hit: Kindling, 2 (a crit 3).
+    void PhoenixFireball(Player* player, Unit* target, bool crit)
+    {
+        GainKindling(player, Firestarter(player, target, crit ? FIREBALL_CRIT_KINDLING : FIREBALL_KINDLING));
+    }
+
+    // A Fire Blast cast: a charge spent (the button ready again while one is left).
+    void PhoenixBlastCast(Player* player)
     {
         State& state = StateOf(player);
-        if (state.BurnRelease != release)
-        {
-            state.BurnRelease = release;
-            state.Burned.clear();
-        }
-        if (state.Burned.insert(enemy->GetGUID()).second)
-            LayBurn(player, enemy);
+        ReadyBlasts(player);
+        if (state.BlastCharges)
+            --state.BlastCharges;
+        ShowBlastCharges(player);
+        Trace(player, Acore::StringFormat("Fire Blast: {} charge(s) left", state.BlastCharges));
+    }
+
+    // A Fire Blast hit: 3 Kindling; a crit, Hot Streak (Fuel the Fire: 3 Kindling more).
+    void PhoenixBlastHit(Player* player, Unit* target, bool crit)
+    {
+        uint8 count = BLAST_KINDLING;
+        if (crit && HasPhoenixMarker(player, MOD_FUEL_THE_FIRE))
+            count += FUEL_KINDLING;
+        GainKindling(player, Firestarter(player, target, count));
+        if (crit)
+            player->CastSpell(player, SPELL_HOT_STREAK, true);
+    }
+
+    // The Kindling a Pyroblast cast spends (all of it; Lingering Heat keeps half), and its more: 6% a Kindling. In
+    // Rise of the Phoenix, all of it, none spent.
+    uint8 SpendKindling(Player* player)
+    {
+        State& state = StateOf(player);
+        if (Risen(player))
+            return KindlingMost(player);
+        uint8 spent = state.Kindling;
+        state.Kindling = HasPhoenixMarker(player, MOD_LINGERING_HEAT) ? uint8(spent / 2) : 0;
+        ShowKindling(player);
+        return spent;
+    }
+
+    float KindlingMore(uint8 spent)
+    {
+        return 1.0f + KINDLING_MORE * float(spent);
     }
 
     void DuelistStrike(Player* player, uint32 firstRank);
     void CatFireBlast(Player* player, Unit* target, float fallenLeft, int32 fallenMs);
     void TrapperHit(Player* player, Unit* target, uint32 first, bool fresh);
+    void GrantAbility(Player* player, uint32 taught, uint32 base, bool on);
 
-    // A phoenix reaches its target: its hit there, the splash on every other enemy within 8 yards (Broadwing 12),
-    // each burning. The strike's own bird's hit is Fire Blast's (Phoenix Strike stands in for it): the Shattered
-    // Sun's Sear, the Duelist's Loaded Powder, Ember's Wrath's ignition.
+    // A phoenix reaches its target: the dive (Searing Talon's mark, Blazing Talon's burn), or the Wake.
     void PhoenixImpact(Player* player, Flight const& flight, Unit* host)
     {
-        if (flight.Lead)
-        {
-            StrikeAs(player, host, SPELL_PHOENIX_FLIGHT, flight.Strike, SPELL_FIRE_BLAST);
-            if (player->HasAura(SPELL_RUNE_SHATTERED_SUN))
-                SunHit(player, host, SPELL_FIRE_BLAST, flight.Strike);
-            if (player->HasAura(SPELL_RUNE_DUELIST))
-                DuelistStrike(player, SPELL_FIRE_BLAST);
-            if (player->HasAura(SPELL_RUNE_EMBERS_WRATH) && host->IsAlive())
-                CatFireBlast(player, host, 0.0f, 0);
-        }
-        else
-            Strike(player, host, SPELL_PHOENIX_FLIGHT, flight.Strike);
-        PhoenixBurn(player, host, flight.Release);
-        for (Unit* enemy : EnemiesAround(player, host, flight.Radius))
-            if (enemy != host)
-            {
-                Strike(player, enemy, SPELL_PHOENIX_FLIGHT, flight.Splash);
-                PhoenixBurn(player, enemy, flight.Release);
-            }
         host->CastSpell(host, SPELL_REBIRTH_LOOK, true);
+        if (flight.Strike <= 0.0f)
+            return;
+        if (flight.Wake)
+        {
+            Strike(player, host, SPELL_PHOENIX_WAKE_BURST, flight.Strike);
+            return;
+        }
+        Strike(player, host, SPELL_PHOENIX_DIVE, flight.Strike);
+        if (!host->IsAlive())
+            return;
+        if (HasPhoenixMarker(player, MOD_SEARING_TALON))
+            Lasting(player, host, SPELL_SEARING_TALON, SEARING_TALON_MS);
+        if (HasPhoenixMarker(player, MOD_BLAZING_TALON))
+            AddDot(player, host, SPELL_PHOENIX_BURN, flight.Strike * BLAZING_TALON_SHARE, PHOENIX_BURN_MS);
     }
 
     // One phoenix set diving from above and behind the Hero (side: its offset to their right) onto the target.
-    void LaunchPhoenix(Player* player, Unit* host, uint32 release, float share, float side)
+    void LaunchPhoenix(Player* player, Unit* host, float strike, bool wake, float side, bool small)
     {
         State& state = StateOf(player);
         float facing = player->GetAngle(host);
@@ -14378,306 +14493,162 @@ namespace
         TempSummon* bird = SummonFlier(player, NPC_RUNE_PHOENIX, at, PHOENIX_MAX_MS, SPELL_PHOENIX_FORM);
         if (!bird)
             return;
-        if (share < 1.0f)
+        if (small)
             bird->SetObjectScale(bird->GetObjectScale() * TWIN_SCALE);
-        bool broad = HasPhoenixMarker(player, MOD_BROADWING);
-        float power = PhoenixPower(player);
         Flight flight;
         flight.Bird = bird->GetGUID();
         flight.Host = host->GetGUID();
-        flight.Release = release;
-        flight.Strike = power * STRIKE_POWER * share;
-        flight.Splash = power * STRIKE_POWER * (broad ? BROADWING_SPLASH : STRIKE_SPLASH) * share;
-        flight.Radius = broad ? BROADWING_RADIUS : IMPACT_RADIUS;
-        flight.Lead = share >= 1.0f;
+        flight.Strike = strike;
+        flight.Wake = wake;
         flight.Born = Now();
         state.Flights.push_back(flight);
     }
 
-    // Phoenix Strike on its target: a charge spent, the phoenix (Twin Phoenix: a second, a quarter second later, for
-    // half), 2 Phoenix Flames, Searing Talon's mark.
-    void PhoenixStrike(Player* player, Unit* target)
+    // The Phoenix called by a Pyroblast that dealt dealt: it dives for 100% of it (Twin Phoenix: a second, a quarter
+    // second later, for half of that).
+    void CallPhoenix(Player* player, Unit* target, float dealt)
     {
-        State& state = StateOf(player);
-        ReadyStrikes(player);
-        if (state.StrikeCharges)
-            --state.StrikeCharges;
-        ShowStrikeCharges(player);
-        uint32 release = ++state.Releases;
-        LaunchPhoenix(player, target, release, 1.0f, 0.0f);
+        float dive = dealt * DIVE_SHARE / PHOENIX_RUNE_POWER;
+        LaunchPhoenix(player, target, dive, false, 0.0f, false);
         if (HasPhoenixMarker(player, MOD_TWIN_PHOENIX))
         {
             ObjectGuid guid = target->GetGUID();
-            player->m_Events.AddEventAtOffset([player, guid, release]()
+            player->m_Events.AddEventAtOffset([player, guid, dive]()
             {
                 Unit* host = ObjectAccessor::GetUnit(*player, guid);
                 if (player->IsInWorld() && player->IsAlive() && Hostile(player, host))
-                    LaunchPhoenix(player, host, release, PHOENIX_TWIN_SHARE, PHOENIX_SIDE);
+                    LaunchPhoenix(player, host, dive * PHOENIX_TWIN_SHARE, false, PHOENIX_SIDE, true);
             }, Milliseconds(TWIN_DELAY_MS));
         }
-        AddFlames(player, STRIKE_FLAMES);
-        if (HasPhoenixMarker(player, MOD_SEARING_TALON) && target->IsAlive())
-            Lasting(player, target, SPELL_SEARING_TALON, SEARING_TALON_MS);
-        Trace(player, Acore::StringFormat("Phoenix Strike on {}: {} charge(s) left", target->GetName(),
-            state.StrikeCharges));
+        Trace(player, Acore::StringFormat("the Phoenix called on {}", target->GetName()));
     }
 
-    // Phoenix Nest (an instant Flamestrike's): 6% of spell power a second to every enemy in it, 6 sec.
-    void PlaceNest(Player* player, Position const& at)
+    // A Pyroblast's direct hit, the Kindling it spent: one at full Kindling (in Rise of the Phoenix, any) calls the
+    // Phoenix; Pyromaniac's charge back, Heat Wave's Kindling, Reborn's cooldown, Cinder Storm's splash.
+    void PhoenixPyroblast(Player* player, Unit* target, float dealt, bool crit, uint8 spent)
     {
-        State& state = StateOf(player);
-        float z = at.GetPositionZ();
-        player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
-        state.NestAt.Relocate(at.GetPositionX(), at.GetPositionY(), z);
-        state.NestMap = player->GetMapId();
-        state.NestUntil = Now() + NEST_MS;
-        state.NestTimer = 0;
-        state.NestTick = PhoenixPower(player) * NEST_SHARE;
-        PlaceDecals(player, SPELL_PHOENIX_NEST, { state.NestAt });
-    }
-
-    // Ascension: the Hero becomes the phoenix (8 sec, Long Ascension 12); Fireball becomes Phoenix Flight.
-    void Ascend(Player* player)
-    {
-        State& state = StateOf(player);
-        uint32 ms = HasPhoenixMarker(player, MOD_LONG_ASCENSION) ? LONG_ASCENSION_MS : ASCENSION_MS;
-        state.Rising = 0;
-        state.AscendUntil = Now() + ms;
-        state.AscendGrown = 0;
-        SetHeroStacks(player, player, SPELL_RISING_PHOENIX, 0);
-        SetHeroStacks(player, player, SPELL_ASCENSION, 1, int32(ms));
-        LegendaryRunes::ReplaceAbility(player, SPELL_PHOENIX_DASH, { SPELL_FIREBALL }, true);
-        ShowStrikeCharges(player);
-        Trace(player, Acore::StringFormat("Ascension: {} sec", ms / 1000));
-    }
-
-    // The form's end: Fireball again, and Rebirth (rebirth false: unbound or gone, no burst).
-    void EndAscension(Player* player, bool rebirth)
-    {
-        State& state = StateOf(player);
-        if (!state.AscendUntil)
-            return;
-        state.AscendUntil = 0;
-        player->RemoveAurasDueToSpell(SPELL_ASCENSION);
-        LegendaryRunes::ReplaceAbility(player, SPELL_PHOENIX_DASH, { SPELL_FIREBALL }, false);
-        ShowStrikeCharges(player);
-        if (!rebirth || !player->IsAlive())
-            return;
-        std::vector<Unit*> enemies = EnemiesAround(player, player, REBIRTH_RADIUS);
-        player->CastSpell(player, SPELL_REBIRTH_LOOK, true);
-        float burst = PhoenixPower(player) * REBIRTH_POWER;
-        std::size_t struck = 0;
-        for (Unit* enemy : enemies)
-            if (struck++ < REBIRTH_TARGETS)
-                Strike(player, enemy, SPELL_REBIRTH, burst);
-        if (HasPhoenixMarker(player, MOD_HEALING_ASHES) && struck)
-            Mend(player, player, SPELL_HEALING_FLAME, float(player->GetMaxHealth())
-                * std::min(ASHES_MOST_PCT, ASHES_PCT * float(struck)) / 100.0f);
-    }
-
-    // An instant Pyroblast or Flamestrike: toward Ascension (the 6th, Swift Ascension the 4th); in the form,
-    // Endless Ascension's second more.
-    void PhoenixInstant(Player* player)
-    {
-        State& state = StateOf(player);
-        if (Ascended(player))
-        {
-            if (HasPhoenixMarker(player, MOD_ENDLESS_ASCENSION) && state.AscendGrown < ENDLESS_MOST_MS)
-            {
-                state.AscendGrown += ENDLESS_STEP_MS;
-                state.AscendUntil += ENDLESS_STEP_MS;
-                if (Aura* form = player->GetAura(SPELL_ASCENSION))
-                {
-                    form->SetMaxDuration(form->GetDuration() + int32(ENDLESS_STEP_MS));
-                    form->SetDuration(form->GetDuration() + int32(ENDLESS_STEP_MS));
-                }
-            }
-            return;
-        }
-        uint8 at = HasPhoenixMarker(player, MOD_SWIFT_ASCENSION) ? SWIFT_ASCEND_AT : ASCEND_AT;
-        if (++state.Rising >= at)
-            Ascend(player);
-        else
-            SetHeroStacks(player, player, SPELL_RISING_PHOENIX, state.Rising);
-    }
-
-    // Living Flames: the Hero's Living Bomb (their best rank) on the enemy.
-    void LivingFlame(Player* player, Unit* enemy)
-    {
-        if (uint32 rank = KnownRank(player, SPELL_LIVING_BOMB); rank && enemy->IsAlive())
-            player->CastSpell(enemy, rank, true);
-    }
-
-    // A Pyroblast's direct hit: an instant one lays Phoenix Burn (Spreading Burn: on every enemy within 8 yards),
-    // Cleaving Pyre's 2 others for half, Living Flames' bomb, Eternal Flame's Flame back on a crit; toward Ascension.
-    void PhoenixPyroblast(Player* player, Unit* target, float dealt, bool crit, bool instant)
-    {
-        if (!instant)
-            return;
-        LayBurn(player, target);
-        if (HasPhoenixMarker(player, MOD_SPREADING_BURN))
-            for (Unit* enemy : EnemiesAround(player, target, BURN_SPREAD_RADIUS))
+        bool risen = Risen(player);
+        if (dealt > 0.0f && (risen || spent >= KindlingMost(player)))
+            CallPhoenix(player, target, dealt);
+        if (HasPhoenixMarker(player, MOD_PYROMANIAC))
+            GainBlast(player);
+        if (crit && HasPhoenixMarker(player, MOD_HEAT_WAVE) && !risen)
+            GainKindling(player, HEAT_WAVE_KINDLING);
+        if (crit && HasPhoenixMarker(player, MOD_REBORN) && player->GetSpellCooldownDelay(SPELL_RISE_OF_THE_PHOENIX))
+            player->ModifySpellCooldown(SPELL_RISE_OF_THE_PHOENIX, -int32(REBORN_CUT_MS));
+        if (risen && dealt > 0.0f && HasPhoenixMarker(player, MOD_CINDER_STORM))
+            for (Unit* enemy : EnemiesAround(player, target, CINDER_STORM_RADIUS))
                 if (enemy != target)
-                    LayBurn(player, enemy);
-        if (HasPhoenixMarker(player, MOD_CLEAVING_PYRE) && dealt > 0.0f)
-        {
-            std::size_t cleaved = 0;
-            for (Unit* enemy : EnemiesAround(player, target, PYRE_RADIUS))
-                if (enemy != target && cleaved++ < CLEAVE_OTHERS)
-                    Strike(player, enemy, SPELL_CLEAVING_PYRE, dealt * PYRE_SHARE);
-        }
-        if (HasPhoenixMarker(player, MOD_LIVING_FLAMES))
-            LivingFlame(player, target);
-        if (crit && HasPhoenixMarker(player, MOD_ETERNAL_FLAME))
-            AddFlames(player, 1);
-        PhoenixInstant(player);
+                    Strike(player, enemy, SPELL_CINDER_STORM, dealt * CINDER_STORM_SHARE / PHOENIX_RUNE_POWER);
     }
 
-    // An instant Flamestrike: a Phoenix Nest where it lands; Living Flames' bombs on every enemy in it.
-    void PhoenixFlamestrike(Player* player, Position const& at)
-    {
-        PlaceNest(player, at);
-        if (HasPhoenixMarker(player, MOD_LIVING_FLAMES))
-            for (Unit* enemy : EnemiesIn(player, Circle(at, NEST_CALL_RADIUS), LIVING_FLAMES_TARGETS))
-                LivingFlame(player, enemy);
-        PhoenixInstant(player);
-    }
-
-    // Scorch (Hot Scorch): a Phoenix Flame, once every 10 sec.
-    void PhoenixScorch(Player* player)
+    // Rise of the Phoenix: the form for 12 sec (Long Rise 18), Kindling full.
+    void RiseOfThePhoenix(Player* player)
     {
         State& state = StateOf(player);
-        if (!HasPhoenixMarker(player, MOD_HOT_SCORCH) || (state.HotScorchAt && Now() - state.HotScorchAt
-            < HOT_SCORCH_EVERY_MS))
+        uint32 ms = HasPhoenixMarker(player, MOD_LONG_RISE) ? LONG_RISE_MS : RISE_MS;
+        state.RiseUntil = Now() + ms;
+        state.RiseMap = player->GetMapId();
+        state.RiseGrown = 0;
+        state.RiseDealt.clear();
+        SetHeroStacks(player, player, SPELL_RISE_FORM, 1, int32(ms));
+        ShowKindling(player);
+        ShowBlastCharges(player);
+        Trace(player, Acore::StringFormat("Rise of the Phoenix: {} sec", ms / 1000));
+    }
+
+    // What the Hero deals an enemy in Rise of the Phoenix, for the Wake.
+    void PhoenixDealt(Player* player, Unit* victim, uint32 damage)
+    {
+        State& state = StateOf(player);
+        if (!Risen(player) || victim->GetMapId() != state.RiseMap)
             return;
-        state.HotScorchAt = Now();
-        AddFlames(player, 1);
+        state.RiseDealt[victim->GetGUID()] += DungeonScaling::Unscaled(victim, player, float(damage));
     }
 
-    // A critical Fireball: Phoenix Strike's next charge 2 sec sooner.
-    void PhoenixFireball(Player* player)
+    // The Wake's hit on an enemy that took dealt: 25% of it (Phoenix Fury 40%).
+    float WakeOf(Player* player, float dealt)
     {
-        State& state = StateOf(player);
-        ReadyStrikes(player);
-        if (state.StrikeCharges >= StrikeMost(player))
-            return;
-        state.StrikeRecharge += FIREBALL_CUT_MS;
-        Trace(player, "Fireball crit: Phoenix Strike 2 sec sooner");
+        return dealt * (HasPhoenixMarker(player, MOD_PHOENIX_FURY) ? FURY_WAKE_SHARE : PHOENIX_WAKE_SHARE)
+            / PHOENIX_RUNE_POWER;
     }
 
-    // Phoenix Flight (Fireball's place in the form): a surge 10 yards ahead, 60% of spell power to every enemy within
-    // 3 yards of its path (the first one's hit Fireball's: Kindling Dawn, the Shattered Sun's Sear); Scorched Path's
-    // burning ground along it; Healing Ashes 3% of the Hero's health.
-    void PhoenixDash(Player* player)
+    // Ashes to Ashes: the fallen enemies' Wakes on the nearest enemy to each at once, the window 4 sec longer (3
+    // times); without it their Wakes are lost.
+    void RiseFallen(Player* player)
     {
         State& state = StateOf(player);
-        Position from = player->GetPosition();
-        Position to = player->GetFirstCollisionPosition(FLIGHT_DISTANCE, 0.0f);
-        Shape path;
-        path.From = from;
-        path.To = to;
-        path.HalfWidth = FLIGHT_HALF_WIDTH;
-        float hit = PhoenixPower(player) * FLIGHT_POWER;
-        Unit* first = nullptr;
-        for (Unit* enemy : EnemiesIn(player, path, FLIGHT_TARGETS))
+        for (auto it = state.RiseDealt.begin(); it != state.RiseDealt.end();)
         {
-            if (first)
+            Unit* enemy = ObjectAccessor::GetUnit(*player, it->first);
+            if (enemy && enemy->IsAlive() && enemy->IsInMap(player))
             {
-                Strike(player, enemy, SPELL_PHOENIX_FLIGHT, hit);
+                ++it;
                 continue;
             }
-            first = enemy;
-            StrikeAs(player, enemy, SPELL_PHOENIX_FLIGHT, hit, SPELL_FIREBALL);
-        }
-        if (first && player->HasAura(SPELL_RUNE_SHATTERED_SUN))
-            SunHit(player, first, SPELL_FIREBALL, hit);
-        if (HasPhoenixMarker(player, MOD_SCORCHED_PATH))
-        {
-            state.ScorchTick = PhoenixPower(player) * SCORCH_SHARE;
-            state.ScorchMap = player->GetMapId();
-            float length = from.GetExactDist2d(&to);
-            for (float along = 0.0f; along <= length; along += SCORCH_SPACING)
+            if (enemy && HasPhoenixMarker(player, MOD_ASHES_TO_ASHES))
             {
-                Position ground = Toward(from, from.GetAbsoluteAngle(&to), along);
-                float z = to.GetPositionZ();
-                player->UpdateGroundPositionZ(ground.GetPositionX(), ground.GetPositionY(), z);
-                ground.m_positionZ = z;
-                state.Scorch.emplace_back(ground, Now());
-                player->CastSpell(ground.GetPositionX(), ground.GetPositionY(), z, SPELL_SCORCHED_EARTH, true);
-            }
-        }
-        if (HasPhoenixMarker(player, MOD_HEALING_ASHES))
-            Mend(player, player, SPELL_HEALING_FLAME, float(player->GetMaxHealth()) * ASHES_PCT / 100.0f);
-        player->GetMotionMaster()->MoveCharge(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), FLIGHT_SPEED);
-    }
-
-    // Phoenix Nest's ticks: 6% of spell power each second to every enemy in it, for 6 sec; Nest Call: as it ends,
-    // a burst of 60% of spell power to every enemy within 8 yards.
-    void NestTick(Player* player, uint32 diff)
-    {
-        State& state = StateOf(player);
-        if (!state.NestUntil)
-            return;
-        if (Now() >= state.NestUntil || state.NestMap != player->GetMapId())
-        {
-            bool called = state.NestMap == player->GetMapId() && HasPhoenixMarker(player, MOD_NEST_CALL);
-            state.NestUntil = 0;
-            player->RemoveDynObject(SPELL_PHOENIX_NEST);
-            if (!called)
-                return;
-            std::vector<Unit*> enemies = EnemiesIn(player, Circle(state.NestAt, NEST_CALL_RADIUS), NEST_TARGETS);
-            if (!enemies.empty())
-                enemies.front()->CastSpell(enemies.front(), SPELL_REBIRTH_LOOK, true);
-            for (Unit* enemy : enemies)
-                Strike(player, enemy, SPELL_NEST_CALL, PhoenixPower(player) * NEST_CALL_POWER);
-            return;
-        }
-        state.NestTimer += diff;
-        if (state.NestTimer < NEST_TICK_MS)
-            return;
-        state.NestTimer -= NEST_TICK_MS;
-        for (Unit* enemy : EnemiesIn(player, Circle(state.NestAt, NEST_RADIUS), NEST_TARGETS))
-            Strike(player, enemy, SPELL_PHOENIX_NEST_TICK, state.NestTick);
-    }
-
-    // Scorched Path's ground: a tick a second (15% of spell power) to every enemy on it, once however many patches
-    // they stand on.
-    void ScorchTick(Player* player, uint32 diff)
-    {
-        State& state = StateOf(player);
-        uint32 now = Now();
-        state.Scorch.erase(std::remove_if(state.Scorch.begin(), state.Scorch.end(),
-            [now](std::pair<Position, uint32> const& patch) { return now - patch.second >= SCORCH_MS; }),
-            state.Scorch.end());
-        if (state.Scorch.empty() || player->GetMapId() != state.ScorchMap)
-        {
-            state.Scorch.clear();
-            state.ScorchTimer = 0;
-            return;
-        }
-        state.ScorchTimer += diff;
-        if (state.ScorchTimer < SCORCH_TICK_MS)
-            return;
-        state.ScorchTimer = 0;
-        std::size_t burnt = 0;
-        for (Unit* enemy : EnemiesAround(player, player, SCORCH_REACH))
-        {
-            if (burnt >= SCORCH_TARGETS)
-                break;
-            float reach = SCORCH_HALF_WIDTH + enemy->GetCombatReach() * 0.5f;
-            if (std::any_of(state.Scorch.begin(), state.Scorch.end(), [enemy, reach](auto const& patch)
+                std::vector<Unit*> near = EnemiesAround(player, enemy, ASHES_SEEK);
+                if (!near.empty())
                 {
-                    return enemy->GetExactDist2d(&patch.first) <= reach;
-                }))
-            {
-                Strike(player, enemy, SPELL_SCORCHED_EARTH_TICK, state.ScorchTick);
-                ++burnt;
+                    LaunchPhoenix(player, near.front(), WakeOf(player, it->second), true, 0.0f, false);
+                    if (state.RiseGrown < ASHES_MOST)
+                    {
+                        ++state.RiseGrown;
+                        state.RiseUntil += ASHES_MORE_MS;
+                        if (Aura* form = player->GetAura(SPELL_RISE_FORM))
+                        {
+                            form->SetMaxDuration(form->GetDuration() + int32(ASHES_MORE_MS));
+                            form->SetDuration(form->GetDuration() + int32(ASHES_MORE_MS));
+                        }
+                    }
+                }
             }
+            it = state.RiseDealt.erase(it);
+        }
+    }
+
+    // Rise of the Phoenix ends (wake false: unbound or gone, no Wake): the Phoenix dives through the enemy that took
+    // the most, the Wake on it, and every other enemy takes its own Wake at once.
+    void EndRise(Player* player, bool wake)
+    {
+        State& state = StateOf(player);
+        if (!state.RiseUntil)
+            return;
+        state.RiseUntil = 0;
+        player->RemoveAurasDueToSpell(SPELL_RISE_FORM);
+        std::map<ObjectGuid, float> dealt;
+        dealt.swap(state.RiseDealt);
+        ShowKindling(player);
+        ShowBlastCharges(player);
+        if (!wake || !player->IsAlive() || state.RiseMap != player->GetMapId())
+            return;
+        Unit* top = nullptr;
+        float most = 0.0f;
+        for (auto const& [guid, amount] : dealt)
+        {
+            Unit* enemy = ObjectAccessor::GetUnit(*player, guid);
+            if (!Hostile(player, enemy) || !enemy->IsInMap(player) || amount <= 0.0f)
+                continue;
+            if (amount > most)
+            {
+                if (top)
+                    Strike(player, top, SPELL_PHOENIX_WAKE_BURST, WakeOf(player, most));
+                top = enemy;
+                most = amount;
+            }
+            else
+                Strike(player, enemy, SPELL_PHOENIX_WAKE_BURST, WakeOf(player, amount));
+        }
+        if (top)
+        {
+            LaunchPhoenix(player, top, WakeOf(player, most), true, 0.0f, false);
+            Trace(player, Acore::StringFormat("Phoenix Wake on {}: {:.0f}", top->GetName(), WakeOf(player, most)));
         }
     }
 
     // The phoenixes in flight: each dives onto its target (its course renewed every 0.3 sec: the target moves) and
-    // strikes it; its target fallen, it still dives onto the body and splashes about it; gone, it fades.
+    // strikes it; its target fallen or gone, it fades.
     void FlightTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -14715,45 +14686,57 @@ namespace
         }
     }
 
-    // Phoenix Wake's second: Phoenix Strike's charges come back one at a time (twice as fast in the form), the form
-    // ends, the phoenixes fly, the ground burns.
+    // Phoenix Wake's second: Fire Blast's charges come back one at a time (4 times as fast in Rise of the Phoenix),
+    // the window ends (its fallen first), the phoenixes fly.
     void PhoenixTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
         if (player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
         {
-            ReadyStrikes(player);
-            uint8 most = StrikeMost(player);
-            if (state.StrikeCharges < most)
+            ReadyBlasts(player);
+            uint8 most = BlastMost(player);
+            if (state.BlastCharges < most)
             {
-                state.StrikeRecharge += diff * (Ascended(player) ? 2 : 1);
-                if (state.StrikeRecharge >= STRIKE_RECHARGE_MS)
+                state.BlastRecharge += diff * (Risen(player) ? RISE_RECHARGE_SPEED : 1);
+                if (state.BlastRecharge >= BLAST_RECHARGE_MS)
                 {
-                    state.StrikeRecharge -= STRIKE_RECHARGE_MS;
-                    ++state.StrikeCharges;
-                    if (state.StrikeCharges >= most)
-                        state.StrikeRecharge = 0;
-                    ShowStrikeCharges(player);
+                    state.BlastRecharge -= BLAST_RECHARGE_MS;
+                    ++state.BlastCharges;
+                    if (state.BlastCharges >= most)
+                        state.BlastRecharge = 0;
+                    ShowBlastCharges(player);
                 }
             }
-            if (state.AscendUntil && Now() >= state.AscendUntil)
-                EndAscension(player, true);
+            if (state.RiseUntil)
+            {
+                RiseFallen(player);
+                if (Now() >= state.RiseUntil || state.RiseMap != player->GetMapId())
+                    EndRise(player, true);
+            }
         }
-        else if (state.AscendUntil)
-            EndAscension(player, false);
+        else if (state.RiseUntil)
+            EndRise(player, false);
         FlightTick(player, diff);
-        ScorchTick(player, diff);
-        NestTick(player, diff);
     }
 
-    // Phoenix Wake teaches Phoenix Strike in Fire Blast's place while it is bound; unbound, it goes (and the form).
+    // Phoenix Wake: Rise of the Phoenix in Combustion's place (taught without it); v3's Phoenix Strike and Phoenix
+    // Flight go from everyone, Fire Blast and Fireball back on their bars. Unbound: Fire Blast's own cooldown again.
     void TeachPhoenix(Player* player, bool bound)
     {
-        LegendaryRunes::ReplaceAbility(player, SPELL_PHOENIX_STRIKE, { SPELL_FIRE_BLAST }, bound);
+        LegendaryRunes::ReplaceAbility(player, SPELL_PHOENIX_STRIKE, { SPELL_FIRE_BLAST }, false);
+        LegendaryRunes::ReplaceAbility(player, SPELL_PHOENIX_DASH, { SPELL_FIREBALL }, false);
+        GrantAbility(player, SPELL_RISE_OF_THE_PHOENIX, SPELL_COMBUSTION, bound);
         if (!bound)
         {
-            EndAscension(player, false);
-            LegendaryRunes::ReplaceAbility(player, SPELL_PHOENIX_DASH, { SPELL_FIREBALL }, false);
+            EndRise(player, false);
+            State& state = StateOf(player);
+            if (state.BlastReady)
+            {
+                state.BlastReady = false;
+                player->RemoveAurasDueToSpell(SPELL_BLAST_CHARGES);
+                if (uint32 rank = KnownRank(player, SPELL_FIRE_BLAST); rank && player->HasSpellCooldown(rank))
+                    player->RemoveSpellCooldown(rank, true);
+            }
         }
     }
 
@@ -14763,17 +14746,11 @@ namespace
         for (Flight const& flight : state.Flights)
             Dismiss(player, flight.Bird);
         state.Flights.clear();
-        state.Scorch.clear();
-        player->RemoveDynObject(SPELL_SCORCHED_EARTH);
-        state.NestUntil = 0;
-        player->RemoveDynObject(SPELL_PHOENIX_NEST);
-        EndAscension(player, false);
-        state.Rising = 0;
-        state.StrikeReady = false;
-        for (uint32 spell : { SPELL_PHOENIX_CHARGES, SPELL_PHOENIX_FLAMES, SPELL_RISING_PHOENIX, SPELL_ASCENSION })
+        EndRise(player, false);
+        state.Kindling = 0;
+        state.BlastReady = false;
+        for (uint32 spell : { SPELL_BLAST_CHARGES, SPELL_PHOENIX_KINDLING, SPELL_RISE_FORM })
             player->RemoveAurasDueToSpell(spell);
-        if (player->HasSpellCooldown(SPELL_PHOENIX_STRIKE))
-            player->RemoveSpellCooldown(SPELL_PHOENIX_STRIKE, true);
     }
 
     // ---- Astral Horizon ----------------------------------------------------------------------------------------
@@ -17851,7 +17828,7 @@ namespace
     {
         State& state = StateOf(player);
         for (uint32 spell : { SPELL_PRESSURE, SPELL_MIND_UNBOUND, SPELL_OVERDRAW, SPELL_DEEP_FOCUS,
-                              SPELL_CROWN_SPLINTERS, SPELL_COLD_FRONT, SPELL_PHOENIX_FLAMES, SPELL_RISING_PHOENIX })
+                              SPELL_CROWN_SPLINTERS, SPELL_COLD_FRONT })
             player->RemoveAurasDueToSpell(spell);
         for (uint8 i = 0; i < CROWN_SPLINTERS; ++i)
             player->RemoveAurasDueToSpell(SPELL_CROWN_ICICLE_FIRST + i);
@@ -21729,6 +21706,353 @@ namespace
             ClearArctic(player);
     }
 
+    // ---- The Flame Speaker -------------------------------------------------------------------------------------
+
+    bool HasSpeakerMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_SPEAKER_MODIFIER_FIRST, modifier);
+    }
+
+    float SpeakerPower(Player* player)
+    {
+        return RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_FLAMESTRIKE);
+    }
+
+    bool Sermon(Player* player)
+    {
+        uint32 until = StateOf(player).SermonUntil;
+        return until && Now() < until;
+    }
+
+    std::size_t WordsMost(Player* player)
+    {
+        return HasSpeakerMarker(player, MOD_SPEAKER_FOURTH_WORD) ? FOURTH_WORDS_MOST : WORDS_MOST;
+    }
+
+    // The Words' looks: every Word on the Hero's map (laid again whenever one comes or goes).
+    void ShowWords(Player* player)
+    {
+        std::vector<Position> points;
+        for (State::Word const& word : StateOf(player).Words)
+            if (word.Map == player->GetMapId())
+                points.push_back(word.At);
+        PlaceDecals(player, SPELL_WORD_OF_FLAME, points);
+    }
+
+    void Erupt(Player* player, State::Word const& word, float share);
+
+    // A Word of Flame laid at at (small: Fire and Brimstone's): the oldest of its kind goes past the most (Last
+    // Words: erupting as it goes, for half).
+    void LayWord(Player* player, Position const& at, bool small)
+    {
+        State& state = StateOf(player);
+        State::Word word;
+        float z = at.GetPositionZ();
+        player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
+        word.At.Relocate(at.GetPositionX(), at.GetPositionY(), z);
+        word.Map = player->GetMapId();
+        word.Laid = Now();
+        word.Small = small;
+        if (small)
+        {
+            word.Radius = SMALL_WORD_RADIUS;
+            word.Until = word.Laid + SMALL_WORD_MS;
+        }
+        else
+        {
+            word.Radius = HasSpeakerMarker(player, MOD_SPEAKER_WIDE_WORDS) ? WIDE_WORD_RADIUS : WORD_RADIUS;
+            word.Until = word.Laid + WORD_MS;
+        }
+        std::size_t most = small ? SMALL_WORDS_MOST : WordsMost(player);
+        std::size_t kind = std::count_if(state.Words.begin(), state.Words.end(),
+            [small](State::Word const& other) { return other.Small == small; });
+        if (kind >= most)
+        {
+            auto oldest = std::find_if(state.Words.begin(), state.Words.end(),
+                [small](State::Word const& other) { return other.Small == small; });
+            if (oldest != state.Words.end())
+            {
+                if (!small && HasSpeakerMarker(player, MOD_SPEAKER_LAST_WORDS) && oldest->Map == player->GetMapId())
+                    Erupt(player, *oldest, LAST_WORDS_SHARE);
+                state.Words.erase(oldest);
+            }
+        }
+        state.Words.push_back(word);
+        ShowWords(player);
+        Trace(player, Acore::StringFormat("Word of Flame laid ({} yards)", word.Radius));
+    }
+
+    std::vector<Unit*> InWord(Player* player, State::Word const& word)
+    {
+        return EnemiesIn(player, Circle(word.At, word.Radius), UNCAPPED);
+    }
+
+    // The enemy stands in one of the Hero's Words.
+    bool InAnyWord(Player* player, Unit* enemy)
+    {
+        for (State::Word const& word : StateOf(player).Words)
+            if (word.Map == player->GetMapId()
+                && enemy->GetExactDist2d(&word.At) <= word.Radius + enemy->GetCombatReach() * 0.5f)
+                return true;
+        return false;
+    }
+
+    bool HasSpeakerBomb(Player* player, Unit* enemy)
+    {
+        return enemy->GetAuraOfRankedSpell(SPELL_LIVING_BOMB, player->GetGUID()) != nullptr;
+    }
+
+    // The Hero's Living Bombs ticking now.
+    std::size_t SpeakerBombs(Player* player)
+    {
+        std::size_t bombs = 0;
+        for (Unit* enemy : EnemiesAround(player, player, SPEAK_RANGE + 20.0f))
+            if (HasSpeakerBomb(player, enemy))
+                ++bombs;
+        return bombs;
+    }
+
+    // The Hero's Living Bomb (their best rank) on the enemy, while they have fewer than 6.
+    bool PlantBomb(Player* player, Unit* enemy)
+    {
+        uint32 rank = KnownRank(player, SPELL_LIVING_BOMB);
+        if (!rank || !enemy->IsAlive() || HasSpeakerBomb(player, enemy) || SpeakerBombs(player) >= SPEAKER_BOMBS_MOST)
+            return false;
+        player->CastSpell(enemy, rank, true);
+        return true;
+    }
+
+    // A Word erupts (share: Chain Eruption's half, Final Word's): 120% of spell power to every enemy in it (Molten
+    // Burst 30% more), Bomb Litany's bomb, Pillar of Flame's pillar.
+    void Erupt(Player* player, State::Word const& word, float share)
+    {
+        std::vector<Unit*> struck = InWord(player, word);
+        float hit = SpeakerPower(player) * ERUPT_POWER * share
+            * (HasSpeakerMarker(player, MOD_SPEAKER_MOLTEN_BURST) ? MOLTEN_MORE : 1.0f);
+        if (!struck.empty())
+            struck.front()->CastSpell(struck.front(), SPELL_WORD_ERUPTION_LOOK, true);
+        Unit* healthiest = nullptr;
+        for (Unit* enemy : struck)
+        {
+            Strike(player, enemy, SPELL_WORD_ERUPTION, hit);
+            if (enemy->IsAlive() && !HasSpeakerBomb(player, enemy)
+                && (!healthiest || enemy->GetHealth() > healthiest->GetHealth()))
+                healthiest = enemy;
+        }
+        if (healthiest && HasSpeakerMarker(player, MOD_SPEAKER_BOMB_LITANY))
+            PlantBomb(player, healthiest);
+        if (HasSpeakerMarker(player, MOD_SPEAKER_PILLAR_OF_FLAME))
+        {
+            State& state = StateOf(player);
+            state.PillarMap = player->GetMapId();
+            state.Pillars.emplace_back(word.At, Now() + PILLAR_MS);
+            player->CastSpell(word.At.GetPositionX(), word.At.GetPositionY(), word.At.GetPositionZ(),
+                SPELL_PILLAR_OF_FLAME, true);
+        }
+    }
+
+    // Blast Wave speaks the Words: every Word within 30 yards of the Hero erupts and grows 2 yards (3 times at most);
+    // Chain Eruption sets off another Word within 10 yards of each once more, for half (once each); Echoing Speech,
+    // Blast Wave's cooldown 30% shorter.
+    void SpeakWords(Player* player, uint32 blastWave)
+    {
+        State& state = StateOf(player);
+        bool chain = HasSpeakerMarker(player, MOD_SPEAKER_CHAIN_ERUPTION);
+        std::set<std::size_t> chained;
+        std::size_t spoken = 0;
+        for (std::size_t i = 0; i < state.Words.size(); ++i)
+        {
+            State::Word& word = state.Words[i];
+            if (word.Map != player->GetMapId() || player->GetExactDist2d(&word.At) > SPEAK_RANGE)
+                continue;
+            ++spoken;
+            Erupt(player, word, 1.0f);
+            if (word.Grown < WORD_GROWS)
+            {
+                ++word.Grown;
+                word.Radius += WORD_GROW;
+            }
+            if (!chain)
+                continue;
+            for (std::size_t j = 0; j < state.Words.size(); ++j)
+                if (j != i && !chained.count(j) && state.Words[j].Map == word.Map
+                    && state.Words[j].At.GetExactDist2d(&word.At) <= CHAIN_REACH)
+                {
+                    chained.insert(j);
+                    Erupt(player, state.Words[j], CHAIN_SHARE);
+                    break;
+                }
+        }
+        if (HasSpeakerMarker(player, MOD_SPEAKER_ECHOING_SPEECH))
+            if (SpellInfo const* info = sSpellMgr->GetSpellInfo(blastWave); info && player->HasSpellCooldown(blastWave))
+                player->ModifySpellCooldown(blastWave, -int32(float(info->RecoveryTime) * ECHOING_CUT));
+        Trace(player, Acore::StringFormat("Blast Wave spoke {} Word(s)", spoken));
+    }
+
+    // A Flamestrike lands: a Word there.
+    void SpeakerFlamestrike(Player* player, Position const& at)
+    {
+        LayWord(player, at, false);
+    }
+
+    // A Living Bomb explodes on the enemy: inside a Word, a fresh one on the nearest enemy within 10 yards of it
+    // without one; in the Sermon, Fire and Brimstone's small Word under it.
+    void SpeakerBomb(Player* player, Unit* exploded)
+    {
+        if (Sermon(player) && HasSpeakerMarker(player, MOD_SPEAKER_FIRE_AND_BRIMSTONE))
+            LayWord(player, exploded->GetPosition(), true);
+        if (!InAnyWord(player, exploded))
+            return;
+        for (Unit* enemy : EnemiesAround(player, exploded, BOMB_REACH))
+            if (enemy != exploded && !HasSpeakerBomb(player, enemy))
+            {
+                if (PlantBomb(player, enemy))
+                    Trace(player, Acore::StringFormat("Living Bomb spread to {}", enemy->GetName()));
+                return;
+            }
+    }
+
+    // The Inferno Sermon: a cone of fire 12 yards ahead (100% of spell power; Dragon Tongue's burn), a Word under the
+    // enemies it struck (none: 8 yards ahead); for 10 sec (Long Sermon 15) Flamestrike is instant and the Words burn
+    // twice as fast; Sermon of Ash, Blast Wave ready again.
+    void InfernoSermon(Player* player)
+    {
+        State& state = StateOf(player);
+        Shape cone;
+        cone.Cone = true;
+        cone.From = player->GetPosition();
+        cone.Facing = player->GetOrientation();
+        cone.Radius = SERMON_REACH;
+        cone.Arc = float(M_PI) / 2.0f;
+        std::vector<Unit*> struck = EnemiesIn(player, cone, UNCAPPED);
+        float hit = SpeakerPower(player) * SERMON_POWER;
+        float x = 0.0f, y = 0.0f;
+        for (Unit* enemy : struck)
+        {
+            x += enemy->GetPositionX();
+            y += enemy->GetPositionY();
+            Strike(player, enemy, SPELL_SERMON_CONE, hit);
+            if (HasSpeakerMarker(player, MOD_SPEAKER_DRAGON_TONGUE) && enemy->IsAlive())
+                AddDot(player, enemy, SPELL_DRAGON_TONGUE, hit * DRAGON_TONGUE_SHARE, DRAGON_TONGUE_MS);
+        }
+        Position at = Toward(player->GetPosition(), player->GetOrientation(), SERMON_WORD_AHEAD);
+        if (!struck.empty())
+            at.Relocate(x / float(struck.size()), y / float(struck.size()), player->GetPositionZ());
+        LayWord(player, at, false);
+        uint32 ms = HasSpeakerMarker(player, MOD_SPEAKER_LONG_SERMON) ? LONG_SERMON_MS : SERMON_MS;
+        state.SermonUntil = Now() + ms;
+        SetHeroStacks(player, player, SPELL_SERMON_FORM, 1, int32(ms));
+        if (HasSpeakerMarker(player, MOD_SPEAKER_SERMON_OF_ASH))
+            if (uint32 wave = KnownRank(player, SPELL_SPEAKER_BLAST_WAVE); wave && player->HasSpellCooldown(wave))
+                player->RemoveSpellCooldown(wave, true);
+        Trace(player, Acore::StringFormat("Inferno Sermon: {} struck, {} sec", struck.size(), ms / 1000));
+    }
+
+    // The Sermon ends: Final Word, every Word erupts twice.
+    void EndSermon(Player* player, bool bound)
+    {
+        State& state = StateOf(player);
+        state.SermonUntil = 0;
+        player->RemoveAurasDueToSpell(SPELL_SERMON_FORM);
+        if (!bound || !HasSpeakerMarker(player, MOD_SPEAKER_FINAL_WORD))
+            return;
+        for (int twice = 0; twice < 2; ++twice)
+            for (State::Word const& word : state.Words)
+                if (word.Map == player->GetMapId())
+                    Erupt(player, word, 1.0f);
+    }
+
+    // A Word's second: 12% of spell power to every enemy in it (Kindled Ground: 4% more a second it has burned, 40%
+    // at most); Searing Ground's slow.
+    void WordBurn(Player* player, State::Word const& word)
+    {
+        float more = 1.0f;
+        if (HasSpeakerMarker(player, MOD_SPEAKER_KINDLED_GROUND))
+            more += std::min(KINDLED_GROUND_MOST, KINDLED_GROUND_PER_SECOND * float((Now() - word.Laid) / 1000));
+        float hit = SpeakerPower(player) * WORD_POWER * more;
+        bool searing = HasSpeakerMarker(player, MOD_SPEAKER_SEARING_GROUND);
+        for (Unit* enemy : InWord(player, word))
+        {
+            Strike(player, enemy, SPELL_WORD_BURN, hit);
+            if (searing && enemy->IsAlive())
+                Lasting(player, enemy, SPELL_SEARING_GROUND, SEARING_GROUND_MS);
+        }
+    }
+
+    // Pillar of Flame's pillars: 20% of spell power a second to every enemy within 4 yards.
+    void PillarTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        state.Pillars.erase(std::remove_if(state.Pillars.begin(), state.Pillars.end(),
+            [now](std::pair<Position, uint32> const& pillar) { return now >= pillar.second; }), state.Pillars.end());
+        if (state.Pillars.empty() || state.PillarMap != player->GetMapId())
+        {
+            state.Pillars.clear();
+            state.PillarTimer = 0;
+            return;
+        }
+        state.PillarTimer += diff;
+        if (state.PillarTimer < WORD_TICK_MS)
+            return;
+        state.PillarTimer -= WORD_TICK_MS;
+        float hit = SpeakerPower(player) * PILLAR_POWER;
+        for (auto const& pillar : state.Pillars)
+            for (Unit* enemy : EnemiesIn(player, Circle(pillar.first, PILLAR_RADIUS), UNCAPPED))
+                Strike(player, enemy, SPELL_PILLAR_BURN, hit);
+    }
+
+    // The Flame Speaker's time: the Words burn (twice as fast in the Sermon) and fade, the Sermon ends, the pillars
+    // burn.
+    void SpeakerTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        bool bound = player->HasAura(SPELL_RUNE_FLAME_SPEAKER) && player->IsAlive();
+        if (state.SermonUntil && (!bound || Now() >= state.SermonUntil))
+            EndSermon(player, bound);
+        uint32 now = Now();
+        uint32 step = Sermon(player) ? uint32(float(diff) * SERMON_SPEED) : diff;
+        bool faded = false;
+        for (auto it = state.Words.begin(); it != state.Words.end();)
+        {
+            if (!bound || now >= it->Until || it->Map != player->GetMapId())
+            {
+                it = state.Words.erase(it);
+                faded = true;
+                continue;
+            }
+            it->Timer += step;
+            if (it->Timer >= WORD_TICK_MS)
+            {
+                it->Timer -= WORD_TICK_MS;
+                WordBurn(player, *it);
+            }
+            ++it;
+        }
+        if (faded)
+            ShowWords(player);
+        PillarTick(player, diff);
+    }
+
+    void ClearSpeaker(Player* player)
+    {
+        State& state = StateOf(player);
+        state.Words.clear();
+        state.Pillars.clear();
+        state.SermonUntil = 0;
+        player->RemoveDynObject(SPELL_WORD_OF_FLAME);
+        player->RemoveDynObject(SPELL_PILLAR_OF_FLAME);
+        player->RemoveAurasDueToSpell(SPELL_SERMON_FORM);
+    }
+
+    // The Flame Speaker's Inferno Sermon in Dragon's Breath's place (the talent: taught without it).
+    void TeachSpeaker(Player* player, bool bound)
+    {
+        GrantAbility(player, SPELL_INFERNO_SERMON, SPELL_SPEAKER_DRAGONS_BREATH, bound);
+        if (!bound)
+            ClearSpeaker(player);
+    }
+
     // ---- The Plaguefield ---------------------------------------------------------------------------------------
 
     bool HasFieldMarker(Unit* unit, uint8 modifier)
@@ -21967,6 +22291,8 @@ namespace
             FieldTick(player, diff);
         if (!state.GlacialStorms.empty() || state.GuardianUntil || state.AscendedUntil)
             ArcticTick(player);
+        if (!state.Words.empty() || state.SermonUntil || !state.Pillars.empty())
+            SpeakerTick(player, diff);
     }
 
     void ClearWildRunes(Player* player)
@@ -21980,6 +22306,7 @@ namespace
         ClearStorms(player);
         CloseField(player);
         ClearArctic(player);
+        ClearSpeaker(player);
     }
 
     // ---- The rune's auras ------------------------------------------------------------------------------------
@@ -22043,6 +22370,7 @@ namespace
         TeachPhoenix(player, player->HasAura(SPELL_RUNE_PHOENIX_WAKE));
         TeachMind(player, player->HasAura(SPELL_RUNE_ARCANE_MIND));
         TeachArctic(player, player->HasAura(SPELL_RUNE_ARCTIC_ASCENSION));
+        TeachSpeaker(player, player->HasAura(SPELL_RUNE_FLAME_SPEAKER));
         TeachHorizon(player, player->HasAura(SPELL_RUNE_ASTRAL_HORIZON));
         TeachTrueshot(player, trueshot);
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
@@ -22836,7 +23164,8 @@ namespace LegendaryRunes
             || firstRank == SPELL_SIGIL_OF_CHAINS || firstRank == SPELL_FIRE_BLAST || firstRank == SPELL_FIREBALL
             || firstRank == SPELL_EVOCATION || firstRank == SPELL_ARCANE_BARRAGE || firstRank == SPELL_ARCANE_POWER
             || firstRank == SPELL_BLIZZARD || firstRank == SPELL_ARCTIC_DEEP_FREEZE
-            || firstRank == SPELL_ARCTIC_WATER_ELEMENTAL
+            || firstRank == SPELL_ARCTIC_WATER_ELEMENTAL || firstRank == SPELL_COMBUSTION
+            || firstRank == SPELL_SPEAKER_DRAGONS_BREATH
             || TankRunes::IsReplacedBase(firstRank);
     }
 
@@ -23028,12 +23357,11 @@ namespace LegendaryRunes
                 break;
             case RUNE_PHOENIX_WAKE:
             {
-                Aura* flames = player->GetAura(SPELL_PHOENIX_FLAMES);
-                float charges = float(state.StrikeReady ? state.StrikeCharges : StrikeMost(player));
-                out.push_back({ 1, charges, float(StrikeMost(player)) });
-                out.push_back({ 2, float(flames ? flames->GetCharges() : 0), float(FLAMES_MOST) });
-                out.push_back({ 3, float(state.Rising),
-                    float(HasPhoenixMarker(player, MOD_SWIFT_ASCENSION) ? SWIFT_ASCEND_AT : ASCEND_AT) });
+                // Kindling (in Rise of the Phoenix, all of it), Fire Blast's charges.
+                uint8 kindling = Risen(player) ? KindlingMost(player) : state.Kindling;
+                out.push_back({ 1, float(kindling), float(KindlingMost(player)) });
+                out.push_back({ 2, float(state.BlastReady ? state.BlastCharges : BlastMost(player)),
+                    float(BlastMost(player)) });
                 break;
             }
             case RUNE_ASTRAL_HORIZON:
@@ -23244,6 +23572,15 @@ namespace LegendaryRunes
                     deep ? DEEP_FROSTBITE_STACKS : GLACIAL_FROSTBITE_STACKS));
                 out.push_back({ 2, float(state.GlacialStorms.size()),
                     float(twin ? TWIN_GALE_STORMS : GLACIAL_STORMS) });
+                break;
+            }
+            case RUNE_FLAME_SPEAKER:
+            {
+                // Words of Flame (Fire and Brimstone's small ones apart), the Hero's Living Bombs.
+                std::size_t words = std::count_if(state.Words.begin(), state.Words.end(),
+                    [](State::Word const& word) { return !word.Small; });
+                out.push_back({ 1, float(words), float(WordsMost(player)) });
+                out.push_back({ 2, float(SpeakerBombs(player)), float(SPEAKER_BOMBS_MOST) });
                 break;
             }
             case RUNE_RED_COMMUNION:
@@ -24187,6 +24524,7 @@ public:
         TeachPhoenix(player, player->HasAura(SPELL_RUNE_PHOENIX_WAKE));
         TeachMind(player, player->HasAura(SPELL_RUNE_ARCANE_MIND));
         TeachArctic(player, player->HasAura(SPELL_RUNE_ARCTIC_ASCENSION));
+        TeachSpeaker(player, player->HasAura(SPELL_RUNE_FLAME_SPEAKER));
         TeachHorizon(player, player->HasAura(SPELL_RUNE_ASTRAL_HORIZON));
         TeachTrueshot(player, player->HasAura(SPELL_RUNE_TRUESHOT));
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
@@ -24321,7 +24659,7 @@ public:
         if (player->HasAura(SPELL_RUNE_WILD_HUNT))
             WrathTick(player, diff);
         if (player->HasAura(SPELL_RUNE_PHOENIX_WAKE) || !StateOf(player).Flights.empty()
-            || StateOf(player).AscendUntil || StateOf(player).NestUntil || !StateOf(player).Scorch.empty())
+            || StateOf(player).RiseUntil)
             PhoenixTick(player, diff);
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND) || StateOf(player).UnboundUntil
             || player->HasAura(SPELL_PRESSURE))
@@ -24462,6 +24800,10 @@ public:
         if (Player* hero = attacker && victim && damage ? attacker->ToPlayer() : nullptr;
             hero && hero != victim && StateOf(hero).GuardianUntil)
             ArcticDealt(hero, victim, damage);
+        // Phoenix Wake's Rise of the Phoenix: what the Hero deals each enemy in it, for the Wake.
+        if (Player* hero = attacker && victim && damage ? attacker->ToPlayer() : nullptr;
+            hero && hero != victim && StateOf(hero).RiseUntil)
+            PhoenixDealt(hero, victim, damage);
         // The Sworn Aegis: the Oath's share reaching its Hero (Sanctified Oath: 35% lower).
         if (Player* sworn = victim && damage ? victim->ToPlayer() : nullptr; sworn && Splitting(sworn))
         {
@@ -24729,26 +25071,26 @@ class spell_titan_rune_frostbolt_icicle : public SpellScript
     bool _empowered = false;
 };
 
-// Pyroblast (every rank) with Phoenix Wake: 50% more on a Burning enemy (Searing Talon 25% more again); an
-// instant one lays Phoenix Burn and counts toward Ascension. Ember's Wrath's Pyroblast as before.
+// Pyroblast (every rank) with Phoenix Wake: the Kindling it spends (cast), 10% more a Kindling and Searing Talon's
+// 25% (hit), the Phoenix and the rest after (Phoenix Wake's own). Ember's Wrath's Pyroblast as before.
 class spell_titan_rune_pyroblast_ember : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_pyroblast_ember);
 
     void Cast()
     {
-        _instant = GetSpell()->GetCastTime() == 0;
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
+            _spent = SpendKindling(player);
     }
 
-    void Burning()
+    void Kindled()
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (!player || !target || GetHitDamage() <= 0 || !player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
             return;
-        float more = 1.0f;
-        if (target->HasAura(SPELL_PHOENIX_BURN, player->GetGUID()))
-            more *= BURNING_PYROBLAST;
+        float more = KindlingMore(_spent);
         if (target->HasAura(SPELL_SEARING_TALON, player->GetGUID()))
             more *= SEARING_TALON_MORE;
         if (more > 1.0f)
@@ -24760,7 +25102,7 @@ class spell_titan_rune_pyroblast_ember : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
-            PhoenixPyroblast(player, target, HitDamage(this), HitCrit(GetSpell(), target), _instant);
+            PhoenixPyroblast(player, target, HitDamage(this), HitCrit(GetSpell(), target), _spent);
         if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
             EmberPyroblast(player, target);
     }
@@ -24768,41 +25110,14 @@ class spell_titan_rune_pyroblast_ember : public SpellScript
     void Register() override
     {
         BeforeCast += SpellCastFn(spell_titan_rune_pyroblast_ember::Cast);
-        OnHit += SpellHitFn(spell_titan_rune_pyroblast_ember::Burning);
+        OnHit += SpellHitFn(spell_titan_rune_pyroblast_ember::Kindled);
         AfterHit += SpellHitFn(spell_titan_rune_pyroblast_ember::Hit);
     }
 
-    bool _instant = false;
+    uint8 _spent = 0;
 };
 
-// Flamestrike (every rank) with Phoenix Wake: an instant one leaves a Phoenix Nest and counts toward Ascension.
-class spell_titan_rune_flamestrike_nest : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_flamestrike_nest);
-
-    void Cast()
-    {
-        _instant = GetSpell()->GetCastTime() == 0;
-    }
-
-    void Placed()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        WorldLocation const* at = GetExplTargetDest();
-        if (player && at && _instant && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
-            PhoenixFlamestrike(player, *at);
-    }
-
-    void Register() override
-    {
-        BeforeCast += SpellCastFn(spell_titan_rune_flamestrike_nest::Cast);
-        AfterCast += SpellCastFn(spell_titan_rune_flamestrike_nest::Placed);
-    }
-
-    bool _instant = false;
-};
-
-// Fireball (every rank) with Phoenix Wake: a critical hit, Phoenix Strike 2 sec sooner.
+// Fireball (every rank) with Phoenix Wake: Kindling (a crit, more).
 class spell_titan_rune_fireball_phoenix : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_fireball_phoenix);
@@ -24811,9 +25126,8 @@ class spell_titan_rune_fireball_phoenix : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_PHOENIX_WAKE)
-            && HitCrit(GetSpell(), target))
-            PhoenixFireball(player);
+        if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
+            PhoenixFireball(player, target, HitCrit(GetSpell(), target));
     }
 
     void Register() override
@@ -24822,48 +25136,59 @@ class spell_titan_rune_fireball_phoenix : public SpellScript
     }
 };
 
-// Phoenix Strike (Fire Blast's place): a charge a cast; its phoenix dives onto the target.
-class spell_titan_rune_phoenix_strike : public SpellScript
+// Fire Blast (every rank) with Phoenix Wake: its charges (none left: refused; cast: one spent, the button ready again
+// while one is left), its Kindling and a crit's Hot Streak (hit).
+class spell_titan_rune_fire_blast_phoenix : public SpellScript
 {
-    PrepareSpellScript(spell_titan_rune_phoenix_strike);
+    PrepareSpellScript(spell_titan_rune_fire_blast_phoenix);
 
     SpellCastResult Check()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (!player)
+        if (!player || !player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
             return SPELL_CAST_OK;
-        ReadyStrikes(player);
-        return StateOf(player).StrikeCharges ? SPELL_CAST_OK : SPELL_FAILED_NOT_READY;
+        ReadyBlasts(player);
+        return StateOf(player).BlastCharges ? SPELL_CAST_OK : SPELL_FAILED_NOT_READY;
     }
 
     void Hit()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (Unit* target = GetHitUnit(); player && target)
-            PhoenixStrike(player, target);
+        Unit* target = GetHitUnit();
+        if (player && target && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
+            PhoenixBlastHit(player, target, HitCrit(GetSpell(), target));
     }
-
-    void Register() override
-    {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_phoenix_strike::Check);
-        AfterHit += SpellHitFn(spell_titan_rune_phoenix_strike::Hit);
-    }
-};
-
-// Phoenix Flight (Fireball's place in Ascension): the surge ahead.
-class spell_titan_rune_phoenix_flight : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_phoenix_flight);
 
     void Cast()
     {
-        if (Player* player = GetCaster()->ToPlayer())
-            PhoenixDash(player);
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
+            PhoenixBlastCast(player);
     }
 
     void Register() override
     {
-        AfterCast += SpellCastFn(spell_titan_rune_phoenix_flight::Cast);
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_fire_blast_phoenix::Check);
+        AfterHit += SpellHitFn(spell_titan_rune_fire_blast_phoenix::Hit);
+        AfterCast += SpellCastFn(spell_titan_rune_fire_blast_phoenix::Cast);
+    }
+};
+
+// Rise of the Phoenix (Combustion's place): the window.
+class spell_titan_rune_rise_of_the_phoenix : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_rise_of_the_phoenix);
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
+            RiseOfThePhoenix(player);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_rise_of_the_phoenix::Cast);
     }
 };
 
@@ -25099,6 +25424,65 @@ class spell_titan_rune_arctic : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_titan_rune_arctic::Cast);
+    }
+};
+
+// The Flame Speaker: Flamestrike lays a Word where it lands, Blast Wave speaks them (cast; every rank of each).
+class spell_titan_rune_speaker_word : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_speaker_word);
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(SPELL_RUNE_FLAME_SPEAKER))
+            return;
+        if (GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_SPEAKER_BLAST_WAVE)
+            SpeakWords(player, GetSpellInfo()->Id);
+        else if (WorldLocation const* at = GetExplTargetDest())
+            SpeakerFlamestrike(player, *at);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_speaker_word::Cast);
+    }
+};
+
+// Living Bomb's explosion (each rank's) with the Flame Speaker: inside a Word, a fresh bomb on an enemy nearby.
+class spell_titan_rune_speaker_bomb : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_speaker_bomb);
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* exploded = GetExplTargetUnit();
+        if (player && exploded && player->HasAura(SPELL_RUNE_FLAME_SPEAKER))
+            SpeakerBomb(player, exploded);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_speaker_bomb::Cast);
+    }
+};
+
+// The Inferno Sermon (Dragon's Breath's place).
+class spell_titan_rune_inferno_sermon : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_inferno_sermon);
+
+    void Cast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_FLAME_SPEAKER))
+            InfernoSermon(player);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_inferno_sermon::Cast);
     }
 };
 
@@ -25382,10 +25766,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             case SPELL_STEADY_SHOT:
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
                     OwlShot(player, target, first);
-                break;
-            case SPELL_SCORCH:
-                if (player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
-                    PhoenixScorch(player);
                 break;
             case SPELL_ARCANE_SHOT:
                 if (player->HasAura(SPELL_RUNE_WILD_HUNT))
@@ -28312,10 +28692,9 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_arcane_missiles_channel);
     RegisterSpellScript(spell_titan_rune_frostbolt_icicle);
     RegisterSpellScript(spell_titan_rune_pyroblast_ember);
-    RegisterSpellScript(spell_titan_rune_flamestrike_nest);
     RegisterSpellScript(spell_titan_rune_fireball_phoenix);
-    RegisterSpellScript(spell_titan_rune_phoenix_strike);
-    RegisterSpellScript(spell_titan_rune_phoenix_flight);
+    RegisterSpellScript(spell_titan_rune_fire_blast_phoenix);
+    RegisterSpellScript(spell_titan_rune_rise_of_the_phoenix);
     RegisterSpellScript(spell_titan_rune_arcane_barrage);
     RegisterSpellScript(spell_titan_rune_mind_unbound);
     RegisterSpellScript(spell_titan_rune_prayer_of_mending);
@@ -28355,6 +28734,9 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_wildfire_spring);
     RegisterSpellScript(spell_titan_rune_fel_tempest);
     RegisterSpellScript(spell_titan_rune_arctic);
+    RegisterSpellScript(spell_titan_rune_speaker_word);
+    RegisterSpellScript(spell_titan_rune_speaker_bomb);
+    RegisterSpellScript(spell_titan_rune_inferno_sermon);
     RegisterSpellScript(spell_titan_rune_plaguefield);
     RegisterCreatureAI(npc_titan_rune_flier);
     new titan_runes_player();

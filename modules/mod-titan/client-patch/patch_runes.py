@@ -84,9 +84,10 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Missiles 91208, Echoing Barrage 91209),
   the Splintered Crown 91220 (Icicle 91221, the Splinters 91222, the Crown Volley's Icicle 91223, Frozen Field
   91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228; the ring of Icicles 94960-94974), Phoenix
-  Wake 91240 (Phoenix Strike's hits 91242, the phoenix's aura 91243, Scorched Path 91244-91245, Rebirth 91248 and its
-  look 91259, Phoenix Strike 91250 and its charges 91251, Phoenix Flames 91252, Ascension 91253, Phoenix Flight
-  91254, Rising Phoenix 91255, Searing Talon 91256, Nest Call 91257, Cleaving Pyre 91258; 91241 and 91246-91249
+  Wake 91240 (v4: the Phoenix's dive 91242, the phoenix's aura 91243, Phoenix Wake 91248 and its look 91259, Fire
+  Blast's charges 91251, Kindling 91252, Rise of the Phoenix 91253 (the form) and 91255 (the button), Searing Talon
+  91256, Cinder Storm 91258; v3's Phoenix Strike 91250 and Phoenix Flight 91254 kept only to take them back; 91241,
+  91244-91247, 91249 and 91257
   retired), Astral Horizon 91260 (a Starburst's Star 91261, Ricochet's Star Bolt 91262, Astral Cleave 91263,
   Starburst 91265 and its look 91269, Star Field 91266-91267, Astral Charge 91661, its Stars 94940-94946, its Arcane
   Power 94947; Place Star 91268 kept only to take it back; 91264, 91660 and 91662-91666 retired), Guiding Light
@@ -1188,35 +1189,34 @@ SPELLS += [
                'Your next Frostbolt is instant and adds 4 Splinters to your crown.', DURATION_15S,
                FROSTBOLT_FLAG, 100, charges=1),
     missile(91228, 'Ice Splinter', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 36.0),
-    # Phoenix Wake.
+    # Phoenix Wake (v4: .agents/plans/phoenix-flame-speaker).
     buff(91240, 'Rune of Phoenix Wake', PHOENIX_ICON,
-         'Fire Blast becomes Phoenix Strike: 2 charges, a phoenix that dives onto your target, and 2 Phoenix '
-         'Flames that make Pyroblast and Flamestrike instant. Every 6th instant one, you become the phoenix for 8 '
-         'sec.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    strike(91242, 'Phoenix Strike', 'Spell_Fire_Burnout', FIRE, VISUAL_FIRE_BLAST),
+         'Fireball and Fire Blast build Kindling; Pyroblast spends it for 10% more damage each, and one at full '
+         'Kindling calls the Phoenix to dive for as much again. Fire Blast has 2 charges and a crit gives Hot '
+         'Streak. Combustion becomes Rise of the Phoenix: 12 sec of sure crits and full Kindling, then the Phoenix '
+         'Wake.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    strike(91242, 'Phoenix', PHOENIX_ICON, FIRE, VISUAL_FIRE_BLAST),
     # The phoenix's and the Orb's looks are their auras' states: shown auras (a hidden one's state is not drawn).
     {**shown(91243, 'Phoenix', PHOENIX_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_INFINITE}},
-    ground(91244, 'Scorched Path', 'Spell_Fire_Fire', 'ScaldingGround', DURATION_4S),
-    strike(91245, 'Scorched Path', 'Spell_Fire_Fire', FIRE),
-    strike(91248, 'Rebirth', 'Spell_Fire_SelfDestruct', FIRE),
+    # 91244-91245 (Scorched Path): retired by v4.
+    strike(91248, 'Phoenix Wake', 'Spell_Fire_SelfDestruct', FIRE),
     look(91259, 'Rebirth', 'Spell_Fire_SelfDestruct', 0),
-    # Phoenix Wake v3: Phoenix Strike's charges, the Flames, the climb to Ascension and the form.
-    buff(91251, 'Phoenix Strike', PHOENIX_ICON, 'Phoenix Strike charges ready.', DURATION_INFINITE,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
-    quickening(91252, 'Phoenix Flames', 'Spell_Fire_Burnout',
-               'Your next Pyroblast or Flamestrike is instant (a charge each).', DURATION_15S,
-               PYROBLAST_FLAG | FLAMESTRIKE_FLAG, 100, charges=2),
-    {**shown(91253, 'Ascension', PHOENIX_ICON,
-             'You are the phoenix: Phoenix Strike recharges twice as fast and Fireball is Phoenix Flight.',
-             DURATION_8S, key='PhoenixForm'),
-     'set': {**SHOWN, 'DurationIndex': DURATION_8S}},
-    buff(91255, 'Rising Phoenix', 'Spell_Fire_Burnout', 'Instant Pyroblasts and Flamestrikes toward Ascension.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
+    # Phoenix Wake v4: Fire Blast's charges, Kindling, the form and its button (below).
+    buff(91251, 'Fire Blast', 'Spell_Fire_Fireball', 'Fire Blast charges ready.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=4),
+    buff(91252, 'Kindling', 'Spell_Fire_Burnout', 'Your next Pyroblast deals 10% more damage for each Kindling.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
+    {**shown(91253, 'Rise of the Phoenix', PHOENIX_ICON,
+             'You are the phoenix: your Fire spells always strike critically, Kindling is full and never spent, '
+             'Fire Blast recharges 4 times as fast and every Pyroblast calls the Phoenix.', DURATION_12S,
+             key='PhoenixForm', effects={1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 100, FIRE)}),
+     'set': {**SHOWN, 'DurationIndex': DURATION_12S}},
     harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 25% more damage from the Hero's Pyroblasts.",
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE),
-    strike(91258, 'Cleaving Pyre', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
+    strike(91258, 'Cinder Storm', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
     # Astral Horizon (its fourth rework; 91264, the Astral Field, retired).
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
          'Arcane Blast gives an Astral Charge (5 at most), a finished Arcane Missiles 1; they fade after 20 sec. '
@@ -2009,10 +2009,9 @@ EXTENDED_MODIFIERS = [
                                 'Lunar Aftershock'),
                                ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'),
                                ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse')]),
-    (91620, PHOENIX_ICON, [('Third Talon', 'Broadwing', 'Searing Talon', 'Twin Phoenix', 'Hot Scorch'),
-                           ('Spreading Burn', 'Nest Call', 'Living Flames', 'Cleaving Pyre', 'Eternal Flame'),
-                           ('Long Ascension', 'Swift Ascension', 'Scorched Path', 'Endless Ascension',
-                            'Healing Ashes')]),
+    (91620, PHOENIX_ICON, [('Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'),
+                           ('Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'),
+                           ('Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm')]),
     (91645, HORIZON_ICON, [('Deep Charge', 'Quick Start', 'Overcharged Blast', 'Missile Charge', 'Steady Charge'),
                            ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
                            ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
@@ -2132,30 +2131,32 @@ SPELLS += [
     strike(91615, 'Flame Eclipse', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
     # 91616-91618 (Frozen Eclipse's buff, Insect Renewal's haste, Astral Ward's absorb): retired by the rework.
     strike(91619, 'Lunar Aftershock', 'Spell_Arcane_StarFire', ARCANE, VISUAL_LUNAR_ECLIPSE),
-    # Phoenix Wake.
-    dot(91635, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE, DURATION_6S, 'Fire damage every second.'),
-    strike(91636, 'Phoenix Burn', 'Spell_Fire_Fire', FIRE),
-    ground(91642, 'Phoenix Nest', 'Spell_Fire_SealOfFire', 'ScaldingGround', DURATION_6S),
-    strike(91643, 'Phoenix Nest', 'Spell_Fire_SealOfFire', FIRE),
-    strike(91257, 'Nest Call', 'Spell_Fire_SealOfFire', FIRE, VISUAL_FIRE_NOVA),
+    # Phoenix Wake: Blazing Talon's burn (v4).
+    dot(91635, 'Blazing Talon', 'Spell_Fire_Fire', FIRE, DURATION_6S, 'Fire damage every second.'),
+    strike(91636, 'Blazing Talon', 'Spell_Fire_Fire', FIRE),
+    # 91642-91643 (Phoenix Nest), 91257 (Nest Call): retired by v4.
     # 91637-91641 (Phoenix Eruption, Flamekeeper, Blazing Path, Hot Pursuit, Emberguard): retired by v3.
 ]
-# Phoenix Wake's Phoenix Strike (Fire Blast's place; its charges the script's) and Phoenix Flight (Fireball's place
-# in Ascension): mana, on the global cooldown; the scripts do the rest.
-PHOENIX_STRIKE = action(91250, 'Phoenix Strike', PHOENIX_ICON,
-                        'Call a phoenix that dives onto your target: 150% of your spell power as Fire to it and 60% to '
-                        'every other enemy within 8 yards, all of them burning. Gives 2 Phoenix Flames. 2 charges, '
-                        '12 sec each.', 0, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_30,
-                        visual=VISUAL_FIRE_BLAST)
-PHOENIX_DASH = action(91254, 'Phoenix Flight', PHOENIX_ICON,
-                      'Surge 10 yards ahead as the phoenix: 60% of your spell power as Fire to every enemy within 3 '
-                      'yards of your path.', 0, visual=VISUAL_DASH)
-for _spell in (PHOENIX_STRIKE, PHOENIX_DASH):
-    _spell['set'] = {**_spell['set'], 'ManaCost': 0, 'ManaCostPercentage': 9 if _spell is PHOENIX_DASH else 21,
-                     'SchoolMask': FIRE, 'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}
+VISUAL_COMBUSTION = 7634                         # Combustion's own look
+# Phoenix Wake's Rise of the Phoenix (Combustion's place: free, off the global cooldown, 2 min; the script does the
+# rest). v3's Phoenix Strike (91250) and Phoenix Flight (91254) are retired: the server takes them off the Heroes.
+RISE_OF_THE_PHOENIX = action(91255, 'Rise of the Phoenix', PHOENIX_ICON,
+                             'Become the phoenix for 12 sec: your Kindling is full and never spent, Fire Blast '
+                             'recharges 4 times as fast and every Pyroblast calls the Phoenix. As it ends, the Phoenix '
+                             'Wake: each enemy takes 25% of the damage you dealt it.', 120000,
+                             visual=VISUAL_COMBUSTION)
+RISE_OF_THE_PHOENIX['set'] = {**RISE_OF_THE_PHOENIX['set'], 'SchoolMask': FIRE}
+RISE_OF_THE_PHOENIX['tooltip'] = RISE_OF_THE_PHOENIX['description']
+SPELL_CLASSES[91255] = 'MAGE'
+SPELLS += [RISE_OF_THE_PHOENIX]
+# v3's Phoenix Strike and Phoenix Flight: still defined, so the server can take them off the Heroes who had them and
+# put Fire Blast and Fireball back on their bars; never taught again.
+for _id, _name, _base in ((91250, 'Phoenix Strike', 'Fire Blast'), (91254, 'Phoenix Flight', 'Fireball')):
+    _spell = action(_id, _name, PHOENIX_ICON, 'Retired: Phoenix Wake uses your own %s now.' % _base, 0)
+    _spell['set'] = {**_spell['set'], 'SchoolMask': FIRE}
     _spell['tooltip'] = _spell['description']
-    SPELL_CLASSES[_spell['id']] = 'MAGE'
-SPELLS += [PHOENIX_STRIKE, PHOENIX_DASH]
+    SPELL_CLASSES[_id] = 'MAGE'
+    SPELLS.append(_spell)
 # Arcane Mind's Mind Unbound (Evocation's place): free, on the global cooldown, 1 min; the script does the rest.
 MIND_UNBOUND = action(91207, 'Mind Unbound', MIND_ICON,
                       'Restores all your mana. For 10 sec your Arcane spells cost no mana, Arcane Blast is instant, '
@@ -4789,3 +4790,59 @@ VISUALS.update({
     'GlacialGuardian': {'copy': 32, 'id': 17122, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16072, {KIT_BASE: 'GlacialGuardianSwirl', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
 })
+
+# ---- The Rune of the Flame Speaker (94650 on; runes.cpp's Flame Speaker section) ----------------------------------
+# Its modifier markers (94651 + slot x 5 + choice), the Inferno Sermon in Dragon's Breath's place (the talent: free of
+# it, the rune teaches it), its Words, eruptions, pillars and burns. Its icons: the user's paintings of the hooded
+# Flame Speaker (the rune) and the burning book (the Sermon).
+SPEAKER_ICON, SERMON_ICON = 'Ability_Rune_FlameSpeaker', 'Ability_Mage_InfernoSermon'
+SPEAKER_MODIFIERS = [('Wide Words', 'Last Words', 'Fourth Word', 'Searing Ground', 'Kindled Ground'),
+                     ('Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Bomb Litany', 'Pillar of Flame'),
+                     ('Long Sermon', 'Dragon Tongue', 'Fire and Brimstone', 'Final Word', 'Sermon of Ash')]
+VISUAL_DRAGONS_BREATH, VISUAL_FLAMESTRIKE = 7860, 10383
+SPEAKER_SPELLS = [buff(94651 + slot * 5 + choice, name, SPEAKER_ICON, '', DURATION_INFINITE,
+                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                  for slot, names in enumerate(SPEAKER_MODIFIERS) for choice, name in enumerate(names)]
+INFERNO_SERMON = action(94666, 'Inferno Sermon', SERMON_ICON,
+                        'Preach fire in a cone 12 yards ahead: 100% of your spell power as Fire damage to every enemy '
+                        'in it, and a Word of Flame under them. For 10 sec your Flamestrike is instant and your Words '
+                        'burn twice as fast.', 90000, visual=VISUAL_DRAGONS_BREATH)
+INFERNO_SERMON['set'] = {**INFERNO_SERMON['set'], 'ManaCost': 0, 'ManaCostPercentage': 7, 'SchoolMask': FIRE,
+                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}
+INFERNO_SERMON['tooltip'] = INFERNO_SERMON['description']
+SPELL_CLASSES[94666] = 'MAGE'
+SPEAKER_SPELLS += [
+    buff(94650, 'Rune of the Flame Speaker', SPEAKER_ICON,
+         'Flamestrike lays a Word of Flame that burns every enemy in it for 12 sec, 3 at once. Blast Wave makes '
+         'every Word within 30 yards erupt and grow, and a Living Bomb exploding in a Word spreads to another '
+         'enemy. Dragon\'s Breath becomes the Inferno Sermon.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    INFERNO_SERMON,
+    {**quickening(94667, 'Inferno Sermon', SERMON_ICON,
+                  'Flamestrike is instant and your Words of Flame burn twice as fast.', DURATION_15S,
+                  FLAMESTRIKE_FLAG, 100),
+     'visual': None},
+    ground(94668, 'Word of Flame', SPEAKER_ICON, 'ScaldingGround', DURATION_30S),
+    strike(94669, 'Word of Flame', SPEAKER_ICON, FIRE),
+    strike(94670, 'Eruption', SPEAKER_ICON, FIRE, VISUAL_FIRE_NOVA),
+    strike(94671, 'Inferno Sermon', SERMON_ICON, FIRE, VISUAL_FIRE_BLAST),
+    ground(94672, 'Pillar of Flame', 'Spell_Fire_SelfDestruct', 'ScaldingGround', DURATION_3S),
+    strike(94673, 'Pillar of Flame', 'Spell_Fire_SelfDestruct', FIRE),
+    harmful(94674, 'Searing Ground', SPEAKER_ICON, 'Movement speed reduced by 40%.', DURATION_2S,
+            aura(AURA_MOD_DECREASE_SPEED, -40, 0), FIRE),
+    dot(94675, 'Dragon Tongue', SERMON_ICON, FIRE, DURATION_6S, 'Fire damage every second.'),
+    strike(94676, 'Dragon Tongue', SERMON_ICON, FIRE),
+    look(94677, 'Eruption', SPEAKER_ICON, VISUAL_BLAST_WAVE),
+]
+for _spell in SPEAKER_SPELLS:
+    if _spell.get('visual', 1) is None:
+        _spell.pop('visual')
+    if _spell['id'] == 94650:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _spell['id'] == 94667:
+        _spell['set'] = {**_spell['set'], 'SpellVisual': VISUAL_FIRE_SHIELD}
+    if _spell['id'] in (94669, 94673, 94676):       # the burning ground's seconds never crit
+        _spell['set'] = {**_spell.get('set', {}), 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += SPEAKER_SPELLS
+BATCH2_PAINTINGS[94650] = SPEAKER_ICON
+ICONS += [SPEAKER_ICON, SERMON_ICON]

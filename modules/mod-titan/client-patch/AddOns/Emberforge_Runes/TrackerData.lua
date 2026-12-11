@@ -30,8 +30,7 @@ T.CATALOG = {
     [33] = { { name = "Spectral Beasts", color = { 0.45, 0.85, 0.7 } } },
     [34] = { { name = "Pressure", color = { 0.75, 0.45, 1 }, marks = { { 60, "Full" } } } },
     [35] = { { name = "Splinters", color = FROST } },
-    [36] = { { name = "Phoenix Strike", color = FIRE }, { name = "Phoenix Flames", color = { 1, 0.75, 0.25 } },
-        { name = "Rising Phoenix", color = { 1, 0.45, 0.2 } } },
+    [36] = { { name = "Kindling", color = FIRE }, { name = "Fire Blast charges", color = { 1, 0.75, 0.25 } } },
     [37] = { { name = "Place Star", color = { 0.7, 0.5, 1 } }, { name = "Stars", color = { 0.55, 0.65, 1 } } },
     [38] = { { name = "Star", color = HOLY } },
     [39] = { { name = "Owls", color = { 0.7, 0.8, 1 } } },
@@ -85,6 +84,7 @@ T.CATALOG = {
     [82] = { { name = "Spirits", color = { 0.9, 0.7, 0.4 } } },
     [83] = { { name = "Weave", color = SHADOW } },
     [84] = { { name = "Frostbite", color = FROST }, { name = "Glacial Storms", color = { 0.55, 0.85, 1 } } },
+    [85] = { { name = "Words of Flame", color = FIRE }, { name = "Living Bombs", color = { 1, 0.55, 0.2 } } },
 }
 
 function T.Info(id)

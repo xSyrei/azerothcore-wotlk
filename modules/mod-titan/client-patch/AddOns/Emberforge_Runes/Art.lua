@@ -982,68 +982,67 @@ EmberforgeRunesArt = {
             hue = { 1, 0.694, 0.341 },
             inner = { 1, 0.918, 0.863 },
             built = true,
-            core = "**Fire Blast** becomes **Phoenix Strike**: **2 charges**, a phoenix " ..
-                    "that dives onto your target for **150%** of your spell power and " ..
-                    "**60%** to every enemy near it, all of them burning, and **2 Phoenix " ..
-                    "Flames**: your next **Pyroblast** or **Flamestrike** is **instant**. " ..
-                    "Instant Pyroblasts burn their target; instant Flamestrikes leave a " ..
-                    "**Phoenix Nest**. Every **6th** instant one, you **become the " ..
-                    "phoenix** for **8 sec**: Fireball becomes **Phoenix Flight**, and you " ..
-                    "burst in **Rebirth** as it ends.",
+            core = "**Fireball** and **Fire Blast** build **Kindling** (**10**); " ..
+                    "**Pyroblast** spends it for **10%** more each, and at full Kindling " ..
+                    "calls the **Phoenix** to dive for as much again. Fire Blast holds **2 " ..
+                    "charges**; a crit gives **Hot Streak**. **Combustion** becomes **Rise " ..
+                    "of the Phoenix**: **12 sec** of sure crits and full Kindling, every " ..
+                    "Pyroblast a Phoenix, then the **Phoenix Wake**: **60%** of what you " ..
+                    "dealt.",
             asks = {
-                "How Phoenix Strike hits",
-                "What your instant spells do",
-                "How the phoenix form plays",
+                "How you build Kindling",
+                "What your Pyroblasts do",
+                "How the Rise plays",
             },
             abilities = {
-                "Talon",
-                "Broadwing",
-                "Talon",
+                "Charges",
+                "Heart",
+                "Firestarter",
+                "Lingering",
+                "Fuel",
                 "Twin",
-                "Scorch",
+                "Talon",
+                "Pyromaniac",
                 "Burn",
-                "Nest",
-                "Living Bomb",
-                "Pyre",
-                "Flame",
-                "Ascension",
-                "Ascension",
-                "Flight",
-                "Ascension",
-                "Rebirth",
+                "Heat Wave",
+                "Longer",
+                "Fury",
+                "Reborn",
+                "Ashes",
+                "Cinders",
             },
             texts = {
-                "Phoenix Strike holds 3 charges instead of 2.",
-                "The phoenix's impact reaches every enemy within 12 yards of its target " ..
-                        "instead of 8, for 90% of your spell power instead of 60%.",
-                "Phoenix Strike sears its target for 8 sec: your Pyroblasts deal 25% " ..
-                        "more to it.",
-                "A second, smaller phoenix dives a moment after the first, for half its " ..
-                        "damage. Each enemy still catches Phoenix Burn once.",
-                "A Scorch hit gives you a Phoenix Flame, once every 10 sec.",
-                "An instant Pyroblast also lays Phoenix Burn on every enemy within 8 " ..
-                        "yards of its target.",
-                "As your Phoenix Nest burns out, it erupts: 60% of your spell power as " ..
-                        "Fire to every enemy within 8 yards of it.",
-                "An instant Pyroblast plants your Living Bomb on its target. An instant " ..
-                        "Flamestrike plants it on every enemy within 8 yards of where it lands.",
-                "An instant Pyroblast also strikes every other enemy within 8 yards of " ..
-                        "its target for 50% of its damage.",
-                "A critical instant Pyroblast gives you back a Phoenix Flame.",
-                "Ascension lasts 12 sec instead of 8.",
-                "Every 4th instant Pyroblast or Flamestrike calls Ascension instead of " ..
-                        "every 6th.",
-                "Phoenix Flight leaves a trail of fire for 4 sec: each second, every " ..
-                        "enemy on it burns for 15% of your spell power.",
-                "Each instant Pyroblast or Flamestrike in Ascension makes it last 1 sec " ..
-                        "longer, up to 6 sec more.",
-                "Rebirth heals you for 3% of your health for each enemy it hits, up to " ..
-                        "30%. Each Phoenix Flight heals you for 3%.",
+                "Fire Blast holds 4 charges instead of 2.",
+                "You hold up to 15 Kindling instead of 10 (150% more for a full " ..
+                        "Pyroblast).",
+                "Fireball and Fire Blast give twice the Kindling on an enemy above 80% " ..
+                        "health.",
+                "Pyroblast spends only half your Kindling: the rest stays for the next.",
+                "A critical Fire Blast gives 3 Kindling more.",
+                "A second, smaller Phoenix dives a moment after the first, for half its " ..
+                        "damage.",
+                "The Phoenix sears its target for 8 sec: your Pyroblasts deal 25% more " ..
+                        "to it.",
+                "Each Pyroblast gives you back a Fire Blast charge.",
+                "The Phoenix's dive sets its target burning for 40% of the dive more " ..
+                        "over 6 sec.",
+                "A critical Pyroblast leaves you 5 Kindling (not in Rise of the " ..
+                        "Phoenix).",
+                "Rise of the Phoenix lasts 18 sec instead of 12.",
+                "The Phoenix Wake deals 90% of the damage you dealt in the window " ..
+                        "instead of 60%.",
+                "Each critical Pyroblast takes 10 sec off Rise of the Phoenix's " ..
+                        "cooldown.",
+                "An enemy that falls in Rise of the Phoenix sends its Wake on to the " ..
+                        "nearest enemy at once, and the window lasts 4 sec longer (3 times at " ..
+                        "most).",
+                "In Rise of the Phoenix, each Pyroblast also strikes every other enemy " ..
+                        "within 8 yards of its target for 60% of its damage.",
             },
             slots = {
-                "Strike",
-                "Flames",
-                "Ascension",
+                "Kindling",
+                "Pyroblast",
+                "Rise",
             },
         },
         [37] = {
@@ -4393,6 +4392,72 @@ EmberforgeRunesArt = {
                 "Storm",
                 "Guardian",
                 "Ascension",
+            },
+        },
+        [85] = {
+            rgb = { 1, 0.431, 0.157 },
+            hot = { 1, 0.8, 0.706 },
+            ink = { 1, 0.941, 0.918 },
+            muted = { 0.906, 0.667, 0.58 },
+            hue = { 1, 0.561, 0.255 },
+            inner = { 1, 0.898, 0.847 },
+            built = true,
+            core = "**Flamestrike** lays a **Word of Flame**: **12 sec**, **3** at once, " ..
+                    "**4.5%** of your Fire spell power every second to every enemy in it. " ..
+                    "**Blast Wave** makes every Word **erupt** (**60%**) and grow; a " ..
+                    "**Living Bomb** bursting in one spreads. **Dragon's Breath** becomes " ..
+                    "the **Inferno Sermon**: a cone, a Word, and **10 sec** of instant " ..
+                    "Flamestrikes and Words burning twice as fast.",
+            asks = {
+                "What your Words do",
+                "How they erupt",
+                "What the Sermon does",
+            },
+            abilities = {
+                "Wider",
+                "Last Words",
+                "Four",
+                "Searing",
+                "Kindled",
+                "Chain",
+                "Molten",
+                "Echo",
+                "Litany",
+                "Pillar",
+                "Longer",
+                "Tongue",
+                "Brimstone",
+                "Final Word",
+                "Ash",
+            },
+            texts = {
+                "Your Words of Flame are 11 yards across instead of 8.",
+                "A Word that a new one takes the place of erupts as it goes, for half " ..
+                        "an eruption.",
+                "Up to 4 Words of Flame at once instead of 3.",
+                "Enemies in your Words of Flame move 40% slower.",
+                "A Word of Flame burns 6% harder for each second it has burned, up to " ..
+                        "60%.",
+                "An erupting Word sets off another Word within 10 yards of it once " ..
+                        "more, for half.",
+                "Eruptions deal 30% more damage.",
+                "Blast Wave's cooldown is 30% shorter.",
+                "An eruption plants your Living Bomb on the healthiest enemy in the " ..
+                        "Word without one.",
+                "An eruption leaves a pillar of flame for 3 sec: 10% of your spell " ..
+                        "power every second to every enemy within 4 yards.",
+                "The Inferno Sermon lasts 15 sec instead of 10.",
+                "The Sermon's cone sets its enemies burning for 60% of its hit more " ..
+                        "over 6 sec.",
+                "During the Sermon, each Living Bomb that explodes lays a small Word " ..
+                        "under it (5 yards, 6 sec).",
+                "As the Sermon ends, every Word erupts twice.",
+                "The Inferno Sermon makes Blast Wave ready again.",
+            },
+            slots = {
+                "Word",
+                "Eruption",
+                "Sermon",
             },
         },
     },

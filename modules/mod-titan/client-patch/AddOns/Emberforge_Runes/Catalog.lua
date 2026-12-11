@@ -1001,79 +1001,133 @@ EmberforgeRunesCatalog = {
           text = "Everything lasts longer: storms 18 sec, the Guardian 20, Ascension 25." },
       },
     },
-    { id = 36,
-      name = "Rune of Phoenix Wake",
-      role = "Ranged DPS (Mage, Fire)",
+    { id = 85,
+      name = "Rune of the Flame Speaker",
+      role = "Ranged DPS (Mage, Fire: AoE)",
       roles = { "DAMAGER" },
-      icon = "Ability_Rune_PhoenixWake",
-      keywords = "mage fire pyroblast fire blast phoenix strike flames ascension flight rebirth burn nest " ..
-          "flamestrike scorch fireball living bomb instant charges form",
-      slots = { "Strike", "Flames", "Ascension" },
-      builtFrom = "Phoenix Strike",
-      spentWith = "Pyroblast and Flamestrike",
-      resource = "Phoenix Flames, up to 4",
-      core = "Fire Blast becomes Phoenix Strike. It holds 2 charges and each recharges in 12 sec, one at a time. " ..
-          "Phoenix Strike calls a phoenix that dives from behind you onto your target: 150% of your Fire spell " ..
-          "power to it and 60% to every other enemy within 8 yards, and every enemy it hits catches Phoenix Burn " ..
-          "(30% of your spell power over 6 sec). Each Phoenix Strike gives you 2 Phoenix Flames (4 at most): " ..
-          "your next Pyroblast or Flamestrike is instant, a Flame each. An instant Pyroblast lays Phoenix Burn " ..
-          "on its target, and your Pyroblast deals 50% more to an enemy with your Phoenix Burn. An instant " ..
-          "Flamestrike leaves a Phoenix Nest where it lands: 6% of your spell power every second to every enemy " ..
-          "within 6 yards, for 6 sec. A critical Fireball brings Phoenix Strike's next charge 2 sec sooner. " ..
-          "Every 6th instant Pyroblast or Flamestrike, you ascend and become the phoenix for 8 sec: Phoenix " ..
-          "Strike recharges twice as fast, and Fireball becomes Phoenix Flight, an instant surge 10 yards ahead " ..
-          "that deals 60% of your spell power to every enemy within 3 yards of your path (usable while moving). " ..
-          "As Ascension ends, you burst in Rebirth: 100% of your spell power to every enemy within 10 yards. Any " ..
-          "instant Pyroblast counts, Hot Streak's too.",
-      loop = "Phoenix Strike, then the two instant Pyroblasts (or Flamestrikes on a pack); Fireball while it " ..
-          "recharges. Every 6th instant, become the phoenix and Phoenix Flight through the pack.",
+      icon = "Ability_Rune_FlameSpeaker",
+      keywords = "mage fire flamestrike blast wave dragon's breath living bomb word of flame eruption inferno " ..
+          "sermon ground sigil aoe pack",
+      slots = { "Word", "Eruption", "Sermon" },
+      builtFrom = "Flamestrike (a Word of Flame each)",
+      spentWith = "Blast Wave (every Word erupts)",
+      resource = "Words of Flame, up to 3",
+      core = "Flamestrike lays a Word of Flame where it lands: a burning sigil 8 yards across that lasts 12 sec, " ..
+          "up to 3 at once (a 4th takes the oldest's place). Every second it deals 4.5% of your Fire spell power " ..
+          "as Fire damage to every enemy in it. Blast Wave speaks them: every Word within 30 yards erupts for 60% " ..
+          "of your spell power to every enemy in it and grows 2 yards (3 times at most); the Words stay. A Living " ..
+          "Bomb exploding inside a Word plants a fresh Living Bomb on another enemy within 10 yards without one " ..
+          "(6 of yours at most). Dragon's Breath becomes the Inferno Sermon (1.5 min), taught even without " ..
+          "Dragon's Breath: a cone of fire 12 yards ahead for 100% of your spell power to every enemy in it, and " ..
+          "a Word under them at once. For 10 sec your Flamestrike is instant and your Words burn twice as fast.",
+      loop = "Keep 3 Words under the pack with Flamestrike and Living Bomb in them, Blast Wave to make them " ..
+          "erupt, and the Inferno Sermon to flood the ground with instant Flamestrikes.",
       mods = {
-        { name = "Third Talon",
-          text = "Phoenix Strike holds 3 charges instead of 2." },
-        { name = "Broadwing",
-          text = "The phoenix's impact reaches every enemy within 12 yards of its target instead of 8, for 90% " ..
-              "of your spell power instead of 60%." },
-        { name = "Searing Talon",
-          text = "Phoenix Strike sears its target for 8 sec: your Pyroblasts deal 25% more to it." },
-        { name = "Twin Phoenix",
-          text = "A second, smaller phoenix dives a moment after the first, for half its damage. Each enemy " ..
-              "still catches Phoenix Burn once." },
-        { name = "Hot Scorch",
-          text = "A Scorch hit gives you a Phoenix Flame, once every 10 sec." },
-        { name = "Spreading Burn",
-          text = "An instant Pyroblast also lays Phoenix Burn on every enemy within 8 yards of its target." },
-        { name = "Nest Call",
-          text = "As your Phoenix Nest burns out, it erupts: 60% of your spell power as Fire to every enemy " ..
-              "within 8 yards of it." },
-        { name = "Living Flames",
-          text = "An instant Pyroblast plants your Living Bomb on its target. An instant Flamestrike plants it " ..
-              "on every enemy within 8 yards of where it lands." },
-        { name = "Cleaving Pyre",
-          text = "An instant Pyroblast also strikes every other enemy within 8 yards of its target for 50% " ..
-              "of its damage." },
-        { name = "Eternal Flame",
-          text = "A critical instant Pyroblast gives you back a Phoenix Flame." },
-        { name = "Long Ascension",
-          text = "Ascension lasts 12 sec instead of 8." },
-        { name = "Swift Ascension",
-          text = "Every 4th instant Pyroblast or Flamestrike calls Ascension instead of every 6th." },
-        { name = "Scorched Path",
-          text = "Phoenix Flight leaves a trail of fire for 4 sec: each second, every enemy on it burns for 15% " ..
-              "of your spell power." },
-        { name = "Endless Ascension",
-          text = "Each instant Pyroblast or Flamestrike in Ascension makes it last 1 sec longer, up to 6 sec " ..
-              "more." },
-        { name = "Healing Ashes",
-          text = "Rebirth heals you for 3% of your health for each enemy it hits, up to 30%. Each Phoenix Flight " ..
-              "heals you for 3%." },
+        { name = "Wide Words",
+          text = "Your Words of Flame are 11 yards across instead of 8." },
+        { name = "Last Words",
+          text = "A Word that a new one takes the place of erupts as it goes, for half an eruption." },
+        { name = "Fourth Word",
+          text = "Up to 4 Words of Flame at once instead of 3." },
+        { name = "Searing Ground",
+          text = "Enemies in your Words of Flame move 40% slower." },
+        { name = "Kindled Ground",
+          text = "A Word of Flame burns 6% harder for each second it has burned, up to 60%." },
+        { name = "Chain Eruption",
+          text = "An erupting Word sets off another Word within 10 yards of it once more, for half." },
+        { name = "Molten Burst",
+          text = "Eruptions deal 30% more damage." },
+        { name = "Echoing Speech",
+          text = "Blast Wave's cooldown is 30% shorter." },
+        { name = "Bomb Litany",
+          text = "An eruption plants your Living Bomb on the healthiest enemy in the Word without one." },
+        { name = "Pillar of Flame",
+          text = "An eruption leaves a pillar of flame for 3 sec: 10% of your spell power every second to every " ..
+              "enemy within 4 yards." },
+        { name = "Long Sermon",
+          text = "The Inferno Sermon lasts 15 sec instead of 10." },
+        { name = "Dragon Tongue",
+          text = "The Sermon's cone sets its enemies burning for 60% of its hit more over 6 sec." },
+        { name = "Fire and Brimstone",
+          text = "During the Sermon, each Living Bomb that explodes lays a small Word under it (5 yards, 6 sec)." },
+        { name = "Final Word",
+          text = "As the Sermon ends, every Word erupts twice." },
+        { name = "Sermon of Ash",
+          text = "The Inferno Sermon makes Blast Wave ready again." },
       },
       builds = {
-        { name = "The Firestorm", mods = { "Twin Phoenix", "Nest Call", "Swift Ascension" },
-          text = "Flamestrike into nests that erupt, and the phoenix form often." },
-        { name = "The Pyre", mods = { "Searing Talon", "Cleaving Pyre", "Long Ascension" },
-          text = "Hard instant Pyroblasts that cleave, and a long phoenix form." },
-        { name = "The Eternal", mods = { "Third Talon", "Eternal Flame", "Endless Ascension" },
-          text = "More Flames, and a phoenix form that keeps going." },
+        { name = "The Choir", mods = { "Fourth Word", "Echoing Speech", "Final Word" },
+          text = "Four Words, spoken often, and a double eruption to close the Sermon." },
+        { name = "The Firebrand", mods = { "Last Words", "Pillar of Flame", "Long Sermon" },
+          text = "Words that erupt on their way out and pillars after every eruption." },
+        { name = "The Bombardier", mods = { "Kindled Ground", "Bomb Litany", "Fire and Brimstone" },
+          text = "Living Bombs on every enemy, and more Words wherever they burst." },
+      },
+    },
+    { id = 36,
+      name = "Rune of Phoenix Wake",
+      role = "Ranged DPS (Mage, Fire: single target)",
+      roles = { "DAMAGER" },
+      icon = "Ability_Rune_PhoenixWake",
+      keywords = "mage fire pyroblast fire blast fireball combustion phoenix kindling hot streak charges rise " ..
+          "wake burst crit single target",
+      slots = { "Kindling", "Pyroblast", "Rise" },
+      builtFrom = "Fireball and Fire Blast",
+      spentWith = "Pyroblast",
+      resource = "Kindling, up to 10",
+      core = "Fireball and Fire Blast build Kindling (10 at most): a Fireball hit gives 2 (a critical one 3), a " ..
+          "Fire Blast hit 3. Fire Blast holds 2 charges, each back in 8 sec, one at a time, and a critical Fire " ..
+          "Blast gives you Hot Streak: your next Pyroblast is instant. Pyroblast spends all your Kindling and " ..
+          "deals 10% more for each (100% at 10). A Pyroblast at full Kindling calls the Phoenix: it dives from " ..
+          "behind you onto your target for as much as the Pyroblast dealt. Combustion becomes Rise of the Phoenix " ..
+          "(2 min), taught even without Combustion: for 12 sec you are the phoenix. Your Fire spells always " ..
+          "strike critically (so every Fire Blast gives Hot Streak), your Kindling is full and never spent, Fire " ..
+          "Blast recharges 4 times as fast, and every Pyroblast calls the Phoenix. As it ends, the Phoenix Wake: " ..
+          "the Phoenix dives through the enemy you hurt most, and every enemy takes 60% of the Fire damage you " ..
+          "dealt it in the window.",
+      loop = "Fireball and Fire Blast to full Kindling, then Pyroblast for the Phoenix (instant on Hot Streak). " ..
+          "Save Rise of the Phoenix for the moment that matters: Fire Blast, instant Pyroblast, again and again.",
+      mods = {
+        { name = "Searing Blast",
+          text = "Fire Blast holds 4 charges instead of 2." },
+        { name = "Ember Heart",
+          text = "You hold up to 15 Kindling instead of 10 (150% more for a full Pyroblast)." },
+        { name = "Firestarter",
+          text = "Fireball and Fire Blast give twice the Kindling on an enemy above 80% health." },
+        { name = "Lingering Heat",
+          text = "Pyroblast spends only half your Kindling: the rest stays for the next." },
+        { name = "Fuel the Fire",
+          text = "A critical Fire Blast gives 3 Kindling more." },
+        { name = "Twin Phoenix",
+          text = "A second, smaller Phoenix dives a moment after the first, for half its damage." },
+        { name = "Searing Talon",
+          text = "The Phoenix sears its target for 8 sec: your Pyroblasts deal 25% more to it." },
+        { name = "Pyromaniac",
+          text = "Each Pyroblast gives you back a Fire Blast charge." },
+        { name = "Blazing Talon",
+          text = "The Phoenix's dive sets its target burning for 40% of the dive more over 6 sec." },
+        { name = "Heat Wave",
+          text = "A critical Pyroblast leaves you 5 Kindling (not in Rise of the Phoenix)." },
+        { name = "Long Rise",
+          text = "Rise of the Phoenix lasts 18 sec instead of 12." },
+        { name = "Phoenix Fury",
+          text = "The Phoenix Wake deals 90% of the damage you dealt in the window instead of 60%." },
+        { name = "Reborn",
+          text = "Each critical Pyroblast takes 10 sec off Rise of the Phoenix's cooldown." },
+        { name = "Ashes to Ashes",
+          text = "An enemy that falls in Rise of the Phoenix sends its Wake on to the nearest enemy at once, and " ..
+              "the window lasts 4 sec longer (3 times at most)." },
+        { name = "Cinder Storm",
+          text = "In Rise of the Phoenix, each Pyroblast also strikes every other enemy within 8 yards of its " ..
+              "target for 60% of its damage." },
+      },
+      builds = {
+        { name = "The Inferno", mods = { "Ember Heart", "Twin Phoenix", "Reborn" },
+          text = "Huge Pyroblasts, two birds each, and Rise of the Phoenix again and again." },
+        { name = "The Pyre", mods = { "Ember Heart", "Searing Talon", "Cinder Storm" },
+          text = "Seared targets and Pyroblasts that splash the whole pack in the window." },
+        { name = "The Long Burn", mods = { "Lingering Heat", "Blazing Talon", "Long Rise" },
+          text = "Kindling kept between Pyroblasts, burning dives, and an 18 sec window." },
       },
     },
     { id = 37,

@@ -270,7 +270,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 -- Arcane Mind hears Arcane Blast, Arcane Explosion, Arcane Missiles' own missile, Arcane Barrage and Mind Unbound
 -- (Astral Horizon too: Arcane Blast's and a finished Arcane Missiles channel's charges, Arcane Barrage spending
 -- them; Place Star retired); Frostbolt forms
--- the Icicles; Phoenix Wake hears Pyroblast, Flamestrike, Fireball, Phoenix Strike and Phoenix Flight;
+-- the Icicles; Phoenix Wake hears Pyroblast, Fireball, Fire Blast and Rise of the Phoenix (v4; Phoenix Strike,
+-- Phoenix Flight and Flamestrike's Phoenix Nest retired);
 -- Prayer of Mending places the Guiding Star, Flash Heal and Greater Heal move it (every rank).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_arcane_blast',
     'spell_titan_rune_arcane_explosion', 'spell_titan_rune_arcane_missiles', 'spell_titan_rune_arcane_missiles_channel',
@@ -278,7 +279,7 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_arcane
     'spell_titan_rune_fire_blast_phoenix', 'spell_titan_rune_flamestrike_nest', 'spell_titan_rune_fireball_phoenix',
     'spell_titan_rune_phoenix_strike', 'spell_titan_rune_phoenix_flight', 'spell_titan_rune_arcane_barrage',
     'spell_titan_rune_prayer_of_mending', 'spell_titan_rune_guiding_heal', 'spell_titan_rune_mind_unbound',
-    'spell_titan_rune_place_star');
+    'spell_titan_rune_place_star', 'spell_titan_rune_rise_of_the_phoenix');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-30451, 'spell_titan_rune_arcane_blast'),
 (-1449, 'spell_titan_rune_arcane_explosion'),
@@ -286,10 +287,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-5143, 'spell_titan_rune_arcane_missiles_channel'),
 (-116, 'spell_titan_rune_frostbolt_icicle'),
 (-11366, 'spell_titan_rune_pyroblast_ember'),
-(-2120, 'spell_titan_rune_flamestrike_nest'),
 (-133, 'spell_titan_rune_fireball_phoenix'),
-(91250, 'spell_titan_rune_phoenix_strike'),
-(91254, 'spell_titan_rune_phoenix_flight'),
+(-2136, 'spell_titan_rune_fire_blast_phoenix'),
+(91255, 'spell_titan_rune_rise_of_the_phoenix'),
 (-44425, 'spell_titan_rune_arcane_barrage'),
 (91207, 'spell_titan_rune_mind_unbound'),
 (-33076, 'spell_titan_rune_prayer_of_mending'),
@@ -312,12 +312,12 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91221, 0, 0, 0, 0, 'Splintered Crown - Icicle'),
 (91225, 0, 0, 0, 0, 'Splintered Crown - Frost Wound tick'),
 (91228, 0, 0, 0, 0, 'Splintered Crown - Ice Splinter'),
-(91242, 0, 0, 0, 0, 'Phoenix Wake - Phoenix Flight'),
+(91242, 0, 0, 0, 0, 'Phoenix Wake - the Phoenix'),
 (91245, 0, 0, 0, 0, 'Phoenix Wake - Scorched Earth tick'),
 (91247, 0, 0, 0, 0, 'Phoenix Wake - Clinging Embers tick'),
-(91248, 0, 0, 0, 0, 'Phoenix Wake - Rebirth'),
+(91248, 0, 0, 0, 0, 'Phoenix Wake - Phoenix Wake'),
 (91257, 0, 0, 0, 0, 'Phoenix Wake - Nest Call'),
-(91258, 0, 0, 0, 0, 'Phoenix Wake - Cleaving Pyre'),
+(91258, 0, 0, 0, 0, 'Phoenix Wake - Cinder Storm'),
 (91262, 0, 0, 0, 0, 'Astral Horizon - Star Bolt'),
 (91263, 0, 0, 0, 0, 'Astral Horizon - Starlight Beam'),
 (91264, 0, 0, 0, 0, 'Astral Horizon - Astral Field'),
@@ -1556,3 +1556,29 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
     `VerifiedBuild`) VALUES
 (@GLACIAL_STORM, 0, 11686, 1, 1, 0),
 (@GLACIAL_GUARDIAN, 0, 90217, 1, 1, 0);
+
+-- The Rune of the Flame Speaker (85): Flamestrike lays its Words and Blast Wave speaks them (every rank of each),
+-- Living Bomb's explosions (each rank's) spread the bombs, the Inferno Sermon (94666) preaches.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_speaker_word',
+    'spell_titan_rune_speaker_bomb', 'spell_titan_rune_inferno_sermon');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-2120, 'spell_titan_rune_speaker_word'),
+(-11113, 'spell_titan_rune_speaker_word'),
+(44461, 'spell_titan_rune_speaker_bomb'),
+(55361, 'spell_titan_rune_speaker_bomb'),
+(55362, 'spell_titan_rune_speaker_bomb'),
+(94666, 'spell_titan_rune_inferno_sermon');
+
+-- Dragon Tongue's burn: a rune damage over time.
+DELETE FROM `spell_script_names` WHERE `spell_id` = 94675 AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94675, 'spell_titan_rune_dot');
+
+-- Its strikes carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94669, 94670, 94671, 94673, 94676);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94669, 0, 0, 0, 0, 'Flame Speaker - Word of Flame'),
+(94670, 0, 0, 0, 0, 'Flame Speaker - Eruption'),
+(94671, 0, 0, 0, 0, 'Flame Speaker - Inferno Sermon'),
+(94673, 0, 0, 0, 0, 'Flame Speaker - Pillar of Flame'),
+(94676, 0, 0, 0, 0, 'Flame Speaker - Dragon Tongue');

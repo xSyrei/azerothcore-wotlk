@@ -734,18 +734,32 @@ utility or a tradeoff) take one pick each, from three.
     Frostbite (91810) and raises Frostbolt and Ice Lance (`CrownBoltDamage`); Frozen Field lays Frost Trap's ice
     (91224) and ticks in `CrownFieldTick` (91225, its slow 91811). The options kept their places (Brittle became
     Shatter), so picks were not reset.
-  - **Phoenix Wake** (36; Ranged; Pyroblast and Fire Blast; v3): Fire Blast becomes Phoenix Strike (91250,
-    `TeachPhoenix`, a stand-in): 2 charges kept by the server (`StrikeCharges`, one at a time, 12 sec; shown as
-    91251's stacks and, at none, as the button's cooldown; `spell_titan_rune_phoenix_strike` refuses a cast without
-    one). Its phoenix (910125, retail's Phoenix Flames bird) dives onto the target (`FlightTick`): 150% of spell power,
-    60% to every other enemy within 8 yards (`PhoenixImpact`), each burning (Phoenix Burn 91635, once a strike). Each
-    strike gives 2 Phoenix Flames (91252, a mage cast-time modifier with charges: Pyroblast and Flamestrike instant,
-    4 at most). An instant Pyroblast (`GetCastTime() == 0` at BeforeCast; Hot Streak's count) lays Phoenix Burn, and
-    any Pyroblast deals 50% more to a burning enemy; an instant Flamestrike leaves the Phoenix Nest (91642-91643, one
-    at a time, `spell_titan_rune_flamestrike_nest`); a critical Fireball takes 2 sec off the recharge
-    (`spell_titan_rune_fireball_phoenix`). Every 6th instant (91255's stacks) is Ascension (91253, the PhoenixForm
-    look, 8 sec): recharge twice as fast, Fireball becomes Phoenix Flight (91254, `PhoenixDash`: 10 yards ahead,
-    60% to every enemy within 3 yards of the path, 91242), and Rebirth (91248) as it ends: 100% within 10 yards.
+  - **Phoenix Wake** (36; Ranged; Fireball, Fire Blast, Pyroblast and Combustion; v4, single-target burst,
+    `tools/sim/runes/phoenix_wake.py`): Fireball and Fire Blast build Kindling (91252's stacks, 10 at most;
+    `PhoenixFireball` 2, a crit 3; `PhoenixBlastHit` 3). Fire Blast holds 2 charges kept by the server
+    (`ReadyBlasts`, `GainBlast`, 8 sec one at a time; 91251's stacks; at none the button waits the recharge,
+    `ShowBlastCharges`; `spell_titan_rune_fire_blast_phoenix` refuses a cast without one and spends one AfterCast,
+    after the core set its cooldown); a Fire Blast crit casts Hot Streak (48108). A Pyroblast spends all the Kindling
+    (`SpendKindling` at BeforeCast; 10% more each at OnHit) and one at full Kindling calls the Phoenix (`CallPhoenix`,
+    910125 diving from behind the Hero, 91242: 100% of the Pyroblast's hit, `PHOENIX_RUNE_POWER` taken out).
+    Combustion becomes Rise of the Phoenix (91255, `TeachPhoenix`/`GrantAbility`, 2 min): 12 sec in the form (91253,
+    the PhoenixForm look, 100% Fire crit chance), Kindling full and never spent, Fire Blast recharging 4 times as
+    fast, every Pyroblast calling the Phoenix; what the Hero deals each enemy in it is kept (`PhoenixDealt`) and as
+    it ends (`EndRise`) the Phoenix dives through the enemy hurt most for 60% of it (Phoenix Wake 91248), every other
+    enemy struck for its own 60%. Phoenix Strike (91250) and Phoenix Flight (91254) are retired and taken back.
+  - **Flame Speaker** (85; Ranged; Flamestrike and Blast Wave, with Dragon's Breath and Living Bomb; Fire AoE,
+    `tools/sim/runes/flame_speaker.py`): a Flamestrike lays a Word of Flame where it lands
+    (`spell_titan_rune_speaker_word`, `LayWord`; 94668's decals, 8 yards, 12 sec, 3 at once, the oldest goes), every
+    second 4.5% of Fire spell power to every enemy in it (`WordBurn`, 94669). Blast Wave speaks them (`SpeakWords`):
+    every Word within 30 yards erupts (`Erupt`, 94670, look 94677: 60%) and grows 2 yards (3 times). A Living Bomb
+    (44461/55361/55362, `spell_titan_rune_speaker_bomb`) exploding in a Word plants the Hero's best rank on another
+    enemy within 10 yards without one (`SpeakerBomb`, 6 at most). Dragon's Breath becomes the Inferno Sermon (94666,
+    `TeachSpeaker`, 1.5 min; `spell_titan_rune_inferno_sermon`): a 12 yard cone (94671, 100%), a Word under the
+    enemies struck; for 10 sec (94667, a Flamestrike cast-time modifier: instant) the Words burn twice as fast
+    (`SpeakerTick`). Tracker: Words, Living Bombs. Options (markers 94651-94665): Wide Words, Last Words (a Word
+    replaced erupts for half), Fourth Word, Searing Ground (94674), Kindled Ground; Chain Eruption, Molten Burst,
+    Echoing Speech, Bomb Litany, Pillar of Flame (94672-94673); Long Sermon, Dragon Tongue (94675-94676), Fire and
+    Brimstone (small Words), Final Word, Sermon of Ash.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
     Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
     the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1
@@ -791,13 +805,14 @@ utility or a tradeoff) take one pick each, from three.
     Explosion, Arcane Barrage and Pyroblast through their rune scripts. "Castable while moving" is instant (Mind
     Flow 91685, the next Arcane Blast).
     - Arcane Mind (v3): see its entry above; its options no longer reach other classes' spells.
-    - Phoenix Wake (v3, its picks reset by `titan_runes_zz_extended_reset14.sql`): Third Talon (3 charges),
-      Broadwing (12 yards, 75%), Searing Talon 91256 (Pyroblasts 25% more on the target, 8 sec), Twin Phoenix (a
-      second bird for half, 0.25 sec later), Hot Scorch (a Flame from Scorch, 10 sec apart); Spreading Burn,
-      Nest Call 91257 (the Nest's end: 60% within 8 yards), Living Flames (the Hero's Living Bomb), Cleaving Pyre
-      91258, Eternal Flame (a critical instant Pyroblast: the Flame back); Long, Swift and Endless Ascension,
-      Scorched Path 91244-91245 (Phoenix Flight's trail), Healing Ashes (Rebirth and Flight heal, 91864). The old
-      Ember (91241), Clinging Embers (91246-91247), Ashen Flock (91249) and 91637-91641 are retired.
+    - Phoenix Wake (v4, its picks reset by `titan_runes_zz_extended_reset19.sql`): Searing Blast (4 charges), Ember
+      Heart (15 Kindling), Firestarter (twice the Kindling above 80% health), Lingering Heat (half kept), Fuel the
+      Fire (a Fire Blast crit 3 more); Twin Phoenix (a second bird for half, 0.25 sec later), Searing Talon 91256
+      (Pyroblasts 25% more on the target, 8 sec), Pyromaniac (a Pyroblast gives a charge back), Blazing Talon
+      91635-91636 (the dive burns 40% more over 6 sec), Heat Wave (a Pyroblast crit leaves 5 Kindling); Long Rise (18
+      sec), Phoenix Fury (Wake 90%), Reborn (a Pyroblast crit 10 sec off Rise), Ashes to Ashes (`RiseFallen`), Cinder
+      Storm 91258 (60% splash in the window). v3's Nest (91642-91643), Nest Call (91257), Scorched Path (91244-91245)
+      and Healing Ashes are retired.
     - Astral Horizon (v4, its picks reset by `titan_runes_zz_extended_reset18.sql`): see its entry above.
     - Guiding Light: Greater Heal's ward 91711, Earth Shield arrival heal (the Renew trail 91710 unused since the
       rework).

@@ -2,6 +2,25 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-11: Phoenix Wake reworked, new rune: the Flame Speaker
+
+- **Phoenix Wake reworked into a single-target burst rune** (your Phoenix Wake options were reset; pick them again):
+  - **Kindling:** Fireball (2, a critical hit 3) and Fire Blast (3) build Kindling, up to 10.
+  - **Fire Blast** holds 2 charges, and a critical Fire Blast gives Hot Streak.
+  - **Pyroblast** spends all your Kindling for 10% more damage each. At full Kindling it calls the Phoenix, which
+    dives onto your target for as much again.
+  - **Combustion becomes Rise of the Phoenix** (2 min), taught even without Combustion. For 12 sec your Fire spells
+    always crit, Kindling is full and never spent, Fire Blast recharges 4 times as fast, and every Pyroblast calls
+    the Phoenix. As it ends, the **Phoenix Wake** deals 60% of the damage you dealt each enemy in the window.
+  - Phoenix Strike, Phoenix Flames, the Nest and Phoenix Flight are gone. There are 15 new options.
+- **New rune: the Flame Speaker (Fire, ranged AoE):**
+  - **Words of Flame:** each Flamestrike lays a burning Word of Flame (12 sec, 3 at once).
+  - **Blast Wave** makes every Word near you erupt and grow.
+  - **Living Bomb:** a Living Bomb exploding in a Word spreads to another enemy.
+  - **Dragon's Breath becomes the Inferno Sermon** (1.5 min): a cone of fire that lays a Word, then 10 sec of
+    instant Flamestrikes and Words burning twice as fast.
+  - 15 options: wider, more or longer-burning Words, chained eruptions, pillars of fire, and a closing Final Word.
+
 ## 2026-12-11: Bone Spikes, Arctic Ascension visuals
 
 - **Glacial Storm shows again, Glacial Guardian's ice fixed:** the storm's spin had cut its animation short and the

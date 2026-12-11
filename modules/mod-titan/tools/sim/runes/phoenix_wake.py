@@ -1,60 +1,61 @@
-"""Rune of Phoenix Wake (36), ranged spell damage, AoE (v3: .agents/plans/mage-runes-v3/mage-runes-v3.PHOENIX.md):
-src/runes.cpp PhoenixStrike, LaunchPhoenix, PhoenixImpact, PhoenixPyroblast, PhoenixFlamestrike, PhoenixInstant,
-Ascend, EndAscension, PhoenixDash, NestTick, PhoenixTick; spell scripts spell_titan_rune_pyroblast_ember,
-spell_titan_rune_flamestrike_nest, spell_titan_rune_fireball_phoenix, spell_titan_rune_phoenix_strike and
-spell_titan_rune_phoenix_flight.
+"""Rune of Phoenix Wake (36), ranged spell damage, single-target burst (v4: .agents/plans/phoenix-flame-speaker):
+src/runes.cpp GainKindling, PhoenixFireball, PhoenixBlastCast, PhoenixBlastHit, SpendKindling, CallPhoenix,
+PhoenixPyroblast, RiseOfThePhoenix, PhoenixDealt, EndRise; spell scripts spell_titan_rune_pyroblast_ember,
+spell_titan_rune_fireball_phoenix, spell_titan_rune_fire_blast_phoenix and spell_titan_rune_rise_of_the_phoenix.
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
 
-The kit: Fireball (25306), Pyroblast (18809), Fire Blast (10199), Scorch (10207), Living Bomb when an option needs
-it and, in a pack, Flamestrike (10216, 15% more for a Hero). Without the rune: Fire Blast on cooldown, Fireball the
-filler, Flamestrike kept burning in a pack (by trial).
+The kit: Fireball (25306), Pyroblast (18809), Fire Blast (10199). Without the rune: Fire Blast on cooldown, Fireball
+the filler. With it, Combustion becomes Rise of the Phoenix (2 min), cast on cooldown.
 
-The rune: Fire Blast becomes Phoenix Strike (2 charges, 12 sec each, one at a time; instant, on the global
-cooldown): 150% of spell power to its target and 60% to every other enemy within 8 yards, each burning (Phoenix
-Burn, 30% of spell power over 6 sec), and 2 Phoenix Flames (4 at most): Pyroblast and Flamestrike instant. An
-instant Pyroblast burns its target; any Pyroblast deals 50% more to a burning enemy. An instant Flamestrike leaves a
-Phoenix Nest (6% of spell power a second, 6 sec; one at a time). A critical Fireball: the recharge 2 sec sooner (its expected
-value: the crit chance times 2 sec). The 6th instant: Ascension (8 sec): recharge twice as fast, Fireball becomes
-Phoenix Flight (instant, 60% of spell power to every enemy within 3 yards of a 10 yard path), Rebirth as it ends
-(100% to every enemy within 10 yards).
+The rune:
+- Kindling (10 at most): a Fireball hit 2 (a crit 3), a Fire Blast hit 3.
+- Fire Blast holds 2 charges (8 sec each, one at a time); a Fire Blast crit gives Hot Streak (the next Pyroblast
+  instant).
+- Pyroblast spends all the Kindling: 10% more damage a Kindling. A Pyroblast at full Kindling calls the Phoenix:
+  it dives for 100% of the Pyroblast's hit (a rune strike).
+- Rise of the Phoenix (Combustion's place, 2 min, 12 sec): Fire spells always crit (so every Fire Blast gives Hot
+  Streak), Kindling full and never spent, Fire Blast recharging 4 times as fast, every Pyroblast calls the Phoenix.
+  As it ends, Phoenix Wake: each enemy takes 60% of what the Hero dealt it in the window.
 
-Approximations: the pack is 5 enemies within 6 yards of the target, all in the impact, the Nest and Rebirth; a
-Phoenix Flight crosses 3 of them (alone, the target); Scorched Path's trail holds half an enemy alone, 1.5 in a
-pack. Phoenix Flames last long enough to be spent (they are, at once). Hot Streak's instant Pyroblasts are not
-modelled (the profile has no Hot Streak).
+The rotation (by trial: 'hot' or 'hard'): Rise on cooldown; Fire Blast with a charge; an instant Pyroblast on Hot
+Streak (at full Kindling, or in Rise); 'hard' also casts Pyroblast at full Kindling without Hot Streak (and in Rise
+always); Fireball the filler.
+
+Approximations: expected values (Hot Streak: the crit chance of each Fire Blast added up, an instant Pyroblast per
+whole one; Heat Wave's and Reborn's crits the same way). Firestarter: the enemy above 80% health in the first fifth
+of the fight. Ashes to Ashes: the dummies never fall (nothing). The pack: the Hero strikes its first enemy; the
+others take only Cinder Storm's splash (all of them within 8 yards) and their own Wake.
 """
 
 import data as D
-from runes._batch_d_caster import RuneDot, best_of, core, flamestrike, living_bomb, power, rune
+from runes._batch_d_caster import RuneDot, best_of, core, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 36, 'Phoenix Wake', 'damage', 'healer'
 SLOTS = [
-    ['Third Talon', 'Broadwing', 'Searing Talon', 'Twin Phoenix', 'Hot Scorch'],
-    ['Spreading Burn', 'Nest Call', 'Living Flames', 'Cleaving Pyre', 'Eternal Flame'],
-    ['Long Ascension', 'Swift Ascension', 'Scorched Path', 'Endless Ascension', 'Healing Ashes'],
+    ['Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'],
+    ['Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'],
+    ['Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm'],
 ]
 
-# ---- the core (v3) --------------------------------------------------------------------------------------------
-STRIKE_CHARGES, THIRD_TALON_CHARGES, RECHARGE_S, FIREBALL_CUT_S = 2, 3, 12.0, 2.0
-STRIKE_POWER, STRIKE_SPLASH, STRIKE_FLAMES, FLAMES_MOST = 1.5, 0.4, 2, 4
-PHOENIX_BURN_S, PHOENIX_BURN_POWER, BURNING_PYROBLAST = 6.0, 0.3, 1.5
-NEST_SHARE, NEST_S = 0.06, 6
-ASCEND_AT, ASCENSION_S = 6, 8.0
-FLIGHT_POWER, FLIGHT_PACK_TARGETS, REBIRTH_POWER = 0.6, 3, 1.0
-TRAVEL_S = 32.0 / 20.0                                   # the dive: 32 yards at 20 a second
-# ---- the options ---------------------------------------------------------------------------------------------
-BROADWING_SPLASH, SEARING_TALON, SEARING_TALON_S, TWIN_SHARE, HOT_SCORCH_EVERY = 0.6, 1.25, 8.0, 0.5, 10.0
-NEST_CALL_POWER, LIVING_FLAMES_TARGETS, PYRE_OTHERS, PYRE_SHARE = 0.6, 1000, 1000, 0.5
-LONG_ASCENSION_S, SWIFT_ASCEND_AT, ENDLESS_STEP_S, ENDLESS_MOST_S = 12.0, 4, 1.0, 6.0
-SCORCH_SHARE, SCORCH_TICKS, SCORCH_ON_TRAIL, PACK_SCORCH_ON_TRAIL = 0.15, 4, 0.5, 1.5
+# ---- the core (runes.cpp, the Phoenix tuning constants) -----------------------------------------------------------
+KINDLING_MOST, FIREBALL_KINDLING, FIREBALL_CRIT_KINDLING, BLAST_KINDLING = 10, 2, 3, 3
+BLAST_CHARGES, BLAST_RECHARGE_S, RISE_RECHARGE_SPEED = 2, 8.0, 4.0
+KINDLING_MORE, DIVE_SHARE, WAKE_SHARE = 0.1, 1.0, 0.6
+RISE_S, RISE_COOLDOWN = 12.0, 120.0
+PHOENIX_RUNE_POWER = 2.0
+TRAVEL_S = 1.0                                           # the dive from above and behind the Hero
+# ---- the options --------------------------------------------------------------------------------------------------
+SEARING_BLAST_CHARGES, EMBER_HEART_MOST, FIRESTARTER_FIFTH, FUEL_KINDLING = 4, 15, 0.2, 3
+TWIN_SHARE, SEARING_TALON_MORE, SEARING_TALON_S, BLAZING_TALON_SHARE, BURN_S, HEAT_WAVE_KINDLING = \
+    0.5, 1.25, 8.0, 0.4, 6.0, 5
+LONG_RISE_S, FURY_WAKE_SHARE, REBORN_CUT_S, CINDER_STORM_SHARE = 18.0, 0.9, 10.0, 0.6
 
 FIREBALL, PYROBLAST, FIRE_BLAST = D.rank_at(133), D.rank_at(11366), D.rank_at(2136)
-SCORCH, FLAMESTRIKE = D.rank_at(2948), D.rank_at(2120)
 
 
 def simulate(sim, picks):
-    strategies = ['single'] + (['flamestrike'] if sim.target.count > 1 else [])
+    strategies = ['hot', 'hard'] if picks is not None else ['hot']
     best_of(sim, strategies, lambda s, strategy: play(s, picks, strategy))
 
 
@@ -62,186 +63,158 @@ def play(sim, picks, strategy):
     rune_on = picks is not None
     pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
     n = sim.target.count
-    pack = n > 1
     sp = sim.p.spell_power
     crit = sim.p.spell_crit
     st = sim.state
-    most = THIRD_TALON_CHARGES if pick(0, 'Third Talon') else STRIKE_CHARGES
-    st.update(charges=most, progress=0.0, last=0.0, flames=0, eternal=0.0, rising=0, ascend_until=0.0, grown=0.0,
-              burn_until=0.0, talon_until=0.0, fs=0.0, hot_scorch=-99.0, bombs_until=0.0, nest=0)
-    burn = RuneDot(sim, 'Phoenix Burn', 'fire', can_crit=False)
-    ascend_at = SWIFT_ASCEND_AT if pick(2, 'Swift Ascension') else ASCEND_AT
+    most = EMBER_HEART_MOST if pick(0, 'Ember Heart') else KINDLING_MOST
+    charges_most = SEARING_BLAST_CHARGES if pick(0, 'Searing Blast') else BLAST_CHARGES
+    rise_s = LONG_RISE_S if pick(2, 'Long Rise') else RISE_S
+    wake_share = FURY_WAKE_SHARE if pick(2, 'Phoenix Fury') else WAKE_SHARE
+    st.update(kindling=0.0, charges=charges_most, progress=0.0, last=0.0, hot=0.0, rise_until=0.0,
+              dealt=[0.0] * n, talon_until=0.0)
+    burn = RuneDot(sim, 'Blazing Talon', 'fire', can_crit=False)
 
-    def ascended():
-        return st['ascend_until'] > sim.t + 1e-9
+    def risen():
+        return st['rise_until'] > sim.t + 1e-9
+
+    # Every hit the Hero lands in the window: the Wake's count of it (all of it on the first enemy unless spread).
+    hit = sim.hit
+
+    def hooked(source, amount, school='physical', kind='spell', targets=1, **kw):
+        if rune_on and risen() and school == 'fire' and kind != 'dot' and kw.get('crit') is None:
+            kw['crit'] = 1.0                             # the form: Fire spells always crit
+        each = hit(source, amount, school, kind, targets=targets, **kw)
+        if rune_on and risen() and source != 'Phoenix Wake':
+            for i in range(max(1, min(targets, n))):
+                st['dealt'][i] += each
+        return each
+    sim.hit = hooked
 
     def recharge():
-        """Phoenix Strike's charges, one at a time, twice as fast in Ascension (its time counted lazily)."""
+        """Fire Blast's charges, one at a time, 4 times as fast in Rise (its time counted lazily)."""
         dt = sim.t - st['last']
         st['last'] = sim.t
-        if st['charges'] >= most:
+        if st['charges'] >= charges_most:
             st['progress'] = 0.0
             return
-        st['progress'] += dt * (2.0 if ascended() else 1.0)
-        while st['progress'] >= RECHARGE_S and st['charges'] < most:
-            st['progress'] -= RECHARGE_S
+        st['progress'] += dt * (RISE_RECHARGE_SPEED if risen() else 1.0)
+        while st['progress'] >= BLAST_RECHARGE_S and st['charges'] < charges_most:
+            st['progress'] -= BLAST_RECHARGE_S
             st['charges'] += 1
-        if st['charges'] >= most:
+        if st['charges'] >= charges_most:
             st['progress'] = 0.0
 
-    def lay_burn(targets=1, key='A'):
-        burn.add(key, sp * PHOENIX_BURN_POWER, PHOENIX_BURN_S, targets=targets)
-        if key == 'A':
-            st['burn_until'] = sim.t + PHOENIX_BURN_S
+    def firestarter(count):
+        return count * 2 if pick(0, 'Firestarter') and sim.t < sim.duration * FIRESTARTER_FIFTH else count
 
-    def add_flames(count):
-        st['flames'] = min(FLAMES_MOST, st['flames'] + count)
+    def crit_now():
+        return 1.0 if risen() else crit
 
-    # ---- Ascension -----------------------------------------------------------------------------------------------
-    def ascend():
-        st['rising'] = 0
-        st['grown'] = 0.0
-        st['ascend_until'] = sim.t + (LONG_ASCENSION_S if pick(2, 'Long Ascension') else ASCENSION_S)
-        sim.at(st['ascend_until'] - sim.t, form_ends)
+    def gain(count):
+        st['kindling'] = min(float(most), st['kindling'] + count)
 
-    def form_ends(sim):
-        if st['ascend_until'] > sim.t + 1e-6:
-            sim.at(st['ascend_until'] - sim.t, form_ends)          # Endless Ascension moved its end
-            return
-        recharge()
-        st['ascend_until'] = 0.0
-        rune(sim, 'Rebirth', sp * REBIRTH_POWER, 'fire', targets=n)
+    def full():
+        return risen() or st['kindling'] >= most - 1e-9
 
-    def instant():
-        if ascended():
-            if pick(2, 'Endless Ascension') and st['grown'] < ENDLESS_MOST_S:
-                st['grown'] += ENDLESS_STEP_S
-                st['ascend_until'] += ENDLESS_STEP_S
-            return
-        st['rising'] += 1
-        if st['rising'] >= ascend_at:
-            recharge()
-            ascend()
+    # ---- the Phoenix ---------------------------------------------------------------------------------------------
+    def call_phoenix(dealt):
+        dive = dealt * DIVE_SHARE / PHOENIX_RUNE_POWER
 
-    def living_flames(targets):
-        if st['bombs_until'] <= sim.t + 1e-9:
-            ends = sim.t
-            for _ in range(targets):
-                ends = living_bomb(sim, n)
-            st['bombs_until'] = ends
+        def impact(sim, share):
+            rune(sim, 'Phoenix', dive * share, 'fire')
+            if pick(1, 'Searing Talon'):
+                st['talon_until'] = sim.t + SEARING_TALON_S
+            if pick(1, 'Blazing Talon'):
+                burn.add('A', dive * share * BLAZING_TALON_SHARE, BURN_S)
+
+        sim.at(TRAVEL_S, impact, 1.0)
+        if pick(1, 'Twin Phoenix'):
+            sim.at(TRAVEL_S + 0.25, impact, TWIN_SHARE)
 
     # ---- the Hero's spells ---------------------------------------------------------------------------------------
-    def phoenix_strike(sim):
-        recharge()
-        st['charges'] -= 1
-        others = n - 1
-        splash = BROADWING_SPLASH if pick(0, 'Broadwing') else STRIKE_SPLASH
-        birds = [1.0] + ([TWIN_SHARE] if pick(0, 'Twin Phoenix') else [])
+    def fireball(sim):
+        core(sim, 'Fireball', power(sim, D.effect(FIREBALL, 0), D.coefficient(FIREBALL)), 'fire')
+        if rune_on:
+            gain(firestarter(FIREBALL_KINDLING + crit_now() * (FIREBALL_CRIT_KINDLING - FIREBALL_KINDLING)))
 
-        def impact(sim):
-            for share in birds:
-                rune(sim, 'Phoenix Strike', sp * STRIKE_POWER * share, 'fire')
-                if others:
-                    rune(sim, 'Phoenix Strike (impact)', sp * STRIKE_POWER * splash * share, 'fire', targets=others)
-            lay_burn()
-            if others:
-                lay_burn(others, 'impact')
+    def fire_blast(sim):
+        core(sim, 'Fire Blast', power(sim, D.effect(FIRE_BLAST, 0), D.coefficient(FIRE_BLAST)), 'fire')
+        if not rune_on:
+            return
+        gain(firestarter(BLAST_KINDLING + (crit_now() * FUEL_KINDLING if pick(0, 'Fuel the Fire') else 0.0)))
+        st['hot'] += crit_now() * sim.spell_land()
 
-        sim.at(TRAVEL_S, impact)
-        add_flames(STRIKE_FLAMES)
-        if pick(0, 'Searing Talon'):
-            st['talon_until'] = sim.t + SEARING_TALON_S
-
-    def pyroblast(sim, quick):
+    def pyroblast(sim, instant, spent):
         amount = power(sim, D.effect(PYROBLAST, 0), D.coefficient(PYROBLAST))
-        if rune_on and st['burn_until'] > sim.t:
-            amount *= BURNING_PYROBLAST
-        if st['talon_until'] > sim.t:
-            amount *= SEARING_TALON
+        if rune_on:
+            amount *= 1.0 + KINDLING_MORE * spent
+            if st['talon_until'] > sim.t:
+                amount *= SEARING_TALON_MORE
         dealt = core(sim, 'Pyroblast', amount, 'fire')
         tick = power(sim, D.effect(PYROBLAST, 1), D.coefficient(PYROBLAST, 'dot')) * sim.spell_land()
         for i in range(1, 5):
             sim.at(3.0 * i, lambda s: core(s, 'Pyroblast', tick, 'fire', kind='dot'))
-        if not quick:
+        if not rune_on:
             return
-        lay_burn()
-        if pick(1, 'Spreading Burn') and pack:
-            lay_burn(n - 1, 'impact')
-        if pick(1, 'Cleaving Pyre') and pack:
-            rune(sim, 'Cleaving Pyre', dealt * PYRE_SHARE, 'fire', targets=min(PYRE_OTHERS, n - 1), can_crit=False)
-        if pick(1, 'Living Flames'):
-            living_flames(1)
-        if pick(1, 'Eternal Flame'):
-            st['eternal'] += crit
-            if st['eternal'] >= 1.0:
-                st['eternal'] -= 1.0
-                add_flames(1)
-        instant()
-
-    def instant_flamestrike(sim):
-        st['fs'] = flamestrike(sim, n)
-        # One Nest at a time: a new one takes the last one's place (no Nest Call for the one replaced).
-        st['nest'] += 1
-        nest = st['nest']
-
-        def nest_tick(s, last):
-            if st['nest'] != nest:
-                return
-            rune(s, 'Phoenix Nest', sp * NEST_SHARE, 'fire', targets=n, can_crit=False)
-            if last and pick(1, 'Nest Call'):
-                rune(s, 'Nest Call', sp * NEST_CALL_POWER, 'fire', targets=n, can_crit=False)
-
-        for i in range(1, NEST_S + 1):
-            sim.at(float(i), nest_tick, i == NEST_S)
-        if pick(1, 'Living Flames'):
-            living_flames(min(LIVING_FLAMES_TARGETS, n))
-        instant()
-
-    def phoenix_flight(sim):
-        rune(sim, 'Phoenix Flight', sp * FLIGHT_POWER, 'fire', targets=min(FLIGHT_PACK_TARGETS, n))
-        if pick(2, 'Scorched Path'):
-            on = PACK_SCORCH_ON_TRAIL if pack else SCORCH_ON_TRAIL
-            for i in range(1, SCORCH_TICKS + 1):
-                sim.at(float(i), lambda s: rune(s, 'Scorched Path', sp * SCORCH_SHARE, 'fire', targets=on,
-                                                can_crit=False))
-
-    def fireball(sim):
-        core(sim, 'Fireball', power(sim, D.effect(FIREBALL, 0), D.coefficient(FIREBALL)), 'fire')
-        if rune_on:
+        up = risen()
+        if up or spent >= most - 1e-9:
+            call_phoenix(dealt)
+        if pick(1, 'Pyromaniac'):
             recharge()
-            if st['charges'] < most:
-                st['progress'] += crit * FIREBALL_CUT_S
+            st['charges'] = min(charges_most, st['charges'] + 1)
+        if pick(1, 'Heat Wave') and not up:
+            gain(crit * HEAT_WAVE_KINDLING)
+        if pick(2, 'Reborn'):
+            sim.reduce_cooldown('Rise of the Phoenix', crit_now() * REBORN_CUT_S)
+        if up and pick(2, 'Cinder Storm') and n > 1:
+            rune(sim, 'Cinder Storm', dealt * CINDER_STORM_SHARE / PHOENIX_RUNE_POWER, 'fire', targets=n - 1,
+                 can_crit=False)
 
-    def fire_blast(sim):
-        core(sim, 'Fire Blast', power(sim, D.effect(FIRE_BLAST, 0), D.coefficient(FIRE_BLAST)), 'fire')
+    def spend():
+        """SpendKindling: all of it (Lingering Heat keeps half); in Rise, full and none spent."""
+        if risen():
+            return float(most)
+        spent = st['kindling']
+        st['kindling'] = spent / 2.0 if pick(0, 'Lingering Heat') else 0.0
+        return spent
 
-    def scorch(sim):
-        core(sim, 'Scorch', power(sim, D.effect(SCORCH, 0), D.coefficient(SCORCH)), 'fire')
-        if pick(0, 'Hot Scorch') and sim.t - st['hot_scorch'] >= HOT_SCORCH_EVERY:
-            st['hot_scorch'] = sim.t
-            add_flames(1)
+    # ---- Rise of the Phoenix ---------------------------------------------------------------------------------------
+    def rise(sim):
+        recharge()
+        st['rise_until'] = sim.t + rise_s
+        st['dealt'] = [0.0] * n
+        sim.at(rise_s, end_rise)
+
+    def end_rise(sim):
+        if st['rise_until'] > sim.t + 1e-6:
+            return
+        recharge()
+        st['rise_until'] = 0.0
+        for i in range(n):
+            if st['dealt'][i] > 0.0:
+                rune(sim, 'Phoenix Wake', st['dealt'][i] * wake_share / PHOENIX_RUNE_POWER, 'fire')
+        st['dealt'] = [0.0] * n
 
     def rotation(sim):
         if not rune_on:
-            if strategy == 'flamestrike' and st['fs'] <= sim.t + 1e-9:
-                def fs(sim):
-                    st['fs'] = flamestrike(sim, n)
-                return lambda: sim.use('Flamestrike', fs, cast=D.cast_time(FLAMESTRIKE))
             if sim.ready('Fire Blast'):
                 return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
             return lambda: sim.use('Fireball', fireball, cast=D.cast_time(FIREBALL))
         recharge()
-        if st['flames']:
-            st['flames'] -= 1
-            if strategy == 'flamestrike':
-                return lambda: sim.use('Flamestrike', instant_flamestrike)
-            return lambda: sim.use('Pyroblast', lambda s: pyroblast(s, True))
+        if sim.ready('Rise of the Phoenix'):
+            return lambda: sim.use('Rise of the Phoenix', rise, cooldown=RISE_COOLDOWN)
+        if st['hot'] >= 1.0 and full():
+            st['hot'] -= 1.0
+            spent = spend()
+            return lambda: sim.use('Pyroblast', lambda s: pyroblast(s, True, spent))
         if st['charges'] > 0:
-            return lambda: sim.use('Phoenix Strike', phoenix_strike)
-        if ascended():
-            return lambda: sim.use('Phoenix Flight', phoenix_flight)
-        if pick(0, 'Hot Scorch') and sim.t - st['hot_scorch'] >= HOT_SCORCH_EVERY:
-            return lambda: sim.use('Scorch', scorch, cast=D.cast_time(SCORCH))
+            st['charges'] -= 1
+            return lambda: sim.use('Fire Blast', fire_blast)
+        if strategy == 'hard' and full():
+            def cast(sim):
+                pyroblast(sim, False, spend())
+            return lambda: sim.use('Pyroblast', cast, cast=D.cast_time(PYROBLAST))
         return lambda: sim.use('Fireball', fireball, cast=D.cast_time(FIREBALL))
 
     sim.run(rotation)
+    sim.hit = hit
