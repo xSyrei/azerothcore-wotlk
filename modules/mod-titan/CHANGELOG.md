@@ -92,6 +92,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   (150% of anyone else's) was only set as an enemy came in or a wave started, so one big hit pulled it off for good.
   It is now kept up every second while the tank lives. Enemy casters' spells in the Firepit hit for half as much at
   most (1.5 of their melee swings a hit, half a swing a tick); bosses and affixes are unchanged.
+- **Splintered Crown rebuilt for single target:** the crown's power is now your Frostbolt itself, the average of its
+  recent hits. Every talent, bonus and critical strike that grows your Frostbolt now grows the whole crown with it,
+  where before it only followed your spell power. Each crown Icicle deals 27% of that and shatters onto nearby enemies
+  for 5%. The area options are lower to match: Howling Icicles, Cone of Icicles, Hailstorm and Frozen Field 6%, Icy
+  Grasp and Frost Shards 20%. For packs, Shattered Sun is becoming the area rune.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

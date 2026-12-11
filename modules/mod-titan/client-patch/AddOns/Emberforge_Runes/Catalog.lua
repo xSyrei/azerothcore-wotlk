@@ -878,26 +878,28 @@ EmberforgeRunesCatalog = {
       core = "A Frostbolt that hits forms 2 Icicles above you: 1 sec later they strike the same enemy for 20% of " ..
           "that Frostbolt's damage each. It also adds 2 Splinters to your crown, 4 on a critical strike, shown as " ..
           "Icicles in the ring above your head. With the crown already full (15), a Frostbolt looses 2 more " ..
-          "Icicles instead. Ice Lance looses the crown: one Icicle for each Splinter, 40% of your power each (your " ..
-          "Frost spell power, or half your attack power if higher), and each one shatters onto every other enemy " ..
-          "within 8 yards of its target for 12%. Loosing a full crown makes your next Frostbolt instant, and it " ..
+          "Icicles instead. Ice Lance looses the crown: one Icicle for each Splinter, 27% of your power each, and " ..
+          "each one shatters onto every other enemy within 8 yards of its target for 5%. Your power is your " ..
+          "Frostbolt: the average of its recent hits, so every talent and critical strike that grows Frostbolt " ..
+          "grows the crown (never less than an untalented Frostbolt). Loosing a full crown makes your next " ..
+          "Frostbolt instant, and it " ..
           "adds 4 Splinters. Each second of Blizzard's channel adds 2 Splinters, and out of combat the crown " ..
           "refills itself in 3 sec, so every fight opens with it full.",
-      loop = "Frostbolt (or Blizzard) fills the crown; Ice Lance looses it and shatters it on everything nearby.",
+      loop = "Frostbolt fills the crown and powers it; Ice Lance looses it all into one enemy.",
       mods = {
         { name = "Howling Icicles",
-          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each " ..
+          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 6% of your power each, and each " ..
               "adds a Splinter." },
         { name = "Icy Grasp",
           text = "Icy Touch works as a Frostbolt: it forms 2 Icicles above you that strike its target 1 sec later " ..
-              "for 25% of your power each, and adds 2 Splinters (4 on a critical strike)." },
+              "for 20% of your power each, and adds 2 Splinters (4 on a critical strike)." },
         { name = "Frost Shards",
-          text = "Frost Shock looses 2 Icicles at its target, 25% of your power each, and each adds a Splinter." },
+          text = "Frost Shock looses 2 Icicles at its target, 20% of your power each, and each adds a Splinter." },
         { name = "Hailstorm",
           text = "Blizzard adds 3 Splinters a second instead of 2, and each second it looses an Icicle at the enemy " ..
-              "it damaged with the most health, 15% of your power." },
+              "it damaged with the most health, 6% of your power." },
         { name = "Cone of Icicles",
-          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each " ..
+          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 6% of your power each, and each " ..
               "adds a Splinter." },
         { name = "Glacial Spear",
           text = "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each." },
@@ -913,12 +915,12 @@ EmberforgeRunesCatalog = {
           text = "Your Icicles and shatters deal double damage to a rooted or frozen enemy (Frost Nova, Freeze), " ..
               "and 50% more to one below 35% health." },
         { name = "Avalanche",
-          text = "The crown's Icicles deal 50% more: 60% of your power each." },
+          text = "The crown's Icicles deal 50% more: about 40% of your power each." },
         { name = "Shatterpoint",
-          text = "The crown's shatters deal 60% more: 19% of your power onto every enemy near the target." },
+          text = "The crown's shatters deal 60% more: 8% of your power onto every enemy near the target." },
         { name = "Frozen Field",
           text = "Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take " ..
-              "15% of your power every second and are slowed by 50%." },
+              "6% of your power every second and are slowed by 50%." },
         { name = "Refreeze",
           text = "After you loose a full crown, the next one starts with 5 Splinters." },
         { name = "Cold Front",

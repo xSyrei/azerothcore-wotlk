@@ -10,10 +10,12 @@ first rank from 46), Cone of Cold (10161), Blizzard (10187); an option's own abi
 Shock) woven on cooldown when picked. Rotations by trial: Frostbolt to a full crown, then Ice Lance; in a pack,
 Blizzard to a full crown, then Ice Lance.
 
-The rune: a Frostbolt that hits looses 2 Icicles at its target (25% of the Frostbolt's damage each) and adds 2
+The rune: a Frostbolt that hits looses 2 Icicles at its target (20% of the Frostbolt's damage each) and adds 2
 Splinters to the crown (4 on a crit). With the crown already full, it looses 2 more Icicles instead. Ice Lance looses
-the crown: an Icicle a Splinter at its target (50% of the crown's power each), each shattering onto every other enemy
-within 8 yards (15%). A full crown loosed makes the next Frostbolt instant, and it adds 4 Splinters as a crit does.
+the crown: an Icicle a Splinter at its target (27% of the crown's power each), each shattering onto every other enemy
+within 8 yards (5%). The crown's power is the Hero's Frostbolt: a running average of its hits (each a quarter of it),
+the expected hit before the first (CrownPower; CS, SS, AP and GP in the environment override the shares). A full
+crown loosed makes the next Frostbolt instant, and it adds 4 Splinters as a crit does.
 Every second of Blizzard's channel adds 2 Splinters; out of combat the crown refills (a fight starts with it full).
 
 Approximations: the pack 5 enemies close together (every cleave and shatter finds them all); crits are expected
@@ -21,6 +23,8 @@ values (a Frostbolt adds 2 + 2 x crit Splinters); health falls evenly over the f
 35%); no roots (Frost Nova's breaks on the first Icicle). Howling Blast and Icy Touch: their level 60 ranks via
 data.py, attack power based (their own damage is small for a caster).
 """
+
+import os
 
 import data as D
 from runes._batch_d_caster import best_of, core, power, rune
@@ -34,16 +38,19 @@ SLOTS = [
 
 # ---- the core ------------------------------------------------------------------------------------------------
 CROWN, BOLT_ICICLES, BOLT_SHARE, BOLT_SPLINTERS, CRIT_SPLINTERS = 15, 2, 0.2, 2, 4
-CROWN_POWER, SHATTER_POWER, BLIZZARD_SPLINTERS, ICICLE_DELAY_S, TWIN_SPACING_S, VOLLEY_SPACING_S = \
-    0.4, 0.12, 2, 1.0, 0.2, 0.05
+CROWN_SHARE, SHATTER_SHARE, BLIZZARD_SPLINTERS, ICICLE_DELAY_S, TWIN_SPACING_S, VOLLEY_SPACING_S = \
+    float(os.environ.get('CS', 0.27)), float(os.environ.get('SS', 0.05)), 2, 1.0, 0.2, 0.05
+BOLT_WEIGHT = 0.25                                  # the crown's power: each Frostbolt hit's share of its average
 # ---- the options ---------------------------------------------------------------------------------------------
-AREA_POWER, AREA_ICICLES, GRASP_POWER, SHARDS_POWER, SHARDS_SPLINTERS = 0.15, 5, 0.25, 0.25, 1
-HAILSTORM_POWER, HAILSTORM_SPLINTERS = 0.15, 3
+AREA_POWER, AREA_ICICLES, GRASP_POWER, SHARDS_POWER, SHARDS_SPLINTERS = \
+    float(os.environ.get('AP', 0.06)), 5, float(os.environ.get('GP', 0.2)), float(os.environ.get('GP', 0.2)), 1
+HAILSTORM_POWER, HAILSTORM_SPLINTERS = float(os.environ.get('AP', 0.06)), 3
 GLACIAL_SPEAR, SPLINTERING_SHARE, SPLINTERING_ALONE = 1.5, 0.35, 1.3
 PERMAFROST_S, PERMAFROST = 3.0, 1.25
 FROSTBITE_S, FROSTBITE_STACKS, FROSTBITE_STACK_BONUS = 6.0, 5, 0.1
 SHATTER, SHATTER_BELOW, SHATTER_LOW = 2.0, 0.35, 1.5
-AVALANCHE, SHATTERPOINT, FIELD_S, FIELD_POWER, REFREEZE_SPLINTERS, COLD_FRONT_BOLTS = 1.5, 1.6, 6, 0.15, 5, 3
+AVALANCHE, SHATTERPOINT, FIELD_S, REFREEZE_SPLINTERS, COLD_FRONT_BOLTS = 1.5, 1.6, 6, 5, 3
+FIELD_POWER = float(os.environ.get('AP', 0.06))
 SLOW_S = 8.0                                        # Frost Shock's and Cone of Cold's own slows
 
 FROSTBOLT, ICE_LANCE, CONE, BLIZZARD = D.rank_at(116), D.rank_at(30455), D.rank_at(120), D.rank_at(10)
@@ -65,9 +72,15 @@ def play(sim, picks, strategy):
     pack = n > 1
     keys = ['A'] + ['T%d' % i for i in range(1, n)]
     sp = sim.p.spell_power
+    # The crown's power: the Hero's Frostbolt (a running average of its hits, every bonus and crit in them), until
+    # the first one its expected hit (runes.cpp CrownPower).
     crit = sim.p.spell_crit
     st = sim.state
     st.update(frostbite={}, slowed={}, splinters=float(CROWN) if rune_on else 0.0, empowered=0)
+    st['bolt'] = power(sim, D.effect(FROSTBOLT, 1), D.coefficient(FROSTBOLT)) * 1.3 * (1.0 + crit * 0.5)
+
+    def bolt():
+        return st['bolt']
 
     def health():
         return 1.0 - sim.t / sim.duration
@@ -106,22 +119,22 @@ def play(sim, picks, strategy):
         amount = winter(key, amount)
         if pick(1, 'Splintering Ice'):
             if pack:
-                rune(sim, 'Ice Splinter', amount * SPLINTERING_SHARE, 'frost', targets=n - 1)
+                rune(sim, 'Ice Splinter', amount * SPLINTERING_SHARE, 'frost', targets=n - 1, can_crit=False)
             else:
                 amount *= SPLINTERING_ALONE
-        rune(sim, 'Icicle', amount, 'frost')
+        rune(sim, 'Icicle', amount, 'frost', can_crit=False)
         after_strike(key)
         add(splinters)
 
     def crown_icicle(sim, amount, shatter):
-        rune(sim, 'Crown Icicle', winter('A', amount), 'frost')
+        rune(sim, 'Crown Icicle', winter('A', amount), 'frost', can_crit=False)
         if pack:
-            rune(sim, 'Shatter', winter('T1', shatter), 'frost', targets=n - 1)
+            rune(sim, 'Shatter', winter('T1', shatter), 'frost', targets=n - 1, can_crit=False)
         after_strike('A')
 
     def field_tick(sim, left):
         for key in keys:
-            rune(sim, 'Frozen Field', winter(key, sp * FIELD_POWER), 'frost')
+            rune(sim, 'Frozen Field', winter(key, bolt() * FIELD_POWER), 'frost')
             st['slowed'][key] = max(st['slowed'].get(key, -1.0), sim.t + 1.5)
         if left > 1:
             sim.at(1.0, field_tick, left - 1)
@@ -130,8 +143,8 @@ def play(sim, picks, strategy):
         spent, whole = st['splinters'], full()
         count = int(round(spent))
         st['splinters'] = 0.0
-        icicle = sp * CROWN_POWER * (AVALANCHE if pick(2, 'Avalanche') else 1.0)
-        shatter = sp * SHATTER_POWER * (SHATTERPOINT if pick(2, 'Shatterpoint') else 1.0)
+        icicle = bolt() * CROWN_SHARE * (AVALANCHE if pick(2, 'Avalanche') else 1.0)
+        shatter = bolt() * SHATTER_SHARE * (SHATTERPOINT if pick(2, 'Shatterpoint') else 1.0)
         for i in range(count):
             sim.at(VOLLEY_SPACING_S * i, crown_icicle, icicle, shatter)
         if not whole:
@@ -148,6 +161,7 @@ def play(sim, picks, strategy):
         dealt = core(sim, 'Frostbolt', amount, 'frost')
         if not rune_on:
             return
+        st['bolt'] += BOLT_WEIGHT * (dealt - st['bolt'])
         icicles = BOLT_ICICLES * (2 if full() else 1)
         share = dealt * BOLT_SHARE * (GLACIAL_SPEAR if pick(1, 'Glacial Spear') else 1.0)
         for i in range(icicles):
@@ -163,7 +177,7 @@ def play(sim, picks, strategy):
     def area_icicles(name):
         if rune_on and pick(0, name):
             for key in keys[:AREA_ICICLES]:
-                icicle_strike(key, sp * AREA_POWER * sim.spell_land(), splinters=1)
+                icicle_strike(key, bolt() * AREA_POWER, splinters=1)
 
     def cone(sim):
         core(sim, 'Cone of Cold', power(sim, D.effect(CONE, 1), D.coefficient(CONE)), 'frost', targets=n)
@@ -179,13 +193,13 @@ def play(sim, picks, strategy):
         core(sim, 'Icy Touch', D.effect(ICY_TOUCH, 0) + 0.1 * sim.p.attack_power, 'frost')
         for i in range(BOLT_ICICLES):
             sim.at(ICICLE_DELAY_S + TWIN_SPACING_S * i,
-                   lambda s: icicle_strike('A', sp * GRASP_POWER * s.spell_land()))
+                   lambda s: icicle_strike('A', bolt() * GRASP_POWER))
         add(BOLT_SPLINTERS + (CRIT_SPLINTERS - BOLT_SPLINTERS) * crit)
 
     def frost_shock(sim):
         core(sim, 'Frost Shock', power(sim, D.effect(FROST_SHOCK, 0), D.coefficient(FROST_SHOCK)), 'frost')
         st['slowed']['A'] = max(st['slowed'].get('A', -1.0), sim.t + SLOW_S)
-        icicle = sp * SHARDS_POWER * sim.spell_land()
+        icicle = bolt() * SHARDS_POWER
         icicle_strike('A', icicle, splinters=SHARDS_SPLINTERS)
         sim.at(TWIN_SPACING_S, lambda s: icicle_strike('A', icicle, splinters=SHARDS_SPLINTERS))
 
@@ -201,7 +215,7 @@ def play(sim, picks, strategy):
             if rune_on:
                 add(HAILSTORM_SPLINTERS if pick(0, 'Hailstorm') else BLIZZARD_SPLINTERS)
                 if pick(0, 'Hailstorm'):
-                    icicle_strike('A', sp * HAILSTORM_POWER)
+                    icicle_strike('A', bolt() * HAILSTORM_POWER)
         sim.channel('Blizzard', D.duration(BLIZZARD), ticks, on_tick)
 
     formation = [name for name in FORMATION_SPELL if rune_on and pick(0, name)]

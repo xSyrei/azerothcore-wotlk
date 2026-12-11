@@ -720,16 +720,20 @@ utility or a tradeoff) take one pick each, from three.
     hidden aura a Splinter, 94960-94974, each its own small icicle model at its place in a loose half circle at
     shoulder height), 4 on a crit or for the empowered Frostbolt. Ice Lance (`CrownIceLance` / `LooseCrown`) looses
     the crown: an Icicle a Splinter (91223, flying from the ring 50 ms apart, the ring emptying as they go; each flies
-    as its own look, 94975-94989), 40% of the crown's power each, each shattering (`CrownShatter`, 91228) onto every
-    other enemy within 8 yards for 12%. A full crown loosed gives Cold Front (91227, a family-3 cast-time modifier; 1
-    charge, 3 with the Cold Front option): the next Frostbolt instant, worth 4 Splinters (the script reads the aura
-    at BeforeCast, before the core drops its charge). Blizzard adds 2 Splinters a second of its channel
-    (`BlizzardTick`), and out of combat the crown refills, one every 200 ms (`CrownRestTick`). Formation options hook
-    Howling Blast, Cone of Cold, Frost Shock, Icy Touch (`CrownFormation`) and Blizzard (`BlizzardTick`); Winter is
-    `CrownWinter` (Permafrost, Shatter: double on rooted or frozen, 50% more below 35%) and `IcicleStrike`
-    (Splintering Ice); Deepening Frostbite leaves Frostbite (91810) and raises Frostbolt and Ice Lance
-    (`CrownBoltDamage`); Frozen Field lays Frost Trap's ice (91224) and ticks in `CrownFieldTick` (91225, its slow
-    91811). The options kept their places (Brittle became Shatter), so picks were not reset.
+    as its own look, 94975-94989), 27% of the crown's power each, each shattering (`CrownShatter`, 91228) onto every
+    other enemy within 8 yards for 5%. The crown's power (`CrownPower`, single target first since its fifth tuning) is
+    the Hero's Frostbolt: `State::CrownBolt`, each Frostbolt hit moving it a quarter of the way to that hit (every
+    talent, bonus and crit in it), never less than an untalented hit (Frost spell power or half the attack power,
+    times 1.3); the Formation options and Frozen Field take 6% of it (Icy Grasp, Frost Shards 20%). A full crown
+    loosed gives Cold Front (91227, a family-3 cast-time modifier; 1 charge, 3 with the Cold Front option): the next
+    Frostbolt instant, worth 4 Splinters (the script reads the aura at BeforeCast, before the core drops its
+    charge). Blizzard adds 2 Splinters a second of its channel (`BlizzardTick`), and out of combat the crown
+    refills, one every 200 ms (`CrownRestTick`). Formation options hook Howling Blast, Cone of Cold, Frost Shock,
+    Icy Touch (`CrownFormation`) and Blizzard (`BlizzardTick`); Winter is `CrownWinter` (Permafrost, Shatter: double
+    on rooted or frozen, 50% more below 35%) and `IcicleStrike` (Splintering Ice); Deepening Frostbite leaves
+    Frostbite (91810) and raises Frostbolt and Ice Lance (`CrownBoltDamage`); Frozen Field lays Frost Trap's ice
+    (91224) and ticks in `CrownFieldTick` (91225, its slow 91811). The options kept their places (Brittle became
+    Shatter), so picks were not reset.
   - **Phoenix Wake** (36; Ranged; Pyroblast and Fire Blast; v3): Fire Blast becomes Phoenix Strike (91250,
     `TeachPhoenix`, a stand-in): 2 charges kept by the server (`StrikeCharges`, one at a time, 12 sec; shown as
     91251's stacks and, at none, as the button's cooldown; `spell_titan_rune_phoenix_strike` refuses a cast without

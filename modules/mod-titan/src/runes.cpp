@@ -3194,11 +3194,14 @@ namespace
         MOD_AVALANCHE, MOD_SHATTERPOINT, MOD_FROZEN_FIELD, MOD_REFREEZE, MOD_COLD_FRONT,
     };
 
-    // The Splintered Crown's tuning (its third rework: Frostbolt builds the crown, Ice Lance spends it). A direct
-    // Frostbolt hit forms 2 Icicles above the Hero (8 waiting at most), loosed 1 sec later at the same victim for 20%
-    // of the Frostbolt's damage each (2 more with the crown already full), and adds 2 Splinters to the crown (4 on a
-    // crit). Ice Lance looses the crown: an Icicle a Splinter at its target, 40% of the crown's power each (Frost
-    // spell power, or half the attack power if higher), each shattering onto every other enemy within 8 yards for 12%.
+    // The Splintered Crown's tuning (its third rework: Frostbolt builds the crown, Ice Lance spends it; its fifth
+    // made it single target first). A direct Frostbolt hit forms 2 Icicles above the Hero (8 waiting at most), loosed
+    // 1 sec later at the same victim for 20% of the Frostbolt's damage each (2 more with the crown already full), and
+    // adds 2 Splinters to the crown (4 on a crit). Ice Lance looses the crown: an Icicle a Splinter at its target, 27%
+    // of the crown's power each, each shattering onto every other enemy within 8 yards for 5%. The crown's power is
+    // the Hero's Frostbolt: the running average of its hits (a hit a quarter of it), so every talent, bonus and crit
+    // on Frostbolt grows the crown; never less than an untalented Frostbolt's hit (Frost spell power, or half the
+    // attack power if higher, times the 1.3 every player's damage has).
     // A full crown loosed makes the next Frostbolt instant, and it adds 4 Splinters (Cold Front, 91227, its charge).
     // Each second of Blizzard's channel adds 2 Splinters; out of combat the crown refills, a Splinter every 200 ms.
     constexpr uint8 MAX_ICICLES = 8, CROWN_SPLINTERS = 15, BOLT_ICICLES = 2, BOLT_SPLINTERS = 2, CRIT_SPLINTERS = 4;
@@ -3207,23 +3210,23 @@ namespace
     constexpr uint32 ICICLE_DELAY_MS = 1000, TWIN_SPACING_MS = 200, VOLLEY_SPACING_MS = 50, HAILSTORM_MS = 1000;
     constexpr uint32 FROZEN_FIELD_MS = 6000, FROZEN_FIELD_TICK_MS = 1000, CROWN_REST_MS = 200;
     constexpr int32 FROSTBITE_MS = 6000, PERMAFROST_MS = 3000, FROZEN_FIELD_SLOW_MS = 1500;
-    constexpr float BOLT_SHARE = 0.2f, CROWN_POWER = 0.4f, SHATTER_POWER = 0.12f, SHATTER_RADIUS = 8.0f;
-    constexpr float ICICLE_RANGE = 45.0f;
-    // Its options. Formation: Howling Icicles and Cone of Icicles (an Icicle at each enemy hit, 5 a cast, 15%, a
-    // Splinter each), Icy Grasp (Icy Touch as a Frostbolt: 2 Icicles, 25%, 2 Splinters, 4 on a crit), Frost Shards
-    // (Frost Shock looses 2, 25%, a Splinter each), Hailstorm (Blizzard 3 Splinters a second, and an Icicle, 15%).
+    constexpr float BOLT_SHARE = 0.2f, CROWN_POWER = 0.27f, SHATTER_POWER = 0.05f, SHATTER_RADIUS = 8.0f;
+    constexpr float ICICLE_RANGE = 45.0f, CROWN_BOLT_WEIGHT = 0.25f, CROWN_FLOOR_POWER = 1.3f;
+    // Its options. Formation: Howling Icicles and Cone of Icicles (an Icicle at each enemy hit, 5 a cast, 6%, a
+    // Splinter each), Icy Grasp (Icy Touch as a Frostbolt: 2 Icicles, 20%, 2 Splinters, 4 on a crit), Frost Shards
+    // (Frost Shock looses 2, 20%, a Splinter each), Hailstorm (Blizzard 3 Splinters a second, and an Icicle, 6%).
     // Winter: Glacial Spear (Frostbolt's Icicles 50% more), Splintering Ice (the Hero's other Icicles shatter: 35%
     // onto every enemy within 8 yards; alone 30% more), Permafrost (Icicles slow 20%, 25% more on a slowed enemy),
     // Deepening Frostbite (Icicles leave Frostbite, 5 stacks: Frostbolt and Ice Lance 10% more a stack), Shatter
     // (Icicles and shatters double on a rooted or frozen enemy, 50% more below 35% health). Arctic Force: Avalanche
     // (the crown's Icicles 50% more), Shatterpoint (its shatters 60% more), Frozen Field (a full crown freezes the
-    // ground 6 sec: 15% a second, slowed 50%), Refreeze (the next crown starts at 5), Cold Front (a full crown makes
+    // ground 6 sec: 6% a second, slowed 50%), Refreeze (the next crown starts at 5), Cold Front (a full crown makes
     // the next 3 Frostbolts instant and worth 4 Splinters).
-    constexpr float AREA_POWER = 0.15f, GRASP_POWER = 0.25f, SHARDS_POWER = 0.25f, HAILSTORM_POWER = 0.15f;
+    constexpr float AREA_POWER = 0.06f, GRASP_POWER = 0.2f, SHARDS_POWER = 0.2f, HAILSTORM_POWER = 0.06f;
     constexpr float GLACIAL_SPEAR = 1.5f, SPLINTERING_SHARE = 0.35f, SPLINTERING_ALONE = 1.3f;
     constexpr float SPLINTERING_RADIUS = 8.0f, PERMAFROST = 1.25f, FROSTBITE_STACK_BONUS = 0.1f;
     constexpr float SHATTER = 2.0f, SHATTER_LOW = 1.5f, AVALANCHE = 1.5f, SHATTERPOINT = 1.6f;
-    constexpr float FROZEN_FIELD_POWER = 0.15f, FROZEN_FIELD_RADIUS = 8.0f, CROWN_ALONE_RADIUS = 8.0f;
+    constexpr float FROZEN_FIELD_POWER = 0.06f, FROZEN_FIELD_RADIUS = 8.0f, CROWN_ALONE_RADIUS = 8.0f;
     constexpr int32 SHATTER_BELOW = 35;
     constexpr std::size_t AREA_ICICLES = 5, FROZEN_FIELD_TARGETS = UNCAPPED;
 
@@ -4972,6 +4975,7 @@ namespace
         uint8 Icicles = 0, Splinters = 0, VolleyLeft = 0;      // the Splintered Crown: Icicles waiting, Splinters
         Position CrownFieldAt;                                  // Frozen Field: where, on which map, until (game ms)
         uint32 CrownFieldMap = 0, CrownFieldUntil = 0, CrownFieldTimer = 0;
+        float CrownBolt = 0.0f;                                 // the crown's power: Frostbolt's running average
 
         // Phoenix Wake.
         uint8 StrikeCharges = 0;                    // Phoenix Strike's (StrikeReady: its charges were set)
@@ -13759,14 +13763,16 @@ namespace
         SetStacks(player, player, SPELL_CROWN_SPLINTERS, state.Splinters, 0, 0);
     }
 
-    // The power of the crown's Icicles: the Hero's Frost spell power (never less than their Frostbolt's own damage),
-    // or half their attack power if higher (a melee Hero's crown, as the Spellblade's blade power).
+    // The power of the crown's Icicles: the Hero's Frostbolt, the running average of its hits (every talent, bonus
+    // and crit in them). Never less than an untalented Frostbolt's hit: the Hero's Frost spell power (never less than
+    // their Frostbolt's own damage), or half their attack power if higher (a melee Hero's crown, as the Spellblade's
+    // blade power), times the 1.3 every player's damage has.
     float CrownPower(Player* player)
     {
         float spell = RunePower(player, SPELL_SCHOOL_MASK_FROST, SPELL_FROSTBOLT);
         float attack = player->GetTotalAttackPowerValue(BASE_ATTACK) / 2.0f
             * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST);
-        return std::max(spell, attack);
+        return std::max(StateOf(player).CrownBolt, std::max(spell, attack) * CROWN_FLOOR_POWER);
     }
 
     bool CrownSlowed(Unit* enemy)
@@ -13898,19 +13904,23 @@ namespace
     }
 
     // A direct Frostbolt hit: 2 Icicles, 20% of its damage each (Glacial Spear 50% more), 2 more with the crown
-    // already full; then 2 Splinters, 4 on a crit or for an empowered Frostbolt (the one after a full crown).
+    // already full; then 2 Splinters, 4 on a crit or for an empowered Frostbolt (the one after a full crown). The hit
+    // also moves the crown's power a quarter of the way to it.
     void CrownFrostbolt(Player* player, Unit* victim, float frostbolt, bool crit, bool empowered)
     {
         if (frostbolt <= 0.0f)
             return;
-        bool full = StateOf(player).Splinters >= CROWN_SPLINTERS;
+        State& state = StateOf(player);
+        state.CrownBolt = state.CrownBolt > 0.0f
+            ? state.CrownBolt + CROWN_BOLT_WEIGHT * (frostbolt - state.CrownBolt) : frostbolt;
+        bool full = state.Splinters >= CROWN_SPLINTERS;
         float icicle = frostbolt * BOLT_SHARE * (HasCrownMarker(player, MOD_GLACIAL_SPEAR) ? GLACIAL_SPEAR : 1.0f);
         FormIcicles(player, victim, icicle, full ? 2 * BOLT_ICICLES : BOLT_ICICLES);
         AddSplinters(player, crit || empowered ? CRIT_SPLINTERS : BOLT_SPLINTERS);
     }
 
-    // One of the crown's Icicles strikes Ice Lance's target (40% of the crown's power, Avalanche 50% more) and
-    // shatters onto every other enemy within 8 yards (12%, Shatterpoint 60% more).
+    // One of the crown's Icicles strikes Ice Lance's target (27% of the crown's power, Avalanche 50% more) and
+    // shatters onto every other enemy within 8 yards (5%, Shatterpoint 60% more).
     void CrownShatter(Player* player, Unit* victim, float icicle, float shatter)
     {
         for (Unit* enemy : EnemiesAround(player, victim, SHATTER_RADIUS))
@@ -13982,8 +13992,8 @@ namespace
     }
 
     // Formation: Howling Icicles (Howling Blast) and Cone of Icicles (Cone of Cold), an Icicle at each enemy hit
-    // (5 a cast), 15% of the crown's power, a Splinter each; Icy Grasp (Icy Touch) as a Frostbolt: 2 Icicles above
-    // the Hero (25% each), 2 Splinters (4 on a crit); Frost Shards (Frost Shock) looses 2 there, 25% each, a Splinter
+    // (5 a cast), 6% of the crown's power, a Splinter each; Icy Grasp (Icy Touch) as a Frostbolt: 2 Icicles above
+    // the Hero (20% each), 2 Splinters (4 on a crit); Frost Shards (Frost Shock) looses 2 there, 20% each, a Splinter
     // each.
     void CrownFormation(Player* player, Unit* victim, uint32 firstRank, uint8& icicles, bool crit)
     {
@@ -14026,7 +14036,7 @@ namespace
     }
 
     // Blizzard refills the crown: each second of its channel 2 Splinters (Hailstorm 3, and an Icicle at the enemy it
-    // damaged in that second with the most health, by share, 15% of the crown's power).
+    // damaged in that second with the most health, by share, 6% of the crown's power).
     void BlizzardTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -14103,7 +14113,7 @@ namespace
             SetHeroStacks(player, player, SPELL_HARVESTED_SOULS, SOULS_MOST);
     }
 
-    // Frozen Field: each second for 6 sec, every enemy within 8 yards of where the full crown struck takes 15% of
+    // Frozen Field: each second for 6 sec, every enemy within 8 yards of where the full crown struck takes 6% of
     // the crown's power and is slowed 50% (1.5 sec, kept up while in it).
     void CrownFieldTick(Player* player, uint32 diff)
     {
