@@ -1383,8 +1383,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   vendor, vehicle, critter or totem, nothing unattackable), one a wave, the newest six in a wave; its first wave's news
   names it. Healers (by name) come one a wave at most, two alive at once at most (`IsHealer`); casters (mage or paladin
   class) one alive at once to wave 30, two after (`MostRanged`; a pick past a cap becomes a fighter).
-  Health (`WaveHealth`) is (0.70 + S (0.05 (n-1) + 0.0008 (n-1)^2 + 0.003 max(0, n-45)^2)) x 0.8 of a level-scaled dungeon enemy's (each a fifth
-  less: the waves bring many more; `DENSITY_HEALTH`), 80% more for each Hero past the first; damage (`WaveDamage`) 1 + S
+  Health (`WaveHealth`) is (0.70 + S (0.05 (n-1) + 0.0008 (n-1)^2 + 0.003 max(0, n-45)^2)) x 0.8 of a level-scaled
+  dungeon enemy's (each a fifth less: the waves bring many more; `DENSITY_HEALTH`), 80% more for each Hero past the first; damage (`WaveDamage`) 1 + S
   (0.015 a wave from 30 to 45, 0.02 a wave after), 10% more a Hero; S = 1 + 0.12 a Hero past the first (a group's curve
   is steeper). The pressure is density, sustained damage from many, not one-shots. Alone wave 45 is 3.6x health and
   1.23x damage, 65 6.7x and 1.63x; five Heroes at 65 40.5x and 2.7x. A boss's warned blows on the floor punish hard
