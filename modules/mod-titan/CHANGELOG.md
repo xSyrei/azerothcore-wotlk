@@ -59,6 +59,20 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   or Dire Bear Form (they needed a finishing move, and Heart of the Wild only rolled for casters). Marked for Death
   now needs a real Hunter shot (Distracting Shot no longer counts), and Longevity needs Bestial Wrath, Intimidation
   or a pet (Wing Clip and Concussive Shot no longer count).
+- **Wildcard: nothing absurdly rare any more.** A targeted reroll now has bad-luck protection: every Eye you spend
+  hunting one ability or talent raises its chance on the next try, and it is guaranteed by 300 Eyes. Your progress
+  is kept until it comes or you hunt something else, and one targeted reroll can now spend up to 300 Eyes. Normal
+  rolls are flatter too: nothing is less than half as likely as the average, teleports and conjures are a quarter as
+  likely (were a tenth), and talents for everyone come 40% of the time (was 30%).
+- **Wildcard: talents with odd requirements fixed.** Talents that work for anyone no longer need an unrelated
+  ability to roll: Soul Rending, Desperate Instincts, Demonic Tactics, Demonic Resilience, Fel Vitality, Endurance
+  Training, Thick Hide, Survival of the Fittest, Martyrdom, Heightened Senses, Quick Recovery, Divine Purpose and
+  Prey on the Weak now roll for your role. Melee-swing talents (Flurry, Vengeance, Bloody Vengeance, Unleashed Rage,
+  Furious Attacks) roll for any Melee or Tank. Talents with a bonus for everyone on top of a class-specific part
+  (Malediction, Enlightenment, Backlash, Blood Frenzy...) roll for your role even without that class's abilities.
+- **Wildcard: general talents reach every class.** Impale and Annihilation now raise every melee ability's crits,
+  Mortal Shots every ranged ability's, Genesis every periodic effect, Empowered Rejuvenation every heal over time,
+  and Tidal Mastery every heal, not just their own class's.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

@@ -130,8 +130,13 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
 - **Talents**: about 60% of the talent rolls improve an ability the Hero knows (one its class masks modify; a
   scripted talent: one of its class's abilities), the rest are talents for everyone suiting the role (stats, all
   damage or healing, armor and avoidance, talents teaching an ability for the role); either pool stands in for the
-  other. **"All means all"**: a talent whose words reach every spell of a kind ("all your healing spells", "your
-  spells", "your Frost spells": 44 of the game's talents, `src/global_talents.h` from
+  other. A talent whose spell modifiers reach no ability the Hero knows still comes for the role when it also does
+  something for everyone (Malediction's spell damage, Enlightenment's Spirit and haste); a melee-swing proc (Flurry,
+  Vengeance, Bloody Vengeance) comes for any Melee or Tank; and the class talents whose own half needs nothing
+  (Soul Rending, Demonic Tactics, Fel Vitality, Survival of the Fittest, Endurance Training, Quick Recovery...) are
+  in `GENERAL_TALENTS` for their role. **"All means all"**: a talent whose words reach every spell of a kind ("all
+  your healing spells", "your spells", "your Frost spells", and by name "your abilities", "your ranged abilities",
+  "your periodic effects", "your healing over time spells": 50 of the game's talents, `src/global_talents.h` from
   `tools/wildcard/global_talents.py`) applies to every class's spells of that kind (`titan_global_talents`), and is
   rolled for a Hero knowing one; Grace of the Crane (all healing), Any Means Necessary (all Shadow damage) and
   Demonic Wards (all damage taken) too. A talent's changed cooldown is told to the client (Player.cpp), which

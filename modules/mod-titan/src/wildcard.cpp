@@ -290,7 +290,9 @@ namespace
     // level is 30, which left a Hero below it with no way to bring a dead pet back).
     constexpr uint32 SPELL_TAME_BEAST = 1515;
     constexpr uint32 SPELL_COLD_BLOOD = 14177;     // "your next offensive ability": every class's (GlobalReach)
-    constexpr uint32 SPELL_PREDATORY_STRIKES = 16972;   // its first rank
+    // Talents (first ranks) whose words name a resource beside an effect needing none (resource_talents.h aside):
+    // Predatory Strikes, Quick Recovery, Fel Vitality.
+    constexpr uint32 RESOURCE_WORDS_ASIDE[] = { 16972, 31244, 18731 };
     constexpr uint32 TAMER_SPELLS[] = { 883, 2641, 982 }; // Call Pet, Dismiss Pet, Revive Pet
 
     // Group versions of a buff: learned with the buff once the Hero's level reaches them (the rank-ups give them, as a
@@ -683,6 +685,15 @@ namespace
                 return checkSpell->DmgClass == SPELL_DAMAGE_CLASS_MAGIC && (heals || damages) ? 1 : 0;
             case GlobalTalents::SCHOOL:
                 return damages && (checkSpell->SchoolMask & itr->second.School) ? 1 : 0;
+            case GlobalTalents::MELEE:
+                return checkSpell->DmgClass == SPELL_DAMAGE_CLASS_MELEE ? 1 : 0;
+            case GlobalTalents::RANGED:
+                return checkSpell->DmgClass == SPELL_DAMAGE_CLASS_RANGED ? 1 : 0;
+            case GlobalTalents::PERIODIC:
+                return checkSpell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || checkSpell->HasAura(SPELL_AURA_PERIODIC_LEECH)
+                    || checkSpell->HasAura(SPELL_AURA_PERIODIC_HEAL) ? 1 : 0;
+            case GlobalTalents::HOT:
+                return checkSpell->HasAura(SPELL_AURA_PERIODIC_HEAL) ? 1 : 0;
         }
         return 0;
     }
@@ -1200,11 +1211,10 @@ namespace
         // Havoc
         { "Blind Fury", { "Eye Beam" } }, { "Demonic Appetite", { "Chaos Strike" } },
         { "Prepared", { "Vengeful Retreat" } }, { "Bloodlet", { "Throw Glaive" } },
-        { "Desperate Instincts", { "Blur" } }, { "Momentum", { "Fel Rush", "Vengeful Retreat" } },
+        { "Momentum", { "Fel Rush", "Vengeful Retreat" } },
         { "Chaos Cleave", { "Chaos Strike" } }, { "Cycle of Hatred", { "Chaos Strike", "Eye Beam" } },
         { "Trail of Ruin", { "Blade Dance" } }, { "Unbound Chaos", { "Immolation Aura", "Fel Rush" } },
         { "Demonic", { "Eye Beam" } }, { "Eternal Reaping", { "Chaos Strike" } }, { "Inertia", { "Fel Rush" } },
-        { "Soul Rending", { "Fel Metamorphosis", "Chaos Strike" } },
         // Vengeance
         { "Shear Fury", { "Shear" } }, { "Infernal Armor", { "Immolation Aura" } },
         { "Razor Spikes", { "Demon Spikes" } }, { "Painbringer", { "Soul Cleave", "Spirit Bomb" } },
@@ -1342,22 +1352,16 @@ namespace
         // The Hunter's pet: Tame Beast.
         { 34453, NEED_HUNTER_PET },         // Animal Handler
         { 19590, NEED_HUNTER_PET },         // Bestial Discipline
-        { 19583, NEED_HUNTER_PET },         // Endurance Training
         { 19598, NEED_HUNTER_PET },         // Ferocity (the Hunter's)
         { 19621, NEED_HUNTER_PET },         // Frenzy
         { 34466, NEED_HUNTER_PET },         // Serpent's Swiftness
-        { 19609, NEED_HUNTER_PET },         // Thick Hide (the Hunter's)
         { 19616, NEED_HUNTER_PET },         // Unleashed Fury
         // The Warlock's demon: any of their summons.
         { 35691, NEED_DEMON },              // Demonic Knowledge
-        { 30319, NEED_DEMON },              // Demonic Resilience (the Warlock's)
-        { 30242, NEED_DEMON },              // Demonic Tactics
         { 47230, NEED_DEMON },              // Fel Synergy
-        { 18731, NEED_DEMON },              // Fel Vitality
         { 18769, NEED_DEMON },              // Unholy Power
         { 23785, NEED_DEMON },              // Master Demonologist
         // The Druid's forms (their passives).
-        { 33853, NEED_BEAR_FORM },          // Survival of the Fittest
         { 57878, NEED_BEAR_FORM },          // Natural Reaction
         { 57873, NEED_BEAR_FORM },          // Protector of the Pack
         { 33859, NEED_CAT_FORM },           // Predatory Instincts
@@ -1442,6 +1446,21 @@ namespace
         // Monk, Demon Hunter
         { 90556, CASTER },          // Meditative Breathing
         { 90285, FIGHTER },         // Last Resort
+        // For everyone, though their class's words or data tied them to its abilities: what they do needs none
+        // (a pet's or demon's half aside, the Hero's own half works alone).
+        { 90241, 0 },               // Soul Rending (heals off any damage)
+        { 90218, FIGHTER },         // Desperate Instincts (Blur comes whether known or not)
+        { 19583, TAG_TANK },        // Endurance Training (your health)
+        { 19609, TAG_TANK },        // Thick Hide, the Hunter's (your armor)
+        { 30319, TAG_TANK },        // Demonic Resilience (crits against you)
+        { 30242, 0 },               // Demonic Tactics (your melee and spell crit)
+        { 18731, 0 },               // Fel Vitality (your health and mana)
+        { 33853, TAG_TANK },        // Survival of the Fittest (attributes, crits against you)
+        { 14531, CASTER },          // Martyrdom (Focused Casting when crit)
+        { 30894, FIGHTER },         // Heightened Senses (spells and ranged attacks against you)
+        { 31244, 0 },               // Quick Recovery (healing on you)
+        { 31871, FIGHTER },         // Divine Purpose (spells and ranged attacks against you)
+        { 51685, FIGHTER },         // Prey on the Weak (your critical damage)
     };
 
     // How much likelier a talent improving an ability the Hero knows is than one only for a class they have an
@@ -1573,10 +1592,12 @@ namespace
                     return 0;
             // The resources its words name (Energy, Rage, mana, combo points, a pet's Focus: resource_talents.h,
             // for the dummies and procs whose data names none): the Hero uses one of them.
-            // Predatory Strikes' words name combo points, but its Attack Power in the forms needs none.
+            // Not those whose words name a resource beside what works without it (Predatory Strikes' combo points,
+            // Quick Recovery's Energy, Fel Vitality's mana).
             for (ResourceTalents::Entry const& entry : ResourceTalents::ENTRIES)
-                if (entry.SpellId == talentInfo->RankID[0] && entry.SpellId != SPELL_PREDATORY_STRIKES
-                    && !(entry.Uses & knownPowers))
+                if (entry.SpellId == talentInfo->RankID[0] && !(entry.Uses & knownPowers)
+                    && std::find(std::begin(RESOURCE_WORDS_ASIDE), std::end(RESOURCE_WORDS_ASIDE), entry.SpellId)
+                        == std::end(RESOURCE_WORDS_ASIDE))
                     return 0;
 
             // Built on a talent the Hero has as an ability (Improved Tree of Life on Tree of Life): it improves that
@@ -1640,8 +1661,13 @@ namespace
                     if (known->IsAffected(spellInfo->SpellFamilyName, effect.SpellClassMask))
                         return 3;
             }
+            // Reaching no ability the Hero knows: one with an effect for everyone besides (Malediction's spell
+            // damage, Enlightenment's Spirit and haste, Blood Frenzy's attack speed) still comes for its role.
             if (masked)
-                return 0;
+            {
+                uint8 roles = StatTalentRoles(spellInfo);
+                return roles && SuitsRole(player, roles) ? 1 : 0;
+            }
 
             if (uint8 roles = StatTalentRoles(spellInfo))
                 return SuitsRole(player, roles) ? 1 : 0;
@@ -1670,19 +1696,10 @@ namespace
 
             std::vector<std::string> const& named = TalentNames(talentInfo->RankID[0]);
 
-            // A proc on any melee swing naming no ability (Deep Wounds, Trauma, Flurry, Unbridled Wrath): for a Hero
-            // knowing an ability that strikes with the weapon. It fell to the class rule below and, naming nothing,
-            // never rolled.
+            // A proc on any melee swing naming no ability (Deep Wounds, Trauma, Flurry, Unbridled Wrath): every Hero
+            // swings a weapon, so a fighter's (Melee or Tank) for the role, needing no ability.
             if (named.empty() && (spellInfo->ProcFlags & PROC_FLAG_DONE_MELEE_AUTO_ATTACK))
-            {
-                for (SpellInfo const* known : knownSpells)
-                    if (known->DmgClass == SPELL_DAMAGE_CLASS_MELEE && (known->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE)
-                        || known->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL)
-                        || known->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG)
-                        || known->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)))
-                        return 3;
-                return 0;
-            }
+                return SuitsRole(player, FIGHTER) ? 1 : 0;
 
             // Scripted (a dummy): its words name an ability the Hero knows ("Your Ambush and Backstab ..."). Any ability
             // of its class let them roll before: Waylay with Sinister Strike, Taste for Blood without Rend.
