@@ -1247,7 +1247,8 @@ def recolor(image, tint, brightness=1.0):
 
 
 def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, meshes=None, alpha=(), scale=1.0,
-                  center=False, spin=0.0, orbit=0.0, lift=0.0, phase=0.0, swap=None, bake=None):
+                  center=False, spin=0.0, orbit=0.0, lift=0.0, phase=0.0, swap=None, bake=None,
+                  plain=False):
     """A retail spell effect from a wow.export glTF (export: the .gltf; its textures beside it), its meshes and their
     bone animation (swings, spins, growing) carried over by creature_gltf_to_m2: every mesh drawn additive, unlit,
     both faces, in its texture recolored to tint (recolor; None: its own colors). alpha: the materials (by name) drawn
@@ -1255,6 +1256,9 @@ def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, 
     origin; spin: seconds a turn about its up axis (0: as exported); orbit: yards out from the axis it turns about
     (phase: degrees round it, for satellites of one ring);
     lift: yards it is raised; bake: ms into its Stand at which it is posed for good (creature_gltf_to_m2).
+    plain: as the effects proven in game (the Arcane Orb's) only: the undrawn meshes left out of the model, every
+    mesh additive (alpha ignored), each texture made square (the Glacial Storm's tornado, its alpha-blended swirl
+    on a 128x256 texture beside five undrawn meshes, showed nothing in game).
     meshes: the glTF meshes to draw (None: all).
     swap: {material: texture} drawn in another of the export's textures (a mask retail multiplies with a scrolling
     texture a glTF lacks, drawn alone nearly invisible: the scrolling one instead; alpha still names the material).
@@ -1279,20 +1283,28 @@ def retail_effect(out_dir, name, client_dir, export, tint=None, brightness=1.0, 
             (tmp / file.name).write_bytes(file.read_bytes())
         for texture in used:
             with Image.open(export.parent / f'{texture}.png') as image:
-                (recolor(image, tint, brightness) if tint else image.convert('RGBA')).save(
-                    tmp / 'textures' / f'{texture}.png')
+                image = recolor(image, tint, brightness) if tint else image.convert('RGBA')
+                if plain and image.width != image.height:
+                    side = max(image.size)
+                    image = image.resize((side, side), Image.LANCZOS)
+                image.save(tmp / 'textures' / f'{texture}.png')
         meta = {'textures': [{'fileNameInternal': f'{texture}.blp'} for texture in used],
                 'textureCombos': list(range(len(used))),
                 'materials': [{'flags': UNLIT | TWO_SIDED | NO_DEPTH_WRITE, 'blendingMode': BLEND_ADD},
                               {'flags': UNLIT | TWO_SIDED, 'blendingMode': BLEND_ALPHA}],
-                'skin': {'textureUnits': [{'skinSectionIndex': i, 'textureComboIndex': used.index(textures[i]),
-                                           'textureCount': 1, 'materialIndex': int(materials[i] in alpha),
-                                           'priority': 0} for i in drawn]},
+                'skin': {'textureUnits': [{'skinSectionIndex': section if plain else i,
+                                           'textureComboIndex': used.index(textures[i]), 'textureCount': 1,
+                                           'materialIndex': 0 if plain else int(materials[i] in alpha),
+                                           'priority': 0} for section, i in enumerate(drawn)]},
                 'collisionBox': {'min': [0, 0, 0], 'max': [0, 0, 0]}, 'collisionSphereRadius': 0}
         (tmp / 'meta.json').write_text(json.dumps(meta))
+        model = None
+        if plain:
+            model = creature_gltf_to_m2.Export(tmp)
+            model.meshes = [model.meshes[i] for i in drawn]
         return creature_gltf_to_m2.convert(tmp, tmp / 'meta.json', name, out_dir, client_dir, scale=scale,
                                            center=center, spin=spin, orbit=orbit,
-                                           lift=lift, phase=phase, bake=bake)
+                                           lift=lift, phase=phase, bake=bake, export=model)
 
 def exported_model(*args, export, base, size=None, scale=1.0, center=False, offset=(0.0, 0.0, 0.0), turn=0.0,
                    trail_height=0.3, lifetime=0.4, duration=1000, fade=None, two_sided=False, max_texture=None,
