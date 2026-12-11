@@ -1384,24 +1384,25 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   names it. Healers (by name) come one a wave at most, two alive at once at most (`IsHealer`); casters (mage or paladin
   class) one alive at once to wave 30, two after (`MostRanged`; a pick past a cap becomes a fighter).
   Health (`WaveHealth`) is (0.70 + S (0.05 (n-1) + 0.0008 (n-1)^2 + 0.003 max(0, n-45)^2)) x 0.8 of a level-scaled
-  dungeon enemy's (each a fifth less: the waves bring many more; `DENSITY_HEALTH`), 80% more for each Hero past the first; damage (`WaveDamage`) 1 + S
-  (0.015 a wave from 30 to 45, 0.02 a wave after), 10% more a Hero; S = 1 + 0.12 a Hero past the first (a group's curve
-  is steeper). The pressure is density, sustained damage from many, not one-shots. Alone wave 45 is 3.6x health and
-  1.23x damage, 65 6.7x and 1.63x; five Heroes at 65 40.5x and 2.7x. A boss's warned blows on the floor punish hard
-  (`BossGround`): their share of health times 1.6 at waves 5-15, 2.2 at 20-30, 2.6 at 35-45, 3.0 from 50, 85% of a
-  Hero's health at most (nearly a one-shot when caught low). Every 5th wave is a boss (with whatever the wave before
-  left alive; a boss enters past the field's cap) (`BOSSES`), 2.0x health and 1.1x damage at waves 5-25, 2.2x and 1.15x
-  at 30-40, 2.5x and 1.2x from 45 (`BossHealth`, `BossDamage`); the waves' timer waits while it lives, 20 sec after it
-  falls. Survivors stay. At the field's cap (12 alive and 5 more a Hero: `MostAlive`) the rest wait as
-  **reinforcements**, one entering 2 sec after room opens; and **Pressure** builds: the cap full 30 sec running, enemies
-  deal 5% more, 5% more every 30 sec after (20% at most), cleared by 10 sec under the cap (`Enemy::pressure`). No one is
-  killed by it. **Before a boss** the wave's timer runs on, the field clear or not; its last 20 sec are the warning
-  (`_preparing`). Only a boss alive stops the timer; a cleared boss wave with a Hero standing revives the fallen at the
-  pit's edge (half health and mana, 5 sec protected: `Recover`, `IsProtected`). Records and checkpoints use the highest
-  fully cleared wave (`_clearedWave`). **Tank priority** (`Tank`, `Prioritize`): at a wave's start and as each enemy
-  enters, it turns to the run's first living tank, its threat there raised to the most of its own, 500, or 150% of
-  anyone else's, and so again every second while the tank lives (not over another's taunt). The H message's last three fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that
-  stray off the floor (past 52 yards, or up in the stands) are put back on its edge.
+  dungeon enemy's (each a fifth less: the waves bring many more; `DENSITY_HEALTH`), 80% more for each Hero past the
+  first; damage (`WaveDamage`) 1 + S (0.015 a wave from 30 to 45, 0.02 a wave after), 10% more a Hero; S = 1 + 0.12 a
+  Hero past the first (a group's curve is steeper). The pressure is density, sustained damage from many, not one-shots.
+  Alone wave 45 is 3.6x health and 1.23x damage, 65 6.7x and 1.63x; five Heroes at 65 40.5x and 2.7x. A boss's warned
+  blows on the floor punish hard (`BossGround`): their share of health times 1.6 at waves 5-15, 2.2 at 20-30, 2.6 at
+  35-45, 3.0 from 50, 85% of a Hero's health at most (nearly a one-shot when caught low). Every 5th wave is a boss (with
+  whatever the wave before left alive; a boss enters past the field's cap) (`BOSSES`), 2.0x health and 1.1x damage at
+  waves 5-25, 2.2x and 1.15x at 30-40, 2.5x and 1.2x from 45 (`BossHealth`, `BossDamage`); the waves' timer waits while
+  it lives, 20 sec after it falls. Survivors stay. At the field's cap (12 alive and 5 more a Hero: `MostAlive`) the rest
+  wait as **reinforcements**, one entering 2 sec after room opens; and **Pressure** builds: the cap full 30 sec running,
+  enemies deal 5% more, 5% more every 30 sec after (20% at most), cleared by 10 sec under the cap (`Enemy::pressure`).
+  No one is killed by it. **Before a boss** the wave's timer runs on, the field clear or not; its last 20 sec are the
+  warning (`_preparing`). Only a boss alive stops the timer; a cleared boss wave with a Hero standing revives the fallen
+  at the pit's edge (half health and mana, 5 sec protected: `Recover`, `IsProtected`). Records and checkpoints use the
+  highest fully cleared wave (`_clearedWave`). **Tank priority** (`Tank`, `Prioritize`): at a wave's start and as each
+  enemy enters, it turns to the run's first living tank, its threat there raised to the most of its own, 500, or 150% of
+  anyone else's, and so again every second while the tank lives (not over another's taunt). The H message's last three
+  fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that stray off the floor (past 52 yards, or up
+  in the stands) are put back on its edge.
 - **Damage by role, solo** (`RoleDamageTaken`, `ROLE_DAMAGE_*`): in a run started alone, every hit and mechanic on the
   Hero (or their pet) is scaled by their role: a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25% (a
   damage dealer could not get past wave 10). A group's run takes it all, whatever the role. It stacks with the wave's multipliers and dungeons' boss factors; health is unchanged.
