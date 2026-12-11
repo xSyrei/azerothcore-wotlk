@@ -97,6 +97,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   where before it only followed your spell power. Each crown Icicle deals 27% of that and shatters onto nearby enemies
   for 5%. The area options are lower to match: Howling Icicles, Cone of Icicles, Hailstorm and Frozen Field 6%, Icy
   Grasp and Frost Shards 20%. For packs, Shattered Sun is becoming the area rune.
+- **Elune's Guardian nerf softened:** the owl cut is now 15% instead of 25%. Lunar Owls dive for 74% of the Starfire's
+  damage before its crit bonus (was 65%; Moonpiercer 89%), Twilight Hunt's owl for 65% of the Wrath (was 57%), Command
+  the Hunt deals 21% of your Arcane spell power (was 19%) and Hunter's Pursuit's Exposed Prey 43% (was 38%). Owls
+  still don't copy the Starfire's critical strike.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`
