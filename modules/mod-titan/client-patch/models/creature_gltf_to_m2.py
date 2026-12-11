@@ -388,14 +388,19 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             if bone not in roots:
                 export.pivots[bone] = export.pivots[bone] + out
     if spin and (0, 0) in export.animations:
-        period = int(spin * 1000)
-        _, channels = export.animations[(0, 0)]
-        times = np.linspace(0, period, 9).astype(np.int64)
-        turns = np.array([[0.0, 0.0, np.sin(a / 2), np.cos(a / 2)] for a in np.linspace(0, 2 * np.pi, 9)])
+        # The Stand keeps its own length (its other tracks' keys run to its end: a shorter sequence left them past
+        # it, and the 3.3.5 client drew nothing), turning a whole number of times in it, as near spin seconds a
+        # turn as fits.
+        duration, channels = export.animations[(0, 0)]
+        duration = int(duration) or int(spin * 1000)
+        laps = max(1, round(duration / (spin * 1000)))
+        times = np.linspace(0, duration, 8 * laps + 1).astype(np.int64)
+        turns = np.array([[0.0, 0.0, np.sin(a / 2), np.cos(a / 2)]
+                          for a in np.linspace(0, 2 * np.pi * laps, 8 * laps + 1)])
         for bone, parent in enumerate(export.parents):
             if parent < 0:
                 channels[(bone, 'rotation')] = (times, turns)
-        export.animations[(0, 0)] = (period, channels)
+        export.animations[(0, 0)] = (duration, channels)
     meta = json_path if isinstance(json_path, dict) else json.loads(Path(json_path).read_text())
     # 'uvStretch': {mesh index: [u, v, u, v]}: that mesh's UV set 1 box stretched to the whole texture. Retail's effect
     # cards (an elemental's swirl of snow) draw a corner of their UVs through a texture transform a glTF lacks.

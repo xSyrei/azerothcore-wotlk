@@ -1,5 +1,5 @@
 {
-  "comment": "Written by hand (the export came without wow.export's meta data): retail's primal ice elemental (RaceDisruptingStormElemental, the user's export), Arctic Ascension's Glacial Guardian. Its body, arms and core (sections 3, 4, 5) on its ice (iceelementalprimal_blue), alpha keyed and two-sided. Sections 0-2 are retail's effect cards holding its pieces together: its swirl of snow (0, 7fx_snow_thickwhite), frost mist about its core (1, 8fx_painted_cloudscroll_03_512 tinted ice blue) and eye glow (2, 10fx_ember_glow_white tinted), additive, unlit; their UVs (a corner, drawn through a texture transform a glTF lacks) stretched to the whole texture (uvStretch); the snow and mist fade to their edges (no scrolling: the fade would scroll with them).",
+  "comment": "Written by hand (the export came without wow.export's meta data): retail's primal ice elemental (RaceDisruptingStormElemental, the user's export), Arctic Ascension's Glacial Guardian. Its body, arms and core (sections 3, 4, 5) on its ice (iceelementalprimal_blue), opaque, unlit and two-sided (its alpha is retail's gloss mask, not cut-outs: alpha keyed it showed in holes, and lit the sun turned its pale ice tan). Sections 0-2 are retail's effect cards holding its pieces together: its swirl of snow (0, 7fx_snow_thickwhite), frost mist about its core (1, 8fx_painted_cloudscroll_03_512 tinted ice blue) and eye glow (2, 10fx_ember_glow_white tinted), additive, unlit; their UVs (a corner, drawn through a texture transform a glTF lacks) stretched to the whole texture (uvStretch); the snow and mist fade to their edges (no scrolling: the fade would scroll with them).",
   "textures": [
     {
       "fileNameInternal": "creature/glacialguardian/iceelementalprimal_blue.blp"
@@ -22,8 +22,8 @@
   ],
   "materials": [
     {
-      "flags": 4,
-      "blendingMode": 1
+      "flags": 5,
+      "blendingMode": 0
     },
     {
       "flags": 21,

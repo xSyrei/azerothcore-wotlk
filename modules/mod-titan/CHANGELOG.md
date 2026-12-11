@@ -4,6 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-11: Bone Spikes, Arctic Ascension visuals
 
+- **Glacial Storm shows again, Glacial Guardian's ice fixed:** the storm's spin had cut its animation short and the
+  game stopped drawing it; the Guardian's crystals no longer show holes or turn tan in sunlight.
 - **Fewer casters in the Firepit:** at most one enemy caster is up at a time until wave 30, and two after (it was two,
   three, then four, and caster paladins didn't count toward it). The rest of the wave are fighters.
 - **Elune's Guardian nerfs reverted:** the Lunar Owls are back to 75% of the Starfire that called them, critical
