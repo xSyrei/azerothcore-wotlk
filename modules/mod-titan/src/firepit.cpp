@@ -959,8 +959,8 @@ namespace
     using FirepitRoster::CHAPTER_WAVES;
     constexpr std::size_t NEWEST_KINDS = 6;             // a wave's enemies come from the newest few kinds
     // The healers (they keep everything that piles up alive): one a wave at most; alive at once across the waves,
-    // one to wave 15, two after. Ranged enemies alive at once: 2 to wave 15, 3 to 30, 4 after (a pick past a cap
-    // becomes a fighter of the wave's).
+    // one to wave 15, two after. Casters (mages and paladins: those that cast at the Heroes) alive at once: 1 to
+    // wave 30, 2 after (a pick past a cap becomes a fighter of the wave's).
     constexpr uint32 HEALERS_A_WAVE = 1;
     uint32 MostHealers(uint32 wave)
     {
@@ -969,7 +969,7 @@ namespace
 
     uint32 MostRanged(uint32 wave)
     {
-        return wave <= 15 ? 2 : wave <= 30 ? 3 : 4;
+        return wave <= 30 ? 1 : 2;
     }
 
     // The Enemy Forces tracker's roles: one an enemy, given at its spawn.
@@ -985,7 +985,8 @@ namespace
         CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry);
         if (!info)
             return FORCE_OTHER;
-        return info->unit_class == CLASS_MAGE ? FORCE_RANGED : FORCE_MELEE;
+        // FORCE_RANGED: the casters (the tracker's wand), held few by MostRanged.
+        return info->unit_class == CLASS_MAGE || info->unit_class == CLASS_PALADIN ? FORCE_RANGED : FORCE_MELEE;
     }
 
     // How the Enemy Forces tracker shows an enemy (its icon: a skull, a shield, a sword, a bow, a wand, a cross): a
