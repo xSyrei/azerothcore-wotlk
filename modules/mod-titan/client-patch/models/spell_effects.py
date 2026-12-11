@@ -1062,7 +1062,7 @@ def _hollowed(layer, mesh, levels=6, piece=0.4):
     return parts
 
 
-def spun_model(*args, export, layers=(), scale=1.0, duration=1000, fade=None):
+def spun_model(*args, export, layers=(), scale=1.0, duration=1000, fade=None, lift=0.0):
     """A lasting effect around a body (a kit's base slot) from a wow.export glTF's meshes (its bones and
     animation left out: each layer turns on its own), each layer a dict of
 
@@ -1079,10 +1079,10 @@ def spun_model(*args, export, layers=(), scale=1.0, duration=1000, fade=None):
       about it cut small and faded in over soft yards (before stretch; default 0.8) out from it;
     - blend: BLEND_ADD (the default) or BLEND_ALPHA.
 
-    The model scaled by scale; all unlit, both faces drawn, textures repeating. fade: None (one looping Stand of
-    duration milliseconds, for a state kit) or (in, out) milliseconds, fading in at the start and out by the end of
-    duration (an impact kit's, played once). Called as spun_model(texture, ..., out_dir, name, client_dir,
-    export=<.gltf>, layers=...).
+    The model scaled by scale and raised lift yards; all unlit, both faces drawn, textures repeating. fade: None
+    (one looping Stand of duration milliseconds, for a state kit) or (in, out) milliseconds, fading in at the start
+    and out by the end of duration (an impact kit's, played once). Called as spun_model(texture, ..., out_dir, name,
+    client_dir, export=<.gltf>, layers=...).
     Writes <name>.m2, <name>00.skin and its BLPs into out_dir.
     """
     *textures, out_dir, name, client_dir = args
@@ -1126,8 +1126,8 @@ def spun_model(*args, export, layers=(), scale=1.0, duration=1000, fade=None):
         bones += empty_track() + rotation + growing + struct.pack('<3f', 0, 0, 0)
         first, start = len(vertices) // 48, len(triangles)
         for (x, y, z), (u, v) in zip(positions, uvs):
-            vertices += struct.pack('<3f4B4B3f2f2f', x * scale, y * scale, z * scale, 255, 0, 0, 0, number, 0, 0,
-                                    0, 0.0, 0.0, 1.0, u, v, 0.0, 0.0)
+            vertices += struct.pack('<3f4B4B3f2f2f', x * scale, y * scale, z * scale + lift, 255, 0, 0, 0, number,
+                                    0, 0, 0, 0.0, 0.0, 1.0, u, v, 0.0, 0.0)
         triangles += [first + f for f in faces]
         sections.append((first, len(positions), start, len(faces)))
     vertex_count = len(vertices) // 48
@@ -1136,8 +1136,8 @@ def spun_model(*args, export, layers=(), scale=1.0, duration=1000, fade=None):
                          '(cut fewer pieces: _hollowed piece)')
     every = [tuple(c * k for c, k in zip(p, layer.get('stretch', (layer.get('grow', (1.0,))[0],) * 3)))
              for layer in whole for p in sources[layer.get('source', 0)][layer['mesh']][0]]
-    lo = tuple(min(p[i] for p in every) * scale for i in range(3))
-    hi = tuple(max(p[i] for p in every) * scale for i in range(3))
+    lo = tuple(min(p[i] for p in every) * scale + (lift if i == 2 else 0.0) for i in range(3))
+    hi = tuple(max(p[i] for p in every) * scale + (lift if i == 2 else 0.0) for i in range(3))
     radius = math.dist(lo, hi) / 2
 
     colors, transforms = b'', b''

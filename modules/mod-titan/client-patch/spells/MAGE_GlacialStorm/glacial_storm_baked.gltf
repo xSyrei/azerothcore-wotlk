@@ -1,0 +1,275 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "bake_gltf.py"
+ },
+ "buffers": [
+  {
+   "uri": "glacial_storm_baked.bin",
+   "byteLength": 55832
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 4704,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4704,
+   "byteLength": 3136,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7840,
+   "byteLength": 8112,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 15952,
+   "byteLength": 2352,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18304,
+   "byteLength": 1568,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 19872,
+   "byteLength": 4056,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 23928,
+   "byteLength": 4704,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 28632,
+   "byteLength": 3136,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 31768,
+   "byteLength": 8112,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 39880,
+   "byteLength": 4704,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 44584,
+   "byteLength": 3136,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 47720,
+   "byteLength": 8112,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 392,
+   "type": "VEC3",
+   "min": [
+    -11.065360069274902,
+    -3.869659423828125,
+    -10.194459915161133
+   ],
+   "max": [
+    9.653285026550293,
+    31.142215728759766,
+    12.928550720214844
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 392,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5125,
+   "count": 2028,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5126,
+   "count": 196,
+   "type": "VEC3",
+   "min": [
+    -10.335766792297363,
+    -3.869659423828125,
+    -9.401505470275879
+   ],
+   "max": [
+    10.066743850708008,
+    36.98484802246094,
+    12.167179107666016
+   ]
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 196,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5125,
+   "count": 1014,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 392,
+   "type": "VEC3",
+   "min": [
+    -8.3461275100708,
+    -2.855984687805176,
+    -4.9872565269470215
+   ],
+   "max": [
+    4.999826431274414,
+    26.366273880004883,
+    7.380795001983643
+   ]
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5126,
+   "count": 392,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5125,
+   "count": 2028,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5126,
+   "count": 392,
+   "type": "VEC3",
+   "min": [
+    -8.349414825439453,
+    -3.7357218265533447,
+    -4.984951972961426
+   ],
+   "max": [
+    4.99743127822876,
+    21.857179641723633,
+    7.382821083068848
+   ]
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 392,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 11,
+   "componentType": 5125,
+   "count": 2028,
+   "type": "SCALAR"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "7fx_wavey_mask_horizontal2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "TEXCOORD_0": 1
+     },
+     "indices": 2
+    }
+   ]
+  },
+  {
+   "name": "wispymagic_vert_azeritemist_blue_128_lessalpha2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 3,
+      "TEXCOORD_0": 4
+     },
+     "indices": 5
+    }
+   ]
+  },
+  {
+   "name": "wispymagic_vert_azeritemist_blue_128_lessalpha2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 6,
+      "TEXCOORD_0": 7
+     },
+     "indices": 8
+    }
+   ]
+  },
+  {
+   "name": "7fx_wavey_mask_horizontal2",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 9,
+      "TEXCOORD_0": 10
+     },
+     "indices": 11
+    }
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0
+  },
+  {
+   "mesh": 1
+  },
+  {
+   "mesh": 2
+  },
+  {
+   "mesh": 3
+  }
+ ],
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "scene": 0
+}

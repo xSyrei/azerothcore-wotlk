@@ -4752,27 +4752,34 @@ ICONS += [ARCTIC_ICON, GLACIAL_STORM_ICON, GLACIAL_GUARDIAN_ICON]
 # left out), all in ice blue, a quarter of retail's size (11 yards high) and raised out of the ground. Arctic
 # Ascension's (94629, on the Hero): the same tornado small about their feet, Icy Veins' glow on them. The Glacial
 # Guardian's (94637, on creature 913841): the small tornado under it, its swirl of snow.
-GLACIAL_STORM_EXPORT = 'MAGE_GlacialStorm/8fx_jaina_blisteringtornado.gltf'
 ICE_BLUE = (0.45, 0.8, 1.0)
-# Its funnel (meshes 0 and 3) is drawn by retail in a mask times a scrolling swirl a glTF lacks: alone, the mask is
-# nearly invisible in daylight (the storm showed as its bright foot only). The swirl itself instead; the whole turning
-# once every 1.5 sec. Drawn plain (as the Arcane Orb, proven in game: all additive, square textures, only the drawn
-# meshes): alpha blended on a 128x256 texture beside five undrawn meshes, it showed nothing at all. Retail grows and
-# twists it with its bones (its funnel a flat ring scaled up): the 3.3.5 client drew it flat or not at all, so it is
-# posed for good as its Stand has it 1 sec in (bake), the spin alone moving it.
-GLACIAL_STORM_LOOK = {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3), 'tint': ICE_BLUE,
-                      'swap': {'7fx_wavey_mask_horizontal2': '8fx_ribbonswirlfull_a_tornado'},
-                      'bake': 1000, 'plain': True}
+# Its funnel (meshes 0 and 3) and wisps (1, 2), posed as retail's Stand has them 1 sec in (models/bake_gltf.py:
+# glacial_storm_baked.gltf) and drawn by spun_model as the Fel Storm's funnel is: plain layers turning on their own,
+# their textures scrolling. Retail grows and twists the funnel with its bones (a flat ring scaled up); converted with
+# them it drew flat, then nothing at all, in the 3.3.5 client. The funnel in the swirl retail scrolls through its mask
+# (glacial_storm_swirl, squared), the wisps in their mist, all additive, in ice blue.
+GLACIAL_STORM_BAKED = 'MAGE_GlacialStorm/glacial_storm_baked.gltf'
+GLACIAL_STORM_TEXTURES = ('MAGE_GlacialStorm/glacial_storm_swirl',
+                          'MAGE_GlacialStorm/wispymagic_vert_azeritemist_blue_128_lessalpha2')
+ICE_PALE = (0.7, 0.95, 1.0)
+GLACIAL_STORM_LAYERS = (
+    {'mesh': 0, 'texture': 0, 'tint': ICE_BLUE, 'alpha': 0.85, 'turn': 1.5, 'scroll': (0.3, 0.2)},
+    {'mesh': 3, 'texture': 0, 'tint': ICE_PALE, 'alpha': 0.6, 'turn': 1.1, 'scroll': (-0.4, 0.3)},
+    {'mesh': 1, 'texture': 1, 'tint': ICE_PALE, 'alpha': 0.8, 'turn': 0.9, 'scroll': (0.0, 0.5)},
+    {'mesh': 2, 'texture': 1, 'tint': ICE_BLUE, 'alpha': 0.8, 'turn': -1.3, 'scroll': (0.0, 0.4)})
 EFFECTS.update({
-    'GlacialStormFunnel': {'model': 'MAGE_GlacialStorm', 'effect': 8970, 'shape': 'retail', 'textures': (),
-                           'options': {**GLACIAL_STORM_LOOK, 'brightness': 1.5, 'scale': 0.25, 'lift': 1.6,
-                                       'spin': 1.5}},
-    'ArcticAscendSwirl': {'model': 'MAGE_ArcticAscendSwirl', 'effect': 8971, 'shape': 'retail', 'textures': (),
-                          'options': {**GLACIAL_STORM_LOOK, 'brightness': 1.2, 'scale': 0.07, 'lift': 0.3,
-                                      'spin': 1.0}},
-    'GlacialGuardianSwirl': {'model': 'MAGE_GlacialGuardianSwirl', 'effect': 8972, 'shape': 'retail',
-                             'textures': (), 'options': {**GLACIAL_STORM_LOOK, 'brightness': 1.2, 'scale': 0.045,
-                                                         'lift': 0.25, 'spin': 1.0}},
+    'GlacialStormFunnel': {'model': 'MAGE_GlacialStorm', 'effect': 8970, 'shape': 'spun',
+                           'textures': GLACIAL_STORM_TEXTURES,
+                           'options': {'export': GLACIAL_STORM_BAKED, 'layers': GLACIAL_STORM_LAYERS,
+                                       'scale': 0.25, 'lift': 0.7}},
+    'ArcticAscendSwirl': {'model': 'MAGE_ArcticAscendSwirl', 'effect': 8971, 'shape': 'spun',
+                          'textures': GLACIAL_STORM_TEXTURES,
+                          'options': {'export': GLACIAL_STORM_BAKED, 'layers': GLACIAL_STORM_LAYERS,
+                                      'scale': 0.07, 'lift': 0.3}},
+    'GlacialGuardianSwirl': {'model': 'MAGE_GlacialGuardianSwirl', 'effect': 8972, 'shape': 'spun',
+                             'textures': GLACIAL_STORM_TEXTURES,
+                             'options': {'export': GLACIAL_STORM_BAKED, 'layers': GLACIAL_STORM_LAYERS,
+                                         'scale': 0.045, 'lift': 0.2}},
 })
 VISUALS.update({
     'GlacialStorm': {'copy': 32, 'id': 17120, 'clear': ('precast', 'cast', 'impact'), 'kits': {
