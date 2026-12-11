@@ -1396,7 +1396,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   pit's edge (half health and mana, 5 sec protected: `Recover`, `IsProtected`). Records and checkpoints use the highest
   fully cleared wave (`_clearedWave`). **Tank priority** (`Tank`, `Prioritize`): at a wave's start and as each enemy
   enters, it turns to the run's first living tank, its threat there raised to the most of its own, 500, or 150% of
-  anyone else's. The H message's last three fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that
+  anyone else's, and so again every second while the tank lives (not over another's taunt). The H message's last three fields: Pressure's stacks, the cap, the reinforcements waiting. Enemies that
   stray off the floor (past 52 yards, or up in the stands) are put back on its edge.
 - **Damage by role, solo** (`RoleDamageTaken`, `ROLE_DAMAGE_*`): in a run started alone, every hit and mechanic on the
   Hero (or their pet) is scaled by their role: a Healer takes all of it, a Tank 75%, Melee, Ranged or no role 25% (a
@@ -2066,7 +2066,8 @@ Combat logging, Warcraft Logs style, on for a character until turned off, across
   again every 2 sec for 2 min; back in a dungeon finder group after a relog or a restart, the client is told again
   (its eye offers the teleport in: `LFGScripts.cpp`), and such a group may walk into any dungeon (`MapMgr.cpp`).
 - Creatures' spells in a scaled dungeon (`dungeon_scaling.cpp`, `SpellCap`): a non-boss creature's spell hit on a player
-  at most 3 of its own swings at them, a tick at most 1 (casters hit for 12-15 swings in the Firepit at level 15).
+  at most 3 of its own swings at them, a tick at most 1 (casters hit for 12-15 swings in the Firepit at level 15); a
+  Firepit enemy's half that (`FIREPIT_SPELL_SHARE`: 1.5 swings a hit, half a swing a tick).
   `Spell::EffectCastButtons` (Call of the Elements and its kin): an empty totem bar button casts the Hero's best known
   totem of its element (Strength of Earth, Searing, Healing Stream, Windfury, else their alternatives): a Hero has no
   totem bar. Tundra Stalker's bonus (`Unit.cpp`): its own rank's (3-15%), another class's modifier (Magic Suppression's)

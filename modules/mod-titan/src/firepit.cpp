@@ -9302,7 +9302,8 @@ private:
     }
 
     // Tank priority: the tank's threat on the enemy raised to the greatest of its own, 500, or 150% of the highest
-    // anyone else has (a 50% lead, not a lock: taunts and threat work on as ever).
+    // anyone else has (a 50% lead), as it engages, each wave and every second after (Run): while a tank lives, the
+    // enemies stay on them; a taunt still pulls one away for its duration.
     void Prioritize(Creature* enemy, Player* tank)
     {
         float highest = 0.0f;
@@ -9368,6 +9369,7 @@ private:
 
         // The fallen go (no loot, no corpses piling up); the rest keep at it, inside the ring.
         std::vector<ObjectGuid> alive;
+        Player* tank = Tank();
         for (ObjectGuid const& guid : _enemies)
         {
             Creature* enemy = instance->GetCreature(guid);
@@ -9395,6 +9397,10 @@ private:
                 enemy->NearTeleportTo(x, y, FloorAt(x, y), angle + float(M_PI));
             }
             Enemy const* own = EnemyOf(enemy);
+            // Tank priority kept up every second, not only as an enemy engages: one hit of a damage dealer's outdid
+            // the TANK_THREAT given then and pulled the enemy off. Not over another's taunt.
+            if (tank && enemy->IsInCombat() && !enemy->HasAuraType(SPELL_AURA_MOD_TAUNT))
+                Prioritize(enemy, tank);
             if ((!own || !own->scripted) && (!enemy->GetVictim() || !enemy->GetVictim()->IsAlive()))
                 Engage(enemy);
             alive.push_back(guid);
@@ -10227,6 +10233,11 @@ float Firepit::DamageMultiplier(Creature const* creature)
 {
     Enemy const* own = creature ? creature->CustomData.Get<Enemy>("titan_firepit") : nullptr;
     return own ? own->damage * own->pressure : 1.0f;
+}
+
+bool Firepit::IsEnemy(Creature const* creature)
+{
+    return creature && creature->CustomData.Get<Enemy>("titan_firepit");
 }
 
 bool Firepit::IsBoss(Creature const* creature)

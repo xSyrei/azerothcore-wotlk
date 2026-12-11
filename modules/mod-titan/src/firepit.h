@@ -38,6 +38,8 @@ namespace Firepit
     float DamageMultiplier(Creature const* creature);
     // A Firepit boss (its spells are mechanics: dungeon_scaling.cpp leaves them uncapped).
     bool IsBoss(Creature const* creature);
+    // A Firepit run's enemy (boss or not).
+    bool IsEnemy(Creature const* creature);
     // The share of the Firepit's damage a Hero (or their pet) takes by their role: a Healer all of it, a Tank 75%,
     // Melee, Ranged or no role 25%. 1 outside the Firepit. Their health is left as it is.
     float RoleDamageTaken(Player* hero);

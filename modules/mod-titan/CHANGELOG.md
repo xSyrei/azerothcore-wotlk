@@ -88,6 +88,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   only what your next roll can give. What the roll can give comes at its usual odds; anything else comes less often
   (half an average entry's chance each try, greyed in the list), and the 300-Eye guarantee still covers it. An ability
   still needs your level for it.
+- **Firepit tanks hold aggro, enemy casters hit softer:** Firepit enemies stay on the tank: the tank's threat lead
+  (150% of anyone else's) was only set as an enemy came in or a wave started, so one big hit pulled it off for good.
+  It is now kept up every second while the tank lives. Enemy casters' spells in the Firepit hit for half as much at
+  most (1.5 of their melee swings a hit, half a swing a tick); bosses and affixes are unchanged.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

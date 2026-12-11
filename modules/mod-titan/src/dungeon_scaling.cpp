@@ -66,6 +66,9 @@ namespace
     constexpr float EASE_DAMAGE = 0.75f;        // creatures' damage there
     constexpr float SPELL_HIT_SWINGS = 3.0f;    // a creature's spell hit on a player: at most 3 of its swings
     constexpr float SPELL_TICK_SWINGS = 1.0f;   // a tick of its: at most 1
+    // A Firepit enemy's: half of that (1.5 swings a hit, half a swing a tick). Casting nonstop from range, a pack of
+    // casters out-damaged its fighters twice over, and every hit at a damage dealer or healer once it turned.
+    constexpr float FIREPIT_SPELL_SHARE = 0.5f;
     // Every scaled creature's health on top of all that (Heroes melted them at the intended difficulty).
     constexpr float HEALTH_PASS = 2.0f;
     // And their damage on top of all that.
@@ -420,6 +423,8 @@ namespace
             return 0.0f;
         float swing = (enemy->GetFloatValue(UNIT_FIELD_MINDAMAGE) + enemy->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2.0f;
         swing *= DamageScale(target, attacker) * ModifierCap(attacker);
+        if (Firepit::IsEnemy(enemy))
+            swings *= FIREPIT_SPELL_SHARE;
         return swing > 0.0f ? swing * swings : 0.0f;
     }
 
