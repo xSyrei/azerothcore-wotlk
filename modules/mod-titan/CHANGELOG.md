@@ -76,6 +76,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Phoenix Wake: Fireball comes back after Ascension:** when Ascension ended, the button that had become Phoenix
   Flight vanished from the action bar instead of turning back into Fireball. It now turns back into Fireball (the
   same fix covers every rune ability that stands in for another on the bar).
+- **Heart of the Wild rolls again:** Heart of the Wild could not roll until you had Predatory Strikes at 3/3, a
+  leftover talent-tree arrow. Talents no longer need the talent above them in the old tree (Expose Weakness, Nature's
+  Grace, Primal Gore, Lethality and others too), except one that improves the talent it names (Improved Icy Talons
+  still needs Icy Talons).
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

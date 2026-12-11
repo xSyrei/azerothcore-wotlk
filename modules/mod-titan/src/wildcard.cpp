@@ -1152,6 +1152,8 @@ namespace
         return top;
     }
 
+    constexpr uint32 FIRST_EMBERFORGE_SPELL = 90000;   // the custom classes' talents (Demon Hunter, Monk) and on
+
     // The talent it builds on (Eternal Reaping on Chaos Cleave), at the rank it needs, is known.
     bool HasPrerequisite(Player const* player, TalentEntry const* talentInfo)
     {
@@ -1164,6 +1166,12 @@ namespace
         // Its talent rank stays 0, so the talents built on it (Improved Tree of Life) never rolled.
         if (Ability const* ability = TalentAbility(required->TalentID))
             return KnownRank(player, *ability) >= 0;
+        // A stock tree's arrow only placing it deeper (Heart of the Wild under Predatory Strikes 3/3, Expose Weakness
+        // under Lightning Reflexes): no tree to climb here, so none. Still kept: Emberforge's own talents (built on
+        // their arrows) and one improving the talent it names (Improved Demonic Tactics, Improved Icy Talons).
+        if (talentInfo->RankID[0] < FIRST_EMBERFORGE_SPELL
+            && FirstRankName(talentInfo->RankID[0]).find(FirstRankName(required->RankID[0])) == std::string::npos)
+            return true;
         return TalentRank(player, required) > talentInfo->DependsOnRank;
     }
 
