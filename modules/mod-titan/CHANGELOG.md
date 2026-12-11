@@ -73,6 +73,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Wildcard: general talents reach every class.** Impale and Annihilation now raise every melee ability's crits,
   Mortal Shots every ranged ability's, Genesis every periodic effect, Empowered Rejuvenation every heal over time,
   and Tidal Mastery every heal, not just their own class's.
+- **Phoenix Wake: Fireball comes back after Ascension:** when Ascension ended, the button that had become Phoenix
+  Flight vanished from the action bar instead of turning back into Fireball. It now turns back into Fireball (the
+  same fix covers every rune ability that stands in for another on the bar).
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

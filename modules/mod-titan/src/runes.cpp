@@ -22149,6 +22149,9 @@ namespace LegendaryRunes
         on = on && known;
         if (on && !player->HasSpell(taught))
             player->learnSpell(taught);
+        // The base back in the spellbook before the buttons point at it again.
+        if (!on)
+            Conceal(player, bases, false);
         bool swapped = false;
         for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
         {
@@ -22165,12 +22168,15 @@ namespace LegendaryRunes
                 continue;
             swapped = true;
         }
+        // The buttons first: the client clears every button of a spell it is told is unlearned (the taught one when
+        // the form ends, the base when it starts), so they must already point at the other spell by then.
+        if (swapped)
+            player->SendActionButtons(1);
         if (!on && player->HasSpell(taught))
             player->removeSpell(taught, SPEC_MASK_ALL, false);
         // The replacement overwrites its base while the rune is bound: the base out of the spellbook, not castable.
-        Conceal(player, bases, on && player->HasSpell(taught));
-        if (swapped)
-            player->SendActionButtons(1);
+        if (on)
+            Conceal(player, bases, player->HasSpell(taught));
     }
 
     // The replacements (taught: the ability on the bar) and their hits on one target, each with the base it stands
