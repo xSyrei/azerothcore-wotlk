@@ -123,6 +123,9 @@ CREATURES = [
     ('models/frostblood_vanquisher', 'FrostbloodVanquisher', 'Creature\\FrostbloodVanquisher',
      {'meta': 'frostblood_vanquisher.json', 'replace': VANQUISHER_ANIMATIONS, 'move_speeds': VANQUISHER_SPEEDS,
       'attachments': VANQUISHER_ATTACHMENTS}),
+    # Arctic Ascension's Glacial Guardian: retail's primal ice elemental, its meta data by hand (its effect cards left
+    # out: see the file)
+    ('models/glacial_guardian', 'GlacialGuardian', 'Creature\\GlacialGuardian', {'meta': 'glacial_guardian.json'}),
 ]
 # (retail glTF folder, Blizzard's 3.3.5a model, client path): character models given the Demon Hunter's
 # animations (models/retarget_character.py)

@@ -67,10 +67,15 @@ CREATURES = [
     # (models/frostblood_vanquisher), copying the Icebound Frostbrood Vanquisher's (model 3287, display 31154).
     (90216, 3516, 'Creature\\FrostbloodVanquisher\\FrostbloodVanquisher.mdx', 3287, 31154, 1.0, 2,
      (-6.96, -5.47, -0.43, 4.18, 5.47, 6.75)),
+    # Arctic Ascension's Glacial Guardian (creature 913841): retail's primal ice elemental (models/glacial_guardian),
+    # copying the Water Elemental's (model 110, display 525): its sounds and blood.
+    (90217, 3517, 'Creature\\GlacialGuardian\\GlacialGuardian.mdx', 110, 525, 1.0, 2,
+     (-1.75, -1.33, 0.0, 0.91, 1.33, 3.35)),
 ]
 PLAYER_DISPLAYS = {90214, 90215}                    # the Void Elf's (ChrRaces' displays for race 9)
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,
-                90209: 0, 90210: 90211, 90211: 90210, 90212: 0, 90214: 90215, 90215: 90214, 90216: 0}
+                90209: 0, 90210: 90211, 90211: 90210, 90212: 0, 90214: 90215, 90215: 90214, 90216: 0,
+                90217: 0}
 BOUNDING_RADIUS = 0.6
 COMBAT_REACH = 2.0
 EXTRA_FIELDS = 21

@@ -1512,3 +1512,47 @@ DELETE FROM `creature_template_model` WHERE `CreatureID` = @FEL_STORM;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
 (@FEL_STORM, 0, 11686, 1, 1, 0);
+
+-- The Rune of Arctic Ascension (84): its three buttons (Glacial Storm, Glacial Guardian, Arctic Ascension) run it.
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_arctic';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94626, 'spell_titan_rune_arctic'),
+(94627, 'spell_titan_rune_arctic'),
+(94628, 'spell_titan_rune_arctic');
+
+-- Its strikes carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94630, 94633, 94634, 94635, 94638);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94630, 0, 0, 0, 0, 'Arctic Ascension - Glacial Storm'),
+(94633, 0, 0, 0, 0, 'Arctic Ascension - Glacial Guardian impact'),
+(94634, 0, 0, 0, 0, 'Arctic Ascension - Glacial Guardian slam'),
+(94635, 0, 0, 0, 0, 'Arctic Ascension - Glacial Guardian shatter'),
+(94638, 0, 0, 0, 0, 'Arctic Ascension - Final Whiteout');
+
+-- Its Glacial Storm (913840: 913000 + 84 x 10): an invisible body (11686) wearing the tempest of ice (94631: Jaina's
+-- blistering tornado, client-patch EFFECTS); passive and out of reach, raged from enemy to enemy by the rune. Its
+-- Glacial Guardian (913841): the primal ice elemental (display 90217, patch_creatures.py), passive and out of reach,
+-- dropped on a group by the rune.
+SET @GLACIAL_STORM := 913840;
+SET @GLACIAL_GUARDIAN := 913841;
+DELETE FROM `creature_template` WHERE `entry` IN (@GLACIAL_STORM, @GLACIAL_GUARDIAN);
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@GLACIAL_STORM, 0, 0, 0, 0, 0, 'Glacial Storm', 'Arctic Ascension', NULL, 0, 1, 80, 0, 35, 0, 1, 1.42857, 1, 1, 20,
+    0, 4, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0),
+(@GLACIAL_GUARDIAN, 0, 0, 0, 0, 0, 'Glacial Guardian', 'Arctic Ascension', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1,
+    1, 20, 0, 4, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1,
+    0, 0, 'npc_titan_rune_flier', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@GLACIAL_STORM, @GLACIAL_GUARDIAN);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@GLACIAL_STORM, 0, 11686, 1, 1, 0),
+(@GLACIAL_GUARDIAN, 0, 90217, 1, 1, 0);

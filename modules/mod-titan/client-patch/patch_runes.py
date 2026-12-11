@@ -4670,3 +4670,107 @@ VISUALS['FelStorm'] = {'copy': 32, 'id': 16898, 'clear': ('precast', 'cast', 'im
 for _spell in SPELLS:
     if _spell['id'] == 94137:
         _spell['visual'] = 'FelStorm'
+
+# ---- The Rune of Arctic Ascension (94610 on; runes.cpp's Arctic Ascension section) --------------------------------
+# Its modifier markers (94611 + slot x 5 + choice), its three buttons (Glacial Storm in Blizzard's place, Glacial
+# Guardian in Summon Water Elemental's, Arctic Ascension in Deep Freeze's: free of their talents, the rune teaches
+# them), its strikes and auras. Its icons: the user's painting of the three (icons/spells, large/ for the cards).
+ARCTIC_ICON = 'Ability_Rune_ArcticAscension'
+GLACIAL_STORM_ICON, GLACIAL_GUARDIAN_ICON = 'Ability_Mage_GlacialStorm', 'Ability_Mage_GlacialGuardian'
+ARCTIC_MODIFIERS = [('Raging Squall', 'Widening Gyre', 'Deep Frostbite', 'Twin Gale', 'Biting Gale'),
+                    ('Eternal Watch', 'Iron Grip', 'Glacial Cataclysm', 'Cold Heart', 'Bulwark of Winter'),
+                    ('Endless Winter', 'Blizzard Unbound', 'Frozen Throne', 'Absolute Zero', 'Final Whiteout')]
+AURA_HOVER = 106
+VISUAL_BLIZZARD_SHARDS, VISUAL_FROST_NOVA, VISUAL_FREEZE, VISUAL_ICE_BARRIER = 9487, 17, 8058, 4302
+VISUAL_DEEP_FREEZE, VISUAL_ICY_VEINS = 9963, 10148
+ARCTIC_SPELLS = [buff(94611 + slot * 5 + choice, name, ARCTIC_ICON, '', DURATION_INFINITE,
+                      {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                 for slot, names in enumerate(ARCTIC_MODIFIERS) for choice, name in enumerate(names)]
+GLACIAL_STORM = action(94626, 'Glacial Storm', GLACIAL_STORM_ICON,
+                       'Summon a Glacial Storm on your target that rages through enemies for 12 sec: every second it '
+                       'deals 15% of your spell power as Frost damage to every enemy within 6 yards and gives each a '
+                       'stack of Frostbite (3% more damage taken from you, up to 12%), then rages on to another '
+                       'enemy. Up to 2 at a time.', 8000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_40,
+                       visual=VISUAL_ICE_LANCE)
+GLACIAL_GUARDIAN = action(94627, 'Glacial Guardian', GLACIAL_GUARDIAN_ICON,
+                          'A Glacial Guardian crashes down on your target: 60% of your spell power as Frost damage to '
+                          'every enemy within 10 yards, frozen for 2 sec. It stands 15 sec, dragging them to its feet '
+                          'and slamming them every 3 sec, and your Glacial Storms rage only around it. As it ends it '
+                          'shatters, dealing 15% of the damage you did to each enemy near it while it stood.', 60000,
+                          target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_40, visual=VISUAL_DEEP_FREEZE)
+ARCTIC_ASCENSION = action(94628, 'Arctic Ascension', ARCTIC_ICON,
+                          'Ascend for 20 sec: a Glacial Storm falls at once and every 5 sec onto the densest group of '
+                          "enemies (the Glacial Guardian's while it stands), beyond your limit of 2.", 120000,
+                          visual=VISUAL_ICY_VEINS)
+for _spell, _mana in ((GLACIAL_STORM, 8), (GLACIAL_GUARDIAN, 10), (ARCTIC_ASCENSION, 0)):
+    _spell['set'] = {**_spell['set'], 'ManaCost': 0, 'ManaCostPercentage': _mana, 'SchoolMask': FROST,
+                     'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}
+    _spell['tooltip'] = _spell['description']
+    SPELL_CLASSES[_spell['id']] = 'MAGE'
+ARCTIC_SPELLS += [
+    buff(94610, 'Rune of Arctic Ascension', ARCTIC_ICON,
+         'Blizzard becomes Glacial Storm, a storm of ice that rages through enemies and leaves them Frostbitten. '
+         'You also gain Glacial Guardian, an ice colossus that pins one group in place, and Arctic Ascension, '
+         'which drops a storm on the densest group every 5 sec.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    GLACIAL_STORM, GLACIAL_GUARDIAN, ARCTIC_ASCENSION,
+    {**buff(94629, 'Arctic Ascension', ARCTIC_ICON,
+            'Ascended: a Glacial Storm falls on the densest group every 5 sec.', DURATION_20S,
+            {1: aura(AURA_HOVER, 1, 0), 2: aura(AURA_DUMMY, 1, 0)}), 'visual': 'ArcticAscended'},
+    strike(94630, 'Glacial Storm', GLACIAL_STORM_ICON, FROST, VISUAL_BLIZZARD_SHARDS),
+    shown(94631, 'Glacial Storm', GLACIAL_STORM_ICON, '', DURATION_INFINITE, key='GlacialStorm'),
+    harmful(94632, 'Frostbite', GLACIAL_STORM_ICON, 'Takes more damage from the Mage: 3% a stack.', DURATION_6S,
+            aura(AURA_MOD_DAMAGE_FROM_CASTER, 3, ALL_SCHOOLS), FROST),
+    strike(94633, 'Glacial Guardian', GLACIAL_GUARDIAN_ICON, FROST, VISUAL_FROST_NOVA),
+    strike(94634, 'Glacial Slam', GLACIAL_GUARDIAN_ICON, FROST, VISUAL_FROST_NOVA),
+    strike(94635, 'Shatter', GLACIAL_GUARDIAN_ICON, FROST, VISUAL_DEEP_FREEZE),
+    harmful(94636, 'Frozen', GLACIAL_GUARDIAN_ICON, 'Frozen in place.', DURATION_2S, aura(AURA_MOD_ROOT, 0, 0), FROST),
+    shown(94637, 'Glacial Guardian', GLACIAL_GUARDIAN_ICON, '', DURATION_INFINITE, key='GlacialGuardian'),
+    strike(94638, 'Final Whiteout', ARCTIC_ICON, FROST, VISUAL_FROST_NOVA),
+    harmful(94639, 'Chilled', GLACIAL_GUARDIAN_ICON, 'Movement slowed by 50%.', DURATION_2S,
+            aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
+    buff(94640, 'Bulwark of Winter', GLACIAL_GUARDIAN_ICON, 'Damage taken reduced by 20%.', DURATION_20S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -20, ALL_SCHOOLS)}),
+]
+for _spell in ARCTIC_SPELLS:
+    if _spell['id'] == 94610:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+    if _spell['id'] == 94636:
+        _spell['set']['SpellVisual'] = VISUAL_FREEZE
+    if _spell['id'] == 94640:
+        _spell['set']['SpellVisual'] = VISUAL_ICE_BARRIER
+SPELLS += ARCTIC_SPELLS
+# Frostbite: a stack a strike, 5 at most (Deep Frostbite's; the server stops at 4 without it and sets the amount).
+next(spell for spell in SPELLS if spell['id'] == 94632)['set']['StackAmount'] = 5
+BATCH2_PAINTINGS[94610] = ARCTIC_ICON
+next(spell for spell in SPELLS if spell['id'] == 94610)['icon'] = ARCTIC_ICON
+ICONS += [ARCTIC_ICON, GLACIAL_STORM_ICON, GLACIAL_GUARDIAN_ICON]
+
+# Its looks (effects 8970-8972, visuals 17120-17122, kits 16070-16072). The Glacial Storm (94631, worn by creature
+# 913840, an invisible body): retail's blistering tornado of Jaina's (spells/MAGE_GlacialStorm, the user's export):
+# its outer funnel and its inner wisps (meshes 0-3; the glow masks, solid white without retail's texture blending,
+# left out), all in ice blue, a quarter of retail's size (11 yards high) and raised out of the ground. Arctic
+# Ascension's (94629, on the Hero): the same tornado small about their feet, Icy Veins' glow on them. The Glacial
+# Guardian's (94637, on creature 913841): the small tornado under it, its swirl of snow.
+GLACIAL_STORM_EXPORT = 'MAGE_GlacialStorm/8fx_jaina_blisteringtornado.gltf'
+ICE_BLUE = (0.45, 0.8, 1.0)
+EFFECTS.update({
+    'GlacialStormFunnel': {'model': 'MAGE_GlacialStorm', 'effect': 8970, 'shape': 'retail', 'textures': (),
+                           'options': {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3), 'tint': ICE_BLUE,
+                                       'brightness': 0.7, 'scale': 0.25, 'lift': 1.6}},
+    'ArcticAscendSwirl': {'model': 'MAGE_ArcticAscendSwirl', 'effect': 8971, 'shape': 'retail', 'textures': (),
+                          'options': {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3), 'tint': ICE_BLUE,
+                                      'brightness': 0.6, 'scale': 0.07, 'lift': 0.3}},
+    'GlacialGuardianSwirl': {'model': 'MAGE_GlacialGuardianSwirl', 'effect': 8972, 'shape': 'retail',
+                             'textures': (), 'options': {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3),
+                                                         'tint': ICE_BLUE, 'brightness': 0.6, 'scale': 0.045,
+                                                         'lift': 0.25}},
+})
+VISUALS.update({
+    'GlacialStorm': {'copy': 32, 'id': 17120, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16070, {KIT_BASE: 'GlacialStormFunnel', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
+    'ArcticAscended': {'copy': 32, 'id': 17121, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16071, {KIT_BASE: 'ArcticAscendSwirl', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
+    'GlacialGuardian': {'copy': 32, 'id': 17122, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16072, {KIT_BASE: 'GlacialGuardianSwirl', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
+})

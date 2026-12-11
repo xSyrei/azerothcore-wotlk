@@ -161,6 +161,7 @@ namespace
     constexpr uint8 RUNE_SERAPHIC_FORM = 66;
     constexpr uint8 RUNE_SPIRIT_TRIAD = 82;         // the second batch's (67-83), each its own doc
     constexpr uint8 RUNE_VOID_KNIGHT = 83;
+    constexpr uint8 RUNE_ARCTIC_ASCENSION = 84;     // its doc .agents/plans/arctic-ascension
     constexpr uint8 RUNE_MAGMA_HEART = 73;          // the second batch's new runes (67-83), each its own doc
     constexpr uint8 RUNE_INFERNAL_LEGION = 74;
     constexpr uint8 RUNE_PENITENT_FLAME = 75;
@@ -2946,6 +2947,88 @@ namespace
     constexpr float CHAOS_WINDS_RANGE = 8.0f, SEARING_WINDS_SHARE = 0.4f, FEL_SCAR_AP = 0.03f, FEL_SCAR_RANGE = 8.0f;
     constexpr float GATHERING_MORE = 1.5f;
 
+    // ---- The Rune of Arctic Ascension (84; .agents/plans/arctic-ascension): its spells (94610 on), its modifiers
+    // and tuning ---------------------------------------------------------------------------------------------------
+    enum ArcticSpells : uint32
+    {
+        SPELL_RUNE_ARCTIC_ASCENSION     = 94610,
+        SPELL_ARCTIC_MODIFIER_FIRST     = 94611,
+        SPELL_GLACIAL_STORM             = 94626,    // the button, in Blizzard's place
+        SPELL_GLACIAL_GUARDIAN          = 94627,    // the button, in Summon Water Elemental's place
+        SPELL_ARCTIC_ASCENSION          = 94628,    // the button, in Deep Freeze's place
+        SPELL_ARCTIC_ASCENDED           = 94629,    // on the Hero while it lasts: hovering in its crown of ice
+        SPELL_GLACIAL_STORM_STRIKE      = 94630,
+        SPELL_GLACIAL_STORM_LOOK        = 94631,    // worn by the storm: the tempest of ice
+        SPELL_GLACIAL_FROSTBITE         = 94632,    // on the enemy: more damage from the Hero, a stack a strike
+        SPELL_GUARDIAN_IMPACT           = 94633,
+        SPELL_GUARDIAN_SLAM             = 94634,
+        SPELL_GUARDIAN_SHATTER          = 94635,
+        SPELL_GUARDIAN_FROZEN           = 94636,    // the landing's freeze (a root)
+        SPELL_GUARDIAN_LOOK             = 94637,    // worn by the Guardian: its frost
+        SPELL_FINAL_WHITEOUT            = 94638,
+        SPELL_GUARDIAN_CHILLED          = 94639,    // a boss's slow instead of the freeze
+        SPELL_BULWARK_OF_WINTER         = 94640,    // on the Hero while the Guardian stands (Bulwark of Winter)
+        // The Mage's (first ranks): what the buttons stand in for.
+        SPELL_ARCTIC_DEEP_FREEZE        = 44572,
+        SPELL_ARCTIC_WATER_ELEMENTAL    = 31687,
+    };
+
+    constexpr uint32 NPC_GLACIAL_STORM = 913840;       // an invisible body wearing the tempest of ice
+    constexpr uint32 NPC_GLACIAL_GUARDIAN = 913841;    // the ice colossus
+
+    // Arctic Ascension's modifiers: slot (0 Storm, 1 Guardian, 2 Ascension) x 5 + choice.
+    enum ArcticModifier : uint8
+    {
+        MOD_ARCTIC_RAGING_SQUALL, MOD_ARCTIC_WIDENING_GYRE, MOD_ARCTIC_DEEP_FROSTBITE, MOD_ARCTIC_TWIN_GALE,
+        MOD_ARCTIC_BITING_GALE,
+        MOD_ARCTIC_ETERNAL_WATCH, MOD_ARCTIC_IRON_GRIP, MOD_ARCTIC_CATACLYSM, MOD_ARCTIC_COLD_HEART,
+        MOD_ARCTIC_BULWARK,
+        MOD_ARCTIC_ENDLESS_WINTER, MOD_ARCTIC_UNBOUND, MOD_ARCTIC_FROZEN_THRONE, MOD_ARCTIC_ABSOLUTE_ZERO,
+        MOD_ARCTIC_WHITEOUT,
+    };
+
+    // Arctic Ascension's tuning. Glacial Storm (an enemy, 8 sec cooldown) raises a storm on it for 12 sec, 2 at a
+    // time (a third: the oldest fades). Every second a storm strikes every enemy within 6 yards for 15% of Frost
+    // spell power and gives each a stack of Frostbite (3% more damage taken from the Hero, 4 stacks, 6 sec), then
+    // rages on to another enemy within 12 yards (one it has not struck first). Glacial Guardian (an enemy, 1 min)
+    // crashes down on it: 60% of spell power to every enemy within 10 yards, frozen 2 sec (a boss slowed 50%). It
+    // stands 15 sec, slamming every 3 sec: every enemy within 10 yards dragged to its feet (not bosses), 30% of spell
+    // power, 10% more a Frostbite stack. While it stands the storms rage only within 10 yards of it (none there: they
+    // come back to it). As it ends it shatters: every enemy within 10 yards takes 15% of the damage the Hero dealt it
+    // while the Guardian stood. Arctic Ascension (2 min): 20 sec; a storm falls at once and every 5 sec on the
+    // densest group (the Guardian's while it stands), outside the cap of 2.
+    constexpr uint32 GLACIAL_STORM_MS = 12000, GLACIAL_STRIKE_MS = 1000, GLACIAL_FIRST_STRIKE_MS = 500;
+    constexpr int32 GLACIAL_FROSTBITE_MS = 6000;
+    constexpr std::size_t GLACIAL_STORMS = 2;
+    constexpr uint8 GLACIAL_FROSTBITE_STACKS = 4, GLACIAL_FROSTBITE_PCT = 3;
+    constexpr float GLACIAL_STORM_POWER = 0.15f, GLACIAL_REACH = 6.0f, GLACIAL_RAGE_RANGE = 12.0f;
+    constexpr float GLACIAL_STORM_SCALE = 1.0f;
+    constexpr uint32 GUARDIAN_MS = 15000, GUARDIAN_SLAM_MS = 3000, GUARDIAN_LAND_MS = 600;
+    constexpr int32 GUARDIAN_FROZEN_MS = 2000;
+    constexpr float GUARDIAN_RADIUS = 10.0f, GUARDIAN_IMPACT_POWER = 0.6f, GUARDIAN_SLAM_POWER = 0.3f;
+    constexpr float GUARDIAN_SLAM_PER_STACK = 0.1f, GUARDIAN_SHATTER_SHARE = 0.15f, GUARDIAN_SCALE = 1.6f;
+    constexpr float GUARDIAN_DROP = 10.0f, GUARDIAN_DRAG_TO = 2.5f;
+    // The damage the shatter takes its share of is dealt with rune power's twice in it (rune_power.cpp's
+    // RUNE_DAMAGE_POWER) and the shatter gets it again: taken out first.
+    constexpr float ARCTIC_RUNE_POWER = 2.0f;
+    constexpr uint32 ARCTIC_ASCENSION_MS = 20000, ASCENSION_STORM_EVERY_MS = 5000;
+    constexpr float ASCENSION_SEEK = 40.0f, ASCENSION_GROUP = 8.0f;
+    // Its options. Storm: Raging Squall (18 sec), Widening Gyre (9 yards), Deep Frostbite (5 stacks of 4%), Twin
+    // Gale (3 at a time, Glacial Storm 2 sec sooner), Biting Gale (4% more a Frostbite stack on the enemy struck).
+    // Guardian: Eternal Watch (20 sec), Iron Grip (a slam every 2 sec, 15 yards), Glacial Cataclysm (the shatter
+    // 30%), Cold Heart (the shatter resets Glacial Storm and raises one there), Bulwark of Winter (the Hero takes
+    // 20% less damage while it stands). Ascension: Endless Winter (25 sec), Blizzard Unbound (a storm every 3 sec),
+    // Frozen Throne (Arctic Ascension resets Glacial Guardian), Absolute Zero (its storms' first strike: full
+    // Frostbite), Final Whiteout (as it ends every storm collapses: 150% of spell power to every enemy within 8
+    // yards of it, and fades).
+    constexpr uint32 RAGING_SQUALL_MS = 18000, ETERNAL_WATCH_MS = 20000, IRON_GRIP_SLAM_MS = 2000;
+    constexpr uint32 ENDLESS_WINTER_MS = 25000, UNBOUND_STORM_EVERY_MS = 3000;
+    constexpr int32 TWIN_GALE_SOONER_MS = 2000;
+    constexpr std::size_t TWIN_GALE_STORMS = 3;
+    constexpr uint8 DEEP_FROSTBITE_STACKS = 5, DEEP_FROSTBITE_PCT = 4;
+    constexpr float WIDENING_GYRE_REACH = 9.0f, BITING_GALE_PER_STACK = 0.04f, IRON_GRIP_RADIUS = 15.0f;
+    constexpr float CATACLYSM_SHARE = 0.3f, WHITEOUT_POWER = 1.5f, WHITEOUT_RADIUS = 8.0f;
+
     // The Plaguefield's modifiers: slot (0 Ground, 1 Eruption, 2 Harvest) x 5 + choice.
     enum FieldModifier : uint8
     {
@@ -3853,6 +3936,10 @@ namespace
                   SPELL_HAUNT },
                 { SPELL_SHADOW_WORD_PAIN, SPELL_CORRUPTION, SPELL_CURSE_OF_AGONY, SPELL_UNSTABLE_AFFLICTION } },
               SPELL_RUNE_VOID_KNIGHT, SPELL_KNIGHT_MODIFIER_FIRST, MAX_CHOICES },
+            // Ranged DPS: Blizzard becomes the Glacial Storm; the Glacial Guardian pins a group, Arctic Ascension drops
+            // storms on it (the rune gives all three buttons).
+            { RUNE_ARCTIC_ASCENSION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_BLIZZARD } }, SPELL_RUNE_ARCTIC_ASCENSION, SPELL_ARCTIC_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Chain Lightning and Lightning Bolt fill the Heart, Lava Burst erupts it into a Lava Pool.
             { RUNE_MAGMA_HEART, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FLAME_SHOCK }, { SPELL_LAVA_BURST }, { SPELL_CHAIN_LIGHTNING, SPELL_LIGHTNING_BOLT } },
@@ -5079,6 +5166,22 @@ namespace
             bool Greater = false;
         };
         std::deque<FelStorm> Storms;
+        // Arctic Ascension: its storms (oldest first; Ascension's outside the cap), the Guardian (GuardianUntil 0:
+        // none) and the damage dealt each enemy while it stands, Ascension's end and next storm (game ms).
+        struct GlacialStorm
+        {
+            ObjectGuid Creature, On;
+            std::set<ObjectGuid> Struck;
+            Position At;
+            uint32 Map = 0, Until = 0, NextStrike = 0;
+            bool Ascended = false, Struck1 = false;
+        };
+        std::deque<GlacialStorm> GlacialStorms;
+        ObjectGuid Guardian;
+        Position GuardianAt;
+        uint32 GuardianMap = 0, GuardianUntil = 0, GuardianSlamAt = 0;
+        std::map<ObjectGuid, float> GuardianDealt;
+        uint32 AscendedUntil = 0, AscendedNextStorm = 0;
         // The Plaguefield: where it lies (PlagueUntil 0: none), when it was laid, its second's timer (game ms).
         Position PlagueAt;
         uint32 PlagueMap = 0, PlagueLaid = 0, PlagueUntil = 0, PlagueTimer = 0;
@@ -21151,6 +21254,492 @@ namespace
         state.Storms.clear();
     }
 
+    // ---- Arctic Ascension --------------------------------------------------------------------------------------
+
+    bool HasArcticMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_ARCTIC_MODIFIER_FIRST, modifier);
+    }
+
+    float ArcticPower(Player* player)
+    {
+        return RunePower(player, SPELL_SCHOOL_MASK_FROST, SPELL_FROSTBOLT);
+    }
+
+    Creature* ArcticBody(Player* player, ObjectGuid guid)
+    {
+        return guid ? ObjectAccessor::GetCreature(*player, guid) : nullptr;
+    }
+
+    bool GuardianStands(Player* player)
+    {
+        State& state = StateOf(player);
+        return state.GuardianUntil && Now() < state.GuardianUntil && state.GuardianMap == player->GetMapId();
+    }
+
+    float GuardianRadius(Player* player)
+    {
+        return HasArcticMarker(player, MOD_ARCTIC_IRON_GRIP) ? IRON_GRIP_RADIUS : GUARDIAN_RADIUS;
+    }
+
+    // Frostbite on the enemy: count stacks more (full: all of them), its time renewed.
+    void FrostbiteOn(Player* player, Unit* enemy, uint8 count, bool full = false)
+    {
+        bool deep = HasArcticMarker(player, MOD_ARCTIC_DEEP_FROSTBITE);
+        uint8 most = deep ? DEEP_FROSTBITE_STACKS : GLACIAL_FROSTBITE_STACKS;
+        uint8 pct = deep ? DEEP_FROSTBITE_PCT : GLACIAL_FROSTBITE_PCT;
+        uint8 stacks = full ? most
+            : uint8(std::min<uint32>(most, StacksOf(player, enemy, SPELL_GLACIAL_FROSTBITE) + count));
+        SetStacks(player, enemy, SPELL_GLACIAL_FROSTBITE, stacks, GLACIAL_FROSTBITE_MS, pct);
+    }
+
+    // Where a storm may rage: within 12 yards of it, or, while the Guardian stands, within its reach of it.
+    std::vector<Unit*> GlacialPrey(Player* player, Creature* body)
+    {
+        State& state = StateOf(player);
+        if (!GuardianStands(player))
+            return EnemiesAround(player, body, GLACIAL_RAGE_RANGE);
+        return EnemiesIn(player, Circle(state.GuardianAt, GuardianRadius(player)), UNCAPPED);
+    }
+
+    // The storm rages on: to the enemy nearest it it is not on, one it has not struck first (none: back to the
+    // Guardian's spot while it stands, else it stays).
+    void GlacialRage(Player* player, State::GlacialStorm& storm)
+    {
+        Creature* body = ArcticBody(player, storm.Creature);
+        if (!body)
+            return;
+        std::vector<Unit*> prey = GlacialPrey(player, body);
+        std::sort(prey.begin(), prey.end(), [body](Unit* a, Unit* b)
+        {
+            return body->GetExactDist(a) < body->GetExactDist(b);
+        });
+        Unit* next = nullptr;
+        for (Unit* enemy : prey)
+        {
+            if (enemy->GetGUID() == storm.On)
+                continue;
+            if (!next)
+                next = enemy;
+            if (!storm.Struck.count(enemy->GetGUID()))
+            {
+                next = enemy;
+                break;
+            }
+        }
+        if (!next)
+        {
+            State& state = StateOf(player);
+            if (GuardianStands(player) && body->GetExactDist2d(&state.GuardianAt) > GuardianRadius(player))
+                body->GetMotionMaster()->MovePoint(0, state.GuardianAt.GetPositionX(), state.GuardianAt.GetPositionY(),
+                    state.GuardianAt.GetPositionZ());
+            return;
+        }
+        storm.On = next->GetGUID();
+        body->GetMotionMaster()->MovePoint(0, next->GetPositionX(), next->GetPositionY(), next->GetPositionZ());
+    }
+
+    // The storm strikes every enemy in its reach: 15% of Frost spell power (Biting Gale: 4% more a Frostbite stack
+    // on each), a stack of Frostbite on each (Absolute Zero: an Ascension storm's first strike, all of them).
+    void GlacialStrike(Player* player, State::GlacialStorm& storm)
+    {
+        if (Creature* body = ArcticBody(player, storm.Creature))
+            storm.At = body->GetPosition();
+        float reach = HasArcticMarker(player, MOD_ARCTIC_WIDENING_GYRE) ? WIDENING_GYRE_REACH : GLACIAL_REACH;
+        std::vector<Unit*> struck = EnemiesIn(player, Circle(storm.At, reach), UNCAPPED);
+        if (struck.empty())
+            return;
+        float amount = ArcticPower(player) * GLACIAL_STORM_POWER;
+        bool biting = HasArcticMarker(player, MOD_ARCTIC_BITING_GALE);
+        bool zero = storm.Ascended && !storm.Struck1 && HasArcticMarker(player, MOD_ARCTIC_ABSOLUTE_ZERO);
+        storm.Struck1 = true;
+        for (Unit* enemy : struck)
+        {
+            storm.Struck.insert(enemy->GetGUID());
+            float more = biting ? 1.0f + BITING_GALE_PER_STACK * float(StacksOf(player, enemy, SPELL_GLACIAL_FROSTBITE))
+                : 1.0f;
+            Strike(player, enemy, SPELL_GLACIAL_STORM_STRIKE, amount * more);
+            if (enemy->IsAlive())
+                FrostbiteOn(player, enemy, 1, zero);
+        }
+    }
+
+    void GlacialFade(Player* player, State::GlacialStorm const& storm)
+    {
+        Dismiss(player, storm.Creature);
+        Trace(player, Acore::StringFormat("Glacial Storm fades, {} struck", storm.Struck.size()));
+    }
+
+    // A storm raised on the spot (on: the enemy it starts on), for 12 sec (Raging Squall 18); 2 at a time (Twin
+    // Gale 3), the oldest fading; Ascension's outside that.
+    void GlacialRaise(Player* player, Position const& at, Unit* on, bool ascended)
+    {
+        State& state = StateOf(player);
+        if (!ascended)
+        {
+            std::size_t most = HasArcticMarker(player, MOD_ARCTIC_TWIN_GALE) ? TWIN_GALE_STORMS : GLACIAL_STORMS;
+            std::size_t up = 0;
+            for (State::GlacialStorm const& storm : state.GlacialStorms)
+                up += storm.Ascended ? 0 : 1;
+            for (auto it = state.GlacialStorms.begin(); up >= most && it != state.GlacialStorms.end();)
+            {
+                if (it->Ascended)
+                {
+                    ++it;
+                    continue;
+                }
+                GlacialFade(player, *it);
+                it = state.GlacialStorms.erase(it);
+                --up;
+            }
+        }
+        uint32 ms = HasArcticMarker(player, MOD_ARCTIC_RAGING_SQUALL) ? RAGING_SQUALL_MS : GLACIAL_STORM_MS;
+        State::GlacialStorm storm;
+        storm.At = at;
+        storm.Map = player->GetMapId();
+        storm.Until = Now() + ms;
+        storm.NextStrike = Now() + GLACIAL_FIRST_STRIKE_MS;
+        storm.Ascended = ascended;
+        if (TempSummon* body = player->GetMap()->SummonCreature(NPC_GLACIAL_STORM, at, nullptr, ms + 1000, player))
+        {
+            body->SetFaction(player->GetFaction());
+            body->SetReactState(REACT_PASSIVE);
+            body->SetObjectScale(GLACIAL_STORM_SCALE);
+            body->AddAura(SPELL_GLACIAL_STORM_LOOK, body);
+            storm.Creature = body->GetGUID();
+            if (on)
+            {
+                storm.On = on->GetGUID();
+                body->GetMotionMaster()->MovePoint(0, on->GetPositionX(), on->GetPositionY(), on->GetPositionZ());
+            }
+        }
+        state.GlacialStorms.push_back(storm);
+        Trace(player, Acore::StringFormat("Glacial Storm raised{} ({} up)", ascended ? " (Ascension)" : "",
+            state.GlacialStorms.size()));
+    }
+
+    // Enemies the Guardian drags to its feet: within its reach, no boss, not rooted or stunned, not already there.
+    void GuardianDrag(Player* player, Creature* guardian, std::vector<Unit*> const& enemies)
+    {
+        for (Unit* enemy : enemies)
+        {
+            Creature* creature = enemy->ToCreature();
+            float distance = enemy->GetExactDist2d(guardian);
+            if (!creature || creature->isWorldBoss() || creature->IsDungeonBoss()
+                || enemy->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED) || distance < GUARDIAN_DRAG_TO + 1.0f)
+                continue;
+            Position to = Toward(guardian->GetPosition(), guardian->GetAbsoluteAngle(enemy), GUARDIAN_DRAG_TO);
+            enemy->GetMotionMaster()->MoveJump(to.GetPositionX(), to.GetPositionY(), guardian->GetPositionZ(), 20.0f,
+                5.0f);
+        }
+    }
+
+    bool IsBoss(Unit* enemy)
+    {
+        Creature* creature = enemy->ToCreature();
+        return creature && (creature->isWorldBoss() || creature->IsDungeonBoss());
+    }
+
+    // The Guardian lands: 60% of spell power to every enemy within 10 yards of it, each frozen 2 sec (a boss
+    // slowed); Bulwark of Winter on the Hero while it stands.
+    void GuardianImpact(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!GuardianStands(player))
+            return;
+        float amount = ArcticPower(player) * GUARDIAN_IMPACT_POWER;
+        for (Unit* enemy : EnemiesIn(player, Circle(state.GuardianAt, GuardianRadius(player)), UNCAPPED))
+        {
+            Strike(player, enemy, SPELL_GUARDIAN_IMPACT, amount);
+            if (enemy->IsAlive())
+                KeepAura(player, enemy, IsBoss(enemy) ? SPELL_GUARDIAN_CHILLED : SPELL_GUARDIAN_FROZEN,
+                    GUARDIAN_FROZEN_MS);
+        }
+        if (HasArcticMarker(player, MOD_ARCTIC_BULWARK))
+            KeepAura(player, player, SPELL_BULWARK_OF_WINTER, int32(state.GuardianUntil - Now()));
+        Trace(player, "Glacial Guardian lands");
+    }
+
+    // The Guardian slams: every enemy within its reach dragged to its feet, 30% of spell power (10% more a Frostbite
+    // stack on each).
+    void GuardianSlam(Player* player)
+    {
+        State& state = StateOf(player);
+        Creature* guardian = ArcticBody(player, state.Guardian);
+        if (!guardian)
+            return;
+        std::vector<Unit*> enemies = EnemiesIn(player, Circle(state.GuardianAt, GuardianRadius(player)), UNCAPPED);
+        guardian->HandleEmoteCommand(EMOTE_ONESHOT_SPELL_CAST_OMNI);
+        GuardianDrag(player, guardian, enemies);
+        float amount = ArcticPower(player) * GUARDIAN_SLAM_POWER;
+        for (Unit* enemy : enemies)
+            Strike(player, enemy, SPELL_GUARDIAN_SLAM, amount
+                * (1.0f + GUARDIAN_SLAM_PER_STACK * float(StacksOf(player, enemy, SPELL_GLACIAL_FROSTBITE))));
+    }
+
+    // The Hero's damage to an enemy within the Guardian's reach while it stands (its rune power taken out of the
+    // Hero's own rune strikes, before a dungeon's scaling), for the shatter.
+    void ArcticDealt(Player* player, Unit* victim, uint32 damage)
+    {
+        State& state = StateOf(player);
+        if (!GuardianStands(player) || victim->GetMapId() != state.GuardianMap
+            || victim->GetExactDist2d(&state.GuardianAt) > GuardianRadius(player) + victim->GetCombatReach())
+            return;
+        state.GuardianDealt[victim->GetGUID()] += DungeonScaling::Unscaled(victim, player, float(damage));
+    }
+
+    // The Guardian ends (time up, or another raised): it shatters, every enemy within its reach taking 15% of the
+    // damage the Hero dealt it while it stood (Glacial Cataclysm 30%); Cold Heart: Glacial Storm ready again and
+    // a storm raised there.
+    void GuardianEnd(Player* player, bool shatter)
+    {
+        State& state = StateOf(player);
+        Creature* guardian = ArcticBody(player, state.Guardian);
+        if (shatter && guardian && state.GuardianMap == player->GetMapId())
+        {
+            float share = (HasArcticMarker(player, MOD_ARCTIC_CATACLYSM) ? CATACLYSM_SHARE : GUARDIAN_SHATTER_SHARE)
+                / ARCTIC_RUNE_POWER;
+            for (Unit* enemy : EnemiesIn(player, Circle(state.GuardianAt, GuardianRadius(player)), UNCAPPED))
+            {
+                auto dealt = state.GuardianDealt.find(enemy->GetGUID());
+                if (dealt != state.GuardianDealt.end() && dealt->second * share >= 1.0f)
+                    Strike(player, enemy, SPELL_GUARDIAN_SHATTER, dealt->second * share);
+            }
+            if (HasArcticMarker(player, MOD_ARCTIC_COLD_HEART))
+            {
+                player->RemoveSpellCooldown(SPELL_GLACIAL_STORM, true);
+                GlacialRaise(player, state.GuardianAt, nullptr, false);
+            }
+            Trace(player, Acore::StringFormat("Glacial Guardian shatters ({} struck by the Hero)",
+                state.GuardianDealt.size()));
+        }
+        Dismiss(player, state.Guardian);
+        state.Guardian.Clear();
+        state.GuardianUntil = 0;
+        state.GuardianDealt.clear();
+        player->RemoveAurasDueToSpell(SPELL_BULWARK_OF_WINTER);
+    }
+
+    // The Guardian crashes down on the enemy's spot (an earlier one shattering first): it falls from 10 yards up and
+    // lands 0.6 sec later; it stands 15 sec (Eternal Watch 20), slamming every 3 sec (Iron Grip 2).
+    void GuardianRaise(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        if (state.GuardianUntil)
+            GuardianEnd(player, true);
+        Position at = target->GetPosition();
+        uint32 ms = HasArcticMarker(player, MOD_ARCTIC_ETERNAL_WATCH) ? ETERNAL_WATCH_MS : GUARDIAN_MS;
+        state.GuardianAt = at;
+        state.GuardianMap = player->GetMapId();
+        state.GuardianUntil = Now() + GUARDIAN_LAND_MS + ms;
+        state.GuardianSlamAt = Now() + GUARDIAN_LAND_MS + (HasArcticMarker(player, MOD_ARCTIC_IRON_GRIP)
+            ? IRON_GRIP_SLAM_MS : GUARDIAN_SLAM_MS);
+        state.GuardianDealt.clear();
+        Position above(at.GetPositionX(), at.GetPositionY(), at.GetPositionZ() + GUARDIAN_DROP,
+            player->GetAbsoluteAngle(&at) + float(M_PI));
+        if (TempSummon* body = player->GetMap()->SummonCreature(NPC_GLACIAL_GUARDIAN, above, nullptr,
+            GUARDIAN_LAND_MS + ms + 2000, player))
+        {
+            body->SetFaction(player->GetFaction());
+            body->SetReactState(REACT_PASSIVE);
+            body->SetObjectScale(GUARDIAN_SCALE);
+            body->AddAura(SPELL_GUARDIAN_LOOK, body);
+            body->GetMotionMaster()->MoveFall();
+            state.Guardian = body->GetGUID();
+        }
+        ObjectGuid guid = player->GetGUID(), guardian = state.Guardian;
+        player->m_Events.AddEventAtOffset([player, guid, guardian]()
+        {
+            if (player->IsInWorld() && player->GetGUID() == guid && StateOf(player).Guardian == guardian)
+                GuardianImpact(player);
+        }, Milliseconds(GUARDIAN_LAND_MS));
+    }
+
+    // The densest group within 40 yards of the Hero (the enemy with the most others within 8 yards of it), or the
+    // Guardian's while it stands.
+    Unit* AscendPick(Player* player)
+    {
+        if (GuardianStands(player))
+        {
+            State& state = StateOf(player);
+            std::vector<Unit*> there = EnemiesIn(player, Circle(state.GuardianAt, GuardianRadius(player)), UNCAPPED);
+            if (!there.empty())
+                return there.front();
+        }
+        std::vector<Unit*> enemies = EnemiesAround(player, player, ASCENSION_SEEK);
+        Unit* best = nullptr;
+        std::size_t most = 0;
+        for (Unit* enemy : enemies)
+        {
+            std::size_t near = 0;
+            for (Unit* other : enemies)
+                near += enemy->GetExactDist2d(other) <= ASCENSION_GROUP ? 1 : 0;
+            if (!best || near > most)
+            {
+                best = enemy;
+                most = near;
+            }
+        }
+        if (!best)
+            best = player->GetVictim();
+        return best;
+    }
+
+    void AscendDrop(Player* player)
+    {
+        if (Unit* on = AscendPick(player))
+            GlacialRaise(player, on->GetPosition(), on, true);
+        else
+            GlacialRaise(player, Toward(player->GetPosition(), player->GetOrientation(), GLACIAL_RAGE_RANGE), nullptr,
+                true);
+    }
+
+    // Arctic Ascension: 20 sec (Endless Winter 25), a storm falling at once and every 5 sec (Unbound 3); Frozen
+    // Throne: Glacial Guardian ready again.
+    void AscendCast(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 ms = HasArcticMarker(player, MOD_ARCTIC_ENDLESS_WINTER) ? ENDLESS_WINTER_MS : ARCTIC_ASCENSION_MS;
+        state.AscendedUntil = Now() + ms;
+        state.AscendedNextStorm = Now() + (HasArcticMarker(player, MOD_ARCTIC_UNBOUND) ? UNBOUND_STORM_EVERY_MS
+            : ASCENSION_STORM_EVERY_MS);
+        KeepAura(player, player, SPELL_ARCTIC_ASCENDED, int32(ms));
+        if (HasArcticMarker(player, MOD_ARCTIC_FROZEN_THRONE))
+            player->RemoveSpellCooldown(SPELL_GLACIAL_GUARDIAN, true);
+        AscendDrop(player);
+        Trace(player, "Arctic Ascension");
+    }
+
+    // Ascension ends: Final Whiteout's collapse (every storm: 150% of spell power to every enemy within 8 yards of
+    // it, then gone); its own storms rage on to their end.
+    void AscendEnd(Player* player)
+    {
+        State& state = StateOf(player);
+        state.AscendedUntil = 0;
+        player->RemoveAurasDueToSpell(SPELL_ARCTIC_ASCENDED);
+        if (!HasArcticMarker(player, MOD_ARCTIC_WHITEOUT))
+            return;
+        float amount = ArcticPower(player) * WHITEOUT_POWER;
+        for (State::GlacialStorm& storm : state.GlacialStorms)
+        {
+            if (Creature* body = ArcticBody(player, storm.Creature))
+                storm.At = body->GetPosition();
+            if (storm.Map == player->GetMapId())
+                for (Unit* enemy : EnemiesIn(player, Circle(storm.At, WHITEOUT_RADIUS), UNCAPPED))
+                    Strike(player, enemy, SPELL_FINAL_WHITEOUT, amount);
+            Dismiss(player, storm.Creature);
+        }
+        state.GlacialStorms.clear();
+        Trace(player, "Final Whiteout");
+    }
+
+    // A button of the rune's cast (target: its enemy).
+    void ArcticCast(Player* player, uint32 spellId, Unit* target)
+    {
+        switch (spellId)
+        {
+            case SPELL_GLACIAL_STORM:
+                if (target && target != player)
+                    GlacialRaise(player, target->GetPosition(), target, false);
+                if (HasArcticMarker(player, MOD_ARCTIC_TWIN_GALE))
+                    CutCooldownSoon(player, SPELL_GLACIAL_STORM, TWIN_GALE_SOONER_MS);
+                break;
+            case SPELL_GLACIAL_GUARDIAN:
+                if (target && target != player)
+                    GuardianRaise(player, target);
+                break;
+            case SPELL_ARCTIC_ASCENSION:
+                AscendCast(player);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // The rune's timers: each storm's second (strike, then rage on), the Guardian's slams and end, Ascension's storms
+    // and end.
+    void ArcticTick(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        bool bound = player->HasAura(SPELL_RUNE_ARCTIC_ASCENSION) && player->IsAlive();
+        if (state.AscendedUntil)
+        {
+            if (!bound || now >= state.AscendedUntil)
+                AscendEnd(player);
+            else if (now >= state.AscendedNextStorm)
+            {
+                state.AscendedNextStorm = now + (HasArcticMarker(player, MOD_ARCTIC_UNBOUND) ? UNBOUND_STORM_EVERY_MS
+                    : ASCENSION_STORM_EVERY_MS);
+                AscendDrop(player);
+            }
+        }
+        if (state.GuardianUntil)
+        {
+            if (!bound || now >= state.GuardianUntil || state.GuardianMap != player->GetMapId())
+                GuardianEnd(player, bound);
+            else if (now >= state.GuardianSlamAt)
+            {
+                state.GuardianSlamAt = now + (HasArcticMarker(player, MOD_ARCTIC_IRON_GRIP) ? IRON_GRIP_SLAM_MS
+                    : GUARDIAN_SLAM_MS);
+                GuardianSlam(player);
+            }
+        }
+        for (auto it = state.GlacialStorms.begin(); it != state.GlacialStorms.end();)
+        {
+            if (!bound || now >= it->Until || it->Map != player->GetMapId())
+            {
+                GlacialFade(player, *it);
+                it = state.GlacialStorms.erase(it);
+                continue;
+            }
+            if (now >= it->NextStrike)
+            {
+                it->NextStrike = now + GLACIAL_STRIKE_MS;
+                GlacialStrike(player, *it);
+                GlacialRage(player, *it);
+            }
+            ++it;
+        }
+    }
+
+    void ClearArctic(Player* player)
+    {
+        State& state = StateOf(player);
+        for (State::GlacialStorm const& storm : state.GlacialStorms)
+            Dismiss(player, storm.Creature);
+        state.GlacialStorms.clear();
+        if (state.GuardianUntil || state.Guardian)
+            GuardianEnd(player, false);
+        state.AscendedUntil = 0;
+        player->RemoveAurasDueToSpell(SPELL_ARCTIC_ASCENDED);
+    }
+
+    // A button the rune gives: in its base's place for a Hero who knows the base, else simply taught; unbound, gone.
+    void GrantAbility(Player* player, uint32 taught, uint32 base, bool on)
+    {
+        if (KnownRank(player, base))
+        {
+            LegendaryRunes::ReplaceAbility(player, taught, { base }, on);
+            return;
+        }
+        if (on && !player->HasSpell(taught))
+            player->learnSpell(taught);
+        else if (!on && player->HasSpell(taught))
+            player->removeSpell(taught, SPEC_MASK_ALL, false);
+    }
+
+    // Arctic Ascension's three buttons: Glacial Storm in Blizzard's place, Glacial Guardian in Summon Water
+    // Elemental's, Arctic Ascension in Deep Freeze's (the two talents: taught without them).
+    void TeachArctic(Player* player, bool bound)
+    {
+        GrantAbility(player, SPELL_GLACIAL_STORM, SPELL_BLIZZARD, bound);
+        GrantAbility(player, SPELL_GLACIAL_GUARDIAN, SPELL_ARCTIC_WATER_ELEMENTAL, bound);
+        GrantAbility(player, SPELL_ARCTIC_ASCENSION, SPELL_ARCTIC_DEEP_FREEZE, bound);
+        if (!bound)
+            ClearArctic(player);
+    }
+
     // ---- The Plaguefield ---------------------------------------------------------------------------------------
 
     bool HasFieldMarker(Unit* unit, uint8 modifier)
@@ -21387,6 +21976,8 @@ namespace
             FelTempestTick(player);
         if (state.PlagueUntil)
             FieldTick(player, diff);
+        if (!state.GlacialStorms.empty() || state.GuardianUntil || state.AscendedUntil)
+            ArcticTick(player);
     }
 
     void ClearWildRunes(Player* player)
@@ -21399,6 +21990,7 @@ namespace
         player->RemoveDynObject(SPELL_NAPALM);
         ClearStorms(player);
         CloseField(player);
+        ClearArctic(player);
     }
 
     // ---- The rune's auras ------------------------------------------------------------------------------------
@@ -21461,6 +22053,7 @@ namespace
         TeachDawn(player, dawn);
         TeachPhoenix(player, player->HasAura(SPELL_RUNE_PHOENIX_WAKE));
         TeachMind(player, player->HasAura(SPELL_RUNE_ARCANE_MIND));
+        TeachArctic(player, player->HasAura(SPELL_RUNE_ARCTIC_ASCENSION));
         TeachHorizon(player, player->HasAura(SPELL_RUNE_ASTRAL_HORIZON));
         TeachTrueshot(player, trueshot);
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
@@ -22253,6 +22846,8 @@ namespace LegendaryRunes
             || firstRank == SPELL_FAN_OF_KNIVES || firstRank == SPELL_HUNGER_FOR_BLOOD || firstRank == SPELL_AMBUSH
             || firstRank == SPELL_SIGIL_OF_CHAINS || firstRank == SPELL_FIRE_BLAST || firstRank == SPELL_FIREBALL
             || firstRank == SPELL_EVOCATION || firstRank == SPELL_ARCANE_BARRAGE || firstRank == SPELL_ARCANE_POWER
+            || firstRank == SPELL_BLIZZARD || firstRank == SPELL_ARCTIC_DEEP_FREEZE
+            || firstRank == SPELL_ARCTIC_WATER_ELEMENTAL
             || TankRunes::IsReplacedBase(firstRank);
     }
 
@@ -22652,6 +23247,16 @@ namespace LegendaryRunes
             case RUNE_VOID_KNIGHT:
                 out.push_back(Worn(player, 1, SPELL_WEAVE, WEAVES));
                 break;
+            case RUNE_ARCTIC_ASCENSION:
+            {
+                bool deep = HasArcticMarker(player, MOD_ARCTIC_DEEP_FROSTBITE);
+                bool twin = HasArcticMarker(player, MOD_ARCTIC_TWIN_GALE);
+                out.push_back(Laid(player, target, 1, SPELL_GLACIAL_FROSTBITE,
+                    deep ? DEEP_FROSTBITE_STACKS : GLACIAL_FROSTBITE_STACKS));
+                out.push_back({ 2, float(state.GlacialStorms.size()),
+                    float(twin ? TWIN_GALE_STORMS : GLACIAL_STORMS) });
+                break;
+            }
             case RUNE_RED_COMMUNION:
             case RUNE_PRIMAL_WORLDWARDEN:
             case RUNE_BLACK_COVENANT:
@@ -23592,6 +24197,7 @@ public:
         TeachDawn(player, player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER));
         TeachPhoenix(player, player->HasAura(SPELL_RUNE_PHOENIX_WAKE));
         TeachMind(player, player->HasAura(SPELL_RUNE_ARCANE_MIND));
+        TeachArctic(player, player->HasAura(SPELL_RUNE_ARCTIC_ASCENSION));
         TeachHorizon(player, player->HasAura(SPELL_RUNE_ASTRAL_HORIZON));
         TeachTrueshot(player, player->HasAura(SPELL_RUNE_TRUESHOT));
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
@@ -23861,8 +24467,12 @@ public:
             Wander(player, target, spellInfo->GetFirstRankSpell()->Id, float(heal));
     }
 
-    void OnDamage(Unit* /*attacker*/, Unit* victim, uint32& damage) override
+    void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
     {
+        // Arctic Ascension's Glacial Guardian: what the Hero deals the enemies within its reach, for its shatter.
+        if (Player* hero = attacker && victim && damage ? attacker->ToPlayer() : nullptr;
+            hero && hero != victim && StateOf(hero).GuardianUntil)
+            ArcticDealt(hero, victim, damage);
         // The Sworn Aegis: the Oath's share reaching its Hero (Sanctified Oath: 35% lower).
         if (Player* sworn = victim && damage ? victim->ToPlayer() : nullptr; sworn && Splitting(sworn))
         {
@@ -24482,6 +25092,24 @@ class spell_titan_rune_fel_tempest : public SpellScript
     {
         AfterCast += SpellCastFn(spell_titan_rune_fel_tempest::Cast);
         AfterHit += SpellHitFn(spell_titan_rune_fel_tempest::Hit);
+    }
+};
+
+// Arctic Ascension's three buttons: Glacial Storm, Glacial Guardian, Arctic Ascension (cast).
+class spell_titan_rune_arctic : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_arctic);
+
+    void Cast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && player->HasAura(SPELL_RUNE_ARCTIC_ASCENSION))
+            ArcticCast(player, GetSpellInfo()->Id, GetExplTargetUnit());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_arctic::Cast);
     }
 };
 
@@ -27738,6 +28366,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_wildfire_trapper);
     RegisterSpellScript(spell_titan_rune_wildfire_spring);
     RegisterSpellScript(spell_titan_rune_fel_tempest);
+    RegisterSpellScript(spell_titan_rune_arctic);
     RegisterSpellScript(spell_titan_rune_plaguefield);
     RegisterCreatureAI(npc_titan_rune_flier);
     new titan_runes_player();

@@ -101,6 +101,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   damage before its crit bonus (was 65%; Moonpiercer 89%), Twilight Hunt's owl for 65% of the Wrath (was 57%), Command
   the Hunt deals 21% of your Arcane spell power (was 19%) and Hunter's Pursuit's Exposed Prey 43% (was 38%). Owls
   still don't copy the Starfire's critical strike.
+- **New rune: Arctic Ascension (Frost, ranged):** Blizzard becomes **Glacial Storm**, a raging tempest of ice that
+  rides through enemies for 12 sec, striking every enemy near it each second for 15% of your spell power and stacking
+  **Frostbite** (3% more damage taken from you, up to 12%). Summon Water Elemental becomes **Glacial Guardian**, an
+  ice colossus that crashes down on a group, freezes it, drags it back to its feet every 3 sec, keeps your storms on
+  it, and shatters for 15% of everything you dealt them. Deep Freeze becomes **Arctic Ascension**: for 20 sec you rise
+  in a crown of ice while a new storm falls on the enemies every 5 sec. The rune teaches all three buttons, even if
+  you never had the spells. 15 options across the Storm, the Guardian and the Ascension.
 - **Firepit tier sets supercharged:** every tier set piece now has a prismatic socket, as a Titanforged piece does,
   and keeps its green effects (a bonus effect and a minor one, as any Epic spoil). With its higher item level and
   Tier II stats, each piece now beats a Titanforged piece with effects, before its set bonuses. `.firepit tierset`

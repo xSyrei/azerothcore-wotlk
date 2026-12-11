@@ -4328,6 +4328,73 @@ EmberforgeRunesArt = {
                 "Harvest",
             },
         },
+        [84] = {
+            rgb = { 0.51, 0.804, 1 },
+            hot = { 0.827, 0.933, 1 },
+            ink = { 0.949, 0.98, 1 },
+            muted = { 0.71, 0.816, 0.918 },
+            hue = { 0.651, 0.98, 1 },
+            inner = { 0.91, 0.965, 1 },
+            built = true,
+            core = "**Blizzard** becomes **Glacial Storm**: a storm of ice that rages " ..
+                    "through enemies for **12 sec**, **15%** of your Frost spell power " ..
+                    "every second and a stack of **Frostbite** (**3%**, up to **12%**). " ..
+                    "**Glacial Guardian** pins a group for **15 sec** and **shatters** for " ..
+                    "**15%** of what you dealt it; **Arctic Ascension** drops a storm on " ..
+                    "the densest group every **5 sec** for **20 sec**.",
+            asks = {
+                "What the storms do",
+                "What the Guardian does",
+                "What Ascension does",
+            },
+            abilities = {
+                "Longer",
+                "Wider",
+                "Deeper",
+                "Three",
+                "Biting",
+                "Longer",
+                "Iron Grip",
+                "Cataclysm",
+                "Cold Heart",
+                "Bulwark",
+                "Longer",
+                "Faster",
+                "Guardian",
+                "Full Frostbite",
+                "Whiteout",
+            },
+            texts = {
+                "Your Glacial Storms last 18 sec instead of 12.",
+                "Your Glacial Storms strike every enemy within 9 yards instead of 6.",
+                "Frostbite stacks up to 5 times at 4% a stack (20% in all) instead of 4 " ..
+                        "times at 3%.",
+                "Up to 3 Glacial Storms at a time instead of 2, and Glacial Storm comes " ..
+                        "back 2 sec sooner.",
+                "Your Glacial Storms deal 4% more to an enemy for each stack of " ..
+                        "Frostbite on it.",
+                "Your Glacial Guardian stands 20 sec instead of 15.",
+                "Your Glacial Guardian slams every 2 sec instead of 3, and reaches 15 " ..
+                        "yards instead of 10.",
+                "Your Glacial Guardian's shatter deals 30% of the damage you did " ..
+                        "instead of 15%.",
+                "When your Glacial Guardian shatters, Glacial Storm is ready again and " ..
+                        "a storm rises where it stood.",
+                "While your Glacial Guardian stands, you take 20% less damage.",
+                "Arctic Ascension lasts 25 sec instead of 20.",
+                "During Arctic Ascension a storm falls every 3 sec instead of 5.",
+                "Arctic Ascension makes Glacial Guardian ready again.",
+                "The first strike of each storm Arctic Ascension drops gives full " ..
+                        "Frostbite.",
+                "As Arctic Ascension ends, every Glacial Storm collapses: 150% of your " ..
+                        "spell power as Frost damage to every enemy within 8 yards of it.",
+            },
+            slots = {
+                "Storm",
+                "Guardian",
+                "Ascension",
+            },
+        },
     },
     arcane = {
         rgb = { 0.725, 0.549, 1 },

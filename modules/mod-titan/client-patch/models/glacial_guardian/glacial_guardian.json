@@ -1,0 +1,55 @@
+{
+  "comment": "Written by hand (the export came without wow.export's meta data): retail's primal ice elemental (RaceDisruptingStormElemental, the user's export), Arctic Ascension's Glacial Guardian. Its body, arms and core (sections 3, 4, 5) on its ice (iceelementalprimal_blue), alpha keyed and two-sided; sections 0-2 (its snow swirl, smoke cards and eye glow) are retail effect cards whose UVs touch only a corner of the texture (their own textures and UV animation are not in a glTF): left out, the Guardian's look spell adding Blizzard's frost about it.",
+  "textures": [
+    {
+      "fileNameInternal": "creature/glacialguardian/iceelementalprimal_blue.blp"
+    }
+  ],
+  "textureCombos": [
+    0
+  ],
+  "materials": [
+    {
+      "flags": 4,
+      "blendingMode": 1
+    }
+  ],
+  "skin": {
+    "textureUnits": [
+      {
+        "skinSectionIndex": 3,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 4,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 5,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      }
+    ]
+  },
+  "collisionBox": {
+    "min": [
+      -1.7,
+      -1.9,
+      0.0
+    ],
+    "max": [
+      1.8,
+      1.9,
+      3.4
+    ]
+  },
+  "collisionSphereRadius": 2.0
+}

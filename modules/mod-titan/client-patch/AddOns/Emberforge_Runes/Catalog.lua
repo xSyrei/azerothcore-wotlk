@@ -935,6 +935,72 @@ EmberforgeRunesCatalog = {
           text = "Blizzard to fill the crown, Frost Nova, then Ice Lance onto the frozen pack." },
       },
     },
+    { id = 84,
+      name = "Rune of Arctic Ascension",
+      role = "Ranged DPS (Mage, Frost: AoE)",
+      roles = { "DAMAGER" },
+      icon = "Ability_Rune_ArcticAscension",
+      keywords = "mage frost blizzard glacial storm tempest tornado frostbite guardian water elemental deep freeze " ..
+          "arctic ascension shatter aoe pack ice",
+      slots = { "Storm", "Guardian", "Ascension" },
+      builtFrom = "Glacial Storm (Frostbite on every enemy it strikes)",
+      spentWith = "Glacial Guardian's shatter",
+      resource = "Frostbite, up to 4 stacks (12%)",
+      core = "Blizzard becomes Glacial Storm (8 sec cooldown): a storm of ice rises on your target and rages " ..
+          "through enemies for 12 sec, up to 2 at a time. Every second it deals 15% of your Frost spell power as " ..
+          "Frost damage to every enemy within 6 yards and gives each a stack of Frostbite (3% more damage taken " ..
+          "from you, up to 4 stacks, 6 sec), then rages on to an enemy it has not struck. Glacial Guardian (1 min) " ..
+          "crashes down on your target: 60% of your spell power to every enemy within 10 yards, frozen 2 sec " ..
+          "(bosses slowed). It stands 15 sec, dragging the group to its feet and slamming every 3 sec for 30% (10% " ..
+          "more for each Frostbite stack), and your storms rage only around it. As it ends it shatters: each enemy " ..
+          "near it takes 15% of the damage you dealt it while it stood. Arctic Ascension (2 min) lifts you for 20 " ..
+          "sec: a storm falls on the densest group at once and every 5 sec (the Guardian's while it stands), " ..
+          "beyond your limit of 2. The rune teaches Glacial Guardian and Arctic Ascension even without Summon " ..
+          "Water Elemental or Deep Freeze.",
+      loop = "Glacial Storm the pack, drop the Glacial Guardian on it, ascend, and let it shatter.",
+      mods = {
+        { name = "Raging Squall",
+          text = "Your Glacial Storms last 18 sec instead of 12." },
+        { name = "Widening Gyre",
+          text = "Your Glacial Storms strike every enemy within 9 yards instead of 6." },
+        { name = "Deep Frostbite",
+          text = "Frostbite stacks up to 5 times at 4% a stack (20% in all) instead of 4 times at 3%." },
+        { name = "Twin Gale",
+          text = "Up to 3 Glacial Storms at a time instead of 2, and Glacial Storm comes back 2 sec sooner." },
+        { name = "Biting Gale",
+          text = "Your Glacial Storms deal 4% more to an enemy for each stack of Frostbite on it." },
+        { name = "Eternal Watch",
+          text = "Your Glacial Guardian stands 20 sec instead of 15." },
+        { name = "Iron Grip",
+          text = "Your Glacial Guardian slams every 2 sec instead of 3, and reaches 15 yards instead of 10." },
+        { name = "Glacial Cataclysm",
+          text = "Your Glacial Guardian's shatter deals 30% of the damage you did instead of 15%." },
+        { name = "Cold Heart",
+          text = "When your Glacial Guardian shatters, Glacial Storm is ready again and a storm rises where it " ..
+              "stood." },
+        { name = "Bulwark of Winter",
+          text = "While your Glacial Guardian stands, you take 20% less damage." },
+        { name = "Endless Winter",
+          text = "Arctic Ascension lasts 25 sec instead of 20." },
+        { name = "Blizzard Unbound",
+          text = "During Arctic Ascension a storm falls every 3 sec instead of 5." },
+        { name = "Frozen Throne",
+          text = "Arctic Ascension makes Glacial Guardian ready again." },
+        { name = "Absolute Zero",
+          text = "The first strike of each storm Arctic Ascension drops gives full Frostbite." },
+        { name = "Final Whiteout",
+          text = "As Arctic Ascension ends, every Glacial Storm collapses: 150% of your spell power as Frost " ..
+              "damage to every enemy within 8 yards of it." },
+      },
+      builds = {
+        { name = "The Tempest", mods = { "Twin Gale", "Iron Grip", "Blizzard Unbound" },
+          text = "Three storms, a Guardian that slams faster and wider, and a storm every 3 sec while ascended." },
+        { name = "The Executioner", mods = { "Deep Frostbite", "Glacial Cataclysm", "Absolute Zero" },
+          text = "Frostbite to 20% at once, then a shatter twice as hard: one group, gone." },
+        { name = "The Long Winter", mods = { "Raging Squall", "Eternal Watch", "Endless Winter" },
+          text = "Everything lasts longer: storms 18 sec, the Guardian 20, Ascension 25." },
+      },
+    },
     { id = 36,
       name = "Rune of Phoenix Wake",
       role = "Ranged DPS (Mage, Fire)",

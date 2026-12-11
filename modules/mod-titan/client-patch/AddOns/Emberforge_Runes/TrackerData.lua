@@ -84,6 +84,7 @@ T.CATALOG = {
         { name = "Instant at", color = { 0.45, 0.75, 1 } } },
     [82] = { { name = "Spirits", color = { 0.9, 0.7, 0.4 } } },
     [83] = { { name = "Weave", color = SHADOW } },
+    [84] = { { name = "Frostbite", color = FROST }, { name = "Glacial Storms", color = { 0.55, 0.85, 1 } } },
 }
 
 function T.Info(id)
