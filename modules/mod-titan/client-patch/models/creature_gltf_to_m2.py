@@ -343,7 +343,8 @@ def move_speed(export, key, planted):
 
 def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None, replace=None, move_speeds=None,
             scale=1.0, center=False, spin=0.0, orbit=0.0, lift=0.0, texture_dir=None, export=None, animations=None,
-            attachments=None, sequence_flags=None, cameras=None, sequence_speeds=None, phase=0.0):
+            attachments=None, sequence_flags=None, cameras=None, sequence_speeds=None, phase=0.0,
+            bake=None):
     """texture_name: use the textures of that already converted model instead of writing its own; texture_dir:
     the folder its textures come from (the export's textures/ by default: another skin of the same model).
     replace: {animation id: sources} replacing (or adding) entries of ANIMATIONS; move_speeds: their move speeds.
@@ -353,7 +354,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     texture scrolling, which a glTF has not); orbit: its mesh moved that many yards out (+X) first, so the spin
     carries it around the origin (a satellite circling whatever wears it), phase degrees round from +X (satellites
     of one ring apart); lift: the whole model raised that many yards (an effect on a creature's feet floating above
-    the ground).
+    the ground); bake: ms into its Stand at which the mesh is posed for good, on one still bone (the spin
+    still turns it).
 
     For character models (character_gltf_to_m2.py): export: an Export already prepared (geosets merged, UVs moved);
     json_path may be the meta as a dict, whose textures may carry 'type' (the M2 texture type: 1 the body the
@@ -387,6 +389,25 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         for bone in range(len(export.pivots)):
             if bone not in roots:
                 export.pivots[bone] = export.pivots[bone] + out
+    if bake is not None and (0, 0) in export.animations:
+        # The mesh posed as its Stand is bake ms in, on one bone that does not move: retail's grown, twisted shapes
+        # (a tornado's funnel is a flat ring its bones scale up) drew flat or not at all in the 3.3.5 client.
+        mats = pose(export, (0, 0), bake)
+        weights = export.weights.astype(np.float64)
+        weights[weights.sum(axis=1) == 0, 0] = 1.0
+        weights = weights / weights.sum(axis=1, keepdims=True)
+        blend = np.einsum('vk,vkij->vij', weights, mats[export.bone_ids])
+        export.positions = np.einsum('vij,vj->vi', blend[:, :3, :3], export.positions) + blend[:, :3, 3]
+        normals = np.einsum('vij,vj->vi', blend[:, :3, :3], export.normals)
+        export.normals = normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
+        root = next(bone for bone, parent in enumerate(export.parents) if parent < 0)
+        export.bone_ids = np.zeros_like(export.bone_ids) + root
+        export.weights = np.zeros_like(export.weights)
+        export.weights[:, 0] = 255
+        middle = (export.positions.min(axis=0) + export.positions.max(axis=0)) / 2.0
+        export.pivots[root] = np.array([middle[0], middle[1], export.pivots[root][2]])
+        for key, (duration, _) in list(export.animations.items()):
+            export.animations[key] = (duration, {})
     if spin and (0, 0) in export.animations:
         # The Stand keeps its own length (its other tracks' keys run to its end: a shorter sequence left them past
         # it, and the 3.3.5 client drew nothing), turning a whole number of times in it, as near spin seconds a

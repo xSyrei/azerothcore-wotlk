@@ -4756,10 +4756,12 @@ GLACIAL_STORM_EXPORT = 'MAGE_GlacialStorm/8fx_jaina_blisteringtornado.gltf'
 ICE_BLUE = (0.45, 0.8, 1.0)
 # Its funnel (meshes 0 and 3) is drawn by retail in a mask times a scrolling swirl a glTF lacks: alone, the mask is
 # nearly invisible in daylight (the storm showed as its bright foot only). The swirl itself instead, alpha blended;
-# its wisps (1, 2) additive; the whole turning once every 1.5 sec.
+# its wisps (1, 2) additive; the whole turning once every 1.5 sec. Retail grows and twists it with its bones (its
+# funnel a flat ring scaled up): the 3.3.5 client drew it flat or not at all, so it is posed for good as its Stand
+# has it 1 sec in (bake), the spin alone moving it.
 GLACIAL_STORM_LOOK = {'export': GLACIAL_STORM_EXPORT, 'meshes': (0, 1, 2, 3), 'tint': ICE_BLUE,
                       'swap': {'7fx_wavey_mask_horizontal2': '8fx_ribbonswirlfull_a_tornado'},
-                      'alpha': ('7fx_wavey_mask_horizontal2',)}
+                      'alpha': ('7fx_wavey_mask_horizontal2',), 'bake': 1000}
 EFFECTS.update({
     'GlacialStormFunnel': {'model': 'MAGE_GlacialStorm', 'effect': 8970, 'shape': 'retail', 'textures': (),
                            'options': {**GLACIAL_STORM_LOOK, 'brightness': 1.5, 'scale': 0.25, 'lift': 1.6,
