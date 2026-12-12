@@ -254,6 +254,11 @@ namespace LegendaryRunes
     {
         return (SHIELDS.count(shieldSpell) ? RUNE_SHIELD_POWER : 1.0f) * PlanPower(player, shieldSpell, Output::Shield);
     }
+
+    bool IsRuneDamage(uint32 spellId)
+    {
+        return DAMAGE.count(spellId) != 0;
+    }
 }
 
 void AddSC_rune_power()

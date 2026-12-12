@@ -7546,11 +7546,13 @@ namespace
     }
 
     // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball, Howling Dusk's Blizzard), Long Eclipse's
-    // in the Eclipse, Frostfire Eclipse's Frostfire Bolt: on every Fire or Frost hit and tick of the Hero's.
+    // in the Eclipse, Frostfire Eclipse's Frostfire Bolt: on every Fire or Frost hit and tick of the Hero's own
+    // spells, never a rune's (two runes bound, Phoenix Wake's dive and Wake took it again on hits that carried it).
     void SunMore(Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
         if (!player || !spellInfo || damage <= 0.0f || SunRuneSpell(spellInfo->Id)
+            || LegendaryRunes::IsRuneDamage(spellInfo->Id)
             || !player->HasAura(SPELL_RUNE_SHATTERED_SUN))
             return;
         uint32 mask = spellInfo->GetSchoolMask();

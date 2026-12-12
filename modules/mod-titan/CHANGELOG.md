@@ -12,6 +12,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   already rolled its crit (a Pyroblast's hit, the window's total), and Rise of the Phoenix's sure Fire crits made
   them crit a second time, with every crit-damage talent counted again. Ashes to Ashes' early Wakes no longer count
   toward the Wake at the end of Rise.
+- **Shattered Sun with a second rune:** the Dawn's Fire and the Dusk's Frost bonus (Midsummer, Midwinter included)
+  now raise only your own spells, never another rune's hits. With Phoenix Wake bound too, the bonus landed on the
+  Pyroblast, again on the Phoenix's dive (a copy of that Pyroblast) and again on the Wake (a share of both), which
+  multiplied it several times over.
 - **Training dummies have armor:** a dummy now takes the armor of a creature at your level, like the Firepit's
   enemies and bosses, so physical hits (auto attacks, weapon strikes) show the same numbers on both. Before, it had
   almost none, and physical hits looked about 40% bigger on it than on a boss.
