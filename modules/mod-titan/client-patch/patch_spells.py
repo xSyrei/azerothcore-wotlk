@@ -1594,21 +1594,43 @@ DK_GCD, DK_UNHOLY_GCD = 1500, 1000
 MANA, MANA_COLUMNS = 0, (42, 43, 204)              # PowerType; ManaCost, ManaCostPerlevel, ManaCostPercentage
 
 
-def mana_share(cost):
-    """35% of a mana cost, rounded half up (as the server's ManaShare, src/hero_resources.cpp)."""
-    return (cost * 35 + 50) // 100
+MANA_SHARE_PCT, HEAL_MANA_SHARE_PCT = 35, 50       # src/hero_resources.cpp: the same
+TARGET_UNIT_CASTER, EFFECT_APPLY_AURA = 1, 6
+SHARE_HEAL_EFFECTS = {10, 67, 136}                  # heal, heal max health, heal pct
+SHARE_HEAL_AURAS = {8, 69}                          # periodic heal, school absorb
+
+
+def mana_share(cost, pct=MANA_SHARE_PCT):
+    """A share of a mana cost, rounded half up (as the server's ManaShare, src/hero_resources.cpp)."""
+    return (cost * pct + 50) // 100
+
+
+def is_heal(row):
+    """A heal (as the server's IsHealSpell): not passive, an effect healing or shielding someone besides the caster."""
+    if row[FIELDS['Attributes']] & SPELL_ATTR0_PASSIVE:
+        return False
+    effect, aura, target = (EFFECT_FIELDS[name][0] for name in ('Effect', 'Aura', 'TargetA'))
+    for n in range(3):
+        if row[target + n] == TARGET_UNIT_CASTER:
+            continue
+        if row[effect + n] in SHARE_HEAL_EFFECTS:
+            return True
+        if row[effect + n] == EFFECT_APPLY_AURA and row[aura + n] in SHARE_HEAL_AURAS:
+            return True
+    return False
 
 
 def reduce_mana_costs(spells):
-    """Every mana cost at 35% of the game's: the server cuts its copy at load (hero_resources.cpp), our own spells'
-    spell_dbc rows included, so this runs after write_sql (their rows there keep the full cost)."""
+    """Every mana cost at 35% of the game's, a heal's at 50%: the server cuts its copy at load (hero_resources.cpp),
+    our own spells' spell_dbc rows included, so this runs after write_sql (their rows there keep the full cost)."""
     reduced = 0
     for key, row in spells.rows.items():
         if row[FIELDS['PowerType']] != MANA or not any(row[c] for c in MANA_COLUMNS):
             continue
+        pct = HEAL_MANA_SHARE_PCT if is_heal(row) else MANA_SHARE_PCT
         row = list(row)
         for column in MANA_COLUMNS:
-            row[column] = mana_share(row[column])
+            row[column] = mana_share(row[column], pct)
         spells.rows[key] = tuple(row)
         reduced += 1
     return reduced

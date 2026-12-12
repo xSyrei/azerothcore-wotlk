@@ -267,10 +267,33 @@ private:
 // Emberforge has no Runic Power: every spell costing it costs Rage (the same tenths), and every effect giving, taking
 // or raising it does so to Rage, as the client patch does (client-patch/patch_spells.py, convert_runic_power). Runes
 // give Rage instead too (a core change in Spell::TakeRunePower).
-// A mana cost's share kept: 35%, rounded half up (as patch_spells.py's reduce_mana_costs).
-static uint32 ManaShare(uint32 cost)
+// A mana cost's share kept: 35%, rounded half up; a heal's 50% (as patch_spells.py's reduce_mana_costs).
+constexpr uint32 MANA_SHARE_PCT = 35, HEAL_MANA_SHARE_PCT = 50;
+
+static uint32 ManaShare(uint32 cost, uint32 pct)
 {
-    return (cost * 35 + 50) / 100;
+    return (cost * pct + 50) / 100;
+}
+
+// A heal (its mana cost the larger share): not passive, one of its effects healing or shielding someone besides the
+// caster (a heal, a heal over time, an absorb). The client patch tells them apart the same way (patch_spells.py,
+// is_heal).
+static bool IsHealSpell(SpellInfo const* spellInfo)
+{
+    if (spellInfo->IsPassive())
+        return false;
+    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+    {
+        if (effect.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+            continue;
+        if (effect.Effect == SPELL_EFFECT_HEAL || effect.Effect == SPELL_EFFECT_HEAL_MAX_HEALTH
+            || effect.Effect == SPELL_EFFECT_HEAL_PCT)
+            return true;
+        if (effect.Effect == SPELL_EFFECT_APPLY_AURA && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL
+            || effect.ApplyAuraName == SPELL_AURA_SCHOOL_ABSORB))
+            return true;
+    }
+    return false;
 }
 
 // Class buffs last 30 min: a spell of a class's skill line, not passive, lasting 2 min to an hour, at most a 30 sec
@@ -609,12 +632,14 @@ public:
             spellInfo->SpellName[0] = "Mortal Coil";
 
         // Mana costs are 35% of the game's (spells needing mana cost too much for a Hero of every class's spells),
-        // rounded to the nearest; the client patch cuts its copy the same way (patch_spells.py, reduce_mana_costs).
+        // heals' 50% (healers ran out of nothing), rounded to the nearest; the client patch cuts its copy the same way
+        // (patch_spells.py, reduce_mana_costs).
         if (spellInfo->PowerType == POWER_MANA)
         {
-            spellInfo->ManaCost = ManaShare(spellInfo->ManaCost);
-            spellInfo->ManaCostPerlevel = ManaShare(spellInfo->ManaCostPerlevel);
-            spellInfo->ManaCostPercentage = ManaShare(spellInfo->ManaCostPercentage);
+            uint32 const pct = IsHealSpell(spellInfo) ? HEAL_MANA_SHARE_PCT : MANA_SHARE_PCT;
+            spellInfo->ManaCost = ManaShare(spellInfo->ManaCost, pct);
+            spellInfo->ManaCostPerlevel = ManaShare(spellInfo->ManaCostPerlevel, pct);
+            spellInfo->ManaCostPercentage = ManaShare(spellInfo->ManaCostPercentage, pct);
         }
         for (SpellEffectInfo& effect : spellInfo->_GetEffects())
             if (effect.MiscValue == POWER_RUNIC_POWER && IsPowerEffect(effect))

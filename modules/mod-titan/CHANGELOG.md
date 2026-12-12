@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-12: Heals cost more mana
+
+- **Healing spells cost more mana:** heals, heals over time and shields cast on others now cost 50% of their original
+  mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
+
 ## 2026-12-11: Phoenix Wake reworked, new rune: the Flame Speaker
 
 - **Phoenix Wake reworked into a single-target burst rune** (your Phoenix Wake options were reset; pick them again):
