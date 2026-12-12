@@ -8,6 +8,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
 - **Glacial Storm:** the tornado's swirl no longer jumps back every second: it now flows on smoothly (also Arctic
   Ascension's swirl, the Glacial Guardian's and every effect built the same way, such as the Fel Storm).
+- **Training dummies have armor:** a dummy now takes the armor of a creature at your level, like the Firepit's
+  enemies and bosses, so physical hits (auto attacks, weapon strikes) show the same numbers on both. Before, it had
+  almost none, and physical hits looked about 40% bigger on it than on a boss.
 
 ## 2026-12-11: Phoenix Wake reworked, new rune: the Flame Speaker
 

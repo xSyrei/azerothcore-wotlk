@@ -31,7 +31,8 @@
 //
 // The training dummy (910130, data/sql/db-world/titan_starter_zones.sql): as the core's
 // npc_training_dummy (never damaged, so the hits still show; combat with an attacker ends 5 sec after their last
-// hit), and at the level of whoever engages it, so a level 1 Hero's swings land as on a creature of their own level.
+// hit), and at the level of whoever engages it (with that level's armor), so a level 1 Hero's swings land as on a
+// creature of their own level.
 struct npc_titan_training_dummy : NullCreatureAI
 {
     npc_titan_training_dummy(Creature* creature) : NullCreatureAI(creature) { }
@@ -41,7 +42,15 @@ struct npc_titan_training_dummy : NullCreatureAI
         _combatTimer[who->GetGUID()] = 5s;
         if (Unit* attacker = who->GetCharmerOrOwnerOrSelf())
             if (attacker->GetLevel() != me->GetLevel())
+            {
+                // That level's armor too (as a scaled dungeon creature's, dungeon_scaling.cpp's Rescale): a
+                // physical hit lands on the dummy as on the Firepit's bosses at the Hero's level.
                 me->SetLevel(attacker->GetLevel());
+                CreatureTemplate const* info = me->GetCreatureTemplate();
+                if (CreatureBaseStats const* stats = sObjectMgr->GetCreatureBaseStats(me->GetLevel(), info->unit_class))
+                    me->SetStatFlatModifier(UNIT_MOD_ARMOR, BASE_VALUE, stats->GenerateArmor(info));
+                me->UpdateArmor();
+            }
     }
 
     void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType damageType, SpellSchoolMask) override
