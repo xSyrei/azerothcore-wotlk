@@ -44,6 +44,7 @@
 #include "Player.h"
 #include "Containers.h"
 #include "Random.h"
+#include "Tokenize.h"
 #include "AllSpellScript.h"
 #include "ScriptMgr.h"
 #include "ScriptedGossip.h"
@@ -961,7 +962,11 @@ namespace
     constexpr float SPOILS_OFFSET = 6.0f;               // the run's chest, this far east of the pit
     constexpr uint8 FIREPIT_LEVEL = 10;                 // the group finder's tab opens there too
     constexpr uint32 PROPOSAL_MS = 40000;               // a group's members this long to accept
-    constexpr uint32 LEADERBOARD_ROWS = 5;              // a bracket's, in the group finder's tab
+    constexpr uint32 LEADERBOARD_ROWS = 5;              // a bracket's, in .firepit leaderboard
+    // The group finder's leaderboards (SendBoard): their rows, the runs read to fill them (each Hero once), and a run's
+    // key: when it began (sec) times this, plus its instance's id below it.
+    constexpr uint32 BOARD_ROWS = 25, BOARD_SCAN = 300;
+    constexpr uint64 RUN_KEY_SPAN = 100000;
     constexpr uint32 CHECKPOINT_EVERY = 5;              // a run may start at any 5th wave its Heroes have all reached
     // The share of the run's damage a Hero takes by role (Firepit::RoleDamageTaken).
     constexpr float ROLE_DAMAGE_HEALER = 1.0f, ROLE_DAMAGE_TANK = 0.75f, ROLE_DAMAGE_DPS = 0.25f;
@@ -1073,7 +1078,8 @@ namespace
         return false;
     }
 
-    // The bosses, one every 5th wave in turn: the Ring of Law's six, then the Depths' own; then around again.
+    // The bosses, one every 5th wave in turn: the Arena's six (Blackrock Depths' old ladder), then the Depths' own;
+    // then around again.
     uint32 const BOSSES[] = {
         9027,   // Gorosh the Dervish
         9028,   // Grizzle
@@ -1221,6 +1227,7 @@ namespace
         std::map<ObjectGuid, Record> records;
         uint32 runMs = 0, kills = 0, clearedWave = 0, bossesDown = 0, majorsDown = 0, whelpsDown = 0;
         uint32 startWave = 1;                       // the wave the run began at, above
+        uint64 runKey = 0;                          // its leaderboard rows' (titan_firepit_runs)
     };
 
     // The Firepit's fall (after wave 105): the scene's length, when the Heroes are thrown up, how high they come in
@@ -1947,7 +1954,12 @@ public:
             _bossesDown = carry->bossesDown;
             _majorsDown = carry->majorsDown;
             _whelpsDown = carry->whelpsDown;
+            _runKey = carry->runKey;
+            _depthsFromMs = carry->runMs;
         }
+        else    // a run's own key for its leaderboard rows: when it began, and its instance
+            _runKey = uint64(GameTime::GetGameTime().count()) * RUN_KEY_SPAN
+                + instance->GetInstanceId() % RUN_KEY_SPAN;
     }
 
     // The Depths' own creatures go as they load (they would come back in a week, after the instance is long gone).
@@ -1978,6 +1990,12 @@ public:
                 Announce("The Firepit roars to life. The first wave comes in 10 seconds.");
         }
         SendAddon(player, "INTRO");
+        // The Hero's best in this run's bracket, for the tracker's "Best" line.
+        uint32 best = 0;
+        if (QueryResult own = CharacterDatabase.Query("SELECT `best_wave` FROM `titan_firepit_records` WHERE "
+            "`guid` = {} AND `bracket` = {}", player->GetGUID().GetCounter(), Bracket(_groupSize)))
+            best = own->Fetch()[0].Get<uint32>();
+        SendAddon(player, "PB," + std::to_string(best));
         SendHud(player);
         SendAffixes(player);
     }
@@ -2557,6 +2575,7 @@ private:
         carry->majorsDown = _majorsDown;
         carry->whelpsDown = _whelpsDown;
         carry->startWave = _setup.carry ? _setup.carry->startWave : _setup.startWave;
+        carry->runKey = _runKey;
         Setup below;
         below.startWave = DESCENT_WAVE + 1;
         below.carry = carry;
@@ -2694,7 +2713,7 @@ private:
         std::string segment = "Wave " + std::to_string(_wave);
         if (_hundred)
         {
-            text += ": KILL YOUR HUNDRED! A hundred foes pour in, and three of the Ring's champions with them!";
+            text += ": KILL YOUR HUNDRED! A hundred foes pour in, and three of the Arena's champions with them!";
             segment += ": Kill Your Hundred";
             HundredBoss();
         }
@@ -2707,7 +2726,7 @@ private:
                 text += ": " + info->Name;
                 segment += ": " + info->Name;
             }
-            text += " enters the Ring!";
+            text += " enters the Arena!";
         }
         // The Emberforge Log: each wave its own encounter, with the affixes it is fought under.
         std::string affixes;
@@ -3677,7 +3696,7 @@ private:
             Look(muzzle, SPELL_MUZZLE_FLASH);
             SpawnOne(Spawn{ NPC_DECKHAND, false, 0, 0 }, &at);
         }
-        Announce("Deckhands board the Ring: the Ashfleet's crew joins the fight!");
+        Announce("Deckhands board the Arena: the Ashfleet's crew joins the fight!");
     }
 
     // Stray cannon fire: two shots about the arena (never the revival ring).
@@ -9562,7 +9581,7 @@ private:
                     true);
             else
                 Announce("Wave " + std::to_string(_wave + 1) + ": " + (info ? info->Name : std::string("a boss"))
-                    + " enters the Ring in " + std::to_string((_waveMs + 999) / 1000) + " sec. Prepare!", true);
+                    + " enters the Arena in " + std::to_string((_waveMs + 999) / 1000) + " sec. Prepare!", true);
         }
         if (!_waveMs)
         {
@@ -9584,7 +9603,7 @@ private:
 
     // ---- Kill Your Hundred (wave 100) ------------------------------------------------------------------------
 
-    // The next of its three bosses (the ladder's, never a major): straight into the Ring, the field full or not.
+    // The next of its three bosses (the ladder's, never a major): straight into the Arena, the field full or not.
     void HundredBoss()
     {
         if (_hundredBosses >= HUNDRED_BOSSES)
@@ -9596,7 +9615,7 @@ private:
             if (CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry))
             {
                 Announce(info->Name + " joins the Hundred!", true);
-                ModWarn(info->Name + " enters the Ring!");
+                ModWarn(info->Name + " enters the Arena!");
             }
         HundredStatus();
     }
@@ -9724,7 +9743,34 @@ private:
                 "`best_wave` = GREATEST(`best_wave`, VALUES(`best_wave`))",
                 guid.GetCounter(), Bracket(_groupSize), _clearedWave, _groupSize, record.kills);
         }
+        SaveRun(trans);
         CharacterDatabase.CommitTransaction(trans);
+    }
+
+    // The leaderboards' row for the run (titan_firepit_runs) and everyone in it (titan_firepit_run_members). Above
+    // (Tier 1): the wave cleared, 105 at most, and the time it took; cleared (the clear timed) only for a run begun at
+    // wave 1. Below (Tier 2): the deepest wave cleared and the time since the Depths began. A row's time is the one
+    // its wave was reached in: kept while the wave stands.
+    void SaveRun(CharacterDatabaseTransaction trans)
+    {
+        uint8 const tier = _depths ? 2 : 1;
+        uint32 const wave = _depths ? _clearedWave : std::min(_clearedWave, DESCENT_WAVE);
+        if (!_runKey || !wave || (_depths && wave <= DESCENT_WAVE))
+            return;
+        uint32 const began = _setup.carry ? _setup.carry->startWave : _setup.startWave;
+        bool const cleared = !_depths && wave == DESCENT_WAVE && began == 1;
+        uint32 const seconds = (_runMs - std::min(_runMs, _depthsFromMs)) / 1000;
+        trans->Append("INSERT INTO `titan_firepit_runs` (`run_key`, `tier`, `bracket`, `wave`, `cleared`, `seconds`, "
+            "`start_wave`, `group_size`, `legacy`, `run_date`) VALUES ({}, {}, {}, {}, {}, {}, {}, {}, 0, "
+            "UNIX_TIMESTAMP()) ON DUPLICATE KEY UPDATE "
+            "`seconds` = IF(VALUES(`wave`) > `wave`, VALUES(`seconds`), `seconds`), "
+            "`cleared` = IF(VALUES(`wave`) > `wave`, VALUES(`cleared`), `cleared`), "
+            "`group_size` = GREATEST(`group_size`, VALUES(`group_size`)), "
+            "`wave` = GREATEST(`wave`, VALUES(`wave`))",
+            _runKey, tier, Bracket(_groupSize), wave, cleared ? 1 : 0, seconds, began, _groupSize);
+        for (auto const& [guid, record] : _records)
+            trans->Append("INSERT IGNORE INTO `titan_firepit_run_members` (`run_key`, `tier`, `guid`, `name`) "
+                "VALUES ({}, {}, {}, '{}')", _runKey, tier, guid.GetCounter(), Clean(record.name));
     }
 
     // The results screen's numbers: RUN, one P a Hero, then END.
@@ -9766,6 +9812,8 @@ private:
     bool _breather = false;
     bool _preparing = false;                        // before a boss: its warning given
     uint32 _clearedWave = 0;                        // the run's highest fully cleared wave (records, checkpoints)
+    uint64 _runKey = 0;                             // its leaderboard rows' key (SaveRun)
+    uint32 _depthsFromMs = 0;                       // run ms the Depths began at (a run come down: its time above)
     uint32 _bossesDown = 0, _majorsDown = 0, _whelpsDown = 0;   // the run's, for its achievements
     uint32 _waveStartMs = 0;                            // run ms the wave began (Blink of an Ember)
     std::map<ObjectGuid, uint32> _protected;        // revived Heroes: run ms their protection ends
@@ -10010,8 +10058,8 @@ namespace
                 SendAddon(member, payload);
     }
 
-    // S,<best solo>,<duo>,<trio>,<group>,<in a proposal 0|1>,<the level it opens at>,<latest checkpoint>, then each
-    // bracket's leaderboard: L,<bracket 1-4>,<rank>,<name>,<wave>,<group size> and LE.
+    // S,<best solo>,<duo>,<trio>,<group>,<in a proposal 0|1>,<the level it opens at>,<latest checkpoint> (the add-on
+    // splits each best between the tiers: up to 105 the Arena's, past it the Depths').
     void SendFinderState(Player* player)
     {
         uint32 best[BRACKETS + 1] = {};
@@ -10028,22 +10076,78 @@ namespace
             + std::to_string(best[3]) + ',' + std::to_string(best[4]) + ','
             + std::to_string(ProposalOf(player->GetGUID()) ? 1 : 0) + ',' + std::to_string(FIREPIT_LEVEL) + ','
             + std::to_string(Checkpoint(highest)));
-        for (uint8 bracket = 1; bracket <= BRACKETS; ++bracket)
-        {
-            QueryResult result = CharacterDatabase.Query("SELECT c.`name`, b.`best_wave`, b.`group_size` FROM "
-                "`titan_firepit_records` b JOIN `characters` c ON c.`guid` = b.`guid` WHERE b.`bracket` = {} "
-                "ORDER BY b.`best_wave` DESC, b.`run_date` ASC LIMIT {}", bracket, LEADERBOARD_ROWS);
-            uint32 rank = 0;
-            if (result)
-                do
+    }
+
+    // A leaderboard of runs (titan_firepit_runs), a tier's and a bracket's, every Hero of each run named. Tier 1 (the
+    // Arena): runs that cleared wave 105 from wave 1 first, the fastest on top; then by wave, then by time. Tier 2 (the
+    // Depths): the deepest wave, then the shortest time below. Rows carried over from the old records (legacy: one
+    // Hero, no time) after the timed at the same standing. Each Hero once, on their best run: a run is left out when
+    // one of its Heroes is on the board already.
+    //   BS,<tier>,<bracket>   then B,<rank>,<wave>,<cleared 0|1>,<seconds>,<legacy 0|1>,<run date>,<group size>,
+    //   <names: a:b:c>  (BOARD_ROWS at most)   BM,<the same, rank 0: past the runs read>: the viewer's best   BE
+    void SendBoard(Player* player, uint8 tier, uint8 bracket)
+    {
+        if (tier < 1 || tier > 2 || bracket < 1 || bracket > BRACKETS)
+            return;
+        char const* const order = tier == 1
+            ? "r.`cleared` DESC, r.`wave` DESC, r.`legacy` ASC, r.`seconds` ASC, r.`run_date` ASC"
+            : "r.`wave` DESC, r.`legacy` ASC, r.`seconds` ASC, r.`run_date` ASC";
+        std::string const select = "SELECT r.`wave`, r.`cleared`, r.`seconds`, r.`legacy`, r.`run_date`, "
+            "r.`group_size`, GROUP_CONCAT(m.`guid` ORDER BY m.`guid`), "
+            "GROUP_CONCAT(COALESCE(c.`name`, m.`name`) ORDER BY m.`guid` SEPARATOR ':') "
+            "FROM `titan_firepit_runs` r JOIN `titan_firepit_run_members` m ON m.`run_key` = r.`run_key` "
+            "AND m.`tier` = r.`tier` LEFT JOIN `characters` c ON c.`guid` = m.`guid` ";
+        // One row a run, every column selected grouped by (servers in ONLY_FULL_GROUP_BY), the board's order.
+        std::string const group = std::string(" GROUP BY r.`run_key`, r.`tier`, r.`wave`, r.`cleared`, r.`seconds`, "
+            "r.`legacy`, r.`run_date`, r.`group_size` ORDER BY ") + order;
+        uint32 const me = player->GetGUID().GetCounter();
+        // A row's fields as the add-on reads them, and its Heroes.
+        auto row = [](Field* fields, std::vector<uint32>& guids) {
+            guids.clear();
+            std::string const list = fields[6].Get<std::string>();
+            for (std::string_view part : Acore::Tokenize(list, ',', false))
+                if (Optional<uint32> guid = Acore::StringTo<uint32>(part))
+                    guids.push_back(*guid);
+            return std::to_string(fields[0].Get<uint32>()) + ',' + std::to_string(fields[1].Get<uint8>()) + ','
+                + std::to_string(fields[2].Get<uint32>()) + ',' + std::to_string(fields[3].Get<uint8>()) + ','
+                + std::to_string(fields[4].Get<uint32>()) + ',' + std::to_string(fields[5].Get<uint8>()) + ','
+                + Clean(fields[7].Get<std::string>());
+        };
+        SendAddon(player, "BS," + std::to_string(tier) + ',' + std::to_string(bracket));
+        std::string mine;
+        uint32 placed = 0, mineRank = 0;
+        std::set<uint32> shown;
+        std::vector<uint32> guids;
+        if (QueryResult result = CharacterDatabase.Query(select + "WHERE r.`tier` = {} AND r.`bracket` = {}" + group
+            + " LIMIT {}", tier, bracket, BOARD_SCAN))
+            do
+            {
+                std::string const text = row(result->Fetch(), guids);
+                bool const ours = std::find(guids.begin(), guids.end(), me) != guids.end();
+                bool const free = std::none_of(guids.begin(), guids.end(),
+                    [&](uint32 guid) { return shown.count(guid) != 0; });
+                if (ours && mine.empty())
                 {
-                    Field* fields = result->Fetch();
-                    SendAddon(player, "L," + std::to_string(bracket) + ',' + std::to_string(++rank) + ','
-                        + Clean(fields[0].Get<std::string>()) + ',' + std::to_string(fields[1].Get<uint32>()) + ','
-                        + std::to_string(fields[2].Get<uint32>()));
-                } while (result->NextRow());
-        }
-        SendAddon(player, "LE");
+                    mine = text;
+                    mineRank = placed + 1;
+                }
+                if (free && placed < BOARD_ROWS)
+                {
+                    shown.insert(guids.begin(), guids.end());
+                    SendAddon(player, "B," + std::to_string(++placed) + ',' + text);
+                }
+            } while ((placed < BOARD_ROWS || mine.empty()) && result->NextRow());
+        if (mine.empty())   // past the runs read: the viewer's best all the same, unranked
+            if (QueryResult own = CharacterDatabase.Query(select + "WHERE r.`tier` = {} AND r.`bracket` = {} AND "
+                "EXISTS (SELECT 1 FROM `titan_firepit_run_members` o WHERE o.`run_key` = r.`run_key` AND "
+                "o.`tier` = r.`tier` AND o.`guid` = {})" + group + " LIMIT 1", tier, bracket, me))
+            {
+                mine = row(own->Fetch(), guids);
+                mineRank = 0;
+            }
+        if (!mine.empty())
+            SendAddon(player, "BM," + std::to_string(mineRank) + ',' + mine);
+        SendAddon(player, "BE");
     }
 
     void CancelProposal(ObjectGuid const& leader, std::string const& why)
@@ -10138,6 +10242,14 @@ namespace
     {
         if (request == "STATE")
             SendFinderState(player);
+        else if (request.rfind("BOARD,", 0) == 0)
+        {
+            std::vector<std::string_view> parts = Acore::Tokenize(request, ',', false);
+            Optional<uint8> tier = parts.size() == 3 ? Acore::StringTo<uint8>(parts[1]) : std::nullopt;
+            Optional<uint8> bracket = parts.size() == 3 ? Acore::StringTo<uint8>(parts[2]) : std::nullopt;
+            if (tier && bracket)
+                SendBoard(player, *tier, *bracket);
+        }
         else if (request == "QUEUE")
             Queue(player, 1);
         else if (request.rfind("QUEUE,", 0) == 0)

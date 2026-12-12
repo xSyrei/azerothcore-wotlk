@@ -45,7 +45,7 @@ function Widget:Click() self.scripts.OnClick(self, "LeftButton") end
 function Widget:Enable() self.enabled = true end
 function Widget:SetValue(value) self.value = value end
 function Widget:SetBackdropBorderColor(...) self.border = { ... } end
-function Widget:SetTexture(texture) self.texture = texture end
+function Widget:SetTexture(texture, ...) self.texture, self.rgba = texture, { texture, ... } end
 function Widget:SetScale(scale) self.scale = scale end
 function Widget:SetPoint(point) self.point = self.point or point end
 function Widget:Disable() self.enabled = false end
@@ -126,22 +126,33 @@ end
 check(debug.finder.scale == 1.5 and debug.finder.point == "CENTER" and escapes,
     "the queue is a window of its own: larger, in the screen's middle, closed by Escape")
 server("S,23,31,0,12,0,10,30")
-server("L,1,1,Solo Star,57,1")
-server("L,4,1,Tester,41,4")
-server("LE")
 check(debug.members[1].member.name == "Tester" and debug.members[3].member.name == "Lowbie"
     and not debug.members[4].member, "a slot for you and each party member, the rest open")
 check(debug.members[3].why == "Needs level 10." and not debug.queueButton.enabled,
     "a member under level 10 keeps the group out")
 check(debug.records[1].value.text == "23" and debug.records[2].value.text == "31"
-    and debug.records[4].value.text == "12",
+    and debug.records[3].value.text == "-" and debug.records[4].value.text == "12",
     "the records: solo, duo, trio, group")
+check(debug.tierTabs[1].on and not debug.tierTabs[2].on and debug.tierTabs[2].locked,
+    "the queue opens on Tier I, the Depths sealed before wave 105")
+check(debug.finder.progressText.text == "The Arena: wave 31 of 105", "how far into the Arena you are")
+check(debug.finder.how[4].text:find("Onyxia at 105", 1, true) and debug.rewards[1].reward[2] == "Spoils of the Firepit",
+    "the Arena's page: how it works, its rewards")
 GameTooltip.lines = {}
 function GameTooltip:AddLine(text) self.lines[#self.lines + 1] = text end
 function GameTooltip:AddDoubleLine(left, right) self.lines[#self.lines + 1] = left .. " " .. right end
 debug.records[4].scripts.OnEnter(debug.records[4])
-check(table.concat(GameTooltip.lines, "|"):find("Tester", 1, true)
-    and table.concat(GameTooltip.lines, "|"):find("wave 41", 1, true), "hovering a record shows its leaderboard")
+check(table.concat(GameTooltip.lines, "|"):find("wave 12", 1, true)
+    and table.concat(GameTooltip.lines, "|"):find("leaderboard", 1, true),
+    "hovering a record: your best, and its leaderboard a click away")
+debug.tierTabs[2]:Click()
+check(debug.tierTabs[2].on and debug.lock.shown and debug.lock.text.text:find("sealed", 1, true)
+    and debug.lock.text.text:find("wave 31", 1, true) and not debug.queueButton.enabled,
+    "the Depths' tab: sealed, saying why, no way in")
+check(debug.finder.how[1].text:find("twice", 1, true) and debug.rewards[4].reward[2]:find("Marrowgar", 1, true)
+    and debug.finder.difficulty.text:find("x2 Tier II", 1, true), "the Depths' page: their own rules and rewards")
+debug.tierTabs[1]:Click()
+check(not debug.lock.shown, "back on the Arena")
 check(debug.finder.difficulty.text:find("x1.8", 1, true) and debug.finder.difficulty.text:find("x1.4", 1, true),
     "the bottom bar: the difficulty for a group of 3")
 check(debug.start.text.text:find("Wave 1", 1, true) and not debug.startPrev.enabled and debug.startNext.enabled,
@@ -154,11 +165,66 @@ check(debug.start.text.text:find("Wave 30", 1, true) and not debug.startNext.ena
     "no further than the latest checkpoint reached")
 for _ = 1, 10 do debug.startPrev:Click() end
 check(debug.start.text.text:find("Wave 1", 1, true), "back to wave 1")
+
+-- The leaderboards: from a record, the tier's board for its bracket, every Hero of each run.
+debug.records[4]:Click()
+check(debug.board.shown and sent[#sent] == "BOARD,1,4" and debug.board.tabs[4].on,
+    "a record opens its leaderboard, asking the server for it")
+check(debug.board.empty.text:find("Reading", 1, true), "until it comes: reading")
+server("BS,1,4")
+server("B,1,105,1,5843,0,1765400000,5,Kaelrith:Morwyn:Tazzik:Brannoc:Elysande")
+server("B,2,105,0,0,1,1765300000,4,Vharok")
+server("B,3,98,0,6120,0,1765200000,4,Quill:Tester:Sorenna:Drogmar")
+server("BM,3,98,0,6120,0,1765200000,4,Quill:Tester:Sorenna:Drogmar")
+server("BE")
+local rows = debug.board.rows
+check(rows[1].shown and rows[1].cells[1].text == "1" and rows[1].cells[2].text:find("105", 1, true)
+    and rows[1].cells[2].text:find("ReadyCheck-Ready", 1, true) and rows[1].cells[3].text == "1:37:23",
+    "a cleared run: its rank, the Arena cleared, its clear time")
+check(rows[1].cells[4].text:find("Kaelrith, Morwyn, Tazzik, Brannoc, Elysande", 1, true)
+    and rows[1].cells[4].text:find("(5)", 1, true), "every Hero of the run named, the group's size after them")
+check(rows[2].cells[3].text == "-" and rows[2].cells[2].text == "105", "a carried-over record: no time")
+check(rows[3].cells[4].text:find("|cffffd27aTester|r", 1, true) and not rows[4].shown,
+    "your name lit; no more rows than runs")
+check(debug.board.place.text == "You are #3 on this board." and not debug.board.mine.shown,
+    "on the board: your place said")
+GameTooltip.lines = {}
+rows[1].scripts.OnEnter(rows[1])
+check(table.concat(GameTooltip.lines, "|"):find("Elysande", 1, true), "hovering a row: the whole group")
+debug.board.tabs[1]:Click()
+check(sent[#sent] == "BOARD,1,1" and debug.board.tabs[1].on and not debug.board.tabs[4].on, "another group size")
+server("BS,1,1")
+server("B,1,105,1,4200,0,1765400000,1,Solo Star")
+server("BM,42,61,0,3000,0,1765100000,1,Tester")
+server("BE")
+check(debug.board.mine.shown and debug.board.mine.cells[1].text == "42"
+    and debug.board.mine.cells[4].text:find("Your best: |cffffd27aTester|r", 1, true),
+    "off the board: your best pinned along the bottom, with its rank")
+debug.board.back:Click()
+check(not debug.board.shown and debug.finder.shown, "Back: the queue again")
 debug.startNext:Click()
 
+-- Past wave 105: the Depths open, their records apart from the Arena's.
+server("S,118,31,0,12,0,10,115")
+check(debug.records[1].value.text:find("105", 1, true) and debug.records[1].value.text:find("ReadyCheck", 1, true),
+    "the Arena's record: 105 at most, cleared")
+debug.tierTabs[2]:Click()
+check(not debug.lock.shown and debug.records[1].value.text == "118" and debug.records[2].value.text == "-",
+    "the Depths open: only what was reached below counts")
+check(debug.finder.progressText.text == "Deepest: wave 118 · next: 120", "how deep, and the next major")
+check(debug.start.text.text == "Wave 110" and not debug.startPrev.enabled and debug.startNext.enabled,
+    "the Depths start at 110")
+debug.startNext:Click()
+check(debug.start.text.text == "Wave 115" and not debug.startNext.enabled, "up to the latest checkpoint")
 party[2][2] = 12
 debug.finder.scripts.OnEvent(debug.finder, "PARTY_MEMBERS_CHANGED")
+check(debug.finder.status.text:find("Starts below", 1, true), "starting below, said")
+check(debug.queueButton.text == "Descend: group (3)", "the Depths' button")
+debug.queueButton:Click()
+check(sent[#sent] == "QUEUE,115", "queuing below, from the wave chosen")
+debug.tierTabs[1]:Click()
 check(debug.queueButton.enabled and debug.queueButton.text == "Queue group (3)", "the leader can queue the group")
+check(debug.start.text.text == "Wave 5", "each tier keeps its own starting wave")
 debug.queueButton:Click()
 check(sent[#sent] == "QUEUE,5", "queuing asks the server, from the wave chosen")
 server("QP,Tester,3,40,5")
@@ -195,7 +261,8 @@ leader = true
 MiniMapLFGFrame.scripts.OnClick(MiniMapLFGFrame, "LeftButton")
 check(dungeonFinderClicked and #menus == 0, "outside the Firepit, the eye is the dungeon finder's own")
 server("INTRO")
-check(debug.intro.shown and debug.intro.title.text == "THE FIREPIT", "arriving shows the Firepit's title")
+check(debug.intro.shown and debug.intro.title.text == "THE FIREPIT"
+    and debug.intro.subtitle.text:find("Arena", 1, true), "arriving shows the Firepit's title: the Arena")
 check(MiniMapLFGFrame.shown and debug.Inside(), "inside the Firepit, the minimap's eye shows")
 check(music and music:find("PressurePoint.mp3", 1, true), "and the Firepit's music plays")
 MiniMapLFGFrame.scripts.OnClick(MiniMapLFGFrame, "LeftButton")
@@ -216,26 +283,39 @@ check(MiniMapLFGFrame.shown, "a Hero who logs in inside sees the eye")
 server("H,0,0,0,0,3,3,8")
 check(debug.hud.shown and debug.hud.timer.text == "0:08" and debug.hud.wave.text == "Get ready",
     "the countdown shows on the wave tracker")
+server("PB,31")
 server("H,10,42,37,1,2,3,0")
 check(debug.hud.wave.text == "Wave 10" and debug.hud.boss.text == "BOSS WAVE", "a boss wave says so")
+check(debug.hud.chip.label.text == "TIER I · THE ARENA", "the tier on the tracker's chip")
+check(debug.hud.best.text == "Best 31 · 21 to go", "your best for the tier, and how far off")
+server("H,12,42,37,0,2,3,0")
+check(debug.hud.boss.text == "BOSS IN 3" and debug.hud.pips[2].rgba[4] == 1 and debug.hud.pips[3].rgba[4] < 0.5,
+    "the pips: two waves of five gone, the boss in 3")
+server("H,43,42,37,0,2,3,0")
+check(debug.hud.boss.text == "MAJOR IN 2" and debug.hud.best.text == "Past your best (wave 31)",
+    "a major's wave said so; past your best")
+server("H,112,42,37,0,2,3,0")
+check(debug.hud.chip.label.text == "TIER II · THE DEPTHS" and debug.hud.best.text == "Your first time in the Depths"
+    and EmberforgeFirepitTier == 2, "below 105: the Depths' chip, kept for the queue")
+server("H,10,42,37,1,2,3,0")
 check(debug.hud.timer.text == "0:42" and debug.hud.bar.value == 42 and debug.hud.enemies.text:find("37", 1, true)
     and debug.hud.standing.text:find("2|r / 3", 1, true), "time left on the bar, enemies and Heroes standing")
 server("H,45,30,1,1,2,2,0,0,16,0,187")
 check(debug.hud.boss.text:find("CARNAGE 3:07", 1, true), "Marked for Carnage: its clock on the tracker")
 server("F,1,2,10,3,2,1,3,Fortified")
-check(debug.hud.forces.text:find("ENEMY FORCES 19", 1, true)
-    and debug.hud.forces.text:find("RoleBoss:20:20:0:-2|t1", 1, true)
+check(debug.hud.forces.text:find("RoleBoss:20:20:0:-2|t1", 1, true)
     and debug.hud.forces.text:find("RoleTank:20:20:0:-2|t2", 1, true)
     and debug.hud.forces.text:find("RoleMelee:20:20:0:-2|t10", 1, true)
     and debug.hud.forces.text:find("RoleRanged:20:20:0:-2|t3", 1, true)
     and debug.hud.forces.text:find("RoleCaster:20:20:0:-2|t2", 1, true)
     and debug.hud.forces.text:find("RoleHealer:20:20:0:-2|t1", 1, true)
-    and debug.hud.forces.text:find("Queued 3", 1, true) and debug.hud.forces.text:find("Fortified", 1, true),
+    and debug.hud.extra.text:find("Queued 3", 1, true) and debug.hud.extra.text:find("Fortified", 1, true),
     "the Enemy Forces: each kind's icon and count, the queue and the badges")
 server("F,1,0,0,0,0,0,0,")
-check(not debug.hud.forces.text:find("RoleTank", 1, true), "a kind with none: no icon")
+check(debug.hud.forces.text:find("RoleTank:20:20:0:-2|t|cff7f7466" .. "0|r", 1, true) and debug.hud.extra.text == "",
+    "a kind with none: greyed")
 server("F,0,0,0,0,0,0,4,")
-check(debug.hud.forces.text:find("ENEMY FORCES 0", 1, true) and debug.hud.forces.text:find("INCOMING 4", 1, true),
+check(debug.hud.extra.text:find("INCOMING 4", 1, true),
     "no enemies but a queue: incoming")
 server("X,Molten Ground,Marked for Destruction")
 check(debug.hud.affixes.text == "Molten Ground, Marked for Destruction", "the active affixes on the tracker")
@@ -252,8 +332,9 @@ check(debug.hud.boss.text:find("PRESSURE +10%", 1, true)
     and debug.hud.enemies.text:find("16", 1, true) and debug.hud.enemies.text:find("/ 16 +5", 1, true),
     "pressure: its stacks, the enemies against the cap and the reinforcements waiting")
 server("H,12,30,20,0,2,2,0,0,50")
-check(debug.hud.boss.text == "" and not debug.hud.enemies.text:find("/", 1, true), "back under: no warning")
-server("A,Wave 10: Grizzle enters the Ring!,1")
+check(debug.hud.boss.text == "BOSS IN 3" and not debug.hud.enemies.text:find("/", 1, true),
+    "back under: no warning")
+server("A,Wave 10: Grizzle enters the Arena!,1")
 check(debug.hud.event.text:find("Grizzle", 1, true) and sounds[#sounds] == "RaidWarning",
     "a boss's news on the tracker, with the raid warning's sound")
 now = now + 10

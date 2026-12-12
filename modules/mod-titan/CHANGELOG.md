@@ -4,6 +4,16 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-12: Heals cost more mana, a smoother Glacial Storm
 
+- **The Firepit's new window:** the queue now has a tab for each tier: **Tier I, the Arena** (waves 1-105) and
+  **Tier II, the Depths** (106 on, opened once you clear wave 105). Each shows its own rules, rewards, your records
+  for that tier and how far into it you are; the Depths start from wave 110. The wave tracker shows the tier, five
+  pips counting down to the next boss (and whether it's a major), the enemy forces as icons with counts, and your best
+  for the tier.
+- **Firepit leaderboards:** click a record (or Leaderboard) for the tier's board by group size. Each row is a run,
+  naming everyone who was in it. In the Arena, runs that cleared wave 105 from wave 1 rank first, fastest clear on
+  top; in the Depths, the deepest wave wins, then the fastest time below. Each Hero appears once, on their best run,
+  and your own best is pinned at the bottom. Your old records carry over.
+- **The Arena:** the Firepit's ring and its announcements now call it the Arena.
 - **The Depths pick up the pace:** past wave 105, a major boss now comes every 10 waves (120 Lord Marrowgar, 130,
   140...) instead of every 15, and a boss's spoils every 10 waves (110, 120, 130...). The Firepit Champion moves from
   wave 135 to 130 until Heigan the Unclean takes that slot. Waves up to 105 are unchanged.

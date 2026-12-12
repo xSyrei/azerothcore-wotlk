@@ -1349,15 +1349,28 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   `Emberforge_Journal/MicroMenu.lua`; it opens in the screen's middle at 1.5 times a panel's size, draggable, Escape
   closes it), the Firepit addon's 16:9 window over a painting of the ring under a dark veil,
   thin bronze lines and ember-lit headers (its art from `client-patch/build_firepit_art.py`: `Background.blp` from
-  `icons/ui/FirepitBackground.png`, `Chrome.blp` the veil and lines drawn at the addon's layout, the button): on
-  the left the rules, the potential rewards and the group (a slot a member: portrait, level, answer); on the right the
-  Hero's records by bracket (solo, duo, trio, a group of 4-10: `titan_firepit_records`, each one's top 5 on hover),
-  where the run starts (wave 1, or any 5th wave every member has reached), and the button; along the bottom, the
-  monsters' health and numbers for the group's size. Alone, the Hero goes straight in; a group's leader queues and
+  `icons/ui/FirepitBackground.png`, `Chrome.blp` the veil and lines drawn at the addon's layout, the button). Two
+  tabs in its header: **Tier I, the Arena** (waves 1-105) and **Tier II, the Depths** (106 on: sealed, saying why,
+  until the Hero has cleared 105; the painting tinted crimson). The window opens on the tier last played
+  (`EmberforgeFirepitTier`). Each tier its own page: on the left its rules, its potential rewards (the Depths: their
+  spoils, Tier II gear, the tier sets, Marrowgar's mount) and the group (a slot a member: portrait, level, answer); on
+  the right the Hero's records for the tier by bracket (solo, duo, trio, a group of 4-10: `titan_firepit_records`,
+  split by the add-on: up to 105 the Arena's, a check at 105; past it the Depths'), how far into the tier they are (a
+  bar to 105; below, the deepest wave and the next major), where the run starts within the tier (the Arena wave 1 or
+  any 5th wave every member has reached; the Depths 110 on, or 105 until 110 is reached) and the button; along the
+  bottom, the monsters' health and numbers for the group's size. **Leaderboards** (a record, or the Leaderboard
+  link): in the window's place, the tier's, by bracket along the top; runs, each row naming every Hero who was in the
+  run (`titan_firepit_runs`, `titan_firepit_run_members`: `SaveRun` writes the run's row with each wave cleared;
+  `SendBoard` answers BOARD,<tier>,<bracket>). The Arena ranks runs that cleared 105 from wave 1 first, the fastest
+  clear on top, then by wave, then by the time it was reached; the Depths by the deepest wave, then the shortest time
+  since the Depths began (a run come down from 105 and one started at 110 on the same board). Each Hero once a board,
+  on their best run (a run with a Hero already on it is left out), 25 rows (8 shown, the wheel scrolls); the viewer's
+  best pinned along the bottom with its rank when they are not on it. The records kept before the boards came over as
+  legacy rows (one Hero, no time, after the timed at the same standing). Alone, the Hero goes straight in; a group's leader queues and
   every member is asked to accept (40 sec, a ready-check popup); once all have, everyone goes from wherever they are.
   From level 10, every
   member; alive, out of combat and out of any instance, 10 at most. The requests (STATE, QUEUE, ACCEPT, DECLINE,
-  LEAVE) are answered on the world's thread (members on other maps are teleported from there). The **Firepit Keeper**
+  LEAVE, BOARD) are answered on the world's thread (members on other maps are teleported from there). The **Firepit Keeper**
   (910140, Grimstone's look) beside Silas Darkmoon in Stormwind and Orgrimmar opens the tab, and shows the leaderboard
   in chat. Everyone goes to a fresh instance of map 760. `InstanceOverride` (core) sends them there and lets 10
   in; the instance's script is the Firepit's own (`FirepitInstance`), which sends away any creature the map loads.
@@ -1652,9 +1665,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   finder eye (`MiniMapLFGFrame`, its own scripts kept for the dungeon finder's groups); its menu's Teleport out asks,
   then sends EXIT: a Hero still up falls (the run goes on without them), a fallen one is brought back, and they go
   home to where they came in from. The Firepit Keeper's "Take me out" does the same after a run.
-- **The addon** (`Emberforge_Firepit`, prefix EFFP): a wave tracker on the right under the minimap (the wave, its time
-  on a bar, enemies alive, Heroes standing, and the run's news: the server's announcements come to it, A, a boss's in
-  red with the raid warning's sound) and the recap: the run in big numbers (wave, time, kills, Heroes, enemy health),
+- **The addon** (`Emberforge_Firepit`, prefix EFFP): a wave tracker on the right under the minimap (the tier on a chip,
+  crimson in the Depths; the wave, its time on a bar; five pips to the next boss and the waves to it, a major's said
+  so; enemies alive, Heroes standing; the enemy forces as each kind's icon and count; the Hero's best for the tier,
+  PB, and how far off it is; and the run's news: the server's announcements come to it, A, a boss's in red with the
+  raid warning's sound) and the recap: the run in big numbers (wave, time, kills, Heroes, enemy health),
   who stood out (top damage, healing, kills, last standing), and per Hero their peak wave, enemies at
   their peak and the most at once, damage, healing, damage taken, kills, boss kills, biggest hit dealt and taken, falls
   (and the wave of the last), resurrections, spoils and what felled them; sortable, with a Share button. `/firepit`

@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: Emberforge Firepit
-## Notes: The Firepit: the wave bar during a run, and the full results after it.
+## Notes: The Firepit: its queue by tier, the leaderboards, the wave tracker during a run, and the results after it.
 ## Author: Project Emberforge
-## SavedVariablesPerCharacter: EmberforgeFirepitLast, EmberforgeFirepitScale
+## SavedVariablesPerCharacter: EmberforgeFirepitLast, EmberforgeFirepitScale, EmberforgeFirepitTier
 Emberforge_Firepit.lua
 LinkEffects.lua
