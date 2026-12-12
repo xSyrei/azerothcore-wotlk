@@ -434,7 +434,7 @@ local COLUMNS = {
     { "HIT TAKEN", "hitTaken", Short, 58, "The biggest hit they took." },
     { "FELL", "fell", nil, 50, "Times they fell, and the wave of the last." },
     { "REZ", "rezzes", nil, 30, "Times they were brought back during the run." },
-    { "SPOILS", "loot", nil, 42, "Pieces of gear won (one every 15 waves survived).", true },
+    { "SPOILS", "loot", nil, 42, "Pieces of gear won (one every 15 waves, every 10 in the Depths).", true },
     { "FELLED BY", "killer", nil, 100, "What dealt the last blow." },
 }
 local RESULTS_W, RESULTS_H = 860, 470
@@ -700,12 +700,13 @@ local BRACKETS = { "Solo", "Duo", "Trio", "Group" }
 local CHECKPOINT_EVERY = 5
 local REWARDS = {
     { "Interface\\Icons\\INV_Box_04", "Spoils of the Firepit",
-        "Beat the boss of wave 15, 30, 45... and your share waits in the great chest when the run ends. The wave " ..
-        "you start on never pays out." },
+        "Beat the boss of wave 15, 30, 45... (in the Depths 110, 120, 130...) and your share waits in the great " ..
+        "chest when the run ends. The wave you start on never pays out." },
     { "Interface\\Icons\\INV_Chest_Plate16", "Rare Fireforged gear",
         "Waves 15 and 30: a Rare piece for one of your weakest slots, above what you wear there." },
     { "Interface\\Icons\\INV_Sword_62", "Epic Fireforged gear",
-        "From wave 45, every 15 waves: an Epic piece with one bonus effect chosen for your role and build." },
+        "From wave 45, every 15 waves (every 10 in the Depths): an Epic piece with one bonus effect chosen for " ..
+        "your role and build." },
     { "Interface\\Icons\\INV_Misc_Gem_Variety_02", "Titanforged",
         "A rare roll on an Epic piece: it comes with a prismatic socket for a gem of your choice." },
 }

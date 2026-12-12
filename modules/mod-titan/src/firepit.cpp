@@ -87,9 +87,10 @@
 // - Three Heroes or more: the enemies turn on the whole party (PartyTactics), not only whoever holds them: bleeds,
 //   burns, Mortal Wounds, curses, Ground Slams and Flame Waves.
 // - The dead stay down (no release: they stay where they fell); a battle resurrection brings them back. The last
-//   death ends the run: everyone is brought back at full, each Hero who survived a 15th wave gets a chest of their
-//   own (a piece of gear at their level a 15 waves; epic from wave 45), the results go to the Emberforge_Firepit
-//   addon, and the best wave is recorded for its group size: solo, duo, trio, group (titan_firepit_records).
+//   death ends the run: everyone is brought back at full, each Hero who survived a spoils wave gets a chest of their
+//   own (a piece of gear at their level every 15 waves, every 10 in the Depths; epic from wave 45), the results go
+//   to the Emberforge_Firepit addon, and the best wave is recorded for its group size: solo, duo, trio, group
+//   (titan_firepit_records).
 namespace
 {
     constexpr uint32 MAP_FIREPIT = 760;                 // Trial of the Champion's arena under its own sky
@@ -360,17 +361,33 @@ namespace
     // burning 4% a second for 15 sec.
     constexpr uint32 SHATTER_EVERY_MS = 26000, SHATTER_WARN_MS = 5000, SHATTER_CRATER_MS = 15000;
     constexpr float SHATTER_RADIUS = 10.0f, SHATTER_SHARE = 0.20f, SHATTER_BURN = 0.04f;
-    // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 105 and every 15 after:
-    // one boss, a 5 min limit from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero
-    // the arena kills everyone standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 135 the
-    // Champion, then the seven come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`,
+    // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 105, then in the Depths
+    // (Tier 2) every 10 from 120 (110 stays a ladder boss: a run started below opens on it): one boss, a 5 min limit
+    // from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero the arena kills everyone
+    // standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 130 the Champion (Heigan's to come),
+    // then the seven come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`,
     // Marrowgar's `MarrowTick`).
     enum MajorKind : uint8 { MAJOR_NONE, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN, MAJOR_CHAMPION,
         MAJOR_ONYXIA, MAJOR_MARROWGAR };
     uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132, 910138 };  // titan_firepit.sql
-    // The cycle from wave 105, a major every 15 waves.
+    // The cycle from wave 105 (105, then 120, 130, 140...: MajorAt).
     uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_CHAMPION, MAJOR_CAPTAIN, MAJOR_COLOSSUS,
         MAJOR_MATRON, MAJOR_WARDEN };
+    // Tier 2's pace (past wave 105): a major every 10 waves from 120, spoils every 10 from 110 (Tier 1's every 15).
+    constexpr uint32 TIER2_FIRST_MAJOR = 120, TIER2_EVERY = 10, TIER1_LOOT_EVERY = 15, TIER1_LAST_WAVE = 105;
+
+    // A wave whose boss pays out spoils: every 15th to 105, every 10th after.
+    bool IsLootWave(uint32 wave)
+    {
+        return wave && wave % (wave <= TIER1_LAST_WAVE ? TIER1_LOOT_EVERY : TIER2_EVERY) == 0;
+    }
+
+    // How many spoils waves there are up to this one (itself included): 7 by 105, one more every 10 after.
+    uint32 LootWavesTo(uint32 wave)
+    {
+        return wave <= TIER1_LAST_WAVE ? wave / TIER1_LOOT_EVERY
+            : TIER1_LAST_WAVE / TIER1_LOOT_EVERY + (wave - TIER1_LAST_WAVE / TIER2_EVERY * TIER2_EVERY) / TIER2_EVERY;
+    }
     constexpr uint32 NPC_WEB_ANCHOR = 910155;
     constexpr uint32 SPELL_CINDERWEB = 93491;           // its slow (client-patch/patch_runes.py)
     constexpr uint32 SPELL_PHYSICAL_LOG = 845;          // the combat log's name for a boss's blow (Cleave)
@@ -761,7 +778,7 @@ namespace
     bool IsCarnage(uint32 wave)
     {
         return wave == 45 || wave == 60 || wave == 75 || wave == 90 || wave == 105
-            || (wave > 105 && (wave - 105) % 15 == 0);
+            || (wave >= TIER2_FIRST_MAJOR && wave % TIER2_EVERY == 0);
     }
 
     uint8 MajorAt(uint32 wave)
@@ -772,8 +789,9 @@ namespace
             case 60: return MAJOR_COLOSSUS;
             case 75: return MAJOR_MATRON;
             case 90: return MAJOR_WARDEN;
-            default: return wave >= 105 && IsCarnage(wave)
-                ? MAJOR_CYCLE[((wave - 105) / 15) % std::size(MAJOR_CYCLE)] : MAJOR_NONE;
+            case 105: return MAJOR_CYCLE[0];
+            default: return wave >= TIER2_FIRST_MAJOR && IsCarnage(wave)
+                ? MAJOR_CYCLE[(1 + (wave - TIER2_FIRST_MAJOR) / TIER2_EVERY) % std::size(MAJOR_CYCLE)] : MAJOR_NONE;
         }
     }
 
@@ -881,7 +899,7 @@ namespace
     // Tier 2 (the Depths, past DESCENT_WAVE): the waves' enemies twice as hardy and twice as deadly as the curve
     // alone makes them.
     constexpr float TIER2_HEALTH = 2.0f, TIER2_DAMAGE = 2.0f;
-    constexpr uint32 BOSS_EVERY = 5, LOOT_EVERY = 15;
+    constexpr uint32 BOSS_EVERY = 5;
     // Kill Your Hundred (wave 100): a hundred of the roster's enemies (each at HUNDRED_HEALTH of the wave's health)
     // and three of the ladder's bosses (no major: the first as the wave opens, the next as a third and two thirds of
     // the Hundred fall). The field holds half again as many, the reinforcements enter every HUNDRED_REINFORCE_MS, no
@@ -1498,7 +1516,7 @@ namespace
     constexpr uint32 FIREFORGED_MARGIN = 9;             // item levels (three tiers)
     constexpr float FIREFORGED_SHARE = 0.12f;
     constexpr uint32 DUNGEON_OVER_LEVEL = 20;           // a dungeon piece's item level over its level (dungeon_loot)
-    // The most a spoil may be: the Hero's level + 30 (a 15th wave's), 3 more for each 15 waves past it.
+    // The most a spoil may be: the Hero's level + 30 (wave 15's), 3 more for each spoils wave past it (IsLootWave).
     constexpr uint32 FIREFORGED_CAP_OVER_LEVEL = 30, FIREFORGED_CAP_A_LOOT_WAVE = 3;
     constexpr uint32 WEAKEST_SLOTS = 3;                 // the spoil's slot is one of the Hero's this many weakest
     constexpr uint32 TITANFORGED_IN = 200;
@@ -1816,7 +1834,7 @@ namespace
                 candidates = all;
             uint32 const wave = waves[spoils.size()];
             uint32 const cap = player->GetLevel() + FIREFORGED_CAP_OVER_LEVEL
-                + FIREFORGED_CAP_A_LOOT_WAVE * (wave / LOOT_EVERY > 1 ? wave / LOOT_EVERY - 1 : 0);
+                + FIREFORGED_CAP_A_LOOT_WAVE * (LootWavesTo(wave) > 1 ? LootWavesTo(wave) - 1 : 0);
             // The weakest slots first, and among them those still under the cap (the rest cannot get better).
             Acore::Containers::RandomShuffle(candidates);
             std::stable_sort(candidates.begin(), candidates.end(), [cap](Candidate const& a, Candidate const& b)
@@ -2768,8 +2786,9 @@ private:
             if (Creature* boss = instance->GetCreature(_major.guid); boss && boss->IsAlive())
                 ShareBossHealth(boss, enemy, ADD_SHARE);
         _enemies.push_back(enemy->GetGUID());
-        // A 15th wave's boss: its fall earns the run a piece of spoils (not the wave the run started at).
-        if (spawn.boss && wave % LOOT_EVERY == 0 && wave > _setup.startWave)
+        // A spoils wave's boss (every 15th, every 10th in the Depths): its fall earns the run a piece of spoils (not
+        // the wave the run started at).
+        if (spawn.boss && IsLootWave(wave) && wave > _setup.startWave)
         {
             _lootBosses.push_back(enemy->GetGUID());
             _lootWave = wave;
@@ -10566,7 +10585,8 @@ public:
         {
             if (!sparks)
                 ChatHandler(player->GetSession()).SendSysMessage("Nothing in the chest is yours: no boss of a "
-                    "15th wave fell for you this run, or you took your spoils already.");
+                    "spoils wave (every 15th, every 10th in the Depths) fell for you this run, or you took your spoils "
+                    "already.");
             else if (gone)
             {
                 chest->SetRespawnTime(0);

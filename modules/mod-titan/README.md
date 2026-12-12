@@ -1549,10 +1549,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   thirds. The field holds half again as many, reinforcements enter every 0.6 sec, no Pressure builds, and the next
   wave waits until all of it is down. The boss mods add-on's status line counts the Hundred and the champions.
 - **Marked for Carnage and the major bosses** (`IsCarnage`, `MajorAt`, `BossAt`, `StartMajor`, `MajorTick`,
-  `MajorSecond`): waves 45, 60, 75, 90, 105 and every 15 after bring a major boss (910150-910153 at 45-90: the
-  Ashfleet Captain, the Ironbound Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910138 at
-  120: Lord Marrowgar; 910154 at 135: the Firepit Champion; then the seven in turn, the cycle starting with Onyxia at
-  105: `MAJOR_CYCLE`) and a 5 min limit from its entry (Onyxia's and Marrowgar's 10) (the H message's 12th field), at
+  `MajorSecond`): waves 45, 60, 75, 90, 105, then in the Depths every 10 from 120 (110 stays a ladder boss: runs
+  started below open on it), bring a major boss (910150-910153 at 45-90: the Ashfleet Captain, the Ironbound
+  Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910138 at 120: Lord Marrowgar; 910154 at 130:
+  the Firepit Champion, Heigan's slot to come; then the seven in turn every 10 waves, the cycle starting with Onyxia
+  at 105: `MAJOR_CYCLE`, `TIER2_FIRST_MAJOR`, `TIER2_EVERY`) and a 5 min limit from its entry (Onyxia's and Marrowgar's 10) (the H message's 12th field), at
   zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
@@ -1600,7 +1601,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   wave 20 x2.1, wave 50 x37), health 40% more for each player past the first.
 - **The fallen** stay where they fell (no release: `OnPlayerCanRepopAtGraveyard`); a battle resurrection brings them
   back. The last fall ends the run: everyone is resurrected at full, the results go to the addon and the Keeper appears
-  to lead them out (back where they came from). **Spoils**: a 15th wave's boss falling (all of them: `CheckLoot`) earns
+  to lead them out (back where they came from). **Spoils**: a spoils wave's boss falling (`IsLootWave`: every 15th to 105, every 10th
+  in the Depths; all of them: `CheckLoot`) earns
   every Hero still in the run a piece, standing or fallen; never the wave the run started at (a run from 15 earns
   nothing for 15). At the end one great chest (910140, Arena Spoils' look at three times its size) stands by the pit;
   each Hero takes their own Fireforged pieces from it (the mailbox when the bags are full); it goes once all are taken.

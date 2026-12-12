@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-12: Heals cost more mana, a smoother Glacial Storm
 
+- **The Depths pick up the pace:** past wave 105, a major boss now comes every 10 waves (120 Lord Marrowgar, 130,
+  140...) instead of every 15, and a boss's spoils every 10 waves (110, 120, 130...). The Firepit Champion moves from
+  wave 135 to 130 until Heigan the Unclean takes that slot. Waves up to 105 are unchanged.
 - **Healing spells cost more mana:** heals, heals over time and shields cast on others now cost 50% of their original
   mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
 - **Glacial Storm:** the tornado's swirl no longer jumps back every second: it now flows on smoothly (also Arctic
