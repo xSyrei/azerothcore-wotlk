@@ -6,13 +6,58 @@
 
 namespace FirepitGear
 {
+    // The first version's blocks (OLD_TIERS a piece, item levels 12-120): kept for the pieces made with them.
     constexpr uint32 FIRST_ITEM = 916000;
     constexpr uint32 TITAN_OFFSET = 1887;     // a Titanforged piece: its Fireforged entry + this
     constexpr uint32 RARE_OFFSET = 14000;     // a Rare piece: its Epic entry + this
-    constexpr uint32 TIERS = 37;
-    constexpr uint32 FIRST_ITEM_LEVEL = 12, ITEM_LEVEL_STEP = 3;
+    constexpr uint32 OLD_TIERS = 37;
+    constexpr uint32 OLD_LAST = 919773;
 
-    // The stat mixes (ItemRandomSuffix: Fireforged, and Titanforged, every stat doubled).
+    // The new block: TIERS tiers (item levels FIRST_ITEM_LEVEL on, ITEM_LEVEL_STEP apart), LAYOUTS socket
+    // layouts a tier (layout 0 none, in item_template; the others made at start-up).
+    constexpr uint32 TIERS = 57, LAYOUTS = 8;
+    constexpr uint32 FIRST_ITEM_LEVEL = 12, ITEM_LEVEL_STEP = 3;
+    constexpr uint32 MAX_ITEM_LEVEL = 180, TIER1_MAX_ITEM_LEVEL = 120;
+    constexpr uint32 NEW_FIRST = 1100000, NEW_LAST = 1123255;
+
+    // Socket layouts: their colors (a head's, [1], begin with its meta socket) and the socket roll each
+    // answers (0 none; 3: Titanforged's third).
+    enum SocketColor : uint8 { SOCKET_META = 1, SOCKET_RED = 2, SOCKET_YELLOW = 4, SOCKET_BLUE = 8 };
+    constexpr uint8 LAYOUT_ROLL[LAYOUTS] = { 0, 1, 1, 1, 2, 2, 2, 3 };
+    constexpr uint8 LAYOUT_COLORS[2][LAYOUTS][3] = {
+        {
+            { 0, 0, 0 },
+            { SOCKET_RED, 0, 0 },
+            { SOCKET_YELLOW, 0, 0 },
+            { SOCKET_BLUE, 0, 0 },
+            { SOCKET_RED, SOCKET_YELLOW, 0 },
+            { SOCKET_RED, SOCKET_BLUE, 0 },
+            { SOCKET_YELLOW, SOCKET_BLUE, 0 },
+            { SOCKET_RED, SOCKET_YELLOW, SOCKET_BLUE }
+        },
+        {
+            { 0, 0, 0 },
+            { SOCKET_META, SOCKET_RED, 0 },
+            { SOCKET_META, SOCKET_YELLOW, 0 },
+            { SOCKET_META, SOCKET_BLUE, 0 },
+            { SOCKET_META, SOCKET_RED, SOCKET_YELLOW },
+            { SOCKET_META, SOCKET_RED, SOCKET_BLUE },
+            { SOCKET_META, SOCKET_YELLOW, SOCKET_BLUE },
+            { SOCKET_META, SOCKET_RED, SOCKET_BLUE }
+        },
+    };
+    // Socket bonuses: a stat by the piece's armor (Piece::Bonus), per socket, by tier.
+    enum SocketBonus : uint8 { BONUS_SPELL_POWER, BONUS_ATTACK_POWER, BONUS_STAMINA };
+    constexpr uint32 SOCKET_BONUS_FIRST = 58000;
+    inline uint32 SocketBonusOf(uint8 kind, uint32 tier, uint32 sockets)
+    {
+        return sockets ? SOCKET_BONUS_FIRST + (kind * TIERS + tier) * 3 + sockets - 1 : 0;
+    }
+
+    // The stat mixes: the Leveling Scaled ones (SUFFIX, the first version's pieces' and the Cache's), the
+    // Firepit's own (FIRE_SUFFIX: a little less), Tier II's (TIER2_SUFFIX: those x 1.25), the first
+    // version's Titanforged (TITAN_SUFFIX, doubled), and the Titanforged ones: one stat (0 to STAT_COUNT - 1)
+    // x 1.35, TITAN_FIRE_FIRST (Tier I) or TITAN_TIER2_FIRST (Tier II) + mix x 3 + stat.
     enum Mix : uint8
     {
         MIX_BEAR,
@@ -31,12 +76,15 @@ namespace FirepitGear
         MAX_MIXES
     };
     constexpr uint16 SUFFIX[MAX_MIXES] = { 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012 };
+    constexpr uint16 FIRE_SUFFIX[MAX_MIXES] = { 22400, 22401, 22402, 22403, 22404, 22405, 22406, 22407, 22408, 22409, 22410, 22411, 22412 };
     constexpr uint16 TITAN_SUFFIX[MAX_MIXES] = { 22000, 22001, 22002, 22003, 22004, 22005, 22006, 22007, 22008, 22009, 22010, 22011, 22012 };
-    // Firepit Tier II's (the Depths): every stat x 1.25, the client's "Firepit Tier II" tag.
     constexpr uint16 TIER2_SUFFIX[MAX_MIXES] = { 22100, 22101, 22102, 22103, 22104, 22105, 22106, 22107, 22108, 22109, 22110, 22111, 22112 };
+    constexpr uint16 TITAN_FIRE_FIRST = 22200, TITAN_TIER2_FIRST = 22300;
+    constexpr uint8 STAT_COUNT[MAX_MIXES] = { 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 };
 
-    // Firepit Tier II's tier sets (TIER_SETS): a piece's template is TIER_SET_FIRST + (set x SET_PIECES + its
-    // slot) x TIERS + tier; the slots by inventory type in SET_INVENTORY order (a chest: any chest or robe).
+    // Firepit Tier II's tier sets (TIER_SETS): a piece's template is SET2_FIRST + ((set x SET_PIECES + its
+    // slot) x TIERS + tier) x LAYOUTS + layout (the first version's: TIER_SET_FIRST, OLD_TIERS, no layouts);
+    // the slots by inventory type in SET_INVENTORY order (a chest: any chest or robe).
     enum TierSet : uint8
     {
         SET_BLOODIED_CONTENDER,   // melee, plate
@@ -47,6 +95,7 @@ namespace FirepitGear
         MAX_TIER_SETS
     };
     constexpr uint32 TIER_SET_FIRST = 1040000, SET_PIECES = 8;
+    constexpr uint32 SET2_FIRST = 1130000;
     constexpr uint32 ITEM_SET_FIRST = 950;
     constexpr uint8 SET_INVENTORY[SET_PIECES] = { 1, 3, 5, 9, 10, 6, 7, 8 };
     constexpr char const* SET_NAMES[MAX_TIER_SETS] = {
@@ -57,70 +106,74 @@ namespace FirepitGear
         "Trained Sniper",
     };
     constexpr uint8 SET_ARMOR[MAX_TIER_SETS] = { 4, 4, 1, 1, 3 };
+    constexpr uint8 SET_BONUS[MAX_TIER_SETS] = { 2, 2, 0, 0, 1 };
 
-    // A piece: its first tier's Fireforged template (tier t: First + t), its item class and subclass,
-    // inventory type and armor type (ITEM_SUBCLASS_ARMOR_CLOTH..PLATE for the armor sets, 0 otherwise).
+    // A piece: its new block's first template (tier t, layout l: First + t x LAYOUTS + l), the first
+    // version's (OldFirst: its Rare is OldFirst + RARE_OFFSET + t), its item class and subclass, inventory
+    // type, armor type (ITEM_SUBCLASS_ARMOR_CLOTH..PLATE for the armor sets, 0 otherwise) and socket bonus.
     struct Piece
     {
         uint32 First;
+        uint32 OldFirst;
         uint8 Class;
         uint8 SubClass;
         uint8 InventoryType;
         uint8 ArmorType;
+        uint8 Bonus;
     };
 
     constexpr Piece PIECES[] = {
-        { 916000, 4, 1, 1, 1 },   // Pyreweave Hood
-        { 916037, 4, 1, 3, 1 },   // Pyreweave Mantle
-        { 916074, 4, 1, 20, 1 },   // Pyreweave Robe
-        { 916111, 4, 1, 9, 1 },   // Pyreweave Bracers
-        { 916148, 4, 1, 10, 1 },   // Pyreweave Gloves
-        { 916185, 4, 1, 6, 1 },   // Pyreweave Sash
-        { 916222, 4, 1, 7, 1 },   // Pyreweave Leggings
-        { 916259, 4, 1, 8, 1 },   // Pyreweave Slippers
-        { 916296, 4, 2, 1, 2 },   // Pyrehide Cap
-        { 916333, 4, 2, 3, 2 },   // Pyrehide Shoulders
-        { 916370, 4, 2, 5, 2 },   // Pyrehide Tunic
-        { 916407, 4, 2, 9, 2 },   // Pyrehide Bracers
-        { 916444, 4, 2, 10, 2 },   // Pyrehide Gloves
-        { 916481, 4, 2, 6, 2 },   // Pyrehide Belt
-        { 916518, 4, 2, 7, 2 },   // Pyrehide Pants
-        { 916555, 4, 2, 8, 2 },   // Pyrehide Boots
-        { 916592, 4, 3, 1, 3 },   // Pyrelink Coif
-        { 916629, 4, 3, 3, 3 },   // Pyrelink Pauldrons
-        { 916666, 4, 3, 5, 3 },   // Pyrelink Hauberk
-        { 916703, 4, 3, 9, 3 },   // Pyrelink Bracers
-        { 916740, 4, 3, 10, 3 },   // Pyrelink Gauntlets
-        { 916777, 4, 3, 6, 3 },   // Pyrelink Girdle
-        { 916814, 4, 3, 7, 3 },   // Pyrelink Legguards
-        { 916851, 4, 3, 8, 3 },   // Pyrelink Boots
-        { 916888, 4, 4, 1, 4 },   // Pyreforged Helm
-        { 916925, 4, 4, 3, 4 },   // Pyreforged Pauldrons
-        { 916962, 4, 4, 5, 4 },   // Pyreforged Breastplate
-        { 916999, 4, 4, 9, 4 },   // Pyreforged Bracers
-        { 917036, 4, 4, 10, 4 },   // Pyreforged Gauntlets
-        { 917073, 4, 4, 6, 4 },   // Pyreforged Girdle
-        { 917110, 4, 4, 7, 4 },   // Pyreforged Legplates
-        { 917147, 4, 4, 8, 4 },   // Pyreforged Sabatons
-        { 917184, 4, 1, 16, 0 },   // Pyre Cloak
-        { 917221, 4, 0, 2, 0 },   // Pyre Pendant
-        { 917258, 4, 0, 11, 0 },   // Pyre Band
-        { 917295, 4, 0, 12, 0 },   // Pyre Charm
-        { 917332, 4, 6, 14, 0 },   // Pyre Bulwark
-        { 917369, 4, 0, 23, 0 },   // Pyre Tome
-        { 917406, 2, 7, 13, 0 },   // Pyre Blade
-        { 917443, 2, 4, 13, 0 },   // Pyre Mace
-        { 917480, 2, 0, 13, 0 },   // Pyre Axe
-        { 917517, 2, 15, 13, 0 },   // Pyre Dagger
-        { 917554, 2, 13, 21, 0 },   // Pyre Claw
-        { 917591, 2, 8, 17, 0 },   // Pyre Greatsword
-        { 917628, 2, 5, 17, 0 },   // Pyre Maul
-        { 917665, 2, 1, 17, 0 },   // Pyre Greataxe
-        { 917702, 2, 10, 17, 0 },   // Pyre Staff
-        { 917739, 2, 6, 17, 0 },   // Pyre Halberd
-        { 917776, 2, 2, 15, 0 },   // Pyre Longbow
-        { 917813, 2, 3, 26, 0 },   // Pyre Rifle
-        { 917850, 2, 19, 26, 0 },   // Pyre Wand
+        { 1100000, 916000, 4, 1, 1, 1, 0 },   // Pyreweave Hood
+        { 1100456, 916037, 4, 1, 3, 1, 0 },   // Pyreweave Mantle
+        { 1100912, 916074, 4, 1, 20, 1, 0 },   // Pyreweave Robe
+        { 1101368, 916111, 4, 1, 9, 1, 0 },   // Pyreweave Bracers
+        { 1101824, 916148, 4, 1, 10, 1, 0 },   // Pyreweave Gloves
+        { 1102280, 916185, 4, 1, 6, 1, 0 },   // Pyreweave Sash
+        { 1102736, 916222, 4, 1, 7, 1, 0 },   // Pyreweave Leggings
+        { 1103192, 916259, 4, 1, 8, 1, 0 },   // Pyreweave Slippers
+        { 1103648, 916296, 4, 2, 1, 2, 1 },   // Pyrehide Cap
+        { 1104104, 916333, 4, 2, 3, 2, 1 },   // Pyrehide Shoulders
+        { 1104560, 916370, 4, 2, 5, 2, 1 },   // Pyrehide Tunic
+        { 1105016, 916407, 4, 2, 9, 2, 1 },   // Pyrehide Bracers
+        { 1105472, 916444, 4, 2, 10, 2, 1 },   // Pyrehide Gloves
+        { 1105928, 916481, 4, 2, 6, 2, 1 },   // Pyrehide Belt
+        { 1106384, 916518, 4, 2, 7, 2, 1 },   // Pyrehide Pants
+        { 1106840, 916555, 4, 2, 8, 2, 1 },   // Pyrehide Boots
+        { 1107296, 916592, 4, 3, 1, 3, 1 },   // Pyrelink Coif
+        { 1107752, 916629, 4, 3, 3, 3, 1 },   // Pyrelink Pauldrons
+        { 1108208, 916666, 4, 3, 5, 3, 1 },   // Pyrelink Hauberk
+        { 1108664, 916703, 4, 3, 9, 3, 1 },   // Pyrelink Bracers
+        { 1109120, 916740, 4, 3, 10, 3, 1 },   // Pyrelink Gauntlets
+        { 1109576, 916777, 4, 3, 6, 3, 1 },   // Pyrelink Girdle
+        { 1110032, 916814, 4, 3, 7, 3, 1 },   // Pyrelink Legguards
+        { 1110488, 916851, 4, 3, 8, 3, 1 },   // Pyrelink Boots
+        { 1110944, 916888, 4, 4, 1, 4, 2 },   // Pyreforged Helm
+        { 1111400, 916925, 4, 4, 3, 4, 2 },   // Pyreforged Pauldrons
+        { 1111856, 916962, 4, 4, 5, 4, 2 },   // Pyreforged Breastplate
+        { 1112312, 916999, 4, 4, 9, 4, 2 },   // Pyreforged Bracers
+        { 1112768, 917036, 4, 4, 10, 4, 2 },   // Pyreforged Gauntlets
+        { 1113224, 917073, 4, 4, 6, 4, 2 },   // Pyreforged Girdle
+        { 1113680, 917110, 4, 4, 7, 4, 2 },   // Pyreforged Legplates
+        { 1114136, 917147, 4, 4, 8, 4, 2 },   // Pyreforged Sabatons
+        { 1114592, 917184, 4, 1, 16, 0, 2 },   // Pyre Cloak
+        { 1115048, 917221, 4, 0, 2, 0, 2 },   // Pyre Pendant
+        { 1115504, 917258, 4, 0, 11, 0, 2 },   // Pyre Band
+        { 1115960, 917295, 4, 0, 12, 0, 2 },   // Pyre Charm
+        { 1116416, 917332, 4, 6, 14, 0, 2 },   // Pyre Bulwark
+        { 1116872, 917369, 4, 0, 23, 0, 2 },   // Pyre Tome
+        { 1117328, 917406, 2, 7, 13, 0, 2 },   // Pyre Blade
+        { 1117784, 917443, 2, 4, 13, 0, 2 },   // Pyre Mace
+        { 1118240, 917480, 2, 0, 13, 0, 2 },   // Pyre Axe
+        { 1118696, 917517, 2, 15, 13, 0, 2 },   // Pyre Dagger
+        { 1119152, 917554, 2, 13, 21, 0, 2 },   // Pyre Claw
+        { 1119608, 917591, 2, 8, 17, 0, 2 },   // Pyre Greatsword
+        { 1120064, 917628, 2, 5, 17, 0, 2 },   // Pyre Maul
+        { 1120520, 917665, 2, 1, 17, 0, 2 },   // Pyre Greataxe
+        { 1120976, 917702, 2, 10, 17, 0, 2 },   // Pyre Staff
+        { 1121432, 917739, 2, 6, 17, 0, 2 },   // Pyre Halberd
+        { 1121888, 917776, 2, 2, 15, 0, 2 },   // Pyre Longbow
+        { 1122344, 917813, 2, 3, 26, 0, 2 },   // Pyre Rifle
+        { 1122800, 917850, 2, 19, 26, 0, 2 },   // Pyre Wand
     };
 
     // The modifiers (tools/scaling/firepit_gear.py MODIFIERS): an enchantment, the roles it is for
@@ -199,6 +252,11 @@ namespace FirepitGear
         { 40042, 8, 1, false },   // Darkmoon Vengeance
     };
 
+    inline uint32 ItemLevelOf(uint32 tier)
+    {
+        return FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP;
+    }
+
     // The tier of an item level: the lowest at or above it (the last if none).
     inline uint32 TierAtLeast(uint32 itemLevel)
     {
@@ -206,6 +264,16 @@ namespace FirepitGear
             return 0;
         uint32 tier = (itemLevel - FIRST_ITEM_LEVEL + ITEM_LEVEL_STEP - 1) / ITEM_LEVEL_STEP;
         return tier < TIERS ? tier : TIERS - 1;
+    }
+
+    inline uint32 EntryOf(Piece const& piece, uint32 tier, uint32 layout)
+    {
+        return piece.First + tier * LAYOUTS + layout;
+    }
+
+    inline uint32 SetEntryOf(uint32 set, uint32 slot, uint32 tier, uint32 layout)
+    {
+        return SET2_FIRST + ((set * SET_PIECES + slot) * TIERS + tier) * LAYOUTS + layout;
     }
 }
 

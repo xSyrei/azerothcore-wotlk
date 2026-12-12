@@ -17,8 +17,9 @@
 
 // The Fireforged bonus effects (The Firepit Ignites; tools/scaling/firepit_effects.py, fireforged_effects.h): an Epic
 // Fireforged piece's one effect, an equip spell its enchantment puts on the Hero.
-// - Its values scale with the piece's own item level: L = clamp(item level / 90, 0.25, 2.0), P = 225 L spell power,
-//   A = 335 L attack power, R = 160 L rating (the equip aura's amounts set here, from the aura's item).
+// - Its values scale with the piece's own item level: L = clamp(item level / 90, 0.25, 2.0), P = 150 L spell power,
+//   A = 225 L attack power, R = 160 L rating, Q = 64 L critical strike or haste rating (the equip aura's amounts set
+//   here, from the aura's item).
 // - Percentage effects (direct heals, heals over time, melee abilities, auto-attacks, direct spells, ranged
 //   abilities, spells over time) raise those hits here.
 // - The minor effects (every Firepit and Emberforge Cache piece's, a steady stat): the same equip spell at
@@ -72,9 +73,10 @@ namespace
         float L = Scale(itemLevel);
         switch (value.Kind)
         {
-            case 'P': return int32(std::lround(std::round(225.0f * L) * value.Multiplier));
-            case 'A': return int32(std::lround(std::round(335.0f * L) * value.Multiplier));
+            case 'P': return int32(std::lround(std::round(150.0f * L) * value.Multiplier));
+            case 'A': return int32(std::lround(std::round(225.0f * L) * value.Multiplier));
             case 'R': return int32(std::lround(std::round(160.0f * L) * value.Multiplier));
+            case 'Q': return int32(std::lround(std::round(64.0f * L) * value.Multiplier));
             case 'L': return int32(std::lround(L * value.Multiplier));
             default: return int32(std::lround(value.Multiplier));
         }
@@ -89,7 +91,7 @@ namespace
         for (uint8 slot = PROP_ENCHANTMENT_SLOT_0; slot < MAX_ENCHANTMENT_SLOT; ++slot)
         {
             uint32 enchant = item->GetEnchantmentId(EnchantmentSlot(slot));
-            if (enchant >= MINOR_ENCHANT_FIRST && Fireforged::EffectOfEnchant(enchant) == effect)
+            if (Fireforged::IsMinorEnchant(enchant) && Fireforged::EffectOfEnchant(enchant) == effect)
                 return true;
         }
         return false;
@@ -348,12 +350,35 @@ namespace Fireforged
         return std::min<uint32>(ENCHANT_TIERS - 1, (above + ENCHANT_LEVEL_STEP / 2) / ENCHANT_LEVEL_STEP);
     }
 
+    // The enchantment blocks: the first version's (OLD_ENCHANT_TIERS an effect) and the new ones (ENCHANT_TIERS).
+    struct Block
+    {
+        uint32 First;
+        uint32 Tiers;
+        bool Minor;
+    };
+    constexpr Block BLOCKS[] = { { ENCHANT_FIRST, OLD_ENCHANT_TIERS, false },
+        { MINOR_ENCHANT_FIRST, OLD_ENCHANT_TIERS, true }, { ENCHANT2_FIRST, ENCHANT_TIERS, false },
+        { MINOR2_FIRST, ENCHANT_TIERS, true } };
+
+    Block const* BlockOf(uint32 enchant)
+    {
+        for (Block const& block : BLOCKS)
+            if (enchant >= block.First && enchant < block.First + EFFECT_COUNT * block.Tiers)
+                return &block;
+        return nullptr;
+    }
+
     int32 EffectOfEnchant(uint32 enchant)
     {
-        uint32 first = enchant >= MINOR_ENCHANT_FIRST ? MINOR_ENCHANT_FIRST : ENCHANT_FIRST;
-        if (enchant < first || enchant >= first + EFFECT_COUNT * ENCHANT_TIERS)
-            return -1;
-        return int32((enchant - first) / ENCHANT_TIERS);
+        Block const* block = BlockOf(enchant);
+        return block ? int32((enchant - block->First) / block->Tiers) : -1;
+    }
+
+    bool IsMinorEnchant(uint32 enchant)
+    {
+        Block const* block = BlockOf(enchant);
+        return block && block->Minor;
     }
 
     uint32 RollEffect(Player* player, uint8 role, bool caster, uint32 tier, bool minor, int32 except)
@@ -406,7 +431,7 @@ namespace Fireforged
         if (eligible.empty())
             return 0;
         tier = std::min<uint32>(tier, ENCHANT_TIERS - 1);
-        return (minor ? MINOR_ENCHANT_FIRST : ENCHANT_FIRST)
+        return (minor ? MINOR2_FIRST : ENCHANT2_FIRST)
             + eligible[urand(0, uint32(eligible.size()) - 1)] * ENCHANT_TIERS + tier;
     }
 }

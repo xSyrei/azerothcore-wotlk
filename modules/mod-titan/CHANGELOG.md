@@ -2,13 +2,28 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-12: Heals cost more mana, a smoother Glacial Storm
+## 2026-12-12: Firepit gear pass, heals cost more mana, a smoother Glacial Storm
 
+- **Firepit gear pass:** Fireforged gear gives less raw power, so stacked crit and haste no longer run away. A
+  piece's bonus effect at item level 120: spell power +300 → +200, attack power +447 → +300, crit and haste
+  rating +213 → +85 (a minor effect +71 → +30), armor penetration about a third lower, attack speed 2% → 1%. A
+  piece's own stats are about 15% lower. This applies to the gear you already have.
+- **Sockets and socket bonuses:** Epic Firepit gear can now drop with a socket (1 in 3), sometimes two (1 in 10), in
+  red, yellow and blue instead of only red. A head's first socket is a meta socket. Every socketed piece has a socket
+  bonus by its armor: cloth spell power, leather and mail attack power, plate and everything else stamina, growing
+  with item level.
+- **Titanforged, reworked:** instead of a prismatic socket, a Titanforged piece has one of its stats, chosen at
+  random, raised by 35%, shown in green in the tooltip. Now and then (1 in 7) it rolls a third socket. Titanforged
+  pieces you already own stay as they are.
+- **The Depths end at wave 210:** clearing wave 210 conquers the Depths and ends the run as cleared. Tier II spoils
+  now climb from item level 120 at wave 105 to 180 at wave 210.
+- **`.firepit gear` and `.firepit tierset`** now give item level 180 by default (12-180), with two sockets per piece
+  (`titan`: three).
 - **`.teleport` for everyone:** `.teleport <city>` takes you to Orgrimmar, Thunder Bluff, Undercity, Silvermoon,
   Stormwind, Ironforge, Darnassus, the Exodar, Shattrath or Dalaran (short names work: `.tele org`, `.tele dal`). Out
   of combat, and not from a battleground or arena.
 - **The Firepit's new window:** the queue now has a tab for each tier: **Tier I, the Arena** (waves 1-105) and
-  **Tier II, the Depths** (106 on, opened once you clear wave 105). Each shows its own rules, rewards, your records
+  **Tier II, the Depths** (106-210, opened once you clear wave 105). Each shows its own rules, rewards, your records
   for that tier and how far into it you are; the Depths start from wave 110. The wave tracker shows the tier, five
   pips counting down to the next boss (and whether it's a major), the enemy forces as icons with counts, and your best
   for the tier.

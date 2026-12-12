@@ -1,11 +1,11 @@
 -- Emberforge Firepit: the Firepit's queue (a tab of the group finder, beside Dungeons and Player vs. Player: see
--- Emberforge_Journal/MicroMenu.lua) with a page for each tier (Tier I, the Arena, waves 1 to 105; Tier II, the
--- Depths, 106 on) and the tier's leaderboards (runs, every Hero of each named), the wave tracker on the right during a
--- run (the tier, the wave, its time on a bar, the pips to the next boss, enemies alive, Heroes standing, the enemy
--- forces, your best, the run's news), and the recap when the run ends: the run in big numbers, who stood out, and a
--- row for each Hero, sortable by any column, with a button that shares the result in group chat. /firepit opens the
--- last recap again. Inside the Firepit, the minimap's dungeon finder eye shows, as in any dungeon: its menu takes you
--- out; and the Firepit's music plays (PressurePoint.mp3, over the zone's).
+-- Emberforge_Journal/MicroMenu.lua) with a page for each tier (Tier I, the Arena, waves 1 to 105; Tier II, the Depths,
+-- 106 to 210) and the tier's leaderboards (runs, every Hero of each named), the wave tracker on the right during a run
+-- (the tier, the wave, its time on a bar, the pips to the next boss, enemies alive, Heroes standing, the enemy forces,
+-- your best, the run's news), and the recap when the run ends: the run in big numbers, who stood out, and a row for
+-- each Hero, sortable by any column, with a button that shares the result in group chat. /firepit opens the last recap
+-- again. Inside the Firepit, the minimap's dungeon finder eye shows, as in any dungeon: its menu takes you out; and the
+-- Firepit's music plays (PressurePoint.mp3, over the zone's).
 --
 -- The server (mod-titan, src/firepit.cpp) talks in addon whispers to the player, prefix EFFP:
 --   X,<affix name>,... the world affixes active now
@@ -146,9 +146,9 @@ local function Movable(frame)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 end
 
--- The tiers: the Arena (Tier I, waves 1 to 105) and, past its floor, the Depths (Tier II, 106 on). src/firepit.cpp's
--- cadence: a boss every 5th wave; a major at 45, 60, 75, 90 and 105 (IsCarnage, MajorAt), then every 10th from 120,
--- the seven in turn (MAJOR_CYCLE: Onyxia first, at 105).
+-- The tiers: the Arena (Tier I, waves 1 to 105) and, past its floor, the Depths (Tier II, 106 to 210).
+-- src/firepit.cpp's cadence: a boss every 5th wave; a major at 45, 60, 75, 90 and 105 (IsCarnage, MajorAt), then every
+-- 10th from 120, the seven in turn (MAJOR_CYCLE: Onyxia first, at 105).
 local DESCENT_WAVE = 105
 local BOSS_EVERY = 5
 local CRIMSON = { 1, 0.29, 0.23 }
@@ -890,7 +890,7 @@ end)
 
 -- The queue: the group finder's Firepit tab ------------------------------------------------------------------------
 -- A painting of the ring under a dark veil, thin bronze lines, two tabs in the header: Tier I, the Arena (waves 1 to
--- 105), and Tier II, the Depths (106 on; sealed until you clear 105). Each tier its own page: how it works, the
+-- 105), and Tier II, the Depths (106 to 210; sealed until you clear 105). Each tier its own page: how it works, the
 -- rewards and your group (a portrait a Hero, their answer under it) on the left; your records for the tier by group
 -- size, how far into it you are, the starting wave and the button on the right; the group's difficulty along the
 -- bottom. The records open the tier's leaderboards (runs, every Hero of each named) in the window's place. The art:
@@ -913,17 +913,20 @@ local TIERS = {
             { "Interface\\Icons\\INV_Chest_Plate16", "Rare Fireforged gear",
                 "Waves 15 and 30: a Rare piece for one of your weakest slots, above what you wear there." },
             { "Interface\\Icons\\INV_Sword_62", "Epic Fireforged gear",
-                "From wave 45, every 15 waves: an Epic piece with one bonus effect chosen for your role and build." },
+                "From wave 45, every 15 waves: an Epic piece with one bonus effect chosen for your role and build. " ..
+                "It may roll a socket (red, yellow or blue; a head's a meta too), sometimes two, with a socket " ..
+                "bonus." },
             { "Interface\\Icons\\INV_Misc_Gem_Variety_02", "Titanforged",
-                "A rare roll on an Epic piece: it comes with a prismatic socket for a gem of your choice." },
+                "A rare roll on an Epic piece: one of its stats 35% higher (green in its tooltip), and now and then " ..
+                "a third socket." },
         },
         go = "Enter the Firepit", goGroup = "Queue group (%d)",
         ranks = "Cleared first, by clear time; then by wave",
     },
     {
-        numeral = "II", name = "The Depths", range = "106+",
+        numeral = "II", name = "The Depths", range = "106-210",
         how = { "Enemies twice as hardy and deadly", "Affixes strike 50% harder", "No cap on the field",
-            "A major every 10th wave; Marrowgar at 120" },
+            "A major every 10th wave; the run ends at 210" },
         foot = "Your run arrives from wave 105, or starts below from 110.",
         note = "Tier set piece: 1 in 5 Epic armor spoils.",
         rewards = {
@@ -931,7 +934,8 @@ local TIERS = {
                 "Beat the boss of wave 110, 120, 130 ... and your share waits in the great chest when the run " ..
                 "ends: a piece every 10 waves down here. The wave you start on never pays out." },
             { "Interface\\Icons\\INV_Sword_62", "Firepit Tier II gear",
-                "Every spoil past wave 105 rolls its Tier II affix: the same stats, a quarter higher." },
+                "Every spoil past wave 105 rolls its Tier II affix, a quarter higher, and climbs from item " ..
+                "level 120 at wave 105 to 180 at wave 210." },
             { "Interface\\Icons\\INV_Chest_Plate16", "Firepit Tier II sets",
                 "An Epic armor spoil is, 1 time in 5, your role's set piece instead: five 8-piece sets, bonuses at "
                 .. "2, 4 and 6 pieces." },

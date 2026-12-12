@@ -31,18 +31,114 @@ end
 -- 3.3.5 has no line to insert, so it goes at the top of the second line's text (its own line once shown). Leveling
 -- Scaled gear (the Smoldering Adventurer's Cache's, items 912000-915059: tools/scaling/scaled_gear.py) gets its tag
 -- above it, in the green of "Heroic", as later expansions tag a tier piece; the Firepit's Fireforged gear
--- (916000-919773: tools/scaling/firepit_gear.py) its own, in ember, and a Titanforged piece's in gold.
+-- (tools/scaling/firepit_gear.py: the first version's block and the gear pass's) its own, in ember, and a Titanforged
+-- piece's in gold, its boosted stat's line in green.
 do
     local ITEM_LEVEL_COLOR = "|cffffd100"
     local TAG_COLOR = "|cff1eff00"
-    -- A Fireforged piece's Titanforged template: its own + FIREFORGED_TITAN (src/firepit_gear.h TITAN_OFFSET).
+    local BOOST_COLOR = "|cff1eff00"
+    -- BEGIN firepit_gear.py: generated, do not edit
     local FIREFORGED_FIRST, FIREFORGED_TITAN, FIREFORGED_LAST = 916000, 1887, 919773
-    -- Firepit Tier II's tier sets (src/firepit_gear.h TIER_SET_FIRST) and its suffixes (TIER2_SUFFIX).
-    local TIER_SET_FIRST, TIER_SET_LAST = 1040000, 1041479
-    local TIER2_SUFFIX_FIRST, TIER2_SUFFIX_LAST = 22100, 22108
+    local RARE_FIRST, RARE_LAST = 930000, 931886
+    local NEW_FIRST, NEW_LAST = 1100000, 1123255
+    local TIER_SET_RANGES = { { 1040000, 1041479 }, { 1130000, 1148239 } }
+    local TIER2_SUFFIXES = { { 22100, 22112 }, { 22300, 22399 } }
+    local TITAN_SUFFIXES = { { 22200, 22299 }, { 22300, 22399 } }
+    -- A Titanforged suffix's boosted stat (its tooltip line in green).
+    local TITAN_STAT = {
+        [22200] = "Strength",
+        [22201] = "Stamina",
+        [22203] = "Agility",
+        [22204] = "Stamina",
+        [22206] = "Stamina",
+        [22207] = "Intellect",
+        [22209] = "Intellect",
+        [22210] = "Spirit",
+        [22211] = "Stamina",
+        [22212] = "Agility",
+        [22213] = "Strength",
+        [22214] = "Stamina",
+        [22215] = "Stamina",
+        [22216] = "Intellect",
+        [22217] = "Spell Power",
+        [22218] = "Stamina",
+        [22219] = "Intellect",
+        [22220] = "Mana Per 5 sec.",
+        [22221] = "Strength",
+        [22222] = "Stamina",
+        [22223] = "Defense Rating",
+        [22224] = "Attack Power",
+        [22225] = "Agility",
+        [22226] = "Stamina",
+        [22227] = "Agility",
+        [22228] = "Stamina",
+        [22229] = "Hit Chance",
+        [22230] = "Strength",
+        [22231] = "Stamina",
+        [22232] = "Hit Chance",
+        [22233] = "Stamina",
+        [22234] = "Intellect",
+        [22235] = "Hit Chance",
+        [22236] = "Attack Power",
+        [22237] = "Stamina",
+        [22238] = "Hit Chance",
+        [22300] = "Strength",
+        [22301] = "Stamina",
+        [22303] = "Agility",
+        [22304] = "Stamina",
+        [22306] = "Stamina",
+        [22307] = "Intellect",
+        [22309] = "Intellect",
+        [22310] = "Spirit",
+        [22311] = "Stamina",
+        [22312] = "Agility",
+        [22313] = "Strength",
+        [22314] = "Stamina",
+        [22315] = "Stamina",
+        [22316] = "Intellect",
+        [22317] = "Spell Power",
+        [22318] = "Stamina",
+        [22319] = "Intellect",
+        [22320] = "Mana Per 5 sec.",
+        [22321] = "Strength",
+        [22322] = "Stamina",
+        [22323] = "Defense Rating",
+        [22324] = "Attack Power",
+        [22325] = "Agility",
+        [22326] = "Stamina",
+        [22327] = "Agility",
+        [22328] = "Stamina",
+        [22329] = "Hit Chance",
+        [22330] = "Strength",
+        [22331] = "Stamina",
+        [22332] = "Hit Chance",
+        [22333] = "Stamina",
+        [22334] = "Intellect",
+        [22335] = "Hit Chance",
+        [22336] = "Attack Power",
+        [22337] = "Stamina",
+        [22338] = "Hit Chance",
+    }
+    -- END firepit_gear.py
     local TAGS = {
         { first = 912000, last = 915059, text = "Leveling Scaled", color = TAG_COLOR },
     }
+    local function InRanges(value, ranges)
+        if not value then
+            return false
+        end
+        for _, range in ipairs(ranges) do
+            if value >= range[1] and value <= range[2] then
+                return true
+            end
+        end
+        return false
+    end
+    -- An item link's random suffix (positive), or nil.
+    local function SuffixOf(link)
+        local suffix = tonumber(link:match("item:%d+:%-?%d+:%-?%d+:%-?%d+:%-?%d+:%-?%d+:(%-?%d+)"))
+        return suffix and suffix < 0 and -suffix or nil
+    end
     local function Tag(link)
         local id = tonumber(link:match("item:(%d+)"))
         for _, tag in ipairs(TAGS) do
@@ -50,16 +146,37 @@ do
                 return tag.color .. tag.text .. "|r\n"
             end
         end
-        -- Firepit Tier II: a tier set piece, or a piece with a Tier II suffix (a quarter more stats).
-        local suffix = tonumber(link:match("item:%d+:%-?%d+:%-?%d+:%-?%d+:%-?%d+:%-?%d+:(%-?%d+)"))
-        local tier2 = (id and id >= TIER_SET_FIRST and id <= TIER_SET_LAST)
-            or (suffix and -suffix >= TIER2_SUFFIX_FIRST and -suffix <= TIER2_SUFFIX_LAST)
+        -- Firepit Tier II: a tier set piece, or a piece with a Tier II suffix (more stats).
+        local suffix = SuffixOf(link)
+        local tier2 = InRanges(id, TIER_SET_RANGES) or InRanges(suffix, TIER2_SUFFIXES)
         local tier2Tag = tier2 and "|cffff4020Firepit Tier II|r\n" or ""
-        if id and id >= FIREFORGED_FIRST and id <= FIREFORGED_LAST then
-            local titan = id >= FIREFORGED_FIRST + FIREFORGED_TITAN
-            return tier2Tag .. (titan and "|cffffcc33Titanforged Fireforged|r\n" or "|cffff7f2aFireforged|r\n")
+        local fireforged = id and ((id >= FIREFORGED_FIRST and id <= FIREFORGED_LAST)
+            or (id >= RARE_FIRST and id <= RARE_LAST) or (id >= NEW_FIRST and id <= NEW_LAST))
+        if fireforged or InRanges(id, TIER_SET_RANGES) then
+            local titan = InRanges(suffix, TITAN_SUFFIXES)
+                or (id >= FIREFORGED_FIRST + FIREFORGED_TITAN and id <= FIREFORGED_LAST)
+            if titan then
+                return tier2Tag .. "|cffffcc33Titanforged Fireforged|r\n"
+            end
+            return tier2Tag .. (fireforged and "|cffff7f2aFireforged|r\n" or "")
         end
         return tier2Tag
+    end
+    -- A Titanforged piece's boosted stat: its "+N Stat" line in green.
+    local function PaintBoost(tooltip, link)
+        local stat = TITAN_STAT[SuffixOf(link) or 0]
+        if not stat then
+            return
+        end
+        local name = tooltip:GetName()
+        for i = 2, tooltip:NumLines() do
+            local line = _G[name .. "TextLeft" .. i]
+            local text = line and line:GetText()
+            if text and text:match("^%+%d+%%? " .. stat:gsub("%.", "%%.") .. "$") then
+                line:SetText(BOOST_COLOR .. text .. "|r")
+                return
+            end
+        end
     end
     local function AddItemLevel(tooltip)
         if tooltip.emberforgeItemLevel then
@@ -78,6 +195,7 @@ do
         local text = line:GetText()
         line:SetText(Tag(link) .. ITEM_LEVEL_COLOR .. "Item Level " .. itemLevel .. "|r"
             .. (text and ("\n" .. text) or ""))
+        PaintBoost(tooltip, link)
         tooltip:Show()
     end
     for _, name in ipairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2",

@@ -9,8 +9,11 @@ namespace FireforgedEffects
     constexpr uint32 EQUIP_SPELL_FIRST = 93500, BUFF_FIRST = 93560;
     constexpr uint32 STRIKE_SPELL = 93595, ENCHANT_FIRST = 40100;
     constexpr uint32 MINOR_ENCHANT_FIRST = 43000;
+    // The first version's blocks (37 tiers) above; new pieces' (ENCHANT_TIERS) these.
+    constexpr uint32 OLD_ENCHANT_TIERS = 37;
+    constexpr uint32 ENCHANT2_FIRST = 50000, MINOR2_FIRST = 54000;
     constexpr float MINOR_SHARE = 0.35f;
-    constexpr uint32 ENCHANT_FIRST_LEVEL = 12, ENCHANT_LEVEL_STEP = 3, ENCHANT_TIERS = 37;
+    constexpr uint32 ENCHANT_FIRST_LEVEL = 12, ENCHANT_LEVEL_STEP = 3, ENCHANT_TIERS = 57;
     enum Pool : uint8 { POOL_TANK = 1, POOL_HEALER = 2, POOL_MELEE = 4, POOL_RANGED = 8, POOL_HYBRID = 16 };
     enum Need : uint16
     {
@@ -58,7 +61,8 @@ namespace FireforgedEffects
         SPECIAL_RANGED_ABILITY = 11,
         SPECIAL_PERIODIC_SPELL = 12,
     };
-    // A value: its kind (P spell power, A attack power, R rating, L the 200 x L bursts, C a constant) and
+    // A value: its kind (P spell power, A attack power, R rating, Q crit/haste rating, L the L bursts, C a
+    // constant) and
     // its multiplier.
     struct Value
     {
@@ -94,44 +98,44 @@ namespace FireforgedEffects
         { 93511, 93565, 1, 0, 2, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'R', 2.5f }, { 'C', 0.0f } } },   // Lasting Stand
         { 93512, 0, 2, 0, 0, 0, 0.0f, { { 'P', 1.0f }, { 'P', 1.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Radiant Wisdom
         { 93513, 0, 2, 8, 0, 0, 0.0f, { { 'R', 0.2f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Measured Recovery
-        { 93514, 0, 2, 64, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Healing Focus
-        { 93515, 0, 2, 64, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Quickened Prayer
+        { 93514, 0, 2, 64, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Healing Focus
+        { 93515, 0, 2, 64, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Quickened Prayer
         { 93516, 0, 2, 64, 0, 6, 2.0f, { { 'C', 2.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Gentle Remedy
         { 93517, 0, 2, 64, 0, 7, 2.0f, { { 'C', 2.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Renewing Touch
         { 93518, 93566, 2, 64, 7, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'P', 2.5f }, { 'P', 2.5f } } },   // Mender's Insight
-        { 93519, 93567, 2, 64, 7, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'R', 2.5f }, { 'C', 0.0f } } },   // Healing Rhythm
-        { 93520, 93568, 2, 64, 7, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'R', 2.5f }, { 'C', 0.0f } } },   // Bright Benediction
+        { 93519, 93567, 2, 64, 7, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'Q', 2.5f }, { 'C', 0.0f } } },   // Healing Rhythm
+        { 93520, 93568, 2, 64, 7, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'Q', 2.5f }, { 'C', 0.0f } } },   // Bright Benediction
         { 93521, 93569, 2, 64, 7, 3, 1.5f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'C', 1.0f }, { 'C', 0.0f } } },   // Protective Grace
         { 93522, 0, 2, 72, 7, 4, 1.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Restorative Clarity
         { 93523, 93570, 2, 64, 8, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'P', 0.75f }, { 'P', 0.75f } } },   // Emergency Response
         { 93524, 0, 4, 0, 0, 0, 0.0f, { { 'A', 1.0f }, { 'A', 1.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Veteran's Edge
-        { 93525, 0, 4, 0, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Keen Blades
-        { 93526, 0, 4, 0, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Swift Hands
-        { 93527, 0, 4, 512, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Piercing Force
+        { 93525, 0, 4, 0, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Keen Blades
+        { 93526, 0, 4, 0, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Swift Hands
+        { 93527, 0, 4, 512, 0, 0, 0.0f, { { 'R', 0.67f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Piercing Force
         { 93528, 0, 4, 0, 0, 8, 2.0f, { { 'C', 2.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Focused Strikes
         { 93529, 0, 4, 0, 0, 9, 3.0f, { { 'C', 3.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Finely Honed
         { 93530, 93571, 4, 0, 4, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'A', 2.5f }, { 'A', 2.5f } } },   // Bloodrush
-        { 93531, 93572, 4, 0, 4, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'R', 2.5f }, { 'C', 0.0f } } },   // Relentless Tempo
-        { 93532, 93573, 4, 0, 4, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'L', 200.0f }, { 'C', 0.0f } } },   // Deadly Opening
-        { 93533, 93574, 4, 0, 4, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'R', 2.5f }, { 'C', 0.0f } } },   // Combat Readiness
+        { 93531, 93572, 4, 0, 4, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'Q', 2.5f }, { 'C', 0.0f } } },   // Relentless Tempo
+        { 93532, 93573, 4, 0, 4, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'L', 80.0f }, { 'C', 0.0f } } },   // Deadly Opening
+        { 93533, 93574, 4, 0, 4, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'Q', 2.5f }, { 'C', 0.0f } } },   // Combat Readiness
         { 93534, 0, 4, 0, 4, 5, 1.5f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Thundering Strike
-        { 93535, 0, 4, 16, 0, 0, 0.0f, { { 'C', 15.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Endless Motion
+        { 93535, 0, 4, 16, 0, 0, 0.0f, { { 'C', 10.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Endless Motion
         { 93536, 0, 8, 128, 0, 0, 0.0f, { { 'P', 1.0f }, { 'P', 1.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Arcane Power
         { 93537, 0, 8, 256, 0, 0, 0.0f, { { 'A', 1.0f }, { 'A', 1.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Marksman Power
-        { 93538, 0, 8, 0, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Far-Sight
-        { 93539, 0, 8, 128, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Swift Casting
-        { 93540, 0, 8, 256, 0, 0, 0.0f, { { 'C', 2.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Steady Aim
+        { 93538, 0, 8, 0, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Far-Sight
+        { 93539, 0, 8, 128, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Swift Casting
+        { 93540, 0, 8, 256, 0, 0, 0.0f, { { 'C', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Steady Aim
         { 93541, 0, 8, 128, 0, 10, 2.0f, { { 'C', 2.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Spellweaver's Focus
         { 93542, 0, 8, 256, 0, 11, 2.0f, { { 'C', 2.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Hunter's Precision
         { 93543, 93575, 8, 128, 5, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'P', 2.5f }, { 'P', 2.5f } } },   // Arcane Surge
         { 93544, 93576, 8, 256, 6, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'A', 2.5f }, { 'A', 2.5f } } },   // Trueflight
-        { 93545, 93577, 8, 256, 6, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'R', 2.5f }, { 'C', 0.0f } } },   // Focused Volley
-        { 93546, 93578, 8, 128, 5, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'L', 200.0f }, { 'C', 0.0f } } },   // Emberflash
+        { 93545, 93577, 8, 256, 6, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'Q', 2.5f }, { 'C', 0.0f } } },   // Focused Volley
+        { 93546, 93578, 8, 128, 5, 0, 0.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'L', 80.0f }, { 'C', 0.0f } } },   // Emberflash
         { 93547, 0, 8, 128, 0, 12, 2.0f, { { 'C', 2.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Lasting Affliction
         { 93548, 0, 16, 2048, 0, 0, 0.0f, { { 'P', 1.0f }, { 'P', 1.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Adaptive Potency
         { 93549, 0, 16, 4096, 0, 0, 0.0f, { { 'A', 1.0f }, { 'A', 1.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Adaptive Potency
-        { 93550, 0, 16, 0, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Keen Instinct
-        { 93551, 0, 16, 0, 0, 0, 0.0f, { { 'R', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Quickening
+        { 93550, 0, 16, 0, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Keen Instinct
+        { 93551, 0, 16, 0, 0, 0, 0.0f, { { 'Q', 1.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Quickening
         { 93552, 93579, 16, 0, 1, 2, 1.0f, { { 'C', 0.0f }, { 'C', 0.0f } }, { { 'C', 1.0f }, { 'C', 0.0f } } },   // Steady Vitality
         { 93553, 0, 16, 8, 0, 0, 0.0f, { { 'C', 5.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Arcane Reserve
         { 93554, 0, 16, 32, 0, 0, 0.0f, { { 'C', 8.0f }, { 'C', 0.0f } }, { { 'C', 0.0f }, { 'C', 0.0f } } },   // Relentless Flow

@@ -35,6 +35,9 @@ namespace Fireforged
 
     // The effect an enchantment is (a bonus effect's or a minor's), else -1.
     int32 EffectOfEnchant(uint32 enchant);
+
+    // The enchantment is a minor effect's (the first version's block or the new one).
+    bool IsMinorEnchant(uint32 enchant);
 }
 
 #endif

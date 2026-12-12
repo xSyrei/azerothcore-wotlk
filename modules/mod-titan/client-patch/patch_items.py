@@ -98,7 +98,12 @@ def main():
         for level in range(1, dungeon['levels'] + 1):
             scaled.append((dungeon['first'] + index * dungeon['levels'] + level - 1, *look))
     # Fireforged gear, the Firepit's spoils (tools/scaling/firepit_gear.py): its templates, Titanforged's too.
-    scaled += [tuple(row) for row in json.loads((HERE / 'firepit_gear.json').read_text())['items']]
+    firepit = json.loads((HERE / 'firepit_gear.json').read_text())
+    scaled += [tuple(row) for row in firepit['items']]
+    # Its second version's blocks: count templates from first (each tier's socket layouts, the server making all
+    # but layout 0 at start-up) that all look alike.
+    for first, count, *look in firepit['blocks']:
+        scaled += [(first + i, *look) for i in range(count)]
     items = Dbc(source / 'Item.dbc', ITEM_FIELDS)
     for row in ITEMS + scaled:
         items.rows[row[0]] = tuple(v & 0xFFFFFFFF for v in row)
@@ -108,7 +113,7 @@ def main():
     # Firepit Tier II's tier sets (tools/scaling/firepit_gear.py): the set's name, its pieces (the tooltip lists them)
     # and its 2, 4 and 6 piece bonuses' spells (patch_tier_sets.py).
     sets = Dbc(source / 'ItemSet.dbc', ITEM_SET_FIELDS)
-    tier_sets = json.loads((HERE / 'firepit_gear.json').read_text())['sets']
+    tier_sets = firepit['sets']
     for set_id, name, pieces, spells, thresholds in tier_sets:
         row = [0] * ITEM_SET_FIELDS
         row[0] = set_id

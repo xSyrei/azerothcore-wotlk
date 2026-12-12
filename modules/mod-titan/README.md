@@ -1353,7 +1353,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   closes it), the Firepit addon's 16:9 window over a painting of the ring under a dark veil,
   thin bronze lines and ember-lit headers (its art from `client-patch/build_firepit_art.py`: `Background.blp` from
   `icons/ui/FirepitBackground.png`, `Chrome.blp` the veil and lines drawn at the addon's layout, the button). Two
-  tabs in its header: **Tier I, the Arena** (waves 1-105) and **Tier II, the Depths** (106 on: sealed, saying why,
+  tabs in its header: **Tier I, the Arena** (waves 1-105) and **Tier II, the Depths** (106-210: sealed, saying why,
   until the Hero has cleared 105; the painting tinted crimson). The window opens on the tier last played
   (`EmberforgeFirepitTier`). Each tier its own page: on the left its rules, its potential rewards (the Depths: their
   spoils, Tier II gear, the tier sets, Marrowgar's mount) and the group (a slot a member: portrait, level, answer); on
@@ -1553,12 +1553,28 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   entries and kills, Carnage's last 30 sec, and a wipe.
 - **Fireforged gear, reforged** (The Firepit Ignites): Rare templates (930000 on, `RARE_OFFSET`) for waves 15 and 30,
   Epic from 45 (`EPIC_FROM`) with one bonus effect (`RollEffect`: the role's pool and the Hybrid pool, filtered by the
-  build's needs: block, parry, shield, mana, Energy, healing, spells, a ranged weapon); Titanforged is Epic with a
-  prismatic socket (its doubled suffixes kept for old pieces). The 58 effects live in `tools/scaling/firepit_effects.py`
-  (the client spells 93500-93595 through patch_runes.py, the enchantments 40100 on, one per effect and tier with its
-  numbers, through firepit_gear.py, and `src/fireforged_effects.h`); `src/fireforged.cpp` sets the equip auras from the
-  piece's item level (L = clamp(item level / 90, 0.25, 2), P 225 L, A 335 L, R 160 L), raises the percentage effects'
-  hits and runs the procs (15%, 30 sec apart, a roll a cast).
+  build's needs: block, parry, shield, mana, Energy, healing, spells, a ranged weapon); Titanforged is an Epic whose
+  suffix raises one of its stats by 35% (the old prismatic-socket, doubled-stat pieces are kept as they are). The 58
+  effects live in `tools/scaling/firepit_effects.py` (the client spells 93500-93595 through patch_runes.py, the
+  enchantments one per effect and tier with its numbers, through firepit_gear.py: 40100 and 43000 on for the first
+  version's 37 tiers, 50000 and 54000 on for the 57 of item levels 12-180; and `src/fireforged_effects.h`);
+  `src/fireforged.cpp` sets the equip auras from the piece's item level (L = clamp(item level / 90, 0.25, 2), P 150 L,
+  A 225 L, R 160 L, crit and haste ratings Q 64 L; a minor effect a third), raises the percentage effects' hits and
+  runs the procs (15%, 30 sec apart, a roll a cast). At item level 120: +200 spell power, +300 attack power, +85 crit
+  or haste rating.
+- **Firepit gear, second version** (the gear pass): `firepit_gear.py` writes a new block of templates from 1100000
+  (`NEW_FIRST`; a piece's is `First + tier x 8 + layout`, 57 tiers, item level 12-180) and the tier sets' from
+  1130000 (`SET2_FIRST`). Layout 0 (no socket) is in item_template; the worldserver copies it at start-up into
+  layouts 1-7 (`titan_firepit_gear`, `LAYOUT_COLORS`): one socket red, yellow or blue; two of them; three; a head's
+  first socket is a meta socket. Each copy gets a socket bonus by the piece's armor (`Piece::Bonus`, `SET_BONUS`):
+  cloth spell power, leather and mail attack power, plate and the rest stamina, by item level and sockets
+  (SpellItemEnchantment 58000 on, `SocketBonusOf`). An Epic spoil has one socket 1 time in 3, two 1 time in 10, a
+  Titanforged one three 1 time in 7 (`RollSockets`). Stats: the Firepit's own mixes (`FIRE_SUFFIX`, 22400 on: the
+  Leveling Scaled mixes x0.85), Tier II's (`TIER2_SUFFIX`, 22100 on: those x1.25), Titanforged's (22200 on for Tier I,
+  22300 for Tier II: three per mix, one stat x1.35, which Emberforge_Resources paints green in the tooltip).
+  `titan_firepit_suffixes.sql` (characters DB) moves existing Tier I pieces onto the trimmed mixes. The client's
+  Item.dbc rows come from `firepit_gear.json`'s `blocks` (patch_items.py), the suffixes and socket bonuses through
+  patch_scaled_gear.py.
 - **Kill Your Hundred** (wave 100: `HUNDRED_*`, `HundredBoss`, `HundredFell`, `HundredStatus`): no major, a
   hundred of the roster's enemies (each at half the wave's health) and three of the ladder's bosses (the ladder's of
   waves 100, 95 and 85): the first as the wave opens, the second as a third of the Hundred fall, the third at two
@@ -1650,7 +1666,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   counts as a dungeon piece of their level), at least a dungeon piece of their level's (level + 20), plus 9 or 12% if
   more, rounded up to a tier (12-120, every 3: 37 templates a piece, epic, soulbound, required level 10), but at most
   their level + 30, 3 more for each 15 waves past the 15th (`FIREFORGED_CAP_*`): the spoils follow the Hero's level,
-  never an endless climb; the slots still under that cap are chosen first. Its stats: a random suffix of their role's
+  never an endless climb; the slots still under that cap are chosen first. Tier I's spoils stop at item level 120;
+  Tier II's climb from 120 at wave 105 to 180 at wave 210 (`CapAt`), 6 more on the level cap per spoils wave.
+  Its stats: a random suffix of their role's
   stat mixes (tank strength/stamina/defense or agility; melee strength or agility; ranged spell power or attack power;
   healer spell power or mp5; by their role and strongest stat), sized by the core from the item level. **Hit Chance**:
   melee and ranged damage dealers' spoils from item level 40 may take a Precision mix instead (Falcon, Wolf, Seer, Hawk:
@@ -1786,11 +1804,12 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Anyone**: `.firepit gear <mix> [item level] [titan]` gives the player a whole Fireforged set with that stat mix
   (`.additem` rolls any of the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate,
   greatsword), tank/champion (plate, sword and shield), elder, eagle, monkey, hunt, bear; its armor, cloak, neck, two
-  rings, two trinkets and weapons, at item level 120 unless given. `titan`: Titanforged pieces; `affixed` (either
+  rings, two trinkets and weapons, at item level 180 unless given (12-180; past 120 with Tier II stats), two sockets
+  each (`titan`: three). `titan`: Titanforged pieces; `affixed` (either
   order): every piece an Epic spoil's effects, a bonus effect and a minor one (`Fireforged::RollEffect`, from the
   kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
 - **Anyone**: `.firepit tierset <set> [item level]` gives the player the 8 pieces of a Firepit Tier II tier set for
-  the spoil item level given (120 unless given; the pieces themselves are 130 or higher), with the set's Tier II
+  the spoil item level given (180 unless given; the pieces themselves are 130 or higher), two sockets, the set's Tier II
   stats and, as dropped ones, a bonus effect and a minor one each (the set's role's pool): contender, guard,
   scholar, medic, sniper.
 
@@ -1817,7 +1836,8 @@ Medic 6-piece in `src/tier_sets.cpp`.
 (`TIER_SET_ONE_IN`), the Hero's set piece for that slot instead: Tank Guard, Healer Medic, Melee Contender, Ranged
 Scholar (Intellect) or Sniper, with an Epic spoil's effects. Never Titanforged: its socket and higher item level
 already put it above a Titanforged piece of the item level it replaces, its set bonuses on top. **Firepit Tier II affix**: every spoil past wave 105 (the Depths)
-rolls its mix's Tier II suffix (`TIER2_SUFFIX`, 22100-22108: the same names, stats x1.25). Emberforge_Resources tags
+rolls its mix's Tier II suffix (`TIER2_SUFFIX`, 22100-22112: the same names, stats x1.25). The Depths end at wave
+210 (`FINAL_WAVE`): clearing it ends the run as cleared. Emberforge_Resources tags
 a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
 
 ### The test raid: Lord Marrowgar, supercharged (`.fpraid`)

@@ -99,6 +99,7 @@ namespace
     constexpr uint32 MAP_DEPTHS = 761;                  // the Firepit Depths: Trial of the Crusader's lower ring
                                                         // (the run past wave 105: Tier 2)
     constexpr uint32 DESCENT_WAVE = 105;                // its clear sends the run down into the Depths
+    constexpr uint32 FINAL_WAVE = 210;                  // its clear ends the run: Tier 2 conquered
     constexpr uint32 SPELL_BLAZING_WINGS = 94703;   // the Blazing Champion's Wings: clearing wave 105 teaches them
 
     bool IsFirepitMap(uint32 mapId) { return mapId == MAP_FIREPIT || mapId == MAP_DEPTHS; }
@@ -1636,16 +1637,23 @@ namespace
 // piece: the same kind as what is worn there (its armor type, its weapon kind), else their role's. Its item level: what
 // is worn there (at least a dungeon piece of their level's; an heirloom counts as one) plus FIREFORGED_MARGIN, or
 // FIREFORGED_SHARE of it if more, rounded up to a tier, but never past the cap their level and the run's depth set
-// (FIREFORGED_CAP_*): the spoils follow the Hero's level, not an endless climb on their own. Its stats: one of their
-// role's stat mixes (a caster never strength, a fighter never intellect). One spoil in TITANFORGED_IN is Titanforged:
-// every stat doubled.
+// (FIREFORGED_CAP_*) and the tier's (Tier 1's at most 120; Tier 2's climbing to 180 by its last wave, 210): the
+// spoils follow the Hero's level, not an endless climb on their own. Its stats: one of their role's stat mixes (a
+// caster never strength, a fighter never intellect), the Firepit's own (Tier 2's a quarter more). An Epic one may
+// have sockets (SOCKET_ONE_IN, SOCKETS_TWO_IN: one of the layouts for that many, red, yellow or blue; a head's first
+// a meta socket), and one in TITANFORGED_IN is Titanforged: one of its stats x 1.35 (a suffix of its own, the client
+// shows it in green), one in THIRD_SOCKET_IN of those with three sockets.
 namespace
 {
     constexpr uint32 FIREFORGED_MARGIN = 9;             // item levels (three tiers)
     constexpr float FIREFORGED_SHARE = 0.12f;
     constexpr uint32 DUNGEON_OVER_LEVEL = 20;           // a dungeon piece's item level over its level (dungeon_loot)
-    // The most a spoil may be: the Hero's level + 30 (wave 15's), 3 more for each spoils wave past it (IsLootWave).
-    constexpr uint32 FIREFORGED_CAP_OVER_LEVEL = 30, FIREFORGED_CAP_A_LOOT_WAVE = 3;
+    // The most a spoil may be: the Hero's level + 30 (wave 15's), 3 more for each spoils wave past it to 105, 6 for
+    // each in Tier 2 (IsLootWave); and never past the tier's (TierCap).
+    constexpr uint32 FIREFORGED_CAP_OVER_LEVEL = 30, FIREFORGED_CAP_A_LOOT_WAVE = 3, FIREFORGED_CAP_A_TIER2_WAVE = 6;
+    // Sockets on an Epic spoil: one in SOCKET_ONE_IN has one, one in SOCKETS_TWO_IN two (rolled first); a
+    // Titanforged one has three one time in THIRD_SOCKET_IN.
+    constexpr uint32 SOCKET_ONE_IN = 3, SOCKETS_TWO_IN = 10, THIRD_SOCKET_IN = 7;
     constexpr uint32 WEAKEST_SLOTS = 3;                 // the spoil's slot is one of the Hero's this many weakest
     constexpr uint32 TITANFORGED_IN = 200;
     constexpr uint32 TIER_SET_ONE_IN = 5;               // an Epic armor spoil: its tier set piece instead
@@ -1894,6 +1902,47 @@ namespace
         return Fireforged::RollEffect(player, uint8(profile.role), caster, tier, minor, except);
     }
 
+    // The most a spoil may be at the wave: the Hero's level and the run's depth (FIREFORGED_CAP_*), and the tier's:
+    // Tier 1 at most TIER1_MAX_ITEM_LEVEL, Tier 2 climbing from it to MAX_ITEM_LEVEL by FINAL_WAVE.
+    uint32 CapAt(Player* player, uint32 wave)
+    {
+        uint32 const all = LootWavesTo(wave), tier1 = std::min(all, LootWavesTo(DESCENT_WAVE));
+        uint32 const byLevel = player->GetLevel() + FIREFORGED_CAP_OVER_LEVEL
+            + FIREFORGED_CAP_A_LOOT_WAVE * (tier1 > 1 ? tier1 - 1 : 0) + FIREFORGED_CAP_A_TIER2_WAVE * (all - tier1);
+        uint32 const byTier = wave <= DESCENT_WAVE ? TIER1_MAX_ITEM_LEVEL : TIER1_MAX_ITEM_LEVEL
+            + (std::min(wave, FINAL_WAVE) - DESCENT_WAVE) * (MAX_ITEM_LEVEL - TIER1_MAX_ITEM_LEVEL)
+            / (FINAL_WAVE - DESCENT_WAVE);
+        return std::min(byLevel, byTier);
+    }
+
+    // An Epic spoil's socket roll: 0 to 2 sockets (a Titanforged one now and then 3).
+    uint32 RollSockets(bool titan)
+    {
+        if (titan && urand(1, THIRD_SOCKET_IN) == 1)
+            return 3;
+        if (urand(1, SOCKETS_TWO_IN) == 1)
+            return 2;
+        return urand(1, SOCKET_ONE_IN) == 1 ? 1 : 0;
+    }
+
+    // A layout for a socket roll (one of those for that many, at random).
+    uint32 LayoutFor(uint32 sockets)
+    {
+        std::vector<uint32> layouts;
+        for (uint32 layout = 0; layout < LAYOUTS; ++layout)
+            if (LAYOUT_ROLL[layout] == sockets)
+                layouts.push_back(layout);
+        return layouts.empty() ? 0 : layouts[urand(0, uint32(layouts.size()) - 1)];
+    }
+
+    // The suffix of a spoil: the Firepit's own stats or Tier 2's (deeper: tier2), Titanforged: one stat boosted.
+    int32 SuffixOf(Mix mix, bool tier2, bool titan)
+    {
+        if (titan)
+            return -int32((tier2 ? TITAN_TIER2_FIRST : TITAN_FIRE_FIRST) + mix * 3 + urand(0, STAT_COUNT[mix] - 1));
+        return -int32(tier2 ? TIER2_SUFFIX[mix] : FIRE_SUFFIX[mix]);
+    }
+
     // Firepit Tier II's tier sets: a Hero's by role (and, ranged, by primary stat).
     TierSet SetOf(Profile const& profile)
     {
@@ -1920,10 +1969,6 @@ namespace
         return -1;
     }
 
-    uint32 SetPieceEntry(TierSet set, uint32 slot, uint32 tier)
-    {
-        return TIER_SET_FIRST + (uint32(set) * SET_PIECES + slot) * TIERS + tier;
-    }
 
     // A Hero's spoils: a piece for each wave earned at, each in another of their weakest slots.
     std::vector<Spoil> Fireforged(Player* player, std::vector<uint32> const& waves)
@@ -1961,8 +2006,7 @@ namespace
             if (candidates.empty())
                 candidates = all;
             uint32 const wave = waves[spoils.size()];
-            uint32 const cap = player->GetLevel() + FIREFORGED_CAP_OVER_LEVEL
-                + FIREFORGED_CAP_A_LOOT_WAVE * (LootWavesTo(wave) > 1 ? LootWavesTo(wave) - 1 : 0);
+            uint32 const cap = CapAt(player, wave);
             // The weakest slots first, and among them those still under the cap (the rest cannot get better).
             Acore::Containers::RandomShuffle(candidates);
             std::stable_sort(candidates.begin(), candidates.end(), [cap](Candidate const& a, Candidate const& b)
@@ -1985,27 +2029,26 @@ namespace
                 && urand(0, uint32(mixes.size())) == 0)
                 mix = precision;                        // as likely as each of the role's others
             uint32 tier = TierAtLeast(target);
-            if (tier && FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP > cap)
+            if (tier && ItemLevelOf(tier) > cap)
                 --tier;                                 // the tier at or under the cap
-            // Rare at waves 15 and 30, Epic from 45 (with one bonus effect; Titanforged: a socket too).
+            // Rare at waves 15 and 30 (the first version's block: no sockets), Epic from 45 (one bonus effect, maybe
+            // sockets; Titanforged: one stat boosted, maybe a third socket).
             bool epic = wave >= EPIC_FROM;
             titan = titan && epic;
-            uint32 entry = PIECES[chosen.piece].First + tier + (titan ? TITAN_OFFSET : epic ? 0 : RARE_OFFSET);
-            if (titan && !sObjectMgr->GetItemTemplate(entry))
-            {
-                titan = false;                          // no Titanforged one there: the Epic
-                entry = PIECES[chosen.piece].First + tier;
-            }
+            Piece const& piece = PIECES[chosen.piece];
+            uint32 const layout = epic ? LayoutFor(RollSockets(titan)) : 0;
+            uint32 entry = epic ? EntryOf(piece, tier, layout)
+                : piece.OldFirst + RARE_OFFSET + std::min(tier, OLD_TIERS - 1);
             if (!sObjectMgr->GetItemTemplate(entry))
                 continue;
             // An Epic armor piece: 1 in TIER_SET_ONE_IN is the Hero's tier set piece for it instead (never
-            // Titanforged: a set piece has its prismatic socket already, and its effects below as any Epic's).
-            int32 const setSlot = SetSlotOf(PIECES[chosen.piece].InventoryType);
+            // Titanforged; its sockets the spoil's, and its effects below as any Epic's).
+            int32 const setSlot = SetSlotOf(piece.InventoryType);
             if (epic && setSlot >= 0 && urand(1, TIER_SET_ONE_IN) == 1)
-                if (uint32 piece = SetPieceEntry(SetOf(profile), uint32(setSlot), tier);
-                    sObjectMgr->GetItemTemplate(piece))
+                if (uint32 setPiece = SetEntryOf(uint32(SetOf(profile)), uint32(setSlot), tier, layout);
+                    sObjectMgr->GetItemTemplate(setPiece))
                 {
-                    entry = piece;
+                    entry = setPiece;
                     titan = false;
                 }
             // Every piece a minor effect (a small steady stat); an Epic one its bonus effect too.
@@ -2020,8 +2063,7 @@ namespace
             if (uint32 enchant = RollEffect(player, profile, tier, true, major))
                 effect.push_back(enchant);
             // Firepit Tier II (below the Descent): its stats a quarter higher, and so tagged.
-            uint16 const suffix = wave > DESCENT_WAVE ? TIER2_SUFFIX[mix] : SUFFIX[mix];
-            spoils.push_back({ entry, -int32(suffix), titan, effect });
+            spoils.push_back({ entry, SuffixOf(mix, wave > DESCENT_WAVE, titan), titan, effect });
         }
         return spoils;
     }
@@ -10531,6 +10573,18 @@ private:
                 BeginDescent();                     // the Firepit falls: the run goes on in the Depths
                 return;
             }
+            if (_wave >= FINAL_WAVE && _depths)
+            {
+                // Tier 2 conquered: the run ends here, its spoils and records as any run's end.
+                _won = true;
+                Announce("Wave " + std::to_string(FINAL_WAVE) + " falls. The Depths are conquered: the Firepit has "
+                    "no challenger left to send!", true);
+                Cheer(100);
+                _phase = Phase::ENDING;
+                ClearMechanics();
+                _timer = END_DELAY_MS;
+                return;
+            }
         }
         if (clear)
             WaveAffixesEnd();                       // the ghosts go and the trails go out as the wave clears
@@ -10647,8 +10701,8 @@ private:
     void Finish()
     {
         _phase = Phase::DONE;
-        // The Emberforge Log: the wave it ended on, then the run's report.
-        CombatLog::EndSegment(instance, CombatLog::RESULT_WIPE);
+        // The Emberforge Log: the wave it ended on (the last one cleared: a win), then the run's report.
+        CombatLog::EndSegment(instance, _won ? CombatLog::RESULT_CLEARED : CombatLog::RESULT_WIPE);
         CombatLog::EndReport(instance);
         for (ObjectGuid const& guid : _enemies)
             if (Creature* enemy = instance->GetCreature(guid))
@@ -10786,6 +10840,7 @@ private:
     bool _breather = false;
     bool _preparing = false;                        // before a boss: its warning given
     uint32 _clearedWave = 0;                        // the run's highest fully cleared wave (records, checkpoints)
+    bool _won = false;                              // FINAL_WAVE cleared: the run ended in victory
     uint64 _runKey = 0;                             // its leaderboard rows' key (SaveRun)
     uint32 _depthsFromMs = 0;                       // run ms the Depths began at (a run come down: its time above)
     uint32 _bossesDown = 0, _majorsDown = 0, _whelpsDown = 0;   // the run's, for its achievements
@@ -11401,6 +11456,56 @@ public:
     }
 };
 
+// Firepit gear's socketed layouts (1 to LAYOUTS - 1), copies of each piece's layout 0 template made once the
+// item templates are loaded: socket colors by layout (a head's begin with a meta socket) and the piece's bonus.
+class titan_firepit_gear : public WorldScript
+{
+public:
+    titan_firepit_gear() : WorldScript("titan_firepit_gear", { WORLDHOOK_ON_BEFORE_WORLD_INITIALIZED }) { }
+
+    void OnBeforeWorldInitialized() override
+    {
+        using namespace FirepitGear;
+        std::vector<ItemTemplate> copies;
+        copies.reserve((std::size(PIECES) + MAX_TIER_SETS * SET_PIECES) * TIERS * (LAYOUTS - 1));
+        uint32 missing = 0;
+        auto copy = [&](uint32 base, uint32 tier, bool head, uint8 bonus)
+        {
+            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(base);
+            if (!proto)
+            {
+                ++missing;
+                return;
+            }
+            for (uint32 layout = 1; layout < LAYOUTS; ++layout)
+            {
+                ItemTemplate item = *proto;
+                item.ItemId = base + layout;
+                uint32 sockets = 0;
+                for (uint32 i = 0; i < MAX_ITEM_PROTO_SOCKETS; ++i)
+                {
+                    uint8 color = i < 3 ? LAYOUT_COLORS[head ? 1 : 0][layout][i] : 0;
+                    item.Socket[i].Color = color;
+                    item.Socket[i].Content = 0;
+                    sockets += color ? 1 : 0;
+                }
+                item.socketBonus = SocketBonusOf(bonus, tier, sockets);
+                copies.push_back(std::move(item));
+            }
+        };
+        for (Piece const& piece : PIECES)
+            for (uint32 tier = 0; tier < TIERS; ++tier)
+                copy(EntryOf(piece, tier, 0), tier, piece.InventoryType == INVTYPE_HEAD, piece.Bonus);
+        for (uint32 set = 0; set < MAX_TIER_SETS; ++set)
+            for (uint32 slot = 0; slot < SET_PIECES; ++slot)
+                for (uint32 tier = 0; tier < TIERS; ++tier)
+                    copy(SetEntryOf(set, slot, tier, 0), tier, SET_INVENTORY[slot] == INVTYPE_HEAD, SET_BONUS[set]);
+        sObjectMgr->AddItemTemplates(copies);
+        LOG_INFO("module", ">> Firepit gear: {} socketed templates made ({} base templates missing)",
+            copies.size(), missing);
+    }
+};
+
 // Players who left a run lose its bind (the Depths' own instance theirs again); the core's hooks are ours.
 class titan_firepit_world : public WorldScript
 {
@@ -11809,7 +11914,8 @@ public:
     }
 
     // A set for the mix: its armor (cloth, leather, mail or plate), the cloak, neck, two rings, two trinkets and the
-    // mix's weapons, at the tier of the item level (the highest, 120, without one), Titanforged if asked.
+    // mix's weapons, at the tier of the item level (the highest, 180, without one), Tier 2's stats past 120, two
+    // sockets each (a random layout), Titanforged if asked (a random stat boosted, three sockets).
     static bool HandleGear(ChatHandler* handler, std::string mixName, Optional<uint32> itemLevel,
         Optional<std::string> first, Optional<std::string> second)
     {
@@ -11819,25 +11925,31 @@ public:
             char const* Name;
             Mix Stats;
             uint8 Armor;
-            std::vector<uint32> Weapons;                // their first tiers' entries (PIECES)
+            std::vector<uint8> Weapons;                 // their pieces: inventory types, subclasses
             Wildcard::Role Role;                        // the effects' pool (affixed)
             bool Caster;
         };
         using W = Wildcard::Role;
+        // The kits' weapons and the jewelry, by their place in PIECES (tools/scaling/scaled_gear.py OTHERS).
+        enum : uint8 { CLOAK = 32, NECK, RING, TRINKET, BULWARK, TOME, BLADE, MACE, AXE, DAGGER, CLAW, GREATSWORD,
+            MAUL, GREATAXE, STAFF, HALBERD, LONGBOW, RIFLE, WAND };
+        static_assert(PIECES[CLOAK].InventoryType == INVTYPE_CLOAK && PIECES[NECK].InventoryType == INVTYPE_NECK);
+        static_assert(PIECES[BULWARK].InventoryType == INVTYPE_SHIELD);
+        static_assert(PIECES[WAND].SubClass == ITEM_SUBCLASS_WEAPON_WAND);
         static std::array<Kit, 13> const KITS = { {
-            { "melee", MIX_TIGER, 4, { 917591 }, W::ROLE_MELEE, false },           // a Pyre Greatsword
-            { "tank", MIX_CHAMPION, 4, { 917406, 917332 }, W::ROLE_TANK, false },  // Pyre Blade and Bulwark
-            { "bear", MIX_BEAR, 4, { 917406, 917332 }, W::ROLE_TANK, false },
-            { "champion", MIX_CHAMPION, 4, { 917406, 917332 }, W::ROLE_TANK, false },
-            { "tiger", MIX_TIGER, 4, { 917591 }, W::ROLE_MELEE, false },
-            { "monkey", MIX_MONKEY, 2, { 917517, 917517 }, W::ROLE_MELEE, false }, // two Pyre Daggers
-            { "hunt", MIX_HUNT, 3, { 917739, 917776 }, W::ROLE_RANGED, false },    // Pyre Halberd, Longbow
-            { "eagle", MIX_EAGLE, 3, { 917702, 917850 }, W::ROLE_RANGED, true },   // Pyre Staff, Pyre Wand
-            { "elder", MIX_ELDER, 3, { 917443, 917332 }, W::ROLE_HEALER, true },   // Pyre Mace, Bulwark
-            { "sorcerer", MIX_SORCERER, 1, { 917702, 917850 }, W::ROLE_RANGED, true },
-            { "caster", MIX_SORCERER, 1, { 917702, 917850 }, W::ROLE_RANGED, true },
-            { "owl", MIX_OWL, 1, { 917702, 917850 }, W::ROLE_HEALER, true },
-            { "healer", MIX_OWL, 1, { 917702, 917850 }, W::ROLE_HEALER, true },
+            { "melee", MIX_TIGER, 4, { GREATSWORD }, W::ROLE_MELEE, false },
+            { "tank", MIX_CHAMPION, 4, { BLADE, BULWARK }, W::ROLE_TANK, false },
+            { "bear", MIX_BEAR, 4, { BLADE, BULWARK }, W::ROLE_TANK, false },
+            { "champion", MIX_CHAMPION, 4, { BLADE, BULWARK }, W::ROLE_TANK, false },
+            { "tiger", MIX_TIGER, 4, { GREATSWORD }, W::ROLE_MELEE, false },
+            { "monkey", MIX_MONKEY, 2, { DAGGER, DAGGER }, W::ROLE_MELEE, false },
+            { "hunt", MIX_HUNT, 3, { HALBERD, LONGBOW }, W::ROLE_RANGED, false },
+            { "eagle", MIX_EAGLE, 3, { STAFF, WAND }, W::ROLE_RANGED, true },
+            { "elder", MIX_ELDER, 3, { MACE, BULWARK }, W::ROLE_HEALER, true },
+            { "sorcerer", MIX_SORCERER, 1, { STAFF, WAND }, W::ROLE_RANGED, true },
+            { "caster", MIX_SORCERER, 1, { STAFF, WAND }, W::ROLE_RANGED, true },
+            { "owl", MIX_OWL, 1, { STAFF, WAND }, W::ROLE_HEALER, true },
+            { "healer", MIX_OWL, 1, { STAFF, WAND }, W::ROLE_HEALER, true },
         } };
         std::transform(mixName.begin(), mixName.end(), mixName.begin(), ::tolower);
         Kit const* kit = nullptr;
@@ -11846,14 +11958,13 @@ public:
                 kit = &each;
         if (!kit)
         {
-            handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-120] [titan] [affixed]. Mixes: "
+            handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-180] [titan] [affixed]. Mixes: "
                 "caster or sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), "
                 "melee or tiger (agility, strength, stamina), tank or champion (strength, stamina, defense), elder "
                 "(stamina, intellect, mp5), eagle (stamina, intellect), monkey, hunt, bear.");
             return true;
         }
-        uint32 const level = std::clamp<uint32>(itemLevel.value_or(FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP),
-            FIRST_ITEM_LEVEL, FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP);
+        uint32 const level = std::clamp<uint32>(itemLevel.value_or(MAX_ITEM_LEVEL), FIRST_ITEM_LEVEL, MAX_ITEM_LEVEL);
         uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
         // The words after it, either order: titan (Titanforged), affixed (every piece a bonus effect and a minor one).
         bool titan = false, affixed = false;
@@ -11873,28 +11984,27 @@ public:
             }
         }
 
-        std::vector<uint32> firsts;
-        for (Piece const& piece : PIECES)
-            if (piece.ArmorType == kit->Armor)
-                firsts.push_back(piece.First);
+        std::vector<uint8> pieces;
+        for (uint8 i = 0; i < std::size(PIECES); ++i)
+            if (PIECES[i].ArmorType == kit->Armor)
+                pieces.push_back(i);
         // The cloak, the neck, two rings and two trinkets.
-        firsts.insert(firsts.end(), { 917184, 917221, 917258, 917258, 917295, 917295 });
-        firsts.insert(firsts.end(), kit->Weapons.begin(), kit->Weapons.end());
+        pieces.insert(pieces.end(), { CLOAK, NECK, RING, RING, TRINKET, TRINKET });
+        pieces.insert(pieces.end(), kit->Weapons.begin(), kit->Weapons.end());
 
         Player* player = handler->GetSession()->GetPlayer();
         uint32 given = 0;
-        for (uint32 first : firsts)
+        bool const tier2 = level > TIER1_MAX_ITEM_LEVEL;
+        for (uint8 index : pieces)
         {
-            uint32 entry = first + tier + (titan ? TITAN_OFFSET : 0);
-            if (!sObjectMgr->GetItemTemplate(entry))
-                entry = first + tier;
+            uint32 const entry = EntryOf(PIECES[index], tier, LayoutFor(titan ? 3 : 2));
             ItemPosCountVec dest;
             if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
             {
                 handler->SendSysMessage("Your bags are full.");
                 break;
             }
-            if (Item* item = player->StoreNewItem(dest, entry, true, -int32(SUFFIX[kit->Stats])))
+            if (Item* item = player->StoreNewItem(dest, entry, true, SuffixOf(kit->Stats, tier2, titan)))
             {
                 // Affixed: as an Epic spoil's, a bonus effect then a minor one (not the same effect), the kit's pool.
                 if (affixed)
@@ -11919,8 +12029,9 @@ public:
         return true;
     }
 
-    // Firepit Tier II: a tier set's 8 pieces at the tier of the item level (the highest, 120, without one), with
-    // the set's Tier II stats and, as a dropped one's, a bonus effect and a minor one each (its role's pool).
+    // Firepit Tier II: a tier set's 8 pieces at the tier of the item level (the highest, 180, without one), with
+    // the set's Tier II stats, two sockets (a random layout) and, as a dropped one's, a bonus effect and a minor one
+    // each (its role's pool).
     static bool HandleTierSet(ChatHandler* handler, std::string setName, Optional<uint32> itemLevel)
     {
         using namespace FirepitGear;
@@ -11947,24 +12058,23 @@ public:
                 choice = &each;
         if (!choice)
         {
-            handler->SendSysMessage("Usage: .firepit tierset <set> [item level 12-120]. Sets: contender (Bloodied "
+            handler->SendSysMessage("Usage: .firepit tierset <set> [item level 12-180]. Sets: contender (Bloodied "
                 "Contender, melee), guard (Unbreaking Guard, tank), scholar (Brilliant Scholar, caster), medic "
                 "(Unyielding Medic, healer), sniper (Trained Sniper, ranged).");
             return true;
         }
-        uint32 const level = std::clamp<uint32>(itemLevel.value_or(FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP),
-            FIRST_ITEM_LEVEL, FIRST_ITEM_LEVEL + (TIERS - 1) * ITEM_LEVEL_STEP);
+        uint32 const level = std::clamp<uint32>(itemLevel.value_or(MAX_ITEM_LEVEL), FIRST_ITEM_LEVEL, MAX_ITEM_LEVEL);
         uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
 
         Player* player = handler->GetSession()->GetPlayer();
         uint32 given = 0, setLevel = 0;
         for (uint32 slot = 0; slot < SET_PIECES; ++slot)
         {
-            uint32 entry = SetPieceEntry(choice->Set, slot, tier);
+            uint32 entry = SetEntryOf(uint32(choice->Set), slot, tier, LayoutFor(2));
             ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
             if (!proto)
                 continue;
-            setLevel = proto->ItemLevel;            // a set piece's own (130 at least: firepit_gear.py)
+            setLevel = proto->ItemLevel;            // a set piece's own (130 to 180: firepit_gear.py)
             ItemPosCountVec dest;
             if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
             {
@@ -12083,6 +12193,7 @@ void AddSC_firepit()
     RegisterSpellScript(spell_titan_firepit_spoil);
     new titan_firepit_map();
     new titan_firepit_world();
+    new titan_firepit_gear();
     new titan_firepit_unit();
     new titan_firepit_control();
     new titan_firepit_player();

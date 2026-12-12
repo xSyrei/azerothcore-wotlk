@@ -66,8 +66,19 @@ def main():
         row[14] = enchants.add_string(name)     # white, as the suffix's other stats
         row[30] = LANG_MASK
         enchants.rows[enchant_id] = tuple(row)
+    # Fireforged gear's socket bonuses (firepit_gear.json): a white stat with its amount ("Socket Bonus: +12 ...").
+    bonuses = json.loads((HERE / 'firepit_gear.json').read_text())['socket_bonuses']
+    for enchant_id, stat, amount, name in bonuses:
+        row = [0] * ENCHANT_FIELDS
+        row[0] = enchant_id
+        row[2] = 5                              # Effect[0]: ITEM_ENCHANTMENT_TYPE_STAT
+        row[5] = row[8] = amount                # EffectPointsMin[0], Max[0]
+        row[11] = stat                          # EffectArg[0]: the stat
+        row[14] = enchants.add_string(name)
+        row[30] = LANG_MASK
+        enchants.rows[enchant_id] = tuple(row)
     enchants.save(out / 'SpellItemEnchantment.dbc')
-    print(f'Wrote {out / "SpellItemEnchantment.dbc"} ({len(ours)} Fireforged modifiers)')
+    print(f'Wrote {out / "SpellItemEnchantment.dbc"} ({len(ours)} Fireforged modifiers, {len(bonuses)} socket bonuses)')
 
 
 if __name__ == '__main__':

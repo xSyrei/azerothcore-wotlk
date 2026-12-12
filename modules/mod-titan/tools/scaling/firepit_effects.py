@@ -4,8 +4,9 @@ Hero's loot pool (Tank, Healer, Melee, Ranged) and the Hybrid pool, never one th
 
 Each effect is an equip spell (EQUIP_SPELL_FIRST + its index) on the piece through an enchantment, one per item level
 tier (ENCHANT_FIRST + index * TIERS + tier) so its tooltip shows the piece's own numbers. Values scale with the
-piece's item level: L = clamp(item level / 90, 0.25, 2.0); P = 225 L spell power, A = 335 L attack power,
-R = 160 L rating. The server (src/fireforged.cpp) sets the equip auras' amounts from the item, and runs the procs:
+piece's item level: L = clamp(item level / 90, 0.25, 2.0); P = 150 L spell power, A = 225 L attack power,
+R = 160 L rating (defense, dodge, parry, block, mana), Q = 64 L rating (critical strike and haste: kept low, so a full
+set cannot stack them past reason). The server (src/fireforged.cpp) sets the equip auras' amounts from the item, and runs the procs:
 15% on their event, 30 sec apart, their buff (BUFF_FIRST on) at the same scale.
 
 Used by client-patch/patch_runes.py (the spells), tools/scaling/firepit_gear.py (the enchantments) and, run as a
@@ -19,12 +20,17 @@ HEADER = HERE.parents[1] / 'src' / 'fireforged_effects.h'
 
 EQUIP_SPELL_FIRST, BUFF_FIRST, STRIKE_SPELL = 93500, 93560, 93595
 ENCHANT_FIRST = 40100
+# The enchantments' first version (37 tiers, item levels 12-120: ENCHANT_FIRST and MINOR_ENCHANT_FIRST), kept for the
+# pieces made with them (their words follow the numbers as they are now); new pieces use the 57 tiers' blocks (item
+# levels 12-180), ENCHANT2_FIRST and MINOR2_FIRST on.
+OLD_ENCHANT_TIERS = 37
+ENCHANT2_FIRST, MINOR2_FIRST = 50000, 54000
 # The minor effects: a small steady stat (spell or attack power, a rating, mana) on every Firepit and Emberforge Cache
 # piece, as a green Equip: line; the effect's own equip spell at MINOR_SHARE of its numbers, through enchantments of
 # their own (MINOR_ENCHANT_FIRST + index * ENCHANT_TIERS + tier) the server knows the share by (src/fireforged.cpp).
 MINOR_ENCHANT_FIRST, MINOR_SHARE = 43000, 0.35
 # The enchantments' item level tiers (tools/scaling/firepit_gear.py: FIRST_ITEM_LEVEL, ITEM_LEVEL_STEP, TIERS).
-ENCHANT_FIRST_LEVEL, ENCHANT_LEVEL_STEP, ENCHANT_TIERS = 12, 3, 37
+ENCHANT_FIRST_LEVEL, ENCHANT_LEVEL_STEP, ENCHANT_TIERS = 12, 3, 57
 
 # Aura types and their misc values.
 MOD_RESISTANCE, MOD_DAMAGE_DONE, SCHOOL_ABSORB, MOD_POWER_REGEN, MOD_ATTACK_POWER = 22, 13, 69, 85, 99
@@ -37,7 +43,8 @@ ARMOR_PEN = 1 << 24
 SPELLS_MASK, ALL_MASK, ARMOR = 126, 127, 1
 MANA, FOCUS, ENERGY = 0, 2, 3
 
-# Values: (kind, multiplier): 'P' spell power, 'A' attack power, 'R' rating, 'L' 200 x L flat (crit bursts),
+# Values: (kind, multiplier): 'P' spell power, 'A' attack power, 'R' rating, 'Q' crit or haste rating, 'L' L flat
+# (the crit bursts),
 # 'C' a constant (percent and the like).
 SP = [(MOD_DAMAGE_DONE, SPELLS_MASK), (MOD_HEALING_DONE, ALL_MASK)]
 AP = [(MOD_ATTACK_POWER, 0), (MOD_RANGED_ATTACK_POWER, 0)]
@@ -87,9 +94,9 @@ EFFECTS = [
     ('Radiant Wisdom', 'H', [], 'Increases spell power by {P}.', auras(SP, ('P', 1)), '', [], 0, '', 0),
     ('Measured Recovery', 'H', ['mana'], 'Restores {R20} mana every 5 sec.', [(MOD_POWER_REGEN, MANA, ('R', 0.2))],
      '', [], 0, '', 0),
-    ('Healing Focus', 'H', ['heal'], 'Increases critical strike rating by {R}.', [(MOD_RATING, CRIT, ('R', 1))], '',
+    ('Healing Focus', 'H', ['heal'], 'Increases critical strike rating by {Q}.', [(MOD_RATING, CRIT, ('Q', 1))], '',
      [], 0, '', 0),
-    ('Quickened Prayer', 'H', ['heal'], 'Increases haste rating by {R}.', [(MOD_RATING, HASTE, ('R', 1))], '', [], 0,
+    ('Quickened Prayer', 'H', ['heal'], 'Increases haste rating by {Q}.', [(MOD_RATING, HASTE, ('Q', 1))], '', [], 0,
      '', 0),
     ('Gentle Remedy', 'H', ['heal'], 'Increases your direct healing by 2%.', [(DUMMY, 0, ('C', 2))], '', [], 0,
      'direct_heal', 2),
@@ -97,10 +104,10 @@ EFFECTS = [
      'periodic_heal', 2),
     ("Mender's Insight", 'H', ['heal'], 'Your direct heals have a chance to grant {P250} spell power for 8 sec.', [],
      'heal', auras(SP, ('P', 2.5)), 8, '', 0),
-    ('Healing Rhythm', 'H', ['heal'], 'Your direct heals have a chance to grant {R250} haste rating for 8 sec.', [],
-     'heal', [(MOD_RATING, HASTE, ('R', 2.5))], 8, '', 0),
-    ('Bright Benediction', 'H', ['heal'], 'Your direct heals have a chance to grant {R250} critical strike rating for '
-     '8 sec.', [], 'heal', [(MOD_RATING, CRIT, ('R', 2.5))], 8, '', 0),
+    ('Healing Rhythm', 'H', ['heal'], 'Your direct heals have a chance to grant {Q250} haste rating for 8 sec.', [],
+     'heal', [(MOD_RATING, HASTE, ('Q', 2.5))], 8, '', 0),
+    ('Bright Benediction', 'H', ['heal'], 'Your direct heals have a chance to grant {Q250} critical strike rating for '
+     '8 sec.', [], 'heal', [(MOD_RATING, CRIT, ('Q', 2.5))], 8, '', 0),
     ('Protective Grace', 'H', ['heal'], 'Your direct heals have a chance to shield their target for 1.5% of your '
      'maximum health for 6 sec.', [], 'heal', [(SCHOOL_ABSORB, ALL_MASK, ('C', 1))], 6, 'absorb_target', 1.5),
     ('Restorative Clarity', 'H', ['heal', 'mana'], 'Your direct heals have a chance to restore 1% of your maximum '
@@ -109,35 +116,35 @@ EFFECTS = [
      'spell power for 8 sec.', [], 'heal_low', auras(SP, ('P', 0.75)), 8, '', 0),
     # Melee.
     ("Veteran's Edge", 'M', [], 'Increases attack power by {A}.', auras(AP, ('A', 1)), '', [], 0, '', 0),
-    ('Keen Blades', 'M', [], 'Increases critical strike rating by {R}.', [(MOD_RATING, CRIT, ('R', 1))], '', [], 0,
+    ('Keen Blades', 'M', [], 'Increases critical strike rating by {Q}.', [(MOD_RATING, CRIT, ('Q', 1))], '', [], 0,
      '', 0),
-    ('Swift Hands', 'M', [], 'Increases haste rating by {R}.', [(MOD_RATING, HASTE, ('R', 1))], '', [], 0, '', 0),
-    ('Piercing Force', 'M', ['physical'], 'Increases armor penetration rating by {R}.',
-     [(MOD_RATING, ARMOR_PEN, ('R', 1))], '', [], 0, '', 0),
+    ('Swift Hands', 'M', [], 'Increases haste rating by {Q}.', [(MOD_RATING, HASTE, ('Q', 1))], '', [], 0, '', 0),
+    ('Piercing Force', 'M', ['physical'], 'Increases armor penetration rating by {R67}.',
+     [(MOD_RATING, ARMOR_PEN, ('R', 0.67))], '', [], 0, '', 0),
     ('Focused Strikes', 'M', [], 'Increases the damage of your melee abilities by 2%.', [(DUMMY, 0, ('C', 2))], '',
      [], 0, 'melee_ability', 2),
     ('Finely Honed', 'M', [], 'Increases your melee auto-attack damage by 3%.', [(DUMMY, 0, ('C', 3))], '', [], 0,
      'auto_attack', 3),
     ('Bloodrush', 'M', [], 'Your melee hits have a chance to grant {A250} attack power for 8 sec.', [], 'melee',
      auras(AP, ('A', 2.5)), 8, '', 0),
-    ('Relentless Tempo', 'M', [], 'Your melee hits have a chance to grant {R250} haste rating for 8 sec.', [],
-     'melee', [(MOD_RATING, HASTE, ('R', 2.5))], 8, '', 0),
-    ('Deadly Opening', 'M', [], 'Your melee hits have a chance to grant {L200} critical strike rating for 5 sec.', [],
-     'melee', [(MOD_RATING, CRIT, ('L', 200))], 5, '', 0),
-    ('Combat Readiness', 'M', [], 'Your melee hits have a chance to grant {R250} critical strike rating for 8 sec.',
-     [], 'melee', [(MOD_RATING, CRIT, ('R', 2.5))], 8, '', 0),
+    ('Relentless Tempo', 'M', [], 'Your melee hits have a chance to grant {Q250} haste rating for 8 sec.', [],
+     'melee', [(MOD_RATING, HASTE, ('Q', 2.5))], 8, '', 0),
+    ('Deadly Opening', 'M', [], 'Your melee hits have a chance to grant {L80} critical strike rating for 5 sec.', [],
+     'melee', [(MOD_RATING, CRIT, ('L', 80))], 5, '', 0),
+    ('Combat Readiness', 'M', [], 'Your melee hits have a chance to grant {Q250} critical strike rating for 8 sec.',
+     [], 'melee', [(MOD_RATING, CRIT, ('Q', 2.5))], 8, '', 0),
     ('Thundering Strike', 'M', [], 'Your melee hits have a chance to deal {A150} Physical damage.', [], 'melee', [],
      0, 'strike', 1.5),
-    ('Endless Motion', 'M', ['energy'], 'Increases Energy regeneration by 15%.',
-     [(MOD_POWER_REGEN_PERCENT, ENERGY, ('C', 15))], '', [], 0, '', 0),
+    ('Endless Motion', 'M', ['energy'], 'Increases Energy regeneration by 10%.',
+     [(MOD_POWER_REGEN_PERCENT, ENERGY, ('C', 10))], '', [], 0, '', 0),
     # Ranged.
     ('Arcane Power', 'R', ['spell'], 'Increases spell power by {P}.', auras(SP, ('P', 1)), '', [], 0, '', 0),
     ('Marksman Power', 'R', ['ranged'], 'Increases attack power by {A}.', auras(AP, ('A', 1)), '', [], 0, '', 0),
-    ('Far-Sight', 'R', [], 'Increases critical strike rating by {R}.', [(MOD_RATING, CRIT, ('R', 1))], '', [], 0, '',
+    ('Far-Sight', 'R', [], 'Increases critical strike rating by {Q}.', [(MOD_RATING, CRIT, ('Q', 1))], '', [], 0, '',
      0),
-    ('Swift Casting', 'R', ['spell'], 'Increases haste rating by {R}.', [(MOD_RATING, HASTE, ('R', 1))], '', [], 0,
+    ('Swift Casting', 'R', ['spell'], 'Increases haste rating by {Q}.', [(MOD_RATING, HASTE, ('Q', 1))], '', [], 0,
      '', 0),
-    ('Steady Aim', 'R', ['ranged'], 'Increases ranged attack speed by 2%.', [(MOD_RANGED_HASTE, 0, ('C', 2))], '',
+    ('Steady Aim', 'R', ['ranged'], 'Increases ranged attack speed by 1%.', [(MOD_RANGED_HASTE, 0, ('C', 1))], '',
      [], 0, '', 0),
     ("Spellweaver's Focus", 'R', ['spell'], 'Increases the damage of your direct damaging spells by 2%.',
      [(DUMMY, 0, ('C', 2))], '', [], 0, 'direct_spell', 2),
@@ -147,10 +154,10 @@ EFFECTS = [
      'spell', auras(SP, ('P', 2.5)), 8, '', 0),
     ('Trueflight', 'R', ['ranged'], 'Your ranged attacks have a chance to grant {A250} attack power for 8 sec.', [],
      'ranged', auras(AP, ('A', 2.5)), 8, '', 0),
-    ('Focused Volley', 'R', ['ranged'], 'Your ranged attacks have a chance to grant {R250} haste rating for 8 sec.',
-     [], 'ranged', [(MOD_RATING, HASTE, ('R', 2.5))], 8, '', 0),
-    ('Emberflash', 'R', ['spell'], 'Your damaging spells have a chance to grant {L200} critical strike rating for 5 '
-     'sec.', [], 'spell', [(MOD_RATING, CRIT, ('L', 200))], 5, '', 0),
+    ('Focused Volley', 'R', ['ranged'], 'Your ranged attacks have a chance to grant {Q250} haste rating for 8 sec.',
+     [], 'ranged', [(MOD_RATING, HASTE, ('Q', 2.5))], 8, '', 0),
+    ('Emberflash', 'R', ['spell'], 'Your damaging spells have a chance to grant {L80} critical strike rating for 5 '
+     'sec.', [], 'spell', [(MOD_RATING, CRIT, ('L', 80))], 5, '', 0),
     ('Lasting Affliction', 'R', ['spell'], 'Increases the damage of your spells over time by 2%.',
      [(DUMMY, 0, ('C', 2))], '', [], 0, 'periodic_spell', 2),
     # Hybrid and shared.
@@ -158,9 +165,9 @@ EFFECTS = [
      0),
     ('Adaptive Potency', 'X', ['physical_pick'], 'Increases attack power by {A}.', auras(AP, ('A', 1)), '', [], 0,
      '', 0),
-    ('Keen Instinct', 'X', [], 'Increases critical strike rating by {R}.', [(MOD_RATING, CRIT, ('R', 1))], '', [], 0,
+    ('Keen Instinct', 'X', [], 'Increases critical strike rating by {Q}.', [(MOD_RATING, CRIT, ('Q', 1))], '', [], 0,
      '', 0),
-    ('Quickening', 'X', [], 'Increases haste rating by {R}.', [(MOD_RATING, HASTE, ('R', 1))], '', [], 0, '', 0),
+    ('Quickening', 'X', [], 'Increases haste rating by {Q}.', [(MOD_RATING, HASTE, ('Q', 1))], '', [], 0, '', 0),
     ('Steady Vitality', 'X', [], 'A damaging hit on you has a chance to shield you for 1% of your maximum health for '
      '6 sec.', [], 'taken', [(SCHOOL_ABSORB, ALL_MASK, ('C', 1))], 6, 'absorb_self', 1),
     ('Arcane Reserve', 'X', ['mana'], 'Increases mana regeneration by 5%.',
@@ -183,22 +190,22 @@ def scale(item_level):
 
 def value(kind, multiplier, item_level):
     L = scale(item_level)
-    base = {'P': 225 * L, 'A': 335 * L, 'R': 160 * L, 'L': L, 'C': 1.0}[kind]
-    return round(round(base) * multiplier) if kind in 'PAR' else round(base * multiplier)
+    base = {'P': 150 * L, 'A': 225 * L, 'R': 160 * L, 'Q': 64 * L, 'L': L, 'C': 1.0}[kind]
+    return round(round(base) * multiplier) if kind in 'PARQ' else round(base * multiplier)
 
 
 def minor(effect):
     """An effect that has a minor version: a steady stat (no proc, nothing special), its numbers by item level."""
     _, _, _, _, equip, trigger, _, _, special, _ = effect
-    return bool(equip) and not trigger and not special and all(v[0] in 'PAR' for _, _, v in equip)
+    return bool(equip) and not trigger and not special and all(v[0] in 'PARQ' for _, _, v in equip)
 
 
 def text(effect, item_level, share=1.0):
     """The effect's words for a piece of the item level (at share of its numbers: a minor's): its numbers its own."""
     words = effect[3]
     for key, kind, mult in (('{P}', 'P', 1), ('{P250}', 'P', 2.5), ('{P75}', 'P', 0.75), ('{A}', 'A', 1),
-                            ('{A250}', 'A', 2.5), ('{A150}', 'A', 1.5), ('{R}', 'R', 1), ('{R250}', 'R', 2.5),
-                            ('{R75}', 'R', 0.75), ('{R50}', 'R', 0.5), ('{R20}', 'R', 0.2), ('{L200}', 'L', 200)):
+                            ('{A250}', 'A', 2.5), ('{A150}', 'A', 1.5), ('{R}', 'R', 1), ('{R67}', 'R', 0.67), ('{R250}', 'R', 2.5), ('{Q}', 'Q', 1), ('{Q250}', 'Q', 2.5),
+                            ('{R75}', 'R', 0.75), ('{R50}', 'R', 0.5), ('{R20}', 'R', 0.2), ('{L80}', 'L', 80)):
         words = words.replace(key, str(value(kind, mult * share, item_level)))
     return words
 
@@ -227,6 +234,9 @@ def write_header():
         f'    constexpr uint32 EQUIP_SPELL_FIRST = {EQUIP_SPELL_FIRST}, BUFF_FIRST = {BUFF_FIRST};',
         f'    constexpr uint32 STRIKE_SPELL = {STRIKE_SPELL}, ENCHANT_FIRST = {ENCHANT_FIRST};',
         f'    constexpr uint32 MINOR_ENCHANT_FIRST = {MINOR_ENCHANT_FIRST};',
+        '    // The first version\'s blocks (37 tiers) above; new pieces\' (ENCHANT_TIERS) these.',
+        f'    constexpr uint32 OLD_ENCHANT_TIERS = {OLD_ENCHANT_TIERS};',
+        f'    constexpr uint32 ENCHANT2_FIRST = {ENCHANT2_FIRST}, MINOR2_FIRST = {MINOR2_FIRST};',
         f'    constexpr float MINOR_SHARE = {MINOR_SHARE}f;',
         f'    constexpr uint32 ENCHANT_FIRST_LEVEL = {ENCHANT_FIRST_LEVEL}, ENCHANT_LEVEL_STEP = {ENCHANT_LEVEL_STEP}, '
         f'ENCHANT_TIERS = {ENCHANT_TIERS};',
@@ -245,7 +255,8 @@ def write_header():
         '    {',
         *[f'        SPECIAL_{(k or "none").upper()} = {v},' for k, v in SPECIALS.items()],
         '    };',
-        '    // A value: its kind (P spell power, A attack power, R rating, L the 200 x L bursts, C a constant) and',
+        '    // A value: its kind (P spell power, A attack power, R rating, Q crit/haste rating, L the L bursts, C a',
+        '    // constant) and',
         '    // its multiplier.',
         '    struct Value',
         '    {',
