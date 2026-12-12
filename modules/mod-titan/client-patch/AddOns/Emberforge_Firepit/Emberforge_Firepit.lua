@@ -148,14 +148,14 @@ end
 
 -- The tiers: the Arena (Tier I, waves 1 to 105) and, past its floor, the Depths (Tier II, 106 to 210).
 -- src/firepit.cpp's cadence: a boss every 5th wave; a major at 45, 60, 75, 90 and 105 (IsCarnage, MajorAt), then every
--- 10th from 120, the seven in turn (MAJOR_CYCLE: Onyxia first, at 105).
+-- 10th from 120, the nine in turn (MAJOR_CYCLE: Onyxia first, at 105).
 local DESCENT_WAVE = 105
 local BOSS_EVERY = 5
 local CRIMSON = { 1, 0.29, 0.23 }
 local MAJORS = { [45] = "the Ashfleet Captain", [60] = "the Ironbound Colossus", [75] = "the Cinder Matron",
     [90] = "the Forgewarden", [105] = "Onyxia" }
-local MAJOR_CYCLE = { "Onyxia", "Lord Marrowgar", "the Firepit Champion", "the Ashfleet Captain",
-    "the Ironbound Colossus", "the Cinder Matron", "the Forgewarden" }
+local MAJOR_CYCLE = { "Onyxia", "Lord Marrowgar", "Heigan the Unclean", "Ignis the Furnace Master",
+    "the Firepit Champion", "the Ashfleet Captain", "the Ironbound Colossus", "the Cinder Matron", "the Forgewarden" }
 
 local function TierOf(wave)
     return (tonumber(wave) or 0) > DESCENT_WAVE and 2 or 1

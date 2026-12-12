@@ -75,7 +75,7 @@ ACHIEVEMENTS = [
     (5126, BOSSES, 10, 2132, 'Furnace Cooled', 'Defeat the Forgewarden in the Firepit.', 0),
     (5127, BOSSES, 10, 1648, 'Champion of the Pit', 'Defeat the Firepit Champion.', 0),
     (5128, BOSSES, 25, 3820, "Broodmother's End", 'Defeat Onyxia, the Broodmother of the Firepit.', 0),
-    (5129, BOSSES, 50, 3849, 'Lord of the Firepit', 'Defeat all eight of the Firepit\'s major bosses.', 0),
+    (5129, BOSSES, 50, 3849, 'Lord of the Firepit', 'Defeat all nine of the Firepit\'s major bosses.', 0),
     (5130, BOSSES, 25, 3582, 'Ladder Climber',
      'Defeat every one of the Firepit\'s thirteen ladder bosses, from Gorosh the Dervish to Emperor Dagran '
      'Thaurissan.', 0),
@@ -132,6 +132,12 @@ ACHIEVEMENTS = [
     (5164, BOSSES, 25, 97, 'The Unclean', 'Defeat Heigan the Unclean in the Firepit Depths.', 0),
     (5165, BOSSES, 25, 1737, 'Across Six, Back to One',
      'Defeat Heigan the Unclean in the Firepit Depths without anyone being caught by an Eruption.', 0),
+    (5166, BOSSES, 25, 3855, 'The Furnace Master', 'Defeat Ignis the Furnace Master in the Firepit Depths.', 0),
+    (5167, BOSSES, 25, 3998, 'Shattered',
+     'Shatter two Iron Constructs within 5 seconds of each other, then defeat Ignis the Furnace Master in the '
+     'Firepit Depths.', 0),
+    (5168, BOSSES, 25, 1784, "Stokin' the Furnace",
+     'Defeat Ignis the Furnace Master in the Firepit Depths within 4 minutes of the pull.', 0),
     # The realm's firsts (Feats of Strength): one Hero each (a kill's: the whole group in the moment).
     (5200, FEATS_OF_STRENGTH, 0, 3273, 'Realm First! Level 60', 'First Hero on the realm to reach level 60.',
      REALM_FIRST_REACH),
@@ -146,7 +152,7 @@ ACHIEVEMENTS = [
     (5205, FEATS_OF_STRENGTH, 0, 3820, 'Realm First! Broodmother of the Firepit',
      'Participated in the realm first defeat of Onyxia in the Firepit.', REALM_FIRST_KILL),
     (5206, FEATS_OF_STRENGTH, 0, 3849, 'Realm First! Lord of the Firepit',
-     'First on the realm to defeat all eight of the Firepit\'s major bosses.', REALM_FIRST_REACH),
+     'First on the realm to defeat all nine of the Firepit\'s major bosses.', REALM_FIRST_REACH),
 ]
 
 # Titles: (CharTitles id, its bit (the player's known titles), name (%s: the Hero's), the achievement granting it).

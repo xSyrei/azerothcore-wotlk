@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-12: Ignis the Furnace Master joins the Depths
+
+- **Ignis the Furnace Master, wave 140:** a new major boss in the Depths, on his own 10 minute clock. The Firepit
+  Champion moves to wave 150. Eight Iron Constructs stand dormant around the rim, and every one Ignis wakes makes
+  him 20% stronger while it lives. Tank them, drag them through his Scorched Ground (or catch them in a Scorch or a
+  Flame Jet) until they turn Molten, lead them into one of the two blue Coolant Pools to make them Brittle, then
+  shatter them. Watch for Scorch (a fire cone that leaves burning ground), Flame Jets (a circle under every Hero)
+  and Slag Pot (he seizes a Hero and holds them in his pot: heal them through it, and they come out with 100%
+  haste). At 30% the furnace roars: two constructs at a time and faster Scorches.
+- **New achievements:** The Furnace Master, Shattered (two constructs shattered within 5 seconds) and Stokin' the
+  Furnace (Ignis down within 4 minutes). Lord of the Firepit now asks for all nine majors.
+- **The Firepit window** names the right major for every Depths wave again (it had missed Heigan).
+
 ## 2026-12-12: Firepit gear pass, level 60 dungeons, heals cost more mana, a smoother Glacial Storm
 
 - **Level 60 dungeons:** at level 60, a dungeon's own gear now drops at item level 95 (it was 80), and level 60

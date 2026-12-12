@@ -396,16 +396,16 @@ namespace
     // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 105, then in the Depths
     // (Tier 2) every 10 from 120 (110 stays a ladder boss: a run started below opens on it): one boss, a 5 min limit
     // from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero the arena kills everyone
-    // standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 130 Heigan the Unclean, 140 the
-    // Champion, then the eight come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`,
-    // Marrowgar's `MarrowTick`, Heigan's `HeiganTick`).
+    // standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 130 Heigan the Unclean, 140 Ignis the
+    // Furnace Master, 150 the Champion, then the nine come round again, each a scripted encounter (`MajorTick`;
+    // Onyxia's `OnyxiaTick`, Marrowgar's `MarrowTick`, Heigan's `HeiganTick`, Ignis's `IgnisTick`).
     enum MajorKind : uint8 { MAJOR_NONE, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN, MAJOR_CHAMPION,
-        MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_HEIGAN };
-    // titan_firepit.sql (Heigan's titan_firepit_heigan.sql)
-    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132, 910138, 910111 };
+        MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_HEIGAN, MAJOR_IGNIS };
+    // titan_firepit.sql (Heigan's titan_firepit_heigan.sql, Ignis's titan_firepit_ignis.sql)
+    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132, 910138, 910111, 910116 };
     // The cycle from wave 105 (105, then 120, 130, 140...: MajorAt).
-    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_HEIGAN, MAJOR_CHAMPION, MAJOR_CAPTAIN,
-        MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN };
+    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_HEIGAN, MAJOR_IGNIS, MAJOR_CHAMPION,
+        MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN };
     // Tier 2's pace (past wave 105): a major every 10 waves from 120, spoils every 10 from 110 (Tier 1's every 15).
     constexpr uint32 TIER2_FIRST_MAJOR = 120, TIER2_EVERY = 10, TIER1_LOOT_EVERY = 15, TIER1_LAST_WAVE = 105;
 
@@ -769,6 +769,49 @@ namespace
     uint8 const HG_LAST_STEPS[] = { 1, 2, 3, 4, 4, 5, 6, 1, 6 };
     constexpr uint8 HG_HOLD_STEP = 4, HG_WRAP_STEP = 7;  // The Last Dance's: "Again!", "Across six. Back to one."
     enum HgAddKind : uint8 { HG_ADD_SLUDGE, HG_ADD_ATTENDANT, HG_ADD_GRUB };
+    // Ignis the Furnace Master (wave 140; .agents/plans/firepit-depths-bosses), Ulduar's furnace in the Depths. His
+    // own 10 min clock (at zero the furnace takes everyone standing); 3.5x a major's health (a flat 12M alone). Eight
+    // Iron Constructs stand dormant about the rim; each one he wakes gives him a stack of Strength of the Creator
+    // (20% more damage) while it lives. Two Coolant Pools (blue) lie by the rim, either side of the entrance.
+    // - Activate Construct: every 40 sec (50 alone; the first at 20 sec) a construct wakes and goes for a Hero: tank
+    //   it. Four awake at most (two alone).
+    // - Heat: a construct in his Scorched Ground heats a stack a second, 3 for each Scorch or Flame Jet that catches
+    //   it; at 10 it turns Molten for 20 sec, burning Heroes within 6 yd (3% a second). A Molten construct led into
+    //   a Coolant Pool turns Brittle (15 sec, stunned, its health cut to 4%): kill it then and it Shatters (gone, his
+    //   stack with it; 20% Fire to Heroes within 8 yd). Left Molten, it cools unheated; left Brittle, it wakes again,
+    //   healed back.
+    // - Scorch: every 25 sec (18 from 30%) a 12 yd cone before him (2.5 sec): 35%, and Scorched Ground where it
+    //   burns (7 yd, 45 sec, 5% a second; four at most).
+    // - Flame Jets: every 30 sec a circle under every Hero (5 yd, 3 sec): 40%.
+    // - Slag Pot: every 30 sec he seizes a Hero (not the tank, unless alone), takes them to his side and holds them
+    //   6 sec (alone: no hold), 6% a second; out alive, Slag Imbued (100% haste, 10 sec).
+    // - At 30%, The Furnace Roars: two constructs wake at a time, Scorch every 18 sec.
+    constexpr uint32 NPC_IRON_CONSTRUCT = 910117;       // titan_firepit_ignis.sql
+    constexpr uint32 SPELL_IG_HEAT = 65667, SPELL_IG_BRITTLE = 62382, SPELL_IG_STRENGTH = 64473;
+    constexpr uint32 SPELL_IG_SLAG_IMBUED = 63536;      // Ulduar's own auras: their looks and stacks
+    constexpr uint32 SPELL_LOG_IG_SCORCH = 62546, SPELL_LOG_IG_GROUND = 62548, SPELL_LOG_IG_JETS = 62680;
+    constexpr uint32 SPELL_LOG_IG_SLAG = 65722, SPELL_LOG_IG_SHATTER = 62383, SPELL_LOG_IG_MOLTEN = 62373;
+    constexpr float IGNIS_HEALTH = 3.5f;
+    constexpr uint32 IGNIS_SOLO_HEALTH = 12000000;      // a lone Hero's Ignis: 12M outright
+    constexpr uint32 IGNIS_CLOCK_MS = 600000;
+    constexpr uint8 IG_DORMANT = 8, IG_AWAKE_MOST = 4, IG_AWAKE_SOLO = 2, IG_ROAR_AT = 30, IG_MOLTEN_AT = 10;
+    constexpr float IG_STRENGTH = 0.20f, IG_CONSTRUCT_SHARE = 0.06f, IG_CONSTRUCT_SOLO_SHARE = 0.04f;
+    constexpr float IG_DORMANT_RING = 43.0f, IG_POOL_RING = 38.0f, IG_POOL_RADIUS = 6.0f;
+    constexpr uint32 IG_WAKE_FIRST_MS = 20000, IG_WAKE_EVERY_MS = 40000, IG_WAKE_SOLO_MS = 50000;
+    constexpr uint32 IG_MOLTEN_MS = 20000, IG_BRITTLE_MS = 15000, IG_SHATTERED_MS = 5000;
+    constexpr float IG_MOLTEN_REACH = 6.0f, IG_MOLTEN_SHARE = 0.03f, IG_BRITTLE_LEFT = 0.04f;
+    constexpr float IG_SHATTER_REACH = 8.0f, IG_SHATTER_SHARE = 0.20f;
+    constexpr uint32 IG_SCORCH_FIRST_MS = 10000, IG_SCORCH_EVERY_MS = 25000, IG_SCORCH_ROAR_MS = 18000;
+    constexpr uint32 IG_SCORCH_MS = 2500, IG_GROUND_MS = 45000;
+    constexpr float IG_SCORCH_REACH = 12.0f, IG_SCORCH_SHARE = 0.35f, IG_GROUND_RADIUS = 7.0f;
+    constexpr float IG_GROUND_SHARE = 0.05f;
+    constexpr std::size_t IG_GROUNDS_MOST = 4;
+    constexpr uint32 IG_JETS_FIRST_MS = 18000, IG_JETS_EVERY_MS = 30000, IG_JETS_MS = 3000;
+    constexpr float IG_JET_RADIUS = 5.0f, IG_JETS_SHARE = 0.40f;
+    constexpr uint8 IG_BLAST_HEAT = 3;                  // a Scorch's or Flame Jet's on a construct it catches
+    constexpr uint32 IG_POT_FIRST_MS = 24000, IG_POT_EVERY_MS = 30000, IG_POT_MS = 6000;
+    constexpr float IG_POT_SHARE = 0.06f;
+    constexpr uint32 IG_SWIFT_MS = 240000;              // Stokin' the Furnace: down within 4 min
 
     // The bosses' words (each one yelled across the arena): the majors' as they enter, at each phase (the Champion's
     // weapons), at their enrage and as they fall.
@@ -825,6 +868,11 @@ namespace
           { "Dance!", "Dance, you filthy things.", "Across six. Back to one." },
           "The plague takes the whole floor now. Every step of it.",
           "The dance... is... over..." },
+        { { "Insolent whelps! Your blood will temper the weapons used to reclaim this world!",
+            "The furnace hungers. Step closer, and I will pour you into the mould." },
+          { "Let the inferno consume you!", "", "" },
+          "The furnace takes you all. Burn!",
+          "I... have failed you, master..." },
     };
     // The ladder's bosses (BOSSES, below): each one's own words as it enters and as it falls.
     struct LadderLines
@@ -1554,6 +1602,33 @@ namespace
         uint32 sludgeMs = 0, attendantMs = 0, grubsMs = 0, hgStepMs = 0, cloudMs = 0;
         bool dancing = false, lastDanceDue = false, lastDone = false, caught = false, attendantDue = false;
         Blast rupture;
+        // Ignis the Furnace Master's: his Iron Constructs (dormant and awake), his Scorched Ground, the Coolant Pools,
+        // his Scorch and Flame Jets to land, the Hero in his Slag Pot.
+        struct IgConstruct
+        {
+            ObjectGuid guid;
+            bool awake = false;
+            uint8 heat = 0;
+            uint32 moltenUntil = 0, brittleUntil = 0;   // fightMs
+            uint32 health = 0;                          // Brittle: its health before, given back if it lives
+            Position at;                                // where it last stood (a Shatter's, if its corpse is gone)
+        };
+        struct IgGround
+        {
+            Position at;
+            uint32 until = 0;                           // fightMs
+            std::vector<ObjectGuid> markers;
+        };
+        std::vector<IgConstruct> constructs;
+        std::vector<IgGround> grounds;
+        std::vector<Position> coolant, jetSpots;
+        std::vector<ObjectGuid> coolantMarkers;
+        ObjectGuid potted;
+        uint32 potUntil = 0, igWakeMs = 0, igScorchMs = 0, igJetsMs = 0, igPotMs = 0, scorchAt = 0, jetsAt = 0;
+        uint32 igSecondMs = 0, lastShatter = 0;
+        uint8 strength = 0;                             // Strength of the Creator's stacks: constructs awake
+        bool roaring = false, shatteredTwo = false;     // The Furnace Roars; two Shattered within 5 sec (Shattered)
+        Blast scorch;
     };
 
     struct Fx                                           // a look to come (run ms), and the shake of those near
@@ -4426,25 +4501,27 @@ private:
                 }
             }
         }
-        if (kind == MAJOR_HEIGAN)                       // his floor set on his first tick (his health set by then)
+        if (kind == MAJOR_HEIGAN || kind == MAJOR_IGNIS)    // their floors set on their first ticks
         {
             _major.size = uint8(std::clamp<std::size_t>(Living().size(), 1, MOST_PLAYERS));
             if (Enemy* own = EnemyOf(boss))
             {
-                own->health *= HEIGAN_HEALTH;
+                own->health *= kind == MAJOR_IGNIS ? IGNIS_HEALTH : HEIGAN_HEALTH;
                 if (_groupSize <= 1)                    // alone: a flat 12M, a ten-minute fight's worth
                 {
                     own->health = 1.0f;
                     DungeonScaling::ApplyHealth(boss);
                     if (boss->GetMaxHealth())
-                        own->health = float(HEIGAN_SOLO_HEALTH) / float(boss->GetMaxHealth());
+                        own->health = float(kind == MAJOR_IGNIS ? IGNIS_SOLO_HEALTH : HEIGAN_SOLO_HEALTH)
+                            / float(boss->GetMaxHealth());
                 }
             }
         }
-        // Onyxia's, Marrowgar's and Heigan's clocks are their own (10 min, every one of their turns); the others' the
-        // Carnage clock's.
+        // Onyxia's, Marrowgar's, Heigan's and Ignis's clocks are their own (10 min, every one of their turns); the
+        // others' the Carnage clock's.
         _carnageMs = kind == MAJOR_ONYXIA ? ONYXIA_CARNAGE_MS : kind == MAJOR_MARROWGAR ? MARROW_CLOCK_MS
-            : kind == MAJOR_HEIGAN ? HEIGAN_CLOCK_MS : IsCarnage(_wave) ? CARNAGE_MS : 0;
+            : kind == MAJOR_HEIGAN ? HEIGAN_CLOCK_MS : kind == MAJOR_IGNIS ? IGNIS_CLOCK_MS
+            : IsCarnage(_wave) ? CARNAGE_MS : 0;
         if (_carnageMs)
             Announce("MARKED FOR CARNAGE: defeat " + boss->GetName() + " within " + std::to_string(_carnageMs / 60000)
                 + " minutes, or the arena detonates!", true);
@@ -4479,6 +4556,11 @@ private:
         if (_major.kind == MAJOR_HEIGAN)
         {
             HeiganTick(boss, diff);
+            return;
+        }
+        if (_major.kind == MAJOR_IGNIS)
+        {
+            IgnisTick(boss, diff);
             return;
         }
         uint8 health = uint8(boss->GetHealthPct());
@@ -6207,10 +6289,12 @@ private:
         _onyDealing = false;
     }
 
-    // His blows' factor: 20% more for each stack of Calcified Bone, 5% for each Risen Skeleton that reached him.
+    // His blows' factor: 20% more for each stack of Calcified Bone, 5% for each Risen Skeleton that reached him (and
+    // Ignis's: 20% for each stack of Strength of the Creator; his swings get it from its aura).
     float MgDealt() const
     {
-        return 1.0f + CALCIFIED_DEALT * float(_major.calcified) + RISEN_DEALT * float(_major.risen);
+        return 1.0f + CALCIFIED_DEALT * float(_major.calcified) + RISEN_DEALT * float(_major.risen)
+            + IG_STRENGTH * float(_major.strength);
     }
 
     // A Hero held now (alone and Impaled, in their escape window): nothing of his strikes their spot.
@@ -8578,6 +8662,509 @@ private:
         }
     }
 
+    // ---- Ignis the Furnace Master ----
+
+    void IgSetup(Creature* boss)
+    {
+        _major.laid = true;
+        _major.phase = 1;
+        _major.igWakeMs = IG_WAKE_FIRST_MS;
+        _major.igScorchMs = IG_SCORCH_FIRST_MS;
+        _major.igJetsMs = IG_JETS_FIRST_MS;
+        _major.igPotMs = IG_POT_FIRST_MS;
+        Mod("E");
+        ModBar("clock", IGNIS_CLOCK_MS, "The furnace takes everyone", "Spell_Fire_Volcano");
+        ModBar("wake", IG_WAKE_FIRST_MS, "Activate Construct", "INV_Misc_Gear_01");
+        ModBar("scorch", IG_SCORCH_FIRST_MS, "Scorch", "Spell_Fire_Immolation");
+        ModBar("jets", IG_JETS_FIRST_MS, "Flame Jets", "Spell_Fire_Incinerate");
+        ModBar("pot", IG_POT_FIRST_MS, "Slag Pot", "Spell_Fire_Fire");
+        // The Coolant Pools, either side of the entrance (Heigan's side grates' bearings).
+        for (float side : { -1.0f, 1.0f })
+        {
+            Position at = OnyAt(CENTER.GetOrientation() + side * float(M_PI) / 2.0f, IG_POOL_RING);
+            at.m_positionZ = FloorAt(at.GetPositionX(), at.GetPositionY());
+            _major.coolant.push_back(at);
+            Zone(_major.coolantMarkers, DECAL_CIRCLE, at, 0.0f, IG_POOL_RADIUS, DECAL_SAFE, STYLE_SWIRL);
+        }
+        // The dormant constructs about the rim, between the pools.
+        for (uint8 i = 0; i < IG_DORMANT; ++i)
+            IgDormant(boss, CENTER.GetOrientation() + (float(i) + 0.5f) * 2.0f * float(M_PI) / float(IG_DORMANT));
+        Announce("The Furnace Master: every Iron Construct he wakes makes him stronger. Heat it in his Scorched "
+            "Ground, lead it MOLTEN into a blue Coolant Pool, then SHATTER it while it is Brittle!", true);
+    }
+
+    // A dormant Iron Construct by the rim at `angle`, facing the middle: stunned, out of reach, till he wakes it.
+    Creature* IgDormant(Creature* boss, float angle)
+    {
+        Position at = OnyAt(angle, IG_DORMANT_RING);
+        at.m_positionZ = FloorAt(at.GetPositionX(), at.GetPositionY());
+        at.SetOrientation(angle + float(M_PI));
+        TempSummon* add = instance->SummonCreature(NPC_IRON_CONSTRUCT, at);
+        if (!add)
+            return nullptr;
+        OnyScale(boss, add, HgSolo() ? IG_CONSTRUCT_SOLO_SHARE : IG_CONSTRUCT_SHARE);
+        add->SetReactState(REACT_PASSIVE);
+        add->SetControlled(true, UNIT_STATE_STUNNED);
+        add->SetUnitFlag(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
+        Major::IgConstruct state;
+        state.guid = add->GetGUID();
+        _major.constructs.push_back(state);
+        return add;
+    }
+
+    uint32 IgAwake() const
+    {
+        uint32 awake = 0;
+        for (Major::IgConstruct const& state : _major.constructs)
+            awake += state.awake ? 1 : 0;
+        return awake;
+    }
+
+    // Activate Construct: a dormant one (none left: a new one by the rim) wakes and goes for a Hero.
+    void IgWake(Creature* boss)
+    {
+        std::vector<std::size_t> dormant;
+        for (std::size_t i = 0; i < _major.constructs.size(); ++i)
+            if (!_major.constructs[i].awake)
+                dormant.push_back(i);
+        if (dormant.empty())
+        {
+            if (!IgDormant(boss, frand(0.0f, 2.0f * float(M_PI))))
+                return;
+            dormant.push_back(_major.constructs.size() - 1);
+        }
+        Major::IgConstruct& state = _major.constructs[dormant[urand(0, uint32(dormant.size()) - 1)]];
+        Creature* add = instance->GetCreature(state.guid);
+        if (!add || !add->IsAlive())
+            return;
+        state.awake = true;
+        add->SetControlled(false, UNIT_STATE_STUNNED);
+        add->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
+        add->SetReactState(REACT_AGGRESSIVE);
+        if (Enemy* own = EnemyOf(add))
+            own->scripted = false;
+        Look(add->GetPosition(), SPELL_DUST_BLAST);
+        if (Player* prey = RandomHero(); prey && add->AI())
+        {
+            add->SetInCombatWithZone();
+            add->AI()->AttackStart(prey);
+        }
+        IgStrength(boss);
+        ModWarn("Activate Construct: an Iron Construct wakes! Pick it up.", "ff9020");
+        Announce("Ignis wakes an IRON CONSTRUCT: pick it up, drag it through his Scorched Ground and into a Coolant "
+            "Pool!");
+    }
+
+    // Strength of the Creator: his stacks, one for each construct awake.
+    void IgStrength(Creature* boss)
+    {
+        _major.strength = uint8(IgAwake());
+        if (!_major.strength)
+        {
+            boss->RemoveAurasDueToSpell(SPELL_IG_STRENGTH);
+            return;
+        }
+        Aura* aura = boss->GetAura(SPELL_IG_STRENGTH);
+        if (!aura)
+            aura = boss->AddAura(SPELL_IG_STRENGTH, boss);
+        if (aura)
+            aura->SetStackAmount(_major.strength);
+    }
+
+    // Heat on a construct (none on a Molten or Brittle one): its stacks shown, Molten at IG_MOLTEN_AT.
+    void IgHeat(Creature* add, Major::IgConstruct& state, uint8 amount)
+    {
+        if (!state.awake || state.moltenUntil || state.brittleUntil)
+            return;
+        state.heat = uint8(std::min<uint32>(IG_MOLTEN_AT, state.heat + amount));
+        if (state.heat < IG_MOLTEN_AT)
+        {
+            Aura* aura = add->GetAura(SPELL_IG_HEAT);
+            if (!aura)
+                aura = add->AddAura(SPELL_IG_HEAT, add);
+            if (aura)
+            {
+                aura->SetStackAmount(state.heat);
+                aura->SetMaxDuration(-1);
+                aura->SetDuration(-1);
+            }
+            return;
+        }
+        state.heat = 0;
+        state.moltenUntil = _major.fightMs + IG_MOLTEN_MS;
+        add->RemoveAurasDueToSpell(SPELL_IG_HEAT);
+        add->AddAura(SPELL_ASHEN_EMPOWERMENT, add);
+        Look(add->GetPosition(), SPELL_FIRE_NOVA);
+        ModWarn("An Iron Construct is MOLTEN: lead it into a Coolant Pool within 20 sec!", "ff5010");
+    }
+
+    // A Molten construct in a Coolant Pool: Brittle, stunned, its health cut low.
+    void IgBrittle(Creature* add, Major::IgConstruct& state)
+    {
+        state.moltenUntil = 0;
+        state.health = add->GetHealth();
+        state.brittleUntil = _major.fightMs + IG_BRITTLE_MS;
+        add->RemoveAurasDueToSpell(SPELL_ASHEN_EMPOWERMENT);
+        add->AttackStop();
+        add->StopMoving();
+        add->AddAura(SPELL_IG_BRITTLE, add);
+        add->SetControlled(true, UNIT_STATE_STUNNED);
+        add->SetHealth(std::max<uint32>(1, std::min(add->GetHealth(),
+            uint32(float(add->GetMaxHealth()) * IG_BRITTLE_LEFT))));
+        Look(add->GetPosition(), SPELL_DUST_BLAST);
+        ModWarn("BRITTLE: shatter the Iron Construct within 15 sec!", "60c0ff");
+    }
+
+    // A Brittle construct killed: it Shatters, those near it caught in the blast.
+    void IgShatter(Creature* boss, Position const& at)
+    {
+        Look(at, SPELL_EXPLOSION);
+        Shake(at, IG_SHATTER_REACH * 2.0f, SPELL_SHAKE_SMALL);
+        for (Player* hero : Living())
+            if (hero->GetExactDist2d(&at) <= IG_SHATTER_REACH)
+                MgHurt(boss, hero, IG_SHATTER_SHARE, SPELL_LOG_IG_SHATTER, SPELL_SCHOOL_MASK_FIRE);
+        if (_major.lastShatter && _major.fightMs - _major.lastShatter <= IG_SHATTERED_MS)
+            _major.shatteredTwo = true;
+        _major.lastShatter = _major.fightMs;
+        ModWarn("SHATTERED! Strength of the Creator loses a stack.", "60c0ff");
+    }
+
+    // Each update: the constructs' states (fallen, Shattered, Brittle's and Molten's ends, the pools).
+    void IgConstructsTick(Creature* boss)
+    {
+        bool changed = false;
+        for (auto it = _major.constructs.begin(); it != _major.constructs.end();)
+        {
+            Creature* add = instance->GetCreature(it->guid);
+            if (!add || !add->IsAlive())
+            {
+                if (it->brittleUntil)
+                    IgShatter(boss, add ? add->GetPosition() : it->at);
+                changed |= it->awake;
+                it = _major.constructs.erase(it);
+                continue;
+            }
+            Major::IgConstruct& state = *it;
+            ++it;
+            state.at = add->GetPosition();
+            if (!state.awake)
+                continue;
+            if (state.brittleUntil)
+            {
+                if (_major.fightMs < state.brittleUntil)
+                    continue;
+                state.brittleUntil = 0;             // it lives through it: awake again, healed back, unheated
+                state.heat = 0;
+                add->RemoveAurasDueToSpell(SPELL_IG_BRITTLE);
+                add->SetControlled(false, UNIT_STATE_STUNNED);
+                add->SetHealth(std::min(add->GetMaxHealth(), std::max(add->GetHealth(), state.health)));
+                if (Player* prey = RandomHero(); prey && add->AI())
+                    add->AI()->AttackStart(prey);
+                ModWarn("The Brittle construct recovers, whole again!", "ff9020");
+                continue;
+            }
+            if (!state.moltenUntil)
+                continue;
+            if (_major.fightMs >= state.moltenUntil)
+            {
+                state.moltenUntil = 0;
+                add->RemoveAurasDueToSpell(SPELL_ASHEN_EMPOWERMENT);
+                ModWarn("A Molten construct cools before it reached a pool: heat it again!", "ff9020");
+                continue;
+            }
+            for (Position const& pool : _major.coolant)
+                if (add->GetExactDist2d(&pool) <= IG_POOL_RADIUS)
+                {
+                    IgBrittle(add, state);
+                    break;
+                }
+        }
+        if (changed)
+            IgStrength(boss);
+    }
+
+    // Scorch: he turns to his target and fires a cone before him.
+    void IgScorch(Creature* boss)
+    {
+        Unit* victim = boss->GetVictim();
+        if (!victim)
+            return;
+        boss->SetFacingToObject(victim);
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        Blast cone = Circle(boss->GetPosition(), IG_SCORCH_REACH, 0.0f);
+        cone.shape = SHAPE_CONE;
+        cone.facing = boss->GetAngle(victim);
+        cone.halfArc = float(M_PI) / 4.0f;
+        cone.colour = DECAL_DANGER;
+        cone.style = STYLE_CRACKED;
+        cone.harmless = true;                           // its harm dealt here (IgScorchLands)
+        _major.scorch = cone;
+        _major.scorchAt = _major.fightMs + IG_SCORCH_MS;
+        Danger(boss, cone, IG_SCORCH_MS);
+    }
+
+    // Scorch lands: those in it burned, constructs in it heated, Scorched Ground where it burned.
+    void IgScorchLands(Creature* boss)
+    {
+        _major.scorchAt = 0;
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        Blast const& cone = _major.scorch;
+        for (Player* hero : Living())
+            if (hero->GetGUID() != _major.potted && InShape(cone, hero->GetPosition(), hero))
+                MgHurt(boss, hero, IG_SCORCH_SHARE, SPELL_LOG_IG_SCORCH, SPELL_SCHOOL_MASK_FIRE);
+        for (Major::IgConstruct& state : _major.constructs)
+            if (Creature* add = instance->GetCreature(state.guid); add && add->IsAlive()
+                && InShape(cone, add->GetPosition(), add))
+                IgHeat(add, state, IG_BLAST_HEAT);
+        float along = IG_SCORCH_REACH - IG_GROUND_RADIUS * 0.6f;
+        Position at(cone.at.GetPositionX() + along * std::cos(cone.facing),
+            cone.at.GetPositionY() + along * std::sin(cone.facing), 0.0f);
+        if (at.GetExactDist2d(&CENTER) > ARENA_RADIUS - IG_GROUND_RADIUS)   // kept on the floor
+        {
+            float angle = CENTER.GetAngle(&at);
+            at = OnyAt(angle, ARENA_RADIUS - IG_GROUND_RADIUS);
+        }
+        IgLayGround(at);
+        for (float reach : { 4.0f, 8.0f, 11.0f })
+            Look(Position(cone.at.GetPositionX() + reach * std::cos(cone.facing),
+                cone.at.GetPositionY() + reach * std::sin(cone.facing), cone.at.GetPositionZ()), SPELL_FIRE_NOVA);
+    }
+
+    // Scorched Ground: IG_GROUND_SHARE a second within it for IG_GROUND_MS; constructs in it heat (the oldest past
+    // the most goes).
+    void IgLayGround(Position const& where)
+    {
+        if (_major.grounds.size() >= IG_GROUNDS_MOST)
+        {
+            DeleteAll(_major.grounds.front().markers);
+            _major.grounds.erase(_major.grounds.begin());
+        }
+        Major::IgGround ground;
+        ground.at = Position(where.GetPositionX(), where.GetPositionY(),
+            FloorAt(where.GetPositionX(), where.GetPositionY()));
+        ground.until = _major.fightMs + IG_GROUND_MS;
+        Zone(ground.markers, DECAL_CIRCLE, ground.at, 0.0f, IG_GROUND_RADIUS, DECAL_DANGER, STYLE_CRACKED);
+        _major.grounds.push_back(ground);
+    }
+
+    // Flame Jets: a circle under every Hero (the one in his pot aside).
+    void IgJets(Creature* boss)
+    {
+        _major.jetSpots.clear();
+        for (Player* hero : Living())
+        {
+            if (hero->GetGUID() == _major.potted)
+                continue;
+            Position at(hero->GetPositionX(), hero->GetPositionY(),
+                FloorAt(hero->GetPositionX(), hero->GetPositionY()));
+            Blast jet = Circle(at, IG_JET_RADIUS, 0.0f);
+            jet.colour = DECAL_DANGER;
+            jet.style = STYLE_HAZARD;
+            jet.harmless = true;                        // its harm dealt here (IgJetsLand)
+            Danger(boss, jet, IG_JETS_MS);
+            _major.jetSpots.push_back(at);
+        }
+        _major.jetsAt = _major.fightMs + IG_JETS_MS;
+        Announce("FLAME JETS: get out of the circle under you! Leave one on a construct to heat it.");
+    }
+
+    void IgJetsLand(Creature* boss)
+    {
+        _major.jetsAt = 0;
+        auto caught = [this](WorldObject const* who)
+        {
+            for (Position const& spot : _major.jetSpots)
+                if (who->GetExactDist2d(&spot) <= IG_JET_RADIUS)
+                    return true;
+            return false;
+        };
+        for (Player* hero : Living())
+            if (hero->GetGUID() != _major.potted && caught(hero))
+                MgHurt(boss, hero, IG_JETS_SHARE, SPELL_LOG_IG_JETS, SPELL_SCHOOL_MASK_FIRE);
+        for (Major::IgConstruct& state : _major.constructs)
+            if (Creature* add = instance->GetCreature(state.guid); add && add->IsAlive() && caught(add))
+                IgHeat(add, state, IG_BLAST_HEAT);
+        for (Position const& spot : _major.jetSpots)
+            Look(spot, SPELL_FIRE_NOVA);
+        _major.jetSpots.clear();
+    }
+
+    // Slag Pot: a Hero seized to his side and held (alone: burned where they stand).
+    void IgPot(Creature* boss)
+    {
+        Player* hero = HgPrey(boss);
+        if (!hero)
+            return;
+        _major.potted = hero->GetGUID();
+        _major.potUntil = _major.fightMs + IG_POT_MS;
+        if (!HgSolo())
+        {
+            float angle = boss->GetOrientation() + float(M_PI) / 2.0f;
+            float x = boss->GetPositionX() + 3.0f * std::cos(angle), y = boss->GetPositionY() + 3.0f * std::sin(angle);
+            hero->NearTeleportTo(x, y, FloorAt(x, y), hero->GetOrientation());
+            hero->SetControlled(true, UNIT_STATE_STUNNED);
+        }
+        Look(hero->GetPosition(), SPELL_FIRE_NOVA);
+        _major.markText = "Slag Pot: " + Clean(hero->GetName()) + " (heal them through it)";
+        ModTo(hero, "W~SLAG POT: you burn in Ignis's pot for 6 sec!~ff5010");
+        Announce("Ignis seizes " + hero->GetName() + " in his SLAG POT: heal them through it!");
+    }
+
+    // Out of the pot: let go, and Slag Imbued if they lived.
+    void IgPotEnd()
+    {
+        if (Player* hero = ObjectAccessor::GetPlayer(instance, _major.potted))
+        {
+            if (!HgSolo())
+                hero->SetControlled(false, UNIT_STATE_STUNNED);
+            if (hero->IsAlive())
+                hero->AddAura(SPELL_IG_SLAG_IMBUED, hero);
+        }
+        _major.potted.Clear();
+        _major.potUntil = 0;
+        _major.markText.clear();
+    }
+
+    // Each second: Scorched Ground's burn and heat, Molten constructs' fire, the pot, the tracker.
+    void IgSecond(Creature* boss)
+    {
+        for (auto it = _major.grounds.begin(); it != _major.grounds.end();)
+            if (_major.fightMs >= it->until)
+            {
+                DeleteAll(it->markers);
+                it = _major.grounds.erase(it);
+            }
+            else
+                ++it;
+        auto inGround = [this](WorldObject const* who)
+        {
+            for (Major::IgGround const& ground : _major.grounds)
+                if (who->GetExactDist2d(&ground.at) <= IG_GROUND_RADIUS)
+                    return true;
+            return false;
+        };
+        for (Player* hero : Living())
+            if (hero->GetGUID() != _major.potted && inGround(hero))
+                MgHurt(boss, hero, IG_GROUND_SHARE, SPELL_LOG_IG_GROUND, SPELL_SCHOOL_MASK_FIRE);
+        for (Major::IgConstruct& state : _major.constructs)
+        {
+            Creature* add = instance->GetCreature(state.guid);
+            if (!add || !add->IsAlive() || !state.awake)
+                continue;
+            if (state.moltenUntil)
+            {
+                for (Player* hero : Living())
+                    if (hero->GetGUID() != _major.potted && add->GetExactDist2d(hero) <= IG_MOLTEN_REACH)
+                        MgHurt(add, hero, IG_MOLTEN_SHARE, SPELL_LOG_IG_MOLTEN, SPELL_SCHOOL_MASK_FIRE);
+                continue;
+            }
+            if (inGround(add))
+                IgHeat(add, state, 1);
+        }
+        if (Player* hero = ObjectAccessor::GetPlayer(instance, _major.potted))
+            MgHurt(boss, hero, IG_POT_SHARE, SPELL_LOG_IG_SLAG, SPELL_SCHOOL_MASK_FIRE);
+        if (!_major.falls && _carnageMs && _carnageMs <= 20000)
+        {
+            _major.falls = true;
+            boss->Yell(MAJOR_LINES[MAJOR_IGNIS].Enrage, LANG_UNIVERSAL);
+        }
+        IgStatus(boss);
+    }
+
+    void IgStatus(Creature* boss)
+    {
+        std::array<std::string, 4> now;
+        now[0] = "Wave " + std::to_string(_wave) + "  |  Ignis " + std::to_string(int32(boss->GetHealthPct()))
+            + "%  |  " + MgClock(_carnageMs) + " left";
+        uint32 molten = 0, brittle = 0;
+        for (Major::IgConstruct const& state : _major.constructs)
+        {
+            molten += state.moltenUntil ? 1 : 0;
+            brittle += state.brittleUntil ? 1 : 0;
+        }
+        now[1] = "Constructs awake: " + std::to_string(IgAwake()) + "  |  Strength +"
+            + std::to_string(uint32(IG_STRENGTH * 100.0f) * _major.strength) + "%";
+        if (_major.roaring)
+            now[1] += "  |  The Furnace Roars";
+        now[2] = "Molten: " + std::to_string(molten) + "  |  Brittle: " + std::to_string(brittle)
+            + "  |  Scorched Ground: " + std::to_string(_major.grounds.size());
+        now[3] = _major.markText;
+        for (uint8 i = 0; i < now.size(); ++i)
+            if (now[i] != _major.status[i])
+            {
+                _major.status[i] = now[i];
+                Mod(now[i].empty() ? "Z~" + std::to_string(i + 1) : "S~" + std::to_string(i + 1) + "~" + now[i]);
+            }
+    }
+
+    void IgnisTick(Creature* boss, uint32 diff)
+    {
+        if (!_major.laid)
+            IgSetup(boss);
+        _major.fightMs += diff;
+        if (!_major.roaring && boss->GetHealthPct() <= float(IG_ROAR_AT))
+        {
+            _major.roaring = true;
+            _major.phase = 2;
+            _major.igScorchMs = std::min(_major.igScorchMs, IG_SCORCH_ROAR_MS);
+            boss->Yell(MAJOR_LINES[MAJOR_IGNIS].Phase[0], LANG_UNIVERSAL);
+            Announce("THE FURNACE ROARS: Ignis wakes two constructs at a time and Scorches faster!", true);
+        }
+        IgConstructsTick(boss);
+        if (_major.potUntil && _major.fightMs >= _major.potUntil)
+            IgPotEnd();
+        if (_major.scorchAt && _major.fightMs >= _major.scorchAt)
+            IgScorchLands(boss);
+        if (_major.jetsAt && _major.fightMs >= _major.jetsAt)
+            IgJetsLand(boss);
+        uint32 wakeEvery = HgSolo() ? IG_WAKE_SOLO_MS : IG_WAKE_EVERY_MS;
+        if (Due(_major.igWakeMs, diff, wakeEvery))
+        {
+            uint32 most = HgSolo() ? IG_AWAKE_SOLO : IG_AWAKE_MOST;
+            for (uint8 i = 0; i < (_major.roaring ? 2 : 1) && IgAwake() < most; ++i)
+                IgWake(boss);
+            ModBar("wake", wakeEvery, "Activate Construct", "INV_Misc_Gear_01");
+        }
+        uint32 scorchEvery = _major.roaring ? IG_SCORCH_ROAR_MS : IG_SCORCH_EVERY_MS;
+        if (!_major.scorchAt && !_major.jetsAt && Due(_major.igScorchMs, diff, scorchEvery))
+        {
+            IgScorch(boss);
+            ModBar("scorch", scorchEvery, "Scorch", "Spell_Fire_Immolation");
+        }
+        if (!_major.jetsAt && !_major.scorchAt && Due(_major.igJetsMs, diff, IG_JETS_EVERY_MS))
+        {
+            IgJets(boss);
+            ModBar("jets", IG_JETS_EVERY_MS, "Flame Jets", "Spell_Fire_Incinerate");
+        }
+        if (!_major.potted && Due(_major.igPotMs, diff, IG_POT_EVERY_MS))
+        {
+            IgPot(boss);
+            ModBar("pot", IG_POT_EVERY_MS, "Slag Pot", "Spell_Fire_Fire");
+        }
+        if (Due(_major.igSecondMs, diff, 1000))
+            IgSecond(boss);
+    }
+
+    // His end (won, or the run gone): his constructs, his ground and pools gone, the pot let go, the tracker
+    // cleared.
+    void EndIgnis(Creature* boss)
+    {
+        if (_major.potted)
+            IgPotEnd();
+        for (Major::IgConstruct const& state : _major.constructs)
+            if (Creature* add = instance->GetCreature(state.guid))
+                add->DespawnOrUnsummon();
+        for (Major::IgGround const& ground : _major.grounds)
+            DeleteAll(ground.markers);
+        DeleteAll(_major.coolantMarkers);
+        Mod("E");
+        if (boss && boss->IsAlive())
+        {
+            boss->RemoveAurasDueToSpell(SPELL_IG_STRENGTH);
+            boss->SetReactState(REACT_AGGRESSIVE);
+        }
+    }
+
     void StartPhase(Creature* boss)
     {
         uint8 index = _major.kind == MAJOR_CHAMPION ? _major.weapon : _major.phaseCount;
@@ -8795,6 +9382,8 @@ private:
             EndMarrowgar(boss);
         if (_major.kind == MAJOR_HEIGAN)
             EndHeigan(boss);
+        if (_major.kind == MAJOR_IGNIS)
+            EndIgnis(boss);
         for (ObjectGuid const& guid : _major.edgeMarkers)
             if (GameObject* marker = instance->GetGameObject(guid))
                 marker->Delete();
@@ -8962,6 +9551,10 @@ private:
                 FirepitAchievements::Award(hero, FirepitAchievements::BONESTORM_AWKWARD);
             if (_major.kind == MAJOR_HEIGAN && !_major.caught)
                 FirepitAchievements::Award(hero, FirepitAchievements::ACROSS_SIX);
+            if (_major.kind == MAJOR_IGNIS && _major.shatteredTwo)
+                FirepitAchievements::Award(hero, FirepitAchievements::SHATTERED);
+            if (_major.kind == MAJOR_IGNIS && _major.fightMs < IG_SWIFT_MS)
+                FirepitAchievements::Award(hero, FirepitAchievements::STOKIN_THE_FURNACE);
             if (_major.kind != MAJOR_ONYXIA)
                 continue;
             FirepitAchievements::Award(hero, FirepitAchievements::REALM_FIRST_ONYXIA);

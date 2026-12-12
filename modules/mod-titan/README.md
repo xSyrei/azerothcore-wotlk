@@ -1607,9 +1607,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   `MajorSecond`): waves 45, 60, 75, 90, 105, then in the Depths every 10 from 120 (110 stays a ladder boss: runs
   started below open on it), bring a major boss (910150-910153 at 45-90: the Ashfleet Captain, the Ironbound
   Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910138 at 120: Lord Marrowgar; 910111 at 130:
-  Heigan the Unclean; 910154 at 140: the Firepit Champion; then the eight in turn every 10 waves, the cycle starting
-  with Onyxia at 105: `MAJOR_CYCLE`, `TIER2_FIRST_MAJOR`, `TIER2_EVERY`) and a 5 min limit from its entry (Onyxia's,
-  Marrowgar's and Heigan's 10) (the H message's 12th field), at
+  Heigan the Unclean; 910116 at 140: Ignis the Furnace Master; 910154 at 150: the Firepit Champion; then the nine in
+  turn every 10 waves, the cycle starting with Onyxia at 105: `MAJOR_CYCLE`, `TIER2_FIRST_MAJOR`, `TIER2_EVERY`) and a
+  5 min limit from its entry (Onyxia's, Marrowgar's, Heigan's and Ignis's 10) (the H message's 12th field), at
   zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
@@ -1801,11 +1801,31 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   to one." on the wrap; then a 40 sec burn window. The tracker: bars for the clock, the next dance and the dance, and
   four status lines (`HgStatus`). Defeating him: **The Unclean** (5164); with no one caught by an eruption: **Across
   Six, Back to One** (5165).
+- **Ignis the Furnace Master** (wave 140, always in the Depths; `IgnisTick`, the constants block after `HgAddKind` in
+  `firepit.cpp` has every number; his creatures, 910116 and 910117, in `titan_firepit_ignis.sql`, no ScriptName): a 10
+  min fight on his own clock (`IGNIS_CLOCK_MS`), health 3.5x a major's (12M alone). Ulduar's own auras show his state
+  (Strength of the Creator 64473, Heat 65667, Brittle 62382, Slag Imbued 63536) and its spell names his blows in the
+  combat log (`SPELL_LOG_IG_*`). Set up on his first tick (`IgSetup`): two **Coolant Pools** (6 yd, blue, either side of
+  the entrance) and eight dormant **Iron Constructs** (910117, `IgDormant`: stunned, unselectable) about the rim.
+  **Activate Construct** (`IgWake`: every 40 sec, 50 alone, from 20 sec; four awake at most, two alone) wakes one at a
+  Hero; each awake gives him a stack of **Strength of the Creator** (`IgStrength`: 20% more damage, his swings by the
+  aura, his scripted blows by `MgDealt`). **Heat** (`IgHeat`): a construct heats a stack a second in his Scorched Ground
+  and 3 for each Scorch or Flame Jet that catches it; at 10 it is **Molten** for 20 sec (Ashen Empowerment's look; 3% a
+  second to Heroes within 6 yd). Led Molten into a pool it turns **Brittle** (`IgBrittle`: 15 sec, stunned, its health
+  cut to 4%); killed then it **Shatters** (`IgShatter`: 20% to Heroes within 8 yd, his stack gone). Left Molten it
+  cools; left Brittle it wakes again, healed back. **Scorch** (`IgScorch`, `IgScorchLands`: every 25 sec, 18 from 30%; a
+  12 yd 90 degree cone, 2.5 sec, 35%) leaves **Scorched Ground** (`IgLayGround`: 7 yd, 45 sec, 5% a second; four at
+  most). **Flame Jets** (`IgJets`: every 30 sec, a 5 yd circle under every Hero, 3 sec, 40%). **Slag Pot** (`IgPot`:
+  every 30 sec a Hero not the tank, alone the Hero, taken to his side and stunned 6 sec, no hold alone; 6% a second; out
+  alive, Slag Imbued, 100% haste for 10 sec). At 30% **The Furnace Roars**: two constructs wake at a time, Scorch every
+  18 sec. The tracker: bars for the clock and each ability, four status lines (`IgStatus`). Defeating him: **The Furnace
+  Master** (5166); two constructs Shattered within 5 sec of each other: **Shattered** (5167); within 4 min of the pull:
+  **Stokin' the Furnace** (5168).
 - **Achievements** (`firepit_achievements.h/.cpp`; their names, texts, points and icons in
   `client-patch/patch_achievements.py`, which writes the client's `Achievement.dbc` and `Achievement_Category.dbc`
   and `titan_achievements.sql`'s `achievement_dbc` rows): 55 in a category of their own, **The Firepit** (Waves,
   Bosses, Feats of the Pit; ids 5100-5154), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
-  Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all eight major bosses). None has
+  Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all nine major bosses). None has
   criteria: the run grants them as they happen (`AchieveWave`, `AchieveFallen`, `AchieveMajor`, `AchieveRun`; the
   realm first to the level cap as a Hero levels), a realm first only while the realm has none (the core's
   `IsRealmCompleted`, its kill window for the group). Waves count from wherever the run started (a checkpoint too).
@@ -1815,7 +1835,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   **Flamewreath** (5153): a run of 5 Heroes or more begun at wave 1 clearing wave 130 with no Hero ever fallen (the Depths' half counted: the records come
   down). **Titles** (CharTitles 178-186, bits 143-151: the client's `CharTitles.dbc` and `chartitles_dbc` rows, both
   from `patch_achievements.py`'s `TITLES`): Firepit Challenger (wave 25), the Unburnt (50), of the Firepit (75),
-  Pitlord (100), of the Depths (150), Lord of the Arena (all eight majors), Onyxia's Bane (Onyxia), the Queen-Slayer
+  Pitlord (100), of the Depths (150), Lord of the Arena (all nine majors), Onyxia's Bane (Onyxia), the Queen-Slayer
   (Onyxia alone), Blazing Vanquisher. The cosmetics above too; each shows as the achievement's reward line. Given as
   the achievement is earned (`OnPlayerAchievementComplete`) and at login to whoever earned it before.
 - **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
