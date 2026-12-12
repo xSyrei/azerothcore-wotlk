@@ -121,7 +121,7 @@ def play(sim, picks, strategy):
         dive = dealt * DIVE_SHARE / PHOENIX_RUNE_POWER
 
         def impact(sim, share):
-            rune(sim, 'Phoenix', dive * share, 'fire', can_crit=False)
+            rune(sim, 'Phoenix', dive * share, 'fire')
             if pick(1, 'Searing Talon'):
                 st['talon_until'] = sim.t + SEARING_TALON_S
             if pick(1, 'Blazing Talon'):
@@ -192,8 +192,7 @@ def play(sim, picks, strategy):
         st['rise_until'] = 0.0
         for i in range(n):
             if st['dealt'][i] > 0.0:
-                rune(sim, 'Phoenix Wake', st['dealt'][i] * wake_share / PHOENIX_RUNE_POWER, 'fire',
-                     can_crit=False)
+                rune(sim, 'Phoenix Wake', st['dealt'][i] * wake_share / PHOENIX_RUNE_POWER, 'fire')
         st['dealt'] = [0.0] * n
 
     def rotation(sim):

@@ -8,10 +8,6 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
 - **Glacial Storm:** the tornado's swirl no longer jumps back every second: it now flows on smoothly (also Arctic
   Ascension's swirl, the Glacial Guardian's and every effect built the same way, such as the Fel Storm).
-- **Phoenix Wake:** the Phoenix's dive and the Wake no longer crit on their own. Each is a share of damage that
-  already rolled its crit (a Pyroblast's hit, the window's total), and Rise of the Phoenix's sure Fire crits made
-  them crit a second time, with every crit-damage talent counted again. Ashes to Ashes' early Wakes no longer count
-  toward the Wake at the end of Rise.
 - **Shattered Sun with a second rune:** the Dawn's Fire and the Dusk's Frost bonus (Midsummer, Midwinter included)
   now raise only your own spells, never another rune's hits. With Phoenix Wake bound too, the bonus landed on the
   Pyroblast, again on the Phoenix's dive (a copy of that Pyroblast) and again on the Wake (a share of both), which
