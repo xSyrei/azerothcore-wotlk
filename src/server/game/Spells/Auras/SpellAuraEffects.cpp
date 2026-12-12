@@ -46,6 +46,8 @@
 //  see: https://github.com/azerothcore/azerothcore-wotlk/issues/9766
 #include "GridNotifiersImpl.h"
 
+constexpr uint32 SPELL_MAGE_IGNITE_DOT = 12654;     // the Ignite talent's damage over time
+
 class Aura;
 //
 // EFFECT HANDLER NOTES
@@ -6336,7 +6338,9 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
     }
 
     // Script Hook For HandlePeriodicDamageAurasTick -- Allow scripts to change the Damage pre class mitigation calculations
-    sScriptMgr->ModifyPeriodicDamageAurasTick(target, caster, damage, GetSpellInfo());
+    // Ignite's ticks are a share of a crit already dealt, every scripted bonus in it: not scaled again.
+    if (GetSpellInfo()->Id != SPELL_MAGE_IGNITE_DOT)
+        sScriptMgr->ModifyPeriodicDamageAurasTick(target, caster, damage, GetSpellInfo());
 
     if (target->GetAI())
     {

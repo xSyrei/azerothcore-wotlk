@@ -24,6 +24,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Ring), and at 40% The Last Dance, faster, with a hold ("Again!") and a turn back across the seam. Every warning of
   his is a new toxic green. Two achievements: The Unclean, and Across Six, Back to One (no one caught by an
   eruption). Lord of the Firepit now asks for all eight majors.
+- **Ignite fixed:** Ignite's damage is a share of a crit that already carries all of your bonuses, but each tick
+  was then given those bonuses (and a tank's, and a rune's) a second time, so it hit two to three times as hard as it
+  should. It no longer does. Fire Mages lose the most, and so does Phoenix Wake, since Ignite's damage fed the Wake.
 - **Healing spells cost more mana:** heals, heals over time and shields cast on others now cost 50% of their original
   mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
 - **Glacial Storm:** the tornado's swirl no longer jumps back every second: it now flows on smoothly (also Arctic
