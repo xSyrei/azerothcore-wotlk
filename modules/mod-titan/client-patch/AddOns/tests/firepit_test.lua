@@ -36,7 +36,13 @@ function Widget:Show()
         self.scripts.OnShow(self)
     end
 end
-function Widget:Hide() self.shown = false end
+function Widget:Hide()
+    local was = self.shown
+    self.shown = false
+    if was and self.scripts.OnHide then
+        self.scripts.OnHide(self)
+    end
+end
 function Widget:IsShown() return self.shown end
 function Widget:SetText(text) self.text = text end
 function Widget:GetText() return self.text end
@@ -53,11 +59,18 @@ function Widget:GetScript(event) return self.scripts[event] end
 
 UIParent = NewWidget("UIParent")
 local frames = {}
-function CreateFrame(_, name)
+function CreateFrame(_, name, parent)
     local widget = NewWidget(name)
     frames[#frames + 1] = widget
+    if parent then
+        parent.children = parent.children or {}
+        parent.children[#parent.children + 1] = widget
+    end
     return widget
 end
+function Widget:GetFrameLevel() return self.level or 1 end
+function Widget:SetFrameLevel(level) self.level = level end
+function Widget:GetChildren() return unpack(self.children or {}) end
 UISpecialFrames, SlashCmdList = {}, {}
 tinsert = table.insert
 GameTooltip = NewWidget("GameTooltip")
@@ -171,6 +184,8 @@ debug.records[4]:Click()
 check(debug.board.shown and sent[#sent] == "BOARD,1,4" and debug.board.tabs[4].on,
     "a record opens its leaderboard, asking the server for it")
 check(debug.board.empty.text:find("Reading", 1, true), "until it comes: reading")
+check(not debug.records[1].shown and not debug.start.shown and (debug.board.level or 0) > 1,
+    "the queue's buttons step aside under the board, which sits above them")
 server("BS,1,4")
 server("B,1,105,1,5843,0,1765400000,5,Kaelrith:Morwyn:Tazzik:Brannoc:Elysande")
 server("B,2,105,0,0,1,1765300000,4,Vharok")
@@ -202,6 +217,7 @@ check(debug.board.mine.shown and debug.board.mine.cells[1].text == "42"
     "off the board: your best pinned along the bottom, with its rank")
 debug.board.back:Click()
 check(not debug.board.shown and debug.finder.shown, "Back: the queue again")
+check(debug.records[1].shown and debug.start.shown, "Back: the queue's buttons as they were")
 debug.startNext:Click()
 
 -- Past wave 105: the Depths open, their records apart from the Arena's.

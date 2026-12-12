@@ -1546,6 +1546,8 @@ local pendingBoard
 
 local boardView = CreateFrame("Frame", "EmberforgeFirepitBoard", finder)
 boardView:SetAllPoints()
+-- Over the queue's own buttons (records, tabs, rewards, slots), not level with them: set before its own children.
+boardView:SetFrameLevel(finder:GetFrameLevel() + 20)
 boardView:EnableMouse(true)
 boardView:EnableMouseWheel(true)
 boardView:RegisterForDrag("LeftButton")     -- the window moves from it too
@@ -1559,6 +1561,8 @@ CloseButton(boardView, function() finder:Hide() end)
 boardView.title = TextOn(boardView, 24, 11, 17, CREAM)
 boardView.title:SetText("LEADERBOARD")
 boardView.subtitle = TextOn(boardView, 150, 17, 10, PALE)
+boardView.subtitle:ClearAllPoints()
+boardView.subtitle:SetPoint("BOTTOMLEFT", boardView.title, "BOTTOMRIGHT", 10, 2)
 boardView.back = Link(boardView, 518, 14, "< Back", function() boardView:Hide() end)
 Line(boardView, 20, 33, PANEL_W - 40, 1)
 boardView.tabs = {}
@@ -1724,6 +1728,23 @@ function boardView:Refresh()
         self.mine:Hide()
     end
 end
+
+-- The queue's buttons step aside while the board is up (each as it was when it comes back), so none shows through.
+local hiddenUnder = {}
+boardView:SetScript("OnShow", function(self)
+    for _, child in ipairs({ finder:GetChildren() }) do
+        if child ~= self and child:IsShown() then
+            hiddenUnder[#hiddenUnder + 1] = child
+            child:Hide()
+        end
+    end
+end)
+boardView:SetScript("OnHide", function()
+    for index, child in ipairs(hiddenUnder) do
+        child:Show()
+        hiddenUnder[index] = nil
+    end
+end)
 
 local function AskBoard()
     Send("BOARD," .. queue.tier .. "," .. boardView.bracket)
