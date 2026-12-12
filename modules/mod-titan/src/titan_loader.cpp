@@ -55,6 +55,7 @@ void AddSC_cosmetics();
 void AddSC_firepit_achievements();
 void AddSC_tier_sets();
 void AddSC_hit_chance();
+void AddSC_gem_lord();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -99,4 +100,5 @@ void Addmod_titanScripts()
     AddSC_firepit_achievements();
     AddSC_tier_sets();
     AddSC_hit_chance();
+    AddSC_gem_lord();
 }

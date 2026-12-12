@@ -2097,6 +2097,25 @@ are in `docker-compose.yml`: `IgnoreReqClass` (a Hero is a Paladin to the game, 
 refused) and `AllowMixedArmorTypes` (Heroes wear every armor type). Our change to it: `GetPriceFactor`, every price
 lowered by Ethereal Connection's amount.
 
+## The Gem Lord, Orous
+Dalaran's vendor of every Wrath gem and enchantment (910118, `npc_titan_gem_lord`, `src/gem_lord.cpp`), an Ethereal in
+the jewelers' shop between its trainers. A vendor list holds 150 items at most and his wares are 445, so his menu has
+six lists, each kept under a list key of its own (9101180-9101185): meta and prismatic gems; red, yellow and blue;
+purple and green; orange; enchanting scrolls; arcanums, inscriptions and more (shoulder inscriptions, leg armors, armor
+kits, spellthreads, the buckle, the Titanium chain, spike and plating, scopes). `SendListInventory` opens a list by its
+key, and buying reads the same one (`WorldSession::GetCurrentVendor`). Not sold: Dragon's Eyes (Jewelcrafters' own),
+profession-only enchantments (fur linings, tinkers, embroideries, Leatherworkers' leg armors) and the reputation copies
+of the arcanums. Prices (most of these items had none): gems 1g / 4g / 12g by quality, metas 10g, scrolls 3-15g,
+arcanums and the rest 2-20g; sell prices are kept at a quarter of that at most.
+
+`data/sql/db-world/titan_gem_lord.sql` is written by `tools/gem_lord/gem_lord.py` from the base `item_template`. The
+items he sells that asked for a level above the cap (70 or 80: arcanums, inscriptions, leg armors, spellthreads,
+scopes, ...) ask for 60, and so do the enchantments themselves (`SpellItemEnchantment` field 37): spellthreads,
+the Titanium spike and plating, Earthen Leg Armor and two weapon scrolls asked for 70-80 and would not apply at the
+cap. The server caps them on startup, the client's DBC the same (`client-patch/patch_scaled_gear.py`). Gems and
+enchantments keep Wrath's numbers (the squish only scales gear, creatures and quests). Most enchanting scrolls still
+need a level 60 item (their spells' `BaseLevel`, as in Wrath).
+
 ## Accounts
 Accounts are invite-only while the realm is tested. Players make their own on the website from an invite link,
 sign in to the launcher, and the game logs them in by itself when they press Play.

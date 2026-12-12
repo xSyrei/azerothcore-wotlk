@@ -77,8 +77,16 @@ def main():
         row[14] = enchants.add_string(name)
         row[30] = LANG_MASK
         enchants.rows[enchant_id] = tuple(row)
+    # Wrath's enchantments asking for more than the cap's level (spellthreads 70, Earthen Leg Armor 80, ...) ask for
+    # the cap's, as on the server (src/gem_lord.cpp): the Gem Lord sells them.
+    capped = 0
+    for enchant_id, row in enchants.rows.items():
+        if row[37] > 60:
+            enchants.rows[enchant_id] = row[:37] + (60,) + row[38:]
+            capped += 1
     enchants.save(out / 'SpellItemEnchantment.dbc')
-    print(f'Wrote {out / "SpellItemEnchantment.dbc"} ({len(ours)} Fireforged modifiers, {len(bonuses)} socket bonuses)')
+    print(f'Wrote {out / "SpellItemEnchantment.dbc"} ({len(ours)} Fireforged modifiers, {len(bonuses)} socket bonuses, '
+          f'{capped} level requirements capped)')
 
 
 if __name__ == '__main__':

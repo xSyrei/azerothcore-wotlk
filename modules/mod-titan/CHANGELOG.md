@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-12: The Gem Lord, Orous, in Dalaran
+
+- **The Gem Lord, Orous:** a new vendor in Dalaran's jewelers' shop (Cartier & Co.) who sells every Wrath gem and
+  enchantment: all the uncommon, rare and epic gems, the meta diamonds, the enchanting scrolls, the head arcanums,
+  shoulder inscriptions, leg armors, armor kits, spellthreads, the Eternal Belt Buckle, the Titanium chain, spike
+  and plating, and the scopes. Talk to him and pick a list. Gems cost 1g, 4g or 12g (metas 10g), scrolls 3-15g and
+  the rest 2-20g.
+- **Wrath enhancements at level 60:** the arcanums, inscriptions, leg armors, spellthreads, scopes and the like he
+  sells now need level 60 (they asked for 70 or 80), and the enchantments themselves work at 60 (spellthreads,
+  Titanium Plating, Earthen Leg Armor and a few others didn't apply below 70-80). Enchanting scrolls still need a
+  level 60 item, as in Wrath. Not sold: Dragon's Eyes (Jewelcrafters only) and enchantments only a profession can
+  use (fur linings, tinkers, embroideries).
+
 ## 2026-12-12: Ignis the Furnace Master joins the Depths
 
 - **Ignis the Furnace Master, wave 140:** a new major boss in the Depths, on his own 10 minute clock. The Firepit
