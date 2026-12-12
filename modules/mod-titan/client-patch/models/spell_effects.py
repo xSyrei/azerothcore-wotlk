@@ -1062,6 +1062,16 @@ def _hollowed(layer, mesh, levels=6, piece=0.4):
     return parts
 
 
+def _scroll_loop_ms(su, sv, longest_s=60):
+    """The shortest whole number of seconds (at most longest_s) in which a texture sliding (su, sv) repeats a second
+    moves whole repeats both ways, in milliseconds: its scroll loops without a jump. Speeds no loop that short fits
+    are nudged to the nearest whole repeats over longest_s."""
+    for seconds in range(1, longest_s + 1):
+        if all(abs(s * seconds - round(s * seconds)) < 1e-6 for s in (su, sv)):
+            return seconds * 1000
+    return longest_s * 1000
+
+
 def spun_model(*args, export, layers=(), scale=1.0, duration=1000, fade=None, lift=0.0):
     """A lasting effect around a body (a kit's base slot) from a wow.export glTF's meshes (its bones and
     animation left out: each layer turns on its own), each layer a dict of
@@ -1165,8 +1175,12 @@ def spun_model(*args, export, layers=(), scale=1.0, duration=1000, fade=None, li
         moving = empty_track()
         if layer.get('scroll'):
             su, sv = layer['scroll']
-            moving = track(blob, 1, [([0, 1000], [(0.0, 0.0, 0.0), (float(su), float(sv), 0.0)])], '3f')
-            moving = moving[:2] + struct.pack('<h', global_sequence(1000)) + moving[4:]
+            # Its loop as long as the texture takes to slide whole repeats both ways: a loop ending part of a repeat
+            # in snapped the texture back (the Glacial Storm's swirl reset every second).
+            loop_ms = _scroll_loop_ms(su, sv)
+            moving = track(blob, 1, [([0, loop_ms], [(0.0, 0.0, 0.0),
+                                                     (su * loop_ms / 1000, sv * loop_ms / 1000, 0.0)])], '3f')
+            moving = moving[:2] + struct.pack('<h', global_sequence(loop_ms)) + moving[4:]
         transforms += moving + empty_track() + empty_track()
 
     name_ref = blob.add(name.encode() + b'\0', len(name) + 1)

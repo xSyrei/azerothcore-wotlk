@@ -41,7 +41,7 @@ SLOTS = [
 # ---- the core (runes.cpp, the Phoenix tuning constants) -----------------------------------------------------------
 KINDLING_MOST, FIREBALL_KINDLING, FIREBALL_CRIT_KINDLING, BLAST_KINDLING = 10, 2, 3, 3
 BLAST_CHARGES, BLAST_RECHARGE_S, RISE_RECHARGE_SPEED = 2, 8.0, 4.0
-KINDLING_MORE, DIVE_SHARE, WAKE_SHARE = 0.1, 1.0, 0.6
+KINDLING_MORE, DIVE_SHARE, WAKE_SHARE = 0.2, 1.0, 0.6
 RISE_S, RISE_COOLDOWN = 12.0, 120.0
 PHOENIX_RUNE_POWER = 2.0
 TRAVEL_S = 1.0                                           # the dive from above and behind the Hero
