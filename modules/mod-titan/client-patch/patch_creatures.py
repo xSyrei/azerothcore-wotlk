@@ -84,6 +84,7 @@ EXTRA_FIELDS = 21
 # geo box). The Firepit's end-of-run cache (retail's challenge chest, models/firepit_cache), copying the chest
 # Chest01's (display 10: its open and close sounds).
 GAMEOBJECT_FIELDS = 19
+TOXIC_SHAPES = ('circle', 'ring', 'cone90', 'cone180', 'cone180L', 'cone120L', 'line_mid', 'line_cap', 'cone60L')
 GAMEOBJECTS = [
     (9700, 'World\\Emberforge\\FirepitCache.mdx', 10, (-1.29, -1.85, -0.03, 1.2, 1.86, 2.41)),
     # The Firepit's area decals (patch_runes.FIREPIT_DECALS), 16 a colour (danger, safe, soak, heal, arcane, frost):
@@ -121,6 +122,17 @@ GAMEOBJECTS = [
        (-0.2, -1.1, 0.0, length + 0.2, 1.1, 0.3))
       for w, ms in enumerate((1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000))
       for i, length in enumerate(range(6, 72, 2))],
+    # Toxic green (patch_runes.FIREPIT_TOXIC: Heigan's, nine shapes, the eight and cone60L): outlines from 11163,
+    # their styles from 11172 (9 a style), their timers from 11208 (9 a wind-up).
+    *[(11163 + i, f'Spells\\Emberforge\\FP_Decal_toxic_{shape}.mdx', 10, (-1.1, -1.1, 0.0, 1.1, 1.1, 0.3))
+      for i, shape in enumerate(TOXIC_SHAPES)],
+    *[(11172 + 9 * st + i, f'Spells\\Emberforge\\FP_Style_{style}_toxic_{shape}.mdx', 10,
+       (-1.1, -1.1, 0.0, 1.1, 1.1, 0.3))
+      for st, style in enumerate(('runic', 'cracked', 'hazard', 'swirl')) for i, shape in enumerate(TOXIC_SHAPES)],
+    *[(11208 + 9 * w + i, f'Spells\\Emberforge\\FP_Timer{ms}_toxic_{shape}.mdx', 10,
+       (-1.1, -1.1, 0.0, 1.1, 1.1, 0.3))
+      for w, ms in enumerate((1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000))
+      for i, shape in enumerate(TOXIC_SHAPES)],
 ]
 
 # Retextured displays: a Blizzard display's model with our textures (in the model's folder, build_patch.py's
