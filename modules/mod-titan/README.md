@@ -20,6 +20,14 @@ talent (`src/talent_glyphs.cpp`: its effect, a hidden passive, rides on a Hero w
 player frame they hang from) its `ElvUI.lua` shows them, ElvUI-styled, under ElvUF_Player on a mover ("Hero
 Resources"), and lights ElvUI's target combo bar with the Hero's combo points (its Rogue/Druid check overridden).
 
+The client shows its own **totem bar** (the multi-cast bar) to Shamans only, so `Emberforge_Resources`' `Totems.lua`
+draws one for a Hero who knows Call of the Elements, the Ancestors or the Spirits: the Call, its four totems (Earth,
+Fire, Water, Air; left-click drops it, right-click chooses it out of combat, an empty one is the element's best),
+arrows to the other Calls (each keeps its own four) and Totemic Recall; shift-drag moves it. `src/totem_bar.cpp`
+(prefix `EFTB`: `LIST`, `SET,<slot>,<spell>`) sends the Calls known, the best rank of every totem by element (the
+multi-cast attribute and its summon slot) and the 12 slots, and keeps a choice where the Calls read it: the multi-cast
+action buttons 132-143 (`Spell::EffectCastButtons`, below). Test offline: `cd AddOns/tests && lua5.1 totems_test.lua`.
+
 Heroes **equip anything**: every weapon type (one- and two-handed, daggers, fist weapons, staves,
 polearms, bows, guns, crossbows, thrown, wands), every armor type (cloth, leather, mail, plate,
 shields, and librams, idols, totems and sigils in the relic slot), a weapon in each hand (Dual

@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-12: A totem bar for Heroes
+
+- **Call of the Elements, the Ancestors and the Spirits now have a totem bar.** The game only ever showed its totem
+  bar to Shamans, so a Hero could cast a Call but never choose what it drops. Heroes who know a Call now get a bar of
+  their own: the Call, its four totems (Earth, Fire, Water, Air) and Totemic Recall. Left-click a totem to drop it;
+  right-click it (out of combat) to choose which totem that slot uses. A slot left empty drops your best totem of
+  that element. The arrows switch between your Calls, each with its own four totems. Shift-drag the bar to move it.
+
 ## 2026-12-12: The Gem Lord, Orous, in Dalaran
 
 - **The Gem Lord, Orous:** a new vendor in Dalaran's jewelers' shop (Cartier & Co.) who sells every Wrath gem and
