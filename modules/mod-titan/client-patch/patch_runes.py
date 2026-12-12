@@ -2757,6 +2757,20 @@ SPELLS += [
      'effects': {1: {'Aura': AURA_DUMMY, 'Amplitude': 0, 'TriggerSpell': 0}}, 'clear': [2, 3]},
 ]
 ICONS += ['Spell_Shadow_DeathScream', 'Ability_Warrior_Revenge', 'Ability_Whirlwind', 'Spell_Fire_BlueFlameRing']
+# Heigan the Unclean (wave 130; src/firepit.cpp's Heigan section): Plague Brand (a mark: the puddle under the Hero as
+# it fades is the server's) and his Plague Attendants' Spoil the Floor (5 sec, interrupt it: its puddle under their
+# target as it finishes, spell_titan_firepit_spoil).
+_brand = harmful(93997, 'Plague Brand', 'Spell_Shadow_PlagueCloud',
+                 'A plague puddle forms where you stand as this fades: leave it at the edge of a section.',
+                 DURATION_INFINITE, aura(AURA_DUMMY, 1, 0), NATURE)
+_brand['set'].update({'Dispel': DISPEL_NONE})
+_brand['set']['AttributesEx3'] &= ~SPELL_ATTR3_DOT_STACKING
+_spoil = strike(93998, 'Spoil the Floor', 'Spell_Shadow_CreepingPlague', NATURE, 0,
+                'Spoils the floor under a Hero: a plague puddle forms there as the cast finishes. Interrupt it!')
+_spoil['set'].update({'CastingTimeIndex': 6, 'RangeIndex': 1})
+_spoil['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+SPELLS += [_brand, _spoil]
+ICONS += ['Spell_Shadow_PlagueCloud', 'Spell_Shadow_CreepingPlague']
 # The Fireforged bonus effects (tools/scaling/firepit_effects.py: The Firepit Ignites): each one's equip spell (its
 # values at item level 90; the server sets each piece's own), its proc's buff (the server's values too), and Thundering
 # Strike's hit.
@@ -3005,6 +3019,40 @@ for _s, _style in enumerate(DECAL_STYLES):
                                                      for v in _glow), 'turn': _turn,
                                         'pulse': build_firepit_decals.PULSE,
                                         'blp': f'FP_Decal_{_shape}_{_style}'},)}}
+# Toxic green (build_firepit_decals.TOXIC): Heigan the Unclean's plague (wave 130), a colour of its own past the six,
+# and with a ninth shape, a sixth of the arena (cone60L: his wedges). Its outlines (effects 9100 on, displays 11163 on),
+# their styles (9109 on, 11172 on: 9 a style) and timers (9145 on, 11208 on: 9 a wind-up); the server's
+# GO_TOXIC_FIRST (911600 on, the same order).
+FIREPIT_TOXIC = FIREPIT_DECALS + ('cone60L',)
+_fill, _timer, _core, _glow = (tuple(round(v / 255.0, 3) for v in c) for c in build_firepit_decals.TOXIC)
+for _i, _shape in enumerate(FIREPIT_TOXIC):
+    _tex = f'FP_Decals/{_shape}'
+    EFFECTS[f'FirepitDecal_toxic_{_shape}'] = {
+        'model': f'FP_Decal_toxic_{_shape}', 'effect': 9100 + _i, 'shape': 'zone',
+        'textures': (f'{_tex}_fill', f'{_tex}_glow', f'{_tex}_core'),
+        'options': {'layers': (
+            {'texture': 0, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 2, 'tint': _fill,
+             'blp': f'FP_Decal_{_shape}_fill'},
+            {'texture': 1, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4, 'tint': _glow,
+             'pulse': build_firepit_decals.PULSE, 'blp': f'FP_Decal_{_shape}_glow'},
+            {'texture': 2, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4, 'tint': _core,
+             'blp': f'FP_Decal_{_shape}_core'})}}
+    for _s, _style in enumerate(DECAL_STYLES):
+        _turn = {'runic': 40.0, 'swirl': -18.0}.get(_style, 0) if _shape in ('circle', 'ring') else 0
+        EFFECTS[f'FirepitStyle_{_style}_toxic_{_shape}'] = {
+            'model': f'FP_Style_{_style}_toxic_{_shape}', 'effect': 9109 + _s * 9 + _i,
+            'shape': 'zone', 'textures': (f'FP_Decals/{_shape}_{_style}',),
+            'options': {'layers': ({'texture': 0, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4,
+                                    'tint': tuple(round(v * (0.6 if _style == 'hazard' else 0.8), 3) for v in _glow),
+                                    'turn': _turn, 'pulse': build_firepit_decals.PULSE,
+                                    'blp': f'FP_Decal_{_shape}_{_style}'},)}}
+    for _w, _ms in enumerate(FIREPIT_WIND_UPS_MS):
+        EFFECTS[f'FirepitTimer{_ms}_toxic_{_shape}'] = {
+            'model': f'FP_Timer{_ms}_toxic_{_shape}', 'effect': 9145 + _w * 9 + _i,
+            'shape': 'zone', 'textures': (f'FP_Decals/{_shape}_timer',),
+            'options': {'layers': ({'texture': 0, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True,
+                                    'blend': 2, 'tint': _timer, 'grow': (_ms, _shape.startswith('line')),
+                                    'blp': f'FP_Decal_{_shape}_timer'},)}}
 # A line's pieces lie end to end, 2 yards apart: each cut to its length (and a cap past it on its end), so they meet
 # at hard edges, not the textures' faded ones (blurred into dark seams at a distance).
 for _key, _effect in EFFECTS.items():

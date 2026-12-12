@@ -21,9 +21,9 @@ arcane, frost: the server's six, the five but danger all light blue).
 
 Shapes, each 1 yard of radius at 92% of the texture's half (the rest the glow's room), facing +X (the texture's
 right: the decal object's facing): circle, ring (its inner edge at half the radius), cone90, cone180 and their large
-cuts (cone180L, cone120L: thinner rims for the arena's halves and thirds, 52 yards), line_mid (a line's middle: a
-square 2 yards across, its rims along its long sides) and line_cap (its end, rimmed at +X too). A line's textures
-repeat every 2 yards along X (its noise and cracks periodic), so its pieces join without a seam.
+cuts (cone180L, cone120L, cone60L: thinner rims for the arena's halves, thirds and sixths, 52 yards), line_mid (a
+line's middle: a square 2 yards across, its rims along its long sides) and line_cap (its end, rimmed at +X too). A
+line's textures repeat every 2 yards along X (its noise and cracks periodic), so its pieces join without a seam.
 
 Usage: python3 build_firepit_decals.py [--preview DIR]   (DIR: every shape on the Firepit's scorched floor, a look)
 """
@@ -46,6 +46,9 @@ LIGHT_BLUE = ((40, 112, 190), (96, 184, 255), (226, 246, 255), (84, 178, 255))
 YELLOW = ((165, 128, 8), (255, 212, 36), (255, 250, 206), (255, 214, 34))
 PURPLE = ((92, 26, 150), (178, 82, 255), (242, 218, 255), (170, 70, 255))
 BLUE = ((12, 34, 170), (36, 84, 255), (204, 218, 255), (34, 92, 255))
+# Toxic green: Heigan the Unclean's plague (wave 130). A colour of its own objects (patch_runes FIREPIT_TOXIC, the
+# server's DECAL_TOXIC), not one of the six: their objects' ids run on without room for a seventh.
+TOXIC = ((44, 120, 12), (112, 222, 32), (228, 255, 176), (124, 255, 44))
 PALETTES = {
     'danger': RED,
     'safe': LIGHT_BLUE,
@@ -59,6 +62,7 @@ SHAPES = [
     ('circle', 'circle', 0.035), ('ring', 'ring', 0.035), ('cone90', ('cone', 45), 0.03),
     ('cone180', ('cone', 90), 0.03), ('cone180L', ('cone', 90), 0.012), ('cone120L', ('cone', 60), 0.012),
     ('line_mid', 'line_mid', 0.07), ('line_cap', 'line_cap', 0.07),
+    ('cone60L', ('cone', 30), 0.012),           # a sixth of the arena (toxic only: Heigan's wedges)
 ]
 # The glows' breathing in the models (patch_runes: the rim's glow and the style's overlay), seconds a breath and the
 # least of it.

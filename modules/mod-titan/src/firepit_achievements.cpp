@@ -52,7 +52,7 @@ namespace
     WaveAward const REALM_FIRSTS[] = { { 50, 5201 }, { 100, 5202 }, { 150, 5203 } };
     constexpr uint32 REALM_FIRST_ALONE_WAVE = 50, REALM_FIRST_ALONE = 5204;
 
-    uint32 const MAJORS[] = { 0, 5123, 5124, 5125, 5126, 5127, 5128, 5162 };   // by MajorKind
+    uint32 const MAJORS[] = { 0, 5123, 5124, 5125, 5126, 5127, 5128, 5162, 5164 };     // by MajorKind
     constexpr uint32 LORD_OF_THE_FIREPIT = 5129, REALM_FIRST_LORD = 5206;
 
     WaveAward const RUNS[] = { { 10, 5146 }, { 50, 5147 } };

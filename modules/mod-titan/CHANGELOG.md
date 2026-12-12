@@ -16,7 +16,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **The Arena:** the Firepit's ring and its announcements now call it the Arena.
 - **The Depths pick up the pace:** past wave 105, a major boss now comes every 10 waves (120 Lord Marrowgar, 130,
   140...) instead of every 15, and a boss's spoils every 10 waves (110, 120, 130...). The Firepit Champion moves from
-  wave 135 to 130 until Heigan the Unclean takes that slot. Waves up to 105 are unchanged.
+  wave 135 to 140. Waves up to 105 are unchanged.
+- **Heigan the Unclean, wave 130:** the Plague Dancer joins the Depths' majors. Six sections ring his platform,
+  numbered clockwise from 1 at the entrance. On the floor he brands Heroes with plague puddles, locks Ruptures toward
+  his target and lays Rot Clutches near the rim; Sludgeguards, Plague Attendants and Rot Grubs join in. Then he
+  dances: stand in the section lit blue as every other one erupts, a step every 4 seconds (The Sweep, Around the
+  Ring), and at 40% The Last Dance, faster, with a hold ("Again!") and a turn back across the seam. Every warning of
+  his is a new toxic green. Two achievements: The Unclean, and Across Six, Back to One (no one caught by an
+  eruption). Lord of the Firepit now asks for all eight majors.
 - **Healing spells cost more mana:** heals, heals over time and shields cast on others now cost 50% of their original
   mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
 - **Glacial Storm:** the tornado's swirl no longer jumps back every second: it now flows on smoothly (also Arctic

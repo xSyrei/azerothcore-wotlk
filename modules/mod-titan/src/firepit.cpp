@@ -147,10 +147,12 @@ namespace
     {
         DECAL_CIRCLE, DECAL_RING, DECAL_CONE90, DECAL_CONE180, DECAL_CONE180_LARGE, DECAL_CONE120_LARGE,
         DECAL_LINE_MID, DECAL_LINE_CAP,
+        DECAL_CONE60_LARGE,                             // toxic only: Heigan's sections (a sixth of the arena)
     };
+    // Toxic (green): Heigan the Unclean's plague (wave 130), objects of its own (GO_TOXIC_FIRST).
     enum DecalColour : uint8
     {
-        DECAL_DANGER, DECAL_SAFE, DECAL_STUN, DECAL_INTERRUPT, DECAL_ARCANE, DECAL_SILENCE,
+        DECAL_DANGER, DECAL_SAFE, DECAL_STUN, DECAL_INTERRUPT, DECAL_ARCANE, DECAL_SILENCE, DECAL_TOXIC,
     };
     // The roster's stuns, silences and interrupts at Heroes (their own spells, any creature in a run): never cast,
     // a floor zone in their colour instead (ControlCast), landing CONTROL_MS later on every Hero still in it. Its
@@ -218,6 +220,34 @@ namespace
     constexpr uint32 GO_TIMER_FIRST = 910450, TIMER_OBJECTS = 48;
     constexpr std::array<uint32, 11> TIMER_WIND_UPS_MS = { 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000,
         10000, 12000 };
+    // Toxic's objects (client-patch patch_runes FIREPIT_TOXIC, titan_firepit_heigan.sql), past the six colours' (their
+    // ids run on without room for a seventh): 9 shapes (the 8, then DECAL_CONE60_LARGE), outlines from GO_TOXIC_FIRST,
+    // each style's 9 from GO_TOXIC_STYLE_FIRST, each wind-up's 9 timers from GO_TOXIC_TIMER_FIRST. A toxic timer's
+    // TimerSpot entry: its shape with TIMER_TOXIC.
+    constexpr uint32 GO_TOXIC_FIRST = 911600, GO_TOXIC_STYLE_FIRST = 911609, GO_TOXIC_TIMER_FIRST = 911645;
+    constexpr uint32 TOXIC_SHAPES = 9, TIMER_TOXIC = 0x100;
+
+    // A decal's outline object.
+    uint32 OutlineEntry(uint8 colour, uint8 decal)
+    {
+        return colour == DECAL_TOXIC ? GO_TOXIC_FIRST + decal : GO_DECAL_FIRST + colour * DECALS_A_COLOUR + decal;
+    }
+
+    // A decal's texture object (style past STYLE_PLAIN).
+    uint32 StyleEntry(int8 style, uint8 colour, uint8 decal)
+    {
+        if (colour == DECAL_TOXIC)
+            return GO_TOXIC_STYLE_FIRST + uint32(style - 1) * TOXIC_SHAPES + decal;
+        return GO_STYLE_FIRST + uint32(style - 1) * STYLE_OBJECTS + colour * DECAL_SHAPES + decal;
+    }
+
+    // A decal's timer among its wind-up's objects (LayTimers).
+    uint32 TimerEntry(uint32 spot, uint8 windUp)
+    {
+        if (spot & TIMER_TOXIC)
+            return GO_TOXIC_TIMER_FIRST + uint32(windUp) * TOXIC_SHAPES + (spot & ~TIMER_TOXIC);
+        return GO_TIMER_FIRST + uint32(windUp) * TIMER_OBJECTS + spot;
+    }
     struct Ring
     {
         uint32 entry;
@@ -365,15 +395,16 @@ namespace
     // ---- The major bosses (The Firepit Ignites): Marked for Carnage at waves 45, 60, 75, 90, 105, then in the Depths
     // (Tier 2) every 10 from 120 (110 stays a ladder boss: a run started below opens on it): one boss, a 5 min limit
     // from its entry (Onyxia's 10; warned at 2:00, 1:00, 0:30 and the last 10 sec), at zero the arena kills everyone
-    // standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 130 the Champion (Heigan's to come),
-    // then the seven come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`,
-    // Marrowgar's `MarrowTick`).
+    // standing. Waves 45-90 bring four majors, 105 Onyxia, 120 Lord Marrowgar, 130 Heigan the Unclean, 140 the
+    // Champion, then the eight come round again, each a scripted encounter (`MajorTick`; Onyxia's `OnyxiaTick`,
+    // Marrowgar's `MarrowTick`, Heigan's `HeiganTick`).
     enum MajorKind : uint8 { MAJOR_NONE, MAJOR_CAPTAIN, MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN, MAJOR_CHAMPION,
-        MAJOR_ONYXIA, MAJOR_MARROWGAR };
-    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132, 910138 };  // titan_firepit.sql
+        MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_HEIGAN };
+    // titan_firepit.sql (Heigan's titan_firepit_heigan.sql)
+    uint32 const MAJOR_ENTRIES[] = { 0, 910150, 910151, 910152, 910153, 910154, 910132, 910138, 910111 };
     // The cycle from wave 105 (105, then 120, 130, 140...: MajorAt).
-    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_CHAMPION, MAJOR_CAPTAIN, MAJOR_COLOSSUS,
-        MAJOR_MATRON, MAJOR_WARDEN };
+    uint8 const MAJOR_CYCLE[] = { MAJOR_ONYXIA, MAJOR_MARROWGAR, MAJOR_HEIGAN, MAJOR_CHAMPION, MAJOR_CAPTAIN,
+        MAJOR_COLOSSUS, MAJOR_MATRON, MAJOR_WARDEN };
     // Tier 2's pace (past wave 105): a major every 10 waves from 120, spoils every 10 from 110 (Tier 1's every 15).
     constexpr uint32 TIER2_FIRST_MAJOR = 120, TIER2_EVERY = 10, TIER1_LOOT_EVERY = 15, TIER1_LAST_WAVE = 105;
 
@@ -680,6 +711,63 @@ namespace
     enum MgCold : uint8 { COLD_SEAM, COLD_BRANCH, COLD_TRAIL, COLD_RING };
     char const* const MG_PHASES[] = { "", "Bones of the Fallen", "Bone Storm", "The Graveyard Rises",
         "The Last Bone Storm", "Nothing Remains" };
+    // Heigan the Unclean, The Plague Dancer (wave 130; .agents/plans/firepit-heigan), every sign of his toxic green.
+    // His own 10 min clock (at zero the plague takes everyone standing); 3.5x a major's health (a flat 12M alone).
+    // The floor: an outer ring of six sections (60 degrees each, clockwise from 1 at the entrance: 4 opposite, 6 back
+    // beside 1) about his platform (12 yd) in the middle. He fights on the floor between dances:
+    // - Plague Brand: every 18 sec a Hero (not the tank, unless alone) marked; 4 sec later a lingering puddle (5 yd,
+    //   8% a second) where they stand. Puddles last into the dance and burn away as their section erupts.
+    // - Rupture: every 15 sec he turns to his target and locks a line from his feet to the wall (2.5 sec, 2.5 yd
+    //   either side): 45%. A dormant clutch on the line hatches at once.
+    // - Rot Clutches: 2 near the rim (3 with a group), laid as each floor phase begins; kill them on the floor. One
+    //   left hatches Rot Grubs the first time its section is the safe one.
+    // - His adds (one priority add at a time alone; with a group, up to two of each): the Sludgeguard (every 35 sec;
+    //   fixed on a Hero, slow; every 10 sec close by it plants for a frontal slam, 2.5 sec, 60%; planted in a dance,
+    //   it stays put till the next eruption, which kills it), the Plague Attendant (every 30 sec; Spoil the Floor, a
+    //   5 sec cast, a puddle under its target as it lands, then it stands 4 sec; interrupted: nothing), Rot Grubs
+    //   (from the side grates every 25 sec, at the nearest Hero; any add an eruption catches dies).
+    // The dances (each 45 sec on the floor, then The Sweep and Around the Ring in turn): he teleports to his platform
+    // (rooted, still attackable; its plague 15% a second); a beat each 4 sec: the next safe section lit (a blue
+    // ring, its five others' green wedges filling), then every other section erupts (70%), the platform's too.
+    // At 40%: The Last Dance (3 sec beats), rotated to start where the most Heroes stand, both side grates open, a
+    // Sludgeguard behind (slamming on the step before the hold), "Again!" on the hold (a Plague Attendant with three
+    // or more; alone, after the hold), the wrap back across the seam; then a 40 sec burn window on the floor.
+    constexpr uint32 NPC_SLUDGEGUARD = 910112, NPC_PLAGUE_ATTENDANT = 910113, NPC_ROT_GRUB = 910114;
+    constexpr uint32 NPC_ROT_CLUTCH = 910115;           // titan_firepit_heigan.sql
+    constexpr uint32 SPELL_PLAGUE_BRAND = 93997, SPELL_SPOIL_FLOOR = 93998;
+    constexpr uint32 SPELL_LOG_HG_ERUPTION = 29371, SPELL_LOG_HG_CLOUD = 30122, SPELL_LOG_HG_RUPTURE = 28157;
+    constexpr uint32 SPELL_LOG_HG_SLAM = 30109, SPELL_LOG_HG_PUDDLE = 28241;   // Naxxramas's own names in the log
+    constexpr float HEIGAN_HEALTH = 3.5f;
+    constexpr uint32 HEIGAN_SOLO_HEALTH = 12000000;     // a lone Hero's Heigan: 12M outright
+    constexpr uint32 HEIGAN_CLOCK_MS = 600000;
+    constexpr uint8 HG_SECTIONS = 6, HG_LAST_DANCE_AT = 40;
+    constexpr float HG_PLATFORM = 12.0f, HG_SECTION_HALF = float(M_PI) / 6.0f;
+    constexpr uint32 HG_FLOOR_MS = 45000, HG_BURN_MS = 40000, HG_LEAD_MS = 6000, HG_BEAT_MS = 4000;
+    constexpr uint32 HG_LAST_BEAT_MS = 3000, HG_SETTLE_MS = 1500;
+    constexpr float HG_ERUPT_SHARE = 0.70f, HG_CLOUD_SHARE = 0.15f;
+    constexpr uint32 HG_BRAND_FIRST_MS = 12000, HG_BRAND_EVERY_MS = 18000, HG_BRAND_MS = 4000;
+    constexpr float HG_PUDDLE_RADIUS = 5.0f, HG_PUDDLE_SHARE = 0.08f;
+    constexpr std::size_t HG_PUDDLES_MOST = 8;
+    constexpr uint32 HG_RUPTURE_FIRST_MS = 8000, HG_RUPTURE_EVERY_MS = 15000, HG_RUPTURE_MS = 2500;
+    constexpr float HG_RUPTURE_HALF = 2.5f, HG_RUPTURE_SHARE = 0.45f, HG_CLUTCH_REACH = 2.5f;
+    constexpr float HG_CLUTCH_RING = 40.0f, HG_CLUTCH_SHARE = 0.015f;
+    constexpr uint8 HG_CLUTCHES_SOLO = 2, HG_CLUTCHES_GROUP = 3;
+    constexpr uint32 HG_SLUDGE_FIRST_MS = 20000, HG_SLUDGE_EVERY_MS = 35000, HG_SLAM_EVERY_MS = 10000;
+    constexpr uint32 HG_SLAM_MS = 2500, HG_PLANT_MS = 2500;
+    constexpr float HG_SLUDGE_SHARE = 0.06f, HG_SLAM_REACH = 10.0f, HG_SLAM_SHARE = 0.60f, HG_SLAM_FROM = 7.0f;
+    constexpr uint32 HG_ATTENDANT_FIRST_MS = 30000, HG_ATTENDANT_EVERY_MS = 30000, HG_SPOIL_EVERY_MS = 12000;
+    constexpr uint32 HG_SPOIL_FIRST_MS = 2000, HG_STAND_MS = 4000;
+    constexpr float HG_ATTENDANT_SHARE = 0.03f, HG_SPOIL_REACH = 20.0f;
+    constexpr uint32 HG_GRUBS_FIRST_MS = 15000, HG_GRUBS_EVERY_MS = 25000;
+    constexpr float HG_GRUB_SHARE = 0.004f, HG_GRUB_SOLO_SHARE = 0.0025f;
+    constexpr uint32 HG_STEP_MS = 500;                  // his scripted adds' steps (the Sludgeguard's pursuit)
+    enum HgDance : uint8 { HG_SWEEP, HG_AROUND, HG_LAST };
+    char const* const HG_DANCES[] = { "The Sweep", "Around the Ring", "The Last Dance" };
+    uint8 const HG_SWEEP_STEPS[] = { 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1 };
+    uint8 const HG_AROUND_STEPS[] = { 1, 2, 3, 4, 5, 6, 1 };
+    uint8 const HG_LAST_STEPS[] = { 1, 2, 3, 4, 4, 5, 6, 1, 6 };
+    constexpr uint8 HG_HOLD_STEP = 4, HG_WRAP_STEP = 7;  // The Last Dance's: "Again!", "Across six. Back to one."
+    enum HgAddKind : uint8 { HG_ADD_SLUDGE, HG_ADD_ATTENDANT, HG_ADD_GRUB };
 
     // The bosses' words (each one yelled across the arena): the majors' as they enter, at each phase (the Champion's
     // weapons), at their enrage and as they fall.
@@ -731,6 +819,11 @@ namespace
           { "BONE STORM!", "Rise, my spikes! Dance about me!", "The last storm comes for you all!" },
           "Nothing remains. NOTHING!",
           "The storm... falls still..." },
+        { { "The floor is rotten through. Mind your feet, little things.",
+            "Fresh dancers for my floor. Learn the steps, or learn the plague." },
+          { "Dance!", "Dance, you filthy things.", "Across six. Back to one." },
+          "The plague takes the whole floor now. Every step of it.",
+          "The dance... is... over..." },
     };
     // The ladder's bosses (BOSSES, below): each one's own words as it enters and as it falls.
     struct LadderLines
@@ -1432,6 +1525,34 @@ namespace
         uint8 calcified = 0, risen = 0;                 // Calcified Bone's stacks; Risen Skeletons that reached him
         uint32 risenMs = 0, risenStepMs = 0;
         std::vector<ObjectGuid> skeletons;              // Risen Bones walking to him
+        // Heigan the Unclean's: his puddles, clutches and adds, the dance in step.
+        struct HgPuddle
+        {
+            Position at;
+            std::vector<ObjectGuid> markers;
+        };
+        struct HgAdd
+        {
+            ObjectGuid guid, target;
+            uint8 kind = 0;                             // HgAddKind
+            uint32 actMs = 0, stepMs = 0;               // its next slam or cast; its next step
+            uint32 standUntil = 0;                      // fightMs: planted (0 with untilErupt), or standing after
+            bool planted = false, untilErupt = false;   // a Sludgeguard's slam, held till the next eruption
+            bool casting = false, spoiled = false;      // a Plague Attendant's Spoil the Floor
+            bool escort = false;                        // The Last Dance's Sludgeguard: the eruptions spare it
+            uint32 slamAt = 0;                          // fightMs its slam lands
+            Blast slam;
+        };
+        std::vector<HgPuddle> puddles;
+        std::vector<ObjectGuid> clutches, platformMarkers, safeMarkers;
+        std::vector<HgAdd> hgAdds;
+        std::vector<uint8> steps;                       // the dance's safe sections in turn
+        std::vector<std::pair<ObjectGuid, uint32>> brands;  // Plague Brand: the marked, fightMs its puddle forms
+        uint8 dance = 0, beat = 0, dancesDone = 0;      // HgDance; the step its beat leads to
+        uint32 beatAt = 0, beatMs = 0, floorUntil = 0, hgBrandMs = 0, hgRuptureMs = 0, ruptureAt = 0;
+        uint32 sludgeMs = 0, attendantMs = 0, grubsMs = 0, hgStepMs = 0, cloudMs = 0;
+        bool dancing = false, lastDanceDue = false, lastDone = false, caught = false, attendantDue = false;
+        Blast rupture;
     };
 
     struct Fx                                           // a look to come (run ms), and the shake of those near
@@ -3146,15 +3267,16 @@ private:
         uint8 colour = DECAL_DANGER, int8 style = STYLE_PLAIN, bool timed = true)
     {
         float z = FloorAt(at.GetPositionX(), at.GetPositionY()) + DECAL_LIFT;
-        std::vector<uint32> entries = { GO_DECAL_FIRST + colour * DECALS_A_COLOUR + decal };
+        std::vector<uint32> entries = { OutlineEntry(colour, decal) };
         if (style > STYLE_PLAIN)
-            entries.push_back(GO_STYLE_FIRST + uint32(style - 1) * STYLE_OBJECTS + colour * DECAL_SHAPES + decal);
+            entries.push_back(StyleEntry(style, colour, decal));
         Position spot(at.GetPositionX(), at.GetPositionY(), z);
         for (uint32 entry : entries)
             if (GameObject* go = Lay(entry, spot, facing, scale))
                 blast.markers.push_back(go->GetGUID());
         if (timed)
-            blast.timers.push_back({ colour * DECAL_SHAPES + uint32(decal), spot, facing, scale });
+            blast.timers.push_back({ colour == DECAL_TOXIC ? TIMER_TOXIC | decal
+                : colour * DECAL_SHAPES + uint32(decal), spot, facing, scale });
     }
 
     // A floor decal laid at its size: set before it joins the map, as the client draws it at the size first sent.
@@ -3185,9 +3307,9 @@ private:
         int8 style = STYLE_PLAIN)
     {
         float z = FloorAt(at.GetPositionX(), at.GetPositionY()) + DECAL_LIFT;
-        std::vector<uint32> entries = { GO_DECAL_FIRST + colour * DECALS_A_COLOUR + decal };
+        std::vector<uint32> entries = { OutlineEntry(colour, decal) };
         if (style > STYLE_PLAIN)
-            entries.push_back(GO_STYLE_FIRST + uint32(style - 1) * STYLE_OBJECTS + colour * DECAL_SHAPES + decal);
+            entries.push_back(StyleEntry(style, colour, decal));
         for (uint32 entry : entries)
             if (GameObject* go = Lay(entry, Position(at.GetPositionX(), at.GetPositionY(), z), facing, scale))
                 into.push_back(go->GetGUID());
@@ -3350,9 +3472,9 @@ private:
                         false);
                 break;
             case SHAPE_CONE:
-            case SHAPE_SECTOR:
-                Decal(blast, ConeDecal(blast.halfArc, blast.radius), blast.at, blast.facing, blast.radius, colour,
-                    style);
+            case SHAPE_SECTOR:                          // toxic's sixth of a circle its own (Heigan's sections)
+                Decal(blast, colour == DECAL_TOXIC && blast.halfArc < float(M_PI) / 5.0f ? uint8(DECAL_CONE60_LARGE)
+                    : ConeDecal(blast.halfArc, blast.radius), blast.at, blast.facing, blast.radius, colour, style);
                 break;
             case SHAPE_HALF:
                 Decal(blast, DECAL_CONE180_LARGE, blast.at, blast.facing, blast.radius, colour, style);
@@ -3401,10 +3523,10 @@ private:
     {
         if (blast.timers.empty() || blast.ms > TIMER_WIND_UPS_MS[blast.timerWindUp] + TIMER_EVERY_MS / 2)
             return;
-        uint32 first = GO_TIMER_FIRST + uint32(blast.timerWindUp) * TIMER_OBJECTS;
         uint32 lineFirst = GO_LINE_TIMER_FIRST + uint32(blast.timerWindUp) * LINE_LENGTHS;
         for (TimerSpot const& spot : blast.timers)
-            if (GameObject* go = Lay((spot.line ? lineFirst : first) + spot.entry, spot.at, spot.facing, spot.scale))
+            if (GameObject* go = Lay(spot.line ? lineFirst + spot.entry : TimerEntry(spot.entry, blast.timerWindUp),
+                spot.at, spot.facing, spot.scale))
                 blast.markers.push_back(go->GetGUID());
         blast.timers.clear();
     }
@@ -4262,10 +4384,25 @@ private:
                 }
             }
         }
-        // Onyxia's and Marrowgar's clocks are their own (10 min, every one of their turns); the others' the Carnage
-        // clock's.
+        if (kind == MAJOR_HEIGAN)                       // his floor set on his first tick (his health set by then)
+        {
+            _major.size = uint8(std::clamp<std::size_t>(Living().size(), 1, MOST_PLAYERS));
+            if (Enemy* own = EnemyOf(boss))
+            {
+                own->health *= HEIGAN_HEALTH;
+                if (_groupSize <= 1)                    // alone: a flat 12M, a ten-minute fight's worth
+                {
+                    own->health = 1.0f;
+                    DungeonScaling::ApplyHealth(boss);
+                    if (boss->GetMaxHealth())
+                        own->health = float(HEIGAN_SOLO_HEALTH) / float(boss->GetMaxHealth());
+                }
+            }
+        }
+        // Onyxia's, Marrowgar's and Heigan's clocks are their own (10 min, every one of their turns); the others' the
+        // Carnage clock's.
         _carnageMs = kind == MAJOR_ONYXIA ? ONYXIA_CARNAGE_MS : kind == MAJOR_MARROWGAR ? MARROW_CLOCK_MS
-            : IsCarnage(_wave) ? CARNAGE_MS : 0;
+            : kind == MAJOR_HEIGAN ? HEIGAN_CLOCK_MS : IsCarnage(_wave) ? CARNAGE_MS : 0;
         if (_carnageMs)
             Announce("MARKED FOR CARNAGE: defeat " + boss->GetName() + " within " + std::to_string(_carnageMs / 60000)
                 + " minutes, or the arena detonates!", true);
@@ -4295,6 +4432,11 @@ private:
         if (_major.kind == MAJOR_MARROWGAR)
         {
             MarrowTick(boss, diff);
+            return;
+        }
+        if (_major.kind == MAJOR_HEIGAN)
+        {
+            HeiganTick(boss, diff);
             return;
         }
         uint8 health = uint8(boss->GetHealthPct());
@@ -7573,6 +7715,827 @@ private:
         }
     }
 
+    // ---- Heigan the Unclean, The Plague Dancer (wave 130) -------------------------------------------------------
+
+    // Section k's (1 to 6) middle: clockwise (the angle falling) from 1 at the entrance.
+    float HgAngle(uint8 section) const
+    {
+        return Position::NormalizeOrientation(CENTER.GetOrientation() - float(section - 1) * 2.0f * HG_SECTION_HALF);
+    }
+
+    // The section a point stands in (0: his platform).
+    uint8 HgSection(Position const& at) const
+    {
+        if (at.GetExactDist2d(&CENTER) <= HG_PLATFORM)
+            return 0;
+        float angle = std::atan2(at.GetPositionY() - CENTER.GetPositionY(), at.GetPositionX() - CENTER.GetPositionX());
+        float round = Position::NormalizeOrientation(CENTER.GetOrientation() - angle + HG_SECTION_HALF);
+        return uint8(std::min<int32>(HG_SECTIONS - 1, int32(round / (2.0f * HG_SECTION_HALF)))) + 1;
+    }
+
+    // Where the most Heroes stand (The Last Dance starts there; 1 with none on the ring).
+    uint8 HgGroupSection() const
+    {
+        std::array<uint32, HG_SECTIONS + 1> count{};
+        for (Player* hero : Living())
+            ++count[HgSection(hero->GetPosition())];
+        uint8 best = 1;
+        for (uint8 k = 2; k <= HG_SECTIONS; ++k)
+            if (count[k] > count[best])
+                best = k;
+        return best;
+    }
+
+    // A side grate (0: between sections 2 and 3, 1: between 5 and 6), on the wall.
+    Position HgGrate(uint8 side) const
+    {
+        return OnyAt(CENTER.GetOrientation() + (side ? 1.0f : -1.0f) * float(M_PI) / 2.0f, ARENA_RADIUS - 3.0f);
+    }
+
+    bool HgSolo() const
+    {
+        return _major.size <= 1;
+    }
+
+    // His Sludgeguards and Plague Attendants alive (alone, one at a time).
+    uint32 HgPriority() const
+    {
+        uint32 alive = 0;
+        for (Major::HgAdd const& add : _major.hgAdds)
+            alive += add.kind != HG_ADD_GRUB ? 1 : 0;
+        return alive;
+    }
+
+    uint32 HgCount(uint8 kind) const
+    {
+        uint32 alive = 0;
+        for (Major::HgAdd const& add : _major.hgAdds)
+            alive += add.kind == kind ? 1 : 0;
+        return alive;
+    }
+
+    Major::HgAdd* HgAddOf(ObjectGuid const& guid)
+    {
+        for (Major::HgAdd& add : _major.hgAdds)
+            if (add.guid == guid)
+                return &add;
+        return nullptr;
+    }
+
+    // A Hero for an add to fix on: any but the tank (alone: the Hero).
+    Player* HgPrey(Creature* boss)
+    {
+        std::vector<Player*> heroes = Living();
+        Unit* tank = boss->GetVictim();
+        if (heroes.size() > 1)
+            heroes.erase(std::remove(heroes.begin(), heroes.end(), tank), heroes.end());
+        return heroes.empty() ? nullptr : heroes[urand(0, uint32(heroes.size()) - 1)];
+    }
+
+    void HgSetup(Creature* boss)
+    {
+        _major.laid = true;
+        _major.phase = 1;
+        _major.floorUntil = HG_FLOOR_MS;
+        _major.hgBrandMs = HG_BRAND_FIRST_MS;
+        _major.hgRuptureMs = HG_RUPTURE_FIRST_MS;
+        _major.sludgeMs = HG_SLUDGE_FIRST_MS;
+        _major.attendantMs = HG_ATTENDANT_FIRST_MS;
+        _major.grubsMs = HG_GRUBS_FIRST_MS;
+        Mod("E");
+        ModBar("clock", HEIGAN_CLOCK_MS, "The plague takes everyone", "Spell_Shadow_PlagueCloud");
+        ModBar("next", HG_FLOOR_MS, HG_DANCES[HG_SWEEP], "Spell_Shadow_CreepingPlague");
+        HgClutches(boss);
+        Announce("The Plague Dancer: six sections ring his platform, 1 at the entrance, counting clockwise. When he "
+            "dances, stand in the section lit blue: every other one erupts!", true);
+    }
+
+    // ---- His floor phase ----
+
+    void HgFloor(Creature* boss, uint32 diff)
+    {
+        if (_major.ruptureAt && _major.fightMs >= _major.ruptureAt)
+            HgRuptureLands(boss);
+        if (Due(_major.hgBrandMs, diff, HG_BRAND_EVERY_MS))
+            HgBrand(boss);
+        if (!_major.ruptureAt && Due(_major.hgRuptureMs, diff, HG_RUPTURE_EVERY_MS))
+            HgRupture(boss);
+        if (Due(_major.sludgeMs, diff, HG_SLUDGE_EVERY_MS)
+            && (HgSolo() ? !HgPriority() : HgCount(HG_ADD_SLUDGE) < 2))
+            if (Player* prey = HgPrey(boss))
+                HgSludge(boss, HgGrate(urand(0, 1)), prey, false);
+        if (Due(_major.attendantMs, diff, HG_ATTENDANT_EVERY_MS)
+            && (HgSolo() ? !HgPriority() : HgCount(HG_ADD_ATTENDANT) < 2))
+            HgAttendant(boss, OnyAt(HgAngle(uint8(urand(1, HG_SECTIONS))), ARENA_RADIUS - 4.0f), HG_SPOIL_FIRST_MS);
+        if (Due(_major.grubsMs, diff, HG_GRUBS_EVERY_MS))
+            HgGrubs(boss, uint8(urand(0, 1)));
+        if (!_major.ruptureAt && _major.fightMs >= _major.floorUntil)   // a dance waits for his Rupture to land
+            HgDanceStart(boss, _major.lastDanceDue ? HG_LAST : _major.dancesDone % 2 ? HG_AROUND : HG_SWEEP);
+    }
+
+    // Plague Brand: a Hero marked; their puddle in HG_BRAND_MS.
+    void HgBrand(Creature* boss)
+    {
+        Player* hero = HgPrey(boss);
+        if (!hero)
+            return;
+        boss->AddAura(SPELL_PLAGUE_BRAND, hero);
+        _major.brands.push_back({ hero->GetGUID(), _major.fightMs + HG_BRAND_MS });
+        _major.markText = "Plague Brand: " + Clean(hero->GetName()) + " (a puddle in 4s)";
+        ModTo(hero, "W~PLAGUE BRAND on you: a puddle forms where you stand in 4 sec. Take it to an edge!~7cff2c");
+        Announce("PLAGUE BRAND on " + hero->GetName() + ": a plague puddle forms under them in 4 sec. Leave it at "
+            "the edge of a section!");
+    }
+
+    void HgBrandsTick()
+    {
+        for (auto it = _major.brands.begin(); it != _major.brands.end();)
+        {
+            if (_major.fightMs < it->second)
+            {
+                ++it;
+                continue;
+            }
+            if (Player* hero = ObjectAccessor::GetPlayer(instance, it->first))
+            {
+                hero->RemoveAurasDueToSpell(SPELL_PLAGUE_BRAND);
+                if (hero->IsAlive())
+                    HgLayPuddle(hero->GetPosition());
+            }
+            it = _major.brands.erase(it);
+            if (_major.brands.empty())
+                _major.markText.clear();
+        }
+    }
+
+    // A plague puddle: HG_PUDDLE_SHARE a second within it until its section erupts (the oldest past the most).
+    void HgLayPuddle(Position const& where)
+    {
+        if (_major.puddles.size() >= HG_PUDDLES_MOST)
+        {
+            DeleteAll(_major.puddles.front().markers);
+            _major.puddles.erase(_major.puddles.begin());
+        }
+        Major::HgPuddle puddle;
+        puddle.at = Position(where.GetPositionX(), where.GetPositionY(),
+            FloorAt(where.GetPositionX(), where.GetPositionY()));
+        Zone(puddle.markers, DECAL_CIRCLE, puddle.at, 0.0f, HG_PUDDLE_RADIUS, DECAL_TOXIC, STYLE_CRACKED);
+        Look(puddle.at, SPELL_DUST_BLAST);
+        _major.puddles.push_back(puddle);
+    }
+
+    // Rupture: he turns to his target and locks a line from his feet to the wall.
+    void HgRupture(Creature* boss)
+    {
+        Unit* victim = boss->GetVictim();
+        if (!victim)
+            return;
+        boss->SetFacingToObject(victim);
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        Blast line = Circle(boss->GetPosition(), HG_RUPTURE_HALF, 0.0f);
+        line.shape = SHAPE_LINE;
+        line.facing = boss->GetAngle(victim);
+        line.length = ARENA_RADIUS * 2.0f;
+        line.colour = DECAL_TOXIC;
+        line.style = STYLE_HAZARD;
+        line.harmless = true;                           // its harm dealt here (HgRuptureLands)
+        _major.rupture = line;
+        _major.ruptureAt = _major.fightMs + HG_RUPTURE_MS;
+        Danger(boss, line, HG_RUPTURE_MS);
+        Announce("Heigan locks a RUPTURE toward " + victim->GetName() + ": sidestep the green line!");
+    }
+
+    void HgRuptureLands(Creature* boss)
+    {
+        _major.ruptureAt = 0;
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        Blast const& line = _major.rupture;
+        for (Player* hero : Living())
+            if (InShape(line, hero->GetPosition(), hero))
+                MgHurt(boss, hero, HG_RUPTURE_SHARE, SPELL_LOG_HG_RUPTURE, SPELL_SCHOOL_MASK_NATURE);
+        for (float along = 3.0f; along < line.length; along += 6.0f)
+        {
+            Position at(line.at.GetPositionX() + along * std::cos(line.facing),
+                line.at.GetPositionY() + along * std::sin(line.facing), line.at.GetPositionZ());
+            if (at.GetExactDist2d(&CENTER) > ARENA_RADIUS)
+                break;
+            Look(at, SPELL_DUST_BLAST);
+        }
+        Blast reach = line;                             // a clutch on the line (or its edge) hatches
+        reach.radius += HG_CLUTCH_REACH;
+        for (ObjectGuid const& guid : std::vector<ObjectGuid>(_major.clutches))
+            if (Creature* clutch = instance->GetCreature(guid); clutch && clutch->IsAlive()
+                && InShape(reach, clutch->GetPosition(), clutch))
+                HgHatch(boss, guid, "The Rupture cracks a Rot Clutch open");
+    }
+
+    // ---- His Rot Clutches ----
+
+    // The floor's clutches made up (2, 3 with a group), each near the rim of a section without one.
+    void HgClutches(Creature* boss)
+    {
+        std::erase_if(_major.clutches, [this](ObjectGuid const& guid)
+        {
+            Creature* clutch = instance->GetCreature(guid);
+            return !clutch || !clutch->IsAlive();
+        });
+        std::vector<uint8> free;
+        for (uint8 k = 1; k <= HG_SECTIONS; ++k)
+        {
+            bool taken = false;
+            for (ObjectGuid const& guid : _major.clutches)
+                if (Creature* clutch = instance->GetCreature(guid); clutch && HgSection(clutch->GetPosition()) == k)
+                    taken = true;
+            if (!taken)
+                free.push_back(k);
+        }
+        Acore::Containers::RandomShuffle(free);
+        std::size_t want = HgSolo() ? HG_CLUTCHES_SOLO : HG_CLUTCHES_GROUP;
+        uint32 laid = 0;
+        for (uint8 k : free)
+        {
+            if (_major.clutches.size() >= want)
+                break;
+            Position at = OnyAt(HgAngle(k) + frand(-0.6f, 0.6f) * HG_SECTION_HALF, HG_CLUTCH_RING);
+            TempSummon* clutch = instance->SummonCreature(NPC_ROT_CLUTCH, at);
+            if (!clutch)
+                continue;
+            OnyScale(boss, clutch, HG_CLUTCH_SHARE);
+            clutch->SetReactState(REACT_PASSIVE);
+            clutch->SetControlled(true, UNIT_STATE_ROOT);
+            clutch->ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_TAUNT, true);
+            clutch->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_ATTACK_ME, true);
+            clutch->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_KNOCK_BACK, true);
+            Look(at, SPELL_DUST_BLAST);
+            _major.clutches.push_back(clutch->GetGUID());
+            ++laid;
+        }
+        if (laid)
+            Announce(std::to_string(laid) + (laid == 1 ? " Rot Clutch" : " Rot Clutches") + " near the rim: destroy "
+                "them on the floor, or they hatch when their section is safe in the dance!");
+    }
+
+    // A clutch hatched: Rot Grubs out of it (two, three with three or more Heroes).
+    void HgHatch(Creature* boss, ObjectGuid guid, char const* how)
+    {
+        Creature* clutch = instance->GetCreature(guid);
+        std::erase(_major.clutches, guid);
+        if (!clutch || !clutch->IsAlive())
+            return;
+        Position at = clutch->GetPosition();
+        Look(at, SPELL_DUST_BLAST);
+        clutch->DespawnOrUnsummon();
+        uint32 count = _major.size >= 3 ? 3 : 2;
+        for (uint32 i = 0; i < count; ++i)
+            HgGrub(boss, Position(at.GetPositionX() + frand(-2.0f, 2.0f), at.GetPositionY() + frand(-2.0f, 2.0f),
+                at.GetPositionZ()));
+        ModWarn(std::string(how) + ": Rot Grubs!", "7cff2c");
+    }
+
+    // ---- His adds ----
+
+    void HgImmune(Creature* add)
+    {
+        add->ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_TAUNT, true);
+        add->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_ATTACK_ME, true);
+        add->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_KNOCK_BACK, true);
+    }
+
+    Major::HgAdd& HgTrack(Creature* add, uint8 kind)
+    {
+        Major::HgAdd state;
+        state.guid = add->GetGUID();
+        state.kind = kind;
+        _major.hgAdds.push_back(state);
+        return _major.hgAdds.back();
+    }
+
+    // A Sludgeguard, fixed on `prey` (an escort: The Last Dance's, faster, spared by the eruptions till it slams).
+    void HgSludge(Creature* boss, Position const& at, Player* prey, bool escort)
+    {
+        TempSummon* add = instance->SummonCreature(NPC_SLUDGEGUARD, Position(at.GetPositionX(), at.GetPositionY(),
+            FloorAt(at.GetPositionX(), at.GetPositionY())));
+        if (!add)
+            return;
+        OnyScale(boss, add, HG_SLUDGE_SHARE);
+        add->SetReactState(REACT_PASSIVE);
+        HgImmune(add);
+        if (escort)
+            add->SetSpeedRate(MOVE_RUN, 1.0f);
+        Look(add->GetPosition(), SPELL_DUST_BLAST);
+        Major::HgAdd& state = HgTrack(add, HG_ADD_SLUDGE);
+        state.target = prey->GetGUID();
+        state.escort = escort;
+        state.actMs = escort ? std::numeric_limits<uint32>::max() : HG_SLAM_EVERY_MS;
+        ModTo(prey, "W~A SLUDGEGUARD is fixed on you: bait its slam in the section you are leaving!~7cff2c");
+        Announce("A Sludgeguard lumbers in after " + prey->GetName() + ": bait its slam, leave it for the eruption!");
+    }
+
+    // A Plague Attendant at `at`, its first Spoil the Floor in `firstMs`.
+    void HgAttendant(Creature* boss, Position const& at, uint32 firstMs)
+    {
+        TempSummon* add = instance->SummonCreature(NPC_PLAGUE_ATTENDANT, at);
+        if (!add)
+            return;
+        OnyScale(boss, add, HG_ATTENDANT_SHARE);
+        add->SetReactState(REACT_PASSIVE);
+        add->ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_TAUNT, true);
+        add->ApplySpellImmune(0, IMMUNITY_EFFECT, SPELL_EFFECT_ATTACK_ME, true);
+        Look(at, SPELL_DUST_BLAST);
+        HgTrack(add, HG_ADD_ATTENDANT).actMs = std::max<uint32>(1, firstMs);
+        Announce(HgSolo() ? "A Plague Attendant: let its Spoil the Floor land at the rim, and leave it for the "
+            "eruption!" : "A Plague Attendant: interrupt its Spoil the Floor and kill it!");
+    }
+
+    void HgGrub(Creature* boss, Position const& at)
+    {
+        TempSummon* grub = instance->SummonCreature(NPC_ROT_GRUB, Position(at.GetPositionX(), at.GetPositionY(),
+            FloorAt(at.GetPositionX(), at.GetPositionY())));
+        if (!grub)
+            return;
+        OnyScale(boss, grub, HgSolo() ? HG_GRUB_SOLO_SHARE : HG_GRUB_SHARE);
+        HgTrack(grub, HG_ADD_GRUB);
+        if (Enemy* own = EnemyOf(grub))
+            own->scripted = false;
+        grub->SetReactState(REACT_AGGRESSIVE);
+        Player* nearest = nullptr;                      // the nearest Hero, not the tank
+        for (Player* hero : Living())
+            if (!nearest || grub->GetExactDist2d(hero) < grub->GetExactDist2d(nearest))
+                nearest = hero;
+        if (nearest && grub->AI())
+        {
+            grub->SetInCombatWithZone();
+            grub->AI()->AttackStart(nearest);
+        }
+    }
+
+    // Rot Grubs out of a side grate (both: The Last Dance's).
+    void HgGrubs(Creature* boss, uint8 side)
+    {
+        uint32 count = _major.size >= 3 ? 3 : 2;
+        Position grate = HgGrate(side);
+        Look(grate, SPELL_DUST_BLAST);
+        for (uint32 i = 0; i < count; ++i)
+            HgGrub(boss, Position(grate.GetPositionX() + frand(-2.0f, 2.0f), grate.GetPositionY() + frand(-2.0f, 2.0f),
+                grate.GetPositionZ()));
+        ModWarn("Rot Grubs spill from the side grate: cleave them, or drag them across a boundary!", "7cff2c");
+    }
+
+    // A Sludgeguard plants for its slam (until the next eruption: in a dance).
+    void HgPlant(Creature* add, Major::HgAdd& state)
+    {
+        Player* prey = ObjectAccessor::GetPlayer(*add, state.target);
+        add->StopMoving();
+        add->SetControlled(true, UNIT_STATE_ROOT);
+        if (prey)
+            add->SetFacingToObject(prey);
+        Blast slam = Circle(add->GetPosition(), HG_SLAM_REACH, 0.0f);
+        slam.shape = SHAPE_CONE;
+        slam.facing = prey ? add->GetAngle(prey) : add->GetOrientation();
+        slam.halfArc = float(M_PI) / 4.0f;
+        slam.colour = DECAL_TOXIC;
+        slam.style = STYLE_HAZARD;
+        slam.harmless = true;                           // its harm dealt here (HgAddsTick)
+        state.slam = slam;
+        state.slamAt = _major.fightMs + HG_SLAM_MS;
+        state.planted = true;
+        state.untilErupt = _major.dancing;
+        state.escort = false;
+        Danger(add, slam, HG_SLAM_MS);
+    }
+
+    // A Plague Attendant begins Spoil the Floor at a Hero (Plague Brand on them till it lands).
+    void HgSpoil(Creature* add, Major::HgAdd& state, Player* prey)
+    {
+        add->StopMoving();
+        add->SetFacingToObject(prey);
+        if (add->CastSpell(add, SPELL_SPOIL_FLOOR, false) != SPELL_CAST_OK)
+        {
+            state.actMs = HG_SPOIL_FIRST_MS;
+            return;
+        }
+        state.casting = true;
+        state.spoiled = false;
+        state.target = prey->GetGUID();
+        add->AddAura(SPELL_PLAGUE_BRAND, prey);
+        ModTo(prey, "W~SPOIL THE FLOOR at you: a puddle forms under you as it lands!~7cff2c");
+    }
+
+    // Spoil the Floor's cast done (spell_titan_firepit_spoil): a puddle under its target; the Attendant stands a while.
+    void HgSpoiled(Unit* caster)
+    {
+        Major::HgAdd* state = HgAddOf(caster->GetGUID());
+        if (!state || state->kind != HG_ADD_ATTENDANT)
+            return;
+        state->spoiled = true;
+        state->casting = false;
+        state->standUntil = _major.fightMs + HG_STAND_MS;
+        state->actMs = HG_SPOIL_EVERY_MS;
+        if (Player* prey = ObjectAccessor::GetPlayer(*caster, state->target))
+        {
+            prey->RemoveAurasDueToSpell(SPELL_PLAGUE_BRAND, caster->GetGUID());
+            if (prey->IsAlive())
+                HgLayPuddle(prey->GetPosition());
+        }
+    }
+
+    void HgAddsTick(Creature* boss, uint32 diff)
+    {
+        bool step = Due(_major.hgStepMs, diff, HG_STEP_MS);
+        for (auto it = _major.hgAdds.begin(); it != _major.hgAdds.end();)
+        {
+            Creature* add = instance->GetCreature(it->guid);
+            if (!add || !add->IsAlive())
+            {
+                if (it->casting)
+                    if (Player* prey = ObjectAccessor::GetPlayer(instance, it->target))
+                        prey->RemoveAurasDueToSpell(SPELL_PLAGUE_BRAND, it->guid);
+                it = _major.hgAdds.erase(it);
+                continue;
+            }
+            Major::HgAdd& state = *it;
+            ++it;
+            if (state.kind == HG_ADD_GRUB)
+                continue;
+            Player* prey = ObjectAccessor::GetPlayer(*add, state.target);
+            if (!prey || !prey->IsAlive())
+            {
+                prey = state.kind == HG_ADD_SLUDGE ? HgPrey(boss) : RandomHero();
+                state.target = prey ? prey->GetGUID() : ObjectGuid::Empty;
+            }
+            state.actMs = state.actMs > diff ? state.actMs - diff : 0;
+            if (state.kind == HG_ADD_SLUDGE)
+            {
+                if (state.planted)
+                {
+                    if (state.slamAt && _major.fightMs >= state.slamAt)
+                    {
+                        state.slamAt = 0;
+                        for (Player* hero : Living())
+                            if (InShape(state.slam, hero->GetPosition(), hero))
+                                MgHurt(add, hero, HG_SLAM_SHARE, SPELL_LOG_HG_SLAM, SPELL_SCHOOL_MASK_NATURE);
+                        Look(state.slam.at, SPELL_DUST_BLAST);
+                        Shake(state.slam.at, HG_SLAM_REACH * 2.0f, SPELL_SHAKE_SMALL);
+                        state.standUntil = _major.fightMs + HG_PLANT_MS;
+                        state.actMs = HG_SLAM_EVERY_MS;
+                    }
+                    if (!state.slamAt && !state.untilErupt && _major.fightMs >= state.standUntil)
+                    {
+                        state.planted = false;
+                        add->SetControlled(false, UNIT_STATE_ROOT);
+                    }
+                    continue;
+                }
+                if (!prey)
+                    continue;
+                if (!state.actMs && add->GetExactDist2d(prey) <= HG_SLAM_FROM)
+                {
+                    HgPlant(add, state);
+                    continue;
+                }
+                if (step && add->GetExactDist2d(prey) > 2.0f)
+                {
+                    add->SetWalk(false);
+                    add->GetMotionMaster()->MovePoint(1, prey->GetPositionX(), prey->GetPositionY(),
+                        prey->GetPositionZ(), FORCED_MOVEMENT_NONE, 0.0f, 0.0f, true);
+                }
+                continue;
+            }
+            // A Plague Attendant: its cast stopped short is an interrupt.
+            if (state.casting)
+            {
+                if (add->HasUnitState(UNIT_STATE_CASTING))
+                    continue;
+                state.casting = false;
+                state.actMs = HG_SPOIL_EVERY_MS;
+                if (Player* marked = ObjectAccessor::GetPlayer(*add, state.target))
+                    marked->RemoveAurasDueToSpell(SPELL_PLAGUE_BRAND, add->GetGUID());
+                if (!state.spoiled)
+                    ModWarn("Spoil the Floor interrupted!", "7cff2c");
+                continue;
+            }
+            if (_major.fightMs < state.standUntil || !prey)
+                continue;
+            if (!state.actMs)
+                HgSpoil(add, state, prey);
+            else if (step && add->GetExactDist2d(prey) > HG_SPOIL_REACH)
+                add->GetMotionMaster()->MovePoint(1, prey->GetPositionX(), prey->GetPositionY(),
+                    prey->GetPositionZ(), FORCED_MOVEMENT_NONE, 0.0f, 0.0f, true);
+        }
+    }
+
+    // ---- His dances ----
+
+    void HgDanceStart(Creature* boss, uint8 dance)
+    {
+        MajorLines const& lines = MAJOR_LINES[MAJOR_HEIGAN];
+        _major.dancing = true;
+        _major.scripted = true;                         // on his platform: not to be engaged (the run's tick)
+        _major.dance = dance;
+        _major.phase = dance == HG_LAST ? 3 : 2;
+        _major.steps.clear();
+        uint8 offset = dance == HG_LAST ? HgGroupSection() - 1 : 0;   // The Last Dance from where they stand
+        auto add = [this, offset](uint8 step) { _major.steps.push_back(uint8((step - 1 + offset) % HG_SECTIONS) + 1); };
+        if (dance == HG_SWEEP)
+            std::for_each(std::begin(HG_SWEEP_STEPS), std::end(HG_SWEEP_STEPS), add);
+        else if (dance == HG_AROUND)
+            std::for_each(std::begin(HG_AROUND_STEPS), std::end(HG_AROUND_STEPS), add);
+        else
+            std::for_each(std::begin(HG_LAST_STEPS), std::end(HG_LAST_STEPS), add);
+        _major.beat = 0;
+        _major.beatMs = dance == HG_LAST ? HG_LAST_BEAT_MS : HG_BEAT_MS;
+        _major.beatAt = _major.fightMs + HG_LEAD_MS;
+        if (_major.ruptureAt)
+        {
+            _major.ruptureAt = 0;
+            boss->SetControlled(false, UNIT_STATE_ROOT);
+        }
+        boss->InterruptNonMeleeSpells(false);
+        boss->AttackStop();
+        boss->SetReactState(REACT_PASSIVE);
+        boss->StopMoving();
+        Look(boss->GetPosition(), SPELL_DUST_BLAST);
+        boss->NearTeleportTo(CENTER.GetPositionX(), CENTER.GetPositionY(),
+            FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY()), CENTER.GetOrientation());
+        boss->SetControlled(true, UNIT_STATE_ROOT);
+        Look(CENTER, SPELL_DUST_BLAST);
+        Zone(_major.platformMarkers, DECAL_CIRCLE, CENTER, 0.0f, HG_PLATFORM, DECAL_TOXIC, STYLE_SWIRL);
+        boss->Yell(lines.Phase[dance == HG_LAST ? 1 : 0], LANG_UNIVERSAL);
+        uint32 length = HG_LEAD_MS + uint32(_major.steps.size() - 1) * _major.beatMs;
+        ModBar("dance", length, HG_DANCES[dance], "Spell_Shadow_CreepingPlague");
+        Mod("X~next");
+        if (dance == HG_LAST)
+        {
+            _major.lastDanceDue = false;
+            _major.attendantDue = false;
+            Announce("THE LAST DANCE: start in section " + std::to_string(_major.steps[0]) + ", 3 sec beats! Both "
+                "grates open and a Sludgeguard follows: bait its slam the step before the hold.", true);
+            HgGrubs(boss, 0);
+            HgGrubs(boss, 1);
+            // The Sludgeguard comes in behind: the section before the first, by its edge with it.
+            uint8 behind = uint8((_major.steps[0] + HG_SECTIONS - 2) % HG_SECTIONS) + 1;
+            if (Player* prey = HgPrey(boss))
+                HgSludge(boss, OnyAt(HgAngle(behind) - HG_SECTION_HALF * 0.6f, 30.0f), prey, true);
+        }
+        else
+            Announce(std::string(HG_DANCES[dance]) + ": he dances on his platform. Start in section "
+                + std::to_string(_major.steps[0]) + ", then follow the blue ring, a step every 4 sec!", true);
+        HgBeatShow(boss);
+    }
+
+    // The coming eruption's warning: the safe section's blue ring, its five others' green wedges filling.
+    void HgBeatShow(Creature* boss)
+    {
+        DeleteAll(_major.safeMarkers);
+        _major.safeMarkers.clear();
+        uint8 safe = _major.steps[_major.beat];
+        uint32 ms = _major.beatAt > _major.fightMs ? _major.beatAt - _major.fightMs : 1;
+        Zone(_major.safeMarkers, DECAL_CIRCLE, OnyAt(HgAngle(safe), 30.0f), 0.0f, 8.0f, DECAL_SAFE, STYLE_RUNIC);
+        for (uint8 k = 1; k <= HG_SECTIONS; ++k)
+        {
+            if (k == safe)
+                continue;
+            Blast wedge = Circle(Position(CENTER.GetPositionX(), CENTER.GetPositionY(),
+                FloorAt(CENTER.GetPositionX(), CENTER.GetPositionY())), ARENA_RADIUS + 2.0f, 0.0f);
+            wedge.shape = SHAPE_CONE;
+            wedge.facing = HgAngle(k);
+            wedge.halfArc = HG_SECTION_HALF;
+            wedge.colour = DECAL_TOXIC;
+            wedge.style = STYLE_SWIRL;
+            wedge.harmless = true;                      // its harm dealt here (HgErupt)
+            Danger(boss, wedge, ms);
+        }
+        if (_major.dance != HG_LAST)
+            return;
+        MajorLines const& lines = MAJOR_LINES[MAJOR_HEIGAN];
+        if (_major.beat == HG_HOLD_STEP - 1)            // the step before the hold: the Sludgeguard slams
+            for (Major::HgAdd& state : _major.hgAdds)
+                if (state.escort)
+                    if (Creature* add = instance->GetCreature(state.guid); add && add->IsAlive())
+                        HgPlant(add, state);
+        if (_major.beat == HG_HOLD_STEP)
+        {
+            boss->Yell("Again!", LANG_UNIVERSAL);
+            Announce("AGAIN! Hold section " + std::to_string(safe) + " an extra beat!", true);
+            if (_major.size >= 3)
+                HgAttendant(boss, OnyAt(HgAngle(safe), ARENA_RADIUS - 4.0f), 1);
+            else
+                _major.attendantDue = true;             // alone (or two): after the hold
+        }
+        if (_major.beat == HG_HOLD_STEP + 1 && _major.attendantDue)
+        {
+            _major.attendantDue = false;
+            if (!HgPriority())
+                HgAttendant(boss, OnyAt(HgAngle(safe), ARENA_RADIUS - 4.0f), 1);
+        }
+        if (_major.beat == HG_WRAP_STEP)
+        {
+            boss->Yell(lines.Phase[2], LANG_UNIVERSAL);
+            Announce("ACROSS THE SEAM: into section " + std::to_string(safe) + ", then straight back to "
+                + std::to_string(_major.steps[HG_WRAP_STEP + 1]) + "!", true);
+        }
+    }
+
+    // Every section but the safe one erupts (and his platform): the Heroes and adds caught, the puddles burned away;
+    // a dormant clutch in the safe one hatches.
+    void HgErupt(Creature* boss, uint8 safe)
+    {
+        for (Player* hero : Living())
+            if (HgSection(hero->GetPosition()) != safe && !IsProtected(hero))
+            {
+                _major.caught = true;
+                MgHurt(boss, hero, HG_ERUPT_SHARE, SPELL_LOG_HG_ERUPTION, SPELL_SCHOOL_MASK_NATURE);
+            }
+        for (uint8 k = 1; k <= HG_SECTIONS; ++k)
+            if (k != safe)
+                for (float radius : { 22.0f, 38.0f })
+                    Look(OnyAt(HgAngle(k), radius), SPELL_DUST_BLAST);
+        for (auto it = _major.puddles.begin(); it != _major.puddles.end();)
+            if (HgSection(it->at) != safe)
+            {
+                DeleteAll(it->markers);
+                it = _major.puddles.erase(it);
+            }
+            else
+                ++it;
+        for (Major::HgAdd& state : _major.hgAdds)
+        {
+            Creature* add = instance->GetCreature(state.guid);
+            if (!add || !add->IsAlive() || state.escort)
+                continue;
+            if (HgSection(add->GetPosition()) != safe)
+            {
+                Unit::Kill(add, add, false);
+                continue;
+            }
+            if (state.untilErupt && !state.slamAt)      // planted in the safe section: free again
+            {
+                state.untilErupt = false;
+                state.planted = false;
+                add->SetControlled(false, UNIT_STATE_ROOT);
+            }
+        }
+        for (ObjectGuid const& guid : std::vector<ObjectGuid>(_major.clutches))
+            if (Creature* clutch = instance->GetCreature(guid); clutch && clutch->IsAlive()
+                && HgSection(clutch->GetPosition()) == safe)
+                HgHatch(boss, guid, "A Rot Clutch hatches in the safe section");
+    }
+
+    void HgDance(Creature* boss)
+    {
+        if (_major.fightMs < _major.beatAt)
+            return;
+        HgErupt(boss, _major.steps[_major.beat]);
+        if (++_major.beat < _major.steps.size())
+        {
+            _major.beatAt += _major.beatMs;
+            HgBeatShow(boss);
+            return;
+        }
+        HgDanceEnd(boss);
+    }
+
+    // Back to the floor (a burn window after The Last Dance), his live adds with him.
+    void HgDanceEnd(Creature* boss)
+    {
+        bool last = _major.dance == HG_LAST;
+        _major.dancing = false;
+        _major.scripted = false;
+        _major.phase = 1;
+        DeleteAll(_major.platformMarkers);
+        _major.platformMarkers.clear();
+        DeleteAll(_major.safeMarkers);
+        _major.safeMarkers.clear();
+        for (Major::HgAdd& state : _major.hgAdds)        // the dance over, a planted Sludgeguard's hold is too
+            if (state.untilErupt)
+                state.untilErupt = false;
+        boss->SetControlled(false, UNIT_STATE_ROOT);
+        boss->SetReactState(REACT_AGGRESSIVE);
+        Engage(boss);
+        Mod("X~dance");
+        if (last)
+        {
+            _major.lastDone = true;
+            _major.floorUntil = _major.fightMs + HG_BURN_MS;
+            Announce("The Last Dance is done: BURN HIM on the floor!", true);
+        }
+        else
+        {
+            ++_major.dancesDone;
+            _major.floorUntil = _major.fightMs + (_major.lastDanceDue ? HG_SETTLE_MS : HG_FLOOR_MS);
+        }
+        if (!_major.lastDanceDue)
+            ModBar("next", _major.floorUntil - _major.fightMs, HG_DANCES[_major.dancesDone % 2 ? HG_AROUND : HG_SWEEP],
+                "Spell_Shadow_CreepingPlague");
+        _major.hgBrandMs = std::max<uint32>(_major.hgBrandMs, HG_BRAND_FIRST_MS / 2);
+        _major.hgRuptureMs = std::max<uint32>(_major.hgRuptureMs, HG_RUPTURE_FIRST_MS);
+        HgClutches(boss);
+    }
+
+    // Each second: the puddles' and the platform's plague, the tracker.
+    void HgSecond(Creature* boss)
+    {
+        for (Player* hero : Living())
+        {
+            if (_major.dancing && hero->GetExactDist2d(&CENTER) <= HG_PLATFORM)
+            {
+                MgHurt(boss, hero, HG_CLOUD_SHARE, SPELL_LOG_HG_CLOUD, SPELL_SCHOOL_MASK_NATURE);
+                continue;
+            }
+            for (Major::HgPuddle const& puddle : _major.puddles)
+                if (hero->GetExactDist2d(&puddle.at) <= HG_PUDDLE_RADIUS)
+                {
+                    MgHurt(boss, hero, HG_PUDDLE_SHARE, SPELL_LOG_HG_PUDDLE, SPELL_SCHOOL_MASK_NATURE);
+                    break;
+                }
+        }
+        if (!_major.falls && _carnageMs && _carnageMs <= 20000)
+        {
+            _major.falls = true;
+            boss->Yell(MAJOR_LINES[MAJOR_HEIGAN].Enrage, LANG_UNIVERSAL);
+        }
+        HgStatus(boss);
+    }
+
+    void HgStatus(Creature* boss)
+    {
+        std::array<std::string, 4> now;
+        now[0] = "Wave " + std::to_string(_wave) + "  |  Heigan " + std::to_string(int32(boss->GetHealthPct()))
+            + "%  |  " + MgClock(_carnageMs) + " left";
+        if (_major.dancing)
+            now[1] = std::string(HG_DANCES[_major.dance]) + ": step " + std::to_string(_major.beat + 1) + " of "
+                + std::to_string(_major.steps.size()) + "  |  safe: section "
+                + std::to_string(_major.steps[_major.beat]);
+        else
+        {
+            now[1] = _major.lastDone && _major.fightMs < _major.floorUntil ? "Burn window" : "The floor";
+            if (_major.lastDanceDue)
+                now[1] += "  |  The Last Dance comes";
+            else if (_major.floorUntil > _major.fightMs)
+                now[1] += "  |  " + std::string(HG_DANCES[_major.dancesDone % 2 ? HG_AROUND : HG_SWEEP]) + " in "
+                    + std::to_string((_major.floorUntil - _major.fightMs + 999) / 1000) + "s";
+        }
+        now[2] = "Rot Clutches: " + std::to_string(_major.clutches.size()) + "  |  Puddles: "
+            + std::to_string(_major.puddles.size());
+        if (uint32 adds = uint32(_major.hgAdds.size()))
+            now[2] += "  |  Adds: " + std::to_string(adds);
+        now[3] = _major.markText;
+        for (uint8 i = 0; i < now.size(); ++i)
+            if (now[i] != _major.status[i])
+            {
+                _major.status[i] = now[i];
+                Mod(now[i].empty() ? "Z~" + std::to_string(i + 1) : "S~" + std::to_string(i + 1) + "~" + now[i]);
+            }
+    }
+
+    void HeiganTick(Creature* boss, uint32 diff)
+    {
+        if (!_major.laid)
+            HgSetup(boss);
+        _major.fightMs += diff;
+        if (!_major.lastDone && !_major.lastDanceDue && boss->GetHealthPct() <= float(HG_LAST_DANCE_AT))
+        {
+            _major.lastDanceDue = true;
+            if (_major.dancing)
+                Announce("Heigan staggers: THE LAST DANCE comes right after this one!", true);
+            else
+                _major.floorUntil = _major.fightMs;     // at once (his Rupture landed first)
+        }
+        HgBrandsTick();
+        if (_major.dancing)
+            HgDance(boss);
+        else
+            HgFloor(boss, diff);
+        HgAddsTick(boss, diff);
+        if (Due(_major.cloudMs, diff, 1000))
+            HgSecond(boss);
+    }
+
+    // His end (won, or the run gone): his adds, clutches, puddles and marks gone, the brands lifted, the tracker
+    // cleared.
+    void EndHeigan(Creature* boss)
+    {
+        for (Major::HgAdd const& state : _major.hgAdds)
+            if (Creature* add = instance->GetCreature(state.guid))
+                add->DespawnOrUnsummon();
+        for (ObjectGuid const& guid : _major.clutches)
+            if (Creature* clutch = instance->GetCreature(guid))
+                clutch->DespawnOrUnsummon();
+        for (Major::HgPuddle const& puddle : _major.puddles)
+            DeleteAll(puddle.markers);
+        DeleteAll(_major.platformMarkers);
+        DeleteAll(_major.safeMarkers);
+        for (auto const& ref : instance->GetPlayers())
+            if (Player* player = ref.GetSource())
+                player->RemoveAurasDueToSpell(SPELL_PLAGUE_BRAND);
+        Mod("E");
+        if (boss && boss->IsAlive())
+        {
+            boss->InterruptNonMeleeSpells(false);
+            boss->SetReactState(REACT_AGGRESSIVE);
+        }
+    }
+
     void StartPhase(Creature* boss)
     {
         uint8 index = _major.kind == MAJOR_CHAMPION ? _major.weapon : _major.phaseCount;
@@ -7788,6 +8751,8 @@ private:
             EndOnyxia(boss);
         if (_major.kind == MAJOR_MARROWGAR)
             EndMarrowgar(boss);
+        if (_major.kind == MAJOR_HEIGAN)
+            EndHeigan(boss);
         for (ObjectGuid const& guid : _major.edgeMarkers)
             if (GameObject* marker = instance->GetGameObject(guid))
                 marker->Delete();
@@ -7953,6 +8918,8 @@ private:
                 FirepitAchievements::Award(hero, FirepitAchievements::PERFECT_FORGE);
             if (_major.kind == MAJOR_MARROWGAR && _major.fightMs < MARROW_SWIFT_MS)
                 FirepitAchievements::Award(hero, FirepitAchievements::BONESTORM_AWKWARD);
+            if (_major.kind == MAJOR_HEIGAN && !_major.caught)
+                FirepitAchievements::Award(hero, FirepitAchievements::ACROSS_SIX);
             if (_major.kind != MAJOR_ONYXIA)
                 continue;
             FirepitAchievements::Award(hero, FirepitAchievements::REALM_FIRST_ONYXIA);
@@ -8030,6 +8997,13 @@ public:
         if (_onyDealing || !attacker || _major.kind != MAJOR_MARROWGAR || attacker->GetGUID() != _major.guid)
             return;
         damage = uint32(float(damage) * MgDealt());
+    }
+
+    // Spoil the Floor's cast done (Heigan's Plague Attendants): its puddle under its target.
+    void SpoilDone(Unit* caster)
+    {
+        if (_major.kind == MAJOR_HEIGAN)
+            HgSpoiled(caster);
     }
 
     // Scorched Armor: Onyxia's next two swings at the bitten Hero 50% harder (her own blows, dealt by the script,
@@ -11068,6 +12042,24 @@ class spell_titan_firepit_flame_cleave : public SpellScript
     }
 };
 
+// Heigan's Plague Attendants (wave 130): Spoil the Floor's cast done leaves a puddle under its target.
+class spell_titan_firepit_spoil : public SpellScript
+{
+    PrepareSpellScript(spell_titan_firepit_spoil);
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* caster = GetCaster())
+            if (FirepitInstance* run = RunOf(caster->GetMap()))
+                run->SpoilDone(caster);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_titan_firepit_spoil::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // The roster's stuns, silences and interrupts at Heroes: laid on the floor instead (FirepitInstance::ControlCast).
 class titan_firepit_control : public AllSpellScript
 {
@@ -11088,6 +12080,7 @@ void AddSC_firepit()
 {
     RegisterSpellScript(spell_titan_firepit_flame_wave);
     RegisterSpellScript(spell_titan_firepit_flame_cleave);
+    RegisterSpellScript(spell_titan_firepit_spoil);
     new titan_firepit_map();
     new titan_firepit_world();
     new titan_firepit_unit();

@@ -1564,9 +1564,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Marked for Carnage and the major bosses** (`IsCarnage`, `MajorAt`, `BossAt`, `StartMajor`, `MajorTick`,
   `MajorSecond`): waves 45, 60, 75, 90, 105, then in the Depths every 10 from 120 (110 stays a ladder boss: runs
   started below open on it), bring a major boss (910150-910153 at 45-90: the Ashfleet Captain, the Ironbound
-  Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910138 at 120: Lord Marrowgar; 910154 at 130:
-  the Firepit Champion, Heigan's slot to come; then the seven in turn every 10 waves, the cycle starting with Onyxia
-  at 105: `MAJOR_CYCLE`, `TIER2_FIRST_MAJOR`, `TIER2_EVERY`) and a 5 min limit from its entry (Onyxia's and Marrowgar's 10) (the H message's 12th field), at
+  Colossus, the Cinder Matron, the Forgewarden; 910132 at 105: Onyxia; 910138 at 120: Lord Marrowgar; 910111 at 130:
+  Heigan the Unclean; 910154 at 140: the Firepit Champion; then the eight in turn every 10 waves, the cycle starting
+  with Onyxia at 105: `MAJOR_CYCLE`, `TIER2_FIRST_MAJOR`, `TIER2_EVERY`) and a 5 min limit from its entry (Onyxia's,
+  Marrowgar's and Heigan's 10) (the H message's 12th field), at
   zero every Hero standing dies. Each is scripted on
   the Blast system, its dangers telegraphed by shape (`Telegraph`, `InShape`: circles, cones, lines, rings, halves and
   thirds of the arena): timed abilities, health phases queued one at a time (Trial by Fire, Shatter the Core and its
@@ -1730,11 +1731,37 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   (`EruptionsTick`). The Last Bone Storm (`LastStep`): two routes previewed (`MgPreview`), the outer ring burning
   with a marked crossing (`LightRing`, `InCrossing`). The tracker: boss-mod bars and warnings, and four status lines
   (`MgStatus`). Defeating him: **The Bone Tempest** (5162).
+- **Heigan the Unclean, The Plague Dancer** (wave 130, always in the Depths; `HeiganTick`, the constants block after
+  `MG_PHASES` in `firepit.cpp` has every number; his creatures, 910111-910115, and decals in
+  `titan_firepit_heigan.sql`): a 10 min fight on his own clock (`HEIGAN_CLOCK_MS`), health 3.5x a major's (12M
+  alone). Every sign of his is **toxic green** (`DECAL_TOXIC`: objects of their own, 911600-911743, after the six
+  colours'; `OutlineEntry`, `StyleEntry`, `TimerEntry`; a large 60 degree wedge, `DECAL_CONE60_LARGE`, for his
+  sections; client-patch `patch_runes` `FIREPIT_TOXIC`, `build_firepit_decals.py`'s `TOXIC`). The floor: six sections
+  of 60 degrees about his 12 yd platform, numbered clockwise from 1 at the entrance (`HgAngle`, `HgSection`; the
+  entrance the arena centre's facing). On the floor (`HgFloor`): **Plague Brand** (93997, `HgBrand`: a Hero marked, a
+  5 yd puddle where they stand 4 sec later, 8% a second, lasting until its section erupts), **Rupture** (`HgRupture`:
+  a locked line from his feet to the wall, 45%; a Rot Clutch on it hatches), **Rot Clutches** (910115, `HgClutches`:
+  2 near the rim, 3 in a group, made up each floor phase; one still standing hatches Rot Grubs the first time its
+  section is the safe one). His adds (`HgAddsTick`; alone, one Sludgeguard or Attendant at a time): the
+  **Sludgeguard** (910112, `HgSludge`, `HgPlant`: fixed on a Hero, slow; a 90 degree slam, 60%; planted in a dance it
+  stays until the next eruption, which kills it), the **Plague Attendant** (910113, `HgAttendant`, `HgSpoil`: Spoil
+  the Floor, 93998, a 5 sec cast; done, `spell_titan_firepit_spoil` lays a puddle under its target, Plague Brand on
+  them meanwhile; cut short, nothing), **Rot Grubs** (910114, `HgGrubs`: from the two side grates, at the nearest
+  Hero). **The dances** (`HgDanceStart`, `HgBeatShow`, `HgErupt`, `HgDanceEnd`) every 45 sec of floor: The Sweep
+  (1 2 3 4 5 6 5 4 3 2 1) and Around the Ring (1 2 3 4 5 6 1) in turn; he teleports to his platform (rooted, still
+  attackable; its plague 15% a second), and each 4 sec beat the next safe section is lit (a blue ring, the five
+  others' green wedges filling as their timer) before every other section and the platform erupt (70%), killing the
+  adds caught and burning the puddles away. At 40% **The Last Dance** (1 2 3 4 4 5 6 1 6, 3 sec beats), rotated to
+  start where most Heroes stand: both grates open, a Sludgeguard behind (spared until it slams, the step before the
+  hold), "Again!" on the hold (a Plague Attendant with three or more Heroes, alone after the hold), "Across six. Back
+  to one." on the wrap; then a 40 sec burn window. The tracker: bars for the clock, the next dance and the dance, and
+  four status lines (`HgStatus`). Defeating him: **The Unclean** (5164); with no one caught by an eruption: **Across
+  Six, Back to One** (5165).
 - **Achievements** (`firepit_achievements.h/.cpp`; their names, texts, points and icons in
   `client-patch/patch_achievements.py`, which writes the client's `Achievement.dbc` and `Achievement_Category.dbc`
   and `titan_achievements.sql`'s `achievement_dbc` rows): 55 in a category of their own, **The Firepit** (Waves,
   Bosses, Feats of the Pit; ids 5100-5154), and seven realm firsts in Feats of Strength (5200-5206: Level 60,
-  Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all seven major bosses). None has
+  Firepit waves 50, 100 and 150, wave 50 alone, Onyxia (a kill: the whole group), all eight major bosses). None has
   criteria: the run grants them as they happen (`AchieveWave`, `AchieveFallen`, `AchieveMajor`, `AchieveRun`; the
   realm first to the level cap as a Hero levels), a realm first only while the realm has none (the core's
   `IsRealmCompleted`, its kill window for the group). Waves count from wherever the run started (a checkpoint too).
@@ -1744,7 +1771,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   **Flamewreath** (5153): a run of 5 Heroes or more begun at wave 1 clearing wave 130 with no Hero ever fallen (the Depths' half counted: the records come
   down). **Titles** (CharTitles 178-186, bits 143-151: the client's `CharTitles.dbc` and `chartitles_dbc` rows, both
   from `patch_achievements.py`'s `TITLES`): Firepit Challenger (wave 25), the Unburnt (50), of the Firepit (75),
-  Pitlord (100), of the Depths (150), Lord of the Arena (all seven majors), Onyxia's Bane (Onyxia), the Queen-Slayer
+  Pitlord (100), of the Depths (150), Lord of the Arena (all eight majors), Onyxia's Bane (Onyxia), the Queen-Slayer
   (Onyxia alone), Blazing Vanquisher. The cosmetics above too; each shows as the achievement's reward line. Given as
   the achievement is earned (`OnPlayerAchievementComplete`) and at login to whoever earned it before.
 - **GM**: `.firepit [wave]` or `.firepit start [wave]` (the GM's group wherever they are, into a fresh run from that
