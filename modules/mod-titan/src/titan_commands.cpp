@@ -23,9 +23,12 @@
 #include "Chat.h"
 #include "Config.h"
 #include "Log.h"
+#include "Map.h"
+#include "MotionMaster.h"
 #include "GameTime.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include "AllCommandScript.h"
 #include "CommandScript.h"
 #include "PlayerScript.h"
 #include <algorithm>
@@ -69,6 +72,7 @@ using namespace Acore::ChatCommands;
 //   Hollow Congregation's echoes, the Bound Spell's modifiers, and in the Firepit the run's and its major boss's
 //   state (Onyxia's phase, sequence, victim, combat, AI). Shown in chat and written to the server log (Server.log,
 //   "titandiag"), so an admin can read a player's later. A player's once every 10 seconds.
+// - .teleport <city> (players; titan_player_teleport below): Orgrimmar, Stormwind, Dalaran and the other cities only.
 class titan_commandscript : public CommandScript
 {
 public:
@@ -505,9 +509,136 @@ public:
     }
 };
 
+// .teleport for players (.tele, .tel): only to the cities below, alive, out of combat and not in a battleground or
+// arena. A Game Master's .teleport is the core's, every place in game_tele. A player's never reaches the core's command
+// (not theirs to use: it stops at "no such command" before its handler), so the hook answers it and stops it there.
+class titan_player_teleport : public AllCommandScript
+{
+public:
+    titan_player_teleport() : AllCommandScript("titan_player_teleport", { ALLCOMMANDHOOK_ON_TRY_EXECUTE_COMMAND }) { }
+
+    struct City
+    {
+        char const* Name;
+        std::vector<char const*> Aliases;           // also matched whole, after the names' beginnings
+        uint32 Map;
+        float X, Y, Z, O;
+    };
+
+    // Where game_tele puts each (its rows Orgrimmar, Stormwind, Ironforge, ...).
+    static std::vector<City> const& Cities()
+    {
+        static std::vector<City> const cities =
+        {
+            { "Orgrimmar", { "org", "orgri" }, 1, 1629.85f, -4373.64f, 31.5573f, 3.69762f },
+            { "Thunder Bluff", { "tb" }, 1, -1277.37f, 124.804f, 131.287f, 5.22274f },
+            { "Undercity", { "uc" }, 0, 1584.14f, 240.308f, -52.1534f, 0.041793f },
+            { "Silvermoon", { "smc", "silvermoon city" }, 530, 9487.69f, -7279.2f, 14.2866f, 6.16478f },
+            { "Stormwind", { "sw" }, 0, -8833.38f, 628.628f, 94.0066f, 1.06535f },
+            { "Ironforge", { "if" }, 0, -4918.88f, -940.406f, 501.564f, 5.42347f },
+            { "Darnassus", { "darn" }, 1, 9949.56f, 2284.21f, 1341.4f, 1.59587f },
+            { "Exodar", { "the exodar" }, 530, -3965.7f, -11653.6f, -138.844f, 0.852154f },
+            { "Shattrath", { "shatt", "shattrath city" }, 530, -1838.16f, 5301.79f, -12.428f, 5.9517f },
+            { "Dalaran", { "dal", "dala" }, 571, 5807.98f, 588.487f, 660.94f, 1.66594f },
+        };
+        return cities;
+    }
+
+    // Lower case, letters and spaces only, spaces single.
+    static std::string Plain(std::string_view text)
+    {
+        std::string plain;
+        for (char c : text)
+        {
+            if (std::isalpha(static_cast<unsigned char>(c)))
+                plain += char(std::tolower(static_cast<unsigned char>(c)));
+            else if (c == ' ' && !plain.empty() && plain.back() != ' ')
+                plain += ' ';
+        }
+        while (!plain.empty() && plain.back() == ' ')
+            plain.pop_back();
+        return plain;
+    }
+
+    // The city asked for: a name or alias whole, else the one name it begins (none if it begins several).
+    static City const* Find(std::string const& asked)
+    {
+        if (asked.empty())
+            return nullptr;
+        for (City const& city : Cities())
+        {
+            if (Plain(city.Name) == asked)
+                return &city;
+            for (char const* alias : city.Aliases)
+                if (asked == alias)
+                    return &city;
+        }
+        City const* found = nullptr;
+        for (City const& city : Cities())
+            if (Plain(city.Name).compare(0, asked.size(), asked) == 0)
+            {
+                if (found)
+                    return nullptr;
+                found = &city;
+            }
+        return found;
+    }
+
+    static std::string CityList()
+    {
+        std::string list;
+        for (City const& city : Cities())
+            list += (list.empty() ? "" : ", ") + std::string(city.Name);
+        return list;
+    }
+
+    bool OnTryExecuteCommand(ChatHandler& handler, std::string_view cmdStr) override
+    {
+        WorldSession* session = handler.GetSession();
+        if (!session || session->GetSecurity() >= SEC_GAMEMASTER)
+            return true;
+        while (!cmdStr.empty() && cmdStr.front() == ' ')
+            cmdStr.remove_prefix(1);
+        std::size_t const space = cmdStr.find(' ');
+        std::string const command = Plain(cmdStr.substr(0, space));
+        static std::string const TELEPORT = "teleport";
+        if (command.size() < 3 || TELEPORT.compare(0, command.size(), command) != 0)
+            return true;
+        std::string const asked = space == std::string_view::npos ? "" : Plain(cmdStr.substr(space + 1));
+
+        City const* city = Find(asked);
+        if (!city)
+        {
+            handler.SendSysMessage(asked.empty() ? "Usage: .teleport <city>" : "You can only teleport to a city.");
+            handler.PSendSysMessage("Cities: {}.", CityList());
+            return false;
+        }
+        Player* player = session->GetPlayer();
+        if (!player->IsAlive())
+            handler.SendSysMessage("You can't teleport while dead.");
+        else if (player->IsInCombat())
+            handler.SendSysMessage("You can't teleport in combat.");
+        else if (player->InBattleground() || player->InArena() || player->GetMap()->IsBattlegroundOrArena())
+            handler.SendSysMessage("You can't teleport from a battleground or arena.");
+        else
+        {
+            if (player->IsInFlight())
+            {
+                player->GetMotionMaster()->MovementExpired();
+                player->CleanupAfterTaxiFlight();
+            }
+            else
+                player->SaveRecallPosition();
+            player->TeleportTo(city->Map, city->X, city->Y, city->Z, city->O);
+        }
+        return false;
+    }
+};
+
 void AddSC_titan_commands()
 {
     new titan_commandscript();
     new titan_engine_panel();
     new titan_engine_prefs();
+    new titan_player_teleport();
 }

@@ -228,6 +228,9 @@ protocol in the files).
 - `.emberspark [amount]` (anyone): adds Emberspark to your own account; without an amount, shows its balance (see
   Emberspark). A GM's acts on the selected player's account (else their own); a player's, only on their own (logged
   as `command`).
+- `.teleport <city>` (anyone): a player's goes only to Orgrimmar, Thunder Bluff, Undercity, Silvermoon, Stormwind,
+  Ironforge, Darnassus, the Exodar, Shattrath or Dalaran (alive, out of combat, not from a battleground or arena;
+  short names such as `org`, `sw`, `dal` work). A GM's is the core's, to any place in `game_tele`.
 - `.daytime [hour]`: your own client's time of day, 0-23 (only yours; the clock runs on from there), to look at the
   lighting, water and fog at any hour. Without an hour: back to the real time.
 - `.runes`: the selected Hero's (or your) runes as the server sees them, each one's type and time until ready. If

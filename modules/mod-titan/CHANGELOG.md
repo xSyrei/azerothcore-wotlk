@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-12: Heals cost more mana, a smoother Glacial Storm
 
+- **`.teleport` for everyone:** `.teleport <city>` takes you to Orgrimmar, Thunder Bluff, Undercity, Silvermoon,
+  Stormwind, Ironforge, Darnassus, the Exodar, Shattrath or Dalaran (short names work: `.tele org`, `.tele dal`). Out
+  of combat, and not from a battleground or arena.
 - **The Firepit's new window:** the queue now has a tab for each tier: **Tier I, the Arena** (waves 1-105) and
   **Tier II, the Depths** (106 on, opened once you clear wave 105). Each shows its own rules, rewards, your records
   for that tier and how far into it you are; the Depths start from wave 110. The wave tracker shows the tier, five
