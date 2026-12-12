@@ -1191,7 +1191,7 @@ SPELLS += [
     missile(91228, 'Ice Splinter', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 36.0),
     # Phoenix Wake (v4: .agents/plans/phoenix-flame-speaker).
     buff(91240, 'Rune of Phoenix Wake', PHOENIX_ICON,
-         'Fireball and Fire Blast build Kindling; Pyroblast spends it for 20% more damage each, and one at full '
+         'Fireball and Fire Blast build Kindling; Pyroblast spends it for 10% more damage each, and one at full '
          'Kindling calls the Phoenix to dive for as much again. Fire Blast has 2 charges and a crit gives Hot '
          'Streak. Combustion becomes Rise of the Phoenix: 12 sec of sure crits and full Kindling, then the Phoenix '
          'Wake.', DURATION_INFINITE,
@@ -1207,7 +1207,7 @@ SPELLS += [
     # Phoenix Wake v4: Fire Blast's charges, Kindling, the form and its button (below).
     buff(91251, 'Fire Blast', 'Spell_Fire_Fireball', 'Fire Blast charges ready.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=4),
-    buff(91252, 'Kindling', 'Spell_Fire_Burnout', 'Your next Pyroblast deals 20% more damage for each Kindling.',
+    buff(91252, 'Kindling', 'Spell_Fire_Burnout', 'Your next Pyroblast deals 10% more damage for each Kindling.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
     {**shown(91253, 'Rise of the Phoenix', PHOENIX_ICON,
              'You are the phoenix: your Fire spells always strike critically, Kindling is full and never spent, '

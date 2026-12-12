@@ -3397,7 +3397,7 @@ namespace
     constexpr uint32 ASHES_MORE_MS = 4000, ASHES_MOST = 3;
     constexpr uint32 PHOENIX_MAX_MS = 8000, REPATH_MS = 300, TWIN_DELAY_MS = 250;
     constexpr int32 SEARING_TALON_MS = 8000, PHOENIX_BURN_MS = 6000;
-    constexpr float KINDLING_MORE = 0.2f, DIVE_SHARE = 1.0f, PHOENIX_TWIN_SHARE = 0.5f, PHOENIX_WAKE_SHARE = 0.6f;
+    constexpr float KINDLING_MORE = 0.1f, DIVE_SHARE = 1.0f, PHOENIX_TWIN_SHARE = 0.5f, PHOENIX_WAKE_SHARE = 0.6f;
     constexpr float FURY_WAKE_SHARE = 0.9f, SEARING_TALON_MORE = 1.25f, BLAZING_TALON_SHARE = 0.4f;
     constexpr float CINDER_STORM_SHARE = 0.6f, CINDER_STORM_RADIUS = 8.0f, FIRESTARTER_ABOVE_PCT = 80.0f;
     constexpr float ASHES_SEEK = 30.0f;

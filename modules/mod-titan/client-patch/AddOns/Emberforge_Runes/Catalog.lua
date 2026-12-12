@@ -1078,7 +1078,7 @@ EmberforgeRunesCatalog = {
       core = "Fireball and Fire Blast build Kindling (10 at most): a Fireball hit gives 2 (a critical one 3), a " ..
           "Fire Blast hit 3. Fire Blast holds 2 charges, each back in 8 sec, one at a time, and a critical Fire " ..
           "Blast gives you Hot Streak: your next Pyroblast is instant. Pyroblast spends all your Kindling and " ..
-          "deals 20% more for each (200% at 10). A Pyroblast at full Kindling calls the Phoenix: it dives from " ..
+          "deals 10% more for each (100% at 10). A Pyroblast at full Kindling calls the Phoenix: it dives from " ..
           "behind you onto your target for as much as the Pyroblast dealt. Combustion becomes Rise of the Phoenix " ..
           "(2 min), taught even without Combustion: for 12 sec you are the phoenix. Your Fire spells always " ..
           "strike critically (so every Fire Blast gives Hot Streak), your Kindling is full and never spent, Fire " ..
@@ -1091,7 +1091,7 @@ EmberforgeRunesCatalog = {
         { name = "Searing Blast",
           text = "Fire Blast holds 4 charges instead of 2." },
         { name = "Ember Heart",
-          text = "You hold up to 15 Kindling instead of 10 (300% more for a full Pyroblast)." },
+          text = "You hold up to 15 Kindling instead of 10 (150% more for a full Pyroblast)." },
         { name = "Firestarter",
           text = "Fireball and Fire Blast give twice the Kindling on an enemy above 80% health." },
         { name = "Lingering Heat",

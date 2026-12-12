@@ -2,12 +2,10 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-12: Heals cost more mana, Kindling hits harder
+## 2026-12-12: Heals cost more mana, a smoother Glacial Storm
 
 - **Healing spells cost more mana:** heals, heals over time and shields cast on others now cost 50% of their original
   mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
-- **Phoenix Wake:** Pyroblast now deals **20% more for each Kindling** it spends, up from 10% (200% more at full
-  Kindling, 300% with Ember Heart). The Phoenix's dive copies the Pyroblast, so it grows as much.
 - **Glacial Storm:** the tornado's swirl no longer jumps back every second: it now flows on smoothly (also Arctic
   Ascension's swirl, the Glacial Guardian's and every effect built the same way, such as the Fel Storm).
 
