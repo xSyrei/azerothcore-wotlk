@@ -16,6 +16,7 @@
  */
 
 #include "dungeon_scaling.h"
+#include "heroic_dungeons.h"
 #include "firepit.h"
 #include "Chat.h"
 #include "CommandScript.h"
@@ -73,6 +74,11 @@ namespace
     constexpr float HEALTH_PASS = 2.0f;
     // And their damage on top of all that.
     constexpr float DAMAGE_PASS = 1.65f;
+    // A dungeon at the level cap on top of all that (its gear item level 95, Dungeon Scaled's level 60 copies):
+    // health 20% more, damage 18% more; a heroic one (from item level 120 gear) that again times HEROIC_*. Not the
+    // Firepit's maps nor its test raid: they have their own.
+    constexpr float CAP_HEALTH = 1.2f, CAP_DAMAGE = 1.18f;
+    constexpr float HEROIC_HEALTH = 2.0f, HEROIC_DAMAGE = 1.5f;
     // A boss's damage on a Hero by their role: a tank's 2.25 times, everyone else's less.
     constexpr float BOSS_DAMAGE_TANK = 2.25f;
     constexpr float BOSS_DAMAGE_OTHERS = 0.85f;
@@ -123,11 +129,27 @@ namespace
         return (EASE_HEALTH + (1.0f - EASE_HEALTH) * Progress(level)) * HEALTH_PASS;
     }
 
-    // A creature's health factor for a player at that level (bosses alike: no health of their own on top), and a
-    // Firepit wave's on it.
+    // The level cap's and heroic's difficulty on a dungeon (CAP_*, HEROIC_*): 1 below the cap or in the Firepit.
+    bool AtCapDifficulty(Map const* map, uint8 level)
+    {
+        return map && level >= MaxLevel() && !Firepit::IsMap(map->GetId()) && !FirepitRaid::IsRaid(map);
+    }
+
+    float CapHealth(Map const* map, uint8 level)
+    {
+        return AtCapDifficulty(map, level) ? CAP_HEALTH * (map->IsHeroic() ? HEROIC_HEALTH : 1.0f) : 1.0f;
+    }
+
+    float CapDamage(Map const* map, uint8 level)
+    {
+        return AtCapDifficulty(map, level) ? CAP_DAMAGE * (map->IsHeroic() ? HEROIC_DAMAGE : 1.0f) : 1.0f;
+    }
+
+    // A creature's health factor for a player at that level (bosses alike: no health of their own on top), the level
+    // cap's and heroic's (CapHealth), and a Firepit wave's on it.
     float HealthFactorOf(Creature const* creature, uint8 level)
     {
-        return HealthFactor(level) * Firepit::HealthMultiplier(creature);
+        return HealthFactor(level) * CapHealth(creature->GetMap(), level) * Firepit::HealthMultiplier(creature);
     }
 
     uint8 TargetLevel(Map* map);
@@ -315,7 +337,8 @@ namespace
         uint8 expansion = Info(caster->GetMap())->expansion;
         float own = Damage(native, HEALTH_PROXY_CLASS, expansion);
         float now = Damage(hit->GetLevel(), HEALTH_PROXY_CLASS, expansion);
-        return (own > 0.0f && now > 0.0f ? now / own * DamageFactor(hit->GetLevel()) : 1.0f) * BOSS_DAMAGE_OTHERS;
+        return (own > 0.0f && now > 0.0f ? now / own * DamageFactor(hit->GetLevel())
+            * CapDamage(caster->GetMap(), hit->GetLevel()) : 1.0f) * BOSS_DAMAGE_OTHERS;
     }
 
     // A dungeon creature's damage (melee and spells) with its DamageModifier capped (MAX_DAMAGE_MODIFIER; a raid
@@ -404,8 +427,10 @@ namespace
                 float own = Damage(enemy->GetLevel(), info->unit_class, info->expansion);
                 float there = Damage(at, info->unit_class, info->expansion);
                 float scale = own > 0.0f ? there / own : 1.0f;
-                return scale * DamageFactor(player->GetLevel()) * Firepit::DamageMultiplier(enemy)
-                    * FirepitRaid::DamageMultiplier(enemy) * Firepit::RoleDamageTaken(player);
+                return scale * DamageFactor(player->GetLevel()) * CapDamage(enemy->GetMap(), player->GetLevel())
+                    * Firepit::DamageMultiplier(enemy)
+                    * FirepitRaid::DamageMultiplier(enemy) * HeroicDungeons::DamageMultiplier(enemy)
+                    * Firepit::RoleDamageTaken(player);
             }
 
         return 1.0f;

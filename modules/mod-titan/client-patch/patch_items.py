@@ -97,6 +97,9 @@ def main():
     for _, index, *look in dungeon['items']:
         for level in range(1, dungeon['levels'] + 1):
             scaled.append((dungeon['first'] + index * dungeon['levels'] + level - 1, *look))
+        # Level 60's own copies (normal at item level 95, a heroic boss's at 120): cap_kinds an item.
+        for kind in range(dungeon.get('cap_kinds', 0)):
+            scaled.append((dungeon['cap_first'] + index * dungeon['cap_kinds'] + kind, *look))
     # Fireforged gear, the Firepit's spoils (tools/scaling/firepit_gear.py): its templates, Titanforged's too.
     firepit = json.loads((HERE / 'firepit_gear.json').read_text())
     scaled += [tuple(row) for row in firepit['items']]

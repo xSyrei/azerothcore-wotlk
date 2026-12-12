@@ -9,6 +9,11 @@ namespace DungeonGear
 {
     constexpr uint32 FIRST = 920000;
     constexpr uint32 LEVELS = 60;
+    // Level 60's copies: CAP_FIRST + index x 2 + kind (CAP_NORMAL: a normal dungeon's, at
+    // NORMAL_CAP_ITEM_LEVEL, the item's quality; CAP_HEROIC: a heroic boss's, at HEROIC_ITEM_LEVEL, Epic).
+    constexpr uint32 CAP_FIRST = 1200000;
+    enum CapKind : uint32 { CAP_NORMAL, CAP_HEROIC, CAP_KINDS };
+    constexpr uint32 NORMAL_CAP_ITEM_LEVEL = 95, HEROIC_ITEM_LEVEL = 120;
 
     constexpr uint32 ITEMS[] = {
         776,   // Vendetta

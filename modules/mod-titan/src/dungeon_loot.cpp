@@ -47,7 +47,10 @@
 //   at that level (EMBER_CHANCE of the time; else it is taken out), with a random suffix as its template gives. A
 //   piece with no such match (a relic, a thrown weapon, a shirt) stays as it is;
 // - every boss gives at least one piece of gear: with none in its loot, its own table is rolled again (its dungeon's
-//   items first) until one comes, then made as above.
+//   items first) until one comes, then made as above;
+// - at level 60 a dungeon's own items drop as their level 60 copies of a second block (DungeonGear::CAP_FIRST): item
+//   level NORMAL_CAP_ITEM_LEVEL (95) in a normal dungeon, and from a heroic dungeon's boss HEROIC_ITEM_LEVEL (120),
+//   always Epic (its trash still the normal ones).
 namespace
 {
     constexpr int32 LEVEL_ITEM_LEVEL = 5;           // a level's own item level over it (tools/scaling/scaled_gear.py)
@@ -134,20 +137,26 @@ namespace
         return value > 0 ? std::max(1, scaled) : std::min(-1, scaled);
     }
 
-    // An item's copy for a level: required level that level, item level the level's plus DUNGEON_ITEM_LEVELS, stats
-    // and block by the stat budget's ratio, armor and damage by the item level's (as tools/squish/squish.py does).
-    ItemTemplate DungeonCopy(ItemTemplate const& proto, uint32 entry, uint32 level)
+    // An item's copy: required level the level, item level as given (else the level's plus DUNGEON_ITEM_LEVELS), its
+    // quality as given (else its own), stats and block by the stat budget's ratio (the new quality's at the new item
+    // level over its own), armor and damage by the item level's (as tools/squish/squish.py does).
+    ItemTemplate DungeonCopy(ItemTemplate const& proto, uint32 entry, uint32 level, uint32 itemLevel = 0,
+        uint32 quality = 0)
     {
         ItemTemplate copy = proto;
-        uint32 itemLevel = uint32(int32(level) + LEVEL_ITEM_LEVEL + DUNGEON_ITEM_LEVELS);
+        if (!itemLevel)
+            itemLevel = uint32(int32(level) + LEVEL_ITEM_LEVEL + DUNGEON_ITEM_LEVELS);
+        if (!quality)
+            quality = proto.Quality;
         float levelRatio = proto.ItemLevel ? float(itemLevel) / float(proto.ItemLevel) : 1.0f;
         float own = Budget(proto.ItemLevel, proto.Quality);
-        float statRatio = own > 0.0f ? Budget(itemLevel, proto.Quality) / own : levelRatio;
+        float statRatio = own > 0.0f ? Budget(itemLevel, quality) / own : levelRatio;
         if (statRatio <= 0.0f)
             statRatio = levelRatio;
         copy.ItemId = entry;
         copy.ItemLevel = itemLevel;
         copy.RequiredLevel = level;
+        copy.Quality = quality;
         for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
             copy.ItemStat[i].ItemStatValue = Scaled(proto.ItemStat[i].ItemStatValue, statRatio);
         for (uint32 i = 0; i < MAX_ITEM_PROTO_DAMAGES; ++i)
@@ -193,9 +202,10 @@ namespace
         item.randomSuffix = GenerateEnchSuffixFactor(entry);
     }
 
-    // A piece for the party's level: a dungeon's own item its copy; a world piece above that level Leveling Scaled
-    // gear, EMBER_CHANCE of the time (always: keep). False: take it out.
-    bool Convert(LootItem& item, uint8 level, bool keep)
+    // A piece for the party's level: a dungeon's own item its copy (at level 60 its level 60 copy of the kind: a
+    // heroic boss's or a normal one); a world piece above that level Leveling Scaled gear, EMBER_CHANCE of the time
+    // (always: keep). False: take it out.
+    bool Convert(LootItem& item, uint8 level, bool keep, bool heroicBoss)
     {
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(item.itemid);
         if (!proto)
@@ -203,8 +213,10 @@ namespace
         auto own = DungeonIndex().find(item.itemid);
         if (own != DungeonIndex().end())
         {
-            uint32 entry = DungeonGear::FIRST + own->second * DungeonGear::LEVELS +
-                std::clamp<uint32>(level, 1, DungeonGear::LEVELS) - 1;
+            uint32 entry = level >= DungeonGear::LEVELS
+                ? DungeonGear::CAP_FIRST + own->second * DungeonGear::CAP_KINDS
+                    + (heroicBoss ? DungeonGear::CAP_HEROIC : DungeonGear::CAP_NORMAL)
+                : DungeonGear::FIRST + own->second * DungeonGear::LEVELS + std::max<uint32>(level, 1) - 1;
             if (sObjectMgr->GetItemTemplate(entry))
                 Renew(item, entry);
             return true;
@@ -251,10 +263,13 @@ public:
             return;
 
         uint8 level = PartyLevel(map, lootOwner);
+        Creature* boss = &store == &LootTemplates_Creature
+            ? ObjectAccessor::GetCreature(*lootOwner, loot->sourceWorldObjectGUID) : nullptr;
+        bool heroicBoss = map->IsHeroic() && IsBoss(boss);
         // Each piece made Dungeon Scaled, Leveling Scaled (EMBER_CHANCE of the time), or taken out.
         for (std::size_t i = 0; i < loot->items.size();)
         {
-            if (Convert(loot->items[i], level, false))
+            if (Convert(loot->items[i], level, false, heroicBoss))
             {
                 ++i;
                 continue;
@@ -265,8 +280,6 @@ public:
         }
 
         // A boss always gives a piece: its own table rolled again (its dungeon's items first) until one comes.
-        Creature* boss = &store == &LootTemplates_Creature
-            ? ObjectAccessor::GetCreature(*lootOwner, loot->sourceWorldObjectGUID) : nullptr;
         if (!tab || !IsBoss(boss) || std::any_of(loot->items.begin(), loot->items.end(),
                 [](LootItem const& item) { return IsGear(item.itemid); }))
             return;
@@ -283,7 +296,7 @@ public:
             loot->AddItem(LootStoreItem(pick, 0, 100.0f, false, LOOT_MODE_DEFAULT, 0, 1, 1));
             for (LootItem& item : loot->items)
                 if (item.itemid == pick)
-                    Convert(item, level, true);
+                    Convert(item, level, true, heroicBoss);
             return;
         }
     }
@@ -298,7 +311,7 @@ public:
     void OnBeforeWorldInitialized() override
     {
         std::vector<ItemTemplate> copies;
-        copies.reserve(std::size(DungeonGear::ITEMS) * DungeonGear::LEVELS);
+        copies.reserve(std::size(DungeonGear::ITEMS) * (DungeonGear::LEVELS + DungeonGear::CAP_KINDS));
         uint32 missing = 0;
         for (uint32 i = 0; i < std::size(DungeonGear::ITEMS); ++i)
         {
@@ -310,6 +323,11 @@ public:
             }
             for (uint32 level = 1; level <= DungeonGear::LEVELS; ++level)
                 copies.push_back(DungeonCopy(*proto, DungeonGear::FIRST + i * DungeonGear::LEVELS + level - 1, level));
+            uint32 const cap = DungeonGear::CAP_FIRST + i * DungeonGear::CAP_KINDS;
+            copies.push_back(DungeonCopy(*proto, cap + DungeonGear::CAP_NORMAL, DungeonGear::LEVELS,
+                DungeonGear::NORMAL_CAP_ITEM_LEVEL));
+            copies.push_back(DungeonCopy(*proto, cap + DungeonGear::CAP_HEROIC, DungeonGear::LEVELS,
+                DungeonGear::HEROIC_ITEM_LEVEL, ITEM_QUALITY_EPIC));
         }
         sObjectMgr->AddItemTemplates(copies);
         LOG_INFO("module", "mod-titan: {} Dungeon Scaled items ({} copies; {} not in item_template)",

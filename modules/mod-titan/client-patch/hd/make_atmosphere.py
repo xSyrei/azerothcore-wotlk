@@ -33,6 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import make_mpq  # noqa: E402
+import patch_heroic_dungeons  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'models'))
 import blp  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -317,7 +318,11 @@ def firepit_map(source):
             copy[0], copy[1] = next_id, DEPTHS_MAP
             copies.append(copy)
             next_id += 1
-    difficulties = with_strings(difficulties, copies, {})
+    # The Classic dungeons' heroic difficulty (patch_heroic_dungeons.py: their own IDs, past the Firepit's).
+    for row in patch_heroic_dungeons.map_difficulty_rows(source, difficulties):
+        row[22] = 'heroic'
+        copies.append(row)
+    difficulties = with_strings(difficulties, copies, {'heroic': 'DUNGEON_DIFFICULTY_5PLAYER_HEROIC'})
 
     with Image.open(FIREPIT_PAINTING) as painting:
         painting = painting.convert('RGBA')

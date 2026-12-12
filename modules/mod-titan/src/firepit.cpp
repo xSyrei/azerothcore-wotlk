@@ -11377,6 +11377,11 @@ std::vector<std::string> Firepit::Diagnose(Player* player)
     return run ? run->Diagnose() : std::vector<std::string>();
 }
 
+bool Firepit::IsMap(uint32 mapId)
+{
+    return IsFirepitMap(mapId);
+}
+
 float Firepit::HealthMultiplier(Creature const* creature)
 {
     Enemy const* own = creature ? creature->CustomData.Get<Enemy>("titan_firepit") : nullptr;

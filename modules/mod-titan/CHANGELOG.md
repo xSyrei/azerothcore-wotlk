@@ -2,8 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-12: Firepit gear pass, heals cost more mana, a smoother Glacial Storm
+## 2026-12-12: Firepit gear pass, level 60 dungeons, heals cost more mana, a smoother Glacial Storm
 
+- **Level 60 dungeons:** at level 60, a dungeon's own gear now drops at item level 95 (it was 80), and level 60
+  dungeons are about 20% tougher to match: 20% more health, 18% more damage. Levels 1-59 are unchanged.
+- **Heroic dungeons (coming soon):** every Classic dungeon is getting a Heroic mode for level 60, queueable on its own
+  or through Random Heroic. Heroic bosses drop item level 120 Epic gear, and they are much harder: about twice the
+  health and 50% more damage than normal at 60, a fury that grows after 3 minutes, and one Heroic mechanic each
+  (Molten Ground, Shadow Eruption, Shockwave or Searing Brand). They're built and will open soon.
 - **Firepit gear pass:** Fireforged gear gives less raw power, so stacked crit and haste no longer run away. A
   piece's bonus effect at item level 120: spell power +300 → +200, attack power +447 → +300, crit and haste
   rating +213 → +85 (a minor effect +71 → +30), armor penetration about a third lower, attack speed 2% → 1%. A

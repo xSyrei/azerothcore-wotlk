@@ -1333,6 +1333,29 @@ replaced mod-autobalance):
 - **65% more damage** throughout (`DAMAGE_PASS` 1.65): every scaled creature's damage to Heroes, and boss
   mechanics between players.
 - **Bosses: 4.5 times the health again** (`BOSS_HEALTH_PASS`, +350%): a level 60 boss has 9 times its health.
+- **Level 60 normal dungeons** (`CAP_HEALTH` 1.2, `CAP_DAMAGE` 1.18): with every Hero at the cap, a dungeon's
+  creatures have 20% more health and deal 18% more damage again (their gear is item level 95 there). Not the
+  Firepit's maps or its test raid.
+- **Heroic dungeons** (`HEROIC_HEALTH` 2, `HEROIC_DAMAGE` 1.5 over the normal level 60's: about 4.8 times the base
+  health and 2.9 times the damage), for item level 120 gear. Classic dungeons get a heroic mode of their own
+  (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc
+  and DungeonEncounter.dbc; MapDifficulty.dbc through `hd/make_atmosphere.py`): each of the 28 Classic Dungeon Finder
+  entries gets a heroic one (LFGDungeons 295-322: Difficulty 1, TypeID 5, the heroics' group, level 60, the normal
+  entry's target level), its map a heroic difficulty (mapdifficulty_dbc 758-776, a day's lockout), its encounters
+  heroic copies (dungeonencounter_dbc and instance_encounters from 895, a last encounter ending the heroic entry: a
+  Random Heroic rewards), its Dungeon Finder entrance, and the maps' creature and gameobject spawns `spawnMask | 2`.
+  They join Random Heroic with the Burning Crusade's and Wrath's. **Closed until release**:
+  `titan_heroic_dungeons_closed.sql` disables their heroic difficulty (its header says how to open them).
+- **Heroic bosses** (`src/heroic_dungeons.cpp`, every Hero at the cap): a fury from 3 minutes of fighting
+  (`ENRAGE_MS`), +20% damage every 20 sec, at most +200% (Ashen Empowerment's look), and one Heroic mechanic by the
+  boss's entry, a warned circle (the Firepit's decals) landing 3 sec later: Molten Ground (red under a random Hero:
+  35% of their health if still in it), Shadow Eruption (red under every Hero: spread, 25%), Shockwave (green about
+  the boss: 40% to anyone outside it) and Searing Brand (purple where a non-tank stands: 120% of a Hero's health shared
+  by those in it). Announced at the pull and as the fury begins.
+- **Dungeon gear at 60** (`src/dungeon_loot.cpp`, `DungeonGear::CAP_FIRST`): with the party at the cap, a dungeon's own
+  items drop as their level 60 copies of a second block (1200000 on, two an item): item level 95 with the item's own
+  quality in a normal dungeon (and from a heroic one's trash), item level 120 and Epic from a heroic boss. Levels 1-59
+  keep level + 20 (the old level 60 copies, item level 80, stay as they are).
 - **`.dungeonscale`** (GM): what the scaling does here: the creatures' level, whether you count (GMs do not:
   entering in GM mode leaves the creatures at their own levels), and for the creature selected its levels (template,
   now, to you) and the factors on your damage to it and its to you.

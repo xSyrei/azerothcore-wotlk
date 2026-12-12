@@ -43,6 +43,8 @@ namespace Firepit
     // The share of the Firepit's damage a Hero (or their pet) takes by their role: a Healer all of it, a Tank 75%,
     // Melee, Ranged or no role 25%. 1 outside the Firepit. Their health is left as it is.
     float RoleDamageTaken(Player* hero);
+    // The Firepit's own maps (the Arena and the Depths).
+    bool IsMap(uint32 mapId);
     // A ready check on the Firepit's queue popup (Emberforge_Firepit: QP with `what`, 40 sec), from the world's
     // thread: once every member has accepted, `start` runs for the leader (the group as it is then); a decline or
     // the time running out cancels it. False (and `why`) if any of them is already being asked.

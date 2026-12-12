@@ -32,6 +32,10 @@ CLIENT = MODULE / 'client-patch' / 'dungeon_gear.json'
 
 FIRST_ITEM = 920000
 LEVELS = 60
+# Level 60's own copies (a second block, two an item: CAP_FIRST + index x 2 + kind): a normal dungeon's at
+# NORMAL_CAP_ITEM_LEVEL (the item's own quality), a heroic boss's at HEROIC_ITEM_LEVEL, Epic.
+CAP_FIRST = 1200000
+NORMAL_CAP_ITEM_LEVEL, HEROIC_ITEM_LEVEL = 95, 120
 
 # Raids and battlegrounds among instance_template's maps; the rest are 5-player dungeons.
 RAIDS = {249, 309, 409, 469, 509, 531, 532, 533, 534, 544, 548, 550, 564, 565, 568, 580, 603, 615, 616, 624, 631, 649,
@@ -132,6 +136,11 @@ def main():
         '{',
         f'    constexpr uint32 FIRST = {FIRST_ITEM};',
         f'    constexpr uint32 LEVELS = {LEVELS};',
+        '    // Level 60\'s copies: CAP_FIRST + index x 2 + kind (CAP_NORMAL: a normal dungeon\'s, at',
+        '    // NORMAL_CAP_ITEM_LEVEL, the item\'s quality; CAP_HEROIC: a heroic boss\'s, at HEROIC_ITEM_LEVEL, Epic).',
+        f'    constexpr uint32 CAP_FIRST = {CAP_FIRST};',
+        '    enum CapKind : uint32 { CAP_NORMAL, CAP_HEROIC, CAP_KINDS };',
+        f'    constexpr uint32 NORMAL_CAP_ITEM_LEVEL = {NORMAL_CAP_ITEM_LEVEL}, HEROIC_ITEM_LEVEL = {HEROIC_ITEM_LEVEL};',
         '',
         '    constexpr uint32 ITEMS[] = {',
     ]
@@ -145,7 +154,7 @@ def main():
     for index, entry in enumerate(entries):
         r = templates[entry]
         rows.append([entry, index] + [int(r[i]) for i in range(1, 8)])
-    CLIENT.write_text(json.dumps({'first': FIRST_ITEM, 'levels': LEVELS, 'items': rows}, separators=(',', ':')) + '\n')
+    CLIENT.write_text(json.dumps({'first': FIRST_ITEM, 'levels': LEVELS, 'cap_first': CAP_FIRST, 'cap_kinds': 2, 'items': rows}, separators=(',', ':')) + '\n')
     print(f'{len(entries)} dungeon items ({len(new)} new): {HEADER.name}, {CLIENT.name}')
 
 
