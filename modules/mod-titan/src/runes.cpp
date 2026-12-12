@@ -14461,6 +14461,9 @@ namespace
     void TrapperHit(Player* player, Unit* target, uint32 first, bool fresh);
     void GrantAbility(Player* player, uint32 taught, uint32 base, bool on);
 
+    // A Wake's hit landing (OnDamage below it): PhoenixDealt leaves it out.
+    thread_local bool phoenixWaking = false;
+
     // A phoenix reaches its target: the dive (Searing Talon's mark, Blazing Talon's burn), or the Wake.
     void PhoenixImpact(Player* player, Flight const& flight, Unit* host)
     {
@@ -14469,7 +14472,9 @@ namespace
             return;
         if (flight.Wake)
         {
+            phoenixWaking = true;                   // not counted for the Wake to come (Ashes to Ashes')
             Strike(player, host, SPELL_PHOENIX_WAKE_BURST, flight.Strike);
+            phoenixWaking = false;
             return;
         }
         Strike(player, host, SPELL_PHOENIX_DIVE, flight.Strike);
@@ -14557,11 +14562,11 @@ namespace
         Trace(player, Acore::StringFormat("Rise of the Phoenix: {} sec", ms / 1000));
     }
 
-    // What the Hero deals an enemy in Rise of the Phoenix, for the Wake.
+    // What the Hero deals an enemy in Rise of the Phoenix, for the Wake (a Wake's own hit not).
     void PhoenixDealt(Player* player, Unit* victim, uint32 damage)
     {
         State& state = StateOf(player);
-        if (!Risen(player) || victim->GetMapId() != state.RiseMap)
+        if (phoenixWaking || !Risen(player) || victim->GetMapId() != state.RiseMap)
             return;
         state.RiseDealt[victim->GetGUID()] += DungeonScaling::Unscaled(victim, player, float(damage));
     }

@@ -3463,7 +3463,8 @@ for _spell in SPELLS:
     if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
-    if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91736, 91737,
+    # (Phoenix Wake's dive 91242 and Wake 91248: shares of hits that already rolled their crit.)
+    if _spell['id'] in (91242, 91248, 91615, 91619, 91636, 91257, 91258, 91736, 91737,
                         91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
                         91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
