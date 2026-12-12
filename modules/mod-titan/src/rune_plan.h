@@ -38,7 +38,7 @@ namespace RunePlan
         { 93325, Role(0), 0.905f, 2.0f, 1.5f },   // Howling North
         { 93450, Role(2), 1.175f, 1.0f, 1.0f },   // Iron Reckoning
         { 94030, Role(0), 0.337f, 2.0f, 1.5f },   // Nightmantle
-        { 91240, Role(0), 0.6f, 2.0f, 1.5f },   // Phoenix Wake
+        { 91240, Role(0), 0.6f, 1.75f, 1.5f },  // Phoenix Wake
         { 94150, Role(0), 1.062f, 1.227f, 1.5f },   // Plaguefield
         { 91510, Role(2), 1.022f, 1.0f, 1.0f },   // Primal Worldwarden
         { 91490, Role(2), 1.115f, 1.0f, 1.0f },   // Red Communion
@@ -46,7 +46,7 @@ namespace RunePlan
         { 93840, Role(0), 2.0f, 0.7f, 1.0f },   // Rising Dragon
         { 90730, Role(0), 0.69f, 1.24f, 1.0f },   // Sanctified Paragon
         { 93400, Role(1), 0.624f, 1.1f, 1.022f },   // Scarlet Benediction
-        { 90950, Role(0), 0.505f, 1.834f, 1.0f },   // Shattered Sun
+        { 90950, Role(0), 0.505f, 1.3f, 1.0f },   // Shattered Sun
         { 94360, Role(0), 0.619f, 0.75f, 1.0f },   // Soul Harvest
         { 93870, Role(2), 1.042f, 1.0f, 1.0f },   // Soul Reliquary
         { 90980, Role(0), 0.349f, 2.0f, 1.5f },   // Spectral Blade

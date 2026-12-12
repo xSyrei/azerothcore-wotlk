@@ -27,6 +27,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Ignite fixed:** Ignite's damage is a share of a crit that already carries all of your bonuses, but each tick
   was then given those bonuses (and a tank's, and a rune's) a second time, so it hit two to three times as hard as it
   should. It no longer does. Fire Mages lose the most, and so does Phoenix Wake, since Ignite's damage fed the Wake.
+- **Shattered Sun toned down:** it was well ahead of every other caster rune. The Eclipse's shatter now deals 45% of
+  your spell power instead of 90%, Sear and Moonfrost can no longer crit (they are a share of a hit that already
+  rolled its own crit), and its Fireball bonus is lower (Fireball deals 1.3 times its damage with the rune, down from
+  1.83).
+- **Phoenix Wake trimmed:** the Wake as Rise of the Phoenix ends now deals 50% of the damage you dealt in the window
+  instead of 60% (Phoenix Fury 75% instead of 90%), and Fire Blast's bonus with the rune is 1.75 times instead of 2.
+- **Glacial Storm (Arctic Ascension):** its cooldown is 6 sec instead of 8, and each Glacial Storm you summon takes 5
+  sec off Glacial Guardian's cooldown, so the Guardian comes back about twice as often.
 - **Healing spells cost more mana:** heals, heals over time and shields cast on others now cost 50% of their original
   mana cost, up from 35% (about 43% more). Every other spell still costs 35%.
 - **Glacial Storm:** the tornado's swirl no longer jumps back every second: it now flows on smoothly (also Arctic

@@ -5,7 +5,7 @@ ArcticDealt, AscendCast, AscendDrop, AscendEnd, ArcticTick; constants at the Arc
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
 
 The kit (with and without the rune): Frostbolt (25304), Fire Blast (10199) on cooldown, Cone of Cold (10161) and
-Blizzard (10187) in a pack. The rune takes Blizzard's place with Glacial Storm (an enemy, 8 sec cooldown), and gives
+Blizzard (10187) in a pack. The rune takes Blizzard's place with Glacial Storm (an enemy, 6 sec cooldown), and gives
 Glacial Guardian (1 min) and Arctic Ascension (2 min): all three cast on cooldown, Frostbolt between them.
 
 The rune:
@@ -37,7 +37,8 @@ SLOTS = [
 # ---- the core (runes.cpp:3000) -------------------------------------------------------------------------------
 STORM_S, STRIKE_S, FIRST_STRIKE_S, FROSTBITE_S, STORMS = 12.0, 1.0, 0.5, 6.0, 2
 FROSTBITE_STACKS, FROSTBITE_PCT = 4, 0.03
-STORM_POWER, STORM_COOLDOWN = 0.15, 8.0
+STORM_POWER, STORM_COOLDOWN = 0.15, 6.0
+STORM_GUARDIAN_SOONER = 5.0                      # each Glacial Storm cast: 5 sec off Glacial Guardian
 REACH_HITS = {6: 4, 9: 5}                           # a storm's reach (yards): the pack's enemies it finds
 GUARDIAN_S, SLAM_S, LAND_S, GUARDIAN_COOLDOWN = 15.0, 3.0, 0.6, 60.0
 IMPACT_POWER, SLAM_POWER, SLAM_PER_STACK, SHATTER_SHARE = 0.6, 0.3, 0.1, 0.15
@@ -205,6 +206,10 @@ def play(sim, picks, strategy):
         ticks = int(round(D.duration(BLIZZARD) / (D.amplitude(BLIZZARD, 1) / 1000.0)))
         sim.channel('Blizzard', D.duration(BLIZZARD), ticks, lambda s: core(s, 'Blizzard', tick, 'frost', targets=n))
 
+    def storm_cast(sim):
+        raise_storm(False)
+        sim.reduce_cooldown('Glacial Guardian', STORM_GUARDIAN_SOONER)
+
     def rotation(sim):
         if rune_on:
             if sim.ready('Arctic Ascension'):
@@ -212,7 +217,7 @@ def play(sim, picks, strategy):
             if sim.ready('Glacial Guardian'):
                 return lambda: sim.use('Glacial Guardian', guardian, cooldown=GUARDIAN_COOLDOWN)
             if sim.ready('Glacial Storm'):
-                return lambda: sim.use('Glacial Storm', lambda s: raise_storm(False), cooldown=storm_cooldown)
+                return lambda: sim.use('Glacial Storm', storm_cast, cooldown=storm_cooldown)
         if sim.ready('Fire Blast'):
             return lambda: sim.use('Fire Blast', fire_blast, cooldown=D.cooldown(FIRE_BLAST))
         if pack and sim.ready('Cone of Cold'):

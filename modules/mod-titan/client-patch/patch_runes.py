@@ -761,7 +761,7 @@ SPELLS += [
          'Dawn: Fire spells deal 25% more, Fireball casts 20% faster, Fireball and Fire Blast '
          'sear enemies within 8 yards for 15% of their hit. Dusk: Frost spells deal 25% more, Frostbolt casts 20% '
          'faster, Frostbolt and Ice Lance strike again for 30%. Your first Fire or Frost spell in the Eclipse '
-         'shatters the sun (90% of your spell power to enemies within 10 yards) and picks what comes next. Fire '
+         'shatters the sun (45% of your spell power to enemies within 10 yards) and picks what comes next. Fire '
          'Blast and Ice Lance push the sun 3 sec on, once a phase.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(90953, 'Shatter', 'Spell_Frost_FrostNova', FROSTFIRE),
@@ -2143,7 +2143,7 @@ VISUAL_COMBUSTION = 7634                         # Combustion's own look
 RISE_OF_THE_PHOENIX = action(91255, 'Rise of the Phoenix', PHOENIX_ICON,
                              'Become the phoenix for 12 sec: your Kindling is full and never spent, Fire Blast '
                              'recharges 4 times as fast and every Pyroblast calls the Phoenix. As it ends, the Phoenix '
-                             'Wake: each enemy takes 25% of the damage you dealt it.', 120000,
+                             'Wake: each enemy takes 50% of the damage you dealt it.', 120000,
                              visual=VISUAL_COMBUSTION)
 RISE_OF_THE_PHOENIX['set'] = {**RISE_OF_THE_PHOENIX['set'], 'SchoolMask': FIRE}
 RISE_OF_THE_PHOENIX['tooltip'] = RISE_OF_THE_PHOENIX['description']
@@ -2460,6 +2460,10 @@ SPELLS += [
     buff(93385, 'Deadeye', TRUESHOT_ICON, '', DURATION_3S,
          {1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 1, PHYSICAL)}, hidden=True),
 ]
+# The Shattered Sun's Sear and Moonfrost: a share of a hit that already rolled its crit, so they never crit again.
+for _spell in SPELLS:
+    if _spell['id'] in (90955, 93266):
+        _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 next(spell for spell in SPELLS if spell['id'] == 93384)['set']['ProcCharges'] = 2
 # Frostbite stacks (the Splintered Crown's Deepening Frostbite: up to 5).
 next(spell for spell in SPELLS if spell['id'] == 91810)['set']['StackAmount'] = 5
@@ -4739,7 +4743,8 @@ GLACIAL_STORM = action(94626, 'Glacial Storm', GLACIAL_STORM_ICON,
                        'Summon a Glacial Storm on your target that rages through enemies for 12 sec: every second it '
                        'deals 15% of your spell power as Frost damage to every enemy within 6 yards and gives each a '
                        'stack of Frostbite (3% more damage taken from you, up to 12%), then rages on to another '
-                       'enemy. Up to 2 at a time.', 8000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_40,
+                       'enemy. Up to 2 at a time. Each cast takes 5 sec off Glacial Guardian\'s cooldown.', 6000,
+                       target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_40,
                        visual=VISUAL_ICE_LANCE)
 GLACIAL_GUARDIAN = action(94627, 'Glacial Guardian', GLACIAL_GUARDIAN_ICON,
                           'A Glacial Guardian crashes down on your target: 60% of your spell power as Frost damage to '

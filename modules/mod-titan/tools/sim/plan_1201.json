@@ -346,7 +346,7 @@
  "Phoenix Wake": {
   "role": "damage",
   "rune_scale": 0.6,
-  "amplify": 2.0,
+  "amplify": 1.75,
   "kit_bonus": 1.5,
   "amplified": [
    "Fire Blast"
@@ -458,7 +458,7 @@
  "Shattered Sun": {
   "role": "damage",
   "rune_scale": 0.505,
-  "amplify": 1.834,
+  "amplify": 1.3,
   "kit_bonus": 1.0,
   "amplified": [
    "Fireball"

@@ -1162,7 +1162,7 @@ BUILT = {
         'core': '**Fireball** and **Fire Blast** build **Kindling** (**10**); **Pyroblast** spends it for **10%** '
                 'more each, and at full Kindling calls the **Phoenix** to dive for as much again. Fire Blast holds '
                 '**2 charges**; a crit gives **Hot Streak**. **Combustion** becomes **Rise of the Phoenix**: **12 '
-                'sec** of sure crits and full Kindling, every Pyroblast a Phoenix, then the **Phoenix Wake**: **60%** '
+                'sec** of sure crits and full Kindling, every Pyroblast a Phoenix, then the **Phoenix Wake**: **50%** '
                 'of what you dealt.',
         'slots': ['Kindling', 'Pyroblast', 'Rise'],
         'asks': ['How you build Kindling', 'What your Pyroblasts do', 'How the Rise plays'],
@@ -1178,7 +1178,7 @@ BUILT = {
             "The Phoenix's dive sets its target burning for 40% of the dive more over 6 sec.",
             'A critical Pyroblast leaves you 5 Kindling (not in Rise of the Phoenix).',
             'Rise of the Phoenix lasts 18 sec instead of 12.',
-            'The Phoenix Wake deals 90% of the damage you dealt in the window instead of 60%.',
+            'The Phoenix Wake deals 75% of the damage you dealt in the window instead of 50%.',
             "Each critical Pyroblast takes 10 sec off Rise of the Phoenix's cooldown.",
             'An enemy that falls in Rise of the Phoenix sends its Wake on to the nearest enemy at once, and the '
             'window lasts 4 sec longer (3 times at most).',

@@ -600,7 +600,7 @@ EmberforgeRunesCatalog = {
           "enemy within 8 yards of it for 15% of its hit. Dusk: your Frost spells deal 25% more, Frostbolt casts " ..
           "20% faster, and each Frostbolt or Ice Lance strikes its target again as Moonfrost for 30% of its hit. " ..
           "Frostfire Bolt counts as both. The first Fire or Frost spell you cast in the Eclipse shatters the sun: " ..
-          "90% of your spell power as Frost damage to every enemy within 10 yards of its target. A Fire spell " ..
+          "45% of your spell power as Frost damage to every enemy within 10 yards of its target. A Fire spell " ..
           "brings Dawn next, a Frost spell Dusk (Frostfire Bolt, the other half); cast nothing and the sun turns " ..
           "to the other half. Fire Blast and Ice Lance push the sun 3 sec on, once each Dawn or Dusk. After 6 sec " ..
           "out of combat the sun sets.",
@@ -946,7 +946,8 @@ EmberforgeRunesCatalog = {
       builtFrom = "Glacial Storm (Frostbite on every enemy it strikes)",
       spentWith = "Glacial Guardian's shatter",
       resource = "Frostbite, up to 4 stacks (12%)",
-      core = "Blizzard becomes Glacial Storm (8 sec cooldown): a storm of ice rises on your target and rages " ..
+      core = "Blizzard becomes Glacial Storm (6 sec cooldown; each cast takes 5 sec off Glacial Guardian's): a " ..
+          "storm of ice rises on your target and rages " ..
           "through enemies for 12 sec, up to 2 at a time. Every second it deals 15% of your Frost spell power as " ..
           "Frost damage to every enemy within 6 yards and gives each a stack of Frostbite (3% more damage taken " ..
           "from you, up to 4 stacks, 6 sec), then rages on to an enemy it has not struck. Glacial Guardian (1 min) " ..
@@ -1083,7 +1084,7 @@ EmberforgeRunesCatalog = {
           "(2 min), taught even without Combustion: for 12 sec you are the phoenix. Your Fire spells always " ..
           "strike critically (so every Fire Blast gives Hot Streak), your Kindling is full and never spent, Fire " ..
           "Blast recharges 4 times as fast, and every Pyroblast calls the Phoenix. As it ends, the Phoenix Wake: " ..
-          "the Phoenix dives through the enemy you hurt most, and every enemy takes 60% of the Fire damage you " ..
+          "the Phoenix dives through the enemy you hurt most, and every enemy takes 50% of the Fire damage you " ..
           "dealt it in the window.",
       loop = "Fireball and Fire Blast to full Kindling, then Pyroblast for the Phoenix (instant on Hot Streak). " ..
           "Save Rise of the Phoenix for the moment that matters: Fire Blast, instant Pyroblast, again and again.",
@@ -1111,7 +1112,7 @@ EmberforgeRunesCatalog = {
         { name = "Long Rise",
           text = "Rise of the Phoenix lasts 18 sec instead of 12." },
         { name = "Phoenix Fury",
-          text = "The Phoenix Wake deals 90% of the damage you dealt in the window instead of 60%." },
+          text = "The Phoenix Wake deals 75% of the damage you dealt in the window instead of 50%." },
         { name = "Reborn",
           text = "Each critical Pyroblast takes 10 sec off Rise of the Phoenix's cooldown." },
         { name = "Ashes to Ashes",

@@ -2985,16 +2985,17 @@ namespace
         MOD_ARCTIC_WHITEOUT,
     };
 
-    // Arctic Ascension's tuning. Glacial Storm (an enemy, 8 sec cooldown) raises a storm on it for 12 sec, 2 at a
-    // time (a third: the oldest fades). Every second a storm strikes every enemy within 6 yards for 15% of Frost
-    // spell power and gives each a stack of Frostbite (3% more damage taken from the Hero, 4 stacks, 6 sec), then
-    // rages on to another enemy within 12 yards (one it has not struck first). Glacial Guardian (an enemy, 1 min)
-    // crashes down on it: 60% of spell power to every enemy within 10 yards, frozen 2 sec (a boss slowed 50%). It
-    // stands 15 sec, slamming every 3 sec: every enemy within 10 yards dragged to its feet (not bosses), 30% of spell
-    // power, 10% more a Frostbite stack. While it stands the storms rage only within 10 yards of it (none there: they
-    // come back to it). As it ends it shatters: every enemy within 10 yards takes 15% of the damage the Hero dealt it
-    // while the Guardian stood. Arctic Ascension (2 min): 20 sec; a storm falls at once and every 5 sec on the
-    // densest group (the Guardian's while it stands), outside the cap of 2.
+    // Arctic Ascension's tuning. Glacial Storm (an enemy, 6 sec cooldown; each cast 5 sec off Glacial Guardian's)
+    // raises a storm on it for 12 sec, 2 at a time (a third: the oldest fades). Every second a storm strikes every
+    // enemy within 6 yards for 15% of Frost spell power and gives each a stack of Frostbite (3% more damage taken
+    // from the Hero, 4 stacks, 6 sec), then rages on to another enemy within 12 yards (one it has not struck
+    // first). Glacial Guardian (an enemy, 1 min) crashes down on it: 60% of spell power to every enemy within 10
+    // yards, frozen 2 sec (a boss slowed 50%). It stands 15 sec, slamming every 3 sec: every enemy within 10 yards
+    // dragged to its feet (not bosses), 30% of spell power, 10% more a Frostbite stack. While it stands the storms
+    // rage only within 10 yards of it (none there: they come back to it). As it ends it shatters: every enemy
+    // within 10 yards takes 15% of the damage the Hero dealt it while the Guardian stood. Arctic Ascension (2 min):
+    // 20 sec; a storm falls at once and every 5 sec on the densest group (the Guardian's while it stands), outside
+    // the cap of 2.
     constexpr uint32 GLACIAL_STORM_MS = 12000, GLACIAL_STRIKE_MS = 1000, GLACIAL_FIRST_STRIKE_MS = 500;
     constexpr int32 GLACIAL_FROSTBITE_MS = 6000;
     constexpr std::size_t GLACIAL_STORMS = 2;
@@ -3021,7 +3022,7 @@ namespace
     // yards of it, and fades).
     constexpr uint32 RAGING_SQUALL_MS = 18000, ETERNAL_WATCH_MS = 20000, IRON_GRIP_SLAM_MS = 2000;
     constexpr uint32 ENDLESS_WINTER_MS = 25000, UNBOUND_STORM_EVERY_MS = 3000;
-    constexpr int32 TWIN_GALE_SOONER_MS = 2000;
+    constexpr int32 TWIN_GALE_SOONER_MS = 2000, STORM_GUARDIAN_SOONER_MS = 5000;
     constexpr std::size_t TWIN_GALE_STORMS = 3;
     constexpr uint8 DEEP_FROSTBITE_STACKS = 5, DEEP_FROSTBITE_PCT = 4;
     constexpr float WIDENING_GYRE_REACH = 9.0f, BITING_GALE_PER_STACK = 0.04f, IRON_GRIP_RADIUS = 15.0f;
@@ -3186,13 +3187,13 @@ namespace
     // aura), each Fireball, Fire Blast or Frostfire Bolt sears its target and every enemy within 8 yards for 15% of
     // its hit. Dusk: Frost 25% more, Frostbolt 20% quicker, each Frostbolt, Ice Lance or Frostfire Bolt strikes its
     // target again as Moonfrost for 30%. The first Fire or Frost spell cast in the Eclipse (or with the sun down)
-    // shatters it: 90% of spell power to every enemy within 10 yards of its target, and its school picks the half
+    // shatters it: 45% of spell power to every enemy within 10 yards of its target, and its school picks the half
     // next (Frostfire: the other one). Fire Blast and Ice Lance push a half 3 sec on, once a half. Out of combat 6
     // sec, the sun sets.
     constexpr uint32 SUN_HALF_MS = 8000, SUN_ECLIPSE_MS = 2000, SUN_PUSH_MS = 3000, SUN_SET_MS = 6000;
     constexpr uint32 SUN_PUSHES = 1;
     constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.3f;
-    constexpr float SUN_SHATTER_POWER = 0.9f, SUN_SHATTER_RADIUS = 10.0f;
+    constexpr float SUN_SHATTER_POWER = 0.45f, SUN_SHATTER_RADIUS = 10.0f;
     // Its options: Kindling Dawn (each Fireball at Dawn the next 10% stronger, 5 at most), Blazing Dawn (the Dawn's
     // first Flamestrike instant), Wildfire Dawn (Sear 22%, 12 yards), Warm Dawn (1% of maximum health a second at
     // Dawn), Midsummer (Fire 50% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (Blizzard 60% more at
@@ -3387,7 +3388,7 @@ namespace
     // time; a crit gives Hot Streak. A Pyroblast spends every Kindling, 10% more damage each; one at full Kindling
     // calls the Phoenix, diving onto the target for 100% of its hit. Combustion becomes Rise of the Phoenix (2 min):
     // 12 sec in the phoenix's form (91253: Fire spells always crit), Kindling full and never spent, Fire Blast
-    // recharging 4 times as fast, every Pyroblast calling the Phoenix; as it ends, Phoenix Wake: each enemy takes 60%
+    // recharging 4 times as fast, every Pyroblast calling the Phoenix; as it ends, Phoenix Wake: each enemy takes 50%
     // of the damage the Hero dealt it in the window.
     constexpr uint32 SPELL_COMBUSTION = 11129, SPELL_HOT_STREAK = 48108;
     constexpr uint8 PHOENIX_KINDLING_MOST = 10, EMBER_HEART_MOST = 15, FIREBALL_KINDLING = 2;
@@ -3397,8 +3398,8 @@ namespace
     constexpr uint32 ASHES_MORE_MS = 4000, ASHES_MOST = 3;
     constexpr uint32 PHOENIX_MAX_MS = 8000, REPATH_MS = 300, TWIN_DELAY_MS = 250;
     constexpr int32 SEARING_TALON_MS = 8000, PHOENIX_BURN_MS = 6000;
-    constexpr float KINDLING_MORE = 0.1f, DIVE_SHARE = 1.0f, PHOENIX_TWIN_SHARE = 0.5f, PHOENIX_WAKE_SHARE = 0.6f;
-    constexpr float FURY_WAKE_SHARE = 0.9f, SEARING_TALON_MORE = 1.25f, BLAZING_TALON_SHARE = 0.4f;
+    constexpr float KINDLING_MORE = 0.1f, DIVE_SHARE = 1.0f, PHOENIX_TWIN_SHARE = 0.5f, PHOENIX_WAKE_SHARE = 0.5f;
+    constexpr float FURY_WAKE_SHARE = 0.75f, SEARING_TALON_MORE = 1.25f, BLAZING_TALON_SHARE = 0.4f;
     constexpr float CINDER_STORM_SHARE = 0.6f, CINDER_STORM_RADIUS = 8.0f, FIRESTARTER_ABOVE_PCT = 80.0f;
     constexpr float ASHES_SEEK = 30.0f;
     constexpr float PHOENIX_SPEED = 20.0f, PHOENIX_HEIGHT = 2.0f, STRIKE_REACH = 3.0f, TWIN_SCALE = 0.6f;
@@ -3411,7 +3412,7 @@ namespace
     // (a Fire Blast crit 3 more). Pyroblast: Twin Phoenix (a second bird for half), Searing Talon (the dive marks the
     // target: Pyroblasts 25% more for 8 sec), Pyromaniac (a Pyroblast gives a Fire Blast charge back), Blazing Talon
     // (the dive burns 40% more over 6 sec), Heat Wave (a Pyroblast crit leaves 5 Kindling). Rise: Long Rise (18 sec),
-    // Phoenix Fury (the Wake 90%), Reborn (a Pyroblast crit takes 10 sec off its cooldown), Ashes to Ashes (an enemy
+    // Phoenix Fury (the Wake 75%), Reborn (a Pyroblast crit takes 10 sec off its cooldown), Ashes to Ashes (an enemy
     // falling in the window: its Wake on the nearest enemy at once, the window 4 sec longer, 3 times), Cinder Storm
     // (Pyroblasts in the window splash 60% on every enemy within 8 yards).
 
@@ -14572,7 +14573,7 @@ namespace
         state.RiseDealt[victim->GetGUID()] += DungeonScaling::Unscaled(victim, player, float(damage));
     }
 
-    // The Wake's hit on an enemy that took dealt: 25% of it (Phoenix Fury 40%).
+    // The Wake's hit on an enemy that took dealt: 50% of it (Phoenix Fury 75%).
     float WakeOf(Player* player, float dealt)
     {
         return dealt * (HasPhoenixMarker(player, MOD_PHOENIX_FURY) ? FURY_WAKE_SHARE : PHOENIX_WAKE_SHARE)
@@ -21615,6 +21616,7 @@ namespace
                     GlacialRaise(player, target->GetPosition(), target, false);
                 if (HasArcticMarker(player, MOD_ARCTIC_TWIN_GALE))
                     CutCooldownSoon(player, SPELL_GLACIAL_STORM, TWIN_GALE_SOONER_MS);
+                CutCooldownSoon(player, SPELL_GLACIAL_GUARDIAN, STORM_GUARDIAN_SOONER_MS);
                 break;
             case SPELL_GLACIAL_GUARDIAN:
                 if (target && target != player)

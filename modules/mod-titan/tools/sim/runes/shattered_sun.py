@@ -37,7 +37,7 @@ SLOTS = [
 
 # ---- the core (v3) --------------------------------------------------------------------------------------------
 HALF_S, ECLIPSE_S, HALF_MORE, HALF_QUICK = 8.0, 2.0, 1.25, 0.8
-SEAR_SHARE, MOONFROST_SHARE, SHATTER_POWER = 0.15, 0.3, 0.9
+SEAR_SHARE, MOONFROST_SHARE, SHATTER_POWER = 0.15, 0.3, 0.45
 PUSH_S, PUSHES_MOST = 3.0, 1
 # ---- the options ---------------------------------------------------------------------------------------------
 KINDLING_STEP, KINDLING_MOST = 0.1, 5           # Kindling Dawn: each Fireball at Dawn the next 10% more (5 most)
@@ -172,11 +172,12 @@ def play(sim, picks, strategy):
         phase = st['phase']
         if single and phase == 'dawn' and school in (FIRE, BOTH):
             share = WILDFIRE_SHARE if pick(0, 'Wildfire Dawn') else SEAR_SHARE
-            rune(sim, 'Sear', dealt * share, 'fire', targets=n)
+            rune(sim, 'Sear', dealt * share, 'fire', targets=n, can_crit=False)
         if single and phase == 'dusk' and school in (FROST, BOTH):
-            echo = rune(sim, 'Moonfrost', dealt * (DEEP_SHARE if pick(1, 'Deep Dusk') else MOONFROST_SHARE), 'frost')
+            echo = rune(sim, 'Moonfrost', dealt * (DEEP_SHARE if pick(1, 'Deep Dusk') else MOONFROST_SHARE), 'frost',
+                        can_crit=False)
             if pick(1, 'Shattering Dusk') and pack:
-                rune(sim, 'Moonfrost (burst)', echo * SHATTERING_SHARE, 'frost', targets=n - 1)
+                rune(sim, 'Moonfrost (burst)', echo * SHATTERING_SHARE, 'frost', targets=n - 1, can_crit=False)
         if st['orbits'] and st['orbit_until'] > sim.t:
             st['orbits'] -= 1
             rune(sim, 'Orbiting Shard', sp * ORBIT_POWER, 'frost')

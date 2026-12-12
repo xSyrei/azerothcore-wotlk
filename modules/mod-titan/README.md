@@ -810,7 +810,7 @@ utility or a tradeoff) take one pick each, from three.
       Fire (a Fire Blast crit 3 more); Twin Phoenix (a second bird for half, 0.25 sec later), Searing Talon 91256
       (Pyroblasts 25% more on the target, 8 sec), Pyromaniac (a Pyroblast gives a charge back), Blazing Talon
       91635-91636 (the dive burns 40% more over 6 sec), Heat Wave (a Pyroblast crit leaves 5 Kindling); Long Rise (18
-      sec), Phoenix Fury (Wake 90%), Reborn (a Pyroblast crit 10 sec off Rise), Ashes to Ashes (`RiseFallen`), Cinder
+      sec), Phoenix Fury (Wake 75%), Reborn (a Pyroblast crit 10 sec off Rise), Ashes to Ashes (`RiseFallen`), Cinder
       Storm 91258 (60% splash in the window). v3's Nest (91642-91643), Nest Call (91257), Scorched Path (91244-91245)
       and Healing Ashes are retired.
     - Astral Horizon (v4, its picks reset by `titan_runes_zz_extended_reset18.sql`): see its entry above.

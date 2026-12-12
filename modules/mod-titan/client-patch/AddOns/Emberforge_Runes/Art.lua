@@ -622,7 +622,7 @@ EmberforgeRunesArt = {
                     "faster, Fireball and Fire Blast **sear** enemies near their target for " ..
                     "15%. **Dusk**: Frost **25%** more, **Frostbolt** 20% faster, Frostbolt " ..
                     "and Ice Lance strike again as **Moonfrost** for 30%. The first spell " ..
-                    "in the **Eclipse** **shatters** the sun (**90%** of spell power around " ..
+                    "in the **Eclipse** **shatters** the sun (**45%** of spell power around " ..
                     "its target) and its school picks the next half.",
             asks = {
                 "What Dawn gives",
@@ -987,7 +987,7 @@ EmberforgeRunesArt = {
                     "calls the **Phoenix** to dive for as much again. Fire Blast holds **2 " ..
                     "charges**; a crit gives **Hot Streak**. **Combustion** becomes **Rise " ..
                     "of the Phoenix**: **12 sec** of sure crits and full Kindling, every " ..
-                    "Pyroblast a Phoenix, then the **Phoenix Wake**: **60%** of what you " ..
+                    "Pyroblast a Phoenix, then the **Phoenix Wake**: **50%** of what you " ..
                     "dealt.",
             asks = {
                 "How you build Kindling",
@@ -1029,8 +1029,8 @@ EmberforgeRunesArt = {
                 "A critical Pyroblast leaves you 5 Kindling (not in Rise of the " ..
                         "Phoenix).",
                 "Rise of the Phoenix lasts 18 sec instead of 12.",
-                "The Phoenix Wake deals 90% of the damage you dealt in the window " ..
-                        "instead of 60%.",
+                "The Phoenix Wake deals 75% of the damage you dealt in the window " ..
+                        "instead of 50%.",
                 "Each critical Pyroblast takes 10 sec off Rise of the Phoenix's " ..
                         "cooldown.",
                 "An enemy that falls in Rise of the Phoenix sends its Wake on to the " ..
