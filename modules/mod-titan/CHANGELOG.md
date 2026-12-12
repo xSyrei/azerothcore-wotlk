@@ -12,6 +12,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   now raise only your own spells, never another rune's hits. With Phoenix Wake bound too, the bonus landed on the
   Pyroblast, again on the Phoenix's dive (a copy of that Pyroblast) and again on the Wake (a share of both), which
   multiplied it several times over.
+- **Phoenix Wake's Fire Blast:** a charge coming back (its recharge, Pyromaniac's refund) now always clears the
+  button. It could stay greyed out on cooldown with a charge ready, mostly when the charge came back near the end of
+  the cooldown or when a lower rank of Fire Blast sat on the bar.
 - **Training dummies have armor:** a dummy now takes the armor of a creature at your level, like the Firepit's
   enemies and bosses, so physical hits (auto attacks, weapon strikes) show the same numbers on both. Before, it had
   almost none, and physical hits looked about 40% bigger on it than on a boss.

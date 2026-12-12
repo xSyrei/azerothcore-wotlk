@@ -14364,8 +14364,12 @@ namespace
             return;
         if (state.BlastCharges)
         {
-            if (player->HasSpellCooldown(rank))
-                player->RemoveSpellCooldown(rank, true);
+            // Every rank the Hero knows, told to the client whatever the server's record says: the record's end and
+            // HasSpellCooldown read two clocks (a charge back in the cooldown's last moment left the button greyed
+            // out), and a lower rank on a bar kept its own cooldown.
+            for (uint32 id = SPELL_FIRE_BLAST; id; id = sSpellMgr->GetNextSpellInChain(id))
+                if (player->HasSpell(id))
+                    player->RemoveSpellCooldown(id, true);
             return;
         }
         uint32 speed = Risen(player) ? RISE_RECHARGE_SPEED : 1;
