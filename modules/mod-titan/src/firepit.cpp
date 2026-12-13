@@ -693,7 +693,9 @@ namespace
     constexpr uint32 COLD_FIRST_MS = 13000, COLD_EVERY_MS = 14000, COLD_MS = 2500, BRANCH_MS = 2000;
     constexpr uint32 COLD_BURN_MS = 7000, TRAIL_BURN_MS = 6000;
     constexpr float COLD_HALF = 2.0f, COLD_SHARE = 0.4f, COLD_BURN_SHARE = 0.10f, BRANCH_LENGTH = 18.0f;
-    constexpr float COLD_SPIKE_REACH = 1.5f, COLD_FLAME_STEP = 5.0f;
+    // Coldflame's fire models, one every this many yards (a charge's trail sparser): the floor's decals carry it, the
+    // fire only a hint, so the pads and spikes stay readable through it.
+    constexpr float COLD_SPIKE_REACH = 1.5f, COLD_FLAME_STEP = 10.0f, COLD_TRAIL_STEP = 15.0f;
     constexpr uint32 COLD_LOOK_EVERY_MS = 2500;         // SPELL_COLDFLAME_LOOK's fire lasts 3 sec: cast again
     constexpr float MG_PAD_FLOOR = 34.0f, MG_PAD_GATE = 40.0f, MG_WALL = 45.0f, MG_PAD_SIZE = 4.5f;
     constexpr float CHARGE_SPEED = 30.0f, STORM_SPEED = 40.0f, CHARGE_HALF = 3.5f, STORM_HALF = 5.0f;
@@ -6639,7 +6641,7 @@ private:
             Blast pending = cold.shape;
             pending.harmless = true;
             pending.colour = DECAL_SAFE;
-            pending.style = STYLE_RUNIC;
+            pending.style = STYLE_PLAIN;
             Danger(boss, pending, ms);
         }
         _major.colds.push_back(cold);
@@ -6747,7 +6749,7 @@ private:
                 Blast pending = next.shape;
                 pending.harmless = true;
                 pending.colour = DECAL_SAFE;
-                pending.style = STYLE_RUNIC;
+                pending.style = STYLE_PLAIN;
                 Danger(boss, pending, BRANCH_MS);
                 branches.push_back(next);
             }
@@ -6757,8 +6759,9 @@ private:
             for (Player* hero : Living())
                 if (InShape(cold.shape, cold.shape.at, hero) && !HeldNow(hero))
                     MgHurt(boss, hero, cold.shape.share, SPELL_LOG_COLDFLAME, SPELL_SCHOOL_MASK_FROST);
-        ZoneLine(cold.markers, from, facing, cold.shape.length, COLD_HALF, DECAL_SAFE, STYLE_SWIRL);
-        for (float along = 1.0f; along <= cold.shape.length; along += COLD_FLAME_STEP)
+        ZoneLine(cold.markers, from, facing, cold.shape.length, COLD_HALF, DECAL_SAFE, STYLE_PLAIN);
+        float step = cold.kind == COLD_TRAIL ? COLD_TRAIL_STEP : COLD_FLAME_STEP;
+        for (float along = step / 2.0f; along <= cold.shape.length; along += step)
             Flame(cold, Position(from.GetPositionX() + along * c, from.GetPositionY() + along * s,
                 from.GetPositionZ()));
     }
@@ -6800,8 +6803,8 @@ private:
                 Position at = OnyAt(cold.gapFacing + a, radius);
                 if (InCrossing(cold, at))
                     continue;
-                Zone(cold.markers, DECAL_CIRCLE, at, 0.0f, 4.0f, DECAL_SAFE, STYLE_SWIRL);
-                if (std::fmod(std::fabs(a) * radius, 12.0f) < 6.0f)
+                Zone(cold.markers, DECAL_CIRCLE, at, 0.0f, 4.0f, DECAL_SAFE, STYLE_PLAIN);
+                if (std::fmod(std::fabs(a) * radius, 24.0f) < 6.0f)
                     Flame(cold, at);
             }
         Position crossing = OnyAt(cold.gapFacing, RING_FIRE_INNER - 3.0f);
@@ -7235,7 +7238,8 @@ private:
         for (std::size_t i = 0; i < _major.padLanes.size(); ++i)
             pads += std::string(i ? " or " : "") + MG_PAD_NAMES[_major.padLanes[i]];
         _major.markText = "Marked for the Storm: " + Clean(hero->GetName()) + " to " + pads;
-        ChatHandler(hero->GetSession()).SendNotification("MARKED FOR THE STORM: stand on a lit pad!");
+        ChatHandler(hero->GetSession()).SendNotification("MARKED FOR THE STORM: stand on a GOLD pad!");
+        Announce("SOAK: " + Clean(hero->GetName()) + " to the GOLD pad (" + pads + ")!", true);
         ModWarn(Clean(hero->GetName()) + " is marked: bait " + pads + ". Off the line after!", "ffaa33");
     }
 
@@ -7250,7 +7254,14 @@ private:
         {
             _major.pads.push_back(MgPad(pad));
             _major.padLanes.push_back(pad);
-            Zone(_major.padMarkers, DECAL_CIRCLE, MgPad(pad), 0.0f, MG_PAD_SIZE, DECAL_ARCANE, STYLE_RUNIC);
+            // Gold, not the arena's light blue (Coldflame's): a runic circle filling as the lock comes, a halo
+            // about it.
+            Blast lit = Circle(MgPad(pad), MG_PAD_SIZE, 0.0f);
+            lit.harmless = true;
+            lit.colour = DECAL_STUN;
+            lit.style = STYLE_RUNIC;
+            Danger(boss, lit, ms);
+            Zone(_major.padMarkers, DECAL_RING, MgPad(pad), 0.0f, MG_PAD_SIZE * 2.0f, DECAL_STUN, STYLE_PLAIN);
         }
         _major.baitLockAt = _major.fightMs + ms;
         MgMark(boss, second);

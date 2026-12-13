@@ -13,6 +13,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   enchanting scrolls (they need a level 60 item) refused a level 60's Firepit gear. Now any piece of item level 60 or
   more takes them.
 - The Gem Lord stands on Cartier & Co.'s floor (he was spawned just under it and fell through).
+- **Lord Marrowgar is easier to read.** Coldflame on the floor is toned down: fewer fire models, and no swirling or
+  runic overlays on the burning ground and its warnings. The pads for Marked for the Storm are now **gold**, with a
+  fill that grows as the charge locks and a gold halo around each, so they no longer blend into the blue Coldflame. A
+  raid warning names who has to stand on them.
 - The world database import no longer fails on the heroic dungeons' SQL (Death Speaker Jargba's encounter order).
 - **Wings of the Frozen Monstrosity:** a new cosmetic, frozen tendrils of bone reaching from your back. Every Hero in
   the run earns it by defeating Lord Marrowgar in the Firepit. Find it in the General tab of your spellbook.
