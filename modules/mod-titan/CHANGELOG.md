@@ -2,6 +2,18 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Trueshot reworked
+
+- **Trueshot** is now the single-target hunter rune. **Steady Shot** and **Arcane Shot** build **Aim** (up to 5),
+  and each Steady Shot takes 1 sec off Aimed Shot's cooldown. **Aimed Shot** spends all your Aim, 15% stronger for
+  each, and **loads an arrow** of that strength (up to 5).
+- **Trueshot** now takes **Rapid Fire's** place: instant, 20 sec cooldown, it looses every loaded arrow at your
+  target in a quick volley. Aimed Shot is Aimed Shot again.
+- Hunter's Mark's Exposed Target and Silencing Shot's Arcane blast stay; the pierce and Multi-Shot's charge are gone.
+- **15 new options**: Steady Hand, Focused Aim, Snap Shot, Rapid Reload, Arcane Infusion; Perfect Shot, Marked
+  Weakness, Arcane Arrow, Venom Arrow, Full Quiver; Deadeye, Executioner, Follow-Up Shot, Steady Recovery, Quick
+  Recovery. Your Trueshot picks were cleared, so choose again.
+
 ## 2026-12-13: Wild Hunt and Trueshot buffed again
 
 - **Wild Hunt** and **Trueshot** deal another **50% more damage** on top of today's earlier buff (about 2.4 times

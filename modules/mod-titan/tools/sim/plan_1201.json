@@ -619,9 +619,9 @@
  },
  "Trueshot": {
   "role": "damage",
-  "rune_scale": 2.64,
-  "amplify": 3.857,
-  "kit_bonus": 2.916,
+  "rune_scale": 4.224,
+  "amplify": 6.171,
+  "kit_bonus": 4.666,
   "amplified": [
    "Aimed Shot",
    "Arcane Shot",

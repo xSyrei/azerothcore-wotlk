@@ -623,16 +623,18 @@ namespace
         // Trueshot (93360 on).
         SPELL_RUNE_TRUESHOT             = 93360,
         SPELL_TRUESHOT_MODIFIER_FIRST   = 93361,
-        SPELL_TRUESHOT                  = 93376,    // in Aimed Shot's place, 1.5 sec
-        SPELL_TRUESHOT_STEADY           = 93377,    // Steady Aim's, 2.5 sec
+        SPELL_TRUESHOT_V1               = 93376,    // v1's windup in Aimed Shot's place: only to take it back
+        SPELL_TRUESHOT_STEADY           = 93377,    // v1's Steady Aim windup: only to take it back
         SPELL_EXPOSED_TARGET            = 93378,
-        SPELL_TRUESHOT_PIERCE           = 93379,    // the pierce and Marked Ricochet's bounces
+        // 93379 (v1's pierce) retired.
         SPELL_ARCANE_PAYLOAD            = 93380,
         SPELL_VENOM_ARROW               = 93381,
-        SPELL_TRUESHOT_SHOT             = 93382,    // the shot itself (ranged: the Hero's crit, armor); once Concussive
+        SPELL_TRUESHOT_SHOT             = 93382,    // an arrow (ranged: the Hero's crit, armor); once Concussive
         SPELL_AIM                       = 93383,    // stacks; once Hunter's Mobility
         SPELL_STEADY_RECOVERY           = 93384,
-        SPELL_DEADEYE                   = 93385,    // the shot's crit, for its cast; once Mending Aim's heal
+        SPELL_DEADEYE                   = 93385,    // an arrow's crit, for its cast; once Mending Aim's heal
+        SPELL_TRUESHOT                  = 95463,    // v2: in Rapid Fire's place, the volley
+        SPELL_LOADED_ARROWS             = 95464,    // v2: on the Hero, its stacks
         // Scarlet Benediction (93400 on; its redesign's 93386-93399 and 93420-93423).
         SPELL_RUNE_SCARLET_BENEDICTION  = 93400,
         SPELL_SCARLET_MODIFIER_FIRST    = 93401,
@@ -1669,48 +1671,42 @@ namespace
     constexpr std::size_t RIMEBLADE_PIERCES = UNCAPPED;
     constexpr int32 WINTERS_MENDING_MS = 6000, ENDURANCE_MS = 6000, ENDURANCE_SPEED_MS = 5000;
 
-    // Trueshot's modifiers (its redesign): slot (0 Shot, 1 Mark, 2 Recovery) x 5 + choice.
+    // Trueshot's modifiers (v2): slot (0 Shot, 1 Arrows, 2 Volley) x 5 + choice.
     enum TrueshotModifier : uint8
     {
-        MOD_PIERCING_SHOT, MOD_WIDE_TRAJECTORY, MOD_MARKED_RICOCHET, MOD_SCATTERED_AIM, MOD_ARCANE_CALIBRATION,
-        MOD_PERFECT_SHOT, MOD_MARKED_WEAKNESS, MOD_ARCANE_ARROW, MOD_VENOM_ARROW, MOD_STEADY_AIM,
+        MOD_STEADY_HAND, MOD_FOCUSED_AIM, MOD_SNAP_SHOT, MOD_RAPID_RELOAD, MOD_ARCANE_INFUSION,
+        MOD_PERFECT_SHOT, MOD_MARKED_WEAKNESS, MOD_ARCANE_ARROW, MOD_VENOM_ARROW, MOD_FULL_QUIVER,
         MOD_DEADEYE, MOD_TRUESHOT_EXECUTIONER, MOD_FOLLOW_UP_SHOT, MOD_STEADY_RECOVERY, MOD_QUICK_RECOVERY,
     };
 
-    // Trueshot's tuning: Aimed Shot becomes Trueshot (a 1.5 sec stationary windup, hasted; its cooldown and cost).
-    // Each Steady Shot and Arcane Shot that hits gives 1 Aim (5 at most, 20 sec, renewed by each); each Steady Shot
-    // also takes 1 sec off Trueshot's cooldown. Trueshot spends all the Aim: the rune's own shot (ranged: the Hero's
-    // crit, armor applies) for 100% of the ranged weapon's damage plus 70% of ranged attack power plus 25% of it an
-    // Aim, piercing every enemy behind its target (15 yards) for 20% of its hit. Its hit on their Hunter's Mark
-    // target leaves Exposed Target (6 sec): their next Arcane Shot or Chimera Shot 20% more. Multi-Shot: the next
-    // Trueshot within 8 sec a wider line and 20% more to the pierced. Silencing Shot: the next within 8 sec 30% of
-    // ranged attack power as Arcane to its target.
-    constexpr float TRUESHOT_WEAPON = 1.0f, TRUESHOT_RAP = 0.7f, AIM_RAP = 0.25f;
-    constexpr float TRUESHOT_PIERCE_SHARE = 0.2f, TRUESHOT_LINE = 15.0f, TRUESHOT_CRIT = 2.0f;
-    constexpr float TRUESHOT_HALF_WIDTH = 1.5f, WIDE_HALF_WIDTH = 3.0f, MULTI_PIERCE_MORE = 1.2f, EXPOSED_MORE = 1.2f;
+    // Trueshot's tuning (v2, a single target's burst): each Steady Shot and Arcane Shot that hits gives 1 Aim (5 at
+    // most, 20 sec, renewed by each); each Steady Shot also takes 1 sec off Aimed Shot's cooldown. Aimed Shot spends
+    // all the Aim, 15% more for each, and loads an arrow of that strength (5 at most; a sixth is lost). Trueshot (in
+    // Rapid Fire's place, instant, 20 sec) looses every loaded arrow at its target, 0.2 sec apart (none loaded: one
+    // at no boost): each the rune's shot (ranged: the Hero's crit, armor applies, raised as Aimed Shot is) for 50% of
+    // the ranged weapon's damage plus 35% of ranged attack power, times its Aim boost. On their Hunter's Mark target
+    // it leaves Exposed Target (6 sec): their next Arcane Shot or Chimera Shot 20% more. Silencing Shot: the next
+    // volley within 8 sec also 30% of ranged attack power as Arcane to its target.
+    constexpr float AIM_MORE = 0.15f, ARROW_WEAPON = 0.5f, ARROW_RAP = 0.35f, EXPOSED_MORE = 1.2f;
     constexpr float ARCANE_PAYLOAD_POWER = 0.3f;
-    constexpr std::size_t TRUESHOT_PIERCES = UNCAPPED;
-    constexpr uint8 AIM_MOST = 5;
+    constexpr uint8 AIM_MOST = 5, ARROWS_MOST = 5;
     constexpr int32 TRUESHOT_EXPOSED_MS = 6000, AIM_MS = 20000, STEADY_CUT_MS = 1000;
-    constexpr uint32 TRUESHOT_CHARGE_MS = 8000;
-    // Its options: Piercing Shot (the pierce 40%), Wide Trajectory (always the wide line, up to 6, the pierced 50%
-    // more), Marked Ricochet (their marked target: the others within 8 yards, 30%), Scattered Aim (Multi-Shot
-    // 2 Aim an enemy past the first, 4 at most; 7 held), Arcane Calibration (the payload also on every pierced enemy,
-    // 75% of ranged attack power); Perfect Shot (25% more to its target), Marked Weakness (Exposed Target: the next 2
-    // shots there 60% more), Arcane Arrow (the payload 110%), Venom Arrow (their Serpent Sting target: 40% of ranged
-    // attack power as Nature), Steady Aim (2.5 sec; an Aim 45%); Deadeye (6% more crit chance an Aim spent),
-    // Executioner (50% more below 35% health), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more and 2 more
-    // Aim), Steady Recovery (the next 2 Steady Shots 50% faster, 2 sec off each), Quick Recovery (Arcane Shot ready,
-    // and 2 Aim from it).
-    constexpr float PIERCING_SHARE = 0.4f, WIDE_MORE = 1.5f, RICOCHET_SHARE = 0.3f, RICOCHET_RANGE = 8.0f;
-    constexpr float CALIBRATION_RAP = 0.75f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f, ARCANE_ARROW_POWER = 1.1f;
-    constexpr float VENOM_ARROW_RAP = 0.4f, STEADY_AIM_RAP = 0.45f, DEADEYE_PER_AIM = 6.0f, EXECUTIONER_MORE = 1.5f;
+    constexpr uint32 TRUESHOT_CHARGE_MS = 8000, ARROW_SPACING_MS = 200;
+    // Its options: Steady Hand (an Aim 25%), Focused Aim (8 Aim held), Snap Shot (Arcane Shot also loads an arrow
+    // at half strength), Rapid Reload (Steady Shot 2 sec off Aimed Shot), Arcane Infusion (Silencing Shot 3 Aim);
+    // Perfect Shot (arrows 25% more), Marked Weakness (Exposed Target: the next 2 shots there 60% more), Arcane Arrow
+    // (the payload 110%), Venom Arrow (their Serpent Sting target: each arrow 10% of ranged attack power as Nature),
+    // Full Quiver (7 arrows loaded); Deadeye (each arrow of a volley 5% more crit chance than the one before),
+    // Executioner (arrows 50% more below 35% health), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more and
+    // 2 more Aim), Steady Recovery (the next 2 Steady Shots 50% faster, 2 sec off Aimed Shot each), Quick Recovery
+    // (Aimed Shot ready at once).
+    constexpr float STEADY_HAND_MORE = 0.25f, SNAP_SHOT_ARROW = 0.5f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f;
+    constexpr float ARCANE_ARROW_POWER = 1.1f, VENOM_ARROW_RAP = 0.1f, DEADEYE_STEP = 5.0f, EXECUTIONER_MORE = 1.5f;
     constexpr float FOLLOW_UP_MORE = 1.35f;
-    constexpr std::size_t WIDE_PIERCES = UNCAPPED, RICOCHETS = UNCAPPED;
-    constexpr uint8 SCATTERED_AIM_EACH = 2, SCATTERED_AIM_MOST = 7, WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2;
-    constexpr uint8 QUICK_RECOVERY_AIM = 2, STEADY_RECOVERY_SHOTS = 2;
-    constexpr int32 FOLLOW_UP_MS = 6000, STEADY_RECOVERY_CUT_MS = 2000, STEADY_RECOVERY_MS = 15000;
-    constexpr int32 EXECUTIONER_BELOW_PCT = 35;
+    constexpr uint8 FOCUSED_AIM_MOST = 8, ARCANE_INFUSION_AIM = 3, FULL_QUIVER_MOST = 7;
+    constexpr uint8 WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2, STEADY_RECOVERY_SHOTS = 2;
+    constexpr int32 FOLLOW_UP_MS = 6000, RAPID_RELOAD_CUT_MS = 2000, STEADY_RECOVERY_CUT_MS = 2000;
+    constexpr int32 STEADY_RECOVERY_MS = 15000, EXECUTIONER_BELOW_PCT = 35;
 
     // Scarlet Benediction's modifiers: slot (0 Echo, 1 Bloom, 2 Benediction) x 5 + choice.
     enum ScarletModifier : uint8
@@ -4471,12 +4467,11 @@ namespace
         if (rune == RUNE_TRUESHOT)
             switch (modifier)
             {
-                case MOD_SCATTERED_AIM: return { { SPELL_MULTI_SHOT } };
-                case MOD_ARCANE_ARROW: case MOD_ARCANE_CALIBRATION: return { { SPELL_SILENCING_SHOT } };
+                case MOD_ARCANE_ARROW: case MOD_ARCANE_INFUSION: return { { SPELL_SILENCING_SHOT } };
                 case MOD_MARKED_WEAKNESS: return { { SPELL_HUNTERS_MARK } };
                 case MOD_VENOM_ARROW: return { { SPELL_SERPENT_STING } };
-                case MOD_QUICK_RECOVERY: case MOD_FOLLOW_UP_SHOT: return { { SPELL_ARCANE_SHOT } };
-                case MOD_STEADY_RECOVERY: return { { SPELL_STEADY_SHOT } };
+                case MOD_SNAP_SHOT: case MOD_FOLLOW_UP_SHOT: return { { SPELL_ARCANE_SHOT } };
+                case MOD_STEADY_RECOVERY: case MOD_RAPID_RELOAD: return { { SPELL_STEADY_SHOT } };
                 default: break;
             }
         if (rune == RUNE_SHATTERED_SUN)
@@ -4858,11 +4853,12 @@ namespace
         uint32 NorthwindAt = 0, NorthMarks = 0, GaleTimer = 0, MendingUntil = 0, EnduranceUntil = 0;
         Position NorthFieldAt;
         uint32 NorthFieldMap = 0, NorthFieldUntil = 0, NorthFieldTimer = 0;
-        // Trueshot: its shot in flight (before armor), the charges (game ms), Exposed Target's and Steady
-        // Recovery's shots left, Follow-Up Shot's Aim to give.
+        // Trueshot: the loaded arrows (each its Aim boost), the Aimed Shot landing's boost, Silencing Shot's charge
+        // (game ms), Exposed Target's and Steady Recovery's shots left, Follow-Up Shot's Aim to give.
         ObjectGuid ExposedTarget;
-        float TrueshotShot = 0.0f;
-        uint32 MultiChargeUntil = 0, ArcaneChargeUntil = 0, FollowUpUntil = 0, SteadyRecoveryUntil = 0;
+        std::vector<float> Arrows;
+        float AimedBoost = 1.0f;
+        uint32 ArcaneChargeUntil = 0, FollowUpUntil = 0, SteadyRecoveryUntil = 0;
         uint8 ExposedShots = 0, SteadyRecoveryShots = 0;
         bool FollowUpAim = false;
         // Scarlet Benediction: the allies the Hero's Echoes are on (oldest first); Temporal Anomaly's bubbles (each
@@ -8246,10 +8242,10 @@ namespace
         return aim ? aim->GetStackAmount() : 0;
     }
 
-    // n more Aim (5 at most; Scattered Aim 7), 20 sec from now.
+    // n more Aim (5 at most; Focused Aim 8), 20 sec from now.
     void GiveAim(Player* player, uint8 n)
     {
-        uint8 most = HasTrueshotMarker(player, MOD_SCATTERED_AIM) ? SCATTERED_AIM_MOST : AIM_MOST;
+        uint8 most = HasTrueshotMarker(player, MOD_FOCUSED_AIM) ? FOCUSED_AIM_MOST : AIM_MOST;
         uint8 held = AimOf(player);
         Aura* aim = player->GetAura(SPELL_AIM);
         if (!aim && !(aim = player->AddAura(SPELL_AIM, player)))
@@ -8259,47 +8255,135 @@ namespace
         aim->SetDuration(AIM_MS);
     }
 
-    // Trueshot released: the rune's shot at its target, all the Aim spent in it. 100% of the ranged weapon's damage
-    // (ranged attack power in it) plus 70% of ranged attack power, plus 25% of it an Aim (Steady Aim 45%), raised as
-    // Aimed Shot is (the Hero's damage bonuses, Aimed Shot's talents); Perfect Shot, Executioner; Deadeye's crit,
-    // worn for the shot's cast only (the crit is rolled as it is loosed). Its landing: TrueshotLanded.
+    // The loaded arrows shown on the Hero (their count; none: gone).
+    void ShowArrows(Player* player)
+    {
+        std::size_t loaded = StateOf(player).Arrows.size();
+        if (!loaded)
+        {
+            player->RemoveAurasDueToSpell(SPELL_LOADED_ARROWS);
+            return;
+        }
+        Aura* shown = player->GetAura(SPELL_LOADED_ARROWS);
+        if (!shown && !(shown = player->AddAura(SPELL_LOADED_ARROWS, player)))
+            return;
+        shown->SetStackAmount(uint8(loaded));
+    }
+
+    // An arrow of that strength loaded (5 at most, Full Quiver 7: a full quiver loads no more).
+    void LoadArrow(Player* player, float boost)
+    {
+        State& state = StateOf(player);
+        if (state.Arrows.size() >= (HasTrueshotMarker(player, MOD_FULL_QUIVER) ? FULL_QUIVER_MOST : ARROWS_MOST))
+            return;
+        state.Arrows.push_back(boost);
+        ShowArrows(player);
+    }
+
+    // The ranks of the spell the Hero knows: their cooldown ms sooner.
+    void CutCooldown(Player* player, uint32 firstRank, int32 ms)
+    {
+        for (uint32 id = firstRank; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (player->HasSpell(id))
+                player->ModifySpellCooldown(id, -ms);
+    }
+
+    // A volley's arrow (the index-th) at the enemy: 50% of the ranged weapon's damage (ranged attack power in it)
+    // plus 35% of ranged attack power, times its Aim boost, raised as Aimed Shot is (the Hero's damage bonuses,
+    // Aimed Shot's talents); Perfect Shot, Executioner; Deadeye's crit, worn for the arrow's cast only; Venom Arrow.
+    void LooseArrow(Player* player, ObjectGuid victim, float boost, std::size_t index)
+    {
+        Unit* target = ObjectAccessor::GetUnit(*player, victim);
+        if (!Valid(player, target) || !player->HasAura(SPELL_RUNE_TRUESHOT))
+            return;
+        float rap = player->GetTotalAttackPowerValue(RANGED_ATTACK);
+        float weapon = (player->GetFloatValue(UNIT_FIELD_MINRANGEDDAMAGE)
+            + player->GetFloatValue(UNIT_FIELD_MAXRANGEDDAMAGE)) / 2.0f;
+        float arrow = (weapon * ARROW_WEAPON + rap * ARROW_RAP) * boost;
+        if (HasTrueshotMarker(player, MOD_PERFECT_SHOT))
+            arrow *= PERFECT_SHOT;
+        if (HasTrueshotMarker(player, MOD_TRUESHOT_EXECUTIONER) && target->HealthBelowPct(EXECUTIONER_BELOW_PCT))
+            arrow *= EXECUTIONER_MORE;
+        bool deadeye = index && HasTrueshotMarker(player, MOD_DEADEYE);
+        if (deadeye)
+        {
+            int32 crit = int32(DEADEYE_STEP * float(index));
+            player->CastCustomSpell(player, SPELL_DEADEYE, &crit, nullptr, nullptr, true);
+        }
+        player->SetFacingToObject(target);
+        Strike(player, target, SPELL_TRUESHOT_SHOT, arrow);
+        if (deadeye)
+            player->RemoveAurasDueToSpell(SPELL_DEADEYE);
+        if (HasTrueshotMarker(player, MOD_VENOM_ARROW) && target->IsAlive()
+            && target->GetAuraOfRankedSpell(SPELL_SERPENT_STING, player->GetGUID()))
+            Strike(player, target, SPELL_VENOM_ARROW,
+                rap * VENOM_ARROW_RAP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
+    }
+
+    // Trueshot: every loaded arrow at its target, 0.2 sec apart (none loaded: one at no boost). Then Exposed Target
+    // on their marked target, Silencing Shot's payload, the recovery.
     void ReleaseTrueshot(Player* player, Unit* target)
     {
         if (!target)
             return;
-        uint8 aim = AimOf(player);
-        player->RemoveAurasDueToSpell(SPELL_AIM);
-        float rap = player->GetTotalAttackPowerValue(RANGED_ATTACK);
-        float weapon = (player->GetFloatValue(UNIT_FIELD_MINRANGEDDAMAGE)
-            + player->GetFloatValue(UNIT_FIELD_MAXRANGEDDAMAGE)) / 2.0f;
-        float shot = weapon * TRUESHOT_WEAPON + rap * (TRUESHOT_RAP
-            + (HasTrueshotMarker(player, MOD_STEADY_AIM) ? STEADY_AIM_RAP : AIM_RAP) * float(aim));
-        if (HasTrueshotMarker(player, MOD_PERFECT_SHOT))
-            shot *= PERFECT_SHOT;
-        if (HasTrueshotMarker(player, MOD_TRUESHOT_EXECUTIONER) && target->HealthBelowPct(EXECUTIONER_BELOW_PCT))
-            shot *= EXECUTIONER_MORE;
-        // The shot is Aimed Shot: the core raises it by the Hero's damage bonuses and Aimed Shot's talents as it
-        // lands; the pierce's share is of the shot with them.
-        SpellInfo const* shotInfo = sSpellMgr->GetSpellInfo(SPELL_TRUESHOT_SHOT);
-        StateOf(player).TrueshotShot = shotInfo ? float(player->SpellDamageBonusDone(target, shotInfo, uint32(shot),
-            SPELL_DIRECT_DAMAGE, EFFECT_0)) : shot;
-        bool deadeye = aim && HasTrueshotMarker(player, MOD_DEADEYE);
-        if (deadeye)
+        State& state = StateOf(player);
+        std::vector<float> arrows = state.Arrows;
+        state.Arrows.clear();
+        ShowArrows(player);
+        if (arrows.empty())
+            arrows.push_back(1.0f);
+        ObjectGuid victim = target->GetGUID();
+        LooseArrow(player, victim, arrows.front(), 0);
+        for (std::size_t i = 1; i < arrows.size(); ++i)
         {
-            int32 crit = int32(DEADEYE_PER_AIM * float(aim));
-            player->CastCustomSpell(player, SPELL_DEADEYE, &crit, nullptr, nullptr, true);
+            float boost = arrows[i];
+            player->m_Events.AddEventAtOffset([player, victim, boost, i]() { LooseArrow(player, victim, boost, i); },
+                Milliseconds(i * ARROW_SPACING_MS));
         }
-        Strike(player, target, SPELL_TRUESHOT_SHOT, shot);
-        if (deadeye)
-            player->RemoveAurasDueToSpell(SPELL_DEADEYE);
+        ObjectGuid me = player->GetGUID();
+        if (target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
+        {
+            state.ExposedTarget = victim;
+            state.ExposedShots = HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? WEAKNESS_SHOTS : 1;
+            Lasting(player, target, SPELL_EXPOSED_TARGET, TRUESHOT_EXPOSED_MS);
+        }
+        if (state.ArcaneChargeUntil && Now() < state.ArcaneChargeUntil)
+            Strike(player, target, SPELL_ARCANE_PAYLOAD, player->GetTotalAttackPowerValue(RANGED_ATTACK)
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_ARCANE)
+                * (HasTrueshotMarker(player, MOD_ARCANE_ARROW) ? ARCANE_ARROW_POWER : ARCANE_PAYLOAD_POWER));
+        state.ArcaneChargeUntil = 0;
+        if (HasTrueshotMarker(player, MOD_QUICK_RECOVERY))
+            for (uint32 id = SPELL_AIMED_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
+                if (player->HasSpell(id))
+                    player->RemoveSpellCooldown(id, true);
+        if (HasTrueshotMarker(player, MOD_FOLLOW_UP_SHOT))
+            state.FollowUpUntil = Now() + FOLLOW_UP_MS;
+        if (HasTrueshotMarker(player, MOD_STEADY_RECOVERY))
+        {
+            state.SteadyRecoveryShots = STEADY_RECOVERY_SHOTS;
+            state.SteadyRecoveryUntil = Now() + STEADY_RECOVERY_MS;
+            player->RemoveAurasDueToSpell(SPELL_STEADY_RECOVERY);
+            player->CastSpell(player, SPELL_STEADY_RECOVERY, true);
+        }
     }
 
-    // Arcane Shot's or Chimera Shot's damage: Exposed Target (one shot 20% more; Marked Weakness two 60%), Follow-Up
-    // Shot (the next Arcane Shot within 6 sec 35% more, and 2 more Aim from it).
+    // Aimed Shot's, Arcane Shot's or Chimera Shot's damage. Aimed Shot spends the Aim: 15% more for each (Steady Hand
+    // 25%), the strength of the arrow it loads as it lands (TrueshotLoad). Exposed Target (one shot 20% more; Marked
+    // Weakness two 60%), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more, and 2 more Aim from it).
     float TrueshotDamage(Player* player, Unit* target, uint32 firstRank, float damage, bool triggered)
     {
         State& state = StateOf(player);
-        if ((firstRank != SPELL_ARCANE_SHOT && firstRank != SPELL_CHIMERA_SHOT) || triggered)
+        if (triggered)
+            return damage;
+        if (firstRank == SPELL_AIMED_SHOT)
+        {
+            uint8 aim = AimOf(player);
+            player->RemoveAurasDueToSpell(SPELL_AIM);
+            state.AimedBoost = 1.0f
+                + (HasTrueshotMarker(player, MOD_STEADY_HAND) ? STEADY_HAND_MORE : AIM_MORE) * float(aim);
+            return damage * state.AimedBoost;
+        }
+        if (firstRank != SPELL_ARCANE_SHOT && firstRank != SPELL_CHIMERA_SHOT)
             return damage;
         if (state.ExposedTarget == target->GetGUID() && state.ExposedShots
             && target->GetAura(SPELL_EXPOSED_TARGET, player->GetGUID()))
@@ -8323,129 +8407,74 @@ namespace
         return damage;
     }
 
-    // Trueshot's shot landing (crit: it critically struck): the pierce, the mark, the charges, the recovery. The
-    // pierce and Marked Ricochet's bounces are shares of the shot before armor (each enemy's armor reduces its own).
-    void TrueshotLanded(Player* player, Unit* target, bool crit)
+    // Aimed Shot landed: its arrow loaded, at the strength its Aim gave it.
+    void TrueshotLoad(Player* player)
     {
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
-        float hit = state.TrueshotShot * (crit ? TRUESHOT_CRIT : 1.0f);
-        state.TrueshotShot = 0.0f;
-        bool multi = state.MultiChargeUntil && Now() < state.MultiChargeUntil;
-        state.MultiChargeUntil = 0;
-        bool arcane = state.ArcaneChargeUntil && Now() < state.ArcaneChargeUntil;
-        state.ArcaneChargeUntil = 0;
-        // The pierce behind the target (Wide Trajectory: always the wide line).
-        bool wide = HasTrueshotMarker(player, MOD_WIDE_TRAJECTORY);
-        float share = HasTrueshotMarker(player, MOD_PIERCING_SHOT) ? PIERCING_SHARE : TRUESHOT_PIERCE_SHARE;
-        if (multi)
-            share *= MULTI_PIERCE_MORE;
-        if (wide)
-            share *= WIDE_MORE;
-        std::size_t most = wide ? WIDE_PIERCES : TRUESHOT_PIERCES;
-        float width = multi || wide ? WIDE_HALF_WIDTH : TRUESHOT_HALF_WIDTH;
-        Position from = target->GetPosition();
-        Position end = Toward(from, player->GetAngle(target), TRUESHOT_LINE);
-        std::vector<Unit*> pierced;
-        for (Unit* enemy : EnemiesAround(player, target, TRUESHOT_LINE))
-            if (enemy != target && pierced.size() < most && SegmentDist(enemy->GetPosition(), from, end) <= width
-                && player->GetExactDist2d(enemy) > player->GetExactDist2d(target))
-                pierced.push_back(enemy);
-        if (hit > 0.0f)
-            for (Unit* enemy : pierced)
-                Strike(player, enemy, SPELL_TRUESHOT_PIERCE, hit * share);
-        if (target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
-        {
-            state.ExposedTarget = target->GetGUID();
-            state.ExposedShots = HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? WEAKNESS_SHOTS : 1;
-            Lasting(player, target, SPELL_EXPOSED_TARGET, TRUESHOT_EXPOSED_MS);
-            if (HasTrueshotMarker(player, MOD_MARKED_RICOCHET) && hit > 0.0f)
-            {
-                std::size_t count = 0;
-                for (Unit* enemy : EnemiesAround(player, target, RICOCHET_RANGE))
-                    if (enemy != target && count++ < RICOCHETS)
-                        Strike(player, enemy, SPELL_TRUESHOT_PIERCE, hit * RICOCHET_SHARE);
-            }
-        }
-        float rap = player->GetTotalAttackPowerValue(RANGED_ATTACK);
-        if (arcane)
-        {
-            float bonus = SchoolBonus(player, SPELL_SCHOOL_MASK_ARCANE);
-            Strike(player, target, SPELL_ARCANE_PAYLOAD, rap * bonus
-                * (HasTrueshotMarker(player, MOD_ARCANE_ARROW) ? ARCANE_ARROW_POWER : ARCANE_PAYLOAD_POWER));
-            if (HasTrueshotMarker(player, MOD_ARCANE_CALIBRATION))
-                for (Unit* enemy : pierced)
-                    Strike(player, enemy, SPELL_ARCANE_PAYLOAD, rap * bonus * CALIBRATION_RAP);
-        }
-        if (HasTrueshotMarker(player, MOD_VENOM_ARROW) && target->GetAuraOfRankedSpell(SPELL_SERPENT_STING, me))
-            Strike(player, target, SPELL_VENOM_ARROW,
-                rap * VENOM_ARROW_RAP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
-        if (HasTrueshotMarker(player, MOD_QUICK_RECOVERY))
-            for (uint32 id = SPELL_ARCANE_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (player->HasSpell(id))
-                    player->RemoveSpellCooldown(id, true);
-        if (HasTrueshotMarker(player, MOD_FOLLOW_UP_SHOT))
-            state.FollowUpUntil = Now() + FOLLOW_UP_MS;
-        if (HasTrueshotMarker(player, MOD_STEADY_RECOVERY))
-        {
-            state.SteadyRecoveryShots = STEADY_RECOVERY_SHOTS;
-            state.SteadyRecoveryUntil = Now() + STEADY_RECOVERY_MS;
-            player->RemoveAurasDueToSpell(SPELL_STEADY_RECOVERY);
-            player->CastSpell(player, SPELL_STEADY_RECOVERY, true);
-        }
+        LoadArrow(player, state.AimedBoost);
+        state.AimedBoost = 1.0f;
     }
 
-    // Trueshot's charges: Multi-Shot (a wider line; Scattered Aim: 2 Aim for each enemy it hits past its target),
-    // Silencing Shot (the payload).
-    void TrueshotCharge(Player* player, uint32 firstRank, Unit* target, Unit* aimed)
+    // Silencing Shot: the next volley's payload (Arcane Infusion: 3 Aim too).
+    void TrueshotCharge(Player* player, uint32 firstRank)
     {
-        State& state = StateOf(player);
-        if (firstRank == SPELL_MULTI_SHOT)
-        {
-            state.MultiChargeUntil = Now() + TRUESHOT_CHARGE_MS;
-            if (target != aimed && HasTrueshotMarker(player, MOD_SCATTERED_AIM))
-                GiveAim(player, SCATTERED_AIM_EACH);
-        }
-        else if (firstRank == SPELL_SILENCING_SHOT)
-            state.ArcaneChargeUntil = Now() + TRUESHOT_CHARGE_MS;
+        if (firstRank != SPELL_SILENCING_SHOT)
+            return;
+        StateOf(player).ArcaneChargeUntil = Now() + TRUESHOT_CHARGE_MS;
+        if (HasTrueshotMarker(player, MOD_ARCANE_INFUSION))
+            GiveAim(player, ARCANE_INFUSION_AIM);
     }
 
-    // Steady Shot's or Arcane Shot's hit: its Aim (Quick Recovery: Arcane Shot's 2; Follow-Up Shot's 2 more). Steady
-    // Shot's also 1 sec off Trueshot's cooldown (Steady Recovery's two: 2 sec), the bound windup's.
+    // Steady Shot's or Arcane Shot's hit: its Aim (Follow-Up Shot's 2 more; Snap Shot: Arcane Shot also loads an
+    // arrow at half strength). Steady Shot's also 1 sec off Aimed Shot's cooldown (Rapid Reload, Steady Recovery's
+    // two: 2 sec).
     void TrueshotAimShot(Player* player, uint32 firstRank)
     {
         State& state = StateOf(player);
         if (firstRank == SPELL_ARCANE_SHOT)
         {
-            uint8 aim = HasTrueshotMarker(player, MOD_QUICK_RECOVERY) ? QUICK_RECOVERY_AIM : 1;
+            uint8 aim = 1;
             if (state.FollowUpAim)
                 aim += FOLLOW_UP_AIM;
             state.FollowUpAim = false;
             GiveAim(player, aim);
+            if (HasTrueshotMarker(player, MOD_SNAP_SHOT))
+                LoadArrow(player, SNAP_SHOT_ARROW);
             return;
         }
         GiveAim(player, 1);
-        int32 cut = STEADY_CUT_MS;
+        int32 cut = HasTrueshotMarker(player, MOD_RAPID_RELOAD) ? RAPID_RELOAD_CUT_MS : STEADY_CUT_MS;
         if (state.SteadyRecoveryShots && Now() < state.SteadyRecoveryUntil)
         {
             --state.SteadyRecoveryShots;
-            cut = STEADY_RECOVERY_CUT_MS;
+            cut = std::max(cut, STEADY_RECOVERY_CUT_MS);
         }
-        for (uint32 id : { SPELL_TRUESHOT, SPELL_TRUESHOT_STEADY })
-            if (player->HasSpell(id))
-                player->ModifySpellCooldown(id, -cut);
+        CutCooldown(player, SPELL_AIMED_SHOT, cut);
     }
 
-    // Trueshot (1.5 sec; Steady Aim's 2.5) in Aimed Shot's place while the rune is bound.
+    // Trueshot (v2) in Rapid Fire's place while the rune is bound (no Rapid Fire: simply known). v1's windups in
+    // Aimed Shot's place go, Aimed Shot back on their buttons (once, for those who had them).
     void TeachTrueshot(Player* player, bool bound)
     {
-        bool steady = bound && HasTrueshotMarker(player, MOD_STEADY_AIM);
-        LegendaryRunes::ReplaceAbility(player, steady ? SPELL_TRUESHOT : SPELL_TRUESHOT_STEADY, { SPELL_AIMED_SHOT },
-            false);
-        LegendaryRunes::ReplaceAbility(player, steady ? SPELL_TRUESHOT_STEADY : SPELL_TRUESHOT, { SPELL_AIMED_SHOT },
-            bound);
+        for (uint32 old : { SPELL_TRUESHOT_V1, SPELL_TRUESHOT_STEADY })
+            if (player->HasSpell(old))
+                LegendaryRunes::ReplaceAbility(player, old, { SPELL_AIMED_SHOT }, false);
+        if (KnownRank(player, SPELL_RAPID_FIRE))
+        {
+            // Off, only when it was on: the Duelist's Broadside may have Rapid Fire's place.
+            if (bound || player->HasSpell(SPELL_TRUESHOT))
+                LegendaryRunes::ReplaceAbility(player, SPELL_TRUESHOT, { SPELL_RAPID_FIRE }, bound);
+        }
+        else if (bound && !player->HasSpell(SPELL_TRUESHOT))
+            player->learnSpell(SPELL_TRUESHOT);
+        else if (!bound && player->HasSpell(SPELL_TRUESHOT))
+            player->removeSpell(SPELL_TRUESHOT, SPEC_MASK_ALL, false);
         if (!bound)
+        {
             player->RemoveAurasDueToSpell(SPELL_AIM);
+            StateOf(player).Arrows.clear();
+            ShowArrows(player);
+        }
     }
 
     // ---- Scarlet Benediction -----------------------------------------------------------------------------------
@@ -23161,8 +23190,8 @@ namespace LegendaryRunes
         bool Taught;
     };
     constexpr std::array<StandIn, 36> STAND_INS = { {
-        { SPELL_TRUESHOT, SPELL_AIMED_SHOT, true }, { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
-        { SPELL_TRUESHOT_SHOT, SPELL_AIMED_SHOT, false },
+        { SPELL_TRUESHOT, SPELL_RAPID_FIRE, true }, { SPELL_TRUESHOT_V1, SPELL_AIMED_SHOT, true },
+        { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
         { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
         { SPELL_SABRE_SLASH, SPELL_SINISTER_STRIKE, true }, { SPELL_BROADSIDE, SPELL_RAPID_FIRE, true },
         { SPELL_BALL_LIGHTNING, SPELL_LIGHTNING_BOLT, true }, { SPELL_STORM_LANCE, TankRunes::SPELL_EARTH_SHOCK, true },
@@ -23470,7 +23499,9 @@ namespace LegendaryRunes
                 break;
             case RUNE_TRUESHOT:
                 out.push_back(Worn(player, 1, SPELL_AIM,
-                    HasTrueshotMarker(player, MOD_SCATTERED_AIM) ? SCATTERED_AIM_MOST : AIM_MOST));
+                    HasTrueshotMarker(player, MOD_FOCUSED_AIM) ? FOCUSED_AIM_MOST : AIM_MOST));
+                out.push_back({ 2, float(state.Arrows.size()),
+                    float(HasTrueshotMarker(player, MOD_FULL_QUIVER) ? FULL_QUIVER_MOST : ARROWS_MOST) });
                 break;
             case RUNE_SCARLET_BENEDICTION:
                 out.push_back(Worn(player, 1, SPELL_BENEDICTION, BENEDICTION_MOST));
@@ -24256,7 +24287,7 @@ class spell_titan_rune_shattered_sun : public SpellScript
     }
 };
 
-// Trueshot (both windups): released, the rune's shot at its target (ReleaseTrueshot).
+// Trueshot (v2, in Rapid Fire's place): the volley of loaded arrows at its target (ReleaseTrueshot).
 class spell_titan_rune_trueshot : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_trueshot);
@@ -24271,35 +24302,6 @@ class spell_titan_rune_trueshot : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_titan_rune_trueshot::Release, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
-// Trueshot's shot landing: its pierce, the mark, the charges and the recovery (TrueshotLanded); nothing if it missed.
-class spell_titan_rune_trueshot_shot : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_trueshot_shot);
-
-    void Landed()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_TRUESHOT))
-            return;
-        bool crit = false;
-        for (TargetInfo const& info : *GetSpell()->GetUniqueTargetInfo())
-            if (info.targetGUID == target->GetGUID())
-                crit = info.crit;
-        if (GetHitDamage() <= 0)
-            StateOf(player).TrueshotShot = 0.0f;
-        TrueshotLanded(player, target, crit);
-        // Aimed Shot's place: Elune's Guardian's Command the Hunt and Exposed Prey.
-        if (GetHitDamage() > 0 && target->IsAlive() && player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
-            OwlShot(player, target, SPELL_AIMED_SHOT);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_trueshot_shot::Landed);
     }
 };
 
@@ -25688,11 +25690,13 @@ class spell_titan_rune_extended_hit : public SpellScript
             HuntMultiShot(player, target);
         if (hostile && player->HasAura(SPELL_RUNE_TRUESHOT))
         {
-            if ((first == SPELL_MULTI_SHOT || first == SPELL_SILENCING_SHOT) && !GetSpell()->IsTriggered())
-                TrueshotCharge(player, first, target, GetExplTargetUnit());
+            if (first == SPELL_SILENCING_SHOT && !GetSpell()->IsTriggered())
+                TrueshotCharge(player, first);
             else if ((first == SPELL_STEADY_SHOT || first == SPELL_ARCANE_SHOT) && !GetSpell()->IsTriggered()
                 && GetHitDamage() > 0)
                 TrueshotAimShot(player, first);
+            else if (first == SPELL_AIMED_SHOT && !GetSpell()->IsTriggered() && GetHitDamage() > 0)
+                TrueshotLoad(player);
         }
         if (player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION))
             ScarletHit(player, target, first, GetSpell(), _castHeal, _opened);
@@ -25803,7 +25807,8 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (first == SPELL_LIGHTNING_BOLT && !GetSpell()->IsTriggered()
             && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && HasStormMarker(player, MOD_FORKED_CONDUIT))
             damage *= FORKED_BOLT;
-        if ((first == SPELL_ARCANE_SHOT || first == SPELL_CHIMERA_SHOT) && player->HasAura(SPELL_RUNE_TRUESHOT))
+        if ((first == SPELL_ARCANE_SHOT || first == SPELL_CHIMERA_SHOT || first == SPELL_AIMED_SHOT)
+            && player->HasAura(SPELL_RUNE_TRUESHOT))
             damage = TrueshotDamage(player, target, first, damage, GetSpell()->IsTriggered());
         SetHitDamage(int32(damage));
     }
@@ -28640,7 +28645,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_mind_blast);
     RegisterSpellScript(spell_titan_rune_shattered_sun);
     RegisterSpellScript(spell_titan_rune_trueshot);
-    RegisterSpellScript(spell_titan_rune_trueshot_shot);
     RegisterSpellScript(spell_titan_rune_stormstrike_hit);
     RegisterSpellScript(spell_titan_rune_thunderbomb);
     RegisterSpellScript(spell_titan_rune_scarlet_ability);

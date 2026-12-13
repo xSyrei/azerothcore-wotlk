@@ -2083,64 +2083,59 @@ EmberforgeRunesArt = {
             inner = { 0.988, 0.961, 0.898 },
             built = true,
             core = "**Steady Shot** and **Arcane Shot** build **Aim** (5 at most). **Aimed " ..
-                    "Shot** becomes **Trueshot**: a **1.5 sec** cast standing still that " ..
-                    "uses all your Aim, adding **25%** of your ranged attack power for " ..
-                    "each, and pierces **every** enemy behind its target for **20%**.",
+                    "Shot** spends it, **15%** stronger for each, and loads an **arrow**. " ..
+                    "**Trueshot** takes **Rapid Fire's** place and looses **every** loaded " ..
+                    "arrow at your target.",
             asks = {
-                "What the shot hits besides its target",
-                "What makes the shot hit harder",
-                "What comes with or after the shot",
+                "How you build Aim and load arrows",
+                "What makes the arrows hit harder",
+                "What comes with or after the volley",
             },
             abilities = {
-                "Pierce",
-                "Wide",
-                "Hunter's Mark",
-                "Multi-Shot",
+                "Aim",
+                "8 Aim",
+                "Arcane Shot",
+                "Steady Shot",
                 "Silencing Shot",
                 "Harder",
                 "Hunter's Mark",
                 "Silencing Shot",
                 "Serpent Sting",
-                "2.5 sec",
+                "7 arrows",
                 "Deadeye",
                 "Execute",
                 "Arcane Shot",
                 "Steady Shot",
-                "Arcane Shot",
+                "Aimed Shot",
             },
             texts = {
-                "Trueshot's pierce deals 40% of its damage instead of 20%.",
-                "Trueshot always pierces the wider line, as after Multi-Shot, and the " ..
-                        "pierced take 50% more.",
-                "Trueshot on your Hunter's Mark target also bounces to every other " ..
-                        "enemy within 8 yards of it for 30% of its damage.",
-                "Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 " ..
-                        "at most), and you can hold up to 7 Aim instead of 5.",
-                "Silencing Shot's extra Arcane damage also hits every enemy Trueshot " ..
-                        "pierces, for 75% of your ranged attack power each.",
-                "Trueshot deals 25% more to its target.",
+                "Each Aim makes your next Aimed Shot, and the arrow it loads, 25% " ..
+                        "stronger instead of 15%.",
+                "You can hold up to 8 Aim instead of 5.",
+                "Arcane Shot also loads an arrow at half strength.",
+                "Steady Shot takes 2 sec off Aimed Shot's cooldown instead of 1.",
+                "Silencing Shot also gives you 3 Aim.",
+                "Trueshot's arrows deal 25% more.",
                 "Exposed Target lasts for your next 2 Arcane Shots or Chimera Shots on " ..
                         "that enemy, and each deals 60% more instead of 20%.",
                 "Silencing Shot's extra Arcane damage is 110% of your ranged attack " ..
                         "power instead of 30%.",
-                "Trueshot on your Serpent Sting target also deals 40% of your ranged " ..
-                        "attack power as Nature damage.",
-                "Trueshot takes 2.5 sec to cast instead of 1.5, but each Aim adds 45% " ..
-                        "of your ranged attack power instead of 25%.",
-                "Trueshot has 6% more critical strike chance for each Aim it uses (30% " ..
-                        "at 5).",
-                "Trueshot deals 50% more to an enemy below 35% health.",
+                "Each Trueshot arrow on your Serpent Sting target also deals 10% of " ..
+                        "your ranged attack power as Nature damage.",
+                "You can load up to 7 arrows instead of 5.",
+                "Each arrow of a volley has 5% more critical strike chance than the one " ..
+                        "before it (the fifth 20% more).",
+                "Trueshot's arrows deal 50% more to an enemy below 35% health.",
                 "After Trueshot, your next Arcane Shot within 6 sec deals 35% more and " ..
                         "gives 2 more Aim.",
                 "After Trueshot, your next 2 Steady Shots within 15 sec cast 50% " ..
-                        "faster, and each takes 2 sec off Trueshot's cooldown instead of 1.",
-                "Trueshot makes Arcane Shot ready to use again at once, and Arcane Shot " ..
-                        "gives 2 Aim instead of 1.",
+                        "faster, and each takes 2 sec off Aimed Shot's cooldown.",
+                "Trueshot makes Aimed Shot ready to use again at once.",
             },
             slots = {
                 "Shot",
-                "Mark",
-                "Recovery",
+                "Arrows",
+                "Volley",
             },
         },
         [52] = {

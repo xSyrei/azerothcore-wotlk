@@ -443,12 +443,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93351, 'spell_titan_rune_dot'),
 (93468, 'spell_titan_rune_dot');
 
--- Trueshot (both windups): released, the rune's shot; the shot's landing (its pierce, the mark, the charges).
+-- Trueshot (v2, in Rapid Fire's place): the volley of loaded arrows. v1's windups (93376, 93377) and its shot's
+-- landing script are retired.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_trueshot', 'spell_titan_rune_trueshot_shot');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(93376, 'spell_titan_rune_trueshot'),
-(93377, 'spell_titan_rune_trueshot'),
-(93382, 'spell_titan_rune_trueshot_shot');
+(95463, 'spell_titan_rune_trueshot');
 
 -- The Evergrove's Lifebound (Lifebloom's bloom, its druid the original caster); Iron Reckoning's bulwark, and its
 -- aura hearing the Hero's blocks.
@@ -571,7 +570,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93379, 0, 0, 0, 0, 'Trueshot - pierce'),
 (93380, 0, 0, 0, 0, 'Trueshot - Arcane payload'),
 (93381, 0, 0, 0, 0, 'Trueshot - Venom Arrow'),
-(93382, 0, 0, 0, 0, 'Trueshot - the shot'),
+(93382, 0, 0, 0, 0, 'Trueshot - an arrow'),
 (93388, 0, 0, 0, 0, 'Scarlet Benediction - Crimson Burst'),
 (93390, 0, 0, 0, 0, 'Scarlet Benediction - Verdant Embrace'),
 (93392, 0, 0, 0, 0, 'Scarlet Benediction - Reversion'),

@@ -105,7 +105,7 @@ EMBERFORGE_RUNE_PLAN = {
         own = { "Bursting Bramble", "Cyclone of Thorns", "Lingering Barbs", "Thorns", "Thornstorm", "Typhoon" } },
     ["thousand whispers"] = { role = "damage", scale = 1.0, amplify = 1.0, kit = 1.0, amplified = { "Mind Blast", "Mind Sear", "Shadow Word: Death", "Shadow Word: Pain" },
         own = { "Echoing Madness", "Final Whisper", "Lingering Madness", "Psychic Shatter", "Psychic Tide", "Shadowy Apparition" } },
-    ["trueshot"] = { role = "damage", scale = 2.64, amplify = 3.857, kit = 2.916, amplified = { "Aimed Shot", "Arcane Shot", "Steady Shot" },
+    ["trueshot"] = { role = "damage", scale = 4.224, amplify = 6.171, kit = 4.666, amplified = { "Aimed Shot", "Arcane Shot", "Steady Shot" },
         own = { "Silenced Payload", "Trueshot", "Venom Arrow" } },
     ["ursoc's champion"] = { role = "tank", scale = 0.71, amplify = 1.0, kit = 1.0, amplified = {  },
         own = { "Earth Shock", "Enduring Champion", "Rending Maul", "Shielding Roots", "Thunder Clap", "Thunderbear", "Ursoc's Blow", "Ursoc's Guard", "Ursoc's Impact", "Ursoc's Mend" } },

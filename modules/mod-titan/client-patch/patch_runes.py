@@ -2098,9 +2098,8 @@ EXTENDED_MODIFIERS = [
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
                          ('Northern Endurance', 'Icy Wound', 'Cold Recovery', "Winter's Mending", 'Glacial Flow')]),
-    (93361, TRUESHOT_ICON, [('Piercing Shot', 'Wide Trajectory', 'Marked Ricochet', 'Scattered Aim',
-                             'Arcane Calibration'),
-                            ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Steady Aim'),
+    (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'),
+                            ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Earthen Oath', "Crusader's Flame"),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Chain of Grace'),
@@ -2430,8 +2429,8 @@ SPELLS += [
          'the Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
-         'Aimed Shot becomes Trueshot: a 1.5 sec cast, standing still, that uses all your Aim (built by Steady Shot '
-         'and Arcane Shot) and pierces every enemy behind its target.',
+         'Steady Shot and Arcane Shot build Aim, which empowers your next Aimed Shot; each Aimed Shot loads an '
+         'arrow. Trueshot replaces Rapid Fire and looses every loaded arrow at your target in a quick volley.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93378, 'Exposed Target', 'Ability_Hunter_SniperShot',
             'Your next Arcane Shot or Chimera Shot here deals more damage.', DURATION_6S, aura(AURA_DUMMY, 1, 0),
@@ -2453,7 +2452,11 @@ SPELLS += [
      'clear': [2, 3]},
     # Aim (93383, once Hunter's Mobility): Steady Shot's and Arcane Shot's, spent by Trueshot.
     buff(93383, 'Aim', 'Ability_Hunter_FocusedAim',
-         'Your next Trueshot deals 25% of your ranged attack power more for each Aim.', DURATION_20S,
+         'Your next Aimed Shot deals more damage for each Aim, and loads a stronger arrow.', DURATION_20S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),
+    # Trueshot v2: the loaded arrows (95464), on the Hero until Trueshot looses them.
+    buff(95464, 'Loaded Arrows', 'Ability_Hunter_SniperShot',
+         'Arrows loaded by Aimed Shot. Trueshot looses them all.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
     {**family_mod(93384, 'Steady Recovery', 'Ability_Hunter_SteadyShot', 'Your next 2 Steady Shots cast 50% faster.',
                   DURATION_15S, HUNTER_FAMILY, (0, 0x1, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)},
@@ -2483,6 +2486,21 @@ for _id, _cast, _text in ((93376, CAST_1_5S, '1.5 sec'), (93377, 19, '2.5 sec'))
                                    'RealPointsPerLevel': 0.0, 'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
                    'clear': [2, 3]})
 SPELL_CLASSES.update({93376: 'HUNTER', 93377: 'HUNTER'})
+# Trueshot v2 (95463) in Rapid Fire's place: instant, 20 sec, Steady Shot's copy with no family flags (no talent of
+# Steady Shot's touches it); the script looses the loaded arrows (93382 each). 93376-93377 (v1's windups in Aimed
+# Shot's place) stay defined only so the server can take them back.
+SPELLS.append({'id': 95463, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRUESHOT_ICON,
+               'description': 'Loose every arrow your Aimed Shots loaded at the target in a quick volley. Each '
+                              'arrow deals 50% of your ranged weapon damage plus 35% of your ranged attack power, '
+                              'more for the Aim its Aimed Shot spent. With no arrow loaded, fires one.',
+               'tooltip': '',
+               'set': {'SpellFamilyName': HUNTER_FAMILY, 'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0,
+                       'SpellFamilyFlags2': 0, 'CastingTimeIndex': 1, 'RecoveryTime': 20000, 'ManaCost': 0,
+                       'ManaCostPercentage': 5, 'SpellVisual': 0, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
+               'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1,
+                               'RealPointsPerLevel': 0.0, 'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
+               'clear': [2, 3]})
+SPELL_CLASSES[95463] = 'HUNTER'
 SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light's place, the Paladin's tab
 # The Stormreaver's and the Stormbound Conduit's abilities in their bases' places (Thunderbomb, Magma Breaker; Ball
 # Lightning, Storm Lance): each its base's copy, cost, cooldown and Shaman family (so the Hero's talents and the

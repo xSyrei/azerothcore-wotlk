@@ -1,25 +1,23 @@
-"""Rune of Trueshot (51), hunter (Marksmanship): src/runes.cpp ReleaseTrueshot, TrueshotDamage, TrueshotLanded,
-TrueshotCharge, TrueshotAimShot, GiveAim; scripts spell_titan_rune_trueshot (the windups) and
-spell_titan_rune_trueshot_shot (the shot's landing); its constants (Trueshot's tuning). The baseline (picks None) is
-the kit alone.
+"""Rune of Trueshot (51), hunter (Marksmanship), v2: src/runes.cpp GiveAim, LoadArrow, LooseArrow, ReleaseTrueshot,
+TrueshotDamage, TrueshotLoad, TrueshotCharge, TrueshotAimShot; the script spell_titan_rune_trueshot (the volley, in
+Rapid Fire's place); its constants. The baseline (picks None) is the kit alone.
 
 The Hero (level 60) with a ranged weapon: the profile with a 2.8 sec bow (its two-hander's bare damage a second,
-attack power at 2.8), ranged attack power = attack power. Hunter's Mark on the target before the pull, Rapid Fire at
-the pull. The kit: Serpent Sting kept up, Aimed Shot, Chimera Shot, Arcane Shot, Multi-Shot, Silencing Shot on
-cooldown, Steady Shot otherwise, Auto Shot throughout.
+attack power at 2.8), ranged attack power = attack power. Hunter's Mark on the target before the pull. The kit:
+Rapid Fire at the pull, Serpent Sting kept up, Aimed Shot, Chimera Shot, Arcane Shot, Multi-Shot (a pack), Silencing
+Shot on cooldown, Steady Shot otherwise, Auto Shot throughout.
 
-Aimed Shot becomes Trueshot, a 1.5 sec (hasted) standing windup on Aimed Shot's 10 sec cooldown and
-cost, releasing the rune's own shot (rune power x2; ranged crit, armor applies): 100% of the ranged weapon's damage
-plus 70% of ranged attack power, plus 25% of ranged attack power for each Aim it spends. Aim: each Steady Shot and
-Arcane Shot hit gives one (up to 5, 20 sec); each Steady Shot also takes 1 sec off Trueshot's cooldown. Trueshot
-pierces up to 4 enemies behind its target for 20% of its hit (the shot before armor, crit in it; the pierced
-enemy's armor reduces it). Exposed Target, the Multi-Shot
-and Silencing Shot charges as today.
+The rune: each Steady Shot and Arcane Shot hit gives an Aim (5 at most, 20 sec); each Steady Shot takes 1 sec off
+Aimed Shot's cooldown. Aimed Shot spends the Aim, 15% more for each, and loads an arrow of that strength (5 at most).
+Trueshot takes Rapid Fire's place (no Rapid Fire with the rune): 20 sec cooldown, every loaded arrow at the target
+(none: one at no boost), each 50% of the ranged weapon's damage plus 35% of ranged attack power times its strength
+(the rune's own; ranged crit, armor applies). Exposed Target on the marked target; Silencing Shot's payload on the
+next volley within 8 sec.
 
-Approximations: hits are expected values. Pack: 5 enemies close together: the pierce's line finds 2 of the 4 others,
-3 on the wide line (after Multi-Shot, or Wide Trajectory); Marked Ricochet's bounces find 2. Execute: an enemy's
-health falls evenly over the fight, so it is below 35% for the last 35% of it. The rotation casts Trueshot as soon as
-it is ready (Silencing Shot and Multi-Shot just before it when ready), whatever Aim it holds.
+Approximations: hits are expected values. The volley's arrows land together (0.2 sec apart in game). Execute: an
+enemy's health falls evenly over the fight, so it is below 35% for the last 35% of it. The rotation looses Trueshot
+as soon as it is ready with an arrow loaded (Silencing Shot just before it when ready). Single target by design: in a
+pack the arrows still hit one enemy.
 """
 
 import dataclasses
@@ -29,8 +27,8 @@ from profiles import MELEE as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 51, 'Trueshot', 'damage', 'dixecups'
 SLOTS = [
-    ['Piercing Shot', 'Wide Trajectory', 'Marked Ricochet', 'Scattered Aim', 'Arcane Calibration'],
-    ['Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Steady Aim'],
+    ['Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'],
+    ['Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'],
     ['Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery'],
 ]
 
@@ -48,31 +46,27 @@ SERPENT_TICK_RAP = D.coefficient(SERPENT, 'ap_dot')
 CHIMERA_STING = 0.4
 
 # The redesign's numbers.
-TRUESHOT_CAST, STEADY_AIM_CAST = 1.5, 2.5          # hasted
-TRUESHOT_COOLDOWN = 10.0                           # Aimed Shot's
-SHOT_WEAPON, SHOT_RAP, AIM_RAP = 1.0, 0.7, 0.25
-AIM_MOST, AIM_SECONDS, STEADY_COOLDOWN_CUT = 5, 20.0, 1.0
-PIERCE_SHARE, PIERCES, MULTI_PIERCE_MORE = 0.2, 1000, 1.2
+TRUESHOT_COOLDOWN = 20.0
+ARROW_WEAPON, ARROW_RAP, AIM_MORE = 0.5, 0.35, 0.15
+AIM_MOST, ARROWS_MOST, AIM_SECONDS, STEADY_COOLDOWN_CUT = 5, 5, 20.0, 1.0
 PAYLOAD_RAP = 0.3
-PIERCED, PIERCED_WIDE = 2, 3                        # of the 4 others (approximation)
-# Slot 1 (the pierce).
-PIERCING_SHARE = 0.4
-WIDE_PIERCES, WIDE_MORE = 1000, 1.5                                  # Wide Trajectory: the wide line always, up to 6
-RICOCHET_SHARE, RICOCHETS = 0.3, 1000
-SCATTER_AIM_EACH, SCATTER_AIM_MOST, SCATTER_HOLD = 2, 4, 7    # Scattered Aim: 2 Aim an enemy past the first, 4 most
-CALIBRATION_SHARE = 2.5                             # the payload on every pierced enemy: 75% of ranged attack power
-# Slot 2 (the mark).
+# Slot 1 (the shot).
+STEADY_HAND_MORE = 0.25
+FOCUSED_AIM_MOST = 8
+SNAP_SHOT_ARROW = 0.5
+RAPID_RELOAD_CUT = 2.0
+ARCANE_INFUSION_AIM = 3
+# Slot 2 (the arrows).
 PERFECT_SHOT = 1.25
-MARKED_WEAKNESS, WEAKNESS_SHOTS = 1.6, 2            # Exposed Target: 2 shots 60% more instead of one 20%
-ARCANE_ARROW_RAP = 1.1                              # the payload
-VENOM_ARROW_RAP = 0.4                               # Serpent Sting target: Nature
-STEADY_AIM_AIM_RAP = 0.45                           # an Aim 45% instead of 25%; 2.5 sec windup
-# Slot 3 (the finish).
-DEADEYE_CRIT_PER_AIM = 0.06                         # 6% crit chance a spent Aim
+MARKED_WEAKNESS, WEAKNESS_SHOTS = 1.6, 2
+ARCANE_ARROW_RAP = 1.1
+VENOM_ARROW_RAP = 0.1                               # each arrow on the Serpent Sting target
+FULL_QUIVER_MOST = 7
+# Slot 3 (the volley).
+DEADEYE_STEP = 0.05                                 # crit chance an arrow's place in the volley
 EXECUTE_BELOW, EXECUTE_MORE = 0.35, 1.5
 FOLLOW_UP_MORE, FOLLOW_UP_SECONDS, FOLLOW_UP_AIM = 1.35, 6.0, 2
-STEADY_RECOVERY, RECOVERY_CUT = 0.5, 2.0                           # the next 2 Steady Shots cast 50% faster
-QUICK_RECOVERY_AIM = 2                              # Arcane Shot's cooldown reset; its Aim (normal) too
+STEADY_RECOVERY, RECOVERY_CUT, RECOVERY_SHOTS, RECOVERY_SECONDS = 0.5, 2.0, 2, 15.0
 
 
 def simulate(sim, picks):
@@ -82,10 +76,12 @@ def simulate(sim, picks):
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     st = sim.state
-    st.update(sting_until=-1.0, rapid_until=-1.0, exposed_until=-1.0, follow_until=-1.0, multi_until=-1.0,
-              arcane_until=-1.0, recovery=0, sting_gen=0, exposed=0, aim=0, aim_until=-1.0)
-    others = sim.target.count - 1
+    st.update(sting_until=-1.0, rapid_until=-1.0, exposed_until=-1.0, follow_until=-1.0, follow_aim=False,
+              arcane_until=-1.0, recovery=0, recovery_until=-1.0, sting_gen=0, exposed=0, aim=0, aim_until=-1.0,
+              arrows=[], boost=1.0)
     weapon = (p.ranged[0] + p.ranged[1]) / 2.0
+    aim_most = FOCUSED_AIM_MOST if pick(0, 'Focused Aim') else AIM_MOST
+    arrows_most = FULL_QUIVER_MOST if pick(1, 'Full Quiver') else ARROWS_MOST
 
     def auto_shot(sim):
         sim.hit('Auto Shot', weapon, 'physical', 'ranged')
@@ -93,12 +89,18 @@ def simulate(sim, picks):
         sim.at(p.ranged[2] / speed, auto_shot)
     sim.at(0.0, auto_shot)
 
+    def held(sim):
+        return st['aim'] if st['aim_until'] > sim.t else 0
+
     def aim(sim, n=1):
         if not rune:
             return
-        held = st['aim'] if st['aim_until'] > sim.t else 0
-        st['aim'] = min(SCATTER_HOLD if pick(0, 'Scattered Aim') else AIM_MOST, held + n)
+        st['aim'] = min(aim_most, held(sim) + n)
         st['aim_until'] = sim.t + AIM_SECONDS
+
+    def load(boost):
+        if len(st['arrows']) < arrows_most:
+            st['arrows'].append(boost)
 
     sting_tick = D.effect(SERPENT, 0) + SERPENT_TICK_RAP * rap
 
@@ -110,20 +112,24 @@ def simulate(sim, picks):
             sim.at(3.0 * i, lambda s: st['sting_gen'] == gen and s.hit('Serpent Sting', sting_tick, 'nature', 'dot'))
 
     def spent_on(name, damage):
-        if st['exposed_until'] > sim.t and st['exposed'] > 0:
+        if rune and st['exposed_until'] > sim.t and st['exposed'] > 0:
             st['exposed'] -= 1
             damage *= MARKED_WEAKNESS if pick(1, 'Marked Weakness') else EXPOSED_MORE
         if name == 'Arcane Shot' and st['follow_until'] > 0:
             if st['follow_until'] > sim.t:
                 damage *= FOLLOW_UP_MORE
-                aim(sim, FOLLOW_UP_AIM)
+                st['follow_aim'] = True
             st['follow_until'] = -1.0
         return damage
 
     def arcane(sim):
         sim.hit('Arcane Shot', spent_on('Arcane Shot', D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * rap),
                 'arcane', 'ranged')
-        aim(sim, QUICK_RECOVERY_AIM if pick(2, 'Quick Recovery') else 1)
+        if rune:
+            aim(sim, 1 + (FOLLOW_UP_AIM if st['follow_aim'] else 0))
+            st['follow_aim'] = False
+            if pick(0, 'Snap Shot'):
+                load(SNAP_SHOT_ARROW)
 
     def chimera(sim):
         sim.hit('Chimera Shot', spent_on('Chimera Shot', weapon * D.effect(CHIMERA, 2) / 100.0), 'nature', 'ranged')
@@ -134,89 +140,71 @@ def simulate(sim, picks):
     def multi(sim):
         sim.hit('Multi-Shot', weapon + D.effect(MULTI, 0) + D.coefficient(MULTI, 'ap') * rap, 'physical', 'ranged',
                 targets=3)
-        if rune:
-            st['multi_until'] = sim.t + CHARGE_SECONDS
-            if pick(0, 'Scattered Aim'):
-                aim(sim, min(SCATTER_AIM_MOST, SCATTER_AIM_EACH * (min(3, sim.target.count) - 1)))
 
     def silencing(sim):
         sim.hit('Silencing Shot', weapon * D.effect(SILENCING, 0) / 100.0, 'physical', 'ranged')
         if rune:
             st['arcane_until'] = sim.t + CHARGE_SECONDS
+            if pick(0, 'Arcane Infusion'):
+                aim(sim, ARCANE_INFUSION_AIM)
 
     def steady(sim):
         sim.hit('Steady Shot', weapon + D.effect(STEADY, 0) + D.coefficient(STEADY, 'ap') * rap, 'physical', 'ranged')
         if rune:
             aim(sim)
-            boosted = st.get('boosted', 0) > 0
-            st['boosted'] = max(0, st.get('boosted', 0) - 1)
-            sim.reduce_cooldown('Aimed Shot', RECOVERY_CUT if boosted else STEADY_COOLDOWN_CUT)
+            cut = RAPID_RELOAD_CUT if pick(0, 'Rapid Reload') else STEADY_COOLDOWN_CUT
+            if st.get('boosted'):
+                cut = max(cut, RECOVERY_CUT)
+                st['boosted'] = 0
+            sim.reduce_cooldown('Aimed Shot', cut)
 
     def aimed(sim):
-        sim.hit('Aimed Shot', weapon + D.effect(AIMED, 0), 'physical', 'ranged')
+        boost = 1.0
+        if rune:
+            boost += (STEADY_HAND_MORE if pick(0, 'Steady Hand') else AIM_MORE) * held(sim)
+            st['aim'], st['aim_until'] = 0, -1.0
+        sim.hit('Aimed Shot', (weapon + D.effect(AIMED, 0)) * boost, 'physical', 'ranged')
+        if rune:
+            load(boost)
 
     def trueshot(sim):
-        spent = st['aim'] if st['aim_until'] > sim.t else 0
-        st['aim'], st['aim_until'] = 0, -1.0
-        per_aim = STEADY_AIM_AIM_RAP if pick(1, 'Steady Aim') else AIM_RAP
-        amount = weapon * SHOT_WEAPON + rap * (SHOT_RAP + per_aim * spent)
-        if pick(1, 'Perfect Shot'):
-            amount *= PERFECT_SHOT
-        if pick(2, 'Executioner') and sim.t >= sim.duration * (1.0 - EXECUTE_BELOW):
-            amount *= EXECUTE_MORE
-        crit = p.melee_crit + (DEADEYE_CRIT_PER_AIM * spent if pick(2, 'Deadeye') else 0.0)
-        dealt = sim.hit('Trueshot', amount, 'physical', 'ranged', rune=True, crit=min(1.0, crit))
-        multi_on = st['multi_until'] > sim.t
-        st['multi_until'] = -1.0
-        arcane_on = st['arcane_until'] > sim.t
-        st['arcane_until'] = -1.0
-        share = PIERCING_SHARE if pick(0, 'Piercing Shot') else PIERCE_SHARE
-        if multi_on:
-            share *= MULTI_PIERCE_MORE
-        if pick(0, 'Wide Trajectory'):
-            share *= WIDE_MORE
-        wide = multi_on or pick(0, 'Wide Trajectory')
-        most = WIDE_PIERCES if pick(0, 'Wide Trajectory') else PIERCES
-        pierced = min(most, others, PIERCED_WIDE if wide else PIERCED)
-        hit = dealt / sim.armor_factor() / 2.0          # the shot as dealt (rune power in it), armor taken out
-        if pierced:
-            sim.hit('Trueshot pierce', hit * share, 'physical', 'spell', targets=pierced, rune=True, crit=0.0)
+        arrows = st['arrows'] or [1.0]
+        st['arrows'] = []
+        for i, boost in enumerate(arrows):
+            amount = (weapon * ARROW_WEAPON + rap * ARROW_RAP) * boost
+            if pick(1, 'Perfect Shot'):
+                amount *= PERFECT_SHOT
+            if pick(2, 'Executioner') and sim.t >= sim.duration * (1.0 - EXECUTE_BELOW):
+                amount *= EXECUTE_MORE
+            crit = p.melee_crit + (DEADEYE_STEP * i if pick(2, 'Deadeye') else 0.0)
+            sim.hit('Trueshot', amount, 'physical', 'ranged', rune=True, crit=min(1.0, crit))
+            if pick(1, 'Venom Arrow') and st['sting_until'] > sim.t:
+                sim.hit('Venom Arrow', rap * VENOM_ARROW_RAP, 'nature', 'spell', rune=True)
         st['exposed_until'] = sim.t + EXPOSED_SECONDS
         st['exposed'] = WEAKNESS_SHOTS if pick(1, 'Marked Weakness') else 1
-        if pick(0, 'Marked Ricochet') and others:
-            sim.hit('Trueshot ricochet', hit * RICOCHET_SHARE, 'physical', 'spell', targets=min(RICOCHETS, others),
-                    rune=True, crit=0.0)
-        if arcane_on:
+        if st['arcane_until'] > sim.t:
             payload = rap * (ARCANE_ARROW_RAP if pick(1, 'Arcane Arrow') else PAYLOAD_RAP)
             sim.hit('Silenced Payload', payload, 'arcane', 'spell', rune=True)
-            if pick(0, 'Arcane Calibration') and pierced:
-                sim.hit('Silenced Payload', rap * PAYLOAD_RAP * CALIBRATION_SHARE, 'arcane', 'spell', targets=pierced,
-                        rune=True)
-        if pick(1, 'Venom Arrow') and st['sting_until'] > sim.t:
-            sim.hit('Venom Arrow', rap * VENOM_ARROW_RAP, 'nature', 'spell', rune=True)
+        st['arcane_until'] = -1.0
         if pick(2, 'Quick Recovery'):
-            sim.cooldowns['Arcane Shot'] = sim.t
+            sim.cooldowns['Aimed Shot'] = sim.t
         if pick(2, 'Follow-Up Shot'):
             st['follow_until'] = sim.t + FOLLOW_UP_SECONDS
         if pick(2, 'Steady Recovery'):
-            st['recovery'] = 2
+            st['recovery'], st['recovery_until'] = RECOVERY_SHOTS, sim.t + RECOVERY_SECONDS
 
     def rotation(sim):
         t = sim.t
-        if t < 1e-6 and sim.ready('Rapid Fire'):
+        if not rune and t < 1e-6 and sim.ready('Rapid Fire'):
             st['rapid_until'] = t + D.duration(RAPID_FIRE)
             return lambda: sim.use('Rapid Fire', cooldown=D.cooldown(RAPID_FIRE), gcd=0)
         if st['sting_until'] <= t:
             return lambda: sim.use('Serpent Sting', serpent)
+        if rune and sim.ready('Trueshot') and st['arrows']:
+            if sim.ready('Silencing Shot'):
+                return lambda: sim.use('Silencing Shot', silencing, cooldown=D.cooldown(SILENCING), gcd=0)
+            return lambda: sim.use('Trueshot', trueshot, cooldown=TRUESHOT_COOLDOWN)
         if sim.ready('Aimed Shot'):
-            if rune:
-                if sim.ready('Silencing Shot'):
-                    return lambda: sim.use('Silencing Shot', silencing, cooldown=D.cooldown(SILENCING), gcd=0)
-                if sim.ready('Multi-Shot') and sim.target.count > 1:
-                    return lambda: sim.use('Multi-Shot', multi, cooldown=D.cooldown(MULTI))
-                cast = STEADY_AIM_CAST if pick(1, 'Steady Aim') else TRUESHOT_CAST
-                return lambda: (sim.use('Trueshot', trueshot, cast=cast),
-                                sim.start_cooldown('Aimed Shot', TRUESHOT_COOLDOWN))
             return lambda: sim.use('Aimed Shot', aimed, cooldown=D.cooldown(AIMED))
         if not rune and sim.ready('Silencing Shot'):
             return lambda: sim.use('Silencing Shot', silencing, cooldown=D.cooldown(SILENCING), gcd=0)
@@ -224,11 +212,10 @@ def simulate(sim, picks):
             return lambda: sim.use('Chimera Shot', chimera, cooldown=D.cooldown(CHIMERA))
         if sim.ready('Arcane Shot'):
             return lambda: sim.use('Arcane Shot', arcane, cooldown=D.cooldown(ARCANE))
-        if sim.ready('Multi-Shot') and (not rune or sim.cooldown_left('Aimed Shot') > CHARGE_SECONDS
-                                        or sim.target.count == 1):
+        if sim.ready('Multi-Shot') and sim.target.count > 1:
             return lambda: sim.use('Multi-Shot', multi, cooldown=D.cooldown(MULTI))
         cast = D.cast_time(STEADY)
-        if st['recovery'] > 0:
+        if st['recovery'] > 0 and st['recovery_until'] > t:
             st['recovery'] -= 1
             cast *= STEADY_RECOVERY
             st['boosted'] = 1

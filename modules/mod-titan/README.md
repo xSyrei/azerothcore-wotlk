@@ -903,10 +903,13 @@ utility or a tradeoff) take one pick each, from three.
     Corruption's detonation (`spell_titan_rune_seed_detonation`, -27285: `SeedCorruption`, `RiftSeed`) leaves the
     Hero's Corruption on every enemy it strikes and opens a Rift on the seeded one; Collapsing Rift 93324 (Siphon
     Conduit's heal 93323 retired). Howling North (`NorthHit`,
-    `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341; Trueshot (93376, 1.5 sec, 93377 with Steady
-    Aim; Steady Shot's copy) is taught in Aimed Shot's place (`TeachTrueshot`); Steady Shot and Arcane Shot give
-    Aim (93383, `TrueshotAimShot`), and its script looses the rune's own ranged shot (93382, `ReleaseTrueshot`;
-    Deadeye's crit 93385 worn for its cast), its pierce in `TrueshotLanded` (`spell_titan_rune_trueshot_shot`).
+    `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341; Trueshot (v2, 2026-12-13: the single-target
+    hunter rune) is taught in Rapid Fire's place (95463, instant, 20 sec; `TeachTrueshot`, which also takes back
+    v1's windups 93376-93377 in Aimed Shot's place); Steady Shot and Arcane Shot give Aim (93383,
+    `TrueshotAimShot`), Aimed Shot spends it (`TrueshotDamage`) and loads an arrow of that strength (`TrueshotLoad`,
+    shown as Loaded Arrows 95464), and Trueshot's script looses them all at its target 0.2 sec apart (93382 each,
+    `ReleaseTrueshot`, `LooseArrow`; Deadeye's crit 93385 worn for an arrow's cast). Picks cleared by
+    `titan_runes_zz_extended_reset21.sql`.
   **The Rune Rework** (2026-11-29): every rune redesigned to a target band from the combat simulator (design docs in
     `.agents/plans/rune-rework/`, one per rune, with its simulator prototype; `tools/sim` models each). Every saved pick
     of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their spells 93600

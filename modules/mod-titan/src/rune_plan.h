@@ -68,7 +68,7 @@ namespace RunePlan
         { 93810, Role(1), 0.327f, 0.985f, 1.025f },   // The Silver Aegis
         { 94330, Role(0), 0.47f, 1.32f, 1.0f },   // The Thornstorm
         { 93900, Role(0), 1.0f, 1.0f, 1.0f },   // The Thousand Whispers
-        { 93360, Role(0), 2.64f, 3.857f, 2.916f },   // Trueshot
+        { 93360, Role(0), 4.224f, 6.171f, 4.666f },   // Trueshot
         { 91340, Role(2), 0.71f, 1.0f, 1.0f },   // Ursoc's Champion
         { 94000, Role(0), 0.735f, 1.904f, 1.325f },   // Venomweaver
         { 94480, Role(0), 0.48f, 0.885f, 1.169f },   // Void Knight
