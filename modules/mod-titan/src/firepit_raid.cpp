@@ -53,8 +53,8 @@
 // experience; each .fpraid is a new instance.
 //
 // The raid is scaled as a dungeon is (dungeon_scaling.cpp: the group's lowest level, its damage passes), then by
-// the test's: his health set outright, BOSS_HEALTH (150 million), a full 10's whatever the group's size, times
-// .fpraid's health (1 unless given); all of the raid's damage DAMAGE_DEFAULT times (or .fpraid's). His spells
+// the test's: his health set outright, BOSS_HEALTH (150 million) for a full 10, times .fpraid's health (1 unless
+// given), by the group's size (GroupShare: more than 10, more); all of the raid's damage DAMAGE_DEFAULT times (or .fpraid's). His spells
 // are not capped (dungeon_scaling's SpellCap), and his own (Bone Storm, Coldflame) not cut by his damage modifier
 // (only Saber Lash, a weapon's).
 //
@@ -97,6 +97,7 @@ namespace
     constexpr uint32 NPC_MARROWGAR = 36612;
     constexpr uint32 NPC_BONE_SPIKES[] = { 36619, 38711, 38712 };
     constexpr uint32 GO_ICEWALLS[] = { 201910, 201911 };     // his room's way on (opened as he dies)
+    constexpr uint8 FULL_GROUP = 10;                // his health is BOSS_HEALTH for this many
     constexpr uint8 MOST_PLAYERS = 40;              // a whole raid group (the instance lets them all in)
     constexpr float BOSS_HEALTH = 150000000.0f;     // his, a full 10's (whatever their level)
     constexpr float HEALTH_DEFAULT = 1.0f, DAMAGE_DEFAULT = 1.5f;
@@ -254,6 +255,7 @@ namespace
     {
         float health = HEALTH_DEFAULT;
         float damage = DAMAGE_DEFAULT;
+        uint8 players = 1;
     };
 
     std::mutex registryLock;
@@ -346,6 +348,12 @@ namespace
         bool killed = false;
         std::vector<Blast> blasts;
     };
+
+    // A full 10 takes all of his health, fewer less, more more: (2 + players) / 12 (5: 58%; one: 25%; 25: 225%).
+    float GroupShare(uint8 players)
+    {
+        return float(2 + std::clamp<uint8>(players, 1, MOST_PLAYERS)) / float(2 + FULL_GROUP);
+    }
 
     Raid* RaidOf(Map const* map)
     {
@@ -1495,6 +1503,7 @@ namespace
             Setup& setup = setups[instanceId];
             setup.health = health;
             setup.damage = damage;
+            setup.players = uint8(members.size());
             for (Player* member : members)
             {
                 WorldLocation home;
@@ -1536,7 +1545,7 @@ namespace
                 ARRIVAL.GetPositionZ(), ARRIVAL.GetOrientation(), TELE_TO_GM_MODE);
             ChatHandler(members[i]->GetSession()).PSendSysMessage("|cffff7f27Firepit Raid:|r Lord Marrowgar, "
                 "supercharged: {:.0f} million health, {:.2f}x damage. Nothing drops; you return 60 seconds after the "
-                "fight.", BOSS_HEALTH * health / 1000000.0f, damage);
+                "fight.", BOSS_HEALTH * health * GroupShare(uint8(members.size())) / 1000000.0f, damage);
         }
         return true;
     }
@@ -1562,7 +1571,7 @@ public:
             setup = found->second;
         }
         Raid* raid = new Raid();
-        raid->health = BOSS_HEALTH * setup.health;   // a full 10's, never flexed by the group's size
+        raid->health = BOSS_HEALTH * setup.health * GroupShare(setup.players);
         raid->damage = setup.damage;
         map->CustomData.Set(DATA_KEY, raid);
         // An instance loads all its grids before this hook: Marrowgar and the hallway are already there.

@@ -1923,8 +1923,8 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
 - **His swing** is set outright before armor: 5,000 at the default `damage` (scaled by `damage` / 1.5 and his fury,
   ±5%), in place of dungeon scaling's (`FirepitRaid::MeleeSwing`, from `ModifyMeleeDamage`).
 - **Scaled as a dungeon** (Dungeon scaling above: the group's lowest level, its damage passes), but his health is
-  set outright: **150 million**, a full 10's, whatever the group's size (it no longer flexes with the number of
-  Heroes), times `health` (1 unless given). All of the raid's damage times `damage` (1.5 unless given);
+  set outright: **150 million** for a full 10, times `health` (1 unless given), by the group's size ((2 + Heroes) /
+  12: 5 get 58%, 87.5 million; one 25%, 37.5 million; 25 get 225%, 337.5 million). All of the raid's damage times `damage` (1.5 unless given);
   both from 0.01 to 20. His spells are never
   capped (Bone Storm, Coldflame, the Bone Spikes'), and only Saber Lash (a weapon's) is cut by his damage modifier.
   GMs in GM mode don't count for the level: test with `.gm off`.
