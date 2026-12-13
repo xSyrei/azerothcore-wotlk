@@ -68,14 +68,14 @@ namespace RunePlan
         { 93810, Role(1), 0.327f, 0.985f, 1.025f },   // The Silver Aegis
         { 94330, Role(0), 0.47f, 1.32f, 1.0f },   // The Thornstorm
         { 93900, Role(0), 1.0f, 1.0f, 1.0f },   // The Thousand Whispers
-        { 93360, Role(0), 1.1f, 1.607f, 1.215f },   // Trueshot
+        { 93360, Role(0), 1.76f, 2.571f, 1.944f },   // Trueshot
         { 91340, Role(2), 0.71f, 1.0f, 1.0f },   // Ursoc's Champion
         { 94000, Role(0), 0.735f, 1.904f, 1.325f },   // Venomweaver
         { 94480, Role(0), 0.48f, 0.885f, 1.169f },   // Void Knight
         { 90810, Role(1), 0.58f, 0.86f, 1.042f },   // Wandering Mist
         { 90790, Role(1), 0.605f, 0.825f, 1.035f },   // Wellspring
         { 91450, Role(0), 0.51f, 2.0f, 1.5f },   // Whitefang
-        { 91130, Role(0), 1.17f, 2.0f, 1.4f },   // Wild Hunt
+        { 91130, Role(0), 1.872f, 3.2f, 2.24f },   // Wild Hunt
         { 94090, Role(0), 0.96f, 2.0f, 1.18f },   // Wildfire Trapper
     };
     // spell -> rune (RUNES index) whose own output it is: its spells, and the player abilities used only with it

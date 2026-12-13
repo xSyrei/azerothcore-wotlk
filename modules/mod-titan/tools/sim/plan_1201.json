@@ -619,9 +619,9 @@
  },
  "Trueshot": {
   "role": "damage",
-  "rune_scale": 1.1,
-  "amplify": 1.607,
-  "kit_bonus": 1.215,
+  "rune_scale": 1.76,
+  "amplify": 2.571,
+  "kit_bonus": 1.944,
   "amplified": [
    "Aimed Shot",
    "Arcane Shot",
@@ -704,9 +704,9 @@
  },
  "Wild Hunt": {
   "role": "damage",
-  "rune_scale": 1.17,
-  "amplify": 2.0,
-  "kit_bonus": 1.4,
+  "rune_scale": 1.872,
+  "amplify": 3.2,
+  "kit_bonus": 2.24,
   "amplified": [
    "Multi-Shot"
   ],
