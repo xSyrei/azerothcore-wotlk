@@ -2526,29 +2526,29 @@ namespace
 
     // The Thousand Whispers's tuning (its second rework: Contagion of Madness). Each Whisper on an enemy: 3% more of
     // the Hero's Shadow damage there (10 at most). Shadow Word: Pain's ticks, Mind Flay's and Mind Sear's add them
-    // (Mind Sear lays Shadow Word: Pain on those without). At 10 the mind Breaks: Psychic Shatter strikes it for 120%
-    // of Shadow spell power (half that to every other enemy within 10 yards), its Whispers gone, and 5 leap to every
-    // enemy within 10 yards; a Broken Mind can't Break again for 6 sec. Mind Blast's Psychic Tide: every enemy within
-    // 10 yards with Whispers struck for 10% of spell power a Whisper (the target 60% more), none spent, then 3
-    // Whispers on each. Shadow Word: Death's Final Whisper: every Whisper on its target spent, 35% of spell power each.
-    constexpr uint8 WHISPERS_MOST = 10, LEAP_WHISPERS = 5, TIDE_WHISPERS = 3, OPENER_WHISPERS_LAID = 8;
-    constexpr float WHISPER_STEP = 0.03f, BREAK_POWER = 1.2f, SHATTER_SPLASH = 0.5f, BREAK_RANGE = 10.0f;
-    constexpr float TIDE_PER_WHISPER = 0.10f, TIDE_CENTER = 1.6f, TIDE_RANGE = 10.0f, FINAL_PER_WHISPER = 0.35f;
-    constexpr int32 BROKEN_MIND_MS = 6000;
-    // Its options: Restless Whispers (Break at 15, Shatter 50% more), Vampiric Whispers (a Vampiric Touch tick one
+    // (Mind Sear lays Shadow Word: Pain on those without). At 10 the mind Breaks: Psychic Shatter strikes it for 125%
+    // of Shadow spell power (10% of that to every other enemy within 10 yards), its Whispers gone, and 3 leap to every
+    // enemy within 10 yards; a Broken Mind can't Break again for 12 sec. Mind Blast's Psychic Tide: every enemy within
+    // 10 yards with Whispers struck for 6% of spell power a Whisper (the target double), none spent, then 3 Whispers
+    // on each. Shadow Word: Death's Final Whisper: every Whisper on its target spent, 35% of spell power each.
+    constexpr uint8 WHISPERS_MOST = 10, LEAP_WHISPERS = 3, TIDE_WHISPERS = 3, OPENER_WHISPERS_LAID = 8;
+    constexpr float WHISPER_STEP = 0.03f, BREAK_POWER = 1.25f, SHATTER_SPLASH = 0.1f, BREAK_RANGE = 10.0f;
+    constexpr float TIDE_PER_WHISPER = 0.06f, TIDE_CENTER = 2.0f, TIDE_RANGE = 10.0f, FINAL_PER_WHISPER = 0.35f;
+    constexpr int32 BROKEN_MIND_MS = 12000;
+    // Its options: Restless Whispers (Break at 15, Shatter 20% more), Vampiric Whispers (a Vampiric Touch tick one
     // to every enemy within 10 yards of its enemy), Plague Whispers (a Devouring Plague tick 2, its ticks 25% more),
     // Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper there), Insidious
-    // Whispers (4% a Whisper); Crashing Tide (40% more), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at
+    // Whispers (4% a Whisper); Crashing Tide (30% more), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at
     // most), Tide of Pain (renews their Shadow Word: Pain on each, 2 more Whispers), Undertow (struck: 10% more of the
-    // Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (7 leap, 15 yards), Lingering Madness (40% of
+    // Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (5 leap, 15 yards), Lingering Madness (40% of
     // a Break's hits again over 6 sec), Shadowy Apparitions (a Break looses 3, 30% of spell power each), Deathly
-    // Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the Shatter again, 35%).
-    constexpr uint8 RESTLESS_MOST = 15, PLAGUE_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 7;
+    // Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the Shatter again, 30%).
+    constexpr uint8 RESTLESS_MOST = 15, PLAGUE_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 5;
     constexpr uint8 APPARITIONS = 3;
-    constexpr float RESTLESS_SHATTER = 1.5f, INSIDIOUS_STEP = 0.04f, PLAGUE_MORE = 1.25f, SEARING_HALF = 0.5f;
-    constexpr float CRASHING_TIDE = 1.4f, UNDERTOW_MORE = 1.1f, WIDE_TIDE_RANGE = 20.0f, CONTAGION_RANGE = 15.0f;
+    constexpr float RESTLESS_SHATTER = 1.2f, INSIDIOUS_STEP = 0.04f, PLAGUE_MORE = 1.25f, SEARING_HALF = 0.5f;
+    constexpr float CRASHING_TIDE = 1.3f, UNDERTOW_MORE = 1.1f, WIDE_TIDE_RANGE = 20.0f, CONTAGION_RANGE = 15.0f;
     constexpr float LINGERING_MADNESS_SHARE = 0.4f, APPARITION_POWER = 0.3f, APPARITION_RANGE = 20.0f;
-    constexpr float DEATHLY_SILENCE = 1.5f, ECHOING_MADNESS_SHARE = 0.35f;
+    constexpr float DEATHLY_SILENCE = 1.5f, ECHOING_MADNESS_SHARE = 0.3f;
     constexpr int32 UNDERTOW_MS = 8000, LINGERING_MADNESS_MS = 6000;
     constexpr int32 RISING_PER_ENEMY_MS = 500, RISING_MOST_MS = 2500;
     constexpr Milliseconds ECHOING_MADNESS_DELAY = 2s;
@@ -3150,8 +3150,8 @@ namespace
     // it to every other enemy within 8 yards).
     constexpr uint32 ACOLYTE_MS = 20000, ACOLYTE_BOLT_MS = 1500, ACOLYTE_SAFETY_MS = 120000;
     constexpr std::size_t MAX_ACOLYTES = 6;
-    constexpr float ACOLYTE_BOLT_POWER = 0.08f, ACOLYTE_DOT_STEP = 0.10f, ACOLYTE_SERMON_POWER = 0.25f;
-    constexpr float RITES_POWER = 0.6f, RITES_SPLASH = 0.5f, RITES_RANGE = 8.0f, HOLLOW_RANGE = 40.0f;
+    constexpr float ACOLYTE_BOLT_POWER = 0.08f, ACOLYTE_DOT_STEP = 0.10f, ACOLYTE_SERMON_POWER = 0.27f;
+    constexpr float RITES_POWER = 0.55f, RITES_SPLASH = 0.5f, RITES_RANGE = 8.0f, HOLLOW_RANGE = 40.0f;
     constexpr std::size_t ACOLYTE_DOTS_MOST = 3;
     // Its options: Swelling Choir (8 acolytes), Zealots (a bolt every sec, 15 sec acolytes), Fervor (each acolyte's
     // bolts 4% more for each other acolyte), Twin Shadows (Mind Flay raises 2, their bolts 15% less), Haunted Ground
@@ -11806,9 +11806,9 @@ namespace
             player->AddAura(rank, enemy);
     }
 
-    // A Break: Psychic Shatter on the enemy (120% of Shadow spell power, Restless 50% more), half on every other
-    // enemy within 10 yards; its Whispers gone, Broken Mind, and Whispers leaping to those about it (5, Contagion 7
-    // within 15 yards). The Madness: Lingering Madness, Shadowy Apparitions, Echoing Madness.
+    // A Break: Psychic Shatter on the enemy (125% of Shadow spell power, Restless 20% more), 10% of it on every
+    // other enemy within 10 yards; its Whispers gone, Broken Mind, and Whispers leaping to those about it (3,
+    // Contagion 5 within 15 yards). The Madness: Lingering Madness, Shadowy Apparitions, Echoing Madness.
     void PsychicShatter(Player* player, Unit* enemy)
     {
         if (!Valid(player, enemy))
@@ -11817,8 +11817,7 @@ namespace
         float power = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST);
         float shatter = power * BREAK_POWER
             * (HasWhisperMarker(player, MOD_RESTLESS_WHISPERS) ? RESTLESS_SHATTER : 1.0f);
-        SetHeroStacks(player, enemy, SPELL_WHISPER, 0);
-        Lasting(player, enemy, SPELL_BROKEN_MIND, BROKEN_MIND_MS);
+        Lasting(player, enemy, SPELL_BROKEN_MIND, BROKEN_MIND_MS);       // before the strikes: no Break inside it
         std::vector<std::pair<ObjectGuid, float>> struck;
         struck.emplace_back(enemy->GetGUID(), shatter);
         for (Unit* other : EnemiesAround(player, enemy, BREAK_RANGE))
@@ -11833,8 +11832,12 @@ namespace
                     AddDot(player, victim, SPELL_LINGERING_MADNESS, amount * LINGERING_MADNESS_SHARE,
                         LINGERING_MADNESS_MS);
             }
+        // Its Whispers gone after the strikes (they took them).
         if (enemy->IsInWorld())
+        {
+            SetHeroStacks(player, enemy, SPELL_WHISPER, 0);
             enemy->CastSpell(enemy, SPELL_PSYCHIC_TIDE_LOOK, true);
+        }
         if (HasWhisperMarker(player, MOD_SHADOWY_APPARITIONS))
         {
             std::vector<Unit*> near = EnemiesAround(player, enemy, APPARITION_RANGE);
@@ -11852,7 +11855,7 @@ namespace
                         Strike(player, again, SPELL_ECHOING_MADNESS, amount * ECHOING_MADNESS_SHARE);
             }, ECHOING_MADNESS_DELAY);
         Trace(player, Acore::StringFormat("Psychic Shatter: {} struck", struck.size()));
-        // The leap (it may Break others in turn; Broken Minds never Break twice in 6 sec, so it ends).
+        // The leap (it may Break others in turn; Broken Minds never Break twice in 12 sec, so it ends).
         if (!Valid(player, enemy))
             return;
         bool contagion = HasWhisperMarker(player, MOD_CONTAGION);
@@ -11866,7 +11869,7 @@ namespace
     }
 
     // Mind Blast's Psychic Tide at the center: every enemy within 10 yards (Wide Tide 20) with the Hero's Whispers
-    // struck for 10% of their Shadow spell power a Whisper (the center 60% more), none spent; then 3 Whispers on each
+    // struck for 6% of their Shadow spell power a Whisper (the center double), none spent; then 3 Whispers on each
     // (Tide of Pain: 5, their Shadow Word: Pain renewed).
     void PsychicTide(Player* player, Unit* center)
     {
@@ -11915,8 +11918,9 @@ namespace
         float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * FINAL_PER_WHISPER
             * float(whispers) * (silence ? DEATHLY_SILENCE : 1.0f);
         bool breaks = silence && whispers >= WHISPERS_MOST && !target->HasAura(SPELL_BROKEN_MIND, player->GetGUID());
-        SetHeroStacks(player, target, SPELL_WHISPER, 0);
         Strike(player, target, SPELL_FINAL_WHISPER, amount);
+        if (target->IsInWorld())
+            SetHeroStacks(player, target, SPELL_WHISPER, 0);
         Trace(player, Acore::StringFormat("Final Whisper: {} spent", whispers));
         if (breaks && Valid(player, target))
             PsychicShatter(player, target);

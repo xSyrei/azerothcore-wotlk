@@ -652,7 +652,7 @@ utility or a tradeoff) take one pick each, from three.
   of combat and alive, every opener is readied; one not spent in the first 15 sec of combat is lost. Each is spent by
   its rune's first trigger in the pull: Penitent Flame, Holy Fire lights at full Fervor and absolves at once (the
   Fervor kept); the Exorcist, the first Exorcism hallows with full Sanctity; the Infernal Legion, the first call brings
-  4 more Wild Imps; the Hollow Congregation, Mind Flay calls 3 echoes; the Deathcaller, the first raise is 5 Wraiths;
+  4 more Wild Imps; the Hollow Congregation, Mind Flay raises 3 acolytes; the Deathcaller, the first raise is 5 Wraiths;
   Elune's Guardian, the first Starfire calls 3 owls (0.3 sec apart); the Hungering Rift, Shadow Bolt or Death Coil
   opens a Rift on an enemy without one (no Corruption needed) that lashes at once; the Thousand Whispers, the first
   Whisper lands 8; Astral Convergence, the first Starfire on an unlit enemy collides anyway. Soul Harvest has no flag:
@@ -671,11 +671,18 @@ utility or a tradeoff) take one pick each, from three.
   apart; Holy Shock's heal echoes too). Every echo heals the most injured ally near the vow (90894: 140% of power)
   and strikes the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`); Dawnfire (93292) took Frostfire
   Dawn's place.
-- **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay and Mind Blast). Mind Flay calls a **Hollow
-  Echo** (creature 910122) to the Hero's side for 10 sec, 3 at most: it follows them and flays their target (45% of a
-  tick); Mind Blast turns every echo on its target in a barrage (3 bolts, 60% of a tick each). Gathering (4), Lasting
-  Echoes (15 sec), Last Word; Unison, Dissonance, Accusation; Fervor (25% more while flaying), Shadow Mend (10% back
-  as healing, 90926), Swift Command (Mind Blast 0.5 sec sooner per echo).
+- **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay, Mind Blast, Shadow Word: Death; v2 "The
+  Congregation Grows", 2026-12-13). Mind Flay raises a **Hollow Acolyte** (creature 910122, `RaiseAcolyte`) for 20 sec,
+  6 at most: it follows the Hero and casts Hollow Bolt (90923) at their target every 1.5 sec in combat, 8% of Shadow
+  spell power, 10% more for each of their damage over time effects there (3 at most; `AcolyteBolt`). Mind Blast is the
+  **Sermon** (`HollowSermon`): each acolyte casts its own Mind Blast (90924, 27%) and its 20 sec start over. Shadow
+  Word: Death is **Last Rites** (`HollowRites`, from the Thousand Whispers' spell script's hit): every acolyte
+  sacrificed, detonating on the target (90925, 55%; half to every other enemy within 8 yards). Swelling Choir (8),
+  Zealots (1 sec bolts, 15 sec acolytes), Fervor (4% an acolyte), Twin Shadows (2 a Flay, 15% less), Haunted Ground;
+  Unison, Dissonance, Accusation, Litany (bolts 30% more for 6 sec), Procession (0.5 sec off Mind Blast an acolyte);
+  Last Word (half a detonation as one fades), Martyrdom (5% health an acolyte, 90926), Rising Again (2 newest spared),
+  Unholy Detonation, Void Communion (Mind Blast ready, next Flay raises 3). Controlled test: best 7,297 single, 12,052
+  pack (the plan's scale 1).
 - **The Rune of the Shattered Sun** (rune 31; Ranged DPS; Fireball and Frostbolt; its third rework, the Mage v3
   concepts). A sun turns over the Hero (`SunBegin`, `SunTick`): the first Fire or Frost spell raises it, then Dawn
   (90951) and Dusk (90958), 8 sec each, with a 2 sec Eclipse (93265) between; 6 sec out of combat it sets
@@ -919,8 +926,12 @@ utility or a tradeoff) take one pick each, from three.
     Incinerate and Shadow Bolt, Conflagrate collapses it), **Silver Aegis** (62; Priest healer; broken shields give
     Vigils, Penance spends them as a group shield), **Rising Dragon** (63; Monk; different strikes coil a jade dragon
     that Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments torn from the pack, eaten
-    for heals), **Thousand Whispers** (65; Priest; Whispers from Shadow Word: Pain and Mind Sear, broken by Mind Blast
-    or Shadow Word: Death as a Psychic Tide) and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
+    for heals), **Thousand Whispers** (65; Priest; v2 "Contagion of Madness", 2026-12-13: Whispers from Shadow Word:
+    Pain, Mind Flay and Mind Sear, each 3% more of the Hero's Shadow damage on that enemy (`WhisperTaken`); at 10 the
+    mind Breaks, Psychic Shatter 93924 and 3 Whispers leaping to those near, Broken Mind 93927 for 12 sec; Mind
+    Blast's Psychic Tide strikes with them and adds 3 to all around; Shadow Word: Death's Final Whisper 93926 spends
+    them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1)
+    and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
   - **The second batch's new runes** (67-83; spells 94000 + (rune id - 67) x 30, creatures 913000 + rune id x 10):
     **Magma Heart** (73; Shaman, Elemental, AoE; 94180 on): Chain Lightning and Lightning Bolt add Magma (94196, the

@@ -760,73 +760,50 @@ BUILT = {
         ],
     },
     30: {
-        'core': '**Mind Flay** calls a **Hollow Echo** for 10 sec (up to **3**): it follows you and channels Mind '
-                'Flay on your target for **45%** of yours, **5% more** for each of your damage over time effects '
-                'there. **Mind Blast** turns every echo on its target in a **barrage** of **3 bolts**, each 60% of '
-                'one second of your Mind Flay.',
-        'slots': ['Congregation', 'Sermon', 'Command'],
-        'asks': ['Where your echoes stand', 'How they answer Mind Blast', 'What else they do'],
+        'core': '**Mind Flay** raises a **Hollow Acolyte** for 20 sec (up to **6**): it casts **Hollow Bolt** at your '
+                'target every **1.5 sec**, **10% more** for each of your damage over time effects there. **Mind '
+                'Blast** leads their **Sermon**: each casts Mind Blast too and starts its 20 sec over. **Shadow Word: '
+                'Death** performs **Last Rites**: every acolyte detonates on the target.',
+        'slots': ['Congregation', 'Sermon', 'Rites'],
+        'asks': ['How your acolytes stand', 'How they answer Mind Blast', 'What Last Rites does'],
         'texts': [
-            'Your echoes keep following you, and their Mind Flay deals 15% more damage.',
-            'Your echoes stay where they were called instead of following you, reach enemies up to 50 yards away '
-            'instead of 40, and their Mind Flay deals 20% more damage.',
-            'Each echo stays on the enemy it was called for and follows it while it lives, and their Mind Flay deals '
-            '20% more damage.',
-            'Barrage bolts deal 20% more damage to an enemy with your Corruption.',
-            "An echo's Mind Flay on an enemy with your Moonfire also deals 10% of your spell power as Arcane damage, "
-            'once every 2 sec for each echo.',
-            'Your echoes fire their barrages together instead of one after another, and each bolt deals 20% more: 72% '
-            'of one second of your Mind Flay.',
-            "Mind Blast sends each echo's barrage at a different enemy with your Shadow Word: Pain, your target "
-            'first. Echoes left over fire at your target.',
-            "Instead of bolts, each echo screams in a line toward Mind Blast's target, hitting every enemy along it "
-            'for 90% of one second of your Mind Flay each.',
-            'Shadow Bolt turns your oldest echo on its target with a Shadow hit of 30% of your spell power, once '
-            'every 8 sec. It fires no barrage.',
-            "A Frostbolt on an echo's enemy makes that echo's next barrage hit one other enemy within 8 yards with "
-            'each bolt, for half damage.',
-            "As a Hollow Echo's 10 sec run out, it strikes its enemy for 3 seconds of its own Mind Flay at once.",
-            "Mind Blast moves your echoes beside their barrage's target, and the first bolt of each barrage deals 30% "
-            'more damage.',
-            "While you are moving, your echoes' Mind Flay deals 25% more damage.",
-            "While you channel Drain Soul on an echo's enemy, that echo's Mind Flay deals 20% more damage.",
-            'A barrage that finishes while your Renew is on you heals you for 90% of your spell power, once every 8 '
-            'sec.',
+            'Up to 8 acolytes stand at once instead of 6.',
+            'Your acolytes cast Hollow Bolt every 1 sec instead of 1.5, but last 15 sec instead of 20.',
+            "Each acolyte's Hollow Bolt deals 4% more damage for each other acolyte standing.",
+            'Mind Flay raises 2 acolytes instead of 1, but their Hollow Bolts deal 15% less damage.',
+            'Your acolytes stay where they were raised instead of following you, reach enemies 10 yards farther, and '
+            'their Hollow Bolts deal 20% more damage.',
+            'Your acolytes cast their Sermon all at once, and it deals 25% more damage.',
+            'Each acolyte casts its Sermon at a different enemy with your Shadow Word: Pain, your target first. '
+            'Acolytes left over cast at your target.',
+            'Instead of Mind Blast, each acolyte screams in a line through your target, hitting every enemy along it '
+            "for 80% of the Sermon's damage.",
+            "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 30% more damage.",
+            "Each acolyte in a Sermon takes 0.5 sec off Mind Blast's cooldown, up to 3 sec.",
+            "An acolyte whose time runs out detonates on its enemy for half of Last Rites' damage.",
+            'Last Rites heals you for 5% of your maximum health for each acolyte sacrificed.',
+            'Last Rites spares your 2 newest acolytes.',
+            'Last Rites deals its full damage to every other enemy within 12 yards instead of half within 8.',
+            "Last Rites finishes Mind Blast's cooldown, and your next Mind Flay raises 3 acolytes.",
         ],
         'abilities': [
-            'Follow',
+            'Eight',
+            'Faster',
+            'Fervor',
+            'Two',
             'Haunt',
-            'Possess',
-            'Corruption',
-            'Moonfire',
-            'Together',
+            'Unison',
             'Spread',
-            'Line',
-            'Shadow Bolt',
-            'Frostbolt',
-            'Fade',
-            'Procession',
-            'Witness',
-            'Drain Soul',
-            'Renew',
+            'Scream',
+            'Litany',
+            'Quicker',
+            'Last Word',
+            'Heal',
+            'Spare two',
+            'Wider',
+            'Communion',
         ],
-        'icons': [
-            'M8 4c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4ZM16 10c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4Z',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M13 2 4 14h7l-1 8 9-12h-7z',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M13 2 4 14h7l-1 8 9-12h-7z',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M4 20 20 4',
-            'M8 4c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4ZM16 10c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4Z',
-            'M8 4c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4ZM16 10c1.5 0 2 2 2 4s-1 3-2 3-2-1-2-3 .5-4 2-4Z',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M13 2 4 14h7l-1 8 9-12h-7z',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M4 20 20 4',
-        ],
+        'icons': [],
     },
     31: {
         'core': 'A **sun** turns over you: **Dawn** and **Dusk**, 8 sec each, with a 2 sec **Eclipse** between. '
@@ -2669,47 +2646,48 @@ BUILT.update({
         'icons': [],
     },
     65: {
-        'core': 'Each tick of **Shadow Word: Pain**, **Mind Sear** or **Mind Flay** adds a **Whisper** to the enemy '
-                '(up to **5**). **Mind Blast** or **Shadow Word: Death** unleashes a **Psychic Tide** that spends '
-                'them: every enemy within **10 yards** takes **16%** of your Shadow spell power per Whisper, and the '
-                "spell's target takes **60%** more.",
+        'core': 'Each tick of **Shadow Word: Pain**, **Mind Flay** or **Mind Sear** adds a **Whisper** (each: **3%** '
+                'more of your Shadow damage there). At **10** the mind **Breaks**: **Psychic Shatter** for **125%** '
+                'of your spell power, and **3 Whispers leap** to every enemy nearby. **Mind Blast** strikes with them '
+                'and adds **3** to all around; **Shadow Word: Death** spends them in a **Final Whisper**.',
         'slots': ['Whispers', 'Tide', 'Madness'],
-        'asks': ['What adds more Whispers', 'What the Tide does', 'What the Tide leaves behind'],
+        'asks': ['What adds or does more with Whispers', 'What the Tide does', 'What a Break does'],
         'texts': [
-            'Up to 8 Whispers gather on an enemy instead of 5.',
+            'Up to 15 Whispers gather on an enemy and it Breaks at 15 instead of 10. Psychic Shatter deals 20% more '
+            'damage.',
             'Each tick of your Vampiric Touch adds a Whisper to its target and to every enemy within 10 yards of it.',
             'Each tick of your Devouring Plague adds 2 Whispers to its target and deals 25% more damage.',
-            'The Tide leaves up to 2 Whispers on each enemy it hits instead of spending them all.',
             "Each Mind Sear tick also hits the enemy you channel it on for half that tick's damage, and adds a "
             'Whisper to it.',
-            'The Tide deals 30% more damage.',
-            'Enemies the Tide hits take 10% more Shadow damage from you for 8 sec.',
-            'A Tide from Shadow Word: Death counts every Whisper twice.',
+            'Each Whisper makes its enemy take 4% more of your Shadow damage instead of 3%.',
+            'The Psychic Tide deals 30% more damage.',
             "Each enemy the Tide hits takes 0.5 sec off Mind Blast's cooldown, up to 2.5 sec per Tide.",
-            'The Tide deals 15% more damage and puts a fresh Shadow Word: Pain on every enemy it hits.',
-            'Every enemy the Tide hits takes 40% of that damage again as Shadow damage over 6 sec.',
-            'Each enemy the Tide hits that had 3 or more Whispers sends a Shadowy Apparition at another enemy within '
-            '20 yards: 30% of your Shadow spell power as Shadow damage.',
-            'Each enemy the Tide hits without your Devouring Plague catches Devouring Madness: your Devouring '
-            "Plague's full damage over the same time. The Tide deals 20% more to enemies with either.",
-            'For 5 sec after a Tide, your Mind Sear deals 35% more damage.',
-            '2 sec after a Tide, it hits each enemy it hit again for 35% of the damage it dealt them.',
+            'The Tide puts a fresh Shadow Word: Pain on every enemy it reaches and adds 5 Whispers instead of 3.',
+            'Enemies the Tide reaches take 10% more Shadow damage from you for 8 sec.',
+            'The Tide reaches enemies within 20 yards of its target instead of 10.',
+            'A Break sends 5 Whispers leaping to each enemy within 15 yards instead of 3 within 10.',
+            'Every enemy Psychic Shatter hits takes 40% of that damage again as Shadow damage over 6 sec.',
+            'Each Break looses 3 Shadowy Apparitions at enemies within 20 yards, each dealing 30% of your Shadow '
+            'spell power.',
+            'The Final Whisper deals 50% more damage, and on a target with 10 or more Whispers it also Breaks its '
+            'mind.',
+            '2 sec after a Break, Psychic Shatter hits each enemy it hit again for 30% of its damage.',
         ],
         'abilities': [
-            'Eight',
+            'Fifteen',
             'Vampiric Touch',
             'Devouring Plague',
-            'Two left',
             'Mind Sear',
+            'Insidious',
             'Stronger',
+            'Rising',
+            'Pain',
             'Weakened',
-            'Shadow Word: Death',
-            'Mind Blast',
-            'Shadow Word: Pain',
+            'Wider',
+            'Contagion',
             'Over time',
             'Apparitions',
-            'Devouring Plague',
-            'Mind Sear',
+            'Silence',
             'Echo',
         ],
         'icons': [],

@@ -510,77 +510,71 @@ EmberforgeRunesCatalog = {
     },
     { id = 30,
       name = "Rune of the Hollow Congregation",
-      role = "Ranged DPS (Mind Flay, Mind Blast)",
+      role = "Ranged DPS (Mind Flay, Mind Blast, Shadow Word: Death)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HollowCongregation",
-      keywords = "priest shadow mind flay echoes spirits corruption moonfire shadow bolt frostbolt drain soul renew " ..
-          "dot patch",
-      slots = { "Congregation", "Sermon", "Command" },
+      keywords = "priest shadow mind flay mind blast shadow word: death acolytes congregation sermon last rites " ..
+          "summon pets dot",
+      slots = { "Congregation", "Sermon", "Rites" },
       builtFrom = "Mind Flay",
-      spentWith = "Mind Blast",
-      resource = "Hollow Echoes, up to 3",
-      core = "Mind Flay calls a Hollow Echo, a shadow of yourself, for 10 sec (up to 3 at once; a fourth replaces " ..
-          "the oldest). It follows you and channels its own Mind Flay on your target (else the enemy it was called " ..
-          "for, else the nearest within 40 yards). Each second it deals 45% of one second of your Mind Flay, plus " ..
-          "5% more for each of your damage over time effects on that enemy (up to 5). Mind Blast turns every echo " ..
-          "on Mind Blast's target: each fires a barrage of 3 shadow bolts, 0.4 sec apart, each 60% of one second of " ..
-          "your Mind Flay. A barrage that ends on an enemy with your Shadow Word: Pain leaves a shadowy patch there " ..
-          "for 4 sec, dealing 18% of your spell power each second to every enemy in it. The first bolt of each " ..
-          "barrage also strikes another enemy with your Corruption within 8 yards for half. " ..
-          "Opener: after 3 sec out of combat, your first Mind Flay of the next pull calls 3 Hollow Echoes at " ..
-          "once. An opener not used in the first 15 sec of the pull is lost.",
-      loop = "Mind Flay to call your echoes, then Mind Blast to turn their barrages on your target.",
+      spentWith = "Mind Blast and Shadow Word: Death",
+      resource = "Hollow Acolytes, up to 6",
+      core = "Mind Flay raises a Hollow Acolyte, a hollowed shadow of yourself, for 20 sec (up to 6 at once; a " ..
+          "seventh takes the oldest's place). It follows you and casts Hollow Bolt at your target every 1.5 sec " ..
+          "while you are in combat: 8% of your Shadow spell power, 10% more for each of your damage over time " ..
+          "effects on that enemy (up to 3). Mind Blast leads their Sermon: each acolyte casts its own Mind Blast " ..
+          "at your target, one after another, for 27% of your Shadow spell power, and its 20 sec start over. " ..
+          "Shadow Word: Death performs Last Rites: every acolyte is sacrificed, each detonating on the target for " ..
+          "55% of your Shadow spell power and half of that on every other enemy within 8 yards. " ..
+          "Opener: after 3 sec out of combat, your first Mind Flay of the next pull raises 3 acolytes at once. An " ..
+          "opener not used in the first 15 sec of the pull is lost.",
+      loop = "Keep your damage over time up, Mind Flay to raise acolytes, Mind Blast on cooldown to keep them, then " ..
+          "Shadow Word: Death to sacrifice a full congregation.",
       mods = {
-        { name = "Following Shadows",
-          text = "Your echoes keep following you, and their Mind Flay deals 15% more damage." },
+        { name = "Swelling Choir",
+          text = "Up to 8 acolytes stand at once instead of 6." },
+        { name = "Zealots",
+          text = "Your acolytes cast Hollow Bolt every 1 sec instead of 1.5, but last 15 sec instead of 20." },
+        { name = "Fervor",
+          text = "Each acolyte's Hollow Bolt deals 4% more damage for each other acolyte standing." },
+        { name = "Twin Shadows",
+          text = "Mind Flay raises 2 acolytes instead of 1, but their Hollow Bolts deal 15% less damage." },
         { name = "Haunted Ground",
-          text = "Your echoes stay where they were called instead of following you, reach enemies up to 50 yards " ..
-              "away instead of 40, and their Mind Flay deals 20% more damage." },
-        { name = "Possession",
-          text = "Each echo stays on the enemy it was called for and follows it while it lives, and their Mind Flay " ..
-              "deals 20% more damage." },
-        { name = "Plague Sermon",
-          text = "Barrage bolts deal 20% more damage to an enemy with your Corruption." },
-        { name = "Moonlit Congregation",
-          text = "An echo's Mind Flay on an enemy with your Moonfire also deals 10% of your spell power as Arcane " ..
-              "damage, once every 2 sec for each echo." },
+          text = "Your acolytes stay where they were raised instead of following you, reach enemies 10 yards " ..
+              "farther, and their Hollow Bolts deal 20% more damage." },
         { name = "Unison",
-          text = "Your echoes fire their barrages together instead of one after another, and each bolt deals 20% " ..
-              "more: 72% of one second of your Mind Flay." },
+          text = "Your acolytes cast their Sermon all at once, and it deals 25% more damage." },
         { name = "Dissonance",
-          text = "Mind Blast sends each echo's barrage at a different enemy with your Shadow Word: Pain, your " ..
-              "target first. Echoes left over fire at your target." },
+          text = "Each acolyte casts its Sermon at a different enemy with your Shadow Word: Pain, your target " ..
+              "first. Acolytes left over cast at your target." },
         { name = "Accusation",
-          text = "Instead of bolts, each echo screams in a line toward Mind Blast's target, hitting every enemy " ..
-              "along it for 90% of one second of your Mind Flay each." },
-        { name = "Devouring Command",
-          text = "Shadow Bolt turns your oldest echo on its target with a Shadow hit of 30% of your spell power, " ..
-              "once every 8 sec. It fires no barrage." },
-        { name = "Frostbound Sermon",
-          text = "A Frostbolt on an echo's enemy makes that echo's next barrage hit one other enemy within 8 yards " ..
-              "with each bolt, for half damage." },
-        { name = "Last Word",
-          text = "As a Hollow Echo's 10 sec run out, it strikes its enemy for 3 seconds of its own Mind Flay at " ..
-              "once." },
+          text = "Instead of Mind Blast, each acolyte screams in a line through your target, hitting every enemy " ..
+              "along it for 80% of the Sermon's damage." },
+        { name = "Litany",
+          text = "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 30% more damage." },
         { name = "Procession",
-          text = "Mind Blast moves your echoes beside their barrage's target, and the first bolt of each barrage " ..
-              "deals 30% more damage." },
-        { name = "Silent Witness",
-          text = "While you are moving, your echoes' Mind Flay deals 25% more damage." },
-        { name = "Feeding the Void",
-          text = "While you channel Drain Soul on an echo's enemy, that echo's Mind Flay deals 20% more damage." },
-        { name = "Renewed Witness",
-          text = "A barrage that finishes while your Renew is on you heals you for 90% of your spell power, once " ..
-              "every 8 sec." },
+          text = "Each acolyte in a Sermon takes 0.5 sec off Mind Blast's cooldown, up to 3 sec." },
+        { name = "Last Word",
+          text = "An acolyte whose time runs out detonates on its enemy for half of Last Rites' damage." },
+        { name = "Martyrdom",
+          text = "Last Rites heals you for 5% of your maximum health for each acolyte sacrificed." },
+        { name = "Rising Again",
+          text = "Last Rites spares your 2 newest acolytes." },
+        { name = "Unholy Detonation",
+          text = "Last Rites deals its full damage to every other enemy within 12 yards instead of half within 8." },
+        { name = "Void Communion",
+          text = "Last Rites finishes Mind Blast's cooldown, and your next Mind Flay raises 3 acolytes." },
       },
       builds = {
-        { name = "The Choir", mods = { "Following Shadows", "Unison", "Procession" },
-          text = "Echoes stay at your side, fire together, then gather beside the target for a stronger first bolt." },
-        { name = "The Plague of Whispers", mods = { "Possession", "Dissonance", "Silent Witness" },
-          text = "Echoes stick to their own enemies and spread their barrages over everything with your Shadow " ..
-              "Word: Pain." },
-        { name = "The Last Rites", mods = { "Haunted Ground", "Accusation", "Last Word" },
-          text = "Echoes hold their ground, scream through lines of enemies, and strike once more as they fade." },
+        { name = "The Zealous Choir", mods = { "Zealots", "Litany", "Rising Again" },
+          text = "Fast-casting acolytes, a Sermon that makes their bolts hit harder, and Last Rites that keeps " ..
+              "your newest two." },
+        { name = "The Great Congregation", mods = { "Swelling Choir", "Unison", "Void Communion" },
+          text = "Eight acolytes, a Sermon all at once, and Last Rites that readies Mind Blast and raises three " ..
+              "more." },
+        { name = "The Last Rites", mods = { "Twin Shadows", "Accusation", "Unholy Detonation" },
+          text = "Raise acolytes two at a time, scream through lines of enemies, and sacrifice them to blast the " ..
+              "whole pack." },
       },
     },
     { id = 31,
@@ -3171,67 +3165,70 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ThousandWhispers",
       keywords = "priest shadow shadow word: pain mind sear mind blast mind flay shadow word: death vampiric touch " ..
-          "devouring plague whispers psychic tide madness aoe thousand whispers",
+          "devouring plague whispers psychic tide shatter break madness contagion aoe thousand whispers",
       slots = { "Whispers", "Tide", "Madness" },
-      builtFrom = "Shadow Word: Pain and Mind Sear ticks",
-      spentWith = "Mind Blast or Shadow Word: Death",
-      resource = "Whispers, up to 5 an enemy",
-      core = "Each tick of your Shadow Word: Pain (each time it deals its damage over time) adds a Whisper to that " ..
-          "enemy: a mark of yours, up to 5 on an enemy, fading 20 sec after the last one was added. Each tick of " ..
-          "Mind Sear adds a Whisper to every enemy it hits and puts your Shadow Word: Pain on those without it; " ..
-          "each tick of Mind Flay adds one to its target. Mind Blast unleashes a Psychic Tide at its target: every " ..
-          "enemy within 10 yards of it that carries your Whispers takes 16% of your Shadow spell power as Shadow " ..
-          "damage for each Whisper, and Mind Blast's target takes 60% more. The Tide spends those Whispers. Shadow " ..
-          "Word: Death unleashes the Tide too. " ..
-          "Opener: after 3 sec out of combat, the first Whisper you add in the next pull adds 8 instead. An " ..
+      builtFrom = "Shadow Word: Pain, Mind Flay and Mind Sear ticks",
+      spentWith = "Breaks, Mind Blast and Shadow Word: Death",
+      resource = "Whispers, up to 10 an enemy",
+      core = "Each tick of your Shadow Word: Pain, Mind Flay or Mind Sear adds a Whisper to the enemy it hits " ..
+          "(Mind Sear also puts your Shadow Word: Pain on those without it). Each Whisper makes that enemy take 3% " ..
+          "more of your Shadow damage. At 10 Whispers its mind Breaks: Psychic Shatter deals 125% of your Shadow " ..
+          "spell power to it and 10% of that to every other enemy within 10 yards, its Whispers are spent, and 3 " ..
+          "Whispers leap to each enemy within 10 yards (which can Break them in turn). A Broken mind cannot Break " ..
+          "again for 12 sec. Mind Blast unleashes a Psychic Tide: every enemy within 10 yards of its target takes " ..
+          "6% of your Shadow spell power for each Whisper on it (its target double), then gains 3 Whispers. Shadow " ..
+          "Word: Death speaks the Final Whisper: every Whisper on its target is spent for 35% of your Shadow spell " ..
+          "power each. " ..
+          "Opener: after 3 sec out of combat, the first Whispers you add in the next pull add 8 instead. An " ..
           "opener not used in the first 15 sec of the pull is lost.",
-      loop = "Shadow Word: Pain on your target, Mind Sear into packs, then Mind Blast and Shadow Word: Death on " ..
-          "cooldown.",
+      loop = "Shadow Word: Pain and Mind Flay on your target (Mind Sear into packs), Mind Blast on cooldown to " ..
+          "spread Whispers and set off chains of Breaks, Shadow Word: Death on a heavily whispered target.",
       mods = {
         { name = "Restless Whispers",
-          text = "Up to 8 Whispers gather on an enemy instead of 5." },
+          text = "Up to 15 Whispers gather on an enemy and it Breaks at 15 instead of 10. Psychic Shatter deals 20% " ..
+              "more damage." },
         { name = "Vampiric Whispers",
           text = "Each tick of your Vampiric Touch adds a Whisper to its target and to every enemy within 10 yards " ..
               "of it." },
         { name = "Plague Whispers",
           text = "Each tick of your Devouring Plague adds 2 Whispers to its target and deals 25% more damage." },
-        { name = "Echoing Whispers",
-          text = "The Tide leaves up to 2 Whispers on each enemy it hits instead of spending them all." },
         { name = "Searing Whispers",
           text = "Each Mind Sear tick also hits the enemy you channel it on for half that tick's damage, and adds a " ..
               "Whisper to it." },
+        { name = "Insidious Whispers",
+          text = "Each Whisper makes its enemy take 4% more of your Shadow damage instead of 3%." },
         { name = "Crashing Tide",
-          text = "The Tide deals 30% more damage." },
-        { name = "Undertow",
-          text = "Enemies the Tide hits take 10% more Shadow damage from you for 8 sec." },
-        { name = "Deathly Tide",
-          text = "A Tide from Shadow Word: Death counts every Whisper twice." },
+          text = "The Psychic Tide deals 30% more damage." },
         { name = "Rising Tide",
           text = "Each enemy the Tide hits takes 0.5 sec off Mind Blast's cooldown, up to 2.5 sec per Tide." },
         { name = "Tide of Pain",
-          text = "The Tide deals 15% more damage and puts a fresh Shadow Word: Pain on every enemy it hits." },
+          text = "The Tide puts a fresh Shadow Word: Pain on every enemy it reaches and adds 5 Whispers instead " ..
+              "of 3." },
+        { name = "Undertow",
+          text = "Enemies the Tide reaches take 10% more Shadow damage from you for 8 sec." },
+        { name = "Wide Tide",
+          text = "The Tide reaches enemies within 20 yards of its target instead of 10." },
+        { name = "Contagion",
+          text = "A Break sends 5 Whispers leaping to each enemy within 15 yards instead of 3 within 10." },
         { name = "Lingering Madness",
-          text = "Every enemy the Tide hits takes 40% of that damage again as Shadow damage over 6 sec." },
+          text = "Every enemy Psychic Shatter hits takes 40% of that damage again as Shadow damage over 6 sec." },
         { name = "Shadowy Apparitions",
-          text = "Each enemy the Tide hits that had 3 or more Whispers sends a Shadowy Apparition at another enemy " ..
-              "within 20 yards: 30% of your Shadow spell power as Shadow damage." },
-        { name = "Devouring Madness",
-          text = "Each enemy the Tide hits without your Devouring Plague catches Devouring Madness: your Devouring " ..
-              "Plague's full damage over the same time. The Tide deals 20% more to enemies with either." },
-        { name = "Searing Madness",
-          text = "For 5 sec after a Tide, your Mind Sear deals 35% more damage." },
-        { name = "Echoing Tide",
-          text = "2 sec after a Tide, it hits each enemy it hit again for 35% of the damage it dealt them." },
+          text = "Each Break looses 3 Shadowy Apparitions at enemies within 20 yards, each dealing 30% of your " ..
+              "Shadow spell power." },
+        { name = "Deathly Silence",
+          text = "The Final Whisper deals 50% more damage, and on a target with 10 or more Whispers it also Breaks " ..
+              "its mind." },
+        { name = "Echoing Madness",
+          text = "2 sec after a Break, Psychic Shatter hits each enemy it hit again for 30% of its damage." },
       },
       builds = {
-        { name = "The Choir", mods = { "Restless Whispers", "Tide of Pain", "Devouring Madness" },
-          text = "Stack up to 8 Whispers on every enemy, and let each Tide spread your Shadow Word: Pain and " ..
-              "Devouring Plague." },
-        { name = "The Undertow", mods = { "Searing Whispers", "Undertow", "Searing Madness" },
-          text = "Channel Mind Sear on packs; each Tide makes your Shadow damage and the next 5 sec of Mind Sear " ..
-              "hit harder." },
-        { name = "The Echoing Mind", mods = { "Echoing Whispers", "Crashing Tide", "Echoing Tide" },
-          text = "Every Tide hits harder, strikes again 2 sec later, and leaves Whispers behind for the next one." },
+        { name = "The Contagion", mods = { "Restless Whispers", "Undertow", "Contagion" },
+          text = "Bigger Breaks that throw 5 Whispers at everything nearby, chaining through the whole pack." },
+        { name = "The Silence", mods = { "Insidious Whispers", "Undertow", "Deathly Silence" },
+          text = "Single target: every Whisper hurts more, and Shadow Word: Death cashes them in and Breaks the " ..
+              "mind." },
+        { name = "The Echoing Mind", mods = { "Vampiric Whispers", "Crashing Tide", "Echoing Madness" },
+          text = "Vampiric Touch whispers to the whole pack, the Tide hits harder, and every Break strikes twice." },
       },
     },
     { id = 66,

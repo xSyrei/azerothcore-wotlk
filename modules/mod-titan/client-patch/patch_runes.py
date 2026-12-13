@@ -68,8 +68,8 @@ The five after them (their own concept docs), each with its markers 20 on from i
   ground 90863, Aftershock 90864, Second Wind 90865;
 - the Dawnbound Crusader, 90890: the first draft's Dawn Vow 90891 (on the ally 90892; unlearned), the echo's heal
   and damage 90894-90895, their looks 90896-90897, Sunburst's 90898, Sacred Ground 90899, Radiant Ward 90900;
-- the Hollow Congregation, 90920: the echo's look 90921, Hollow Flay 90922, the barrage's bolt 90923, Accusation
-  90924, Last Word 90925, Shadow Mend 90926;
+- the Hollow Congregation, 90920: the acolyte's look 90921, (Hollow Flay 90922, retired), Hollow Bolt 90923, Sermon
+  90924, Last Rites 90925, Martyrdom 90926;
 - the Shattered Sun, 90950 (its third rework): Dawn 90951, Shatter 90953 and its looks 90954 and 90956, Sear
   90955, Burning Ice's ground 90957, Dusk 90958; Eclipse and the options' spells 93265-93273;
 - the Spectral Blade, 90980: Phantom Strike 90981, Open Wound 90983 and its tick 90984, Vanishing Act 90985, Marked
@@ -733,10 +733,12 @@ SPELLS += [
      'clear': [2, 3]},
 
     buff(90920, 'Rune of the Hollow Congregation', HOLLOW_ICON,
-         'Mind Flay calls a Hollow Echo to your side for 10 sec (3 at most): it follows you and channels Mind Flay on '
-         'your target. Mind Blast turns every echo on its target in a barrage of 3 bolts.',
+         'Mind Flay raises a Hollow Acolyte for 20 sec (6 at most): it follows you and casts Hollow Bolt at your '
+         'target every 1.5 sec, 10% more for each of your damage over time effects there. Mind Blast leads their '
+         'Sermon: each acolyte casts Mind Blast too and starts its 20 sec over. Shadow Word: Death performs Last '
+         'Rites: every acolyte is sacrificed, detonating on the target and half of it on enemies within 8 yards.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**shown(90921, 'Hollow Echo', 'Spell_Shadow_Shadowform', '', DURATION_INFINITE, key='HollowEcho',
+    {**shown(90921, 'Hollow Acolyte', 'Spell_Shadow_Shadowform', '', DURATION_INFINITE, key='HollowEcho',
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**HIDDEN, 'DurationIndex': DURATION_INFINITE}},
     {
@@ -748,12 +750,12 @@ SPELLS += [
                         'TargetA': TARGET_UNIT_TARGET_ENEMY}},
         'clear': [2, 3],
     },
-    # The barrage's bolt: Shadow Bolt's, flying.
-    {**strike(90923, 'Hollow Barrage', 'Spell_Shadow_UnholyFrenzy', SHADOW, VISUAL_SHADOW_BOLT),
+    # The acolytes' bolt: Shadow Bolt's, flying.
+    {**strike(90923, 'Hollow Bolt', 'Spell_Shadow_UnholyFrenzy', SHADOW, VISUAL_SHADOW_BOLT),
      'copy': SHADOW_BOLT},
-    strike(90924, 'Accusation', 'Spell_Shadow_PsychicScream', SHADOW, VISUAL_MIND_BLAST),
-    strike(90925, 'Last Word', 'Spell_Shadow_DemonicFortitude', SHADOW, VISUAL_MIND_BLAST),
-    {**heal(90926, 'Renewed Witness', 'Spell_Shadow_SiphonMana', 'Your Hollow Echoes mend you.'),
+    strike(90924, 'Sermon', 'Spell_Shadow_UnholyFrenzy', SHADOW, VISUAL_MIND_BLAST),
+    strike(90925, 'Last Rites', 'Spell_Shadow_DemonicFortitude', SHADOW, VISUAL_MIND_BLAST),
+    {**heal(90926, 'Martyrdom', 'Spell_Shadow_SiphonMana', 'Your sacrificed acolytes mend you.'),
      'set': {**HEAL_SET, 'SchoolMask': SHADOW, 'AttributesEx2': 0, 'SpellVisual': 0}},
 
     buff(90950, 'Rune of the Shattered Sun', SUN_ICON,
@@ -2110,10 +2112,9 @@ EXTENDED_MODIFIERS = [
     (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Flame Shock Claws', 'Frozen Embers'),
                           ('Ember Rush', 'Smoldering Bite', 'Firestorm Pounce', 'Phoenix Claws', 'Wildfire Swipe'),
                           ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Healing Flame', 'Burning Rake')]),
-    (91770, HOLLOW_ICON, [('Following Shadows', 'Haunted Ground', 'Possession', 'Plague Sermon',
-                           'Moonlit Congregation'),
-                          ('Unison', 'Dissonance', 'Accusation', 'Devouring Command', 'Frostbound Sermon'),
-                          ('Last Word', 'Procession', 'Silent Witness', 'Feeding the Void', 'Renewed Witness')]),
+    (91770, HOLLOW_ICON, [('Swelling Choir', 'Zealots', 'Fervor', 'Twin Shadows', 'Haunted Ground'),
+                          ('Unison', 'Dissonance', 'Accusation', 'Litany', 'Procession'),
+                          ('Last Word', 'Martyrdom', 'Rising Again', 'Unholy Detonation', 'Void Communion')]),
 ]
 SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                 hidden=True)
@@ -3310,11 +3311,11 @@ EXTENDED_MODIFIERS_REWORK = [
                              ('Deep Reliquary', 'Ripened Souls', 'Soul Ward', 'Demonic Reliquary',
                               'Blurred Reliquary'),
                              ('Gorge', 'Lingering Feast', 'Volatile Souls', 'Bulwark of Souls', 'Spiked Feast')]),
-    (93901, WHISPERS_ICON, [('Restless Whispers', 'Vampiric Whispers', 'Plague Whispers', 'Echoing Whispers',
-                             'Searing Whispers'),
-                            ('Crashing Tide', 'Undertow', 'Deathly Tide', 'Rising Tide', 'Tide of Pain'),
-                            ('Lingering Madness', 'Shadowy Apparitions', 'Devouring Madness', 'Searing Madness',
-                             'Echoing Tide')]),
+    (93901, WHISPERS_ICON, [('Restless Whispers', 'Vampiric Whispers', 'Plague Whispers', 'Searing Whispers',
+                             'Insidious Whispers'),
+                            ('Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'),
+                            ('Contagion', 'Lingering Madness', 'Shadowy Apparitions', 'Deathly Silence',
+                             'Echoing Madness')]),
     (93931, SERAPH_ICON, [('Searing Halo', 'Circle of Radiance', 'Verdant Radiance', 'Mending Feathers',
                            'Swift Ascent'),
                           ('Wide Wings', 'Ancestral Seraph', 'Renewing Blessing', 'Verdant Wings', 'Radiant Presence'),
@@ -3413,26 +3414,27 @@ SPELLS += [
             {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -5, ALL_SCHOOLS)})},
     # The Thousand Whispers.
     {**buff(93900, 'Rune of the Thousand Whispers', WHISPERS_ICON,
-            'Each tick of your Shadow Word: Pain, Mind Sear or Mind Flay adds a Whisper to the enemy (up to 5). Mind '
-            'Blast or Shadow Word: Death unleashes a Psychic Tide that spends them: 16% of your Shadow spell power '
-            'per Whisper to every enemy within 10 yards.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
-    harmful(93916, 'Whisper', 'Spell_Shadow_MindShear', 'Whispers gather here; Mind Blast unleashes them.',
+            'Each tick of your Shadow Word: Pain, Mind Sear or Mind Flay adds a Whisper to the enemy; each makes it '
+            'take 3% more of your Shadow damage. At 10 its mind Breaks: Psychic Shatter deals 125% of your Shadow '
+            'spell power and 3 Whispers leap to each enemy within 10 yards. Mind Blast '
+            'strikes with their Whispers and adds 3 to every enemy within 10 yards; Shadow Word: Death spends them '
+            'all in a Final Whisper.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
+    harmful(93916, 'Whisper', 'Spell_Shadow_MindShear',
+            'Takes 3% more Shadow damage from its priest for each Whisper. At 10 the mind Breaks.',
             DURATION_20S, aura(AURA_DUMMY, 1, 0), SHADOW),
     strike(93917, 'Psychic Tide', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
     look(93918, 'Psychic Tide', 'Spell_Shadow_PsychicScream', 247),
     dot(93919, 'Lingering Madness', 'Spell_Shadow_UnholyFrenzy', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(93920, 'Lingering Madness', 'Spell_Shadow_UnholyFrenzy', SHADOW),
     missile(93921, 'Shadowy Apparition', 'Spell_Shadow_Dispersion', SHADOW, 64, 20.0),
-    strike(93922, 'Echoing Tide', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
+    strike(93922, 'Echoing Madness', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
     harmful(93923, 'Undertow', 'Spell_Shadow_ShadowWordPain', 'Takes 10% more Shadow damage from its priest.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
-    {**buff(93924, 'Searing Madness', 'Spell_Shadow_MindShear', 'Mind Sear deals 35% more damage.', DURATION_5S,
-            {1: aura(AURA_DUMMY, 1, 0)})},
+    strike(93924, 'Psychic Shatter', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
     strike(93925, 'Mind Sear', 'Spell_Shadow_MindShear', SHADOW, 12121),
-    # Devouring Madness: the Hero's Devouring Plague as the rune's own (the core keeps theirs on one enemy).
-    dot(93926, 'Devouring Madness', 'Spell_Shadow_BlackPlague', SHADOW, DURATION_20S,
-        'Shadow damage every second.'),
-    strike(93927, 'Devouring Madness', 'Spell_Shadow_BlackPlague', SHADOW),
+    strike(93926, 'Final Whisper', 'Spell_Shadow_DemonicFortitude', SHADOW, VISUAL_MIND_BLAST),
+    harmful(93927, 'Broken Mind', 'Spell_Shadow_PsychicScream', 'Its mind cannot Break again yet.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0), SHADOW),
     # The Seraphic Form.
     {**buff(93930, 'Rune of the Seraphic Form', SERAPH_ICON,
             'Your healing is 15% more effective. Your critical heals spill onto nearby allies and give Radiance (up '
@@ -3471,8 +3473,8 @@ for _spell in SPELLS:
     _procs = {93750: PROC_TAKEN_HITS, 93780: PROC_DONE_MAGIC_SPELL_NEGATIVE, 93930: PROC_DONE_HEALS}.get(_id)
     if _procs:
         _spell['set'] = {**_spell['set'], 'ProcFlags': _procs, 'ProcChance': 101}
-    if _id in (93796, 93916):                       # a stack a Cinder (Deep Pyre 8), a Whisper (Restless 8)
-        _spell['set'] = {**_spell['set'], 'StackAmount': 8}
+    if _id in (93796, 93916):                       # a stack a Cinder (Deep Pyre 8), a Whisper (Restless 15)
+        _spell['set'] = {**_spell['set'], 'StackAmount': 8 if _id == 93796 else 15}
     if _id == 93891:                                # Lingering Feast: 3 ticks over 6 sec
         _spell['effects'][1]['Amplitude'] = 2000
     # The rune's own heals that never crit (Wings, the Blessing, Divine Presence and the Flare roll their own),
@@ -3488,9 +3490,9 @@ for _spell in SPELLS:
 for _visual, _ids in ((46, (93796,)), (10379, (93801,)), (10895, (93826,)), (11956, (93767, 93772)),
                       (784, (93827,)), (3077, (93770, 93829, 93830, 93887, 93948, 93950, 93955)),
                       (12114, (93949, 93951, 93952, 93956)), (7880, (93957,)), (8253, (93947,)),
-                      (3582, (93916,)), (8629, (93919,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805, 93924)),
+                      (3582, (93916,)), (8629, (93919,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805)),
                       (17046, (93886,)), (343, (93889, 93890, 93892)), (32, (93891,)), (299, (93769,)),
-                      (5620, (93766,)), (346, (93926,))):
+                      (5620, (93766,))):
     for _spell in SPELLS:
         if _spell['id'] in _ids:
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}

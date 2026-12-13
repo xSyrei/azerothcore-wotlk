@@ -2,12 +2,33 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Hollow Congregation and Thousand Whispers reworked
+
+Both Shadow Priest runes are rebuilt from the ground up, with 15 new options each. Their picks are cleared: choose
+again.
+
+- **Hollow Congregation: The Congregation Grows.** Mind Flay raises a **Hollow Acolyte** for 20 sec, up to 6 at
+  once. Each follows you and casts Hollow Bolt at your target every 1.5 sec, 10% stronger for each of your damage over
+  time effects on it. **Mind Blast** leads their **Sermon**: every acolyte casts Mind Blast too and its time starts
+  over. **Shadow Word: Death** performs **Last Rites**: every acolyte is sacrificed and detonates on the target,
+  splashing the enemies around it. Options include Swelling Choir (8 acolytes), Zealots, Twin Shadows, Unison,
+  Accusation, Litany, Last Word, Rising Again, Unholy Detonation and Void Communion.
+- **Thousand Whispers: Contagion of Madness.** Shadow Word: Pain, Mind Flay and Mind Sear ticks add Whispers, now up
+  to **10**, and each makes the enemy take **3% more** of your Shadow damage. At 10 its mind **Breaks**: Psychic
+  Shatter hits it hard and **Whispers leap** to every enemy nearby, which can set off chains of Breaks through a pack.
+  **Mind Blast** strikes with the Whispers on everything near its target and adds 3 more to each. **Shadow Word:
+  Death** speaks the **Final Whisper**, spending every Whisper on its target in one blow. Options include Restless
+  Whispers (15), Insidious Whispers, Crashing Tide, Wide Tide, Contagion, Shadowy Apparitions, Deathly Silence and
+  Echoing Madness.
+
 ## 2026-12-13: Fel Tempest and Tempest of Steel buffs
 
 - **Fel Tempest:** a storm now grows with every strike it lands, not only with each different enemy it hits
   (20% more each, up to 100%; whichever count is higher). On a single target the storms used to stay at +20%; now
   they ramp to full strength. Gathering Storm triggers once a storm is at full strength, either way.
 - **Tempest of Steel:** Steel Cyclones cut for 60% of your attack power (was 34%).
+- **Fel Tempest** also hits harder across the board: an old balance setting held the rune's own damage at 28%. It
+  is now 55%, and Blade Dance is no longer reduced by 30% while the rune is bound.
 
 ## 2026-12-13: Enchanting Firepit gear
 

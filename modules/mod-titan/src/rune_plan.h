@@ -30,11 +30,11 @@ namespace RunePlan
         { 91430, Role(0), 0.43f, 2.0f, 1.5f },   // Ember's Wrath
         { 93425, Role(1), 0.748f, 0.732f, 1.0f },   // Evergrove
         { 94390, Role(0), 0.57f, 2.0f, 1.0f },   // Fel Barrage
-        { 94120, Role(0), 0.28f, 0.7f, 1.0f },   // Fel Tempest
+        { 94120, Role(0), 0.55f, 1.0f, 1.0f },   // Fel Tempest
         { 93630, Role(0), 0.673f, 2.0f, 1.5f },   // Festering Host
         { 93720, Role(0), 1.2f, 1.28f, 1.08f },   // Final Verdict
         { 91280, Role(1), 0.66f, 1.34f, 1.0f },   // Guiding Light
-        { 90920, Role(0), 0.56f, 1.02f, 1.02f },   // Hollow Congregation
+        { 90920, Role(0), 1.0f, 1.0f, 1.0f },   // Hollow Congregation
         { 93325, Role(0), 0.905f, 2.0f, 1.5f },   // Howling North
         { 93450, Role(2), 1.175f, 1.0f, 1.0f },   // Iron Reckoning
         { 94030, Role(0), 0.337f, 2.0f, 1.5f },   // Nightmantle
@@ -67,7 +67,7 @@ namespace RunePlan
         { 93930, Role(1), 1.029f, 0.796f, 1.0f },   // The Seraphic Form
         { 93810, Role(1), 0.327f, 0.985f, 1.025f },   // The Silver Aegis
         { 94330, Role(0), 0.47f, 1.32f, 1.0f },   // The Thornstorm
-        { 93900, Role(0), 0.88f, 0.7f, 1.0f },   // The Thousand Whispers
+        { 93900, Role(0), 1.0f, 1.0f, 1.0f },   // The Thousand Whispers
         { 93360, Role(0), 1.1f, 1.607f, 1.215f },   // Trueshot
         { 91340, Role(2), 0.71f, 1.0f, 1.0f },   // Ursoc's Champion
         { 94000, Role(0), 0.735f, 1.904f, 1.325f },   // Venomweaver
