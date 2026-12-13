@@ -18,6 +18,7 @@
 #include "dungeon_scaling.h"
 #include "heroic_dungeons.h"
 #include "firepit.h"
+#include "onyxia_raid.h"
 #include "Chat.h"
 #include "CommandScript.h"
 #include "Creature.h"
@@ -104,10 +105,11 @@ namespace
 
     bool granting = false;                      // our own experience, through OnPlayerGiveXP
 
-    // A 5-player dungeon, or the Firepit's test raid (firepit_raid.cpp).
+    // A 5-player dungeon, the Firepit's test raid (firepit_raid.cpp) or Onyxia's Lair (onyxia_raid.cpp).
     bool IsScaled(Map const* map)
     {
-        return map && map->IsDungeon() && map->GetInstanceId() && (!map->IsRaid() || FirepitRaid::IsRaid(map));
+        return map && map->IsDungeon() && map->GetInstanceId()
+            && (!map->IsRaid() || FirepitRaid::IsRaid(map) || OnyxiaRaid::IsRaid(map));
     }
 
     uint8 MaxLevel()
@@ -430,6 +432,7 @@ namespace
                 return scale * DamageFactor(player->GetLevel()) * CapDamage(enemy->GetMap(), player->GetLevel())
                     * Firepit::DamageMultiplier(enemy)
                     * FirepitRaid::DamageMultiplier(enemy) * HeroicDungeons::DamageMultiplier(enemy)
+                    * OnyxiaRaid::DamageMultiplier(enemy)
                     * Firepit::RoleDamageTaken(player);
             }
 
@@ -612,8 +615,9 @@ public:
 
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
-        // The test raid's Marrowgar swings for a set amount (armor still taken off after).
-        if (uint32 swing = FirepitRaid::MeleeSwing(target, attacker))
+        // The test raid's Marrowgar and Onyxia's Lair's Onyxia swing for a set amount (armor still taken off after).
+        if (uint32 swing = std::max(FirepitRaid::MeleeSwing(target, attacker),
+            OnyxiaRaid::MeleeSwing(target, attacker)))
         {
             damage = swing;
             return;
@@ -685,6 +689,8 @@ void DungeonScaling::ApplyHealth(Creature* creature)
     float health = float(creature->GetCreateHealth()) * HealthFactorOf(creature, target);
     if (float fixed = FirepitRaid::FixedHealth(creature); fixed > 0.0f)
         health = fixed;                         // the test raid's boss: his own, set outright
+    else if (float lair = OnyxiaRaid::FixedHealth(creature); lair > 0.0f)
+        health = lair;                          // Onyxia by the raid's size, her whelps and guards a share of her
     creature->SetStatFlatModifier(UNIT_MOD_HEALTH, BASE_VALUE, std::max(1.0f, health));
     creature->UpdateMaxHealth();
     if (full)

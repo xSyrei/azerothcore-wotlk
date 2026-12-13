@@ -2,6 +2,22 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Onyxia's Lair
+
+Emberforge's first raid is open: **Onyxia's Lair**, a flex raid for 10 to 40 Heroes at level 60.
+
+- **Two difficulties, two lockouts.** Normal is the "10 Player" raid difficulty, Heroic the "25 Player" one; both
+  take 10 to 40 Heroes and each has its own weekly lockout. Onyxia grows with the raid you bring.
+- **Loot for everyone.** Every Hero there at the kill gets a Fireforged Epic, and one in five a second piece: item
+  level **150** on Normal, **162** on Heroic.
+- **The clutches.** Her eggs lie in six clutches around the lair. On Heroic, Tail Sweep knocks you into them and Lair
+  Guards walk over to Stoke the Clutch: interrupt them or pull them away, or the clutch warms and hatches whelps
+  when she takes off and lands.
+- **Deep Breath, baited.** In the air a clutch lights up and a Hero is marked: stand on its pad and her breath burns
+  that clutch for good. On Heroic two light up and you choose, and the lane you burn stays scorched.
+- **Landing.** Bellowing Roar fears the raid, then fissures erupt. On Heroic, the scorched lanes erupt in the order
+  you burned them, and at 15% she takes off one last time for the Last Clutch.
+
 ## 2026-12-13: Hollow Congregation and Thousand Whispers reworked
 
 Both Shadow Priest runes are rebuilt from the ground up, with 15 new options each. Their picks are cleared: choose

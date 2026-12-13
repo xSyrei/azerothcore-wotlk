@@ -52,6 +52,9 @@ namespace Firepit
         std::function<bool(Player* leader, std::string& why)> start, std::string& why);
     // .titandiag: the Hero's run's state and its major boss's (none outside the Firepit).
     std::vector<std::string> Diagnose(Player* player);
+    // A raid boss's spoils for a Hero (Onyxia's Lair): count Fireforged Epics of the item level in their weakest
+    // slots, into their bags (mailed if full), each announced to them under `from`.
+    void RaidSpoils(Player* player, uint32 itemLevel, uint32 count, std::string const& from);
 }
 
 // The Firepit's test raid (firepit_raid.cpp, .fpraid): Lord Marrowgar in an Icecrown Citadel of the group's own,

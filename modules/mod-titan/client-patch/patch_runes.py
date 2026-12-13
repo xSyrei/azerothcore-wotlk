@@ -2686,6 +2686,45 @@ SPELLS += [
 ICONS += ['Spell_Fire_SoulBurn', 'Spell_Fire_Immolation', 'Spell_Fire_Volcano', 'Spell_Fire_Fire', 'Spell_Fire_Flare',
           'INV_Misc_Head_Dragon_Black', 'Spell_Holy_PowerWordBarrier', 'Ability_Druid_Mangle2',
           'Spell_Fire_Fireball02']
+# Onyxia's Lair, Emberforge's first raid (src/onyxia_raid.cpp): her Lair Guards' Stoke the Clutch (5 sec, to be
+# interrupted) and Blast Nova (2.5 sec, its blast the server's), her Fireball (Onyxia's own look, the server's damage
+# on impact), and her blows' names in the log.
+_stoke = strike(92000, 'Stoke the Clutch', 'Spell_Fire_Incinerate', FIRE, 0,
+                'Stokes a clutch of eggs: when the cast ends, the clutch warms and will hatch.')
+_stoke['set'].update({'CastingTimeIndex': 6, 'RangeIndex': 1})
+_stoke['effects'][1].update({'Effect': EFFECT_DUMMY, 'TargetA': TARGET_UNIT_CASTER})
+ONYXIA_FIREBALL, ONYXIA_BLAST_NOVA = 18392, 68958       # Spell.dbc: the stock spells' looks
+_ony_fireball = {'id': 92005, 'copy': ONYXIA_FIREBALL, 'name': 'Fireball', 'icon': 'Spell_Fire_FlameBolt',
+                 'description': 'Hurls a fireball that burns its target and everyone near it.', 'tooltip': '',
+                 'set': {'SchoolMask': FIRE}, 'clear': [2, 3],
+                 'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 0,
+                                 'TargetA': TARGET_UNIT_TARGET_ENEMY}}}
+_ony_nova = {'id': 92006, 'copy': ONYXIA_BLAST_NOVA, 'name': 'Blast Nova', 'icon': 'Spell_Fire_SealOfFire',
+             'description': 'Erupts in flame, burning everyone within 12 yards.', 'tooltip': '',
+             'set': {'SchoolMask': FIRE, 'CastingTimeIndex': 19, 'RangeIndex': 1}, 'clear': [2, 3],
+             'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 0,
+                             'TargetA': TARGET_UNIT_CASTER, 'TargetB': 0, 'RadiusIndex': 0}}}
+SPELLS += [
+    _stoke, _ony_fireball, _ony_nova,
+    strike(92001, 'Deep Breath', 'Spell_Fire_SelfDestruct', FIRE, 0,
+           'Onyxia breathes fire down a lit lane, burning everyone in it and the clutch at its end.'),
+    strike(92002, 'Flame Breath', 'Spell_Fire_Fire', FIRE, 0,
+           'A cone of fire before Onyxia: her tank takes it, anyone else is badly burned.'),
+    strike(92003, 'Tail Sweep', 'INV_Misc_MonsterScales_05', PHYSICAL, 0,
+           'Sweeps everyone behind Onyxia away, perhaps into an egg alcove.'),
+    strike(92004, 'Wing Gust', 'Spell_Nature_Cyclone', PHYSICAL, 0,
+           'Heroic: a marked flank is blasted away 3 sec later. Leave it.'),
+    strike(92007, 'Eruption', 'Spell_Fire_Volcano', FIRE, 0,
+           'After Bellowing Roar, marked fissures erupt (Heroic: the lanes scorched in flight, in order).'),
+    strike(92008, 'Scorched Lane', 'Spell_Fire_Fire', FIRE, 0,
+           'Heroic: a lane Onyxia breathed down stays scorched, burning anyone on it.'),
+    strike(92009, 'Cleave', 'Ability_Warrior_Cleave', PHYSICAL, 0,
+           'Cleaves everyone in front of Onyxia.'),
+    strike(92010, 'Wing Buffet', 'Spell_Nature_Cyclone', PHYSICAL, 0,
+           'Buffets everyone in front of Onyxia back.'),
+]
+ICONS += ['Spell_Fire_Incinerate', 'Spell_Fire_FlameBolt', 'Spell_Fire_SealOfFire', 'INV_Misc_MonsterScales_05',
+          'Spell_Nature_Cyclone', 'Ability_Warrior_Cleave']
 # The Firepit's world affixes, the Affix Compendium's sixteen (src/firepit.cpp's world affixes; 93480-93491 the old
 # pool's, retired): each one's icon ours (icons/spells/Firepit_Affix_*.png, the Firepit tracker's too). A mark on the
 # Heroes it singles out (their effects the server's, but Shattered Ground's slow), Fortified on the enemies it

@@ -57,6 +57,7 @@ void AddSC_tier_sets();
 void AddSC_hit_chance();
 void AddSC_gem_lord();
 void AddSC_totem_bar();
+void AddSC_titan_onyxia_raid();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -103,4 +104,5 @@ void Addmod_titanScripts()
     AddSC_hit_chance();
     AddSC_gem_lord();
     AddSC_totem_bar();
+    AddSC_titan_onyxia_raid();
 }

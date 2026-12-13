@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 SCRIPTS = ROOT / 'src/server/scripts'
+# Module bosses that replace a core one's script (their creature_template.ScriptName set by the module's SQL).
+MODULE_BOSSES = [ROOT / 'modules/mod-titan/src/onyxia_raid.cpp']
 OUT = ROOT / 'modules/mod-titan/data/sql/db-world/titan_journal_abilities.sql'
 REGISTER = re.compile(r'\bRegister\w*CreatureAI\(\s*(\w+)\s*\)|\bnew\s+(boss_\w+|npc_\w+)\s*\(\s*\)')
 SPELL = re.compile(r'\bSPELL_\w+\s*=\s*(\d+)')
@@ -22,7 +24,7 @@ SPELL = re.compile(r'\bSPELL_\w+\s*=\s*(\d+)')
 
 def main():
     rows = set()
-    for path in sorted(SCRIPTS.rglob('*.cpp')):
+    for path in sorted(SCRIPTS.rglob('*.cpp')) + MODULE_BOSSES:
         text = path.read_text(encoding='utf8', errors='replace')
         names = {a or b for a, b in REGISTER.findall(text)}
         names = {name for name in names if name.startswith('boss_')}

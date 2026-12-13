@@ -2000,6 +2000,60 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
   they stood when it began, brought back if fallen; a Hero who releases their spirit goes at once. Their bind to the
   instance is dropped. Nothing drops and there is no experience.
 
+## Onyxia's Lair, the first raid
+
+`onyxia_raid.cpp`, `titan_onyxia_raid.sql`. Emberforge's first raid: a flex raid of 10 to 40 Heroes at level 60.
+
+- **Difficulty:** Normal is the map's "10 Player" raid difficulty, Heroic its "25 Player" one: a raid leader picks
+  it from the raid difficulty menu before entering. Both let in up to 40 (`OnyxiaRaid::MaxPlayers`, chained after
+  the Firepit's in the core's `InstanceOverride::MaxPlayers`), and each has its own weekly lockout. Entry needs
+  level 60 (`dungeon_access_template`); the lair is no longer closed (`titan_locked_raids.sql`).
+- **Scaling:** the lair is scaled as a dungeon is (`dungeon_scaling.cpp`: Warders, whelps and guards at level 60).
+  Onyxia's health is set outright (`OnyxiaRaid::FixedHealth`): 14M on Normal, 24M on Heroic for a raid of 10, times
+  `(2 + N) / 12` for N Heroes (10 to 40) counted at the pull and locked for the attempt (40 Heroes: 3.5 times as
+  much). Whelps get 0.35% of her health, Lair Guards 3% (Heroic's adds 25% more). Her swing is set outright
+  (`OnyxiaRaid::MeleeSwing`: 3,200 Normal, 4,300 Heroic, 10% spread); every other blow is a share of the struck
+  Hero's maximum health (Heroic 20% more). Berserk at 10 minutes: everything she and hers deal is 5 times as much
+  (`OnyxiaRaid::DamageMultiplier`).
+- **Loot:** no stock loot or gold. Every Hero in the lair at the kill gets a Fireforged Epic
+  (`Firepit::RaidSpoils`, mailed if their bags are full), one in five a second piece: item level 150 on Normal,
+  162 on Heroic, always epic, never Tier II. Normal is tuned for heroic dungeon gear (120), Heroic for about 150.
+- **The clutches:** the stock eggs are gathered into six clutches in a horseshoe on the lair's south side. Each has
+  a bait pad 22 yards in from its mouth and a Deep Breath lane: from a hover point across the room, through the
+  pad, into the clutch, passing about 10 yards beside the middle so the landing spot stays clear. A clutch is
+  cold, warmed, cracking (Heroic's 15%) or burned (its eggs gone until the encounter resets). A warmed clutch
+  hatches a whelp pack when she takes off and when she lands, then goes cold.
+
+**100-70%, ground.** Cleave (7 sec) and Flame Breath (every 14 sec, a 30-yard cone) before her, for her tank;
+Tail Sweep behind (every 17 sec, knocked back 25 yards, Heroic 32: into the alcoves). Normal: Wing Buffet before
+her. Heroic: Wing Gust instead, on a marked flank, 3 sec to leave it. A Lair Guard at the pull; Heroic sends one
+every 40 sec that walks to a clutch and casts **Stoke the Clutch** (5 sec): interrupt it, or taunt or pull it away
+(it fights for 15 sec, then goes back), or the clutch warms. A Hero standing in a clutch for 3 sec (a Tail Sweep)
+warms it too.
+
+**70-40%, air.** She rises. Fireballs at random Heroes every 4 sec (Heroic 3.3; an 8-yard splash: spread), whelp packs
+every 30 sec (Heroic 25), Lair Guards with Blast Nova (12 yards, out of the circle). **Deep Breath** every 35 sec: one
+clutch lit (Heroic: two), one Hero marked. The marked Hero stands on a lit clutch's pad (7 sec, Heroic 8); 3 sec before
+she breathes the lane locks and is drawn on the floor, and the breath runs down it and burns the clutch (if no lit pad
+is held, a lit clutch, the warm one first, hatches instead). Normal's lane cools; Heroic's stays **scorched** (5% of
+maximum health a second while standing in it), every pass is timed to meet a guard or a whelp pack, and she dips into
+melee reach for 6 sec after each breath. She lands below 40%; on Heroic only after two breaths.
+
+**40-0%, ground.** She lands in the middle. **Bellowing Roar** every 25 sec fears the raid for 3 sec. Normal:
+fissures are laid as she roars and erupt 3 sec after the fear ends. Heroic: the scorched lanes light up and erupt
+one after the other (2.5 sec apart) in the order they were burned.
+
+**15%, the Last Clutch (Heroic).** Lair Guards pour in from the west tunnel, every surviving clutch cracks, and
+she rises for one last breath. The marked Hero picks: an occupied clutch's pad (burn it: its lane erupts once) or
+a scorched lane's (keep the floor open). She lands, the surviving clutches hatch, she roars, the lanes erupt, and
+the guards' Blast Novas follow 5 sec after the fear.
+
+Emberforge_BossMods shows the timers (breath, roar, guards, packs) and warns the marked Hero. The casts and blows
+Heroes see are client spells 92000-92010 (`patch_runes.py`, "Onyxia's Lair"): Stoke the Clutch, Deep Breath,
+Flame Breath, Tail Sweep, Wing Gust, Fireball, Blast Nova, Eruption, Scorched, Cleave and Wing Buffet; the
+Dungeon Journal lists them (`tools/journal/abilities.py` reads `onyxia_raid.cpp`). The tuning is untested in game:
+the health and damage numbers are first estimates from the sim's roughly 6,000 damage per Hero.
+
 ## The Void Elf
 
 A playable Alliance race in the Goblin's place: race 9, a ChrRaces row the client and the core already know but

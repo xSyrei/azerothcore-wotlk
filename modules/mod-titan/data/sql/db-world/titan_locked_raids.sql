@@ -1,10 +1,10 @@
--- Every raid closed for now (`disables`, a map each), so also out of the Dungeon Journal (src/journal.cpp). The flags
+-- Every raid closed for now but Onyxia's Lair (titan_onyxia_raid.sql) (`disables`, a map each), so also out of the
+-- Dungeon Journal (src/journal.cpp). The flags
 -- are the map's own difficulties only (more are refused): 1 the one size; 3 10 and 25 players; 15 with heroics.
 -- To open them again, keep only the DELETE.
 DELETE FROM `disables` WHERE `sourceType` = 2 AND `entry` IN (249, 309, 409, 469, 509, 531, 532, 533, 534, 544, 548,
     550, 564, 565, 568, 580, 603, 615, 616, 624, 631, 649, 724);
 INSERT INTO `disables` (`sourceType`, `entry`, `flags`, `params_0`, `params_1`, `comment`) VALUES
-(2, 249, 3, '', '', 'Emberforge: raids closed - Onyxia''s Lair'),
 (2, 309, 1, '', '', 'Emberforge: raids closed - Zul''Gurub'),
 (2, 409, 1, '', '', 'Emberforge: raids closed - Molten Core'),
 (2, 469, 1, '', '', 'Emberforge: raids closed - Blackwing Lair'),
