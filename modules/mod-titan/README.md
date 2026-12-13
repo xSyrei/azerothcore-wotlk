@@ -1611,10 +1611,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   effects live in `tools/scaling/firepit_effects.py` (the client spells 93500-93595 through patch_runes.py, the
   enchantments one per effect and tier with its numbers, through firepit_gear.py: 40100 and 43000 on for the first
   version's 37 tiers, 50000 and 54000 on for the 57 of item levels 12-180; and `src/fireforged_effects.h`);
-  `src/fireforged.cpp` sets the equip auras from the piece's item level (L = clamp(item level / 90, 0.25, 2), P 150 L,
-  A 225 L, R 160 L, crit and haste ratings Q 64 L; a minor effect a third), raises the percentage effects' hits and
-  runs the procs (15%, 30 sec apart, a roll a cast). At item level 120: +200 spell power, +300 attack power, +85 crit
-  or haste rating.
+  `src/fireforged.cpp` sets the equip auras from the piece's item level (L = clamp(item level / 90, 0.25, 2), P 25 L,
+  A 37.5 L, R 27 L, crit and haste ratings Q 11 L, the crit bursts a sixth of L; Thundering Strike's damage S 225 L;
+  a minor effect 35%), raises the percentage effects' hits and runs the procs (15%, 30 sec apart, a roll a cast). At
+  item level 180: +50 spell power, +75 attack power, +22 crit or haste rating (2026-12-13: a sixth of the first
+  version's +300 spell power, which outweighed every other piece of gear).
 - **Firepit gear, second version** (the gear pass): `firepit_gear.py` writes a new block of templates from 1100000
   (`NEW_FIRST`; a piece's is `First + tier x 8 + layout`, 57 tiers, item level 12-180) and the tier sets' from
   1130000 (`SET2_FIRST`). Layout 0 (no socket) is in item_template; the worldserver copies it at start-up into

@@ -2006,10 +2006,13 @@ public:
 // followed) raised in place at start-up, once the item templates and loot are loaded (the stock Wrath pieces,
 // squished by zz_titan_squish.sql to about item level 70, under a heroic dungeon's 120). Item level NORMAL_LOOT_LEVEL
 // or HEROIC_LOOT_LEVEL (a piece on both tables Normal's), Epic, level 60; stats and block by the Epic stat budget's
-// ratio (RandPropPoints.dbc), armor and weapon damage by the item level's, as dungeon_loot.cpp's copies are. In
-// place: the journal lists them as they drop, and pieces already in bags rise with them.
+// ratio (RandPropPoints.dbc) and LOOT_STAT_BONUS more (Fireforged stats carry about as much over a stock budget:
+// Heroic's pieces sit just under an item level 180 Fireforged one's), armor and weapon damage by the item level's,
+// as dungeon_loot.cpp's copies are. In place: the journal lists them as they drop, and pieces already in bags rise
+// with them.
 constexpr uint32 NORMAL_LOOT_TABLE = 10184, HEROIC_LOOT_TABLE = 36538;
 constexpr uint32 NORMAL_LOOT_LEVEL = 150, HEROIC_LOOT_LEVEL = 162, LOOT_REQUIRED_LEVEL = 60;
+constexpr float LOOT_STAT_BONUS = 1.3f;
 
 void CollectLootItems(char const* table, uint32 entry, std::set<uint32>& items, std::set<uint32>& seen, uint32 depth)
 {
@@ -2057,7 +2060,7 @@ void RaiseLoot(ItemTemplate& item, uint32 itemLevel)
     if (statRatio <= 0.0f)
         statRatio = levelRatio;
     for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
-        item.ItemStat[i].ItemStatValue = ScaledValue(item.ItemStat[i].ItemStatValue, statRatio);
+        item.ItemStat[i].ItemStatValue = ScaledValue(item.ItemStat[i].ItemStatValue, statRatio * LOOT_STAT_BONUS);
     for (uint32 i = 0; i < MAX_ITEM_PROTO_DAMAGES; ++i)
     {
         item.Damage[i].DamageMin *= levelRatio;

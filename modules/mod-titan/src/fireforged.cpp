@@ -17,9 +17,10 @@
 
 // The Fireforged bonus effects (The Firepit Ignites; tools/scaling/firepit_effects.py, fireforged_effects.h): an Epic
 // Fireforged piece's one effect, an equip spell its enchantment puts on the Hero.
-// - Its values scale with the piece's own item level: L = clamp(item level / 90, 0.25, 2.0), P = 150 L spell power,
-//   A = 225 L attack power, R = 160 L rating, Q = 64 L critical strike or haste rating (the equip aura's amounts set
-//   here, from the aura's item).
+// - Its values scale with the piece's own item level: L = clamp(item level / 90, 0.25, 2.0), P = 25 L spell power,
+//   A = 37.5 L attack power, R = 27 L rating, Q = 11 L critical strike or haste rating, the crit bursts a sixth of L
+//   (a sixth of the first version's), S = 225 L Thundering Strike's damage (the equip aura's amounts set here, from
+//   the aura's item).
 // - Percentage effects (direct heals, heals over time, melee abilities, auto-attacks, direct spells, ranged
 //   abilities, spells over time) raise those hits here.
 // - The minor effects (every Firepit and Emberforge Cache piece's, a steady stat): the same equip spell at
@@ -73,11 +74,12 @@ namespace
         float L = Scale(itemLevel);
         switch (value.Kind)
         {
-            case 'P': return int32(std::lround(std::round(150.0f * L) * value.Multiplier));
-            case 'A': return int32(std::lround(std::round(225.0f * L) * value.Multiplier));
-            case 'R': return int32(std::lround(std::round(160.0f * L) * value.Multiplier));
-            case 'Q': return int32(std::lround(std::round(64.0f * L) * value.Multiplier));
-            case 'L': return int32(std::lround(L * value.Multiplier));
+            case 'P': return int32(std::lround(std::round(25.0f * L) * value.Multiplier));
+            case 'A': return int32(std::lround(std::round(37.5f * L) * value.Multiplier));
+            case 'R': return int32(std::lround(std::round(27.0f * L) * value.Multiplier));
+            case 'Q': return int32(std::lround(std::round(11.0f * L) * value.Multiplier));
+            case 'S': return int32(std::lround(std::round(225.0f * L) * value.Multiplier));
+            case 'L': return int32(std::lround(L / 6.0f * value.Multiplier));
             default: return int32(std::lround(value.Multiplier));
         }
     }
@@ -164,7 +166,7 @@ namespace
             case SPECIAL_STRIKE:
                 if (other && other->IsAlive())
                 {
-                    int32 hit = std::max<int32>(1, Amount({ 'A', effect.SpecialValue }, w.itemLevel));
+                    int32 hit = std::max<int32>(1, Amount({ 'S', effect.SpecialValue }, w.itemLevel));
                     player->CastCustomSpell(other, STRIKE_SPELL, &hit, nullptr, nullptr, true);
                 }
                 return;

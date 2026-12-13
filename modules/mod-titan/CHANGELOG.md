@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Fireforged effects toned down, Onyxia's gear up
+
+- The green **Equip** and chance-on-hit effects on Fireforged and Emberforge Cache gear are **a sixth** as strong:
+  an item level 180 piece now gives about **+50 spell power** or **+75 attack power** (it was +300 and +450), and
+  the ratings, mana and proc buffs come down the same way. The small effect every piece carries comes down with
+  them. Gear you already have changes too. Thundering Strike's damage and the percentage effects are unchanged.
+- **Onyxia's** gear carries **30% more stats**, so a Heroic piece sits just under an item level 180 Fireforged one.
+
 ## 2026-12-13: Onyxia's gear item level
 
 - **Onyxia's** gear is now **item level 150** on Normal and **162** on Heroic, with stats to match (it was showing

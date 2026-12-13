@@ -4,10 +4,12 @@ Hero's loot pool (Tank, Healer, Melee, Ranged) and the Hybrid pool, never one th
 
 Each effect is an equip spell (EQUIP_SPELL_FIRST + its index) on the piece through an enchantment, one per item level
 tier (ENCHANT_FIRST + index * TIERS + tier) so its tooltip shows the piece's own numbers. Values scale with the
-piece's item level: L = clamp(item level / 90, 0.25, 2.0); P = 150 L spell power, A = 225 L attack power,
-R = 160 L rating (defense, dodge, parry, block, mana), Q = 64 L rating (critical strike and haste: kept low, so a full
-set cannot stack them past reason). The server (src/fireforged.cpp) sets the equip auras' amounts from the item, and runs the procs:
-15% on their event, 30 sec apart, their buff (BUFF_FIRST on) at the same scale.
+piece's item level: L = clamp(item level / 90, 0.25, 2.0); P = 25 L spell power, A = 37.5 L attack power,
+R = 27 L rating (defense, dodge, parry, block, mana), Q = 11 L rating (critical strike and haste), the crit bursts
+L x 80 / 6 (a sixth of the first version's: an item level 180 piece +50 spell power, not +300, so Firepit gear's
+effects top its stats up rather than outweigh them); S = 225 L, Thundering Strike's damage (left as it was). The
+server (src/fireforged.cpp) sets the equip auras' amounts from the item, and runs the procs: 15% on their event, 30
+sec apart, their buff (BUFF_FIRST on) at the same scale.
 
 Used by client-patch/patch_runes.py (the spells), tools/scaling/firepit_gear.py (the enchantments) and, run as a
 script, writes src/fireforged_effects.h. Usage: python3 firepit_effects.py
@@ -133,7 +135,7 @@ EFFECTS = [
      'melee', [(MOD_RATING, CRIT, ('L', 80))], 5, '', 0),
     ('Combat Readiness', 'M', [], 'Your melee hits have a chance to grant {Q250} critical strike rating for 8 sec.',
      [], 'melee', [(MOD_RATING, CRIT, ('Q', 2.5))], 8, '', 0),
-    ('Thundering Strike', 'M', [], 'Your melee hits have a chance to deal {A150} Physical damage.', [], 'melee', [],
+    ('Thundering Strike', 'M', [], 'Your melee hits have a chance to deal {S150} Physical damage.', [], 'melee', [],
      0, 'strike', 1.5),
     ('Endless Motion', 'M', ['energy'], 'Increases Energy regeneration by 10%.',
      [(MOD_POWER_REGEN_PERCENT, ENERGY, ('C', 10))], '', [], 0, '', 0),
@@ -184,14 +186,20 @@ EFFECTS = [
 POOLS = {'T': 1, 'H': 2, 'M': 4, 'R': 8, 'X': 16}
 
 
+# The effects' numbers at L 1 (item level 90): P spell power, A attack power, R rating, Q crit or haste rating, L the
+# crit bursts' share, S Thundering Strike's damage (src/fireforged.cpp: the same).
+POWER = {'P': 25.0, 'A': 37.5, 'R': 27.0, 'Q': 11.0, 'L': 1.0 / 6.0, 'S': 225.0}
+
+
 def scale(item_level):
     return min(2.0, max(0.25, item_level / 90.0))
 
 
 def value(kind, multiplier, item_level):
     L = scale(item_level)
-    base = {'P': 150 * L, 'A': 225 * L, 'R': 160 * L, 'Q': 64 * L, 'L': L, 'C': 1.0}[kind]
-    return round(round(base) * multiplier) if kind in 'PARQ' else round(base * multiplier)
+    base = {'P': POWER['P'] * L, 'A': POWER['A'] * L, 'R': POWER['R'] * L, 'Q': POWER['Q'] * L,
+            'S': POWER['S'] * L, 'L': L * POWER['L'], 'C': 1.0}[kind]
+    return round(round(base) * multiplier) if kind in 'PARQS' else round(base * multiplier)
 
 
 def minor(effect):
@@ -204,7 +212,7 @@ def text(effect, item_level, share=1.0):
     """The effect's words for a piece of the item level (at share of its numbers: a minor's): its numbers its own."""
     words = effect[3]
     for key, kind, mult in (('{P}', 'P', 1), ('{P250}', 'P', 2.5), ('{P75}', 'P', 0.75), ('{A}', 'A', 1),
-                            ('{A250}', 'A', 2.5), ('{A150}', 'A', 1.5), ('{R}', 'R', 1), ('{R67}', 'R', 0.67), ('{R250}', 'R', 2.5), ('{Q}', 'Q', 1), ('{Q250}', 'Q', 2.5),
+                            ('{A250}', 'A', 2.5), ('{S150}', 'S', 1.5), ('{R}', 'R', 1), ('{R67}', 'R', 0.67), ('{R250}', 'R', 2.5), ('{Q}', 'Q', 1), ('{Q250}', 'Q', 2.5),
                             ('{R75}', 'R', 0.75), ('{R50}', 'R', 0.5), ('{R20}', 'R', 0.2), ('{L80}', 'L', 80)):
         words = words.replace(key, str(value(kind, mult * share, item_level)))
     return words
