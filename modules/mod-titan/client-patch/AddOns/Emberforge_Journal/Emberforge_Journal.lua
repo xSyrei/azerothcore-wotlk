@@ -345,7 +345,12 @@ local function SpellDescription(spell)
     return text
 end
 
+local ONYXIAS_LAIR = 249       -- a flex raid (10 to 40) whose two difficulties are Normal and Heroic
+
 local function DifficultyName(instance, difficulty)
+    if instance.map == ONYXIAS_LAIR then
+        return (difficulty.difficulty == 1 and "Heroic" or "Normal") .. ", 10-40 players"
+    end
     if instance.type == 2 then
         return difficulty.players > 0 and (difficulty.players .. "-player") or "Raid"
     end

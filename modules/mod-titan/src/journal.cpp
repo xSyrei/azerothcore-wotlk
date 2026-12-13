@@ -69,6 +69,9 @@ namespace
     constexpr uint32 LFG_TYPE_DUNGEON = 1;
     constexpr uint32 LFG_TYPE_RAID = 2;
     constexpr uint32 MAP_ONYXIAS_LAIR_JOURNAL = 249;     // closed, yet listed (onyxia_raid.cpp: .fpraid onyxia)
+    // Onyxia's Lair as Emberforge has it (onyxia_raid.cpp): a Classic raid at level 60 for 10 to 40 Heroes, its
+    // finder entries' 10 and 25 player difficulties its Normal and Heroic (the game lists her revamp: Wrath, 80-83).
+    constexpr uint32 ONYXIA_EXPANSION = 0, ONYXIA_LEVEL = 60, ONYXIA_MAX_PLAYERS = 40;
     constexpr uint32 LFG_FLAG_SEASONAL = 0x4;
 
     void SendAddon(Player* player, std::string const& payload)
@@ -342,10 +345,16 @@ namespace
             auto levels = MapLevels().find(dungeon->MapID);
             uint8 low = levels != MapLevels().end() ? levels->second.first : 0;
             uint8 high = levels != MapLevels().end() ? levels->second.second : 0;
+            bool const onyxia = dungeon->MapID == MAP_ONYXIAS_LAIR_JOURNAL;
+            uint32 expansion = onyxia ? ONYXIA_EXPANSION : dungeon->ExpansionLevel;
+            uint32 players = onyxia ? ONYXIA_MAX_PLAYERS : difficulty ? difficulty->maxPlayers : 0;
+            uint32 queueMin = onyxia ? ONYXIA_LEVEL : dungeon->MinLevel;
+            uint32 queueMax = onyxia ? ONYXIA_LEVEL : dungeon->MaxLevel;
+            if (onyxia)
+                low = high = uint8(ONYXIA_LEVEL);
             instances.push_back(Acore::StringFormat("{}~{}~{}~{}~{}~{}~{}~{}~{}~{}~{}~{}", dungeon->ID, dungeon->MapID,
-                dungeon->TypeID, dungeon->ExpansionLevel, dungeon->Difficulty, difficulty ? difficulty->maxPlayers : 0,
-                low, high, dungeon->MinLevel, dungeon->MaxLevel, (dungeon->Flags & LFG_FLAG_SEASONAL) ? 1 : 0,
-                Clean(dungeon->Name[LOCALE_enUS])));
+                dungeon->TypeID, expansion, dungeon->Difficulty, players, low, high, queueMin, queueMax,
+                (dungeon->Flags & LFG_FLAG_SEASONAL) ? 1 : 0, Clean(dungeon->Name[LOCALE_enUS])));
             maps[{ dungeon->MapID, dungeon->Difficulty }] = true;
         }
 

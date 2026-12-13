@@ -2066,8 +2066,9 @@ the guards' Blast Novas follow 5 sec after the fear.
 Emberforge_BossMods shows the timers (breath, roar, guards, packs) and warns the marked Hero. The casts and blows
 Heroes see are client spells 92000-92010 (`patch_runes.py`, "Onyxia's Lair"): Stoke the Clutch, Deep Breath,
 Flame Breath, Tail Sweep, Wing Gust, Fireball, Blast Nova, Eruption, Scorched, Cleave and Wing Buffet; the
-Dungeon Journal lists them (`tools/journal/abilities.py` reads `onyxia_raid.cpp`). The tuning is untested in game:
-the health and damage numbers are first estimates from the sim's roughly 6,000 damage per Hero.
+Dungeon Journal lists them (`tools/journal/abilities.py` reads `onyxia_raid.cpp`), the lair with the Classic raids at
+level 60, 10-40 players, Normal and Heroic (`journal.cpp` overrides the finder entries' Wrath, 80-83, 10/25). The tuning
+is untested in game: the health and damage numbers are first estimates from the sim's roughly 6,000 damage per Hero.
 
 ## Flying in Dalaran
 
