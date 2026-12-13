@@ -5,10 +5,10 @@ Each spoil is made for the Hero who earned it: the slot they are weakest in, a p
 there, with stats for their role. The 3.3.5 client caches an item's level, armor and damage per template, so the
 pieces (the Leveling Scaled pool's slots and looks: scaled_gear.py) have a template per item level tier
 (FIRST_ITEM_LEVEL, then every ITEM_LEVEL_STEP, TIERS of them), epic, soulbound on pickup, required level 60 (the
-level cap: endgame gear). Stats come from a random suffix, as Leveling Scaled gear's: the same stat mixes (its suffixes
-2000-2008), their amounts scaled by the core from the template's item level and quality. A Titanforged Fireforged piece (a rare
-roll) is the same piece with every stat doubled: a template of its own (its tag) and suffixes of its own (TITAN_SUFFIX,
-each mix's allocations x2).
+level cap: endgame gear). Stats come from a random suffix, as Leveling Scaled gear's: the same stat mixes (its
+suffixes 2000-2008), their amounts scaled by the core from the template's item level and quality. A Titanforged
+Fireforged piece (a rare roll) is the same piece with every stat doubled: a template of its own (its tag) and
+suffixes of its own (TITAN_SUFFIX, each mix's allocations x2).
 
 Firepit Tier II (the Depths, past wave 105): every spoil carries a Tier II suffix (TIER2_SUFFIX: the mix's stats
 x TIER2_STATS; the client tags it "Firepit Tier II"), and one in five of the armor ones is a piece of the Hero's role's
