@@ -1702,7 +1702,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   their role uses (no off hand behind a two-hander, a ranged slot only for hunters and casters' wands). The piece: the
   kind worn there (its armor type, weapon kind), else their role's. Its item level: what is worn there (an heirloom
   counts as a dungeon piece of their level), at least a dungeon piece of their level's (level + 20), plus 9 or 12% if
-  more, rounded up to a tier (12-120, every 3: 37 templates a piece, epic, soulbound, required level 10), but at most
+  more, rounded up to a tier (12-120, every 3: 37 templates a piece, epic, soulbound, required level 60), but at most
   their level + 30, 3 more for each 15 waves past the 15th (`FIREFORGED_CAP_*`): the spoils follow the Hero's level,
   never an endless climb; the slots still under that cap are chosen first. Tier I's spoils stop at item level 120;
   Tier II's climb from 120 at wave 105 to 180 at wave 210 (`CapAt`), 6 more on the level cap per spoils wave.
@@ -2131,7 +2131,8 @@ cap. The server caps them on startup, the client's DBC the same (`client-patch/p
 enchantments keep Wrath's numbers (the squish only scales gear, creatures and quests). Most enchanting scrolls still
 need a level 60 item (their spells' `BaseLevel`, as in Wrath), judged by its **item level** or its required level,
 whichever is higher (the core's check asks only the required level): Leveling Scaled, Dungeon Scaled and Fireforged
-gear is required level 10 at any item level, so a level 60's item level 90+ piece takes Wrath's enchantments. Lifted
+gear is required level 10 at any item level (Fireforged gear 60), so a level 60's item level 90+ piece takes Wrath's
+enchantments. Lifted
 from the spells at load (`SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF`) and checked in `titan_enchant_item_level_check`.
 
 ## Accounts

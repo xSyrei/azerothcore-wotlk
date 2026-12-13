@@ -4,6 +4,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-13: Enchanting Firepit gear
 
+- Fireforged gear (the Firepit's spoils, every tier) requires level 60.
 - Enchantments judge an item by its item level (or its required level, whichever is higher), not only its required
   level. Fireforged, Dungeon Scaled and Leveling Scaled gear is required level 10 at any item level, so Wrath's
   enchanting scrolls (they need a level 60 item) refused a level 60's Firepit gear. Now any piece of item level 60 or
