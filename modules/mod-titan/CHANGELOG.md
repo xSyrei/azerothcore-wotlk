@@ -2,11 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-
 ## 2026-12-13: Flying in Dalaran
 
 - You can now summon a flying mount in Dalaran and fly over the city. Northrend still needs Cold Weather Flying.
   Update your client with the launcher.
+
 ## 2026-12-13: Fireforged gear back to level 10
 
 - Fireforged gear (the Firepit's spoils, every tier) is back to requiring level 10, as before. The level 60
