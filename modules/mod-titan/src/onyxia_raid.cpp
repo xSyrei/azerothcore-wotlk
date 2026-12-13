@@ -529,6 +529,12 @@ namespace OnyxiaRaid
 
 namespace
 {
+    // A GM account: tests the lair as often as it likes (its weekly lock dropped at the door).
+    bool Tester(Player* member)
+    {
+        return member->GetSession() && member->GetSession()->GetSecurity() >= SEC_GAMEMASTER;
+    }
+
     // The GM's whole group (or the GM alone), as they are; those offline, in a battleground, already teleporting,
     // under level 60 or locked to this difficulty's lair this week are left (named in `left`).
     void Gather(Player* leader, Difficulty difficulty, std::vector<Player*>& members, std::string& left)
@@ -553,7 +559,7 @@ namespace
                 why = "offline, in a battleground or teleporting";
             else if (member->GetLevel() < ENTRY_LEVEL && !member->IsGameMaster())
                 why = "under level 60";
-            else if (bind && bind->perm)
+            else if (bind && bind->perm && !Tester(member))
                 why = "locked out this week";
             else if (members.size() >= FLEX_MOST)
                 why = "the raid is full";
@@ -613,32 +619,54 @@ namespace
         for (Player* member : members)
         {
             // A lair they were only passing through (not locked) would turn them away at the door
-            // (InstanceMap::AddPlayerToMap); a lock (perm) kept them out above.
+            // (InstanceMap::AddPlayerToMap); a lock (perm) kept them out above, a GM account's is dropped.
             member->SetPendingBind(0, 0);
             for (Difficulty each : { RAID_DIFFICULTY_10MAN_NORMAL, RAID_DIFFICULTY_25MAN_NORMAL })
                 if (InstancePlayerBind* bind = sInstanceSaveMgr->PlayerGetBoundInstance(member->GetGUID(),
-                    MAP_LAIR, each); bind && !bind->perm && bind->save
+                    MAP_LAIR, each); bind && (!bind->perm || Tester(member)) && bind->save
                     && bind->save->GetInstanceId() != instanceId)
                     sInstanceSaveMgr->PlayerUnbindInstance(member->GetGUID(), MAP_LAIR, each, true, member);
             member->SetRaidDifficulty(difficulty);
             if (!member->GetGroup())
                 member->SendRaidDifficulty(false);
         }
+        LOG_INFO("module", "Onyxia's Lair: {} opens instance {} ({}) for {} players.", leader->GetName(), instanceId,
+            heroic ? "Heroic" : "Normal", members.size());
         // GM mode's teleport (the door's own rules not asked; the instance lets in up to 40): rows of five inside the
-        // entrance, facing in.
+        // entrance, facing in. One the core refuses is told, and named to the leader (the worldserver log says why).
+        std::string refused;
+        std::size_t sent = 0;
         for (std::size_t i = 0; i < members.size(); ++i)
         {
             Ready(members[i]);
             float across = (float(i % ARRIVAL_ROW) - float(ARRIVAL_ROW - 1) / 2.0f) * ARRIVAL_SPREAD;
             float back = float(i / ARRIVAL_ROW) * ARRIVAL_SPREAD;
             float facing = ENTRANCE.GetOrientation();
-            members[i]->TeleportTo(MAP_LAIR,
+            ChatHandler chat(members[i]->GetSession());
+            if (!members[i]->TeleportTo(MAP_LAIR,
                 ENTRANCE.GetPositionX() - back * std::cos(facing) - across * std::sin(facing),
                 ENTRANCE.GetPositionY() - back * std::sin(facing) + across * std::cos(facing),
-                ENTRANCE.GetPositionZ(), facing, TELE_TO_GM_MODE);
-            ChatHandler(members[i]->GetSession()).PSendSysMessage("|cffff7f27Onyxia's Lair ({}):|r {} Heroes. Her "
-                "loot is rolled for. A lock is saved for the week once she dies.", heroic ? "Heroic" : "Normal",
-                members.size());
+                ENTRANCE.GetPositionZ(), facing, TELE_TO_GM_MODE))
+            {
+                LOG_WARN("module", "Onyxia's Lair: the teleport of {} into instance {} was refused.",
+                    members[i]->GetName(), instanceId);
+                refused += (refused.empty() ? "" : ", ") + members[i]->GetName();
+                chat.SendSysMessage("|cffff7f27Onyxia's Lair:|r the teleport was refused.");
+                std::lock_guard guard(registryLock);
+                destinations.erase(members[i]->GetGUID());
+                continue;
+            }
+            ++sent;
+            chat.PSendSysMessage("|cffff7f27Onyxia's Lair ({}):|r {} Heroes. Her loot is rolled for. A lock is saved "
+                "for the week once she dies.", heroic ? "Heroic" : "Normal", members.size());
+        }
+        if (!refused.empty())
+            ChatHandler(leader->GetSession()).PSendSysMessage("|cffff7f27Onyxia's Lair:|r could not be sent in: {}.",
+                refused);
+        if (!sent)
+        {
+            why = "Every teleport into the lair was refused (the worldserver log names why).";
+            return false;
         }
         return true;
     }

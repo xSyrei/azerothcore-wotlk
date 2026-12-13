@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Wild Hunt and Trueshot buffed again
+
+- **Wild Hunt** and **Trueshot** deal another **50% more damage** on top of today's earlier buff (about 2.4 times
+  what they dealt this morning).
+
 ## 2026-12-13: Onyxia's Lair in the Dungeon Journal
 
 - The Dungeon Journal now lists **Onyxia's Lair** with the Classic raids, at level 60 for 10 to 40 players, with its

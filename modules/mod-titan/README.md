@@ -2014,7 +2014,9 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
   ready check (`Firepit::Propose`), then the whole party or raid (up to 40) goes into a fresh lair of its own, set
   down in rows of five inside the entrance (GM mode's teleport: the map's own rules not asked). Left behind, and the
   GM told who: those offline, in a battleground or teleporting, under level 60, or already locked to that
-  difficulty this week. A lair they were only passing through (not locked) is dropped first. The lair stays closed
+  difficulty this week (a GM account's lock is dropped instead, to test again). A lair they were only passing
+  through (not locked) is dropped first. A teleport the core refuses is told to that player and named to the GM
+  (the worldserver log, `module`, has each lair opened and each refusal). The lair stays closed
   to everyone else (`titan_locked_raids.sql`): `OnyxiaRaid::Destination` (chained after the Firepit's in the core's
   `InstanceOverride::Destination`) lets those it sent past the closed door, by the entrance too (a corpse run;
   the core's raid group rule still holds there), for as long as the instance's save lasts (the weekly reset ends
