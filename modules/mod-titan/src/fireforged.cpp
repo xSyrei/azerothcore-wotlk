@@ -436,10 +436,11 @@ namespace Fireforged
     }
 }
 
-// The equip spells of the stat effects (rating, spell power, attack power): one aura for each piece, so the same
-// effect on several pieces adds up (the minor effects' steady stats on every Cache and Firepit piece). As a plain
-// buff, a second piece's cast only refreshed the first's aura, and removing that piece took the stat off entirely.
-// Their percentage effects still never stack (Percent: the highest worn).
+// The equip spells of the stat effects (rating, crit/haste rating, spell power, attack power): one aura for each
+// piece, so the same effect on several pieces adds up (the minor effects' steady stats on every Cache and Firepit
+// piece). As a plain buff, a second piece's cast only refreshed the first's aura, and removing that piece took the
+// stat off entirely. Their percentage effects still never stack (Percent: the highest worn). The crit/haste ones
+// (Q: Swift Hands, Swift Casting, Quickened Prayer, Keen Blades, ...) came after and had been left out.
 class titan_fireforged_spells : public GlobalScript
 {
 public:
@@ -451,7 +452,7 @@ public:
         if (effect < 0)
             return;
         char kind = EFFECTS[effect].Equip[0].Kind;
-        if (kind == 'R' || kind == 'P' || kind == 'A')
+        if (kind == 'R' || kind == 'Q' || kind == 'P' || kind == 'A')
             spellInfo->AttributesCu |= SPELL_ATTR0_CU_ENCHANT_PROC;
     }
 };
