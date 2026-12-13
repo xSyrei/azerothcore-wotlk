@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Fireforged gear back to level 10
+
+- Fireforged gear (the Firepit's spoils, every tier) is back to requiring level 10, as before. The level 60
+  requirement is reverted for now.
+
 ## 2026-12-13: Onyxia's Lair
 
 Emberforge's first raid: **Onyxia's Lair**, a flex raid for 10 to 40 Heroes at level 60. For now a Game Master

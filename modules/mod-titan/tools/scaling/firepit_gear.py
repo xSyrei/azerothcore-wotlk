@@ -4,11 +4,11 @@
 Each spoil is made for the Hero who earned it: the slot they are weakest in, a piece some item levels above what is
 there, with stats for their role. The 3.3.5 client caches an item's level, armor and damage per template, so the
 pieces (the Leveling Scaled pool's slots and looks: scaled_gear.py) have a template per item level tier
-(FIRST_ITEM_LEVEL, then every ITEM_LEVEL_STEP, TIERS of them), epic, soulbound on pickup, required level 60 (the
-level cap: endgame gear). Stats come from a random suffix, as Leveling Scaled gear's: the same stat mixes (its
-suffixes 2000-2008), their amounts scaled by the core from the template's item level and quality. A Titanforged
-Fireforged piece (a rare roll) is the same piece with every stat doubled: a template of its own (its tag) and
-suffixes of its own (TITAN_SUFFIX, each mix's allocations x2).
+(FIRST_ITEM_LEVEL, then every ITEM_LEVEL_STEP, TIERS of them), epic, soulbound on pickup, required level 10 (the
+Firepit's). Stats come from a random suffix, as Leveling Scaled gear's: the same stat mixes (its suffixes
+2000-2008), their amounts scaled by the core from the template's item level and quality. A Titanforged Fireforged
+piece (a rare roll) is the same piece with every stat doubled: a template of its own (its tag) and suffixes of its
+own (TITAN_SUFFIX, each mix's allocations x2).
 
 Firepit Tier II (the Depths, past wave 105): every spoil carries a Tier II suffix (TIER2_SUFFIX: the mix's stats
 x TIER2_STATS; the client tags it "Firepit Tier II"), and one in five of the armor ones is a piece of the Hero's role's
@@ -88,7 +88,7 @@ FIRE_SUFFIX = 22400             # + mix index
 FIRE_STATS = 0.85
 TITAN_FIRE_FIRST, TITAN_TIER2_FIRST = 22200, 22300      # + mix index * 3 + stat
 TITAN_BOOST = 1.35
-REQUIRED_LEVEL = 60             # the level cap: Fireforged gear is endgame gear
+REQUIRED_LEVEL = 10             # the Firepit's
 QUALITY_EPIC = 4
 # The Firepit Ignites: Rare Fireforged pieces (waves 15 and 30), their own templates; a Titanforged piece (Epic, a rare
 # roll) carries a prismatic socket (no longer doubled stats: its suffixes stay for the pieces made before).
