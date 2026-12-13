@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Test raid: Marrowgar always at 10-player health
+
+- `.fpraid`'s Lord Marrowgar now always has a full 10's health (150 million, times `.fpraid`'s `health`), whatever
+  the group's size. It used to flex with the number of Heroes: 25% solo, 58% for five, 225% for 25. His helpers
+  (Bone Prison's tombs, the Ascendant's soldiers) follow his health as before.
+
 ## 2026-12-13: Shattered Sun: the Dawn options toned down
 
 - **Midsummer:** your Fire spells deal 35% more at Dawn (was 50%) instead of 25%.
