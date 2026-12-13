@@ -291,12 +291,12 @@ namespace
         SPELL_BEACON_OF_LIGHT           = 53563,
 
         SPELL_RUNE_HOLLOW_CONGREGATION  = 90920,
-        SPELL_HOLLOW_ECHO               = 90921,    // on the echo: its look, no threat
-        SPELL_HOLLOW_FLAY               = 90922,
-        SPELL_HOLLOW_BOLT               = 90923,
-        SPELL_HOLLOW_SCREAM             = 90924,
-        SPELL_HOLLOW_LAST_WORD          = 90925,
-        SPELL_HOLLOW_MEND               = 90926,    // Renewed Witness's heal (Shadow Mend's, retired)
+        SPELL_HOLLOW_ECHO               = 90921,    // on the acolyte: its look, no threat
+        SPELL_HOLLOW_FLAY               = 90922,    // retired (the echoes' channel)
+        SPELL_HOLLOW_BOLT               = 90923,    // an acolyte's bolt
+        SPELL_HOLLOW_SERMON             = 90924,    // an acolyte's Mind Blast (Accusation's scream)
+        SPELL_LAST_RITES                = 90925,    // an acolyte's detonation
+        SPELL_MARTYRDOM                 = 90926,    // Martyrdom's heal
         // 90940-90948: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_SHATTERED_SUN        = 90950,
@@ -939,12 +939,12 @@ namespace
         SPELL_LINGERING_MADNESS         = 93919,    // its tick 93920
         SPELL_LINGERING_MADNESS_TICK    = 93920,
         SPELL_SHADOWY_APPARITION        = 93921,
-        SPELL_ECHOING_TIDE              = 93922,
+        SPELL_ECHOING_MADNESS           = 93922,    // Echoing Madness's second Shatter
         SPELL_UNDERTOW                  = 93923,    // the enemy takes more of the Hero's Shadow damage
-        SPELL_SEARING_MADNESS           = 93924,
+        SPELL_PSYCHIC_SHATTER           = 93924,    // a Break's strike
         SPELL_SEARING_WHISPER           = 93925,    // Mind Sear's half tick on its own target
-        SPELL_MADNESS_PLAGUE            = 93926,    // Devouring Madness's Devouring Plague; its tick 93927
-        SPELL_MADNESS_PLAGUE_TICK       = 93927,
+        SPELL_FINAL_WHISPER             = 93926,    // Shadow Word: Death's strike
+        SPELL_BROKEN_MIND               = 93927,    // on an enemy Broken: no Break again for 6 sec
         // The Seraphic Form (93930 on).
         SPELL_RUNE_SERAPHIC_FORM        = 93930,    // also the form's 15% more healing
         SPELL_SERAPH_MODIFIER_FIRST     = 93931,
@@ -2519,36 +2519,39 @@ namespace
     // The Thousand Whispers's modifiers: slot (0 Whispers, 1 Tide, 2 Madness) x 5 + choice.
     enum WhisperModifier : uint8
     {
-        MOD_RESTLESS_WHISPERS, MOD_VAMPIRIC_WHISPERS, MOD_PLAGUE_WHISPERS, MOD_ECHOING_WHISPERS, MOD_SEARING_WHISPERS,
-        MOD_CRASHING_TIDE, MOD_UNDERTOW, MOD_DEATHLY_TIDE, MOD_RISING_TIDE, MOD_TIDE_OF_PAIN,
-        MOD_LINGERING_MADNESS, MOD_SHADOWY_APPARITIONS, MOD_DEVOURING_MADNESS, MOD_SEARING_MADNESS, MOD_ECHOING_TIDE,
+        MOD_RESTLESS_WHISPERS, MOD_VAMPIRIC_WHISPERS, MOD_PLAGUE_WHISPERS, MOD_SEARING_WHISPERS, MOD_INSIDIOUS_WHISPERS,
+        MOD_CRASHING_TIDE, MOD_RISING_TIDE, MOD_TIDE_OF_PAIN, MOD_UNDERTOW, MOD_WIDE_TIDE,
+        MOD_CONTAGION, MOD_LINGERING_MADNESS, MOD_SHADOWY_APPARITIONS, MOD_DEATHLY_SILENCE, MOD_ECHOING_MADNESS,
     };
 
-    // The Thousand Whispers's tuning (65_ThousandWhispers.md). Each tick of the Hero's Shadow Word: Pain adds a
-    // Whisper to its enemy (5 at most); each Mind Sear tick one to every enemy it strikes, and their Shadow Word: Pain
-    // to those without it; each Mind Flay tick one to its target. Mind Blast (and Shadow Word: Death) unleashes the
-    // Psychic Tide at its target: every enemy within 10 yards with the Hero's Whispers takes 16% of their Shadow spell
-    // power a Whisper, the target 60% more; the Whispers spent.
-    constexpr uint8 WHISPERS_MOST = 5;
-    constexpr float TIDE_PER_WHISPER = 0.16f, TIDE_CENTER = 1.6f, TIDE_RANGE = 10.0f;
-    // Its options: Restless Whispers (8), Vampiric Whispers (a Vampiric Touch tick one to every enemy within 10 yards
-    // of its enemy), Plague Whispers (a Devouring Plague tick 2, its ticks 25% more), Echoing Whispers (a Tide leaves
-    // 2), Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper there); Crashing Tide
-    // (30% more), Undertow (struck: 10% more of the Hero's Shadow damage for 8 sec), Deathly Tide (Shadow Word: Death
-    // counts each Whisper twice), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at most), Tide of Pain
-    // (renews their Shadow Word: Pain on each struck, 15% more); Lingering Madness (40% of it again over 6 sec),
-    // Shadowy Apparitions (an enemy struck with 3 or more: 30% of spell power at another enemy), Devouring Madness
-    // (their Devouring Plague's damage, as a plague of its own, on those without their Devouring Plague; 20% more on
-    // those with either), Searing Madness (Mind Sear 35% more for
-    // 5 sec), Echoing Tide (2 sec on: 35% of it again on each).
-    constexpr uint8 RESTLESS_MOST = 8, PLAGUE_WHISPERS = 2, ECHOING_KEPT = 2, APPARITION_AT = 3;
-    constexpr float PLAGUE_MORE = 1.25f, SEARING_HALF = 0.5f, CRASHING_TIDE = 1.3f, UNDERTOW_MORE = 1.1f;
-    constexpr float DEATHLY_TIDE = 2.0f, PAIN_TIDE = 1.15f, LINGERING_MADNESS_SHARE = 0.4f, APPARITION_POWER = 0.3f;
-    constexpr float DEVOURING_MADNESS = 1.2f, SEARING_MADNESS = 1.35f, ECHOING_TIDE_SHARE = 0.35f;
-    constexpr float APPARITION_RANGE = 20.0f;
+    // The Thousand Whispers's tuning (its second rework: Contagion of Madness). Each Whisper on an enemy: 3% more of
+    // the Hero's Shadow damage there (10 at most). Shadow Word: Pain's ticks, Mind Flay's and Mind Sear's add them
+    // (Mind Sear lays Shadow Word: Pain on those without). At 10 the mind Breaks: Psychic Shatter strikes it for 120%
+    // of Shadow spell power (half that to every other enemy within 10 yards), its Whispers gone, and 5 leap to every
+    // enemy within 10 yards; a Broken Mind can't Break again for 6 sec. Mind Blast's Psychic Tide: every enemy within
+    // 10 yards with Whispers struck for 10% of spell power a Whisper (the target 60% more), none spent, then 3
+    // Whispers on each. Shadow Word: Death's Final Whisper: every Whisper on its target spent, 35% of spell power each.
+    constexpr uint8 WHISPERS_MOST = 10, LEAP_WHISPERS = 5, TIDE_WHISPERS = 3, OPENER_WHISPERS_LAID = 8;
+    constexpr float WHISPER_STEP = 0.03f, BREAK_POWER = 1.2f, SHATTER_SPLASH = 0.5f, BREAK_RANGE = 10.0f;
+    constexpr float TIDE_PER_WHISPER = 0.10f, TIDE_CENTER = 1.6f, TIDE_RANGE = 10.0f, FINAL_PER_WHISPER = 0.35f;
+    constexpr int32 BROKEN_MIND_MS = 6000;
+    // Its options: Restless Whispers (Break at 15, Shatter 50% more), Vampiric Whispers (a Vampiric Touch tick one
+    // to every enemy within 10 yards of its enemy), Plague Whispers (a Devouring Plague tick 2, its ticks 25% more),
+    // Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper there), Insidious
+    // Whispers (4% a Whisper); Crashing Tide (40% more), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at
+    // most), Tide of Pain (renews their Shadow Word: Pain on each, 2 more Whispers), Undertow (struck: 10% more of the
+    // Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (7 leap, 15 yards), Lingering Madness (40% of
+    // a Break's hits again over 6 sec), Shadowy Apparitions (a Break looses 3, 30% of spell power each), Deathly
+    // Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the Shatter again, 35%).
+    constexpr uint8 RESTLESS_MOST = 15, PLAGUE_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 7;
+    constexpr uint8 APPARITIONS = 3;
+    constexpr float RESTLESS_SHATTER = 1.5f, INSIDIOUS_STEP = 0.04f, PLAGUE_MORE = 1.25f, SEARING_HALF = 0.5f;
+    constexpr float CRASHING_TIDE = 1.4f, UNDERTOW_MORE = 1.1f, WIDE_TIDE_RANGE = 20.0f, CONTAGION_RANGE = 15.0f;
+    constexpr float LINGERING_MADNESS_SHARE = 0.4f, APPARITION_POWER = 0.3f, APPARITION_RANGE = 20.0f;
+    constexpr float DEATHLY_SILENCE = 1.5f, ECHOING_MADNESS_SHARE = 0.35f;
     constexpr int32 UNDERTOW_MS = 8000, LINGERING_MADNESS_MS = 6000;
     constexpr int32 RISING_PER_ENEMY_MS = 500, RISING_MOST_MS = 2500;
-    constexpr Milliseconds ECHOING_TIDE_DELAY = 2s;
+    constexpr Milliseconds ECHOING_MADNESS_DELAY = 2s;
 
     // The Seraphic Form's modifiers: slot (0 Radiance, 1 Wings, 2 Flare) x 5 + choice.
     enum SeraphModifier : uint8
@@ -3130,42 +3133,41 @@ namespace
     constexpr uint32 FESTERING_EVERY_MS = 5000;
     constexpr int32 SEETHING_MS = 6000;
 
-    // The Hollow Congregation's modifiers (its Extended Options, a redesign): slot (0 Congregation, 1 Sermon, 2
-    // Command) x 5 + choice. The Sermon's first three are the ones it had; the other two slots are new (their picks
-    // reset: titan_runes_zz_extended_reset.sql).
+    // The Hollow Congregation's modifiers (its second rework, the Congregation Grows): slot (0 Congregation, 1
+    // Sermon, 2 Rites) x 5 + choice (their picks reset: titan_runes_zz_extended_reset.sql).
     enum HollowModifier : uint8
     {
-        MOD_FOLLOWING_SHADOWS, MOD_HAUNTED_GROUND, MOD_POSSESSION, MOD_PLAGUE_SERMON, MOD_MOONLIT_CONGREGATION,
-        MOD_UNISON, MOD_DISSONANCE, MOD_ACCUSATION, MOD_DEVOURING_COMMAND, MOD_FROSTBOUND_SERMON,
-        MOD_LAST_WORD, MOD_PROCESSION, MOD_SILENT_WITNESS, MOD_FEEDING_THE_VOID, MOD_RENEWED_WITNESS,
+        MOD_SWELLING_CHOIR, MOD_ZEALOTS, MOD_FERVOR, MOD_TWIN_SHADOWS, MOD_HAUNTED_GROUND,
+        MOD_UNISON, MOD_DISSONANCE, MOD_ACCUSATION, MOD_LITANY, MOD_PROCESSION,
+        MOD_LAST_WORD, MOD_MARTYRDOM, MOD_RISING_AGAIN, MOD_UNHOLY_DETONATION, MOD_VOID_COMMUNION,
     };
 
-    // The Hollow Congregation's tuning: an echo's channel ticks for 45% of the Hero's Mind Flay tick; a barrage is 3
-    // bolts each, 0.4 sec apart, 60% of a tick each.
-    constexpr uint32 HOLLOW_ECHO_MS = 10000, BARRAGE_SPACING_MS = 400;
-    constexpr std::size_t MAX_HOLLOW_ECHOES = 3;
-    constexpr uint32 BARRAGE_BOLTS = 3;
-    constexpr float HOLLOW_SHARE = 0.45f, BARRAGE_SHARE = 0.6f, UNISON_BARRAGE = 1.2f, SCREAM_SHARE = 1.5f;
-    constexpr float HOLLOW_RANGE = 40.0f, SCREAM_WIDTH = 2.0f;
-    constexpr float LAST_WORD_TICKS = 3.0f;
-    constexpr std::size_t SCREAM_TARGETS = UNCAPPED;
-    // The Extended Options: each distinct damage over time of the Hero's on an echo's target, 5% more (5 at most).
-    // Its interactions: a barrage ending on their Shadow Word: Pain target leaves a patch, 18% of spell power a
-    // second to every enemy for 4 sec (renewed); one barrage bolt of each echo also strikes another of their
-    // Corruption targets within 8 yards for half. New options: Following Shadows 15% more (the echoes follow the
-    // Hero), Haunted Ground 20% more and 10 yards farther (they stay), Possession 20% more (each keeps to and follows
-    // its own target), Plague Sermon (barrage bolts on their Corruption target 20% more), Moonlit Congregation (a
-    // channel on their Moonfire target: 10% of spell power as Arcane), Devouring Command (Shadow Bolt: an echo to its
-    // target, a 30% hit, 8 sec apart), Frostbound Sermon (Frostbolt on an echo's target: its next barrage strikes one
-    // more within 8 yards for half), Procession (Mind Blast: the echoes beside its target, the first bolt 30% more),
-    // Silent Witness (the Hero moving: 25% more), Feeding the Void (their Drain Soul on the target: 20% more),
-    // Renewed Witness (a barrage done in their Renew: 30% of spell power healed, 8 sec apart).
-    constexpr uint32 PATCH_MS = 4000, PATCH_TICK_MS = 1000, DEVOURING_EVERY_MS = 8000, WITNESS_EVERY_MS = 8000;
-    constexpr float DOT_STEP = 0.05f, PATCH_POWER = 0.18f, CORRUPTION_SHARE = 0.5f, SPLIT_RANGE_HOLLOW = 8.0f;
-    constexpr float FOLLOWING = 1.15f, HAUNTED = 1.2f, HAUNTED_RANGE = 10.0f, POSSESSION = 1.2f, PLAGUE_SERMON = 1.2f;
-    constexpr float MOONLIT_POWER = 0.1f, DEVOURING_POWER = 0.3f, FROSTBOUND_SHARE = 0.5f, PROCESSION = 1.3f;
-    constexpr float SILENT_WITNESS = 1.25f, FEEDING = 1.2f, WITNESS_POWER = 0.3f, PATCH_RADIUS = 6.0f;
-    constexpr std::size_t MAX_DOTS = 5, PATCH_TARGETS = UNCAPPED;
+    // The Hollow Congregation's tuning. Each Mind Flay raises a Hollow Acolyte, a hollowed shadow of the Hero, for 20
+    // sec (6 at most, a seventh taking the oldest's place); every 1.5 sec each casts a Hollow Bolt at the Hero's
+    // target for a share of their Shadow spell power, 10% more for each of the Hero's damage over time effects there
+    // (3 at most). Mind Blast is the Sermon: every acolyte casts its own Mind Blast at the target and its 20 sec start
+    // over. Shadow Word: Death is Last Rites: every acolyte is sacrificed, each detonating on the target (and half of
+    // it to every other enemy within 8 yards).
+    constexpr uint32 ACOLYTE_MS = 20000, ACOLYTE_BOLT_MS = 1500, ACOLYTE_SAFETY_MS = 120000;
+    constexpr std::size_t MAX_ACOLYTES = 6;
+    constexpr float ACOLYTE_BOLT_POWER = 0.08f, ACOLYTE_DOT_STEP = 0.10f, ACOLYTE_SERMON_POWER = 0.25f;
+    constexpr float RITES_POWER = 0.6f, RITES_SPLASH = 0.5f, RITES_RANGE = 8.0f, HOLLOW_RANGE = 40.0f;
+    constexpr std::size_t ACOLYTE_DOTS_MOST = 3;
+    // Its options: Swelling Choir (8 acolytes), Zealots (a bolt every sec, 15 sec acolytes), Fervor (each acolyte's
+    // bolts 4% more for each other acolyte), Twin Shadows (Mind Flay raises 2, their bolts 15% less), Haunted Ground
+    // (they stay where raised, 10 yards farther, 20% more); Unison (the Sermon at once, 25% more), Dissonance (each
+    // acolyte's Sermon at a different enemy with the Hero's Shadow Word: Pain, the target first), Accusation (the
+    // Sermon a scream along a line through its enemy, 80% to every enemy on it), Litany (the bolts 30% more for 6 sec
+    // after a Sermon), Procession (0.5 sec off Mind Blast an acolyte, 3 at most); Last Word (an acolyte fading at its
+    // time detonates for half), Martyrdom (Last Rites heals the Hero 5% of their health an acolyte), Rising Again (the
+    // 2 newest are spared), Unholy Detonation (12 yards, the splash whole), Void Communion (Last Rites readies Mind
+    // Blast, and the next Mind Flay raises 3).
+    constexpr std::size_t SWELLING_ACOLYTES = 8, RISING_KEPT = 2, COMMUNION_RAISED = 3;
+    constexpr uint32 ZEALOT_MS = 15000, ZEALOT_BOLT_MS = 1000, LITANY_MS = 6000;
+    constexpr int32 PROCESSION_PER_MS = 500, PROCESSION_MOST_MS = 3000;
+    constexpr float FERVOR_STEP = 0.04f, TWIN_SHADOWS = 0.85f, HAUNTED = 1.2f, HAUNTED_RANGE = 10.0f;
+    constexpr float UNISON_MORE = 1.25f, ACCUSATION_SHARE = 0.8f, SCREAM_WIDTH = 2.0f, LITANY_MORE = 1.3f;
+    constexpr float LAST_WORD_SHARE = 0.5f, MARTYRDOM_HEALTH = 0.05f, DETONATION_RANGE = 12.0f;
 
     // The Shattered Sun's modifiers (its third rework): slot (0 Dawn, 1 Dusk, 2 Eclipse) x 5 + choice.
     enum SunModifier : uint8
@@ -4323,9 +4325,9 @@ namespace
             switch (modifier)
             {
                 case MOD_VAMPIRIC_WHISPERS: return { { SPELL_VAMPIRIC_TOUCH } };
-                case MOD_PLAGUE_WHISPERS: case MOD_DEVOURING_MADNESS: return { { SPELL_DEVOURING_PLAGUE } };
-                case MOD_SEARING_WHISPERS: case MOD_SEARING_MADNESS: return { { SPELL_MIND_SEAR } };
-                case MOD_DEATHLY_TIDE: return { { SPELL_SHADOW_WORD_DEATH } };
+                case MOD_PLAGUE_WHISPERS: return { { SPELL_DEVOURING_PLAGUE } };
+                case MOD_SEARING_WHISPERS: return { { SPELL_MIND_SEAR } };
+                case MOD_DEATHLY_SILENCE: return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
             }
         if (rune == RUNE_SPIRIT_TRIAD)
@@ -4724,13 +4726,9 @@ namespace
         if (rune == RUNE_HOLLOW_CONGREGATION)
             switch (modifier)
             {
-                case MOD_PLAGUE_SERMON: return { { SPELL_CORRUPTION } };
-                case MOD_MOONLIT_CONGREGATION: return { { SPELL_MOONFIRE } };
                 case MOD_DISSONANCE: return { { SPELL_SHADOW_WORD_PAIN } };
-                case MOD_DEVOURING_COMMAND: return { { SPELL_SHADOW_BOLT } };
-                case MOD_FROSTBOUND_SERMON: return { { SPELL_FROSTBOLT } };
-                case MOD_FEEDING_THE_VOID: return { { SPELL_DRAIN_SOUL } };
-                case MOD_RENEWED_WITNESS: return { { SPELL_RENEW } };
+                case MOD_RISING_AGAIN: case MOD_MARTYRDOM: case MOD_UNHOLY_DETONATION: case MOD_VOID_COMMUNION:
+                    return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
             }
         if (rune == RUNE_GUIDING_LIGHT)
@@ -5078,7 +5076,9 @@ namespace
         bool SacredHeal = false;
 
         // The Hollow Congregation.
-        std::vector<ObjectGuid> HollowEchoes;       // oldest first
+        std::vector<ObjectGuid> HollowEchoes;       // its acolytes, oldest first
+        uint32 LitanyUntil = 0;                     // Litany: the bolts' 30% more until (game ms)
+        bool HollowCommunion = false;               // Void Communion: the next Mind Flay raises 3
 
         std::unordered_map<uint32, int32> Reported;  // the rune auras' amounts last told to the addon (Report)
         uint32 WatchTimer = 0;                      // the bound rune's aura checked (OnPlayerUpdate)
@@ -5104,9 +5104,8 @@ namespace
 
         bool Debug = false;                         // .runedebug: the newest runes' steps told in chat
 
-        // The Spectral Blade, the Hollow Congregation's Extended Options.
-        uint32 RestoringAt = 0, DevouringAt = 0, WitnessAt = 0;     // game ms
-        std::set<ObjectGuid> Frostbound;            // Frostbound Sermon: echoes whose next barrage splits
+        // The Spectral Blade.
+        uint32 RestoringAt = 0;                     // game ms
         std::map<ObjectGuid, uint32> BlizzardHit;   // Blizzard's victims (game ms)
         bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
         uint32 FrozenPowderAt = 0, EfficientAt = 0, HealingPowderAt = 0;    // game ms
@@ -5117,9 +5116,6 @@ namespace
         uint32 CrownRestTimer = 0;
         uint32 OpenerTimer = 0, OpenerCombatMs = 0;  // the caster's opener: rest, and combat, since primed (ms)
         uint16 Primed = 0;                          // the openers ready (OpenerFlag)
-        Position PatchAt;                           // the Shadow Word: Pain patch (PatchUntil 0: none)
-        uint32 PatchMap = 0, PatchUntil = 0, PatchTimer = 0;
-        float PatchTick = 0.0f;
 
         // Arcane Mind.
         uint32 UnboundUntil = 0;                    // Mind Unbound's end (game ms; 0 none): Collapse
@@ -6619,7 +6615,6 @@ namespace
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
-            case SPELL_MADNESS_PLAGUE: return SPELL_MADNESS_PLAGUE_TICK;
             case SPELL_BURNING_SPIRIT: return SPELL_BURNING_SPIRIT_TICK;
             case SPELL_LINGERING_VOID: return SPELL_LINGERING_VOID_TICK;
             case SPELL_BURNING_LEGION: return SPELL_BURNING_LEGION_TICK;
@@ -7123,25 +7118,14 @@ namespace
             }
     }
 
+    void Trace(Player* player, std::string const& text);
+    void CutCooldownSoon(Player* player, uint32 firstRank, int32 ms);
+
     // ---- The Hollow Congregation -------------------------------------------------------------------------------
 
     bool HasHollowMarker(Unit* unit, uint8 modifier)
     {
         return Marked(unit, SPELL_HOLLOW_MODIFIER_FIRST, modifier);
-    }
-
-    // A tick of the Hero's best Mind Flay: its rank's, a quarter of spell power, and their Shadow damage bonuses.
-    float FlayTick(Player* player)
-    {
-        uint32 best = 0;
-        for (uint32 id = SPELL_MIND_FLAY; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (player->HasSpell(id))
-                best = id;
-        SpellInfo const* rank = sSpellMgr->GetSpellInfo(best ? best : uint32(SPELL_MIND_FLAY));
-        float points = rank ? float(std::max(1, rank->Effects[EFFECT_2].CalcValue(player))) : 1.0f;
-        float power = float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW)) * 0.257f;
-        return (points + power)
-            * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_SHADOW);
     }
 
     std::vector<Creature*> LiveEchoes(Player* player)
@@ -7167,164 +7151,116 @@ namespace
         StateOf(player).HollowEchoes.clear();
     }
 
-    // Mind Flay: a Hollow Echo beside the Hero, 10 sec; a fourth replaces the oldest (Possession: each keeps to
-    // the enemy it was called for, so they gather on one enemy or spread over several).
-    void CallEcho(Player* player, Unit* target)
+    std::size_t MostAcolytes(Player* player)
     {
-        State& state = StateOf(player);
-        std::vector<Creature*> echoes = LiveEchoes(player);
-        if (echoes.size() >= MAX_HOLLOW_ECHOES)
-            if (TempSummon* oldest = echoes.front()->ToTempSummon())
-            {
-                oldest->UnSummon();
-                state.HollowEchoes.erase(state.HollowEchoes.begin());
-            }
-        uint32 ms = HOLLOW_ECHO_MS;
-        Position pos = player->GetNearPosition(1.5f, frand(0.0f, 2.0f * float(M_PI)));
-        TempSummon* echo = player->GetMap()->SummonCreature(NPC_HOLLOW_ECHO, pos,
-            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), ms, player);
-        if (!echo)
-            return;
-        state.HollowEchoes.push_back(echo->GetGUID());
-        if (echo->IsAIEnabled)
-            echo->AI()->SetGUID(target ? target->GetGUID() : ObjectGuid::Empty, 0);
+        return HasHollowMarker(player, MOD_SWELLING_CHOIR) ? SWELLING_ACOLYTES : MAX_ACOLYTES;
     }
 
-    // Mind Flay begun (or Void Lash, its place): an echo called (the opener's: every one).
-    void HollowFlay(Player* player, Unit* target)
+    uint32 AcolyteMs(Player* player)
     {
-        std::size_t calls = TakeOpener(player, OPENER_ECHOES) ? MAX_HOLLOW_ECHOES : 1;
-        for (std::size_t i = 0; i < calls; ++i)
-            CallEcho(player, target);
+        return HasHollowMarker(player, MOD_ZEALOTS) ? ZEALOT_MS : ACOLYTE_MS;
     }
 
-    // An echo's strike, struck as the Hero's own (their spell crit chance; the echo only where it comes from).
+    // An acolyte's strike, struck as the Hero's own (their spell crit chance; the acolyte only where it comes from).
     void EchoStrike(Creature* echo, ObjectGuid hero, Unit* at, uint32 spellId, int32 amount)
     {
         echo->CastCustomSpell(at, spellId, &amount, nullptr, nullptr, true, nullptr, nullptr, hero);
     }
 
-    // A barrage bolt of an echo's: Plague Sermon 20% more on the Hero's Corruption target; its first (with
-    // Procession 30% more) also strikes another of their Corruption targets within 8 yards for half; Frostbound
-    // Sermon, each also one more enemy within 8 yards for half.
-    void HollowBolt(Creature* echo, Player* hero, Unit* at, int32 bolt, bool first, bool frostbound)
+    // The distinct damage over time spells of the Hero's on the unit (3 at most).
+    std::size_t HollowDotsOn(Player* hero, Unit* unit)
     {
-        ObjectGuid me = hero->GetGUID();
-        float amount = float(bolt);
-        if (first && HasHollowMarker(hero, MOD_PROCESSION))
-            amount *= PROCESSION;
-        auto corrupted = [me](Unit* unit) { return unit->GetAuraOfRankedSpell(SPELL_CORRUPTION, me) != nullptr; };
-        int32 points = std::max<int32>(1, int32(amount
-            * (HasHollowMarker(hero, MOD_PLAGUE_SERMON) && corrupted(at) ? PLAGUE_SERMON : 1.0f)));
-        if (at->IsAlive())
-            EchoStrike(echo, me, at, SPELL_HOLLOW_BOLT, points);
-        int32 half = std::max<int32>(1, int32(amount * CORRUPTION_SHARE));
-        if (first)
-            for (Unit* other : EnemiesAround(hero, at, SPLIT_RANGE_HOLLOW))
-                if (other != at && corrupted(other))
-                {
-                    EchoStrike(echo, me, other, SPELL_HOLLOW_BOLT, half);
-                    break;
-                }
-        if (frostbound)
-            for (Unit* other : EnemiesAround(hero, at, SPLIT_RANGE_HOLLOW))
-                if (other != at)
-                {
-                    int32 split = std::max<int32>(1, int32(amount * FROSTBOUND_SHARE));
-                    EchoStrike(echo, me, other, SPELL_HOLLOW_BOLT, split);
-                    break;
-                }
+        std::set<uint32> dots;
+        for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH })
+            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+                if (effect->GetCasterGUID() == hero->GetGUID())
+                    dots.insert(effect->GetId());
+        return std::min(dots.size(), ACOLYTE_DOTS_MOST);
     }
 
-    // A barrage over on its victim: on the Hero's Shadow Word: Pain target, a patch (4 sec, renewed); Renewed
-    // Witness, in their Renew, 30% of spell power healed (8 sec apart).
-    void BarrageDone(Player* player, Unit* victim)
+    // A Hollow Bolt of an acolyte's at the enemy: a share of the Hero's Shadow spell power, 10% more for each of
+    // their damage over time effects there; Fervor, Twin Shadows, Haunted Ground, Litany.
+    int32 AcolyteBolt(Player* hero, Unit* enemy)
+    {
+        float amount = RunePower(hero, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * ACOLYTE_BOLT_POWER
+            * (1.0f + ACOLYTE_DOT_STEP * float(HollowDotsOn(hero, enemy)));
+        if (HasHollowMarker(hero, MOD_FERVOR))
+            amount *= 1.0f + FERVOR_STEP * float(std::max<std::size_t>(1, StateOf(hero).HollowEchoes.size()) - 1);
+        if (HasHollowMarker(hero, MOD_TWIN_SHADOWS))
+            amount *= TWIN_SHADOWS;
+        if (HasHollowMarker(hero, MOD_HAUNTED_GROUND))
+            amount *= HAUNTED;
+        if (Now() < StateOf(hero).LitanyUntil)
+            amount *= LITANY_MORE;
+        return std::max<int32>(1, int32(amount));
+    }
+
+    // An acolyte's detonation on the enemy (Last Rites, Last Word: share of it): the whole there, half (Unholy
+    // Detonation: the whole, 12 yards) to every other enemy within 8 yards.
+    void AcolyteDetonate(Player* player, Creature* acolyte, Unit* target, float share)
+    {
+        float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * RITES_POWER * share;
+        bool unholy = HasHollowMarker(player, MOD_UNHOLY_DETONATION);
+        ObjectGuid me = player->GetGUID();
+        EchoStrike(acolyte, me, target, SPELL_LAST_RITES, std::max<int32>(1, int32(amount)));
+        int32 splash = std::max<int32>(1, int32(amount * (unholy ? 1.0f : RITES_SPLASH)));
+        for (Unit* other : EnemiesAround(player, target, unholy ? DETONATION_RANGE : RITES_RANGE))
+            if (other != target)
+                EchoStrike(acolyte, me, other, SPELL_LAST_RITES, splash);
+    }
+
+    // A Hollow Acolyte raised beside the Hero for 20 sec (Zealots 15); one past the most takes the oldest's place.
+    void RaiseAcolyte(Player* player, Unit* target)
     {
         State& state = StateOf(player);
-        if (victim && victim->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()))
+        std::vector<Creature*> acolytes = LiveEchoes(player);
+        if (acolytes.size() >= MostAcolytes(player))
+            if (TempSummon* oldest = acolytes.front()->ToTempSummon())
+            {
+                oldest->UnSummon();
+                state.HollowEchoes.erase(state.HollowEchoes.begin());
+            }
+        Position pos = player->GetNearPosition(1.5f, frand(0.0f, 2.0f * float(M_PI)));
+        TempSummon* acolyte = player->GetMap()->SummonCreature(NPC_HOLLOW_ECHO, pos,
+            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), ACOLYTE_SAFETY_MS, player);
+        if (!acolyte)
+            return;
+        state.HollowEchoes.push_back(acolyte->GetGUID());
+        if (acolyte->IsAIEnabled)
         {
-            float z = victim->GetPositionZ();
-            player->UpdateGroundPositionZ(victim->GetPositionX(), victim->GetPositionY(), z);
-            state.PatchAt = Position(victim->GetPositionX(), victim->GetPositionY(), z);
-            state.PatchMap = player->GetMapId();
-            state.PatchUntil = Now() + PATCH_MS;
-            state.PatchTimer = 0;
-            state.PatchTick = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * PATCH_POWER;
-            player->RemoveDynObject(SPELL_HOLLOW_PATCH);
-            PlaceDecals(player, SPELL_HOLLOW_PATCH, { state.PatchAt });
-        }
-        if (HasHollowMarker(player, MOD_RENEWED_WITNESS) && Ready(state.WitnessAt, WITNESS_EVERY_MS)
-            && OwnRenew(player, player->GetGUID()))
-        {
-            state.WitnessAt = Now();
-            int32 heal = std::max<int32>(1, int32(RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST, false)
-                * WITNESS_POWER));
-            Report(player, SPELL_HOLLOW_MEND, 'H', heal);
-            player->CastCustomSpell(player, SPELL_HOLLOW_MEND, &heal, nullptr, nullptr, true);
+            acolyte->AI()->SetGUID(target ? target->GetGUID() : ObjectGuid::Empty, 0);
+            acolyte->AI()->SetData(0, Now() + AcolyteMs(player));
         }
     }
 
-    // The Shadow Word: Pain patch: 18% of spell power a second to every enemy in it.
-    void HollowPatchTick(Player* player, uint32 diff)
+    // Mind Flay begun (or Void Lash, its place): an acolyte raised (Twin Shadows 2; the opener's and Void
+    // Communion's, 3).
+    void HollowFlay(Player* player, Unit* target)
     {
         State& state = StateOf(player);
-        if (Now() >= state.PatchUntil || player->GetMapId() != state.PatchMap)
-        {
-            state.PatchUntil = 0;
-            player->RemoveDynObject(SPELL_HOLLOW_PATCH);
-            return;
-        }
-        state.PatchTimer += diff;
-        if (state.PatchTimer < PATCH_TICK_MS)
-            return;
-        state.PatchTimer = 0;
-        for (Unit* enemy : EnemiesIn(player, Circle(state.PatchAt, PATCH_RADIUS), PATCH_TARGETS))
-            Strike(player, enemy, SPELL_HOLLOW_PATCH_TICK, state.PatchTick);
+        std::size_t calls = HasHollowMarker(player, MOD_TWIN_SHADOWS) ? 2 : 1;
+        if (TakeOpener(player, OPENER_ECHOES) || state.HollowCommunion)
+            calls = std::max(calls, COMMUNION_RAISED);
+        state.HollowCommunion = false;
+        for (std::size_t i = 0; i < calls; ++i)
+            RaiseAcolyte(player, target);
     }
 
-    // Devouring Command: a direct Shadow Bolt turns an echo on its target, a hit of 30% of spell power (8 sec
-    // apart; no barrage). Frostbound Sermon: a direct Frostbolt on an echo's target, its next barrage splits.
-    void HollowStrike(Player* player, Unit* enemy, uint32 firstRank)
+    // Mind Blast's Sermon: every acolyte casts its own Mind Blast at the target (Dissonance: each at another enemy
+    // with the Hero's Shadow Word: Pain, the target first; Accusation: a scream along the line through it), one
+    // after another (Unison: together, 25% more); their time starts over. Litany, Procession.
+    void HollowSermon(Player* player, Unit* target)
     {
+        std::vector<Creature*> acolytes = LiveEchoes(player);
+        if (acolytes.empty())
+            return;
         State& state = StateOf(player);
-        std::vector<Creature*> echoes = LiveEchoes(player);
-        if (echoes.empty())
-            return;
-        if (firstRank == SPELL_SHADOW_BOLT && HasHollowMarker(player, MOD_DEVOURING_COMMAND)
-            && Ready(state.DevouringAt, DEVOURING_EVERY_MS))
-        {
-            state.DevouringAt = Now();
-            Creature* echo = echoes.front();
-            if (echo->IsAIEnabled)
-                echo->AI()->SetGUID(enemy->GetGUID(), 0);
-            int32 hit = std::max<int32>(1, int32(RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST)
-                * DEVOURING_POWER));
-            EchoStrike(echo, player->GetGUID(), enemy, SPELL_DEVOURING_COMMAND, hit);
-        }
-        if (firstRank == SPELL_FROSTBOLT && HasHollowMarker(player, MOD_FROSTBOUND_SERMON))
-            for (Creature* echo : echoes)
-                if (echo->IsAIEnabled && echo->AI()->GetGUID(0) == enemy->GetGUID())
-                    state.Frostbound.insert(echo->GetGUID());
-    }
-
-    // Mind Blast's command: every echo turns on its target (Dissonance: each on another enemy with the Hero's
-    // Shadow Word: Pain, the target first), in a barrage of 3 bolts (Unison: together, 20% more) or a piercing
-    // scream along the way (Accusation); then their channels resume on it. Procession: the echoes beside its target
-    // first.
-    void CommandEchoes(Player* player, Unit* target)
-    {
-        std::vector<Creature*> echoes = LiveEchoes(player);
-        if (echoes.empty())
-            return;
         std::vector<Unit*> victims;
         if (HasHollowMarker(player, MOD_DISSONANCE))
         {
             auto pained = [player](Unit* enemy)
             {
-                for (uint32 id = SPELL_SHADOW_WORD_PAIN; id; id = sSpellMgr->GetNextSpellInChain(id))
-                    if (enemy->HasAura(id, player->GetGUID()))
-                        return true;
-                return false;
+                return enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()) != nullptr;
             };
             if (pained(target))
                 victims.push_back(target);
@@ -7333,59 +7269,80 @@ namespace
                     victims.push_back(enemy);
         }
         bool unison = HasHollowMarker(player, MOD_UNISON), accusation = HasHollowMarker(player, MOD_ACCUSATION);
-        float tick = FlayTick(player);
-        int32 bolt = std::max<int32>(1, int32(tick * BARRAGE_SHARE * (unison ? UNISON_BARRAGE : 1.0f)));
+        float sermon = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * ACOLYTE_SERMON_POWER
+            * (unison ? UNISON_MORE : 1.0f);
+        int32 blast = std::max<int32>(1, int32(sermon));
+        int32 scream = std::max<int32>(1, int32(sermon * ACCUSATION_SHARE));
         ObjectGuid owner = player->GetGUID();
-        for (std::size_t i = 0; i < echoes.size(); ++i)
+        uint32 until = Now() + AcolyteMs(player);
+        for (std::size_t i = 0; i < acolytes.size(); ++i)
         {
-            Creature* echo = echoes[i];
+            Creature* acolyte = acolytes[i];
             Unit* victim = i < victims.size() ? victims[i] : target;
             ObjectGuid victimGuid = victim->GetGUID();
-            echo->InterruptNonMeleeSpells(false);
-            if (HasHollowMarker(player, MOD_PROCESSION))
+            if (acolyte->IsAIEnabled)
+                acolyte->AI()->SetData(0, until);
+            acolyte->m_Events.AddEventAtOffset([acolyte, owner, victimGuid, blast, scream, accusation]()
             {
-                Position beside = victim->GetNearPosition(2.0f, frand(0.0f, 2.0f * float(M_PI)));
-                echo->NearTeleportTo(beside.GetPositionX(), beside.GetPositionY(), beside.GetPositionZ(),
-                    echo->GetAngle(victim));
-            }
-            if (echo->IsAIEnabled)
-            {
-                echo->AI()->SetGUID(victimGuid, 0);
-                echo->AI()->SetData(0, BARRAGE_BOLTS * BARRAGE_SPACING_MS + 300);
-            }
-            if (accusation)
-            {
-                int32 scream = std::max<int32>(1, int32(tick * BARRAGE_SHARE * SCREAM_SHARE));
-                echo->m_Events.AddEventAtOffset([echo, owner, victimGuid, scream]()
+                Player* hero = ObjectAccessor::GetPlayer(*acolyte, owner);
+                Unit* at = ObjectAccessor::GetUnit(*acolyte, victimGuid);
+                if (!hero || !Hostile(hero, at))
+                    return;
+                acolyte->SetFacingToObject(at);
+                if (!accusation)
                 {
-                    Player* hero = ObjectAccessor::GetPlayer(*echo, owner);
-                    Unit* at = ObjectAccessor::GetUnit(*echo, victimGuid);
-                    if (!hero || !Hostile(hero, at))       // fallen: the scream and splits still go about it
-                        return;
-                    Shape line;
-                    line.From = echo->GetPosition();
-                    line.To = Toward(line.From, echo->GetAngle(at), echo->GetExactDist2d(at) + 3.0f);
-                    line.HalfWidth = SCREAM_WIDTH;
-                    for (Unit* enemy : EnemiesIn(hero, line, SCREAM_TARGETS))
-                        EchoStrike(echo, owner, enemy, SPELL_HOLLOW_SCREAM, scream);
-                    BarrageDone(hero, at);
-                }, Milliseconds(unison ? 0 : 150 * i));
-                continue;
-            }
-            bool frostbound = player->IsInWorld() && StateOf(player).Frostbound.erase(echo->GetGUID()) > 0;
-            for (uint32 b = 0; b < BARRAGE_BOLTS; ++b)
-                echo->m_Events.AddEventAtOffset([echo, owner, victimGuid, bolt, b, frostbound]()
-                {
-                    Player* hero = ObjectAccessor::GetPlayer(*echo, owner);
-                    Unit* at = ObjectAccessor::GetUnit(*echo, victimGuid);
-                    if (!hero || !Hostile(hero, at))       // fallen: the scream and splits still go about it
-                        return;
-                    HollowBolt(echo, hero, at, bolt, b == 0, frostbound);
-                    if (b + 1 == BARRAGE_BOLTS)
-                        BarrageDone(hero, at);
-                }, Milliseconds(b * BARRAGE_SPACING_MS + (unison ? 0 : 150 * i)));
+                    EchoStrike(acolyte, owner, at, SPELL_HOLLOW_SERMON, blast);
+                    return;
+                }
+                Shape line;
+                line.From = acolyte->GetPosition();
+                line.To = Toward(line.From, acolyte->GetAngle(at), acolyte->GetExactDist2d(at) + 3.0f);
+                line.HalfWidth = SCREAM_WIDTH;
+                for (Unit* enemy : EnemiesIn(hero, line, UNCAPPED))
+                    EchoStrike(acolyte, owner, enemy, SPELL_HOLLOW_SERMON, scream);
+            }, Milliseconds(unison ? 0 : 150 * i));
         }
+        if (HasHollowMarker(player, MOD_LITANY))
+            state.LitanyUntil = Now() + LITANY_MS;
+        if (HasHollowMarker(player, MOD_PROCESSION))
+            CutCooldownSoon(player, SPELL_MIND_BLAST, std::min<int32>(PROCESSION_MOST_MS,
+                PROCESSION_PER_MS * int32(acolytes.size())));
+        Trace(player, Acore::StringFormat("Sermon: {} acolytes", acolytes.size()));
     }
+
+    // Shadow Word: Death's Last Rites: every acolyte sacrificed (Rising Again: the 2 newest spared), each detonating
+    // on the target. Martyrdom, Void Communion.
+    void HollowRites(Player* player, Unit* target)
+    {
+        std::vector<Creature*> acolytes = LiveEchoes(player);
+        std::size_t kept = HasHollowMarker(player, MOD_RISING_AGAIN) ? std::min(RISING_KEPT, acolytes.size()) : 0;
+        std::size_t sacrificed = acolytes.size() - kept;
+        if (!sacrificed)
+            return;
+        State& state = StateOf(player);
+        for (std::size_t i = 0; i < sacrificed; ++i)
+        {
+            AcolyteDetonate(player, acolytes[i], target, 1.0f);
+            if (TempSummon* summon = acolytes[i]->ToTempSummon())
+                summon->UnSummon();
+        }
+        state.HollowEchoes.erase(state.HollowEchoes.begin(), state.HollowEchoes.begin() + sacrificed);
+        if (HasHollowMarker(player, MOD_MARTYRDOM))
+        {
+            int32 heal = std::max<int32>(1, int32(float(player->GetMaxHealth()) * MARTYRDOM_HEALTH
+                * float(sacrificed)));
+            player->CastCustomSpell(player, SPELL_MARTYRDOM, &heal, nullptr, nullptr, true);
+        }
+        if (HasHollowMarker(player, MOD_VOID_COMMUNION))
+        {
+            for (uint32 id = SPELL_MIND_BLAST; id; id = sSpellMgr->GetNextSpellInChain(id))
+                if (player->HasSpell(id))
+                    player->RemoveSpellCooldown(id, true);
+            state.HollowCommunion = true;
+        }
+        Trace(player, Acore::StringFormat("Last Rites: {} acolytes", sacrificed));
+    }
+
 
     // ---- The Shattered Sun ---------------------------------------------------------------------------------------
 
@@ -9395,9 +9352,8 @@ namespace
         state.SacredUntil = 0;
         player->RemoveDynObject(SPELL_SACRED_GROUND);
         DismissEchoes(player);
-        state.Frostbound.clear();
-        state.PatchUntil = 0;
-        player->RemoveDynObject(SPELL_HOLLOW_PATCH);
+        state.LitanyUntil = 0;
+        state.HollowCommunion = false;
         for (uint32 spell : { SPELL_PHANTOM_OPENING, SPELL_FATAL_OPENING, SPELL_BLEEDING_FOLLOW })
             player->RemoveAurasDueToSpell(spell);
         SunDown(player);
@@ -11808,15 +11764,37 @@ namespace
         return aura ? aura->GetStackAmount() : 0;
     }
 
-    // count Whispers on the enemy (5 at most, Restless Whispers 8).
+    uint8 MostWhispers(Player* player)
+    {
+        return HasWhisperMarker(player, MOD_RESTLESS_WHISPERS) ? RESTLESS_MOST : WHISPERS_MOST;
+    }
+
+    // How much more of the Hero's Shadow damage the enemy takes: its Whispers (3% each, Insidious 4%), Undertow.
+    float WhisperTaken(Player* player, Unit* enemy)
+    {
+        if (!player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))
+            return 1.0f;
+        float more = 1.0f + float(WhispersOn(player, enemy))
+            * (HasWhisperMarker(player, MOD_INSIDIOUS_WHISPERS) ? INSIDIOUS_STEP : WHISPER_STEP);
+        if (enemy->HasAura(SPELL_UNDERTOW, player->GetGUID()))
+            more *= UNDERTOW_MORE;
+        return more;
+    }
+
+    void PsychicShatter(Player* player, Unit* enemy);
+
+    // count Whispers on the enemy; at the most (10, Restless 15) its mind Breaks (unless Broken already).
     void AddWhispers(Player* player, Unit* enemy, uint8 count)
     {
         if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))
             return;
         if (TakeOpener(player, OPENER_WHISPERS))
-            count = RESTLESS_MOST;
-        uint8 most = HasWhisperMarker(player, MOD_RESTLESS_WHISPERS) ? RESTLESS_MOST : WHISPERS_MOST;
-        SetHeroStacks(player, enemy, SPELL_WHISPER, std::min<uint32>(most, WhispersOn(player, enemy) + count));
+            count = std::max(count, OPENER_WHISPERS_LAID);
+        uint8 most = MostWhispers(player);
+        uint32 whispers = std::min<uint32>(most, WhispersOn(player, enemy) + count);
+        SetHeroStacks(player, enemy, SPELL_WHISPER, whispers);
+        if (whispers >= most && !enemy->HasAura(SPELL_BROKEN_MIND, player->GetGUID()))
+            PsychicShatter(player, enemy);
     }
 
     // The Hero's spell of the chain on the enemy (renewed if there).
@@ -11828,89 +11806,120 @@ namespace
             player->AddAura(rank, enemy);
     }
 
-    // Devouring Madness: the Hero's Devouring Plague on the enemy as a plague of the rune's own, laid afresh. The core
-    // keeps a caster's Devouring Plague on one enemy (laid on another, it leaves the last: the Tide moved it from
-    // enemy to enemy, and the 20% went with it). Its damage: their best rank's over its whole duration, their
-    // power and bonuses in it.
-    void MadnessPlague(Player* player, Unit* enemy)
+    // A Break: Psychic Shatter on the enemy (120% of Shadow spell power, Restless 50% more), half on every other
+    // enemy within 10 yards; its Whispers gone, Broken Mind, and Whispers leaping to those about it (5, Contagion 7
+    // within 15 yards). The Madness: Lingering Madness, Shadowy Apparitions, Echoing Madness.
+    void PsychicShatter(Player* player, Unit* enemy)
     {
-        uint32 rank = KnownRank(player, SPELL_DEVOURING_PLAGUE);
-        SpellInfo const* info = rank ? sSpellMgr->GetSpellInfo(rank) : nullptr;
-        if (!info || info->GetMaxDuration() <= 0)
+        if (!Valid(player, enemy))
             return;
-        int32 ms = info->GetMaxDuration();
-        int32 ticks = std::max<int32>(1, ms / std::max<int32>(1, info->Effects[EFFECT_0].Amplitude));
-        int32 points = std::max(1, info->Effects[EFFECT_0].CalcValue(player));
-        float tick = float(player->SpellDamageBonusDone(enemy, info, uint32(points), DOT, EFFECT_0));
-        enemy->RemoveAurasDueToSpell(SPELL_MADNESS_PLAGUE, player->GetGUID());
-        AddDot(player, enemy, SPELL_MADNESS_PLAGUE, tick * float(ticks), ms);
+        ObjectGuid me = player->GetGUID();
+        float power = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST);
+        float shatter = power * BREAK_POWER
+            * (HasWhisperMarker(player, MOD_RESTLESS_WHISPERS) ? RESTLESS_SHATTER : 1.0f);
+        SetHeroStacks(player, enemy, SPELL_WHISPER, 0);
+        Lasting(player, enemy, SPELL_BROKEN_MIND, BROKEN_MIND_MS);
+        std::vector<std::pair<ObjectGuid, float>> struck;
+        struck.emplace_back(enemy->GetGUID(), shatter);
+        for (Unit* other : EnemiesAround(player, enemy, BREAK_RANGE))
+            if (other != enemy)
+                struck.emplace_back(other->GetGUID(), shatter * SHATTER_SPLASH);
+        bool lingering = HasWhisperMarker(player, MOD_LINGERING_MADNESS);
+        for (auto const& [guid, amount] : struck)
+            if (Unit* victim = ObjectAccessor::GetUnit(*player, guid); Valid(player, victim))
+            {
+                Strike(player, victim, SPELL_PSYCHIC_SHATTER, amount);
+                if (lingering && victim->IsAlive())
+                    AddDot(player, victim, SPELL_LINGERING_MADNESS, amount * LINGERING_MADNESS_SHARE,
+                        LINGERING_MADNESS_MS);
+            }
+        if (enemy->IsInWorld())
+            enemy->CastSpell(enemy, SPELL_PSYCHIC_TIDE_LOOK, true);
+        if (HasWhisperMarker(player, MOD_SHADOWY_APPARITIONS))
+        {
+            std::vector<Unit*> near = EnemiesAround(player, enemy, APPARITION_RANGE);
+            for (uint8 i = 0; i < APPARITIONS && !near.empty(); ++i)
+                if (Unit* at = near[i % near.size()]; Valid(player, at))
+                    Strike(player, at, SPELL_SHADOWY_APPARITION, power * APPARITION_POWER);
+        }
+        if (HasWhisperMarker(player, MOD_ECHOING_MADNESS))
+            player->m_Events.AddEventAtOffset([player, me, struck]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != me)
+                    return;
+                for (auto const& [guid, amount] : struck)
+                    if (Unit* again = ObjectAccessor::GetUnit(*player, guid); Valid(player, again))
+                        Strike(player, again, SPELL_ECHOING_MADNESS, amount * ECHOING_MADNESS_SHARE);
+            }, ECHOING_MADNESS_DELAY);
+        Trace(player, Acore::StringFormat("Psychic Shatter: {} struck", struck.size()));
+        // The leap (it may Break others in turn; Broken Minds never Break twice in 6 sec, so it ends).
+        if (!Valid(player, enemy))
+            return;
+        bool contagion = HasWhisperMarker(player, MOD_CONTAGION);
+        std::vector<ObjectGuid> leapTo;
+        for (Unit* other : EnemiesAround(player, enemy, contagion ? CONTAGION_RANGE : BREAK_RANGE))
+            if (other != enemy)
+                leapTo.push_back(other->GetGUID());
+        for (ObjectGuid guid : leapTo)
+            if (Unit* other = ObjectAccessor::GetUnit(*player, guid))
+                AddWhispers(player, other, contagion ? CONTAGION_WHISPERS : LEAP_WHISPERS);
     }
 
-    // The Psychic Tide at the center (Mind Blast's or Shadow Word: Death's target): every enemy within 10 yards with
-    // the Hero's Whispers struck for 16% of their Shadow spell power a Whisper (the center 60% more), the Whispers
-    // spent, and the Madness the options leave.
-    void PsychicTide(Player* player, Unit* center, bool death)
+    // Mind Blast's Psychic Tide at the center: every enemy within 10 yards (Wide Tide 20) with the Hero's Whispers
+    // struck for 10% of their Shadow spell power a Whisper (the center 60% more), none spent; then 3 Whispers on each
+    // (Tide of Pain: 5, their Shadow Word: Pain renewed).
+    void PsychicTide(Player* player, Unit* center)
     {
         float power = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST);
-        ObjectGuid me = player->GetGUID();
+        float range = HasWhisperMarker(player, MOD_WIDE_TIDE) ? WIDE_TIDE_RANGE : TIDE_RANGE;
+        bool pain = HasWhisperMarker(player, MOD_TIDE_OF_PAIN), undertow = HasWhisperMarker(player, MOD_UNDERTOW);
+        std::vector<ObjectGuid> caught;
         std::size_t struck = 0;
-        for (Unit* enemy : EnemiesAround(player, center, TIDE_RANGE))
+        for (Unit* enemy : EnemiesAround(player, center, range))
         {
+            caught.push_back(enemy->GetGUID());
             uint8 whispers = WhispersOn(player, enemy);
+            if (undertow)
+                Lasting(player, enemy, SPELL_UNDERTOW, UNDERTOW_MS);
             if (!whispers)
                 continue;
-            float amount = power * TIDE_PER_WHISPER * float(whispers)
-                * (death && HasWhisperMarker(player, MOD_DEATHLY_TIDE) ? DEATHLY_TIDE : 1.0f)
-                * (enemy == center ? TIDE_CENTER : 1.0f);
-            if (HasWhisperMarker(player, MOD_CRASHING_TIDE))
-                amount *= CRASHING_TIDE;
-            if (HasWhisperMarker(player, MOD_TIDE_OF_PAIN))
-                amount *= PAIN_TIDE;
-            bool plagued = enemy->GetAuraOfRankedSpell(SPELL_DEVOURING_PLAGUE, me);
-            if (HasWhisperMarker(player, MOD_DEVOURING_MADNESS)
-                && (plagued || enemy->HasAura(SPELL_MADNESS_PLAGUE, me)))
-                amount *= DEVOURING_MADNESS;
+            float amount = power * TIDE_PER_WHISPER * float(whispers) * (enemy == center ? TIDE_CENTER : 1.0f)
+                * (HasWhisperMarker(player, MOD_CRASHING_TIDE) ? CRASHING_TIDE : 1.0f);
             Strike(player, enemy, SPELL_PSYCHIC_TIDE, amount);
             ++struck;
-            if (HasWhisperMarker(player, MOD_LINGERING_MADNESS))
-                AddDot(player, enemy, SPELL_LINGERING_MADNESS, amount * LINGERING_MADNESS_SHARE, LINGERING_MADNESS_MS);
-            if (HasWhisperMarker(player, MOD_SHADOWY_APPARITIONS) && whispers >= APPARITION_AT)
-                for (Unit* other : EnemiesAround(player, enemy, APPARITION_RANGE))
-                    if (other != enemy)
-                    {
-                        Strike(player, other, SPELL_SHADOWY_APPARITION, power * APPARITION_POWER);
-                        break;
-                    }
-            if (HasWhisperMarker(player, MOD_ECHOING_TIDE))
-            {
-                ObjectGuid victim = enemy->GetGUID();
-                float echo = amount * ECHOING_TIDE_SHARE;
-                player->m_Events.AddEventAtOffset([player, me, victim, echo]()
-                {
-                    if (!player->IsInWorld() || player->GetGUID() != me)
-                        return;
-                    if (Unit* again = ObjectAccessor::GetUnit(*player, victim); Valid(player, again))
-                        Strike(player, again, SPELL_ECHOING_TIDE, echo);
-                }, ECHOING_TIDE_DELAY);
-            }
-            if (HasWhisperMarker(player, MOD_UNDERTOW))
-                Lasting(player, enemy, SPELL_UNDERTOW, UNDERTOW_MS);
-            if (HasWhisperMarker(player, MOD_TIDE_OF_PAIN))
-                RenewOwn(player, enemy, SPELL_SHADOW_WORD_PAIN);
-            if (HasWhisperMarker(player, MOD_DEVOURING_MADNESS) && !plagued)
-                MadnessPlague(player, enemy);
-            SetHeroStacks(player, enemy, SPELL_WHISPER, HasWhisperMarker(player, MOD_ECHOING_WHISPERS)
-                ? std::min<uint32>(whispers, ECHOING_KEPT) : 0);
         }
-        if (!struck)
+        if (caught.empty())
             return;
         center->CastSpell(center, SPELL_PSYCHIC_TIDE_LOOK, true);
-        Trace(player, Acore::StringFormat("Psychic Tide strikes {}", struck));
-        if (HasWhisperMarker(player, MOD_RISING_TIDE))
+        for (ObjectGuid guid : caught)
+            if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid); Valid(player, enemy))
+            {
+                if (pain)
+                    RenewOwn(player, enemy, SPELL_SHADOW_WORD_PAIN);
+                AddWhispers(player, enemy, TIDE_WHISPERS + (pain ? PAIN_TIDE_MORE : 0));
+            }
+        Trace(player, Acore::StringFormat("Psychic Tide strikes {}, {} caught", struck, caught.size()));
+        if (struck && HasWhisperMarker(player, MOD_RISING_TIDE))
             CutCooldownSoon(player, SPELL_MIND_BLAST, std::min<int32>(RISING_MOST_MS,
                 RISING_PER_ENEMY_MS * int32(struck)));
-        if (HasWhisperMarker(player, MOD_SEARING_MADNESS))
-            Renew(player, SPELL_SEARING_MADNESS);
+    }
+
+    // Shadow Word: Death's Final Whisper: every Whisper on the target spent, 35% of Shadow spell power each (Deathly
+    // Silence: 50% more, and at 10 or more a Break too).
+    void FinalWhisper(Player* player, Unit* target)
+    {
+        uint8 whispers = WhispersOn(player, target);
+        if (!whispers)
+            return;
+        bool silence = HasWhisperMarker(player, MOD_DEATHLY_SILENCE);
+        float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * FINAL_PER_WHISPER
+            * float(whispers) * (silence ? DEATHLY_SILENCE : 1.0f);
+        bool breaks = silence && whispers >= WHISPERS_MOST && !target->HasAura(SPELL_BROKEN_MIND, player->GetGUID());
+        SetHeroStacks(player, target, SPELL_WHISPER, 0);
+        Strike(player, target, SPELL_FINAL_WHISPER, amount);
+        Trace(player, Acore::StringFormat("Final Whisper: {} spent", whispers));
+        if (breaks && Valid(player, target))
+            PsychicShatter(player, target);
     }
 
     // A tick of the Hero's damage over time with the Thousand Whispers: Shadow Word: Pain a Whisper on its enemy,
@@ -11921,12 +11930,18 @@ namespace
         if (firstRank == SPELL_SHADOW_WORD_PAIN)
             AddWhispers(player, target, 1);
         else if (firstRank == SPELL_VAMPIRIC_TOUCH && HasWhisperMarker(player, MOD_VAMPIRIC_WHISPERS))
+        {
+            std::vector<ObjectGuid> near;
             for (Unit* enemy : EnemiesAround(player, target, TIDE_RANGE))
-                AddWhispers(player, enemy, 1);
+                near.push_back(enemy->GetGUID());
+            for (ObjectGuid guid : near)
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid))
+                    AddWhispers(player, enemy, 1);
+        }
         else if (firstRank == SPELL_DEVOURING_PLAGUE && HasWhisperMarker(player, MOD_PLAGUE_WHISPERS))
         {
-            AddWhispers(player, target, PLAGUE_WHISPERS);
             damage = uint32(float(damage) * PLAGUE_MORE);
+            AddWhispers(player, target, PLAGUE_WHISPERS);
         }
     }
 
@@ -13476,7 +13491,7 @@ namespace
         state.BrandedAt.clear();
         state.Radiance = 0.0f;
         for (uint32 spell : { SPELL_BURDEN, SPELL_KINDLED_SOUL, SPELL_UPDRAFT, SPELL_SOUL_ASH, SPELL_VIGIL,
-                              SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_SEARING_MADNESS, SPELL_RADIANCE })
+                              SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_RADIANCE })
             player->RemoveAurasDueToSpell(spell);
         // The second batch's: the Exorcist's ground and Sanctity, the Deathcaller's Wraiths, the Thornstorm's storm.
         state.HallowedUntil = state.ConsecratedGroundUntil = 0;
@@ -13521,10 +13536,9 @@ namespace
             HostDiseaseTick(player, target, first);
         if (player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))
         {
+            if (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW)    // its Whispers before this tick's
+                damage = uint32(float(damage) * WhisperTaken(player, target));
             WhisperTick(player, target, first, damage);
-            if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW)
-                && target->HasAura(SPELL_UNDERTOW, player->GetGUID()))
-                damage = uint32(float(damage) * UNDERTOW_MORE);
         }
         if (first == SPELL_CONSECRATION && player->HasAura(SPELL_RUNE_SWORN_AEGIS)
             && HasSwornMarker(player, MOD_CONSECRATED_BURDEN))
@@ -13585,7 +13599,7 @@ namespace
             damage = uint32(float(damage) * more);
     }
 
-    // A direct hit (spell, or a swing: spellInfo null) of a player's: Undertow's 10% more Shadow, Ashen Brand's 40%
+    // A direct hit (spell, or a swing: spellInfo null) of a player's: the Whispers' and Undertow's more Shadow, Ashen Brand's 40%
     // more Immolate and Conflagrate on the Pyre, Branded Harvest; on a Hero, Righteous Intercession's 6% less.
     void ReworkedHit(Unit* target, Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
@@ -13596,9 +13610,8 @@ namespace
         Player* player = attacker->ToPlayer();
         if (!player || !player->IsValidAttackTarget(target))
             return;
-        if (spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW)
-            && target->HasAura(SPELL_UNDERTOW, player->GetGUID()))
-            damage *= UNDERTOW_MORE;
+        if (spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
+            damage *= WhisperTaken(player, target);
         if (spellInfo && player->HasAura(SPELL_RUNE_DEATHCALLER)
             && DeathcallerKitSpell(spellInfo->GetFirstRankSpell()->Id))
             damage += DeathcallerKitBonus(player, spellInfo, false) * DungeonScaling::HeroDamageScale(target, player);
@@ -20329,7 +20342,7 @@ namespace
         SpellInfo const* rank = sSpellMgr->GetSpellInfo(KnownRank(player, SPELL_MIND_FLAY));
         float tick = rank ? float(std::max(1, rank->Effects[EFFECT_2].CalcValue(player))) : 1.0f;
         StrikeAs(player, target, SPELL_VOID_LASH_HIT, tick * float(LASH_TICKS), SPELL_MIND_FLAY);
-        if (player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))      // Mind Flay's place: its echo called
+        if (player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))      // Mind Flay's place: its acolyte raised
             HollowFlay(player, target);
     }
 
@@ -23023,7 +23036,7 @@ namespace LegendaryRunes
                 ++live;
         std::size_t watched = std::count_if(state.BladeMods.begin(), state.BladeMods.end(),
             [](SpellModifier* mod) { return bladeModFirst.contains(mod); });
-        lines.push_back(Acore::StringFormat("Hollow Congregation: rune aura {}, echoes {} kept ({} alive)",
+        lines.push_back(Acore::StringFormat("Hollow Congregation: rune aura {}, acolytes {} kept ({} alive)",
             player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION), state.HollowEchoes.size(), live));
         lines.push_back(Acore::StringFormat("Bound Spell modifiers: {} ({} watched)", state.BladeMods.size(), watched));
         return lines;
@@ -23360,7 +23373,7 @@ namespace LegendaryRunes
                 break;
             }
             case RUNE_HOLLOW_CONGREGATION:
-                out.push_back({ 1, float(state.HollowEchoes.size()), float(MAX_HOLLOW_ECHOES) });
+                out.push_back({ 1, float(state.HollowEchoes.size()), float(MostAcolytes(player)) });
                 break;
             case RUNE_SHATTERED_SUN:
             {
@@ -23505,8 +23518,7 @@ namespace LegendaryRunes
                     float(HasReliquaryMarker(player, MOD_DEEP_RELIQUARY) ? DEEP_RELIQUARY_MOST : FRAGMENTS_MOST) });
                 break;
             case RUNE_THOUSAND_WHISPERS:
-                out.push_back(Laid(player, target, 1, SPELL_WHISPER,
-                    HasWhisperMarker(player, MOD_RESTLESS_WHISPERS) ? RESTLESS_MOST : WHISPERS_MOST));
+                out.push_back(Laid(player, target, 1, SPELL_WHISPER, MostWhispers(player)));
                 break;
             case RUNE_SERAPHIC_FORM:
                 out.push_back({ 1, state.Radiance, float(RADIANCE_MOST) });
@@ -24178,7 +24190,7 @@ class spell_titan_rune_dawn_echo : public SpellScript
     }
 };
 
-// Mind Flay (every rank) with the Hollow Congregation: a Hollow Echo called.
+// Mind Flay (every rank) with the Hollow Congregation: a Hollow Acolyte raised.
 class spell_titan_rune_mind_flay : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_mind_flay);
@@ -24197,7 +24209,7 @@ class spell_titan_rune_mind_flay : public SpellScript
     }
 };
 
-// Mind Blast (every rank) with the Hollow Congregation: the echoes' command.
+// Mind Blast (every rank) with the Hollow Congregation: the acolytes' Sermon.
 class spell_titan_rune_mind_blast : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_mind_blast);
@@ -24207,7 +24219,7 @@ class spell_titan_rune_mind_blast : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && target->IsAlive() && player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))
-            CommandEchoes(player, target);
+            HollowSermon(player, target);
     }
 
     void Register() override
@@ -24359,12 +24371,10 @@ struct npc_titan_rune_phantom_assassin : public ScriptedAI
     void UpdateAI(uint32 /*diff*/) override { }
 };
 
-// A Hollow Echo (910122): the Hero's look, hollowed, following them (Haunted Ground: where it was called; Possession:
-// its target); for 10 sec a weaker Mind Flay on the Hero's target (else the one it was called for, else the
-// nearest; Possession: the one it was called for first), 40 yards (Haunted Ground 50); quiet during a barrage. 5%
-// more for each damage over time of the Hero's on its target (5 at most); Following Shadows, Haunted Ground,
-// Possession, Silent Witness, Feeding the Void more; Moonlit Congregation an Arcane strike on their Moonfire target.
-// Last Word: a last, stronger attack as it fades. Its strikes are the Hero's (their spell crit chance).
+// A Hollow Acolyte (910122): the Hero's look, hollowed, following them (Haunted Ground: where it was raised). Every
+// 1.5 sec (Zealots 1) a Hollow Bolt at the Hero's target (else the one it was raised for, else the nearest), 40
+// yards (Haunted Ground 50). It fades at its time (the Sermon puts it off: SetData); Last Word, a detonation as it
+// does. Its strikes are the Hero's (their spell crit chance).
 struct npc_titan_rune_hollow_echo : public ScriptedAI
 {
     npc_titan_rune_hollow_echo(Creature* creature) : ScriptedAI(creature) { }
@@ -24378,21 +24388,13 @@ struct npc_titan_rune_hollow_echo : public ScriptedAI
         owner->CastSpell(me, SPELL_CLONE_ME, true);
         me->AddAura(SPELL_HOLLOW_ECHO, me);
         me->SetReactState(REACT_PASSIVE);
-        if (!HasHollowMarker(owner, MOD_HAUNTED_GROUND) && !HasHollowMarker(owner, MOD_POSSESSION))
-            me->GetMotionMaster()->MoveFollow(owner, 2.5f, frand(1.5f, 4.8f));
-        scheduler.Schedule(200ms, [this](TaskContext channel)
+        if (!HasHollowMarker(owner, MOD_HAUNTED_GROUND))
+            me->GetMotionMaster()->MoveFollow(owner, 2.5f, frand(1.0f, 5.3f));
+        uint32 every = HasHollowMarker(owner, MOD_ZEALOTS) ? ZEALOT_BOLT_MS : ACOLYTE_BOLT_MS;
+        scheduler.Schedule(Milliseconds(urand(300, every)), [this, every](TaskContext bolt)
         {
-            Channel();
-            channel.Repeat(500ms);
-        });
-        scheduler.Schedule(Milliseconds(HOLLOW_ECHO_MS - 400), [this](TaskContext)
-        {
-            Player* hero = Owner();
-            Unit* target = Target(hero);
-            if (!hero || !target || !HasHollowMarker(hero, MOD_LAST_WORD))
-                return;
-            int32 damage = std::max<int32>(1, int32(FlayTick(hero) * HOLLOW_SHARE * LAST_WORD_TICKS));
-            EchoStrike(me, _owner, target, SPELL_HOLLOW_LAST_WORD, damage);
+            Bolt();
+            bolt.Repeat(Milliseconds(every));
         });
     }
 
@@ -24408,7 +24410,7 @@ struct npc_titan_rune_hollow_echo : public ScriptedAI
 
     void SetData(uint32 /*id*/, uint32 value) override
     {
-        _quietUntil = Now() + value;
+        _until = value;
     }
 
     void AttackStart(Unit* /*who*/) override { }
@@ -24416,6 +24418,15 @@ struct npc_titan_rune_hollow_echo : public ScriptedAI
     void UpdateAI(uint32 diff) override
     {
         scheduler.Update(diff);
+        if (!_until || Now() < _until)
+            return;
+        _until = 0;
+        Player* hero = Owner();
+        if (hero && HasHollowMarker(hero, MOD_LAST_WORD))
+            if (Unit* target = Target(hero))
+                AcolyteDetonate(hero, me, target, LAST_WORD_SHARE);
+        if (TempSummon* summon = me->ToTempSummon())
+            summon->UnSummon();
     }
 
 private:
@@ -24424,8 +24435,7 @@ private:
         return ObjectAccessor::GetPlayer(*me, _owner);
     }
 
-    // Its enemy: the one Mind Blast gave it during a barrage, else the Hero's target, else the one it was called
-    // for, else the nearest to it. Possession: the one it was called for (or Mind Blast gave it) while it lives.
+    // Its enemy: the Hero's target, else the one it was raised for, else the nearest to it.
     Unit* Target(Player* hero)
     {
         if (!hero)
@@ -24435,14 +24445,12 @@ private:
         {
             return Valid(hero, unit) && me->IsWithinDistInMap(unit, range) && me->IsWithinLOSInMap(unit);
         };
-        Unit* own = _target ? ObjectAccessor::GetUnit(*me, _target) : nullptr;
-        if (HasHollowMarker(hero, MOD_POSSESSION) && fits(own))
-            return own;
-        if (Unit* chosen = hero->GetSelectedUnit(); Now() >= _quietUntil && fits(chosen))
+        if (Unit* chosen = hero->GetSelectedUnit(); fits(chosen))
         {
             _target = chosen->GetGUID();
             return chosen;
         }
+        Unit* own = _target ? ObjectAccessor::GetUnit(*me, _target) : nullptr;
         if (fits(own))
             return own;
         for (Unit* enemy : EnemiesAround(hero, me, range))
@@ -24454,62 +24462,18 @@ private:
         return nullptr;
     }
 
-    void Channel()
+    void Bolt()
     {
-        if (Now() < _quietUntil || me->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
-            return;
         Player* hero = Owner();
         Unit* target = Target(hero);
-        if (!target)
+        if (!target || !hero->IsInCombat())
             return;
-        // Possession: it follows its target.
-        if (HasHollowMarker(hero, MOD_POSSESSION) && _following != target->GetGUID())
-        {
-            _following = target->GetGUID();
-            me->GetMotionMaster()->MoveFollow(target, 2.5f, frand(0.0f, 2.0f * float(M_PI)));
-        }
-        float tick = FlayTick(hero) * HOLLOW_SHARE * (1.0f + DOT_STEP * float(DotsOn(hero, target)));
-        if (HasHollowMarker(hero, MOD_FOLLOWING_SHADOWS))
-            tick *= FOLLOWING;
-        if (HasHollowMarker(hero, MOD_HAUNTED_GROUND))
-            tick *= HAUNTED;
-        if (HasHollowMarker(hero, MOD_POSSESSION))
-            tick *= POSSESSION;
-        if (HasHollowMarker(hero, MOD_SILENT_WITNESS) && hero->isMoving())
-            tick *= SILENT_WITNESS;
-        if (HasHollowMarker(hero, MOD_FEEDING_THE_VOID))
-            if (Spell* drain = hero->GetCurrentSpell(CURRENT_CHANNELED_SPELL); drain
-                && drain->m_spellInfo->GetFirstRankSpell()->Id == SPELL_DRAIN_SOUL
-                && drain->m_targets.GetUnitTargetGUID() == target->GetGUID())
-                tick *= FEEDING;
-        int32 damage = std::max<int32>(1, int32(tick));
         me->SetFacingToObject(target);
-        SetDotTick(me, target, SPELL_HOLLOW_FLAY, damage);
-        Report(hero, SPELL_HOLLOW_FLAY, 'D', damage);
-        me->CastCustomSpell(target, SPELL_HOLLOW_FLAY, &damage, nullptr, nullptr, true);
-        if (HasHollowMarker(hero, MOD_MOONLIT_CONGREGATION) && Ready(_moonlitAt, 2000)
-            && target->GetAuraOfRankedSpell(SPELL_MOONFIRE, hero->GetGUID()))
-        {
-            _moonlitAt = Now();
-            int32 arcane = std::max<int32>(1, int32(RunePower(hero, SPELL_SCHOOL_MASK_ARCANE, SPELL_MIND_BLAST)
-                * MOONLIT_POWER));
-            EchoStrike(me, _owner, target, SPELL_MOONLIT_CONGREGATION, arcane);
-        }
+        EchoStrike(me, _owner, target, SPELL_HOLLOW_BOLT, AcolyteBolt(hero, target));
     }
 
-    // The distinct damage over time spells of the Hero's on the unit (5 at most).
-    static std::size_t DotsOn(Player* hero, Unit* unit)
-    {
-        std::set<uint32> dots;
-        for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH })
-            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
-                if (effect->GetCasterGUID() == hero->GetGUID())
-                    dots.insert(effect->GetId());
-        return std::min(dots.size(), MAX_DOTS);
-    }
-
-    ObjectGuid _owner, _target, _following;
-    uint32 _quietUntil = 0, _moonlitAt = 0;
+    ObjectGuid _owner, _target;
+    uint32 _until = 0;
 };
 
 class titan_runes_player : public PlayerScript
@@ -24706,8 +24670,6 @@ public:
             WellTick(player);
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE) || !StateOf(player).Eventides.empty())
             EventideTick(player, diff);
-        if (StateOf(player).PatchUntil)
-            HollowPatchTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
         {
             BlizzardTick(player, diff);
@@ -25660,9 +25622,8 @@ class spell_titan_rune_wrath : public SpellScript
 };
 
 // The Extended Options' other abilities (every rank): their direct hits and heals, to the runes that answer them.
-// Lightning Bolt (Astral Convergence's lesser flare; Astral Horizon's Orbital Lightning), Frostbolt (Frostfeather,
-// Frostbound Sermon),
-// Shadow Bolt (Devouring Command), Lava Burst and Scorch (Phoenix Wake's Lava Flock, Hot Pursuit), Arcane Shot,
+// Lightning Bolt (Astral Convergence's lesser flare; Astral Horizon's Orbital Lightning), Frostbolt (Frostfeather),
+// Lava Burst and Scorch (Phoenix Wake's Lava Flock, Hot Pursuit), Arcane Shot,
 // Aimed Shot and Steady Shot (Distant Spark, Command the Hunt, Hunter's Pursuit), Chain Heal and Holy Shock on an
 // ally (Guiding Light's Chain Guidance, Holy Passage).
 class spell_titan_rune_extended_hit : public SpellScript
@@ -25786,14 +25747,8 @@ class spell_titan_rune_extended_hit : public SpellScript
             case SPELL_FROSTBOLT:
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
                     OwlFrostbolt(player, target);
-                if (player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))
-                    HollowStrike(player, target, first);
                 if (player->HasAura(SPELL_RUNE_WHITEFANG))
                     FangFrostbolt(player, target);
-                break;
-            case SPELL_SHADOW_BOLT:
-                if (player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))
-                    HollowStrike(player, target, first);
                 break;
             case SPELL_AIMED_SHOT:
             case SPELL_STEADY_SHOT:
@@ -26720,27 +26675,25 @@ class spell_titan_rune_spellblade_swing : public AuraScript
     }
 };
 
-// The Thousand Whispers: Mind Blast and Shadow Word: Death unleash the Tide; Mind Sear's ticks (Whispers, Shadow Word:
-// Pain on those without it; Searing Madness, Searing Whispers' half tick on its own target); Mind Flay's ticks.
+// The Thousand Whispers: Mind Blast's Tide, Shadow Word: Death's Final Whisper; Mind Sear's ticks (Whispers, Shadow
+// Word: Pain on those without it; Searing Whispers' half tick on its own target); Mind Flay's ticks.
+// The Hollow Congregation: Shadow Word: Death's Last Rites.
 class spell_titan_rune_thousand_whispers : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_thousand_whispers);
-
-    void Damage()
-    {
-        Player* player = ReworkedHero(this);
-        if (player && GetHitDamage() > 0 && IsMindSearTick(GetSpellInfo()->Id)
-            && player->HasAura(SPELL_SEARING_MADNESS))
-            SetHitDamage(int32(float(GetHitDamage()) * SEARING_MADNESS));
-    }
 
     void Hit()
     {
         Player* player = ReworkedHero(this);
         Unit* target = GetHitUnit();
-        // A killing Mind Blast or Shadow Word: Death still sends the Tide about its target.
-        if (!player || !target || target == player || !player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS)
-            || !Hostile(player, target))
+        if (!player || !target || target == player || !Hostile(player, target))
+            return;
+        // The Hollow Congregation: Shadow Word: Death's Last Rites (a killing one too).
+        if (GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_SHADOW_WORD_DEATH && !GetSpell()->IsTriggered()
+            && player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))
+            HollowRites(player, target);
+        // A killing Mind Blast still sends the Tide about its target.
+        if (!player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))
             return;
         uint32 first = IsMindSearTick(GetSpellInfo()->Id) ? uint32(SPELL_MIND_SEAR_DAMAGE)
             : GetSpellInfo()->GetFirstRankSpell()->Id;
@@ -26748,11 +26701,11 @@ class spell_titan_rune_thousand_whispers : public SpellScript
         {
             case SPELL_MIND_BLAST:
                 if (!GetSpell()->IsTriggered())
-                    PsychicTide(player, target, false);
+                    PsychicTide(player, target);
                 break;
             case SPELL_SHADOW_WORD_DEATH:
                 if (!GetSpell()->IsTriggered())
-                    PsychicTide(player, target, true);
+                    FinalWhisper(player, target);
                 break;
             case SPELL_MIND_SEAR_DAMAGE:
                 AddWhispers(player, target, 1);
@@ -26787,7 +26740,6 @@ class spell_titan_rune_thousand_whispers : public SpellScript
 
     void Register() override
     {
-        OnHit += SpellHitFn(spell_titan_rune_thousand_whispers::Damage);
         AfterHit += SpellHitFn(spell_titan_rune_thousand_whispers::Hit);
         AfterCast += SpellCastFn(spell_titan_rune_thousand_whispers::Cast);
     }

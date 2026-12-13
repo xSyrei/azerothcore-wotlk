@@ -21,7 +21,7 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@HOLLOW_ECHO, 0, 0, 0, 0, 0, 'Hollow Echo', 'Hollow Congregation', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
+(@HOLLOW_ECHO, 0, 0, 0, 0, 0, 'Hollow Acolyte', 'Hollow Congregation', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20,
     0, 0, 1, 2000, 2000, 1, 1, 8, 33554434, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
     0, 'npc_titan_rune_hollow_echo', 0),
 (@SPECTRAL_BEAST, 0, 0, 0, 0, 0, 'Spectral Beast', 'Wild Hunt', NULL, 0, 1, 80, 0, 35, 0, 1.2, 1.6, 1, 1, 20,
@@ -155,7 +155,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (35395, 'spell_titan_rune_dawn_echo'),
 (-25912, 'spell_titan_rune_dawn_echo'),
 (-25914, 'spell_titan_rune_dawn_echo'),
--- The Hollow Congregation: Mind Flay calls the echoes, Mind Blast commands them (every rank).
+-- The Hollow Congregation: Mind Flay raises the acolytes, Mind Blast leads their Sermon (every rank).
 (-15407, 'spell_titan_rune_mind_flay'),
 (-8092, 'spell_titan_rune_mind_blast'),
 -- The Shattered Sun: the hits that Sear at Dawn and call Moonfrost at Dusk (Fireball, Fire Blast, Frostbolt, Ice
@@ -185,11 +185,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90894, 0, 0, 0, 0, 'Dawnbound Crusader - Dawn Echo heal'),
 (90900, 0, 0, 0, 0, 'Dawnbound Crusader - Radiant Ward'),
 (90895, 0, 0, 0, 0, 'Dawnbound Crusader - Dawn Echo damage'),
-(90922, 0, 0, 0, 0, 'Hollow Congregation - Hollow Flay'),
-(90923, 0, 0, 0, 0, 'Hollow Congregation - barrage'),
-(90924, 0, 0, 0, 0, 'Hollow Congregation - Accusation'),
-(90925, 0, 0, 0, 0, 'Hollow Congregation - Last Word'),
-(90926, 0, 0, 0, 0, 'Hollow Congregation - Shadow Mend'),
+(90923, 0, 0, 0, 0, 'Hollow Congregation - Acolyte Bolt'),
+(90924, 0, 0, 0, 0, 'Hollow Congregation - Sermon'),
+(90925, 0, 0, 0, 0, 'Hollow Congregation - Last Rites'),
+(90926, 0, 0, 0, 0, 'Hollow Congregation - Martyrdom'),
 (90953, 0, 0, 0, 0, 'Shattered Sun - Shatter'),
 (90955, 0, 0, 0, 0, 'Shattered Sun - Sear');
 
@@ -198,7 +197,6 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90862, 'spell_titan_rune_dot'),
-(90922, 'spell_titan_rune_dot'),
 (90983, 'spell_titan_rune_dot'),
 (91133, 'spell_titan_rune_dot');
 
@@ -1092,12 +1090,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90111, 'spell_titan_rune_soul_reliquary'),
 (90119, 'spell_titan_rune_immolation_pulses');
 
--- Their damage over time: Smoldering Ash, Lingering Madness, Devouring Madness's plague.
+-- Their damage over time: Smoldering Ash, Lingering Madness.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (93799, 93919, 93926) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93799, 'spell_titan_rune_dot'),
-(93919, 'spell_titan_rune_dot'),
-(93926, 'spell_titan_rune_dot');
+(93919, 'spell_titan_rune_dot');
 
 -- Their auras' procs: the Sworn Aegis's what its Hero takes (swings, melee, ranged and harmful spells, ticks; hit,
 -- crit, blocked or absorbed), the Ashen Pyre's harmful spells that crit, the Seraphic Form's heals and ticks that
@@ -1112,7 +1109,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 
 -- Their strikes, heals and shields carry the Hero's power already (runes.cpp): none of their own.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (93767, 93768, 93770, 93772, 93797, 93798, 93800, 93802, 93826, 93829,
-    93830, 93887, 93888, 93889, 93890, 93891, 93917, 93920, 93921, 93922, 93925, 93948, 93949, 93950, 93955, 93956);
+    93830, 93887, 93888, 93889, 93890, 93891, 93917, 93920, 93921, 93922, 93924, 93925, 93926, 93948, 93949, 93950, 93955, 93956);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (93767, 0, 0, 0, 0, 'Sworn Aegis - Aegis Ward'),
 (93768, 0, 0, 0, 0, 'Sworn Aegis - Aegis Strike'),
@@ -1133,8 +1130,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93917, 0, 0, 0, 0, 'Thousand Whispers - Psychic Tide'),
 (93920, 0, 0, 0, 0, 'Thousand Whispers - Lingering Madness tick'),
 (93921, 0, 0, 0, 0, 'Thousand Whispers - Shadowy Apparition'),
-(93922, 0, 0, 0, 0, 'Thousand Whispers - Echoing Tide'),
+(93922, 0, 0, 0, 0, 'Thousand Whispers - Echoing Madness'),
+(93924, 0, 0, 0, 0, 'Thousand Whispers - Psychic Shatter'),
 (93925, 0, 0, 0, 0, 'Thousand Whispers - Searing Whispers'),
+(93926, 0, 0, 0, 0, 'Thousand Whispers - Final Whisper'),
 (93948, 0, 0, 0, 0, 'Seraphic Form - Wings of the Light'),
 (93949, 0, 0, 0, 0, 'Seraphic Form - Guardian''s Blessing'),
 (93950, 0, 0, 0, 0, 'Seraphic Form - Divine Presence'),
