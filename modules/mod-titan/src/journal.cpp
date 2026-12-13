@@ -68,6 +68,7 @@ namespace
     constexpr std::size_t MAX_PAYLOAD = 230;
     constexpr uint32 LFG_TYPE_DUNGEON = 1;
     constexpr uint32 LFG_TYPE_RAID = 2;
+    constexpr uint32 MAP_ONYXIAS_LAIR_JOURNAL = 249;     // closed, yet listed (onyxia_raid.cpp: .fpraid onyxia)
     constexpr uint32 LFG_FLAG_SEASONAL = 0x4;
 
     void SendAddon(Player* player, std::string const& payload)
@@ -331,9 +332,10 @@ namespace
             // Holiday dungeons (the Headless Horseman, Coren Direbrew, the Frost Lord Ahune...) are left out.
             if (dungeon->Flags & LFG_FLAG_SEASONAL)
                 continue;
-            // Closed instances (`disables`, a map: data/sql/db-world/titan_retired_dungeons.sql) are left out.
-            if (sDisableMgr->IsDisabledFor(DISABLE_TYPE_MAP, dungeon->MapID, nullptr,
-                uint8(dungeon->Difficulty)))
+            // Closed instances (`disables`, a map: data/sql/db-world/titan_retired_dungeons.sql) are left out, but
+            // Onyxia's Lair (closed only to those .fpraid onyxia did not send: onyxia_raid.cpp).
+            if (dungeon->MapID != MAP_ONYXIAS_LAIR_JOURNAL && sDisableMgr->IsDisabledFor(DISABLE_TYPE_MAP,
+                dungeon->MapID, nullptr, uint8(dungeon->Difficulty)))
                 continue;
 
             MapDifficulty const* difficulty = GetMapDifficultyData(dungeon->MapID, Difficulty(dungeon->Difficulty));

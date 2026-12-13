@@ -2004,10 +2004,19 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
 
 `onyxia_raid.cpp`, `titan_onyxia_raid.sql`. Emberforge's first raid: a flex raid of 10 to 40 Heroes at level 60.
 
-- **Difficulty:** Normal is the map's "10 Player" raid difficulty, Heroic its "25 Player" one: a raid leader picks
-  it from the raid difficulty menu before entering. Both let in up to 40 (`OnyxiaRaid::MaxPlayers`, chained after
-  the Firepit's in the core's `InstanceOverride::MaxPlayers`), and each has its own weekly lockout. Entry needs
-  level 60 (`dungeon_access_template`); the lair is no longer closed (`titan_locked_raids.sql`).
+- **The way in, for now: `.fpraid onyxia [normal|heroic]`** (GM; `firepit_raid.cpp`'s command table, the work in
+  `OnyxiaRaid::Command`). It works as `.fpraid` does: the GM alone goes straight in, a group gets the Firepit's
+  ready check (`Firepit::Propose`), then the whole party or raid (up to 40) goes into a fresh lair of its own, set
+  down in rows of five inside the entrance (GM mode's teleport: the map's own rules not asked). Left behind, and the
+  GM told who: those offline, in a battleground or teleporting, under level 60, or already locked to that
+  difficulty this week. A lair they were only passing through (not locked) is dropped first. The lair stays closed
+  to everyone else (`titan_locked_raids.sql`): `OnyxiaRaid::Destination` (chained after the Firepit's in the core's
+  `InstanceOverride::Destination`) lets those it sent past the closed door, by the entrance too (a corpse run;
+  the core's raid group rule still holds there), for as long as the instance's save lasts (the weekly reset ends
+  it). The Dungeon Journal lists the lair anyway (`journal.cpp`).
+- **Difficulty:** Normal is the map's "10 Player" raid difficulty, Heroic its "25 Player" one (the command sets the
+  group's). Both let in up to 40 (`OnyxiaRaid::MaxPlayers`, chained after the Firepit's in the core's
+  `InstanceOverride::MaxPlayers`), and each has its own weekly lockout: a lock is saved once she dies.
 - **Scaling:** the lair is scaled as a dungeon is (`dungeon_scaling.cpp`: Warders, whelps and guards at level 60).
   Onyxia's health is set outright (`OnyxiaRaid::FixedHealth`): 14M on Normal, 24M on Heroic for a raid of 10, times
   `(2 + N) / 12` for N Heroes (10 to 40) counted at the pull and locked for the attempt (40 Heroes: 3.5 times as
@@ -2015,9 +2024,9 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
   (`OnyxiaRaid::MeleeSwing`: 3,200 Normal, 4,300 Heroic, 10% spread); every other blow is a share of the struck
   Hero's maximum health (Heroic 20% more). Berserk at 10 minutes: everything she and hers deal is 5 times as much
   (`OnyxiaRaid::DamageMultiplier`).
-- **Loot:** no stock loot or gold. Every Hero in the lair at the kill gets a Fireforged Epic
-  (`Firepit::RaidSpoils`, mailed if their bags are full), one in five a second piece: item level 150 on Normal,
-  162 on Heroic, always epic, never Tier II. Normal is tuned for heroic dungeon gear (120), Heroic for about 150.
+- **Loot:** her own, rolled for by the group: the stock tables (Normal's on 10184, Heroic's on 36538), squished to
+  level 60 with every other Wrath item (`zz_titan_squish.sql`), and the stock gold; her Warders' too
+  (`titan_onyxia_raid.sql`). Normal is tuned for heroic dungeon gear (item level 120), Heroic for about 150.
 - **The clutches:** the stock eggs are gathered into six clutches in a horseshoe on the lair's south side. Each has
   a bait pad 22 yards in from its mouth and a Deep Breath lane: from a hover point across the room, through the
   pad, into the clutch, passing about 10 yards beside the middle so the landing spot stays clear. A clutch is
@@ -2338,7 +2347,9 @@ Combat logging, Warcraft Logs style, on for a character until turned off, across
   from the level gap) is unchanged.
 - `InstanceOverride` (`InstanceSaveMgr.h`): a module may name the instance a player entering an instanced map goes to
   (`InstanceSaveMgr::PlayerGetDestinationInstanceId`) and raise an instance's player cap (`InstanceMap::GetMaxPlayers`):
-  the Firepit's runs, 10 on its map, and the test raid's Icecrown Citadel (`.fpraid`).
+  the Firepit's runs, 10 on its map, the test raid's Icecrown Citadel (`.fpraid`) and Onyxia's Lair
+  (`.fpraid onyxia`). A player it has an instance for also gets past the map's `disables` row, in
+  `Player::TeleportTo` and at the door (`Player::Satisfy`, so a corpse run gets back in).
 - `RACE_VOID_ELF` (9, `SharedDefines.h`; `// SKIP`, so the generated enum names are unchanged) and its starting
   flight path, Stormwind's (`PlayerTaxi.cpp`): the Void Elf.
 - `PlayerInfo::displayId_m` / `displayId_f` (`Player.h`) 32 bits, not 16: the Void Elf's displays (90214, 90215) were

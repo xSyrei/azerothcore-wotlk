@@ -16,6 +16,7 @@
  */
 
 #include "firepit.h"
+#include "onyxia_raid.h"
 #include "Chat.h"
 #include "CommandScript.h"
 #include "Creature.h"
@@ -1729,7 +1730,8 @@ private:
 
 using namespace Acore::ChatCommands;
 
-// .fpraid [health] [damage] (GM): the test raid, for the GM's group.
+// .fpraid [health] [damage] (GM): the test raid, for the GM's group. .fpraid onyxia [heroic]: Onyxia's Lair, the only
+// way in for now (onyxia_raid.cpp).
 class titan_firepit_raid_commands : public CommandScript
 {
 public:
@@ -1737,11 +1739,30 @@ public:
 
     ChatCommandTable GetCommands() const override
     {
-        static ChatCommandTable commandTable =
+        static ChatCommandTable raidTable =
         {
-            { "fpraid", HandleRaid, SEC_GAMEMASTER, Console::No },
+            { "onyxia", HandleOnyxia, SEC_GAMEMASTER, Console::No },
+            { "",       HandleRaid,   SEC_GAMEMASTER, Console::No },
         };
-        return commandTable;
+        static ChatCommandTable rootTable =
+        {
+            { "fpraid", raidTable },
+        };
+        return rootTable;
+    }
+
+    // .fpraid onyxia [normal|heroic]: Normal is the lair's 10 player difficulty, Heroic its 25 player one.
+    static bool HandleOnyxia(ChatHandler* handler, Optional<std::string_view> mode)
+    {
+        std::string which = mode ? std::string(*mode) : "normal";
+        std::transform(which.begin(), which.end(), which.begin(), ::tolower);
+        bool heroic = which == "heroic" || which == "hc" || which == "h";
+        if (!heroic && which != "normal" && which != "n")
+        {
+            handler->SendSysMessage("Usage: .fpraid onyxia [normal|heroic]");
+            return true;
+        }
+        return OnyxiaRaid::Command(handler, heroic);
     }
 
     static bool HandleRaid(ChatHandler* handler, Optional<float> health, Optional<float> damage)

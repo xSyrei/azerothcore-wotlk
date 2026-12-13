@@ -22,13 +22,17 @@
 #include "Creature.h"
 #include "CreatureScript.h"
 #include "GameObject.h"
+#include "Group.h"
+#include "InstanceSaveMgr.h"
 #include "InstanceScript.h"
 #include "Map.h"
+#include "MapMgr.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "Random.h"
 #include "ScriptedCreature.h"
 #include "ScriptMgr.h"
+#include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -47,8 +51,10 @@
 // Firepit's InstanceOverride dispatcher); the raid is scaled as a dungeon is (dungeon_scaling.cpp: the Onyxian
 // Warders, whelps and guards at level 60), and Onyxia's health set outright: NORMAL_HEALTH or HEROIC_HEALTH for 10,
 // by the raid's size at the pull (GroupShare: 40 Heroes 3.5 times as much). Her swing is set outright (MELEE_*), her
-// mechanics are shares of each Hero's maximum health (Heroic's HEROIC_SHARE more). Her loot: a Fireforged Epic for
-// every Hero there (one in SECOND_PIECE_IN a second), item level 150 on Normal, 162 on Heroic.
+// mechanics are shares of each Hero's maximum health (Heroic's HEROIC_SHARE more). Her loot is her own: the stock
+// tables (10184's on Normal, 36538's on Heroic, squished to level 60 by zz_titan_squish.sql), rolled for by the group.
+// The only way in, for now, is a GM's .fpraid onyxia (StartRaid): the lair stays closed (titan_locked_raids.sql) to
+// all but those it sent (OnyxiaRaid::Destination).
 //
 // The lair: six clutches of eggs (the stock eggs, gathered: CLUTCHES) in a horseshoe on its south side. Each clutch
 // has a bait pad at its mouth and a Deep Breath lane: from a hover point across the room, through the pad, into the
@@ -76,7 +82,7 @@
 // Berserk at ENRAGE_MS: everything she and hers deal BERSERK times.
 namespace
 {
-    constexpr uint32 MAP_ONYXIAS_LAIR = 249;
+    constexpr uint32 MAP_LAIR = 249;
     constexpr uint32 NPC_ONYXIA = 10184, NPC_ONYXIA_25 = 36538;
     constexpr uint32 NPC_WHELP = 11262, NPC_WHELP_25 = 36566;
     constexpr uint32 NPC_GUARD = 36561, NPC_GUARD_25 = 36571;
@@ -113,10 +119,14 @@ namespace
     constexpr float MELEE_NORMAL = 3200.0f, MELEE_HEROIC = 4300.0f, MELEE_SPREAD = 0.1f;
     constexpr float HEROIC_SHARE = 1.2f, HEROIC_ADDS = 1.25f, BERSERK = 5.0f;
     constexpr uint32 ENRAGE_MS = 600000;
-    constexpr uint32 NORMAL_ITEM_LEVEL = 150, HEROIC_ITEM_LEVEL = 162, SECOND_PIECE_IN = 5;
 
     // The lair (the stock script's): its middle, the west tunnel the guards come from.
     Position const CENTER(-10.6f, -219.4f, -87.0f);
+    // .fpraid onyxia: the lair's entrance (areatrigger_teleport 2848's), Heroes set down in rows of five from it.
+    Position const ENTRANCE(29.1607f, -71.3372f, -8.18032f, 4.58f);
+    constexpr uint32 ARRIVAL_ROW = 5;
+    constexpr float ARRIVAL_SPREAD = 2.5f;
+    constexpr uint8 ENTRY_LEVEL = 60;
     Position const TUNNEL(-134.4f, -213.7f, -70.2f);
     Position const TUNNEL_INNER(-120.0f, -213.0f, -76.0f);
     // The clutches (the stock eggs gathered into six) and the side each lane passes the middle on.
@@ -169,6 +179,8 @@ namespace
     constexpr uint32 LAST_BAIT_MS = 9000;
     constexpr uint8 LAST_PCT = 15;
     constexpr uint32 TICK_MS = 250;
+    constexpr float LANDED_WITHIN = 3.0f;               // a landing this near its spot is down
+    constexpr uint32 GROUP_OVERLAP = 1;                 // the scheduler's: a Heroic pass's guard or pack
 
     enum Phase : uint8 { PHASE_GROUND, PHASE_AIR, PHASE_LANDED };
     enum ClutchState : uint8 { CLUTCH_COLD, CLUTCH_WARM, CLUTCH_CRACKING, CLUTCH_BURNED };
@@ -189,10 +201,11 @@ namespace
     };
     std::mutex registryLock;
     std::unordered_map<uint32, RaidState> raids;
+    std::unordered_map<ObjectGuid, uint32> destinations;   // who .fpraid onyxia sent where (the lair's instance)
 
     bool IsLair(Map const* map)
     {
-        return map && map->GetId() == MAP_ONYXIAS_LAIR && map->GetInstanceId();
+        return map && map->GetId() == MAP_LAIR && map->GetInstanceId();
     }
 
     bool IsHeroicLair(Map const* map)
@@ -492,6 +505,175 @@ namespace OnyxiaRaid
         std::lock_guard guard(registryLock);
         return raids.count(instanceId) ? FLEX_MOST : 0;
     }
+
+    uint32 Destination(Player* player, uint32 mapId)
+    {
+        if (mapId != MAP_LAIR || !player)
+            return 0;
+        std::lock_guard guard(registryLock);
+        auto destination = destinations.find(player->GetGUID());
+        if (destination == destinations.end())
+            return 0;
+        // Its save gone (the weekly reset): the door is shut to them again.
+        if (!sInstanceSaveMgr->GetInstanceSave(destination->second))
+        {
+            destinations.erase(destination);
+            return 0;
+        }
+        return destination->second;
+    }
+}
+
+// ---- The way in: .fpraid onyxia ------------------------------------------------------------------------------------
+
+namespace
+{
+    // The GM's whole group (or the GM alone), as they are; those offline, in a battleground, already teleporting,
+    // under level 60 or locked to this difficulty's lair this week are left (named in `left`).
+    void Gather(Player* leader, Difficulty difficulty, std::vector<Player*>& members, std::string& left)
+    {
+        members.clear();
+        std::vector<Player*> group;
+        if (Group* raidGroup = leader->GetGroup())
+        {
+            for (GroupReference* ref = raidGroup->GetFirstMember(); ref; ref = ref->next())
+                if (Player* member = ref->GetSource())
+                    group.push_back(member);
+        }
+        else
+            group.push_back(leader);
+        for (Player* member : group)
+        {
+            char const* why = nullptr;
+            InstancePlayerBind* bind = sInstanceSaveMgr->PlayerGetBoundInstance(member->GetGUID(), MAP_LAIR,
+                difficulty);
+            if (!member->IsInWorld() || !member->GetSession() || member->IsBeingTeleported()
+                || member->InBattleground())
+                why = "offline, in a battleground or teleporting";
+            else if (member->GetLevel() < ENTRY_LEVEL && !member->IsGameMaster())
+                why = "under level 60";
+            else if (bind && bind->perm)
+                why = "locked out this week";
+            else if (members.size() >= FLEX_MOST)
+                why = "the raid is full";
+            if (why)
+            {
+                left += (left.empty() ? "" : ", ") + member->GetName() + " (" + why + ")";
+                continue;
+            }
+            members.push_back(member);
+        }
+    }
+
+    // Ready to go: alive, out of combat, off any flight.
+    void Ready(Player* member)
+    {
+        if (!member->IsAlive())
+        {
+            member->ResurrectPlayer(1.0f);
+            member->SpawnCorpseBones();
+        }
+        member->CombatStop(true);
+        if (member->IsInFlight())
+        {
+            member->GetMotionMaster()->MovementExpired();
+            member->CleanupAfterTaxiFlight();
+        }
+    }
+
+    bool StartLair(Player* leader, bool heroic, std::string& why)
+    {
+        Difficulty const difficulty = heroic ? RAID_DIFFICULTY_25MAN_NORMAL : RAID_DIFFICULTY_10MAN_NORMAL;
+        std::vector<Player*> members;
+        std::string left;
+        Gather(leader, difficulty, members, left);
+        if (members.empty())
+        {
+            why = "No one in the group can go" + (left.empty() ? std::string(".") : ": " + left + ".");
+            return false;
+        }
+        uint32 instanceId = sMapMgr->GenerateInstanceId();
+        if (!sInstanceSaveMgr->AddInstanceSave(MAP_LAIR, instanceId, difficulty))
+        {
+            why = "Onyxia's Lair could not be opened.";
+            return false;
+        }
+        {
+            std::lock_guard guard(registryLock);
+            raids[instanceId] = RaidState();            // its 40 player cap from the first to arrive
+            for (Player* member : members)
+                destinations[member->GetGUID()] = instanceId;
+        }
+        if (!left.empty())
+            ChatHandler(leader->GetSession()).PSendSysMessage("|cffff7f27Onyxia's Lair:|r left behind: {}.", left);
+        // The instance's difficulty is the entering player's: everyone's set to it.
+        if (Group* group = leader->GetGroup())
+            group->SetRaidDifficulty(difficulty);
+        for (Player* member : members)
+        {
+            // A lair they were only passing through (not locked) would turn them away at the door
+            // (InstanceMap::AddPlayerToMap); a lock (perm) kept them out above.
+            member->SetPendingBind(0, 0);
+            for (Difficulty each : { RAID_DIFFICULTY_10MAN_NORMAL, RAID_DIFFICULTY_25MAN_NORMAL })
+                if (InstancePlayerBind* bind = sInstanceSaveMgr->PlayerGetBoundInstance(member->GetGUID(),
+                    MAP_LAIR, each); bind && !bind->perm && bind->save
+                    && bind->save->GetInstanceId() != instanceId)
+                    sInstanceSaveMgr->PlayerUnbindInstance(member->GetGUID(), MAP_LAIR, each, true, member);
+            member->SetRaidDifficulty(difficulty);
+            if (!member->GetGroup())
+                member->SendRaidDifficulty(false);
+        }
+        // GM mode's teleport (the door's own rules not asked; the instance lets in up to 40): rows of five inside the
+        // entrance, facing in.
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            Ready(members[i]);
+            float across = (float(i % ARRIVAL_ROW) - float(ARRIVAL_ROW - 1) / 2.0f) * ARRIVAL_SPREAD;
+            float back = float(i / ARRIVAL_ROW) * ARRIVAL_SPREAD;
+            float facing = ENTRANCE.GetOrientation();
+            members[i]->TeleportTo(MAP_LAIR,
+                ENTRANCE.GetPositionX() - back * std::cos(facing) - across * std::sin(facing),
+                ENTRANCE.GetPositionY() - back * std::sin(facing) + across * std::cos(facing),
+                ENTRANCE.GetPositionZ(), facing, TELE_TO_GM_MODE);
+            ChatHandler(members[i]->GetSession()).PSendSysMessage("|cffff7f27Onyxia's Lair ({}):|r {} Heroes. Her "
+                "loot is rolled for. A lock is saved for the week once she dies.", heroic ? "Heroic" : "Normal",
+                members.size());
+        }
+        return true;
+    }
+}
+
+namespace OnyxiaRaid
+{
+    bool Command(ChatHandler* handler, bool heroic)
+    {
+        Player* gm = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr;
+        if (!gm)
+            return false;
+        Difficulty const difficulty = heroic ? RAID_DIFFICULTY_25MAN_NORMAL : RAID_DIFFICULTY_10MAN_NORMAL;
+        std::vector<Player*> members;
+        std::string left, why;
+        Gather(gm, difficulty, members, left);
+        // Alone: straight in. A group: the Firepit's ready check first; all accepting, the group as it is then goes
+        // (StartLair gathers it again).
+        if (members.size() <= 1)
+        {
+            if (!StartLair(gm, heroic, why))
+                handler->SendSysMessage("|cffff7f27Onyxia's Lair:|r " + why);
+            return true;
+        }
+        auto start = [heroic](Player* leader, std::string& reason) { return StartLair(leader, heroic, reason); };
+        if (!Firepit::Propose(gm, members, heroic ? "Onyxia's Lair (Heroic)" : "Onyxia's Lair", start, why))
+        {
+            handler->SendSysMessage("|cffff7f27Onyxia's Lair:|r " + why);
+            return true;
+        }
+        handler->PSendSysMessage("|cffff7f27Onyxia's Lair:|r ready check sent to {} players (40 seconds). Everyone "
+            "goes in once all have accepted.", members.size());
+        if (!left.empty())
+            handler->PSendSysMessage("|cffff7f27Onyxia's Lair:|r not asked: {}.", left);
+        return true;
+    }
 }
 
 namespace
@@ -565,8 +747,8 @@ struct npc_titan_onyxian_lair_guard : public ScriptedAI
     {
         if (spell->Id == SPELL_BLAST_NOVA)
             Unlay(me->GetMap(), _novaDecals);
-        else if (spell->Id == SPELL_STOKE)
-            Fight();                                    // interrupted: it turns on them
+        else if (spell->Id == SPELL_STOKE && !_pulledMs)
+            Fight();                                    // interrupted: it turns on them (Fight's own aside)
     }
 
     void JustDied(Unit* /*killer*/) override
@@ -667,6 +849,9 @@ private:
     {
         _pulledMs = PULLED_MS;
         _moving = false;
+        // Taunted mid-Stoke: the cast is broken too (its OnSpellFailed sees _pulledMs set and leaves it).
+        if (Spell* cast = me->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->GetSpellInfo()->Id == SPELL_STOKE)
+            me->InterruptNonMeleeSpells(false);
         me->SetReactState(REACT_AGGRESSIVE);
         me->GetMotionMaster()->Clear();
         if (Unit* target = me->GetThreatMgr().GetCurrentVictim())
@@ -773,7 +958,6 @@ struct boss_titan_onyxia : public BossAI
         Map* map = me->GetMap();
         Mod(map, "E");
         me->TextEmote("Onyxia falls. Her brood will not hatch again.", nullptr, true);
-        GiveSpoils(map);
         Cleanup();
         BossAI::JustDied(killer);
     }
@@ -803,6 +987,9 @@ struct boss_titan_onyxia : public BossAI
                     me->SetFacingTo(LaneFacing(uint8(_breathLane)));
                 break;
             case POINT_LAND:
+                // A landing replaced also reports its id (EffectMovementGenerator::Finalize): only one that got down.
+                if (!_landing || me->GetExactDist(&_landAt) > LANDED_WITHIN)
+                    break;
                 me->SetCanFly(false);
                 me->SetDisableGravity(false);
                 _flying = false;
@@ -865,6 +1052,11 @@ struct boss_titan_onyxia : public BossAI
             return;
         }
 
+        if (_landing)
+        {
+            KeepLanding();
+            return;
+        }
         if (_phase == PHASE_AIR)
         {
             AirUpdate(diff);
@@ -1110,6 +1302,16 @@ private:
         if (_baiting && _clock >= _baitUntil)
             LockBait();
 
+        // Normal's lanes, cooled.
+        for (auto cooled = _cooling.begin(); cooled != _cooling.end();)
+            if (_clock >= cooled->first)
+            {
+                Unlay(map, cooled->second);
+                cooled = _cooling.erase(cooled);
+            }
+            else
+                ++cooled;
+
         Status();
     }
 
@@ -1303,6 +1505,9 @@ private:
         me->SetDisableGravity(true);
         me->GetMotionMaster()->MoveTakeoff(POINT_TAKEOFF, me->GetPositionX(), me->GetPositionY(),
             me->GetPositionZ() + HOVER_HEIGHT, 10.0f);
+        for (Blow& blow : _blows)
+            Unlay(map, blow.decals);
+        _blows.clear();
         me->TextEmote("Onyxia takes to the air!", nullptr, true);
         ModWarn(map, "Onyxia takes flight: spread for Fireballs!");
         Mod(map, "X~flame");
@@ -1406,7 +1611,7 @@ private:
         // Heroic: each pass meets a guard or a whelp pack.
         if (_heroic && !last)
         {
-            scheduler.Schedule(Milliseconds(OVERLAP_LEAD_MS), [this](TaskContext)
+            scheduler.Schedule(Milliseconds(OVERLAP_LEAD_MS), GROUP_OVERLAP, [this](TaskContext)
             {
                 if (_overlapGuard)
                     SummonGuard(true);
@@ -1506,12 +1711,9 @@ private:
         else
         {
             // Normal: the lane cools (its floor shown burning a moment).
-            std::vector<ObjectGuid> cooling;
-            LayLine(map, cooling, HoverAt(lane), LaneFacing(lane), LaneLength(lane), LANE_HALF, STYLE_CRACKED);
-            scheduler.Schedule(Milliseconds(COOL_MS), [this, cooling](TaskContext) mutable
-            {
-                Unlay(me->GetMap(), cooling);
-            });
+            _cooling.emplace_back(_clock + COOL_MS, std::vector<ObjectGuid>());
+            LayLine(map, _cooling.back().second, HoverAt(lane), LaneFacing(lane), LaneLength(lane), LANE_HALF,
+                STYLE_CRACKED);
         }
         if (_lastBait)
         {
@@ -1534,15 +1736,34 @@ private:
 
     void Land()
     {
+        Map* map = me->GetMap();
         _landing = true;
+        // Nothing of the air left to run: no dip, no bait, no pass's overlap.
+        _dipUntil = 0;
+        scheduler.CancelGroup(GROUP_OVERLAP);
+        if (_baiting)
+        {
+            _baiting = false;
+            _lit.clear();
+            _mark.Clear();
+            for (uint8 i = 0; i < CLUTCHES.size(); ++i)
+                ClutchLook(i);
+        }
         me->InterruptNonMeleeSpells(false);
         me->GetMotionMaster()->Clear();
-        Position at(CENTER.GetPositionX(), CENTER.GetPositionY(),
-            FloorAt(me->GetMap(), CENTER.GetPositionX(), CENTER.GetPositionY(), CENTER.GetPositionZ()));
-        me->GetMotionMaster()->MoveLand(POINT_LAND, at, 10.0f);
-        Mod(me->GetMap(), "X~breath");
+        _landAt.Relocate(CENTER.GetPositionX(), CENTER.GetPositionY(),
+            FloorAt(map, CENTER.GetPositionX(), CENTER.GetPositionY(), CENTER.GetPositionZ()));
+        me->GetMotionMaster()->MoveLand(POINT_LAND, _landAt, 10.0f);
+        Mod(map, "X~breath");
         if (_phase == PHASE_AIR)
             me->TextEmote("Onyxia lands in the middle of the lair!", nullptr, true);
+    }
+
+    // Landing: should anything have replaced it (and it is not down yet), it goes on.
+    void KeepLanding()
+    {
+        if (!me->isMoving() && me->GetExactDist(&_landAt) > LANDED_WITHIN)
+            me->GetMotionMaster()->MoveLand(POINT_LAND, _landAt, 10.0f);
     }
 
     void OnLanded()
@@ -1677,16 +1898,7 @@ private:
             Land();                                     // no one to mark: straight back down
     }
 
-    // ---- Loot and cleanup ----
-
-    void GiveSpoils(Map* map)
-    {
-        uint32 itemLevel = _heroic ? HEROIC_ITEM_LEVEL : NORMAL_ITEM_LEVEL;
-        for (auto const& ref : map->GetPlayers())
-            if (Player* player = ref.GetSource(); player && !player->IsGameMaster())
-                Firepit::RaidSpoils(player, itemLevel, urand(1, SECOND_PIECE_IN) == 1 ? 2 : 1,
-                    _heroic ? "Onyxia's Lair (Heroic)" : "Onyxia's Lair");
-    }
+    // ---- Cleanup ----
 
     void Cleanup()
     {
@@ -1697,6 +1909,9 @@ private:
         for (std::vector<ObjectGuid>& decals : _scorchedDecals)
             Unlay(map, decals);
         _scorchedDecals.clear();
+        for (auto& [until, decals] : _cooling)
+            Unlay(map, decals);
+        _cooling.clear();
         for (Clutch& clutch : _clutches)
         {
             Unlay(map, clutch.decals);
@@ -1723,6 +1938,8 @@ private:
     ObjectGuid _mark;
     std::vector<uint8> _lit, _scorched;
     std::vector<std::vector<ObjectGuid>> _scorchedDecals;
+    std::vector<std::pair<uint32, std::vector<ObjectGuid>>> _cooling;     // Normal's lanes: until when, their pieces
+    Position _landAt;
     std::array<Clutch, CLUTCHES.size()> _clutches;
     std::vector<Blow> _blows;
     std::array<std::string, 3> _status;

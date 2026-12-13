@@ -4,12 +4,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-13: Onyxia's Lair
 
-Emberforge's first raid is open: **Onyxia's Lair**, a flex raid for 10 to 40 Heroes at level 60.
+Emberforge's first raid: **Onyxia's Lair**, a flex raid for 10 to 40 Heroes at level 60. For now a Game Master
+opens it for your group.
 
-- **Two difficulties, two lockouts.** Normal is the "10 Player" raid difficulty, Heroic the "25 Player" one; both
-  take 10 to 40 Heroes and each has its own weekly lockout. Onyxia grows with the raid you bring.
-- **Loot for everyone.** Every Hero there at the kill gets a Fireforged Epic, and one in five a second piece: item
-  level **150** on Normal, **162** on Heroic.
+- **Two difficulties, two lockouts.** Normal and Heroic both take 10 to 40 Heroes, and each has its own weekly
+  lockout. Onyxia grows with the raid you bring.
+- **Her own loot.** Onyxia drops her own loot table, scaled to level 60, and your group rolls for it.
 - **The clutches.** Her eggs lie in six clutches around the lair. On Heroic, Tail Sweep knocks you into them and Lair
   Guards walk over to Stoke the Clutch: interrupt them or pull them away, or the clutch warms and hatches whelps
   when she takes off and lands.

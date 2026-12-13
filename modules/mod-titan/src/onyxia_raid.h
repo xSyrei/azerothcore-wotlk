@@ -20,8 +20,12 @@
 
 #include "Define.h"
 
+#include <string>
+
+class ChatHandler;
 class Creature;
 class Map;
+class Player;
 class Unit;
 
 // Onyxia's Lair, Emberforge's first raid (onyxia_raid.cpp): flex 10-40 at level 60, Normal (the map's 10 player
@@ -40,6 +44,12 @@ namespace OnyxiaRaid
     // The players an Onyxia's Lair instance lets in (the core's InstanceOverride::MaxPlayers, through the
     // Firepit's): 40; 0 for any other instance.
     uint32 MaxPlayers(uint32 instanceId);
+    // The lair's instance .fpraid onyxia sent a player to (the core's InstanceOverride::Destination, through the
+    // Firepit's: it lets them past the lair's closed door), while it lasts; 0 for any other map or player.
+    uint32 Destination(Player* player, uint32 mapId);
+    // .fpraid onyxia [heroic] (firepit_raid.cpp's command table): the GM's group, after the Firepit's ready check,
+    // into a fresh lair of its own at that difficulty.
+    bool Command(ChatHandler* handler, bool heroic);
 }
 
 #endif

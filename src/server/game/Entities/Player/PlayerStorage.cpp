@@ -6910,7 +6910,10 @@ bool Player::Satisfy(DungeonProgressionRequirements const* ar, uint32 target_map
                 LevelMax = ar->levelMax;
         }
 
-        if (sDisableMgr->IsDisabledFor(DISABLE_TYPE_MAP, target_map, this))
+        // Project Emberforge: a module's own instance for this player (Onyxia's Lair, sent by .fpraid onyxia) is
+        // open even on a map closed to everyone else, at its door too (a corpse run; InstanceOverride::Destination).
+        bool const sentByModule = InstanceOverride::Destination && InstanceOverride::Destination(this, target_map);
+        if (!sentByModule && sDisableMgr->IsDisabledFor(DISABLE_TYPE_MAP, target_map, this))
         {
             GetSession()->SendAreaTriggerMessage(LANG_INSTANCE_CLOSED);
             return false;

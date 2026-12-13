@@ -1278,11 +1278,15 @@ namespace
     // The group finder tab's requests (from any map's thread), answered on the world's (titan_firepit_world).
     std::vector<std::pair<ObjectGuid, std::string>> requests;
 
-    // The core's one hook, shared with the test raid (firepit_raid.cpp: its Icecrown Citadel).
+    // The core's one hook, shared with the test raid (firepit_raid.cpp: its Icecrown Citadel) and Onyxia's Lair's.
     uint32 Destination(Player* player, uint32 mapId)
     {
         if (!IsFirepitMap(mapId))
-            return FirepitRaid::Destination(player, mapId);
+        {
+            if (uint32 instanceId = FirepitRaid::Destination(player, mapId))
+                return instanceId;
+            return OnyxiaRaid::Destination(player, mapId);
+        }
         std::lock_guard guard(registryLock);
         auto destination = destinations.find(player->GetGUID());
         return destination != destinations.end() ? destination->second : 0;
@@ -2051,9 +2055,8 @@ namespace
     }
 
 
-    // A Hero's spoils: a piece for each wave earned at, each in another of their weakest slots. fixedLevel (Onyxia's
-    // Lair, RaidSpoils): every piece an Epic of that item level, whatever is worn.
-    std::vector<Spoil> Fireforged(Player* player, std::vector<uint32> const& waves, uint32 fixedLevel = 0)
+    // A Hero's spoils: a piece for each wave earned at, each in another of their weakest slots.
+    std::vector<Spoil> Fireforged(Player* player, std::vector<uint32> const& waves)
     {
         std::size_t const count = waves.size();
         Profile const profile = ProfileOf(player);
@@ -2088,7 +2091,7 @@ namespace
             if (candidates.empty())
                 candidates = all;
             uint32 const wave = waves[spoils.size()];
-            uint32 const cap = fixedLevel ? fixedLevel : CapAt(player, wave);
+            uint32 const cap = CapAt(player, wave);
             // The weakest slots first, and among them those still under the cap (the rest cannot get better).
             Acore::Containers::RandomShuffle(candidates);
             std::stable_sort(candidates.begin(), candidates.end(), [cap](Candidate const& a, Candidate const& b)
@@ -2104,7 +2107,7 @@ namespace
             // most the cap (FIREFORGED_CAP_*: deeper runs raise it).
             uint32 from = std::max(chosen.worn, baseline);
             uint32 target = from + std::max<uint32>(FIREFORGED_MARGIN, uint32(std::lround(from * FIREFORGED_SHARE)));
-            target = fixedLevel ? fixedLevel : std::min(target, cap);
+            target = std::min(target, cap);
             bool titan = urand(1, TITANFORGED_IN) == 1;
             Mix mix = mixes[urand(0, uint32(mixes.size()) - 1)];
             if (Mix precision = PrecisionOf(profile); precision != MAX_MIXES && target >= PRECISION_FROM
@@ -2115,7 +2118,7 @@ namespace
                 --tier;                                 // the tier at or under the cap
             // Rare at waves 15 and 30 (the first version's block: no sockets), Epic from 45 (one bonus effect, maybe
             // sockets; Titanforged: one stat boosted, maybe a third socket).
-            bool epic = fixedLevel || wave >= EPIC_FROM;
+            bool epic = wave >= EPIC_FROM;
             titan = titan && epic;
             Piece const& piece = PIECES[chosen.piece];
             uint32 const layout = epic ? LayoutFor(RollSockets(titan)) : 0;
@@ -2145,15 +2148,9 @@ namespace
             if (uint32 enchant = RollEffect(player, profile, tier, true, major))
                 effect.push_back(enchant);
             // Firepit Tier II (below the Descent): its stats a quarter higher, and so tagged.
-            spoils.push_back({ entry, SuffixOf(mix, !fixedLevel && wave > DESCENT_WAVE, titan), titan, effect });
+            spoils.push_back({ entry, SuffixOf(mix, wave > DESCENT_WAVE, titan), titan, effect });
         }
         return spoils;
-    }
-
-    // A raid boss's spoils (Firepit::RaidSpoils): count Epics of the item level.
-    std::vector<Spoil> RaidFireforged(Player* player, uint32 count, uint32 itemLevel)
-    {
-        return Fireforged(player, std::vector<uint32>(count, EPIC_FROM), itemLevel);
     }
 }
 
@@ -12049,45 +12046,6 @@ bool Firepit::IsBoss(Creature const* creature)
 {
     Enemy const* own = creature ? creature->CustomData.Get<Enemy>("titan_firepit") : nullptr;
     return own && own->boss;
-}
-
-void Firepit::RaidSpoils(Player* player, uint32 itemLevel, uint32 count, std::string const& from)
-{
-    std::vector<Spoil> const items = RaidFireforged(player, count, itemLevel);
-    CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
-    bool mailed = false;
-    ChatHandler chat(player->GetSession());
-    for (Spoil const& spoil : items)
-    {
-        if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(spoil.entry))
-            chat.PSendSysMessage("|cffff7f2a{}:|r {}{} (item level {}).", from,
-                spoil.titanforged ? "|cffffcc33Titanforged|r " : "", proto->Name1, proto->ItemLevel);
-        auto modify = [&spoil](Item* item)
-        {
-            for (std::size_t i = 0; i < spoil.modifiers.size() && i < std::size(MODIFIER_SLOTS); ++i)
-                item->SetEnchantment(MODIFIER_SLOTS[i], spoil.modifiers[i], 0, 0);
-        };
-        ItemPosCountVec dest;
-        if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, spoil.entry, 1) == EQUIP_ERR_OK)
-            if (Item* item = player->StoreNewItem(dest, spoil.entry, true, spoil.randomPropertyId))
-            {
-                modify(item);
-                player->SendNewItem(item, 1, true, false);
-                continue;
-            }
-        if (Item* item = Item::CreateItem(spoil.entry, 1, player, false, uint32(spoil.randomPropertyId)))
-        {
-            modify(item);
-            item->SaveToDB(trans);
-            MailDraft(from, "Your bags were full: your share of the spoils came here.")
-                .AddItem(item)
-                .SendMailTo(trans, player, MailSender(player), MAIL_CHECK_MASK_COPIED);
-            mailed = true;
-        }
-    }
-    CharacterDatabase.CommitTransaction(trans);
-    if (mailed)
-        chat.SendSysMessage("Your bags were full: the rest is in your mailbox.");
 }
 
 // A Firepit instance's script is its own (the Depths' never runs there).
