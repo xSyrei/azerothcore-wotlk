@@ -159,13 +159,13 @@ def simulate(sim, picks):
         hits = 1 if n == 1 else min(n, REACH_HITS[reach(storm['greater'])])
         storm['strikes'] += 1
         storm['struck'] = 1 if n == 1 else min(n, hits + 2 * (storm['strikes'] - 1))
-        grown = 1.0 + GROW * min(GROW_MOST, storm['struck'])
+        grown = 1.0 + GROW * min(GROW_MOST, max(storm['struck'], storm['strikes']))     # a strike grows it too
         amount = ap * STORM_AP * grown * share
         if storm['greater']:
             amount *= GREATER_MORE
         if has('Raging Winds'):
             amount *= RAGING_MORE
-        if has('Gathering Storm') and storm['struck'] >= 5:
+        if has('Gathering Storm') and max(storm['struck'], storm['strikes']) >= 5:
             amount *= GATHERING_MORE
         hit('Fel Storm', amount, 'fire', 'melee', targets=hits, rune_hit=True, landed=1.0)
         if has('Searing Winds'):

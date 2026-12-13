@@ -3,7 +3,7 @@ is 69_TempestOfSteel.sim.py there); src/runes.cpp's "Tempest of Steel" block (TE
 numbers.
 
 The rune: Whirlwind sets a Steel Cyclone spinning at its target (8 sec; 2 at most, a third takes the oldest's place).
-It drifts through the pack, from enemy to enemy, and every second cuts every enemy within 5 yards of it for 34% of
+It drifts through the pack, from enemy to enemy, and every second cuts every enemy within 5 yards of it for 60% of
 the Hero's attack power as Physical damage (a rune strike: no miss, no crit, through armor, the Hero's Physical
 bonuses in it). Heroic Strike and Cleave whip the cyclones: each one's next cut deals 100% more (a cyclone holds 2
 whips). With the rune Whirlwind leads (its Rage kept back), and a Heroic Strike or Cleave that would whip is queued
@@ -33,7 +33,7 @@ SLOTS = [
 # ---- the rune's numbers (the doc) ----------------------------------------------------------------------------------
 CYCLONE_S = 8.0
 CYCLONES = 2
-CUT_AP = 0.34                   # a cut: of attack power
+CUT_AP = 0.60                   # a cut: of attack power
 WHIP_MORE = 1.00                # a whipped cyclone's next cut
 WHIPS_MOST = 2                  # whips a cyclone holds (each its next cut)
 WHIP_SPARE = 10.0               # the Rage kept for the rest when a Heroic Strike or Cleave would whip

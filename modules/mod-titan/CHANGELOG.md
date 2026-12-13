@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Fel Tempest and Tempest of Steel buffs
+
+- **Fel Tempest:** a storm now grows with every strike it lands, not only with each different enemy it hits
+  (20% more each, up to 100%; whichever count is higher). On a single target the storms used to stay at +20%; now
+  they ramp to full strength. Gathering Storm triggers once a storm is at full strength, either way.
+- **Tempest of Steel:** Steel Cyclones cut for 60% of your attack power (was 34%).
+
 ## 2026-12-13: Enchanting Firepit gear
 
 - Fireforged gear (the Firepit's spoils, every tier) requires level 60.

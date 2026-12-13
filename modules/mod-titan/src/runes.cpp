@@ -2012,12 +2012,12 @@ namespace
 
     // The Tempest of Steel's tuning: Whirlwind sets a Steel Cyclone spinning at its target for 8 sec (2 at most, a
     // third taking the oldest's place; two in Sweeping Strikes). Every second it cuts every enemy within 5 yards of it
-    // for 34% of attack power as Physical, then drifts to the nearest other enemy within 15 yards. Heroic Strike and
+    // for 60% of attack power as Physical, then drifts to the nearest other enemy within 15 yards. Heroic Strike and
     // Cleave whip the cyclones (each its next cut 100% more; 2 whips held); Thunder Clap pulls them to the Hero and
     // whips them; in Bladestorm they circle the Hero and cut twice a second.
     constexpr int32 CYCLONE_MS = 8000, CYCLONE_CUT_MS = 1000;
     constexpr std::size_t CYCLONES = 2;
-    constexpr float CYCLONE_AP = 0.34f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
+    constexpr float CYCLONE_AP = 0.6f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
     constexpr float CYCLONE_BLADESTORM_RATE = 2.0f, CYCLONE_SPIN_RANGE = 8.0f;   // a Whirlwind's target this near
     constexpr uint8 CYCLONE_WHIPS = 2;
     constexpr uint32 NPC_STEEL_CYCLONE = 913690;
@@ -2922,7 +2922,7 @@ namespace
     // Eye Beam tears open a Greater one at its target (12 sec, 50% stronger, a 7 yard reach). 3 at a time (the
     // oldest fades). Every second a storm whirls to another enemy within 10 yards of it (those it has not struck
     // first) and strikes every enemy within 5 yards for 13% of attack power as Fire, 20% more for each different
-    // enemy it has struck (5 at most).
+    // enemy it has struck or each strike it has landed, whichever is more (5 at most: a lone enemy grows it too).
     constexpr float FEL_STORM_AP = 0.13f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
     constexpr float STORM_REACH = 5.0f, GREATER_STORM_REACH = 7.0f, STORM_WHIRL_RANGE = 10.0f, STORM_SCALE = 0.6f;
     constexpr float GREATER_STORM_SCALE = 0.9f;
@@ -2936,7 +2936,7 @@ namespace
     // (40% of a strike again over 6 sec), Demon Winds (Metamorphosis tears open a Greater storm; twice a second while
     // it lasts); Fel Brand (8% more damage from the Hero for 3 sec on those struck), Eye in the Storm (a storm fading:
     // 6 sec off Eye Beam), Dancing Tempest (a strike: 0.3 sec off Blade Dance), Fel Scar (a storm fading: 3% of attack
-    // power a different enemy it struck, to every enemy within 8 yards), Gathering Storm (5 different struck: 50%
+    // power a different enemy it struck, to every enemy within 8 yards), Gathering Storm (grown full: 50%
     // more).
     constexpr std::size_t HURRICANE_STORMS = 5;
     constexpr uint32 HURRICANE_MS = 10000, GAZE_MS = 20000, DEMON_WINDS_EVERY_MS = 500, CHAOS_WINDS_MS = 1000;
@@ -5222,6 +5222,7 @@ namespace
             std::set<ObjectGuid> Struck;
             Position At;                            // where it stands (its body's place, each strike)
             uint32 Map = 0, Until = 0, Longest = 0, NextStrike = 0;     // Longest: Chaos Winds' twice its time
+            uint32 Strikes = 0;                     // strikes that found an enemy (its growth: these or Struck)
             bool Greater = false;
         };
         std::deque<FelStorm> Storms;
@@ -18752,7 +18753,7 @@ namespace
         TempestWhip(player, 1);
     }
 
-    // A cyclone's cut: every enemy within 5 yards of it (Wide Gale 8), 34% of attack power as Physical (a whip
+    // A cyclone's cut: every enemy within 5 yards of it (Wide Gale 8), 60% of attack power as Physical (a whip
     // 100% more), the options; Storm Rage's Rage.
     void TempestCut(Player* player, Creature* body, State::Cyclone& cyclone)
     {
@@ -21038,8 +21039,8 @@ namespace
     }
 
     // The storm strikes every enemy in its reach: 13% of attack power as Fire, 20% more for each different enemy
-    // it has struck (5 at most), the Greater 50% more, the Fire bonuses in it; Raging Winds, Gathering Storm, Fel
-    // Brand, Searing Winds, Dancing Tempest.
+    // it has struck or each strike it has landed, whichever is more (5 at most), the Greater 50% more, the Fire
+    // bonuses in it; Raging Winds, Gathering Storm, Fel Brand, Searing Winds, Dancing Tempest.
     void FelTempestStrike(Player* player, State::FelStorm& storm)
     {
         if (Creature* body = StormBody(player, storm))
@@ -21049,14 +21050,16 @@ namespace
             return;
         for (Unit* enemy : struck)
             storm.Struck.insert(enemy->GetGUID());
-        std::size_t grown = std::min<std::size_t>(STORM_GROW_MOST, storm.Struck.size());
+        ++storm.Strikes;
+        std::size_t grown = std::min<std::size_t>(STORM_GROW_MOST, std::max<std::size_t>(storm.Struck.size(),
+            storm.Strikes));
         float amount = AttackPower(player) * FEL_STORM_AP * (1.0f + STORM_GROW * float(grown))
             * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
         if (storm.Greater)
             amount *= GREATER_STORM_MORE;
         if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_RAGING))
             amount *= RAGING_WINDS_MORE;
-        if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_GATHERING) && storm.Struck.size() >= STORM_GROW_MOST)
+        if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_GATHERING) && grown >= STORM_GROW_MOST)
             amount *= GATHERING_MORE;
         bool brand = HasFelTempestMarker(player, MOD_FEL_TEMPEST_FEL_BRAND);
         bool searing = HasFelTempestMarker(player, MOD_FEL_TEMPEST_SEARING);

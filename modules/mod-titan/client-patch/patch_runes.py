@@ -4629,7 +4629,7 @@ WILD_SPELLS += [
     buff(94120, 'Rune of the Fel Tempest', TEMPEST_ICON,
          'Blade Dance spins up a Fel Storm and Eye Beam a stronger Greater Fel Storm. Each storm moves through the '
          'pack, striking nearby enemies every second for Fire damage, stronger for each different enemy it has '
-         'hit.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'hit or each time it strikes.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     melee_strike(94136, 'Fel Storm', 'Spell_Nature_Cyclone', FIRE),
     shown(94137, 'Fel Storm', 'Spell_Nature_Cyclone', '', DURATION_INFINITE),
     dot(94138, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE, DURATION_6S, 'Fire damage every second.'),

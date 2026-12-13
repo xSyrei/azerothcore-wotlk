@@ -4013,7 +4013,7 @@ EmberforgeRunesCatalog = {
       resource = "Steel Cyclones, up to 2",
       core = "Whirlwind sets a Steel Cyclone spinning at your target (at you if your target is more than 8 yards " ..
           "away) for 8 sec. You can have 2 at once; a third replaces the oldest. Every second a cyclone cuts every " ..
-          "enemy within 5 yards of it for 34% of your attack power as Physical damage, then drifts to another enemy " ..
+          "enemy within 5 yards of it for 60% of your attack power as Physical damage, then drifts to another enemy " ..
           "within 15 yards. Your Physical damage bonuses raise the cuts. Heroic Strike and Cleave whip your " ..
           "cyclones: a whip makes a cyclone's next cut deal 100% more, and each cyclone holds up to 2 whips, using " ..
           "one per cut. In Bladestorm your cyclones circle you and cut twice a second. Thunder Clap pulls them to " ..
@@ -4343,7 +4343,7 @@ EmberforgeRunesCatalog = {
           "time; a new one makes the oldest fade. Every second, each storm strikes every enemy within 5 yards of it " ..
           "(7 for a Greater storm) for 13% of your attack power as Fire damage, then moves to another enemy within " ..
           "10 yards, picking enemies it has not hit yet first. A storm deals 20% more for each different enemy it " ..
-          "has hit, up to 5 (100% more).",
+          "has hit or each time it has struck, whichever is more, up to 5 (100% more): even a lone enemy builds it.",
       loop = "Blade Dance and Eye Beam on cooldown to raise storms; Chaos Strike in between.",
       mods = {
         { name = "Hurricane",
@@ -4379,7 +4379,7 @@ EmberforgeRunesCatalog = {
           text = "A storm that fades bursts, dealing 3% of your attack power as Fire damage for each different " ..
               "enemy it hit (up to 5) to every enemy within 8 yards." },
         { name = "Gathering Storm",
-          text = "A storm that has hit 5 different enemies deals 50% more." },
+          text = "A storm at full strength (5 different enemies hit, or 5 strikes) deals 50% more." },
       },
       builds = {
         { name = "The Maelstrom", mods = { "Gaze of the Tempest", "Wide Gale", "Fel Scar" },
