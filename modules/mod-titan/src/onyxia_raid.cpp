@@ -21,6 +21,8 @@
 #include "Containers.h"
 #include "Creature.h"
 #include "CreatureScript.h"
+#include "DatabaseEnv.h"
+#include "DBCStores.h"
 #include "GameObject.h"
 #include "Group.h"
 #include "InstanceSaveMgr.h"
@@ -38,10 +40,12 @@
 #include "SpellMgr.h"
 #include "TemporarySummon.h"
 #include "WorldPacket.h"
+#include "WorldScript.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <mutex>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -52,7 +56,8 @@
 // Warders, whelps and guards at level 60), and Onyxia's health set outright: NORMAL_HEALTH or HEROIC_HEALTH for 10,
 // by the raid's size at the pull (GroupShare: 40 Heroes 3.5 times as much). Her swing is set outright (MELEE_*), her
 // mechanics are shares of each Hero's maximum health (Heroic's HEROIC_SHARE more). Her loot is her own: the stock
-// tables (10184's on Normal, 36538's on Heroic, squished to level 60 by zz_titan_squish.sql), rolled for by the group.
+// tables (10184's on Normal, 36538's on Heroic), rolled for by the group, their gear raised to item level 150 and
+// 162 at start-up (titan_onyxia_raid_loot).
 // The only way in, for now, is a GM's .fpraid onyxia (StartRaid): the lair stays closed (titan_locked_raids.sql) to
 // all but those it sent (OnyxiaRaid::Destination).
 //
@@ -1996,6 +2001,107 @@ public:
         raids.erase(map->GetInstanceId());
     }
 };
+
+// Her gear at the raid's item level: the pieces of her loot tables (Normal's 10184, Heroic's 36538, references
+// followed) raised in place at start-up, once the item templates and loot are loaded (the stock Wrath pieces,
+// squished by zz_titan_squish.sql to about item level 70, under a heroic dungeon's 120). Item level NORMAL_LOOT_LEVEL
+// or HEROIC_LOOT_LEVEL (a piece on both tables Normal's), Epic, level 60; stats and block by the Epic stat budget's
+// ratio (RandPropPoints.dbc), armor and weapon damage by the item level's, as dungeon_loot.cpp's copies are. In
+// place: the journal lists them as they drop, and pieces already in bags rise with them.
+constexpr uint32 NORMAL_LOOT_TABLE = 10184, HEROIC_LOOT_TABLE = 36538;
+constexpr uint32 NORMAL_LOOT_LEVEL = 150, HEROIC_LOOT_LEVEL = 162, LOOT_REQUIRED_LEVEL = 60;
+
+void CollectLootItems(char const* table, uint32 entry, std::set<uint32>& items, std::set<uint32>& seen, uint32 depth)
+{
+    if (depth > 4 || !seen.insert((depth ? 0x80000000u : 0u) | entry).second)
+        return;
+    QueryResult rows = WorldDatabase.Query("SELECT `Item`, `Reference` FROM `{}` WHERE `Entry` = {}", table, entry);
+    if (!rows)
+        return;
+    do
+    {
+        Field* fields = rows->Fetch();
+        uint32 item = fields[0].Get<uint32>(), reference = fields[1].Get<uint32>();
+        if (reference)
+            CollectLootItems("reference_loot_template", reference, items, seen, depth + 1);
+        else
+            items.insert(item);
+    } while (rows->NextRow());
+}
+
+float EpicBudget(uint32 itemLevel)
+{
+    RandomPropertiesPointsEntry const* points = sRandomPropertiesPointsStore.LookupEntry(itemLevel);
+    return points ? float(points->EpicPropertiesPoints[0]) : 0.0f;
+}
+
+int32 ScaledValue(int32 value, float ratio)
+{
+    if (!value)
+        return 0;
+    int32 scaled = int32(std::lround(value * ratio));
+    return value > 0 ? std::max(1, scaled) : std::min(-1, scaled);
+}
+
+void RaiseLoot(ItemTemplate& item, uint32 itemLevel)
+{
+    if (item.ItemLevel >= itemLevel)
+        return;
+    float levelRatio = item.ItemLevel ? float(itemLevel) / float(item.ItemLevel) : 1.0f;
+    float own = item.Quality == ITEM_QUALITY_EPIC ? EpicBudget(item.ItemLevel) : 0.0f;
+    if (item.Quality != ITEM_QUALITY_EPIC)
+        if (RandomPropertiesPointsEntry const* points = sRandomPropertiesPointsStore.LookupEntry(item.ItemLevel))
+            own = float(item.Quality == ITEM_QUALITY_RARE ? points->RarePropertiesPoints[0]
+                : points->UncommonPropertiesPoints[0]);
+    float statRatio = own > 0.0f ? EpicBudget(itemLevel) / own : levelRatio;
+    if (statRatio <= 0.0f)
+        statRatio = levelRatio;
+    for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+        item.ItemStat[i].ItemStatValue = ScaledValue(item.ItemStat[i].ItemStatValue, statRatio);
+    for (uint32 i = 0; i < MAX_ITEM_PROTO_DAMAGES; ++i)
+    {
+        item.Damage[i].DamageMin *= levelRatio;
+        item.Damage[i].DamageMax *= levelRatio;
+    }
+    item.Armor = uint32(std::max<int32>(0, ScaledValue(int32(item.Armor), levelRatio)));
+    item.Block = uint32(std::max<int32>(0, ScaledValue(int32(item.Block), statRatio)));
+    item.SellPrice = uint32(std::lround(item.SellPrice * statRatio));
+    item.ItemLevel = itemLevel;
+    item.RequiredLevel = LOOT_REQUIRED_LEVEL;
+    item.Quality = ITEM_QUALITY_EPIC;
+}
+
+class titan_onyxia_raid_loot : public WorldScript
+{
+public:
+    titan_onyxia_raid_loot() : WorldScript("titan_onyxia_raid_loot", { WORLDHOOK_ON_BEFORE_WORLD_INITIALIZED }) { }
+
+    void OnBeforeWorldInitialized() override
+    {
+        std::vector<ItemTemplate*> const& store = *sObjectMgr->GetItemTemplateStoreFast();
+        std::set<uint32> normal, heroic, seen;
+        CollectLootItems("creature_loot_template", NORMAL_LOOT_TABLE, normal, seen, 0);
+        seen.clear();
+        CollectLootItems("creature_loot_template", HEROIC_LOOT_TABLE, heroic, seen, 0);
+        uint32 raised = 0;
+        for (auto [items, level] : { std::make_pair(&normal, NORMAL_LOOT_LEVEL),
+            std::make_pair(&heroic, HEROIC_LOOT_LEVEL) })
+            for (uint32 id : *items)
+            {
+                if (level == HEROIC_LOOT_LEVEL && normal.count(id))
+                    continue;
+                ItemTemplate* item = id < store.size() ? store[id] : nullptr;
+                if (!item || (item->Class != ITEM_CLASS_WEAPON && item->Class != ITEM_CLASS_ARMOR)
+                    || item->InventoryType == INVTYPE_NON_EQUIP || item->Quality < ITEM_QUALITY_UNCOMMON
+                    || item->Quality > ITEM_QUALITY_EPIC || item->ItemLevel >= level)
+                    continue;
+                RaiseLoot(*item, level);
+                ++raised;
+            }
+        LOG_INFO("module", "mod-titan: Onyxia's Lair: {} pieces of her gear raised to item level {} (Normal) and {} "
+            "(Heroic)", raised, NORMAL_LOOT_LEVEL, HEROIC_LOOT_LEVEL);
+    }
+};
 }
 
 void AddSC_titan_onyxia_raid()
@@ -2003,4 +2109,5 @@ void AddSC_titan_onyxia_raid()
     RegisterCreatureAI(boss_titan_onyxia);
     RegisterCreatureAI(npc_titan_onyxian_lair_guard);
     new titan_onyxia_raid_map();
+    new titan_onyxia_raid_loot();
 }

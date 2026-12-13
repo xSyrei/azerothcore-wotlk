@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Onyxia's gear item level
+
+- **Onyxia's** gear is now **item level 150** on Normal and **162** on Heroic, with stats to match (it was showing
+  around item level 70, below heroic dungeon gear). The Dungeon Journal shows the new item levels, and pieces you
+  already have rise with it.
+
 ## 2026-12-13: Trueshot reworked
 
 - **Trueshot** is now the single-target hunter rune. **Steady Shot** and **Arcane Shot** build **Aim** (up to 5),

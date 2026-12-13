@@ -2035,9 +2035,10 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
   (`OnyxiaRaid::MeleeSwing`: 3,200 Normal, 4,300 Heroic, 10% spread); every other blow is a share of the struck
   Hero's maximum health (Heroic 20% more). Berserk at 10 minutes: everything she and hers deal is 5 times as much
   (`OnyxiaRaid::DamageMultiplier`).
-- **Loot:** her own, rolled for by the group: the stock tables (Normal's on 10184, Heroic's on 36538), squished to
-  level 60 with every other Wrath item (`zz_titan_squish.sql`), and the stock gold; her Warders' too
-  (`titan_onyxia_raid.sql`). Normal is tuned for heroic dungeon gear (item level 120), Heroic for about 150.
+- **Loot:** her own, rolled for by the group: the stock tables (Normal's on 10184, Heroic's on 36538), and the stock
+  gold; her Warders' too (`titan_onyxia_raid.sql`). Her gear (squished to about item level 70 with every other Wrath
+  item, `zz_titan_squish.sql`) is raised in place at start-up (`titan_onyxia_raid_loot`): Normal's to item level 150,
+  Heroic's to 162, Epic, level 60, its stats by the Epic stat budget's ratio, armor and damage by the item level's. Normal is tuned for heroic dungeon gear (item level 120), Heroic for about 150.
 - **The clutches:** the stock eggs are gathered into six clutches in a horseshoe on the lair's south side. Each has
   a bait pad 22 yards in from its mouth and a Deep Breath lane: from a hover point across the room, through the
   pad, into the clutch, passing about 10 yards beside the middle so the landing spot stays clear. A clutch is
