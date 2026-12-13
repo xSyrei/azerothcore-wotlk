@@ -2064,7 +2064,15 @@ Flame Breath, Tail Sweep, Wing Gust, Fireball, Blast Nova, Eruption, Scorched, C
 Dungeon Journal lists them (`tools/journal/abilities.py` reads `onyxia_raid.cpp`). The tuning is untested in game:
 the health and damage numbers are first estimates from the sim's roughly 6,000 damage per Hero.
 
-## The Void Elf
+## Flying in Dalaran
+
+`dalaran_flight.cpp`, `titan_dalaran_flight.sql`, `client-patch/patch_areas.py`. Wrath made Dalaran a no-fly zone:
+`AREA_FLAG_NO_FLY_ZONE` (0x20000000) on the city (4395) and most of its subzones in AreaTable.dbc, which both the
+client (no flying mount summoned there, none flown) and the server (`SpellInfo::CheckLocation`'s strict check,
+Restricted Flight Area 58600's `spell_area` rows dismounting a flyer) go by. The server clears the flag on Dalaran and
+every area in it at startup (`OnBeforeWorldInitialized`), the client's AreaTable.dbc the same (patch-enUS-4), and
+the 58600 rows go (kept in `titan_spell_area_dalaran_original`). Northrend still asks for Cold Weather Flying.
+
 
 A playable Alliance race in the Goblin's place: race 9, a ChrRaces row the client and the core already know but
 never let anyone play. AzerothCore's `RaceMgr` builds the playable, Alliance and Horde masks from ChrRaces, so making

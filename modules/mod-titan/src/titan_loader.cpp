@@ -58,6 +58,7 @@ void AddSC_hit_chance();
 void AddSC_gem_lord();
 void AddSC_totem_bar();
 void AddSC_titan_onyxia_raid();
+void AddSC_titan_dalaran_flight();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -105,4 +106,5 @@ void Addmod_titanScripts()
     AddSC_gem_lord();
     AddSC_totem_bar();
     AddSC_titan_onyxia_raid();
+    AddSC_titan_dalaran_flight();
 }

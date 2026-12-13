@@ -155,7 +155,8 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'ItemRandomSuffix.dbc', 'SpellItemEnchantment.dbc', 'CharHairGeosets.dbc', 'CharacterFacialHairStyles.dbc',
         'CharSections.dbc', 'ChrRaces.dbc', 'Faction.dbc', 'SkillRaceClassInfo.dbc', 'SkillLineAbility.dbc',
         'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc', 'Achievement.dbc', 'Achievement_Category.dbc',
-        'CharTitles.dbc', 'ItemSet.dbc', 'SpellCastTimes.dbc', 'LFGDungeons.dbc', 'DungeonEncounter.dbc']
+        'CharTitles.dbc', 'ItemSet.dbc', 'SpellCastTimes.dbc', 'LFGDungeons.dbc', 'DungeonEncounter.dbc',
+        'AreaTable.dbc']
 
 
 def main():
@@ -166,7 +167,7 @@ def main():
         tmp = Path(tmp)
         for script in ('patch_hero_class.py', 'patch_items.py', 'patch_scaled_gear.py', 'patch_spells.py',
                        'patch_creatures.py', 'patch_characters.py', 'patch_void_elf.py', 'patch_achievements.py',
-                       'patch_heroic_dungeons.py'):
+                       'patch_heroic_dungeons.py', 'patch_areas.py'):
             subprocess.run([sys.executable, str(HERE / script), str(dbc_dir), str(tmp / 'dbc')], check=True)
         # patch-enUS-4: the DBC tables, icons and UI; patch-5: spell effects and sounds; patch-6: models.
         entries = [(f'DBFilesClient\\{name}', (tmp / 'dbc' / name).read_bytes()) for name in DBCS]
