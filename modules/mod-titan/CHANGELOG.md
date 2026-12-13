@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Caster weapons, Blink
+
+- Casters no longer get only staves from the Firepit. A caster's weapon spoil is now any caster weapon for the hand:
+  after a two-hander a staff or a two-handed mace; after a one-hander a new main-hand Pyre Scepter or Pyre
+  Spellblade, a mace or a dagger. The off hand gets a tome, or a mace or dagger if you can dual wield. They all carry
+  caster stats.
+- Blink no longer shares a cooldown with Sprint and Dash: using either greyed Blink out for minutes. It keeps its own
+  15 second cooldown. Update your client with the launcher.
+- The launcher (0.3.23) no longer turns Maximized back on in the game's Video options every time it starts.
+
 ## 2026-12-13: Flying in Dalaran
 
 - You can now summon a flying mount in Dalaran and fly over the city. Northrend still needs Cold Weather Flying.

@@ -414,7 +414,8 @@ bags are full). Opening one gives a piece of **Leveling Scaled** gear for the He
 item level piece (an empty slot counts as 0; a scaled piece counts at the level it was made for):
 - the cache has its own pool (no Blizzard gear; `src/scaled_gear.h`, `data/sql/db-world/titan_scaled_gear.sql`, both
   made by `tools/scaling/scaled_gear.py`): a cloth, leather, mail and plate set (Emberweave, Emberhide, Emberlink,
-  Emberforged), a cloak, neck, ring, trinket, shield, off-hand and one weapon of each kind, uncommon and soulbound;
+  Emberforged), a cloak, neck, ring, trinket, shield, off-hand, one weapon of each kind and two casters' main-hand
+  weapons (Ember Scepter, Ember Spellblade), uncommon and soulbound;
 - every piece has a template per level (912000 + piece x 60 + level - 1): item level `level + 5` (level 60's: 65),
   required level `level`, and a green's armor and weapon damage at that item level, so the tooltip and the Character
   window show the piece's real item level. Its stats come from a nameless suffix, one per stat mix (Bear, Monkey,
@@ -1711,7 +1712,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those
   their role uses (no off hand behind a two-hander, a ranged slot only for hunters and casters' wands). The piece: the
-  kind worn there (its armor type, weapon kind), else their role's. Its item level: what is worn there (an heirloom
+  kind worn there (its armor type, weapon kind), else their role's; a caster's (Intellect or healer, not a tank)
+  weapon is any of theirs for the hand (`CasterWeapon`): after a two-hander a staff or two-handed mace, after a
+  one-hander a main-hand Pyre Scepter or Pyre Spellblade, a mace or a dagger, an empty main hand any of these, and the
+  off hand a tome, or a mace or dagger if they can dual wield (its stats are the suffix's, so all are a caster's; the
+  scepter and spellblade, appended to the pool, have only the new block and Rare templates: `OLD_PIECES`). Its item level: what is worn there (an heirloom
   counts as a dungeon piece of their level), at least a dungeon piece of their level's (level + 20), plus 9 or 12% if
   more, rounded up to a tier (12-120, every 3: 37 templates a piece, epic, soulbound, required level 10), but at most
   their level + 30, 3 more for each 15 waves past the 15th (`FIREFORGED_CAP_*`): the spoils follow the Hero's level,

@@ -18,7 +18,7 @@ namespace FirepitGear
     constexpr uint32 TIERS = 57, LAYOUTS = 8;
     constexpr uint32 FIRST_ITEM_LEVEL = 12, ITEM_LEVEL_STEP = 3;
     constexpr uint32 MAX_ITEM_LEVEL = 180, TIER1_MAX_ITEM_LEVEL = 120;
-    constexpr uint32 NEW_FIRST = 1100000, NEW_LAST = 1123255;
+    constexpr uint32 NEW_FIRST = 1100000, NEW_LAST = 1124167;
 
     // Socket layouts: their colors (a head's, [1], begin with its meta socket) and the socket roll each
     // answers (0 none; 3: Titanforged's third).
@@ -174,6 +174,8 @@ namespace FirepitGear
         { 1121888, 917776, 2, 2, 15, 0, 2 },   // Pyre Longbow
         { 1122344, 917813, 2, 3, 26, 0, 2 },   // Pyre Rifle
         { 1122800, 917850, 2, 19, 26, 0, 2 },   // Pyre Wand
+        { 1123256, 917887, 2, 4, 21, 0, 2 },   // Pyre Scepter
+        { 1123712, 917924, 2, 7, 21, 0, 2 },   // Pyre Spellblade
     };
 
     // The modifiers (tools/scaling/firepit_gear.py MODIFIERS): an enchantment, the roles it is for

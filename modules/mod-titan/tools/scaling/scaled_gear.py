@@ -134,13 +134,16 @@ OTHERS = [
     ('Ember Dagger', 2, 15, 13, 20573, 1, 3, 55, 'dagger', ['Monkey', 'Tiger', 'Sorcerer']),
     ('Ember Claw', 2, 13, 21, 23270, 1, 7, 65, 'one-hand', ['Monkey', 'Tiger']),
     ('Ember Greatsword', 2, 8, 17, 26586, 1, 1, 85, 'two-hand', ['Bear', 'Tiger', 'Champion']),
-    ('Ember Maul', 2, 5, 17, 5232, 2, 1, 85, 'two-hand', ['Bear', 'Tiger', 'Champion']),
+    ('Ember Maul', 2, 5, 17, 5232, 2, 1, 85, 'two-hand', ['Bear', 'Tiger', 'Champion', 'Sorcerer', 'Elder']),
     ('Ember Greataxe', 2, 1, 17, 5128, 1, 1, 85, 'two-hand', ['Bear', 'Monkey', 'Tiger', 'Champion']),
     ('Ember Staff', 2, 10, 17, 20357, 2, 2, 85, 'two-hand', ['Owl', 'Sorcerer', 'Elder', 'Monkey']),
     ('Ember Halberd', 2, 6, 17, 22234, 1, 2, 100, 'two-hand', ['Bear', 'Monkey', 'Tiger']),
     ('Ember Longbow', 2, 2, 15, 4426, 2, 0, 65, 'ranged', ['Hunt', 'Monkey']),
     ('Ember Rifle', 2, 3, 26, 6612, 1, 0, 65, 'ranged', ['Hunt', 'Monkey']),
     ('Ember Wand', 2, 19, 26, 20815, 2, 0, 55, 'wand', ['Sorcerer', 'Owl', 'Elder', 'Eagle']),
+    # Casters' main-hand weapons (appended: a piece's entries come from its place in this list).
+    ('Ember Scepter', 2, 4, 21, 39389, 2, 3, 75, 'one-hand', ['Sorcerer', 'Owl', 'Elder', 'Eagle']),
+    ('Ember Spellblade', 2, 7, 21, 33304, 1, 3, 75, 'one-hand', ['Sorcerer', 'Owl', 'Elder', 'Eagle']),
 ]
 WEAPON_KINDS = list(SPEED)
 

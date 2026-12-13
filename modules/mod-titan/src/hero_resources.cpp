@@ -490,6 +490,8 @@ public:
     static constexpr uint32 BLAZING_BLEED_TICK = 91466;
     static constexpr std::array<uint32, 3> BLEED_TICKS = { BLAZING_BLEED_TICK, 91134, 90984 };
     static constexpr uint32 HEARTHSTONE = 8690;
+    static constexpr uint32 BLINK = 1953;
+    static constexpr uint32 BLINK_COOLDOWN_MS = 15 * IN_MILLISECONDS;
     static constexpr uint32 HEARTHSTONE_COOLDOWN_MS = 5 * MINUTE * IN_MILLISECONDS;
     static constexpr uint32 ELEMENTAL_MASTERY = 16166;
     // Envenom's ranks: any poison opens it (hero_equipment.cpp, spell_titan_envenom), not Deadly Poison's aura state.
@@ -618,6 +620,15 @@ public:
             spellInfo->_GetEffect(EFFECT_0).Mechanic = MECHANIC_BLEED;
         if (spellInfo->Id == HEARTHSTONE)
             spellInfo->CategoryRecoveryTime = HEARTHSTONE_COOLDOWN_MS;
+        // Blink keeps its 15 second cooldown but leaves category 44, which it shared with Sprint and Dash: the client
+        // greys every spell of a category, so a Hero who sprinted saw Blink locked for 3 minutes. The client patch
+        // does the same (patch_spells.py, hero_tuning).
+        if (spellInfo->Id == BLINK)
+        {
+            spellInfo->CategoryEntry = nullptr;
+            spellInfo->RecoveryTime = BLINK_COOLDOWN_MS;
+            spellInfo->CategoryRecoveryTime = 0;
+        }
         // Elemental Mastery's cooldown starts as it is cast, not once its instant cast is used: unused (a Hero with no
         // Lightning Bolt, Chain Lightning or Lava Burst to spend it on) it stayed unusable. The client patch does the
         // same (patch_spells.py, hero_tuning).

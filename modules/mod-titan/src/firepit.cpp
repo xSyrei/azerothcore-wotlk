@@ -1887,13 +1887,44 @@ namespace
             INVTYPE_RANGED, INVTYPE_RANGEDRIGHT });
     }
 
+    // A caster's weapons (their stats come from the spoil's suffix, so any of them is a caster's): two-handers
+    // (a staff, a two-handed mace), one-handers for the main hand (a main-hand scepter or blade, a mace, a dagger),
+    // and for the off hand a tome, or a second one-hander if the Hero can wield two.
+    enum class CasterHand : uint8 { TWO_HANDED, MAIN_HAND, OFF_HAND, ANY_MAIN };
+
+    int32 CasterWeapon(CasterHand hand, bool dualWield)
+    {
+        std::vector<int32> pieces;
+        auto add = [&pieces](int32 piece) { if (piece >= 0) pieces.push_back(piece); };
+        if (hand == CasterHand::TWO_HANDED || hand == CasterHand::ANY_MAIN)
+        {
+            add(FindPiece(ITEM_CLASS_WEAPON, ITEM_SUBCLASS_WEAPON_STAFF, { INVTYPE_2HWEAPON }));
+            add(FindPiece(ITEM_CLASS_WEAPON, ITEM_SUBCLASS_WEAPON_MACE2, { INVTYPE_2HWEAPON }));
+        }
+        if (hand == CasterHand::MAIN_HAND || hand == CasterHand::ANY_MAIN)
+        {
+            add(FindPiece(ITEM_CLASS_WEAPON, ITEM_SUBCLASS_WEAPON_MACE, { INVTYPE_WEAPONMAINHAND }));
+            add(FindPiece(ITEM_CLASS_WEAPON, ITEM_SUBCLASS_WEAPON_SWORD, { INVTYPE_WEAPONMAINHAND }));
+        }
+        if (hand != CasterHand::TWO_HANDED && (hand != CasterHand::OFF_HAND || dualWield))
+        {
+            add(FindPiece(ITEM_CLASS_WEAPON, ITEM_SUBCLASS_WEAPON_MACE, { INVTYPE_WEAPON }));
+            add(FindPiece(ITEM_CLASS_WEAPON, ITEM_SUBCLASS_WEAPON_DAGGER, { INVTYPE_WEAPON }));
+        }
+        if (hand == CasterHand::OFF_HAND)
+            add(FindPiece(ITEM_CLASS_ARMOR, ITEM_SUBCLASS_ARMOR_MISC, { INVTYPE_HOLDABLE }));
+        return pieces.empty() ? -1 : pieces[urand(0, uint32(pieces.size()) - 1)];
+    }
+
     // The piece for an equipment slot, matching what is worn there, else the Hero's kind's; -1 if the slot is not
-    // theirs (an off hand behind a two-hander, a ranged slot a fighter leaves empty).
+    // theirs (an off hand behind a two-hander, a ranged slot a fighter leaves empty). A caster's weapon is any of
+    // theirs for the hand: a two-hander after a two-hander, a one-hander after one (CasterWeapon).
     int32 PieceFor(Player* player, uint8 slot, Profile const& profile)
     {
         Item* worn = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         ItemTemplate const* proto = worn ? worn->GetTemplate() : nullptr;
         bool intellect = profile.primary == PRIMARY_INTELLECT;
+        bool const caster = (intellect || profile.role == Wildcard::ROLE_HEALER) && profile.role != Wildcard::ROLE_TANK;
         switch (slot)
         {
             case EQUIPMENT_SLOT_NECK: return FindPiece(ITEM_CLASS_ARMOR, 0, { INVTYPE_NECK });
@@ -1904,6 +1935,13 @@ namespace
             case EQUIPMENT_SLOT_BACK: return FindPiece(ITEM_CLASS_ARMOR, ITEM_SUBCLASS_ARMOR_CLOTH, { INVTYPE_CLOAK });
             case EQUIPMENT_SLOT_MAINHAND:
             {
+                if (caster)
+                {
+                    if (!proto || proto->Class != ITEM_CLASS_WEAPON)
+                        return CasterWeapon(CasterHand::ANY_MAIN, false);
+                    return CasterWeapon(proto->InventoryType == INVTYPE_2HWEAPON ? CasterHand::TWO_HANDED
+                        : CasterHand::MAIN_HAND, false);
+                }
                 if (proto && proto->Class == ITEM_CLASS_WEAPON)
                     if (int32 piece = WeaponPiece(uint8(proto->SubClass), false); piece >= 0)
                         return piece;
@@ -1931,6 +1969,8 @@ namespace
                     return -1;
                 if (proto && proto->InventoryType == INVTYPE_SHIELD)
                     return FindPiece(ITEM_CLASS_ARMOR, ITEM_SUBCLASS_ARMOR_SHIELD, { INVTYPE_SHIELD });
+                if (caster && (!proto || proto->InventoryType == INVTYPE_HOLDABLE || proto->Class == ITEM_CLASS_WEAPON))
+                    return CasterWeapon(CasterHand::OFF_HAND, player->CanDualWield());
                 if (proto && proto->InventoryType == INVTYPE_HOLDABLE)
                     return FindPiece(ITEM_CLASS_ARMOR, ITEM_SUBCLASS_ARMOR_MISC, { INVTYPE_HOLDABLE });
                 if (proto && proto->Class == ITEM_CLASS_WEAPON)
