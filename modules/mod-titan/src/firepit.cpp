@@ -1738,7 +1738,7 @@ namespace
     constexpr uint32 FIREFORGED_CAP_OVER_LEVEL = 30, FIREFORGED_CAP_A_LOOT_WAVE = 3, FIREFORGED_CAP_A_TIER2_WAVE = 6;
     // Sockets on an Epic spoil: one in SOCKET_ONE_IN has one, one in SOCKETS_TWO_IN two (rolled first); a
     // Titanforged one has three one time in THIRD_SOCKET_IN.
-    constexpr uint32 SOCKET_ONE_IN = 3, SOCKETS_TWO_IN = 10, THIRD_SOCKET_IN = 7;
+    constexpr uint32 SOCKET_ONE_IN = 6, SOCKETS_TWO_IN = 25, THIRD_SOCKET_IN = 7;     // ~80% none, ~16% one, 4% two
     constexpr uint32 WEAKEST_SLOTS = 3;                 // the spoil's slot is one of the Hero's this many weakest
     constexpr uint32 TITANFORGED_IN = 200;
     constexpr uint32 TIER_SET_ONE_IN = 5;               // an Epic armor spoil: its tier set piece instead
@@ -12671,7 +12671,7 @@ public:
         bool const tier2 = level > TIER1_MAX_ITEM_LEVEL;
         for (uint8 index : pieces)
         {
-            uint32 const entry = EntryOf(PIECES[index], tier, LayoutFor(titan ? 3 : 2));
+            uint32 const entry = EntryOf(PIECES[index], tier, LayoutFor(RollSockets(titan)));     // as a drop's
             ItemPosCountVec dest;
             if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
             {
@@ -12744,7 +12744,7 @@ public:
         uint32 given = 0, setLevel = 0;
         for (uint32 slot = 0; slot < SET_PIECES; ++slot)
         {
-            uint32 entry = SetEntryOf(uint32(choice->Set), slot, tier, LayoutFor(2));
+            uint32 entry = SetEntryOf(uint32(choice->Set), slot, tier, LayoutFor(RollSockets(false)));
             ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
             if (!proto)
                 continue;

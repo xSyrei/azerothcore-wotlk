@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Fewer sockets on Fireforged gear
+
+- Fireforged gear rolls sockets far less often: about 4 in 5 pieces now have none, 1 in 6 has one and 1 in 25 has
+  two (it was over a third with sockets). Titanforged pieces can still roll a third. Pieces you already have keep
+  their sockets.
+
 ## 2026-12-13: Caster weapons, Blink
 
 - Casters no longer get only staves from the Firepit. A caster's weapon spoil is now any caster weapon for the hand:

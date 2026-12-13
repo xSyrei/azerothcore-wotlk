@@ -1618,7 +1618,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   layouts 1-7 (`titan_firepit_gear`, `LAYOUT_COLORS`): one socket red, yellow or blue; two of them; three; a head's
   first socket is a meta socket. Each copy gets a socket bonus by the piece's armor (`Piece::Bonus`, `SET_BONUS`):
   cloth spell power, leather and mail attack power, plate and the rest stamina, by item level and sockets
-  (SpellItemEnchantment 58000 on, `SocketBonusOf`). An Epic spoil has one socket 1 time in 3, two 1 time in 10, a
+  (SpellItemEnchantment 58000 on, `SocketBonusOf`). An Epic spoil has two sockets 1 time in 25, else one 1 time in 6 (about 80% have none), a
   Titanforged one three 1 time in 7 (`RollSockets`). Stats: the Firepit's own mixes (`FIRE_SUFFIX`, 22400 on: the
   Leveling Scaled mixes x0.85), Tier II's (`TIER2_SUFFIX`, 22100 on: those x1.25), Titanforged's (22200 on for Tier I,
   22300 for Tier II: three per mix, one stat x1.35, which Emberforge_Resources paints green in the tooltip).
@@ -1883,12 +1883,12 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Anyone**: `.firepit gear <mix> [item level] [titan]` gives the player a whole Fireforged set with that stat mix
   (`.additem` rolls any of the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate,
   greatsword), tank/champion (plate, sword and shield), elder, eagle, monkey, hunt, bear; its armor, cloak, neck, two
-  rings, two trinkets and weapons, at item level 180 unless given (12-180; past 120 with Tier II stats), two sockets
-  each (`titan`: three). `titan`: Titanforged pieces; `affixed` (either
+  rings, two trinkets and weapons, at item level 180 unless given (12-180; past 120 with Tier II stats), sockets
+  rolled as a drop's (`RollSockets`). `titan`: Titanforged pieces; `affixed` (either
   order): every piece an Epic spoil's effects, a bonus effect and a minor one (`Fireforged::RollEffect`, from the
   kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
 - **Anyone**: `.firepit tierset <set> [item level]` gives the player the 8 pieces of a Firepit Tier II tier set for
-  the spoil item level given (180 unless given; the pieces themselves are 130 or higher), two sockets, the set's Tier II
+  the spoil item level given (180 unless given; the pieces themselves are 130 or higher), sockets as a drop's, the set's Tier II
   stats and, as dropped ones, a bonus effect and a minor one each (the set's role's pool): contender, guard,
   scholar, medic, sniper.
 
