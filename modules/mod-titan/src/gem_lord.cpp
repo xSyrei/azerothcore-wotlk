@@ -23,13 +23,23 @@
 // Wrath's enchantments, at the level 60 cap: some ask for a higher level than the cap (spellthreads and the
 // Titanium spike and plating 70, Earthen Leg Armor 80, ...); those are capped at 60 on startup, so they apply.
 
+//
+// Enchanting an item asks the item be of the enchantment's level (Spell::CheckItems: its required level, its item
+// level when it has none, at least the spell's base level; Wrath's scrolls 60). Leveling Scaled, Dungeon Scaled and
+// Fireforged gear are required level 10 whatever their item level, so a level 60's item level 120 Fireforged piece
+// took no Wrath enchantment. The check is the item's item level instead (or its required level): lifted from the
+// spells at load (SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF) and made here.
 #include "Creature.h"
 #include "DBCStores.h"
+#include "Item.h"
 #include "Log.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedGossip.h"
+#include "Spell.h"
+#include "SpellInfo.h"
 #include "WorldSession.h"
+#include <unordered_set>
 
 namespace
 {
@@ -45,6 +55,17 @@ namespace
         "Enchanting scrolls",
         "Arcanums, inscriptions and more",
     };
+
+    // The permanent enchantments whose level check is made here (by item level), not the core's.
+    std::unordered_set<uint32> enchantsByItemLevel;
+
+    bool EnchantsItem(SpellInfo const* spellInfo)
+    {
+        for (SpellEffectInfo const& effect : spellInfo->Effects)
+            if (effect.Effect == SPELL_EFFECT_ENCHANT_ITEM || effect.Effect == SPELL_EFFECT_ENCHANT_ITEM_PRISMATIC)
+                return true;
+        return false;
+    }
 }
 
 class npc_titan_gem_lord : public CreatureScript
@@ -95,8 +116,46 @@ public:
     }
 };
 
+// An enchantment's level check by the item's item level (or its required level, the core's).
+class titan_enchant_item_level : public GlobalScript
+{
+public:
+    titan_enchant_item_level() : GlobalScript("titan_enchant_item_level", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
+    {
+        if (!spellInfo->BaseLevel || spellInfo->HasAttribute(SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF)
+            || !EnchantsItem(spellInfo))
+            return;
+        spellInfo->AttributesEx2 |= SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF;
+        enchantsByItemLevel.insert(spellInfo->Id);
+    }
+};
+
+class titan_enchant_item_level_check : public AllSpellScript
+{
+public:
+    titan_enchant_item_level_check() : AllSpellScript("titan_enchant_item_level_check",
+        { ALLSPELLHOOK_ON_SPELL_CHECK_CAST }) { }
+
+    void OnSpellCheckCast(Spell* spell, bool /*strict*/, SpellCastResult& res) override
+    {
+        SpellInfo const* spellInfo = spell->GetSpellInfo();
+        if (res != SPELL_CAST_OK || !enchantsByItemLevel.count(spellInfo->Id))
+            return;
+        Item* item = spell->m_targets.GetItemTarget();
+        if (!item)
+            return;
+        ItemTemplate const* proto = item->GetTemplate();
+        if (proto->ItemLevel < spellInfo->BaseLevel && proto->RequiredLevel < spellInfo->BaseLevel)
+            res = SPELL_FAILED_LOWLEVEL;
+    }
+};
+
 void AddSC_gem_lord()
 {
+    new titan_enchant_item_level();
+    new titan_enchant_item_level_check();
     new npc_titan_gem_lord();
     new titan_gem_lord_world();
 }

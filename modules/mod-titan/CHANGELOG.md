@@ -2,6 +2,15 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Enchanting Firepit gear
+
+- Enchantments judge an item by its item level (or its required level, whichever is higher), not only its required
+  level. Fireforged, Dungeon Scaled and Leveling Scaled gear is required level 10 at any item level, so Wrath's
+  enchanting scrolls (they need a level 60 item) refused a level 60's Firepit gear. Now any piece of item level 60 or
+  more takes them.
+- The Gem Lord stands on Cartier & Co.'s floor (he was spawned just under it and fell through).
+- The world database import no longer fails on the heroic dungeons' SQL (Death Speaker Jargba's encounter order).
+
 ## 2026-12-13: Test raid: Marrowgar always at 10-player health
 
 - `.fpraid`'s Lord Marrowgar now always has a full 10's health (150 million, times `.fpraid`'s `health`), whatever

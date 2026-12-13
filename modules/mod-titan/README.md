@@ -2129,7 +2129,10 @@ scopes, ...) ask for 60, and so do the enchantments themselves (`SpellItemEnchan
 the Titanium spike and plating, Earthen Leg Armor and two weapon scrolls asked for 70-80 and would not apply at the
 cap. The server caps them on startup, the client's DBC the same (`client-patch/patch_scaled_gear.py`). Gems and
 enchantments keep Wrath's numbers (the squish only scales gear, creatures and quests). Most enchanting scrolls still
-need a level 60 item (their spells' `BaseLevel`, as in Wrath).
+need a level 60 item (their spells' `BaseLevel`, as in Wrath), judged by its **item level** or its required level,
+whichever is higher (the core's check asks only the required level): Leveling Scaled, Dungeon Scaled and Fireforged
+gear is required level 10 at any item level, so a level 60's item level 90+ piece takes Wrath's enchantments. Lifted
+from the spells at load (`SPELL_ATTR2_ALLOW_LOW_LEVEL_BUFF`) and checked in `titan_enchant_item_level_check`.
 
 ## Accounts
 Accounts are invite-only while the realm is tested. Players make their own on the website from an invite link,
