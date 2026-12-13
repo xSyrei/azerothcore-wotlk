@@ -114,8 +114,9 @@ namespace
 
     // The raid's size and health.
     constexpr uint32 FLEX_LEAST = 10, FLEX_MOST = 40;
-    constexpr float NORMAL_HEALTH = 14000000.0f, HEROIC_HEALTH = 24000000.0f;     // a raid of 10's
-    constexpr float WHELP_SHARE = 0.0035f, GUARD_SHARE = 0.03f;                    // of her health
+    constexpr float NORMAL_HEALTH = 95000000.0f, HEROIC_HEALTH = 150000000.0f;    // a raid of 10's
+    // Of her health (Normal for 10: a whelp 47,500, a guard 427,500).
+    constexpr float WHELP_SHARE = 0.0005f, GUARD_SHARE = 0.0045f;
     constexpr float MELEE_NORMAL = 3200.0f, MELEE_HEROIC = 4300.0f, MELEE_SPREAD = 0.1f;
     constexpr float HEROIC_SHARE = 1.2f, HEROIC_ADDS = 1.25f, BERSERK = 5.0f;
     constexpr uint32 ENRAGE_MS = 600000;
