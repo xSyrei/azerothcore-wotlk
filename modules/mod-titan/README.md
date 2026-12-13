@@ -1793,7 +1793,8 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   Readability: the bait's pads are **gold** (`DECAL_STUN` runic, a harmless blast whose timer fills to the
   lock, a gold halo about each; a raid warning names the bait), apart from Coldflame's light blue. Coldflame's
   decals are plain (no swirl, no runic previews) and its fire models sparse (`COLD_FLAME_STEP` 10 yd,
-  `COLD_TRAIL_STEP` 15 yd for a charge's trail, the burning ring's one every 24 yd). Defeating him: **The Bone Tempest** (5162).
+  `COLD_TRAIL_STEP` 15 yd for a charge's trail, the burning ring's one every 24 yd).
+  Defeating him: **The Bone Tempest** (5162).
 - **Heigan the Unclean, The Plague Dancer** (wave 130, always in the Depths; `HeiganTick`, the constants block after
   `MG_PHASES` in `firepit.cpp` has every number; his creatures, 910111-910115, and decals in
   `titan_firepit_heigan.sql`): a 10 min fight on his own clock (`HEIGAN_CLOCK_MS`), health 3.5x a major's (12M
