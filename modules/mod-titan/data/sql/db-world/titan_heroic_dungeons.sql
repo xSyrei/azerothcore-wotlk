@@ -145,7 +145,7 @@ INSERT INTO `dungeonencounter_dbc` (`ID`, `MapID`, `Difficulty`, `OrderIndex`, `
 (978, 129, 1, 3000, 3, 'Amnennar the Coldbringer', 16712190, 0),
 (979, 47, 1, 0, 0, 'Roogug', 16712190, 0),
 (980, 47, 1, 1000, 1, 'Aggem Thorncurse', 16712190, 0),
-(981, 47, 1, 4294966296, 2, 'Death Speaker Jargba', 16712190, 0),
+(981, 47, 1, -1000, 2, 'Death Speaker Jargba', 16712190, 0),
 (982, 47, 1, 3000, 3, 'Overlord Ramtusk', 16712190, 0),
 (983, 47, 1, 4000, 4, 'Charlga Razorflank', 16712190, 0),
 (984, 189, 1, 0, 0, 'Interrogator Vishas', 16712190, 0),

@@ -46,6 +46,12 @@ def strings_of(path):
     return raw[20 + count * size:]
 
 
+def signed(value):
+    """A DBC field read unsigned as the signed int it is (OrderIndex: -1000 for an optional boss, Death Speaker
+    Jargba's; the table's column is a signed int)."""
+    return value - (1 << 32) if value >= 1 << 31 else value
+
+
 def text(block, offset):
     return block[offset:block.index(b'\0', offset)].decode('utf8')
 
@@ -131,7 +137,7 @@ def main():
         copy = list(r)
         copy[0], copy[2] = heroic_of[r[0]], 1
         encounters.rows[copy[0]] = tuple(copy)
-        encounter_sql.append(f'({copy[0]}, {r[1]}, 1, {r[3]}, {r[4]}, {sql_text(text(encounter_strings, r[5]))}, '
+        encounter_sql.append(f'({copy[0]}, {r[1]}, 1, {signed(r[3])}, {r[4]}, {sql_text(text(encounter_strings, r[5]))}, '
                              f'{LANG_MASK}, {r[22]})')
     encounters.save(out / 'DungeonEncounter.dbc')
 
