@@ -28,7 +28,7 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 DELETE FROM `creature` WHERE `guid` = @GUID AND `id` = @NPC;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position_x`, `position_y`, `position_z`,
     `orientation`, `spawntimesecs`, `Comment`) VALUES
-(@GUID, @NPC, 571, 1, 1, 5873.4, 711.6, 643.2, 1.55, 300, 'Gem Lord, Orous, Dalaran');
+(@GUID, @NPC, 571, 1, 1, 5873.4, 714.5, 643.4, 1.55, 300, 'Gem Lord, Orous, Dalaran');
 
 -- His lists (@LIST + index): 0 meta and prismatic gems (33), 1 red, yellow and blue gems (80), 2 purple and green
 -- gems (128), 3 orange gems (88), 4 enchanting scrolls (79), 5 arcanums, inscriptions and more (37).
