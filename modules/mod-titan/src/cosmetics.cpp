@@ -39,7 +39,7 @@
 // The Firepit's cosmetics are its achievements' rewards (firepit_achievements.cpp).
 namespace
 {
-    constexpr uint32 SPELL_SERAPH_WINGS[] = { 94700, 94701, 94702, 94703, 94709, 94710, 94711, 94712 };
+    constexpr uint32 SPELL_SERAPH_WINGS[] = { 94700, 94701, 94702, 94703, 94709, 94710, 94711, 94712, 94735 };
 
     struct Glow
     {

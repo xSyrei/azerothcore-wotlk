@@ -191,6 +191,7 @@ ICONS += [name for name in patch_talents.ICONS + patch_monk.ICONS + patch_player
           if name not in ICONS]
 ICONS.append('Ability_Mount_SpectralTiger')         # the Swift Phantom Stalker's (the client's own)
 ICONS.append('Ability_Mount_RedFrostWyrm_01')       # the Scorched Frostblood Vanquisher's (the client's own)
+ICONS.append('Achievement_Boss_LordMarrowgar')     # the Wings of the Frozen Monstrosity's (the client's own)
 # The Firepit's cosmetics (the client's own icons): the weapon glows, Ember Footprints, Flamewreath.
 ICONS += ['Spell_Fire_FlameTounge', 'Spell_Frost_FrostBrand', 'Spell_Fire_SealOfFire', 'Spell_Fire_BurningSpeed',
           'Spell_Fire_SunKey']
@@ -306,6 +307,12 @@ EFFECTS = {
     # storm of embers; a white-gold heart, a blood-red glow.
     'InfernoWings': {'model': 'Inferno_Wings', 'effect': 8959, 'shape': 'wings', 'textures': (),
                      'options': {'core': (1.0, 0.90, 0.55), 'edge': (0.95, 0.10, 0.02), 'profile': 'inferno'}},
+    # Wings of the Frozen Monstrosity (the Firepit's Lord Marrowgar, wave 120): no wings at all; five frozen spines of
+    # bone a side (angel_wings.py's 'frozen': jointed vertebrae, hooked tips, rime), a frost-white heart, a cold blue
+    # glow, frost motes falling.
+    'FrozenMonstrosityWings': {'model': 'Frozen_Monstrosity_Wings', 'effect': 8961, 'shape': 'wings', 'textures': (),
+                               'options': {'core': (0.92, 0.96, 1.0), 'edge': (0.30, 0.62, 1.0),
+                                           'profile': 'frozen'}},
     # Cinderstorm (Wildfire Run): a whirlwind of fire about the body (the base slot, Z up): flame wisps circling at
     # three heights one way, thin tongues the other, sparks climbing through them.
     'Cinderstorm': {'model': 'FP_Cinderstorm', 'effect': 8960, 'shape': 'mist',
@@ -530,6 +537,8 @@ VISUALS = {
         'state': (16109, {KIT_CHEST: 'InfernoWings', 'sound': None, 'procs': False})}},
     'Cinderstorm': {'copy': 72, 'id': 17160, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16110, {KIT_BASE: 'Cinderstorm', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
+    'FrozenMonstrosityWings': {'copy': 72, 'id': 17161, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16111, {KIT_CHEST: 'FrozenMonstrosityWings', 'sound': None, 'procs': False})}},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1243,6 +1252,10 @@ SPELLS += [
     _cosmetic(94714, 'Runeforged Glow', 'Spell_DeathKnight_EmpowerRuneBlade',
               'Wreathe your weapons in the runeforges\' pale glow, earned by a flawless Forgewarden. Cast again to '
               'put it out.', 'Weapons aglow.', periodic=True),
+    # Lord Marrowgar's (the Firepit's wave 120, src/firepit.cpp teaches it).
+    _cosmetic(94735, 'Wings of the Frozen Monstrosity', 'Achievement_Boss_LordMarrowgar',
+              'Raise frozen tendrils of bone from your back, torn from Lord Marrowgar in the Firepit. Cast again to '
+              'fold them away.', 'Tendrils of frozen bone.', visual='FrozenMonstrosityWings'),
 ]
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's

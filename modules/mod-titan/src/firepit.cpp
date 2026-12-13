@@ -101,6 +101,7 @@ namespace
     constexpr uint32 DESCENT_WAVE = 105;                // its clear sends the run down into the Depths
     constexpr uint32 FINAL_WAVE = 210;                  // its clear ends the run: Tier 2 conquered
     constexpr uint32 SPELL_BLAZING_WINGS = 94703;   // the Blazing Champion's Wings: clearing wave 105 teaches them
+    constexpr uint32 SPELL_FROZEN_WINGS = 94735;    // the Wings of the Frozen Monstrosity: Marrowgar's kill
 
     bool IsFirepitMap(uint32 mapId) { return mapId == MAP_FIREPIT || mapId == MAP_DEPTHS; }
     constexpr uint32 MOST_PLAYERS = 10;
@@ -9379,7 +9380,11 @@ private:
         if (_major.kind == MAJOR_ONYXIA)
             EndOnyxia(boss);
         if (_major.kind == MAJOR_MARROWGAR)
+        {
+            if (boss && !boss->IsAlive())
+                AwardFrozenWings();
             EndMarrowgar(boss);
+        }
         if (_major.kind == MAJOR_HEIGAN)
             EndHeigan(boss);
         if (_major.kind == MAJOR_IGNIS)
@@ -9507,6 +9512,19 @@ private:
             hero->learnSpell(SPELL_BLAZING_WINGS);
             ChatHandler(hero->GetSession()).SendSysMessage(
                 "|cffff7a1aYou have earned the Blazing Champion's Wings!|r Find them in your spellbook.");
+        }
+    }
+
+    // Lord Marrowgar down: every Hero in the run learns the Wings of the Frozen Monstrosity (94735).
+    void AwardFrozenWings()
+    {
+        for (Player* hero : InRun())
+        {
+            if (hero->HasSpell(SPELL_FROZEN_WINGS))
+                continue;
+            hero->learnSpell(SPELL_FROZEN_WINGS);
+            ChatHandler(hero->GetSession()).SendSysMessage(
+                "|cff9fd8ffYou have earned the Wings of the Frozen Monstrosity!|r Find them in your spellbook.");
         }
     }
 

@@ -82,6 +82,8 @@ SPARK_GROUPS = ()   # motes, ms per drift, seed
 SPARK_FALL = 0.9                    # yards a mote drifts down
 SPARK_SIZE = 0.07
 BLOOM = 0.16                        # half-size of the bloom on each shoulder blade
+FADE_IN, FADE_OUT = 0.35, 0.40      # a tendril's opacity: in over its first share, out over its last
+BONE = False                        # the core a chain of vertebrae (bone_strip), not flowing light
 SAMPLES = 16                        # keys per loop of a motion
 
 CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T = range(6)
@@ -106,8 +108,8 @@ BLAZE = {
 
 
 def strength(t):
-    """A tendril's opacity a share t of the way out: in softly over the first 35%, out over the last 40%."""
-    return min(1.0, t / 0.35) ** 1.5 * min(1.0, (1.0 - t) / 0.40)
+    """A tendril's opacity a share t of the way out: in softly over the first FADE_IN, out over the last FADE_OUT."""
+    return min(1.0, t / FADE_IN) ** 1.5 * min(1.0, (1.0 - t) / FADE_OUT)
 
 
 def start_of(side, rise):
@@ -409,10 +411,32 @@ def _strip(sigma, line, source, repeat_v, base, gain, colors):
     return _colored(alpha, white, colors)
 
 
+def bone_strip(colors, segments=4):
+    """A tendril's core as bone: segments vertebrae a repeat along v (a yard), each a rounded body pinched at its
+    joints, a thin spur either side at its middle, pale bone (the heart's color) at the center darkening to frost
+    (the glow's) at the rim, rimed with the energy web's veins; it tiles along v."""
+    size_u, size_v = 64, 256
+    u = (np.arange(size_u) + 0.5) / size_u * 2 - 1
+    v = (np.arange(size_v) + 0.5) / size_v
+    seg = (v * segments) % 1.0                              # 0 to 1 through each vertebra
+    body = np.sin(np.pi * seg) ** 0.6                       # round in the middle, pinched at the joints
+    half = 0.30 + 0.30 * body                               # the body's half-width (across u)
+    joint = np.exp(-((seg - 0.0) / 0.05) ** 2) + np.exp(-((seg - 1.0) / 0.05) ** 2)
+    edge = np.clip((half[:, None] - np.abs(u)[None, :]) / 0.10, 0, 1)
+    shade = np.clip(1 - (np.abs(u)[None, :] / half[:, None]) ** 2, 0, 1)
+    spur_v = np.exp(-((seg - 0.5) / 0.06) ** 2)[:, None]    # the spurs: thin, at mid-vertebra, tapering out
+    spur = spur_v * np.exp(-((np.abs(u)[None, :] - 0.62) / 0.18) ** 2) * (np.abs(u)[None, :] < 0.95)
+    rime = _source('energy_web.png', size_u, size_v, 2)
+    alpha = np.clip(edge * (0.75 + 0.25 * shade) * (1 - 0.65 * joint[:, None]) + spur * 0.7, 0, 1)
+    alpha = np.clip(alpha + rime * edge * 0.15, 0, 1)
+    white = np.clip(shade ** 1.5 * (1 - 0.6 * joint[:, None]) * 0.95 + rime * 0.1, 0, 1)[..., None]
+    return _colored(alpha, white, colors)
+
+
 def textures(colors=(CORE, EDGE)):
     """The images; colors: the heart's and the glow's (red, green, blue, 0 to 1)."""
-    # Core: the strands' flowing light; glow: the energy web's veins around it.
-    made = [_strip(0.62, 0.16, 'strands.png', 2, 0.55, 1.0, colors),
+    # Core: the strands' flowing light (or bone's vertebrae); glow: the energy web's veins around it.
+    made = [bone_strip(colors) if BONE else _strip(0.62, 0.16, 'strands.png', 2, 0.55, 1.0, colors),
             _strip(0.85, 0.0, 'energy_web.png', 1, 0.7, 0.55, colors)]
     # Root: a round glow, veined with the energy web.
     yy, xx = np.mgrid[0:128, 0:128]
@@ -569,6 +593,28 @@ PROFILES = {
         'SPARK_GROUPS': ((20, 1300, 7), (20, 1700, 11), (18, 2200, 3), (16, 2800, 5)), 'SPARK_FALL': -2.2,
         'SPARK_SIZE': 0.065, 'BLOOM': 0.30,
     },
+}
+
+
+# The Wings of the Frozen Monstrosity (Lord Marrowgar's): no wings at all, but tendrils of frozen bone, spines of
+# vertebrae reaching off the back at every angle (one arching up like a horn, the lowest drooping), hooked at their
+# tips, snaking slowly as if feeling the air; frost drifting down off them. Its colors its visual's: pale bone at the
+# heart, a cold blue rim.
+PROFILES['frozen'] = {
+    'TENDRILS': [
+        (86, 1.95, 58, 0.22, 0.0, 0.34),        # a horn arching up and out
+        (66, 2.35, 78, 0.24, 1.6, 0.20),        # up, then out and down
+        (42, 2.25, 96, 0.22, 3.0, 0.06),        # out, drooping hard
+        (18, 1.95, 74, 0.20, 0.7, -0.08),
+        (-8, 1.55, 40, 0.18, 2.2, -0.22),       # the lowest, hanging off the lower back
+    ],
+    'WISP': {'angle': 14, 'bend': -18, 'length': 0.55, 'width': 0.55, 'phase': 1.3},     # a shorter spur off each
+    'CURL': 85, 'BEND_LATE': 0.9, 'SWEEP_BACK': 0.42, 'WAVE': 0.24,
+    'RIPPLE_MS': 5600, 'RIPPLE': (2.0, 3.0, 4.0, 5.0, 6.0, 7.0), 'RIPPLE_LAG': 1.5, 'FLUTTER': 0.5, 'TRAIL': 3.5,
+    'BREATH_MS': 7000, 'BREATH': 3.0, 'GLOW_MS': 3400, 'GLOW_LOW': 0.55, 'CORE_FLOW': None, 'GLOW_FLOW': -0.3,
+    'SPARK_GROUPS': ((14, 3200, 4), (14, 4100, 12), (12, 5000, 7)), 'SPARK_FALL': 1.0, 'SPARK_SIZE': 0.05,
+    'BLOOM': 0.08, 'FADE_IN': 0.24, 'FADE_OUT': 0.12, 'BONE': True,
+    'ROOT': (-0.30, 0.15, -0.22),               # off the shoulder blades, not the spine
 }
 
 

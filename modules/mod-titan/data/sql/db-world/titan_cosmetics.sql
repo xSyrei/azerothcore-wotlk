@@ -29,7 +29,8 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 -- the weapon glows Emberglow (94704), Frostfire Glow (94705) and Searing Glow (94706), their weapons shown in a stock
 -- enchantment's glow (spell_titan_weapon_glow); Ember Footprints (94707); Flamewreath (94708), a halo of fire; the
 -- legends' rewards: Phoenix Wings (94709), Molten Wings (94710), Ashen Wings (94711), Wings of the Inferno (94712),
--- Cinderstorm (94713) and Runeforged Glow (94714, a weapon glow).
+-- Cinderstorm (94713), Runeforged Glow (94714, a weapon glow) and Lord Marrowgar's Wings of the Frozen Monstrosity
+-- (94735).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_seraph_wings', 'spell_titan_cosmetic_toggle',
     'spell_titan_weapon_glow');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -48,6 +49,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (@WINGS_SPELL + 12, 'spell_titan_cosmetic_toggle'),
 (@WINGS_SPELL + 13, 'spell_titan_cosmetic_toggle'),
 (@WINGS_SPELL + 14, 'spell_titan_cosmetic_toggle'),
+(@WINGS_SPELL + 35, 'spell_titan_cosmetic_toggle'),
 (@WINGS_SPELL + 4, 'spell_titan_weapon_glow'),
 (@WINGS_SPELL + 5, 'spell_titan_weapon_glow'),
 (@WINGS_SPELL + 6, 'spell_titan_weapon_glow'),

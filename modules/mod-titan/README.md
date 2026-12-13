@@ -2061,6 +2061,14 @@ of sparks falling, white-gold at the heart and orange-red at the edge. Every Her
 the Firepit's wave 105 (`AwardBlazingWings`, `src/firepit.cpp`); the item is for a GM's hand. They share
 `spell_titan_cosmetic_toggle`, so they take off the Seraph Wings and back.
 
+The **Wings of the Frozen Monstrosity** (spell 94735, effect 8961, visual 17161, kit 16111, icon
+Achievement_Boss_LordMarrowgar, `Spells\Emberforge\Frozen_Monstrosity_Wings.m2`) are no wings at all: five frozen
+spines of bone a side reaching out from the shoulder blades like a spider's legs, jointed vertebrae with hooked tips
+and rime (`angel_wings.py`'s `frozen` profile; its `BONE` core is `bone_strip`, a chain of vertebrae, not flowing
+light), frost-white at the heart and cold blue at the edge, frost motes falling. Every Hero in the run learns them
+when Lord Marrowgar falls in the Firepit (`AwardFrozenWings` in `EndMajor`, `src/firepit.cpp`). They fold the other
+wings away as those do.
+
 ### The Firepit's cosmetics
 Rewards of Firepit achievements (`REWARDS`, `src/firepit_achievements.cpp`), toggles in the General tab as the wings
 are (`spell_titan_cosmetic_toggle`):

@@ -14,6 +14,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   more takes them.
 - The Gem Lord stands on Cartier & Co.'s floor (he was spawned just under it and fell through).
 - The world database import no longer fails on the heroic dungeons' SQL (Death Speaker Jargba's encounter order).
+- **Wings of the Frozen Monstrosity:** a new cosmetic, frozen tendrils of bone reaching from your back. Every Hero in
+  the run earns it by defeating Lord Marrowgar in the Firepit. Find it in the General tab of your spellbook.
 
 ## 2026-12-13: Shattered Sun: the Dawn options toned down
 
