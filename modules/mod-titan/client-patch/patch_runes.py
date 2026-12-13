@@ -2371,7 +2371,7 @@ SPELLS += [
     quickening(93269, 'Blazing Dawn', 'Spell_Fire_SelfDestruct', 'Your next Flamestrike is instant.',
                DURATION_10S, FLAMESTRIKE_FLAG, 100, charges=1),
     absorb(93270, 'Twilight Ward', 'Spell_Frost_FrostArmor', DURATION_8S),
-    buff(93271, 'Kindling', 'Spell_Fire_Fireball02', 'Your Fireball deals 10% more for each application.',
+    buff(93271, 'Kindling', 'Spell_Fire_Fireball02', 'Your Fireball deals 6% more for each application.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     heal(93272, 'Warm Dawn', 'Spell_Fire_SoulBurn', 'The dawn mends you.'),
     buff(93273, 'Orbiting Shards', 'Spell_Frost_IceShard',

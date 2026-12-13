@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Shattered Sun: the Dawn options toned down
+
+- **Midsummer:** your Fire spells deal 35% more at Dawn (was 50%) instead of 25%.
+- **Kindling Dawn:** each Fireball at Dawn makes the next one deal 6% more, up to 30% (was 10%, up to 50%).
+- **Wildfire Dawn:** Dawn sears for 18% of the hit, to every enemy within 10 yards (was 22% within 12 yards).
+- **Ignite** no longer takes Dawn's bonus a second time: it is already a share of Fire hits that took it.
+
 ## 2026-12-13: Leveling gear stats, Restless Legion, Tauren weapons and helms
 
 - **Leveling Scaled gear has its stats again.** Pieces from a Smoldering Adventurer's Cache at the lowest levels

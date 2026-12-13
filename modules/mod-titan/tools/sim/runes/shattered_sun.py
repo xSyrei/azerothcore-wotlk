@@ -40,10 +40,10 @@ HALF_S, ECLIPSE_S, HALF_MORE, HALF_QUICK = 8.0, 2.0, 1.25, 0.8
 SEAR_SHARE, MOONFROST_SHARE, SHATTER_POWER = 0.15, 0.3, 0.45
 PUSH_S, PUSHES_MOST = 3.0, 1
 # ---- the options ---------------------------------------------------------------------------------------------
-KINDLING_STEP, KINDLING_MOST = 0.1, 5           # Kindling Dawn: each Fireball at Dawn the next 10% more (5 most)
+KINDLING_STEP, KINDLING_MOST = 0.06, 5          # Kindling Dawn: each Fireball at Dawn the next 6% more (5 most)
 BLAZING_COUNT = 1                               # Blazing Dawn: an instant Flamestrike a Dawn
-WILDFIRE_SHARE = 0.22                           # Wildfire Dawn: Sear 22%
-MIDSUMMER_MORE = 1.5                            # Midsummer, Midwinter: 50% more
+WILDFIRE_SHARE = 0.18                           # Wildfire Dawn: Sear 18%
+MIDSUMMER_MORE, MIDWINTER_MORE = 1.35, 1.5      # Midsummer 35% more, Midwinter 50%
 DEEP_SHARE = 0.45                               # Deep Dusk: Moonfrost 45%
 HOWLING_MORE = 1.6                              # Howling Dusk: Blizzard 60% more at Dusk
 SHATTERING_SHARE = 0.25                         # Shattering Dusk: Moonfrost bursts on the others for half
@@ -83,7 +83,7 @@ def play(sim, picks, strategy):
     def half_more(half):
         if half == 'dawn':
             return MIDSUMMER_MORE if pick(0, 'Midsummer') else HALF_MORE
-        return MIDSUMMER_MORE if pick(1, 'Midwinter') else HALF_MORE
+        return MIDWINTER_MORE if pick(1, 'Midwinter') else HALF_MORE
 
     def begin(phase):
         st['phase'] = phase

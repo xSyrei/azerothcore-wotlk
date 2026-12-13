@@ -686,7 +686,9 @@ utility or a tradeoff) take one pick each, from three.
   of spell power, 90953, every enemy within 10 yards of its target) and its school picks the next half. Fire Blast
   and Ice Lance push a half 3 sec on, once a half. Options: Kindling Dawn (93271), Blazing Dawn (93269), Wildfire
   Dawn, Warm Dawn (93272), Midsummer; Deep Dusk, Howling Dusk, Shattering Dusk, Twilight Ward (93270), Midwinter;
-  Long Eclipse, Burning Ice (90957, 93267), Total Eclipse, Orbiting Shards (93273, 93268), Frostfire Eclipse.
+  Long Eclipse, Burning Ice (90957, 93267), Total Eclipse, Orbiting Shards (93273, 93268), Frostfire Eclipse. The
+  Dawn's damage options cut 2026-12-13 (Kindling 6% a Fireball, 30% at most; Wildfire 18%, 10 yards; Midsummer 35%),
+  and Ignite (12654, a share of hits that took Dawn's more already) takes none of its own.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 290% of Eviscerate's damage (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 30% of it

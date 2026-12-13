@@ -648,12 +648,12 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal " ..
-                        "10% more, up to 50%.",
+                        "6% more, up to 30%.",
                 "Your first Flamestrike each Dawn is instant.",
-                "Dawn sears harder and wider: 22% of the hit, to every enemy within 12 " ..
+                "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 " ..
                         "yards of the target.",
                 "Dawn mends you for 1% of your maximum health every second.",
-                "Your Fire spells deal 50% more at Dawn instead of 25%.",
+                "Your Fire spells deal 35% more at Dawn instead of 25%.",
                 "Moonfrost strikes for 45% of the hit instead of 30%.",
                 "Blizzard deals 60% more at Dusk.",
                 "Moonfrost also bursts on every other enemy within 8 yards of its " ..

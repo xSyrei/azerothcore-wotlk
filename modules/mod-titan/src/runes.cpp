@@ -3194,20 +3194,24 @@ namespace
     constexpr uint32 SUN_PUSHES = 1;
     constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.3f;
     constexpr float SUN_SHATTER_POWER = 0.45f, SUN_SHATTER_RADIUS = 10.0f;
-    // Its options: Kindling Dawn (each Fireball at Dawn the next 10% stronger, 5 at most), Blazing Dawn (the Dawn's
-    // first Flamestrike instant), Wildfire Dawn (Sear 22%, 12 yards), Warm Dawn (1% of maximum health a second at
-    // Dawn), Midsummer (Fire 50% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (Blizzard 60% more at
+    // Its options: Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most), Blazing Dawn (the Dawn's
+    // first Flamestrike instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at
+    // Dawn), Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (Blizzard 60% more at
     // Dusk), Shattering Dusk (Moonfrost bursts on every other enemy within 8 yards for 25% of it), Twilight Ward
     // (Dusk shields 10% of maximum health, 8 sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both
     // halves' 25% held in it, two spells shatter it), Burning Ice (the shatter's ground: 12% of spell power a second
     // for 4 sec), Total Eclipse (every third shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear
     // or Moonfrost spell's hit sends one, 40% of spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more,
     // its shatter 50% more).
-    constexpr float KINDLING_STEP = 0.1f, WILDFIRE_SHARE = 0.22f, WILDFIRE_RADIUS = 12.0f, WARM_DAWN_PCT = 1.0f;
-    constexpr float SUN_MIDSUMMER = 1.5f, DEEP_DUSK_SHARE = 0.45f, HOWLING_DUSK = 1.6f, SHATTERING_DUSK = 0.25f;
+    // The Dawn's three were cut 2026-12-13 (Midsummer 50%, Kindling 10% a Fireball, Wildfire 22% at 12 yards: every
+    // Fire hit and tick of a Fire kit took them, Dawn held four fifths of the time). Ignite takes no more of its own
+    // (SUN_UNBOOSTED): it is a share of hits that took it already.
+    constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.18f, WILDFIRE_RADIUS = 10.0f, WARM_DAWN_PCT = 1.0f;
+    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.45f, HOWLING_DUSK = 1.6f, SHATTERING_DUSK = 0.25f;
     constexpr float SHATTERING_DUSK_RADIUS = 8.0f, TWILIGHT_WARD_PCT = 10.0f, BURNING_ICE_POWER = 0.12f;
     constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 2.0f, ORBITING_SHARD_POWER = 0.4f;
     constexpr float FROSTFIRE_ECLIPSE = 1.3f, FROSTFIRE_SHATTER = 1.5f;
+    constexpr uint32 SUN_UNBOOSTED = 12654;             // Ignite's tick
     constexpr uint32 KINDLING_MOST = 5, LONG_ECLIPSE_MS = 3000, LONG_ECLIPSE_SHATTERS = 2, BURNING_ICE_MS = 4000;
     constexpr uint32 SUN_TOTAL_EVERY = 3, ORBITING_SHARDS = 3, ORBITING_SHARDS_MS = 10000;
 
@@ -7553,7 +7557,7 @@ namespace
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
         if (!player || !spellInfo || damage <= 0.0f || SunRuneSpell(spellInfo->Id)
-            || LegendaryRunes::IsRuneDamage(spellInfo->Id)
+            || spellInfo->Id == SUN_UNBOOSTED || LegendaryRunes::IsRuneDamage(spellInfo->Id)
             || !player->HasAura(SPELL_RUNE_SHATTERED_SUN))
             return;
         uint32 mask = spellInfo->GetSchoolMask();
@@ -7569,7 +7573,7 @@ namespace
         }
         else if (state.SunPhase == SUN_DUSK && (mask & SPELL_SCHOOL_MASK_FROST))
         {
-            more = HasSunMarker(player, MOD_MIDWINTER) ? SUN_MIDSUMMER : SUN_HALF_MORE;
+            more = HasSunMarker(player, MOD_MIDWINTER) ? SUN_MIDWINTER : SUN_HALF_MORE;
             if (first == SPELL_BLIZZARD_TICK && HasSunMarker(player, MOD_HOWLING_DUSK))
                 more *= HOWLING_DUSK;
         }
