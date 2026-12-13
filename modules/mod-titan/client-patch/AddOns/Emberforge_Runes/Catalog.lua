@@ -2632,7 +2632,7 @@ EmberforgeRunesCatalog = {
           text = "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from " ..
               "you for 8 sec." },
         { name = "Restless Legion",
-          text = "Army of the Dead's cooldown is reduced to 2 min." },
+          text = "Army of the Dead's cooldown is reduced to 4 min (2 min with Night of the Dead)." },
       },
       builds = {
         { name = "The Glutton", mods = { "Plagueborn", "Gluttonous Feast", "Ebon Plague" },

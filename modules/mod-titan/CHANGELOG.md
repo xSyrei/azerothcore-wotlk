@@ -2,6 +2,20 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-13: Leveling gear stats, Restless Legion, Tauren weapons and helms
+
+- **Leveling Scaled gear has its stats again.** Pieces from a Smoldering Adventurer's Cache at the lowest levels
+  (item level 7-10) could come with "+0 Agility / +0 Stamina" lines: a green's stat budget is too small there, and
+  the game rolled such a suffix on them anyway. Every new piece now gets one of its stat mixes that shows real
+  numbers, or none (armor and damage only). Pieces already in your bags are unchanged.
+- **Restless Legion** (Festering Host) now makes Army of the Dead's cooldown 4 minutes, and Night of the Dead takes
+  half its usual cut off that: 2 minutes with both ranks. The talent used to overwrite the option (a 6 minute
+  cooldown). The Army's tooltip still shows the talent's cooldown; the real one is on the button.
+- **Tauren:** sheathed weapons no longer sink into the body. Daggers and swords hang outside the hips instead of
+  going through them, and two-handers and shields sit on the back instead of in it (Tauren men and women).
+- **Tauren hair under a helm:** the mane now hides under helms that hide hair, as every other race's does. The tuft
+  of the tail still shows.
+
 ## 2026-12-12: A totem bar for Heroes
 
 - **Call of the Elements, the Ancestors and the Spirits now have a totem bar.** The game only ever showed its totem

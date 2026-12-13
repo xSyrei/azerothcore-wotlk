@@ -421,7 +421,10 @@ item level piece (an empty slot counts as 0; a scaled piece counts at the level 
   Eagle, Owl, Tiger, Sorcerer, Elder, Champion, Hunt; suffixes 2000-2008, the client has them too:
   `client-patch/patch_scaled_gear.py`), scaled by the template's item level as any green's; a suffix that would show
   a "+0" line is not given (a green's stat budget is too small at the lowest levels: those pieces have armor and
-  damage only). The tooltip tags the piece "Leveling Scaled" in green under its name, above its item level (as a
+  damage only). The core rolls a random suffix itself for any template with a suffix group when it is made with none
+  (`Item::CreateItem`: the cache's no-suffix pick, `.additem`, loot), so `FixScaledSuffix` (on every item stored)
+  swaps a scaled piece's "+0" suffix for one of its own that shows, or clears it. The tooltip tags the piece
+  "Leveling Scaled" in green under its name, above its item level (as a
   tier piece's tag; the `Emberforge_Resources` addon, by item id);
 - scored for the role: Melee strength or agility (whichever the Hero's melee abilities use: a warrior's, paladin's or
   death knight's strength, the others' agility), attack power and weapon damage; Ranged intellect and spell power;
@@ -903,7 +906,9 @@ utility or a tradeoff) take one pick each, from three.
     creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 40 a server guard only), that Death Coil and Blood
     Boil consume for 25% more apiece (`HostFeast`, `HostCoil`, `HostHit`); Ghoul Frenzy (63560, retargeted to the
     caster, `spell_titan_rune_ghoul_frenzy`) frenzies them; Army of the Dead (`HostArmy`) adds Risen Liches 913561 and
-    Host Gargoyles 913562 and a 3-coil disease volley, `HostVolleyHit`; reworked again 2026-12-07, picks cleared by
+    Host Gargoyles 913562 and a 3-coil disease volley, `HostVolleyHit`; Restless Legion's 4 min cooldown
+    (`RestlessLegion`: less half of what Night of the Dead takes off, 2 min at its second rank; set again a moment
+    after a cast with no enemy near, `titan_runes_restless_legion`, once the core has set its own); reworked again 2026-12-07, picks cleared by
     `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw Glaive anchors, Chaos Strike
     charges, Recall Glaive tears back through the line), **Condemned** (58; Warrior; Rend marks, strikes carve Wounds,
     Execute passes the Sentence), **Final Verdict** (59; Paladin; Zeal from Crusader Strike, Divine Storm, Exorcism,

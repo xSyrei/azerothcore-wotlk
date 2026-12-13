@@ -347,7 +347,8 @@ namespace
                 if (!proto || !ArmorSuitsRole(role, scaled->ArmorType) || player->CanUseItem(proto) != EQUIP_ERR_OK)
                     continue;
                 // A suffix that would show a "+0" line (a green's stat budget is too small at the lowest levels) is
-                // not offered; with none left, the piece has no suffix (armor and damage only).
+                // not offered; with none left, the piece has no suffix (armor and damage only: FixScaledSuffix takes
+                // off the one the core rolls for it).
                 bool suffixed = false;
                 for (uint8 i = 0; i < scaled->SuffixCount; ++i)
                 {
@@ -399,6 +400,45 @@ namespace
         if (player->CanEquipItem(NULL_SLOT, dest, item, false) == EQUIP_ERR_OK)
             player->SwapItem(item->GetPos(), dest);
     }
+}
+
+// A Leveling Scaled piece's suffix that would show a "+0" line (a green's stat budget is too small at the lowest
+// item levels) is swapped for one of its other suffixes that shows none, else taken off (armor and damage only).
+// Every new piece comes through here (Player::StoreNewItem): the cache's, a dungeon's loot, a GM's .additem. The core
+// rolls a suffix from the template's group whenever none is asked for (Item::CreateItem), so the cache's "no
+// suffix" was one too.
+static void FixScaledSuffix(Player* player, Item* item)
+{
+    uint32 const entry = item->GetEntry();
+    ScaledGear::Item const* piece = nullptr;
+    for (ScaledGear::Item const& scaled : ScaledGear::ITEMS)
+        if (entry >= scaled.First && entry < scaled.First + ScaledGear::LEVELS)
+            piece = &scaled;
+    int32 const random = item->GetItemRandomPropertyId();
+    if (!piece || random >= 0)
+        return;
+    auto showsZero = [entry](int32 suffix)
+    {
+        auto stats = SuffixStats(entry, suffix);
+        return stats.empty() || std::any_of(stats.begin(), stats.end(),
+            [](auto const& stat) { return stat.second <= 0; });
+    };
+    if (!showsZero(random))
+        return;
+    std::vector<int32> fine;
+    for (uint8 i = 0; i < piece->SuffixCount; ++i)
+        if (!showsZero(-int32(piece->Suffixes[i])))
+            fine.push_back(-int32(piece->Suffixes[i]));
+    if (!fine.empty())
+        item->SetItemRandomProperties(fine[urand(0, uint32(fine.size()) - 1)]);
+    else
+    {
+        for (uint32 slot = PROP_ENCHANTMENT_SLOT_0; slot < PROP_ENCHANTMENT_SLOT_0 + 3; ++slot)
+            item->ClearEnchantment(EnchantmentSlot(slot));
+        item->SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, 0);
+        item->SetUInt32Value(ITEM_FIELD_PROPERTY_SEED, 0);
+    }
+    item->SetState(ITEM_CHANGED, player);
 }
 
 // A minor effect on the piece (a small steady stat of the Hero's role: a green Equip: line; fireforged.cpp), in the
@@ -490,6 +530,7 @@ public:
     // After the store is done (its caller may still use the item where it was put).
     void OnPlayerStoreNewItem(Player* player, Item* item, uint32 /*count*/) override
     {
+        FixScaledSuffix(player, item);
         if (!Wildcard::IsHero(player) || !player->IsInWorld()
             || item->GetTemplate()->InventoryType == INVTYPE_NON_EQUIP)
             return;

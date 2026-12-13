@@ -252,6 +252,10 @@ is not painted).
   (face, ears, neck) keeps its own texture, the right half at 1024 x 1024 (DXT), named in the model: painted into the
   3.3.5a face regions instead, the first build showed the race's old face and hair textures over the new head in game,
   at 128 x 96 texels.
+- **Sheaths.** The sheath attachments (back: 26-31, hips: 32/33) come from the slim Night Elf reference; on the HD
+  Tauren they sat in the body (hips 0.18 yards inside, back ones at the skin). For `SHEATH_FIT`'s races
+  (`fit_sheath`) each is pushed out to about the reference's clearance off the body (mane included; arms, tail,
+  loincloth and cape left out): the back ones backwards, the hip ones sideways.
 - **Cast points and events.** The converter writes no M2 events, and its `$CSR` / `$CSL` bones sat at the origin under a
   helper bone, so every missile (Arcane Missiles, Frostbolt) left from the character's feet.
   `models/add_character_events.py <HD.m2> <3.3.5a .m2>` (run once on each built model, in place) moves `$CSR` / `$CSL`
@@ -264,7 +268,9 @@ is not painted).
   triangles: the client copies each one's indices into a buffer sized for the skin's, and crashed (writing past it) when
   one mesh was several geosets over the same range; a mesh wanted as several is copied once each. Until an export holds
   the armor geosets (glove cuffs, boot tops, robe skirts), the bare forearms, shins and thighs are always shown (0): on
-  401/501/1301 (and copies for the armor ones) a Draenei in boots lost its shins in game. The one exported hair is
+  401/501/1301 (and copies for the armor ones) a Draenei in boots lost its shins in game. The Tauren's hair comes as
+  `Geoset1` (`HAIR_MESHES`): on the hair geoset like the others' (a helm hiding the hair hides it; shown always it
+  stood out of every helm), but its tail tuft (triangles on a Tail joint) on 0. The one exported hair is
   geoset 2, which `patch_characters.py` makes every hair style of the race turn on (CharHairGeosets.dbc; the server does
   not read it).
 - **Textures** (`Character\\<Race>\\<Sex>\\HD\\`, named in the model): the head and the extras below the hands (Draenei

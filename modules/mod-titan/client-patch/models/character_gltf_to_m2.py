@@ -429,6 +429,21 @@ SHOULDERS = (5, 6)                                      # the shoulder pads' (ri
 # grip to the palm, turned as the hand holds it, at retail's weapon scale): carried from the old hand, a weapon hung
 # from the bare hand bone with no grip turn (hammers dangling across the fist).
 GRIPS = {1: ('WeaponR', False), 2: ('WeaponL', False), 0: ('EXP_L1_Shield1', True)}
+# The sheaths (weapons and shield worn on the back, one-handers at the hips), carried from the slim reference, sat in a
+# bulkier race's body: the HD Tauren's broad back, hump and mane swallowed its two-handers and shield, its hips (0.43
+# yards to a side at the sheath, the reference's 0.21) its daggers and swords. For SHEATH_FIT's races each is pushed
+# out to about the reference's own clearance off the skin (its HD Night Elf's, measured in the same band): the back
+# ones backwards (each: how far behind the body's rearmost point within SHEATH_BAND of it it stays), the hip ones
+# sideways (outside the hip's widest point there).
+SHEATH_FIT = {'Tauren'}
+BACK_SHEATHS = {26: 0.1, 27: 0.1, 28: 0.1, 30: 0.1, 31: 0.02}
+HIP_SHEATHS = {32: 0.01, 33: 0.01}
+SHEATH_BAND = 0.08
+SHEATH_LEFT_OUT = ('Tail', 'Loin', 'Cape')
+# Hair wow.export names by position (GeosetN) rather than Hair<N>: the Tauren's mane, braids and the tuft of its tail
+# (its own hair texture), shown always (0) it stood out of every helm. On HAIR_GEOSET as other races' hair (a helm
+# hiding the hair hides it), but the tail's tuft (triangles on a joint under a Tail one), still always shown.
+HAIR_MESHES = {'Tauren': 'Geoset1'}
 
 
 def own_helm(model_path):
@@ -506,7 +521,48 @@ def stock_helm(race, sex):
             {'shoulders': found.get('shoulders', {}), 'arms': found.get('arms')})
 
 
-def reference(model_path, export, head_vertices, own=None):
+def joints_under(export, part):
+    """Per joint: whether it is, or hangs under, a joint whose name holds `part`."""
+    roots = {j for j, name in enumerate(export.names) if part in name}
+    found = np.zeros(len(export.names), bool)
+    for joint in range(len(export.names)):
+        at = joint
+        while at >= 0 and at not in roots:
+            at = export.parents[at]
+        found[joint] = at >= 0
+    return found
+
+
+def sheath_body(export, vertices):
+    """The bare character's vertices a sheathed weapon must clear, for fit_sheath: the body, hair and the race's own
+    pieces (a Tauren's mane over its back) bar what hangs free of the torso, any weighing over a quarter on a joint
+    under SHEATH_LEFT_OUT's (the arms; the tail, the loincloth and the cape: retail's Tauren tail swings a yard and a
+    half behind it)."""
+    left_out = joints_under(export, 'ArmL') | joints_under(export, 'ArmR')
+    for part in SHEATH_LEFT_OUT:
+        left_out |= joints_under(export, part)
+    vertices = np.unique(np.asarray(vertices, np.int64))
+    free = (left_out[export.bone_ids[vertices]] & (export.weights[vertices] > 64)).any(axis=1)
+    return export.positions[vertices[~free]]
+
+
+def fit_sheath(attachment_id, place, body):
+    """A sheath's point pushed out of the body to its clearance (SHEATH_FIT), or as it was."""
+    place = np.array(place, float)
+    if attachment_id in BACK_SHEATHS:
+        near = body[(abs(body[:, 1] - place[1]) < SHEATH_BAND) & (abs(body[:, 2] - place[2]) < SHEATH_BAND)]
+        if len(near):
+            place[0] = min(place[0], near[:, 0].min() - BACK_SHEATHS[attachment_id])
+    elif attachment_id in HIP_SHEATHS and abs(place[1]) > 1e-3:
+        side = np.sign(place[1])
+        near = body[(abs(body[:, 0] - place[0]) < SHEATH_BAND) & (abs(body[:, 2] - place[2]) < SHEATH_BAND)
+                    & (body[:, 1] * side > 0)]
+        if len(near):
+            place[1] = side * max(abs(place[1]), abs(near[:, 1]).max() + HIP_SHEATHS[attachment_id])
+    return place
+
+
+def reference(model_path, export, head_vertices, own=None, body=None):
     model = Model(Path(model_path).read_bytes())
     data = model.data
     head = model.pivots[model.key_bones.index(KEY_BONES.index('Head'))]
@@ -565,6 +621,8 @@ def reference(model_path, export, head_vertices, own=None):
             # 2.02): the reference's sat below its own crown, and carried it fell to the new head's middle
             head_pivot = export.pivots[export.names.index('Head')]
             place = np.array([head_pivot[0], head_pivot[1], new_boxes['head'][1][2]])
+        if body is not None and len(body):
+            place = fit_sheath(attachment_id, place, body)
         grip = GRIPS.get(attachment_id)
         if grip and grip[0] in export.names:
             joint = export.names.index(grip[0])
@@ -699,7 +757,18 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
                 taken = set(others.values())
                 others[image] = stem if stem not in taken else f'{stem}{len(others)}'
             pieces = [(others[image], indices)]
-        for role, piece in pieces:
+        if name == HAIR_MESHES.get(race):
+            on_tail = joints_under(export, 'Tail')
+            split = []
+            for role, piece in pieces:
+                tris = np.asarray(piece).reshape(-1, 3)
+                tail = (on_tail[export.bone_ids[tris]] & (export.weights[tris] > 64)).any(axis=(1, 2))
+                split += [(role, tris[tail].ravel(), [0]), (role, tris[~tail].ravel(), [HAIR_GEOSET])]
+            pieces = [(role, piece) for role, piece, _ in split if len(piece)]
+            geosets_by_piece = [found for _, piece, found in split if len(piece)]
+        else:
+            geosets_by_piece = [geosets] * len(pieces)
+        for (role, piece), geosets in zip(pieces, geosets_by_piece):
             for geoset in geosets:                      # a copy each: submeshes never share triangles
                 meshes.append(('', piece))
                 ids.append(geoset)
@@ -723,8 +792,10 @@ def build(export_dir, reference_path, race, gender, out_dir, morph=None, dbc_dir
               **({'scroll': TENTACLE_FLOW, 'weight': TENTACLE_GLOW_WEIGHT} if role == TENTACLE_GLOW else {})}
              for i, role in enumerate(roles)]
     head_vertices = sorted({int(v) for (_, piece), role in zip(meshes, roles) if role == HEAD for v in piece})
-    attachments, cameras, flags, collision, helpers, speeds = reference(reference_path, export, head_vertices,
-                                                                          None if morph else stock_helm(race, sex))
+    attachments, cameras, flags, collision, helpers, speeds = reference(
+        reference_path, export, head_vertices, None if morph else stock_helm(race, sex),
+        sheath_body(export, [v for (_, piece), geoset in zip(meshes, ids) if geoset in (0, HAIR_GEOSET)
+                             for v in np.asarray(piece).ravel()]) if race in SHEATH_FIT else None)
     meta = {
         'textures': textures,
         'textureCombos': list(range(len(used_roles))),

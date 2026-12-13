@@ -2350,7 +2350,7 @@ BUILT.update({
             'Your Army stands 40 sec instead of 30, and its Liches and Gargoyles deal 30% more.',
             'Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from you '
             'for 8 sec.',
-            "Army of the Dead's cooldown is reduced to 2 min.",
+            "Army of the Dead's cooldown is reduced to 4 min (2 min with Night of the Dead).",
         ],
         'abilities': ['Stronger', 'Two', 'Longer', 'Diseases', 'Every tick', 'Eight', 'Echo', 'Burst', 'Rune',
                       'Bone Shield', 'Ghoul Frenzy', 'Frenzy', 'Army of the Dead', 'Shadow', 'Cooldown'],

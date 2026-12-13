@@ -14,7 +14,8 @@ Death Coil (40 Rage), Ghoul Frenzy (U, 10 sec), Army of the Dead (BFU, 10 min: o
 only with Bone Feast. The global cooldown 1.5 sec, not hasted.
 
 Approximations: expected values; the pack's 5 enemies close together (the diseases spread to them once Blood Boil or
-a burst hits them, ticking on all). Corpse Echo's 20% as an expected count. Restless Legion is the Army's cooldown (2 min).
+a burst hits them, ticking on all). Corpse Echo's 20% as an expected count. Restless Legion is the Army's cooldown
+(4 min; 2 min with Night of the Dead).
 """
 
 import data as D

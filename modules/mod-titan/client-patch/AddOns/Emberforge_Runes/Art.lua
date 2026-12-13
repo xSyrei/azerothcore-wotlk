@@ -2496,7 +2496,7 @@ EmberforgeRunesArt = {
                         "deal 30% more.",
                 "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take " ..
                         "15% more Shadow damage from you for 8 sec.",
-                "Army of the Dead's cooldown is reduced to 2 min.",
+                "Army of the Dead's cooldown is reduced to 4 min (2 min with Night of the Dead).",
             },
             slots = {
                 "Horde",

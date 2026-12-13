@@ -2074,9 +2074,9 @@ namespace
     // back), Bone Feast (a Bone Shield charge a Ghoul consumed, 3 every 20 sec); Endless Frenzy (10 sec, and 3 Ghouls
     // on the target), Frenzied Feast (40% a Ghoul consumed while frenzied), Grand Army (40 sec, its Liches and
     // Gargoyles 30% harder), Ebon Plague (a feast leaves 15% more Shadow damage taken for 8 sec), Restless Legion
-    // (Army of the Dead's cooldown 2 min).
+    // (Army of the Dead's cooldown 4 min; Night of the Dead takes half its cut off that: 2 min at its second rank).
     constexpr float SWOLLEN_HUSKS = 1.4f, CORPSE_ECHO_CHANCE = 20.0f, EBON_PLAGUE_PCT = 15.0f;
-    constexpr uint32 RESTLESS_LEGION_MS = 120000;
+    constexpr int32 RESTLESS_LEGION_MS = 240000, RESTLESS_LEGION_MIN_MS = 60000;
     constexpr int32 EBON_PLAGUE_MS = 8000, GNAWING_MS = 1000;
     constexpr uint32 BONE_HUSK_EVERY_MS = 20000;
     constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, BONE_HUSK_CHARGES = 3;
@@ -19411,6 +19411,24 @@ namespace
         Trace(player, Acore::StringFormat("Ghoul Frenzy: {} Ghouls", state.Husks.size()));
     }
 
+    // Restless Legion: Army of the Dead's cooldown set to 4 min, less half of what Night of the Dead (its cooldown
+    // spell modifiers) cuts from it, and the client told. Called after either cast (HostArmy's, or the Army's own
+    // with no enemy in reach: a moment after, as the core sets its cooldown after the cast hooks). False: no option.
+    bool RestlessLegion(Player* player, SpellInfo const* spellInfo)
+    {
+        if (!HasHostMarker(player, MOD_HOST_RESTLESS_LEGION))
+            return false;
+        int32 const base = int32(spellInfo->RecoveryTime);
+        int32 modded = base;
+        player->ApplySpellMod(spellInfo->Id, SPELLMOD_COOLDOWN, modded);
+        int32 const ms = std::max(RESTLESS_LEGION_MS - std::max(base - modded, 0) / 2, RESTLESS_LEGION_MIN_MS);
+        player->AddSpellCooldown(spellInfo->Id, 0, uint32(ms));
+        WorldPacket cooldown;
+        player->BuildCooldownPacket(cooldown, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id, uint32(ms));
+        player->SendDirectMessage(&cooldown);
+        return true;
+    }
+
     // Army of the Dead with an enemy in reach: at once, 10 Ghouls on it, 5 Liches and 5 Gargoyles at the Hero's side
     // for 30 sec (Grand Army 40); Death Coil a volley meanwhile. Paid for and done here (true: the cast ends; false,
     // no enemy: the Army as ever).
@@ -19429,14 +19447,14 @@ namespace
         State& state = StateOf(player);
         uint32 ms = HasHostMarker(player, MOD_HOST_GRAND_ARMY) ? GRAND_ARMY_MS : ARMY_MS;
         player->AddSpellAndCategoryCooldowns(spellInfo, 0);
-        if (HasHostMarker(player, MOD_HOST_RESTLESS_LEGION))         // Restless Legion: 2 min at most
-            player->AddSpellCooldown(spellInfo->Id, 0, std::min(player->GetSpellCooldownDelay(spellInfo->Id),
-                RESTLESS_LEGION_MS));
         // The cast ends here (OnCheckCast), so the client never starts its own cooldown: it is told outright.
-        WorldPacket cooldown;
-        player->BuildCooldownPacket(cooldown, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id,
-            player->GetSpellCooldownDelay(spellInfo->Id));
-        player->SendDirectMessage(&cooldown);
+        if (!RestlessLegion(player, spellInfo))
+        {
+            WorldPacket cooldown;
+            player->BuildCooldownPacket(cooldown, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id,
+                player->GetSpellCooldownDelay(spellInfo->Id));
+            player->SendDirectMessage(&cooldown);
+        }
         player->GetGlobalCooldownMgr().AddGlobalCooldown(spellInfo, 1500);
         for (State::Servant const& servant : state.Servants)
             Dismiss(player, servant.Body);
@@ -27926,6 +27944,29 @@ public:
     }
 };
 
+// The Festering Host's Restless Legion on an Army of the Dead cast the usual way (no enemy in reach: HostArmy did
+// not take it), a moment after the cast, once the core has set the Army's own cooldown.
+class titan_runes_restless_legion : public PlayerScript
+{
+public:
+    titan_runes_restless_legion() : PlayerScript("titan_runes_restless_legion", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (spell->IsTriggered() || spell->GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_ARMY_OF_THE_DEAD
+            || !player->HasAura(SPELL_RUNE_FESTERING_HOST))
+            return;
+        uint32 const spellId = spell->GetSpellInfo()->Id;
+        ObjectGuid const guid = player->GetGUID();
+        player->m_Events.AddEventAtOffset([guid, spellId]
+        {
+            if (Player* caster = ObjectAccessor::FindPlayer(guid))
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
+                    RestlessLegion(caster, info);
+        }, 1ms);
+    }
+};
+
 class titan_runes_load : public GlobalScript
 {
 public:
@@ -28730,6 +28771,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_bear_shock);
     new titan_runes_load();
     new titan_runes_duelist_finisher();
+    new titan_runes_restless_legion();
     new titan_runes_spellblade_player();
     new titan_runes_spellblade_unit();
     new titan_runes_spellblade_mods();
