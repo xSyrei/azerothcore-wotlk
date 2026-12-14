@@ -9,6 +9,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   phase's eruptions all hit harder too.
 - Her **whelps** have **five times** the health and her **Lair Guards** over **three times**; both now hit for set
   amounts (a whelp about 1,300, a guard about 3,000) instead of a dungeon whelp's few hundred.
+- **Fixes:** her abilities now respect immunities (Divine Shield, Ice Block and the like), a Fireball hits its
+  target and splash **once** instead of once per Hero nearby, the stock eggs no longer hatch stray whelps when
+  walked past, Bellowing Roar no longer sets off the old lava fissures, and a Lair Guard no longer stalls on its
+  way to a clutch.
 
 ## 2026-12-13: Fireforged effects toned down, Onyxia's gear up
 

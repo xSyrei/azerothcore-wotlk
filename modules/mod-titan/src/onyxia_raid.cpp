@@ -17,6 +17,7 @@
 
 #include "onyxia_raid.h"
 #include "firepit.h"
+#include "AllCreatureScript.h"
 #include "Chat.h"
 #include "Containers.h"
 #include "Creature.h"
@@ -81,7 +82,7 @@
 //   as it roars erupt FISSURE_AFTER_FEAR_MS after the fear ends. Heroic: the scorched lanes light up and erupt in the
 //   order they were burned.
 // 15% The Last Clutch (Heroic): Lair Guards pour in, every surviving clutch cracks, she rises for one last breath.
-//   The marked Hero picks: an occupied clutch's pad (burn it: its lane erupts after the roars from now on) or a
+//   The marked Hero picks: an occupied clutch's pad (burn it: its lane erupts once, after the next roar) or a
 //   scorched lane's (keep the floor open). She lands, the surviving clutches hatch, she roars, the lanes erupt, and the
 //   guards' Blast Novas follow the fear.
 // Berserk at ENRAGE_MS: everything she and hers deal BERSERK times.
@@ -299,6 +300,12 @@ namespace
         if (!attacker || !hero->IsAlive())
             return;
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(logSpell);
+        // DealDamage asks nothing of immunities: Ice Block, Divine Shield, Deterrence and the like are honoured here.
+        if (hero->IsImmunedToDamageOrSchool(school))
+        {
+            attacker->SendSpellDamageImmune(hero, logSpell);
+            return;
+        }
         float taken = hero->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, school);
         DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * Share(hero->GetMap(), share) * taken),
             spell, school, SPELL_DIRECT_DAMAGE);
@@ -800,6 +807,13 @@ struct npc_titan_onyxian_lair_guard : public ScriptedAI
         Unlay(me->GetMap(), _novaDecals);
     }
 
+    // A walk to its clutch ended short of the spot (an off-mesh floor): it may set out again.
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        if (type == POINT_MOTION_TYPE && id == 1)
+            _moving = false;
+    }
+
     void UpdateAI(uint32 diff) override
     {
         if (_forcedNovaMs)
@@ -1046,8 +1060,11 @@ struct boss_titan_onyxia : public BossAI
 
     void SpellHitTarget(Unit* target, SpellInfo const* spell) override
     {
-        if (spell->Id != SPELL_FIREBALL || !target->IsPlayer())
+        // The spell's own area (the stock Fireball's second target, everyone within 8 yards) reaches this once a
+        // Hero hit: only the aimed Hero's hit counts, once, and splashes the rest itself.
+        if (spell->Id != SPELL_FIREBALL || !target->IsPlayer() || target->GetGUID() != _fireballAt)
             return;
+        _fireballAt.Clear();
         Player* hit = target->ToPlayer();
         Hurt(me, hit, FIREBALL_TARGET, SPELL_FIREBALL);
         for (Player* hero : Heroes(me->GetMap()))
@@ -1605,6 +1622,7 @@ private:
             if (Player* target = RandomHero(false))
             {
                 me->SetFacingToObject(target);
+                _fireballAt = target->GetGUID();
                 DoCast(target, SPELL_FIREBALL);
             }
         }
@@ -1851,7 +1869,11 @@ private:
     void Roar()
     {
         Map* map = me->GetMap();
-        DoCastAOE(SPELL_BELLOWING_ROAR, true);
+        // The fear alone: casting the stock roar would also set off the lair's stock lava fissures
+        // (spell_onyxia_disturb_lava_fissure), unwarned, on top of ours.
+        me->HandleEmoteCommand(EMOTE_ONESHOT_ROAR);
+        for (Player* hero : Heroes(map))
+            me->AddAura(SPELL_BELLOWING_ROAR, hero);
         me->TextEmote("Onyxia lets out a bellowing roar - the floor begins to crack!", nullptr, true);
         ModBar(map, "roar", ROAR_EVERY_MS, "Bellowing Roar", "Spell_Shadow_PsychicScream");
         uint32 erupt = _clock + FEAR_MS + FISSURE_AFTER_FEAR_MS;
@@ -1979,7 +2001,7 @@ private:
     bool _baiting = false, _lastBait = false, _lastClutch = false, _lastClutchDone = false, _novasDone = false;
     bool _landing = false, _flying = false, _berserk = false, _overlapGuard = true;
     int8 _breathLane = -1, _onceLane = -1;
-    ObjectGuid _mark;
+    ObjectGuid _mark, _fireballAt;
     std::vector<uint8> _lit, _scorched;
     std::vector<std::vector<ObjectGuid>> _scorchedDecals;
     std::vector<std::pair<uint32, std::vector<ObjectGuid>>> _cooling;     // Normal's lanes: until when, their pieces
@@ -2117,8 +2139,29 @@ public:
 };
 }
 
+// The lair's stock eggs are traps: a Hero brushing one hatches a stock whelp (its whelp spawner, answered by the
+// stock instance script), dozens with Heroic's lingering and Tail Sweep's knockbacks. Onyxia's brood here is hers
+// alone (Hatch: summoned by her), so a whelp in the lair that she did not summon is sent away as it appears.
+class titan_onyxia_raid_stray_whelps : public AllCreatureScript
+{
+public:
+    titan_onyxia_raid_stray_whelps() : AllCreatureScript("titan_onyxia_raid_stray_whelps") { }
+
+    void OnCreatureAddWorld(Creature* creature) override
+    {
+        if (!IsWhelp(creature) || !IsLair(creature->FindMap()))
+            return;
+        TempSummon* summon = creature->ToTempSummon();
+        if (summon && summon->GetSummonerGUID().IsCreature())
+            return;
+        creature->SetVisible(false);
+        creature->DespawnOrUnsummon(1ms);
+    }
+};
+
 void AddSC_titan_onyxia_raid()
 {
+    new titan_onyxia_raid_stray_whelps();
     RegisterCreatureAI(boss_titan_onyxia);
     RegisterCreatureAI(npc_titan_onyxian_lair_guard);
     new titan_onyxia_raid_map();
