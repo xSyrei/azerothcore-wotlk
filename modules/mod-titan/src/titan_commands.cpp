@@ -26,6 +26,7 @@
 #include "Map.h"
 #include "MotionMaster.h"
 #include "GameTime.h"
+#include "Timer.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include "WorldSessionMgr.h"
@@ -91,7 +92,9 @@ using namespace Acore::ChatCommands;
 //   (0-255), uint32 zone, uint8 fog red, green, blue, uint8 how much the fog takes that colour (0-255), uint8 its
 //   thickness (x the day's haze, 50 = 1), uint8 how low it hangs (yards), uint8 its wisps (0-255), uint8 indoors
 //   (in an instance, or under a roof or in a cave: WorldObject::IsOutdoors; the engine then stops reading the dark
-//   haze of a dungeon as night and lifts the dark).
+//   haze of a dungeon as night and lifts the dark), uint16 the client's time of day in minutes (0-1439; as the
+//   client was last told it, SMSG_LOGIN_SETTIMESPEED: at login, or .daytime; the engine runs its own clock from
+//   it and takes the night from it).
 
 // The accounts with the experimental lighting on (.efex), sent again as they log in (titan_engine_panel), and what
 // each was last sent (titan_engine_weather checks every second).
@@ -184,6 +187,7 @@ namespace EmberforgeExperimental
         uint32 zone = 0;
         uint8 lastKind = 0, lastIntensity = 0;
         bool indoors = false;
+        int32 dayOffset = 0;
         bool sent = false;
     };
 
@@ -231,6 +235,34 @@ namespace EmberforgeExperimental
         SeenWeather()[account] = { kind, intensity };
     }
 
+    // Each client's time of day as last told (SMSG_LOGIN_SETTIMESPEED, packed: hour << 6 | minute), as minutes
+    // ahead of the real time of day: 0 unless .daytime moved it.
+    std::unordered_map<uint32, int32>& SeenDayOffset()
+    {
+        static std::unordered_map<uint32, int32> seen;
+        return seen;
+    }
+
+    int32 RealMinuteOfDay()
+    {
+        tm local = Acore::Time::TimeBreakdown(GameTime::GetGameTime().count());
+        return local.tm_hour * 60 + local.tm_min;
+    }
+
+    void SawTime(uint32 account, uint32 packed)
+    {
+        int32 shown = int32((packed >> 6) & 0x1F) * 60 + int32(packed & 0x3F);
+        std::lock_guard<std::mutex> guard(WeatherLock());
+        SeenDayOffset()[account] = ((shown - RealMinuteOfDay()) % 1440 + 1440) % 1440;
+    }
+
+    int32 DayOffset(uint32 account)
+    {
+        std::lock_guard<std::mutex> guard(WeatherLock());
+        auto it = SeenDayOffset().find(account);
+        return it == SeenDayOffset().end() ? 0 : it->second;
+    }
+
     // The weather the player stands in: the preview, else the zone's as the client was last told.
     void WeatherOf(uint32 account, Sent const& sent, uint8& kind, uint8& intensity)
     {
@@ -263,7 +295,7 @@ namespace EmberforgeExperimental
 
     void Send(WorldSession* session, bool on)
     {
-        WorldPacket data(SMSG_EMBERFORGE_EXPERIMENTAL, 16);
+        WorldPacket data(SMSG_EMBERFORGE_EXPERIMENTAL, 18);
         data << uint8(on ? 1 : 0);
         Player* player = session->GetPlayer();
         auto& accounts = Accounts();
@@ -278,6 +310,7 @@ namespace EmberforgeExperimental
             it->second.lastKind = kind;
             it->second.lastIntensity = intensity;
             it->second.indoors = Indoors(player);
+            it->second.dayOffset = DayOffset(session->GetAccountId());
             it->second.sent = true;
         }
         ZoneFog const& fog = FogFor(zone);
@@ -285,6 +318,7 @@ namespace EmberforgeExperimental
         data << Byte(fog.r, 255.0f) << Byte(fog.g, 255.0f) << Byte(fog.b, 255.0f) << Byte(fog.tint, 255.0f);
         data << Byte(fog.density, 50.0f) << Byte(fog.height, 1.0f) << Byte(fog.mist, 255.0f);
         data << uint8(on && player && player->IsInWorld() && Indoors(player) ? 1 : 0);
+        data << uint16((RealMinuteOfDay() + DayOffset(session->GetAccountId())) % 1440);
         session->SendPacket(&data);
     }
 
@@ -303,7 +337,8 @@ namespace EmberforgeExperimental
             uint8 kind = 0, intensity = 0;
             WeatherOf(account, sent, kind, intensity);
             bool weatherMoved = kind != sent.lastKind || std::abs(int(intensity) - int(sent.lastIntensity)) > 6;
-            if (!sent.sent || player->GetZoneId() != sent.zone || weatherMoved || Indoors(player) != sent.indoors)
+            if (!sent.sent || player->GetZoneId() != sent.zone || weatherMoved || Indoors(player) != sent.indoors ||
+                DayOffset(account) != sent.dayOffset)
                 Send(session, true);
         }
     }
@@ -755,7 +790,8 @@ public:
 // The Emberforge Engine's panel (Home in the game: the looks' sliders) is a Game Master's: as one logs in the server
 // sends opcode 0x519 (a client-to-server opcode the client never handles; the engine listens for it). Players never
 // get it: the engine keeps its looks as locked in, and Home does nothing.
-// What weather each client is told (SMSG_WEATHER: uint32 state, float intensity, uint8 abrupt), for the
+// What weather each client is told (SMSG_WEATHER: uint32 state, float intensity, uint8 abrupt) and what time of day
+// (SMSG_LOGIN_SETTIMESPEED), for the
 // experimental lighting's weather (EmberforgeExperimental::SawWeather: a pair of bytes per account; only the
 // accounts with .efex on are ever sent it).
 class titan_engine_weather_seen : public ServerScript
@@ -765,6 +801,11 @@ public:
 
     void OnPacketSent(WorldSession* session, WorldPacket const& packet) override
     {
+        if (session && packet.GetOpcode() == SMSG_LOGIN_SETTIMESPEED && packet.size() >= 4)
+        {
+            EmberforgeExperimental::SawTime(session->GetAccountId(), packet.read<uint32>(0));
+            return;
+        }
         if (!session || packet.GetOpcode() != SMSG_WEATHER || packet.size() < 8)
             return;
         uint32 state = packet.read<uint32>(0);

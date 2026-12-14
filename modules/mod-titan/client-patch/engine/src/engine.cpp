@@ -66,13 +66,15 @@ namespace Suite
         float fogHeight = 25.0f;            // yards over which it thins
         float fogMist = 0.35f;              // its drifting wisps
         bool indoors = false;               // an instance, under a roof, a cave: no night from the haze
+        int minuteOfDay = -1;               // the client's time of day as sent (-1: not yet)
+        uint32_t minuteAt = 0;              // GetTickCount() as it came
     };
     Weather const &CurrentWeather();
 }
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.34"
+#define EMBERFORGE_ENGINE_VERSION "0.35"
 
 namespace
 {
@@ -1736,6 +1738,24 @@ namespace
             m_flash *= m_wxStorm;
         }
 
+        // How much it is night by the client's clock (the server sends its time of day; the engine runs on from it):
+        // full night 21:30-4:30, coming over the two hours before and going over the two after. Before the server's
+        // word (or with the panel's night by hand), as the plain look reads it.
+        float NightByClock() const
+        {
+            const Suite::Weather &w = Suite::CurrentWeather();
+            if (w.minuteOfDay < 0 || !m_settings.nightAuto)
+                return m_night;
+            float minute = std::fmod(w.minuteOfDay + (GetTickCount() - w.minuteAt) / 60000.0f, 1440.0f);
+            auto smooth = [](float a, float b, float x) {
+                float t = std::fmin(std::fmax((x - a) / (b - a), 0.0f), 1.0f);
+                return t * t * (3.0f - 2.0f * t);
+            };
+            float dusk = smooth(19.5f * 60.0f, 21.5f * 60.0f, minute);
+            float dawn = 1.0f - smooth(4.5f * 60.0f, 6.5f * 60.0f, minute);
+            return minute >= 12.0f * 60.0f ? dusk : dawn;
+        }
+
         // The zone's fog and the weather over the experimental look: the haze's colour (the zone's, kept as bright
         // as the game's own haze at this hour), thickness, start and height; rain and snow grey and whiten it, a
         // sandstorm turns it to blowing sand; what overcasts the sky dims the sun's shafts and its warmth.
@@ -1864,8 +1884,9 @@ namespace
             float nearPlane = m_cameraEver ? m_cameraProjection[2] : 0.2f;
             if (!CopyScene(nearPlane, m_worldMinZ, m_worldMaxZ))
                 return;
-            // Indoors the game's dark haze is no night (experimental).
-            const float night = experimental ? m_night * (1.0f - m_indoor) : m_night;
+            // Experimental: the night from the client's time of day (the haze's brightness misread a zone whose night
+            // haze is pale, or a dungeon's dark haze), and none indoors.
+            const float night = experimental ? NightByClock() * (1.0f - m_indoor) : m_night;
             PassState();
             // The light in the scene, at half the screen.
             float threshold = s.bloomThreshold + (s.bloomNightThreshold - s.bloomThreshold) * night;
@@ -2669,6 +2690,13 @@ namespace
             }
             else
                 m_fogOwn = m_zone;
+            if (server.minuteOfDay >= 0)
+            {
+                float minute = std::fmod(server.minuteOfDay + (GetTickCount() - server.minuteAt) / 60000.0f,
+                                         1440.0f);
+                ImGui::Text("The client's clock %02d:%02d: night %.0f%% (the haze reads %.0f%%)",
+                            int(minute) / 60, int(minute) % 60, NightByClock() * 100.0f, m_night * 100.0f);
+            }
             ImGui::SeparatorText("Indoors");
             ImGui::Text("Now: %s (%.0f%%)", server.indoors ? "indoors" : "outdoors", m_indoor * 100.0f);
             ImGui::SliderFloat("Lift the dark", &s.indoorLift, 0.0f, 1.5f);

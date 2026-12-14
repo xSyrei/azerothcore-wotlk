@@ -740,6 +740,12 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
     `WorldObject::IsOutdoors`), and indoors the night's darkening is off, the haze thinner (*Haze indoors*), no
     wisps or sun, the exposure a little up and the dark lifted (*Lift the dark*: a curve on the brightness that
     opens the shadows and keeps the lights), eased over a second. Keys `indoor_*`.
+  - **Night by the clock** (engine 0.35): the haze's brightness misread zones whose night haze is pale (Elwynn by
+    night drew the thick, sunlit day haze over a darkened world: a flat grey veil). The server sends the client's
+    time of day with the packet (as it last told it, `SMSG_LOGIN_SETTIMESPEED`: at login or `.daytime`), the
+    engine runs its own clock from it, and the night is full from 21:30 to 4:30, coming over the two hours
+    before and going over the two after (none indoors). The panel shows the clock and both readings; *Night by
+    the haze's brightness* off still sets it by hand.
   Its sliders are in the panel's *Experimental lighting (.efex)* section (keys `experimental_*` and `weather_*` in
   `Emberforge.ini`; `indoor_*` too); *Show: Experimental* draws the shafts and sunward light alone, the sun marked red, and *Show:
   puddles, wet, snow* the weather's masks.
