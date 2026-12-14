@@ -4959,3 +4959,66 @@ for _spell in SPEAKER_SPELLS:
 SPELLS += SPEAKER_SPELLS
 BATCH2_PAINTINGS[94650] = SPEAKER_ICON
 ICONS += [SPEAKER_ICON, SERMON_ICON]
+
+# ---- The Rune of the Crane's Teachings (94750 on; runes.cpp's Crane's Teachings section) ---------------------------
+# Its modifier markers (94751 + slot x 5 + choice), the Teachings (a stack each, 20 sec), the extra kicks (Blackout
+# Kick's look; the Hero's own Blackout Kick in a share, not the rune's output: rune_power.py HEROS_OWN), the gusts and
+# their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, Palm of the Crane,
+# Sheltering Gust, Quickened Lesson's Vivify (a Monk spell modifier: instant and free) and Thunder Focus Tea's lesson.
+# The heals and the shield are the script's amounts; the tooltips' numbers are as they land (rune power x3).
+CRANES_ICON = 'Ability_Rune_CranesTeachings'
+CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Whirling Lessons', 'Focused Study', 'Quickened Lesson'),
+                   ('Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Font Gust', 'Crane Wings'),
+                   ('Deep Rising', 'Mist Burst', 'Jade Rising', 'Woven Cocoon', 'Echo of Revival')]
+CRANE_GUST_SPEED = 20.0                             # Crane's Gust's (patch_monk.py 90312)
+CRANE_SPELLS = [buff(94751 + slot * 5 + choice, name, CRANES_ICON, '', DURATION_INFINITE,
+                     {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                for slot, names in enumerate(CRANE_MODIFIERS) for choice, name in enumerate(names)]
+
+
+def crane_heal(spell_id, name, icon, text, visual=None):
+    """A heal of the script's amount: Nature, no crit, the Hero's modifiers already in it."""
+    spell = {'id': spell_id, 'copy': LESSER_HEAL, 'name': name, 'icon': icon, 'description': text, 'tooltip': '',
+             'set': {**HEAL_SET},
+             'effects': {1: {'Effect': EFFECT_HEAL, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                             'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}},
+             'clear': [2, 3]}
+    if visual:
+        spell['visual'] = visual
+    return spell
+
+
+QUICKENED_LESSON = buff(94773, 'Quickened Lesson', 'Ability_Monk_Vivify',
+                        'Your next Vivify is instant and costs no mana, and spends 3 Teachings.', DURATION_20S,
+                        {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': 0x2},
+                         2: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_COST), 'Mask': 0x2}})
+QUICKENED_LESSON['set'] = {**QUICKENED_LESSON['set'], 'SpellFamilyName': MONK_FAMILY, 'ProcCharges': 0}
+CRANE_SPELLS += [
+    buff(94750, "Rune of the Crane's Teachings", CRANES_ICON,
+         'Each Tiger Palm that hits gives a Teaching. Blackout Kick spends them all and kicks once more for each, '
+         'and every kick sends a Gust of Mist to your most injured ally within 30 yards for 225% of your spell '
+         'power. Rising Sun Kick heals every ally with your Renewing Mist or Enveloping Mist for 150% of your spell '
+         'power and makes those mists last 4 sec longer.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94766, 'Teachings', CRANES_ICON,
+         'Your next Blackout Kick spends your Teachings: one more kick and one more Gust of Mist for each.',
+         DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
+    {**melee_strike(94767, 'Teaching Kick', 'Ability_Monk_RoundhouseKick', PHYSICAL), 'visual': 'BlackoutKick'},
+    crane_heal(94768, 'Gust of Mist', CRANES_ICON, 'A gust of healing mist.'),
+    {**look(94769, 'Gust of Mist', CRANES_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'CranesGust'},
+    crane_heal(94770, 'Rising Mist', 'Ability_Monk_RisingSunKick', 'Your mists rise.', 'EssenceFontBolt'),
+    crane_heal(94771, 'Palm of the Crane', 'Ability_Monk_TigerPalm', 'A lesson that heals.'),
+    absorb(94772, 'Sheltering Gust', CRANES_ICON, DURATION_6S),
+    QUICKENED_LESSON,
+    buff(94774, 'Focused Lesson', 'Ability_Monk_ThunderFocusTea',
+         'Your next Blackout Kick counts as 4 Teachings without spending yours, and its Gusts of Mist heal 50% more.',
+         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}),
+]
+for _spell in CRANE_SPELLS:
+    if _spell['id'] == 94750:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _spell['id'] == 94769:                       # the gust flies as Chi-Ji's does
+        _spell['set'] = {**_spell['set'], 'Speed': CRANE_GUST_SPEED}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += CRANE_SPELLS
+BATCH2_PAINTINGS[94750] = CRANES_ICON
+ICONS += [CRANES_ICON]

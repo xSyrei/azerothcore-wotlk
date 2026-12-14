@@ -88,6 +88,10 @@ RUNES = [
      'Every heal you weave into Soothing Mist spills to the next ally.',
      'Soothing Mist',
      'M4 9c3-3 6-3 8 0s5 3 8 0M4 15c3-3 6-3 8 0s5 3 8 0'),
+    (86, (120, 230, 190), "Mistweaver · Crane's Teachings",
+     'Heal with your fists: every kick sends a gust of mist to the wounded.',
+     'Tiger Palm, Blackout Kick and Rising Sun Kick',
+     'M4 18c4-1 7-4 8-8 1 4 4 7 8 8M12 10V4M9 6l3-2 3 2'),
     (28, (235, 70, 60), 'Arms & Fury · Onslaught',
      'Mortal Strike cuts a wake; your next strike rips it open.',
      'Mortal Strike or Bloodthirst',
@@ -647,6 +651,36 @@ BUILT = {
             'M4 12h10M10 8l4 4-4 4M18 5v14',
             'M4 12h10M10 8l4 4-4 4M18 5v14',
         ],
+    },
+    86: {
+        'core': '**Tiger Palm** gives a **Teaching** (up to **4**). **Blackout Kick** spends them and kicks once more '
+                'for each; every kick sends a **Gust of Mist** to your most injured ally for **225%** of your spell '
+                'power. **Rising Sun Kick** heals every ally with your **Renewing** or **Enveloping Mist** for '
+                '**150%** and makes those mists last **4 sec** longer.',
+        'slots': ['Teachings', 'Gust', 'Rising Mist'],
+        'asks': ['How you learn', 'What each gust does', 'What Rising Mist does'],
+        'texts': [
+            'Your Teachings stack up to 6 instead of 4.',
+            'Tiger Palm also heals your most injured ally within 30 yards for 75% of your spell power.',
+            'Every Spinning Crane Kick spin that hits 3 or more enemies gives a Teaching, not just the first one.',
+            "Thunder Focus Tea also gives you 4 Teachings and takes 5 sec off Rising Sun Kick's cooldown.",
+            'While you hold 3 or more Teachings, Vivify is instant and costs no mana, and casting it spends 3 '
+            'Teachings.',
+            'Each Gust of Mist also heals your next most injured ally for 40% as much.',
+            'A Gust of Mist on an ally below 35% health also shields them for 5% of their maximum health for 6 sec.',
+            'A Gust of Mist on an ally without your Renewing Mist gives them one for 6 sec.',
+            'Allies your Essence Font touched in the last 8 sec take 50% more healing from your gusts.',
+            'While Chi-Ji is out, Blackout Kick counts 2 more Teachings.',
+            'Rising Mist makes your mists last 6 sec longer instead of 4.',
+            'Rising Mist heals 5% more for each ally it reaches, up to 50% more.',
+            'Rising Sun Kick renews your Refreshing Jade Wind to its full length while it is up.',
+            "Each Rising Sun Kick takes 8 sec off Life Cocoon's cooldown.",
+            "Each Rising Sun Kick takes 6 sec off Revival's cooldown, and Revival is a Rising Mist too.",
+        ],
+        'abilities': ['Six', 'Palm', 'Spinning Crane Kick', 'Thunder Focus Tea', 'Vivify', 'Twin', 'Shield',
+                      'Renewing Mist', 'Essence Font', 'Invoke Chi-Ji', 'Deeper', 'Burst', 'Jade Wind',
+                      'Life Cocoon', 'Revival'],
+        'icons': [],
     },
     28: {
         'core': '**Mortal Strike** or **Bloodthirst** cuts a **Weapon Wake**; your next other melee ability rips it '

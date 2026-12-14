@@ -135,6 +135,26 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90813, 0, 0, 0, 0, 'Wandering Mist - Lingering Mist'),
 (90814, 0, 0, 0, 0, 'Wandering Mist - Jade Shelter');
 
+-- The Rune of the Crane's Teachings (94750 on; runes.cpp's Crane's Teachings section). Tiger Palm, Blackout Kick,
+-- Rising Sun Kick and Spinning Crane Kick already have the extended hit; it also takes Thunder Focus Tea (its lesson),
+-- Revival (every rank: Echo of Revival) and Essence Font's bolts (Font Gust). Vivify's Quickened Lesson is in
+-- spell_titan_rune_mist_technique (above).
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_extended_hit' AND `spell_id` IN (90308, -90307,
+    90305);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(90308, 'spell_titan_rune_extended_hit'),
+(-90307, 'spell_titan_rune_extended_hit'),
+(90305, 'spell_titan_rune_extended_hit');
+
+-- Its kicks, heals and shield are the script's amounts (power already in them).
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94767, 94768, 94770, 94771, 94772);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94767, 0, 0, 0, 0, 'Crane''s Teachings - Teaching Kick'),
+(94768, 0, 0, 0, 0, 'Crane''s Teachings - Gust of Mist'),
+(94770, 0, 0, 0, 0, 'Crane''s Teachings - Rising Mist'),
+(94771, 0, 0, 0, 0, 'Crane''s Teachings - Palm of the Crane'),
+(94772, 0, 0, 0, 0, 'Crane''s Teachings - Sheltering Gust');
+
 -- The runes after them. (The removed Threefold Grave's Icy Touch, Plague Strike and Blood Strike scripts are
 -- deleted.)
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_requiem', 'spell_titan_rune_scar_strike',
