@@ -4,15 +4,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-14: `.gear` replaces `.firepit gear`
 
-- **New `.gear` command** for a full Fireforged kit, replacing `.firepit gear` and `.firepit tierset`:
-  `.gear <melee|ranged|caster|healer|tank> [1h|2h|mh] [item level] [titan] [affixed] [tier]`, the words after the
-  role in any order.
+- **New `.gear` command** for a full Fireforged kit at item level 120, replacing `.firepit gear` and
+  `.firepit tierset`: `.gear <melee|ranged|caster|healer|tank> [1h|2h|mh]`.
   - **1h** gives two one-handed weapons, **2h** two two-handers (for Titan's Grip), **mh** a main hand and an off
     hand (a shield, or a tome for casters and healers). Leave it out for the role's usual: tank and healer get main
     hand and off hand, the others two-handers.
+  - Casters and healers with **2h** get two staves or two two-handed maces; add `staff` or `mace` to pick.
   - **Ranged** also gets a longbow; **caster** and **healer** a wand.
-  - **tier** swaps the armor for your role's Firepit Tier II set, with its effects.
-  - Item level is 180 unless you give one (12-180); **titan** makes it Titanforged, **affixed** adds effects.
+  - No Titanforged pieces, effects or tier sets: those come from the Firepit.
   - The old stat mix names (tiger, monkey, hunt, eagle, owl, elder, sorcerer, bear, champion) still work.
 
 ## 2026-12-14: Crane's Teachings and Coiled Serpent tuning
