@@ -333,6 +333,71 @@ EmberforgeRunesArt = {
                 "Undertow",
             },
         },
+        [87] = {
+            rgb = { 0.235, 0.745, 0.922 },
+            hot = { 0.733, 0.91, 0.973 },
+            ink = { 0.925, 0.973, 0.992 },
+            muted = { 0.6, 0.792, 0.886 },
+            hue = { 0.341, 0.914, 1 },
+            inner = { 0.863, 0.953, 0.984 },
+            built = true,
+            core = "**Healing Stream Totem** becomes the **Tidewell Totem**: **15 sec**, " ..
+                    "healing as your stream does. **150%** of every heal you cast on an " ..
+                    "ally within **30 yards** of it is stored as **Tide** (**Healing Wave " ..
+                    "300%**), up to **3600%** of your spell power. As it fades or is " ..
+                    "planted again, the **Tidal Surge** heals the **6** most injured allies " ..
+                    "near it for the Tide, the lowest most.",
+            asks = {
+                "How the Tide fills",
+                "What the surge does",
+                "How the totem stands",
+            },
+            abilities = {
+                "5400%",
+                "Overflow",
+                "Earth Shield",
+                "Nature's Swiftness",
+                "Earthliving",
+                "8 allies",
+                "Shield",
+                "Undertow",
+                "Riptide",
+                "Totemic Recall",
+                "20 sec",
+                "Follows",
+                "Tidal Force",
+                "Cleansing Totem",
+                "Water Shield",
+            },
+            texts = {
+                "The Tide holds up to 5400% of your spell power.",
+                "Overhealing near the totem is stored at 300%, whatever the heal.",
+                "Each Earth Shield charge that heals stores 1200% instead of 600%, and " ..
+                        "the ally carrying your Earth Shield counts as near the totem wherever " ..
+                        "they are.",
+                "A Healing Wave cast with Nature's Swiftness stores three times as " ..
+                        "much.",
+                "Your Earthliving heals store 300% instead of 150%.",
+                "The Tidal Surge reaches up to 8 allies.",
+                "The surge's overhealing on each ally becomes a shield for 8 sec.",
+                "30% of what the surge heals is also dealt as Nature damage, split " ..
+                        "among the enemies within 10 yards of the totem.",
+                "The 2 most injured allies the surge heals also get your Riptide.",
+                "A surge released by Totemic Recall heals 20% more and takes 10 sec off " ..
+                        "the Tidewell Totem's cooldown.",
+                "The Tidewell Totem stands for 20 sec.",
+                "The Tidewell Totem follows you, 4 yards behind.",
+                "While Tidal Force is on you, every heal stores twice as much.",
+                "Each surge removes one poison and one disease from every ally it " ..
+                        "heals.",
+                "Each surge restores 1% of your maximum mana for every ally it heals.",
+            },
+            slots = {
+                "Tide",
+                "Surge",
+                "Totem",
+            },
+        },
         [26] = {
             rgb = { 0.353, 0.882, 0.549 },
             hot = { 0.773, 0.957, 0.843 },

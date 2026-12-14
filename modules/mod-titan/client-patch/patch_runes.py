@@ -4959,3 +4959,61 @@ for _spell in SPEAKER_SPELLS:
 SPELLS += SPEAKER_SPELLS
 BATCH2_PAINTINGS[94650] = SPEAKER_ICON
 ICONS += [SPEAKER_ICON, SERMON_ICON]
+
+# ---- The Rune of the Rising Tide (94790 on; runes.cpp's Rising Tide section) --------------------------------------
+# Its modifier markers (94791 + slot x 5 + choice), the Tidewell Totem in Healing Stream Totem's place (on the totem
+# bar too: it can be multi-cast, and stands for the water totem it replaces), its buff, surge, shield, Undertow and
+# looks. Its icon: the user's painting of the rune; the button wears Healing Stream Totem's own.
+TIDE_ICON, TIDEWELL_ICON = 'Ability_Rune_RisingTide', 'INV_Spear_04'
+TIDE_MODIFIERS = [('Deep Well', 'Overflow', 'Earthen Tide', 'Swift Tide', 'Living Tide'),
+                  ('Cresting Surge', 'Breaking Wave', 'Undertow', 'Riptide Surge', 'Tidal Recall'),
+                  ('Rooted Spring', 'Wandering Spring', 'Tidal Force Spring', 'Cleansing Spring', 'Spring of Plenty')]
+SPELL_ATTR7_CAN_BE_MULTI_CAST = 0x20
+VISUAL_HEALING_STREAM, VISUAL_HEALING_STREAM_TOTEM = 366, 319
+VISUAL_WATER_NOVA, VISUAL_GEYSER = 11731, 7680
+TIDE_SPELLS = [buff(94791 + slot * 5 + choice, name, TIDE_ICON, '', DURATION_INFINITE,
+                    {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+               for slot, names in enumerate(TIDE_MODIFIERS) for choice, name in enumerate(names)]
+TIDEWELL_TOTEM = action(94806, 'Tidewell Totem', TIDEWELL_ICON,
+                        'Plant a Tidewell Totem for 15 sec. It heals as your Healing Stream Totem does, and 150% of '
+                        'every heal you cast on an ally within 30 yards of it is stored as Tide (Healing Wave 300%, an '
+                        'Earth Shield charge 600%), up to 3600% of your spell power. When it fades, or you plant '
+                        'another, the Tidal Surge heals the 6 most injured allies within 30 yards of it for the Tide, '
+                        'the most injured healed most.', 20000, visual=VISUAL_HEALING_STREAM_TOTEM)
+TIDEWELL_TOTEM['set'] = {**TIDEWELL_TOTEM['set'], 'ManaCost': 0, 'ManaCostPercentage': 3, 'SchoolMask': NATURE,
+                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
+                         'AttributesEx7': SPELL_ATTR7_CAN_BE_MULTI_CAST}
+TIDEWELL_TOTEM['tooltip'] = TIDEWELL_TOTEM['description']
+SPELL_CLASSES[94806] = 'SHAMAN'
+TIDE_SPELLS += [
+    buff(94790, 'Rune of the Rising Tide', TIDE_ICON,
+         'Healing Stream Totem becomes the Tidewell Totem. Your heals on allies near it store Tide, and when it '
+         'fades or is planted again, the Tidal Surge pours the Tide onto the most injured allies around it.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    TIDEWELL_TOTEM,
+    {**shown(94807, 'Tidewell', TIDEWELL_ICON,
+             'Your heals near your Tidewell Totem store Tide for its Tidal Surge. The count: how full it is, in '
+             'percent.', DURATION_20S),
+     'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 100}},
+    {
+        'id': 94808, 'copy': LESSER_HEAL, 'name': 'Tidal Surge', 'icon': TIDE_ICON,
+        'description': 'The Tide pours out.', 'tooltip': '',
+        'set': {**HEAL_SET, 'SpellVisual': VISUAL_HEALING_STREAM},
+        'effects': {1: {'Effect': EFFECT_HEAL, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                        'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}},
+        'clear': [2, 3],
+    },
+    look(94809, 'Tidal Surge', TIDE_ICON, VISUAL_WATER_NOVA),
+    look(94810, 'Tidewell', TIDEWELL_ICON, VISUAL_GEYSER),
+    absorb(94811, 'Breaking Wave', TIDE_ICON, DURATION_8S),
+    strike(94812, 'Undertow', TIDE_ICON, NATURE),
+    look(94813, 'Tidal Surge', TIDE_ICON, 0),
+    look(94814, 'Spring of Plenty', 'Ability_Shaman_WaterShield', 0),
+]
+for _spell in TIDE_SPELLS:
+    if _spell['id'] == 94790:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += TIDE_SPELLS
+BATCH2_PAINTINGS[94790] = TIDE_ICON
+ICONS += [TIDE_ICON, TIDEWELL_ICON, 'Ability_Shaman_WaterShield']
