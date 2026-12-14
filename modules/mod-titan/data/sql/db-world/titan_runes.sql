@@ -1580,3 +1580,29 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94671, 0, 0, 0, 0, 'Flame Speaker - Inferno Sermon'),
 (94673, 0, 0, 0, 0, 'Flame Speaker - Pillar of Flame'),
 (94676, 0, 0, 0, 0, 'Flame Speaker - Dragon Tongue');
+
+-- The Rune of the Coiled Serpent (89): Kill Shot (every rank), Readiness, Viper Sting and Scorpid Sting
+-- (spell_titan_rune_coiled_serpent); the rune's aura, its ticks that crit (Twin Fangs); Venom, Shed Skin as an enemy
+-- with it falls.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_coiled_serpent',
+    'spell_titan_rune_coiled_aura', 'spell_titan_rune_coiled_venom');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-53351, 'spell_titan_rune_coiled_serpent'),
+(23989, 'spell_titan_rune_coiled_serpent'),
+(3034, 'spell_titan_rune_coiled_serpent'),
+(3043, 'spell_titan_rune_coiled_serpent'),
+(94870, 'spell_titan_rune_coiled_aura'),
+(94886, 'spell_titan_rune_coiled_venom');
+
+-- The rune's aura: the Hero's Serpent Sting ticks that crit (Hunter family, Serpent Sting's mask).
+DELETE FROM `spell_proc` WHERE `SpellId` = 94870;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(94870, 0, 9, 16384, 0, 0, 262144, 1, 2, 2, 0, 0, 0, 100, 0, 0);
+
+-- Its strikes carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94887, 94890);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94887, 0, 0, 0, 0, 'Coiled Serpent - Venom Bite'),
+(94890, 0, 0, 0, 0, 'Coiled Serpent - Spitting Cobra');

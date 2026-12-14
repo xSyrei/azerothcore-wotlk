@@ -50,6 +50,7 @@ T.CATALOG = {
     [49] = { { name = "Rifts", color = { 0.55, 0.25, 0.75 } } },
     [50] = { { name = "Gale Force", color = FROST, marks = { { 5, "Storm" } } } },
     [51] = { { name = "Aim", color = { 0.55, 0.8, 0.35 } }, { name = "Loaded Arrows", color = { 0.94, 0.78, 0.43 } } },
+    [89] = { { name = "Venom", color = NATURE } },
     [52] = { { name = "Benediction", color = BLOOD }, { name = "Echoes", color = { 0.95, 0.5, 0.5 } } },
     [53] = { { name = "Rejuvenation", color = NATURE } },
     [54] = { { name = "Bulwark", color = { 0.75, 0.75, 0.8 }, kind = "time" } },

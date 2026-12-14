@@ -41,7 +41,8 @@
 // - Lasting spell modifiers and auras (Mods, Auras): applied by rune_tiers.cpp while a rune is held and awake.
 // - Cooldowns cut just after the cast, server and client alike (TRIMS).
 // - Usability a rune lifts (Revenge without a block, Execute at 35%, Hammer of Wrath at any health, Deep Freeze on
-//   any target, Ambush out of Stealth, Backstab from the front): the server's copy of the spell loses the rule at load
+//   any target, Ambush out of Stealth, Backstab from the front, Kill Shot at any health for the Coiled Serpent's
+//   Serpent's Mercy): the server's copy of the spell loses the rule at load
 //   (the client's too: patch_spells.py rune_usability) and titan_rune_effects_checks puts it back for everyone else.
 // - On-hit extras (spell_titan_rune_tier_hit, by each spell's first rank), auras that spread or break
 //   (spell_titan_rune_tier_spread, spell_titan_rune_tier_ward), and the hits, ticks and heals they change.
@@ -109,7 +110,7 @@ namespace
         SPELL_CONE_OF_COLD = 120,
         SPELL_INTIMIDATION = 19577, SPELL_MEND_PET = 136, SPELL_AIMED_SHOT = 19434, SPELL_MULTI_SHOT = 2643,
         SPELL_EXPLOSIVE_SHOT_HIT = 53352, SPELL_BLACK_ARROW = 3674, SPELL_RAPTOR_STRIKE = 2973,
-        SPELL_ARCANE_SHOT = 3044,
+        SPELL_ARCANE_SHOT = 3044, SPELL_KILL_SHOT = 53351,
         SPELL_SERPENT_STING = 1978, SPELL_STEADY_SHOT = 56641, SPELL_DISENGAGE = 781, SPELL_KILL_COMMAND = 34026,
         SPELL_DEATH_STRIKE = 49998, SPELL_DEATH_STRIKE_HEAL = 45470, SPELL_VAMPIRIC_BLOOD = 55233,
         SPELL_OBLITERATE = 49020, SPELL_HOWLING_BLAST = 49184, SPELL_SCOURGE_STRIKE = 55090,
@@ -430,6 +431,10 @@ public:
                     && !LegendaryRunes::FreesExecute(hero, target))
                     res = SPELL_FAILED_TARGET_AURASTATE;
                 break;
+            case SPELL_KILL_SHOT:
+                if (target && target->GetHealthPct() > 20.0f && !LegendaryRunes::FreesKillShot(hero, target))
+                    res = SPELL_FAILED_TARGET_AURASTATE;
+                break;
             case SPELL_HAMMER_OF_WRATH:
                 if (target && target->GetHealthPct() > 20.0f && !has(RUNE_AVENGING_HAMMER))
                     res = SPELL_FAILED_TARGET_AURASTATE;
@@ -476,6 +481,7 @@ public:
             case SPELL_EXECUTE:
             case SPELL_HAMMER_OF_WRATH:
             case SPELL_DEEP_FREEZE:
+            case SPELL_KILL_SHOT:
                 spellInfo->TargetAuraState = 0;
                 break;
             // Ghoul Frenzy (63560): the Festering Host's Ghouls frenzy without Raise Dead's ghoul out, so no pet target
