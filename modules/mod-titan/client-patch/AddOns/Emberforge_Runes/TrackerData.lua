@@ -63,6 +63,7 @@ T.CATALOG = {
     [62] = { { name = "Vigils", color = { 0.8, 0.85, 1 } } },
     [63] = { { name = "Dragon Coils", color = { 0.35, 0.85, 0.6 } } },
     [64] = { { name = "Soul Fragments", color = SHADOW, marks = { { 4, "Soul Ward" } } } },
+    [88] = { { name = "Embers", color = FIRE }, { name = "Branded enemies", color = { 1, 0.55, 0.2 } } },
     [65] = { { name = "Whispers", color = SHADOW, marks = { { 10, "Break" } } } },
     [66] = { { name = "Radiance", color = HOLY } },
     [67] = { { name = "Toxin", color = NATURE, marks = { { 6, "Relentless" } } } },

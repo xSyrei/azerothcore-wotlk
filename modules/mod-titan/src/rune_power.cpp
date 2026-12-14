@@ -50,9 +50,9 @@ namespace
     // A tank deals 15% more on top, everything they (and their pets) deal to a creature: their abilities, swings and
     // runes (the rework left a tank's damage short; most of it is their own abilities): the Hero holding one of the
     // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
-    // Black Covenant, Iron Reckoning, the Sworn Aegis, the Soul Reliquary).
+    // Black Covenant, Iron Reckoning, the Sworn Aegis, the Soul Reliquary, the Infernal Bastion).
     constexpr float TANK_DAMAGE = 1.15f;
-    constexpr std::array<uint32, 8> TANK_RUNES = { 90770, 91340, 91490, 91510, 91530, 93450, 93750, 93870 };
+    constexpr std::array<uint32, 9> TANK_RUNES = { 90770, 91340, 91490, 91510, 91530, 93450, 93750, 93870, 94830 };
 
     bool HoldsTankRune(Unit* attacker)
     {

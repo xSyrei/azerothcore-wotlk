@@ -1139,6 +1139,41 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93955, 0, 0, 0, 0, 'Seraphic Form - Seraphic Flare'),
 (93956, 0, 0, 0, 0, 'Seraphic Form - Guardian Seraph');
 
+-- The Rune of the Infernal Bastion (88): its aura hears the melee attacks on the Hero (the Embers); the Demon
+-- Hunter's spells as cast and on what they hit (Immolation Aura, Demon Spikes, Torment, Felblade, Soul Barrier; Shear's
+-- every rank, Fiery Brand, Sigil of Chains' pull, Throw Glaive, Chaos Nova); each brand's burn (94847).
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_infernal_bastion',
+    'spell_titan_rune_bastion_ability', 'spell_titan_rune_infernal_brand');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94830, 'spell_titan_rune_infernal_bastion'),
+(90119, 'spell_titan_rune_bastion_ability'),
+(90127, 'spell_titan_rune_bastion_ability'),
+(90129, 'spell_titan_rune_bastion_ability'),
+(90117, 'spell_titan_rune_bastion_ability'),
+(90138, 'spell_titan_rune_bastion_ability'),
+(-90124, 'spell_titan_rune_bastion_ability'),
+(90128, 'spell_titan_rune_bastion_ability'),
+(90133, 'spell_titan_rune_bastion_ability'),
+(90111, 'spell_titan_rune_bastion_ability'),
+(90112, 'spell_titan_rune_bastion_ability'),
+(94847, 'spell_titan_rune_infernal_brand');
+
+-- Its aura's procs: swings and melee abilities on the Hero that land (hit, crit, blocked or absorbed), dodged or
+-- parried.
+DELETE FROM `spell_proc` WHERE `SpellId` = 94830;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(94830, 0, 0, 0, 0, 0, 40, 7, 0, 9331, 0, 0, 0, 100, 0, 0);
+
+-- Its strikes, shield and heal carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94848, 94849, 94850, 94851);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94848, 0, 0, 0, 0, 'Infernal Bastion - Infernal Brand'),
+(94849, 0, 0, 0, 0, 'Infernal Bastion - Searing Skin'),
+(94850, 0, 0, 0, 0, 'Infernal Bastion - Molten Bulwark'),
+(94851, 0, 0, 0, 0, 'Infernal Bastion - Cauterize');
+
 -- The second batch's new runes (runes.cpp). The Spirit Triad: the Monk's Spinning Crane Kick strikes (its echoes) and
 -- Storm, Earth, and Fire (Spirits Embodied) to the striker runes' script, the other Windwalker strikes bound already;
 -- Burning Spirit's damage over time. The Void Knight: its aura hears the Hero's swings that land (normal or

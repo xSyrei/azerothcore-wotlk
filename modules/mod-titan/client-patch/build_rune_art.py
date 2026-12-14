@@ -237,6 +237,10 @@ RUNES = [
      'Shear and Soul Cleave',
      'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 3a3 3 0 0 1 0 4M21 12a3 3 0 0 1-4 0M12 21a3 3 0 0 1 0-4M3 12a3 3 0 0 '
      '1 4 0'),
+    (88, (255, 120, 40), 'Vengeance · Infernal Bastion',
+     'Burn while the pack hits you, then brand them all with your Embers.',
+     'Immolation Aura and Fiery Brand',
+     'M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6zM12 8c1.5 2 3 3 3 5.5a3 3 0 0 1-6 0c0-2.5 1.5-3.5 3-5.5Z'),
     (65, (165, 95, 235), 'Shadow · Thousand Whispers',
      'Your pain whispers in every mind; Mind Blast breaks them in a psychic tide.',
      'Shadow Word: Pain, Mind Sear and Mind Blast',
@@ -2643,6 +2647,35 @@ BUILT.update({
             'Soul Barrier',
             'Demon Spikes',
         ],
+        'icons': [],
+    },
+    88: {
+        'core': 'While **Immolation Aura** burns, each melee attack on you, dodged or parried, adds an **Ember** '
+                '(**10**, **20 sec**), each **2%** less damage taken. **Fiery Brand** spends them all to brand its '
+                'target and **1** more enemy per **2** Embers: **30%** less damage to you and **4%** of your attack '
+                'power as Fire each second per Ember, **10 sec**. A brand leaps from the dead.',
+        'slots': ['Kindling', 'Brand', 'Bastion'],
+        'asks': ['How you gain Embers', 'What your brands do', 'What spending Embers gives you'],
+        'texts': [
+            'Immolation Aura lasts 3 sec longer.',
+            'You hold up to 13 Embers instead of 10.',
+            'Each Ember you gain burns the enemy that gave it for 6% of your attack power as Fire damage.',
+            'Raising Demon Spikes adds 3 Embers.',
+            'Felblade adds 2 Embers.',
+            'Fiery Brand brands one more enemy for every Ember instead of every 2.',
+            'Your brands burn 50% harder.',
+            'Branded enemies take 10% more damage from you.',
+            'Throw Glaive brands every enemy it hits for 3 sec at your current Embers, without spending them.',
+            'Chaos Nova brands every enemy it stuns for 6 sec at your current Embers, without spending them.',
+            'Fiery Brand also shields you for 6% of your maximum health for each Ember it spends, for 8 sec.',
+            'Fiery Brand also heals you for 4.5% of your maximum health for each Ember it spends.',
+            'Fiery Brand keeps 5 of the Embers it spends.',
+            'Soul Barrier absorbs 20% more for each branded enemy within 10 yards of you.',
+            'During Fel Metamorphosis, Embers stack up to 20 and each makes you take 2.5% less damage.',
+        ],
+        'abilities': ['Immolation Aura', 'Fifteen', 'Searing', 'Demon Spikes', 'Felblade', 'Wider', 'Hotter',
+                      'Ruin', 'Throw Glaive', 'Chaos Nova', 'Shield', 'Heal', 'Kept', 'Soul Barrier',
+                      'Fel Metamorphosis'],
         'icons': [],
     },
     65: {
