@@ -37,6 +37,8 @@ def kinds():
     for spell in patch_runes.SPELLS:
         if 93500 <= spell['id'] < 93600:      # the Fireforged effects': the gear's, not a rune's
             continue
+        if 92000 <= spell['id'] < 92100:      # Onyxia's set-damage spells: a boss's, not a rune's
+            continue
         if spell['id'] in HEROS_OWN:
             continue
         for effect in spell.get('effects', {}).values():

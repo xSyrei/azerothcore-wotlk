@@ -25542,6 +25542,7 @@ namespace LegendaryRunes
                 break;
             case RUNE_CRANES_TEACHINGS:
                 out.push_back(Worn(player, 1, SPELL_CRANE_TEACHING, float(CraneMost(player))));
+                break;
             case RUNE_RISING_TIDE:
                 out.push_back({ 1, std::clamp(state.Tide * 100.0f / std::max(1.0f, TideMost(player)), 0.0f,
                     100.0f), 100.0f });
