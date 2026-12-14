@@ -3564,6 +3564,52 @@ for _spell in SPELLS:
     # the new runes' own auras: hidden as every rune's
     if _spell['id'] in (93300, 93325, 93360, 93400, 93425, 93450, 93750, 93780, 93810, 93870, 93900, 93930):
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+# ---- The Rune of the Infernal Bastion (94830 on; runes.cpp's Infernal Bastion section) ---------------------------
+# Its modifier markers (94831 + slot x 5 + choice), the Embers on the Hero (Molten Armor's orange glow), the brand on
+# each enemy (Fiery Brand's own look), its burn, Searing Skin, Molten Bulwark, Cauterize and the brand's leap. Its
+# aura hears the melee attacks on the Hero (spell_proc has the rest of its rule). Its icon: the user's painting; the
+# rest Blizzard's and the Demon Hunter's own (the rune's icon joins ICONS last, at the end of this file).
+BASTION_ICON = 'Ability_Rune_InfernalBastion'
+BASTION_MODIFIERS = [('Stoked Aura', 'Banked Coals', 'Searing Skin', 'Spiked Embers', 'Felblade Kindling'),
+                     ('Wide Brand', 'Searing Brand', 'Brand of Ruin', 'Glaive Brand', 'Nova Brand'),
+                     ('Molten Bulwark', 'Cauterize', 'Smoldering Retreat', 'Brandshield', 'Infernal Form')]
+VISUAL_MOLTEN_ARMOR, VISUAL_FIRE_WARD = 7757, 290
+PROC_TAKEN_MELEE = 0x8 | 0x20                       # swings and melee abilities on the Hero
+BASTION_SPELLS = [buff(94831 + slot * 5 + choice, name, BASTION_ICON, '', DURATION_INFINITE,
+                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                  for slot, names in enumerate(BASTION_MODIFIERS) for choice, name in enumerate(names)]
+BASTION_SPELLS += [
+    {**buff(94830, 'Rune of the Infernal Bastion', BASTION_ICON,
+            'While Immolation Aura burns, each melee attack an enemy lands on you, or that you dodge or parry, adds '
+            'an Ember (up to 10). Each Ember: 2% less damage taken. Fiery Brand spends them all to brand its target '
+            'and one more enemy for every 2 Embers: branded enemies deal you 30% less damage and burn.',
+            DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+     'procs': PROC_TAKEN_MELEE},
+    {**buff(94846, 'Embers', 'Spell_Fire_Fire',
+            'Damage taken reduced by 2% for each Ember. Your next Fiery Brand spends them all.', DURATION_20S,
+            {1: aura(AURA_DUMMY, 1, 0)}, stacks=20),
+     'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 20, 'SpellVisual': VISUAL_MOLTEN_ARMOR}},
+    harmful(94847, 'Infernal Brand', 'Ability_DemonHunter_FieryBrand',
+            'Branded: deals the demon hunter 30% less damage, and burns every second.', DURATION_10S,
+            {**aura(AURA_PERIODIC_DUMMY, 1, 0), 'Amplitude': 1000}, FIRE, key='FieryBrand'),
+    strike(94848, 'Infernal Brand', 'Ability_DemonHunter_FieryBrand', FIRE),
+    strike(94849, 'Searing Skin', 'Spell_Fire_Fire', FIRE, VISUAL_FIRE_BLAST),
+    {**absorb(94850, 'Molten Bulwark', 'Spell_Fire_Fire', DURATION_8S)},
+    {**heal(94851, 'Cauterize', 'Spell_Fire_Incinerate', 'The brand sears your wounds shut.')},
+    {**look(94852, 'Infernal Brand', 'Ability_DemonHunter_FieryBrand', 0, TARGET_UNIT_TARGET_ANY),
+     'visual': 'FieryBrand'},
+]
+for _spell in BASTION_SPELLS:
+    if _spell['id'] == 94830:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _spell['id'] == 94850:
+        _spell['set'] = {**_spell['set'], 'SpellVisual': VISUAL_FIRE_WARD}
+    if _spell['id'] in (94848, 94851):              # the brand's seconds and the heal never crit
+        _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    if 'procs' in _spell:
+        _spell['set'] = {**_spell['set'], 'ProcFlags': _spell.pop('procs'), 'ProcChance': 101}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += BASTION_SPELLS
 for _spell in SPELLS:
     if _spell['id'] in (93015, 93065, 93117, 93165, 93166, 93216, 93217, 93219, 93220, 93291,
                         93292):
@@ -4959,3 +5005,5 @@ for _spell in SPEAKER_SPELLS:
 SPELLS += SPEAKER_SPELLS
 BATCH2_PAINTINGS[94650] = SPEAKER_ICON
 ICONS += [SPEAKER_ICON, SERMON_ICON]
+# The Infernal Bastion's painting (its spells: after the Soul Reliquary's), after every earlier icon.
+ICONS += [BASTION_ICON]

@@ -3043,6 +3043,72 @@ EmberforgeRunesArt = {
                 "Feast",
             },
         },
+        [88] = {
+            rgb = { 1, 0.471, 0.157 },
+            hot = { 1, 0.816, 0.706 },
+            ink = { 1, 0.949, 0.918 },
+            muted = { 0.906, 0.682, 0.58 },
+            hue = { 1, 0.604, 0.255 },
+            inner = { 1, 0.906, 0.847 },
+            built = true,
+            core = "While **Immolation Aura** burns, each melee attack on you, dodged or " ..
+                    "parried, adds an **Ember** (**10**, **20 sec**), each **2%** less " ..
+                    "damage taken. **Fiery Brand** spends them all to brand its target and " ..
+                    "**1** more enemy per **2** Embers: **30%** less damage to you and " ..
+                    "**4%** of your attack power as Fire each second per Ember, **10 sec**. " ..
+                    "A brand leaps from the dead.",
+            asks = {
+                "How you gain Embers",
+                "What your brands do",
+                "What spending Embers gives you",
+            },
+            abilities = {
+                "Immolation Aura",
+                "Fifteen",
+                "Searing",
+                "Demon Spikes",
+                "Felblade",
+                "Wider",
+                "Hotter",
+                "Ruin",
+                "Throw Glaive",
+                "Chaos Nova",
+                "Shield",
+                "Heal",
+                "Kept",
+                "Soul Barrier",
+                "Fel Metamorphosis",
+            },
+            texts = {
+                "Immolation Aura lasts 3 sec longer.",
+                "You hold up to 13 Embers instead of 10.",
+                "Each Ember you gain burns the enemy that gave it for 6% of your attack " ..
+                        "power as Fire damage.",
+                "Raising Demon Spikes adds 3 Embers.",
+                "Felblade adds 2 Embers.",
+                "Fiery Brand brands one more enemy for every Ember instead of every 2.",
+                "Your brands burn 50% harder.",
+                "Branded enemies take 10% more damage from you.",
+                "Throw Glaive brands every enemy it hits for 3 sec at your current " ..
+                        "Embers, without spending them.",
+                "Chaos Nova brands every enemy it stuns for 6 sec at your current " ..
+                        "Embers, without spending them.",
+                "Fiery Brand also shields you for 6% of your maximum health for each " ..
+                        "Ember it spends, for 8 sec.",
+                "Fiery Brand also heals you for 4.5% of your maximum health for each " ..
+                        "Ember it spends.",
+                "Fiery Brand keeps 5 of the Embers it spends.",
+                "Soul Barrier absorbs 20% more for each branded enemy within 10 yards " ..
+                        "of you.",
+                "During Fel Metamorphosis, Embers stack up to 20 and each makes you " ..
+                        "take 2.5% less damage.",
+            },
+            slots = {
+                "Kindling",
+                "Brand",
+                "Bastion",
+            },
+        },
         [65] = {
             rgb = { 0.647, 0.373, 0.922 },
             hot = { 0.878, 0.78, 0.973 },
