@@ -22,7 +22,8 @@ namespace
     // client-to-server opcode the client never handles). Sent again by the server as they log in, and whenever the
     // zone or its weather changes: uint8 on, uint8 weather (Suite::WeatherKind), uint8 intensity (0-255), uint32 zone,
     // uint8 fog red, green, blue, how much the haze takes that colour (0-255), its thickness (x the day's haze,
-    // 50 = 1), how low it hangs (yards), its wisps (0-255), indoors (0/1: an instance, under a roof, a cave). src/titan_commands.cpp, EmberforgeExperimental.
+    // 50 = 1), how low it hangs (yards), its wisps (0-255), indoors (0/1: an instance, under a roof,
+    // a cave). src/titan_commands.cpp, EmberforgeExperimental.
     constexpr uint32_t EXPERIMENTAL_OPCODE = 0x513;
     bool g_experimental = false;
     Suite::Weather g_weather;
