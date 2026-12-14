@@ -6570,7 +6570,8 @@ void Spell::EffectCastButtons(SpellEffIndex effIndex)
 
     // Project Emberforge: a Hero has no totem bar to fill these buttons (the client shows it to Shamans only), so an
     // empty one casts their best known totem of its element (the bar's order: Earth, Fire, Water, Air): the highest
-    // rank they know of the first of its defaults they have.
+    // rank they know of the first of its defaults they have (a base a rune's stand-in hides is not had: the
+    // Rising Tide's Tidewell Totem in Healing Stream Totem's place).
     static std::array<std::array<uint32, 3>, 4> const defaultTotems = { {
         { 8075, 8071, 0 },          // Strength of Earth, Stoneskin
         { 3599, 8227, 8190 },       // Searing, Flametongue, Magma
@@ -6585,7 +6586,7 @@ void Spell::EffectCastButtons(SpellEffIndex effIndex)
         {
             uint32 best = 0;
             for (uint32 rank = first; rank; rank = sSpellMgr->GetNextSpellInChain(rank))
-                if (p_caster->HasSpell(rank))
+                if (p_caster->HasActiveSpell(rank))
                     best = rank;
             if (best)
                 return best;

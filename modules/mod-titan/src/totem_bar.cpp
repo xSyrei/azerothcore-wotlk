@@ -36,6 +36,7 @@
 #include "StringConvert.h"
 #include "StringFormat.h"
 #include "Tokenize.h"
+#include "runes.h"
 
 namespace
 {
@@ -59,6 +60,9 @@ namespace
     {
         if (!info || !info->HasAttribute(SPELL_ATTR7_CAN_BE_MULTI_CAST))
             return -1;
+        // A rune's totem in a totem's place (the Rising Tide's Tidewell Totem): the element of the one it stands for.
+        if (uint32 const base = LegendaryRunes::StandsFor(info->Id); base && base != info->GetFirstRankSpell()->Id)
+            return Element(sSpellMgr->GetSpellInfo(base));
         for (SpellEffectInfo const& effect : info->Effects)
         {
             if (effect.Effect != SPELL_EFFECT_SUMMON)
@@ -84,7 +88,7 @@ namespace
         std::array<std::vector<uint32>, ELEMENTS> totems;
         for (auto const& [spellId, spell] : player->GetSpellMap())
         {
-            if (spell->State == PLAYERSPELL_REMOVED)
+            if (spell->State == PLAYERSPELL_REMOVED || !spell->Active)    // a rune's stand-in hides its base
                 continue;
             int32 const element = Element(sSpellMgr->GetSpellInfo(spellId));
             if (element < 0)

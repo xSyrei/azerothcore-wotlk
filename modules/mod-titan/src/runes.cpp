@@ -119,6 +119,7 @@ namespace
     constexpr uint8 RUNE_STORMBOUND_CONDUIT = 23;   // its own doc
     constexpr uint8 RUNE_ECHOING_THUNDER = 24;      // its own doc
     constexpr uint8 RUNE_WELLSPRING = 25;           // its own doc
+    constexpr uint8 RUNE_RISING_TIDE = 87;          // group healing around a totem
     constexpr uint8 RUNE_WANDERING_MIST = 26;       // its own doc
     constexpr uint8 RUNE_CRANES_TEACHINGS = 86;     // the other Mistweaver rune: healing with the fists
     constexpr uint8 RUNE_UNBROKEN_ONSLAUGHT = 28;   // its own doc, and the three after it
@@ -1492,6 +1493,74 @@ namespace
     constexpr int32 UNDERTOW_TICKS = 4, WIDENING_TICKS = 6;
     constexpr uint32 FLOWING_EVERY_MS = 6000, RIPTIDE_SPRING_EVERY_MS = 8000, GUIDED_MS = 8000;
     constexpr uint8 JADE_WEAVES = 2;
+
+    // ---- The Rune of the Rising Tide (87): its spells (94790 on), its modifiers and tuning -------------------------
+    enum TideSpells : uint32
+    {
+        SPELL_RUNE_RISING_TIDE          = 94790,
+        SPELL_TIDE_MODIFIER_FIRST       = 94791,
+        SPELL_TIDEWELL_TOTEM            = 94806,    // the button, in Healing Stream Totem's place
+        SPELL_TIDEWELL                  = 94807,    // on the Hero while it stands: its stacks how full (percent)
+        SPELL_TIDAL_SURGE               = 94808,
+        SPELL_TIDAL_SURGE_RING          = 94809,    // the surge's ring of water, on the totem (look)
+        SPELL_TIDEWELL_COLUMN           = 94810,    // the totem's water column as the Tide rises (look)
+        SPELL_BREAKING_WAVE             = 94811,
+        SPELL_TIDE_UNDERTOW             = 94812,
+        SPELL_TIDAL_SURGE_MANA          = 94813,    // a surge's mana with Mana Tide Totem standing
+        SPELL_SPRING_OF_PLENTY          = 94814,
+        // The Shaman's (first ranks): what the rune plays into.
+        SPELL_HEALING_STREAM_TOTEM      = 5394,
+        SPELL_TIDE_NATURES_SWIFTNESS    = 16188,
+        SPELL_TIDE_TIDAL_FORCE          = 55198,
+        SPELL_TIDE_TIDAL_FORCE_BUFF     = 55166,
+        SPELL_TIDE_EARTHLIVING_WEAPON   = 51730,
+        SPELL_TIDE_EARTHLIVING          = 51945,    // its heal over time
+        SPELL_TIDE_TOTEMIC_RECALL       = 36936,
+        SPELL_TIDE_MANA_TIDE_TOTEM      = 16190,
+        SPELL_TIDE_CLEANSING_TOTEM      = 8170,
+        SPELL_TIDE_WATER_SHIELD         = 52127,
+    };
+    constexpr uint32 NPC_TIDEWELL_TOTEM = 913870;
+
+    // The Rising Tide's modifiers: slot (0 Tide, 1 Surge, 2 Totem) x 5 + choice.
+    enum TideModifier : uint8
+    {
+        MOD_TIDE_DEEP_WELL, MOD_TIDE_OVERFLOW, MOD_TIDE_EARTHEN, MOD_TIDE_SWIFT, MOD_TIDE_LIVING,
+        MOD_TIDE_CRESTING, MOD_TIDE_BREAKING_WAVE, MOD_TIDE_UNDERTOW, MOD_TIDE_RIPTIDE, MOD_TIDE_RECALL,
+        MOD_TIDE_ROOTED, MOD_TIDE_WANDERING, MOD_TIDE_TIDAL_FORCE, MOD_TIDE_CLEANSING, MOD_TIDE_PLENTY,
+    };
+
+    // The Rising Tide's tuning (tools/sim/runes/rising_tide.py). Healing Stream Totem becomes the Tidewell Totem
+    // (20 sec cooldown): it stands 15 sec and heals as the Hero's Healing Stream Totem does (their rank's). 50% of
+    // every heal the Hero casts on an ally within 30 yards of it is stored as Tide, overhealing too (Healing Wave
+    // 100%, an Earth Shield charge 200%), up to 1200% of their spell power. When it fades or is planted again, or
+    // Totemic Recall takes it back, the Tidal Surge splits the Tide among the 6 most injured allies within 30 yards
+    // of it, the most injured healed most (shares 6:5:4:3:2:1). With Mana Tide Totem standing too, every ally the
+    // surge heals regains 2% of their mana. The shares are the code's: rune power triples the surge, the card's
+    // numbers three times these (as the Wellspring's). The design's (25%, 50%, 100%, 600%) left the rune far behind
+    // the other healers in the sim: every share doubled, the most twice that.
+    constexpr float TIDE_SHARE = 0.5f, TIDE_WAVE_SHARE = 1.0f, TIDE_EARTH_SHIELD_SHARE = 2.0f;
+    constexpr float TIDE_MOST_POWER = 12.0f, TIDEWELL_RANGE = 30.0f, TIDEWELL_AHEAD = 2.0f, TIDE_MANA_PCT = 2.0f;
+    constexpr float TIDE_DAMAGE_POWER = 2.0f;       // rune_power.cpp's damage power on Undertow
+    constexpr uint32 TIDEWELL_MS = 15000;
+    constexpr std::size_t TIDE_SURGE_ALLIES = 6;
+    // Its options. Tide: Deep Well (it holds 1800% of spell power), Overflow (overhealing stored at 100% whatever the
+    // heal), Earthen Tide (an Earth Shield charge stores 400%, its bearer near the totem wherever they are), Swift
+    // Tide (Healing Wave after Nature's Swiftness stores three times as much), Living Tide (Earthliving's heals
+    // store 100%). Surge: Cresting Surge (8 allies), Breaking Wave (its overhealing an absorb, 8 sec), Undertow (30%
+    // of what it healed as Nature damage split among the enemies within 10 yards of the totem), Riptide Surge (the 2
+    // most injured it heals get the Hero's Riptide), Tidal Recall (the surge Totemic Recall releases heals 20% more
+    // and takes 10 sec off the Tidewell's cooldown). Totem: Rooted Spring (20 sec), Wandering Spring (it follows 4
+    // yards behind the Hero), Tidal Force Spring (with Tidal Force on the Hero every heal stores twice as much),
+    // Cleansing Spring (the surge takes a poison and a disease off every ally it heals), Spring of Plenty (the Hero
+    // regains 1% of their mana for every ally the surge heals).
+    constexpr float DEEP_WELL_POWER = 18.0f, OVERFLOW_TIDE_SHARE = 1.0f, EARTHEN_TIDE_SHARE = 4.0f;
+    constexpr float SWIFT_TIDE_MORE = 3.0f, LIVING_TIDE_SHARE = 1.0f, TIDE_UNDERTOW_SHARE = 0.3f;
+    constexpr float TIDE_UNDERTOW_RADIUS = 10.0f, TIDAL_RECALL_MORE = 1.2f, TIDAL_FORCE_TIDE = 2.0f;
+    constexpr float TIDEWELL_FOLLOW = 4.0f, PLENTY_PCT = 1.0f;
+    constexpr uint32 ROOTED_SPRING_MS = 20000, SWIFT_TIDE_MS = 2000;
+    constexpr int32 TIDAL_RECALL_CUT_MS = 10000;
+    constexpr std::size_t CRESTING_SURGE_ALLIES = 8, RIPTIDE_SURGE_ALLIES = 2;
 
     // The Wandering Mist's modifiers: slot (0 Mistflow, 1 Technique, 2 Approach) x 5 + choice (its Extended Options:
     // Jade Shelter moved to the third slot, Lingering Mist and Deep Breath gone; the rework: Lingering Mist back in
@@ -4106,6 +4175,9 @@ namespace
             { RUNE_WELLSPRING, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_CHAIN_HEAL }, { SPELL_RIPTIDE } }, SPELL_RUNE_WELLSPRING,
               SPELL_WELLSPRING_MODIFIER_FIRST, MAX_CHOICES },
+            { RUNE_RISING_TIDE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
+              { { SPELL_HEALING_STREAM_TOTEM }, { SPELL_HEALING_WAVE } }, SPELL_RUNE_RISING_TIDE,
+              SPELL_TIDE_MODIFIER_FIRST, MAX_CHOICES },
             { RUNE_WANDERING_MIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_SOOTHING_MIST } }, SPELL_RUNE_WANDERING_MIST, SPELL_MIST_MODIFIER_FIRST,
               MAX_CHOICES },
@@ -4835,6 +4907,19 @@ namespace
                 case MOD_RIPTIDE_SPRING: return { { SPELL_HEALING_WAVE } };
                 default: break;
             }
+        if (rune == RUNE_RISING_TIDE)
+            switch (modifier)
+            {
+                case MOD_TIDE_EARTHEN: return { { SPELL_EARTH_SHIELD } };
+                case MOD_TIDE_SWIFT: return { { SPELL_TIDE_NATURES_SWIFTNESS } };
+                case MOD_TIDE_LIVING: return { { SPELL_TIDE_EARTHLIVING_WEAPON } };
+                case MOD_TIDE_RIPTIDE: return { { SPELL_RIPTIDE } };
+                case MOD_TIDE_RECALL: return { { SPELL_TIDE_TOTEMIC_RECALL } };
+                case MOD_TIDE_TIDAL_FORCE: return { { SPELL_TIDE_TIDAL_FORCE } };
+                case MOD_TIDE_CLEANSING: return { { SPELL_TIDE_CLEANSING_TOTEM } };
+                case MOD_TIDE_PLENTY: return { { SPELL_TIDE_WATER_SHIELD } };
+                default: break;
+            }
         if (rune == RUNE_WANDERING_MIST)
             switch (modifier)
             {
@@ -5166,6 +5251,12 @@ namespace
         uint32 WellRiptideUntil = 0, GuidedUntil = 0, FlowingAt = 0, RiptideSpringAt = 0;
         uint8 WellWoven = 0;
         bool WellWeaving = false;                   // Jade Current: their Chain Heal cast into Soothing Mist now
+        // The Rising Tide: its Tidewell Totem and when it fades (game ms), the Tide it holds (the surge's heal before
+        // rune power), the columns shown (a quarter each), Swift Tide's charge (until).
+        ObjectGuid Tidewell;
+        uint32 TidewellUntil = 0, SwiftTideUntil = 0;
+        float Tide = 0.0f;
+        uint8 TideColumns = 0;
         ObjectGuid MistLast;                        // the last channel's target
         uint32 MistGoneAt = 0;                      // game ms
         uint32 RenewingMistAt = 0, TidalMistAt = 0, ChainOfJadeAt = 0, RollingAt = 0;
@@ -6717,6 +6808,291 @@ namespace
         if (guided && allies.size() > reached)
             WellHeal(player, bearer, allies[reached], amount * GUIDED_SHARE);
         ShowWell(player);
+    }
+
+    // ---- The Rising Tide ---------------------------------------------------------------------------------------
+
+    uint32 KnownRank(Player* player, uint32 firstRank);
+
+    bool HasTideMarker(Unit* unit, uint8 modifier)
+    {
+        return unit && unit->HasAura(SPELL_TIDE_MODIFIER_FIRST + modifier);
+    }
+
+    // Healing Stream Totem's ranks and the aura each rank's totem wears (its heal every 2 sec): the Tidewell wears
+    // the Hero's, so it heals as their Healing Stream Totem would.
+    constexpr std::array<std::pair<uint32, uint32>, 9> HEALING_STREAM_AURAS = { {
+        { 5394, 5672 }, { 6375, 6371 }, { 6377, 6372 }, { 10462, 10460 }, { 10463, 10461 }, { 25567, 25566 },
+        { 58755, 58763 }, { 58756, 58764 }, { 58757, 58765 },
+    } };
+
+    uint32 HealingStreamAura(Player* player)
+    {
+        uint32 rank = KnownRank(player, SPELL_HEALING_STREAM_TOTEM);
+        for (auto const& [totem, aura] : HEALING_STREAM_AURAS)
+            if (totem == rank)
+                return aura;
+        return HEALING_STREAM_AURAS.front().second;
+    }
+
+    // The Hero's Tidewell Totem while it stands, else nullptr.
+    Creature* Tidewell(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!state.Tidewell)
+            return nullptr;
+        Creature* totem = ObjectAccessor::GetCreature(*player, state.Tidewell);
+        if (!totem || !totem->IsAlive() || !totem->IsInMap(player))
+        {
+            state.Tidewell.Clear();
+            return nullptr;
+        }
+        return totem;
+    }
+
+    // The most Tide: 1200% of spell power (Deep Well 1800%).
+    float TideMost(Player* player)
+    {
+        return WellPower(player) * (HasTideMarker(player, MOD_TIDE_DEEP_WELL) ? DEEP_WELL_POWER : TIDE_MOST_POWER);
+    }
+
+    // The Tide on the Hero's Tidewell buff: its amount, and its stacks how full it is in percent (1 at empty: an aura
+    // shows no count below 2). Each quarter it rises, the totem's water column climbs.
+    void ShowTide(Player* player)
+    {
+        State& state = StateOf(player);
+        float full = state.Tide / std::max(1.0f, TideMost(player));
+        if (Aura* buff = player->GetAura(SPELL_TIDEWELL))
+        {
+            buff->SetStackAmount(uint8(std::clamp(int32(full * 100.0f + 0.5f), 1, 100)));
+            if (AuraEffect* effect = buff->GetEffect(EFFECT_0))
+                effect->ChangeAmount(int32(state.Tide));
+        }
+        uint8 columns = uint8(std::clamp(int32(full * 4.0f), 0, 4));
+        if (columns > state.TideColumns)
+            if (Creature* totem = Tidewell(player))
+                totem->CastSpell(totem, SPELL_TIDEWELL_COLUMN, true);
+        state.TideColumns = columns;
+    }
+
+    // The Tidewell gone without a surge (death, a map change, the rune unbound).
+    void ClearTide(Player* player)
+    {
+        State& state = StateOf(player);
+        if (Creature* totem = Tidewell(player))
+            if (TempSummon* summon = totem->ToTempSummon())
+                summon->UnSummon();
+        state.Tidewell.Clear();
+        state.TidewellUntil = state.SwiftTideUntil = 0;
+        state.Tide = 0.0f;
+        state.TideColumns = 0;
+        player->RemoveAurasDueToSpell(SPELL_TIDEWELL);
+    }
+
+    // The surge's own heals and the totem's stream (cast by the totem, not the Hero) never fill it.
+    bool TideOwnHeal(uint32 spellId)
+    {
+        return spellId == SPELL_TIDAL_SURGE;
+    }
+
+    // Mana Tide Totem of the Hero's standing (its water totem).
+    bool ManaTideStands(Player* player)
+    {
+        ObjectGuid guid = player->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER];
+        Creature* totem = guid ? ObjectAccessor::GetCreature(*player, guid) : nullptr;
+        return totem && totem->IsAlive()
+            && totem->GetUInt32Value(UNIT_CREATED_BY_SPELL) == SPELL_TIDE_MANA_TIDE_TOTEM;
+    }
+
+    // A harmful aura of the kind off the ally (Cleansing Spring: a poison, a disease).
+    void CleanseOne(Unit* ally, DispelType type)
+    {
+        for (auto const& [id, application] : ally->GetAppliedAuras())
+            if (!application->IsPositive() && application->GetBase()->GetSpellInfo()->Dispel == uint32(type))
+            {
+                ally->RemoveAura(application, AURA_REMOVE_BY_ENEMY_SPELL);
+                return;
+            }
+    }
+
+    // The Tidal Surge: the Tide split among the 6 most injured allies within 30 yards of the totem (Cresting Surge
+    // 8), the most injured healed most (n:n-1:...:1). Tidal Recall: Totemic Recall's 20% more, and 10 sec off the
+    // Tidewell's cooldown. Then the totem is gone.
+    void TidalSurge(Player* player, bool recalled)
+    {
+        State& state = StateOf(player);
+        Creature* totem = Tidewell(player);
+        float tide = state.Tide;
+        std::vector<Unit*> healed;
+        if (totem && recalled && HasTideMarker(player, MOD_TIDE_RECALL))
+        {
+            tide *= TIDAL_RECALL_MORE;
+            player->ModifySpellCooldown(SPELL_TIDEWELL_TOTEM, -TIDAL_RECALL_CUT_MS);
+        }
+        if (totem && tide > 0.0f)
+        {
+            std::vector<Unit*> allies = InjuredAllies(player, totem, TIDEWELL_RANGE, nullptr);
+            std::size_t most = HasTideMarker(player, MOD_TIDE_CRESTING) ? CRESTING_SURGE_ALLIES : TIDE_SURGE_ALLIES;
+            if (allies.size() > most)
+                allies.resize(most);
+            std::size_t count = allies.size();
+            float weights = float(count * (count + 1)) / 2.0f;
+            bool breaking = HasTideMarker(player, MOD_TIDE_BREAKING_WAVE);
+            bool cleansing = HasTideMarker(player, MOD_TIDE_CLEANSING);
+            bool manaTide = ManaTideStands(player);
+            float landedAll = 0.0f;
+            if (count)
+                totem->CastSpell(totem, SPELL_TIDAL_SURGE_RING, true);
+            for (std::size_t i = 0; i < count; ++i)
+            {
+                Unit* ally = allies[i];
+                float give = tide * float(count - i) / weights;
+                float missing = float(ally->GetMaxHealth() - ally->GetHealth());
+                Mend(player, ally, SPELL_TIDAL_SURGE, give);
+                float landed = float(LegendaryRunes::LandedHeal(SPELL_TIDAL_SURGE));
+                if (landed <= 0.0f)
+                    landed = give;
+                landedAll += landed;
+                if (breaking && landed > missing)
+                    Ward(player, ally, SPELL_BREAKING_WAVE,
+                        (landed - missing) / LegendaryRunes::ShieldPower(player, SPELL_BREAKING_WAVE));
+                if (cleansing)
+                {
+                    CleanseOne(ally, DISPEL_POISON);
+                    CleanseOne(ally, DISPEL_DISEASE);
+                }
+                if (manaTide && ally->getPowerType() == POWER_MANA)
+                    player->EnergizeBySpell(ally, SPELL_TIDAL_SURGE_MANA,
+                        uint32(ally->GetMaxPower(POWER_MANA) * TIDE_MANA_PCT / 100.0f), POWER_MANA);
+                healed.push_back(ally);
+            }
+            if (count && HasTideMarker(player, MOD_TIDE_PLENTY) && player->GetMaxPower(POWER_MANA))
+                player->EnergizeBySpell(player, SPELL_SPRING_OF_PLENTY,
+                    uint32(player->GetMaxPower(POWER_MANA) * PLENTY_PCT / 100.0f * float(count)), POWER_MANA);
+            if (landedAll > 0.0f && HasTideMarker(player, MOD_TIDE_UNDERTOW))
+            {
+                std::vector<Unit*> enemies = EnemiesAround(player, totem, TIDE_UNDERTOW_RADIUS);
+                for (Unit* enemy : enemies)
+                    Strike(player, enemy, SPELL_TIDE_UNDERTOW,
+                        landedAll * TIDE_UNDERTOW_SHARE / float(enemies.size()) / TIDE_DAMAGE_POWER);
+            }
+        }
+        ClearTide(player);
+        // Riptide Surge after the totem is gone (its Riptides fill nothing).
+        if (HasTideMarker(player, MOD_TIDE_RIPTIDE))
+            if (uint32 riptide = KnownRank(player, SPELL_RIPTIDE))
+                for (std::size_t i = 0; i < healed.size() && i < RIPTIDE_SURGE_ALLIES; ++i)
+                    if (healed[i]->IsAlive())
+                        player->CastSpell(healed[i], riptide, true);
+    }
+
+    // The Tidewell Totem cast: the last one surges, a new one stands 2 yards ahead of the Hero (Wandering Spring:
+    // 4 yards behind them, following) for 15 sec (Rooted Spring 20), wearing their Healing Stream Totem's aura.
+    void PlantTide(Player* player)
+    {
+        if (Tidewell(player))
+            TidalSurge(player, false);
+        else
+            ClearTide(player);
+        bool wandering = HasTideMarker(player, MOD_TIDE_WANDERING);
+        uint32 ms = HasTideMarker(player, MOD_TIDE_ROOTED) ? ROOTED_SPRING_MS : TIDEWELL_MS;
+        Position at = player->GetNearPosition(wandering ? TIDEWELL_FOLLOW : TIDEWELL_AHEAD,
+            wandering ? float(M_PI) : 0.0f);
+        // A second longer than it stands: it surges, then goes, by the Hero's tick.
+        TempSummon* totem = player->GetMap()->SummonCreature(NPC_TIDEWELL_TOTEM, at, nullptr, ms + 1000, player,
+            SPELL_TIDEWELL_TOTEM);
+        if (!totem)
+            return;
+        totem->SetOwnerGUID(player->GetGUID());     // the stream's heals and party reach are the Hero's
+        totem->SetCreatorGUID(player->GetGUID());
+        totem->SetFaction(player->GetFaction());
+        totem->SetLevel(player->GetLevel());
+        totem->SetReactState(REACT_PASSIVE);
+        totem->SetUnitFlag(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
+        if (wandering)
+        {
+            totem->SetSpeed(MOVE_RUN, player->GetSpeedRate(MOVE_RUN) * 1.2f);
+            totem->GetMotionMaster()->Clear();
+            totem->GetMotionMaster()->MoveFollow(player, TIDEWELL_FOLLOW, float(M_PI));
+        }
+        totem->CastSpell(totem, HealingStreamAura(player), true);
+        totem->CastSpell(totem, SPELL_TIDEWELL_COLUMN, true);
+        State& state = StateOf(player);
+        state.Tidewell = totem->GetGUID();
+        state.TidewellUntil = Now() + ms;
+        state.Tide = 0.0f;
+        state.TideColumns = 0;
+        player->RemoveAurasDueToSpell(SPELL_TIDEWELL);
+        if (Aura* buff = player->AddAura(SPELL_TIDEWELL, player))
+        {
+            buff->SetMaxDuration(int32(ms));
+            buff->SetDuration(int32(ms));
+        }
+        ShowTide(player);
+    }
+
+    // A heal of the Hero's (heal: as it lands, overhealing included) on an ally within 30 yards of the Tidewell
+    // stores its share as Tide: 50%, Healing Wave 100% (Swift Tide: after Nature's Swiftness three times as much),
+    // an Earth Shield charge 200% (Earthen Tide 400%, its bearer anywhere), Earthliving's with Living Tide 100%.
+    // Overflow: the overhealing at 100% at least. Tidal Force Spring: twice as much with Tidal Force on the Hero.
+    void TideFill(Player* player, Unit* ally, SpellInfo const* spellInfo, uint32 heal)
+    {
+        Creature* totem = Tidewell(player);
+        if (!totem || !heal || TideOwnHeal(spellInfo->Id))
+            return;
+        uint32 first = LegendaryRunes::StandsFor(spellInfo->Id);
+        bool earthen = first == SPELL_EARTH_SHIELD_HEAL && HasTideMarker(player, MOD_TIDE_EARTHEN);
+        if (!earthen && (!ally->IsInMap(totem) || !ally->IsWithinDistInMap(totem, TIDEWELL_RANGE)))
+            return;
+        State& state = StateOf(player);
+        float share = TIDE_SHARE;
+        if (first == SPELL_HEALING_WAVE)
+        {
+            share = TIDE_WAVE_SHARE;
+            if (state.SwiftTideUntil && Now() < state.SwiftTideUntil)
+                share *= SWIFT_TIDE_MORE;
+            state.SwiftTideUntil = 0;
+        }
+        else if (first == SPELL_EARTH_SHIELD_HEAL)
+            share = earthen ? EARTHEN_TIDE_SHARE : TIDE_EARTH_SHIELD_SHARE;
+        else if (first == SPELL_TIDE_EARTHLIVING && HasTideMarker(player, MOD_TIDE_LIVING))
+            share = LIVING_TIDE_SHARE;
+        float room = float(ally->GetMaxHealth() - ally->GetHealth());
+        float healed = std::min(float(heal), room), over = float(heal) - healed;
+        float overShare = HasTideMarker(player, MOD_TIDE_OVERFLOW) ? std::max(share, OVERFLOW_TIDE_SHARE) : share;
+        float more = healed * share + over * overShare;
+        if (HasTideMarker(player, MOD_TIDE_TIDAL_FORCE)
+            && (player->HasAura(SPELL_TIDE_TIDAL_FORCE) || player->HasAura(SPELL_TIDE_TIDAL_FORCE_BUFF)))
+            more *= TIDAL_FORCE_TIDE;
+        state.Tide = std::min(TideMost(player), state.Tide + more);
+        ShowTide(player);
+    }
+
+    // Healing Wave begun with Nature's Swiftness on the Hero (Swift Tide): its heal stores three times as much.
+    void TideBegin(Player* player, uint32 firstRank)
+    {
+        if (firstRank == SPELL_HEALING_WAVE && HasTideMarker(player, MOD_TIDE_SWIFT)
+            && player->HasAura(SPELL_TIDE_NATURES_SWIFTNESS))
+            StateOf(player).SwiftTideUntil = Now() + SWIFT_TIDE_MS;
+    }
+
+    // Each tick of the Hero with a Tidewell: it surges as it fades; gone another way (a map change), no surge.
+    void TideTick(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!state.Tidewell)
+            return;
+        if (!Tidewell(player))
+            ClearTide(player);
+        else if (Now() >= state.TidewellUntil)
+            TidalSurge(player, false);
+    }
+
+    void TeachTide(Player* player, bool bound)
+    {
+        LegendaryRunes::ReplaceAbility(player, SPELL_TIDEWELL_TOTEM, { SPELL_HEALING_STREAM_TOTEM }, bound);
+        if (!bound)
+            ClearTide(player);
     }
 
     // The first effect of any rank of a spell's aura of the caster's on the unit (the Monk's spells have ranks).
@@ -24144,6 +24520,7 @@ namespace
         ClearSpeaker(player);
         ClearCranes(player);
         ClearCoiled(player);
+        ClearTide(player);
     }
 
     // ---- The rune's auras ------------------------------------------------------------------------------------
@@ -24212,6 +24589,7 @@ namespace
         TeachTrueshot(player, trueshot);
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
+        TeachTide(player, player->HasAura(SPELL_RUNE_RISING_TIDE));
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
@@ -24952,7 +25330,7 @@ namespace LegendaryRunes
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 36> STAND_INS = { {
+    constexpr std::array<StandIn, 37> STAND_INS = { {
         { SPELL_TRUESHOT, SPELL_RAPID_FIRE, true }, { SPELL_TRUESHOT_V1, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
         { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
@@ -24975,6 +25353,7 @@ namespace LegendaryRunes
         { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true }, { SPELL_SHADOW_AMBUSH, SPELL_AMBUSH, true },
         { SPELL_PHOENIX_STRIKE, SPELL_FIRE_BLAST, true }, { SPELL_PHOENIX_DASH, SPELL_FIREBALL, true },
         { SPELL_MIND_UNBOUND_CAST, SPELL_EVOCATION, true },
+        { SPELL_TIDEWELL_TOTEM, SPELL_HEALING_STREAM_TOTEM, true },
     } };
 
     uint32 StandsFor(uint32 spellId)
@@ -25007,6 +25386,7 @@ namespace LegendaryRunes
             || firstRank == SPELL_EVOCATION || firstRank == SPELL_ARCANE_BARRAGE || firstRank == SPELL_ARCANE_POWER
             || firstRank == SPELL_BLIZZARD || firstRank == SPELL_ARCTIC_DEEP_FREEZE
             || firstRank == SPELL_ARCTIC_WATER_ELEMENTAL || firstRank == SPELL_COMBUSTION
+            || firstRank == SPELL_HEALING_STREAM_TOTEM
             || firstRank == SPELL_SPEAKER_DRAGONS_BREATH
             || TankRunes::IsReplacedBase(firstRank);
     }
@@ -25162,6 +25542,9 @@ namespace LegendaryRunes
                 break;
             case RUNE_CRANES_TEACHINGS:
                 out.push_back(Worn(player, 1, SPELL_CRANE_TEACHING, float(CraneMost(player))));
+            case RUNE_RISING_TIDE:
+                out.push_back({ 1, std::clamp(state.Tide * 100.0f / std::max(1.0f, TideMost(player)), 0.0f,
+                    100.0f), 100.0f });
                 break;
             case RUNE_DAWNBOUND_CRUSADER:
             {
@@ -25750,6 +26133,43 @@ class spell_titan_rune_chain_heal : public SpellScript
     bool _released = false;
     uint32 _riptide = 0;
     int32 _riptideMs = 0;
+};
+
+// The Rising Tide's Tidewell Totem (cast): the last one surges, a new one stands.
+class spell_titan_rune_tidewell_totem : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_tidewell_totem);
+
+    void Cast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && player->HasAura(SPELL_RUNE_RISING_TIDE))
+            PlantTide(player);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_tidewell_totem::Cast);
+    }
+};
+
+// Totemic Recall with the Rising Tide (cast): the Tidewell Totem comes back too, its surge released at once at
+// full strength (Tidal Recall: 20% more, and 10 sec off its cooldown).
+class spell_titan_rune_totemic_recall : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_totemic_recall);
+
+    void Cast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && StateOf(player).Tidewell)
+            TidalSurge(player, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_totemic_recall::Cast);
+    }
 };
 
 // Soothing Mist's cast: a new channel for the Wellspring's Jade Current (two Chain Heals woven into it).
@@ -26465,6 +26885,7 @@ public:
         TeachTrueshot(player, player->HasAura(SPELL_RUNE_TRUESHOT));
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
+        TeachTide(player, player->HasAura(SPELL_RUNE_RISING_TIDE));
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
@@ -26607,6 +27028,8 @@ public:
             StarTick(player, diff);
         if (player->HasAura(SPELL_RUNE_WELLSPRING))
             WellTick(player);
+        if (StateOf(player).Tidewell)
+            TideTick(player);
         if (player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE) || !StateOf(player).Eventides.empty())
             EventideTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
@@ -26718,6 +27141,10 @@ public:
             && !WellOwnHeal(spellInfo->Id) && player->HasAura(SPELL_RUNE_WELLSPRING) && target == WellBearer(player))
             WellFill(player, target, LegendaryRunes::StandsFor(spellInfo->Id),
                 float(Effective(target, int32(heal))));
+        // The Rising Tide: a heal of the Hero's near their Tidewell Totem stores its share as Tide.
+        if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
+            && StateOf(player).Tidewell && player->HasAura(SPELL_RUNE_RISING_TIDE))
+            TideFill(player, target, spellInfo, heal);
         // Guardian Flare: every ally the Flare heals takes 40% more of the Seraphic Hero's healing.
         if (target && healer && heal && target->HasAura(SPELL_GUARDIAN_FLARE, healer->GetGUID()))
             heal = uint32(float(heal) * GUARDIAN_FLARE_MORE);
@@ -27935,6 +28362,10 @@ class spell_titan_rune_extended_hit : public SpellScript
     {
         if (Player* player = GetCaster()->ToPlayer())
             StrikerBefore(player, GetSpell(), GetExplTargetUnit());
+        // The Rising Tide's Swift Tide: Healing Wave cast with Nature's Swiftness.
+        if (Player* player = GetCaster()->ToPlayer(); player && !GetSpell()->IsTriggered()
+            && player->HasAura(SPELL_RUNE_RISING_TIDE))
+            TideBegin(player, GetSpellInfo()->GetFirstRankSpell()->Id);
     }
 
     // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before, and whether the ally was
@@ -30785,6 +31216,8 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_lightning_shield);
     RegisterSpellScript(spell_titan_rune_thunder_clap);
     RegisterSpellScript(spell_titan_rune_chain_heal);
+    RegisterSpellScript(spell_titan_rune_tidewell_totem);
+    RegisterSpellScript(spell_titan_rune_totemic_recall);
     RegisterSpellScript(spell_titan_rune_soothing_mist_cast);
     RegisterSpellScript(spell_titan_rune_soothing_mist);
     RegisterSpellScript(spell_titan_rune_mist_technique);

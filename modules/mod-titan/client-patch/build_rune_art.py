@@ -84,6 +84,10 @@ RUNES = [
      'Your heals on the tank fill a Wellspring; Chain Heal pours it out.',
      'Chain Heal and Riptide',
      'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10ZM8 14c2 2 6 2 8 0'),
+    (87, (60, 190, 235), 'Restoration · Rising Tide',
+     'Heal near your Tidewell Totem to raise the Tide; it surges onto the group.',
+     'Healing Stream Totem and Healing Wave',
+     'M12 3v12M9 6h6M8 15h8l-1 6H9ZM3 12c2-2 4-2 6 0M15 12c2-2 4-2 6 0'),
     (26, (90, 225, 140), 'Mistweaver · Jade Mist',
      'Every heal you weave into Soothing Mist spills to the next ally.',
      'Soothing Mist',
@@ -594,6 +598,37 @@ BUILT = {
             'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z',
             'M4 12h10M10 8l4 4-4 4M18 5v14',
         ],
+    },
+    87: {
+        'core': '**Healing Stream Totem** becomes the **Tidewell Totem**: **15 sec**, healing as your stream does. '
+                '**150%** of every heal you cast on an ally within **30 yards** of it is stored as **Tide** '
+                '(**Healing Wave 300%**), up to **3600%** of your spell power. As it fades or is planted again, the '
+                '**Tidal Surge** heals the **6** most injured allies near it for the Tide, the lowest most.',
+        'slots': ['Tide', 'Surge', 'Totem'],
+        'asks': ['How the Tide fills', 'What the surge does', 'How the totem stands'],
+        'texts': [
+            'The Tide holds up to 5400% of your spell power.',
+            'Overhealing near the totem is stored at 300%, whatever the heal.',
+            'Each Earth Shield charge that heals stores 1200% instead of 600%, and the ally carrying your Earth '
+            'Shield counts as near the totem wherever they are.',
+            "A Healing Wave cast with Nature's Swiftness stores three times as much.",
+            'Your Earthliving heals store 300% instead of 150%.',
+            'The Tidal Surge reaches up to 8 allies.',
+            "The surge's overhealing on each ally becomes a shield for 8 sec.",
+            '30% of what the surge heals is also dealt as Nature damage, split among the enemies within 10 yards '
+            'of the totem.',
+            'The 2 most injured allies the surge heals also get your Riptide.',
+            "A surge released by Totemic Recall heals 20% more and takes 10 sec off the Tidewell Totem's cooldown.",
+            'The Tidewell Totem stands for 20 sec.',
+            'The Tidewell Totem follows you, 4 yards behind.',
+            'While Tidal Force is on you, every heal stores twice as much.',
+            'Each surge removes one poison and one disease from every ally it heals.',
+            'Each surge restores 1% of your maximum mana for every ally it heals.',
+        ],
+        'abilities': ['5400%', 'Overflow', 'Earth Shield', "Nature's Swiftness", 'Earthliving', '8 allies',
+                      'Shield', 'Undertow', 'Riptide', 'Totemic Recall', '20 sec', 'Follows', 'Tidal Force',
+                      'Cleansing Totem', 'Water Shield'],
+        'icons': [],
     },
     26: {
         'core': 'While you channel **Soothing Mist**, every heal of yours on its target spills over: a **Wandering '

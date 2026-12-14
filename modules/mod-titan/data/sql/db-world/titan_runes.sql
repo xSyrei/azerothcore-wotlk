@@ -113,6 +113,40 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_chain_
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-1064, 'spell_titan_rune_chain_heal');
 
+-- The Rune of the Rising Tide (runes.cpp's Rising Tide section): the Tidewell Totem (a Healing Stream Totem, its
+-- Hero's, larger, out of reach: it wears its Hero's rank of the stream), its button (94806) and Totemic Recall, which
+-- takes it back with its surge. The surge, Breaking Wave and Undertow are the script's amounts.
+SET @TIDEWELL := 913870;
+DELETE FROM `creature_template` WHERE `entry` = @TIDEWELL;
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@TIDEWELL, 0, 0, 0, 0, 0, 'Tidewell Totem', 'Rising Tide', NULL, 0, 1, 80, 0, 35, 0, 1, 1.6, 1, 1, 20,
+    0, 0, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
+    0, '', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` = @TIDEWELL;
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@TIDEWELL, 0, 4587, 1.4, 1, 0);
+
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_tidewell_totem',
+    'spell_titan_rune_totemic_recall');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94806, 'spell_titan_rune_tidewell_totem'),
+(36936, 'spell_titan_rune_totemic_recall');
+
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94808, 94811, 94812);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94808, 0, 0, 0, 0, 'Rising Tide - Tidal Surge'),
+(94811, 0, 0, 0, 0, 'Rising Tide - Breaking Wave'),
+(94812, 0, 0, 0, 0, 'Rising Tide - Undertow');
+
 -- The Rune of the Wandering Mist: Soothing Mist's cast and ticks; Enveloping Mist and Vivify woven into the channel.
 -- Every rank (negative ids: the Monk's spells have ranks, client-patch/patch_ranks.py; the first rank's alone left the
 -- rune doing nothing past level 10).
