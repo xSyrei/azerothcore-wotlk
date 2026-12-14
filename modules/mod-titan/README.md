@@ -784,6 +784,56 @@ utility or a tradeoff) take one pick each, from three.
     replaced erupts for half), Fourth Word, Searing Ground (94674), Kindled Ground; Chain Eruption, Molten Burst,
     Echoing Speech, Bomb Litany, Pillar of Flame (94672-94673); Long Sermon, Dragon Tongue (94675-94676), Fire and
     Brimstone (small Words), Final Word, Sermon of Ash.
+  - **Runes 86-90** (the 86-90 dossiers, 2026-12-14; each its own section in `runes.cpp` beside its sibling rune,
+    its sim in `tools/sim/runes/`). Heal and shield amounts are stored before rune power's tripling
+    (`rune_power.h`), so the cards show three times the constants:
+    - **Crane's Teachings** (86; Healer; Tiger Palm, Blackout Kick and Rising Sun Kick; `cranes_teachings.py`): a
+      Tiger Palm hit gives a Teaching (94766, 4 at most, 20 sec). Blackout Kick spends them: a Teaching Kick
+      (94767, 60% of the kick, the Hero's own damage) for each, and every kick sends a Gust of Mist (94768, look
+      94769) to the most injured ally within 30 yards (225% of spell power, 20% more on the Hero's Renewing Mist).
+      Rising Sun Kick heals every ally with the Hero's Renewing or Enveloping Mist within 40 yards (Rising Mist
+      94770, 150%) and stretches those mists 4 sec (up to twice their length). Thunder Focus Tea adds 4 Teachings
+      to the next kick (94774). Options (markers 94751-94765): Diligent Student, Palm of the Crane (94771),
+      Whirling Lessons, Focused Study, Quickened Lesson (94773); Twin Gusts, Sheltering Gust (94772), Renewing
+      Gust, Font Gust, Crane Wings; Deep Rising, Mist Burst, Jade Rising, Woven Cocoon, Echo of Revival.
+    - **Rising Tide** (87; Healer; Healing Stream Totem and Healing Wave; `rising_tide.py`): Healing Stream Totem
+      becomes the Tidewell Totem (94806, a plain summon 913870 wearing the Hero's Healing Stream Totem rank, 15
+      sec, 20 sec cooldown; on the totem bar in Healing Stream's place, `totem_bar.cpp`). While it stands, heals
+      the Hero casts on allies within 30 yards of it store Tide (150%, Healing Wave 300%, Earth Shield charges
+      600%; overhealing too), up to 3600% of spell power, shown as 94807's stacks in percent. As it fades, is
+      replanted or recalled (Totemic Recall, full strength) the Tidal Surge (94808, ring 94809) splits the Tide
+      among the 6 most injured allies within 30 yards, the lowest getting most. The core's multi-cast Calls skip a
+      concealed base totem (`SpellEffects.cpp`). Options (94791-94805): Deep Well, Overflow, Earthen Tide, Swift
+      Tide, Living Tide; Cresting Surge, Breaking Wave (94811), Undertow (94812), Riptide Surge, Tidal Recall;
+      Rooted Spring, Wandering Spring, Tidal Force Spring, Cleansing Spring, Spring of Plenty (94814).
+    - **Infernal Bastion** (88; Tank; Immolation Aura and Fiery Brand; `infernal_bastion.py`): while Immolation
+      Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20
+      sec, 2% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
+      2 Embers are branded (94847, 10 sec: 30% less damage to the Hero, 4% of attack power an Ember a second as
+      Fire, 94848); a branded enemy dying passes its brand and time left to the nearest unbranded enemy within 10
+      yards (look 94852). Shear on a branded enemy, Demon Spikes parries, Torment and Sigil of Chains feed it.
+      Options (94831-94845): Stoked Aura, Banked Coals (13), Searing Skin (94849), Spiked Embers, Felblade
+      Kindling; Wide Brand, Searing Brand, Brand of Ruin, Glaive Brand (3 sec), Nova Brand; Molten Bulwark
+      (94850), Cauterize (94851), Smoldering Retreat (keeps 5), Brandshield (20% a brand), Infernal Form (Fel
+      Metamorphosis: 20 Embers of 2.5%).
+    - **Coiled Serpent** (89; Ranged; Serpent Sting and Chimera Shot; `coiled_serpent.py`): each Steady Shot hit
+      casts the Hero's own Serpent Sting rank on its target (triggered, free, no periodic reset so it keeps
+      ticking). Sting ticks and Arcane or Steady Shot hits on a stung enemy add Venom (94886, 10 at most, gone
+      with the sting): the Hero's Nature damage 2% stronger there each. Chimera Shot bites (94887: 25% of ranged
+      attack power and 12% a Venom as Nature), keeps 2 and renews the sting; Kill Shot at 6 or more deals 4% more
+      a Venom. Options (94871-94885): Deep Coil, Lingering Venom, Twin Fangs (crit ticks), Scorpid Venom (stand-in
+      94889), Viper Coil; Gaping Fang, Spitting Cobra (94890), Paralytic Fang (94888), Aimed Fang, Silent Fang;
+      Serpent's Mercy (Kill Shot at any health), Shed Skin, Coiled Strike, Rapid Venom (Rapid Fire or 6 sec after
+      a Trueshot volley), Black Venom.
+    - **Raptor Pack** (90; Melee; Raptor Strike and Mongoose Bite; `raptor_pack.py`): Raptor Strike rakes every
+      enemy within 5 yards in front for 50% (94929), each bleeding (Raptor Rend 94927/94928, 15% of attack power
+      over 6 sec) and giving Ferocity (94926, 10 at most, 20 sec). Mongoose Bite spends it: a Raptor (913900, the
+      Hero's guardian, 10 sec, 5 at most) for every 2. Every 1.5 sec each leaps to a bleeding enemy within 15
+      yards and rakes it and every enemy within 4 yards (94930, 16% of attack power), renewing the bleed. With the
+      Wildfire Trapper bound too, Mongoose Bite throws the bombs only below 2 Ferocity. Options (94911-94925):
+      Wide Rake, Deep Rend, Blood Frenzy, Clipped Wings, Monkey Rake; Matriarch (scale 1.6), Long Hunt, Pack
+      Tactics, Raptor Command, Trapped Prey; Feeding Frenzy (94933), Primal Bond, Alpha Leap (94932), Pack Guard,
+      Scent of Blood.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
     Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
     the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1

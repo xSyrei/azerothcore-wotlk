@@ -2,6 +2,25 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-14: Five new Legendary Runes
+
+- **Rune of the Crane's Teachings** (Healer, Monk): heal with your fists. Each Tiger Palm gives a Teaching; Blackout
+  Kick spends them, kicking once more for each, and every kick sends a Gust of Mist to your most injured ally. Rising
+  Sun Kick heals everyone carrying your Renewing or Enveloping Mist and makes those mists last longer.
+- **Rune of the Rising Tide** (Healer, Shaman): Healing Stream Totem becomes the Tidewell Totem. Heals you cast on
+  allies near it fill it with Tide (Healing Wave fills it fastest), and when its time is up the tide comes back as
+  one great surge on the most injured allies around it, the lowest healed most.
+- **Rune of the Infernal Bastion** (Tank, Demon Hunter): while Immolation Aura burns, every blow that lands on you
+  (or that you dodge or parry) stokes an Ember, each cutting the damage you take. Fiery Brand spends them, branding
+  the pack: branded enemies hit you softer and burn, and a brand leaps on when its enemy dies.
+- **Rune of the Coiled Serpent** (Ranged, Hunter): Steady Shot lays your Serpent Sting for you, and the sting builds
+  Venom on its enemy with every tick and shot. Chimera Shot bites with it all at once, and Kill Shot finishes what
+  the serpent started. Needs no pet and no Trueshot, and can be bound beside it.
+- **Rune of the Raptor Pack** (Melee, Hunter): Raptor Strike rakes everything in front of you and leaves it bleeding.
+  Mongoose Bite calls a pack of raptors that leap from one bleeding enemy to the next. Bound with the Wildfire
+  Trapper, Mongoose Bite throws your bombs only while you hold fewer than 2 Ferocity.
+- Each has 15 options, three suggested builds and a tracker bar.
+
 ## 2026-12-14: Fairer Fireforged stats
 
 - **Hit Chance on Firepit gear is a small boost now:** +1% on a piece (+2% on a head, chest or legs near item level
