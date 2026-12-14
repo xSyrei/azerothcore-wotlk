@@ -11,7 +11,9 @@
 //          through it, bloom, and a colour grade (day and night tints, saturation, contrast, vignette).
 // The experimental lighting (a Game Master's .efex) adds what follows the sun: the sun found on screen (SunCells,
 // SunBlocks, SunFind: the brightest sky, eased frame to frame), its shafts through what stands against the sky
-// (Shafts), and in Final the light scattered toward it, warm, a vibrance and a filmic curve.
+// (Shafts), and in Final the light scattered toward it, warm, a vibrance and a filmic curve; and the weather the
+// server reports (with the zone's fog, set as the haze by engine.cpp): wet ground and puddles, settled snow, rain's
+// streaks, lightning, blowing sand.
 
 sampler2D SceneS : register(s0);      // the world as drawn (Bright, Final)
 sampler2D DistanceS : register(s1);   // the eye's distance (view z) in yards, 100000 for the sky
@@ -53,6 +55,10 @@ float4 Glow : register(c33);          // the scene's lamps: light on surfaces, (
 float4 Exp : register(c34);
 float4 ShaftColour : register(c35);   // the shafts' colour (rgb), the filmic curve's amount
 float4 ScatterColour : register(c36); // the sunward light's colour (rgb), how wide it spreads (1: as tuned)
+// The experimental weather (engine.cpp UpdateWeather; the haze's share of it is set by Weatherize): how wet the ground
+// is, how much snow has settled, the rain's streaks, a lightning flash; puddles' strength, snow falling, sandstorm.
+float4 Wx : register(c37);
+float4 WxLook : register(c38);
 float4 Split : register(c32);         // by day: warmth of the highlights, coolness of the shadows, daylight's own
                                       // brightening of the air, the light glowing through the haze
 
@@ -517,6 +523,36 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
         colour *= ao;
     }
 
+    // Experimental weather on the surfaces (the camera known, within 400 yards, fading out toward it). Rain: the
+    // ground darker and richer as it wets, upward faces taking a sheen of the sky at a glancing angle, and puddles
+    // (patches of the flattest ground, in the world, so they stay put) mirroring the sky and the lights, rippling.
+    // Snow: settling on what faces up, in drifts, lit as the surface under it is.
+    float3 skyLight = Haze.rgb * lerp(1.0 + Split.z, Light.w, night);
+    float3 wxShow = 0.0;
+    if (Exp.x > 0.5 && !sky && Projection.w > 0.5 && z < 400.0 && Wx.x + Wx.y > 0.002)
+    {
+        float3 v = ViewRay(uv) * z;
+        float3 nView = Normal(uv, z);
+        float3 n = ToWorld(nView);
+        float3 pos = Eye.xyz + ToWorld(v);
+        float up = saturate(n.z);
+        float near = 1.0 - smoothstep(150.0, 400.0, z);
+        float facing = saturate(dot(nView, -normalize(v)));
+        float fresnel = 0.04 + 0.96 * pow(1.0 - facing, 5.0);
+        float wet = saturate(Wx.x) * near;
+        float lw = dot(colour, kLuma);
+        colour = lerp(colour, max(lerp(lw.xxx, colour, 1.2), 0.0) * 0.68, wet * 0.6);
+        float puddle = smoothstep(0.5, 0.66, Wisps(float3(pos.xy * 0.12, 0.0))) * pow(up, 8.0) * WxLook.x;
+        float rings = Noise(float3(pos.xy * 4.0, Mist.w * 5.0));
+        float sheen = wet * (up * up * 0.22 + puddle * (0.75 + 0.25 * rings)) * saturate(fresnel * 1.6 + 0.15);
+        colour = lerp(colour, skyLight * 0.9 + wide * 1.5, saturate(sheen));
+        float drift = Noise(pos * 0.35) - 0.5;
+        float cover = saturate(Wx.y) * near * smoothstep(0.45, 0.8, up + drift * 0.4);
+        float3 snowLit = float3(0.9, 0.94, 1.0) * saturate(lw * 1.8 + 0.1);
+        colour = lerp(colour, snowLit, cover * 0.85);
+        wxShow = float3(puddle * wet, sheen, cover);
+    }
+
     // The lights' spill: the wide light falls on the ground and walls about each light, in their own colour.
     // What already shines (a lit window, a moonlit roof) takes little more: no glare where the light already is.
     float lift = 1.0 - 0.6 * keep;
@@ -569,6 +605,23 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
     // Bloom.
     colour += bloom * Light.x;
 
+    // Experimental weather in the air: rain's streaks (thin, long, falling, two depths) catching the haze's light,
+    // and a storm's lightning flashing over the sky and, less, the world.
+    if (Exp.x > 0.5)
+    {
+        if (Wx.z > 0.002)
+        {
+            float t = Mist.w;
+            float2 p = pixel + float2(pixel.y * 0.12, 0.0);
+            float near = Noise(float3(p.x * 0.45, p.y * 0.011 - t * 26.0, t * 0.4));
+            float far = Noise(float3(p.x * 0.9 + 31.0, p.y * 0.025 - t * 18.0, t * 0.4 + 5.0));
+            float streak = smoothstep(0.74, 0.92, near) + smoothstep(0.78, 0.93, far) * 0.5;
+            colour += (skyLight * 0.7 + 0.06) * streak * Wx.z * 0.14;
+        }
+        colour += Wx.w * float3(0.85, 0.9, 1.0) * (sky ? 0.55 : 0.18 + haze * 0.4);
+        colour = lerp(colour, hazeLight, WxLook.z * 0.08 * Noise(float3(pixel * 0.6, Mist.w * 40.0)));
+    }
+
     // Experimental: the sun's shafts through the gaps against the sky, by day.
     float3 shafts = 0.0;
     if (Exp.x > 0.5)
@@ -591,6 +644,8 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
             return float4(lit + glow + lamps, 1.0);
         if (Eye.w < 6.5)
             return float4(ao.xxx, 1.0);
+        if (Eye.w > 7.5)
+            return float4(wxShow, 1.0);
         // Experimental: the shafts and the sunward light alone, the sun's place marked.
         float mark = smoothstep(0.012, 0.006, length((uv - sun.xy) * float2(Screen.z, 1.0))) * sun.z;
         return float4(shafts + sunward + float3(mark, 0.0, 0.0), 1.0);

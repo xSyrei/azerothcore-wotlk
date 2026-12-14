@@ -52,11 +52,26 @@ namespace Suite
     };
     Prefs const &Preferences();
     uint32_t PrefsVersion();                // grows each time the player's choices change
+    // With .efex on, the server's word on the zone's fog and the weather (opcode 0x513; suite.cpp).
+    enum WeatherKind : uint8_t { WEATHER_CLEAR = 0, WEATHER_FOG, WEATHER_RAIN, WEATHER_SNOW, WEATHER_SAND,
+                                 WEATHER_STORM };
+    struct Weather
+    {
+        uint8_t kind = WEATHER_CLEAR;
+        float intensity = 0.0f;             // 0-1
+        uint32_t zone = 0;
+        float fog[3] = {1.0f, 1.0f, 1.0f};  // the zone's fog colour
+        float fogTint = 0.0f;               // how much the haze takes it
+        float fogDensity = 1.0f;            // x the day's haze
+        float fogHeight = 25.0f;            // yards over which it thins
+        float fogMist = 0.35f;              // its drifting wisps
+    };
+    Weather const &CurrentWeather();
 }
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.31"
+#define EMBERFORGE_ENGINE_VERSION "0.32"
 
 namespace
 {
@@ -270,6 +285,12 @@ namespace
         float expVibrance = 0.35f, expFilmic = 0.4f, expWarmth = 0.15f, expCoolness = 0.1f;
         float expDayTint[3] = {1.0f, 0.92f, 0.78f};
         float expTint = 0.4f, expMist = 0.35f, expMistSpeed = 0.4f, expGroundFog = 1.3f, expFogFalloff = 0.04f;
+        // With it, the zone's fog (its colour, thickness, how low it hangs, its wisps: the server's table) and the
+        // weather (keys weather_*): each a strength over what the server says (1: as tuned).
+        float zoneFog = 1.0f;                                  // how much the zone's fog replaces the plain haze
+        float wxFog = 1.0f, wxWet = 1.0f, wxPuddles = 1.0f, wxRainStreaks = 0.6f, wxSnowCover = 1.0f,
+              wxSand = 1.0f, wxLightning = 1.0f, wxOvercast = 1.0f;
+        float wxSandColour[3] = {0.84f, 0.64f, 0.42f};
 
         struct Entry
         {
@@ -348,6 +369,12 @@ namespace
                 {"experimental_day_tint_b", &expDayTint[2]}, {"experimental_tint", &expTint},
                 {"experimental_mist", &expMist}, {"experimental_mist_speed", &expMistSpeed},
                 {"experimental_ground_fog", &expGroundFog}, {"experimental_fog_falloff", &expFogFalloff},
+                {"experimental_zone_fog", &zoneFog}, {"weather_fog", &wxFog}, {"weather_wet", &wxWet},
+                {"weather_puddles", &wxPuddles}, {"weather_rain_streaks", &wxRainStreaks},
+                {"weather_snow_cover", &wxSnowCover}, {"weather_sand", &wxSand},
+                {"weather_lightning", &wxLightning}, {"weather_overcast", &wxOvercast},
+                {"weather_sand_r", &wxSandColour[0]}, {"weather_sand_g", &wxSandColour[1]},
+                {"weather_sand_b", &wxSandColour[2]},
             };
             for (const Entry &e : entries)
                 f(e);
@@ -419,7 +446,7 @@ namespace
     constexpr int kVertexConstants = 256, kPixelConstants = 64, kRenderStates = 256, kStages = 8;
     constexpr int kSamplers = 16, kSamplerStates = 14;
     constexpr DWORD kPassStages = 7;                          // the stages an engine pass binds (and puts back)
-    constexpr UINT kPassConstants = 37;                       // the pixel constants it sets (c0-c36)
+    constexpr UINT kPassConstants = 39;                       // the pixel constants it sets (c0-c38)
     constexpr int kLights = 8;                                // point lights a frame (src/atmosphere.hlsl)
     constexpr float kLampGain = 9.0f;                         // the scene's lamps' light, as gathered (calibrated)
     constexpr UINT kWaterConstants = 12, kWaterConstantCount = 18;   // the water shader's c12-c29 (src/water.hlsl)
@@ -1584,6 +1611,138 @@ namespace
             return s;
         }
 
+        // The weather as drawn: what the server says (or the panel's preview), eased so nothing pops: the zone's fog
+        // over a few seconds, the ground wetting over 20 seconds and drying over 90, snow settling over 90 seconds
+        // and melting over 3 minutes. A storm's lightning flashes every 5-18 seconds, a bright pulse and an echo.
+        void UpdateWeather()
+        {
+            double now = Seconds();
+            float dt = m_weatherTime > 0.0 ? static_cast<float>(std::fmin(now - m_weatherTime, 0.5)) : 0.0f;
+            m_weatherTime = now;
+            Suite::Weather w = Suite::CurrentWeather();
+            if (m_wxPreview > 0)
+            {
+                w.kind = static_cast<uint8_t>(m_wxPreview - 1);
+                w.intensity = m_wxPreviewIntensity;
+            }
+            if (m_fogOverride)
+            {
+                for (int i = 0; i < 3; ++i)
+                    w.fog[i] = m_fogOwn.fog[i];
+                w.fogTint = m_fogOwn.fogTint;
+                w.fogDensity = m_fogOwn.fogDensity;
+                w.fogHeight = m_fogOwn.fogHeight;
+                w.fogMist = m_fogOwn.fogMist;
+            }
+            m_wxShown = w;
+            auto ease = [dt](float &value, float target, float riseSeconds, float fallSeconds) {
+                float seconds = target > value ? riseSeconds : fallSeconds;
+                float k = dt <= 0.0f ? 1.0f : 1.0f - std::exp(-dt / std::fmax(seconds, 0.01f));
+                value += (target - value) * k;
+            };
+            float i = std::fmin(std::fmax(w.intensity, 0.0f), 1.0f);
+            bool storm = w.kind == Suite::WEATHER_STORM;
+            float rain = w.kind == Suite::WEATHER_RAIN ? i : storm ? std::fmax(i, 0.7f) : 0.0f;
+            float snow = w.kind == Suite::WEATHER_SNOW ? i : 0.0f;
+            float sand = w.kind == Suite::WEATHER_SAND ? i : 0.0f;
+            float fog = w.kind == Suite::WEATHER_FOG ? std::fmax(i, 0.35f) : 0.0f;
+            ease(m_wxRain, rain, 3.0f, 6.0f);
+            ease(m_wxWet, rain, 20.0f, 90.0f);
+            ease(m_wxSnow, snow, 4.0f, 8.0f);
+            ease(m_wxCover, snow, 90.0f, 180.0f);
+            ease(m_wxSand, sand, 4.0f, 8.0f);
+            ease(m_wxFog, fog, 6.0f, 10.0f);
+            ease(m_wxStorm, storm ? 1.0f : 0.0f, 3.0f, 6.0f);
+            for (int c = 0; c < 3; ++c)
+                ease(m_zone.fog[c], w.fog[c], 3.0f, 3.0f);
+            ease(m_zone.fogTint, w.fogTint, 3.0f, 3.0f);
+            ease(m_zone.fogDensity, w.fogDensity, 3.0f, 3.0f);
+            ease(m_zone.fogHeight, w.fogHeight, 3.0f, 3.0f);
+            ease(m_zone.fogMist, w.fogMist, 3.0f, 3.0f);
+            // Lightning.
+            if (storm && now >= m_nextFlash)
+            {
+                m_flashAt = now;
+                m_nextFlash = now + 5.0 + (std::rand() % 1300) / 100.0;
+            }
+            float t = static_cast<float>(now - m_flashAt);
+            m_flash = 0.0f;
+            if (m_flashAt > 0.0 && t < 1.5f)
+                m_flash = std::exp(-t * 12.0f) + (t > 0.18f ? std::exp(-(t - 0.18f) * 9.0f) * 0.7f : 0.0f);
+            m_flash *= m_wxStorm;
+        }
+
+        // The zone's fog and the weather over the experimental look: the haze's colour (the zone's, kept as bright
+        // as the game's own haze at this hour), thickness, start and height; rain and snow grey and whiten it, a
+        // sandstorm turns it to blowing sand; what overcasts the sky dims the sun's shafts and its warmth.
+        void Weatherize(Settings &s) const
+        {
+            DWORD fog = m_worldFog;
+            float base[3] = {((fog >> 16) & 0xFF) / 255.0f, ((fog >> 8) & 0xFF) / 255.0f, (fog & 0xFF) / 255.0f};
+            if (s.hazeOwn)
+                for (int i = 0; i < 3; ++i)
+                    base[i] = s.hazeColour[i];
+            auto luma = [](const float c[3]) { return c[0] * 0.2126f + c[1] * 0.7152f + c[2] * 0.0722f; };
+            auto lerp = [](float a, float b, float t) { return a + (b - a) * t; };
+            float lum = luma(base);
+            float colour[3];
+            float zone = std::fmin(std::fmax(s.zoneFog, 0.0f), 2.0f);
+            float take = std::fmin(m_zone.fogTint * zone, 1.0f);
+            float zoneLum = std::fmax(luma(m_zone.fog), 0.05f);
+            for (int i = 0; i < 3; ++i)
+                colour[i] = lerp(base[i], m_zone.fog[i] * lum / zoneLum, take);
+            float density = lerp(1.0f, m_zone.fogDensity, std::fmin(zone, 1.0f)) * (zone > 1.0f ? zone : 1.0f);
+            s.dayHazeDensity *= density;
+            s.hazeDensity *= density;
+            float falloff = 1.0f / std::fmax(m_zone.fogHeight, 2.0f);
+            s.dayHazeFalloff = lerp(s.dayHazeFalloff, falloff, std::fmin(zone, 1.0f));
+            s.hazeFalloff = lerp(s.hazeFalloff, falloff, std::fmin(zone, 1.0f));
+            s.mist = lerp(s.mist, m_zone.fogMist, std::fmin(zone, 1.0f));
+            // Fog: thick, close, tall, pale.
+            float f = m_wxFog * s.wxFog;
+            float rain = m_wxRain * s.wxWet;
+            float snow = m_wxSnow * s.wxSnowCover;
+            float sand = m_wxSand * s.wxSand;
+            float grow = 1.0f + 3.0f * f + 1.5f * rain + 2.0f * snow + 5.0f * sand;
+            s.dayHazeDensity *= grow;
+            s.hazeDensity *= grow;
+            float closer = std::fmax(1.0f - 0.85f * f - 0.5f * rain - 0.6f * snow - 0.9f * sand, 0.05f);
+            s.dayHazeStart *= closer;
+            s.hazeStart *= closer;
+            float most = std::fmin(f + sand + rain * 0.5f + snow * 0.6f, 1.0f);
+            s.dayHazeMost = lerp(s.dayHazeMost, 0.98f, most);
+            s.hazeMost = lerp(s.hazeMost, 0.95f, most);
+            float taller = std::fmax(1.0f - 0.6f * f - 0.7f * sand - 0.4f * snow, 0.1f);
+            s.dayHazeFalloff *= taller;
+            s.hazeFalloff *= taller;
+            s.mist = std::fmin(s.mist + 0.3f * f + 0.2f * rain + 0.5f * sand, 1.0f);
+            s.mistSpeed += 6.0f * sand + 1.0f * rain;
+            float grey = luma(colour);
+            const float rainy[3] = {0.85f, 0.9f, 1.0f}, snowy[3] = {0.92f, 0.95f, 1.0f};
+            for (int i = 0; i < 3; ++i)
+            {
+                colour[i] = lerp(colour[i], grey * 1.05f, 0.4f * f);
+                colour[i] = lerp(colour[i], grey * rainy[i], 0.6f * rain);
+                colour[i] = lerp(colour[i], grey * 1.15f * snowy[i], 0.7f * snow);
+                colour[i] = lerp(colour[i], s.wxSandColour[i] * std::fmax(grey, 0.25f) * 1.3f, 0.85f * sand);
+            }
+            s.hazeOwn = true;
+            for (int i = 0; i < 3; ++i)
+                s.hazeColour[i] = colour[i];
+            // Overcast: the sun hidden.
+            float overcast = std::fmin(std::fmax(std::fmax(rain * 0.9f, snow * 0.6f),
+                                                 std::fmax(std::fmax(sand * 0.5f, f * 0.5f), m_wxStorm)), 1.0f)
+                             * s.wxOvercast;
+            overcast = std::fmin(overcast, 1.0f);
+            s.expShafts *= 1.0f - overcast;
+            s.expScatter *= 1.0f - overcast;
+            s.expVibrance *= 1.0f - 0.5f * overcast;
+            s.exposure *= (1.0f - 0.12f * overcast) * (1.0f + 0.05f * snow);
+            s.gradeSaturation *= 1.0f - 0.15f * overcast;
+            s.warmth *= 1.0f - overcast;
+            s.gradeTint *= 1.0f - 0.6f * overcast;
+        }
+
         // The experimental lighting's sun: found on screen as the sky's hottest spot (cells, blocks, one pixel eased
         // with the last frame's), then its shafts at a quarter of the screen. The scene and distances are bound.
         void SunPasses(const Settings &s)
@@ -1621,7 +1780,12 @@ namespace
                 Log("experimental lighting %s", experimental ? "drawn" : "off: the look locked in");
                 m_experimentalShown = experimental;
             }
-            const Settings s = Profile(experimental);
+            Settings s = Profile(experimental);
+            if (experimental)
+            {
+                UpdateWeather();
+                Weatherize(s);
+            }
             // The distances need the near plane: the camera's, the last seen, or the game's usual.
             float nearPlane = m_cameraEver ? m_cameraProjection[2] : 0.2f;
             if (!CopyScene(nearPlane, m_worldMinZ, m_worldMaxZ))
@@ -1741,6 +1905,14 @@ namespace
             }
             constants[35][3] = s.expFilmic;
             constants[36][3] = s.expScatterWidth;
+            constants[37][0] = experimental ? m_wxWet * s.wxWet : 0.0f;
+            constants[37][1] = experimental ? m_wxCover * s.wxSnowCover : 0.0f;
+            constants[37][2] = experimental ? m_wxRain * s.wxRainStreaks : 0.0f;
+            constants[37][3] = experimental ? std::fmin(m_flash * s.wxLightning, 2.0f) : 0.0f;
+            constants[38][0] = s.wxPuddles;
+            constants[38][1] = experimental ? m_wxSnow : 0.0f;
+            constants[38][2] = experimental ? m_wxSand * s.wxSand : 0.0f;
+            constants[38][3] = 0.0f;
             // The scene's lamps: where they shine (a 16th of the screen), then the light they cast (half).
             if (lamps)
             {
@@ -2264,7 +2436,8 @@ namespace
             ImGui::SetNextItemWidth(150);
             if (ImGui::Combo("Show", &show, "Everything\0Bloom alone\0Haze alone\0Night (blue: darkened)\0"
                                              "Lights' spill alone\0Point lights alone\0"
-                                             "Ambient occlusion alone\0Experimental: shafts, sunward light\0"))
+                                             "Ambient occlusion alone\0Experimental: shafts, sunward light\0"
+                                             "Experimental: puddles (red), wet (green), snow (blue)\0"))
                 s.show = static_cast<float>(show);
             ImGui::Checkbox("Compare: the left half untouched", &s.compare);
             ImGui::SeparatorText("Day and night");
@@ -2393,7 +2566,50 @@ namespace
             ImGui::SliderFloat("Ground fog hugs the ground", &s.expFogFalloff, 0.0f, 0.2f, "%.3f per yard");
             ImGui::SliderFloat("Drifting wisps", &s.expMist, 0.0f, 1.0f);
             ImGui::SliderFloat("Wisps' speed", &s.expMistSpeed, 0.0f, 5.0f);
+            WeatherPanel();
             ImGui::PopItemWidth();
+        }
+
+        void WeatherPanel()
+        {
+            Settings &s = m_settings;
+            static const char *const kKinds[] = {"clear", "fog", "rain", "snow", "sandstorm", "storm"};
+            const Suite::Weather &server = Suite::CurrentWeather();
+            ImGui::SeparatorText("The zone's fog");
+            ImGui::Text("Zone %u (the server's table, src/titan_commands.cpp)", server.zone);
+            ImGui::SliderFloat("Zone's fog (1: as tuned)", &s.zoneFog, 0.0f, 2.0f);
+            ImGui::Checkbox("Own fog for this zone (to tune it)", &m_fogOverride);
+            if (m_fogOverride)
+            {
+                ImGui::ColorEdit3("Fog colour", m_fogOwn.fog, ImGuiColorEditFlags_NoInputs);
+                ImGui::SliderFloat("Takes the colour", &m_fogOwn.fogTint, 0.0f, 1.0f);
+                ImGui::SliderFloat("Thickness (x the haze)", &m_fogOwn.fogDensity, 0.0f, 5.0f);
+                ImGui::SliderFloat("Hangs low (yards)", &m_fogOwn.fogHeight, 2.0f, 120.0f);
+                ImGui::SliderFloat("Wisps", &m_fogOwn.fogMist, 0.0f, 1.0f);
+                if (ImGui::Button("Write it to the log"))
+                    Log("zone fog for zone %u: { %u, %.2ff, %.2ff, %.2ff, %.2ff, %.1ff, %.1ff, %.2ff }", server.zone,
+                        server.zone, m_fogOwn.fog[0], m_fogOwn.fog[1], m_fogOwn.fog[2], m_fogOwn.fogTint,
+                        m_fogOwn.fogDensity, m_fogOwn.fogHeight, m_fogOwn.fogMist);
+            }
+            else
+                m_fogOwn = m_zone;
+            ImGui::SeparatorText("Weather");
+            ImGui::Text("The server says: %s at %.0f%%", kKinds[server.kind <= 5 ? server.kind : 0],
+                        server.intensity * 100.0f);
+            ImGui::Combo("Preview", &m_wxPreview, "The server's\0Clear\0Fog\0Rain\0Snow\0Sandstorm\0Storm\0");
+            if (m_wxPreview > 0)
+                ImGui::SliderFloat("Preview's intensity", &m_wxPreviewIntensity, 0.0f, 1.0f);
+            ImGui::Text("Wet %.0f%%, snow settled %.0f%%, fog %.0f%%, sand %.0f%%", m_wxWet * 100.0f,
+                        m_wxCover * 100.0f, m_wxFog * 100.0f, m_wxSand * 100.0f);
+            ImGui::SliderFloat("Fog weather", &s.wxFog, 0.0f, 2.0f);
+            ImGui::SliderFloat("Rain: wet, darker ground", &s.wxWet, 0.0f, 2.0f);
+            ImGui::SliderFloat("Puddles", &s.wxPuddles, 0.0f, 2.0f);
+            ImGui::SliderFloat("Rain streaks", &s.wxRainStreaks, 0.0f, 2.0f);
+            ImGui::SliderFloat("Snow settling", &s.wxSnowCover, 0.0f, 2.0f);
+            ImGui::SliderFloat("Sandstorm", &s.wxSand, 0.0f, 2.0f);
+            ImGui::ColorEdit3("Sand's colour", s.wxSandColour, ImGuiColorEditFlags_NoInputs);
+            ImGui::SliderFloat("Lightning", &s.wxLightning, 0.0f, 2.0f);
+            ImGui::SliderFloat("Clouds hide the sun", &s.wxOvercast, 0.0f, 1.0f);
         }
 
         void WaterPanel()
@@ -2498,6 +2714,14 @@ namespace
         IDirect3DTexture9 *m_sunCells = nullptr, *m_sunBlocks = nullptr, *m_sun[2] = {}, *m_shafts = nullptr;
         int m_sunLast = 0;                                   // which of m_sun holds the last frame's
         double m_sunTime = 0.0;
+        // The weather as drawn (UpdateWeather): eased amounts, the zone's fog eased, the panel's preview and own fog.
+        double m_weatherTime = 0.0, m_flashAt = 0.0, m_nextFlash = 0.0;
+        float m_wxRain = 0.0f, m_wxWet = 0.0f, m_wxSnow = 0.0f, m_wxCover = 0.0f, m_wxSand = 0.0f, m_wxFog = 0.0f,
+              m_wxStorm = 0.0f, m_flash = 0.0f;
+        Suite::Weather m_zone, m_fogOwn, m_wxShown;
+        bool m_fogOverride = false;
+        int m_wxPreview = 0;
+        float m_wxPreviewIntensity = 0.7f;
         bool m_experimentalShown = false;
         UINT m_emitWidth = 1, m_emitHeight = 1;
         static constexpr int kLevels = 5;                    // the light's levels: a half of the screen to a 32nd

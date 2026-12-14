@@ -28,6 +28,12 @@
 #include "GameTime.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include "WorldSessionMgr.h"
+#include "WorldScript.h"
+#include "Weather.h"
+#include "ServerScript.h"
+#include "Opcodes.h"
+#include <mutex>
 #include "AllCommandScript.h"
 #include "CommandScript.h"
 #include "PlayerScript.h"
@@ -35,7 +41,6 @@
 #include <array>
 #include <cctype>
 #include <unordered_map>
-#include <unordered_set>
 #include "DBCStores.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -77,24 +82,220 @@ using namespace Acore::ChatCommands;
 // - .efex [on|off] (emberforgeexperimental; Game Masters): the Emberforge Engine's experimental lighting on your own
 //   client (sun shafts, light scattered toward the sun, low ground fog, a filmic grade), or back to the current look.
 //   Without on/off it flips. The server sends opcode 0x513 (a client-to-server opcode the client never handles; the
-//   engine listens for it: uint8 on). Kept for the account until the server restarts: sent again at each login.
+//   engine listens for it). Kept for the account until the server restarts: sent again at each login.
+//   With it on the engine also gets the zone's fog (its colour, thickness, how low it hangs, its wisps: the table in
+//   EmberforgeExperimental below) and the weather (the zone's, as the game rolls it; fog, rain, snow, sandstorm,
+//   storm), checked every second and sent as either changes. .efex weather <clear|fog|rain|snow|sand|storm> [1-100]
+//   previews a weather on your own client only (the zone's own is untouched; .efex weather zone follows it again).
+//   The packet: uint8 on, uint8 weather (0 clear, 1 fog, 2 rain, 3 snow, 4 sandstorm, 5 storm), uint8 intensity
+//   (0-255), uint32 zone, uint8 fog red, green, blue, uint8 how much the fog takes that colour (0-255), uint8 its
+//   thickness (x the day's haze, 50 = 1), uint8 how low it hangs (yards), uint8 its wisps (0-255).
 
-// The accounts with the experimental lighting on (.efex), sent again as they log in (titan_engine_panel).
+// The accounts with the experimental lighting on (.efex), sent again as they log in (titan_engine_panel), and what
+// each was last sent (titan_engine_weather checks every second).
 namespace EmberforgeExperimental
 {
     static constexpr uint16 SMSG_EMBERFORGE_EXPERIMENTAL = 0x513;
 
-    std::unordered_set<uint32>& Accounts()
+    enum Kind : uint8 { KIND_CLEAR = 0, KIND_FOG, KIND_RAIN, KIND_SNOW, KIND_SAND, KIND_STORM, KIND_ZONE = 255 };
+
+    // A zone's fog: its colour, how much the haze takes it, its thickness (x the day's haze), how low it hangs
+    // (yards: the height over which it thins), its drifting wisps. Lush forests green, swamps teal, deserts sand.
+    struct ZoneFog
     {
-        static std::unordered_set<uint32> accounts;
+        uint32 zone;
+        float r, g, b, tint, density, height, mist;
+    };
+
+    static constexpr ZoneFog kDefaultFog = { 0, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 25.0f, 0.35f };
+
+    static constexpr ZoneFog kZoneFogs[] =
+    {
+        // Eastern Kingdoms
+        { 12, 0.95f, 0.90f, 0.75f, 0.15f, 1.0f, 25.0f, 0.30f },   // Elwynn Forest: warm, light
+        { 40, 0.95f, 0.82f, 0.60f, 0.30f, 0.9f, 30.0f, 0.25f },   // Westfall: golden dust
+        { 44, 0.90f, 0.85f, 0.75f, 0.15f, 1.0f, 25.0f, 0.30f },   // Redridge Mountains
+        { 10, 0.45f, 0.55f, 0.55f, 0.55f, 2.2f, 18.0f, 0.70f },   // Duskwood: grey-green gloom
+        { 33, 0.60f, 0.80f, 0.60f, 0.40f, 1.6f, 20.0f, 0.50f },   // Stranglethorn Vale: humid green
+        { 11, 0.60f, 0.70f, 0.62f, 0.45f, 1.9f, 15.0f, 0.60f },   // Wetlands: grey-green, low
+        { 38, 0.85f, 0.88f, 0.90f, 0.10f, 1.0f, 30.0f, 0.30f },   // Loch Modan
+        { 1, 0.82f, 0.90f, 1.00f, 0.35f, 1.3f, 30.0f, 0.40f },    // Dun Morogh: icy
+        { 3, 0.90f, 0.62f, 0.42f, 0.45f, 1.3f, 35.0f, 0.30f },    // Badlands: red dust
+        { 51, 0.85f, 0.50f, 0.30f, 0.50f, 1.8f, 30.0f, 0.50f },   // Searing Gorge: ash
+        { 46, 0.80f, 0.38f, 0.22f, 0.55f, 2.0f, 30.0f, 0.60f },   // Burning Steppes: smoke and embers
+        { 8, 0.35f, 0.62f, 0.60f, 0.65f, 2.6f, 10.0f, 0.80f },    // Swamp of Sorrows: low teal
+        { 4, 0.85f, 0.45f, 0.30f, 0.50f, 1.6f, 30.0f, 0.40f },    // Blasted Lands
+        { 41, 0.45f, 0.45f, 0.50f, 0.55f, 2.2f, 20.0f, 0.60f },   // Deadwind Pass
+        { 85, 0.60f, 0.68f, 0.50f, 0.50f, 1.8f, 15.0f, 0.60f },   // Tirisfal Glades: sickly
+        { 130, 0.55f, 0.62f, 0.68f, 0.50f, 1.9f, 15.0f, 0.60f },  // Silverpine Forest: blue-grey
+        { 267, 0.85f, 0.90f, 0.85f, 0.15f, 1.1f, 25.0f, 0.30f },  // Hillsbrad Foothills
+        { 36, 0.80f, 0.85f, 0.95f, 0.35f, 1.5f, 25.0f, 0.50f },   // Alterac Mountains
+        { 45, 0.92f, 0.88f, 0.75f, 0.20f, 1.0f, 30.0f, 0.30f },   // Arathi Highlands
+        { 47, 0.70f, 0.85f, 0.70f, 0.30f, 1.3f, 22.0f, 0.45f },   // The Hinterlands
+        { 28, 0.65f, 0.70f, 0.45f, 0.50f, 1.7f, 18.0f, 0.55f },   // Western Plaguelands
+        { 139, 0.60f, 0.62f, 0.45f, 0.55f, 2.0f, 15.0f, 0.60f },  // Eastern Plaguelands
+        { 3430, 1.00f, 0.85f, 0.60f, 0.30f, 1.0f, 30.0f, 0.30f }, // Eversong Woods: golden
+        { 3433, 0.55f, 0.50f, 0.62f, 0.50f, 1.8f, 18.0f, 0.60f }, // Ghostlands
+        { 1519, 0.95f, 0.90f, 0.80f, 0.10f, 0.9f, 30.0f, 0.20f }, // Stormwind City
+        { 1537, 0.95f, 0.75f, 0.50f, 0.20f, 0.8f, 30.0f, 0.10f }, // Ironforge
+        { 1497, 0.50f, 0.70f, 0.45f, 0.45f, 1.5f, 15.0f, 0.50f }, // Undercity
+        { 3487, 1.00f, 0.88f, 0.65f, 0.25f, 0.9f, 30.0f, 0.20f }, // Silvermoon City
+        // Kalimdor
+        { 141, 0.55f, 0.60f, 0.75f, 0.40f, 1.5f, 20.0f, 0.55f },  // Teldrassil
+        { 148, 0.50f, 0.58f, 0.75f, 0.45f, 1.6f, 20.0f, 0.50f },  // Darkshore
+        { 331, 0.42f, 0.65f, 0.50f, 0.55f, 1.9f, 18.0f, 0.60f },  // Ashenvale: deep green
+        { 14, 0.95f, 0.70f, 0.48f, 0.35f, 1.1f, 35.0f, 0.25f },   // Durotar: red dust
+        { 17, 0.95f, 0.80f, 0.55f, 0.30f, 1.0f, 35.0f, 0.25f },   // The Barrens: warm dust
+        { 215, 0.90f, 0.90f, 0.75f, 0.15f, 0.9f, 30.0f, 0.25f },  // Mulgore
+        { 406, 0.75f, 0.75f, 0.70f, 0.30f, 1.3f, 25.0f, 0.40f },  // Stonetalon Mountains
+        { 400, 0.95f, 0.78f, 0.60f, 0.30f, 1.0f, 35.0f, 0.20f },  // Thousand Needles
+        { 405, 0.70f, 0.68f, 0.65f, 0.40f, 1.5f, 25.0f, 0.45f },  // Desolace
+        { 357, 0.50f, 0.75f, 0.55f, 0.50f, 1.8f, 18.0f, 0.60f },  // Feralas: lush green
+        { 15, 0.40f, 0.60f, 0.58f, 0.60f, 2.4f, 12.0f, 0.75f },   // Dustwallow Marsh: low teal
+        { 440, 0.95f, 0.80f, 0.55f, 0.40f, 1.2f, 40.0f, 0.30f },  // Tanaris: sand
+        { 490, 0.62f, 0.82f, 0.55f, 0.55f, 2.2f, 15.0f, 0.70f },  // Un'Goro Crater: steam
+        { 361, 0.45f, 0.65f, 0.35f, 0.60f, 2.2f, 15.0f, 0.70f },  // Felwood: toxic green
+        { 16, 0.80f, 0.65f, 0.75f, 0.30f, 1.3f, 25.0f, 0.40f },   // Azshara
+        { 618, 0.85f, 0.92f, 1.00f, 0.40f, 1.5f, 30.0f, 0.50f },  // Winterspring
+        { 493, 0.60f, 0.60f, 0.85f, 0.40f, 1.4f, 20.0f, 0.50f },  // Moonglade
+        { 1377, 0.90f, 0.75f, 0.45f, 0.50f, 1.6f, 35.0f, 0.45f }, // Silithus
+        { 3524, 0.70f, 0.75f, 0.95f, 0.30f, 1.1f, 25.0f, 0.35f }, // Azuremyst Isle
+        { 3525, 0.85f, 0.50f, 0.55f, 0.45f, 1.4f, 25.0f, 0.45f }, // Bloodmyst Isle
+        { 1637, 1.00f, 0.75f, 0.50f, 0.35f, 1.2f, 40.0f, 0.25f }, // Orgrimmar: warm haze
+        { 1638, 0.95f, 0.88f, 0.72f, 0.15f, 0.9f, 30.0f, 0.20f }, // Thunder Bluff
+        { 1657, 0.60f, 0.68f, 0.82f, 0.35f, 1.3f, 20.0f, 0.45f }, // Darnassus
+        { 3557, 0.80f, 0.80f, 1.00f, 0.20f, 0.9f, 30.0f, 0.20f }, // The Exodar
+    };
+
+    ZoneFog const& FogFor(uint32 zone)
+    {
+        for (ZoneFog const& fog : kZoneFogs)
+            if (fog.zone == zone)
+                return fog;
+        return kDefaultFog;
+    }
+
+    struct Sent
+    {
+        uint8 kind = KIND_ZONE;         // the preview (.efex weather), or KIND_ZONE: the zone's own weather
+        uint8 previewIntensity = 0;
+        uint32 zone = 0;
+        uint8 lastKind = 0, lastIntensity = 0;
+        bool sent = false;
+    };
+
+    std::unordered_map<uint32, Sent>& Accounts()
+    {
+        static std::unordered_map<uint32, Sent> accounts;
         return accounts;
+    }
+
+    uint8 KindOf(WeatherState state)
+    {
+        switch (state)
+        {
+            case WEATHER_STATE_FOG: return KIND_FOG;
+            case WEATHER_STATE_LIGHT_RAIN: case WEATHER_STATE_MEDIUM_RAIN: case WEATHER_STATE_HEAVY_RAIN:
+            case WEATHER_STATE_BLACKRAIN: return KIND_RAIN;
+            case WEATHER_STATE_LIGHT_SNOW: case WEATHER_STATE_MEDIUM_SNOW: case WEATHER_STATE_HEAVY_SNOW:
+            case WEATHER_STATE_BLACKSNOW: return KIND_SNOW;
+            case WEATHER_STATE_LIGHT_SANDSTORM: case WEATHER_STATE_MEDIUM_SANDSTORM:
+            case WEATHER_STATE_HEAVY_SANDSTORM: return KIND_SAND;
+            case WEATHER_STATE_THUNDERS: return KIND_STORM;
+            default: return KIND_CLEAR;
+        }
+    }
+
+    // The weather each account's client was last told (SMSG_WEATHER, seen as it is sent: a zone entered, the game's
+    // rolls, .wchange). Map threads send it, so it is kept under a lock; the world thread reads it each second.
+    std::mutex& WeatherLock()
+    {
+        static std::mutex lock;
+        return lock;
+    }
+
+    std::unordered_map<uint32, std::pair<uint8, uint8>>& SeenWeather()
+    {
+        static std::unordered_map<uint32, std::pair<uint8, uint8>> seen;
+        return seen;
+    }
+
+    void SawWeather(uint32 account, WeatherState state, float grade)
+    {
+        uint8 kind = KindOf(state);
+        uint8 intensity = kind == KIND_CLEAR ? 0 : uint8(std::clamp(grade, 0.0f, 1.0f) * 255.0f);
+        std::lock_guard<std::mutex> guard(WeatherLock());
+        SeenWeather()[account] = { kind, intensity };
+    }
+
+    // The weather the player stands in: the preview, else the zone's as the client was last told.
+    void WeatherOf(uint32 account, Sent const& sent, uint8& kind, uint8& intensity)
+    {
+        kind = KIND_CLEAR;
+        intensity = 0;
+        if (sent.kind != KIND_ZONE)
+        {
+            kind = sent.kind;
+            intensity = sent.previewIntensity;
+            return;
+        }
+        std::lock_guard<std::mutex> guard(WeatherLock());
+        auto it = SeenWeather().find(account);
+        if (it != SeenWeather().end())
+        {
+            kind = it->second.first;
+            intensity = it->second.second;
+        }
+    }
+
+    uint8 Byte(float value, float scale)
+    {
+        return uint8(std::clamp(value * scale, 0.0f, 255.0f) + 0.5f);
     }
 
     void Send(WorldSession* session, bool on)
     {
-        WorldPacket data(SMSG_EMBERFORGE_EXPERIMENTAL, 1);
+        WorldPacket data(SMSG_EMBERFORGE_EXPERIMENTAL, 15);
         data << uint8(on ? 1 : 0);
+        Player* player = session->GetPlayer();
+        auto& accounts = Accounts();
+        auto it = accounts.find(session->GetAccountId());
+        uint8 kind = KIND_CLEAR, intensity = 0;
+        uint32 zone = 0;
+        if (on && player && player->IsInWorld() && it != accounts.end())
+        {
+            WeatherOf(session->GetAccountId(), it->second, kind, intensity);
+            zone = player->GetZoneId();
+            it->second.zone = zone;
+            it->second.lastKind = kind;
+            it->second.lastIntensity = intensity;
+            it->second.sent = true;
+        }
+        ZoneFog const& fog = FogFor(zone);
+        data << uint8(kind) << uint8(intensity) << uint32(zone);
+        data << Byte(fog.r, 255.0f) << Byte(fog.g, 255.0f) << Byte(fog.b, 255.0f) << Byte(fog.tint, 255.0f);
+        data << Byte(fog.density, 50.0f) << Byte(fog.height, 1.0f) << Byte(fog.mist, 255.0f);
         session->SendPacket(&data);
+    }
+
+    // Each second: what changed (the zone, its weather) sent to each account with it on.
+    void Check()
+    {
+        for (auto& [account, sent] : Accounts())
+        {
+            WorldSession* session = sWorldSessionMgr->FindSession(account);
+            Player* player = session ? session->GetPlayer() : nullptr;
+            if (!player || !player->IsInWorld())
+            {
+                sent.sent = false;
+                continue;
+            }
+            uint8 kind = 0, intensity = 0;
+            WeatherOf(account, sent, kind, intensity);
+            bool weatherMoved = kind != sent.lastKind || std::abs(int(intensity) - int(sent.lastIntensity)) > 6;
+            if (!sent.sent || player->GetZoneId() != sent.zone || weatherMoved)
+                Send(session, true);
+        }
     }
 }
 
@@ -105,6 +306,11 @@ public:
 
     ChatCommandTable GetCommands() const override
     {
+        static ChatCommandTable experimentalTable =
+        {
+            { "weather", HandleExperimentalWeather, SEC_GAMEMASTER, Console::No },
+            { "", HandleExperimentalLighting, SEC_GAMEMASTER, Console::No },
+        };
         static ChatCommandTable commandTable =
         {
             { "learnability", HandleLearnAbility, SEC_GAMEMASTER, Console::No },
@@ -119,8 +325,8 @@ public:
             { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
             { "critinfo", HandleCritInfo, SEC_GAMEMASTER, Console::No },
             { "ees", HandleEffectSuite, SEC_ADMINISTRATOR, Console::No },
-            { "efex", HandleExperimentalLighting, SEC_GAMEMASTER, Console::No },
-            { "emberforgeexperimental", HandleExperimentalLighting, SEC_GAMEMASTER, Console::No },
+            { "efex", experimentalTable },
+            { "emberforgeexperimental", experimentalTable },
             { "titandiag", HandleDiag, SEC_PLAYER, Console::No },
         };
         return commandTable;
@@ -480,12 +686,49 @@ public:
         auto& accounts = EmberforgeExperimental::Accounts();
         bool on = enable ? *enable : !accounts.count(session->GetAccountId());
         if (on)
-            accounts.insert(session->GetAccountId());
-        else
-            accounts.erase(session->GetAccountId());
+            accounts.try_emplace(session->GetAccountId());
         EmberforgeExperimental::Send(session, on);
+        if (!on)
+            accounts.erase(session->GetAccountId());
         handler->PSendSysMessage(on ? "Experimental lighting on (needs the Emberforge Engine: Lighting on in the "
-            "launcher). .efex off puts the current look back." : "Experimental lighting off: the current look.");
+            "launcher), with the zone's fog and weather. .efex weather <clear|fog|rain|snow|sand|storm> [1-100] "
+            "previews a weather; .efex off puts the current look back."
+            : "Experimental lighting off: the current look.");
+        return true;
+    }
+
+    // .efex weather <clear|fog|rain|snow|sand|storm|zone> [1-100]: a weather previewed on your own client only.
+    static bool HandleExperimentalWeather(ChatHandler* handler, std::string kind, Optional<uint32> intensity)
+    {
+        using namespace EmberforgeExperimental;
+        static std::pair<char const*, uint8> const kinds[] = {
+            { "clear", KIND_CLEAR }, { "fog", KIND_FOG }, { "rain", KIND_RAIN }, { "snow", KIND_SNOW },
+            { "sand", KIND_SAND }, { "sandstorm", KIND_SAND }, { "storm", KIND_STORM }, { "zone", KIND_ZONE },
+        };
+        WorldSession* session = handler->GetSession();
+        auto& accounts = Accounts();
+        auto it = accounts.find(session->GetAccountId());
+        if (it == accounts.end())
+        {
+            handler->SendSysMessage("Turn the experimental lighting on first (.efex).");
+            return true;
+        }
+        std::transform(kind.begin(), kind.end(), kind.begin(), ::tolower);
+        for (auto const& [name, value] : kinds)
+        {
+            if (kind != name)
+                continue;
+            it->second.kind = value;
+            it->second.previewIntensity = uint8(std::clamp<uint32>(intensity.value_or(70), 1, 100) * 255 / 100);
+            Send(session, true);
+            if (value == KIND_ZONE)
+                handler->SendSysMessage("Experimental weather: the zone's own again.");
+            else
+                handler->PSendSysMessage("Experimental weather preview: {} at {}% (your client only; .efex weather "
+                    "zone follows the zone again).", name, std::clamp<uint32>(intensity.value_or(70), 1, 100));
+            return true;
+        }
+        handler->SendSysMessage("Usage: .efex weather <clear|fog|rain|snow|sand|storm|zone> [1-100]");
         return true;
     }
 
@@ -502,6 +745,43 @@ public:
 // The Emberforge Engine's panel (Home in the game: the looks' sliders) is a Game Master's: as one logs in the server
 // sends opcode 0x519 (a client-to-server opcode the client never handles; the engine listens for it). Players never
 // get it: the engine keeps its looks as locked in, and Home does nothing.
+// What weather each client is told (SMSG_WEATHER: uint32 state, float intensity, uint8 abrupt), for the
+// experimental lighting's weather (EmberforgeExperimental::SawWeather: a pair of bytes per account; only the
+// accounts with .efex on are ever sent it).
+class titan_engine_weather_seen : public ServerScript
+{
+public:
+    titan_engine_weather_seen() : ServerScript("titan_engine_weather_seen", { SERVERHOOK_ON_PACKET_SENT }) { }
+
+    void OnPacketSent(WorldSession* session, WorldPacket const& packet) override
+    {
+        if (!session || packet.GetOpcode() != SMSG_WEATHER || packet.size() < 8)
+            return;
+        uint32 state = packet.read<uint32>(0);
+        float grade = packet.read<float>(4);
+        EmberforgeExperimental::SawWeather(session->GetAccountId(), WeatherState(state), grade);
+    }
+};
+
+// With the experimental lighting on, the zone's fog and weather follow the player (EmberforgeExperimental::Check).
+class titan_engine_weather : public WorldScript
+{
+public:
+    titan_engine_weather() : WorldScript("titan_engine_weather", { WORLDHOOK_ON_UPDATE }) { }
+
+    void OnUpdate(uint32 diff) override
+    {
+        _timer += diff;
+        if (_timer < 1000)
+            return;
+        _timer = 0;
+        EmberforgeExperimental::Check();
+    }
+
+private:
+    uint32 _timer = 0;
+};
+
 class titan_engine_panel : public PlayerScript
 {
 public:
@@ -683,6 +963,8 @@ void AddSC_titan_commands()
 {
     new titan_commandscript();
     new titan_engine_panel();
+    new titan_engine_weather();
+    new titan_engine_weather_seen();
     new titan_engine_prefs();
     new titan_player_teleport();
 }

@@ -715,8 +715,25 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
     screen.
   - **Sunward light**: the haze glows warmer and brighter toward the sun (a scattering phase: backlit dust).
   - **Grade**: vibrance and a filmic S-curve before the shoulder.
-  Its sliders are in the panel's *Experimental lighting (.efex)* section (keys `experimental_*` in
-  `Emberforge.ini`); *Show: Experimental* draws the shafts and sunward light alone, the sun marked red.
+  - **The zone's fog** (engine 0.32): the server sends each zone's fog with the packet (src/titan_commands.cpp,
+    `kZoneFogs`: its colour, how much the haze takes it, its thickness, how low it hangs, its wisps): Ashenvale and
+    Feralas deep green, Swamp of Sorrows and Dustwallow Marsh low and teal, Duskwood grey-green gloom, the deserts
+    sand, Orgrimmar a warm haze; unlisted zones keep the plain haze. The colour is kept as bright as the game's own
+    haze at that hour (night stays dark), and blends over 3 seconds as the zone changes. The panel's *Own fog for
+    this zone* tunes it live and *Write it to the log* writes the table line for it.
+  - **Weather**: the server watches the weather each client is told (`SMSG_WEATHER`: the game's rolls by zone,
+    `.wchange`) and sends it on (checked each second); `.efex weather <clear|fog|rain|snow|sand|storm> [1-100]`
+    previews one on your own client (`.efex weather zone` follows the zone again), as does the panel's *Preview*.
+    The game still draws its own rain and snow; the engine adds the rest. **Fog**: the haze thick, close, tall and
+    pale. **Rain**: the haze greyer and closer, the ground darker and richer as it wets (over 20 seconds; it dries
+    over 90), upward faces taking a sheen of the sky at a glancing angle, puddles on the flattest ground (in the
+    world, so they stay put) mirroring the sky and the lights and rippling, thin falling streaks in two depths.
+    **Snow**: the haze whiter, snow settling on what faces up in drifts (over 90 seconds; it melts over 3
+    minutes). **Sandstorm**: the haze turned to fast blowing sand, close and thick. **Storm**: rain with lightning
+    every 5-18 seconds (a flash and an echo). Clouds dim the sun's shafts, its warmth and the vibrance.
+  Its sliders are in the panel's *Experimental lighting (.efex)* section (keys `experimental_*` and `weather_*` in
+  `Emberforge.ini`); *Show: Experimental* draws the shafts and sunward light alone, the sun marked red, and *Show:
+  puddles, wet, snow* the weather's masks.
 - The shaders are compiled ahead (`src/shaders.h`, committed) by `tools/compile_shaders.sh` with Microsoft's
   `d3dcompiler_47.dll` under Wine (any 64-bit copy, e.g. an Electron app's: Wine's own compiler cannot build shader
   model 3): `D3DCOMPILER=/path/to/d3dcompiler_47.dll sh build.sh`. Without one at hand, the PyQt5-Qt5 Windows wheel carries one

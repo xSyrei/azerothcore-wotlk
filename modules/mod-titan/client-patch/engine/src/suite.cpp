@@ -19,18 +19,42 @@ namespace
     Suite::Prefs g_prefs;
     uint32_t g_prefsVersion = 0;
     // A Game Master's .efex (emberforgeexperimental): the experimental lighting on or off, on opcode 0x513 (a
-    // client-to-server opcode the client never handles): uint8 on. Sent again by the server as they log in.
+    // client-to-server opcode the client never handles). Sent again by the server as they log in, and whenever the
+    // zone or its weather changes: uint8 on, uint8 weather (Suite::WeatherKind), uint8 intensity (0-255), uint32 zone,
+    // uint8 fog red, green, blue, how much the haze takes that colour (0-255), its thickness (x the day's haze,
+    // 50 = 1), how low it hangs (yards), its wisps (0-255). src/titan_commands.cpp, EmberforgeExperimental.
     constexpr uint32_t EXPERIMENTAL_OPCODE = 0x513;
     bool g_experimental = false;
+    Suite::Weather g_weather;
 
     int __cdecl OnExperimental(void * /*param*/, uint32_t /*opcode*/, uint32_t /*time*/, void *message)
     {
         auto get8 = reinterpret_cast<GetU8>(GET_U8);
-        uint8_t on = 0;
+        auto get32 = reinterpret_cast<GetU32>(GET_U32);
+        uint8_t on = 0, kind = 0, intensity = 0, bytes[7] = {};
+        uint32_t zone = 0;
         get8(message, &on);
+        get8(message, &kind);
+        get8(message, &intensity);
+        get32(message, &zone);
+        for (uint8_t &b : bytes)
+            get8(message, &b);
         if ((on != 0) != g_experimental)
             Log("experimental lighting: %s (the server's .efex)", on ? "on" : "off");
         g_experimental = on != 0;
+        Suite::Weather w;
+        w.kind = kind <= Suite::WEATHER_STORM ? kind : Suite::WEATHER_CLEAR;
+        w.intensity = intensity / 255.0f;
+        w.zone = zone;
+        for (int i = 0; i < 3; ++i)
+            w.fog[i] = bytes[i] / 255.0f;
+        w.fogTint = bytes[3] / 255.0f;
+        w.fogDensity = bytes[4] / 50.0f;
+        w.fogHeight = bytes[5] > 0 ? float(bytes[5]) : 25.0f;
+        w.fogMist = bytes[6] / 255.0f;
+        if (on && (w.zone != g_weather.zone || w.kind != g_weather.kind))
+            Log("experimental weather: zone %u, weather %u at %.2f", w.zone, unsigned(w.kind), w.intensity);
+        g_weather = w;
         return 1;
     }
 
@@ -143,6 +167,11 @@ namespace Suite
     bool Experimental()
     {
         return g_experimental && g_gameMaster;
+    }
+
+    Weather const &CurrentWeather()
+    {
+        return g_weather;
     }
 
     bool GameMaster()
