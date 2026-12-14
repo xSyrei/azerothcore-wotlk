@@ -11,6 +11,8 @@ EMBERFORGE_RUNE_PLAN = {
         own = { "Arcane Orb", "Astral Remnant", "Astral Shelter", "Distant Spark", "Fire Blast", "Lightning Bolt", "Moonfire", "Orb Bolt", "Orb Burst", "Orb Pulse", "Orbital Lightning", "Prismatic Lance", "Supernova", "Unstable Orb", "Wandering Star" } },
     ["black covenant"] = { role = "tank", scale = 0.797, amplify = 1.0, kit = 1.0, amplified = {  },
         own = { "Blood Intercession", "Blood Pact", "Blood Reclamation", "Blood Strike", "Covenant Lash", "Earthen Pact", "Frostbound Siphon", "Judgement", "Siphoning Ward", "Soul Siphon" } },
+    ["coiled serpent"] = { role = "damage", scale = 3.6, amplify = 4.4, kit = 1.0, amplified = { "Arcane Shot", "Chimera Shot", "Kill Shot", "Serpent Sting", "Steady Shot" },
+        own = { "Spitting Cobra", "Venom Bite" } },
     ["condemned"] = { role = "damage", scale = 0.666, amplify = 2.0, kit = 1.5, amplified = { "Execute", "Mortal Strike", "Rend", "Slam" },
         own = { "Bladestorm", "Bleeding Sentence", "Cleave", "Grim Resolve", "Heroic Strike", "Sentence" } },
     ["crimson tempo"] = { role = "damage", scale = 0.937, amplify = 0.995, kit = 1.999, amplified = { "Mortal Strike" },

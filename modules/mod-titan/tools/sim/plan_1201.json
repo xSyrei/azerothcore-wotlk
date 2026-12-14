@@ -639,6 +639,22 @@
   "replacements": [],
   "whole_kit": false
  },
+ "Coiled Serpent": {
+  "role": "damage",
+  "rune_scale": 3.6,
+  "amplify": 4.4,
+  "kit_bonus": 1.0,
+  "amplified": [
+   "Arcane Shot",
+   "Chimera Shot",
+   "Chimera Shot (sting)",
+   "Kill Shot",
+   "Serpent Sting",
+   "Steady Shot"
+  ],
+  "replacements": [],
+  "whole_kit": false
+ },
  "Ursoc's Champion": {
   "role": "tank",
   "rune_scale": 0.71,

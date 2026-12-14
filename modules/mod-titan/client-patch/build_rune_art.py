@@ -188,6 +188,10 @@ RUNES = [
      'Steady Shot and Arcane Shot build Aim; Trueshot spends it in one piercing shot.',
      'Aimed Shot, Steady Shot and Arcane Shot',
      'M3 12h18M17 8l4 4-4 4M8 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0'),
+    (89, (120, 210, 90), 'Hunter · Coiled Serpent',
+     'Steady Shot lays your Serpent Sting and Venom builds on its target; Chimera Shot bites with it.',
+     'Serpent Sting, Chimera Shot, Steady Shot and Arcane Shot',
+     'M7 20c-3 0-4-3-1-4l10-3c3-1 3-5 0-6L8 5c-2-1-1-3 1-3h6M15 2l2 1-2 1'),
     (52, (225, 70, 80), 'Holy · Scarlet Benediction',
      'One big heal releases every Echo at once; every fifth, a Crimson Burst.',
      'Holy Shock, Power Word: Shield, Renew and your direct heals',
@@ -2152,6 +2156,38 @@ BUILT.update({
             'Steady Shot',
             'Arcane Shot',
         ],
+        'icons': [],
+    },
+    89: {
+        'core': 'Each **Steady Shot** that hits casts your **Serpent Sting** on its target. The sting\'s ticks and '
+                'your **Arcane Shots** and **Steady Shots** on a stung enemy build **Venom** (**10** at most): your '
+                'Nature damage to it **2%** stronger for each. **Chimera Shot** bites for **25%** of your ranged '
+                'attack power plus **12%** a Venom and leaves **2**; **Kill Shot** at **6** or more deals **4%** '
+                'more a Venom.',
+        'slots': ['Venom', 'Fang', 'Coil'],
+        'asks': ['How your Venom builds', 'What the bite does', 'What Kill Shot and your cooldowns do'],
+        'texts': [
+            'An enemy holds up to 15 Venom instead of 10.',
+            'Chimera Shot leaves 4 Venom instead of 2.',
+            "Your Serpent Sting's ticks can critically strike, and each one that does adds 2 Venom instead of 1.",
+            'Your Serpent Sting and Scorpid Sting can both be on an enemy; while both are, the ticks build Venom '
+            'twice as fast.',
+            'Viper Sting on an enemy with your Serpent Sting adds 3 Venom, and the Serpent Sting stays.',
+            'The bite deals 15% of your ranged attack power for each Venom instead of 12%.',
+            'The bite also hits up to 2 other enemies within 8 yards for 30% of its damage.',
+            'A bite with 8 or more Venom makes the enemy deal 10% less damage for 6 sec.',
+            'Chimera Shot with 10 Venom on the target makes Aimed Shot ready to use again.',
+            'Silencing Shot bites too, at 60% strength, and leaves half the Venom.',
+            'Kill Shot can be used on an enemy with 10 Venom at any health, once every 15 sec.',
+            'When an enemy with 6 or more Venom dies, its Venom and your sting jump to the nearest enemy within '
+            '15 yards.',
+            'Kill Shot on an enemy with 10 Venom deals 25% more and is ready again at once, once for each enemy.',
+            'While Rapid Fire is on (or for 6 sec after each Trueshot), Arcane Shot and Steady Shot add 2 Venom.',
+            'Your Black Arrow\'s ticks add Venom too, and Black Arrow deals 30% more to an enemy with 10 Venom.',
+        ],
+        'abilities': ['Deeper', 'Lingering', 'Twin Fangs', 'Scorpid Sting', 'Viper Sting', 'Gaping', 'Spit',
+                      'Paralytic', 'Aimed Shot', 'Silencing Shot', 'Mercy', 'Shed Skin', 'Coiled Strike',
+                      'Rapid Fire', 'Black Arrow'],
         'icons': [],
     },
     52: {
