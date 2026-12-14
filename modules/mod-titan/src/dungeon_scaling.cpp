@@ -615,7 +615,8 @@ public:
 
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
-        // The test raid's Marrowgar and Onyxia's Lair's Onyxia swing for a set amount (armor still taken off after).
+        // The test raid's Marrowgar and Onyxia's Lair's Onyxia and brood swing for a set amount (armor still
+        // taken off after).
         if (uint32 swing = std::max(FirepitRaid::MeleeSwing(target, attacker),
             OnyxiaRaid::MeleeSwing(target, attacker)))
         {

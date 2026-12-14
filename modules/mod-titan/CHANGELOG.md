@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-14: Onyxia hits harder, her brood is a real threat
+
+- **Onyxia's** swing is about **70% stronger** (5,500 on Normal, 7,400 on Heroic), and her Cleave and Flame Breath
+  hit her tank harder. Fireballs, Tail Sweep, Wing Buffet and Wing Gust, the guards' Blast Nova and the landed
+  phase's eruptions all hit harder too.
+- Her **whelps** have **five times** the health and her **Lair Guards** over **three times**; both now hit for set
+  amounts (a whelp about 1,300, a guard about 3,000) instead of a dungeon whelp's few hundred.
+
 ## 2026-12-13: Fireforged effects toned down, Onyxia's gear up
 
 - The green **Equip** and chance-on-hit effects on Fireforged and Emberforge Cache gear are **a sixth** as strong:

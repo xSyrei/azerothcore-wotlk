@@ -54,10 +54,10 @@
 // and Heroic (its "25 Player" one), each its own weekly lockout. Either lets in up to 40 (MaxPlayers, through the
 // Firepit's InstanceOverride dispatcher); the raid is scaled as a dungeon is (dungeon_scaling.cpp: the Onyxian
 // Warders, whelps and guards at level 60), and Onyxia's health set outright: NORMAL_HEALTH or HEROIC_HEALTH for 10,
-// by the raid's size at the pull (GroupShare: 40 Heroes 3.5 times as much). Her swing is set outright (MELEE_*), her
-// mechanics are shares of each Hero's maximum health (Heroic's HEROIC_SHARE more). Her loot is her own: the stock
-// tables (10184's on Normal, 36538's on Heroic), rolled for by the group, their gear raised to item level 150 and
-// 162 at start-up (titan_onyxia_raid_loot).
+// by the raid's size at the pull (GroupShare: 40 Heroes 3.5 times as much). Her swing and her brood's are set
+// outright (MELEE_*, WHELP_SWING, GUARD_SWING), her mechanics are shares of each Hero's maximum health (Heroic's
+// HEROIC_SHARE more). Her loot is her own: the stock tables (10184's on Normal, 36538's on Heroic), rolled for by
+// the group, their gear raised to item level 150 and 162 at start-up (titan_onyxia_raid_loot).
 // The only way in, for now, is a GM's .fpraid onyxia (StartRaid): the lair stays closed (titan_locked_raids.sql) to
 // all but those it sent (OnyxiaRaid::Destination).
 //
@@ -121,8 +121,10 @@ namespace
     constexpr uint32 FLEX_LEAST = 10, FLEX_MOST = 40;
     constexpr float NORMAL_HEALTH = 95000000.0f, HEROIC_HEALTH = 150000000.0f;    // a raid of 10's
     // Of her health (Normal for 10: a whelp 47,500, a guard 427,500).
-    constexpr float WHELP_SHARE = 0.0005f, GUARD_SHARE = 0.0045f;
-    constexpr float MELEE_NORMAL = 3200.0f, MELEE_HEROIC = 4300.0f, MELEE_SPREAD = 0.1f;
+    constexpr float WHELP_SHARE = 0.0025f, GUARD_SHARE = 0.015f;
+    constexpr float MELEE_NORMAL = 5500.0f, MELEE_HEROIC = 7400.0f, MELEE_SPREAD = 0.1f;
+    // Her brood's swings, set outright as hers (Heroic's HEROIC_ADDS more): a dungeon's whelp hit for a few hundred.
+    constexpr float WHELP_SWING = 1300.0f, GUARD_SWING = 3000.0f;
     constexpr float HEROIC_SHARE = 1.2f, HEROIC_ADDS = 1.25f, BERSERK = 5.0f;
     constexpr uint32 ENRAGE_MS = 600000;
 
@@ -159,28 +161,28 @@ namespace
     constexpr uint32 CLEAVE_EVERY_MS = 7000, FLAME_FIRST_MS = 10000, FLAME_EVERY_MS = 14000, FLAME_MS = 1500;
     constexpr uint32 SWEEP_FIRST_MS = 14000, SWEEP_EVERY_MS = 17000, SWEEP_MS = 1500;
     constexpr uint32 WING_FIRST_MS = 18000, WING_EVERY_MS = 22000, BUFFET_MS = 1500, GUST_MS = 3000;
-    constexpr float CLEAVE_REACH = 10.0f, CLEAVE_TANK = 0.15f, CLEAVE_OTHERS = 0.5f;
-    constexpr float FLAME_REACH = 30.0f, FLAME_TANK = 0.25f, FLAME_OTHERS = 0.9f;
-    constexpr float SWEEP_REACH = 22.0f, SWEEP_SHARE = 0.35f, SWEEP_KNOCK = 25.0f, SWEEP_KNOCK_HEROIC = 32.0f;
-    constexpr float BUFFET_REACH = 20.0f, BUFFET_SHARE = 0.15f, BUFFET_KNOCK = 10.0f;
-    constexpr float GUST_REACH = 26.0f, GUST_SHARE = 0.35f, GUST_KNOCK = 20.0f;
+    constexpr float CLEAVE_REACH = 10.0f, CLEAVE_TANK = 0.25f, CLEAVE_OTHERS = 0.6f;
+    constexpr float FLAME_REACH = 30.0f, FLAME_TANK = 0.4f, FLAME_OTHERS = 0.95f;
+    constexpr float SWEEP_REACH = 22.0f, SWEEP_SHARE = 0.5f, SWEEP_KNOCK = 25.0f, SWEEP_KNOCK_HEROIC = 32.0f;
+    constexpr float BUFFET_REACH = 20.0f, BUFFET_SHARE = 0.25f, BUFFET_KNOCK = 10.0f;
+    constexpr float GUST_REACH = 26.0f, GUST_SHARE = 0.5f, GUST_KNOCK = 20.0f;
     // The guards (Heroic: they stoke clutches).
     constexpr uint32 GUARD_FIRST_MS = 20000, GUARD_EVERY_MS = 40000, AIR_GUARD_FIRST_MS = 25000;
     constexpr uint32 AIR_GUARD_EVERY_MS = 45000, PULLED_MS = 15000, STOKE_AGAIN_MS = 4000, LINGER_MS = 3000;
     constexpr uint32 NOVA_FIRST_MS = 12000, NOVA_EVERY_MS = 18000;
-    constexpr float NOVA_RADIUS = 12.0f, NOVA_SHARE = 0.45f, STOKE_REACH = 6.0f;
+    constexpr float NOVA_RADIUS = 12.0f, NOVA_SHARE = 0.6f, STOKE_REACH = 6.0f;
     // The air.
     constexpr uint32 FIREBALL_EVERY_MS = 4000, FIREBALL_EVERY_HEROIC_MS = 3300;
     constexpr uint32 BREATH_FIRST_MS = 18000, BREATH_EVERY_MS = 35000, BAIT_MS = 7000, BAIT_HEROIC_MS = 8000;
     constexpr uint32 LOCK_MS = 3000, COOL_MS = 6000, DIP_MS = 6000, PACK_FIRST_MS = 6000, PACK_EVERY_MS = 30000;
     constexpr uint32 PACK_EVERY_HEROIC_MS = 25000, OVERLAP_LEAD_MS = 2000, HEROIC_BREATHS = 2;
-    constexpr float FIREBALL_TARGET = 0.3f, FIREBALL_SPLASH = 0.25f, FIREBALL_RADIUS = 8.0f;
-    constexpr float BREATH_SHARE = 1.2f, SCORCHED_SHARE = 0.05f;
+    constexpr float FIREBALL_TARGET = 0.45f, FIREBALL_SPLASH = 0.35f, FIREBALL_RADIUS = 8.0f;
+    constexpr float BREATH_SHARE = 1.2f, SCORCHED_SHARE = 0.07f;
     constexpr float FLY_SPEED = 14.0f, DASH_SPEED = 26.0f, DIP_HEIGHT = 4.0f;
     // The landing.
     constexpr uint32 ROAR_FIRST_MS = 4000, ROAR_EVERY_MS = 25000, FEAR_MS = 3000, FISSURE_AFTER_FEAR_MS = 3000;
     constexpr uint32 LANE_GAP_MS = 2500, NOVA_AFTER_FEAR_MS = 5000;
-    constexpr float FISSURE_RADIUS = 5.0f, FISSURE_SHARE = 0.6f, LANE_ERUPT_SHARE = 0.8f, FISSURE_SPREAD = 32.0f;
+    constexpr float FISSURE_RADIUS = 5.0f, FISSURE_SHARE = 0.75f, LANE_ERUPT_SHARE = 0.9f, FISSURE_SPREAD = 32.0f;
     // The Last Clutch (Heroic, 15%).
     constexpr uint32 LAST_BAIT_MS = 9000;
     constexpr uint8 LAST_PCT = 15;
@@ -496,13 +498,21 @@ namespace OnyxiaRaid
 
     uint32 MeleeSwing(Unit const* target, Unit const* attacker)
     {
-        Creature const* boss = attacker ? attacker->ToCreature() : nullptr;
-        if (!boss || !IsOnyxia(boss) || !IsLair(boss->FindMap()) || !target
-            || !target->GetCharmerOrOwnerPlayerOrPlayerItself())
+        Creature const* enemy = attacker ? attacker->ToCreature() : nullptr;
+        if (!enemy || !IsLair(enemy->FindMap()) || !target || !target->GetCharmerOrOwnerPlayerOrPlayerItself())
             return 0;
-        Map const* map = boss->FindMap();
-        float swing = (IsHeroicLair(map) ? MELEE_HEROIC : MELEE_NORMAL) * (Berserk(map) ? BERSERK : 1.0f)
-            * frand(1.0f - MELEE_SPREAD, 1.0f + MELEE_SPREAD);
+        Map const* map = enemy->FindMap();
+        bool heroic = IsHeroicLair(map);
+        float swing;
+        if (IsOnyxia(enemy))
+            swing = heroic ? MELEE_HEROIC : MELEE_NORMAL;
+        else if (IsWhelp(enemy))
+            swing = WHELP_SWING * (heroic ? HEROIC_ADDS : 1.0f);
+        else if (IsGuard(enemy))
+            swing = GUARD_SWING * (heroic ? HEROIC_ADDS : 1.0f);
+        else
+            return 0;
+        swing *= (Berserk(map) ? BERSERK : 1.0f) * frand(1.0f - MELEE_SPREAD, 1.0f + MELEE_SPREAD);
         return uint32(std::max(1.0f, swing));
     }
 

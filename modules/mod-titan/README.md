@@ -2031,9 +2031,9 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
 - **Scaling:** the lair is scaled as a dungeon is (`dungeon_scaling.cpp`: Warders, whelps and guards at level 60).
   Onyxia's health is set outright (`OnyxiaRaid::FixedHealth`): 95M on Normal, 150M on Heroic for a raid of 10,
   times `(2 + N) / 12` for N Heroes (10 to 40) counted at the pull and locked for the attempt (40 Heroes: 3.5 times
-  as much, 332.5M and 525M). Whelps get 0.05% of her health, Lair Guards 0.45% (a whelp 47,500 and a guard 427,500
-  on Normal for 10; Heroic's adds deal 25% more). Her swing is set outright
-  (`OnyxiaRaid::MeleeSwing`: 3,200 Normal, 4,300 Heroic, 10% spread); every other blow is a share of the struck
+  as much, 332.5M and 525M). Whelps get 0.25% of her health, Lair Guards 1.5% (a whelp 237,500 and a guard 1.43M on
+  Normal for 10). Her swing and her brood's are set outright (`OnyxiaRaid::MeleeSwing`, 10% spread): hers 5,500
+  Normal and 7,400 Heroic, a whelp's 1,300 and a guard's 3,000 (Heroic's 25% more); every other blow is a share of the struck
   Hero's maximum health (Heroic 20% more). Berserk at 10 minutes: everything she and hers deal is 5 times as much
   (`OnyxiaRaid::DamageMultiplier`).
 - **Loot:** her own, rolled for by the group: the stock tables (Normal's on 10184, Heroic's on 36538), and the stock
