@@ -22,7 +22,7 @@ namespace
     // client-to-server opcode the client never handles). Sent again by the server as they log in, and whenever the
     // zone or its weather changes: uint8 on, uint8 weather (Suite::WeatherKind), uint8 intensity (0-255), uint32 zone,
     // uint8 fog red, green, blue, how much the haze takes that colour (0-255), its thickness (x the day's haze,
-    // 50 = 1), how low it hangs (yards), its wisps (0-255). src/titan_commands.cpp, EmberforgeExperimental.
+    // 50 = 1), how low it hangs (yards), its wisps (0-255), indoors (0/1: an instance, under a roof, a cave). src/titan_commands.cpp, EmberforgeExperimental.
     constexpr uint32_t EXPERIMENTAL_OPCODE = 0x513;
     bool g_experimental = false;
     Suite::Weather g_weather;
@@ -31,7 +31,7 @@ namespace
     {
         auto get8 = reinterpret_cast<GetU8>(GET_U8);
         auto get32 = reinterpret_cast<GetU32>(GET_U32);
-        uint8_t on = 0, kind = 0, intensity = 0, bytes[7] = {};
+        uint8_t on = 0, kind = 0, intensity = 0, bytes[8] = {};
         uint32_t zone = 0;
         get8(message, &on);
         get8(message, &kind);
@@ -52,6 +52,9 @@ namespace
         w.fogDensity = bytes[4] / 50.0f;
         w.fogHeight = bytes[5] > 0 ? float(bytes[5]) : 25.0f;
         w.fogMist = bytes[6] / 255.0f;
+        w.indoors = bytes[7] != 0;
+        if (on && w.indoors != g_weather.indoors)
+            Log("experimental lighting: %s", w.indoors ? "indoors" : "outdoors");
         if (on && (w.zone != g_weather.zone || w.kind != g_weather.kind))
             Log("experimental weather: zone %u, weather %u at %.2f", w.zone, unsigned(w.kind), w.intensity);
         g_weather = w;

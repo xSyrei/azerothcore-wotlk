@@ -56,7 +56,8 @@ float4 Exp : register(c34);
 float4 ShaftColour : register(c35);   // the shafts' colour (rgb), the filmic curve's amount
 float4 ScatterColour : register(c36); // the sunward light's colour (rgb), how wide it spreads (1: as tuned)
 // The experimental weather (engine.cpp UpdateWeather; the haze's share of it is set by Weatherize): how wet the ground
-// is, how much snow has settled, the rain's streaks, a lightning flash; puddles' strength, snow falling, sandstorm.
+// is, how much snow has settled, the rain's streaks, a lightning flash; puddles' strength, snow falling, sandstorm,
+// indoors' lift of the dark.
 float4 Wx : register(c37);
 float4 WxLook : register(c38);
 float4 Split : register(c32);         // by day: warmth of the highlights, coolness of the shadows, daylight's own
@@ -687,6 +688,14 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
         float lc = saturate(l0);
         float curved = lerp(lc, lc * lc * (3.0 - 2.0 * lc), ShaftColour.w) + max(l0 - 1.0, 0.0);
         colour *= curved / max(l0, 1e-4);
+        // Indoors: the dark lifted (a gamma on the brightness, hue kept): a dungeon's shadows opened, its lights
+        // kept bright.
+        if (WxLook.w > 0.001)
+        {
+            float li = max(dot(colour, kLuma), 0.0);
+            float lifted = pow(saturate(li), 1.0 / (1.0 + WxLook.w)) + max(li - 1.0, 0.0);
+            colour *= lifted / max(li, 1e-4);
+        }
     }
     float shoulder = Screen.w;
     float3 over = max(colour - shoulder, 0.0);

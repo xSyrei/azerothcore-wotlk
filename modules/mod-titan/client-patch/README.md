@@ -734,8 +734,14 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
     **Snow**: the haze whiter, snow settling on what faces up in drifts (over 90 seconds; it melts over 3
     minutes). **Sandstorm**: the haze turned to fast blowing sand, close and thick. **Storm**: rain with lightning
     every 5-18 seconds (a flash and an echo). Clouds dim the sun's shafts, its warmth and the vibrance.
+  - **Indoors** (engine 0.34): the engine reads night from the game's haze colour, and a dungeon's or a cave's haze
+    is dark (Blackrock Mountain's near black), so dungeons were darkened as deep night on top of their own dark.
+    The server now also sends whether the player is indoors (an instance, or under a roof or in a cave:
+    `WorldObject::IsOutdoors`), and indoors the night's darkening is off, the haze thinner (*Haze indoors*), no
+    wisps or sun, the exposure a little up and the dark lifted (*Lift the dark*: a curve on the brightness that
+    opens the shadows and keeps the lights), eased over a second. Keys `indoor_*`.
   Its sliders are in the panel's *Experimental lighting (.efex)* section (keys `experimental_*` and `weather_*` in
-  `Emberforge.ini`); *Show: Experimental* draws the shafts and sunward light alone, the sun marked red, and *Show:
+  `Emberforge.ini`; `indoor_*` too); *Show: Experimental* draws the shafts and sunward light alone, the sun marked red, and *Show:
   puddles, wet, snow* the weather's masks.
 - The shaders are compiled ahead (`src/shaders.h`, committed) by `tools/compile_shaders.sh` with Microsoft's
   `d3dcompiler_47.dll` under Wine (any 64-bit copy, e.g. an Electron app's: Wine's own compiler cannot build shader

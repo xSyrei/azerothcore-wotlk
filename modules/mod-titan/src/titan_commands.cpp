@@ -89,7 +89,9 @@ using namespace Acore::ChatCommands;
 //   previews a weather on your own client only (the zone's own is untouched; .efex weather zone follows it again).
 //   The packet: uint8 on, uint8 weather (0 clear, 1 fog, 2 rain, 3 snow, 4 sandstorm, 5 storm), uint8 intensity
 //   (0-255), uint32 zone, uint8 fog red, green, blue, uint8 how much the fog takes that colour (0-255), uint8 its
-//   thickness (x the day's haze, 50 = 1), uint8 how low it hangs (yards), uint8 its wisps (0-255).
+//   thickness (x the day's haze, 50 = 1), uint8 how low it hangs (yards), uint8 its wisps (0-255), uint8 indoors
+//   (in an instance, or under a roof or in a cave: WorldObject::IsOutdoors; the engine then stops reading the dark
+//   haze of a dungeon as night and lifts the dark).
 
 // The accounts with the experimental lighting on (.efex), sent again as they log in (titan_engine_panel), and what
 // each was last sent (titan_engine_weather checks every second).
@@ -181,6 +183,7 @@ namespace EmberforgeExperimental
         uint8 previewIntensity = 0;
         uint32 zone = 0;
         uint8 lastKind = 0, lastIntensity = 0;
+        bool indoors = false;
         bool sent = false;
     };
 
@@ -248,6 +251,11 @@ namespace EmberforgeExperimental
         }
     }
 
+    bool Indoors(Player* player)
+    {
+        return player->GetMap()->Instanceable() || !player->IsOutdoors();
+    }
+
     uint8 Byte(float value, float scale)
     {
         return uint8(std::clamp(value * scale, 0.0f, 255.0f) + 0.5f);
@@ -255,7 +263,7 @@ namespace EmberforgeExperimental
 
     void Send(WorldSession* session, bool on)
     {
-        WorldPacket data(SMSG_EMBERFORGE_EXPERIMENTAL, 15);
+        WorldPacket data(SMSG_EMBERFORGE_EXPERIMENTAL, 16);
         data << uint8(on ? 1 : 0);
         Player* player = session->GetPlayer();
         auto& accounts = Accounts();
@@ -269,12 +277,14 @@ namespace EmberforgeExperimental
             it->second.zone = zone;
             it->second.lastKind = kind;
             it->second.lastIntensity = intensity;
+            it->second.indoors = Indoors(player);
             it->second.sent = true;
         }
         ZoneFog const& fog = FogFor(zone);
         data << uint8(kind) << uint8(intensity) << uint32(zone);
         data << Byte(fog.r, 255.0f) << Byte(fog.g, 255.0f) << Byte(fog.b, 255.0f) << Byte(fog.tint, 255.0f);
         data << Byte(fog.density, 50.0f) << Byte(fog.height, 1.0f) << Byte(fog.mist, 255.0f);
+        data << uint8(on && player && player->IsInWorld() && Indoors(player) ? 1 : 0);
         session->SendPacket(&data);
     }
 
@@ -293,7 +303,7 @@ namespace EmberforgeExperimental
             uint8 kind = 0, intensity = 0;
             WeatherOf(account, sent, kind, intensity);
             bool weatherMoved = kind != sent.lastKind || std::abs(int(intensity) - int(sent.lastIntensity)) > 6;
-            if (!sent.sent || player->GetZoneId() != sent.zone || weatherMoved)
+            if (!sent.sent || player->GetZoneId() != sent.zone || weatherMoved || Indoors(player) != sent.indoors)
                 Send(session, true);
         }
     }

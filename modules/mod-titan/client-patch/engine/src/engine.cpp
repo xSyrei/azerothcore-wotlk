@@ -65,13 +65,14 @@ namespace Suite
         float fogDensity = 1.0f;            // x the day's haze
         float fogHeight = 25.0f;            // yards over which it thins
         float fogMist = 0.35f;              // its drifting wisps
+        bool indoors = false;               // an instance, under a roof, a cave: no night from the haze
     };
     Weather const &CurrentWeather();
 }
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.33"
+#define EMBERFORGE_ENGINE_VERSION "0.34"
 
 namespace
 {
@@ -291,6 +292,10 @@ namespace
         float wxFog = 1.0f, wxWet = 1.0f, wxPuddles = 1.0f, wxRainStreaks = 0.6f, wxSnowCover = 1.0f,
               wxSand = 1.0f, wxLightning = 1.0f, wxOvercast = 1.0f;
         float wxSandColour[3] = {0.84f, 0.64f, 0.42f};
+        // Indoors (dungeons, caves, under a roof; the server says): the game's dark haze there is no night, so the
+        // night's darkening is off, the haze thinner, and the dark lifted (a curve on the brightness: the shadows
+        // opened, the lights kept).
+        float indoorLift = 0.4f, indoorHaze = 0.3f, indoorExposure = 1.1f;
 
         struct Entry
         {
@@ -374,7 +379,8 @@ namespace
                 {"weather_snow_cover", &wxSnowCover}, {"weather_sand", &wxSand},
                 {"weather_lightning", &wxLightning}, {"weather_overcast", &wxOvercast},
                 {"weather_sand_r", &wxSandColour[0]}, {"weather_sand_g", &wxSandColour[1]},
-                {"weather_sand_b", &wxSandColour[2]},
+                {"weather_sand_b", &wxSandColour[2]}, {"indoor_lift", &indoorLift},
+                {"indoor_haze", &indoorHaze}, {"indoor_exposure", &indoorExposure},
             };
             for (const Entry &e : entries)
                 f(e);
@@ -1710,6 +1716,7 @@ namespace
             ease(m_wxSand, sand, 4.0f, 8.0f);
             ease(m_wxFog, fog, 6.0f, 10.0f);
             ease(m_wxStorm, storm ? 1.0f : 0.0f, 3.0f, 6.0f);
+            ease(m_indoor, w.indoors ? 1.0f : 0.0f, 1.0f, 1.5f);
             for (int c = 0; c < 3; ++c)
                 ease(m_zone.fog[c], w.fog[c], 3.0f, 3.0f);
             ease(m_zone.fogTint, w.fogTint, 3.0f, 3.0f);
@@ -1798,6 +1805,16 @@ namespace
             s.gradeSaturation *= 1.0f - 0.15f * overcast;
             s.warmth *= 1.0f - overcast;
             s.gradeTint *= 1.0f - 0.6f * overcast;
+            // Indoors: thinner haze, no wisps, no sun, a little brighter, the vignette lighter.
+            float in = m_indoor;
+            float thin = lerp(1.0f, s.indoorHaze, in);
+            s.dayHazeDensity *= thin;
+            s.hazeDensity *= thin;
+            s.mist *= 1.0f - in;
+            s.expShafts *= 1.0f - in;
+            s.expScatter *= 1.0f - in;
+            s.exposure *= lerp(1.0f, s.indoorExposure, in);
+            s.vignette *= 1.0f - 0.5f * in;
         }
 
         // The experimental lighting's sun: found on screen as the sky's hottest spot (cells, blocks, one pixel eased
@@ -1847,7 +1864,8 @@ namespace
             float nearPlane = m_cameraEver ? m_cameraProjection[2] : 0.2f;
             if (!CopyScene(nearPlane, m_worldMinZ, m_worldMaxZ))
                 return;
-            const float night = m_night;
+            // Indoors the game's dark haze is no night (experimental).
+            const float night = experimental ? m_night * (1.0f - m_indoor) : m_night;
             PassState();
             // The light in the scene, at half the screen.
             float threshold = s.bloomThreshold + (s.bloomNightThreshold - s.bloomThreshold) * night;
@@ -1969,7 +1987,7 @@ namespace
             constants[38][0] = s.wxPuddles;
             constants[38][1] = experimental ? m_wxSnow : 0.0f;
             constants[38][2] = experimental ? m_wxSand * s.wxSand : 0.0f;
-            constants[38][3] = 0.0f;
+            constants[38][3] = experimental ? m_indoor * s.indoorLift : 0.0f;
             // The scene's lamps: where they shine (a 16th of the screen), then the light they cast (half).
             if (lamps)
             {
@@ -2651,6 +2669,11 @@ namespace
             }
             else
                 m_fogOwn = m_zone;
+            ImGui::SeparatorText("Indoors");
+            ImGui::Text("Now: %s (%.0f%%)", server.indoors ? "indoors" : "outdoors", m_indoor * 100.0f);
+            ImGui::SliderFloat("Lift the dark", &s.indoorLift, 0.0f, 1.5f);
+            ImGui::SliderFloat("Haze indoors (x)", &s.indoorHaze, 0.0f, 1.0f);
+            ImGui::SliderFloat("Exposure indoors", &s.indoorExposure, 0.5f, 2.0f);
             ImGui::SeparatorText("Weather");
             ImGui::Text("The server says: %s at %.0f%%", kKinds[server.kind <= 5 ? server.kind : 0],
                         server.intensity * 100.0f);
@@ -2775,7 +2798,7 @@ namespace
         // The weather as drawn (UpdateWeather): eased amounts, the zone's fog eased, the panel's preview and own fog.
         double m_weatherTime = 0.0, m_flashAt = 0.0, m_nextFlash = 0.0;
         float m_wxRain = 0.0f, m_wxWet = 0.0f, m_wxSnow = 0.0f, m_wxCover = 0.0f, m_wxSand = 0.0f, m_wxFog = 0.0f,
-              m_wxStorm = 0.0f, m_flash = 0.0f;
+              m_wxStorm = 0.0f, m_flash = 0.0f, m_indoor = 0.0f;
         Suite::Weather m_zone, m_fogOwn, m_wxShown;
         bool m_fogOverride = false;
         int m_wxPreview = 0;
