@@ -49,11 +49,11 @@ CHIMERA_STING = 0.4
 TRUESHOT_COOLDOWN = 20.0
 ARROW_WEAPON, ARROW_RAP, AIM_MORE = 0.5, 0.35, 0.15
 AIM_MOST, ARROWS_MOST, AIM_SECONDS, STEADY_COOLDOWN_CUT = 5, 5, 20.0, 1.0
+ARCANE_ARROWS, STEADY_CRIT_ARROWS = 3, 2     # no boost (Snap Shot: the held Aim's)
 PAYLOAD_RAP = 0.3
 # Slot 1 (the shot).
 STEADY_HAND_MORE = 0.25
 FOCUSED_AIM_MOST = 8
-SNAP_SHOT_ARROW = 0.5
 RAPID_RELOAD_CUT = 2.0
 ARCANE_INFUSION_AIM = 3
 # Slot 2 (the arrows).
@@ -101,6 +101,15 @@ def simulate(sim, picks):
     def load(boost):
         if len(st['arrows']) < arrows_most:
             st['arrows'].append(boost)
+        elif min(st['arrows']) < boost:
+            st['arrows'][st['arrows'].index(min(st['arrows']))] = boost
+
+    def quick_arrows(sim, n):
+        boost = 1.0
+        if pick(0, 'Snap Shot'):
+            boost += (STEADY_HAND_MORE if pick(0, 'Steady Hand') else AIM_MORE) * held(sim)
+        for _ in range(n):
+            load(boost)
 
     sting_tick = D.effect(SERPENT, 0) + SERPENT_TICK_RAP * rap
 
@@ -126,10 +135,9 @@ def simulate(sim, picks):
         sim.hit('Arcane Shot', spent_on('Arcane Shot', D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * rap),
                 'arcane', 'ranged')
         if rune:
+            quick_arrows(sim, ARCANE_ARROWS)
             aim(sim, 1 + (FOLLOW_UP_AIM if st['follow_aim'] else 0))
             st['follow_aim'] = False
-            if pick(0, 'Snap Shot'):
-                load(SNAP_SHOT_ARROW)
 
     def chimera(sim):
         sim.hit('Chimera Shot', spent_on('Chimera Shot', weapon * D.effect(CHIMERA, 2) / 100.0), 'nature', 'ranged')
@@ -151,6 +159,11 @@ def simulate(sim, picks):
     def steady(sim):
         sim.hit('Steady Shot', weapon + D.effect(STEADY, 0) + D.coefficient(STEADY, 'ap') * rap, 'physical', 'ranged')
         if rune:
+            # Expected values: a crit's 2 arrows as whole arrows once the crit chance adds up to one.
+            st['crit_owed'] = st.get('crit_owed', 0.0) + p.melee_crit
+            if st['crit_owed'] >= 1.0:
+                st['crit_owed'] -= 1.0
+                quick_arrows(sim, STEADY_CRIT_ARROWS)
             aim(sim)
             cut = RAPID_RELOAD_CUT if pick(0, 'Rapid Reload') else STEADY_COOLDOWN_CUT
             if st.get('boosted'):

@@ -2429,8 +2429,9 @@ SPELLS += [
          'the Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
-         'Steady Shot and Arcane Shot build Aim, which empowers your next Aimed Shot; each Aimed Shot loads an '
-         'arrow. Trueshot replaces Rapid Fire and looses every loaded arrow at your target in a quick volley.',
+         'Steady Shot and Arcane Shot build Aim, which empowers your next Aimed Shot. Arcane Shot loads 3 arrows, a '
+         'critical Steady Shot 2, and each Aimed Shot an empowered one. Trueshot replaces Rapid Fire and looses '
+         'every loaded arrow at your target in a quick volley.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93378, 'Exposed Target', 'Ability_Hunter_SniperShot',
             'Your next Arcane Shot or Chimera Shot here deals more damage.', DURATION_6S, aura(AURA_DUMMY, 1, 0),
@@ -2456,7 +2457,7 @@ SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),
     # Trueshot v2: the loaded arrows (95464), on the Hero until Trueshot looses them.
     buff(95464, 'Loaded Arrows', 'Ability_Hunter_SniperShot',
-         'Arrows loaded by Aimed Shot. Trueshot looses them all.', DURATION_INFINITE,
+         'Arrows loaded by Arcane Shot, Steady Shot and Aimed Shot. Trueshot looses them all.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
     {**family_mod(93384, 'Steady Recovery', 'Ability_Hunter_SteadyShot', 'Your next 2 Steady Shots cast 50% faster.',
                   DURATION_15S, HUNTER_FAMILY, (0, 0x1, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)},

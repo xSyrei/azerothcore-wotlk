@@ -2227,26 +2227,29 @@ EmberforgeRunesCatalog = {
       keywords = "hunter marksmanship aimed shot trueshot aim arrows volley rapid fire hunters mark arcane shot " ..
           "chimera shot silencing shot serpent sting steady shot execute single target",
       slots = { "Shot", "Arrows", "Volley" },
-      builtFrom = "Steady Shot and Arcane Shot (Aim); Aimed Shot (arrows)",
+      builtFrom = "Steady Shot and Arcane Shot (Aim, arrows); Aimed Shot (empowered arrows)",
       spentWith = "Trueshot (in Rapid Fire's place)",
       resource = "Aim, up to 5; arrows, up to 5",
       core = "Each Steady Shot and Arcane Shot that hits gives you 1 Aim (up to 5; it lasts 20 sec, and each new " ..
-          "one renews it), and each Steady Shot takes 1 sec off Aimed Shot's cooldown. Aimed Shot uses up all your " ..
-          "Aim and deals 15% more for each; as it lands it loads an arrow of that strength (up to 5; a full quiver " ..
-          "loads no more). Trueshot takes Rapid Fire's place: instant, with a 20 sec cooldown, it looses every " ..
+          "one renews it), and each Steady Shot takes 1 sec off Aimed Shot's cooldown. Arcane Shot loads 3 arrows " ..
+          "and a critical Steady Shot 2. Aimed Shot uses up all your Aim and deals 15% more for each; as it lands " ..
+          "it loads an arrow of that strength. You hold up to 5 arrows; once full, a stronger arrow replaces your " ..
+          "weakest. Trueshot takes Rapid Fire's place: instant, with a 20 sec cooldown, it looses every " ..
           "loaded arrow at your target, 0.2 sec apart (with none loaded, one arrow). Each arrow deals 50% of your " ..
           "ranged weapon damage plus 35% of your ranged attack power, times its strength, as Physical damage (it " ..
           "can critically strike; armor reduces it). On your Hunter's Mark target Trueshot leaves Exposed Target " ..
           "for 6 sec: your next Arcane Shot or Chimera Shot on it deals 20% more. Silencing Shot makes your next " ..
           "Trueshot within 8 sec also deal 30% of your ranged attack power as Arcane damage.",
-      loop = "Steady Shot and Arcane Shot for Aim; Aimed Shot on cooldown to load arrows; Trueshot when it is ready.",
+      loop = "Arcane Shot on cooldown and Steady Shot for Aim and arrows; Aimed Shot on cooldown for an empowered " ..
+          "arrow; Trueshot when it is ready.",
       mods = {
         { name = "Steady Hand",
           text = "Each Aim makes your next Aimed Shot, and the arrow it loads, 25% stronger instead of 15%." },
         { name = "Focused Aim",
           text = "You can hold up to 8 Aim instead of 5." },
         { name = "Snap Shot",
-          text = "Arcane Shot also loads an arrow at half strength." },
+          text = "The arrows Arcane Shot and Steady Shot load are as strong as your Aim would make an " ..
+              "Aimed Shot, without spending it." },
         { name = "Rapid Reload",
           text = "Steady Shot takes 2 sec off Aimed Shot's cooldown instead of 1." },
         { name = "Arcane Infusion",
@@ -2280,7 +2283,7 @@ EmberforgeRunesCatalog = {
         { name = "The Sniper", mods = { "Steady Hand", "Perfect Shot", "Deadeye" },
           text = "Heavily aimed arrows, a volley that hits harder and crits more with each arrow." },
         { name = "The Quickdraw", mods = { "Snap Shot", "Full Quiver", "Quick Recovery" },
-          text = "Arcane Shots load arrows too: a fuller quiver, and Aimed Shot ready again after every volley." },
+          text = "Every quick arrow carries your Aim: a deep quiver, and Aimed Shot ready again after every volley." },
         { name = "The Arcane Marksman", mods = { "Arcane Infusion", "Arcane Arrow", "Follow-Up Shot" },
           text = "Silencing Shot before Trueshot for Aim and a big Arcane blast, then a hard Arcane Shot." },
       },

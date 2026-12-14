@@ -1680,8 +1680,9 @@ namespace
     };
 
     // Trueshot's tuning (v2, a single target's burst): each Steady Shot and Arcane Shot that hits gives 1 Aim (5 at
-    // most, 20 sec, renewed by each); each Steady Shot also takes 1 sec off Aimed Shot's cooldown. Aimed Shot spends
-    // all the Aim, 15% more for each, and loads an arrow of that strength (5 at most; a sixth is lost). Trueshot (in
+    // most, 20 sec, renewed by each); each Steady Shot also takes 1 sec off Aimed Shot's cooldown. Arcane Shot loads
+    // 3 arrows and a critical Steady Shot 2, each at no boost. Aimed Shot spends all the Aim, 15% more for each, and
+    // loads an arrow of that strength (5 at most; once full, a stronger arrow takes the weakest's place). Trueshot (in
     // Rapid Fire's place, instant, 20 sec) looses every loaded arrow at its target, 0.2 sec apart (none loaded: one
     // at no boost): each the rune's shot (ranged: the Hero's crit, armor applies, raised as Aimed Shot is) for 50% of
     // the ranged weapon's damage plus 35% of ranged attack power, times its Aim boost. On their Hunter's Mark target
@@ -1689,18 +1690,19 @@ namespace
     // volley within 8 sec also 30% of ranged attack power as Arcane to its target.
     constexpr float AIM_MORE = 0.15f, ARROW_WEAPON = 0.5f, ARROW_RAP = 0.35f, EXPOSED_MORE = 1.2f;
     constexpr float ARCANE_PAYLOAD_POWER = 0.3f;
-    constexpr uint8 AIM_MOST = 5, ARROWS_MOST = 5;
+    constexpr uint8 AIM_MOST = 5, ARROWS_MOST = 5, ARCANE_ARROWS = 3, STEADY_CRIT_ARROWS = 2;
     constexpr int32 TRUESHOT_EXPOSED_MS = 6000, AIM_MS = 20000, STEADY_CUT_MS = 1000;
     constexpr uint32 TRUESHOT_CHARGE_MS = 8000, ARROW_SPACING_MS = 200;
-    // Its options: Steady Hand (an Aim 25%), Focused Aim (8 Aim held), Snap Shot (Arcane Shot also loads an arrow
-    // at half strength), Rapid Reload (Steady Shot 2 sec off Aimed Shot), Arcane Infusion (Silencing Shot 3 Aim);
+    // Its options: Steady Hand (an Aim 25%), Focused Aim (8 Aim held), Snap Shot (the arrows Arcane Shot and Steady
+    // Shot load are as strong as the Aim held would make an Aimed Shot, none spent), Rapid Reload (Steady Shot 2 sec
+    // off Aimed Shot), Arcane Infusion (Silencing Shot 3 Aim);
     // Perfect Shot (arrows 25% more), Marked Weakness (Exposed Target: the next 2 shots there 60% more), Arcane Arrow
     // (the payload 110%), Venom Arrow (their Serpent Sting target: each arrow 10% of ranged attack power as Nature),
     // Full Quiver (7 arrows loaded); Deadeye (each arrow of a volley 5% more crit chance than the one before),
     // Executioner (arrows 50% more below 35% health), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more and
     // 2 more Aim), Steady Recovery (the next 2 Steady Shots 50% faster, 2 sec off Aimed Shot each), Quick Recovery
     // (Aimed Shot ready at once).
-    constexpr float STEADY_HAND_MORE = 0.25f, SNAP_SHOT_ARROW = 0.5f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f;
+    constexpr float STEADY_HAND_MORE = 0.25f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f;
     constexpr float ARCANE_ARROW_POWER = 1.1f, VENOM_ARROW_RAP = 0.1f, DEADEYE_STEP = 5.0f, EXECUTIONER_MORE = 1.5f;
     constexpr float FOLLOW_UP_MORE = 1.35f;
     constexpr uint8 FOCUSED_AIM_MOST = 8, ARCANE_INFUSION_AIM = 3, FULL_QUIVER_MOST = 7;
@@ -8270,14 +8272,30 @@ namespace
         shown->SetStackAmount(uint8(loaded));
     }
 
-    // An arrow of that strength loaded (5 at most, Full Quiver 7: a full quiver loads no more).
+    // An arrow of that strength loaded (5 at most, Full Quiver 7: in a full quiver it takes the weakest arrow's
+    // place if stronger).
     void LoadArrow(Player* player, float boost)
     {
         State& state = StateOf(player);
         if (state.Arrows.size() >= (HasTrueshotMarker(player, MOD_FULL_QUIVER) ? FULL_QUIVER_MOST : ARROWS_MOST))
+        {
+            auto weakest = std::min_element(state.Arrows.begin(), state.Arrows.end());
+            if (weakest != state.Arrows.end() && *weakest < boost)
+                *weakest = boost;
             return;
+        }
         state.Arrows.push_back(boost);
         ShowArrows(player);
+    }
+
+    // n arrows from Arcane Shot or Steady Shot: no boost (Snap Shot: the boost the Aim held would give Aimed Shot).
+    void LoadQuickArrows(Player* player, uint8 n)
+    {
+        float boost = 1.0f;
+        if (HasTrueshotMarker(player, MOD_SNAP_SHOT))
+            boost += (HasTrueshotMarker(player, MOD_STEADY_HAND) ? STEADY_HAND_MORE : AIM_MORE) * float(AimOf(player));
+        for (uint8 i = 0; i < n; ++i)
+            LoadArrow(player, boost);
     }
 
     // The ranks of the spell the Hero knows: their cooldown ms sooner.
@@ -8425,10 +8443,10 @@ namespace
             GiveAim(player, ARCANE_INFUSION_AIM);
     }
 
-    // Steady Shot's or Arcane Shot's hit: its Aim (Follow-Up Shot's 2 more; Snap Shot: Arcane Shot also loads an
-    // arrow at half strength). Steady Shot's also 1 sec off Aimed Shot's cooldown (Rapid Reload, Steady Recovery's
-    // two: 2 sec).
-    void TrueshotAimShot(Player* player, uint32 firstRank)
+    // Steady Shot's or Arcane Shot's hit: its Aim (Follow-Up Shot's 2 more) and its arrows (Arcane Shot 3, a critical
+    // Steady Shot 2; loaded before its Aim, so Snap Shot's strength is the Aim held before the shot). Steady Shot's
+    // also 1 sec off Aimed Shot's cooldown (Rapid Reload, Steady Recovery's two: 2 sec).
+    void TrueshotAimShot(Player* player, uint32 firstRank, bool crit)
     {
         State& state = StateOf(player);
         if (firstRank == SPELL_ARCANE_SHOT)
@@ -8437,11 +8455,12 @@ namespace
             if (state.FollowUpAim)
                 aim += FOLLOW_UP_AIM;
             state.FollowUpAim = false;
+            LoadQuickArrows(player, ARCANE_ARROWS);
             GiveAim(player, aim);
-            if (HasTrueshotMarker(player, MOD_SNAP_SHOT))
-                LoadArrow(player, SNAP_SHOT_ARROW);
             return;
         }
+        if (crit)
+            LoadQuickArrows(player, STEADY_CRIT_ARROWS);
         GiveAim(player, 1);
         int32 cut = HasTrueshotMarker(player, MOD_RAPID_RELOAD) ? RAPID_RELOAD_CUT_MS : STEADY_CUT_MS;
         if (state.SteadyRecoveryShots && Now() < state.SteadyRecoveryUntil)
@@ -16426,7 +16445,7 @@ namespace
     void DuelistAsArcaneShot(Player* player, Unit* target)
     {
         if (player->HasAura(SPELL_RUNE_TRUESHOT))
-            TrueshotAimShot(player, SPELL_ARCANE_SHOT);
+            TrueshotAimShot(player, SPELL_ARCANE_SHOT, false);
         if (!target->IsAlive())
             return;
         if (player->HasAura(SPELL_RUNE_WILD_HUNT))
@@ -25694,7 +25713,7 @@ class spell_titan_rune_extended_hit : public SpellScript
                 TrueshotCharge(player, first);
             else if ((first == SPELL_STEADY_SHOT || first == SPELL_ARCANE_SHOT) && !GetSpell()->IsTriggered()
                 && GetHitDamage() > 0)
-                TrueshotAimShot(player, first);
+                TrueshotAimShot(player, first, HitCrit(GetSpell(), target));
             else if (first == SPELL_AIMED_SHOT && !GetSpell()->IsTriggered() && GetHitDamage() > 0)
                 TrueshotLoad(player);
         }

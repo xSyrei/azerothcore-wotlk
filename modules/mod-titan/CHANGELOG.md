@@ -2,17 +2,29 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-14: Onyxia hits harder, her brood is a real threat
+## 2026-12-14: Onyxia's Lair hits for real, Trueshot loads faster
 
-- **Onyxia's** swing is about **70% stronger** (5,500 on Normal, 7,400 on Heroic), and her Cleave and Flame Breath
-  hit her tank harder. Fireballs, Tail Sweep, Wing Buffet and Wing Gust, the guards' Blast Nova and the landed
-  phase's eruptions all hit harder too.
-- Her **whelps** have **five times** the health and her **Lair Guards** over **three times**; both now hit for set
-  amounts (a whelp about 1,300, a guard about 3,000) instead of a dungeon whelp's few hundred.
+- **Onyxia's mechanics deal set damage** instead of a share of your health, so your gear matters: a well-geared
+  Hero shrugs off what kills an undergeared one. They're sized for a damage dealer's **10,000-15,000 health** at
+  item level 150, and the deadly ones stay deadly. On Normal (Heroic 20% more):
+  - **Cleave:** 6,000 to her tank, 9,000 to anyone else in front of her.
+  - **Flame Breath:** 9,000 to her tank, **20,000** to anyone else.
+  - **Tail Sweep** and **Wing Gust** 7,000, **Wing Buffet** 3,500.
+  - **Fireball:** 5,500 to its target and 4,000 to everyone within 8 yards.
+  - **Blast Nova:** 8,000. **Fissures:** 11,000. **Erupting lanes:** 14,000. **Scorched lanes:** 1,000 a second.
+  - **Deep Breath:** **40,000**. Don't stand in the lane.
+- **Onyxia's** swing is about **70% stronger** (5,500 on Normal, 7,400 on Heroic).
+- Her **whelps** have **five times** the health and her **Lair Guards** over **three times**; both hit for set amounts
+  (a whelp about 1,300, a guard about 3,000) instead of a dungeon whelp's few hundred.
 - **Fixes:** her abilities now respect immunities (Divine Shield, Ice Block and the like), a Fireball hits its
   target and splash **once** instead of once per Hero nearby, the stock eggs no longer hatch stray whelps when
   walked past, Bellowing Roar no longer sets off the old lava fissures, and a Lair Guard no longer stalls on its
   way to a clutch.
+- **Trueshot** loads arrows faster: **Arcane Shot loads 3 arrows** and a **critical Steady Shot loads 2** (both at
+  no Aim boost), on top of their Aim. Aimed Shot still loads one empowered arrow. When your quiver is full, a
+  stronger arrow now replaces your weakest instead of being lost.
+- **Snap Shot** (Trueshot option) now makes the arrows Arcane Shot and Steady Shot load as strong as your Aim would
+  make an Aimed Shot, without spending it. Update your client with the launcher for the new texts.
 
 ## 2026-12-13: Fireforged effects toned down, Onyxia's gear up
 

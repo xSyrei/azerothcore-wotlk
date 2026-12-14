@@ -906,8 +906,10 @@ utility or a tradeoff) take one pick each, from three.
     `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341; Trueshot (v2, 2026-12-13: the single-target
     hunter rune) is taught in Rapid Fire's place (95463, instant, 20 sec; `TeachTrueshot`, which also takes back
     v1's windups 93376-93377 in Aimed Shot's place); Steady Shot and Arcane Shot give Aim (93383,
-    `TrueshotAimShot`), Aimed Shot spends it (`TrueshotDamage`) and loads an arrow of that strength (`TrueshotLoad`,
-    shown as Loaded Arrows 95464), and Trueshot's script looses them all at its target 0.2 sec apart (93382 each,
+    `TrueshotAimShot`) and load plain arrows (2026-12-14: Arcane Shot 3, a critical Steady Shot 2; `LoadQuickArrows`,
+    Snap Shot: at the held Aim's strength), Aimed Shot spends it (`TrueshotDamage`) and loads an arrow of that
+    strength (`TrueshotLoad`; a full quiver swaps out its weakest for a stronger one; shown as Loaded Arrows 95464),
+    and Trueshot's script looses them all at its target 0.2 sec apart (93382 each,
     `ReleaseTrueshot`, `LooseArrow`; Deadeye's crit 93385 worn for an arrow's cast). Picks cleared by
     `titan_runes_zz_extended_reset21.sql`.
   **The Rune Rework** (2026-11-29): every rune redesigned to a target band from the combat simulator (design docs in
@@ -2033,9 +2035,14 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
   times `(2 + N) / 12` for N Heroes (10 to 40) counted at the pull and locked for the attempt (40 Heroes: 3.5 times
   as much, 332.5M and 525M). Whelps get 0.25% of her health, Lair Guards 1.5% (a whelp 237,500 and a guard 1.43M on
   Normal for 10). Her swing and her brood's are set outright (`OnyxiaRaid::MeleeSwing`, 10% spread): hers 5,500
-  Normal and 7,400 Heroic, a whelp's 1,300 and a guard's 3,000 (Heroic's 25% more); every other blow is a share of the struck
-  Hero's maximum health (Heroic 20% more). Berserk at 10 minutes: everything she and hers deal is 5 times as much
-  (`OnyxiaRaid::DamageMultiplier`).
+  Normal and 7,400 Heroic, a whelp's 1,300 and a guard's 3,000 (Heroic's 25% more). Every other blow deals a set
+  amount too (`Hurt`, fire ones resisted as a spell; Heroic 20% more), sized for a damage dealer's 10-15K health at
+  item level 150 so that gear counts (2026-12-14; they were shares of the struck Hero's health, which a Hero of any
+  gear survived alike): Cleave 6,000 to her tank and 9,000 to anyone else, Flame Breath 9,000 and 20,000, Tail
+  Sweep and Wing Gust 7,000, Wing Buffet 3,500, Fireball 5,500 and 4,000 splash, Blast Nova 8,000, a fissure
+  11,000, an erupting lane 14,000, a scorched lane 1,000 a second, Deep Breath 40,000. Deadly ones stay deadly:
+  Deep Breath and a Flame Breath outside her tank kill anyone. Berserk at 10 minutes: everything she and hers deal
+  is 5 times as much (`OnyxiaRaid::DamageMultiplier`).
 - **Loot:** her own, rolled for by the group: the stock tables (Normal's on 10184, Heroic's on 36538), and the stock
   gold; her Warders' too (`titan_onyxia_raid.sql`). Her gear (squished to about item level 70 with every other Wrath
   item, `zz_titan_squish.sql`) is raised in place at start-up (`titan_onyxia_raid_loot`): Normal's to item level 150,
@@ -2057,8 +2064,8 @@ warms it too.
 every 30 sec (Heroic 25), Lair Guards with Blast Nova (12 yards, out of the circle). **Deep Breath** every 35 sec: one
 clutch lit (Heroic: two), one Hero marked. The marked Hero stands on a lit clutch's pad (7 sec, Heroic 8); 3 sec before
 she breathes the lane locks and is drawn on the floor, and the breath runs down it and burns the clutch (if no lit pad
-is held, a lit clutch, the warm one first, hatches instead). Normal's lane cools; Heroic's stays **scorched** (5% of
-maximum health a second while standing in it), every pass is timed to meet a guard or a whelp pack, and she dips into
+is held, a lit clutch, the warm one first, hatches instead). Normal's lane cools; Heroic's stays **scorched** (1,000
+damage a second while standing in it), every pass is timed to meet a guard or a whelp pack, and she dips into
 melee reach for 6 sec after each breath. She lands below 40%; on Heroic only after two breaths.
 
 **40-0%, ground.** She lands in the middle. **Bellowing Roar** every 25 sec fears the raid for 3 sec. Normal:

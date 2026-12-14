@@ -56,9 +56,10 @@
 // Firepit's InstanceOverride dispatcher); the raid is scaled as a dungeon is (dungeon_scaling.cpp: the Onyxian
 // Warders, whelps and guards at level 60), and Onyxia's health set outright: NORMAL_HEALTH or HEROIC_HEALTH for 10,
 // by the raid's size at the pull (GroupShare: 40 Heroes 3.5 times as much). Her swing and her brood's are set
-// outright (MELEE_*, WHELP_SWING, GUARD_SWING), her mechanics are shares of each Hero's maximum health (Heroic's
-// HEROIC_SHARE more). Her loot is her own: the stock tables (10184's on Normal, 36538's on Heroic), rolled for by
-// the group, their gear raised to item level 150 and 162 at start-up (titan_onyxia_raid_loot).
+// outright (MELEE_*, WHELP_SWING, GUARD_SWING), and so is every mechanic's damage (set amounts, not shares of a
+// Hero's health, so gear counts: sized for a damage dealer's 10-15K health at item level 150, the deadly ones past
+// it; Heroic's HEROIC_SCALE more). Her loot is her own: the stock tables (10184's on Normal, 36538's on Heroic),
+// rolled for by the group, their gear raised to item level 150 and 162 at start-up (titan_onyxia_raid_loot).
 // The only way in, for now, is a GM's .fpraid onyxia (StartRaid): the lair stays closed (titan_locked_raids.sql) to
 // all but those it sent (OnyxiaRaid::Destination).
 //
@@ -126,7 +127,7 @@ namespace
     constexpr float MELEE_NORMAL = 5500.0f, MELEE_HEROIC = 7400.0f, MELEE_SPREAD = 0.1f;
     // Her brood's swings, set outright as hers (Heroic's HEROIC_ADDS more): a dungeon's whelp hit for a few hundred.
     constexpr float WHELP_SWING = 1300.0f, GUARD_SWING = 3000.0f;
-    constexpr float HEROIC_SHARE = 1.2f, HEROIC_ADDS = 1.25f, BERSERK = 5.0f;
+    constexpr float HEROIC_SCALE = 1.2f, HEROIC_ADDS = 1.25f, BERSERK = 5.0f;
     constexpr uint32 ENRAGE_MS = 600000;
 
     // The lair (the stock script's): its middle, the west tunnel the guards come from.
@@ -158,32 +159,33 @@ namespace
     constexpr float HOVER_RADIUS = 34.0f, HOVER_HEIGHT = 18.0f, PAD_IN = 22.0f, PAD_RADIUS = 4.5f;
     constexpr float LANE_HALF = 4.5f, LANE_PAST = 10.0f, CLUTCH_LINGER_RADIUS = 12.0f;
 
-    // Her ground rotation (ms; shares of a Hero's maximum health).
+    // Her ground rotation (ms; damage dealt, before Heroic's and resistances).
     constexpr uint32 CLEAVE_EVERY_MS = 7000, FLAME_FIRST_MS = 10000, FLAME_EVERY_MS = 14000, FLAME_MS = 1500;
     constexpr uint32 SWEEP_FIRST_MS = 14000, SWEEP_EVERY_MS = 17000, SWEEP_MS = 1500;
     constexpr uint32 WING_FIRST_MS = 18000, WING_EVERY_MS = 22000, BUFFET_MS = 1500, GUST_MS = 3000;
-    constexpr float CLEAVE_REACH = 10.0f, CLEAVE_TANK = 0.25f, CLEAVE_OTHERS = 0.6f;
-    constexpr float FLAME_REACH = 30.0f, FLAME_TANK = 0.4f, FLAME_OTHERS = 0.95f;
-    constexpr float SWEEP_REACH = 22.0f, SWEEP_SHARE = 0.5f, SWEEP_KNOCK = 25.0f, SWEEP_KNOCK_HEROIC = 32.0f;
-    constexpr float BUFFET_REACH = 20.0f, BUFFET_SHARE = 0.25f, BUFFET_KNOCK = 10.0f;
-    constexpr float GUST_REACH = 26.0f, GUST_SHARE = 0.5f, GUST_KNOCK = 20.0f;
+    constexpr float CLEAVE_REACH = 10.0f, CLEAVE_TANK = 6000.0f, CLEAVE_OTHERS = 9000.0f;
+    constexpr float FLAME_REACH = 30.0f, FLAME_TANK = 9000.0f, FLAME_OTHERS = 20000.0f;
+    constexpr float SWEEP_REACH = 22.0f, SWEEP_DAMAGE = 7000.0f, SWEEP_KNOCK = 25.0f, SWEEP_KNOCK_HEROIC = 32.0f;
+    constexpr float BUFFET_REACH = 20.0f, BUFFET_DAMAGE = 3500.0f, BUFFET_KNOCK = 10.0f;
+    constexpr float GUST_REACH = 26.0f, GUST_DAMAGE = 7000.0f, GUST_KNOCK = 20.0f;
     // The guards (Heroic: they stoke clutches).
     constexpr uint32 GUARD_FIRST_MS = 20000, GUARD_EVERY_MS = 40000, AIR_GUARD_FIRST_MS = 25000;
     constexpr uint32 AIR_GUARD_EVERY_MS = 45000, PULLED_MS = 15000, STOKE_AGAIN_MS = 4000, LINGER_MS = 3000;
     constexpr uint32 NOVA_FIRST_MS = 12000, NOVA_EVERY_MS = 18000;
-    constexpr float NOVA_RADIUS = 12.0f, NOVA_SHARE = 0.6f, STOKE_REACH = 6.0f;
+    constexpr float NOVA_RADIUS = 12.0f, NOVA_DAMAGE = 8000.0f, STOKE_REACH = 6.0f;
     // The air.
     constexpr uint32 FIREBALL_EVERY_MS = 4000, FIREBALL_EVERY_HEROIC_MS = 3300;
     constexpr uint32 BREATH_FIRST_MS = 18000, BREATH_EVERY_MS = 35000, BAIT_MS = 7000, BAIT_HEROIC_MS = 8000;
     constexpr uint32 LOCK_MS = 3000, COOL_MS = 6000, DIP_MS = 6000, PACK_FIRST_MS = 6000, PACK_EVERY_MS = 30000;
     constexpr uint32 PACK_EVERY_HEROIC_MS = 25000, OVERLAP_LEAD_MS = 2000, HEROIC_BREATHS = 2;
-    constexpr float FIREBALL_TARGET = 0.45f, FIREBALL_SPLASH = 0.35f, FIREBALL_RADIUS = 8.0f;
-    constexpr float BREATH_SHARE = 1.2f, SCORCHED_SHARE = 0.07f;
+    constexpr float FIREBALL_TARGET = 5500.0f, FIREBALL_SPLASH = 4000.0f, FIREBALL_RADIUS = 8.0f;
+    constexpr float BREATH_DAMAGE = 40000.0f, SCORCHED_DAMAGE = 1000.0f;    // scorched: a second
     constexpr float FLY_SPEED = 14.0f, DASH_SPEED = 26.0f, DIP_HEIGHT = 4.0f;
     // The landing.
     constexpr uint32 ROAR_FIRST_MS = 4000, ROAR_EVERY_MS = 25000, FEAR_MS = 3000, FISSURE_AFTER_FEAR_MS = 3000;
     constexpr uint32 LANE_GAP_MS = 2500, NOVA_AFTER_FEAR_MS = 5000;
-    constexpr float FISSURE_RADIUS = 5.0f, FISSURE_SHARE = 0.75f, LANE_ERUPT_SHARE = 0.9f, FISSURE_SPREAD = 32.0f;
+    constexpr float FISSURE_RADIUS = 5.0f, FISSURE_SPREAD = 32.0f;
+    constexpr float FISSURE_DAMAGE = 11000.0f, LANE_ERUPT_DAMAGE = 14000.0f;
     // The Last Clutch (Heroic, 15%).
     constexpr uint32 LAST_BAIT_MS = 9000;
     constexpr uint8 LAST_PCT = 15;
@@ -275,10 +277,10 @@ namespace
         return creature->GetEntry() == NPC_GUARD || creature->GetEntry() == NPC_GUARD_25;
     }
 
-    // A share of a Hero's maximum health: Heroic's more, her berserk's.
-    float Share(Map const* map, float share)
+    // A blow's damage: Heroic's more, her berserk's.
+    float Scaled(Map const* map, float damage)
     {
-        return share * (IsHeroicLair(map) ? HEROIC_SHARE : 1.0f) * (Berserk(map) ? BERSERK : 1.0f);
+        return damage * (IsHeroicLair(map) ? HEROIC_SCALE : 1.0f) * (Berserk(map) ? BERSERK : 1.0f);
     }
 
     // ---- Harm, decals, looks, the boss mods ------------------------------------------------------------------------
@@ -293,8 +295,8 @@ namespace
         return heroes;
     }
 
-    // A share of the Hero's maximum health under the spell's name in the combat log.
-    void Hurt(Unit* attacker, Player* hero, float share, uint32 logSpell,
+    // A blow's set damage (resisted and absorbed as a spell's) under the spell's name in the combat log.
+    void Hurt(Unit* attacker, Player* hero, float amount, uint32 logSpell,
         SpellSchoolMask school = SPELL_SCHOOL_MASK_FIRE)
     {
         if (!attacker || !hero->IsAlive())
@@ -307,7 +309,7 @@ namespace
             return;
         }
         float taken = hero->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, school);
-        DamageInfo damage(attacker, hero, uint32(float(hero->GetMaxHealth()) * Share(hero->GetMap(), share) * taken),
+        DamageInfo damage(attacker, hero, uint32(Scaled(hero->GetMap(), amount) * taken),
             spell, school, SPELL_DIRECT_DAMAGE);
         Unit::CalcAbsorbResist(damage);
         attacker->SendSpellNonMeleeDamageLog(hero, spell, damage.GetDamage(), school, damage.GetAbsorb(),
@@ -781,7 +783,7 @@ struct npc_titan_onyxian_lair_guard : public ScriptedAI
             Unlay(me->GetMap(), _novaDecals);
             for (Player* hero : Heroes(me->GetMap()))
                 if (me->GetExactDist2d(hero) <= NOVA_RADIUS + hero->GetCombatReach())
-                    Hurt(me, hero, NOVA_SHARE, SPELL_BLAST_NOVA);
+                    Hurt(me, hero, NOVA_DAMAGE, SPELL_BLAST_NOVA);
             Look(me->GetMap(), me->GetPosition());
         }
         else if (spell->Id == SPELL_STOKE && _clutch >= 0)
@@ -1261,7 +1263,7 @@ private:
                 for (Player* hero : heroes)
                     if (InConeAt(blow, float(M_PI) / 4.0f, hero))
                     {
-                        Hurt(me, hero, SWEEP_SHARE, SPELL_TAIL_SWEEP, SPELL_SCHOOL_MASK_NORMAL);
+                        Hurt(me, hero, SWEEP_DAMAGE, SPELL_TAIL_SWEEP, SPELL_SCHOOL_MASK_NORMAL);
                         hero->KnockbackFrom(blow.where.GetPositionX(), blow.where.GetPositionY(),
                             _heroic ? SWEEP_KNOCK_HEROIC : SWEEP_KNOCK, 8.0f);
                     }
@@ -1272,7 +1274,7 @@ private:
                     if (InConeAt(blow, float(M_PI) / 2.0f, hero))
                     {
                         bool gust = blow.kind == Blow::GUST;
-                        Hurt(me, hero, gust ? GUST_SHARE : BUFFET_SHARE, gust ? SPELL_WING_GUST : SPELL_WING_BUFFET,
+                        Hurt(me, hero, gust ? GUST_DAMAGE : BUFFET_DAMAGE, gust ? SPELL_WING_GUST : SPELL_WING_BUFFET,
                             SPELL_SCHOOL_MASK_NORMAL);
                         hero->KnockbackFrom(blow.where.GetPositionX(), blow.where.GetPositionY(),
                             gust ? GUST_KNOCK : BUFFET_KNOCK, 6.0f);
@@ -1281,7 +1283,7 @@ private:
             case Blow::FISSURE:
                 for (Player* hero : heroes)
                     if (hero->GetExactDist2d(&blow.where) <= blow.radius + hero->GetCombatReach())
-                        Hurt(me, hero, FISSURE_SHARE, SPELL_ERUPTION);
+                        Hurt(me, hero, FISSURE_DAMAGE, SPELL_ERUPTION);
                 Look(map, blow.where);
                 break;
             case Blow::LANE:
@@ -1293,7 +1295,7 @@ private:
                 bool breath = blow.kind == Blow::BREATH;
                 for (Player* hero : heroes)
                     if (InLine(from, facing, length, LANE_HALF, hero))
-                        Hurt(me, hero, breath ? BREATH_SHARE : LANE_ERUPT_SHARE,
+                        Hurt(me, hero, breath ? BREATH_DAMAGE : LANE_ERUPT_DAMAGE,
                             breath ? SPELL_DEEP_BREATH : SPELL_ERUPTION);
                 for (float along = 4.0f; along < length; along += 8.0f)
                     Look(map, Position(from.GetPositionX() + along * std::cos(facing),
@@ -1356,7 +1358,7 @@ private:
                 for (uint8 lane : _scorched)
                     if (InLine(HoverAt(lane), LaneFacing(lane), LaneLength(lane), LANE_HALF, hero))
                     {
-                        Hurt(me, hero, SCORCHED_SHARE * float(elapsed) / 1000.0f, SPELL_SCORCHED);
+                        Hurt(me, hero, SCORCHED_DAMAGE * float(elapsed) / 1000.0f, SPELL_SCORCHED);
                         break;
                     }
 
