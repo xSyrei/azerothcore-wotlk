@@ -385,6 +385,79 @@ EmberforgeRunesCatalog = {
               "group." },
       },
     },
+    { id = 86,
+      name = "Rune of the Crane's Teachings",
+      role = "Healer (Monk, Mistweaver: melee healing)",
+      roles = { "HEALER" },
+      icon = "Ability_Rune_CranesTeachings",
+      keywords = "monk mistweaver melee fistweaving tiger palm blackout kick rising sun kick gust mist renewing " ..
+          "enveloping thunder focus tea chi-ji crane heal",
+      slots = { "Teachings", "Gust", "Rising Mist" },
+      builtFrom = "Tiger Palm (a Teaching each)",
+      spentWith = "Blackout Kick (a kick and a Gust of Mist each)",
+      resource = "Teachings, up to 4",
+      core = "Heal with your fists. Each Tiger Palm that hits gives you a Teaching (up to 4; they last 20 sec, " ..
+          "renewed each time you gain one). Blackout Kick spends every Teaching and kicks once more for each, " ..
+          "every extra kick dealing 60% of its damage. Every kick, the first one too, sends a Gust of Mist to your " ..
+          "most injured ally within 30 yards, healing them for 225% of your spell power, 20% more if they have " ..
+          "your Renewing Mist. Rising Sun Kick becomes a Rising Mist: every ally within 40 yards with your " ..
+          "Renewing Mist or Enveloping Mist is healed for 150% of your spell power, and each of those mists lasts " ..
+          "4 sec longer (up to twice its full length). Thunder Focus Tea makes your next Blackout Kick count as 4 " ..
+          "Teachings without spending yours, and its gusts heal 50% more. A Spinning Crane Kick spin that hits 3 " ..
+          "or more enemies gives a Teaching (once per Spinning Crane Kick). A gust on an ally whose Renewing Mist " ..
+          "has 3 sec or less left renews it for 6 sec. While Chi-Ji is out, every gust also heals a second injured " ..
+          "ally.",
+      loop = "Tiger Palm to learn, Blackout Kick to send the lessons out as healing gusts, and Rising Sun Kick to " ..
+          "swell every Renewing Mist and Enveloping Mist you have laid.",
+      mods = {
+        { name = "Diligent Student",
+          text = "Your Teachings stack up to 6 instead of 4." },
+        { name = "Palm of the Crane",
+          text = "Tiger Palm also heals your most injured ally within 30 yards for 75% of your spell power." },
+        { name = "Whirling Lessons",
+          text = "Every Spinning Crane Kick spin that hits 3 or more enemies gives a Teaching, not just the first " ..
+              "one. Needs Spinning Crane Kick." },
+        { name = "Focused Study",
+          text = "Thunder Focus Tea also gives you 4 Teachings and takes 5 sec off Rising Sun Kick's cooldown. " ..
+              "Needs Thunder Focus Tea." },
+        { name = "Quickened Lesson",
+          text = "While you hold 3 or more Teachings, Vivify is instant and costs no mana, and casting it spends " ..
+              "3 Teachings. Needs Vivify." },
+        { name = "Twin Gusts",
+          text = "Each Gust of Mist also heals your next most injured ally for 40% as much." },
+        { name = "Sheltering Gust",
+          text = "A Gust of Mist on an ally below 35% health also shields them for 5% of their maximum health for " ..
+              "6 sec." },
+        { name = "Renewing Gust",
+          text = "A Gust of Mist on an ally without your Renewing Mist gives them one for 6 sec. Needs Renewing " ..
+              "Mist." },
+        { name = "Font Gust",
+          text = "Allies your Essence Font touched in the last 8 sec take 50% more healing from your gusts. Needs " ..
+              "Essence Font." },
+        { name = "Crane Wings",
+          text = "While Chi-Ji is out, Blackout Kick counts 2 more Teachings. Needs Invoke Chi-Ji." },
+        { name = "Deep Rising",
+          text = "Rising Mist makes your mists last 6 sec longer instead of 4." },
+        { name = "Mist Burst",
+          text = "Rising Mist heals 5% more for each ally it reaches, up to 50% more." },
+        { name = "Jade Rising",
+          text = "Rising Sun Kick renews your Refreshing Jade Wind to its full length while it is up. Needs " ..
+              "Refreshing Jade Wind." },
+        { name = "Woven Cocoon",
+          text = "Each Rising Sun Kick takes 8 sec off Life Cocoon's cooldown. Needs Life Cocoon." },
+        { name = "Echo of Revival",
+          text = "Each Rising Sun Kick takes 6 sec off Revival's cooldown, and Revival is a Rising Mist too. Needs " ..
+              "Revival." },
+      },
+      builds = {
+        { name = "The Flurry", mods = { "Diligent Student", "Twin Gusts", "Mist Burst" },
+          text = "Long kick chains, two gusts a kick: the raid healer." },
+        { name = "The Weaver", mods = { "Palm of the Crane", "Renewing Gust", "Deep Rising" },
+          text = "Kicks plant Renewing Mists and Rising Sun Kick keeps them all up." },
+        { name = "The Red Crane", mods = { "Focused Study", "Crane Wings", "Woven Cocoon" },
+          text = "Cooldown windows: Thunder Focus Tea and Chi-Ji turn every kick into a storm of gusts." },
+      },
+    },
     { id = 28,
       name = "Rune of the Unbroken Onslaught",
       retired = true,
