@@ -1943,17 +1943,18 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   Champion's Wings, to the GM or the player they target, without the achievements: to test them),
   `.firepit resetrewards` (takes back every one of those whose achievement they have not earned; the wings: wave
   105's Dragonfire). GMs in GM mode do not count as standing: test with `.gm off`.
-- **Anyone**: `.firepit gear <mix> [item level] [titan]` gives the player a whole Fireforged set with that stat mix
-  (`.additem` rolls any of the nine): caster/sorcerer and healer/owl (cloth, staff and wand), melee/tiger (plate,
-  greatsword), tank/champion (plate, sword and shield), elder, eagle, monkey, hunt, bear; its armor, cloak, neck, two
-  rings, two trinkets and weapons, at item level 180 unless given (12-180; past 120 with Tier II stats), sockets
-  rolled as a drop's (`RollSockets`). `titan`: Titanforged pieces; `affixed` (either
-  order): every piece an Epic spoil's effects, a bonus effect and a minor one (`Fireforged::RollEffect`, from the
-  kit's role's pool: melee/tiger/monkey Melee, hunt/eagle/caster Ranged, healer/owl/elder Healer, tank/bear Tank).
-- **Anyone**: `.firepit tierset <set> [item level]` gives the player the 8 pieces of a Firepit Tier II tier set for
-  the spoil item level given (180 unless given; the pieces themselves are 130 or higher), sockets as a drop's, the set's Tier II
-  stats and, as dropped ones, a bonus effect and a minor one each (the set's role's pool): contender, guard,
-  scholar, medic, sniper.
+- **Anyone**: `.gear <melee|ranged|caster|healer|tank> [1h|2h|mh] [item level] [titan] [affixed] [tier]`
+  (`titan_gear_command`; the words after the role in any order; it replaced `.firepit gear` and `.firepit tierset`)
+  gives the player a whole Fireforged set for the role: its armor (melee and tank plate, ranged mail, caster and
+  healer cloth), cloak, neck, two rings, two trinkets and weapons, at item level 180 unless given (12-180; past 120
+  with Tier II stats), sockets rolled as a drop's (`RollSockets`). Weapons by style: `1h` two one-handers, `2h` two
+  two-handers (Titan's Grip), `mh` a main hand and an off hand (shield, or a tome for casters and healers); the
+  default is the role's usual (melee, ranged, caster 2h; tank, healer mh). Melee and tank get swords/greatswords,
+  ranged swords/halberds plus a longbow, casters and healers maces/staves plus a wand. `titan`: Titanforged pieces;
+  `affixed`: every piece a bonus effect and a minor one (`Fireforged::RollEffect`, the role's pool); `tier`: the
+  armor is the role's Firepit Tier II set instead (melee contender, tank guard, caster scholar, healer medic,
+  ranged sniper), with effects as dropped. The mix names (tiger, monkey, champion, bear, hunt, sorcerer, eagle,
+  owl, elder) still work as their role with their own stats; monkey is leather and daggers.
 
 ### Firepit Tier II tier sets
 

@@ -12555,9 +12555,7 @@ using namespace Acore::ChatCommands;
 // .firepit [wave] or .firepit start [wave] (the GM's group, wherever they are, into a fresh run from that wave),
 // .firepit next, .firepit stop, .firepit rewards (every Firepit title and cosmetic, to the GM or the player they
 // target, without the achievements: to test them), .firepit resetrewards (takes back those whose achievement they
-// lack), and (any player)
-// .firepit gear <mix> [item level] [titan] [affixed]: a whole Fireforged set with the stat mix named, for
-// themselves (.additem rolls any of the nine).
+// lack). Gear for a player is .gear (titan_gear_command below; it replaced .firepit gear and .firepit tierset).
 class titan_firepit_commands : public CommandScript
 {
 public:
@@ -12572,8 +12570,6 @@ public:
             { "stop", HandleStop, SEC_GAMEMASTER, Console::No },
             { "rewards", HandleRewards, SEC_GAMEMASTER, Console::No },
             { "resetrewards", HandleResetRewards, SEC_GAMEMASTER, Console::No },
-            { "gear", HandleGear, SEC_PLAYER, Console::No },       // anyone: a set for themselves
-            { "tierset", HandleTierSet, SEC_PLAYER, Console::No }, // anyone: a tier set for themselves
             { "", HandleStart, SEC_GAMEMASTER, Console::No },      // .firepit 105: the same as .firepit start 105
         };
         static ChatCommandTable commandTable =
@@ -12634,198 +12630,6 @@ public:
     // A set for the mix: its armor (cloth, leather, mail or plate), the cloak, neck, two rings, two trinkets and the
     // mix's weapons, at the tier of the item level (the highest, 180, without one), Tier 2's stats past 120, two
     // sockets each (a random layout), Titanforged if asked (a random stat boosted, three sockets).
-    static bool HandleGear(ChatHandler* handler, std::string mixName, Optional<uint32> itemLevel,
-        Optional<std::string> first, Optional<std::string> second)
-    {
-        using namespace FirepitGear;
-        struct Kit
-        {
-            char const* Name;
-            Mix Stats;
-            uint8 Armor;
-            std::vector<uint8> Weapons;                 // their pieces: inventory types, subclasses
-            Wildcard::Role Role;                        // the effects' pool (affixed)
-            bool Caster;
-        };
-        using W = Wildcard::Role;
-        // The kits' weapons and the jewelry, by their place in PIECES (tools/scaling/scaled_gear.py OTHERS).
-        enum : uint8 { CLOAK = 32, NECK, RING, TRINKET, BULWARK, TOME, BLADE, MACE, AXE, DAGGER, CLAW, GREATSWORD,
-            MAUL, GREATAXE, STAFF, HALBERD, LONGBOW, RIFLE, WAND };
-        static_assert(PIECES[CLOAK].InventoryType == INVTYPE_CLOAK && PIECES[NECK].InventoryType == INVTYPE_NECK);
-        static_assert(PIECES[BULWARK].InventoryType == INVTYPE_SHIELD);
-        static_assert(PIECES[WAND].SubClass == ITEM_SUBCLASS_WEAPON_WAND);
-        static std::array<Kit, 13> const KITS = { {
-            { "melee", MIX_TIGER, 4, { GREATSWORD }, W::ROLE_MELEE, false },
-            { "tank", MIX_CHAMPION, 4, { BLADE, BULWARK }, W::ROLE_TANK, false },
-            { "bear", MIX_BEAR, 4, { BLADE, BULWARK }, W::ROLE_TANK, false },
-            { "champion", MIX_CHAMPION, 4, { BLADE, BULWARK }, W::ROLE_TANK, false },
-            { "tiger", MIX_TIGER, 4, { GREATSWORD }, W::ROLE_MELEE, false },
-            { "monkey", MIX_MONKEY, 2, { DAGGER, DAGGER }, W::ROLE_MELEE, false },
-            { "hunt", MIX_HUNT, 3, { HALBERD, LONGBOW }, W::ROLE_RANGED, false },
-            { "eagle", MIX_EAGLE, 3, { STAFF, WAND }, W::ROLE_RANGED, true },
-            { "elder", MIX_ELDER, 3, { MACE, BULWARK }, W::ROLE_HEALER, true },
-            { "sorcerer", MIX_SORCERER, 1, { STAFF, WAND }, W::ROLE_RANGED, true },
-            { "caster", MIX_SORCERER, 1, { STAFF, WAND }, W::ROLE_RANGED, true },
-            { "owl", MIX_OWL, 1, { STAFF, WAND }, W::ROLE_HEALER, true },
-            { "healer", MIX_OWL, 1, { STAFF, WAND }, W::ROLE_HEALER, true },
-        } };
-        std::transform(mixName.begin(), mixName.end(), mixName.begin(), ::tolower);
-        Kit const* kit = nullptr;
-        for (Kit const& each : KITS)
-            if (mixName == each.Name)
-                kit = &each;
-        if (!kit)
-        {
-            handler->SendSysMessage("Usage: .firepit gear <mix> [item level 12-180] [titan] [affixed]. Mixes: "
-                "caster or sorcerer (stamina, intellect, spell power), healer or owl (intellect, spirit, stamina), "
-                "melee or tiger (agility, strength, stamina), tank or champion (strength, stamina, defense), elder "
-                "(stamina, intellect, mp5), eagle (stamina, intellect), monkey, hunt, bear.");
-            return true;
-        }
-        uint32 const level = std::clamp<uint32>(itemLevel.value_or(MAX_ITEM_LEVEL), FIRST_ITEM_LEVEL, MAX_ITEM_LEVEL);
-        uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
-        // The words after it, either order: titan (Titanforged), affixed (every piece a bonus effect and a minor one).
-        bool titan = false, affixed = false;
-        for (Optional<std::string> word : { first, second })
-        {
-            if (!word)
-                continue;
-            std::transform(word->begin(), word->end(), word->begin(), ::tolower);
-            if (*word == "titan" || *word == "titanforged")
-                titan = true;
-            else if (*word == "affixed" || *word == "affix")
-                affixed = true;
-            else
-            {
-                handler->PSendSysMessage("Unknown option '{}': use titan and/or affixed.", *word);
-                return true;
-            }
-        }
-
-        std::vector<uint8> pieces;
-        for (uint8 i = 0; i < std::size(PIECES); ++i)
-            if (PIECES[i].ArmorType == kit->Armor)
-                pieces.push_back(i);
-        // The cloak, the neck, two rings and two trinkets.
-        pieces.insert(pieces.end(), { CLOAK, NECK, RING, RING, TRINKET, TRINKET });
-        pieces.insert(pieces.end(), kit->Weapons.begin(), kit->Weapons.end());
-
-        Player* player = handler->GetSession()->GetPlayer();
-        uint32 given = 0;
-        bool const tier2 = level > TIER1_MAX_ITEM_LEVEL;
-        for (uint8 index : pieces)
-        {
-            uint32 const entry = EntryOf(PIECES[index], tier, LayoutFor(RollSockets(titan)));     // as a drop's
-            ItemPosCountVec dest;
-            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
-            {
-                handler->SendSysMessage("Your bags are full.");
-                break;
-            }
-            if (Item* item = player->StoreNewItem(dest, entry, true, SuffixOf(kit->Stats, tier2, titan)))
-            {
-                // Affixed: as an Epic spoil's, a bonus effect then a minor one (not the same effect), the kit's pool.
-                if (affixed)
-                {
-                    std::size_t slot = 0;
-                    int32 major = -1;
-                    uint8 skip = SteadyStatsOf(kit->Stats);
-                    if (uint32 enchant = Fireforged::RollEffect(player, uint8(kit->Role), kit->Caster, tier, false,
-                        -1, skip))
-                    {
-                        item->SetEnchantment(MODIFIER_SLOTS[slot++], enchant, 0, 0);
-                        major = Fireforged::EffectOfEnchant(enchant);
-                        skip |= Fireforged::SteadyStatOf(major);
-                    }
-                    if (uint32 enchant = Fireforged::RollEffect(player, uint8(kit->Role), kit->Caster, tier, true,
-                        major, skip))
-                        item->SetEnchantment(MODIFIER_SLOTS[slot], enchant, 0, 0);
-                }
-                player->SendNewItem(item, 1, true, false);
-                ++given;
-            }
-        }
-        handler->PSendSysMessage("Gave {} {}Fireforged pieces{}, item level {}.", given, titan ? "Titanforged " : "",
-            affixed ? " with effects" : "", FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
-        return true;
-    }
-
-    // Firepit Tier II: a tier set's 8 pieces at the tier of the item level (the highest, 180, without one), with
-    // the set's Tier II stats, two sockets (a random layout) and, as a dropped one's, a bonus effect and a minor one
-    // each (its role's pool).
-    static bool HandleTierSet(ChatHandler* handler, std::string setName, Optional<uint32> itemLevel)
-    {
-        using namespace FirepitGear;
-        struct Choice
-        {
-            char const* Name;
-            TierSet Set;
-            Mix Stats;
-            Wildcard::Role Role;                        // the effects' pool
-            bool Caster;
-        };
-        using W = Wildcard::Role;
-        static std::array<Choice, MAX_TIER_SETS> const SETS = { {
-            { "contender", SET_BLOODIED_CONTENDER, MIX_TIGER, W::ROLE_MELEE, false },
-            { "guard", SET_UNBREAKING_GUARD, MIX_CHAMPION, W::ROLE_TANK, false },
-            { "scholar", SET_BRILLIANT_SCHOLAR, MIX_SORCERER, W::ROLE_RANGED, true },
-            { "medic", SET_UNYIELDING_MEDIC, MIX_OWL, W::ROLE_HEALER, true },
-            { "sniper", SET_TRAINED_SNIPER, MIX_HUNT, W::ROLE_RANGED, false },
-        } };
-        std::transform(setName.begin(), setName.end(), setName.begin(), ::tolower);
-        Choice const* choice = nullptr;
-        for (Choice const& each : SETS)
-            if (setName == each.Name)
-                choice = &each;
-        if (!choice)
-        {
-            handler->SendSysMessage("Usage: .firepit tierset <set> [item level 12-180]. Sets: contender (Bloodied "
-                "Contender, melee), guard (Unbreaking Guard, tank), scholar (Brilliant Scholar, caster), medic "
-                "(Unyielding Medic, healer), sniper (Trained Sniper, ranged).");
-            return true;
-        }
-        uint32 const level = std::clamp<uint32>(itemLevel.value_or(MAX_ITEM_LEVEL), FIRST_ITEM_LEVEL, MAX_ITEM_LEVEL);
-        uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
-
-        Player* player = handler->GetSession()->GetPlayer();
-        uint32 given = 0, setLevel = 0;
-        for (uint32 slot = 0; slot < SET_PIECES; ++slot)
-        {
-            uint32 entry = SetEntryOf(uint32(choice->Set), slot, tier, LayoutFor(RollSockets(false)));
-            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
-            if (!proto)
-                continue;
-            setLevel = proto->ItemLevel;            // a set piece's own (130 to 180: firepit_gear.py)
-            ItemPosCountVec dest;
-            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
-            {
-                handler->SendSysMessage("Your bags are full.");
-                break;
-            }
-            if (Item* item = player->StoreNewItem(dest, entry, true, -int32(TIER2_SUFFIX[choice->Stats])))
-            {
-                std::size_t effectSlot = 0;
-                int32 major = -1;
-                uint8 skip = SteadyStatsOf(choice->Stats);
-                if (uint32 enchant = Fireforged::RollEffect(player, uint8(choice->Role), choice->Caster, tier, false,
-                    -1, skip))
-                {
-                    item->SetEnchantment(MODIFIER_SLOTS[effectSlot++], enchant, 0, 0);
-                    major = Fireforged::EffectOfEnchant(enchant);
-                    skip |= Fireforged::SteadyStatOf(major);
-                }
-                if (uint32 enchant = Fireforged::RollEffect(player, uint8(choice->Role), choice->Caster, tier, true,
-                    major, skip))
-                    item->SetEnchantment(MODIFIER_SLOTS[effectSlot], enchant, 0, 0);
-                player->SendNewItem(item, 1, true, false);
-                ++given;
-            }
-        }
-        handler->PSendSysMessage("Gave {} pieces of {} with effects, item level {}.", given, SET_NAMES[choice->Set],
-            setLevel);
-        return true;
-    }
-
     static bool HandleStop(ChatHandler* handler)
     {
         FirepitInstance* run = RunOf(handler->GetSession()->GetPlayer()->GetMap());
@@ -12910,6 +12714,215 @@ public:
     }
 };
 
+// .gear <role> [1h|2h|mh] [item level] [titan] [affixed] [tier] (any player, for themselves; the words after the role
+// in any order; it replaced .firepit gear and .firepit tierset): a whole Fireforged set for the role: its armor
+// (melee and tank plate, ranged mail, caster and healer cloth), cloak, neck, two rings, two trinkets and weapons, at
+// item level 180 unless given (12-180; past 120 with Tier II stats), sockets as a drop's. The weapons by the style:
+// 1h two one-handers, 2h two two-handers (for Titan's Grip), mh a main hand and an off hand (a shield, or for
+// casters and healers a tome); without one, the role's usual (melee, ranged, caster 2h; tank, healer mh). Ranged
+// also gets a longbow, casters and healers a wand. titan: Titanforged; affixed: every piece a bonus effect and a
+// minor one (the role's pool); tier: the armor is the role's Firepit Tier II set instead (melee Bloodied Contender,
+// tank Unbreaking Guard, caster Brilliant Scholar, healer Unyielding Medic, ranged Trained Sniper), its pieces with
+// effects as a dropped one's. The stat mixes' own names (tiger, monkey, hunt, eagle, elder, owl, sorcerer, bear,
+// champion) still work, each as its role with its own stats.
+class titan_gear_command : public CommandScript
+{
+public:
+    titan_gear_command() : CommandScript("titan_gear_command") { }
+
+    ChatCommandTable GetCommands() const override
+    {
+        static ChatCommandTable commandTable =
+        {
+            { "gear", HandleGear, SEC_PLAYER, Console::No },
+        };
+        return commandTable;
+    }
+
+    enum Style : uint8 { STYLE_1H, STYLE_2H, STYLE_MH };
+    enum Arms : uint8 { ARMS_BLADE, ARMS_DAGGER, ARMS_HUNT, ARMS_CASTER };
+
+    // Gives the item; false once the bags are full. Affixed: a bonus effect then a minor one, the role's pool.
+    static bool Give(ChatHandler* handler, Player* player, uint32 entry, int32 suffix, bool affixed, uint8 role,
+        bool caster, uint32 tier, FirepitGear::Mix stats, uint32& given)
+    {
+        using namespace FirepitGear;
+        ItemPosCountVec dest;
+        if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
+        {
+            handler->SendSysMessage("Your bags are full.");
+            return false;
+        }
+        Item* item = player->StoreNewItem(dest, entry, true, suffix);
+        if (!item)
+            return true;
+        if (affixed)
+        {
+            std::size_t slot = 0;
+            int32 major = -1;
+            uint8 skip = SteadyStatsOf(stats);
+            if (uint32 enchant = Fireforged::RollEffect(player, role, caster, tier, false, -1, skip))
+            {
+                item->SetEnchantment(MODIFIER_SLOTS[slot++], enchant, 0, 0);
+                major = Fireforged::EffectOfEnchant(enchant);
+                skip |= Fireforged::SteadyStatOf(major);
+            }
+            if (uint32 enchant = Fireforged::RollEffect(player, role, caster, tier, true, major, skip))
+                item->SetEnchantment(MODIFIER_SLOTS[slot], enchant, 0, 0);
+        }
+        player->SendNewItem(item, 1, true, false);
+        ++given;
+        return true;
+    }
+
+    static bool HandleGear(ChatHandler* handler, std::string roleName, Optional<std::string> a,
+        Optional<std::string> b, Optional<std::string> c, Optional<std::string> d, Optional<std::string> e)
+    {
+        using namespace FirepitGear;
+        using W = Wildcard::Role;
+        struct Kit
+        {
+            char const* Name;
+            char const* Role;                           // as shown
+            Mix Stats;
+            uint8 Armor;
+            Arms Weapons;
+            Style Usual;
+            W PoolRole;                                 // the effects' pool
+            bool Caster;
+            TierSet Set;
+        };
+        static std::array<Kit, 14> const KITS = { {
+            { "melee", "melee", MIX_TIGER, 4, ARMS_BLADE, STYLE_2H, W::ROLE_MELEE, false, SET_BLOODIED_CONTENDER },
+            { "tiger", "melee", MIX_TIGER, 4, ARMS_BLADE, STYLE_2H, W::ROLE_MELEE, false, SET_BLOODIED_CONTENDER },
+            { "monkey", "melee", MIX_MONKEY, 2, ARMS_DAGGER, STYLE_1H, W::ROLE_MELEE, false,
+              SET_BLOODIED_CONTENDER },
+            { "tank", "tank", MIX_CHAMPION, 4, ARMS_BLADE, STYLE_MH, W::ROLE_TANK, false, SET_UNBREAKING_GUARD },
+            { "champion", "tank", MIX_CHAMPION, 4, ARMS_BLADE, STYLE_MH, W::ROLE_TANK, false, SET_UNBREAKING_GUARD },
+            { "bear", "tank", MIX_BEAR, 4, ARMS_BLADE, STYLE_MH, W::ROLE_TANK, false, SET_UNBREAKING_GUARD },
+            { "ranged", "ranged", MIX_HUNT, 3, ARMS_HUNT, STYLE_2H, W::ROLE_RANGED, false, SET_TRAINED_SNIPER },
+            { "hunt", "ranged", MIX_HUNT, 3, ARMS_HUNT, STYLE_2H, W::ROLE_RANGED, false, SET_TRAINED_SNIPER },
+            { "caster", "caster", MIX_SORCERER, 1, ARMS_CASTER, STYLE_2H, W::ROLE_RANGED, true,
+              SET_BRILLIANT_SCHOLAR },
+            { "sorcerer", "caster", MIX_SORCERER, 1, ARMS_CASTER, STYLE_2H, W::ROLE_RANGED, true,
+              SET_BRILLIANT_SCHOLAR },
+            { "eagle", "caster", MIX_EAGLE, 3, ARMS_CASTER, STYLE_2H, W::ROLE_RANGED, true, SET_BRILLIANT_SCHOLAR },
+            { "healer", "healer", MIX_OWL, 1, ARMS_CASTER, STYLE_MH, W::ROLE_HEALER, true, SET_UNYIELDING_MEDIC },
+            { "owl", "healer", MIX_OWL, 1, ARMS_CASTER, STYLE_MH, W::ROLE_HEALER, true, SET_UNYIELDING_MEDIC },
+            { "elder", "healer", MIX_ELDER, 3, ARMS_CASTER, STYLE_MH, W::ROLE_HEALER, true, SET_UNYIELDING_MEDIC },
+        } };
+        // The weapons and the jewelry, by their place in PIECES (tools/scaling/scaled_gear.py OTHERS).
+        enum : uint8 { CLOAK = 32, NECK, RING, TRINKET, BULWARK, TOME, BLADE, MACE, AXE, DAGGER, CLAW, GREATSWORD,
+            MAUL, GREATAXE, STAFF, HALBERD, LONGBOW, RIFLE, WAND };
+        static_assert(PIECES[CLOAK].InventoryType == INVTYPE_CLOAK && PIECES[NECK].InventoryType == INVTYPE_NECK);
+        static_assert(PIECES[BULWARK].InventoryType == INVTYPE_SHIELD);
+        static_assert(PIECES[TOME].InventoryType == INVTYPE_HOLDABLE);
+        static_assert(PIECES[LONGBOW].SubClass == ITEM_SUBCLASS_WEAPON_BOW);
+        static_assert(PIECES[WAND].SubClass == ITEM_SUBCLASS_WEAPON_WAND);
+        // Each family's weapons: one-hander, two-hander, off hand, ranged (none: 0xFF).
+        struct Family { uint8 One, Two, Off, Ranged; };
+        static std::array<Family, 4> const FAMILIES = { {
+            { BLADE, GREATSWORD, BULWARK, 0xFF },       // ARMS_BLADE
+            { DAGGER, GREATSWORD, BULWARK, 0xFF },      // ARMS_DAGGER
+            { BLADE, HALBERD, BULWARK, LONGBOW },       // ARMS_HUNT
+            { MACE, STAFF, TOME, WAND },                // ARMS_CASTER
+        } };
+
+        auto usage = [handler]()
+        {
+            handler->SendSysMessage("Usage: .gear <melee|ranged|caster|healer|tank> [1h|2h|mh] [item level 12-180] "
+                "[titan] [affixed] [tier]. 1h: two one-handers; 2h: two two-handers (Titan's Grip); mh: a main hand "
+                "and an off hand. tier: the role's Tier II set as the armor.");
+        };
+        std::transform(roleName.begin(), roleName.end(), roleName.begin(), ::tolower);
+        Kit const* kit = nullptr;
+        for (Kit const& each : KITS)
+            if (roleName == each.Name)
+                kit = &each;
+        if (!kit)
+        {
+            usage();
+            return true;
+        }
+        Style style = kit->Usual;
+        uint32 level = MAX_ITEM_LEVEL;
+        bool titan = false, affixed = false, tierSet = false;
+        for (Optional<std::string> word : { a, b, c, d, e })
+        {
+            if (!word)
+                continue;
+            std::transform(word->begin(), word->end(), word->begin(), ::tolower);
+            if (*word == "1h")
+                style = STYLE_1H;
+            else if (*word == "2h")
+                style = STYLE_2H;
+            else if (*word == "mh" || *word == "mhoh" || *word == "oh")
+                style = STYLE_MH;
+            else if (*word == "titan" || *word == "titanforged")
+                titan = true;
+            else if (*word == "affixed" || *word == "affix")
+                affixed = true;
+            else if (*word == "tier" || *word == "tierset" || *word == "set")
+                tierSet = true;
+            else if (!word->empty() && word->size() <= 3 && std::all_of(word->begin(), word->end(), ::isdigit))
+                level = uint32(std::stoul(*word));
+            else
+            {
+                handler->PSendSysMessage("Unknown word '{}'.", *word);
+                usage();
+                return true;
+            }
+        }
+        level = std::clamp<uint32>(level, FIRST_ITEM_LEVEL, MAX_ITEM_LEVEL);
+        uint32 const tier = (level - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
+        bool const tier2 = level > TIER1_MAX_ITEM_LEVEL;
+        int32 const suffix = SuffixOf(kit->Stats, tier2, titan);
+        Family const& family = FAMILIES[kit->Weapons];
+
+        std::vector<uint8> pieces;
+        if (!tierSet)
+            for (uint8 i = 0; i < std::size(PIECES); ++i)
+                if (PIECES[i].ArmorType == kit->Armor)
+                    pieces.push_back(i);
+        pieces.insert(pieces.end(), { CLOAK, NECK, RING, RING, TRINKET, TRINKET });
+        switch (style)
+        {
+            case STYLE_1H: pieces.insert(pieces.end(), { family.One, family.One }); break;
+            case STYLE_2H: pieces.insert(pieces.end(), { family.Two, family.Two }); break;
+            case STYLE_MH: pieces.insert(pieces.end(), { family.One, family.Off }); break;
+        }
+        if (family.Ranged != 0xFF)
+            pieces.push_back(family.Ranged);
+
+        Player* player = handler->GetSession()->GetPlayer();
+        uint32 given = 0;
+        bool room = true;
+        // The tier set's 8 pieces first (with effects, as dropped ones; its own Tier II stats).
+        if (tierSet)
+            for (uint32 slot = 0; slot < SET_PIECES && room; ++slot)
+            {
+                uint32 entry = SetEntryOf(uint32(kit->Set), slot, tier, LayoutFor(RollSockets(false)));
+                if (!sObjectMgr->GetItemTemplate(entry))
+                    continue;
+                room = Give(handler, player, entry, -int32(TIER2_SUFFIX[kit->Stats]), true, uint8(kit->PoolRole),
+                    kit->Caster, tier, kit->Stats, given);
+            }
+        for (uint8 index : pieces)
+        {
+            if (!room)
+                break;
+            uint32 const entry = EntryOf(PIECES[index], tier, LayoutFor(RollSockets(titan)));     // as a drop's
+            room = Give(handler, player, entry, suffix, affixed, uint8(kit->PoolRole), kit->Caster, tier, kit->Stats,
+                given);
+        }
+        static char const* const STYLES[] = { "two one-handers", "two two-handers", "main hand and off hand" };
+        handler->PSendSysMessage("Gave {} {}{} pieces{}{} ({}), item level {}.", given, titan ? "Titanforged " : "",
+            kit->Role, tierSet ? std::string(", the armor ") + SET_NAMES[kit->Set] : std::string(),
+            affixed ? ", with effects" : "", STYLES[style], FIRST_ITEM_LEVEL + tier * ITEM_LEVEL_STEP);
+        return true;
+    }
+};
+
 void AddSC_firepit()
 {
     RegisterSpellScript(spell_titan_firepit_flame_wave);
@@ -12924,4 +12937,5 @@ void AddSC_firepit()
     new npc_titan_firepit_keeper();
     new go_titan_firepit_spoils();
     new titan_firepit_commands();
+    new titan_gear_command();
 }
