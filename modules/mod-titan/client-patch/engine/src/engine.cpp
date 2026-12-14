@@ -71,7 +71,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.32"
+#define EMBERFORGE_ENGINE_VERSION "0.33"
 
 namespace
 {
@@ -1430,6 +1430,18 @@ namespace
         // The camera, from the game's vertex shader constants as each draw goes by: the terrain's and the
         // buildings' shaders hold the view in c0-c3 (rows: a world point times them) and the projection in c4-c7
         // (infinite: (0, 0, 1, 1) and (0, 0, -near, 0)). Only for the haze's height: the rest needs no camera.
+        // Other draws can pass the same test with their own model's placement in c0-c3 (a doodad's world and
+        // view): taking the frame's last such draw made the haze's height and wisps jump as the camera moved and
+        // other things came into view. So each frame keeps the views it sees with how many draws used each, and
+        // the camera is the one most draws agree on (the terrain's many chunks all share the pure view).
+        struct CameraCandidate
+        {
+            float view[4][4];
+            float projection[3];
+            unsigned draws;
+        };
+        static constexpr int kCameraCandidates = 16;
+
         void WatchConstants()
         {
             const float (*c)[4] = m_vsc;
@@ -1440,12 +1452,56 @@ namespace
             if (near0(c[6][2], 1.0f) && near0(c[6][3], 1.0f) && near0(c[7][3], 0.0f) && c[7][2] < 0.0f &&
                 c[4][0] > 0.0f && c[5][1] > 0.0f && near0(c[3][3], 1.0f) && unit(c[0]) && unit(c[1]) && unit(c[2]))
             {
-                memcpy(m_camera, c[0], sizeof(m_camera));
-                m_cameraProjection[0] = c[4][0];
-                m_cameraProjection[1] = c[5][1];
-                m_cameraProjection[2] = -c[7][2];
-                m_cameraSeen = m_cameraEver = true;
+                auto same = [&](const CameraCandidate &k) {
+                    for (int i = 0; i < 4; ++i)
+                        for (int j = 0; j < 4; ++j)
+                            if (std::fabs(k.view[i][j] - c[i][j]) > 1e-3f * (i == 3 ? 100.0f : 1.0f))
+                                return false;
+                    return true;
+                };
+                for (int k = 0; k < m_cameraCandidateCount; ++k)
+                    if (same(m_cameraCandidates[k]))
+                    {
+                        ++m_cameraCandidates[k].draws;
+                        return;
+                    }
+                // Full (many models before the terrain): a view only one draw used makes room.
+                int slot = m_cameraCandidateCount;
+                if (slot >= kCameraCandidates)
+                {
+                    slot = -1;
+                    for (int k = 0; k < kCameraCandidates && slot < 0; ++k)
+                        if (m_cameraCandidates[k].draws == 1)
+                            slot = k;
+                    if (slot < 0)
+                        return;
+                }
+                else
+                    ++m_cameraCandidateCount;
+                CameraCandidate &k = m_cameraCandidates[slot];
+                memcpy(k.view, c[0], sizeof(k.view));
+                k.projection[0] = c[4][0];
+                k.projection[1] = c[5][1];
+                k.projection[2] = -c[7][2];
+                k.draws = 1;
             }
+        }
+
+        // The frame's camera: the view most draws used (WatchConstants).
+        bool ChooseCamera()
+        {
+            int best = -1;
+            for (int k = 0; k < m_cameraCandidateCount; ++k)
+                if (best < 0 || m_cameraCandidates[k].draws > m_cameraCandidates[best].draws)
+                    best = k;
+            m_cameraViews = m_cameraCandidateCount;
+            if (best < 0)
+                return false;
+            memcpy(m_camera, m_cameraCandidates[best].view, sizeof(m_camera));
+            for (int i = 0; i < 3; ++i)
+                m_cameraProjection[i] = m_cameraCandidates[best].projection[i];
+            m_cameraEver = true;
+            return true;
         }
 
         // The sky pass (fixed function, the depth range at 1): its dome is drawn with the camera's rotation (and no
@@ -1500,6 +1556,7 @@ namespace
                 if (!m_worldDrawn)
                     return;
                 m_atmosphereDone = true;
+                m_cameraSeen = ChooseCamera();
                 if (!m_cameraSeen)
                     m_cameraSeen = CameraFromSky();
                 UpdateNight();
@@ -2282,6 +2339,7 @@ namespace
             m_afterOpaque = m_clearCopied = false;
             m_worldDrawn = m_atmosphereDone = m_cameraSeen = false;
             m_skySeen = false;
+            m_cameraCandidateCount = 0;
         }
 
         // ---- The panel (Home) ----
@@ -2386,8 +2444,8 @@ namespace
             ImGui::Text("Readable depth: %s", m_intz ? "yes" : "no (Emberforge.log says why)");
             ImGui::Checkbox("Keep the game's anti-aliasing (no water depth or atmosphere; Save, then restart)",
                             &m_settings.keepAntialiasing);
-            ImGui::Text("Atmosphere: %s; camera %s (the haze's height)", m_atmosphereWhy,
-                        m_cameraSeenLast ? "found" : "not found");
+            ImGui::Text("Atmosphere: %s; camera %s (the haze's height; %d views seen)", m_atmosphereWhy,
+                        m_cameraSeenLast ? "found" : "not found", m_cameraViews);
             WaterPanel();
             AtmospherePanel();
             ExperimentalPanel();
@@ -2732,6 +2790,8 @@ namespace
         UINT m_rt0Width = 0, m_rt0Height = 0;
         bool m_worldDrawn = false, m_atmosphereDone = false, m_cameraSeen = false;
         bool m_cameraSeenLast = false;
+        CameraCandidate m_cameraCandidates[kCameraCandidates] = {};
+        int m_cameraCandidateCount = 0, m_cameraViews = 0;   // this frame's views; the last frame's count (panel)
         const char *m_atmosphereWhy = "not drawn yet";
         bool m_skySeen = false, m_cameraEver = false;
         float m_skyRotation[3][3] = {}, m_skyProjection[2] = {};

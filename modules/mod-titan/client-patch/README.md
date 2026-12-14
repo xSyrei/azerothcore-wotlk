@@ -669,7 +669,10 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
     (*Lights on the paths*): lamps light the road about them. They also glow through the haze (*halos*): the
     volumetric light.
   - **Haze** by distance (past its start) and, the camera known (the terrain's and buildings' vertex shaders: view in
-    c0-c3, projection in c4-c7; the sky dome's rotation on frames without them), by height and in drifting wisps;
+    c0-c3, projection in c4-c7; the sky dome's rotation on frames without them; engine 0.33: the view most of the
+    frame's draws used, since a model's draw can pass for it with its own placement, and taking the last one made the
+    haze jump as the camera moved), by height and in drifting wisps (averaged at three points along the ray and gone
+    by 400 yards, so the far haze stays even as the camera turns);
     in the game's haze colour (or an own one), dimmer by night. Day and night have their own density, start, most
     cover and height falloff (mixed by the night amount): by day thick and close (the sunlit air brighter, the light
     behind it glowing through), by night thinner.

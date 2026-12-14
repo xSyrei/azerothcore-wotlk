@@ -250,9 +250,20 @@ float HazeAmount(float2 uv, float z, bool sky)
         base *= exp(-falloff * HazeShape.w);
         float dz = dir.z * falloff;
         depth = abs(dz) > 1e-4 ? base * (1.0 - exp(-dz * through)) / dz : base * through;
-        float3 p = Eye.xyz + dir * min(r, 300.0);
+        // The wisps the ray passes through, averaged at three points along it (one point at up to 300 yards swept
+        // through the noise as the camera turned: the far haze flickered), and gone by 400 yards: far off the
+        // haze is even, and the sky takes none.
         float3 drift = float3(0.6, 0.2, 0.05) * Mist.w * Mist.z;
-        wisp = 1.0 + (Wisps(p / max(Mist.y, 1.0) + drift) - 0.5) * 2.4 * Mist.x * smoothstep(8.0, 40.0, r);
+        float reach = min(r, 160.0);
+        float size = 1.0 / max(Mist.y, 1.0);
+        float sum = 0.0;
+        for (int k = 0; k < 3; ++k)
+        {
+            float3 p = (Eye.xyz + dir * (reach * (k + 0.5) / 3.0)) * size + drift;
+            sum += Noise(p) * 0.65 + Noise(p * 2.03 + 7.1) * 0.35;
+        }
+        float shown = smoothstep(8.0, 40.0, r) * (1.0 - smoothstep(120.0, 400.0, r));
+        wisp = 1.0 + (sum / 3.0 - 0.5) * 3.0 * Mist.x * shown;
     }
     return saturate((1.0 - exp(-depth * wisp)) * HazeShape.z);
 }
