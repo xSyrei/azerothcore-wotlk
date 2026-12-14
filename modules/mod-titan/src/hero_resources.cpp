@@ -480,15 +480,16 @@ public:
     static constexpr uint32 SINISTER_STRIKE_ENERGY = 30;
     // The Duelist's Sabre Slash (Sinister Strike's copy, in its place while the rune is bound) costs the same 30.
     static constexpr uint32 SABRE_SLASH = 91370;
-    // Hits dealt as a share of a hit that armor already reduced (the Duelist's Loaded Steel strike): armor doesn't
-    // reduce them again. (Trueshot's pierce, 93379, is a share of its shot before armor: armor reduces it.)
-    static constexpr std::array<uint32, 1> MITIGATED_SHARES = { 91399 };
+    // Hits dealt as a share of a hit that armor already reduced (the Duelist's Loaded Steel strike, the Raptor Pack's
+    // Raptor Strike rake): armor doesn't reduce them again. (Trueshot's pierce, 93379, is a share of its shot before
+    // armor: armor reduces it.)
+    static constexpr std::array<uint32, 2> MITIGATED_SHARES = { 91399, 94929 };
     // The runes' bleeds' ticks (Ember's Wrath's Blazing Bleed, the Wild Hunt's Ghostfang, the Spectral Blade's Open
-    // Wound): bleeds like Rake's and Rip's, armor never reduces them. Each is the direct damage spell the script deals
-    // every second, which armor reduces whatever its mechanic (Unit::IsDamageReducedByArmor checks the bleed only for
-    // an aura's own tick), so it ignores armor.
+    // Wound, the Raptor Pack's Raptor Rend): bleeds like Rake's and Rip's, armor never reduces them. Each is the
+    // direct damage spell the script deals every second, which armor reduces whatever its mechanic
+    // (Unit::IsDamageReducedByArmor checks the bleed only for an aura's own tick), so it ignores armor.
     static constexpr uint32 BLAZING_BLEED_TICK = 91466;
-    static constexpr std::array<uint32, 3> BLEED_TICKS = { BLAZING_BLEED_TICK, 91134, 90984 };
+    static constexpr std::array<uint32, 4> BLEED_TICKS = { BLAZING_BLEED_TICK, 91134, 90984, 94928 };
     static constexpr uint32 HEARTHSTONE = 8690;
     static constexpr uint32 BLINK = 1953;
     static constexpr uint32 BLINK_COOLDOWN_MS = 15 * IN_MILLISECONDS;

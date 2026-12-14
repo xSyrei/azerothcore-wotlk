@@ -69,6 +69,8 @@ T.CATALOG = {
     [68] = { { name = "Shades", color = { 0.45, 0.35, 0.7 }, marks = { { 3, "Ambush" } } } },
     [69] = { { name = "Cyclones", color = { 0.75, 0.8, 0.85 } } },
     [70] = { { name = "Bombs", color = { 1, 0.55, 0.15 }, marks = { { 3, "Keg" } } } },
+    [90] = { { name = "Ferocity", color = BLOOD, marks = { { 2, "Raptor" } } },
+        { name = "Raptors", color = { 0.55, 0.75, 0.3 } } },
     [71] = { { name = "Fel Storms", color = FEL } },
     [72] = { { name = "Rot", color = { 0.55, 0.85, 0.2 }, marks = { { 10, "Ripe" } } } },
     [73] = { { name = "Magma", color = FIRE } },

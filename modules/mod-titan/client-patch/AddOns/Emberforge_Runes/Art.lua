@@ -2083,59 +2083,64 @@ EmberforgeRunesArt = {
             inner = { 0.988, 0.961, 0.898 },
             built = true,
             core = "**Steady Shot** and **Arcane Shot** build **Aim** (5 at most). **Aimed " ..
-                    "Shot** spends it, **15%** stronger for each, and loads an **arrow**. " ..
-                    "**Trueshot** takes **Rapid Fire's** place and looses **every** loaded " ..
-                    "arrow at your target.",
+                    "Shot** becomes **Trueshot**: a **1.5 sec** cast standing still that " ..
+                    "uses all your Aim, adding **25%** of your ranged attack power for " ..
+                    "each, and pierces **every** enemy behind its target for **20%**.",
             asks = {
-                "How you build Aim and load arrows",
-                "What makes the arrows hit harder",
-                "What comes with or after the volley",
+                "What the shot hits besides its target",
+                "What makes the shot hit harder",
+                "What comes with or after the shot",
             },
             abilities = {
-                "Aim",
-                "8 Aim",
-                "Arcane Shot",
-                "Steady Shot",
+                "Pierce",
+                "Wide",
+                "Hunter's Mark",
+                "Multi-Shot",
                 "Silencing Shot",
                 "Harder",
                 "Hunter's Mark",
                 "Silencing Shot",
                 "Serpent Sting",
-                "7 arrows",
+                "2.5 sec",
                 "Deadeye",
                 "Execute",
                 "Arcane Shot",
                 "Steady Shot",
-                "Aimed Shot",
+                "Arcane Shot",
             },
             texts = {
-                "Each Aim makes your next Aimed Shot, and the arrow it loads, 25% " ..
-                        "stronger instead of 15%.",
-                "You can hold up to 8 Aim instead of 5.",
-                "Arcane Shot also loads an arrow at half strength.",
-                "Steady Shot takes 2 sec off Aimed Shot's cooldown instead of 1.",
-                "Silencing Shot also gives you 3 Aim.",
-                "Trueshot's arrows deal 25% more.",
+                "Trueshot's pierce deals 40% of its damage instead of 20%.",
+                "Trueshot always pierces the wider line, as after Multi-Shot, and the " ..
+                        "pierced take 50% more.",
+                "Trueshot on your Hunter's Mark target also bounces to every other " ..
+                        "enemy within 8 yards of it for 30% of its damage.",
+                "Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 " ..
+                        "at most), and you can hold up to 7 Aim instead of 5.",
+                "Silencing Shot's extra Arcane damage also hits every enemy Trueshot " ..
+                        "pierces, for 75% of your ranged attack power each.",
+                "Trueshot deals 25% more to its target.",
                 "Exposed Target lasts for your next 2 Arcane Shots or Chimera Shots on " ..
                         "that enemy, and each deals 60% more instead of 20%.",
                 "Silencing Shot's extra Arcane damage is 110% of your ranged attack " ..
                         "power instead of 30%.",
-                "Each Trueshot arrow on your Serpent Sting target also deals 10% of " ..
-                        "your ranged attack power as Nature damage.",
-                "You can load up to 7 arrows instead of 5.",
-                "Each arrow of a volley has 5% more critical strike chance than the one " ..
-                        "before it (the fifth 20% more).",
-                "Trueshot's arrows deal 50% more to an enemy below 35% health.",
+                "Trueshot on your Serpent Sting target also deals 40% of your ranged " ..
+                        "attack power as Nature damage.",
+                "Trueshot takes 2.5 sec to cast instead of 1.5, but each Aim adds 45% " ..
+                        "of your ranged attack power instead of 25%.",
+                "Trueshot has 6% more critical strike chance for each Aim it uses (30% " ..
+                        "at 5).",
+                "Trueshot deals 50% more to an enemy below 35% health.",
                 "After Trueshot, your next Arcane Shot within 6 sec deals 35% more and " ..
                         "gives 2 more Aim.",
                 "After Trueshot, your next 2 Steady Shots within 15 sec cast 50% " ..
-                        "faster, and each takes 2 sec off Aimed Shot's cooldown.",
-                "Trueshot makes Aimed Shot ready to use again at once.",
+                        "faster, and each takes 2 sec off Trueshot's cooldown instead of 1.",
+                "Trueshot makes Arcane Shot ready to use again at once, and Arcane Shot " ..
+                        "gives 2 Aim instead of 1.",
             },
             slots = {
                 "Shot",
-                "Arrows",
-                "Volley",
+                "Mark",
+                "Recovery",
             },
         },
         [52] = {
@@ -4322,6 +4327,73 @@ EmberforgeRunesArt = {
                 "Ground",
                 "Eruption",
                 "Harvest",
+            },
+        },
+        [90] = {
+            rgb = { 0.784, 0.235, 0.196 },
+            hot = { 0.925, 0.733, 0.718 },
+            ink = { 0.98, 0.925, 0.918 },
+            muted = { 0.82, 0.588, 0.596 },
+            hue = { 0.957, 0.341, 0.298 },
+            inner = { 0.961, 0.863, 0.855 },
+            built = true,
+            core = "**Raptor Strike** rakes every other enemy within **5 yards** in front " ..
+                    "of you for **50%** of its damage; every enemy hit bleeds (**Raptor " ..
+                    "Rend**, **15%** of attack power over **6 sec**) and gives a " ..
+                    "**Ferocity** (up to **10**). **Mongoose Bite** spends **2** for each " ..
+                    "**Raptor** (up to **5**, **10 sec**): every **1.5 sec** each leaps to " ..
+                    "a bleeding enemy and rakes it and those within **4 yards** for **16%** " ..
+                    "of attack power.",
+            asks = {
+                "How you rake",
+                "What the pack does",
+                "What drives the hunt",
+            },
+            abilities = {
+                "Wide Rake",
+                "Deep Rend",
+                "Blood Frenzy",
+                "Wing Clip",
+                "Monkey",
+                "Matriarch",
+                "Longer",
+                "Faster",
+                "Kill Command",
+                "Frost Trap",
+                "Heal",
+                "Primal Bond",
+                "Alpha Leap",
+                "Deterrence",
+                "Explosive Trap",
+            },
+            texts = {
+                "Raptor Strike rakes every enemy within 5 yards around you, not just in " ..
+                        "front.",
+                "Raptor Rend deals 25% of your attack power over 8 sec.",
+                "Ferocity stacks to 14, and each Ferocity you hold makes Raptor Strike " ..
+                        "deal 2% more.",
+                "Wing Clip rakes too: every enemy within 5 yards of you is slowed by " ..
+                        "it, bleeds and gives you a Ferocity.",
+                "Each attack you dodge while Aspect of the Monkey is on gives you 2 " ..
+                        "Ferocity.",
+                "The first Raptor of each call is a Matriarch, twice the size, and her " ..
+                        "rakes deal double.",
+                "Raptors stay 15 sec instead of 10.",
+                "Raptors leap every 1 sec instead of every 1.5 sec.",
+                "Kill Command sends every Raptor leaping at once at your pet's target.",
+                "Raptors rake enemies in your Frost Trap for 30% more.",
+                "Each Raptor rake heals you for 0.5% of your maximum health.",
+                "Each Raptor that leaves gives you a Ferocity.",
+                "Mongoose Bite with 10 Ferocity leaps you to its target and stuns it " ..
+                        "for 1 sec.",
+                "Each attack you parry or deflect during Deterrence calls a Raptor, at " ..
+                        "most one a second.",
+                "Each enemy your Explosive Trap's blast burns gives you a Ferocity.",
+            },
+            slots = {
+                "Rake",
+                "Pack",
+                "Instinct",
             },
         },
         [84] = {
