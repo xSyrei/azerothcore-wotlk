@@ -102,7 +102,9 @@ TITAN_SUFFIX = 22000            # + mix index (2000-21999 are titan_scaled_gear.
 TITAN_STATS = 2                 # a Titanforged piece's stats: twice a Fireforged one's
 SUFFIX_GROUP = scaled.SUFFIX_GROUP
 TIER2_SUFFIX = 22100            # + mix index: Firepit Tier II's suffixes, the Firepit's (FIRE_SUFFIX) x TIER2_STATS
-TIER2_STATS = 1.25
+# (1: stats follow the item level alone, Tier II's higher item levels its only rise; Fireforged stays under raid gear
+# of the same item level, src/onyxia_raid.cpp's LOOT_STAT_BONUS over a stock budget)
+TIER2_STATS = 1.0
 
 # Firepit Tier II's tier sets: one a role, eight pieces, a template per piece and item level tier (TIER_SET_FIRST + set
 # x 8 x TIERS + slot x TIERS + tier), in an ItemSet of their own (ITEM_SET_FIRST + set) whose bonuses are spells

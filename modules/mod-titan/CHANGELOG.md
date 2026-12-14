@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-14: Fairer Fireforged stats
+
+- **Hit Chance on Firepit gear is a small boost now:** +1% on a piece (+2% on a head, chest or legs near item level
+  180) instead of up to 6%, so one or two pieces no longer reach the hit cap. Pieces too small to carry a whole +1%
+  roll other stats instead, and a Titanforged roll never boosts Hit Chance.
+- **No more doubled stats:** a piece's green Equip: bonuses never repeat a stat it already has. A piece with spell
+  power among its white stats won't add more spell power on top, and the same goes for attack power. A bonus effect
+  that gives spell or attack power also keeps its minor effect from giving the same.
+- **Firepit Tier II gear** no longer carries 25% more stats than a Tier I piece of the same item level: your gear's
+  item level alone decides its stats. Fireforged gear now sits a little under Onyxia's raid gear of the same item
+  level, and Tier II's higher item levels are its upgrade. Pieces you own update too (their Hit Chance and Tier II
+  stats; a doubled bonus on an existing piece stays).
+
 ## 2026-12-14: Onyxia's Lair hits for real, Trueshot loads faster
 
 - **Onyxia's mechanics deal set damage** instead of a share of your health, so your gear matters: a well-geared

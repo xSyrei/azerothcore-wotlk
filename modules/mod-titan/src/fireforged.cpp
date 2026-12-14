@@ -34,6 +34,7 @@
 #include "runes.h"
 #include "wildcard.h"
 #include "Chat.h"
+#include "DBCStores.h"
 #include "Item.h"
 #include "Player.h"
 #include "Random.h"
@@ -383,7 +384,39 @@ namespace Fireforged
         return block && block->Minor;
     }
 
-    uint32 RollEffect(Player* player, uint8 role, bool caster, uint32 tier, bool minor, int32 except)
+    uint8 SteadyStatOf(int32 effect)
+    {
+        if (effect < 0 || uint32(effect) >= EFFECT_COUNT)
+            return 0;
+        switch (EFFECTS[effect].Equip[0].Kind)
+        {
+            case 'P': return STEADY_SPELL_POWER;
+            case 'A': return STEADY_ATTACK_POWER;
+            default: return 0;
+        }
+    }
+
+    uint8 SteadyStatsOfItem(Item const* item)
+    {
+        int32 const property = item ? item->GetItemRandomPropertyId() : 0;
+        ItemRandomSuffixEntry const* suffix = property < 0 ? sItemRandomSuffixStore.LookupEntry(uint32(-property))
+            : nullptr;
+        if (!suffix)
+            return 0;
+        uint8 stats = 0;
+        for (uint32 enchantId : suffix->Enchantment)
+            if (SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId))
+                if (enchant->type[0] == ITEM_ENCHANTMENT_TYPE_STAT)
+                {
+                    if (enchant->spellid[0] == ITEM_MOD_SPELL_POWER)
+                        stats |= STEADY_SPELL_POWER;
+                    else if (enchant->spellid[0] == ITEM_MOD_ATTACK_POWER)
+                        stats |= STEADY_ATTACK_POWER;
+                }
+        return stats;
+    }
+
+    uint32 RollEffect(Player* player, uint8 role, bool caster, uint32 tier, bool minor, int32 except, uint8 skip)
     {
         uint8 pool = POOL_HYBRID;
         switch (role)
@@ -417,7 +450,8 @@ namespace Fireforged
             has |= NEED_TANK;
         auto fits = [&](uint32 i)
         {
-            return int32(i) != except && (EFFECTS[i].Pool & pool) && (EFFECTS[i].Needs & has) == EFFECTS[i].Needs;
+            return int32(i) != except && (EFFECTS[i].Pool & pool) && (EFFECTS[i].Needs & has) == EFFECTS[i].Needs
+                && !(SteadyStatOf(int32(i)) & skip);
         };
         std::vector<uint32> eligible;
         if (minor)

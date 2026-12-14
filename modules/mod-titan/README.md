@@ -1567,7 +1567,9 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **Minor effects** (`firepit_effects.py` `MINOR_*`, `Fireforged::RollEffect`): every Firepit piece and every
   Emberforge Cache piece (`smoldering_cache.cpp` `AddMinorEffect`, enchantment slot after the suffix's three) carries
   a steady-stat effect of the Hero's role at 35% of its numbers: its own enchantments (43000 + effect x 37 + tier,
-  named "Equip: ..."), the effect's equip spell, its amount cut by `MinorOn` (fireforged.cpp). Healers roll Owl
+  named "Equip: ..."), the effect's equip spell, its amount cut by `MinorOn` (fireforged.cpp). Never a stat the piece
+  already has: no spell power with a Sorcerer suffix or a spell power bonus effect, no attack power with Hunt or
+  Hawk or an attack power one (`SteadyStatsOf`, `Fireforged::SteadyStatOf`, `SteadyStatsOfItem`). Healers roll Owl
   (Spirit) too; plate takes Owl. A spawn waiting with the reinforcements keeps its wave (`Spawn::wave`: a loot
   boss's spoils, a major's fight), and a boss waiting there holds the waves; spoils earned are mailed on any leave.
 - **Heals as cast**: the rune and Monk scripts that answer a heal in AfterHit take its amount in OnHit
@@ -1626,8 +1628,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   cloth spell power, leather and mail attack power, plate and the rest stamina, by item level and sockets
   (SpellItemEnchantment 58000 on, `SocketBonusOf`). An Epic spoil has two sockets 1 time in 25, else one 1 time in 6 (about 80% have none), a
   Titanforged one three 1 time in 7 (`RollSockets`). Stats: the Firepit's own mixes (`FIRE_SUFFIX`, 22400 on: the
-  Leveling Scaled mixes x0.85), Tier II's (`TIER2_SUFFIX`, 22100 on: those x1.25), Titanforged's (22200 on for Tier I,
-  22300 for Tier II: three per mix, one stat x1.35, which Emberforge_Resources paints green in the tooltip).
+  Leveling Scaled mixes x0.85), Tier II's (`TIER2_SUFFIX`, 22100 on: the same allocations, Tier II's higher item
+  levels its only rise; Fireforged stays under Onyxia's raid gear of the same item level), Titanforged's (22200 on
+  for Tier I, 22300 for Tier II: three per mix, one stat x1.35, which Emberforge_Resources paints green in the
+  tooltip).
   `titan_firepit_suffixes.sql` (characters DB) moves existing Tier I pieces onto the trimmed mixes. The client's
   Item.dbc rows come from `firepit_gear.json`'s `blocks` (patch_items.py), the suffixes and socket bonuses through
   patch_scaled_gear.py.
@@ -1732,8 +1736,10 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   stat mixes (tank strength/stamina/defense or agility; melee strength or agility; ranged spell power or attack power;
   healer spell power or mp5; by their role and strongest stat), sized by the core from the item level. **Hit Chance**:
   melee and ranged damage dealers' spoils from item level 40 may take a Precision mix instead (Falcon, Wolf, Seer, Hawk:
-  stamina, their main stat and "+N% Hit Chance", a white stat as the others; about +1% on a chest at item level 40, +3%
-  at 120). The stat is our own (suffix enchantment 46000, stat 200): `src/hit_chance.cpp` totals what the Hero wears
+  stamina, their main stat and "+N% Hit Chance", a white stat as the others: a small boost, +1% a piece, +2% on a
+  head, chest or legs near item level 180; the mix is offered only where the piece shows at least +1%, `HitPercentOf`,
+  and Titanforged never boosts it). The stat is our own (suffix enchantment 46000, stat 200): `src/hit_chance.cpp`
+  totals what the Hero wears
   into one hidden aura (94740: melee, ranged and spell hit chance). One in 200 is
   Titanforged: its own template and suffixes, every stat doubled (the run's news says so). Modifiers from wave 30: a
   spoil earned at wave w has a first with chance (w - 30) / 60, a second (w - 75) / 60 (`MODIFIER_*`), in
@@ -1921,7 +1927,8 @@ Medic 6-piece in `src/tier_sets.cpp`.
 (`TIER_SET_ONE_IN`), the Hero's set piece for that slot instead: Tank Guard, Healer Medic, Melee Contender, Ranged
 Scholar (Intellect) or Sniper, with an Epic spoil's effects. Never Titanforged: its socket and higher item level
 already put it above a Titanforged piece of the item level it replaces, its set bonuses on top. **Firepit Tier II affix**: every spoil past wave 105 (the Depths)
-rolls its mix's Tier II suffix (`TIER2_SUFFIX`, 22100-22112: the same names, stats x1.25). The Depths end at wave
+rolls its mix's Tier II suffix (`TIER2_SUFFIX`, 22100-22112: the same names and allocations, a tag only). The Depths
+end at wave
 210 (`FINAL_WAVE`): clearing it ends the run as cleared. Emberforge_Resources tags
 a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
 

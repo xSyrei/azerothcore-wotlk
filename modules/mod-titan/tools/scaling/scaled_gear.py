@@ -47,9 +47,12 @@ AGI, STA, INT, STR, SPI, SP, AP, DEF, MP5 = 2802, 2803, 2804, 2805, 2806, 2824, 
 
 # Emberforge's own white stat: Hit Chance, in whole percent ("+2% Hit Chance"). An enchantment of ours (HIT) naming
 # a stat the game has none of (HIT_CHANCE_STAT); src/hit_chance.cpp gives the wearer the percent (melee, ranged and
-# spells), its amount from the suffix as any stat's. HIT_ALLOC: about +1% on a chest at item level 40, +3% at 120.
+# spells), its amount from the suffix as any stat's. HIT_ALLOC: a small boost, never a stat to cap with two pieces:
+# +1% on a Firepit piece (head, chest or legs from item level 90, shoulders, hands, waist and feet from about 125,
+# the smallest slots from about 165), +2% on head, chest or legs near 180. The server offers the mix only where it
+# shows at least +1%, and Titanforged never boosts it (src/firepit.cpp).
 HIT, HIT_CHANCE_STAT = 46000, 200
-HIT_ALLOC = 290
+HIT_ALLOC = 164
 HIT_ENCHANT = {'id': HIT, 'stat': HIT_CHANCE_STAT, 'name': '+$i% Hit Chance'}
 
 # Stat mixes: Wrath's suffixes' allocations (ItemRandomSuffix.dbc 68 Bear, 78 Monkey, 69 Eagle, 9 Owl, 14 Tiger,

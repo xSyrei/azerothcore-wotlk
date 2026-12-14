@@ -452,7 +452,9 @@ static void AddMinorEffect(Player* player, Item* item)
         && (stat != Wildcard::GEAR_STAT_UNKNOWN ? stat == Wildcard::GEAR_STAT_INTELLECT
             : intellect >= player->GetStat(STAT_STRENGTH) && intellect >= player->GetStat(STAT_AGILITY)));
     uint32 tier = Fireforged::TierOf(item->GetTemplate()->ItemLevel);
-    if (uint32 enchant = Fireforged::RollEffect(player, uint8(role), caster, tier, true))
+    // Never a stat its white stats already give (spell or attack power twice).
+    if (uint32 enchant = Fireforged::RollEffect(player, uint8(role), caster, tier, true, -1,
+        Fireforged::SteadyStatsOfItem(item)))
     {
         item->SetEnchantment(EnchantmentSlot(PROP_ENCHANTMENT_SLOT_0 + 3), enchant, 0, 0);
         item->SetState(ITEM_CHANGED, player);

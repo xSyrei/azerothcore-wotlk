@@ -29,6 +29,7 @@
 #include "CommandScript.h"
 #include "Creature.h"
 #include "DBCStores.h"
+#include "ItemEnchantmentMgr.h"
 #include "DatabaseEnv.h"
 #include "GameObject.h"
 #include "GameObjectScript.h"
@@ -2021,10 +2022,42 @@ namespace
     // An Epic piece's one bonus effect (The Firepit Ignites): from the Hero's loot pool (their role's) and the
     // Hybrid pool, only those their build can use; its enchantment for the piece's tier (its words its numbers).
     // A bonus effect's enchantment for the Hero's piece (minor: a minor effect's; except: an effect it may not be).
-    uint32 RollEffect(Player* player, Profile const& profile, uint32 tier, bool minor, int32 except = -1)
+    // skip: the steady stats the piece already has (Fireforged::STEADY_*: never spell or attack power twice).
+    uint32 RollEffect(Player* player, Profile const& profile, uint32 tier, bool minor, int32 except = -1,
+        uint8 skip = 0)
     {
         bool caster = profile.primary == PRIMARY_INTELLECT || profile.role == Wildcard::ROLE_HEALER;
-        return Fireforged::RollEffect(player, uint8(profile.role), caster, tier, minor, except);
+        return Fireforged::RollEffect(player, uint8(profile.role), caster, tier, minor, except, skip);
+    }
+
+    // The Hit Chance percent a piece would carry with the mix's suffix (the core's sizing: the suffix's allocation of
+    // the piece's stat budget), else 0 (no Hit Chance in the mix).
+    uint32 HitPercentOf(uint32 entry, Mix mix, bool tier2)
+    {
+        constexpr uint32 HIT_CHANCE_STAT = 200;     // hit_chance.cpp's stat (tools/scaling/scaled_gear.py)
+        ItemRandomSuffixEntry const* suffix = sItemRandomSuffixStore.LookupEntry(
+            tier2 ? TIER2_SUFFIX[mix] : FIRE_SUFFIX[mix]);
+        if (!suffix)
+            return 0;
+        for (uint32 i = 0; i < MAX_ITEM_ENCHANTMENT_EFFECTS; ++i)
+            if (SpellItemEnchantmentEntry const* enchant =
+                sSpellItemEnchantmentStore.LookupEntry(suffix->Enchantment[i]))
+                if (enchant->type[0] == ITEM_ENCHANTMENT_TYPE_STAT && enchant->spellid[0] == HIT_CHANCE_STAT)
+                    return GenerateEnchSuffixFactor(entry) * suffix->AllocationPct[i] / 10000;
+        return 0;
+    }
+
+    // The steady stats a stat mix's white stats already give (spell power: Sorcerer; attack power: Hunt, Hawk): a
+    // piece's bonus and minor effects never add the same stat again.
+    uint8 SteadyStatsOf(Mix mix)
+    {
+        switch (mix)
+        {
+            case MIX_SORCERER: return Fireforged::STEADY_SPELL_POWER;
+            case MIX_HUNT:
+            case MIX_HAWK: return Fireforged::STEADY_ATTACK_POWER;
+            default: return 0;
+        }
     }
 
     // The most a spoil may be at the wave: the Hero's level and the run's depth (FIREFORGED_CAP_*), and the tier's:
@@ -2061,10 +2094,15 @@ namespace
     }
 
     // The suffix of a spoil: the Firepit's own stats or Tier 2's (deeper: tier2), Titanforged: one stat boosted.
+    // A Precision mix's Hit Chance (its last stat) is never the boosted one: a small boost, not a stat to stack.
     int32 SuffixOf(Mix mix, bool tier2, bool titan)
     {
         if (titan)
-            return -int32((tier2 ? TITAN_TIER2_FIRST : TITAN_FIRE_FIRST) + mix * 3 + urand(0, STAT_COUNT[mix] - 1));
+        {
+            bool const precision = mix == MIX_FALCON || mix == MIX_WOLF || mix == MIX_SEER || mix == MIX_HAWK;
+            uint32 const last = STAT_COUNT[mix] - (precision ? 2 : 1);
+            return -int32((tier2 ? TITAN_TIER2_FIRST : TITAN_FIRE_FIRST) + mix * 3 + urand(0, last));
+        }
         return -int32(tier2 ? TIER2_SUFFIX[mix] : FIRE_SUFFIX[mix]);
     }
 
@@ -2176,16 +2214,22 @@ namespace
                     entry = setPiece;
                     titan = false;
                 }
+            // A Precision mix only where its Hit Chance shows (at least +1% on this piece), else the role's own.
+            if (HitPercentOf(entry, mix, wave > DESCENT_WAVE) < 1)
+                mix = mixes[urand(0, uint32(mixes.size()) - 1)];
             // Every piece a minor effect (a small steady stat); an Epic one its bonus effect too.
+            // Neither repeats a stat the piece already has (its mix's white stats, the bonus effect's steady stat).
             std::vector<uint32> effect;
             int32 major = -1;
+            uint8 skip = SteadyStatsOf(mix);
             if (epic)
-                if (uint32 enchant = RollEffect(player, profile, tier, false))
+                if (uint32 enchant = RollEffect(player, profile, tier, false, -1, skip))
                 {
                     effect.push_back(enchant);
                     major = Fireforged::EffectOfEnchant(enchant);
+                    skip |= Fireforged::SteadyStatOf(major);
                 }
-            if (uint32 enchant = RollEffect(player, profile, tier, true, major))
+            if (uint32 enchant = RollEffect(player, profile, tier, true, major, skip))
                 effect.push_back(enchant);
             // Firepit Tier II (below the Descent): its stats a quarter higher, and so tagged.
             spoils.push_back({ entry, SuffixOf(mix, wave > DESCENT_WAVE, titan), titan, effect });
@@ -12685,13 +12729,16 @@ public:
                 {
                     std::size_t slot = 0;
                     int32 major = -1;
-                    if (uint32 enchant = Fireforged::RollEffect(player, uint8(kit->Role), kit->Caster, tier, false))
+                    uint8 skip = SteadyStatsOf(kit->Stats);
+                    if (uint32 enchant = Fireforged::RollEffect(player, uint8(kit->Role), kit->Caster, tier, false,
+                        -1, skip))
                     {
                         item->SetEnchantment(MODIFIER_SLOTS[slot++], enchant, 0, 0);
                         major = Fireforged::EffectOfEnchant(enchant);
+                        skip |= Fireforged::SteadyStatOf(major);
                     }
                     if (uint32 enchant = Fireforged::RollEffect(player, uint8(kit->Role), kit->Caster, tier, true,
-                        major))
+                        major, skip))
                         item->SetEnchantment(MODIFIER_SLOTS[slot], enchant, 0, 0);
                 }
                 player->SendNewItem(item, 1, true, false);
@@ -12759,13 +12806,16 @@ public:
             {
                 std::size_t effectSlot = 0;
                 int32 major = -1;
-                if (uint32 enchant = Fireforged::RollEffect(player, uint8(choice->Role), choice->Caster, tier, false))
+                uint8 skip = SteadyStatsOf(choice->Stats);
+                if (uint32 enchant = Fireforged::RollEffect(player, uint8(choice->Role), choice->Caster, tier, false,
+                    -1, skip))
                 {
                     item->SetEnchantment(MODIFIER_SLOTS[effectSlot++], enchant, 0, 0);
                     major = Fireforged::EffectOfEnchant(enchant);
+                    skip |= Fireforged::SteadyStatOf(major);
                 }
                 if (uint32 enchant = Fireforged::RollEffect(player, uint8(choice->Role), choice->Caster, tier, true,
-                    major))
+                    major, skip))
                     item->SetEnchantment(MODIFIER_SLOTS[effectSlot], enchant, 0, 0);
                 player->SendNewItem(item, 1, true, false);
                 ++given;

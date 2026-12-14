@@ -20,6 +20,7 @@
 
 #include "Define.h"
 
+class Item;
 class Player;
 
 // The Fireforged bonus effects (fireforged.cpp, fireforged_effects.h), rolled for a Hero's piece.
@@ -30,8 +31,22 @@ namespace Fireforged
 
     // A bonus effect's enchantment for the Hero's piece (0: none fits), from their role's pool and the Hybrid one,
     // never one their build cannot use (caster: they cast, else they fight with weapons). minor: a minor effect's
-    // (a small steady stat, MINOR_SHARE of its numbers); except: an effect it may not be (the piece's other, or -1).
-    uint32 RollEffect(Player* player, uint8 role, bool caster, uint32 tier, bool minor, int32 except = -1);
+    // (a small steady stat, MINOR_SHARE of its numbers); except: an effect it may not be (the piece's other, or -1);
+    // skip: the steady stats it may not add (STEADY_*: those the piece's white stats or its other effect have, so a
+    // piece never carries spell power or attack power twice).
+    uint32 RollEffect(Player* player, uint8 role, bool caster, uint32 tier, bool minor, int32 except = -1,
+        uint8 skip = 0);
+
+    // The steady stats an effect adds as an equip aura (spell power, attack power), else 0.
+    enum SteadyStat : uint8
+    {
+        STEADY_SPELL_POWER = 1,
+        STEADY_ATTACK_POWER = 2,
+    };
+    uint8 SteadyStatOf(int32 effect);
+
+    // The steady stats an item's random suffix gives as white stats (STEADY_*), else 0.
+    uint8 SteadyStatsOfItem(Item const* item);
 
     // The effect an enchantment is (a bonus effect's or a minor's), else -1.
     int32 EffectOfEnchant(uint32 enchant);
