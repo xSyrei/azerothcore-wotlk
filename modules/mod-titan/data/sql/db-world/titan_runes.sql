@@ -1566,6 +1566,57 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
     `VerifiedBuild`) VALUES
 (@FEL_STORM, 0, 11686, 1, 1, 0);
 
+-- The Rune of the Raptor Pack (90): Raptor Strike, Mongoose Bite and Wing Clip run it through the Wildfire Trapper's
+-- script (above); Explosive Trap's blast through its spring's, Kill Command through its own. Counterattack and
+-- Disengage call Raptors (every rank); the rune's aura answers the attacks the Hero avoids.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_raptor_pack',
+    'spell_titan_rune_raptor_pack_aura');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-19306, 'spell_titan_rune_raptor_pack'),
+(781, 'spell_titan_rune_raptor_pack'),
+(94910, 'spell_titan_rune_raptor_pack_aura');
+
+-- Raptor Rend: a rune damage over time.
+DELETE FROM `spell_script_names` WHERE `spell_id` = 94927 AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(94927, 'spell_titan_rune_dot');
+
+-- Its procs: melee and ranged attacks on the Hero (swings and abilities) they dodge, parry or deflect.
+DELETE FROM `spell_proc` WHERE `SpellId` = 94910;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(94910, 0, 0, 0, 0, 0, 680, 7, 0, 560, 0, 0, 0, 100, 0, 0);
+
+-- Its strikes and heal carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (94928, 94929, 94930, 94933);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(94928, 0, 0, 0, 0, 'Raptor Pack - Raptor Rend tick'),
+(94929, 0, 0, 0, 0, 'Raptor Pack - Raptor Strike rake'),
+(94930, 0, 0, 0, 0, 'Raptor Pack - Raptor Rake'),
+(94933, 0, 0, 0, 0, 'Raptor Pack - Feeding Frenzy');
+
+-- Its Raptor (913900: 913000 + 90 x 10): a Ravasaur (display 5242), the Hero's guardian (not their pet), passive and
+-- out of reach, leapt from enemy to enemy by the rune; its Matriarch the same at 1.6 scale.
+SET @RAPTOR_PACK := 913900;
+DELETE FROM `creature_template` WHERE `entry` = @RAPTOR_PACK;
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@RAPTOR_PACK, 0, 0, 0, 0, 0, 'Raptor', 'Raptor Pack', NULL, 0, 1, 80, 0, 35, 0, 1, 1.42857, 1, 1, 20,
+    0, 0, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
+    'npc_titan_rune_flier', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` = @RAPTOR_PACK;
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@RAPTOR_PACK, 0, 5242, 1, 1, 0);
+
 -- The Rune of Arctic Ascension (84): its three buttons (Glacial Storm, Glacial Guardian, Arctic Ascension) run it.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_arctic';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES

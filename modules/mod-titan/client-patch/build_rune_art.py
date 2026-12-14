@@ -3389,6 +3389,13 @@ RUNES += [
      'M3 19h18M6 19c0-3 2-4 2-6M12 19c0-4 3-5 3-8M18 19c0-2-1-3-1-5M8 9m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 '
      '0M15 5m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0'),
 ]
+# The Rune of the Raptor Pack (90, its own dossier): its card's words and glyph (three claw marks).
+RUNES += [
+    (90, (200, 60, 50), 'Survival · Raptor Pack',
+     'Rake the pack bleeding; Mongoose Bite spends your Ferocity on Raptors that leap from wound to wound.',
+     'Raptor Strike and Mongoose Bite',
+     'M6 4c3 5 3 11 0 16M12 3c3 6 3 12 0 18M18 4c3 5 3 11 0 16'),
+]
 BUILT.update({
     70: {
         'core': 'Your **traps** and **Black Arrow** load **Wildfire Bombs** (up to **4**): Fire traps and Black Arrow '
@@ -3420,6 +3427,37 @@ BUILT.update({
         'abilities': ['Fire traps', 'Black Arrow', 'Serpent Sting', 'Wing Clip', 'Arcane Shot', 'Bleed', 'Heavier',
                       'Splash', 'Explosive Trap', 'Serpent Sting', 'Faster traps', 'Volleys', 'Traps', 'One more',
                       'Execute'],
+        'icons': [],
+    },
+    90: {
+        'core': '**Raptor Strike** rakes every other enemy within **5 yards** in front of you for **50%** of its '
+                'damage; every enemy hit bleeds (**Raptor Rend**, **15%** of attack power over **6 sec**) and gives '
+                'a **Ferocity** (up to **10**). **Mongoose Bite** spends **2** for each **Raptor** (up to **5**, '
+                '**10 sec**): every **1.5 sec** each leaps to a bleeding enemy and rakes it and those within '
+                '**4 yards** for **16%** of attack power.',
+        'slots': ['Rake', 'Pack', 'Instinct'],
+        'asks': ['How you rake', 'What the pack does', 'What drives the hunt'],
+        'texts': [
+            'Raptor Strike rakes every enemy within 5 yards around you, not just in front.',
+            'Raptor Rend deals 25% of your attack power over 8 sec.',
+            'Ferocity stacks to 14, and each Ferocity you hold makes Raptor Strike deal 2% more.',
+            'Wing Clip rakes too: every enemy within 5 yards of you is slowed by it, bleeds and gives you a '
+            'Ferocity.',
+            'Each attack you dodge while Aspect of the Monkey is on gives you 2 Ferocity.',
+            'The first Raptor of each call is a Matriarch, twice the size, and her rakes deal double.',
+            'Raptors stay 15 sec instead of 10.',
+            'Raptors leap every 1 sec instead of every 1.5 sec.',
+            "Kill Command sends every Raptor leaping at once at your pet's target.",
+            'Raptors rake enemies in your Frost Trap for 30% more.',
+            'Each Raptor rake heals you for 0.5% of your maximum health.',
+            'Each Raptor that leaves gives you a Ferocity.',
+            'Mongoose Bite with 10 Ferocity leaps you to its target and stuns it for 1 sec.',
+            'Each attack you parry or deflect during Deterrence calls a Raptor, at most one a second.',
+            "Each enemy your Explosive Trap's blast burns gives you a Ferocity.",
+        ],
+        'abilities': ['Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Wing Clip', 'Monkey', 'Matriarch', 'Longer',
+                      'Faster', 'Kill Command', 'Frost Trap', 'Heal', 'Primal Bond', 'Alpha Leap', 'Deterrence',
+                      'Explosive Trap'],
         'icons': [],
     },
     71: {

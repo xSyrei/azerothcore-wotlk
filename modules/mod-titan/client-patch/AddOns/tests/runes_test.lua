@@ -374,7 +374,7 @@ debug.browser.scripts.OnMouseWheel(debug.browser, -100)
 check(browse.offset == 61, "it stops at the end")
 local search = debug.search
 for query, expected in pairs({ ["warlock glaive"] = "21", ["soothing heal"] = "25,26", ["rogue"] = "32,42,67,68",
-    ["kill command"] = "33", ["prayer of mending"] = "38,52,62,66", ["icicle"] = "35" }) do
+    ["kill command"] = "33,90", ["prayer of mending"] = "38,52,62,66", ["icicle"] = "35" }) do
     search.text = query
     search.scripts.OnTextChanged(search)
     check(listed() == expected, "the search finds '" .. query .. "'")

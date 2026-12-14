@@ -4781,6 +4781,58 @@ next(spell for spell in SPELLS if spell['id'] == 94172)['set']['StackAmount'] = 
 ICONS += ['INV_Misc_Bomb_05', 'Spell_Nature_Cyclone', 'Spell_DeathKnight_BloodBoil', 'Spell_Shadow_CreepingPlague',
           'Ability_DemonHunter_GlaiveTempest', 'Ability_DemonHunter_FieryBrand']
 
+# ---- The Rune of the Raptor Pack (94910 on; runes.cpp's Raptor Pack section) -------------------------------------
+# Its modifier markers (94911 + slot x 5 + choice), its Ferocity, Raptor Rend and its tick, the rakes (Raptor
+# Strike's: a share of its hit, armor already in it, never critting again; the Raptors': a melee blow of their own),
+# the Raptors' red glow (Enrage's), Alpha Leap's stun and Feeding Frenzy's heal. The Raptors are creature 913900.
+RAPTOR_ICON = 'Ability_Rune_RaptorPack'
+RAPTOR_MODIFIERS = [('Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Clipped Wings', 'Monkey Rake'),
+                    ('Matriarch', 'Long Hunt', 'Pack Tactics', 'Raptor Command', 'Trapped Prey'),
+                    ('Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Pack Guard', 'Scent of Blood')]
+RAPTOR_SPELLS = [buff(94911 + slot * 5 + choice, name, RAPTOR_ICON, '', DURATION_INFINITE,
+                      {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                 for slot, names in enumerate(RAPTOR_MODIFIERS) for choice, name in enumerate(names)]
+_alpha_leap = harmful(94932, 'Alpha Leap', 'Ability_Hunter_Pet_Raptor', 'Stunned.', DURATION_2S,
+                      aura(AURA_MOD_STUN, 1, 0), PHYSICAL)
+_alpha_leap['set'].update({'Dispel': DISPEL_NONE, 'SpellMechanic': MECHANIC_STUN})
+_alpha_leap['set']['AttributesEx3'] &= ~SPELL_ATTR3_DOT_STACKING
+RAPTOR_SPELLS += [
+    buff(94910, 'Rune of the Raptor Pack', RAPTOR_ICON,
+         'Raptor Strike rakes every other enemy within 5 yards in front of you for 50% of its damage. Every enemy it '
+         'hits bleeds and gives you a Ferocity, up to 10. Mongoose Bite spends 2 Ferocity for each Raptor it calls, '
+         'up to 5. For 10 sec each Raptor leaps to a bleeding enemy every 1.5 sec and rakes it and every enemy '
+         'near it.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94926, 'Ferocity', 'Ability_Hunter_Pet_Raptor',
+         'Ferocity a stack. Your Mongoose Bite calls a Raptor for every 2.', DURATION_20S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=14),
+    dot(94927, 'Raptor Rend', 'Ability_Druid_Disembowel', PHYSICAL, DURATION_8S, 'Bleeding every second.'),
+    strike(94928, 'Raptor Rend', 'Ability_Druid_Disembowel', PHYSICAL),
+    strike(94929, 'Raptor Strike', 'Ability_Druid_Rake', PHYSICAL),
+    melee_strike(94930, 'Raptor Rake', 'Ability_Hunter_Pet_Raptor', PHYSICAL),
+    buff(94931, 'Raptor', 'Ability_Hunter_Pet_Raptor', '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+         hidden=True),
+    _alpha_leap,
+    heal(94933, 'Feeding Frenzy', 'Ability_Druid_Disembowel', 'The pack feeds you.'),
+]
+for _spell in RAPTOR_SPELLS:
+    if _spell['id'] == 94910:                       # the rune's own aura: hidden, as every rune's; its procs: the
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes'],        # attacks on the Hero (spell_proc
+                         'ProcFlags': PROC_TAKEN_MELEE_ATTACKS | 0x80 | 0x200,      # keeps the dodged, parried and
+                         'ProcChance': 101}                                          # deflected)
+    if _spell['id'] in (94928, 94929):              # the bleed's seconds and the share of a hit never crit
+        _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+# Their looks: Rupture's bleed on Raptor Rend, Swipe's on Raptor Strike's rake, Shred's on the Raptors' rake,
+# Enrage's red glow on the Raptors, Clearcasting on the Ferocity; none on the Feeding Frenzy (not the holy light).
+for _visual, _ids in ((250, (94927,)), (189, (94929,)), (3950, (94930,)), (870, (94931,)), (0, (94933,)),
+                      (2736, (94926,))):
+    for _spell in RAPTOR_SPELLS:
+        if _spell['id'] in _ids:
+            _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
+SPELLS += RAPTOR_SPELLS
+# Its painting joins ICONS at the end of the file (a new SpellIcon row: the rows before it keep their ids).
+ICONS += ['Ability_Hunter_Pet_Raptor', 'Ability_Druid_Disembowel', 'Ability_Druid_Rake']
+
 # The second batch's rune paintings (icons/spells/Ability_Rune_*.png): each rune's own spell wears its painting.
 BATCH2_PAINTINGS = {
     94000: 'Ability_Rune_Venomweaver',
@@ -5070,3 +5122,7 @@ for _spell in CRANE_SPELLS:
 SPELLS += CRANE_SPELLS
 BATCH2_PAINTINGS[94750] = CRANES_ICON
 ICONS += [CRANES_ICON]
+
+# The Raptor Pack's painting (its block follows the Wildfire Trapper's, above): its new SpellIcon row after the rest.
+BATCH2_PAINTINGS[94910] = RAPTOR_ICON
+ICONS += [RAPTOR_ICON]
