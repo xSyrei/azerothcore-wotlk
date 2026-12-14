@@ -9,12 +9,17 @@
 //  Final:  over the whole screen: night (the dark darker and cooler, what is lit kept), the lights' spill on the
 //          ground and walls around them, haze by distance and height in the haze colour with the lights glowing
 //          through it, bloom, and a colour grade (day and night tints, saturation, contrast, vignette).
+// The experimental lighting (a Game Master's .efex) adds what follows the sun: the sun found on screen (SunCells,
+// SunBlocks, SunFind: the brightest sky, eased frame to frame), its shafts through what stands against the sky
+// (Shafts), and in Final the light scattered toward it, warm, a vibrance and a filmic curve.
 
 sampler2D SceneS : register(s0);      // the world as drawn (Bright, Final)
 sampler2D DistanceS : register(s1);   // the eye's distance (view z) in yards, 100000 for the sky
 sampler2D LevelS : register(s2);      // Down: the level above; Up: this level's own; Final: the bloom
 sampler2D WideS : register(s3);       // Up: the smaller level, spread; Final: the wide light (the spill, the halos)
 sampler2D GatherS : register(s4);     // Final: the light the scene's own lamps cast (Gather's output)
+sampler2D ShaftS : register(s5);      // Final (experimental): the sun's shafts (Shafts' output)
+sampler2D SunS : register(s6);        // Shafts, Final (experimental): the sun on screen (x, y), its strength (z)
 
 // Bright, Down, Up.
 float4 Texel : register(c0);          // the source's texel (x, y), threshold, knee
@@ -44,6 +49,10 @@ float4 Lights : register(c14);        // count, strength on surfaces, glow in th
 float4 LightAt[kLights * 2] : register(c15);
 float4 Shade : register(c31);         // ambient occlusion: strength, radius (yards), how much by night, compare (0/1)
 float4 Glow : register(c33);          // the scene's lamps: light on surfaces, (by day) how much they light, on (0/1)
+// The experimental lighting (.efex): on (0/1), the shafts' strength, the light scattered toward the sun, vibrance.
+float4 Exp : register(c34);
+float4 ShaftColour : register(c35);   // the shafts' colour (rgb), the filmic curve's amount
+float4 ScatterColour : register(c36); // the sunward light's colour (rgb), how wide it spreads (1: as tuned)
 float4 Split : register(c32);         // by day: warmth of the highlights, coolness of the shadows, daylight's own
                                       // brightening of the air, the light glowing through the haze
 
@@ -370,6 +379,112 @@ float4 Gather(float2 uv : TEXCOORD0) : COLOR
     return float4(light / (1.0 + dot(light, kLuma)), 1.0);
 }
 
+// ---- The experimental lighting (.efex): the sun on screen and its shafts ----
+
+// The sun on screen in three small steps (a full search in one pixel would be thousands of reads in a row):
+//  SunCells:  64 x 36 cells, each the mean brightness of its sky (16 reads), and how much of it is sky.
+//  SunBlocks: 8 x 6 blocks of 8 x 6 cells: the brightest sky weighted toward the hottest (brightness to the 12th),
+//             summed with where it is, and the brightest cell.
+//  SunFind:   one pixel: the weighted centre of the 48 blocks, how bright it is, eased with the last frame's (s2).
+// SunTexel (c0): the cell's size on screen (x, y); for SunFind: how fast the place follows (z), the strength (w).
+float4 SunTexel : register(c0);
+
+float4 SunCells(float2 uv : TEXCOORD0) : COLOR
+{
+    float sum = 0.0, sky = 0.0;
+    [unroll]
+    for (int y = 0; y < 4; y++)
+    {
+        [unroll]
+        for (int x = 0; x < 4; x++)
+        {
+            float2 at = uv + SunTexel.xy * (float2(x, y) - 1.5) / 4.0;
+            float s = Distance(at) >= kSky ? 1.0 : 0.0;
+            sum += dot(Sample(SceneS, at), kLuma) * s;
+            sky += s;
+        }
+    }
+    return float4(sky > 0.0 ? sum / sky : 0.0, sky / 16.0, 0.0, 1.0);
+}
+
+float4 SunBlocks(float2 uv : TEXCOORD0) : COLOR
+{
+    // uv: this block's centre; SunTexel.xy: one cell.
+    float3 sum = 0.0;
+    float peak = 0.0;
+    [unroll]
+    for (int y = 0; y < 6; y++)
+    {
+        [unroll]
+        for (int x = 0; x < 8; x++)
+        {
+            float2 at = uv + SunTexel.xy * (float2(x, y) - float2(3.5, 2.5));
+            float4 cell = tex2Dlod(LevelS, float4(at, 0, 0));
+            float l = cell.x * step(0.05, cell.y);
+            float w = pow(saturate(l), 12.0) * cell.y;
+            sum += float3(at * w, w);
+            peak = max(peak, l);
+        }
+    }
+    return float4(sum, peak);
+}
+
+float4 SunFind(float2 uv : TEXCOORD0) : COLOR
+{
+    float3 sum = 0.0;
+    float peak = 0.0;
+    [unroll]
+    for (int y = 0; y < 6; y++)
+    {
+        [unroll]
+        for (int x = 0; x < 8; x++)
+        {
+            float4 block = tex2Dlod(WideS, float4((float2(x, y) + 0.5) / float2(8.0, 6.0), 0, 0));
+            sum += block.xyz;
+            peak = max(peak, block.w);
+        }
+    }
+    float4 last = tex2Dlod(LevelS, float4(0.5, 0.5, 0, 0));
+    // How much of a sun this is: the sky's brightest spot near white (the sun's glow), not a blue sky's top.
+    float strength = sum.z > 1e-5 ? smoothstep(0.62, 0.92, peak) : 0.0;
+    float2 at = sum.z > 1e-5 ? sum.xy / sum.z : last.xy;
+    // A sun just found jumps into place; one already shining follows the camera quickly but not jittering.
+    float follow = last.z < 0.05 ? 1.0 : SunTexel.z;
+    return float4(lerp(last.xy, at, follow), lerp(last.z, strength, SunTexel.w), 1.0);
+}
+
+// Shafts: at a quarter of the screen, each pixel marches toward the sun over the scene, gathering the bright sky it
+// crosses (what stands against the sky, trees and roofs, blocks it): light falling through the gaps in the canopy.
+// ShaftShape (c0): how far toward the sun it marches (share), the sky's threshold, the decay per step, 1 / aspect.
+float4 ShaftShape : register(c0);
+
+float4 Shafts(float2 uv : TEXCOORD0) : COLOR
+{
+    float4 sun = tex2Dlod(SunS, float4(0.5, 0.5, 0, 0));
+    [branch]
+    if (sun.z < 0.01)
+        return 0.0;
+    static const int kSteps = 40;
+    float2 stride = (sun.xy - uv) * ShaftShape.x / kSteps;
+    float2 at = uv;
+    float decay = 1.0;
+    float3 sum = 0.0;
+    [loop]
+    for (int i = 0; i < kSteps; i++)
+    {
+        at += stride;
+        float3 c = Sample(SceneS, at);
+        float sky = Distance(at) >= kSky ? 1.0 : 0.0;
+        float l = dot(c, kLuma);
+        sum += c * saturate((l - ShaftShape.y) / max(1.0 - ShaftShape.y, 0.05)) * sky * decay;
+        decay *= ShaftShape.z;
+    }
+    // Brighter near the sun, fading out across the screen.
+    float2 off = (uv - sun.xy) * float2(1.0, ShaftShape.w);
+    float near = 1.0 / (1.0 + dot(off, off) * 6.0);
+    return float4(sum / kSteps * near * 2.5, 1.0);
+}
+
 float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
 {
     float3 scene = Sample(SceneS, uv);
@@ -411,7 +526,23 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
     // Haze: the game's haze colour (dimmer by night), and the lights glowing through it.
     float haze = HazeAmount(uv, z, sky);
     float3 hazeLight = Haze.rgb * lerp(1.0 + Split.z, Light.w, night);
+    // Experimental: the sun's light scattered in the air toward it, warm (a hazy afternoon looking into the sun):
+    // the haze glows that way, and the air over everything in front of the sun a little.
+    float3 sunward = 0.0;
+    float4 sun = 0.0;
+    if (Exp.x > 0.5)
+    {
+        sun = tex2Dlod(SunS, float4(0.5, 0.5, 0, 0));
+        float s = sun.z * (1.0 - night);
+        float2 off = (uv - sun.xy) * float2(Screen.z, 1.0) / max(ScatterColour.w, 0.1);
+        float d = length(off);
+        float phase = exp(-d * 2.2) * 0.75 + exp(-d * 9.0) * 0.6;
+        hazeLight *= 1.0 + phase * Exp.z * s * 1.5;
+        hazeLight = lerp(hazeLight, ScatterColour.rgb * dot(hazeLight, kLuma) * 1.2, saturate(phase * Exp.z * s));
+        sunward = ScatterColour.rgb * phase * s * Exp.z * (0.12 + haze * 0.6) * 0.5;
+    }
     colour = lerp(colour, hazeLight, haze);
+    colour += sunward;
     // The light behind and within the haze glowing through it (by day the sunlit air: Split.w).
     float3 halos = wide * haze * Light.z * lerp(Split.w, 1.0, night) * 4.0;
     colour += halos;
@@ -438,6 +569,14 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
     // Bloom.
     colour += bloom * Light.x;
 
+    // Experimental: the sun's shafts through the gaps against the sky, by day.
+    float3 shafts = 0.0;
+    if (Exp.x > 0.5)
+    {
+        shafts = Sample(ShaftS, uv) * ShaftColour.rgb * Exp.y * sun.z * (1.0 - night);
+        colour += shafts * (sky ? 0.5 : 1.0);
+    }
+
     if (Eye.w > 0.5)
     {
         if (Eye.w < 1.5)
@@ -450,7 +589,11 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
             return float4(spill, 1.0);
         if (Eye.w < 5.5)
             return float4(lit + glow + lamps, 1.0);
-        return float4(ao.xxx, 1.0);
+        if (Eye.w < 6.5)
+            return float4(ao.xxx, 1.0);
+        // Experimental: the shafts and the sunward light alone, the sun's place marked.
+        float mark = smoothstep(0.012, 0.006, length((uv - sun.xy) * float2(Screen.z, 1.0))) * sun.z;
+        return float4(shafts + sunward + float3(mark, 0.0, 0.0), 1.0);
     }
 
     // The colour grade: exposure, the tint (keeping brightness), saturation, contrast, a soft shoulder for the
@@ -467,6 +610,18 @@ float4 Final(float2 uv : TEXCOORD0, float2 pixel : VPOS) : COLOR
     grey = dot(colour, kLuma);
     colour = max(lerp(grey.xxx, colour, Grade.x), 0.0);
     colour = max((colour - 0.5) * Grade.y + 0.5, 0.0);
+    if (Exp.x > 0.5)
+    {
+        // Vibrance: the duller colours richer, what is already vivid (and skin) left nearly as it is.
+        float vivid = max(colour.r, max(colour.g, colour.b)) - min(colour.r, min(colour.g, colour.b));
+        grey = dot(colour, kLuma);
+        colour = max(lerp(grey.xxx, colour, 1.0 + Exp.w * (1.0 - saturate(vivid * 2.0))), 0.0);
+        // A filmic curve on the brightness (hue and saturation kept): deeper shadows, a softer roll into the light.
+        float l0 = dot(colour, kLuma);
+        float lc = saturate(l0);
+        float curved = lerp(lc, lc * lc * (3.0 - 2.0 * lc), ShaftColour.w) + max(l0 - 1.0, 0.0);
+        colour *= curved / max(l0, 1e-4);
+    }
     float shoulder = Screen.w;
     float3 over = max(colour - shoulder, 0.0);
     colour = min(colour, shoulder) + over / (1.0 + over / max(1.0 - shoulder, 1e-3));

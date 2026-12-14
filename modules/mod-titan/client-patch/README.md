@@ -701,6 +701,22 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
     (engine 0.23) have new keys, so a saved `Emberforge.ini` does not bring back the old glare.
   Every part is a slider in the panel's Atmosphere section; *Compare* leaves the left half of the screen untouched;
   *Show* draws one part alone (bloom, haze, the night's darkening, the spill, the point lights, the occlusion). Its settings' keys are `atmosphere_*` and `light*` in `Emberforge.ini`.
+- **Experimental lighting** (engine 0.31; Game Masters only, work in progress): `.efex` (or
+  `.emberforgeexperimental`, `.efex off`) on a Game Master toggles it for the account until the server restarts
+  (re-sent at each login); the server sends opcode 0x513 (src/titan_commands.cpp, `EmberforgeExperimental`) and the
+  engine (`suite.cpp` OnExperimental) runs it only while the account is also a Game Master. It turns the atmosphere
+  on with its own profile (warmer day tint, more ground haze, mist) and adds what the plain atmosphere lacks, the
+  sun:
+  - **Finding the sun**: the sky (distance 1) in 64 x 36 cells (mean brightness, sky share), then 8 x 6 blocks
+    weighted by brightness to the 12th power; their centroid is the sun on screen and the peak its strength
+    (none below 0.62). Eased from frame to frame (*Follow*, *Fade*), frame-rate independent.
+  - **Light shafts**: at a quarter of the screen, 40 steps from each pixel toward the sun, gathering the sky brighter
+    than a threshold with decay: rays through trees and between buildings (god rays), fading as the sun leaves the
+    screen.
+  - **Sunward light**: the haze glows warmer and brighter toward the sun (a scattering phase: backlit dust).
+  - **Grade**: vibrance and a filmic S-curve before the shoulder.
+  Its sliders are in the panel's *Experimental lighting (.efex)* section (keys `experimental_*` in
+  `Emberforge.ini`); *Show: Experimental* draws the shafts and sunward light alone, the sun marked red.
 - The shaders are compiled ahead (`src/shaders.h`, committed) by `tools/compile_shaders.sh` with Microsoft's
   `d3dcompiler_47.dll` under Wine (any 64-bit copy, e.g. an Electron app's: Wine's own compiler cannot build shader
   model 3): `D3DCOMPILER=/path/to/d3dcompiler_47.dll sh build.sh`. Without one at hand, the PyQt5-Qt5 Windows wheel carries one

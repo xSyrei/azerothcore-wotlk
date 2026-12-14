@@ -35,6 +35,7 @@
 #include <array>
 #include <cctype>
 #include <unordered_map>
+#include <unordered_set>
 #include "DBCStores.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -73,6 +74,30 @@ using namespace Acore::ChatCommands;
 //   state (Onyxia's phase, sequence, victim, combat, AI). Shown in chat and written to the server log (Server.log,
 //   "titandiag"), so an admin can read a player's later. A player's once every 10 seconds.
 // - .teleport <city> (players; titan_player_teleport below): Orgrimmar, Stormwind, Dalaran and the other cities only.
+// - .efex [on|off] (emberforgeexperimental; Game Masters): the Emberforge Engine's experimental lighting on your own
+//   client (sun shafts, light scattered toward the sun, low ground fog, a filmic grade), or back to the current look.
+//   Without on/off it flips. The server sends opcode 0x513 (a client-to-server opcode the client never handles; the
+//   engine listens for it: uint8 on). Kept for the account until the server restarts: sent again at each login.
+
+// The accounts with the experimental lighting on (.efex), sent again as they log in (titan_engine_panel).
+namespace EmberforgeExperimental
+{
+    static constexpr uint16 SMSG_EMBERFORGE_EXPERIMENTAL = 0x513;
+
+    std::unordered_set<uint32>& Accounts()
+    {
+        static std::unordered_set<uint32> accounts;
+        return accounts;
+    }
+
+    void Send(WorldSession* session, bool on)
+    {
+        WorldPacket data(SMSG_EMBERFORGE_EXPERIMENTAL, 1);
+        data << uint8(on ? 1 : 0);
+        session->SendPacket(&data);
+    }
+}
+
 class titan_commandscript : public CommandScript
 {
 public:
@@ -94,6 +119,8 @@ public:
             { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
             { "critinfo", HandleCritInfo, SEC_GAMEMASTER, Console::No },
             { "ees", HandleEffectSuite, SEC_ADMINISTRATOR, Console::No },
+            { "efex", HandleExperimentalLighting, SEC_GAMEMASTER, Console::No },
+            { "emberforgeexperimental", HandleExperimentalLighting, SEC_GAMEMASTER, Console::No },
             { "titandiag", HandleDiag, SEC_PLAYER, Console::No },
         };
         return commandTable;
@@ -447,6 +474,21 @@ public:
         return true;
     }
 
+    static bool HandleExperimentalLighting(ChatHandler* handler, Optional<bool> enable)
+    {
+        WorldSession* session = handler->GetSession();
+        auto& accounts = EmberforgeExperimental::Accounts();
+        bool on = enable ? *enable : !accounts.count(session->GetAccountId());
+        if (on)
+            accounts.insert(session->GetAccountId());
+        else
+            accounts.erase(session->GetAccountId());
+        EmberforgeExperimental::Send(session, on);
+        handler->PSendSysMessage(on ? "Experimental lighting on (needs the Emberforge Engine: Lighting on in the "
+            "launcher). .efex off puts the current look back." : "Experimental lighting off: the current look.");
+        return true;
+    }
+
     static bool HandleSpellIds(ChatHandler* handler, Optional<bool> enable)
     {
         Player* player = handler->GetSession()->GetPlayer();
@@ -474,6 +516,8 @@ public:
             return;
         WorldPacket data(SMSG_EMBERFORGE_ENGINE_PANEL, 0);
         session->SendPacket(&data);
+        if (EmberforgeExperimental::Accounts().count(session->GetAccountId()))
+            EmberforgeExperimental::Send(session, true);
     }
 };
 

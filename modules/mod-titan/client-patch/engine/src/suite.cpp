@@ -18,6 +18,21 @@ namespace
     constexpr uint32_t PREFS_OPCODE = 0x517;
     Suite::Prefs g_prefs;
     uint32_t g_prefsVersion = 0;
+    // A Game Master's .efex (emberforgeexperimental): the experimental lighting on or off, on opcode 0x513 (a
+    // client-to-server opcode the client never handles): uint8 on. Sent again by the server as they log in.
+    constexpr uint32_t EXPERIMENTAL_OPCODE = 0x513;
+    bool g_experimental = false;
+
+    int __cdecl OnExperimental(void * /*param*/, uint32_t /*opcode*/, uint32_t /*time*/, void *message)
+    {
+        auto get8 = reinterpret_cast<GetU8>(GET_U8);
+        uint8_t on = 0;
+        get8(message, &on);
+        if ((on != 0) != g_experimental)
+            Log("experimental lighting: %s (the server's .efex)", on ? "on" : "off");
+        g_experimental = on != 0;
+        return 1;
+    }
 
     int __cdecl OnPrefs(void * /*param*/, uint32_t /*opcode*/, uint32_t /*time*/, void *message)
     {
@@ -122,6 +137,12 @@ namespace Suite
         Keep(SUITE_OPCODE, &OnOpenSuite);
         Keep(GM_OPCODE, &OnGameMaster);
         Keep(PREFS_OPCODE, &OnPrefs);
+        Keep(EXPERIMENTAL_OPCODE, &OnExperimental);
+    }
+
+    bool Experimental()
+    {
+        return g_experimental && g_gameMaster;
     }
 
     bool GameMaster()

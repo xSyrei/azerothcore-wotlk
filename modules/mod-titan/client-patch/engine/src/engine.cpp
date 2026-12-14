@@ -40,6 +40,7 @@ namespace Suite
 {
     void Tick();
     bool GameMaster();
+    bool Experimental();                    // a Game Master's .efex: the experimental lighting (opcode 0x513)
     // A player's own choices for the looks (the game's Emberforge FX options tab; through the server, opcode 0x517:
     // suite.cpp): toggles and strengths over the looks locked in (1: as locked in). A Game Master's panel ignores
     // them: theirs is the locked look itself.
@@ -55,7 +56,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.30"
+#define EMBERFORGE_ENGINE_VERSION "0.31"
 
 namespace
 {
@@ -256,6 +257,19 @@ namespace
         // atmosphere cannot run. Off by default: the engine draws without it (see PlainSamples).
         bool keepAntialiasing = false;
         float ao = 0.65f, aoRadius = 2.5f, aoNight = 0.4f, warmth = 0.08f, coolness = 0.08f, dayAir = 0.35f;
+        // The experimental lighting (a Game Master's .efex; keys experimental_*): what follows the sun, found on
+        // screen as the sky's hottest spot. Its shafts through the gaps against the sky (strength, how far toward
+        // the sun each pixel looks, the sky's threshold, the decay per step, colour); the light scattered toward it
+        // (strength, how wide, colour); how quickly the sun's place follows the camera, how slowly it fades.
+        // Over the look locked in: vibrance, a filmic curve, a warmer day, low drifting ground fog.
+        float expShafts = 0.9f, expShaftReach = 0.85f, expShaftThreshold = 0.3f, expShaftDecay = 0.965f;
+        float expShaftColour[3] = {1.0f, 0.88f, 0.66f};
+        float expScatter = 0.7f, expScatterWidth = 1.0f;
+        float expScatterColour[3] = {1.0f, 0.74f, 0.45f};
+        float expFollow = 0.35f, expFade = 0.08f;
+        float expVibrance = 0.35f, expFilmic = 0.4f, expWarmth = 0.15f, expCoolness = 0.1f;
+        float expDayTint[3] = {1.0f, 0.92f, 0.78f};
+        float expTint = 0.4f, expMist = 0.35f, expMistSpeed = 0.4f, expGroundFog = 1.3f, expFogFalloff = 0.04f;
 
         struct Entry
         {
@@ -321,6 +335,19 @@ namespace
                 {"atmosphere_ao", &ao}, {"atmosphere_ao_radius", &aoRadius}, {"atmosphere_ao_night", &aoNight},
                 {"atmosphere_warmth", &warmth}, {"atmosphere_coolness", &coolness},
                 {"atmosphere_day_air", &dayAir}, {"keep_antialiasing", nullptr, &keepAntialiasing},
+                {"experimental_shafts", &expShafts}, {"experimental_shaft_reach", &expShaftReach},
+                {"experimental_shaft_threshold", &expShaftThreshold}, {"experimental_shaft_decay", &expShaftDecay},
+                {"experimental_shaft_r", &expShaftColour[0]}, {"experimental_shaft_g", &expShaftColour[1]},
+                {"experimental_shaft_b", &expShaftColour[2]}, {"experimental_scatter", &expScatter},
+                {"experimental_scatter_width", &expScatterWidth}, {"experimental_scatter_r", &expScatterColour[0]},
+                {"experimental_scatter_g", &expScatterColour[1]}, {"experimental_scatter_b", &expScatterColour[2]},
+                {"experimental_follow", &expFollow}, {"experimental_fade", &expFade},
+                {"experimental_vibrance", &expVibrance}, {"experimental_filmic", &expFilmic},
+                {"experimental_warmth", &expWarmth}, {"experimental_coolness", &expCoolness},
+                {"experimental_day_tint_r", &expDayTint[0]}, {"experimental_day_tint_g", &expDayTint[1]},
+                {"experimental_day_tint_b", &expDayTint[2]}, {"experimental_tint", &expTint},
+                {"experimental_mist", &expMist}, {"experimental_mist_speed", &expMistSpeed},
+                {"experimental_ground_fog", &expGroundFog}, {"experimental_fog_falloff", &expFogFalloff},
             };
             for (const Entry &e : entries)
                 f(e);
@@ -391,8 +418,8 @@ namespace
 
     constexpr int kVertexConstants = 256, kPixelConstants = 64, kRenderStates = 256, kStages = 8;
     constexpr int kSamplers = 16, kSamplerStates = 14;
-    constexpr DWORD kPassStages = 5;                          // the stages an engine pass binds (and puts back)
-    constexpr UINT kPassConstants = 34;                       // the pixel constants it sets (c0-c33)
+    constexpr DWORD kPassStages = 7;                          // the stages an engine pass binds (and puts back)
+    constexpr UINT kPassConstants = 37;                       // the pixel constants it sets (c0-c36)
     constexpr int kLights = 8;                                // point lights a frame (src/atmosphere.hlsl)
     constexpr float kLampGain = 9.0f;                         // the scene's lamps' light, as gathered (calibrated)
     constexpr UINT kWaterConstants = 12, kWaterConstantCount = 18;   // the water shader's c12-c29 (src/water.hlsl)
@@ -967,11 +994,17 @@ namespace
                 FAILED(real->CreatePixelShader(kAtmosphereWherePixelShader, &m_wherePs)) ||
                 FAILED(real->CreatePixelShader(kAtmosphereGatherPixelShader, &m_gatherPs)))
                 m_emitPs = m_wherePs = m_gatherPs = nullptr;
+            if (FAILED(real->CreatePixelShader(kAtmosphereSunCellsPixelShader, &m_sunCellsPs)) ||
+                FAILED(real->CreatePixelShader(kAtmosphereSunBlocksPixelShader, &m_sunBlocksPs)) ||
+                FAILED(real->CreatePixelShader(kAtmosphereSunFindPixelShader, &m_sunFindPs)) ||
+                FAILED(real->CreatePixelShader(kAtmosphereShaftsPixelShader, &m_shaftsPs)))
+                m_sunCellsPs = m_sunBlocksPs = m_sunFindPs = m_shaftsPs = nullptr;
             if (!bright || !down || !up || !finished)
                 m_brightPs = m_downPs = m_upPs = m_finalPs = nullptr;
             if (!m_passVs)                                   // no pass can draw without it
                 for (IDirect3DPixelShader9 **shader : {&m_distancePs, &m_brightPs, &m_downPs, &m_upPs, &m_finalPs,
-                                                       &m_emitPs, &m_wherePs, &m_gatherPs})
+                                                       &m_emitPs, &m_wherePs, &m_gatherPs, &m_sunCellsPs,
+                                                       &m_sunBlocksPs, &m_sunFindPs, &m_shaftsPs})
                     if (*shader)
                     {
                         (*shader)->Release();
@@ -1034,6 +1067,32 @@ namespace
                                            D3DUSAGE_RENDERTARGET, D3DFMT_A16B16G16R16F, D3DPOOL_DEFAULT, &m_gather,
                                            nullptr)))
                 m_gather = nullptr;
+            // The experimental lighting's: the sun's search (64 x 36 cells, 8 x 6 blocks, one pixel twice: this frame's
+            // and the last), and its shafts at a quarter. The sun starts unfound (black).
+            struct Small
+            {
+                IDirect3DTexture9 **texture;
+                UINT width, height;
+            };
+            const Small smalls[] = {
+                {&m_sunCells, kSunCellsX, kSunCellsY}, {&m_sunBlocks, 8, 6}, {&m_sun[0], 1, 1}, {&m_sun[1], 1, 1},
+                {&m_shafts, std::max(1u, desc.Width / 4), std::max(1u, desc.Height / 4)},
+            };
+            for (const Small &small : smalls)
+            {
+                if (FAILED(real->CreateTexture(small.width, small.height, 1, D3DUSAGE_RENDERTARGET,
+                                               D3DFMT_A16B16G16R16F, D3DPOOL_DEFAULT, small.texture, nullptr)))
+                {
+                    *small.texture = nullptr;
+                    continue;
+                }
+                IDirect3DSurface9 *surface = nullptr;
+                if (SUCCEEDED((*small.texture)->GetSurfaceLevel(0, &surface)) && surface)
+                {
+                    real->ColorFill(surface, nullptr, 0);
+                    surface->Release();
+                }
+            }
             bool intz = false;
             IDirect3D9 *d3d = nullptr;
             D3DDEVICE_CREATION_PARAMETERS creation = {};
@@ -1070,7 +1129,8 @@ namespace
                 m_intzSurface->Release();
                 m_intzSurface = nullptr;
             }
-            for (IDirect3DTexture9 **texture : {&m_intz, &m_scene, &m_clear, &m_distance, &m_emit, &m_where, &m_gather})
+            for (IDirect3DTexture9 **texture : {&m_intz, &m_scene, &m_clear, &m_distance, &m_emit, &m_where, &m_gather,
+                                                &m_sunCells, &m_sunBlocks, &m_sun[0], &m_sun[1], &m_shafts})
             {
                 if (*texture)
                     (*texture)->Release();
@@ -1416,7 +1476,7 @@ namespace
                 if (!m_cameraSeen)
                     m_cameraSeen = CameraFromSky();
                 UpdateNight();
-                if (m_settings.atmosphere && m_finalPs && LevelsReady())
+                if ((m_settings.atmosphere || Suite::Experimental()) && m_finalPs && LevelsReady())
                     Atmosphere();
                 return;
             }
@@ -1498,9 +1558,70 @@ namespace
             m_night += (target - m_night) * std::fmin(1.0f, dt * 1.5f);
         }
 
+        bool ExperimentalReady() const
+        {
+            return m_sunCellsPs && m_sunBlocksPs && m_sunFindPs && m_shaftsPs && m_sunCells && m_sunBlocks &&
+                   m_sun[0] && m_sun[1] && m_shafts;
+        }
+
+        // The look the atmosphere draws: the one locked in, or with the experimental lighting (a Game Master's
+        // .efex) laid over it: a warmer, more golden day, low drifting ground fog.
+        Settings Profile(bool experimental) const
+        {
+            Settings s = m_settings;
+            if (!experimental)
+                return s;
+            s.warmth = s.expWarmth;
+            s.coolness = s.expCoolness;
+            for (int i = 0; i < 3; ++i)
+                s.dayTint[i] = s.expDayTint[i];
+            s.gradeTint = s.expTint;
+            s.mist = s.expMist;
+            s.mistSpeed = s.expMistSpeed;
+            s.dayHazeDensity *= s.expGroundFog;
+            s.dayHazeFalloff = s.expFogFalloff;
+            s.hazeFalloff = s.expFogFalloff;
+            return s;
+        }
+
+        // The experimental lighting's sun: found on screen as the sky's hottest spot (cells, blocks, one pixel eased
+        // with the last frame's), then its shafts at a quarter of the screen. The scene and distances are bound.
+        void SunPasses(const Settings &s)
+        {
+            double now = Seconds();
+            float dt = m_sunTime > 0.0 ? static_cast<float>(std::fmin(now - m_sunTime, 0.5)) : 1.0f;
+            m_sunTime = now;
+            float frames = dt * 60.0f;
+            float follow = 1.0f - std::pow(1.0f - std::fmin(std::fmax(s.expFollow, 0.01f), 1.0f), frames);
+            float fade = 1.0f - std::pow(1.0f - std::fmin(std::fmax(s.expFade, 0.01f), 1.0f), frames);
+            float cells[4] = {1.0f / kSunCellsX, 1.0f / kSunCellsY, 0.0f, 0.0f};
+            real->SetPixelShaderConstantF(0, cells, 1);
+            DrawInto(m_sunCells, m_sunCellsPs, kSunCellsX, kSunCellsY);
+            Bind(2, m_sunCells, false);
+            DrawInto(m_sunBlocks, m_sunBlocksPs, 8, 6);
+            float find[4] = {1.0f / kSunCellsX, 1.0f / kSunCellsY, follow, fade};
+            real->SetPixelShaderConstantF(0, find, 1);
+            int next = 1 - m_sunLast;
+            Bind(2, m_sun[m_sunLast], false);
+            Bind(3, m_sunBlocks, false);
+            DrawInto(m_sun[next], m_sunFindPs, 1, 1);
+            m_sunLast = next;
+            float shape[4] = {std::fmax(s.expShaftReach, 0.05f), s.expShaftThreshold, s.expShaftDecay,
+                              static_cast<float>(m_height) / std::max(1u, m_width)};
+            real->SetPixelShaderConstantF(0, shape, 1);
+            Bind(6, m_sun[m_sunLast], false);
+            DrawInto(m_shafts, m_shaftsPs, std::max(1u, m_width / 4), std::max(1u, m_height / 4));
+        }
+
         void Atmosphere()
         {
-            const Settings &s = m_settings;
+            const bool experimental = Suite::Experimental() && ExperimentalReady();
+            if (experimental != m_experimentalShown)
+            {
+                Log("experimental lighting %s", experimental ? "drawn" : "off: the look locked in");
+                m_experimentalShown = experimental;
+            }
+            const Settings s = Profile(experimental);
             // The distances need the near plane: the camera's, the last seen, or the game's usual.
             float nearPlane = m_cameraEver ? m_cameraProjection[2] : 0.2f;
             if (!CopyScene(nearPlane, m_worldMinZ, m_worldMaxZ))
@@ -1609,6 +1730,17 @@ namespace
             constants[33][1] = s.lightsByDay;
             constants[33][2] = lamps ? 1.0f : 0.0f;
             constants[33][3] = 0.0f;
+            constants[34][0] = experimental ? 1.0f : 0.0f;
+            constants[34][1] = s.expShafts;
+            constants[34][2] = s.expScatter;
+            constants[34][3] = s.expVibrance;
+            for (int i = 0; i < 3; ++i)
+            {
+                constants[35][i] = s.expShaftColour[i];
+                constants[36][i] = s.expScatterColour[i];
+            }
+            constants[35][3] = s.expFilmic;
+            constants[36][3] = s.expScatterWidth;
             // The scene's lamps: where they shine (a 16th of the screen), then the light they cast (half).
             if (lamps)
             {
@@ -1627,9 +1759,17 @@ namespace
                 Bind(3, m_where, false);
                 DrawInto(m_gather, m_gatherPs, std::max(1u, m_width / 4), std::max(1u, m_height / 4));
             }
+            if (experimental)
+            {
+                Bind(0, m_scene, true);
+                Bind(1, m_distance, false);
+                SunPasses(s);
+            }
             real->SetPixelShaderConstantF(0, constants[0], kPassConstants);
             Bind(0, m_scene, false);
             Bind(1, m_distance, false);
+            Bind(5, experimental ? m_shafts : nullptr, true);
+            Bind(6, experimental ? m_sun[m_sunLast] : nullptr, false);
             Bind(2, m_up[0], true);
             Bind(3, m_up[2], true);
             Bind(4, lamps ? m_gather : nullptr, true);
@@ -2078,6 +2218,7 @@ namespace
                         m_cameraSeenLast ? "found" : "not found");
             WaterPanel();
             AtmospherePanel();
+            ExperimentalPanel();
             if (ImGui::CollapsingHeader("Diagnostics"))
             {
                 ImGui::Text("Render target changes: %u, depth clears: %u", m_last.targetChanges, m_last.depthClears);
@@ -2123,7 +2264,7 @@ namespace
             ImGui::SetNextItemWidth(150);
             if (ImGui::Combo("Show", &show, "Everything\0Bloom alone\0Haze alone\0Night (blue: darkened)\0"
                                              "Lights' spill alone\0Point lights alone\0"
-                                             "Ambient occlusion alone\0"))
+                                             "Ambient occlusion alone\0Experimental: shafts, sunward light\0"))
                 s.show = static_cast<float>(show);
             ImGui::Checkbox("Compare: the left half untouched", &s.compare);
             ImGui::SeparatorText("Day and night");
@@ -2216,6 +2357,42 @@ namespace
             ImGui::SliderFloat("Exposure", &s.exposure, 0.5f, 2.0f);
             ImGui::SliderFloat("Highlights roll off from", &s.shoulder, 0.5f, 1.0f);
             ImGui::SliderFloat("Vignette", &s.vignette, 0.0f, 1.0f);
+            ImGui::PopItemWidth();
+        }
+
+        void ExperimentalPanel()
+        {
+            Settings &s = m_settings;
+            if (!ImGui::CollapsingHeader("Experimental lighting (.efex)"))
+                return;
+            ImGui::PushItemWidth(220);
+            ImGui::Text("Now: %s", !Suite::Experimental() ? "off (.efex in chat turns it on)"
+                                   : ExperimentalReady() ? "on" : "on, but this card cannot draw it (half floats)");
+            ImGui::TextWrapped("The sun is found on screen as the sky's hottest spot; Show: Experimental marks it "
+                               "red. Save keeps these for this computer.");
+            ImGui::SeparatorText("Sun shafts");
+            ImGui::SliderFloat("Shafts", &s.expShafts, 0.0f, 3.0f);
+            ImGui::SliderFloat("Toward the sun", &s.expShaftReach, 0.1f, 1.0f);
+            ImGui::SliderFloat("Sky brighter than", &s.expShaftThreshold, 0.0f, 0.95f);
+            ImGui::SliderFloat("Decay per step", &s.expShaftDecay, 0.85f, 1.0f, "%.3f");
+            ImGui::ColorEdit3("Shafts' colour", s.expShaftColour, ImGuiColorEditFlags_NoInputs);
+            ImGui::SeparatorText("Light scattered toward the sun");
+            ImGui::SliderFloat("Sunward light", &s.expScatter, 0.0f, 3.0f);
+            ImGui::SliderFloat("How wide", &s.expScatterWidth, 0.25f, 3.0f);
+            ImGui::ColorEdit3("Sunward colour", s.expScatterColour, ImGuiColorEditFlags_NoInputs);
+            ImGui::SliderFloat("Sun follows the camera", &s.expFollow, 0.05f, 1.0f);
+            ImGui::SliderFloat("Sun fades in and out", &s.expFade, 0.01f, 1.0f);
+            ImGui::SeparatorText("Over the locked look");
+            ImGui::SliderFloat("Vibrance", &s.expVibrance, 0.0f, 1.5f);
+            ImGui::SliderFloat("Filmic curve", &s.expFilmic, 0.0f, 1.0f);
+            ImGui::SliderFloat("Warm highlights", &s.expWarmth, 0.0f, 0.4f);
+            ImGui::SliderFloat("Cool shadows", &s.expCoolness, 0.0f, 0.4f);
+            ImGui::ColorEdit3("Golden day tint", s.expDayTint, ImGuiColorEditFlags_NoInputs);
+            ImGui::SliderFloat("Its amount", &s.expTint, 0.0f, 1.0f);
+            ImGui::SliderFloat("Ground fog (x the day haze)", &s.expGroundFog, 0.0f, 4.0f);
+            ImGui::SliderFloat("Ground fog hugs the ground", &s.expFogFalloff, 0.0f, 0.2f, "%.3f per yard");
+            ImGui::SliderFloat("Drifting wisps", &s.expMist, 0.0f, 1.0f);
+            ImGui::SliderFloat("Wisps' speed", &s.expMistSpeed, 0.0f, 5.0f);
             ImGui::PopItemWidth();
         }
 
@@ -2314,6 +2491,14 @@ namespace
         IDirect3DPixelShader9 *m_emitPs = nullptr, *m_wherePs = nullptr, *m_gatherPs = nullptr;
         IDirect3DVertexShader9 *m_passVs = nullptr;           // every pass's (CreateShaders)
         IDirect3DTexture9 *m_emit = nullptr, *m_where = nullptr, *m_gather = nullptr;
+        // The experimental lighting (.efex): the sun's search and its shafts.
+        static constexpr UINT kSunCellsX = 64, kSunCellsY = 36;
+        IDirect3DPixelShader9 *m_sunCellsPs = nullptr, *m_sunBlocksPs = nullptr, *m_sunFindPs = nullptr,
+                              *m_shaftsPs = nullptr;
+        IDirect3DTexture9 *m_sunCells = nullptr, *m_sunBlocks = nullptr, *m_sun[2] = {}, *m_shafts = nullptr;
+        int m_sunLast = 0;                                   // which of m_sun holds the last frame's
+        double m_sunTime = 0.0;
+        bool m_experimentalShown = false;
         UINT m_emitWidth = 1, m_emitHeight = 1;
         static constexpr int kLevels = 5;                    // the light's levels: a half of the screen to a 32nd
         IDirect3DTexture9 *m_down[kLevels] = {}, *m_up[kLevels] = {};
