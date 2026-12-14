@@ -171,8 +171,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 -- The Rune of the Crane's Teachings (94750 on; runes.cpp's Crane's Teachings section). Tiger Palm, Blackout Kick,
 -- Rising Sun Kick and Spinning Crane Kick already have the extended hit; it also takes Thunder Focus Tea (its lesson),
--- Revival (every rank: Echo of Revival) and Essence Font's bolts (Font Gust). Vivify's Quickened Lesson is in
--- spell_titan_rune_mist_technique (above).
+-- Revival (every rank: Echo of Revival) and Essence Font's bolts (Font Gust).
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_extended_hit' AND `spell_id` IN (90308, -90307,
     90305);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES

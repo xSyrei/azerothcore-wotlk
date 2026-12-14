@@ -793,8 +793,9 @@ utility or a tradeoff) take one pick each, from three.
       94769) to the most injured ally within 30 yards (225% of spell power, 20% more on the Hero's Renewing Mist).
       Rising Sun Kick heals every ally with the Hero's Renewing or Enveloping Mist within 40 yards (Rising Mist
       94770, 150%) and stretches those mists 4 sec (up to twice their length). Thunder Focus Tea adds 4 Teachings
-      to the next kick (94774). Options (markers 94751-94765): Diligent Student, Palm of the Crane (94771),
-      Whirling Lessons, Focused Study, Quickened Lesson (94773); Twin Gusts, Sheltering Gust (94772), Renewing
+      to the next kick (94774). Options (markers 94751-94765): Diligent Student (Tiger Palm gives 2, 6 at most),
+      Palm of the Crane (94771), Whirling Lessons, Focused Study, Quickened Lesson (Rising Sun Kick gives 2; its
+      old instant-Vivify buff 94773 is retired); Twin Gusts, Sheltering Gust (94772), Renewing
       Gust, Font Gust, Crane Wings; Deep Rising, Mist Burst, Jade Rising, Woven Cocoon, Echo of Revival.
     - **Rising Tide** (87; Healer; Healing Stream Totem and Healing Wave; `rising_tide.py`): Healing Stream Totem
       becomes the Tidewell Totem (94806, a plain summon 913870 wearing the Hero's Healing Stream Totem rank, 15
@@ -819,8 +820,8 @@ utility or a tradeoff) take one pick each, from three.
     - **Coiled Serpent** (89; Ranged; Serpent Sting and Chimera Shot; `coiled_serpent.py`): each Steady Shot hit
       casts the Hero's own Serpent Sting rank on its target (triggered, free, no periodic reset so it keeps
       ticking). Sting ticks and Arcane or Steady Shot hits on a stung enemy add Venom (94886, 10 at most, gone
-      with the sting): the Hero's Nature damage 2% stronger there each. Chimera Shot bites (94887: 25% of ranged
-      attack power and 12% a Venom as Nature), keeps 2 and renews the sting; Kill Shot at 6 or more deals 4% more
+      with the sting): the Hero's Nature damage 2% stronger there each. Chimera Shot bites (94887: 45% of ranged
+      attack power and 15% a Venom as Nature), keeps 2 and renews the sting; Kill Shot at 6 or more deals 4% more
       a Venom. Options (94871-94885): Deep Coil, Lingering Venom, Twin Fangs (crit ticks), Scorpid Venom (stand-in
       94889), Viper Coil; Gaping Fang, Spitting Cobra (94890), Paralytic Fang (94888), Aimed Fang, Silent Fang;
       Serpent's Mercy (Kill Shot at any health), Shed Skin, Coiled Strike, Rapid Venom (Rapid Fire or 6 sec after

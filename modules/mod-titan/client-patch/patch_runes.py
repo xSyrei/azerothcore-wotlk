@@ -2540,8 +2540,8 @@ for _spell in COILED_SPELLS:
     if _spell['id'] == 94873:                       # Twin Fangs: Serpent Sting's ticks crit
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': HUNTER_FAMILY}
         _spell['effects'] = {1: {**aura(AURA_ABILITY_PERIODIC_CRIT_, 1, 0), 'Mask': SERPENT_STING_FLAG}}
-    if _spell['id'] == 94886:                       # Venom: up to 15 (Deep Coil), Viper Sting's look
-        _spell['set'] = {**_spell['set'], 'StackAmount': 15, 'SpellVisual': VISUAL_VIPER_STING}
+    if _spell['id'] == 94886:                       # Venom: up to 12 (Deep Coil), Viper Sting's look
+        _spell['set'] = {**_spell['set'], 'StackAmount': 12, 'SpellVisual': VISUAL_VIPER_STING}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += COILED_SPELLS
 SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light's place, the Paladin's tab
@@ -5106,7 +5106,8 @@ ICONS += [BASTION_ICON]
 # Its modifier markers (94751 + slot x 5 + choice), the Teachings (a stack each, 20 sec), the extra kicks (Blackout
 # Kick's look; the Hero's own Blackout Kick in a share, not the rune's output: rune_power.py HEROS_OWN), the gusts and
 # their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, Palm of the Crane,
-# Sheltering Gust, Quickened Lesson's Vivify (a Monk spell modifier: instant and free) and Thunder Focus Tea's lesson.
+# Sheltering Gust, the retired Quickened Lesson buff (a hidden dummy now: the option gives Teachings) and Thunder Focus
+# Tea's lesson.
 # The heals and the shield are the script's amounts; the tooltips' numbers are as they land (rune power x3).
 CRANES_ICON = 'Ability_Rune_CranesTeachings'
 CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Whirling Lessons', 'Focused Study', 'Quickened Lesson'),
@@ -5130,11 +5131,8 @@ def crane_heal(spell_id, name, icon, text, visual=None):
     return spell
 
 
-QUICKENED_LESSON = buff(94773, 'Quickened Lesson', 'Ability_Monk_Vivify',
-                        'Your next Vivify is instant and costs no mana, and spends 3 Teachings.', DURATION_20S,
-                        {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': 0x2},
-                         2: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_COST), 'Mask': 0x2}})
-QUICKENED_LESSON['set'] = {**QUICKENED_LESSON['set'], 'SpellFamilyName': MONK_FAMILY, 'ProcCharges': 0}
+QUICKENED_LESSON = buff(94773, 'Quickened Lesson', 'Ability_Monk_Vivify', '', DURATION_20S,
+                        {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)  # retired: nothing applies it
 CRANE_SPELLS += [
     buff(94750, "Rune of the Crane's Teachings", CRANES_ICON,
          'Each Tiger Palm that hits gives a Teaching. Blackout Kick spends them all and kicks once more for each, '

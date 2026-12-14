@@ -2,6 +2,23 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-14: Crane's Teachings and Coiled Serpent tuning
+
+- **Crane's Teachings:** two options that did almost nothing now pull their weight.
+  - **Diligent Student:** each Tiger Palm gives 2 Teachings instead of 1 (still up to 6).
+  - **Quickened Lesson:** Rising Sun Kick also gives you 2 Teachings. It no longer makes Vivify instant and free,
+    which rarely came up with Blackout Kick ready every 4 sec.
+- **Coiled Serpent:** stronger overall, with the options closer together.
+  - Chimera Shot's bite deals 45% of your ranged attack power plus 15% a Venom (was 25% plus 12%).
+  - Deep Coil holds 12 Venom (was 15). It was far ahead of every other Venom option.
+  - Lingering Venom leaves 7 (was 4).
+  - Twin Fangs' critical ticks add 3 Venom (was 2).
+  - Scorpid Venom builds three times as fast (was twice).
+  - Viper Coil adds 8 (was 3).
+  - Gaping Fang bites for 19% a Venom.
+  - Spitting Cobra hits the others for 24% of the bite (the bite itself is bigger).
+  - Aimed Fang readies Aimed Shot at 7 or more Venom (was 10), and with it Aimed Shot adds 5 Venom (was 2).
+
 ## 2026-12-14: Five new Legendary Runes
 
 - **Rune of the Crane's Teachings** (Healer, Monk): heal with your fists. Each Tiger Palm gives a Teaching; Blackout

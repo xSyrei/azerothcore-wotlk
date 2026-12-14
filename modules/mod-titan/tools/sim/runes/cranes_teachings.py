@@ -32,9 +32,7 @@ Approximations:
 - Sheltering Gust: an ally below 35% health by the deficits (12000 health); 5% of it, rune power taken out by the
   server (the shield is 5% as it lands).
 - Raw healing, absorbs whole.
-- With Blackout Kick on its 4 sec cooldown and Tiger Palm held back by Energy (one every 5 sec), Teachings rarely pass
-  2: Diligent Student (6 at most) and Quickened Lesson (3 spent on a Vivify: mana and movement, not healing) change
-  little or nothing here.
+- Diligent Student: Tiger Palm gives 2 Teachings, 6 at most. Quickened Lesson: Rising Sun Kick gives 2.
 """
 
 import os
@@ -61,7 +59,7 @@ KICK_DELAY = 0.3
 # Slot 1.
 PALM_POWER = _e('CT_PALM', '0.25')              # Palm of the Crane
 FOCUSED_TEACHINGS, FOCUSED_RSK_S = 4, 5.0
-QUICKENED_TEACHINGS = 3
+QUICKENED_TEACHINGS, DILIGENT_PALM = 2, 2
 # Slot 2.
 TWIN_SHARE = _e('CT_TWIN', '0.4')
 SHELTER_BELOW, SHELTER_PCT = 0.35, 0.05
@@ -194,7 +192,7 @@ def simulate(sim, picks):
     # ---- the kit -------------------------------------------------------------------------------------------------
     def tiger_palm(sim):
         st['cp'] = min(5, st['cp'] + 2)
-        teach(1)
+        teach(DILIGENT_PALM if pick(0, 'Diligent Student') else 1)
         if pick(0, 'Palm of the Crane'):
             a = injured()[0]
             sim.heal('Palm of the Crane', hp * PALM_POWER, rune=True, modifiers=False, can_crit=False, ally=a)
@@ -218,6 +216,8 @@ def simulate(sim, picks):
 
     def rising_sun_kick(sim):
         rising_mist()
+        if pick(0, 'Quickened Lesson'):
+            teach(QUICKENED_TEACHINGS)
         if pick(2, 'Jade Rising') and st['rjw_until'] > sim.t + 1e-9:
             jade_wind_until(sim.t + D.duration(JADE_WIND))
         if pick(2, 'Woven Cocoon'):
@@ -255,10 +255,6 @@ def simulate(sim, picks):
         cast = (D.effect(VIVIFY, 0) + coef(VIVIFY) * hp) * sim.p.healing_done
         sim.heal('Vivify', on(ally, cast), modifiers=False, ally=ally)
         sim.heal('Vivify (splash)', cast * SPLASH_PCT / sim.p.healing_done, targets=rm_count())
-
-    def quick_vivify(sim):
-        st['teach'] = teachings() - QUICKENED_TEACHINGS
-        vivify(sim, injured()[0])
 
     def renew(sim):
         ally = OTHERS[st['renew_turn'] % 3]
@@ -352,9 +348,6 @@ def simulate(sim, picks):
                 sim.spend('energy', TP_ENERGY)
                 sim.use('Tiger Palm', tiger_palm)
             return palm
-        if pick(0, 'Quickened Lesson') and teachings() >= most - 1 and teachings() >= QUICKENED_TEACHINGS \
-                and sim.cooldown_left('Blackout Kick') > sim.gcd():
-            return lambda: sim.use('Vivify', quick_vivify)
         if sim.ready('Holy Shock'):
             return lambda: sim.use('Holy Shock', holy_shock, cooldown=D.cooldown(HOLY_SHOCK))
         if sim.ready('Riptide'):

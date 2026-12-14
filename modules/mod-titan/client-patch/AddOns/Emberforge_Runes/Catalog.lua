@@ -476,7 +476,7 @@ EmberforgeRunesCatalog = {
           "swell every Renewing Mist and Enveloping Mist you have laid.",
       mods = {
         { name = "Diligent Student",
-          text = "Your Teachings stack up to 6 instead of 4." },
+          text = "Each Tiger Palm gives 2 Teachings instead of 1, and your Teachings stack up to 6 instead of 4." },
         { name = "Palm of the Crane",
           text = "Tiger Palm also heals your most injured ally within 30 yards for 75% of your spell power." },
         { name = "Whirling Lessons",
@@ -486,8 +486,7 @@ EmberforgeRunesCatalog = {
           text = "Thunder Focus Tea also gives you 4 Teachings and takes 5 sec off Rising Sun Kick's cooldown. " ..
               "Needs Thunder Focus Tea." },
         { name = "Quickened Lesson",
-          text = "While you hold 3 or more Teachings, Vivify is instant and costs no mana, and casting it spends " ..
-              "3 Teachings. Needs Vivify." },
+          text = "Rising Sun Kick also gives you 2 Teachings." },
         { name = "Twin Gusts",
           text = "Each Gust of Mist also heals your next most injured ally for 40% as much." },
         { name = "Sheltering Gust",
@@ -2443,7 +2442,7 @@ EmberforgeRunesCatalog = {
           "nothing extra). Venom builds on an enemy while your Serpent Sting is on it: 1 for each tick of the " ..
           "sting, and 1 for each Arcane Shot or Steady Shot that hits it. It holds up to 10 and fades with the " ..
           "sting. Each Venom makes your Nature damage to that enemy 2% stronger. Chimera Shot deals its usual " ..
-          "damage, then bites for 25% of your ranged attack power plus 12% for each Venom as Nature damage, and " ..
+          "damage, then bites for 45% of your ranged attack power plus 15% for each Venom as Nature damage, and " ..
           "spends all but 2 Venom (it renews the sting, as always). Kill Shot on an enemy with 6 or more Venom " ..
           "deals 4% more for each and spends none. Aimed Shot on a stung enemy adds 2 Venom, Multi-Shot 1 to each " ..
           "stung enemy it hits, and Readiness fills the Venom on your target to 10. On your Hunter's Mark target " ..
@@ -2452,26 +2451,27 @@ EmberforgeRunesCatalog = {
           "and Chimera Shot to bite once the Venom is high. Kill Shot with 6 or more Venom.",
       mods = {
         { name = "Deep Coil",
-          text = "An enemy holds up to 15 Venom instead of 10." },
+          text = "An enemy holds up to 12 Venom instead of 10." },
         { name = "Lingering Venom",
-          text = "Chimera Shot leaves 4 Venom instead of 2." },
+          text = "Chimera Shot leaves 7 Venom instead of 2." },
         { name = "Twin Fangs",
-          text = "Your Serpent Sting's ticks can critically strike, and each one that does adds 2 Venom instead " ..
+          text = "Your Serpent Sting's ticks can critically strike, and each one that does adds 3 Venom instead " ..
               "of 1." },
         { name = "Scorpid Venom",
           text = "Your Serpent Sting and Scorpid Sting can both be on an enemy. While both are, the sting's ticks " ..
-              "build Venom twice as fast. Needs Scorpid Sting." },
+              "build Venom three times as fast. Needs Scorpid Sting." },
         { name = "Viper Coil",
-          text = "Viper Sting on an enemy with your Serpent Sting adds 3 Venom, and the Serpent Sting stays. " ..
+          text = "Viper Sting on an enemy with your Serpent Sting adds 8 Venom, and the Serpent Sting stays. " ..
               "Needs Viper Sting." },
         { name = "Gaping Fang",
-          text = "The bite deals 15% of your ranged attack power for each Venom instead of 12%." },
+          text = "The bite deals 15% of your ranged attack power for each Venom instead of 15%." },
         { name = "Spitting Cobra",
-          text = "The bite also hits up to 2 other enemies within 8 yards of the target for 30% of its damage." },
+          text = "The bite also hits up to 2 other enemies within 8 yards of the target for 24% of its damage." },
         { name = "Paralytic Fang",
           text = "A bite with 8 or more Venom makes the enemy deal 10% less damage for 6 sec." },
         { name = "Aimed Fang",
-          text = "Chimera Shot with 10 Venom on the target makes Aimed Shot ready to use again. Needs Aimed Shot." },
+          text = "Chimera Shot with 7 or more Venom on the target makes Aimed Shot ready to use again, and Aimed " ..
+              "Shot adds 5 Venom instead of 2. Needs Aimed Shot." },
         { name = "Silent Fang",
           text = "Silencing Shot bites too, at 60% strength, and leaves half the Venom. Needs Silencing Shot." },
         { name = "Serpent's Mercy",

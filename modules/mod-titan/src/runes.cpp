@@ -1609,7 +1609,7 @@ namespace
         SPELL_RISING_MIST_HEAL          = 94770,
         SPELL_PALM_OF_THE_CRANE         = 94771,
         SPELL_SHELTERING_GUST           = 94772,
-        SPELL_QUICKENED_LESSON          = 94773,    // on the Hero while they hold 3 Teachings: Vivify instant, free
+        SPELL_QUICKENED_LESSON          = 94773,    // retired (Quickened Lesson's old instant Vivify), taken off
         SPELL_FOCUSED_LESSON            = 94774,    // Thunder Focus Tea's: the next Blackout Kick counts 4
         // The Monk's (first ranks): what the rune plays into.
         SPELL_CRANE_RENEWING_MIST       = 90302,
@@ -1648,17 +1648,19 @@ namespace
     constexpr uint8 CRANE_FOCUS_TEACHINGS = 4;
     constexpr float CRANE_FOCUS_MORE = 1.5f;
     constexpr int32 CRANE_RENEW_LEFT_MS = 3000, CRANE_RENEW_FOR_MS = 6000;
-    // Its options. Teachings: Diligent Student (6 at most), Palm of the Crane (Tiger Palm heals the most injured ally
-    // within 30 yards for 25% of spell power: 75%), Whirling Lessons (every spin striking 3, not once a channel),
-    // Focused Study (Thunder Focus Tea gives 4 Teachings and takes 5 sec off Rising Sun Kick's cooldown), Quickened
-    // Lesson (Vivify with 3 Teachings instant and free, spending 3). Gust: Twin Gusts (the next most injured ally
-    // too, 40%), Sheltering Gust (an ally below 35% health shielded for 5% of their maximum health, 6 sec),
-    // Renewing Gust (an ally without the Hero's Renewing Mist given one for 6 sec), Font Gust (an ally the Hero's
-    // Essence Font touched in the last 8 sec 50% more), Crane Wings (while Chi-Ji is out Blackout Kick counts 2
-    // more). Rising Mist: Deep Rising (6 sec), Mist Burst (5% more for each ally reached, 50% at most), Jade Rising
-    // (Refreshing Jade Wind renewed at full length), Woven Cocoon (8 sec off Life Cocoon's cooldown), Echo of
-    // Revival (6 sec off Revival's, and Revival is a Rising Mist too).
-    constexpr uint8 CRANE_DILIGENT_MOST = 6, CRANE_FOCUSED_TEACHINGS = 4, CRANE_QUICKENED_TEACHINGS = 3;
+    // Its options. Teachings: Diligent Student (Tiger Palm gives 2 Teachings, 6 at most), Palm of the Crane (Tiger
+    // Palm heals the most injured ally within 30 yards for 25% of spell power: 75%), Whirling Lessons (every spin
+    // striking 3, not once a channel), Focused Study (Thunder Focus Tea gives 4 Teachings and takes 5 sec off Rising
+    // Sun Kick's cooldown), Quickened Lesson (Rising Sun Kick gives 2 Teachings). The first versions of those two (6
+    // at most; 3 spent on an instant Vivify) did nothing: Teachings rarely passed 2 with Blackout Kick ready every 4
+    // sec. Gust: Twin Gusts (the next most injured ally too, 40%), Sheltering Gust (an ally below 35% health shielded
+    // for 5% of their maximum health, 6 sec), Renewing Gust (an ally without the Hero's Renewing Mist given one for 6
+    // sec), Font Gust (an ally the Hero's Essence Font touched in the last 8 sec 50% more), Crane Wings (while Chi-Ji
+    // is out Blackout Kick counts 2 more). Rising Mist: Deep Rising (6 sec), Mist Burst (5% more for each ally
+    // reached, 50% at most), Jade Rising (Refreshing Jade Wind renewed at full length), Woven Cocoon (8 sec off Life
+    // Cocoon's cooldown), Echo of Revival (6 sec off Revival's, and Revival is a Rising Mist too).
+    constexpr uint8 CRANE_DILIGENT_MOST = 6, CRANE_DILIGENT_PALM = 2, CRANE_FOCUSED_TEACHINGS = 4;
+    constexpr uint8 CRANE_QUICKENED_TEACHINGS = 2;
     constexpr uint8 CRANE_WINGS_TEACHINGS = 2;
     constexpr float CRANE_PALM_POWER = 0.25f, CRANE_TWIN_SHARE = 0.4f, CRANE_FONT_MORE = 1.5f;
     constexpr float CRANE_BURST_PER = 0.05f, CRANE_BURST_MOST = 0.5f;
@@ -1886,32 +1888,36 @@ namespace
     // own Serpent Sting rank on its target (triggered: no cost, no global cooldown; without Serpent Sting known,
     // nothing). While their Serpent Sting is on an enemy, each of its ticks adds a Venom there, and so does each
     // Arcane Shot and Steady Shot that hits it (10 at most; it fades with the sting). Each Venom makes the Hero's
-    // Nature damage to that enemy 2% stronger. Chimera Shot bites: its own damage, then 25% of ranged attack power
-    // plus 12% a Venom as Nature damage (the rune's); it keeps 2 Venom and renews the sting (Chimera Shot's own).
+    // Nature damage to that enemy 2% stronger. Chimera Shot bites: its own damage, then 45% of ranged attack power
+    // plus 15% a Venom as Nature damage (the rune's); it keeps 2 Venom and renews the sting (Chimera Shot's own).
     // Kill Shot on an enemy with 6 or more Venom deals 4% more a Venom and spends none. Aimed Shot on a stung enemy
     // adds 2 Venom, Multi-Shot 1 on every stung enemy it hits, Readiness fills the Venom on their target to 10, and
     // on their Hunter's Mark target the sting's ticks give Venom 50% faster.
     constexpr uint8 COILED_VENOM_MOST = 10, CHIMERA_VENOM_KEPT = 2, KILL_SHOT_VENOM_LEAST = 6, AIMED_SHOT_VENOM = 2;
     constexpr uint8 MULTI_SHOT_VENOM = 1, READINESS_VENOM = 10;
-    constexpr float VENOM_NATURE_MORE = 0.02f, VENOM_BITE_RAP = 0.25f, BITE_PER_VENOM = 0.12f;
+    constexpr float VENOM_NATURE_MORE = 0.02f, VENOM_BITE_RAP = 0.45f, BITE_PER_VENOM = 0.15f;
     constexpr float KILL_SHOT_PER_VENOM = 0.04f, MARKED_TICK_VENOM = 1.5f;
     constexpr uint32 VENOM_WATCH_MS = 500;
     constexpr int32 VENOM_GRACE_MS = 1000;      // Venom outlasts the sting's time by this; the watch takes it then
-    // Its options. Venom: Deep Coil (15 at most), Lingering Venom (Chimera Shot keeps 4), Twin Fangs (the sting's
-    // ticks can crit, and one that crits adds 2), Scorpid Venom (Serpent Sting and Scorpid Sting both on an enemy;
-    // while both are, the ticks build Venom twice as fast), Viper Coil (Viper Sting on a stung enemy adds 3).
-    // Fang: Gaping Fang (the bite 15% a Venom), Spitting Cobra (30% of the bite on up to 2 other enemies within 8
+    // Its options. Venom: Deep Coil (12 at most), Lingering Venom (Chimera Shot keeps 7), Twin Fangs (the sting's
+    // ticks can crit, and one that crits adds 3), Scorpid Venom (Serpent Sting and Scorpid Sting both on an enemy;
+    // while both are, the ticks build Venom three times as fast), Viper Coil (Viper Sting on a stung enemy adds 8).
+    // Fang: Gaping Fang (the bite 19% a Venom), Spitting Cobra (24% of the bite on up to 2 other enemies within 8
     // yards), Paralytic Fang (at 8 or more, the bite makes the enemy deal 10% less for 6 sec), Aimed Fang (Chimera
-    // Shot at 10 readies Aimed Shot), Silent Fang (Silencing Shot bites as Chimera Shot does at 60%, and keeps half).
+    // Shot at 7 or more readies Aimed Shot, and Aimed Shot adds 5), Silent Fang (Silencing Shot bites as Chimera Shot does at 60%, and keeps half).
     // Coil: Serpent's Mercy (Kill Shot on 10 Venom whatever the health, once every 15 sec), Shed Skin (an enemy with
     // 6 or more falling: its Venom and the sting jump to the nearest enemy within 15 yards), Coiled Strike (Kill
     // Shot at 10: 25% more and ready again, once an enemy), Rapid Venom (while Rapid Fire is on the Hero, or for 6
     // sec after a Trueshot with that rune bound in its place, Arcane Shot and Steady Shot add 2), Black Venom
     // (Black Arrow's ticks add Venom too; at 10, Black Arrow deals 30% more).
-    constexpr uint8 DEEP_COIL_MOST = 15, LINGERING_VENOM_KEPT = 4, TWIN_FANGS_VENOM = 1, VIPER_COIL_VENOM = 3;
-    constexpr uint8 PARALYTIC_LEAST = 8, AIMED_FANG_AT = 10, MERCY_AT = 10, SHED_SKIN_LEAST = 6;
+    // The first numbers (15 at most, 4 kept, 1 more, twice, 3; the bite 25% and 12%, Gaping 15%, the spit 30%, Aimed
+    // Fang at 10 adding 2) left Deep Coil 400 ahead and the rune 10% under Trueshot: Venom fills to the cap anyway,
+    // so the cap and the bite are what count.
+    constexpr uint8 DEEP_COIL_MOST = 12, LINGERING_VENOM_KEPT = 7, TWIN_FANGS_VENOM = 2, VIPER_COIL_VENOM = 8;
+    constexpr uint8 AIMED_FANG_VENOM = 5;
+    constexpr uint8 PARALYTIC_LEAST = 8, AIMED_FANG_AT = 7, MERCY_AT = 10, SHED_SKIN_LEAST = 6;
     constexpr uint8 COILED_STRIKE_AT = 10, RAPID_VENOM_GAIN = 2, BLACK_VENOM_AT = 10;
-    constexpr float SCORPID_TICK_TIMES = 2.0f, GAPING_PER_VENOM = 0.15f, SPIT_SHARE = 0.3f, SPIT_RANGE = 8.0f;
+    constexpr float SCORPID_TICK_TIMES = 3.0f, GAPING_PER_VENOM = 0.19f, SPIT_SHARE = 0.24f, SPIT_RANGE = 8.0f;
     constexpr float SILENT_FANG_SHARE = 0.6f, SHED_SKIN_RANGE = 15.0f, COILED_STRIKE_MORE = 1.25f;
     constexpr float BLACK_VENOM_MORE = 1.3f;
     constexpr std::size_t SPIT_TARGETS = 2;
@@ -4936,7 +4942,7 @@ namespace
             {
                 case MOD_CRANE_WHIRLING: return { { SPELL_SPINNING_CRANE_KICK } };
                 case MOD_CRANE_FOCUSED: return { { SPELL_CRANE_THUNDER_FOCUS_TEA } };
-                case MOD_CRANE_QUICKENED: return { { SPELL_VIVIFY } };
+                case MOD_CRANE_QUICKENED: return { { SPELL_RISING_SUN_KICK } };
                 case MOD_CRANE_RENEWING: return { { SPELL_CRANE_RENEWING_MIST } };
                 case MOD_CRANE_FONT: return { { SPELL_CRANE_ESSENCE_FONT } };
                 case MOD_CRANE_WINGS: return { { SPELL_CRANE_CHI_JI } };
@@ -7232,31 +7238,10 @@ namespace
         return StacksOf(player, player, SPELL_CRANE_TEACHING);
     }
 
-    // Quickened Lesson: while the Hero holds 3 Teachings, Vivify is instant and free (its buff, gone with them).
-    void CraneQuicken(Player* player)
-    {
-        Aura* teaching = player->GetAura(SPELL_CRANE_TEACHING, player->GetGUID());
-        if (!teaching || !HasCraneMarker(player, MOD_CRANE_QUICKENED)
-            || teaching->GetStackAmount() < CRANE_QUICKENED_TEACHINGS)
-        {
-            player->RemoveAurasDueToSpell(SPELL_QUICKENED_LESSON);
-            return;
-        }
-        Aura* lesson = player->GetAura(SPELL_QUICKENED_LESSON);
-        if (!lesson)
-            lesson = player->AddAura(SPELL_QUICKENED_LESSON, player);
-        if (lesson)
-        {
-            lesson->SetMaxDuration(teaching->GetMaxDuration());
-            lesson->SetDuration(teaching->GetDuration());
-        }
-    }
-
     // The Hero's Teachings at count (none: gone); renew: their 20 sec start again.
     void SetTeachings(Player* player, uint8 count, bool renew)
     {
         SetStacks(player, player, SPELL_CRANE_TEACHING, count, renew ? CRANE_TEACHING_MS : 0, 0);
-        CraneQuicken(player);
     }
 
     // Teachings gained (Tiger Palm, a spin, Focused Study), up to 4 (Diligent Student: 6).
@@ -7327,10 +7312,10 @@ namespace
             GustOn(player, from, allies[i], amount * shares[i]);
     }
 
-    // Tiger Palm landed on the target: a Teaching; Palm of the Crane's heal.
+    // Tiger Palm landed on the target: a Teaching (Diligent Student: 2); Palm of the Crane's heal.
     void CranePalm(Player* player, Unit* target)
     {
-        CraneTeach(player, 1);
+        CraneTeach(player, HasCraneMarker(player, MOD_CRANE_DILIGENT) ? CRANE_DILIGENT_PALM : 1);
         if (!HasCraneMarker(player, MOD_CRANE_PALM))
             return;
         std::vector<Unit*> allies = InjuredAllies(player, player, CRANE_GUST_RANGE, nullptr);
@@ -7429,6 +7414,8 @@ namespace
         {
             case SPELL_RISING_SUN_KICK:
                 RisingMist(player);
+                if (HasCraneMarker(player, MOD_CRANE_QUICKENED))
+                    CraneTeach(player, CRANE_QUICKENED_TEACHINGS);
                 if (HasCraneMarker(player, MOD_CRANE_JADE))
                     if (Aura* wind = player->GetAura(SPELL_CRANE_JADE_WIND, player->GetGUID()))
                         wind->RefreshDuration();
@@ -7465,13 +7452,6 @@ namespace
         for (auto it = state.CraneFont.begin(); it != state.CraneFont.end();)
             it = Ready(it->second, CRANE_FONT_MS) ? state.CraneFont.erase(it) : std::next(it);
         state.CraneFont[ally->GetGUID()] = Now();
-    }
-
-    // Vivify about to go off with Quickened Lesson's buff (instant and free): 3 Teachings spent.
-    void CraneLesson(Player* player)
-    {
-        if (player->HasAura(SPELL_QUICKENED_LESSON))
-            SetTeachings(player, uint8(std::max<int32>(0, Teachings(player) - CRANE_QUICKENED_TEACHINGS)), false);
     }
 
     // What it leaves (death, logout, a rune or spec change).
@@ -9776,7 +9756,8 @@ namespace
                 AddVenom(player, target, RapidVenom(player) ? float(RAPID_VENOM_GAIN) : 1.0f);
                 break;
             case SPELL_AIMED_SHOT:
-                AddVenom(player, target, float(AIMED_SHOT_VENOM));
+                AddVenom(player, target, float(HasCoiledMarker(player, MOD_COILED_AIMED_FANG) ? AIMED_FANG_VENOM
+                    : AIMED_SHOT_VENOM));
                 break;
             case SPELL_MULTI_SHOT:
                 AddVenom(player, target, float(MULTI_SHOT_VENOM));
@@ -26294,19 +26275,8 @@ class spell_titan_rune_mist_technique : public SpellScript
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_mist_technique::Weave);
-        BeforeCast += SpellCastFn(spell_titan_rune_mist_technique::Lesson);
         OnHit += SpellHitFn(spell_titan_rune_mist_technique::Cast);
         AfterHit += SpellHitFn(spell_titan_rune_mist_technique::Share);
-    }
-
-    // The Crane's Teachings' Quickened Lesson: Vivify going off instant and free spends 3 Teachings (its cast time
-    // and cost were taken as it began).
-    void Lesson()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (player && !GetSpell()->IsTriggered() && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_VIVIFY
-            && player->HasAura(SPELL_RUNE_CRANES_TEACHINGS))
-            CraneLesson(player);
     }
 
     // Vivacious Flow: Vivify woven into the channel heals 15% more.

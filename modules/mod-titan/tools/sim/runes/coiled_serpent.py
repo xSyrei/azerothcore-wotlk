@@ -14,7 +14,7 @@ cooldown, its tick timer kept), so the sting is never cast by hand. Venom (10 at
 sting tick (50% more on the Hunter's Mark target, which the target always is here), 1 an Arcane Shot or Steady Shot
 on the stung target, Aimed Shot 2, Multi-Shot 1 on each stung enemy (the target). Each Venom makes the Hero's Nature
 damage to that enemy 2% stronger (the sting's ticks, Chimera Shot and its sting part, the bite). Chimera Shot bites
-for 25% of ranged attack power plus 12% a Venom (Nature, the rune's own) and leaves 2. Kill Shot with 6 or more deals
+for 45% of ranged attack power plus 15% a Venom (Nature, the rune's own) and leaves 2. Kill Shot with 6 or more deals
 4% more a Venom. Readiness (the rune's rotation: once, as Rapid Fire ends) fills the Venom to 10 and readies the
 Hunter's cooldowns.
 
@@ -45,14 +45,15 @@ CHIMERA_STING = 0.4
 KILL_SHOT_WEAPON, KILL_SHOT_RAP, KILL_BELOW = 2.0, 0.4, 0.2
 STING_TICK = 3.0
 
-# The rune (src/runes.cpp:1752-1755, the Coiled Serpent's tuning).
+# The rune (src/runes.cpp, the Coiled Serpent's tuning).
 VENOM_MOST, CHIMERA_KEPT, KILL_SHOT_LEAST, AIMED_VENOM, MULTI_VENOM, READINESS_VENOM = 10, 2, 6, 2, 1, 10
-VENOM_MORE, BITE_RAP, BITE_PER_VENOM, KILL_SHOT_PER_VENOM, MARKED_TICK = 0.02, 0.25, 0.12, 0.04, 1.5
-# Slot 1 (Venom; src/runes.cpp:1769, 1772: Scorpid Venom's twice).
-DEEP_COIL_MOST, LINGERING_KEPT, TWIN_FANGS_VENOM, SCORPID_TIMES, VIPER_VENOM = 15, 4, 1, 2.0, 3
-# Slot 2 (Fang; src/runes.cpp:1770, 1772-1773, 1775).
-GAPING_PER_VENOM, SPIT_SHARE, SPIT_TARGETS, AIMED_FANG_AT, SILENT_SHARE = 0.15, 0.3, 2, 10, 0.6
-# Slot 3 (Coil; src/runes.cpp:1770-1771, 1773-1774, 1776-1777).
+VENOM_MORE, BITE_RAP, BITE_PER_VENOM, KILL_SHOT_PER_VENOM, MARKED_TICK = 0.02, 0.45, 0.15, 0.04, 1.5
+# Slot 1 (Venom; Scorpid Venom's three times).
+DEEP_COIL_MOST, LINGERING_KEPT, TWIN_FANGS_VENOM, SCORPID_TIMES, VIPER_VENOM = 12, 7, 2, 3.0, 8
+# Slot 2 (Fang; Aimed Fang's Aimed Shot adds 5).
+GAPING_PER_VENOM, SPIT_SHARE, SPIT_TARGETS, AIMED_FANG_AT, SILENT_SHARE = 0.19, 0.24, 2, 7, 0.6
+AIMED_FANG_VENOM = 5
+# Slot 3 (Coil).
 MERCY_AT, MERCY_SECONDS, STRIKE_AT, STRIKE_MORE, RAPID_GAIN, RAPID_TRUESHOT_SECONDS = 10, 15.0, 10, 1.25, 2, 6.0
 BLACK_AT, BLACK_MORE = 10, 1.3
 
@@ -153,7 +154,7 @@ def simulate(sim, picks):
 
     def aimed(sim):
         sim.hit('Aimed Shot', weapon + D.effect(AIMED, 0), 'physical', 'ranged')
-        add_venom(sim, AIMED_VENOM)
+        add_venom(sim, AIMED_FANG_VENOM if pick(1, 'Aimed Fang') else AIMED_VENOM)
 
     def multi(sim):
         sim.hit('Multi-Shot', weapon + D.effect(MULTI, 0) + D.coefficient(MULTI, 'ap') * rap, 'physical', 'ranged',

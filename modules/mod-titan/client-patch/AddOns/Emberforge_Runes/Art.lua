@@ -508,15 +508,15 @@ EmberforgeRunesArt = {
                 "Revival",
             },
             texts = {
-                "Your Teachings stack up to 6 instead of 4.",
+                "Each Tiger Palm gives 2 Teachings instead of 1, and your Teachings " ..
+                        "stack up to 6 instead of 4.",
                 "Tiger Palm also heals your most injured ally within 30 yards for 75% " ..
                         "of your spell power.",
                 "Every Spinning Crane Kick spin that hits 3 or more enemies gives a " ..
                         "Teaching, not just the first one.",
                 "Thunder Focus Tea also gives you 4 Teachings and takes 5 sec off " ..
                         "Rising Sun Kick's cooldown.",
-                "While you hold 3 or more Teachings, Vivify is instant and costs no " ..
-                        "mana, and casting it spends 3 Teachings.",
+                "Rising Sun Kick also gives you 2 Teachings.",
                 "Each Gust of Mist also heals your next most injured ally for 40% as " ..
                         "much.",
                 "A Gust of Mist on an ally below 35% health also shields them for 5% of " ..
@@ -2289,7 +2289,7 @@ EmberforgeRunesArt = {
                     "target. The sting's ticks and your **Arcane Shots** and **Steady " ..
                     "Shots** on a stung enemy build **Venom** (**10** at most): your Nature " ..
                     "damage to it **2%** stronger for each. **Chimera Shot** bites for " ..
-                    "**25%** of your ranged attack power plus **12%** a Venom and leaves " ..
+                    "**45%** of your ranged attack power plus **15%** a Venom and leaves " ..
                     "**2**; **Kill Shot** at **6** or more deals **4%** more a Venom.",
             asks = {
                 "How your Venom builds",
@@ -2314,22 +2314,22 @@ EmberforgeRunesArt = {
                 "Black Arrow",
             },
             texts = {
-                "An enemy holds up to 15 Venom instead of 10.",
-                "Chimera Shot leaves 4 Venom instead of 2.",
+                "An enemy holds up to 12 Venom instead of 10.",
+                "Chimera Shot leaves 7 Venom instead of 2.",
                 "Your Serpent Sting's ticks can critically strike, and each one that " ..
-                        "does adds 2 Venom instead of 1.",
+                        "does adds 3 Venom instead of 1.",
                 "Your Serpent Sting and Scorpid Sting can both be on an enemy; while " ..
-                        "both are, the ticks build Venom twice as fast.",
-                "Viper Sting on an enemy with your Serpent Sting adds 3 Venom, and the " ..
+                        "both are, the ticks build Venom three times as fast.",
+                "Viper Sting on an enemy with your Serpent Sting adds 8 Venom, and the " ..
                         "Serpent Sting stays.",
                 "The bite deals 15% of your ranged attack power for each Venom instead " ..
-                        "of 12%.",
-                "The bite also hits up to 2 other enemies within 8 yards for 30% of its " ..
+                        "of 15%.",
+                "The bite also hits up to 2 other enemies within 8 yards for 24% of its " ..
                         "damage.",
                 "A bite with 8 or more Venom makes the enemy deal 10% less damage for 6 " ..
                         "sec.",
-                "Chimera Shot with 10 Venom on the target makes Aimed Shot ready to use " ..
-                        "again.",
+                "Chimera Shot with 7 or more Venom on the target makes Aimed Shot ready " ..
+                        "to use again, and Aimed Shot adds 5 Venom instead of 2.",
                 "Silencing Shot bites too, at 60% strength, and leaves half the Venom.",
                 "Kill Shot can be used on an enemy with 10 Venom at any health, once " ..
                         "every 15 sec.",
