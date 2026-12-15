@@ -403,7 +403,11 @@ float4 Gather(float2 uv : TEXCOORD0) : COLOR
         }
     }
     light *= Texel.z;
-    return float4(light / (1.0 + dot(light, kLuma)), 1.0);
+    // Eased with the last frame's (BrightShape.x: how much of this frame's is taken): a lamp crossing from one cell to
+    // the next, or a glowing spell or wing moving, no longer makes its light jump about.
+    float3 now = light / (1.0 + dot(light, kLuma));
+    float3 last = tex2Dlod(GatherS, float4(uv, 0, 0)).rgb;
+    return float4(lerp(last, now, BrightShape.x), 1.0);
 }
 
 // ---- The experimental lighting (.efex): the sun on screen and its shafts ----

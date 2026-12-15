@@ -74,7 +74,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.37"
+#define EMBERFORGE_ENGINE_VERSION "0.38"
 
 namespace
 {
@@ -1098,10 +1098,18 @@ namespace
                 if (FAILED(real->CreateTexture(m_emitWidth, m_emitHeight, 1, D3DUSAGE_RENDERTARGET,
                                                D3DFMT_A16B16G16R16F, D3DPOOL_DEFAULT, texture, nullptr)))
                     *texture = nullptr;
-            if (FAILED(real->CreateTexture(std::max(1u, desc.Width / 4), std::max(1u, desc.Height / 4), 1,
-                                           D3DUSAGE_RENDERTARGET, D3DFMT_A16B16G16R16F, D3DPOOL_DEFAULT, &m_gather,
-                                           nullptr)))
+            // The lamps' light twice: this frame's and the last, eased together (it no longer jumps frame to frame).
+            for (IDirect3DTexture9 **texture : {&m_gather, &m_gatherLast})
+                if (FAILED(real->CreateTexture(std::max(1u, desc.Width / 4), std::max(1u, desc.Height / 4), 1,
+                                               D3DUSAGE_RENDERTARGET, D3DFMT_A16B16G16R16F, D3DPOOL_DEFAULT, texture,
+                                               nullptr)))
+                    *texture = nullptr;
+            if (!m_gatherLast && m_gather)
+            {
+                m_gather->Release();
                 m_gather = nullptr;
+            }
+            m_gatherFresh = true;
             // The experimental lighting's: the sun's search (64 x 36 cells, 8 x 6 blocks, one pixel twice: this frame's
             // and the last), and its shafts at a quarter. The sun starts unfound (black).
             struct Small
@@ -1165,6 +1173,7 @@ namespace
                 m_intzSurface = nullptr;
             }
             for (IDirect3DTexture9 **texture : {&m_intz, &m_scene, &m_clear, &m_distance, &m_emit, &m_where, &m_gather,
+                                                &m_gatherLast,
                                                 &m_sunCells, &m_sunBlocks, &m_sun[0], &m_sun[1], &m_shafts})
             {
                 if (*texture)
@@ -1990,6 +1999,8 @@ namespace
             constants[32][2] = s.dayAir;
             constants[32][3] = s.dayHazeGlow;
             bool lamps = s.lamps && m_emitPs && m_wherePs && m_gatherPs && m_emit && m_where && m_gather;
+            if (!lamps)
+                m_gatherFresh = true;
             constants[33][0] = s.lampStrength;
             constants[33][1] = s.lightsByDay;
             constants[33][2] = lamps ? 1.0f : 0.0f;
@@ -2027,9 +2038,15 @@ namespace
                 DrawInto(m_where, m_wherePs, m_emitWidth, m_emitHeight);
                 float gather[4] = {1.0f / m_emitWidth, 1.0f / m_emitHeight, kLampGain, std::fmax(s.lampReach, 1.0f)};
                 real->SetPixelShaderConstantF(0, gather, 1);
+                // How much of this frame's light is taken (the rest the last frame's): all of it when there is none.
+                float ease[4] = {m_gatherFresh ? 1.0f : 0.35f, 0.0f, 0.0f, 0.0f};
+                real->SetPixelShaderConstantF(1, ease, 1);
+                std::swap(m_gather, m_gatherLast);
                 Bind(2, m_emit, false);
                 Bind(3, m_where, false);
+                Bind(4, m_gatherLast, false);
                 DrawInto(m_gather, m_gatherPs, std::max(1u, m_width / 4), std::max(1u, m_height / 4));
+                m_gatherFresh = false;
             }
             if (experimental)
             {
@@ -2819,7 +2836,8 @@ namespace
         IDirect3DPixelShader9 *m_brightPs = nullptr, *m_downPs = nullptr, *m_upPs = nullptr, *m_finalPs = nullptr;
         IDirect3DPixelShader9 *m_emitPs = nullptr, *m_wherePs = nullptr, *m_gatherPs = nullptr;
         IDirect3DVertexShader9 *m_passVs = nullptr;           // every pass's (CreateShaders)
-        IDirect3DTexture9 *m_emit = nullptr, *m_where = nullptr, *m_gather = nullptr;
+        IDirect3DTexture9 *m_emit = nullptr, *m_where = nullptr, *m_gather = nullptr, *m_gatherLast = nullptr;
+        bool m_gatherFresh = true;
         // The experimental lighting (.efex): the sun's search and its shafts.
         static constexpr UINT kSunCellsX = 64, kSunCellsY = 36;
         IDirect3DPixelShader9 *m_sunCellsPs = nullptr, *m_sunBlocksPs = nullptr, *m_sunFindPs = nullptr,
