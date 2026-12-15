@@ -7,6 +7,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Flying mounts work everywhere.** Summon any mount, flying or not, anywhere you could use a ground mount. In
   Azeroth (and anywhere flying isn't allowed) a flying mount runs on the ground at its ground speed; it takes to the
   air only in Outland and Northrend (Northrend still needs Cold Weather Flying). **Update your client patch.**
+- **Parry is back.** Every Hero knows Parry again (it went missing from the spellbook).
 
 ## 2026-12-14: `.gear` replaces `.firepit gear`
 

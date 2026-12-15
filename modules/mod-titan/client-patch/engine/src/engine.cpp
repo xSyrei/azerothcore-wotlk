@@ -74,7 +74,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.38"
+#define EMBERFORGE_ENGINE_VERSION "0.39"
 
 namespace
 {
@@ -1090,6 +1090,14 @@ namespace
                         *texture = nullptr;
                 }
             }
+            // The light picked out last frame (the first level's twin): this frame's is eased with it, so a small bright
+            // spark or a glow moving across pixels does not make its bloom, spill and halos jump.
+            if (FAILED(real->CreateTexture(m_levelWidth[0], m_levelHeight[0], 1, D3DUSAGE_RENDERTARGET,
+                                           D3DFMT_A16B16G16R16F, D3DPOOL_DEFAULT, &m_brightLast, nullptr)) &&
+                FAILED(real->CreateTexture(m_levelWidth[0], m_levelHeight[0], 1, D3DUSAGE_RENDERTARGET,
+                                           D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &m_brightLast, nullptr)))
+                m_brightLast = nullptr;
+            m_brightFresh = true;
             // The scene's lamps: 64-pixel cells (their light; where it is), and the light they cast at a quarter:
             // half floats only (the distances do not fit in 8 bits).
             m_emitWidth = std::max(1u, desc.Width / 64);
@@ -1173,7 +1181,7 @@ namespace
                 m_intzSurface = nullptr;
             }
             for (IDirect3DTexture9 **texture : {&m_intz, &m_scene, &m_clear, &m_distance, &m_emit, &m_where, &m_gather,
-                                                &m_gatherLast,
+                                                &m_gatherLast, &m_brightLast,
                                                 &m_sunCells, &m_sunBlocks, &m_sun[0], &m_sun[1], &m_shafts})
             {
                 if (*texture)
@@ -1905,12 +1913,16 @@ namespace
             float threshold = s.bloomThreshold + (s.bloomNightThreshold - s.bloomThreshold) * night;
             float bright[2][4] = {
                 {1.0f / m_width, 1.0f / m_height, threshold, std::fmax(s.bloomKnee, 0.01f)},
-                {s.bloomSky, s.bloomColour, 0.0f, 0.0f},
+                {s.bloomSky, s.bloomColour, m_brightLast && !m_brightFresh ? kBrightEase : 1.0f, 0.0f},
             };
             real->SetPixelShaderConstantF(0, bright[0], 2);
+            if (m_brightLast)
+                std::swap(m_down[0], m_brightLast);
             Bind(0, m_scene, true);
             Bind(1, m_distance, false);
+            Bind(2, m_brightLast, false);
             DrawInto(m_down[0], m_brightPs, m_levelWidth[0], m_levelHeight[0]);
+            m_brightFresh = false;
             // Down the levels.
             for (int level = 1; level < kLevels; ++level)
             {
@@ -2838,6 +2850,9 @@ namespace
         IDirect3DVertexShader9 *m_passVs = nullptr;           // every pass's (CreateShaders)
         IDirect3DTexture9 *m_emit = nullptr, *m_where = nullptr, *m_gather = nullptr, *m_gatherLast = nullptr;
         bool m_gatherFresh = true;
+        IDirect3DTexture9 *m_brightLast = nullptr;
+        bool m_brightFresh = true;
+        static constexpr float kBrightEase = 0.4f;          // how much of this frame's light is taken
         // The experimental lighting (.efex): the sun's search and its shafts.
         static constexpr UINT kSunCellsX = 64, kSunCellsY = 36;
         IDirect3DPixelShader9 *m_sunCellsPs = nullptr, *m_sunBlocksPs = nullptr, *m_sunFindPs = nullptr,

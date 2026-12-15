@@ -101,7 +101,10 @@ float4 Bright(float2 uv : TEXCOORD0) : COLOR
     float3 light = colour * kept * sky;
     // The light's colour a little richer (a lamp's glow is warmer than the white of its flame).
     light = lerp(dot(light, kLuma).xxx, light, BrightShape.y);
-    return float4(light, 1.0);
+    // Eased with last frame's (BrightShape.z: how much of this frame's is taken; 1 when there is none): a spark
+    // or a glow moving by a pixel no longer makes its bloom, spill and halos jump frame to frame.
+    float3 last = tex2Dlod(LevelS, float4(uv, 0, 0)).rgb;
+    return float4(lerp(last, light, BrightShape.z), 1.0);
 }
 
 float4 Down(float2 uv : TEXCOORD0) : COLOR

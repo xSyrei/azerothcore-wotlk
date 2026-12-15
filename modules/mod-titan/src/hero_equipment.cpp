@@ -43,6 +43,9 @@
 namespace
 {
     constexpr uint32 SPELL_DUAL_WIELD = 674;
+    // Parry, as every Paladin has it (from their trainer at 8, which a Hero never visits): every Hero, at login and
+    // level, as Dual Wield.
+    constexpr uint32 SPELL_PARRY = 3127;
     // Wildcard's Poisons (wildcard.cpp, client-patch/patch_player.py): a Hero coats weapons with the rogues' poisons.
     constexpr uint32 SPELL_POISONS = 90610;
     constexpr int32 CLASSMASK_ROGUE_AND_HERO = (1 << (CLASS_ROGUE - 1)) | (1 << (CLASS_PALADIN - 1));
@@ -139,6 +142,8 @@ namespace
     {
         if (!player->HasSpell(SPELL_DUAL_WIELD))
             player->learnSpell(SPELL_DUAL_WIELD);
+        if (!player->HasSpell(SPELL_PARRY))
+            player->learnSpell(SPELL_PARRY);
 
         uint16 weaponMax = uint16(player->GetLevel()) * 5;
         for (Proficiency const& proficiency : PROFICIENCIES)
