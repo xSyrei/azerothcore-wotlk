@@ -12743,7 +12743,7 @@ public:
     enum Arms : uint8 { ARMS_BLADE, ARMS_DAGGER, ARMS_HUNT, ARMS_CASTER };
 
     static bool HandleGear(ChatHandler* handler, std::string roleName, Optional<std::string> a,
-        Optional<std::string> b)
+        Optional<std::string> b, Optional<std::string> c)
     {
         using namespace FirepitGear;
         struct Kit
@@ -12778,6 +12778,11 @@ public:
         static_assert(PIECES[BULWARK].InventoryType == INVTYPE_SHIELD);
         static_assert(PIECES[TOME].InventoryType == INVTYPE_HOLDABLE);
         static_assert(PIECES[MAUL].SubClass == ITEM_SUBCLASS_WEAPON_MACE2);
+        static_assert(PIECES[DAGGER].SubClass == ITEM_SUBCLASS_WEAPON_DAGGER);
+        static_assert(PIECES[CLAW].SubClass == ITEM_SUBCLASS_WEAPON_FIST);
+        static_assert(PIECES[AXE].SubClass == ITEM_SUBCLASS_WEAPON_AXE);
+        static_assert(PIECES[GREATAXE].SubClass == ITEM_SUBCLASS_WEAPON_AXE2);
+        static_assert(PIECES[HALBERD].SubClass == ITEM_SUBCLASS_WEAPON_POLEARM);
         static_assert(PIECES[STAFF].SubClass == ITEM_SUBCLASS_WEAPON_STAFF);
         static_assert(PIECES[LONGBOW].SubClass == ITEM_SUBCLASS_WEAPON_BOW);
         static_assert(PIECES[WAND].SubClass == ITEM_SUBCLASS_WEAPON_WAND);
@@ -12794,9 +12799,11 @@ public:
 
         auto usage = [handler]()
         {
-            handler->SendSysMessage("Usage: .gear <melee|ranged|caster|healer|tank> [1h|2h|mh]. 1h: two one-handers; "
-                "2h: two two-handers (Titan's Grip; casters and healers staves or maces, add staff or mace to pick); "
-                "mh: a main hand and an off hand. Item level 120.");
+            handler->SendSysMessage("Usage: .gear <melee|ranged|caster|healer|tank> [1h|2h|mh] [weapon]. 1h: two "
+                "one-handers; 2h: two two-handers (Titan's Grip; casters and healers staves or maces, add staff or "
+                "mace to pick); mh: a main hand and an off hand. Weapon (not casters or healers): dagger, sword, "
+                "mace, axe or fist for one-handers; greatsword, maul, greataxe, polearm or staff for two-handers. "
+                "Item level 120.");
         };
         std::transform(roleName.begin(), roleName.end(), roleName.begin(), ::tolower);
         Kit const* kit = nullptr;
@@ -12811,21 +12818,46 @@ public:
         Family const& family = FAMILIES[kit->Weapons];
         Style style = kit->Usual;
         uint8 casterTwo = urand(0, 1) ? STAFF : MAUL;   // two staves or two two-handed maces
-        for (Optional<std::string> word : { a, b })
+        uint8 one = family.One, other = family.Two;     // a weapon word picks them (not for casters)
+        bool styled = false, oneChosen = false, twoChosen = false;
+        // The weapon words of the other kits: one-handers, then two-handers.
+        static std::array<std::pair<char const*, uint8>, 10> const ONE_WORDS = { {
+            { "dagger", DAGGER }, { "daggers", DAGGER }, { "sword", BLADE }, { "swords", BLADE }, { "mace", MACE },
+            { "maces", MACE }, { "axe", AXE }, { "axes", AXE }, { "fist", CLAW }, { "fists", CLAW },
+        } };
+        static std::array<std::pair<char const*, uint8>, 10> const TWO_WORDS = { {
+            { "greatsword", GREATSWORD }, { "greatswords", GREATSWORD }, { "maul", MAUL }, { "mauls", MAUL },
+            { "greataxe", GREATAXE }, { "greataxes", GREATAXE }, { "polearm", HALBERD }, { "polearms", HALBERD },
+            { "staff", STAFF }, { "staves", STAFF },
+        } };
+        for (Optional<std::string> word : { a, b, c })
         {
             if (!word)
                 continue;
             std::transform(word->begin(), word->end(), word->begin(), ::tolower);
+            auto find = [&](auto const& words) -> uint8
+            {
+                for (auto const& [name, piece] : words)
+                    if (*word == name)
+                        return piece;
+                return 0xFF;
+            };
+            uint8 const pickedOne = kit->Weapons == ARMS_CASTER ? 0xFF : find(ONE_WORDS);
+            uint8 const pickedTwo = kit->Weapons == ARMS_CASTER ? 0xFF : find(TWO_WORDS);
             if (*word == "1h")
-                style = STYLE_1H;
+                style = STYLE_1H, styled = true;
             else if (*word == "2h")
-                style = STYLE_2H;
+                style = STYLE_2H, styled = true;
             else if (*word == "mh" || *word == "mhoh" || *word == "oh")
-                style = STYLE_MH;
+                style = STYLE_MH, styled = true;
             else if (kit->Weapons == ARMS_CASTER && (*word == "staff" || *word == "staves"))
                 casterTwo = STAFF;
             else if (kit->Weapons == ARMS_CASTER && (*word == "mace" || *word == "maces"))
                 casterTwo = MAUL;
+            else if (pickedOne != 0xFF)
+                one = pickedOne, oneChosen = true;
+            else if (pickedTwo != 0xFF)
+                other = pickedTwo, twoChosen = true;
             else
             {
                 handler->PSendSysMessage("Unknown word '{}'.", *word);
@@ -12833,7 +12865,12 @@ public:
                 return true;
             }
         }
-        uint8 const two = kit->Weapons == ARMS_CASTER ? casterTwo : family.Two;
+        // A weapon word alone sets the style it needs (".gear melee dagger": two daggers).
+        if (!styled && oneChosen && !twoChosen && style == STYLE_2H)
+            style = STYLE_1H;
+        if (!styled && twoChosen && !oneChosen)
+            style = STYLE_2H;
+        uint8 const two = kit->Weapons == ARMS_CASTER ? casterTwo : other;
         uint32 const tier = (GEAR_ITEM_LEVEL - FIRST_ITEM_LEVEL) / ITEM_LEVEL_STEP;
         int32 const suffix = SuffixOf(kit->Stats, false, false);
 
@@ -12844,9 +12881,9 @@ public:
         pieces.insert(pieces.end(), { CLOAK, NECK, RING, RING, TRINKET, TRINKET });
         switch (style)
         {
-            case STYLE_1H: pieces.insert(pieces.end(), { family.One, family.One }); break;
+            case STYLE_1H: pieces.insert(pieces.end(), { one, one }); break;
             case STYLE_2H: pieces.insert(pieces.end(), { two, two }); break;
-            case STYLE_MH: pieces.insert(pieces.end(), { family.One, family.Off }); break;
+            case STYLE_MH: pieces.insert(pieces.end(), { one, family.Off }); break;
         }
         if (family.Ranged != 0xFF)
             pieces.push_back(family.Ranged);
