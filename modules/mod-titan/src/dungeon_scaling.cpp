@@ -56,9 +56,8 @@
 // - and twice the health throughout (HEALTH_PASS). Every health factor (the ease, HEALTH_PASS, a Firepit wave's) is the
 //   creature's own, real health (ApplyHealth, at the group's lowest level): players' damage is never lowered to make
 //   a creature harder, so what they see dealt is what they deal;
-//   their damage 65% more (DAMAGE_PASS); a boss's (and what it summons') damage 125% more on a tank, 15% less on
-//   anyone else (BOSS_DAMAGE_TANK, BOSS_DAMAGE_OTHERS: a boss mechanic a player deals to those around them, a
-//   tank's included, the latter);
+//   their damage 65% more (DAMAGE_PASS); a boss's damage the same on every role (BOSS_DAMAGE_TANK,
+//   BOSS_DAMAGE_OTHERS: both 1, the tank's extra damage reverted);
 // - experience for kills as if the creature were at their level: the core's (none for a creature gray to them) is
 //   replaced by Acore::XP::Gain's at that level, split evenly over the group's members in range.
 namespace
@@ -80,9 +79,9 @@ namespace
     // Firepit's maps nor its test raid: they have their own.
     constexpr float CAP_HEALTH = 1.2f, CAP_DAMAGE = 1.18f;
     constexpr float HEROIC_HEALTH = 2.0f, HEROIC_DAMAGE = 1.5f;
-    // A boss's damage on a Hero by their role: a tank's 2.25 times, everyone else's less.
-    constexpr float BOSS_DAMAGE_TANK = 2.25f;
-    constexpr float BOSS_DAMAGE_OTHERS = 0.85f;
+    // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
+    constexpr float BOSS_DAMAGE_TANK = 1.0f;
+    constexpr float BOSS_DAMAGE_OTHERS = 1.0f;
     // A boss kill's experience: this share of the Hero's level, for every member alike.
     constexpr float BOSS_EXPERIENCE_SHARE = 0.75f;
     constexpr uint8 HEALTH_PROXY_CLASS = CLASS_WARRIOR;         // players' health by level: a warrior creature's

@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-15: Bosses hit tanks normally again
+
+- **Dungeon bosses no longer deal extra damage to tanks.** They dealt 2.25 times their damage to Tank Heroes and 85%
+  to everyone else; now everyone takes the same damage from bosses and what they summon.
+
 ## 2026-12-15: Spellstrike nerf
 
 - **Spellblade: Spellstrike deals a third of its old damage.** Each melee hit's Spellstrike now deals 14% of your
