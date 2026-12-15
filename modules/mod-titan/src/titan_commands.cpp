@@ -322,7 +322,7 @@ namespace EmberforgeExperimental
         session->SendPacket(&data);
     }
 
-    // Each second: what changed (the zone, its weather) sent to each account with it on.
+    // Five times a second: what changed (the zone, its weather, indoors) sent to each account with it on.
     void Check()
     {
         for (auto& [account, sent] : Accounts())
@@ -823,7 +823,7 @@ public:
     void OnUpdate(uint32 diff) override
     {
         _timer += diff;
-        if (_timer < 1000)
+        if (_timer < 200)                                // five times a second: indoors and out turn quickly
             return;
         _timer = 0;
         EmberforgeExperimental::Check();

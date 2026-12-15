@@ -74,7 +74,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.35"
+#define EMBERFORGE_ENGINE_VERSION "0.36"
 
 namespace
 {
@@ -1718,7 +1718,7 @@ namespace
             ease(m_wxSand, sand, 4.0f, 8.0f);
             ease(m_wxFog, fog, 6.0f, 10.0f);
             ease(m_wxStorm, storm ? 1.0f : 0.0f, 3.0f, 6.0f);
-            ease(m_indoor, w.indoors ? 1.0f : 0.0f, 1.0f, 1.5f);
+            ease(m_indoor, w.indoors ? 1.0f : 0.0f, 0.2f, 0.3f);      // a doorway: quick
             for (int c = 0; c < 3; ++c)
                 ease(m_zone.fog[c], w.fog[c], 3.0f, 3.0f);
             ease(m_zone.fogTint, w.fogTint, 3.0f, 3.0f);
