@@ -3936,7 +3936,7 @@ EmberforgeRunesArt = {
             built = true,
             core = "**Bind Spell School** binds one of your **damage spells** to your " ..
                     "weapons: your **Bound Spell**. Every melee hit adds a **Spellstrike** " ..
-                    "of its school (**42%** of your blade power). Each melee ability adds a " ..
+                    "of its school (**14%** of your blade power). Each melee ability adds a " ..
                     "**Spellbound** stack (up to **15**); the Bound Spell spends them to " ..
                     "cast faster and hit harder. At **15** it is **Unleashed**: instant, " ..
                     "free, **100% more**. Your other abilities of its school deal **25% " ..

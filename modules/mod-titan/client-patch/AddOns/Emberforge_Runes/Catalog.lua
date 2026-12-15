@@ -4049,7 +4049,7 @@ EmberforgeRunesCatalog = {
       resource = "Spellbound stacks, up to 15",
       core = "Bind Spell School (30 sec cooldown) binds one of your damage spells, of any school (Fire, Frost, " ..
           "Arcane, Nature, Shadow or Holy), to your weapons: your Bound Spell. Every melee hit that lands, auto " ..
-          "attacks included, also deals a Spellstrike of that school for 42% of your blade power (your spell power " ..
+          "attacks included, also deals a Spellstrike of that school for 14% of your blade power (your spell power " ..
           "for that school, or half your attack power if that is higher). Each melee ability that lands adds a " ..
           "Spellbound stack, up to 15; stacks last 20 sec. Each stack stores 0.5 sec of casting (0.75 sec at 10 or " ..
           "more): your Bound Spell's cast time is cut by what is stored, it spends the stacks it used, and it deals " ..

@@ -2606,7 +2606,7 @@ namespace
 
     // The Spellblade's tuning (81_Spellblade.md, the rework's plan). Bind Spell School binds a spell the Hero knows
     // (a damaging one of a magic school): their Bound Spell, its school on both weapons. Every melee hit that lands
-    // deals a Spellstrike of it (30% of the blade's power: spell power of the school, or half the attack power if
+    // deals a Spellstrike of it (14% of the blade's power: spell power of the school, or half the attack power if
     // higher, with the school's damage bonuses); each melee ability that lands adds a Spellbound stack (15 at most,
     // 20 sec). Each stack stores 0.5 sec of the Bound Spell's casting (0.75 at 10 or more): its cast time is cut by
     // the store (a flat cast-time modifier on it alone, refreshed with the stacks), and the cast spends the stacks it
@@ -2619,7 +2619,7 @@ namespace
     };
     constexpr uint8 BLADE_SCHOOLS = BLADE_NONE, BLADE_ATTUNED = 5, BLADE_SPELLSTEEL = 10, BLADE_MOST = 15;
     constexpr uint8 BLADE_INSTANT_COST = 2;
-    constexpr float SPELLSTRIKE_POWER = 0.42f, SPELLSTEEL_MORE = 1.5f, INSTANT_MORE = 1.4f, UNLEASHED_MORE = 2.0f;
+    constexpr float SPELLSTRIKE_POWER = 0.14f, SPELLSTEEL_MORE = 1.5f, INSTANT_MORE = 1.4f, UNLEASHED_MORE = 2.0f;
     constexpr float UNLEASHED_BURST = 2.5f, BLADE_NEAR = 8.0f;
     // Stored power: a Bound Spell that spends stacks (not Unleashed) deals 35% of the blade's power more a stack spent.
     constexpr float STORED_POWER = 0.35f;

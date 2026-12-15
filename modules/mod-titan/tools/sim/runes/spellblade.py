@@ -42,7 +42,7 @@ SLOTS = [
 ]
 
 # ---- the core (src/runes.cpp) ----------------------------------------------------------------------------------
-STRIKE = 0.42
+STRIKE = 0.14
 MOST, ATTUNED, SPELLSTEEL = 15, 5, 10
 SPELLSTEEL_MORE, INSTANT_MORE, UNLEASHED_MORE, BURST = 1.5, 1.4, 2.0, 2.5
 STORED_POWER = float(__import__('os').environ.get('SB_STORED', '0.35'))  # a spend's stack: of blade power

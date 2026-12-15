@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-15: Spellstrike nerf
+
+- **Spellblade: Spellstrike deals a third of its old damage.** Each melee hit's Spellstrike now deals 14% of your
+  blade power, down from 42%. Spellsteel, Spellsurge and the Bound Spell's payoff are unchanged, so casting the
+  Bound Spell is now a much bigger part of the Spellblade's damage.
+
 ## 2026-12-15: Heroic Dungeon gear upgrades
 
 - **Heroic gear can be upgraded.** Every piece a heroic dungeon boss drops is now **Heroic Dungeon 0/8** (its
