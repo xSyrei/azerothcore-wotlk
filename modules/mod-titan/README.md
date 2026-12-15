@@ -1439,6 +1439,24 @@ replaced mod-autobalance):
   items drop as their level 60 copies of a second block (1200000 on, two an item): item level 95 with the item's own
   quality in a normal dungeon (and from a heroic one's trash), item level 120 and Epic from a heroic boss. Levels 1-59
   keep level + 20 (the old level 60 copies, item level 80, stay as they are).
+- **Heroic Dungeon upgrades** (`src/heroic_upgrades.cpp`, `titan_heroic_upgrades.sql`, the `Emberforge_Upgrade`
+  addon): a heroic boss's piece is **Heroic Dungeon 0/8** (its tooltip says so under its item level:
+  `Emberforge_Resources`), and Emblems of Heroism (40752) take it up to 8/8, +2 item levels a rank (122 to 136), its
+  stats, armor and damage those of the higher item level (a third block of copies, `DungeonGear::UPGRADE_FIRST`
+  1210000 on, eight an item, made at start-up beside the others; the client's Item.dbc rows from
+  `client-patch/patch_items.py`). A rank costs 5 Emblems, each next one 3 more (5, 8, 11 ... 26: 124 from 0 to 8);
+  several ranks go at once. The piece stays the very item, worn or in the bags: only its entry changes (its
+  enchantments, gems, random suffix, its suffix's numbers following the new item level, and durability kept).
+  - **Emblems**: every heroic boss gives each Hero in the dungeon 1, its last boss (the one ending it for the
+    Dungeon Finder: `instance_encounters`) 3. Game masters get none.
+  - **The Item Upgrade window**, opened by talking to the **Upgrade Forgemaster** (911800: in Stormwind and
+    Orgrimmar beside the Keeper of the Ember, in front of the bank in Ironforge, Darnassus, the Exodar, Undercity,
+    Thunder Bluff, Silvermoon, Shattrath and Dalaran): the piece's icon (click it for a grid of every Heroic piece
+    you wear or carry), its name and rank, **Upgrade To:** (any rank above, each with its item level and cost), the
+    piece's numbers now and at that rank side by side (the server sends them: item level, armor, damage per
+    second, its stats and suffix's), the total cost and **Upgrade** (confirmed first). The upgrade itself is checked
+    again on the server, within 15 yards of the Forgemaster it was opened at. Addon whispers, prefix `EFUP` (the
+    header of `heroic_upgrades.cpp` lists them).
 - **`.dungeonscale`** (GM): what the scaling does here: the creatures' level, whether you count (GMs do not:
   entering in GM mode leaves the creatures at their own levels), and for the creature selected its levels (template,
   now, to you) and the factors on your damage to it and its to you.

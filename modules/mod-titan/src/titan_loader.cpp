@@ -34,6 +34,7 @@ void AddSC_specs();
 void AddSC_dungeon_rewards();
 void AddSC_dungeon_scaling();
 void AddSC_dungeon_loot();
+void AddSC_heroic_upgrades();
 void AddSC_heroic_dungeons();
 void AddSC_runes();
 void AddSC_pets();
@@ -83,6 +84,7 @@ void Addmod_titanScripts()
     AddSC_dungeon_rewards();
     AddSC_dungeon_scaling();
     AddSC_dungeon_loot();
+    AddSC_heroic_upgrades();
     AddSC_heroic_dungeons();
     AddSC_runes();
     AddSC_pets();

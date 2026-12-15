@@ -14,6 +14,10 @@ namespace DungeonGear
     constexpr uint32 CAP_FIRST = 1200000;
     enum CapKind : uint32 { CAP_NORMAL, CAP_HEROIC, CAP_KINDS };
     constexpr uint32 NORMAL_CAP_ITEM_LEVEL = 95, HEROIC_ITEM_LEVEL = 120;
+    // A heroic copy's upgrades (heroic_upgrades.cpp): UPGRADE_FIRST + index x UPGRADE_RANKS + rank - 1, rank 1
+    // to UPGRADE_RANKS, each UPGRADE_ITEM_LEVELS item levels over the last (rank 0: the CAP_HEROIC copy), Epic.
+    constexpr uint32 UPGRADE_FIRST = 1210000;
+    constexpr uint32 UPGRADE_RANKS = 8, UPGRADE_ITEM_LEVELS = 2;
 
     constexpr uint32 ITEMS[] = {
         776,   // Vendetta

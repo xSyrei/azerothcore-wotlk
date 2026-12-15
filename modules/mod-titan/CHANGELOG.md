@@ -2,6 +2,22 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-15: Heroic Dungeon gear upgrades
+
+- **Heroic gear can be upgraded.** Every piece a heroic dungeon boss drops is now **Heroic Dungeon 0/8** (its
+  tooltip shows it under the item level). Each upgrade adds 2 item levels, and its stats, armor and weapon damage
+  grow to match, up to 8/8 (item level 136).
+- **Emblems of Heroism** pay for upgrades. Every heroic dungeon boss gives each player 1, and the last boss gives 3.
+- **Upgrade costs:** 5 Emblems for 0 to 1, then 3 more for each rank after (8, 11, 14 and so on, up to 26). Going
+  from 0 to 8 costs 124 in total.
+- **Upgrade Forgemasters** stand in every capital, Shattrath and Dalaran. Talk to one to open the new **Item Upgrade**
+  window:
+  - Click the item icon to pick any Heroic piece you're wearing or carrying.
+  - Use **Upgrade To:** to choose the rank you want, even several at once if you have the Emblems.
+  - Compare the item's stats now and after the upgrade, then press **Upgrade**.
+  - The item keeps its enchants, gems and random stats.
+- **Update your client patch** to see upgraded items properly.
+
 ## 2026-12-15: Any mount anywhere
 
 - **Flying mounts work everywhere.** Summon any mount, flying or not, anywhere you could use a ground mount. In

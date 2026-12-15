@@ -36,6 +36,10 @@ LEVELS = 60
 # NORMAL_CAP_ITEM_LEVEL (the item's own quality), a heroic boss's at HEROIC_ITEM_LEVEL, Epic.
 CAP_FIRST = 1200000
 NORMAL_CAP_ITEM_LEVEL, HEROIC_ITEM_LEVEL = 95, 120
+# A heroic boss's copy's upgrades (src/heroic_upgrades.cpp, "Heroic Dungeon 1/8" to "8/8"): a third block, UPGRADE_RANKS
+# an item (UPGRADE_FIRST + index x UPGRADE_RANKS + rank - 1), each rank UPGRADE_ITEM_LEVELS over the last, Epic.
+UPGRADE_FIRST = 1210000
+UPGRADE_RANKS, UPGRADE_ITEM_LEVELS = 8, 2
 
 # Raids and battlegrounds among instance_template's maps; the rest are 5-player dungeons.
 RAIDS = {249, 309, 409, 469, 509, 531, 532, 533, 534, 544, 548, 550, 564, 565, 568, 580, 603, 615, 616, 624, 631, 649,
@@ -141,6 +145,10 @@ def main():
         f'    constexpr uint32 CAP_FIRST = {CAP_FIRST};',
         '    enum CapKind : uint32 { CAP_NORMAL, CAP_HEROIC, CAP_KINDS };',
         f'    constexpr uint32 NORMAL_CAP_ITEM_LEVEL = {NORMAL_CAP_ITEM_LEVEL}, HEROIC_ITEM_LEVEL = {HEROIC_ITEM_LEVEL};',
+        '    // A heroic copy\'s upgrades (heroic_upgrades.cpp): UPGRADE_FIRST + index x UPGRADE_RANKS + rank - 1, rank 1',
+        '    // to UPGRADE_RANKS, each UPGRADE_ITEM_LEVELS item levels over the last (rank 0: the CAP_HEROIC copy), Epic.',
+        f'    constexpr uint32 UPGRADE_FIRST = {UPGRADE_FIRST};',
+        f'    constexpr uint32 UPGRADE_RANKS = {UPGRADE_RANKS}, UPGRADE_ITEM_LEVELS = {UPGRADE_ITEM_LEVELS};',
         '',
         '    constexpr uint32 ITEMS[] = {',
     ]
@@ -154,7 +162,8 @@ def main():
     for index, entry in enumerate(entries):
         r = templates[entry]
         rows.append([entry, index] + [int(r[i]) for i in range(1, 8)])
-    CLIENT.write_text(json.dumps({'first': FIRST_ITEM, 'levels': LEVELS, 'cap_first': CAP_FIRST, 'cap_kinds': 2, 'items': rows}, separators=(',', ':')) + '\n')
+    CLIENT.write_text(json.dumps({'first': FIRST_ITEM, 'levels': LEVELS, 'cap_first': CAP_FIRST, 'cap_kinds': 2,
+                                  'upgrade_first': UPGRADE_FIRST, 'upgrade_ranks': UPGRADE_RANKS, 'items': rows}, separators=(',', ':')) + '\n')
     print(f'{len(entries)} dungeon items ({len(new)} new): {HEADER.name}, {CLIENT.name}')
 
 

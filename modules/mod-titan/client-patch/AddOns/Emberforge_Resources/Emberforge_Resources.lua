@@ -178,6 +178,23 @@ do
             end
         end
     end
+    -- Heroic Dungeon gear (tools/scaling/dungeon_gear.py, src/heroic_upgrades.cpp): a heroic boss's piece (the odd
+    -- entries of the level 60 block, 1200000 on) is rank 0, its upgrades (1210000 on, 8 an item) ranks 1-8: "Heroic
+    -- Dungeon 2/8" in green under its item level, as later expansions show an upgrade level.
+    local CAP_FIRST, UPGRADE_FIRST, UPGRADE_RANKS, UPGRADE_LAST = 1200000, 1210000, 8, 1299999
+    local function HeroicRank(link)
+        local id = tonumber(link:match("item:(%d+)"))
+        if not id or id < CAP_FIRST or id > UPGRADE_LAST then
+            return nil
+        elseif id < UPGRADE_FIRST then
+            return (id - CAP_FIRST) % 2 == 1 and 0 or nil
+        end
+        return (id - UPGRADE_FIRST) % UPGRADE_RANKS + 1
+    end
+    local function UpgradeLine(link)
+        local rank = HeroicRank(link)
+        return rank and ("\n|cff1eff00Heroic Dungeon " .. rank .. "/" .. UPGRADE_RANKS .. "|r") or ""
+    end
     local function AddItemLevel(tooltip)
         if tooltip.emberforgeItemLevel then
             return
@@ -193,7 +210,7 @@ do
         end
         tooltip.emberforgeItemLevel = true
         local text = line:GetText()
-        line:SetText(Tag(link) .. ITEM_LEVEL_COLOR .. "Item Level " .. itemLevel .. "|r"
+        line:SetText(Tag(link) .. ITEM_LEVEL_COLOR .. "Item Level " .. itemLevel .. "|r" .. UpgradeLine(link)
             .. (text and ("\n" .. text) or ""))
         PaintBoost(tooltip, link)
         tooltip:Show()

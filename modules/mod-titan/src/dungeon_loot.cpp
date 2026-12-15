@@ -50,7 +50,8 @@
 //   items first) until one comes, then made as above;
 // - at level 60 a dungeon's own items drop as their level 60 copies of a second block (DungeonGear::CAP_FIRST): item
 //   level NORMAL_CAP_ITEM_LEVEL (95) in a normal dungeon, and from a heroic dungeon's boss HEROIC_ITEM_LEVEL (120),
-//   always Epic (its trash still the normal ones).
+//   always Epic (its trash still the normal ones). A heroic copy upgrades with Emblems of Heroism (heroic_upgrades.cpp)
+//   to a third block's copies, UPGRADE_ITEM_LEVELS item levels a rank.
 namespace
 {
     constexpr int32 LEVEL_ITEM_LEVEL = 5;           // a level's own item level over it (tools/scaling/scaled_gear.py)
@@ -311,7 +312,8 @@ public:
     void OnBeforeWorldInitialized() override
     {
         std::vector<ItemTemplate> copies;
-        copies.reserve(std::size(DungeonGear::ITEMS) * (DungeonGear::LEVELS + DungeonGear::CAP_KINDS));
+        copies.reserve(std::size(DungeonGear::ITEMS)
+            * (DungeonGear::LEVELS + DungeonGear::CAP_KINDS + DungeonGear::UPGRADE_RANKS));
         uint32 missing = 0;
         for (uint32 i = 0; i < std::size(DungeonGear::ITEMS); ++i)
         {
@@ -328,6 +330,11 @@ public:
                 DungeonGear::NORMAL_CAP_ITEM_LEVEL));
             copies.push_back(DungeonCopy(*proto, cap + DungeonGear::CAP_HEROIC, DungeonGear::LEVELS,
                 DungeonGear::HEROIC_ITEM_LEVEL, ITEM_QUALITY_EPIC));
+            // Its upgrades (heroic_upgrades.cpp): rank by rank UPGRADE_ITEM_LEVELS over the heroic copy.
+            for (uint32 rank = 1; rank <= DungeonGear::UPGRADE_RANKS; ++rank)
+                copies.push_back(DungeonCopy(*proto, DungeonGear::UPGRADE_FIRST + i * DungeonGear::UPGRADE_RANKS
+                    + rank - 1, DungeonGear::LEVELS, DungeonGear::HEROIC_ITEM_LEVEL
+                    + rank * DungeonGear::UPGRADE_ITEM_LEVELS, ITEM_QUALITY_EPIC));
         }
         sObjectMgr->AddItemTemplates(copies);
         LOG_INFO("module", "mod-titan: {} Dungeon Scaled items ({} copies; {} not in item_template)",
