@@ -324,7 +324,7 @@ float4 Where(float2 uv : TEXCOORD0) : COLOR
 {
     float mean = tex2Dlod(LevelS, float4(uv, 0, 0)).a;
     float2 centre = 0.0;
-    float weight = 0.0, nearest = kSky;
+    float weight = 0.0, far = 0.0, farWeight = 0.0;
     [loop]
     for (int y = 0; y < 32; y++)
     {
@@ -338,22 +338,31 @@ float4 Where(float2 uv : TEXCOORD0) : COLOR
             {
                 centre += at * w;
                 weight += w;
-                // The nearest surface right about the light (its own frame and post, however thin far off).
-                nearest = min(nearest, Distance(at));
+                // The nearest surface right about this light pixel (its own frame and post, however thin far
+                // off), then averaged over the light's pixels: the least of them all jumped from the lamp to
+                // whatever passed near it (a character, a branch), and the lamp's light jumped with it.
+                float nearest = Distance(at);
                 [unroll]
                 for (int k = 0; k < 4; k++)
                 {
                     float2 dir = float2(k == 0 ? 1 : (k == 1 ? -1 : 0), k == 2 ? 1 : (k == 3 ? -1 : 0));
-                    nearest = min(nearest, Distance(at + dir * Texel.xy * 6.0));
-                    nearest = min(nearest, Distance(at + dir * Texel.xy * 16.0));
-                    nearest = min(nearest, Distance(at + dir * Texel.xy * 32.0));
+                    nearest = min(nearest, Distance(at + dir * Texel.xy * 4.0));
+                    nearest = min(nearest, Distance(at + dir * Texel.xy * 10.0));
+                }
+                [flatten]
+                if (nearest < kSky)
+                {
+                    far += nearest * w;
+                    farWeight += w;
                 }
             }
         }
     }
-    if (weight < 0.05 || nearest >= kSky)
+    // How much of a lamp the cell holds, eased in (a cut-off at one weight made it pop as it crossed).
+    float present = smoothstep(0.02, 0.15, weight) * smoothstep(0.01, 0.08, farWeight);
+    if (present <= 0.0)
         return 0.0;
-    return float4(centre / weight, nearest, 1.0);
+    return float4(centre / weight, far / farWeight, present);
 }
 
 // Gather: at a quarter of the screen, the light each surface point takes from the lamp cells about it (within 6
@@ -378,12 +387,12 @@ float4 Gather(float2 uv : TEXCOORD0) : COLOR
         {
             float2 at = cell + float2(x, y) * Texel.xy;
             float4 where = tex2Dlod(WideS, float4(at, 0, 0));
-            if (where.w > 0.5)
+            if (where.w > 0.0)
             {
                 float onScreen = smoothstep(6.0, 4.0, length((where.xy - uv) / Texel.xy));
                 // The cell's light by how far the lamp is: a lamp covers fewer pixels further off (made up for
                 // within limits: a far bright speck is not a floodlight).
-                float3 e = tex2Dlod(LevelS, float4(at, 0, 0)).rgb * clamp(where.z * where.z / 225.0, 0.25, 4.0);
+                float3 e = tex2Dlod(LevelS, float4(at, 0, 0)).rgb * clamp(where.z * where.z / 225.0, 0.5, 2.0) * where.w;
                 float3 q = ViewRay(where.xy) * where.z;
                 float3 toLamp = q - p;
                 float d = length(toLamp);
@@ -438,8 +447,18 @@ float4 SunBlocks(float2 uv : TEXCOORD0) : COLOR
         {
             float2 at = uv + SunTexel.xy * (float2(x, y) - float2(3.5, 2.5));
             float4 cell = tex2Dlod(LevelS, float4(at, 0, 0));
-            float l = cell.x * step(0.05, cell.y);
-            float w = pow(saturate(l), 12.0) * cell.y;
+            // Open sky about it too: a lamp's glass, a fire or a spell is drawn without depth, so it reads as
+            // bright sky, and the sun jumped from one to the next. The sun stands in the open sky; they do not.
+            float open = cell.y;
+            [unroll]
+            for (int k = 0; k < 4; k++)
+            {
+                float2 dir = float2(k == 0 ? 1 : (k == 1 ? -1 : 0), k == 2 ? 1 : (k == 3 ? -1 : 0));
+                open = min(open, tex2Dlod(LevelS, float4(at + dir * SunTexel.xy, 0, 0)).y);
+            }
+            open = smoothstep(0.5, 0.9, open);
+            float l = cell.x * open;
+            float w = pow(saturate(l), 12.0) * open;
             sum += float3(at * w, w);
             peak = max(peak, l);
         }

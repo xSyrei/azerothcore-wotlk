@@ -74,7 +74,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.36"
+#define EMBERFORGE_ENGINE_VERSION "0.37"
 
 namespace
 {
@@ -1833,6 +1833,10 @@ namespace
             s.mist *= 1.0f - in;
             s.expShafts *= 1.0f - in;
             s.expScatter *= 1.0f - in;
+            // By night no sun: what shines in the dark sky is a lamp, a fire or a spell, not something to cast shafts.
+            float dark = NightByClock();
+            s.expShafts *= 1.0f - dark;
+            s.expScatter *= 1.0f - dark;
             s.exposure *= lerp(1.0f, s.indoorExposure, in);
             s.vignette *= 1.0f - 0.5f * in;
         }
