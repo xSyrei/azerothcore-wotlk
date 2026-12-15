@@ -3849,7 +3849,13 @@ void AuraEffect::HandleAuraModIncreaseFlightSpeed(AuraApplication const* aurApp,
         // do not remove unit flag if there are more than this auraEffect of that kind on unit on unit
         if (mode & AURA_EFFECT_HANDLE_SEND_FOR_CLIENT_MASK && (apply || (!target->HasIncreaseMountedFlightSpeedAura() && !target->HasFlyAura())))
         {
-            target->SetCanFly(apply);
+            // Emberforge (mod-titan): a flying mount summoned where flying is not allowed (Azeroth, a no-fly area,
+            // Northrend without Cold Weather Flying) stays on the ground
+            bool fly = apply;
+            if (fly && GetSpellInfo()->HasAura(SPELL_AURA_MOUNTED))
+                if (Player* player = target->ToPlayer())
+                    fly = player->canFlyInZone(player->GetMapId(), player->GetZoneId(), GetSpellInfo());
+            target->SetCanFly(fly);
 
             if (!apply && target->IsCreature() && !target->IsLevitating())
                 target->GetMotionMaster()->MoveFall();

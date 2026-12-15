@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-15: Any mount anywhere
+
+- **Flying mounts work everywhere.** Summon any mount, flying or not, anywhere you could use a ground mount. In
+  Azeroth (and anywhere flying isn't allowed) a flying mount runs on the ground at its ground speed; it takes to the
+  air only in Outland and Northrend (Northrend still needs Cold Weather Flying). **Update your client patch.**
+
 ## 2026-12-14: `.gear` replaces `.firepit gear`
 
 - **New `.gear` command** for a full Fireforged kit at item level 120, replacing `.firepit gear` and

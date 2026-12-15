@@ -2150,6 +2150,20 @@ Restricted Flight Area 58600's `spell_area` rows dismounting a flyer) go by. The
 every area in it at startup (`OnBeforeWorldInitialized`), the client's AreaTable.dbc the same (patch-enUS-4), and
 the 58600 rows go (kept in `titan_spell_area_dalaran_original`). Northrend still asks for Cold Weather Flying.
 
+## Any mount anywhere
+
+`mount_anywhere.cpp`, `client-patch/patch_spells.py` (`clear_mount_flying_areas`), and two core lines. A flying
+mount can be summoned anywhere a ground mount can: in Azeroth (and in a no-fly area, or in Northrend without Cold
+Weather Flying) it is a ground mount at its ground speed (every flying mount also carries
+`SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED`), and it flies only in Outland and Northrend where flying is allowed.
+- `SPELL_ATTR4_ONLY_FLYING_AREAS` goes from every spell with `SPELL_AURA_MOUNTED`: the server's at startup
+  (`OnLoadSpellCustomAttr`), the client's Spell.dbc in patch-enUS-4 (108 mounts), as the client refused it by that.
+- Core: `Spell::CheckCast` no longer refuses a mount in a no-fly area, and
+  `AuraEffect::HandleAuraModIncreaseFlightSpeed` sets the mount flying only if `Player::canFlyInZone`.
+- `OnPlayerCanFlyInZone` (for mount spells): Outland or Northrend, a flyable area without the no-fly flag, no
+  battlefield forbidding it; the core then asks Cold Weather Flying in Northrend. `OnPlayerUpdateArea` turns a
+  flyer's flight off or back on as it crosses into or out of a no-fly area.
+
 
 A playable Alliance race in the Goblin's place: race 9, a ChrRaces row the client and the core already know but
 never let anyone play. AzerothCore's `RaceMgr` builds the playable, Alliance and Horde masks from ChrRaces, so making

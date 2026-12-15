@@ -1941,6 +1941,27 @@ def lava_lash_any_weapon(spells):
     spells.rows[LAVA_LASH] = tuple(row)
 
 
+# Any mount anywhere (the server: src/mount_anywhere.cpp): a flying mount loses SPELL_ATTR4_ONLY_FLYING_AREAS, by
+# which the client refused it outside Outland and Northrend ("You can't use that here"); it is then a ground mount
+# there, the server not letting it fly.
+SPELL_ATTR4_ONLY_FLYING_AREAS = 0x04000000
+SPELL_EFFECT_APPLY_AURA, SPELL_AURA_MOUNTED = 6, 78
+
+
+def clear_mount_flying_areas(spells):
+    cleared = 0
+    for spell_id, row in list(spells.rows.items()):
+        if not row[FIELDS['AttributesEx4']] & SPELL_ATTR4_ONLY_FLYING_AREAS:
+            continue
+        if not any(row[71 + k] == SPELL_EFFECT_APPLY_AURA and row[95 + k] == SPELL_AURA_MOUNTED for k in range(3)):
+            continue
+        row = list(row)
+        row[FIELDS['AttributesEx4']] &= ~SPELL_ATTR4_ONLY_FLYING_AREAS
+        spells.rows[spell_id] = tuple(row)
+        cleared += 1
+    return cleared
+
+
 # Ranged weapon ranges (SpellRange.dbc, flagged ranged: the client refuses a shot inside melee range, "Target too
 # close") -> the same reach unflagged; Auto Shot, Shoot, Throw and the wand's Shoot.
 POINT_BLANK_RANGES = {114: 35, 74: 4, 155: 36}
@@ -2230,6 +2251,7 @@ def main():
     hero_tuning(spells)
     point_blank(spells)
     lava_lash_any_weapon(spells)
+    mounts = clear_mount_flying_areas(spells)
     buffs = buff_durations(spells, source)
     overpower_reactive(spells)
     bake_talent_glyphs(spells)
@@ -2245,7 +2267,7 @@ def main():
     print(f'Wrote {out / "Spell.dbc"} ({len(SPELLS)} spells, Runic Power turned into Rage in {renamed} spells, '
           f'rune costs left to the server in {len(runes)}, '
           f'reagents dropped from {reagents}, stances freed in {stances}, usable in Cat or Bear Form {forms}, '
-          f'mana costs cut in {mana}, {faster} damage casts 35% faster, {buffs} buffs at 30 min) '
+          f'mana costs cut in {mana}, {faster} damage casts 35% faster, {buffs} buffs at 30 min, {mounts} flying mounts usable anywhere) '
           f'and {out / "SpellIcon.dbc"}')
     if sql:
         print(f'Wrote {sql}')

@@ -7026,6 +7026,11 @@ SpellCastResult Spell::CheckCast(bool strict, uint32* /*param1*/, uint32* /*para
                     if (unitCaster && unitCaster->IsInWater())
                         return SPELL_FAILED_ONLY_ABOVEWATER;
 
+                    // Emberforge (mod-titan): a flying mount mounts anywhere, flying only where it may (else a ground
+                    // mount; AuraEffect::HandleAuraModIncreaseFlightSpeed asks Player::canFlyInZone)
+                    if (m_spellInfo->HasAura(SPELL_AURA_MOUNTED))
+                        break;
+
                     // not allow cast fly spells if not have req. skills  (all spells is self target)
                     // allow always ghost flight spells
                     if (m_originalCaster && m_originalCaster->IsPlayer() && m_originalCaster->IsAlive())
