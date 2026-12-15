@@ -18,11 +18,11 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     20, 0, 0, 1, 2000, 2000, 1, 1, 1, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 10, 1, 1, 0, 0, 0, 1, 0, 0,
     'npc_titan_upgrade_forgemaster', 0);
 
--- A dwarven smith (Grumnus Steelshaper's look).
+-- An Ethereal (Wind Trader Lathrai's look, Shattrath).
 DELETE FROM `creature_template_model` WHERE `CreatureID` = @NPC;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(@NPC, 0, 3099, 1, 1, 0);
+(@NPC, 0, 17689, 1, 1, 0);
 
 DELETE FROM `creature` WHERE `id` = @NPC;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position_x`, `position_y`, `position_z`,
