@@ -1449,9 +1449,8 @@ replaced mod-autobalance):
   enchantments, gems, random suffix, its suffix's numbers following the new item level, and durability kept).
   - **Emblems**: every heroic boss gives each Hero in the dungeon 1, its last boss (the one ending it for the
     Dungeon Finder: `instance_encounters`) 3. Game masters get none.
-  - **The Item Upgrade window**, opened by talking to the **Upgrade Forgemaster** (911800: in Stormwind and
-    Orgrimmar beside the Keeper of the Ember, in front of the bank in Ironforge, Darnassus, the Exodar, Undercity,
-    Thunder Bluff, Silvermoon, Shattrath and Dalaran): the piece's icon (click it for a grid of every Heroic piece
+  - **The Item Upgrade window**, opened by talking to the **Upgrade Forgemaster** (911800, an Ethereal: placed by
+    hand with `.npc add 911800`, the SQL spawns none): the piece's icon (click it for a grid of every Heroic piece
     you wear or carry), its name and rank, **Upgrade To:** (any rank above, each with its item level and cost), the
     piece's numbers now and at that rank side by side (the server sends them: item level, armor, damage per
     second, its stats and suffix's), the total cost and **Upgrade** (confirmed first). The upgrade itself is checked
