@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: The Northshire drill yard
+
+- **Northshire Abbey's lawn, south of Silas Darkmoon and the Keeper of the Ember, is levelled into a drill yard**
+  for the training grounds: single-target and cleave dummies at the far end, healing dummies by the NPCs, all on
+  flat ground. One tree made way for it. Needs the next client patch.
+
 ## 2026-12-16: New Legendary Rune: the Radiant Blade
 
 - **Rune of the Radiant Blade** (Melee, Paladin): every melee ability builds Divine Guidance, Crusader Strike and

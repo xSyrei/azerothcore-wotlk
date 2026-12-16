@@ -256,6 +256,10 @@ public:
 // hits a neighbour's dummies. Each faces the middle and stands on the ground. Run again to move it (the old layout
 // within 100 yd goes first); .trainingground remove takes it away.
 //
+// Within 60 yd of the Northshire drill yard (the abbey lawn south of Silas Darkmoon and the Keeper of the Ember,
+// levelled for it by the client patch's map tile, client-patch/build_northshire_yard.py) the layout ignores where the
+// GM stands: it fills the yard (28 x 22 yd between stations, facing south from the NPCs), flat at the yard's height.
+//
 // Dressed as a Stormwind drill yard (gameobjects 911850 on, titan_starter_zones.sql): each station stands in a glowing
 // runic circle with a bright rim (the client patch's Firepit decals: gold for single target, red for the cleave pack,
 // green for healing), a banner behind it (a warrior's for damage, a holy one for healing) between two braziers, and
@@ -278,6 +282,17 @@ public:
         DECOR_FIRST = GOLD_CIRCLE, DECOR_LAST = BENCH,
     };
     static constexpr float LONE_SIZE = 4.0f, PACK_SIZE = 6.0f;   // the circles' radius (their templates' size)
+
+    // Where the layout is measured from: its middle, the way "ahead" points, and a fixed height (or the ground).
+    struct Origin
+    {
+        float x, y, z, o;
+        bool flat;
+    };
+
+    // The Northshire drill yard (build_northshire_yard.py: YARD_CENTER, YARD_HEIGHT), facing south.
+    static constexpr float YARD_X = -8975.0f, YARD_Y = -146.0f, YARD_Z = 82.5f, YARD_REACH = 60.0f;
+    static constexpr float YARD_HALF_AHEAD = 14.0f, YARD_HALF_SIDE = 11.0f;
 
     Acore::ChatCommands::ChatCommandTable GetCommands() const override
     {
@@ -319,27 +334,29 @@ public:
         return uint32(found.size() + objects.size());
     }
 
-    // A point `forward` yards ahead of the GM and `left` yards to their left, on the ground.
-    static Position Spot(Player* gm, float forward, float left)
+    // A point `forward` yards ahead of the origin and `left` yards to its left, on the ground (or at its height).
+    static Position Spot(Player* gm, Origin const& at, float forward, float left)
     {
-        float o = gm->GetOrientation();
-        float x = gm->GetPositionX() + forward * std::cos(o) - left * std::sin(o);
-        float y = gm->GetPositionY() + forward * std::sin(o) + left * std::cos(o);
-        float z = gm->GetMap()->GetHeight(gm->GetPhaseMask(), x, y, gm->GetPositionZ() + 10.0f, true, 50.0f);
+        float x = at.x + forward * std::cos(at.o) - left * std::sin(at.o);
+        float y = at.y + forward * std::sin(at.o) + left * std::cos(at.o);
+        if (at.flat)
+            return Position(x, y, at.z);
+        float z = gm->GetMap()->GetHeight(gm->GetPhaseMask(), x, y, at.z + 10.0f, true, 50.0f);
         if (z <= INVALID_HEIGHT)
-            z = gm->GetPositionZ();
+            z = at.z;
         return Position(x, y, z);
     }
 
     // A decoration at (forward, left) facing the point (faceForward, faceLeft), saved as a spawn.
-    static bool PlaceObject(Player* gm, uint32 entry, float forward, float left, float faceForward, float faceLeft)
+    static bool PlaceObject(Player* gm, Origin const& origin, uint32 entry, float forward, float left,
+        float faceForward, float faceLeft)
     {
         GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(entry);
         if (!info || (info->displayId && !sGameObjectDisplayInfoStore.LookupEntry(info->displayId)))
             return false;
         Map* map = gm->GetMap();
-        Position at = Spot(gm, forward, left);
-        Position face = Spot(gm, faceForward, faceLeft);
+        Position at = Spot(gm, origin, forward, left);
+        Position face = Spot(gm, origin, faceForward, faceLeft);
         float o = Position::NormalizeOrientation(std::atan2(face.GetPositionY() - at.GetPositionY(),
             face.GetPositionX() - at.GetPositionX()));
         GameObject* object = new GameObject();
@@ -365,8 +382,8 @@ public:
 
     // A station's dressing, its middle at (f, l): the circle and rim under it, then around its outer half (away from
     // the yard's middle) the banner, two braziers and its two side props, all at `reach` yards (past the circle).
-    static uint32 Dress(Player* gm, float f, float l, uint32 circle, uint32 rim, uint32 banner, uint32 sideA,
-        uint32 sideB, float radius)
+    static uint32 Dress(Player* gm, Origin const& origin, float f, float l, uint32 circle, uint32 rim,
+        uint32 banner, uint32 sideA, uint32 sideB, float radius)
     {
         uint32 placed = 0;
         auto put = [&](uint32 entry, float angle, float reach, bool faceStation)
@@ -374,7 +391,7 @@ public:
             // The outer direction (from the yard's middle through the station), turned by `angle`.
             float out = std::atan2(l, f) + angle;
             float pf = f + reach * std::cos(out), pl = l + reach * std::sin(out);
-            placed += PlaceObject(gm, entry, pf, pl, faceStation ? f : 0.0f, faceStation ? l : 0.0f) ? 1 : 0;
+            placed += PlaceObject(gm, origin, entry, pf, pl, faceStation ? f : 0.0f, faceStation ? l : 0.0f) ? 1 : 0;
         };
         put(circle, 0.0f, 0.0f, false);
         put(rim, 0.0f, 0.0f, false);
@@ -386,32 +403,32 @@ public:
         return placed;
     }
 
-    static uint32 DressYard(Player* gm, float half)
+    static uint32 DressYard(Player* gm, Origin const& o, float ahead, float side)
     {
         uint32 placed = 0;
-        placed += Dress(gm, half, half, GOLD_CIRCLE, GOLD_RIM, WARRIOR_BANNER, WEAPON_RACK, ARCHERY_TARGET,
+        placed += Dress(gm, o, ahead, side, GOLD_CIRCLE, GOLD_RIM, WARRIOR_BANNER, WEAPON_RACK, ARCHERY_TARGET,
             LONE_SIZE);
-        placed += Dress(gm, half, -half, RED_CIRCLE, RED_RIM, WARRIOR_BANNER, HAYSTACK, WEAPON_RACK, PACK_SIZE);
-        placed += Dress(gm, -half, half, GREEN_CIRCLE_SMALL, GREEN_RIM_SMALL, HOLY_BANNER, FIRST_AID, BENCH,
+        placed += Dress(gm, o, ahead, -side, RED_CIRCLE, RED_RIM, WARRIOR_BANNER, HAYSTACK, WEAPON_RACK, PACK_SIZE);
+        placed += Dress(gm, o, -ahead, side, GREEN_CIRCLE_SMALL, GREEN_RIM_SMALL, HOLY_BANNER, FIRST_AID, BENCH,
             LONE_SIZE);
-        placed += Dress(gm, -half, -half, GREEN_CIRCLE, GREEN_RIM, HOLY_BANNER, BENCH, FIRST_AID, PACK_SIZE);
+        placed += Dress(gm, o, -ahead, -side, GREEN_CIRCLE, GREEN_RIM, HOLY_BANNER, BENCH, FIRST_AID, PACK_SIZE);
         // The middle: a rug under the griffon banner, a crate by it; the lampposts between the stations.
-        placed += PlaceObject(gm, RUG, 0.0f, 0.0f, 1.0f, 0.0f) ? 1 : 0;
-        placed += PlaceObject(gm, GRIFFON_BANNER, 0.0f, 0.0f, 1.0f, 0.0f) ? 1 : 0;
-        placed += PlaceObject(gm, CRATE, 1.5f, 2.0f, 0.0f, 0.0f) ? 1 : 0;
-        static float const SIDES[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-        for (auto const& side : SIDES)
-            placed += PlaceObject(gm, LAMPPOST, side[0] * half, side[1] * half, 0.0f, 0.0f) ? 1 : 0;
+        placed += PlaceObject(gm, o, RUG, 0.0f, 0.0f, 1.0f, 0.0f) ? 1 : 0;
+        placed += PlaceObject(gm, o, GRIFFON_BANNER, 0.0f, 0.0f, 1.0f, 0.0f) ? 1 : 0;
+        placed += PlaceObject(gm, o, CRATE, 1.5f, 2.0f, 0.0f, 0.0f) ? 1 : 0;
+        float const sides[4][2] = { { ahead, 0 }, { -ahead, 0 }, { 0, side }, { 0, -side } };
+        for (auto const& spot : sides)
+            placed += PlaceObject(gm, o, LAMPPOST, spot[0], spot[1], 0.0f, 0.0f) ? 1 : 0;
         return placed;
     }
 
-    // A spawn `forward` yards ahead of the GM and `left` yards to their left, on the ground, facing the middle.
-    static bool Place(Player* gm, uint32 entry, float forward, float left)
+    // A spawn `forward` yards ahead of the origin and `left` yards to its left, on the ground, facing the middle.
+    static bool Place(Player* gm, Origin const& origin, uint32 entry, float forward, float left)
     {
         Map* map = gm->GetMap();
-        Position at = Spot(gm, forward, left);
+        Position at = Spot(gm, origin, forward, left);
         float x = at.GetPositionX(), y = at.GetPositionY(), z = at.GetPositionZ();
-        float facing = Position::NormalizeOrientation(std::atan2(gm->GetPositionY() - y, gm->GetPositionX() - x));
+        float facing = Position::NormalizeOrientation(std::atan2(origin.y - y, origin.x - x));
 
         Creature* creature = new Creature();
         if (!creature->Create(map->GenerateLowGuid<HighGuid::Unit>(), map, gm->GetPhaseMaskForSpawn(), entry, 0, x, y,
@@ -435,12 +452,13 @@ public:
     }
 
     // Four in a diamond around a station's middle, PACK_RADIUS yards out: all inside one cleave.
-    static uint32 PlacePack(Player* gm, uint32 entry, float forward, float left)
+    static uint32 PlacePack(Player* gm, Origin const& origin, uint32 entry, float forward, float left)
     {
         static float const OFFSETS[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
         uint32 placed = 0;
         for (auto const& offset : OFFSETS)
-            placed += Place(gm, entry, forward + offset[0] * PACK_RADIUS, left + offset[1] * PACK_RADIUS) ? 1 : 0;
+            placed += Place(gm, origin, entry, forward + offset[0] * PACK_RADIUS, left + offset[1] * PACK_RADIUS)
+                ? 1 : 0;
         return placed;
     }
 
@@ -452,14 +470,24 @@ public:
             handler->SendErrorMessage("Step off the transport first.");
             return false;
         }
+        bool yard = gm->GetMapId() == 0 && gm->GetExactDist2d(YARD_X, YARD_Y) < YARD_REACH;
         float half = std::clamp(spacing.value_or(30.0f), 15.0f, 80.0f) / 2.0f;
+        float ahead = yard ? YARD_HALF_AHEAD : half, side = yard ? YARD_HALF_SIDE : half;
+        Origin origin = yard ? Origin{ YARD_X, YARD_Y, YARD_Z, float(M_PI), true }
+            : Origin{ gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(), gm->GetOrientation(), false };
         uint32 removed = Clear(gm);
-        uint32 placed = (Place(gm, LONE_DUMMY, half, half) ? 1 : 0) + PlacePack(gm, PACK_DUMMY, half, -half)
-            + (Place(gm, LONE_HEAL, -half, half) ? 1 : 0) + PlacePack(gm, GROUP_HEAL, -half, -half);
-        uint32 dressed = DressYard(gm, half);
-        handler->PSendSysMessage("Training grounds laid out around you: {} dummies and {} decorations placed ({} yd"
-            " between stations), {} old pieces removed. Ahead: single target (left), cleave pack (right). Behind:"
-            " single heal (left), group heal (right).", placed, dressed, uint32(half * 2.0f), removed);
+        uint32 placed = (Place(gm, origin, LONE_DUMMY, ahead, side) ? 1 : 0)
+            + PlacePack(gm, origin, PACK_DUMMY, ahead, -side) + (Place(gm, origin, LONE_HEAL, -ahead, side) ? 1 : 0)
+            + PlacePack(gm, origin, GROUP_HEAL, -ahead, -side);
+        uint32 dressed = DressYard(gm, origin, ahead, side);
+        if (yard)
+            handler->PSendSysMessage("The Northshire drill yard is laid out: {} dummies and {} decorations placed, {}"
+                " old pieces removed. South end: single target (east), cleave pack (west). North end, by the NPCs:"
+                " single heal (east), group heal (west).", placed, dressed, removed);
+        else
+            handler->PSendSysMessage("Training grounds laid out around you: {} dummies and {} decorations placed ({}"
+                " yd between stations), {} old pieces removed. Ahead: single target (left), cleave pack (right)."
+                " Behind: single heal (left), group heal (right).", placed, dressed, uint32(half * 2.0f), removed);
         return true;
     }
 

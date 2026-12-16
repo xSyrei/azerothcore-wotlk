@@ -5,6 +5,7 @@
 *.MPQ    binary
 *.mpq    binary
 *.dbc    binary
+*.adt    binary
 *.blp    binary
 *.png    binary
 *.tga    binary

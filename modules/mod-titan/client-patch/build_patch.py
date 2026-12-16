@@ -10,8 +10,9 @@
   NPC textures), which rarely change.
 - dist/patch-4.MPQ (installed as Data\\patch-4.MPQ): the HD character models.
 
-Everything in patch-4/5/6 sits at Emberforge's own paths, so which archive outranks which never matters for them. An
-archive is only rewritten when its bytes change, so an update leaves the others alone (git and the launcher both
+Everything in patch-4/5/6 sits at Emberforge's own paths, so which archive outranks which never matters for them,
+except the edited map tiles in patch-6 (maps/, build_northshire_yard.py), which replace the client's own: patch-6
+outranks the client's patch-3. An archive is only rewritten when its bytes change, so an update leaves the others alone (git and the launcher both
 compare the file).
 
 What goes in:
@@ -253,6 +254,10 @@ def main():
                 if data[:4] != b'RIFF' or int.from_bytes(data[4:8], 'little') + 8 != len(data):
                     raise ValueError(f'sounds/{name}.wav: size does not match its RIFF header (damaged?)')
                 effects.append((f'{patch_spells.SOUNDS_DIR}\\{name}.wav', data))
+
+        # Edited map tiles (build_northshire_yard.py: the Northshire drill yard), at their client paths.
+        for tile in sorted((HERE / 'maps').rglob('*.adt')):
+            models.append(('\\'.join(tile.relative_to(HERE / 'maps').parts), tile.read_bytes()))
 
         # Our NPCs' baked skins (bake_npc.py)
         for png in sorted((HERE / 'textures' / 'BakedNpcTextures').glob('*.png')):

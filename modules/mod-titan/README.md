@@ -258,6 +258,17 @@ protocol in the files).
   (the Firepit's decals: gold single target, red cleave pack, green healing), with a banner behind it (warrior's or
   holy) between two braziers and props at its sides (weapon racks, an archery target, hay, first aid crates,
   benches); a Stormwind rug and griffon banner mark the middle and four lampposts light it at night.
+  **The Northshire drill yard:** within 60 yd of (-8975, -146) on the abbey lawn, south of Silas Darkmoon and the
+  Keeper of the Ember, the command ignores where you stand and spacing: it fills the yard the client patch levelled
+  for it (28 yd between stations north to south, 22 east to west, at height 82.5; damage stations at the south end,
+  healing by the NPCs). The levelled ground is an edited map tile, `client-patch/maps/World/Maps/Azeroth/
+  Azeroth_32_48.adt`, built by `client-patch/build_northshire_yard.py` from the client's own (fetch it from the CDN
+  with `client-patch/mpq_fetch.py`, see its header): a 42 x 56 yd ellipse at 82.5 blended into the old ground, tree
+  T597 (uniqueId 10449) sunk out of sight, the bushes and trees at its edge moved with the ground. **The server keeps
+  its own copy of the ground:** after deploying a client patch with the tile, extract maps and vmaps again from a
+  client with the patch installed and copy the new `maps/0004832.map` and map 0's vmaps to the server (mmaps
+  optional: `mmaps_generator 0`); until then its ground there is up to 4 yd off and the old tree still blocks line
+  of sight.
 
 It needs two settings in `worldserver.conf` (set in the `.dist`, and by `docker-compose.yml`'s environment, which
 wins over an existing config; elsewhere by hand, and the server log says so at the first Hero login when missing):
