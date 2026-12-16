@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Abilities only light up when they work
+
+- **Hammer of Wrath, Execute and Kill Shot only light up when the target is below 20% health,** Deep Freeze only on a
+  frozen target and Revenge only after you block, dodge or parry, as they used to. They had been lit all the time,
+  even though casting them did nothing. If a rune of yours lifts the rule (Avenging Hammer, the Headsman, the
+  Glacier, the Avenger, and the legendary runes that free Execute or Kill Shot), the button stays lit for you. Needs
+  the next client patch.
+
 ## 2026-12-16: Training grounds in Northshire
 
 - **A training ground for every role.** Four stations, spread out so nobody cleaves anyone else's dummies: a

@@ -2414,4 +2414,14 @@ namespace CombatLogObserver
     extern ObserverFn Observer;
 }
 
+// Project Emberforge (mod-titan's runes): a module may change the aura states one viewer is sent for a unit
+// (UNIT_FIELD_AURASTATE, Unit::BuildAuraStateUpdateForTarget), so that viewer's client allows a spell whose aura state
+// rule a rune of theirs lifts (Hammer of Wrath at any health) while everyone else's client still refuses it. Only what
+// is sent changes, never the unit's own states the server checks.
+namespace AuraStateViewer
+{
+    using AdjustFn = uint32 (*)(Unit const* unit, Unit const* viewer, uint32 states);
+    extern AdjustFn Adjust;
+}
+
 #endif

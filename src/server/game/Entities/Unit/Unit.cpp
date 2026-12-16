@@ -7557,7 +7557,14 @@ uint32 Unit::BuildAuraStateUpdateForTarget(Unit* target) const
             if (itr->second->GetBase()->GetCasterGUID() == target->GetGUID())
                 auraStates |= (1 << (itr->first - 1));
 
+    if (AuraStateViewer::Adjust)
+        auraStates = AuraStateViewer::Adjust(this, target, auraStates);
     return auraStates;
+}
+
+namespace AuraStateViewer
+{
+    AdjustFn Adjust = nullptr;
 }
 
 bool Unit::HasAuraState(AuraStateType flag, SpellInfo const* spellProto, Unit const* Caster) const
@@ -16726,7 +16733,8 @@ void Unit::BuildValuesUpdate(uint8 updateType, ByteBuffer* data, Player* target)
         if (_fieldNotifyFlags & flags[index] ||
                 ((flags[index] & visibleFlag) & UF_FLAG_SPECIAL_INFO) ||
                 ((updateType == UPDATETYPE_VALUES ? _changesMask.GetBit(index) : m_uint32Values[index]) && (flags[index] & visibleFlag)) ||
-                (index == UNIT_FIELD_AURASTATE && HasFlag(UNIT_FIELD_AURASTATE, PER_CASTER_AURA_STATE_MASK)))
+                (index == UNIT_FIELD_AURASTATE && (HasFlag(UNIT_FIELD_AURASTATE, PER_CASTER_AURA_STATE_MASK)
+                    || (AuraStateViewer::Adjust && updateType != UPDATETYPE_VALUES))))
         {
             updateMask.SetBit(index);
 

@@ -42,8 +42,9 @@
 // - Cooldowns cut just after the cast, server and client alike (TRIMS).
 // - Usability a rune lifts (Revenge without a block, Execute at 35%, Hammer of Wrath at any health, Deep Freeze on
 //   any target, Ambush out of Stealth, Backstab from the front, Kill Shot at any health for the Coiled Serpent's
-//   Serpent's Mercy): the server's copy of the spell loses the rule at load
-//   (the client's too: patch_spells.py rune_usability) and titan_rune_effects_checks puts it back for everyone else.
+//   Serpent's Mercy): the server's copy of the spell loses the rule at load and titan_rune_effects_checks puts it
+//   back for everyone else. The client keeps aura state rules (AuraStateLifts tells a rune's holder they are met);
+//   the others it loses too (patch_spells.py rune_usability).
 // - On-hit extras (spell_titan_rune_tier_hit, by each spell's first rank), auras that spread or break
 //   (spell_titan_rune_tier_spread, spell_titan_rune_tier_ward), and the hits, ticks and heals they change.
 // Extra hits and heals are the script's own spells (91171-91178), a share of the Hero's hit with its bonuses in it.
@@ -460,6 +461,117 @@ public:
     }
 };
 
+// What each Hero's client is told (the core's AuraStateViewer): the spells keep their aura state rules in the client
+// patch (Execute, Hammer of Wrath and Kill Shot at 20% health, Deep Freeze on a frozen target, Revenge after a block,
+// dodge or parry), so their buttons light up only when the cast would go through. A Hero whose rune lifts a rule is
+// sent the state as met instead: on every target (Avenging Hammer's Hammer of Wrath, the Glacier's Deep Freeze, a
+// legendary rune that can free Execute or Kill Shot, whose own conditions the server checks), on targets below 35%
+// (the Headsman's Execute), on themselves (the Avenger's or a free Revenge). Only what that Hero's client is sent
+// changes; the server's checks (titan_rune_effects_checks) are untouched. Each Hero's lifts are worked out once a
+// second; when they change, every unit near them sends its states again.
+namespace AuraStateLifts
+{
+    enum Lift : uint8
+    {
+        LIFT_LOW_HEALTH = 0x01,     // every target counts as below 20%
+        LIFT_HEADSMAN = 0x02,       // below 35% counts as below 20%
+        LIFT_FROZEN = 0x04,         // every target counts as frozen
+        LIFT_REVENGE = 0x08,        // the Hero counts as having blocked, dodged or parried
+    };
+    constexpr uint32 STATE_BIT_LOW = 1 << (AURA_STATE_HEALTHLESS_20_PERCENT - 1);
+    constexpr uint32 STATE_BIT_35 = 1 << (AURA_STATE_HEALTHLESS_35_PERCENT - 1);
+    constexpr uint32 STATE_BIT_FROZEN = 1 << (AURA_STATE_FROZEN - 1);
+    constexpr uint32 STATE_BIT_DEFENSE = 1 << (AURA_STATE_DEFENSE - 1);
+    constexpr char const* KEY = "titan_aura_state_lifts";
+
+    struct Lifts : DataMap::Base
+    {
+        uint8 Mask = 0;
+        uint32 Timer = 0;
+    };
+
+    // The legendary runes that can free Execute (the Crimson Tempo's Executioner's Crescendo, the Condemned's
+    // Sentence) or Kill Shot (the Coiled Serpent with Serpent's Mercy chosen): runes.cpp's FreesExecute and
+    // FreesKillShot, without their passing conditions.
+    constexpr uint32 SPELL_RUNE_CRIMSON_TEMPO = 93600, SPELL_RUNE_CONDEMNED = 93690, SPELL_RUNE_COILED_SERPENT = 94870,
+        SPELL_COILED_SERPENTS_MERCY = 94881;
+
+    uint8 Work(Player* player)
+    {
+        uint8 mask = 0;
+        if (RuneTiers::Has(player, RUNE_AVENGING_HAMMER) || player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
+            || player->HasAura(SPELL_RUNE_CONDEMNED)
+            || (player->HasAura(SPELL_RUNE_COILED_SERPENT) && player->HasAura(SPELL_COILED_SERPENTS_MERCY)))
+            mask |= LIFT_LOW_HEALTH;
+        if (RuneTiers::Has(player, RUNE_HEADSMAN))
+            mask |= LIFT_HEADSMAN;
+        if (RuneTiers::Has(player, RUNE_GLACIER))
+            mask |= LIFT_FROZEN;
+        if (RuneTiers::Has(player, RUNE_AVENGER) || EffectsOf(player).FreeRevenge)
+            mask |= LIFT_REVENGE;
+        return mask;
+    }
+
+    uint32 Adjust(Unit const* unit, Unit const* viewer, uint32 states)
+    {
+        Lifts const* lifts = viewer->IsPlayer() ? viewer->CustomData.Get<Lifts>(KEY) : nullptr;
+        if (!lifts || !lifts->Mask)
+            return states;
+        if (unit == viewer)
+            return (lifts->Mask & LIFT_REVENGE) ? (states | STATE_BIT_DEFENSE) : states;
+        if ((lifts->Mask & LIFT_LOW_HEALTH) || ((lifts->Mask & LIFT_HEADSMAN) && (states & STATE_BIT_35)))
+            states |= STATE_BIT_LOW;
+        if (lifts->Mask & LIFT_FROZEN)
+            states |= STATE_BIT_FROZEN;
+        return states;
+    }
+
+    // Every unit near the Hero (and the Hero) sends its aura states again, now as their lifts say.
+    void Resend(Player* player)
+    {
+        player->ForceValuesUpdateAtIndex(UNIT_FIELD_AURASTATE);
+        std::list<Unit*> units;
+        float range = player->GetVisibilityRange();
+        Acore::AnyUnitInObjectRangeCheck check(player, range);
+        Acore::UnitListSearcher<Acore::AnyUnitInObjectRangeCheck> searcher(player, units, check);
+        Cell::VisitObjects(player, searcher, range);
+        for (Unit* unit : units)
+            if (unit != player)
+                unit->ForceValuesUpdateAtIndex(UNIT_FIELD_AURASTATE);
+    }
+
+    // Worked out now (a free Revenge comes or goes, a rune changes): sent again at once if they changed.
+    void Refresh(Player* player)
+    {
+        Lifts* lifts = player->CustomData.GetDefault<Lifts>(KEY);
+        uint8 mask = Work(player);
+        if (mask == lifts->Mask)
+            return;
+        uint8 changed = mask ^ lifts->Mask;
+        lifts->Mask = mask;
+        if (changed == LIFT_REVENGE)
+            player->ForceValuesUpdateAtIndex(UNIT_FIELD_AURASTATE);
+        else
+            Resend(player);
+    }
+}
+
+class titan_rune_aura_state_lifts : public PlayerScript
+{
+public:
+    titan_rune_aura_state_lifts() : PlayerScript("titan_rune_aura_state_lifts", { PLAYERHOOK_ON_UPDATE }) { }
+
+    void OnPlayerUpdate(Player* player, uint32 diff) override
+    {
+        AuraStateLifts::Lifts* lifts = player->CustomData.GetDefault<AuraStateLifts::Lifts>(AuraStateLifts::KEY);
+        lifts->Timer += diff;
+        if (lifts->Timer < 1000)
+            return;
+        lifts->Timer = 0;
+        AuraStateLifts::Refresh(player);
+    }
+};
+
 class titan_rune_effects_load : public GlobalScript
 {
 public:
@@ -557,6 +669,7 @@ class spell_titan_rune_tier_hit : public SpellScript
                 {
                     EffectsOf(player).FreeRevenge = true;
                     Next(player, SPELL_REVENGE, SPELLMOD_COST, -100);
+                    AuraStateLifts::Refresh(player);
                 }
                 break;
             case SPELL_THUNDER_CLAP:
@@ -1190,6 +1303,7 @@ public:
                 if (!has(RUNE_AVENGER) && !EffectsOf(player).FreeRevenge)
                     player->ModifyAuraState(AURA_STATE_DEFENSE, false);
                 EffectsOf(player).FreeRevenge = false;
+                AuraStateLifts::Refresh(player);
                 break;
             case SPELL_CHARGE:
                 if (has(RUNE_WRECKING_CHARGE))
@@ -1309,6 +1423,8 @@ void AddSC_rune_effects()
 {
     new titan_overpower_spend();
     new titan_rune_effects_checks();
+    new titan_rune_aura_state_lifts();
+    AuraStateViewer::Adjust = AuraStateLifts::Adjust;
     new titan_rune_effects_load();
     new titan_rune_effects_unit();
     new titan_rune_effects_player();

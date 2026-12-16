@@ -1741,12 +1741,12 @@ def free_warrior_stances(spells):
 
 # Runes of Enhancement's usability (src/rune_effects.cpp): what a rune lifts the client must not refuse first. The
 # server's copy loses the same rules and checks them itself, for everyone without the rune.
-CASTER_AURA_STATE, TARGET_AURA_STATE, SPELL_ATTR0_ONLY_STEALTHED = 20, 21, 0x00020000
+# Aura state rules stay (Execute, Hammer of Wrath and Kill Shot at 20% health, Deep Freeze on a frozen target, Revenge
+# after a block, dodge or parry), so their buttons light up only when the cast would work: the server sends a Hero
+# whose rune lifts one the state as met (rune_effects.cpp AuraStateLifts, through the core's AuraStateViewer).
+SPELL_ATTR0_ONLY_STEALTHED = 0x00020000
 SPELL_ATTR0_NOT_SHAPESHIFTED = 0x00010000
-RUNE_FREED = {('Revenge', SPELLFAMILY_WARRIOR): CASTER_AURA_STATE, ('Execute', SPELLFAMILY_WARRIOR): TARGET_AURA_STATE,
-              ('Hammer of Wrath', 10): TARGET_AURA_STATE, ('Deep Freeze', 3): TARGET_AURA_STATE,
-              ('Ambush', 8): None,
-              ('Kill Shot', 9): TARGET_AURA_STATE,                        # the Coiled Serpent's Serpent's Mercy
+RUNE_FREED = {('Ambush', 8): None,
               ('Fire Blast', 3): 'form', ('Flame Shock', 11): 'form',     # Ember's Wrath: in Cat Form
               ('Frost Shock', 11): 'form',                                # Whitefang (src/runes.cpp, CatFormGate)
               ('Earth Shock', 11): 'form',                                # Ursoc's Champion (BearShockGate)
@@ -1761,9 +1761,8 @@ FORM_CAT_STANCE = 1 << 0
 
 
 def rune_usability(spells):
-    """Revenge without a block or dodge, Execute, Hammer of Wrath and Kill Shot above 20% health, Deep Freeze on a
-    target not frozen, Ambush out of Stealth, Fire Blast or a Shock in a form, Moonfire in Cat Form, Ghoul Frenzy
-    without a pet: allowed here (the server says no without the rune)."""
+    """Ambush out of Stealth, Fire Blast or a Shock in a form, Moonfire in Cat Form, Ghoul Frenzy without a pet:
+    allowed here (the server says no without the rune)."""
     freed = 0
     for key, row in spells.rows.items():
         name = spells.string(row[NAME])
