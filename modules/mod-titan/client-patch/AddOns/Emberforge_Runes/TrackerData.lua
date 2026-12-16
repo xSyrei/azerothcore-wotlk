@@ -61,6 +61,7 @@ T.CATALOG = {
     [57] = { { name = "Charges", color = FEL, marks = { { 5, "Momentum" } } } },
     [58] = { { name = "Wounds", color = BLOOD } },
     [59] = { { name = "Zeal", color = GOLD, marks = { { 4, "Momentum" } } } },
+    [91] = { { name = "Guidance", color = GOLD, marks = { { 5, "Blade" } } } },
     [60] = { { name = "Burden", color = { 0.9, 0.75, 0.35 }, kind = "pct" } },
     [61] = { { name = "Cinders", color = FIRE } },
     [62] = { { name = "Vigils", color = { 0.8, 0.85, 1 } } },

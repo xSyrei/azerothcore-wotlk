@@ -3693,6 +3693,52 @@ BUILT.update({
     },
 })
 
+# The Rune of the Radiant Blade (91, .agents/plans/radiant-blade): its card's words and glyph (a sword point down
+# in a sunburst).
+RUNES += [
+    (91, (255, 200, 90), 'Retribution · Radiant Blade',
+     'Your strikes gather Divine Guidance; Divine Storm looses it as a Radiant Echo, and Blades fall from the sky.',
+     'Crusader Strike, Judgements and Divine Storm',
+     'M12 2v15M9 6h6M12 17l-2-3h4l-2 3ZM4 12h3M17 12h3M6 6l2 2M18 6l-2 2M6 18l2-2M18 18l-2-2M8 21h8'),
+]
+BUILT.update({
+    91: {
+        'core': 'Your melee abilities give **Divine Guidance** (up to **10**): **Crusader Strike** and '
+                '**Judgements** **2**, others **1**; a Judgement **Sears** its target. **Divine Storm** spends it '
+                'all: a **Radiant Echo** of **100%** of its hit plus **15%** a Guidance to every enemy within '
+                '**8 yards**. From **5** Guidance, Crusader Strike calls a **Radiant Blade** (**70%** of power). '
+                '**Holy Shock** becomes **Light Sear**: a **Searing Lance** (**110%**) on a lone enemy, a '
+                '**Sunburst** among many, both on a Seared one.',
+        'slots': ['Guidance', 'Echo', 'Sear'],
+        'asks': ['How you gather Guidance', 'What the Echo does', 'How Light Sear burns'],
+        'texts': [
+            'You hold up to 15 Guidance, and each Guidance Divine Storm spends adds 30% to the Echo instead of 15%.',
+            'Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 Guidance instead of 5.',
+            'Judgements give 5 Guidance instead of 2.',
+            'Every second melee swing that lands gives a Guidance, and each Guidance you hold gives you 2% attack '
+            'speed.',
+            'Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, and you start again from 2.',
+            '0.5 sec after the Echo, a second Echo sweeps out for 50% of its damage.',
+            'An Echo that spent 7 or more Guidance also calls a Radiant Blade down on each of the 3 nearest enemies '
+            'it struck.',
+            'The Echo heals you and each ally within 8 yards for 5% of all the damage it dealt.',
+            'Enemies the Echo strikes take 15% more damage from the Echo, Light Sear, the Blades and Scorched Ground '
+            'for 6 sec.',
+            'The Echo Sears every enemy it strikes, and Light Sear also sends a Searing Lance for 50% at every other '
+            'Seared enemy within 8 yards of its target, spending their marks.',
+            'The Searing Lance deals 40% more.',
+            'The Sunburst reaches 12 yards and deals 30% more.',
+            "Light Sear leaves the ground burning for 6 sec: each second it deals 4% of the Lance's damage to every "
+            'enemy within 8 yards.',
+            'Light Sear spends up to 5 Guidance for 45% more damage each, instead of 4% for each held.',
+            "The Echo finishes Light Sear's cooldown, and your next Light Sear deals 25% more.",
+        ],
+        'abilities': ['Boundless', 'Calling', 'Judged', 'Fervor', 'Patient', 'Twin Echo', 'Tempest', 'Mending',
+                      'Exposing', 'Searing Echo', 'Piercing', 'Wide', 'Scorched', 'Consuming', 'Echoing'],
+        'icons': [],
+    },
+})
+
 # Every slot name a built rune uses, by name (the key its letters and digits only: the panel does the same).
 for _name in dict.fromkeys(name for built in BUILT.values() for name in built.get('slots', [])):
     _key = ''.join(c for c in _name if c.isalnum())

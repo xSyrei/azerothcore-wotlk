@@ -181,6 +181,7 @@ namespace
     constexpr uint8 RUNE_THORNSTORM = 78;
     constexpr uint8 RUNE_WILDFIRE_TRAPPER = 70;     // the second batch of new runes (67-83), each its own doc
     constexpr uint8 RUNE_RAPTOR_PACK = 90;          // runes 86-90, each its own dossier
+    constexpr uint8 RUNE_RADIANT_BLADE = 91;        // its plan: .agents/plans/radiant-blade
     constexpr uint8 RUNE_FEL_TEMPEST = 71;
     constexpr uint8 RUNE_PLAGUEFIELD = 72;
 
@@ -3259,6 +3260,79 @@ namespace
     constexpr float MATRIARCH_MORE = 2.0f, MATRIARCH_SCALE = 1.6f, TRAPPED_PREY_MORE = 1.3f;
     constexpr float FEEDING_FRENZY_PCT = 0.5f;
 
+    // ---- The Rune of the Radiant Blade (91; .agents/plans/radiant-blade): its spells (95470 on), its modifiers and
+    // tuning -------------------------------------------------------------------------------------------------------
+    enum RadiantSpells : uint32
+    {
+        SPELL_RUNE_RADIANT_BLADE        = 95470,    // its procs: melee abilities landed, swings (Guided Fervor)
+        SPELL_RADIANT_MODIFIER_FIRST    = 95471,
+        SPELL_DIVINE_GUIDANCE           = 95486,    // on the Hero: a stack a Guidance (Guided Fervor's speed on it)
+        SPELL_DIVINE_GUIDANCE_BRIGHT    = 95487,    // on the Hero while a Crusader Strike would call a Blade: its look
+        SPELL_RADIANT_ECHO              = 95488,
+        SPELL_RADIANT_ECHO_LOOK         = 95489,    // the Echo's golden sweep about the Hero
+        SPELL_LIGHT_SEAR                = 95490,    // in Holy Shock's place
+        SPELL_SEARING_LANCE             = 95491,    // its look the column of light slamming down
+        SPELL_RADIANT_SUNBURST          = 95492,
+        SPELL_RADIANT_SUNBURST_LOOK     = 95493,    // the burst at Light Sear's target
+        SPELL_RADIANT_BLADE_STRIKE      = 95494,    // a Blade landing (its look the impact)
+        SPELL_RADIANT_BLADE_FALL        = 95495,    // a Blade falling on its enemy (a look: the strike lands after)
+        SPELL_SEARED                    = 95496,
+        SPELL_MENDING_ECHO              = 95497,
+        SPELL_EXPOSING_LIGHT            = 95498,
+        SPELL_SCORCHED_GROUND           = 95499,    // the ground; its strike 95500
+        SPELL_SCORCHED_GROUND_STRIKE    = 95500,
+        SPELL_RADIANT_BLADE_SPLASH      = 95501,    // a Blade's strike on the enemies about its own (no sword there)
+    };
+
+    // The Radiant Blade's modifiers: slot (0 Guidance, 1 Echo, 2 Sear) x 5 + choice.
+    enum RadiantModifier : uint8
+    {
+        MOD_RADIANT_BOUNDLESS, MOD_RADIANT_CALLING, MOD_RADIANT_JUDGED, MOD_RADIANT_FERVOR, MOD_RADIANT_PATIENT,
+        MOD_RADIANT_TWIN_ECHO, MOD_RADIANT_TEMPEST, MOD_RADIANT_MENDING, MOD_RADIANT_EXPOSING, MOD_RADIANT_SEARING_ECHO,
+        MOD_RADIANT_PIERCING, MOD_RADIANT_WIDE, MOD_RADIANT_SCORCHED, MOD_RADIANT_CONSUMING, MOD_RADIANT_ECHOING_SEAR,
+    };
+
+    // The Radiant Blade's tuning (tools/sim/runes/radiant_blade.py plays the same numbers). Every melee ability the
+    // Hero lands on an enemy gives a Divine Guidance (10 at most, 20 sec from the last; never a swing, never a
+    // triggered hit); Crusader Strike gives 2 and the Judgements 2 (their enemy Seared for 10 sec). Divine Storm spends
+    // it all: 0.5 sec later the Radiant Echo strikes every enemy within 8 yards of the Hero for 100% of the Divine
+    // Storm's average hit plus 15% a Guidance spent, as Holy (the user's own numbers). Light Sear (Holy Shock's
+    // place): 110% of power (the Final Verdict's: the higher of Holy spell power and half the attack power), 4% more a
+    // Guidance held. On a lone enemy (none other within 8 yards of it) the Searing Lance; with others the Sunburst on
+    // each, 50% of a Lance, 5% less for each past the second, 25% at least (100% in all on 2, 175% on 5); a Seared
+    // enemy takes both (its mark spent; the Sunburst's share for the enemies there, itself counted). A Crusader Strike
+    // that leaves 5 Guidance or more held calls a Radiant Blade down on its target: 70% of power to it and every enemy
+    // within 5 yards, as it lands 0.45 sec later. The sim set the Lance (the dossier's big hit) and the Blade so the
+    // rune sits with the Final Verdict on one enemy and between it and the Crimson Tempo on a pack.
+    constexpr uint8 RADIANT_GUIDANCE_MOST = 10, RADIANT_CRUSADER_GUIDANCE = 2, RADIANT_JUDGEMENT_GUIDANCE = 2;
+    constexpr uint8 RADIANT_BLADE_AT = 5;
+    constexpr int32 RADIANT_GUIDANCE_MS = 20000, RADIANT_SEARED_MS = 10000;
+    constexpr uint32 RADIANT_ECHO_DELAY_MS = 500, RADIANT_BLADE_FALL_MS = 450, RADIANT_GUIDED_ONCE_MS = 100;
+    constexpr float RADIANT_ECHO_BASE = 1.0f, RADIANT_ECHO_PER = 0.15f, RADIANT_ECHO_RADIUS = 8.0f;
+    constexpr float RADIANT_LANCE_POWER = 1.1f, RADIANT_SEAR_PER = 0.04f, RADIANT_SUNBURST_RADIUS = 8.0f;
+    constexpr float RADIANT_SUNBURST_SHARE = 0.5f, RADIANT_SUNBURST_LESS = 0.05f, RADIANT_SUNBURST_LEAST = 0.25f;
+    constexpr float RADIANT_BLADE_POWER = 0.7f, RADIANT_BLADE_RADIUS = 5.0f;
+    // Its options. Guidance: Boundless Guidance (15 at most, each spent 30% of the Echo), Crusader's Calling
+    // (Crusader Strike 3, its Blade from 4), Judged by Light (the Judgements 5), Guided Fervor (2% attack speed a
+    // Guidance; every 2nd swing gives 1), Patient Light (Divine Storm keeps 2 of the Guidance it spends). Echo: Twin
+    // Echo (a second sweep 0.5 sec later, 50%), Blade Tempest (an Echo that spends 7 or more drops a Blade on each of
+    // the 3 nearest enemies it hits: no splash), Mending Echo (the Hero and each ally within 8 yards healed 5% of its
+    // damage), Exposing Light (its enemies take 15% more from the rune's Holy strikes for 6 sec), Searing Echo (it
+    // Sears every enemy it hits; Light Sear's Lance then strikes every other Seared enemy about its target for 50%).
+    // Sear: Piercing Lance (40% more), Wide Sunburst (12 yards, 30% more), Scorched Ground (6 sec of ground at the
+    // target: 4% of a Lance a second to each enemy within 8 yards), Consuming Light (spends up to 5 Guidance, 45% more
+    // each instead of 4%), Echoing Sear (each Echo makes Light Sear ready, that one 25% more).
+    constexpr uint8 RADIANT_BOUNDLESS_MOST = 15, RADIANT_CALLING_GUIDANCE = 3, RADIANT_CALLING_BLADE_AT = 4;
+    constexpr uint8 RADIANT_JUDGED_GUIDANCE = 5, RADIANT_FERVOR_SWINGS = 2, RADIANT_PATIENT_KEEP = 2;
+    constexpr uint8 RADIANT_TEMPEST_AT = 7, RADIANT_CONSUMING_MOST = 5;
+    constexpr std::size_t RADIANT_TEMPEST_BLADES = 3;
+    constexpr int32 RADIANT_FERVOR_PCT = 2, RADIANT_EXPOSING_MS = 6000;
+    constexpr uint32 RADIANT_SCORCHED_MS = 6000, RADIANT_SCORCHED_TICK_MS = 1000;
+    constexpr float RADIANT_BOUNDLESS_PER = 0.3f, RADIANT_TWIN_SHARE = 0.5f, RADIANT_MENDING_SHARE = 0.05f;
+    constexpr float RADIANT_EXPOSING_MORE = 1.15f, RADIANT_SEARING_ECHO_SHARE = 0.5f, RADIANT_PIERCING_MORE = 1.4f;
+    constexpr float RADIANT_WIDE_RADIUS = 12.0f, RADIANT_WIDE_MORE = 1.3f, RADIANT_SCORCHED_SHARE = 0.04f;
+    constexpr float RADIANT_SCORCHED_RADIUS = 8.0f, RADIANT_CONSUMING_PER = 0.45f, RADIANT_ECHOING_MORE = 1.25f;
+
     // The Fel Tempest's modifiers: slot (0 Storm, 1 Fury, 2 Wake) x 5 + choice.
     enum FelTempestModifier : uint8
     {
@@ -4443,6 +4517,11 @@ namespace
             { RUNE_RAPTOR_PACK, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_TRAPPER_RAPTOR_STRIKE }, { SPELL_TRAPPER_MONGOOSE_BITE } }, SPELL_RUNE_RAPTOR_PACK,
               SPELL_RAPTOR_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: melee abilities build Divine Guidance, Divine Storm spends it on the Radiant Echo, Holy Shock
+            // becomes Light Sear.
+            { RUNE_RADIANT_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_DIVINE_STORM }, { SPELL_HOLY_SHOCK } }, SPELL_RUNE_RADIANT_BLADE,
+              SPELL_RADIANT_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Blade Dance and Eye Beam spin up fel storms that whirl through the pack.
             { RUNE_FEL_TEMPEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
@@ -4835,6 +4914,14 @@ namespace
                 case MOD_RAPTOR_TRAPPED_PREY: return { { SPELL_TRAPPER_FROST_TRAP } };
                 case MOD_RAPTOR_PACK_GUARD: return { { SPELL_RAPTOR_DETERRENCE } };
                 case MOD_RAPTOR_SCENT_OF_BLOOD: return { { SPELL_TRAPPER_EXPLOSIVE_TRAP } };
+                default: return {};
+            }
+        if (rune == RUNE_RADIANT_BLADE)
+            switch (modifier)
+            {
+                case MOD_RADIANT_CALLING: return { { SPELL_CRUSADER_STRIKE } };
+                case MOD_RADIANT_JUDGED:
+                    return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
                 default: return {};
             }
         if (rune == RUNE_FEL_TEMPEST)
@@ -5678,6 +5765,15 @@ namespace
         std::deque<Raptor> Raptors;
         uint32 RaptorDisengageAt = 0, RaptorGuardAt = 0;
         std::map<ObjectGuid, uint32> RaptorBurned;
+        // The Radiant Blade: Guidance held; the swings Guided Fervor counts; the last melee ability that gave a
+        // Guidance (its spell, game ms: one a cast, however many it struck); Echoing Sear's readied Light Sear;
+        // Scorched Ground (where, its strike, until and its next tick in game ms, its map).
+        uint8 Guidance = 0, RadiantSwings = 0;
+        uint32 GuidedSpell = 0, GuidedAt = 0;
+        bool SearReadied = false;
+        float ScorchedAmount = 0.0f;
+        uint32 ScorchedUntil = 0, ScorchedTickAt = 0, ScorchedMap = 0;
+        Position ScorchedAt;
         // The Fel Tempest's storms (oldest first): each its creature, its enemies struck, the one it is on.
         struct FelStorm
         {
@@ -22087,6 +22183,10 @@ namespace
 
     // ---- Their abilities, to the rune bound (spell_titan_rune_extended_hit) ----------------------------------------
 
+    // The Radiant Blade's (further on).
+    void RadiantHit(Player* player, Unit* target, uint32 first);
+    void RadiantStorm(Player* player, float hit);
+
     // What one cast of the Hero's has done for these runes (each SpellScript its own).
     struct StrikerSpell
     {
@@ -22095,6 +22195,8 @@ namespace
         bool Stealthed = false;                     // the Nightmantle: Ambush begun in Stealth or Vanish
         bool Whipped = false;                       // the Tempest of Steel: the cast has whipped the cyclones
         uint8 Struck = 0;                           // the enemies a Divine Storm struck
+        uint8 Stormed = 0;                          // the Radiant Blade: the enemies a Divine Storm struck, their hits
+        float Storm = 0.0f;
         uint8 Spun = 0;                             // the Crane's Teachings: the enemies a spin struck
         float Kick = 0.0f;                          // the Crane's Teachings: Blackout Kick's hit before armor
         int32 Rage = -1;                            // Executioner's Crescendo: the Rage before its free Execute
@@ -22283,6 +22385,17 @@ namespace
                 ++cast.Struck;
             VerdictHit(player, target, first, original);
         }
+        if (player->HasAura(SPELL_RUNE_RADIANT_BLADE) && original)
+        {
+            if (first == SPELL_DIVINE_STORM)
+            {
+                // A crit's hit counted once: the Echo is a strike of its own, and crits again.
+                ++cast.Stormed;
+                cast.Storm += HitCrit(const_cast<Spell*>(spell), target) ? damage / 2.0f : damage;
+            }
+            else
+                RadiantHit(player, target, first);
+        }
         if (player->HasAura(SPELL_RUNE_RISING_DRAGON) && cast.Dragon)
         {
             cast.Dragon = false;
@@ -22392,6 +22505,8 @@ namespace
             GlaiveCast(player, first);
         if (player->HasAura(SPELL_RUNE_FINAL_VERDICT) && original)
             VerdictZeal(player, first, target, cast.Struck);
+        if (player->HasAura(SPELL_RUNE_RADIANT_BLADE) && original && first == SPELL_DIVINE_STORM && cast.Stormed)
+            RadiantStorm(player, cast.Storm / float(cast.Stormed));
         if (player->HasAura(SPELL_RUNE_RISING_DRAGON))
         {
             if (first == SPELL_FISTS_OF_FURY_STRIKE && HasDragonMarker(player, MOD_DRAGON_FISTS))
@@ -23138,6 +23253,334 @@ namespace
         state.RaptorDisengageAt = state.RaptorGuardAt = 0;
         state.RaptorBurned.clear();
         player->RemoveAurasDueToSpell(SPELL_FEROCITY);
+    }
+
+    // ---- The Radiant Blade -------------------------------------------------------------------------------------
+
+    bool HasRadiantMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_RADIANT_MODIFIER_FIRST, modifier);
+    }
+
+    // The most Guidance the Hero holds: 10 (Boundless Guidance 15).
+    uint8 GuidanceMost(Player* player)
+    {
+        return HasRadiantMarker(player, MOD_RADIANT_BOUNDLESS) ? RADIANT_BOUNDLESS_MOST : RADIANT_GUIDANCE_MOST;
+    }
+
+    // The Guidance a Crusader Strike needs held to call a Radiant Blade: 5 (Crusader's Calling 4).
+    uint8 RadiantBladeAt(Player* player)
+    {
+        return HasRadiantMarker(player, MOD_RADIANT_CALLING) ? RADIANT_CALLING_BLADE_AT : RADIANT_BLADE_AT;
+    }
+
+    // Divine Guidance shown as held: a stack each (none: gone), renewed to 20 sec when gained; Guided Fervor's 2%
+    // attack speed a stack; its brighter look while a Crusader Strike would call a Blade.
+    void ShowGuidance(Player* player, bool renew)
+    {
+        State& state = StateOf(player);
+        if (Aura* aura = SetStacks(player, player, SPELL_DIVINE_GUIDANCE, state.Guidance,
+            renew ? RADIANT_GUIDANCE_MS : 0))
+            if (AuraEffect* speed = aura->GetEffect(EFFECT_0))
+            {
+                int32 pct = HasRadiantMarker(player, MOD_RADIANT_FERVOR) ? RADIANT_FERVOR_PCT * state.Guidance : 0;
+                if (speed->GetAmount() != pct)
+                    speed->ChangeAmount(pct);
+            }
+        if (state.Guidance >= RadiantBladeAt(player))
+        {
+            if (!player->HasAura(SPELL_DIVINE_GUIDANCE_BRIGHT))
+                player->AddAura(SPELL_DIVINE_GUIDANCE_BRIGHT, player);
+        }
+        else
+            player->RemoveAurasDueToSpell(SPELL_DIVINE_GUIDANCE_BRIGHT);
+    }
+
+    void GainGuidance(Player* player, uint8 count)
+    {
+        State& state = StateOf(player);
+        if (!count)
+            return;
+        state.Guidance = uint8(std::min<uint32>(GuidanceMost(player), state.Guidance + count));
+        ShowGuidance(player, true);
+        Trace(player, Acore::StringFormat("Divine Guidance: {}", state.Guidance));
+    }
+
+    // A strike of the rune's on the enemy: Exposing Light's 15% on the enemies the Echo marked.
+    float RadiantAmount(Player* player, Unit* enemy, float amount)
+    {
+        return enemy->HasAura(SPELL_EXPOSING_LIGHT, player->GetGUID()) ? amount * RADIANT_EXPOSING_MORE : amount;
+    }
+
+    // A Radiant Blade falls on the enemy: its look at once, its strike as it lands 0.45 sec later, 70% of power (the
+    // Hero's Holy bonuses in it) to it and, splash, every enemy within 5 yards of it.
+    void RadiantBladeFall(Player* player, Unit* target, bool splash)
+    {
+        if (!Valid(player, target))
+            return;
+        player->CastSpell(target, SPELL_RADIANT_BLADE_FALL, true);
+        float amount = VerdictPower(player) * RADIANT_BLADE_POWER * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
+        ObjectGuid hero = player->GetGUID(), on = target->GetGUID();
+        player->m_Events.AddEventAtOffset([player, hero, on, amount, splash]()
+        {
+            if (!player->IsInWorld() || player->GetGUID() != hero || !player->HasAura(SPELL_RUNE_RADIANT_BLADE))
+                return;
+            Unit* enemy = ObjectAccessor::GetUnit(*player, on);
+            if (!Valid(player, enemy))
+                return;
+            Strike(player, enemy, SPELL_RADIANT_BLADE_STRIKE, RadiantAmount(player, enemy, amount));
+            std::size_t struck = 1;
+            if (splash)
+                for (Unit* other : EnemiesAround(player, enemy, RADIANT_BLADE_RADIUS))
+                    if (other != enemy)
+                    {
+                        Strike(player, other, SPELL_RADIANT_BLADE_SPLASH, RadiantAmount(player, other, amount));
+                        ++struck;
+                    }
+            Trace(player, Acore::StringFormat("Radiant Blade strikes {} enemies", struck));
+        }, Milliseconds(RADIANT_BLADE_FALL_MS));
+    }
+
+    void RadiantEcho(Player* player, float amount, uint8 spent, bool first);
+
+    // A Radiant Echo, delay ms from now (first: the Divine Storm's own, not Twin Echo's second sweep).
+    void RadiantEchoLater(Player* player, float amount, uint8 spent, bool first, uint32 delay)
+    {
+        ObjectGuid hero = player->GetGUID();
+        player->m_Events.AddEventAtOffset([player, hero, amount, spent, first]()
+        {
+            if (player->IsInWorld() && player->GetGUID() == hero && player->IsAlive()
+                && player->HasAura(SPELL_RUNE_RADIANT_BLADE))
+                RadiantEcho(player, amount, spent, first);
+        }, Milliseconds(delay));
+    }
+
+    // The Radiant Echo sweeps out from the Hero: amount (Holy) to every enemy within 8 yards. The first's options:
+    // Exposing Light's mark (its own hit in it), Searing Echo's Sear, Mending Echo's heal, Twin Echo's second sweep,
+    // Blade Tempest's Blades (spent: the Guidance it spent), Echoing Sear's Light Sear made ready.
+    void RadiantEcho(Player* player, float amount, uint8 spent, bool first)
+    {
+        player->CastSpell(player, SPELL_RADIANT_ECHO_LOOK, true);
+        std::vector<Unit*> struck = EnemiesAround(player, player, RADIANT_ECHO_RADIUS);
+        bool exposing = first && HasRadiantMarker(player, MOD_RADIANT_EXPOSING);
+        bool searing = first && HasRadiantMarker(player, MOD_RADIANT_SEARING_ECHO);
+        float dealt = 0.0f;
+        for (Unit* enemy : struck)
+        {
+            if (exposing)
+                Lasting(player, enemy, SPELL_EXPOSING_LIGHT, RADIANT_EXPOSING_MS);
+            float hit = RadiantAmount(player, enemy, amount);
+            Strike(player, enemy, SPELL_RADIANT_ECHO, hit);
+            dealt += hit;
+            if (searing && enemy->IsAlive())
+                Lasting(player, enemy, SPELL_SEARED, RADIANT_SEARED_MS);
+        }
+        Trace(player, Acore::StringFormat("Radiant Echo ({} Guidance) strikes {} enemies", spent, struck.size()));
+        if (!first)
+            return;
+        if (HasRadiantMarker(player, MOD_RADIANT_MENDING) && dealt > 0.0f)
+            for (Unit* ally : AlliesAround(player, RADIANT_ECHO_RADIUS))
+                Mend(player, ally, SPELL_MENDING_ECHO, dealt * RADIANT_MENDING_SHARE / RUNE_HEALING_TIMES);
+        if (HasRadiantMarker(player, MOD_RADIANT_TWIN_ECHO))
+            RadiantEchoLater(player, amount * RADIANT_TWIN_SHARE, spent, false, RADIANT_ECHO_DELAY_MS);
+        if (HasRadiantMarker(player, MOD_RADIANT_TEMPEST) && spent >= RADIANT_TEMPEST_AT)
+            for (std::size_t i = 0; i < std::min(RADIANT_TEMPEST_BLADES, struck.size()); ++i)
+                RadiantBladeFall(player, struck[i], false);
+        if (HasRadiantMarker(player, MOD_RADIANT_ECHOING_SEAR))
+        {
+            player->RemoveSpellCooldown(SPELL_LIGHT_SEAR, true);
+            StateOf(player).SearReadied = true;
+        }
+    }
+
+    // Divine Storm cast with Guidance (hit: its average hit on the enemies it struck, crits counted once): all of it
+    // spent (Patient Light keeps 2), and 0.5 sec later the Radiant Echo, 100% of the hit plus 15% a Guidance spent
+    // (Boundless Guidance 30%).
+    void RadiantStorm(Player* player, float hit)
+    {
+        State& state = StateOf(player);
+        uint8 spent = state.Guidance;
+        if (!spent || hit <= 0.0f)
+            return;
+        state.Guidance = HasRadiantMarker(player, MOD_RADIANT_PATIENT) ? std::min(spent, RADIANT_PATIENT_KEEP) : 0;
+        ShowGuidance(player, false);
+        float per = HasRadiantMarker(player, MOD_RADIANT_BOUNDLESS) ? RADIANT_BOUNDLESS_PER : RADIANT_ECHO_PER;
+        RadiantEchoLater(player, hit * (RADIANT_ECHO_BASE + per * float(spent)), spent, true, RADIANT_ECHO_DELAY_MS);
+    }
+
+    // The Sunburst's share of a Lance for each of count enemies (Light Sear's target counted): 50%, 5% less for each
+    // past the second, 25% at least; Wide Sunburst's 30% more.
+    float SunburstShare(Player* player, std::size_t count)
+    {
+        float share = count > 2 ? std::max(RADIANT_SUNBURST_LEAST,
+            RADIANT_SUNBURST_SHARE - RADIANT_SUNBURST_LESS * float(count - 2)) : RADIANT_SUNBURST_SHARE;
+        return HasRadiantMarker(player, MOD_RADIANT_WIDE) ? share * RADIANT_WIDE_MORE : share;
+    }
+
+    // Light Sear landing on its enemy: 110% of power (the Hero's Holy bonuses in it), 4% more a Guidance held
+    // (Consuming Light: up to 5 spent, 45% each; Echoing Sear's readied one 25% more). No other enemy within 8 yards of
+    // it (Wide Sunburst 12): the Searing Lance (counting as Holy Shock); others: the Sunburst on each, it too; Seared:
+    // both, its mark spent (Searing Echo: every other Seared enemy there the Lance's 50%, theirs spent too). Scorched
+    // Ground lays its ground where it stood.
+    void LightSear(Player* player, Unit* target)
+    {
+        if (!Valid(player, target))
+            return;
+        State& state = StateOf(player);
+        float more = 1.0f + RADIANT_SEAR_PER * float(state.Guidance);
+        if (HasRadiantMarker(player, MOD_RADIANT_CONSUMING) && state.Guidance)
+        {
+            uint8 spent = std::min(state.Guidance, RADIANT_CONSUMING_MOST);
+            state.Guidance = uint8(state.Guidance - spent);
+            more = 1.0f + RADIANT_CONSUMING_PER * float(spent) + RADIANT_SEAR_PER * float(state.Guidance);
+            ShowGuidance(player, false);
+        }
+        if (state.SearReadied)
+        {
+            state.SearReadied = false;
+            more *= RADIANT_ECHOING_MORE;
+        }
+        float lance = VerdictPower(player) * RADIANT_LANCE_POWER * more * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
+        float pierce = HasRadiantMarker(player, MOD_RADIANT_PIERCING) ? RADIANT_PIERCING_MORE : 1.0f;
+        float radius = HasRadiantMarker(player, MOD_RADIANT_WIDE) ? RADIANT_WIDE_RADIUS : RADIANT_SUNBURST_RADIUS;
+        std::vector<Unit*> others;
+        for (Unit* enemy : EnemiesAround(player, target, radius))
+            if (enemy != target)
+                others.push_back(enemy);
+        ObjectGuid hero = player->GetGUID();
+        bool seared = target->HasAura(SPELL_SEARED, hero);
+        if (seared)
+            target->RemoveAurasDueToSpell(SPELL_SEARED, hero);
+        bool lanced = others.empty() || seared;
+        if (lanced)
+            StrikeAs(player, target, SPELL_SEARING_LANCE, RadiantAmount(player, target, lance * pierce),
+                SPELL_HOLY_SHOCK);
+        if (HasRadiantMarker(player, MOD_RADIANT_SEARING_ECHO))
+            for (Unit* enemy : others)
+                if (enemy->HasAura(SPELL_SEARED, hero))
+                {
+                    enemy->RemoveAurasDueToSpell(SPELL_SEARED, hero);
+                    Strike(player, enemy, SPELL_SEARING_LANCE,
+                        RadiantAmount(player, enemy, lance * pierce * RADIANT_SEARING_ECHO_SHARE));
+                }
+        if (!others.empty() || seared)
+        {
+            float each = lance * SunburstShare(player, others.size() + 1);
+            player->CastSpell(target, SPELL_RADIANT_SUNBURST_LOOK, true);
+            if (lanced)
+                Strike(player, target, SPELL_RADIANT_SUNBURST, RadiantAmount(player, target, each));
+            else
+                StrikeAs(player, target, SPELL_RADIANT_SUNBURST, RadiantAmount(player, target, each), SPELL_HOLY_SHOCK);
+            for (Unit* enemy : others)
+                Strike(player, enemy, SPELL_RADIANT_SUNBURST, RadiantAmount(player, enemy, each));
+        }
+        if (HasRadiantMarker(player, MOD_RADIANT_SCORCHED))
+        {
+            uint32 now = Now();
+            state.ScorchedAt = target->GetPosition();
+            state.ScorchedAmount = lance * RADIANT_SCORCHED_SHARE;
+            state.ScorchedUntil = now + RADIANT_SCORCHED_MS;
+            state.ScorchedTickAt = now + RADIANT_SCORCHED_TICK_MS;
+            state.ScorchedMap = player->GetMapId();
+            PlaceDecals(player, SPELL_SCORCHED_GROUND, { state.ScorchedAt });
+        }
+        Trace(player, Acore::StringFormat("Light Sear: {}{}, {} others", lanced ? "Lance" : "Sunburst",
+            seared ? " (Seared)" : "", others.size()));
+    }
+
+    // Crusader Strike and the Judgements landing (cast, not triggered; first: their first rank): Crusader Strike's
+    // 2 Guidance (Crusader's Calling 3) and its Radiant Blade from 5 held (4); a Judgement's 2 (Judged by Light 5) and
+    // its enemy Seared for 10 sec.
+    void RadiantHit(Player* player, Unit* target, uint32 first)
+    {
+        switch (first)
+        {
+            case SPELL_CRUSADER_STRIKE:
+                GainGuidance(player, HasRadiantMarker(player, MOD_RADIANT_CALLING) ? RADIANT_CALLING_GUIDANCE
+                    : RADIANT_CRUSADER_GUIDANCE);
+                if (StateOf(player).Guidance >= RadiantBladeAt(player))
+                    RadiantBladeFall(player, target, true);
+                break;
+            case SPELL_JUDGEMENT_OF_LIGHT:
+            case SPELL_JUDGEMENT_OF_WISDOM:
+            case SPELL_JUDGEMENT_OF_JUSTICE:
+                GainGuidance(player, HasRadiantMarker(player, MOD_RADIANT_JUDGED) ? RADIANT_JUDGED_GUIDANCE
+                    : RADIANT_JUDGEMENT_GUIDANCE);
+                if (Valid(player, target))
+                    Lasting(player, target, SPELL_SEARED, RADIANT_SEARED_MS);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Any other melee ability of the Hero's landing on an enemy (the rune aura's proc; spellId: the spell that
+    // struck): a Guidance, once a cast however many enemies it struck.
+    void RadiantMelee(Player* player, uint32 spellId)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        if (state.GuidedSpell == spellId && now - state.GuidedAt < RADIANT_GUIDED_ONCE_MS)
+            return;
+        state.GuidedSpell = spellId;
+        state.GuidedAt = now;
+        GainGuidance(player, 1);
+    }
+
+    // A swing of the Hero's landing: Guided Fervor's Guidance every 2nd.
+    void RadiantSwing(Player* player)
+    {
+        State& state = StateOf(player);
+        if (++state.RadiantSwings >= RADIANT_FERVOR_SWINGS)
+        {
+            state.RadiantSwings = 0;
+            GainGuidance(player, 1);
+        }
+    }
+
+    // Guidance gone with its buff; Scorched Ground's ticks (each second, every enemy within 8 yards of it).
+    void RadiantTick(Player* player)
+    {
+        State& state = StateOf(player);
+        if (state.Guidance && !player->HasAura(SPELL_DIVINE_GUIDANCE))
+        {
+            state.Guidance = 0;
+            player->RemoveAurasDueToSpell(SPELL_DIVINE_GUIDANCE_BRIGHT);
+        }
+        if (!state.ScorchedUntil)
+            return;
+        uint32 now = Now();
+        if (!player->HasAura(SPELL_RUNE_RADIANT_BLADE) || !player->IsAlive() || state.ScorchedMap != player->GetMapId())
+            state.ScorchedUntil = 0;
+        while (state.ScorchedUntil && now >= state.ScorchedTickAt && state.ScorchedTickAt <= state.ScorchedUntil)
+        {
+            state.ScorchedTickAt += RADIANT_SCORCHED_TICK_MS;
+            for (Unit* enemy : EnemiesIn(player, Circle(state.ScorchedAt, RADIANT_SCORCHED_RADIUS), UNCAPPED))
+                Strike(player, enemy, SPELL_SCORCHED_GROUND_STRIKE, RadiantAmount(player, enemy, state.ScorchedAmount));
+        }
+        if (state.ScorchedUntil && now < state.ScorchedUntil)
+            return;
+        state.ScorchedUntil = state.ScorchedTickAt = 0;
+        player->RemoveDynObject(SPELL_SCORCHED_GROUND);
+    }
+
+    // The Guidance, its looks, the readied Light Sear and the ground gone (death, logout, the rune).
+    void ClearRadiant(Player* player)
+    {
+        State& state = StateOf(player);
+        state.Guidance = state.RadiantSwings = 0;
+        state.GuidedSpell = state.GuidedAt = 0;
+        state.SearReadied = false;
+        state.ScorchedUntil = state.ScorchedTickAt = 0;
+        player->RemoveAurasDueToSpell(SPELL_DIVINE_GUIDANCE);
+        player->RemoveAurasDueToSpell(SPELL_DIVINE_GUIDANCE_BRIGHT);
+        player->RemoveDynObject(SPELL_SCORCHED_GROUND);
+    }
+
+    // Light Sear in Holy Shock's place while the rune is bound.
+    void TeachRadiant(Player* player, bool bound)
+    {
+        LegendaryRunes::ReplaceAbility(player, SPELL_LIGHT_SEAR, { SPELL_HOLY_SHOCK }, bound);
     }
 
     // ---- The Fel Tempest ---------------------------------------------------------------------------------------
@@ -24474,6 +24917,8 @@ namespace
             TrapperTick(player, diff);
         if (state.Ferocity || !state.Raptors.empty() || !state.RaptorBurned.empty())
             RaptorTick(player);
+        if (state.Guidance || state.ScorchedUntil)
+            RadiantTick(player);
         if (!state.Storms.empty())
             FelTempestTick(player);
         if (state.PlagueUntil)
@@ -24495,6 +24940,7 @@ namespace
         state.NapalmUntil = 0;
         player->RemoveDynObject(SPELL_NAPALM);
         ClearRaptors(player);
+        ClearRadiant(player);
         ClearStorms(player);
         CloseField(player);
         ClearArctic(player);
@@ -24568,6 +25014,7 @@ namespace
         TeachSpeaker(player, player->HasAura(SPELL_RUNE_FLAME_SPEAKER));
         TeachHorizon(player, player->HasAura(SPELL_RUNE_ASTRAL_HORIZON));
         TeachTrueshot(player, trueshot);
+        TeachRadiant(player, player->HasAura(SPELL_RUNE_RADIANT_BLADE));
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
         TeachTide(player, player->HasAura(SPELL_RUNE_RISING_TIDE));
@@ -25311,8 +25758,8 @@ namespace LegendaryRunes
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 37> STAND_INS = { {
-        { SPELL_TRUESHOT, SPELL_RAPID_FIRE, true }, { SPELL_TRUESHOT_V1, SPELL_AIMED_SHOT, true },
+    constexpr std::array<StandIn, 38> STAND_INS = { {
+        { SPELL_TRUESHOT, SPELL_RAPID_FIRE, true }, { SPELL_LIGHT_SEAR, SPELL_HOLY_SHOCK, true }, { SPELL_TRUESHOT_V1, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
         { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
         { SPELL_SABRE_SLASH, SPELL_SINISTER_STRIKE, true }, { SPELL_BROADSIDE, SPELL_RAPID_FIRE, true },
@@ -25368,7 +25815,7 @@ namespace LegendaryRunes
             || firstRank == SPELL_BLIZZARD || firstRank == SPELL_ARCTIC_DEEP_FREEZE
             || firstRank == SPELL_ARCTIC_WATER_ELEMENTAL || firstRank == SPELL_COMBUSTION
             || firstRank == SPELL_HEALING_STREAM_TOTEM
-            || firstRank == SPELL_SPEAKER_DRAGONS_BREATH
+            || firstRank == SPELL_SPEAKER_DRAGONS_BREATH || firstRank == SPELL_HOLY_SHOCK
             || TankRunes::IsReplacedBase(firstRank);
     }
 
@@ -25712,6 +26159,9 @@ namespace LegendaryRunes
             case RUNE_RAPTOR_PACK:
                 out.push_back(Worn(player, 1, SPELL_FEROCITY, FerocityMost(player)));
                 out.push_back({ 2, float(state.Raptors.size()), float(RAPTORS_MOST) });
+                break;
+            case RUNE_RADIANT_BLADE:
+                out.push_back(Worn(player, 1, SPELL_DIVINE_GUIDANCE, GuidanceMost(player)));
                 break;
             case RUNE_FEL_TEMPEST:
                 out.push_back({ 1, float(state.Storms.size()),
@@ -26854,6 +27304,7 @@ public:
         TeachSpeaker(player, player->HasAura(SPELL_RUNE_FLAME_SPEAKER));
         TeachHorizon(player, player->HasAura(SPELL_RUNE_ASTRAL_HORIZON));
         TeachTrueshot(player, player->HasAura(SPELL_RUNE_TRUESHOT));
+        TeachRadiant(player, player->HasAura(SPELL_RUNE_RADIANT_BLADE));
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
         TeachTide(player, player->HasAura(SPELL_RUNE_RISING_TIDE));
@@ -27819,6 +28270,66 @@ class spell_titan_rune_raptor_pack_aura : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_titan_rune_raptor_pack_aura::CheckProc);
+    }
+};
+
+// The Rune of the Radiant Blade's aura (95470): every other melee ability landing on an enemy gives a Divine Guidance
+// (Crusader Strike, Divine Storm and the Judgements give theirs through spell_titan_rune_extended_hit; the rune's own
+// strikes give none); a swing, Guided Fervor's every 2nd.
+class spell_titan_rune_radiant_blade_aura : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_radiant_blade_aura);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        Unit* struck = eventInfo.GetActionTarget();
+        if (!player || !struck || struck == player)
+            return false;
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_MELEE_AUTO_ATTACK)
+        {
+            if (HasRadiantMarker(player, MOD_RADIANT_FERVOR))
+                AfterProcs(player, [](Player* hero) { RadiantSwing(hero); });
+            return false;
+        }
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE)
+            return false;
+        uint32 first = LegendaryRunes::CountsAs(spell);
+        if (first == SPELL_CRUSADER_STRIKE || first == SPELL_DIVINE_STORM || first == SPELL_JUDGEMENT_OF_LIGHT
+            || first == SPELL_JUDGEMENT_OF_WISDOM || first == SPELL_JUDGEMENT_OF_JUSTICE
+            || (spell->Id >= SPELL_RUNE_RADIANT_BLADE && spell->Id <= SPELL_RADIANT_BLADE_SPLASH))
+            return false;
+        uint32 spellId = spell->Id;
+        AfterProcs(player, [spellId](Player* hero)
+        {
+            if (hero->HasAura(SPELL_RUNE_RADIANT_BLADE))
+                RadiantMelee(hero, spellId);
+        });
+        return false;                               // answered after the procs; nothing else to proc
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_radiant_blade_aura::CheckProc);
+    }
+};
+
+// Light Sear (the Radiant Blade's, in Holy Shock's place): the Lance, the Sunburst or both on its enemy.
+class spell_titan_rune_light_sear : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_light_sear);
+
+    void Sear(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_RADIANT_BLADE))
+            LightSear(player, GetHitUnit());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_light_sear::Sear, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -31312,6 +31823,8 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_wildfire_trapper);
     RegisterSpellScript(spell_titan_rune_raptor_pack);
     RegisterSpellScript(spell_titan_rune_raptor_pack_aura);
+    RegisterSpellScript(spell_titan_rune_radiant_blade_aura);
+    RegisterSpellScript(spell_titan_rune_light_sear);
     RegisterSpellScript(spell_titan_rune_wildfire_spring);
     RegisterSpellScript(spell_titan_rune_fel_tempest);
     RegisterSpellScript(spell_titan_rune_arctic);

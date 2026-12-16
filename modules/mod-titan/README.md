@@ -848,6 +848,20 @@ utility or a tradeoff) take one pick each, from three.
       Wide Rake, Deep Rend, Blood Frenzy, Clipped Wings, Monkey Rake; Matriarch (scale 1.6), Long Hunt, Pack
       Tactics, Raptor Command, Trapped Prey; Feeding Frenzy (94933), Primal Bond, Alpha Leap (94932), Pack Guard,
       Scent of Blood.
+  - **Radiant Blade** (91; Melee, Paladin; Crusader Strike, Judgements, Divine Storm and Holy Shock; 2026-12-16;
+    `radiant_blade.py`, art `build_radiant_blade_art.py`, `spells/PAL_RadiantBlade/`): Crusader Strike and
+    Judgements give 2 Divine Guidance (95486, 10 at most, 20 sec; look 95487 at 5 or more), any other melee ability
+    1 a cast; a Judgement also Sears its target (95496, 10 sec). Divine Storm spends it all: 0.5 sec later the
+    Radiant Echo (95488, look 95489) hits every enemy within 8 yards for 100% of Divine Storm's average hit plus 15%
+    a Guidance spent, as Holy. Crusader Strike at 5 or more calls a Radiant Blade (fall 95495, 0.45 sec later the
+    strike 95494 on the target and 95501 within 5 yards, 70% of power). Holy Shock becomes Light Sear (95490, 6 sec,
+    18% base mana): a Searing Lance (95491, 110%, counts as Holy Shock) on a lone enemy, a Sunburst (95492, look
+    95493) on it and every enemy within 8 yards among others (50% of the Lance, 5% less an enemy past the second,
+    25% at least), both on a Seared one; 4% more a Guidance held. Power is the higher of Holy spell power and half
+    attack power. Options (markers 95471-95485): Boundless Guidance (15, 30% an Echo Guidance), Crusader's Calling,
+    Judged by Light, Guided Fervor, Patient Light; Twin Echo, Blade Tempest, Mending Echo (95497), Exposing Light
+    (95498), Searing Echo; Piercing Lance, Wide Sunburst, Scorched Ground (95499/95500), Consuming Light, Echoing
+    Sear.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
     Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
     the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1

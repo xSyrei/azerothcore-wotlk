@@ -1744,7 +1744,7 @@ def free_warrior_stances(spells):
 # Aura state rules stay (Execute, Hammer of Wrath and Kill Shot at 20% health, Deep Freeze on a frozen target, Revenge
 # after a block, dodge or parry), so their buttons light up only when the cast would work: the server sends a Hero
 # whose rune lifts one the state as met (rune_effects.cpp AuraStateLifts, through the core's AuraStateViewer).
-SPELL_ATTR0_ONLY_STEALTHED = 0x00020000
+CASTER_AURA_STATE, SPELL_ATTR0_ONLY_STEALTHED = 20, 0x00020000     # Overpower's state (overpower_reactive)
 SPELL_ATTR0_NOT_SHAPESHIFTED = 0x00010000
 RUNE_FREED = {('Ambush', 8): None,
               ('Fire Blast', 3): 'form', ('Flame Shock', 11): 'form',     # Ember's Wrath: in Cat Form

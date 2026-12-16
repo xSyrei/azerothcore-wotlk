@@ -5256,3 +5256,284 @@ for _spell in TIDE_SPELLS:
 SPELLS += TIDE_SPELLS
 BATCH2_PAINTINGS[94790] = TIDE_ICON
 ICONS += [TIDE_ICON, TIDEWELL_ICON, 'Ability_Shaman_WaterShield']
+
+# ---- The Rune of the Radiant Blade (95470 on; runes.cpp's Radiant Blade section) ----------------------------------
+# Its modifier markers (95471 + slot x 5 + choice), Divine Guidance and its brighter look, the Radiant Echo, Light Sear
+# in Holy Shock's place (the Paladin's tab, Holy Shock's cost and cooldown), its Searing Lance and Sunburst, the Radiant
+# Blade (its fall a look; the strike on its own enemy and the splash on those about it), the Seared mark, Mending Echo's
+# heal, Exposing Light's mark and Scorched Ground. Each strike is a melee blow of the script's amount.
+RADIANT_ICON = 'Ability_Rune_RadiantBlade'
+RADIANT_MODIFIERS = [('Boundless Guidance', "Crusader's Calling", 'Judged by Light', 'Guided Fervor', 'Patient Light'),
+                     ('Twin Echo', 'Blade Tempest', 'Mending Echo', 'Exposing Light', 'Searing Echo'),
+                     ('Piercing Lance', 'Wide Sunburst', 'Scorched Ground', 'Consuming Light', 'Echoing Sear')]
+HOLY_SHOCK_SPELL = 20473
+RADIANT_SPELLS = [buff(95471 + slot * 5 + choice, name, RADIANT_ICON, '', DURATION_INFINITE,
+                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                  for slot, names in enumerate(RADIANT_MODIFIERS) for choice, name in enumerate(names)]
+LIGHT_SEAR = {
+    'id': 95490, 'copy': HOLY_SHOCK_SPELL, 'name': 'Light Sear', 'icon': 'Spell_Holy_SearingLightPriest',
+    'description': 'Sear an enemy with the Light. Alone (no other enemy within 8 yards of it), a Searing Lance falls '
+                   'from the sky on it for Holy damage equal to 110% of your power (the higher of your Holy spell '
+                   'power and half your attack power). Among others, a Sunburst strikes it and every enemy within 8 '
+                   'yards for a share of that (50%, 5% less for each enemy past the second, 25% at least). A Seared '
+                   'enemy takes both. 4% more for each Divine Guidance you hold.',
+    'tooltip': '', 'visual': 'LightSear',
+    'set': {'SpellFamilyName': PALADIN_FAMILY, 'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0,
+            'CastingTimeIndex': 1, 'RecoveryTime': 6000, 'CategoryRecoveryTime': 0, 'Category': 0,
+            'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500, 'PowerType': 0, 'ManaCost': 0,
+            'ManaCostPercentage': 18, 'RangeIndex': RANGE_20, 'SchoolMask': HOLY, 'DurationIndex': 0,
+            'ProcFlags': 0, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
+    'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                    'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
+    'clear': [2, 3],
+}
+SPELL_CLASSES[95490] = 'PALADIN'
+RADIANT_SPELLS += [
+    buff(95470, 'Rune of the Radiant Blade', RADIANT_ICON,
+         'Your melee abilities give Divine Guidance (up to 10): Crusader Strike and Judgements 2, others 1. Divine '
+         'Storm spends it all on a Radiant Echo, 100% of its hit plus 15% for each Guidance, to every enemy within 8 '
+         'yards. With 5 Guidance, Crusader Strike calls a Radiant Blade down on its target. Holy Shock becomes Light '
+         'Sear.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    shown(95486, 'Divine Guidance', 'Spell_Holy_HolyGuidance',
+          'Divine Guidance a stack. Divine Storm spends it all on a Radiant Echo; from 5, Crusader Strike calls a '
+          'Radiant Blade. Light Sear deals 4% more for each.', DURATION_20S, key='RadiantGuidance',
+          effects={1: aura(AURA_MOD_MELEE_HASTE, 0, 0)}),
+    {**buff(95487, 'Divine Guidance', 'Spell_Holy_HolyGuidance', '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
+            hidden=True), 'visual': 'RadiantGuidanceBright'},
+    melee_strike(95488, 'Radiant Echo', 'Ability_Paladin_DivineStorm', HOLY),
+    look(95489, 'Radiant Echo', 'Ability_Paladin_DivineStorm', 0),
+    LIGHT_SEAR,
+    melee_strike(95491, 'Searing Lance', 'Spell_Holy_SearingLight', HOLY),
+    melee_strike(95492, 'Sunburst', 'Spell_Holy_HolyNova', HOLY),
+    look(95493, 'Sunburst', 'Spell_Holy_HolyNova', 0, TARGET_UNIT_TARGET_ANY),
+    melee_strike(95494, 'Radiant Blade', RADIANT_ICON, HOLY),
+    look(95495, 'Radiant Blade', RADIANT_ICON, 0, TARGET_UNIT_TARGET_ANY),
+    harmful(95496, 'Seared', 'Spell_Holy_SealOfWrath', "Seared: the Paladin's next Light Sear on it strikes both ways.",
+            DURATION_10S, aura(AURA_DUMMY, 1, 0), HOLY, key='SearedMark'),
+    {**heal(95497, 'Mending Echo', 'Spell_Holy_LightsGrace', 'The Radiant Echo mends you.'),
+     'set': {**HEAL_SET, 'SchoolMask': HOLY, 'AttributesEx2': 0, 'SpellVisual': VISUAL_HOLY_SHOCK_HEAL}},
+    harmful(95498, 'Exposing Light', 'Ability_Paladin_TouchedbyLight',
+            "Taking 15% more damage from the Paladin's Radiant Blade.", DURATION_6S, aura(AURA_DUMMY, 1, 0), HOLY),
+    ground(95499, 'Scorched Ground', 'Spell_Holy_InnerFire', 'ScorchedGround', DURATION_6S),
+    melee_strike(95500, 'Scorched Ground', 'Spell_Holy_InnerFire', HOLY),
+    melee_strike(95501, 'Radiant Blade', RADIANT_ICON, HOLY),
+]
+# Their looks (the strikes', looks' and auras' visuals: VISUALS below).
+RADIANT_LOOKS = {95488: 'RadiantEchoHit', 95489: 'RadiantEcho', 95491: 'SearingLance', 95492: 'RadiantEchoHit',
+                 95493: 'Sunburst', 95494: 'RadiantBladeStrike', 95495: 'RadiantBladeFall', 95500: 'RadiantEchoHit',
+                 95501: 'RadiantEchoHit'}
+for _spell in RADIANT_SPELLS:
+    if _spell['id'] == 95470:                       # the rune's own aura: hidden, as every rune's; its procs: melee
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes'],        # abilities and swings landed
+                         'ProcFlags': PROC_DONE_MELEE_SPELL | PROC_DONE_MELEE_AUTO_ATTACK, 'ProcChance': 101}
+    if _spell['id'] == 95486:                       # Divine Guidance: 15 at most (Boundless Guidance)
+        _spell['set'] = {**_spell['set'], 'StackAmount': 15}
+    if _spell['id'] in RADIANT_LOOKS:
+        _spell['visual'] = RADIANT_LOOKS[_spell['id']]
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += RADIANT_SPELLS
+
+# Its looks (spells/PAL_RadiantBlade, build_radiant_blade_art.py: white-hot cores, molten gold, a red-orange fringe of
+# fire, all drawn into the textures; drawn additive and untinted, the sword's own steel blended):
+# - Divine Guidance: motes of light circling the Hero's chest, a soft glow; from 5 (a Blade ready) a holy sigil
+#   turning under their feet, small flames licking round it, embers rising and a ring of light about the head.
+# - the Radiant Echo: a shockwave ring of light sweeping out over 8 yards, three crescents of light whirling with it,
+#   a sunburst flaring at the Hero's feet, fire bursting up around the edge; each enemy struck a flash of light.
+# - Light Sear: a sigil flaring under the Hero as they cast (Holy Shock's hands and sound).
+# - the Searing Lance: a column of light from the sky (a scrolling cylinder, its core white-hot, its top fading out
+#   high above, a flared foot) slamming into the enemy, Hammer of Wrath's hit, a sigil and a shockwave on the ground,
+#   fire bursting up around it, sparks rising.
+# - the Sunburst: a great flat sunburst and a ring of light rolling out over 8 yards from the enemy, a flare of rays,
+#   fire bursting up at its edge.
+# - the Radiant Blade: a burning sword falling point down out of the sky with a streak of light behind it, a sigil
+#   opening under the enemy; as it lands, the sword stands driven into the ground through them (a model: blade,
+#   crossguard, grip, pommel and a shell of light about the blade) amid a shockwave and fire, Hammer of Wrath's sound.
+# - Seared: a brand of fire and a sun-blade over the enemy's head, little flames about it.
+# - Scorched Ground: a burning sigil and cracks of fire on the ground, flames standing round its edge, embers.
+RB = 'PAL_RadiantBlade'
+RADIANT_FIRE = (1.0, 0.6, 0.22)                   # the fire's tint: red-orange at its edges, gold at heart
+FX_HOLY_UBER_CHEST = 110             # Hammer of Wrath's hit (its impact kit's chest)
+
+
+def radiant_mist(model, effect, layers, duration=1000, fade=None):
+    """A mist from (texture, layer) pairs: our own textures by their names under spells/, RUNE_VFX's by theirs."""
+    return {'model': model, 'effect': effect, 'shape': 'mist', 'textures': tuple(t for t, _ in layers),
+            'options': {'layers': tuple({**layer, 'texture': k} for k, (_, layer) in enumerate(layers)),
+                        'duration': duration, 'fade': fade}}
+
+
+def radiant_flames(spots, alpha=0.8):
+    return tuple((f'{VFX}/{texture}', layer) for texture, layer in flames(spots, alpha))
+
+
+def fire_bursts(spots, alpha=1.0):
+    """Bursts of fire standing at spots, played once over an impact's length (the sun fireburst flipbook)."""
+    return (f'{VFX}/sun_fireburst_4x4', {'spots': spots, 'sheet': (4, 4), 'flip': 0.9, 'max_size': 1024,
+                                          'tint': RADIANT_FIRE, 'alpha': alpha, 'pulse': 0})
+
+
+EFFECTS.update({
+    'RadiantGuidance': radiant_mist('PAL_RadiantGuidance', 9245, (
+        (f'{RB}/glow', {'cards': ((0.0, 0.0, 1.3),), 'alpha': 0.22, 'pulse': 1.6}),
+        (f'{RB}/mote', {'cards': tuple((0.75, 0.05 * (k % 2), 0.28) for k in range(4)), 'alpha': 0.9,
+                        'turn': 2.2, 'pulse': 0.8}),
+        (f'{RB}/mote', {'cards': tuple((0.5, 0.35, 0.2) for _ in range(3)), 'alpha': 0.8, 'turn': -3.0,
+                        'pulse': 1.1}),
+    )),
+    'RadiantGuidanceBright': radiant_mist('PAL_RadiantGuidanceBright', 9246, (
+        (f'{RB}/sigil', {'flat': True, 'spots': ((0.0, 0.0, 0.06, 2.8, 0.0),), 'alpha': 0.75, 'turn': 12.0,
+                         'pulse': 0, 'max_size': 256}),
+        (f'{RB}/ray_burst', {'flat': True, 'spots': ((0.0, 0.0, 0.08, 2.2, 0.0),), 'alpha': 0.5, 'turn': -8.0,
+                             'pulse': 1.2, 'max_size': 256}),
+        *radiant_flames(upright(ring(1.15, 6, 0.0, 0.6)), alpha=0.55),
+        (f'{RB}/mote', {'cards': tuple((0.9, 0.1, 0.24) for _ in range(8)), 'alpha': 1.0, 'turn': 3.5,
+                        'pulse': 1.4, 'rise': (2.4, 1.4)}),
+        (f'{RB}/mote', {'cards': tuple((0.45, 2.35, 0.22) for _ in range(5)), 'alpha': 0.9, 'turn': -2.4,
+                        'pulse': 0.9}),
+    )),
+    'RadiantEchoSweep': radiant_mist('PAL_RadiantEchoSweep', 9247, (
+        (f'{RB}/holy_ring', {'flat': True, 'spots': ((0.0, 0.0, 0.1, 17.0, 0.0),), 'alpha': 1.0, 'pulse': 0,
+                             'scale': [(0.0, 0.08), (0.45, 1.0), (1.0, 1.08)], 'max_size': 1024}),
+        (f'{RB}/sweep_arc', {'flat': True, 'spots': tuple((0.0, 0.0, 0.4 + 0.1 * k, 14.0, 120.0 * k) for k in range(3)),
+                             'alpha': 1.0, 'turn': 0.55, 'pulse': 0,
+                             'scale': [(0.0, 0.3), (0.55, 1.0), (1.0, 1.12)]}),
+        (f'{RB}/sweep_arc', {'flat': True, 'spots': tuple((0.0, 0.0, 1.0, 9.0, 180.0 * k) for k in range(2)),
+                             'alpha': 0.8, 'turn': 0.75, 'pulse': 0, 'scale': [(0.0, 0.4), (0.5, 1.0), (1.0, 1.1)]}),
+        (f'{RB}/ray_burst', {'flat': True, 'spots': ((0.0, 0.0, 0.12, 7.0, 0.0),), 'alpha': 1.0, 'turn': 2.0,
+                             'pulse': 0, 'scale': [(0.0, 0.3), (0.25, 1.2), (1.0, 1.4)]}),
+        (f'{RB}/glow', {'cards': ((0.0, 1.0, 4.0),), 'alpha': 0.7, 'pulse': 0,
+                        'scale': [(0.0, 0.5), (0.15, 1.2), (1.0, 0.6)]}),
+        fire_bursts(upright(ring(5.5, 10, 0.4, 2.4))),
+        (f'{RB}/mote', {'cards': tuple((r, 0.2, 0.3) for r in (2.0, 3.5, 5.0, 6.5, 2.8, 4.2, 5.8, 7.2, 3.0, 6.0)),
+                        'alpha': 1.0, 'turn': 1.2, 'pulse': 0, 'rise': (3.0, 0.9)}),
+    ), duration=900, fade=(0, 380)),
+    'RadiantHit': radiant_mist('PAL_RadiantHit', 9248, (
+        (f'{RB}/glow', {'cards': ((0.0, 0.0, 1.8),), 'alpha': 0.8, 'pulse': 0,
+                        'scale': [(0.0, 0.5), (0.2, 1.1), (1.0, 0.8)]}),
+        (f'{RB}/ray_burst', {'cards': ((0.0, 0.0, 2.0),), 'alpha': 1.0, 'turn': 1.5, 'pulse': 0, 'max_size': 256,
+                             'scale': [(0.0, 0.3), (0.2, 1.0), (1.0, 0.7)]}),
+        (f'{RB}/mote', {'cards': tuple((0.4, -0.2, 0.22) for _ in range(5)), 'alpha': 1.0, 'turn': 0.8,
+                        'pulse': 0, 'rise': (1.2, 0.7)}),
+    ), duration=700, fade=(0, 350)),
+    # The Lance's column: 30 yards of light (the cylinder stretched; its top third fading out), its white core, its
+    # flared foot spinning.
+    'SearingLanceColumn': {'model': 'PAL_SearingLanceColumn', 'effect': 9249, 'shape': 'spun',
+                           'textures': (f'{RB}/lance_flow', f'{RB}/lance_core'),
+                           'options': {'export': f'{RB}/column.gltf', 'duration': 900, 'fade': (0, 500), 'layers': (
+                               {'mesh': 0, 'texture': 0, 'alpha': 1.0, 'scroll': (0.0, 3.0), 'fade_top': 0.6,
+                                'stretch': (1.3, 1.3, 30.0)},
+                               {'mesh': 0, 'texture': 0, 'alpha': 0.6, 'scroll': (1.0, 5.0), 'fade_top': 0.6,
+                                'stretch': (1.8, 1.8, 30.0)},
+                               {'mesh': 0, 'texture': 1, 'alpha': 1.0, 'scroll': (0.0, 4.0), 'fade_top': 0.5,
+                                'stretch': (0.6, 0.6, 30.0)},
+                               {'mesh': 1, 'texture': 0, 'alpha': 0.9, 'turn': 0.8, 'scroll': (0.0, 2.0),
+                                'stretch': (2.6, 2.6, 2.5)})}},
+    'SearingLanceImpact': radiant_mist('PAL_SearingLanceImpact', 9250, (
+        (f'{RB}/holy_ring', {'flat': True, 'spots': ((0.0, 0.0, 0.1, 8.0, 0.0),), 'alpha': 1.0, 'pulse': 0,
+                             'scale': [(0.0, 0.2), (0.35, 1.0), (1.0, 1.2)]}),
+        (f'{RB}/sigil', {'flat': True, 'spots': ((0.0, 0.0, 0.08, 5.0, 0.0),), 'alpha': 0.9, 'turn': 3.0,
+                         'pulse': 0, 'scale': [(0.0, 0.6), (0.2, 1.0), (1.0, 1.05)]}),
+        (f'{RB}/ray_burst', {'cards': ((0.0, 1.0, 4.5),), 'alpha': 1.0, 'turn': 3.0, 'pulse': 0,
+                             'scale': [(0.0, 0.4), (0.15, 1.2), (1.0, 0.6)]}),
+        fire_bursts(upright(ring(1.8, 6, 0.3, 2.0))),
+        (f'{RB}/mote', {'cards': tuple((r, 0.2, 0.28) for r in (0.6, 1.2, 1.8, 0.9, 1.5, 2.1, 0.7, 1.6, 2.4, 1.1)),
+                        'alpha': 1.0, 'turn': 1.4, 'pulse': 0, 'rise': (4.0, 1.0)}),
+    ), duration=1000, fade=(0, 500)),
+    'SunburstBlast': radiant_mist('PAL_SunburstBlast', 9251, (
+        (f'{RB}/ray_burst', {'flat': True, 'spots': ((0.0, 0.0, 0.12, 18.0, 0.0),), 'alpha': 1.0, 'turn': 4.0,
+                             'pulse': 0, 'max_size': 1024, 'scale': [(0.0, 0.1), (0.3, 1.0), (1.0, 1.1)]}),
+        (f'{RB}/holy_ring', {'flat': True, 'spots': ((0.0, 0.0, 0.1, 18.0, 0.0),), 'alpha': 1.0, 'pulse': 0,
+                             'max_size': 1024, 'scale': [(0.0, 0.1), (0.4, 1.0), (1.0, 1.15)]}),
+        (f'{RB}/ray_burst', {'cards': ((0.0, 1.2, 6.0),), 'alpha': 1.0, 'turn': -2.0, 'pulse': 0,
+                             'scale': [(0.0, 0.3), (0.12, 1.3), (1.0, 0.8)]}),
+        (f'{RB}/glow', {'cards': ((0.0, 1.0, 5.0),), 'alpha': 0.8, 'pulse': 0,
+                        'scale': [(0.0, 0.4), (0.12, 1.2), (1.0, 0.7)]}),
+        fire_bursts(upright(ring(6.5, 12, 0.3, 2.4))),
+    ), duration=1000, fade=(0, 450)),
+    # The Blade falling: the burning sword 15 yards up dropping to the ground in its 0.46 sec (its streak behind it),
+    # a sigil opening below. The last, unseen card keeps the model's bounds over where the sword starts.
+    'RadiantBladeFall': radiant_mist('PAL_RadiantBladeFall', 9252, (
+        (f'{RB}/streak', {'cards': ((0.0, 20.0, 8.0),), 'alpha': 0.8, 'pulse': 0, 'rise': (-12.5, 0.46)}),
+        (f'{RB}/sword', {'cards': ((0.0, 15.0, 5.5),), 'alpha': 1.0, 'pulse': 0, 'rise': (-12.5, 0.46)}),
+        (f'{RB}/sigil', {'flat': True, 'spots': ((0.0, 0.0, 0.08, 4.5, 0.0),), 'alpha': 0.9, 'turn': 2.0,
+                         'pulse': 0, 'scale': [(0.0, 0.15), (1.0, 1.0)]}),
+        (f'{RB}/glow', {'flat': True, 'spots': ((0.0, 0.0, 0.1, 3.5, 0.0),), 'alpha': 0.7, 'pulse': 0,
+                        'scale': [(0.0, 0.3), (1.0, 1.0)]}),
+        (f'{RB}/glow', {'cards': ((0.0, 24.0, 1.0),), 'alpha': 0.0, 'pulse': 0}),
+    ), duration=460, fade=(0, 40)),
+    # The Blade driven into the ground (4 yards of it standing, its tip under the ground): its steel and gold blended,
+    # a shell of light about the blade; settling from a little larger as it lands.
+    'RadiantBladeImpaled': {'model': 'PAL_RadiantBladeImpaled', 'effect': 9253, 'shape': 'spun',
+                            'textures': (f'{RB}/sword_atlas', f'{RB}/lance_core'),
+                            'options': {'export': f'{RB}/sword.gltf', 'duration': 1700, 'fade': (0, 600),
+                                        'scale': 1.0, 'layers': (
+                                            {'mesh': 0, 'texture': 0, 'alpha': 1.0, 'blend': 2, 'grow': (1.12, 1.0)},
+                                            {'mesh': 1, 'texture': 0, 'alpha': 1.0, 'blend': 2, 'grow': (1.12, 1.0)},
+                                            {'mesh': 2, 'texture': 1, 'alpha': 0.4, 'scroll': (0.0, 1.0),
+                                             'flicker': (0.3, 0.0), 'grow': (1.3, 1.0)})}},
+    'RadiantBladeBurst': radiant_mist('PAL_RadiantBladeBurst', 9254, (
+        (f'{RB}/holy_ring', {'flat': True, 'spots': ((0.0, 0.0, 0.1, 11.0, 0.0),), 'alpha': 1.0, 'pulse': 0,
+                             'scale': [(0.0, 0.15), (0.35, 1.0), (1.0, 1.15)]}),
+        (f'{RB}/ray_burst', {'flat': True, 'spots': ((0.0, 0.0, 0.12, 6.0, 0.0),), 'alpha': 1.0, 'turn': 3.0,
+                             'pulse': 0, 'scale': [(0.0, 0.3), (0.2, 1.2), (1.0, 1.3)]}),
+        (f'{RB}/glow', {'cards': ((0.0, 1.5, 5.0),), 'alpha': 0.9, 'pulse': 0,
+                        'scale': [(0.0, 0.4), (0.1, 1.2), (1.0, 0.5)]}),
+        fire_bursts(upright(ring(2.8, 8, 0.2, 1.8)), alpha=0.85),
+        (f'{RB}/mote', {'cards': tuple((r, 0.3, 0.3) for r in (0.8, 1.6, 2.4, 1.2, 2.0, 2.8, 1.0, 2.2)),
+                        'alpha': 1.0, 'turn': 1.0, 'pulse': 0, 'rise': (3.5, 0.9)}),
+    ), duration=900, fade=(0, 400)),
+    'SearedMark': radiant_mist('PAL_SearedMark', 9255, (
+        (f'{RB}/seared_mark', {'cards': ((0.0, 0.7, 0.95),), 'alpha': 0.95, 'pulse': 1.2}),
+        *radiant_flames(upright(ring(0.32, 3, 0.4, 0.42)), alpha=0.55),
+    )),
+    'ScorchedGround': {'model': 'PAL_ScorchedGround', 'effect': 9256, 'shape': 'zone',
+                       'textures': (f'{RB}/sigil', f'{VFX}/Circle_Cracks_01'),
+                       'options': {'layers': (
+                           {'texture': 0, 'size': 16.0, 'height': 0.12, 'alpha': 0.55, 'turn': 30.0, 'blend': 4},
+                           {'texture': 1, 'size': 15.0, 'height': 0.1, 'tint': RADIANT_FIRE, 'alpha': 0.7,
+                            'blend': 4, 'pulse': (1.4, 0.5)})}},
+    'ScorchedFlames': radiant_mist('PAL_ScorchedFlames', 9257, (
+        *radiant_flames(upright(ring(6.5, 12, 0.0, 1.5)), alpha=0.7),
+        (f'{RB}/mote', {'cards': tuple((r, 0.0, 0.3) for r in (1.5, 3.0, 4.5, 6.0, 7.0, 2.2, 3.8, 5.2, 6.6, 2.8)),
+                        'alpha': 1.0, 'turn': 6.0, 'pulse': 1.5, 'rise': (2.5, 1.5)}),
+    )),
+    'LightSearSigil': radiant_mist('PAL_LightSearSigil', 9258, (
+        (f'{RB}/sigil', {'flat': True, 'spots': ((0.0, 0.0, 0.08, 3.2, 0.0),), 'alpha': 0.9, 'turn': 1.5,
+                         'pulse': 0, 'max_size': 256, 'scale': [(0.0, 0.5), (0.3, 1.0), (1.0, 1.1)]}),
+        (f'{RB}/mote', {'cards': tuple((0.8, 0.1, 0.25) for _ in range(6)), 'alpha': 1.0, 'turn': 1.0,
+                        'pulse': 0, 'rise': (2.0, 0.7)}),
+    ), duration=700, fade=(0, 300)),
+})
+VISUAL_DIVINE_STORM_SOUND, VISUAL_HAMMER_OF_WRATH_SOUND, VISUAL_HOLY_IMPACT_SOUND = 13444, 10014, 1272
+VISUALS.update({
+    'RadiantGuidance': {'copy': 32, 'id': 17162, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16112, {KIT_CHEST: 'RadiantGuidance', KIT_BASE: 0, 'sound': None, 'procs': False})}},
+    'RadiantGuidanceBright': {'copy': 32, 'id': 17163, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16113, {KIT_BASE: 'RadiantGuidanceBright', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
+    'RadiantEcho': {'copy': 58, 'id': 17164, 'clear': ('precast', 'cast'), 'kits': {
+        'impact': (16114, {KIT_BASE: 'RadiantEchoSweep', KIT_CHEST: 0, 'sound': VISUAL_DIVINE_STORM_SOUND})}},
+    'RadiantEchoHit': {'copy': 58, 'id': 17165, 'clear': ('precast', 'cast'), 'kits': {
+        'impact': (16115, {KIT_CHEST: 'RadiantHit', KIT_BASE: 0, 'sound': VISUAL_HOLY_IMPACT_SOUND})}},
+    'SearingLance': {'copy': 58, 'id': 17166, 'clear': ('precast', 'cast'), 'kits': {
+        'impact': (16116, {KIT_BASE: 'SearingLanceColumn', KIT_WORLD: 'SearingLanceImpact',
+                           KIT_CHEST: FX_HOLY_UBER_CHEST, 'sound': VISUAL_HAMMER_OF_WRATH_SOUND})}},
+    'Sunburst': {'copy': 58, 'id': 17167, 'clear': ('precast', 'cast'), 'kits': {
+        'impact': (16117, {KIT_BASE: 'SunburstBlast', KIT_CHEST: 0, 'sound': VISUAL_HAMMER_OF_WRATH_SOUND})}},
+    'RadiantBladeFall': {'copy': 58, 'id': 17168, 'clear': ('precast', 'cast'), 'kits': {
+        'impact': (16118, {KIT_BASE: 'RadiantBladeFall', KIT_CHEST: 0, 'sound': None})}},
+    'RadiantBladeStrike': {'copy': 58, 'id': 17169, 'clear': ('precast', 'cast'), 'kits': {
+        'impact': (16119, {KIT_BASE: 'RadiantBladeImpaled', KIT_WORLD: 'RadiantBladeBurst',
+                           KIT_CHEST: FX_HOLY_UBER_CHEST, 'sound': VISUAL_HAMMER_OF_WRATH_SOUND})}},
+    'SearedMark': {'copy': 32, 'id': 17170, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16120, {KIT_HEAD: 'SearedMark', KIT_CHEST: 0, KIT_BASE: 0, 'sound': None, 'procs': False})}},
+    'ScorchedGround': {'copy': 9735, 'id': 17171, 'clear': ('precast', 'cast', 'state', 'area'), 'kits': {
+        'persistent': (16121, {KIT_WORLD: 'ScorchedGround', KIT_BASE: 'ScorchedFlames', 'procs': False})}},
+    'LightSear': {'copy': VISUAL_HOLY_SHOCK, 'id': 17172, 'clear': ('impact',), 'kits': {
+        'cast': (16122, {KIT_BASE: 'LightSearSigil'})}},
+})
+ICONS += ['Spell_Holy_HolyGuidance', 'Ability_Paladin_DivineStorm', 'Spell_Holy_SearingLightPriest',
+          'Spell_Holy_SearingLight', 'Spell_Holy_HolyNova', 'Spell_Holy_SealOfWrath', 'Spell_Holy_LightsGrace',
+          'Ability_Paladin_TouchedbyLight', 'Spell_Holy_InnerFire']
+# The Radiant Blade's painting: last, so every icon id before it stays put.
+BATCH2_PAINTINGS[95470] = RADIANT_ICON
+ICONS += [RADIANT_ICON]

@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: New Legendary Rune: the Radiant Blade
+
+- **Rune of the Radiant Blade** (Melee, Paladin): every melee ability builds Divine Guidance, Crusader Strike and
+  Judgements most. Divine Storm spends it all on a Radiant Echo, a second wave of light that hits every enemy around
+  you for its full damage plus 15% for each Guidance. Crusader Strike with 5 or more calls a burning sword down from
+  the sky onto your target, and Judgements Sear what they hit.
+- **Holy Shock becomes Light Sear:** a column of light slams one lone enemy for heavy damage, or a Sunburst blasts
+  the whole pack around it. A Seared enemy takes both.
+- It has 15 options, three suggested builds and a tracker bar, and brand-new spell effects in white-gold and fire.
+
 ## 2026-12-16: Titan's Grip takes polearms
 
 - **Titan's Grip now lets you wield polearms,** in either hand, alongside another two-handed axe, mace, sword or

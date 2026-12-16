@@ -1745,3 +1745,30 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (94887, 94890);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (94887, 0, 0, 0, 0, 'Coiled Serpent - Venom Bite'),
 (94890, 0, 0, 0, 0, 'Coiled Serpent - Spitting Cobra');
+
+-- The Rune of the Radiant Blade (91): Crusader Strike, Divine Storm and the Judgements run it through
+-- spell_titan_rune_extended_hit (above); the rune's aura answers every other melee ability the Hero lands (a Divine
+-- Guidance) and, for Guided Fervor, their swings; Light Sear (in Holy Shock's place) through its own.
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_radiant_blade_aura',
+    'spell_titan_rune_light_sear');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(95470, 'spell_titan_rune_radiant_blade_aura'),
+(95490, 'spell_titan_rune_light_sear');
+
+-- Its procs: the Hero's melee abilities and swings that land (normal, crit or absorbed hits).
+DELETE FROM `spell_proc` WHERE `SpellId` = 95470;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(95470, 0, 0, 0, 0, 0, 20, 1, 2, 1027, 0, 0, 0, 100, 0, 0);
+
+-- Its strikes and heal carry the Hero's power already (runes.cpp): none of their own.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (95488, 95491, 95492, 95494, 95497, 95500, 95501);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(95488, 0, 0, 0, 0, 'Radiant Blade - Radiant Echo'),
+(95491, 0, 0, 0, 0, 'Radiant Blade - Searing Lance'),
+(95492, 0, 0, 0, 0, 'Radiant Blade - Sunburst'),
+(95494, 0, 0, 0, 0, 'Radiant Blade - Radiant Blade'),
+(95497, 0, 0, 0, 0, 'Radiant Blade - Mending Echo'),
+(95500, 0, 0, 0, 0, 'Radiant Blade - Scorched Ground'),
+(95501, 0, 0, 0, 0, 'Radiant Blade - Radiant Blade splash');
