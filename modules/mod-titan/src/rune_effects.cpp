@@ -556,6 +556,26 @@ namespace AuraStateLifts
     }
 }
 
+// Weapon procs (poisons, weapon enchants) only from what the Hero swings or casts themselves: the core's
+// WeaponProcFilter. A triggered cast of one of Emberforge's own spells (90000 on: the runes' strikes, echoes,
+// storms, the Firepit gear's effects; a script casts them for the Hero) never sets them off, though many are
+// melee-class (Fel Tempest's storms applied the Hero's poisons each second). The Demon Hunter's and the Monk's own
+// spells (90100-90399: parts of their abilities, such as Blade Dance's strikes) and every ability the Hero casts
+// (a rune's replacement ability among them) still do. Venom Burst applies its poisons on purpose
+// (CastItemCombatSpell itself, not through this).
+namespace WeaponProcs
+{
+    constexpr uint32 OWN_FIRST = 90000, CLASS_KITS_FIRST = 90100, CLASS_KITS_END = 90400;
+
+    bool Allow(Spell const* spell)
+    {
+        uint32 id = spell->GetSpellInfo()->Id;
+        if (!spell->IsTriggered() || id < OWN_FIRST)
+            return true;
+        return id >= CLASS_KITS_FIRST && id < CLASS_KITS_END;
+    }
+}
+
 class titan_rune_aura_state_lifts : public PlayerScript
 {
 public:
@@ -1425,6 +1445,7 @@ void AddSC_rune_effects()
     new titan_rune_effects_checks();
     new titan_rune_aura_state_lifts();
     AuraStateViewer::Adjust = AuraStateLifts::Adjust;
+    WeaponProcFilter::Allow = WeaponProcs::Allow;
     new titan_rune_effects_load();
     new titan_rune_effects_unit();
     new titan_rune_effects_player();

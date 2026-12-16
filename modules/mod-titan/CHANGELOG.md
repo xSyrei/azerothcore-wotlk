@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Rune effects no longer apply your poisons
+
+- **Runes' own hits no longer apply your weapon poisons or weapon enchants.** Fel Tempest's storms, rune echoes,
+  extra strikes and the like had been applying them with every hit. Your own attacks and abilities (a rune's
+  replacement ability included) still do, and Venom Burst still applies them as it says.
+
 ## 2026-12-16: Abilities only light up when they work
 
 - **Hammer of Wrath, Execute and Kill Shot only light up when the target is below 20% health,** Deep Freeze only on a
