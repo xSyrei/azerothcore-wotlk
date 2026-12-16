@@ -1054,7 +1054,7 @@ do
         hideOnEscape = true,
     }
     StaticPopupDialogs["EMBERFORGE_CLASSLESS_TARGETED"] = {
-        text = "Reroll %s until %s comes?\nEach try spends an Eye of Unlearning; it stops as soon as it comes.",
+        text = "Reroll %s until %s comes?\nEach try spends 5 Eyes of Unlearning; it stops as soon as it comes.",
         button1 = ACCEPT,
         button2 = CANCEL,
         OnAccept = function(_, order)

@@ -7,7 +7,7 @@
 --
 -- Click any ability or talent of yours to select it (several for several); the bar along the bottom then rerolls the
 -- selection (an Eye of Unlearning each, one confirmation), opens a targeted reroll on one ability (rerolled again and
--- again, an Eye each time, until the ability you searched for comes or the Eyes you allowed are spent; src/specs.cpp
+-- again, 5 Eyes a try, until the ability you searched for comes or the Eyes you allowed are spent; src/specs.cpp
 -- MREROLL, TREROLL) or protects it. Selecting one also opens the Codex where it comes from. Each row still has the
 -- die (reroll; before your kit locks, unlearn, free) and the shield (protect) for one at a time.
 --
@@ -38,7 +38,8 @@ local UNLEARN_ICON, EYE_ICON = "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "Inte
 local PROTECTED_COLOR = { 0.61, 0.78, 1, 1 }
 local GREEN, GREY, RED = { 0.55, 0.95, 0.45 }, { 0.62, 0.58, 0.52 }, { 1, 0.35, 0.3 }
 local MAX_PER_MESSAGE = 25                  -- ids in one MREROLL (an addon message holds 255 characters)
-local MAX_TARGETED = 300                    -- src/specs.cpp MAX_TARGETED_EYES (Wildcard::HUNT_GUARANTEE)
+local TARGETED_COST = 5                     -- src/specs.cpp TARGETED_EYE_COST: Eyes a targeted try costs
+local MAX_TARGETED = 300 * TARGETED_COST    -- src/specs.cpp MAX_TARGETED_EYES (Wildcard::HUNT_GUARANTEE tries)
 
 local W = {}                                -- the window's parts, shared between the blocks below
 UI.W = W
@@ -1112,8 +1113,8 @@ do
     local eyes = Chip(298, 150, "Eyes of Unlearning")
     eyes.icon:SetTexture(EYE_ICON)
     eyes:SetScript("OnEnter", function(self)
-        Tip(self, "Eyes of Unlearning", "Each reroll spends one: once, several at once or targeted. Silas Darkmoon "
-            .. "in any of the Main Cities has more.", "ANCHOR_BOTTOM")
+        Tip(self, "Eyes of Unlearning", "Each reroll spends one (once or several at once), each targeted try "
+            .. TARGETED_COST .. ". Silas Darkmoon in any of the Main Cities has more.", "ANCHOR_BOTTOM")
     end)
     W.chips = { role = role, eyes = eyes }
 
@@ -2366,8 +2367,8 @@ do
     end)
     targeted:SetPoint("RIGHT", protect, "LEFT", -6, 0)
     targeted:SetScript("OnEnter", function(self)
-        Tip(self, "Targeted reroll", "Select one ability or talent: it is rerolled again and again, an Eye each "
-            .. "time, until the one you search for comes or the Eyes you allow are spent.")
+        Tip(self, "Targeted reroll", "Select one ability or talent: it is rerolled again and again, "
+            .. TARGETED_COST .. " Eyes a try, until the one you search for comes or the Eyes you allow are spent.")
     end)
     targeted:SetScript("OnLeave", HideTip)
     local reroll = Button(bar, 170, 28, "", function(self)
@@ -2555,7 +2556,7 @@ do
     maxEdit:SetFontObject(GameFontHighlight)
     maxEdit:SetAutoFocus(false)
     maxEdit:SetNumeric(true)
-    maxEdit:SetMaxLetters(3)
+    maxEdit:SetMaxLetters(4)
     maxEdit:SetJustifyH("CENTER")
     maxEdit:SetScript("OnEscapePressed", maxEdit.ClearFocus)
     maxEdit:SetScript("OnEnterPressed", maxEdit.ClearFocus)
@@ -2752,12 +2753,13 @@ do
     local function RefreshBottom()
         local eyes = Eyes()
         local max = math.max(1, math.min(state.max, MAX_TARGETED))
-        eyesLabel:SetText((max == 1 and "Eye" or "Eyes") .. "  |cff9a8a78(you have " .. eyes .. ")|r")
+        eyesLabel:SetText((max == 1 and "Eye" or "Eyes") .. "  |cff9a8a78(you have " .. eyes .. "; "
+            .. TARGETED_COST .. " a try)|r")
         local p, outside
         if state.target then
             p, outside = ChanceOf(state.target)
         end
-        local spend = math.min(max, eyes)
+        local spend = math.floor(math.min(max, eyes) / TARGETED_COST)        -- tries
         if not state.slot or not state.target then
             chance:SetText("Pick one of yours on the left and the " .. (state.kind == 1 and "talent" or "ability")
                 .. " you want on the right.")
@@ -2776,13 +2778,14 @@ do
             end
             local sure = math.max(1, guarantee - spent)
             chance:SetText(string.format((outside and "Your abilities don't call for it, so it comes less often: "
-                or "") .. "About %.2f%% a try, rising with each Eye spent on it: it is sure to come "
-                .. "within %d more %s. Within %d %s: about %.0f%%.", p * 100, sure, sure == 1 and "Eye" or "Eyes",
-                spend, spend == 1 and "Eye" or "Eyes", (1 - miss) * 100))
+                or "") .. "About %.2f%% a try, rising with each try on it: it is sure to come "
+                .. "within %d more %s (%d Eyes). Within %d %s: about %.0f%%.", p * 100, sure,
+                sure == 1 and "try" or "tries", sure * TARGETED_COST, spend, spend == 1 and "try" or "tries",
+                (1 - miss) * 100))
         end
-        local ready = state.slot and state.target and eyes > 0
-        SetLabel(start, "Start  (up to " .. math.max(1, math.min(max, eyes)) .. " " .. (math.min(max, eyes) == 1
-            and "Eye" or "Eyes") .. ")")
+        local ready = state.slot and state.target and spend > 0
+        SetLabel(start, "Start  (up to " .. spend .. " " .. (spend == 1 and "try" or "tries") .. ", "
+            .. spend * TARGETED_COST .. " Eyes)")
         Enable(start, ready and true or false)
     end
 
@@ -2841,8 +2844,8 @@ do
             or "Search the abilities a reroll can give")
         view.offsets.targetSlots, view.offsets.targetList = 0, 0
         find:SetText("")
-        maxEdit:SetText(tostring(math.min(10, Eyes())))
-        state.max = math.min(10, Eyes())
+        maxEdit:SetText(tostring(math.min(10 * TARGETED_COST, Eyes())))
+        state.max = math.min(10 * TARGETED_COST, Eyes())
         dialog:Show()
         UI.Send(state.kind == 1 and "TODDS" or "ODDS")
         dialog.Refresh()

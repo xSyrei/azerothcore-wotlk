@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Targeted rerolls cost 5 Eyes a try
+
+- **A targeted reroll now costs 5 Eyes of Unlearning a try** (plain rerolls still cost 1). It carries bad-luck
+  protection, so it is priced above a plain reroll. Its guarantee is unchanged: the ability or talent you hunt is
+  sure to come within 300 tries, and tries you already spent hunting it still count.
+
 ## 2026-12-16: Release at the dungeon entrance, no more dungeon keys
 
 - **Releasing your spirit in a dungeon brings you back to life at its entrance**, inside, at full health and mana:

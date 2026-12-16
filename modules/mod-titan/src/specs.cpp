@@ -87,7 +87,10 @@ namespace
     constexpr uint32 SETTING_ACTIVE = 0;
     constexpr uint32 SETTING_DORMANT = 1;       // the active spec is empty until the next prestige
     constexpr std::size_t MAX_MULTI_REROLL = 40;  // abilities (or talents) in one multi-reroll
-    constexpr uint32 MAX_TARGETED_EYES = Wildcard::HUNT_GUARANTEE;   // Eyes one targeted reroll may spend
+    // A targeted reroll's try costs TARGETED_EYE_COST Eyes (bad-luck protection is paid for: not a plain reroll's
+    // one); one targeted reroll makes at most the tries its guarantee is sure by.
+    constexpr uint32 TARGETED_EYE_COST = 5;
+    constexpr uint32 MAX_TARGETED_EYES = Wildcard::HUNT_GUARANTEE * TARGETED_EYE_COST;
     constexpr char const* WILDCARD_SOURCE = "mod-titan-wildcard";       // wildcard.cpp's settings
     constexpr uint32 WILDCARD_GRANTED = 0, WILDCARD_PICKS = 1, WILDCARD_CAPSTONE = 3;
     using Specs::MAX_SPECS;
@@ -665,6 +668,17 @@ namespace
         player->SendDirectMessage(&error);
     }
 
+    // Too few Eyes for one targeted try (TARGETED_EYE_COST): where they come from, in chat and on screen.
+    void FewEyes(Player* player, uint32 eyes)
+    {
+        std::string text = Acore::StringFormat("A targeted reroll costs {} Eyes of Unlearning a try; you have {}. "
+            "Visit Silas Darkmoon in any of the Main Cities.", TARGETED_EYE_COST, eyes);
+        ChatHandler(player->GetSession()).SendSysMessage(text);
+        WorldPacket error(SMSG_NOTIFICATION, text.size() + 1);
+        error << text;
+        player->SendDirectMessage(&error);
+    }
+
     // Whether an ability or talent of the Hero's may be rerolled now (it says why not): the specializations loaded,
     // the entry the Hero's, neither it nor the specialization locked, out of combat.
     bool MayReroll(Player* player, uint8 kind, uint32 id)
@@ -850,9 +864,9 @@ namespace
         return Acore::StringFormat("|cff71d5ff|Hspell:{}|h[{}]|h|r", spellId, info ? info->SpellName[0] : "?");
     }
 
-    // A targeted reroll: one ability rerolled again and again, an Eye each time, until the one the Hero is after
-    // comes, or maxEyes are spent (or the Eyes run out). Only the last roll is revealed and announced. Any ability
-    // the level allows (capstones left out): one a reroll can't give now at Wildcard::HuntOutsideChance a try.
+    // A targeted reroll: one ability rerolled again and again, TARGETED_EYE_COST Eyes a try, until the one the Hero
+    // is after comes, or maxEyes are spent (or the Eyes run out). Only the last roll is revealed and announced. Any
+    // ability the level allows (capstones left out): one a reroll can't give now at Wildcard::HuntOutsideChance a try.
     void TargetedReroll(Player* player, uint32 id, uint32 targetId, uint32 maxEyes)
     {
         if (!MayReroll(player, ENTRY_ABILITY, id))
@@ -874,9 +888,9 @@ namespace
             return;
         }
         uint32 const eyes = Cards::Eyes(player);
-        if (!eyes)
+        if (eyes < TARGETED_EYE_COST)
         {
-            NoEyes(player);
+            FewEyes(player, eyes);
             return;
         }
         // The odds as this reroll sees them: nothing needing the ability rerolled away.
@@ -905,7 +919,7 @@ namespace
         float const outside = possible ? 0.0f : Wildcard::HuntOutsideChance(std::size_t(std::count_if(odds.begin(),
             odds.end(), [](Wildcard::AbilityOdds const& entry) { return entry.Chance > 0.0f; })));
 
-        uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES });
+        uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES }) / TARGETED_EYE_COST;     // tries
         uint32 spent = 0;
         uint32 const targetSpell = target->Ranks.front().SpellId;
         uint32 hunted = Wildcard::HuntSpent(player, false, targetSpell);
@@ -917,6 +931,7 @@ namespace
             Wildcard::Ability const* rolled = RerollAbility(player, current, force ? target : nullptr);
             if (!rolled)
                 break;
+            Cards::TakeEyes(player, TARGETED_EYE_COST - 1);     // the roll spent one
             ++spent;
             ++hunted;
             current = rolled;
@@ -929,12 +944,13 @@ namespace
         {
             std::string const got = AbilityLink(current);
             if (current == target)
-                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll found {} after {} {}.", got, spent,
-                    spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning");
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll found {} after {} {} ({} Eyes of "
+                    "Unlearning).", got, spent, spent == 1 ? "try" : "tries", spent * TARGETED_EYE_COST);
             else
-                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {}. You now have {}. "
-                    "{} of {} Eyes toward it: it is sure to come by the last.", targetName, spent,
-                    spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning", got, hunted, Wildcard::HUNT_GUARANTEE);
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {} ({} Eyes of "
+                    "Unlearning). You now have {}. {} of {} tries toward it: it is sure to come by the last.",
+                    targetName, spent, spent == 1 ? "try" : "tries", spent * TARGETED_EYE_COST, got, hunted,
+                    Wildcard::HUNT_GUARANTEE);
             Classless::Reveal(player, *current, player->GetLevel());
         }
         Classless::SendKnown(player);
@@ -959,9 +975,10 @@ namespace
             info ? info->SpellName[0] : "?");
     }
 
-    // A targeted talent reroll: one talent rerolled again and again, an Eye each time, until the talent the Hero is
-    // after (targetSpell: its first rank) comes, or maxEyes are spent (or the Eyes run out). Only the last roll is
-    // revealed and announced. Any talent: one a talent roll can't give now at Wildcard::HuntOutsideChance a try.
+    // A targeted talent reroll: one talent rerolled again and again, TARGETED_EYE_COST Eyes a try, until the talent
+    // the Hero is after (targetSpell: its first rank) comes, or maxEyes are spent (or the Eyes run out). Only the last
+    // roll is revealed and announced. Any talent: one a talent roll can't give now at Wildcard::HuntOutsideChance a
+    // try.
     void TargetedTalentReroll(Player* player, uint32 id, uint32 targetSpell, uint32 maxEyes)
     {
         if (!MayReroll(player, ENTRY_TALENT, id))
@@ -980,9 +997,9 @@ namespace
             return;
         }
         uint32 const eyes = Cards::Eyes(player);
-        if (!eyes)
+        if (eyes < TARGETED_EYE_COST)
         {
-            NoEyes(player);
+            FewEyes(player, eyes);
             return;
         }
         Wildcard::TalentOddsSummary summary;
@@ -995,7 +1012,7 @@ namespace
         float const outside = possible ? 0.0f : Wildcard::HuntOutsideChance(std::size_t(std::count_if(odds.begin(),
             odds.end(), [](Wildcard::TalentOdds const& entry) { return entry.Chance > 0.0f; })));
 
-        uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES });
+        uint32 const budget = std::min({ maxEyes, eyes, MAX_TARGETED_EYES }) / TARGETED_EYE_COST;     // tries
         uint32 spent = 0, current = id;
         uint32 hunted = Wildcard::HuntSpent(player, true, targetSpell);
         Wildcard::SetQuiet(true);
@@ -1005,6 +1022,7 @@ namespace
             bool force = frand(0.0f, 1.0f) < Wildcard::HuntForce(hunted + 1) || frand(0.0f, 1.0f) < outside;
             if (!RerollTalent(player, current, false, force ? target : nullptr))
                 break;
+            Cards::TakeEyes(player, TARGETED_EYE_COST - 1);     // the roll spent one
             ++spent;
             ++hunted;
             uint32 rolled = 0;
@@ -1023,13 +1041,13 @@ namespace
         else if (got)
         {
             if (current == target->TalentID)
-                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll found {} after {} {}.", targetName,
-                    spent, spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning");
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll found {} after {} {} ({} Eyes of "
+                    "Unlearning).", targetName, spent, spent == 1 ? "try" : "tries", spent * TARGETED_EYE_COST);
             else
-                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {}. You now have {}. "
-                    "{} of {} Eyes toward it: it is sure to come by the last.", targetName, spent,
-                    spent == 1 ? "Eye of Unlearning" : "Eyes of Unlearning", TalentLink(got), hunted,
-                    Wildcard::HUNT_GUARANTEE);
+                handler.PSendSysMessage("|cffff8000Wildcard:|r targeted reroll: no {} after {} {} ({} Eyes of "
+                    "Unlearning). You now have {}. {} of {} tries toward it: it is sure to come by the last.",
+                    targetName, spent, spent == 1 ? "try" : "tries", spent * TARGETED_EYE_COST, TalentLink(got),
+                    hunted, Wildcard::HUNT_GUARANTEE);
             if (uint8 rank = Wildcard::TalentRank(player, got))
                 Classless::RevealTalent(player, got->TalentID, got->RankID[rank - 1], rank, player->GetLevel());
         }

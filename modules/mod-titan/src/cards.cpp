@@ -859,6 +859,13 @@ namespace Cards
         return Setting(player, SETTING_EYES);
     }
 
+    void TakeEyes(Player* player, uint32 count)
+    {
+        uint32 eyes = Setting(player, SETTING_EYES);
+        player->UpdatePlayerSetting(SETTING_SOURCE, SETTING_EYES, eyes - std::min(eyes, count));
+        ::SendEyes(player);
+    }
+
     bool BesideSilas(Player* player)
     {
         return ::BesideSilas(player);
