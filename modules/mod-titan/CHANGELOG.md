@@ -8,6 +8,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   single-target Training Dummy, a cleave pack of four, and for healers a Healing Dummy and a group of four. Healing
   Dummies keep losing health for you to mend (the single one takes a heavy hit every 12 sec) and size themselves to
   you, so your heals feel the same at any level.
+- **It looks the part.** Each station glows with its own runic circle (gold for single target, red for the cleave
+  pack, green for healing), flanked by braziers, banners, weapon racks, an archery target and first aid supplies,
+  with a griffon banner in the middle and lampposts lighting the yard at night.
 
 ## 2026-12-16: Fel Barrage's Chaos Gaze works
 

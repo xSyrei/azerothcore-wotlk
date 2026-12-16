@@ -254,6 +254,10 @@ protocol in the files).
   (910992, 910993) are friendly, keep losing health (the single one steadily with a heavy hit every 12 sec, the
   group in uneven bursts; never below 10%) and size themselves to whoever heals them (their maximum health, twice it
   for the single one), so heals feel the same at any level.
+  The yard is dressed too (gameobjects 911850-911869): each station stands in a glowing runic circle with a bright rim
+  (the Firepit's decals: gold single target, red cleave pack, green healing), with a banner behind it (warrior's or
+  holy) between two braziers and props at its sides (weapon racks, an archery target, hay, first aid crates,
+  benches); a Stormwind rug and griffon banner mark the middle and four lampposts light it at night.
 
 It needs two settings in `worldserver.conf` (set in the `.dist`, and by `docker-compose.yml`'s environment, which
 wins over an existing config; elsewhere by hand, and the server log says so at the first Hero login when missing):

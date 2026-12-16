@@ -101,3 +101,53 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@PACK_DUMMY, 0, 28047, 1, 1, 0),
 (@LONE_HEAL, 0, 28047, 1, 1, 0),
 (@GROUP_HEAL, 0, 28047, 1, 1, 0);
+
+-- The training grounds' decoration (src/starter_zones.cpp Dress/DressYard): plain objects (type 5), unselectable
+-- (flags 16). The station circles are the client patch's Firepit decals (patch_creatures GAMEOBJECTS: a runic circle
+-- and its rim, a yard of radius, so `size` is the radius): gold (soak, 9813/9734), red (danger, 9797/9702), green
+-- (toxic, 11172/11164). The rest are the game's own Stormwind doodads.
+DELETE FROM `gameobject_template` WHERE `entry` BETWEEN 911850 AND 911869;
+INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`,
+    `size`, `ScriptName`, `VerifiedBuild`) VALUES
+(911850, 5, 9813, 'Training Grounds: gold runic circle', '', '', '', 4.0, '', 0),
+(911851, 5, 9734, 'Training Grounds: gold rim', '', '', '', 4.3, '', 0),
+(911852, 5, 9797, 'Training Grounds: red runic circle', '', '', '', 6.0, '', 0),
+(911853, 5, 9702, 'Training Grounds: red rim', '', '', '', 6.3, '', 0),
+(911854, 5, 11172, 'Training Grounds: green runic circle (small)', '', '', '', 4.0, '', 0),
+(911855, 5, 11164, 'Training Grounds: green rim (small)', '', '', '', 4.3, '', 0),
+(911856, 5, 11172, 'Training Grounds: green runic circle', '', '', '', 6.0, '', 0),
+(911857, 5, 11164, 'Training Grounds: green rim', '', '', '', 6.3, '', 0),
+(911858, 5, 602, 'Stormwind Brazier', '', '', '', 1.0, '', 0),
+(911859, 5, 7722, 'Warrior Banner', '', '', '', 1.0, '', 0),
+(911860, 5, 4171, 'Holy Banner', '', '', '', 1.0, '', 0),
+(911861, 5, 130, 'Weapon Rack', '', '', '', 1.0, '', 0),
+(911862, 5, 232, 'Archery Target', '', '', '', 1.0, '', 0),
+(911863, 5, 6448, 'First Aid Supplies', '', '', '', 1.0, '', 0),
+(911864, 5, 5671, 'Lamppost', '', '', '', 1.0, '', 0),
+(911865, 5, 624, 'Stormwind Griffon Banner', '', '', '', 1.0, '', 0),
+(911866, 5, 159, 'Stormwind Rug', '', '', '', 1.5, '', 0),
+(911867, 5, 251, 'Haystack', '', '', '', 1.0, '', 0),
+(911868, 5, 31, 'Stormwind Crate', '', '', '', 1.0, '', 0),
+(911869, 5, 622, 'Stormwind Bench', '', '', '', 1.0, '', 0);
+DELETE FROM `gameobject_template_addon` WHERE `entry` BETWEEN 911850 AND 911869;
+INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`, `maxgold`) VALUES
+(911850, 0, 16, 0, 0),
+(911851, 0, 16, 0, 0),
+(911852, 0, 16, 0, 0),
+(911853, 0, 16, 0, 0),
+(911854, 0, 16, 0, 0),
+(911855, 0, 16, 0, 0),
+(911856, 0, 16, 0, 0),
+(911857, 0, 16, 0, 0),
+(911858, 0, 16, 0, 0),
+(911859, 0, 16, 0, 0),
+(911860, 0, 16, 0, 0),
+(911861, 0, 16, 0, 0),
+(911862, 0, 16, 0, 0),
+(911863, 0, 16, 0, 0),
+(911864, 0, 16, 0, 0),
+(911865, 0, 16, 0, 0),
+(911866, 0, 16, 0, 0),
+(911867, 0, 16, 0, 0),
+(911868, 0, 16, 0, 0),
+(911869, 0, 16, 0, 0);
