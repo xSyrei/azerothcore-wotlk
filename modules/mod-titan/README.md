@@ -246,6 +246,14 @@ protocol in the files).
 - `.learnability <spell id or link>`: teaches the selected player (or yourself) that ability the way Wildcard
   does (best rank for the level, with its companion spells), or that talent rank as a talent (plain `.learn`
   cannot give a Hero talents). Requirements, role and level are not checked.
+- `.trainingground [spacing]` (`src/starter_zones.cpp`): lays out the training grounds around you and saves them as
+  spawns. Ahead of you: a single-target Training Dummy (left) and a cleave pack of four (right). Behind you: a single
+  Healing Dummy (left) and a group of four (right). Stations stand `spacing` yards apart (default 30, 15 to 80), so
+  cleaves don't reach a neighbour's dummies; each dummy stands on the ground and faces the middle. Run it again to
+  move them (the old ones within 100 yd go first); `.trainingground remove` takes them away. Healing Dummies
+  (910992, 910993) are friendly, keep losing health (the single one steadily with a heavy hit every 12 sec, the
+  group in uneven bursts; never below 10%) and size themselves to whoever heals them (their maximum health, twice it
+  for the single one), so heals feel the same at any level.
 
 It needs two settings in `worldserver.conf` (set in the `.dist`, and by `docker-compose.yml`'s environment, which
 wins over an existing config; elsewhere by hand, and the server log says so at the first Hero login when missing):

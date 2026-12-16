@@ -63,3 +63,41 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position
 (@GUID + 29, @KEEPER, 530, 1, 1, -3962.41, -13924.75, 100.61, 5.23, 300, 'Keeper of the Ember, Ammen Vale'),
 (@GUID + 30, @DUMMY, 530, 1, 1, -3970.47, -13924.69, 100.61, 5.23, 300, 'Training Dummy, Ammen Vale'),
 (@GUID + 31, @DUMMY, 530, 1, 1, -3962.63, -13920.28, 100.61, 5.23, 300, 'Training Dummy, Ammen Vale');
+
+-- The training grounds (src/starter_zones.cpp, .trainingground): laid out by a GM where they stand and saved as
+-- spawns. 910990 and 910991 are the dummy above (its script) labelled by station; 910992 and 910993 are the healing
+-- dummy (npc_titan_healing_dummy): friendly to everyone (faction 35), no regeneration, always missing health.
+SET @LONE_DUMMY := 910990;
+SET @PACK_DUMMY := 910991;
+SET @LONE_HEAL := 910992;
+SET @GROUP_HEAL := 910993;
+
+DELETE FROM `creature_template` WHERE `entry` BETWEEN @LONE_DUMMY AND @GROUP_HEAL;
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
+    `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
+    `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
+    `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`,
+    `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`,
+    `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
+    `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
+    `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+(@LONE_DUMMY, 0, 0, 0, 0, 0, 'Training Dummy', 'Single Target', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 0, 0, 1,
+    2000, 2000, 1, 1, 1, 131072, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
+    1074003968, 'npc_titan_training_dummy', 0),
+(@PACK_DUMMY, 0, 0, 0, 0, 0, 'Training Dummy', 'Cleave Pack', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 0, 0, 1,
+    2000, 2000, 1, 1, 1, 131072, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
+    1074003968, 'npc_titan_training_dummy', 0),
+(@LONE_HEAL, 0, 0, 0, 0, 0, 'Healing Dummy', 'Single Heal', '', 0, 60, 60, 0, 35, 0, 1, 1, 1, 1, 20, 0, 0, 1,
+    2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 10, 1, 1, 0, 0, 0, 0, 0,
+    1074003968, 'npc_titan_healing_dummy', 0),
+(@GROUP_HEAL, 0, 0, 0, 0, 0, 'Healing Dummy', 'Group Heal', '', 0, 60, 60, 0, 35, 0, 1, 1, 1, 1, 20, 0, 0, 1,
+    2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 5, 1, 1, 0, 0, 0, 0, 0,
+    1074003968, 'npc_titan_healing_dummy', 0);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN @LONE_DUMMY AND @GROUP_HEAL;
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
+    `VerifiedBuild`) VALUES
+(@LONE_DUMMY, 0, 28047, 1, 1, 0),
+(@PACK_DUMMY, 0, 28047, 1, 1, 0),
+(@LONE_HEAL, 0, 28047, 1, 1, 0),
+(@GROUP_HEAL, 0, 28047, 1, 1, 0);

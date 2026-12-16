@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Training grounds in Northshire
+
+- **A training ground for every role.** Four stations, spread out so nobody cleaves anyone else's dummies: a
+  single-target Training Dummy, a cleave pack of four, and for healers a Healing Dummy and a group of four. Healing
+  Dummies keep losing health for you to mend (the single one takes a heavy hit every 12 sec) and size themselves to
+  you, so your heals feel the same at any level.
+
 ## 2026-12-16: Fel Barrage's Chaos Gaze works
 
 - **Fel Barrage's Chaos Gaze option now cuts Eye Beam's cooldown to 20 sec, as it says.** The server cut the

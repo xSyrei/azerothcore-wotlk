@@ -23,6 +23,11 @@
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "Chat.h"
+#include "CommandScript.h"
+#include "Map.h"
+#include <cmath>
+#include <list>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -84,6 +89,67 @@ struct npc_titan_training_dummy : NullCreatureAI
 
 private:
     std::unordered_map<ObjectGuid, Milliseconds> _combatTimer;
+};
+
+// The healing dummy (910992 one, 910993 a group of four; the training grounds, .trainingground): friendly to all, it
+// keeps losing health for a healer to mend. Its size follows whoever heals it (their own maximum health, twice it for
+// the lone one, a tank's), so a heal does as much to it at level 10 as at 60. The lone one bleeds steadily and takes
+// a heavy hit every 12 sec; the group's four lose health in uneven bursts. Never below 10%.
+struct npc_titan_healing_dummy : NullCreatureAI
+{
+    npc_titan_healing_dummy(Creature* creature) : NullCreatureAI(creature) { }
+
+    static constexpr uint32 LONE = 910992;
+    static constexpr float FLOOR_PCT = 10.0f;
+
+    bool Lone() const { return me->GetEntry() == LONE; }
+
+    void InitializeAI() override
+    {
+        me->SetRegeneratingHealth(false);
+        me->SetHealth(me->CountPctFromMaxHealth(50));
+    }
+
+    void HealReceived(Unit* healer, uint32& /*heal*/) override
+    {
+        Unit* owner = healer ? healer->GetCharmerOrOwnerOrSelf() : nullptr;
+        Player* player = owner ? owner->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        uint32 size = player->GetMaxHealth() * (Lone() ? 2 : 1);
+        if (!size || size == me->GetMaxHealth())
+            return;
+        float pct = me->GetHealthPct();
+        if (player->GetLevel() != me->GetLevel())
+            me->SetLevel(player->GetLevel());
+        me->SetCreateHealth(size);
+        me->SetMaxHealth(size);
+        me->SetHealth(std::max<uint32>(1, uint32(size * pct / 100.0f)));
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _tick += diff;
+        if (_tick < 1000)
+            return;
+        _tick -= 1000;
+        float loss = Lone() ? 3.0f : float(urand(0, 5));
+        if (Lone() && ++_beats >= 12)
+        {
+            _beats = 0;
+            loss += 20.0f;
+        }
+        uint32 floor = me->CountPctFromMaxHealth(FLOOR_PCT);
+        uint32 health = me->GetHealth();
+        if (health <= floor)
+            return;
+        uint32 cut = me->CountPctFromMaxHealth(loss);
+        me->SetHealth(health > floor + cut ? health - cut : floor);
+    }
+
+private:
+    uint32 _tick = 0;
+    uint32 _beats = 0;
 };
 
 // A mount from level 1: Apprentice Riding and the race's first mount (its trainer's), taught at login (and again a
@@ -166,7 +232,8 @@ public:
             for (auto const& [entry, info] : *sObjectMgr->GetCreatureTemplates())
             {
                 std::string const& script = sObjectMgr->GetScriptName(info.ScriptID);
-                if (script == "npc_training_dummy" || script == "npc_titan_training_dummy")
+                if (script == "npc_training_dummy" || script == "npc_titan_training_dummy"
+                    || script == "npc_titan_healing_dummy")
                     entries.insert(entry);
             }
             return entries;
@@ -182,9 +249,122 @@ public:
     }
 };
 
+// The training grounds (.trainingground [spacing]): four stations laid out around the GM, saved as spawns. Ahead, a
+// lone Training Dummy (left) and a cleave pack of four (right); behind, a lone Healing Dummy (left) and a group of
+// four (right). Stations stand `spacing` yards apart (30 by default, wider than any cleave or rune blast), so no one
+// hits a neighbour's dummies. Each faces the middle and stands on the ground. Run again to move it (the old layout
+// within 100 yd goes first); .trainingground remove takes it away.
+class titan_training_grounds_commands : public CommandScript
+{
+public:
+    titan_training_grounds_commands() : CommandScript("titan_training_grounds_commands") { }
+
+    static constexpr uint32 LONE_DUMMY = 910990, PACK_DUMMY = 910991, LONE_HEAL = 910992, GROUP_HEAL = 910993;
+    static constexpr float PACK_RADIUS = 2.5f, CLEAR_RANGE = 100.0f;
+
+    Acore::ChatCommands::ChatCommandTable GetCommands() const override
+    {
+        using namespace Acore::ChatCommands;
+        static ChatCommandTable groundsTable =
+        {
+            { "remove", HandleRemove, SEC_GAMEMASTER, Console::No },
+            { "", HandleBuild, SEC_GAMEMASTER, Console::No },
+        };
+        static ChatCommandTable commandTable =
+        {
+            { "trainingground", groundsTable },
+            { "traininggrounds", groundsTable },
+        };
+        return commandTable;
+    }
+
+    static uint32 Clear(Player* gm)
+    {
+        std::list<Creature*> found;
+        gm->GetCreatureListWithEntryInGrid(found, { LONE_DUMMY, PACK_DUMMY, LONE_HEAL, GROUP_HEAL }, CLEAR_RANGE);
+        for (Creature* creature : found)
+        {
+            creature->CombatStop();
+            creature->DeleteFromDB();
+            creature->AddObjectToRemoveList();
+        }
+        return uint32(found.size());
+    }
+
+    // A spawn `forward` yards ahead of the GM and `left` yards to their left, on the ground, facing the middle.
+    static bool Place(Player* gm, uint32 entry, float forward, float left)
+    {
+        Map* map = gm->GetMap();
+        float o = gm->GetOrientation();
+        float x = gm->GetPositionX() + forward * std::cos(o) - left * std::sin(o);
+        float y = gm->GetPositionY() + forward * std::sin(o) + left * std::cos(o);
+        float z = map->GetHeight(gm->GetPhaseMask(), x, y, gm->GetPositionZ() + 10.0f, true, 50.0f);
+        if (z <= INVALID_HEIGHT)
+            z = gm->GetPositionZ();
+        float facing = Position::NormalizeOrientation(std::atan2(gm->GetPositionY() - y, gm->GetPositionX() - x));
+
+        Creature* creature = new Creature();
+        if (!creature->Create(map->GenerateLowGuid<HighGuid::Unit>(), map, gm->GetPhaseMaskForSpawn(), entry, 0, x, y,
+                z, facing))
+        {
+            delete creature;
+            return false;
+        }
+        creature->SaveToDB(map->GetId(), (1 << map->GetSpawnMode()), gm->GetPhaseMaskForSpawn());
+        ObjectGuid::LowType spawnId = creature->GetSpawnId();
+        creature->CleanupsBeforeDelete();
+        delete creature;
+        creature = new Creature();
+        if (!creature->LoadCreatureFromDB(spawnId, map, true, true))
+        {
+            delete creature;
+            return false;
+        }
+        sObjectMgr->AddCreatureToGrid(spawnId, sObjectMgr->GetCreatureData(spawnId));
+        return true;
+    }
+
+    // Four in a diamond around a station's middle, PACK_RADIUS yards out: all inside one cleave.
+    static uint32 PlacePack(Player* gm, uint32 entry, float forward, float left)
+    {
+        static float const OFFSETS[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+        uint32 placed = 0;
+        for (auto const& offset : OFFSETS)
+            placed += Place(gm, entry, forward + offset[0] * PACK_RADIUS, left + offset[1] * PACK_RADIUS) ? 1 : 0;
+        return placed;
+    }
+
+    static bool HandleBuild(ChatHandler* handler, Optional<float> spacing)
+    {
+        Player* gm = handler->GetSession()->GetPlayer();
+        if (gm->GetTransport())
+        {
+            handler->SendErrorMessage("Step off the transport first.");
+            return false;
+        }
+        float half = std::clamp(spacing.value_or(30.0f), 15.0f, 80.0f) / 2.0f;
+        uint32 removed = Clear(gm);
+        uint32 placed = (Place(gm, LONE_DUMMY, half, half) ? 1 : 0) + PlacePack(gm, PACK_DUMMY, half, -half)
+            + (Place(gm, LONE_HEAL, -half, half) ? 1 : 0) + PlacePack(gm, GROUP_HEAL, -half, -half);
+        handler->PSendSysMessage("Training grounds laid out around you: {} dummies placed ({} yd between stations),"
+            " {} old ones removed. Ahead: single target (left), cleave pack (right). Behind: single heal (left),"
+            " group heal (right).", placed, uint32(half * 2.0f), removed);
+        return true;
+    }
+
+    static bool HandleRemove(ChatHandler* handler)
+    {
+        uint32 removed = Clear(handler->GetSession()->GetPlayer());
+        handler->PSendSysMessage("Training grounds removed: {} dummies within {} yd.", removed, uint32(CLEAR_RANGE));
+        return true;
+    }
+};
+
 void AddSC_starter_zones()
 {
     RegisterCreatureAI(npc_titan_training_dummy);
+    RegisterCreatureAI(npc_titan_healing_dummy);
+    new titan_training_grounds_commands();
     new titan_starter_mount();
     new titan_training_dummy_anchor();
 }
