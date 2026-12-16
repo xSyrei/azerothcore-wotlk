@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Titan's Grip takes polearms
+
+- **Titan's Grip now lets you wield polearms,** in either hand, alongside another two-handed axe, mace, sword or
+  polearm. Staves and fishing poles still can't be paired.
+
 ## 2026-12-16: Rune effects no longer apply your poisons
 
 - **Runes' own hits no longer apply your weapon poisons or weapon enchants.** Fel Tempest's storms, rune echoes,

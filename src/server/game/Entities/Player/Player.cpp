@@ -12853,7 +12853,7 @@ void Player::AutoUnequipOffhandIfNeed(bool force /*= false*/)
     // unequip offhand weapon if player main hand weapon is a polearm or staff or fishing pole
     if (Item* mhWeapon = GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND))
         if (ItemTemplate const* mhWeaponProto = mhWeapon->GetTemplate())
-            if (mhWeaponProto->SubClass == ITEM_SUBCLASS_WEAPON_POLEARM ||
+            if ((mhWeaponProto->SubClass == ITEM_SUBCLASS_WEAPON_POLEARM && !CanTitanGrip()) ||
                 mhWeaponProto->SubClass == ITEM_SUBCLASS_WEAPON_STAFF ||
                 mhWeaponProto->SubClass == ITEM_SUBCLASS_WEAPON_FISHING_POLE)
                 force = true;
