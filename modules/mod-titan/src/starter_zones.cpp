@@ -254,7 +254,8 @@ public:
 // lone Training Dummy (left) and a cleave pack of four (right); behind, a lone Healing Dummy (left) and a group of
 // four (right). Stations stand `spacing` yards apart (30 by default, wider than any cleave or rune blast), so no one
 // hits a neighbour's dummies. Each faces the middle and stands on the ground. Run again to move it (the old layout
-// within 100 yd goes first); .trainingground remove takes it away.
+// within 100 yd goes first, but not the props placed by hand); .trainingground remove takes it all away, the props
+// (gameobjects 911870-911899) too.
 //
 // Within 60 yd of the Northshire drill yard (the abbey lawn south of Silas Darkmoon and the Keeper of the Ember,
 // levelled for it by the client patch's map tile, client-patch/build_northshire_yard.py) the layout ignores where the
@@ -280,6 +281,8 @@ public:
         GREEN_RIM, BRAZIER, WARRIOR_BANNER, HOLY_BANNER, WEAPON_RACK, ARCHERY_TARGET, FIRST_AID, LAMPPOST,
         GRIFFON_BANNER, RUG, HAYSTACK, CRATE, BENCH,
         DECOR_FIRST = GOLD_CIRCLE, DECOR_LAST = BENCH,
+        // Props for placing by hand (.gobject add): fences, wooden dummies, hay, targets, tents, wagons, camp gear.
+        PROP_FIRST = 911870, PROP_LAST = 911899,
     };
     static constexpr float LONE_SIZE = 4.0f, PACK_SIZE = 6.0f;   // the circles' radius (their templates' size)
 
@@ -310,7 +313,9 @@ public:
         return commandTable;
     }
 
-    static uint32 Clear(Player* gm)
+    // The layout within CLEAR_RANGE of the GM: its dummies (placed by hand too) and its decoration, and with
+    // `props` the hand-placed props as well.
+    static uint32 Clear(Player* gm, bool props)
     {
         std::list<Creature*> found;
         gm->GetCreatureListWithEntryInGrid(found, { LONE_DUMMY, PACK_DUMMY, LONE_HEAL, GROUP_HEAL }, CLEAR_RANGE);
@@ -321,7 +326,7 @@ public:
             creature->AddObjectToRemoveList();
         }
         std::vector<uint32> decor;
-        for (uint32 entry = DECOR_FIRST; entry <= DECOR_LAST; ++entry)
+        for (uint32 entry = DECOR_FIRST; entry <= (props ? uint32(PROP_LAST) : uint32(DECOR_LAST)); ++entry)
             decor.push_back(entry);
         std::list<GameObject*> objects;
         gm->GetGameObjectListWithEntryInGrid(objects, decor, CLEAR_RANGE);
@@ -475,7 +480,7 @@ public:
         float ahead = yard ? YARD_HALF_AHEAD : half, side = yard ? YARD_HALF_SIDE : half;
         Origin origin = yard ? Origin{ YARD_X, YARD_Y, YARD_Z, float(M_PI), true }
             : Origin{ gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(), gm->GetOrientation(), false };
-        uint32 removed = Clear(gm);
+        uint32 removed = Clear(gm, false);
         uint32 placed = (Place(gm, origin, LONE_DUMMY, ahead, side) ? 1 : 0)
             + PlacePack(gm, origin, PACK_DUMMY, ahead, -side) + (Place(gm, origin, LONE_HEAL, -ahead, side) ? 1 : 0)
             + PlacePack(gm, origin, GROUP_HEAL, -ahead, -side);
@@ -493,7 +498,7 @@ public:
 
     static bool HandleRemove(ChatHandler* handler)
     {
-        uint32 removed = Clear(handler->GetSession()->GetPlayer());
+        uint32 removed = Clear(handler->GetSession()->GetPlayer(), true);
         handler->PSendSysMessage("Training grounds removed: {} pieces within {} yd.", removed, uint32(CLEAR_RANGE));
         return true;
     }

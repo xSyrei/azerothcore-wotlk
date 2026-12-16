@@ -105,8 +105,10 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 -- The training grounds' decoration (src/starter_zones.cpp Dress/DressYard): plain objects (type 5), unselectable
 -- (flags 16). The station circles are the client patch's Firepit decals (patch_creatures GAMEOBJECTS: a runic circle
 -- and its rim, a yard of radius, so `size` is the radius): gold (soak, 9813/9734), red (danger, 9797/9702), green
--- (toxic, 11172/11164). The rest are the game's own Stormwind doodads.
-DELETE FROM `gameobject_template` WHERE `entry` BETWEEN 911850 AND 911869;
+-- (toxic, 11172/11164). The rest are the game's own Stormwind doodads. 911850-911869 are the layout's own;
+-- 911870-911899 are props for placing by hand (.gobject add): fences, dummies, hay, targets, tents, wagons, camp gear.
+-- .trainingground remove takes away all of them within 100 yd; .trainingground (again) only its own layout.
+DELETE FROM `gameobject_template` WHERE `entry` BETWEEN 911850 AND 911899;
 INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`,
     `size`, `ScriptName`, `VerifiedBuild`) VALUES
 (911850, 5, 9813, 'Training Grounds: gold runic circle', '', '', '', 4.0, '', 0),
@@ -128,8 +130,38 @@ INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconNa
 (911866, 5, 159, 'Stormwind Rug', '', '', '', 1.5, '', 0),
 (911867, 5, 251, 'Haystack', '', '', '', 1.0, '', 0),
 (911868, 5, 31, 'Stormwind Crate', '', '', '', 1.0, '', 0),
-(911869, 5, 622, 'Stormwind Bench', '', '', '', 1.0, '', 0);
-DELETE FROM `gameobject_template_addon` WHERE `entry` BETWEEN 911850 AND 911869;
+(911869, 5, 622, 'Stormwind Bench', '', '', '', 1.0, '', 0),
+(911870, 5, 6151, 'Elwynn Wood Fence', '', '', '', 1.0, '', 0),
+(911871, 5, 6150, 'Elwynn Simple Fence', '', '', '', 1.0, '', 0),
+(911872, 5, 8024, 'Westfall Fence Post', '', '', '', 1.0, '', 0),
+(911873, 5, 8699, 'Wooden Fence Post', '', '', '', 1.0, '', 0),
+(911874, 5, 134, 'Rock Wall Rubble', '', '', '', 1.0, '', 0),
+(911875, 5, 518, 'Stormwind Wooden Dummy', '', '', '', 1.0, '', 0),
+(911876, 5, 5171, 'Wooden Training Dummy', '', '', '', 1.0, '', 0),
+(911877, 5, 6133, 'Westfall Haystack', '', '', '', 1.0, '', 0),
+(911878, 5, 9420, 'Dark Hay Pile', '', '', '', 1.0, '', 0),
+(911879, 5, 9422, 'Hay Pile', '', '', '', 1.0, '', 0),
+(911880, 5, 7046, 'Shooting Target', '', '', '', 1.0, '', 0),
+(911881, 5, 395, 'Straw Archery Target', '', '', '', 1.0, '', 0),
+(911882, 5, 8038, 'Westfall Scarecrow', '', '', '', 1.0, '', 0),
+(911883, 5, 7194, 'Stormwind Tent', '', '', '', 1.0, '', 0),
+(911884, 5, 7195, 'Large Stormwind Tent', '', '', '', 1.0, '', 0),
+(911885, 5, 8698, 'Alliance Field Tent', '', '', '', 1.0, '', 0),
+(911886, 5, 8029, 'Hay Wagon', '', '', '', 1.0, '', 0),
+(911887, 5, 3678, 'Westfall Wagon', '', '', '', 1.0, '', 0),
+(911888, 5, 192, 'Campfire', '', '', '', 1.0, '', 0),
+(911889, 5, 32, 'Barrel', '', '', '', 1.0, '', 0),
+(911890, 5, 1727, 'Beer Keg', '', '', '', 1.0, '', 0),
+(911891, 5, 199, 'Firewood Pile', '', '', '', 1.0, '', 0),
+(911892, 5, 166, 'Anvil', '', '', '', 1.0, '', 0),
+(911893, 5, 7209, 'Round Table', '', '', '', 1.0, '', 0),
+(911894, 5, 603, 'Inn Bench', '', '', '', 1.0, '', 0),
+(911895, 5, 625, 'Flagpole', '', '', '', 1.0, '', 0),
+(911896, 5, 2430, 'Tall Torch', '', '', '', 1.0, '', 0),
+(911897, 5, 194, 'Magic Brazier', '', '', '', 1.0, '', 0),
+(911898, 5, 58, 'Battle Shield', '', '', '', 1.0, '', 0),
+(911899, 5, 2350, 'Supply Crate', '', '', '', 1.0, '', 0);
+DELETE FROM `gameobject_template_addon` WHERE `entry` BETWEEN 911850 AND 911899;
 INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`, `maxgold`) VALUES
 (911850, 0, 16, 0, 0),
 (911851, 0, 16, 0, 0),
@@ -150,4 +182,34 @@ INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`,
 (911866, 0, 16, 0, 0),
 (911867, 0, 16, 0, 0),
 (911868, 0, 16, 0, 0),
-(911869, 0, 16, 0, 0);
+(911869, 0, 16, 0, 0),
+(911870, 0, 16, 0, 0),
+(911871, 0, 16, 0, 0),
+(911872, 0, 16, 0, 0),
+(911873, 0, 16, 0, 0),
+(911874, 0, 16, 0, 0),
+(911875, 0, 16, 0, 0),
+(911876, 0, 16, 0, 0),
+(911877, 0, 16, 0, 0),
+(911878, 0, 16, 0, 0),
+(911879, 0, 16, 0, 0),
+(911880, 0, 16, 0, 0),
+(911881, 0, 16, 0, 0),
+(911882, 0, 16, 0, 0),
+(911883, 0, 16, 0, 0),
+(911884, 0, 16, 0, 0),
+(911885, 0, 16, 0, 0),
+(911886, 0, 16, 0, 0),
+(911887, 0, 16, 0, 0),
+(911888, 0, 16, 0, 0),
+(911889, 0, 16, 0, 0),
+(911890, 0, 16, 0, 0),
+(911891, 0, 16, 0, 0),
+(911892, 0, 16, 0, 0),
+(911893, 0, 16, 0, 0),
+(911894, 0, 16, 0, 0),
+(911895, 0, 16, 0, 0),
+(911896, 0, 16, 0, 0),
+(911897, 0, 16, 0, 0),
+(911898, 0, 16, 0, 0),
+(911899, 0, 16, 0, 0);

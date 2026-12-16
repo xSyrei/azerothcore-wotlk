@@ -258,6 +258,14 @@ protocol in the files).
   (the Firepit's decals: gold single target, red cleave pack, green healing), with a banner behind it (warrior's or
   holy) between two braziers and props at its sides (weapon racks, an archery target, hay, first aid crates,
   benches); a Stormwind rug and griffon banner mark the middle and four lampposts light it at night.
+  **Props for placing by hand** (`.gobject add <entry>`, gameobjects 911870-911899, the game's own models):
+  fences 911870 (Elwynn wood fence), 911871 (simple fence), 911872 (Westfall post), 911873 (wooden post), 911874
+  (rock wall rubble); wooden dummies 911875-911876; hay 911877-911879; targets 911880 (shooting), 911881 (straw);
+  911882 scarecrow; tents 911883-911885; wagons 911886 (hay), 911887 (Westfall); camp 911888 campfire, 911889 barrel,
+  911890 beer keg, 911891 firewood, 911892 anvil, 911893 round table, 911894 inn bench, 911895 flagpole, 911896 tall
+  torch, 911897 magic brazier, 911898 battle shield, 911899 supply crate. `.trainingground remove` takes them away
+  with the rest (within 100 yd); running `.trainingground` again leaves them. Hittable dummies placed by hand
+  (`.npc add` 910990-910993) count as the layout's and go with a rebuild.
   **The Northshire drill yard:** within 60 yd of (-8975, -146) on the abbey lawn, south of Silas Darkmoon and the
   Keeper of the Ember, the command ignores where you stand and spacing: it fills the yard the client patch levelled
   for it (28 yd between stations north to south, 22 east to west, at height 82.5; damage stations at the south end,
