@@ -4381,6 +4381,9 @@ for _spell in BATCH2_SPELLS:
         _spell['set'] = {**_spell['set'], 'Speed': 30.0}
     if 94540 <= _id <= 94557:                       # the weapon's glow: its school, its strength
         _spell['visual'] = 'BladeGlow%d' % (_id - 94540)
+    if _id == 94402:                                # Chaos Gaze: Eye Beam (DH family 14, flag 0x40) 10 sec sooner,
+        _spell['effects'] = {1: {**aura(AURA_ADD_FLAT_MODIFIER_, -10000, SPELLMOD_COOLDOWN), 'Mask': 0x40}}
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': 14}    # a modifier, so the client's button agrees
     if _id == 94406:                                # a stack a glaive (Ricochet Glaives 5)
         _spell['set'] = {**_spell['set'], 'StackAmount': 5}
     if _id == 94383:

@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Fel Barrage's Chaos Gaze works
+
+- **Fel Barrage's Chaos Gaze option now cuts Eye Beam's cooldown to 20 sec, as it says.** The server cut the
+  cooldown, but your action bar kept the full 30 sec and wouldn't let you cast it sooner. The cut is now part of the
+  option itself, so the button is ready at 20 sec. Needs the new client patch.
+
 ## 2026-12-16: Onyxia's bait pads stand out
 
 - **Onyxia's Deep Breath bait pads are easy to spot.** A lit clutch's pad now shows a swirling violet and cyan vortex

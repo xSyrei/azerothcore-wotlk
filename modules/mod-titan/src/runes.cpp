@@ -2588,7 +2588,7 @@ namespace
     // Rush the bolts 30% more for 5 sec), Burning Gaze (Eye Beam's enemies take 20% more from them for 8 sec).
     constexpr uint8 RICOCHET_GLAIVES_MOST = 5, VENGEFUL_GLAIVES = 2;
     constexpr uint32 LINGERING_GLAIVE_MS = 10000, DEMONIC_BOLT_MS = 500, LASTING_OVERCHARGE_MS = 2000;
-    constexpr int32 LEGION_CUT_MS = 6500, CHAOS_GAZE_CUT_MS = 10000;
+    constexpr int32 LEGION_CUT_MS = 6500;
     constexpr float BOMBARDMENT_SHARE = 0.75f, SEARING_BOLTS_SHARE = 0.25f, FOCUSED_FIRE_MORE = 1.3f;
     constexpr float VOLATILE_GLAIVE_AP = 0.15f, VOLATILE_RANGE = 8.0f, SEARING_GAZE_AP = 0.08f;
     constexpr float FEL_MOMENTUM_MORE = 1.3f;
@@ -29056,8 +29056,7 @@ class spell_titan_rune_fel_barrage : public SpellScript
             case SPELL_EYE_BEAM:
                 FelOvercharge(player, EYE_BEAM_MS
                     + (HasBarrageMarker(player, MOD_LASTING_OVERCHARGE) ? LASTING_OVERCHARGE_MS : 0));
-                if (HasBarrageMarker(player, MOD_CHAOS_GAZE))
-                    CutCooldownSoon(player, SPELL_EYE_BEAM, CHAOS_GAZE_CUT_MS);
+                // Chaos Gaze's 10 sec off Eye Beam is the marker's own cooldown modifier (the client's button too).
                 break;
             case SPELL_FEL_BARRAGE:
                 if (HasBarrageMarker(player, MOD_BARRAGE_GLAIVES))
