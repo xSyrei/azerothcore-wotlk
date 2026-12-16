@@ -3346,7 +3346,7 @@ namespace
     // oldest fades). Every second a storm whirls to another enemy within 10 yards of it (those it has not struck
     // first) and strikes every enemy within 5 yards for 13% of attack power as Fire, 20% more for each different
     // enemy it has struck or each strike it has landed, whichever is more (5 at most: a lone enemy grows it too).
-    constexpr float FEL_STORM_AP = 0.13f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
+    constexpr float FEL_STORM_AP = 0.0975f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
     constexpr float STORM_REACH = 5.0f, GREATER_STORM_REACH = 7.0f, STORM_WHIRL_RANGE = 10.0f, STORM_SCALE = 0.6f;
     constexpr float GREATER_STORM_SCALE = 0.9f;
     constexpr uint8 STORM_GROW_MOST = 5;
@@ -23635,7 +23635,7 @@ namespace
         body->GetMotionMaster()->MovePoint(0, next->GetPositionX(), next->GetPositionY(), next->GetPositionZ());
     }
 
-    // The storm strikes every enemy in its reach: 13% of attack power as Fire, 20% more for each different enemy
+    // The storm strikes every enemy in its reach: 9.75% of attack power as Fire, 20% more for each different enemy
     // it has struck or each strike it has landed, whichever is more (5 at most), the Greater 50% more, the Fire
     // bonuses in it; Raging Winds, Gathering Storm, Fel Brand, Searing Winds, Dancing Tempest.
     void FelTempestStrike(Player* player, State::FelStorm& storm)

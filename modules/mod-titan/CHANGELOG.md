@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Fel Storm toned down
+
+- **Fel Tempest's Fel Storms deal 25% less damage:** each strike is now 9.75% of attack power (was 13%). They were
+  out-damaging everything else a Demon Hunter does.
+
 ## 2026-12-16: The Northshire drill yard
 
 - **Northshire Abbey's lawn, south of Silas Darkmoon and the Keeper of the Ember, is levelled into a drill yard**

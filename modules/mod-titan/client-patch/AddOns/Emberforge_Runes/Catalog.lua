@@ -4750,7 +4750,7 @@ EmberforgeRunesCatalog = {
       core = "Blade Dance spins up a Fel Storm where you stand, lasting 6 sec. Eye Beam opens a Greater Fel Storm " ..
           "at its target, lasting 12 sec, that deals 50% more and reaches farther. Up to 3 storms can be up at a " ..
           "time; a new one makes the oldest fade. Every second, each storm strikes every enemy within 5 yards of it " ..
-          "(7 for a Greater storm) for 13% of your attack power as Fire damage, then moves to another enemy within " ..
+          "(7 for a Greater storm) for 9.75% of your attack power as Fire damage, then moves to another enemy within " ..
           "10 yards, picking enemies it has not hit yet first. A storm deals 20% more for each different enemy it " ..
           "has hit or each time it has struck, whichever is more, up to 5 (100% more): even a lone enemy builds it.",
       loop = "Blade Dance and Eye Beam on cooldown to raise storms; Chaos Strike in between.",
