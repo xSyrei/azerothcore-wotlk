@@ -2,6 +2,17 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Release at the dungeon entrance, no more dungeon keys
+
+- **Releasing your spirit in a dungeon brings you back to life at its entrance**, inside, at full health and mana:
+  no ghost run from the graveyard outside. Raids and the Firepit are unchanged.
+- **Dungeon doors no longer need keys.** Scholomance's Skeleton Key, Stratholme's Key to the City, Blackrock Depths'
+  Shadowforge Key, Dire Maul's Crescent Key, the Scarlet Key, Gnomeregan's Workshop Key, and the Shadow Labyrinth,
+  Arcatraz and Shattered Halls keys. Most of these doors now start open. The few whose opening starts an event
+  (Uldaman's Keystone, the Shadowforge Lock, Stratholme's Gauntlet and Service Entrance gates, the Gordok doors in
+  Dire Maul, the Scarlet Chapel Door) open with a click. If one of those still asks for a key, delete your WoW
+  folder's **Cache** folder.
+
 ## 2026-12-16: Dungeon BoEs return, Equip bonuses scale
 
 - **Dungeon BoEs are back.** The greens, blues and purples that bind when equipped drop in dungeons again as

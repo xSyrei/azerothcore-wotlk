@@ -1439,6 +1439,15 @@ replaced mod-autobalance):
   items drop as their level 60 copies of a second block (1200000 on, two an item): item level 95 with the item's own
   quality in a normal dungeon (and from a heroic one's trash), item level 120 and Epic from a heroic boss. Levels 1-59
   keep level + 20 (the old level 60 copies, item level 80, stay as they are).
+- **Releasing in a dungeon** (`src/dungeon_release.cpp`): a Hero who releases their spirit in a 5-player dungeon
+  (normal or heroic) comes back to life at its entrance, inside (its entrance area trigger's target), at full health
+  and mana; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
+- **No dungeon keys** (`titan_dungeon_keys.sql`): the doors that asked for a key (Scholomance's Skeleton Key,
+  Stratholme's Key to the City, Blackrock Depths' Shadowforge and Grim Guzzler keys, Dire Maul's Crescent Key, The
+  Scarlet Key, Gnomeregan's Workshop Key, the Burning Crusade's Shadow Labyrinth, Arcatraz and Shattered Halls keys)
+  need none: plain ones start open, those whose opening runs an event (Uldaman's Keystone, the Shadowforge Lock,
+  Stratholme's Gauntlet and Service Entrance gates, Dire Maul's Gordok doors, the Scarlet Chapel Door) open with a
+  click. A client with the old lock in its cache (Cache/WDB) still asks for the key on those until it is cleared.
 - **Dungeon BoEs** (`src/dungeon_loot.cpp`, `DungeonGear::BOES`, `tools/scaling/dungeon_gear.py`): the world's
   uncommon to epic gear that binds when equipped and drops in dungeons (4,359 items) drops there again as itself, at
   the party's level (a fourth block, 1300000 on, 60 entries an item): an uncommon's every 5 levels from 5 at level
