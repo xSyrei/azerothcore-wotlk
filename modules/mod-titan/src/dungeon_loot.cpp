@@ -68,7 +68,7 @@ namespace
     constexpr int32 DUNGEON_ITEM_LEVELS = 15;       // what a dungeon's own item is worth over that
     // A dungeon BoE's over the level's item level by its quality (uncommon, rare, epic), and at level 60.
     constexpr int32 BOE_ITEM_LEVELS[] = { 10, 20, 35 };
-    constexpr uint32 BOE_CAP_ITEM_LEVELS[] = { 85, 95, 120 };
+    constexpr uint32 BOE_CAP_ITEM_LEVELS[] = { 85, 95, 110 };
     // Leveling Scaled gear's suffix group (tools/scaling/scaled_gear.py SUFFIX_GROUP): a random property's copy's.
     constexpr uint32 SCALED_SUFFIX_GROUP = 9110;
 

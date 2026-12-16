@@ -17,7 +17,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 - **Dungeon BoEs are back.** The greens, blues and purples that bind when equipped drop in dungeons again as
   themselves, scaled to the party's level and tagged **Dungeon Scaled**: greens every 5 levels, blues and purples at
-  every level. Purples are the best gear you can find at your level (item level 120 at 60, blues 95, greens 85).
+  every level. Purples are the best gear you can find while leveling. At 60 they are item level 110, a step above
+  normal dungeon gear (95) and below heroic boss gear (120); blues are 95, greens 85.
   Classic greens' "of the Bear"-style stats now scale with them too.
 - **Dungeon gear's green "Equip:" bonuses now scale.** Spell power, attack power, mana per 5 sec, ratings, block value
   and the like follow the item's level like its other stats. Before, a dungeon piece scaled down to a low level kept

@@ -1452,8 +1452,9 @@ replaced mod-autobalance):
   uncommon to epic gear that binds when equipped and drops in dungeons (4,359 items) drops there again as itself, at
   the party's level (a fourth block, 1300000 on, 60 entries an item): an uncommon's every 5 levels from 5 at level
   + 15 (under level 5 as any world piece), a rare's every level at level + 25, an epic's at level + 40 with an epic's
-  budget (above anything else at its level); at 60 item level 85, 95 and 120. A Classic green's random property
-  (fixed amounts) becomes a Leveling Scaled suffix of its kind on the copy. They were Leveling Scaled pieces 30% of
+  budget (above anything else at its level); at 60 item level 85, 95 and 110 (over a normal dungeon's 95, under a
+  heroic boss's 120). A Classic green's random property (fixed amounts) becomes a Leveling Scaled suffix of its kind
+  on the copy. They were Leveling Scaled pieces 30% of
   the time and gone otherwise. Tagged **Dungeon Scaled** under the item name (`Emberforge_Resources`), as are the
   dungeons' own copies.
 - **Equip lines scale** (`EquipStats` in `src/dungeon_loot.cpp`): every Dungeon Scaled copy's steady "Equip:" spells
