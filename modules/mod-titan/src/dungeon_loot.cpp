@@ -30,6 +30,8 @@
 #include "Player.h"
 #include "Random.h"
 #include "ScriptMgr.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include <algorithm>
 #include <cmath>
 #include <unordered_map>
@@ -51,11 +53,24 @@
 // - at level 60 a dungeon's own items drop as their level 60 copies of a second block (DungeonGear::CAP_FIRST): item
 //   level NORMAL_CAP_ITEM_LEVEL (95) in a normal dungeon, and from a heroic dungeon's boss HEROIC_ITEM_LEVEL (120),
 //   always Epic (its trash still the normal ones). A heroic copy upgrades with Emblems of Heroism (heroic_upgrades.cpp)
-//   to a third block's copies, UPGRADE_ITEM_LEVELS item levels a rank.
+//   to a third block's copies, UPGRADE_ITEM_LEVELS item levels a rank;
+// - the world's BoEs that drop in dungeons (the greens, blues and purples: DungeonGear::BOES) drop as their copy at
+//   that level, a fourth block's: an uncommon's at BOE_ITEM_LEVELS[0] over the level's item level (every
+//   GREEN_STEP levels: the step's at or under the level; under the first step, as any world piece), a rare's
+//   BOE_ITEM_LEVELS[1], an epic's BOE_ITEM_LEVELS[2] and Epic's budget, better than anything else at its level. At
+//   level 60 their own item levels (BOE_CAP_ITEM_LEVELS). A random property (a Classic green's "of the Bear": fixed
+//   amounts) becomes a Leveling Scaled suffix of its kind, scaled by the copy's item level.
+// Every copy's steady "Equip:" spells (spell power, attack power, mana per 5 sec, a rating, block value, ...: fixed
+// amounts that never followed the item level) become the stats they give (EquipStats), scaled with the rest.
 namespace
 {
     constexpr int32 LEVEL_ITEM_LEVEL = 5;           // a level's own item level over it (tools/scaling/scaled_gear.py)
     constexpr int32 DUNGEON_ITEM_LEVELS = 15;       // what a dungeon's own item is worth over that
+    // A dungeon BoE's over the level's item level by its quality (uncommon, rare, epic), and at level 60.
+    constexpr int32 BOE_ITEM_LEVELS[] = { 10, 20, 35 };
+    constexpr uint32 BOE_CAP_ITEM_LEVELS[] = { 85, 95, 120 };
+    // Leveling Scaled gear's suffix group (tools/scaling/scaled_gear.py SUFFIX_GROUP): a random property's copy's.
+    constexpr uint32 SCALED_SUFFIX_GROUP = 9110;
 
     // What a piece is, for the match: the slot (a robe is a chest) and, for armor, its type; for a weapon, its kind
     // (a crossbow is a bow). Cloaks, necks, rings, trinkets and off-hands match whatever their type. 0: no match.
@@ -115,6 +130,43 @@ namespace
         return index;
     }
 
+    // The dungeons' BoEs: each listed item's index (its copies' entries).
+    std::unordered_map<uint32, uint32> const& BoeIndex()
+    {
+        static std::unordered_map<uint32, uint32> const index = []
+        {
+            std::unordered_map<uint32, uint32> items;
+            for (uint32 i = 0; i < std::size(DungeonGear::BOES); ++i)
+                items.emplace(DungeonGear::BOES[i], i);
+            return items;
+        }();
+        return index;
+    }
+
+    // A dungeon BoE's copy for the level (an uncommon's: the step's at or under it), 0 if none (an uncommon under
+    // the first step); and its item level.
+    uint32 BoeLevel(uint32 quality, uint32 level)
+    {
+        level = std::min<uint32>(level, DungeonGear::LEVELS);
+        if (quality <= ITEM_QUALITY_UNCOMMON)
+            return level - level % DungeonGear::GREEN_STEP;
+        return level;
+    }
+
+    uint32 BoeItemLevel(uint32 quality, uint32 level)
+    {
+        uint32 const rank = std::clamp<uint32>(quality, ITEM_QUALITY_UNCOMMON, ITEM_QUALITY_EPIC)
+            - ITEM_QUALITY_UNCOMMON;
+        if (level >= DungeonGear::LEVELS)
+            return BOE_CAP_ITEM_LEVELS[rank];
+        return uint32(int32(level) + LEVEL_ITEM_LEVEL + BOE_ITEM_LEVELS[rank]);
+    }
+
+    uint32 BoeEntry(uint32 index, uint32 level)
+    {
+        return level ? DungeonGear::BOE_FIRST + index * DungeonGear::LEVELS + level - 1 : 0;
+    }
+
     // A quality's stat budget at an item level (RandPropPoints.dbc, the head and chest's: every slot's is the same
     // share of it).
     float Budget(uint32 itemLevel, uint32 quality)
@@ -138,12 +190,147 @@ namespace
         return value > 0 ? std::max(1, scaled) : std::min(-1, scaled);
     }
 
+    // The item stat a rating aura's ratings (SPELL_AURA_MOD_RATING's mask of CombatRating) are, 0 if none: one
+    // rating its own, a few of a kind (hit, crit, haste, resilience) the kind's.
+    uint32 RatingStat(uint32 mask)
+    {
+        auto within = [mask](uint32 first, uint32 last)
+        {
+            uint32 const kind = ((1u << (last + 1)) - 1) & ~((1u << first) - 1);
+            return mask && !(mask & ~kind);
+        };
+        for (uint32 rating = CR_DEFENSE_SKILL; rating <= CR_CRIT_SPELL; ++rating)
+            if (mask == 1u << rating)
+                return ITEM_MOD_DEFENSE_SKILL_RATING + rating - CR_DEFENSE_SKILL;
+        if (within(CR_HIT_MELEE, CR_HIT_SPELL))
+            return ITEM_MOD_HIT_RATING;
+        if (within(CR_CRIT_MELEE, CR_CRIT_SPELL))
+            return ITEM_MOD_CRIT_RATING;
+        if (within(CR_HIT_TAKEN_MELEE, CR_CRIT_TAKEN_SPELL))
+            return ITEM_MOD_RESILIENCE_RATING;
+        if (within(CR_HASTE_MELEE, CR_HASTE_SPELL))
+            return ITEM_MOD_HASTE_RATING;
+        if (mask == 1u << CR_EXPERTISE)
+            return ITEM_MOD_EXPERTISE_RATING;
+        if (mask == 1u << CR_ARMOR_PENETRATION)
+            return ITEM_MOD_ARMOR_PENETRATION_RATING;
+        return 0;
+    }
+
+    // An on-equip spell's steady stats as item stats (type, amount), empty if it is anything else (a proc, a
+    // school's damage, a resistance to a mechanic...). Spell power: its damage or healing, the higher; attack power:
+    // melee and ranged alike as the stat gives (ranged alone: ranged attack power).
+    std::vector<std::pair<uint32, int32>> EquipStatsOf(uint32 spellId)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+        if (!info)
+            return {};
+        int32 damage = 0, healing = 0, melee = 0, ranged = 0;
+        std::vector<std::pair<uint32, int32>> stats;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.Effect)
+                continue;
+            if (effect.Effect != SPELL_EFFECT_APPLY_AURA)
+                return {};
+            int32 const amount = effect.BasePoints + 1;
+            switch (effect.ApplyAuraName)
+            {
+                case SPELL_AURA_MOD_DAMAGE_DONE:
+                    if ((effect.MiscValue & SPELL_SCHOOL_MASK_MAGIC) != SPELL_SCHOOL_MASK_MAGIC)
+                        return {};
+                    damage = amount;
+                    break;
+                case SPELL_AURA_MOD_HEALING_DONE:
+                    healing = amount;
+                    break;
+                case SPELL_AURA_MOD_ATTACK_POWER:
+                    melee = amount;
+                    break;
+                case SPELL_AURA_MOD_RANGED_ATTACK_POWER:
+                    ranged = amount;
+                    break;
+                case SPELL_AURA_MOD_POWER_REGEN:
+                    if (effect.MiscValue != POWER_MANA)
+                        return {};
+                    stats.emplace_back(ITEM_MOD_MANA_REGENERATION, amount);
+                    break;
+                case SPELL_AURA_MOD_RATING:
+                    if (uint32 stat = RatingStat(uint32(effect.MiscValue)))
+                        stats.emplace_back(stat, amount);
+                    else
+                        return {};
+                    break;
+                case SPELL_AURA_MOD_SHIELD_BLOCKVALUE:
+                    stats.emplace_back(ITEM_MOD_BLOCK_VALUE, amount);
+                    break;
+                case SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT:
+                    stats.emplace_back(ITEM_MOD_HEALTH_REGEN, amount);
+                    break;
+                case SPELL_AURA_MOD_TARGET_RESISTANCE:
+                    if ((effect.MiscValue & SPELL_SCHOOL_MASK_SPELL) != SPELL_SCHOOL_MASK_SPELL || amount >= 0)
+                        return {};
+                    stats.emplace_back(ITEM_MOD_SPELL_PENETRATION, -amount);
+                    break;
+                default:
+                    return {};
+            }
+        }
+        if (damage || healing)
+            stats.emplace_back(ITEM_MOD_SPELL_POWER, std::max(damage, healing));
+        if (melee)
+            stats.emplace_back(ITEM_MOD_ATTACK_POWER, std::max(melee, ranged));
+        else if (ranged)
+            stats.emplace_back(ITEM_MOD_RANGED_ATTACK_POWER, ranged);
+        for (auto const& stat : stats)
+            if (stat.second <= 0)
+                return {};
+        return stats;
+    }
+
+    // The item's steady on-equip spells made the stats they give (on its free stat slots; a stat it has already
+    // grows), so they scale as its stats do. A spell that does anything else, or with no room left, stays.
+    void EquipStats(ItemTemplate& item)
+    {
+        for (_Spell& spell : item.Spells)
+        {
+            if (!spell.SpellId || spell.SpellTrigger != ITEM_SPELLTRIGGER_ON_EQUIP)
+                continue;
+            auto stats = EquipStatsOf(spell.SpellId);
+            if (stats.empty())
+                continue;
+            ItemTemplate grown = item;
+            bool room = true;
+            for (auto const& [type, value] : stats)
+            {
+                _ItemStat* slot = nullptr;
+                for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS && !slot; ++i)
+                    if (i < grown.StatsCount && grown.ItemStat[i].ItemStatType == type)
+                        slot = &grown.ItemStat[i];
+                if (slot)
+                    slot->ItemStatValue += value;
+                else if (grown.StatsCount < MAX_ITEM_PROTO_STATS)
+                    grown.ItemStat[grown.StatsCount++] = { type, value };
+                else
+                    room = false;
+            }
+            if (!room)
+                continue;
+            for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+                item.ItemStat[i] = grown.ItemStat[i];
+            item.StatsCount = grown.StatsCount;
+            spell = _Spell();
+        }
+    }
+
     // An item's copy: required level the level, item level as given (else the level's plus DUNGEON_ITEM_LEVELS), its
     // quality as given (else its own), stats and block by the stat budget's ratio (the new quality's at the new item
     // level over its own), armor and damage by the item level's (as tools/squish/squish.py does).
-    ItemTemplate DungeonCopy(ItemTemplate const& proto, uint32 entry, uint32 level, uint32 itemLevel = 0,
+    ItemTemplate DungeonCopy(ItemTemplate const& original, uint32 entry, uint32 level, uint32 itemLevel = 0,
         uint32 quality = 0)
     {
+        ItemTemplate proto = original;
+        EquipStats(proto);
         ItemTemplate copy = proto;
         if (!itemLevel)
             itemLevel = uint32(int32(level) + LEVEL_ITEM_LEVEL + DUNGEON_ITEM_LEVELS);
@@ -201,6 +388,17 @@ namespace
         item.itemid = entry;
         item.randomPropertyId = Item::GenerateItemRandomPropertyId(entry);
         item.randomSuffix = GenerateEnchSuffixFactor(entry);
+        // A random property's copy: a suffix its kind's Leveling Scaled pieces take (fit for the armor), else any.
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
+        if (!proto || proto->RandomSuffix != SCALED_SUFFIX_GROUP || entry < DungeonGear::BOE_FIRST)
+            return;
+        uint32 kind = Kind(proto);
+        auto pieces = kind ? Pool().find(kind) : Pool().end();
+        if (pieces == Pool().end() || pieces->second.empty())
+            return;
+        ScaledGear::Item const* piece = pieces->second.front();
+        if (piece->SuffixCount)
+            item.randomPropertyId = -int32(piece->Suffixes[urand(0, piece->SuffixCount - 1)]);
     }
 
     // A piece for the party's level: a dungeon's own item its copy (at level 60 its level 60 copy of the kind: a
@@ -221,6 +419,16 @@ namespace
             if (sObjectMgr->GetItemTemplate(entry))
                 Renew(item, entry);
             return true;
+        }
+        auto boe = BoeIndex().find(item.itemid);
+        if (boe != BoeIndex().end())
+        {
+            uint32 entry = BoeEntry(boe->second, BoeLevel(proto->Quality, level));
+            if (entry && sObjectMgr->GetItemTemplate(entry))
+            {
+                Renew(item, entry);
+                return true;
+            }
         }
         if (proto->RequiredLevel <= level)
             return true;
@@ -313,7 +521,8 @@ public:
     {
         std::vector<ItemTemplate> copies;
         copies.reserve(std::size(DungeonGear::ITEMS)
-            * (DungeonGear::LEVELS + DungeonGear::CAP_KINDS + DungeonGear::UPGRADE_RANKS));
+            * (DungeonGear::LEVELS + DungeonGear::CAP_KINDS + DungeonGear::UPGRADE_RANKS)
+            + std::size(DungeonGear::BOES) * DungeonGear::LEVELS);
         uint32 missing = 0;
         for (uint32 i = 0; i < std::size(DungeonGear::ITEMS); ++i)
         {
@@ -336,9 +545,35 @@ public:
                     + rank - 1, DungeonGear::LEVELS, DungeonGear::HEROIC_ITEM_LEVEL
                     + rank * DungeonGear::UPGRADE_ITEM_LEVELS, ITEM_QUALITY_EPIC));
         }
+        std::size_t const own = copies.size();
+        // The dungeons' BoEs: an uncommon's every GREEN_STEP levels, a rare's or an epic's every level.
+        uint32 missingBoes = 0;
+        for (uint32 i = 0; i < std::size(DungeonGear::BOES); ++i)
+        {
+            ItemTemplate const* proto = sObjectMgr->GetItemTemplate(DungeonGear::BOES[i]);
+            if (!proto)
+            {
+                ++missingBoes;
+                continue;
+            }
+            for (uint32 level = 1; level <= DungeonGear::LEVELS; ++level)
+            {
+                if (BoeLevel(proto->Quality, level) != level)
+                    continue;
+                ItemTemplate copy = DungeonCopy(*proto, BoeEntry(i, level), level,
+                    BoeItemLevel(proto->Quality, level));
+                if (copy.RandomProperty)
+                {
+                    copy.RandomProperty = 0;
+                    copy.RandomSuffix = SCALED_SUFFIX_GROUP;
+                }
+                copies.push_back(std::move(copy));
+            }
+        }
         sObjectMgr->AddItemTemplates(copies);
-        LOG_INFO("module", "mod-titan: {} Dungeon Scaled items ({} copies; {} not in item_template)",
-            std::size(DungeonGear::ITEMS) - missing, copies.size(), missing);
+        LOG_INFO("module", "mod-titan: {} Dungeon Scaled items ({} copies; {} not in item_template), {} dungeon "
+            "BoEs ({} copies; {} not in item_template)", std::size(DungeonGear::ITEMS) - missing, own, missing,
+            std::size(DungeonGear::BOES) - missingBoes, copies.size() - own, missingBoes);
     }
 };
 

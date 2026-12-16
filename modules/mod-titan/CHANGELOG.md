@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Dungeon BoEs return, Equip bonuses scale
+
+- **Dungeon BoEs are back.** The greens, blues and purples that bind when equipped drop in dungeons again as
+  themselves, scaled to the party's level and tagged **Dungeon Scaled**: greens every 5 levels, blues and purples at
+  every level. Purples are the best gear you can find at your level (item level 120 at 60, blues 95, greens 85).
+  Classic greens' "of the Bear"-style stats now scale with them too.
+- **Dungeon gear's green "Equip:" bonuses now scale.** Spell power, attack power, mana per 5 sec, ratings, block value
+  and the like follow the item's level like its other stats. Before, a dungeon piece scaled down to a low level kept
+  its full bonuses and beat everything else around it. Chance-on-hit effects are unchanged.
+
 ## 2026-12-15: Bosses hit tanks normally again
 
 - **Dungeon bosses no longer deal extra damage to tanks.** They dealt 2.25 times their damage to Tank Heroes and 85%

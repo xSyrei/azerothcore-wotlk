@@ -1439,6 +1439,19 @@ replaced mod-autobalance):
   items drop as their level 60 copies of a second block (1200000 on, two an item): item level 95 with the item's own
   quality in a normal dungeon (and from a heroic one's trash), item level 120 and Epic from a heroic boss. Levels 1-59
   keep level + 20 (the old level 60 copies, item level 80, stay as they are).
+- **Dungeon BoEs** (`src/dungeon_loot.cpp`, `DungeonGear::BOES`, `tools/scaling/dungeon_gear.py`): the world's
+  uncommon to epic gear that binds when equipped and drops in dungeons (4,359 items) drops there again as itself, at
+  the party's level (a fourth block, 1300000 on, 60 entries an item): an uncommon's every 5 levels from 5 at level
+  + 15 (under level 5 as any world piece), a rare's every level at level + 25, an epic's at level + 40 with an epic's
+  budget (above anything else at its level); at 60 item level 85, 95 and 120. A Classic green's random property
+  (fixed amounts) becomes a Leveling Scaled suffix of its kind on the copy. They were Leveling Scaled pieces 30% of
+  the time and gone otherwise. Tagged **Dungeon Scaled** under the item name (`Emberforge_Resources`), as are the
+  dungeons' own copies.
+- **Equip lines scale** (`EquipStats` in `src/dungeon_loot.cpp`): every Dungeon Scaled copy's steady "Equip:" spells
+  (spell power, attack power, mana per 5 sec, a rating, block value, health per 5 sec, spell penetration) become the
+  item stats they give, scaled with its other stats (they kept their fixed amounts: a level 36 piece's +20 attack
+  power on its level 10 copy). About 93% of the dungeon items' equip spells convert; procs, one school's damage and
+  the like stay as they are.
 - **Heroic Dungeon upgrades** (`src/heroic_upgrades.cpp`, `titan_heroic_upgrades.sql`, the `Emberforge_Upgrade`
   addon): a heroic boss's piece is **Heroic Dungeon 0/8** (its tooltip says so under its item level:
   `Emberforge_Resources`), and Emblems of Heroism (40752) take it up to 8/8, +2 item levels a rank (122 to 136), its

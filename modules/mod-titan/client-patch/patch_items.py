@@ -103,6 +103,12 @@ def main():
         # The heroic copy's upgrades, ranks 1-8 (src/heroic_upgrades.cpp).
         for rank in range(dungeon.get('upgrade_ranks', 0)):
             scaled.append((dungeon['upgrade_first'] + index * dungeon['upgrade_ranks'] + rank, *look))
+    # The dungeons' BoEs: each one's copies from its first level (an uncommon's every green_step levels, others every
+    # level), made by the server at start-up, look as the item does.
+    for _, index, first, *look in dungeon.get('boes', []):
+        step = dungeon['green_step'] if first > 1 else 1
+        for level in range(first, dungeon['levels'] + 1, step):
+            scaled.append((dungeon['boe_first'] + index * dungeon['levels'] + level - 1, *look))
     # Fireforged gear, the Firepit's spoils (tools/scaling/firepit_gear.py): its templates, Titanforged's too.
     firepit = json.loads((HERE / 'firepit_gear.json').read_text())
     scaled += [tuple(row) for row in firepit['items']]

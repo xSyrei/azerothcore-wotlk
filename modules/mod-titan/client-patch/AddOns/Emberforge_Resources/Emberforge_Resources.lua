@@ -29,8 +29,8 @@ end
 
 -- Item level on gear tooltips (for everyone), as from Cataclysm on: "Item Level 63" in gold under the item's name.
 -- 3.3.5 has no line to insert, so it goes at the top of the second line's text (its own line once shown). Leveling
--- Scaled gear (the Smoldering Adventurer's Cache's, items 912000-915059: tools/scaling/scaled_gear.py) gets its tag
--- above it, in the green of "Heroic", as later expansions tag a tier piece; the Firepit's Fireforged gear
+-- Scaled gear (the Smoldering Adventurer's Cache's, items 912000-915059: tools/scaling/scaled_gear.py) and Dungeon
+-- Scaled gear (tools/scaling/dungeon_gear.py) get their tag above it, in the green of "Heroic", as later expansions tag a tier piece; the Firepit's Fireforged gear
 -- (tools/scaling/firepit_gear.py: the first version's block and the gear pass's) its own, in ember, and a Titanforged
 -- piece's in gold, its boosted stat's line in green.
 do
@@ -122,6 +122,11 @@ do
     -- END firepit_gear.py
     local TAGS = {
         { first = 912000, last = 915059, text = "Leveling Scaled", color = TAG_COLOR },
+        -- Dungeon Scaled gear (tools/scaling/dungeon_gear.py): a dungeon item's level copies (not the Firepit's Rare
+        -- block inside them, 930000-931960), its level 60 and upgrade copies, the dungeons' BoEs' copies.
+        { first = 920000, last = 929999, text = "Dungeon Scaled", color = TAG_COLOR },
+        { first = 931961, last = 1039999, text = "Dungeon Scaled", color = TAG_COLOR },
+        { first = 1200000, last = 1599999, text = "Dungeon Scaled", color = TAG_COLOR },
     }
     local function InRanges(value, ranges)
         if not value then

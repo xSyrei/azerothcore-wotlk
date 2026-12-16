@@ -18,6 +18,10 @@ namespace DungeonGear
     // to UPGRADE_RANKS, each UPGRADE_ITEM_LEVELS item levels over the last (rank 0: the CAP_HEROIC copy), Epic.
     constexpr uint32 UPGRADE_FIRST = 1210000;
     constexpr uint32 UPGRADE_RANKS = 8, UPGRADE_ITEM_LEVELS = 2;
+    // The dungeons' BoEs (BOES): BOE_FIRST + index x LEVELS + level - 1; an uncommon's only every
+    // GREEN_STEP levels from GREEN_STEP, a rare's or an epic's every level.
+    constexpr uint32 BOE_FIRST = 1300000;
+    constexpr uint32 GREEN_STEP = 5;
 
     constexpr uint32 ITEMS[] = {
         776,   // Vendetta
@@ -1898,6 +1902,4368 @@ namespace DungeonGear
         51806,   // Shard of Pirouetting Happiness
         51807,   // Sweet Perfume Broach
         51808,   // Choker of the Pure Heart
+    };
+
+    constexpr uint32 BOES[] = {
+        647,   // Destiny
+        720,   // Brawler Gloves
+        754,   // Shortsword of Vengeance
+        789,   // Stout Battlehammer
+        790,   // Forester's Axe
+        791,   // Gnarled Ash Staff
+        809,   // Bloodrazor
+        810,   // Hammer of the Northern Wind
+        811,   // Axe of the Deep Woods
+        812,   // Glowing Brightwood Staff
+        826,   // Brutish Riverpaw Axe
+        827,   // Wicked Blackjack
+        833,   // Lifestone
+        863,   // Gloom Reaper
+        864,   // Knightly Longsword
+        865,   // Leaden Mace
+        866,   // Monk's Staff
+        867,   // Gloves of Holy Might
+        868,   // Ardent Custodian
+        869,   // Dazzling Longsword
+        870,   // Fiery War Axe
+        871,   // Flurry Axe
+        873,   // Staff of Jordan
+        886,   // Black Metal Shortsword
+        890,   // Twisted Chanter's Staff
+        897,   // Madwolf Bracers
+        911,   // Ironwood Treebranch
+        920,   // Wicked Spiked Mace
+        934,   // Stalvan's Reaper
+        935,   // Night Watch Shortsword
+        936,   // Midnight Mace
+        937,   // Black Duskwood Staff
+        940,   // Robes of Insight
+        942,   // Freezing Band
+        943,   // Warden Staff
+        944,   // Elemental Mage Staff
+        1076,   // Defias Renegade Ring
+        1077,   // Defias Mage Ring
+        1121,   // Feet of the Lynx
+        1168,   // Skullflame Shield
+        1169,   // Blackskull Shield
+        1203,   // Aegis of Stormwind
+        1204,   // The Green Tower
+        1207,   // Murphstar
+        1211,   // Gnoll War Harness
+        1214,   // Gnoll Punisher
+        1218,   // Heavy Gnoll War Club
+        1220,   // Lupine Axe
+        1263,   // Brain Hacker
+        1265,   // Scorpion Sting
+        1287,   // Giant Tarantula Fang
+        1296,   // Blackrock Mace
+        1299,   // Lesser Belt of the Spire
+        1300,   // Lesser Staff of the Spire
+        1315,   // Lei of Lilies
+        1318,   // Night Reaver
+        1351,   // Fingerbone Bracers
+        1391,   // Riverpaw Mystic Staff
+        1394,   // Driftwood Club
+        1405,   // Foamspittle Staff
+        1406,   // Pearl-encrusted Spear
+        1440,   // Gnoll Skull Basher
+        1443,   // Jeweled Amulet of Cainwyn
+        1446,   // Blackrock Boots
+        1447,   // Ring of Saviors
+        1448,   // Blackrock Gauntlets
+        1455,   // Blackrock Champion's Axe
+        1457,   // Shadowhide Mace
+        1458,   // Shadowhide Maul
+        1459,   // Shadowhide Scalper
+        1460,   // Shadowhide Two-handed Sword
+        1461,   // Slayer's Battle Axe
+        1462,   // Ring of the Shadow
+        1465,   // Tigerbane
+        1469,   // Scimitar of Atun
+        1473,   // Riverside Staff
+        1481,   // Grimclaw
+        1482,   // Shadowfang
+        1483,   // Face Smasher
+        1484,   // Witching Stave
+        1486,   // Tree Bark Jacket
+        1489,   // Gloomshroud Armor
+        1491,   // Ring of Precision
+        1521,   // Lumbering Ogre Axe
+        1522,   // Headhunting Spear
+        1523,   // Huge Stone Club
+        1607,   // Soulkeeper
+        1608,   // Skullcrusher Mace
+        1613,   // Spiritchaser Staff
+        1624,   // Skullsplitter Helm
+        1625,   // Exquisite Flamberge
+        1639,   // Grinning Axe
+        1640,   // Monstrous War Axe
+        1713,   // Ankh of Life
+        1714,   // Necklace of Calisea
+        1715,   // Polished Jazeraint Armor
+        1716,   // Robe of the Magi
+        1717,   // Double Link Tunic
+        1718,   // Basilisk Hide Pants
+        1720,   // Tanglewood Staff
+        1721,   // Viking Warhammer
+        1722,   // Thornstone Sledgehammer
+        1726,   // Poison-tipped Bone Spear
+        1728,   // Teebu's Blazing Longsword
+        1925,   // Defias Rapier
+        1926,   // Weighted Sap
+        1928,   // Defias Mage Staff
+        1929,   // Silk-threaded Trousers
+        1934,   // Stonemason Trousers
+        1935,   // Assassin's Blade
+        1936,   // Goblin Screwdriver
+        1943,   // Goblin Mail Leggings
+        1944,   // Metalworking Gloves
+        1945,   // Woodworking Gloves
+        1958,   // Petrified Shinbone
+        1959,   // Cold Iron Pick
+        1973,   // Orb of Deception
+        1974,   // Mindthrust Bracers
+        1979,   // Wall of the Dead
+        1980,   // Underworld Band
+        1981,   // Icemail Jerkin
+        1982,   // Nightblade
+        1988,   // Chief Brigadier Gauntlets
+        1990,   // Ballast Maul
+        1993,   // Ogremind Ring
+        1994,   // Ebonclaw Reaver
+        1996,   // Voodoo Band
+        1997,   // Pressed Felt Robe
+        1998,   // Bloodscalp Channeling Staff
+        2011,   // Twisted Sabre
+        2013,   // Cryptbone Staff
+        2017,   // Glowing Leather Bracers
+        2034,   // Scholarly Robes
+        2059,   // Sentry Cloak
+        2072,   // Dwarven Magestaff
+        2073,   // Dwarven Hatchet
+        2075,   // Priest's Mace
+        2077,   // Magician Staff
+        2078,   // Northern Shortsword
+        2079,   // Sergeant's Warhammer
+        2080,   // Hillborne Axe
+        2088,   // Long Crawler Limb
+        2098,   // Double-barreled Shotgun
+        2099,   // Dwarven Hand Cannon
+        2100,   // Precisely Calibrated Boomstick
+        2163,   // Shadowblade
+        2164,   // Gut Ripper
+        2166,   // Foreman's Leggings
+        2167,   // Foreman's Gloves
+        2168,   // Foreman's Boots
+        2175,   // Shadowhide Battle Axe
+        2194,   // Diamond Hammer
+        2205,   // Duskbringer
+        2227,   // Heavy Ogre War Axe
+        2232,   // Dark Runner Boots
+        2233,   // Shadow Weaver Leggings
+        2236,   // Blackfang
+        2243,   // Hand of Edward the Odd
+        2244,   // Krol Blade
+        2245,   // Helm of Narv
+        2246,   // Myrmidon's Signet
+        2256,   // Skeletal Club
+        2271,   // Staff of the Blessed Seer
+        2276,   // Swampwalker Boots
+        2277,   // Necromancer Leggings
+        2278,   // Forest Tracker Epaulets
+        2291,   // Kang the Decapitator
+        2292,   // Necrology Robes
+        2299,   // Burning War Axe
+        2564,   // Elven Spirit Claws
+        2565,   // Rod of Molten Fire
+        2566,   // Sacrificial Robes
+        2567,   // Evocator's Blade
+        2621,   // Cowl of Necromancy
+        2624,   // Thinking Cap
+        2632,   // Curved Dagger
+        2721,   // Holy Shroud
+        2800,   // Black Velvet Robes
+        2801,   // Blade of Hanna
+        2802,   // Blazing Emblem
+        2807,   // Guillotine Axe
+        2815,   // Curve-bladed Ripper
+        2819,   // Cross Dagger
+        2824,   // Hurricane
+        2825,   // Bow of Searing Arrows
+        2877,   // Combatant Claymore
+        2878,   // Bearded Boneaxe
+        2879,   // Antipodean Rod
+        2911,   // Keller's Girdle
+        2912,   // Claw of the Shadowmancer
+        2915,   // Taran Icebreaker
+        2951,   // Ring of the Underwood
+        2969,   // Spellbinder Vest
+        2970,   // Spellbinder Pants
+        2973,   // Hunting Tunic
+        2974,   // Hunting Pants
+        2976,   // Hunting Gloves
+        2977,   // Veteran Armor
+        2978,   // Veteran Leggings
+        2980,   // Veteran Gloves
+        2981,   // Seer's Robe
+        2982,   // Seer's Pants
+        2983,   // Seer's Boots
+        2984,   // Seer's Gloves
+        2985,   // Inscribed Leather Breastplate
+        2986,   // Inscribed Leather Pants
+        2987,   // Inscribed Leather Boots
+        2988,   // Inscribed Leather Gloves
+        2989,   // Burnished Tunic
+        2990,   // Burnished Leggings
+        2991,   // Burnished Boots
+        2992,   // Burnished Gloves
+        3020,   // Enduring Cap
+        3021,   // Ranger Bow
+        3036,   // Heavy Shortbow
+        3037,   // Whipwood Recurve Bow
+        3039,   // Short Ash Bow
+        3040,   // Hunter's Muzzle Loader
+        3041,   // \"Mage-Eye\" Blunderbuss
+        3042,   // BKP \"Sparrow\" Smallbore
+        3045,   // Lambent Scale Boots
+        3047,   // Lambent Scale Gloves
+        3048,   // Lambent Scale Legguards
+        3049,   // Lambent Scale Breastplate
+        3055,   // Forest Leather Chestpiece
+        3056,   // Forest Leather Pants
+        3057,   // Forest Leather Boots
+        3058,   // Forest Leather Gloves
+        3065,   // Bright Boots
+        3066,   // Bright Gloves
+        3067,   // Bright Pants
+        3069,   // Bright Robe
+        3075,   // Eye of Flame
+        3184,   // Hook Dagger
+        3185,   // Acrobatic Staff
+        3186,   // Viking Sword
+        3187,   // Sacrificial Kris
+        3192,   // Short Bastard Sword
+        3193,   // Oak Mallet
+        3194,   // Black Malice
+        3195,   // Barbaric Battle Axe
+        3196,   // Edged Bastard Sword
+        3197,   // Stonecutter Claymore
+        3198,   // Battering Hammer
+        3199,   // Battle Slayer
+        3201,   // Barbarian War Axe
+        3202,   // Forest Leather Bracers
+        3203,   // Dense Triangle Mace
+        3204,   // Deepwood Bracers
+        3205,   // Inscribed Leather Bracers
+        3206,   // Cavalier Two-hander
+        3208,   // Conk Hammer
+        3210,   // Brutal War Axe
+        3211,   // Burnished Bracers
+        3212,   // Lambent Scale Bracers
+        3227,   // Nightbane Staff
+        3282,   // Battle Chain Pants
+        3283,   // Battle Chain Tunic
+        3287,   // Tribal Pants
+        3288,   // Tribal Vest
+        3291,   // Ancestral Woollies
+        3292,   // Ancestral Tunic
+        3302,   // Brackwater Boots
+        3305,   // Brackwater Leggings
+        3306,   // Brackwater Vest
+        3307,   // Barbaric Cloth Boots
+        3308,   // Barbaric Cloth Gloves
+        3309,   // Barbaric Loincloth
+        3310,   // Barbaric Cloth Vest
+        3313,   // Ceremonial Leather Harness
+        3314,   // Ceremonial Leather Gloves
+        3315,   // Ceremonial Leather Loincloth
+        3341,   // Gauntlets of Ogre Strength
+        3345,   // Silk Wizard Hat
+        3413,   // Doomspike
+        3415,   // Staff of the Friar
+        3429,   // Guardsman Belt
+        3430,   // Sniper Rifle
+        3475,   // Cloak of Flames
+        3569,   // Vicar's Robe
+        3645,   // Seer's Cuffs
+        3647,   // Bright Bracers
+        3651,   // Veteran Shield
+        3652,   // Hunting Buckler
+        3653,   // Ceremonial Buckler
+        3654,   // Brackwater Shield
+        3655,   // Burnished Shield
+        3656,   // Lambent Scale Shield
+        3740,   // Decapitating Sword
+        4035,   // Silver-thread Robe
+        4036,   // Silver-thread Cuffs
+        4037,   // Silver-thread Pants
+        4038,   // Nightsky Robe
+        4039,   // Nightsky Cowl
+        4040,   // Nightsky Gloves
+        4041,   // Aurora Cowl
+        4042,   // Aurora Gloves
+        4043,   // Aurora Bracers
+        4044,   // Aurora Pants
+        4045,   // Mistscape Bracers
+        4046,   // Mistscape Pants
+        4047,   // Mistscape Boots
+        4048,   // Emblazoned Hat
+        4049,   // Emblazoned Bracers
+        4050,   // Emblazoned Leggings
+        4051,   // Emblazoned Boots
+        4052,   // Insignia Cap
+        4054,   // Insignia Leggings
+        4055,   // Insignia Boots
+        4057,   // Insignia Chestguard
+        4058,   // Glyphed Breastplate
+        4059,   // Glyphed Bracers
+        4060,   // Glyphed Leggings
+        4061,   // Imperial Leather Bracers
+        4062,   // Imperial Leather Pants
+        4063,   // Imperial Leather Gloves
+        4064,   // Emblazoned Buckler
+        4065,   // Combat Shield
+        4066,   // Insignia Buckler
+        4067,   // Glyphed Buckler
+        4068,   // Chief Brigadier Shield
+        4069,   // Blackforge Buckler
+        4070,   // Jouster's Crest
+        4071,   // Glimmering Mail Breastplate
+        4072,   // Glimmering Mail Gauntlets
+        4073,   // Glimmering Mail Greaves
+        4074,   // Mail Combat Armor
+        4075,   // Mail Combat Gauntlets
+        4076,   // Mail Combat Boots
+        4077,   // Mail Combat Headguard
+        4078,   // Chief Brigadier Coif
+        4079,   // Chief Brigadier Leggings
+        4080,   // Blackforge Cowl
+        4082,   // Blackforge Breastplate
+        4083,   // Blackforge Gauntlets
+        4084,   // Blackforge Leggings
+        4087,   // Trueshot Bow
+        4088,   // Dreadblade
+        4089,   // Ricochet Blunderbuss
+        4090,   // Mug O' Hurt
+        4091,   // Widowmaker
+        4290,   // Dust Bowl
+        4564,   // Spiked Club
+        4566,   // Sturdy Quarterstaff
+        4567,   // Merc Sword
+        4568,   // Grunt Axe
+        4569,   // Staunch Hammer
+        4570,   // Birchwood Maul
+        4571,   // War Knife
+        4575,   // Medicine Staff
+        4576,   // Light Bow
+        4577,   // Compact Shotgun
+        4661,   // Bright Mantle
+        4676,   // Skeletal Gauntlets
+        4695,   // Burnished Cloak
+        4696,   // Lapidis Tankard of Tidesippe
+        4697,   // Burnished Girdle
+        4699,   // Seer's Belt
+        4701,   // Inscribed Cloak
+        4705,   // Lambent Scale Pauldrons
+        4706,   // Lambent Scale Cloak
+        4707,   // Lambent Scale Girdle
+        4708,   // Bright Belt
+        4709,   // Forest Leather Mantle
+        4710,   // Forest Cloak
+        4711,   // Glimmering Cloak
+        4712,   // Glimmering Mail Girdle
+        4713,   // Silver-thread Cloak
+        4714,   // Silver-thread Sash
+        4715,   // Emblazoned Cloak
+        4716,   // Combat Cloak
+        4717,   // Mail Combat Belt
+        4718,   // Nightsky Mantle
+        4719,   // Nightsky Cloak
+        4720,   // Nightsky Sash
+        4721,   // Insignia Mantle
+        4722,   // Insignia Cloak
+        4725,   // Chief Brigadier Pauldrons
+        4726,   // Chief Brigadier Cloak
+        4727,   // Chief Brigadier Girdle
+        4729,   // Aurora Mantle
+        4731,   // Glyphed Epaulets
+        4732,   // Glyphed Cloak
+        4733,   // Blackforge Pauldrons
+        4734,   // Mistscape Mantle
+        4735,   // Mistscape Cloak
+        4736,   // Mistscape Sash
+        4737,   // Imperial Leather Spaulders
+        4738,   // Imperial Leather Belt
+        4767,   // Coppercloth Gloves
+        4768,   // Adept's Gloves
+        4771,   // Harvest Cloak
+        4788,   // Agile Boots
+        4949,   // Orcish Cleaver
+        4998,   // Blood Ring
+        4999,   // Azora's Will
+        5001,   // Heart Ring
+        5002,   // Glowing Green Talisman
+        5003,   // Crystal Starfire Medallion
+        5007,   // Band of Thorns
+        5009,   // Mindbender Loop
+        5011,   // Welken Ring
+        5069,   // Fire Wand
+        5071,   // Shadow Wand
+        5207,   // Opaque Wand
+        5212,   // Blazing Wand
+        5213,   // Scorching Wand
+        5214,   // Wand of Eventide
+        5215,   // Ember Wand
+        5216,   // Umbral Wand
+        5245,   // Summoner's Wand
+        5266,   // Eye of Adaegus
+        5267,   // Scarlet Kris
+        5755,   // Onyx Shredder Plate
+        5819,   // Sunblaze Coif
+        6266,   // Disciple's Vest
+        6267,   // Disciple's Pants
+        6268,   // Pioneer Tunic
+        6269,   // Pioneer Trousers
+        6315,   // Steelarrow Crossbow
+        6336,   // Infantry Tunic
+        6337,   // Infantry Leggings
+        6378,   // Seer's Cape
+        6379,   // Inscribed Leather Belt
+        6380,   // Inscribed Buckler
+        6381,   // Bright Cloak
+        6382,   // Forest Leather Belt
+        6383,   // Forest Buckler
+        6386,   // Glimmering Mail Legguards
+        6387,   // Glimmering Mail Bracers
+        6388,   // Glimmering Mail Pauldrons
+        6389,   // Glimmering Mail Coif
+        6393,   // Silver-thread Gloves
+        6394,   // Silver-thread Boots
+        6395,   // Silver-thread Amice
+        6396,   // Emblazoned Chestpiece
+        6397,   // Emblazoned Gloves
+        6398,   // Emblazoned Belt
+        6399,   // Emblazoned Shoulders
+        6400,   // Glimmering Shield
+        6402,   // Mail Combat Leggings
+        6403,   // Mail Combat Armguards
+        6404,   // Mail Combat Spaulders
+        6405,   // Nightsky Trousers
+        6406,   // Nightsky Boots
+        6407,   // Nightsky Wristbands
+        6408,   // Insignia Gloves
+        6409,   // Insignia Belt
+        6410,   // Insignia Bracers
+        6411,   // Chief Brigadier Armor
+        6412,   // Chief Brigadier Boots
+        6413,   // Chief Brigadier Bracers
+        6415,   // Aurora Robe
+        6416,   // Aurora Boots
+        6417,   // Aurora Cloak
+        6418,   // Aurora Sash
+        6419,   // Glyphed Mitts
+        6420,   // Glyphed Boots
+        6421,   // Glyphed Belt
+        6422,   // Glyphed Helm
+        6423,   // Blackforge Greaves
+        6424,   // Blackforge Cape
+        6425,   // Blackforge Girdle
+        6426,   // Blackforge Bracers
+        6427,   // Mistscape Robe
+        6428,   // Mistscape Gloves
+        6429,   // Mistscape Wizard Hat
+        6430,   // Imperial Leather Breastplate
+        6431,   // Imperial Leather Boots
+        6432,   // Imperial Cloak
+        6433,   // Imperial Leather Helm
+        6512,   // Disciple's Robe
+        6527,   // Ancestral Robe
+        6528,   // Spellbinder Robe
+        6531,   // Barbaric Cloth Robe
+        6536,   // Willow Vest
+        6537,   // Willow Boots
+        6538,   // Willow Robe
+        6539,   // Willow Belt
+        6540,   // Willow Pants
+        6541,   // Willow Gloves
+        6542,   // Willow Cape
+        6543,   // Willow Bracers
+        6545,   // Soldier's Armor
+        6546,   // Soldier's Leggings
+        6547,   // Soldier's Gauntlets
+        6548,   // Soldier's Girdle
+        6550,   // Soldier's Wristguards
+        6551,   // Soldier's Boots
+        6552,   // Bard's Tunic
+        6553,   // Bard's Trousers
+        6554,   // Bard's Gloves
+        6556,   // Bard's Bracers
+        6557,   // Bard's Boots
+        6558,   // Bard's Belt
+        6559,   // Bard's Buckler
+        6560,   // Soldier's Shield
+        6561,   // Seer's Padded Armor
+        6562,   // Shimmering Boots
+        6563,   // Shimmering Bracers
+        6564,   // Shimmering Cloak
+        6565,   // Shimmering Gloves
+        6567,   // Shimmering Armor
+        6568,   // Shimmering Trousers
+        6569,   // Shimmering Robe
+        6570,   // Shimmering Sash
+        6571,   // Scouting Buckler
+        6572,   // Defender Shield
+        6573,   // Defender Boots
+        6574,   // Defender Bracers
+        6575,   // Defender Cloak
+        6576,   // Defender Girdle
+        6577,   // Defender Gauntlets
+        6578,   // Defender Leggings
+        6580,   // Defender Tunic
+        6581,   // Scouting Belt
+        6582,   // Scouting Boots
+        6583,   // Scouting Bracers
+        6584,   // Scouting Tunic
+        6585,   // Scouting Cloak
+        6586,   // Scouting Gloves
+        6587,   // Scouting Trousers
+        6590,   // Battleforge Boots
+        6591,   // Battleforge Wristguards
+        6592,   // Battleforge Armor
+        6593,   // Battleforge Cloak
+        6594,   // Battleforge Girdle
+        6595,   // Battleforge Gauntlets
+        6596,   // Battleforge Legguards
+        6597,   // Battleforge Shoulderguards
+        6598,   // Dervish Buckler
+        6599,   // Battleforge Shield
+        6600,   // Dervish Belt
+        6601,   // Dervish Boots
+        6602,   // Dervish Bracers
+        6603,   // Dervish Tunic
+        6604,   // Dervish Cape
+        6605,   // Dervish Gloves
+        6607,   // Dervish Leggings
+        6608,   // Bright Armor
+        6609,   // Sage's Cloth
+        6610,   // Sage's Robe
+        6611,   // Sage's Sash
+        6612,   // Sage's Boots
+        6613,   // Sage's Bracers
+        6614,   // Sage's Cloak
+        6615,   // Sage's Gloves
+        6616,   // Sage's Pants
+        6617,   // Sage's Mantle
+        6622,   // Sword of Zeal
+        6660,   // Julie's Dagger
+        7110,   // Silver-thread Armor
+        7111,   // Nightsky Armor
+        7112,   // Aurora Armor
+        7113,   // Mistscape Armor
+        7330,   // Infiltrator Buckler
+        7331,   // Phalanx Shield
+        7332,   // Regal Armor
+        7353,   // Elder's Padded Armor
+        7354,   // Elder's Boots
+        7355,   // Elder's Bracers
+        7356,   // Elder's Cloak
+        7357,   // Elder's Hat
+        7366,   // Elder's Gloves
+        7367,   // Elder's Mantle
+        7368,   // Elder's Pants
+        7369,   // Elder's Robe
+        7370,   // Elder's Sash
+        7406,   // Infiltrator Cord
+        7407,   // Infiltrator Armor
+        7408,   // Infiltrator Shoulders
+        7409,   // Infiltrator Boots
+        7410,   // Infiltrator Bracers
+        7411,   // Infiltrator Cloak
+        7412,   // Infiltrator Gloves
+        7413,   // Infiltrator Cap
+        7414,   // Infiltrator Pants
+        7415,   // Dervish Spaulders
+        7416,   // Phalanx Bracers
+        7417,   // Phalanx Boots
+        7418,   // Phalanx Breastplate
+        7419,   // Phalanx Cloak
+        7420,   // Phalanx Headguard
+        7421,   // Phalanx Gauntlets
+        7422,   // Phalanx Girdle
+        7423,   // Phalanx Leggings
+        7424,   // Phalanx Spaulders
+        7429,   // Twilight Armor
+        7430,   // Twilight Robe
+        7431,   // Twilight Pants
+        7432,   // Twilight Cowl
+        7433,   // Twilight Gloves
+        7434,   // Twilight Boots
+        7435,   // Twilight Mantle
+        7436,   // Twilight Cape
+        7437,   // Twilight Cuffs
+        7438,   // Twilight Belt
+        7439,   // Sentinel Breastplate
+        7440,   // Sentinel Trousers
+        7441,   // Sentinel Cap
+        7443,   // Sentinel Gloves
+        7444,   // Sentinel Boots
+        7445,   // Sentinel Shoulders
+        7446,   // Sentinel Cloak
+        7447,   // Sentinel Bracers
+        7448,   // Sentinel Girdle
+        7454,   // Knight's Breastplate
+        7455,   // Knight's Legguards
+        7456,   // Knight's Headguard
+        7457,   // Knight's Gauntlets
+        7458,   // Knight's Boots
+        7459,   // Knight's Pauldrons
+        7460,   // Knight's Cloak
+        7461,   // Knight's Bracers
+        7462,   // Knight's Girdle
+        7463,   // Sentinel Buckler
+        7465,   // Knight's Crest
+        7468,   // Regal Robe
+        7469,   // Regal Leggings
+        7470,   // Regal Wizard Hat
+        7471,   // Regal Gloves
+        7472,   // Regal Boots
+        7473,   // Regal Mantle
+        7474,   // Regal Cloak
+        7475,   // Regal Cuffs
+        7476,   // Regal Sash
+        7477,   // Ranger Tunic
+        7478,   // Ranger Leggings
+        7479,   // Ranger Helm
+        7480,   // Ranger Gloves
+        7481,   // Ranger Boots
+        7482,   // Ranger Shoulders
+        7483,   // Ranger Cloak
+        7484,   // Ranger Wristguards
+        7485,   // Ranger Cord
+        7486,   // Captain's Breastplate
+        7487,   // Captain's Leggings
+        7488,   // Captain's Circlet
+        7489,   // Captain's Gauntlets
+        7490,   // Captain's Boots
+        7491,   // Captain's Shoulderguards
+        7492,   // Captain's Cloak
+        7493,   // Captain's Bracers
+        7494,   // Captain's Waistguard
+        7495,   // Captain's Buckler
+        7496,   // Field Plate Shield
+        7517,   // Gossamer Tunic
+        7518,   // Gossamer Robe
+        7519,   // Gossamer Pants
+        7520,   // Gossamer Headpiece
+        7521,   // Gossamer Gloves
+        7522,   // Gossamer Boots
+        7523,   // Gossamer Shoulderpads
+        7524,   // Gossamer Cape
+        7525,   // Gossamer Bracers
+        7526,   // Gossamer Belt
+        7527,   // Cabalist Chestpiece
+        7528,   // Cabalist Leggings
+        7529,   // Cabalist Helm
+        7530,   // Cabalist Gloves
+        7531,   // Cabalist Boots
+        7532,   // Cabalist Spaulders
+        7533,   // Cabalist Cloak
+        7534,   // Cabalist Bracers
+        7535,   // Cabalist Belt
+        7536,   // Champion's Wall Shield
+        7537,   // Gothic Shield
+        7538,   // Champion's Armor
+        7539,   // Champion's Leggings
+        7540,   // Champion's Helmet
+        7541,   // Champion's Gauntlets
+        7542,   // Champion's Greaves
+        7543,   // Champion's Pauldrons
+        7544,   // Champion's Cape
+        7545,   // Champion's Bracers
+        7546,   // Champion's Girdle
+        7552,   // Falcon's Hook
+        7553,   // Band of the Unicorn
+        7554,   // Willow Branch
+        7555,   // Regal Star
+        7556,   // Twilight Orb
+        7557,   // Gossamer Rod
+        7558,   // Shimmering Stave
+        7608,   // Seer's Fine Stein
+        7609,   // Elder's Amber Stave
+        7610,   // Aurora Sphere
+        7611,   // Mistscape Stave
+        7727,   // Watchman Pauldrons
+        7728,   // Beguiler Robes
+        7729,   // Chesterfall Musket
+        7730,   // Cobalt Crusher
+        7734,   // Six Demon Bag
+        7752,   // Dreamslayer
+        7753,   // Bloodspiller
+        7754,   // Harbinger Boots
+        7786,   // Headsplitter
+        7787,   // Resplendent Guardian
+        8006,   // The Ziggler
+        8106,   // Hibernal Armor
+        8107,   // Hibernal Boots
+        8108,   // Hibernal Bracers
+        8109,   // Hibernal Cloak
+        8110,   // Hibernal Gloves
+        8111,   // Hibernal Mantle
+        8112,   // Hibernal Pants
+        8113,   // Hibernal Robe
+        8114,   // Hibernal Sash
+        8115,   // Hibernal Cowl
+        8116,   // Heraldic Belt
+        8117,   // Heraldic Boots
+        8118,   // Heraldic Bracers
+        8119,   // Heraldic Breastplate
+        8120,   // Heraldic Cloak
+        8121,   // Heraldic Gloves
+        8122,   // Heraldic Headpiece
+        8123,   // Heraldic Leggings
+        8124,   // Heraldic Spaulders
+        8125,   // Myrmidon's Bracers
+        8126,   // Myrmidon's Breastplate
+        8127,   // Myrmidon's Cape
+        8128,   // Myrmidon's Gauntlets
+        8129,   // Myrmidon's Girdle
+        8130,   // Myrmidon's Greaves
+        8131,   // Myrmidon's Helm
+        8132,   // Myrmidon's Leggings
+        8133,   // Myrmidon's Pauldrons
+        8134,   // Myrmidon's Defender
+        8135,   // Chromite Shield
+        8137,   // Chromite Bracers
+        8138,   // Chromite Chestplate
+        8139,   // Chromite Gauntlets
+        8140,   // Chromite Girdle
+        8141,   // Chromite Greaves
+        8142,   // Chromite Barbute
+        8143,   // Chromite Legplates
+        8144,   // Chromite Pauldrons
+        8156,   // Jouster's Wristguards
+        8157,   // Jouster's Chestplate
+        8158,   // Jouster's Gauntlets
+        8159,   // Jouster's Girdle
+        8160,   // Jouster's Greaves
+        8161,   // Jouster's Visor
+        8162,   // Jouster's Legplates
+        8163,   // Jouster's Pauldrons
+        8183,   // Precision Bow
+        8184,   // Firestarter
+        8186,   // Dire Wand
+        8188,   // Explosive Shotgun
+        8190,   // Hanzo Sword
+        8194,   // Goblin Nutcracker
+        8196,   // Ebon Scimitar
+        8199,   // Battlefield Destroyer
+        8226,   // The Butcher
+        8245,   // Imperial Red Tunic
+        8246,   // Imperial Red Boots
+        8247,   // Imperial Red Bracers
+        8248,   // Imperial Red Cloak
+        8249,   // Imperial Red Gloves
+        8250,   // Imperial Red Mantle
+        8251,   // Imperial Red Pants
+        8252,   // Imperial Red Robe
+        8253,   // Imperial Red Sash
+        8254,   // Imperial Red Circlet
+        8255,   // Serpentskin Girdle
+        8256,   // Serpentskin Boots
+        8257,   // Serpentskin Bracers
+        8258,   // Serpentskin Armor
+        8259,   // Serpentskin Cloak
+        8260,   // Serpentskin Gloves
+        8261,   // Serpentskin Helm
+        8262,   // Serpentskin Leggings
+        8263,   // Serpentskin Spaulders
+        8264,   // Ebonhold Wristguards
+        8265,   // Ebonhold Armor
+        8266,   // Ebonhold Cloak
+        8267,   // Ebonhold Gauntlets
+        8268,   // Ebonhold Girdle
+        8269,   // Ebonhold Boots
+        8270,   // Ebonhold Helmet
+        8271,   // Ebonhold Leggings
+        8272,   // Ebonhold Shoulderpads
+        8273,   // Valorous Wristguards
+        8274,   // Valorous Chestguard
+        8275,   // Ebonhold Buckler
+        8276,   // Valorous Gauntlets
+        8277,   // Valorous Girdle
+        8278,   // Valorous Greaves
+        8279,   // Valorous Helm
+        8280,   // Valorous Legguards
+        8281,   // Valorous Pauldrons
+        8282,   // Valorous Shield
+        8283,   // Arcane Armor
+        8284,   // Arcane Boots
+        8285,   // Arcane Bands
+        8286,   // Arcane Cloak
+        8287,   // Arcane Gloves
+        8288,   // Arcane Pads
+        8289,   // Arcane Leggings
+        8290,   // Arcane Robe
+        8291,   // Arcane Sash
+        8292,   // Arcane Cover
+        8293,   // Traveler's Belt
+        8294,   // Traveler's Boots
+        8295,   // Traveler's Bracers
+        8296,   // Traveler's Jerkin
+        8297,   // Traveler's Cloak
+        8298,   // Traveler's Gloves
+        8299,   // Traveler's Helm
+        8300,   // Traveler's Leggings
+        8301,   // Traveler's Spaulders
+        8302,   // Hero's Bracers
+        8303,   // Hero's Breastplate
+        8304,   // Hero's Cape
+        8305,   // Hero's Gauntlets
+        8306,   // Hero's Belt
+        8307,   // Hero's Boots
+        8308,   // Hero's Band
+        8309,   // Hero's Leggings
+        8310,   // Hero's Pauldrons
+        8311,   // Alabaster Plate Vambraces
+        8312,   // Alabaster Breastplate
+        8313,   // Hero's Buckler
+        8314,   // Alabaster Plate Gauntlets
+        8315,   // Alabaster Plate Girdle
+        8316,   // Alabaster Plate Greaves
+        8317,   // Alabaster Plate Helmet
+        8318,   // Alabaster Plate Leggings
+        8319,   // Alabaster Plate Pauldrons
+        8320,   // Alabaster Shield
+        9285,   // Field Plate Vambraces
+        9286,   // Field Plate Armor
+        9287,   // Field Plate Gauntlets
+        9288,   // Field Plate Girdle
+        9289,   // Field Plate Boots
+        9290,   // Field Plate Helmet
+        9291,   // Field Plate Leggings
+        9292,   // Field Plate Pauldrons
+        9359,   // Wirt's Third Leg
+        9381,   // Earthen Rod
+        9383,   // Obsidian Cleaver
+        9384,   // Stonevault Shiv
+        9385,   // Archaic Defender
+        9386,   // Excavator's Brand
+        9391,   // The Shoveler
+        9392,   // Annealed Blade
+        9393,   // Beacon of Hope
+        9395,   // Gloves of Old
+        9396,   // Legguards of the Vault
+        9397,   // Energy Cloak
+        9402,   // Earthborn Kilt
+        9405,   // Girdle of Golem Strength
+        9406,   // Spirewind Fetter
+        9420,   // Adventurer's Pith Helmet
+        9428,   // Unearthed Bands
+        9433,   // Forgotten Wraps
+        9434,   // Elemental Raiment
+        9435,   // Reticulated Bone Gauntlets
+        9485,   // Vibroblade
+        9486,   // Supercharger Battle Axe
+        9487,   // Hi-tech Supergun
+        9488,   // Oscillating Power Hammer
+        9490,   // Gizmotron Megachopper
+        9491,   // Hotshot Pilot's Gloves
+        9508,   // Mechbuilder's Overalls
+        9509,   // Petrolspill Leggings
+        9510,   // Caverndeep Trudgers
+        9747,   // Simple Britches
+        9748,   // Simple Robe
+        9749,   // Simple Blouse
+        9753,   // Gypsy Buckler
+        9756,   // Gypsy Trousers
+        9757,   // Gypsy Tunic
+        9763,   // Cadet Leggings
+        9764,   // Cadet Shield
+        9765,   // Cadet Vest
+        9766,   // Greenweave Sash
+        9767,   // Greenweave Sandals
+        9768,   // Greenweave Bracers
+        9769,   // Greenweave Branch
+        9770,   // Greenweave Cloak
+        9771,   // Greenweave Gloves
+        9772,   // Greenweave Leggings
+        9773,   // Greenweave Robe
+        9774,   // Greenweave Vest
+        9775,   // Bandit Cinch
+        9776,   // Bandit Boots
+        9777,   // Bandit Bracers
+        9778,   // Bandit Buckler
+        9779,   // Bandit Cloak
+        9780,   // Bandit Gloves
+        9781,   // Bandit Pants
+        9782,   // Bandit Jerkin
+        9783,   // Raider's Chestpiece
+        9784,   // Raider's Boots
+        9785,   // Raider's Bracers
+        9786,   // Raider's Cloak
+        9787,   // Raider's Gauntlets
+        9788,   // Raider's Belt
+        9789,   // Raider's Legguards
+        9790,   // Raider's Shield
+        9791,   // Ivycloth Tunic
+        9792,   // Ivycloth Boots
+        9793,   // Ivycloth Bracelets
+        9794,   // Ivycloth Cloak
+        9795,   // Ivycloth Gloves
+        9796,   // Ivycloth Mantle
+        9797,   // Ivycloth Pants
+        9798,   // Ivycloth Robe
+        9799,   // Ivycloth Sash
+        9800,   // Ivy Orb
+        9801,   // Superior Belt
+        9802,   // Superior Boots
+        9803,   // Superior Bracers
+        9804,   // Superior Buckler
+        9805,   // Superior Cloak
+        9806,   // Superior Gloves
+        9807,   // Superior Shoulders
+        9808,   // Superior Leggings
+        9809,   // Superior Tunic
+        9810,   // Fortified Boots
+        9811,   // Fortified Bracers
+        9812,   // Fortified Cloak
+        9813,   // Fortified Gauntlets
+        9814,   // Fortified Belt
+        9815,   // Fortified Leggings
+        9816,   // Fortified Shield
+        9817,   // Fortified Spaulders
+        9818,   // Fortified Chain
+        9819,   // Durable Tunic
+        9820,   // Durable Boots
+        9821,   // Durable Bracers
+        9822,   // Durable Cape
+        9823,   // Durable Gloves
+        9824,   // Durable Shoulders
+        9825,   // Durable Pants
+        9826,   // Durable Robe
+        9827,   // Scaled Leather Belt
+        9828,   // Scaled Leather Boots
+        9829,   // Scaled Leather Bracers
+        9830,   // Scaled Shield
+        9831,   // Scaled Cloak
+        9832,   // Scaled Leather Gloves
+        9833,   // Scaled Leather Leggings
+        9834,   // Scaled Leather Shoulders
+        9835,   // Scaled Leather Tunic
+        9836,   // Banded Armor
+        9837,   // Banded Bracers
+        9838,   // Banded Cloak
+        9839,   // Banded Gauntlets
+        9840,   // Banded Girdle
+        9841,   // Banded Leggings
+        9842,   // Banded Pauldrons
+        9843,   // Banded Shield
+        9844,   // Conjurer's Vest
+        9845,   // Conjurer's Shoes
+        9846,   // Conjurer's Bracers
+        9847,   // Conjurer's Cloak
+        9848,   // Conjurer's Gloves
+        9849,   // Conjurer's Hood
+        9850,   // Conjurer's Mantle
+        9851,   // Conjurer's Breeches
+        9852,   // Conjurer's Robe
+        9853,   // Conjurer's Cinch
+        9854,   // Archer's Jerkin
+        9855,   // Archer's Belt
+        9856,   // Archer's Boots
+        9857,   // Archer's Bracers
+        9858,   // Archer's Buckler
+        9859,   // Archer's Cap
+        9860,   // Archer's Cloak
+        9861,   // Archer's Gloves
+        9862,   // Archer's Trousers
+        9863,   // Archer's Shoulderpads
+        9864,   // Renegade Boots
+        9865,   // Renegade Bracers
+        9866,   // Renegade Chestguard
+        9867,   // Renegade Cloak
+        9868,   // Renegade Gauntlets
+        9869,   // Renegade Belt
+        9870,   // Renegade Circlet
+        9871,   // Renegade Leggings
+        9872,   // Renegade Pauldrons
+        9873,   // Renegade Shield
+        9874,   // Sorcerer Drape
+        9875,   // Sorcerer Sash
+        9876,   // Sorcerer Slippers
+        9877,   // Sorcerer Cloak
+        9878,   // Sorcerer Hat
+        9879,   // Sorcerer Bracelets
+        9880,   // Sorcerer Gloves
+        9881,   // Sorcerer Mantle
+        9882,   // Sorcerer Sphere
+        9883,   // Sorcerer Pants
+        9884,   // Sorcerer Robe
+        9885,   // Huntsman's Boots
+        9886,   // Huntsman's Bands
+        9887,   // Huntsman's Armor
+        9889,   // Huntsman's Cap
+        9890,   // Huntsman's Cape
+        9891,   // Huntsman's Belt
+        9892,   // Huntsman's Gloves
+        9893,   // Huntsman's Leggings
+        9894,   // Huntsman's Shoulders
+        9895,   // Jazeraint Boots
+        9896,   // Jazeraint Bracers
+        9897,   // Jazeraint Chestguard
+        9898,   // Jazeraint Cloak
+        9899,   // Jazeraint Shield
+        9900,   // Jazeraint Gauntlets
+        9901,   // Jazeraint Belt
+        9902,   // Jazeraint Helm
+        9903,   // Jazeraint Leggings
+        9904,   // Jazeraint Pauldrons
+        9905,   // Royal Blouse
+        9906,   // Royal Sash
+        9907,   // Royal Boots
+        9908,   // Royal Cape
+        9909,   // Royal Bands
+        9910,   // Royal Gloves
+        9911,   // Royal Trousers
+        9912,   // Royal Amice
+        9913,   // Royal Gown
+        9914,   // Royal Scepter
+        9915,   // Royal Headband
+        9916,   // Tracker's Belt
+        9917,   // Tracker's Boots
+        9918,   // Brigade Defender
+        9919,   // Tracker's Cloak
+        9920,   // Tracker's Gloves
+        9921,   // Tracker's Headband
+        9922,   // Tracker's Leggings
+        9923,   // Tracker's Shoulderpads
+        9924,   // Tracker's Tunic
+        9925,   // Tracker's Wristguards
+        9926,   // Brigade Boots
+        9927,   // Brigade Bracers
+        9928,   // Brigade Breastplate
+        9929,   // Brigade Cloak
+        9930,   // Brigade Gauntlets
+        9931,   // Brigade Girdle
+        9932,   // Brigade Circlet
+        9933,   // Brigade Leggings
+        9934,   // Brigade Pauldrons
+        9935,   // Embossed Plate Shield
+        9936,   // Abjurer's Boots
+        9937,   // Abjurer's Bands
+        9938,   // Abjurer's Cloak
+        9939,   // Abjurer's Gloves
+        9940,   // Abjurer's Hood
+        9941,   // Abjurer's Mantle
+        9942,   // Abjurer's Pants
+        9943,   // Abjurer's Robe
+        9944,   // Abjurer's Crystal
+        9945,   // Abjurer's Sash
+        9946,   // Abjurer's Tunic
+        9947,   // Chieftain's Belt
+        9948,   // Chieftain's Boots
+        9949,   // Chieftain's Bracers
+        9950,   // Chieftain's Breastplate
+        9951,   // Chieftain's Cloak
+        9952,   // Chieftain's Gloves
+        9953,   // Chieftain's Headdress
+        9954,   // Chieftain's Leggings
+        9955,   // Chieftain's Shoulders
+        9956,   // Warmonger's Bracers
+        9957,   // Warmonger's Chestpiece
+        9958,   // Warmonger's Buckler
+        9959,   // Warmonger's Cloak
+        9960,   // Warmonger's Gauntlets
+        9961,   // Warmonger's Belt
+        9962,   // Warmonger's Greaves
+        9963,   // Warmonger's Circlet
+        9964,   // Warmonger's Leggings
+        9965,   // Warmonger's Pauldrons
+        9966,   // Embossed Plate Armor
+        9967,   // Embossed Plate Gauntlets
+        9968,   // Embossed Plate Girdle
+        9969,   // Embossed Plate Helmet
+        9970,   // Embossed Plate Leggings
+        9971,   // Embossed Plate Pauldrons
+        9972,   // Embossed Plate Bracers
+        9973,   // Embossed Plate Boots
+        9974,   // Overlord's Shield
+        10057,   // Duskwoven Tunic
+        10058,   // Duskwoven Sandals
+        10059,   // Duskwoven Bracers
+        10060,   // Duskwoven Cape
+        10061,   // Duskwoven Turban
+        10062,   // Duskwoven Gloves
+        10063,   // Duskwoven Amice
+        10064,   // Duskwoven Pants
+        10065,   // Duskwoven Robe
+        10066,   // Duskwoven Sash
+        10067,   // Righteous Waistguard
+        10068,   // Righteous Boots
+        10069,   // Righteous Bracers
+        10070,   // Righteous Armor
+        10071,   // Righteous Cloak
+        10072,   // Righteous Gloves
+        10073,   // Righteous Helmet
+        10074,   // Righteous Leggings
+        10075,   // Righteous Spaulders
+        10076,   // Lord's Armguards
+        10077,   // Lord's Breastplate
+        10078,   // Lord's Crest
+        10079,   // Lord's Cape
+        10080,   // Lord's Gauntlets
+        10081,   // Lord's Girdle
+        10082,   // Lord's Boots
+        10083,   // Lord's Crown
+        10084,   // Lord's Legguards
+        10085,   // Lord's Pauldrons
+        10086,   // Gothic Plate Armor
+        10087,   // Gothic Plate Gauntlets
+        10088,   // Gothic Plate Girdle
+        10089,   // Gothic Sabatons
+        10090,   // Gothic Plate Helmet
+        10091,   // Gothic Plate Leggings
+        10092,   // Gothic Plate Spaulders
+        10093,   // Revenant Deflector
+        10094,   // Gothic Plate Vambraces
+        10095,   // Councillor's Boots
+        10096,   // Councillor's Cuffs
+        10097,   // Councillor's Circlet
+        10098,   // Councillor's Cloak
+        10099,   // Councillor's Gloves
+        10100,   // Councillor's Shoulders
+        10101,   // Councillor's Pants
+        10102,   // Councillor's Robes
+        10103,   // Councillor's Sash
+        10104,   // Councillor's Tunic
+        10105,   // Wanderer's Armor
+        10106,   // Wanderer's Boots
+        10107,   // Wanderer's Bracers
+        10108,   // Wanderer's Cloak
+        10109,   // Wanderer's Belt
+        10110,   // Wanderer's Gloves
+        10111,   // Wanderer's Hat
+        10112,   // Wanderer's Leggings
+        10113,   // Wanderer's Shoulders
+        10118,   // Ornate Breastplate
+        10119,   // Ornate Greaves
+        10120,   // Ornate Cloak
+        10121,   // Ornate Gauntlets
+        10122,   // Ornate Girdle
+        10123,   // Ornate Circlet
+        10124,   // Ornate Legguards
+        10125,   // Ornate Pauldrons
+        10126,   // Ornate Bracers
+        10127,   // Revenant Bracers
+        10128,   // Revenant Chestplate
+        10129,   // Revenant Gauntlets
+        10130,   // Revenant Girdle
+        10131,   // Revenant Boots
+        10132,   // Revenant Helmet
+        10133,   // Revenant Leggings
+        10134,   // Revenant Shoulders
+        10135,   // High Councillor's Tunic
+        10136,   // High Councillor's Bracers
+        10137,   // High Councillor's Boots
+        10138,   // High Councillor's Cloak
+        10139,   // High Councillor's Circlet
+        10140,   // High Councillor's Gloves
+        10141,   // High Councillor's Pants
+        10142,   // High Councillor's Mantle
+        10143,   // High Councillor's Robe
+        10144,   // High Councillor's Sash
+        10145,   // Mighty Girdle
+        10146,   // Mighty Boots
+        10147,   // Mighty Armsplints
+        10148,   // Mighty Cloak
+        10149,   // Mighty Gauntlets
+        10150,   // Mighty Helmet
+        10151,   // Mighty Tunic
+        10152,   // Mighty Leggings
+        10153,   // Mighty Spaulders
+        10154,   // Mercurial Girdle
+        10155,   // Mercurial Greaves
+        10156,   // Mercurial Bracers
+        10157,   // Mercurial Breastplate
+        10158,   // Mercurial Guard
+        10159,   // Mercurial Cloak
+        10160,   // Mercurial Circlet
+        10161,   // Mercurial Gauntlets
+        10162,   // Mercurial Legguards
+        10163,   // Mercurial Pauldrons
+        10164,   // Templar Chestplate
+        10165,   // Templar Gauntlets
+        10166,   // Templar Girdle
+        10167,   // Templar Boots
+        10168,   // Templar Crown
+        10169,   // Templar Legplates
+        10170,   // Templar Pauldrons
+        10171,   // Templar Bracers
+        10172,   // Mystical Mantle
+        10173,   // Mystical Bracers
+        10174,   // Mystical Cape
+        10175,   // Mystical Headwrap
+        10176,   // Mystical Gloves
+        10177,   // Mystical Leggings
+        10178,   // Mystical Robe
+        10179,   // Mystical Boots
+        10180,   // Mystical Belt
+        10181,   // Mystical Armor
+        10182,   // Swashbuckler's Breastplate
+        10183,   // Swashbuckler's Boots
+        10184,   // Swashbuckler's Bracers
+        10185,   // Swashbuckler's Cape
+        10186,   // Swashbuckler's Gloves
+        10187,   // Swashbuckler's Eyepatch
+        10188,   // Swashbuckler's Leggings
+        10189,   // Swashbuckler's Shoulderpads
+        10190,   // Swashbuckler's Belt
+        10191,   // Crusader's Armguards
+        10192,   // Crusader's Boots
+        10193,   // Crusader's Armor
+        10194,   // Crusader's Cloak
+        10195,   // Crusader's Shield
+        10196,   // Crusader's Gauntlets
+        10197,   // Crusader's Belt
+        10198,   // Crusader's Helm
+        10199,   // Crusader's Leggings
+        10200,   // Crusader's Pauldrons
+        10201,   // Overlord's Greaves
+        10202,   // Overlord's Vambraces
+        10203,   // Overlord's Chestplate
+        10204,   // Heavy Lamellar Shield
+        10205,   // Overlord's Gauntlets
+        10206,   // Overlord's Girdle
+        10207,   // Overlord's Crown
+        10208,   // Overlord's Legplates
+        10209,   // Overlord's Spaulders
+        10210,   // Elegant Mantle
+        10211,   // Elegant Boots
+        10212,   // Elegant Cloak
+        10213,   // Elegant Bracers
+        10214,   // Elegant Gloves
+        10215,   // Elegant Robes
+        10216,   // Elegant Belt
+        10217,   // Elegant Leggings
+        10218,   // Elegant Tunic
+        10219,   // Elegant Circlet
+        10220,   // Nightshade Tunic
+        10221,   // Nightshade Girdle
+        10222,   // Nightshade Boots
+        10223,   // Nightshade Armguards
+        10224,   // Nightshade Cloak
+        10225,   // Nightshade Gloves
+        10226,   // Nightshade Helmet
+        10227,   // Nightshade Leggings
+        10228,   // Nightshade Spaulders
+        10229,   // Engraved Bracers
+        10230,   // Engraved Breastplate
+        10231,   // Engraved Cape
+        10232,   // Engraved Gauntlets
+        10233,   // Engraved Girdle
+        10234,   // Engraved Boots
+        10235,   // Engraved Helm
+        10236,   // Engraved Leggings
+        10237,   // Engraved Pauldrons
+        10238,   // Heavy Lamellar Boots
+        10239,   // Heavy Lamellar Vambraces
+        10240,   // Heavy Lamellar Chestpiece
+        10241,   // Heavy Lamellar Helm
+        10242,   // Heavy Lamellar Gauntlets
+        10243,   // Heavy Lamellar Girdle
+        10244,   // Heavy Lamellar Leggings
+        10245,   // Heavy Lamellar Pauldrons
+        10246,   // Master's Vest
+        10247,   // Master's Boots
+        10248,   // Master's Bracers
+        10249,   // Master's Cloak
+        10250,   // Master's Hat
+        10251,   // Master's Gloves
+        10252,   // Master's Leggings
+        10253,   // Master's Mantle
+        10254,   // Master's Robe
+        10255,   // Master's Belt
+        10256,   // Adventurer's Bracers
+        10257,   // Adventurer's Boots
+        10258,   // Adventurer's Cape
+        10259,   // Adventurer's Belt
+        10260,   // Adventurer's Gloves
+        10261,   // Adventurer's Bandana
+        10262,   // Adventurer's Legguards
+        10263,   // Adventurer's Shoulders
+        10264,   // Adventurer's Tunic
+        10265,   // Masterwork Bracers
+        10266,   // Masterwork Breastplate
+        10267,   // Masterwork Cape
+        10268,   // Masterwork Gauntlets
+        10269,   // Masterwork Girdle
+        10270,   // Masterwork Boots
+        10271,   // Masterwork Shield
+        10272,   // Masterwork Circlet
+        10273,   // Masterwork Legplates
+        10274,   // Masterwork Pauldrons
+        10275,   // Emerald Breastplate
+        10276,   // Emerald Sabatons
+        10277,   // Emerald Gauntlets
+        10278,   // Emerald Girdle
+        10279,   // Emerald Helm
+        10280,   // Emerald Legplates
+        10281,   // Emerald Pauldrons
+        10282,   // Emerald Vambraces
+        10287,   // Greenweave Mantle
+        10288,   // Sage's Circlet
+        10289,   // Durable Hat
+        10362,   // Ornate Shield
+        10363,   // Engraved Wall
+        10364,   // Templar Shield
+        10365,   // Emerald Shield
+        10366,   // Demon Guard
+        10367,   // Hyperion Shield
+        10368,   // Imbued Plate Armor
+        10369,   // Imbued Plate Gauntlets
+        10370,   // Imbued Plate Girdle
+        10371,   // Imbued Plate Greaves
+        10372,   // Imbued Plate Helmet
+        10373,   // Imbued Plate Leggings
+        10374,   // Imbued Plate Pauldrons
+        10375,   // Imbued Plate Vambraces
+        10376,   // Commander's Boots
+        10377,   // Commander's Vambraces
+        10378,   // Commander's Armor
+        10379,   // Commander's Helm
+        10380,   // Commander's Gauntlets
+        10381,   // Commander's Girdle
+        10382,   // Commander's Leggings
+        10383,   // Commander's Pauldrons
+        10384,   // Hyperion Armor
+        10385,   // Hyperion Greaves
+        10386,   // Hyperion Gauntlets
+        10387,   // Hyperion Girdle
+        10388,   // Hyperion Helm
+        10389,   // Hyperion Legplates
+        10390,   // Hyperion Pauldrons
+        10391,   // Hyperion Vambraces
+        10404,   // Durable Belt
+        10406,   // Scaled Leather Headband
+        10408,   // Banded Helm
+        10409,   // Banded Boots
+        10571,   // Ebony Boneclub
+        10573,   // Boneslasher
+        10578,   // Thoughtcast Boots
+        10582,   // Briar Tredders
+        10584,   // Stormgale Fists
+        10623,   // Winter's Bite
+        10624,   // Stinging Bow
+        10625,   // Stealthblade
+        10626,   // Ragehammer
+        10627,   // Bludgeon of the Grinning Dog
+        10628,   // Deathblow
+        10629,   // Mistwalker Boots
+        10631,   // Murkwater Gauntlets
+        10632,   // Slimescale Bracers
+        10634,   // Mindseye Circle
+        11302,   // Uther's Strength
+        11965,   // Quartz Ring
+        11967,   // Zircon Band
+        11968,   // Amber Hoop
+        11969,   // Jacinth Circle
+        11970,   // Spinel Ring
+        11971,   // Amethyst Band
+        11972,   // Carnelian Loop
+        11973,   // Hematite Link
+        11974,   // Aquamarine Ring
+        11975,   // Topaz Ring
+        11976,   // Sardonyx Knuckle
+        11977,   // Serpentine Loop
+        11978,   // Jasper Link
+        11979,   // Peridot Circle
+        11980,   // Opal Ring
+        11981,   // Lead Band
+        11982,   // Viridian Band
+        11983,   // Chrome Ring
+        11984,   // Cobalt Ring
+        11985,   // Cerulean Ring
+        11986,   // Thallium Hoop
+        11987,   // Iridium Circle
+        11988,   // Tellurium Band
+        11989,   // Vanadium Loop
+        11990,   // Selenium Loop
+        11991,   // Quicksilver Ring
+        11992,   // Vermilion Band
+        11993,   // Clay Ring
+        11994,   // Coral Band
+        11995,   // Ivory Band
+        11996,   // Basalt Ring
+        11997,   // Greenstone Circle
+        11998,   // Jet Loop
+        11999,   // Lodestone Hoop
+        12001,   // Onyx Ring
+        12002,   // Marble Circle
+        12004,   // Obsidian Band
+        12005,   // Granite Ring
+        12006,   // Meadow Ring
+        12007,   // Prairie Ring
+        12008,   // Savannah Ring
+        12009,   // Tundra Ring
+        12010,   // Fen Ring
+        12011,   // Forest Hoop
+        12012,   // Marsh Ring
+        12013,   // Desert Ring
+        12014,   // Arctic Ring
+        12015,   // Swamp Ring
+        12016,   // Jungle Ring
+        12017,   // Prismatic Band
+        12019,   // Cerulean Talisman
+        12020,   // Thallium Choker
+        12022,   // Iridium Chain
+        12023,   // Tellurium Necklace
+        12024,   // Vanadium Talisman
+        12025,   // Selenium Chain
+        12026,   // Quicksilver Pendant
+        12027,   // Vermilion Necklace
+        12028,   // Basalt Necklace
+        12029,   // Greenstone Talisman
+        12030,   // Jet Chain
+        12031,   // Lodestone Necklace
+        12032,   // Onyx Choker
+        12034,   // Marble Necklace
+        12035,   // Obsidian Pendant
+        12036,   // Granite Necklace
+        12039,   // Tundra Necklace
+        12040,   // Forest Pendant
+        12042,   // Marsh Chain
+        12043,   // Desert Choker
+        12044,   // Arctic Pendant
+        12045,   // Swamp Pendant
+        12046,   // Jungle Necklace
+        12047,   // Spectral Necklace
+        12048,   // Prismatic Pendant
+        12052,   // Ring of the Moon
+        12053,   // Volcanic Rock Ring
+        12054,   // Demon Band
+        12055,   // Stardust Band
+        12056,   // Ring of the Heavens
+        12057,   // Dragonscale Band
+        12058,   // Demonic Bone Ring
+        12527,   // Ribsplitter
+        12528,   // The Judge's Gavel
+        12531,   // Searing Needle
+        12535,   // Doomforged Straightedge
+        12542,   // Funeral Pyre Vestment
+        12546,   // Aristocratic Cuffs
+        12549,   // Braincage
+        12550,   // Runed Golem Shackles
+        12552,   // Blisterbane Wrap
+        12555,   // Battlechaser's Greaves
+        12974,   // The Black Knight
+        12975,   // Prospector Axe
+        12976,   // Ironpatch Blade
+        12977,   // Magefist Gloves
+        12978,   // Stormbringer Belt
+        12979,   // Firebane Cloak
+        12982,   // Silver-linked Footguards
+        12983,   // Rakzur Club
+        12984,   // Skycaller
+        12985,   // Ring of Defense
+        12987,   // Darkweave Breeches
+        12988,   // Starsight Tunic
+        12989,   // Gargoyle's Bite
+        12990,   // Razor's Edge
+        12992,   // Searing Blade
+        12994,   // Thorbia's Gauntlets
+        12996,   // Band of Purification
+        12997,   // Redbeard Crest
+        12998,   // Magician's Mantle
+        12999,   // Drakewing Bands
+        13000,   // Staff of Hale Magefire
+        13001,   // Maiden's Circle
+        13002,   // Lady Alizabeth's Pendant
+        13003,   // Lord Alexander's Battle Axe
+        13004,   // Torch of Austen
+        13005,   // Amy's Blanket
+        13006,   // Mass of McGowan
+        13007,   // Mageflame Cloak
+        13008,   // Dalewind Trousers
+        13009,   // Cow King's Hide
+        13010,   // Dreamsinger Legguards
+        13011,   // Silver-lined Belt
+        13012,   // Yorgen Bracers
+        13013,   // Elder Wizard's Mantle
+        13014,   // Axe of Rin'ji
+        13015,   // Serathil
+        13016,   // Killmaim
+        13017,   // Hellslayer Battle Axe
+        13018,   // Executioner's Cleaver
+        13019,   // Harpyclaw Short Bow
+        13020,   // Skystriker Bow
+        13021,   // Needle Threader
+        13022,   // Gryphonwing Long Bow
+        13023,   // Eaglehorn Long Bow
+        13024,   // Beazel's Basher
+        13025,   // Deadwood Sledge
+        13026,   // Heaven's Light
+        13027,   // Bonesnapper
+        13028,   // Bludstone Hammer
+        13029,   // Umbral Crystal
+        13030,   // Basilisk Bone
+        13031,   // Orb of Mistmantle
+        13032,   // Sword of Corruption
+        13033,   // Zealot Blade
+        13034,   // Speedsteel Rapier
+        13035,   // Serpent Slicer
+        13036,   // Assassination Blade
+        13037,   // Crystalpine Stinger
+        13038,   // Swiftwind
+        13039,   // Skull Splitting Crossbow
+        13040,   // Heartseeking Crossbow
+        13041,   // Guardian Blade
+        13042,   // Sword of the Magistrate
+        13043,   // Blade of the Titans
+        13044,   // Demonslayer
+        13045,   // Viscous Hammer
+        13046,   // Blanchard's Stout
+        13047,   // Twig of the World Tree
+        13048,   // Looming Gavel
+        13049,   // Deanship Claymore
+        13051,   // Witchfury
+        13052,   // Warmonger
+        13053,   // Doombringer
+        13054,   // Grim Reaper
+        13055,   // Bonechewer
+        13056,   // Frenzied Striker
+        13057,   // Bloodpike
+        13058,   // Khoo's Point
+        13059,   // Stoneraven
+        13060,   // The Needler
+        13062,   // Thunderwood
+        13063,   // Starfaller
+        13064,   // Jaina's Firestarter
+        13065,   // Wand of Allistarj
+        13066,   // Wyrmslayer Spaulders
+        13067,   // Hydralick Armor
+        13068,   // Obsidian Greaves
+        13070,   // Sapphiron's Scale Boots
+        13071,   // Plated Fist of Hakoo
+        13072,   // Stonegrip Gauntlets
+        13073,   // Mugthol's Helm
+        13074,   // Golem Shard Leggings
+        13075,   // Direwing Legguards
+        13076,   // Giantslayer Bracers
+        13077,   // Girdle of Uther
+        13079,   // Shield of Thorsen
+        13081,   // Skullance Shield
+        13082,   // Mountainside Buckler
+        13083,   // Garrett Family Crest
+        13084,   // Kaleidoscope Chain
+        13085,   // Horizon Choker
+        13087,   // River Pride Choker
+        13088,   // Gazlowe's Charm
+        13089,   // Skibi's Pendant
+        13091,   // Medallion of Grand Marshal Morris
+        13093,   // Blush Ember Ring
+        13094,   // The Queen's Jewel
+        13095,   // Assault Band
+        13096,   // Band of the Hierophant
+        13097,   // Thunderbrow Ring
+        13099,   // Moccasins of the White Hare
+        13100,   // Furen's Boots
+        13101,   // Wolfrunner Shoes
+        13102,   // Cassandra's Grace
+        13103,   // Pads of the Venom Spider
+        13105,   // Sutarn's Ring
+        13106,   // Glowing Magical Bracelets
+        13107,   // Magiskull Cuffs
+        13108,   // Tigerstrike Mantle
+        13109,   // Blackflame Cape
+        13110,   // Wolffear Harness
+        13111,   // Sandals of the Insurgent
+        13112,   // Winged Helm
+        13113,   // Feathermoon Headdress
+        13114,   // Troll's Bane Leggings
+        13115,   // Sheepshear Mantle
+        13116,   // Spaulders of the Unseen
+        13117,   // Ogron's Sash
+        13118,   // Serpentine Sash
+        13119,   // Enchanted Kodo Bracers
+        13120,   // Deepfury Bracers
+        13121,   // Wing of the Whelpling
+        13122,   // Dark Phantom Cape
+        13123,   // Dreamwalker Armor
+        13124,   // Ravasaur Scale Boots
+        13125,   // Elven Chain Boots
+        13126,   // Battlecaller Gauntlets
+        13127,   // Frostreaver Crown
+        13128,   // High Bergg Helm
+        13129,   // Firemane Leggings
+        13130,   // Windrunner Legguards
+        13131,   // Sparkleshell Mantle
+        13132,   // Skeletal Shoulders
+        13133,   // Drakesfire Epaulets
+        13134,   // Belt of the Gladiator
+        13135,   // Lordly Armguards
+        13136,   // Lil Timmy's Peashooter
+        13137,   // Ironweaver
+        13138,   // The Silencer
+        13139,   // Guttbuster
+        13144,   // Serenity Belt
+        13145,   // Enormous Ogre Belt
+        13146,   // Shell Launcher Shotgun
+        13199,   // Crushridge Bindings
+        14025,   // Mystic's Belt
+        14096,   // Native Vest
+        14097,   // Native Pants
+        14109,   // Native Robe
+        14113,   // Aboriginal Sash
+        14114,   // Aboriginal Footwraps
+        14117,   // Aboriginal Gloves
+        14119,   // Aboriginal Loincloth
+        14120,   // Aboriginal Robe
+        14121,   // Aboriginal Vest
+        14122,   // Ritual Bands
+        14123,   // Ritual Cape
+        14124,   // Ritual Gloves
+        14125,   // Ritual Leggings
+        14127,   // Ritual Shroud
+        14129,   // Ritual Sandals
+        14131,   // Ritual Belt
+        14133,   // Ritual Tunic
+        14158,   // Pagan Vest
+        14159,   // Pagan Shoes
+        14160,   // Pagan Bands
+        14161,   // Pagan Cape
+        14162,   // Pagan Mitts
+        14163,   // Pagan Wraps
+        14164,   // Pagan Belt
+        14165,   // Pagan Britches
+        14166,   // Buccaneer's Bracers
+        14167,   // Buccaneer's Cape
+        14168,   // Buccaneer's Gloves
+        14171,   // Buccaneer's Pants
+        14172,   // Buccaneer's Robes
+        14173,   // Buccaneer's Cord
+        14174,   // Buccaneer's Boots
+        14175,   // Buccaneer's Vest
+        14176,   // Watcher's Boots
+        14177,   // Watcher's Cuffs
+        14178,   // Watcher's Cap
+        14179,   // Watcher's Cape
+        14180,   // Watcher's Jerkin
+        14181,   // Watcher's Handwraps
+        14182,   // Watcher's Mantle
+        14183,   // Watcher's Leggings
+        14184,   // Watcher's Robes
+        14185,   // Watcher's Cinch
+        14186,   // Raincaller Mantle
+        14187,   // Raincaller Cuffs
+        14188,   // Raincaller Cloak
+        14189,   // Raincaller Cap
+        14190,   // Raincaller Vest
+        14191,   // Raincaller Mitts
+        14192,   // Raincaller Robes
+        14193,   // Raincaller Pants
+        14194,   // Raincaller Cord
+        14195,   // Raincaller Boots
+        14196,   // Thistlefur Sandals
+        14197,   // Thistlefur Bands
+        14198,   // Thistlefur Cloak
+        14199,   // Thistlefur Gloves
+        14200,   // Thistlefur Cap
+        14201,   // Thistlefur Mantle
+        14202,   // Thistlefur Jerkin
+        14203,   // Thistlefur Pants
+        14204,   // Thistlefur Robe
+        14205,   // Thistlefur Belt
+        14206,   // Vital Bracelets
+        14207,   // Vital Leggings
+        14208,   // Vital Headband
+        14209,   // Vital Sash
+        14210,   // Vital Cape
+        14211,   // Vital Handwraps
+        14212,   // Vital Shoulders
+        14213,   // Vital Raiment
+        14214,   // Vital Boots
+        14215,   // Vital Tunic
+        14216,   // Geomancer's Jerkin
+        14217,   // Geomancer's Cord
+        14218,   // Geomancer's Boots
+        14219,   // Geomancer's Cloak
+        14220,   // Geomancer's Cap
+        14221,   // Geomancer's Bracers
+        14222,   // Geomancer's Gloves
+        14223,   // Geomancer's Spaulders
+        14224,   // Geomancer's Trousers
+        14225,   // Geomancer's Wraps
+        14226,   // Embersilk Bracelets
+        14228,   // Embersilk Coronet
+        14229,   // Embersilk Cloak
+        14230,   // Embersilk Tunic
+        14231,   // Embersilk Mitts
+        14232,   // Embersilk Mantle
+        14233,   // Embersilk Leggings
+        14234,   // Embersilk Robes
+        14235,   // Embersilk Cord
+        14236,   // Embersilk Boots
+        14237,   // Darkmist Armor
+        14238,   // Darkmist Boots
+        14239,   // Darkmist Cape
+        14240,   // Darkmist Bands
+        14241,   // Darkmist Handguards
+        14242,   // Darkmist Pants
+        14243,   // Darkmist Mantle
+        14244,   // Darkmist Wraps
+        14245,   // Darkmist Girdle
+        14246,   // Darkmist Wizard Hat
+        14247,   // Lunar Mantle
+        14248,   // Lunar Bindings
+        14249,   // Lunar Vest
+        14250,   // Lunar Slippers
+        14251,   // Lunar Cloak
+        14252,   // Lunar Coronet
+        14253,   // Lunar Handwraps
+        14254,   // Lunar Raiment
+        14255,   // Lunar Belt
+        14257,   // Lunar Leggings
+        14258,   // Bloodwoven Cord
+        14259,   // Bloodwoven Boots
+        14260,   // Bloodwoven Bracers
+        14261,   // Bloodwoven Cloak
+        14262,   // Bloodwoven Mitts
+        14263,   // Bloodwoven Mask
+        14264,   // Bloodwoven Pants
+        14265,   // Bloodwoven Wraps
+        14266,   // Bloodwoven Pads
+        14267,   // Bloodwoven Jerkin
+        14268,   // Gaea's Cuffs
+        14269,   // Gaea's Slippers
+        14270,   // Gaea's Cloak
+        14271,   // Gaea's Circlet
+        14272,   // Gaea's Handwraps
+        14273,   // Gaea's Amice
+        14274,   // Gaea's Leggings
+        14275,   // Gaea's Raiment
+        14276,   // Gaea's Belt
+        14277,   // Gaea's Tunic
+        14278,   // Opulent Mantle
+        14279,   // Opulent Bracers
+        14280,   // Opulent Cape
+        14281,   // Opulent Crown
+        14282,   // Opulent Gloves
+        14283,   // Opulent Leggings
+        14284,   // Opulent Robes
+        14285,   // Opulent Boots
+        14286,   // Opulent Belt
+        14287,   // Opulent Tunic
+        14288,   // Arachnidian Armor
+        14289,   // Arachnidian Girdle
+        14290,   // Arachnidian Footpads
+        14291,   // Arachnidian Bracelets
+        14292,   // Arachnidian Cape
+        14293,   // Arachnidian Circlet
+        14294,   // Arachnidian Gloves
+        14295,   // Arachnidian Legguards
+        14296,   // Arachnidian Pauldrons
+        14297,   // Arachnidian Robes
+        14298,   // Bonecaster's Spaulders
+        14299,   // Bonecaster's Boots
+        14300,   // Bonecaster's Cape
+        14301,   // Bonecaster's Bindings
+        14302,   // Bonecaster's Gloves
+        14303,   // Bonecaster's Shroud
+        14304,   // Bonecaster's Belt
+        14305,   // Bonecaster's Sarong
+        14306,   // Bonecaster's Vest
+        14307,   // Bonecaster's Crown
+        14308,   // Celestial Tunic
+        14309,   // Celestial Belt
+        14310,   // Celestial Slippers
+        14311,   // Celestial Bindings
+        14312,   // Celestial Crown
+        14313,   // Celestial Cape
+        14314,   // Celestial Handwraps
+        14315,   // Celestial Kilt
+        14316,   // Celestial Pauldrons
+        14317,   // Celestial Silk Robes
+        14318,   // Resplendent Tunic
+        14319,   // Resplendent Boots
+        14320,   // Resplendent Bracelets
+        14321,   // Resplendent Cloak
+        14322,   // Resplendent Circlet
+        14323,   // Resplendent Gauntlets
+        14324,   // Resplendent Sarong
+        14325,   // Resplendent Epaulets
+        14326,   // Resplendent Robes
+        14327,   // Resplendent Belt
+        14328,   // Eternal Chestguard
+        14329,   // Eternal Boots
+        14330,   // Eternal Bindings
+        14331,   // Eternal Cloak
+        14332,   // Eternal Crown
+        14333,   // Eternal Gloves
+        14334,   // Eternal Sarong
+        14335,   // Eternal Spaulders
+        14336,   // Eternal Wraps
+        14337,   // Eternal Cord
+        14364,   // Mystic's Slippers
+        14365,   // Mystic's Cape
+        14366,   // Mystic's Bracelets
+        14367,   // Mystic's Gloves
+        14369,   // Mystic's Wrap
+        14370,   // Mystic's Woolies
+        14371,   // Mystic's Robe
+        14372,   // Sanguine Armor
+        14373,   // Sanguine Belt
+        14374,   // Sanguine Sandals
+        14375,   // Sanguine Cuffs
+        14376,   // Sanguine Cape
+        14377,   // Sanguine Handwraps
+        14378,   // Sanguine Mantle
+        14379,   // Sanguine Trousers
+        14380,   // Sanguine Robe
+        14397,   // Resilient Mantle
+        14398,   // Resilient Tunic
+        14399,   // Resilient Boots
+        14400,   // Resilient Cape
+        14401,   // Resilient Cap
+        14402,   // Resilient Bands
+        14403,   // Resilient Handgrips
+        14404,   // Resilient Leggings
+        14405,   // Resilient Robe
+        14406,   // Resilient Cord
+        14407,   // Stonecloth Vest
+        14408,   // Stonecloth Boots
+        14409,   // Stonecloth Cape
+        14410,   // Stonecloth Circlet
+        14411,   // Stonecloth Gloves
+        14412,   // Stonecloth Epaulets
+        14413,   // Stonecloth Robe
+        14414,   // Stonecloth Belt
+        14415,   // Stonecloth Britches
+        14416,   // Stonecloth Bindings
+        14417,   // Silksand Tunic
+        14418,   // Silksand Boots
+        14419,   // Silksand Bracers
+        14420,   // Silksand Cape
+        14421,   // Silksand Circlet
+        14422,   // Silksand Gloves
+        14423,   // Silksand Shoulder Pads
+        14424,   // Silksand Legwraps
+        14425,   // Silksand Wraps
+        14426,   // Silksand Girdle
+        14427,   // Windchaser Wraps
+        14428,   // Windchaser Footpads
+        14429,   // Windchaser Cuffs
+        14430,   // Windchaser Cloak
+        14431,   // Windchaser Handguards
+        14432,   // Windchaser Amice
+        14433,   // Windchaser Woolies
+        14434,   // Windchaser Robes
+        14435,   // Windchaser Cinch
+        14436,   // Windchaser Coronet
+        14437,   // Venomshroud Vest
+        14438,   // Venomshroud Boots
+        14439,   // Venomshroud Armguards
+        14440,   // Venomshroud Cape
+        14441,   // Venomshroud Mask
+        14442,   // Venomshroud Mitts
+        14443,   // Venomshroud Mantle
+        14444,   // Venomshroud Leggings
+        14445,   // Venomshroud Silk Robes
+        14446,   // Venomshroud Belt
+        14447,   // Highborne Footpads
+        14448,   // Highborne Bracelets
+        14449,   // Highborne Crown
+        14450,   // Highborne Cloak
+        14451,   // Highborne Gloves
+        14452,   // Highborne Pauldrons
+        14453,   // Highborne Robes
+        14454,   // Highborne Cord
+        14455,   // Highborne Padded Armor
+        14456,   // Elunarian Vest
+        14457,   // Elunarian Cuffs
+        14458,   // Elunarian Boots
+        14459,   // Elunarian Cloak
+        14460,   // Elunarian Diadem
+        14461,   // Elunarian Handgrips
+        14462,   // Elunarian Sarong
+        14463,   // Elunarian Spaulders
+        14464,   // Elunarian Silk Robes
+        14465,   // Elunarian Belt
+        14549,   // Boots of Avoidance
+        14551,   // Edgemaster's Handguards
+        14552,   // Stockade Pauldrons
+        14553,   // Sash of Mercy
+        14554,   // Cloudkeeper Legplates
+        14555,   // Alcor's Sunrazor
+        14557,   // The Lion Horn of Stormwind
+        14558,   // Lady Maye's Pendant
+        14559,   // Prospector's Sash
+        14560,   // Prospector's Boots
+        14561,   // Prospector's Cuffs
+        14562,   // Prospector's Chestpiece
+        14563,   // Prospector's Cloak
+        14564,   // Prospector's Mitts
+        14565,   // Prospector's Woolies
+        14566,   // Prospector's Pads
+        14567,   // Bristlebark Belt
+        14568,   // Bristlebark Boots
+        14569,   // Bristlebark Bindings
+        14570,   // Bristlebark Blouse
+        14571,   // Bristlebark Cape
+        14572,   // Bristlebark Gloves
+        14573,   // Bristlebark Amice
+        14574,   // Bristlebark Britches
+        14578,   // Dokebi Cord
+        14579,   // Dokebi Boots
+        14580,   // Dokebi Bracers
+        14581,   // Dokebi Chestguard
+        14582,   // Dokebi Cape
+        14583,   // Dokebi Gloves
+        14584,   // Dokebi Hat
+        14585,   // Dokebi Leggings
+        14587,   // Dokebi Mantle
+        14588,   // Hawkeye's Cord
+        14589,   // Hawkeye's Shoes
+        14590,   // Hawkeye's Bracers
+        14591,   // Hawkeye's Helm
+        14592,   // Hawkeye's Tunic
+        14593,   // Hawkeye's Cloak
+        14594,   // Hawkeye's Gloves
+        14595,   // Hawkeye's Breeches
+        14596,   // Hawkeye's Epaulets
+        14598,   // Warden's Waistband
+        14599,   // Warden's Footpads
+        14600,   // Warden's Wristbands
+        14601,   // Warden's Wraps
+        14602,   // Warden's Cloak
+        14603,   // Warden's Mantle
+        14604,   // Warden's Wizard Hat
+        14605,   // Warden's Woolies
+        14606,   // Warden's Gloves
+        14607,   // Hawkeye's Buckler
+        14608,   // Dokebi Buckler
+        14652,   // Scorpashi Sash
+        14653,   // Scorpashi Slippers
+        14654,   // Scorpashi Wristbands
+        14655,   // Scorpashi Breastplate
+        14656,   // Scorpashi Cape
+        14657,   // Scorpashi Gloves
+        14658,   // Scorpashi Skullcap
+        14659,   // Scorpashi Leggings
+        14660,   // Scorpashi Shoulder Pads
+        14661,   // Keeper's Cord
+        14662,   // Keeper's Hooves
+        14663,   // Keeper's Bindings
+        14664,   // Keeper's Armor
+        14665,   // Keeper's Cloak
+        14666,   // Keeper's Gloves
+        14667,   // Keeper's Wreath
+        14668,   // Keeper's Woolies
+        14669,   // Keeper's Mantle
+        14670,   // Pridelord Armor
+        14671,   // Pridelord Boots
+        14672,   // Pridelord Bands
+        14673,   // Pridelord Cape
+        14674,   // Pridelord Girdle
+        14675,   // Pridelord Gloves
+        14676,   // Pridelord Halo
+        14677,   // Pridelord Pants
+        14678,   // Pridelord Pauldrons
+        14680,   // Indomitable Vest
+        14681,   // Indomitable Boots
+        14682,   // Indomitable Armguards
+        14683,   // Indomitable Cloak
+        14684,   // Indomitable Belt
+        14685,   // Indomitable Gauntlets
+        14686,   // Indomitable Headdress
+        14687,   // Indomitable Leggings
+        14688,   // Indomitable Epaulets
+        14722,   // War Paint Anklewraps
+        14723,   // War Paint Bindings
+        14724,   // War Paint Cloak
+        14725,   // War Paint Waistband
+        14726,   // War Paint Gloves
+        14727,   // War Paint Legguards
+        14729,   // War Paint Shield
+        14730,   // War Paint Chestpiece
+        14742,   // Hulking Boots
+        14743,   // Hulking Bands
+        14744,   // Hulking Chestguard
+        14745,   // Hulking Cloak
+        14746,   // Hulking Belt
+        14747,   // Hulking Gauntlets
+        14748,   // Hulking Leggings
+        14749,   // Hulking Spaulders
+        14750,   // Slayer's Cuffs
+        14751,   // Slayer's Surcoat
+        14752,   // Slayer's Cape
+        14753,   // Slayer's Skullcap
+        14754,   // Slayer's Gloves
+        14755,   // Slayer's Sash
+        14756,   // Slayer's Slippers
+        14757,   // Slayer's Pants
+        14758,   // Slayer's Shoulderguards
+        14759,   // Enduring Bracers
+        14760,   // Enduring Breastplate
+        14761,   // Enduring Belt
+        14762,   // Enduring Boots
+        14763,   // Enduring Cape
+        14764,   // Enduring Gauntlets
+        14765,   // Enduring Circlet
+        14766,   // Enduring Breeches
+        14767,   // Enduring Pauldrons
+        14768,   // Ravager's Armor
+        14769,   // Ravager's Sandals
+        14770,   // Ravager's Armguards
+        14771,   // Ravager's Cloak
+        14772,   // Ravager's Handwraps
+        14773,   // Ravager's Cord
+        14774,   // Ravager's Crown
+        14775,   // Ravager's Woolies
+        14776,   // Ravager's Mantle
+        14777,   // Ravager's Shield
+        14778,   // Khan's Bindings
+        14779,   // Khan's Chestpiece
+        14780,   // Khan's Buckler
+        14781,   // Khan's Cloak
+        14782,   // Khan's Gloves
+        14783,   // Khan's Belt
+        14784,   // Khan's Greaves
+        14785,   // Khan's Helmet
+        14786,   // Khan's Legguards
+        14787,   // Khan's Mantle
+        14788,   // Protector Armguards
+        14789,   // Protector Breastplate
+        14790,   // Protector Buckler
+        14791,   // Protector Cape
+        14792,   // Protector Gauntlets
+        14793,   // Protector Waistband
+        14794,   // Protector Ankleguards
+        14795,   // Protector Helm
+        14796,   // Protector Legguards
+        14797,   // Protector Pads
+        14798,   // Bloodlust Breastplate
+        14799,   // Bloodlust Boots
+        14800,   // Bloodlust Buckler
+        14801,   // Bloodlust Cape
+        14802,   // Bloodlust Gauntlets
+        14803,   // Bloodlust Belt
+        14804,   // Bloodlust Helm
+        14805,   // Bloodlust Britches
+        14806,   // Bloodlust Epaulets
+        14807,   // Bloodlust Bracelets
+        14808,   // Warstrike Belt
+        14809,   // Warstrike Sabatons
+        14810,   // Warstrike Armsplints
+        14811,   // Warstrike Chestguard
+        14812,   // Warstrike Buckler
+        14813,   // Warstrike Cape
+        14814,   // Warstrike Helmet
+        14815,   // Warstrike Gauntlets
+        14816,   // Warstrike Legguards
+        14817,   // Warstrike Shoulder Pads
+        14821,   // Symbolic Breastplate
+        14825,   // Symbolic Crest
+        14826,   // Symbolic Gauntlets
+        14827,   // Symbolic Belt
+        14828,   // Symbolic Greaves
+        14829,   // Symbolic Legplates
+        14830,   // Symbolic Pauldrons
+        14831,   // Symbolic Crown
+        14832,   // Symbolic Vambraces
+        14833,   // Tyrant's Gauntlets
+        14834,   // Tyrant's Armguards
+        14835,   // Tyrant's Chestpiece
+        14838,   // Tyrant's Belt
+        14839,   // Tyrant's Greaves
+        14840,   // Tyrant's Legplates
+        14841,   // Tyrant's Epaulets
+        14842,   // Tyrant's Shield
+        14843,   // Tyrant's Helm
+        14844,   // Sunscale Chestguard
+        14846,   // Sunscale Gauntlets
+        14847,   // Sunscale Belt
+        14848,   // Sunscale Sabatons
+        14849,   // Sunscale Helmet
+        14850,   // Sunscale Legplates
+        14851,   // Sunscale Spaulders
+        14852,   // Sunscale Shield
+        14853,   // Sunscale Wristguards
+        14854,   // Vanguard Breastplate
+        14855,   // Vanguard Gauntlets
+        14856,   // Vanguard Girdle
+        14857,   // Vanguard Sabatons
+        14858,   // Vanguard Headdress
+        14859,   // Vanguard Legplates
+        14860,   // Vanguard Pauldrons
+        14861,   // Vanguard Vambraces
+        14862,   // Warleader's Breastplate
+        14863,   // Warleader's Gauntlets
+        14864,   // Warleader's Belt
+        14865,   // Warleader's Greaves
+        14866,   // Warleader's Crown
+        14867,   // Warleader's Leggings
+        14868,   // Warleader's Shoulders
+        14869,   // Warleader's Bracers
+        14895,   // Saltstone Surcoat
+        14896,   // Saltstone Sabatons
+        14897,   // Saltstone Gauntlets
+        14898,   // Saltstone Girdle
+        14899,   // Saltstone Helm
+        14900,   // Saltstone Legplates
+        14901,   // Saltstone Shoulder Pads
+        14902,   // Saltstone Shield
+        14903,   // Saltstone Armsplints
+        14904,   // Brutish Breastplate
+        14905,   // Brutish Gauntlets
+        14906,   // Brutish Belt
+        14907,   // Brutish Helmet
+        14908,   // Brutish Legguards
+        14909,   // Brutish Shoulders
+        14910,   // Brutish Armguards
+        14911,   // Brutish Boots
+        14912,   // Brutish Shield
+        14913,   // Jade Greaves
+        14914,   // Jade Bracers
+        14915,   // Jade Breastplate
+        14916,   // Jade Deflector
+        14917,   // Jade Gauntlets
+        14918,   // Jade Belt
+        14919,   // Jade Circlet
+        14920,   // Jade Legplates
+        14921,   // Jade Epaulets
+        14922,   // Lofty Sabatons
+        14923,   // Lofty Armguards
+        14924,   // Lofty Breastplate
+        14925,   // Lofty Helm
+        14926,   // Lofty Gauntlets
+        14927,   // Lofty Belt
+        14928,   // Lofty Legguards
+        14929,   // Lofty Shoulder Pads
+        14930,   // Lofty Shield
+        14931,   // Heroic Armor
+        14932,   // Heroic Greaves
+        14933,   // Heroic Gauntlets
+        14934,   // Heroic Girdle
+        14935,   // Heroic Skullcap
+        14936,   // Heroic Legplates
+        14937,   // Heroic Pauldrons
+        14938,   // Heroic Bracers
+        14939,   // Warbringer's Chestguard
+        14940,   // Warbringer's Sabatons 
+        14941,   // Warbringer's Armsplints
+        14942,   // Warbringer's Gauntlets
+        14943,   // Warbringer's Belt
+        14944,   // Warbringer's Crown
+        14945,   // Warbringer's Legguards
+        14946,   // Warbringer's Spaulders
+        14947,   // Warbringer's Shield
+        14948,   // Bloodforged Chestpiece
+        14949,   // Bloodforged Gauntlets
+        14950,   // Bloodforged Belt
+        14951,   // Bloodforged Sabatons
+        14952,   // Bloodforged Helmet
+        14953,   // Bloodforged Legplates
+        14954,   // Bloodforged Shield
+        14955,   // Bloodforged Shoulder Pads
+        14956,   // Bloodforged Bindings
+        14957,   // High Chief's Sabatons
+        14958,   // High Chief's Armor
+        14959,   // High Chief's Gauntlets
+        14960,   // High Chief's Belt
+        14961,   // High Chief's Crown
+        14962,   // High Chief's Legguards
+        14963,   // High Chief's Pauldrons
+        14964,   // High Chief's Shield
+        14965,   // High Chief's Bindings
+        14966,   // Glorious Breastplate
+        14967,   // Glorious Gauntlets
+        14968,   // Glorious Belt
+        14969,   // Glorious Headdress
+        14970,   // Glorious Legplates
+        14971,   // Glorious Shoulder Pads
+        14972,   // Glorious Sabatons
+        14973,   // Glorious Shield
+        14974,   // Glorious Bindings
+        14975,   // Exalted Harness
+        14976,   // Exalted Gauntlets
+        14977,   // Exalted Girdle
+        14978,   // Exalted Sabatons
+        14979,   // Exalted Helmet
+        14980,   // Exalted Legplates
+        14981,   // Exalted Epaulets
+        14982,   // Exalted Shield
+        14983,   // Exalted Armsplints
+        15011,   // Lupine Cord
+        15012,   // Lupine Slippers
+        15014,   // Lupine Buckler
+        15016,   // Lupine Handwraps
+        15017,   // Lupine Leggings
+        15018,   // Lupine Vest
+        15110,   // Rigid Belt
+        15111,   // Rigid Moccasins
+        15112,   // Rigid Bracelets
+        15113,   // Rigid Buckler
+        15114,   // Rigid Cape
+        15115,   // Rigid Gloves
+        15116,   // Rigid Shoulders
+        15117,   // Rigid Leggings
+        15118,   // Rigid Tunic
+        15119,   // Highborne Pants
+        15120,   // Robust Girdle
+        15121,   // Robust Boots
+        15122,   // Robust Bracers
+        15123,   // Robust Buckler
+        15124,   // Robust Cloak
+        15125,   // Robust Gloves
+        15126,   // Robust Leggings
+        15127,   // Robust Shoulders
+        15128,   // Robust Tunic
+        15129,   // Robust Helm
+        15130,   // Cutthroat's Vest
+        15131,   // Cutthroat's Boots
+        15132,   // Cutthroat's Armguards
+        15133,   // Cutthroat's Buckler
+        15134,   // Cutthroat's Hat
+        15135,   // Cutthroat's Cape
+        15136,   // Cutthroat's Belt
+        15137,   // Cutthroat's Mitts
+        15139,   // Cutthroat's Pants
+        15140,   // Cutthroat's Mantle
+        15142,   // Ghostwalker Boots
+        15143,   // Ghostwalker Bindings
+        15144,   // Ghostwalker Rags
+        15145,   // Ghostwalker Buckler
+        15146,   // Ghostwalker Crown
+        15147,   // Ghostwalker Cloak
+        15148,   // Ghostwalker Belt
+        15149,   // Ghostwalker Gloves
+        15150,   // Ghostwalker Pads
+        15151,   // Ghostwalker Legguards
+        15152,   // Nocturnal Shoes
+        15153,   // Nocturnal Cloak
+        15154,   // Nocturnal Sash
+        15155,   // Nocturnal Gloves
+        15156,   // Nocturnal Cap
+        15157,   // Nocturnal Leggings
+        15158,   // Nocturnal Shoulder Pads
+        15159,   // Nocturnal Tunic
+        15160,   // Nocturnal Wristbands
+        15161,   // Imposing Belt
+        15162,   // Imposing Boots
+        15163,   // Imposing Bracers
+        15164,   // Imposing Vest
+        15165,   // Imposing Cape
+        15166,   // Imposing Gloves
+        15167,   // Imposing Bandana
+        15168,   // Imposing Pants
+        15169,   // Imposing Shoulders
+        15170,   // Potent Armor
+        15171,   // Potent Boots
+        15172,   // Potent Bands
+        15173,   // Potent Cape
+        15174,   // Potent Gloves
+        15175,   // Potent Helmet
+        15176,   // Potent Pants
+        15177,   // Potent Shoulders
+        15178,   // Potent Belt
+        15179,   // Praetorian Padded Armor
+        15180,   // Praetorian Girdle
+        15181,   // Praetorian Boots
+        15182,   // Praetorian Wristbands
+        15183,   // Praetorian Cloak
+        15184,   // Praetorian Gloves
+        15185,   // Praetorian Coif
+        15186,   // Praetorian Leggings
+        15187,   // Praetorian Pauldrons
+        15188,   // Grand Armguards
+        15189,   // Grand Boots
+        15190,   // Grand Cloak
+        15191,   // Grand Belt
+        15192,   // Grand Gauntlets
+        15193,   // Grand Crown
+        15194,   // Grand Legguards
+        15195,   // Grand Breastplate
+        15210,   // Raider Shortsword
+        15211,   // Militant Shortsword
+        15212,   // Fighter Broadsword
+        15213,   // Mercenary Blade
+        15214,   // Nobles Brand
+        15215,   // Furious Falchion
+        15216,   // Rune Sword
+        15217,   // Widow Blade
+        15218,   // Crystal Sword
+        15219,   // Dimensional Blade
+        15220,   // Battlefell Sabre
+        15221,   // Holy War Sword
+        15222,   // Barbed Club
+        15223,   // Jagged Star
+        15224,   // Battlesmasher
+        15225,   // Sequoia Hammer
+        15226,   // Giant Club
+        15227,   // Diamond-Tip Bludgeon
+        15228,   // Smashing Star
+        15229,   // Blesswind Hammer
+        15230,   // Ridge Cleaver
+        15231,   // Splitting Hatchet
+        15232,   // Hacking Cleaver
+        15233,   // Savage Axe
+        15234,   // Greater Scythe
+        15235,   // Crescent Edge
+        15236,   // Moon Cleaver
+        15237,   // Corpse Harvester
+        15238,   // Warlord's Axe
+        15239,   // Felstone Reaver
+        15240,   // Demon's Claw
+        15241,   // Battle Knife
+        15242,   // Honed Stiletto
+        15243,   // Deadly Kris
+        15244,   // Razor Blade
+        15245,   // Vorpal Dagger
+        15246,   // Demon Blade
+        15247,   // Bloodstrike Dagger
+        15248,   // Gleaming Claymore
+        15249,   // Polished Zweihander
+        15250,   // Glimmering Flamberge
+        15251,   // Headstriker Sword
+        15252,   // Tusker Sword
+        15253,   // Beheading Blade
+        15254,   // Dark Espadon
+        15255,   // Gallant Flamberge
+        15256,   // Massacre Sword
+        15257,   // Shin Blade
+        15258,   // Divine Warblade
+        15259,   // Hefty Battlehammer
+        15260,   // Stone Hammer
+        15261,   // Sequoia Branch
+        15262,   // Greater Maul
+        15263,   // Royal Mallet
+        15264,   // Backbreaker
+        15265,   // Painbringer
+        15266,   // Fierce Mauler
+        15267,   // Brutehammer
+        15268,   // Twin-bladed Axe
+        15269,   // Massive Battle Axe
+        15270,   // Gigantic War Axe
+        15271,   // Colossal Great Axe
+        15272,   // Razor Axe
+        15273,   // Death Striker
+        15274,   // Diviner Long Staff
+        15275,   // Thaumaturgist Staff
+        15276,   // Magus Long Staff
+        15278,   // Solstice Staff
+        15279,   // Ivory Wand
+        15280,   // Wizard's Hand
+        15281,   // Glowstar Rod
+        15282,   // Dragon Finger
+        15283,   // Lunar Wand
+        15284,   // Long Battle Bow
+        15285,   // Archer's Longbow
+        15286,   // Long Redwood Bow
+        15287,   // Crusader Bow
+        15288,   // Blasthorn Bow
+        15289,   // Archstrike Bow
+        15291,   // Harpy Needler
+        15294,   // Siege Bow
+        15295,   // Quillfire Bow
+        15296,   // Hawkeye Bow
+        15298,   // Grizzly Buckler
+        15303,   // Grizzly Pants
+        15304,   // Grizzly Jerkin
+        15305,   // Feral Shoes
+        15306,   // Feral Bindings
+        15307,   // Feral Buckler
+        15308,   // Feral Cord
+        15309,   // Feral Cloak
+        15310,   // Feral Gloves
+        15311,   // Feral Harness
+        15312,   // Feral Leggings
+        15322,   // Smoothbore Gun
+        15323,   // Percussion Shotgun
+        15324,   // Burnside Rifle
+        15325,   // Sharpshooter Harquebus
+        15329,   // Wrangler's Belt
+        15330,   // Wrangler's Boots
+        15331,   // Wrangler's Wristbands
+        15332,   // Wrangler's Buckler
+        15333,   // Wrangler's Cloak
+        15334,   // Wrangler's Gloves
+        15336,   // Wrangler's Leggings
+        15337,   // Wrangler's Wraps
+        15338,   // Wrangler's Mantle
+        15339,   // Pathfinder Hat
+        15340,   // Pathfinder Cloak
+        15341,   // Pathfinder Footpads
+        15342,   // Pathfinder Guard
+        15343,   // Pathfinder Gloves
+        15344,   // Pathfinder Pants
+        15345,   // Pathfinder Shoulder Pads
+        15346,   // Pathfinder Vest
+        15347,   // Pathfinder Belt
+        15348,   // Pathfinder Bracers
+        15349,   // Headhunter's Belt
+        15350,   // Headhunter's Slippers
+        15351,   // Headhunter's Bands
+        15352,   // Headhunter's Buckler
+        15353,   // Headhunter's Headdress
+        15354,   // Headhunter's Cloak
+        15355,   // Headhunter's Mitts
+        15356,   // Headhunter's Armor
+        15357,   // Headhunter's Spaulders
+        15358,   // Headhunter's Woolies
+        15359,   // Trickster's Vest
+        15360,   // Trickster's Bindings
+        15361,   // Trickster's Sash
+        15362,   // Trickster's Boots
+        15363,   // Trickster's Headdress
+        15364,   // Trickster's Cloak
+        15365,   // Trickster's Handwraps
+        15366,   // Trickster's Leggings
+        15367,   // Trickster's Protector
+        15368,   // Trickster's Pauldrons
+        15369,   // Wolf Rider's Belt
+        15370,   // Wolf Rider's Boots
+        15371,   // Wolf Rider's Cloak
+        15372,   // Wolf Rider's Gloves
+        15373,   // Wolf Rider's Headgear
+        15374,   // Wolf Rider's Leggings
+        15375,   // Wolf Rider's Shoulder Pads
+        15376,   // Wolf Rider's Padded Armor
+        15377,   // Wolf Rider's Wristbands
+        15378,   // Rageclaw Belt
+        15379,   // Rageclaw Boots
+        15380,   // Rageclaw Bracers
+        15381,   // Rageclaw Chestguard
+        15382,   // Rageclaw Cloak
+        15383,   // Rageclaw Gloves
+        15384,   // Rageclaw Helm
+        15385,   // Rageclaw Leggings
+        15386,   // Rageclaw Shoulder Pads
+        15387,   // Jadefire Bracelets
+        15388,   // Jadefire Belt
+        15389,   // Jadefire Sabatons
+        15390,   // Jadefire Chestguard
+        15391,   // Jadefire Cap
+        15392,   // Jadefire Cloak
+        15393,   // Jadefire Gloves
+        15394,   // Jadefire Pants
+        15395,   // Jadefire Epaulets
+        15425,   // Peerless Bracers
+        15426,   // Peerless Boots
+        15427,   // Peerless Cloak
+        15428,   // Peerless Belt
+        15429,   // Peerless Gloves
+        15430,   // Peerless Headband
+        15431,   // Peerless Leggings
+        15432,   // Peerless Shoulders
+        15433,   // Peerless Armor
+        15434,   // Supreme Sash
+        15435,   // Supreme Shoes
+        15436,   // Supreme Bracers
+        15437,   // Supreme Cape
+        15438,   // Supreme Gloves
+        15439,   // Supreme Crown
+        15440,   // Supreme Leggings
+        15441,   // Supreme Shoulders
+        15442,   // Supreme Breastplate
+        15485,   // War Torn Pants
+        15486,   // War Torn Shield
+        15487,   // War Torn Tunic
+        15488,   // Bloodspattered Surcoat
+        15489,   // Bloodspattered Sabatons
+        15491,   // Bloodspattered Gloves
+        15492,   // Bloodspattered Sash
+        15493,   // Bloodspattered Loincloth
+        15494,   // Bloodspattered Shield
+        15495,   // Bloodspattered Wristbands
+        15497,   // Outrunner's Cord
+        15498,   // Outrunner's Slippers
+        15499,   // Outrunner's Cuffs
+        15500,   // Outrunner's Chestguard
+        15501,   // Outrunner's Cloak
+        15502,   // Outrunner's Gloves
+        15503,   // Outrunner's Legguards
+        15504,   // Outrunner's Shield
+        15506,   // Grunt's AnkleWraps
+        15507,   // Grunt's Bracers
+        15508,   // Grunt's Cape
+        15509,   // Grunt's Handwraps
+        15510,   // Grunt's Belt
+        15511,   // Grunt's Legguards
+        15512,   // Grunt's Shield
+        15513,   // Grunt's Pauldrons
+        15514,   // Grunt's Chestpiece
+        15515,   // Spiked Chain Belt
+        15516,   // Spiked Chain Slippers
+        15517,   // Spiked Chain Wristbands
+        15518,   // Spiked Chain Breastplate
+        15519,   // Spiked Chain Cloak
+        15520,   // Spiked Chain Gauntlets
+        15521,   // Spiked Chain Leggings
+        15522,   // Spiked Chain Shield
+        15523,   // Spiked Chain Shoulder Pads
+        15524,   // Sentry's Surcoat
+        15525,   // Sentry's Slippers
+        15526,   // Sentry's Cape
+        15527,   // Sentry's Gloves
+        15528,   // Sentry's Sash
+        15529,   // Sentry's Leggings
+        15530,   // Sentry's Shield
+        15531,   // Sentry's Shoulderguards
+        15532,   // Sentry's Armsplints
+        15533,   // Sentry's Headdress
+        15534,   // Wicked Chain Boots
+        15535,   // Wicked Chain Bracers
+        15536,   // Wicked Chain Chestpiece
+        15537,   // Wicked Chain Cloak
+        15538,   // Wicked Chain Gauntlets
+        15539,   // Wicked Chain Waistband
+        15540,   // Wicked Chain Helmet
+        15541,   // Wicked Chain Legguards
+        15542,   // Wicked Chain Shoulder Pads
+        15543,   // Wicked Chain Shield
+        15544,   // Thick Scale Sabatons
+        15545,   // Thick Scale Bracelets
+        15546,   // Thick Scale Breastplate
+        15547,   // Thick Scale Cloak
+        15548,   // Thick Scale Gauntlets
+        15549,   // Thick Scale Belt
+        15550,   // Thick Scale Crown
+        15551,   // Thick Scale Legguards
+        15552,   // Thick Scale Shield
+        15553,   // Thick Scale Shoulder Pads
+        15554,   // Pillager's Girdle
+        15555,   // Pillager's Boots
+        15556,   // Pillager's Bracers
+        15557,   // Pillager's Chestguard
+        15558,   // Pillager's Crown
+        15559,   // Pillager's Cloak
+        15560,   // Pillager's Gloves
+        15561,   // Pillager's Leggings
+        15562,   // Pillager's Pauldrons
+        15563,   // Pillager's Shield
+        15565,   // Marauder's Boots
+        15566,   // Marauder's Bracers
+        15567,   // Marauder's Tunic
+        15568,   // Marauder's Cloak
+        15569,   // Marauder's Crest
+        15570,   // Marauder's Gauntlets
+        15571,   // Marauder's Belt
+        15572,   // Marauder's Circlet
+        15573,   // Marauder's Leggings
+        15574,   // Marauder's Shoulder Pads
+        15575,   // Sparkleshell Belt
+        15576,   // Sparkleshell Sabatons
+        15577,   // Sparkleshell Bracers
+        15578,   // Sparkleshell Breastplate
+        15579,   // Sparkleshell Cloak
+        15580,   // Sparkleshell Headwrap
+        15581,   // Sparkleshell Gauntlets
+        15582,   // Sparkleshell Legguards
+        15583,   // Sparkleshell Shoulder Pads
+        15584,   // Sparkleshell Shield
+        15589,   // Steadfast Stompers
+        15590,   // Steadfast Bracelets
+        15591,   // Steadfast Breastplate
+        15592,   // Steadfast Buckler
+        15593,   // Steadfast Coronet
+        15594,   // Steadfast Cloak
+        15595,   // Steadfast Gloves
+        15596,   // Steadfast Legplates
+        15597,   // Steadfast Shoulders
+        15598,   // Steadfast Girdle
+        15599,   // Ancient Greaves
+        15600,   // Ancient Vambraces
+        15601,   // Ancient Chestpiece
+        15602,   // Ancient Crown
+        15603,   // Ancient Cloak
+        15604,   // Ancient Defender
+        15605,   // Ancient Gauntlets
+        15606,   // Ancient Belt
+        15607,   // Ancient Legguards
+        15608,   // Ancient Pauldrons
+        15609,   // Bonelink Armor
+        15610,   // Bonelink Bracers
+        15611,   // Bonelink Cape
+        15612,   // Bonelink Gauntlets
+        15613,   // Bonelink Belt
+        15614,   // Bonelink Sabatons
+        15615,   // Bonelink Helmet
+        15616,   // Bonelink Legplates
+        15617,   // Bonelink Epaulets
+        15618,   // Bonelink Wall Shield
+        15619,   // Gryphon Mail Belt
+        15620,   // Gryphon Mail Bracelets
+        15621,   // Gryphon Mail Buckler
+        15622,   // Gryphon Mail Breastplate
+        15623,   // Gryphon Mail Crown
+        15624,   // Gryphon Cloak
+        15625,   // Gryphon Mail Gauntlets
+        15626,   // Gryphon Mail Greaves
+        15627,   // Gryphon Mail Legguards
+        15628,   // Gryphon Mail Pauldrons
+        15629,   // Formidable Bracers
+        15630,   // Formidable Sabatons
+        15631,   // Formidable Chestpiece
+        15632,   // Formidable Cape
+        15633,   // Formidable Crest
+        15634,   // Formidable Circlet
+        15635,   // Formidable Gauntlets
+        15636,   // Formidable Belt
+        15637,   // Formidable Legguards
+        15638,   // Formidable Shoulder Pads
+        15639,   // Ironhide Bracers
+        15640,   // Ironhide Breastplate
+        15641,   // Ironhide Belt
+        15642,   // Ironhide Greaves
+        15643,   // Ironhide Cloak
+        15644,   // Ironhide Gauntlets
+        15645,   // Ironhide Helmet
+        15646,   // Ironhide Legguards
+        15647,   // Ironhide Pauldrons
+        15648,   // Ironhide Shield
+        15649,   // Merciless Bracers
+        15650,   // Merciless Surcoat
+        15651,   // Merciless Crown
+        15652,   // Merciless Cloak
+        15653,   // Merciless Gauntlets
+        15654,   // Merciless Belt
+        15655,   // Merciless Legguards
+        15656,   // Merciless Epaulets
+        15657,   // Merciless Shield
+        15658,   // Impenetrable Sabatons
+        15659,   // Impenetrable Bindings
+        15660,   // Impenetrable Breastplate
+        15661,   // Impenetrable Cloak
+        15662,   // Impenetrable Gauntlets
+        15663,   // Impenetrable Belt
+        15664,   // Impenetrable Helmet
+        15665,   // Impenetrable Legguards
+        15666,   // Impenetrable Pauldrons
+        15667,   // Impenetrable Wall
+        15668,   // Magnificent Bracers
+        15669,   // Magnificent Breastplate
+        15670,   // Magnificent Helmet
+        15671,   // Magnificent Cloak
+        15672,   // Magnificent Gauntlets
+        15673,   // Magnificent Belt
+        15674,   // Magnificent Greaves
+        15675,   // Magnificent Guard
+        15676,   // Magnificent Leggings
+        15677,   // Magnificent Shoulders
+        15678,   // Triumphant Sabatons
+        15679,   // Triumphant Bracers
+        15680,   // Triumphant Chestpiece
+        15681,   // Triumphant Cloak
+        15682,   // Triumphant Gauntlets
+        15683,   // Triumphant Girdle
+        15684,   // Triumphant Skullcap
+        15685,   // Triumphant Legplates
+        15686,   // Triumphant Shoulder Pads
+        15687,   // Triumphant Shield
+        15693,   // Grand Shoulders
+        15694,   // Merciless Greaves
+        15887,   // Heroic Guard
+        15890,   // Vanguard Shield
+        15891,   // Hulking Shield
+        15892,   // Slayer's Shield
+        15893,   // Prospector's Buckler
+        15894,   // Bristlebark Buckler
+        15912,   // Buccaneer's Orb
+        15918,   // Conjurer's Sphere
+        15926,   // Spellbinder Orb
+        15927,   // Bright Sphere
+        15928,   // Silver-thread Rod
+        15929,   // Nightsky Orb
+        15930,   // Imperial Red Scepter
+        15931,   // Arcane Star
+        15932,   // Disciple's Stein
+        15933,   // Simple Branch
+        15934,   // Sage's Stave
+        15935,   // Durable Rod
+        15936,   // Duskwoven Branch
+        15937,   // Hibernal Sphere
+        15938,   // Mystical Orb
+        15939,   // Councillor's Scepter
+        15940,   // Elegant Scepter
+        15941,   // High Councillor's Scepter
+        15942,   // Master's Rod
+        15943,   // Imbued Shield
+        15944,   // Ancestral Orb
+        15945,   // Runic Stave
+        15946,   // Mystic's Sphere
+        15947,   // Sanguine Star
+        15962,   // Satyr's Rod
+        15963,   // Stonecloth Branch
+        15964,   // Silksand Star
+        15965,   // Windchaser Orb
+        15966,   // Venomshroud Orb
+        15967,   // Highborne Star
+        15968,   // Elunarian Sphere
+        15970,   // Native Branch
+        15971,   // Aboriginal Rod
+        15972,   // Ritual Stein
+        15973,   // Watcher's Star
+        15974,   // Pagan Rod
+        15975,   // Raincaller Scepter
+        15976,   // Thistlefur Branch
+        15977,   // Vital Orb
+        15978,   // Geomancer's Rod
+        15979,   // Embersilk Stave
+        15980,   // Darkmist Orb
+        15981,   // Lunar Sphere
+        15982,   // Bloodwoven Rod
+        15983,   // Gaea's Scepter
+        15984,   // Opulent Scepter
+        15985,   // Arachnidian Branch
+        15986,   // Bonecaster's Star
+        15987,   // Astral Orb
+        15988,   // Resplendent Orb
+        15989,   // Eternal Rod
+        15990,   // Enduring Shield
+        15991,   // Warleader's Shield
+        16673,   // Cord of Elements
+        16713,   // Shadowcraft Belt
+        17007,   // Stonerender Gauntlets
+        18339,   // Eidolon Cloak
+        18343,   // Petrified Band
+        18672,   // Elemental Ember
+        18674,   // Hardened Stone Band
+        18679,   // Frigid Ring
+        23197,   // Idol of the Moon
+        23199,   // Totem of the Storm
+        23203,   // Libram of Fervor
+        24222,   // The Shadowfoot Stabber
+        24589,   // Fireheart Girdle
+        24590,   // Fireheart Boots
+        24591,   // Fireheart Chestpiece
+        24592,   // Fireheart Gloves
+        24593,   // Fireheart Skullcap
+        24594,   // Fireheart Leggings
+        24595,   // Fireheart Shoulderpads
+        24596,   // Fireheart Bracers
+        24597,   // Starfire Sash
+        24598,   // Starfire Sandals
+        24599,   // Starfire Vest
+        24600,   // Starfire Gloves
+        24601,   // Starfire Circlet
+        24602,   // Starfire Trousers
+        24603,   // Starfire Mantle
+        24604,   // Starfire Wristwraps
+        24605,   // Laughing Skull Waistguard
+        24606,   // Laughing Skull Boot
+        24607,   // Laughing Skull Tunic
+        24608,   // Laughing Skull Gloves
+        24609,   // Laughing Skull Cap
+        24610,   // Laughing Skull Pants
+        24611,   // Laughing Skull Shoulderpads
+        24612,   // Laughing Skull Bracelets
+        24613,   // Vindicator Belt
+        24614,   // Vindicator Boots
+        24615,   // Vindicator Tunic
+        24616,   // Vindicator Gloves
+        24617,   // Vindicator Cap
+        24618,   // Vindicator Pants
+        24619,   // Vindicator Shoulderpads
+        24620,   // Vindicator Bracers
+        24621,   // Slavehandler Belt
+        24622,   // Slavehandler Footpads
+        24623,   // Slavehandler Jerkin
+        24624,   // Slavehandler Handwraps
+        24625,   // Slavehandler Cap
+        24626,   // Slavehandler Pants
+        24627,   // Slavehandler Amice
+        24628,   // Slavehandler Wristguards
+        24629,   // Feralfen Sash
+        24630,   // Feralfen Sandals
+        24631,   // Feralfen Jerkin
+        24632,   // Feralfen Hand
+        24633,   // Feralfen Hood
+        24634,   // Feralfen Pants
+        24635,   // Feralfen Amice
+        24636,   // Feralfen Cuffs
+        24637,   // Mistyreed Belt
+        24638,   // Mistyreed Boots
+        24639,   // Mistyreed Tunic
+        24640,   // Mistyreed Gloves
+        24641,   // Mistyreed Hood
+        24642,   // Mistyreed Pants
+        24643,   // Mistyreed Shoulderpads
+        24644,   // Mistyreed Bracers
+        24645,   // Astralaan Belt
+        24646,   // Astralaan Boots
+        24647,   // Astralaan Robe
+        24648,   // Astralaan Gloves
+        24649,   // Astralaan Headdress
+        24650,   // Astralaan Pants
+        24651,   // Astralaan Shoulderpads
+        24652,   // Astralaan Bracer
+        24653,   // Consortium Sash
+        24654,   // Consortium Boot
+        24655,   // Consortium Robe
+        24656,   // Consortium Gloves
+        24657,   // Consortium Hood
+        24658,   // Consortium Pants
+        24659,   // Consortium Mantle
+        24660,   // Consortium Bracer
+        24661,   // Shadow Council Chain
+        24662,   // Shadow Council Boots
+        24663,   // Shadow Council Tunic
+        24664,   // Shadow Council Gloves
+        24665,   // Shadow Council Cowl
+        24666,   // Shadow Council Pants
+        24667,   // Shadow Council Mantle
+        24668,   // Shadow Council Bracer
+        24669,   // Eldr'naan Belt
+        24670,   // Eldr'naan Boots
+        24671,   // Eldr'naan Jerkin
+        24672,   // Eldr'naan Gloves
+        24673,   // Eldr'naan Hood
+        24674,   // Eldr'naan Pants
+        24675,   // Eldr'naan Shoulderpads
+        24676,   // Eldr'naan Bracelets
+        24677,   // Archmage Belt
+        24678,   // Archmage Slippers
+        24679,   // Archmage Robe
+        24680,   // Archmage Gloves
+        24681,   // Archmage Headpiece
+        24682,   // Archmage Pants
+        24683,   // Archmage Mantle
+        24684,   // Archmage Bracelets
+        24685,   // Elementalist Belt
+        24686,   // Elementalist Boots
+        24687,   // Elementalist Tunic
+        24688,   // Elementalist Gloves
+        24689,   // Elementalist Skullcap
+        24690,   // Elementalist Leggings
+        24691,   // Elementalist Mantle
+        24692,   // Elementalist Bracelets
+        24701,   // Haal'eshi Cord
+        24702,   // Haal'eshi Boots
+        24703,   // Haal'eshi Jerkin
+        24704,   // Haal'eshi Gloves
+        24705,   // Haal'eshi Hat
+        24706,   // Haal'eshi Leggings
+        24707,   // Haal'eshi Pauldrons
+        24708,   // Haal'eshi Bindings
+        24709,   // Vengeance Belt
+        24710,   // Vengeance Boots
+        24711,   // Vengeance Chestpiece
+        24712,   // Vengeance Gloves
+        24713,   // Vengeance Helm
+        24714,   // Vengeance Legguards
+        24715,   // Vengeance Pauldrons
+        24716,   // Vengeance Bands
+        24717,   // Dreghood Belt
+        24718,   // Dreghood Boots
+        24719,   // Dreghood Chestpiece
+        24720,   // Dreghood Gloves
+        24721,   // Dreghood Cowl
+        24722,   // Dreghood Trousers
+        24723,   // Dreghood Pauldrons
+        24724,   // Dreghood Bands
+        24725,   // Dementia Cord
+        24726,   // Dementia Boots
+        24727,   // Dementia Vest
+        24728,   // Dementia Gloves
+        24729,   // Dementia Hood
+        24730,   // Dementia Trousers
+        24731,   // Dementia Shoulderguards
+        24732,   // Dementia Armguards
+        24733,   // Sunroc Waistband
+        24734,   // Sunroc Boots
+        24735,   // Sunroc Chestpiece
+        24736,   // Sunroc Gloves
+        24737,   // Sunroc Mask
+        24738,   // Sunroc Pants
+        24739,   // Sunroc Shoulderguards
+        24740,   // Sunroc Armguards
+        24741,   // Ranger Belt
+        24742,   // Ranger Boots
+        24743,   // Ranger Jerkin
+        24744,   // Ranger Gloves
+        24745,   // Ranger Hat
+        24746,   // Ranger Pants
+        24747,   // Ranger Pauldrons
+        24748,   // Ranger Armguards
+        24749,   // Daggerfen Belt
+        24750,   // Daggerfen Boots
+        24751,   // Daggerfen Battlevest
+        24752,   // Daggerfen Gloves
+        24753,   // Daggerfen Cowl
+        24754,   // Daggerfen Stitchpants
+        24755,   // Daggerfen Pauldrons
+        24756,   // Daggerfen Bindings
+        24757,   // Umbrafen Waistband
+        24758,   // Umbrafen Boots
+        24759,   // Umbrafen Tunic
+        24760,   // Umbrafen Gloves
+        24761,   // Umbrafen Cap
+        24762,   // Umbrafen Britches
+        24763,   // Umbrafen Shoulderguards
+        24764,   // Umbrafen Bindings
+        24765,   // Clefthoof Belt
+        24766,   // Clefthoof Wanderboots
+        24767,   // Clefthoof Hidemantle
+        24768,   // Clefthoof Gloves
+        24769,   // Clefthoof Cover
+        24770,   // Clefthoof Britches
+        24771,   // Clefthoof Shoulderguards
+        24772,   // Clefthoof Bracers
+        24773,   // Boneshredder Belt
+        24774,   // Boneshredder Boots
+        24775,   // Boneshredder Jerkin
+        24776,   // Boneshredder Gloves
+        24777,   // Boneshredder Skullcap
+        24778,   // Boneshredder Britches
+        24779,   // Boneshredder Shoulderguards
+        24780,   // Boneshredder Wristguards
+        24781,   // Murkblood Belt
+        24783,   // Murkblood Boots
+        24784,   // Murkblood Chestpiece
+        24785,   // Murkblood Gloves
+        24786,   // Murkblood Cover
+        24787,   // Murkblood Pants
+        24788,   // Murkblood Shoulderguards
+        24789,   // Murkblood Bracers
+        24790,   // Expedition Girdle
+        24791,   // Expedition Boots
+        24792,   // Expedition Tunic
+        24793,   // Expedition Gloves
+        24794,   // Expedition Hood
+        24795,   // Expedition Pants
+        24796,   // Expedition Shoulderguards
+        24797,   // Expedition Bracers
+        24798,   // Dragonhawk Belt
+        24799,   // Dragonhawk Boots
+        24800,   // Dragonhawk Tunic
+        24801,   // Dragonhawk Gloves
+        24802,   // Dragonhawk Hat
+        24803,   // Dragonhawk Pants
+        24804,   // Dragonhawk Shoulderguards
+        24805,   // Dragonhawk Bands
+        24814,   // Felstone Waistband
+        24815,   // Felstone Greaves
+        24816,   // Felstone Chain Vest
+        24817,   // Felstone Gauntlets
+        24818,   // Felstone Helm
+        24819,   // Felstone Leggings
+        24820,   // Felstone Spaulders
+        24821,   // Felstone Bindings
+        24822,   // Netherstalker Belt
+        24823,   // Netherstalker Greaves
+        24824,   // Netherstalker Armor
+        24825,   // Netherstalker Gloves
+        24826,   // Netherstalker Helmet
+        24827,   // Netherstalker Legguards
+        24828,   // Netherstalker Mantle
+        24829,   // Netherstalker Bracer
+        24830,   // Nexus-Strider Belt
+        24831,   // Nexus-Strider Greaves
+        24832,   // Nexus-Strider Breastplate
+        24833,   // Nexus-Strider Gloves
+        24834,   // Nexus-Strider Helmet
+        24835,   // Nexus-Strider Legwraps
+        24836,   // Nexus-Strider Mantle
+        24837,   // Nexus-Strider Bracer
+        24838,   // Wrathfin Waistband
+        24839,   // Wrathfin Greaves
+        24840,   // Wrathfin Armor
+        24841,   // Wrathfin Gloves
+        24842,   // Wrathfin Helmet
+        24843,   // Wrathfin Legguards
+        24844,   // Wrathfin Mantle
+        24845,   // Wrathfin Bindings
+        24846,   // Fenclaw Waistband
+        24847,   // Fenclaw Footwraps
+        24848,   // Fenclaw Armor
+        24849,   // Fenclaw Fists
+        24850,   // Fenclaw Helm
+        24851,   // Fenclaw Legguards
+        24852,   // Fenclaw Mantle
+        24853,   // Fenclaw Bindings
+        24854,   // Marshcreeper Belt
+        24855,   // Marshcreeper Sludgeboots
+        24856,   // Marshcreeper Fen-Vest
+        24857,   // Marshcreeper Gloves
+        24858,   // Marshcreeper Helm
+        24859,   // Marshcreeper Leggings
+        24860,   // Marshcreeper Mantle
+        24861,   // Marshcreeper Bracelets
+        24862,   // Blood Knight Girdle
+        24863,   // Blood Knight Boots
+        24864,   // Blood Knight Breastplate
+        24865,   // Blood Knight Gauntlets
+        24866,   // Blood Knight Helm
+        24867,   // Blood Knight Greaves
+        24868,   // Blood Knight Pauldrons
+        24869,   // Blood Knight Bracers
+        24870,   // Ironspine Belt
+        24871,   // Ironspine Greaves
+        24872,   // Ironspine Chain Vest
+        24873,   // Ironspine Gloves
+        24874,   // Ironspine Helm
+        24875,   // Ironspine Legguards
+        24876,   // Ironspine Shoulderguards
+        24877,   // Ironspine Bracelets
+        24878,   // Der'izu Belt
+        24879,   // Der'izu Greaves
+        24880,   // Der'izu Chestpiece
+        24881,   // Der'izu Fists
+        24882,   // Der'izu Helm
+        24883,   // Der'izu Legguards
+        24884,   // Der'izu Spaulders
+        24885,   // Der'izu Bracer
+        24886,   // Skettis Belt
+        24887,   // Skettis Footwraps
+        24888,   // Skettis Chestpiece
+        24889,   // Skettis Gauntlets
+        24890,   // Skettis Helmet
+        24891,   // Skettis Legguards
+        24892,   // Skettis Spaulders
+        24893,   // Skettis Bracer
+        24894,   // Sundered Waistband
+        24895,   // Sundered Footwraps
+        24896,   // Sundered Chestpiece
+        24897,   // Sundered Gauntlets
+        24898,   // Sundered Helmet
+        24899,   // Sundered Legguards
+        24900,   // Sundered Spaulders
+        24901,   // Tortured Bracer
+        24902,   // Talhide Stitched-Belt
+        24903,   // Talhide Lined-Boots
+        24904,   // Talhide Chestpiece
+        24905,   // Talhide Lined-Gloves
+        24906,   // Talhide Helmet
+        24907,   // Talhide Lined-Leggings
+        24908,   // Talhide Shoulderguards
+        24909,   // Talhide Lined-Bracers
+        24910,   // Netherstorm Belt
+        24911,   // Netherstorm Greaves
+        24912,   // Netherstorm Chestpiece
+        24913,   // Netherstorm Gauntlets
+        24914,   // Netherstorm Helm
+        24915,   // Netherstorm Legguards
+        24916,   // Netherstorm Shoulderguards
+        24917,   // Netherstorm Bracer
+        24926,   // Ango'rosh Belt
+        24927,   // Ango'rosh Sabatons
+        24928,   // Ango'rosh Breastplate
+        24929,   // Ango'rosh Gauntlets
+        24930,   // Ango'rosh Helm
+        24931,   // Ango'rosh Legguards
+        24932,   // Ango'rosh Pauldrons
+        24933,   // Ango'rosh Vambraces
+        24934,   // Darkcrest Belt
+        24935,   // Darkcrest Sabatons
+        24936,   // Darkcrest Breastplate
+        24937,   // Darkcrest Gauntlets
+        24938,   // Darkcrest Helm
+        24939,   // Darkcrest Legguards
+        24940,   // Darkcrest Pauldrons
+        24941,   // Darkcrest Bracers
+        24942,   // Bloodscale Belt
+        24943,   // Bloodscale Sabatons
+        24944,   // Bloodscale Breastplate
+        24945,   // Bloodscale Gauntlets
+        24946,   // Bloodscale Helm
+        24947,   // Bloodscale Legguards
+        24948,   // Bloodscale Pauldrons
+        24949,   // Bloodscale Bracers
+        24950,   // Bogslayer Belt
+        24951,   // Bogslayer Sabatons
+        24952,   // Bogslayer Breastplate
+        24953,   // Bogslayer Gauntlets
+        24954,   // Bogslayer Helm
+        24955,   // Bogslayer Legplates
+        24956,   // Bogslayer Pauldrons
+        24957,   // Bogslayer Bracers
+        24958,   // Khan'aish Girdle
+        24959,   // Khan'aish Greaves
+        24960,   // Khan'aish Breastplate
+        24961,   // Khan'aish Gloves
+        24962,   // Khan'aish Helmet
+        24963,   // Khan'aish Legplates
+        24964,   // Khan'aish Epaulets
+        24965,   // Khan'aish Bracers
+        24966,   // Talonguard Girdle
+        24967,   // Talonguard Greaves
+        24968,   // Talonguard Armor
+        24969,   // Talonguard Gloves
+        24970,   // Talonguard Helmet
+        24971,   // Talonguard Legplates
+        24972,   // Talonguard Epaulets
+        24973,   // Talonguard Bracers
+        24974,   // Reaver Girdle
+        24975,   // Reaver Greaves
+        24976,   // Reaver Armor
+        24977,   // Reaver Gloves
+        24978,   // Reaver Helmet
+        24979,   // Reaver Legplates
+        24980,   // Reaver Epaulets
+        24981,   // Reaver Bracers
+        24982,   // Boulderfist Belt
+        24983,   // Boulderfist Greaves
+        24984,   // Boulderfist Armor
+        24985,   // Boulderfist Gloves
+        24986,   // Boulderfist Helm
+        24987,   // Boulderfist Legplates
+        24988,   // Boulderfist Epaulets
+        24989,   // Boulderfist Bracers
+        24990,   // Warmaul Belt
+        24991,   // Warmaul Greaves
+        24992,   // Warmaul Breastplate
+        24993,   // Warmaul Gloves
+        24994,   // Warmaul Helmet
+        24995,   // Warmaul Legplates
+        24996,   // Warmaul Epaulets
+        24997,   // Warmaul Vambraces
+        24998,   // Bloodfist Girdle
+        24999,   // Bloodfist Greaves
+        25000,   // Bloodfist Breastplate
+        25001,   // Bloodfist Gloves
+        25002,   // Bloodfist Helmet
+        25003,   // Bloodfist Legplates
+        25004,   // Bloodfist Epaulets
+        25005,   // Bloodfist Vambraces
+        25006,   // Conqueror's Girdle
+        25007,   // Conqueror's Greaves
+        25008,   // Conqueror's Breastplate
+        25009,   // Conqueror's Gauntlets
+        25010,   // Conqueror's Helmet
+        25011,   // Conqueror's Legplates
+        25012,   // Conqueror's Epaulets
+        25013,   // Conqueror's Vambraces
+        25014,   // Shattered Hand Belt
+        25015,   // Shattered Hand Sabatons
+        25016,   // Shattered Hand Breastplate
+        25017,   // Shattered Hand Gauntlets
+        25018,   // Shattered Hand Helmet
+        25019,   // Shattered Hand Legplates
+        25020,   // Shattered Hand Epaulets
+        25021,   // Shattered Hand Vambraces
+        25022,   // Warlord's Iron-Girdle
+        25023,   // Warlord's Sabatons
+        25024,   // Warlord's Iron-Breastplate
+        25025,   // Warlord's Iron-Gauntlets
+        25026,   // Warlord's Iron-Helm
+        25027,   // Warlord's Iron-Legplates
+        25028,   // Warlord's Iron-Epaulets
+        25029,   // Warlord's Iron-Vambraces
+        25031,   // Silvermoon Royal Cloak
+        25032,   // Hellfire Cloak
+        25033,   // Scavenger's Cloak
+        25034,   // Elementalist Cloak
+        25035,   // Silver-Lined Cloak
+        25036,   // Boulderfist Cloak
+        25037,   // Patched Cape
+        25038,   // Forest Shroud
+        25039,   // Farseer Cloak
+        25040,   // Murkblood Cape
+        25041,   // Ambusher's Cloak
+        25042,   // Nether Cloak
+        25043,   // Amber Cape
+        25045,   // Azurite Ring
+        25046,   // Spined Ring
+        25047,   // Tourmaline Loop
+        25048,   // Smoky Quartz Ring
+        25049,   // Scheelite Ring
+        25050,   // Moldavite Ring
+        25051,   // Blue Topaz Band
+        25052,   // Hauyne Ring
+        25053,   // Lazuli Ring
+        25054,   // Sodalite Band
+        25055,   // Alexandrite Ring
+        25056,   // Almandine Ring
+        25057,   // Amber Band
+        25059,   // Fire Opal Collar
+        25060,   // Sunstone Necklace
+        25061,   // Hiddenite Necklace
+        25062,   // Zircon Amulet
+        25063,   // Multi-Colored Beads
+        25064,   // Amethyst Pendant
+        25065,   // Turquoise Brooch
+        25066,   // Pink Sapphire Necklace
+        25067,   // Diopside Beads
+        25068,   // Kunzite Necklace
+        25069,   // Epidote Stone Necklace
+        25070,   // Coral Beads
+        25071,   // Tanzanite Pendant
+        25073,   // Emperor Shield
+        25074,   // Telaari Shield
+        25075,   // Hardened Steel Shield
+        25076,   // Screaming Shield
+        25077,   // Modani War-Shield
+        25078,   // Zangari Shield
+        25079,   // Outland Shield
+        25080,   // Spell-Breaker Shield
+        25081,   // Bayeaux Shield
+        25082,   // Fel-Iron Shield
+        25083,   // Smouldering Shield
+        25084,   // Zeth'Gor Shield
+        25085,   // Dragonscale Shield
+        25087,   // Bleeding Eye
+        25088,   // Laughing Skull Orb
+        25089,   // Supplicant's Rod
+        25090,   // Slavehandler Rod
+        25091,   // Mistyreed Torch
+        25092,   // Consortium Crystal
+        25093,   // Shadow Council Orb
+        25094,   // Eldr'naan Scepter
+        25095,   // Archmage Orb
+        25096,   // Elementalist Star
+        25097,   // Astralaan Orb
+        25098,   // Tuurik Torch
+        25099,   // Draenei Crystal Rod
+        25101,   // Cross Pommel Dagger
+        25102,   // Jaedenis Dagger
+        25103,   // Nightstalker Dagger
+        25104,   // Anzac Dagger
+        25105,   // Arachnid Dagger
+        25106,   // Cobra Shortblade
+        25107,   // Draconic Dagger
+        25108,   // Grave Keeper Knife
+        25109,   // Moon Blade
+        25110,   // Sharp Bowie Knife
+        25111,   // Lionhead Dagger
+        25112,   // Fel Ripper
+        25113,   // Phantom Dagger
+        25115,   // Riversong Mace
+        25116,   // Pneumatic War Hammer
+        25117,   // Flanged Battle Mace
+        25118,   // Battle Star
+        25119,   // Silvermoon War-Mace
+        25120,   // Rockshard Club
+        25121,   // Dreaded Mace
+        25122,   // Khorium Plated Bludgeon
+        25123,   // Boneshredder Mace
+        25124,   // Footman Mace
+        25125,   // Retro-Spike Club
+        25126,   // Anvilmar Hammer
+        25127,   // Knight's War Hammer
+        25129,   // Giant's Leg Bone
+        25130,   // Gronn-Bone Club
+        25131,   // Hateful Bludgeon
+        25132,   // Thrallmar War Hammer
+        25133,   // Stormwind Maul
+        25134,   // Highmountain Hammer
+        25135,   // Clefthoof Mace
+        25136,   // Blood Stained Hammer
+        25137,   // Draenethyst Mallet
+        25138,   // Blood Knight Maul
+        25139,   // Algaz Battle Hammer
+        25140,   // Commanding Mallet
+        25141,   // Halaani Hammer
+        25143,   // Silver Hand Blade
+        25144,   // Skettis Curved Blade
+        25146,   // Light-Etched Longsword
+        25147,   // Skystrider Katana
+        25148,   // Bone Collector Sword
+        25149,   // Baron's Broadsword
+        25150,   // Honor Hold Saber
+        25151,   // Assassins' Short Blade
+        25152,   // Howling Sword
+        25153,   // Gladiator Greatblade
+        25154,   // Blood Groove Blade
+        25155,   // Iron Skull Sword
+        25157,   // Serpentlord Claymore
+        25158,   // Skeletal Broadsword
+        25160,   // Vengeance Blade
+        25161,   // Dragon Wing Blade
+        25162,   // Darkened Broadsword
+        25163,   // Elexorien Blade
+        25164,   // Crude Umbrafen Blade
+        25165,   // Boulderfist Claymore
+        25166,   // Mok'Nathal Warblade
+        25167,   // Nethersteel Claymore
+        25168,   // Sha'tari Longsword
+        25169,   // Fel Orc Brute Sword
+        25171,   // Straight Hardwood Staff
+        25172,   // Jinbali Warp-Staff
+        25174,   // Hanbo Staff
+        25175,   // Demoniac Longstaff
+        25176,   // Taiji Quarterstaff
+        25177,   // Tanjo Staff
+        25178,   // Bata Staff
+        25179,   // Nguni Stick
+        25180,   // Calenda Fighting Stick
+        25181,   // Tapered Staff
+        25182,   // Crystal-Etched Warstaff
+        25183,   // Voodoo Hex-Staff
+        25185,   // Thrasher Blades
+        25186,   // Vampiric Handscythes
+        25187,   // Shekketh Talons
+        25188,   // Spleenripper Claws
+        25189,   // Ironspine Point
+        25190,   // Wight's Claws
+        25191,   // Dread Fangs
+        25192,   // Gutrippers
+        25193,   // Deathclaw Talons
+        25194,   // Serpent's Fangs
+        25195,   // Diamond Tipped Claws
+        25196,   // Boneshredder Claws
+        25197,   // Razor Scythes
+        25199,   // Knight's War Axe
+        25200,   // Jagged Broadaxe
+        25201,   // Reaver's Sickle
+        25202,   // Kingly Axe
+        25203,   // Chipped Woodchopper
+        25204,   // Colossal War Axe
+        25205,   // Silvermoon Crescent Axe
+        25206,   // Berserker Axe
+        25207,   // Shadowmoon Cleaver
+        25208,   // Bladespire Broadaxe
+        25209,   // Amani Tomahawk
+        25210,   // Double-Bladed Axe
+        25211,   // Rockbiter Cutter
+        25213,   // Fel-Touched Axe
+        25214,   // Mok'Nathal Battleaxe
+        25215,   // Spiked Battle Axe
+        25216,   // Ogre Splitting Axe
+        25217,   // Sundering Axe
+        25218,   // Silver-Edged Axe
+        25219,   // Rending Claw
+        25220,   // Glorious War-Axe
+        25221,   // Ghostly Battle Axe
+        25222,   // Ceremonial Slayer's Axe
+        25223,   // Windcaller Hatchet
+        25224,   // Slavemaster Axe
+        25225,   // Deepforge Broadaxe
+        25227,   // Sha'tari Longspear
+        25228,   // Halberd Polearm
+        25229,   // Partisan Polearm
+        25230,   // Voulge Blade
+        25231,   // Fel-Wrought Halberd
+        25232,   // War Glaive
+        25233,   // Battle Scythe
+        25234,   // Telaari Polearm
+        25235,   // Ethereal-Etched Glaive
+        25236,   // Grim Scythe
+        25237,   // Nether Trident
+        25238,   // Hellfire War Spear
+        25239,   // Legend's Glaive
+        25241,   // Ashenvale Longbow
+        25242,   // Telaari Longbow
+        25243,   // Windtalker Bow
+        25244,   // Viper Bow
+        25245,   // Razorsong Bow
+        25246,   // Thalassian Compound Bow
+        25247,   // Expert's Bow
+        25248,   // Talbuk Hunting Bow
+        25249,   // Ranger's Recurved Bow
+        25250,   // Rocslayer Longbow
+        25251,   // Orc Flatbow
+        25252,   // Dream Catcher Bow
+        25253,   // Windspear Longbow
+        25255,   // Ram's Head Crossbow
+        25256,   // Stronghold Crossbow
+        25257,   // Citadel Crossbow
+        25258,   // Repeater Crossbow
+        25259,   // Collapsible Crossbow
+        25260,   // Archer's Crossbow
+        25261,   // Mighty Crossbow
+        25262,   // Battle Damaged Crossbow
+        25263,   // Assassins' Silent Crossbow
+        25264,   // Pocket Ballista
+        25265,   // Barreled Crossbow
+        25266,   // Well-Balanced Crossbow
+        25267,   // Rampant Crossbow
+        25269,   // Longbeard Rifle
+        25270,   // Gnomish Assault Rifle
+        25271,   // Croc-Hunter's Rifle
+        25272,   // PC-54 Shotgun
+        25273,   // Sawed-Off Shotgun
+        25274,   // Cliffjumper Shotgun
+        25275,   // Dragonbreath Musket
+        25276,   // Tauren Runed Musket
+        25277,   // Sporting Rifle
+        25278,   // Nesingwary Longrifle
+        25279,   // Sen'jin Longrifle
+        25280,   // Game Hunter Musket
+        25281,   // Big-Boar Battle Rifle
+        25283,   // Crystallized Ebony Wand
+        25284,   // Purpleheart Wand
+        25286,   // Yew Wand
+        25287,   // Magician's Wand
+        25288,   // Conjurer's Wand
+        25289,   // Majestic Wand
+        25290,   // Solitaire Wand
+        25291,   // Nobility Torch
+        25292,   // Mechano-Wand
+        25293,   // Draenethyst Wand
+        25294,   // Dragonscale Wand
+        25295,   // Flawless Wand
+        25297,   // Tuning Knife
+        25298,   // Combustion Dagger
+        25299,   // Siphoning Dagger
+        25300,   // Lightning Dagger
+        25301,   // Shattering Dagger
+        25302,   // Soul-Drain Dagger
+        25303,   // Amplifying Blade
+        25304,   // Destructo-Blade
+        25305,   // Elemental Dagger
+        25306,   // Permafrost Dagger
+        25307,   // Shadow Dagger
+        25308,   // Thunder Spike
+        25309,   // Warpdagger
+        25311,   // Revitalizing Hammer
+        25312,   // Glorious Scepter
+        25313,   // Cold-Iron Scepter
+        25314,   // Ceremonial Hammer
+        25315,   // Restorative Mace
+        25316,   // Spirit-Clad Mace
+        25317,   // Lesser Sledgemace
+        25318,   // Ancestral Hammer
+        25319,   // Tranquility Mace
+        25320,   // Queen's Insignia
+        25321,   // Divine Hammer
+        25322,   // Lordly Scepter
+        25323,   // Ascendant's Scepter
+        25325,   // Brutal Scar-Limb
+        25326,   // Primal Lore-Staff
+        25327,   // Frenzied Staff
+        25328,   // Faerie-Kind Staff
+        25329,   // Tranquility Staff
+        25330,   // Starshine Staff
+        25331,   // Vengeance Staff
+        25332,   // Reflective Staff
+        25333,   // Purification Staff
+        25334,   // Intimidating Greatstaff
+        25335,   // Feral Warp-Staff
+        25336,   // Splintering Greatstaff
+        25337,   // Swarming Sting-Staff
+        28532,   // Silver Throwing Knives
+        28533,   // Wooden Boomerang
+        28534,   // Fel Tipped Dart
+        28535,   // Amani Throwing Axe
+        28536,   // Jagged Guillotine
+        28537,   // Wildhammer Throwing Axe
+        28538,   // Forked Shuriken
+        28539,   // Razor-Edged Boomerang
+        28540,   // Arakkoa Talon-Axe
+        28541,   // Sawshrike
+        28542,   // Heartseeker Knives
+        28543,   // Dreghood Throwing Axe
+        28544,   // Assassin's Shuriken
+        31125,   // Boots of the Decimator
+        31126,   // Gloves of Ferocity
+        31127,   // Hauberk of Totemic Rage
+        31131,   // Sash of Silent Blades
+        31133,   // Leggings of Concentrated Darkness
+        31134,   // Blade of Misfortune
+        31136,   // Breastplate of Blade Turning
+        31137,   // Gauntlets of Purification
+        31138,   // Storm Lord's Girdle
+        31139,   // Fist of Reckoning
+        31140,   // Cloak of Entropy
+        31142,   // Blade of Trapped Knowledge
+        31143,   // Shroud of Frenzy
+        31145,   // Headdress of the Sleeper
+        31147,   // Pendant of Cunning
+        31148,   // Demon Hide Spaulders
+        31149,   // Gloves of Pandemonium
+        31150,   // Gloves of Piety
+        31151,   // Girdle of Siege
+        31152,   // Chestguard of Illumination
+        31153,   // Axe of the Legion
+        31173,   // Boots of Savagery
+        31175,   // Blade Dancer's Wristguards
+        31178,   // Amulet of Unstable Power
+        31180,   // Gauntlets of the Skullsplitter
+        31186,   // Braxxis' Staff of Slumber
+        31187,   // Boots of the Pathfinder
+        31190,   // The Dreamer's Shoulderpads
+        31193,   // Blade of Unquenched Thirst
+        31196,   // Amulet of Sanctification
+        31200,   // Shield of the Wayward Footman
+        31202,   // Girdle of Divine Blessing
+        31204,   // The Gunblade
+        31222,   // Headdress of Inner Rage
+        31226,   // Leggings of the Sly
+        31230,   // Abyss Walker's Boots
+        31234,   // Crystalblade of the Draenei
+        31237,   // Elekk Hide Leggings
+        31240,   // Scales of the Beast
+        31255,   // Cloak of the Craft
+        31258,   // Band of Sorrow
+        31272,   // Crown of Endless Knowledge
+        31275,   // Necklace of Trophies
+        31276,   // Boots of Zealotry
+        31277,   // Pathfinder's Band
+        31280,   // Thundercaller's Gauntlets
+        31281,   // Mask of Veiled Death
+        31282,   // Shroud of Spiritual Purity
+        31283,   // Sash of Sealed Fate
+        31284,   // Bracers of Recklessness
+        31285,   // Chestguard of the Talon
+        31286,   // Breastplate of Rapid Striking
+        31287,   // Draenei Honor Guard Shield
+        31288,   // The Master's Treads
+        31289,   // Staff of Divine Infusion
+        31290,   // Band of Dominion
+        31291,   // Crystalforged War Axe
+        31292,   // Crystal Pulse Shield
+        31293,   // Girdle of Gale Force
+        31294,   // Pauldrons of Surging Mana
+        31295,   // Chestguard of the Dark Stalker
+        31297,   // Robe of the Crimson Order
+        31298,   // Legguards of the Shattered Hand
+        31299,   // The Oathkeeper
+        31303,   // Valanos' Longbow
+        31304,   // The Essence Focuser
+        31305,   // Ced's Carver
+        31306,   // Leggings of the Sacred Crest
+        31308,   // The Bringer of Death
+        31318,   // Singing Crystal Axe
+        31319,   // Band of Impenetrable Defenses
+        31320,   // Chestguard of Exile
+        31321,   // Choker of Repentance
+        31322,   // The Hammer of Destiny
+        31323,   // Don Santos' Famous Hunting Rifle
+        31326,   // Truestrike Ring
+        31328,   // Leggings of Beast Mastery
+        31329,   // Lifegiving Cloak
+        31330,   // Lightning Crown
+        31331,   // The Night Blade
+        31332,   // Blinkstrike
+        31333,   // The Night Watchman
+        31334,   // Staff of Natural Fury
+        31335,   // Pants of Living Growth
+        31336,   // Blade of Wizardry
+        31338,   // Charlotte's Ivy
+        31339,   // Lola's Eve
+        31340,   // Will of Edward the Odd
+        31342,   // The Ancient Scepter of Sue-Min
+        31343,   // Kamaei's Cerulean Skirt
+        31940,   // Ethereum Torque
+        35955,   // Farshire Belt
+        35956,   // Farshire Footpads
+        35957,   // Farshire Robe
+        35958,   // Farshire Gloves
+        35959,   // Farshire Hood
+        35960,   // Farshire Pants
+        35961,   // Farshire Shoulderpads
+        35962,   // Farshire Cuffs
+        35963,   // Bloodspore Sash
+        35964,   // Bloodspore Sandals
+        35965,   // Bloodspore Robe
+        35966,   // Bloodspore Gloves
+        35967,   // Bloodspore Hood
+        35968,   // Bloodspore Leggings
+        35969,   // Bloodspore Mantle
+        35970,   // Bloodspore Bracelets
+        35971,   // Mur'ghoul Girdle
+        35972,   // Mur'ghoul Boots
+        35973,   // Mur'ghoul Robe
+        35974,   // Mur'ghoul Handwraps
+        35975,   // Mur'ghoul Cap
+        35976,   // Mur'ghoul Leggings
+        35977,   // Mur'ghoul Shoulderpads
+        35978,   // Mur'ghoul Wristwraps
+        35979,   // Foothold Belt
+        35980,   // Foothold Boots
+        35981,   // Foothold Robe
+        35982,   // Foothold Gloves
+        35983,   // Foothold Hood
+        35984,   // Foothold Pants
+        35985,   // Foothold Shoulderpads
+        35986,   // Foothold Cuffs
+        35987,   // Bristlepine Cord
+        35988,   // Bristlepine Sandals
+        35989,   // Bristlepine Robe
+        35990,   // Bristlepine Handwraps
+        35991,   // Bristlepine Headpiece
+        35992,   // Bristlepine Leggings
+        35993,   // Bristlepine Shoulderpads
+        35994,   // Bristlepine Bracers
+        35995,   // Voldrune Sash
+        35996,   // Voldrune Slippers
+        35997,   // Voldrune Robe
+        35998,   // Voldrune Gloves
+        35999,   // Voldrune Crown
+        36000,   // Voldrune Legs
+        36001,   // Voldrune Mantle
+        36002,   // Voldrune Bracelets
+        36003,   // Icemist Sash
+        36004,   // Icemist Slippers
+        36005,   // Icemist Robe
+        36006,   // Icemist Gloves
+        36007,   // Icemist Circlet
+        36008,   // Icemist Pants
+        36009,   // Icemist Mantle
+        36010,   // Icemist Bracelets
+        36011,   // Tethys Sash
+        36012,   // Tethys Slippers
+        36013,   // Tethys Robe
+        36014,   // Tethys Gloves
+        36015,   // Tethys Hood
+        36016,   // Tethys Leggings
+        36017,   // Tethys Mantle
+        36018,   // Tethys Bracelets
+        36019,   // Aerie Belt
+        36020,   // Aerie Boots
+        36021,   // Aerie Robe
+        36022,   // Aerie Gloves
+        36023,   // Aerie Headpiece
+        36024,   // Aerie Pants
+        36025,   // Aerie Shoulderpads
+        36026,   // Aerie Bracers
+        36027,   // Oracle Belt
+        36028,   // Oracle Slippers
+        36029,   // Oracle Robe
+        36030,   // Oracle Gloves
+        36031,   // Oracle Circlet
+        36032,   // Oracle Leggings
+        36033,   // Oracle Mantle
+        36034,   // Oracle Bracelets
+        36035,   // Condor Belt
+        36036,   // Condor Sandals
+        36037,   // Condor Robe
+        36038,   // Condor Gloves
+        36039,   // Condor Headpiece
+        36040,   // Condor Pants
+        36041,   // Condor Shoulderpads
+        36042,   // Condor Bindings
+        36043,   // Crystalsong Sash
+        36044,   // Crystalsong Slippers
+        36045,   // Crystalsong Robe
+        36046,   // Crystalsong Gloves
+        36047,   // Crystalsong Crown
+        36048,   // Crystalsong Leggings
+        36049,   // Crystalsong Mantle
+        36050,   // Crystalsong Bracelets
+        36051,   // Vizier Sash
+        36052,   // Vizier Slippers
+        36053,   // Vizier Robe
+        36054,   // Vizier Gloves
+        36055,   // Vizier Hood
+        36056,   // Vizier Leggings
+        36057,   // Vizier Mantle
+        36058,   // Vizier Bracelets
+        36059,   // Coldwraith Sash
+        36060,   // Coldwraith Boots
+        36061,   // Coldwraith Robe
+        36062,   // Coldwraith Handwraps
+        36063,   // Coldwraith Cowl
+        36064,   // Coldwraith Pants
+        36065,   // Coldwraith Mantle
+        36066,   // Coldwraith Bindings
+        36067,   // Daggercap Waistband
+        36068,   // Daggercap Boots
+        36069,   // Daggercap Jerkin
+        36070,   // Daggercap Gloves
+        36071,   // Daggercap Cover
+        36072,   // Daggercap Trousers
+        36073,   // Daggercap Spaulders
+        36074,   // Daggercap Bracers
+        36075,   // Winterfin Cord
+        36076,   // Winterfin Boots
+        36077,   // Winterfin Chestpiece
+        36078,   // Winterfin Gloves
+        36079,   // Winterfin Cowl
+        36080,   // Winterfin Legguards
+        36081,   // Winterfin Shoulderguards
+        36082,   // Winterfin Bindings
+        36083,   // Riplash Belt
+        36084,   // Riplash Boots
+        36085,   // Riplash Jerkin
+        36086,   // Riplash Gloves
+        36087,   // Riplash Cover
+        36088,   // Riplash Leggings
+        36089,   // Riplash Pauldrons
+        36090,   // Riplash Wristguards
+        36091,   // Wildevar Belt
+        36092,   // Wildevar Boots
+        36093,   // Wildevar Tunic
+        36094,   // Wildevar Gloves
+        36095,   // Wildevar Cap
+        36096,   // Wildevar Pants
+        36097,   // Wildevar Shoulderguards
+        36098,   // Wildevar Armguards
+        36099,   // Caribou Waistband
+        36100,   // Caribou Boots
+        36101,   // Caribou Vest
+        36102,   // Caribou Gloves
+        36103,   // Caribou Cowl
+        36104,   // Caribou Britches
+        36105,   // Caribou Shoulders
+        36106,   // Caribou Bands
+        36107,   // Vileprey Cord
+        36108,   // Vileprey Boots
+        36109,   // Vileprey Armor
+        36110,   // Vileprey Gloves
+        36111,   // Vileprey Hood
+        36112,   // Vileprey Leggings
+        36113,   // Vileprey Pauldrons
+        36114,   // Vileprey Bracers
+        36115,   // Taunka Belt
+        36116,   // Taunka Boots
+        36117,   // Taunka Tunic
+        36118,   // Taunka Gloves
+        36119,   // Taunka Hat
+        36120,   // Taunka Legguards
+        36121,   // Taunka Spaulders
+        36122,   // Taunka Armguards
+        36123,   // Muradin Belt
+        36124,   // Muradin Boots
+        36125,   // Muradin Chestpiece
+        36126,   // Muradin Gloves
+        36127,   // Muradin Hood
+        36128,   // Muradin Pants
+        36129,   // Muradin Shoulders
+        36130,   // Muradin Bindings
+        36131,   // Wolverine Girdle
+        36132,   // Wolverine Boots
+        36133,   // Wolverine Jerkin
+        36134,   // Wolverine Gloves
+        36135,   // Wolverine Cap
+        36136,   // Wolverine Leggings
+        36137,   // Wolverine Shoulderguards
+        36138,   // Wolverine Armguards
+        36139,   // Ghrino Belt
+        36140,   // Ghrino Boots
+        36141,   // Ghrino Vest
+        36142,   // Ghrino Gloves
+        36143,   // Ghrino Cover
+        36144,   // Ghrino Britches
+        36145,   // Ghrino Pauldrons
+        36146,   // Ghrino Bracers
+        36147,   // Pygmy Belt
+        36148,   // Pygmy Boots
+        36149,   // Pygmy Tunic
+        36150,   // Pygmy Gloves
+        36151,   // Pygmy Helmet
+        36152,   // Pygmy Pants
+        36153,   // Pygmy Shoulders
+        36154,   // Pygmy Bindings
+        36155,   // Wendigo Girdle
+        36156,   // Wendigo Boots
+        36157,   // Wendigo Chestpiece
+        36158,   // Wendigo Gloves
+        36159,   // Wendigo Hood
+        36160,   // Wendigo Legguards
+        36161,   // Wendigo Pauldrons
+        36162,   // Wendigo Bands
+        36163,   // Webspinner Cord
+        36164,   // Webspinner Boots
+        36165,   // Webspinner Vest
+        36166,   // Webspinner Gloves
+        36167,   // Webspinner Hood
+        36168,   // Webspinner Leggings
+        36169,   // Webspinner Shoulderguards
+        36170,   // Webspinner Bindings
+        36171,   // Geist Belt
+        36172,   // Geist Boots
+        36173,   // Geist Tunic
+        36174,   // Geist Gloves
+        36175,   // Geist Hood
+        36176,   // Geist Legguards
+        36177,   // Geist Shoulders
+        36178,   // Geist Wristguards
+        36179,   // Garmaul Waistband
+        36180,   // Garmaul Footwraps
+        36181,   // Garmaul Chestpiece
+        36182,   // Garmaul Fists
+        36183,   // Garmaul Helmet
+        36184,   // Garmaul Legguards
+        36185,   // Garmaul Shoulderguards
+        36186,   // Garmaul Bracers
+        36187,   // Njord Belt
+        36188,   // Njord Boots
+        36189,   // Njord Chain Vest
+        36190,   // Njord Gauntlets
+        36191,   // Njord Helm
+        36192,   // Njord Leggings
+        36193,   // Njord Shoulderguards
+        36194,   // Njord Bracers
+        36195,   // Skom Stitched-Belt
+        36196,   // Skom Greaves
+        36197,   // Skom Chain Vest
+        36198,   // Skom Gloves
+        36199,   // Skom Helm
+        36200,   // Skom Leggings
+        36201,   // Skom Spaulders
+        36202,   // Skom Bracers
+        36203,   // Nifflevar Girdle
+        36204,   // Nifflevar Boots
+        36205,   // Nifflevar Chestpiece
+        36206,   // Nifflevar Gloves
+        36207,   // Nifflevar Helmet
+        36208,   // Nifflevar Legguards
+        36209,   // Nifflevar Shoulderguards
+        36210,   // Nifflevar Bindings
+        36211,   // Orca Belt
+        36212,   // Orca Footwraps
+        36213,   // Orca Armor
+        36214,   // Orca Fists
+        36215,   // Orca Helmet
+        36216,   // Orca Legwraps
+        36217,   // Orca Spaulders
+        36218,   // Orca Bindings
+        36219,   // Amberpine Girdle
+        36220,   // Amberpine Greaves
+        36221,   // Amberpine Chain Vest
+        36222,   // Amberpine Gauntlets
+        36223,   // Amberpine Helmet
+        36224,   // Amberpine Legguards
+        36225,   // Amberpine Spaulders
+        36226,   // Amberpine Bracers
+        36227,   // Trapper Belt
+        36228,   // Trapper Footwraps
+        36229,   // Trapper Chain Vest
+        36230,   // Trapper Gloves
+        36231,   // Trapper Helm
+        36232,   // Trapper Leggings
+        36233,   // Trapper Shoulderguards
+        36234,   // Trapper Bracers
+        36235,   // Shoveltusk Waistband
+        36236,   // Shoveltusk Greaves
+        36237,   // Shoveltusk Breastplate
+        36238,   // Shoveltusk Gauntlets
+        36239,   // Shoveltusk Helmet
+        36240,   // Shoveltusk Legguards
+        36241,   // Shoveltusk Mantle
+        36242,   // Shoveltusk Bindings
+        36243,   // Mammoth Girdle
+        36244,   // Mammoth Boots
+        36245,   // Mammoth Chestpiece
+        36246,   // Mammoth Fists
+        36247,   // Mammoth Helm
+        36248,   // Mammoth Legwraps
+        36249,   // Mammoth Spaulders
+        36250,   // Mammoth Bindings
+        36251,   // Wolvar Belt
+        36252,   // Wolvar Greaves
+        36253,   // Wolvar Armor
+        36254,   // Wolvar Fists
+        36255,   // Wolvar Helmet
+        36256,   // Wolvar Legguards
+        36257,   // Wolvar Shoulderguards
+        36258,   // Wolvar Bindings
+        36259,   // Cormorant Waistband
+        36260,   // Cormorant Footwraps
+        36261,   // Cormorant Chain Vest
+        36262,   // Cormorant Gloves
+        36263,   // Cormorant Helm
+        36264,   // Cormorant Leggings
+        36265,   // Cormorant Mantle
+        36266,   // Cormorant Bracelets
+        36267,   // Ulduar Girdle
+        36268,   // Ulduar Greaves
+        36269,   // Ulduar Breastplate
+        36270,   // Ulduar Gauntlets
+        36271,   // Ulduar Helm
+        36272,   // Ulduar Legguards
+        36273,   // Ulduar Shoulderguards
+        36274,   // Ulduar Bracers
+        36275,   // Spiderlord Belt
+        36276,   // Spiderlord Boots
+        36277,   // Spiderlord Chestpiece
+        36278,   // Spiderlord Gauntlets
+        36279,   // Spiderlord Helm
+        36280,   // Spiderlord Legguards
+        36281,   // Spiderlord Spaulders
+        36282,   // Spiderlord Bracers
+        36283,   // Spectral Waistband
+        36284,   // Spectral Greaves
+        36285,   // Spectral Armor
+        36286,   // Spectral Gauntlets
+        36287,   // Spectral Helmet
+        36288,   // Spectral Legwraps
+        36289,   // Spectral Mantle
+        36290,   // Spectral Bracelets
+        36291,   // Westguard Belt
+        36292,   // Westguard Greaves
+        36293,   // Westguard Armor
+        36294,   // Westguard Gloves
+        36295,   // Westguard Helm
+        36296,   // Westguard Legplates
+        36297,   // Westguard Epaulets
+        36298,   // Westguard Bracers
+        36299,   // Coldrock Girdle
+        36300,   // Coldrock Sabatons
+        36301,   // Coldrock Breastplate
+        36302,   // Coldrock Gauntlets
+        36303,   // Coldrock Helmet
+        36304,   // Coldrock Legplates
+        36305,   // Coldrock Pauldrons
+        36306,   // Coldrock Bracers
+        36307,   // Baleheim Belt
+        36308,   // Baleheim Greaves
+        36309,   // Baleheim Armor
+        36310,   // Baleheim Gloves
+        36311,   // Baleheim Helmet
+        36312,   // Baleheim Legguards
+        36313,   // Baleheim Epaulets
+        36314,   // Baleheim Vambraces
+        36315,   // Wyrmskull Girdle
+        36316,   // Wyrmskull Sabatons
+        36317,   // Wyrmskull Breastplate
+        36318,   // Wyrmskull Gauntlets
+        36319,   // Wyrmskull Helm
+        36320,   // Wyrmskull Legplates
+        36321,   // Wyrmskull Epaulets
+        36322,   // Wyrmskull Bracers
+        36323,   // Halgrind Belt
+        36324,   // Halgrind Greaves
+        36325,   // Halgrind Carapace
+        36326,   // Halgrind Gloves
+        36327,   // Halgrind Helmet
+        36328,   // Halgrind Legplates
+        36329,   // Halgrind Epaulets
+        36330,   // Halgrind Bracers
+        36331,   // Grizzlemaw Belt
+        36332,   // Grizzlemaw Sabatons
+        36333,   // Grizzlemaw Armor
+        36334,   // Grizzlemaw Gauntlets
+        36335,   // Grizzlemaw Helm
+        36336,   // Grizzlemaw Legplates
+        36337,   // Grizzlemaw Epaulets
+        36338,   // Grizzlemaw Vambraces
+        36339,   // Bloodmar Girdle
+        36340,   // Bloodmar Sabatons
+        36341,   // Bloodmar Breastplate
+        36342,   // Bloodmar Gauntlets
+        36343,   // Bloodmar Helm
+        36344,   // Bloodmar Legplates
+        36345,   // Bloodmar Pauldrons
+        36346,   // Bloodmar Vambraces
+        36347,   // Jormungar Girdle
+        36348,   // Jormungar Sabatons
+        36349,   // Jormungar Breastplate
+        36350,   // Jormungar Gauntlets
+        36351,   // Jormungar Helmet
+        36352,   // Jormungar Legplates
+        36353,   // Jormungar Pauldrons
+        36354,   // Jormungar Bracers
+        36355,   // Frostpaw Belt
+        36356,   // Frostpaw Greaves
+        36357,   // Frostpaw Armor
+        36358,   // Frostpaw Gauntlets
+        36359,   // Frostpaw Helmet
+        36360,   // Frostpaw Legguards
+        36361,   // Frostpaw Epaulets
+        36362,   // Frostpaw Vambraces
+        36363,   // Magnataur Girdle
+        36364,   // Magnataur Sabatons
+        36365,   // Magnataur Breastplate
+        36366,   // Magnataur Gauntlets
+        36367,   // Magnataur Helm
+        36368,   // Magnataur Legplates
+        36369,   // Magnataur Pauldrons
+        36370,   // Magnataur Bracers
+        36371,   // Kraken Girdle
+        36372,   // Kraken Greaves
+        36373,   // Kraken Breastplate
+        36374,   // Kraken Gauntlets
+        36375,   // Kraken Helm
+        36376,   // Kraken Legplates
+        36377,   // Kraken Epaulets
+        36378,   // Kraken Vambraces
+        36379,   // Golem Girdle
+        36380,   // Golem Sabatons
+        36381,   // Golem Breastplate
+        36382,   // Golem Gauntlets
+        36383,   // Golem Helmet
+        36384,   // Golem Legplates
+        36385,   // Golem Pauldrons
+        36386,   // Golem Vambraces
+        36387,   // Revenant Belt
+        36388,   // Revenant Greaves
+        36389,   // Revenant Armor
+        36390,   // Revenant Gauntlets
+        36391,   // Revenant Helmet
+        36392,   // Revenant Legguards
+        36393,   // Revenant Epaulets
+        36394,   // Revenant Bracers
+        36395,   // Necropolis Girdle
+        36396,   // Necropolis Sabatons
+        36397,   // Necropolis Breastplate
+        36398,   // Necropolis Gloves
+        36399,   // Necropolis Helm
+        36400,   // Necropolis Legplates
+        36401,   // Necropolis Epaulets
+        36402,   // Necropolis Vambraces
+        36403,   // Riding Cloak
+        36404,   // Suede Cloak
+        36405,   // Double Cape
+        36406,   // Wayfarer's Cloak
+        36407,   // Lace-Trimmed Cloak
+        36408,   // Reversible Wool Cape
+        36409,   // Crushed Velvet Cloak
+        36410,   // Caribou Skin Cloak
+        36411,   // Brawler's Cape
+        36412,   // Fleece Cloak
+        36413,   // Dyed Taffeta Cape
+        36414,   // Mammoth Fur Cloak
+        36415,   // Vintage Satin Cloak
+        36416,   // Regal Cloak
+        36417,   // Oval Ring
+        36418,   // Floral Loop
+        36419,   // Glass Ring
+        36420,   // Gemstone Ring
+        36421,   // Devotional Band
+        36422,   // Filigree Ring
+        36423,   // Posy Ring
+        36424,   // Cameo Ring
+        36425,   // Gold Twisted Ring
+        36426,   // Stirrup Ring
+        36427,   // Engraved Ring
+        36428,   // Bouquet Ring
+        36429,   // Spur Ring
+        36430,   // Puzzle Ring
+        36431,   // Painted Wooden Beads
+        36432,   // Silver Rope Chain
+        36433,   // Snake Entwined Necklace
+        36434,   // Gold Mesh Collar
+        36435,   // Embroidered Pendant
+        36436,   // Jasper Bead Necklace
+        36437,   // Figaro Chain
+        36438,   // Shark-Toothed Necklace
+        36439,   // Serpentine Chain
+        36440,   // Gold Clasped Chain
+        36441,   // Pearl Woven Choker
+        36442,   // Silken Cord Amulet
+        36443,   // Platinum Medallion
+        36444,   // Ice Encrusted Amulet
+        36445,   // Riveted Shield
+        36446,   // Forged-Iron Shield
+        36447,   // Kaskala Buckler
+        36448,   // Spiked Targe
+        36449,   // Vrykul Shield
+        36450,   // Strapped Heater Shield
+        36451,   // Kamagua Shield
+        36452,   // Spoke Shield
+        36453,   // Embossed Brazen Shield
+        36455,   // Plated Bulwark
+        36456,   // Icy Kite Shield
+        36457,   // Ivory Shield
+        36458,   // Frozen Shield
+        36459,   // Icy Orb
+        36460,   // Northern Star
+        36461,   // Demon-Skull Orb
+        36462,   // Coldarra Crystal
+        36463,   // Polished Orb
+        36464,   // Darkened Scepter
+        36465,   // Evergreen Branch
+        36466,   // Facetted Orb
+        36467,   // Reflecting Sphere
+        36468,   // Glistening Star
+        36469,   // Lidless Orb
+        36470,   // Gilded Scepter
+        36471,   // Ice Crystal
+        36472,   // Carved Rod
+        36473,   // Pioneer's Dagger
+        36474,   // Engraved Dagger
+        36475,   // Seal Shortblade
+        36476,   // Whale Ripper
+        36478,   // Frosty Talon
+        36479,   // Snobold Ripper
+        36480,   // Ebony Dagger
+        36481,   // Trapper Knife
+        36482,   // Parrying Dagger
+        36483,   // Mandible Edge
+        36484,   // Etched Dagger
+        36485,   // Sinuous Keris
+        36486,   // Ornate Pugio
+        36487,   // Stone-Headed Gavel
+        36488,   // Conifer Club
+        36489,   // Iron Flanged Scepter
+        36490,   // Tuskarr Cudgel
+        36492,   // Peaked Club
+        36493,   // Furbolg Truncheon
+        36494,   // Barbed Star
+        36495,   // Ferrous Hammer
+        36496,   // Brass-Bound Cudgel
+        36497,   // Adamant Mallet
+        36498,   // Nerubian Mace
+        36499,   // Frigid War-Mace
+        36500,   // Gargoyle's Mace
+        36501,   // Granite Maul
+        36502,   // Ungainly Mace
+        36503,   // Toothless Bludgeon
+        36504,   // Cleft-Edged Hammer
+        36506,   // Vaulted Mace
+        36507,   // Iron-Molded Fist
+        36508,   // Cumbersome Sledgehammer
+        36509,   // Femur-Shafted Mace
+        36510,   // Lumbering Bludgeon
+        36511,   // Arctic War Hammer
+        36512,   // Onerous Mallet
+        36513,   // Lode-Headed Hammer
+        36514,   // Kingly Battlehammer
+        36515,   // Raider's Cutlass
+        36516,   // Tribal Blade
+        36517,   // Iron-Grip Shortsword
+        36518,   // Tundra's Edge
+        36520,   // Chopping Wideblade
+        36521,   // Shimmering Sabre
+        36522,   // Scored Blade
+        36523,   // Trollish Slicer
+        36524,   // Primitive Scimitar
+        36525,   // Craggy Machete
+        36526,   // Sleeted Longsword
+        36527,   // Blackened Blade
+        36528,   // Skeleton's Sword
+        36529,   // Unearthed Broadsword
+        36530,   // Whetted Ironblade
+        36531,   // Sawtooth Greatsword
+        36532,   // Shark Fin Blade
+        36534,   // Tempered-Steel Blade
+        36535,   // Dragon's Rib Sword
+        36536,   // Inlaid Greatsword
+        36537,   // Fur-Grip Broadsword
+        36538,   // Trollish Destroyer
+        36539,   // Chilled Warblade
+        36540,   // Petrified Sword
+        36541,   // Wintry Claymore
+        36542,   // Invasion Blade
+        36543,   // Survival Stick
+        36544,   // Journeyed Staff
+        36545,   // Branched Stick
+        36546,   // Unusual Staff
+        36548,   // Promised Staff
+        36549,   // Pulsing Quarterstaff
+        36550,   // Refulgent Staff
+        36551,   // Ritual Greatstaff
+        36552,   // Spiked Greatstaff
+        36553,   // Desecrated Staff
+        36554,   // Cursed Staff
+        36555,   // Minion Staff
+        36556,   // Apocalyptic Staff
+        36557,   // Meat Ripper
+        36558,   // Curved Scratcher
+        36559,   // Prized Handscythes
+        36560,   // Fighter's Grip
+        36562,   // Blue-Nailed Claws
+        36563,   // Gloved Talons
+        36564,   // Spider Claw
+        36565,   // Hero's Knuckles
+        36566,   // Gilded Fangs
+        36567,   // Six-Fingered Claws
+        36568,   // Hollowed Bone Knuckles
+        36569,   // Savage Talons
+        36570,   // Corrupted Scythes
+        36571,   // Splicing Axe
+        36572,   // Dinged Cleaver
+        36573,   // Primeval Adze
+        36574,   // Bone Cleaver
+        36576,   // Beaked Axe
+        36577,   // Disk Axe
+        36578,   // Troll Chopper
+        36579,   // Boreal Woodchopper
+        36580,   // Dire Axe
+        36581,   // Wolvar Handaxe
+        36582,   // Ice Pick
+        36583,   // Skeletal Hacker
+        36584,   // Snowy Edge
+        36585,   // Finned Battleaxe
+        36586,   // Wreaking Battleaxe
+        36587,   // Taunka Axe
+        36588,   // Burning Battleaxe
+        36590,   // Bone Plate Axe
+        36591,   // Winged Axe
+        36592,   // Deforester Axe
+        36593,   // Troll Decollator
+        36594,   // Fracturing Battleaxe
+        36595,   // Planate Broadaxe
+        36596,   // Rupturing Axe
+        36597,   // Ice-Splintering Axe
+        36598,   // Scarlet Battle Axe
+        36599,   // Ocean Trident
+        36600,   // Village Scythe
+        36601,   // Patient Harpoon
+        36602,   // Rust-Covered Polearm
+        36604,   // Grizzly Glaive
+        36605,   // Wind Scythe
+        36606,   // Rugged Polearm
+        36607,   // Dwarven Halberd
+        36608,   // Piercing Glaive
+        36609,   // Abandoned Spear
+        36610,   // Plagued Pike
+        36611,   // Bleak Scythe
+        36612,   // Scourge War Spear
+        36613,   // Honorable Longbow
+        36614,   // Yew Bow
+        36615,   // Expert's Longbow
+        36616,   // Dutiful Longbow
+        36618,   // Twisted Longbow
+        36619,   // Astral Light Bow
+        36620,   // Tracking Bow
+        36621,   // Advanced Flatbow
+        36622,   // Acute Shortbow
+        36623,   // Harnessed Longbow
+        36624,   // Shrieking Bow
+        36625,   // Massive Recurved Bow
+        36626,   // Military Compound Bow
+        36627,   // Composite Crossbow
+        36628,   // Under-Arm Crossbow
+        36629,   // Ferocious Crossbow
+        36630,   // Sinewed Crossbow
+        36632,   // Slingshot Crossbow
+        36633,   // Palisade Crossbow
+        36634,   // Pain Repeater
+        36635,   // Marvelous Crossbow
+        36636,   // Arbalest Crossbow
+        36637,   // Horrific Crossbow
+        36638,   // Bloody Crossbow
+        36639,   // Brutal Ballista
+        36640,   // Scourge Crossbow
+        36641,   // Bound Musket
+        36642,   // Flintlock Gun
+        36643,   // Tracker's Musket
+        36644,   // Inelegant Musket
+        36646,   // Haggard Gun
+        36647,   // Noisy Blaster
+        36648,   // Trapper's Rifle
+        36649,   // Tundra Rifle
+        36650,   // Mammoth Gun
+        36651,   // Muzzled Musket
+        36652,   // Stocky Shotgun
+        36653,   // Precipice Longrifle
+        36654,   // Harsh-Winter Rifle
+        36655,   // Pearled Wand
+        36656,   // Darkened Wand
+        36657,   // Vicious Wand
+        36658,   // Extinguished Spark
+        36660,   // Melted Wand
+        36661,   // Enigmatic Wand
+        36662,   // Voodoo Wand
+        36663,   // Ancient Wand
+        36664,   // Chilled Wand
+        36665,   // Wasteland Wand
+        36666,   // Polar Wand
+        36667,   // Solid Ice Wand
+        36668,   // Mindless Wand
+        36669,   // Eccentric Dagger
+        36670,   // Gypsy Blade
+        36671,   // Ominous Dagger
+        36672,   // Strange Dagger
+        36674,   // Old Tooth
+        36675,   // Sockeye Dagger
+        36676,   // Water Blade
+        36677,   // Levitating Dagger
+        36678,   // Runed Talon
+        36679,   // Singing Dagger
+        36680,   // Mystic Fang
+        36681,   // Wisdom Carver
+        36682,   // Seduced Blade
+        36683,   // Enshrined Mace
+        36684,   // Ambrosial Hammer
+        36685,   // Placid Lightmace
+        36686,   // Harmonious Scepter
+        36688,   // Sacrosanct Mace
+        36689,   // Refreshing Hammer
+        36690,   // Unearthly Scepter
+        36691,   // Dignified Hammer
+        36692,   // Remedial Mace
+        36693,   // Serene Hammer
+        36694,   // Beatific Mace
+        36695,   // Dogmatic Scepter
+        36696,   // Graced Scepter
+        36697,   // Aquatic Greatstaff
+        36698,   // Conifer Cone Staff
+        36699,   // Iceberg Staff
+        36700,   // Peat Greatstaff
+        36702,   // Melting Icestaff
+        36703,   // Tusked Greatstaff
+        36704,   // Hive Comb Staff
+        36705,   // Geyser Staff
+        36706,   // Tenacious Vine Staff
+        36707,   // Cascading Water Staff
+        36708,   // Snow Blossom Staff
+        36709,   // Crystal Woodstaff
+        36710,   // Avalanche Staff
+        36711,   // Forsaken Edge
+        36712,   // Howling Throwing Knives
+        36713,   // Reaching Star
+        36714,   // Tuskarr's Piercers
+        36716,   // Threatening Darts
+        36717,   // Venture Co. Throwing Axe
+        36718,   // Nexus Shrike
+        36719,   // Hunter's Scout
+        36720,   // Flying Knives
+        36721,   // Dragon's Teeth
+        36722,   // Pyramid Throwing Star
+        36723,   // Clawed Shuriken
+        36724,   // Frozen Throwing Blades
+        37743,   // Legguards of Brutalization
+        37744,   // Horrorblood Treads
+        37745,   // Greenhealer's Garb
+        37746,   // Helm of the Burning Soul
+        37747,   // Beneficent Bulwark
+        37748,   // Winterfall's Frozen Necklace
+        37749,   // Shocking Claws
+        37751,   // Tooga's Lost Toenail
+        37752,   // Sandals of Broken Dreams
+        37753,   // Mendicant's Robe of Mendacity
+        37754,   // Shimmersteel Hood
+        37755,   // Leggings of the Icy Heart
+        37756,   // Zoe's Comforting Cape
+        37757,   // Charlotte's Chastizing Pauldrons
+        37758,   // Raine's Choker of Combustion
+        37759,   // Rhie-ay's Clutching Gauntlets
+        37760,   // Cracklefire Wristguards
+        37761,   // Shimmerthread Girdle
+        37762,   // Many-Pocketed Belt
+        37763,   // Treads of the Purifier
+        37764,   // Corehound Fang Shoulderpads
+        37765,   // Leggings of the Water Moccasin
+        37766,   // Bracers of Unmitigated Larceny
+        37767,   // Ryft's Deathgaze
+        37768,   // Leggings of Violent Exsanguination
+        37769,   // Gnarled Shovelhorn Spaulders
+        37770,   // Bulge-Concealing Breastplate
+        37771,   // Wristguards of Verdant Recovery
+        37772,   // Wub's Electrospike Spaulders
+        37773,   // Shock-Inducing Girdle
+        37774,   // Leggings of Aqueous Dissolution
+        37775,   // Helm of the Broken Ram
+        37776,   // Bracers of Accurate Fire
+        37777,   // Bracers of Sizzling Heat
+        37778,   // Girdle of Unerring Flight
+        37779,   // Nixod's Chain-Threshed Spaulders
+        37780,   // Condor-Bone Chestguard
+        37781,   // Grips of the Warming Heart
+        37782,   // Gauntlets of the Cheerful Hearth
+        37783,   // Blood-Tempered Spaulders
+        37785,   // Girdle of the Howling Berserker
+        37786,   // Legguards of the Forlorn Seas
+        37787,   // Greathelm of the Unyielding Bull
+        37789,   // Gauntlets of Disembowelment
+        37790,   // Belt of Crystalline Tears
+        37792,   // Agin's Crushing Carapace
+        37793,   // Skullcage of Eternal Terror
+        37794,   // Torta's Oversized Choker
+        37795,   // Grips of the Valiant Champion
+        37796,   // Earthbound Cape
+        37797,   // Cloak of the Agile Mind
+        37802,   // Elanor's Edge
+        37803,   // Lola's Lifegiving Branch
+        37804,   // Bloodwood Greatstaff
+        37805,   // Melia's Magnificent Scepter
+        37806,   // Zabra's Misplaced Staff
+        37807,   // Lydia's Sharpened Swordbreaker
+        37808,   // Dragonjaw Mauler
+        37809,   // Roc-Feather Longbow
+        37810,   // Blade-Binding Bulwark
+        37811,   // Captain Carver's Persuader
+        37812,   // Petrified Ironwood Smasher
+        37813,   // Banner Slicer
+        37817,   // Branch of Sinful Reprieve
+        37819,   // Milan's Mastercraft Band
+        37820,   // Worgen's Ring of Revitalization
+        37821,   // Raine's Signet of Blasting
+        37822,   // Twisted Puzzle-Ring
+        37823,   // Draconic Choker of Ferocity
+        37824,   // Gwyneth's Runed Dragonwand
+        37835,   // Je'Tze's Bell
+        43573,   // Tears of Bitter Anguish
+        44308,   // Signet of Edward the Odd
+        44309,   // Sash of Jordan
+        44310,   // Namlak's Supernumerary Sticker
+        44311,   // Avool's Sword of Jin
+        44312,   // Wapach's Spaulders of Solidarity
+        44313,   // Zom's Crackling Bulwark
     };
 }
 
