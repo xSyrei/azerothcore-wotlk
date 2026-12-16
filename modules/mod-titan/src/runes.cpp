@@ -2225,12 +2225,12 @@ namespace
 
     // The Tempest of Steel's tuning: Whirlwind sets a Steel Cyclone spinning at its target for 8 sec (2 at most, a
     // third taking the oldest's place; two in Sweeping Strikes). Every second it cuts every enemy within 5 yards of it
-    // for 60% of attack power as Physical, then drifts to the nearest other enemy within 15 yards. Heroic Strike and
+    // for 45% of attack power as Physical, then drifts to the nearest other enemy within 15 yards. Heroic Strike and
     // Cleave whip the cyclones (each its next cut 100% more; 2 whips held); Thunder Clap pulls them to the Hero and
     // whips them; in Bladestorm they circle the Hero and cut twice a second.
     constexpr int32 CYCLONE_MS = 8000, CYCLONE_CUT_MS = 1000;
     constexpr std::size_t CYCLONES = 2;
-    constexpr float CYCLONE_AP = 0.6f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
+    constexpr float CYCLONE_AP = 0.45f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
     constexpr float CYCLONE_BLADESTORM_RATE = 2.0f, CYCLONE_SPIN_RANGE = 8.0f;   // a Whirlwind's target this near
     constexpr uint8 CYCLONE_WHIPS = 2;
     constexpr uint32 NPC_STEEL_CYCLONE = 913690;
@@ -20573,7 +20573,7 @@ namespace
         TempestWhip(player, 1);
     }
 
-    // A cyclone's cut: every enemy within 5 yards of it (Wide Gale 8), 60% of attack power as Physical (a whip
+    // A cyclone's cut: every enemy within 5 yards of it (Wide Gale 8), 45% of attack power as Physical (a whip
     // 100% more), the options; Storm Rage's Rage.
     void TempestCut(Player* player, Creature* body, State::Cyclone& cyclone)
     {

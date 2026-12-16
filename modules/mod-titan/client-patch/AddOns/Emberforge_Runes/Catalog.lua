@@ -4355,7 +4355,7 @@ EmberforgeRunesCatalog = {
       resource = "Steel Cyclones, up to 2",
       core = "Whirlwind sets a Steel Cyclone spinning at your target (at you if your target is more than 8 yards " ..
           "away) for 8 sec. You can have 2 at once; a third replaces the oldest. Every second a cyclone cuts every " ..
-          "enemy within 5 yards of it for 60% of your attack power as Physical damage, then drifts to another enemy " ..
+          "enemy within 5 yards of it for 45% of your attack power as Physical damage, then drifts to another enemy " ..
           "within 15 yards. Your Physical damage bonuses raise the cuts. Heroic Strike and Cleave whip your " ..
           "cyclones: a whip makes a cyclone's next cut deal 100% more, and each cyclone holds up to 2 whips, using " ..
           "one per cut. In Bladestorm your cyclones circle you and cut twice a second. Thunder Clap pulls them to " ..

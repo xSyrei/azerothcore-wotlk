@@ -2,10 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-16: Fel Storm toned down
+## 2026-12-16: Fel Storm and Steel Cyclone toned down
 
 - **Fel Tempest's Fel Storms deal 25% less damage:** each strike is now 9.75% of attack power (was 13%). They were
   out-damaging everything else a Demon Hunter does.
+- **Tempest of Steel's Steel Cyclones deal 25% less damage:** each cut is now 45% of attack power (was 60%). They were
+  tuned alongside the Fel Storms and ran just as hot.
 
 ## 2026-12-16: The Northshire drill yard
 
