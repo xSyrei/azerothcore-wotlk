@@ -3158,6 +3158,32 @@ for _i, _shape in enumerate(FIREPIT_TOXIC):
             'options': {'layers': ({'texture': 0, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True,
                                     'blend': 2, 'tint': _timer, 'grow': (_ms, _shape.startswith('line')),
                                     'blp': f'FP_Decal_{_shape}_timer'},)}}
+# Onyxia's bait pad (src/onyxia_raid.cpp GO_BAIT_BEACON, ClutchLook; build_firepit_decals.BEACON): "send the breath
+# here", after retail's marker for a spot to bait a blow to. A dark violet pool, two vortices turning against each
+# other (violet, cyan), a breathing cyan rim, and a beam of pink light standing on it with a cyan haze about its foot.
+# A yard of radius (the server lays it at the pad's); effect 9244, display 11307 (patch_creatures.GAMEOBJECTS).
+_rgb = lambda rgb, gain=1.0: tuple(round(v / 255.0 * gain, 3) for v in rgb)  # noqa: E731
+EFFECTS['OnyxiaBaitBeacon'] = {
+    'model': 'FP_OnyxiaBait', 'effect': 9244, 'shape': 'zone',
+    'textures': ('FP_Decals/circle_fill', 'FP_Decals/beacon_vortex', 'FP_Decals/circle_glow', 'FP_Decals/circle_core',
+                 'FP_Decals/beacon_beam'),
+    'options': {'layers': (
+        {'texture': 0, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 2, 'tint': _rgb((70, 22, 130)),
+         'blp': 'FP_Decal_circle_fill'},
+        {'texture': 1, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4,
+         'tint': _rgb((176, 72, 255), 0.95), 'turn': -5.0, 'blp': 'FP_Beacon_vortex'},
+        {'texture': 1, 'size': DECAL_SQUARE * 0.82, 'height': 0.0, 'over': True, 'blend': 4,
+         'tint': _rgb((64, 220, 255), 0.7), 'turn': 8.0, 'blp': 'FP_Beacon_vortex'},
+        {'texture': 2, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4, 'tint': _rgb((84, 226, 255)),
+         'pulse': (1.2, 0.55), 'blp': 'FP_Decal_circle_glow'},
+        {'texture': 3, 'size': DECAL_SQUARE, 'height': 0.0, 'over': True, 'blend': 4, 'tint': _rgb((222, 250, 255)),
+         'blp': 'FP_Decal_circle_core'},
+        {'texture': 4, 'size': 1.1, 'upright': (1.1, 2.2), 'height': 0.0, 'blend': 4, 'alpha': 0.45,
+         'tint': _rgb((70, 214, 255)), 'turn': -6.0, 'blp': 'FP_Beacon_beam'},
+        {'texture': 4, 'size': 0.5, 'upright': (0.5, 4.0), 'height': 0.0, 'blend': 4, 'tint': _rgb((255, 92, 222)),
+         'pulse': (0.9, 0.6), 'turn': 3.0, 'blp': 'FP_Beacon_beam'},
+        {'texture': 4, 'size': 0.16, 'upright': (0.16, 4.0), 'height': 0.0, 'blend': 4,
+         'tint': _rgb((255, 228, 250)), 'blp': 'FP_Beacon_beam'})}}
 # A line's pieces lie end to end, 2 yards apart: each cut to its length (and a cap past it on its end), so they meet
 # at hard edges, not the textures' faded ones (blurred into dark seams at a distance).
 for _key, _effect in EFFECTS.items():

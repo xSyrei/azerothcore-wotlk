@@ -2149,7 +2149,9 @@ a tier set piece or a Tier II suffix "Firepit Tier II" on the tooltip.
   Heroic's to 162, Epic, level 60, its stats by the Epic stat budget's ratio, armor and damage by the item level's. Normal is tuned for heroic dungeon gear (item level 120), Heroic for about 150.
 - **The clutches:** the stock eggs are gathered into six clutches in a horseshoe on the lair's south side. Each has
   a bait pad 22 yards in from its mouth and a Deep Breath lane: from a hover point across the room, through the
-  pad, into the clutch, passing about 10 yards beside the middle so the landing spot stays clear. A clutch is
+  pad, into the clutch, passing about 10 yards beside the middle so the landing spot stays clear. A lit clutch's pad
+  wears a marker that says "send the breath here" (911744, `GO_BAIT_BEACON`; client-patch `OnyxiaBaitBeacon`): a
+  violet and cyan vortex turning on the floor, a breathing cyan rim, a pink beam of light standing on it. A clutch is
   cold, warmed, cracking (Heroic's 15%) or burned (its eggs gone until the encounter resets). A warmed clutch
   hatches a whelp pack when she takes off and when she lands, then goes cold.
 

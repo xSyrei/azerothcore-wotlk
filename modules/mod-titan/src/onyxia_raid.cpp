@@ -113,6 +113,9 @@ namespace
     constexpr uint32 GO_DECAL_FIRST = 910160, DECALS_A_COLOUR = 16;
     constexpr uint32 GO_STYLE_FIRST = 910256, STYLE_OBJECTS = 48, DECAL_SHAPES = 8;
     constexpr uint32 GO_LINE_FIRST = 911000, GO_LINE_STYLE_FIRST = 911050, LINE_LENGTHS = 33;
+    // The bait pad's marker (titan_onyxia_raid.sql; client-patch patch_runes OnyxiaBaitBeacon): a violet and cyan
+    // vortex on the floor, a beam of light standing on it; a yard of radius, laid at the pad's.
+    constexpr uint32 GO_BAIT_BEACON = 911744;
     enum Shape : uint8 { SHAPE_CIRCLE = 0, SHAPE_RING = 1, SHAPE_CONE90 = 2, SHAPE_HALF = 4 };
     enum Colour : uint8 { COLOUR_DANGER = 0, COLOUR_SAFE = 1, COLOUR_INTERRUPT = 3, COLOUR_ARCANE = 4 };
     enum Style : uint8 { STYLE_PLAIN = 0, STYLE_RUNIC = 1, STYLE_CRACKED = 2, STYLE_HAZARD = 3, STYLE_SWIRL = 4 };
@@ -1428,7 +1431,10 @@ private:
         if (std::find(_lit.begin(), _lit.end(), i) != _lit.end())
         {
             Decal(map, clutch.decals, SHAPE_RING, COLOUR_ARCANE, STYLE_RUNIC, at, 0.0f, radius);
-            Decal(map, clutch.decals, SHAPE_CIRCLE, COLOUR_SAFE, STYLE_PLAIN, PadAt(i), 0.0f, PAD_RADIUS);
+            Position pad = PadAt(i);
+            if (ObjectGuid guid = Lay(map, GO_BAIT_BEACON, pad.GetPositionX(), pad.GetPositionY(), pad.GetPositionZ(),
+                0.0f, PAD_RADIUS))
+                clutch.decals.push_back(guid);
         }
     }
 

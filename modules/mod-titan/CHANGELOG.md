@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-16: Onyxia's bait pads stand out
+
+- **Onyxia's Deep Breath bait pads are easy to spot.** A lit clutch's pad now shows a swirling violet and cyan vortex
+  with a glowing rim and a pink beam of light standing on it: the spot to bring the breath to. Needs the new client
+  patch.
+
 ## 2026-12-16: Targeted rerolls cost 5 Eyes a try
 
 - **A targeted reroll now costs 5 Eyes of Unlearning a try** (plain rerolls still cost 1). It carries bad-luck

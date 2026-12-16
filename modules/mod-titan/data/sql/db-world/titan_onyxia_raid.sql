@@ -14,3 +14,13 @@ UPDATE `creature_template` SET `lootid` = 10184, `mingold` = 93755, `maxgold` = 
 UPDATE `creature_template` SET `lootid` = 36538, `mingold` = 93755, `maxgold` = 122438 WHERE `entry` = 36538;
 UPDATE `creature_template` SET `lootid` = 12129, `mingold` = 1185, `maxgold` = 4741 WHERE `entry` = 12129;
 UPDATE `creature_template` SET `lootid` = 36572, `mingold` = 3627, `maxgold` = 4741 WHERE `entry` = 36572;
+
+-- The bait pad's marker (src/onyxia_raid.cpp GO_BAIT_BEACON, ClutchLook): "send the breath here", a vortex on the floor
+-- with a beam of light standing on it (client-patch patch_runes OnyxiaBaitBeacon, display 11307); flat, unselectable.
+DELETE FROM `gameobject_template` WHERE `entry` = 911744;
+INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconName`, `castBarCaption`, `unk1`,
+    `size`, `ScriptName`, `VerifiedBuild`) VALUES
+(911744, 5, 11307, 'Onyxia bait pad', '', '', '', 1.0, '', 0);
+DELETE FROM `gameobject_template_addon` WHERE `entry` = 911744;
+INSERT INTO `gameobject_template_addon` (`entry`, `faction`, `flags`, `mingold`, `maxgold`) VALUES
+(911744, 0, 16, 0, 0);

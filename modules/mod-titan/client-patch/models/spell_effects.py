@@ -571,7 +571,10 @@ def ground_zone(*args, layers=()):
       own fading edge would blur into a seam at a distance (a line's pieces end to end);
     - pulse: (seconds, least) its opacity breathing, from all of it down to `least` of it and back, every `seconds`;
     - quad: (x from, x to, u from, u to) yards along X the layer lies over and its texture's U across them, in place
-      of the square's own (a long line's strip and its ends, one model: U past 0 to 1 repeats the texture).
+      of the square's own (a long line's strip and its ends, one model: U past 0 to 1 repeats the texture);
+    - upright: (width, height) yards: the layer stands up instead, two crossed planes (round from any side) from
+      `height` above the ground, the texture's U across and V down from its top (a beam of light on a marker); size is
+      its width.
 
     All unlit. Called as ground_zone(texture, ..., out_dir, name, client_dir,
     layers=...); one looping Stand. Writes <name>.m2, <name>00.skin and its BLPs into out_dir.
@@ -594,6 +597,17 @@ def ground_zone(*args, layers=()):
     for bone, layer in enumerate(layers):
         half, z = layer['size'] / 2, layer.get('height', 0.1)
         first, start = len(vertices) // 48, len(triangles)
+        if layer.get('upright'):
+            width, tall = layer['upright']
+            for across in ((1.0, 0.0), (0.0, 1.0)):          # a plane along X, then one along Y
+                base = len(vertices) // 48
+                for side, u in ((-width / 2, 0.0), (width / 2, 1.0)):
+                    for up, v in ((z, 1.0), (z + tall, 0.0)):
+                        vertices += struct.pack('<3f4B4B3f2f2f', side * across[0], side * across[1], up, 255, 0, 0,
+                                                0, bone, 0, 0, 0, across[1], -across[0], 0.0, u, v, 0.0, 0.0)
+                triangles += [base, base + 1, base + 2, base + 2, base + 1, base + 3]
+            sections.append((first, start, max(width / 2, tall / 2), z + tall / 2, 0.0, 8, 12))
+            continue
         lo, hi = layer.get('x_range', (-half, half))
         corners = ((lo, (lo + half) / (2 * half)), (hi, (hi + half) / (2 * half)))
         if layer.get('quad'):
@@ -605,12 +619,13 @@ def ground_zone(*args, layers=()):
                                         u, v, 0.0, 0.0)
         triangles += [first, first + 1, first + 2, first + 2, first + 1, first + 3]
         middle, reach_x = (corners[0][0] + corners[1][0]) / 2, abs(corners[1][0] - corners[0][0]) / 2
-        sections.append((first, start, max(half, reach_x), z, middle))
+        sections.append((first, start, max(half, reach_x), z, middle, 4, 6))
     vertex_count = len(vertices) // 48
     xs = [x for layer in layers for x in (layer['quad'][:2] if layer.get('quad') else
                                           layer.get('x_range', (-layer['size'] / 2, layer['size'] / 2)))]
     reach = max(layer['size'] for layer in layers) / 2
-    lo, hi = (min(xs + [-reach]), -reach, 0.0), (max(xs + [reach]), reach, 3.0)
+    top = max([3.0] + [layer.get('height', 0.1) + layer['upright'][1] for layer in layers if layer.get('upright')])
+    lo, hi = (min(xs + [-reach]), -reach, 0.0), (max(xs + [reach]), reach, top)
     radius = math.dist(lo, hi) / 2
     growing = [layer['grow'][0] for layer in layers if layer.get('grow')]
     duration = max(growing) + GROW_HOLD_MS if growing else 1000
@@ -706,9 +721,9 @@ def ground_zone(*args, layers=()):
     tris = skin.array('H', triangles)
     props = skin.add(b'\0' * 4 * vertex_count, vertex_count)
     section_data, batch_data = b'', b''
-    for i, (first, start, half, z, middle) in enumerate(sections):
-        section_data += struct.pack('<10H3f3ff', 0, 0, first, 4, start, 6, 1, i, 1, i, middle, 0.0, z, middle, 0.0,
-                                    z, half * 1.5)
+    for i, (first, start, half, z, middle, count, indices) in enumerate(sections):
+        section_data += struct.pack('<10H3f3ff', 0, 0, first, count, start, indices, 1, i, 1, i, middle, 0.0, z,
+                                    middle, 0.0, z, half * 1.5)
         batch_data += struct.pack('<Bb11H', 16, i, 0, i, i, i, i, 0, 1, i, 0, 0, 0)
     sections_ref = skin.add(section_data, len(sections))
     batches_ref = skin.add(batch_data, len(sections))

@@ -133,6 +133,8 @@ GAMEOBJECTS = [
        (-1.1, -1.1, 0.0, 1.1, 1.1, 0.3))
       for w, ms in enumerate((1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000))
       for i, shape in enumerate(TOXIC_SHAPES)],
+    # Onyxia's bait pad (patch_runes OnyxiaBaitBeacon): a vortex on the floor and a beam standing 4 yards on it.
+    (11307, 'Spells\\Emberforge\\FP_OnyxiaBait.mdx', 10, (-1.1, -1.1, 0.0, 1.1, 1.1, 4.0)),
 ]
 
 # Retextured displays: a Blizzard display's model with our textures (in the model's folder, build_patch.py's

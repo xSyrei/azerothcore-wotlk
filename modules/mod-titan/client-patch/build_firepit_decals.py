@@ -413,6 +413,35 @@ def lines():
                 styled(kind, rim, style, points).save(OUT / f'{prefix}_{style}.png')
 
 
+# Onyxia's bait pad (src/onyxia_raid.cpp ClutchLook; patch_runes OnyxiaBaitBeacon): "send the breath here", after
+# retail's marker for a spot to bait a blow to. beacon_vortex: a vortex of five spiral arms turning in on a bright
+# eye, wispy, fading at the eye's edge and the rim (white: the model tints and turns two copies, violet and cyan,
+# against each other); beacon_beam: a beam of light standing on the pad, bright at its foot and fading upward, its
+# edges soft and streaked.
+def beacon_vortex():
+    x, y = grid()
+    r, angle = np.hypot(x, y), np.arctan2(y, x)
+    wisp = smoke(x, y, 83)
+    arms = (0.5 + 0.5 * np.cos(5 * angle - 10.0 * r + (wisp - 0.5) * 2.5)) ** 3.5
+    reach = smooth(r / 0.25) * (1 - smooth((r - 0.72) / 0.26))
+    eye = np.exp(-(r / 0.16) ** 2)
+    return rgba(WHITE, np.clip(arms * reach * (0.45 + 0.55 * wisp) + eye * 0.9, 0, 1))
+
+
+def beacon_beam():
+    width, height = 64, 256
+    across = np.abs((np.arange(width) + 0.5) / width * 2.0 - 1.0)
+    down = (np.arange(height) + 0.5) / height                  # 0 at the top, 1 at the foot
+    soft = np.clip(1 - across, 0, 1) ** 1.6
+    rise = down ** 1.4 * smooth((1 - down) / 0.04)
+    streaks = 0.75 + 0.25 * np.sin(np.arange(width)[None, :] * 0.9 + down[:, None] * 6.0)
+    alpha = soft[None, :] * rise[:, None] * streaks
+    return rgba(WHITE, np.clip(alpha, 0, 1))
+
+
+BEACON = {'beacon_vortex': beacon_vortex, 'beacon_beam': beacon_beam}
+
+
 def main():
     if '--preview' in sys.argv:
         preview(sys.argv[sys.argv.index('--preview') + 1])
@@ -424,6 +453,8 @@ def main():
             image.save(OUT / f'{name}_{part}.png')
         for style in STYLES:
             styled(kind, rim, style).save(OUT / f'{name}_{style}.png')
+    for name, paint in BEACON.items():
+        paint().save(OUT / f'{name}.png')
     print(f'{(len(SHAPES) + 2 + len(LINE_PHASES)) * (4 + len(STYLES))} textures in {OUT}')
 
 
