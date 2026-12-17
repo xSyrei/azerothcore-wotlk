@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-17: No more melee Moonkins
+
+- **Moonkin Form can't use melee abilities any more:** Mortal Strike, Sinister Strike, Crusader Strike, Chaos
+  Strike, the runes' strikes and every other melee attack say "You can't do that while shapeshifted". Spells,
+  ranged attacks and your auto attack still work. Leave the form to use them.
+
 ## 2026-12-17: Wider Fists of Fury, smaller Raptors
 
 - **Fists of Fury hits a much wider area:** a 120 degree cone in front of you, 10 yards deep (was a narrow 60

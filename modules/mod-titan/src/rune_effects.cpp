@@ -419,6 +419,15 @@ public:
         SpellInfo const* spellInfo = spell->GetSpellInfo();
         Unit* target = spell->m_targets.GetUnitTarget();
         Player* hero = caster->ToPlayer();
+        // Moonkin Form is a caster's form: no melee abilities in it (any spell the game classes as a melee attack:
+        // Mortal Strike, Sinister Strike, Crusader Strike, the runes' strikes...). The auto attack's swing is still
+        // allowed; item spells are left alone.
+        if (hero && hero->GetShapeshiftForm() == FORM_MOONKIN && spellInfo->DmgClass == SPELL_DAMAGE_CLASS_MELEE
+            && spellInfo->Id != 6603 /* Auto Attack */ && !spell->m_CastItem && !spellInfo->IsPassive())
+        {
+            res = SPELL_FAILED_NOT_SHAPESHIFT;
+            return;
+        }
         auto has = [hero](uint32 rune) { return hero && RuneTiers::Has(hero, rune); };
         switch (First(spellInfo->Id))
         {
