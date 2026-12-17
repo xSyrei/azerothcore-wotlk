@@ -284,15 +284,9 @@ protocol in the files).
   data volume and restarts the worldserver. Until then creatures stand on the old ground, under the new one
   (wolves seem to fall through the map), and the tile's fences don't block line of sight. New tiles go in the
   script's `TILES` list.
-  **Elwynn HD trees (a test, not published):** `client-patch/build_elwynn_trees.py` converts the 12 refined Elwynn
-  tree models (`client-patch/models/elwynn_trees_hd/`, glTF) with `models/doodad_gltf_to_m2.py` into
-  `dist/patch-7.MPQ`, over Blizzard's own `World\Azeroth\Elwynn\PassiveDoodads\Trees\*.m2` (textures at
-  `Trees\HD\`, 1024 px DXT), each keeping its original's trunk collision (`collision.json`). publish-client.ps1
-  doesn't upload patch-7: copy it into `Data\` by hand to look, delete it to go back. Once approved, move it into
-  patch-6. The trees don't sway (left out of the conversion). The first pack's added roots reached up to twice
-  as far as the originals' and lay across roads; the current pack ("Root Fix") restores the original bases and
-  drops them. As a guard the converter still draws any added geometry near the ground in to the original's
-  footprint (its collision's reach on the ground); the original geosets are untouched.
+  **Static doodads from glTF:** `client-patch/models/doodad_gltf_to_m2.py` converts a glTF doodad (several
+  textures, alpha-keyed leaves) to a 3.3.5a M2 that keeps the original's collision; it was used for an Elwynn HD
+  trees test, since removed.
 
 It needs two settings in `worldserver.conf` (set in the `.dist`, and by `docker-compose.yml`'s environment, which
 wins over an existing config; elsewhere by hand, and the server log says so at the first Hero login when missing):
