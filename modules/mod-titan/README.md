@@ -276,10 +276,14 @@ protocol in the files).
   Syrei's, made in Noggit (ground, paths, fences, hay, targets, wagon), and its dummies are placed one by one with
   `.npc add`. `.trainingground` and `.trainingground remove` refuse to run there. (`client-patch/build_northshire_
   yard.py`, which levelled the lawn first, is retired: it won't run without `--force`, which would overwrite the
-  Noggit tile.) **The server keeps its own copy of the ground:** after deploying a client patch with a new tile,
-  extract maps and vmaps again from a client with the patch installed and copy the new `maps/0004832.map` and map
-  0's vmaps to the server (mmaps optional: `mmaps_generator 0`); until then its ground there is off and the tile's
-  fences and props don't block line of sight.
+  Noggit tile.) **The server keeps its own copy of the ground:** after a new tile, run
+  `bash modules/mod-titan/tools/rebuild-server-maps.sh` on the server (from the repository's root). It downloads
+  the client from the CDN (about 13 GB, once), lays the committed client patch over it, extracts maps and vmaps with
+  the tools image built from this source (its map_extractor reads `patch-6.MPQ`, which stock AzerothCore's skips),
+  regenerates the changed tiles' mmaps, copies `maps/0004832.map`, `mmaps/0004832.mmtile` and the vmaps into the
+  data volume and restarts the worldserver. Until then creatures stand on the old ground, under the new one
+  (wolves seem to fall through the map), and the tile's fences don't block line of sight. New tiles go in the
+  script's `TILES` list.
 
 It needs two settings in `worldserver.conf` (set in the `.dist`, and by `docker-compose.yml`'s environment, which
 wins over an existing config; elsewhere by hand, and the server log says so at the first Hero login when missing):
