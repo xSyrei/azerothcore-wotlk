@@ -87,9 +87,9 @@ namespace
     constexpr uint32 SETTING_ACTIVE = 0;
     constexpr uint32 SETTING_DORMANT = 1;       // the active spec is empty until the next prestige
     constexpr std::size_t MAX_MULTI_REROLL = 40;  // abilities (or talents) in one multi-reroll
-    // A targeted reroll's try costs TARGETED_EYE_COST Eyes (bad-luck protection is paid for: not a plain reroll's
-    // one); one targeted reroll makes at most the tries its guarantee is sure by.
-    constexpr uint32 TARGETED_EYE_COST = 5;
+    // A targeted reroll's try costs TARGETED_EYE_COST Eyes (1 for now, as a plain reroll; to go back up to 5 near
+    // release, with Window.lua's TARGETED_COST); one targeted reroll makes at most the tries its guarantee is sure by.
+    constexpr uint32 TARGETED_EYE_COST = 1;
     constexpr uint32 MAX_TARGETED_EYES = Wildcard::HUNT_GUARANTEE * TARGETED_EYE_COST;
     constexpr char const* WILDCARD_SOURCE = "mod-titan-wildcard";       // wildcard.cpp's settings
     constexpr uint32 WILDCARD_GRANTED = 0, WILDCARD_PICKS = 1, WILDCARD_CAPSTONE = 3;
@@ -671,7 +671,7 @@ namespace
     // Too few Eyes for one targeted try (TARGETED_EYE_COST): where they come from, in chat and on screen.
     void FewEyes(Player* player, uint32 eyes)
     {
-        std::string text = Acore::StringFormat("A targeted reroll costs {} Eyes of Unlearning a try; you have {}. "
+        std::string text = Acore::StringFormat("A targeted reroll costs {} Eye(s) of Unlearning a try; you have {}. "
             "Visit Silas Darkmoon in any of the Main Cities.", TARGETED_EYE_COST, eyes);
         ChatHandler(player->GetSession()).SendSysMessage(text);
         WorldPacket error(SMSG_NOTIFICATION, text.size() + 1);

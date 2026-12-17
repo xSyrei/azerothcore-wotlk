@@ -7,7 +7,7 @@
 --
 -- Click any ability or talent of yours to select it (several for several); the bar along the bottom then rerolls the
 -- selection (an Eye of Unlearning each, one confirmation), opens a targeted reroll on one ability (rerolled again and
--- again, 5 Eyes a try, until the ability you searched for comes or the Eyes you allowed are spent; src/specs.cpp
+-- again, an Eye a try, until the ability you searched for comes or the Eyes you allowed are spent; src/specs.cpp
 -- MREROLL, TREROLL) or protects it. Selecting one also opens the Codex where it comes from. Each row still has the
 -- die (reroll; before your kit locks, unlearn, free) and the shield (protect) for one at a time.
 --
@@ -38,8 +38,9 @@ local UNLEARN_ICON, EYE_ICON = "Interface\\Buttons\\UI-GroupLoot-Pass-Up", "Inte
 local PROTECTED_COLOR = { 0.61, 0.78, 1, 1 }
 local GREEN, GREY, RED = { 0.55, 0.95, 0.45 }, { 0.62, 0.58, 0.52 }, { 1, 0.35, 0.3 }
 local MAX_PER_MESSAGE = 25                  -- ids in one MREROLL (an addon message holds 255 characters)
-local TARGETED_COST = 5                     -- src/specs.cpp TARGETED_EYE_COST: Eyes a targeted try costs
+local TARGETED_COST = 1                     -- src/specs.cpp TARGETED_EYE_COST: Eyes a targeted try costs
 local MAX_TARGETED = 300 * TARGETED_COST    -- src/specs.cpp MAX_TARGETED_EYES (Wildcard::HUNT_GUARANTEE tries)
+local TRY_COST = TARGETED_COST == 1 and "an Eye" or (TARGETED_COST .. " Eyes")     -- "an Eye a try"
 
 local W = {}                                -- the window's parts, shared between the blocks below
 UI.W = W
@@ -1114,7 +1115,7 @@ do
     eyes.icon:SetTexture(EYE_ICON)
     eyes:SetScript("OnEnter", function(self)
         Tip(self, "Eyes of Unlearning", "Each reroll spends one (once or several at once), each targeted try "
-            .. TARGETED_COST .. ". Silas Darkmoon in any of the Main Cities has more.", "ANCHOR_BOTTOM")
+            .. (TARGETED_COST == 1 and "one too" or TARGETED_COST) .. ". Silas Darkmoon in any of the Main Cities has more.", "ANCHOR_BOTTOM")
     end)
     W.chips = { role = role, eyes = eyes }
 
@@ -2368,7 +2369,7 @@ do
     targeted:SetPoint("RIGHT", protect, "LEFT", -6, 0)
     targeted:SetScript("OnEnter", function(self)
         Tip(self, "Targeted reroll", "Select one ability or talent: it is rerolled again and again, "
-            .. TARGETED_COST .. " Eyes a try, until the one you search for comes or the Eyes you allow are spent.")
+            .. TRY_COST .. " a try, until the one you search for comes or the Eyes you allow are spent.")
     end)
     targeted:SetScript("OnLeave", HideTip)
     local reroll = Button(bar, 170, 28, "", function(self)

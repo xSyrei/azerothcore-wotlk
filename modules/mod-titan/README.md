@@ -213,7 +213,7 @@ the gear (Hide protected, Instant rolls, Show roll odds, ElvUI look, reset size 
   unlearn, before the kit locks) and a shield (protect).
 - **Selecting**: click any of yours to select it (several for several; a talent on a Codex tree too). The bar along
   the bottom rerolls the selection, an Eye each, one confirmation (`MREROLL`); **Targeted** (one ability or talent
-  selected) rerolls it again and again until the one you searched for comes, 5 Eyes a try, up to the Eyes you allow
+  selected) rerolls it again and again until the one you searched for comes, an Eye a try, up to the Eyes you allow
   (`TREROLL`; the targets and their chances are the next roll's odds); **Protect** and **Clear**. Selecting one
   points the Codex at its class (a talent opens its tree).
 - **Codex** (the right-hand column): the twelve classes as icons, then **Abilities** (by tree, Known / Learnable /
@@ -548,11 +548,11 @@ wheel); the Classless window has a tab for each ready one (the empty and the unb
   - **Several at once** (select them, then the bar's Reroll; `MREROLL,<kind>,<id>.<id>...`): each must be rerollable and
     the Eyes must cover them all, or none is rerolled; each new one is revealed.
   - **Targeted** (`TREROLL,<id>,<target>,<max Eyes>,<kind>`, kind 0 an ability, 1 a talent): it is rerolled,
-    quietly, 5 Eyes a try (`TARGETED_EYE_COST`: the protection is paid for, not a plain reroll's one Eye), until the
-    target comes or the Eyes allowed (at most 1500, 300 tries) run out; only the last roll is revealed and a chat line
+    quietly, an Eye a try (`TARGETED_EYE_COST`, 1 for now; it goes back to 5 near release), until the
+    target comes or the Eyes allowed (at most 300, 300 tries) run out; only the last roll is revealed and a chat line
     says how it went. **Bad-luck protection**: the tries spent hunting one target are kept (`Wildcard::HuntSpent`, the
     character's settings) until it comes or another is hunted, and each try forces it in with chance (tries / 300)
-    squared, so it is sure to come by 300 tries (`HUNT_GUARANTEE`, 1500 Eyes); the window's odds count
+    squared, so it is sure to come by 300 tries (`HUNT_GUARANTEE`); the window's odds count
     it (`WH,<talent>,<target>,<spent>,<300>` with the odds). **Anything can be targeted**: what a roll can give now
     (in `Wildcard::NextAbilityOdds` with the ability counted as gone, or `Wildcard::NextTalentOdds`) comes at its own
     odds; any other is forced in each try at `HUNT_OUTSIDE_SHARE` (0.5) of an average entry's chance (0.5 / the

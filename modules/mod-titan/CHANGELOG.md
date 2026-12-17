@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-17: Targeted rerolls back to 1 Eye a try
+
+- **A targeted reroll costs 1 Eye of Unlearning a try again**, the same as a plain reroll. The guarantee is
+  unchanged: what you hunt is sure to come within 300 tries, and tries you already spent still count. The price
+  will go back up closer to release.
+
 ## 2026-12-17: The Northshire training yard, hand-built
 
 - **Northshire's training yard is rebuilt by hand:** a fenced arena on the abbey lawn with archery targets, hay, a

@@ -877,7 +877,7 @@ check(not odds.panel.shown and not EmberforgeClasslessDB.showOdds, "the gear hid
 W.gearMenu:Hide()
 
 -- Targeted reroll: one of yours, a target from the next roll's odds, at most so many Eyes.
-specServer("P,0,15,1")
+specServer("P,0,3,1")
 server("K0")
 server("K,133")
 server("KE")
@@ -905,18 +905,18 @@ dialog.find.scripts.OnTextChanged(dialog.find)
 check(shown(dialog.targetRows) == "Wrath", "the search narrows the targets")
 dialog.slotRows[1]:Click()
 dialog.targetRows[1]:Click()
-dialog.maxEdit.text = "25"
+dialog.maxEdit.text = "5"
 dialog.maxEdit.scripts.OnTextChanged(dialog.maxEdit)
-check(dialog.state.slot == 133 and dialog.state.target == 5176 and dialog.state.max == 25, "picked: Fireball for Wrath")
+check(dialog.state.slot == 133 and dialog.state.target == 5176 and dialog.state.max == 5, "picked: Fireball for Wrath")
 check(dialog.chance.text:find("About 20.00%% a try") and dialog.chance.text:find("Within 3 tries: about 49%%"),
-    "the chance per try and within the tries the Eyes pay for (5 each)")
-check(not dialog.start.disabled and dialog.start.label.text == "Start  (up to 3 tries, 15 Eyes)",
+    "the chance per try and within the tries the Eyes pay for (1 each)")
+check(not dialog.start.disabled and dialog.start.label.text == "Start  (up to 3 tries, 3 Eyes)",
     "Start counts the tries and their Eyes")
 dialog.start:Click()
 check(popup.which == "EMBERFORGE_CLASSLESS_TARGETED" and popup.data.slot == 133 and popup.data.target == 5176
-    and popup.data.max == 15, "Start asks first, capped at the Eyes you have")
+    and popup.data.max == 3, "Start asks first, capped at the Eyes you have")
 StaticPopupDialogs.EMBERFORGE_CLASSLESS_TARGETED.OnAccept(nil, popup.data)
-check(lastSent() == "TREROLL,133,5176,15,0" and not dialog.shown, "the targeted reroll goes to the server")
+check(lastSent() == "TREROLL,133,5176,3,0" and not dialog.shown, "the targeted reroll goes to the server")
 check(StaticPopupDialogs.EMBERFORGE_CLASSLESS_REROLL_TALENT.button3 == "Targeted...",
     "a talent's reroll offers the targeted reroll too")
 StaticPopupDialogs.EMBERFORGE_CLASSLESS_TARGETED.OnAccept(nil, { slot = 2000, target = 12282, max = 4, kind = 1 })
