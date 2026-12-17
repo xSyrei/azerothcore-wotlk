@@ -2091,42 +2091,43 @@ BUILT.update({
         ],
         'icons': [],
     },
-    50: {        'icons': [],
-    },
     50: {
-        'core': '**Howling Blast** marks up to **5** enemies with **Northwind**: a gale hits each for **7%** of your '
-                'attack power every second. **Obliterate**, **Frost Strike** and **Icy Touch** on a marked enemy '
-                'build **Gale Force** (**8%** more each, 5 at most). At **5**, **Obliterate** unleashes the **Howling '
-                'Storm**: **100%** of your attack power to every marked enemy.',
-        'slots': ['Gale', 'Wind', 'Winter'],
+        'core': '**Howling Blast** marks enemies with **Northwind** (a gale hits each for **7%** of your attack power '
+                'every second), gives back its **Unholy rune** and builds **Gale Force** for each enemy hit (3 at '
+                'most). **Frost Strike** (2) and **Icy Touch** (2) on a marked enemy build it too (**8%** more gale '
+                'each, 5 at most). **Obliterate** on a marked enemy spends it all on the **Howling Storm**: **40%** '
+                'of your attack power per stack to every marked enemy.',
+        'slots': ['Gale', 'Wind', 'Sentence'],
         'asks': ['What makes the gale and storm hit harder',
                  'What builds Gale Force or adds damage',
-                 'What the storm leaves behind'],
+                 'How the storm pays out'],
         'texts': [
             'The gale deals 25% more damage.',
             'Obliterate on a marked enemy also deals 40% of your attack power as Frost damage to it, and half that to '
             'every enemy in a line behind it.',
-            'Obliterate and Frost Strike give 2 stacks of Gale Force instead of 1.',
+            'Frost Strike on a marked enemy gives 3 stacks of Gale Force instead of 2.',
             'The Howling Storm deals 60% more damage.',
             'Each second, the gale also hits one other enemy within 5 yards of each marked enemy for 30% of the '
             "gale's damage to it.",
             'Icy Touch on a marked enemy gives 4 stacks of Gale Force instead of 2.',
             'The frozen ground from Chains of Ice deals 50% more damage and slows its enemies by 25%.',
-            "Frost Strike's extra Frost damage on a marked enemy is 24% of your attack power instead of 12%.",
+            "Frost Strike's extra Frost damage on a marked enemy is 40% of your attack power instead of 20%.",
             'Horn of Winter deals 30% of your attack power as Frost damage to every marked enemy and gives you 2 '
             'stacks of Gale Force.',
             'The gale deals 40% more damage to enemies standing in your Death and Decay.',
-            'The Howling Storm makes you move 10% faster for 5 sec, and your next Frost Strike within 6 sec deals 50% '
-            'more damage.',
+            'Each enemy the Howling Storm hits shatters, dealing 25% of its storm damage to every other enemy within '
+            '8 yards. In a pack the shards chain from enemy to enemy.',
             'The Howling Storm also deals 30% of its damage again to each enemy as Frost damage over 6 sec.',
-            'After the Howling Storm you keep 1 stack of Gale Force instead of none.',
-            'After the Howling Storm, your next Death Strike within 6 sec heals 30% more.',
-            'The gale deals 50% more damage to enemies carrying your Frost Fever.',
+            'After the Howling Storm you keep 2 stacks of Gale Force instead of none.',
+            'The Howling Storm resets the cooldown of Howling Blast, and your next Howling Blast gives back both of '
+            'its runes.',
+            'After the Howling Storm, your next Howling Blast, Icy Touch or Frost Strike within 10 sec deals 100% '
+            'more damage and gives you 5 stacks of Gale Force.',
         ],
         'abilities': [
             'Sharper',
             'Rime blade',
-            'Faster',
+            'Frost Strike',
             'The storm',
             'Shards',
             'Icy Touch',
@@ -2134,11 +2135,11 @@ BUILT.update({
             'Frost Strike',
             'Horn of Winter',
             'Death and Decay',
-            'Frost Strike',
+            'Chain reaction',
             'Over time',
             'The calm',
-            'Death Strike',
-            'Frost Fever',
+            'Howling Blast',
+            'Double',
         ],
         'icons': [],
     },
@@ -2412,9 +2413,9 @@ BUILT.update({
     56: {
         'core': 'Every 2nd hit of your **Frost Fever** or **Blood Plague**, and **Scourge Strike** on a diseased '
                 'enemy, raises a **Festering Ghoul** beside that enemy, with no limit. **Death Coil** and **Blood '
-                'Boil** each consume up to **5** Ghouls, **25%** more damage apiece. **Ghoul Frenzy** speeds them '
-                'up; **Army of the Dead** raises 10 Ghouls, 5 Liches and 5 Gargoyles and makes Death Coil a volley '
-                'of 3.',
+                'Boil** each consume up to **5** Ghouls, **25%** more damage apiece (**Death Coil** also **60%** of '
+                'your attack power a Ghoul). **Ghoul Frenzy** speeds them up; **Army of the Dead** raises 10 '
+                'Ghouls, 5 Liches and 5 Gargoyles and makes Death Coil a volley of 3.',
         'slots': ['Horde', 'Feast', 'Legion'],
         'asks': ['How your Ghouls rise and fight', 'What a feast gives', 'Ghoul Frenzy and the Army'],
         'texts': [
@@ -2432,7 +2433,8 @@ BUILT.update({
             'Consuming 3 or more Ghouls at once makes your rune closest to ready usable at once.',
             'While Bone Shield is up, each Ghoul consumed restores one of its charges (up to 3 every 20 sec).',
             'Ghoul Frenzy lasts 10 sec instead of 5 and raises 3 Ghouls beside your target.',
-            'While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%.',
+            'While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%, and Death Coil 90% of '
+            'your attack power a Ghoul instead of 60%.',
             'Your Army stands 40 sec instead of 30, and its Liches and Gargoyles deal 30% more.',
             'Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from you '
             'for 8 sec.',
