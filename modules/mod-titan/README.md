@@ -2361,6 +2361,17 @@ light), frost-white at the heart and cold blue at the edge, frost motes falling.
 when Lord Marrowgar falls in the Firepit (`AwardFrozenWings` in `EndMajor`, `src/firepit.cpp`). They fold the other
 wings away as those do.
 
+The **Wings of the Elysian** (spell 94736, effect 8962, visual 17173, kit 16123, icon Spell_Emberforge_ElysianWings,
+item 910044, `Spells\Emberforge\Elysian_Wings.m2`) are the first wings built from feathers rather than light: their
+own generator, `models/elysian_wings.py`, sculpts a pair of real bird wings, ten primaries, twelve secondaries,
+tertials, three rows of coverts, scapulars and an alula a side, every feather its own alpha-keyed card that writes
+depth, ivory with gold rims, shafts and tips, the small coverts engraved gold scales. A 37-bone rig beats them slowly
+(shoulder, elbow and wrist, each a beat behind the last) and flutters each primary on its own. Over the solid wing an
+additive gold rim traces every flight feather, a wave of light running out along them; behind the shoulders a sun
+glows inside a turning runic halo with two counter-rotating ray fans, sparks rise and golden feathers fall and spin.
+Nine palettized textures are drawn in code. For now only the GM item teaches them; they fold the other wings away as
+those do.
+
 ### The Firepit's cosmetics
 Rewards of Firepit achievements (`REWARDS`, `src/firepit_achievements.cpp`), toggles in the General tab as the wings
 are (`spell_titan_cosmetic_toggle`):

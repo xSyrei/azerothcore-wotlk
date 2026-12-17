@@ -192,6 +192,7 @@ ICONS += [name for name in patch_talents.ICONS + patch_monk.ICONS + patch_player
 ICONS.append('Ability_Mount_SpectralTiger')         # the Swift Phantom Stalker's (the client's own)
 ICONS.append('Ability_Mount_RedFrostWyrm_01')       # the Scorched Frostblood Vanquisher's (the client's own)
 ICONS.append('Achievement_Boss_LordMarrowgar')     # the Wings of the Frozen Monstrosity's (the client's own)
+ICONS.append('Spell_Emberforge_ElysianWings')      # the Wings of the Elysian's (icons/spells/, rendered from them)
 # The Firepit's cosmetics (the client's own icons): the weapon glows, Ember Footprints, Flamewreath.
 ICONS += ['Spell_Fire_FlameTounge', 'Spell_Frost_FrostBrand', 'Spell_Fire_SealOfFire', 'Spell_Fire_BurningSpeed',
           'Spell_Fire_SunKey']
@@ -313,6 +314,9 @@ EFFECTS = {
     'FrozenMonstrosityWings': {'model': 'Frozen_Monstrosity_Wings', 'effect': 8961, 'shape': 'wings', 'textures': (),
                                'options': {'core': (0.92, 0.96, 1.0), 'edge': (0.30, 0.62, 1.0),
                                            'profile': 'frozen'}},
+    # Wings of the Elysian: great feathered wings of ivory and gold (models/elysian_wings.py: every feather its own
+    # card, a slow beat, a golden wave across the feathers, a sun turning behind the head, feathers of light falling).
+    'ElysianWings': {'model': 'Elysian_Wings', 'effect': 8962, 'shape': 'elysian', 'textures': ()},
     # Cinderstorm (Wildfire Run): a whirlwind of fire about the body (the base slot, Z up): flame wisps circling at
     # three heights one way, thin tongues the other, sparks climbing through them.
     'Cinderstorm': {'model': 'FP_Cinderstorm', 'effect': 8960, 'shape': 'mist',
@@ -539,6 +543,8 @@ VISUALS = {
         'state': (16110, {KIT_BASE: 'Cinderstorm', KIT_CHEST: 0, 'sound': None, 'procs': False})}},
     'FrozenMonstrosityWings': {'copy': 72, 'id': 17161, 'clear': ('precast', 'cast', 'impact'), 'kits': {
         'state': (16111, {KIT_CHEST: 'FrozenMonstrosityWings', 'sound': None, 'procs': False})}},
+    'ElysianWings': {'copy': 72, 'id': 17173, 'clear': ('precast', 'cast', 'impact'), 'kits': {
+        'state': (16123, {KIT_CHEST: 'ElysianWings', 'sound': None, 'procs': False})}},
     # Spirit Bomb is purple: the fragments burst from the Demon Hunter and a shadow nova spreads over the 8 yards;
     # each enemy it hits takes a shadow hit at its feet.
     'SpiritBomb': {'copy': 253, 'id': 16726, 'clear': ('impact',), 'kits': {
@@ -1256,6 +1262,9 @@ SPELLS += [
     _cosmetic(94735, 'Wings of the Frozen Monstrosity', 'Achievement_Boss_LordMarrowgar',
               'Raise frozen tendrils of bone from your back, torn from Lord Marrowgar in the Firepit. Cast again to '
               'fold them away.', 'Tendrils of frozen bone.', visual='FrozenMonstrosityWings'),
+    _cosmetic(94736, 'Wings of the Elysian', 'Spell_Emberforge_ElysianWings',
+              'Unfurl great wings of ivory and gold, a sun of the Elysian fields turning behind you. Cast again to '
+              'fold them away.', 'Wings of ivory and gold.', visual='ElysianWings'),
 ]
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's

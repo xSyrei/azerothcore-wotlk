@@ -33,6 +33,7 @@ ITEMS = [
     (910041, 0, 8, -1, 4, 12931, 0, 0),    # Violet Seraph Wings
     (910042, 0, 8, -1, 4, 12931, 0, 0),    # Crimson Seraph Wings
     (910043, 0, 8, -1, 4, 12931, 0, 0),    # Blazing Champion's Wings (the Firepit's wave 105)
+    (910044, 0, 8, -1, 4, 12931, 0, 0),    # Wings of the Elysian
 ]
 
 # Custom displays: (id, model file, model texture, inventory icon, item group sound, helmet geoset visibility)
