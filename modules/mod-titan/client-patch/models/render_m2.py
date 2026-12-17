@@ -122,8 +122,8 @@ def render(m2_path, texture_dir, size=512, angle=45.0, background=None):
             texel = tex[(np.mod(v, 1) * (th - 1)).astype(int), (np.mod(u, 1) * (tw - 1)).astype(int)]
             shade = w0 * light[ids[0]] + w1 * light[ids[1]] + w2 * light[ids[2]]
             region = (slice(y0, y1 + 1), slice(x0, x1 + 1))
-            if blend == 0:
-                visible = inside & (z < zbuf[region])
+            if blend in (0, 1):                     # opaque; alpha key (blend 1): a cutout where alpha < 0.5
+                visible = inside & (z < zbuf[region]) & ((texel[..., 3] >= 0.5) if blend == 1 else True)
                 zbuf[region][visible] = z[visible]
                 lit = texel[..., :3] * (1 if mat_flags & 1 else shade[..., None])
                 image[region][visible] = lit[visible]

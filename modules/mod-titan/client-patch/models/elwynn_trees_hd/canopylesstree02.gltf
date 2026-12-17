@@ -1,0 +1,423 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Emberforge HD forest asset refinement"
+  },
+  "nodes": [
+    {
+      "name": "canopylesstree02",
+      "children": [
+        1,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "canopylesstree02_skeleton",
+      "children": [
+        2
+      ]
+    },
+    {
+      "name": "bone_0_p",
+      "translation": [
+        -0.6700720191001892,
+        -2.705310106277466,
+        -0.9323019981384277
+      ],
+      "children": [
+        3
+      ]
+    },
+    {
+      "name": "bone_0"
+    },
+    {
+      "name": "canopylesstree02_Geoset0",
+      "mesh": 0,
+      "skin": 0
+    },
+    {
+      "name": "Refined roots and boughs",
+      "mesh": 1
+    }
+  ],
+  "scenes": [
+    {
+      "name": "canopylesstree02_Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 29472,
+      "uri": "canopylesstree02.bin"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 504,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 504,
+      "byteOffset": 504,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 168,
+      "byteOffset": 1008,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 168,
+      "byteOffset": 1176,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 64,
+      "byteOffset": 1344
+    },
+    {
+      "buffer": 0,
+      "byteLength": 336,
+      "byteOffset": 1408,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 336,
+      "byteOffset": 1744,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 126,
+      "byteOffset": 2080,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2208,
+      "byteLength": 7704,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 9912,
+      "byteLength": 7704,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 17616,
+      "byteLength": 5136,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 22752,
+      "byteLength": 6720,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "name": "POSITION",
+      "bufferView": 0,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 42,
+      "type": "VEC3",
+      "min": [
+        -8.319276809692383,
+        -1.9471700191497803,
+        -8.1529541015625
+      ],
+      "max": [
+        5.489888668060303,
+        22.984384536743164,
+        7.660607814788818
+      ]
+    },
+    {
+      "name": "NORMAL",
+      "bufferView": 1,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 42,
+      "type": "VEC3",
+      "min": [
+        -0.9783320919959734,
+        -0.10581871877004588,
+        -0.994693425439471
+      ],
+      "max": [
+        0.9981322259394381,
+        0.5412675695715918,
+        0.9658446993391463
+      ]
+    },
+    {
+      "name": "JOINTS_0",
+      "byteOffset": 0,
+      "componentType": 5121,
+      "count": 42,
+      "type": "VEC4",
+      "bufferView": 2,
+      "min": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "WEIGHTS_0",
+      "byteOffset": 0,
+      "componentType": 5121,
+      "count": 42,
+      "normalized": true,
+      "type": "VEC4",
+      "bufferView": 3,
+      "min": [
+        255,
+        0,
+        0,
+        0
+      ],
+      "max": [
+        255,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "INV_BIND_MATRICES",
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 1,
+      "type": "MAT4",
+      "bufferView": 4,
+      "min": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.6700720191001892,
+        2.705310106277466,
+        0.9323019981384277,
+        1
+      ],
+      "max": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.6700720191001892,
+        2.705310106277466,
+        0.9323019981384277,
+        1
+      ]
+    },
+    {
+      "name": "TEXCOORD_0",
+      "bufferView": 5,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 42,
+      "type": "VEC2",
+      "min": [
+        0.007874020375311375,
+        0.003913879860192537
+      ],
+      "max": [
+        0.9921259880065918,
+        0.9960860013961792
+      ]
+    },
+    {
+      "name": "TEXCOORD_1",
+      "bufferView": 6,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 42,
+      "type": "VEC2",
+      "min": [
+        0,
+        0
+      ],
+      "max": [
+        0,
+        0
+      ]
+    },
+    {
+      "bufferView": 7,
+      "byteOffset": 0,
+      "componentType": 5121,
+      "count": 126,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 642,
+      "type": "VEC3",
+      "min": [
+        -11.22852897644043,
+        -1.841690182685852,
+        -14.095963478088379
+      ],
+      "max": [
+        7.439697265625,
+        21.442514419555664,
+        4.717061996459961
+      ]
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 642,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 642,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 3360,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "JOINTS_0": 2,
+            "WEIGHTS_0": 3,
+            "TEXCOORD_0": 5,
+            "TEXCOORD_1": 6
+          },
+          "indices": 7,
+          "mode": 4,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Refined roots and boughs",
+      "primitives": [
+        {
+          "mode": 4,
+          "material": 1,
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11
+        }
+      ]
+    }
+  ],
+  "scene": 0,
+  "skins": [
+    {
+      "name": "canopylesstree02_Armature",
+      "joints": [
+        3
+      ],
+      "inverseBindMatrices": 4,
+      "skeleton": 0
+    }
+  ],
+  "animations": [
+    {
+      "samplers": [],
+      "channels": [],
+      "name": "Stand (ID 0 variation 0)"
+    }
+  ],
+  "images": [
+    {
+      "uri": "elwynntreetalltrunk.png"
+    },
+    {
+      "uri": "materials/forest_bark.png"
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    }
+  ],
+  "materials": [
+    {
+      "name": "elwynntreetalltrunk",
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.91
+      }
+    },
+    {
+      "name": "Bark on roots and branches",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.94
+      }
+    }
+  ]
+}
