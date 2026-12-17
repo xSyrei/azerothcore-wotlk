@@ -35,7 +35,8 @@
 // The starting areas (titan_starter_zones.sql): their training dummy, a mount from level 1, and every flight point
 // the player's faction can use known from the start (taught at login: the taxi mask is saved with the character).
 //
-// The training dummy (910130, data/sql/db-world/titan_starter_zones.sql): as the core's
+// The training dummy (910130, and the training grounds' 910994 and 910995; the Heroic one, 910998, 3 levels above its
+// attacker; data/sql/db-world/titan_starter_zones.sql): as the core's
 // npc_training_dummy (never damaged, so the hits still show; combat with an attacker ends 5 sec after their last
 // hit), and at the level of whoever engages it (with that level's armor), so a level 1 Hero's swings land as on a
 // creature of their own level.
@@ -43,15 +44,22 @@ struct npc_titan_training_dummy : NullCreatureAI
 {
     npc_titan_training_dummy(Creature* creature) : NullCreatureAI(creature) { }
 
+    static constexpr uint32 HEROIC = 910998;
+
     void JustEnteredCombat(Unit* who) override
     {
         _combatTimer[who->GetGUID()] = 5s;
-        if (Unit* attacker = who->GetCharmerOrOwnerOrSelf())
-            if (attacker->GetLevel() != me->GetLevel())
+        Unit* attacker = who->GetCharmerOrOwnerOrSelf();
+        // The Heroic Training Dummy stands 3 levels above its attacker, as a raid boss does (more misses, dodges,
+        // glancing blows and resists; that level's armor).
+        uint8 level = attacker ? uint8(std::min<uint32>(attacker->GetLevel() + (me->GetEntry() == HEROIC ? 3 : 0),
+            DEFAULT_MAX_LEVEL + 3)) : me->GetLevel();
+        if (attacker)
+            if (level != me->GetLevel())
             {
                 // That level's armor too (as a scaled dungeon creature's, dungeon_scaling.cpp's Rescale): a
                 // physical hit lands on the dummy as on the Firepit's bosses at the Hero's level.
-                me->SetLevel(attacker->GetLevel());
+                me->SetLevel(level);
                 CreatureTemplate const* info = me->GetCreatureTemplate();
                 if (CreatureBaseStats const* stats = sObjectMgr->GetCreatureBaseStats(me->GetLevel(), info->unit_class))
                     me->SetStatFlatModifier(UNIT_MOD_ARMOR, BASE_VALUE, stats->GenerateArmor(info));
@@ -92,18 +100,20 @@ private:
     std::unordered_map<ObjectGuid, Milliseconds> _combatTimer;
 };
 
-// The healing dummy (910992 one, 910993 a group of four; the training grounds, .trainingground): friendly to all, it
-// keeps losing health for a healer to mend. Its size follows whoever heals it (their own maximum health, twice it for
-// the lone one, a tank's), so a heal does as much to it at level 10 as at 60. The lone one bleeds steadily and takes
-// a heavy hit every 12 sec; the group's four lose health in uneven bursts. Never below 10%.
+// The healing dummy (910996 the lone Healing Training Dummy, 910997 the Cleave one, placed in groups, 910999 the Heroic
+// one): friendly to all, it keeps losing health for a healer to mend. Its size follows whoever heals it (their own
+// maximum health; twice it for the lone one, a tank's; three times for the Heroic), so a heal does as much to it at
+// level 10 as at 60. The lone one bleeds 3% a sec and takes a 20% hit every 12 sec; the Heroic 4% a sec and a 30% hit
+// every 10 sec; the Cleave ones lose health in uneven bursts. Never below 10%.
 struct npc_titan_healing_dummy : NullCreatureAI
 {
     npc_titan_healing_dummy(Creature* creature) : NullCreatureAI(creature) { }
 
-    static constexpr uint32 LONE = 910992;
+    static constexpr uint32 LONE = 910996, HEROIC = 910999;
     static constexpr float FLOOR_PCT = 10.0f;
 
-    bool Lone() const { return me->GetEntry() == LONE; }
+    bool Heroic() const { return me->GetEntry() == HEROIC; }
+    bool Lone() const { return me->GetEntry() == LONE || Heroic(); }
 
     void InitializeAI() override
     {
@@ -117,7 +127,7 @@ struct npc_titan_healing_dummy : NullCreatureAI
         Player* player = owner ? owner->ToPlayer() : nullptr;
         if (!player)
             return;
-        uint32 size = player->GetMaxHealth() * (Lone() ? 2 : 1);
+        uint32 size = player->GetMaxHealth() * (Heroic() ? 3 : Lone() ? 2 : 1);
         if (!size || size == me->GetMaxHealth())
             return;
         float pct = me->GetHealthPct();
@@ -134,11 +144,11 @@ struct npc_titan_healing_dummy : NullCreatureAI
         if (_tick < 1000)
             return;
         _tick -= 1000;
-        float loss = Lone() ? 3.0f : float(urand(0, 5));
-        if (Lone() && ++_beats >= 12)
+        float loss = Heroic() ? 4.0f : Lone() ? 3.0f : float(urand(0, 5));
+        if (Lone() && ++_beats >= (Heroic() ? 10u : 12u))
         {
             _beats = 0;
-            loss += 20.0f;
+            loss += Heroic() ? 30.0f : 20.0f;
         }
         uint32 floor = me->CountPctFromMaxHealth(FLOOR_PCT);
         uint32 health = me->GetHealth();
@@ -257,9 +267,9 @@ public:
 // within 100 yd goes first, but not the props placed by hand); .trainingground remove takes it all away, the props
 // (gameobjects 911870-911899) too.
 //
-// Within 60 yd of the Northshire drill yard (the abbey lawn south of Silas Darkmoon and the Keeper of the Ember,
-// levelled for it by the client patch's map tile, client-patch/build_northshire_yard.py) the layout ignores where the
-// GM stands: it fills the yard (28 x 22 yd between stations, facing south from the NPCs), flat at the yard's height.
+// Not within 60 yd of the Northshire drill yard (the abbey lawn south of Silas Darkmoon and the Keeper of the Ember):
+// that one is built by hand (its map tile made in Noggit, its dummies placed one by one), so neither the layout nor
+// .trainingground remove touches it.
 //
 // Dressed as a Stormwind drill yard (gameobjects 911850 on, titan_starter_zones.sql): each station stands in a glowing
 // runic circle with a bright rim (the client patch's Firepit decals: gold for single target, red for the cleave pack,
@@ -271,7 +281,7 @@ class titan_training_grounds_commands : public CommandScript
 public:
     titan_training_grounds_commands() : CommandScript("titan_training_grounds_commands") { }
 
-    static constexpr uint32 LONE_DUMMY = 910990, PACK_DUMMY = 910991, LONE_HEAL = 910992, GROUP_HEAL = 910993;
+    static constexpr uint32 LONE_DUMMY = 910994, PACK_DUMMY = 910995, LONE_HEAL = 910996, GROUP_HEAL = 910997;
     static constexpr float PACK_RADIUS = 2.5f, CLEAR_RANGE = 100.0f;
 
     // The decoration (titan_starter_zones.sql): circles and rims in two sizes (the lone station's, the pack's).
@@ -293,9 +303,11 @@ public:
         bool flat;
     };
 
-    // The Northshire drill yard (build_northshire_yard.py: YARD_CENTER, YARD_HEIGHT), facing south.
-    static constexpr float YARD_X = -8975.0f, YARD_Y = -146.0f, YARD_Z = 82.5f, YARD_REACH = 60.0f;
-    static constexpr float YARD_HALF_AHEAD = 14.0f, YARD_HALF_SIDE = 11.0f;
+    // The Northshire drill yard (the abbey lawn south of the NPCs): built by hand (its map tile in Noggit, its dummies
+    // placed one by one), so the command neither lays out nor clears anything within YARD_REACH of it.
+    static constexpr float YARD_X = -8975.0f, YARD_Y = -146.0f, YARD_REACH = 60.0f;
+
+    static bool InYard(Player* gm) { return gm->GetMapId() == 0 && gm->GetExactDist2d(YARD_X, YARD_Y) < YARD_REACH; }
 
     Acore::ChatCommands::ChatCommandTable GetCommands() const override
     {
@@ -475,30 +487,36 @@ public:
             handler->SendErrorMessage("Step off the transport first.");
             return false;
         }
-        bool yard = gm->GetMapId() == 0 && gm->GetExactDist2d(YARD_X, YARD_Y) < YARD_REACH;
+        if (InYard(gm))
+        {
+            handler->SendErrorMessage("The Northshire drill yard is built by hand: place its dummies with .npc add"
+                " (910994-910999). Lay out training grounds elsewhere.");
+            return false;
+        }
         float half = std::clamp(spacing.value_or(30.0f), 15.0f, 80.0f) / 2.0f;
-        float ahead = yard ? YARD_HALF_AHEAD : half, side = yard ? YARD_HALF_SIDE : half;
-        Origin origin = yard ? Origin{ YARD_X, YARD_Y, YARD_Z, float(M_PI), true }
-            : Origin{ gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(), gm->GetOrientation(), false };
+        float ahead = half, side = half;
+        Origin origin{ gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(), gm->GetOrientation(), false };
         uint32 removed = Clear(gm, false);
         uint32 placed = (Place(gm, origin, LONE_DUMMY, ahead, side) ? 1 : 0)
             + PlacePack(gm, origin, PACK_DUMMY, ahead, -side) + (Place(gm, origin, LONE_HEAL, -ahead, side) ? 1 : 0)
             + PlacePack(gm, origin, GROUP_HEAL, -ahead, -side);
         uint32 dressed = DressYard(gm, origin, ahead, side);
-        if (yard)
-            handler->PSendSysMessage("The Northshire drill yard is laid out: {} dummies and {} decorations placed, {}"
-                " old pieces removed. South end: single target (east), cleave pack (west). North end, by the NPCs:"
-                " single heal (east), group heal (west).", placed, dressed, removed);
-        else
-            handler->PSendSysMessage("Training grounds laid out around you: {} dummies and {} decorations placed ({}"
-                " yd between stations), {} old pieces removed. Ahead: single target (left), cleave pack (right)."
-                " Behind: single heal (left), group heal (right).", placed, dressed, uint32(half * 2.0f), removed);
+        handler->PSendSysMessage("Training grounds laid out around you: {} dummies and {} decorations placed ({}"
+            " yd between stations), {} old pieces removed. Ahead: single target (left), cleave pack (right)."
+            " Behind: single heal (left), group heal (right).", placed, dressed, uint32(half * 2.0f), removed);
         return true;
     }
 
     static bool HandleRemove(ChatHandler* handler)
     {
-        uint32 removed = Clear(handler->GetSession()->GetPlayer(), true);
+        Player* gm = handler->GetSession()->GetPlayer();
+        if (InYard(gm))
+        {
+            handler->SendErrorMessage("The Northshire drill yard is built by hand: remove its dummies one by one"
+                " (.npc delete).");
+            return false;
+        }
+        uint32 removed = Clear(gm, true);
         handler->PSendSysMessage("Training grounds removed: {} pieces within {} yd.", removed, uint32(CLEAR_RANGE));
         return true;
     }

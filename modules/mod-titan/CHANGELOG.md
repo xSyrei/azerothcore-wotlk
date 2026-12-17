@@ -2,6 +2,15 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-17: The Northshire training yard, hand-built
+
+- **Northshire's training yard is rebuilt by hand:** a fenced arena on the abbey lawn with archery targets, hay, a
+  supply wagon and worn dirt paths. Needs the next client patch.
+- **Six training dummies:** Training Dummy, Cleave Training Dummy, Healing Training Dummy, Cleave Healing Training
+  Dummy, and two new **Heroic** dummies, half again as large: the Heroic Training Dummy fights like a raid boss
+  (three levels above you), and the Heroic Healing Training Dummy has a much bigger health pool and bleeds harder.
+- The two old dummies beside Silas Darkmoon and the Keeper of the Ember are gone; the yard's dummies replace them.
+
 ## 2026-12-17: No more melee Moonkins
 
 - **Moonkin Form can't use melee abilities any more:** Mortal Strike, Sinister Strike, Crusader Strike, Chaos

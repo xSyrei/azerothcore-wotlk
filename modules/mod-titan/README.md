@@ -250,10 +250,15 @@ protocol in the files).
   spawns. Ahead of you: a single-target Training Dummy (left) and a cleave pack of four (right). Behind you: a single
   Healing Dummy (left) and a group of four (right). Stations stand `spacing` yards apart (default 30, 15 to 80), so
   cleaves don't reach a neighbour's dummies; each dummy stands on the ground and faces the middle. Run it again to
-  move them (the old ones within 100 yd go first); `.trainingground remove` takes them away. Healing Dummies
-  (910992, 910993) are friendly, keep losing health (the single one steadily with a heavy hit every 12 sec, the
-  group in uneven bursts; never below 10%) and size themselves to whoever heals them (their maximum health, twice it
-  for the single one), so heals feel the same at any level.
+  move them (the old ones within 100 yd go first); `.trainingground remove` takes them away.
+  **The dummies** (also for placing by hand, `.npc add <entry>`): 910994 Training Dummy, 910995 Cleave Training
+  Dummy (place several together for a pack), 910996 Healing Training Dummy, 910997 Cleave Healing Training Dummy
+  (several for group healing), 910998 Heroic Training Dummy (a raid boss: 3 levels above its attacker, skull, 1.5x
+  as large), 910999 Heroic Healing Training Dummy (1.5x as large). The damage dummies are never damaged and take
+  their attacker's level and its armor. The healing ones are friendly, keep losing health (the single one 3% a sec
+  with a 20% hit every 12 sec, the Heroic 4% a sec and 30% every 10 sec, the Cleave ones in uneven bursts; never
+  below 10%) and size themselves to whoever heals them (their maximum health; twice for the single one, three times
+  for the Heroic), so heals feel the same at any level. They replace 910990-910993, whose spawns the SQL deletes.
   The yard is dressed too (gameobjects 911850-911869): each station stands in a glowing runic circle with a bright rim
   (the Firepit's decals: gold single target, red cleave pack, green healing), with a banner behind it (warrior's or
   holy) between two braziers and props at its sides (weapon racks, an archery target, hay, first aid crates,
@@ -264,19 +269,17 @@ protocol in the files).
   911882 scarecrow; tents 911883-911885; wagons 911886 (hay), 911887 (Westfall); camp 911888 campfire, 911889 barrel,
   911890 beer keg, 911891 firewood, 911892 anvil, 911893 round table, 911894 inn bench, 911895 flagpole, 911896 tall
   torch, 911897 magic brazier, 911898 battle shield, 911899 supply crate. `.trainingground remove` takes them away
-  with the rest (within 100 yd); running `.trainingground` again leaves them. Hittable dummies placed by hand
-  (`.npc add` 910990-910993) count as the layout's and go with a rebuild.
-  **The Northshire drill yard:** within 60 yd of (-8975, -146) on the abbey lawn, south of Silas Darkmoon and the
-  Keeper of the Ember, the command ignores where you stand and spacing: it fills the yard the client patch levelled
-  for it (28 yd between stations north to south, 22 east to west, at height 82.5; damage stations at the south end,
-  healing by the NPCs). The levelled ground is an edited map tile, `client-patch/maps/World/Maps/Azeroth/
-  Azeroth_32_48.adt`, built by `client-patch/build_northshire_yard.py` from the client's own (fetch it from the CDN
-  with `client-patch/mpq_fetch.py`, see its header): a 42 x 56 yd ellipse at 82.5 blended into the old ground, tree
-  T597 (uniqueId 10449) sunk out of sight, the bushes and trees at its edge moved with the ground. **The server keeps
-  its own copy of the ground:** after deploying a client patch with the tile, extract maps and vmaps again from a
-  client with the patch installed and copy the new `maps/0004832.map` and map 0's vmaps to the server (mmaps
-  optional: `mmaps_generator 0`); until then its ground there is up to 4 yd off and the old tree still blocks line
-  of sight.
+  with the rest (within 100 yd); running `.trainingground` again leaves them. Dummies placed by hand (910994-910997)
+  count as the layout's and go with a rebuild nearby; the Heroic ones never do.
+  **The Northshire drill yard** (the abbey lawn south of Silas Darkmoon and the Keeper of the Ember, within 60 yd of
+  (-8975, -146)) is built by hand: its map tile, `client-patch/maps/World/Maps/Azeroth/Azeroth_32_48.adt`, is
+  Syrei's, made in Noggit (ground, paths, fences, hay, targets, wagon), and its dummies are placed one by one with
+  `.npc add`. `.trainingground` and `.trainingground remove` refuse to run there. (`client-patch/build_northshire_
+  yard.py`, which levelled the lawn first, is retired: it won't run without `--force`, which would overwrite the
+  Noggit tile.) **The server keeps its own copy of the ground:** after deploying a client patch with a new tile,
+  extract maps and vmaps again from a client with the patch installed and copy the new `maps/0004832.map` and map
+  0's vmaps to the server (mmaps optional: `mmaps_generator 0`); until then its ground there is off and the tile's
+  fences and props don't block line of sight.
 
 It needs two settings in `worldserver.conf` (set in the `.dist`, and by `docker-compose.yml`'s environment, which
 wins over an existing config; elsewhere by hand, and the server log says so at the first Hero login when missing):

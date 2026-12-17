@@ -1,6 +1,7 @@
 -- Every starting area (where a new Hero appears: playercreateinfo, hero_class.sql) has Silas Darkmoon (cards,
 -- titan_darkmoon.sql), the Keeper of the Ember (prestige, titan_prestige.sql) and two training dummies a few yards
--- ahead of the Hero's first step. The positions follow the start points (their height theirs): move one in game
+-- ahead of the Hero's first step; Northshire none (GUID + 2 and + 3 retired): its drill yard's dummies are placed by
+-- hand (the training grounds' dummies below). The positions follow the start points (their height theirs): move one in game
 -- (.npc move) if it stands in the ground.
 -- The dummy (910130, src/starter_zones.cpp): the Expert's Training Dummy's look and flags, never damaged, its
 -- level matching whoever engages it (a level 1 Hero does not miss a level 60 dummy), never knocked back
@@ -33,8 +34,6 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position
     `orientation`, `spawntimesecs`, `Comment`) VALUES
 (@GUID + 0, @SILAS, 0, 1, 1, -8943.95, -129.99, 83.53, 3.14, 300, 'Silas Darkmoon, Northshire Valley'),
 (@GUID + 1, @KEEPER, 0, 1, 1, -8943.95, -134.99, 83.53, 3.14, 300, 'Keeper of the Ember, Northshire Valley'),
-(@GUID + 2, @DUMMY, 0, 1, 1, -8939.95, -127.99, 83.53, 3.14, 300, 'Training Dummy, Northshire Valley'),
-(@GUID + 3, @DUMMY, 0, 1, 1, -8939.95, -136.99, 83.53, 3.14, 300, 'Training Dummy, Northshire Valley'),
 (@GUID + 4, @SILAS, 1, 1, 1, -612.52, -4249.17, 38.72, 3.14, 300, 'Silas Darkmoon, Valley of Trials'),
 (@GUID + 5, @KEEPER, 1, 1, 1, -612.52, -4254.17, 38.72, 3.14, 300, 'Keeper of the Ember, Valley of Trials'),
 (@GUID + 6, @DUMMY, 1, 1, 1, -608.52, -4247.17, 38.72, 3.14, 300, 'Training Dummy, Valley of Trials'),
@@ -64,15 +63,31 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position
 (@GUID + 30, @DUMMY, 530, 1, 1, -3970.47, -13924.69, 100.61, 5.23, 300, 'Training Dummy, Ammen Vale'),
 (@GUID + 31, @DUMMY, 530, 1, 1, -3962.63, -13920.28, 100.61, 5.23, 300, 'Training Dummy, Ammen Vale');
 
--- The training grounds (src/starter_zones.cpp, .trainingground): laid out by a GM where they stand and saved as
--- spawns. 910990 and 910991 are the dummy above (its script) labelled by station; 910992 and 910993 are the healing
--- dummy (npc_titan_healing_dummy): friendly to everyone (faction 35), no regeneration, always missing health.
-SET @LONE_DUMMY := 910990;
-SET @PACK_DUMMY := 910991;
-SET @LONE_HEAL := 910992;
-SET @GROUP_HEAL := 910993;
+-- The training grounds' dummies (src/starter_zones.cpp), for placing by hand (.npc add) or by .trainingground:
+--   910994 Training Dummy                  one target
+--   910995 Cleave Training Dummy           place several close together for a pack
+--   910996 Healing Training Dummy          one patient, a tank's health, a heavy hit every 12 sec
+--   910997 Cleave Healing Training Dummy   place several for group healing: uneven bursts
+--   910998 Heroic Training Dummy           a raid boss: 3 levels above its attacker (skull), 1.5x as large
+--   910999 Heroic Healing Training Dummy   three times its healer's health, bleeding harder, 1.5x as large
+-- The damage dummies are the dummy above (its script); the healing ones npc_titan_healing_dummy: friendly to everyone
+-- (faction 35), no regeneration, always missing health.
+-- They replace 910990-910993 (.trainingground's first dummies): those and every spawn of them go, and so do the
+-- first layout's decoration spawns (911850-911869) in Northshire Valley, where the yard is now built by hand.
+DELETE FROM `creature` WHERE `id` BETWEEN 910990 AND 910993;
+DELETE FROM `creature_template` WHERE `entry` BETWEEN 910990 AND 910993;
+DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN 910990 AND 910993;
+DELETE FROM `gameobject` WHERE `id` BETWEEN 911850 AND 911869 AND `map` = 0
+    AND `position_x` BETWEEN -9100 AND -8800 AND `position_y` BETWEEN -300 AND 0;
 
-DELETE FROM `creature_template` WHERE `entry` BETWEEN @LONE_DUMMY AND @GROUP_HEAL;
+SET @TRAINING := 910994;
+SET @CLEAVE := 910995;
+SET @HEALING := 910996;
+SET @CLEAVE_HEALING := 910997;
+SET @HEROIC := 910998;
+SET @HEROIC_HEALING := 910999;
+
+DELETE FROM `creature_template` WHERE `entry` BETWEEN @TRAINING AND @HEROIC_HEALING;
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
     `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
     `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`,
@@ -81,26 +96,34 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@LONE_DUMMY, 0, 0, 0, 0, 0, 'Training Dummy', 'Single Target', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 0, 0, 1,
+(@TRAINING, 0, 0, 0, 0, 0, 'Training Dummy', 'Emberforge', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 0, 0, 1,
     2000, 2000, 1, 1, 1, 131072, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
     1074003968, 'npc_titan_training_dummy', 0),
-(@PACK_DUMMY, 0, 0, 0, 0, 0, 'Training Dummy', 'Cleave Pack', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 0, 0, 1,
+(@CLEAVE, 0, 0, 0, 0, 0, 'Cleave Training Dummy', 'Emberforge', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 0, 0, 1,
     2000, 2000, 1, 1, 1, 131072, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
     1074003968, 'npc_titan_training_dummy', 0),
-(@LONE_HEAL, 0, 0, 0, 0, 0, 'Healing Dummy', 'Single Heal', '', 0, 60, 60, 0, 35, 0, 1, 1, 1, 1, 20, 0, 0, 1,
-    2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 10, 1, 1, 0, 0, 0, 0, 0,
+(@HEALING, 0, 0, 0, 0, 0, 'Healing Training Dummy', 'Emberforge', '', 0, 60, 60, 0, 35, 0, 1, 1, 1, 1, 20, 0,
+    0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 10, 1, 1, 0, 0, 0, 0, 0,
     1074003968, 'npc_titan_healing_dummy', 0),
-(@GROUP_HEAL, 0, 0, 0, 0, 0, 'Healing Dummy', 'Group Heal', '', 0, 60, 60, 0, 35, 0, 1, 1, 1, 1, 20, 0, 0, 1,
-    2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 5, 1, 1, 0, 0, 0, 0, 0,
-    1074003968, 'npc_titan_healing_dummy', 0);
+(@CLEAVE_HEALING, 0, 0, 0, 0, 0, 'Cleave Healing Training Dummy', 'Emberforge', '', 0, 60, 60, 0, 35, 0, 1, 1,
+    1, 1, 20, 0, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 5, 1, 1, 0, 0,
+    0, 0, 0, 1074003968, 'npc_titan_healing_dummy', 0),
+(@HEROIC, 0, 0, 0, 0, 0, 'Heroic Training Dummy', 'Emberforge', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 3, 0, 1,
+    2000, 2000, 1, 1, 1, 131072, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
+    1074003968, 'npc_titan_training_dummy', 0),
+(@HEROIC_HEALING, 0, 0, 0, 0, 0, 'Heroic Healing Training Dummy', 'Emberforge', '', 0, 60, 60, 0, 35, 0, 1, 1,
+    1, 1, 20, 3, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 15, 1, 1, 0, 0,
+    0, 0, 0, 1074003968, 'npc_titan_healing_dummy', 0);
 
-DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN @LONE_DUMMY AND @GROUP_HEAL;
+DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN @TRAINING AND @HEROIC_HEALING;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(@LONE_DUMMY, 0, 28047, 1, 1, 0),
-(@PACK_DUMMY, 0, 28047, 1, 1, 0),
-(@LONE_HEAL, 0, 28047, 1, 1, 0),
-(@GROUP_HEAL, 0, 28047, 1, 1, 0);
+(@TRAINING, 0, 28047, 1, 1, 0),
+(@CLEAVE, 0, 28047, 1, 1, 0),
+(@HEALING, 0, 28047, 1, 1, 0),
+(@CLEAVE_HEALING, 0, 28047, 1, 1, 0),
+(@HEROIC, 0, 28047, 1.5, 1, 0),
+(@HEROIC_HEALING, 0, 28047, 1.5, 1, 0);
 
 -- The training grounds' decoration (src/starter_zones.cpp Dress/DressYard): plain objects (type 5), unselectable
 -- (flags 16). The station circles are the client patch's Firepit decals (patch_creatures GAMEOBJECTS: a runic circle

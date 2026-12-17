@@ -1,4 +1,7 @@
-"""The Northshire drill yard: Northshire Abbey's lawn, south of Silas Darkmoon and the Keeper of the Ember, levelled
+"""RETIRED: the tile is now hand-built in Noggit (Syrei's Azeroth_32_48.adt in maps/, the drill yard's fences, props,
+paths and ground), so this script refuses to run unless asked with --force, which would throw that work away.
+
+The Northshire drill yard: Northshire Abbey's lawn, south of Silas Darkmoon and the Keeper of the Ember, levelled
 for the training grounds (.trainingground, src/starter_zones.cpp, lays its stations on it).
 
 Edits the map tile World\\Maps\\Azeroth\\Azeroth_32_48.adt (the newest copy is in the client's patch.MPQ) in place:
@@ -157,4 +160,6 @@ def build(src):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1])
+    if '--force' not in sys.argv:
+        sys.exit('Retired: maps/.../Azeroth_32_48.adt is hand-built in Noggit now; --force would overwrite it.')
+    build([a for a in sys.argv[1:] if a != '--force'][0])
