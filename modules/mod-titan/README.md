@@ -289,9 +289,10 @@ protocol in the files).
   `dist/patch-7.MPQ`, over Blizzard's own `World\Azeroth\Elwynn\PassiveDoodads\Trees\*.m2` (textures at
   `Trees\HD\`, 1024 px DXT), each keeping its original's trunk collision (`collision.json`). publish-client.ps1
   doesn't upload patch-7: copy it into `Data\` by hand to look, delete it to go back. Once approved, move it into
-  patch-6. The trees don't sway (left out of the conversion). The pack's added roots reached up to twice as far
-  as the originals' and lay across roads, so the converter draws added geometry in near the ground to the
-  original's footprint (its collision's reach on the ground); the original geosets are untouched.
+  patch-6. The trees don't sway (left out of the conversion). The first pack's added roots reached up to twice
+  as far as the originals' and lay across roads; the current pack ("Root Fix") restores the original bases and
+  drops them. As a guard the converter still draws any added geometry near the ground in to the original's
+  footprint (its collision's reach on the ground); the original geosets are untouched.
 
 It needs two settings in `worldserver.conf` (set in the `.dist`, and by `docker-compose.yml`'s environment, which
 wins over an existing config; elsewhere by hand, and the server log says so at the first Hero login when missing):

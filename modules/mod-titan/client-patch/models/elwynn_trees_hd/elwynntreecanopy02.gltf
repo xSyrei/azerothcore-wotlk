@@ -44,7 +44,7 @@
       "skin": 0
     },
     {
-      "name": "Refined roots and boughs",
+      "name": "Refined upper branches",
       "mesh": 2
     }
   ],
@@ -192,14 +192,14 @@
       "count": 635,
       "type": "VEC3",
       "min": [
-        -0.9995196948713311,
-        -0.9983242794846763,
-        -0.9994039303741765
+        -0.9995197057723999,
+        -0.9983242750167847,
+        -0.9993653893470764
       ],
       "max": [
-        0.9978567299371771,
-        0.999567167942641,
-        0.9990769491310727
+        0.9975586533546448,
+        0.9995524287223816,
+        0.9990769624710083
       ]
     },
     {
@@ -336,36 +336,40 @@
     {
       "bufferView": 9,
       "componentType": 5126,
-      "count": 1559,
+      "count": 1160,
       "type": "VEC3",
       "min": [
-        -19.822839736938477,
-        -3.5497727394104004,
+        -16.815750122070312,
+        20.743989944458008,
         -19.322275161743164
       ],
       "max": [
-        16.3228816986084,
+        11.837773323059082,
         42.75434494018555,
-        19.731740951538086
-      ]
+        11.392045974731445
+      ],
+      "byteOffset": 4788
     },
     {
       "bufferView": 10,
       "componentType": 5126,
-      "count": 1559,
-      "type": "VEC3"
+      "count": 1160,
+      "type": "VEC3",
+      "byteOffset": 4788
     },
     {
       "bufferView": 11,
       "componentType": 5126,
-      "count": 1559,
-      "type": "VEC2"
+      "count": 1160,
+      "type": "VEC2",
+      "byteOffset": 3192
     },
     {
       "bufferView": 12,
       "componentType": 5123,
-      "count": 8100,
-      "type": "SCALAR"
+      "count": 6000,
+      "type": "SCALAR",
+      "byteOffset": 4200
     },
     {
       "bufferView": 13,
@@ -438,7 +442,7 @@
       ]
     },
     {
-      "name": "Refined roots and boughs",
+      "name": "Refined upper branches",
       "primitives": [
         {
           "mode": 4,

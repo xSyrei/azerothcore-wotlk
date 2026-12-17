@@ -44,7 +44,7 @@
       "skin": 0
     },
     {
-      "name": "Refined roots and boughs",
+      "name": "Refined upper branches",
       "mesh": 2
     }
   ],
@@ -174,7 +174,7 @@
       "count": 105,
       "type": "VEC3",
       "min": [
-        -3.190868854522705,
+        -3.1032469272613525,
         -0.5329457521438599,
         -3.646235704421997
       ],
@@ -192,14 +192,14 @@
       "count": 105,
       "type": "VEC3",
       "min": [
-        -0.9824052914864471,
-        -0.11548137386092511,
-        -0.978918417686196
+        -0.9824053049087524,
+        -0.11548137664794922,
+        -0.9791607856750488
       ],
       "max": [
-        0.9946605741261146,
-        0.9827782582930693,
-        0.9646152993738902
+        0.9946606159210205,
+        0.9827782511711121,
+        0.9639060497283936
       ]
     },
     {
@@ -336,36 +336,40 @@
     {
       "bufferView": 9,
       "componentType": 5126,
-      "count": 1559,
+      "count": 1160,
       "type": "VEC3",
       "min": [
         -2.057818651199341,
-        -0.4454047679901123,
+        5.160601615905762,
         -1.4110896587371826
       ],
       "max": [
         2.667548179626465,
         10.594528198242188,
         3.4971184730529785
-      ]
+      ],
+      "byteOffset": 4788
     },
     {
       "bufferView": 10,
       "componentType": 5126,
-      "count": 1559,
-      "type": "VEC3"
+      "count": 1160,
+      "type": "VEC3",
+      "byteOffset": 4788
     },
     {
       "bufferView": 11,
       "componentType": 5126,
-      "count": 1559,
-      "type": "VEC2"
+      "count": 1160,
+      "type": "VEC2",
+      "byteOffset": 3192
     },
     {
       "bufferView": 12,
       "componentType": 5123,
-      "count": 8100,
-      "type": "SCALAR"
+      "count": 6000,
+      "type": "SCALAR",
+      "byteOffset": 4200
     },
     {
       "bufferView": 13,
@@ -438,7 +442,7 @@
       ]
     },
     {
-      "name": "Refined roots and boughs",
+      "name": "Refined upper branches",
       "primitives": [
         {
           "mode": 4,
