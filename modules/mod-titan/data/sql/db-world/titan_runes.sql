@@ -1630,7 +1630,8 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94933, 0, 0, 0, 0, 'Raptor Pack - Feeding Frenzy');
 
 -- Its Raptor (913900: 913000 + 90 x 10): a Ravasaur (display 5242), the Hero's guardian (not their pet), passive and
--- out of reach, leapt from enemy to enemy by the rune; its Matriarch the same at 1.6 scale.
+-- out of reach, leapt from enemy to enemy by the rune; its Matriarch the same at 1.6 scale. Display 5242 is drawn
+-- at 2x by the client (CreatureDisplayInfo), so 0.5 brings it to a plain raptor's size.
 SET @RAPTOR_PACK := 913900;
 DELETE FROM `creature_template` WHERE `entry` = @RAPTOR_PACK;
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
@@ -1648,7 +1649,7 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
 DELETE FROM `creature_template_model` WHERE `CreatureID` = @RAPTOR_PACK;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(@RAPTOR_PACK, 0, 5242, 1, 1, 0);
+(@RAPTOR_PACK, 0, 5242, 0.5, 1, 0);
 
 -- The Rune of Arctic Ascension (84): its three buttons (Glacial Storm, Glacial Guardian, Arctic Ascension) run it.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_arctic';

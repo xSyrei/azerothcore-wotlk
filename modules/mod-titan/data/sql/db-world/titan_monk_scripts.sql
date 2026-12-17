@@ -78,3 +78,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (90311, 0, 90205, 1, 1, 0),
 (90330, 0, 11686, 1, 1, 0),
 (90331, 0, 11686, 1, 1, 0);
+
+-- Fists of Fury's strikes hit a 120 degree cone in front of the Monk (the core's default is 60); 10 yards deep
+-- (Spell.dbc, client-patch patch_monk.py).
+DELETE FROM `spell_cone` WHERE `ID` = 90324;
+INSERT INTO `spell_cone` (`ID`, `ConeDegrees`) VALUES (90324, 120);

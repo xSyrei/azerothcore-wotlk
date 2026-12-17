@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-17: Wider Fists of Fury, smaller Raptors
+
+- **Fists of Fury hits a much wider area:** a 120 degree cone in front of you, 10 yards deep (was a narrow 60
+  degree cone, 8 yards). Needs the next client patch.
+- **Raptor Pack's Raptors are back to a normal raptor's size.** They were drawn twice as large as intended; the
+  Matriarch is still the biggest of the pack.
+
 ## 2026-12-16: Fel Storm and Steel Cyclone toned down
 
 - **Fel Tempest's Fel Storms deal 25% less damage:** each strike is now 9.75% of attack power (was 13%). They were

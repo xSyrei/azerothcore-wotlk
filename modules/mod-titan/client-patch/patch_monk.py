@@ -879,8 +879,9 @@ SPELLS += [
         'clear': [2, 3],
         'effects': {1: {'Amplitude': 1000, 'TriggerSpell': 90324}},
     },
+    # 10 yards deep (was 8); the server's spell_cone widens it to 120 degrees (titan_monk_scripts.sql).
     strikes(90324, 16, 'Fists of Fury', 'Monk_Ability_FistOfFury', 'FistsOfFuryStrike', TARGET_UNIT_CONE_ENEMY,
-            damage=(5, 1.875)),                 # 25% above its first tuning (4, 1.5; AP 0.3)
+            radius=RADIUS_10, damage=(5, 1.875)),   # 25% above its first tuning (4, 1.5; AP 0.3)
     {
         # Bladestorm's spin (moving allowed), striking (90326) everything within 8 yards every 0.5 sec for 1.5 sec;
         # none of Bladestorm's immunities; a finisher (base and 4.5% of attack power a combo point, each strike).
