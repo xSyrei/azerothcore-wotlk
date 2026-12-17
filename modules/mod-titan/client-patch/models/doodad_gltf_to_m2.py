@@ -136,7 +136,7 @@ def convert(gltf_path, client_dir, name, out_dir, collision, max_texture=1024, t
 
     # Textures (one per material image) and materials (render flags, blend mode).
     files = []
-    texture_paths, texture_of_image = [], {}
+    texture_paths, texture_of_image, cut_out = [], {}, {}
     materials, unit_specs = [], []
     for material_index in section_materials:
         material = gltf['materials'][material_index]
@@ -145,6 +145,7 @@ def convert(gltf_path, client_dir, name, out_dir, collision, max_texture=1024, t
             uri = gltf['images'][image_index]['uri']
             with Image.open(gltf_path.parent / uri) as image:
                 image = image.convert('RGBA')
+                cut_out[image_index] = image.getchannel('A').getextrema()[0] < 128
                 # The nearest power of two each way (the client's textures must be), at most max_texture.
                 size = tuple(min(max_texture, 1 << max(2, round(math.log2(side)))) for side in image.size)
                 if size != image.size:
@@ -154,7 +155,8 @@ def convert(gltf_path, client_dir, name, out_dir, collision, max_texture=1024, t
             texture_of_image[image_index] = len(texture_paths)
             texture_paths.append(client_path)
             files.append((client_path, data))
-        masked = material.get('alphaMode') == 'MASK'
+        # MASK, or no alpha mode given (wow.export writes none) on a texture with see-through texels: leaf cards.
+        masked = material.get('alphaMode', 'MASK' if cut_out[image_index] else 'OPAQUE') == 'MASK'
         materials.append((MATERIAL_TWO_SIDED if masked or material.get('doubleSided') else 0,
                           BLEND_ALPHA_KEY if masked else BLEND_OPAQUE))
         unit_specs.append((masked, texture_of_image[image_index]))
