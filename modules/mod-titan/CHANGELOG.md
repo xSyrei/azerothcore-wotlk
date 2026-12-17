@@ -2,6 +2,26 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-17: Howling North reworked, Festering Host feasts pay more
+
+- **Howling North no longer starves you of runes.** Howling Blast now gives back the Unholy rune it spent, and
+  gives a stack of Gale Force for each enemy it hits (up to 3).
+- **Frost Strike is the builder:** on a marked enemy it gives 2 stacks of Gale Force, and its extra Frost hit is
+  20% of your attack power (was 12%). Icy Touch still gives 2.
+- **Obliterate is the sentence:** on a marked enemy it spends all your Gale Force on the Howling Storm, 40% of your
+  attack power to every marked enemy for each stack (200% at 5). You no longer have to sit at exactly 5 stacks.
+- **The third slot, now called Sentence, changes how the storm pays out:**
+  - **Shattering Sentence** (new): every enemy the storm hits shatters into the enemies around it.
+  - **Relentless North** (new): the storm resets Howling Blast, and the next one is free.
+  - **Winter's Herald** (new): after the storm, your next Howling Blast, Icy Touch or Frost Strike deals double
+    damage and fills Gale Force to 5.
+  - Icy Wound stays, and Cold Recovery now keeps 2 stacks.
+  - Northern Endurance, Winter's Mending and Glacial Flow are gone. Your third-slot pick is cleared, so choose again.
+- **Winter's Reach** now makes Frost Strike give 3 stacks. **Winter's Return** raises Frost Strike's hit to 40%.
+- **Festering Host:** Ghouls hit 25% softer (12% of attack power a swing, was 16%). Eating them with Death Coil now
+  pays much more: each Ghoul consumed adds 60% of your attack power as Shadow damage (90% with Frenzied Feast), on
+  top of the 25% more damage per Ghoul.
+
 ## 2026-12-17: Targeted rerolls back to 1 Eye a try
 
 - **A targeted reroll costs 1 Eye of Unlearning a try again**, the same as a plain reroll. The guarantee is

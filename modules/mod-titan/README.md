@@ -1023,7 +1023,8 @@ utility or a tradeoff) take one pick each, from three.
     Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo Wave over the pack),
     **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise uncapped Festering Ghouls,
     creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 40 a server guard only), that Death Coil and Blood
-    Boil consume for 25% more apiece (`HostFeast`, `HostCoil`, `HostHit`); Ghoul Frenzy (63560, retargeted to the
+    Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (90% with Frenzied Feast; 2026-12-17, its
+    Ghouls' swings 16% to 12% AP) (`HostFeast`, `HostCoil`, `HostHit`); Ghoul Frenzy (63560, retargeted to the
     caster, `spell_titan_rune_ghoul_frenzy`) frenzies them; Army of the Dead (`HostArmy`) adds Risen Liches 913561 and
     Host Gargoyles 913562 and a 3-coil disease volley, `HostVolleyHit`; Restless Legion's 4 min cooldown
     (`RestlessLegion`: less half of what Night of the Dead takes off, 2 min at its second rank; set again a moment
@@ -1090,6 +1091,14 @@ utility or a tradeoff) take one pick each, from three.
     Frost Strike on a mark whip it up a stack (Icy Touch 2), Frost Strike's wind 93343 (12% AP); Obliterate at 5
     unleashes the Howling Storm (93349, 100% AP on every marked enemy) and the gale calms; Chains of Ice freezes the
     ground at once. Rimeblade 93342, Rime Shards 93347, Horn of the North's gust 93348.
+    **v2** (2026-12-17, rune starvation): Howling Blast gives back the Unholy rune it spent (`NorthRuneBack`, the
+    freshest-spent of the kind, else a Death rune) and whips a stack an enemy it hits (3 at most a cast); Frost
+    Strike is the generator (2 stacks, its wind 20% AP), Icy Touch 2; Obliterate on a mark spends every stack on the
+    storm (`NorthStorm(stacks)`, 40% AP a stack). The third slot is the Sentence: Shattering Sentence (93355, 25% of
+    each struck enemy's storm to every other enemy within 8 yd), Icy Wound, Cold Recovery (2 kept), Relentless North
+    (Howling Blast's cooldown reset, the next gives back both runes), Winter's Herald (93353, was Northern Endurance:
+    the next Howling Blast / Icy Touch / Frost Strike within 10 sec 100% more and 5 stacks, `NorthHerald`). Glacial
+    Flow and Winter's Mending retired; third-slot picks cleared by `titan_runes_zz_extended_reset22.sql`.
   - **Borrowed visuals** (`patch_runes.BORROWED_VISUALS`): the runes' spells that had no SpellVisual take an
     existing Blizzard spell's, by kind and school (hits, damage and healing over time, slows, marks, buffs); damage
     over time ticks and the ground's ticks stay without one (their aura or ground shows).

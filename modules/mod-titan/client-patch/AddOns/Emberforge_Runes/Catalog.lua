@@ -2295,21 +2295,21 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_HowlingNorth",
       keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch chains of " ..
           "ice horn of winter death and decay death strike frost fever",
-      slots = { "Gale", "Wind", "Winter" },
-      builtFrom = "Howling Blast (Northwind), Obliterate and Frost Strike (Gale Force)",
-      spentWith = "Obliterate at 5 Gale Force",
+      slots = { "Gale", "Wind", "Sentence" },
+      builtFrom = "Howling Blast (Northwind, Gale Force), Frost Strike and Icy Touch (Gale Force)",
+      spentWith = "Obliterate on a marked enemy (every stack)",
       resource = "Gale Force, up to 5; Northwind on what Howling Blast hits, 18 sec",
-      core = "Howling Blast marks each enemy it hits (up to 5) with Northwind for 18 sec. Every second, the " ..
-          "Northwind gale deals 7% of your attack power as Frost damage to each marked enemy. Obliterate or Frost " ..
-          "Strike on a marked enemy gives you a stack of Gale Force (20 sec, up to 5); Icy Touch on a marked enemy " ..
-          "gives 2. Each stack makes the gale deal 8% more (40% more at 5). Frost Strike on a marked enemy also " ..
-          "deals 12% of your attack power as Frost damage. Obliterate on a marked enemy while you have 5 stacks " ..
-          "unleashes the Howling Storm instead: 100% of your attack power as Frost damage to every marked enemy, " ..
-          "and your Gale Force is used up. Chains of Ice on a marked enemy freezes the ground under it for 4 sec " ..
-          "(one patch at a time): each second, every enemy within 6 yards of it takes 10% of your attack power " ..
-          "or spell power, whichever is higher, as Frost damage. The gale and the storm grow with your Frost damage " ..
-          "bonuses.",
-      loop = "Howling Blast to mark the pack, Obliterate and Frost Strike for Gale Force, Obliterate at 5 for the " ..
+      core = "Howling Blast marks each enemy it hits with Northwind for 18 sec, gives back the Unholy rune it " ..
+          "spent, and gives you a stack of Gale Force (20 sec, up to 5) for each enemy it hits, up to 3. Every " ..
+          "second, the Northwind gale deals 7% of your attack power as Frost damage to each marked enemy, 8% more " ..
+          "for each stack of Gale Force. Frost Strike on a marked enemy gives 2 stacks and deals 20% of your " ..
+          "attack power as Frost damage; Icy Touch on a marked enemy gives 2. Obliterate on a marked enemy passes " ..
+          "the sentence: it spends all your Gale Force on the Howling Storm, 40% of your attack power as Frost " ..
+          "damage for each stack (200% at 5) to every marked enemy. Chains of Ice on a marked enemy freezes the " ..
+          "ground under it for 4 sec (one patch at a time): each second, every enemy within 6 yards of it takes 10% " ..
+          "of your attack power or spell power, whichever is higher, as Frost damage. The gale and the storm grow " ..
+          "with your Frost damage bonuses.",
+      loop = "Howling Blast to mark the pack, Frost Strike to build Gale Force, Obliterate to spend it all on the " ..
           "storm.",
       mods = {
         { name = "Glacial Edge",
@@ -2318,7 +2318,7 @@ EmberforgeRunesCatalog = {
           text = "Obliterate on a marked enemy also deals 40% of your attack power as Frost damage to it, and half " ..
               "that to every enemy in a line behind it." },
         { name = "Winter's Reach",
-          text = "Obliterate and Frost Strike give 2 stacks of Gale Force instead of 1." },
+          text = "Frost Strike on a marked enemy gives 3 stacks of Gale Force instead of 2." },
         { name = "Eye of the Storm",
           text = "The Howling Storm deals 60% more damage." },
         { name = "Rime Shards",
@@ -2329,31 +2329,33 @@ EmberforgeRunesCatalog = {
         { name = "Frozen Ground",
           text = "The frozen ground from Chains of Ice deals 50% more damage and slows its enemies by 25%." },
         { name = "Winter's Return",
-          text = "Frost Strike's extra Frost damage on a marked enemy is 24% of your attack power instead of 12%." },
+          text = "Frost Strike's extra Frost damage on a marked enemy is 40% of your attack power instead of 20%." },
         { name = "Horn of the North",
           text = "Horn of Winter deals 30% of your attack power as Frost damage to every marked enemy and gives you " ..
               "2 stacks of Gale Force." },
         { name = "Decaying Ice",
           text = "The gale deals 40% more damage to enemies standing in your Death and Decay." },
-        { name = "Northern Endurance",
-          text = "The Howling Storm makes you move 10% faster for 5 sec, and your next Frost Strike within 6 sec " ..
-              "deals 50% more damage." },
+        { name = "Shattering Sentence",
+          text = "Each enemy the Howling Storm hits shatters, dealing 25% of its storm damage to every other enemy " ..
+              "within 8 yards. In a pack the shards chain from enemy to enemy." },
         { name = "Icy Wound",
           text = "The Howling Storm also deals 30% of its damage again to each enemy as Frost damage over 6 sec." },
         { name = "Cold Recovery",
-          text = "After the Howling Storm you keep 1 stack of Gale Force instead of none." },
-        { name = "Winter's Mending",
-          text = "After the Howling Storm, your next Death Strike within 6 sec heals 30% more." },
-        { name = "Glacial Flow",
-          text = "The gale deals 50% more damage to enemies carrying your Frost Fever." },
+          text = "After the Howling Storm you keep 2 stacks of Gale Force instead of none." },
+        { name = "Relentless North",
+          text = "The Howling Storm resets the cooldown of Howling Blast, and your next Howling Blast gives back " ..
+              "both of its runes." },
+        { name = "Winter's Herald",
+          text = "After the Howling Storm, your next Howling Blast, Icy Touch or Frost Strike within 10 sec deals " ..
+              "100% more damage and gives you 5 stacks of Gale Force." },
       },
       builds = {
-        { name = "The Blizzard", mods = { "Winter's Reach", "Horn of the North", "Icy Wound" },
-          text = "Build Gale Force fast for Howling Storm after Howling Storm on the pack." },
-        { name = "The Whiteout", mods = { "Glacial Edge", "Decaying Ice", "Cold Recovery" },
-          text = "A stronger gale that never fully calms." },
-        { name = "The Frost Striker", mods = { "Eye of the Storm", "Winter's Return", "Glacial Flow" },
-          text = "A bigger Howling Storm and harder Frost Strikes on one enemy." },
+        { name = "The Avalanche", mods = { "Winter's Reach", "Eye of the Storm", "Shattering Sentence" },
+          text = "Frost Strike to 5, then one Obliterate that shatters through the whole pack." },
+        { name = "The Endless Winter", mods = { "Horn of the North", "Sharpened Wind", "Relentless North" },
+          text = "Storm, Howling Blast again for free, storm again." },
+        { name = "The Herald", mods = { "Rimeblade", "Winter's Return", "Winter's Herald" },
+          text = "Every storm hands you a doubled Frost Strike and a full gale for the next one." },
       },
     },
     { id = 51,
@@ -2791,9 +2793,10 @@ EmberforgeRunesCatalog = {
       resource = "Festering Ghouls, no limit",
       core = "Your Frost Fever and Blood Plague raise Festering Ghouls: every 2nd time they deal damage, a Ghoul " ..
           "rises beside that enemy, and Scourge Strike on an enemy with either disease raises one too. There is no " ..
-          "limit on how many you can have. A Ghoul stays 15 sec and attacks its enemy every 2 sec for 16% of your " ..
+          "limit on how many you can have. A Ghoul stays 15 sec and attacks its enemy every 2 sec for 12% of your " ..
           "attack power as Shadow damage; when that enemy dies it turns on your target or the nearest enemy in the " ..
-          "fight. Death Coil consumes up to 5 Ghouls (the nearest its target) and deals 25% more damage for each; " ..
+          "fight. Death Coil consumes up to 5 Ghouls (the nearest its target): for each, it deals 25% more damage " ..
+          "and 60% of your attack power more as Shadow damage, so eating a Ghoul is worth more than its last bites; " ..
           "Blood Boil consumes up to 5 (the nearest you) the same way. Ghoul Frenzy no longer needs your Raise " ..
           "Dead ghoul: it sends your Ghouls into a frenzy, attacking 150% faster for 5 sec. Army of the Dead " ..
           "becomes instant: it raises 10 Ghouls on your target, with 5 Liches (a bolt every 2.5 sec for 30% of " ..
@@ -2828,7 +2831,8 @@ EmberforgeRunesCatalog = {
         { name = "Endless Frenzy",
           text = "Ghoul Frenzy lasts 10 sec instead of 5 and raises 3 Ghouls beside your target." },
         { name = "Frenzied Feast",
-          text = "While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%." },
+          text = "While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%, and Death " ..
+              "Coil's extra damage is 90% of your attack power a Ghoul instead of 60%." },
         { name = "Grand Army",
           text = "Your Army stands 40 sec instead of 30, and its Liches and Gargoyles deal 30% more." },
         { name = "Ebon Plague",

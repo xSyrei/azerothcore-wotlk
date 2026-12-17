@@ -2097,7 +2097,7 @@ EXTENDED_MODIFIERS = [
                         ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
-                         ('Northern Endurance', 'Icy Wound', 'Cold Recovery', "Winter's Mending", 'Glacial Flow')]),
+                         ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
@@ -2403,9 +2403,9 @@ SPELLS += [
     strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
     # Howling North.
     buff(93325, 'Rune of Howling North', NORTH_ICON,
-         'Howling Blast marks every enemy it hits with Northwind, and a gale hits them every second. Obliterate, Frost '
-         'Strike and Icy Touch on them build Gale Force; at 5, Obliterate unleashes the Howling Storm on every marked '
-         'enemy.',
+         'Howling Blast marks every enemy it hits with Northwind and gives back a rune; a gale hits them every second. '
+         'Howling Blast, Frost Strike and Icy Touch build Gale Force; Obliterate on a marked enemy spends it all on '
+         'the Howling Storm.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93341, 'Northwind', NORTH_ICON, 'The Northwind gale shreds this enemy every second.', DURATION_18S,
             aura(AURA_DUMMY, 1, 0), FROST),
@@ -2422,11 +2422,13 @@ SPELLS += [
     strike(93350, 'Northwind Gale', 'Spell_Frost_ArcticWinds', FROST),
     dot(93351, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(93352, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST),
-    {**buff(93353, 'Northern Endurance', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 10%.', DURATION_5S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 10, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
+    {**buff(93353, "Winter's Herald", 'Spell_Frost_ArcticWinds',
+            'Your next Howling Blast, Icy Touch or Frost Strike deals 100% more damage and gives 5 Gale Force.',
+            DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_10S}},
     buff(93354, 'Gale Force', 'Spell_Frost_ArcticWinds',
-         'The Northwind gale howls 8% harder for each stack. At 5, your next Obliterate on a marked enemy unleashes '
-         'the Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+         'The Northwind gale howls 8% harder for each stack. Obliterate on a marked enemy spends them all on the '
+         'Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    strike(93355, 'Shattering Sentence', 'Spell_Frost_FrostShock', FROST),
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
          'Steady Shot and Arcane Shot build Aim, which empowers your next Aimed Shot. Arcane Shot loads 3 arrows, a '
@@ -3852,8 +3854,9 @@ STRIKER_SPELLS += [
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
          'Every 2nd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
          'Festering Ghoul that attacks that enemy, with no limit. Death Coil and Blood Boil each consume up to 5 '
-         'Ghouls for 25% more damage apiece. Ghoul Frenzy speeds them up; Army of the Dead raises 10 Ghouls, 5 '
-         'Liches and 5 Gargoyles and makes Death Coil a volley of 3.', DURATION_INFINITE,
+         'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). Ghoul Frenzy speeds them '
+         'up; Army of the Dead raises 10 Ghouls, 5 Liches and 5 Gargoyles and makes Death Coil a volley of 3.',
+         DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93646, 'Festering Ghoul', HOST_ICON, SHADOW, modifiers=True),
     strike(93647, 'Bursting Feast', 'Spell_Shadow_AbominationExplosion', SHADOW, modifiers=True),

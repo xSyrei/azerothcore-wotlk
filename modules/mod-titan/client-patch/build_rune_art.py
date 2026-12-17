@@ -185,7 +185,7 @@ RUNES = [
      'Shadow Bolt, Corruption and Seed of Corruption',
      'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 11v2'),
     (50, (130, 200, 255), 'Frost · Howling North',
-     'Howling Blast calls the Northwind gale over the pack; Obliterate at its peak unleashes the Howling Storm.',
+     'Howling Blast calls the Northwind gale over the pack; Frost Strike builds it, Obliterate unleashes the storm.',
      'Howling Blast, Obliterate and Frost Strike',
      'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8'),
     (51, (240, 200, 110), 'Marksmanship · Trueshot',
