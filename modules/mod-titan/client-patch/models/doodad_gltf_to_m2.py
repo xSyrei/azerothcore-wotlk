@@ -67,6 +67,33 @@ def extract_collision(m2_bytes):
     return {'tris': tris, 'verts': verts, 'normals': normals, 'box': list(box)}
 
 
+def _tuck_roots(positions, added, collision, base=1.0, top=6.0):
+    """Draws the geometry added to the original (a node not named *_Geoset*: new roots) in towards the trunk near
+    the ground, so it reaches no farther than the original tree did: as far as its collision goes on the ground
+    (the roots' own). The original's geoset is left as it is. Below base yards (model Z) each new vertex's
+    distance from the trunk axis beyond pivot is scaled down by one factor, easing back to its true place by top
+    yards. Edits positions in place."""
+    ground = [v for v in collision['verts'] if v[2] < 2]
+    if not ground or not added.any():
+        return
+    reach = max(math.hypot(v[0], v[1]) for v in ground)
+    pivot = 0.4 * reach
+    new = positions[added]
+    r = np.hypot(new[:, 0], new[:, 1])
+    low = new[:, 2] < base
+    if not low.any() or r[low].max() <= reach:
+        return
+    scale = (reach - pivot) / (r[low].max() - pivot)
+    t = np.clip((new[:, 2] - base) / (top - base), 0, 1)
+    f = scale + (1 - scale) * t * t * (3 - 2 * t)
+    far = r > pivot
+    k = np.ones_like(r)
+    k[far] = (pivot + (r[far] - pivot) * f[far]) / r[far]
+    new[:, 0] *= k
+    new[:, 1] *= k
+    positions[added] = new
+
+
 def convert(gltf_path, client_dir, name, out_dir, collision, max_texture=1024, texture_dir=None):
     """Writes <out_dir>/<name>.m2, <name>00.skin and its textures (named as their PNGs, at texture_dir in the client,
     client_dir\\HD by default: models sharing a texture share the file). Returns [(client path, bytes)] of every
@@ -78,7 +105,7 @@ def convert(gltf_path, client_dir, name, out_dir, collision, max_texture=1024, t
 
     # Each node's mesh (no transforms expected beyond the identity: wow.export's doodads have none).
     positions, normals, uvs, sections, indices = [], [], [], [], []
-    section_materials = []
+    section_materials, added = [], []
     vertex_total = 0
     for node in gltf['nodes']:
         if 'mesh' not in node:
@@ -97,11 +124,13 @@ def convert(gltf_path, client_dir, name, out_dir, collision, max_texture=1024, t
             sections.append((vertex_total, len(pos), len(indices), len(idx)))
             indices.extend((idx + vertex_total).tolist())
             section_materials.append(primitive['material'])
+            added.append(np.full(len(pos), '_Geoset' not in node.get('name', '')))
             vertex_total += len(pos)
     positions = np.concatenate(positions)
     normals = np.concatenate(normals)
     normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
     uvs = np.concatenate(uvs)
+    _tuck_roots(positions, np.concatenate(added), collision)
     if vertex_total > 0xFFFF:
         raise ValueError(f'{gltf_path.name}: {vertex_total} vertices, a skin holds at most 65535')
 
