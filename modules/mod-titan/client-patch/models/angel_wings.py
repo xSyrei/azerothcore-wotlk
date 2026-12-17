@@ -84,9 +84,12 @@ SPARK_SIZE = 0.07
 BLOOM = 0.16                        # half-size of the bloom on each shoulder blade
 FADE_IN, FADE_OUT = 0.35, 0.40      # a tendril's opacity: in over its first share, out over its last
 BONE = False                        # the core a chain of vertebrae (bone_strip), not flowing light
+STYLE = 'strands'                   # the light's look: 'strands' (flowing light) or 'radiant' (blades of light)
+HALO = None                         # (radius, ms per turn, alpha, center): a runic ring turning behind the head
+RAY_CENTER = None                   # where the rays fan from (None: the middle of the back)
 SAMPLES = 16                        # keys per loop of a motion
 
-CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T = range(6)
+CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T, HALO_T = range(7)
 
 # The Blazing Champion's Wings (the Firepit's wave 105): the same wings ablaze. Five longer, broader tongues of
 # flame a side, licking fast and restless (a quick ripple, a deeper wave), their fire racing out along them and
@@ -176,16 +179,22 @@ def rig():
                 chain.append(parent)
             chains[(side, k)] = chain
     rays = []
+    ray_center = RAY_CENTER or (ROOT[0] - 0.1, 0.0, ROOT[2] + 0.05)
     for _, period, _, _ in RAYS:
         rays.append(len(bones))
         way = 1 if period > 0 else -1
-        bones.append({'parent': 0, 'pivot': (ROOT[0] - 0.1, 0.0, ROOT[2] + 0.05),
+        bones.append({'parent': 0, 'pivot': ray_center,
                       'motion': ('rot', abs(period), lambda t, w=way: ((1.0, 0.0, 0.0), w * 2 * math.pi * t))})
     sparks = []
     for _, period, _ in SPARK_GROUPS:
         sparks.append(len(bones))
         bones.append({'parent': 0, 'pivot': (0.0, 0.0, 0.0),
                       'motion': ('move', period, lambda t: (-0.12 * t, 0.0, -SPARK_FALL * t))})
+    if HALO:
+        _, period, _, center = HALO
+        way = 1 if period > 0 else -1
+        bones.append({'parent': 0, 'pivot': center,
+                      'motion': ('rot', abs(period), lambda t, w=way: ((1.0, 0.0, 0.0), w * 2 * math.pi * t))})
     return bones, chains, rays, sparks
 
 
@@ -295,7 +304,7 @@ def geometry():
                             add(b, verts, uvs, tris, [chain_skin(chain, s) for s in shares])
 
     # Light rays: thin beams fanning out behind the back in its plane, each fan on its turning bone.
-    cx, cz = ROOT[0] - 0.1, ROOT[2] + 0.05
+    cx, _, cz = RAY_CENTER or (ROOT[0] - 0.1, 0.0, ROOT[2] + 0.05)
     for (count, _, alpha, seed), bone in zip(RAYS, rays):
         r = np.random.default_rng(seed)
         b = batch(('ray', bone), texture=RAY_T, alpha=alpha, scroll=None, pulse=(RAY_FLICKER_MS, ray_alpha))
@@ -341,7 +350,14 @@ def geometry():
                          for sa, sb in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
                 add(b, verts, QUAD_UVS, QUAD_TRIS, [[(bone, 1.0)]] * 4)
 
-    order = [('ray', r) for r in rays] + [('root',)] + order + [('spark', s) for s in sparks]
+    # The halo: a ring card facing back behind the head, turning on its bone (the last).
+    if HALO:
+        radius, _, alpha, (hx, hy, hz) = HALO
+        b = batch(('halo',), texture=HALO_T, alpha=alpha, scroll=None, pulse=(GLOW_MS, glow_alpha))
+        add(b, [(hx, hy + radius, hz - radius), (hx, hy - radius, hz - radius), (hx, hy + radius, hz + radius),
+                (hx, hy - radius, hz + radius)], QUAD_UVS, QUAD_TRIS, [[(len(bones) - 1, 1.0)]] * 4)
+
+    order = ([('ray', r) for r in rays] + [('halo',), ('root',)] + order + [('spark', s) for s in sparks])
     return bones, [batches[key] for key in order if key in batches]
 
 
@@ -433,11 +449,79 @@ def bone_strip(colors, segments=4):
     return _colored(alpha, white, colors)
 
 
+def radiant_strip(colors, barbs=5):
+    """A tendril's core as a blade of light: a white-hot shaft down the middle, chevrons of light swept back off it
+    like a feather's barbs (barbs a repeat along v, a yard; their points lead outward as the texture scrolls), a
+    crisp bright rim along either edge and the strands' light faint inside; it tiles along v."""
+    size_u, size_v = 64, 256
+    u = (np.arange(size_u) + 0.5) / size_u * 2 - 1
+    v = (np.arange(size_v) + 0.5) / size_v
+    au = np.abs(u)[None, :]
+    blade = np.clip((0.86 - au) / 0.08, 0, 1)                       # hard-edged, not a soft band
+    shaft = np.exp(-(au / 0.07) ** 2)
+    phase = (v[:, None] * barbs + au * 0.9) % 1.0                    # chevrons swept back from the shaft
+    barb = np.exp(-(np.minimum(phase, 1 - phase) / 0.07) ** 2) * (au > 0.06)
+    rim = np.exp(-((au - 0.80) / 0.04) ** 2)
+    light = _source('strands.png', size_u, size_v, 2)
+    alpha = np.clip(blade * (0.28 + 0.55 * barb * (1.1 - au) + 0.25 * light) + shaft + rim * 0.75, 0, 1)
+    white = np.clip(shaft * 1.2 + barb * np.exp(-(au / 0.35) ** 2) * 0.8 + rim * 0.15, 0, 1)
+    return _colored(alpha, white[..., None], colors)
+
+
+def glitter_strip(colors, seed=3):
+    """A tendril's glow: a soft haze across (u) strewn with glittering specks of light, tiling along v."""
+    size_u, size_v = 64, 256
+    u = (np.arange(size_u) + 0.5) / size_u * 2 - 1
+    haze = (np.exp(-(u / 0.55) ** 2) * (1 - u ** 2))[None, :] * np.ones((size_v, 1))     # to nothing at its edges
+    r = np.random.default_rng(seed)
+    specks = np.zeros((size_v, size_u))
+    yy, xx = np.mgrid[0:size_v, 0:size_u]
+    for _ in range(70):
+        cy, cx = r.uniform(0, size_v), r.normal(size_u / 2, size_u / 5)
+        dy = np.minimum(np.abs(yy - cy), size_v - np.abs(yy - cy))      # wrapping along v
+        specks = np.maximum(specks, np.exp(-((dy / r.uniform(1.0, 2.2)) ** 2 + ((xx - cx) / 1.4) ** 2))
+                            * r.uniform(0.5, 1.0))
+    specks *= (1 - u ** 2)[None, :]
+    alpha = np.clip(haze * 0.35 + specks * 0.9, 0, 1)
+    white = np.clip(specks * 1.1, 0, 1)
+    return _colored(alpha, white[..., None], colors)
+
+
+def halo_ring(colors):
+    """The halo: a bright ring with a fainter one inside it, a band of runic dashes between them, twelve diamonds
+    of light around the outside and a faint glow filling it."""
+    n = 256
+    yy, xx = np.mgrid[0:n, 0:n]
+    dx, dy = (xx - (n - 1) / 2) / (n / 2), (yy - (n - 1) / 2) / (n / 2)
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    outer = np.exp(-((d - 0.80) / 0.018) ** 2)
+    inner = np.exp(-((d - 0.62) / 0.012) ** 2)
+    glow = np.exp(-((d - 0.72) / 0.16) ** 2) * 0.22
+    k = (a / (2 * np.pi) * 48) % 1.0                                 # 48 runic marks
+    lengths = (np.sin(np.floor(a / (2 * np.pi) * 48) * 12.9898) * 43758.5453) % 1.0
+    mark = ((np.abs(k - 0.5) < 0.18) & (np.abs(d - 0.71) < 0.025 + 0.035 * lengths[...])).astype(float)
+    diamonds = np.zeros_like(d)
+    for i in range(12):
+        t = 2 * np.pi * i / 12
+        px, py = 0.90 * math.cos(t), 0.90 * math.sin(t)
+        rx = (dx - px) * math.cos(t) + (dy - py) * math.sin(t)
+        ry = -(dx - px) * math.sin(t) + (dy - py) * math.cos(t)
+        diamonds = np.maximum(diamonds, np.clip(1 - (np.abs(rx) / 0.07 + np.abs(ry) / 0.03), 0, 1) ** 0.6)
+    fill = np.exp(-(d / 0.55) ** 2) * 0.12
+    alpha = np.clip(outer + inner * 0.8 + glow + mark * 0.85 + diamonds + fill, 0, 1) * (d < 1)
+    white = np.clip(outer * 0.9 + diamonds * 0.8 + mark * 0.3, 0, 1)
+    return _colored(alpha, white[..., None], colors)
+
+
 def textures(colors=(CORE, EDGE)):
     """The images; colors: the heart's and the glow's (red, green, blue, 0 to 1)."""
     # Core: the strands' flowing light (or bone's vertebrae); glow: the energy web's veins around it.
-    made = [bone_strip(colors) if BONE else _strip(0.62, 0.16, 'strands.png', 2, 0.55, 1.0, colors),
-            _strip(0.85, 0.0, 'energy_web.png', 1, 0.7, 0.55, colors)]
+    if STYLE == 'radiant':
+        made = [radiant_strip(colors), glitter_strip(colors)]
+    else:
+        made = [bone_strip(colors) if BONE else _strip(0.62, 0.16, 'strands.png', 2, 0.55, 1.0, colors),
+                _strip(0.85, 0.0, 'energy_web.png', 1, 0.7, 0.55, colors)]
     # Root: a round glow, veined with the energy web.
     yy, xx = np.mgrid[0:128, 0:128]
     d = np.hypot(xx - 63.5, yy - 63.5) / 64
@@ -473,6 +557,8 @@ def textures(colors=(CORE, EDGE)):
              + np.exp(-np.abs(dy) / 0.05) * np.exp(-np.abs(dx) / 0.5))
     alpha = np.clip(np.exp(-(d / 0.3) ** 2) + glint * 0.6, 0, 1) * (d < 1)
     made.append(_colored(alpha, np.clip(np.exp(-(d / 0.15) ** 2) + glint * 0.4, 0, 1)[..., None], colors))
+    if HALO:
+        made.append(halo_ring(colors))
     return made
 
 
@@ -615,6 +701,32 @@ PROFILES['frozen'] = {
     'SPARK_GROUPS': ((14, 3200, 4), (14, 4100, 12), (12, 5000, 7)), 'SPARK_FALL': 1.0, 'SPARK_SIZE': 0.05,
     'BLOOM': 0.08, 'FADE_IN': 0.24, 'FADE_OUT': 0.12, 'BONE': True,
     'ROOT': (-0.30, 0.15, -0.22),               # off the shoulder blades, not the spine
+}
+
+
+# The Wings of the Elysian: a seraph's six wings of radiant light a side in three tiers: two crown plumes rising
+# almost straight up, three great blades sweeping out, two lower blades drooping toward the knees; each a blade of
+# light, a white-hot shaft and chevrons of light flowing out along it (STYLE 'radiant'), a glittering gold haze around
+# it, comets of light racing out. Behind the head a runic halo turns slowly inside two counter-turning fans of rays;
+# motes of gold drift down. A slow, stately beat. Its colors its visual's: white at the heart, gold at the edge.
+PROFILES['elysian'] = {
+    'TENDRILS': [
+        (86, 2.45, 66, 0.40, 0.0, 0.40),        # the upper wings: arching up over the head and out
+        (78, 2.25, 62, 0.34, 2.2, 0.32),
+        (40, 3.20, 30, 0.52, 0.9, 0.10),        # the great wings: long blades straight out
+        (32, 2.95, 28, 0.44, 3.0, 0.02),
+        (-6, 2.10, 26, 0.40, 1.6, -0.22),       # the lower wings: drooping toward the knees
+        (-14, 1.80, 24, 0.34, 2.7, -0.30),
+    ],
+    'WISP': {'angle': -4, 'bend': 5, 'length': 0.80, 'width': 0.42, 'phase': 1.7},
+    'BEND_LATE': 0.8, 'SWEEP_BACK': 0.26, 'WAVE': 0.06,
+    'RIPPLE_MS': 4400, 'RIPPLE': (1.5, 2.0, 2.5, 3.0, 3.5, 4.0), 'RIPPLE_LAG': 0.7, 'FLUTTER': 0.5, 'TRAIL': 1.5,
+    'BREATH_MS': 5200, 'BREATH': 6.0, 'GLOW_MS': 2600, 'GLOW_LOW': 0.65, 'CORE_FLOW': -1.0, 'GLOW_FLOW': -0.45,
+    'PULSES': True, 'PULSE_FLOW': -0.9, 'PULSE_SPACING': 2.2,
+    'RAYS': ((14, 26000, 0.30, 4), (10, -34000, 0.22, 9)), 'RAY_CENTER': (-0.46, 0.0, 0.62),
+    'HALO': (0.62, 40000, 1.0, (-0.46, 0.0, 0.62)),
+    'SPARK_GROUPS': ((16, 3400, 5), (16, 4300, 12), (14, 5200, 8)), 'SPARK_FALL': 1.2, 'SPARK_SIZE': 0.055,
+    'BLOOM': 0.22, 'FADE_IN': 0.22, 'FADE_OUT': 0.30, 'STYLE': 'radiant',
 }
 
 

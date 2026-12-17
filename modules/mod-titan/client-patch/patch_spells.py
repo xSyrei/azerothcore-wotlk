@@ -314,9 +314,10 @@ EFFECTS = {
     'FrozenMonstrosityWings': {'model': 'Frozen_Monstrosity_Wings', 'effect': 8961, 'shape': 'wings', 'textures': (),
                                'options': {'core': (0.92, 0.96, 1.0), 'edge': (0.30, 0.62, 1.0),
                                            'profile': 'frozen'}},
-    # Wings of the Elysian: great feathered wings of ivory and gold (models/elysian_wings.py: every feather its own
-    # card, a slow beat, a golden wave across the feathers, a sun turning behind the head, feathers of light falling).
-    'ElysianWings': {'model': 'Elysian_Wings', 'effect': 8962, 'shape': 'elysian', 'textures': ()},
+    # Wings of the Elysian: a seraph's six wings of radiant light (angel_wings.py's 'elysian': three tiers a side,
+    # blades of light with chevron barbs, a runic halo turning behind the head), a white heart, a gold glow.
+    'ElysianWings': {'model': 'Elysian_Wings', 'effect': 8962, 'shape': 'wings', 'textures': (),
+                     'options': {'core': (1.0, 0.98, 0.90), 'edge': (1.0, 0.78, 0.30), 'profile': 'elysian'}},
     # Cinderstorm (Wildfire Run): a whirlwind of fire about the body (the base slot, Z up): flame wisps circling at
     # three heights one way, thin tongues the other, sparks climbing through them.
     'Cinderstorm': {'model': 'FP_Cinderstorm', 'effect': 8960, 'shape': 'mist',
@@ -1263,8 +1264,8 @@ SPELLS += [
               'Raise frozen tendrils of bone from your back, torn from Lord Marrowgar in the Firepit. Cast again to '
               'fold them away.', 'Tendrils of frozen bone.', visual='FrozenMonstrosityWings'),
     _cosmetic(94736, 'Wings of the Elysian', 'Spell_Emberforge_ElysianWings',
-              'Unfurl great wings of ivory and gold, a sun of the Elysian fields turning behind you. Cast again to '
-              'fold them away.', 'Wings of ivory and gold.', visual='ElysianWings'),
+              'Unfurl the six radiant wings of the Elysian, a halo of light turning behind you. Cast again to fold '
+              'them away.', 'Six wings of radiant light.', visual='ElysianWings'),
 ]
 SPELLS += patch_talents.SPELLS      # the talents' ranks and helper spells
 SPELLS += patch_monk.SPELLS         # the Monk's

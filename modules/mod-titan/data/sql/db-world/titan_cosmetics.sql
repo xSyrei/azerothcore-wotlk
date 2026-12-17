@@ -5,8 +5,8 @@
 -- titan_demon_hunter_spells.sql, the Item.dbc row in patch_items.py. Given out with .additem 910040. The same in
 -- violet (910041, spell 94701) and crimson (910042, spell 94702); wearing one pair takes off the others. The
 -- Blazing Champion's Wings (910043, spell 94703): the wings ablaze, taught to every Hero who clears the Firepit's
--- wave 105 (src/firepit.cpp), the item for a GM's hand. The Wings of the Elysian (910044, spell 94736): great
--- feathered wings of ivory and gold (client-patch/models/elysian_wings.py).
+-- wave 105 (src/firepit.cpp), the item for a GM's hand. The Wings of the Elysian (910044, spell 94736): six
+-- wings of radiant white and gold light (client-patch/models/angel_wings.py's 'elysian').
 SET @WINGS := 910040;
 SET @WINGS_SPELL := 94700;
 SET @LEARNING := 483;
