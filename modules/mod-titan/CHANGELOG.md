@@ -10,6 +10,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Shadowform** increases your Shadow damage by 20% (was 15%).
 - **Improved Shadowform** now also increases the damage of all your spells by 4% per rank (8% at 2/2) while you are
   in Shadowform, and works only in Shadowform. The Wildcard offers it only to Heroes who know Shadowform.
+- **Fixed:** in Stormwind, people, NPCs, trees and props no longer blink in and out (client patch).
 
 ## 2026-12-17: Howling North reworked, Festering Host feasts pay more
 

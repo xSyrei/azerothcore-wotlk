@@ -602,6 +602,15 @@ maps, vmaps and mmaps extracted for map 725 from a client with the patch. Noggit
 the Map.dbc row. Hand edits made there replace this script's output: keep them in `maps/` and stop running the
 script, as was done with the Northshire tile. Not done: a minimap (md5translate), so the minimap is blank there.
 
+### Tiles saved in Noggit: run `restore_unique_ids.py`
+
+Noggit renumbers every placed model and building when it saves a tile. A building spanning tiles (Stormwind's city,
+the abbey, bridges) is placed in each under one ID and drawn once; with a new ID the client draws a second copy, and
+the two fight: in Stormwind every doodad, NPC and player blinked in and out (Syrei's Noggit tile Azeroth_32_48 placed
+the city as 160302, not 10047). After copying a Noggit-saved Azeroth tile into `maps/World/Maps/Azeroth/`, run
+`python3 restore_unique_ids.py`: each placement still where Blizzard's tile has it gets its ID back, each added one
+an ID from 0x7E000000 up (no Blizzard tile uses those). Only the IDs change.
+
 ## Atmosphere and water light (patch-enUS-8.MPQ)
 
 `hd/make_atmosphere.py` rewrites the client's lighting tables (every zone, every hour):

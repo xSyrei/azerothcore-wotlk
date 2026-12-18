@@ -1,5 +1,6 @@
 """RETIRED: the tile is now hand-built in Noggit (Syrei's Azeroth_32_48.adt in maps/, the drill yard's fences, props,
 paths and ground), so this script refuses to run unless asked with --force, which would throw that work away.
+After a new save from Noggit, run restore_unique_ids.py (Noggit renumbers the tile's objects; see the README).
 
 The Northshire drill yard: Northshire Abbey's lawn, south of Silas Darkmoon and the Keeper of the Ember, levelled
 for the training grounds (.trainingground, src/starter_zones.cpp, lays its stations on it).
