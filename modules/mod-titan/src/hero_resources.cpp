@@ -500,6 +500,14 @@ public:
     // Maelstrom Weapon's talent ranks (51528-51532).
     static constexpr uint32 MAELSTROM_WEAPON_FIRST = 51528, MAELSTROM_WEAPON_LAST = 51532;
     static constexpr uint32 LAVA_LASH = 60103;
+    // The caster forms' balance: Furor's ranks (its Intellect in Moonkin Form, effect 2), Shadowform, Improved
+    // Shadowform's ranks.
+    static constexpr std::array<uint32, 5> FUROR = { 17056, 17058, 17059, 17060, 17061 };
+    static constexpr int32 FUROR_INTELLECT_PER_RANK = 1;
+    static constexpr uint32 SHADOWFORM = 15473;
+    static constexpr int32 SHADOWFORM_SHADOW_DAMAGE = 20;
+    static constexpr std::array<uint32, 2> IMPROVED_SHADOWFORM = { 47569, 47570 };
+    static constexpr int32 IMPROVED_SHADOWFORM_SPELL_DAMAGE_PER_RANK = 4;
 
     // A Hero in Cat Form uses any class's Energy abilities (a Rogue's, a Monk's), in Bear or Dire Bear Form any class's
     // Rage abilities (a Warrior's, a Death Knight's, Runic Power being Rage): those the game keeps out of every form
@@ -539,6 +547,14 @@ public:
                     spellInfo->RangeEntry = range;
                 return;
             }
+    }
+
+    // An effect's amount set to exactly this (its base points one under it, one die side).
+    static void SetPoints(SpellEffectInfo& effect, int32 amount)
+    {
+        effect.BasePoints = amount - 1;
+        effect.DieSides = 1;
+        effect.RealPointsPerLevel = 0.0f;
     }
 
     void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
@@ -637,6 +653,27 @@ public:
             spellInfo->Attributes &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT;
         if (std::find(ENVENOM.begin(), ENVENOM.end(), spellInfo->Id) != ENVENOM.end())
             spellInfo->TargetAuraState = 0;
+        // The caster forms' balance, as the client patch has it (patch_spells.py, caster_forms). Furor raises
+        // Intellect in Moonkin Form by 1% a rank (5% at 5/5; it was 2% a rank, 10%). Shadowform raises Shadow damage
+        // by 20% (was 15%). Improved Shadowform works in Shadowform only (both its effects were for Shadowform
+        // anyway: the core casts a passive talent with the form's stance as the form starts, and drops it as the
+        // form ends) and also raises the damage of every spell school but Physical by 4% a rank.
+        if (auto furor = std::find(FUROR.begin(), FUROR.end(), spellInfo->Id); furor != FUROR.end())
+            SetPoints(spellInfo->_GetEffect(EFFECT_1), int32(furor - FUROR.begin() + 1) * FUROR_INTELLECT_PER_RANK);
+        if (spellInfo->Id == SHADOWFORM)
+            SetPoints(spellInfo->_GetEffect(EFFECT_1), SHADOWFORM_SHADOW_DAMAGE);
+        if (auto rank = std::find(IMPROVED_SHADOWFORM.begin(), IMPROVED_SHADOWFORM.end(), spellInfo->Id);
+            rank != IMPROVED_SHADOWFORM.end())
+        {
+            spellInfo->Stances = 1 << (FORM_SHADOW - 1);
+            SpellEffectInfo& damage = spellInfo->_GetEffect(EFFECT_2);
+            damage.Effect = SPELL_EFFECT_APPLY_AURA;
+            damage.ApplyAuraName = SPELL_AURA_MOD_DAMAGE_PERCENT_DONE;
+            damage.MiscValue = SPELL_SCHOOL_MASK_MAGIC;
+            damage.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
+            int32 ranks = int32(rank - IMPROVED_SHADOWFORM.begin() + 1);
+            SetPoints(damage, ranks * IMPROVED_SHADOWFORM_SPELL_DAMAGE_PER_RANK);
+        }
         // The Warlock's Death Coil is Mortal Coil: the Death Knight's shares its name, and Wildcard tells abilities
         // apart by name (its lists, the reroll blacklist). The client patch renames it too (patch_spells.py).
         if (spellInfo->SpellFamilyName == SPELLFAMILY_WARLOCK && spellInfo->SpellName[0]
@@ -961,15 +998,16 @@ public:
 // together (SPELL_AURA_MOD_BASE_RESISTANCE_PCT), and the forms' bonuses apply to all of a druid's item armor (a druid
 // wore cloth and leather only): a Hero in Dire Bear Form (370%) with Frost Presence (60%), every Toughness (10% each)
 // and Thick Hide (10%) wore about 11 times their plate's armor, over 100,000. Here the bonuses add together, and the
-// Bear and Dire Bear Forms' count on the armor of cloth and leather pieces only, as their tooltips say (a leather
-// bear keeps about what a druid had; a plate one about twice its items' armor).
+// Bear, Dire Bear and Moonkin Forms' count on the armor of cloth and leather pieces only, as their tooltips say (a
+// leather bear keeps about what a druid had; a plate one about twice its items' armor; a plate Moonkin wore 4.7 times
+// its plate's armor before).
 class titan_hero_item_armor : public PlayerScript
 {
 public:
     titan_hero_item_armor() : PlayerScript("titan_hero_item_armor", { PLAYERHOOK_ON_AFTER_UPDATE_ARMOR }) { }
 
-    // The Bear and Dire Bear Forms' armor (their passives).
-    static constexpr uint32 BEAR_FORM_ARMOR = 1178, DIRE_BEAR_FORM_ARMOR = 9635;
+    // The Bear, Dire Bear and Moonkin Forms' armor (their passives).
+    static constexpr uint32 BEAR_FORM_ARMOR = 1178, DIRE_BEAR_FORM_ARMOR = 9635, MOONKIN_FORM_ARMOR = 24905;
 
     // The share of the Hero's item armor on cloth and leather pieces (the cloak included): 1 if none has armor.
     static float SoftShare(Player* player)
@@ -999,7 +1037,8 @@ public:
             if (!(effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL))
                 continue;
             uint32 id = effect->GetId();
-            (id == BEAR_FORM_ARMOR || id == DIRE_BEAR_FORM_ARMOR ? forms : everything) += float(effect->GetAmount());
+            bool form = id == BEAR_FORM_ARMOR || id == DIRE_BEAR_FORM_ARMOR || id == MOONKIN_FORM_ARMOR;
+            (form ? forms : everything) += float(effect->GetAmount());
         }
         float wanted = items * std::max(0.0f, 1.0f + everything / 100.0f) + items * SoftShare(player) * forms / 100.0f;
         float core = items * player->GetPctModifierValue(UNIT_MOD_ARMOR, BASE_PCT);

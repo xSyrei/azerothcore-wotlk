@@ -1280,6 +1280,7 @@ namespace
     constexpr char const* NEED_EXECUTE[] = { "Execute" };
     constexpr char const* NEED_FIRE_BLAST[] = { "Fire Blast" };
     constexpr char const* NEED_RENEW[] = { "Renew" };
+    constexpr char const* NEED_SHADOWFORM[] = { "Shadowform" };
     constexpr char const* NEED_ANY_HEAL[] = { "Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide",
         "Holy Light", "Flash of Light", "Holy Shock", "Heal", "Greater Heal", "Flash Heal", "Renew",
         "Prayer of Healing", "Circle of Healing", "Penance", "Binding Heal", "Healing Touch", "Regrowth",
@@ -1394,6 +1395,8 @@ namespace
         { 17056, NEED_SHAPESHIFT },         // Furor (Rage, Energy or, in Moonkin Form, Intellect)
         { 16972, NEED_FERAL_FORM },         // Predatory Strikes (its finisher part reaches only finishers)
         { 17003, NEED_FERAL_FORM },         // Heart of the Wild (its Intellect read as a caster's)
+        // The Priest's: Improved Shadowform works only in Shadowform (hero_resources.cpp).
+        { 47569, NEED_SHADOWFORM },         // Improved Shadowform
         // The Hunter's: Marked for Death's data reaches Distracting Shot, Longevity's (a stray mask) Wing Clip.
         { 53241, NEED_HUNTER_SHOTS },       // Marked for Death
         { 53262, NEED_BEAST_COOLDOWNS },    // Longevity

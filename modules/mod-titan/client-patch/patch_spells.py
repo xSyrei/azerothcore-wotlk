@@ -2038,6 +2038,56 @@ def hero_tuning(spells):
         spells.rows[rank] = tuple(row)
 
 
+# The caster forms' balance (caster_forms): Furor's ranks, Shadowform, Improved Shadowform's ranks, Moonkin Form.
+FUROR = (17056, 17058, 17059, 17060, 17061)
+FUROR_INTELLECT_PER_RANK = 1
+SHADOWFORM, SHADOWFORM_SHADOW_DAMAGE = 15473, 20
+IMPROVED_SHADOWFORM = (47569, 47570)
+IMPROVED_SHADOWFORM_SPELL_DAMAGE_PER_RANK = 4
+MOONKIN_FORM = 24858
+FORM_SHADOW = 0x1C
+SPELL_EFFECT_APPLY_AURA, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, TARGET_UNIT_CASTER = 6, 79, 1
+MAGIC_SCHOOLS = 126
+
+
+def caster_forms(spells):
+    """Furor raises Intellect in Moonkin Form by 1% a rank (5% at 5/5, was 10%); Moonkin Form's armor counts on cloth
+    and leather pieces only (the server's titan_hero_item_armor, as for the bear forms); Shadowform raises Shadow
+    damage by 20% (was 15%); Improved Shadowform works in Shadowform only and also raises every magic school's damage
+    by 4% a rank (its third effect). The server does the same (hero_resources.cpp)."""
+    def set_points(row, n, amount):
+        row[EFFECT_FIELDS['BasePoints'][0] + n] = (amount - 1) & 0xFFFFFFFF
+        row[EFFECT_FIELDS['DieSides'][0] + n] = 1
+        row[EFFECT_FIELDS['RealPointsPerLevel'][0] + n] = 0
+
+    for rank, spell_id in enumerate(FUROR, 1):
+        row = list(spells.rows[spell_id])
+        set_points(row, 1, rank * FUROR_INTELLECT_PER_RANK)
+        spells.rows[spell_id] = tuple(row)
+    row = list(spells.rows[SHADOWFORM])
+    set_points(row, 1, SHADOWFORM_SHADOW_DAMAGE)
+    spells.rows[SHADOWFORM] = tuple(row)
+    for rank, spell_id in enumerate(IMPROVED_SHADOWFORM, 1):
+        row = list(spells.rows[spell_id])
+        row[FIELDS['Stances']] = 1 << (FORM_SHADOW - 1)
+        row[EFFECT_FIELDS['Effect'][0] + 2] = SPELL_EFFECT_APPLY_AURA
+        row[EFFECT_FIELDS['Aura'][0] + 2] = SPELL_AURA_MOD_DAMAGE_PERCENT_DONE
+        row[EFFECT_FIELDS['MiscValue'][0] + 2] = MAGIC_SCHOOLS
+        row[EFFECT_FIELDS['TargetA'][0] + 2] = TARGET_UNIT_CASTER
+        set_points(row, 2, rank * IMPROVED_SHADOWFORM_SPELL_DAMAGE_PER_RANK)
+        row[DESCRIPTION] = spells.add_string(
+            'While in Shadowform, increases the damage of all your spells by $s3%, your Fade ability has a $s1% chance '
+            'to remove all movement impairing effects, and casting or channeling time lost when damaged is reduced by '
+            '$s2% when casting any Shadow spell.')
+        spells.rows[spell_id] = tuple(row)
+    row = list(spells.rows[MOONKIN_FORM])
+    text = spells.string(row[DESCRIPTION])
+    assert 'armor contribution from items' in text
+    row[DESCRIPTION] = spells.add_string(text.replace('armor contribution from items',
+                                                      'armor contribution from cloth and leather items'))
+    spells.rows[MOONKIN_FORM] = tuple(row)
+
+
 # Class buffs last 30 min (buff_durations): SpellDuration.dbc's 30 min, the shortest and longest they may last
 # before, the longest cooldown, the effects (an aura, on the caster or a party or raid) and targets (the caster or
 # friends) that make one, and the spells that would pass but are no buffs (Feign Death, Lesser Invisibility, a QA
@@ -2258,6 +2308,7 @@ def main():
     forms = physical_forms(spells)
     rune_usability(spells)
     hero_tuning(spells)
+    caster_forms(spells)
     point_blank(spells)
     lava_lash_any_weapon(spells)
     mounts = clear_mount_flying_areas(spells)

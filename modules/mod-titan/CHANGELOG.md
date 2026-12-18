@@ -2,6 +2,15 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-18: Moonkin Form and Furor toned down, Shadowform buffed
+
+- **Moonkin Form** now raises the armor of your cloth and leather only (370%, unchanged). Mail and plate keep their
+  normal armor in the form, as in Bear and Dire Bear Form.
+- **Furor** gives 1% Intellect per rank in Moonkin Form, 5% at 5/5 (was 2% per rank, 10%).
+- **Shadowform** increases your Shadow damage by 20% (was 15%).
+- **Improved Shadowform** now also increases the damage of all your spells by 4% per rank (8% at 2/2) while you are
+  in Shadowform, and works only in Shadowform. The Wildcard offers it only to Heroes who know Shadowform.
+
 ## 2026-12-17: Howling North reworked, Festering Host feasts pay more
 
 - **Howling North no longer starves you of runes.** Howling Blast now gives back the Unholy rune it spent, and
