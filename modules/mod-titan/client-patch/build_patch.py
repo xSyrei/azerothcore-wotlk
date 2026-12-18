@@ -12,8 +12,9 @@
 
 Everything in patch-4/5/6 sits at Emberforge's own paths, so which archive outranks which never matters for them,
 except the edited map tiles in patch-6 (maps/, build_northshire_yard.py), which replace the client's own: patch-6
-outranks the client's patch-3. An archive is only rewritten when its bytes change, so an update leaves the others alone (git and the launcher both
-compare the file).
+outranks the client's patch-3. Seething Grotto's map (maps/World/Maps/SeethingGrotto/, build_seething_grotto.py) is
+new. An archive is only rewritten when its bytes change, so an update leaves the others alone (git and the launcher
+both compare the file).
 
 What goes in:
 
@@ -255,8 +256,9 @@ def main():
                     raise ValueError(f'sounds/{name}.wav: size does not match its RIFF header (damaged?)')
                 effects.append((f'{patch_spells.SOUNDS_DIR}\\{name}.wav', data))
 
-        # Edited map tiles (build_northshire_yard.py: the Northshire drill yard), at their client paths.
-        for tile in sorted((HERE / 'maps').rglob('*.adt')):
+        # Edited map tiles (the Northshire drill yard) and Seething Grotto's map (build_seething_grotto.py: tiles,
+        # WDT, WDL), at their client paths.
+        for tile in sorted(f for f in (HERE / 'maps').rglob('*') if f.suffix.lower() in ('.adt', '.wdt', '.wdl')):
             models.append(('\\'.join(tile.relative_to(HERE / 'maps').parts), tile.read_bytes()))
 
         # Our NPCs' baked skins (bake_npc.py)

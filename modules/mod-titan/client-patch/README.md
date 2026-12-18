@@ -567,6 +567,41 @@ is even and 0, 1, 0 where odd (vPos). The wave maps are a wind sea, as ocean ren
 spectrum travelling downwind at deep water's speeds, choppy, so crests come sharp and troughs broad; round noise blobs
 read as anything but water), and their second coordinates cross the first (floats 4-7, the angles, were all 0).
 
+## Seething Grotto (map 725)
+
+`build_seething_grotto.py` makes a map of its own from eastern Elwynn Forest: Azeroth's tiles 33-35 x 48-50 (Stone
+Cairn Lake, Eastvale Logging Camp, the Tower of Azora, Brackwell Pumpkin Patch, Ridgepoint Tower, the river down to
+the Duskwood and Redridge borders) copied under the same X_Y as `World\Maps\SeethingGrotto\SeethingGrotto_X_Y.adt`,
+with a WDT listing them and a WDL holding only their far-off ground. It writes `maps/World/Maps/SeethingGrotto/`,
+which `build_patch.py` packs into patch-6. The originals are fetched from the client's MPQs on the CDN into
+`.cache/azeroth/` (gitignored) the first time. `adt.py` reads and writes the tiles (packed again unchanged, a tile
+comes out byte for byte the same).
+
+East of Ridgepoint Tower, where the ground runs flat up to the rocky knoll of Three Corners, it builds a small
+deserted hollow, badly withered, for a raid's entrance:
+- **Ground:** inside a ragged circle (full to 62 yards from its middle, gone by 120, the edge pushed about by noise)
+  Elwynn's grass gives way to Eastern Plaguelands' dead grass with patches of Deadwind Pass's dirt. Rock stays rock.
+  A dirt track runs to the gate, and the ground cracks green near it (Felwood's GreenCracks). Vertex shading darkens
+  it brown-grey, sickly green by the gate. The grass clutter and baked shadows go. A chunk takes 4 textures at most,
+  so where the blight's two would make 5 or 6, the weakest goes to a kept texture of its kind (grass to grass, dirt to
+  dirt).
+- **The gate:** the Blasted Lands' broken gate arch on its two pillars, at the knoll's west foot, facing west, with
+  an instance portal's green swirl in it and broken walls running into the rock either side, on ground levelled for
+  it (20 yards round, blended out to 36). A green fog and slime pools sit by it.
+- **About it:** Elwynn's living trees in the blight turn to dead ones where they stood (Deadwind Pass, Blasted Lands,
+  Stranglethorn and Duskwood's), its bushes thin out and its butterflies and birds go. More dead trees, stumps and
+  fallen logs are scattered clear of the track. There is a ruined cottage with its chimney and a hanging tree, six
+  graves and a monument, standing stones along the track, bones round the gate, skeletons along the track and a
+  long-dead cow. The deserted camp already there (crates, barrels, a chair, a lantern, a sword) stays.
+
+Every random choice is seeded, so a rebuild gives the same tiles. The zone is "Seething Grotto" (AreaTable 4988,
+`patch_areas.py`) and the hollow is "The Withering" (4989, Deadwind Pass's ambience and music). Map.dbc's row and
+two lights come from `hd/make_atmosphere.py` (patch-enUS-8): Elwynn's sky over the whole map and Deadwind Pass's over
+the hollow. The server's side is `titan_seething_grotto.sql` (map_dbc, areatable_dbc, `.tele SeethingGrotto`), plus
+maps, vmaps and mmaps extracted for map 725 from a client with the patch. Noggit opens the map once the client has
+the Map.dbc row. Hand edits made there replace this script's output: keep them in `maps/` and stop running the
+script, as was done with the Northshire tile. Not done: a minimap (md5translate), so the minimap is blank there.
+
 ## Atmosphere and water light (patch-enUS-8.MPQ)
 
 `hd/make_atmosphere.py` rewrites the client's lighting tables (every zone, every hour):
@@ -575,6 +610,8 @@ read as anything but water), and their second coordinates cross the first (float
   `icons/ui/FirepitBackground.png`, and a Light for the whole map (position 0) with its own LightParams (from
   Trial of the Champion's 836, no skybox): warm ambient and diffuse light, an ember fog from near, a red sky. The
   server's side: `titan_firepit.sql` and the `ac-firepit-map` service (the README's **The Firepit**).
+- Seething Grotto's map (725): its Map.dbc row (Azeroth's, under its own Directory and name) and two Lights, Elwynn's
+  sky over the whole map and Deadwind Pass's over the withered raid entrance (the README's **Seething Grotto**).
 - **Atmosphere**: outdoor fog (LightFloatBand band 0, longer than 83 yards) ends at 72% of its distance and starts
   0.15 sooner (band 1), so the distance hazes into each zone's fog and sky colour. Indoors keep theirs.
 - **Water opacity**: LightParams' shallow water opacity times 0.95 (lakes and oceans; at 0.7 a pale canal floor shone

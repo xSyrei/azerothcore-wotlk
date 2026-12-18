@@ -22,6 +22,10 @@ holds up to 16 (time of day, value) keys.
 - The Firepit Depths (DEPTHS_MAP): Trial of the Crusader's (649: its Directory, so its lower ring, where the run goes
   on after wave 105) as a dungeon with the Firepit's difficulties and loading screen, under an icy blue light of
   its own.
+- Seething Grotto (build_seething_grotto.py's MAP_ID): eastern Elwynn as a map of its own (Map.dbc: Azeroth's row
+  under the map's Directory and name, its zone the map's area), under Elwynn's sky (a map-wide Light with the
+  default Light's params) and, over the withered raid entrance, Deadwind Pass's (a Light there with Deadwind Pass's
+  params). The server's copy: titan_seething_grotto.sql.
 
 Usage: python3 make_atmosphere.py <dir with original DBCs (Light, LightParams, LightIntBand, LightFloatBand)>
 """
@@ -34,6 +38,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import make_mpq  # noqa: E402
 import patch_heroic_dungeons  # noqa: E402
+import build_seething_grotto as grotto  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'models'))
 import blp  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -244,6 +249,36 @@ def firepit_light(light_data, params_data, int_data, float_data, map_id=FIREPIT_
             appended(bytes(ints.data), int_rows), appended(bytes(floats.data), float_rows), new_params)
 
 
+def grotto_lights(light_data):
+    """Seething Grotto's lights: Elwynn's sky over the whole map, Deadwind Pass's over the raid entrance."""
+    light = Dbc.__new__(Dbc)
+    light.data = bytearray(light_data)
+    light.count, light.fields, light.size, _ = struct.unpack_from('<4I', light.data, 4)
+    next_id = max(struct.unpack_from('<I', light.data, o)[0] for o in light.rows()) + 1
+    wx, wy = grotto.world(*grotto.CENTER)
+    wz = 55.0
+    near, far = grotto.SITE_LIGHT_REACH
+    rows = [
+        struct.pack('<2I5f8I', next_id, grotto.MAP_ID, 0.0, 0.0, 0.0, 0.0, 0.0, *grotto.MAP_LIGHT_PARAMS, 0, 0, 0),
+        struct.pack('<2I5f8I', next_id + 1, grotto.MAP_ID, (17066.666 - wy) * 36, wz * 36, (17066.666 - wx) * 36,
+                    near * 36, far * 36, *grotto.SITE_LIGHT_PARAMS, 0, 0, 0),
+    ]
+    return appended(bytes(light.data), rows), next_id
+
+
+def grotto_map(maps):
+    """Map.dbc with Seething Grotto's row: Azeroth's (map 0) under its own Directory and name."""
+    assert all(r[0] != grotto.MAP_ID for r in rows_of(maps))
+    original = next(r for r in rows_of(maps) if r[0] == 0)
+    raw = struct.unpack_from('<66f', maps, 20 + rows_of(maps).index(original) * struct.unpack_from('<I', maps, 12)[0])
+    row = list(original)
+    row[0], row[1], row[5], row[22] = grotto.MAP_ID, 'dir', 'name', grotto.ZONE_AREA
+    for i in range(23, 57):             # no description
+        row[i] = 0 if i not in (39, 56) else original[i]
+    row[58], row[60], row[61] = raw[58], raw[60], raw[61]
+    return with_strings(maps, [row], {'dir': grotto.MAP_DIR, 'name': grotto.MAP_NAME})
+
+
 def with_strings(data, rows, strings):
     """A DBC with rows added and strings put at the end of its string block (the rows' placeholders {name} are the
     strings' offsets)."""
@@ -302,6 +337,7 @@ def firepit_map(source):
     depths[57] = screen_id
     depths[58], depths[60], depths[61] = raw[58], raw[60], raw[61]
     maps = with_strings(maps, [depths], {'name': DEPTHS_NAME})
+    maps = grotto_map(maps)
 
     difficulties = Path(source, 'MapDifficulty.dbc').read_bytes()
     next_id = max(r[0] for r in rows_of(difficulties)) + 1
@@ -344,6 +380,7 @@ def main():
                                                          light_params(source), int_bands(source), floats)
     light, params, ints, floats, depths = firepit_light(light, params, ints, floats, DEPTHS_MAP, DEPTHS_COLOURS,
                                                         (DEPTHS_FOG_END, DEPTHS_FOG_START))
+    light, grotto_light = grotto_lights(light)
     maps, difficulties, screens, screen_id, files = firepit_map(source)
     entries = [
         ('DBFilesClient\\Map.dbc', maps),
@@ -356,7 +393,8 @@ def main():
         ('DBFilesClient\\LightIntBand.dbc', ints),
     ]
     print(f'The Firepit: map {FIREPIT_MAP}, LightParams {firepit}, loading screen {screen_id}; the Depths: map '
-          f'{DEPTHS_MAP}, LightParams {depths}')
+          f'{DEPTHS_MAP}, LightParams {depths}; {grotto.MAP_NAME}: map {grotto.MAP_ID}, Lights {grotto_light} and '
+          f'{grotto_light + 1}')
     OUT.write_bytes(make_mpq.build(entries))
     print(f'Wrote {OUT} (fog pulled in for {fogs} outdoor lights, {OUT.stat().st_size / 2 ** 20:.1f} MB)')
 
