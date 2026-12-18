@@ -85,11 +85,13 @@ BLOOM = 0.16                        # half-size of the bloom on each shoulder bl
 FADE_IN, FADE_OUT = 0.35, 0.40      # a tendril's opacity: in over its first share, out over its last
 BONE = False                        # the core a chain of vertebrae (bone_strip), not flowing light
 STYLE = 'strands'                   # the light's look: 'strands' (flowing light) or 'radiant' (blades of light)
-HALO = None                         # (radius, ms per turn, alpha, center): a runic ring turning behind the head
+HALOS = ()                          # (radius, ms per turn (negative: the other way), alpha, center): runic rings
+VANE = 'leaf'                       # a tendril's outline: 'leaf' (widest a third out) or 'blade' (to a point)
+TIP_STARS = None                    # (size, (ms, ms), alpha): a twinkling star near each main tendril's tip
 RAY_CENTER = None                   # where the rays fan from (None: the middle of the back)
 SAMPLES = 16                        # keys per loop of a motion
 
-CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T, HALO_T = range(7)
+CORE_T, GLOW_T, ROOT_T, PULSE_T, RAY_T, SPARK_T, HALO_T, STAR_T = range(8)
 
 # The Blazing Champion's Wings (the Firepit's wave 105): the same wings ablaze. Five longer, broader tongues of
 # flame a side, licking fast and restless (a quick ripple, a deeper wave), their fire racing out along them and
@@ -190,10 +192,9 @@ def rig():
         sparks.append(len(bones))
         bones.append({'parent': 0, 'pivot': (0.0, 0.0, 0.0),
                       'motion': ('move', period, lambda t: (-0.12 * t, 0.0, -SPARK_FALL * t))})
-    if HALO:
-        _, period, _, center = HALO
+    for n, (_, period, _, center) in enumerate(HALOS):
         way = 1 if period > 0 else -1
-        bones.append({'parent': 0, 'pivot': center,
+        bones.append({'parent': 0, 'pivot': center, 'halo': n,
                       'motion': ('rot', abs(period), lambda t, w=way: ((1.0, 0.0, 0.0), w * 2 * math.pi * t))})
     return bones, chains, rays, sparks
 
@@ -205,6 +206,11 @@ def spark_alpha(t):
 
 def glow_alpha(t):
     return GLOW_LOW + (1 - GLOW_LOW) * (0.5 + 0.5 * math.sin(2 * math.pi * t))
+
+
+def star_alpha(t):
+    """A tip star's twinkle: a quick flare, then a long low shimmer."""
+    return 0.35 + 0.65 * math.exp(-((t - 0.25) / 0.09) ** 2) + 0.1 * math.sin(6 * math.pi * t)
 
 
 def ray_alpha(t):
@@ -281,7 +287,11 @@ def geometry():
                 points, sideways = path(side, angle, length, bend, phase, rise)
                 ts = [i / STEPS for i in range(STEPS + 1)]
                 # A feather's vane: narrow at the quill, widest a third of the way out, to a point at the tip.
-                core_w = [width * (0.35 + 0.65 * math.sin(math.pi * min(1.0, 0.25 + t))) * (1.0 - 0.6 * t ** 2) for t in ts]  # thick, thinning as it trails out
+                if VANE == 'blade':                             # a sword's: swelling to a third out, then to a point
+                    core_w = [width * (0.30 + 0.70 * min(1.0, t / 0.3) ** 0.7) * (1.0 - t) ** 0.75 for t in ts]
+                else:                                           # thick, thinning as it trails out
+                    core_w = [width * (0.35 + 0.65 * math.sin(math.pi * min(1.0, 0.25 + t))) * (1.0 - 0.6 * t ** 2)
+                              for t in ts]
                 glow_w = [w * 2.6 + 0.06 for w in core_w]
                 backward = [(1.0, 0.0, 0.0)] * len(points)       # across the wing's plane (seen from the side)
 
@@ -350,14 +360,36 @@ def geometry():
                          for sa, sb in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
                 add(b, verts, QUAD_UVS, QUAD_TRIS, [[(bone, 1.0)]] * 4)
 
-    # The halo: a ring card facing back behind the head, turning on its bone (the last).
-    if HALO:
-        radius, _, alpha, (hx, hy, hz) = HALO
-        b = batch(('halo',), texture=HALO_T, alpha=alpha, scroll=None, pulse=(GLOW_MS, glow_alpha))
+    # The halos: ring cards facing back behind the head, each turning on its bone, a hair apart.
+    halo_bones = {bone['halo']: n for n, bone in enumerate(bones) if 'halo' in bone}
+    for n, (radius, _, alpha, (hx, hy, hz)) in enumerate(HALOS):
+        b = batch(('halo', n), texture=HALO_T, alpha=alpha, scroll=None, pulse=(GLOW_MS, glow_alpha))
+        hx -= 0.01 * n
         add(b, [(hx, hy + radius, hz - radius), (hx, hy - radius, hz - radius), (hx, hy + radius, hz + radius),
-                (hx, hy - radius, hz + radius)], QUAD_UVS, QUAD_TRIS, [[(len(bones) - 1, 1.0)]] * 4)
+                (hx, hy - radius, hz + radius)], QUAD_UVS, QUAD_TRIS, [[(halo_bones[n], 1.0)]] * 4)
 
-    order = ([('ray', r) for r in rays] + [('halo',), ('root',)] + order + [('spark', s) for s in sparks])
+    # Stars: a glint near each main tendril's tip (crossed cards, facing back and the side), riding its last joints,
+    # every other tendril's on the other beat.
+    if TIP_STARS:
+        size, beats, alpha = TIP_STARS
+        for side in (1, -1):
+            for k, tendril in enumerate(TENDRILS):
+                angle, length, bend, _, phase, rise = tendril
+                points, _ = path(side, angle, length, bend, phase, rise)
+                share = 0.86
+                p = points[round(share * STEPS)]
+                ms = beats[k % 2]
+                b = batch(('star', ms), texture=STAR_T, alpha=alpha, scroll=None,
+                          pulse=(ms, lambda t, k=k: star_alpha(t)))
+                h = size * (1.15 - 0.08 * k)
+                skin = chain_skin(chains[(side, k)], share)
+                for a_ in ((0, 1, 0), (1, 0, 0)):
+                    verts = [(p[0] + sa * a_[0] * h, p[1] + sa * a_[1] * h, p[2] + sb * h)
+                             for sa, sb in ((-1, -1), (1, -1), (-1, 1), (1, 1))]
+                    add(b, verts, QUAD_UVS, QUAD_TRIS, [skin] * 4)
+
+    order = ([('ray', r) for r in rays] + [('halo', n) for n in range(len(HALOS))] + [('root',)] + order
+             + [('spark', s) for s in sparks] + sorted(key for key in batches if key[0] == 'star'))
     return bones, [batches[key] for key in order if key in batches]
 
 
@@ -464,7 +496,7 @@ def radiant_strip(colors, barbs=5):
     rim = np.exp(-((au - 0.80) / 0.04) ** 2)
     light = _source('strands.png', size_u, size_v, 2)
     alpha = np.clip(blade * (0.28 + 0.55 * barb * (1.1 - au) + 0.25 * light) + shaft + rim * 0.75, 0, 1)
-    white = np.clip(shaft * 1.2 + barb * np.exp(-(au / 0.35) ** 2) * 0.8 + rim * 0.15, 0, 1)
+    white = np.clip(shaft * 1.2 + barb * np.exp(-(au / 0.35) ** 2) * 0.8 + blade * (1 - au) ** 1.5 * 0.55, 0, 1)
     return _colored(alpha, white[..., None], colors)
 
 
@@ -514,6 +546,24 @@ def halo_ring(colors):
     return _colored(alpha, white[..., None], colors)
 
 
+def star_glint(colors):
+    """A tip star: a white-hot point, a long four-pointed glint (the upright arms longest) and a fainter diagonal
+    cross, in a soft glow."""
+    n = 128
+    yy, xx = np.mgrid[0:n, 0:n]
+    dx, dy = (xx - (n - 1) / 2) / (n / 2), (yy - (n - 1) / 2) / (n / 2)
+    d = np.hypot(dx, dy)
+    arm = lambda a, b, w, l: np.exp(-np.abs(a) / w) * np.clip(1 - np.abs(b) / l, 0, 1) ** 2      # noqa: E731
+    cross = np.maximum(arm(dx, dy, 0.025, 1.0), arm(dy, dx, 0.025, 0.75))
+    u, v = (dx + dy) / math.sqrt(2), (dx - dy) / math.sqrt(2)
+    diag = np.maximum(arm(u, v, 0.02, 0.4), arm(v, u, 0.02, 0.4)) * 0.6
+    core = np.exp(-(d / 0.08) ** 2)
+    glow = np.exp(-(d / 0.3) ** 2) * 0.35
+    alpha = np.clip(cross + diag + core + glow, 0, 1) * (d < 1)
+    white = np.clip(core * 1.2 + cross * 0.7 + diag * 0.4, 0, 1)
+    return _colored(alpha, white[..., None], colors)
+
+
 def textures(colors=(CORE, EDGE)):
     """The images; colors: the heart's and the glow's (red, green, blue, 0 to 1)."""
     # Core: the strands' flowing light (or bone's vertebrae); glow: the energy web's veins around it.
@@ -557,8 +607,8 @@ def textures(colors=(CORE, EDGE)):
              + np.exp(-np.abs(dy) / 0.05) * np.exp(-np.abs(dx) / 0.5))
     alpha = np.clip(np.exp(-(d / 0.3) ** 2) + glint * 0.6, 0, 1) * (d < 1)
     made.append(_colored(alpha, np.clip(np.exp(-(d / 0.15) ** 2) + glint * 0.4, 0, 1)[..., None], colors))
-    if HALO:
-        made.append(halo_ring(colors))
+    if HALOS or TIP_STARS:
+        made += [halo_ring(colors), star_glint(colors)]
     return made
 
 
@@ -715,18 +765,19 @@ PROFILES['elysian'] = {
         (78, 2.25, 62, 0.34, 2.2, 0.32),
         (40, 3.20, 30, 0.52, 0.9, 0.10),        # the great wings: long blades straight out
         (32, 2.95, 28, 0.44, 3.0, 0.02),
-        (-6, 2.10, 26, 0.40, 1.6, -0.22),       # the lower wings: drooping toward the knees
-        (-14, 1.80, 24, 0.34, 2.7, -0.30),
+        (-2, 2.10, 26, 0.40, 1.6, -0.20),       # the lower wings: drooping toward the knees
+        (-20, 1.75, 24, 0.34, 2.7, -0.32),
     ],
-    'WISP': {'angle': -4, 'bend': 5, 'length': 0.80, 'width': 0.42, 'phase': 1.7},
+    'WISP': {'angle': -5, 'bend': 6, 'length': 0.78, 'width': 0.22, 'phase': 1.7},
     'BEND_LATE': 0.8, 'SWEEP_BACK': 0.26, 'WAVE': 0.06,
     'RIPPLE_MS': 4400, 'RIPPLE': (1.5, 2.0, 2.5, 3.0, 3.5, 4.0), 'RIPPLE_LAG': 0.7, 'FLUTTER': 0.5, 'TRAIL': 1.5,
     'BREATH_MS': 5200, 'BREATH': 6.0, 'GLOW_MS': 2600, 'GLOW_LOW': 0.65, 'CORE_FLOW': -1.0, 'GLOW_FLOW': -0.45,
     'PULSES': True, 'PULSE_FLOW': -0.9, 'PULSE_SPACING': 2.2,
     'RAYS': ((14, 26000, 0.30, 4), (10, -34000, 0.22, 9)), 'RAY_CENTER': (-0.46, 0.0, 0.62),
-    'HALO': (0.62, 40000, 1.0, (-0.46, 0.0, 0.62)),
-    'SPARK_GROUPS': ((16, 3400, 5), (16, 4300, 12), (14, 5200, 8)), 'SPARK_FALL': 1.2, 'SPARK_SIZE': 0.055,
-    'BLOOM': 0.22, 'FADE_IN': 0.22, 'FADE_OUT': 0.30, 'STYLE': 'radiant',
+    'HALOS': ((0.74, 40000, 1.0, (-0.46, 0.0, 0.62)), (0.50, -28000, 0.8, (-0.46, 0.0, 0.62))),
+    'VANE': 'blade', 'TIP_STARS': (0.30, (2300, 3100), 1.0),
+    'SPARK_GROUPS': ((16, 3400, 5), (16, 4300, 12), (14, 5200, 8)), 'SPARK_FALL': -1.4, 'SPARK_SIZE': 0.055,
+    'BLOOM': 0.12, 'FADE_IN': 0.22, 'FADE_OUT': 0.30, 'STYLE': 'radiant',
 }
 
 

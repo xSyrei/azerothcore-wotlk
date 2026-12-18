@@ -317,7 +317,7 @@ EFFECTS = {
     # Wings of the Elysian: a seraph's six wings of radiant light (angel_wings.py's 'elysian': three tiers a side,
     # blades of light with chevron barbs, a runic halo turning behind the head), a white heart, a gold glow.
     'ElysianWings': {'model': 'Elysian_Wings', 'effect': 8962, 'shape': 'wings', 'textures': (),
-                     'options': {'core': (1.0, 0.98, 0.90), 'edge': (1.0, 0.78, 0.30), 'profile': 'elysian'}},
+                     'options': {'core': (1.0, 0.98, 0.92), 'edge': (1.0, 0.68, 0.14), 'profile': 'elysian'}},
     # Cinderstorm (Wildfire Run): a whirlwind of fire about the body (the base slot, Z up): flame wisps circling at
     # three heights one way, thin tongues the other, sparks climbing through them.
     'Cinderstorm': {'model': 'FP_Cinderstorm', 'effect': 8960, 'shape': 'mist',

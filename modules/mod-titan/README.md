@@ -2364,12 +2364,13 @@ wings away as those do.
 The **Wings of the Elysian** (spell 94736, effect 8962, visual 17173, kit 16123, icon Spell_Emberforge_ElysianWings,
 item 910044, `Spells\Emberforge\Elysian_Wings.m2`) are a seraph's: six wings of light a side in three tiers
 (`angel_wings.py`'s `elysian` profile), two arching up over the head, two great blades straight out, two drooping
-toward the knees. Its light is its own (`STYLE = 'radiant'`): each tendril a hard-edged blade, a white-hot shaft down
-its middle, chevrons of light swept back off it like a feather's barbs flowing outward, a bright rim along either
-edge (`radiant_strip`), in a glittering gold haze (`glitter_strip`); comets of light race out along them. Behind
-the head a runic halo turns slowly (`HALO`, `halo_ring`: two rings, runic marks, twelve diamonds) inside two
-counter-turning fans of rays (`RAY_CENTER`), and motes of gold drift down. A slow, stately beat; white at the heart,
-gold at the edge. For now only the GM item teaches them; they fold the other wings away as those do.
+toward the knees, each shaped like a sword to a fine point (`VANE = 'blade'`). Its light is its own
+(`STYLE = 'radiant'`): each blade white at its heart and gold at its edge, a white-hot shaft down its middle, chevrons
+of light swept back off it like a feather's barbs flowing outward, a bright rim along either edge (`radiant_strip`),
+in a glittering gold haze (`glitter_strip`); comets of light race out along them and a star twinkles near every tip
+(`TIP_STARS`, `star_glint`). Behind the head two runic halos turn against each other (`HALOS`, `halo_ring`: rings,
+runic marks, twelve diamonds) inside two counter-turning fans of rays (`RAY_CENTER`), and motes of gold rise. A
+slow, stately beat. For now only the GM item teaches them; they fold the other wings away as those do.
 
 ### The Firepit's cosmetics
 Rewards of Firepit achievements (`REWARDS`, `src/firepit_achievements.cpp`), toggles in the General tab as the wings
