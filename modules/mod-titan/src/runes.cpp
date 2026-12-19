@@ -3033,13 +3033,13 @@ namespace
     constexpr uint8 WRAITHS_MOST = 5, HOWLING_WRAITHS = 3;
     constexpr float ROTTING_PLAGUE_TICK = 0.22f;
     constexpr float WRAITH_POWER = 0.69f, WRAITH_RICOCHET = 0.25f, WRAITH_RICOCHET_RANGE = 15.0f;
-    // The rework (tools/sim/runes/deathcaller.py): the rune's Death Knight kit ran on attack power a ranged Hero
-    // lacks (82 damage a second on the controlled test's spell power sheet). While it is bound, spell power drives
-    // the kit: their Death Coil, Icy Touch, Howling Blast and diseases take DEATHCALLER_AP_PER_SP attack power a point
-    // of spell power (where that is more than their own). Each disease tick gives DISEASE_RAGE (Runic Power is Rage, in tenths); a Death Coil readies
-    // a spent rune as a Death rune DEATH_RUNE_CHANCE% of the time; a hurled Wraith strikes for WRAITH_COIL_SHARE of
-    // the Death Coil hurling it (the options' spell power shares are of the Wraith's measure: its strike over
-    // WRAITH_POWER).
+    // The rework (tools/sim/runes/deathcaller.py): the rune's Death Knight kit ran on attack power a ranged Hero lacks
+    // (82 damage a second on the controlled test's spell power sheet). While it is bound, spell power drives the kit:
+    // their Death Coil, Icy Touch, Howling Blast and diseases take DEATHCALLER_AP_PER_SP attack power a point of spell
+    // power (where that is more than their own). Each disease tick gives DISEASE_RAGE (Runic Power is Rage, in tenths);
+    // a Death Coil readies a spent rune as a Death rune DEATH_RUNE_CHANCE% of the time; a hurled Wraith strikes for
+    // WRAITH_COIL_SHARE of the Death Coil hurling it (the options' spell power shares are of the Wraith's measure: its
+    // strike over WRAITH_POWER).
     constexpr float DEATHCALLER_AP_PER_SP = 3.5f, WRAITH_COIL_SHARE = 0.5f, DEATHCALLER_CRIT = 1.5f;
     constexpr int32 DISEASE_RAGE = 50;
     constexpr uint32 DEATH_RUNE_CHANCE = 30;
@@ -3086,12 +3086,12 @@ namespace
     constexpr uint32 STORM_FIRST_TICK_MS = 1200;    // a Hurricane tick this soon after the cast is its first
     // Its options: Moonthorn (Moonfire 3), Swarming Thorns (Insect Swarm 2 on the enemy it was cast on), Into the
     // Thicket (the first tick 2 in each enemy it pulls), Overgrowth (a Thorn past an enemy's 5 roots in the nearest
-    // enemy within 10 yards with room), Rebounding Briars (a tick tearing 3 or more leaves 1); Raging Storm (30% more), Gale of Thorns (Hurricane's own ticks 80%
-    // more on enemies with Thorns), Gathering Storm (each tick 5% more than the last), Cyclone of Thorns (50% of a
-    // tick's to one other enemy within 10 yards), Barbed Gale (the first tick tears them twice); Festering Thorns (10%
-    // more of their Nature damage taken, 8 sec), Lingering Barbs (40% again over 6 sec), Lunar Thorns (40% more from an
-    // enemy with their Moonfire), Bursting Bramble (every 15th torn: 30% to every enemy within 10 yards), Nature's Fury
-    // (1% Nature damage a Thorn torn, 10% at most, 10 sec).
+    // enemy within 10 yards with room), Rebounding Briars (a tick tearing 3 or more leaves 1); Raging Storm (30% more),
+    // Gale of Thorns (Hurricane's own ticks 80% more on enemies with Thorns), Gathering Storm (each tick 5% more than
+    // the last), Cyclone of Thorns (50% of a tick's to one other enemy within 10 yards), Barbed Gale (the first tick
+    // tears them twice); Festering Thorns (10% more of their Nature damage taken, 8 sec), Lingering Barbs (40% again
+    // over 6 sec), Lunar Thorns (40% more from an enemy with their Moonfire), Bursting Bramble (every 15th torn: 30% to
+    // every enemy within 10 yards), Nature's Fury (1% Nature damage a Thorn torn, 10% at most, 10 sec).
     constexpr uint8 MOONTHORN_THORNS = 3, SWARMING_THORNS = 2, THICKET_THORNS = 2;
     constexpr uint8 REBOUNDING_FROM = 3, REBOUNDING_LEFT = 1;
     constexpr float THORN_OVERGROWTH_RANGE = 10.0f;
@@ -3359,22 +3359,23 @@ namespace
     constexpr uint8 STORM_GROW_MOST = 5;
     constexpr std::size_t STORMS_MOST = 3;
     constexpr uint32 STORM_MS = 6000, GREATER_STORM_MS = 12000, STORM_EVERY_MS = 1000;
-    // Its options: Hurricane (5 at a time, Blade Dance's 10 sec), Gaze of the Tempest (Eye Beam's 20 sec),
-    // Twin Dance (Blade Dance spins a second one up at its target for 4 sec), Storm Chaser (a storm whirls to enemies
-    // within 20 yards; none about it: it follows the Hero), Eye of Chaos (Eye Beam: every storm up strikes at once and
-    // grows by 1); Raging Winds (30% more), Wide Gale (8 yards, the greater 10), Dancing Winds (Blade Dance within 8
-    // yards of a storm: the nearest strikes at once and lasts 2 sec longer), Searing Winds (40% of a strike again over
-    // 6 sec), Fel Surge (a Greater storm strikes and whirls twice a second for its first 4 sec); Fel Brand (8% more damage from the Hero for 3 sec on those struck), Eye in the Storm (a storm fading:
-    // 6 sec off Eye Beam), Dancing Tempest (a strike: 0.3 sec off Blade Dance), Fel Scar (a storm fading: 3% of attack
-    // power a different enemy it struck, to every enemy within 8 yards), Gathering Storm (grown full: 50%
-    // more).
+    // Its options: Hurricane (5 at a time, Blade Dance's 10 sec), Gaze of the Tempest (Eye Beam's 20 sec), Twin Dance
+    // (Blade Dance spins a second one up at its target for 4 sec), Storm Chaser (a storm whirls to enemies within 20
+    // yards; none about it: it follows the Hero), Eye of Chaos (Eye Beam: every storm up strikes at once and grows by
+    // 1); Raging Winds (30% more), Wide Gale (8 yards, the greater 10), Dancing Winds (Blade Dance within 8 yards of a
+    // storm: the nearest strikes at once and lasts 2 sec longer), Searing Winds (40% of a strike again over 6 sec), Fel
+    // Surge (a Greater storm strikes and whirls twice a second for its first 4 sec); Fel Brand (8% more damage from the
+    // Hero for 3 sec on those struck), Eye in the Storm (a storm fading: 6 sec off Eye Beam), Dancing Tempest (a
+    // strike: 0.3 sec off Blade Dance), Fel Scar (a storm fading: 3% of attack power a different enemy it struck, to
+    // every enemy within 8 yards), Gathering Storm (grown full: 50% more).
     constexpr std::size_t HURRICANE_STORMS = 5;
     constexpr uint32 HURRICANE_MS = 10000, GAZE_MS = 20000, TWIN_DANCE_MS = 4000, DANCING_WINDS_MS = 2000;
     constexpr uint32 FEL_SURGE_MS = 4000, FEL_SURGE_EVERY_MS = 500;
     constexpr uint8 EYE_OF_CHAOS_GROW = 1;
     constexpr int32 FEL_BRAND_MS = 3000, SEARING_WINDS_MS = 6000, EYE_IN_THE_STORM_MS = 6000, FEL_DANCING_TEMPEST_MS = 300;
     constexpr float RAGING_WINDS_MORE = 1.3f, FEL_WIDE_GALE_REACH = 8.0f, FEL_WIDE_GALE_GREATER_REACH = 10.0f;
-    constexpr float DANCING_WINDS_RANGE = 8.0f, STORM_CHASER_RANGE = 20.0f, SEARING_WINDS_SHARE = 0.4f, FEL_SCAR_AP = 0.03f, FEL_SCAR_RANGE = 8.0f;
+    constexpr float DANCING_WINDS_RANGE = 8.0f, STORM_CHASER_RANGE = 20.0f, SEARING_WINDS_SHARE = 0.4f;
+    constexpr float FEL_SCAR_AP = 0.03f, FEL_SCAR_RANGE = 8.0f;
     constexpr float GATHERING_MORE = 1.5f;
 
     // ---- The Rune of Arctic Ascension (84; .agents/plans/arctic-ascension): its spells (94610 on), its modifiers
@@ -3527,9 +3528,9 @@ namespace
     enum FieldModifier : uint8
     {
         MOD_FIELD_VIRULENT, MOD_FIELD_DESECRATION, MOD_FIELD_FESTERING, MOD_FIELD_UNENDING, MOD_FIELD_MASS_GRAVE,
-        MOD_FIELD_BOILING, MOD_FIELD_PESTILENT, MOD_FIELD_HEARTROT, MOD_FIELD_SEETHING, MOD_FIELD_BURSTING,
-        MOD_FIELD_DEATHS_ERUPTION, MOD_FIELD_ROTTING_BLADES, MOD_FIELD_PLAGUE_REAPER, MOD_FIELD_GRAVE_HUNGER,
-        MOD_FIELD_HORN,
+        MOD_FIELD_BOILING, MOD_FIELD_CHAIN_ERUPTION, MOD_FIELD_HEARTROT, MOD_FIELD_SEETHING, MOD_FIELD_BURSTING,
+        MOD_FIELD_LINGERING_ROT, MOD_FIELD_ROTTING_BLADES, MOD_FIELD_PLAGUE_BURST, MOD_FIELD_GRAVE_HUNGER,
+        MOD_FIELD_SHIFTING_GRAVE,
     };
 
     // The Plaguefield's tuning (72_Plaguefield.md; reworked: it had no choice in it, Death and Decay then Blood Boil
@@ -3538,7 +3539,7 @@ namespace
     // for each disease of the Hero's on them (Virulent Ground: 3 with both), 10 at most (ripe), shown on the enemy.
     // The rot deals 0.9% of attack power as Shadow a stack each second. Blood Boil erupts every enemy in the field,
     // Heart Strike the ones it strikes there: 5% of attack power a stack, 30% more ripe, and the Rot is spent (the
-    // part eruptions, Death's Eruption and Plague Reaper, leave it). Erupting early wastes it; waiting past ripe
+    // part eruptions, Chain Eruption's and Plague Burst's, leave it). Erupting early wastes it; waiting past ripe
     // wastes the growth.
     constexpr float FIELD_RADIUS = 10.0f, ROT_AP = 0.009f, FIELD_ERUPTION_AP = 0.05f, RIPE_MORE = 1.3f;
     constexpr uint8 ROT_MOST = 10;
@@ -3547,18 +3548,18 @@ namespace
     // Its options: Virulent Ground (Rot gathers as from a third disease on those with both), Desecration (8% more
     // damage from the Hero in it), Festering Ground (the rot 10% more every 5 sec the field has stood, 40% at most),
     // Unending Decay (Death and Decay's own damage for the field's 30 sec), Mass Grave (the rot 8% more for each other
-    // enemy in it, 32% at most); Boiling Ground (eruptions 40% more), Pestilent Eruption (Pestilence erupts it, twice
-    // as hard), Heartrot (Heart Strike's eruption 60% more), Seething Eruption (40% of an eruption again over 6 sec),
-    // Bursting Rot (an eruption deals 1.5 sec of the rot at once); Death's Eruption (Death Coil on an enemy in it
-    // erupts it at 16%), Rotting Blades (Heart Strike's eruption every enemy in it, 30% stronger), Plague Reaper
-    // (Scourge Strike erupts under its enemy at 50%), Grave Hunger (the rot 30% more below 35% health), Horn of Rot
-    // (Horn of Winter erupts it).
-    constexpr uint32 VIRULENT_ROT = 3;
+    // enemy in it, 32% at most); Boiling Ground (eruptions 40% more), Chain Eruption (an eruption on a ripe enemy
+    // erupts every other enemy within 5 yards of it at 50%), Heartrot (Heart Strike's eruption 60% more), Seething
+    // Eruption (40% of an eruption again over 6 sec), Bursting Rot (an eruption deals 1.5 sec of the rot at once);
+    // Lingering Rot (an eruption leaves 3 Rot), Rotting Blades (Heart Strike's eruption every enemy in it, 30%
+    // stronger), Plague Burst (Rot turning ripe erupts at 50%, not spent), Grave Hunger (the rot 30% more below 35%
+    // health), Shifting Grave (Death and Decay moving the field erupts the old one first).
+    constexpr uint32 VIRULENT_ROT = 3, LINGERING_ROT = 3;
     constexpr float FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
-    constexpr float MASS_GRAVE_PER = 0.08f, MASS_GRAVE_MOST = 0.32f, BOILING_MORE = 1.4f, PESTILENT_ERUPTION = 2.0f;
-    constexpr float HEARTROT_MORE = 1.6f, SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f, DEATHS_ERUPTION = 0.16f;
-    constexpr float ROTTING_BLADES_MORE = 1.3f, PLAGUE_REAPER_SHARE = 0.5f, GRAVE_HUNGER_MORE = 1.3f;
-    constexpr float GRAVE_HUNGER_BELOW = 35.0f;
+    constexpr float MASS_GRAVE_PER = 0.08f, MASS_GRAVE_MOST = 0.32f, BOILING_MORE = 1.4f, CHAIN_ERUPTION_SHARE = 0.5f;
+    constexpr float HEARTROT_MORE = 1.6f, SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f;
+    constexpr float ROTTING_BLADES_MORE = 1.3f, PLAGUE_BURST_SHARE = 0.5f, GRAVE_HUNGER_MORE = 1.3f;
+    constexpr float GRAVE_HUNGER_BELOW = 35.0f, CHAIN_ERUPTION_RANGE = 5.0f;
     constexpr uint32 FESTERING_EVERY_MS = 5000;
     constexpr int32 SEETHING_MS = 6000;
 
@@ -4911,11 +4912,7 @@ namespace
         if (rune == RUNE_PLAGUEFIELD)
             switch (modifier)
             {
-                case MOD_FIELD_PESTILENT: return { { SPELL_PESTILENCE } };
                 case MOD_FIELD_HEARTROT: case MOD_FIELD_ROTTING_BLADES: return { { SPELL_FIELD_HEART_STRIKE } };
-                case MOD_FIELD_DEATHS_ERUPTION: return { { SPELL_DEATH_COIL_DK } };
-                case MOD_FIELD_PLAGUE_REAPER: return { { SPELL_SCOURGE_STRIKE } };
-                case MOD_FIELD_HORN: return { { SPELL_HORN_OF_WINTER } };
                 default: return {};
             }
         if (rune == RUNE_TRUESHOT)
@@ -24805,8 +24802,9 @@ namespace
 
     // The rot erupting under enemies in the field (only: those given, if in it; none: every enemy in it): 5% of
     // attack power a stack of Rot on each (30% more ripe), the Shadow bonuses in it, share of it, the Rot spent (a
-    // part eruption, share under 1, leaves it); Boiling Ground, Seething Eruption, Bursting Rot.
-    void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {})
+    // part eruption, share under 1, leaves it; Lingering Rot: 3 left); Boiling Ground, Seething Eruption, Bursting
+    // Rot; Chain Eruption (not from a chained one): every other enemy within 5 yards of a ripe one after, at 50%.
+    void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {}, bool chained = false)
     {
         if (!FieldUp(player))
             return;
@@ -24817,6 +24815,9 @@ namespace
         float rotMore = RotMore(player, all.size());
         bool seething = HasFieldMarker(player, MOD_FIELD_SEETHING);
         bool bursting = HasFieldMarker(player, MOD_FIELD_BURSTING);
+        bool chain = !chained && HasFieldMarker(player, MOD_FIELD_CHAIN_ERUPTION);
+        uint32 left = HasFieldMarker(player, MOD_FIELD_LINGERING_ROT) ? LINGERING_ROT : 0;
+        std::vector<Unit*> ripe;
         for (Unit* enemy : enemies)
         {
             if (!Valid(player, enemy) || !InField(player, enemy))
@@ -24828,7 +24829,9 @@ namespace
                 * (rot >= ROT_MOST ? RIPE_MORE : 1.0f);
             float burst = bursting ? RotOn(player, enemy, rotMore) * BURSTING_ROT_SECONDS : 0.0f;
             if (share >= 1.0f)
-                SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, 0);
+                SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, std::min<uint32>(left, rot));
+            if (chain && rot >= ROT_MOST)
+                ripe.push_back(enemy);
             Strike(player, enemy, SPELL_FIELD_ERUPTION, amount);
             if (!enemy->IsAlive())
                 continue;
@@ -24838,6 +24841,19 @@ namespace
                 Strike(player, enemy, SPELL_FIELD_ROT, burst);
         }
         Trace(player, Acore::StringFormat("Plaguefield erupts at {:.0f}%", share * 100.0f));
+        // Chain Eruption: the enemies near the ripe ones, those this eruption did not already reach.
+        std::vector<Unit*> chainedTo;
+        for (Unit* center : ripe)
+        {
+            if (!center->IsInWorld() || !center->IsInMap(player))
+                continue;
+            for (Unit* enemy : EnemiesAround(player, center, CHAIN_ERUPTION_RANGE))
+                if (enemy != center && std::find(enemies.begin(), enemies.end(), enemy) == enemies.end()
+                    && std::find(chainedTo.begin(), chainedTo.end(), enemy) == chainedTo.end())
+                    chainedTo.push_back(enemy);
+        }
+        if (!chainedTo.empty())
+            FieldErupt(player, CHAIN_ERUPTION_SHARE, chainedTo, true);
     }
 
     // The field's second: every enemy in it catches the Hero's diseases it lacks, gathers Rot (the Rotting's stacks, a
@@ -24861,6 +24877,7 @@ namespace
         uint32 decay = HasFieldMarker(player, MOD_FIELD_UNENDING) ? KnownRank(player, SPELL_DEATH_AND_DECAY) : 0;
         SpellInfo const* decayInfo = decay && !player->GetDynObject(decay) ? sSpellMgr->GetSpellInfo(decay) : nullptr;
         bool desecration = HasFieldMarker(player, MOD_FIELD_DESECRATION);
+        bool burstRipe = HasFieldMarker(player, MOD_FIELD_PLAGUE_BURST);
         for (Unit* enemy : enemies)
         {
             for (uint32 disease : { SPELL_FROST_FEVER, SPELL_BLOOD_PLAGUE })
@@ -24868,8 +24885,14 @@ namespace
                     player->CastSpell(enemy, disease, true);
             uint8 diseases = DiseasesOn(player, enemy);
             uint32 gather = diseases == 2 && HasFieldMarker(player, MOD_FIELD_VIRULENT) ? VIRULENT_ROT : diseases;
-            SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING,
-                std::min<uint32>(ROT_MOST, RotStacks(player, enemy) + gather), FIELD_AURA_MS);
+            uint8 before = RotStacks(player, enemy);
+            SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, std::min<uint32>(ROT_MOST, before + gather),
+                FIELD_AURA_MS);
+            // Plague Burst: Rot just turned ripe erupts at 50%, not spent.
+            if (burstRipe && before < ROT_MOST && RotStacks(player, enemy) >= ROT_MOST)
+                FieldErupt(player, PLAGUE_BURST_SHARE, { enemy });
+            if (!enemy->IsAlive())
+                continue;
             if (desecration)
                 KeepAura(player, enemy, SPELL_FIELD_DESECRATION, FIELD_AURA_MS);
             float rot = RotOn(player, enemy, more);
@@ -24884,25 +24907,18 @@ namespace
     }
 
     // A spell of the Death Knight's with the Plaguefield (its first rank): Death and Decay lays the field (dest: its
-    // spot); Blood Boil erupts it, Pestilence (Pestilent Eruption, twice as hard) and Horn of Winter (Horn of Rot)
-    // too.
+    // spot; Shifting Grave: the old one erupts first); Blood Boil erupts it.
     void FieldCast(Player* player, uint32 first, WorldLocation const* dest)
     {
         switch (first)
         {
             case SPELL_DEATH_AND_DECAY:
+                if (HasFieldMarker(player, MOD_FIELD_SHIFTING_GRAVE))
+                    FieldErupt(player, 1.0f);
                 FieldLay(player, dest ? Position(*dest) : player->GetPosition());
                 break;
             case TankRunes::SPELL_BLOOD_BOIL:
                 FieldErupt(player, 1.0f);
-                break;
-            case SPELL_PESTILENCE:
-                if (HasFieldMarker(player, MOD_FIELD_PESTILENT))
-                    FieldErupt(player, PESTILENT_ERUPTION);
-                break;
-            case SPELL_HORN_OF_WINTER:
-                if (HasFieldMarker(player, MOD_FIELD_HORN))
-                    FieldErupt(player, 1.0f);
                 break;
             default:
                 break;
@@ -24911,36 +24927,18 @@ namespace
 
     // A strike of the Death Knight's landing in the Plaguefield (first: its first rank; erupted: Rotting Blades'
     // whole-field eruption already made by this Heart Strike): Heart Strike erupts the rot under the enemy (Heartrot
-    // 60% more; Rotting Blades: every enemy in the field, 30% stronger, once a cast); Scourge Strike under it at 50%
-    // (Plague Reaper); Death Coil the field at 16% (Death's Eruption).
+    // 60% more; Rotting Blades: every enemy in the field, 30% stronger, once a cast).
     void FieldHit(Player* player, Unit* target, uint32 first, bool& erupted)
     {
-        if (!InField(player, target))
+        if (first != SPELL_FIELD_HEART_STRIKE || !InField(player, target))
             return;
-        switch (first)
+        float share = HasFieldMarker(player, MOD_FIELD_HEARTROT) ? HEARTROT_MORE : 1.0f;
+        if (!HasFieldMarker(player, MOD_FIELD_ROTTING_BLADES))
+            FieldErupt(player, share, { target });
+        else if (!erupted)
         {
-            case SPELL_FIELD_HEART_STRIKE:
-            {
-                float share = HasFieldMarker(player, MOD_FIELD_HEARTROT) ? HEARTROT_MORE : 1.0f;
-                if (!HasFieldMarker(player, MOD_FIELD_ROTTING_BLADES))
-                    FieldErupt(player, share, { target });
-                else if (!erupted)
-                {
-                    erupted = true;
-                    FieldErupt(player, share * ROTTING_BLADES_MORE);
-                }
-                break;
-            }
-            case SPELL_SCOURGE_STRIKE:
-                if (HasFieldMarker(player, MOD_FIELD_PLAGUE_REAPER))
-                    FieldErupt(player, PLAGUE_REAPER_SHARE, { target });
-                break;
-            case SPELL_DEATH_COIL_DK:
-                if (HasFieldMarker(player, MOD_FIELD_DEATHS_ERUPTION))
-                    FieldErupt(player, DEATHS_ERUPTION);
-                break;
-            default:
-                break;
+            erupted = true;
+            FieldErupt(player, share * ROTTING_BLADES_MORE);
         }
     }
 
@@ -28432,8 +28430,8 @@ class spell_titan_rune_inferno_sermon : public SpellScript
     }
 };
 
-// The Plaguefield: Death and Decay lays the field; Blood Boil, Pestilence and Horn of Winter erupt it (cast); Heart
-// Strike, Scourge Strike and Death Coil in it (landed). Every rank.
+// The Plaguefield: Death and Decay lays the field; Blood Boil erupts it (cast); Heart Strike in it (landed). Every
+// rank.
 class spell_titan_rune_plaguefield : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_plaguefield);

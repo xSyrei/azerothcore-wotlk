@@ -4782,10 +4782,10 @@ WILD_MODIFIERS = [
                            ('Raging Winds', 'Wide Gale', 'Dancing Winds', 'Searing Winds', 'Fel Surge'),
                            ('Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm')]),
     (94151, PLAGUEFIELD_ICON, [('Virulent Ground', 'Desecration', 'Festering Ground', 'Unending Decay', 'Mass Grave'),
-                               ('Boiling Ground', 'Pestilent Eruption', 'Heartrot', 'Seething Eruption',
+                               ('Boiling Ground', 'Chain Eruption', 'Heartrot', 'Seething Eruption',
                                 'Bursting Rot'),
-                               ("Death's Eruption", 'Rotting Blades', 'Plague Reaper', 'Grave Hunger',
-                                'Horn of Rot')]),
+                               ('Lingering Rot', 'Rotting Blades', 'Plague Burst', 'Grave Hunger',
+                                'Shifting Grave')]),
 ]
 WILD_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                     hidden=True)

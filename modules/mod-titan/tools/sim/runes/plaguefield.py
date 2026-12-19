@@ -31,6 +31,11 @@ Shadow a disease), Icy Touch 45477, Plague Strike 49917, Frost Fever 55095 / Blo
 
 Approximations: expected values; runes and Rage deterministic. The pack: 5 enemies close together, all in the field,
 Blood Boil's 10 yards and Death and Decay's ground. The field is laid under the enemies (where the Hero fights).
+The model has no Rot stacks (the rot and eruptions at their grown rate), so Lingering Rot's head start gives nothing
+here. Chain Eruption: an eruption on fewer than the whole pack (Heart Strike's) finds the rest within 5 yards of a
+ripe enemy (at 50%). Plague Burst: the enemies an eruption spent ripen again RIPE_SEC later (Virulent Ground
+RIPE_VIRULENT_SEC; the first time after the field is laid) and burst at 50% unless erupted again before.
+Shifting Grave: a Death and Decay with the field still up erupts it first.
 """
 
 import data as D
@@ -39,8 +44,8 @@ from engine import Sim
 RUNE, NAME, ROLE, PROFILE = 72, 'Plaguefield', 'damage', 'striker'
 SLOTS = [
     ['Virulent Ground', 'Desecration', 'Festering Ground', 'Unending Decay', 'Mass Grave'],
-    ['Boiling Ground', 'Pestilent Eruption', 'Heartrot', 'Seething Eruption', 'Bursting Rot'],
-    ["Death's Eruption", 'Rotting Blades', 'Plague Reaper', 'Grave Hunger', 'Horn of Rot'],
+    ['Boiling Ground', 'Chain Eruption', 'Heartrot', 'Seething Eruption', 'Bursting Rot'],
+    ['Lingering Rot', 'Rotting Blades', 'Plague Burst', 'Grave Hunger', 'Shifting Grave'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
@@ -54,14 +59,14 @@ FESTERING_PER, FESTERING_EVERY, FESTERING_MOST = 0.10, 5.0, 0.40   # the rot gro
 MASS_GRAVE_PER, MASS_GRAVE_MOST = 0.08, 0.32     # the rot 5% more an enemy in the field past the first
 # ---- slot 2: Eruption -----------------------------------------------------------------------------------------
 BOILING_MORE = 1.40
-PESTILENT_ERUPTION = 2.0                         # Pestilence's eruption
+CHAIN_SHARE = 0.50                               # CHAIN_ERUPTION_SHARE
 HEARTROT_MORE = 1.60                             # Heart Strike's eruption
 SEETHING_SHARE, SEETHING_SEC = 0.40, 6.0
 BURSTING_SECONDS = 1.5                             # an eruption rots at once: 3 seconds of rot
 # ---- slot 3: Harvest ------------------------------------------------------------------------------------------
-DEATH_ERUPTION = 0.16                            # Death Coil's eruption
 ROTTING_MORE = 1.30                              # Rotting Blades: Heart Strike's eruption, every enemy in the field
-PLAGUE_REAPER = 0.50                             # Scourge Strike's eruption on its enemy
+PLAGUE_BURST = 0.50                              # PLAGUE_BURST_SHARE
+RIPE_SEC, RIPE_VIRULENT_SEC = 5.0, 4.0           # 10 Rot at 2 a second (Virulent Ground 3)
 GRAVE_HUNGER_MORE = 0.30                         # an enemy below 35% health: the rot 30% more
 GRAVE_HUNGER_BELOW = 0.35
 
@@ -88,9 +93,7 @@ def candidates(picks, count):
     Heart Strike or Blood Boil."""
     if picks is None:
         return [{'dnd': True, 'boil': 'Heart Strike'}, {'dnd': False, 'boil': 'Heart Strike'}]
-    spenders = ['Heart Strike', 'Blood Boil'] + (['Pestilence'] if 'Pestilent Eruption' in
-                                                 {SLOTS[s][picks[s]] for s in range(3)} else [])
-    return [{'dnd': True, 'boil': b} for b in spenders]
+    return [{'dnd': True, 'boil': b} for b in ('Heart Strike', 'Blood Boil')]
 
 
 def simulate(sim, picks):
@@ -109,7 +112,7 @@ def play(sim, picks, policy):
     ap = p.attack_power
     st = sim.state
     st.update(runes={'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, ff=-1.0, bp=-1.0, field=-1.0, laid=-1.0,
-              pack_diseased=-1.0, decay=-1.0)
+              pack_diseased=-1.0, decay=-1.0, ripen=0)
     sim.resource('rage', 0, 100, 0)
     use_dnd = policy['dnd']
 
@@ -174,11 +177,23 @@ def play(sim, picks, policy):
 
     sim.every(1.0, rot)
 
-    def erupt(sim, share=1.0, targets=None):
+    def ripen(sim, targets, seconds):
+        """Plague Burst: `targets` enemies' Rot turns ripe `seconds` on (none erupted again by then): 50%."""
+        if not has('Plague Burst'):
+            return
+        st['ripen'] += 1
+        gen = st['ripen']
+        sim.at(seconds, lambda s: st['ripen'] == gen and erupt(s, PLAGUE_BURST, targets, spend=False))
+
+    def erupt(sim, share=1.0, targets=None, spend=True, chained=False):
         """The rot erupts under `targets` enemies in the field (every one: Blood Boil)."""
         if not in_field():
             return
         targets = n if targets is None else min(n, targets)
+        if spend:
+            ripen(sim, targets, RIPE_VIRULENT_SEC if has('Virulent Ground') else RIPE_SEC)
+        if has('Chain Eruption') and not chained and targets < n:
+            erupt(sim, CHAIN_SHARE, n - targets, spend=False, chained=True)
         amount = ap * (ERUPT_AP + ERUPT_PER_DISEASE * counted(2)) * share
         if has('Boiling Ground'):
             amount *= BOILING_MORE
@@ -251,26 +266,23 @@ def play(sim, picks, policy):
     def pestilence(sim):
         if diseases() == 2:
             st['pack_diseased'] = min(st['ff'], st['bp'])
-        if has('Pestilent Eruption'):
-            erupt(sim, PESTILENT_ERUPTION)
 
     def scourge(sim):
         hit = normalized_strike(SCOURGE)
         deal('Scourge Strike', hit, 'physical', 'melee')
         deal('Scourge Strike (shadow)', hit * sim.armor_factor() * SCOURGE_SHADOW * diseases(), 'shadow', 'spell',
              landed=1.0, rune_hit=False)
-        if has('Plague Reaper'):
-            erupt(sim, PLAGUE_REAPER, targets=1)
 
     def death_coil(sim):
         deal('Death Coil', D.effect(DEATH_COIL, 0) + DEATH_COIL_AP * ap, 'shadow', 'spell')
-        if has("Death's Eruption"):
-            erupt(sim, DEATH_ERUPTION)
 
     def death_and_decay(sim):
+        if has('Shifting Grave'):
+            erupt(sim)
         if rune:
             st['field'] = sim.t + FIELD_SEC
             st['laid'] = sim.t
+            ripen(sim, n, RIPE_VIRULENT_SEC if has('Virulent Ground') else RIPE_SEC)
         decay = FIELD_SEC if has('Unending Decay') else D.duration(DND)
         st['decay'] = sim.t + decay
         tick = (D.effect(DND, 0) + D.coefficient(DND_TICK, 'ap') * ap) * DND_HERO
@@ -281,8 +293,7 @@ def play(sim, picks, policy):
         field_diseases(sim)
 
     def horn(sim):
-        if has('Horn of Rot'):
-            erupt(sim)
+        pass
 
     # ---- autos and their Rage --------------------------------------------------------------------------------
     level = p.level
