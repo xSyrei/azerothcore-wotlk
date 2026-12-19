@@ -3471,6 +3471,7 @@ namespace
         SPELL_DRAGON_TONGUE             = 94675,    // Dragon Tongue's burn, its tick 94676
         SPELL_DRAGON_TONGUE_TICK        = 94676,
         SPELL_WORD_ERUPTION_LOOK             = 94677,    // an eruption, on each Word (cast by an enemy in it)
+        SPELL_SEARING_BRAND             = 96102,    // Searing Brand on the enemy (its look; the server burns it)
         // The Mage's (first ranks): what the rune plays into.
         SPELL_SPEAKER_BLAST_WAVE        = 11113,
         SPELL_SPEAKER_DRAGONS_BREATH    = 31661,
@@ -3481,40 +3482,40 @@ namespace
     {
         MOD_SPEAKER_WIDE_WORDS, MOD_SPEAKER_LAST_WORDS, MOD_SPEAKER_FOURTH_WORD, MOD_SPEAKER_SEARING_GROUND,
         MOD_SPEAKER_KINDLED_GROUND,
-        MOD_SPEAKER_CHAIN_ERUPTION, MOD_SPEAKER_MOLTEN_BURST, MOD_SPEAKER_ECHOING_SPEECH, MOD_SPEAKER_BOMB_LITANY,
+        MOD_SPEAKER_CHAIN_ERUPTION, MOD_SPEAKER_MOLTEN_BURST, MOD_SPEAKER_ECHOING_SPEECH, MOD_SPEAKER_SEARING_BRAND,
         MOD_SPEAKER_PILLAR_OF_FLAME,
-        MOD_SPEAKER_LONG_SERMON, MOD_SPEAKER_DRAGON_TONGUE, MOD_SPEAKER_FIRE_AND_BRIMSTONE, MOD_SPEAKER_FINAL_WORD,
+        MOD_SPEAKER_LONG_SERMON, MOD_SPEAKER_DRAGON_TONGUE, MOD_SPEAKER_ASHEN_LITANY, MOD_SPEAKER_FINAL_WORD,
         MOD_SPEAKER_SERMON_OF_ASH,
     };
 
     // The Flame Speaker's tuning (tools/sim/runes/flame_speaker.py). Flamestrike lays a Word of Flame where it
     // lands: 8 yards, 12 sec, 3 at once (a 4th: the oldest goes); each second 4.5% of Fire spell power to every enemy
-    // in it. Blast Wave makes every Word within 30 yards of the Hero erupt (60% to every enemy in it) and grow 2 yards (3 times at most). A Living Bomb
-    // exploding inside a Word plants a fresh one on an enemy within 10 yards of it without one (6 of the Hero's at
-    // most). Dragon's Breath becomes the Inferno Sermon (1.5 min): a cone of fire 12 yards ahead (100%), a Word under
-    // the enemies it struck; for 10 sec Flamestrike is instant and the Words burn twice as fast.
+    // in it. Blast Wave makes every Word within 30 yards of the Hero erupt (60% to every enemy in it) and grow 2
+    // yards (3 times at most). Dragon's Breath becomes the Inferno Sermon (1.5 min): a cone of fire 12 yards ahead
+    // (100%), a Word under the enemies it struck; for 10 sec Flamestrike is instant and the Words burn twice as fast.
     constexpr uint32 WORD_MS = 12000, WORD_TICK_MS = 1000, SERMON_MS = 10000;
-    constexpr std::size_t WORDS_MOST = 3, SPEAKER_BOMBS_MOST = 6, SMALL_WORDS_MOST = 6;
+    constexpr std::size_t WORDS_MOST = 3, SMALL_WORDS_MOST = 6;
     constexpr uint8 WORD_GROWS = 3;
     constexpr float WORD_RADIUS = 8.0f, WORD_GROW = 2.0f, WORD_POWER = 0.045f, ERUPT_POWER = 0.6f;
-    constexpr float SPEAK_RANGE = 30.0f, BOMB_REACH = 10.0f, SERMON_POWER = 1.0f, SERMON_REACH = 12.0f;
+    constexpr float SPEAK_RANGE = 30.0f, SERMON_POWER = 1.0f, SERMON_REACH = 12.0f;
     constexpr float SERMON_WORD_AHEAD = 8.0f, SERMON_SPEED = 2.0f;
     // Its options. Word: Wide Words (11 yards), Last Words (a Word a new one takes the place of erupts as it goes,
     // for half), Fourth Word (4 at once), Searing Ground (enemies in a Word slowed 40%), Kindled Ground (a Word 6%
     // more for each second it has burned, 60% at most).
     // Eruption: Chain Eruption (an eruption sets off another Word within 10 yards of it once more, for half),
-    // Molten Burst (eruptions 30% more), Echoing Speech (Blast Wave's cooldown 30% shorter), Bomb Litany (an eruption
-    // plants a Living Bomb on the healthiest enemy in it without one), Pillar of Flame (an eruption leaves a pillar
-    // for 3 sec: 10% a second to every enemy within 4 yards). Sermon: Long Sermon (15 sec), Dragon Tongue (the cone
-    // burns them for 60% more over 6 sec), Fire and Brimstone (in the Sermon a Living Bomb's explosion lays a small
-    // Word: 5 yards, 6 sec, 6 at most, not counted), Final Word (as the Sermon ends every Word erupts twice), Sermon
-    // of Ash (the Sermon makes Blast Wave ready again).
-    constexpr uint32 LONG_SERMON_MS = 15000, SMALL_WORD_MS = 6000, PILLAR_MS = 3000;
+    // Molten Burst (eruptions 30% more), Echoing Speech (Blast Wave's cooldown 30% shorter), Searing Brand (an
+    // eruption brands the healthiest enemy in it: 50% of the eruption over 6 sec, a new brand refreshing it), Pillar
+    // of Flame (an eruption leaves a pillar for 3 sec: 10% a second to every enemy within 4 yards). Sermon: Long
+    // Sermon (15 sec), Dragon Tongue (the cone burns them for 60% more over 6 sec), Ashen Litany (in the Sermon an
+    // enemy the Hero kills in a Word lays a small Word under it: 5 yards, 6 sec, 6 at most, not counted), Final Word
+    // (as the Sermon ends every Word erupts twice), Sermon of Ash (the Sermon makes Blast Wave ready again).
+    constexpr uint32 LONG_SERMON_MS = 15000, SMALL_WORD_MS = 6000, PILLAR_MS = 3000, SEARING_BRAND_MS = 6000;
     constexpr int32 SEARING_GROUND_MS = 1500, DRAGON_TONGUE_MS = 6000;
     constexpr std::size_t FOURTH_WORDS_MOST = 4;
     constexpr float WIDE_WORD_RADIUS = 11.0f, KINDLED_GROUND_PER_SECOND = 0.06f, KINDLED_GROUND_MOST = 0.6f;
     constexpr float CHAIN_REACH = 10.0f, CHAIN_SHARE = 0.5f, MOLTEN_MORE = 1.3f, ECHOING_CUT = 0.3f;
     constexpr float LAST_WORDS_SHARE = 0.5f, PILLAR_POWER = 0.1f, PILLAR_RADIUS = 4.0f, DRAGON_TONGUE_SHARE = 0.6f, SMALL_WORD_RADIUS = 5.0f;
+    constexpr float SEARING_BRAND_SHARE = 0.5f;
 
     // The Plaguefield's modifiers: slot (0 Ground, 1 Eruption, 2 Harvest) x 5 + choice.
     enum FieldModifier : uint8
@@ -4462,8 +4463,8 @@ namespace
             // storms on it (the rune gives all three buttons).
             { RUNE_ARCTIC_ASCENSION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_BLIZZARD } }, SPELL_RUNE_ARCTIC_ASCENSION, SPELL_ARCTIC_MODIFIER_FIRST, MAX_CHOICES },
-            // Ranged DPS: Flamestrike speaks Words of Flame into the ground, Blast Wave makes them erupt, Living Bombs
-            // chain through them; Dragon's Breath becomes the Inferno Sermon (the rune gives it).
+            // Ranged DPS: Flamestrike speaks Words of Flame into the ground, Blast Wave makes them erupt; Dragon's
+            // Breath becomes the Inferno Sermon (the rune gives it).
             { RUNE_FLAME_SPEAKER, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FLAMESTRIKE }, { SPELL_SPEAKER_BLAST_WAVE } }, SPELL_RUNE_FLAME_SPEAKER,
               SPELL_SPEAKER_MODIFIER_FIRST, MAX_CHOICES },
@@ -5796,6 +5797,8 @@ namespace
         std::deque<Word> Words;
         std::vector<std::pair<Position, uint32>> Pillars;   // Pillar of Flame's: where, until (game ms)
         uint32 PillarMap = 0, PillarTimer = 0, SermonUntil = 0;
+        std::map<ObjectGuid, std::pair<float, uint32>> SearingBrands;  // a second's burn, until (game ms)
+        uint32 SearingBrandTimer = 0;
         // The Plaguefield: where it lies (PlagueUntil 0: none), when it was laid, its second's timer (game ms).
         Position PlagueAt;
         uint32 PlagueMap = 0, PlagueLaid = 0, PlagueUntil = 0, PlagueTimer = 0;
@@ -24449,7 +24452,7 @@ namespace
 
     void Erupt(Player* player, State::Word const& word, float share);
 
-    // A Word of Flame laid at at (small: Fire and Brimstone's): the oldest of its kind goes past the most (Last
+    // A Word of Flame laid at at (small: Ashen Litany's): the oldest of its kind goes past the most (Last
     // Words: erupting as it goes, for half).
     void LayWord(Player* player, Position const& at, bool small)
     {
@@ -24505,33 +24508,18 @@ namespace
         return false;
     }
 
-    bool HasSpeakerBomb(Player* player, Unit* enemy)
+    // Searing Brand: the enemy burns for 50% of the eruption over 6 sec (a second's share each second); a new brand
+    // refreshes the old one.
+    void SearingBrand(Player* player, Unit* enemy, float eruption)
     {
-        return enemy->GetAuraOfRankedSpell(SPELL_LIVING_BOMB, player->GetGUID()) != nullptr;
-    }
-
-    // The Hero's Living Bombs ticking now.
-    std::size_t SpeakerBombs(Player* player)
-    {
-        std::size_t bombs = 0;
-        for (Unit* enemy : EnemiesAround(player, player, SPEAK_RANGE + 20.0f))
-            if (HasSpeakerBomb(player, enemy))
-                ++bombs;
-        return bombs;
-    }
-
-    // The Hero's Living Bomb (their best rank) on the enemy, while they have fewer than 6.
-    bool PlantBomb(Player* player, Unit* enemy)
-    {
-        uint32 rank = KnownRank(player, SPELL_LIVING_BOMB);
-        if (!rank || !enemy->IsAlive() || HasSpeakerBomb(player, enemy) || SpeakerBombs(player) >= SPEAKER_BOMBS_MOST)
-            return false;
-        player->CastSpell(enemy, rank, true);
-        return true;
+        State& state = StateOf(player);
+        float second = eruption * SEARING_BRAND_SHARE / float(SEARING_BRAND_MS / WORD_TICK_MS);
+        state.SearingBrands[enemy->GetGUID()] = std::make_pair(second, Now() + SEARING_BRAND_MS);
+        Lasting(player, enemy, SPELL_SEARING_BRAND, SEARING_BRAND_MS);
     }
 
     // A Word erupts (share: Chain Eruption's half, Final Word's): 120% of spell power to every enemy in it (Molten
-    // Burst 30% more), Bomb Litany's bomb, Pillar of Flame's pillar.
+    // Burst 30% more), Searing Brand's brand, Pillar of Flame's pillar.
     void Erupt(Player* player, State::Word const& word, float share)
     {
         std::vector<Unit*> struck = InWord(player, word);
@@ -24543,12 +24531,11 @@ namespace
         for (Unit* enemy : struck)
         {
             Strike(player, enemy, SPELL_WORD_ERUPTION, hit);
-            if (enemy->IsAlive() && !HasSpeakerBomb(player, enemy)
-                && (!healthiest || enemy->GetHealth() > healthiest->GetHealth()))
+            if (enemy->IsAlive() && (!healthiest || enemy->GetHealth() > healthiest->GetHealth()))
                 healthiest = enemy;
         }
-        if (healthiest && HasSpeakerMarker(player, MOD_SPEAKER_BOMB_LITANY))
-            PlantBomb(player, healthiest);
+        if (healthiest && HasSpeakerMarker(player, MOD_SPEAKER_SEARING_BRAND))
+            SearingBrand(player, healthiest, hit);
         if (HasSpeakerMarker(player, MOD_SPEAKER_PILLAR_OF_FLAME))
         {
             State& state = StateOf(player);
@@ -24603,21 +24590,19 @@ namespace
         LayWord(player, at, false);
     }
 
-    // A Living Bomb explodes on the enemy: inside a Word, a fresh one on the nearest enemy within 10 yards of it
-    // without one; in the Sermon, Fire and Brimstone's small Word under it.
-    void SpeakerBomb(Player* player, Unit* exploded)
+    // Ashen Litany: in the Sermon, an enemy the Hero's damage kills inside one of their Words lays a small Word under
+    // it (laid just after the blow).
+    void AshenLitany(Player* player, Unit* victim)
     {
-        if (Sermon(player) && HasSpeakerMarker(player, MOD_SPEAKER_FIRE_AND_BRIMSTONE))
-            LayWord(player, exploded->GetPosition(), true);
-        if (!InAnyWord(player, exploded))
+        if (!Sermon(player) || !HasSpeakerMarker(player, MOD_SPEAKER_ASHEN_LITANY) || !InAnyWord(player, victim))
             return;
-        for (Unit* enemy : EnemiesAround(player, exploded, BOMB_REACH))
-            if (enemy != exploded && !HasSpeakerBomb(player, enemy))
-            {
-                if (PlantBomb(player, enemy))
-                    Trace(player, Acore::StringFormat("Living Bomb spread to {}", enemy->GetName()));
-                return;
-            }
+        Position at = victim->GetPosition();
+        uint32 map = victim->GetMapId();
+        player->m_Events.AddEventAtOffset([player, at, map]()
+        {
+            if (player->IsInWorld() && player->GetMapId() == map && player->HasAura(SPELL_RUNE_FLAME_SPEAKER))
+                LayWord(player, at, true);
+        }, Milliseconds(1));
     }
 
     // The Inferno Sermon: a cone of fire 12 yards ahead (100% of spell power; Dragon Tongue's burn), a Word under the
@@ -24710,8 +24695,37 @@ namespace
                 Strike(player, enemy, SPELL_PILLAR_BURN, hit);
     }
 
+    // Searing Brand's seconds: each brand burns its enemy (gone, fallen or run out: it ends).
+    void BrandTick(Player* player, uint32 diff, bool bound)
+    {
+        State& state = StateOf(player);
+        if (!bound)
+            state.SearingBrands.clear();
+        if (state.SearingBrands.empty())
+        {
+            state.SearingBrandTimer = 0;
+            return;
+        }
+        state.SearingBrandTimer += diff;
+        if (state.SearingBrandTimer < WORD_TICK_MS)
+            return;
+        state.SearingBrandTimer -= WORD_TICK_MS;
+        uint32 now = Now();
+        for (auto it = state.SearingBrands.begin(); it != state.SearingBrands.end();)
+        {
+            Unit* enemy = ObjectAccessor::GetUnit(*player, it->first);
+            if (!enemy || !enemy->IsAlive() || now >= it->second.second)
+            {
+                it = state.SearingBrands.erase(it);
+                continue;
+            }
+            Strike(player, enemy, SPELL_WORD_BURN, it->second.first);
+            ++it;
+        }
+    }
+
     // The Flame Speaker's time: the Words burn (twice as fast in the Sermon) and fade, the Sermon ends, the pillars
-    // burn.
+    // and brands burn.
     void SpeakerTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -24740,6 +24754,7 @@ namespace
         if (faded)
             ShowWords(player);
         PillarTick(player, diff);
+        BrandTick(player, diff, bound);
     }
 
     void ClearSpeaker(Player* player)
@@ -24748,6 +24763,7 @@ namespace
         state.Words.clear();
         state.Pillars.clear();
         state.SermonUntil = 0;
+        state.SearingBrands.clear();
         player->RemoveDynObject(SPELL_WORD_OF_FLAME);
         player->RemoveDynObject(SPELL_PILLAR_OF_FLAME);
         player->RemoveAurasDueToSpell(SPELL_SERMON_FORM);
@@ -25003,7 +25019,8 @@ namespace
             FieldTick(player, diff);
         if (!state.GlacialStorms.empty() || state.GuardianUntil || state.AscendedUntil)
             ArcticTick(player);
-        if (!state.Words.empty() || state.SermonUntil || !state.Pillars.empty())
+        if (!state.Words.empty() || state.SermonUntil || !state.Pillars.empty()
+            || !state.SearingBrands.empty())
             SpeakerTick(player, diff);
         if (!state.Venom.empty())
             CoiledWatch(player, diff);
@@ -26327,11 +26344,10 @@ namespace LegendaryRunes
             }
             case RUNE_FLAME_SPEAKER:
             {
-                // Words of Flame (Fire and Brimstone's small ones apart), the Hero's Living Bombs.
+                // Words of Flame (Ashen Litany's small ones apart).
                 std::size_t words = std::count_if(state.Words.begin(), state.Words.end(),
                     [](State::Word const& word) { return !word.Small; });
                 out.push_back({ 1, float(words), float(WordsMost(player)) });
-                out.push_back({ 2, float(SpeakerBombs(player)), float(SPEAKER_BOMBS_MOST) });
                 break;
             }
             case RUNE_RED_COMMUNION:
@@ -27672,6 +27688,11 @@ public:
         if (Player* hero = attacker && victim && damage ? attacker->ToPlayer() : nullptr;
             hero && hero != victim && StateOf(hero).RiseUntil)
             PhoenixDealt(hero, victim, damage);
+        // The Flame Speaker's Ashen Litany: a killing blow in the Sermon.
+        if (Player* hero = attacker && victim && damage ? attacker->ToPlayer() : nullptr; hero && hero != victim
+            && StateOf(hero).SermonUntil && damage >= victim->GetHealth() && victim->IsAlive()
+            && hero->HasAura(SPELL_RUNE_FLAME_SPEAKER))
+            AshenLitany(hero, victim);
         // The Sworn Aegis: the Oath's share reaching its Hero (Sanctified Oath: 35% lower).
         if (Player* sworn = victim && damage ? victim->ToPlayer() : nullptr; sworn && Splitting(sworn))
         {
@@ -28432,25 +28453,6 @@ class spell_titan_rune_speaker_word : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_titan_rune_speaker_word::Cast);
-    }
-};
-
-// Living Bomb's explosion (each rank's) with the Flame Speaker: inside a Word, a fresh bomb on an enemy nearby.
-class spell_titan_rune_speaker_bomb : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_speaker_bomb);
-
-    void Cast()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* exploded = GetExplTargetUnit();
-        if (player && exploded && player->HasAura(SPELL_RUNE_FLAME_SPEAKER))
-            SpeakerBomb(player, exploded);
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_titan_rune_speaker_bomb::Cast);
     }
 };
 
@@ -31806,7 +31808,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_fel_tempest);
     RegisterSpellScript(spell_titan_rune_arctic);
     RegisterSpellScript(spell_titan_rune_speaker_word);
-    RegisterSpellScript(spell_titan_rune_speaker_bomb);
     RegisterSpellScript(spell_titan_rune_inferno_sermon);
     RegisterSpellScript(spell_titan_rune_plaguefield);
     RegisterCreatureAI(npc_titan_rune_flier);

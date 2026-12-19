@@ -4749,10 +4749,10 @@ EmberforgeRunesArt = {
             built = true,
             core = "**Flamestrike** lays a **Word of Flame**: **12 sec**, **3** at once, " ..
                     "**4.5%** of your Fire spell power every second to every enemy in it. " ..
-                    "**Blast Wave** makes every Word **erupt** (**60%**) and grow; a " ..
-                    "**Living Bomb** bursting in one spreads. **Dragon's Breath** becomes " ..
-                    "the **Inferno Sermon**: a cone, a Word, and **10 sec** of instant " ..
-                    "Flamestrikes and Words burning twice as fast.",
+                    "**Blast Wave** makes every Word **erupt** (**60%**) and grow. " ..
+                    "**Dragon's Breath** becomes the **Inferno Sermon**: a cone, a Word, " ..
+                    "and **10 sec** of instant Flamestrikes and Words burning twice as " ..
+                    "fast.",
             asks = {
                 "What your Words do",
                 "How they erupt",
@@ -4767,11 +4767,11 @@ EmberforgeRunesArt = {
                 "Chain",
                 "Molten",
                 "Echo",
-                "Litany",
+                "Brand",
                 "Pillar",
                 "Longer",
                 "Tongue",
-                "Brimstone",
+                "Ashen",
                 "Final Word",
                 "Ash",
             },
@@ -4787,15 +4787,17 @@ EmberforgeRunesArt = {
                         "more, for half.",
                 "Eruptions deal 30% more damage.",
                 "Blast Wave's cooldown is 30% shorter.",
-                "An eruption plants your Living Bomb on the healthiest enemy in the " ..
-                        "Word without one.",
+                "An eruption brands the healthiest enemy in the Word: it burns for 50% " ..
+                        "of the eruption over 6 sec. A new brand refreshes the old one rather " ..
+                        "than stacking.",
                 "An eruption leaves a pillar of flame for 3 sec: 10% of your spell " ..
                         "power every second to every enemy within 4 yards.",
                 "The Inferno Sermon lasts 15 sec instead of 10.",
                 "The Sermon's cone sets its enemies burning for 60% of its hit more " ..
                         "over 6 sec.",
-                "During the Sermon, each Living Bomb that explodes lays a small Word " ..
-                        "under it (5 yards, 6 sec).",
+                "During the Sermon, each enemy that dies in one of your Words lays a " ..
+                        "small Word under it (5 yards, 6 sec) that does not count toward your " ..
+                        "limit.",
                 "As the Sermon ends, every Word erupts twice.",
                 "The Inferno Sermon makes Blast Wave ready again.",
             },

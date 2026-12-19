@@ -5087,8 +5087,8 @@ VISUALS.update({
 # Flame Speaker (the rune) and the burning book (the Sermon).
 SPEAKER_ICON, SERMON_ICON = 'Ability_Rune_FlameSpeaker', 'Ability_Mage_InfernoSermon'
 SPEAKER_MODIFIERS = [('Wide Words', 'Last Words', 'Fourth Word', 'Searing Ground', 'Kindled Ground'),
-                     ('Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Bomb Litany', 'Pillar of Flame'),
-                     ('Long Sermon', 'Dragon Tongue', 'Fire and Brimstone', 'Final Word', 'Sermon of Ash')]
+                     ('Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Searing Brand', 'Pillar of Flame'),
+                     ('Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Sermon of Ash')]
 VISUAL_DRAGONS_BREATH, VISUAL_FLAMESTRIKE = 7860, 10383
 SPEAKER_SPELLS = [buff(94651 + slot * 5 + choice, name, SPEAKER_ICON, '', DURATION_INFINITE,
                        {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -5104,8 +5104,8 @@ SPELL_CLASSES[94666] = 'MAGE'
 SPEAKER_SPELLS += [
     buff(94650, 'Rune of the Flame Speaker', SPEAKER_ICON,
          'Flamestrike lays a Word of Flame that burns every enemy in it for 12 sec, 3 at once. Blast Wave makes '
-         'every Word within 30 yards erupt and grow, and a Living Bomb exploding in a Word spreads to another '
-         'enemy. Dragon\'s Breath becomes the Inferno Sermon.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'every Word within 30 yards erupt and grow. Dragon\'s Breath becomes the Inferno Sermon.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
     INFERNO_SERMON,
     {**quickening(94667, 'Inferno Sermon', SERMON_ICON,
                   'Flamestrike is instant and your Words of Flame burn twice as fast.', DURATION_15S,
@@ -5122,6 +5122,9 @@ SPEAKER_SPELLS += [
     dot(94675, 'Dragon Tongue', SERMON_ICON, FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94676, 'Dragon Tongue', SERMON_ICON, FIRE),
     look(94677, 'Eruption', SPEAKER_ICON, VISUAL_BLAST_WAVE),
+    # Searing Brand on the enemy (the server burns it, as Word of Flame's seconds, 94669).
+    harmful(96102, 'Searing Brand', 'Spell_Fire_Incinerate', 'Burning: Fire damage every second.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0), FIRE),
 ]
 for _spell in SPEAKER_SPELLS:
     if _spell.get('visual', 1) is None:

@@ -3656,15 +3656,15 @@ BUILT.update({
 RUNES += [
     (85, (255, 110, 40), 'Fire · Flame Speaker',
      'Your Flamestrikes write burning Words; Blast Wave makes them erupt.',
-     "Flamestrike, Blast Wave, Dragon's Breath and Living Bomb",
+     "Flamestrike, Blast Wave and Dragon's Breath",
      'M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-4 3-6 5-9ZM5 21h14M8 18h8'),
 ]
 BUILT.update({
     85: {
         'core': '**Flamestrike** lays a **Word of Flame**: **12 sec**, **3** at once, **4.5%** of your Fire spell '
                 'power every second to every enemy in it. **Blast Wave** makes every Word **erupt** (**60%**) and '
-                "grow; a **Living Bomb** bursting in one spreads. **Dragon's Breath** becomes the **Inferno "
-                "Sermon**: a cone, a Word, and **10 sec** of instant Flamestrikes and Words burning twice as fast.",
+                "grow. **Dragon's Breath** becomes the **Inferno Sermon**: a cone, a Word, and **10 sec** of instant "
+                'Flamestrikes and Words burning twice as fast.',
         'slots': ['Word', 'Eruption', 'Sermon'],
         'asks': ['What your Words do', 'How they erupt', 'What the Sermon does'],
         'texts': [
@@ -3676,17 +3676,19 @@ BUILT.update({
             'An erupting Word sets off another Word within 10 yards of it once more, for half.',
             'Eruptions deal 30% more damage.',
             "Blast Wave's cooldown is 30% shorter.",
-            'An eruption plants your Living Bomb on the healthiest enemy in the Word without one.',
+            'An eruption brands the healthiest enemy in the Word: it burns for 50% of the eruption over 6 sec. A new '
+            'brand refreshes the old one rather than stacking.',
             'An eruption leaves a pillar of flame for 3 sec: 10% of your spell power every second to every enemy '
             'within 4 yards.',
             'The Inferno Sermon lasts 15 sec instead of 10.',
             "The Sermon's cone sets its enemies burning for 60% of its hit more over 6 sec.",
-            'During the Sermon, each Living Bomb that explodes lays a small Word under it (5 yards, 6 sec).',
+            'During the Sermon, each enemy that dies in one of your Words lays a small Word under it (5 yards, 6 '
+            'sec) that does not count toward your limit.',
             'As the Sermon ends, every Word erupts twice.',
             'The Inferno Sermon makes Blast Wave ready again.',
         ],
-        'abilities': ['Wider', 'Last Words', 'Four', 'Searing', 'Kindled', 'Chain', 'Molten', 'Echo', 'Litany',
-                      'Pillar', 'Longer', 'Tongue', 'Brimstone', 'Final Word', 'Ash'],
+        'abilities': ['Wider', 'Last Words', 'Four', 'Searing', 'Kindled', 'Chain', 'Molten', 'Echo', 'Brand',
+                      'Pillar', 'Longer', 'Tongue', 'Ashen', 'Final Word', 'Ash'],
         'icons': [],
     },
 })

@@ -1133,8 +1133,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Fire: AoE)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FlameSpeaker",
-      keywords = "mage fire flamestrike blast wave dragon's breath living bomb word of flame eruption inferno " ..
-          "sermon ground sigil aoe pack",
+      keywords = "mage fire flamestrike blast wave dragon's breath word of flame eruption brand inferno " ..
+          "sermon ash ground sigil aoe pack",
       slots = { "Word", "Eruption", "Sermon" },
       builtFrom = "Flamestrike (a Word of Flame each)",
       spentWith = "Blast Wave (every Word erupts)",
@@ -1142,12 +1142,11 @@ EmberforgeRunesCatalog = {
       core = "Flamestrike lays a Word of Flame where it lands: a burning sigil 8 yards across that lasts 12 sec, " ..
           "up to 3 at once (a 4th takes the oldest's place). Every second it deals 4.5% of your Fire spell power " ..
           "as Fire damage to every enemy in it. Blast Wave speaks them: every Word within 30 yards erupts for 60% " ..
-          "of your spell power to every enemy in it and grows 2 yards (3 times at most); the Words stay. A Living " ..
-          "Bomb exploding inside a Word plants a fresh Living Bomb on another enemy within 10 yards without one " ..
-          "(6 of yours at most). Dragon's Breath becomes the Inferno Sermon (1.5 min), taught even without " ..
+          "of your spell power to every enemy in it and grows 2 yards (3 times at most); the Words stay. " ..
+          "Dragon's Breath becomes the Inferno Sermon (1.5 min), taught even without " ..
           "Dragon's Breath: a cone of fire 12 yards ahead for 100% of your spell power to every enemy in it, and " ..
           "a Word under them at once. For 10 sec your Flamestrike is instant and your Words burn twice as fast.",
-      loop = "Keep 3 Words under the pack with Flamestrike and Living Bomb in them, Blast Wave to make them " ..
+      loop = "Keep 3 Words under the pack with Flamestrike, Blast Wave to make them " ..
           "erupt, and the Inferno Sermon to flood the ground with instant Flamestrikes.",
       mods = {
         { name = "Wide Words",
@@ -1166,8 +1165,9 @@ EmberforgeRunesCatalog = {
           text = "Eruptions deal 30% more damage." },
         { name = "Echoing Speech",
           text = "Blast Wave's cooldown is 30% shorter." },
-        { name = "Bomb Litany",
-          text = "An eruption plants your Living Bomb on the healthiest enemy in the Word without one." },
+        { name = "Searing Brand",
+          text = "An eruption brands the healthiest enemy in the Word: it burns for 50% of the eruption over 6 " ..
+              "sec. A new brand refreshes the old one rather than stacking." },
         { name = "Pillar of Flame",
           text = "An eruption leaves a pillar of flame for 3 sec: 10% of your spell power every second to every " ..
               "enemy within 4 yards." },
@@ -1175,8 +1175,9 @@ EmberforgeRunesCatalog = {
           text = "The Inferno Sermon lasts 15 sec instead of 10." },
         { name = "Dragon Tongue",
           text = "The Sermon's cone sets its enemies burning for 60% of its hit more over 6 sec." },
-        { name = "Fire and Brimstone",
-          text = "During the Sermon, each Living Bomb that explodes lays a small Word under it (5 yards, 6 sec)." },
+        { name = "Ashen Litany",
+          text = "During the Sermon, each enemy that dies in one of your Words lays a small Word under it (5 " ..
+              "yards, 6 sec) that does not count toward your limit." },
         { name = "Final Word",
           text = "As the Sermon ends, every Word erupts twice." },
         { name = "Sermon of Ash",
@@ -1187,8 +1188,8 @@ EmberforgeRunesCatalog = {
           text = "Four Words, spoken often, and a double eruption to close the Sermon." },
         { name = "The Firebrand", mods = { "Last Words", "Pillar of Flame", "Long Sermon" },
           text = "Words that erupt on their way out and pillars after every eruption." },
-        { name = "The Bombardier", mods = { "Kindled Ground", "Bomb Litany", "Fire and Brimstone" },
-          text = "Living Bombs on every enemy, and more Words wherever they burst." },
+        { name = "The Ashbringer", mods = { "Kindled Ground", "Searing Brand", "Ashen Litany" },
+          text = "Brands on the toughest enemies, and more Words wherever the pack falls." },
       },
     },
     { id = 36,
