@@ -1786,8 +1786,8 @@ EmberforgeRunesCatalog = {
       core = "Fire Blast works in Cat Form, at its own mana cost and cooldown. Cast on an enemy bleeding from your " ..
           "own Rake, Rip or Blazing Bleed, it ignites Cinder Wound: 70% of your attack power plus 100% of your " ..
           "spell power as Fire damage over 6 sec, dealt every 2 sec. The bleed stays. A new Cinder Wound keeps what " ..
-          "the old one had left, up to twice a fresh one. Rake or Rip on an enemy with your Cinder Wound adds 25% of " ..
-          "your attack power as Fire damage at once, once every 6 sec for each enemy. Rip on it makes the wound " ..
+          "the old one had left, up to twice a fresh one. Rake or Rip on an enemy with your Cinder Wound adds 25% " ..
+          "of your attack power as Fire damage at once, once every 6 sec for each enemy. Rip on it makes the wound " ..
           "last 1 sec longer for each combo point (up to 5 sec more for each wound). Fire Blast on an enemy that " ..
           "already has your Cinder Wound copies what is left of the wound to one more enemy within 8 yards that has " ..
           "none, once every 8 sec. Igniting a Cinder Wound readies your next Claw or Swipe within 10 sec. Claw " ..
@@ -1800,10 +1800,11 @@ EmberforgeRunesCatalog = {
         ["Fire Blast"] = "Usable in Cat Form. On an enemy bleeding from your own Rake or Rip, ignites Cinder " ..
             "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec, and kindles " ..
             "your next Claw or Swipe within 10 sec.",
-        ["Claw"] = "Kindled (after igniting a Cinder Wound): becomes Blazing Strike, its hit again on a second enemy within 5 " ..
-            "yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites that bleed too.",
-        ["Swipe (Cat)"] = "Kindled (after igniting a Cinder Wound): becomes Fiery Explosion, 55% of your attack power as " ..
-            "Fire damage to every enemy within 8 yards, each left with a whole Cinder Wound.",
+        ["Claw"] = "Kindled (after igniting a Cinder Wound): becomes Blazing Strike, its hit again on a second " ..
+            "enemy within 5 yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites " ..
+            "that bleed too.",
+        ["Swipe (Cat)"] = "Kindled (after igniting a Cinder Wound): becomes Fiery Explosion, 55% of your attack " ..
+            "power as Fire damage to every enemy within 8 yards, each left with a whole Cinder Wound.",
         ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
             "attack power as Fire damage, once every 6 sec.",
         ["Rip"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
@@ -1951,7 +1952,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_RedCommunion",
       keywords = "death knight blood boil blood strike link tether crimson communion sanguine recall absorb shadow " ..
-          "warlock affliction tank heal corruption mangle rend earth shield death coil holy shock",
+          "warlock affliction tank heal rage tithe chain bulwark burst",
       slots = { "Communion", "Reclamation", "Recall" },
       builtFrom = "Blood Boil (Crimson Communion)",
       spentWith = "Blood Strike and Sanguine Recall (Death Strike)",
@@ -1961,8 +1962,8 @@ EmberforgeRunesCatalog = {
           "you deal to linked enemies heals you, gathered and healed once a second (at most 9% of your maximum " ..
           "health each second). Blood Strike on a linked enemy also deals Crimson Strike to it, 55% of your attack " ..
           "power as Shadow damage, and, once every 2 sec, sends a Communion Pulse: 30% of your attack power as " ..
-          "Shadow damage to every other linked enemy within 20 yards. Blood Strike on a linked enemy with your " ..
-          "Corruption makes it last 1 sec longer (up to 4 sec more), once every 2 sec. Death Strike becomes " ..
+          "Shadow damage to every other linked enemy within 20 yards. Blood Strike on a linked enemy renews its " ..
+          "link to the full duration, once every 2 sec. Death Strike becomes " ..
           "Sanguine Recall (18 sec cooldown, free, off the global cooldown; needs a linked enemy within 20 yards): " ..
           "each linked enemy in range takes 30% of your attack power as Shadow damage, and you get an absorb of 9% " ..
           "of your maximum health, plus 1.5% for each linked enemy past the first (15% at most), for 5 sec. NPC " ..
@@ -1974,7 +1975,8 @@ EmberforgeRunesCatalog = {
         ["Blood Boil"] = "Crimson Communion: links every enemy it hits to you for 10 sec. Costs 20 Rage and " ..
             "has a 6 sec cooldown instead of its Blood rune.",
         ["Blood Strike"] = "On a linked enemy: Crimson Strike, 55% of your attack power as Shadow damage, and a " ..
-            "pulse of 30% of your attack power as Shadow damage to the other links, once every 2 sec.",
+            "pulse of 30% of your attack power as Shadow damage to the other links, once every 2 sec, " ..
+            "and it renews that enemy's link to the full duration.",
       },
       mods = {
         { name = "Sovereign Bond",
@@ -1984,12 +1986,12 @@ EmberforgeRunesCatalog = {
         { name = "Long Veins",
           text = "Links last 15 sec instead of 10 and reach 30 yards instead of 20, and Crimson Strike deals 80% of " ..
               "your attack power instead of 55%." },
-        { name = "Corrupt Communion",
-          text = "Crimson Communion also puts your Corruption on one enemy it links (your selected enemy first), " ..
-              "once every 18 sec." },
-        { name = "Thorned Communion",
-          text = "Mangle (Bear) on a linked enemy also deals Crimson Strike and sends a Communion Pulse, as Blood " ..
-              "Strike does (sharing its once every 2 sec)." },
+        { name = "Crimson Tithe",
+          text = "Crimson Communion deals 25% of your attack power as Shadow damage to every enemy it links, and " ..
+              "each enemy past the first gives you 3 Rage (12 at most)." },
+        { name = "Blood Chain",
+          text = "When a linked enemy dies, its link jumps, with the time it had left, to every unlinked enemy " ..
+              "within 8 yards of it." },
         { name = "Crimson Feast",
           text = "Blood Reclamation heals you for 27% of the damage instead of 22.5%." },
         { name = "Arterial Echo",
@@ -1997,12 +1999,12 @@ EmberforgeRunesCatalog = {
               "sec. A new one adds what the last had left, up to twice a fresh one." },
         { name = "Shared Weakness",
           text = "Enemies hit by your Communion Pulse deal you 8% less magic damage for 4 sec." },
-        { name = "Rending Communion",
-          text = "When Blood Strike on a linked enemy sends a Communion Pulse, that enemy also takes 25% of your " ..
-              "attack power as Physical damage if it has your Rend." },
-        { name = "Earthbound Blood",
-          text = "When Blood Strike on a linked enemy sends a Communion Pulse while your Earth Shield is on you, " ..
-              "you get an absorb of 3% of your maximum health for 4 sec, once every 6 sec." },
+        { name = "Overflowing Veins",
+          text = "Blood Reclamation healing past your maximum health becomes an absorb for 6 sec, up to 6% of your " ..
+              "maximum health." },
+        { name = "Pulse Ward",
+          text = "When Blood Strike sends a Communion Pulse, you get an absorb of 1% of your maximum health for " ..
+              "each enemy it hits (4% at most) for 4 sec, once every 6 sec." },
         { name = "Coagulated Throne",
           text = "Sanguine Recall's absorb starts at 15% of your maximum health instead of 9%, up to 21% instead of " ..
               "15%." },
@@ -2011,11 +2013,11 @@ EmberforgeRunesCatalog = {
         { name = "Blood for Blood",
           text = "Sanguine Recall deals 45% of your attack power to each link instead of 30%, and heals you for 6% " ..
               "of your maximum health." },
-        { name = "Death's Recall",
-          text = "Death Coil on a linked enemy takes 2 sec off Sanguine Recall's cooldown, once every 8 sec." },
-        { name = "Holy Communion",
-          text = "Your Holy Shock healing you while you have a linked enemy gives you an absorb of 6% of your " ..
-              "maximum health for 4 sec, once every 10 sec." },
+        { name = "Bloodburst",
+          text = "When Sanguine Recall's absorb is used up, it bursts for 25% of your attack power as Shadow damage " ..
+              "to every linked enemy within 20 yards." },
+        { name = "Crimson Bulwark",
+          text = "Sanguine Recall also makes each linked enemy it hits deal you 8% less damage for 6 sec." },
       },
       builds = {
         { name = "Boss Anchor", mods = { "Sovereign Bond", "Crimson Feast", "Coagulated Throne" },
@@ -2032,8 +2034,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_PrimalWorldwarden",
       keywords = "shaman enhancement earth shock flame shock frost shock stormstrike lava lash magma totem " ..
-          "worldheart shield druid guardian tank blood strike judgment consecration earth shield thunder clap death " ..
-          "coil",
+          "worldheart shield druid guardian tank place worldheart surge ripple echo heartstone emberline",
       slots = { "Shockcraft", "Worldheart", "Enhancement" },
       builtFrom = "Earth, Flame or Frost Shock",
       spentWith = "Stormstrike and Lava Lash (Magma Lash)",
@@ -2072,11 +2073,11 @@ EmberforgeRunesCatalog = {
         { name = "Winter Command",
           text = "The Frost hold makes enemies deal you 9% less instead of 6% (plus 1% for each enemy held) and " ..
               "slows them by 45% instead of 35%. A repeat gives 60% of that." },
-        { name = "Bloodstone Command",
-          text = "Blood Strike within 6 sec of Earth Shock's command gives you an absorb of 6% of your maximum " ..
-              "health for 4 sec, once for each command." },
-        { name = "Judgment of the Elements",
-          text = "Judgment repeats your last command (if given within 10 sec) at half strength, once every 8 sec." },
+        { name = "Rippling Commands",
+          text = "A command of a different Shock than your last one, given within 6 sec of it, is 25% stronger." },
+        { name = "Echoing Totem",
+          text = "Place Worldheart repeats your last command (if given within 10 sec) at half strength where the " ..
+              "totem lands, once every 8 sec." },
         { name = "Deepstone Heart",
           text = "Worldguard reduces damage taken by 11% instead of 8%. It still needs a shield equipped." },
         { name = "Wide Communion",
@@ -2085,12 +2086,12 @@ EmberforgeRunesCatalog = {
         { name = "Striding Heart",
           text = "Place Worldheart's cooldown is 5 sec instead of 8, and placing the totem makes you move 25% " ..
               "faster for 3 sec; meanwhile enemies in your Frost hold deal you 10% less." },
-        { name = "Consecrated Heart",
-          text = "Standing in your Consecration while Worldguard is up gives you an absorb of 6% of your maximum " ..
-              "health for 4 sec, once every 8 sec." },
-        { name = "Earthen Communion",
-          text = "Your Earth Shield healing you while Worldguard is up makes your next Shock's command within 6 sec " ..
-              "20% stronger, once every 8 sec." },
+        { name = "Heartstone Ward",
+          text = "Standing within 8 yards of your placed Worldheart while Worldguard is up gives you an absorb of " ..
+              "6% of your maximum health for 4 sec, once every 8 sec." },
+        { name = "Worldguard Surge",
+          text = "Taking a hit worth more than 10% of your maximum health while Worldguard is up makes your next " ..
+              "Shock's command within 6 sec 20% stronger, once every 8 sec." },
         { name = "Resonant Strikes",
           text = "Lava Lash also repeats your last command at 60% strength, and repeats from Stormstrike and Lava " ..
               "Lash can come once every 4 sec instead of 6." },
@@ -2099,12 +2100,12 @@ EmberforgeRunesCatalog = {
               "instead of 3." },
         { name = "Stoneblood Lash",
           text = "Lava Lash heals you for 4.5% of your maximum health, once every 4 sec." },
-        { name = "Thunderheart",
-          text = "Thunder Clap repeats your last command (if given within 10 sec) at half strength, once every 8 " ..
-              "sec." },
-        { name = "Runic Renewal",
-          text = "Death Coil while Worldguard is up heals you for 90% of your spell power (at most 6% of your " ..
-              "maximum health), once every 8 sec." },
+        { name = "Totemic Surge",
+          text = "Stormstrike with the totem within 8 yards of you repeats your last command at 80% strength " ..
+              "instead of 60%." },
+        { name = "Emberline Ward",
+          text = "Each second your magma line hits at least one enemy, you get an absorb of 1.5% of your maximum " ..
+              "health for 4 sec, added to what is left, up to 6%." },
       },
       builds = {
         { name = "Earth Bulwark", mods = { "Earthen Command", "Deepstone Heart", "Resonant Strikes" },
@@ -2122,8 +2123,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_BlackCovenant",
       keywords = "warlock voidwalker searing pain drain life covenant armor bind voidwalker shadowflame soul siphon " ..
-          "intercession curse of weakness curse of tongues demon tank blood strike earth shield corruption icy " ..
-          "touch frost fever judgment blood boil",
+          "intercession scar demon tank void shell ablative rebuke petition hollow",
       slots = { "Covenant Armor", "Siphon", "Intercession" },
       builtFrom = "Bind: Voidwalker (in Summon Voidwalker's place)",
       spentWith = "Covenant Lash, Soul Siphon and Dark Intercession",
@@ -2139,21 +2139,18 @@ EmberforgeRunesCatalog = {
           "second, 45% of your spell power as Shadow damage and a heal of 3.75% of your maximum health. Its target " ..
           "is Hollowed for 15 sec: it deals you 16% less damage. Shadow Ward becomes Dark Intercession (30 sec " ..
           "cooldown): 15% less damage taken for 6 sec, and meanwhile Covenant Lash also hits every other enemy " ..
-          "within 6 yards of its target for 50% of its damage. Your Curse of Weakness makes its target deal you 6% " ..
-          "less physical damage, your Curse of Tongues 6% less magic damage. NPC attacks never critically strike " ..
-          "you.",
+          "within 6 yards of its target for 50% of its damage. Covenant Lash scars its target for 8 sec: it deals " ..
+          "you 6% less damage. NPC attacks never critically strike you.",
       loop = "Bind your Voidwalker; Covenant Lash for threat, Soul Siphon to heal; Dark Intercession before a big " ..
           "hit.",
       spells = {
         ["Shadow Ward"] = "Becomes Dark Intercession.",
         ["Summon Voidwalker"] = "Becomes Bind: Voidwalker: a Voidwalker binds to you as Covenant Armor.",
         ["Searing Pain"] = "While bound: Covenant Lash, an instant 10-yard lash for 80% of your spell power as " ..
-            "Shadowflame damage with 100% more threat.",
+            "Shadowflame damage with 100% more threat; it scars its target (6% less damage to you) for 8 sec.",
         ["Drain Life"] = "While bound: Soul Siphon, a 3 sec channel you can move in (70% speed): 45% of your " ..
             "spell power and 1.25% of your maximum health back each second; its victim Hollowed (16% less damage " ..
             "to you) for 15 sec.",
-        ["Curse of Weakness"] = "Its victim deals 6% less Physical damage to you.",
-        ["Curse of Tongues"] = "Its victim deals 6% less magic damage to you.",
       },
       mods = {
         { name = "Abyssal Plate",
@@ -2164,12 +2161,12 @@ EmberforgeRunesCatalog = {
         { name = "Hungry Covenant",
           text = "Covenant Lash gives you back 1% of your base mana and heals you for 1.5% of your maximum health, " ..
               "once every 2 sec." },
-        { name = "Blood Pact",
-          text = "While bound, Blood Strike gives you an absorb of 6% of your maximum health for 4 sec, once every " ..
-              "8 sec." },
-        { name = "Earthen Pact",
-          text = "While bound, your own Earth Shield healing you also gives you an absorb of 3% of your maximum " ..
-              "health for 4 sec, once every 8 sec." },
+        { name = "Void Shell",
+          text = "While bound, falling below 50% health gives you an absorb of 15% of your maximum health for 6 " ..
+              "sec, once every 45 sec." },
+        { name = "Ablative Void",
+          text = "While bound, each melee hit you take adds 50 armor for 10 sec, up to 10 times, feeding armor past " ..
+              "the cap." },
         { name = "Deep Extraction",
           text = "Soul Siphon heals you for 6.75% of your maximum health each second instead of 3.75%." },
         { name = "Siphoning Ward",
@@ -2178,12 +2175,12 @@ EmberforgeRunesCatalog = {
         { name = "Unfettered Drain",
           text = "Soul Siphon no longer slows you and reaches 30 yards instead of 20, and its target deals you 20% " ..
               "less instead of 16%." },
-        { name = "Corrupted Drain",
-          text = "Soul Siphon on your Corruption target deals 15% more, heals 1.5% more each second, and makes that " ..
-              "Corruption last 1 sec longer each second (up to 6 sec more)." },
-        { name = "Frostbound Siphon",
-          text = "Soul Siphon on your Frost Fever target also deals 10% of your spell power as Frost damage and " ..
-              "heals 0.75% more each second." },
+        { name = "Deepening Drain",
+          text = "Each second of Soul Siphon deals 15% more than the last and heals 0.75% more of your maximum " ..
+              "health than the last." },
+        { name = "Hollow Hunger",
+          text = "Covenant Lash on a Hollowed enemy takes 3 sec off Soul Siphon's cooldown and heals you for 1.5% " ..
+              "of your maximum health, once every 3 sec." },
         { name = "Guardian Manifest",
           text = "Dark Intercession reduces damage taken by 22% instead of 15%." },
         { name = "Legion's Rebuke",
@@ -2192,12 +2189,12 @@ EmberforgeRunesCatalog = {
         { name = "Frequent Petition",
           text = "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you for 6% of your maximum " ..
               "health." },
-        { name = "Judgment of the Void",
-          text = "While bound, Judgment during Dark Intercession lashes its target for 25% of your spell power as " ..
-              "Shadowflame damage, with extra threat, once every 6 sec." },
-        { name = "Blood Intercession",
-          text = "While bound, Blood Boil takes 2 sec off Dark Intercession's cooldown and gives you an absorb of " ..
-              "3% of your maximum health for 4 sec, once every 8 sec." },
+        { name = "Void Rebuke",
+          text = "During Dark Intercession, each enemy that hits you in melee is lashed for 15% of your spell power " ..
+              "as Shadowflame damage, with extra threat, once every 2 sec per enemy." },
+        { name = "Petitioner's Lash",
+          text = "Covenant Lash takes 1 sec off Dark Intercession's cooldown, once every 4 sec. During Dark " ..
+              "Intercession it gives you an absorb of 2% of your maximum health for 4 sec instead." },
       },
       builds = {
         { name = "Physical Pact", mods = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },

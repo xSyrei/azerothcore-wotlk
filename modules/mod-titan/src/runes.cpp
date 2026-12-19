@@ -5128,41 +5128,25 @@ namespace
         if (rune == RUNE_RED_COMMUNION)
             switch (modifier)
             {
-                case 3: return { { SPELL_CORRUPTION } };                   // Corrupt Communion
-                case 4: return { { SPELL_MANGLE_BEAR } };                  // Thorned Communion
-                case 6: return { { SPELL_BLOOD_STRIKE } };                 // Arterial Echo
-                case 8: return { { SPELL_REND }, { SPELL_BLOOD_STRIKE } };   // Rending Communion
-                case 9: return { { SPELL_EARTH_SHIELD }, { SPELL_BLOOD_STRIKE } };  // Earthbound Blood
-                case 13: return { { SPELL_DEATH_COIL_DK, SPELL_DEATH_COIL_WARLOCK } };    // Death's Recall
-                case 14: return { { SPELL_HOLY_SHOCK } };                  // Holy Communion
+                case 6: case 9: return { { SPELL_BLOOD_STRIKE } };         // Arterial Echo, Pulse Ward
                 default: return {};
             }
         if (rune == RUNE_BLACK_COVENANT)
             switch (modifier)
             {
-                case 3: return { { SPELL_BLOOD_STRIKE } };                 // Blood Pact
-                case 4: return { { SPELL_EARTH_SHIELD } };                 // Earthen Pact
-                case 5: case 6: case 7: return { { TankRunes::SPELL_DRAIN_LIFE } };     // the Siphon's
-                case 8: return { { TankRunes::SPELL_DRAIN_LIFE }, { SPELL_CORRUPTION } };     // Corrupted Drain
-                case 9: return { { TankRunes::SPELL_DRAIN_LIFE }, { SPELL_ICY_TOUCH } };      // Frostbound Siphon
-                case 13: return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
-                case 14: return { { TankRunes::SPELL_BLOOD_BOIL } };       // Blood Intercession
+                case 5: case 6: case 7: case 8: case 9:                    // the Siphon's
+                    return { { TankRunes::SPELL_DRAIN_LIFE } };
                 default: return {};
             }
         if (rune == RUNE_PRIMAL_WORLDWARDEN)
             switch (modifier)
             {
                 case 0: return { { TankRunes::SPELL_EARTH_SHOCK } };       // Earthen Command
-                case 3: return { { TankRunes::SPELL_EARTH_SHOCK }, { SPELL_BLOOD_STRIKE } };     // Bloodstone
                 case 1: return { { SPELL_FLAME_SHOCK } };                  // Flame Dominion
                 case 2: return { { SPELL_FROST_SHOCK } };                  // Winter Command
-                case 4: return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
-                case 8: return { { SPELL_CONSECRATION } };                 // Consecrated Heart
-                case 9: return { { SPELL_EARTH_SHIELD } };                 // Earthen Communion
                 case 10: return { { SPELL_LAVA_LASH } };                   // Resonant Strikes
-                case 11: case 12: return { { SPELL_LAVA_LASH } };          // Molten Causeway, Stoneblood Lash
-                case 13: return { { SPELL_THUNDER_CLAP } };                // Thunderheart
-                case 14: return { { SPELL_DEATH_COIL_DK, SPELL_DEATH_COIL_WARLOCK } };    // Runic Renewal
+                case 11: case 12: case 14: return { { SPELL_LAVA_LASH } }; // Molten Causeway, Stoneblood, Emberline
+                case 13: return { { SPELL_STORMSTRIKE } };                 // Totemic Surge
                 default: return {};
             }
         if (rune == RUNE_SANCTIFIED_PARAGON)
@@ -16327,8 +16311,6 @@ namespace
         return 1.0f + KINDLING_MORE * float(spent);
     }
 
-    void DuelistStrike(Player* player, uint32 firstRank);
-    void CatFireBlast(Player* player, Unit* target, float fallenLeft, int32 fallenMs);
     void TrapperHit(Player* player, Unit* target, uint32 first, bool fresh);
     void GrantAbility(Player* player, uint32 taught, uint32 base, bool on);
 
