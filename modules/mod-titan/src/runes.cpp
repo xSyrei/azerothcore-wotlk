@@ -4028,8 +4028,9 @@ namespace
     // or not, takes 3 sec more off it. Maul in the guard releases the impact, once a guard: 75% of attack power plus
     // all the guard absorbed (that part at most 40% of maximum health) in a 10-yard cone in front (up to 3); the guard
     // stays up after it. Each main-hand swing in the guard (Maul's too) adds 0.5% of maximum health to it (3% a guard
-    // at most; rune power's x3 makes them 1.5% and 9%); the impact leaves Ursoc's Mark on every enemy it strikes for 6 sec (it deals the Hero 5% less; Maul
-    // on it: 20% of attack power to every other enemy within 8 yards of it, and threat).
+    // at most; rune power's x3 makes them 1.5% and 9%); the impact leaves Ursoc's Mark on every enemy it strikes for
+    // 6 sec (it deals the Hero 5% less; Maul on it: 20% of attack power to every other enemy within 8 yards of it, and
+    // threat).
     constexpr int32 GUARD_MS = 16000, URSOCS_MARK_MS = 6000;
     constexpr int32 RENDING_MS = 6000, GUARD_END_MS = 150;
     constexpr int32 BARKSKIN_SOONER_MS = 30000, SWING_SOONER_MS = 3000;
@@ -4128,11 +4129,12 @@ namespace
     // weapon damage as Fire to all; Molten Charge and Eruption on each Stormstruck one), Molten Brand (Eruption
     // brands all it hits Stormstruck for 8 sec), White-Hot (a burn of 40% of attack power over 6 sec, a quarter of it
     // on each other enemy its Eruption hits), Hot Hand (Magma Surge's chance 20%, a reset Lava Lash 60% more),
-    // Cinder Echo (the last Stormstrike again as Fire, 40% of it on each other enemy its Eruption hits). The Storm: Stormfront
-    // (Stormstrike and Lava Lash raise it for 16 sec: every 2 sec, 8% of attack power as Nature to all within 8
-    // yards), Tempo (alternating the two: a stack, 4% more damage each, up to 5), Ride the Lightning (a reset: 40%
-    // melee haste for 6 sec), Thunderhead (a reset: a stack; at 3 the next Stormstrike or Lava Lash blasts all within
-    // 8 yards for 60% of attack power as Nature), Violent Grounding (a discharge hits all within 8 yards for half).
+    // Cinder Echo (the last Stormstrike again as Fire, 40% of it on each other enemy its Eruption hits). The Storm:
+    // Stormfront (Stormstrike and Lava Lash raise it for 16 sec: every 2 sec, 8% of attack power as Nature to all
+    // within 8 yards), Tempo (alternating the two: a stack, 4% more damage each, up to 5), Ride the Lightning (a reset:
+    // 40% melee haste for 6 sec), Thunderhead (a reset: a stack; at 3 the next Stormstrike or Lava Lash blasts all
+    // within 8 yards for 60% of attack power as Nature), Violent Grounding (a discharge hits all within 8 yards for
+    // half).
     constexpr float THUNDERBOMB_WEAPON = 0.65f, THUNDERBOMB_RADIUS = 8.0f, EYE_OF_THE_TEMPEST = 2.0f;
     constexpr float EYE_RADIUS = 8.0f, ECHOING_SHARE = 0.4f, OVERCHARGE_CHANCE = 45.0f;
     constexpr float MAGMA_WEAPON = 0.35f, MAGMA_RANGE = 10.0f, MAGMA_HALF_ARC = float(M_PI) / 4.0f;

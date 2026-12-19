@@ -1662,8 +1662,9 @@ SPELLS += [
     {**buff(91427, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Movement speed increased by 20%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
-    {**buff(91428, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Your next Blazing Strike or Fiery Explosion gives 10 Energy back.',
-            DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+    {**buff(91428, 'Ember Rush', 'Spell_Fire_BurningSpeed',
+            'Your next Blazing Strike or Fiery Explosion gives 10 Energy back.', DURATION_6S,
+            {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
          'Fire Blast works in Cat Form. On an enemy bleeding from your Rake or Rip, it ignites Cinder Wound: 70% of '
