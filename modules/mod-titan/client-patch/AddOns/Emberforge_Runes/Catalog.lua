@@ -3255,7 +3255,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AshenPyre",
       keywords = "warlock destruction fire immolate incinerate shadow bolt conflagrate chaos bolt soul fire " ..
-          "shadowburn searing pain curse of doom rain of fire pyre cinders collapse ash",
+          "shadowburn rain of fire pyre cinders collapse ash",
       slots = { "Kindling", "Collapse", "Ash" },
       builtFrom = "Incinerate on your Immolate target",
       spentWith = "Conflagrate",
@@ -3274,12 +3274,12 @@ EmberforgeRunesCatalog = {
           text = "A critical Incinerate or Shadow Bolt on the Pyre's enemy adds 2 Cinders instead of 1." },
         { name = "Deep Pyre",
           text = "The Pyre holds up to 8 Cinders instead of 5." },
-        { name = "Searing Kindling",
-          text = "Searing Pain on the Pyre's enemy adds 2 Cinders." },
+        { name = "Fanned Flames",
+          text = "Each time the Pyre burns, it has a 20% chance to add a Cinder." },
         { name = "Smoldering Brand",
           text = "Each time your Immolate deals its damage over time to the Pyre's enemy, it adds a Cinder." },
-        { name = "Doom Kindling",
-          text = "While your Curse of Doom is on the Pyre's enemy, the Pyre's burn deals twice as much." },
+        { name = "Roaring Pyre",
+          text = "While the Pyre holds 4 or more Cinders, its burn deals twice as much." },
         { name = "Cataclysm",
           text = "The collapse deals 35% more to the Pyre's enemy." },
         { name = "Wildfire",
@@ -3309,8 +3309,8 @@ EmberforgeRunesCatalog = {
           text = "Build 8 Cinders for one huge collapse, then cast a fast Soul Fire." },
         { name = "The Wildfire", mods = { "Smoldering Brand", "Wildfire", "Rain of Ash" },
           text = "Immolate's burning adds Cinders, and every collapse spreads fire over the whole group." },
-        { name = "The Chaos Pyre", mods = { "Doom Kindling", "Chaos Collapse", "Soul Ash" },
-          text = "Curse of Doom doubles the Pyre's burn, and Chaos Bolt collapses it without spending its Cinders." },
+        { name = "The Chaos Pyre", mods = { "Roaring Pyre", "Chaos Collapse", "Soul Ash" },
+          text = "Keep the Pyre full and roaring: Chaos Bolt collapses it without spending its Cinders." },
       },
     },
     { id = 62,
@@ -3318,9 +3318,8 @@ EmberforgeRunesCatalog = {
       role = "Healer (Priest, Discipline)",
       roles = { "HEALER" },
       icon = "Ability_Rune_SilverAegis",
-      keywords = "priest discipline healer absorb shield power word shield penance flash heal binding heal renew " ..
-          "prayer of mending pain suppression greater heal prayer of healing weakened soul ward vigil nova silver " ..
-          "aegis",
+      keywords = "priest discipline healer absorb shield power word shield penance weakened soul ward vigil nova " ..
+          "silver aegis",
       slots = { "Ward", "Vigil", "Penance" },
       builtFrom = "Your shields breaking",
       spentWith = "Penance",
@@ -3330,21 +3329,24 @@ EmberforgeRunesCatalog = {
           "400% of your spell power. Each of your Power Word: Shields and Silver Wards that breaks gives you a " ..
           "Vigil (up to 10). When your Penance on an ally ends, it spends every Vigil in a Silver Nova: that ally " ..
           "and the 4 allies nearest it each gain a Silver Ward of 50% of your spell power for each Vigil. The " ..
-          "Nova's Wards give no Vigils. Flash Heal or Binding Heal on an ally with Weakened Soul gives a Ward of " ..
-          "50%. Pain Suppression fills your Vigils to 10 and gives a Ward of 300%. Renew on an ally with a Silver " ..
-          "Ward makes it last 15 sec longer.",
-      loop = "Shield anyone without Weakened Soul, keep Renew and Prayer of Mending going, and Penance the tank.",
+          "Nova's Wards give no Vigils. Each bolt of your Penance on an ally gives it a Silver Ward of 20% of your " ..
+          "spell power (these give no Vigils). Once every 60 sec, Power Word: Shield on an ally below 35% health " ..
+          "fills your Vigils to 10 and gives a Ward of 300%. Penance on an ally with a Silver Ward makes it last " ..
+          "15 sec longer.",
+      loop = "Shield anyone without Weakened Soul, save a Shield for an ally in danger, and Penance the tank.",
       mods = {
         { name = "Tempered Ward",
           text = "Every Silver Ward you give absorbs 40% more (still 400% of your spell power at most)." },
         { name = "Hallowed Ward",
           text = "A Silver Ward that breaks heals its ally for 30% of what it held." },
-        { name = "Renewed Ward",
-          text = "Renew also gives its target a Silver Ward of 100% of your spell power." },
-        { name = "Binding Ward",
-          text = "Binding Heal gives a Silver Ward of 25% of your spell power to its target and to you." },
-        { name = "Mending Ward",
-          text = "Each heal of your Prayer of Mending gives that ally a Silver Ward of 40% of your spell power." },
+        { name = "Layered Ward",
+          text = "Power Word: Shield on an ally who still has a Silver Ward gives a Ward 50% stronger." },
+        { name = "Shared Ward",
+          text = "Power Word: Shield also gives a Silver Ward of 30% of your spell power to the most injured ally " ..
+              "within 15 yards of its target." },
+        { name = "Passing Ward",
+          text = "When one of your Silver Wards breaks, the nearest ally within 15 yards without a Ward gains one " ..
+              "of 40% of your spell power (not from the Nova's Wards, and this Ward does not pass on)." },
         { name = "Steadfast Vigil",
           text = "Your Power Word: Shields and Silver Wards also give a Vigil once they have absorbed half their " ..
               "amount (not the Nova's Wards)." },
@@ -3352,30 +3354,30 @@ EmberforgeRunesCatalog = {
           text = "The Silver Nova's Wards are 4% stronger for each Vigil it spends (40% at 10)." },
         { name = "Echoing Vigil",
           text = "The Silver Nova's Wards give half a Vigil each when they break." },
-        { name = "Mending Vigil",
-          text = "The first 3 heals of each Prayer of Mending give you a Vigil each." },
-        { name = "Suppressing Vigil",
-          text = "Pain Suppression's cooldown is 2 min 15 sec shorter (45 sec instead of 3 min)." },
+        { name = "Penitent Vigil",
+          text = "Each bolt of your Penance on an ally gives you a Vigil before the Nova spends them." },
+        { name = "Last Vigil",
+          text = "The Power Word: Shield that fills your Vigils works once every 30 sec instead of 60, and on " ..
+              "allies below 50% health instead of 35%." },
         { name = "Radiant Penance",
           text = "The Silver Nova's Wards are 30% stronger." },
         { name = "Swift Penance",
           text = "Penance's cooldown is 4 sec shorter (8 sec instead of 12)." },
         { name = "Mending Penance",
           text = "The Silver Nova also heals each ally it shields for 25% of the Ward it gives." },
-        { name = "Greater Aegis",
-          text = "Greater Heal also spends all your Vigils: its target gains a Silver Ward of 260% of your spell " ..
-              "power for each Vigil (400% at most)." },
-        { name = "Prayer of Shielding",
-          text = "Prayer of Healing also spends all your Vigils in a Silver Nova 30% stronger, on every ally it " ..
-              "heals." },
+        { name = "Heart of the Nova",
+          text = "The Silver Nova gives its Penance target a Ward of 100% of your spell power for each Vigil " ..
+              "instead of 50% (400% at most)." },
+        { name = "Wide Nova",
+          text = "The Silver Nova reaches the 6 allies nearest its target instead of 4." },
       },
       builds = {
         { name = "The Bulwark", mods = { "Tempered Ward", "Steadfast Vigil", "Radiant Penance" },
           text = "Thicker Wards, Vigils from half-broken shields, and a stronger Nova from Penance." },
-        { name = "The Mending Choir", mods = { "Mending Ward", "Mending Vigil", "Mending Penance" },
-          text = "Prayer of Mending gives Wards and Vigils, and the Nova heals as it shields." },
-        { name = "The Tank's Wall", mods = { "Hallowed Ward", "Steadfast Vigil", "Greater Aegis" },
-          text = "Save your Vigils and spend them on one ally with Greater Heal." },
+        { name = "The Mending Choir", mods = { "Passing Ward", "Penitent Vigil", "Mending Penance" },
+          text = "Broken Wards pass on, Penance's bolts light Vigils, and the Nova heals as it shields." },
+        { name = "The Tank's Wall", mods = { "Layered Ward", "Steadfast Vigil", "Heart of the Nova" },
+          text = "Stack Wards on one ally and pour the Nova's heart into your Penance target." },
       },
     },
     { id = 64,

@@ -17,18 +17,19 @@ The design:
 
 The kit (no rune): Immolate kept up (Conflagrate consumes it: renewed), Conflagrate on cooldown, Chaos Bolt (the
 ranged capstone, level 60) on cooldown, Incinerate the filler (25% more on an Immolate target, SpellEffects.cpp:393),
-Curse of Doom when Doom Kindling is picked (rune or not: the same Hero). In the pack the kit may also channel Rain
+In the pack the kit may also channel Rain
 of Fire (rank 5, 11678: 4 ticks of 322 + 28.6% of spell power to every enemy within 8 yards, 42226), or Immolate
 every enemy: the best of those policies is played, with and without the rune.
 
 Data (data.py, the patched Spell.dbc at 60): Immolate 25309 (279 + 20% direct; 102 + 20% a tick, 5 ticks of 3 sec),
 Incinerate 29722 (rank 1, level 64: reachable at 44; 435 + 71.4%, 2.5 sec), Conflagrate 17962 (talent; 10 sec: 60%
 of the Immolate's whole periodic damage at once and 40% over 6 sec, SpellEffects.cpp:399-445), Chaos Bolt 50796
-(949 + 71.4%, 2.5 sec, 12 sec), Shadow Bolt 25307, Soul Fire 17924 (804 + 115%, 6 sec), Searing Pain 17923
-(226 + 42.86%, 1.5 sec), Curse of Doom 603 (3200 + 200% after 60 sec), Rain of Fire 11678 / 42226.
+(949 + 71.4%, 2.5 sec, 12 sec), Shadow Bolt 25307, Soul Fire 17924 (804 + 115%, 6 sec), Rain of Fire 11678 /
+42226.
 
 Approximations:
-- Expected values; Fire bolts fly 1 sec (25 yards); the rune's strikes land at once.
+- Expected values; Fire bolts fly 1 sec (25 yards); the rune's strikes land at once. Fanned Flames adds its 20% of a
+  Cinder a burn (Cinders kept as an expected, fractional count).
 - Pack: 5 enemies within 8 yards of each other; the Pyre stays on enemy 0.
 - Rune power: the Pyre's burn, the collapse, its splash, Smoldering Ash and Rain of Ash are rune strikes (x2, crit,
   always land); the Hero's own spells x1.3 (engine).
@@ -39,7 +40,7 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 61, 'The Ashen Pyre', 'damage', 'healer'
 SLOTS = [
-    ['Dry Tinder', 'Deep Pyre', 'Searing Kindling', 'Smoldering Brand', 'Doom Kindling'],
+    ['Dry Tinder', 'Deep Pyre', 'Fanned Flames', 'Smoldering Brand', 'Roaring Pyre'],
     ['Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'],
     ['Smoldering Ash', 'Soul Ash', 'Rain of Ash', 'Kindled Soul', 'Ashen Brand'],
 ]
@@ -53,9 +54,9 @@ CHAOS_CINDERS, SOUL_FIRE_CINDERS = 2, 3
 # ---- slot 1: Kindling -----------------------------------------------------------------------------------------
 DRY_TINDER_CRIT = 2                            # a critical Incinerate or Shadow Bolt adds 2
 DEEP_PYRE_MOST, DEEP_PYRE_BURN = 8, 1.0        # 8 Cinders
-SEARING_CINDERS = 2                            # Searing Pain on the Pyre adds 2
+FANNED_CHANCE = 0.20                           # Fanned Flames: each burn a 20% chance of a Cinder
 BRAND_TICK_CINDER = 1                          # Smoldering Brand: Immolate's ticks on the Pyre add a Cinder
-DOOM_BURN = 2.0                                # Doom Kindling: the burn 100% harder under Curse of Doom
+ROARING_AT, ROARING_BURN = 4, 2.0              # Roaring Pyre: the burn twice as hard at 4 Cinders or more
 # ---- slot 2: Collapse -----------------------------------------------------------------------------------------
 CATACLYSM = 1.35                               # the Pyre's enemy
 WILDFIRE_SPLASH = 0.60
@@ -72,7 +73,7 @@ ASHEN_BRAND_MORE = 1.40                        # Ashen Brand: Conflagrate's own 
 DISTANCE, BOLT_SPEED = 25.0, 25.0
 IMMOLATE, INCINERATE, CONFLAGRATE = D.rank_at(348), D.rank_at(29722), D.rank_at(17962)
 CHAOS_BOLT, SHADOW_BOLT, SOUL_FIRE = D.rank_at(50796), D.rank_at(686), D.rank_at(6353)
-SEARING_PAIN, DOOM, RAIN = D.rank_at(5676), D.rank_at(603), D.rank_at(5740)
+RAIN = D.rank_at(5740)
 RAIN_TICK = 42226
 
 
@@ -82,9 +83,8 @@ def coef(spell_id, kind='direct'):
 
 
 def candidates(picks, count):
-    names = {SLOTS[s][picks[s]] for s in range(3)} if picks is not None else set()
     out = []
-    for filler in (('incinerate', 'searing') if 'Searing Kindling' in names else ('incinerate',)):
+    for filler in ('incinerate',):
         for rain in ((False, True) if count > 1 else (False,)):
             for spread in ((False, True) if count > 1 else (False,)):
                 out.append({'filler': filler, 'rain': rain, 'spread': spread})
@@ -107,7 +107,7 @@ def play(sim, picks, policy):
     sp = sim.p.spell_power
     enemies = list(range(sim.target.count))
     dots = {}
-    st = {'cinders': 0, 'updraft': 0, 'soul_ash': -1.0, 'kindled': 0.0, 'kindled_until': -1.0, 'doom': -1.0}
+    st = {'cinders': 0, 'updraft': 0, 'soul_ash': -1.0, 'kindled': 0.0, 'kindled_until': -1.0}
     most = DEEP_PYRE_MOST if has('Deep Pyre') else CINDERS_MOST
     travel = DISTANCE / BOLT_SPEED
 
@@ -157,9 +157,11 @@ def play(sim, picks, policy):
     def burn(s):
         if pyre_up() and st['cinders'] > 0:
             power = BURN_POWER * st['cinders']
-            if has('Doom Kindling') and st['doom'] > s.t + 1e-9:
-                power *= DOOM_BURN
+            if has('Roaring Pyre') and st['cinders'] >= ROARING_AT - 1e-6:
+                power *= ROARING_BURN
             strike('Pyre (burn)', sp * power, [0])
+            if has('Fanned Flames'):
+                add_cinders(FANNED_CHANCE)
         s.at(BURN_EVERY, burn)
 
     def collapse(share=1.0, keep=False):
@@ -260,12 +262,6 @@ def play(sim, picks, policy):
 
     def rotation(sim):
         imm_cast = sim.hasted(D.cast_time(IMMOLATE))
-        if has('Doom Kindling') and st['doom'] <= sim.t + 1e-9:
-            def doom(s):
-                st['doom'] = s.t + D.duration(DOOM)
-                s.at(D.duration(DOOM), lambda s2: s2.hit('Curse of Doom', D.effect(DOOM, 0) + coef(DOOM, 'dot') * sp,
-                                                        'shadow', 'dot'))
-            return lambda: sim.use('Curse of Doom', doom)
         if dot_left('Immolate', 0) < imm_cast + travel:
             return lambda: sim.use('Immolate', lambda s: s.at(0.0, immolate_lands(0)), cast=D.cast_time(IMMOLATE))
         # With the rune: Conflagrate once the Pyre is nearly full (CONFLAG_AT; Deep Pyre's 8: 6); Chaos Collapse's
@@ -288,12 +284,6 @@ def play(sim, picks, policy):
                                                cast=D.cast_time(IMMOLATE))
         if policy['rain']:
             return lambda: sim.channel('Rain of Fire', 8.0, 4, rain_tick)
-        if policy['filler'] == 'searing':
-            def sear(s):
-                spell_hit('Searing Pain', D.effect(SEARING_PAIN, 0) + coef(SEARING_PAIN) * sp)
-                if pyre_up():
-                    add_cinders(SEARING_CINDERS)
-            return lambda: sim.use('Searing Pain', sear, cast=D.cast_time(SEARING_PAIN))
         t = cast(D.cast_time(INCINERATE))
         if st['updraft'] > 0:
             st['updraft'] -= 1
