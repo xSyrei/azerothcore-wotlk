@@ -821,10 +821,11 @@ EmberforgeRunesArt = {
             inner = { 0.941, 0.89, 1 },
             built = true,
             core = "**Eviscerate** calls a **phantom assassin**: **0.6 sec** later it " ..
-                    "strikes for **290%** of Eviscerate's damage and sweeps up to **2** " ..
-                    "other enemies for 30% of that. Each strike makes your **Energy** " ..
-                    "regenerate **100%** faster for 8 sec. **Backstab** marks its target so " ..
-                    "the phantom deals **25%** more.",
+                    "strikes for **290%** of Eviscerate's damage and sweeps every other " ..
+                    "enemy within 8 yards for 30% of that. Each strike makes your " ..
+                    "**Energy** regenerate **100%** faster for 8 sec and your next **combo " ..
+                    "point** ability cheaper. Reaching **5 combo points** marks your target " ..
+                    "so the phantom deals **25%** more.",
             asks = {
                 "How the phantom strikes",
                 "When the phantom strikes",
@@ -834,18 +835,18 @@ EmberforgeRunesArt = {
                 "Execute",
                 "Cuts",
                 "Cleave",
-                "Icy Touch",
-                "Flame Shock",
+                "Twin",
+                "Low health",
                 "Fatal",
                 "Ambush",
                 "Bleed",
-                "Hunter's Mark",
-                "Corruption",
+                "Again",
+                "Tempo",
                 "Follow",
                 "Speed",
-                "Backstab",
-                "Renew",
-                "Rend",
+                "5 points",
+                "Heal",
+                "Eviscerate",
             },
             texts = {
                 "The phantom deals 30% more damage: 377% of Eviscerate's damage.",
@@ -853,30 +854,30 @@ EmberforgeRunesArt = {
                         "damage in all. Each cut sweeps nearby enemies too.",
                 "The phantom's sweep hits the other enemies for 40% of its strike (116% " ..
                         "of Eviscerate's damage each) instead of 30%.",
-                "The phantom's strike on an enemy with your Frost Fever also deals 20% " ..
-                        "of your attack power as Frost damage.",
-                "The phantom's strike on an enemy with your Flame Shock also deals 20% " ..
-                        "of your spell power as Fire damage.",
-                "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and your " ..
-                        "next Sinister Strike, Backstab, Hemorrhage or Ghostly Strike within 6 " ..
-                        "sec costs 10 less Energy.",
+                "A 5-combo-point Eviscerate calls a second phantom at another enemy " ..
+                        "within 10 yards. It strikes 0.6 sec later for 60% of the first " ..
+                        "phantom's strike and sweeps too.",
+                "The phantom deals 50% more to an enemy below 35% health.",
+                "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and its " ..
+                        "Energy surge lasts 12 sec instead of 8.",
                 "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% " ..
                         "of Eviscerate's damage.",
                 "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's " ..
                         "damage over 4 sec, on its sweep targets too. A new bleed refreshes the " ..
                         "old one rather than stacking.",
-                "The phantom's strike on an enemy with your Hunter's Mark also hits one " ..
-                        "other enemy within 8 yards for half its damage.",
-                "The phantom's strike on an enemy with your Corruption also deals 25% " ..
-                        "of its damage as Shadow damage over 6 sec.",
+                "3 sec after its strike, the phantom strikes its target once more for " ..
+                        "40% of its first strike, without the sweep.",
+                "A phantom strike makes your next ability that gives a combo point " ..
+                        "within 6 sec give 1 more.",
                 "If its target dies before the phantom strikes, it strikes the nearest " ..
                         "enemy within 10 yards instead.",
                 "Each phantom strike gives you 30% more movement speed for 3 sec.",
-                "Backstab's mark makes the phantom deal 40% more damage instead of 25%.",
-                "A phantom strike while your Renew is on you heals you for 90% of your " ..
-                        "spell power, once every 10 sec.",
-                "The phantom's strike on an enemy with your Rend makes your next " ..
-                        "Sinister Strike within 6 sec deal 20% more damage.",
+                "Your 5-combo-point mark makes the phantom deal 40% more instead of " ..
+                        "25%, and lasts 10 sec instead of 6.",
+                "A phantom strike heals you for 3% of your maximum health for each " ..
+                        "enemy it hits, 12% at most. Once every 6 sec.",
+                "A phantom strike makes your next Eviscerate within 6 sec deal 20% " ..
+                        "more, and so its phantom too.",
             },
             slots = {
                 "Execution Style",

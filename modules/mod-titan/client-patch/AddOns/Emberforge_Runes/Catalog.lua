@@ -789,8 +789,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Rogue)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SpectralBlade",
-      keywords = "rogue phantom shadow assassin finisher combo points eviscerate bleed physical backstab sinister " ..
-          "strike shadow word pain icy touch flame shock hunters mark corruption renew rend",
+      keywords = "rogue phantom shadow assassin finisher combo points eviscerate bleed physical mark twin " ..
+          "execute energy heal",
       slots = { "Execution Style", "Timing", "Aftermath" },
       builtFrom = "Your combo points",
       spentWith = "Eviscerate",
@@ -799,9 +799,9 @@ EmberforgeRunesCatalog = {
           "for 290% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 30% of its " ..
           "strike. It cannot land critical hits and does not trigger your other effects, poisons included. More " ..
           "combo points mean a bigger Eviscerate, so a bigger phantom. Each phantom strike makes your Energy " ..
-          "regenerate 100% faster for 8 sec, and your next Sinister Strike within 6 sec costs 10 less Energy. " ..
-          "Backstab marks its target for 6 sec: the phantom uses up the mark to deal 25% more. On an enemy with " ..
-          "your Shadow Word: Pain, the phantom also leaves Phantom Wound: 20% of its damage over 6 sec.",
+          "regenerate 100% faster for 8 sec, and your next ability that gives a combo point within 6 sec costs " ..
+          "10 less Energy. Reaching 5 combo points marks your target for 6 sec: the phantom uses up the mark to " ..
+          "deal 25% more.",
       loop = "Build combo points, then Eviscerate: your blow first, the phantom's a moment later.",
       mods = {
         { name = "Executioner",
@@ -812,43 +812,41 @@ EmberforgeRunesCatalog = {
         { name = "Shadow Cleave",
           text = "The phantom's sweep hits the other enemies for 40% of its strike (116% of Eviscerate's damage " ..
               "each) instead of 30%." },
-        { name = "Frost Phantom",
-          text = "The phantom's strike on an enemy with your Frost Fever also deals 20% of your attack power as " ..
-              "Frost damage." },
-        { name = "Flame Phantom",
-          text = "The phantom's strike on an enemy with your Flame Shock also deals 20% of your spell power as Fire " ..
-              "damage." },
+        { name = "Shadow Twin",
+          text = "A 5-combo-point Eviscerate calls a second phantom at another enemy within 10 yards. It strikes " ..
+              "0.6 sec later for 60% of the first phantom's strike and sweeps too." },
+        { name = "Coup de Grace",
+          text = "The phantom deals 50% more to an enemy below 35% health." },
         { name = "Fatal Opening",
-          text = "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and your next Sinister Strike, " ..
-              "Backstab, Hemorrhage or Ghostly Strike within 6 sec costs 10 less Energy." },
+          text = "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and its Energy surge lasts 12 sec " ..
+              "instead of 8." },
         { name = "Perfect Ambush",
           text = "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% of Eviscerate's damage." },
         { name = "Open Wound",
           text = "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's damage over 4 sec, on its " ..
               "sweep targets too. A new bleed refreshes the old one rather than stacking." },
-        { name = "Marked Execution",
-          text = "The phantom's strike on an enemy with your Hunter's Mark also hits one other enemy within 8 yards " ..
-              "for half its damage." },
-        { name = "Corrupted Blade",
-          text = "The phantom's strike on an enemy with your Corruption also deals 25% of its damage as Shadow " ..
-              "damage over 6 sec." },
+        { name = "Second Shadow",
+          text = "3 sec after its strike, the phantom strikes its target once more for 40% of its first strike, " ..
+              "without the sweep." },
+        { name = "Cutthroat Tempo",
+          text = "A phantom strike makes your next ability that gives a combo point within 6 sec give 1 more." },
         { name = "Death Follows",
           text = "If its target dies before the phantom strikes, it strikes the nearest enemy within 10 yards " ..
               "instead." },
         { name = "Vanishing Act",
           text = "Each phantom strike gives you 30% more movement speed for 3 sec." },
         { name = "Marked for Murder",
-          text = "Backstab's mark makes the phantom deal 40% more damage instead of 25%." },
-        { name = "Restoring Phantom",
-          text = "A phantom strike while your Renew is on you heals you for 90% of your spell power, once every 10 " ..
-              "sec." },
-        { name = "Bleeding Follow-Through",
-          text = "The phantom's strike on an enemy with your Rend makes your next Sinister Strike within 6 sec deal " ..
-              "20% more damage." },
+          text = "Your 5-combo-point mark makes the phantom deal 40% more instead of 25%, and lasts 10 sec instead " ..
+              "of 6." },
+        { name = "Blood Price",
+          text = "A phantom strike heals you for 3% of your maximum health for each enemy it hits, 12% at most. " ..
+              "Once every 6 sec." },
+        { name = "Lingering Edge",
+          text = "A phantom strike makes your next Eviscerate within 6 sec deal 20% more, and so its phantom too." },
       },
       builds = {
         { name = "The Headsman", mods = { "Executioner", "Perfect Ambush", "Marked for Murder" },
-          text = "One enemy: Backstab to mark it, then a slower, much bigger phantom strike." },
+          text = "One enemy: reach 5 combo points to mark it, then a slower, much bigger phantom strike." },
         { name = "The Shadow Dance", mods = { "Shadow Cleave", "Fatal Opening", "Death Follows" },
           text = "The phantom strikes at once, sweeps the pack, and moves on if its target dies." },
         { name = "The Bleeding Edge", mods = { "Thousand Cuts", "Open Wound", "Vanishing Act" },

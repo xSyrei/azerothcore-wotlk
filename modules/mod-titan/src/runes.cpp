@@ -465,16 +465,12 @@ namespace
         SPELL_GUIDING_MODIFIER_FIRST    = 91695,
         SPELL_GUIDING_WARD              = 91711,    // Greater Heal's redirect: the absorb
         SPELL_BLADE_MODIFIER_FIRST      = 91720,
-        SPELL_PHANTOM_WOUND             = 91735,    // its tick 91736
-        SPELL_PHANTOM_WOUND_TICK        = 91736,
-        SPELL_FROST_PHANTOM             = 91737,
-        SPELL_FLAME_PHANTOM             = 91738,
-        SPELL_CORRUPTED_BLADE           = 91739,    // its tick 91740
-        SPELL_CORRUPTED_BLADE_TICK      = 91740,
-        SPELL_RESTORING_PHANTOM         = 91741,
-        SPELL_PHANTOM_OPENING           = 91742,    // the next Sinister Strike 10 Energy cheaper
-        SPELL_FATAL_OPENING             = 91743,    // the next builder 10 Energy cheaper
-        SPELL_BLEEDING_FOLLOW           = 91744,    // the next Sinister Strike 20% more
+        // 91735-91740 (Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and its tick):
+        // retired by its own-kit rework.
+        SPELL_PHANTOM_BLOOD_PRICE       = 91741,    // Blood Price's heal
+        SPELL_PHANTOM_OPENING           = 91742,    // the next combo point builder 10 Energy cheaper
+        SPELL_LINGERING_EDGE            = 91743,    // the next Eviscerate 20% more
+        SPELL_CUTTHROAT_TEMPO           = 91744,    // the next combo point builder a point more
         SPELL_OWL_MODIFIER_FIRST        = 91745,
         SPELL_MOONLIT_PREY              = 91760,
         SPELL_OWL_RETURN                = 91761,
@@ -3644,19 +3640,20 @@ namespace
 
     // The Spectral Blade's modifiers (its Extended Options): slot (0 Execution Style, 1 Timing, 2 Aftermath) x 5 +
     // choice; each slot's first three are the ones it had (Quick Death is Fatal Opening now, Patient Killer Perfect
-    // Ambush; Marked for Murder raises the Backstab mark).
+    // Ambush; Marked for Murder raises the 5-combo-point mark). Every option plays with the phantom, Eviscerate and
+    // the combo points only.
     enum BladeModifier : uint8
     {
-        MOD_EXECUTIONER, MOD_THOUSAND_CUTS, MOD_SHADOW_CLEAVE, MOD_FROST_PHANTOM, MOD_FLAME_PHANTOM,
-        MOD_FATAL_OPENING, MOD_PERFECT_AMBUSH, MOD_OPEN_WOUND, MOD_MARKED_EXECUTION, MOD_CORRUPTED_BLADE,
-        MOD_DEATH_FOLLOWS, MOD_VANISHING_ACT, MOD_MARKED_FOR_MURDER, MOD_RESTORING_PHANTOM, MOD_BLEEDING_FOLLOW,
+        MOD_EXECUTIONER, MOD_THOUSAND_CUTS, MOD_SHADOW_CLEAVE, MOD_BLADE_SHADOW_TWIN, MOD_BLADE_COUP_DE_GRACE,
+        MOD_FATAL_OPENING, MOD_PERFECT_AMBUSH, MOD_OPEN_WOUND, MOD_BLADE_SECOND_SHADOW, MOD_BLADE_CUTTHROAT_TEMPO,
+        MOD_DEATH_FOLLOWS, MOD_VANISHING_ACT, MOD_MARKED_FOR_MURDER, MOD_BLADE_BLOOD_PRICE, MOD_BLADE_LINGERING_EDGE,
     };
 
     // The Spectral Blade's tuning: Eviscerate's phantom strikes for 290% of its damage, 0.6 sec later; it cannot
     // crit and triggers nothing (a spell of its own). Its strike sweeps every other enemy within 8 yards for 30%
-    // of it (Shadow Cleave: 3 for 40%). Each phantom's strike: Phantom Rush, Energy regenerating twice as fast for
-    // 8 sec.
-    constexpr uint32 PHANTOM_RUSH_MS = 8000;
+    // of it (Shadow Cleave: 40%). Each phantom's strike: Phantom Rush, Energy regenerating twice as fast for 8 sec
+    // (Fatal Opening: 12).
+    constexpr uint32 PHANTOM_RUSH_MS = 8000, FATAL_RUSH_MS = 12000;
     constexpr float PHANTOM_SHARE = 2.9f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.4f;
     constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.3f;
     constexpr float CLEAVE_RADIUS = 8.0f, FOLLOW_RANGE = 10.0f;
@@ -3664,19 +3661,20 @@ namespace
     constexpr uint32 CUTS = 3;
     constexpr int32 OPEN_WOUND_MS = 4000, OPEN_WOUND_TICKS = 4, VANISHING_ACT_MS = 3000;
     constexpr std::size_t CLEAVE_TARGETS = UNCAPPED, SWEEP_TARGETS = UNCAPPED;
-    // Its interactions: a Backstab hit marks its target for 6 sec, the phantom spending it for 25% more (Marked for
-    // Murder 40%); the phantom's hit makes the next Sinister Strike 10 Energy cheaper (6 sec); on the Hero's Shadow
-    // Word: Pain target, Phantom Wound: 20% of it over 6 sec. New options: Frost Phantom (their Frost Fever target:
-    // 20% of attack power as Frost), Flame Phantom (their Flame Shock target: 20% of spell power as Fire), Fatal
-    // Opening also the next builder 10 Energy cheaper, Marked Execution (their Hunter's Mark target: one more within
-    // 8 yards for half), Corrupted Blade (their Corruption target: 25% of it as Shadow over 6 sec), Restoring Phantom
-    // (in their Renew: 30% of spell power healed, 10 sec apart), Bleeding Follow-Through (their Rend target: the
-    // next Sinister Strike 20% more, 6 sec).
-    constexpr int32 BACKSTAB_MARK_MS = 6000, PHANTOM_DOT_MS = 6000;
-    constexpr uint32 RESTORING_EVERY_MS = 10000;
-    constexpr float BACKSTAB_MARK = 1.25f, MARKED_FOR_MURDER = 1.4f, PHANTOM_WOUND_SHARE = 0.2f, FROST_PHANTOM = 0.2f;
-    constexpr float FLAME_PHANTOM = 0.2f, MARKED_EXECUTION = 0.5f, MARKED_EXECUTION_RANGE = 8.0f;
-    constexpr float CORRUPTED_SHARE = 0.25f, RESTORING_POWER = 0.3f;
+    // Its interactions: reaching 5 combo points marks the combo target for 6 sec, the phantom spending it for 25%
+    // more (Marked for Murder: 40%, 10 sec); the phantom's hit makes the next combo point builder 10 Energy cheaper
+    // (Phantom Opening, 6 sec). New options: Shadow Twin (a 5-point Eviscerate: a second phantom at another enemy
+    // within 10 yards, 60% of the first's strike, sweeping too), Coup de Grace (50% more below 35% health), Second
+    // Shadow (3 sec later, 40% of the strike again on its target, no sweep), Cutthroat Tempo (the next builder within
+    // 6 sec gives a point more), Blood Price (3% of maximum health healed an enemy hit, 12% at most, 6 sec apart),
+    // Lingering Edge (the next Eviscerate within 6 sec 20% more: a spell mod).
+    constexpr int32 FULL_MARK_MS = 6000, MURDER_MARK_MS = 10000;
+    constexpr uint8 FULL_COMBO = 5;
+    constexpr float FULL_MARK = 1.25f, MARKED_FOR_MURDER = 1.4f;
+    constexpr float SHADOW_TWIN_SHARE = 0.6f, SHADOW_TWIN_RANGE = 10.0f, COUP_DE_GRACE = 1.5f;
+    constexpr float COUP_DE_GRACE_BELOW = 35.0f, SECOND_SHADOW_SHARE = 0.4f;
+    constexpr uint32 SECOND_SHADOW_MS = 3000, BLOOD_PRICE_EVERY_MS = 6000;
+    constexpr float BLOOD_PRICE_PCT = 3.0f, BLOOD_PRICE_MOST_PCT = 12.0f;
 
     // The Wild Hunt's modifiers: slot (0 Spectral Beast, 1 Hunting Behavior, 2 Final Attack) x 5 + choice.
     enum HuntModifier : uint8
@@ -5216,20 +5214,6 @@ namespace
                 case MOD_CONE_OF_ICICLES: return { { SPELL_CONE_OF_COLD } };
                 default: return { { SPELL_ICE_LANCE } };
             }
-        if (rune == RUNE_SPECTRAL_BLADE)
-            switch (modifier)
-            {
-                case MOD_FROST_PHANTOM: return { { SPELL_ICY_TOUCH } };
-                case MOD_FLAME_PHANTOM: return { { SPELL_FLAME_SHOCK } };
-                case MOD_MARKED_EXECUTION: return { { SPELL_HUNTERS_MARK } };
-                case MOD_CORRUPTED_BLADE: return { { SPELL_CORRUPTION } };
-                case MOD_RESTORING_PHANTOM: return { { SPELL_RENEW } };
-                case MOD_BLEEDING_FOLLOW: return { { SPELL_REND }, { SPELL_SINISTER_STRIKE } };
-                case MOD_MARKED_FOR_MURDER: return { { SPELL_BACKSTAB } };
-                case MOD_FATAL_OPENING:
-                    return { { SPELL_SINISTER_STRIKE, SPELL_BACKSTAB, SPELL_HEMORRHAGE, SPELL_GHOSTLY_STRIKE } };
-                default: return {};
-            }
         if (rune == RUNE_ELUNES_GUARDIAN)
             switch (modifier)
             {
@@ -5652,7 +5636,8 @@ namespace
         bool Debug = false;                         // .runedebug: the newest runes' steps told in chat
 
         // The Spectral Blade.
-        uint32 RestoringAt = 0;                     // game ms
+        uint32 BloodPriceAt = 0;                    // Blood Price's last (game ms)
+        uint8 BladeCombo = 0;                       // the combo points last seen (the mark at 5, Cutthroat Tempo)
         std::map<ObjectGuid, uint32> BlizzardHit;   // Blizzard's victims (game ms)
         bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
         uint32 FrozenPowderAt = 0, EfficientAt = 0, HealingPowderAt = 0;    // game ms
@@ -7703,9 +7688,7 @@ namespace
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
             case SPELL_ICY_WOUND: return SPELL_ICY_WOUND_TICK;
             case SPELL_RENDING_IMPACT: return SPELL_RENDING_IMPACT_TICK;
-            case SPELL_PHANTOM_WOUND: return SPELL_PHANTOM_WOUND_TICK;
             case SPELL_RENDING_MAUL: return SPELL_RENDING_MAUL_TICK;
-            case SPELL_CORRUPTED_BLADE: return SPELL_CORRUPTED_BLADE_TICK;
             case SPELL_CINDER_WOUND: return SPELL_CINDER_WOUND_TICK;
             case SPELL_CINDER_WOUND_SPREAD: return SPELL_CINDER_WOUND_TICK;
             case SPELL_WINTER_WOUND: return SPELL_WINTER_WOUND_TICK;
@@ -10924,7 +10907,7 @@ namespace
         DismissEchoes(player);
         state.LitanyUntil = 0;
         state.HollowCommunion = false;
-        for (uint32 spell : { SPELL_PHANTOM_OPENING, SPELL_FATAL_OPENING, SPELL_BLEEDING_FOLLOW })
+        for (uint32 spell : { SPELL_PHANTOM_OPENING, SPELL_LINGERING_EDGE, SPELL_CUTTHROAT_TEMPO })
             player->RemoveAurasDueToSpell(spell);
         SunDown(player);
         CloseRifts(player);
@@ -10947,9 +10930,12 @@ namespace
         return Marked(unit, SPELL_BLADE_MODIFIER_FIRST, modifier);
     }
 
-    // The phantom's blow on one enemy: a strike, or (Open Wound) a bleed of it over 4 sec, refreshed.
+    // The phantom's blow on one enemy: a strike, or (Open Wound) a bleed of it over 4 sec, refreshed. Coup de
+    // Grace: 50% more on an enemy below 35% health.
     void PhantomBlow(Player* player, Unit* enemy, float amount)
     {
+        if (HasBladeMarker(player, MOD_BLADE_COUP_DE_GRACE) && enemy->HealthBelowPct(int32(COUP_DE_GRACE_BELOW)))
+            amount *= COUP_DE_GRACE;
         int32 points = std::max<int32>(1, int32(amount));
         if (HasBladeMarker(player, MOD_OPEN_WOUND))
         {
@@ -10961,64 +10947,72 @@ namespace
     }
 
     // The phantom's sweep: every other enemy within 8 yards of its victim for 30% of its strike (Shadow Cleave:
-    // 40%), struck or (Open Wound) bleeding as the victim does.
-    void PhantomSweep(Player* player, Unit* victim, float amount)
+    // 40%), struck or (Open Wound) bleeding as the victim does. How many it reached.
+    std::size_t PhantomSweep(Player* player, Unit* victim, float amount)
     {
         bool cleave = HasBladeMarker(player, MOD_SHADOW_CLEAVE);
         std::size_t most = cleave ? CLEAVE_TARGETS : SWEEP_TARGETS, count = 0;
         float sweep = amount * (cleave ? CLEAVE_SHARE : SWEEP_SHARE);
         for (Unit* enemy : EnemiesAround(player, victim, CLEAVE_RADIUS))
-            if (enemy != victim && count++ < most)
+            if (enemy != victim && count < most)
+            {
+                ++count;
                 PhantomBlow(player, enemy, sweep);
+            }
+        return count;
     }
 
-    // After the phantom's hit: the next Sinister Strike 10 Energy cheaper (Fatal Opening: the next builder too);
-    // on the Hero's Shadow Word: Pain target, Phantom Wound; Frost Phantom, Flame Phantom, Marked Execution,
-    // Corrupted Blade, Restoring Phantom, Bleeding Follow-Through on theirs.
-    void PhantomAftermath(Player* player, Unit* victim, float amount)
+    // After the phantom's hit (hit: the enemies it reached): the next combo point builder 10 Energy cheaper
+    // (Phantom Opening); Cutthroat Tempo, Blood Price, Lingering Edge.
+    void PhantomAftermath(Player* player, std::size_t hit)
     {
-        ObjectGuid me = player->GetGUID();
-        if (Knows(player, SPELL_SINISTER_STRIKE))
-            Renew(player, SPELL_PHANTOM_OPENING);
-        if (HasBladeMarker(player, MOD_FATAL_OPENING))
-            Renew(player, SPELL_FATAL_OPENING);
-        if (victim->IsAlive() && victim->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, me))
-            AddDot(player, victim, SPELL_PHANTOM_WOUND, amount * PHANTOM_WOUND_SHARE, PHANTOM_DOT_MS);
-        if (HasBladeMarker(player, MOD_FROST_PHANTOM) && victim->HasAura(SPELL_FROST_FEVER, me))
-            Strike(player, victim, SPELL_FROST_PHANTOM, player->GetTotalAttackPowerValue(BASE_ATTACK) * FROST_PHANTOM
-                * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
-                    SPELL_SCHOOL_MASK_FROST));
-        if (HasBladeMarker(player, MOD_FLAME_PHANTOM) && victim->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-            Strike(player, victim, SPELL_FLAME_PHANTOM,
-                RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_EVISCERATE) * FLAME_PHANTOM);
-        if (HasBladeMarker(player, MOD_MARKED_EXECUTION) && victim->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
-            for (Unit* enemy : EnemiesAround(player, victim, MARKED_EXECUTION_RANGE))
-                if (enemy != victim)
-                {
-                    PhantomBlow(player, enemy, amount * MARKED_EXECUTION);
-                    break;
-                }
-        if (HasBladeMarker(player, MOD_CORRUPTED_BLADE) && victim->IsAlive()
-            && victim->GetAuraOfRankedSpell(SPELL_CORRUPTION, me))
-            AddDot(player, victim, SPELL_CORRUPTED_BLADE, amount * CORRUPTED_SHARE, PHANTOM_DOT_MS);
+        Renew(player, SPELL_PHANTOM_OPENING);
+        if (HasBladeMarker(player, MOD_BLADE_CUTTHROAT_TEMPO))
+            Renew(player, SPELL_CUTTHROAT_TEMPO);
+        if (HasBladeMarker(player, MOD_BLADE_LINGERING_EDGE))
+            Renew(player, SPELL_LINGERING_EDGE);
         State& state = StateOf(player);
-        if (HasBladeMarker(player, MOD_RESTORING_PHANTOM) && Ready(state.RestoringAt, RESTORING_EVERY_MS)
-            && OwnRenew(player, me))
+        if (HasBladeMarker(player, MOD_BLADE_BLOOD_PRICE) && hit && Ready(state.BloodPriceAt, BLOOD_PRICE_EVERY_MS))
         {
-            state.RestoringAt = Now();
-            int32 heal = std::max<int32>(1, int32(RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_EVISCERATE, false)
-                * RESTORING_POWER));
-            Report(player, SPELL_RESTORING_PHANTOM, 'H', heal);
-            player->CastCustomSpell(player, SPELL_RESTORING_PHANTOM, &heal, nullptr, nullptr, true);
+            state.BloodPriceAt = Now();
+            float pct = std::min(BLOOD_PRICE_MOST_PCT, BLOOD_PRICE_PCT * float(hit));
+            int32 heal = std::max<int32>(1, int32(player->CountPctFromMaxHealth(int32(pct))));
+            Report(player, SPELL_PHANTOM_BLOOD_PRICE, 'H', heal);
+            player->CastCustomSpell(player, SPELL_PHANTOM_BLOOD_PRICE, &heal, nullptr, nullptr, true);
         }
-        if (HasBladeMarker(player, MOD_BLEEDING_FOLLOW) && victim->GetAuraOfRankedSpell(SPELL_REND, me))
-            Renew(player, SPELL_BLEEDING_FOLLOW);
+    }
+
+    // The combo points watched (every update): reaching 5 marks the combo target for 6 sec (Marked for Murder: 10),
+    // for the phantom; with Cutthroat Tempo's charge, the next builder's points come with one more.
+    void BladeComboTick(Player* player)
+    {
+        State& state = StateOf(player);
+        uint8 points = player->GetComboPoints();
+        uint8 before = state.BladeCombo;
+        state.BladeCombo = points;
+        if (points <= before)
+            return;
+        Unit* target = player->GetComboTarget();
+        if (!Valid(player, target))
+            return;
+        if (player->HasAura(SPELL_CUTTHROAT_TEMPO) && points < FULL_COMBO)
+        {
+            player->RemoveAurasDueToSpell(SPELL_CUTTHROAT_TEMPO);
+            player->AddComboPoints(target, 1);
+            points = player->GetComboPoints();
+            state.BladeCombo = points;
+        }
+        if (points >= FULL_COMBO && before < FULL_COMBO && target->IsAlive())
+            Lasting(player, target, SPELL_MARKED_FOR_MURDER,
+                HasBladeMarker(player, MOD_MARKED_FOR_MURDER) ? MURDER_MARK_MS : FULL_MARK_MS);
     }
 
     // The phantom arriving: on its victim (Death Follows: the nearest enemy within 10 yards if it died first, once),
     // all of it at once (Executioner 30% more) or in 3 quick cuts (Thousand Cuts, 15% more, each sweeping a third;
-    // one bleed with Open Wound), with its sweep (of the strike before the option). Then the aftermath.
-    void Phantom(Player* player, ObjectGuid victimGuid, Position at, float amount)
+    // one bleed with Open Wound), with its sweep (of the strike before the option). Second Shadow: 3 sec later, 40%
+    // of the strike again on its target, no sweep. Then the aftermath. A Shadow Twin (twin) is a phantom too, but
+    // spends no mark and leaves no aftermath.
+    void Phantom(Player* player, ObjectGuid victimGuid, Position at, float amount, bool twin = false)
     {
         Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
         if (!Valid(player, victim))
@@ -11037,17 +11031,23 @@ namespace
             if (!victim)
                 return;
         }
-        // The Backstab mark, spent: 25% more (Marked for Murder: 40%).
-        if (victim->HasAura(SPELL_MARKED_FOR_MURDER, player->GetGUID()))
+        // The 5-combo-point mark, spent: 25% more (Marked for Murder: 40%).
+        if (!twin && victim->HasAura(SPELL_MARKED_FOR_MURDER, player->GetGUID()))
         {
             victim->RemoveAurasDueToSpell(SPELL_MARKED_FOR_MURDER, player->GetGUID());
-            amount *= HasBladeMarker(player, MOD_MARKED_FOR_MURDER) ? MARKED_FOR_MURDER : BACKSTAB_MARK;
+            amount *= HasBladeMarker(player, MOD_MARKED_FOR_MURDER) ? MARKED_FOR_MURDER : FULL_MARK;
         }
+        float strike = amount;
+        std::size_t hit = 1;
         if (HasBladeMarker(player, MOD_EXECUTIONER))
-            PhantomBlow(player, victim, amount * EXECUTIONER);
+        {
+            strike = amount * EXECUTIONER;
+            PhantomBlow(player, victim, strike);
+        }
         else if (HasBladeMarker(player, MOD_THOUSAND_CUTS) && !HasBladeMarker(player, MOD_OPEN_WOUND))
         {
-            float cut = amount * THOUSAND_CUTS / CUTS, swept = amount / CUTS;
+            strike = amount * THOUSAND_CUTS;
+            float cut = strike / CUTS, swept = amount / CUTS;
             ObjectGuid target = victim->GetGUID();
             for (uint32 i = 0; i < CUTS; ++i)
                 player->m_Events.AddEventAtOffset([player, target, cut, swept]()
@@ -11058,22 +11058,75 @@ namespace
                     PhantomBlow(player, unit, cut);
                     PhantomSweep(player, unit, swept);
                 }, Milliseconds(i * CUT_SPACING_MS));
+            for (Unit* enemy : EnemiesAround(player, victim, CLEAVE_RADIUS))
+                hit += enemy != victim ? 1 : 0;
         }
         else if (HasBladeMarker(player, MOD_THOUSAND_CUTS))
-            PhantomBlow(player, victim, amount * THOUSAND_CUTS);
+        {
+            strike = amount * THOUSAND_CUTS;
+            PhantomBlow(player, victim, strike);
+        }
         else
             PhantomBlow(player, victim, amount);
         if (!HasBladeMarker(player, MOD_THOUSAND_CUTS) || HasBladeMarker(player, MOD_OPEN_WOUND))
-            PhantomSweep(player, victim, amount);
-        Lasting(player, player, SPELL_PHANTOM_RUSH, PHANTOM_RUSH_MS);
+            hit += PhantomSweep(player, victim, amount);
+        if (HasBladeMarker(player, MOD_BLADE_SECOND_SHADOW))
+        {
+            ObjectGuid target = victim->GetGUID();
+            float again = strike * SECOND_SHADOW_SHARE;
+            player->m_Events.AddEventAtOffset([player, target, again]()
+            {
+                Unit* unit = ObjectAccessor::GetUnit(*player, target);
+                if (!player->IsInWorld() || !player->HasAura(SPELL_RUNE_SPECTRAL_BLADE) || !Valid(player, unit))
+                    return;
+                PhantomBlow(player, unit, again);
+            }, Milliseconds(SECOND_SHADOW_MS));
+        }
+        if (twin)
+            return;
+        Lasting(player, player, SPELL_PHANTOM_RUSH,
+            HasBladeMarker(player, MOD_FATAL_OPENING) ? FATAL_RUSH_MS : PHANTOM_RUSH_MS);
         if (HasBladeMarker(player, MOD_VANISHING_ACT))
             Lasting(player, player, SPELL_VANISHING_ACT, VANISHING_ACT_MS);
-        PhantomAftermath(player, victim, amount);
+        PhantomAftermath(player, hit);
     }
 
-    // Eviscerate's hit: the phantom, 290% of it, 0.6 sec later (0.1 with Fatal Opening; 2 sec and 30% more with
-    // Perfect Ambush; 20% more as Open Wound's bleed).
-    void QueuePhantom(Player* player, Unit* victim, float damage)
+    // A phantom's look, out of a puff behind the victim (away from the Hero), its blow when the strike lands
+    // (delay), gone again a moment after (npc_titan_rune_phantom_assassin); then its strike.
+    void SendPhantom(Player* player, Unit* victim, float amount, uint32 delay, bool twin)
+    {
+        ObjectGuid target = victim->GetGUID();
+        Position at = victim->GetPosition();
+        ObjectGuid ghostGuid;
+        float angle = player->GetAngle(victim);
+        Position behind(victim->GetPositionX() + PHANTOM_BEHIND * std::cos(angle),
+            victim->GetPositionY() + PHANTOM_BEHIND * std::sin(angle), victim->GetPositionZ(), angle + float(M_PI));
+        if (TempSummon* ghost = player->GetMap()->SummonCreature(NPC_PHANTOM_ASSASSIN, behind,
+            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), delay + PHANTOM_LINGER_MS, player))
+        {
+            ghost->SetFacingToObject(victim);
+            ghostGuid = ghost->GetGUID();
+        }
+        player->m_Events.AddEventAtOffset([player, target, at, amount, ghostGuid, twin]()
+        {
+            if (!player->IsInWorld() || !player->IsAlive() || !player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
+                return;
+            if (Creature* ghost = ghostGuid ? ObjectAccessor::GetCreature(*player, ghostGuid) : nullptr)
+            {
+                if (Unit* victim = ObjectAccessor::GetUnit(*player, target))
+                    ghost->SetFacingToObject(victim);
+                ghost->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
+                ghost->m_Events.AddEventAtOffset([ghost]() { ghost->CastSpell(ghost, SPELL_PHANTOM_VANISH, true); },
+                    Milliseconds(PHANTOM_LINGER_MS - 200));
+            }
+            Phantom(player, target, at, amount, twin);
+        }, Milliseconds(delay));
+    }
+
+    // Eviscerate's hit (points: its combo points): the phantom, 290% of it, 0.6 sec later (0.1 with Fatal Opening;
+    // 2 sec and 30% more with Perfect Ambush; 20% more as Open Wound's bleed). Shadow Twin, at 5 points: a second
+    // phantom at another enemy within 10 yards, 60% of the first's strike, 0.6 sec later.
+    void QueuePhantom(Player* player, Unit* victim, float damage, uint8 points)
     {
         if (damage <= 0.0f)
             return;
@@ -11088,34 +11141,15 @@ namespace
         }
         else if (HasBladeMarker(player, MOD_OPEN_WOUND))
             amount *= OPEN_WOUND;
-        ObjectGuid target = victim->GetGUID();
-        Position at = victim->GetPosition();
-        // The phantom itself: the Hero's shadowy double, out of a puff behind the victim (away from the Hero), its
-        // blow when the strike lands, gone again a moment after (npc_titan_rune_phantom_assassin).
-        ObjectGuid ghostGuid;
-        float angle = player->GetAngle(victim);
-        Position behind(victim->GetPositionX() + PHANTOM_BEHIND * std::cos(angle),
-            victim->GetPositionY() + PHANTOM_BEHIND * std::sin(angle), victim->GetPositionZ(), angle + float(M_PI));
-        if (TempSummon* ghost = player->GetMap()->SummonCreature(NPC_PHANTOM_ASSASSIN, behind,
-            sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), delay + PHANTOM_LINGER_MS, player))
-        {
-            ghost->SetFacingToObject(victim);
-            ghostGuid = ghost->GetGUID();
-        }
-        player->m_Events.AddEventAtOffset([player, target, at, amount, ghostGuid]()
-        {
-            if (!player->IsInWorld() || !player->IsAlive() || !player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
-                return;
-            if (Creature* ghost = ghostGuid ? ObjectAccessor::GetCreature(*player, ghostGuid) : nullptr)
+        SendPhantom(player, victim, amount, delay, false);
+        if (points < FULL_COMBO || !HasBladeMarker(player, MOD_BLADE_SHADOW_TWIN))
+            return;
+        for (Unit* enemy : EnemiesAround(player, victim, SHADOW_TWIN_RANGE))
+            if (enemy != victim)
             {
-                if (Unit* victim = ObjectAccessor::GetUnit(*player, target))
-                    ghost->SetFacingToObject(victim);
-                ghost->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
-                ghost->m_Events.AddEventAtOffset([ghost]() { ghost->CastSpell(ghost, SPELL_PHANTOM_VANISH, true); },
-                    Milliseconds(PHANTOM_LINGER_MS - 200));
+                SendPhantom(player, enemy, amount * SHADOW_TWIN_SHARE, PHANTOM_DELAY_MS, true);
+                break;
             }
-            Phantom(player, target, at, amount);
-        }, Milliseconds(delay));
     }
 
     // ---- The Wild Hunt -----------------------------------------------------------------------------------------
@@ -27491,6 +27525,8 @@ public:
             NorthTick(player, diff);
         if (player->HasAura(SPELL_RUNE_WILD_HUNT))
             WrathTick(player, diff);
+        if (player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
+            BladeComboTick(player);
         if (player->HasAura(SPELL_RUNE_PHOENIX_WAKE) || !StateOf(player).Flights.empty()
             || StateOf(player).RiseUntil)
             PhoenixTick(player, diff);
@@ -31451,33 +31487,12 @@ class spell_titan_rune_eviscerate : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
-            QueuePhantom(player, target, HitDamage(this));
+            QueuePhantom(player, target, HitDamage(this), player->GetComboPoints(target));
     }
 
     void Register() override
     {
         AfterHit += SpellHitFn(spell_titan_rune_eviscerate::Phantom);
-    }
-};
-
-// Backstab (every rank; the script still on Sinister Strike and Hemorrhage, which no longer mark) with the
-// Spectral Blade: its hit marks the target for 6 sec, for the phantom.
-class spell_titan_rune_marked_strike : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_marked_strike);
-
-    void Mark()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (player && target && target->IsAlive() && GetHitDamage() > 0
-            && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_BACKSTAB && player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
-            Lasting(player, target, SPELL_MARKED_FOR_MURDER, BACKSTAB_MARK_MS);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_marked_strike::Mark);
     }
 };
 
@@ -31825,7 +31840,6 @@ void AddSC_runes()
     RegisterCreatureAI(npc_titan_rune_hollow_echo);
     RegisterCreatureAI(npc_titan_rune_phantom_assassin);
     RegisterSpellScript(spell_titan_rune_eviscerate);
-    RegisterSpellScript(spell_titan_rune_marked_strike);
     RegisterSpellScript(spell_titan_rune_kill_command);
     RegisterSpellScript(spell_titan_rune_bestial_wrath);
     RegisterSpellScript(spell_titan_rune_arcane_blast);

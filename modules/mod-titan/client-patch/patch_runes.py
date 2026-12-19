@@ -1970,6 +1970,7 @@ AURA_ADD_FLAT_MODIFIER = 107
 SHRED_FLAG, MAUL_FLAG = 0x8000, 0x800
 SINISTER_STRIKE_FLAG = 0x2
 BUILDER_FLAGS = 0x2 | 0x4 | 0x2000000 | 0x4000000    # Sinister Strike, Backstab, Hemorrhage, Ghostly Strike
+EVISCERATE_FLAG = 0x20000                              # Eviscerate (SpellEffects.cpp's own test)
 
 
 def family_mod(spell_id, name, icon, text, duration, family, flag, aura_type, op, value):
@@ -2025,10 +2026,9 @@ EXTENDED_MODIFIERS = [
                            ('Rising Star', 'Quickened Light', 'Seeking Light', 'Chain Guidance', 'Holy Passage'),
                            ('Final Benediction', 'Afterglow', 'Parting Grace', 'Tidal Farewell',
                             'Renewed Farewell')]),
-    (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Frost Phantom', 'Flame Phantom'),
-                         ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Marked Execution', 'Corrupted Blade'),
-                         ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Restoring Phantom',
-                          'Bleeding Follow-Through')]),
+    (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Shadow Twin', 'Coup de Grace'),
+                         ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Second Shadow', 'Cutthroat Tempo'),
+                         ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Blood Price', 'Lingering Edge')]),
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'),
                          ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
@@ -2195,21 +2195,16 @@ SPELLS += [
     # Guiding Light.
     periodic_heal(91710, 'Guiding Trail', 'Spell_Holy_Renew', 'Healing every 2 sec.', DURATION_6S),
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
-    # The Spectral Blade.
-    dot(91735, 'Phantom Wound', 'Ability_Rogue_FindWeakness', SHADOW, DURATION_6S, 'Shadow damage every second.'),
-    strike(91736, 'Phantom Wound', 'Ability_Rogue_FindWeakness', SHADOW),
-    strike(91737, 'Frost Phantom', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
-    strike(91738, 'Flame Phantom', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
-    dot(91739, 'Corrupted Blade', 'Spell_Shadow_AbominationExplosion', SHADOW, DURATION_6S,
-        'Shadow damage every second.'),
-    strike(91740, 'Corrupted Blade', 'Spell_Shadow_AbominationExplosion', SHADOW),
-    heal(91741, 'Restoring Phantom', 'Spell_Holy_Renew', 'The phantom restores you.'),
-    family_mod(91742, 'Phantom Opening', BLADE_ICON, 'Your next Sinister Strike costs 10 less Energy.', DURATION_6S,
-               ROGUE_FAMILY, SINISTER_STRIKE_FLAG, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
-    family_mod(91743, 'Fatal Opening', BLADE_ICON, 'Your next combo point builder costs 10 less Energy.',
+    # The Spectral Blade (91735-91740: Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and
+    # its tick, retired by its own-kit rework).
+    heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),
+    family_mod(91742, 'Phantom Opening', BLADE_ICON, 'Your next combo point builder costs 10 less Energy.',
                DURATION_6S, ROGUE_FAMILY, BUILDER_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
-    family_mod(91744, 'Bleeding Follow-Through', 'Ability_Gouge', 'Your next Sinister Strike deals 20% more damage.',
-               DURATION_6S, ROGUE_FAMILY, SINISTER_STRIKE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
+    family_mod(91743, 'Lingering Edge', 'Ability_Rogue_Eviscerate',
+               'Your next Eviscerate deals 20% more damage, and so its phantom too.', DURATION_6S, ROGUE_FAMILY,
+               EVISCERATE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
+    buff(91744, 'Cutthroat Tempo', 'Ability_Rogue_SliceDice',
+         'Your next ability that gives a combo point gives 1 more.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Elune's Guardian.
     harmful(91760, 'Moonlit Prey', 'Spell_Nature_Moonglow', 'Your Wrath on this target calls the owl back.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), ARCANE),
