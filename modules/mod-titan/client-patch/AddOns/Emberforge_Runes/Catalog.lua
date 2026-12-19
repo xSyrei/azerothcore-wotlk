@@ -1863,35 +1863,36 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Druid, Feral)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Whitefang",
-      keywords = "druid feral cat form icy touch shred mangle ferocious bite frost frozen prey shatter death knight " ..
-          "energy frost shock claw frostfang glacial burst shaman rake ferocious bite frostbolt lightning shield " ..
-          "flame shock hunters mark moonfire rejuvenation",
+      keywords = "druid feral cat form icy touch shred mangle frost frozen prey shatter death knight energy claw " ..
+          "frostfang glacial burst frozen wound frost fever swipe heal",
       slots = { "Shatter", "Hunt", "Instinct" },
       builtFrom = "Icy Touch, in Cat Form too",
       spentWith = "Shred or Mangle",
       resource = "Frozen Prey, 16 sec",
       core = "Icy Touch, in Cat Form or not (its Frost rune, damage and Frost Fever as usual), lays Frozen Prey on " ..
           "its enemy for 16 sec. Your next Shred or Mangle on that enemy shatters it for 200% of your attack power " ..
-          "as Frost damage. Only one enemy carries your Frozen Prey at a time, and each shatter uses it up. If your " ..
-          "Rake is on the enemy, the shatter also leaves Frozen Wound: 25% of your attack power as Frost damage " ..
-          "over 6 sec, dealt every second. Ferocious Bite on your Frozen Wound deals its next second of damage at " ..
-          "once. A Frostbolt (cast out of Cat Form) that hits your Frozen Prey makes its shatter deal 15% more and " ..
-          "the Frozen Prey last 2 sec longer, once for each Frozen Prey. Frost Shock (usable in Cat Form) readies " ..
-          "your next Claw within 10 sec: it becomes Frostfang Strike, its hit lands again on a second enemy within " ..
-          "5 yards, and both take Frostbite, 100% of your attack power as Frost damage over 6 sec, and are slowed " ..
+          "as Frost damage. Only one enemy carries your Frozen Prey at a time, and each shatter uses it up. A " ..
+          "shatter from Mangle also leaves Frozen Wound: 25% of your attack power as Frost damage over 6 sec, " ..
+          "dealt every second (Shred hits harder up front; Mangle leaves the wound). Shred on your Frozen Wound " ..
+          "deals its next second of damage at once. A second Icy Touch on your Frozen Prey makes its shatter deal " ..
+          "15% more and the Frozen Prey last 2 sec longer, once for each Frozen Prey. Each shatter readies your " ..
+          "next Claw within 10 sec: it becomes Frostfang Strike, its hit lands again on a second enemy within 5 " ..
+          "yards, and both take Frostbite, 100% of your attack power as Frost damage over 6 sec, and are slowed " ..
           "by 30% for 6 sec.",
-      loop = "Icy Touch and Rake, then Shred or Mangle to shatter the Frozen Prey; Ferocious Bite the Frozen Wound.",
+      loop = "Icy Touch, then Mangle to shatter the Frozen Prey and leave Frozen Wound; Shred the wound, then the " ..
+          "Frostfang Strike.",
       spells = {
         ["Icy Touch"] = "Usable in Cat Form. Lays Frozen Prey on the enemy for 16 sec; your next Shred or Mangle " ..
-            "on it shatters it for 200% of your attack power as Frost damage.",
-        ["Frost Shock"] = "Usable in Cat Form. Chills your next Claw within 10 sec: it becomes Frostfang Strike " ..
-            "(with Glacial Burst, your next Swipe becomes Glacial Burst).",
-        ["Claw"] = "Frostbitten (after Frost Shock): becomes Frostfang Strike, its hit again on a second enemy " ..
+            "on it shatters it for 200% of your attack power as Frost damage. A second one on your Frozen Prey " ..
+            "makes the shatter deal 15% more.",
+        ["Claw"] = "Frostbitten (after a shatter): becomes Frostfang Strike, its hit again on a second enemy " ..
             "within 5 yards, and both frostbitten for 100% of your attack power over 6 sec and 30% slower.",
-        ["Swipe (Cat)"] = "With Glacial Burst, frostbitten (after Frost Shock): becomes Glacial Burst, 100% of " ..
+        ["Swipe (Cat)"] = "With Glacial Burst, frostbitten (after a shatter): becomes Glacial Burst, 100% of " ..
             "your attack power as Frost damage to every enemy within 8 yards, each slowed 50% for 4 sec.",
-        ["Shred"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage.",
-        ["Mangle (Cat)"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage.",
+        ["Shred"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage. On " ..
+            "your Frozen Wound, deals its next second of damage at once.",
+        ["Mangle (Cat)"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost " ..
+            "damage, and leaves Frozen Wound.",
       },
       mods = {
         { name = "Predator's Fang",
@@ -1900,28 +1901,27 @@ EmberforgeRunesCatalog = {
           text = "The shatter deals 45% more to an enemy below 35% health." },
         { name = "Glacial Claws",
           text = "The shatter also hits every other enemy within 8 yards of its target for 40% of its damage." },
-        { name = "Stormfang",
-          text = "A shatter while your Lightning Shield is on you also deals 20% of your spell power as Nature " ..
-              "damage." },
-        { name = "Flamefang",
-          text = "Flame Shock works in Cat Form. A shatter on your Flame Shock target also deals 20% of your spell " ..
-              "power as Fire damage." },
+        { name = "Brittle Bones",
+          text = "A shatter uses up your Frost Fever on its enemy and deals all the damage it had left at once, " ..
+              "plus 30%." },
+        { name = "Winter's Echo",
+          text = "3 sec after a shatter, a second shatter hits the same enemy for 30% of the first." },
         { name = "Frozen Wound",
           text = "Frozen Wound deals 100% more damage: 50% of your attack power over 6 sec." },
         { name = "Cold Blood",
-          text = "Ferocious Bite on your Frozen Wound also deals 20% of your attack power as Frost damage for each " ..
-              "combo point." },
-        { name = "Predator's Chill",
-          text = "Frostbolt works in Cat Form, and a Frostbolt on your Frozen Prey makes the shatter deal 20% more " ..
-              "instead of 15%." },
-        { name = "Marked Prey",
-          text = "A shatter on your Hunter's Mark target also hits one other enemy within 8 yards for half its " ..
-              "damage." },
-        { name = "Moonfrost",
-          text = "Moonfire works in Cat Form. A shatter on your Moonfire target makes that Moonfire last 2 sec " ..
-              "longer, up to 6 sec more for each cast." },
+          text = "Shred on your Frozen Wound also deals 20% of your attack power as Frost damage, once every 3 " ..
+              "sec." },
+        { name = "Stalking Chill",
+          text = "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays on its enemy adds 5% to its " ..
+              "shatter (up to 20%)." },
+        { name = "Pack Prey",
+          text = "When a shatter uses up Frozen Prey, the nearest other enemy within 8 yards gets Frozen Prey for " ..
+              "8 sec, once every 12 sec." },
+        { name = "Rime Trail",
+          text = "A shatter spreads your Frost Fever, with the time it has left, to every enemy within 8 yards " ..
+              "that lacks it." },
         { name = "Glacial Burst",
-          text = "Frost Shock also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes " ..
+          text = "A shatter also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes " ..
               "Glacial Burst, 100% of your attack power as Frost damage to every enemy within 8 yards, each " ..
               "slowed by 50% for 4 sec. It does not shatter Frozen Prey." },
         { name = "Winter's Recovery",
@@ -1929,20 +1929,20 @@ EmberforgeRunesCatalog = {
         { name = "Lingering Frost",
           text = "Shattering slows the enemy by 30% for 3 sec, and your next Shred within 10 sec deals 30% more " ..
               "damage." },
-        { name = "Mending Fang",
-          text = "Shattering while your Rejuvenation is on you heals you for 6% of your maximum health, once every " ..
-              "10 sec." },
-        { name = "Clawing Cold",
-          text = "Frostbolt works in Cat Form. Shattering a Frozen Prey your Frostbolt hit makes your next Shred " ..
-              "within 6 sec cost 5 less Energy." },
+        { name = "Feast of Winter",
+          text = "Shattering heals you for 30% of the shatter's damage, up to 6% of your maximum health, once " ..
+              "every 10 sec." },
+        { name = "Cold Pursuit",
+          text = "Icy Touch makes you move 30% faster for 4 sec, and your next Shred or Mangle within 6 sec costs " ..
+              "5 less Energy." },
       },
       builds = {
         { name = "The Fang", mods = { "Predator's Fang", "Frozen Wound", "Winter's Recovery" },
           text = "One enemy: a bigger shatter, a deadlier Frozen Wound, and Energy back." },
-        { name = "The Pack", mods = { "Glacial Claws", "Marked Prey", "Glacial Burst" },
-          text = "Each shatter also hits the enemies around your target, and Swipe freezes the pack." },
-        { name = "The Frostcaller", mods = { "Stormfang", "Predator's Chill", "Clawing Cold" },
-          text = "Frostbolt the Frozen Prey first, then shatter it for more." },
+        { name = "The Pack", mods = { "Glacial Claws", "Pack Prey", "Glacial Burst" },
+          text = "Each shatter hits the enemies around your target and marks the next, and Swipe freezes the pack." },
+        { name = "The Stalker", mods = { "Brittle Bones", "Stalking Chill", "Feast of Winter" },
+          text = "Let the Frozen Prey ripen, then shatter it with your Frost Fever for a big heal." },
       },
     },
     { id = 46,

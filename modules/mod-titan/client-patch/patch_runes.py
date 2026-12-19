@@ -1675,9 +1675,9 @@ SPELLS += [
     strike(91443, 'Shatter', 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
     dot(91444, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(91445, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST),
-    {**buff(91446, 'Swift Hunt', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 20%.', DURATION_3S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
+    {**buff(91446, 'Cold Pursuit', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 30%.', DURATION_4S,
+            {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
+     'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
     harmful(91447, 'Snowblind', 'Spell_Frost_FrostNova', 'Movement slowed by 30%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
     {**buff(91448, 'Snowblind', 'Spell_Frost_FrostNova', 'Dodge chance increased by 15%.', DURATION_3S,
@@ -1685,7 +1685,7 @@ SPELLS += [
      'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
     buff(91450, 'Rune of Whitefang', WHITEFANG_ICON,
          'Icy Touch, in Cat Form too, lays Frozen Prey on its enemy: your next Shred or Mangle on it shatters it for '
-         '200% of your attack power as Frost damage. Frost Shock turns your next Claw into Frostfang '
+         '200% of your attack power as Frost damage, and turns your next Claw into Frostfang '
          'Strike.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91460, 'Frozen Trail', 'Spell_Frost_FrostNova', FROST),
 ]
@@ -1968,6 +1968,7 @@ VISUALS['CovenantBound'] = {'copy': 3619, 'id': 16808, 'kits': {
 
 AURA_ADD_FLAT_MODIFIER = 107
 SHRED_FLAG, MAUL_FLAG = 0x8000, 0x800
+MANGLE_CAT_FLAG1 = 0x400                            # SpellFamilyFlags1: Mangle (Cat)
 SINISTER_STRIKE_FLAG = 0x2
 BUILDER_FLAGS = 0x2 | 0x4 | 0x2000000 | 0x4000000    # Sinister Strike, Backstab, Hemorrhage, Ghostly Strike
 
@@ -2039,10 +2040,11 @@ EXTENDED_MODIFIERS = [
                            ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Coup de Gr\u00e2ce',
                             'Fourth Blast'),
                            ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder')]),
-    (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Stormfang', 'Flamefang'),
-                             ('Frozen Wound', 'Cold Blood', "Predator's Chill", 'Marked Prey', 'Moonfrost'),
-                             ('Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Mending Fang',
-                              'Clawing Cold')]),
+    (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Brittle Bones',
+                              "Winter's Echo"),
+                             ('Frozen Wound', 'Cold Blood', 'Stalking Chill', 'Pack Prey', 'Rime Trail'),
+                             ('Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Feast of Winter',
+                              'Cold Pursuit')]),
     (91895, URSOC_ICON, [('Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Heavy Paws', 'Ursine Quake'),
                          ('Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Bark Mantle'),
                          ('Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Hibernating Heart',
@@ -2262,13 +2264,14 @@ SPELLS += [
     buff(91865, 'Burning Rake', 'Ability_Druid_Disembowel', 'Your next Blazing Strike deals 30% more damage.',
          DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Whitefang.
-    strike(91885, 'Stormfang', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
-    strike(91886, 'Flamefang', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
+    strike(91885, 'Brittle Bones', 'Spell_DeathKnight_FrostFever', FROST, VISUAL_ICE_LANCE),
+    strike(91886, "Winter's Echo", 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
     family_mod(91887, 'Lingering Frost', 'Spell_Frost_ArcticWinds', 'Your next Shred deals 30% more damage.',
                DURATION_10S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 30),
-    family_mod(91888, 'Clawing Cold', 'Spell_Frost_ChillingBlast', 'Your next Shred costs 5 less Energy.',
-               DURATION_6S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -5),
-    heal(91889, 'Mending Fang', 'Spell_Nature_Rejuvenation', 'The hunt mends you.'),
+    family_mod(91888, 'Cold Pursuit', 'Spell_Frost_ChillingBlast', 'Your next Shred or Mangle costs 5 less Energy.',
+               DURATION_6S, DRUID_FAMILY, (SHRED_FLAG, MANGLE_CAT_FLAG1, 0), AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST,
+               -5),
+    heal(91889, 'Feast of Winter', 'Spell_Frost_FrostBlast', 'The hunt mends you.'),
     # Ursoc's Champion.
     harmful(91910, "Ursoc's Mark", 'Ability_Druid_Mangle2',
             "Deals the druid 5% less damage; the druid's Maul here strikes those near it too.",

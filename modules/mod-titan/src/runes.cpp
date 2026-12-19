@@ -508,11 +508,11 @@ namespace
         SPELL_PHOENIX_SCAR              = 91863,
         SPELL_EMBERS_CAUTERIZE          = 91864,
         SPELL_WHITEFANG_MODIFIER_FIRST  = 91870,
-        SPELL_STORMFANG                 = 91885,
-        SPELL_FLAMEFANG                 = 91886,
+        SPELL_BRITTLE_BONES             = 91885,    // the Frost Fever's rest at once
+        SPELL_WINTERS_ECHO              = 91886,    // the second shatter
         SPELL_LINGERING_FROST           = 91887,    // the next Shred 15% more
-        SPELL_CLAWING_COLD              = 91888,    // the next Shred 10 Energy cheaper
-        SPELL_MENDING_FANG              = 91889,
+        SPELL_COLD_PURSUIT              = 91888,    // the next Shred or Mangle 5 Energy cheaper
+        SPELL_FEAST_OF_WINTER           = 91889,
         SPELL_URSOC_MODIFIER_FIRST      = 91895,
         SPELL_URSOCS_MARK               = 91910,
         SPELL_RENDING_MAUL              = 91911,    // its tick 91912
@@ -596,7 +596,7 @@ namespace
         SPELL_FANG_SHATTER              = 91443,
         SPELL_WINTER_WOUND              = 91444,    // its tick 91445
         SPELL_WINTER_WOUND_TICK         = 91445,
-        SPELL_PURSUING_CHILL            = 91446,    // speed
+        SPELL_PURSUING_CHILL            = 91446,    // Cold Pursuit's speed
         SPELL_SNOWBLIND_SLOW            = 91447,
         SPELL_SNOWBLIND                 = 91448,    // dodge
         SPELL_FROZEN_TRAIL              = 91449,    // the patch's look
@@ -1212,7 +1212,7 @@ namespace
         SPELL_CHIMERA_SHOT              = 53209,
         // 91451-91459: its first 9 markers, retired (the Extended Options' block, below)
         // The shocks' empowered next strike: Flame Shock's Kindled (Claw: Blazing Strike; Swipe: Fiery Explosion),
-        // Frost Shock's Frostbitten (Claw: Frostfang Strike; Swipe, with Glacial Burst: Glacial Burst).
+        // A shatter's Frostbitten (Claw: Frostfang Strike; Swipe, with Glacial Burst: Glacial Burst).
         SPELL_KINDLED                   = 91463,
         SPELL_BLAZING_STRIKE            = 91464,
         SPELL_BLAZING_BLEED             = 91465,    // its tick 91466
@@ -4180,29 +4180,36 @@ namespace
     // its picks reset (titan_runes_zz_extended_reset3.sql).
     enum WhitefangModifier : uint8
     {
-        MOD_PREDATORS_FANG, MOD_KILLING_FROST, MOD_GLACIAL_CLAWS, MOD_STORMFANG, MOD_FLAMEFANG,
-        MOD_FROZEN_WOUND, MOD_FANG_COLD_BLOOD, MOD_PREDATORS_CHILL, MOD_MARKED_PREY, MOD_MOONFROST_FANG,
-        MOD_GLACIAL_BURST, MOD_WINTERS_RECOVERY, MOD_LINGERING_FROST, MOD_MENDING_FANG, MOD_CLAWING_COLD,
+        MOD_PREDATORS_FANG, MOD_KILLING_FROST, MOD_GLACIAL_CLAWS, MOD_FANG_BRITTLE_BONES, MOD_WINTERS_ECHO,
+        MOD_FROZEN_WOUND, MOD_FANG_COLD_BLOOD, MOD_STALKING_CHILL, MOD_PACK_PREY, MOD_RIME_TRAIL,
+        MOD_GLACIAL_BURST, MOD_WINTERS_RECOVERY, MOD_LINGERING_FROST, MOD_FEAST_OF_WINTER, MOD_COLD_PURSUIT,
     };
 
     // Whitefang's tuning: the Hero's own Icy Touch (its Frost rune), in Cat Form or not, lays Frozen Prey for 16 sec;
     // the next Shred or Mangle on the victim shatters it for 200% of attack power as Frost damage (the rework's: a
-    // single-target rune's one big hit). Its interactions: with the Hero's Rake on it, the shatter leaves Frozen Wound
-    // (25% of attack power over 6 sec); Ferocious Bite on Frozen Wound deals its next tick at once; a Frostbolt on
-    // Frozen Prey, the shatter 15% more and the mark 2 sec longer (once a mark). Options: Predator's Fang 15% more,
-    // Killing Frost 45% more under 35% health, Glacial Claws 40% to up to 3 more, Marked Prey half to one more.
-    constexpr int32 PREY_MS = 16000, WINTER_WOUND_MS = 6000, FROSTBOLT_PREY_MS = 2000;
-    constexpr int32 LINGERING_MS = 3000, FANG_REFUND = 8, FANG_MOONFIRE_MS = 2000;
-    constexpr int32 FANG_MOONFIRE_MOST_MS = 6000;
-    constexpr uint32 RECOVERY_EVERY_MS = 9000, MENDING_EVERY_MS = 10000;
-    constexpr float SHATTER_AP = 2.0f, WHITEFANG_BONUS = 1.15f, ICEFANG_SHARE = 0.4f, MARKED_PREY_SHARE = 0.5f;
+    // single-target rune's one big hit). Its interactions: a shatter from Mangle leaves Frozen Wound (25% of attack
+    // power over 6 sec); Shred on Frozen Wound deals its next tick at once; a second Icy Touch on Frozen Prey, the
+    // shatter 15% more and the mark 2 sec longer (once a mark); each shatter readies the next Claw (Frostfang Strike).
+    // Options: Predator's Fang 15% more, Killing Frost 45% more under 35% health, Glacial Claws 40% to up to 3 more;
+    // Brittle Bones (the Frost Fever's rest, 30% more), Winter's Echo (30% again 3 sec on), Cold Blood (Shred on the
+    // wound 20% of attack power, 3 sec apart), Stalking Chill (24 sec; 5% a full 4 sec on, up to 20%), Pack Prey (the
+    // next enemy within 8 yards marked 8 sec, 12 sec apart), Rime Trail (Frost Fever to all within 8 yards), Feast of
+    // Winter (30% of the shatter as healing, 6% of maximum health at most, 10 sec apart: a third here, rune heals
+    // x3), Cold Pursuit (Icy Touch: 30% faster 4 sec, the next Shred or Mangle 5 Energy cheaper).
+    constexpr int32 PREY_MS = 16000, WINTER_WOUND_MS = 6000, SECOND_TOUCH_PREY_MS = 2000;
+    constexpr int32 LINGERING_MS = 3000, FANG_REFUND = 8, STALKING_PREY_MS = 24000, PACK_PREY_MS = 8000;
+    constexpr int32 COLD_PURSUIT_MS = 4000, COLD_PURSUIT_DISCOUNT_MS = 6000;
+    constexpr uint32 RECOVERY_EVERY_MS = 9000, FEAST_EVERY_MS = 10000, COLD_BLOOD_EVERY_MS = 3000;
+    constexpr uint32 PACK_PREY_EVERY_MS = 12000, WINTERS_ECHO_MS = 3000, STALKING_STEP_MS = 4000;
+    constexpr float SHATTER_AP = 2.0f, WHITEFANG_BONUS = 1.15f, ICEFANG_SHARE = 0.4f;
     constexpr float KILLING_FROST = 1.45f, KILLING_FROST_BELOW_PCT = 35.0f;
-    constexpr float FROSTBOLT_CHILL = 1.15f, PREDATORS_CHILL = 1.2f, FROZEN_WOUND_AP = 0.25f, FROZEN_WOUND_MORE = 2.0f;
-    constexpr float FANG_COLD_BLOOD_AP = 0.2f, FANG_SPELL_POWER = 0.2f, MENDING_PCT = 2.0f, PACK_FROST_RADIUS = 8.0f;
+    constexpr float SECOND_TOUCH_CHILL = 1.15f, FROZEN_WOUND_AP = 0.25f, FROZEN_WOUND_MORE = 2.0f;
+    constexpr float FANG_COLD_BLOOD_AP = 0.2f, PACK_FROST_RADIUS = 8.0f, BRITTLE_BONES = 1.3f, WINTERS_ECHO = 0.3f;
+    constexpr float STALKING_STEP = 0.05f, STALKING_MOST = 0.2f, FEAST_SHARE = 0.1f, FEAST_CAP_PCT = 2.0f;
     constexpr std::size_t GLACIAL_CLAWS_TARGETS = UNCAPPED;
 
-    // The shocks' empowered strikes (both runes): Flame Shock or Frost Shock (in Cat Form too) empowers the next Claw
-    // or Swipe within 10 sec (Frost Shock's Swipe only with Glacial Burst). Claw: a second enemy within 5 yards takes
+    // The empowered strikes (both runes): igniting a Cinder Wound or a shatter empowers the next Claw or Swipe within
+    // 10 sec (the shatter's Swipe only with Glacial Burst). Claw: a second enemy within 5 yards takes
     // its hit again (Fire or Frost), and both bleed (60% of attack power over 6 sec: a bleed Fire Blast ignites) or
     // are frostbitten (100% over 6 sec, 30% slower). Swipe: Fiery Explosion, 55% of attack power to every enemy
     // within 8 yards, each left with a whole Cinder Wound; Glacial Burst, 100% of attack power, each slowed 50% for 4
@@ -5179,17 +5186,9 @@ namespace
         if (rune == RUNE_WHITEFANG)
             switch (modifier)
             {
-                case MOD_STORMFANG: return { { SPELL_LIGHTNING_SHIELD } };
-                case MOD_FLAMEFANG: return { { SPELL_FLAME_SHOCK } };
-                case MOD_GLACIAL_BURST: return { { SPELL_FROST_SHOCK } };
-                case MOD_FROZEN_WOUND: return { { SPELL_RAKE } };
-                case MOD_FANG_COLD_BLOOD: return { { SPELL_RAKE }, { SPELL_FEROCIOUS_BITE } };
-                case MOD_PREDATORS_CHILL: return { { SPELL_FROSTBOLT } };
-                case MOD_CLAWING_COLD: return { { SPELL_FROSTBOLT }, { SPELL_SHRED } };
-                case MOD_MARKED_PREY: return { { SPELL_HUNTERS_MARK } };
-                case MOD_MOONFROST_FANG: return { { SPELL_MOONFIRE } };
-                case MOD_LINGERING_FROST: return { { SPELL_SHRED } };
-                case MOD_MENDING_FANG: return { { SPELL_REJUVENATION } };
+                case MOD_GLACIAL_BURST: return { { SPELL_SWIPE_CAT } };
+                case MOD_FROZEN_WOUND: return { { SPELL_MANGLE_CAT } };
+                case MOD_FANG_COLD_BLOOD: case MOD_LINGERING_FROST: return { { SPELL_SHRED } };
                 default: return {};
             }
         if (rune == RUNE_EMBERS_WRATH)
@@ -5743,9 +5742,9 @@ namespace
 
         // Whitefang: the primary mark (on whom, since when); Pursuing Chill's discount waiting; Cold Blood's victim.
         ObjectGuid PreyOn, ColdBloodOn;
-        uint32 PreyAt = 0, RecoveryAt = 0, MendingAt = 0;
+        uint32 PreyAt = 0, RecoveryAt = 0, FeastAt = 0, ColdBloodAt = 0, PackPreyAt = 0;
         bool PursuitDiscount = false;
-        bool PreyChilled = false, PreyChillUsed = false;    // a Frostbolt's empowering of the mark (once a mark)
+        bool PreyChilled = false, PreyChillUsed = false;    // a second Icy Touch's empowering of the mark (once a mark)
 
         // The Wildfire Trapper: the Bombs loaded, Clipped Fuse's and Primed Shells' last loads, Napalm's ground
         // (game ms).
@@ -19428,15 +19427,22 @@ namespace
         player->CastCustomSpell(player, SPELL_EMBERS_CAUTERIZE, &amount, nullptr, nullptr, true);
     }
 
-    // Icy Touch landed: Frozen Prey on its victim (one primary mark: an earlier one goes; a fresh mark can be
-    // empowered by a Frostbolt again).
-    void CatIcyTouch(Player* player, Unit* target)
+    // Frozen Prey laid on the target, the one primary mark (an earlier one goes): Stalking Chill 24 sec, else 16
+    // (ms: Pack Prey's own time).
+    void LayPrey(Player* player, Unit* target, int32 ms = 0)
     {
         State& state = StateOf(player);
         if (state.PreyOn && state.PreyOn != target->GetGUID())
             if (Unit* earlier = ObjectAccessor::GetUnit(*player, state.PreyOn))
                 earlier->RemoveAurasDueToSpell(SPELL_FROZEN_PREY, player->GetGUID());
-        Lasting(player, target, SPELL_FROZEN_PREY, PREY_MS);
+        if (!ms)
+            ms = HasWhitefangMarker(player, MOD_STALKING_CHILL) ? STALKING_PREY_MS : PREY_MS;
+        target->RemoveAurasDueToSpell(SPELL_FROZEN_PREY, player->GetGUID());
+        if (Aura* prey = player->AddAura(SPELL_FROZEN_PREY, target))
+        {
+            prey->SetMaxDuration(ms);
+            prey->SetDuration(ms);
+        }
         state.PreyOn = target->GetGUID();
         state.PreyAt = Now();
         state.PreyChilled = false;
@@ -19444,26 +19450,67 @@ namespace
         Trace(player, "Frozen Prey laid");
     }
 
-    // A direct Frostbolt hit on the Hero's Frozen Prey: the next shatter 25% more (Predator's Chill 40%), the mark 2
-    // sec longer (once a mark).
-    void FangFrostbolt(Player* player, Unit* target)
+    // Icy Touch landed: a second on the Hero's Frozen Prey empowers it (the shatter 15% more, the mark 2 sec longer;
+    // once a mark), else Frozen Prey on its victim. Cold Pursuit: speed, the next Shred or Mangle cheaper.
+    void CatIcyTouch(Player* player, Unit* target)
     {
         State& state = StateOf(player);
-        Aura* prey = target->GetAura(SPELL_FROZEN_PREY, player->GetGUID());
-        if (!prey || state.PreyChillUsed)
+        if (HasWhitefangMarker(player, MOD_COLD_PURSUIT))
+        {
+            RenewFor(player, SPELL_PURSUING_CHILL, COLD_PURSUIT_MS);
+            RenewFor(player, SPELL_COLD_PURSUIT, COLD_PURSUIT_DISCOUNT_MS);
+        }
+        if (Aura* prey = target->GetAura(SPELL_FROZEN_PREY, player->GetGUID()))
+        {
+            if (!state.PreyChillUsed)
+            {
+                state.PreyChillUsed = true;
+                state.PreyChilled = true;
+                prey->SetMaxDuration(prey->GetMaxDuration() + SECOND_TOUCH_PREY_MS);
+                prey->SetDuration(prey->GetDuration() + SECOND_TOUCH_PREY_MS);
+                Trace(player, "Frozen Prey empowered");
+            }
             return;
-        state.PreyChillUsed = true;
-        state.PreyChilled = true;
-        prey->SetMaxDuration(prey->GetMaxDuration() + FROSTBOLT_PREY_MS);
-        prey->SetDuration(prey->GetDuration() + FROSTBOLT_PREY_MS);
+        }
+        LayPrey(player, target);
+    }
+
+    // Brittle Bones: the Hero's Frost Fever on the target used up, all it had left at once, 30% more.
+    void BrittleBones(Player* player, Unit* target)
+    {
+        Aura* fever = target->GetAura(SPELL_FROST_FEVER, player->GetGUID());
+        AuraEffect* effect = fever ? fever->GetEffect(EFFECT_0) : nullptr;
+        if (!effect)
+            return;
+        int32 ticks = std::max(0, effect->GetTotalTicks() - int32(effect->GetTickNumber()));
+        float left = float(std::max(0, effect->GetAmount())) * float(ticks) * BRITTLE_BONES;
+        fever->Remove();
+        if (left > 0.0f)
+            Strike(player, target, SPELL_BRITTLE_BONES, left);
+    }
+
+    // Rime Trail: the Hero's Frost Fever on the target onto every enemy within 8 yards without one, for its time left.
+    void RimeTrail(Player* player, Unit* target)
+    {
+        Aura* fever = target->GetAura(SPELL_FROST_FEVER, player->GetGUID());
+        if (!fever)
+            return;
+        int32 left = fever->GetDuration();
+        for (Unit* enemy : EnemiesAround(player, target, PACK_FROST_RADIUS))
+            if (enemy != target && !enemy->HasAura(SPELL_FROST_FEVER, player->GetGUID()))
+                if (Aura* spread = player->AddAura(SPELL_FROST_FEVER, enemy))
+                {
+                    spread->SetMaxDuration(left);
+                    spread->SetDuration(left);
+                }
     }
 
     // A direct Shred or Mangle on a marked victim shatters the mark: 200% of attack power as Frost damage (Predator's
-    // Fang 15% more; Killing Frost 45% more under 35% health; the Frostbolt's 15% or 20%); Glacial Claws, 40% to up
-    // to 3 within 8 yards; Marked Prey, half to one more. With the Hero's Rake on it, Frozen Wound: 25% of attack
-    // power over 6 sec (Frozen Wound twice that). Stormfang, Flamefang, Moonfrost; Winter's Recovery, Lingering
-    // Frost, Mending Fang, Clawing Cold.
-    void Shatter(Player* player, Unit* target)
+    // Fang 15% more; Killing Frost 45% more under 35% health; the second Icy Touch's 15%; Stalking Chill 5% a full 4
+    // sec on, up to 20%); Glacial Claws, 40% to up to 3 within 8 yards. From Mangle, Frozen Wound: 25% of attack power
+    // over 6 sec (Frozen Wound twice that). It readies the next Claw (and, with Glacial Burst, Swipe). Brittle Bones,
+    // Rime Trail, Winter's Echo, Pack Prey; Winter's Recovery, Lingering Frost, Feast of Winter.
+    void Shatter(Player* player, Unit* target, bool mangle)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
@@ -19476,13 +19523,15 @@ namespace
             damage *= WHITEFANG_BONUS;
         if (HasWhitefangMarker(player, MOD_KILLING_FROST) && target->HealthBelowPct(int32(KILLING_FROST_BELOW_PCT)))
             damage *= KILLING_FROST;
-        bool chilled = state.PreyChilled;
-        if (chilled)
-            damage *= HasWhitefangMarker(player, MOD_PREDATORS_CHILL) ? PREDATORS_CHILL : FROSTBOLT_CHILL;
+        if (state.PreyChilled)
+            damage *= SECOND_TOUCH_CHILL;
+        if (HasWhitefangMarker(player, MOD_STALKING_CHILL) && state.PreyAt)
+            damage *= 1.0f + std::min(STALKING_MOST, STALKING_STEP * float((Now() - state.PreyAt) / STALKING_STEP_MS));
         state.PreyOn.Clear();
         state.PreyChilled = false;
         Trace(player, Acore::StringFormat("Shatter for {}", int32(damage)));
         Strike(player, target, SPELL_FANG_SHATTER, damage);
+        RenewFor(player, SPELL_FROSTBITTEN, EMPOWER_MS);
         if (HasWhitefangMarker(player, MOD_GLACIAL_CLAWS))
         {
             std::size_t count = GLACIAL_CLAWS_TARGETS;
@@ -19493,26 +19542,34 @@ namespace
                     --count;
                 }
         }
-        if (HasWhitefangMarker(player, MOD_MARKED_PREY) && target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
-            for (Unit* enemy : EnemiesAround(player, target, PACK_FROST_RADIUS))
-                if (enemy != target)
-                {
-                    Strike(player, enemy, SPELL_FANG_SHATTER, damage * MARKED_PREY_SHARE);
-                    break;
-                }
-        if (HasWhitefangMarker(player, MOD_STORMFANG) && player->GetAuraOfRankedSpell(SPELL_LIGHTNING_SHIELD, me))
-            Strike(player, target, SPELL_STORMFANG, RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_ICY_TOUCH)
-                * FANG_SPELL_POWER);
-        if (HasWhitefangMarker(player, MOD_FLAMEFANG) && target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-            Strike(player, target, SPELL_FLAMEFANG, RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_ICY_TOUCH)
-                * FANG_SPELL_POWER);
-        if (HasWhitefangMarker(player, MOD_MOONFROST_FANG))
-            if (Aura* moonfire = target->GetAuraOfRankedSpell(SPELL_MOONFIRE, me))
-                ExtendAura(moonfire, FANG_MOONFIRE_MS, FANG_MOONFIRE_MOST_MS);
-        if (target->IsAlive() && target->GetAuraOfRankedSpell(SPELL_RAKE, me))
+        if (HasWhitefangMarker(player, MOD_RIME_TRAIL))
+            RimeTrail(player, target);
+        if (HasWhitefangMarker(player, MOD_FANG_BRITTLE_BONES) && target->IsAlive())
+            BrittleBones(player, target);
+        if (mangle && target->IsAlive())
             AddDot(player, target, SPELL_WINTER_WOUND, ap * FROZEN_WOUND_AP
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST)
                 * (HasWhitefangMarker(player, MOD_FROZEN_WOUND) ? FROZEN_WOUND_MORE : 1.0f), WINTER_WOUND_MS);
+        if (HasWhitefangMarker(player, MOD_WINTERS_ECHO))
+        {
+            ObjectGuid guid = target->GetGUID();
+            float echo = damage * WINTERS_ECHO;
+            player->m_Events.AddEventAtOffset([player, guid, echo]()
+            {
+                Unit* enemy = player->IsInWorld() && player->IsAlive() ? ObjectAccessor::GetUnit(*player, guid)
+                    : nullptr;
+                if (enemy && enemy->IsAlive() && player->IsValidAttackTarget(enemy))
+                    Strike(player, enemy, SPELL_WINTERS_ECHO, echo);
+            }, Milliseconds(WINTERS_ECHO_MS));
+        }
+        if (HasWhitefangMarker(player, MOD_PACK_PREY) && Ready(state.PackPreyAt, PACK_PREY_EVERY_MS))
+            for (Unit* enemy : EnemiesAround(player, target, PACK_FROST_RADIUS))
+                if (enemy != target)
+                {
+                    state.PackPreyAt = Now();
+                    LayPrey(player, enemy, PACK_PREY_MS);
+                    break;
+                }
         if (HasWhitefangMarker(player, MOD_WINTERS_RECOVERY) && Ready(state.RecoveryAt, RECOVERY_EVERY_MS))
         {
             state.RecoveryAt = Now();
@@ -19524,38 +19581,33 @@ namespace
                 Lasting(player, target, SPELL_SNOWBLIND_SLOW, LINGERING_MS);
             Renew(player, SPELL_LINGERING_FROST);
         }
-        if (HasWhitefangMarker(player, MOD_MENDING_FANG) && Ready(state.MendingAt, MENDING_EVERY_MS)
-            && player->GetAuraOfRankedSpell(SPELL_REJUVENATION, me))
+        if (HasWhitefangMarker(player, MOD_FEAST_OF_WINTER) && Ready(state.FeastAt, FEAST_EVERY_MS)
+            && player->IsAlive())
         {
-            state.MendingAt = Now();
-            int32 heal = std::max<int32>(1, int32(player->CountPctFromMaxHealth(int32(MENDING_PCT))));
-            Report(player, SPELL_MENDING_FANG, 'H', heal);
-            player->CastCustomSpell(player, SPELL_MENDING_FANG, &heal, nullptr, nullptr, true);
+            state.FeastAt = Now();
+            int32 heal = std::max(1, int32(std::min(damage * FEAST_SHARE,
+                float(player->GetMaxHealth()) * FEAST_CAP_PCT / 100.0f)));
+            Report(player, SPELL_FEAST_OF_WINTER, 'H', heal);
+            player->CastCustomSpell(player, SPELL_FEAST_OF_WINTER, &heal, nullptr, nullptr, true);
         }
-        if (chilled && HasWhitefangMarker(player, MOD_CLAWING_COLD))
-            Renew(player, SPELL_CLAWING_COLD);
     }
 
-    // Ferocious Bite on the Hero's Frozen Wound: its next tick at once (no tick added); Cold Blood, 10% of attack
-    // power a combo point as Frost.
-    void FangBite(Player* player, Unit* target, uint8 points)
+    // Shred on the Hero's Frozen Wound: its next tick at once (no tick added); Cold Blood, 20% of attack power as
+    // Frost (3 sec apart).
+    void FangShred(Player* player, Unit* target)
     {
         Aura* wound = target->GetAura(SPELL_WINTER_WOUND, player->GetGUID());
         if (!wound)
             return;
-        if (HasWhitefangMarker(player, MOD_FANG_COLD_BLOOD) && points)
+        State& state = StateOf(player);
+        if (HasWhitefangMarker(player, MOD_FANG_COLD_BLOOD) && Ready(state.ColdBloodAt, COLD_BLOOD_EVERY_MS))
+        {
+            state.ColdBloodAt = Now();
             Strike(player, target, SPELL_FANG_SHATTER, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                * FANG_COLD_BLOOD_AP * float(points) * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
-        auto tick = dotTicks.find({ target->GetGUID(), SPELL_WINTER_WOUND, player->GetGUID() });
-        if (tick == dotTicks.end())
-            return;
-        int32 damage = std::max(1, tick->second);
-        int32 period = DotPeriod(SPELL_WINTER_WOUND);
-        player->CastCustomSpell(target, SPELL_WINTER_WOUND_TICK, &damage, nullptr, nullptr, true);
-        if (wound->GetDuration() <= period)
-            target->RemoveAurasDueToSpell(SPELL_WINTER_WOUND, player->GetGUID());
-        else
-            wound->SetDuration(wound->GetDuration() - period);
+                * FANG_COLD_BLOOD_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
+        }
+        if (target->IsAlive())
+            CinderTickNow(player, target, wound);
     }
 
     // Ember Rush: the next Blazing Strike or Fiery Explosion, 10 Energy back.
@@ -19731,6 +19783,7 @@ namespace
         state.LastStormstrike = 0.0f;
         state.TempoLast = 0;
         state.HotHandReset = false;
+        state.StormChargedUntil = 0;
         state.BlazingRakeAt = state.AshenReadyAt = state.PreyAt = 0;
         state.AshenLast.Clear();
         state.AshenSeen.clear();
@@ -19742,10 +19795,10 @@ namespace
         for (uint32 spell : { SPELL_OPENING_SHOT, SPELL_LOADED_STEEL, SPELL_LOADED_POWDER, SPELL_COUP_DE_GRACE,
                               SPELL_ARCANE_POWDER, SPELL_DEAD_AIM, SPELL_CUT_AND_RUN, SPELL_STORMFRONT,
                               SPELL_MOLTEN_CHARGE, SPELL_STORMBRINGER, SPELL_TEMPO,
-                              SPELL_RIDE_THE_LIGHTNING,
+                              SPELL_RIDE_THE_LIGHTNING, SPELL_STORM_CHARGED, SPELL_THUNDERHEAD,
                               SPELL_FLAMEBOUND, SPELL_FLAMEBOUND_DISCOUNT, SPELL_BURNING_RAKE,
                               SPELL_PURSUING_CHILL, SPELL_SNOWBLIND,
-                              SPELL_LINGERING_FROST, SPELL_CLAWING_COLD })
+                              SPELL_LINGERING_FROST, SPELL_COLD_PURSUIT })
             player->RemoveAurasDueToSpell(spell);
         player->RemoveDynObject(SPELL_FROZEN_TRAIL);
     }
@@ -28857,8 +28910,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             case SPELL_FROSTBOLT:
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
                     OwlFrostbolt(player, target);
-                if (player->HasAura(SPELL_RUNE_WHITEFANG))
-                    FangFrostbolt(player, target);
                 break;
             case SPELL_AIMED_SHOT:
             case SPELL_STEADY_SHOT:
@@ -31155,7 +31206,11 @@ class spell_titan_rune_cat_strike : public SpellScript
                 EmpoweredClaw(player, target, HitDamage(this), false);
         }
         if ((first == SPELL_SHRED || first == SPELL_MANGLE_CAT) && player->HasAura(SPELL_RUNE_WHITEFANG))
-            Shatter(player, target);
+        {
+            if (first == SPELL_SHRED)
+                FangShred(player, target);
+            Shatter(player, target, first == SPELL_MANGLE_CAT);
+        }
         if (first == SPELL_RAKE && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
             EmberClawHit(player, target, first);
     }
@@ -31166,30 +31221,17 @@ class spell_titan_rune_cat_strike : public SpellScript
     }
 };
 
-// Ferocious Bite (every rank): Whitefang's Cold Blood.
+// Ferocious Bite (every rank): no rune answers it now (Whitefang's and Ember's Wrath's uses of it are gone); kept, with
+// nothing to do, for its spell_script_names rows (titan_runes.sql) until they go.
 class spell_titan_rune_ferocious_bite : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_ferocious_bite);
 
-    void Bonus()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target || GetHitDamage() <= 0)
-            return;
-        if (player->HasAura(SPELL_RUNE_WHITEFANG))
-            if (uint8 points = player->GetComboPoints(target))
-                FangBite(player, target, points);
-    }
-
-    void Register() override
-    {
-        OnHit += SpellHitFn(spell_titan_rune_ferocious_bite::Bonus);
-    }
+    void Register() override { }
 };
 
-// Swipe (Cat): the shocks' empowered Swipe (Frost Shock's only with Whitefang's Glacial Burst); Ember's Wrath's
-// Cinder Swipe (the wound spreads).
+// Swipe (Cat): the empowered Swipe (a shatter's only with Whitefang's Glacial Burst); Ember's Wrath's Cinder Swipe
+// (the wound spreads).
 class spell_titan_rune_cat_swipe : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_cat_swipe);
