@@ -446,7 +446,8 @@ public:
                     res = SPELL_FAILED_TARGET_AURASTATE;
                 break;
             case SPELL_HAMMER_OF_WRATH:
-                if (target && target->GetHealthPct() > 20.0f && !has(RUNE_AVENGING_HAMMER))
+                if (target && target->GetHealthPct() > 20.0f && !has(RUNE_AVENGING_HAMMER)
+                    && !LegendaryRunes::FreesHammerOfWrath(hero, target))
                     res = SPELL_FAILED_TARGET_AURASTATE;
                 break;
             case SPELL_DEEP_FREEZE:
@@ -501,7 +502,8 @@ namespace AuraStateLifts
 
     // The legendary runes that can free Execute (the Crimson Tempo's Executioner's Crescendo, the Condemned's
     // Sentence) or Kill Shot (the Coiled Serpent with Serpent's Mercy chosen): runes.cpp's FreesExecute and
-    // FreesKillShot, without their passing conditions.
+    // FreesKillShot, without their passing conditions; Hammer of Wrath while the Final Verdict's Hammer's Sentence
+    // is open (FreesHammerOfWrath with no target).
     constexpr uint32 SPELL_RUNE_CRIMSON_TEMPO = 93600, SPELL_RUNE_CONDEMNED = 93690, SPELL_RUNE_COILED_SERPENT = 94870,
         SPELL_COILED_SERPENTS_MERCY = 94881;
 
@@ -510,7 +512,8 @@ namespace AuraStateLifts
         uint8 mask = 0;
         if (RuneTiers::Has(player, RUNE_AVENGING_HAMMER) || player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
             || player->HasAura(SPELL_RUNE_CONDEMNED)
-            || (player->HasAura(SPELL_RUNE_COILED_SERPENT) && player->HasAura(SPELL_COILED_SERPENTS_MERCY)))
+            || (player->HasAura(SPELL_RUNE_COILED_SERPENT) && player->HasAura(SPELL_COILED_SERPENTS_MERCY))
+            || LegendaryRunes::FreesHammerOfWrath(player, nullptr))
             mask |= LIFT_LOW_HEALTH;
         if (RuneTiers::Has(player, RUNE_HEADSMAN))
             mask |= LIFT_HEADSMAN;

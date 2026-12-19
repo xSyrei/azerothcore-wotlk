@@ -465,9 +465,12 @@ class spell_titan_monk_sef_echo : public SpellScript
     PrepareSpellScript(spell_titan_monk_sef_echo);
 
     static constexpr int32 ECHO_PCT = 35;
+    static constexpr uint32 SPELL_RISING_DRAGON = 93857;    // the rune's dragon: no longer echoed
 
     void Echo()
     {
+        if (GetSpellInfo()->Id == SPELL_RISING_DRAGON)
+            return;
         Unit* monk = GetCaster();
         Unit* target = GetHitUnit();
         int32 damage = CalculatePct(int32(DungeonScaling::Unscaled(target, monk, float(GetHitDamage()))), ECHO_PCT);

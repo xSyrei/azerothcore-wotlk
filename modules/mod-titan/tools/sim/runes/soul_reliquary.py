@@ -26,7 +26,10 @@ Approximations: the pack all within 8 yards (Soul Cleave's cone hits all 5, the 
 stands in for the two one-handers (a normalized weapon strike as Shear's); Rage never short; a fragment always
 reaches the Hero (gathered at once, no walking); fragments never expire (the store is spent long before STORE_SEC);
 Spirit Bomb and Soul Cleave in turn on a pack (and on a boss with Volatile Souls); Soul Barrier waits for 5
-fragments with the rune; Spirit Bomb's Frailty is the kit's (not scored).
+fragments with the rune; Spirit Bomb's Frailty is the kit's (not scored). Death Harvest: a pack's enemies die one by
+one over the fight, each within 3 sec of a Shear or Immolation Aura (a boss's death ends the fight: none). Soul
+Shroud: the model keeps no health, so the Hero is taken to drop below 30% as often as it may (once every 60 sec, at
+the first moment it holds 5 fragments), its upper bound.
 """
 
 import data as D
@@ -34,8 +37,8 @@ import engine
 
 RUNE, NAME, ROLE, PROFILE = 64, 'Soul Reliquary', 'tank', 'dixecups'
 SLOTS = [
-    ['Rending Shear', 'Searing Harvest', 'Chained Souls', 'Branded Harvest', 'Glaive Harvest'],
-    ['Deep Reliquary', 'Ripened Souls', 'Soul Ward', 'Demonic Reliquary', 'Blurred Reliquary'],
+    ['Rending Shear', 'Searing Harvest', 'Death Harvest', 'Rekindled Souls', 'Thorned Harvest'],
+    ['Deep Reliquary', 'Ripened Souls', 'Soul Ward', 'Full Reliquary', 'Soul Shroud'],
     ['Gorge', 'Lingering Feast', 'Volatile Souls', 'Bulwark of Souls', 'Spiked Feast'],
 ]
 
@@ -55,17 +58,14 @@ BARRIER_PER = 0.02
 # options
 REND_SECOND = 0.35                      # Rending Shear: a 35% chance of a second fragment
 SEARING_TARGET = 2                      # Searing Harvest: its middle pulse too, 2 from your target
-CHAINED_TARGET, CHAINED_EACH, CHAINED_SOONER = 3, 1, 30.0   # Chained Souls: your target 3, each other enemy the
-# Sigil holds 1; 30 sec sooner
-BRANDED_EVERY, BRANDED_SOONER = 1.0, 30.0   # Branded Harvest: each hit on the branded enemy (once a sec);
-# Fiery Brand 30 sec sooner
-GLAIVE_EACH = 1                         # Glaive Harvest: each enemy Throw Glaive hits
+DEATH_FRAGMENTS = 2                     # Death Harvest: each enemy dying shortly after Shear or Immolation Aura
+HARVEST_MOST = 3                        # Rekindled Souls, Thorned Harvest: 1 an enemy, 3 at most
 DEEP_MOST = 15                          # Deep Reliquary: holds 15
 RIPENED_MORE, RIPENED_AFTER = 0.30, 4.0 # Ripened Souls: a fragment kept 4 sec heals 30% more
 SOUL_WARD_AT, SOUL_WARD_LESS = 4, 0.05  # Soul Ward: 4 or more held, 5% less damage taken
-DEMONIC_MORE = 0.35                     # Demonic Reliquary: in Fel Metamorphosis, fragments heal 35% more, and
-DEMONIC_GATHER = 1                      # each Shear shatters one more
-BLUR_PER = 0.03                         # Blurred Reliquary: Blur consumes all into an absorb, 3% each (x3)
+FULL_AT, FULL_MORE = 8, 0.35            # Full Reliquary: 8 or more held, fragments heal 35% more, and
+FULL_GATHER = 1                         # each Shear shatters one more
+SHROUD_PER, SHROUD_EVERY, SHROUD_SEC = 0.03, 60.0, 10.0   # Soul Shroud: all into an absorb, 3% each (x3)
 GORGE_MORE = 0.20                       # Gorge: Soul Cleave's fragments heal 20% more
 LINGER_PER = 0.006                      # Lingering Feast: each fragment Soul Cleave consumes also 0.6% over 6 sec
 VOLATILE_AP, VOLATILE_HEAL = 0.14, 1.1  # Volatile Souls: 14% of AP each, heals 110%; Spirit Bomb on a boss too
@@ -74,7 +74,7 @@ SPIKED_MOST, SPIKED_MORE = 5, 0.20      # Spiked Feast: Demon Spikes takes up to
 
 SHEAR, SOUL_CLEAVE, SPIRIT_BOMB = D.rank_at(90124), D.rank_at(90125), 90135
 IMMOLATION, IMMOLATION_PULSE, FIERY_BRAND = 90119, 90120, 90128
-DEMON_SPIKES, SOUL_BARRIER, SIGIL, METAMORPHOSIS, THROW_GLAIVE, BLUR = 90127, 90138, 90132, 90116, 90111, 90113
+DEMON_SPIKES, SOUL_BARRIER, SIGIL, METAMORPHOSIS, THROW_GLAIVE = 90127, 90138, 90132, 90116, 90111
 SOUL_CLEAVE_SHARE = 0.75                # hero_resources.cpp, titan_hero_damage_tuning
 
 
@@ -125,7 +125,7 @@ def simulate(sim, picks):
     n = sim.target.count
     st = sim.state
     st.update(points=0, store=[], finishers=0, frailty_until=-1e9,
-              brand_until=-1e9, brand_at=-1e9, meta_until=-1e9)
+              brand_until=-1e9, meta_until=-1e9, shroud_at=-1e9)
     most = DEEP_MOST if pick(1, 'Deep Reliquary') else STORE_MOST
 
     def gather(count):
@@ -162,10 +162,13 @@ def simulate(sim, picks):
                 st['store'][0][0] -= use
         return count, ripe
 
-    def fragment_heal(count, ripe, more=0.0):
+    def full():
+        return pick(1, 'Full Reliquary') and held() >= FULL_AT - 1e-9
+
+    def fragment_heal(count, ripe, more=0.0, was_full=False):
         heal = FRAGMENT_HEAL * (1.0 + more)
-        if sim.t < st['meta_until'] and pick(1, 'Demonic Reliquary'):
-            heal *= 1.0 + DEMONIC_MORE
+        if was_full:
+            heal *= 1.0 + FULL_MORE
         amount = hp * heal * RUNE_HEALING * count
         if pick(1, 'Ripened Souls'):
             amount += hp * heal * RUNE_HEALING * ripe * RIPENED_MORE
@@ -177,32 +180,26 @@ def simulate(sim, picks):
     def more_damage():
         return 1.2 if sim.t < st['meta_until'] else 1.0
 
-    def branded_hit():
-        if pick(0, 'Branded Harvest') and sim.t < st['brand_until'] and sim.t - st['brand_at'] >= BRANDED_EVERY - 1e-9:
-            st['brand_at'] = sim.t
-            gather(1)
-
     def shear(sim):
         sim.hit('Shear', (sim.normalized() + D.effect(SHEAR, 0)) * more_damage(), 'physical', 'melee')
         st['points'] = min(5, st['points'] + 1)
         count = SHEAR_FRAGMENTS
         if pick(0, 'Rending Shear'):
             count += REND_SECOND
-        if pick(1, 'Demonic Reliquary') and sim.t < st['meta_until']:
-            count += DEMONIC_GATHER
+        if full():
+            count += FULL_GATHER
         gather(count)
-        branded_hit()
 
     def soul_cleave(sim):
         points, st['points'] = st['points'], 0
         hit = (D.effect(SOUL_CLEAVE, 0) + 0.75 * ap) * points / 5.0 * SOUL_CLEAVE_SHARE * more_damage()
         sim.hit('Soul Cleave', hit, 'physical', 'melee', targets=min(n, 5))
-        branded_hit()
         if not rune:
             return
+        was_full = full()
         count, ripe = take()
         more = GORGE_MORE if pick(2, 'Gorge') else 0.0
-        tank.heal('Soul Fragments (Soul Cleave)', fragment_heal(count, ripe, more))
+        tank.heal('Soul Fragments (Soul Cleave)', fragment_heal(count, ripe, more, was_full))
         if pick(2, 'Lingering Feast') and count > 0:
             for i in range(3):
                 sim.at(2.0 * (i + 1), lambda s, c=count: tank.heal('Lingering Feast',
@@ -214,10 +211,13 @@ def simulate(sim, picks):
         st['frailty_until'] = sim.t + D.duration(90137)
         if not rune:
             return
+        was_full = full()
         count, ripe = take()
         per_ap, share = (VOLATILE_AP, VOLATILE_HEAL) if pick(2, 'Volatile Souls') else (BOMB_AP, BOMB_HEAL)
         sim.hit('Soul Burst', per_ap * ap * count, 'fire', 'spell', targets=n, rune=True)
-        tank.heal('Soul Fragments (Spirit Bomb)', fragment_heal(count, ripe) * share)
+        tank.heal('Soul Fragments (Spirit Bomb)', fragment_heal(count, ripe, 0.0, was_full) * share)
+        if pick(0, 'Rekindled Souls') and count > 0:
+            gather(min(n, HARVEST_MOST))
 
     def immolation(sim):
         def pulse(sim, last=False, first=False, middle=False):
@@ -238,9 +238,12 @@ def simulate(sim, picks):
         if not rune:
             return
         limit = SPIKED_MOST if pick(2, 'Spiked Feast') else SPIKES_MOST
+        was_full = full()
         count, ripe = take(limit)
         more = SPIKED_MORE if pick(2, 'Spiked Feast') else 0.0
-        tank.heal('Soul Fragments (Demon Spikes)', fragment_heal(count, ripe, more))
+        tank.heal('Soul Fragments (Demon Spikes)', fragment_heal(count, ripe, more, was_full))
+        if pick(0, 'Thorned Harvest'):
+            gather(min(n, HARVEST_MOST))
 
     def soul_barrier(sim):
         st['points'] = 0
@@ -250,21 +253,24 @@ def simulate(sim, picks):
         per = BULWARK_PER if pick(2, 'Bulwark of Souls') else BARRIER_PER
         tank.shield('Soul Barrier (fragments)', hp * per * RUNE_SHIELD * count, D.duration(SOUL_BARRIER))
 
-    def blur(sim):
-        if not pick(1, 'Blurred Reliquary'):
-            return
-        count, _ = take()
-        tank.shield('Blurred Reliquary', hp * BLUR_PER * RUNE_SHIELD * count, D.duration(BLUR))
+    def shroud(sim):
+        if pick(1, 'Soul Shroud') and held() >= 5 - 1e-9 and sim.t - st['shroud_at'] >= SHROUD_EVERY - 1e-9:
+            st['shroud_at'] = sim.t
+            count, _ = take()
+            tank.shield('Soul Shroud', hp * SHROUD_PER * RUNE_SHIELD * count, SHROUD_SEC)
+
+    if pick(1, 'Soul Shroud'):
+        sim.every(TICK, shroud)
+
+    if pick(0, 'Death Harvest') and n > 1:      # the pack's enemies die one by one over the fight
+        for i in range(n):
+            sim.at(sim.duration * (i + 1) / (n + 1), lambda s: gather(DEATH_FRAGMENTS))
 
     def sigil(sim):
-        if pick(0, 'Chained Souls'):           # a boss is not pulled, but held (slowed): it counts
-            sim.at(1.5, lambda s: gather(CHAINED_TARGET + CHAINED_EACH * (n - 1)))
+        pass
 
     def throw_glaive(sim):
         sim.hit('Throw Glaive', 0.45 * ap * more_damage(), 'physical', 'ranged', targets=min(n, 2))
-        if pick(0, 'Glaive Harvest'):
-            gather(GLAIVE_EACH * min(n, 2))
-        branded_hit()
 
     def metamorphosis(sim):
         st['meta_until'] = sim.t + D.duration(METAMORPHOSIS)
@@ -276,16 +282,12 @@ def simulate(sim, picks):
             return lambda: sim.use('Fel Metamorphosis', metamorphosis, cooldown=D.cooldown(METAMORPHOSIS), gcd=0)
         if sim.ready('Demon Spikes') and (not rune or held() >= 1):
             return lambda: sim.use('Demon Spikes', demon_spikes, cooldown=D.cooldown(DEMON_SPIKES), gcd=0)
-        if sim.ready('Blur') and pick(1, 'Blurred Reliquary') and held() >= 5:
-            return lambda: sim.use('Blur', blur, cooldown=D.cooldown(BLUR), gcd=0)
         if sim.ready('Immolation Aura'):
             return lambda: sim.use('Immolation Aura', immolation, cooldown=D.cooldown(IMMOLATION))
-        if (n > 1 or pick(0, 'Chained Souls')) and sim.ready('Sigil of Chains'):
-            return lambda: sim.use('Sigil of Chains', sigil, cooldown=D.cooldown(SIGIL)
-                                   - (CHAINED_SOONER if pick(0, 'Chained Souls') else 0.0))
+        if n > 1 and sim.ready('Sigil of Chains'):
+            return lambda: sim.use('Sigil of Chains', sigil, cooldown=D.cooldown(SIGIL))
         if sim.ready('Fiery Brand'):
-            return lambda: sim.use('Fiery Brand', fiery_brand, cooldown=D.cooldown(FIERY_BRAND)
-                                   - (BRANDED_SOONER if pick(0, 'Branded Harvest') else 0.0))
+            return lambda: sim.use('Fiery Brand', fiery_brand, cooldown=D.cooldown(FIERY_BRAND))
         if sim.ready('Soul Barrier') and (not rune or held() >= 5):
             return lambda: sim.use('Soul Barrier', soul_barrier, cooldown=barrier_cd)
         if st['points'] >= 5:

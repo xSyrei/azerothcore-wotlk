@@ -5,19 +5,16 @@ The Hero tanks as a Vengeance Demon Hunter, as the Soul Reliquary's module (soul
 then Soul Cleave (and Spirit Bomb in turn on a pack); Immolation Aura (15 sec: 20% of attack power as Fire to all, at
 once and each sec for 6 sec), Fiery Brand (60 sec, 50% of attack power; the kit's own 40% for 8 sec is not scored),
 Demon Spikes (15 sec, 6 sec, 20% parry), Soul Barrier (30 sec), Sigil of Chains (60 sec, packs), Fel Metamorphosis
-(180 sec, 30 sec: 20% more damage) and Throw Glaive (9 sec, 2 enemies) on cooldown. With the rune, Torment (8 sec) is
-cast as its Embers come off their 8 sec wait, and Felblade / Chaos Nova on cooldown when an option uses them (their
-own effects left out of both runs, as the other tank modules' option abilities).
+(180 sec, 30 sec: 20% more damage) and Throw Glaive (9 sec, 2 enemies) on cooldown.
 
 The rune (src/runes.cpp, BastionTick and the rest of its section): Embers, up to EMBERS_MOST (a stacking buff on the
 Hero, fading EMBER_SEC after the newest), each EMBER_LESS less damage taken.
-- Gained: while Immolation Aura burns, each enemy melee attack on the Hero, landed, dodged or parried; while Demon
-  Spikes is up each parry gives SPIKES_PARRY instead (with or without Immolation Aura); Shear on a branded enemy 1;
-  Torment TORMENT_EMBERS (once every TORMENT_EVERY sec).
+- Gained: while Immolation Aura burns, each enemy melee attack on the Hero, landed, dodged or parried; without it,
+  each attack a branded enemy lands; casting Immolation Aura one for each enemy within 8 yards (AURA_EMBERS_MOST at
+  most).
 - Spent: Fiery Brand spends them all, branding its target and one more enemy for every EMBERS_PER_BRAND for
   BRAND_SEC: a branded enemy deals the Hero BRAND_LESS less (on top of the kit's Fiery Brand on its target) and
-  burns for BRAND_AP of attack power an Ember spent each second (a rune hit: x2). Sigil of Chains brands every enemy
-  it pulls for CHAINED_SEC at the Embers held, spending none.
+  burns for BRAND_AP of attack power an Ember spent each second (a rune hit: x2).
 
 The tank model is the Echoing Thunder module's (the pack model's incoming, reductions and shields scored; heals fill
 only what is missing). Every enemy swings every SWING sec at the sheet's 10% dodge and 10% parry; a pack enemy's share
@@ -25,7 +22,8 @@ of the incoming (and so of a brand's reduction) is one in n, as the other tank m
 
 Approximations: the pack all within 8 yards of the target (every brand finds its enemies) and never dies in the
 fight (a brand never leaps; Brand of Ruin and the burns score damage only); misses are left out (every swing counts);
-Fiery Brand waits for BRAND_AT of the most Embers once ready (10 sec at most); Rage and Fury never short.
+Fiery Brand waits for BRAND_AT of the most Embers once ready (10 sec at most); Rage and Fury never short; Spreading
+Brand and Brand Wall find every pack enemy in reach.
 """
 
 import data as D
@@ -33,9 +31,9 @@ import engine
 
 RUNE, NAME, ROLE, PROFILE = 88, 'Infernal Bastion', 'tank', 'dixecups'
 SLOTS = [
-    ['Stoked Aura', 'Banked Coals', 'Searing Skin', 'Spiked Embers', 'Felblade Kindling'],
-    ['Wide Brand', 'Searing Brand', 'Brand of Ruin', 'Glaive Brand', 'Nova Brand'],
-    ['Molten Bulwark', 'Cauterize', 'Smoldering Retreat', 'Brandshield', 'Infernal Form'],
+    ['Stoked Aura', 'Banked Coals', 'Searing Skin', 'Fanned Embers', 'Smoldering Coals'],
+    ['Wide Brand', 'Searing Brand', 'Brand of Ruin', 'Spreading Brand', 'Aura Brand'],
+    ['Molten Bulwark', 'Cauterize', 'Smoldering Retreat', 'Brand Wall', 'Blazing Bastion'],
 ]
 
 # ---- the tank model (as the Echoing Thunder module's) ------------------------------------------------------------
@@ -87,29 +85,29 @@ class Tank:
 
 # ---- the rune (tuned; src/runes.cpp's BASTION_* constants) -------------------------------------------------------
 EMBERS_MOST, EMBER_SEC, EMBER_LESS = 10, 20.0, 0.02
-EMBERS_PER_BRAND, SPIKES_PARRY, TORMENT_EMBERS, TORMENT_EVERY = 2, 2, 2, 8.0
-BRAND_SEC, CHAINED_SEC, BRAND_LESS, BRAND_AP = 10.0, 4.0, 0.30, 0.04
+EMBERS_PER_BRAND, AURA_EMBERS_MOST = 2, 3
+BRAND_SEC, BRAND_LESS, BRAND_AP = 10.0, 0.30, 0.04
 BRAND_AT = 0.8
 # options
 STOKED_SEC = 3.0                        # Stoked Aura: Immolation Aura 3 sec longer
 BANKED_MOST = 13                        # Banked Coals: 13 Embers
 SEARING_SKIN_AP = 0.06                  # Searing Skin: each Ember burns its giver for 6% of attack power
-SPIKED_EMBERS = 3                       # Spiked Embers: Demon Spikes 3
-FELBLADE_EMBERS = 2                     # Felblade Kindling: Felblade 2
+FANNED_EMBERS = 2                       # Fanned Embers: in Immolation Aura a dodge or parry 2
+COALS_SEC = 30.0                        # Smoldering Coals: Embers 30 sec; the last burn 1 an enemy (3 at most)
 SEARING_BRAND = 1.5                     # Searing Brand: brands burn 50% harder
 RUIN_MORE = 0.10                        # Brand of Ruin: branded enemies take 10% more of the Hero's damage
-GLAIVE_SEC, NOVA_SEC = 3.0, 6.0         # Glaive Brand / Nova Brand: at the Embers held, none spent
+SPREAD_EVERY, SPREAD_SEC = 3.0, 3.0     # Spreading Brand: every 3 sec, each brand to one unbranded enemy, 3 sec
+AURA_BRAND_SEC = 4.0                    # Aura Brand: Immolation Aura's cast, at the Embers held, none spent
 BULWARK_PER, BULWARK_SEC = 0.02, 8.0    # Molten Bulwark: 2% of maximum health an Ember spent (a rune shield: x3)
 CAUTERIZE_PER = 0.015                   # Cauterize: 1.5% an Ember spent (a rune heal: x3)
 RETREAT_KEPT = 5                        # Smoldering Retreat: 5 of those spent kept
-BRANDSHIELD_PER = 0.20                  # Brandshield: Soul Barrier 20% more a branded enemy near
-FORM_MOST, FORM_LESS = 20, 0.025        # Infernal Form: in Fel Metamorphosis 20 Embers, 2.5% each
+WALL_PER, WALL_MOST = 0.03, 0.12        # Brand Wall: 3% less damage taken a branded enemy near, 12% at most
+BLAZING_MOST, BLAZING_LESS = 15, 0.025  # Blazing Bastion: in Immolation Aura 15 Embers, 2.5% each
 
 SHEAR, SOUL_CLEAVE, SPIRIT_BOMB = D.rank_at(90124), D.rank_at(90125), 90135
 IMMOLATION, FIERY_BRAND, DEMON_SPIKES, SOUL_BARRIER = 90119, 90128, 90127, 90138
-SIGIL, METAMORPHOSIS, THROW_GLAIVE, TORMENT, FELBLADE, CHAOS_NOVA = 90132, 90116, 90111, 90129, 90117, 90112
+SIGIL, METAMORPHOSIS, THROW_GLAIVE = 90132, 90116, 90111
 SOUL_CLEAVE_SHARE = 0.75                # hero_resources.cpp, titan_hero_damage_tuning
-BARRIER_BASE, BARRIER_PER_POINT = 0.20, 0.05    # demon_hunter.cpp spell_titan_dh_soul_barrier
 
 
 def simulate(sim, picks):
@@ -122,21 +120,22 @@ def simulate(sim, picks):
     hp, ap = sim.p.max_health, sim.p.attack_power
     n = sim.target.count
     st = sim.state
-    st.update(points=0, finishers=0, embers=0.0, ember_at=-1e9, torment_at=-1e9, aura_until=-1e9,
+    st.update(points=0, finishers=0, embers=0.0, ember_at=-1e9, aura_until=-1e9,
               spikes_until=-1e9, meta_until=-1e9, brand_ready_at=None,
               brands=[[-1e9, 0.0] for _ in range(n)])     # each enemy (0: the target): [until, Embers]
     swings = n / SWING
 
     def form():
-        return pick(2, 'Infernal Form') and sim.t < st['meta_until']
+        return pick(2, 'Blazing Bastion') and sim.t < st['aura_until']
 
     def most():
-        if form():
-            return FORM_MOST
-        return BANKED_MOST if pick(0, 'Banked Coals') else EMBERS_MOST
+        base = BANKED_MOST if pick(0, 'Banked Coals') else EMBERS_MOST
+        return max(base, BLAZING_MOST) if form() else base
+
+    ember_sec = COALS_SEC if pick(0, 'Smoldering Coals') else EMBER_SEC
 
     def embers():
-        if sim.t - st['ember_at'] >= EMBER_SEC - 1e-9:
+        if sim.t - st['ember_at'] >= ember_sec - 1e-9:
             st['embers'] = 0.0
         st['embers'] = min(st['embers'], most())
         return st['embers']
@@ -166,24 +165,34 @@ def simulate(sim, picks):
         return (1.2 if sim.t < st['meta_until'] else 1.0) * ruin()
 
     def swing_tick(sim):
-        """The pack's swings as expected values: Embers in Immolation Aura, and parries in Demon Spikes."""
+        """The pack's swings as expected values: Embers in Immolation Aura (Fanned Embers: avoided ones 2), and a
+        branded enemy's landed ones without it."""
         if not rune:
             return
-        spikes = sim.t < st['spikes_until']
-        parry = PARRY + (SPIKES_PARRY_MORE if spikes else 0.0)
-        if spikes:
-            stoke(parry * SPIKES_PARRY + ((1.0 - parry) if sim.t < st['aura_until'] else 0.0))
-        elif sim.t < st['aura_until']:
-            stoke(1.0)
+        parry = PARRY + (SPIKES_PARRY_MORE if sim.t < st['spikes_until'] else 0.0)
+        if sim.t < st['aura_until']:
+            stoke(1.0 + ((DODGE + parry) * (FANNED_EMBERS - 1) if pick(0, 'Fanned Embers') else 0.0))
+        else:
+            stoke((1.0 - DODGE - parry) * sum(1 for i in range(n) if branded(i)) / n)
 
     def rune_tick(sim):
         """Each tick: the Embers' and the brands' reductions (each enemy one in n of the incoming)."""
         if not rune:
             return
-        less = embers() * (FORM_LESS if form() else EMBER_LESS)
+        less = embers() * (BLAZING_LESS if form() else EMBER_LESS)
         tank.reductions['Embers'] = [min(0.95, less), sim.t + TICK + 1e-6]
         share = sum(1 for i in range(n) if branded(i)) / n
         tank.reductions['Infernal Brand'] = [BRAND_LESS * share, sim.t + TICK + 1e-6]
+        if pick(2, 'Brand Wall'):
+            wall = min(WALL_MOST, WALL_PER * sum(1 for i in range(n) if branded(i)))
+            tank.reductions['Brand Wall'] = [wall, sim.t + TICK + 1e-6]
+
+    def spread_tick(sim):
+        """Spreading Brand: each brand to one unbranded enemy (the brands at the tick's start)."""
+        sources = [st['brands'][i][1] for i in range(n) if branded(i)]
+        free = [i for i in range(n) if not branded(i)]
+        for count, i in zip(sources, free):
+            brand(i, count, SPREAD_SEC)
 
     def burn_tick(sim):
         if not rune:
@@ -197,12 +206,12 @@ def simulate(sim, picks):
         sim.every(1.0 / swings, swing_tick, first=0.0)
         sim.every(TICK, rune_tick, first=0.0)
         sim.every(1.0, burn_tick, first=1.0)
+        if pick(1, 'Spreading Brand'):
+            sim.every(SPREAD_EVERY, spread_tick, first=SPREAD_EVERY)
 
     def shear(sim):
         sim.hit('Shear', (sim.normalized() + D.effect(SHEAR, 0)) * more_damage(), 'physical', 'melee')
         st['points'] = min(5, st['points'] + 1)
-        if branded(0):
-            stoke(1)
 
     def soul_cleave(sim):
         points, st['points'] = st['points'], 0
@@ -216,10 +225,18 @@ def simulate(sim, picks):
     def immolation(sim):
         last = int(D.duration(IMMOLATION) + (STOKED_SEC if pick(0, 'Stoked Aura') else 0.0))
         st['aura_until'] = sim.t + last
+        if pick(1, 'Aura Brand'):
+            for i in range(n):
+                brand(i, embers(), AURA_BRAND_SEC)
+        stoke(min(n, AURA_EMBERS_MOST), 0)
         sim.hit('Immolation Aura', 0.20 * ap * more_damage(), 'fire', 'spell', targets=n)
+
+        def pulse(s, final):
+            s.hit('Immolation Aura', 0.20 * ap * more_damage(), 'fire', 'spell', targets=n)
+            if final and pick(0, 'Smoldering Coals'):
+                stoke(min(n, AURA_EMBERS_MOST), 0)
         for i in range(1, last + 1):
-            sim.at(float(i), lambda s: s.hit('Immolation Aura', 0.20 * ap * more_damage(), 'fire', 'spell',
-                                             targets=n))
+            sim.at(float(i), lambda s, i=i: pulse(s, i == last))
 
     def fiery_brand(sim):
         sim.hit('Fiery Brand', 0.5 * ap * more_damage(), 'fire', 'spell')
@@ -241,40 +258,15 @@ def simulate(sim, picks):
 
     def demon_spikes(sim):
         st['spikes_until'] = sim.t + D.duration(DEMON_SPIKES)
-        if pick(0, 'Spiked Embers'):
-            stoke(SPIKED_EMBERS, 0)
 
     def soul_barrier(sim):
-        points, st['points'] = st['points'], 0
-        if pick(2, 'Brandshield'):
-            near = sum(1 for i in range(n) if branded(i))
-            if near:
-                base = hp * (BARRIER_BASE + BARRIER_PER_POINT * points)
-                tank.shield('Brandshield', base * BRANDSHIELD_PER * near, D.duration(SOUL_BARRIER))
+        st['points'] = 0
 
     def sigil(sim):
-        def pull(sim):
-            for i in range(n):
-                brand(i, embers() if rune else 0.0, CHAINED_SEC)
-        if rune:
-            sim.at(1.5, pull)
+        pass
 
     def throw_glaive(sim):
         sim.hit('Throw Glaive', 0.45 * ap * more_damage(), 'physical', 'ranged', targets=min(n, 2))
-        if pick(1, 'Glaive Brand'):
-            for i in range(min(n, 2)):
-                brand(i, embers(), GLAIVE_SEC)
-
-    def torment(sim):
-        st['torment_at'] = sim.t
-        stoke(TORMENT_EMBERS)
-
-    def felblade(sim):
-        stoke(FELBLADE_EMBERS)
-
-    def chaos_nova(sim):
-        for i in range(n):
-            brand(i, embers(), NOVA_SEC)
 
     def metamorphosis(sim):
         st['meta_until'] = sim.t + D.duration(METAMORPHOSIS)
@@ -297,13 +289,6 @@ def simulate(sim, picks):
             return lambda: sim.use('Sigil of Chains', sigil, cooldown=D.cooldown(SIGIL))
         if sim.ready('Fiery Brand') and brand_now():
             return lambda: sim.use('Fiery Brand', fiery_brand, cooldown=D.cooldown(FIERY_BRAND))
-        if pick(1, 'Nova Brand') and sim.ready('Chaos Nova'):
-            return lambda: sim.use('Chaos Nova', chaos_nova, cooldown=D.cooldown(CHAOS_NOVA))
-        if rune and sim.ready('Torment') and sim.t - st['torment_at'] >= TORMENT_EVERY - 1e-9 \
-                and embers() < most():
-            return lambda: sim.use('Torment', torment, cooldown=D.cooldown(TORMENT))
-        if pick(0, 'Felblade Kindling') and sim.ready('Felblade'):
-            return lambda: sim.use('Felblade', felblade, cooldown=D.cooldown(FELBLADE))
         if sim.ready('Soul Barrier') and st['points'] >= 5:
             return lambda: sim.use('Soul Barrier', soul_barrier, cooldown=D.cooldown(SOUL_BARRIER))
         if st['points'] >= 5:

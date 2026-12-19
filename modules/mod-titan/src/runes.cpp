@@ -758,6 +758,8 @@ namespace
         SPELL_BLACKOUT_STRIKE           = 93860,    // the next 2 Blackout Kicks 100% more
         SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 50% more
         SPELL_COILING_DRAGON_TICK       = 93862,
+        SPELL_DRAGONS_SPIRIT            = 96400,    // Dragon's Spirit: the Windwalker strikes 10% more, 8 sec
+        SPELL_JADE_SERPENT              = 96401,    // its serpent on each Windwalker strike that lands
         // The second batch's new runes (94000 on, 30 ids a rune: 94000 + (rune - 67) x 30). The Spirit Triad.
         SPELL_RUNE_SPIRIT_TRIAD         = 94450,
         SPELL_TRIAD_MODIFIER_FIRST      = 94451,
@@ -900,8 +902,8 @@ namespace
         SPELL_AEGIS_STRIKE              = 93768,
         SPELL_OATH                      = 93769,    // on each party member: a share of their damage onto the Hero
         SPELL_UNBROKEN_VOW              = 93770,
-        SPELL_INTERCESSION              = 93771,    // Righteous Intercession: the enemy deals the Hero less
-        SPELL_DIVINE_GUARDIAN_WARD      = 93772,
+        SPELL_HUMBLING_AEGIS            = 93771,    // Humbling Aegis: the enemy deals the Hero less (its amount)
+        SPELL_OATHBOUND                 = 96402,    // Oathbound: the Sworn ally takes 10% less while their ward holds
         // The Ashen Pyre (93780 on).
         SPELL_RUNE_ASHEN_PYRE           = 93780,
         SPELL_PYRE_MODIFIER_FIRST       = 93781,
@@ -931,7 +933,7 @@ namespace
         SPELL_FRAGMENT_HEAL             = 93887,
         SPELL_SOUL_BURST                = 93888,
         SPELL_FRAGMENT_BARRIER          = 93889,
-        SPELL_BLURRED_RELIQUARY         = 93890,
+        SPELL_SOUL_SHROUD               = 93890,
         SPELL_LINGERING_FEAST           = 93891,
         SPELL_SOUL_WARD                 = 93892,
         // The Thousand Whispers (93900 on).
@@ -966,6 +968,12 @@ namespace
         SPELL_SERAPH_WINGS              = 93957,    // the wings of light (a look)
         SPELL_SERAPH_TREE               = 93958,    // the Tree of Life's look
         SPELL_SEARING_HALO_DRUID        = 93959,    // Searing Halo's crit on the Druid's heals
+        SPELL_SERAPH_AFTERGLOW          = 96403,    // a critical heal's 20% again over 6 sec (its ticks crit here)
+        SPELL_BLESSED_ECHO              = 96404,    // the Blessing's 40% again over 6 sec
+        SPELL_LINGERING_FLARE           = 96405,    // the Flare's 30% again over 9 sec
+        SPELL_GUARDIANS_GRACE           = 96406,    // the Blessing's shield on an ally below 35% health
+        SPELL_ASCENDING_LIGHT           = 96407,    // the next heal a critical one: the Priest's heals
+        SPELL_ASCENDING_LIGHT_DRUID     = 96408,    // the Druid's heals
         // The Magma Heart (94180 on: 94000 + (rune - 67) x 30; the rune, its 15 markers, its spells).
         SPELL_RUNE_MAGMA_HEART          = 94180,
         SPELL_MAGMA_MODIFIER_FIRST      = 94181,    // + slot * 5 + choice
@@ -1140,7 +1148,6 @@ namespace
         SPELL_PAIN_SUPPRESSION          = 33206,
         SPELL_WEAKENED_SOUL             = 6788,
         SPELL_TREE_OF_LIFE              = 33891,
-        SPELL_ANCESTRAL_AWAKENING       = 51556,    // the talent's ranks 51556-51558
         SPELL_HOLY_SHIELD               = 20925,
         SPELL_AVENGERS_SHIELD           = 31935,
         SPELL_HAMMER_OF_THE_RIGHTEOUS   = 53595,
@@ -2332,43 +2339,44 @@ namespace
     // The Final Verdict's modifiers: slot (0 Zeal, 1 Verdict, 2 Sentence) x 5 + choice.
     enum VerdictModifier : uint8
     {
-        MOD_VERDICT_FERVENT, MOD_VERDICT_EXORCIST_ZEAL, MOD_VERDICT_CADENCE, MOD_VERDICT_STORM, MOD_VERDICT_SWIFT,
-        MOD_VERDICT_HEAVY, MOD_VERDICT_ECHOING, MOD_VERDICT_CONSECRATED, MOD_VERDICT_EXORCIST, MOD_VERDICT_CRUSADER,
-        MOD_VERDICT_SENTENCE, MOD_VERDICT_FINAL, MOD_VERDICT_BURNING, MOD_VERDICT_MOMENTUM, MOD_VERDICT_WRATHFUL,
+        MOD_VERDICT_FERVENT, MOD_VERDICT_EXORCIST_ZEAL, MOD_VERDICT_HAMMERS_FERVOR, MOD_VERDICT_STORM,
+        MOD_VERDICT_SWIFT, MOD_VERDICT_HEAVY, MOD_VERDICT_ECHOING, MOD_VERDICT_STORM_VERDICT, MOD_VERDICT_EXORCIST,
+        MOD_VERDICT_CRUSADER, MOD_VERDICT_SENTENCE, MOD_VERDICT_FINAL, MOD_VERDICT_BURNING, MOD_VERDICT_MOMENTUM,
+        MOD_VERDICT_HAMMERS_SENTENCE,
     };
 
     // The Final Verdict's tuning: Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath each grant a Zeal (5 at
     // most, 20 sec, renewed). Judgement spends it all on the Verdict: 40% of the Hero's power plus 45% a Zeal, Holy, a
-    // melee strike (it crits); power: the higher of Holy spell power and half the attack power. In Avenging Wrath,
-    // Crusader Strike grants one more; with Seal of Righteousness the Verdict strikes with the seal once a Zeal; on an
-    // enemy below 20% it readies Hammer of Wrath.
-    constexpr uint8 ZEAL_MOST = 5, CADENCE_SEALS = 4, STORM_ZEAL_MOST = 3, STORM_ZEAL_LONE = 2, MOMENTUM_ZEAL = 4;
+    // melee strike (it crits); power: the higher of Holy spell power and half the attack power. A critical Crusader
+    // Strike grants one more; on an enemy below 20% the Verdict readies Hammer of Wrath.
+    constexpr uint8 ZEAL_MOST = 5, STORM_ZEAL_MOST = 3, STORM_ZEAL_LONE = 2, MOMENTUM_ZEAL = 4;
     constexpr int32 ZEAL_MS = 20000;
     constexpr float VERDICT_POWER = 0.4f, VERDICT_ZEAL = 0.45f, VERDICT_HAMMER_PCT = 20.0f;
-    constexpr float SEAL_AP = 0.022f, SEAL_SP = 0.044f;      // Seal of Righteousness' own (spell_paladin.cpp)
     // Its options: Fervent Strikes (Crusader Strike 2), Exorcist Zeal (Exorcism 2, cast 50% faster: its marker's spell
-    // modifier), Righteous Cadence (every 4th seal hit one), Storm of Zeal (Divine Storm one an enemy, 3 at most, 2 on
-    // a lone one), Swift Judgement (8 sec: its marker's); Heavy Hammer (25% more), Echoing Verdict (30% again 1.5 sec
-    // later), Consecrated Verdict (in their Consecration 30% more, 20% of it to the others there), Exorcist Verdict
-    // (Exorcism ready and instant; Exorcism a lesser Verdict at 50%, spending none), Crusader Verdict (Crusader Strike
-    // ready, and its next hit 80% of power more as Holy); Sentence (15% more Holy damage from them for 10 sec), Final
-    // Judgement (60% more below 35%), Burning Sentence (25% over 6 sec), Zealous Momentum (4 or more: 25% faster for 6
-    // sec), Wrathful Verdict (4 sec off Avenging Wrath a Zeal).
-    constexpr float HEAVY_HAMMER = 1.25f, ECHOING_VERDICT_SHARE = 0.3f, CONSECRATED_VERDICT = 1.3f;
-    constexpr float CONSECRATED_SHARE = 0.2f;
+    // modifier), Hammer's Fervor (Hammer of Wrath 3; a Verdict readying Hammer of Wrath one), Storm of Zeal (Divine
+    // Storm one an enemy, 3 at most, 2 on a lone one), Swift Judgement (8 sec: its marker's); Heavy Hammer (25% more),
+    // Echoing Verdict (30% again 1.5 sec later), Storm Verdict (the others within 8 yards of its target 25%, 40% if
+    // the Hero's Divine Storm hit them in the last 6 sec), Exorcist Verdict (Exorcism ready and instant; Exorcism a
+    // lesser Verdict at 50%, spending none), Crusader Verdict (Crusader Strike ready, and its next hit 80% of power
+    // more as Holy); Sentence (15% more Holy damage from them for 10 sec), Final Judgement (60% more below 35%),
+    // Burning Sentence (25% over 6 sec), Zealous Momentum (4 or more: 25% faster for 6 sec), Hammer's Sentence (5
+    // spent: Hammer of Wrath ready, and on its target at any health for 8 sec: LegendaryRunes::FreesHammerOfWrath).
+    constexpr uint8 HAMMERS_FERVOR_ZEAL = 3, HAMMERS_SENTENCE_ZEAL = 5;
+    constexpr float HEAVY_HAMMER = 1.25f, ECHOING_VERDICT_SHARE = 0.3f;
+    constexpr float STORM_VERDICT_REACH = 8.0f, STORM_VERDICT_SHARE = 0.25f, STORM_VERDICT_STORMED_SHARE = 0.4f;
+    constexpr uint32 STORM_VERDICT_STORMED_MS = 6000, HAMMERS_SENTENCE_MS = 8000;
     constexpr float EXORCIST_SHARE = 0.5f, CRUSADER_VERDICT_POWER = 0.8f, VERDICT_SENTENCE_PCT = 15.0f;
     constexpr float FINAL_JUDGEMENT = 1.6f, FINAL_JUDGEMENT_BELOW_PCT = 35.0f, BURNING_SENTENCE_SHARE = 0.25f;
     constexpr int32 VERDICT_SENTENCE_MS = 10000, BURNING_SENTENCE_MS = 6000, ZEALOUS_MOMENTUM_MS = 6000;
-    constexpr int32 CRUSADER_VERDICT_MS = 10000, WRATHFUL_VERDICT_SOONER_MS = 4000;
+    constexpr int32 CRUSADER_VERDICT_MS = 10000;
     constexpr uint32 ECHOING_VERDICT_MS = 1500;
-    constexpr float VERDICT_GROUND_REACH = 30.0f;    // Consecrated Verdict: the enemies looked for in the ground
 
     // The Rising Dragon's modifiers: slot (0 Flow, 1 Dragon, 2 Spirit) x 5 + choice.
     enum DragonModifier : uint8
     {
         MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_BLACKOUT_COMBO, MOD_DRAGON_FISTS, MOD_DRAGON_CRANE_FLOW, MOD_DRAGON_UNBROKEN,
         MOD_DRAGON_GREATER, MOD_DRAGON_TWIN, MOD_DRAGON_COILING, MOD_DRAGON_BREATH, MOD_DRAGON_SERPENTS_WAKE,
-        MOD_DRAGON_STORM, MOD_DRAGON_INNER_PEACE, MOD_DRAGON_BLACKOUT_STRIKE, MOD_DRAGON_COMBO, MOD_DRAGON_ANCIENT,
+        MOD_DRAGON_SPIRIT, MOD_DRAGON_INNER_PEACE, MOD_DRAGON_BLACKOUT_STRIKE, MOD_DRAGON_COMBO, MOD_DRAGON_ANCIENT,
     };
 
     // The Rising Dragon's tuning: each Windwalker strike unlike the last adds a Dragon Coil (5 at most, 15 sec,
@@ -2381,7 +2389,8 @@ namespace
     // Coil a Fists of Fury strike), Crane Flow (Spinning Crane Kick a Coil a point past 2), Unbroken Flow (repeats too,
     // 3% a Coil); Greater Dragon (35% more), Twin Dragons (35% again 1 sec later), Coiling Dragon (40% over 6 sec),
     // Dragon's Breath (25% to every enemy within 8 yards of the target, itself too), Serpent's Wake (Whirling Dragon
-    // Punch ready, its next 50% more); Storm Dragon (10 sec off Storm, Earth, and Fire), Inner Peace (40 Energy),
+    // Punch ready, its next 50% more); Dragon's Spirit (8 sec: the Windwalker strikes 10% more, its buff's spell
+    // modifier, and each that lands a jade serpent for 15% of attack power as Nature), Inner Peace (40 Energy),
     // Blackout Strike (Blackout Kick ready, its next 2 100% more), Dragon Combo (3 combo points), Ancient Dragon (60%
     // more below 35%).
     constexpr uint8 TIGER_FLOW_COILS = 2, BLACKOUT_COMBO_COILS = 2, CRANE_FLOW_PAST = 2, BLACKOUT_STRIKES = 2;
@@ -2389,7 +2398,8 @@ namespace
     constexpr float GREATER_DRAGON = 1.35f, TWIN_DRAGON_SHARE = 0.35f, COILING_SHARE = 0.4f, BREATH_SHARE = 0.25f;
     constexpr float BREATH_RANGE = 8.0f, SERPENTS_WAKE = 1.5f, BLACKOUT_STRIKE_MORE = 2.0f, ANCIENT_DRAGON = 1.6f;
     constexpr float ANCIENT_BELOW_PCT = 35.0f;
-    constexpr int32 COILING_MS = 6000, STORM_DRAGON_SOONER_MS = 10000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
+    constexpr int32 COILING_MS = 6000, DRAGONS_SPIRIT_MS = 8000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
+    constexpr float JADE_SERPENT_AP = 0.15f;
     constexpr uint32 TWIN_DRAGON_MS = 1000, SERPENT_SPIN_MS = 1500;
 
     // The Spirit Triad's modifiers: slot (0 Call, 1 Echo, 2 Triad) x 5 + choice.
@@ -2462,9 +2472,9 @@ namespace
     // The Sworn Aegis's modifiers: slot (0 Burden, 1 Aegis, 2 Vow) x 5 + choice.
     enum SwornModifier : uint8
     {
-        MOD_HEAVY_OATH, MOD_MARTYRS_RESOLVE, MOD_SHIELD_OF_GRACE, MOD_CONSECRATED_BURDEN, MOD_JUDGED_BURDEN,
-        MOD_LASTING_AEGIS, MOD_BULWARK_OF_FAITH, MOD_SHARED_AEGIS, MOD_RIGHTEOUS_ECHO, MOD_AVENGERS_RETURN,
-        MOD_HAND_OF_THE_SWORN, MOD_DIVINE_GUARDIAN, MOD_RIGHTEOUS_INTERCESSION, MOD_SANCTIFIED_OATH, MOD_UNBROKEN_VOW,
+        MOD_HEAVY_OATH, MOD_MARTYRS_RESOLVE, MOD_SHIELD_OF_GRACE, MOD_MANY_HANDS, MOD_RETURNING_BURDEN,
+        MOD_LASTING_AEGIS, MOD_BULWARK_OF_FAITH, MOD_SHARED_AEGIS, MOD_RENEWED_AEGIS, MOD_AVENGERS_RETURN,
+        MOD_OATHBOUND, MOD_VOW_OF_SHELTER, MOD_HUMBLING_AEGIS, MOD_SANCTIFIED_OATH, MOD_UNBROKEN_VOW,
     };
 
     // The Sworn Aegis's tuning (60_SwornAegis.md). While Holy Shield is on the Hero, the Oath takes 10% of the damage
@@ -2472,38 +2482,41 @@ namespace
     // target deals them, 3% of what other enemies deal, all they take for their party (the Oath, Hand of Sacrifice); up
     // to their maximum health. Avenger's Shield strikes each enemy it hits for 10% of the Burden as Holy damage, then
     // wards the Hero for 50% of it and each party member within 30 yards for 2.5%, 15 sec, added to what is left; the
-    // Burden empties. Hammer of the Righteous and Shield of Righteousness: 3 sec off Avenger's Shield. Hand of
-    // Sacrifice's ally is Sworn (their next ward twice as large); Righteous Defense adds 3% of maximum health, 1% for
-    // each enemy attacking its ally; in Divine Protection the Burden gathers twice as fast. Every share of a ward or a
-    // heal here is the one before rune power (rune_power.cpp makes it 3 times).
+    // Burden empties. Each Holy Shield charge a block spends: 1 sec off Avenger's Shield. The party member who sent
+    // the Hero the most through the Oath since their last Avenger's Shield is Sworn (their next ward twice as large).
+    // Raising Holy Shield adds 3% of maximum health, 1% for each enemy attacking the Hero (3 at most). Every share of
+    // a ward or a heal here is the one before rune power (rune_power.cpp makes it 3 times).
     constexpr float OATH_PCT = 10.0f, OATH_RANGE = 30.0f, BURDEN_TARGET = 0.25f, BURDEN_OTHERS = 0.03f;
     constexpr float AEGIS_STRIKE_SHARE = 0.10f, AEGIS_SELF_SHARE = 0.50f, AEGIS_PARTY_SHARE = 0.025f;
-    constexpr float SWORN_MORE = 2.0f, DEFENSE_PCT = 3.0f, DEFENSE_PER_ENEMY_PCT = 1.0f, PROTECTION_GATHER = 2.0f;
-    constexpr int32 AEGIS_MS = 15000, AEGIS_SOONER_MS = 3000;
+    constexpr float SWORN_MORE = 2.0f, RAISE_PCT = 3.0f, RAISE_PER_ENEMY_PCT = 1.0f;
+    constexpr int32 AEGIS_MS = 15000, HOLY_SHIELD_SOONER_MS = 1000;
     constexpr uint32 OATH_CHECK_MS = 1000;
-    constexpr std::size_t DEFENSE_MOST_ENEMIES = 3;
+    constexpr std::size_t RAISE_MOST_ENEMIES = 3;
     // Its options: Heavy Oath (15%, its Burden 125%), Martyr's Resolve (the target 33%), Shield of Grace (a block 0.5%
-    // of maximum health), Consecrated Burden (a Consecration tick 0.25% an enemy, 1% at most), Judged Burden (a
-    // Judgement 5%); Lasting Aegis (22 sec, 5% more), Bulwark of Faith (the Hero's 7% larger, the party's half),
-    // Shared Aegis (the party's twice), Righteous Echo (Hammer of the Righteous adds 1.5% of maximum health to every
-    // ward holding), Avenger's Return (all near it, the strike 60% more); Hand of the Sworn (Hand of Sacrifice 1
-    // min sooner, 50% more Burden in it), Divine Guardian (Divine Protection 1 min sooner, each party member a ward of
-    // 5% of maximum health, three times as fast), Righteous Intercession (Righteous Defense 5%, its target 6% less for
-    // 6 sec), Sanctified Oath (the Oath's damage 35% lower, its Burden whole), Unbroken Vow (the Hero's ward used up:
-    // 3% of maximum health healed).
+    // of maximum health), Many Hands (every 2 sec each enemy but the target attacking the Hero 0.5%, 2% at most),
+    // Returning Burden (after the release, 2% for each enemy the shield hit, 6% at most); Lasting Aegis (22 sec, 5%
+    // more), Bulwark of Faith (the Hero's 7% larger, the party's half), Shared Aegis (the party's twice), Renewed
+    // Aegis (a block in Holy Shield adds 1% of maximum health, as shown: after rune power, to the Hero's own ward, once
+    // a second), Avenger's Return (all near it, the strike 60% more); Oathbound (the Sworn ally's three times, and 10%
+    // less damage while it holds: SPELL_OATHBOUND), Vow of Shelter (a party member within 30 yards below 35%: the Oath
+    // takes 30% of theirs for 6 sec, Holy Shield or not; once every 30 sec each), Humbling Aegis (the shield's enemies
+    // deal the Hero 8% less for 6 sec, 12% from a Burden of 20% of maximum health or more), Sanctified Oath (the
+    // Oath's damage 35% lower, its Burden whole), Unbroken Vow (the Hero's ward used up: 3% of maximum health healed).
     constexpr float HEAVY_OATH_PCT = 15.0f, HEAVY_OATH_GATHER = 1.25f, MARTYRS_TARGET = 0.33f, GRACE_PCT = 0.5f;
-    constexpr float CONSECRATED_PCT = 0.25f, CONSECRATED_MOST_PCT = 1.0f, JUDGED_PCT = 5.0f, LASTING_MORE = 1.05f;
-    constexpr float BULWARK_SELF = 1.07f, BULWARK_PARTY = 0.5f, SHARED_PARTY = 2.0f, ECHO_PCT = 1.5f;
-    constexpr float RETURN_STRIKE = 1.6f, SWORN_HAND_GATHER = 1.5f, GUARDIAN_WARD_PCT = 5.0f, GUARDIAN_GATHER = 3.0f;
-    constexpr float INTERCESSION_PCT = 5.0f, INTERCESSION_LESS = 0.94f, SANCTIFIED_LESS = 0.65f, VOW_PCT = 3.0f;
+    constexpr float MANY_HANDS_PCT = 0.5f, MANY_HANDS_MOST_PCT = 2.0f, RETURNING_PCT = 2.0f, LASTING_MORE = 1.05f;
+    constexpr float BULWARK_SELF = 1.07f, BULWARK_PARTY = 0.5f, SHARED_PARTY = 2.0f, RENEWED_PCT = 1.0f;
+    constexpr float RETURN_STRIKE = 1.6f, OATHBOUND_MORE = 3.0f, VOW_BELOW_PCT = 35.0f, VOW_OATH_PCT = 30.0f;
+    constexpr float SANCTIFIED_LESS = 0.65f, VOW_PCT = 3.0f, HUMBLING_BURDEN_PCT = 20.0f;
     constexpr float AVENGERS_RETURN_RANGE = 10.0f;
-    constexpr int32 LASTING_MS = 22000, INTERCESSION_MS = 6000, HAND_SOONER_MS = 60000, GUARDIAN_SOONER_MS = 60000;
+    constexpr int32 LASTING_MS = 22000, HUMBLING_PCT = 8, HUMBLING_HEAVY_PCT = 12;
+    constexpr uint32 MANY_HANDS_MS = 2000, RENEWED_MS = 1000, VOW_SHELTER_MS = 6000, VOW_EVERY_MS = 30000;
+    constexpr uint8 RETURNING_MOST = 3;
     constexpr std::size_t RETURN_MORE = UNCAPPED;
 
     // The Ashen Pyre's modifiers: slot (0 Kindling, 1 Collapse, 2 Ash) x 5 + choice.
     enum PyreModifier : uint8
     {
-        MOD_DRY_TINDER, MOD_DEEP_PYRE, MOD_SEARING_KINDLING, MOD_SMOLDERING_BRAND, MOD_DOOM_KINDLING,
+        MOD_DRY_TINDER, MOD_DEEP_PYRE, MOD_FANNED_FLAMES, MOD_SMOLDERING_BRAND, MOD_ROARING_PYRE,
         MOD_CATACLYSM, MOD_WILDFIRE, MOD_UPDRAFT, MOD_CHAOS_COLLAPSE, MOD_REKINDLE,
         MOD_SMOLDERING_ASH, MOD_SOUL_ASH, MOD_RAIN_OF_ASH, MOD_KINDLED_SOUL, MOD_ASHEN_BRAND,
     };
@@ -2518,16 +2531,18 @@ namespace
     constexpr float COLLAPSE_RANGE = 8.0f, SHADOWBURN_COLLAPSE = 0.7f;
     constexpr uint32 PYRE_BURN_MS = 2000;
     constexpr std::size_t COLLAPSE_OTHERS = UNCAPPED;
-    // Its options: Dry Tinder (a critical Incinerate or Shadow Bolt 2), Deep Pyre (8), Searing Kindling (Searing Pain
-    // 2), Smoldering Brand (an Immolate tick 1), Doom Kindling (their Curse of Doom there: the burn twice as hard);
+    // Its options: Dry Tinder (a critical Incinerate or Shadow Bolt 2), Deep Pyre (8), Fanned Flames (each burn a
+    // 20% chance of 1), Smoldering Brand (an Immolate tick 1), Roaring Pyre (4 Cinders or more: the burn twice as
+    // hard);
     // Cataclysm (35% more to the Pyre's enemy), Wildfire (the others 60%), Updraft (the next 3 Incinerates or Shadow
     // Bolts 30% faster), Chaos Collapse (Chaos Bolt collapses it at 60%, the Cinders kept, and adds 1), Rekindle (2
     // kept); Smoldering Ash (45% of the collapse again over 6 sec on each enemy struck), Soul Ash (1.2 sec off the next
     // Soul Fire within 10 sec a Cinder spent), Rain of Ash (6 sec at the Pyre: 10% of spell power a second to up to 5
     // within 8 yards), Kindled Soul (5% more Fire damage a Cinder spent for 10 sec, 25% at most), Ashen Brand
     // (Conflagrate and their Immolate 40% more on the Pyre's enemy).
-    constexpr uint8 DEEP_PYRE_MOST = 8, TINDER_CINDERS = 2, SEARING_CINDERS = 2, REKINDLE_KEPT = 2;
-    constexpr float DOOM_KINDLING = 2.0f, CATACLYSM_MORE = 1.35f, WILDFIRE_SPLASH = 0.6f, CHAOS_COLLAPSE = 0.6f;
+    constexpr uint8 DEEP_PYRE_MOST = 8, TINDER_CINDERS = 2, REKINDLE_KEPT = 2, ROARING_CINDERS = 4;
+    constexpr int32 FANNED_FLAMES_PCT = 20;
+    constexpr float ROARING_PYRE = 2.0f, CATACLYSM_MORE = 1.35f, WILDFIRE_SPLASH = 0.6f, CHAOS_COLLAPSE = 0.6f;
     constexpr float SMOLDERING_SHARE = 0.45f, SOUL_ASH_MS_PER_CINDER = 1200.0f, RAIN_OF_ASH_POWER = 0.1f;
     constexpr float RAIN_OF_ASH_RADIUS = 8.0f, KINDLED_PER_CINDER = 5.0f, KINDLED_MOST = 25.0f, ASHEN_BRAND = 1.4f;
     constexpr int32 SMOLDERING_MS = 6000;
@@ -2673,41 +2688,46 @@ namespace
     // The Silver Aegis's modifiers: slot (0 Ward, 1 Vigil, 2 Penance) x 5 + choice.
     enum SilverModifier : uint8
     {
-        MOD_TEMPERED_WARD, MOD_HALLOWED_WARD, MOD_RENEWED_WARD, MOD_BINDING_WARD, MOD_MENDING_WARD,
-        MOD_STEADFAST_VIGIL, MOD_DEEP_VIGIL, MOD_ECHOING_VIGIL, MOD_MENDING_VIGIL, MOD_SUPPRESSING_VIGIL,
-        MOD_RADIANT_PENANCE, MOD_SWIFT_PENANCE, MOD_MENDING_PENANCE, MOD_GREATER_AEGIS, MOD_PRAYER_OF_SHIELDING,
+        MOD_TEMPERED_WARD, MOD_HALLOWED_WARD, MOD_LAYERED_WARD, MOD_SHARED_WARD, MOD_PASSING_WARD,
+        MOD_STEADFAST_VIGIL, MOD_DEEP_VIGIL, MOD_ECHOING_VIGIL, MOD_PENITENT_VIGIL, MOD_LAST_VIGIL,
+        MOD_RADIANT_PENANCE, MOD_SWIFT_PENANCE, MOD_MENDING_PENANCE, MOD_HEART_OF_THE_NOVA, MOD_WIDE_NOVA,
     };
 
     // The Silver Aegis's tuning (62_SilverAegis.md). Power Word: Shield also lays a Silver Ward of 120% of the Hero's
     // spell power (RuneHealing) for 15 sec, added to what is left of the last, 400% at most. Each of their shields
     // that breaks gives a Vigil (10 at most). Penance's channel ending spends every Vigil in a Silver Nova: its target
-    // and the 4 allies nearest it each a Ward of 50% of spell power a Vigil (the Nova's Wards give none). Flash Heal
-    // or Binding Heal on an ally under Weakened Soul: a 50% Ward; Pain Suppression fills the Vigils and lays 300%;
-    // Renew on a Warded ally keeps the Ward 15 sec longer. Every share is a third (RUNE_THIRD): rune power triples it.
+    // and the 4 allies nearest it each a Ward of 50% of spell power a Vigil (the Nova's Wards give none). Each bolt of
+    // Penance on an ally lays a 20% Ward (giving no Vigils); once every 60 sec, Power Word: Shield on an ally below 35%
+    // health fills the Vigils and lays 300% more; Penance on a Warded ally keeps the Ward 15 sec longer. Every share
+    // is a third (RUNE_THIRD): rune power triples it.
     constexpr float WARD_PWS = 1.2f * RUNE_THIRD, WARD_MOST = 4.0f * RUNE_THIRD, NOVA_PER_VIGIL = 0.5f * RUNE_THIRD;
-    constexpr float WARD_FLASH = 0.5f * RUNE_THIRD, WARD_SUPPRESSION = 3.0f * RUNE_THIRD, NOVA_RANGE = 30.0f;
-    constexpr int32 SILVER_WARD_MS = 15000, RENEW_KEEPS_MS = 15000;
+    constexpr float WARD_BOLT = 0.2f * RUNE_THIRD, WARD_LAST_STAND = 3.0f * RUNE_THIRD, NOVA_RANGE = 30.0f;
+    constexpr float LAST_STAND_BELOW_PCT = 35.0f;
+    constexpr int32 SILVER_WARD_MS = 15000, PENANCE_KEEPS_MS = 15000;
+    constexpr uint32 LAST_STAND_EVERY_MS = 60000;
     constexpr uint8 VIGIL_MOST = 10;
     constexpr std::size_t NOVA_ALLIES = 5;
     // Its options: Tempered Ward (40% more), Hallowed Ward (a Ward breaking heals its ally for 30% of its size),
-    // Renewed Ward (Renew lays 100%), Binding Ward (Binding Heal 25% on its ally and the Hero), Mending Ward (each
-    // Prayer of Mending jump 40%); Steadfast Vigil (a Vigil at half too), Deep Vigil (the Nova's Wards 4% stronger a
-    // Vigil), Echoing Vigil (the Nova's Wards half a Vigil each), Mending Vigil (Prayer of Mending's first 3 jumps a
-    // Vigil each), Suppressing Vigil (Pain Suppression's cooldown 45 sec); Radiant Penance (30% stronger), Swift
-    // Penance (8 sec), Mending Penance (the Nova heals 25% of its Ward), Greater Aegis (Greater Heal spends them: 260%
-    // a Vigil on its ally), Prayer of Shielding (Prayer of Healing spends them as a Nova 30% stronger).
-    constexpr float TEMPERED_WARD = 1.4f, HALLOWED_SHARE = 0.3f, RENEWED_WARD = 1.0f * RUNE_THIRD;
-    constexpr float BINDING_WARD = 0.25f * RUNE_THIRD, MENDING_WARD = 0.4f * RUNE_THIRD, DEEP_VIGIL_PER = 0.04f;
+    // Layered Ward (Power Word: Shield on a Warded ally 50% stronger), Shared Ward (Power Word: Shield also 30% on the
+    // most injured ally within 15 yards of its target), Passing Ward (a Ward breaking: 40% on the nearest ally within
+    // 15 yards without one; not from the Nova's, and not passed on again); Steadfast Vigil (a Vigil at half too), Deep
+    // Vigil (the Nova's Wards 4% stronger a Vigil), Echoing Vigil (the Nova's Wards half a Vigil each), Penitent Vigil
+    // (each Penance bolt on an ally a Vigil, before the Nova), Last Vigil (the Power Word: Shield that fills them every
+    // 30 sec, below 50%); Radiant Penance (30% stronger), Swift Penance (8 sec), Mending Penance (the Nova heals 25% of
+    // its Ward), Heart of the Nova (the Penance target's 100% a Vigil, 400% at most), Wide Nova (the 6 allies nearest).
+    constexpr float TEMPERED_WARD = 1.4f, HALLOWED_SHARE = 0.3f, LAYERED_WARD = 1.5f;
+    constexpr float SHARED_WARD = 0.3f * RUNE_THIRD, PASSING_WARD = 0.4f * RUNE_THIRD, DEEP_VIGIL_PER = 0.04f;
     constexpr float ECHOING_VIGIL = 0.5f, RADIANT_PENANCE = 1.3f, MENDING_PENANCE_SHARE = 0.25f;
-    constexpr float GREATER_AEGIS_PER = 2.6f * RUNE_THIRD, PRAYER_OF_SHIELDING = 1.3f;
-    constexpr int32 SUPPRESSING_SOONER_MS = 135000, SWIFT_PENANCE_SOONER_MS = 4000;
-    constexpr uint8 MENDING_VIGILS = 3;
+    constexpr float HEART_OF_THE_NOVA = 2.0f, SILVER_REACH = 15.0f, LAST_VIGIL_BELOW_PCT = 50.0f;
+    constexpr int32 SWIFT_PENANCE_SOONER_MS = 4000;
+    constexpr uint32 LAST_VIGIL_EVERY_MS = 30000;
+    constexpr std::size_t WIDE_NOVA_ALLIES = 7;
 
     // The Soul Reliquary's modifiers: slot (0 Harvest, 1 Reliquary, 2 Feast) x 5 + choice.
     enum ReliquaryModifier : uint8
     {
-        MOD_RENDING_SHEAR, MOD_SEARING_HARVEST, MOD_CHAINED_SOULS, MOD_BRANDED_HARVEST, MOD_GLAIVE_HARVEST,
-        MOD_DEEP_RELIQUARY, MOD_RIPENED_SOULS, MOD_SOUL_WARD, MOD_DEMONIC_RELIQUARY, MOD_BLURRED_RELIQUARY,
+        MOD_RENDING_SHEAR, MOD_SEARING_HARVEST, MOD_DEATH_HARVEST, MOD_REKINDLED_SOULS, MOD_THORNED_HARVEST,
+        MOD_DEEP_RELIQUARY, MOD_RIPENED_SOULS, MOD_SOUL_WARD, MOD_FULL_RELIQUARY, MOD_SOUL_SHROUD,
         MOD_GORGE, MOD_LINGERING_FEAST, MOD_VOLATILE_SOULS, MOD_BULWARK_OF_SOULS, MOD_SPIKED_FEAST,
     };
 
@@ -2722,21 +2742,23 @@ namespace
     constexpr float SPIRIT_BOMB_RANGE = 8.0f;
     constexpr uint32 FRAGMENT_MS = 30000;
     // Its options: Rending Shear (35% a second), Searing Harvest (the middle pulse: 2 from the target, 1 from each
-    // other), Chained Souls (Sigil of Chains 30 sec sooner; its pull 3 from the target, 1 from each other), Branded
-    // Harvest (Fiery Brand 30 sec sooner; a hit on the branded enemy 1, once a sec), Glaive Harvest (each enemy Throw
-    // Glaive hits 1); Deep Reliquary (15), Ripened Souls (circled 4 sec or more: 30% more), Soul Ward (4 or more: 5%
-    // less damage taken), Demonic Reliquary (in Fel Metamorphosis 35% more, Shear one more), Blurred Reliquary (Blur
-    // consumes every one into an absorb of 3% each, 10 sec); Gorge (Soul Cleave's 20% more), Lingering Feast (each also
-    // 0.6% over 6 sec), Volatile Souls (Spirit Bomb 14% of attack power each, 110% of a fragment's heal), Bulwark of
-    // Souls (Soul Barrier 10 sec sooner, 2.5% each), Spiked Feast (Demon Spikes up to 5, 20% more).
-    constexpr uint8 DEEP_RELIQUARY_MOST = 15, SEARING_FROM_TARGET = 2, CHAINED_FROM_TARGET = 3, SPIKED_FRAGMENTS = 5;
-    constexpr uint8 SOUL_WARD_AT = 4;
-    constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, DEMONIC_RELIQUARY_MORE = 1.35f;
-    constexpr float BLURRED_PCT = 3.0f, GORGE_MORE = 1.2f, LINGERING_FEAST_PCT = 0.6f, VOLATILE_AP = 0.14f;
+    // other), Death Harvest (an enemy dying within 3 sec of Shear or Immolation Aura hitting it 2), Rekindled Souls
+    // (Spirit Bomb exploded: 1 for each enemy it hit, 3 at most), Thorned Harvest (Demon Spikes, after it consumes: 1
+    // for each enemy attacking the Hero, 3 at most); Deep Reliquary (15), Ripened Souls (circled 4 sec or more: 30%
+    // more), Soul Ward (4 or more: 5% less damage taken), Full Reliquary (8 or more held: 35% more, Shear one more),
+    // Soul Shroud (below 30% health every one consumed into an absorb of 3% each, 10 sec; once every 60 sec); Gorge
+    // (Soul Cleave's 20% more), Lingering Feast (each also 0.6% over 6 sec), Volatile Souls (Spirit Bomb 14% of attack
+    // power each, 110% of a fragment's heal), Bulwark of Souls (Soul Barrier 10 sec sooner, 2.5% each), Spiked Feast
+    // (Demon Spikes up to 5, 20% more).
+    constexpr uint8 DEEP_RELIQUARY_MOST = 15, SEARING_FROM_TARGET = 2, SPIKED_FRAGMENTS = 5;
+    constexpr uint8 SOUL_WARD_AT = 4, DEATH_HARVEST_FRAGMENTS = 2, HARVEST_ENEMIES_MOST = 3, FULL_RELIQUARY_AT = 8;
+    constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, FULL_RELIQUARY_MORE = 1.35f;
+    constexpr float SOUL_SHROUD_PCT = 3.0f, SOUL_SHROUD_BELOW_PCT = 30.0f, GORGE_MORE = 1.2f;
+    constexpr float LINGERING_FEAST_PCT = 0.6f, VOLATILE_AP = 0.14f;
     constexpr float VOLATILE_HEAL_SHARE = 1.1f, BULWARK_OF_SOULS_PCT = 2.5f, SPIKED_MORE = 1.2f;
-    constexpr uint32 RIPENED_MS = 4000, BRANDED_EVERY_MS = 1000;
-    constexpr int32 RELIQUARY_BLURRED_MS = 10000, LINGERING_FEAST_MS = 6000;
-    constexpr int32 CHAINED_SOONER_MS = 30000, BRANDED_SOONER_MS = 30000, BULWARK_SOONER_MS = 10000;
+    constexpr uint32 RIPENED_MS = 4000, DEATH_HARVEST_MS = 3000, SOUL_SHROUD_EVERY_MS = 60000;
+    constexpr int32 SOUL_SHROUD_MS = 10000, LINGERING_FEAST_MS = 6000;
+    constexpr int32 BULWARK_SOONER_MS = 10000;
 
     // ---- The Rune of the Infernal Bastion (88; the 86-90 dossiers): its spells (94830 on), its modifiers and
     // tuning ------------------------------------------------------------------------------------------------------
@@ -2751,18 +2773,17 @@ namespace
         SPELL_MOLTEN_BULWARK            = 94850,
         SPELL_CAUTERIZE                 = 94851,
         SPELL_BRAND_LEAP                = 94852,    // a fallen enemy's brand leaping on (cast by the fallen one)
-        SPELL_TORMENT                   = 90129,    // the Demon Hunter's taunt
     };
 
     // The Infernal Bastion's modifiers: slot (0 Kindling, 1 Brand, 2 Bastion) x 5 + choice.
     enum BastionModifier : uint8
     {
-        MOD_BASTION_STOKED_AURA, MOD_BASTION_BANKED_COALS, MOD_BASTION_SEARING_SKIN, MOD_BASTION_SPIKED_EMBERS,
-        MOD_BASTION_FELBLADE_KINDLING,
-        MOD_BASTION_WIDE_BRAND, MOD_BASTION_SEARING_BRAND, MOD_BASTION_BRAND_OF_RUIN, MOD_BASTION_GLAIVE_BRAND,
-        MOD_BASTION_NOVA_BRAND,
-        MOD_BASTION_MOLTEN_BULWARK, MOD_BASTION_CAUTERIZE, MOD_BASTION_SMOLDERING_RETREAT, MOD_BASTION_BRANDSHIELD,
-        MOD_BASTION_INFERNAL_FORM,
+        MOD_BASTION_STOKED_AURA, MOD_BASTION_BANKED_COALS, MOD_BASTION_SEARING_SKIN, MOD_BASTION_FANNED_EMBERS,
+        MOD_BASTION_SMOLDERING_COALS,
+        MOD_BASTION_WIDE_BRAND, MOD_BASTION_SEARING_BRAND, MOD_BASTION_BRAND_OF_RUIN, MOD_BASTION_SPREADING_BRAND,
+        MOD_BASTION_AURA_BRAND,
+        MOD_BASTION_MOLTEN_BULWARK, MOD_BASTION_CAUTERIZE, MOD_BASTION_SMOLDERING_RETREAT, MOD_BASTION_BRAND_WALL,
+        MOD_BASTION_BLAZING_BASTION,
     };
 
     // The Infernal Bastion's tuning (tools/sim/runes/infernal_bastion.py). While Immolation Aura burns, each melee
@@ -2771,36 +2792,38 @@ namespace
     // spends every Ember: it brands its target and one more enemy within 8 yards for every 2 Embers. A branded enemy
     // deals the Hero 30% less damage (on top of Fiery Brand's own 40% on its target) and burns for 4% of attack power
     // an Ember spent each second for 10 sec; dying, its brand leaps to the nearest unbranded enemy within 10 yards
-    // with the time it had left. No Embers: Fiery Brand as it is. Shear on a branded enemy stokes one even without
-    // Immolation Aura, a parry in Demon Spikes two, Torment two (once every 8 sec); Sigil of Chains brands what it
-    // pulls for 4 sec at the Embers held, none spent. Shares before rune power (the burns twice, the shield and the
-    // heal 3 times).
-    constexpr uint8 BASTION_EMBERS_MOST = 10, BASTION_EMBERS_PER_BRAND = 2, BASTION_SPIKES_PARRY = 2;
-    constexpr uint8 BASTION_TORMENT_EMBERS = 2;
-    constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000, BASTION_CHAINED_MS = 4000;
-    constexpr uint32 BASTION_TORMENT_EVERY_MS = 8000;
+    // with the time it had left. No Embers: Fiery Brand as it is. A melee attack a branded enemy lands on the Hero
+    // stokes one even without Immolation Aura; casting Immolation Aura one for each enemy within 8 yards (3 at most).
+    // Shares before rune power (the burns twice, the shield and the heal 3 times).
+    constexpr uint8 BASTION_EMBERS_MOST = 10, BASTION_EMBERS_PER_BRAND = 2, BASTION_AURA_EMBERS_MOST = 3;
+    constexpr uint8 BASTION_BRANDS_SHOWN = 20;
+    constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000;
     constexpr float BASTION_EMBER_LESS = 0.02f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_AP = 0.04f;
-    constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f;
+    constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f, BASTION_AURA_REACH = 8.0f;
     // Its options. Kindling: Stoked Aura (Immolation Aura 3 sec longer), Banked Coals (13 Embers), Searing Skin (an
-    // Ember burns the enemy that gave it for 6% of attack power), Spiked Embers (Demon Spikes stokes 3 as it rises),
-    // Felblade Kindling (Felblade 2). Brand: Wide Brand (one more enemy an Ember), Searing Brand (the burns 50%
-    // more), Brand of Ruin (branded enemies take 10% more of the Hero's damage), Glaive Brand (Throw Glaive brands
-    // each enemy it hits for 3 sec at the Embers held, none spent), Nova Brand (Chaos Nova each enemy it stuns, 6
-    // sec). Bastion: Molten Bulwark (a shield of 2% of maximum health an Ember spent, 8 sec), Cauterize (a heal of
-    // 1.5% an Ember spent), Smoldering Retreat (5 of those spent kept), Brandshield (Soul Barrier 20% more for each
-    // branded enemy within 10 yards), Infernal Form (in Fel Metamorphosis 20 Embers, 2.5% less damage taken each).
-    constexpr uint8 BASTION_BANKED_MOST = 13, BASTION_FORM_MOST = 20, BASTION_SPIKED_EMBERS = 3;
-    constexpr uint8 BASTION_FELBLADE_EMBERS = 2, BASTION_RETREAT_KEPT = 5;
+    // Ember burns the enemy that gave it for 6% of attack power), Fanned Embers (in Immolation Aura a dodge or parry
+    // 2), Smoldering Coals (the Embers 30 sec; Immolation Aura's last burn 1 for each enemy it burns, 3 at most).
+    // Brand: Wide Brand (one more enemy an Ember), Searing Brand (the burns 50% more), Brand of Ruin (branded enemies
+    // take 10% more of the Hero's damage), Spreading Brand (every 3 sec each brand spreads to one unbranded enemy
+    // within 5 yards of its enemy, 3 sec at its Embers), Aura Brand (Immolation Aura's cast brands each enemy within 8
+    // yards for 4 sec at the Embers held, none spent). Bastion: Molten Bulwark (a shield of 2% of maximum health an
+    // Ember spent, 8 sec), Cauterize (a heal of 1.5% an Ember spent), Smoldering Retreat (5 of those spent kept),
+    // Brand Wall (3% less damage taken for each branded enemy within 10 yards, 12% at most), Blazing Bastion (in
+    // Immolation Aura 15 Embers, 2.5% less damage taken each).
+    constexpr uint8 BASTION_BANKED_MOST = 13, BASTION_BLAZING_MOST = 15, BASTION_FANNED_EMBERS = 2;
+    constexpr uint8 BASTION_RETREAT_KEPT = 5;
     constexpr int32 BASTION_STOKED_MS = 3000;
-    constexpr uint32 BASTION_GLAIVE_MS = 3000, BASTION_NOVA_MS = 6000;
+    constexpr uint32 BASTION_COALS_EMBER_MS = 30000, BASTION_SPREAD_EVERY_MS = 3000, BASTION_SPREAD_MS = 3000;
+    constexpr uint32 BASTION_AURA_BRAND_MS = 4000;
     constexpr float BASTION_SEARING_SKIN_AP = 0.06f, BASTION_SEARING_BRAND = 1.5f, BASTION_RUIN_MORE = 1.1f;
-    constexpr float BASTION_BULWARK_PCT = 2.0f, BASTION_CAUTERIZE_PCT = 1.5f, BASTION_BRANDSHIELD_PER = 0.2f;
-    constexpr float BASTION_BRANDSHIELD_REACH = 10.0f, BASTION_FORM_LESS = 0.025f;
+    constexpr float BASTION_BULWARK_PCT = 2.0f, BASTION_CAUTERIZE_PCT = 1.5f, BASTION_WALL_PER = 0.03f;
+    constexpr float BASTION_WALL_MOST = 0.12f, BASTION_WALL_REACH = 10.0f, BASTION_BLAZING_LESS = 0.025f;
+    constexpr float BASTION_SPREAD_REACH = 5.0f;
 
     // The Thousand Whispers's modifiers: slot (0 Whispers, 1 Tide, 2 Madness) x 5 + choice.
     enum WhisperModifier : uint8
     {
-        MOD_RESTLESS_WHISPERS, MOD_VAMPIRIC_WHISPERS, MOD_PLAGUE_WHISPERS, MOD_SEARING_WHISPERS, MOD_INSIDIOUS_WHISPERS,
+        MOD_RESTLESS_WHISPERS, MOD_ECHOING_PAIN, MOD_DEEP_FLAY, MOD_SEARING_WHISPERS, MOD_INSIDIOUS_WHISPERS,
         MOD_CRASHING_TIDE, MOD_RISING_TIDE, MOD_TIDE_OF_PAIN, MOD_UNDERTOW, MOD_WIDE_TIDE,
         MOD_CONTAGION, MOD_LINGERING_MADNESS, MOD_SHADOWY_APPARITIONS, MOD_DEATHLY_SILENCE, MOD_ECHOING_MADNESS,
     };
@@ -2816,17 +2839,18 @@ namespace
     constexpr float WHISPER_STEP = 0.03f, BREAK_POWER = 1.25f, SHATTER_SPLASH = 0.1f, BREAK_RANGE = 10.0f;
     constexpr float TIDE_PER_WHISPER = 0.06f, TIDE_CENTER = 2.0f, TIDE_RANGE = 10.0f, FINAL_PER_WHISPER = 0.35f;
     constexpr int32 BROKEN_MIND_MS = 12000;
-    // Its options: Restless Whispers (Break at 15, Shatter 20% more), Vampiric Whispers (a Vampiric Touch tick one
-    // to every enemy within 10 yards of its enemy), Plague Whispers (a Devouring Plague tick 2, its ticks 25% more),
-    // Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper there), Insidious
-    // Whispers (4% a Whisper); Crashing Tide (30% more), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at
-    // most), Tide of Pain (renews their Shadow Word: Pain on each, 2 more Whispers), Undertow (struck: 10% more of the
-    // Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (5 leap, 15 yards), Lingering Madness (40% of
-    // a Break's hits again over 6 sec), Shadowy Apparitions (a Break looses 3, 30% of spell power each), Deathly
-    // Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the Shatter again, 30%).
-    constexpr uint8 RESTLESS_MOST = 15, PLAGUE_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 5;
+    // Its options: Restless Whispers (Break at 15, Shatter 20% more), Echoing Pain (a Shadow Word: Pain tick one more
+    // on another enemy within 10 yards of its enemy, one without the Hero's Shadow Word: Pain first), Deep Flay (a Mind
+    // Flay tick 2, 15% more), Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper
+    // there), Insidious Whispers (4% a Whisper); Crashing Tide (30% more), Rising Tide (0.5 sec off Mind Blast an enemy
+    // struck, 2.5 at most), Tide of Pain (renews their Shadow Word: Pain on each, 2 more Whispers), Undertow (struck:
+    // 10% more of the Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (5 leap, 15 yards), Lingering
+    // Madness (40% of a Break's hits again over 6 sec), Shadowy Apparitions (a Break looses 3, 30% of spell power
+    // each), Deathly Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the
+    // Shatter again, 30%).
+    constexpr uint8 RESTLESS_MOST = 15, DEEP_FLAY_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 5;
     constexpr uint8 APPARITIONS = 3;
-    constexpr float RESTLESS_SHATTER = 1.2f, INSIDIOUS_STEP = 0.04f, PLAGUE_MORE = 1.25f, SEARING_HALF = 0.5f;
+    constexpr float RESTLESS_SHATTER = 1.2f, INSIDIOUS_STEP = 0.04f, DEEP_FLAY_MORE = 1.15f, SEARING_HALF = 0.5f;
     constexpr float CRASHING_TIDE = 1.3f, UNDERTOW_MORE = 1.1f, WIDE_TIDE_RANGE = 20.0f, CONTAGION_RANGE = 15.0f;
     constexpr float LINGERING_MADNESS_SHARE = 0.4f, APPARITION_POWER = 0.3f, APPARITION_RANGE = 20.0f;
     constexpr float DEATHLY_SILENCE = 1.5f, ECHOING_MADNESS_SHARE = 0.3f;
@@ -2837,9 +2861,9 @@ namespace
     // The Seraphic Form's modifiers: slot (0 Radiance, 1 Wings, 2 Flare) x 5 + choice.
     enum SeraphModifier : uint8
     {
-        MOD_SEARING_HALO, MOD_CIRCLE_OF_RADIANCE, MOD_VERDANT_RADIANCE, MOD_MENDING_FEATHERS, MOD_SWIFT_ASCENT,
-        MOD_WIDE_WINGS, MOD_ANCESTRAL_SERAPH, MOD_RENEWING_BLESSING, MOD_VERDANT_WINGS, MOD_RADIANT_PRESENCE,
-        MOD_BLINDING_FLARE, MOD_ASCENSION, MOD_GUARDIAN_FLARE, MOD_REJUVENATING_FLARE, MOD_PRAYER_OF_LIGHT,
+        MOD_SEARING_HALO, MOD_RADIANT_SURGE, MOD_SERAPH_AFTERGLOW, MOD_GATHERING_FEATHERS, MOD_ASCENDING_LIGHT,
+        MOD_WIDE_WINGS, MOD_GUARDIANS_GRACE, MOD_BLESSED_ECHO, MOD_SHELTERING_WINGS, MOD_RADIANT_PRESENCE,
+        MOD_BLINDING_FLARE, MOD_ASCENSION, MOD_GUARDIAN_FLARE, MOD_LINGERING_FLARE, MOD_RADIANT_CASCADE,
     };
 
     // The Seraphic Form's tuning (66_SeraphicForm.md, the user's five effects as written, and the loop). The form: the
@@ -2858,21 +2882,26 @@ namespace
     constexpr uint8 RADIANCE_MOST = 5;
     constexpr std::size_t WINGS_ALLIES = 3, FLARE_ALLIES = 5;
     constexpr uint32 PRESENCE_EVERY_MS = 5000;
-    // Its options: Searing Halo (heals 5% more crit), Circle of Radiance (Circle of Healing 20% more, a crit 2),
-    // Verdant Radiance (Rejuvenation's ticks can crit, half a Radiance each), Mending Feathers (Prayer of Mending's
-    // every heal a Radiance), Swift Ascent (Swiftmend always crits, and gives 2); Wide Wings (always, 4 allies),
-    // Ancestral Seraph (the Blessing their Ancestral Awakening's share more), Renewing Blessing (40%: their Renew on
-    // the Blessing's ally without it), Verdant Wings (35% on allies with their Rejuvenation), Radiant Presence (every 3
-    // sec, can crit, half a Radiance a crit); Blinding Flare (40% more), Ascension (50% more crit), Guardian Flare
-    // (every ally it heals takes 40% more of their healing for 10 sec, 10 sec off Guardian Seraph), Rejuvenating Flare
-    // (a 9 sec Rejuvenation on each ally it heals without one), Prayer of Light (Prayer of Healing spends them as a
-    // Flare 25% stronger).
-    constexpr float CIRCLE_OF_RADIANCE = 1.2f, VERDANT_RADIANCE = 0.5f, VERDANT_WINGS_SHARE = 0.35f * RUNE_THIRD;
-    constexpr float RENEWING_BLESSING_CHANCE = 40.0f, RADIANT_PRESENCE = 0.5f, BLINDING_FLARE = 1.4f;
-    constexpr float ASCENSION_CRIT = 50.0f, GUARDIAN_FLARE_MORE = 1.4f, PRAYER_OF_LIGHT = 1.25f;
+    // Its options: Searing Halo (heals 5% more crit), Radiant Surge (a crit on an ally below 50% health 2), Afterglow
+    // (each crit 20% of it again over 6 sec, its ticks critical at the Hero's Holy crit chance, half a Radiance a
+    // crit), Gathering Feathers (a Radiance every 3 allies the Wings heal), Ascending Light (every 8 sec in combat the
+    // next heal critical, and 2); Wide Wings (always, 4 allies), Guardian's Grace (the Blessing 40% of it; an ally
+    // below 35% health also shielded for 30% of the Blessing, 6 sec), Blessed Echo (the Blessing 40% of its heal again
+    // over 6 sec), Sheltering Wings (30% on allies below 50% health), Radiant Presence (every 3 sec, can crit, half a
+    // Radiance a crit); Blinding Flare (40% more), Ascension (50% more crit), Guardian Flare (every ally it heals takes
+    // 40% more of their healing for 10 sec, 10 sec off Guardian Seraph), Lingering Flare (each ally it heals 30% of it
+    // again over 9 sec), Radiant Cascade (a Radiance back for each ally it heals below 50% health).
+    constexpr float RADIANT_SURGE_BELOW_PCT = 50.0f, SERAPH_AFTERGLOW_SHARE = 0.2f * RUNE_THIRD;
+    constexpr float AFTERGLOW_RADIANCE = 0.5f;
+    constexpr float FEATHERS_PER_ALLY = 1.0f / 3.0f, SERAPH_GRACE_SHARE = 0.40f * RUNE_THIRD, GRACE_BELOW_PCT = 35.0f;
+    constexpr float GRACE_SHIELD = 0.3f, BLESSED_ECHO_SHARE = 0.4f, SHELTERING_WINGS_SHARE = 0.30f * RUNE_THIRD;
+    constexpr float SHELTERING_BELOW_PCT = 50.0f, RADIANT_PRESENCE = 0.5f, BLINDING_FLARE = 1.4f;
+    constexpr float ASCENSION_CRIT = 50.0f, GUARDIAN_FLARE_MORE = 1.4f, LINGERING_FLARE_SHARE = 0.3f;
+    constexpr float CASCADE_BELOW_PCT = 50.0f, ASCENDING_RADIANCE = 2.0f;
     constexpr std::size_t WIDE_WINGS_ALLIES = 4;
-    constexpr uint32 RADIANT_PRESENCE_EVERY_MS = 3000;
-    constexpr int32 GUARDIAN_FLARE_MS = 10000, GUARDIAN_FLARE_SOONER_MS = 10000, REJUVENATING_FLARE_MS = 9000;
+    constexpr uint32 RADIANT_PRESENCE_EVERY_MS = 3000, ASCENDING_EVERY_MS = 8000;
+    constexpr int32 GUARDIAN_FLARE_MS = 10000, GUARDIAN_FLARE_SOONER_MS = 10000, LINGERING_FLARE_MS = 9000;
+    constexpr int32 SERAPH_AFTERGLOW_MS = 6000, BLESSED_ECHO_MS = 6000;
     constexpr uint32 TREE_OF_LIFE_DISPLAY = 864;    // SpellShapeshiftForm.dbc: Tree of Life Form's model
 
     // The Magma Heart's modifiers: slot (0 Overload, 1 Eruption, 2 Pool) x 5 + choice.
@@ -4687,10 +4716,9 @@ namespace
             {
                 case MOD_VERDICT_FERVENT: case MOD_VERDICT_CRUSADER: return { { SPELL_CRUSADER_STRIKE } };
                 case MOD_VERDICT_EXORCIST_ZEAL: case MOD_VERDICT_EXORCIST: return { { SPELL_EXORCISM } };
-                case MOD_VERDICT_CADENCE: return { { SPELL_SEAL_OF_RIGHTEOUSNESS } };
-                case MOD_VERDICT_STORM: return { { SPELL_DIVINE_STORM } };
-                case MOD_VERDICT_CONSECRATED: return { { SPELL_CONSECRATION } };
-                case MOD_VERDICT_WRATHFUL: return { { SPELL_AVENGING_WRATH } };
+                case MOD_VERDICT_HAMMERS_FERVOR: case MOD_VERDICT_HAMMERS_SENTENCE:
+                    return { { SPELL_HAMMER_OF_WRATH } };
+                case MOD_VERDICT_STORM: case MOD_VERDICT_STORM_VERDICT: return { { SPELL_DIVINE_STORM } };
                 default: return {};
             }
         if (rune == RUNE_RISING_DRAGON)
@@ -4702,7 +4730,6 @@ namespace
                 case MOD_DRAGON_FISTS: return { { SPELL_FISTS_OF_FURY } };
                 case MOD_DRAGON_CRANE_FLOW: case MOD_DRAGON_COMBO: return { { SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_SERPENTS_WAKE: return { { SPELL_WHIRLING_DRAGON_PUNCH } };
-                case MOD_DRAGON_STORM: return { { SPELL_STORM_EARTH_AND_FIRE } };
                 default: return {};
             }
         if (rune == RUNE_VENOMWEAVER)
@@ -4729,67 +4756,31 @@ namespace
         if (rune == RUNE_SWORN_AEGIS)
             switch (modifier)
             {
-                case MOD_CONSECRATED_BURDEN: return { { SPELL_CONSECRATION } };
-                case MOD_JUDGED_BURDEN:
-                    return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
-                case MOD_RIGHTEOUS_ECHO: return { { SPELL_HAMMER_OF_THE_RIGHTEOUS } };
-                case MOD_HAND_OF_THE_SWORN: return { { SPELL_HAND_OF_SACRIFICE } };
-                case MOD_DIVINE_GUARDIAN: return { { SPELL_DIVINE_PROTECTION } };
-                case MOD_RIGHTEOUS_INTERCESSION: return { { SPELL_RIGHTEOUS_DEFENSE } };
                 case MOD_SANCTIFIED_OATH: return { { SPELL_BLESSING_OF_SANCTUARY } };
                 default: return {};
             }
         if (rune == RUNE_ASHEN_PYRE)
             switch (modifier)
             {
-                case MOD_SEARING_KINDLING: return { { TankRunes::SPELL_SEARING_PAIN } };
-                case MOD_DOOM_KINDLING: return { { SPELL_CURSE_OF_DOOM } };
                 case MOD_CHAOS_COLLAPSE: return { { SPELL_CHAOS_BOLT } };
                 case MOD_SOUL_ASH: return { { SPELL_SOUL_FIRE } };
                 case MOD_RAIN_OF_ASH: return { { SPELL_RAIN_OF_FIRE } };
-                default: return {};
-            }
-        if (rune == RUNE_SILVER_AEGIS)
-            switch (modifier)
-            {
-                case MOD_RENEWED_WARD: return { { SPELL_RENEW } };
-                case MOD_BINDING_WARD: return { { SPELL_BINDING_HEAL } };
-                case MOD_MENDING_WARD: case MOD_MENDING_VIGIL: return { { SPELL_PRAYER_OF_MENDING } };
-                case MOD_SUPPRESSING_VIGIL: return { { SPELL_PAIN_SUPPRESSION } };
-                case MOD_GREATER_AEGIS: return { { SPELL_GREATER_HEAL } };
-                case MOD_PRAYER_OF_SHIELDING: return { { SPELL_PRAYER_OF_HEALING } };
                 default: return {};
             }
         if (rune == RUNE_SOUL_RELIQUARY)
             switch (modifier)
             {
                 case MOD_SEARING_HARVEST: return { { SPELL_IMMOLATION_AURA } };
-                case MOD_CHAINED_SOULS: return { { SPELL_SIGIL_OF_CHAINS } };
-                case MOD_BRANDED_HARVEST: return { { SPELL_FIERY_BRAND } };
-                case MOD_GLAIVE_HARVEST: return { { SPELL_THROW_GLAIVE } };
-                case MOD_DEMONIC_RELIQUARY: return { { SPELL_METAMORPHOSIS_DH } };
-                case MOD_BLURRED_RELIQUARY: return { { SPELL_BLUR } };
+                case MOD_REKINDLED_SOULS: return { { SPELL_SPIRIT_BOMB } };
+                case MOD_THORNED_HARVEST: return { { SPELL_DEMON_SPIKES } };
                 case MOD_VOLATILE_SOULS: return { { SPELL_SPIRIT_BOMB } };
                 case MOD_BULWARK_OF_SOULS: return { { SPELL_SOUL_BARRIER } };
                 case MOD_SPIKED_FEAST: return { { SPELL_DEMON_SPIKES } };
                 default: return {};
             }
-        if (rune == RUNE_INFERNAL_BASTION)
-            switch (modifier)
-            {
-                case MOD_BASTION_SPIKED_EMBERS: return { { SPELL_DEMON_SPIKES } };
-                case MOD_BASTION_FELBLADE_KINDLING: return { { SPELL_FELBLADE } };
-                case MOD_BASTION_GLAIVE_BRAND: return { { SPELL_THROW_GLAIVE } };
-                case MOD_BASTION_NOVA_BRAND: return { { SPELL_CHAOS_NOVA } };
-                case MOD_BASTION_BRANDSHIELD: return { { SPELL_SOUL_BARRIER } };
-                case MOD_BASTION_INFERNAL_FORM: return { { SPELL_METAMORPHOSIS_DH } };
-                default: return {};
-            }
         if (rune == RUNE_THOUSAND_WHISPERS)
             switch (modifier)
             {
-                case MOD_VAMPIRIC_WHISPERS: return { { SPELL_VAMPIRIC_TOUCH } };
-                case MOD_PLAGUE_WHISPERS: return { { SPELL_DEVOURING_PLAGUE } };
                 case MOD_SEARING_WHISPERS: return { { SPELL_MIND_SEAR } };
                 case MOD_DEATHLY_SILENCE: return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
@@ -4800,19 +4791,6 @@ namespace
                 case MOD_KNIGHT_VAMPIRIC: return { { SPELL_VAMPIRIC_TOUCH } };
                 case MOD_KNIGHT_DEVOURING: case MOD_KNIGHT_PLAGUE: return { { SPELL_DEVOURING_PLAGUE } };
                 case MOD_KNIGHT_DEATHS_REND: return { { SPELL_SHADOW_WORD_DEATH } };
-                default: return {};
-            }
-        if (rune == RUNE_SERAPHIC_FORM)
-            switch (modifier)
-            {
-                case MOD_CIRCLE_OF_RADIANCE: return { { SPELL_CIRCLE_OF_HEALING } };
-                case MOD_VERDANT_RADIANCE: case MOD_VERDANT_WINGS: case MOD_REJUVENATING_FLARE:
-                    return { { SPELL_REJUVENATION } };
-                case MOD_MENDING_FEATHERS: return { { SPELL_PRAYER_OF_MENDING } };
-                case MOD_SWIFT_ASCENT: return { { SPELL_SWIFTMEND } };
-                case MOD_ANCESTRAL_SERAPH: return { { SPELL_ANCESTRAL_AWAKENING } };
-                case MOD_RENEWING_BLESSING: return { { SPELL_RENEW } };
-                case MOD_PRAYER_OF_LIGHT: return { { SPELL_PRAYER_OF_HEALING } };
                 default: return {};
             }
         if (rune == RUNE_MAGMA_HEART)
@@ -5429,9 +5407,11 @@ namespace
         uint8 GlaiveCharges = 0;
         bool GlaiveRecalling = false;
         uint32 GlaiveEyeAt = 0, GlaiveDanceAt = 0, GlaiveBarrageAt = 0, GlaiveSearAt = 0, GlaiveBlurUntil = 0;
-        // The Final Verdict: Righteous Cadence's seal hits; the Verdict's own seal strikes (not counted).
-        uint8 VerdictSeals = 0;
-        bool VerdictSealing = false;
+        // The Final Verdict: Storm Verdict's enemies the Hero's Divine Storm hit (game ms); Hammer's Sentence's
+        // enemy and its end (game ms).
+        std::unordered_map<ObjectGuid, uint32> VerdictStormed;
+        ObjectGuid VerdictHammerTarget;
+        uint32 VerdictHammerUntil = 0;
         // The Rising Dragon: the last Windwalker strike (a first rank); Serpent's Wake's spin (game ms).
         uint32 DragonLast = 0, SerpentUntil = 0;
         // The Spirit Triad: Dragon's Summons' and Crane's Call's last (game ms); a Spinning Crane Kick under Triad
@@ -5441,46 +5421,49 @@ namespace
         // The Void Knight: its Vampiric Touch's and Devouring Plague's ticks (Vampiric Edge's, Devouring Edge's count).
         uint8 KnightTouchTicks = 0, KnightPlagueTicks = 0;
 
-        // The Sworn Aegis: the Burden held (health), the Sworn ally, the Oath's check, Consecrated Burden's tick.
+        // The Sworn Aegis: the Burden held (health), what each party member sent through the Oath since the last
+        // Avenger's Shield (the Sworn ally), Vow of Shelter's start for each ally (game ms), the Oath's check, Many
+        // Hands' tick, Renewed Aegis' last (game ms).
         float Burden = 0.0f;
-        ObjectGuid SwornAlly;
-        uint32 OathTimer = 0, ConsecratedAt = 0;
-        float ConsecratedGained = 0.0f;
+        std::unordered_map<ObjectGuid, float> OathSent;
+        std::unordered_map<ObjectGuid, uint32> ShelterAt;
+        uint32 OathTimer = 0, ManyHandsTimer = 0, RenewedAt = 0;
         // The Ashen Pyre: its host, its Cinders, the burn and Rain of Ash (game ms).
         ObjectGuid PyreHost;
         uint8 Cinders = 0;
         uint32 PyreBurnTimer = 0, AshUntil = 0, AshTimer = 0, AshMap = 0;
         Position AshAt;
         // The Silver Aegis: the Vigils (a half kept), each Warded ally's Ward (its worth in Vigils, its size as laid,
-        // half given), Prayer of Mending's jumps since its cast.
+        // half given, a Nova's, passed on: Passing Ward's), the last Power Word: Shield that filled the Vigils (game
+        // ms).
         float Vigils = 0.0f;
         struct SilverWard
         {
             float Worth = 1.0f, Size = 0.0f;
-            bool HalfGiven = false;
+            bool HalfGiven = false, Nova = false, Passed = false;
         };
         std::map<ObjectGuid, SilverWard> Wards;
-        uint8 MendingJumps = 0;
-        // The Soul Reliquary: the fragments' times (oldest first), Branded Harvest's last on each enemy, Immolation
-        // Aura's pulse that shatters (its kind, its moment: game ms).
+        uint32 LastStandAt = 0;
+        // The Soul Reliquary: the fragments' times (oldest first), Soul Shroud's last, Immolation Aura's pulse that
+        // shatters (its kind, its moment: game ms).
         std::deque<uint32> Fragments;
-        std::map<ObjectGuid, uint32> BrandedAt;
+        uint32 ShroudAt = 0;
         uint8 PulseKind = 0;
         uint32 PulseAt = 0;
-        // The Infernal Bastion: the Embers and the newest one's moment, Torment's last ones (game ms); each branded
-        // enemy's brand (the Embers it burns with, its end, its map).
+        // The Infernal Bastion: the Embers and the newest one's moment, Spreading Brand's last spread (game ms); each
+        // branded enemy's brand (the Embers it burns with, its end, its map).
         uint8 Embers = 0;
-        uint32 EmberAt = 0, TormentEmberAt = 0;
+        uint32 EmberAt = 0, SpreadAt = 0;
         struct InfernalBrand
         {
             uint8 Embers = 0;
             uint32 Until = 0, Map = 0;
         };
         std::map<ObjectGuid, InfernalBrand> Brands;
-        // The Seraphic Form: the Radiance (fractions kept), Divine Presence's timer, the look (0 wings, 1 tree, 2
-        // none), Prayer of Mending's jumps.
+        // The Seraphic Form: the Radiance (fractions kept), Divine Presence's and Ascending Light's timers, the look
+        // (0 wings, 1 tree, 2 none).
         float Radiance = 0.0f;
-        uint32 PresenceTimer = 0;
+        uint32 PresenceTimer = 0, AscendTimer = 0;
         uint8 SeraphLook = 0;
         // The Magma Heart: the Lava Pool (its spot, map, end, second, seconds burnt), Smoldering Core's and Kindled
         // Heart's last Magma (game ms; the Magma itself is its buff's stacks).
@@ -11529,33 +11512,57 @@ namespace
         SetHeroStacks(player, player, SPELL_BURDEN, std::min<uint32>(stacks, 100));
     }
 
-    // The Hero's Hand of Sacrifice still on the Sworn ally.
-    bool SacrificeHeld(Player* player)
-    {
-        State& state = StateOf(player);
-        Unit* ally = state.SwornAlly ? ObjectAccessor::GetUnit(*player, state.SwornAlly) : nullptr;
-        return ally && ally->GetAura(SPELL_HAND_OF_SACRIFICE, player->GetGUID());
-    }
-
-    // Burden gathered (health): twice as fast in Divine Protection (three times with Divine Guardian), 50% more while
-    // Hand of the Sworn's Hand of Sacrifice lasts; never past the Hero's maximum health.
+    // Burden gathered (health): never past the Hero's maximum health.
     void GatherBurden(Player* player, float amount)
     {
         if (amount <= 0.0f || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
             return;
-        if (player->HasAura(SPELL_DIVINE_PROTECTION))
-            amount *= HasSwornMarker(player, MOD_DIVINE_GUARDIAN) ? GUARDIAN_GATHER : PROTECTION_GATHER;
-        if (HasSwornMarker(player, MOD_HAND_OF_THE_SWORN) && SacrificeHeld(player))
-            amount *= SWORN_HAND_GATHER;
         State& state = StateOf(player);
         state.Burden = std::min(float(player->GetMaxHealth()), state.Burden + amount);
         ShowBurden(player);
     }
 
-    // The Oath on each party member within 30 yards while the Hero's Holy Shield holds (10%, Heavy Oath 15%), off
-    // everyone else; checked every second (the aura lasts 3).
+    // Many Hands, every 2 sec: each enemy attacking the Hero other than their target, 0.5% of maximum health (2% at
+    // most a tick).
+    void ManyHandsTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        state.ManyHandsTimer += diff;
+        if (state.ManyHandsTimer < MANY_HANDS_MS)
+            return;
+        state.ManyHandsTimer = 0;
+        if (!HasSwornMarker(player, MOD_MANY_HANDS) || !player->IsAlive())
+            return;
+        float pct = 0.0f;
+        for (Unit* attacker : player->getAttackers())
+            if (attacker->GetGUID() != player->GetTarget() && attacker->IsAlive())
+                pct = std::min(MANY_HANDS_MOST_PCT, pct + MANY_HANDS_PCT);
+        GatherBurden(player, PctOfHealth(player, pct));
+    }
+
+    // Vow of Shelter: the party member in its 6 sec (opened when they fell below 35% health, once every 30 sec each).
+    bool Sheltered(Player* player, Player* member)
+    {
+        if (!HasSwornMarker(player, MOD_VOW_OF_SHELTER))
+            return false;
+        State& state = StateOf(player);
+        auto at = state.ShelterAt.find(member->GetGUID());
+        if (at != state.ShelterAt.end() && !Ready(at->second, VOW_SHELTER_MS))
+            return true;
+        if (!member->IsAlive() || member->GetHealthPct() >= VOW_BELOW_PCT
+            || (at != state.ShelterAt.end() && !Ready(at->second, VOW_EVERY_MS)))
+            return false;
+        state.ShelterAt[member->GetGUID()] = Now();
+        Trace(player, "Vow of Shelter");
+        return true;
+    }
+
+    // The Oath on each party member within 30 yards while the Hero's Holy Shield holds (10%, Heavy Oath 15%; Vow of
+    // Shelter's ally 30%, Holy Shield or not), off everyone else; checked every second (the aura lasts 3). Many
+    // Hands' tick.
     void OathTick(Player* player, uint32 diff)
     {
+        ManyHandsTick(player, diff);
         State& state = StateOf(player);
         state.OathTimer += diff;
         if (state.OathTimer < OATH_CHECK_MS)
@@ -11565,19 +11572,22 @@ namespace
         if (!group)
             return;
         bool holding = player->IsAlive() && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD);
-        int32 pct = int32(HasSwornMarker(player, MOD_HEAVY_OATH) ? HEAVY_OATH_PCT : OATH_PCT);
+        int32 usual = int32(HasSwornMarker(player, MOD_HEAVY_OATH) ? HEAVY_OATH_PCT : OATH_PCT);
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
             if (!member || member == player || !member->IsInMap(player))
                 continue;
             Aura* oath = member->GetAura(SPELL_OATH, player->GetGUID());
-            if (!holding || !member->IsAlive() || !member->IsWithinDistInMap(player, OATH_RANGE))
+            bool near = player->IsAlive() && member->IsAlive() && member->IsWithinDistInMap(player, OATH_RANGE);
+            bool sheltered = near && Sheltered(player, member);
+            if (!near || (!holding && !sheltered))
             {
                 if (oath)
                     oath->Remove();
                 continue;
             }
+            int32 pct = sheltered ? int32(VOW_OATH_PCT) : usual;
             if (oath)
             {
                 if (AuraEffect* effect = oath->GetEffect(EFFECT_0); effect && effect->GetAmount() != pct)
@@ -11589,10 +11599,28 @@ namespace
         }
     }
 
-    // What the Hero takes from an enemy: 25% of it from their target (Martyr's Resolve 33%), 3% from the others;
-    // Shield of Grace: a blow Holy Shield blocks, 0.5% of maximum health. The Oath's share is counted where it splits.
-    void BurdenTaken(Player* player, Unit* attacker, float taken, bool blocked)
+    // A block that spent a Holy Shield charge: 1 sec off Avenger's Shield; Renewed Aegis' 1% of maximum health (as
+    // shown, after rune power) to the Hero's own Aegis Ward while it holds, once a second.
+    void SwornBlock(Player* player)
     {
+        if (uint32 rank = KnownRank(player, SPELL_AVENGERS_SHIELD); rank && player->GetSpellCooldownDelay(rank))
+            player->ModifySpellCooldown(rank, -HOLY_SHIELD_SOONER_MS);
+        State& state = StateOf(player);
+        if (HasSwornMarker(player, MOD_RENEWED_AEGIS) && Ready(state.RenewedAt, RENEWED_MS))
+            if (AuraEffect* ward = player->GetAuraEffect(SPELL_AEGIS_WARD, EFFECT_0, player->GetGUID()))
+            {
+                state.RenewedAt = Now();
+                ward->ChangeAmount(ward->GetAmount() + int32(PctOfHealth(player, RENEWED_PCT)));
+            }
+    }
+
+    // What the Hero takes from an enemy: 25% of it from their target (Martyr's Resolve 33%), 3% from the others;
+    // Shield of Grace: a blow Holy Shield blocks, 0.5% of maximum health; a Holy Shield charge spent (shielded: the
+    // block landed with Holy Shield on, SwornBlock). The Oath's share is counted where it splits.
+    void BurdenTaken(Player* player, Unit* attacker, float taken, bool blocked, bool shielded)
+    {
+        if (shielded)
+            SwornBlock(player);
         if (Splitting(player))
             return;
         if (blocked && HasSwornMarker(player, MOD_SHIELD_OF_GRACE) && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD))
@@ -11604,8 +11632,8 @@ namespace
     }
 
     // A share of a party member's damage moving onto the Hero (the Oath, or their Hand of Sacrifice): all of it
-    // Burden (the Oath's 125% with Heavy Oath); the Oath's reaches them 35% lower with Sanctified Oath. An ally out of
-    // the Hero's party or reach keeps their damage.
+    // Burden (the Oath's 125% with Heavy Oath); the Oath's reaches them 35% lower with Sanctified Oath, and counts
+    // toward the Sworn ally. An ally out of the Hero's party or reach keeps their damage.
     void OathSplitting(Player* player, Unit* ally, uint32 spellId, uint32& split)
     {
         bool oath = spellId == SPELL_OATH;
@@ -11616,6 +11644,8 @@ namespace
             return;
         }
         float gathered = float(split);
+        if (oath)
+            StateOf(player).OathSent[ally->GetGUID()] += gathered;
         if (oath && HasSwornMarker(player, MOD_HEAVY_OATH))
             gathered *= HEAVY_OATH_GATHER;
         GatherBurden(player, gathered);
@@ -11623,9 +11653,24 @@ namespace
             oath && HasSwornMarker(player, MOD_SANCTIFIED_OATH) ? SANCTIFIED_LESS : 1.0f };
     }
 
+    // The Sworn ally: the party member who sent the Hero the most through the Oath since the last Avenger's Shield.
+    ObjectGuid SwornAlly(Player* player)
+    {
+        ObjectGuid sworn;
+        float most = 0.0f;
+        for (auto const& [guid, sent] : StateOf(player).OathSent)
+            if (sent > most)
+            {
+                most = sent;
+                sworn = guid;
+            }
+        return sworn;
+    }
+
     // Avenger's Shield's return: the Hero warded for 50% of the Burden thrown (Bulwark of Faith 7% more), each party
-    // member within 30 yards for 2.5% (Shared Aegis twice, Bulwark of Faith half, the Sworn ally twice), 15 sec
-    // (Lasting Aegis 22 and 5% more), each added to what is left of the last. The Burden is spent.
+    // member within 30 yards for 2.5% (Shared Aegis twice, Bulwark of Faith half, the Sworn ally twice, Oathbound
+    // three times and 10% less damage while it holds), 15 sec (Lasting Aegis 22 and 5% more), each added to what is
+    // left of the last. The Burden is spent, the Oath's count starts again.
     void AegisReturn(Player* player, float burden)
     {
         State& state = StateOf(player);
@@ -11641,89 +11686,31 @@ namespace
             party *= SHARED_PARTY;
         if (HasSwornMarker(player, MOD_BULWARK_OF_FAITH))
             party *= BULWARK_PARTY;
+        ObjectGuid sworn = SwornAlly(player);
+        bool oathbound = HasSwornMarker(player, MOD_OATHBOUND);
         for (Unit* ally : PartyNear(player, player, OATH_RANGE))
-            if (ally != player && party >= 1.0f)
-                AddWard(player, ally, SPELL_AEGIS_WARD,
-                    party * (ally->GetGUID() == state.SwornAlly ? SWORN_MORE : 1.0f), 0.0f, ms);
-        state.SwornAlly.Clear();
+        {
+            if (ally == player || party < 1.0f)
+                continue;
+            bool isSworn = ally->GetGUID() == sworn;
+            AddWard(player, ally, SPELL_AEGIS_WARD,
+                party * (isSworn ? (oathbound ? OATHBOUND_MORE : SWORN_MORE) : 1.0f), 0.0f, ms);
+            if (isSworn && oathbound)
+                Lasting(player, ally, SPELL_OATHBOUND, ms);
+            else
+                ally->RemoveAurasDueToSpell(SPELL_OATHBOUND, player->GetGUID());
+        }
+        state.OathSent.clear();
         state.Burden = 0.0f;
         ShowBurden(player);
     }
 
-    // Righteous Echo: Hammer of the Righteous adds 1.5% of the Hero's maximum health (before rune power) to every Aegis
-    // Ward of theirs still holding.
-    void RighteousEcho(Player* player)
+    // Holy Shield raised with the Sworn Aegis: 3% of maximum health to the Burden, 1% for each enemy attacking the
+    // Hero (3 at most).
+    void SwornRaise(Player* player)
     {
-        int32 more = int32(PctOfHealth(player, ECHO_PCT) * RUNE_SHIELD_TIMES);
-        for (Unit* ally : AlliesAround(player, 100.0f))
-            if (AuraEffect* ward = ally->GetAuraEffect(SPELL_AEGIS_WARD, EFFECT_0, player->GetGUID()))
-                ward->ChangeAmount(ward->GetAmount() + more);
-    }
-
-    // The Sworn Aegis's other abilities (cast): Hammer of the Righteous and Shield of Righteousness (3 sec off
-    // Avenger's Shield; Righteous Echo), Hand of Sacrifice (its ally Sworn; Hand of the Sworn), Righteous Defense (3%
-    // of maximum health and 1% an enemy at its ally; Righteous Intercession), Divine Protection (Divine Guardian), a
-    // Judgement (Judged Burden).
-    void SwornAbility(Player* player, Unit* target, uint32 firstRank)
-    {
-        switch (firstRank)
-        {
-            case SPELL_HAMMER_OF_THE_RIGHTEOUS:
-            case SPELL_SHIELD_OF_RIGHTEOUSNESS:
-                if (uint32 rank = KnownRank(player, SPELL_AVENGERS_SHIELD); rank && player->GetSpellCooldownDelay(rank))
-                    player->ModifySpellCooldown(rank, -AEGIS_SOONER_MS);
-                if (firstRank == SPELL_HAMMER_OF_THE_RIGHTEOUS && HasSwornMarker(player, MOD_RIGHTEOUS_ECHO))
-                    RighteousEcho(player);
-                break;
-            case SPELL_HAND_OF_SACRIFICE:
-                if (target && target != player)
-                    StateOf(player).SwornAlly = target->GetGUID();
-                if (HasSwornMarker(player, MOD_HAND_OF_THE_SWORN))
-                    CutCooldownSoon(player, SPELL_HAND_OF_SACRIFICE, HAND_SOONER_MS);
-                break;
-            case SPELL_RIGHTEOUS_DEFENSE:
-            {
-                bool intercession = HasSwornMarker(player, MOD_RIGHTEOUS_INTERCESSION);
-                std::size_t pulled = target ? std::min(target->getAttackers().size(), DEFENSE_MOST_ENEMIES) : 0;
-                GatherBurden(player, PctOfHealth(player, (intercession ? INTERCESSION_PCT : DEFENSE_PCT)
-                    + DEFENSE_PER_ENEMY_PCT * float(pulled)));
-                if (intercession)
-                    if (Unit* enemy = player->GetSelectedUnit(); Valid(player, enemy))
-                        Lasting(player, enemy, SPELL_INTERCESSION, INTERCESSION_MS);
-                break;
-            }
-            case SPELL_DIVINE_PROTECTION:
-                if (!HasSwornMarker(player, MOD_DIVINE_GUARDIAN))
-                    break;
-                CutCooldownSoon(player, SPELL_DIVINE_PROTECTION, GUARDIAN_SOONER_MS);
-                for (Unit* ally : PartyNear(player, player, OATH_RANGE))
-                    if (ally != player)
-                        Ward(player, ally, SPELL_DIVINE_GUARDIAN_WARD, PctOfHealth(player, GUARDIAN_WARD_PCT));
-                break;
-            case SPELL_JUDGEMENT_OF_LIGHT:
-            case SPELL_JUDGEMENT_OF_WISDOM:
-            case SPELL_JUDGEMENT_OF_JUSTICE:
-                if (HasSwornMarker(player, MOD_JUDGED_BURDEN))
-                    GatherBurden(player, PctOfHealth(player, JUDGED_PCT));
-                break;
-            default:
-                break;
-        }
-    }
-
-    // Consecrated Burden: each enemy a Consecration tick burns, 0.25% of maximum health, 1% at most a second.
-    void ConsecratedBurden(Player* player)
-    {
-        State& state = StateOf(player);
-        if (Ready(state.ConsecratedAt, 1000))
-        {
-            state.ConsecratedAt = Now();
-            state.ConsecratedGained = 0.0f;
-        }
-        if (state.ConsecratedGained >= CONSECRATED_MOST_PCT)
-            return;
-        state.ConsecratedGained += CONSECRATED_PCT;
-        GatherBurden(player, PctOfHealth(player, CONSECRATED_PCT));
+        std::size_t attackers = std::min(player->getAttackers().size(), RAISE_MOST_ENEMIES);
+        GatherBurden(player, PctOfHealth(player, RAISE_PCT + RAISE_PER_ENEMY_PCT * float(attackers)));
     }
 
     // ---- The Ashen Pyre ----------------------------------------------------------------------------------------
@@ -11842,7 +11829,8 @@ namespace
         ShowPyre(player, host);
     }
 
-    // The Pyre's burn every 2 sec (5% of spell power a Cinder; Doom Kindling twice under their Curse of Doom) and
+    // The Pyre's burn every 2 sec (5% of spell power a Cinder; Roaring Pyre twice at 4 or more; Fanned Flames a 20%
+    // chance of a Cinder after it) and
     // Rain of Ash's second strikes; the Pyre gone with its Immolate.
     void PyreTick(Player* player, uint32 diff)
     {
@@ -11877,10 +11865,12 @@ namespace
         if (!state.Cinders)
             return;
         float burn = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_IMMOLATE) * PYRE_BURN_POWER * float(state.Cinders);
-        if (HasPyreMarker(player, MOD_DOOM_KINDLING)
-            && host->GetAuraOfRankedSpell(SPELL_CURSE_OF_DOOM, player->GetGUID()))
-            burn *= DOOM_KINDLING;
+        if (HasPyreMarker(player, MOD_ROARING_PYRE) && state.Cinders >= ROARING_CINDERS)
+            burn *= ROARING_PYRE;
         Strike(player, host, SPELL_PYRE_BURN, burn);
+        if (HasPyreMarker(player, MOD_FANNED_FLAMES) && host->IsAlive()
+            && roll_chance_i(FANNED_FLAMES_PCT))
+            AddCinders(player, host, 1);
     }
 
     // A spell of the Hero's landing with the Ashen Pyre (its first rank). The Pyre's enemy fallen to it (its
@@ -11900,10 +11890,6 @@ namespace
             case SPELL_INCINERATE:
             case SPELL_SHADOW_BOLT:
                 AddCinders(player, target, 1);
-                break;
-            case TankRunes::SPELL_SEARING_PAIN:
-                if (HasPyreMarker(player, MOD_SEARING_KINDLING))
-                    AddCinders(player, target, SEARING_CINDERS);
                 break;
             case SPELL_CHAOS_BOLT:
                 if (HasPyreMarker(player, MOD_CHAOS_COLLAPSE))
@@ -12996,10 +12982,10 @@ namespace
     }
 
     // A Silver Ward of fresh (before rune power; Tempered Ward 40% more) on the ally, added to what is left of the
-    // last, 400% of spell power at most or fresh itself if more (a Nova or Greater Aegis spending many Vigils keeps
-    // all it lays: the cap only stops small Wards piling up), 15 sec; worth: the Vigils it gives as it breaks (the
-    // Nova's none, Echoing Vigil half: the most of what it holds).
-    void LaySilverWard(Player* player, Unit* ally, float fresh, float worth)
+    // last, 400% of spell power at most or fresh itself if more (a Nova spending many Vigils keeps all it lays: the
+    // cap only stops small Wards piling up), 15 sec; worth: the Vigils it gives as it breaks (the Nova's none, Echoing
+    // Vigil half: the most of what it holds); nova: a Nova's, passed: Passing Ward's (neither passes on).
+    void LaySilverWard(Player* player, Unit* ally, float fresh, float worth, bool nova = false, bool passed = false)
     {
         if (fresh <= 0.0f || !player->HasAura(SPELL_RUNE_SILVER_AEGIS))
             return;
@@ -13009,6 +12995,8 @@ namespace
         bool held = ally->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID()) != nullptr;
         State::SilverWard& ward = state.Wards[ally->GetGUID()];
         ward.Worth = held ? std::max(ward.Worth, worth) : worth;
+        ward.Nova = held ? ward.Nova && nova : nova;
+        ward.Passed = held ? ward.Passed && passed : passed;
         float most = std::max(SilverPower(player) * WARD_MOST, fresh);
         AddWard(player, ally, SPELL_SILVER_WARD, fresh, most, SILVER_WARD_MS);
         AuraEffect* laid = ally->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID());
@@ -13016,11 +13004,11 @@ namespace
         ward.HalfGiven = false;
     }
 
-    // A Silver Nova's Ward on each ally: 50% of spell power a Vigil spent (scale: Prayer of Shielding's 30% more;
-    // Radiant Penance 30% more, Deep Vigil 4% more a Vigil).
-    float NovaWard(Player* player, float vigils, float scale)
+    // A Silver Nova's Ward on each ally: 50% of spell power a Vigil spent (Radiant Penance 30% more, Deep Vigil 4%
+    // more a Vigil).
+    float NovaWard(Player* player, float vigils)
     {
-        float each = SilverPower(player) * NOVA_PER_VIGIL * vigils * scale;
+        float each = SilverPower(player) * NOVA_PER_VIGIL * vigils;
         if (HasSilverMarker(player, MOD_RADIANT_PENANCE))
             each *= RADIANT_PENANCE;
         if (HasSilverMarker(player, MOD_DEEP_VIGIL))
@@ -13031,37 +13019,56 @@ namespace
     // A Nova's Ward on one ally (Mending Penance: healed for 25% of it too).
     void NovaOn(Player* player, Unit* ally, float each)
     {
-        LaySilverWard(player, ally, each, HasSilverMarker(player, MOD_ECHOING_VIGIL) ? ECHOING_VIGIL : 0.0f);
+        LaySilverWard(player, ally, each, HasSilverMarker(player, MOD_ECHOING_VIGIL) ? ECHOING_VIGIL : 0.0f, true);
         if (HasSilverMarker(player, MOD_MENDING_PENANCE))
             Mend(player, ally, SPELL_MENDING_PENANCE, each * MENDING_PENANCE_SHARE);
     }
 
-    // Penance's last bolt landed: every Vigil spent in a Silver Nova on its target and the 4 allies nearest it.
+    // Penance's last bolt landed: every Vigil spent in a Silver Nova on its target and the 4 allies nearest it (Wide
+    // Nova 6; Heart of the Nova: its target's twice, 400% of spell power at most).
     void SilverNova(Player* player, Unit* target)
     {
         float vigils = SpendVigils(player);
         if (vigils <= 0.0f)
             return;
-        float each = NovaWard(player, vigils, 1.0f);
+        float each = NovaWard(player, vigils);
+        float own = HasSilverMarker(player, MOD_HEART_OF_THE_NOVA)
+            ? std::min(each * HEART_OF_THE_NOVA, SilverPower(player) * WARD_MOST) : each;
+        std::size_t most = HasSilverMarker(player, MOD_WIDE_NOVA) ? WIDE_NOVA_ALLIES : NOVA_ALLIES;
         target->CastSpell(target, SPELL_SILVER_NOVA_LOOK, true);
-        std::size_t warded = 0;
+        NovaOn(player, target, own);
+        std::size_t warded = 1;
         for (Unit* ally : PartyNear(player, target, NOVA_RANGE))
-            if (warded++ < NOVA_ALLIES)
+            if (ally != target && warded++ < most)
                 NovaOn(player, ally, each);
         Trace(player, Acore::StringFormat("Silver Nova: {:.1f} Vigils, {:.0f} each", vigils, each));
     }
 
+    // Passing Ward: a Silver Ward broken on the ally (not a Nova's, not one passed on) goes to the nearest ally within
+    // 15 yards of them without one, 40% of spell power.
+    void PassWard(Player* player, Unit* from)
+    {
+        for (Unit* ally : PartyNear(player, from, SILVER_REACH))
+            if (ally != from && !ally->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID()))
+            {
+                LaySilverWard(player, ally, SilverPower(player) * PASSING_WARD, 1.0f, false, true);
+                return;
+            }
+    }
+
     // One of the Hero's shields on the ally absorbing (left: what it holds after): breaking, a Vigil (Hallowed Ward:
-    // its ally healed for 30% of a Silver Ward's size); Steadfast Vigil, a Vigil at half too.
+    // its ally healed for 30% of a Silver Ward's size; Passing Ward); Steadfast Vigil, a Vigil at half too.
     void ShieldAbsorbed(Player* player, Unit* ally, uint32 spellId, int32 left, float size, bool& halfGiven)
     {
         float worth = 1.0f;
+        bool passes = false;
         State& state = StateOf(player);
         auto ward = state.Wards.find(ally->GetGUID());
         if (spellId == SPELL_SILVER_WARD && ward != state.Wards.end())
         {
             worth = ward->second.Worth;
             size = ward->second.Size;
+            passes = !ward->second.Nova && !ward->second.Passed;
         }
         bool& half = spellId == SPELL_SILVER_WARD && ward != state.Wards.end() ? ward->second.HalfGiven : halfGiven;
         if (HasSilverMarker(player, MOD_STEADFAST_VIGIL) && worth >= 1.0f && !half && float(left) <= size / 2.0f)
@@ -13078,56 +13085,66 @@ namespace
             Mend(player, ally, SPELL_HALLOWED_WARD, size * HALLOWED_SHARE / RUNE_HEALING_TIMES);
         if (ward != state.Wards.end())
             state.Wards.erase(ward);
+        if (passes && HasSilverMarker(player, MOD_PASSING_WARD))
+            PassWard(player, ally);
     }
 
-    // A heal or shield of the Hero's landing with the Silver Aegis (its first rank). jump: Prayer of Mending's.
+    // Shared Ward: the most injured ally within 15 yards of Power Word: Shield's target (not it) a 30% Ward.
+    void ShareWard(Player* player, Unit* target)
+    {
+        Unit* hurt = nullptr;
+        for (Unit* ally : PartyNear(player, target, SILVER_REACH))
+            if (ally != target && ally->GetHealthPct() < 100.0f
+                && (!hurt || ally->GetHealthPct() < hurt->GetHealthPct()))
+                hurt = ally;
+        if (hurt)
+            LaySilverWard(player, hurt, SilverPower(player) * SHARED_WARD, 1.0f);
+    }
+
+    // A heal or shield of the Hero's landing with the Silver Aegis (its first rank): Power Word: Shield's Ward (Layered
+    // Ward 50% more on a Warded ally; below 35% health once every 60 sec, Last Vigil below 50% once every 30, the
+    // Vigils filled and 300% more; Shared Ward), Penance on a Warded ally (the Ward 15 sec longer).
     void SilverHit(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
         float power = SilverPower(player);
-        bool weakened = target->HasAura(SPELL_WEAKENED_SOUL, player->GetGUID());
         switch (firstRank)
         {
             case SPELL_POWER_WORD_SHIELD:
-                LaySilverWard(player, target, power * WARD_PWS, 1.0f);
+            {
+                float fresh = power * WARD_PWS;
+                if (HasSilverMarker(player, MOD_LAYERED_WARD)
+                    && target->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID()))
+                    fresh *= LAYERED_WARD;
+                bool last = HasSilverMarker(player, MOD_LAST_VIGIL);
+                if (target->GetHealthPct() < (last ? LAST_VIGIL_BELOW_PCT : LAST_STAND_BELOW_PCT)
+                    && Ready(state.LastStandAt, last ? LAST_VIGIL_EVERY_MS : LAST_STAND_EVERY_MS))
+                {
+                    state.LastStandAt = Now();
+                    GainVigils(player, float(VIGIL_MOST));
+                    fresh += power * WARD_LAST_STAND;
+                }
+                LaySilverWard(player, target, fresh, 1.0f);
+                if (HasSilverMarker(player, MOD_SHARED_WARD))
+                    ShareWard(player, target);
                 break;
-            case SPELL_FLASH_HEAL:
-                if (weakened)
-                    LaySilverWard(player, target, power * WARD_FLASH, 1.0f);
-                break;
-            case SPELL_BINDING_HEAL:
-                if (weakened)
-                    LaySilverWard(player, target, power * WARD_FLASH, 1.0f);
-                if (HasSilverMarker(player, MOD_BINDING_WARD))
-                    LaySilverWard(player, target, power * BINDING_WARD, 1.0f);
-                break;
-            case SPELL_PAIN_SUPPRESSION:
-                GainVigils(player, float(VIGIL_MOST));
-                LaySilverWard(player, target, power * WARD_SUPPRESSION, 1.0f);
-                if (HasSilverMarker(player, MOD_SUPPRESSING_VIGIL))
-                    CutCooldownSoon(player, SPELL_PAIN_SUPPRESSION, SUPPRESSING_SOONER_MS);
-                break;
-            case SPELL_RENEW:
-                if (HasSilverMarker(player, MOD_RENEWED_WARD))
-                    LaySilverWard(player, target, power * RENEWED_WARD, 1.0f);
+            }
+            case SPELL_PENANCE:
                 if (Aura* ward = target->GetAura(SPELL_SILVER_WARD, player->GetGUID()))
-                    ExtendAura(ward, RENEW_KEEPS_MS, RENEW_KEEPS_MS, SILVER_WARD_MS);
-                break;
-            case SPELL_PRAYER_OF_MENDING_HEAL:
-                ++state.MendingJumps;
-                if (HasSilverMarker(player, MOD_MENDING_WARD))
-                    LaySilverWard(player, target, power * MENDING_WARD, 1.0f);
-                if (HasSilverMarker(player, MOD_MENDING_VIGIL) && state.MendingJumps <= MENDING_VIGILS)
-                    GainVigils(player, 1.0f);
-                break;
-            case SPELL_GREATER_HEAL:
-                if (HasSilverMarker(player, MOD_GREATER_AEGIS))
-                    if (float vigils = SpendVigils(player); vigils > 0.0f)
-                        LaySilverWard(player, target, power * GREATER_AEGIS_PER * vigils, 1.0f);
+                    ExtendAura(ward, PENANCE_KEEPS_MS, PENANCE_KEEPS_MS, SILVER_WARD_MS);
                 break;
             default:
                 break;
         }
+    }
+
+    // A bolt of the Hero's Penance on the ally (a tick of its channel): a 20% Ward giving no Vigils; Penitent Vigil's
+    // Vigil.
+    void SilverBolt(Player* player, Unit* ally)
+    {
+        LaySilverWard(player, ally, SilverPower(player) * WARD_BOLT, 0.0f);
+        if (HasSilverMarker(player, MOD_PENITENT_VIGIL))
+            GainVigils(player, 1.0f);
     }
 
     // ---- The Soul Reliquary ------------------------------------------------------------------------------------
@@ -13151,13 +13168,27 @@ namespace
             player->RemoveAurasDueToSpell(SPELL_SOUL_WARD);
     }
 
-    // Fragments past their 30 sec gone.
+    // Fragments past their 30 sec gone; Soul Shroud: below 30% health every one consumed into an absorb of 3% of
+    // maximum health each (before rune power), 10 sec, once every 60 sec.
     void FragmentTick(Player* player)
     {
         State& state = StateOf(player);
         std::size_t before = state.Fragments.size();
         while (!state.Fragments.empty() && Now() - state.Fragments.front() >= FRAGMENT_MS)
             state.Fragments.pop_front();
+        if (!state.Fragments.empty() && HasReliquaryMarker(player, MOD_SOUL_SHROUD) && player->IsAlive()
+            && player->GetHealthPct() < SOUL_SHROUD_BELOW_PCT && Ready(state.ShroudAt, SOUL_SHROUD_EVERY_MS))
+        {
+            state.ShroudAt = Now();
+            float eaten = float(state.Fragments.size());
+            state.Fragments.clear();
+            Ward(player, player, SPELL_SOUL_SHROUD, PctOfHealth(player, SOUL_SHROUD_PCT * eaten));
+            if (Aura* ward = player->GetAura(SPELL_SOUL_SHROUD, player->GetGUID()))
+            {
+                ward->SetMaxDuration(SOUL_SHROUD_MS);
+                ward->SetDuration(SOUL_SHROUD_MS);
+            }
+        }
         if (state.Fragments.size() != before)
             ShowFragments(player);
     }
@@ -13176,15 +13207,21 @@ namespace
         ShowFragments(player);
     }
 
+    // Full Reliquary: 8 or more fragments circling the Hero.
+    bool FullReliquary(Player* player)
+    {
+        return HasReliquaryMarker(player, MOD_FULL_RELIQUARY) && StateOf(player).Fragments.size() >= FULL_RELIQUARY_AT;
+    }
+
     // A fragment's heal (percent of maximum health, before rune power): Ripened Souls 30% more after 4 sec circling,
-    // Demonic Reliquary 35% more in Fel Metamorphosis.
-    float FragmentPct(Player* player, uint32 born)
+    // Full Reliquary 35% more (full: as the spender began).
+    float FragmentPct(Player* player, uint32 born, bool full)
     {
         float pct = FRAGMENT_PCT;
         if (HasReliquaryMarker(player, MOD_RIPENED_SOULS) && Now() - born >= RIPENED_MS)
             pct *= RIPENED_MORE;
-        if (HasReliquaryMarker(player, MOD_DEMONIC_RELIQUARY) && player->HasAura(SPELL_METAMORPHOSIS_DH))
-            pct *= DEMONIC_RELIQUARY_MORE;
+        if (full)
+            pct *= FULL_RELIQUARY_MORE;
         return pct;
     }
 
@@ -13194,9 +13231,10 @@ namespace
         State& state = StateOf(player);
         uint8 consumed = 0;
         pct = 0.0f;
+        bool full = FullReliquary(player);
         while (!state.Fragments.empty() && consumed < most)
         {
-            pct += FragmentPct(player, state.Fragments.front());
+            pct += FragmentPct(player, state.Fragments.front(), full);
             state.Fragments.pop_front();
             ++consumed;
         }
@@ -13230,6 +13268,14 @@ namespace
                 bool spiked = HasReliquaryMarker(player, MOD_SPIKED_FEAST);
                 if (ConsumeSouls(player, spiked ? SPIKED_FRAGMENTS : SPIKES_FRAGMENTS, pct))
                     Mend(player, player, SPELL_FRAGMENT_HEAL, PctOfHealth(player, pct * (spiked ? SPIKED_MORE : 1.0f)));
+                if (HasReliquaryMarker(player, MOD_THORNED_HARVEST))
+                {
+                    uint8 thorned = 0;
+                    for (Unit* attacker : player->getAttackers())
+                        if (attacker->IsAlive() && thorned < HARVEST_ENEMIES_MOST)
+                            ++thorned;
+                    ShatterSouls(player, thorned);
+                }
                 break;
             }
             case SPELL_SPIRIT_BOMB:
@@ -13238,10 +13284,16 @@ namespace
                     bool explosive = HasReliquaryMarker(player, MOD_VOLATILE_SOULS);
                     float burst = player->GetTotalAttackPowerValue(BASE_ATTACK) * float(eaten)
                         * (explosive ? VOLATILE_AP : SOUL_BURST_AP);
+                    uint8 struck = 0;
                     for (Unit* enemy : EnemiesAround(player, player, SPIRIT_BOMB_RANGE))
+                    {
                         Strike(player, enemy, SPELL_SOUL_BURST, burst);
+                        ++struck;
+                    }
                     Mend(player, player, SPELL_FRAGMENT_HEAL,
                         PctOfHealth(player, pct * (explosive ? VOLATILE_HEAL_SHARE : BOMB_HEAL_SHARE)));
+                    if (HasReliquaryMarker(player, MOD_REKINDLED_SOULS))
+                        ShatterSouls(player, std::min(struck, HARVEST_ENEMIES_MOST));
                 }
                 break;
             case SPELL_SOUL_BARRIER:
@@ -13254,34 +13306,42 @@ namespace
                         PctOfHealth(player, (bulwark ? BULWARK_OF_SOULS_PCT : BARRIER_PCT) * eaten));
                 break;
             }
-            case SPELL_BLUR:
-                if (HasReliquaryMarker(player, MOD_BLURRED_RELIQUARY))
-                    if (uint8 eaten = ConsumeSouls(player, 255, pct))
-                    {
-                        Ward(player, player, SPELL_BLURRED_RELIQUARY, PctOfHealth(player, BLURRED_PCT * eaten));
-                        if (Aura* ward = player->GetAura(SPELL_BLURRED_RELIQUARY, player->GetGUID()))
-                        {
-                            ward->SetMaxDuration(RELIQUARY_BLURRED_MS);
-                            ward->SetDuration(RELIQUARY_BLURRED_MS);
-                        }
-                    }
-                break;
-            case SPELL_SIGIL_OF_CHAINS:
-            case SPELL_SPELL_SIGIL:                         // the Spellblade's Sigil of Chains
-                if (HasReliquaryMarker(player, MOD_CHAINED_SOULS))
-                    CutCooldownSoon(player, spellId, CHAINED_SOONER_MS);
-                break;
-            case SPELL_FIERY_BRAND:
-                if (HasReliquaryMarker(player, MOD_BRANDED_HARVEST))
-                    CutCooldownSoon(player, SPELL_FIERY_BRAND, BRANDED_SOONER_MS);
-                break;
             default:
                 break;
         }
     }
 
+    // Death Harvest: each enemy the Hero's Shear or Immolation Aura last hit (the Hero, the moment: game ms).
+    std::unordered_map<ObjectGuid, std::pair<ObjectGuid, uint32>> DeathHarvestMarks;
+
+    void MarkDeathHarvest(Player* player, Unit* target)
+    {
+        if (!HasReliquaryMarker(player, MOD_DEATH_HARVEST))
+            return;
+        if (DeathHarvestMarks.size() > 1024)                // the marks of enemies that never died, dropped
+            for (auto it = DeathHarvestMarks.begin(); it != DeathHarvestMarks.end();)
+                it = Now() - it->second.second > DEATH_HARVEST_MS ? DeathHarvestMarks.erase(it) : std::next(it);
+        DeathHarvestMarks[target->GetGUID()] = { player->GetGUID(), Now() };
+    }
+
+    // An enemy died: if the Hero's Shear or Immolation Aura hit it within 3 sec, 2 fragments.
+    void DeathHarvest(Unit* unit)
+    {
+        auto it = DeathHarvestMarks.find(unit->GetGUID());
+        if (it == DeathHarvestMarks.end())
+            return;
+        auto [guid, at] = it->second;
+        DeathHarvestMarks.erase(it);
+        if (Now() - at > DEATH_HARVEST_MS)
+            return;
+        Player* player = ObjectAccessor::FindPlayer(guid);
+        if (player && player->IsInMap(unit) && player->HasAura(SPELL_RUNE_SOUL_RELIQUARY)
+            && HasReliquaryMarker(player, MOD_DEATH_HARVEST))
+            ShatterSouls(player, DEATH_HARVEST_FRAGMENTS);
+    }
+
     // An ability of the Hero's with the Soul Reliquary hitting an enemy (its spell's id): Shear, Immolation Aura's
-    // pulses, Sigil of Chains' pull, Throw Glaive.
+    // pulses (each marks Death Harvest's enemy).
     void ReliquaryHit(Player* player, Unit* target, uint32 spellId)
     {
         if (!player->IsValidAttackTarget(target))
@@ -13295,9 +13355,10 @@ namespace
                 uint8 count = 1;
                 if (HasReliquaryMarker(player, MOD_RENDING_SHEAR) && roll_chance_f(RENDING_SHEAR_CHANCE))
                     ++count;
-                if (HasReliquaryMarker(player, MOD_DEMONIC_RELIQUARY) && player->HasAura(SPELL_METAMORPHOSIS_DH))
+                if (FullReliquary(player))
                     ++count;
                 ShatterSouls(player, count);
+                MarkDeathHarvest(player, target);
                 break;
             }
             case SPELL_IMMOLATION_PULSE:
@@ -13306,30 +13367,11 @@ namespace
                     ShatterSouls(player, 1);
                 else if (state.PulseAt == Now() && state.PulseKind == 2)
                     ShatterSouls(player, aimed ? SEARING_FROM_TARGET : 1);
-                break;
-            case SPELL_SIGIL_OF_CHAINS_PULL:
-                if (HasReliquaryMarker(player, MOD_CHAINED_SOULS))
-                    ShatterSouls(player, aimed ? CHAINED_FROM_TARGET : 1);
-                break;
-            case SPELL_THROW_GLAIVE:
-                if (HasReliquaryMarker(player, MOD_GLAIVE_HARVEST))
-                    ShatterSouls(player, 1);
+                MarkDeathHarvest(player, target);
                 break;
             default:
                 break;
         }
-    }
-
-    // Branded Harvest: a hit of the Hero's on their Fiery Brand's enemy, a fragment, once a second an enemy.
-    void BrandedHit(Player* player, Unit* target)
-    {
-        if (!HasReliquaryMarker(player, MOD_BRANDED_HARVEST) || !target->HasAura(SPELL_FIERY_BRAND, player->GetGUID()))
-            return;
-        uint32& at = StateOf(player).BrandedAt[target->GetGUID()];
-        if (!Ready(at, BRANDED_EVERY_MS))
-            return;
-        at = Now();
-        ShatterSouls(player, 1);
     }
 
     // ---- The Infernal Bastion ----------------------------------------------------------------------------------
@@ -13339,29 +13381,35 @@ namespace
         return Marked(unit, SPELL_BASTION_MODIFIER_FIRST, modifier);
     }
 
-    // Infernal Form: in Fel Metamorphosis, 20 Embers and 2.5% less damage taken each.
-    bool InfernalForm(Player* player)
+    // Blazing Bastion: in Immolation Aura, 15 Embers and 2.5% less damage taken each.
+    bool BlazingBastion(Player* player)
     {
-        return HasBastionMarker(player, MOD_BASTION_INFERNAL_FORM) && player->HasAura(SPELL_METAMORPHOSIS_DH);
+        return HasBastionMarker(player, MOD_BASTION_BLAZING_BASTION) && player->HasAura(SPELL_IMMOLATION_AURA);
     }
 
-    // The most Embers the Hero holds: 10, Banked Coals 13, Infernal Form 20.
+    // The most Embers the Hero holds: 10, Banked Coals 13, Blazing Bastion 15 (the more of the two).
     uint8 BastionMost(Player* player)
     {
-        if (InfernalForm(player))
-            return BASTION_FORM_MOST;
-        return HasBastionMarker(player, MOD_BASTION_BANKED_COALS) ? BASTION_BANKED_MOST : BASTION_EMBERS_MOST;
+        uint8 most = HasBastionMarker(player, MOD_BASTION_BANKED_COALS) ? BASTION_BANKED_MOST : BASTION_EMBERS_MOST;
+        return BlazingBastion(player) ? std::max(most, BASTION_BLAZING_MOST) : most;
     }
 
-    // The Embers' buff: a stack an Ember, fading 20 sec after the newest.
+    // How long the Embers last after the newest: 20 sec, Smoldering Coals 30.
+    uint32 EmberMs(Player* player)
+    {
+        return HasBastionMarker(player, MOD_BASTION_SMOLDERING_COALS) ? BASTION_COALS_EMBER_MS : BASTION_EMBER_MS;
+    }
+
+    // The Embers' buff: a stack an Ember, fading 20 sec (Smoldering Coals 30) after the newest.
     void ShowEmbers(Player* player)
     {
         State& state = StateOf(player);
-        int32 ms = state.Embers ? int32(BASTION_EMBER_MS - std::min(BASTION_EMBER_MS, Now() - state.EmberAt)) : 0;
+        uint32 last = EmberMs(player);
+        int32 ms = state.Embers ? int32(last - std::min(last, Now() - state.EmberAt)) : 0;
         SetHeroStacks(player, player, SPELL_INFERNAL_EMBERS, state.Embers, std::max(1, ms));
     }
 
-    // count Embers stoked (up to the most; all renewed to 20 sec). Searing Skin: each burns the enemy that gave it.
+    // count Embers stoked (up to the most; all renewed). Searing Skin: each burns the enemy that gave it.
     void StokeEmbers(Player* player, uint8 count, Unit* from)
     {
         if (!count || !player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
@@ -13375,29 +13423,44 @@ namespace
                 * BASTION_SEARING_SKIN_AP * float(count) * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
     }
 
-    // A melee attack on the Hero (its hit mask): a parry in Demon Spikes two Embers; in Immolation Aura one, landed,
-    // dodged or parried.
-    uint8 BastionBlow(Player* player, uint32 hitMask)
-    {
-        if ((hitMask & PROC_HIT_PARRY) && player->HasAura(SPELL_DEMON_SPIKES))
-            return BASTION_SPIKES_PARRY;
-        uint32 counted = PROC_HIT_NORMAL | PROC_HIT_CRITICAL | PROC_HIT_DODGE | PROC_HIT_PARRY | PROC_HIT_BLOCK
-            | PROC_HIT_FULL_BLOCK | PROC_HIT_ABSORB;
-        return (hitMask & counted) && player->HasAura(SPELL_IMMOLATION_AURA) ? 1 : 0;
-    }
-
     bool Branded(Player* player, Unit* enemy)
     {
         return enemy->HasAura(SPELL_INFERNAL_BRAND, player->GetGUID());
     }
 
-    // What the attacker deals the Hero: 2% less an Ember (Infernal Form 2.5%), 30% less from a branded enemy.
+    // A melee attack by the attacker on the Hero (its hit mask): in Immolation Aura one Ember, landed, dodged or
+    // parried (Fanned Embers: a dodge or parry 2); without it, one when a branded enemy's lands.
+    uint8 BastionBlow(Player* player, Unit* attacker, uint32 hitMask)
+    {
+        uint32 landed = PROC_HIT_NORMAL | PROC_HIT_CRITICAL | PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK | PROC_HIT_ABSORB;
+        uint32 avoided = PROC_HIT_DODGE | PROC_HIT_PARRY;
+        if (player->HasAura(SPELL_IMMOLATION_AURA))
+        {
+            if ((hitMask & avoided) && HasBastionMarker(player, MOD_BASTION_FANNED_EMBERS))
+                return BASTION_FANNED_EMBERS;
+            return (hitMask & (landed | avoided)) ? 1 : 0;
+        }
+        return (hitMask & landed) && Branded(player, attacker) ? 1 : 0;
+    }
+
+    // What the attacker deals the Hero: 2% less an Ember (Blazing Bastion 2.5%), 30% less from a branded enemy; Brand
+    // Wall 3% less for each branded enemy within 10 yards (12% at most).
     float BastionTakenShare(Player* player, Unit* attacker)
     {
-        float share = 1.0f - float(StateOf(player).Embers) * (InfernalForm(player) ? BASTION_FORM_LESS
+        State& state = StateOf(player);
+        float share = 1.0f - float(state.Embers) * (BlazingBastion(player) ? BASTION_BLAZING_LESS
             : BASTION_EMBER_LESS);
         if (Branded(player, attacker))
             share *= BASTION_BRAND_DEALT;
+        if (HasBastionMarker(player, MOD_BASTION_BRAND_WALL) && !state.Brands.empty())
+        {
+            float wall = 0.0f;
+            for (auto const& [guid, brand] : state.Brands)
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid); enemy && enemy->IsAlive()
+                    && Branded(player, enemy) && player->IsWithinDistInMap(enemy, BASTION_WALL_REACH))
+                    wall = std::min(BASTION_WALL_MOST, wall + BASTION_WALL_PER);
+            share *= 1.0f - wall;
+        }
         return std::max(0.0f, share);
     }
 
@@ -13470,97 +13533,79 @@ namespace
             Mend(player, player, SPELL_CAUTERIZE, PctOfHealth(player, BASTION_CAUTERIZE_PCT * float(spent)));
     }
 
-    // An ability of the Hero's with the Infernal Bastion, as cast (its spell's id): Stoked Aura, Spiked Embers,
-    // Torment's Embers, Felblade Kindling, Brandshield.
-    void BastionCast(Player* player, uint32 spellId, Unit* target)
+    // An ability of the Hero's with the Infernal Bastion, as cast (its spell's id): Immolation Aura (Aura Brand's
+    // brands at the Embers held, then an Ember for each enemy within 8 yards, 3 at most; Stoked Aura).
+    void BastionCast(Player* player, uint32 spellId)
     {
-        State& state = StateOf(player);
-        switch (spellId)
+        if (spellId != SPELL_IMMOLATION_AURA)
+            return;
+        if (HasBastionMarker(player, MOD_BASTION_STOKED_AURA))
+            if (Aura* aura = player->GetAura(SPELL_IMMOLATION_AURA, player->GetGUID()))
+            {
+                aura->SetMaxDuration(aura->GetMaxDuration() + BASTION_STOKED_MS);
+                aura->SetDuration(aura->GetDuration() + BASTION_STOKED_MS);
+            }
+        uint8 near = 0;
+        bool brands = HasBastionMarker(player, MOD_BASTION_AURA_BRAND);
+        uint8 embers = StateOf(player).Embers;
+        for (Unit* enemy : EnemiesAround(player, player, BASTION_AURA_REACH))
         {
-            case SPELL_IMMOLATION_AURA:
-                if (HasBastionMarker(player, MOD_BASTION_STOKED_AURA))
-                    if (Aura* aura = player->GetAura(SPELL_IMMOLATION_AURA, player->GetGUID()))
-                    {
-                        aura->SetMaxDuration(aura->GetMaxDuration() + BASTION_STOKED_MS);
-                        aura->SetDuration(aura->GetDuration() + BASTION_STOKED_MS);
-                    }
-                break;
-            case SPELL_DEMON_SPIKES:
-                if (HasBastionMarker(player, MOD_BASTION_SPIKED_EMBERS))
-                    StokeEmbers(player, BASTION_SPIKED_EMBERS, nullptr);
-                break;
-            case SPELL_TORMENT:
-                if (Ready(state.TormentEmberAt, BASTION_TORMENT_EVERY_MS))
-                {
-                    state.TormentEmberAt = Now();
-                    StokeEmbers(player, BASTION_TORMENT_EMBERS, target);
-                }
-                break;
-            case SPELL_FELBLADE:
-                if (HasBastionMarker(player, MOD_BASTION_FELBLADE_KINDLING))
-                    StokeEmbers(player, BASTION_FELBLADE_EMBERS, target);
-                break;
-            case SPELL_SOUL_BARRIER:
-                if (HasBastionMarker(player, MOD_BASTION_BRANDSHIELD))
-                    if (AuraEffect* barrier = player->GetAuraEffect(SPELL_SOUL_BARRIER, EFFECT_0, player->GetGUID()))
-                    {
-                        uint32 near = 0;
-                        for (Unit* enemy : EnemiesAround(player, player, BASTION_BRANDSHIELD_REACH))
-                            if (Branded(player, enemy))
-                                ++near;
-                        if (near)
-                            barrier->ChangeAmount(int32(float(barrier->GetAmount())
-                                * (1.0f + BASTION_BRANDSHIELD_PER * float(near))));
-                    }
-                break;
-            default:
-                break;
+            if (brands)
+                BrandEnemy(player, enemy, embers, BASTION_AURA_BRAND_MS);
+            if (near < BASTION_AURA_EMBERS_MOST)
+                ++near;
         }
+        StokeEmbers(player, near, nullptr);
     }
 
-    // An ability of the Hero's with the Infernal Bastion hitting an enemy (its spell's id): Shear on a branded enemy,
-    // Fiery Brand, Sigil of Chains' pull, Glaive Brand, Nova Brand.
+    // Smoldering Coals: Immolation Aura's last burn, an Ember for each enemy it burns (3 at most).
+    void BastionLastBurn(Player* player)
+    {
+        if (!HasBastionMarker(player, MOD_BASTION_SMOLDERING_COALS))
+            return;
+        std::size_t burned = EnemiesAround(player, player, BASTION_AURA_REACH).size();
+        StokeEmbers(player, uint8(std::min<std::size_t>(burned, BASTION_AURA_EMBERS_MOST)), nullptr);
+    }
+
+    // An ability of the Hero's with the Infernal Bastion hitting an enemy (its spell's id): Fiery Brand.
     void BastionHit(Player* player, Unit* target, uint32 spellId)
     {
-        if (!player->IsValidAttackTarget(target))
-            return;
-        State& state = StateOf(player);
-        switch (spellId)
-        {
-            case SPELL_SHEAR:
-                if (Branded(player, target))
-                    StokeEmbers(player, 1, target);
-                break;
-            case SPELL_FIERY_BRAND:
-                BastionBrand(player, target);
-                break;
-            case SPELL_SIGIL_OF_CHAINS_PULL:
-                BrandEnemy(player, target, state.Embers, BASTION_CHAINED_MS);
-                break;
-            case SPELL_THROW_GLAIVE:
-                if (HasBastionMarker(player, MOD_BASTION_GLAIVE_BRAND))
-                    BrandEnemy(player, target, state.Embers, BASTION_GLAIVE_MS);
-                break;
-            case SPELL_CHAOS_NOVA:
-                if (HasBastionMarker(player, MOD_BASTION_NOVA_BRAND)
-                    && target->HasAura(SPELL_CHAOS_NOVA, player->GetGUID()))
-                    BrandEnemy(player, target, state.Embers, BASTION_NOVA_MS);
-                break;
-            default:
-                break;
-        }
+        if (spellId == SPELL_FIERY_BRAND && player->IsValidAttackTarget(target))
+            BastionBrand(player, target);
     }
 
-    // The Infernal Bastion's time: the Embers fade 20 sec after the newest (and past the most, as Fel Metamorphosis
-    // ends with Infernal Form); a brand that ran out or was taken off is gone, a fallen enemy's leaps on to the nearest
-    // unbranded enemy within 10 yards with the time it had left.
+    // Spreading Brand: every 3 sec each of the Hero's brands spreads to one unbranded enemy within 5 yards of its
+    // enemy, 3 sec at the Embers it burns with.
+    void SpreadBrands(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!HasBastionMarker(player, MOD_BASTION_SPREADING_BRAND) || state.Brands.empty()
+            || !Ready(state.SpreadAt, BASTION_SPREAD_EVERY_MS))
+            return;
+        state.SpreadAt = Now();
+        std::vector<std::pair<Unit*, uint8>> sources;
+        for (auto const& [guid, brand] : state.Brands)
+            if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid); enemy && enemy->IsAlive())
+                sources.emplace_back(enemy, brand.Embers);
+        for (auto const& [from, embers] : sources)
+            for (Unit* enemy : EnemiesAround(player, from, BASTION_SPREAD_REACH))
+                if (enemy != from && !Branded(player, enemy) && !state.Brands.count(enemy->GetGUID()))
+                {
+                    BrandEnemy(player, enemy, embers, BASTION_SPREAD_MS);
+                    break;
+                }
+    }
+
+    // The Infernal Bastion's time: the Embers fade 20 sec (Smoldering Coals 30) after the newest (and past the most,
+    // as Immolation Aura ends with Blazing Bastion); a brand that ran out or was taken off is gone, a fallen enemy's
+    // leaps on to the nearest unbranded enemy within 10 yards with the time it had left; Spreading Brand.
     void BastionTick(Player* player)
     {
         State& state = StateOf(player);
         if (state.Embers)
         {
             uint8 most = player->HasAura(SPELL_RUNE_INFERNAL_BASTION) ? BastionMost(player) : 0;
-            bool faded = Now() - state.EmberAt >= BASTION_EMBER_MS;
+            bool faded = Now() - state.EmberAt >= EmberMs(player);
             if (faded || state.Embers > most)
             {
                 state.Embers = faded ? 0 : most;
@@ -13591,6 +13636,8 @@ namespace
                     corpse->CastSpell(enemy, SPELL_BRAND_LEAP, true);
                     break;
                 }
+        if (player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
+            SpreadBrands(player);
     }
 
     // The Infernal Bastion's state gone (death, a rune or spec change, logout): the Embers, the brands it laid.
@@ -13602,7 +13649,7 @@ namespace
                 enemy->RemoveAurasDueToSpell(SPELL_INFERNAL_BRAND, player->GetGUID());
         state.Brands.clear();
         state.Embers = 0;
-        state.EmberAt = state.TormentEmberAt = 0;
+        state.EmberAt = state.SpreadAt = 0;
         player->RemoveAurasDueToSpell(SPELL_INFERNAL_EMBERS);
     }
 
@@ -13781,27 +13828,30 @@ namespace
             PsychicShatter(player, target);
     }
 
-    // A tick of the Hero's damage over time with the Thousand Whispers: Shadow Word: Pain a Whisper on its enemy,
-    // Vampiric Touch (Vampiric Whispers) one on every enemy within 10 yards of it, Devouring Plague (Plague Whispers) 2
-    // and 25% more.
-    void WhisperTick(Player* player, Unit* target, uint32 firstRank, uint32& damage)
+    // A tick of the Hero's damage over time with the Thousand Whispers: Shadow Word: Pain a Whisper on its enemy
+    // (Echoing Pain: one more on another enemy within 10 yards of it, one without the Hero's Shadow Word: Pain first).
+    void WhisperTick(Player* player, Unit* target, uint32 firstRank)
     {
-        if (firstRank == SPELL_SHADOW_WORD_PAIN)
-            AddWhispers(player, target, 1);
-        else if (firstRank == SPELL_VAMPIRIC_TOUCH && HasWhisperMarker(player, MOD_VAMPIRIC_WHISPERS))
+        if (firstRank != SPELL_SHADOW_WORD_PAIN)
+            return;
+        AddWhispers(player, target, 1);
+        if (!HasWhisperMarker(player, MOD_ECHOING_PAIN) || !target->IsInWorld())
+            return;
+        Unit* echo = nullptr;
+        for (Unit* enemy : EnemiesAround(player, target, TIDE_RANGE))
         {
-            std::vector<ObjectGuid> near;
-            for (Unit* enemy : EnemiesAround(player, target, TIDE_RANGE))
-                near.push_back(enemy->GetGUID());
-            for (ObjectGuid guid : near)
-                if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid))
-                    AddWhispers(player, enemy, 1);
+            if (enemy == target)
+                continue;
+            if (!enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()))
+            {
+                echo = enemy;
+                break;
+            }
+            if (!echo)
+                echo = enemy;
         }
-        else if (firstRank == SPELL_DEVOURING_PLAGUE && HasWhisperMarker(player, MOD_PLAGUE_WHISPERS))
-        {
-            damage = uint32(float(damage) * PLAGUE_MORE);
-            AddWhispers(player, target, PLAGUE_WHISPERS);
-        }
+        if (echo)
+            AddWhispers(player, echo, 1);
     }
 
     // ---- The Seraphic Form -------------------------------------------------------------------------------------
@@ -13820,54 +13870,66 @@ namespace
         SetHeroStacks(player, player, SPELL_RADIANCE, uint32(state.Radiance));
     }
 
-    // Ancestral Seraph: the Blessing's share their Ancestral Awakening adds (its rank's: 10%, 20%, 30%).
-    float AncestralShare(Player* player)
+    // A heal over time of the Hero's (spellId) on the ally: total (before rune power, the healing-done bonuses in)
+    // over ms, a tick a second.
+    void SeraphHot(Player* player, Unit* ally, uint32 spellId, float total, int32 ms)
     {
-        for (uint32 rank = 3; rank; --rank)
-            if (player->HasTalent(SPELL_ANCESTRAL_AWAKENING + rank - 1, player->GetActiveSpec())
-                || player->HasSpell(SPELL_ANCESTRAL_AWAKENING + rank - 1))
-                return 0.1f * float(rank);
-        return 0.0f;
+        int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player, total)
+            / float(ms / DotPeriod(spellId))));
+        Lasting(player, ally, spellId, ms, &tick);
     }
 
-    // A critical heal of the Hero's (heal: what it healed as cast) on the ally: Wings of the Light, Guardian's Blessing
-    // and the Radiance it gives.
-    void SeraphCrit(Player* player, Unit* ally, float heal, float radiance)
+    // The ally's health before a heal of amount landed on them (percent).
+    float HealthBefore(Unit* ally, float amount)
     {
-        ObjectGuid me = player->GetGUID();
+        float before = std::max(0.0f, float(ally->GetHealth()) - amount);
+        return ally->GetMaxHealth() ? before * 100.0f / float(ally->GetMaxHealth()) : 100.0f;
+    }
+
+    // A critical heal of the Hero's (heal: what it healed as cast) on the ally: Wings of the Light (Sheltering Wings
+    // 30% on those below 50% health; Gathering Feathers a third of a Radiance each), Guardian's Blessing (Guardian's
+    // Grace 40% and its shield, Blessed Echo), Afterglow (not of the Flare's crits) and the Radiance it gives.
+    void SeraphCrit(Player* player, Unit* ally, float heal, float radiance, bool afterglow = true)
+    {
         bool wide = HasSeraphMarker(player, MOD_WIDE_WINGS);
         if (wide || roll_chance_f(WINGS_CHANCE))
         {
             std::size_t most = wide ? WIDE_WINGS_ALLIES : WINGS_ALLIES, count = 0;
-            bool verdant = HasSeraphMarker(player, MOD_VERDANT_WINGS);
+            bool sheltering = HasSeraphMarker(player, MOD_SHELTERING_WINGS);
             for (Unit* other : InjuredAllies(player, ally, WINGS_RANGE, ally))
-                if (count++ < most)
-                    Mend(player, other, SPELL_WINGS_OF_THE_LIGHT, heal * (verdant
-                        && other->GetAuraOfRankedSpell(SPELL_REJUVENATION, me) ? VERDANT_WINGS_SHARE : WINGS_SHARE));
+                if (count < most)
+                {
+                    ++count;
+                    Mend(player, other, SPELL_WINGS_OF_THE_LIGHT, heal * (sheltering
+                        && other->GetHealthPct() < SHELTERING_BELOW_PCT ? SHELTERING_WINGS_SHARE : WINGS_SHARE));
+                }
+            if (HasSeraphMarker(player, MOD_GATHERING_FEATHERS))
+                radiance += FEATHERS_PER_ALLY * float(count);
         }
         std::vector<Unit*> lowest = MostInjured(player, BLESSING_RANGE);
         if (!lowest.empty())
         {
             Unit* blessed = lowest.front();
-            float share = BLESSING_SHARE;
-            if (HasSeraphMarker(player, MOD_ANCESTRAL_SERAPH))
-                share += AncestralShare(player) * RUNE_THIRD;
-            Mend(player, blessed, SPELL_GUARDIANS_BLESSING, heal * share);
-            if (HasSeraphMarker(player, MOD_RENEWING_BLESSING) && roll_chance_f(RENEWING_BLESSING_CHANCE)
-                && !blessed->GetAuraOfRankedSpell(SPELL_RENEW, me))
-                if (uint32 renew = KnownRank(player, SPELL_RENEW))
-                    player->CastSpell(blessed, renew, true);
+            bool grace = HasSeraphMarker(player, MOD_GUARDIANS_GRACE);
+            bool low = blessed->GetHealthPct() < GRACE_BELOW_PCT;
+            float blessing = heal * (grace ? SERAPH_GRACE_SHARE : BLESSING_SHARE);
+            Mend(player, blessed, SPELL_GUARDIANS_BLESSING, blessing);
+            if (grace && low && blessed->IsAlive())
+                Ward(player, blessed, SPELL_GUARDIANS_GRACE, blessing * GRACE_SHIELD);
+            if (HasSeraphMarker(player, MOD_BLESSED_ECHO) && blessed->IsAlive())
+                SeraphHot(player, blessed, SPELL_BLESSED_ECHO, blessing * BLESSED_ECHO_SHARE, BLESSED_ECHO_MS);
         }
+        if (afterglow && HasSeraphMarker(player, MOD_SERAPH_AFTERGLOW) && ally->IsAlive())
+            SeraphHot(player, ally, SPELL_SERAPH_AFTERGLOW, heal * SERAPH_AFTERGLOW_SHARE, SERAPH_AFTERGLOW_MS);
         GainRadiance(player, radiance);
     }
 
-    // Seraphic Flare (Prayer of Light's: scale 1.25): its target and the 4 injured allies nearest it healed for 30%
-    // of spell power a Radiance (Blinding Flare 40% more); a crit (Ascension: 50% more chance) brings the Wings and the
-    // Blessing, never a Radiance. Guardian Flare, Rejuvenating Flare.
-    void SeraphFlare(Player* player, Unit* target, float radiance, float scale)
+    // Seraphic Flare: its target and the 4 injured allies nearest it healed for 30% of spell power a Radiance
+    // (Blinding Flare 40% more); a crit (Ascension: 50% more chance) brings the Wings and the Blessing, never a
+    // Radiance. Guardian Flare, Lingering Flare, Radiant Cascade (a Radiance back for each below 50% health as healed).
+    void SeraphFlare(Player* player, Unit* target, float radiance)
     {
-        ObjectGuid me = player->GetGUID();
-        float each = RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * FLARE_PER_RADIANCE * radiance * scale;
+        float each = RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * FLARE_PER_RADIANCE * radiance;
         if (HasSeraphMarker(player, MOD_BLINDING_FLARE))
             each *= BLINDING_FLARE;
         float crit = SchoolCrit(player, SPELL_SCHOOL_HOLY)
@@ -13876,26 +13938,23 @@ namespace
         for (Unit* ally : PartyNear(player, target, FLARE_RANGE))
             if (ally != target && allies.size() < FLARE_ALLIES)
                 allies.push_back(ally);
-        uint32 rejuvenation = HasSeraphMarker(player, MOD_REJUVENATING_FLARE)
-            ? KnownRank(player, SPELL_REJUVENATION) : 0;
+        bool lingering = HasSeraphMarker(player, MOD_LINGERING_FLARE);
+        bool cascade = HasSeraphMarker(player, MOD_RADIANT_CASCADE);
+        float back = 0.0f;
         target->CastSpell(target, SPELL_SERAPHIC_FLARE_LOOK, true);
         for (Unit* ally : allies)
         {
             bool critical = roll_chance_f(crit);
             float heal = each * (critical ? SERAPH_CRIT : 1.0f);
+            if (cascade && ally->GetHealthPct() < CASCADE_BELOW_PCT)
+                back += 1.0f;
             Mend(player, ally, SPELL_SERAPHIC_FLARE_HEAL, heal);
             if (critical)
-                SeraphCrit(player, ally, heal * RUNE_HEALING_TIMES, 0.0f);
-            if (rejuvenation && !ally->GetAuraOfRankedSpell(SPELL_REJUVENATION, me))
-            {
-                player->CastSpell(ally, rejuvenation, true);
-                if (Aura* rejuv = ally->GetAura(rejuvenation, me))
-                {
-                    rejuv->SetMaxDuration(REJUVENATING_FLARE_MS);
-                    rejuv->SetDuration(REJUVENATING_FLARE_MS);
-                }
-            }
+                SeraphCrit(player, ally, heal * RUNE_HEALING_TIMES, 0.0f, false);
+            if (lingering && ally->IsAlive())
+                SeraphHot(player, ally, SPELL_LINGERING_FLARE, heal * LINGERING_FLARE_SHARE, LINGERING_FLARE_MS);
         }
+        GainRadiance(player, back);
         if (HasSeraphMarker(player, MOD_GUARDIAN_FLARE))
         {
             for (Unit* ally : allies)
@@ -13912,7 +13971,7 @@ namespace
     }
 
     // Every Radiance spent in a Flare at the target: none, false.
-    bool SpendRadiance(Player* player, Unit* target, float scale)
+    bool SpendRadiance(Player* player, Unit* target)
     {
         State& state = StateOf(player);
         if (state.Radiance < 1.0f)
@@ -13920,15 +13979,32 @@ namespace
         float radiance = state.Radiance;
         state.Radiance = 0.0f;
         player->RemoveAurasDueToSpell(SPELL_RADIANCE);
-        SeraphFlare(player, target, radiance, scale);
+        SeraphFlare(player, target, radiance);
         return true;
     }
 
+    // Ascending Light's buff on the Hero (the Priest's heals or the Druid's): their next heal critical.
+    uint32 AscendingSpell(Player* player)
+    {
+        return player->getClass() == CLASS_DRUID ? SPELL_ASCENDING_LIGHT_DRUID : SPELL_ASCENDING_LIGHT;
+    }
+
     // Divine Presence: every 5 sec (Radiant Presence 3, its pulses critical at the Hero's Holy crit chance, half a
-    // Radiance each) each party member within 40 yards healed for 2% of their maximum health.
+    // Radiance each) each party member within 40 yards healed for 2% of their maximum health. Ascending Light: after
+    // 8 sec in combat without it, the buff.
     void SeraphTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
+        if (HasSeraphMarker(player, MOD_ASCENDING_LIGHT) && player->IsInCombat() && player->IsAlive()
+            && !player->HasAura(AscendingSpell(player)))
+        {
+            state.AscendTimer += diff;
+            if (state.AscendTimer >= ASCENDING_EVERY_MS)
+            {
+                state.AscendTimer = 0;
+                player->AddAura(AscendingSpell(player), player);
+            }
+        }
         bool radiant = HasSeraphMarker(player, MOD_RADIANT_PRESENCE);
         state.PresenceTimer += diff;
         if (state.PresenceTimer < (radiant ? RADIANT_PRESENCE_EVERY_MS : PRESENCE_EVERY_MS) || !player->IsAlive())
@@ -13947,22 +14023,33 @@ namespace
         }
     }
 
-    // A critical heal of the Hero's landing (the rune aura's proc; spellId its spell, periodic a tick): its Radiance
-    // (Circle of Radiance's Circle of Healing and Swift Ascent's Swiftmend 2; Verdant Radiance's Rejuvenation tick a
-    // half), the Wings and the Blessing. The rune's own heals are left out (nothing chains).
-    void SeraphHealCrit(Player* player, Unit* ally, SpellInfo const* spell, float heal, bool periodic)
+    // A critical heal of the Hero's landing (the rune aura's proc; heal raw, effective what it filled): its Radiance
+    // (Radiant Surge 2 on an ally below 50% health before it; Ascending Light's 2, its buff spent), the Wings and the
+    // Blessing. The rune's own heals are left out (nothing chains); Afterglow's own crits (ModifyHealReceived) too.
+    void SeraphHealCrit(Player* player, Unit* ally, SpellInfo const* spell, float heal, float effective)
     {
-        if (spell->Id >= SPELL_RUNE_SERAPHIC_FORM && spell->Id <= SPELL_SEARING_HALO_DRUID)
+        if ((spell->Id >= SPELL_RUNE_SERAPHIC_FORM && spell->Id <= SPELL_SEARING_HALO_DRUID)
+            || (spell->Id >= SPELL_SERAPH_AFTERGLOW && spell->Id <= SPELL_ASCENDING_LIGHT_DRUID))
             return;
-        uint32 first = spell->GetFirstRankSpell()->Id;
         float radiance = 1.0f;
-        if (first == SPELL_CIRCLE_OF_HEALING && HasSeraphMarker(player, MOD_CIRCLE_OF_RADIANCE))
+        if (HasSeraphMarker(player, MOD_RADIANT_SURGE) && HealthBefore(ally, effective) < RADIANT_SURGE_BELOW_PCT)
             radiance = 2.0f;
-        else if (first == SPELL_SWIFTMEND && HasSeraphMarker(player, MOD_SWIFT_ASCENT))
-            radiance = 2.0f;
-        else if (periodic && first == SPELL_REJUVENATION)
-            radiance = VERDANT_RADIANCE;
+        if (player->HasAura(AscendingSpell(player)))
+        {
+            player->RemoveAurasDueToSpell(AscendingSpell(player));
+            radiance = std::max(radiance, ASCENDING_RADIANCE);
+        }
         SeraphCrit(player, ally, heal, radiance);
+    }
+
+    // Afterglow's tick (the ally's heal received, as it lands): critical at the Hero's Holy crit chance, half a
+    // Radiance then.
+    void AfterglowTick(Player* player, uint32& heal)
+    {
+        if (!HasSeraphMarker(player, MOD_SERAPH_AFTERGLOW) || !roll_chance_f(SchoolCrit(player, SPELL_SCHOOL_HOLY)))
+            return;
+        heal = uint32(float(heal) * SERAPH_CRIT);
+        AfterProcs(player, [](Player* hero) { GainRadiance(hero, AFTERGLOW_RADIANCE); });
     }
 
     // Guardian Seraph: a party member of a Seraphic Hero (not the Hero), within 40 yards, about to die, is healed for
@@ -14012,6 +14099,11 @@ namespace
         wear(SPELL_SERAPH_WINGS, bound && look == 0);
         wear(SPELL_SERAPH_TREE, bound && look == 1);
         wear(SPELL_SEARING_HALO_DRUID, bound && HasSeraphMarker(player, MOD_SEARING_HALO));
+        if (!bound || !HasSeraphMarker(player, MOD_ASCENDING_LIGHT))
+        {
+            wear(SPELL_ASCENDING_LIGHT, false);
+            wear(SPELL_ASCENDING_LIGHT_DRUID, false);
+        }
     }
 
     // ---- The Magma Heart ---------------------------------------------------------------------------------------
@@ -15349,14 +15441,14 @@ namespace
     {
         State& state = StateOf(player);
         state.Burden = 0.0f;
-        state.SwornAlly.Clear();
+        state.OathSent.clear();
+        state.ShelterAt.clear();
         ClosePyre(player);
         state.AshUntil = 0;
         player->RemoveDynObject(SPELL_RAIN_OF_ASH);
         state.Vigils = 0.0f;
         state.Wards.clear();
         state.Fragments.clear();
-        state.BrandedAt.clear();
         ClearBastion(player);
         state.Radiance = 0.0f;
         for (uint32 spell : { SPELL_BURDEN, SPELL_KINDLED_SOUL, SPELL_UPDRAFT, SPELL_SOUL_ASH, SPELL_VIGIL,
@@ -15407,11 +15499,8 @@ namespace
         {
             if (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW)    // its Whispers before this tick's
                 damage = uint32(float(damage) * WhisperTaken(player, target));
-            WhisperTick(player, target, first, damage);
+            WhisperTick(player, target, first);
         }
-        if (first == SPELL_CONSECRATION && player->HasAura(SPELL_RUNE_SWORN_AEGIS)
-            && HasSwornMarker(player, MOD_CONSECRATED_BURDEN))
-            ConsecratedBurden(player);
         if (player->HasAura(SPELL_RUNE_VOID_KNIGHT))
             KnightTick(player, target, first, damage);
         // The Magma Heart: Smoldering Core's Magma from their Flame Shock (1 a second at most), Shocking Pool's 60%
@@ -15466,26 +15555,29 @@ namespace
             damage = uint32(float(damage) * more);
     }
 
-    // A direct hit (spell, or a swing: spellInfo null) of a player's: the Whispers' and Undertow's more Shadow, Ashen Brand's 40%
-    // more Immolate and Conflagrate on the Pyre, Branded Harvest; on a Hero, Righteous Intercession's 6% less.
+    // A direct hit (spell, or a swing: spellInfo null) of a player's: the Whispers' and Undertow's more Shadow (Deep
+    // Flay's 15% more Mind Flay), Ashen Brand's 40% more Immolate and Conflagrate on the Pyre; on a Hero, Humbling
+    // Aegis' 8% or 12% less.
     void ReworkedHit(Unit* target, Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         if (!target || !attacker || damage <= 0.0f)
             return;
-        if (target->IsPlayer() && attacker->HasAura(SPELL_INTERCESSION, target->GetGUID()))
-            damage *= INTERCESSION_LESS;
+        if (target->IsPlayer())
+            if (AuraEffect const* humbled = attacker->GetAuraEffect(SPELL_HUMBLING_AEGIS, EFFECT_0, target->GetGUID()))
+                damage *= 1.0f - float(humbled->GetAmount()) / 100.0f;
         Player* player = attacker->ToPlayer();
         if (!player || !player->IsValidAttackTarget(target))
             return;
         if (spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
             damage *= WhisperTaken(player, target);
+        if (spellInfo && spellInfo->Id == SPELL_MIND_FLAY_DAMAGE && player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS)
+            && HasWhisperMarker(player, MOD_DEEP_FLAY))
+            damage *= DEEP_FLAY_MORE;
         if (spellInfo && player->HasAura(SPELL_RUNE_DEATHCALLER)
             && DeathcallerKitSpell(spellInfo->GetFirstRankSpell()->Id))
             damage += DeathcallerKitBonus(player, spellInfo, false) * DungeonScaling::HeroDamageScale(target, player);
         damage *= SecondBatchTaken(player, target, spellInfo);
         HostHit(player, target, spellInfo, damage);
-        if (player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
-            BrandedHit(player, target);
         damage *= BastionRuin(player, target);
         if (!spellInfo)
             return;
@@ -17156,27 +17248,12 @@ namespace
     }
 
     // A Scarlet Benediction replacement (Verdant Embrace, Reversion, Dream Breath, Spiritbloom) landing on allies
-    // (the main one first) as its base: the Silver Aegis (Prayer of Shielding: one Nova on everyone it healed), the
-    // Seraphic Form's Prayer of Light and Guiding Light's Greater Heal, whose scripts sit on the base's own ids.
+    // (the main one first) as its base: Guiding Light's Greater Heal, whose script sits on the base's own id.
     void ScarletAsBase(Player* player, std::vector<Unit*> const& allies, uint32 base)
     {
         if (allies.empty())
             return;
         Unit* main = allies.front();
-        if (player->HasAura(SPELL_RUNE_SILVER_AEGIS))
-        {
-            if (base == SPELL_PRAYER_OF_HEALING && HasSilverMarker(player, MOD_PRAYER_OF_SHIELDING))
-            {
-                if (float each = NovaWard(player, SpendVigils(player), PRAYER_OF_SHIELDING); each > 0.0f)
-                    for (Unit* ally : allies)
-                        NovaOn(player, ally, each);
-            }
-            else
-                SilverHit(player, main, base);
-        }
-        if (base == SPELL_PRAYER_OF_HEALING && player->HasAura(SPELL_RUNE_SERAPHIC_FORM)
-            && HasSeraphMarker(player, MOD_PRAYER_OF_LIGHT))
-            SpendRadiance(player, main, PRAYER_OF_LIGHT);
         if (base == SPELL_GREATER_HEAL && player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
             GuidingHeal(player, main, base, nullptr);
     }
@@ -21732,54 +21809,61 @@ namespace
     }
 
     // A Verdict of zeal on the enemy: 40% of power plus 45% a Zeal, the Holy bonuses, and the options raising it
-    // (Heavy Hammer, Consecrated Verdict, Final Judgement).
+    // (Heavy Hammer, Final Judgement).
     float VerdictAmount(Player* player, Unit* target, uint8 zeal)
     {
         float amount = VerdictPower(player) * (VERDICT_POWER + VERDICT_ZEAL * float(zeal))
             * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
         if (HasVerdictMarker(player, MOD_VERDICT_HEAVY))
             amount *= HEAVY_HAMMER;
-        if (HasVerdictMarker(player, MOD_VERDICT_CONSECRATED) && InOwnGround(player, SPELL_CONSECRATION, target))
-            amount *= CONSECRATED_VERDICT;
         if (HasVerdictMarker(player, MOD_VERDICT_FINAL) && target->GetHealthPct() < FINAL_JUDGEMENT_BELOW_PCT)
             amount *= FINAL_JUDGEMENT;
         return amount;
     }
 
-    // Seal of Righteousness' strike as the seal deals it (2.2% of attack power plus 4.4% of Holy spell power, times
-    // the weapon's speed): the Verdict's own (Righteous Cadence leaves them out).
-    void VerdictSeal(Player* player, Unit* target)
+    // Storm Verdict: every other enemy within 8 yards of the Verdict's target struck for 25% of it, 40% if the Hero's
+    // Divine Storm hit it in the last 6 sec (the stale ones forgotten).
+    void VerdictStorm(Player* player, Unit* target, float amount)
     {
-        float holy = float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)
-            + target->SpellBaseDamageBonusTaken(SPELL_SCHOOL_MASK_HOLY));
-        int32 bp = std::max<int32>(0, int32((AttackPower(player) * SEAL_AP + SEAL_SP * holy)
-            * float(player->GetAttackTime(BASE_ATTACK)) / 1000.0f));
         State& state = StateOf(player);
-        state.VerdictSealing = true;
-        player->CastCustomSpell(SPELL_SEAL_OF_RIGHTEOUSNESS_HIT, SPELLVALUE_BASE_POINT0, bp, target, true);
-        state.VerdictSealing = false;
+        for (auto itr = state.VerdictStormed.begin(); itr != state.VerdictStormed.end();)
+            itr = Ready(itr->second, STORM_VERDICT_STORMED_MS) ? state.VerdictStormed.erase(itr) : std::next(itr);
+        for (Unit* enemy : EnemiesAround(player, target, STORM_VERDICT_REACH))
+        {
+            if (enemy == target)
+                continue;
+            bool stormed = state.VerdictStormed.count(enemy->GetGUID()) != 0;
+            Strike(player, enemy, SPELL_VERDICT, amount
+                * (stormed ? STORM_VERDICT_STORMED_SHARE : STORM_VERDICT_SHARE));
+        }
     }
 
-    // Judgement landing on an enemy: all the Zeal spent on the Verdict, its seal strikes, its options.
+    // Judgement landing on an enemy: all the Zeal spent on the Verdict, its options.
     void VerdictJudged(Player* player, Unit* target)
     {
         uint8 zeal = HeroZeal(player);
         player->RemoveAurasDueToSpell(SPELL_ZEAL);
         float amount = VerdictAmount(player, target, zeal);
-        bool consecrated = HasVerdictMarker(player, MOD_VERDICT_CONSECRATED)
-            && InOwnGround(player, SPELL_CONSECRATION, target);
         if (HasVerdictMarker(player, MOD_VERDICT_SENTENCE))
             Lasting(player, target, SPELL_VERDICT_SENTENCE, VERDICT_SENTENCE_MS);    // the Verdict in its 15% too
         Strike(player, target, SPELL_VERDICT, amount);
-        if (consecrated)
-            for (Unit* enemy : EnemiesAround(player, player, VERDICT_GROUND_REACH))
-                if (enemy != target && InOwnGround(player, SPELL_CONSECRATION, enemy))
-                    Strike(player, enemy, SPELL_VERDICT, amount * CONSECRATED_SHARE);
-        if (player->HasAura(SPELL_SEAL_OF_RIGHTEOUSNESS))
-            for (uint8 i = 0; i < zeal && target->IsAlive(); ++i)
-                VerdictSeal(player, target);
-        if (target->IsAlive() && target->GetHealthPct() < VERDICT_HAMMER_PCT)
+        if (HasVerdictMarker(player, MOD_VERDICT_STORM_VERDICT))
+            VerdictStorm(player, target, amount);
+        bool hammer = target->IsAlive() && target->GetHealthPct() < VERDICT_HAMMER_PCT;
+        if (HasVerdictMarker(player, MOD_VERDICT_HAMMERS_SENTENCE) && zeal >= HAMMERS_SENTENCE_ZEAL
+            && target->IsAlive())
+        {
+            State& state = StateOf(player);
+            state.VerdictHammerTarget = target->GetGUID();
+            state.VerdictHammerUntil = Now() + HAMMERS_SENTENCE_MS;
+            hammer = true;
+        }
+        if (hammer)
+        {
             Sooner(player, SPELL_HAMMER_OF_WRATH, 0);
+            if (HasVerdictMarker(player, MOD_VERDICT_HAMMERS_FERVOR))
+                GainZeal(player, 1);
+        }
         if (HasVerdictMarker(player, MOD_VERDICT_ECHOING))
         {
             ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
@@ -21806,21 +21890,18 @@ namespace
             AddDot(player, target, SPELL_BURNING_SENTENCE, amount * BURNING_SENTENCE_SHARE, BURNING_SENTENCE_MS);
         if (HasVerdictMarker(player, MOD_VERDICT_MOMENTUM) && zeal >= MOMENTUM_ZEAL)
             Lasting(player, player, SPELL_ZEALOUS_MOMENTUM, ZEALOUS_MOMENTUM_MS);
-        if (HasVerdictMarker(player, MOD_VERDICT_WRATHFUL) && zeal)
-            Sooner(player, SPELL_AVENGING_WRATH, WRATHFUL_VERDICT_SOONER_MS * int32(zeal));
         Trace(player, Acore::StringFormat("Verdict: {} Zeal", zeal));
     }
 
-    // The Zeal sources cast (struck: the enemies a Divine Storm struck): Crusader Strike (Fervent Strikes 2, 1 more
-    // in Avenging Wrath), Divine Storm (Storm of Zeal: one an enemy, 3 at most, 2 on a lone one), Exorcism (Exorcist
-    // Zeal 2; Exorcist Verdict's lesser Verdict), Hammer of Wrath.
+    // The Zeal sources cast (struck: the enemies a Divine Storm struck): Crusader Strike (Fervent Strikes 2; a crit's
+    // one more is VerdictHit's), Divine Storm (Storm of Zeal: one an enemy, 3 at most, 2 on a lone one), Exorcism
+    // (Exorcist Zeal 2; Exorcist Verdict's lesser Verdict), Hammer of Wrath (Hammer's Fervor 3).
     void VerdictZeal(Player* player, uint32 first, Unit* target, uint8 struck)
     {
         switch (first)
         {
             case SPELL_CRUSADER_STRIKE:
-                GainZeal(player, (HasVerdictMarker(player, MOD_VERDICT_FERVENT) ? 2 : 1)
-                    + (player->HasAura(SPELL_AVENGING_WRATH) ? 1 : 0));
+                GainZeal(player, HasVerdictMarker(player, MOD_VERDICT_FERVENT) ? 2 : 1);
                 break;
             case SPELL_DIVINE_STORM:
                 GainZeal(player, !HasVerdictMarker(player, MOD_VERDICT_STORM) ? 1 : struck <= 1 ? STORM_ZEAL_LONE
@@ -21833,30 +21914,36 @@ namespace
                         * EXORCIST_SHARE);
                 break;
             case SPELL_HAMMER_OF_WRATH:
-                GainZeal(player, 1);
+                GainZeal(player, HasVerdictMarker(player, MOD_VERDICT_HAMMERS_FERVOR) ? HAMMERS_FERVOR_ZEAL : 1);
                 break;
             default:
                 break;
         }
     }
 
-    // The Verdict's riders on the Paladin's hits: Crusader Verdict's (the next Crusader Strike 80% of power more as
-    // Holy), Righteous Cadence (every 4th seal strike a Zeal).
-    void VerdictHit(Player* player, Unit* target, uint32 first, bool original)
+    // The Verdict's riders on the Paladin's hits: a critical Crusader Strike's Zeal more, Crusader Verdict's (the next
+    // Crusader Strike 80% of power more as Holy), Storm Verdict's Divine Storm hits remembered.
+    void VerdictHit(Player* player, Unit* target, uint32 first, bool original, bool crit)
     {
-        State& state = StateOf(player);
+        if (first == SPELL_CRUSADER_STRIKE && original && crit)
+            GainZeal(player, 1);
         if (first == SPELL_CRUSADER_STRIKE && original && player->HasAura(SPELL_CRUSADER_VERDICT))
         {
             player->RemoveAurasDueToSpell(SPELL_CRUSADER_VERDICT);
             Strike(player, target, SPELL_CRUSADER_VERDICT_HIT, VerdictPower(player) * CRUSADER_VERDICT_POWER
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY));
         }
-        if (first == SPELL_SEAL_OF_RIGHTEOUSNESS_HIT && !state.VerdictSealing
-            && HasVerdictMarker(player, MOD_VERDICT_CADENCE) && ++state.VerdictSeals >= CADENCE_SEALS)
-        {
-            state.VerdictSeals = 0;
-            GainZeal(player, 1);
-        }
+        if (first == SPELL_DIVINE_STORM && original && HasVerdictMarker(player, MOD_VERDICT_STORM_VERDICT))
+            StateOf(player).VerdictStormed[target->GetGUID()] = Now();
+    }
+
+    // Hammer's Sentence: Hammer of Wrath on the enemy at any health while its 8 sec last (no enemy: any such enemy).
+    bool VerdictFreesHammer(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        return player->HasAura(SPELL_RUNE_FINAL_VERDICT) && HasVerdictMarker(player, MOD_VERDICT_HAMMERS_SENTENCE)
+            && state.VerdictHammerTarget && Now() < state.VerdictHammerUntil
+            && (!target || target->GetGUID() == state.VerdictHammerTarget);
     }
 
     // ---- The Rising Dragon -------------------------------------------------------------------------------------
@@ -21936,8 +22023,8 @@ namespace
             Sooner(player, SPELL_WHIRLING_DRAGON_PUNCH, 0);
             Lasting(player, player, SPELL_SERPENTS_WAKE, SERPENT_MS);
         }
-        if (HasDragonMarker(player, MOD_DRAGON_STORM))
-            Sooner(player, SPELL_STORM_EARTH_AND_FIRE, STORM_DRAGON_SOONER_MS);
+        if (HasDragonMarker(player, MOD_DRAGON_SPIRIT))
+            Lasting(player, player, SPELL_DRAGONS_SPIRIT, DRAGONS_SPIRIT_MS);
         if (HasDragonMarker(player, MOD_DRAGON_INNER_PEACE))
             player->EnergizeBySpell(player, SPELL_RISING_DRAGON, INNER_PEACE_ENERGY, POWER_ENERGY);
         if (HasDragonMarker(player, MOD_DRAGON_BLACKOUT_STRIKE))
@@ -21964,6 +22051,23 @@ namespace
         if (spellId == SPELL_WHIRLING_DRAGON_STRIKE && until && Now() < until)
             return SERPENTS_WAKE;
         return 1.0f;
+    }
+
+    // Dragon's Spirit: a Windwalker strike's hit that landed (Tiger Palm, Blackout Kick, Rising Sun Kick, a Fists of
+    // Fury, Spinning Crane Kick or Whirling Dragon Punch strike) looses a jade serpent at its target.
+    void DragonSerpent(Player* player, Unit* target, uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case SPELL_TIGER_PALM: case SPELL_BLACKOUT_KICK: case SPELL_RISING_SUN_KICK:
+            case SPELL_FISTS_OF_FURY_STRIKE: case SPELL_SPINNING_CRANE_STRIKE: case SPELL_WHIRLING_DRAGON_STRIKE:
+                break;
+            default:
+                return;
+        }
+        if (player->HasAura(SPELL_DRAGONS_SPIRIT) && Valid(player, target))
+            Strike(player, target, SPELL_JADE_SERPENT, AttackPower(player) * JADE_SERPENT_AP
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
     }
 
     // ---- The Spirit Triad --------------------------------------------------------------------------------------
@@ -22547,7 +22651,7 @@ namespace
                 VerdictJudged(player, target);
             if (first == SPELL_DIVINE_STORM && original)
                 ++cast.Struck;
-            VerdictHit(player, target, first, original);
+            VerdictHit(player, target, first, original, HitCrit(const_cast<Spell*>(spell), target));
         }
         if (player->HasAura(SPELL_RUNE_RADIANT_BLADE) && original)
         {
@@ -22560,6 +22664,8 @@ namespace
             else
                 RadiantHit(player, target, first);
         }
+        if (player->HasAura(SPELL_RUNE_RISING_DRAGON) && damage > 0.0f)
+            DragonSerpent(player, target, info->Id);
         if (player->HasAura(SPELL_RUNE_RISING_DRAGON) && cast.Dragon)
         {
             cast.Dragon = false;
@@ -22766,7 +22872,9 @@ namespace
         state.DragonLast = state.SerpentUntil = 0;
         state.TriadRenewedSpin = false;
         state.KnightTouchTicks = state.KnightPlagueTicks = 0;
-        state.VerdictSeals = 0;
+        state.VerdictStormed.clear();
+        state.VerdictHammerTarget.Clear();
+        state.VerdictHammerUntil = 0;
     }
 
     // ---- The Wildfire Trapper ----------------------------------------------------------------------------------
@@ -25781,6 +25889,11 @@ namespace LegendaryRunes
         return player && target && CoiledMercy(player, target);
     }
 
+    bool FreesHammerOfWrath(Player* player, Unit* target)
+    {
+        return player && VerdictFreesHammer(player, target);
+    }
+
     bool FreesBackstab(Player* player)
     {
         return player && player->HasAura(SPELL_RUNE_NIGHTMANTLE) && HasNightMarker(player, MOD_NIGHT_UNSEEN);
@@ -26254,7 +26367,7 @@ namespace LegendaryRunes
             case RUNE_INFERNAL_BASTION:
                 // The Embers (their time left), the enemies the Hero's brands burn.
                 out.push_back(Worn(player, 1, SPELL_INFERNAL_EMBERS, float(BastionMost(player))));
-                out.push_back({ 2, float(state.Brands.size()), float(BASTION_FORM_MOST) });
+                out.push_back({ 2, float(state.Brands.size()), float(BASTION_BRANDS_SHOWN) });
                 break;
             case RUNE_THOUSAND_WHISPERS:
                 out.push_back(Laid(player, target, 1, SPELL_WHISPER, MostWhispers(player)));
@@ -27617,9 +27730,16 @@ class titan_runes_unit : public UnitScript
 public:
     titan_runes_unit() : UnitScript("titan_runes_unit", true, { UNITHOOK_ON_DAMAGE,
         UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_MELEE_DAMAGE, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK,
-        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_ON_UNIT_DEATH }) { }
 
-    // A spell's direct hit: the rework's new runes (Undertow, Righteous Intercession, Branded Harvest).
+    // An enemy dying: the Soul Reliquary's Death Harvest.
+    void OnUnitDeath(Unit* unit, Unit* /*killer*/) override
+    {
+        if (!DeathHarvestMarks.empty())
+            DeathHarvest(unit);
+    }
+
+    // A spell's direct hit: the rework's new runes (Undertow, Humbling Aegis, Deep Flay).
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
     {
         if (damage <= 0)
@@ -27632,8 +27752,7 @@ public:
         damage = int32(amount);
     }
 
-    // A melee swing (Windfury's too): the Stormreaver's Stormbringer; the rework's new runes (Righteous
-    // Intercession, Branded Harvest).
+    // A melee swing (Windfury's too): the Stormreaver's Stormbringer; the rework's new runes (Humbling Aegis).
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
         if (damage)
@@ -27688,6 +27807,10 @@ public:
         // Guardian Flare: every ally the Flare heals takes 40% more of the Seraphic Hero's healing.
         if (target && healer && heal && target->HasAura(SPELL_GUARDIAN_FLARE, healer->GetGUID()))
             heal = uint32(float(heal) * GUARDIAN_FLARE_MORE);
+        // The Seraphic Form's Afterglow: its ticks can be critical.
+        if (Player* player = healer ? healer->ToPlayer() : nullptr; player && heal && spellInfo
+            && spellInfo->Id == SPELL_SERAPH_AFTERGLOW && player->HasAura(SPELL_RUNE_SERAPHIC_FORM))
+            AfterglowTick(player, heal);
         if (target && healer && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_SOOTHING_MIST
             && healer->IsPlayer()
             && HasMistMarker(healer, MOD_PEACEFUL_FOCUS) && healer->HasAura(SPELL_RUNE_WANDERING_MIST)
@@ -29354,8 +29477,8 @@ Player* ReworkedHero(SpellScript* script)
     return caster ? caster->ToPlayer() : nullptr;
 }
 
-// The Ashen Pyre: Immolate, Incinerate, Shadow Bolt, Searing Pain, Chaos Bolt, Soul Fire, Shadowburn and Conflagrate
-// on the Pyre. Conflagrate keeps the Pyre's Immolate (put back with its time left after the hit consumed it); Ashen
+// The Ashen Pyre: Immolate, Incinerate, Shadow Bolt, Chaos Bolt, Soul Fire, Shadowburn and Conflagrate on the
+// Pyre. Conflagrate keeps the Pyre's Immolate (put back with its time left after the hit consumed it); Ashen
 // Brand's 40% more on Immolate's and Conflagrate's hits there.
 class spell_titan_rune_ashen_pyre : public SpellScript
 {
@@ -29724,7 +29847,7 @@ class spell_titan_rune_thousand_whispers : public SpellScript
                     _tick = HitDamage(this);
                 break;
             case SPELL_MIND_FLAY_DAMAGE:
-                AddWhispers(player, target, 1);
+                AddWhispers(player, target, HasWhisperMarker(player, MOD_DEEP_FLAY) ? DEEP_FLAY_WHISPERS : 1);
                 break;
             default:
                 break;
@@ -29980,21 +30103,11 @@ class spell_titan_rune_thornstorm : public SpellScript
     uint8 _thorns = 0;
 };
 
-// The Silver Aegis: Power Word: Shield, Flash Heal, Binding Heal, Pain Suppression, Renew, Prayer of Mending's cast
-// and heal, Greater Heal, Prayer of Healing (Prayer of Shielding: one Nova a cast, on everyone it heals) and Penance
-// (Swift Penance). The Seraphic Form: Circle of Healing (Circle of Radiance's 20% more), Prayer of Mending's jumps
-// (Mending Feathers) and Prayer of Healing (Prayer of Light).
+// The Silver Aegis: Power Word: Shield and Penance (Swift Penance); its other spells listed carry nothing of a rune's
+// now.
 class spell_titan_rune_holy_hit : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_holy_hit);
-
-    void Heal()
-    {
-        Player* player = ReworkedHero(this);
-        if (player && GetHitHeal() > 0 && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_CIRCLE_OF_HEALING
-            && player->HasAura(SPELL_RUNE_SERAPHIC_FORM) && HasSeraphMarker(player, MOD_CIRCLE_OF_RADIANCE))
-            SetHitHeal(int32(float(GetHitHeal()) * CIRCLE_OF_RADIANCE));
-    }
 
     void Hit()
     {
@@ -30003,42 +30116,17 @@ class spell_titan_rune_holy_hit : public SpellScript
         if (!player || !target || !player->IsFriendlyTo(target))
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (player->HasAura(SPELL_RUNE_SILVER_AEGIS))
-        {
-            if (first == SPELL_PRAYER_OF_HEALING && HasSilverMarker(player, MOD_PRAYER_OF_SHIELDING))
-            {
-                if (!_spent)
-                {
-                    _spent = true;
-                    _nova = NovaWard(player, SpendVigils(player), PRAYER_OF_SHIELDING);
-                }
-                if (_nova > 0.0f)
-                    NovaOn(player, target, _nova);
-            }
-            else if (!GetSpell()->IsTriggered() || first == SPELL_PRAYER_OF_MENDING_HEAL)
-                SilverHit(player, target, first);
-        }
-        if (player->HasAura(SPELL_RUNE_SERAPHIC_FORM))
-        {
-            if (first == SPELL_PRAYER_OF_MENDING_HEAL && HasSeraphMarker(player, MOD_MENDING_FEATHERS))
-                GainRadiance(player, 1.0f);
-            if (first == SPELL_PRAYER_OF_HEALING && HasSeraphMarker(player, MOD_PRAYER_OF_LIGHT) && !_spent)
-            {
-                _spent = true;
-                SpendRadiance(player, target, PRAYER_OF_LIGHT);
-            }
-        }
+        if (player->HasAura(SPELL_RUNE_SILVER_AEGIS) && !GetSpell()->IsTriggered())
+            SilverHit(player, target, first);
     }
 
-    // As cast: Prayer of Mending's jumps counted afresh; Penance's cooldown (Swift Penance).
+    // As cast: Penance's cooldown (Swift Penance).
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
         if (!player || GetSpell()->IsTriggered())
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_PRAYER_OF_MENDING)
-            StateOf(player).MendingJumps = 0;
         if (first == SPELL_PENANCE && player->HasAura(SPELL_RUNE_SILVER_AEGIS)
             && HasSilverMarker(player, MOD_SWIFT_PENANCE))
             CutCooldownSoon(player, SPELL_PENANCE, SWIFT_PENANCE_SOONER_MS);
@@ -30046,13 +30134,9 @@ class spell_titan_rune_holy_hit : public SpellScript
 
     void Register() override
     {
-        OnHit += SpellHitFn(spell_titan_rune_holy_hit::Heal);
         AfterHit += SpellHitFn(spell_titan_rune_holy_hit::Hit);
         AfterCast += SpellCastFn(spell_titan_rune_holy_hit::Cast);
     }
-
-    bool _spent = false;
-    float _nova = 0.0f;
 };
 
 // The Hero's Power Word: Shields and Silver Wards (93826) absorbing: a Vigil as each breaks (Steadfast Vigil: at half
@@ -30079,10 +30163,18 @@ class spell_titan_rune_shield_break : public AuraScript
     bool _half = false;
 };
 
-// Penance's heal channel ending, a bolt landed: the Silver Nova on its ally (Twin Penance's extra bolts no more).
+// Penance's heal channel: each bolt on its ally (a tick) a Silver Ward (SilverBolt); ended, a bolt landed: the Silver
+// Nova on its ally (Twin Penance's extra bolts no more).
 class spell_titan_rune_penance_channel : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_penance_channel);
+
+    void Bolt(AuraEffect const* /*aurEff*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && player->HasAura(SPELL_RUNE_SILVER_AEGIS) && player->IsFriendlyTo(GetTarget()))
+            SilverBolt(player, GetTarget());
+    }
 
     void Done(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
     {
@@ -30093,6 +30185,8 @@ class spell_titan_rune_penance_channel : public AuraScript
 
     void Register() override
     {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_titan_rune_penance_channel::Bolt, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_penance_channel::Done, EFFECT_1,
             SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
@@ -30111,12 +30205,11 @@ class spell_titan_rune_seraphic_form : public AuraScript
         Unit* ally = eventInfo.GetActionTarget();
         if (!player || !heal || !spell || !ally || !heal->GetHeal() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
             return false;
-        float healed = float(heal->GetHeal());
-        bool periodic = (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) != 0;
-        AfterProcs(player, [guid = ally->GetGUID(), spell, healed, periodic](Player* hero)
+        float healed = float(heal->GetHeal()), effective = float(heal->GetEffectiveHeal());
+        AfterProcs(player, [guid = ally->GetGUID(), spell, healed, effective](Player* hero)
         {
             if (Unit* friendly = ProcUnit(hero, guid))
-                SeraphHealCrit(hero, friendly, spell, healed, periodic);
+                SeraphHealCrit(hero, friendly, spell, healed, effective);
         });
         return false;
     }
@@ -30155,7 +30248,7 @@ class spell_titan_rune_seraphic_ability : public SpellScript
         }
         Unit* target = GetHitUnit() ? GetHitUnit() : player;
         if (player->IsFriendlyTo(target))
-            SpendRadiance(player, target, 1.0f);
+            SpendRadiance(player, target);
     }
 
     void Register() override
@@ -30220,11 +30313,13 @@ class spell_titan_rune_sworn_aegis : public AuraScript
             return false;
         float taken = float(damage->GetDamage() + damage->GetAbsorb());
         bool blocked = (eventInfo.GetHitMask() & PROC_HIT_BLOCK) != 0;
-        if (taken > 0.0f)
-            AfterProcs(player, [guid = attacker->GetGUID(), taken, blocked](Player* hero)
+        // A block with Holy Shield on spends one of its charges (seen here, before the last one's aura is gone).
+        bool shielded = blocked && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD);
+        if (taken > 0.0f || shielded)
+            AfterProcs(player, [guid = attacker->GetGUID(), taken, blocked, shielded](Player* hero)
             {
                 if (Unit* enemy = ProcUnit(hero, guid))
-                    BurdenTaken(hero, enemy, taken, blocked);
+                    BurdenTaken(hero, enemy, taken, blocked, shielded);
             });
         return false;
     }
@@ -30258,7 +30353,7 @@ class spell_titan_rune_sworn_oath : public AuraScript
     }
 };
 
-// The Aegis Ward (93767): the Hero's own used up, Unbroken Vow's heal.
+// The Aegis Ward (93767): the Hero's own used up, Unbroken Vow's heal; Oathbound's ally's gone, its 10% less with it.
 class spell_titan_rune_aegis_ward : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_aegis_ward);
@@ -30271,14 +30366,26 @@ class spell_titan_rune_aegis_ward : public AuraScript
             Mend(player, player, SPELL_UNBROKEN_VOW, PctOfHealth(player, VOW_PCT));
     }
 
+    void Removed(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication() && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEFAULT)
+            return;                                 // replaced by a larger ward (AddWard), still holding
+        if (GetCasterGUID() && GetTarget()->HasAura(SPELL_OATHBOUND, GetCasterGUID()))
+            GetTarget()->RemoveAurasDueToSpell(SPELL_OATHBOUND, GetCasterGUID());
+    }
+
     void Register() override
     {
         AfterEffectAbsorb += AuraEffectAbsorbFn(spell_titan_rune_aegis_ward::Absorbed, EFFECT_0);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_aegis_ward::Removed, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
 // Avenger's Shield with the Sworn Aegis: the Burden as it leaves the hand (thrown), 10% of it as Holy damage to each
-// enemy it hits (Avenger's Return: 60% more, and all about its target struck so), the wards as it returns.
+// enemy it hits (Avenger's Return: 60% more, and all about its target struck so; Humbling Aegis: they deal the Hero
+// less), the wards as it returns (Returning Burden: 2% of maximum health for each enemy hit, 3 at most, once the
+// Burden is released).
 class spell_titan_rune_avengers_shield : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_avengers_shield);
@@ -30298,9 +30405,22 @@ class spell_titan_rune_avengers_shield : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || _burden < 1.0f || !player->IsValidAttackTarget(target))
+        if (!player || !target || !player->HasAura(SPELL_RUNE_SWORN_AEGIS) || !player->IsValidAttackTarget(target))
             return;
-        Strike(player, target, SPELL_AEGIS_STRIKE, StrikeShare(player));
+        if (HasSwornMarker(player, MOD_HUMBLING_AEGIS))
+        {
+            int32 pct = _burden >= PctOfHealth(player, HUMBLING_BURDEN_PCT) ? HUMBLING_HEAVY_PCT : HUMBLING_PCT;
+            target->RemoveAurasDueToSpell(SPELL_HUMBLING_AEGIS, player->GetGUID());
+            player->CastCustomSpell(target, SPELL_HUMBLING_AEGIS, &pct, nullptr, nullptr, true);
+        }
+        if (HasSwornMarker(player, MOD_RETURNING_BURDEN) && _hits < RETURNING_MOST)
+        {
+            ++_hits;
+            if (_released)
+                GatherBurden(player, PctOfHealth(player, RETURNING_PCT));
+        }
+        if (_burden >= 1.0f)
+            Strike(player, target, SPELL_AEGIS_STRIKE, StrikeShare(player));
     }
 
     void Returned()
@@ -30319,6 +30439,9 @@ class spell_titan_rune_avengers_shield : public SpellScript
                         + DirectDamage(player, about[i], GetSpellInfo()->Id));
             }
         AegisReturn(player, _burden);
+        _released = true;
+        if (_hits)                                  // hits that landed before the release
+            GatherBurden(player, PctOfHealth(player, RETURNING_PCT * float(_hits)));
     }
 
     void Register() override
@@ -30329,30 +30452,8 @@ class spell_titan_rune_avengers_shield : public SpellScript
     }
 
     float _burden = 0.0f;
-};
-
-// The Sworn Aegis's other abilities, as cast (SwornAbility). Challenge (Red Communion's or the Primal Worldwarden's
-// taunt, Righteous Defense's place) is Righteous Defense for a Hero who knows it, the Hero its ally.
-class spell_titan_rune_sworn_ability : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_sworn_ability);
-
-    void Cast()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first != SPELL_TANK_CHALLENGE)
-            SwornAbility(player, GetExplTargetUnit(), first);
-        else if (Knows(player, SPELL_RIGHTEOUS_DEFENSE))
-            SwornAbility(player, player, SPELL_RIGHTEOUS_DEFENSE);
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_titan_rune_sworn_ability::Cast);
-    }
+    uint8 _hits = 0;
+    bool _released = false;
 };
 
 // The Soul Reliquary: the Demon Hunter's spells, as cast (the spenders, the cooldowns) and on each enemy they hit
@@ -30393,7 +30494,8 @@ class spell_titan_rune_soul_reliquary : public SpellScript
     }
 };
 
-// Immolation Aura's pulses (90119): its last shatters (with the first, at its cast), Searing Harvest's middle one.
+// Immolation Aura's pulses (90119): its last shatters (with the first, at its cast), Searing Harvest's middle one;
+// the Infernal Bastion's Smoldering Coals at its last.
 class spell_titan_rune_immolation_pulses : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_immolation_pulses);
@@ -30401,10 +30503,14 @@ class spell_titan_rune_immolation_pulses : public AuraScript
     void Pulse(AuraEffect const* aurEff)
     {
         Player* player = GetTarget()->ToPlayer();
-        if (!player || !player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
+        if (!player)
+            return;
+        uint32 tick = aurEff->GetTickNumber(), total = std::max<uint32>(1, aurEff->GetTotalTicks());
+        if (tick >= total && player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
+            BastionLastBurn(player);
+        if (!player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             return;
         State& state = StateOf(player);
-        uint32 tick = aurEff->GetTickNumber(), total = std::max<uint32>(1, aurEff->GetTotalTicks());
         state.PulseKind = tick >= total ? 1
             : HasReliquaryMarker(player, MOD_SEARING_HARVEST) && tick == (total + 1) / 2 ? 2 : 0;
         state.PulseAt = Now();
@@ -30418,7 +30524,7 @@ class spell_titan_rune_immolation_pulses : public AuraScript
 };
 
 // The Rune of the Infernal Bastion's aura (94830): a melee attack on the Hero (landed, dodged or parried) stokes
-// Embers while Immolation Aura burns (BastionBlow).
+// Embers while Immolation Aura burns, a branded enemy's landed one without it (BastionBlow).
 class spell_titan_rune_infernal_bastion : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_infernal_bastion);
@@ -30430,7 +30536,7 @@ class spell_titan_rune_infernal_bastion : public AuraScript
         if (!player || !attacker || attacker == player || eventInfo.GetActionTarget() != player
             || player->IsFriendlyTo(attacker))
             return false;
-        if (uint8 count = BastionBlow(player, eventInfo.GetHitMask()))
+        if (uint8 count = BastionBlow(player, attacker, eventInfo.GetHitMask()))
             AfterProcs(player, [count, guid = attacker->GetGUID()](Player* hero)
             {
                 StokeEmbers(hero, count, ProcUnit(hero, guid));
@@ -30444,8 +30550,8 @@ class spell_titan_rune_infernal_bastion : public AuraScript
     }
 };
 
-// The Infernal Bastion: the Demon Hunter's spells, as cast (Stoked Aura, Spiked Embers, Torment, Felblade, Brandshield)
-// and on each enemy they hit (Shear's every rank, Fiery Brand, Sigil of Chains' pull, Throw Glaive, Chaos Nova).
+// The Infernal Bastion: the Demon Hunter's spells, as cast (Immolation Aura) and on each enemy they hit (Fiery Brand);
+// its other ranks and spells listed (Shear, Torment, Demon Spikes...) carry nothing of the rune's now.
 class spell_titan_rune_bastion_ability : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_bastion_ability);
@@ -30454,7 +30560,7 @@ class spell_titan_rune_bastion_ability : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (player && player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
-            BastionCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetExplTargetUnit());
+            BastionCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
     }
 
     void Hit()
@@ -31002,6 +31108,21 @@ public:
                 if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
                     RestlessLegion(caster, info);
         }, 1ms);
+    }
+};
+
+// The Sworn Aegis: Holy Shield raised adds to the Burden (SwornRaise); its ranks carry no script of the rune's.
+class titan_runes_sworn_raise : public PlayerScript
+{
+public:
+    titan_runes_sworn_raise() : PlayerScript("titan_runes_sworn_raise", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (spell->IsTriggered() || spell->GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_HOLY_SHIELD
+            || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
+            return;
+        SwornRaise(player);
     }
 };
 
@@ -31764,7 +31885,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_sworn_oath);
     RegisterSpellScript(spell_titan_rune_aegis_ward);
     RegisterSpellScript(spell_titan_rune_avengers_shield);
-    RegisterSpellScript(spell_titan_rune_sworn_ability);
     RegisterSpellScript(spell_titan_rune_soul_reliquary);
     RegisterSpellScript(spell_titan_rune_immolation_pulses);
     RegisterSpellScript(spell_titan_rune_infernal_bastion);
@@ -31816,6 +31936,7 @@ void AddSC_runes()
     new titan_runes_load();
     new titan_runes_duelist_finisher();
     new titan_runes_restless_legion();
+    new titan_runes_sworn_raise();
     new titan_runes_spellblade_player();
     new titan_runes_spellblade_unit();
     new titan_runes_spellblade_mods();

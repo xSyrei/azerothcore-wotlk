@@ -31,7 +31,7 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 65, 'The Thousand Whispers', 'damage', 'healer'
 SLOTS = [
-    ['Restless Whispers', 'Vampiric Whispers', 'Plague Whispers', 'Searing Whispers', 'Insidious Whispers'],
+    ['Restless Whispers', 'Echoing Pain', 'Deep Flay', 'Searing Whispers', 'Insidious Whispers'],
     ['Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'],
     ['Contagion', 'Lingering Madness', 'Shadowy Apparitions', 'Deathly Silence', 'Echoing Madness'],
 ]
@@ -44,7 +44,7 @@ FINAL_PER = 0.35
 OPENER_WHISPERS = 8
 # ---- slot 1: Whispers -----------------------------------------------------------------------------------------
 RESTLESS_MOST, RESTLESS_SHATTER = 15, 1.2
-PLAGUE_WHISPERS, PLAGUE_MORE = 2, 1.25
+DEEP_FLAY_WHISPERS, DEEP_FLAY_MORE = 2, 1.15
 SEARING_TARGET = 0.5
 INSIDIOUS_STEP = 0.04
 # ---- slot 2: Tide ---------------------------------------------------------------------------------------------
@@ -171,24 +171,25 @@ def play(sim, picks, policy):
             s.at(period, tick_fn)
         sim.at(period, tick_fn)
 
-    def pain_on(e):
-        dot_apply('Shadow Word: Pain', e, D.effect(SWP, 0) + coef(SWP, 'dot') * sp, 3.0, D.duration(SWP),
-                  on_tick=lambda s: whisper(e))
-
-    def vt_on(e):
-        on = (lambda s: [whisper(o) for o in enemies]) if has('Vampiric Whispers') else None
-        dot_apply('Vampiric Touch', e, D.effect(VT, 1) + coef(VT, 'dot') * sp, 3.0, D.duration(VT), on_tick=on)
-
-    def plague_tick(e):
+    def pain_tick(e):
         def fn(s):
-            if has('Plague Whispers'):
-                whisper(e, PLAGUE_WHISPERS)
+            whisper(e)
+            if has('Echoing Pain'):                  # one other enemy, one without Pain first
+                others = [o for o in enemies if o != e]
+                if others:
+                    bare = [o for o in others if not dot_active('Shadow Word: Pain', o)]
+                    whisper((bare or others)[0])
         return fn
 
+    def pain_on(e):
+        dot_apply('Shadow Word: Pain', e, D.effect(SWP, 0) + coef(SWP, 'dot') * sp, 3.0, D.duration(SWP),
+                  on_tick=pain_tick(e))
+
+    def vt_on(e):
+        dot_apply('Vampiric Touch', e, D.effect(VT, 1) + coef(VT, 'dot') * sp, 3.0, D.duration(VT))
+
     def dp_on(e):
-        dot_apply('Devouring Plague', e, (D.effect(DP, 0) + coef(DP, 'dot') * sp)
-                  * (PLAGUE_MORE if has('Plague Whispers') else 1.0), 3.0, D.duration(DP),
-                  on_tick=plague_tick(e))
+        dot_apply('Devouring Plague', e, D.effect(DP, 0) + coef(DP, 'dot') * sp, 3.0, D.duration(DP))
 
     # ---- the Tide -------------------------------------------------------------------------------------------------
     def tide(main=0):
@@ -232,8 +233,10 @@ def play(sim, picks, policy):
         final_whisper()
 
     def flay_tick(s):
-        sim.hit('Mind Flay', (FLAY_BASE + FLAY_POWER * sp) * more_on(0), 'shadow', 'spell')
-        whisper(0)
+        deep = has('Deep Flay')
+        sim.hit('Mind Flay', (FLAY_BASE + FLAY_POWER * sp) * more_on(0) * (DEEP_FLAY_MORE if deep else 1.0),
+                'shadow', 'spell')
+        whisper(0, DEEP_FLAY_WHISPERS if deep else 1)
 
     def sear_tick(s):
         others = enemies[1:]
