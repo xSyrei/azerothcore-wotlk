@@ -751,17 +751,17 @@ check(#retired == 1 and hidden and #debug.browse.list == 69 and debug.browser.co
     "retired runes are not listed, nor counted")
 frame:Hide()
 
--- A bound rune's line on the spells it reaches into: Flame Shock with Ember's Wrath, Frost Shock with Whitefang.
+-- A bound rune's line on the spells it reaches into: Fire Blast with Ember's Wrath, Icy Touch with Whitefang.
 local function SpellTooltip(name)
     tooltipLines, tooltipSpell = {}, name
     GameTooltip.scripts.OnTooltipSetSpell(GameTooltip)
     return table.concat(tooltipLines, " | ")
 end
 server("S,40,10,1,44,1,1,1,-,0,45,1,1,1,30")
-check(SpellTooltip("Flame Shock"):find("Rune of Ember's Wrath") and SpellTooltip("Flame Shock"):find("Blazing Strike"),
-    "Flame Shock's tooltip tells what Ember's Wrath adds")
-check(SpellTooltip("Frost Shock"):find("Rune of Whitefang") and SpellTooltip("Frost Shock"):find("Glacial Burst"),
-    "Frost Shock's tooltip tells what Whitefang adds")
+check(SpellTooltip("Fire Blast"):find("Rune of Ember's Wrath") and SpellTooltip("Fire Blast"):find("Claw or Swipe"),
+    "Fire Blast's tooltip tells what Ember's Wrath adds")
+check(SpellTooltip("Icy Touch"):find("Rune of Whitefang") and SpellTooltip("Icy Touch"):find("Frozen Prey"),
+    "Icy Touch's tooltip tells what Whitefang adds")
 local claw = SpellTooltip("Claw")
 check(claw:find("Blazing Strike") and claw:find("Frostfang Strike"), "Claw tells both runes' strikes")
 check(SpellTooltip("Fireball") == "", "a spell no bound rune reaches into gets no line")

@@ -503,11 +503,10 @@ namespace
         SPELL_ARCANE_POWDER             = 91843,    // the next Pistol Shot 25% more
         SPELL_DEAD_AIM                  = 91844,    // Broadside's: the next Pistol Shot more (a stack a 5%)
         SPELL_EMBERS_MODIFIER_FIRST     = 91845,
-        SPELL_SEARING_SHRED             = 91860,
-        SPELL_FROZEN_EMBERS             = 91861,
-        SPELL_PHOENIX_CLAWS             = 91862,
+        SPELL_SEARING_RAKE              = 91860,    // Rake or Rip on the Cinder Wound
+        // 91861 and 91862: Frozen Embers and Phoenix Claws, retired
         SPELL_PHOENIX_SCAR              = 91863,
-        SPELL_HEALING_FLAME             = 91864,
+        SPELL_EMBERS_CAUTERIZE          = 91864,
         SPELL_WHITEFANG_MODIFIER_FIRST  = 91870,
         SPELL_STORMFANG                 = 91885,
         SPELL_FLAMEFANG                 = 91886,
@@ -589,7 +588,7 @@ namespace
         SPELL_CINDER_WOUND_TICK         = 91422,
         SPELL_CINDER_WOUND_SPREAD       = 91423,    // Cinder Swipe's: half a wound, never spread again
         SPELL_FLAMEBOUND                = 91427,    // speed
-        SPELL_FLAMEBOUND_DISCOUNT       = 91428,    // the next Rake or Mangle 10 Energy back
+        SPELL_FLAMEBOUND_DISCOUNT       = 91428,    // the next Blazing Strike or Fiery Explosion 10 Energy back
         SPELL_RUNE_EMBERS_WRATH         = 91430,
         // 91431-91439: its first 9 markers, retired (the Extended Options' block, below)
         SPELL_CAT_ICY_TOUCH             = 91440,
@@ -4151,28 +4150,29 @@ namespace
     // choice; its picks reset (titan_runes_zz_extended_reset2.sql). Burning Claws: the Kindled Claw, Blazing Strike.
     enum EmbersModifier : uint8
     {
-        MOD_CINDERCLAW, MOD_WILDFIRE_CLAWS, MOD_LIVING_FLAME, MOD_FLAME_SHOCK_CLAWS, MOD_FROZEN_EMBERS,
-        MOD_EMBER_RUSH, MOD_SMOLDERING_BITE, MOD_FIRESTORM_POUNCE, MOD_PHOENIX_CLAWS, MOD_WILDFIRE_SWIPE,
-        MOD_ASHEN_RENEWAL, MOD_FLAME_TIPPED_CLAWS, MOD_PHOENIX_SCAR, MOD_HEALING_FLAME, MOD_BURNING_RAKE,
+        MOD_CINDERCLAW, MOD_WILDFIRE_CLAWS, MOD_LIVING_FLAME, MOD_KINDLED_CLAWS, MOD_FLASHPOINT,
+        MOD_EMBER_RUSH, MOD_SMOLDERING_RAKE, MOD_FIRESTORM_POUNCE, MOD_SEARING_REND, MOD_WILDFIRE_SWIPE,
+        MOD_ASHEN_RENEWAL, MOD_FLAME_TIPPED_CLAWS, MOD_PHOENIX_SCAR, MOD_EMBERS_CAUTERIZE, MOD_BURNING_RAKE,
     };
 
     // Ember's Wrath's tuning: the Hero's own Fire Blast (its mana and cooldown), usable in Cat Form, ignites their
     // Rake or Rip victim: Cinder Wound, 70% of attack power plus 100% of spell power over 6 sec, a tick every 2 sec
     // (a new one keeps what is left of the last, up to twice a fresh one). The rework's trim: 150% of attack power
     // made it an AoE rune over its band on one target and in a pack alike (the spell power share stays).
-    constexpr int32 CINDER_MS = 6000, EMBER_RUSH_MS = 4000, EMBER_RUSH_DISCOUNT_MS = 6000, BITE_EXTEND_MS = 1000;
-    constexpr int32 BITE_EXTEND_MOST_MS = 5000, EMBER_REFUND = 10, ASHEN_ENERGY = 10;
-    constexpr uint32 SHRED_EMBER_EVERY_MS = 3000, FLAME_SPREAD_EVERY_MS = 8000, FROZEN_EMBERS_EVERY_MS = 6000;
-    constexpr uint32 PHOENIX_CLAWS_EVERY_MS = 8000, WILDFIRE_SWIPE_EVERY_MS = 8000, ASHEN_EVERY_MS = 8000;
-    constexpr uint32 HEALING_FLAME_EVERY_MS = 10000;
-    constexpr float CINDER_AP = 0.7f, CINDER_SP = 1.0f, CINDERCLAW = 1.3f, LIVING_FLAME = 1.15f;
-    // Its interactions: Shred on a Cinder Wound, 10% of attack power as Fire (3 sec a target); Ferocious Bite, the
-    // wound 1 sec longer a combo point (5 sec an application); Fire Blast on the Hero's Flame Shock and Cinder Wound
-    // target spreads the wound, what is left of it, to one more within 8 yards (8 sec apart). The options as the
-    // dossier has them, the rework's trim on Cinderclaw (30%), Frozen Embers and Phoenix Scar (20%).
-    constexpr float SHRED_EMBER_AP = 0.1f, WILDFIRE_CLAWS_SHARE = 0.5f, WILDFIRE_ALONE = 0.25f, FS_CLAWS = 0.25f;
-    constexpr float FROZEN_EMBERS_AP = 0.2f, PHOENIX_CLAWS_POWER = 0.4f, WILDFIRE_SWIPE_SHARE = 0.5f;
-    constexpr float FLAME_TIPPED = 0.4f, PHOENIX_SCAR_AP = 0.2f, HEALING_FLAME_PCT = 2.0f, BURNING_RAKE = 0.3f;
+    constexpr int32 CINDER_MS = 6000, EMBER_RUSH_MS = 4000, EMBER_RUSH_DISCOUNT_MS = 6000, RIP_EXTEND_MS = 1000;
+    constexpr int32 RIP_EXTEND_MOST_MS = 5000, EMBER_REFUND = 10, ASHEN_ENERGY = 10;
+    constexpr int32 KINDLED_CLAWS_MS = 2000, KINDLED_CLAWS_MOST_MS = 6000;
+    constexpr uint32 SEARING_RAKE_EVERY_MS = 6000, FLAME_SPREAD_EVERY_MS = 8000;
+    constexpr uint32 WILDFIRE_SWIPE_EVERY_MS = 8000, ASHEN_EVERY_MS = 8000;
+    constexpr float CINDER_AP = 0.7f, CINDER_SP = 1.0f, CINDERCLAW = 1.3f, LIVING_FLAME = 1.15f, FLASHPOINT = 1.5f;
+    // Its interactions: Rake or Rip on a Cinder Wound, 25% of attack power as Fire (6 sec a target); Rip, the wound
+    // 1 sec longer a combo point (5 sec an application); Fire Blast on the Hero's Cinder Wound target spreads the
+    // wound, what is left of it, to one more within 8 yards (8 sec apart); an ignition readies the next Claw or
+    // Swipe. The options as the dossier has them, the rework's trim on Cinderclaw (30%) and Phoenix Scar (20%).
+    // Cauterize: 15% of each wound hit as healing, at most 2% of maximum health (a third here: rune heals x3).
+    constexpr float SEARING_RAKE_AP = 0.25f, WILDFIRE_CLAWS_SHARE = 0.5f, WILDFIRE_ALONE = 0.25f;
+    constexpr float WILDFIRE_SWIPE_SHARE = 0.5f, CAUTERIZE_SHARE = 0.05f, CAUTERIZE_CAP_PCT = 2.0f / 3.0f;
+    constexpr float FLAME_TIPPED = 0.4f, PHOENIX_SCAR_AP = 0.2f, BURNING_RAKE = 0.3f;
     constexpr float EMBER_SPREAD_RANGE = 8.0f;
     constexpr std::size_t WILDFIRE_CLAWS_TARGETS = UNCAPPED, FIRESTORM_TARGETS = UNCAPPED;
 
@@ -5195,14 +5195,8 @@ namespace
         if (rune == RUNE_EMBERS_WRATH)
             switch (modifier)
             {
-                case MOD_FLAME_SHOCK_CLAWS: case MOD_FIRESTORM_POUNCE: return { { SPELL_FLAME_SHOCK } };
-                case MOD_FROZEN_EMBERS: return { { SPELL_ICY_TOUCH } };
-                case MOD_EMBER_RUSH: return { { SPELL_SHRED } };
-                case MOD_SMOLDERING_BITE: return { { SPELL_FEROCIOUS_BITE } };
-                case MOD_PHOENIX_CLAWS: return { { SPELL_PYROBLAST } };
-                case MOD_WILDFIRE_SWIPE: return { { SPELL_SWIPE_CAT } };
-                case MOD_HEALING_FLAME: return { { SPELL_REJUVENATION } };
-                case MOD_BURNING_RAKE: return { { SPELL_RAKE } };
+                case MOD_WILDFIRE_SWIPE: case MOD_SEARING_REND: return { { SPELL_SWIPE_CAT } };
+                case MOD_BURNING_RAKE: case MOD_SMOLDERING_RAKE: return { { SPELL_RAKE } };
                 default: return {};
             }
         if (rune == RUNE_DUELIST)
@@ -5653,9 +5647,8 @@ namespace
         bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
         uint32 EfficientAt = 0, RiposteAt = 0, RiposteUntil = 0;    // game ms (Riposte Draw: given, its window)
         bool RiposteGuard = false;                  // Riposte Draw: the Hero's dodge/parry state as last seen
-        std::map<ObjectGuid, uint32> ShredEmberAt;  // Ember's Wrath (game ms)
-        uint32 FrozenEmbersAt = 0, FlameSpreadAt = 0, PhoenixClawsAt = 0, WildfireSwipeAt = 0, AshenRenewalAt = 0;
-        uint32 HealingFlameAt = 0;
+        std::map<ObjectGuid, uint32> SearingRakeAt; // Ember's Wrath (game ms)
+        uint32 FlameSpreadAt = 0, WildfireSwipeAt = 0, AshenRenewalAt = 0;
         uint32 HailTimer = 0;                       // the Splintered Crown: Blizzard's second, the rest refill
         uint32 CrownRestTimer = 0;
         uint32 OpenerTimer = 0, OpenerCombatMs = 0;  // the caster's opener: rest, and combat, since primed (ms)
@@ -19317,12 +19310,12 @@ namespace
             SpreadCinderLeft(player, from, DotLeft(player, from, wound->GetId()) * share, wound->GetDuration(), count);
     }
 
-    // Fire Blast landed: it ignites the Hero's Rake or Rip victim (Ashen Renewal: 10 Energy, 8 sec apart); on their
-    // Flame Shock target with the wound, it spreads (Firestorm Pounce: to 3). Ember Rush: speed, and the next Shred
-    // 10 Energy back; Frozen Embers on their Frost Fever target; Healing Flame on a bleeding one in their
-    // Rejuvenation. fallenLeft, fallenMs: a Fire Blast that killed it, the wound it wore as it struck on their Flame
-    // Shock target (gone with it): it still spreads from the body.
-    void CatFireBlast(Player* player, Unit* target, float fallenLeft = 0.0f, int32 fallenMs = 0)
+    // Fire Blast landed: on the Hero's Cinder Wound target it spreads (Firestorm Pounce: to all); it ignites the
+    // Hero's Rake or Rip victim (Flashpoint: a crit's 50% stronger; Ashen Renewal: 10 Energy, 8 sec apart), readying
+    // the next Claw or Swipe. Ember Rush: speed, and the next Blazing Strike or Fiery Explosion 10 Energy back.
+    // fallenLeft, fallenMs: a Fire Blast that killed it, the wound it wore as it struck (gone with it): it still
+    // spreads from the body.
+    void CatFireBlast(Player* player, Unit* target, bool crit, float fallenLeft = 0.0f, int32 fallenMs = 0)
     {
         State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
@@ -19331,27 +19324,9 @@ namespace
             RenewFor(player, SPELL_FLAMEBOUND, EMBER_RUSH_MS);
             RenewFor(player, SPELL_FLAMEBOUND_DISCOUNT, EMBER_RUSH_DISCOUNT_MS);
         }
-        if (HasEmbersMarker(player, MOD_FROZEN_EMBERS) && target->HasAura(SPELL_FROST_FEVER, me)
-            && Ready(state.FrozenEmbersAt, FROZEN_EMBERS_EVERY_MS))
-        {
-            state.FrozenEmbersAt = Now();
-            Strike(player, target, SPELL_FROZEN_EMBERS, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                * FROZEN_EMBERS_AP
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
-        }
-        bool bleeding = target->HasAuraWithMechanic(1ULL << MECHANIC_BLEED);
-        if (HasEmbersMarker(player, MOD_HEALING_FLAME) && bleeding
-            && Ready(state.HealingFlameAt, HEALING_FLAME_EVERY_MS)
-            && player->GetAuraOfRankedSpell(SPELL_REJUVENATION, me))
-        {
-            state.HealingFlameAt = Now();
-            int32 heal = std::max<int32>(1, int32(player->CountPctFromMaxHealth(int32(HEALING_FLAME_PCT))));
-            Report(player, SPELL_HEALING_FLAME, 'H', heal);
-            player->CastCustomSpell(player, SPELL_HEALING_FLAME, &heal, nullptr, nullptr, true);
-        }
         bool alive = target->IsAlive();
-        if ((alive ? target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me) && HasCinderWound(player, target)
-            : fallenLeft > 0.0f) && Ready(state.FlameSpreadAt, FLAME_SPREAD_EVERY_MS))
+        if ((alive ? HasCinderWound(player, target) : fallenLeft > 0.0f)
+            && Ready(state.FlameSpreadAt, FLAME_SPREAD_EVERY_MS))
         {
             state.FlameSpreadAt = Now();
             std::size_t count = HasEmbersMarker(player, MOD_FIRESTORM_POUNCE) ? FIRESTORM_TARGETS : 1;
@@ -19363,10 +19338,13 @@ namespace
         if (!target->IsAlive() || !HasOwnRakeOrRip(player, target))
             return;
         float fresh = CinderFresh(player);
+        if (crit && HasEmbersMarker(player, MOD_FLASHPOINT))
+            fresh *= FLASHPOINT;
         AddDot(player, target, SPELL_CINDER_WOUND, fresh, CinderMs(player));
-        // A new wound, Ferocious Bite's 5 sec its own again (a refreshed aura keeps its longer maximum: Lasting).
+        // A new wound, Rip's 5 sec its own again (a refreshed aura keeps its longer maximum: Lasting).
         if (Aura* wound = target->GetAura(SPELL_CINDER_WOUND, me))
             wound->SetMaxDuration(CinderMs(player));
+        RenewFor(player, SPELL_KINDLED, EMPOWER_MS);
         Trace(player, Acore::StringFormat("Cinder Wound: {} over {} sec", int32(fresh), CinderMs(player) / 1000));
         if (HasEmbersMarker(player, MOD_ASHEN_RENEWAL) && Ready(state.AshenRenewalAt, ASHEN_EVERY_MS))
         {
@@ -19391,38 +19369,9 @@ namespace
             }
     }
 
-    // A direct Shred on the Hero's Cinder Wound: 10% of attack power as Fire (3 sec a target). A Rake on it: Burning
-    // Rake, the next Burning Claws 30% more.
-    void EmberClawHit(Player* player, Unit* target, uint32 firstRank)
+    // The wound's next tick at once, the wound losing that tick (the same damage, sooner).
+    void CinderTickNow(Player* player, Unit* target, Aura* wound)
     {
-        State& state = StateOf(player);
-        if (!HasCinderWound(player, target))
-            return;
-        if (firstRank == SPELL_SHRED)
-        {
-            auto& at = state.ShredEmberAt[target->GetGUID()];
-            if (Ready(at, SHRED_EMBER_EVERY_MS))
-            {
-                at = Now();
-                Strike(player, target, SPELL_SEARING_SHRED, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                    * SHRED_EMBER_AP
-                    * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
-            }
-        }
-        if (firstRank == SPELL_RAKE && HasEmbersMarker(player, MOD_BURNING_RAKE))
-            Renew(player, SPELL_BURNING_RAKE);
-    }
-
-    // Ferocious Bite on the Hero's Cinder Wound: 1 sec longer a combo point (5 sec an application); Smoldering Bite,
-    // its next tick at once.
-    void EmberBite(Player* player, Unit* target, uint8 points)
-    {
-        Aura* wound = CinderAura(player, target);
-        if (!wound)
-            return;
-        ExtendAura(wound, BITE_EXTEND_MS * int32(points), BITE_EXTEND_MOST_MS, CinderMs(player));
-        if (!HasEmbersMarker(player, MOD_SMOLDERING_BITE))
-            return;
         auto tick = dotTicks.find({ target->GetGUID(), wound->GetId(), player->GetGUID() });
         if (tick == dotTicks.end())
             return;
@@ -19435,16 +19384,48 @@ namespace
             wound->SetDuration(wound->GetDuration() - period);
     }
 
-    // Phoenix Claws: a direct Pyroblast on the Hero's Cinder Wound, a burst of 40% of spell power (8 sec apart).
-    void EmberPyroblast(Player* player, Unit* target)
+    // A Rake or Rip on the Hero's Cinder Wound: 25% of attack power as Fire (6 sec a target). A Rake: Burning Rake,
+    // the next Blazing Strike 30% more; Smoldering Rake, the wound's next tick at once.
+    void EmberClawHit(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
-        if (!HasEmbersMarker(player, MOD_PHOENIX_CLAWS) || !HasCinderWound(player, target)
-            || !Ready(state.PhoenixClawsAt, PHOENIX_CLAWS_EVERY_MS))
+        Aura* wound = CinderAura(player, target);
+        if (!wound)
             return;
-        state.PhoenixClawsAt = Now();
-        Strike(player, target, SPELL_PHOENIX_CLAWS,
-            RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_FIRE_BLAST) * PHOENIX_CLAWS_POWER);
+        auto& at = state.SearingRakeAt[target->GetGUID()];
+        if (Ready(at, SEARING_RAKE_EVERY_MS))
+        {
+            at = Now();
+            Strike(player, target, SPELL_SEARING_RAKE, player->GetTotalAttackPowerValue(BASE_ATTACK)
+                * SEARING_RAKE_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
+        }
+        if (firstRank != SPELL_RAKE)
+            return;
+        if (HasEmbersMarker(player, MOD_BURNING_RAKE))
+            Renew(player, SPELL_BURNING_RAKE);
+        if (HasEmbersMarker(player, MOD_SMOLDERING_RAKE) && target->IsAlive())
+            if (Aura* still = CinderAura(player, target))
+                CinderTickNow(player, target, still);
+    }
+
+    // Rip on the Hero's Cinder Wound: 1 sec longer a combo point (5 sec an application), and Searing Rake's Fire.
+    void EmberRip(Player* player, Unit* target, uint8 points)
+    {
+        if (Aura* wound = CinderAura(player, target))
+            ExtendAura(wound, RIP_EXTEND_MS * int32(points), RIP_EXTEND_MOST_MS, CinderMs(player));
+        EmberClawHit(player, target, SPELL_RIP);
+    }
+
+    // Cauterize: a Cinder Wound hit heals the Hero for 15% of it, at most 2% of maximum health.
+    void Cauterize(Player* player, int32 damage)
+    {
+        if (!HasEmbersMarker(player, MOD_EMBERS_CAUTERIZE) || !player->IsAlive())
+            return;
+        float heal = std::min(float(damage) * CAUTERIZE_SHARE,
+            float(player->GetMaxHealth()) * CAUTERIZE_CAP_PCT / 100.0f);
+        int32 amount = std::max(1, int32(heal));
+        Report(player, SPELL_EMBERS_CAUTERIZE, 'H', amount);
+        player->CastCustomSpell(player, SPELL_EMBERS_CAUTERIZE, &amount, nullptr, nullptr, true);
     }
 
     // Icy Touch landed: Frozen Prey on its victim (one primary mark: an earlier one goes; a fresh mark can be
@@ -19577,6 +19558,15 @@ namespace
             wound->SetDuration(wound->GetDuration() - period);
     }
 
+    // Ember Rush: the next Blazing Strike or Fiery Explosion, 10 Energy back.
+    void EmberRushRefund(Player* player)
+    {
+        if (!player->HasAura(SPELL_FLAMEBOUND_DISCOUNT))
+            return;
+        player->RemoveAurasDueToSpell(SPELL_FLAMEBOUND_DISCOUNT);
+        player->ModifyPower(POWER_ENERGY, EMBER_REFUND);
+    }
+
     // Kindled or Frostbitten Claw (its hit, damage): a second enemy within 5 yards takes it again as Fire or Frost,
     // and both bleed (Blazing Strike) or are frostbitten and slowed (Frostfang Strike).
     void EmpoweredClaw(Player* player, Unit* target, float damage, bool fire)
@@ -19586,19 +19576,20 @@ namespace
         bool wildfire = fire && HasEmbersMarker(player, MOD_WILDFIRE_CLAWS);
         if (fire)
         {
-            // Burning Claws: Burning Rake 30% more (spent), Flame-Tipped 40% more, Flame Shock Claws 25% more on the
-            // Hero's Flame Shock target: as Fire on its target, after its own hit.
+            // Burning Claws: Burning Rake 30% more (spent), Flame-Tipped 40% more: as Fire on its target, after its
+            // own hit. Kindled Claws: the Cinder Wound 2 sec longer (6 sec a wound). Ember Rush: 10 Energy back.
             float more = HasEmbersMarker(player, MOD_FLAME_TIPPED_CLAWS) ? FLAME_TIPPED : 0.0f;
             if (player->HasAura(SPELL_BURNING_RAKE))
             {
                 player->RemoveAurasDueToSpell(SPELL_BURNING_RAKE);
                 more += BURNING_RAKE;
             }
-            if (HasEmbersMarker(player, MOD_FLAME_SHOCK_CLAWS)
-                && target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
-                more += FS_CLAWS;
             if (more > 0.0f)
                 Strike(player, target, SPELL_BLAZING_STRIKE, damage * more);
+            if (HasEmbersMarker(player, MOD_KINDLED_CLAWS))
+                if (Aura* wound = CinderAura(player, target))
+                    ExtendAura(wound, KINDLED_CLAWS_MS, KINDLED_CLAWS_MOST_MS, CinderMs(player));
+            EmberRushRefund(player);
         }
         std::size_t seconds = wildfire ? WILDFIRE_CLAWS_TARGETS : 1;
         for (Unit* enemy : EnemiesAround(player, target, CLAW_SECOND_RADIUS))
@@ -19625,10 +19616,15 @@ namespace
     }
 
     // Kindled or Frostbitten Swipe to every enemy within 8 yards: Fiery Explosion (55% of attack power) leaves a
-    // whole Cinder Wound on each, Glacial Burst (100%) slows them 50%.
+    // whole Cinder Wound on each (Searing Rend: Blazing Bleed too), Glacial Burst (100%) slows them 50%.
     void EmpoweredSwipe(Player* player, bool fire)
     {
         player->RemoveAurasDueToSpell(fire ? SPELL_KINDLED : SPELL_FROSTBITTEN);
+        if (fire)
+            EmberRushRefund(player);
+        bool rend = fire && HasEmbersMarker(player, MOD_SEARING_REND);
+        float bleed = player->GetTotalAttackPowerValue(BASE_ATTACK) * BLAZING_BLEED_AP
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
         player->CastSpell(player, fire ? SPELL_FIERY_EXPLOSION_LOOK : SPELL_GLACIAL_BURST_LOOK, true);
         float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * (fire ? FIERY_EXPLOSION_AP : GLACIAL_BURST_AP)
             * SchoolBonus(player, fire ? SPELL_SCHOOL_MASK_FIRE : SPELL_SCHOOL_MASK_FROST);
@@ -19640,7 +19636,9 @@ namespace
                 continue;
             if (fire)
                 AddDot(player, enemy, SPELL_CINDER_WOUND_SPREAD, wound, CinderMs(player));
-            else
+            if (rend)
+                AddDot(player, enemy, SPELL_BLAZING_BLEED, bleed, CLAW_DOT_MS);
+            if (!fire)
                 Lasting(player, enemy, SPELL_GLACIAL_SLOW, GLACIAL_SLOW_MS);
         }
         Trace(player, fire ? "Fiery Explosion" : "Glacial Burst");
@@ -19692,12 +19690,6 @@ namespace
         if (shape && (shape->flags1 & SHAPESHIFT_FLAG_STANCE))
             return SPELL_CAST_OK;
         return form == FORM_CAT && catMay ? SPELL_CAST_OK : SPELL_FAILED_NOT_SHAPESHIFT;
-    }
-
-    // The rune is bound and its option chosen (a Cat may cast the spell the option answers).
-    bool CatOption(Unit* caster, uint32 runeAura, uint32 firstMarker, uint8 modifier)
-    {
-        return caster->HasAura(runeAura) && Marked(caster, firstMarker, modifier);
     }
 
     // Earth Shock the same way, for a Bear (or Dire Bear) with Ursoc's Champion: its guard ends with the form, and
@@ -27209,6 +27201,10 @@ class spell_titan_rune_dot : public AuraScript
         Player* hero = caster->GetCharmerOrOwnerPlayerOrPlayerItself();
         caster->CastCustomSpell(target, DotDamageSpell(GetId()), &damage, nullptr, nullptr, true, nullptr, nullptr,
             hero ? hero->GetGUID() : caster->GetGUID());
+        // Ember's Wrath's Cauterize: each Cinder Wound hit heals the Hero.
+        if ((GetId() == SPELL_CINDER_WOUND || GetId() == SPELL_CINDER_WOUND_SPREAD) && caster->ToPlayer()
+            && caster->HasAura(SPELL_RUNE_EMBERS_WRATH))
+            Cauterize(caster->ToPlayer(), damage);
     }
 
     void Gone(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -28003,8 +27999,6 @@ class spell_titan_rune_pyroblast_ember : public SpellScript
         Unit* target = GetHitUnit();
         if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
             PhoenixPyroblast(player, target, HitDamage(this), HitCrit(GetSpell(), target), _spent);
-        if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
-            EmberPyroblast(player, target);
     }
 
     void Register() override
@@ -30841,17 +30835,18 @@ class spell_titan_rune_embers_fire_blast : public SpellScript
         return CatFormGate(GetCaster(), GetCaster()->HasAura(SPELL_RUNE_EMBERS_WRATH));
     }
 
-    // The Cinder Wound on the Hero's Flame Shock target as it strikes (a Fire Blast that kills: gone by the
-    // after-hit).
+    // The Hero's Cinder Wound on the target as it strikes (a Fire Blast that kills: gone by the after-hit); whether
+    // it crit (Flashpoint).
     void Wound()
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         _left = 0.0f;
         _ms = 0;
-        if (!player || !target || !player->HasAura(SPELL_RUNE_EMBERS_WRATH)
-            || !target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
+        _crit = false;
+        if (!player || !target || !player->HasAura(SPELL_RUNE_EMBERS_WRATH))
             return;
+        _crit = HitCrit(GetSpell(), target);
         if (Aura* wound = CinderAura(player, target))
         {
             _left = DotLeft(player, target, wound->GetId());
@@ -30863,7 +30858,7 @@ class spell_titan_rune_embers_fire_blast : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (Unit* target = GetHitUnit(); player && target && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
-            CatFireBlast(player, target, _left, _ms);
+            CatFireBlast(player, target, _crit, _left, _ms);
     }
 
     void Register() override
@@ -30875,6 +30870,7 @@ class spell_titan_rune_embers_fire_blast : public SpellScript
 
     float _left = 0.0f;
     int32 _ms = 0;
+    bool _crit = false;
 };
 
 // Cat Form with Ember's Wrath or Whitefang bound: the Flame Cat or the Ice Cat, once the form has set its own look.
@@ -30894,45 +30890,26 @@ class spell_titan_rune_cat_form : public AuraScript
     }
 };
 
-// Flame Shock and Frost Shock (every rank): in Cat Form with their rune (Ember's Wrath, Whitefang; Flame Shock with
-// Whitefang's Flamefang too, for its shatter), and the next Claw or Swipe empowered: Kindled, Frostbitten.
+// Flame Shock and Frost Shock (every rank): never in Cat Form. Their form rule is gone from the spells (they once
+// served Ember's Wrath and Whitefang there), so the server keeps it.
 class spell_titan_rune_cat_shock : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_cat_shock);
 
-    bool Fire() { return FirstRank(GetSpellInfo()) == SPELL_FLAME_SHOCK; }
-
     SpellCastResult Check()
     {
-        Unit* caster = GetCaster();
-        if (!Fire())
-            return CatFormGate(caster, caster->HasAura(SPELL_RUNE_WHITEFANG));
-        return CatFormGate(caster, caster->HasAura(SPELL_RUNE_EMBERS_WRATH)
-            || CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_FLAMEFANG));
-    }
-
-    void Empower()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player || !GetHitUnit())
-            return;
-        if (Fire() && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
-            RenewFor(player, SPELL_KINDLED, EMPOWER_MS);
-        else if (!Fire() && player->HasAura(SPELL_RUNE_WHITEFANG))
-            RenewFor(player, SPELL_FROSTBITTEN, EMPOWER_MS);
+        return CatFormGate(GetCaster(), false);
     }
 
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_cat_shock::Check);
-        AfterHit += SpellHitFn(spell_titan_rune_cat_shock::Empower);
     }
 };
 
-// Pyroblast, Frostbolt and Moonfire (every rank): in Cat Form only with the rune option that uses them there (Ember's
-// Wrath's Phoenix Claws; Whitefang's Predator's Chill or Clawing Cold; Whitefang's Moonfrost). Pyroblast and
-// Frostbolt lose their "not while shapeshifted" rule at load, Moonfire gains Cat Form among its forms (Moonkin's);
-// out of Cat Form each is as ever.
+// Pyroblast, Frostbolt and Moonfire (every rank): never in Cat Form (no cat rune uses them there now). Pyroblast and
+// Frostbolt lose their "not while shapeshifted" rule at load, Moonfire gains Cat Form among its forms (Moonkin's), so
+// the server keeps it; out of Cat Form each is as ever.
 class spell_titan_rune_cat_cast : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_cat_cast);
@@ -30943,18 +30920,11 @@ class spell_titan_rune_cat_cast : public SpellScript
         switch (FirstRank(GetSpellInfo()))
         {
             case SPELL_PYROBLAST:
-                return CatFormGate(caster,
-                    CatOption(caster, SPELL_RUNE_EMBERS_WRATH, SPELL_EMBERS_MODIFIER_FIRST, MOD_PHOENIX_CLAWS));
             case SPELL_FROSTBOLT:
-                return CatFormGate(caster,
-                    CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_PREDATORS_CHILL)
-                    || CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_CLAWING_COLD));
+                return CatFormGate(caster, false);
             case SPELL_MOONFIRE:
                 // Its other forms are the core's to judge (Moonkin Form yes, the rest no).
-                if (caster->GetShapeshiftForm() != FORM_CAT
-                    || CatOption(caster, SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MOD_MOONFROST_FANG))
-                    return SPELL_CAST_OK;
-                return SPELL_FAILED_NOT_SHAPESHIFT;
+                return caster->GetShapeshiftForm() != FORM_CAT ? SPELL_CAST_OK : SPELL_FAILED_NOT_SHAPESHIFT;
             default:
                 return SPELL_CAST_OK;
         }
@@ -31111,6 +31081,34 @@ public:
     }
 };
 
+// Rip (every rank) with Ember's Wrath, which no spell script answers: its combo points as it is cast, then, once it
+// has landed (the Hero's own Rip fresh on the target), the Cinder Wound longer and its Fire (EmberRip).
+class titan_runes_embers_rip : public PlayerScript
+{
+public:
+    titan_runes_embers_rip() : PlayerScript("titan_runes_embers_rip", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (spell->IsTriggered() || spell->GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_RIP
+            || !player->HasAura(SPELL_RUNE_EMBERS_WRATH))
+            return;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (!target)
+            return;
+        uint8 points = player->GetComboPoints(target);
+        ObjectGuid const victim = target->GetGUID();
+        uint32 const spellId = spell->GetSpellInfo()->Id;
+        player->m_Events.AddEventAtOffset([player, victim, spellId, points]
+        {
+            Unit* enemy = player->IsInWorld() ? ObjectAccessor::GetUnit(*player, victim) : nullptr;
+            Aura* rip = enemy ? enemy->GetAura(spellId, player->GetGUID()) : nullptr;
+            if (rip && enemy->IsAlive() && rip->GetMaxDuration() - rip->GetDuration() < 500)
+                EmberRip(player, enemy, points);
+        }, 1ms);
+    }
+};
+
 class titan_runes_load : public GlobalScript
 {
 public:
@@ -31136,22 +31134,11 @@ public:
     }
 };
 
-// Rake, Mangle (Cat), Shred and Claw (every rank): Whitefang's shatter (Shred, Mangle), Ember's Wrath's Blazing Rake
-// (Rake), Flamebound's Energy back (Rake, Mangle) and the shocks' empowered Claw.
+// Rake, Mangle (Cat), Shred and Claw (every rank): Whitefang's shatter (Shred, Mangle), Ember's Wrath's Rake on the
+// wound (EmberClawHit) and the empowered Claw.
 class spell_titan_rune_cat_strike : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_cat_strike);
-
-    void Refund()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        uint32 first = FirstRank(GetSpellInfo());
-        if (player && first == SPELL_SHRED && player->HasAura(SPELL_FLAMEBOUND_DISCOUNT))
-        {
-            player->RemoveAurasDueToSpell(SPELL_FLAMEBOUND_DISCOUNT);
-            player->ModifyPower(POWER_ENERGY, EMBER_REFUND);
-        }
-    }
 
     void Hit()
     {
@@ -31169,18 +31156,17 @@ class spell_titan_rune_cat_strike : public SpellScript
         }
         if ((first == SPELL_SHRED || first == SPELL_MANGLE_CAT) && player->HasAura(SPELL_RUNE_WHITEFANG))
             Shatter(player, target);
-        if ((first == SPELL_SHRED || first == SPELL_RAKE) && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
+        if (first == SPELL_RAKE && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
             EmberClawHit(player, target, first);
     }
 
     void Register() override
     {
-        AfterCast += SpellCastFn(spell_titan_rune_cat_strike::Refund);
         AfterHit += SpellHitFn(spell_titan_rune_cat_strike::Hit);
     }
 };
 
-// Ferocious Bite (every rank): Whitefang's Cold Blood, Ember's Wrath's Molten Bite.
+// Ferocious Bite (every rank): Whitefang's Cold Blood.
 class spell_titan_rune_ferocious_bite : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_ferocious_bite);
@@ -31194,9 +31180,6 @@ class spell_titan_rune_ferocious_bite : public SpellScript
         if (player->HasAura(SPELL_RUNE_WHITEFANG))
             if (uint8 points = player->GetComboPoints(target))
                 FangBite(player, target, points);
-        if (player->HasAura(SPELL_RUNE_EMBERS_WRATH))
-            if (uint8 points = player->GetComboPoints(target))
-                EmberBite(player, target, points);
     }
 
     void Register() override
@@ -31924,6 +31907,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_bear_shock);
     new titan_runes_load();
     new titan_runes_restless_legion();
+    new titan_runes_embers_rip();
     new titan_runes_spellblade_player();
     new titan_runes_spellblade_unit();
     new titan_runes_spellblade_mods();

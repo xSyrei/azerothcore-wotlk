@@ -1777,9 +1777,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Druid, Feral)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_EmbersWrath",
-      keywords = "druid feral cat form fire blast rake rip ferocious bite swipe mangle cinder wound burn bleed fire " ..
-          "mage energy flame shock claw blazing strike fiery explosion shaman shred ferocious bite flame shock icy " ..
-          "touch pyroblast swipe rejuvenation rake spread",
+      keywords = "druid feral cat form fire blast rake rip swipe cinder wound burn bleed fire mage energy claw " ..
+          "blazing strike fiery explosion kindled flashpoint cauterize heal spread",
       slots = { "Ignition", "Claws", "Instinct" },
       builtFrom = "Rake or Rip",
       spentWith = "Fire Blast, in Cat Form too",
@@ -1787,27 +1786,28 @@ EmberforgeRunesCatalog = {
       core = "Fire Blast works in Cat Form, at its own mana cost and cooldown. Cast on an enemy bleeding from your " ..
           "own Rake, Rip or Blazing Bleed, it ignites Cinder Wound: 70% of your attack power plus 100% of your " ..
           "spell power as Fire damage over 6 sec, dealt every 2 sec. The bleed stays. A new Cinder Wound keeps what " ..
-          "the old one had left, up to twice a fresh one. Shred on an enemy with your Cinder Wound adds 10% of your " ..
-          "attack power as Fire damage, once every 3 sec for each enemy. Ferocious Bite on it makes the wound last " ..
-          "1 sec longer for each combo point (up to 5 sec more for each wound). Fire Blast on an enemy with both " ..
-          "your Flame Shock and your Cinder Wound copies what is left of the wound to one more enemy within 8 yards " ..
-          "that has none, once every 8 sec. Flame Shock (usable in Cat Form) readies your next Claw or Swipe within " ..
-          "10 sec. Claw becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, and both take " ..
+          "the old one had left, up to twice a fresh one. Rake or Rip on an enemy with your Cinder Wound adds 25% of " ..
+          "your attack power as Fire damage at once, once every 6 sec for each enemy. Rip on it makes the wound " ..
+          "last 1 sec longer for each combo point (up to 5 sec more for each wound). Fire Blast on an enemy that " ..
+          "already has your Cinder Wound copies what is left of the wound to one more enemy within 8 yards that has " ..
+          "none, once every 8 sec. Igniting a Cinder Wound readies your next Claw or Swipe within 10 sec. Claw " ..
+          "becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, and both take " ..
           "Blazing Bleed, 60% of your attack power over 6 sec. Swipe becomes Fiery Explosion: 55% of your attack " ..
           "power as Fire damage to every enemy within 8 yards, each left with a fresh Cinder Wound.",
-      loop = "Rake or Rip, Fire Blast to ignite Cinder Wound, Shred and Bite to feed it; Flame Shock, then Claw or " ..
+      loop = "Rake or Rip, Fire Blast to ignite Cinder Wound, Rake and Rip to feed it; then the kindled Claw or " ..
           "Swipe.",
       spells = {
         ["Fire Blast"] = "Usable in Cat Form. On an enemy bleeding from your own Rake or Rip, ignites Cinder " ..
-            "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec.",
-        ["Flame Shock"] = "Usable in Cat Form. Kindles your next Claw or Swipe within 10 sec: Claw becomes " ..
-            "Blazing Strike, Swipe becomes Fiery Explosion.",
-        ["Claw"] = "Kindled (after Flame Shock): becomes Blazing Strike, its hit again on a second enemy within 5 " ..
+            "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec, and kindles " ..
+            "your next Claw or Swipe within 10 sec.",
+        ["Claw"] = "Kindled (after igniting a Cinder Wound): becomes Blazing Strike, its hit again on a second enemy within 5 " ..
             "yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites that bleed too.",
-        ["Swipe (Cat)"] = "Kindled (after Flame Shock): becomes Fiery Explosion, 55% of your attack power as " ..
+        ["Swipe (Cat)"] = "Kindled (after igniting a Cinder Wound): becomes Fiery Explosion, 55% of your attack power as " ..
             "Fire damage to every enemy within 8 yards, each left with a whole Cinder Wound.",
-        ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy.",
-        ["Rip"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy.",
+        ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
+            "attack power as Fire damage, once every 6 sec.",
+        ["Rip"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
+            "attack power as Fire damage (once every 6 sec) and makes it last 1 sec longer for each combo point.",
       },
       mods = {
         { name = "Cinderclaw",
@@ -1817,23 +1817,21 @@ EmberforgeRunesCatalog = {
               "its full damage. With no other enemy that close, its target takes 25% more." },
         { name = "Living Flame",
           text = "Cinder Wound deals 15% more damage." },
-        { name = "Flame Shock Claws",
-          text = "Blazing Strike on your Flame Shock target deals 25% more, as extra Fire damage." },
-        { name = "Frozen Embers",
-          text = "Fire Blast on your Frost Fever target also deals 20% of your attack power as Frost damage, once " ..
-              "every 6 sec." },
+        { name = "Kindled Claws",
+          text = "Blazing Strike on your Cinder Wound target makes the wound last 2 sec longer (up to 6 sec more " ..
+              "for each wound)." },
+        { name = "Flashpoint",
+          text = "A Fire Blast that crits ignites a Cinder Wound 50% stronger." },
         { name = "Ember Rush",
-          text = "Fire Blast makes you move 20% faster for 4 sec, and your next Shred within 6 sec gives you 10 " ..
-              "Energy back." },
-        { name = "Smoldering Bite",
-          text = "Ferocious Bite on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound " ..
-              "loses that hit, so it deals the same damage, sooner." },
+          text = "Fire Blast makes you move 20% faster for 4 sec, and your next Blazing Strike or Fiery Explosion " ..
+              "within 6 sec gives you 10 Energy back." },
+        { name = "Smoldering Rake",
+          text = "Rake on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound loses that " ..
+              "hit, so it deals the same damage, sooner." },
         { name = "Firestorm Pounce",
-          text = "Fire Blast on your Flame Shock target copies its Cinder Wound to every enemy within 8 yards of it " ..
-              "instead of one." },
-        { name = "Phoenix Claws",
-          text = "Pyroblast works in Cat Form. Pyroblast on your Cinder Wound target bursts for 40% of your spell " ..
-              "power as Fire damage, once every 8 sec." },
+          text = "Fire Blast's wound copy reaches every enemy within 8 yards that has none, instead of one." },
+        { name = "Searing Rend",
+          text = "Fiery Explosion also leaves Blazing Bleed on every enemy it hits." },
         { name = "Wildfire Swipe",
           text = "Swipe with an enemy that has your Cinder Wound within 8 yards copies half of what is left of it " ..
               "to one more enemy within 8 yards of that one, once every 8 sec." },
@@ -1844,20 +1842,20 @@ EmberforgeRunesCatalog = {
         { name = "Phoenix Scar",
           text = "When a Cinder Wound runs out on a living enemy, it deals 20% of your attack power as Fire damage " ..
               "to it." },
-        { name = "Healing Flame",
-          text = "Fire Blast on a bleeding enemy while your Rejuvenation is on you heals you for 6% of your maximum " ..
-              "health, once every 10 sec." },
+        { name = "Cauterize",
+          text = "Each hit of your Cinder Wound heals you for 15% of its damage, up to 2% of your maximum health " ..
+              "per hit." },
         { name = "Burning Rake",
           text = "Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more " ..
               "damage, as extra Fire damage." },
       },
       builds = {
-        { name = "The Pyre", mods = { "Cinderclaw", "Smoldering Bite", "Phoenix Scar" },
-          text = "One enemy with a stronger Cinder Wound that Bite burns faster and that bursts when it ends." },
+        { name = "The Pyre", mods = { "Cinderclaw", "Smoldering Rake", "Phoenix Scar" },
+          text = "One enemy with a stronger Cinder Wound that Rake burns faster and that bursts when it ends." },
         { name = "The Wildfire", mods = { "Wildfire Claws", "Firestorm Pounce", "Flame-Tipped Claws" },
-          text = "Flame Shock, then Blazing Strikes that hit several enemies, harder." },
+          text = "Fire Blast spreads the wound through the pack, then Blazing Strikes hit several enemies, harder." },
         { name = "The Ember", mods = { "Living Flame", "Ember Rush", "Ashen Renewal" },
-          text = "Fire Blast and Shred keep your Energy up and your feet fast." },
+          text = "Fire Blast and the kindled strikes keep your Energy up and your feet fast." },
       },
     },
     { id = 45,

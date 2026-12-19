@@ -1662,13 +1662,13 @@ SPELLS += [
     {**buff(91427, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Movement speed increased by 20%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
-    {**buff(91428, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Your next Shred gives 10 Energy back.',
+    {**buff(91428, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Your next Blazing Strike or Fiery Explosion gives 10 Energy back.',
             DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
          'Fire Blast works in Cat Form. On an enemy bleeding from your Rake or Rip, it ignites Cinder Wound: 70% of '
-         'your attack power plus 100% of your spell power as Fire damage over 6 sec. Flame Shock turns your next Claw '
-         'into Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
+         'your attack power plus 100% of your spell power as Fire damage over 6 sec, and turns your next Claw into '
+         'Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
             DURATION_16S, aura(AURA_DUMMY, 1, 0), FROST),
@@ -2110,9 +2110,9 @@ EXTENDED_MODIFIERS = [
                                 'Overcharge'),
                                ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
                                ('Stormfront', 'Tempo', 'Ride the Lightning', 'Thunderhead', 'Violent Grounding')]),
-    (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Flame Shock Claws', 'Frozen Embers'),
-                          ('Ember Rush', 'Smoldering Bite', 'Firestorm Pounce', 'Phoenix Claws', 'Wildfire Swipe'),
-                          ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Healing Flame', 'Burning Rake')]),
+    (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Kindled Claws', 'Flashpoint'),
+                          ('Ember Rush', 'Smoldering Rake', 'Firestorm Pounce', 'Searing Rend', 'Wildfire Swipe'),
+                          ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Cauterize', 'Burning Rake')]),
     (91770, HOLLOW_ICON, [('Swelling Choir', 'Zealots', 'Fervor', 'Twin Shadows', 'Haunted Ground'),
                           ('Unison', 'Dissonance', 'Accusation', 'Litany', 'Procession'),
                           ('Last Word', 'Martyrdom', 'Rising Again', 'Unholy Detonation', 'Void Communion')]),
@@ -2255,11 +2255,10 @@ SPELLS += [
     buff(91844, 'Dead Aim', PISTOL_ICON, 'Your next Pistol Shot deals 5% more damage a stack.', DURATION_8S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
     # Ember's Wrath.
-    strike(91860, 'Searing Shred', 'Spell_Fire_Incinerate', FIRE, VISUAL_SCORCH),
-    strike(91861, 'Frozen Embers', 'Spell_Frost_FrostShock', FROST, VISUAL_ICE_LANCE),
-    strike(91862, 'Phoenix Claws', 'Spell_Fire_Burnout', FIRE, VISUAL_FIRE_BLAST),
+    strike(91860, 'Searing Wound', 'Spell_Fire_Incinerate', FIRE, VISUAL_SCORCH),
+    # 91861 and 91862: Frozen Embers and Phoenix Claws, retired.
     strike(91863, 'Phoenix Scar', 'Spell_Fire_SelfDestruct', FIRE, VISUAL_SCORCH),
-    heal(91864, 'Healing Flame', 'Spell_Nature_Rejuvenation', 'The flame mends you.'),
+    heal(91864, 'Cauterize', 'Spell_Fire_Incinerate', 'The wound cauterizes yours.'),
     buff(91865, 'Burning Rake', 'Ability_Druid_Disembowel', 'Your next Blazing Strike deals 30% more damage.',
          DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Whitefang.
