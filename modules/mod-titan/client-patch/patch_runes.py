@@ -1994,10 +1994,9 @@ AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71
 SCARLET_ICON, GROVE_ICON, IRON_ICON = ('Ability_Rune_ScarletBenediction', 'Ability_Rune_Evergrove',
                                        'Ability_Rune_IronReckoning')
 EXTENDED_MODIFIERS = [
-    (93401, SCARLET_ICON, [('Verdant Embrace', 'Resonant Echo', 'Scarlet Bloom', 'Holy Resonance',
-                            'Prayerful Echo'),
-                           ('Reversion', 'Echo Chamber', "Lifebinder's Vow", 'Lingering Light', 'Circle of Petals'),
-                           ('Dream Breath', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
+    (93401, SCARLET_ICON, [('Echoing Shock', 'Resonant Echo', 'Scarlet Bloom', 'Shielded Echo', 'Renewing Echo'),
+                           ('Reversion', 'Echo Chamber', 'Vow of the Wounded', 'Lingering Light', 'Drifting Petals'),
+                           ('Crimson Tide', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
     (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Nourishing Grove', 'Thorned Grove'),
                          ('Wild Seeding', 'Evergreen', 'Lifebound', 'Tranquil Grove', 'Quickening Grove'),
                          ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Wild Bloom', 'Innervating Grove')]),
@@ -3340,6 +3339,8 @@ SPELLS += [
          'At 5, your next Holy Light, Flash of Light, Flash Heal or Greater Heal releases a Crimson Burst.',
          DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     heal(93388, 'Crimson Burst', 'Spell_Holy_Restoration', 'The Benediction released.'),
+    heal(96301, 'Echoing Shock', SCARLET_ICON, 'The Holy Shock echoes.'),
+    absorb(96302, 'Shielded Echo', SCARLET_ICON, DURATION_8S),
     {**heal(93390, 'Verdant Embrace', 'Ability_Evoker_VerdantEmbrace', ''), 'visual': 'VerdantEmbraceHeal'},
     {**periodic_heal(93392, 'Reversion', 'Ability_Evoker_Reversion',
                      'Healing every 2 sec, twice below half health.', DURATION_15S, 'ReversionHot'),

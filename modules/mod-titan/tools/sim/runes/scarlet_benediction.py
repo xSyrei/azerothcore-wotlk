@@ -3,7 +3,7 @@
 every Echo), CrimsonBurst, GainBenediction, AnomalyTick, Spiritbloom, ScarletHit; constants after the ScarletModifier
 enum (RUNE_THIRD: every share is a third, rune power triples it). The Echo's repeat and the Crimson Burst are bigger
 (SB_* to tune), and the rotation builds four Echoes with the instants, then releases them with one Holy Light.
-Lifebinder's Vow is 90% on the Beacon's ally (SB_LIFE; the design doc's table was tuned at 200%). Heals name their
+Vow of the Wounded is 90% on an ally below 35% (SB_VOW; a fifth of the releases, SB_VOW_SHARE). Heals name their
 ally where the model knows it (the effective-healing cap, engine.py, TITAN_SIM_EFFECTIVE=1); the Echoed ally, the
 burst's five and the rest go to the most injured.
 
@@ -16,7 +16,7 @@ The Hero heals a 5-ally group: Holy Shock on cooldown, Power Word: Shield and Re
 direct heal (Flash of Light, or Holy Light / Spiritbloom) goes on an Echoed ally, spending it for a 50% repeat and a
 Benediction; at 5, the next direct heal releases the Crimson Burst (60% of it to 5 allies).
 
-Its heals over time (Reversion, Dream Breath's, Lingering Light) are built from RuneHealing or a repeat of a heal,
+Its heals over time (Reversion, Lingering Light) are built from RuneHealing or a repeat of a heal,
 the healing-done multiplier already in them; the core applies it again on each tick (SpellAuraEffects.cpp:6636), so
 the code takes it out of their tick (TickBeforeHealingDone): paid once. Before the fix (TITAN_SIM_ONCE=0) it was paid
 twice.
@@ -30,26 +30,28 @@ ONCE = os.environ.get('TITAN_SIM_ONCE', '1') == '1'
 
 RUNE, NAME, ROLE, PROFILE = 52, 'Scarlet Benediction', 'heal', 'healer'
 SLOTS = [
-    ['Verdant Embrace', 'Resonant Echo', 'Scarlet Bloom', 'Holy Resonance', 'Prayerful Echo'],
-    ['Reversion', 'Echo Chamber', "Lifebinder's Vow", 'Lingering Light', 'Circle of Petals'],
-    ['Dream Breath', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution'],
+    ['Echoing Shock', 'Resonant Echo', 'Scarlet Bloom', 'Shielded Echo', 'Renewing Echo'],
+    ['Reversion', 'Echo Chamber', 'Vow of the Wounded', 'Lingering Light', 'Drifting Petals'],
+    ['Crimson Tide', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution'],
 ]
 
 THIRD = 1.0 / 3.0
 _e = lambda k, v: float(os.environ.get(k, v))
 # The rework (SB_* to tune): the tooltip's shares, stored as thirds.
 ECHO_SHARE, RESONANT_SHARE = _e('SB_ECHO', '0.45') * THIRD, _e('SB_RESONANT', '0.6') * THIRD
-LIFEBINDER_SHARE = _e('SB_LIFE', '0.9') * THIRD
+VOW_SHARE, VOW_PART = _e('SB_VOW', '0.9') * THIRD, _e('SB_VOW_SHARE', '0.2')
 BURST_SHARE, BURST_ALLIES, ECHOES_MOST, BENEDICTION_MOST = _e('SB_BURST', '1.2') * THIRD, 5, 4, 5
-ECHO_FIRST = os.environ.get('SB_ECHO_FIRST', '1') == '1'     # the rework's rotation: Echoes before Circle
+TIDE_ALLIES = 8                                     # Crimson Tide: the burst's allies (each Echoed)
+SHOCK_POWER, SHOCK_EVERY = _e('SB_SHOCK', '1.0') * THIRD, 12.0     # Echoing Shock
+SHIELDED_SHARE = _e('SB_SHIELDED', '0.3') * THIRD                  # Shielded Echo: the absorb's share
+DRIFT_EVERY = 10.0                                                 # Drifting Petals
 SPEND_ALL = os.environ.get('SB_ALL', '1') == '1'             # the rework: a direct heal spends every Echo
 ECHO_CHAMBER_KEPT = 1
 CHAMBER_EVERY = _e('SB_CHAMBER_EVERY', '8')   # Echo Chamber: once every this many sec
 RELEASE_AT = int(_e('SB_RELEASE', '4'))     # the rotation: release the Echoes once this many are up
 ABSOLUTION_MORE = _e('SB_ABSOLUTION', '1.25')            # the rework: Crimson Absolution's burst this much more
-VERDANT_POWER, BLOOM_POWER = _e('SB_VERDANT', '3.5') * THIRD, _e('SB_BLOOM', '1.0') * THIRD
+BLOOM_POWER = _e('SB_BLOOM', '1.0') * THIRD
 REVERSION_TICK, LINGERING_SHARE = _e('SB_REVERSION', '0.25') * THIRD, _e('SB_LINGER', '0.2')
-DREAM_POWER, DREAM_HOT, DREAM_SPENT = _e('SB_DREAM', '0.8') * THIRD, 0.3, _e('SB_DREAM_SPENT', '4.5')
 SPIRITBLOOM_POWER, SPIRITBLOOM_SPLIT = _e('SB_SPIRIT', '2.0') * THIRD, 0.5
 ANOMALY_SHIELD, ANOMALY_ALLIES, STASIS_CHARGES = _e('SB_ANOM', '0.2') * THIRD, 4, int(_e('SB_STASIS', '2'))
 ANOMALY_ECHOES = int(_e('SB_ANOM_ECHOES', '1'))      # the rework: the bubble Echoes this many
@@ -57,7 +59,7 @@ ALLIES = 5
 SHIELD_EVERY, RENEW_EVERY = 6.0, 5.0
 
 HOLY_SHOCK, HOLY_LIGHT, FLASH_OF_LIGHT = D.rank_at(25914), D.rank_at(635), D.rank_at(19750)
-RENEW, PWS, POM, COH = D.rank_at(139), D.rank_at(17), D.rank_at(33076), D.rank_at(34861)
+RENEW, PWS = D.rank_at(139), D.rank_at(17)
 
 
 def core_heal(sim, spell_id, coef_kind='direct'):
@@ -77,7 +79,7 @@ def simulate(sim, picks):
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     st = sim.state
-    st.update(echoes=0, benediction=0, bloom=0, stasis=0)
+    st.update(echoes=0, shield_echoes=0, benediction=0, bloom=0, stasis=0)
 
     def again():
         """The healing-done multiplier on a heal over time's tick of the rune's: 1 once it is taken out of the
@@ -115,15 +117,25 @@ def simulate(sim, picks):
             return
         if spend_benediction():
             burst = BURST_SHARE * (ABSOLUTION_MORE if pick(2, 'Crimson Absolution') else 1.0)
-            sim.heal('Crimson Burst', amount_cast * burst, targets=BURST_ALLIES, rune=True, modifiers=False)
+            allies = min(ALLIES, TIDE_ALLIES) if pick(2, 'Crimson Tide') else BURST_ALLIES
+            sim.heal('Crimson Burst', amount_cast * burst, targets=allies, rune=True, modifiers=False)
+            tide = allies if pick(2, 'Crimson Tide') else 0
+        else:
+            tide = 0
         # The rework: the heal spends every Echo (each Echoed ally healed again for a share of it), not one.
         spent = st['echoes'] if SPEND_ALL else min(1, st['echoes'])
+        shielded = min(spent, st['shield_echoes'])
         st['echoes'] -= spent
-        for _ in range(spent):
+        st['shield_echoes'] -= shielded
+        for i in range(spent):
             share = RESONANT_SHARE if pick(0, 'Resonant Echo') else ECHO_SHARE
-            if pick(1, "Lifebinder's Vow"):
-                share = (share * (ALLIES - 1) + LIFEBINDER_SHARE) / ALLIES     # the Beacon's ally a fifth of them
+            if pick(1, 'Vow of the Wounded'):
+                share = share * (1 - VOW_PART) + VOW_SHARE * VOW_PART        # an ally below 35% part of the time
             repeat = sim.heal('Scarlet Echo', amount_cast * share, rune=True, modifiers=False)
+            if i < shielded and pick(0, 'Shielded Echo'):
+                sim.shield('Shielded Echo', amount_cast * SHIELDED_SHARE, rune=True)
+            if pick(0, 'Renewing Echo') and st.get('renews', 0) > 0:
+                renew_ticks(sim, 1)                                         # the Renew renewed: one more round
             if pick(1, 'Lingering Light'):
                 sim.heal('Lingering Light', repeat * LINGERING_SHARE * again(), modifiers=False)
             gain_benediction()
@@ -132,13 +144,27 @@ def simulate(sim, picks):
         if spent and pick(1, 'Echo Chamber') and SPEND_ALL and sim.t - st.get('chamber_at', -99.0) >= CHAMBER_EVERY:
             st['chamber_at'] = sim.t
             add_echo(ECHO_CHAMBER_KEPT)                                     # the rework: one stays
+        if tide:
+            add_echo(tide)                                                  # Crimson Tide: after the release
+        if spent and pick(1, 'Drifting Petals') and sim.t - st.get('drift_at', -99.0) >= DRIFT_EVERY:
+            st['drift_at'] = sim.t
+            add_echo()
         if st['bloom'] > 0:
             st['bloom'] -= 1
             sim.heal('Scarlet Bloom', rune_power(sim) * BLOOM_POWER, rune=True, modifiers=False)
 
     def holy_shock(sim):
         sim.heal('Holy Shock', D.effect(HOLY_SHOCK, 0) + D.coefficient(HOLY_SHOCK) * sim.p.healing_power)
-        add_echo(2 if pick(0, 'Holy Resonance') else 1)
+        add_echo()
+        if pick(0, 'Echoing Shock') and sim.t - st.get('shock_at', -99.0) >= SHOCK_EVERY:
+            st['shock_at'] = sim.t
+            sim.heal('Echoing Shock', rune_power(sim) * SHOCK_POWER, rune=True, modifiers=False)
+            add_echo()
+
+    def renew_ticks(sim, rounds):
+        per_tick = D.effect(RENEW, 0) + D.coefficient(RENEW, 'dot') * sim.p.healing_power   # dot_bonus is per tick
+        for i in range(1, 1 + rounds):
+            sim.at(3.0 * i, lambda s: s.heal('Renew', per_tick, can_crit=False))
 
     def renew(sim):
         if pick(1, 'Reversion'):
@@ -147,41 +173,18 @@ def simulate(sim, picks):
                 sim.at(2.0 * i, lambda s: s.heal('Reversion', tick * 1.25 * again(), rune=True,
                                                  modifiers=False, can_crit=False))
         else:
-            per_tick = D.effect(RENEW, 0) + D.coefficient(RENEW, 'dot') * sim.p.healing_power   # dot_bonus is per tick
-            for i in range(1, 6):
-                sim.at(3.0 * i, lambda s: s.heal('Renew', per_tick, can_crit=False))
+            renew_ticks(sim, 5)
+        st['renews'] = st.get('renews', 0) + 1
+        sim.at(15.0, lambda s: st.update(renews=max(0, st['renews'] - 1)))
         add_echo()
         if pick(0, 'Scarlet Bloom'):
             st['bloom'] = min(ECHOES_MOST, st['bloom'] + 1)
 
     def shield(sim):
         sim.shield('Power Word: Shield', (D.effect(PWS, 0) + 0.8068 * sim.p.healing_power) * sim.p.healing_done)
+        if rune and st['echoes'] < ECHOES_MOST:
+            st['shield_echoes'] = min(ECHOES_MOST, st['shield_echoes'] + 1)
         add_echo()
-
-    def mending(sim):
-        bounces = 5
-        amount = D.effect(POM, 0) + 0.8068 * sim.p.healing_power
-        sim.heal('Prayer of Mending', amount, targets=bounces)
-        if pick(0, 'Prayerful Echo'):
-            add_echo(min(bounces, ECHOES_MOST))
-
-    def circle(sim):
-        sim.heal('Circle of Healing', D.effect(COH, 0) + D.coefficient(COH) * sim.p.healing_power, targets=ALLIES)
-        if pick(1, 'Circle of Petals'):
-            add_echo(2)
-
-    def verdant(sim):
-        sim.heal('Verdant Embrace', rune_power(sim) * VERDANT_POWER, rune=True, modifiers=False)
-        add_echo()
-
-    def dream_breath(sim):
-        spent = spend_benediction()
-        heal = rune_power(sim) * DREAM_POWER * (DREAM_SPENT if spent else 1.0)
-        sim.heal('Dream Breath', heal, targets=ALLIES, rune=True, modifiers=False)
-        sim.heal('Dream Breath (over time)', heal * DREAM_HOT * again(), targets=ALLIES, rune=True,
-                 modifiers=False, can_crit=False)
-        if spent:
-            add_echo(ALLIES)
 
     def spiritbloom(sim):
         # The rework: with 5 Benediction its others are healed in full and the Crimson Burst still goes off (the
@@ -209,21 +212,11 @@ def simulate(sim, picks):
         # full (or when nothing builds), the Crimson Burst with it when it is charged.
         if sim.ready('Holy Shock'):
             return lambda: sim.use('Holy Shock', holy_shock, cooldown=D.cooldown(D.rank_at(20473)))
-        if pick(0, 'Verdant Embrace') and sim.ready('Verdant Embrace'):
-            return lambda: sim.use('Verdant Embrace', verdant, cooldown=12.0)
-        if sim.ready('Prayer of Mending'):
-            return lambda: sim.use('Prayer of Mending', mending, cooldown=D.cooldown(POM))
         full = st['echoes'] >= RELEASE_AT or (st['benediction'] >= BENEDICTION_MOST and st['echoes'] > 0)
         if not full and sim.ready('Power Word: Shield'):
             return lambda: sim.use('Power Word: Shield', shield, cooldown=SHIELD_EVERY)
         if not full and sim.ready('Renew'):
             return lambda: sim.use('Renew', renew, cooldown=RENEW_EVERY)
-        if not full and sim.ready('Circle of Healing'):
-            return lambda: sim.use('Circle of Healing', circle, cooldown=D.cooldown(COH))
-        if pick(2, 'Dream Breath') and st['benediction'] >= BENEDICTION_MOST:
-            return lambda: sim.use('Dream Breath', dream_breath, cast=2.0)
-        if st['echoes'] == 0 and sim.ready('Circle of Healing'):
-            return lambda: sim.use('Circle of Healing', circle, cooldown=D.cooldown(COH))
         if pick(2, 'Spiritbloom'):
             if instant:
                 st['stasis'] -= 1
@@ -238,22 +231,12 @@ def simulate(sim, picks):
     def old_rotation(sim, instant):
         if sim.ready('Holy Shock'):
             return lambda: sim.use('Holy Shock', holy_shock, cooldown=D.cooldown(D.rank_at(20473)))
-        if pick(0, 'Verdant Embrace') and sim.ready('Verdant Embrace'):
-            return lambda: sim.use('Verdant Embrace', verdant, cooldown=12.0)
-        if sim.ready('Prayer of Mending'):
-            return lambda: sim.use('Prayer of Mending', mending, cooldown=D.cooldown(POM))
-        if sim.ready('Circle of Healing') and not (rune and ECHO_FIRST and st['echoes'] > 0):
-            return lambda: sim.use('Circle of Healing', circle, cooldown=D.cooldown(COH))
         # A healer's upkeep: a shield every 6 sec, Renew kept on three allies (one every 5 sec); the rest of the
         # time direct heals.
         if sim.ready('Power Word: Shield'):
             return lambda: sim.use('Power Word: Shield', shield, cooldown=SHIELD_EVERY)
         if sim.ready('Renew'):
             return lambda: sim.use('Renew', renew, cooldown=RENEW_EVERY)
-        if sim.ready('Circle of Healing') and st['echoes'] == 0:
-            return lambda: sim.use('Circle of Healing', circle, cooldown=D.cooldown(COH))
-        if pick(2, 'Dream Breath') and st['benediction'] >= BENEDICTION_MOST:
-            return lambda: sim.use('Dream Breath', dream_breath, cast=2.0)
         if pick(2, 'Spiritbloom'):
             if instant:
                 st['stasis'] -= 1

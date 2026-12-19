@@ -653,11 +653,11 @@ namespace
         SPELL_SCARLET_ECHO              = 93386,    // on the ally
         SPELL_BENEDICTION               = 93387,    // the Hero's stacks
         SPELL_CRIMSON_BURST             = 93388,
-        SPELL_VERDANT_EMBRACE           = 93389,    // Binding Heal's or Divine Favor's place
+        SPELL_VERDANT_EMBRACE           = 93389,    // once Binding Heal's or Divine Favor's place: only to take it back
         SPELL_VERDANT_EMBRACE_HEAL      = 93390,
         SPELL_REVERSION                 = 93391,    // Renew's place
         SPELL_REVERSION_HOT             = 93392,
-        SPELL_DREAM_BREATH              = 93393,    // Prayer of Healing's place
+        SPELL_DREAM_BREATH              = 93393,    // once Prayer of Healing's place: only to take it back
         SPELL_DREAM_BREATH_HEAL         = 93394,
         SPELL_DREAM_BREATH_HOT          = 93395,
         SPELL_SPIRITBLOOM               = 93396,    // Greater Heal's or Holy Light's place
@@ -668,6 +668,8 @@ namespace
         SPELL_STASIS_PALADIN            = 93421,    // Holy Light and Flash of Light instant
         SPELL_SPIRITBLOOM_PALADIN       = 93422,    // its heal as Holy Light (the Paladin's talents)
         SPELL_REVERSION_SURGE           = 93423,    // Reversion's second tick below half health
+        SPELL_ECHOING_SHOCK             = 96301,    // Echoing Shock's heal
+        SPELL_SHIELDED_ECHO             = 96302,    // Shielded Echo's absorb
         SPELL_HOLY_LIGHT                = 635,
         SPELL_FLASH_OF_LIGHT            = 19750,
         SPELL_DIVINE_FAVOR              = 20216,
@@ -1927,9 +1929,9 @@ namespace
     // Scarlet Benediction's modifiers: slot (0 Echo, 1 Bloom, 2 Benediction) x 5 + choice.
     enum ScarletModifier : uint8
     {
-        MOD_VERDANT_EMBRACE, MOD_RESONANT_ECHO, MOD_SCARLET_BLOOM, MOD_HOLY_RESONANCE, MOD_PRAYERFUL_ECHO,
-        MOD_REVERSION, MOD_ECHO_CHAMBER, MOD_LIFEBINDERS_VOW, MOD_LINGERING_LIGHT, MOD_CIRCLE_OF_PETALS,
-        MOD_DREAM_BREATH, MOD_SPIRITBLOOM, MOD_TEMPORAL_ANOMALY, MOD_STASIS, MOD_CRIMSON_ABSOLUTION,
+        MOD_ECHOING_SHOCK, MOD_RESONANT_ECHO, MOD_SCARLET_BLOOM, MOD_SHIELDED_ECHO, MOD_RENEWING_ECHO,
+        MOD_REVERSION, MOD_ECHO_CHAMBER, MOD_VOW_OF_THE_WOUNDED, MOD_LINGERING_LIGHT, MOD_DRIFTING_PETALS,
+        MOD_CRIMSON_TIDE, MOD_SPIRITBLOOM, MOD_TEMPORAL_ANOMALY, MOD_STASIS, MOD_CRIMSON_ABSOLUTION,
     };
 
     // Scarlet Benediction's tuning (its redesign: the Preservation Evoker's Echo; the rework: a direct heal releases
@@ -1937,44 +1939,45 @@ namespace
     // most: a fifth takes the oldest's place). The Hero's next Holy Light, Flash of Light, Flash Heal or Greater Heal
     // releases every Echo they placed (within 40 yards): each Echoed ally healed for 45% of it, a Benediction each (5
     // at most); at 5, their next of those releases a Crimson Burst on up to 5 injured allies within 15 yards of its
-    // target, 120% of it. Judgement Echoes their Beacon of Light's ally.
+    // target, 120% of it. Holy Shock on an enemy Echoes the most injured ally within 15 yards of the Hero.
     // Every share here is a third of what the game shows: the rune's healing and shields are raised 3 times
     // (rune_power.cpp).
     constexpr float RUNE_THIRD = 1.0f / 3.0f;
     constexpr float SCARLET_ECHO_SHARE = 0.45f * RUNE_THIRD, CRIMSON_BURST_SHARE = 1.2f * RUNE_THIRD;
-    constexpr float CRIMSON_BURST_RANGE = 15.0f, SCARLET_RELEASE_RANGE = 40.0f;
+    constexpr float CRIMSON_BURST_RANGE = 15.0f, SCARLET_RELEASE_RANGE = 40.0f, SHOCK_ECHO_RANGE = 15.0f;
     constexpr int32 SCARLET_ECHO_MS = 15000;
     constexpr uint8 SCARLET_ECHOES = 4, BENEDICTION_MOST = 5;
     constexpr std::size_t CRIMSON_BURST_ALLIES = 5;
-    // Its options. The Echo: Verdant Embrace (leap to an ally, 350% of spell power, Echoing them; 12 sec), Resonant
-    // Echo (60%), Scarlet Bloom (Renew plants a Bloom; a direct heal there opens it on the most injured other ally
-    // within 10 yards, 100% of spell power), Holy Resonance (Holy Shock Echoes the Beacon's ally too), Prayerful Echo
-    // (Prayer of Mending Echoes where it lands). The Bloom: Reversion (Renew's place: 25% of spell power every 2 sec
-    // for 12 sec, twice below half health), Echo Chamber (a release leaves its last Echo in place, once every 8 sec),
-    // Lifebinder's Vow (an Echo on the Beacon's ally 90%), Lingering Light (a repeat 20% more over 4 sec), Circle of
-    // Petals (Circle of Healing Echoes 2 it heals). The Benediction: Dream Breath (Prayer of Healing's place: a 15
-    // yard cone, up to 5 allies, 80% of spell power and 30% of that over 6 sec; with 5 Benediction, spent: 4.5 times
-    // as much and all Echoed), Spiritbloom (Greater Heal's or Holy Light's place: 200% of spell power, half of it to
+    // Its options. The Echo: Echoing Shock (Holy Shock on an ally 100% of spell power more, and an Echo on the most
+    // injured ally within 10 yards of it; once every 12 sec), Resonant Echo (60%), Scarlet Bloom (Renew plants a
+    // Bloom; a direct heal there opens it on the most injured other ally within 10 yards, 100% of spell power),
+    // Shielded Echo (an Echo Power Word: Shield placed, released: an absorb of 30% of the heal for 8 sec), Renewing
+    // Echo (a release renews the Hero's Renew there). The Bloom: Reversion (Renew's place: 25% of spell power every 2
+    // sec for 12 sec, twice below half health), Echo Chamber (a release leaves its last Echo in place, once every 8
+    // sec), Vow of the Wounded (a release on an ally below 35% health 90%), Lingering Light (a repeat 20% more over 4
+    // sec), Drifting Petals (the first Echo a release spends drifts to the most injured ally within 10 yards of it
+    // without one, once every 10 sec). The Benediction: Crimson Tide (the Burst on up to 8 allies, each Echoed),
+    // Spiritbloom (Greater Heal's or Holy Light's place: 200% of spell power, half of it to
     // each of the 3 most injured allies within 15 yards; with 5, the others whole and the Crimson Burst still goes
     // off), Temporal Anomaly (the 5th Benediction sends a bubble 20 yards ahead over 6 sec: allies it touches
     // shielded for 20% of spell power, the first Echoed), Stasis (the 5th makes the next 2 direct heals within 10 sec
     // instant), Crimson Absolution (the Burst 25% more, and it cleanses a magic effect or disease from each ally it
     // heals).
-    constexpr float VERDANT_POWER = 3.5f * RUNE_THIRD, RESONANT_ECHO_SHARE = 0.6f * RUNE_THIRD;
-    constexpr float LIFEBINDER_SHARE = 0.9f * RUNE_THIRD, ABSOLUTION_MORE = 1.25f;
-    constexpr float VERDANT_LEAP_SPEED = 30.0f, VERDANT_LEAP_HEIGHT = 6.0f, VERDANT_LEAP_STOP = 2.0f;
+    constexpr float ECHOING_SHOCK_POWER = 1.0f * RUNE_THIRD, RESONANT_ECHO_SHARE = 0.6f * RUNE_THIRD;
+    constexpr float WOUNDED_VOW_SHARE = 0.9f * RUNE_THIRD, WOUNDED_VOW_PCT = 35.0f, ABSOLUTION_MORE = 1.25f;
+    constexpr float SHIELDED_ECHO_SHARE = 0.3f * RUNE_THIRD, ECHOING_SHOCK_RANGE = 10.0f, DRIFT_RANGE = 10.0f;
+    constexpr float VERDANT_LEAP_SPEED = 30.0f, VERDANT_LEAP_HEIGHT = 6.0f;
     constexpr float REVERSION_TICK = 0.25f * RUNE_THIRD, SCARLET_BLOOM_POWER = 1.0f * RUNE_THIRD;
     constexpr float SCARLET_BLOOM_RANGE = 10.0f, LINGERING_SHARE = 0.2f, REVERSION_LOW_PCT = 50.0f;
-    constexpr float DREAM_BREATH_POWER = 0.8f * RUNE_THIRD, DREAM_BREATH_HOT = 0.3f, DREAM_BREATH_SPENT = 4.5f;
-    constexpr float DREAM_BREATH_RANGE = 15.0f, DREAM_BREATH_ARC = float(M_PI) / 2.0f;
     constexpr float SPIRITBLOOM_POWER = 2.0f * RUNE_THIRD, SPIRITBLOOM_SPLIT = 0.5f, SPIRITBLOOM_RANGE = 15.0f;
     constexpr float ANOMALY_SHIELD_POWER = 0.2f * RUNE_THIRD, ANOMALY_DISTANCE = 20.0f, ANOMALY_REACH = 4.0f;
     constexpr float ANOMALY_HEIGHT = 1.0f;
     constexpr int32 REVERSION_MS = 12000, LINGERING_LIGHT_MS = 4000;
-    constexpr int32 DREAM_BREATH_HOT_MS = 6000, STASIS_MS = 10000;
+    constexpr int32 STASIS_MS = 10000;
     constexpr uint32 ANOMALY_MS = 6000, ANOMALY_TOUCH_MS = 500, ECHO_CHAMBER_EVERY_MS = 8000;
+    constexpr uint32 ECHOING_SHOCK_MS = 12000, DRIFT_EVERY_MS = 10000;
     constexpr uint8 STASIS_CHARGES = 2;
-    constexpr std::size_t CIRCLE_PETALS = 2, DREAM_BREATH_ALLIES = 5, SPIRITBLOOM_ALLIES = 3;
+    constexpr std::size_t SPIRITBLOOM_ALLIES = 3, CRIMSON_TIDE_ALLIES = 8;
     constexpr uint32 NPC_TEMPORAL_ANOMALY = 910157;
 
     // The Evergrove's modifiers: slot (0 Grove, 1 Seeking, 2 Bloom) x 5 + choice (the rework: Heartwood, Evergreen,
@@ -4581,14 +4584,11 @@ namespace
         if (rune == RUNE_SCARLET_BENEDICTION)
             switch (modifier)
             {
-                case MOD_VERDANT_EMBRACE: return { { SPELL_BINDING_HEAL, SPELL_DIVINE_FAVOR } };
-                case MOD_HOLY_RESONANCE: return { { SPELL_HOLY_SHOCK }, { SPELL_BEACON_OF_LIGHT } };
-                case MOD_PRAYERFUL_ECHO: return { { SPELL_PRAYER_OF_MENDING } };
+                case MOD_ECHOING_SHOCK: return { { SPELL_HOLY_SHOCK } };
+                case MOD_SHIELDED_ECHO: return { { SPELL_POWER_WORD_SHIELD } };
+                case MOD_RENEWING_ECHO: return { { SPELL_RENEW } };
                 case MOD_REVERSION: return { { SPELL_RENEW } };
                 case MOD_SCARLET_BLOOM: return { { SPELL_RENEW } };
-                case MOD_LIFEBINDERS_VOW: return { { SPELL_BEACON_OF_LIGHT } };
-                case MOD_CIRCLE_OF_PETALS: return { { SPELL_CIRCLE_OF_HEALING } };
-                case MOD_DREAM_BREATH: return { { SPELL_PRAYER_OF_HEALING } };
                 case MOD_SPIRITBLOOM: return { { SPELL_GREATER_HEAL, SPELL_HOLY_LIGHT } };
                 default: break;
             }
@@ -5395,8 +5395,11 @@ namespace
         uint32 PatienceAt = 0, SurgeUntil = 0, RearmUntil = 0, CoiledStrikeAt = 0, VenomTimer = 0;
         // Scarlet Benediction: the allies the Hero's Echoes are on (oldest first); Temporal Anomaly's bubbles (each
         // its end, its touch's timer, the allies it touched and whether it Echoed one yet; game ms); Echo Chamber's
-        // last kept Echo (game ms).
+        // last kept Echo (game ms); the Echoes Power Word: Shield placed (Shielded Echo); Echoing Shock's and
+        // Drifting Petals' last (game ms).
         std::deque<ObjectGuid> Echoes;
+        std::set<ObjectGuid> ShieldEchoes;
+        uint32 EchoingShockAt = 0, DriftAt = 0;
         struct Anomaly
         {
             ObjectGuid Bubble;
@@ -10025,16 +10028,6 @@ namespace
             * player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
     }
 
-    // The Hero's Beacon of Light's ally (or their Dawn Vow's, Beacon's stand-in), if any is near.
-    Unit* BeaconOf(Player* player)
-    {
-        for (Unit* ally : AlliesAround(player, 100.0f))
-            if (ally->HasAura(SPELL_BEACON_OF_LIGHT, player->GetGUID())
-                || ally->HasAura(SPELL_DAWN_VOWED, player->GetGUID()))
-                return ally;
-        return nullptr;
-    }
-
     bool DirectHeal(uint32 firstRank)
     {
         return firstRank == SPELL_HOLY_LIGHT || firstRank == SPELL_FLASH_OF_LIGHT || firstRank == SPELL_FLASH_HEAL
@@ -10047,12 +10040,17 @@ namespace
     }
 
     // An Echo of the Hero's on the ally for 15 sec (one already there: renewed). A fifth takes the oldest's place.
-    void AddEcho(Player* player, Unit* ally)
+    // shield: Power Word: Shield placed it (Shielded Echo).
+    void AddEcho(Player* player, Unit* ally, bool shield = false)
     {
         if (!ally->IsAlive())
             return;
         State& state = StateOf(player);
         ObjectGuid guid = ally->GetGUID();
+        if (shield)
+            state.ShieldEchoes.insert(guid);
+        else
+            state.ShieldEchoes.erase(guid);
         state.Echoes.erase(std::remove(state.Echoes.begin(), state.Echoes.end(), guid), state.Echoes.end());
         if (Aura* echo = ally->GetAura(SPELL_SCARLET_ECHO, player->GetGUID()))
             echo->RefreshDuration();
@@ -10063,6 +10061,7 @@ namespace
         {
             if (Unit* oldest = ObjectAccessor::GetUnit(*player, state.Echoes.front()))
                 oldest->RemoveAurasDueToSpell(SPELL_SCARLET_ECHO, player->GetGUID());
+            state.ShieldEchoes.erase(state.Echoes.front());
             state.Echoes.pop_front();
         }
     }
@@ -10073,6 +10072,7 @@ namespace
         State& state = StateOf(player);
         ObjectGuid guid = ally->GetGUID();
         state.Echoes.erase(std::remove(state.Echoes.begin(), state.Echoes.end(), guid), state.Echoes.end());
+        state.ShieldEchoes.erase(guid);
         if (!Echoed(player, ally))
             return false;
         ally->RemoveAurasDueToSpell(SPELL_SCARLET_ECHO, player->GetGUID());
@@ -10213,12 +10213,13 @@ namespace
     }
 
     // The Crimson Burst: up to 5 injured allies within 15 yards of the heal's target, 120% of it (Crimson
-    // Absolution: 25% more, and a cleanse).
-    void CrimsonBurst(Player* player, Unit* target, float heal)
+    // Absolution: 25% more, and a cleanse; Crimson Tide: up to 8). The allies it healed.
+    std::vector<Unit*> CrimsonBurst(Player* player, Unit* target, float heal)
     {
         std::vector<Unit*> allies = InjuredAllies(player, target, CRIMSON_BURST_RANGE, nullptr);
-        if (allies.size() > CRIMSON_BURST_ALLIES)
-            allies.resize(CRIMSON_BURST_ALLIES);
+        std::size_t most = HasScarletMarker(player, MOD_CRIMSON_TIDE) ? CRIMSON_TIDE_ALLIES : CRIMSON_BURST_ALLIES;
+        if (allies.size() > most)
+            allies.resize(most);
         bool absolve = HasScarletMarker(player, MOD_CRIMSON_ABSOLUTION);
         float burst = heal * CRIMSON_BURST_SHARE * (absolve ? ABSOLUTION_MORE : 1.0f);
         for (Unit* ally : allies)
@@ -10227,6 +10228,7 @@ namespace
             if (absolve)
                 CleanseOne(ally);
         }
+        return allies;
     }
 
     // Renew (or Reversion) on an ally: Echoed; with Scarlet Bloom, a Bloom planted there for as long.
@@ -10243,18 +10245,52 @@ namespace
         }
     }
 
+    // An Echo released on the ally: Shielded Echo's absorb (one Power Word: Shield placed), Renewing Echo's Renew (or
+    // Reversion) renewed.
+    void ScarletReleased(Player* player, Unit* ally, float heal, bool shielded)
+    {
+        if (shielded && HasScarletMarker(player, MOD_SHIELDED_ECHO))
+            Ward(player, ally, SPELL_SHIELDED_ECHO, heal * SHIELDED_ECHO_SHARE);
+        if (!HasScarletMarker(player, MOD_RENEWING_ECHO))
+            return;
+        if (Aura* renew = ally->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
+            renew->RefreshDuration();
+        if (Aura* reversion = ally->GetAura(SPELL_REVERSION_HOT, player->GetGUID()))
+            reversion->RefreshDuration();
+    }
+
+    // Drifting Petals: the first Echo a release spent drifts to the most injured ally within 10 yards of it who has
+    // none, once every 10 sec.
+    void DriftPetals(Player* player, Unit* from)
+    {
+        State& state = StateOf(player);
+        if (!HasScarletMarker(player, MOD_DRIFTING_PETALS) || !Ready(state.DriftAt, DRIFT_EVERY_MS))
+            return;
+        for (Unit* ally : InjuredAllies(player, from, DRIFT_RANGE, from))
+            if (!Echoed(player, ally))
+            {
+                state.DriftAt = Now();
+                AddEcho(player, ally);
+                return;
+            }
+    }
+
     // A direct heal of the Hero's (Holy Light, Flash of Light, Flash Heal, Greater Heal, or what counts as one) on an
-    // ally: at 5 Benediction, the Crimson Burst; then every Echo of theirs within 40 yards released (each Echoed ally
-    // healed for 45% of the heal, a Benediction each; Echo Chamber keeps the last in place, once every 8 sec); their
-    // Bloom there opened.
+    // ally: at 5 Benediction, the Crimson Burst (Crimson Tide's Echoes laid after the release); then every Echo of
+    // theirs within 40 yards released (each Echoed ally healed for 45% of the heal, 90% below 35% health with Vow of
+    // the Wounded, a Benediction each; Echo Chamber keeps the last in place, once every 8 sec; Drifting Petals moves
+    // the first on); their Bloom there opened.
     void ScarletDirectHeal(Player* player, Unit* target, uint32 firstRank, float heal)
     {
         if (player->HasAura(SPELL_STASIS_PRIEST) || player->HasAura(SPELL_STASIS_PALADIN))
             SpendStasis(player, firstRank);
+        std::vector<ObjectGuid> tide;
         if (SpendBenediction(player))
-            CrimsonBurst(player, target, heal);
+            for (Unit* ally : CrimsonBurst(player, target, heal))
+                if (HasScarletMarker(player, MOD_CRIMSON_TIDE))
+                    tide.push_back(ally->GetGUID());
         State& state = StateOf(player);
-        Unit* beacon = HasScarletMarker(player, MOD_LIFEBINDERS_VOW) ? BeaconOf(player) : nullptr;
+        bool vow = HasScarletMarker(player, MOD_VOW_OF_THE_WOUNDED);
         float share = HasScarletMarker(player, MOD_RESONANT_ECHO) ? RESONANT_ECHO_SHARE : SCARLET_ECHO_SHARE;
         std::vector<Unit*> released;
         for (ObjectGuid const& guid : std::vector<ObjectGuid>(state.Echoes.begin(), state.Echoes.end()))
@@ -10276,10 +10312,13 @@ namespace
             state.EchoChamberAt = Now();
         for (Unit* ally : released)
         {
+            bool shielded = state.ShieldEchoes.count(ally->GetGUID()) != 0;
             if (!(chamber && ally == released.back()))
                 TakeEcho(player, ally);
-            float repeat = heal * (ally == beacon ? LIFEBINDER_SHARE : share);
+            float repeat = heal * (vow && ally->HealthBelowPct(int32(WOUNDED_VOW_PCT))
+                ? std::max(WOUNDED_VOW_SHARE, share) : share);
             Mend(player, ally, SPELL_SCARLET_ECHO_HEAL, repeat);
+            ScarletReleased(player, ally, heal, shielded);
             if (HasScarletMarker(player, MOD_LINGERING_LIGHT))
             {
                 int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
@@ -10288,6 +10327,11 @@ namespace
             }
             GainBenediction(player);
         }
+        if (!released.empty())
+            DriftPetals(player, released.front());
+        for (ObjectGuid const& guid : tide)
+            if (Unit* ally = ObjectAccessor::GetUnit(*player, guid))
+                AddEcho(player, ally);
         if (target->HasAura(SPELL_SCARLET_BLOOM, player->GetGUID()))
         {
             target->RemoveAurasDueToSpell(SPELL_SCARLET_BLOOM, player->GetGUID());
@@ -10298,53 +10342,51 @@ namespace
         }
     }
 
-    // The Hero's hits with Scarlet Benediction: Holy Shock's heal, Power Word: Shield and Renew Echo; a direct heal
-    // spends; Judgement Echoes the Beacon's ally; the options' Prayer of Mending and Circle of Healing (2 a cast;
-    // opened counts them) Echo.
-    void ScarletHit(Player* player, Unit* target, uint32 firstRank, Spell const* spell, float heal, uint8& opened)
+    // Holy Shock on an enemy: an Echo on the most injured ally within 15 yards of the Hero.
+    void ScarletShockEnemy(Player* player)
+    {
+        std::vector<Unit*> allies = InjuredAllies(player, player, SHOCK_ECHO_RANGE, nullptr);
+        if (!allies.empty())
+            AddEcho(player, allies.front());
+    }
+
+    // Holy Shock's heal on an ally: Echoed; Echoing Shock (once every 12 sec) heals them for 100% of spell power more
+    // and Echoes the most injured other ally within 10 yards of them.
+    void ScarletShockAlly(Player* player, Unit* target)
+    {
+        AddEcho(player, target);
+        State& state = StateOf(player);
+        if (!HasScarletMarker(player, MOD_ECHOING_SHOCK) || !Ready(state.EchoingShockAt, ECHOING_SHOCK_MS))
+            return;
+        state.EchoingShockAt = Now();
+        Mend(player, target, SPELL_ECHOING_SHOCK, RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * ECHOING_SHOCK_POWER);
+        std::vector<Unit*> allies = InjuredAllies(player, target, ECHOING_SHOCK_RANGE, target);
+        if (!allies.empty())
+            AddEcho(player, allies.front());
+    }
+
+    // The Hero's heals with Scarlet Benediction: Holy Shock's heal, Power Word: Shield and Renew Echo; a direct heal
+    // spends. (Holy Shock on an enemy: ScarletShockEnemy, from its damage's script.)
+    void ScarletHit(Player* player, Unit* target, uint32 firstRank, Spell const* spell, float heal)
     {
         bool original = LegendaryRunes::IsOriginal(spell);
         uint32 id = spell->GetSpellInfo()->Id;
-        if (player->IsValidAttackTarget(target))
-        {
-            if (original && (firstRank == SPELL_JUDGEMENT_OF_LIGHT || firstRank == SPELL_JUDGEMENT_OF_WISDOM
-                || firstRank == SPELL_JUDGEMENT_OF_JUSTICE))
-                if (Unit* beacon = BeaconOf(player))
-                    AddEcho(player, beacon);
+        if (player->IsValidAttackTarget(target) || !player->IsFriendlyTo(target))
             return;
-        }
-        if (!player->IsFriendlyTo(target))
-            return;
-        if (id == SPELL_PRAYER_OF_MENDING_BUFF || id == 48110 || id == 48111)
-        {
-            if (HasScarletMarker(player, MOD_PRAYERFUL_ECHO))
-                AddEcho(player, target);
-            return;
-        }
         switch (firstRank)
         {
             case SPELL_HOLY_SHOCK_HEAL:
-                AddEcho(player, target);
-                if (HasScarletMarker(player, MOD_HOLY_RESONANCE))
-                    if (Unit* beacon = BeaconOf(player); beacon && beacon != target)
-                        AddEcho(player, beacon);
+                ScarletShockAlly(player, target);
                 break;
             case SPELL_POWER_WORD_SHIELD:
                 if (original)
-                    AddEcho(player, target);
+                    AddEcho(player, target, true);
                 break;
             case SPELL_RENEW:
                 if (original)
                 {
                     Aura* renew = target->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID());
                     ScarletRenew(player, target, renew ? renew->GetDuration() : SCARLET_ECHO_MS);
-                }
-                break;
-            case SPELL_CIRCLE_OF_HEALING:
-                if (HasScarletMarker(player, MOD_CIRCLE_OF_PETALS) && opened < CIRCLE_PETALS)
-                {
-                    AddEcho(player, target);
-                    ++opened;
                 }
                 break;
             default:
@@ -10368,23 +10410,6 @@ namespace
 
     void ScarletAsBase(Player* player, std::vector<Unit*> const& allies, uint32 base);
 
-    // Verdant Embrace (Binding Heal's or Divine Favor's place): a leap to the ally, 350% of spell power, Echoed. Its
-    // heal, Reversion's and Dream Breath's are their bases' (Binding Heal, Renew, Prayer of Healing): raw spell power,
-    // the core adding the Hero's healing bonuses and the talents for the base.
-    void VerdantEmbrace(Player* player, Unit* ally)
-    {
-        if (ally != player)
-        {
-            float angle = ally->GetAngle(player);
-            Position to = Toward(ally->GetPosition(), angle, VERDANT_LEAP_STOP);
-            player->GetMotionMaster()->MoveJump(to, VERDANT_LEAP_SPEED, VERDANT_LEAP_HEIGHT);
-        }
-        Mend(player, ally, SPELL_VERDANT_EMBRACE_HEAL,
-            float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * VERDANT_POWER);
-        AddEcho(player, ally);
-        ScarletAsBase(player, { ally }, SPELL_BINDING_HEAL);
-    }
-
     // Reversion (Renew's place): 25% of spell power every 2 sec for 12 sec; counts as Renew for the rune.
     void Reversion(Player* player, Unit* ally)
     {
@@ -10393,31 +10418,6 @@ namespace
         Lasting(player, ally, SPELL_REVERSION_HOT, REVERSION_MS, &tick);
         ScarletRenew(player, ally, REVERSION_MS);
         ScarletAsBase(player, { ally }, SPELL_RENEW);
-    }
-
-    // Dream Breath (Prayer of Healing's place): up to 5 allies in a 15 yard cone before the Hero, most injured first,
-    // 80% of spell power and 30% of it over 6 sec; with 5 Benediction, spent: 4.5 times as much and every one
-    // Echoed.
-    void DreamBreath(Player* player)
-    {
-        bool spent = SpendBenediction(player);
-        float heal = float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * DREAM_BREATH_POWER
-            * (spent ? DREAM_BREATH_SPENT : 1.0f);
-        int32 tick = std::max<int32>(1, int32(heal * DREAM_BREATH_HOT / float(DREAM_BREATH_HOT_MS / IN_MILLISECONDS)));
-        std::vector<Unit*> healed;
-        for (Unit* ally : MostInjured(player, DREAM_BREATH_RANGE))
-        {
-            if (ally == player || !player->isInFront(ally, DREAM_BREATH_ARC))
-                continue;
-            Mend(player, ally, SPELL_DREAM_BREATH_HEAL, heal);
-            Lasting(player, ally, SPELL_DREAM_BREATH_HOT, DREAM_BREATH_HOT_MS, &tick);
-            if (spent)
-                AddEcho(player, ally);
-            healed.push_back(ally);
-            if (healed.size() >= DREAM_BREATH_ALLIES)
-                break;
-        }
-        ScarletAsBase(player, healed, SPELL_PRAYER_OF_HEALING);
     }
 
     // Spiritbloom (Greater Heal's or Holy Light's place): 200% of spell power on the ally, counting as the heal it
@@ -10439,16 +10439,17 @@ namespace
             Mend(player, other, healSpell, heal * (spent ? 1.0f : SPIRITBLOOM_SPLIT));
     }
 
-    // Verdant Embrace, Reversion, Dream Breath and Spiritbloom in their bases' places while the rune is bound with
-    // them.
+    // Reversion and Spiritbloom in their bases' places while the rune is bound with them. Verdant Embrace and Dream
+    // Breath (retired by the own-kit rework) go, their bases back on the buttons (once, for those who had them).
     void TeachScarlet(Player* player, bool bound)
     {
-        LegendaryRunes::ReplaceAbility(player, SPELL_VERDANT_EMBRACE, { SPELL_BINDING_HEAL, SPELL_DIVINE_FAVOR },
-            bound && HasScarletMarker(player, MOD_VERDANT_EMBRACE));
+        if (player->HasSpell(SPELL_VERDANT_EMBRACE))
+            LegendaryRunes::ReplaceAbility(player, SPELL_VERDANT_EMBRACE, { SPELL_BINDING_HEAL, SPELL_DIVINE_FAVOR },
+                false);
+        if (player->HasSpell(SPELL_DREAM_BREATH))
+            LegendaryRunes::ReplaceAbility(player, SPELL_DREAM_BREATH, { SPELL_PRAYER_OF_HEALING }, false);
         LegendaryRunes::ReplaceAbility(player, SPELL_REVERSION, { SPELL_RENEW },
             bound && HasScarletMarker(player, MOD_REVERSION));
-        LegendaryRunes::ReplaceAbility(player, SPELL_DREAM_BREATH, { SPELL_PRAYER_OF_HEALING },
-            bound && HasScarletMarker(player, MOD_DREAM_BREATH));
         LegendaryRunes::ReplaceAbility(player, SPELL_SPIRITBLOOM, { SPELL_GREATER_HEAL, SPELL_HOLY_LIGHT },
             bound && HasScarletMarker(player, MOD_SPIRITBLOOM));
     }
@@ -26884,6 +26885,7 @@ class spell_titan_rune_judgement : public SpellScript
 };
 
 // Crusader Strike and Holy Shock's damage or heal (every rank) with the Dawnbound Crusader: an echo (DawnAbility).
+// Holy Shock's damage with Scarlet Benediction: an Echo on the most injured ally near.
 class spell_titan_rune_dawn_echo : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_dawn_echo);
@@ -26892,9 +26894,14 @@ class spell_titan_rune_dawn_echo : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
+        if (!player || !target)
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_HOLY_SHOCK_DAMAGE && !GetSpell()->IsTriggered() && player->IsValidAttackTarget(target)
+            && player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION))
+            ScarletShockEnemy(player);
+        if (!player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
+            return;
         DawnAbility(player, target, first == SPELL_CRUSADER_STRIKE ? first : uint32(SPELL_HOLY_SHOCK));
     }
 
@@ -28633,7 +28640,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (hostile && !GetSpell()->IsTriggered() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_COILED_SERPENT))
             CoiledShot(player, target, first);
         if (player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION))
-            ScarletHit(player, target, first, GetSpell(), _castHeal, _opened);
+            ScarletHit(player, target, first, GetSpell(), _castHeal);
         if (player->HasAura(SPELL_RUNE_EVERGROVE) && player->IsFriendlyTo(target))
         {
             if (first == SPELL_REJUVENATION)
@@ -31183,9 +31190,8 @@ class spell_titan_rune_thunderbomb : public SpellScript
     }
 };
 
-// Scarlet Benediction's replacements: Verdant Embrace (Binding Heal's or Divine Favor's place), Reversion (Renew's),
-// Dream Breath (Prayer of Healing's) and Spiritbloom (Greater Heal's or Holy Light's): their dummy effect, what the
-// rune does with them.
+// Scarlet Benediction's replacements: Reversion (Renew's) and Spiritbloom (Greater Heal's or Holy Light's): their
+// dummy effect, what the rune does with them.
 class spell_titan_rune_scarlet_ability : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_scarlet_ability);
@@ -31198,9 +31204,7 @@ class spell_titan_rune_scarlet_ability : public SpellScript
             return;
         switch (GetSpellInfo()->Id)
         {
-            case SPELL_VERDANT_EMBRACE: VerdantEmbrace(player, target); break;
             case SPELL_REVERSION: Reversion(player, target); break;
-            case SPELL_DREAM_BREATH: DreamBreath(player); break;
             case SPELL_SPIRITBLOOM: Spiritbloom(player, target); break;
             default: break;
         }
