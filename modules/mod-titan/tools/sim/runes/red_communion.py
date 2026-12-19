@@ -18,12 +18,11 @@ Approximations: every enemy of the pack within 10 yards of the Hero (Blood Boil 
 the Hero's target the one Sovereign Bond covers (a fifth of the pack's damage); Rage and Runic Power never short
 (the tank is hit constantly; Runic Power is Rage for a Hero); Blood runes 2, each back in 10 sec (both at once);
 the kit's damage rough (weapon strikes from data.py's base points, no Death Knight level tuning, no 1.3 player
-damage power) and only there for threat context. Thorned Communion's Mangle (Bear) needs Bear Form: the Hero is in
-it then (Blood Strike and Blood Boil allowed in it, patch_spells.py physical_forms; Holy Shock is not, so Holy
-Communion does nothing with it). Blood Strike's 1 sec more Corruption (Corrupt Communion's) is left out. Death's
-Recall's Death Coil is the Death Knight's (Rage for a Hero). The
-abilities an option needs (Rend, Earth Shield, Holy Shock, Corruption) cost their global cooldowns; their own
-effects are left out of both runs. Bear Form's armor is left out of both.
+damage power) and only there for threat context. Every option works on the rune's own kit (the own-kit pass):
+Blood Strike on a linked enemy renews the links (once every 2 sec). Blood Chain (a link jumping on a death) does
+nothing here: nobody dies. Crimson Tithe's Rage is not modelled (Rage never short). Overflowing Veins: the leech's
+healing past the missing health becomes an absorb (6% of maximum health at most). Bloodburst: Sanguine Ward used up
+before it runs out bursts on every link. Bear Form's armor is left out of both runs.
 """
 
 import data as D
@@ -32,9 +31,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 46, 'Red Communion', 'tank', 'dixecups'
 # Catalog.lua (Rune of Red Communion), the enum CommunionModifier (tank_runes.cpp:174-179): slot * 5 + choice.
 SLOTS = [
-    ['Sovereign Bond', 'Bloodbound Court', 'Long Veins', 'Corrupt Communion', 'Thorned Communion'],
-    ['Crimson Feast', 'Arterial Echo', 'Shared Weakness', 'Rending Communion', 'Earthbound Blood'],
-    ['Coagulated Throne', 'Rapid Recall', 'Blood for Blood', "Death's Recall", 'Holy Communion'],
+    ['Sovereign Bond', 'Bloodbound Court', 'Long Veins', 'Crimson Tithe', 'Blood Chain'],
+    ['Crimson Feast', 'Arterial Echo', 'Shared Weakness', 'Overflowing Veins', 'Pulse Ward'],
+    ['Coagulated Throne', 'Rapid Recall', 'Blood for Blood', 'Bloodburst', 'Crimson Bulwark'],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -132,11 +131,12 @@ RECALL_SEC, RAPID_RECALL_CUT = 5.0, 4.0                 # :208
 RECALL_COOLDOWN = 18.0                                  # patch_runes.py 91482 (18000)
 SOVEREIGN_LESS, SHARED_WEAKNESS_LESS = 0.08, 0.08       # :209 (0.92 kept)
 WEAKNESS_SEC, ARTERIAL_SEC, ARTERIAL_AP, ARTERIAL_CAP = 4.0, 4.0, 0.35, 2.0     # :210-211
-COMMUNION_WARD_SEC = 4.0                                # :218
-CORRUPT_COMMUNION_EVERY, EARTHBOUND_EVERY = 12.0, 6.0          # :219
-DEATHS_RECALL_EVERY, HOLY_COMMUNION_EVERY, CORRUPT_TARGETS = 8.0, 10.0, 2        # :220
-DEATHS_RECALL_CUT = 2.0                                 # :221
-RENDING_AP, EARTHBOUND_PCT, HOLY_COMMUNION_PCT = 0.25, 1.0, 2.0                   # :222
+# ---- the own-kit pass (tank_runes.cpp:221-226) ----
+LINK_RENEW_EVERY, TITHE_AP = 2.0, 0.25                  # Blood Strike renews the links; Crimson Tithe
+OVERFLOW_SEC, OVERFLOW_CAP_PCT = 6.0, 2.0               # Overflowing Veins: 2% (x3: 6%) for 6 sec
+PULSE_WARD_EVERY, PULSE_WARD_SEC = 6.0, 4.0             # Pulse Ward: 1/3% a pulsed enemy (x3: 1%), 4/3% most
+PULSE_WARD_PCT, PULSE_WARD_CAP_PCT = 1.0 / 3.0, 4.0 / 3.0
+BLOODBURST_AP, BULWARK_LESS, BULWARK_SEC = 0.25, 0.08, 6.0
 DEATH_STRIKE_PCT, DISEASES = 5.0, 2                     # spell_dk.cpp (Effects[0].DamageMultiplier 5), both up
 RUNE_BACK = 10.0                                        # a Death Knight rune's 10 sec
 DISEASE_SEC = 15.0                                      # Frost Fever, Blood Plague
@@ -147,14 +147,11 @@ LEECH_EVERY = 1.0                           # gathered and healed once a second
 LEECH_MOST_PCT = 3.0                        # at most 3% of maximum health a second before rune power (9% after)
 SOVEREIGN_NEW_LESS = 0.05                   # Sovereign Bond: 8% -> 5%
 CRIMSON_STRIKE_AP = 0.55                    # Blood Strike on a linked enemy: 55% of AP more as Shadow (rune strike)
-CORRUPT_NEW_TARGETS, CORRUPT_NEW_EVERY = 1000, 18.0     # Corrupt Communion: one linked enemy, 18 sec apart
 COURT_MORE = 1.25                           # Bloodbound Court: 8 links, and the rune's strikes on links deal 12% more
 LONG_VEINS_STRIKE_AP = 0.8                  # Long Veins: 15 sec links, 30 yards; Crimson Strike 80% of AP
 
 BLOOD_STRIKE, BLOOD_BOIL, DEATH_STRIKE = D.rank_at(45902), D.rank_at(48721), D.rank_at(49998)
-ICY_TOUCH, CORRUPTION, DEATH_COIL = D.rank_at(45477), D.rank_at(172), D.rank_at(47541)
-MANGLE, REND = D.rank_at(33878), D.rank_at(772)
-FERAL = 1.25 * 1.5                                      # hero_resources.cpp titan_hero_damage_tuning FERAL_SHARE
+ICY_TOUCH = D.rank_at(45477)
 
 
 def court_strike(sim, source, amount, school, targets=1):
@@ -168,9 +165,8 @@ def simulate(sim, picks):
     ap = sim.p.attack_power
     n = sim.target.count
     st = sim.state
-    st.update(links=0, link_until=0.0, reclaim_at=-1e9, earthbound_at=-1e9, holy_at=-1e9, deaths_at=-1e9,
-              corrupt_at=-1e9, boil_turn=False)
-    bear = pick(0, 'Thorned Communion')
+    st.update(links=0, link_until=0.0, reclaim_at=-1e9, renew_at=-1e9, pulse_ward_at=-1e9, ward_until=-1e9,
+              boil_turn=False)
     st['court'] = COURT_MORE if pick(0, 'Bloodbound Court') else 1.0
     if rune:
         tank.reduce('Tank Foundation', FOUNDATION, sim.duration + 1)
@@ -198,7 +194,11 @@ def simulate(sim, picks):
             share = FEAST_LEECH_PCT if pick(1, 'Crimson Feast') else LEECH_PCT
             most = tank.hp * LEECH_MOST_PCT / 100.0 * LEECH_EVERY
             heal = min(st['leech'] * share / 100.0, most)
+            overflow = heal * RUNE_HEALING - tank.missing
             tank.heal('Blood Reclamation (leech)', heal * RUNE_HEALING)
+            if pick(1, 'Overflowing Veins') and overflow > 0:      # past the maximum: an absorb, 6% at most
+                cap = pct(OVERFLOW_CAP_PCT) * RUNE_SHIELD
+                tank.shield('Overflowing Veins', min(cap, overflow + tank.left('Overflowing Veins')), OVERFLOW_SEC)
             # what the cap held back waits for the next second, at most one second's worth
             st['leech'] = min(st['leech'] - heal * 100.0 / share, most * 100.0 / share)
 
@@ -220,23 +220,19 @@ def simulate(sim, picks):
         st['link_until'] = sim.t + link_sec()
         if pick(0, 'Sovereign Bond'):           # the selected linked enemy: a share of the incoming
             tank.reduce('Sovereign Bond', SOVEREIGN_NEW_LESS / n, link_sec())
-        if pick(0, 'Corrupt Communion') and sim.t - st['corrupt_at'] >= CORRUPT_NEW_EVERY:
-            st['corrupt_at'] = sim.t            # Corruption's damage over time on 2 of them (AddAura)
-            tick = D.effect(CORRUPTION, 0) + D.coefficient(CORRUPTION, 'dot') * sim.p.spell_power
-            ticks = int(D.duration(CORRUPTION) / 3)
-            sim.hit('Corrupt Communion (Corruption)', tick * ticks, 'shadow', 'dot', targets=CORRUPT_NEW_TARGETS)
+        if pick(0, 'Crimson Tithe'):            # 25% of attack power to every enemy it links
+            court_strike(sim, 'Crimson Tithe', ap * TITHE_AP, 'shadow', targets=st['links'])
 
     def reclaim(victim_linked=True):
         """Reclaim (tank_runes.cpp:595-621), once every 2 sec."""
         if sim.t - st['reclaim_at'] < RECLAIM_EVERY - 1e-9:
             return
         st['reclaim_at'] = sim.t
-        if pick(1, 'Rending Communion'):        # on the Hero's Rend target (kept up)
-            court_strike(sim, 'Rending Communion', ap * RENDING_AP, 'physical')
-        if pick(1, 'Earthbound Blood') and sim.t - st['earthbound_at'] >= EARTHBOUND_EVERY - 1e-9:
-            st['earthbound_at'] = sim.t
-            tank.shield('Earthbound Blood', pct(EARTHBOUND_PCT) * RUNE_SHIELD, COMMUNION_WARD_SEC)
         others = max(0, linked() - 1)
+        if pick(1, 'Pulse Ward') and others and sim.t - st['pulse_ward_at'] >= PULSE_WARD_EVERY - 1e-9:
+            st['pulse_ward_at'] = sim.t
+            tank.shield('Pulse Ward', pct(min(PULSE_WARD_CAP_PCT, PULSE_WARD_PCT * others)) * RUNE_SHIELD,
+                        PULSE_WARD_SEC)
         feast = pick(1, 'Crimson Feast')
         share = min((FEAST_PCT if feast else RECLAIM_PCT) + RECLAIM_PER_LINK * others,
                     FEAST_CAP if feast else RECLAIM_CAP)
@@ -250,16 +246,14 @@ def simulate(sim, picks):
         sim.hit('Blood Strike', base, 'physical', 'melee')
         if not rune or not linked():
             return
+        if sim.t - st['renew_at'] >= LINK_RENEW_EVERY - 1e-9:  # the core: the link renewed, once every 2 sec
+            st['renew_at'] = sim.t
+            st['link_until'] = sim.t + link_sec()
         court_strike(sim, 'Crimson Strike', ap * (LONG_VEINS_STRIKE_AP if pick(0, 'Long Veins') else CRIMSON_STRIKE_AP),
                     'shadow')
         if pick(1, 'Arterial Echo'):            # fresh: the last ran out (Blood Strike every 5 sec, 4 sec dot)
             court_strike(sim, 'Arterial Echo', ap * ARTERIAL_AP, 'shadow')
         reclaim()
-
-    def mangle(sim):
-        sim.hit('Mangle (Bear)', 1.15 * (sim.weapon() + D.effect(MANGLE, 0)) * FERAL, 'physical', 'melee')
-        if linked():
-            reclaim()                           # Thorned Communion (TankAbility, :1020-1021)
 
     def recall(sim):
         """Sanguine Recall (tank_runes.cpp:648-665)."""
@@ -270,6 +264,9 @@ def simulate(sim, picks):
         share = min((THRONE_ABSORB if throne else RECALL_ABSORB) + RECALL_PER_LINK * (links - 1),
                     THRONE_CAP if throne else RECALL_CAP)
         tank.shield('Sanguine Ward', pct(share) * RUNE_SHIELD, RECALL_SEC)
+        st['ward_until'] = sim.t + RECALL_SEC
+        if pick(2, 'Crimson Bulwark') and links:    # each link it hits deals 8% less (a share of the pack's)
+            tank.reduce('Crimson Bulwark', BULWARK_LESS * links / n, BULWARK_SEC)
         if blood:
             tank.heal('Blood Reclamation (Blood for Blood)', pct(BLOOD_FOR_BLOOD_HEAL) * RUNE_HEALING)
         if pick(2, 'Rapid Recall'):
@@ -283,16 +280,12 @@ def simulate(sim, picks):
         sim.hit('Icy Touch', D.effect(ICY_TOUCH, 0) + 0.1 * ap, 'frost', 'spell')
         st['diseased_until'] = sim.t + DISEASE_SEC
 
-    def death_coil(sim):
-        sim.hit('Death Coil', D.effect(DEATH_COIL, 0) + 0.15 * ap, 'shadow', 'spell')
-        if linked() and sim.t - st['deaths_at'] >= DEATHS_RECALL_EVERY - 1e-9:
-            st['deaths_at'] = sim.t
-            sim.reduce_cooldown('Sanguine Recall', DEATHS_RECALL_CUT)
+    def ward_gone():                            # Bloodburst: Sanguine Ward used up before it runs out
+        if pick(2, 'Bloodburst') and sim.t < st['ward_until'] - 1e-6 and linked():
+            court_strike(sim, 'Bloodburst', ap * BLOODBURST_AP, 'shadow', targets=linked())
+        st['ward_until'] = -1e9
 
-    def holy_shock(sim):
-        if linked() and sim.t - st['holy_at'] >= HOLY_COMMUNION_EVERY - 1e-9:
-            st['holy_at'] = sim.t
-            tank.shield('Holy Communion', pct(HOLY_COMMUNION_PCT) * RUNE_SHIELD, COMMUNION_WARD_SEC)
+    tank.on_gone['Sanguine Ward'] = ward_gone
 
     def rotation(sim):
         if rune and sim.ready('Blood Boil'):
@@ -312,17 +305,6 @@ def simulate(sim, picks):
                 if st['boil_turn']:
                     return lambda: sim.use('Blood Boil', blood_boil)
             return lambda: sim.use('Blood Strike', blood_strike)
-        if bear and sim.ready('Mangle (Bear)'):
-            return lambda: sim.use('Mangle (Bear)', mangle, cooldown=D.cooldown(MANGLE))
-        if pick(2, "Death's Recall") and sim.t - st['deaths_at'] >= DEATHS_RECALL_EVERY and linked():
-            return lambda: sim.use('Death Coil', death_coil)
-        if pick(2, 'Holy Communion') and not bear and linked() and sim.ready('Holy Shock') \
-                and sim.t - st['holy_at'] >= HOLY_COMMUNION_EVERY:
-            return lambda: sim.use('Holy Shock', holy_shock, cooldown=D.cooldown(D.rank_at(20473)))
-        if pick(1, 'Rending Communion') and sim.ready('Rend'):
-            return lambda: sim.use('Rend', None, cooldown=D.duration(REND))
-        if pick(1, 'Earthbound Blood') and sim.ready('Earth Shield'):
-            return lambda: sim.use('Earth Shield', None, cooldown=60.0)      # recast as its charges run out
         return None
 
     sim.start_autos()

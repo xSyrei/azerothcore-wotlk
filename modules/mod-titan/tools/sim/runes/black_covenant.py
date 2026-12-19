@@ -3,12 +3,13 @@ Intercession, BloodIntercession, TankAbility, TakenShare (constants at tank_rune
 91521 Covenant Armor (15% more maximum health, 6% less damage taken), 91540 Dark Intercession; the Tank Foundation
 (no NPC crits: tank_runes.cpp:1375-1385, patch_runes.py 91543).
 
-The Hero tanks as a Warlock: Bind: Voidwalker (2 sec cast) as the pull begins, Curse of Weakness on every enemy (the
-rune: a cursed enemy deals the Hero 6% less physical damage, TakenShare :1336-1337), Dark Intercession (taught in
-Shadow Ward's place, off the global cooldown) and Soul Siphon (3 sec channel, 15 sec, in Drain Life's place) on
-cooldown, Covenant Lash (instant, in Searing Pain's place) between. The baseline: Summon Voidwalker, the curses, Shadow
-Ward on cooldown (875 and 80.68% of spell power, spell_warlock.cpp spell_warl_shadow_ward, Shadow damage only), Drain
-Life every 15 sec (5 sec channel, healing what it drains: 71 and 14.3% of spell power a tick) and Searing Pain.
+The Hero tanks as a Warlock: Bind: Voidwalker (2 sec cast) as the pull begins, Dark Intercession (taught in Shadow
+Ward's place, off the global cooldown) and Soul Siphon (3 sec channel, 15 sec, in Drain Life's place) on cooldown,
+Covenant Lash (instant, in Searing Pain's place) between; Covenant Lash scars its victim (it deals the Hero 6% less
+for 8 sec, TakenShare), and the Hero keeps lashing the one they siphon (Hollowed, scarred). The baseline: Summon
+Voidwalker, the curses, Shadow Ward on cooldown (875 and 80.68% of spell power, spell_warlock.cpp
+spell_warl_shadow_ward, Shadow damage only), Drain Life every 15 sec (5 sec channel, healing what it drains: 71 and
+14.3% of spell power a tick) and Searing Pain.
 
 Covenant Armor: 50% more of the Hero's armor (the sheet's 15924 taken as the armor before percentages): 23886 is
 past the 75% armor cap against a level 60 attacker (Unit::CalcArmorReducedDamage: 15924 armor is 73.0%), so it is
@@ -18,11 +19,10 @@ health pool itself (more effective health, no less damage) is not scored.
 
 Tank model: see red_communion.py (the same block). Shadow is taken as half the magic incoming (Shadow Ward's).
 
-Approximations: the pack all within 6 yards of the Lash's victim (Intercession's cleave hits 4 more; Legion's
-Rebuke 7: 4 with a pack of 5); Earthen Pact's Earth Shield heals the Hero at least every 8 sec; mana never short
-(Hungry Covenant's mana worth nothing here). The options' abilities (Blood Strike, Blood Boil on Blood runes, Earth
-Shield, Judgement, Corruption, Icy Touch for Frost Fever) cost their global cooldowns; their own effects are left
-out of both runs. The kit's damage rough (threat context only).
+Approximations: the pack all within 6 yards of the Lash's victim (the cleave hits every other enemy); mana never
+short (Hungry Covenant's mana worth nothing here); every enemy strikes the Hero in melee every 2 sec (Ablative Void
+full from the first seconds, Void Rebuke on each of them every 2 sec in Intercession); health falls evenly over the
+fight (Void Shell from its second half, 45 sec apart). The kit's damage rough (threat context only).
 """
 
 import data as D
@@ -31,9 +31,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 48, 'Black Covenant', 'tank', 'dixecups'
 # Catalog.lua (Rune of the Black Covenant), the enum CovenantModifier (tank_runes.cpp:188-194).
 SLOTS = [
-    ['Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Blood Pact', 'Earthen Pact'],
-    ['Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Corrupted Drain', 'Frostbound Siphon'],
-    ["Guardian Manifest", "Legion's Rebuke", 'Frequent Petition', 'Judgment of the Void', 'Blood Intercession'],
+    ['Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Void Shell', 'Ablative Void'],
+    ['Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Deepening Drain', 'Hollow Hunger'],
+    ["Guardian Manifest", "Legion's Rebuke", 'Frequent Petition', 'Void Rebuke', "Petitioner's Lash"],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -121,23 +121,21 @@ SHADOW_SHARE = (1.0 - PHYSICAL_SHARE) / 2
 ARMOR_SHARE, VOIDFORGED_ARMOR = 0.5, 2500               # tank_runes.cpp:257, :260 (full at 60, :266)
 HEALTH_MORE, COVENANT_LESS = 0.15, 0.06                 # patch_runes.py 91521 (15, -6)
 INSULATION_PCT = 8                                      # :254
-LASH_SP, LASH_CLEAVE, REBUKE_CLEAVE = 1.0, 0.5, 0.75    # :261
-LASH_CLEAVE_TARGETS, REBUKE_TARGETS = 4, 7              # :262
+LASH_CLEAVE, REBUKE_CLEAVE = 0.5, 0.75                  # tank_runes.cpp LASH_CLEAVE, REBUKE_CLEAVE (uncapped)
 SIPHON_SP, SIPHON_HEAL, DEEP_HEAL = 0.25, 1.5, 2.5      # :265
 SIPHON_COOLDOWN, SIPHON_SEC, SIPHON_TICKS = 15.0, 3.0, 3    # patch_runes.py 91525 (15000, 3 sec, 1 sec ticks)
 INTERCESSION_PCT, MANIFEST_PCT, INTERCESSION_SEC = 15, 22, 6.0  # :267
 INTERCESSION_COOLDOWN = 30.0                            # patch_runes.py 91529 (30000)
 PETITION_CUT, PETITION_HEAL = 6.0, 2.0                  # :268-269
-CURSE_LESS = 0.06                                       # :270 (0.94 kept)
-BLOOD_PACT_PCT, EARTHEN_PACT_PCT, SIPHON_WARD_PCT, SIPHON_WARD_CAP = 2.0, 1.0, 1.0, 3.0  # :277
-PACT_SEC, SIPHON_WARD_SEC = 4.0, 3.0                    # :278
-PACT_EVERY, VOID_JUDGMENT_EVERY, BLOOD_INTERCESSION_EVERY = 8.0, 6.0, 8.0               # :279
-UNFETTERED_SP = 0.3                                     # :280
-CORRUPTED_DRAIN, FROSTBOUND_SP, FROSTBOUND_HEAL = 1.15, 0.1, 0.25                       # :281
-BLOOD_INTERCESSION_CUT = 2.0                            # :282
-VOID_JUDGMENT_SP, BLOOD_INTERCESSION_PCT = 0.25, 1.0    # :283
+SCAR_LESS, SCAR_SEC = 0.06, 8.0                         # SCAR_SHARE, SCAR_MS
+SIPHON_WARD_PCT, SIPHON_WARD_CAP, SIPHON_WARD_SEC = 1.0, 3.0, 3.0
+VOID_SHELL_BELOW, VOID_SHELL_PCT, VOID_SHELL_SEC, VOID_SHELL_EVERY = 0.5, 5.0, 6.0, 45.0
+ABLATIVE_ARMOR, ABLATIVE_STACKS = 50, 10                # patch_runes.py 96210 (50 a stack), ABLATIVE_STACKS
+DEEPENING_MORE, DEEPENING_HEAL = 1.15, 0.25
+HOLLOW_HUNGER_CUT, HOLLOW_HUNGER_HEAL, HOLLOW_HUNGER_EVERY = 3.0, 0.5, 3.0
+VOID_REBUKE_SP, VOID_REBUKE_EVERY = 0.15, 2.0
+PETITIONERS_CUT, PETITIONERS_EVERY, PETITIONERS_PCT, PETITIONERS_SEC = 1.0, 4.0, 2.0 / 3.0, 4.0
 SHADOW_WARD_SP = 0.8068                                 # spell_warlock.cpp spell_warl_shadow_ward
-RUNE_BACK = 10.0
 # ---- the rework (rune-rework/48_BlackCovenant.md) ----
 CORE_PLATE_ARMOR = 2500         # Voidforged Plate's 2500 armor (at 60) now in Covenant Armor itself
 OVERCAP_PER_1000, OVERCAP_MOST = 0.8, 10.0      # armor past the 75% cap: 0.8% less physical a 1,000, 10% at most
@@ -147,12 +145,10 @@ HUNGRY_HEAL_PCT, HUNGRY_EVERY = 0.5, 2.0        # Hungry Covenant: Lash also hea
 SIPHON_NEW_SP, SIPHON_NEW_HEAL, DEEP_NEW_HEAL = 0.45, 1.25, 2.25   # Soul Siphon: 45% of spell power, 1.25% a tick
 HOLLOW_LESS, HOLLOW_SEC = 0.16, 15.0            # Soul Siphon's victim Hollowed: deals the Hero 16% less, 15 sec
 UNFETTERED_HOLLOW_LESS = 0.20                   # Unfettered Drain: Hollowed 20%
-CORRUPTED_HEAL = 0.5                            # Corrupted Drain: 0.5% more healed a tick
 LASH_SP = 0.8                   # Covenant Lash: 100% -> 80% of spell power (the damage line)
 COVENANT_NEW_LESS = 0.0         # Covenant Armor: its flat 6% less damage taken goes (armor past the cap instead)
 
 SEARING_PAIN, DRAIN_LIFE, SHADOW_WARD = D.rank_at(5676), D.rank_at(689), D.rank_at(6229)
-BLOOD_STRIKE, BLOOD_BOIL, JUDGEMENT = D.rank_at(45902), D.rank_at(48721), D.rank_at(20271)
 
 
 def armor_kept(sim, armor):
@@ -176,8 +172,7 @@ def simulate(sim, picks):
     ap, sp = sim.p.attack_power, sim.p.spell_power
     n = sim.target.count
     st = sim.state
-    st.update(bound=False, cursed=0, pact_at=-1e9, judgment_at=-1e9, blood_at=-1e9)
-    sim.resource('blood', 2, 2, 2 / RUNE_BACK)
+    st.update(bound=False, cursed=0, shell_at=-1e9, hunger_at=-1e9, petition_at=-1e9)
     health = tank.hp * (1.0 + HEALTH_MORE) if rune else tank.hp
 
     def pct(p):                                 # of the Hero's (bound) maximum health
@@ -188,6 +183,8 @@ def simulate(sim, picks):
         tank.reduce('Tank Foundation', FOUNDATION, sim.duration + 1)
         tank.reduce('Covenant Armor', COVENANT_NEW_LESS, sim.duration + 1)
         armor = sim.p.armor * (1 + ARMOR_SHARE) + CORE_PLATE_ARMOR
+        if pick(0, 'Ablative Void'):            # full stacks under a steady beating (see above)
+            armor += ABLATIVE_ARMOR * ABLATIVE_STACKS
         tank.reduce('Covenant Armor (armor)', 1.0 - armor_kept(sim, armor) / armor_kept(sim, sim.p.armor),
                     sim.duration + 1, 'physical')
         over = max(0.0, armor - cap_armor(sim)) / 1000.0     # armor past the cap: TakenShare, before armor
@@ -199,8 +196,6 @@ def simulate(sim, picks):
 
     def curse(sim):
         st['cursed'] += 1
-        if rune:                                # TakenShare: a cursed attacker's physical damage
-            tank.reduce('Curse of Weakness', CURSE_LESS * st['cursed'] / n, sim.duration + 1, 'physical')
 
     def interceding():
         return sim.t < st.get('intercession_until', -1)
@@ -208,29 +203,38 @@ def simulate(sim, picks):
     def lash(sim):
         damage = sp * LASH_SP
         rune_strike(sim, 'Covenant Lash', damage, 'shadow')
+        tank.reduce('Covenant Scar', SCAR_LESS / n, SCAR_SEC)         # the scarred one: a share of the pack
+        if pick(2, "Petitioner's Lash"):
+            if interceding():
+                tank.shield("Petitioner's Lash", pct(PETITIONERS_PCT) * RUNE_SHIELD, PETITIONERS_SEC)
+            elif sim.t - st['petition_at'] >= PETITIONERS_EVERY - 1e-9:
+                st['petition_at'] = sim.t
+                sim.reduce_cooldown('Dark Intercession', PETITIONERS_CUT)
+        if pick(1, 'Hollow Hunger') and st.get('siphoned') and sim.t - st['hunger_at'] >= HOLLOW_HUNGER_EVERY - 1e-9:
+            st['hunger_at'] = sim.t                 # the Siphon's victim, Hollowed 15 sec (its cooldown)
+            sim.reduce_cooldown('Soul Siphon', HOLLOW_HUNGER_CUT)
+            tank.heal('Hollow Hunger', pct(HOLLOW_HUNGER_HEAL) * RUNE_HEALING)
         if pick(0, 'Hungry Covenant') and sim.t - st.get('hungry_at', -1e9) >= HUNGRY_EVERY - 1e-9:
             st['hungry_at'] = sim.t
             tank.heal('Hungry Covenant', pct(HUNGRY_HEAL_PCT) * RUNE_HEALING)
         if interceding():
             rebuke = pick(2, "Legion's Rebuke")
-            more = min(n - 1, REBUKE_TARGETS if rebuke else LASH_CLEAVE_TARGETS)
+            more = n - 1
             rune_strike(sim, 'Covenant Lash (cleave)', damage * (REBUKE_CLEAVE if rebuke else LASH_CLEAVE), 'shadow',
                         targets=more)
 
     def siphon_tick(sim):
-        """SiphonTick (tank_runes.cpp:1236-1277)."""
+        """SiphonTick (tank_runes.cpp)."""
+        st['siphoned'] = True
+        tick = st['siphon_tick'] = st.get('siphon_tick', 0) % SIPHON_TICKS + 1
         damage = sp * SIPHON_NEW_SP
-        if pick(1, 'Corrupted Drain'):          # their Corruption kept on the victim
-            damage *= CORRUPTED_DRAIN
-        rune_strike(sim, 'Soul Siphon', damage, 'shadow')
         heal = DEEP_NEW_HEAL if pick(1, 'Deep Extraction') else SIPHON_NEW_HEAL
-        if pick(1, 'Corrupted Drain'):
-            heal += CORRUPTED_HEAL
+        if pick(1, 'Deepening Drain'):          # each second more than the last
+            damage *= DEEPENING_MORE ** (tick - 1)
+            heal += DEEPENING_HEAL * (tick - 1)
+        rune_strike(sim, 'Soul Siphon', damage, 'shadow')
         hollow = UNFETTERED_HOLLOW_LESS if pick(1, 'Unfettered Drain') else HOLLOW_LESS
         tank.reduce('Hollowed (Soul Siphon)', hollow / n, HOLLOW_SEC)       # the drained one: a share of the pack
-        if pick(1, 'Frostbound Siphon'):        # their Frost Fever kept on the victim
-            rune_strike(sim, 'Frostbound Siphon', sp * FROSTBOUND_SP, 'frost')
-            heal += FROSTBOUND_HEAL
         tank.heal('Soul Siphon', pct(heal) * RUNE_HEALING)
         if pick(1, 'Siphoning Ward'):
             # What is left (the aura's amount, tripled) taken back before rune power, added to a fresh 1% before
@@ -246,34 +250,18 @@ def simulate(sim, picks):
             sim.reduce_cooldown('Dark Intercession', PETITION_CUT)
             tank.heal('Blood Reclamation (Frequent Petition)', pct(PETITION_HEAL) * RUNE_HEALING)
 
-    def pact(source, share):
-        if sim.t - st['pact_at'] >= PACT_EVERY - 1e-9:
-            st['pact_at'] = sim.t
-            tank.shield(source, pct(share) * RUNE_SHIELD, PACT_SEC)
+    def void_rebuke(sim):                       # every enemy's melee hit, 2 sec apart each (see above)
+        if pick(2, 'Void Rebuke') and interceding():
+            rune_strike(sim, 'Void Rebuke', sp * VOID_REBUKE_SP, 'shadow', targets=n)
 
-    def blood_strike(sim):
-        sim.hit('Blood Strike', 0.4 * (sim.normalized() + D.effect(BLOOD_STRIKE, 0)), 'physical', 'melee')
-        pact('Blood Pact', BLOOD_PACT_PCT)
+    def void_shell(sim):                        # below 50% health from mid-fight (see above)
+        if st['bound'] and pick(0, 'Void Shell') and sim.t >= sim.duration * VOID_SHELL_BELOW \
+                and sim.t - st['shell_at'] >= VOID_SHELL_EVERY - 1e-9:
+            st['shell_at'] = sim.t
+            tank.shield('Void Shell', pct(VOID_SHELL_PCT) * RUNE_SHIELD, VOID_SHELL_SEC)
 
-    def blood_boil(sim):
-        sim.hit('Blood Boil', D.effect(BLOOD_BOIL, 0) + D.coefficient(BLOOD_BOIL, 'ap') * ap, 'shadow', 'spell',
-                targets=n)
-        if sim.t - st['blood_at'] >= BLOOD_INTERCESSION_EVERY - 1e-9:
-            st['blood_at'] = sim.t
-            sim.reduce_cooldown('Dark Intercession', BLOOD_INTERCESSION_CUT)
-            tank.shield('Blood Intercession', pct(BLOOD_INTERCESSION_PCT) * RUNE_SHIELD, PACT_SEC)
-
-    def judgement(sim):
-        sim.hit('Judgement', 0.2 * ap + 0.32 * sp, 'holy', 'spell')
-        if interceding() and sim.t - st['judgment_at'] >= VOID_JUDGMENT_EVERY - 1e-9:
-            st['judgment_at'] = sim.t
-            rune_strike(sim, 'Judgment of the Void', sp * VOID_JUDGMENT_SP, 'shadow')
-
-    def earth_pact_tick(sim):
-        if st['bound'] and pick(0, 'Earthen Pact'):     # their Earth Shield's heal on them (see above)
-            pact('Earthen Pact', EARTHEN_PACT_PCT)
-
-    sim.every(0.5, earth_pact_tick, first=0.0)
+    sim.every(VOID_REBUKE_EVERY, void_rebuke, first=VOID_REBUKE_EVERY)
+    sim.every(0.5, void_shell, first=0.0)
 
     # ---- the baseline's kit ----
     def shadow_ward(sim):
@@ -294,7 +282,7 @@ def simulate(sim, picks):
             if rune:
                 return lambda: sim.use('Bind: Voidwalker', bind, cast=2.0, cooldown=10.0)
             return lambda: sim.use('Summon Voidwalker', None, cast=D.cast_time(D.rank_at(697)))
-        if st['cursed'] < n:
+        if not rune and st['cursed'] < n:
             return lambda: sim.use('Curse of Weakness', curse)
         if not rune:
             if sim.ready('Shadow Ward'):
@@ -307,21 +295,6 @@ def simulate(sim, picks):
             return lambda: sim.use('Dark Intercession', intercession, cooldown=INTERCESSION_COOLDOWN, gcd=0)
         if sim.ready('Soul Siphon'):
             return lambda: sim.channel('Soul Siphon', SIPHON_SEC, SIPHON_TICKS, siphon_tick, cooldown=SIPHON_COOLDOWN)
-        if pick(0, 'Blood Pact') and sim.t - st['pact_at'] >= PACT_EVERY and sim.has('blood', 1):
-            sim.spend('blood', 1)
-            return lambda: sim.use('Blood Strike', blood_strike)
-        if pick(2, 'Blood Intercession') and sim.t - st['blood_at'] >= BLOOD_INTERCESSION_EVERY \
-                and sim.has('blood', 1):
-            sim.spend('blood', 1)
-            return lambda: sim.use('Blood Boil', blood_boil)
-        if pick(2, 'Judgment of the Void') and interceding() and sim.ready('Judgement'):
-            return lambda: sim.use('Judgement', judgement, cooldown=D.cooldown(JUDGEMENT))
-        if pick(0, 'Earthen Pact') and sim.ready('Earth Shield'):
-            return lambda: sim.use('Earth Shield', None, cooldown=60.0)
-        if pick(1, 'Corrupted Drain') and sim.ready('Corruption'):
-            return lambda: sim.use('Corruption', None, cooldown=D.duration(D.rank_at(172)))
-        if pick(1, 'Frostbound Siphon') and sim.ready('Icy Touch'):
-            return lambda: sim.use('Icy Touch', None, cooldown=15.0)
         return lambda: sim.use('Covenant Lash', lash)
 
     sim.start_autos()

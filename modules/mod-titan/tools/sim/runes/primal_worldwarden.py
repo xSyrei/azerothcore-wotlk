@@ -20,10 +20,11 @@ shields drained by it (a shield replaced or run out loses the rest), self-heals 
 
 Approximations: every enemy of the pack within 8 yards of the totem (on the target, or 4 yards behind the Hero), so
 Wide Communion's 12 yards and 8 targets add nothing for a pack of 5; the magma line (Hero to the anchored totem on
-the target) crosses the target and one more of the pack (Molten Causeway's wider line: two more); Earthen
-Communion's Earth Shield heals the Hero at least every 8 sec (its next original command 20% more). The options'
-abilities (Blood Strike on its Blood runes, Judgement, Consecration, Earth Shield, Death Coil, Thunder Clap) cost
-their global cooldowns; their own effects are left out of both runs. Mana and Rage never short; the kit's damage
+the target) crosses the target and one more of the pack (Molten Causeway's wider line: two more). Every option
+works on the rune's own kit (the own-kit pass). The Hero stays by the totem: within 8 yards of the anchored one
+(Heartstone Ward) and of the following one (Totemic Surge's Stormstrike repeats at 80%). Rippling Commands: Frost
+Shock and the other Shock alternate, so each command is a different Shock's. Worldguard Surge does nothing here:
+the incoming is steady, never a single hit worth 10% of maximum health. Mana and Rage never short; the kit's damage
 rough (threat context only).
 """
 
@@ -33,9 +34,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 47, 'Primal Worldwarden', 'tank', 'dixecups'
 # Catalog.lua (Rune of the Primal Worldwarden), the enum WorldwardenModifier (tank_runes.cpp:181-186).
 SLOTS = [
-    ['Earthen Command', 'Flame Dominion', 'Winter Command', 'Bloodstone Command', 'Judgment of the Elements'],
-    ['Deepstone Heart', 'Wide Communion', 'Striding Heart', 'Consecrated Heart', 'Earthen Communion'],
-    ['Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Thunderheart', 'Runic Renewal'],
+    ['Earthen Command', 'Flame Dominion', 'Winter Command', 'Rippling Commands', 'Echoing Totem'],
+    ['Deepstone Heart', 'Wide Communion', 'Striding Heart', 'Heartstone Ward', 'Worldguard Surge'],
+    ['Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Totemic Surge', 'Emberline Ward'],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -131,13 +132,14 @@ ECHO_EVERY, RESONANT_EVERY = 6.0, 4.0                   # :236
 MAGMA_AP, MOLTEN_AP = 0.1, 0.16                         # :237
 MAGMA_TARGETS, MAGMA_TICKS = 5, 4                       # :239
 STONEBLOOD_PCT, STONEBLOOD_EVERY = 1.5, 4.0             # :240-241
-BLOODSTONE_WINDOW, ELEMENTS_EVERY, CONSECRATED_EVERY = 6.0, 8.0, 8.0     # :247
-COMMUNION_EVERY, COMMUNION_WINDOW, RENEWAL_EVERY = 8.0, 6.0, 8.0         # :248
 PRIMAL_WARD_SEC = 4.0                                   # :249
-ELEMENTS_SHARE, BLOODSTONE_PCT, CONSECRATED_PCT, EARTHEN_COMMUNION = 0.5, 2.0, 2.0, 1.2  # :250
-RENEWAL_SP, RENEWAL_CAP_PCT = 0.3, 2.0                  # :251
+# ---- the own-kit pass (tank_runes.cpp:260-265) ----
+RIPPLING_WINDOW, RIPPLING_MORE = 6.0, 1.25              # Rippling Commands: another Shock's within 6 sec
+ECHOING_TOTEM_EVERY, ECHOING_TOTEM_SHARE = 8.0, 0.5     # Echoing Totem: placing repeats at half, 8 sec apart
+HEARTSTONE_EVERY, HEARTSTONE_PCT = 8.0, 2.0             # Heartstone Ward: 2% (x3: 6%) for 4 sec, 8 sec apart
+TOTEMIC_SURGE_SHARE = 0.8                               # Totemic Surge: Stormstrike's repeat at 80%
+EMBERLINE_PCT, EMBERLINE_CAP_PCT = 0.5, 2.0             # Emberline Ward: 0.5% (x3: 1.5%) a second, 2% (6%) most
 STONESKIN_ARMOR = D.effect(10405, 0)                    # Stoneskin (rank 6, the totem at 60): 640 armor
-RUNE_BACK = 10.0
 # ---- the rework (rune-rework/47_PrimalWorldwarden.md): control ----
 FROST_NEW_PCT, WINTER_NEW_PCT = 6.0, 9.0       # Frost's hold: 6% less damage (Winter Command 9%) ...
 FROST_PER_ENEMY, FROST_MOST = 1.0, 6.0         # ... plus 1% for each enemy it holds (6% more at most)
@@ -150,9 +152,7 @@ FROST_TARGETS = 8                              # up to 8 within 10 yards of the 
 STRIDING_LESS, STRIDING_SEC = 0.10, 3.0        # Striding Heart: placing: held enemies deal 10% less for 3 sec (kited)
 
 EARTH_SHOCK, FLAME_SHOCK, FROST_SHOCK = D.rank_at(8042), D.rank_at(8050), D.rank_at(8056)
-STORMSTRIKE, LAVA_LASH, BLOOD_STRIKE = D.rank_at(17364), D.rank_at(60103), D.rank_at(45902)
-JUDGEMENT, CONSECRATION, THUNDER_CLAP = D.rank_at(20271), D.rank_at(26573), D.rank_at(6343)
-DEATH_COIL = D.rank_at(47541)
+STORMSTRIKE, LAVA_LASH = D.rank_at(17364), D.rank_at(60103)
 LINE_HIT, MOLTEN_LINE_HIT = 2, 3                        # enemies the magma line crosses (see above)
 
 
@@ -170,13 +170,11 @@ def simulate(sim, picks):
     ap, sp = sim.p.attack_power, sim.p.spell_power
     n = sim.target.count
     st = sim.state
-    st.update(command=0, command_at=-1e9, echo_at=-1e9, stoneblood_at=-1e9, earth_at=-1e9, bloodstone_spent=True,
-              elements_at=-1e9, consecrated_at=-1e9, communion_at=-1e9, communion_until=-1e9, renewal_at=-1e9,
-              frost_pct=0.0, frost_until=-1e9, anchor_until=-1e9, consecration_until=-1e9)
+    st.update(command=0, command_at=-1e9, echo_at=-1e9, stoneblood_at=-1e9, totem_echo_at=-1e9, heartstone_at=-1e9,
+              frost_pct=0.0, frost_until=-1e9, anchor_until=-1e9)
     guard = rune                                # a shield on: Worldguard (Lava Lash takes any weapon)
     shock = (FLAME_SHOCK if pick(0, 'Flame Dominion') else FROST_SHOCK if pick(0, 'Winter Command')
              else EARTH_SHOCK)
-    sim.resource('blood', 2, 2, 2 / RUNE_BACK)
     wide = pick(1, 'Wide Communion')
     hit_n = min(n, WIDE_TARGETS if wide else COMMAND_TARGETS)
     frost_n = min(n, FROST_TARGETS)
@@ -193,12 +191,9 @@ def simulate(sim, picks):
 
     def command(kind, share, echo):
         """Command (tank_runes.cpp:750-822)."""
-        if not echo and sim.t < st['communion_until']:
-            st['communion_until'] = -1e9
-            share *= EARTHEN_COMMUNION
-        if not echo and kind == 1:
-            st['earth_at'] = sim.t
-            st['bloodstone_spent'] = False
+        if (not echo and pick(0, 'Rippling Commands') and st['command'] and st['command'] != kind
+                and sim.t - st['command_at'] <= RIPPLING_WINDOW + 1e-9):
+            share *= RIPPLING_MORE
         if kind == 1:
             pre = pct((EARTHEN_ABSORB if pick(0, 'Earthen Command') else EARTH_ABSORB) * share)
             # Shield(keepLarger): the larger of it and what is left / rune power, then tripled as it lands.
@@ -235,16 +230,18 @@ def simulate(sim, picks):
         if rune:
             command({EARTH_SHOCK: 1, FLAME_SHOCK: 2, FROST_SHOCK: 3}[shock], 1.0, False)
 
-    def echo():
-        """Echo (tank_runes.cpp): the last command at 60%, 6 sec apart (Resonant Strikes 4)."""
+    def echo(stormstrike=False):
+        """Echo (tank_runes.cpp): the last command at 60% (Totemic Surge's Stormstrike 80%), 6 sec apart
+        (Resonant Strikes 4)."""
         every = RESONANT_EVERY if pick(2, 'Resonant Strikes') else ECHO_EVERY
         if rune and remembered() and sim.t - st['echo_at'] >= every - 1e-9:
             st['echo_at'] = sim.t
-            command(st['command'], ECHO_SHARE, True)
+            share = TOTEMIC_SURGE_SHARE if stormstrike and pick(2, 'Totemic Surge') else ECHO_SHARE
+            command(st['command'], share, True)
 
     def stormstrike(sim):
         sim.hit('Stormstrike', sim.weapon(), 'physical', 'melee')
-        echo()
+        echo(True)
 
     def lava_lash(sim):
         sim.hit('Lava Lash', sim.weapon(), 'fire', 'melee')
@@ -260,7 +257,14 @@ def simulate(sim, picks):
             per = ap * (MOLTEN_AP if molten else MAGMA_AP)
             hit = min(n, MOLTEN_LINE_HIT if molten else LINE_HIT, MAGMA_TARGETS)
             for i in range(1, MAGMA_TICKS + 1):
-                sim.at(float(i), lambda s, per=per, hit=hit: rune_strike(s, 'Magma Lash', per, 'fire', targets=hit))
+                sim.at(float(i), lambda s, per=per, hit=hit: magma_tick(s, per, hit))
+
+    def magma_tick(sim, per, hit):
+        rune_strike(sim, 'Magma Lash', per, 'fire', targets=hit)
+        if pick(2, 'Emberline Ward') and hit:       # added to what is left, 6% at most
+            cap = pct(EMBERLINE_CAP_PCT) * RUNE_SHIELD
+            tank.shield('Emberline Ward', min(cap, tank.left('Emberline Ward') + pct(EMBERLINE_PCT) * RUNE_SHIELD),
+                        PRIMAL_WARD_SEC)
 
     def place(sim):
         st['anchor_until'] = sim.t + ANCHOR_SEC
@@ -268,47 +272,16 @@ def simulate(sim, picks):
             tank.reduce('Striding Heart (kited)', STRIDING_LESS * frost_n / n, STRIDING_SEC)
         if pick(1, 'Striding Heart'):
             sim.reduce_cooldown('Place Worldheart', STRIDING_CUT)
-
-    def blood_strike(sim):
-        sim.hit('Blood Strike', 0.4 * (sim.normalized() + D.effect(BLOOD_STRIKE, 0)), 'physical', 'melee')
-        if pick(0, 'Bloodstone Command') and sim.t - st['earth_at'] <= BLOODSTONE_WINDOW \
-                and not st['bloodstone_spent']:
-            st['bloodstone_spent'] = True
-            tank.shield('Bloodstone Command', pct(BLOODSTONE_PCT) * RUNE_SHIELD, PRIMAL_WARD_SEC)
-
-    def elements(sim):
-        """Judgment of the Elements, Thunderheart: the latest command again at half (8 sec apart)."""
-        if remembered() and sim.t - st['elements_at'] >= ELEMENTS_EVERY - 1e-9:
-            st['elements_at'] = sim.t
-            command(st['command'], ELEMENTS_SHARE, True)
-
-    def judgement(sim):
-        sim.hit('Judgement', 0.2 * ap + 0.32 * sp, 'holy', 'spell')
-        elements(sim)
-
-    def thunder_clap(sim):
-        sim.hit('Thunder Clap', D.effect(THUNDER_CLAP, 0) + D.coefficient(THUNDER_CLAP, 'ap') * ap, 'physical',
-                'melee', targets=n)
-        elements(sim)
-
-    def consecration(sim):
-        st['consecration_until'] = sim.t + D.duration(CONSECRATION)
-
-    def death_coil(sim):
-        sim.hit('Death Coil', D.effect(DEATH_COIL, 0) + 0.15 * ap, 'shadow', 'spell')
-        if guard and sim.t - st['renewal_at'] >= RENEWAL_EVERY - 1e-9:
-            st['renewal_at'] = sim.t
-            tank.heal('Runic Renewal', min(sp * RENEWAL_SP, pct(RENEWAL_CAP_PCT)) * RUNE_HEALING)
+        if pick(0, 'Echoing Totem') and remembered() and sim.t - st['totem_echo_at'] >= ECHOING_TOTEM_EVERY - 1e-9:
+            st['totem_echo_at'] = sim.t
+            command(st['command'], ECHOING_TOTEM_SHARE, True)
 
     def heart_tick(sim):
-        """ConsecratedHeart (every update): in the Hero's Consecration with Worldguard, 8 sec apart."""
-        if pick(1, 'Consecrated Heart') and guard and sim.t < st['consecration_until'] \
-                and sim.t - st['consecrated_at'] >= CONSECRATED_EVERY - 1e-9:
-            st['consecrated_at'] = sim.t
-            tank.shield('Consecrated Heart', pct(CONSECRATED_PCT) * RUNE_SHIELD, PRIMAL_WARD_SEC)
-        if pick(1, 'Earthen Communion') and guard and sim.t - st['communion_at'] >= COMMUNION_EVERY - 1e-9:
-            st['communion_at'] = sim.t          # an Earth Shield heal on the Hero (see above)
-            st['communion_until'] = sim.t + COMMUNION_WINDOW
+        """HeartstoneWard (every update): by the placed totem with Worldguard, 8 sec apart."""
+        if pick(1, 'Heartstone Ward') and guard and sim.t < st['anchor_until'] \
+                and sim.t - st['heartstone_at'] >= HEARTSTONE_EVERY - 1e-9:
+            st['heartstone_at'] = sim.t
+            tank.shield('Heartstone Ward', pct(HEARTSTONE_PCT) * RUNE_SHIELD, PRIMAL_WARD_SEC)
 
     sim.every(0.5, heart_tick, first=0.0)
 
@@ -333,19 +306,6 @@ def simulate(sim, picks):
             return lambda: sim.use('Stormstrike', stormstrike, cooldown=D.cooldown(STORMSTRIKE))
         if sim.ready('Lava Lash'):
             return lambda: sim.use('Lava Lash', lava_lash, cooldown=D.cooldown(LAVA_LASH))
-        if pick(0, 'Bloodstone Command') and not st['bloodstone_spent'] and sim.has('blood', 1):
-            sim.spend('blood', 1)
-            return lambda: sim.use('Blood Strike', blood_strike)
-        if pick(0, 'Judgment of the Elements') and sim.ready('Judgement') and remembered():
-            return lambda: sim.use('Judgement', judgement, cooldown=D.cooldown(JUDGEMENT))
-        if pick(2, 'Thunderheart') and sim.ready('Thunder Clap') and remembered():
-            return lambda: sim.use('Thunder Clap', thunder_clap, cooldown=D.cooldown(THUNDER_CLAP))
-        if pick(1, 'Consecrated Heart') and sim.ready('Consecration'):
-            return lambda: sim.use('Consecration', consecration, cooldown=D.cooldown(CONSECRATION))
-        if pick(1, 'Earthen Communion') and sim.ready('Earth Shield'):
-            return lambda: sim.use('Earth Shield', None, cooldown=60.0)
-        if pick(2, 'Runic Renewal') and sim.t - st['renewal_at'] >= RENEWAL_EVERY:
-            return lambda: sim.use('Death Coil', death_coil)
         return None
 
     sim.start_autos()
