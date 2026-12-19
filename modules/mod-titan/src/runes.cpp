@@ -2832,12 +2832,13 @@ namespace
     constexpr int32 BROKEN_MIND_MS = 12000;
     // Its options: Restless Whispers (Break at 15, Shatter 20% more), Echoing Pain (a Shadow Word: Pain tick one more
     // on another enemy within 10 yards of its enemy, one without the Hero's Shadow Word: Pain first), Deep Flay (a Mind
-    // Flay tick 2, 15% more), Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper there), Insidious
-    // Whispers (4% a Whisper); Crashing Tide (30% more), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at
-    // most), Tide of Pain (renews their Shadow Word: Pain on each, 2 more Whispers), Undertow (struck: 10% more of the
-    // Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (5 leap, 15 yards), Lingering Madness (40% of
-    // a Break's hits again over 6 sec), Shadowy Apparitions (a Break looses 3, 30% of spell power each), Deathly
-    // Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the Shatter again, 30%).
+    // Flay tick 2, 15% more), Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper
+    // there), Insidious Whispers (4% a Whisper); Crashing Tide (30% more), Rising Tide (0.5 sec off Mind Blast an enemy
+    // struck, 2.5 at most), Tide of Pain (renews their Shadow Word: Pain on each, 2 more Whispers), Undertow (struck:
+    // 10% more of the Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (5 leap, 15 yards), Lingering
+    // Madness (40% of a Break's hits again over 6 sec), Shadowy Apparitions (a Break looses 3, 30% of spell power
+    // each), Deathly Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the
+    // Shatter again, 30%).
     constexpr uint8 RESTLESS_MOST = 15, DEEP_FLAY_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 5;
     constexpr uint8 APPARITIONS = 3;
     constexpr float RESTLESS_SHATTER = 1.2f, INSIDIOUS_STEP = 0.04f, DEEP_FLAY_MORE = 1.15f, SEARING_HALF = 0.5f;
