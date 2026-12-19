@@ -3454,8 +3454,8 @@ EmberforgeRunesCatalog = {
       role = "Tank (Demon Hunter, Vengeance)",
       roles = { "TANK" },
       icon = "Ability_Rune_InfernalBastion",
-      keywords = "demon hunter vengeance tank immolation aura fiery brand embers brand shear torment demon spikes " ..
-          "sigil of chains felblade throw glaive chaos nova soul barrier fel metamorphosis fire parry dodge",
+      keywords = "demon hunter vengeance tank immolation aura fiery brand embers brand fire parry dodge " ..
+          "spreading wall bastion",
       slots = { "Kindling", "Brand", "Bastion" },
       builtFrom = "Enemy melee attacks during Immolation Aura (Embers)",
       spentWith = "Fiery Brand (every Ember)",
@@ -3466,9 +3466,8 @@ EmberforgeRunesCatalog = {
           "every 2 Embers. Branded enemies deal you 30% less damage and burn for 4% of your attack power as Fire " ..
           "damage every second for each Ember spent, for 10 sec. When a branded enemy dies, its brand leaps with " ..
           "the time it had left to the nearest unbranded enemy within 10 yards. With no Embers, Fiery Brand works " ..
-          "as usual. Shear on a branded enemy adds an Ember even without Immolation Aura. While Demon Spikes is " ..
-          "up, each parry adds 2 Embers. Torment adds 2 Embers, at most once every 8 sec. Enemies Sigil of Chains " ..
-          "pulls are branded for 4 sec at your current Embers, without spending them.",
+          "as usual. Each melee attack a branded enemy lands on you adds an Ember, even without Immolation Aura. " ..
+          "Casting Immolation Aura adds an Ember for each enemy within 8 yards of you (3 at most).",
       loop = "Keep Immolation Aura up while the pack hits you to stack Embers, then Fiery Brand to brand the pack " ..
           "and turn its blows aside.",
       mods = {
@@ -3478,38 +3477,41 @@ EmberforgeRunesCatalog = {
           text = "You hold up to 13 Embers instead of 10." },
         { name = "Searing Skin",
           text = "Each Ember you gain burns the enemy that gave it for 6% of your attack power as Fire damage." },
-        { name = "Spiked Embers",
-          text = "Raising Demon Spikes adds 3 Embers." },
-        { name = "Felblade Kindling",
-          text = "Felblade adds 2 Embers." },
+        { name = "Fanned Embers",
+          text = "While Immolation Aura burns, each attack you dodge or parry adds 2 Embers instead of 1." },
+        { name = "Smoldering Coals",
+          text = "Your Embers last 30 sec instead of 20, and Immolation Aura's last burn adds an Ember for each " ..
+              "enemy it burns (3 at most)." },
         { name = "Wide Brand",
           text = "Fiery Brand brands one more enemy for every Ember instead of every 2." },
         { name = "Searing Brand",
           text = "Your brands burn 50% harder." },
         { name = "Brand of Ruin",
           text = "Branded enemies take 10% more damage from you." },
-        { name = "Glaive Brand",
-          text = "Throw Glaive brands every enemy it hits for 3 sec at your current Embers, without spending them." },
-        { name = "Nova Brand",
-          text = "Chaos Nova brands every enemy it stuns for 6 sec at your current Embers, without spending them." },
+        { name = "Spreading Brand",
+          text = "Every 3 sec, each of your brands spreads to one unbranded enemy within 5 yards of its enemy, for " ..
+              "3 sec at the Embers it was spent with." },
+        { name = "Aura Brand",
+          text = "Casting Immolation Aura brands every enemy within 8 yards for 4 sec at your current Embers, " ..
+              "without spending them." },
         { name = "Molten Bulwark",
           text = "Fiery Brand also shields you for 6% of your maximum health for each Ember it spends, for 8 sec." },
         { name = "Cauterize",
           text = "Fiery Brand also heals you for 4.5% of your maximum health for each Ember it spends." },
         { name = "Smoldering Retreat",
           text = "Fiery Brand keeps 5 of the Embers it spends." },
-        { name = "Brandshield",
-          text = "Soul Barrier absorbs 20% more for each branded enemy within 10 yards of you." },
-        { name = "Infernal Form",
-          text = "During Fel Metamorphosis, Embers stack up to 20 and each makes you take 2.5% less damage." },
+        { name = "Brand Wall",
+          text = "You take 3% less damage for each branded enemy within 10 yards of you (12% at most)." },
+        { name = "Blazing Bastion",
+          text = "While Immolation Aura burns, Embers stack up to 15 and each makes you take 2.5% less damage." },
       },
       builds = {
         { name = "The Pyre", mods = { "Banked Coals", "Wide Brand", "Molten Bulwark" },
           text = "Big packs: brand them all and wear the shield." },
         { name = "The Brandkeeper", mods = { "Searing Skin", "Searing Brand", "Smoldering Retreat" },
           text = "More damage: burning skin, hot brands, always some Embers left." },
-        { name = "The Furnace Demon", mods = { "Spiked Embers", "Brand of Ruin", "Infernal Form" },
-          text = "Demon Form windows with twenty Embers and a crushing brand." },
+        { name = "The Furnace Demon", mods = { "Fanned Embers", "Brand of Ruin", "Blazing Bastion" },
+          text = "Keep Immolation Aura burning for fifteen Embers and a crushing brand." },
       },
     },
     { id = 65,

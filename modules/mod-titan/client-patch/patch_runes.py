@@ -3641,9 +3641,9 @@ for _spell in SPELLS:
 # aura hears the melee attacks on the Hero (spell_proc has the rest of its rule). Its icon: the user's painting; the
 # rest Blizzard's and the Demon Hunter's own (the rune's icon joins ICONS last, at the end of this file).
 BASTION_ICON = 'Ability_Rune_InfernalBastion'
-BASTION_MODIFIERS = [('Stoked Aura', 'Banked Coals', 'Searing Skin', 'Spiked Embers', 'Felblade Kindling'),
-                     ('Wide Brand', 'Searing Brand', 'Brand of Ruin', 'Glaive Brand', 'Nova Brand'),
-                     ('Molten Bulwark', 'Cauterize', 'Smoldering Retreat', 'Brandshield', 'Infernal Form')]
+BASTION_MODIFIERS = [('Stoked Aura', 'Banked Coals', 'Searing Skin', 'Fanned Embers', 'Smoldering Coals'),
+                     ('Wide Brand', 'Searing Brand', 'Brand of Ruin', 'Spreading Brand', 'Aura Brand'),
+                     ('Molten Bulwark', 'Cauterize', 'Smoldering Retreat', 'Brand Wall', 'Blazing Bastion')]
 VISUAL_MOLTEN_ARMOR, VISUAL_FIRE_WARD = 7757, 290
 PROC_TAKEN_MELEE = 0x8 | 0x20                       # swings and melee abilities on the Hero
 BASTION_SPELLS = [buff(94831 + slot * 5 + choice, name, BASTION_ICON, '', DURATION_INFINITE,

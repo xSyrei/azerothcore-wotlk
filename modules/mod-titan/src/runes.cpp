@@ -2764,18 +2764,17 @@ namespace
         SPELL_MOLTEN_BULWARK            = 94850,
         SPELL_CAUTERIZE                 = 94851,
         SPELL_BRAND_LEAP                = 94852,    // a fallen enemy's brand leaping on (cast by the fallen one)
-        SPELL_TORMENT                   = 90129,    // the Demon Hunter's taunt
     };
 
     // The Infernal Bastion's modifiers: slot (0 Kindling, 1 Brand, 2 Bastion) x 5 + choice.
     enum BastionModifier : uint8
     {
-        MOD_BASTION_STOKED_AURA, MOD_BASTION_BANKED_COALS, MOD_BASTION_SEARING_SKIN, MOD_BASTION_SPIKED_EMBERS,
-        MOD_BASTION_FELBLADE_KINDLING,
-        MOD_BASTION_WIDE_BRAND, MOD_BASTION_SEARING_BRAND, MOD_BASTION_BRAND_OF_RUIN, MOD_BASTION_GLAIVE_BRAND,
-        MOD_BASTION_NOVA_BRAND,
-        MOD_BASTION_MOLTEN_BULWARK, MOD_BASTION_CAUTERIZE, MOD_BASTION_SMOLDERING_RETREAT, MOD_BASTION_BRANDSHIELD,
-        MOD_BASTION_INFERNAL_FORM,
+        MOD_BASTION_STOKED_AURA, MOD_BASTION_BANKED_COALS, MOD_BASTION_SEARING_SKIN, MOD_BASTION_FANNED_EMBERS,
+        MOD_BASTION_SMOLDERING_COALS,
+        MOD_BASTION_WIDE_BRAND, MOD_BASTION_SEARING_BRAND, MOD_BASTION_BRAND_OF_RUIN, MOD_BASTION_SPREADING_BRAND,
+        MOD_BASTION_AURA_BRAND,
+        MOD_BASTION_MOLTEN_BULWARK, MOD_BASTION_CAUTERIZE, MOD_BASTION_SMOLDERING_RETREAT, MOD_BASTION_BRAND_WALL,
+        MOD_BASTION_BLAZING_BASTION,
     };
 
     // The Infernal Bastion's tuning (tools/sim/runes/infernal_bastion.py). While Immolation Aura burns, each melee
@@ -2784,31 +2783,33 @@ namespace
     // spends every Ember: it brands its target and one more enemy within 8 yards for every 2 Embers. A branded enemy
     // deals the Hero 30% less damage (on top of Fiery Brand's own 40% on its target) and burns for 4% of attack power
     // an Ember spent each second for 10 sec; dying, its brand leaps to the nearest unbranded enemy within 10 yards
-    // with the time it had left. No Embers: Fiery Brand as it is. Shear on a branded enemy stokes one even without
-    // Immolation Aura, a parry in Demon Spikes two, Torment two (once every 8 sec); Sigil of Chains brands what it
-    // pulls for 4 sec at the Embers held, none spent. Shares before rune power (the burns twice, the shield and the
-    // heal 3 times).
-    constexpr uint8 BASTION_EMBERS_MOST = 10, BASTION_EMBERS_PER_BRAND = 2, BASTION_SPIKES_PARRY = 2;
-    constexpr uint8 BASTION_TORMENT_EMBERS = 2;
-    constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000, BASTION_CHAINED_MS = 4000;
-    constexpr uint32 BASTION_TORMENT_EVERY_MS = 8000;
+    // with the time it had left. No Embers: Fiery Brand as it is. A melee attack a branded enemy lands on the Hero
+    // stokes one even without Immolation Aura; casting Immolation Aura one for each enemy within 8 yards (3 at most).
+    // Shares before rune power (the burns twice, the shield and the heal 3 times).
+    constexpr uint8 BASTION_EMBERS_MOST = 10, BASTION_EMBERS_PER_BRAND = 2, BASTION_AURA_EMBERS_MOST = 3;
+    constexpr uint8 BASTION_BRANDS_SHOWN = 20;
+    constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000;
     constexpr float BASTION_EMBER_LESS = 0.02f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_AP = 0.04f;
-    constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f;
+    constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f, BASTION_AURA_REACH = 8.0f;
     // Its options. Kindling: Stoked Aura (Immolation Aura 3 sec longer), Banked Coals (13 Embers), Searing Skin (an
-    // Ember burns the enemy that gave it for 6% of attack power), Spiked Embers (Demon Spikes stokes 3 as it rises),
-    // Felblade Kindling (Felblade 2). Brand: Wide Brand (one more enemy an Ember), Searing Brand (the burns 50%
-    // more), Brand of Ruin (branded enemies take 10% more of the Hero's damage), Glaive Brand (Throw Glaive brands
-    // each enemy it hits for 3 sec at the Embers held, none spent), Nova Brand (Chaos Nova each enemy it stuns, 6
-    // sec). Bastion: Molten Bulwark (a shield of 2% of maximum health an Ember spent, 8 sec), Cauterize (a heal of
-    // 1.5% an Ember spent), Smoldering Retreat (5 of those spent kept), Brandshield (Soul Barrier 20% more for each
-    // branded enemy within 10 yards), Infernal Form (in Fel Metamorphosis 20 Embers, 2.5% less damage taken each).
-    constexpr uint8 BASTION_BANKED_MOST = 13, BASTION_FORM_MOST = 20, BASTION_SPIKED_EMBERS = 3;
-    constexpr uint8 BASTION_FELBLADE_EMBERS = 2, BASTION_RETREAT_KEPT = 5;
+    // Ember burns the enemy that gave it for 6% of attack power), Fanned Embers (in Immolation Aura a dodge or parry
+    // 2), Smoldering Coals (the Embers 30 sec; Immolation Aura's last burn 1 for each enemy it burns, 3 at most).
+    // Brand: Wide Brand (one more enemy an Ember), Searing Brand (the burns 50% more), Brand of Ruin (branded enemies
+    // take 10% more of the Hero's damage), Spreading Brand (every 3 sec each brand spreads to one unbranded enemy
+    // within 5 yards of its enemy, 3 sec at its Embers), Aura Brand (Immolation Aura's cast brands each enemy within 8
+    // yards for 4 sec at the Embers held, none spent). Bastion: Molten Bulwark (a shield of 2% of maximum health an
+    // Ember spent, 8 sec), Cauterize (a heal of 1.5% an Ember spent), Smoldering Retreat (5 of those spent kept),
+    // Brand Wall (3% less damage taken for each branded enemy within 10 yards, 12% at most), Blazing Bastion (in
+    // Immolation Aura 15 Embers, 2.5% less damage taken each).
+    constexpr uint8 BASTION_BANKED_MOST = 13, BASTION_BLAZING_MOST = 15, BASTION_FANNED_EMBERS = 2;
+    constexpr uint8 BASTION_RETREAT_KEPT = 5;
     constexpr int32 BASTION_STOKED_MS = 3000;
-    constexpr uint32 BASTION_GLAIVE_MS = 3000, BASTION_NOVA_MS = 6000;
+    constexpr uint32 BASTION_COALS_EMBER_MS = 30000, BASTION_SPREAD_EVERY_MS = 3000, BASTION_SPREAD_MS = 3000;
+    constexpr uint32 BASTION_AURA_BRAND_MS = 4000;
     constexpr float BASTION_SEARING_SKIN_AP = 0.06f, BASTION_SEARING_BRAND = 1.5f, BASTION_RUIN_MORE = 1.1f;
-    constexpr float BASTION_BULWARK_PCT = 2.0f, BASTION_CAUTERIZE_PCT = 1.5f, BASTION_BRANDSHIELD_PER = 0.2f;
-    constexpr float BASTION_BRANDSHIELD_REACH = 10.0f, BASTION_FORM_LESS = 0.025f;
+    constexpr float BASTION_BULWARK_PCT = 2.0f, BASTION_CAUTERIZE_PCT = 1.5f, BASTION_WALL_PER = 0.03f;
+    constexpr float BASTION_WALL_MOST = 0.12f, BASTION_WALL_REACH = 10.0f, BASTION_BLAZING_LESS = 0.025f;
+    constexpr float BASTION_SPREAD_REACH = 5.0f;
 
     // The Thousand Whispers's modifiers: slot (0 Whispers, 1 Tide, 2 Madness) x 5 + choice.
     enum WhisperModifier : uint8
@@ -4763,17 +4764,6 @@ namespace
                 case MOD_SPIKED_FEAST: return { { SPELL_DEMON_SPIKES } };
                 default: return {};
             }
-        if (rune == RUNE_INFERNAL_BASTION)
-            switch (modifier)
-            {
-                case MOD_BASTION_SPIKED_EMBERS: return { { SPELL_DEMON_SPIKES } };
-                case MOD_BASTION_FELBLADE_KINDLING: return { { SPELL_FELBLADE } };
-                case MOD_BASTION_GLAIVE_BRAND: return { { SPELL_THROW_GLAIVE } };
-                case MOD_BASTION_NOVA_BRAND: return { { SPELL_CHAOS_NOVA } };
-                case MOD_BASTION_BRANDSHIELD: return { { SPELL_SOUL_BARRIER } };
-                case MOD_BASTION_INFERNAL_FORM: return { { SPELL_METAMORPHOSIS_DH } };
-                default: return {};
-            }
         if (rune == RUNE_THOUSAND_WHISPERS)
             switch (modifier)
             {
@@ -5514,10 +5504,10 @@ namespace
         uint32 ShroudAt = 0;
         uint8 PulseKind = 0;
         uint32 PulseAt = 0;
-        // The Infernal Bastion: the Embers and the newest one's moment, Torment's last ones (game ms); each branded
-        // enemy's brand (the Embers it burns with, its end, its map).
+        // The Infernal Bastion: the Embers and the newest one's moment, Spreading Brand's last spread (game ms); each
+        // branded enemy's brand (the Embers it burns with, its end, its map).
         uint8 Embers = 0;
-        uint32 EmberAt = 0, TormentEmberAt = 0;
+        uint32 EmberAt = 0, SpreadAt = 0;
         struct InfernalBrand
         {
             uint8 Embers = 0;
@@ -13386,29 +13376,35 @@ namespace
         return Marked(unit, SPELL_BASTION_MODIFIER_FIRST, modifier);
     }
 
-    // Infernal Form: in Fel Metamorphosis, 20 Embers and 2.5% less damage taken each.
-    bool InfernalForm(Player* player)
+    // Blazing Bastion: in Immolation Aura, 15 Embers and 2.5% less damage taken each.
+    bool BlazingBastion(Player* player)
     {
-        return HasBastionMarker(player, MOD_BASTION_INFERNAL_FORM) && player->HasAura(SPELL_METAMORPHOSIS_DH);
+        return HasBastionMarker(player, MOD_BASTION_BLAZING_BASTION) && player->HasAura(SPELL_IMMOLATION_AURA);
     }
 
-    // The most Embers the Hero holds: 10, Banked Coals 13, Infernal Form 20.
+    // The most Embers the Hero holds: 10, Banked Coals 13, Blazing Bastion 15 (the more of the two).
     uint8 BastionMost(Player* player)
     {
-        if (InfernalForm(player))
-            return BASTION_FORM_MOST;
-        return HasBastionMarker(player, MOD_BASTION_BANKED_COALS) ? BASTION_BANKED_MOST : BASTION_EMBERS_MOST;
+        uint8 most = HasBastionMarker(player, MOD_BASTION_BANKED_COALS) ? BASTION_BANKED_MOST : BASTION_EMBERS_MOST;
+        return BlazingBastion(player) ? std::max(most, BASTION_BLAZING_MOST) : most;
     }
 
-    // The Embers' buff: a stack an Ember, fading 20 sec after the newest.
+    // How long the Embers last after the newest: 20 sec, Smoldering Coals 30.
+    uint32 EmberMs(Player* player)
+    {
+        return HasBastionMarker(player, MOD_BASTION_SMOLDERING_COALS) ? BASTION_COALS_EMBER_MS : BASTION_EMBER_MS;
+    }
+
+    // The Embers' buff: a stack an Ember, fading 20 sec (Smoldering Coals 30) after the newest.
     void ShowEmbers(Player* player)
     {
         State& state = StateOf(player);
-        int32 ms = state.Embers ? int32(BASTION_EMBER_MS - std::min(BASTION_EMBER_MS, Now() - state.EmberAt)) : 0;
+        uint32 last = EmberMs(player);
+        int32 ms = state.Embers ? int32(last - std::min(last, Now() - state.EmberAt)) : 0;
         SetHeroStacks(player, player, SPELL_INFERNAL_EMBERS, state.Embers, std::max(1, ms));
     }
 
-    // count Embers stoked (up to the most; all renewed to 20 sec). Searing Skin: each burns the enemy that gave it.
+    // count Embers stoked (up to the most; all renewed). Searing Skin: each burns the enemy that gave it.
     void StokeEmbers(Player* player, uint8 count, Unit* from)
     {
         if (!count || !player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
@@ -13422,29 +13418,44 @@ namespace
                 * BASTION_SEARING_SKIN_AP * float(count) * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
     }
 
-    // A melee attack on the Hero (its hit mask): a parry in Demon Spikes two Embers; in Immolation Aura one, landed,
-    // dodged or parried.
-    uint8 BastionBlow(Player* player, uint32 hitMask)
-    {
-        if ((hitMask & PROC_HIT_PARRY) && player->HasAura(SPELL_DEMON_SPIKES))
-            return BASTION_SPIKES_PARRY;
-        uint32 counted = PROC_HIT_NORMAL | PROC_HIT_CRITICAL | PROC_HIT_DODGE | PROC_HIT_PARRY | PROC_HIT_BLOCK
-            | PROC_HIT_FULL_BLOCK | PROC_HIT_ABSORB;
-        return (hitMask & counted) && player->HasAura(SPELL_IMMOLATION_AURA) ? 1 : 0;
-    }
-
     bool Branded(Player* player, Unit* enemy)
     {
         return enemy->HasAura(SPELL_INFERNAL_BRAND, player->GetGUID());
     }
 
-    // What the attacker deals the Hero: 2% less an Ember (Infernal Form 2.5%), 30% less from a branded enemy.
+    // A melee attack by the attacker on the Hero (its hit mask): in Immolation Aura one Ember, landed, dodged or
+    // parried (Fanned Embers: a dodge or parry 2); without it, one when a branded enemy's lands.
+    uint8 BastionBlow(Player* player, Unit* attacker, uint32 hitMask)
+    {
+        uint32 landed = PROC_HIT_NORMAL | PROC_HIT_CRITICAL | PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK | PROC_HIT_ABSORB;
+        uint32 avoided = PROC_HIT_DODGE | PROC_HIT_PARRY;
+        if (player->HasAura(SPELL_IMMOLATION_AURA))
+        {
+            if ((hitMask & avoided) && HasBastionMarker(player, MOD_BASTION_FANNED_EMBERS))
+                return BASTION_FANNED_EMBERS;
+            return (hitMask & (landed | avoided)) ? 1 : 0;
+        }
+        return (hitMask & landed) && Branded(player, attacker) ? 1 : 0;
+    }
+
+    // What the attacker deals the Hero: 2% less an Ember (Blazing Bastion 2.5%), 30% less from a branded enemy; Brand
+    // Wall 3% less for each branded enemy within 10 yards (12% at most).
     float BastionTakenShare(Player* player, Unit* attacker)
     {
-        float share = 1.0f - float(StateOf(player).Embers) * (InfernalForm(player) ? BASTION_FORM_LESS
+        State& state = StateOf(player);
+        float share = 1.0f - float(state.Embers) * (BlazingBastion(player) ? BASTION_BLAZING_LESS
             : BASTION_EMBER_LESS);
         if (Branded(player, attacker))
             share *= BASTION_BRAND_DEALT;
+        if (HasBastionMarker(player, MOD_BASTION_BRAND_WALL) && !state.Brands.empty())
+        {
+            float wall = 0.0f;
+            for (auto const& [guid, brand] : state.Brands)
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid); enemy && enemy->IsAlive()
+                    && Branded(player, enemy) && player->IsWithinDistInMap(enemy, BASTION_WALL_REACH))
+                    wall = std::min(BASTION_WALL_MOST, wall + BASTION_WALL_PER);
+            share *= 1.0f - wall;
+        }
         return std::max(0.0f, share);
     }
 
@@ -13517,97 +13528,79 @@ namespace
             Mend(player, player, SPELL_CAUTERIZE, PctOfHealth(player, BASTION_CAUTERIZE_PCT * float(spent)));
     }
 
-    // An ability of the Hero's with the Infernal Bastion, as cast (its spell's id): Stoked Aura, Spiked Embers,
-    // Torment's Embers, Felblade Kindling, Brandshield.
-    void BastionCast(Player* player, uint32 spellId, Unit* target)
+    // An ability of the Hero's with the Infernal Bastion, as cast (its spell's id): Immolation Aura (Aura Brand's
+    // brands at the Embers held, then an Ember for each enemy within 8 yards, 3 at most; Stoked Aura).
+    void BastionCast(Player* player, uint32 spellId)
     {
-        State& state = StateOf(player);
-        switch (spellId)
+        if (spellId != SPELL_IMMOLATION_AURA)
+            return;
+        if (HasBastionMarker(player, MOD_BASTION_STOKED_AURA))
+            if (Aura* aura = player->GetAura(SPELL_IMMOLATION_AURA, player->GetGUID()))
+            {
+                aura->SetMaxDuration(aura->GetMaxDuration() + BASTION_STOKED_MS);
+                aura->SetDuration(aura->GetDuration() + BASTION_STOKED_MS);
+            }
+        uint8 near = 0;
+        bool brands = HasBastionMarker(player, MOD_BASTION_AURA_BRAND);
+        uint8 embers = StateOf(player).Embers;
+        for (Unit* enemy : EnemiesAround(player, player, BASTION_AURA_REACH))
         {
-            case SPELL_IMMOLATION_AURA:
-                if (HasBastionMarker(player, MOD_BASTION_STOKED_AURA))
-                    if (Aura* aura = player->GetAura(SPELL_IMMOLATION_AURA, player->GetGUID()))
-                    {
-                        aura->SetMaxDuration(aura->GetMaxDuration() + BASTION_STOKED_MS);
-                        aura->SetDuration(aura->GetDuration() + BASTION_STOKED_MS);
-                    }
-                break;
-            case SPELL_DEMON_SPIKES:
-                if (HasBastionMarker(player, MOD_BASTION_SPIKED_EMBERS))
-                    StokeEmbers(player, BASTION_SPIKED_EMBERS, nullptr);
-                break;
-            case SPELL_TORMENT:
-                if (Ready(state.TormentEmberAt, BASTION_TORMENT_EVERY_MS))
-                {
-                    state.TormentEmberAt = Now();
-                    StokeEmbers(player, BASTION_TORMENT_EMBERS, target);
-                }
-                break;
-            case SPELL_FELBLADE:
-                if (HasBastionMarker(player, MOD_BASTION_FELBLADE_KINDLING))
-                    StokeEmbers(player, BASTION_FELBLADE_EMBERS, target);
-                break;
-            case SPELL_SOUL_BARRIER:
-                if (HasBastionMarker(player, MOD_BASTION_BRANDSHIELD))
-                    if (AuraEffect* barrier = player->GetAuraEffect(SPELL_SOUL_BARRIER, EFFECT_0, player->GetGUID()))
-                    {
-                        uint32 near = 0;
-                        for (Unit* enemy : EnemiesAround(player, player, BASTION_BRANDSHIELD_REACH))
-                            if (Branded(player, enemy))
-                                ++near;
-                        if (near)
-                            barrier->ChangeAmount(int32(float(barrier->GetAmount())
-                                * (1.0f + BASTION_BRANDSHIELD_PER * float(near))));
-                    }
-                break;
-            default:
-                break;
+            if (brands)
+                BrandEnemy(player, enemy, embers, BASTION_AURA_BRAND_MS);
+            if (near < BASTION_AURA_EMBERS_MOST)
+                ++near;
         }
+        StokeEmbers(player, near, nullptr);
     }
 
-    // An ability of the Hero's with the Infernal Bastion hitting an enemy (its spell's id): Shear on a branded enemy,
-    // Fiery Brand, Sigil of Chains' pull, Glaive Brand, Nova Brand.
+    // Smoldering Coals: Immolation Aura's last burn, an Ember for each enemy it burns (3 at most).
+    void BastionLastBurn(Player* player)
+    {
+        if (!HasBastionMarker(player, MOD_BASTION_SMOLDERING_COALS))
+            return;
+        std::size_t burned = EnemiesAround(player, player, BASTION_AURA_REACH).size();
+        StokeEmbers(player, uint8(std::min<std::size_t>(burned, BASTION_AURA_EMBERS_MOST)), nullptr);
+    }
+
+    // An ability of the Hero's with the Infernal Bastion hitting an enemy (its spell's id): Fiery Brand.
     void BastionHit(Player* player, Unit* target, uint32 spellId)
     {
-        if (!player->IsValidAttackTarget(target))
-            return;
-        State& state = StateOf(player);
-        switch (spellId)
-        {
-            case SPELL_SHEAR:
-                if (Branded(player, target))
-                    StokeEmbers(player, 1, target);
-                break;
-            case SPELL_FIERY_BRAND:
-                BastionBrand(player, target);
-                break;
-            case SPELL_SIGIL_OF_CHAINS_PULL:
-                BrandEnemy(player, target, state.Embers, BASTION_CHAINED_MS);
-                break;
-            case SPELL_THROW_GLAIVE:
-                if (HasBastionMarker(player, MOD_BASTION_GLAIVE_BRAND))
-                    BrandEnemy(player, target, state.Embers, BASTION_GLAIVE_MS);
-                break;
-            case SPELL_CHAOS_NOVA:
-                if (HasBastionMarker(player, MOD_BASTION_NOVA_BRAND)
-                    && target->HasAura(SPELL_CHAOS_NOVA, player->GetGUID()))
-                    BrandEnemy(player, target, state.Embers, BASTION_NOVA_MS);
-                break;
-            default:
-                break;
-        }
+        if (spellId == SPELL_FIERY_BRAND && player->IsValidAttackTarget(target))
+            BastionBrand(player, target);
     }
 
-    // The Infernal Bastion's time: the Embers fade 20 sec after the newest (and past the most, as Fel Metamorphosis
-    // ends with Infernal Form); a brand that ran out or was taken off is gone, a fallen enemy's leaps on to the nearest
-    // unbranded enemy within 10 yards with the time it had left.
+    // Spreading Brand: every 3 sec each of the Hero's brands spreads to one unbranded enemy within 5 yards of its
+    // enemy, 3 sec at the Embers it burns with.
+    void SpreadBrands(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!HasBastionMarker(player, MOD_BASTION_SPREADING_BRAND) || state.Brands.empty()
+            || !Ready(state.SpreadAt, BASTION_SPREAD_EVERY_MS))
+            return;
+        state.SpreadAt = Now();
+        std::vector<std::pair<Unit*, uint8>> sources;
+        for (auto const& [guid, brand] : state.Brands)
+            if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid); enemy && enemy->IsAlive())
+                sources.emplace_back(enemy, brand.Embers);
+        for (auto const& [from, embers] : sources)
+            for (Unit* enemy : EnemiesAround(player, from, BASTION_SPREAD_REACH))
+                if (enemy != from && !Branded(player, enemy) && !state.Brands.count(enemy->GetGUID()))
+                {
+                    BrandEnemy(player, enemy, embers, BASTION_SPREAD_MS);
+                    break;
+                }
+    }
+
+    // The Infernal Bastion's time: the Embers fade 20 sec (Smoldering Coals 30) after the newest (and past the most,
+    // as Immolation Aura ends with Blazing Bastion); a brand that ran out or was taken off is gone, a fallen enemy's
+    // leaps on to the nearest unbranded enemy within 10 yards with the time it had left; Spreading Brand.
     void BastionTick(Player* player)
     {
         State& state = StateOf(player);
         if (state.Embers)
         {
             uint8 most = player->HasAura(SPELL_RUNE_INFERNAL_BASTION) ? BastionMost(player) : 0;
-            bool faded = Now() - state.EmberAt >= BASTION_EMBER_MS;
+            bool faded = Now() - state.EmberAt >= EmberMs(player);
             if (faded || state.Embers > most)
             {
                 state.Embers = faded ? 0 : most;
@@ -13638,6 +13631,8 @@ namespace
                     corpse->CastSpell(enemy, SPELL_BRAND_LEAP, true);
                     break;
                 }
+        if (player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
+            SpreadBrands(player);
     }
 
     // The Infernal Bastion's state gone (death, a rune or spec change, logout): the Embers, the brands it laid.
@@ -13649,7 +13644,7 @@ namespace
                 enemy->RemoveAurasDueToSpell(SPELL_INFERNAL_BRAND, player->GetGUID());
         state.Brands.clear();
         state.Embers = 0;
-        state.EmberAt = state.TormentEmberAt = 0;
+        state.EmberAt = state.SpreadAt = 0;
         player->RemoveAurasDueToSpell(SPELL_INFERNAL_EMBERS);
     }
 
@@ -26267,7 +26262,7 @@ namespace LegendaryRunes
             case RUNE_INFERNAL_BASTION:
                 // The Embers (their time left), the enemies the Hero's brands burn.
                 out.push_back(Worn(player, 1, SPELL_INFERNAL_EMBERS, float(BastionMost(player))));
-                out.push_back({ 2, float(state.Brands.size()), float(BASTION_FORM_MOST) });
+                out.push_back({ 2, float(state.Brands.size()), float(BASTION_BRANDS_SHOWN) });
                 break;
             case RUNE_THOUSAND_WHISPERS:
                 out.push_back(Laid(player, target, 1, SPELL_WHISPER, MostWhispers(player)));
@@ -30530,7 +30525,8 @@ class spell_titan_rune_soul_reliquary : public SpellScript
     }
 };
 
-// Immolation Aura's pulses (90119): its last shatters (with the first, at its cast), Searing Harvest's middle one.
+// Immolation Aura's pulses (90119): its last shatters (with the first, at its cast), Searing Harvest's middle one;
+// the Infernal Bastion's Smoldering Coals at its last.
 class spell_titan_rune_immolation_pulses : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_immolation_pulses);
@@ -30538,10 +30534,14 @@ class spell_titan_rune_immolation_pulses : public AuraScript
     void Pulse(AuraEffect const* aurEff)
     {
         Player* player = GetTarget()->ToPlayer();
-        if (!player || !player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
+        if (!player)
+            return;
+        uint32 tick = aurEff->GetTickNumber(), total = std::max<uint32>(1, aurEff->GetTotalTicks());
+        if (tick >= total && player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
+            BastionLastBurn(player);
+        if (!player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             return;
         State& state = StateOf(player);
-        uint32 tick = aurEff->GetTickNumber(), total = std::max<uint32>(1, aurEff->GetTotalTicks());
         state.PulseKind = tick >= total ? 1
             : HasReliquaryMarker(player, MOD_SEARING_HARVEST) && tick == (total + 1) / 2 ? 2 : 0;
         state.PulseAt = Now();
@@ -30555,7 +30555,7 @@ class spell_titan_rune_immolation_pulses : public AuraScript
 };
 
 // The Rune of the Infernal Bastion's aura (94830): a melee attack on the Hero (landed, dodged or parried) stokes
-// Embers while Immolation Aura burns (BastionBlow).
+// Embers while Immolation Aura burns, a branded enemy's landed one without it (BastionBlow).
 class spell_titan_rune_infernal_bastion : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_infernal_bastion);
@@ -30567,7 +30567,7 @@ class spell_titan_rune_infernal_bastion : public AuraScript
         if (!player || !attacker || attacker == player || eventInfo.GetActionTarget() != player
             || player->IsFriendlyTo(attacker))
             return false;
-        if (uint8 count = BastionBlow(player, eventInfo.GetHitMask()))
+        if (uint8 count = BastionBlow(player, attacker, eventInfo.GetHitMask()))
             AfterProcs(player, [count, guid = attacker->GetGUID()](Player* hero)
             {
                 StokeEmbers(hero, count, ProcUnit(hero, guid));
@@ -30581,8 +30581,8 @@ class spell_titan_rune_infernal_bastion : public AuraScript
     }
 };
 
-// The Infernal Bastion: the Demon Hunter's spells, as cast (Stoked Aura, Spiked Embers, Torment, Felblade, Brandshield)
-// and on each enemy they hit (Shear's every rank, Fiery Brand, Sigil of Chains' pull, Throw Glaive, Chaos Nova).
+// The Infernal Bastion: the Demon Hunter's spells, as cast (Immolation Aura) and on each enemy they hit (Fiery Brand);
+// its other ranks and spells listed (Shear, Torment, Demon Spikes...) carry nothing of the rune's now.
 class spell_titan_rune_bastion_ability : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_bastion_ability);
@@ -30591,7 +30591,7 @@ class spell_titan_rune_bastion_ability : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (player && player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
-            BastionCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetExplTargetUnit());
+            BastionCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
     }
 
     void Hit()
